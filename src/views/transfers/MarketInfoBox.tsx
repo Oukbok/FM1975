@@ -56,7 +56,7 @@ function Head({ g, b }: { g: Game; b: Box }) {
       </div>
       <div className="mib-id">
         <div className="mib-marks"><PosMarks p={b.player} pos={b.row.pos} />{b.status.map((s) => <span key={s} className="mib-status">{s}</span>)}</div>
-        <h3 className={`mib-name${b.name.length > 18 ? ' xlong' : b.name.length > 13 ? ' long' : ''}`} title={b.name}>{b.name}</h3>
+        <div className="mib-namebox"><h3 className={`mib-name${b.name.length > 18 ? ' xlong' : b.name.length > 13 ? ' long' : ''}`} title={b.name}>{b.name}</h3></div>
         <div className="mib-line"><NatFlagTip nat={b.nat} /><span>{b.age} Jahre · {land}</span></div>
         <div className="mib-line mib-club">
           {club ? <ClubLink id={club.id}><span className="mib-club-in"><ClubCrest club={club} size={20} /><span>{club.name}</span></span></ClubLink>

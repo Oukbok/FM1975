@@ -30,7 +30,9 @@
 /* Feste Zeilenhöhen und Markenbreiten (Wunsch Pascal): beim Durchschalten verrutscht nichts */
 .mib-marks .pos-badge { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 40px; height: 26px; }
 .mib-status { display: inline-flex; align-items: center; box-sizing: border-box; height: 28px; padding: 0 8px; border-radius: 3px; font-size: 14.5px; font-weight: 700; white-space: nowrap; color: var(--navy); background: rgba(var(--ink-rgb), 0.06); border: 1px solid rgba(var(--ink-rgb), 0.14); }
-.mib-name { margin: 0; font-family: var(--font-display); font-size: var(--mib-name, 42px); font-weight: 600; line-height: 1.1; letter-spacing: 0.3px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: var(--mib-name-h, 48px); line-height: var(--mib-name-h, 48px); }
+.mib-name { margin: 0; font-family: var(--font-display); font-size: var(--mib-name, 42px); font-weight: 600; line-height: 1.1; letter-spacing: 0.3px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; min-width: 0; max-width: 100%; }
+/* Feste Höhe für den längsten Namen in voller Größe; kürzere/kleinere Namen sitzen unten, Marken darüber bleiben stehen */
+.mib-namebox { flex: none; height: var(--mib-name-h, 56px); display: flex; align-items: flex-end; min-width: 0; }
 .mib-name.long { font-size: var(--mib-name-l, 34px); }
 .mib-name.xlong { font-size: var(--mib-name-xl, 28px); }
 .mib-line { display: flex; align-items: center; gap: 9px; height: 26px; font-size: 18px; color: var(--text-2); min-width: 0; white-space: nowrap; }
@@ -109,7 +111,7 @@
 
 /* Kleine Bildschirme (angehobene Schrift, 34-compact-fonts.css): dichter, zwei Scout-Punkte.
    Große Ziffern/Name über Variablen (der Generator lässt var() unverändert). */
-[data-fs] .mib { gap: 7px; padding: 10px 14px 8px; --mib-name: 34px; --mib-name-l: 28px; --mib-name-xl: 24px; --mib-name-h: 38px; --mib-big: 34px; }
+[data-fs] .mib { gap: 7px; padding: 10px 14px 8px; --mib-name: 34px; --mib-name-l: 28px; --mib-name-xl: 24px; --mib-name-h: 46px; --mib-big: 34px; }
 [data-fs] .mib-head { gap: 12px; }
 [data-fs] .mib-portrait { width: 116px; height: 132px; }
 [data-fs] .mib-portrait .mib-crest svg, [data-fs] .mib-portrait .mib-crest img { width: 84px !important; height: auto !important; }
