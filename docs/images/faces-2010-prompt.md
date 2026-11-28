@@ -19,6 +19,10 @@ Gemessen am 24.11.2026 im Spiel an allen Spielern der Jahrgänge 1985–1994 (Vo
 | lateinamerika | 2,2 % | 10 | 29 | 281–290 |
 | ostasien | 0,7 % | 10 | 30 | 291–300 |
 
+## Stand 28.11.2026
+
+Alle 300 Bilder sind im Spiel und gesichtet, nichts umsortiert. Nr. 297: grauer Hintergrundschleier vor dem Einlesen entfernt.
+
 **Gemischte Herkunft:** Einordnen nach dem Aussehen, nicht nach dem Pass (wie bei den 2000ern). Die Herkunft darf als Zusatz im Dateinamen stehen.
 
 **Westafrika-Pakete 20–23:** etwa die Hälfte europäische Spieler mit afrikanischen oder karibischen Wurzeln (französisch, englisch, niederländisch, belgisch, portugiesisch, deutsch, schweizerisch), die andere Hälfte Spieler aus Nigeria, Ghana, Kamerun, der Elfenbeinküste, dem Senegal und Mali.
