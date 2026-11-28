@@ -1,0 +1,54 @@
+// Reiter „Charakter“ (Wunsch Pascal: die früher verdeckten Werte sichtbar): Abschnitt
+// „Charakter und Einstellung“ mit Professionalität, Ehrgeiz, Anpassungsfähigkeit, Konstanz
+// und Nervenstärke in Worten + 5-Stufen-Skala (game/characterView.ts – eigene Spieler genau,
+// fremde nach Kenntnisstand des Scoutings), darunter Disziplin und Führung in Worten (früher
+// Abschnitt „Auftreten“ im Reiter Allgemein). Passt ohne Scrollen auch bei 1366×768. Die mentalen Attribute bleiben in den Fähigkeiten links.
+import type { Player } from '../../types';
+import { useClubProfile } from '../club/ClubLink';
+import { characterViewOf, type CharacterView } from '../../game/characterView';
+import { knowWord } from '../../game/playerPool';
+import { InfoTip } from '../../ui/InfoTip';
+import type { InfoKey } from '../../data/infoTexts';
+import type { CharacterKey } from '../../data/characterWords';
+import { CharacterScale } from './CharacterScale';
+import { Section } from './shared';
+import { disciplineText, leadershipText } from './profileData';
+
+/** i-Hilfe je Wert (Text = CHARACTER_INFO, siehe data/infoTexts.ts). */
+const TIP: Record<CharacterKey, InfoKey> = {
+  professionalism: 'trainingsfleiss', ambition: 'ehrgeiz', adaptability: 'anpassung', consistency: 'konstanz', bigMatchTemperament: 'nervenstaerke',
+};
+
+function sourceNote(v: CharacterView): string {
+  if (v.source === 'Trainerteam') return 'Trainerteam · genau';
+  const k = knowWord(v.knowledge);
+  if (v.accuracy === 'genau') return `Scouts · genau (${k})`;
+  if (v.accuracy === 'grob') return `Scouts · grobe Einschätzung (${k})`;
+  return `Scouts · ${k}`;
+}
+
+export default function CharacterTab({ p }: { p: Player }) {
+  const g = useClubProfile()?.game;
+  const v = characterViewOf(g, p);
+  const lead = Math.round(p.attributes.leadership);
+  return (
+    <div className="pp2-char">
+      <Section title={<>Charakter und Einstellung<InfoTip k="charakterwerte" /></>} right={sourceNote(v)}>
+        <div className="chs-list">
+          {v.entries.map((e) => (
+            <div key={e.key} className="chs-row">
+              <span className="chs-lbl">{e.label}<InfoTip k={TIP[e.key]} /></span>
+              <CharacterScale e={e} />
+              <span className={`chs-word${e.level == null ? ' none' : ''}`}>{e.word}</span>
+            </div>
+          ))}
+        </div>
+        {v.accuracy === 'unbekannt' && <p className="chs-hint">Scouting, Berichte und Verhandlungen machen ihn bekannter.</p>}
+        <div className="pp-list chs-more">
+          <div className="pp-line pp2-row"><span className="pp-line-lbl">Disziplin</span><span>{disciplineText(p)}</span></div>
+          <div className="pp-line pp2-row"><span className="pp-line-lbl">Führungsqualitäten</span><span>{leadershipText(lead)} <span className="dim">({lead})</span></span></div>
+        </div>
+      </Section>
+    </div>
+  );
+}

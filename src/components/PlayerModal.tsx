@@ -3,7 +3,7 @@
 //   oben links  Nummer + Name, Verein, Wappen mit Gesicht, Steckbrief (player/ProfileHead)
 //   oben rechts Positionsfeld, Saisonbilanz, Vertragsstatus (player/ProfileTop)
 //   unten links Fähigkeiten – immer sichtbar (player/SkillsPanel)
-//   unten rechts Reiter: [Zusatz] · Allgemein · Details · Statistiken · Stationen · Vertrag · Wünsche · Bericht,
+//   unten rechts Reiter: [Zusatz] · Allgemein · Charakter · Details · Statistiken · Stationen · Vertrag · Wünsche · Bericht,
 //               darunter die Aktionsleiste (player/ActionBar: Bericht, Gespräch, Vertrag, Transferliste …)
 //   Knöpfe oben rechts: vorheriger/nächster Spieler im Kader (wenn `squad` übergeben), Schließen.
 //   Die Teile liegen in src/components/player/, CSS in styles/28-profile2.css.
@@ -17,6 +17,7 @@ import ProfileTop from './player/ProfileTop';
 import SkillsPanel from './player/SkillsPanel';
 import { bestPositions } from './player/profileData';
 import GeneralTab from './player/GeneralTab';
+import CharacterTab from './player/CharacterTab';
 import DetailsTab from './player/DetailsTab';
 import StatsTab from './player/StatsTab';
 import ContractTab, { Negotiation } from './player/ContractTab';
@@ -25,11 +26,11 @@ import CareerTab from './player/CareerTab';
 import WishesTab from './player/WishesTab';
 import ActionBar from './player/ActionBar';
 
-export type Tab = 'extra' | 'general' | 'details' | 'stats' | 'career' | 'contract' | 'wishes' | 'report'
+export type Tab = 'extra' | 'general' | 'character' | 'details' | 'stats' | 'career' | 'contract' | 'wishes' | 'report'
   // frühere Reiter (Aufrufer/alte Links) – werden abgebildet
   | 'overview' | 'attributes' | 'matches' | 'season' | 'development' | 'medical';
 const TABS: [Tab, string][] = [
-  ['general', 'Allgemein'], ['details', 'Details'], ['stats', 'Statistiken'], ['career', 'Stationen'],
+  ['general', 'Allgemein'], ['character', 'Charakter'], ['details', 'Details'], ['stats', 'Statistiken'], ['career', 'Stationen'],
   ['contract', 'Vertrag'], ['wishes', 'Wünsche'], ['report', 'Bericht'],
 ];
 const OLD_TAB: Partial<Record<Tab, Tab>> = {
@@ -123,12 +124,13 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
           <ProfileTop p={p} sel={sel} best={best.map((b) => b.pos)} onSelect={setSel} />
           <SkillsPanel p={p} pos={sel} onPos={setSel} />
           <div className="pp2-right">
-            <nav className={`tabs pp-tabs pp2-tabs${tabs.length > 8 ? ' many' : ''}`}>
+            <nav className={`tabs pp-tabs pp2-tabs${tabs.length > 7 ? ' many' : ''}`}>
               {tabs.map(([t, l]) => <button key={t} className={`tab ${active === t ? 'active' : ''}`} onClick={() => setTab(t)}>{l}</button>)}
             </nav>
             <div className="pp2-tabbody" key={p.id + active}>
               {active === 'extra' && extraTab && <div className="pp-extra">{extraTab.content}</div>}
               {active === 'general' && <GeneralTab p={p} />}
+              {active === 'character' && <CharacterTab p={p} />}
               {active === 'details' && <DetailsTab p={p} onChange={changed} />}
               {active === 'stats' && <StatsTab p={p} />}
               {active === 'career' && <CareerTab p={p} club={club} season={season} />}

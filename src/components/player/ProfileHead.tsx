@@ -11,6 +11,7 @@ import { ClubLink, useClubProfile } from '../club/ClubLink';
 import { ScoutStarBar } from '../../views/shared';
 import { personaOf, personaTitle } from '../../engine/persona';
 import { scoutKnowledge } from '../../game/transferTalks';
+import { characterViewOf } from '../../game/characterView';
 import { POSITION_NAMES_DE } from '../../engine/positions';
 import { vColor } from '../../ui/format';
 import { InfoTip } from '../../ui/InfoTip';
@@ -33,7 +34,8 @@ export default function ProfileHead({ p, club, tag, best, sel, onSelect }: {
 }) {
   const g = useClubProfile()?.game;
   const mine = !!g && p.clubId === g.managedClubId;
-  const known = mine || (!!g && scoutKnowledge(g, p) >= 0.35);
+  // Wie der Reiter „Charakter“: ist der Spieler dort mindestens grob bekannt, kennt man auch seinen Typ.
+  const known = mine || (!!g && (scoutKnowledge(g, p) >= 0.35 || characterViewOf(g, p).accuracy !== 'unbekannt'));
   const character = g ? (known ? personaTitle(personaOf(p)) : 'noch unbekannt') : '—';
   const foot = footText(p);
   return (

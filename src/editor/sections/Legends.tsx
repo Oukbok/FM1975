@@ -10,7 +10,8 @@ import { FACE_OPTIONS } from '../../data/faceGroups';
 
 // =============================================================================
 // LEGENDEN: Ausnahmetalente der Fußballgeschichte (Datensatz-Feld `legendsV2`).
-// Liste links, alle Werte des gewählten Eintrags rechts (inkl. verdeckter Werte).
+// Liste links, alle Werte des gewählten Eintrags rechts (Charakter, verdeckte Körper-/Entwicklungswerte,
+// Persönlichkeit). Datenformat unverändert: alle Zahlen liegen weiter im Feld `hidden`.
 // =============================================================================
 type P = { ds: Dataset; onChange: () => void };
 
@@ -48,7 +49,7 @@ export function LegendsSection({ ds, onChange }: P) {
   });
   return (
     <div className="ed-section">
-      <Explain>Ausnahmetalente der Fußballgeschichte und eigene Starspieler (beliebig viele über „Hinzufügen“) erscheinen in jedem neuen Spielstand (Option beim Spielstart, Standard an) – still, ohne Nachricht oder Markierung. Unter <b>Erscheinen</b> legst du Jahr, Verein und Bedingungen fest (z. B. nur bei Ansehen ≥ 80, sonst zufällig). Ab 15 tauchen sie als Jugendspieler auf, ältere stehen 1975 schon im Kader; Talente aus Ländern ohne volle Kader wachsen im Ausland auf und wechseln mit 18–27 zu einem Verein der Spielerliga. <b>Verein leer</b> = zufällig, Vereine mit besserer Jugendarbeit sind wahrscheinlicher. Die <b>verdeckten Werte</b> (0–100) erscheinen im Spiel nie als Zahl, nur als Einschätzung. Bitte nur erfundene Namen eintragen.</Explain>
+      <Explain>Ausnahmetalente der Fußballgeschichte und eigene Starspieler (beliebig viele über „Hinzufügen“) erscheinen in jedem neuen Spielstand (Option beim Spielstart, Standard an) – still, ohne Nachricht oder Markierung. Unter <b>Erscheinen</b> legst du Jahr, Verein und Bedingungen fest (z. B. nur bei Ansehen ≥ 80, sonst zufällig). Ab 15 tauchen sie als Jugendspieler auf, ältere stehen 1975 schon im Kader; Talente aus Ländern ohne volle Kader wachsen im Ausland auf und wechseln mit 18–27 zu einem Verein der Spielerliga. <b>Verein leer</b> = zufällig, Vereine mit besserer Jugendarbeit sind wahrscheinlicher. Die <b>Charakterwerte</b> (0–100) zeigt das Spielerprofil in fünf Stufen („sehr niedrig“ bis „sehr hoch“), Verletzungsanfälligkeit und Entwicklungstempo bleiben verdeckt (nur Einschätzung). Bitte nur erfundene Namen eintragen.</Explain>
       <div className="ed-split">
         <TableEditor rows={rows} cols={cols} onChange={onChange} makeRow={make} selected={sel} onSelect={setSel} searchKeys={['id', 'firstName', 'lastName', 'country']} />
         {cur && <LegendForm key={sel} ds={ds} l={cur} onChange={onChange} />}
@@ -89,11 +90,14 @@ function LegendForm({ ds, l, onChange }: { ds: Dataset; l: LegendDef; onChange: 
         num('maturity', 'Frühreife', '−1 Spätentwickler … +1 früh fertig', 0.1),
         num('longevity', 'Langlebigkeit', '−1 früher Abbau … +1 spielt lange', 0.1),
       ]} />
-      <div className="ed-sec">Verdeckte Werte (0–100)</div>
+      <div className="ed-sec">Charakter (0–100)</div>
       <FieldForm obj={obj} onChange={onChange} cols={[
+        num('hidden.professionalism', 'Professionalität'), num('hidden.ambition', 'Ehrgeiz'), num('hidden.adaptability', 'Anpassungsfähigkeit'),
         num('hidden.consistency', 'Konstanz'), num('hidden.nerves', 'Nervenstärke'),
+      ]} />
+      <div className="ed-sec">Körper und Entwicklung (0–100, im Spiel verdeckt)</div>
+      <FieldForm obj={obj} onChange={onChange} cols={[
         num('hidden.injury', 'Verletzungsanfälligkeit', 'hoch = anfällig'), num('hidden.tempo', 'Entwicklungstempo'),
-        num('hidden.professionalism', 'Trainingsfleiß'), num('hidden.ambition', 'Ehrgeiz'), num('hidden.adaptability', 'Anpassungsfähigkeit'),
       ]} />
       <div className="ed-sec">Persönlichkeit (0–100)</div>
       <FieldForm obj={obj} onChange={onChange} cols={[

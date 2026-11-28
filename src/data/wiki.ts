@@ -1074,30 +1074,39 @@ Die Vorschau im Planer zeigt für jeden Tag das erwartete **Fitness-Delta** (gr�
   {
     id: 'player-hidden-values',
     category: 'development',
-    title: 'Verdeckte Werte & Attribut-Wirkung',
-    keywords: ['konstanz', 'nervenstärke', 'trainingsfleiß', 'fleiß', 'entwicklungstempo', 'ausnahmetalent', 'verdeckt', 'versteckt', 'einschätzung', 'scout', 'trainerteam', 'verletzungsanfälligkeit', 'attribut', 'wirkung'],
-    body: `## Verdeckte Werte
-**Konstanz**, **Nervenstärke**, **Verletzungsanfälligkeit**, **Entwicklungstempo** und **Trainingsfleiß** sind verdeckt – schon in der Jugend. Du siehst nie eine Zahl, nur eine **Einschätzung** („Nerven aus Stahl“, „schwankt stark“, „trainiert wie ein Weltmeister“).
+    title: 'Charakter, verdeckte Werte & Attribut-Wirkung',
+    keywords: ['charakter', 'einstellung', 'professionalität', 'ehrgeiz', 'anpassungsfähigkeit', 'konstanz', 'nervenstärke', 'trainingsfleiß', 'fleiß', 'entwicklungstempo', 'ausnahmetalent', 'verdeckt', 'versteckt', 'einschätzung', 'scout', 'trainerteam', 'verletzungsanfälligkeit', 'attribut', 'wirkung', 'kenntnis'],
+    body: `## Charakter
+Jeder Spieler hat fünf Charakterwerte. Du siehst sie im Spielerprofil im Reiter **Charakter** in fünf Stufen: sehr niedrig, niedrig, mittel, hoch, sehr hoch (rot = niedrig, gelb = mittel, grün = hoch).
+- **Professionalität:** wie ernst er Training und Lebenswandel nimmt. Sie treibt zusammen mit Ehrgeiz und Lauffreudigkeit die Entwicklung an (Profis ×0,7 bis ×1,3, Jugendspieler ×0,85 bis ×1,15) und bremst im Alter den Abbau. Wenig professionelle Spieler fallen eher durch Eskapaden auf.
+- **Ehrgeiz:** wie sehr er nach oben will. Er beschleunigt die Entwicklung und macht mit 24–27 Jahren noch einen späten Leistungssprung möglich. Ehrgeizige Spieler verlangen aber mehr Gehalt, verlängern ungern bei kleineren Vereinen und lassen sich leichter weglocken.
+- **Anpassungsfähigkeit:** wie schnell er sich in neuer Umgebung zurechtfindet. Er lernt die Sprache schneller, kommt in Kabine und Mannschaft eher an und lässt sich besser beruhigen.
+- **Konstanz:** wie gleichmäßig er spielt. Unbeständige Spieler haben öfter schwache Tage und schwanken stärker von Spiel zu Spiel (bis etwa ±15 %), konstante liefern Woche für Woche. Erfahrung hilft zusätzlich.
+- **Nervenstärke:** wie er mit Druck umgeht – in Derbys, Pokal- und Europapokalspielen, engen Schlussphasen und im Elfmeterschießen bis etwa ±6 % Leistung (zusammen mit der Ruhe am Ball).
 
-### So wirken sie
-- **Konstanz:** wie stark die Tagesleistung schwankt (bis etwa ±15 % je Spiel). Unbeständige Spieler haben zudem öfter schwache Tage (Mittel bis ≈ −1 %), sehr konstante öfter gute.
-- **Nervenstärke:** in Derbys, Pokal, Europapokal, engen Schlussphasen und im Elfmeterschießen bis etwa ±6 % Leistung.
+### Wie genau du sie siehst
+- **Eigene Spieler und eigene Jugend:** Das Trainerteam kennt die Werte genau.
+- **Fremde Spieler:** Es zählt die **Kenntnis** wie in der Spalte „Kenntnis“ im Transfermarkt (Liga, Medien, direkte Duelle, Scouting-Stab, Software, Scouts im Ausland, Berichte, Verhandlungen). Wenig Kenntnis = **unbekannt** (gestrichelte Skala), ab „bekannt“ eine **grobe Einschätzung** über zwei benachbarte Stufen (z. B. „mittel bis hoch“ – die wahre Stufe liegt immer darin), ab „genau bekannt“ der genaue Wert.
+- Im Datensatz-Editor stellst du die Charakterwerte der Ausnahmetalente in der Gruppe **Charakter** ein.
+
+## Verdeckte Werte
+**Verletzungsanfälligkeit** und **Entwicklungstempo** sind verdeckt – schon in der Jugend. Du siehst nie eine Zahl, nur eine **Einschätzung** („kaum kleinzukriegen“, „saugt alles auf“).
 - **Verletzungsanfälligkeit:** robuste Spieler verletzen sich im Spiel nur gut halb so oft wie anfällige; auch im Training.
 - **Entwicklungstempo:** wie schnell ein Spieler lernt – in der Jugend und als Profi ×0,8 (langsam) bis ×1,2 (sehr schnell).
-- **Trainingsfleiß** (mit Ehrgeiz): Profis entwickeln sich ×0,7 bis ×1,3, Jugendspieler ×0,85 bis ×1,15; Fleiß bremst im Alter auch den Abbau.
 - Dazu verdeckt: **Frühreife** (früh fertig oder Spätentwickler) und **Langlebigkeit** (verschiebt den Abbau um bis zu anderthalb Jahre).
-
-### Ausnahmetalente der Geschichte
-Im Datensatz können bekannte Ausnahmetalente der Fußballgeschichte stecken. Sie entstehen wie alle anderen Spieler irgendwo in der Spielwelt und werden nicht besonders angekündigt – ob aus ihnen Weltklasse wird, entscheiden Umfeld, Einsatzzeit und Verletzungen. Beim Spielstart kannst du sie abschalten (Option „Ausnahmetalente der Geschichte“). Im Datensatz-Editor (Ausnahmetalente) legst du beliebig viele eigene Starspieler an – mit Erscheinungsjahr, Verein und Bedingungen (etwa „nur wenn das Ansehen des Vereins mindestens 80 ist“, sonst zufällig oder ein Jahr warten).
 - **Eigene Spieler:** Das **Trainerteam** urteilt. Je länger der Spieler im Verein ist, desto treffsicherer (nach rund zweieinhalb Jahren „gesichert“).
 - **Fremde Spieler:** Die **Scouts** urteilen – je besser dein Scouting (und je länger ihr verhandelt), desto genauer. Ohne Kenntnis heißt es „noch kein Urteil“.
 - Jede Einschätzung kann **danebenliegen**: Jeder Spieler hat einen festen Schätzfehler, der mit wachsender Kenntnis schrumpft.
+
+### Ausnahmetalente der Geschichte
+Im Datensatz können bekannte Ausnahmetalente der Fußballgeschichte stecken. Sie entstehen wie alle anderen Spieler irgendwo in der Spielwelt und werden nicht besonders angekündigt – ob aus ihnen Weltklasse wird, entscheiden Umfeld, Einsatzzeit und Verletzungen. Beim Spielstart kannst du sie abschalten (Option „Ausnahmetalente der Geschichte“). Im Datensatz-Editor (Ausnahmetalente) legst du beliebig viele eigene Starspieler an – mit Erscheinungsjahr, Verein und Bedingungen (etwa „nur wenn das Ansehen des Vereins mindestens 80 ist“, sonst zufällig oder ein Jahr warten).
 
 ## Was beeinflusst ein Attribut?
 Hinter jedem Attribut im Spielerprofil steht ein kleines **i**. Es zeigt, wo der Wert im Spiel direkt gerechnet wird (z. B. Kopfball: Kopfballduelle bei Flanken und Ecken, Kopfball-Abschluss), für welche Positionen er in die **Positionsstärke** eingeht (live aus der Epoche) und welche **Trainingsbausteine** ihn verbessern.
 
 ## Code
-- Einschätzung: \`game/hiddenTraits.ts\` (\`hiddenKnowledge\`, \`estimateHidden\`), Worte \`data/hiddenTraitWords.ts\`.
+- Charakter: \`game/characterView.ts\` (\`characterOf\`, \`characterViewOf\`), Texte \`data/characterWords.ts\`, Reiter \`components/player/CharacterTab.tsx\`; fehlende Werte alter Spielstände setzt \`fillCharacter\` beim Laden.
+- Einschätzung der verdeckten Werte: \`game/hiddenTraits.ts\` (\`hiddenKnowledge\`, \`estimateHidden\`), Worte \`data/hiddenTraitWords.ts\`.
 - Wirkung: \`engine/talent.ts\` (\`tempoFactor\`, \`diligenceFactor\`, Körperuhr), \`engine/development.ts\`, \`engine/match/skills.ts\` (\`dayForm\`, \`nerveF\`).
 - Attribut-Texte: \`data/attributeInfo.ts\`; Anzeige \`components/player/AttrTip.tsx\`.`,
   },
@@ -1333,7 +1342,8 @@ Ein Klick auf einen Spieler öffnet sein Profil. Es ist in vier Bereiche geteilt
 - **Oben rechts:** kleines Spielfeld mit allen Positionen (Farbe = Vertrautheit), Saisonbilanz aller Pflichtspiele und Vertragsstatus. Für eigene Spieler startest du hier das **Positionstraining**.
 - **Unten links – Fähigkeiten:** alle Attribute nach Gruppen, immer sichtbar. Blauer Strich = wichtig für die gewählte Position. Ein **grüner Pfeil** (bzw. roter nach unten) zeigt eine Veränderung seit der vorletzten Bewertungsrunde. Das **Hütchen** markiert, was dein Wochentraining gerade am stärksten fördert (nur eigener Kader). „Trainingsfortschritt zeigen“ schreibt hinter jeden Wert, wie viel er sich seit Beginn der Aufzeichnung verändert hat.
 - **Unten rechts – Reiter:**
-  - **Allgemein:** Spielerdaten, Alter, Größe, Gewicht, Fitness, Frische, Erfahrung, Moral, Form, Zufriedenheit, Verfügbarkeit, Disziplin und Führung.
+  - **Allgemein:** Spielerdaten, Alter, Größe, Gewicht, Fitness, Frische, Erfahrung, Moral, Form, Zufriedenheit, Verfügbarkeit.
+  - **Charakter:** Professionalität, Ehrgeiz, Anpassungsfähigkeit, Konstanz und Nervenstärke in fünf Stufen (eigene Spieler genau, fremde je nach Kenntnis: unbekannt, grob oder genau; mehr im Artikel „Charakter, verdeckte Werte & Attribut-Wirkung“), dazu Disziplin und Führung.
   - **Details:** Anweisungen ans Trainerteam (zusätzliche Position trainieren, Schwerpunkt der Trainingswoche – nur eigener Kader), Aufstellung (Startelf/Bank, Kapitän und Standards), Verfügbarkeit, Belastung und alle **Verletzungen** mit Saison und Ausfallzeit.
   - **Statistiken:** die **Spielerentwicklung** als Liniendiagramm – jeden Sonntag hält das Spiel für deinen Kader Stärke, Form, Frische, Fitness und Moral fest (bis zu 52 Wochen), am ersten Sonntag jedes Monats zusätzlich alle Fähigkeiten (bis zu zehn Jahre). Über die Auswahllisten oben rechts wechselst du die **Anzeige** (Stärke & Zustand, nur Stärke, eine Kategorie wie Physis oder Mental als Schnitt, oder eine einzelne Fähigkeit) und den **Zeitraum** (1 J. / 3 J. / 5 J. / 10 J. / Max – Stärke & Zustand nur bei 1 J., sonst die Stärke; sie reicht über alle Bewertungsrunden zurück). Häkchen blenden Linien ein und aus, „Kaderschnitt“ zeigt gestrichelt den Mittelwert deines Kaders. Fährst du mit der Maus über das Diagramm, siehst du Datum, **Alter** und Werte des Messpunkts. **Große Sprünge** (ab 3 Stärkepunkten, gleichgerichtete Schritte innerhalb von etwa vier Monaten zusammengefasst) tragen ein kleines **Symbol auf der Linie** – grün aufwärts, rot abwärts, das Bild zeigt die wichtigste Ursache (Pfeil = Bewertungsrunde, Kreuz = Verletzung, Pfeile = Vereinswechsel/Leihe, Ziel = Trainingslager, Spielfeld = Positionswechsel, Sanduhr = Karrierephase, Info = ohne bekannten Anlass). Zeigen öffnet die Aufschlüsselung, ein Klick heftet sie an: Bewertungen mit ihren Gründen und dem Beitrag in Punkten (nur dein Kader, die letzten neun Bewertungen), Verletzungen mit Ausfallzeit und Comeback, Wechsel und Leihen, Trainingslager, an denen er teilnahm, die Karrierephase nach Alter und bei Stärke & Zustand ein Form-Tief. Es steht nur da, was das Spiel festgehalten hat – sonst „Ohne bekannten Anlass“. Bei langen Zeiträumen sind nur die größten Sprünge markiert. **Anderer Verein:** Die Zeit, in der ein Spieler deines Kaders noch bei einem anderen Verein war (oder verliehen), ist schraffiert und die Linie gestrichelt – dafür gibt es nur die monatliche Stärke und die Bewertungsrunden, keine Wochenwerte, Fähigkeiten oder Gründe; Symbole erscheinen dort nur mit bekannter Ursache. Die Stärke hält das Spiel für **alle** Spieler jeden Monat fest (älter als zehn Jahre: ein Wert je Jahr), Fähigkeiten anderer Spieler stammen aus den Bewertungsrunden. Darunter die Vereinsspiele (Saison und Karriere, Spiele in Folge, Serie ohne Tor bzw. ohne Gegentor), Potenzial, Bewertungen mit Gründen, Attribut-Veränderungen und die letzten Spiele.
   - **Stationen:** frühere Vereine mit Zeitraum, Ablöse (in der Währung des Wechseljahres), Spielen und Toren; Vereinsspiele der laufenden Saison je Wettbewerb; **Auszeichnungen** (Die Besten der Saison, Kristallstern) und Titel mit dem Verein; Saisonbilanzen.
@@ -1341,7 +1351,7 @@ Ein Klick auf einen Spieler öffnet sein Profil. Es ist in vier Bereiche geteilt
   - **Wünsche** und **Bericht** (Scoutbericht). Bei Jugendspielern steht vorn der Reiter Akademie bzw. Scouting.
 - **Aktionsleiste unten:** runde Knöpfe für Scoutbericht, Spielergespräch, Vertrag verlängern (öffnet den Verhandlungstisch), Transferliste (eigener Kader), Transferverhandlung (fremde Spieler) und Vereinsprofil. Was gerade nicht geht, ist ausgegraut; der Tooltip sagt warum.
 
-Mit den Pfeilen oben rechts (oder den Pfeiltasten) blätterst du durch den Kader, Escape schließt das Profil. Verdeckte Werte wie Konstanz oder Nervenstärke siehst du nie als Zahl – nur als Einschätzung deines Trainerteams bzw. deiner Scouts.`,
+Mit den Pfeilen oben rechts (oder den Pfeiltasten) blätterst du durch den Kader, Escape schließt das Profil. Der Reiter **Charakter** zeigt Professionalität, Ehrgeiz, Anpassungsfähigkeit, Konstanz und Nervenstärke in fünf Stufen (eigene Spieler genau, fremde je nach Kenntnis) sowie Disziplin und Führung. Verdeckt bleiben nur Verletzungsanfälligkeit und Entwicklungstempo – als Einschätzung deines Trainerteams bzw. deiner Scouts.`,
   },
   {
     id: 'suitability',

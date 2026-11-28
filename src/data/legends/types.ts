@@ -31,7 +31,11 @@ export const LEGEND_TYPES: { id: LegendType; label: string; attrs: AttributeKey[
   { id: 'mitspielend', label: 'Torwart (mitspielend)', attrs: ['reflexes', 'kicking', 'oneOnOnes', 'passing', 'aerialReach', 'composure'] },
 ];
 
-/** Verdeckte Werte, jeweils 0–100 (Verletzung: hoch = anfälliger; Tempo = Lerngeschwindigkeit). */
+/**
+ * Werte je 0–100 (Feldname `hidden` bleibt fürs Datensatz-Format): Charakter – Konstanz, Nervenstärke,
+ * Professionalität, Ehrgeiz, Anpassungsfähigkeit – ist im Spiel sichtbar (game/characterView.ts);
+ * verdeckt bleiben Verletzungsanfälligkeit (hoch = anfälliger) und Entwicklungstempo.
+ */
 export interface LegendHidden {
   /** Konstanz: wie gleichmäßig er von Spiel zu Spiel spielt. */
   consistency: number;
@@ -41,9 +45,11 @@ export interface LegendHidden {
   injury: number;
   /** Entwicklungstempo (Lerngeschwindigkeit). */
   tempo: number;
-  /** Professionalität / Trainingsfleiß. */
+  /** Professionalität (Trainingsfleiß). */
   professionalism: number;
+  /** Ehrgeiz. */
   ambition: number;
+  /** Anpassungsfähigkeit. */
   adaptability: number;
 }
 

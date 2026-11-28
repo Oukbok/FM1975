@@ -428,9 +428,9 @@ export interface PlayerDevelopment {
   growthRate: number;
   /** Verletzungsanfälligkeit (0–100, höher = anfälliger). */
   injuryProneness: number;
-  /** Konstanz / Consistency (0–100). */
+  /** Konstanz / Consistency (0–100, Charakter – sichtbar, game/characterView.ts). */
   consistency: number;
-  /** Wichtige Spiele / Big-Match-Temperament (0–100). */
+  /** Nervenstärke / Big-Match-Temperament (0–100, Charakter – sichtbar). */
   bigMatchTemperament: number;
   /** Attribut-Veränderung der letzten Bewertungsperiode (für UI-Pfeile). */
   lastRatingChange: number;
@@ -442,12 +442,16 @@ export interface PlayerDevelopment {
    * begrenzen. Wird bei der großen Saison-Bewertung zurückgesetzt.
    */
   seasonStarChange?: number;
-  // --- Entwicklung 2.0 (verdeckt; optional für alte Spielstände) ---
+  // --- Entwicklung 2.0 (optional für alte Spielstände; verdeckt außer den Charakterwerten) ---
   /** Angeborenes Grundpotenzial (OVR-Skala, verdeckt). */
   basePotential?: number;
   /** Entfaltung −6 … +6: verschiebt das wahre Potenzial je nach Bedingungen (verdeckt). */
   unfold?: number;
-  /** Charakter (1–100, verdeckt): Professionalität, Ehrgeiz, Anpassungsfähigkeit. */
+  /**
+   * Charakter (1–100, sichtbar im Profil-Reiter „Charakter“, game/characterView.ts): Professionalität,
+   * Ehrgeiz, Anpassungsfähigkeit. Optional nur für alte Spielstände – beim Laden fest gesetzt
+   * (engine/development.ts `fillCharacter`, game/loadMigrations.ts).
+   */
   professionalism?: number;
   ambition?: number;
   /**

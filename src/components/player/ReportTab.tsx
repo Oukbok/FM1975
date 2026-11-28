@@ -5,30 +5,37 @@ import Icon from '../Icon';
 import { ATTR_DE, POS_DE, PLAYER_TYPE, Section, Line, strengthsWeaknesses } from './shared';
 import { useClubProfile } from '../club/ClubLink';
 import type { Game } from '../../game/state';
-import { estimateHidden, hiddenKnowledge, type HiddenTrait } from '../../game/hiddenTraits';
+import { estimateHidden, hiddenKnowledge } from '../../game/hiddenTraits';
 import { HIDDEN_REPORT, HIDDEN_WORDS } from '../../data/hiddenTraitWords';
+import { characterViewOf } from '../../game/characterView';
+import { CHARACTER_REPORT, type CharacterKey } from '../../data/characterWords';
 
 const level = (v: number) => (v >= 80 ? 'herausragend' : v >= 70 ? 'stark' : v >= 60 ? 'solide' : v >= 50 ? 'ausbaufähig' : 'schwach');
 
 function personality(p: Player, g: Game | undefined): string[] {
   const a = p.attributes;
   const out: string[] = [];
-  // Verdeckte Werte nur als Einschätzung (game/hiddenTraits.ts), erst ab einem belastbaren Eindruck
-  const k = hiddenKnowledge(g, p), own = !!g && p.clubId === g.managedClubId;
-  // Sätze nur für die äußeren Stufen (data/hiddenTraitWords.ts HIDDEN_REPORT)
-  const said = (t: HiddenTrait) => {
+  // Charakter (game/characterView.ts): Sätze nur für die äußeren Stufen, so genau wie der Kenntnisstand.
+  const cv = characterViewOf(g, p);
+  const said = (key: CharacterKey) => {
+    const e = cv.entries.find((x) => x.key === key), r = CHARACTER_REPORT[key];
+    if (!e || e.level == null || !r) return;
+    const lo = e.level, hi = e.levelHi ?? e.level;
+    if (lo >= 5 && r.top) out.push(r.top);
+    else if (hi <= 1 && r.low) out.push(r.low);
+  };
+  // Verletzungsanfälligkeit bleibt verdeckt: nur Einschätzung (game/hiddenTraits.ts).
+  const injury = () => {
+    const k = hiddenKnowledge(g, p), own = !!g && p.clubId === g.managedClubId;
     if (k < 0.45) return;
-    const e = estimateHidden(p, t, k, own), r = HIDDEN_REPORT[t], top = HIDDEN_WORDS[t].length - 1;
-    if (!r || e.level < 0) return;
-    if (e.level === top && (r.top ?? r.high)) out.push((r.top ?? r.high)!);
-    else if (e.level === top - 1 && r.high && r.top) out.push(r.high);
-    else if (e.level === 0 && r.low) out.push(r.low);
+    const e = estimateHidden(p, 'verletzung', k, own), top = HIDDEN_WORDS.verletzung.length - 1;
+    if (e.level === top && HIDDEN_REPORT.verletzung?.high) out.push(HIDDEN_REPORT.verletzung.high);
   };
   if (a.leadership >= 75) out.push('Führungsspieler, der die Mannschaft mitreißt');
   if (a.aggression >= 78) out.push('geht keinem Zweikampf aus dem Weg – mitunter zu hitzig');
   if (a.workRate >= 78) out.push('enorm laufstark und mannschaftsdienlich');
   if (a.flair >= 78) out.push('kreativ und unberechenbar, für das Besondere zuständig');
-  said('konstanz'); said('nerven'); said('fleiss'); said('verletzung');
+  said('consistency'); said('bigMatchTemperament'); said('professionalism'); said('ambition'); injury();
   if (a.composure >= 78) out.push('behält auch unter Druck die Ruhe');
   if (out.length === 0) out.push('unauffälliger Charakter ohne besondere Ausschläge');
   return out;

@@ -106,6 +106,18 @@ if (!c.customCrest) fail('Wappen aus dem Datensatz fehlt');
   if (freeDatasetId('test', ['test', 'test-2']) !== 'test-3' || freeDatasetId('builtin', []) !== 'builtin-2') fail('Freie ID falsch');
   console.log(`Spielerbilder: ${sets.filter((x) => x.portrait).length} zugeordnet; Export/Import + Fehlermeldungen geprüft.`);
 }
+// Charakterwerte der Ausnahmetalente (Editor-Gruppe „Charakter“): Export → Import und Anwenden behalten sie.
+{
+  const cd = JSON.parse(json);
+  cd.meta = { ...cd.meta, id: 'charakter', name: 'Charakter' };
+  const want = { professionalism: 11, ambition: 22, adaptability: 33, consistency: 44, nerves: 55 };
+  cd.legendsV2 = [{ ...(cd.legendsV2 ?? [])[0], hidden: { ...(cd.legendsV2 ?? [])[0]?.hidden, ...want } }];
+  if (!cd.legendsV2[0]?.id) fail('Charakter: keine Legende im Standard-Datensatz');
+  const back = await readDatasetFile(new File([datasetBlob(cd)], 'charakter.fm1975'));
+  const h = back.data?.legendsV2?.[0]?.hidden as Record<string, number> | undefined;
+  for (const [k, v] of Object.entries(want)) if (h?.[k] !== v) fail(`Charakter: „${k}“ nach Export/Import ${h?.[k]} statt ${v}`);
+  console.log('Charakterwerte der Ausnahmetalente: Export/Import verlustfrei.');
+}
 applyDataset(null);
 if (CLUB_SEEDS[0].name === 'Teststadt Grün') fail('Zurücksetzen auf Standard fehlgeschlagen');
 console.log('Datensatz-Test bestanden.');

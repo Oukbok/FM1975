@@ -5,6 +5,7 @@
 // Artikel in data/wiki.ts (Knopf „Mehr im Wiki“). Neue Begriffe hier ergänzen,
 // nicht in den Seiten. Zahlen nur nennen, wenn sie im Code so feststehen.
 // =============================================================================
+import { CHARACTER_INFO } from './characterWords';
 
 export interface InfoText {
   title: string;
@@ -97,19 +98,34 @@ export const INFO_TEXTS = {
     text: 'Verbleibende Energie während der Partie (Batterie). Sie sinkt mit jeder Minute – je nach Ausdauer, Laufarbeit, Taktik und Wetter; wer nicht ausgeruht ist (Frische), beginnt schon mit weniger. Nach 90 Minuten bleiben Feldspielern meist 45–62, dem Torwart etwa 84–85. Bis 80 spielt ein Spieler voll, darunter immer schlechter: bei 60 etwa −5 % je Duell, bei 50 −8 %, bei 40 −12 %; das Verletzungsrisiko steigt ab 70 (bei 50 ×1,35, bei 40 ×1,6). Ab der 60. Minute hilft ein frischer Einwechselspieler.',
     wiki: 'match-engine',
   },
+  charakterwerte: {
+    title: 'Charakter und Einstellung',
+    text: 'Professionalität, Ehrgeiz, Anpassungsfähigkeit, Konstanz und Nervenstärke – fünf Stufen von „sehr niedrig“ bis „sehr hoch“. Bei deinen Spielern kennt das Trainerteam sie genau. Bei fremden Spielern hängt es von der Kenntnis ab (wie im Transfermarkt): wenig = unbekannt, mittel = grobe Einschätzung über zwei Stufen, genau bekannt = genau.',
+    wiki: 'player-hidden-values',
+  },
   konstanz: {
     title: 'Konstanz',
-    text: 'Verdeckter Wert: wie stark die Leistung von Spiel zu Spiel schwankt. Du siehst nur die Einschätzung deines Trainerteams bzw. deiner Scouts – je länger du den Spieler kennst, desto treffsicherer.',
+    text: CHARACTER_INFO.consistency,
     wiki: 'player-hidden-values',
   },
   trainingsfleiss: {
-    title: 'Trainingsfleiß',
-    text: 'Verdeckter Wert: wie professionell ein Spieler arbeitet. Fleißige Spieler entwickeln sich schneller und bauen im Alter langsamer ab. Du siehst nur die Einschätzung deines Trainerteams bzw. deiner Scouts.',
+    title: 'Professionalität',
+    text: CHARACTER_INFO.professionalism,
     wiki: 'player-hidden-values',
   },
   nervenstaerke: {
     title: 'Nervenstärke',
-    text: 'Verdeckter Wert: wie gut ein Spieler mit großen Spielen umgeht – Derbys, Pokal, Europapokal. Du siehst nur die Einschätzung deines Trainerteams bzw. deiner Scouts, keine Zahl.',
+    text: CHARACTER_INFO.bigMatchTemperament,
+    wiki: 'player-hidden-values',
+  },
+  ehrgeiz: {
+    title: 'Ehrgeiz',
+    text: CHARACTER_INFO.ambition,
+    wiki: 'player-hidden-values',
+  },
+  anpassung: {
+    title: 'Anpassungsfähigkeit',
+    text: CHARACTER_INFO.adaptability,
     wiki: 'player-hidden-values',
   },
 

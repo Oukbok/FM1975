@@ -20,7 +20,7 @@ import { setFormationYear } from '../data/formations';
 import { setTransferDate } from '../engine/transfers';
 import { applyLeagueBalance } from './leagueBalance';
 import { bindGameIds, resetModuleState } from './resetModuleState';
-import { ensureDevFields, refreshOverall } from '../engine/development';
+import { ensureDevFields, fillCharacter, refreshOverall } from '../engine/development';
 import { updateScoutEstimate } from '../engine/scouting';
 import { snapshotAttributes } from '../engine/history';
 import { EuroCompId, allEuroClubs } from '../data/europe';
@@ -136,6 +136,9 @@ export function prepareLoadedGame(g: Game): void {
     if (p.isYouth) continue;
     if (p.development.basePotential == null) { ensureDevFields(p); refreshOverall(p); updateScoutEstimate(p, 0.3, p.clubId === g.managedClubId); }
   }
+  // Charakter (sichtbar, Wunsch Pascal): fehlende Werte einmal fest setzen – derselbe Ersatz wie
+  // in der Engine (engine/development.ts `fillCharacter`), damit Anzeige und Rechnung nie auseinanderlaufen.
+  for (const p of [...Object.values(g.players), ...Object.values(g.youthPlayers ?? {})]) fillCharacter(p);
   // Ältere Spielstände ohne Attribut-Verlauf: Ausgangswert für den eigenen Kader setzen.
   for (const pid of g.clubs[g.managedClubId]?.playerIds ?? []) {
     const p = g.players[pid];

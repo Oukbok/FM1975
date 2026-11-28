@@ -15,6 +15,11 @@ import { periodProblems } from './sections/competitions/model';
 export interface Issue { level: 'error' | 'warn'; area: string; text: string; find?: string; year?: number }
 
 const SLUG = /^[a-z0-9_-]+$/;
+/** Beschriftung der Zahlen in `LegendDef.hidden` (wie im Formular „Charakter“ / „Körper und Entwicklung“). */
+const HIDDEN_FIELD_DE: Record<string, string> = {
+  professionalism: 'Professionalität', ambition: 'Ehrgeiz', adaptability: 'Anpassungsfähigkeit', consistency: 'Konstanz',
+  nerves: 'Nervenstärke', injury: 'Verletzungsanfälligkeit', tempo: 'Entwicklungstempo',
+};
 
 export function checkDataset(d: Dataset): Issue[] {
   const out: Issue[] = validateDataset(d).map((t) => ({ level: 'error' as const, area: 'Allgemein', text: t }));
@@ -173,8 +178,8 @@ export function checkDataset(d: Dataset): Issue[] {
     if (!(l.potential >= 50 && l.potential <= 99)) err(A, `${nm}: Potenzial ${l.potential} muss zwischen 50 und 99 liegen.`, l.id);
     else if (l.potential < 80) warn(A, `${nm}: Potenzial unter 80 – kein Ausnahmetalent.`, l.id);
     for (const k of ['maturity', 'longevity'] as const) if (!(l[k] >= -1 && l[k] <= 1)) err(A, `${nm}: ${k === 'maturity' ? 'Frühreife' : 'Langlebigkeit'} muss zwischen −1 und 1 liegen.`, l.id);
-    for (const [k, v] of Object.entries(l.hidden ?? {})) if (!(typeof v === 'number' && v >= 0 && v <= 100)) err(A, `${nm}: verdeckter Wert „${k}“ muss zwischen 0 und 100 liegen.`, l.id);
-    if (!l.hidden) err(A, `${nm}: verdeckte Werte fehlen.`, l.id);
+    for (const [k, v] of Object.entries(l.hidden ?? {})) if (!(typeof v === 'number' && v >= 0 && v <= 100)) err(A, `${nm}: Wert „${HIDDEN_FIELD_DE[k] ?? k}“ muss zwischen 0 und 100 liegen.`, l.id);
+    if (!l.hidden) err(A, `${nm}: Charakter- und Entwicklungswerte fehlen.`, l.id);
     if (l.club) {
       const ok = l.country === 'DDR' ? west.has(l.club) || east.has(l.club) : west.has(l.club);
       if (!ok) err(A, `${nm}: Verein „${l.club}“ gibt es im Datensatz nicht (erlaubt: Vereine der Liga 1 und 2).`, l.id);

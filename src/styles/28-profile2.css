@@ -187,7 +187,7 @@
 .pp2-right { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .pp2-tabs.pp-tabs { padding: 0; margin: 0 0 12px; flex: 0 0 auto; flex-wrap: nowrap; overflow: hidden; }
 .pp2-tabs .tab { padding: 9px 12px; font-size: 13.5px; white-space: nowrap; }
-.pp2-tabs.many .tab { padding: 9px 9px; font-size: 13px; }
+.pp2-tabs.many .tab { padding: 9px 5px; font-size: 13px; }
 .pp2-tabbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 6px; }
 /* bisherige Reiter im schmaleren Feld: Raster wachsen mit dem Inhalt */
 .pp2-tabbody .pp-grid { height: auto; gap: 22px; }
@@ -219,6 +219,32 @@
 .pp2-hidden { margin-top: 4px; }
 .pp2-hidden .pp-bar-row { grid-template-columns: 170px 1fr auto; }
 .pp2-hidden .hid-word { text-align: right; }
+
+/* Reiter „Charakter“ (CharacterTab.tsx) + Skala aus Quadraten (CharacterScale.tsx) */
+.pp2-char { display: flex; flex-direction: column; }
+.pp2-char .chs-more { margin-top: 6px; border-top: 1px solid var(--border-soft); }
+.pp2-char .chs-more .pp-line { padding: 4px 0; }
+.chs-list { display: flex; flex-direction: column; }
+.chs-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 12.8em; align-items: center; gap: 14px;
+  padding: 4px 0; border-bottom: 1px solid var(--border-soft);
+}
+.chs-row:last-child { border-bottom: none; }
+.chs-lbl { font-size: 13.5px; color: var(--text-2); display: inline-flex; align-items: center; white-space: nowrap; min-width: 0; }
+.chs-lbl .itip { margin-left: 5px; }
+.chs-word { font-size: 13.5px; min-width: 0; font-weight: 600; color: var(--text); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chs-word.none { color: var(--text-4); font-weight: 500; font-style: italic; }
+.chs-hint { margin: 4px 0 0; font-size: 12.5px; color: var(--text-3); line-height: 1.45; }
+.chs { display: inline-flex; gap: 3px; --chs-c: var(--text-4); }
+.chs i { display: block; width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--border); background: transparent; box-sizing: border-box; }
+.chs i.on { background: var(--chs-c); border-color: var(--chs-c); }
+.chs i.maybe { border-color: var(--chs-c); background: repeating-linear-gradient(135deg, var(--chs-c) 0 2px, transparent 2px 4px); }
+.chs.unknown i { border-style: dashed; border-color: var(--text-4); }
+.chs[data-tone="1"] { --chs-c: var(--st-1); }
+.chs[data-tone="2"] { --chs-c: var(--st-2); }
+.chs[data-tone="3"] { --chs-c: var(--st-3); }
+.chs[data-tone="4"] { --chs-c: var(--st-4); }
+.chs[data-tone="5"] { --chs-c: var(--st-5); }
 
 /* =============================================================================
    Profil 3: Reiter Details/Statistiken/Stationen/Vertrag + Aktionsleiste

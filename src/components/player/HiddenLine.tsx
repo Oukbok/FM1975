@@ -1,4 +1,4 @@
-// Zeile für einen VERDECKTEN Wert (Konstanz, Nervenstärke …): keine Zahl, nur die
+// Zeile für einen VERDECKTEN Wert (Verletzungsanfälligkeit, Entwicklungstempo): keine Zahl, nur die
 // Einschätzung von Trainerteam bzw. Scouts (game/hiddenTraits.ts) – im Raster der Profil-Balken.
 import type { Player } from '../../types';
 import type { Game } from '../../game/state';

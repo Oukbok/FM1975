@@ -1,6 +1,6 @@
 // Reiter „Allgemein“ (Vorbild EA Fussball Manager): Spielerdaten, Kacheln Alter/Gewicht/Größe/
-// Fitness/Frische und Erfahrung/Moral/Form/Zufriedenheit/Status, darunter Disziplin und
-// Führung in Worten sowie die verdeckten Werte nur als Einschätzung (game/hiddenTraits.ts).
+// Fitness/Frische und Erfahrung/Moral/Form/Zufriedenheit/Status. Disziplin, Führung und die
+// Charakterwerte stehen im Reiter „Charakter“ (CharacterTab.tsx).
 import { NatFlag, NatLink } from '../competition/CountryFlag';
 import type { ReactNode } from 'react';
 import type { Player } from '../../types';
@@ -17,9 +17,8 @@ import {
   FitnessIcon, FormIcon, FreshnessIcon, MoraleIcon, fitness100, form100, freshness100, playerMorale100,
   statusLevel, statusWord, type StatusKind,
 } from '../status';
-import { HiddenLine } from './HiddenLine';
 import { AVAIL_DE, POS_DE, Section, utcDate } from './shared';
-import { disciplineText, leadershipText, nationName } from './profileData';
+import { nationName } from './profileData';
 
 function Tile({ label, info, big, icon, sub, color }: { label: string; info?: InfoKey; big: ReactNode; icon?: ReactNode; sub?: ReactNode; color?: string }) {
   return (
@@ -53,7 +52,6 @@ export default function GeneralTab({ p }: { p: Player }) {
   const home = g ? homeRegionOf(g, p) : '';
   const homeClub = pe.homeClubId && g ? (g.clubs[pe.homeClubId]?.name ?? g.simClubs?.[pe.homeClubId]?.name) : undefined;
   const exp = Math.round(p.attributes.experience);
-  const lead = Math.round(p.attributes.leadership);
   const sat = Math.round(p.contract.satisfaction ?? 60);
   const av = availability(p);
   return (
@@ -84,18 +82,6 @@ export default function GeneralTab({ p }: { p: Player }) {
         <Tile label="Status" icon={<span className={`pp2-avail${av.bad ? ' bad' : ''}`}><Icon name="medCross" size={26} /></span>}
           big={av.big} sub={av.sub} color={av.bad ? 'var(--neg)' : undefined} />
       </div>
-
-      <Section title="Auftreten">
-        <div className="pp-list">
-          <Row label="Disziplin">{disciplineText(p)}</Row>
-          <Row label="Führungsqualitäten">{leadershipText(lead)} <span className="dim">({lead})</span></Row>
-        </div>
-        <div className="pp2-hidden">
-          <HiddenLine g={g} p={p} trait="konstanz" info="konstanz" />
-          <HiddenLine g={g} p={p} trait="nerven" info="nervenstaerke" />
-          <HiddenLine g={g} p={p} trait="fleiss" info="trainingsfleiss" />
-        </div>
-      </Section>
     </div>
   );
 }

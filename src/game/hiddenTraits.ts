@@ -1,8 +1,10 @@
 // =============================================================================
 // Verdeckte Spielerwerte als EINSCHÄTZUNG (nie als exakte Zahl)
 // =============================================================================
-// Konstanz, Nervenstärke, Verletzungsanfälligkeit und Entwicklungstempo stehen
-// in `Player.development` und bleiben verdeckt. Die Oberfläche zeigt nur ein
+// Verletzungsanfälligkeit (körperlich) und Entwicklungstempo stehen in
+// `Player.development` und bleiben verdeckt. (Charakter und Einstellung – Konstanz,
+// Nervenstärke, Professionalität, Ehrgeiz, Anpassungsfähigkeit – sind sichtbar:
+// game/characterView.ts.) Die Oberfläche zeigt nur ein
 // grobes Urteil, dessen Treffsicherheit von der Kenntnis abhängt:
 //  - eigener Spieler: Trainerteam, wächst mit der Zeit im Verein (+ Scouting);
 //  - fremder Spieler: Scouts (`scoutKnowledge`), etwas mehr bei langer Karriere.
@@ -27,10 +29,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 /** Wahrer Wert 0–100 (hoch = „mehr davon“; bei Verletzung = anfälliger). */
 function trueValue(p: Player, t: HiddenTrait): number {
   const d = p.development;
-  if (t === 'konstanz') return d.consistency ?? 50;
-  if (t === 'nerven') return d.bigMatchTemperament ?? 50;
   if (t === 'verletzung') return d.injuryProneness ?? 30;
-  if (t === 'fleiss') return d.professionalism ?? 55;
   return tempoOf(p);
 }
 

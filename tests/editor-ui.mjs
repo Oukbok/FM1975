@@ -80,7 +80,17 @@ const lrows = await page.locator('.ed-table tbody tr').count();
 if (lrows !== 132) fail(`Legenden: ${lrows} statt 132 Einträge`);
 await page.locator('.ed-table tbody tr').nth(5).click();
 const legSide = page.locator('.ed-legend');
+// Charakter (Wunsch Pascal): eigene Gruppe, normale Felder, nicht „verdeckt“ beschriftet.
+const charSec = legSide.locator('.ed-sec', { hasText: /^Charakter/ });
+if (!await charSec.count()) fail('Legenden: Gruppe „Charakter“ fehlt');
+for (const f of ['Professionalität', 'Ehrgeiz', 'Anpassungsfähigkeit', 'Konstanz', 'Nervenstärke']) {
+  if (!await legSide.locator(`.ed-field:has-text("${f}") input`).count()) fail(`Legenden: Feld „${f}“ fehlt`);
+}
+if (/verdeckt/i.test(await charSec.innerText())) fail('Legenden: Charakter als „verdeckt“ beschriftet');
 await legSide.locator('.ed-field:has-text("Konstanz") input').fill('42');
+await legSide.locator('.ed-field:has-text("Ehrgeiz") input').fill('77');
+await charSec.scrollIntoViewIfNeeded();
+await page.screenshot({ path: `${outDir}/legends-character.png` });
 await legSide.locator('.ed-field:has-text("Verein") select').first().selectOption({ index: 3 });
 await legSide.locator('.ed-field:has-text("Erscheinungsjahr") input').first().fill('1990');
 await legSide.locator('.ed-field:has-text("Ansehen ≥") input').first().fill('80');

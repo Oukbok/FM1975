@@ -57,7 +57,7 @@ export function developYouthWeekly(
 
     const aFactor = ageFactor(p.age);
     const pFactor = potentialFactor(p);
-    // Verdeckte Werte: Entwicklungstempo und Trainingsfleiß (engine/talent.ts), im Mittel ≈ 1.
+    // Entwicklungstempo (verdeckt) und Professionalität (Charakter) (engine/talent.ts), im Mittel ≈ 1.
     const weekGain = YOUTH_BASE_GAIN * aFactor * pFactor * growth * (p.age >= 14 ? maturityGrowth(p) : 1) * tempoFactor(p) * diligenceFactor(p);
 
     // --- Akkumulator über eine Auswahl entwicklungsrelevanter Attribute füllen

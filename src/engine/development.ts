@@ -61,16 +61,34 @@ export function ensureDevFields(p: Player): void {
   const d = p.development;
   if (d.basePotential == null) d.basePotential = Math.max(p.overall, d.potentialAbility ?? p.overall);
   if (d.unfold == null) d.unfold = 0;
-  if (d.professionalism == null) {
-    const h = hash(p.id);
-    d.professionalism = 30 + (h % 60);
-    d.ambition = 30 + ((h >> 7) % 60);
-    d.adaptability = 30 + ((h >> 13) % 60);
-  }
+  if (d.professionalism == null) fillCharacter(p);
   if (d.devPoints == null) d.devPoints = 0;
   if (d.recentMinutes == null) d.recentMinutes = 0;
   if (d.lastMinutesSeen == null) d.lastMinutesSeen = p.careerStats?.minutesPlayed ?? 0;
   if (d.scoutBias == null) d.scoutBias = ((hash(p.id + 's') % 5) - 2) / 4;
+}
+
+/** Ersatz für fehlende Konstanz/Nervenstärke = Werte, mit denen die Match-Engine rechnet (engine/match/skills.ts). */
+export const CONSISTENCY_FALLBACK = 60;
+export const BIG_MATCH_FALLBACK = 55;
+
+/**
+ * Fehlende Charakterwerte fest setzen (alte Spielstände; beim Laden über
+ * game/loadMigrations.ts, sonst in `ensureDevFields`): Professionalität/Ehrgeiz/
+ * Anpassungsfähigkeit aus der Spieler-ID, Konstanz/Nervenstärke = Engine-Ersatz.
+ * Vorhandene Werte bleiben unverändert. Rückgabe: ob etwas gesetzt wurde.
+ */
+export function fillCharacter(p: Player): boolean {
+  const d = p.development;
+  if (!d) return false;
+  let changed = false;
+  const h = hash(p.id);
+  if (d.professionalism == null) { d.professionalism = 30 + (h % 60); changed = true; }
+  if (d.ambition == null) { d.ambition = 30 + ((h >> 7) % 60); changed = true; }
+  if (d.adaptability == null) { d.adaptability = 30 + ((h >> 13) % 60); changed = true; }
+  if (d.consistency == null) { d.consistency = CONSISTENCY_FALLBACK; changed = true; }
+  if (d.bigMatchTemperament == null) { d.bigMatchTemperament = BIG_MATCH_FALLBACK; changed = true; }
+  return changed;
 }
 
 function hash(s: string): number {
