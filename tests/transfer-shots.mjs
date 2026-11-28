@@ -46,9 +46,9 @@ if (process.env.SAVE) {
 }
 const pre = process.env.SAVE ? 'spaet' : 'start';
 
-// 1) Fremder Spieler: Profil-Reiter „Wünsche“ (Beobachtung › Verstärkung)
-await nav('Transfermarkt', 'Beobachtung');
-await page.locator('.dtable tbody tr').first().click();
+// 1) Fremder Spieler: Profil-Reiter „Wünsche“ (Transfermarkt › Transfermarkt, Doppelklick öffnet das Profil)
+await nav('Transfermarkt', 'Transfermarkt');
+await page.locator('.dtable tbody tr').first().dblclick();
 await page.waitForSelector('.pp-modal');
 await page.locator('.pp-tabs .tab:has-text("Wünsche")').click();
 await page.waitForTimeout(250);

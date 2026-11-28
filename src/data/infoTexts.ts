@@ -1216,9 +1216,14 @@ export const INFO_TEXTS = {
     wiki: 'club-profile',
   },
   beobachtung: {
-    title: 'Beobachtung',
-    text: 'Spieler auf deiner Liste werden von den Scouts verfolgt. Je länger, desto genauer werden Potenzial-Spanne und Persönlichkeit.',
-    wiki: 'youth-gems-scouting',
+    title: 'Beobachtungsliste',
+    text: 'Deine eigene Liste von Spielern, die du im Blick behalten willst – „Beobachten“ in der Spielerinfo oder im Rechtsklick-Menü setzt sie in die Liste „Beobachtet“. Über „Verschieben …“ ordnest du sie anderen Listen zu oder beendest die Beobachtung; mit Strg/Umschalt markierst du mehrere auf einmal. Genauer kennst du einen Spieler erst, wenn du einen Scout schickst.',
+    wiki: 'transfer-pool',
+  },
+  beobachtungslisten: {
+    title: 'Deine Listen',
+    text: 'Lege eigene Listen an (z. B. „Rechtsverteidiger“ oder „Für den Sommer“), benenne sie um oder lösche sie – höchstens 10 Listen mit je 60 Spielern. Jeder Spieler steht in genau einer Liste. „Beobachtet“ ist die Standardliste und bleibt immer.',
+    wiki: 'transfer-pool',
   },
   charakter: {
     title: 'Charakter',

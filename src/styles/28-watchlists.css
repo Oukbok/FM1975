@@ -1,0 +1,24 @@
+/* Transfermarkt › Beobachtung: eigene Listen (views/transfers/watch/WatchlistView.tsx, Wunsch Pascal).
+   Kleine Radien, Farben nur über Tokens. */
+.wl-act { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.mk-bulk { display: inline-flex; align-items: center; gap: 8px; }
+.wl-err { min-height: 1.4em; margin-top: 6px; color: var(--neg); }
+.dbox-body.flush > .wl-err { padding: 0 18px 8px; }
+
+.wl-lists { display: flex; flex-direction: column; }
+.wl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 46px; padding: 4px 6px 4px 10px; border-bottom: 1px solid var(--border-soft); border-left: 3px solid transparent; }
+.wl-row.on { border-left-color: var(--accent); background: rgba(var(--ink-rgb), 0.04); }
+.wl-row.edit { grid-template-columns: minmax(0, 1fr) auto auto; padding-right: 0; }
+.wl-name { all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 16px; font-weight: 600; color: var(--text); }
+.wl-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wl-row.on .wl-name { color: var(--accent); }
+.wl-name:focus-visible { box-shadow: var(--focus-ring); border-radius: 4px; }
+.wl-name small { flex: none; font-size: 12.5px; font-weight: 600; color: var(--text-3); }
+.wl-n { min-width: 2.2em; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.wl-row.ask { grid-template-columns: minmax(0, 1fr) auto auto; padding-top: 8px; padding-bottom: 8px; }
+.wl-ask { grid-column: 1 / -1; font-size: 14.5px; color: var(--text-2); line-height: 1.3; }
+.wl-in { width: 100%; min-width: 0; box-sizing: border-box; padding: 5px 8px; font-size: 15px; border-radius: 4px; }
+.wl-new { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 12px; }
+.wl-tools { display: flex; gap: 8px; margin-top: 10px; }
+/* Tabelle breiter als im Standard-Raster 2 × 30 % (Spalte „Verschieben“), Seitenspalte knapp 30 % */
+.sub3-page > .dpage.wl-page { grid-template-columns: minmax(0, 69fr) minmax(0, 28.5fr); column-gap: 2.5%; }

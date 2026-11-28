@@ -24,7 +24,6 @@ import { NatFlag } from '../../components/competition/CountryFlag';
 import { CommittedBox, LoansBox, RunningTalksBox } from './NegotiationsOverview';
 import { MarketTable } from './MarketTable';
 import { MarketInfoBox } from './MarketInfoBox';
-import { watchIds } from '../../game/watchlist';
 import { poolRows } from '../../game/playerPool';
 import { worldPreviewPlayer } from '../../game/worldPool';
 import { EMPTY_FILTER, FilterButton, filterCount, passes, type MarketFilter } from './MarketFilter';
@@ -38,13 +37,13 @@ const homeNat = (g: Game): string => homeCountryOf(g).toUpperCase();
 const VALUE_STEPS = [50_000, 100_000, 200_000, 400_000, 700_000, 1_000_000, 1_500_000, 2_500_000, 4_000_000];
 
 // =============================================================================
-// TRANSFERS — Transfermarkt, Beobachtung (Scouting-Vorschläge), Verhandlungen
+// TRANSFERS — Transfermarkt, Verhandlungen (Beobachtung: ./watch/WatchlistView.tsx)
 // =============================================================================
 const GROUPS = ['GK', 'DEF', 'MID', 'ATT'];
 const IDEAL: Record<string, number> = { GK: 2, DEF: 6, MID: 6, ATT: 4 };
 
 /** Vereins-Bedarf je Mannschaftsteil: Anzahl und Ø Stärke gegen Richtwert. */
-function needs(g: Game) {
+export function needs(g: Game) {
   const sq = squadOf(g);
   return GROUPS.map((k) => {
     const xs = sq.filter((p) => groupOf(p) === k);
@@ -52,7 +51,7 @@ function needs(g: Game) {
   });
 }
 
-function usePlayerModal(g: Game) {
+export function usePlayerModal(g: Game) {
   const [sel, setSel] = useState<string | null>(null);
   const p = sel ? g.players[sel] ?? worldPreviewPlayer(g, sel) ?? null : null; // Weltspieler: Vorschau-Profil wie im Spielerpool
   const modal = p ? (
@@ -63,7 +62,7 @@ function usePlayerModal(g: Game) {
 }
 
 /** Verhandlung öffnen (neu starten oder fortsetzen). */
-function useTalk(g: Game, onChange: () => void) {
+export function useTalk(g: Game, onChange: () => void) {
   const [err, setErr] = useState<string | null>(null);
   const open = (playerId: string) => {
     const r = startTalk(g, playerId);
@@ -74,7 +73,7 @@ function useTalk(g: Game, onChange: () => void) {
   return { open, openTalk: (t: TransferTalk) => openContractScreen({ kind: 'transfer', talkId: t.id }), modal: null, err };
 }
 
-function TalkButton({ g, p, onTalk }: { g: Game; p: Player; onTalk: (id: string) => void }) {
+export function TalkButton({ g, p, onTalk }: { g: Game; p: Player; onTalk: (id: string) => void }) {
   const running = activeTalks(g).some((t) => t.playerId === p.id);
   const block = running ? null : talkBlocker(g, p);
   return <button className={`dchip ${block ? '' : 'on'}`} title={block ?? undefined} disabled={!!block} onClick={() => onTalk(p.id)}>{running ? 'Fortsetzen' : 'Verhandeln'}</button>;
@@ -150,56 +149,7 @@ export function TransfersView({ g, onDone }: { g: Game; onDone: () => void }) {
   );
 }
 
-// --- BEOBACHTUNGSLISTE (Scouting-Vorschläge aus der Liga) --------------------
-type ScoutMode = 'contract' | 'young' | 'need' | 'watch';
-export function BeobachtungView({ g, onChange = () => {} }: { g: Game; onChange?: () => void }) {
-  const [mode, setMode] = useSubTab<ScoutMode>('transfers.beobachtung', 'need');
-  const { open, modal } = usePlayerModal(g);
-  const talk = useTalk(g, onChange);
-  const today = g.calendar.currentDate;
-  const others = Object.values(g.players).filter((p) => p.clubId && p.clubId !== g.managedClubId && g.clubs[p.clubId] && !p.isYouth);
-  const ns = needs(g);
-  const weakest = [...ns].sort((a, b) => (Number(b.short) - Number(a.short)) || a.avg - b.avg)[0];
-  const lists: Record<ScoutMode, Player[]> = {
-    need: others.filter((p) => groupOf(p) === weakest.k && p.overall > weakest.avg).sort((a, b) => b.overall - a.overall),
-    contract: others.filter((p) => monthsUntil(today, p.contract.expiryDate) <= 12).sort((a, b) => b.overall - a.overall),
-    young: others.filter((p) => p.age <= 21).sort((a, b) => scoutMid(b) - scoutMid(a) || b.overall - a.overall),
-    watch: [],
-  };
-  // Beobachtungsliste (Knopf „Beobachten“ in der Spielerinfo-Box, game/watchlist.ts): volle Spieler und Weltspieler.
-  const byId = new Map(poolRows(g).rows.map((r) => [r.id, r]));
-  const watched = watchIds(g).map((id) => byId.get(id) ?? (g.players[id] ? rowsFor(g, [g.players[id]])[0] : undefined)).filter((r) => !!r && r.clubId !== g.managedClubId) as ReturnType<typeof rowsFor>;
-  const list = lists[mode].slice(0, 50);
-  const label: Record<ScoutMode, string> = { need: `Verstärkung ${GROUP_DE[weakest.k]}`, contract: 'Vertrag läuft aus', young: 'Junge Talente (bis 21)', watch: 'Beobachtet' };
-
-  return (
-    <SubTabsPage active={mode} onSelect={setMode}
-      tabs={(['need', 'contract', 'young', 'watch'] as ScoutMode[]).map((m) => ({ id: m, label: label[m], count: m === 'watch' ? watched.length : lists[m].length }))}>
-    <DashPage>
-      <DashBox title={mode === 'watch' ? 'Deine Beobachtungsliste' : `Scouting-Vorschläge · ${label[mode]}`} info="beobachtung" span={2} rows={2} flush>
-        {mode === 'watch'
-          ? (watched.length ? <MarketTable g={g} rows={watched} onOpen={open} compact filtered action={(r) => r.player ? <TalkButton g={g} p={r.player} onTalk={talk.open} /> : null} />
-            : <Empty icon="watchlist">Noch niemand auf der Liste. Im Transfermarkt setzt „Beobachten“ in der Spielerinfo einen Spieler hierher.</Empty>)
-          : list.length ? <MarketTable g={g} rows={rowsFor(g, list)} onOpen={open} compact filtered action={(r) => r.player ? <TalkButton g={g} p={r.player} onTalk={talk.open} /> : null} /> : <Empty icon="watchlist">Keine passenden Spieler gefunden.</Empty>}
-      </DashBox>
-
-      <DashBox title="Auffällig" icon="trophy">
-        <div className="dsec">Stärkster Spieler mit auslaufendem Vertrag</div>
-        {lists.contract[0] ? <PlayerRow p={lists.contract[0]} sub={g.clubs[lists.contract[0].clubId]?.shortName} value={lists.contract[0].overall} onClick={() => open(lists.contract[0].id)} /> : <div className="dnote">–</div>}
-        <div className="dsec">Größtes Talent der Liga</div>
-        {lists.young[0] ? <PlayerRow p={lists.young[0]} sub={`${lists.young[0].age} J. · ${g.clubs[lists.young[0].clubId]?.shortName}`} value={lists.young[0].overall} onClick={() => open(lists.young[0].id)} /> : <div className="dnote">–</div>}
-        <div className="dsec">Bester für {GROUP_DE[weakest.k]}</div>
-        {lists.need[0] ? <PlayerRow p={lists.need[0]} sub={g.clubs[lists.need[0].clubId]?.shortName} value={lists.need[0].overall} onClick={() => open(lists.need[0].id)} /> : <div className="dnote">–</div>}
-        {talk.err && <div className="dnote mt8" style={{ color: 'var(--red)', fontWeight: 700 }}>{talk.err}</div>}
-      </DashBox>
-
-      <YouthScoutBox g={g} onChange={onChange} />
-      {modal}
-      {talk.modal}
-    </DashPage>
-    </SubTabsPage>
-  );
-}
+// --- BEOBACHTUNG: eigene Listen in ./watch/WatchlistView.tsx ------------------
 
 // --- AKTIVE VERHANDLUNGEN ---------------------------------------------------
 type NegTab = 'uebersicht' | 'bilanz';

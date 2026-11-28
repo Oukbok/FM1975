@@ -6,7 +6,8 @@
 // als Spanne · Empfehlung · Kenntnisse (Balken). Zeilen = PoolRow (volle Spieler
 // und Weltspieler), Werte aus game/marketView.ts. Spaltenköpfe sortieren – intern
 // oder, mit `sort`/`onSort`, beim Aufrufer (Spielerpool: Seiten über die ganze Liste).
-// `compact` (Beobachtung, schmale Box): ohne Info, Gehalt und Empfehlungstext.
+// `compact` (Beobachtung, schmale Box): ohne Info, Gehalt und Empfehlungstext; `bulk` = Aktionen
+// für die angehakten Zeilen in der Kopfzeile.
 // `onSelect` (Transfermarkt mit Spielerinfo-Box, Wunsch Pascal „#8“): gestauchte Tabelle ohne
 // Info-Spalte, Nation nur als Flagge (Name beim Zeigen), Empfehlung nur als Kreis, statt der
 // Gehaltsspanne das aktuelle Gehalt; Klick wählt die Zeile (Pfeil hoch/runter wechselt),
@@ -63,7 +64,7 @@ function Strength({ m }: { m: MarketInfo }) {
   return <b className="mk-ov" style={{ color: vColor(e.ov) }} title={`Geschätzt ${e.ovLo}–${e.ovHi} (wahrscheinlich ${e.ov})`}>{e.ovLo}–{e.ovHi}</b>;
 }
 
-export function MarketTable({ g, rows, onOpen, action, compact = false, extra, filtered = false, info: infoIn, sort: sortIn, onSort, selectedId, onSelect, count, scoutToggle = true }: {
+export function MarketTable({ g, rows, onOpen, action, compact = false, extra, filtered = false, info: infoIn, sort: sortIn, onSort, selectedId, onSelect, count, scoutToggle = true, bulk }: {
   g: Game; rows: PoolRow[]; onOpen: (id: string) => void; action?: (r: PoolRow) => ReactNode;
   compact?: boolean;
   /** Zusatz rechts in der Kopfzeile (z. B. Budget, Seiten) */
@@ -81,6 +82,8 @@ export function MarketTable({ g, rows, onOpen, action, compact = false, extra, f
   count?: number;
   /** Schalter „Nur gescoutete Spieler“ (Spielerpool hat dafür einen eigenen Reiter) */
   scoutToggle?: boolean;
+  /** Aktionen für die angehakten Zeilen (Beobachtung: Verschieben/Entfernen), rechts in der Kopfzeile. */
+  bulk?: (ids: string[], clear: () => void) => ReactNode;
 }) {
   const [onlyScouted, setOnlyScouted] = useState(false);
   const [sortOwn, setSortOwn] = useState<MarketSort | null>(null);
@@ -136,6 +139,7 @@ export function MarketTable({ g, rows, onOpen, action, compact = false, extra, f
           </label>
         )}
         {ms.count > 0 && <span className="muted">{ms.count} ausgewählt</span>}
+        {bulk && ms.count > 0 && <span className="mk-bulk">{bulk(shown.filter((r) => ms.has(r.id)).map((r) => r.id), ms.clear)}</span>}
         <span className="mk-extra">{extra}</span>
       </div>
       <div className="mk-scroll">

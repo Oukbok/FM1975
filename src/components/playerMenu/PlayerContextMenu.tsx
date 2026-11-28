@@ -3,7 +3,7 @@
 // Jedes Element mit `data-pid` (Spielerzeilen, Gesichter, PlayerRow …) öffnet
 // per Rechtsklick – auf Touch-Geräten per langem Druck – ein Kontextmenü mit
 // den passenden Aktionen: Profil, Vertrag, Wünsche, Medizin, Transferliste,
-// Verhandlung, Verein. Das Browser-Menü wird dort unterdrückt, sonst nicht.
+// Verhandlung, Verein, Scouting, Beobachten (game/watchlist.ts). Das Browser-Menü wird dort unterdrückt, sonst nicht.
 // Provider in GameShell (innerhalb des ClubProfileProvider).
 // =============================================================================
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -19,6 +19,7 @@ import { startLoanTalk } from '../../game/loanTalks';
 import { estimateFor } from '../../game/playerPool';
 import { activeJob, cancelScouting, queueScouting, queuedJob, scoutSlots, scoutingOf } from '../../game/scoutingGame';
 import { PIDSEL_CLEAR } from '../../ui/useMultiSelect';
+import { DEFAULT_LIST_NAME, listOf, moveToList, unwatch } from '../../game/watchlist';
 import { materializeWorldPlayer, worldClubs, worldEntry, worldEntryFast, worldPreviewPlayer, WP_FIELD } from '../../game/worldPool';
 import type { Game } from '../../game/state';
 import type { Player } from '../../types';
@@ -137,6 +138,18 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
       label: `${running.length} Auftr${running.length === 1 ? 'ag' : 'äge'} abbrechen`, icon: 'close',
       run: () => { for (const id of running) cancelScouting(g, id); onChange(); clearSel(); },
     });
+    // Beobachtungslisten (game/watchlist.ts): neue in die Standardliste, beobachtete heraus.
+    const own = (id: string) => playerOf(g, id)?.clubId === g.managedClubId;
+    const toWatch = group.filter((id) => !own(id) && !listOf(g, id));
+    const watched = group.filter((id) => listOf(g, id));
+    if (toWatch.length) items.push({
+      label: `${toWatch.length} Spieler beobachten`, icon: 'watchlist', sep: true,
+      run: () => { const e = moveToList(g, toWatch); onChange(); if (e) setNote(e); else clearSel(); },
+    });
+    if (watched.length) items.push({
+      label: `Beobachtung beenden (${watched.length})`, icon: 'close', sep: !toWatch.length,
+      run: () => { unwatch(g, watched); onChange(); clearSel(); },
+    });
     items.push({ label: 'Auswahl aufheben', icon: 'close', sep: true, run: clearSel });
   } else if (p && menu) {
     const show = (tab: Tab) => () => { setProfile({ pid: p.id, tab, z: nextProfileZ() }); close(); };
@@ -178,11 +191,13 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
     }
     if (club && clubApi?.canOpen(club.id)) items.push({ label: `Verein: ${club.name}`, icon: 'shield', sep: mine, run: () => { clubApi.open(club.id); close(); } });
     if (!mine) scoutItem(p.id, p.fullName, g.clubs[p.clubId]?.name ?? '', !!p.clubId && !g.clubs[p.clubId], !!p.isYouth || p.age <= 18);
+    if (!mine) watchItem(p.id);
   } else if (wp && menu) {
     const wc = worldClubs(g).get(wp[WP_FIELD.club]);
     const name = `${wp[WP_FIELD.first]} ${wp[WP_FIELD.last]}`;
     items.push({ label: 'Spielerprofil', icon: 'squad', run: () => { setProfile({ pid: wp[WP_FIELD.id], tab: 'overview', z: nextProfileZ() }); close(); } });
     scoutItem(wp[WP_FIELD.id], name, wc?.name ?? '', wc?.country !== 'Deutschland', !!wp[WP_FIELD.youth]);
+    watchItem(wp[WP_FIELD.id]);
     items.push({
       label: 'Transferverhandlung', icon: 'negotiations', sep: true,
       run: () => {
@@ -195,6 +210,12 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
       },
     });
     if (wc && clubApi?.canOpen(wc.id)) items.push({ label: `Verein: ${wc.name}`, icon: 'shield', run: () => { clubApi.open(wc.id); close(); } });
+  }
+  function watchItem(id: string) {
+    const l = listOf(g, id);
+    items.push(l
+      ? { label: `Beobachtung beenden (${l.name})`, icon: 'close', run: () => { unwatch(g, [id]); onChange(); close(); } }
+      : { label: `Beobachten (${DEFAULT_LIST_NAME})`, icon: 'watchlist', run: () => { const e = moveToList(g, [id]); onChange(); if (e) setNote(e); else close(); } });
   }
   function scoutItem(id: string, name: string, clubName: string, abroad: boolean, youth: boolean) {
     const job = activeJob(g, id);

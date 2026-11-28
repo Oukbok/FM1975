@@ -2946,7 +2946,7 @@ Die Chronik markiert diese Ereignisse als **fiktive Zukunft**, z. B. halbautomat
     id: 'transfer-pool',
     category: 'squad',
     title: 'Spielerpool, Bekanntheit & Scouting',
-    keywords: ['spielerinfo', 'beobachtungsliste', 'beobachten', 'vorvertrag', 'spielerpool', 'transfermarkt', 'sterne', 'empfehlung', 'kenntnisse', 'weltspieler', 'scouting', 'scout', 'bekanntheit', 'schätzung', 'ausland', 'amateure', 'jugend', 'bericht', 'mehrfachauswahl', 'strg', 'umschalt', 'warteschlange', 'vormerken'],
+    keywords: ['spielerinfo', 'beobachtungsliste', 'beobachtungslisten', 'beobachtung', 'liste', 'verschieben', 'beobachten', 'vorvertrag', 'spielerpool', 'transfermarkt', 'sterne', 'empfehlung', 'kenntnisse', 'weltspieler', 'scouting', 'scout', 'bekanntheit', 'schätzung', 'ausland', 'amateure', 'jugend', 'bericht', 'mehrfachauswahl', 'strg', 'umschalt', 'warteschlange', 'vormerken'],
     body: `## Transfermarkt-Tabelle
 Im **Transfermarkt**, im **Spielerpool** und in der **Beobachtung** zeigt jede Zeile, was dein Stab über den Spieler weiß: **Stärke** als Zahl (sicher) bzw. als Spanne (geschätzt), **Potenzial** als Sterne – **gelb** ist sicher, **weiß** zeigt, wie weit die Einschätzung noch reichen kann (Viertelsterne; fahr über die Sterne für die genaue Spanne). Über **Filter** in der Reiterleiste grenzt du nach Alter, Stärke, Potenzial, Transferwert, Herkunft, Kenntnissen, Vertragsende und Abgabe ein (im Spielerpool zusätzlich Name, Position, Land und Liga); die Einstellungen gelten, sobald du unten auf **Anwenden** klickst. Auf dem Transfermarkt stehen nicht nur Spieler der **Transferliste**, sondern auch **wechselwillige** – unzufrieden (Zufriedenheit unter 60) und deshalb abwerbbar; der Filter „Abgabe“ trennt beide. **Transferwert** und **Gehalt** stehen als Spanne, die mit wachsenden **Kenntnissen** enger wird. Kenntnisse siehst du als Balken, der sich von unten füllt und von Rot nach Grün wechselt. Die **Empfehlung** vergleicht den geschätzten Spieler mit deinen Spielern im selben Mannschaftsteil (1 = Leistungsträger … 4 = keine Verstärkung; ohne genug Kenntnisse: Scouting erforderlich). „Nur gescoutete Spieler“ blendet alle aus, die du nicht gut kennst; Spaltenköpfe sortieren.
 
@@ -2957,15 +2957,23 @@ Im **Transfermarkt** und im **Spielerpool** steht rechts neben der Tabelle die *
 - **Charakter und Einstellung**: die fünf Charakterwerte und dazu Führungsqualitäten, Lauffreudigkeit und Aggressivität in Worten – grün gut, gelb mittel, rot schwach (bei der Aggressivität ist „hoch“ rot: Fouls und Karten), grau **unbekannt**. Wie genau du sie siehst, hängt wie alles von deinen **Kenntnissen** ab (grob = zwei Stufen, z. B. „mittel bis hoch“).
 - **Das weiß dein Scout**: bis zu vier Punkte (bei kleinen Bildschirmen zwei) – Interesse an deinem Verein, Stärken und Schwächen, Wechselwunsch, Vertragslage. Grünes Plus = gut für dich, rotes Minus = dagegen, Punkt = neutral. Kennt dein Scout ihn kaum, steht genau das da.
 - **Preis**: geschätzte Ablöse und Gehaltsforderung als volle Beträge – die Spanne wird enger, je besser du ihn kennst.
-- **Beobachten** setzt ihn auf deine Beobachtungsliste (**Transfermarkt › Beobachtung**, Reiter „Beobachtet“), **Scouten** schickt einen Scout los (sind alle unterwegs: vormerken).
+- **Beobachten** setzt ihn in deine Beobachtungsliste „Beobachtet“ (**Transfermarkt › Beobachtung**), ein zweiter Klick beendet die Beobachtung; **Scouten** schickt einen Scout los (sind alle unterwegs: vormerken).
 - **Mit Verein verhandeln** / **Mit Spieler verhandeln**: Normal klärst du erst die Ablöse mit dem Verein; das Spielergespräch wird frei, sobald ihr euch geeinigt habt. Läuft ein Vertrag in höchstens sechs Monaten aus, kannst du ab dem **Bosman-Urteil** (ab 1996) wählen: jetzt gegen Ablöse kaufen oder mit dem Spieler einen **Vorvertrag** schließen – ablösefrei zum 1. Juli. Vorher kostet auch ein auslaufender Vertrag Ablöse. Kann nicht verhandelt werden (DDR vor dem Mauerfall, Ostblock vor 1989, Leihspieler, Transfersperre, Spielermeldung), sind beide Knöpfe grau und der Grund steht darunter.
+
+## Beobachtungslisten
+Unter **Transfermarkt › Beobachtung** führst du deine eigenen Listen – es gibt keine automatisch berechneten Vorschläge mehr. Jede Liste ist ein Reiter mit der Zahl ihrer Spieler.
+- **Beobachtet** ist die Standardliste und immer da. Dorthin setzt „Beobachten“ einen Spieler – in der Spielerinfo (Transfermarkt, Spielerpool) oder per Rechtsklick auf einen Spieler, auch für eine ganze Mehrfachauswahl.
+- In der Box **Deine Listen** legst du weitere Listen an (Name eingeben, „Anlegen“), wählst eine aus, benennst die gewählte um oder löschst sie. Die Standardliste kannst du umbenennen, aber nicht löschen. Wird eine Liste gelöscht, sind ihre Spieler nicht mehr auf der Beobachtung.
+- **Verschieben**: Jede Zeile hat eine Auswahl „Verschieben“ – andere Liste wählen oder **Beobachtung beenden**. Hakst du mehrere Spieler an (Kästchen links, Strg/Umschalt), steht dieselbe Auswahl für alle in der Kopfzeile der Tabelle.
+- Ein Spieler steht immer in höchstens **einer** Liste. Höchstens **10 Listen** mit je **60 Spielern**; ist eine Liste voll, nimmt sie niemanden mehr auf.
+- Auf den Listen stehen Spieler deiner Liga genauso wie Weltspieler; eigene Spieler (z. B. nach einem Wechsel zu dir) werden nicht angezeigt. Beobachten allein macht einen Spieler nicht bekannter – dafür schickst du einen Scout.
 
 ## Spielerpool
 Unter **Transfermarkt › Spielerpool** stehen alle Spieler der Welt: die Kader der Liga mit vollen Kadern, deren Jugend und die **Weltspieler** – jeder Auslandsverein und jeder deutsche Verein ab der 2. Liga hat einen eigenen Kader mit rund 22 Spielern und drei Jugendlichen. Weltspieler werden älter, entwickeln sich, beenden ihre Karriere, Talente rücken nach, und herausragende Spieler wechseln zu stärkeren Vereinen. **Steigt ein Verein in deine Liga auf, bringt er genau diese Spieler mit** (die Stärksten bis zur üblichen Kadergröße); steigt ein Verein aus deiner Liga ab, läuft sein Kader als Weltspieler weiter. So bleiben Namen, Alter, Stärke und Potenzial erhalten – nur die Einzelwerte und die Karrierestatistik beginnen beim Wechsel in einen vollen Kader neu. Auch für sie gilt der Maßstab der Weltspitze: Die besten Vereine der Welt haben eine Stärke um 85, ihre Stars liegen selten über 91, junge Spieler nie über der Höchststärke ihres Alters.
 - Voreinstellung **Weltbeste** nach geschätzter Stärke; weitere Reiter: Talente bis 21, Jugend bis 18, Deutschland, Ausland, Gescoutet.
 - Je Seite 100 Spieler. Filter rechts: Name, Position, Alter, Land, Liga, Stärke, Potenzial, Bekanntheit.
 - Klick zeigt den **Steckbrief** mit Scouting und Verhandlung, Doppelklick das Profil (nur Spieler der Liga mit vollen Kadern).
-- **Mehrfachauswahl** (auch im Transfermarkt und in der Beobachtung): **Strg**-Klick nimmt einzelne Spieler dazu oder heraus, **Umschalt**-Klick wählt alle Spieler zwischen dem letzten Klick und diesem. Ein Rechtsklick auf die Auswahl öffnet das Gruppenmenü: alle scouten, laufende Aufträge abbrechen, Auswahl aufheben.
+- **Mehrfachauswahl** (auch im Transfermarkt und in der Beobachtung): **Strg**-Klick nimmt einzelne Spieler dazu oder heraus, **Umschalt**-Klick wählt alle Spieler zwischen dem letzten Klick und diesem. Ein Rechtsklick auf die Auswahl öffnet das Gruppenmenü: alle scouten, laufende Aufträge abbrechen, alle beobachten, Beobachtung beenden, Auswahl aufheben.
 
 ## Bekanntheit
 Wie gut dein Stab einen Spieler kennt, entscheidet, wie genau du seine Werte siehst. Unbekannte Spieler zeigen nur eine **Spanne** (z. B. Stärke 64–82), die zudem danebenliegen kann. Sortiert und gefiltert wird nach der Schätzung.
@@ -2997,7 +3005,7 @@ Ablösen folgen einer **Kurve der Spitzenablösen** je Jahr, recherchiert aus ec
 - **Ausland:** Große Auslandsvereine bieten nach der internationalen Kurve – ein Star bringt dort deutlich mehr.
 
 ## Verhandeln mit dem Verein
-Im Transfermarkt und in der Beobachtungsliste startest du mit **Verhandeln** ein Gespräch. Dein Sportdirektor schätzt die Forderung – je besser dein Scouting, desto enger und genauer die Spanne. Die **Schmerzgrenze** des Vereins bleibt verdeckt.
+Im Transfermarkt und in deinen Beobachtungslisten startest du mit **Verhandeln** ein Gespräch. Dein Sportdirektor schätzt die Forderung – je besser dein Scouting, desto enger und genauer die Spanne. Die **Schmerzgrenze** des Vereins bleibt verdeckt.
 
 | Einfluss auf die Forderung | Wirkung |
 | --- | --- |

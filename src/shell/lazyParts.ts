@@ -52,7 +52,7 @@ export const TrainingPlanView = lz(() => import('../views/training/TrainingPlanV
 export const TrainerTeamView = lz(() => import('../views/training/TrainerTeamView'), 'TrainerTeamView');
 export const TrainingDashboard = lz(() => import('../views/training/TrainingDashboard'), 'TrainingDashboard');
 export const TransfersView = lz(() => import('../views/transfers/TransfersView'), 'TransfersView');
-export const BeobachtungView = lz(() => import('../views/transfers/TransfersView'), 'BeobachtungView');
+export const BeobachtungView = lz(() => import('../views/transfers/watch/WatchlistView'), 'BeobachtungView');
 export const PlayerPoolView = lz(() => import('../views/transfers/pool/PlayerPoolView'), 'PlayerPoolView');
 export const ScoutingView = lz(() => import('../views/transfers/pool/ScoutingView'), 'ScoutingView');
 export const VerhandlungenView = lz(() => import('../views/transfers/TransfersView'), 'VerhandlungenView');

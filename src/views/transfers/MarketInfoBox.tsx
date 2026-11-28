@@ -12,7 +12,7 @@ import { marketInfoFor, tileLabel, type DealButton, type InfoTile, type MarketIn
 import type { MarketInfo } from '../../game/marketView';
 import type { PoolRow } from '../../game/playerPool';
 import { poolRows } from '../../game/playerPool';
-import { toggleWatch } from '../../game/watchlist';
+import { moveToList, unwatch } from '../../game/watchlist';
 import { queueScouting } from '../../game/scoutingGame';
 import { startTalk } from '../../game/transferTalks';
 import { materializeWorldPlayer } from '../../game/worldPool';
@@ -107,7 +107,12 @@ export function MarketInfoBox({ g, id, row, info, onChange }: { g: Game; id: str
   const note = msg?.id === b.id ? msg.text : b.note;
   const refresh = () => { setTick((n) => n + 1); onChange(); };
 
-  const watch = () => { toggleWatch(g, b.id); refresh(); };
+  // Beobachten → Standardliste „Beobachtet“, sonst Beobachtung beenden (game/watchlist.ts).
+  const watch = () => {
+    const e = b.watched ? (unwatch(g, [b.id]), null) : moveToList(g, [b.id]);
+    setMsg(e ? { id: b.id, text: e } : null);
+    refresh();
+  };
   const scout = () => {
     const r = b.row;
     const res = queueScouting(g, { id: r.id, name: r.name, clubName: g.clubs[r.clubId]?.name ?? poolRows(g).clubs.get(r.clubId)?.name ?? '', abroad: r.country !== 'Deutschland', youth: r.youth });
@@ -156,7 +161,7 @@ export function MarketInfoBox({ g, id, row, info, onChange }: { g: Game; id: str
       </div>
       <div className="mib-row">
         <button type="button" className={`mib-small ${b.watched ? 'on' : ''}`} aria-pressed={b.watched} onClick={watch}
-          title={b.watched ? 'Steht auf deiner Beobachtungsliste (Transfermarkt › Beobachtung). Klick nimmt ihn wieder herunter.' : 'Auf die Beobachtungsliste setzen (Transfermarkt › Beobachtung).'}>
+          title={b.watched ? `Steht in deiner Beobachtungsliste „${b.watchList}“ (Transfermarkt › Beobachtung). Klick beendet die Beobachtung.` : 'In die Beobachtungsliste „Beobachtet“ setzen (Transfermarkt › Beobachtung).'}>
           <Icon name="eyeMono" size={20} />{b.watched ? 'Wird beobachtet' : 'Beobachten'}
         </button>
         <button type="button" className={`mib-small ${scoutBusy ? 'on' : ''}`} aria-pressed={scoutBusy} disabled={scoutBusy} title={sc.tip} onClick={scout}>

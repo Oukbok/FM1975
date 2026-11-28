@@ -192,8 +192,10 @@ export interface Game {
   natV?: number;
   /** Einzel-Scouting und Berichte (game/scoutingGame.ts). */
   scouting?: import('./scoutingGame').ScoutingState;
-  /** Beobachtungsliste (Spieler-IDs, auch Weltspieler; game/watchlist.ts); fehlt = leer. */
+  /** Alte Beobachtungsliste (Spieler-IDs); beim Laden zur Standardliste von `watchLists` (game/watchlist.ts). */
   watchlist?: string[];
+  /** Beobachtungslisten (Standardliste `std` + eigene, je höchstens 60 IDs, auch Weltspieler; game/watchlist.ts); fehlt = leere Standardliste. */
+  watchLists?: import('./watchlist').WatchList[];
   /** Jugendcamps im Ausland + KI-Zähler (game/youthCamps.ts); fehlt = keine. */
   youthCamps?: import('./youthCamps').YouthCampsState;
   /** Privatleben: Familie, Freizeit, Vermögen, Generationen (game/private/). */

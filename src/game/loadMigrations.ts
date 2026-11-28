@@ -81,6 +81,7 @@ import { migrateShirtNumbers } from './shirtMigration';
 import { migrateFaceNames } from './faceNameMigration';
 import { syncNationalities } from './nationSync';
 import { migrateYouthCamps } from './youthCamps';
+import { migrateWatchLists } from './watchlist';
 import { migrateScoutExtras } from './scoutSoftware';
 import { bindHonours } from './clubHonours';
 import { bindStaffFactor } from './staffGame';
@@ -410,6 +411,7 @@ export function prepareLoadedGame(g: Game): void {
   migrateLeagueRep(g);
   try { migrateTransferLog(g); } catch (err) { console.error('Transferprotokoll-Nachrüstung fehlgeschlagen:', err); }
   try { migrateYouthCamps(g); migrateScoutExtras(g); } catch (err) { console.error('Scouting/Jugendcamp-Nachrüstung fehlgeschlagen:', err); }
+  try { migrateWatchLists(g); } catch (err) { console.error('Beobachtungslisten-Umstellung fehlgeschlagen:', err); } // eine Liste → Standardliste (game/watchlist.ts)
   try { migrateCareer(g); } catch (err) { console.error('Karriere-Bereinigung fehlgeschlagen:', err); }
   try { migrateBudget(g); } catch (err) { console.error('Saisonbudget-Nachrüstung fehlgeschlagen:', err); }
   try { migrateContracts2(g); } catch (err) { console.error('Vertrag-2.0-Nachrüstung fehlgeschlagen:', err); }

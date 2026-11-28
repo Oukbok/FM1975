@@ -30,6 +30,7 @@
     "test:transfers": "node scripts/run-ts.mjs tests/transfer-test.ts",
     "test:worldpool": "node scripts/run-ts.mjs tests/worldpool-test.ts",
     "test:marketinfo": "node scripts/run-ts.mjs tests/marketinfo-test.ts",
+    "test:watchlists": "node scripts/run-ts.mjs tests/watchlists-test.ts",
     "test:scouting": "node scripts/run-ts.mjs tests/scouting-test.ts",
     "test:youth": "node scripts/run-ts.mjs tests/youth-test.ts",
     "test:stadium": "node scripts/run-ts.mjs tests/stadium-test.ts",

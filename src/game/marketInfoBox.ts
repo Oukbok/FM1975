@@ -26,7 +26,7 @@ import { talkBlocker, talkFor, sellerOf } from './transferTalks';
 import { wishesFor } from './playerWishesGame';
 import { worldPreviewPlayer, worldClubInfo } from './worldPool';
 import { activeJob, queuedJob, scoutSlots, busySlots } from './scoutingGame';
-import { isWatched } from './watchlist';
+import { listOf } from './watchlist';
 import { ATTR_DE, strengthsWeaknesses } from '../components/player/shared';
 import { MON_FULL } from '../ui/format';
 
@@ -64,6 +64,8 @@ export interface MarketInfoBox {
   note: string | null;
   talkId: string | null;
   watched: boolean;
+  /** Name der Beobachtungsliste, in der er steht (game/watchlist.ts). */
+  watchList: string | null;
   scouting: ScoutState;
 }
 
@@ -244,7 +246,7 @@ export function marketInfoFor(g: Game, id: string, row?: PoolRow, info?: MarketI
     id: r.id, row: r, player: p, name: r.name, age: r.age, nat: r.nat, clubId: r.clubId, status: status.slice(0, 2), k,
     rec: m.rec, strength: { lo: e.ovLo, hi: e.ovHi, mid: e.ov, exact: e.exact || e.ovLo === e.ovHi }, potential: m.potential,
     tiles: tilesFor(g, p), scout: scoutPoints(g, r, full, p, k, interest, months), mode, price, club, pl, note,
-    talkId: talk?.id ?? null, watched: isWatched(g, r.id), scouting,
+    talkId: talk?.id ?? null, watched: !!listOf(g, r.id), watchList: listOf(g, r.id)?.name ?? null, scouting,
   };
 }
 
