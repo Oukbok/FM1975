@@ -1211,7 +1211,7 @@ export type PlayerInstr = Partial<Record<PlayerInstrKey, -1 | 0 | 1>>;
 /** Gegenspieler im Fokus: eng decken, hart angehen oder beides. */
 export interface OppFocus { playerId: string; mode: 'tight' | 'hard' | 'both' }
 
-/** Muster-Typ für ein parametrisches Trikot (deckungsgleich mit JerseySVG). */
+/** Einfaches Muster eines Trikots (alte Stände, Rückfall-Zeichnung JerseySVG ohne WebGL). */
 export type KitPattern =
   | 'solid'
   | 'stripes'
@@ -1220,11 +1220,48 @@ export type KitPattern =
   | 'mittelstreifen'
   | 'halves';
 
-/** Kosmetisches Trikot-Design (Grundfarbe + Zweitfarbe + Muster). */
+/** Schnitt eines Trikots (Vorlagen aus dem Trikot-Studio, `data/kitStudio.ts`). */
+export type KitCut = 'crew' | 'vneck' | 'polo';
+
+/** Muster des Trikot-Studios (Reihenfolge = Nummer im Shader, Liste `KIT_STYLES` in `data/kitStudio.ts`). */
+export type KitStyle =
+  | 'einfarbig' | 'streifen' | 'mittelstreifen' | 'ringel' | 'wellen' | 'schaerpe' | 'nadelstreifen'
+  | 'brustring' | 'schulterkeile' | 'tannen' | 'verlaufsstreifen' | 'kanten' | 'zweigeteilt' | 'geviertelt'
+  | 'karo' | 'diagonalstreifen' | 'chevron' | 'kreuz' | 'farbverlauf' | 'rauten' | 'abstrakt';
+
+/**
+ * Kosmetisches Trikot-Design. Grundlage: Grundfarbe + Zweitfarbe + einfaches Muster (alte Stände).
+ * Alle weiteren Felder kommen aus dem Trikot-Studio und sind optional – fehlen sie, leitet
+ * `resolveKit` (data/kits.ts) sie aus `pattern` bzw. den Standardwerten ab (abwärtskompatibel).
+ */
 export interface Kit {
+  /** Grundfarbe (Studio: Farbe 1). */
   primary: string;
+  /** Musterfarbe (Studio: Farbe 2). */
   secondary: string;
+  /** Einfaches Muster (alte Stände; bei Studio-Mustern das nächstliegende einfache Muster). */
   pattern: KitPattern;
+  /** Schnitt (fehlt = Rundhals). */
+  cut?: KitCut;
+  /** Studio-Muster (fehlt = aus `pattern`). */
+  style?: KitStyle;
+  /** Akzentfarbe (Paspel, Verlauf, Linien; Studio: Farbe 3). */
+  accent?: string;
+  /** Kragen, Bündchen, Ärmel. */
+  collar?: string;
+  cuff?: string;
+  sleeve?: string;
+  /** Ärmel in eigener Farbe · Muster nur auf dem Rumpf · Ärmel getauscht · Muster spiegeln. */
+  sleeveOwn?: boolean;
+  sleevePlain?: boolean;
+  sleeveSwap?: boolean;
+  flip?: boolean;
+  /** Regler: Anzahl (1–24), Breite (0–1), Winkel (Grad), Versatz/Höhe (0–1), Welle (0–2). */
+  count?: number;
+  width?: number;
+  angle?: number;
+  offset?: number;
+  wave?: number;
 }
 
 // -----------------------------------------------------------------------------

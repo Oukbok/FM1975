@@ -1,0 +1,96 @@
+/* =============================================================================
+   Trikots (Trikot-Studio im Spiel): KitImage + Trikot-Editor (components/kit/, Präfix .kt-)
+   Vereins-Editor-Rahmen: .ce-* (20-club-editor.css), hier nur die Ergänzungen für Reiter/Fuß.
+   ============================================================================= */
+
+/* --- Trikotbild --- */
+.kt-img { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; line-height: 0; vertical-align: middle; }
+.kt-img > canvas { display: block; }
+.kt-num {
+  position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%);
+  font-family: var(--font-display); font-weight: 600; line-height: 1; letter-spacing: 0.5px; pointer-events: none;
+}
+
+/* --- Vereins-Editor: Kopf mit Vereinswahl und Reitern --- */
+.ce-modal .ce-header { justify-content: flex-start; gap: 22px; padding-right: 64px; position: relative; }
+.ce-modal .ce-header > .modal-close { position: absolute; top: 14px; right: 14px; }
+.ce-head-pick { display: flex; align-items: center; gap: 10px; }
+.ce-modal .ce-tabs { margin-left: auto; }
+.ce-tab-l { display: inline-flex; align-items: center; gap: 8px; }
+.ce-tab-l .kt-img, .ce-tab-l svg, .ce-tab-l img { flex: 0 0 auto; }
+.modal-xl.ce-modal .ce-body.ce-body-kit { overflow: hidden; display: block; padding: 18px 24px; }
+.ce-modal .ce-crest-preview { border-radius: 6px; }
+.ce-crest-kits { display: flex; gap: 28px; padding: 6px 0; }
+.ce-crest-kits .kt-img { background: var(--kt-stage); border-radius: 6px; padding: 8px; box-sizing: content-box; }
+.ce-foot-note { margin-right: auto; font-size: 12.5px; color: var(--text-3); }
+.ce-modal .ce-saved { margin-right: 14px; }
+
+/* --- Trikot-Editor (drei Spalten: Vorschau | Form + Vorlagen | Farben, Schalter, Regler) --- */
+.kt-ed {
+  display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 26px; height: 100%; min-height: 0;
+}
+.kt-col { display: flex; flex-direction: column; gap: 9px; min-width: 0; min-height: 0; }
+.kt-stage {
+  flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--kt-stage); border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+}
+.kt-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.kt-actions .b3 { flex: 1 1 0; }
+.kt-sec {
+  font-size: 12px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: var(--text-3);
+  margin-top: 4px; flex: 0 0 auto;
+}
+.kt-sec:first-child { margin-top: 0; }
+.kt-field { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 4px; flex: 0 0 auto; }
+.kt-lbl { font-size: 13.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kt-field.dim .kt-lbl { color: var(--text-4); }
+.kt-field.dim .kt-color { opacity: 0.55; }
+.kt-select { width: 100%; }
+.kt-colors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; }
+.kt-colors .kt-field { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+.kt-color {
+  width: 100%; height: 30px; padding: 2px; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--panel-2);
+}
+.kt-switches { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
+.kt-check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text-2); cursor: pointer; min-width: 0; }
+.kt-check input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; flex: 0 0 auto; }
+.kt-check span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kt-sliders { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; }
+.kt-sliders > .kt-note { grid-column: 1 / -1; }
+.kt-slider { display: contents; }
+.kt-slider > span { min-height: 28px; display: flex; align-items: center; }
+.kt-slider .kt-val { justify-content: flex-end; min-width: 40px; }
+.kt-slider input { width: 100%; margin: 0; }
+.kt-val { text-align: right; font-size: 13.5px; color: var(--text); }
+.kt-note { font-size: 12.5px; color: var(--text-3); margin: 0; line-height: 1.35; }
+.kt-tpls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; min-height: 0; }
+.kt-tpl {
+  aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; padding: 3px; cursor: pointer;
+  background: var(--kt-stage); border: 1px solid var(--border); border-radius: 4px; min-width: 0;
+}
+.kt-tpl:hover { border-color: var(--text-3); }
+.kt-tpl.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.kt-tpl .kt-img, .kt-tpl .kt-img > canvas { width: 100% !important; height: 100% !important; }
+.kt-own { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
+.kt-own-row { display: flex; gap: 8px; }
+.kt-own-row .b3 { flex: 1 1 0; }
+
+/* --- Fenster im Datensatz-Editor (feste Größe) --- */
+.kt-edkit { background: none; border: none; cursor: pointer; padding: 0; color: inherit; }
+.kt-edkit .kt-img { background: var(--kt-stage); border-radius: 6px; }
+.kt-modal-back {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  background: rgba(var(--shade-rgb), 0.6);
+}
+.kt-modal {
+  width: min(1280px, 94vw); height: min(760px, 92vh); display: flex; flex-direction: column;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+}
+.kt-modal-head { display: flex; align-items: center; gap: 18px; padding: 12px 18px; border-bottom: 1px solid var(--border); }
+.kt-modal-head b { margin-right: auto; font-size: 16px; color: var(--text); }
+.kt-modal-body { flex: 1 1 auto; min-height: 0; padding: 18px; }
+
+/* --- Vereinsprofil › Verein: Trikots wachsen mit der Box --- */
+.cmx-kit .kt-img, .cmx-kit .kt-img > canvas { width: min(170px, 9vw, 21vh) !important; height: min(170px, 9vw, 21vh) !important; }

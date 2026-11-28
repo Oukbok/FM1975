@@ -1,11 +1,10 @@
 // Reiter „Verein“: Stadion · Finanzen (Außensicht) · Trikots | Gelände · Marke & Ansehen · Nachwuchs
-import { getClubKitDisplay } from '../../data/kits';
 import { Club } from '../../types';
 import { FACILITIES, MAX_LEVEL, facilityAvailable } from '../../engine/infrastructure';
 import { DashBox, Empty, KV, Kpi, Meter } from '../../ui/DashPage';
 import { fmtDM, fmtPrice, fmtWage, vColor, wageUnit } from '../../ui/format';
 import { ScoutStars, scoutMid } from '../../views/shared';
-import JerseySVG, { type JerseyPattern } from '../JerseySVG';
+import KitImage from '../kit/KitImage';
 import { ClubTabProps, CoachBox } from './shared';
 import PosBadge from '../PosBadge';
 
@@ -120,10 +119,9 @@ export default function ClubTab({ g, d, openPlayer }: ClubTabProps) {
 function Kits({ club }: { club: Club }) {
   return (
     <div className="cmx-kits">
-      {([['Heim', getClubKitDisplay(club, 'home')], ['Auswärts', getClubKitDisplay(club, 'away')]] as const).map(([lbl, k]) => (
+      {([['Heim', 'home'], ['Auswärts', 'away']] as const).map(([lbl, which]) => (
         <div key={lbl} className="cmx-kit">
-          {k.image ? <JerseySVG image={k.image} size={104} />
-            : <JerseySVG primary={k.primary} secondary={k.secondary} pattern={k.pattern as JerseyPattern} size={104} />}
+          <KitImage club={club} which={which} size={170} />
           <span className="cmx-kit-lbl">{lbl}</span>
         </div>
       ))}

@@ -49,6 +49,11 @@
   --text-3: #7c8693;
   --text-4: #59626e;
   --text-hi: #ffffff;
+  /* Trikots (components/kit): Rückennummer auf hellem/dunklem Stoff, Vorschau-Bühne des Editors */
+  --kt-ink-dark: #16181c;
+  --kt-ink-light: #f6f7f9;
+  --kt-stage: #d9d6cf;
+  --kt-stage-2: #c9c5bc;
   /* UI-Symbole (components/iconPaths.ts, Duotone): Grundform, Akzentteil, Ausstanzung */
   --icon-base: #f2eeea;
   --icon-accent: #f1a037;

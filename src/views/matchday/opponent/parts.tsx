@@ -10,10 +10,9 @@ import { oppName } from '../../../game/opponentView';
 import ClubCrest from '../../../components/ClubCrest';
 import { ClubLink } from '../../../components/club/ClubLink';
 import Icon from '../../../components/Icon';
-import JerseySVG, { type JerseyPattern } from '../../../components/JerseySVG';
+import KitImage from '../../../components/kit/KitImage';
 import PosBadge from '../../../components/PosBadge';
 import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
-import { getClubKitDisplay } from '../../../data/kits';
 import { fmtDateShort } from '../../../ui/format';
 
 /** Leiste über der Seite: Heim · VS · Gast | Datum | Wettbewerb.
@@ -108,11 +107,9 @@ export function FormationPitch({ dots }: { dots: { x: number; y: number; nr: str
 
 /** Karte eines gefährlichen Spielers: Trikot in Vereinsfarben mit Nummer, Position, Name, Stärke. */
 export function DangerCard({ club, p, hurt }: { club: Club; p: Player; hurt?: string }) {
-  const k = getClubKitDisplay(club, 'home');
   return (
     <div className="opx-dcard" data-pid={p.id}>
-      {k.image ? <JerseySVG image={k.image} size={46} number={p.shirtNumber || undefined} />
-        : <JerseySVG primary={k.primary} secondary={k.secondary} pattern={k.pattern as JerseyPattern} size={46} number={p.shirtNumber || undefined} />}
+      <KitImage club={club} which="home" size={48} number={p.shirtNumber || undefined} />
       <div className="opx-dcard-t">
         <span className="opx-dcard-top"><PosBadge p={p} single />{hurt && <span className="opx-hurt" title={hurt}><Icon name="injury" size={12} />{hurt.startsWith('gesperrt') ? 'Gesperrt' : 'Verletzt'}</span>}</span>
         <PlayerLink id={p.id}><b>{p.fullName}</b></PlayerLink>

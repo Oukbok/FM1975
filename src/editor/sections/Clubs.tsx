@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react';
 import ClubCrest from '../../components/ClubCrest';
-import JerseySVG from '../../components/JerseySVG';
 import { Dataset } from '../../data/dataset/schema';
 import { builtinDataset } from '../../data/dataset/builtin';
-import { Club, Kit, KitPattern } from '../../types';
+import { Club } from '../../types';
+import { ClubKits } from './ClubKits';
 import { CrestEras } from './CrestEras';
 import { Col, Explain, TableEditor } from '../TableEditor';
 import { WORLD_COUNTRIES, seasonLabelOf } from '../../data/world/countries';
@@ -28,10 +28,6 @@ const START: { cc: string; key: StartTab; label: string; info: string }[] = [
   { cc: 'gdr', key: 'ddrLiga', label: 'Start 1975/76 · DDR-Liga', info: 'Zweite DDR-Liga (Ebene 102).' },
 ];
 const SEASON_LABEL: Record<'t1' | 't2' | 't2b', string> = { t1: '1. Liga', t2: '2. Liga', t2b: '2. Liga, zweite Staffel' };
-const PATTERNS: { value: KitPattern; label: string }[] = [
-  { value: 'solid', label: 'Einfarbig' }, { value: 'stripes', label: 'Streifen' }, { value: 'hoops', label: 'Ringel' },
-  { value: 'sash', label: 'Schärpe' }, { value: 'mittelstreifen', label: 'Mittelstreifen' }, { value: 'halves', label: 'Hälften' },
-];
 
 const TIER1_COLS: Col[] = [
   { key: 'id', label: 'ID', width: 90, hint: 'Eindeutig, Kleinbuchstaben' },
@@ -251,20 +247,7 @@ export function ClubsSection({ ds, onChange }: { ds: Dataset; onChange: () => vo
 function ClubCosmetics({ ds, club, onChange }: { ds: Dataset; club: AnyClub; onChange: () => void }) {
   const colors = colorsOf(club);
   const crest = ds.crests?.[club.id];
-  const kits = ds.kits?.[club.id];
   const preview = { id: club.id, name: club.name, shortName: club.shortName ?? club.short, city: club.city, colors, customCrest: crest } as unknown as Club;
-
-  const setKit = (side: 'home' | 'away', patch: Partial<Kit>) => {
-    ds.kits ??= {};
-    const cur = ds.kits[club.id] ?? {};
-    const home: Kit = cur.home ?? { primary: colors.primary, secondary: colors.secondary, pattern: 'solid' };
-    const away: Kit = cur.away ?? { primary: colors.secondary, secondary: colors.primary, pattern: 'solid' };
-    const next = { home, away };
-    next[side] = { ...next[side], ...patch };
-    ds.kits[club.id] = next;
-    onChange();
-  };
-  const resetKits = () => { if (ds.kits) delete ds.kits[club.id]; onChange(); };
 
   return (
     <aside className="ed-side">
@@ -277,28 +260,7 @@ function ClubCosmetics({ ds, club, onChange }: { ds: Dataset; club: AnyClub; onC
       </div>
       <CrestEras ds={ds} club={preview} onChange={onChange} />
       <div className="ed-sec">Trikots</div>
-      <div className="ed-kits">
-        {(['home', 'away'] as const).map((side) => {
-          const k = kits?.[side] ?? (side === 'home'
-            ? { primary: colors.primary, secondary: colors.secondary, pattern: 'solid' as KitPattern }
-            : { primary: colors.secondary, secondary: colors.primary, pattern: 'solid' as KitPattern });
-          return (
-            <div key={side} className="ed-kit">
-              <JerseySVG primary={k.primary} secondary={k.secondary} pattern={k.pattern} size={96} />
-              <div className="ed-hint">{side === 'home' ? 'Heim' : 'Auswärts'}{kits?.[side] ? '' : ' (Standard)'}</div>
-              <span className="ed-color">
-                <input type="color" value={k.primary.length === 7 ? k.primary : '#000000'} onChange={(e) => setKit(side, { primary: e.target.value.toUpperCase() })} />
-                <input type="color" value={k.secondary.length === 7 ? k.secondary : '#FFFFFF'} onChange={(e) => setKit(side, { secondary: e.target.value.toUpperCase() })} />
-              </span>
-              <select className="ed-in" value={k.pattern} onChange={(e) => setKit(side, { pattern: e.target.value as KitPattern })}>
-                {PATTERNS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-              </select>
-            </div>
-          );
-        })}
-      </div>
-      {kits && <button className="ed-btn mt8" onClick={resetKits}>Trikots auf Standard zurücksetzen</button>}
-      <div className="ed-hint mt8">Trikots gelten nur, wenn Heim und Auswärts gesetzt sind (eines anpassen setzt beide).</div>
+      <ClubKits ds={ds} club={preview} onChange={onChange} />
     </aside>
   );
 }

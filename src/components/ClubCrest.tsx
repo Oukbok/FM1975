@@ -12,6 +12,17 @@ function contrast(hex: string): string {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? '#111' : '#fff';
 }
 
+/** Generiertes Wappen als SVG-Bild (Data-URL), z. B. für die Brust der Trikots (components/kit). */
+export function crestSvgDataUrl(club: Club): string {
+  const { primary, secondary } = club.colors;
+  const label = (club.shortName || club.name || '').slice(0, 3).replace(/[<>&"']/g, '');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 40 40">`
+    + `<path d="M20 2 L36 7 V21 C36 30 29 36 20 39 C11 36 4 30 4 21 V7 Z" fill="${primary}" stroke="${secondary}" stroke-width="1.5"/>`
+    + `<path d="M20 2 L36 7 V21 C36 30 29 36 20 39 Z" fill="rgba(0,0,0,0.12)"/>`
+    + `<text x="20" y="24" text-anchor="middle" font-size="${label.length > 2 ? 10 : 13}" font-weight="900" font-family="Antonio, Arial Narrow, sans-serif" fill="${contrast(primary)}">${label}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
 export default function ClubCrest({ club, size = 40 }: { club: Club; size?: number }) {
   // Wappen-Auflösung: spielweiter Override-Store (nach club.id) zuerst, danach
   // das save-gebundene Club.customCrest, sonst das generierte SVG-Wappen.

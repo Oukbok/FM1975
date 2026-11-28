@@ -41,6 +41,12 @@ const dsId = (clubId: string) => (clubId.startsWith('w_') ? clubId.slice(2) : cl
 export function datasetCrest(clubId: string): string | undefined { return activeCosmetics.crests?.[clubId] ?? activeCosmetics.crests?.[dsId(clubId)]; }
 /** Datum, nach dem sich spätere Wappen richten (ISO, UTC). */
 export function setCrestDate(iso: string | null): void { crestDate = iso; }
+/** Saisonjahr für automatisch erzeugte Trikots (data/kits.ts): Saison beginnt am 1. Juli; ohne Datum 1975. */
+export function kitYear(): number {
+  if (!crestDate) return 1975;
+  const y = Number(crestDate.slice(0, 4)), m = Number(crestDate.slice(5, 7));
+  return Number.isFinite(y) ? (m >= 7 ? y : y - 1) : 1975;
+}
 /** Späteres Wappen des Datensatzes, das am Datum gilt (ab 1. Juli des Jahres `from`), sonst undefined. */
 export function datasetCrestAt(clubId: string, iso: string | null = crestDate): string | undefined {
   const eras = activeCosmetics.crestEras?.[clubId] ?? activeCosmetics.crestEras?.[dsId(clubId)];

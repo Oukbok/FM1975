@@ -1,9 +1,8 @@
 import { StarRating } from '../../components/StarRating';
 import { useMemo, useState } from 'react';
 import ClubCrest from '../../components/ClubCrest';
-import JerseySVG from '../../components/JerseySVG';
+import KitImage from '../../components/kit/KitImage';
 import { CountryFlag } from '../../components/competition/CountryFlag';
-import { getClubKitDisplay } from '../../data/kits';
 import { ClubPreview, LeagueKey, SortKey, backgroundLevels, leaguePreview, leaguesFor, sortClubs } from './clubPreview';
 import { COUNTRY_BY_CC } from '../../data/world/countries';
 import { playableCountries } from '../../game/worldCompose';
@@ -19,8 +18,6 @@ const clubVars = (c: ClubPreview) => clubBandVars(c.primary, c.secondary);
 const repStars = (rep: number) => Math.max(0.5, Math.min(5, Math.round((rep - 45) / 4.5) / 2));
 
 function ClubDetail({ c, leagueName }: { c: ClubPreview; leagueName: string }) {
-  const home = getClubKitDisplay(c.club, 'home');
-  const away = getClubKitDisplay(c.club, 'away');
   const pct = Math.round(((c.size - c.rank + 1) / c.size) * 100);
   return (
     <section className="ng-card ng-detail ng-clubband" style={clubVars(c)}>
@@ -44,8 +41,8 @@ function ClubDetail({ c, leagueName }: { c: ClubPreview; leagueName: string }) {
       <div className="ng-kv"><span>Ziel des Vorstands</span><b>{c.expectation}</b></div>
       <div className="ng-kv"><span>Rivalen</span><b>{c.rivals.length ? c.rivals.join(', ') : 'keine in der Region'}</b></div>
       <div className="ng-kits">
-        <div><JerseySVG {...home} size={96} /><small>Heim</small></div>
-        <div><JerseySVG {...away} size={96} /><small>Auswärts</small></div>
+        <div><KitImage club={c.club} which="home" size={104} /><small>Heim</small></div>
+        <div><KitImage club={c.club} which="away" size={104} /><small>Auswärts</small></div>
       </div>
       <p className="ng-note ng-hint ng-push">Kaderstärke ist eine Einschätzung im Ligavergleich, Finanzkraft im Vergleich mit allen Vereinen des Landes; die Kader entstehen beim Start.</p>
     </section>

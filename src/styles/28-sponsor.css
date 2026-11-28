@@ -55,8 +55,9 @@ button.sp3-inc-row:hover { background: var(--panel-hover); }
 .sp3-sheet-name { font-family: var(--font-display); font-size: 24px; font-weight: 600; letter-spacing: 0.5px; line-height: 1.15; }
 .sp3-empty-title { font-family: var(--font-display); font-size: 22px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-2); margin: 4px 0 6px; }
 
-.sp3-jersey { position: relative; height: min(86%, 560px); max-width: 100%; aspect-ratio: 200 / 210; }
-.sp3-jersey > svg:first-child, .sp3-jersey > img { width: 100% !important; height: 100% !important; filter: drop-shadow(0 16px 26px rgba(var(--shade-rgb), 0.45)); }
+.sp3-jersey { position: relative; height: min(86%, 560px); max-width: 100%; aspect-ratio: 1 / 1; }
+.sp3-jersey > .kt-img, .sp3-jersey > .kt-img > canvas, .sp3-jersey > .kt-img > svg { width: 100% !important; height: 100% !important; }
+.sp3-jersey > .kt-img { filter: drop-shadow(0 16px 26px rgba(var(--shade-rgb), 0.45)); }
 .sp3-jersey-over { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sp3-zone-hit { fill: transparent; stroke: transparent; }
 .sp3-zone-free { fill: rgba(var(--shade-rgb), 0.12); stroke: rgba(var(--ink-rgb), 0.55); stroke-width: 0.8; stroke-dasharray: 3 2; }
