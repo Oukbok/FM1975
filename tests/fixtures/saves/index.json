@@ -64,5 +64,14 @@
     "gameDate": "2025-12-10",
     "club": "Wolfsburg (h_wob)",
     "why": "aktuelles Format, späteste Epoche (Euro, Ligaphase im Europapokal, alle modernen Systeme)"
+  },
+  {
+    "file": "liga2-1977_2026-11-28_a3af2fc.txt",
+    "source": "tests/league-save.ts ger 1977 2 1 @ a3af2fc",
+    "savedAt": "2026-11-28",
+    "season": "1977/78",
+    "gameDate": "1977-12-10",
+    "club": "Essen Rot (ess)",
+    "why": "erstes Format mit Harmonie (Club.harmony: Paare, Ereignisse) und Einzelanweisungen; 2. Liga Nord, frühe Epoche"
   }
 ]
