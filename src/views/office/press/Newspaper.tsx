@@ -119,7 +119,7 @@ export function Newspaper({ api, ed }: { api: PressApi; ed: PressEdition }) {
           <div className="np-name">{ed.masthead.name}</div>
           <div className="np-claim">{ed.masthead.claim}</div>
         </div>
-        <div className="np-mast-r">{longDate(ed.date)}<br />{ed.regular ? (new Date(ed.date + 'T00:00:00Z').getUTCDay() === 1 ? 'Montagsausgabe' : 'Donnerstagsausgabe') : 'Aktuelle Ausgabe'}</div>
+        <div className="np-mast-r">{longDate(ed.date)}<br />Sonntagsausgabe</div>
       </header>
 
       <div className="np-left">

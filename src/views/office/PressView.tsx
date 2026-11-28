@@ -34,7 +34,7 @@ export function PressView({ g, onWatch, onGoto }: { g: Game; onWatch: (matchId: 
   // Drittes Menü: die letzten acht Ausgaben (ui/SubTabs); ältere über „Ältere“ im Box-Kopf
   const shown = issues.slice(0, 8).map((d, i) => i);
   if (idx >= 8) shown.push(idx);
-  const tabs = shown.map((i) => ({ id: String(i), label: i === 0 ? 'Heute' : dm(issues[i]), title: i === 0 ? 'Aktuelle Ausgabe' : `Ausgabe vom ${dm(issues[i])}` }));
+  const tabs = shown.map((i) => ({ id: String(i), label: i === 0 ? 'Neueste' : dm(issues[i]), title: i === 0 ? `Neueste Ausgabe vom ${dm(issues[i])}` : `Ausgabe vom ${dm(issues[i])}` }));
   const nav = (
     <span className="np-nav">
       <button className="dchip" disabled={idx >= issues.length - 1} onClick={() => setSel(idx + 1)} title="Ältere Ausgabe">Ältere</button>
@@ -45,7 +45,7 @@ export function PressView({ g, onWatch, onGoto }: { g: Game; onWatch: (matchId: 
   return (
     <SubTabsPage tabs={tabs} active={String(idx)} onSelect={(t) => setSel(Number(t))}>
     <DashPage className="np-page">
-      <DashBox title={idx === 0 ? 'Aktuelle Ausgabe' : `Ausgabe vom ${dm(date)}`} info="presse" span={3} rows={2} right={nav} flush className="np-box">
+      <DashBox title={idx === 0 ? `Neueste Ausgabe · ${dm(date)}` : `Ausgabe vom ${dm(date)}`} info="presse" span={3} rows={2} right={nav} flush className="np-box">
         <Newspaper key={date} api={api} ed={ed} />
         {story && createPortal(
           <ArticleModal api={api} s={story} ed={ed} onClose={() => setStoryId(null)} onGoto={onGoto} />, document.body)}

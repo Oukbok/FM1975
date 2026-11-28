@@ -850,7 +850,7 @@ Die **Zentrale** ist deine Startseite. Oben bleibt das Hauptmenü; den Kalender 
     title: 'Presse: die Sportzeitung',
     keywords: ['presse', 'zeitung', 'spielerfoto', 'foto', 'schlagzeile', 'aufmacher', 'artikel', 'gerücht', 'gerüchteküche', 'ausgabe', 'archiv', 'kurz notiert', 'torjäger', 'kommentar'],
     body: `## Worum geht es?
-Unter **Zentrale › Presse** liest du die Sportzeitung des Spiels. Sie erscheint **montags und donnerstags** (wie die großen Fußball-Fachblätter); dazu gibt es immer die **aktuelle Ausgabe des Tages**. Jede Ausgabe berichtet über die Tage seit der vorigen Ausgabe. Oben rechts blätterst du zu älteren Ausgaben der laufenden Saison.
+Unter **Zentrale › Presse** liest du die Sportzeitung des Spiels. Sie erscheint **einmal pro Woche, sonntagabends nach allen Spielen des Wochenendes**. Jede Ausgabe berichtet über die Woche von Montag bis Sonntag; Montagsspiele stehen in der Ausgabe der Woche danach. Die neue Ausgabe liegt vor, sobald der Sonntag gespielt ist. Oben rechts blätterst du zu älteren Ausgaben der laufenden Saison.
 
 ## Was drinsteht
 - **Aufmacher** mit großer Schlagzeile und Bild – das wichtigste Ereignis, dein Verein wird etwas bevorzugt.

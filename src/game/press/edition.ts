@@ -5,6 +5,7 @@
 // Speicherbedarf: null. Archiv = Erscheinungstage der laufenden Saison.
 // =============================================================================
 import type { Game } from '../state';
+import { CalendarEngine } from '../../engine/calendar';
 import { issueDates, issueNumber, isIssueDay, mastheadFor, prevIssueDay } from './calendar';
 import { makeCtx } from './context';
 import { leagueStories, previewStories, upcomingMatchday } from './matchStories';
@@ -21,8 +22,9 @@ export function pressIssues(g: Game, max = 12): string[] {
 const KIND_MAX: Partial<Record<PressStory['kind'], number>> = { spiel: 3, transfer: 3, verletzung: 2, tabelle: 2, rekord: 2, geruecht: 2, trainer: 3, pokal: 2, europa: 3, jugend: 2, chronik: 2 };
 
 export function buildEdition(g: Game, date: string): PressEdition {
+  // Sonntagabend: berichtet wird über Montag bis einschließlich Sonntag (Spiele des Tages inklusive).
   const from = prevIssueDay(date);
-  const c = makeCtx(g, date, from);
+  const c = makeCtx(g, CalendarEngine.addDays(date, 1), CalendarEngine.addDays(from, 1));
   const league = leagueStories(c);
   const tr = transferStories(c), inj = injuryStories(c), msg = messageStories(c);
   const comment = commentStory(c);

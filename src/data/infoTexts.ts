@@ -1252,7 +1252,7 @@ export const INFO_TEXTS = {
   },
   presse: {
     title: 'Presse',
-    text: 'Die Sportzeitung erscheint montags und donnerstags, dazu gibt es immer die aktuelle Ausgabe des Tages. Sie fasst Spiele, Tabelle, Transfers, Trainerwechsel, Verletzungen, Pokal und Europapokal zusammen. Schlagzeilen öffnen den Artikel, Gesichter das Spielerprofil, Wappen das Vereinsprofil.',
+    text: 'Die Sportzeitung erscheint einmal pro Woche, sonntagabends nach allen Spielen. Sie fasst Spiele, Tabelle, Transfers, Trainerwechsel, Verletzungen, Pokal und Europapokal zusammen. Schlagzeilen öffnen den Artikel, Gesichter das Spielerprofil, Wappen das Vereinsprofil.',
     wiki: 'presse',
   },
   // ---------------------------------------------------------------- Transferbilanz & Suche

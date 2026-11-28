@@ -71,7 +71,7 @@ export interface PressEdition {
   number: number;
   /** Jahrgang der Zeitung. */
   volume: number;
-  /** Reguläre Ausgabe (Montag/Donnerstag) oder aktuelle Ausgabe des Tages. */
+  /** Reguläre Sonntagsausgabe (immer true, seit es nur noch die Wochenausgabe gibt). */
   regular: boolean;
   lead: PressStory | null;
   stories: PressStory[];

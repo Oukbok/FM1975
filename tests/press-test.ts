@@ -28,8 +28,8 @@ const storiesOf = (e: PressEdition): PressStory[] => [...(e.lead ? [e.lead] : []
 
 function check(g: Game, label: string): PressEdition[] {
   const dates = pressIssues(g);
-  expect(dates[0] === g.calendar.currentDate, `${label}: aktuelle Ausgabe nicht von heute`);
-  expect(dates.slice(1).every(isIssueDay), `${label}: Archiv enthält Tage außer Mo/Do`);
+  expect(dates[0] < g.calendar.currentDate, `${label}: neueste Ausgabe nicht vor heute`);
+  expect(dates.every(isIssueDay), `${label}: Ausgaben an anderen Tagen als Sonntag`);
   const eds = dates.map((d) => buildEdition(g, d));
   const again = JSON.stringify(buildEdition(g, dates[0]));
   expect(again === JSON.stringify(eds[0]), `${label}: Ausgabe nicht stabil`);
@@ -57,8 +57,8 @@ function print(e: PressEdition) {
 }
 
 // 1) Kalender & Kopf
-expect(isIssueDay('1978-12-11') && isIssueDay('1978-12-14') && !isIssueDay('1978-12-10'), 'Mo/Do falsch erkannt');
-expect(issueNumber('1978-01-02') === 1, 'Nummer am ersten Montag ≠ 1');
+expect(isIssueDay('1978-12-10') && !isIssueDay('1978-12-11') && !isIssueDay('1978-12-14'), 'Sonntag falsch erkannt');
+expect(issueNumber('1978-01-01') === 1, 'Nummer am ersten Sonntag ≠ 1');
 expect(mastheadFor(1975).name !== mastheadFor(2015).name, 'Zeitungskopf ändert sich nicht über die Epochen');
 
 // 2) Vorlage „Test 3 Jahre“ (Mitte 1978/79)
