@@ -1,4 +1,5 @@
 import { scoutRange } from '../../engine/scouting';
+import { SortTh as Th, type SortState } from '../../ui/SortTh';
 import { Game } from '../../game/state';
 import { ALL_POSITIONS, Player, YOUTH_AGE_CLASS_LABEL, YOUTH_AGE_CLASS_ORDER, YOUTH_AGE_CLASS_RANGE, YouthAgeClass, youthAgeClass } from '../../types';
 import { StarRating } from '../../components/StarRating';
@@ -79,10 +80,7 @@ export function YouthView({ g, onChange }: { g: Game; onChange: () => void }) {
     ? YOUTH_AGE_CLASS_ORDER.filter((cls) => classFilter === 'ALL' || classFilter === cls).flatMap((cls) => byClass[cls])
     : [...youth].sort(sortFn);
   if (sortBy === 'cls' && !desc) rows.reverse();
-  const Th = ({ k, children, cls, title }: { k: YouthSort; children: React.ReactNode; cls?: string; title?: string }) => (
-    <th className={`sortable ${cls ?? ''} ${sortBy === k ? 'sorted' : ''}`} title={title} onClick={() => setSortBy(k)}
-      aria-sort={sortBy === k ? (desc ? 'descending' : 'ascending') : undefined}>{children}{sortBy === k ? (desc ? ' ▾' : ' ▴') : ''}</th>
-  );
+  const ss: SortState<YouthSort> = { sort: sortBy, desc, onSort: setSortBy };
   const top = [...youth].sort((a, b) => (scoutRange(b)[1] - scoutRange(a)[1]) || b.overall - a.overall).slice(0, 5);
   const ready = youth.filter((x) => youthAgeClass(x.age) === 'A').sort((a, b) => b.overall - a.overall).slice(0, 4);
   const teams = teamStandings(g);
@@ -114,10 +112,10 @@ export function YouthView({ g, onChange }: { g: Game; onChange: () => void }) {
         ) : (
           <table className="dtable rl-players yv-table">
             <thead><tr>
-              <Th k="cls" cls="rl-rank">Kl.</Th><Th k="name">Name</Th><Th k="pos" cls="ctr">Pos</Th><Th k="age" cls="num">Alter</Th>
-              <Th k="ovr" cls="num">Stärke</Th><Th k="pot" title="Potenzial laut Scouting">Potenzial</Th>
-              <Th k="speed" cls="num" title="Tempo">TMP</Th><Th k="technique" cls="num" title="Technik">TEC</Th><Th k="passing" cls="num" title="Passspiel">PAS</Th>
-              <Th k="tackling" cls="num" title="Zweikampf">ZWK</Th><Th k="shooting" cls="num" title="Torschuss">TOR</Th>
+              <Th s={ss} k="cls" cls="rl-rank">Kl.</Th><Th s={ss} k="name">Name</Th><Th s={ss} k="pos" cls="ctr">Pos</Th><Th s={ss} k="age" cls="num">Alter</Th>
+              <Th s={ss} k="ovr" cls="num">Stärke</Th><Th s={ss} k="pot" title="Potenzial laut Scouting">Potenzial</Th>
+              <Th s={ss} k="speed" cls="num" title="Tempo">TMP</Th><Th s={ss} k="technique" cls="num" title="Technik">TEC</Th><Th s={ss} k="passing" cls="num" title="Passspiel">PAS</Th>
+              <Th s={ss} k="tackling" cls="num" title="Zweikampf">ZWK</Th><Th s={ss} k="shooting" cls="num" title="Torschuss">TOR</Th>
             </tr></thead>
             <tbody>
               {rows.map((pl) => (

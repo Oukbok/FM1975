@@ -4,6 +4,7 @@
 // A-Jugendliche ab 17 –, mit Herkunft, Stärke, Potenzial, Elf des letzten
 // Spieltags und Positionstraining. Alle Spalten sortierbar. Logik game/reserveTeam.ts.
 // =============================================================================
+import { SortTh as Th, type SortState } from '../../ui/SortTh';
 import { useState } from 'react';
 import type { Game } from '../../game/state';
 import type { Player } from '../../types';
@@ -51,10 +52,7 @@ export function ReserveSquad({ g }: { g: Game }) {
     const c = typeof ka === 'string' ? ka.localeCompare(kb as string, 'de') : ka - (kb as number);
     return (desc ? -c : c) || b.overall - a.overall;
   });
-  const Th = ({ k, children, cls, title }: { k: K; children: React.ReactNode; cls?: string; title?: string }) => (
-    <th className={`sortable ${cls ?? ''} ${sort === k ? 'sorted' : ''}`} title={title} onClick={() => setSort(k)}
-      aria-sort={sort === k ? (desc ? 'descending' : 'ascending') : undefined}>{children}{sort === k ? (desc ? ' ▾' : ' ▴') : ''}</th>
-  );
+  const ss: SortState<K> = { sort: sort, desc, onSort: setSort };
   const pro = list.filter((p) => !isYouth(p)).length;
   const avg = (ps: Player[]) => (ps.length ? Math.round(ps.reduce((a, p) => a + p.overall, 0) / ps.length) : 0);
   const xiPlayers = list.filter((p) => xiPos.has(p.id));
@@ -66,10 +64,10 @@ export function ReserveSquad({ g }: { g: Game }) {
         {rows.length ? (
           <table className="dtable rl-players yv-table">
             <thead><tr>
-              <Th k="xi" cls="ctr" title="Stand in der Elf des letzten Spieltags">Elf</Th>
-              <Th k="name">Name</Th><Th k="pos" cls="ctr">Pos</Th><Th k="age" cls="num">Alter</Th>
-              <Th k="ovr" cls="num">Stärke</Th><Th k="pot" title="Potenzial laut Scouting">Potenzial</Th>
-              <Th k="from">Herkunft</Th><Th k="fit" cls="ctr" title="Frische">Frische</Th><Th k="form" cls="ctr">Form</Th>
+              <Th s={ss} k="xi" cls="ctr" title="Stand in der Elf des letzten Spieltags">Elf</Th>
+              <Th s={ss} k="name">Name</Th><Th s={ss} k="pos" cls="ctr">Pos</Th><Th s={ss} k="age" cls="num">Alter</Th>
+              <Th s={ss} k="ovr" cls="num">Stärke</Th><Th s={ss} k="pot" title="Potenzial laut Scouting">Potenzial</Th>
+              <Th s={ss} k="from">Herkunft</Th><Th s={ss} k="fit" cls="ctr" title="Frische">Frische</Th><Th s={ss} k="form" cls="ctr">Form</Th>
             </tr></thead>
             <tbody>
               {rows.map((p) => (

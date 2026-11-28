@@ -21,21 +21,34 @@ import Icon from '../../components/Icon';
 import { PlayerTalkModal } from './talk/PlayerTalkModal';
 import PosBadge from '../../components/PosBadge';
 import Select from '../../ui/Select';
+import { SortTh as Th, type SortState } from '../../ui/SortTh';
+import { playablePositions } from '../../ui/positionBadges';
 import Short from '../../ui/Short';
 import { setShirtNumber } from '../../game/squads';
 
 // =============================================================================
 // KADER — sortierbare Kadertabelle, Kaderstruktur, Verfügbarkeit
 // =============================================================================
-export type SquadSort = 'pos' | 'ovr' | 'pot' | 'form' | 'fri' | 'fit' | 'mor' | 'age' | 'apps' | 'goals';
+export type SquadSort = 'shirt' | 'name' | 'pos' | 'ovr' | 'pot' | 'form' | 'fri' | 'fit' | 'mor' | 'age' | 'apps' | 'goals' | 'status';
 
 const GROUP_ORDER = ['GK', 'DEF', 'MID', 'ATT'];
+/** Reihenfolge beim Sortieren nach Position (stärkste Position je Spieler, Wunsch Pascal). */
+const POS_SORT = ['TW', 'LIB', 'IV', 'LV', 'RV', 'DM', 'ZM', 'LM', 'RM', 'OM', 'LA', 'RA', 'HS', 'MS'];
+/** Spalten, die beim ersten Klick aufsteigend sortieren (sonst höchster Wert zuerst). */
+const ASC_FIRST: SquadSort[] = ['shirt', 'name', 'pos', 'age', 'status'];
+const bestPos = (p: Player) => { const i = POS_SORT.indexOf(playablePositions(p)[0]?.pos ?? p.naturalPosition); return i < 0 ? 99 : i; };
+/** Status: verletzt (nach Ausfalltagen), gesperrt, fit. */
+const statusRank = (p: Player) => (p.availability === 'injured' ? 1000 - (p.injury?.daysRemaining ?? 0) : p.suspensionMatches > 0 ? 2000 - p.suspensionMatches : 3000);
 
 export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
   const [sel, setSel] = useState<string | null>(null);
   const [talk, setTalk] = useState<string | null>(null);
   const [, setTick] = useState(0);
-  const [sortBy, setSortBy] = useState<SquadSort>('pos');
+  const [sortBy, setSortRaw] = useState<SquadSort>('pos');
+  const [desc, setDesc] = useState(false);
+  // Erneuter Klick auf dieselbe Spalte dreht die Richtung um (Wunsch Pascal).
+  const setSortBy = (k: SquadSort) => { if (k === sortBy) setDesc((d) => !d); else { setSortRaw(k); setDesc(!ASC_FIRST.includes(k)); } };
+  const ss: SortState<SquadSort> = { sort: sortBy, desc, onSort: setSortBy };
   const [grp, setGrp] = useSubTab<string>('kader.uebersicht', 'all');
   const club = g.clubs[g.managedClubId];
   const all = club.playerIds.map((id) => g.players[id]).filter(Boolean);
@@ -45,26 +58,30 @@ export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
   const xiIds = new Set(Object.values(lu.lineupMap ?? {}));
   const benchIds = new Set((lu.substitutes ?? []).filter((id) => !xiIds.has(id)));
   const roleCls = (id: string) => (xiIds.has(id) ? 'sq-xi' : benchIds.has(id) ? 'sq-bench' : '');
-  const cmp = (a: Player, b: Player): number => {
+  // Aufsteigender Vergleich; bei Gleichstand immer Stärke absteigend, dann Name.
+  const base = (a: Player, b: Player): number => {
     switch (sortBy) {
-      case 'pos': return (GROUP_ORDER.indexOf(groupOf(a)) - GROUP_ORDER.indexOf(groupOf(b))) || (b.overall - a.overall);
-      case 'pot': return (scoutMid(b) - scoutMid(a)) || (b.overall - a.overall);
-      case 'form': return b.form - a.form;
+      case 'shirt': return (a.shirtNumber ?? 999) - (b.shirtNumber ?? 999);
+      case 'name': return a.lastName.localeCompare(b.lastName, 'de') || a.fullName.localeCompare(b.fullName, 'de');
+      case 'pos': return bestPos(a) - bestPos(b);
+      case 'pot': return scoutMid(a) - scoutMid(b);
+      case 'form': return a.form - b.form;
       case 'fri': return (a.frische ?? 100) - (b.frische ?? 100);
-      case 'fit': return b.attributes.fitness - a.attributes.fitness;
-      case 'mor': return playerMorale100(b) - playerMorale100(a);
+      case 'fit': return a.attributes.fitness - b.attributes.fitness;
+      case 'mor': return playerMorale100(a) - playerMorale100(b);
       case 'age': return a.age - b.age;
-      case 'apps': return b.seasonStats.appearances - a.seasonStats.appearances;
-      case 'goals': return b.seasonStats.goals - a.seasonStats.goals;
-      default: return b.overall - a.overall;
+      case 'apps': return a.seasonStats.appearances - b.seasonStats.appearances;
+      case 'goals': return a.seasonStats.goals - b.seasonStats.goals;
+      case 'status': return statusRank(a) - statusRank(b);
+      default: return a.overall - b.overall;
     }
+  };
+  const cmp = (a: Player, b: Player): number => {
+    const c = base(a, b);
+    return (desc ? -c : c) || (b.overall - a.overall) || a.fullName.localeCompare(b.fullName, 'de');
   };
   const squad = all.filter((p) => grp === 'all' || groupOf(p) === grp).sort(cmp);
   const p = sel ? g.players[sel] : null;
-
-  const Th = ({ k, children, cls, pri }: { k: SquadSort; children: React.ReactNode; cls?: string; pri?: number }) => (
-    <th className={`sortable ${cls ?? ''} ${sortBy === k ? 'sorted' : ''}`} data-pri={pri} onClick={() => setSortBy(k)}>{children}</th>
-  );
 
   const unavailable = all.filter((x) => x.availability === 'injured' || x.suspensionMatches > 0);
   const tired = [...all].filter((x) => (x.frische ?? 100) < 80).sort((a, b) => (a.frische ?? 100) - (b.frische ?? 100)).slice(0, 5);
@@ -83,10 +100,10 @@ export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
         </span>}>
         <table className="dtable rl-players">
           <thead><tr>
-            <th className="rl-rank sq-shirt-h">#</th><th data-flex>Name</th><Th k="pos" cls="ctr">Pos</Th><Th k="age" cls="num">Alter</Th>
-            <Th k="ovr" cls="num">Stärke</Th><Th k="pot"><Short s="Pot.">Potenzial</Short><InfoTip k="potenzial" /></Th><Th k="form" cls="ctr">Form</Th>
-            <Th k="fri" cls="ctr"><Short s="Fr.">Frische</Short><InfoTip k="frische" /></Th><Th k="fit" cls="ctr"><Short s="Fit.">Fitness</Short><InfoTip k="fitness" /></Th><Th k="mor" cls="ctr">Moral</Th>
-            <Th k="apps" cls="num" pri={3}>Sp.</Th><Th k="goals" cls="num" pri={3}>Tore</Th><th>Status</th><th className="ctr" aria-label="Gespräch" />
+            <Th s={ss} k="shirt" cls="rl-rank sq-shirt-h">#</Th><Th s={ss} k="name" flex>Name</Th><Th s={ss} k="pos" cls="ctr">Pos</Th><Th s={ss} k="age" cls="num">Alter</Th>
+            <Th s={ss} k="ovr" cls="num">Stärke</Th><Th s={ss} k="pot"><Short s="Pot.">Potenzial</Short><InfoTip k="potenzial" /></Th><Th s={ss} k="form" cls="ctr">Form</Th>
+            <Th s={ss} k="fri" cls="ctr"><Short s="Fr.">Frische</Short><InfoTip k="frische" /></Th><Th s={ss} k="fit" cls="ctr"><Short s="Fit.">Fitness</Short><InfoTip k="fitness" /></Th><Th s={ss} k="mor" cls="ctr">Moral</Th>
+            <Th s={ss} k="apps" cls="num" pri={3}>Sp.</Th><Th s={ss} k="goals" cls="num" pri={3}>Tore</Th><Th s={ss} k="status">Status</Th><th className="ctr" aria-label="Gespräch" />
           </tr></thead>
           <tbody>
             {squad.map((pl) => {

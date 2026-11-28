@@ -10,6 +10,7 @@
 // „Scouten“ legt einen Auftrag an (game/scoutingGame.ts) → Transfermarkt › Scouting
 // und Spielerpool-Reiter „Gescoutet“.
 // =============================================================================
+import { SortTh as Th, type SortState } from '../../ui/SortTh';
 import Short from '../../ui/Short';
 import { useMemo, useState } from 'react';
 import FaceThumb from '../FaceThumb';
@@ -87,11 +88,7 @@ export default function YouthTab({ g, d, onChange }: ClubTabProps & { onChange: 
   const list = rows.filter(pick).sort(cmp);
   const classes = (['A', 'B', 'C', 'young'] as Cls[]).filter((c) => rows.some((x) => (c === 'young' ? !x.cls || !['A', 'B', 'C'].includes(x.cls) : x.cls === c)));
 
-  const Th = ({ k, cls: c, pri, children }: { k: Sort; cls?: string; pri?: number; children: React.ReactNode }) => (
-    <th className={`mk-sort ${c ?? ''} ${sort === k ? 'on' : ''}`} data-pri={pri} data-flex={k === 'name' ? '' : undefined} onClick={() => setSort(k)} aria-sort={sort === k ? (desc ? 'descending' : 'ascending') : undefined}>
-      {children}{sort === k ? <span className="mk-sort-dir">{desc ? '▼' : '▲'}</span> : null}
-    </th>
-  );
+  const ss: SortState<Sort> = { sort, desc, onSort: setSort };
 
   const abroad = (r: PoolRow) => r.country !== 'Deutschland';
   const scout = (x: Row) => {
@@ -115,8 +112,8 @@ export default function YouthTab({ g, d, onChange }: ClubTabProps & { onChange: 
         </span>}>
         <table className="dtable rl-players mk-table cmx-youth">
           <thead><tr>
-            <Th k="name" cls="cmx-yname">Name</Th><th className="ctr cmx-yw" data-pri={4}><Short s="Nat.">Nation</Short></th><Th k="pos" cls="ctr cmx-ypos"><Short s="Pos.">Position</Short></Th><Th k="age" cls="num cmx-yw">Alter</Th><th className="cmx-yteam" data-pri={2}><Short s="Team">Mannschaft</Short></th>
-            <Th k="ov" cls="num cmx-yw">Stärke</Th><Th k="pot" cls="cmx-ypot"><Short s="Pot.">Potenzial</Short></Th>{!own && <Th k="k" cls="ctr cmx-yk" pri={3}><Short s="Kenn.">Kenntnis</Short></Th>}{!own && <th className="cmx-yact" />}
+            <Th s={ss} k="name" flex mk cls="cmx-yname">Name</Th><th className="ctr cmx-yw" data-pri={4}><Short s="Nat.">Nation</Short></th><Th s={ss} mk k="pos" cls="ctr cmx-ypos"><Short s="Pos.">Position</Short></Th><Th s={ss} mk k="age" cls="num cmx-yw">Alter</Th><th className="cmx-yteam" data-pri={2}><Short s="Team">Mannschaft</Short></th>
+            <Th s={ss} mk k="ov" cls="num cmx-yw">Stärke</Th><Th s={ss} mk k="pot" cls="cmx-ypot"><Short s="Pot.">Potenzial</Short></Th>{!own && <Th s={ss} mk k="k" cls="ctr cmx-yk" pri={3}><Short s="Kenn.">Kenntnis</Short></Th>}{!own && <th className="cmx-yact" />}
           </tr></thead>
           <tbody>
             {list.map((x) => {
