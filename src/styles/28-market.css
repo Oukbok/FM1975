@@ -27,6 +27,9 @@
 .mk-nat, .mk-club { display: inline-flex; align-items: center; gap: 8px; }
 .mk-nat > span:last-child { font-size: 14px; color: var(--text-2); }
 .mk-club > span { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+/* Wappen + Name mittig in der Zeile: overflow:hidden verschiebt sonst die Grundlinie (Text sitzt höher als die Nachbarspalten) */
+.mk-club, .mk-nat { vertical-align: middle; }
+.mk-club > span { display: block; line-height: 1.25; }
 .mk-money { font-variant-numeric: tabular-nums; font-size: 15px; }
 
 /* Sterne: Vektor, je Stern in Vierteln gefüllt */
