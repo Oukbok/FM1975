@@ -6,20 +6,18 @@
 //           Gehalt, Vertragsende
 //   Mitte   alle Attribute gruppiert wie im Spielerprofil (player/shared.ts, Schlüsselstriche
 //           aus `attrTiers`), rechts Info-Spalte und Positionseignung (Vertrautheit je Position)
-//   Fuß     Fähigkeit/Potenzial als Sterne, Moral, Zufriedenheit, Form
+//   Fuß     Potenzial als Sterne, Moral, Zufriedenheit, Form, Ansehen (Fähigkeit nur als Stärke-Zahl, Wunsch Pascal)
 // Zeigt nie mehr als das Profil: Potenzial nur als Scout-Spanne, Charakter erst ab
 // derselben Scout-Kenntnis wie im Profil, verdeckte Werte gar nicht.
 // Reine Anzeige – geöffnet über PlayerCardFloat.tsx; CSS `styles/28-playercard.css`.
 // =============================================================================
 import { LeaderName } from '../player/LeaderMark';
 import type { Club, Player, Position } from '../../types';
-import { potentialToStars } from '../../types';
 import type { Game } from '../../game/state';
 import PlayerAvatar from '../PlayerAvatar';
 import ClubCrest from '../ClubCrest';
 import PosBadge from '../PosBadge';
 import { NatFlag } from '../competition/CountryFlag';
-import { StarRating } from '../StarRating';
 import { ScoutStarBar, squadOf } from '../../views/shared';
 import { fmtPrice, fmtWage, condColor, vColor } from '../../ui/format';
 import { scoutKnowledge } from '../../game/transferTalks';
@@ -72,7 +70,6 @@ export default function PlayerInfoCard({ p, g }: { p: Player; g?: Game }) {
   const mor = playerMorale100(p);
   const frm = form100(p);
   const sat = Math.round(c.satisfaction ?? 60);
-  const ability = potentialToStars(p.overall);
   const caps = p.intl?.caps ?? 0;
 
   return (
@@ -118,13 +115,12 @@ export default function PlayerInfoCard({ p, g }: { p: Player; g?: Game }) {
           <Fact label="Starker Fuß">{foot.strong}{foot.weak && <em> · {foot.weak}</em>}</Fact>
           <Fact label="Charakter"><span className={known ? '' : 'pc-dim'}>{g ? (known ? personaTitle(personaOf(p)) : 'noch unbekannt') : '—'}</span></Fact>
           <Fact label="Ansehen">{standing(p)}</Fact>
-          <Fact label="Länderspiele">{caps ? `${caps} · ${p.intl?.goals ?? 0} Tore` : 'keine'}</Fact>
+          <Fact label="Länderspiele">{caps ? `${caps} ${caps === 1 ? 'Spiel' : 'Spiele'} · ${p.intl?.goals ?? 0} ${p.intl?.goals === 1 ? 'Tor' : 'Tore'}` : 'keine'}</Fact>
           <CardPositions p={p} best={best.map((b) => b.pos)} />
         </aside>
       </div>
 
       <footer className="pc-foot">
-        <div className="pc-fk"><span>Fähigkeit</span><StarRating lo={ability} hi={ability} size={19} label="Fähigkeit" plain /></div>
         <div className="pc-fk"><span>Potenzial</span><ScoutStarBar p={p} size={19} /></div>
         <div className="pc-fk"><span>Moral</span><b><MoraleIcon value={mor} size={20} />{statusWord('moral', statusLevel('moral', mor))}</b></div>
         <div className="pc-fk"><span>Form</span><b><FormIcon value={frm} size={20} />{statusWord('form', statusLevel('form', frm))}</b></div>

@@ -523,8 +523,8 @@ export const INFO_TEXTS = {
     wiki: 'opponent',
   },
   faehigkeitSterne: {
-    title: 'Fähigkeit & Potenzial in Sternen',
-    text: 'Gelbe Sterne sind sicher, weiße zeigen, wie weit die Einschätzung deiner Scouts noch reichen kann. Je mehr du über einen Spieler weißt (Kenntnisse), desto kleiner wird der weiße Teil. Fahr über die Sterne, um die genaue Spanne zu sehen.',
+    title: 'Stärke & Potenzial',
+    text: 'Die Stärke steht als Zahl da, wenn du einen Spieler genau kennst, sonst als Spanne von–bis – je mehr du über ihn weißt (Kenntnisse), desto enger. Sterne zeigen nur das Potenzial: gelbe sind sicher, weiße zeigen, wie weit die Einschätzung deiner Scouts noch reichen kann. Fahr über die Sterne, um die genaue Spanne zu sehen.',
     wiki: 'transfer-pool',
   },
   empfehlung: {
