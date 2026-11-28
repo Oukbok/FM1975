@@ -157,3 +157,17 @@ export function fmtWageRange(loWeekly: number, hiWeekly: number): string {
   const nom = (w: number) => formatMoneyShort(w * economyScale(_displayYear) * periodFactor(), _displayYear);
   return joinRange(nom(loWeekly), nom(hiWeekly));
 }
+
+/** Auf drei geltende Stellen runden (Spannen der Spielerinfo-Box: „4.700.000 – 7.220.000 €“). */
+const nice3 = (v: number) => { const a = Math.abs(v); if (a < 1000) return Math.round(v); const step = 10 ** (Math.floor(Math.log10(a)) - 2); return Math.round(v / step) * step; };
+const fullJoin = (a: number, b: number, unit: string) => (a === b ? `${a.toLocaleString('de-DE')} ${unit}` : `${a.toLocaleString('de-DE')} – ${b.toLocaleString('de-DE')} ${unit}`);
+/** Preisschild-Spanne (1975-Basis) mit vollen Zahlen, z. B. „420.000 – 560.000 DM“. */
+export function fmtPriceFullRange(lo: number, hi: number): string {
+  const c = currencyAt(_displayYear);
+  const f = (b: number) => nice3(b * economyScale(_displayYear) * c.perDM);
+  return fullJoin(f(lo), f(hi), c.unit);
+}
+/** Gehalts-Spanne (Wochengehalt 1975-Basis) mit vollen Zahlen im gewählten Zeitraum, z. B. „95.000 – 120.000 DM / Jahr“. */
+export function fmtWageFullRange(loWeekly: number, hiWeekly: number): string {
+  return `${fullJoin(nice3(wageToDisplay(loWeekly)), nice3(wageToDisplay(hiWeekly)), unitNow())} / ${wageUnit()}`;
+}

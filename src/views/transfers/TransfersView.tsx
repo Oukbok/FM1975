@@ -23,6 +23,10 @@ import FaceThumb from '../../components/FaceThumb';
 import { NatFlag } from '../../components/competition/CountryFlag';
 import { CommittedBox, LoansBox, RunningTalksBox } from './NegotiationsOverview';
 import { MarketTable } from './MarketTable';
+import { MarketInfoBox } from './MarketInfoBox';
+import { watchIds } from '../../game/watchlist';
+import { poolRows } from '../../game/playerPool';
+import { worldPreviewPlayer } from '../../game/worldPool';
 import { EMPTY_FILTER, FilterButton, filterCount, passes, type MarketFilter } from './MarketFilter';
 import { marketInfoRows, rowsFor } from '../../game/marketView';
 import { homeCountryOf } from '../../game/state';
@@ -50,7 +54,7 @@ function needs(g: Game) {
 
 function usePlayerModal(g: Game) {
   const [sel, setSel] = useState<string | null>(null);
-  const p = sel ? g.players[sel] : null;
+  const p = sel ? g.players[sel] ?? worldPreviewPlayer(g, sel) ?? null : null; // Weltspieler: Vorschau-Profil wie im Spielerpool
   const modal = p ? (
     <PlayerModal player={p} club={g.clubs[p.clubId]} squad={g.clubs[p.clubId]?.playerIds.map((id) => g.players[id])}
       today={g.calendar.currentDate} season={g.season} onClose={() => setSel(null)} />
@@ -102,6 +106,9 @@ export function TransfersView({ g, onDone }: { g: Game; onDone: () => void }) {
   const grpRows = rowsFor(g, all.filter((p) => grp === 'all' || groupOf(p) === grp));
   const info = marketInfoRows(g, grpRows);
   const list = grpRows.filter((r) => passes(mf, r, info.get(r.id), homeNat(g))).slice(0, search ? 200 : 60);
+  // Spielerinfo-Box (Wunsch Pascal „#8“): gewählte Zeile, beim Öffnen der erste Spieler (MarketTable).
+  const [selId, setSelId] = useState<string | null>(null);
+  const selRow = list.find((r) => r.id === selId) ?? list[0];
 
 
   // Drittes Menü: Mannschaftsteile (ui/SubTabs). Die Box hat keinen eigenen Kopf mehr (der Name steht
@@ -119,9 +126,9 @@ export function TransfersView({ g, onDone }: { g: Game; onDone: () => void }) {
           <button className="dchip b3-s" onClick={() => setBilanz(true)}>Transferbilanz</button>
         </span>
       </>}>
-    <DashPage>
-      <DashBox bare title={search ? 'Suchergebnis' : 'Transfermarkt'} span={3} rows={2} flush className="mk-box-wide">
-        {list.length ? <MarketTable g={g} rows={list} info={info} onOpen={open} filtered={!!search || grp !== 'all' || filterCount(mf) > 0}
+    <DashPage className="mk-split">
+      <DashBox bare title={search ? 'Suchergebnis' : 'Transfermarkt'} span={1} rows={2} flush className="mk-box-wide">
+        {list.length ? <MarketTable g={g} rows={list} info={info} onOpen={open} selectedId={selRow?.id ?? null} onSelect={setSelId} filtered={!!search || grp !== 'all' || filterCount(mf) > 0}
           extra={<>
             {/* Transferbudget/Gehaltsspielraum stehen im Bereichskopf (shell/areaFacts.ts) */}
             <span className="mk-kv">Bedarf{needs(g).map((n) => <span key={n.k} className={`mk-need ${n.short ? 'short' : ''}`} title={`${GROUP_DE[n.k]}: ${n.n} von ${IDEAL[n.k]} · Ø ${n.avg || '–'}`}>{GROUP_DE[n.k]} {n.n}/{IDEAL[n.k]}</span>)}<InfoTip k="kaderbedarf" /></span>
@@ -129,6 +136,9 @@ export function TransfersView({ g, onDone }: { g: Game; onDone: () => void }) {
           action={(r) => r.player ? <TalkButton g={g} p={r.player} onTalk={talk.open} /> : null} />
           : <Empty icon="transfers">{filterCount(mf) ? 'Keine Spieler zu deinen Filtern.' : search ? 'Keine Spieler zu deiner Suche – lockere die Vorgaben.' : 'Derzeit keine Spieler auf dem Markt.'}</Empty>}
         {talk.err && <div className="dnote mk-err">{talk.err}</div>}
+      </DashBox>
+      <DashBox bare title="Spielerinfo" span={1} rows={2} className="mib-box">
+        {selRow ? <MarketInfoBox g={g} id={selRow.id} row={selRow} info={info.get(selRow.id)} onChange={onDone} /> : <Empty icon="transfers">Kein Spieler gewählt.</Empty>}
       </DashBox>
 
       {modal}
@@ -141,7 +151,7 @@ export function TransfersView({ g, onDone }: { g: Game; onDone: () => void }) {
 }
 
 // --- BEOBACHTUNGSLISTE (Scouting-Vorschläge aus der Liga) --------------------
-type ScoutMode = 'contract' | 'young' | 'need';
+type ScoutMode = 'contract' | 'young' | 'need' | 'watch';
 export function BeobachtungView({ g, onChange = () => {} }: { g: Game; onChange?: () => void }) {
   const [mode, setMode] = useSubTab<ScoutMode>('transfers.beobachtung', 'need');
   const { open, modal } = usePlayerModal(g);
@@ -154,16 +164,23 @@ export function BeobachtungView({ g, onChange = () => {} }: { g: Game; onChange?
     need: others.filter((p) => groupOf(p) === weakest.k && p.overall > weakest.avg).sort((a, b) => b.overall - a.overall),
     contract: others.filter((p) => monthsUntil(today, p.contract.expiryDate) <= 12).sort((a, b) => b.overall - a.overall),
     young: others.filter((p) => p.age <= 21).sort((a, b) => scoutMid(b) - scoutMid(a) || b.overall - a.overall),
+    watch: [],
   };
+  // Beobachtungsliste (Knopf „Beobachten“ in der Spielerinfo-Box, game/watchlist.ts): volle Spieler und Weltspieler.
+  const byId = new Map(poolRows(g).rows.map((r) => [r.id, r]));
+  const watched = watchIds(g).map((id) => byId.get(id) ?? (g.players[id] ? rowsFor(g, [g.players[id]])[0] : undefined)).filter((r) => !!r && r.clubId !== g.managedClubId) as ReturnType<typeof rowsFor>;
   const list = lists[mode].slice(0, 50);
-  const label: Record<ScoutMode, string> = { need: `Verstärkung ${GROUP_DE[weakest.k]}`, contract: 'Vertrag läuft aus', young: 'Junge Talente (bis 21)' };
+  const label: Record<ScoutMode, string> = { need: `Verstärkung ${GROUP_DE[weakest.k]}`, contract: 'Vertrag läuft aus', young: 'Junge Talente (bis 21)', watch: 'Beobachtet' };
 
   return (
     <SubTabsPage active={mode} onSelect={setMode}
-      tabs={(['need', 'contract', 'young'] as ScoutMode[]).map((m) => ({ id: m, label: label[m], count: lists[m].length }))}>
+      tabs={(['need', 'contract', 'young', 'watch'] as ScoutMode[]).map((m) => ({ id: m, label: label[m], count: m === 'watch' ? watched.length : lists[m].length }))}>
     <DashPage>
-      <DashBox title={`Scouting-Vorschläge · ${label[mode]}`} info="beobachtung" span={2} rows={2} flush>
-        {list.length ? <MarketTable g={g} rows={rowsFor(g, list)} onOpen={open} compact filtered action={(r) => r.player ? <TalkButton g={g} p={r.player} onTalk={talk.open} /> : null} /> : <Empty icon="watchlist">Keine passenden Spieler gefunden.</Empty>}
+      <DashBox title={mode === 'watch' ? 'Deine Beobachtungsliste' : `Scouting-Vorschläge · ${label[mode]}`} info="beobachtung" span={2} rows={2} flush>
+        {mode === 'watch'
+          ? (watched.length ? <MarketTable g={g} rows={watched} onOpen={open} compact filtered action={(r) => r.player ? <TalkButton g={g} p={r.player} onTalk={talk.open} /> : null} />
+            : <Empty icon="watchlist">Noch niemand auf der Liste. Im Transfermarkt setzt „Beobachten“ in der Spielerinfo einen Spieler hierher.</Empty>)
+          : list.length ? <MarketTable g={g} rows={rowsFor(g, list)} onOpen={open} compact filtered action={(r) => r.player ? <TalkButton g={g} p={r.player} onTalk={talk.open} /> : null} /> : <Empty icon="watchlist">Keine passenden Spieler gefunden.</Empty>}
       </DashBox>
 
       <DashBox title="Auffällig" icon="trophy">

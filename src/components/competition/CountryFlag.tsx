@@ -5,6 +5,7 @@
 // `noLink` schaltet das ab (z. B. Kopf des Länderprofils selbst).
 // =============================================================================
 import { countryInfo, countryOfNat } from '../../data/countryFlags';
+import { useFloatTip } from '../status/StatusTip';
 
 export function CountryFlag({ country, height = 16, noLink = false }: { country: string; height?: number; noLink?: boolean }) {
   const f = countryInfo(country).flag;
@@ -46,6 +47,20 @@ export function NatFlag({ nat, height = 14 }: { nat: string; height?: number }) 
   const key = countryOfNat(nat || 'GER');
   if (!key) return <span className="cflag-code">{nat}</span>;
   return <span className="cflag-nat" title={countryInfo(key).name}><CountryFlag country={key} height={height} /></span>;
+}
+
+/** Nur die Flagge; beim Zeigen/Fokus/Tippen sofort der Ländername (Sofort-Einblendung wie bei den
+ *  Zustands-Symbolen, components/status/StatusTip.tsx) – Spielertabelle des Transfermarkts. */
+export function NatFlagTip({ nat, height = 14 }: { nat: string; height?: number }) {
+  const key = countryOfNat(nat || 'GER');
+  const name = key ? countryInfo(key).name : nat;
+  const tip = useFloatTip(() => <b>{name}</b>, name);
+  return (
+    <span {...tip.handlers} tabIndex={0} className="cflag-nat cflag-tip" aria-label={name}>
+      {key ? <CountryFlag country={key} height={height} /> : <span className="cflag-code">{nat}</span>}
+      {tip.layer}
+    </span>
+  );
 }
 
 /** Flagge zu einem Land (Schlüssel aus data/countryFlags.ts) mit dem Ländernamen als Tooltip –

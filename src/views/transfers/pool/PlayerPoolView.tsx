@@ -3,24 +3,25 @@
 // -----------------------------------------------------------------------------
 // Voreinstellung „Weltbeste“ (nach geschätzter Stärke), Seiten zu 100 Spielern.
 // Gleiche Tabelle wie der Transfermarkt (MarketTable, Wunsch Pascal), Filter-Popup
-// in der Reiterleiste, Scouten/Verhandeln direkt in der Zeile, Klick → Profil.
+// in der Reiterleiste, Verhandeln in der Zeile; Klick wählt den Spieler für die
+// Spielerinfo-Box rechts (Scouten/Beobachten dort), Doppelklick → Profil.
 // Unbekannte Spieler zeigen nur geschätzte Spannen (game/playerPool.ts).
 // =============================================================================
 import { useMemo, useState } from 'react';
 import PlayerModal from '../../../components/PlayerModal';
 import { poolRows, type PoolRow } from '../../../game/playerPool';
 import { marketInfoRows } from '../../../game/marketView';
-import { activeJob, jobProgress, jobTerms, queueScouting, queuedJob, scoutSlots } from '../../../game/scoutingGame';
+import { activeJob } from '../../../game/scoutingGame';
 import { homeCountryOf, type Game } from '../../../game/state';
 import { activeTalks, startTalk, talkBlocker } from '../../../game/transferTalks';
 import { countryName, materializeWorldPlayer, worldPreviewPlayer } from '../../../game/worldPool';
 import type { Player } from '../../../types';
 import { DashBox, DashPage, Empty } from '../../../ui/DashPage';
-import { fmtPrice } from '../../../ui/format';
 import { InfoTip } from '../../../ui/InfoTip';
 import { SubTabsPage, useSubTab } from '../../../ui/SubTabs';
 import { openContractScreen } from '../../../screens/contract/contractOpen';
 import { MarketTable, sortRows, type MarketSort, type MarketSortKey } from '../MarketTable';
+import { MarketInfoBox } from '../MarketInfoBox';
 import { EMPTY_FILTER, FilterButton, filterCount, passes, type MarketFilter } from '../MarketFilter';
 
 type Preset = 'best' | 'talents' | 'youth' | 'home' | 'abroad' | 'scouted';
@@ -37,7 +38,7 @@ export function PlayerPoolView({ g, onChange = () => {} }: { g: Game; onChange?:
   const [profile, setProfile] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const today = g.calendar.currentDate;
-  const { rows, clubs } = poolRows(g);
+  const { rows } = poolRows(g);
   const all = useMemo(() => rows.filter((r) => r.clubId !== g.managedClubId), [rows, g.managedClubId]);
   const info = useMemo(() => marketInfoRows(g, all),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -58,6 +59,9 @@ export function PlayerPoolView({ g, onChange = () => {} }: { g: Game; onChange?:
   const pages = Math.max(1, Math.ceil(list.length / PAGE));
   const pg = Math.min(page, pages - 1);
   const shown = list.slice(pg * PAGE, pg * PAGE + PAGE);
+  // Spielerinfo-Box wie im Transfermarkt (Wunsch Pascal): Klick wählt, Doppelklick öffnet das Profil.
+  const [selId, setSelId] = useState<string | null>(null);
+  const selRow = shown.find((r) => r.id === selId) ?? shown[0];
   const countries = useMemo(() => [...new Set(rows.map((r) => r.country))].filter((c) => c !== 'Deutschland').sort((a, b) => countryName(a).localeCompare(countryName(b))), [rows]);
 
   const negotiate = (r: PoolRow) => {
@@ -68,14 +72,7 @@ export function PlayerPoolView({ g, onChange = () => {} }: { g: Game; onChange?:
     if (typeof res === 'string') { setMsg(res); return; }
     setMsg(null); onChange(); openContractScreen({ kind: 'transfer', talkId: res.id });
   };
-  const scout = (r: PoolRow) => {
-    const c = clubs.get(r.clubId);
-    const res = queueScouting(g, { id: r.id, name: r.name, clubName: g.clubs[r.clubId]?.name ?? c?.name ?? '', abroad: r.country !== 'Deutschland', youth: r.youth });
-    setMsg(res === 'started' ? `Ein Scout ist zu ${r.name} unterwegs.` : res === 'queued' ? `${r.name} ist vorgemerkt – der nächste freie Scout fährt los.` : res);
-    onChange();
-  };
   const prof = profile ? g.players[profile] ?? g.youthPlayers?.[profile] ?? worldPreviewPlayer(g, profile) : undefined;
-  const full = (g.scouting?.jobs.length ?? 0) >= scoutSlots(g);
 
   return (
     <SubTabsPage active={preset} onSelect={(p) => { setPreset(p); setSort(null); setPage(0); }}
@@ -90,28 +87,26 @@ export function PlayerPoolView({ g, onChange = () => {} }: { g: Game; onChange?:
           <button className="dchip b3-s" disabled={pg >= pages - 1} onClick={() => setPage(pg + 1)} aria-label="Nächste Seite">›</button>
         </span>
       </>}>
-      <DashPage>
-        <DashBox bare title="Spielerpool" span={3} rows={2} flush className="mk-box-wide">
+      <DashPage className="mk-split">
+        <DashBox bare title="Spielerpool" span={1} rows={2} flush className="mk-box-wide">
           {shown.length ? (
             <MarketTable g={g} rows={shown} info={info} count={list.length} filtered={filterCount(f) > 0} scoutToggle={false}
-              sort={key} onSort={(s) => { setSort(s); setPage(0); }} onOpen={(id) => setProfile(id)}
-              extra={msg ? <span className="pool-msg">{msg}</span> : <span className="muted">Klick öffnet das Profil · Scouten verringert die Spannen</span>}
+              sort={key} onSort={(s) => { setSort(s); setPage(0); }} onOpen={(id) => setProfile(id)} selectedId={selRow?.id ?? null} onSelect={setSelId}
+              extra={msg ? <span className="pool-msg">{msg}</span> : <span className="muted">Doppelklick öffnet das Profil · Scouten verringert die Spannen</span>}
               action={(r) => {
-                const job = activeJob(g, r.id);
-                const waiting = queuedJob(g, r.id) >= 0;
-                const terms = jobTerms(g, r.country !== 'Deutschland', r.youth);
                 const running = activeTalks(g).some((t) => t.playerId === r.id);
                 const block = r.kind === 'youth' ? 'Jugendspieler holst du über das Jugend-Scouting (Beobachtung).' : r.player && !running ? talkBlocker(g, r.player) : null;
                 return (
                   <span className="dbtnrow">
-                    <button className="dchip" disabled={!!job || waiting} title={`${terms.days} Tage · Reisekosten ${fmtPrice(terms.cost)}${full ? ' · alle Scouts unterwegs: wird vorgemerkt' : ''}`} onClick={() => scout(r)}>
-                      {job ? `Scout ${Math.round(jobProgress(g, job) * 100)} %` : waiting ? 'Vorgemerkt' : full ? 'Vormerken' : 'Scouten'}
-                    </button>
+                    {/* Scouten/Vormerken sitzt in der Spielerinfo-Box rechts (MarketInfoBox) */}
                     <button className="dchip" disabled={!!block} title={block ?? undefined} onClick={() => negotiate(r)}>{running ? 'Fortsetzen' : 'Verhandeln'}</button>
                   </span>
                 );
               }} />
           ) : <Empty icon="transfers">Keine Spieler zu diesen Vorgaben.</Empty>}
+        </DashBox>
+        <DashBox bare title="Spielerinfo" span={1} rows={2} className="mib-box">
+          {selRow ? <MarketInfoBox g={g} id={selRow.id} row={selRow} info={info.get(selRow.id)} onChange={onChange} /> : <Empty icon="transfers">Kein Spieler gewählt.</Empty>}
         </DashBox>
         {prof && <PlayerModal player={prof} club={g.clubs[prof.clubId]} today={today} season={g.season} onClose={() => setProfile(null)} />}
       </DashPage>

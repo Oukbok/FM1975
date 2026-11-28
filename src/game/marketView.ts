@@ -25,6 +25,8 @@ export interface MarketInfo {
   potential: StarRange;
   value: [number, number];
   wage: [number, number];
+  /** Aktuelles Gehalt (Wochengehalt 1975-Basis): Vertrag bzw. bei Weltspielern das Marktgehalt. */
+  cur: number;
   rec: Recommendation;
   tags: string[];
   scouted: boolean;
@@ -108,7 +110,7 @@ export function marketInfoRows(g: Game, rows: PoolRow[]): Map<string, MarketInfo
       if (p.loan) tags.push('Leihe');
     }
     if (r.youth) tags.push('Jugend');
-    out.set(r.id, { k, est, ability, potential, value, wage, rec: recommend(depth, { pos: r.pos, age: r.age }, est, k), tags, scouted: k >= 0.7 || scoutReport(g, r.id) != null });
+    out.set(r.id, { k, est, ability, potential, value, wage, cur: w, rec: recommend(depth, { pos: r.pos, age: r.age }, est, k), tags, scouted: k >= 0.7 || scoutReport(g, r.id) != null });
   }
   return out;
 }

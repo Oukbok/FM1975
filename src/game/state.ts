@@ -192,6 +192,8 @@ export interface Game {
   natV?: number;
   /** Einzel-Scouting und Berichte (game/scoutingGame.ts). */
   scouting?: import('./scoutingGame').ScoutingState;
+  /** Beobachtungsliste (Spieler-IDs, auch Weltspieler; game/watchlist.ts); fehlt = leer. */
+  watchlist?: string[];
   /** Jugendcamps im Ausland + KI-Zähler (game/youthCamps.ts); fehlt = keine. */
   youthCamps?: import('./youthCamps').YouthCampsState;
   /** Privatleben: Familie, Freizeit, Vermögen, Generationen (game/private/). */

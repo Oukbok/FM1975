@@ -216,7 +216,9 @@ export function sellerLevers(g: Game, t: TransferTalk): { text: string; side: 1 
   return out;
 }
 
-export function startTalk(g: Game, playerId: string): TransferTalk | string {
+/** `preContract: false` = trotz auslaufendem Vertrag (Bosman) mit dem Verein über eine Ablöse verhandeln
+ *  (Spielerinfo-Box „Mit Verein verhandeln“); fehlt = wie bisher Vorvertrag, wenn möglich. */
+export function startTalk(g: Game, playerId: string, opts: { preContract?: boolean } = {}): TransferTalk | string {
   const existing = talkFor(g, playerId);
   if (existing) return existing;
   const p = g.players[playerId];
@@ -236,7 +238,7 @@ export function startTalk(g: Game, playerId: string): TransferTalk | string {
     year: yearOf(today), monthsLeft: months, bosman, rival: rivals(g, seller.id), scope: abroad ? 'world' : 'germany',
     squad: isWorldPlayer(p) || (abroad && !g.clubs[seller.id]) ? worldSquad(g, seller.id) : seller.playerIds.map((id) => g.players[id]).filter(Boolean), competitor: competitor(g, own.id, seller.id),
   });
-  const freeAgent = bosman && months <= 6;
+  const freeAgent = bosman && months <= 6 && opts.preContract !== false;
   const t: TransferTalk = {
     id: `tt_${playerId}_${today}`, playerId, sellerId: seller.id, started: today, lastAction: today,
     phase: freeAgent ? 'player' : 'club', freeAgent,
