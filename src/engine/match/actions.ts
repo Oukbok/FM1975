@@ -16,6 +16,7 @@ import { aggrFoulF, kickF, leadPressF, REF, reboundF, whyFinish, type Why } from
 import { corner, freeKick } from './setpieces';
 import { blockSkill, boxSkill, duelP, finishSkill, keeperValue, weighted, type KeeperSituation, type ShotKind } from './skills';
 import type { BuildKind, ChanceKind, MPlayer, ShotOutcome } from './types';
+import { cardF, gkLongF } from './instr';
 
 /** Gesamtskala der Torgefahr (Kalibrierung über `node scripts/matchbench.mjs`). */
 const GOAL_SCALE = 0.82;
@@ -76,7 +77,7 @@ export function shot(sim: MatchSim, T: TeamState, O: TeamState, s: ShotSpec): vo
   const wetBoost = (sim.weather === 'regen' || sim.weather === 'schnee') && (type === 'long' || type === 'freekick') ? 1.12 : 1;
   // Direkter Freistoß: der Spezialist zählt stärker (Schuss über die Mauer), zentriert auf den üblichen Schützen
   const fkF = type === 'freekick' ? Math.pow(fin / REF.fkFin, 1.1) : 1;
-  const pGoal = clamp(xg * Math.pow(fin / 62, FIN_EXP) * Math.pow(62 / Math.max(20, gk), GK_EXP) * sim.era.goalFactor * GOAL_SCALE * wetBoost * fkF, 0.006, 0.92);
+  const pGoal = clamp(xg * Math.pow(fin / 62, FIN_EXP) * Math.pow(62 / Math.max(20, gk), GK_EXP) * sim.era.goalFactor * GOAL_SCALE * wetBoost * fkF * (type === 'long' ? gkLongF(keeper) : 1), 0.006, 0.92);
   const big = xg >= 0.3;
 
   // Angezeigter xG-Wert = Torwahrscheinlichkeit für einen durchschnittlichen Schützen
@@ -170,14 +171,18 @@ export function openPlayFoul(sim: MatchSim, T: TeamState, O: TeamState): void {
   const eraF = sim.era.foulRate;
   const derby = sim.derby ? 1.15 : 1;
   // Aggressivität der Elf: mehr Fouls im Spielaufbau (traits.ts)
-  if (sim.rng() >= 0.096 * T.mods.foul * T.plan.foul * eraF * derby * aggrFoulF(T.tr)) return;
-  const fouler = weighted(sim.rng, onPitch(T), (m) => (m.group === 'GK' ? 0 : m.group === 'DEF' ? 1.5 : m.group === 'MID' ? 1.4 : 0.8) * (0.4 + m.p.attributes.aggression / 100));
-  const victim = weighted(sim.rng, onPitch(O), (m) => (m.group === 'GK' ? 0 : 0.5 + m.p.attributes.dribbling / 100));
+  // Einzelanweisung „Zweikampf“ und „hart angehen“ (instr.ts): mehr Fouls, öfter vom Bewacher am Gegenspieler im Fokus
+  const hb = T.hardBy && T.hardBy.onPitch && T.hardBy.mkOn?.onPitch ? T.hardBy : undefined;
+  if (sim.rng() >= 0.096 * T.mods.foul * T.plan.foul * eraF * derby * aggrFoulF(T.tr) * (T.foulF ?? 1) * (hb ? 1.06 : 1)) return;
+  let fouler = weighted(sim.rng, onPitch(T), (m) => (m.group === 'GK' ? 0 : m.group === 'DEF' ? 1.5 : m.group === 'MID' ? 1.4 : 0.8) * (0.4 + m.p.attributes.aggression / 100) * (m.ins ? 1 + 0.25 * m.ins.tk : 1));
+  let victim = weighted(sim.rng, onPitch(O), (m) => (m.group === 'GK' ? 0 : 0.5 + m.p.attributes.dribbling / 100));
+  if (hb && sim.rng() < 0.15) { fouler = hb; victim = hb.mkOn; }
   if (!fouler) return;
   T.stats.fouls++;
   const zone = sim.rng() < 0.6 ? 'mid' : 'def';
   sim.emit('foul', { side: T.side, player: fouler.id, other: victim?.id, zone });
   card(sim, T, fouler, 1, false);
+  if (hb && victim === hb.mkOn && victim) victim.energy = Math.max(20, victim.energy - 1); // hart angegangen: kostet Kraft
   // Foul in der eigenen Hälfte nahe dem Strafraum → Freistoß in aussichtsreicher Lage für den Gegner
   if (zone === 'def' && sim.rng() < (sim.year < 1995 ? 0.5 : sim.year < 2005 ? 0.45 : sim.year < 2015 ? 0.5 : 0.6)) freeKick(sim, O, T, victim);
 }
@@ -186,6 +191,7 @@ export function openPlayFoul(sim: MatchSim, T: TeamState, O: TeamState): void {
 export function card(sim: MatchSim, T: TeamState, m: MPlayer, sev: number, notbremse: boolean): void {
   const rng = sim.rng;
   const a = m.p.attributes;
+  sev *= cardF(m); // Einzelanweisung „Zweikampf“ / Bewacher mit „hart angehen“
   const late = sim.minute > 70 ? 1.2 : 1;
   // Disziplin: Aggressivität gegen Ruhe/Konzentration; Erfahrung hilft in hitzigen Phasen (Derby, Schlussphase, Rückstand).
   const heated = sim.derby || sim.minute > 70 || sim.effDiff(T.side) < 0;
@@ -240,7 +246,7 @@ export function maybeInjury(sim: MatchSim, T: TeamState, O: TeamState): void {
   const cand = onPitch(T)[Math.floor(sim.rng() * onPitch(T).length)];
   if (!cand) return;
   const prone = (cand.p.development?.injuryProneness ?? 40) / 100;
-  if (sim.rng() >= 0.12 * (0.5 + prone) * injuryEnergyFactor(cand.energy) * injuryFreshFactor(cand.p.frische) * injuryRiskFactor(cand.p) * T.mods.injury) return;
+  if (sim.rng() >= 0.12 * (0.5 + prone) * injuryEnergyFactor(cand.energy) * injuryFreshFactor(cand.p.frische) * injuryRiskFactor(cand.p) * T.mods.injury * cand.hurtF) return;
   const r = sim.rng();
   const severity: InjurySeverity = r < 0.58 ? 'minor' : r < 0.9 ? 'moderate' : 'severe';
   if (cand.injured && T.coach && !T.coach.autoSubs) return;

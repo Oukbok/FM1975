@@ -64,7 +64,7 @@ export const ENERGY_FLOOR = 20;
 export function energyDrain(m: MPlayer, teamDrain: number, heat: number, et: number): number {
   const st = m.p.attributes.stamina ?? 60;
   if (m.group === 'GK') return ENERGY_GK_K * (1.3 - st / 200) * (1 + (teamDrain - 1) * 0.3) * heat * et;
-  return ENERGY_FIELD_K * (ENERGY_FIELD_A - st / 100) * teamDrain * (m.rd ?? 1) * heat * et;
+  return ENERGY_FIELD_K * (ENERGY_FIELD_A - st / 100) * teamDrain * (m.rd ?? 1) * heat * et * m.xd * m.md;
 }
 
 export function makeMPlayer(p: Player, side: Side, pos: Position, started: boolean, minuteIn: number): MPlayer {
@@ -80,6 +80,7 @@ export function makeMPlayer(p: Player, side: Side, pos: Position, started: boole
     crosses: 0, crossesOk: 0, dribbles: 0, dribblesOk: 0, aerials: 0, aerialsWon: 0,
     warmSince: null, talked: 0,
     role: undefined, roleKey: '', rf: NEUTRAL_RF, ru: NEUTRAL_RU, rd: 1, rfit: 1,
+    ins: undefined, insKey: '', aF: 1, dF: 1, pF: 1, xd: 1, iu: undefined, mkF: 1, md: 1, hurtF: 1, mkT: 0, mkH: 0, mkBy: undefined, mkOn: undefined,
   };
 }
 
@@ -266,7 +267,9 @@ export function computeUnits(onPitch: MPlayer[], refs: TeamRefs): Units {
   for (const m of onPitch) {
     const r = rating(m) * (m.rfit ?? 1);
     const w = ROLE[m.pos], u = m.ru ?? NEUTRAL_RU;
-    a += w[0] * u[0] * r; c += w[1] * u[1] * r; d += w[2] * u[2] * r;
+    const iu = m.iu; // Einzelanweisung „Position“ (engine/match/instr.ts)
+    if (iu) { a += w[0] * u[0] * r * iu[0]; c += w[1] * u[1] * r * iu[1]; d += w[2] * u[2] * r * iu[2]; }
+    else { a += w[0] * u[0] * r; c += w[1] * u[1] * r; d += w[2] * u[2] * r; }
     const at = m.p.attributes;
     const phys = m.cond * (0.8 + 0.2 * m.energy / 100);
     if (m.group === 'GK') keeper = r;
@@ -347,7 +350,7 @@ export function tacticMods(t: Tactics | undefined, mentality: Mentality, shout: 
   const tempo = norm(t?.tempo), press = norm(t?.pressing), line = norm(t?.defensiveLine), hard = norm(t?.tackleHardness), width = norm(t?.widthFocus);
   m.rate *= 1 + tempo * 0.1 + press * 0.05;
   m.errors *= 1 + tempo * 0.12;
-  m.ctrl *= 1 + press * 0.04 + (t?.buildup === 'short' ? 0.02 : -0.01);
+  m.ctrl *= 1 + press * 0.04 + (t?.buildup === 'short' ? 0.02 : t?.buildup === 'mixed' ? 0.005 : -0.01);
   m.def *= 1 + press * 0.02;
   m.exposed *= 1 + line * 0.18 + press * 0.06;
   m.drain *= 1 + press * 0.12 + tempo * 0.07;
@@ -368,7 +371,7 @@ export function tacticMods(t: Tactics | undefined, mentality: Mentality, shout: 
   m.foul *= 1 + eff * 0.1;
   m.cards *= 1 + eff * 0.08;
   m.injury *= 1 + eff * 0.3;
-  m.cross *= 1 + width * 0.35 + (t?.buildup === 'long' ? 0.15 : 0);
+  m.cross *= 1 + width * 0.35 + (t?.buildup === 'long' ? 0.15 : t?.buildup === 'mixed' ? 0.075 : 0);
   m.trap = t?.offsideTrap ? 1 : 0;
   // Gegenpressing (ab 2008, engine/tacticEra.ts): Konter des Gegners werden früh gestoppt – das kostet Energie.
   if (t?.counterPress) { m.exposed *= 0.82; m.drain *= 1.07; m.ctrl *= 1.01; }

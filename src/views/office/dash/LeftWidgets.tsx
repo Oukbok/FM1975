@@ -199,7 +199,7 @@ function TacticWidget({ g, onGoto }: { g: Game; onGoto: Go }) {
     ['Tempo', lvl(t.tempo)],
     ['Abwehrlinie', lvl(t.defensiveLine)],
     ['Abseitsfalle', t.offsideTrap ? 'an' : 'aus'],
-    ['Aufbau', t.buildup === 'long' ? 'lang' : 'kurz'],
+    ['Aufbau', t.buildup === 'long' ? 'lang' : t.buildup === 'mixed' ? 'gemischt' : 'kurz'],
   ];
   return (
     <Widget title="Taktik" to="tactics" onGoto={onGoto}>

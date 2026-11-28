@@ -41,7 +41,7 @@ const ZERO = (): LabStats => ({
 export function neutralTactics(t: Tactics): Tactics {
   return {
     ...t, style: 'balanced', pressing: 50, tempo: 50, defensiveLine: 50, tackleHardness: 50, effort: 50,
-    widthFocus: 50, buildup: 'short', offsideTrap: false, crossStyle: 'mixed', marking: 'man', counterPress: false, roles: undefined,
+    widthFocus: 50, buildup: 'short', offsideTrap: false, crossStyle: 'mixed', marking: 'man', counterPress: false, roles: undefined, playerInstr: undefined, oppFocus: undefined,
   };
 }
 

@@ -114,7 +114,7 @@ export function BallLayer({ geo: g, spots, eff, head }: { geo: Geo; spots: Spot[
         {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M ${i * 11} -7 l 7 7 l -7 7`} className={i <= ts ? 'on' : ''} />)}
         <text x={66} y={5} className="txb-cap sm">Tempo: {TEMPO[ts]}</text>
       </g>
-      <text x={14} y={18} className="txb-cap sm">Aufbau: {eff.buildup === 'long' ? 'langer Ball in die Spitze' : 'Kurzpassspiel'}</text>
+      <text x={14} y={18} className="txb-cap sm">Aufbau: {eff.buildup === 'long' ? 'langer Ball in die Spitze' : eff.buildup === 'mixed' ? 'mal kurz, mal lang' : 'Kurzpassspiel'}</text>
       {MENT[eff.style] && <text x={14} y={36} className="txb-cap sm">{MENT[eff.style]}</text>}
     </>
   );

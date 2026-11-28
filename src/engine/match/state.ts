@@ -14,6 +14,7 @@ import { computeUnits, referenceWeights, tacticMods, type TacticMods, type TeamR
 import { honourFx, staffStrength } from '../honourEffects';
 import { effectiveTactics } from '../tacticEra';
 import { autoRole, roleFitFactor, roleFor, roleRef, roleWeights, NEUTRAL_RU } from '../tacticRoles';
+import { setInstr } from './instr';
 import { COHESION_NEUTRAL, cohesionErrors, cohesionFactor, cohesionOf, validCohesion } from '../cohesion';
 
 export interface TeamState {
@@ -60,6 +61,13 @@ export interface TeamState {
   tactics?: Tactics;
   /** Menschlicher Trainer: Co-Trainer wechselt selbst (autoSubs) – sonst wartet ein Verletzter auf dich. */
   coach?: { autoSubs: boolean };
+  // --- Einzelanweisungen / Gegenspieler im Fokus (engine/match/instr.ts; fehlt = keine Wirkung) ---
+  /** Irgendeine Einzelanweisung aktiv; Faktoren auf die Angriffswege Dribbling/Steilpass; Fouls im Aufbau. */
+  insAny?: boolean; rDr?: number; rSt?: number; foulF?: number;
+  /** Jemand deckt Mann gegen Mann; Raum an anderer Stelle (Logit für den Gegner); Bewacher mit „hart angehen“. */
+  manMarks?: boolean; loose?: number; hardBy?: MPlayer;
+  /** Fokus eines KI-Trainers für dieses Spiel (eigener Verein: `Tactics.oppFocus`). */
+  focus?: import('../../types').OppFocus;
 }
 
 /** Taktik, die gerade gilt (Spiel-Taktik vor Vereins-Taktik). */
@@ -87,8 +95,7 @@ export function initRefs(t: TeamState): void {
  * Rollen der Spieler auf dem Platz (engine/tacticRoles.ts): eigener Verein nach `Tactics.roles` (je Slot),
  * KI-Vereine die passendste Rolle. Neu gesetzt nur, wenn sich Position oder Vorgabe geändert hat.
  */
-function assignRoles(t: TeamState, tac: Tactics | undefined): number {
-  const bySlot: Record<string, string> = {};
+function assignRoles(t: TeamState, tac: Tactics | undefined, bySlot: Record<string, string>): number {
   if (t.own && t.layout) for (const k in t.layout.map) bySlot[t.layout.map[k]] = k;
   let changed = false, sweep = 0;
   for (const m of onPitch(t)) {
@@ -116,7 +123,8 @@ export function refresh(t: TeamState, minute: number): void {
   const active = t.shout && minute < t.shoutUntil ? t.shout : null;
   // Taktik mit den Grenzen der Epoche und der Formation (engine/tacticEra.ts)
   const tac = effectiveTactics(tacticsOf(t), t.year);
-  const sweep = assignRoles(t, tac);
+  const bySlot: Record<string, string> = {};
+  const sweep = assignRoles(t, tac, bySlot);
   t.mods = tacticMods(tac, t.mentality, active, active ? t.shoutPower : 0, t.talk);
   // Eingespieltheit (engine/cohesion.ts): 80 = neutral; wenig eingespielt = schwächer und fehleranfälliger.
   // Stammelf-Anteil aus der Startelf gegen die letzten drei Pflichtspiele (Wechsel ändern ihn nicht).
@@ -137,6 +145,7 @@ export function refresh(t: TeamState, minute: number): void {
   if (tb) t.mods = { ...t.mods, att: t.mods.att * (1 + tb), ctrl: t.mods.ctrl * (1 + tb), def: t.mods.def * (1 + tb) };
   const pitch = onPitch(t);
   t.plan = tacticPlan(tac, t.year, t.mods, coh, sweep, teamFit(pitch.map((m) => ({ p: m.p, pos: m.pos }))));
+  setInstr(t, t.own ? bySlot : null); // Einzelanweisungen (nach den Rollen, vor den Mannschaftsteilen)
   t.units = computeUnits(pitch, t.refs);
   t.tr = computeTraits(pitch, t.captainId);
   // Führung auf dem Platz (traits.ts): ein starker Kapitän hebt die Elf leicht an, ein schwacher kostet etwas

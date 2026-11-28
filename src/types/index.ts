@@ -1177,8 +1177,8 @@ export interface Tactics {
   offsideTrap?: boolean;
   /** Fokus der Breite: 0=über die Mitte … 100=über die Flügel. */
   widthFocus?: number;
-  /** Aufbauspiel: kurz (Ballbesitz) oder lang (direkt). */
-  buildup?: 'short' | 'long';
+  /** Aufbauspiel: kurz (Ballbesitz), lang (direkt) oder gemischt (dazwischen). */
+  buildup?: 'short' | 'mixed' | 'long';
   /** Flankenart: hoch (Kopfball), flach (Rückraum/Fuß) oder gemischt (Standard). */
   crossStyle?: 'high' | 'low' | 'mixed';
   /** Eigene Lage einzelner Formations-Slots (Slot-ID → Koordinaten in % + abgeleitete Position). */
@@ -1191,7 +1191,21 @@ export interface Tactics {
   counterPress?: boolean;
   /** Rollen je Formations-Slot (Slot-ID → Rollen-ID, engine/tacticRoles.ts); fehlt = Grundrolle. */
   roles?: Record<string, string>;
+  /** Einzelanweisungen je Formations-Slot (engine/playerInstr.ts); fehlender Wert = Vorgabe der Rolle bzw. Normal. */
+  playerInstr?: Record<string, PlayerInstr>;
+  /** Gegenspieler im Fokus für das kommende Spiel (engine/playerInstr.ts); wird nach dem Spiel geleert. */
+  oppFocus?: OppFocus;
 }
+
+/**
+ * Einzelanweisungen eines Spielers (Wunsch Pascal), kompakt: −1 / 0 / +1 je Anweisung, fehlend = Vorgabe der Rolle.
+ * pa Passspiel (sicher/riskant) · dr Dribbling · sh Schüsse · ls Fernschüsse · ru Läufe in die Tiefe ·
+ * po Position (halten/frei; Torwart: Linie/mitspielen) · pr Anlaufen · tk Zweikampf (fair/hart) · mk Deckung (1 = Mann).
+ */
+export type PlayerInstrKey = 'pa' | 'dr' | 'sh' | 'ls' | 'ru' | 'po' | 'pr' | 'tk' | 'mk';
+export type PlayerInstr = Partial<Record<PlayerInstrKey, -1 | 0 | 1>>;
+/** Gegenspieler im Fokus: eng decken, hart angehen oder beides. */
+export interface OppFocus { playerId: string; mode: 'tight' | 'hard' | 'both' }
 
 /** Muster-Typ für ein parametrisches Trikot (deckungsgleich mit JerseySVG). */
 export type KitPattern =

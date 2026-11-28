@@ -17,6 +17,7 @@ import { CALENDAR_ERAS } from './matchCalendarRules';
 import { LOAN_SOURCES } from './loanRules';
 import { SIDELINE_WIKI } from './wikiSideline';
 import { RELEGATION_WIKI } from './wikiRelegation';
+import { OPP_FOCUS_WIKI, PLAYER_INSTR_WIKI } from './wikiTacticInstr';
 
 export interface WikiCategory {
   id: string;
@@ -1463,7 +1464,7 @@ Unter **Aufstellung › Taktik** steht alles auf einen Blick:
 Die Taktik entscheidet, **auf welchem Weg** deine Elf angreift (Kombination durch die Mitte, Flanke, Steilpass, Dribbling, langer Ball, Konter) und verschiebt die **Einzelduelle** (siehe *So rechnet die Match-Engine*).
 
 ### Vorlagen und eigene Taktiken
-Oben in der Box *Anweisungen* lädst du eine **Vorlage** (Abwehrriegel, Konterfußball, Flügelspiel, Lang und hoch, Kontrollierte Offensive – später Raum und Falle, Pressingmaschine, Ballbesitz, Gegenpressing) oder eine eigene Taktik. **Speichern** legt die aktuellen Anweisungen und Rollen unter einem Namen ab (höchstens 12, gleicher Name überschreibt). Die Aufstellung gehört nicht dazu – sie hat ihr eigenes Speichern auf der Aufstellungsseite.
+Oben in der Box *Anweisungen* lädst du eine **Vorlage** (Abwehrriegel, Konterfußball, Flügelspiel, Lang und hoch, Kontrollierte Offensive – später Raum und Falle, Pressingmaschine, Ballbesitz, Gegenpressing) oder eine eigene Taktik. **Speichern** legt die aktuellen Anweisungen, Rollen und Einzelanweisungen (siehe *Einzelanweisungen für Spieler*) unter einem Namen ab; der *Gegenspieler im Fokus* gehört nicht dazu, er gilt nur für ein Spiel (höchstens 12, gleicher Name überschreibt). Die Aufstellung gehört nicht dazu – sie hat ihr eigenes Speichern auf der Aufstellungsseite.
 
 ### Passt die Taktik zum Kader?
 Keine Taktik ist für jede Mannschaft die beste – es kommt auf die **Spielertypen deiner Startelf** an. Die Match-Engine vergleicht dafür sechs Eigenschaften der Elf mit ihrem eigenen Durchschnitt (es zählt vor allem das Profil, eine Spitzenelf ist nicht überall „stark“):
@@ -1483,7 +1484,7 @@ Genaue Zahlen gibt es nicht – was am besten funktioniert, findest du durch **A
 - **Einsatz (5 Stufen):** mehr gewonnene Zweikämpfe und Laufduelle in beide Richtungen, aber mehr Energieverbrauch, Frischeverlust, Karten und Verletzungen.
 
 ### Mit Ball
-- **Aufbau kurz/lang:** Kurz = höhere Passquote; lang = viele lange Bälle auf den Zielspieler (Kopfballduell), dazu Steilpässe – lohnt mit einem starken Mittelstürmer und gegen hohe Abwehrlinien.
+- **Aufbau kurz / gemischt / lang:** Kurz = höhere Passquote; lang = viele lange Bälle auf den Zielspieler (Kopfballduell), dazu Steilpässe – lohnt mit einem starken Mittelstürmer und gegen hohe Abwehrlinien. Gemischt liegt bei allem dazwischen: mal flach, mal lang. Auch bei der Eingespieltheit liegt Gemischt genau in der Mitte – der Wechsel von Kurz auf Gemischt kostet halb so viel wie der auf Lang.
 - **Tempo (5 Stufen):** mehr Steilpässe, Dribblings und Konter, weniger Geduld und Distanzschüsse; schlechtere Passquote und mehr Energieverbrauch.
 - **Breite (5 Stufen):** Flügel = deutlich mehr Flanken und Kopfballchancen, Mitte = Kombinationen, Steilpässe und mehr Distanzschüsse.
 - **Flanken flach / gemischt / hoch:** Hoch führt zu Kopfballduellen (lohnt mit großen, kopfballstarken Stürmern), flach zu Abschlüssen aus dem Rückraum (für schnelle, abschlussstarke Angreifer). Die Flankenqualität des Flankengebers entscheidet mit, ob der Ball ankommt.
@@ -1671,6 +1672,8 @@ Angezeigt wird nur, was es damals schon gab: Schüsse, Ecken, Fouls, Karten und 
 ## Abwechslung im Text
 Der Kommentar wird aus einer Grammatik mit vielen ineinander verschachtelten Bausteinen gebaut (\`data/ticker/\`). Ein Gedächtnis verhindert, dass dieselbe Formulierung kurz hintereinander auftaucht; Wetter, Derby, Pokal, Spielstand und Epoche verändern die Wortwahl.`,
   },
+  PLAYER_INSTR_WIKI,
+  OPP_FOCUS_WIKI,
   SIDELINE_WIKI,
   {
     id: 'match-engine',

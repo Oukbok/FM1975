@@ -163,6 +163,8 @@ export function coachTactics(club: Club, players: Record<string, Player>, coach:
   const fit = squadProfile(pool);
   base.crossStyle = fit.aerial > 66 ? 'high' : fit.aerial < 56 ? 'low' : 'mixed';
   base.widthFocus = t((base.widthFocus ?? 50) + (fit.crossing - 60) * 0.8 + (fit.aerial - 60) * 0.4);
+  // Aufbau „Gemischt“: ein Teil der ausgewogenen Trainer legt sich nicht fest.
+  if (coach.style === 'ausgewogen' && hash01(coach.id + 'bm') < 0.35) base.buildup = 'mixed';
   if (fit.aerial > 68 && coach.style !== 'offensiv') base.buildup = hash01(coach.id + 'b2') < 0.6 ? 'long' : base.buildup;
   const formation = chooseFormation(pool, coach, year);
   // Taktik im Wandel (engine/tacticEra.ts): Raumdeckung setzt sich von den Vorreitern der 80er bis Mitte der 90er durch

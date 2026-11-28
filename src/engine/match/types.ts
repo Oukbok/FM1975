@@ -91,6 +91,20 @@ export interface MPlayer {
   /** Energieverbrauch der Rolle und Leistungsfaktor aus der Passung. */
   rd?: number;
   rfit?: number;
+  // --- Einzelanweisungen und Deckung (engine/match/instr.ts; ohne Anweisung: Faktoren 1, Rest leer) ---
+  /** Anweisungen, wie die Engine sie rechnet (fehlt = alles Normal). */
+  ins?: import('../playerInstr').Instr;
+  /** Wofür `ins` bestimmt wurde (Rolle, Position, Wahl des Nutzers). */
+  insKey?: string;
+  /** Beteiligung an Angriff / Abwehr / Passspiel und Energieverbrauch aus den Anweisungen. */
+  aF: number; dF: number; pF: number; xd: number;
+  /** Anteil an Angriff/Kontrolle/Abwehr der Mannschaft aus „Position“ (fehlt = 1). */
+  iu?: readonly number[];
+  /** Bewacht: Beteiligung am Ball, Energie (auch als Bewacher), Verletzungsrisiko, eng (0–1), hart (0–1), Bewacher. */
+  mkF: number; md: number; hurtF: number; mkT: number; mkH: number;
+  mkBy?: MPlayer;
+  /** Bewacher: sein Gegenspieler. */
+  mkOn?: MPlayer;
   /** Ergebnis des letzten Spielergesprächs (Anzeige im Wechsel-Bildschirm): Art, Wirkung, Leistung in %. */
   talkRes?: { kind: PlayerTalk; res: 'gut' | 'neutral' | 'schlecht'; pct: number; period: number };
 }

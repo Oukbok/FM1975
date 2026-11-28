@@ -95,6 +95,7 @@ import { worldLiveDaily } from './worldLeagues';
 import { retireFullCountries } from './fullCountries';
 import { ensureCountryPools } from '../engine/world';
 import { migrateTacticsRefs } from './tacticsRefsMigration';
+import { migrateTacticInstr } from './tacticInstrMigration';
 import { setCompetitionDate } from '../data/competitions/overrides';
 
 /** Bereitet einen gerade gelesenen Spielstand zum Weiterspielen vor (verändert `g`). */
@@ -433,6 +434,7 @@ export function prepareLoadedGame(g: Game): void {
   retireLibero(g, Number(g.season.slice(0, 4))); // ältere Stände: Liberos/Libero-Systeme nach 2000 (game/liberoEra.ts)
   // Zuletzt: Aufstellungs-Verweise auf Spieler außerhalb des Kaders entfernen (ergebnisneutral, game/tacticsRefsMigration.ts).
   migrateTacticsRefs(g);
+  migrateTacticInstr(g); // Einzelanweisungen/Fokus: ungültige Angaben entfernen (engine/playerInstr.ts)
 }
 
 /** Abgelaufene Verträge von Kaderspielern (sollte es nicht geben): bis zum Ende der nächsten Saison verlängern. */

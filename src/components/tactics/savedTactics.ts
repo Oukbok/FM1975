@@ -1,9 +1,10 @@
 // =============================================================================
-// Taktiken speichern & laden (Wunsch Pascal): nur die Anweisungen und Rollen,
+// Taktiken speichern & laden (Wunsch Pascal): nur die Anweisungen, Rollen und Einzelanweisungen
+// (der Gegenspieler im Fokus gilt nur für ein Spiel und wird nicht gespeichert),
 // nicht die Aufstellung (die hat ihr eigenes Speichern, components/lineup/SavedLineups.tsx).
 // Am Spielstand im optionalen `game.savedTactics` (höchstens 12).
 // =============================================================================
-import type { Tactics } from '../../types';
+import type { PlayerInstr, Tactics } from '../../types';
 import type { Game } from '../../game/state';
 import { getFormation } from '../../data/formations';
 import { instrPatchOf, type InstrPatch } from './instructions';
@@ -16,6 +17,8 @@ export interface SavedTactic {
   /** Rollen je Slot gelten nur für diese Formation. */
   formation: string;
   roles?: Record<string, string>;
+  /** Einzelanweisungen je Slot (wie die Rollen nur für diese Formation). */
+  playerInstr?: Record<string, PlayerInstr>;
 }
 export const MAX_SAVED_TACTICS = 12;
 
@@ -29,15 +32,22 @@ export function saveTactic(g: Game, t: Tactics, year: number, name: string): Sav
   const s: SavedTactic = {
     id: same?.id ?? `tx${Date.now().toString(36)}${list.length}`, name: nm, date: g.calendar.currentDate,
     patch: instrPatchOf(t, year), formation: getFormation(t.formation).id, roles: t.roles ? { ...t.roles } : undefined,
+    playerInstr: copyInstr(t.playerInstr ?? {}), // auch leer speichern: „keine Einzelanweisungen“ gehört zur Taktik
   };
   if (same) list[list.indexOf(same)] = s; else list.push(s);
   return s;
 }
 
-/** Anweisungen übernehmen; Rollen nur, wenn die Formation dieselbe ist. */
+const copyInstr = (pi: Record<string, PlayerInstr>): Record<string, PlayerInstr> => Object.fromEntries(Object.entries(pi).map(([k, v]) => [k, { ...v }]));
+
+/** Anweisungen übernehmen; Rollen und Einzelanweisungen nur, wenn die Formation dieselbe ist. */
 export function applySaved(t: Tactics, s: SavedTactic): Partial<Tactics> {
   const patch: Partial<Tactics> = { ...s.patch };
-  if (s.roles && getFormation(t.formation).id === s.formation) patch.roles = { ...s.roles };
+  if (getFormation(t.formation).id === s.formation) {
+    if (s.roles) patch.roles = { ...s.roles };
+    // Stand mit Einzelanweisungen ersetzt die aktuellen; ältere gespeicherte Taktiken lassen sie unberührt.
+    if (s.playerInstr) patch.playerInstr = copyInstr(s.playerInstr);
+  }
   return patch;
 }
 

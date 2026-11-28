@@ -88,7 +88,7 @@ export function SpieltagDashboard({ g, onGoto, onWatch }: {
         <Meter label="Tempo" value={t.tempo} />
         <Meter label="Pressing" value={t.pressing} />
         <Meter label="Abwehrlinie" value={t.defensiveLine} />
-        <KV k="Spielaufbau" v={t.buildup === 'long' ? 'Lange Bälle' : 'Kurzpassspiel'} />
+        <KV k="Spielaufbau" v={t.buildup === 'long' ? 'Lange Bälle' : t.buildup === 'mixed' ? 'Gemischt' : 'Kurzpassspiel'} />
         <KV k="Kapitän" v={name(t.captainId)} />
         <KV k="Elfmeter · Freistoß · Ecke" v={`${name(t.penaltyTakerId)} · ${name(t.freeKickTakerId)} · ${name(t.cornerTakerId)}`} />
       </DashBox>

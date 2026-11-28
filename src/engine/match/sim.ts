@@ -22,6 +22,7 @@ import { applyWarmBonus, assistantCoach, drainWarmUps } from './sideline';
 import { giveShout, shoutStatus } from './shouts';
 import { other } from './types';
 import { NEUTRAL_TRAITS, teamworkBias, workRateF } from './traits';
+import { aiFocus, dBias, linkMarks, wantsMarks } from './instr';
 
 export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -154,6 +155,7 @@ export class MatchSim {
     const reg = { year: opts.year, euro: opts.competition === 'Europapokal', cup: opts.competition === 'Pokal' };
     this.home = this.makeTeam('home', homeClub, humanSides.has('home'), humanClubs.has(homeClub.id), { ...reg, vs: awayClub.id });
     this.away = this.makeTeam('away', awayClub, humanSides.has('away'), humanClubs.has(awayClub.id), { ...reg, vs: homeClub.id });
+    aiFocus(this, this.home, this.away); aiFocus(this, this.away, this.home); this.relink(); // Fokus der KI-Trainer, Manndecker (instr.ts)
   }
 
   private makeTeam(side: Side, club: Club, human: boolean, savedLineup: boolean, reg: { year: number; euro: boolean; cup?: boolean; vs?: string }): TeamState {
@@ -178,11 +180,16 @@ export class MatchSim {
       cornerTakerId: firstXi('cornerL', t?.cornerTakerId), captainId: firstXi('captain', t?.captainId), orders, dirty: true, pitch: null, field: null,
       layout: lu.slots ? { formation: lu.formation, slots: lu.slots, map } : undefined,
       coach: human ? { autoSubs: false } : undefined,
+      insAny: false, rDr: 1, rSt: 1, foulF: 1, manMarks: false, loose: 0, hardBy: undefined, focus: undefined, // instr.ts (feste Objektform)
     };
     initRefs(team);
     refresh(team, 0);
     return team;
   }
+
+  /** Deckungs-Zuordnungen neu bestimmen, solange jemand Mann deckt oder einen Gegenspieler im Fokus hat. */
+  private linked = false;
+  private relink(): void { const want = wantsMarks(this.home) || wantsMarks(this.away); if (want || this.linked) linkMarks(this.home, this.away); this.linked = want; }
 
   team(s: Side): TeamState { return s === 'home' ? this.home : this.away; }
   score(): [number, number] { return [this.home.goals, this.away.goals]; }
@@ -357,8 +364,10 @@ export class MatchSim {
     const H = this.home, A = this.away;
     const nEvents = this.events.length;
     this.pulse = 0;
+    const again = H.dirty || A.dirty || this.minute % 10 === 0;
     if (H.dirty || this.minute % 10 === 0) refresh(H, this.minute);
     if (A.dirty || this.minute % 10 === 0) refresh(A, this.minute);
+    if (again) this.relink();
     if (this.minute % 5 === 0) { this.drain(H); this.drain(A); }
     for (const t of [H, A]) if (t.shout && this.minute === t.shoutUntil) { t.shout = null; t.dirty = true; }
 
@@ -442,9 +451,11 @@ export class MatchSim {
       const homeBall = this.rng() < ph;
       const T = homeBall ? H : A, O = homeBall ? A : H;
       const carrier = bgPick(homeBall ? fH : fA, this.rng());
-      const chal = bgPick(homeBall ? fA : fH, this.rng());
-      const air = this.rng() < airP * (tacticsOf(T)?.buildup === 'long' ? 1.3 : 1);
-      const bias = (T.mods.duel - O.mods.duel) * 3 + (T.plan.tackleBias - O.plan.tackleBias) * 0.5;
+      let chal = bgPick(homeBall ? fA : fH, this.rng());
+      // Bewacher sucht seinen Gegenspieler auch abseits der Torszenen (instr.ts)
+      if (carrier.mkBy && carrier.mkBy.onPitch && this.rng() < 0.45) chal = carrier.mkBy;
+      const bu = tacticsOf(T)?.buildup, air = this.rng() < airP * (bu === 'long' ? 1.3 : bu === 'mixed' ? 1.15 : 1);
+      const bias = (T.mods.duel - O.mods.duel) * 3 + (T.plan.tackleBias - O.plan.tackleBias) * 0.5 - dBias(chal, carrier);
       const p = air ? duelP(aerialSkill(carrier), aerialSkill(chal), bias) : duelP(duelSkill(carrier) * 0.5 + dribbleSkill(carrier) * 0.5, tackleSkill(chal), bias);
       const w = this.rng() < p;
       if (air) aerial(T, O, w ? carrier : chal, w ? chal : carrier, w);

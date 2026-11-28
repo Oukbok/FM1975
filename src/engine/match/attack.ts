@@ -23,6 +23,7 @@ import {
 } from './skills';
 import { ROUTES, type Route } from './tacticPlan';
 import type { MPlayer, Side } from './types';
+import { bigI, dBias, dribF, forcesShot, foulF, gkKickF, layF, laysOff, longF, markerOf, offF, passBiasI, runF, shotQ, steilPassF, steilQ } from './instr';
 import { isCentreForward, isWidePosition } from '../positions';
 import {
   commBias, counterPaceF, errorTraitF, kickF, kickValue, lapseBias, paceDribBias, raceP, REF, steilRouteF, teamworkBias,
@@ -63,28 +64,29 @@ export const advantage = (sim: MatchSim, T: TeamState, O: TeamState) =>
 // Rollen: wer ist an welcher Aktion beteiligt?
 // -----------------------------------------------------------------------------
 
-export function attRole(m: MPlayer): number { return attRole0(m) * (m.rf ? m.rf[0] : 1); }
+// Einzelanweisungen/Bewachung (instr.ts): aF/dF/pF Beteiligung aus „Position“, „Anlaufen“, „Läufe“; mkF = eng gedeckt, seltener am Ball.
+export function attRole(m: MPlayer): number { return attRole0(m) * (m.rf ? m.rf[0] : 1) * m.aF * m.mkF; }
 function attRole0(m: MPlayer): number {
   if (m.group === 'ATT') return isCentreForward(m.pos) ? 3.2 : isWidePosition(m.pos) ? 2.1 : 2.6;
   if (m.group === 'MID') return m.pos === 'OM' ? 1.8 : isWidePosition(m.pos) ? 1.2 : m.pos === 'DM' ? 0.45 : 0.8;
   if (m.group === 'DEF') return isWidePosition(m.pos) ? 0.3 : 0.18;
   return 0;
 }
-export function defRole(m: MPlayer): number { return defRole0(m) * (m.rf ? m.rf[1] : 1); }
+export function defRole(m: MPlayer): number { return defRole0(m) * (m.rf ? m.rf[1] : 1) * m.dF; }
 function defRole0(m: MPlayer): number {
   if (m.group === 'DEF') return isWidePosition(m.pos) ? 2.0 : 2.6;
   if (m.group === 'MID') return m.pos === 'DM' ? 1.8 : m.pos === 'OM' ? 0.5 : 1.0;
   if (m.group === 'ATT') return 0.2;
   return 0;
 }
-function passRole(m: MPlayer): number { return passRole0(m) * (m.rf ? m.rf[2] : 1); }
+function passRole(m: MPlayer): number { return passRole0(m) * (m.rf ? m.rf[2] : 1) * m.pF * m.mkF; }
 function passRole0(m: MPlayer): number {
   if (m.group === 'MID') return m.pos === 'OM' ? 2.2 : m.pos === 'DM' ? 1.6 : 2;
   if (m.group === 'DEF') return m.pos === 'LIB' ? 1.4 : 0.9;
   if (m.group === 'ATT') return 0.8;
   return 0.1;
 }
-function wideRole(m: MPlayer): number { return wideRole0(m) * (m.rf ? m.rf[3] : 1); }
+function wideRole(m: MPlayer): number { return wideRole0(m) * (m.rf ? m.rf[3] : 1) * m.mkF; }
 function wideRole0(m: MPlayer): number {
   const w = isWidePosition(m.pos);
   if (m.group === 'ATT') return w ? 3 : 0.4;
@@ -101,7 +103,7 @@ function wideDefRole0(m: MPlayer): number {
   return 0;
 }
 /** Zielspieler in der Luft (bei Standards rücken die Innenverteidiger mit auf). */
-export function airRole(m: MPlayer, setPiece: boolean): number { return airRole0(m, setPiece) * (m.rf ? m.rf[5] : 1); }
+export function airRole(m: MPlayer, setPiece: boolean): number { return airRole0(m, setPiece) * (m.rf ? m.rf[5] : 1) * (setPiece ? 1 : m.mkF); }
 function airRole0(m: MPlayer, setPiece: boolean): number {
   if (m.group === 'ATT') return isCentreForward(m.pos) ? 4 : 1.6;
   if (m.group === 'MID') return m.pos === 'OM' ? 1 : 0.6;
@@ -135,6 +137,7 @@ type FailKind = 'intercept' | 'tackle' | 'aerial' | 'claim' | 'cross_blocked' | 
 
 function fail(sim: MatchSim, T: TeamState, O: TeamState, kind: FailKind, loser?: MPlayer, winner?: MPlayer, why?: Why): void {
   sim.note('attack_fail', { side: T.side, player: loser?.id, other: winner?.id, fail: kind, why });
+  if (loser?.mkBy && loser.mkBy === winner) { loser.impact -= 0.08; winner.impact += 0.04; } // vom Bewacher abgemeldet (instr.ts)
   // Ballgewinn → Konter. Abgefangene Pässe und gewonnene Zweikämpfe im Mittelfeld kontern am besten.
   // Schnelle Angreifer gegen langsame Abwehr kontern öfter, Laufbereitschaft der Verlierer bremst (traits.ts);
   // nach einer gefangenen Flanke entscheidet der Abschlag des Torwarts.
@@ -153,7 +156,8 @@ const told = (sim: MatchSim) => sim.live || sim.trace;
 export function attack(sim: MatchSim, T: TeamState, O: TeamState): void {
   const rng = sim.rng;
   pulse(sim, T.side, 0.3);
-  const adv = advantage(sim, T, O);
+  // `loose`: Manndecker/Fokus des Gegners lassen an anderer Stelle Raum (instr.ts)
+  const adv = advantage(sim, T, O) + (O.loose ?? 0);
   const fT = fieldOf(T), fO = fieldOf(O);
   if (!fT.length || !fO.length) return;
 
@@ -173,9 +177,16 @@ export function attack(sim: MatchSim, T: TeamState, O: TeamState): void {
   const r = T.plan.route;
   // Schnelle Angreifer suchen gegen langsame bzw. hoch stehende Abwehr öfter den Steilpass (traits.ts).
   const sf = steilRouteF(T.tr, O.tr, O.plan.lineHigh);
-  let x = rng() * (1 + r.steil * (sf - 1));
   let route: Route = 'kurz';
-  for (const k of ROUTES) { x -= k === 'steil' ? r[k] * sf : r[k]; if (x <= 0) { route = k; break; } }
+  if (T.insAny && (T.rDr !== 1 || T.rSt !== 1)) {
+    // Einzelanweisungen „Dribbling“/„Läufe in die Tiefe“ verschieben die Wege der Mannschaft leicht
+    const fs = sf * T.rSt!, fd = T.rDr!;
+    let x = rng() * (1 + r.steil * (fs - 1) + r.dribbling * (fd - 1));
+    for (const k of ROUTES) { x -= k === 'steil' ? r[k] * fs : k === 'dribbling' ? r[k] * fd : r[k]; if (x <= 0) { route = k; break; } }
+  } else {
+    let x = rng() * (1 + r.steil * (sf - 1));
+    for (const k of ROUTES) { x -= k === 'steil' ? r[k] * sf : r[k]; if (x <= 0) { route = k; break; } }
+  }
   switch (route) {
     case 'kurz': return kurz(sim, T, O, fT, fO, adv);
     case 'flanke': return flanke(sim, T, O, fT, fO, adv);
@@ -207,9 +218,9 @@ function attackFoul(sim: MatchSim, T: TeamState, O: TeamState, fouler: MPlayer, 
 }
 
 /** Wahrscheinlichkeit, dass ein geschlagener Verteidiger foult (Aggressivität, Härte-Taktik, schlechtes Tackling). */
-function foulP(m: MPlayer, O: TeamState, base: number): number {
+function foulP(m: MPlayer, O: TeamState, base: number, victim?: MPlayer): number {
   const a = m.p.attributes;
-  return base * (0.55 + a.aggression / 110) * (1.25 - a.tackling / 220) * O.plan.foul * O.mods.foul;
+  return base * (0.55 + a.aggression / 110) * (1.25 - a.tackling / 220) * O.plan.foul * O.mods.foul * foulF(m, victim);
 }
 
 // --- Kombination durch die Mitte ------------------------------------------------
@@ -220,32 +231,44 @@ function kurz(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MPla
   const icp = pickC(sim, O, 4, (m) => defRole(m) * (interceptSkill(m) / 60))!;
   // Ballannahme des Empfängers und Teamwork der Elf helfen dem Pass (traits.ts)
   const touch = (recv.p.attributes.firstTouch - REF.touch) * 0.3;
-  const ok = rng() < duelP(passSkill(passer) + touch, interceptSkill(icp), B.kurz + adv + T.plan.passBias - O.plan.pressBias + teamworkBias(T.tr));
+  const ok = rng() < duelP(passSkill(passer) + touch, interceptSkill(icp), B.kurz + adv + T.plan.passBias - O.plan.pressBias + teamworkBias(T.tr) + passBiasI(passer));
   passed(T, passer, ok);
   if (!ok) { icp.tackles++; icp.impact += 0.04; return fail(sim, T, O, 'intercept', passer, icp, told(sim) ? whyIntercept(icp, passer) : undefined); }
   if (rng() < (0.02 + 0.03 * O.plan.trap) * 2 * duelP(64, timingSkill(recv))) return offside(sim, T, recv, passer, 'kurzpass');
   // Am Strafraum: Distanzschuss (Neigung aus Taktik × Fernschuss-Wert) oder Weg in den Strafraum
   const ls = recv.p.attributes.longShots;
-  if (rng() < T.plan.longShot * clamp((ls / 60) ** 1.2, 0.5, 1.6) * (1 - 0.15 * O.plan.lineHigh)) {
+  if (rng() < T.plan.longShot * clamp((ls / 60) ** 1.2, 0.5, 1.6) * (1 - 0.15 * O.plan.lineHigh) * longF(recv)) {
     return void shot(sim, T, O, { build: 'kurzpass', type: 'long', shooter: recv, assister: rng() < 0.4 ? passer : undefined, q: 1 });
   }
-  const def = pickC(sim, O, 5, (m) => defRole(m) * (tackleSkill(m) / 60), icp) ?? icp;
+  const def = (recv.mkBy ? markerOf(sim, recv) : undefined) ?? pickC(sim, O, 5, (m) => defRole(m) * (tackleSkill(m) / 60), icp) ?? icp;
   const att = (dribbleSkill(recv) + boxSkill(recv)) / 2;
   const dv = tackleSkill(def) * O.mods.duel;
   // Spät lässt die Konzentration einer unkonzentrierten Abwehr nach (traits.ts)
-  const p = duelP(att, dv, B.box + adv + T.plan.workBias + T.plan.threat - O.plan.tackleBias + lapseBias(O.tr, sim.minute));
+  const p = duelP(att, dv, B.box + adv + T.plan.workBias + T.plan.threat - O.plan.tackleBias + lapseBias(O.tr, sim.minute) - dBias(def, recv));
   const won = rng() < p;
   countDuel(won ? recv : def, won ? def : recv, won ? T.stats : O.stats, won ? O.stats : T.stats);
   if (won) {
-    if (rng() < foulP(def, O, 0.14)) return attackFoul(sim, T, O, def, recv, 1.3, 0.16);
+    if (rng() < foulP(def, O, 0.14, recv)) return attackFoul(sim, T, O, def, recv, 1.3, 0.16);
     const margin = clamp(1 - p, 0.1, 0.9); // knapp gewonnen = enge Lage, klar gewonnen = frei
     // Übersicht des Passgebers: der eine Pass, der die Abwehr aushebelt
-    const big = rng() < 0.05 + 0.25 * (1 - margin) * (1 - margin) + (passer.p.attributes.vision - REF.vision) / 400;
+    const big = rng() < 0.05 + 0.25 * (1 - margin) * (1 - margin) + (passer.p.attributes.vision - REF.vision) / 400 + bigI(passer);
     const why = told(sim) ? (big ? whyPass(passer, recv, icp) : undefined) ?? whyDribble(recv, def, true) : undefined;
-    return void shot(sim, T, O, { build: 'kurzpass', type: big ? 'big' : 'normal', shooter: recv, assister: passer, q: 0.8 + 0.5 * (1 - margin), other: def.id, why });
+    // „Schüsse: selten“ – er legt aus guter Lage öfter auf den besser postierten Mitspieler ab (kann abgefangen werden)
+    if (laysOff(sim, recv)) return layOff(sim, T, O, recv, def, 'kurzpass', big, 0.8 + 0.5 * (1 - margin));
+    return void shot(sim, T, O, { build: 'kurzpass', type: big ? 'big' : 'normal', shooter: recv, assister: passer, q: (0.8 + 0.5 * (1 - margin)) * shotQ(recv), other: def.id, why });
   }
+  if (forcesShot(sim, recv)) return void shot(sim, T, O, { build: 'kurzpass', type: 'normal', shooter: recv, assister: passer, q: 0.6, other: def.id });
   def.tackles++;
   return fail(sim, T, O, 'tackle', recv, def, told(sim) ? whyDribble(recv, def, false) : undefined);
+}
+
+/** Einzelanweisung „Schüsse: selten“: Ablage auf den besser postierten Mitspieler – bessere Chance, wenn sie ankommt. */
+function layOff(sim: MatchSim, T: TeamState, O: TeamState, from: MPlayer, def: MPlayer, build: 'kurzpass' | 'flanke' | 'dribbling', big: boolean, q: number): void {
+  const mate = pickC(sim, T, 41, attRole, from) ?? from;
+  const ok = mate !== from && sim.rng() < 0.76 + (from.p.attributes.passing - 62) / 250;
+  passed(T, from, ok);
+  if (!ok) { def.tackles++; return fail(sim, T, O, 'intercept', from, def); }
+  return void shot(sim, T, O, { build, type: big ? 'big' : 'normal', shooter: mate, assister: from, q: q * 1.15, other: def.id });
 }
 
 // --- Flanke ----------------------------------------------------------------------
@@ -255,7 +278,7 @@ function flanke(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MP
   const wd = pickC(sim, O, 7, wideDefRole)!;
   // Außen gegen Außen: Platz für die Flanke?
   const free = duelP(crossSkill(crosser) * 0.55 + dribbleSkill(crosser) * 0.25 + paceSkill(crosser) * 0.2, tackleSkill(wd) * O.mods.duel,
-    B.cross + adv * 0.6 + T.plan.workBias + T.plan.crossBias - 0.5 * O.plan.tackleBias);
+    B.cross + adv * 0.6 + T.plan.workBias + T.plan.crossBias - 0.5 * O.plan.tackleBias - dBias(wd, crosser));
   crosser.crosses = (crosser.crosses ?? 0) + 1; T.stats.crosses = (T.stats.crosses ?? 0) + 1;
   const freeOk = rng() < free;
   countDuel(freeOk ? crosser : wd, freeOk ? wd : crosser, freeOk ? T.stats : O.stats, freeOk ? O.stats : T.stats);
@@ -273,29 +296,30 @@ function flanke(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MP
       return fail(sim, T, O, 'claim', crosser, gk);
     }
     const tgt = pickC(sim, T, 8, (m) => airRole(m, false) * sq(aerialSkill(m)), crosser) ?? crosser;
-    const dd = pickC(sim, O, 9, (m) => airDefRole(m) * sq(aerialSkill(m)))!;
+    const dd = (tgt.mkBy ? markerOf(sim, tgt) : undefined) ?? pickC(sim, O, 9, (m) => airDefRole(m) * sq(aerialSkill(m)))!;
     // Deckung (Zuordnung im Strafraum) und Kommandos des Torwarts helfen der Abwehr (traits.ts)
-    const p = duelP(aerialSkill(tgt) + (cq - 60) * 0.6, aerialSkill(dd) + markF(dd), B.air + adv * 0.5 - 0.15 * O.plan.lineHigh + (O.plan.zone > 0 ? 0.07 : 0) - commBias(O.tr));
+    const p = duelP(aerialSkill(tgt) + (cq - 60) * 0.6, aerialSkill(dd) + markF(dd), B.air + adv * 0.5 - 0.15 * O.plan.lineHigh + (O.plan.zone > 0 ? 0.07 : 0) - commBias(O.tr) - dBias(dd, tgt));
     const won = rng() < p;
     aerial(T, O, won ? tgt : dd, won ? dd : tgt, won);
     if (won) {
       crosser.crossesOk = (crosser.crossesOk ?? 0) + 1; T.stats.crossesOk = (T.stats.crossesOk ?? 0) + 1;
       // Nicht jeder gewonnene Kopfball ist ein Torschuss (Ablage, Verlängerung ins Aus)
-      if (rng() < 0.3) return fail(sim, T, O, 'recycle', tgt, undefined);
-      return void shot(sim, T, O, { build: 'flanke', type: 'header', shooter: tgt, assister: crosser, q: 0.75 + 0.6 * (1 - p), other: dd.id, why: told(sim) ? whyAerial(tgt, dd) : undefined });
+      if (rng() < 0.3 * layF(tgt)) return fail(sim, T, O, 'recycle', tgt, undefined);
+      return void shot(sim, T, O, { build: 'flanke', type: 'header', shooter: tgt, assister: crosser, q: (0.75 + 0.6 * (1 - p)) * shotQ(tgt), other: dd.id, why: told(sim) ? whyAerial(tgt, dd) : undefined });
     }
     if (rng() < 0.15) return corner(sim, T, O, crosser);
     return fail(sim, T, O, 'aerial', tgt, dd, told(sim) ? whyAerial(dd, tgt) : undefined);
   }
   // Flache Hereingabe / Rückraum
   const tgt = pickC(sim, T, 10, (m) => attRole(m) * sq(boxSkill(m)), crosser) ?? crosser;
-  const dd = pickC(sim, O, 11, (m) => defRole(m) * (interceptSkill(m) / 60))!;
-  const p = duelP(boxSkill(tgt) + (cq - 60) * 0.55, interceptSkill(dd) + markF(dd) * 0.8, B.low + adv * 0.5 + lapseBias(O.tr, sim.minute));
+  const dd = (tgt.mkBy ? markerOf(sim, tgt) : undefined) ?? pickC(sim, O, 11, (m) => defRole(m) * (interceptSkill(m) / 60))!;
+  const p = duelP(boxSkill(tgt) + (cq - 60) * 0.55, interceptSkill(dd) + markF(dd) * 0.8, B.low + adv * 0.5 + lapseBias(O.tr, sim.minute) - dBias(dd, tgt));
   if (rng() < p) {
     crosser.crossesOk = (crosser.crossesOk ?? 0) + 1; T.stats.crossesOk = (T.stats.crossesOk ?? 0) + 1;
-    if (rng() < 0.25) return fail(sim, T, O, 'recycle', tgt, undefined);
+    if (rng() < 0.25 * layF(tgt)) return fail(sim, T, O, 'recycle', tgt, undefined);
     const big = rng() < 0.06 + 0.2 * (1 - p);
-    return void shot(sim, T, O, { build: 'flanke', type: big ? 'big' : 'normal', shooter: tgt, assister: crosser, q: 0.85 + 0.4 * (1 - p), low: true, other: dd.id });
+    if (laysOff(sim, tgt)) return layOff(sim, T, O, tgt, dd, 'flanke', big, 0.85 + 0.4 * (1 - p));
+    return void shot(sim, T, O, { build: 'flanke', type: big ? 'big' : 'normal', shooter: tgt, assister: crosser, q: (0.85 + 0.4 * (1 - p)) * shotQ(tgt), low: true, other: dd.id });
   }
   dd.tackles++;
   if (rng() < 0.12) return corner(sim, T, O, crosser);
@@ -317,56 +341,58 @@ export function aerial(T: TeamState, O: TeamState, win: MPlayer, lose: MPlayer, 
 // --- Steilpass -------------------------------------------------------------------
 function steil(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MPlayer[], adv: number): void {
   const rng = sim.rng;
-  const passer = pickC(sim, T, 12, (m) => passRole(m) * sq(passSkill(m) * 0.7 + m.p.attributes.vision * 0.3))!;
-  const runner = pickC(sim, T, 13, (m) => attRole(m) * sq(paceSkill(m)), passer) ?? passer;
+  const passer = pickC(sim, T, 12, (m) => passRole(m) * sq(passSkill(m) * 0.7 + m.p.attributes.vision * 0.3) * steilPassF(m))!;
+  const runner = pickC(sim, T, 13, (m) => attRole(m) * sq(paceSkill(m)) * runF(m), passer) ?? passer;
   const icp = pickC(sim, O, 14, (m) => defRole(m) * (interceptSkill(m) / 60))!;
   const vis = (passer.p.attributes.vision - 60) * 0.25;
-  const ok = rng() < duelP(passSkill(passer) + vis, interceptSkill(icp), B.steil + adv + 0.5 * T.plan.passBias - 0.5 * O.plan.pressBias + 0.5 * teamworkBias(T.tr));
+  const ok = rng() < duelP(passSkill(passer) + vis, interceptSkill(icp), B.steil + adv + 0.5 * T.plan.passBias - 0.5 * O.plan.pressBias + 0.5 * teamworkBias(T.tr) + passBiasI(passer));
   passed(T, passer, ok);
   if (!ok) { icp.tackles++; return fail(sim, T, O, 'intercept', passer, icp, told(sim) ? whyIntercept(icp, passer) : undefined); }
   // Abseitslinie: Timing des Läufers gegen Linie/Falle; die Falle schnappt nur bei einer eingespielten Kette zu (Teamwork)
-  const offP = (0.4 + 0.18 * O.plan.trap * (1 + 1.2 * teamworkBias(O.tr)) + 0.06 * O.plan.lineHigh) * (sim.year < 1990 ? 1.8 : sim.year < 2000 ? 1.45 : 1.2) * 2 * duelP(64, timingSkill(runner));
+  const offP = (0.4 + 0.18 * O.plan.trap * (1 + 1.2 * teamworkBias(O.tr)) + 0.06 * O.plan.lineHigh) * (sim.year < 1990 ? 1.8 : sim.year < 2000 ? 1.45 : 1.2) * 2 * duelP(64, timingSkill(runner)) * offF(runner);
   if (rng() < offP) {
     T.stats.offsides++;
     sim.emit('offside', { side: T.side, player: runner.id, assist: passer.id, build: 'steilpass' });
     return;
   }
-  const chaser = pickC(sim, O, 15, (m) => (m.group === 'DEF' ? 3 : m.pos === 'DM' ? 1 : 0.2) * sq(recoverSkill(m)))!;
+  const chaser = (runner.mkBy ? markerOf(sim, runner) : undefined) ?? pickC(sim, O, 15, (m) => (m.group === 'DEF' ? 3 : m.pos === 'DM' ? 1 : 0.2) * sq(recoverSkill(m)))!;
   // Laufduell gegen die Linie: hoch = reines Tempo, tief = Stellungsspiel (traits.ts raceP)
-  const p = raceP(runner, chaser, O.plan.lineHigh, B.race + adv * 0.5 + T.plan.workBias + T.plan.threat + O.plan.lineRisk + 0.3 * O.plan.trap - 0.14 * O.plan.zone - O.plan.sweep + lapseBias(O.tr, sim.minute));
+  const p = raceP(runner, chaser, O.plan.lineHigh, B.race + adv * 0.5 + T.plan.workBias + T.plan.threat + O.plan.lineRisk + 0.3 * O.plan.trap - 0.14 * O.plan.zone - O.plan.sweep + lapseBias(O.tr, sim.minute) - dBias(chaser, runner));
   const won = rng() < p;
   countDuel(won ? runner : chaser, won ? chaser : runner, won ? T.stats : O.stats, won ? O.stats : T.stats);
   if (won) {
-    if (rng() < foulP(chaser, O, 0.08)) return attackFoul(sim, T, O, chaser, runner, 2.6, 0.21, rng() < 0.05);
+    if (rng() < foulP(chaser, O, 0.08, runner)) return attackFoul(sim, T, O, chaser, runner, 2.6, 0.21, rng() < 0.05);
     // Ballannahme im Lauf: wer den Ball sauber mitnimmt, hat die bessere Chance
-    const q = (0.85 + 0.4 * (1 - p)) * (1 + (runner.p.attributes.firstTouch - REF.touch) / 250);
+    const q = (0.85 + 0.4 * (1 - p)) * (1 + (runner.p.attributes.firstTouch - REF.touch) / 250) * steilQ(passer) * shotQ(runner);
     return void shot(sim, T, O, { build: 'steilpass', type: rng() < 0.55 ? 'big' : 'normal', shooter: runner, assister: passer, q, other: chaser.id, why: told(sim) ? whyRace(runner, chaser, true, O.plan.lineHigh) : undefined });
   }
   chaser.tackles++;
-  if (rng() < foulP(chaser, O, 0.06)) return attackFoul(sim, T, O, chaser, runner, 1.4, 0.07);
+  if (rng() < foulP(chaser, O, 0.06, runner)) return attackFoul(sim, T, O, chaser, runner, 1.4, 0.07);
   return fail(sim, T, O, 'race', runner, chaser, told(sim) ? whyRace(chaser, runner, false, O.plan.lineHigh) : undefined);
 }
 
 // --- Dribbling -------------------------------------------------------------------
 function dribbling(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MPlayer[], adv: number): void {
   const rng = sim.rng;
-  const dr = pickC(sim, T, 16, (m) => attRole(m) * sq(dribbleSkill(m)) * (0.6 + m.p.attributes.flair / 150))!;
+  const dr = pickC(sim, T, 16, (m) => attRole(m) * sq(dribbleSkill(m)) * (0.6 + m.p.attributes.flair / 150) * dribF(m))!;
   const wide = isWidePosition(dr.pos);
-  const def = pickC(sim, O, wide ? 40 : 17, (m) => (wide ? wideDefRole(m) : defRole(m)) * (tackleSkill(m) / 60))!;
+  const def = (dr.mkBy ? markerOf(sim, dr) : undefined) ?? pickC(sim, O, wide ? 40 : 17, (m) => (wide ? wideDefRole(m) : defRole(m)) * (tackleSkill(m) / 60))!;
   dr.dribbles = (dr.dribbles ?? 0) + 1; T.stats.dribbles = (T.stats.dribbles ?? 0) + 1;
   // Tempodribbling: ein schneller Flügelspieler lässt den langsameren Verteidiger einfach stehen (traits.ts)
-  const p = duelP(dribbleSkill(dr), tackleSkill(def) * O.mods.duel, B.drib + adv + T.plan.workBias + T.plan.dribBias - O.plan.tackleBias + paceDribBias(dr, def, wide));
+  const p = duelP(dribbleSkill(dr), tackleSkill(def) * O.mods.duel, B.drib + adv + T.plan.workBias + T.plan.dribBias - O.plan.tackleBias + paceDribBias(dr, def, wide) - dBias(def, dr));
   const won = rng() < p;
   countDuel(won ? dr : def, won ? def : dr, won ? T.stats : O.stats, won ? O.stats : T.stats);
+  if (!won && forcesShot(sim, dr)) return void shot(sim, T, O, { build: 'dribbling', type: 'normal', shooter: dr, q: 0.6, other: def.id });
   if (!won) { def.tackles++; def.impact += 0.04; return fail(sim, T, O, 'tackle', dr, def, told(sim) ? whyDribble(dr, def, false) : undefined); }
   const why = told(sim) ? whyDribble(dr, def, true) : undefined;
   dr.dribblesOk = (dr.dribblesOk ?? 0) + 1; T.stats.dribblesOk = (T.stats.dribblesOk ?? 0) + 1;
-  if (rng() < foulP(def, O, 0.2)) return attackFoul(sim, T, O, def, dr, 1.5, wide ? 0.09 : 0.15);
+  if (rng() < foulP(def, O, 0.2, dr)) return attackFoul(sim, T, O, def, dr, 1.5, wide ? 0.09 : 0.15);
   const r = rng();
-  if (r > 0.8) return fail(sim, T, O, 'recycle', dr, undefined);
+  const di = dr.ins; // „Schüsse“: bricht seltener ab bzw. spielt öfter weiter; „Fernschüsse“: zieht öfter aus der Distanz ab
+  if (r > (di ? 1 - 0.2 * layF(dr) : 0.8)) return fail(sim, T, O, 'recycle', dr, undefined);
   // Flair: der Kreative sucht nach dem Dribbling öfter selbst den Abschluss
-  if (r < 0.1 + 0.15 * (1 - p) + (dr.p.attributes.flair - REF.flair) / 450) return void shot(sim, T, O, { build: 'dribbling', type: 'solo', shooter: dr, q: 0.8 + 0.4 * (1 - p), other: def.id, why });
-  if (r < 0.45 && rng() < clamp((dr.p.attributes.longShots / 60) ** 1.2, 0.4, 1.5) * 0.7) {
+  if (r < 0.1 + 0.15 * (1 - p) + (dr.p.attributes.flair - REF.flair) / 450 + (di ? 0.05 * di.sh : 0)) return void shot(sim, T, O, { build: 'dribbling', type: 'solo', shooter: dr, q: (0.8 + 0.4 * (1 - p)) * shotQ(dr), other: def.id, why });
+  if (r < 0.45 && rng() < clamp((dr.p.attributes.longShots / 60) ** 1.2, 0.4, 1.5) * 0.7 * longF(dr)) {
     return void shot(sim, T, O, { build: 'dribbling', type: 'long', shooter: dr, q: 1, other: def.id, why });
   }
   if (wide && r < 0.75) {
@@ -381,7 +407,8 @@ function dribbling(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO:
     dr.crossesOk = (dr.crossesOk ?? 0) + 1; T.stats.crossesOk = (T.stats.crossesOk ?? 0) + 1;
     return void shot(sim, T, O, { build: 'flanke', type: 'header', shooter: tgt, assister: dr, q: 0.8 + 0.5 * (1 - pa), other: dd.id, why: told(sim) ? whyAerial(tgt, dd) : undefined });
   }
-  return void shot(sim, T, O, { build: 'dribbling', type: 'normal', shooter: dr, q: 0.9 + 0.4 * (1 - p), other: def.id, why });
+  if (laysOff(sim, dr)) return layOff(sim, T, O, dr, def, 'dribbling', false, 0.9 + 0.4 * (1 - p));
+  return void shot(sim, T, O, { build: 'dribbling', type: 'normal', shooter: dr, q: (0.9 + 0.4 * (1 - p)) * shotQ(dr), other: def.id, why });
 }
 
 // --- Langer Ball -------------------------------------------------------------------
@@ -389,24 +416,27 @@ function weit(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MPla
   const rng = sim.rng;
   // Jeder fünfte lange Ball kommt direkt vom Torwart (Abschlag/Abwurf, Attribut Abschlag)
   const gkT = keeperOf(T);
-  const fromGk = !!gkT && gkT.group === 'GK' && rng() < 0.2;
+  const fromGk = !!gkT && gkT.group === 'GK' && rng() < 0.2 * gkKickF(gkT);
   const passer = fromGk ? gkT! : pickC(sim, T, 20, (m) => (m.group === 'DEF' ? 2 : m.pos === 'DM' ? 1.5 : m.group === 'MID' ? 0.8 : 0.2) * sq(longPassSkill(m)))!;
   const tgt = pickC(sim, T, 21, (m) => airRole(m, false) * sq(aerialSkill(m)), passer) ?? passer;
   const ok = rng() < duelP(fromGk ? kickValue(passer) : longPassSkill(passer), 62, B.longball + T.plan.threat + (fromGk ? -0.15 : 0));
   passed(T, passer, ok);
   if (!ok) return fail(sim, T, O, 'longball', passer, undefined);
   if (rng() < (0.06 + 0.06 * O.plan.trap) * 2 * duelP(64, timingSkill(tgt))) return offside(sim, T, tgt, passer, 'weit');
-  const dd = pickC(sim, O, 22, (m) => airDefRole(m) * sq(aerialSkill(m)))!;
-  const p = duelP(aerialSkill(tgt), aerialSkill(dd), B.airLong + adv * 0.5);
+  const dd = (tgt.mkBy ? markerOf(sim, tgt) : undefined) ?? pickC(sim, O, 22, (m) => airDefRole(m) * sq(aerialSkill(m)))!;
+  const p = duelP(aerialSkill(tgt), aerialSkill(dd), B.airLong + adv * 0.5 - dBias(dd, tgt));
   const won = rng() < p;
   aerial(T, O, won ? tgt : dd, won ? dd : tgt, won);
   if (!won) return fail(sim, T, O, 'aerial', tgt, dd, told(sim) ? whyAerial(dd, tgt) : undefined);
   // Ablage auf den zweiten Mann
   const second = pickC(sim, T, 23, attRole, tgt) ?? tgt;
   const r = rng();
-  if (r < 0.32) return void shot(sim, T, O, { build: 'weit', type: 'normal', shooter: second, assister: tgt, q: 0.85 + 0.3 * (1 - p), other: dd.id });
-  if (r < 0.5) return void shot(sim, T, O, { build: 'weit', type: 'long', shooter: second, assister: tgt, q: 1 });
-  if (r < 0.62) return void shot(sim, T, O, { build: 'weit', type: 'header', shooter: tgt, assister: passer, q: 0.75, other: dd.id });
+  // Zweiter Mann: „Schüsse“ und „Fernschüsse“ verschieben, ob er abschließt, abzieht oder neu aufbaut
+  const si = second.ins;
+  const a1 = si ? 0.32 + 0.07 * si.sh : 0.32, a2 = si ? a1 + 0.18 * longF(second) : 0.5, a3 = si ? a2 + 0.12 : 0.62;
+  if (r < a1) return void shot(sim, T, O, { build: 'weit', type: 'normal', shooter: second, assister: tgt, q: (0.85 + 0.3 * (1 - p)) * shotQ(second), other: dd.id });
+  if (r < a2) return void shot(sim, T, O, { build: 'weit', type: 'long', shooter: second, assister: tgt, q: 1 });
+  if (r < a3) return void shot(sim, T, O, { build: 'weit', type: 'header', shooter: tgt, assister: passer, q: 0.75, other: dd.id });
   return fail(sim, T, O, 'recycle', second, undefined);
 }
 
@@ -417,9 +447,9 @@ export function counter(sim: MatchSim, A: TeamState, D: TeamState, winner?: MPla
   const fA = fieldOf(A), fD = fieldOf(D);
   if (!fA.length || !fD.length) return;
   A.stats.counters = (A.stats.counters ?? 0) + 1;
-  const adv = advantage(sim, A, D);
+  const adv = advantage(sim, A, D) + (D.loose ?? 0);
   const launcher = winner && winner.onPitch && winner.side === A.side ? winner : pickC(sim, A, 24, (m) => passRole(m) * sq(passSkill(m)))!;
-  const runner = pickC(sim, A, 25, (m) => attRole(m) * sq(paceSkill(m)) * 1.4, launcher) ?? launcher;
+  const runner = pickC(sim, A, 25, (m) => attRole(m) * sq(paceSkill(m)) * 1.4 * runF(m), launcher) ?? launcher;
   const icp = pickC(sim, D, 26, (m) => (m.group === 'MID' ? 2 : m.group === 'DEF' ? 1 : 0.3) * (interceptSkill(m) / 60))!;
   // Erster Pass nach Ballgewinn: Torwart mit Abschlag, Feldspieler kurz/lang (Lange Bälle), Teamwork der Läufer
   const lv = launcher.group === 'GK' ? kickValue(launcher) : passSkill(launcher) * 0.65 + longPassSkill(launcher) * 0.35;
@@ -431,9 +461,9 @@ export function counter(sim: MatchSim, A: TeamState, D: TeamState, winner?: MPla
     sim.emit('offside', { side: A.side, player: runner.id, assist: launcher.id, build: 'konter' });
     return;
   }
-  const chaser = pickC(sim, D, 27, (m) => (m.group === 'DEF' ? 3 : m.pos === 'DM' ? 1.2 : 0.2) * sq(recoverSkill(m)))!;
+  const chaser = (runner.mkBy ? markerOf(sim, runner) : undefined) ?? pickC(sim, D, 27, (m) => (m.group === 'DEF' ? 3 : m.pos === 'DM' ? 1.2 : 0.2) * sq(recoverSkill(m)))!;
   // Konter-Laufduell: aufgerückte (hohe) Linie = reines Tempo, tiefe = Stellungsspiel (traits.ts raceP)
-  const p = raceP(runner, chaser, D.plan.lineHigh, B.counterRace + adv * 0.5 + A.plan.workBias + D.plan.lineRisk - 0.1 * D.plan.zone - D.plan.sweep + lapseBias(D.tr, sim.minute));
+  const p = raceP(runner, chaser, D.plan.lineHigh, B.counterRace + adv * 0.5 + A.plan.workBias + D.plan.lineRisk - 0.1 * D.plan.zone - D.plan.sweep + lapseBias(D.tr, sim.minute) - dBias(chaser, runner));
   const won = rng() < p;
   countDuel(won ? runner : chaser, won ? chaser : runner, won ? A.stats : D.stats, won ? D.stats : A.stats);
   pulse(sim, A.side, 0.4);

@@ -251,6 +251,8 @@ function commit(sim: MatchSim, grades: Map<string, number>, opts: FinishOptions)
   // Eingespieltheit (engine/cohesion.ts): jedes Pflichtspiel übt Taktik, Formation und Stammelf ein.
   for (const t of [H, A]) {
     const co = t.club.cohesion;
+    // Gegenspieler im Fokus gilt nur für dieses Spiel (engine/playerInstr.ts)
+    if (t.own && t.club.tactics?.oppFocus) delete t.club.tactics.oppFocus;
     if (validCohesion(co) && t.club.tactics) noteMatch(co, { ...t.club.tactics, formation: t.formation }, sim.year, t.players.filter((m) => m.started).map((m) => m.id));
   }
   for (const t of [H, A]) {

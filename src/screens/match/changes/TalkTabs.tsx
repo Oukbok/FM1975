@@ -133,6 +133,7 @@ export function TacticPane({ sim, side, d, onMentality, onTactic }: {
         <span>Aufbauspiel</span>
         <div className="tm-chips">
           <button type="button" className={`tm-chip ${buildup === 'short' ? 'on' : ''}`} onClick={() => onTactic({ buildup: 'short' })}>Kurz</button>
+          <button type="button" className={`tm-chip ${buildup === 'mixed' ? 'on' : ''}`} onClick={() => onTactic({ buildup: 'mixed' })}>Gemischt</button>
           <button type="button" className={`tm-chip ${buildup === 'long' ? 'on' : ''}`} onClick={() => onTactic({ buildup: 'long' })}>Lang</button>
         </div>
       </div>

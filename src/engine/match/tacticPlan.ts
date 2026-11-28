@@ -4,6 +4,7 @@
 // hoch fliegen die Flanken, wie oft wird aus der Distanz geschossen, wie stark
 // wirken Pressing, Linie, Härte und Abseitsfalle in den Einzelduellen?
 // Neutral (alle Regler 50, kurz, gemischt) ergibt die Epochen-Grundverteilung.
+// Aufbau „Gemischt“ liegt bei Wegen, Risiko und Passsicherheit zwischen Kurz und Lang.
 // =============================================================================
 import type { Tactics } from '../../types';
 import type { TacticMods } from './team';
@@ -64,7 +65,7 @@ export function tacticPlan(t: Tactics | undefined, year: number, mods?: TacticMo
   const r = eraRoutes(year);
   const width = norm(t?.widthFocus), tempo = norm(t?.tempo), press = norm(t?.pressing), line = norm(t?.defensiveLine);
   const hard = norm(t?.tackleHardness), eff = norm(t?.effort);
-  const long = t?.buildup === 'long';
+  const long = t?.buildup === 'long', mixed = t?.buildup === 'mixed';
   // Breite: Flügel ↔ Mitte
   r.flanke *= 0.88 * (1 + 0.75 * width);
   r.kurz *= 1 - 0.4 * width;
@@ -72,6 +73,7 @@ export function tacticPlan(t: Tactics | undefined, year: number, mods?: TacticMo
   r.dribbling *= 1 + 0.1 * width;
   // Aufbau: lang = direkt (lange Bälle, Steilpässe), kurz = Kombination
   if (long) { r.weit *= 2.1; r.steil *= 1.2; r.kurz *= 0.65; r.flanke *= 1.08; }
+  else if (mixed) { r.weit *= 1.17; r.steil *= 1.1; r.kurz *= 0.85; r.flanke *= 1.04; } // zwischen beiden
   else { r.kurz *= 1.1; r.weit *= 0.65; }
   // Tempo: vertikaler, mehr Steilpässe und Dribblings, weniger Geduld
   r.steil *= 1 + 0.45 * tempo;
@@ -97,7 +99,7 @@ export function tacticPlan(t: Tactics | undefined, year: number, mods?: TacticMo
   // Passt die Taktik zum Kader? (engine/match/tacticFit.ts) – Risiko im Aufbau = langer Ball + hohes Tempo.
   // Sicheres Kurzpassspiel liefert immer solide (+0,1), Risiko kostet Ballverluste je nach Passqualität,
   // bringt aber mehr Gefahr – mit guten Passspielern überwiegt die Gefahr.
-  const risk = (long ? 1 : 0) + Math.max(0, tempo);
+  const risk = (long ? 1 : mixed ? 0.5 : 0) + Math.max(0, tempo);
   const lossPer = 0.22 * (1 - 0.9 * fit.pass) + 0.25 * Math.max(0, -fit.pass);
   const threat = risk * (0.07 * Math.max(0, fit.pass) + 0.13 * Math.min(0, fit.pass));
   const engineF = 1 + 0.4 * fit.engine;
@@ -107,7 +109,7 @@ export function tacticPlan(t: Tactics | undefined, year: number, mods?: TacticMo
     route: r,
     highCross,
     longShot: eraLong * (1 - 0.15 * tempo) * (t?.style === 'defensive' ? 1.1 : 1),
-    passBias: (long ? 0.02 : 0.1) - 0.15 * Math.min(0, tempo) - risk * lossPer,
+    passBias: (long ? 0.02 : mixed ? 0.06 : 0.1) - 0.15 * Math.min(0, tempo) - risk * lossPer,
     pressBias: 0.3 * press * (press > 0 ? engineF : 1) + 0.1 * line + 0.09 * zone - 0.02 * zoneOn,
     tackleBias: 0.32 * hard + 0.22 * eff - 0.07 * zoneOn,
     workBias: 0.15 * eff,

@@ -6,7 +6,7 @@
 // (Epoche, Formation – engine/tacticEra.ts). Abschnitte: mit Ball (inkl. Mentalität und
 // Einsatz), gegen den Ball (mit eigener Mentalität). Dazu die eingebauten Vorlagen.
 // =============================================================================
-import type { Tactics } from '../../types';
+import type { OppFocus, Tactics } from '../../types';
 import {
   COUNTERPRESS_FROM, HIGH_PRESS_FROM, ZONE_FROM, defStyleOf, effectiveTactics, markingOf, stepOf, stepValue, tacticLimits, type TacticLimits,
 } from '../../engine/tacticEra';
@@ -39,6 +39,9 @@ const five = (key: 'tempo' | 'pressing' | 'defensiveLine' | 'widthFocus' | 'tack
 });
 const STYLES = ['defensive', 'balanced', 'attacking', 'counter'] as const;
 const DSTYLES = ['defensive', 'balanced', 'attacking'] as const;
+const BUILDUPS = ['short', 'mixed', 'long'] as const;
+/** Aufbau, wie die Engine ihn rechnet (alte Spielstände ohne Angabe: kurz). */
+export const buildupOf = (t: Pick<Tactics, 'buildup'> | undefined): 'short' | 'mixed' | 'long' => (t?.buildup === 'long' ? 'long' : t?.buildup === 'mixed' ? 'mixed' : 'short');
 
 export const INSTRUCTIONS: InstrDef[] = [
   {
@@ -67,10 +70,11 @@ export const INSTRUCTIONS: InstrDef[] = [
     key: 'buildup', label: 'Aufbau', section: 'ball', about: 'Wie der Ball nach vorn kommt.',
     opts: [
       { label: 'Kurz', text: 'Flach und geduldig über mehrere Stationen. Sicherer, braucht gute Passspieler.' },
+      { label: 'Gemischt', text: 'Mal flach, mal lang – je nach Lage. Weniger berechenbar, aber in nichts so stark wie die klare Linie.' },
       { label: 'Lang', text: 'Direkt in die Spitze: lange Bälle und Steilpässe. Mehr Ballverluste, weniger Risiko vor dem eigenen Tor.' },
     ],
-    get: (t) => (t.buildup === 'long' ? 1 : 0),
-    set: (i) => ({ buildup: i ? 'long' : 'short' }),
+    get: (t) => BUILDUPS.indexOf(buildupOf(t)),
+    set: (i) => ({ buildup: BUILDUPS[i] ?? 'short' }),
   },
   {
     key: 'tempo', label: 'Tempo', section: 'ball', about: 'Wie schnell nach vorn gespielt wird.',
@@ -221,10 +225,30 @@ const KEYS: (keyof InstrPatch)[] = ['style', 'effort', 'buildup', 'tempo', 'widt
 export function instrPatchOf(t: Tactics, year: number): InstrPatch {
   const e = effectiveTactics(t, year)!;
   return {
-    style: e.style, defStyle: defStyleOf(e), effort: stepValue(stepOf(e.effort)), buildup: e.buildup === 'long' ? 'long' : 'short', tempo: stepValue(stepOf(e.tempo)),
+    style: e.style, defStyle: defStyleOf(e), effort: stepValue(stepOf(e.effort)), buildup: buildupOf(e), tempo: stepValue(stepOf(e.tempo)),
     widthFocus: stepValue(stepOf(e.widthFocus)), crossStyle: e.crossStyle ?? 'mixed', marking: markingOf(e, year), pressing: stepValue(stepOf(e.pressing)),
     defensiveLine: stepValue(stepOf(e.defensiveLine)), tackleHardness: stepValue(stepOf(e.tackleHardness)), offsideTrap: !!e.offsideTrap, counterPress: !!e.counterPress,
   };
 }
 /** Sind zwei Sätze von Anweisungen gleich? (Vorlage als „aktiv“ markieren.) */
 export const samePatch = (a: InstrPatch, b: InstrPatch): boolean => KEYS.every((k) => a[k] === b[k]) && defStyleOf(a) === defStyleOf(b);
+
+// --- Gegenspieler im Fokus (gegen den Ball; gilt nur für das kommende Spiel) --------------
+// Kein Eintrag in INSTRUCTIONS (keine feste Stufenzeile): die Oberfläche wählt erst den Spieler des
+// kommenden Gegners, dann die Art. Zuordnung des eigenen Bewachers: engine/playerInstr.ts `focusMarker`.
+export const OPP_FOCUS = {
+  label: 'Gegenspieler im Fokus',
+  about: 'Ein Spieler des kommenden Gegners wird besonders bewacht. Gilt für ein Spiel und wird danach geleert.',
+  none: { label: 'Keiner', text: 'Niemand bekommt eine Sonderbewachung.' },
+  modes: [
+    { mode: 'tight', label: 'Eng decken', text: 'Er kommt seltener an den Ball und verliert mehr Duelle. Sein Bewacher läuft sich müde, und an anderer Stelle entsteht etwas Raum.' },
+    { mode: 'hard', label: 'Hart angehen', text: 'Er wird früh und hart attackiert: mehr verlorene Zweikämpfe, er wird schneller müde. Kostet uns Fouls und Karten.' },
+    { mode: 'both', label: 'Beides', text: 'Eng decken und hart angehen zugleich: nimmt ihn am stärksten aus dem Spiel, kostet Energie, Raum, Fouls und Karten.' },
+  ] as { mode: OppFocus['mode']; label: string; text: string }[],
+  /** Gewählte Art (−1 = keiner). */
+  get: (t: Tactics): number => (t.oppFocus ? Math.max(0, OPP_FOCUS.modes.findIndex((m) => m.mode === t.oppFocus!.mode)) : -1),
+  /** Fokus setzen (`playerId` null = aufheben). */
+  set: (playerId: string | null, modeIndex = 0): Partial<Tactics> => ({ oppFocus: playerId ? { playerId, mode: OPP_FOCUS.modes[modeIndex]?.mode ?? 'tight' } : undefined }),
+  /** Sperrgrund für einen Gegenspieler (null = wählbar). */
+  lock: (pos: string): string | null => (pos === 'TW' ? 'Der Torwart lässt sich nicht bewachen.' : null),
+};

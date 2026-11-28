@@ -26,7 +26,7 @@ export interface Practiced {
   /** Anteil je Mentalität: defensiv, ausgewogen, offensiv, Konter (Summe 1). */
   st: [number, number, number, number];
   pr: number; te: number; li: number; wi: number; ha: number;
-  /** Anteil langer Aufbau, Flanken (0 flach … 1 hoch), Abseitsfalle, Raumdeckung, Gegenpressing. */
+  /** Anteil langer Aufbau (kurz 0, gemischt 0,5, lang 1), Flanken (0 flach … 1 hoch), Abseitsfalle, Raumdeckung, Gegenpressing. */
   bu: number; cr: number; tr: number; mk: number; cp: number;
   /** Anteil je Mentalität gegen den Ball: defensiv, ausgewogen, offensiv (fehlt in alten Spielständen = wie verlangt). */
   ds?: [number, number, number];
@@ -55,7 +55,7 @@ function targetOf(t0: Tactics, year: number): Practiced {
   ds[DSTYLES.indexOf(defStyleOf(t))] = 1;
   return {
     st, ds, pr: t.pressing ?? 50, te: t.tempo ?? 50, li: t.defensiveLine ?? 50, wi: t.widthFocus ?? 50, ha: t.tackleHardness ?? 50,
-    bu: t.buildup === 'long' ? 1 : 0, cr: t.crossStyle === 'high' ? 1 : t.crossStyle === 'low' ? 0 : 0.5,
+    bu: t.buildup === 'long' ? 1 : t.buildup === 'mixed' ? 0.5 : 0, cr: t.crossStyle === 'high' ? 1 : t.crossStyle === 'low' ? 0 : 0.5,
     tr: t.offsideTrap ? 1 : 0, mk: markingOf(t, year) === 'zone' ? 1 : 0, cp: t.counterPress ? 1 : 0,
   };
 }
@@ -221,7 +221,7 @@ export function practicedTactics(co: Cohesion): Pick<Tactics, 'style' | 'defStyl
     style: STYLES[p.st.indexOf(Math.max(...p.st))],
     ...(p.ds ? { defStyle: DSTYLES[p.ds.indexOf(Math.max(...p.ds))] } : {}),
     pressing: near(p.pr), tempo: near(p.te), defensiveLine: near(p.li), widthFocus: near(p.wi), tackleHardness: near(p.ha),
-    buildup: p.bu >= 0.5 ? 'long' : 'short', crossStyle: p.cr > 0.75 ? 'high' : p.cr < 0.25 ? 'low' : 'mixed',
+    buildup: p.bu > 0.75 ? 'long' : p.bu < 0.25 ? 'short' : 'mixed', crossStyle: p.cr > 0.75 ? 'high' : p.cr < 0.25 ? 'low' : 'mixed',
     offsideTrap: p.tr >= 0.5, marking: p.mk >= 0.5 ? 'zone' : 'man', counterPress: p.cp >= 0.5,
   };
 }
