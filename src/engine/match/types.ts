@@ -105,6 +105,10 @@ export interface MPlayer {
   mkBy?: MPlayer;
   /** Bewacher: sein Gegenspieler. */
   mkOn?: MPlayer;
+  /** Harmonie-Faktor aus den Nachbar-Verbindungen (engine/harmony.ts, 0,97 … 1,03; fehlt = 1). */
+  hf?: number;
+  /** Formations-Slot, auf dem der Spieler zuletzt stand (für gemeinsame Minuten als Nachbarn). */
+  slot?: string;
   /** Ergebnis des letzten Spielergesprächs (Anzeige im Wechsel-Bildschirm): Art, Wirkung, Leistung in %. */
   talkRes?: { kind: PlayerTalk; res: 'gut' | 'neutral' | 'schlecht'; pct: number; period: number };
 }

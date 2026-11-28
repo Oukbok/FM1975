@@ -36,6 +36,7 @@ import { setAttendanceEuphoria } from '../data/history';
 import { setCurrencyDate, setHomeCurrency } from '../engine/economy';
 import { resetRegistrationState } from '../engine/registration';
 import { resetHonourEffects } from '../engine/honourEffects';
+import { setHarmonyLand } from '../engine/harmony';
 import { resetClubHonoursState } from './clubHonours';
 import { resetLocalClubs } from './youthComps/localClubs';
 import { setFormationYear } from '../data/formations';
@@ -72,6 +73,7 @@ export function resetModuleState(): void {
   setHomeCurrency('ger'); setCurrencyDate(null); setDisplayYear(1975); setCompetitionDate(null);
   resetRegistrationState();    // Heimat-Nationalität, Europapokal-Meldelisten
   resetHonourEffects();        // Auszeichnungen/Werbung/Stab-Faktor
+  setHarmonyLand();            // Harmonie: Landessprache (bindHarmony setzt sie wieder)
   resetClubHonoursState();     // gebundener Spielstand, Spielbeginn
   resetLocalClubs();           // Stadt der Ortsvereine (Jugend)
   setFormationYear(1975);

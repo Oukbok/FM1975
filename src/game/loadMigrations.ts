@@ -69,6 +69,7 @@ import { migratePositionSkills } from './positionsGame';
 import { migratePositions2 } from './positions2Migration';
 import { migrateDressingRoom } from './dressingRoomGame';
 import { migrateCohesion } from './cohesionGame';
+import { migrateHarmony } from './harmonyGame';
 import { migrateTrainingPlan } from './trainingWeek';
 import { migrateStaffPeople } from './staffWorld';
 import { migrateYouthComps } from './youthComps/daily';
@@ -397,6 +398,7 @@ export function prepareLoadedGame(g: Game): void {
   // Kabine: Moral 0–100 und Kabinenzustand des eigenen Vereins nachrüsten.
   try { migrateDressingRoom(g); } catch (err) { console.error('Kabinen-Nachrüstung fehlgeschlagen:', err); }
   try { migrateCohesion(g); } catch (err) { console.error('Eingespieltheit-Nachrüstung fehlgeschlagen:', err); }
+  try { migrateHarmony(g); } catch (err) { console.error('Harmonie-Nachrüstung fehlgeschlagen:', err); }
   try { migrateTrainingPlan(g); migrateStaffPeople(g); } catch (err) { console.error('Trainerteam-Nachrüstung fehlgeschlagen:', err); }
   // Jugendwettbewerbe: laufende Saison sofort, vergangene Spieltage werden nachsimuliert.
   try { migrateYouthContracts(g); } catch (err) { console.error('Jugendverträge-Nachrüstung fehlgeschlagen:', err); }

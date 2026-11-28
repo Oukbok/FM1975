@@ -94,7 +94,7 @@ export function matchBase(p: Player, pos: Position): number {
 
 /** Tagesstärke eines Spielers auf seiner Position inkl. Energie (Kurve `fatigue.ts`, bis −20 %). */
 export function rating(m: MPlayer): number {
-  return m.base * m.cond * fatigueFactor(m.energy, 'rating');
+  return m.base * m.cond * (m.hf ?? 1) * fatigueFactor(m.energy, 'rating');
 }
 
 // -----------------------------------------------------------------------------

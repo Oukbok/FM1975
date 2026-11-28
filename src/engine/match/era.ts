@@ -51,8 +51,9 @@ export function seasonYearOf(date: string): number {
 /** Regeln der Saison, die im Jahr `year` beginnt (z. B. 2017 = 2017/18: Videobeweis). */
 export function eraRules(year: number): EraRules {
   // Epochen wie die Soll-Werte (data/matchStats.ts, echte Bundesliga-Daten je Jahrzehnt)
+  // 1975–84: 1,12 statt 1,13, seit die Harmonie eingespielte Mannschaften leicht stärkt (engine/harmony.ts; Tore/Spiel wieder ≈ 3,5).
   const goalFactor =
-    year < 1985 ? 1.13 : year < 1995 ? 0.95 : year < 2005 ? 0.92 : year < 2015 ? 0.9 : year < 2024 ? 0.95 : 1.0;
+    year < 1985 ? 1.12 : year < 1995 ? 0.95 : year < 2005 ? 0.92 : year < 2015 ? 0.9 : year < 2024 ? 0.95 : 1.0;
   const homeAdvantage =
     year < 1985 ? 2.05 : year < 1995 ? 1.76 : year < 2005 ? 1.5 : year < 2015 ? 1.28 : year < 2020 ? 1.26 : 1.18;
   return {

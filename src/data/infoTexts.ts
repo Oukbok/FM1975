@@ -268,6 +268,16 @@ export const INFO_TEXTS = {
     text: 'Jede Anweisung hat feste Stufen. Fahr mit der Maus über eine Stufe: unten steht, was sie bringt und kostet. Ein Schloss heißt: Die Zeit oder deine Formation lässt das noch nicht zu. Der kleine Strich zeigt, was die Mannschaft eingeübt hat.',
     wiki: 'tactic-options',
   },
+  harmonie: {
+    title: 'Harmonie',
+    text: 'Wie gut zwei Nachbarn in der Aufstellung zusammenpassen: Blind, Gut, Okay, Fremd oder Reibung. Sie wächst vor allem durch gemeinsame Spiele nebeneinander, dazu zählen gemeinsame Jahre und ob die beiden sich persönlich verstehen. Gute Harmonie stärkt beide Spieler um bis zu 3 %, Reibung schwächt sie.',
+    wiki: 'harmony',
+  },
+  harmonieReibung: {
+    title: 'Reibung',
+    text: 'Zwischen den beiden gibt es Streit oder sie können nicht miteinander. Nebeneinander aufgestellt spielen beide schwächer und es kommen weniger Pässe an. Ein Streit legt sich nach einigen Monaten, ein Teamevent oder ein beruhigendes Gespräch hilft früher.',
+    wiki: 'harmony',
+  },
   eingespieltheit: {
     title: 'Eingespieltheit',
     text: 'Wie gut die Mannschaft beherrscht, was du verlangst: Formation (40 %), Anweisungen (40 %) und Stammelf (20 %, aus den letzten drei Spielen). Jede Umstellung kostet zunächst – Spiele und Taktik-Einheiten im Training üben sie ein. Ab 80 hilft sie, darunter spielt die Elf schwächer und macht mehr Fehler.',

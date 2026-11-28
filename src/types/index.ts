@@ -1290,6 +1290,8 @@ export interface Club {
   guest?: true;
   /** Eingespieltheit (engine/cohesion.ts): eingeübte Anweisungen, Formationen, Stammelf; fehlt = neutral. */
   cohesion?: import('../engine/cohesion').Cohesion;
+  /** Harmonie zwischen Spielern (engine/harmony.ts): gemeinsame Spielzeit je Paar, Freundschaften, Streit; fehlt = geschätzt. */
+  harmony?: import('../engine/harmony').HarmonyStore;
   id: string;
   name: string;
   /** Kurzname / Abkürzung (z.B. "FCB"). */

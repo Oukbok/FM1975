@@ -14,6 +14,8 @@ import { noteMatchLoad } from '../form';
 import { addPositionMinutes } from '../positionSkill';
 import { addExperience } from '../experience';
 import { noteMatch, validCohesion } from '../cohesion';
+import { addPairMinutes, dayNo, validHarmony } from '../harmony';
+import { slotLinks } from './state';
 import type { LineupEntry, MatchEventExt, MatchOutcome, MatchReport, MatchResultExt, MPlayer, SimEvent, TeamStats } from './types';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -254,6 +256,23 @@ function commit(sim: MatchSim, grades: Map<string, number>, opts: FinishOptions)
     // Gegenspieler im Fokus gilt nur für dieses Spiel (engine/playerInstr.ts)
     if (t.own && t.club.tactics?.oppFocus) delete t.club.tactics.oppFocus;
     if (validCohesion(co) && t.club.tactics) noteMatch(co, { ...t.club.tactics, formation: t.formation }, sim.year, t.players.filter((m) => m.started).map((m) => m.id));
+  }
+  // Harmonie (engine/harmony.ts): gemeinsame Minuten je Paar, Minuten als Nachbarn in der Formation zusätzlich.
+  if (date) {
+    const day = dayNo(date);
+    for (const t of [H, A]) {
+      const hs = t.club.harmony;
+      if (!validHarmony(hs)) continue;
+      const ms = t.players.filter((m) => played(sim, m));
+      const near = new Set<string>();
+      if (t.layout) for (const l of slotLinks(t.layout.slots)) near.add(`${l.a}|${l.b}`).add(`${l.b}|${l.a}`);
+      const end = ms.map((m) => m.minuteIn + minutesOf(sim, m));
+      for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) {
+        const a = ms[i], b = ms[j];
+        const mins = Math.min(end[i], end[j]) - Math.max(a.minuteIn, b.minuteIn);
+        if (mins > 0) addPairMinutes(hs, a.id, b.id, mins, a.slot && b.slot && near.has(`${a.slot}|${b.slot}`) ? mins : 0, day);
+      }
+    }
   }
   for (const t of [H, A]) {
     const o = t === H ? A : H;

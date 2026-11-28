@@ -18,6 +18,7 @@ import { LOAN_SOURCES } from './loanRules';
 import { SIDELINE_WIKI } from './wikiSideline';
 import { RELEGATION_WIKI } from './wikiRelegation';
 import { OPP_FOCUS_WIKI, PLAYER_INSTR_WIKI } from './wikiTacticInstr';
+import { HARMONY_WIKI } from './wikiHarmony';
 
 export interface WikiCategory {
   id: string;
@@ -1598,6 +1599,7 @@ Jede Mannschaft hat eine Taktik „im Kopf“: die Anweisungen, die sie eingeüb
 - Der Strich unter den Stufen zeigt das Eingeübte; **Eingeübtes wiederherstellen** stellt alle Anweisungen darauf zurück.
 - KI-Vereine spielen sich genauso ein. Nach einem Trainerwechsel mit neuem Stil brauchen auch sie Zeit.`,
   },
+  HARMONY_WIKI,
   {
     id: 'set-pieces',
     category: 'tactics',

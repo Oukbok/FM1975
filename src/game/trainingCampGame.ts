@@ -28,6 +28,7 @@ import { buildCampResult, campGroup, playerDelta, snap, spiritOf } from './campR
 import { setOwnIndoorDecision } from './indoorGame';
 import { leagueClubs } from './season';
 import { campCohesion } from './cohesionGame';
+import { campHarmony } from './harmonyGame';
 import { Game, bumpMorale } from './state';
 import {
   CampBooking, CampSeason, campState, competitiveDays, daysBetween, ownIndoorDays, summerWindow, winterWindow,
@@ -227,6 +228,7 @@ function applyAiCamp(g: Game, clubId: string, destId: string, lodgingId: string 
     p.attributes.fitness = Math.min(100, p.attributes.fitness + fit);
     p.form = clamp(p.form + form, 0, 100);
   }
+  campHarmony(g, club, start); // Harmonie wie beim eigenen Verein (game/harmonyGame.ts)
 }
 
 function planAiCamps(g: Game, s: CampSeason, w: { from: string; to: string }, today: string): void {
@@ -286,6 +288,7 @@ function finishCamp(g: Game, b: CampBooking, today: string): void {
   const o = campOutlook({ d, l, focus, season: b.season, days, tests: b.tests, year, rep: club.reputation, start: b.start, program: b.program });
   const youthFocus = b.program ? b.program.pts.jugend >= 6 : focus === 'jugend';
   campCohesion(g, club, b.program?.pts.taktik ?? 0, today); // Taktik-Punkte üben die Mannschaft ein (game/cohesionGame.ts)
+  campHarmony(g, club, today); // Harmonie: gemeinsames Lager, manchmal eine Zimmer-Freundschaft (game/harmonyGame.ts)
   const drillUps = new Map<string, number>();
   const rng = mulberry32(hashStr(`camp|${b.id}|${today}`));
   // Wetter dieses Mal: Glück oder Pech gegenüber dem Mittel (Spanne wie in der Vorschau).

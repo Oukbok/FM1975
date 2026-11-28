@@ -85,6 +85,7 @@ import { startWorldPlaces } from './worldPlacesSeed';
 import { startShirtNumbers } from './shirtMigration';
 import { FACE_NAME_VERSION } from './faceNameMigration';
 import { migrateCohesion } from './cohesionGame';
+import { migrateHarmony } from './harmonyGame';
 import { ensureCountryPools } from '../engine/world';
 import { setCompetitionDate } from '../data/competitions/overrides';
 
@@ -358,6 +359,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   g0.faceNameV = FACE_NAME_VERSION; // neue Spieler: Name passt schon zur Ethnie (data/ethnicity.ts)
   g0.namesV = NEUTRAL_NAMES_V; // Texte tragen schon die neutralen Namen (data/neutralNames.ts)
   migrateCohesion(g0); // Eingespieltheit: jeder Verein startet eingespielt auf seine Taktik (game/cohesionGame.ts)
+  migrateHarmony(g0); // Harmonie: Speicher je Verein, Stammelf aus den Vereinsjahren vorbelegt (game/harmonyGame.ts)
   bindMarketing(g0);
   bindHonours(g0, true); // Vereinsauszeichnungen: leere Wirkungstabelle für das neue Spiel
   // Privatleben: Familie, Freizeit, Vermögen; Hintergrundgeschichte nur noch in alten Spielständen (game/private/).

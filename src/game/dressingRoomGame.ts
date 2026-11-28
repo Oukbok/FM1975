@@ -33,6 +33,7 @@ import { yearsAtClub } from './playerWishesGame';
 import { listingJolts, matchJolts, moraleJolt, pruneJolts } from './moraleJolt';
 import { Game } from './state';
 import { noteHonourMood } from './clubHonours';
+import { harmonyTalk, harmonyTeamEvent } from './harmonyGame';
 import { honourFx } from '../engine/honourEffects';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -411,6 +412,7 @@ export function talkTo(g: Game, pid: string, kind: TalkKind, rng: () => number =
     if (kind === 'beruhigen') {
       const c = (dr.conflicts ?? []).find((x) => x.a === pid || x.b === pid);
       if (c && rng() < 0.4) { dr.conflicts = dr.conflicts!.filter((x) => x !== c); text += ' Den Streit will er begraben.'; }
+      else if (!c && harmonyTalk(g, pid, rng)) text += ' Den Streit will er begraben.'; // Streit aus der Harmonie (game/harmonyGame.ts)
     }
   } else {
     addBoostJolt(g, dr, pid, -odds.loss * st.wear, label, today, 30);
@@ -493,7 +495,7 @@ export function teamEvent(g: Game, kind: TeamEventKind, free = false): RoomResul
   addBoost(dr, '#c', def.cohesion * st.wear, def.label, today, 60);
   const a = roomAnalysis(g, club);
   for (const id of a.outsiders) addBoostJolt(g, dr, id, def.outsider * st.wear, `${def.label}: dabei gewesen`, today, 40);
-  const text = `${def.label}: ${a.outsiders.length ? 'Auch die Außenseiter kommen ins Gespräch.' : 'Gute Stimmung.'}${st.wear < 0.8 ? ' Der Reiz lässt etwas nach – das letzte Event ist nicht lange her.' : ''}`;
+  const text = `${def.label}: ${a.outsiders.length ? 'Auch die Außenseiter kommen ins Gespräch.' : 'Gute Stimmung.'}${st.wear < 0.8 ? ' Der Reiz lässt etwas nach – das letzte Event ist nicht lange her.' : ''}${harmonyTeamEvent(g, today)}`;
   logRoom(dr, today, text);
   return { ok: true, text };
 }

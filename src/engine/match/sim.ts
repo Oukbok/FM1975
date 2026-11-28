@@ -181,6 +181,7 @@ export class MatchSim {
       layout: lu.slots ? { formation: lu.formation, slots: lu.slots, map } : undefined,
       coach: human ? { autoSubs: false } : undefined,
       insAny: false, rDr: 1, rSt: 1, foulF: 1, manMarks: false, loose: 0, hardBy: undefined, focus: undefined, // instr.ts (feste Objektform)
+      date: this.date, harmKey: undefined, harmLay: undefined, harmPairs: undefined, fric: null, // Harmonie (feste Objektform)
     };
     initRefs(team);
     refresh(team, 0);

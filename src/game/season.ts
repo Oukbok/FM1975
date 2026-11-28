@@ -2,6 +2,7 @@ import { leagueName } from '../data/leagueNames';
 import { retireLibero } from './liberoEra';
 import { rescueLegends } from './legendsGame';
 import { careerSeasonStart, careerSeasonSwitchFinish } from './careerGame';
+import { harmonySeasonEnd } from './harmonyGame';
 import { relegationSeasonEnd } from './relegationGame';
 import { recordSeasonBriefing } from './seasonBriefing';
 import { recordBudgetPlan } from './budgetPlan';
@@ -134,6 +135,8 @@ export function startNextSeason(g: Game): void {
   bindGameIds(g); // IDs aus diesem Spielstand (engine/idSeq.ts)
   // Abstieg aus der untersten Liga: Spielende (kein Saisonwechsel) bzw. Vereinswechsel vormerken (game/relegationGame.ts).
   if (relegationSeasonEnd(g)) return;
+  // Harmonie: der Meister der eigenen Liga feiert – der Erfolg schweißt zusammen (game/harmonyGame.ts).
+  { const champ = g.table?.rows?.find((r) => r.position === 1)?.clubId; if (champ) harmonySeasonEnd(g, [champ]); }
   // Trainer des Jahres + Elf der Saison (eigene Liga): Endtabelle/Pokale stehen, KI-Trainer noch im Amt.
   homeExtraAwards(g, g.calendar.currentDate);
   // Trainerbilanz und -karussell der KI-Vereine, solange die Endtabelle vorliegt.

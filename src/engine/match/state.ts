@@ -15,6 +15,8 @@ import { honourFx, staffStrength } from '../honourEffects';
 import { effectiveTactics } from '../tacticEra';
 import { autoRole, roleFitFactor, roleFor, roleRef, roleWeights, NEUTRAL_RU } from '../tacticRoles';
 import { setInstr } from './instr';
+import { FRICTION_PASS_BIAS, harmonyOf } from '../harmony';
+import { lineupLinks, type LineupLink } from '../lineupLinks';
 import { COHESION_NEUTRAL, cohesionErrors, cohesionFactor, cohesionOf, validCohesion } from '../cohesion';
 
 export interface TeamState {
@@ -68,6 +70,14 @@ export interface TeamState {
   manMarks?: boolean; loose?: number; hardBy?: MPlayer;
   /** Fokus eines KI-Trainers für dieses Spiel (eigener Verein: `Tactics.oppFocus`). */
   focus?: import('../../types').OppFocus;
+  /** Spieltag (ISO) – für die Harmonie der Nachbarn. */
+  date?: string;
+  /** Harmonie: Stand, für den die Faktoren `MPlayer.hf` gelten, und Paare mit Reibung („id|id“). */
+  harmKey?: string;
+  harmLay?: TeamState['layout'];
+  /** Zwischenspeicher je Paar für dieses Spiel („id|id“ → Faktor, −1 = Reibung). */
+  harmPairs?: Map<string, number>;
+  fric?: Set<string> | null;
 }
 
 /** Taktik, die gerade gilt (Spiel-Taktik vor Vereins-Taktik). */
@@ -83,7 +93,7 @@ export function emptyStats(): TeamStats {
 
 export const onPitch = (t: TeamState): MPlayer[] => t.pitch ?? (t.pitch = t.players.filter((m) => m.onPitch));
 /** Nach Wechsel/Platzverweis aufrufen. */
-export function lineupChanged(t: TeamState): void { t.pitch = null; t.field = null; t.dirty = true; refreshSkills(); }
+export function lineupChanged(t: TeamState): void { t.pitch = null; t.field = null; t.dirty = true; t.harmKey = undefined; refreshSkills(); }
 export const fieldPlayers = (t: TeamState): MPlayer[] => t.field ?? (t.field = onPitch(t).filter((m) => m.group !== 'GK'));
 export const bench = (t: TeamState): MPlayer[] => t.players.filter((m) => !m.onPitch && m.minuteOut === null && !m.started);
 
@@ -118,6 +128,79 @@ function assignRoles(t: TeamState, tac: Tactics | undefined, bySlot: Record<stri
   return sweep;
 }
 
+/**
+ * Harmonie der Nachbarn (engine/harmony.ts): Jede Verbindung der Elf auf dem Platz gibt beiden Spielern
+ * einen Stärke-Faktor (Blind +3 % … Reibung −3 %); der Faktor eines Spielers ist der Mittelwert seiner
+ * Verbindungen (`MPlayer.hf`). Neu gerechnet nur, wenn sich die Besetzung der Slots geändert hat.
+ */
+const linkCache = new Map<string, LineupLink[]>();
+/** Nachbar-Verbindungen der Slots einer Formation (IDs = Slot-IDs), zwischengespeichert nach den Lagen. */
+export function slotLinks(slots: readonly FormationSlot[]): LineupLink[] {
+  let key = '';
+  for (const s of slots) key += `${s.id}:${s.x}:${s.y}:${s.position === 'TW' ? 1 : 0}|`;
+  let l = linkCache.get(key);
+  if (!l) {
+    if (linkCache.size > 300) linkCache.clear();
+    l = lineupLinks(slots, slots.find((s) => s.position === 'TW')?.id ?? '');
+    linkCache.set(key, l);
+  }
+  return l;
+}
+function applyHarmony(t: TeamState): void {
+  const lay = t.layout;
+  if (!lay || !t.club?.playerIds) return;
+  // Unverändert seit der letzten Rechnung (Wechsel/Platzverweis/Umstellung setzen `harmKey` zurück bzw. tauschen `layout`).
+  if (t.harmKey !== undefined && t.harmLay === lay) return;
+  t.harmLay = lay;
+  const pitch = onPitch(t);
+  const by = new Map<string, MPlayer>();
+  for (const m of pitch) by.set(m.id, m);
+  const at: Record<string, MPlayer> = {};
+  let key = '';
+  for (const s of lay.slots) {
+    const m = by.get(lay.map[s.id]);
+    if (!m) continue;
+    m.slot = s.id;
+    at[s.id] = m;
+    key += `${s.id}:${m.id}:${s.x}:${s.y}|`;
+  }
+  if (key === t.harmKey) return;
+  t.harmKey = key;
+  const ctx = { club: t.club, today: t.date ?? `${t.year}-09-01`, bothPlay: true };
+  const pairs = (t.harmPairs ??= new Map());
+  const sum = new Map<string, number>(), n = new Map<string, number>();
+  let fric: Set<string> | null = null;
+  // Verbindungen der Formation; fehlt ein Spieler (Platzverweis), entfallen seine Verbindungen.
+  for (const l of slotLinks(lay.slots)) {
+    const a = at[l.a], b = at[l.b];
+    if (!a || !b) continue;
+    const k = a.id < b.id ? `${a.id}|${b.id}` : `${b.id}|${a.id}`;
+    let boost = pairs.get(k);
+    if (boost === undefined) {
+      const h = harmonyOf(a.p, b.p, ctx, false);
+      boost = h.grade === 'reibung' ? FRICTION_MARK : h.boost;
+      pairs.set(k, boost);
+    }
+    if (boost === FRICTION_MARK) { (fric ??= new Set()).add(k); boost = -0.03; }
+    sum.set(a.id, (sum.get(a.id) ?? 0) + boost); n.set(a.id, (n.get(a.id) ?? 0) + 1);
+    sum.set(b.id, (sum.get(b.id) ?? 0) + boost); n.set(b.id, (n.get(b.id) ?? 0) + 1);
+  }
+  t.fric = fric;
+  let changed = false;
+  for (const m of pitch) {
+    const c = n.get(m.id);
+    const hf = c ? 1 + Math.max(-0.03, Math.min(0.03, sum.get(m.id)! / c)) : 1;
+    if (hf !== (m.hf ?? 1)) { m.hf = hf; changed = true; }
+  }
+  if (changed) refreshSkills();
+}
+/** Merker im Paar-Zwischenspeicher: Reibung (Faktor −3 % und Fehlpässe). */
+const FRICTION_MARK = -1;
+/** Reibung zwischen Passgeber und Empfänger: Logit-Abzug (0 ohne Reibung). */
+export function frictionBias(t: TeamState, a: MPlayer, b: MPlayer): number {
+  return t.fric && t.fric.has(a.id < b.id ? `${a.id}|${b.id}` : `${b.id}|${a.id}`) ? FRICTION_PASS_BIAS : 0;
+}
+
 /** Mannschaftsteile + Taktik neu berechnen. */
 export function refresh(t: TeamState, minute: number): void {
   const active = t.shout && minute < t.shoutUntil ? t.shout : null;
@@ -125,6 +208,7 @@ export function refresh(t: TeamState, minute: number): void {
   const tac = effectiveTactics(tacticsOf(t), t.year);
   const bySlot: Record<string, string> = {};
   const sweep = assignRoles(t, tac, bySlot);
+  applyHarmony(t);
   t.mods = tacticMods(tac, t.mentality, active, active ? t.shoutPower : 0, t.talk);
   // Eingespieltheit (engine/cohesion.ts): 80 = neutral; wenig eingespielt = schwächer und fehleranfälliger.
   // Stammelf-Anteil aus der Startelf gegen die letzten drei Pflichtspiele (Wechsel ändern ihn nicht).

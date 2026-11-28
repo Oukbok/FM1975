@@ -14,7 +14,7 @@
 // als Verschiebung `adv` in allen Duellen.
 // =============================================================================
 import type { MatchSim } from './sim';
-import { fieldPlayers, onPitch, type TeamState } from './state';
+import { fieldPlayers, frictionBias, onPitch, type TeamState } from './state';
 import { shot, card } from './actions';
 import { corner, freeKick, penalty } from './setpieces';
 import {
@@ -231,7 +231,7 @@ function kurz(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MPla
   const icp = pickC(sim, O, 4, (m) => defRole(m) * (interceptSkill(m) / 60))!;
   // Ballannahme des Empfängers und Teamwork der Elf helfen dem Pass (traits.ts)
   const touch = (recv.p.attributes.firstTouch - REF.touch) * 0.3;
-  const ok = rng() < duelP(passSkill(passer) + touch, interceptSkill(icp), B.kurz + adv + T.plan.passBias - O.plan.pressBias + teamworkBias(T.tr) + passBiasI(passer));
+  const ok = rng() < duelP(passSkill(passer) + touch, interceptSkill(icp), B.kurz + adv + T.plan.passBias - O.plan.pressBias + teamworkBias(T.tr) + passBiasI(passer) + frictionBias(T, passer, recv));
   passed(T, passer, ok);
   if (!ok) { icp.tackles++; icp.impact += 0.04; return fail(sim, T, O, 'intercept', passer, icp, told(sim) ? whyIntercept(icp, passer) : undefined); }
   if (rng() < (0.02 + 0.03 * O.plan.trap) * 2 * duelP(64, timingSkill(recv))) return offside(sim, T, recv, passer, 'kurzpass');
@@ -345,7 +345,7 @@ function steil(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MPl
   const runner = pickC(sim, T, 13, (m) => attRole(m) * sq(paceSkill(m)) * runF(m), passer) ?? passer;
   const icp = pickC(sim, O, 14, (m) => defRole(m) * (interceptSkill(m) / 60))!;
   const vis = (passer.p.attributes.vision - 60) * 0.25;
-  const ok = rng() < duelP(passSkill(passer) + vis, interceptSkill(icp), B.steil + adv + 0.5 * T.plan.passBias - 0.5 * O.plan.pressBias + 0.5 * teamworkBias(T.tr) + passBiasI(passer));
+  const ok = rng() < duelP(passSkill(passer) + vis, interceptSkill(icp), B.steil + adv + 0.5 * T.plan.passBias - 0.5 * O.plan.pressBias + 0.5 * teamworkBias(T.tr) + passBiasI(passer) + frictionBias(T, passer, runner));
   passed(T, passer, ok);
   if (!ok) { icp.tackles++; return fail(sim, T, O, 'intercept', passer, icp, told(sim) ? whyIntercept(icp, passer) : undefined); }
   // Abseitslinie: Timing des Läufers gegen Linie/Falle; die Falle schnappt nur bei einer eingespielten Kette zu (Teamwork)
