@@ -72,6 +72,10 @@
   --orange: #d98a5b;
   /* Taktiktafel (28-tactics.css): Tafelgrün, Kreide, Schatten */
   --board-a: #1d3a2d; --board-b: #1a3529; --chalk-rgb: 235, 242, 238; --board-shade-rgb: 6, 16, 11;
+  /* Taktik-Seite, Zeichensprache (Wunsch Pascal): Weiß = Mannschaft, Orange = gewählter Spieler,
+     Grün = Harmonie (Rot = Reibung); Stufen der Harmonie als Marken. */
+  --tac-team: #ffffff; --tac-player: #ff8a1f; --tac-player-ink: #1b1e24; --tac-link: #8dffa0; --tac-friction: #ff5a4f;
+  --hm-blind: #0e5a2c; --hm-gut: #1f8a4c; --hm-okay: #f4f2ed; --hm-okay-ink: #1b1e24; --hm-fremd: #5b6475; --hm-reibung: #c62828; --hm-ink: #ffffff;
   --red: #e0646f;
   --gold: #d9b26a;
   /* Trophäen (views/club/trophies/): Silber kühl, Vergoldung gedämpft, Sockel Schiefer */

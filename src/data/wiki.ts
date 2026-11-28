@@ -1453,19 +1453,28 @@ Beim Laden werden die früheren Kürzel umgerechnet: VS → IV, AV → RV/LV, FL
     id: 'tactic-options',
     category: 'tactics',
     title: 'Taktik-Anweisungen & ihre Wirkung',
-    keywords: ['taktik', 'tempo', 'pressing', 'abseitsfalle', 'aufbau', 'anweisung', 'taktiktafel', 'deckung', 'manndeckung', 'raumdeckung', 'gegenpressing', 'vorlage', 'stufen'],
+    keywords: ['taktik', 'tempo', 'pressing', 'abseitsfalle', 'aufbau', 'anweisung', 'taktiktafel', 'zeichen', 'zeichensprache', 'legende', 'laufweg', 'deckung', 'manndeckung', 'raumdeckung', 'gegenpressing', 'vorlage', 'speichern', 'laden', 'aufstellung in zahlen', 'energieverlust'],
     body: `## Die Taktik-Seite
-Unter **Aufstellung › Taktik** steht alles auf einen Blick:
-- **Vier Boxen:** oben die Tafel **In Ballbesitz** mit ihren Anweisungen (Grundausrichtung und Mit Ball, dazu Vorlagen und eigene Taktiken), unten die Tafel **Defensive** mit den Anweisungen gegen den Ball. Die Tafeln liegen quer – dein Tor links, Angriff nach rechts.
-- **Auf den Tafeln steht nur, was aus deinen Anweisungen folgt.** In Ballbesitz: die Angriffszonen (hell = dort laufen die meisten Angriffe; Mitte, Mitte und Flügel oder Flügel), der Aufbau (gestrichelte Kurzpasskette oder ein langer Ball in die Spitze), Flanken nur, wenn über außen gespielt wird (Bogen = hoch, Strich in den Rückraum = flach, gestrichelt = gemischt; bei *Eher Flügel*/*Flügel* läuft der Flankengeber bis zur Grundlinie), das Tempo als Pfeilspitzen, die Mentalität über die Lage und die Laufwege besonderer Rollen (offensiver Außenverteidiger hinterläuft, inverser/einrückender Flügel zieht nach innen, Konterstürmer startet in die Tiefe, Schattenstürmer/zweite Spitze stoßen in den Strafraum, Antreiber und freier Mann rücken auf). Defensive: Pressingzone und -höhe, Abwehrlinie (mit Fahnen bei Abseitsfalle), Deckung (Gegenspieler-Kreise bei Manndeckung, Blöcke bei Raumdeckung), Zweikampfhärte und was nach einem Ballverlust passiert (Gegenpressing: die Nächsten laufen zum Ball; Ordnen: die vorderen Spieler fallen zurück).
-- Ein Klick auf einen Spieler wählt seine **Rolle** (siehe *Rollen der Spieler*). Jede Anweisung ist eine Zeile mit festen **Stufen**; fährst du mit der Maus darüber, steht unten, was sie bringt und kostet. Der kleine Strich unter einer Stufe zeigt, was die Mannschaft **eingeübt** hat.
-- **Rechts** die *Eingespieltheit* (siehe eigener Artikel), die *Einschätzung des Trainerteams* und der *nächste Gegner* im direkten Vergleich mit deinen Einstellungen.
-- Die Stufen sind große Knöpfe; ansteigende Balken zeigen, wie stark eine Stufe ist (Einsatz, Tempo, Pressing, Abwehrlinie, Zweikampf), das kleine Feld bei *Breite* die Zone der Angriffe.
+Unter **Aufstellung › Taktik** steht alles auf einen Blick, in drei Spalten:
+- **Links** oben der große Umschalter **Mit Ball** (rot) / **Gegen den Ball** (dunkelblau) und darunter die Anweisungen der Mannschaft für diese Phase – je Anweisung eine Zeile mit Wahl-Boxen, die dunkle Box ist gewählt. Fährst du mit der Maus über eine Box, steht dort, was sie bringt und kostet. Blasse, gestrichelte Boxen lässt die Zeit oder deine Formation noch nicht zu; der Grund steht in der Einblendung. Gegen den Ball folgt der *Gegenspieler im Fokus*. Unten die Box **Aufstellung in Zahlen** (siehe unten).
+- **In der Mitte** das Spielfeld mit deiner Elf als Karten wie in der Aufstellung (darunter der Name der Rolle). Ein Klick wählt einen Spieler; der Rahmen seiner Karte zeigt in Grün, Gelb oder Rot, wie gut er auf die Position passt – wie beim Ziehen in der Aufstellung.
+- **Rechts** der gewählte Spieler mit den Reitern **Anweisungen** (Rolle und Einzelanweisungen, siehe *Rollen der Spieler* und *Einzelanweisungen für Spieler*) und **Harmonie** (seine Nachbarn, siehe *Harmonie zwischen Spielern*).
+
+Die **Formation** wählst du nur unter **Aufstellung › Aufstellung** (im Spiel im Wechsel-Bildschirm). Die Taktik-Seite zeigt sie, ändert sie aber nie – auch nicht beim Laden einer Taktik.
+
+### Zeichensprache auf dem Feld
+- **Weiß = Mannschaft.** Die weißen Zeichen folgen nur aus deinen Anweisungen, nicht aus der Formation – sie sehen in jedem System gleich aus. Mit Ball: drei **Angriffsbahnen** (linke Seitenlinie, Mitte, rechte Seitenlinie) – je breiter eine Bahn, desto mehr Angriffe laufen dort (*Breite*), die Zahl der Winkel darin zeigt das *Tempo*. Der **Aufbau**: kurze gestrichelte Pässe aus dem Torraum nach außen (kurz), ein langer gestrichelter Bogen nach vorn (lang) oder beides (gemischt). **Flanken** von den Flügelbahnen in den Strafraum, nur wenn über außen gespielt wird: gerade Linie = flach, Bogen = hoch, beides = gemischt. Gegen den Ball: die **Pressing-Linie** mit schraffierter Zone davor und kleinen Pfeilen („Pressing ab hier“), die **Abwehrlinie**, bei *Abseitsfalle* kleine Pfeile an der Linie; *Raumdeckung* als gestrichelte Felder zwischen den Linien, *Manndeckung* als Verbindung zu Gegenspieler-Punkten; der *Gegenspieler im Fokus* als Fadenkreuz mit Namen und einer Linie zu seinem Bewacher.
+- **Orange = gewählter Spieler**, aus seinen Einzelanweisungen bzw. den Vorgaben seiner Rolle: **durchgezogener Pfeil** = Laufweg (*Läufe in die Tiefe*: Normal kurz, Oft lang, Selten keiner), **gestrichelter Pfeil** = Pass (*Sicher*: kurz zu den Nachbarn, *Riskant*: lang in die Tiefe und auf den anderen Flügel), **Wellenlinie** = Dribbling (bei *Oft*), **Doppelpfeil** = Fernschuss (*Oft* kräftig, *Normal* dünner und kürzer, *Selten* keiner). Gegen den Ball: Pfeil nach vorn = *Anlaufen: Mehr*, Linie zu einem Punkt = er deckt seinen direkten Gegenspieler (*Deckung: Mann*). Außenspieler laufen die Linie entlang, zentrale Spieler durch die Mitte oder den Halbraum, Verteidiger kürzer – die Richtung folgt aus seinem Platz.
+- **Grün = Harmonie:** dünne Linien vom gewählten Spieler zu seinen Nachbarn, auf der Linie die Stufe (Blind, Gut, Okay, Fremd); **rot** bei Reibung.
+- Unten links erklärt eine Legende die gerade gezeigten Linien des Spielers, unten rechts steht, welche Farbe wofür steht.
+
+### Aufstellung in Zahlen
+Oben, was deine Elf mitbringt: **Passspiel**, **Energie** vor dem Spiel und **Tempo** im Durchschnitt. Unten, was deine Taktik daraus macht: wie **eingespielt** die Mannschaft ist, wie viel **Energie** die Feldspieler in 90 Minuten verlieren und ab welcher Minute der **Erste müde** wird (die Einblendung nennt ihn). Wie gut eine Taktik zu deinem Kader passt, zeigt die Seite bewusst nicht – das findest du im Spiel heraus.
 
 Die Taktik entscheidet, **auf welchem Weg** deine Elf angreift (Kombination durch die Mitte, Flanke, Steilpass, Dribbling, langer Ball, Konter) und verschiebt die **Einzelduelle** (siehe *So rechnet die Match-Engine*).
 
 ### Vorlagen und eigene Taktiken
-Oben in der Box *Anweisungen* lädst du eine **Vorlage** (Abwehrriegel, Konterfußball, Flügelspiel, Lang und hoch, Kontrollierte Offensive – später Raum und Falle, Pressingmaschine, Ballbesitz, Gegenpressing) oder eine eigene Taktik. **Speichern** legt die aktuellen Anweisungen, Rollen und Einzelanweisungen (siehe *Einzelanweisungen für Spieler*) unter einem Namen ab; der *Gegenspieler im Fokus* gehört nicht dazu, er gilt nur für ein Spiel (höchstens 12, gleicher Name überschreibt). Die Aufstellung gehört nicht dazu – sie hat ihr eigenes Speichern auf der Aufstellungsseite.
+Rechts oben auf der Seite: **Taktik speichern** legt die aktuellen Anweisungen, Rollen und Einzelanweisungen (siehe *Einzelanweisungen für Spieler*) unter einem Namen ab (höchstens 12, gleicher Name überschreibt); der *Gegenspieler im Fokus* gehört nicht dazu, er gilt nur für ein Spiel. **Taktik laden** zeigt deine eigenen Taktiken und die **Vorlagen** der Zeit (Ausgewogen, Abwehrriegel, Konterfußball, Flügelspiel, Lang und hoch, Kontrollierte Offensive – später Raum und Falle, Pressingmaschine, Ballbesitz, Gegenpressing). Rollen und Einzelanweisungen gehören zu einer Formation: Stammt eine gespeicherte Taktik aus einer anderen Formation, übernimmt das Laden nur die Anweisungen der Mannschaft. Die Aufstellung gehört nicht dazu – sie hat ihr eigenes Speichern auf der Aufstellungsseite.
 
 ### Passt die Taktik zum Kader?
 Keine Taktik ist für jede Mannschaft die beste – es kommt auf die **Spielertypen deiner Startelf** an. Die Match-Engine vergleicht dafür sechs Eigenschaften der Elf mit ihrem eigenen Durchschnitt (es zählt vor allem das Profil, eine Spitzenelf ist nicht überall „stark“):
@@ -1475,13 +1484,12 @@ Keine Taktik ist für jede Mannschaft die beste – es kommt auf die **Spielerty
 - **Dribbling**: Hohes Tempo und offensive Ausrichtung bringen mit guten Dribblern mehr gewonnene Eins-gegen-eins.
 - **Flanken** und **Lufthoheit**: Flügelspiel lohnt sich mit Flankengebern, hohe Flanken mit kopfballstarken Leuten vorne; ohne sie verpuffen die Flanken.
 
-### Einschätzung des Trainerteams
-Genaue Zahlen gibt es nicht – was am besten funktioniert, findest du durch **Ausprobieren**. Rechts schätzt dein Trainerteam ein, wie Anweisungen und Elf zusammenpassen: oben das Profil der Startelf in Worten, darunter je Bereich höchstens ein Hinweis – **Vorsicht** (eine Anweisung arbeitet gegen deine Leute), **Idee** (eine Stärke bleibt ungenutzt), **Gegner** (eine Schwäche des nächsten Gegners) und **Passt** (das stimmt schon). Bei jedem Hinweis stehen die Spieler, an denen es vor allem hängt. Ein starkes Trainerteam sieht bis zu fünf Dinge, ein schwaches nur zwei und ist sich unsicher.
+Genaue Zahlen dazu gibt es nicht – was am besten funktioniert, findest du durch **Ausprobieren**.
 
 ### Zwei Mentalitäten
 - **Mentalität mit Ball** (oben unter *Mit Ball*): Offensiv = mehr Angriffe, Dribblings und Steilpässe. Defensiv = weniger Risiko, weniger Angriffe, mehr lange Bälle. Konter = weniger Ballbesitz, aber viel mehr Gegenstöße nach Ballgewinn.
 - **Mentalität gegen den Ball** (unten unter *Gegen den Ball*): Defensiv = hinten stabiler, kaum Räume für Konter. Offensiv = nach vorn verteidigen, weniger stabil und offener für Konter. Ohne eigene Wahl richtet sie sich nach der Mentalität mit Ball (Konter = ausgewogen).
-- Vor jeder Anweisung zeigt ein **Balken von Rot nach Grün**, wie gut die Mannschaft sie eingeübt hat (siehe *Eingespieltheit*); beim Einsatz gibt es nichts einzuüben.
+- Wie gut die Mannschaft deine Anweisungen eingeübt hat, zeigt die Kachel *Eingespielt* (siehe *Eingespieltheit*); beim Einsatz gibt es nichts einzuüben.
 - **Einsatz (5 Stufen):** mehr gewonnene Zweikämpfe und Laufduelle in beide Richtungen, aber mehr Energieverbrauch, Frischeverlust, Karten und Verletzungen.
 
 ### Mit Ball
@@ -1499,7 +1507,7 @@ Genaue Zahlen gibt es nicht – was am besten funktioniert, findest du durch **A
 - **Ballverlust:** *Ordnen* oder *Gegenpressing* – sofortiges Nachsetzen stoppt gegnerische Konter früh, kostet aber Energie.
 
 ### Taktik im Wandel der Jahrzehnte
-Nicht alles gibt es von Anfang an, und manches schließt sich aus. Gesperrte Stufen tragen ein Schloss; unten steht der Grund.
+Nicht alles gibt es von Anfang an, und manches schließt sich aus. Gesperrte Wahl-Boxen sind blass und gestrichelt; die Einblendung nennt den Grund. Gegenpressing erscheint erst, wenn es die Zeit kennt.
 | Was | Wann |
 | --- | --- |
 | Raumdeckung | ab 1981, nie mit Libero; wirkt in den ersten Jahren schwächer, voll ab Mitte der 90er |
@@ -1512,11 +1520,10 @@ Nicht alles gibt es von Anfang an, und manches schließt sich aus. Gesperrte Stu
 | Abwehrlinie „sehr hoch“ | nur mit Raumdeckung |
 | Abseitsfalle | mit Libero etwas schwächer – der freie Mann steht hinter der Linie |
 
-Dazu kommen die Regeln der Zeit, die schon immer im Spiel waren: bis 1990 ist gleiche Höhe Abseits (Steilpässe laufen öfter ins Abseits), ab 1992 gilt die Rückpassregel, ab 2005 wird passives Abseits nicht mehr gepfiffen. Den Stand der laufenden Saison zeigt der Kasten **Taktik der Zeit** unten in der Box *Anweisungen*.
-
+Dazu kommen die Regeln der Zeit, die schon immer im Spiel waren: bis 1990 ist gleiche Höhe Abseits (Steilpässe laufen öfter ins Abseits), ab 1992 gilt die Rückpassregel, ab 2005 wird passives Abseits nicht mehr gepfiffen. 
 Die **KI-Trainer** gehen denselben Weg: Manndeckung mit Libero in den 70ern, die ersten Vorreiter der Raumdeckung in den 80ern, ab Mitte der 90er überall Raumdeckung, Gegenpressing ab 2008 vor allem bei offensiven Trainern. Sie spielen außerdem nach ihrem Kader (viele gute Flankengeber → mehr über die Flügel).
 
-Im Textmodus kannst du während des Spiels die **Ausrichtung** und die wichtigsten Anweisungen in denselben Stufen ändern und **Zurufe** geben (siehe *Textmodus*). Ungewohnte Anweisungen kosten auch dort sofort Eingespieltheit.
+Im Textmodus kannst du während des Spiels im Wechsel-Bildschirm unter **Taktik öffnen** mit denselben Wahl-Boxen die **Ausrichtung**, die wichtigsten Anweisungen und den **Gegenspieler im Fokus** ändern, unter **Einzelne Spieler** auch Rolle und Einzelanweisungen – nur für dieses Spiel –, und **Zurufe** geben (siehe *Textmodus*). Ungewohnte Anweisungen kosten auch dort sofort Eingespieltheit.
 
 *Messung für Entwickler:* \`MODE=tactics node scripts/matchbench.mjs\` (Tabelle Einstellung → Wirkung), \`npm run test:tactics\`.`,
   },
@@ -1526,7 +1533,7 @@ Im Textmodus kannst du während des Spiels die **Ausrichtung** und die wichtigst
     title: 'Rollen der Spieler',
     keywords: ['rolle', 'rollen', 'manndecker', 'vorstopper', 'spielmacher', 'libero', 'ausputzer', 'abräumer', 'wandspieler', 'außenverteidiger', 'taktiktafel', 'mitspielender torwart', 'inverser flügel'],
     body: `## Wie ein Spieler seine Position spielt
-Eine **Position** sagt, wo ein Spieler steht – die **Rolle**, was er dort tut. Auf der Taktiktafel (**Aufstellung › Taktik**) klickst du einen Spieler an und wählst seine Rolle. Jede Position hat eine **Grundrolle** ohne besondere Wirkung und ein bis drei Spezialrollen. Die Rolle hängt am Platz der Formation: Wechselst du den Spieler, übernimmt der Neue die Rolle des Platzes.
+Eine **Position** sagt, wo ein Spieler steht – die **Rolle**, was er dort tut. Auf der Taktik-Seite (**Aufstellung › Taktik**) klickst du einen Spieler auf dem Feld an und wählst rechts unter *Anweisungen* seine Rolle; das „i“ an jeder Rolle erklärt sie. Jede Position hat eine **Grundrolle** ohne besondere Wirkung und ein bis drei Spezialrollen. Die Rolle hängt am Platz der Formation: Wechselst du den Spieler, übernimmt der Neue die Rolle des Platzes.
 
 ### Was eine Rolle bewirkt
 - **Wer woran beteiligt ist.** Über einen *Spielmacher* laufen deutlich mehr Pässe – seine Passstärke prägt dann fast jeden Angriff. Ein *Offensiver Außenverteidiger* flankt etwa doppelt so oft wie ein defensiver. Ein *Wandspieler* geht in jedes Luftduell, ein *Strafraumstürmer* kommt öfter zum Abschluss.
@@ -1534,7 +1541,7 @@ Eine **Position** sagt, wo ein Spieler steht – die **Rolle**, was er dort tut.
 - **Energie.** Laufintensive Rollen (Antreiber, Offensiver Außenverteidiger) verbrauchen mehr Energie.
 
 ### Passt die Rolle zum Spieler?
-Die fünf Kästchen in der Rollenwahl zeigen die **Eignung**: Sie vergleicht die Schlüsselattribute der Rolle mit der Stärke des Spielers auf der Position. Ein Spezialist in seiner Rolle spielt bis zu 2,5 % besser, eine Fehlbesetzung bis zu 4 % schlechter. Die Grundrolle ist immer neutral.
+Die Match-Engine vergleicht die Schlüsselattribute der Rolle mit der Stärke des Spielers auf der Position: Ein Spezialist in seiner Rolle spielt bis zu 2,5 % besser, eine Fehlbesetzung bis zu 4 % schlechter. Die Grundrolle ist immer neutral. Eine Einschätzung zeigt die Taktik-Seite bewusst nicht – das „i“ an jeder Rolle erklärt, was sie verlangt; den Rest findest du durch Ausprobieren heraus.
 
 ### Die Rollen
 | Position | Rollen |
@@ -1655,7 +1662,7 @@ Den vollen Ticker behält der Spielstand für die **letzten zehn eigenen Spiele*
 ## Wechsel und Taktik: der Wechsel-Bildschirm
 Wechsel, Umstellungen und Ansprachen laufen über einen eigenen Bildschirm. Er öffnet sich über **Wechsel / Taktik** (oben rechts) bzw. die Knöpfe **Aufstellung, Taktik, Individuelle Anweisungen**, zur **Halbzeit** und wenn eine Option das Spiel anhält. Das Spiel steht so lange still; alles ist ein Entwurf und gilt erst mit **Bestätigen** (Abbrechen verwirft ihn).
 - **Aufstellung:** links die Spielerliste (Startelf und Bank mit Note, Stärke auf der Position, Fitness, Energie, Form, Moral und Potenzial-Einschätzung der Scouts), rechts das **Spielsystem** mit Formationswahl und dem Feld mit Gesichtern und „Position | Stärke“, die Bank daneben. Wechseln oder Positionen tauschen: zwei Spieler nacheinander anklicken (Liste oder Feld, auf dem Feld auch am Kopf) oder per **Ziehen & Ablegen** – zwischen Liste, Feld und Bank in jeder Richtung (Escape bricht ab). Ein Bankspieler auf einem Platz bedeutet eine Einwechslung; umgekehrt kommt ein Feldspieler nur per Wechsel auf die Bank – zieh ihn direkt auf den Bankspieler, der für ihn kommt (grün „rein“, der Ausgewechselte rot „raus“). Eine neue Formation verteilt deine Elf nach Eignung auf die Positionen. **Mannschaftsstärke** und **verbleibende Wechsel** rechnen sofort mit. Wechsel je nach Epoche: **2** (bis 1994), **3** (ab 1995), **5** (ab 2020).
-- **Taktik öffnen:** Ausrichtung sowie Tempo, Breite, Pressing, Abwehrlinie, Einsatz und Aufbauspiel **nur für dieses Spiel** – deine gespeicherte Taktik bleibt unverändert.
+- **Taktik öffnen:** dieselben Wahl-Boxen wie auf der Taktik-Seite, **nur für dieses Spiel** – deine gespeicherte Taktik bleibt unverändert. Reiter **Mannschaft**: Ausrichtung, Einsatz, Aufbau, Tempo, Breite, Pressing, Abwehrlinie und der **Gegenspieler im Fokus** (aus den Gegnern auf dem Platz). Reiter **Einzelne Spieler**: Spieler wählen, dann Rolle und Einzelanweisungen.
 - **Halbzeitansprache** (nur in der Pause): Loben, ruhig analysieren oder Kabinenpredigt, daneben die Statistik zur Pause. Lob hilft bei Führung, eine Predigt bei Rückstand; falscher Ton kann schaden. Die Wirkung in Prozent steht im Artikel *Seitenlinie*.
 - **Spielergespräche:** ein kurzes Wort an einzelne Spieler, einmal je Halbzeit. **Loben** stärkt Spieler, die gut spielen; **Mehr fordern** weckt schwache, kränkt aber starke; **Beruhigen** hilft Verwarnten und Nervösen. Die Wirkung ist klein (rund ±1–2 % Tagesleistung).
 

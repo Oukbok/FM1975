@@ -24,6 +24,9 @@ export const PLAYER_INSTR_WIKI: WikiArticle = {
   keywords: ['einzelanweisung', 'anweisung', 'spieler', 'passspiel', 'dribbling', 'schüsse', 'fernschüsse', 'fernschuss', 'distanzschuss', 'läufe', 'tiefe', 'position', 'anlaufen', 'zweikampf', 'deckung', 'manndeckung', 'riskant', 'frei'],
   body: `Jeder Spieler deiner Startelf kann eigene Anweisungen bekommen. Sie hängen am **Platz in der Formation**, nicht am Spieler: Wer auf dem Platz steht, führt sie aus – auch ein Einwechselspieler.
 
+## So stellst du sie ein
+Auf der Taktik-Seite klickst du einen Spieler auf dem Feld an; rechts unter **Anweisungen** stehen seine Rolle und darunter nur die Anweisungen, die für seine Position Sinn ergeben. Ein kleines oranges Eck markiert die Vorgabe seiner Rolle, **Zurücksetzen** stellt alles auf diese Vorgaben zurück. Auf dem Feld zeigen orange Linien, was er tut (siehe *Taktik-Anweisungen & ihre Wirkung*, Abschnitt Zeichensprache). Im laufenden Spiel änderst du sie im Wechsel-Bildschirm unter **Taktik öffnen › Einzelne Spieler** – nur für dieses Spiel.
+
 ## Grundsätze
 - **Normal heißt: nichts ändert sich.** Ohne Anweisung spielt der Spieler genau wie bisher.
 - **Jede Wahl hat einen Nutzen und einen Preis.** Was sich lohnt, hängt von den Fähigkeiten des Spielers ab.
@@ -64,7 +67,7 @@ Für den Torwart gibt es nur zwei Anweisungen:
 Diese Rollen bringen eine Anweisung mit: ${roleRows}. Wählst du die Rolle, steht die Anweisung schon so. Du kannst sie jederzeit ändern.
 
 ## Energie
-*Mehr anlaufen*, *Läufe in die Tiefe: oft*, *Position: frei*, *Dribbling: oft* und *Deckung: Mann* kosten Energie. *Weniger anlaufen* und *Position: halten* sparen Energie. Die Kacheln auf der Taktik-Seite rechnen das mit: **Energieverlust** über neunzig Minuten und **Erste müde ab** zeigen, was deine Anweisungen kosten.
+*Mehr anlaufen*, *Läufe in die Tiefe: oft*, *Position: frei*, *Dribbling: oft* und *Deckung: Mann* kosten Energie. *Weniger anlaufen* und *Position: halten* sparen Energie. Die Kacheln *Aufstellung in Zahlen* links auf der Taktik-Seite rechnen das mit: **Energieverlust** über neunzig Minuten und **Erste müde ab** zeigen, was deine Anweisungen kosten.
 
 ## Andere Vereine
 Die Trainer der anderen Vereine geben Einzelanweisungen nur über die Rollen ihrer Spieler.
@@ -81,7 +84,8 @@ export const OPP_FOCUS_WIKI: WikiArticle = {
   body: `${OPP_FOCUS.about}
 
 ## So geht es
-- Wähle unter **Gegen den Ball** einen Feldspieler des **kommenden Gegners**. Den Torwart kannst du nicht wählen.
+- Schalte links auf der Taktik-Seite auf **Gegen den Ball** und wähle unten einen Feldspieler des **kommenden Gegners** (zuerst seine voraussichtliche Elf). Den Torwart kannst du nicht wählen. Auf dem Feld erscheint er als weißes Fadenkreuz mit Namen und einer Linie zu deinem Bewacher.
+- Im laufenden Spiel geht das auch im Wechsel-Bildschirm unter **Taktik öffnen** – dann mit den Gegnern auf dem Platz und nur für dieses Spiel.
 - Wähle die Art: ${OPP_FOCUS.modes.map((m) => `**${m.label}**`).join(', ')}.
 - Dein **Bewacher** wird automatisch bestimmt: der eigene Spieler, der dem Gegenspieler nach Position am nächsten steht. Gegen einen Mittelstürmer ist das ein Innenverteidiger, gegen einen Rechtsaußen dein Linksverteidiger, gegen einen Spielmacher dein defensiver Mittelfeldspieler. Stehen mehrere zur Wahl, nimmt die Mannschaft den besseren Manndecker.
 - Der Fokus gilt **für ein Spiel**. Danach ist er gelöscht. Steht der Spieler nicht im Kader des nächsten Gegners oder spielt er nicht, passiert nichts.

@@ -13,7 +13,8 @@ import type { Mentality, MPlayer, PlayerTalk, Side, TeamTalk } from '../../../en
 import type { Tactics } from '../../../types';
 import { grade } from '../../../engine/match/finish';
 
-export type TacticPatch = Partial<Pick<Tactics, 'tempo' | 'pressing' | 'widthFocus' | 'defensiveLine' | 'effort' | 'buildup'>>;
+/** Taktik nur für dieses Spiel: Anweisungen der Mannschaft, Rollen, Einzelanweisungen, Gegenspieler im Fokus. */
+export type TacticPatch = Partial<Pick<Tactics, 'tempo' | 'pressing' | 'widthFocus' | 'defensiveLine' | 'effort' | 'buildup' | 'roles' | 'playerInstr' | 'oppFocus'>>;
 
 export interface Draft {
   formation: string;

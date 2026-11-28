@@ -1,283 +1,303 @@
 /* =============================================================================
    TAKTIK-SEITE (Aufstellung › Taktik; components/TacticsView.tsx + tactics/)
-   Präfixe: .tx-page Raster · .txb Taktiktafel · .txr Rollenwahl · .txi Anweisungen
-            .txp Vorlagen/Speichern · .txc Eingespieltheit · .txh Einschätzung · .txo Gegner
-   Aufbau: links die Tafel (zeigt, was die Anweisungen bedeuten), Mitte alle
-   Anweisungen in einer Spalte, rechts Eingespieltheit, Wirkung, Gegner.
-   Farben nur über Tokens (Tafel: --board-*, --chalk-rgb in 00-base.css).
+   Aufbau nach der mit Pascal abgestimmten Vorlage: Kopf mit „Taktik speichern /
+   laden“, darunter drei Spalten – links Mannschaft (Umschalter Mit Ball / Gegen den
+   Ball, Anweisungen, „Aufstellung in Zahlen“), Mitte Spielfeld mit Karten und
+   Einzeichnungen, rechts der gewählte Spieler (Reiter Anweisungen / Harmonie).
+   Präfix .tax-…: -head Kopf · -row/-opts/-opt Wahl-Boxen (auch im Wechsel-Bildschirm)
+   · -phase Umschalter · -focus Gegenspieler · -tile Kennzahlen · -pitch/-svg/-ln
+   Feld und Zeichnungen · -legend · -htag Harmonie-Stufe · -ph/-tabs/-pi/-hm Spieler.
+   Keine Pillen (Wunsch Pascal): alles Rechtecke mit kleinem Radius (--tax-r).
+   Farben nur über Tokens; Zeichensprache --tac-… und --hm-… in 00-base.css.
+   Kleine Bildschirme: Block [data-ui] am Ende (33-compact.css hebt die Schrift an).
    ========================================================================== */
-.dpage.tx-page { grid-template-columns: 34% 30% 26%; }
-/* Vier Boxen (Wunsch Pascal): oben In Ballbesitz (Tafel | Anweisungen), unten Defensive (Tafel | Anweisungen). */
-.tx-page > .tx-ball-board { grid-column: 1; grid-row: 1; }
-.tx-page > .tx-ball-instr { grid-column: 2; grid-row: 1; }
-.tx-page > .tx-def-board { grid-column: 1; grid-row: 2; }
-.tx-page > .tx-def-instr { grid-column: 2; grid-row: 2; }
-.tx-page > .tx-side { grid-column: 3; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 28px; min-height: 0; min-width: 0; }
-.tx-side > .dbox { flex: 0 0 auto; min-height: 0; }
-.tx-side > .tx-coh-box { height: 272px; }
-.tx-side > .tx-opp-box { height: 352px; }
-.tx-side > .tx-eff-box { flex: 1 1 0; }
-.tx-side .dbox-body { overflow: hidden; }
-.tx-board-box .dbox-body, .tx-instr-box .dbox-body { overflow: hidden; }
-.tx-board-box .dbox-body.flush { margin-top: -1px; }
-.tx-headr { display: inline-flex; align-items: center; gap: 12px; }
-.tx-headr > .tx-form { font-family: var(--font-ui); font-size: 16px; font-weight: 600; opacity: .85; white-space: nowrap; }
-/* Umschalter im dunklen Box-Kopf: helle Schrift, gewählte Ansicht hell hinterlegt */
-.tx-headr .seg3 { background: rgba(var(--chalk-rgb), .12); border-color: rgba(var(--chalk-rgb), .22); }
-.tx-headr .seg3 > button { color: rgba(var(--chalk-rgb), .82); background: none; border-color: transparent; box-shadow: none; }
-.tx-headr .seg3 > button:hover:not(.on) { color: rgb(var(--chalk-rgb)); background: rgba(var(--chalk-rgb), .1); }
-.tx-headr .seg3 > button.on { background: rgb(var(--chalk-rgb)); color: var(--navy, var(--bg)); }
-
-/* ---- Taktiktafel ----------------------------------------------------------- */
-.txb {
-  --lu-grass-a: var(--board-a); --lu-grass-b: var(--board-b); --lu-line: rgba(var(--chalk-rgb), .5);
-  position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--board-a); isolation: isolate;
+.tax-page {
+  --tax-r: 5px; --tax-gap: 16px; --tax-on-bg: var(--navy); --tax-on-ink: var(--navy-ink);
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0 2.5% 30px; font-family: var(--font-ui);
 }
-.txb-draw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.txb-cap { font-family: var(--font-display); font-size: 16.5px; letter-spacing: .7px; text-transform: uppercase; fill: rgba(var(--chalk-rgb), .78); }
-.txb-press { fill: rgba(var(--chalk-rgb), .075); }
-.txb-pressline { stroke: rgba(var(--chalk-rgb), .55); stroke-width: 1.5; stroke-dasharray: 3 7; }
-.txb-band { fill: rgba(var(--chalk-rgb), .07); stroke: rgba(var(--chalk-rgb), .26); stroke-width: 1; }
-.txb-opp { fill: none; stroke: rgba(var(--chalk-rgb), .55); stroke-width: 1.6; stroke-dasharray: 4 4; }
-.txb-defline { stroke: rgba(var(--chalk-rgb), .85); stroke-width: 2; stroke-dasharray: 12 7; }
-.txb-defline.trap { stroke-dasharray: none; stroke-width: 2.6; }
-.txb-flag { fill: rgba(var(--chalk-rgb), .9); stroke: rgba(var(--chalk-rgb), .9); stroke-width: 1.6; stroke-linejoin: round; }
-.txb-arrow { fill: none; stroke: rgba(var(--chalk-rgb), .82); stroke-width: 2; stroke-linecap: round; }
-.txb-arrow.short { stroke-dasharray: 2 7; stroke-width: 2.4; }
-.txb-arrow.long { stroke-width: 2.6; }
-.txb-head { fill: rgba(var(--chalk-rgb), .9); }
-.txb-tempo path { fill: none; stroke: rgba(var(--chalk-rgb), .22); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.txb-tempo path.on { stroke: rgba(var(--chalk-rgb), .9); }
 
-.txb-mag {
-  position: absolute; transform: translate(-50%, -27px); width: 133px; padding: 0; border: 0; background: none; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; gap: 2px; color: rgb(var(--chalk-rgb)); font-family: var(--font-ui);
-  transition: left .5s cubic-bezier(.3, .7, .2, 1), top .5s cubic-bezier(.3, .7, .2, 1); z-index: 2;
+/* ---- Kopf (liegt im oberen Seitenrand wie das dritte Menü: 8 + 42 + 14 = 64 px) ---- */
+.tax-head { position: relative; z-index: 6; flex: none; height: 42px; margin: 8px 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.tax-head-l { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; }
+.tax-head-k, .tax-head-s { font-size: 14px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); }
+.tax-head-v { font-family: var(--font-display); font-size: 24px; letter-spacing: .6px; text-transform: uppercase; color: var(--text); }
+.tax-head-s { margin-left: 26px; }
+.tax-sl { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tax-sl-note { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; color: var(--text-2); margin-right: 6px; }
+.tax-sl-btn { gap: 9px; padding: 0 18px; font-weight: 600; white-space: nowrap; }
+.tax-sl-btn.on { background: var(--tax-on-bg); border-color: var(--tax-on-bg); color: var(--tax-on-ink); }
+
+/* Fenster „Speichern“ / „Laden“: feste Größe, Liste scrollt innen */
+.tax-pop {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 500px; height: 540px; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 10px; padding: 16px 18px;
+  background: var(--pop-bg); border: 1px solid var(--pop-border); border-radius: var(--radius); box-shadow: var(--shadow);
 }
-.txb-disc {
-  width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--accent); color: var(--accent-ink); font-family: var(--font-display); font-size: 20.5px; font-weight: 600; letter-spacing: .3px;
-  box-shadow: 0 3px 0 rgba(var(--board-shade-rgb), .55), 0 7.5px 18px rgba(var(--board-shade-rgb), .5), inset 0 2px 0 rgba(var(--chalk-rgb), .28);
-  transition: transform .15s, box-shadow .15s;
+.tax-pop-h { flex: none; font-family: var(--font-display); font-size: 22px; letter-spacing: .6px; text-transform: uppercase; color: var(--text); }
+.tax-pop-new { flex: none; display: flex; gap: 8px; }
+.tax-pop-new input { flex: 1 1 auto; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--btn-border); border-radius: var(--tax-r); background: var(--elevated); color: var(--text); font: inherit; font-size: 16px; }
+.tax-pop-new input:focus { outline: none; border-color: var(--focus-ring); }
+.tax-pop-hint { flex: none; height: 62px; overflow: hidden; font-size: 14.5px; line-height: 1.35; color: var(--text-3); }
+.tax-pop-sec { flex: none; display: flex; justify-content: space-between; padding: 6px 0 2px; font-size: 13.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); border-bottom: 1px solid var(--border-soft); }
+.tax-pop-sec > span { font-weight: 600; letter-spacing: 0; text-transform: none; }
+.tax-pop-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.tax-pop-item { flex: none; display: flex; gap: 4px; }
+.tax-pop-pick {
+  flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 10px; text-align: left;
+  background: transparent; border: 1px solid transparent; border-radius: var(--tax-r); color: var(--text);
 }
-.txb-mag.g-gk .txb-disc { background: rgb(var(--chalk-rgb)); color: var(--board-a); }
-.txb-name { font-size: 17.5px; font-weight: 600; line-height: 1.15; max-width: 133px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(var(--board-shade-rgb), .9); }
-.txb-role { font-size: 14.5px; line-height: 1.1; color: rgba(var(--chalk-rgb), .66); max-width: 133px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.txb-mag.special .txb-role { color: rgb(var(--chalk-rgb)); font-weight: 600; }
-.txb-mag.special .txb-disc { outline: 2px solid rgba(var(--chalk-rgb), .9); outline-offset: 2px; }
-.txb-mag:hover .txb-disc, .txb-mag:focus-visible .txb-disc { transform: translateY(-2px); }
-.txb-mag:focus-visible { outline: none; }
-.txb-mag:hover, .txb-mag:active, .txb-mag:focus { background: none; border: 0; } /* kein heller Knopf-Hintergrund beim Zeigen (Wunsch Pascal) */
-/* Globales button:active (translateY 1px) würde die Zentrierung überschreiben: der Magnet sprang beim
-   Drücken um eine halbe Breite weg und der Klick landete daneben (Rollenwahl ging nicht auf). */
-.txb-mag:active { transform: translate(-50%, -26px); }
-.txb-mag:focus-visible .txb-disc, .txb-mag.sel .txb-disc { box-shadow: 0 0 0 3px rgb(var(--chalk-rgb)), 0 7.5px 20.5px rgba(var(--board-shade-rgb), .6); }
-.txb-mag.sel { z-index: 4; }
-@media (prefers-reduced-motion: reduce) { .txb-mag, .txb-disc { transition: none; } }
+.tax-pop-list > .tax-pop-pick { flex: none; }
+.tax-pop-pick:hover, .tax-pop-pick:focus-visible { background: var(--pop-hover); border-color: var(--border-soft); outline: none; }
+.tax-pop-pick.cur { border-color: var(--border); }
+.tax-pop-pick > b { font-size: 16.5px; font-weight: 700; }
+.tax-pop-pick > span { font-size: 14px; line-height: 1.3; color: var(--text-3); }
+.tax-pop-del { flex: none; width: 40px; padding: 0; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid transparent; border-radius: var(--tax-r); color: var(--text-3); }
+.tax-pop-del:hover, .tax-pop-del:focus-visible { color: var(--neg); border-color: var(--border-soft); background: var(--pop-hover); outline: none; }
+.tax-pop-empty { padding: 10px; font-size: 15px; color: var(--text-3); }
 
-/* ---- Rollenwahl ------------------------------------------------------------ */
-.txr {
-  position: absolute; z-index: 6; display: flex; flex-direction: column; overflow: hidden;
-  background: var(--pop-bg, var(--panel)); color: var(--text); border: 1px solid var(--border); border-radius: 10px;
-  box-shadow: 0 23px 51px rgba(var(--board-shade-rgb), .55); font-family: var(--font-ui);
+/* ---- Spalten ---------------------------------------------------------------- */
+.tax-cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 27fr) minmax(0, 42fr) minmax(0, 29fr); column-gap: 28px; }
+.tax-left { display: flex; flex-direction: column; gap: var(--tax-gap); min-width: 0; min-height: 0; }
+.tax-box { box-sizing: border-box; min-width: 0; min-height: 0; padding: 16px 18px; }
+.tax-box-h { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 23px; letter-spacing: .6px; text-transform: uppercase; color: var(--text); line-height: 1; }
+
+/* ---- Wahl-Boxen (gemeinsam: Mannschaft, Spieler, Fokus, Wechsel-Bildschirm) ---- */
+.tax-row { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.tax-row-l { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: var(--text); line-height: 1.15; white-space: nowrap; }
+.tax-row-pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px; }
+.tax-opts { display: grid; gap: 5px; }
+.tax-opt {
+  position: relative; box-sizing: border-box; min-width: 0; min-height: 40px; padding: 2px 4px; display: flex; align-items: center; justify-content: center;
+  background: var(--btn-bg); border: 1px solid var(--btn-border); border-radius: var(--tax-r); color: var(--btn-text);
+  font-family: var(--font-ui); font-size: 16px; font-weight: 500; line-height: 1.05; letter-spacing: -0.1px; text-align: center; cursor: pointer;
+  transition: background .12s, border-color .12s;
 }
-.txr-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 11.5px 10px 11.5px 18px; background: var(--navy, var(--panel-2)); color: rgb(var(--chalk-rgb)); }
-.txr-head b { font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; }
-.txr-head i { font-style: normal; font-size: 16.5px; margin-left: 10px; opacity: .75; }
-.txr-x { width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 5px; }
-.txr-x:hover { background: rgba(var(--chalk-rgb), .14); }
-.txr-list { flex: 0 0 auto; padding: 5px 0; }
-.txr-row { width: 100%; height: 49px; display: flex; align-items: center; gap: 13px; padding: 0 18px; border: 0; background: none; color: var(--text); font: inherit; font-size: 19px; text-align: left; cursor: pointer; }
-.txr-row:hover, .txr-row:focus-visible { background: var(--rl-hover, rgba(var(--ink-rgb), .05)); outline: none; }
-.txr-row.on { font-weight: 700; }
-.txr-row.locked { color: var(--text-4, var(--text-3)); cursor: not-allowed; }
-.txr-dot { flex: 0 0 18px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--text-3); }
-.txr-row.on .txr-dot { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 0 44%, transparent 48%); }
-.txr-label { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.txr-tag { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; font-size: 15.5px; color: var(--text-3); white-space: nowrap; }
-.txr-stars { flex: 0 0 auto; display: inline-flex; gap: 3px; }
-.txr-stars i { width: 11.5px; height: 11.5px; border-radius: 2px; background: rgba(var(--ink-rgb), .13); }
-.txr-stars i.on { background: var(--text-2); }
-.txr-text { flex: 1 1 auto; min-height: 0; padding: 13px 18px 15.5px; border-top: 1px solid var(--border-soft); overflow: hidden; }
-.txr-text b { display: block; font-size: 16.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--text-3); margin-bottom: 3px; }
-.txr-text p { margin: 0; font-size: 18px; line-height: 1.38; color: var(--text-2); }
+.tax-opt:active { transform: none; }
+.tax-opt-t { min-width: 0; text-wrap: balance; }
+.tax-opt:hover:not(.on):not(.locked) { background: var(--btn-bg-hover); border-color: var(--btn-border-hover); }
+.tax-opt:focus-visible, .tax-role-b:focus-visible, .tax-phase-b:focus-visible, .tax-tab:focus-visible, .tax-slot:focus-visible .lu-card { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.tax-opt.on { background: var(--tax-on-bg); border-color: var(--tax-on-bg); color: var(--tax-on-ink); font-weight: 700; cursor: default; }
+.tax-opt.locked { opacity: .42; border-style: dashed; cursor: not-allowed; }
+/* Vorgabe der Rolle: kleine Ecke oben rechts */
+.tax-opt.preset::after { content: ''; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 2px; background: var(--tac-player); }
+/* Einblendung mit Umbruch (StatusTip ist einzeilig) */
+.st-tip.tax-tip { flex-direction: column; align-items: flex-start; gap: 4px; width: 330px; white-space: normal; padding: 9px 12px; font-size: 14px; line-height: 1.35; }
+.st-tip.tax-tip > b { font-size: 14.5px; }
+.tax-tip-note { color: var(--text-3); }
+.tax-tip-lock { color: var(--neg); font-weight: 600; }
 
-/* ---- Anweisungen ------------------------------------------------------------ */
-.txi { height: 100%; display: flex; flex-direction: column; min-height: 0; }
-.txi-rows { flex: 1 1 auto; min-height: 0; padding: 2px 20.5px 0; display: flex; flex-direction: column; }
-.txi-sec { display: flex; flex-direction: column; }
-.txi-h { margin: 15.5px 0 3px; height: 26px; display: flex; align-items: center; gap: 15.5px; font-family: var(--font-display); font-size: 19px; font-weight: 500; letter-spacing: .9px; text-transform: uppercase; color: var(--text-3); }
-.txi-h::after { content: ''; flex: 1 1 auto; height: 1px; background: var(--border-soft); }
-.txi-row { display: grid; grid-template-columns: 143px minmax(0, 1fr); align-items: center; gap: 15.5px; height: 59px; }
-.txi-label { font-size: 20px; font-weight: 600; color: var(--text); white-space: nowrap; }
-.txi-steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 46px; background: var(--seg-bg); border: 1px solid var(--border); border-radius: 7.5px; padding: 2px; gap: 2px; }
-.txi-step {
-  position: relative; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 5px;
-  border: 1px solid transparent; border-radius: 5px; background: none; color: var(--text-2); font-family: var(--font-ui); font-size: 17.5px; font-weight: 500; cursor: pointer;
-  transition: background .12s, color .12s;
+/* ---- Links oben: Umschalter + Anweisungen der Mannschaft ----------------------- */
+.tax-team { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; overflow: hidden; }
+.tax-phase { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tax-phase-b {
+  height: 62px; padding: 0 8px; display: flex; align-items: center; justify-content: center; gap: 12px;
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: var(--radius); color: var(--text-3);
+  font-family: var(--font-display); font-size: 25px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; cursor: pointer;
 }
-.txi-step > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.txi-step:hover:not(.on):not(.locked) { background: rgba(var(--ink-rgb), .07); color: var(--text); }
-.txi-step:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 1px; }
-.txi-step.on { background: var(--btn-on-bg); border-color: var(--btn-on-border, transparent); color: var(--btn-on-text); font-weight: 700; box-shadow: var(--btn-on-shadow, none); }
-.txi-step.locked { color: var(--btn-off-text, var(--text-4)); opacity: .62; cursor: not-allowed; }
-.txi-step.locked svg { flex: 0 0 auto; opacity: .8; }
-/* Eingeübt: kleiner Punkt unter der Stufe, die die Mannschaft beherrscht */
-.txi-foot { flex: 0 0 156px; height: 156px; margin-top: 7.5px; padding: 14px 20.5px 0; border-top: 1px solid var(--border); background: rgba(var(--ink-rgb), .025); overflow: hidden; }
-.txi-foot-h { display: flex; align-items: baseline; gap: 13px; margin-bottom: 5px; }
-.txi-foot-h b { font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--text); }
-.txi-foot-h span { font-size: 18px; color: var(--text-3); }
-.txi-foot p { margin: 0; font-size: 18.5px; line-height: 1.36; color: var(--text-2); }
-.txi-foot p.txi-foot-note { margin-top: 3px; font-size: 17.5px; color: var(--text-3); }
-.txi-era { margin: 0; padding: 0; list-style: none; font-size: 18px; line-height: 1.34; color: var(--text-2); }
-.txi-era li { position: relative; padding-left: 16.5px; }
-.txi-era li::before { content: ''; position: absolute; left: 1px; top: .56em; width: 6.5px; height: 6.5px; border-radius: 50%; background: var(--text-3); }
-.txi-era li.next { color: var(--text-3); }
-.txi-era li.next::before { background: none; border: 1px solid var(--text-3); }
+.tax-phase-b:active { transform: none; }
+.tax-phase-b:hover:not(.on) { color: var(--text); border-color: var(--border); }
+.tax-phase-b.on { cursor: default; }
+.tax-phase-b.ball.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tax-phase-b.gegen.on { background: var(--navy); border-color: var(--navy); color: var(--navy-ink); }
+.tax-focus { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border-soft); }
+.tax-focus-sel.sel3 { width: 100%; height: 46px; min-height: 46px; border-radius: var(--tax-r); }
+.tax-focus-none { min-height: 46px; display: flex; align-items: center; font-size: 15px; color: var(--text-3); }
+.tax-fo { display: flex; align-items: center; gap: 9px; min-width: 0; width: 100%; }
+.tax-fo > b { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 16px; font-weight: 700; text-align: left; }
+.tax-fo-ov { flex: none; min-width: 30px; padding: 1px 5px; border-radius: 4px; background: var(--tax-on-bg, var(--navy)); color: var(--tax-on-ink, var(--navy-ink)); font-size: 14px; font-weight: 800; text-align: center; }
+.tax-fo > .fthumb { flex: none; }
 
-/* ---- Vorlagen / Speichern ---------------------------------------------------- */
-.txp { position: relative; display: inline-flex; align-items: center; gap: 10px; }
-.txp-pop {
-  position: absolute; right: 0; top: calc(100% + 10px); z-index: 30; width: 410px; height: 374px; display: flex; flex-direction: column;
-  background: var(--pop-bg, var(--panel)); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 15.5px;
-  box-shadow: 0 23px 51px rgba(var(--shade-rgb), .28); font-family: var(--font-ui); text-transform: none; letter-spacing: 0; font-weight: 400; white-space: normal; text-align: left;
+/* ---- Links unten: Aufstellung in Zahlen (nur so hoch wie der Inhalt) -------------- */
+.tax-facts { flex: none; display: flex; flex-direction: column; gap: 9px; padding-top: 14px; }
+.tax-facts-sec { display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; line-height: 1; }
+.tax-facts-sec::before, .tax-facts-sec::after { content: ''; flex: 1 1 0; height: 1px; background: var(--border); }
+.tax-facts-sec.lineup { color: var(--navy); }
+.tax-facts-sec.tactic { color: var(--accent); }
+.tax-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tax-tile {
+  min-width: 0; height: 88px; box-sizing: border-box; padding: 8px 4px 9px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  background: var(--elevated); border: 1px solid var(--border-soft); border-radius: var(--radius); text-align: center;
 }
-.txp-new { flex: 0 0 auto; display: flex; gap: 10px; }
-.txp-new input { flex: 1 1 auto; min-width: 0; height: 41px; padding: 0 13px; border: 1px solid var(--border); border-radius: 5px; background: var(--elevated, var(--panel)); color: var(--text); font: inherit; font-size: 19px; }
-.txp-new input:focus { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 0; }
-.txp-hint { flex: 0 0 auto; margin: 10px 0; font-size: 16px; line-height: 1.35; color: var(--text-3); min-height: 44px; }
-.txp-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; border-top: 1px solid var(--border-soft); }
-.txp-item { display: flex; align-items: center; height: 44px; border-bottom: 1px solid var(--border-soft); }
-.txp-load { flex: 1 1 auto; min-width: 0; height: 100%; padding: 0 7.5px; border: 0; background: none; color: var(--text); font: inherit; font-size: 19px; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.txp-load:hover { background: var(--rl-hover, rgba(var(--ink-rgb), .05)); }
-.txp-del { flex: 0 0 38px; height: 38px; display: grid; place-items: center; border: 0; background: none; color: var(--text-3); cursor: pointer; border-radius: 5px; }
-.txp-del:hover { color: var(--neg); background: rgba(var(--ink-rgb), .06); }
-.txp-empty { padding: 18px 7.5px; font-size: 18px; color: var(--text-3); }
+.tax-tile[tabindex]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.tax-tile-t { font-size: 13px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--text-3); white-space: nowrap; line-height: 1.1; }
+.tax-tile-v { font-family: var(--font-display); font-size: 32px; font-weight: 600; color: var(--text); line-height: 1; white-space: nowrap; }
+.tax-tile-s { font-size: 13px; color: var(--text-3); line-height: 1.1; white-space: nowrap; }
+.tax-tile-bar { display: block; width: 62%; height: 5px; border-radius: 3px; background: var(--bar-track); overflow: hidden; }
+.tax-tile-bar > i { display: block; height: 100%; border-radius: 3px; background: var(--navy); }
+.tax-tiles.tactic .tax-tile-bar > i { background: var(--accent); }
 
-/* ---- Eingespieltheit ---------------------------------------------------------- */
-.txc { height: 100%; display: flex; flex-direction: column; gap: 10px; }
-.txc-top { flex: 0 0 auto; display: flex; align-items: center; gap: 20.5px; }
-.txc-ring { flex: 0 0 113px; width: 113px; height: 113px; }
-.txc-ring circle { fill: none; stroke-width: 9; }
-.txc-ring .bg { stroke: rgba(var(--ink-rgb), .09); }
-.txc-ring .fg { stroke-linecap: round; transition: stroke-dasharray .5s cubic-bezier(.3, .7, .2, 1); }
-.txc-ring .fg.good { stroke: var(--pos); } .txc-ring .fg.mid { stroke: var(--yellow); } .txc-ring .fg.low { stroke: var(--neg); }
-.txc-ring text { font-family: var(--font-display); font-size: 38px; font-weight: 600; fill: var(--text); }
-.txc-sum { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-.txc-sum > b { font-family: var(--font-display); font-size: 26px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; line-height: 1.1; }
-.txc-sum > span { font-size: 17.5px; color: var(--text-2); margin: 2px 0 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.txc-sum > span.pos { color: var(--pos); } .txc-sum > span.neg { color: var(--neg); }
-.txc-bar { display: grid; grid-template-columns: 160px 1fr 36px; align-items: center; gap: 10px; font-size: 17.5px; height: 24px; color: var(--text-2); }
-.txc-bar i { height: 7.5px; border-radius: 3px; background: rgba(var(--ink-rgb), .09); overflow: hidden; }
-.txc-bar em { display: block; height: 100%; border-radius: 3px; background: var(--text-2); transition: width .5s cubic-bezier(.3, .7, .2, 1); }
-.txc-bar b { text-align: right; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-.txc-bar span small { margin-left: 6px; font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.txc-foot { flex: 1 1 auto; min-height: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 13px; row-gap: 3px; border-top: 1px solid var(--border-soft); padding-top: 9px; overflow: hidden; }
-.txc-foot p.txc-pen { flex-basis: 100%; color: var(--neg); }
-.txc-foot p { margin: 0; flex: 1 1 256px; min-width: 0; font-size: 17.5px; line-height: 1.3; color: var(--text-2); }
-.txc-foot p.txc-train { flex: 1 1 100%; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.txc-foot .b3 { flex: 0 0 auto; }
+/* ---- Mitte: Spielfeld ------------------------------------------------------------- */
+.tax-mid { padding: 10px; display: flex; overflow: hidden; }
+.tax-pitch.lu-pitch.wide { flex: 1 1 auto; width: 100%; height: 100%; max-width: 100%; aspect-ratio: auto; padding: 14px; border-radius: var(--radius-sm); }
+.tax-field { --card-w: 150px; isolation: isolate; }
+.tax-svg { position: absolute; inset: 0; z-index: 1; overflow: visible; pointer-events: none; }
+.tax-ln { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.tax-ln.t { stroke: var(--tac-team); }
+.tax-ln.p { stroke: var(--tac-player); }
+.tax-fill.t { fill: var(--tac-team); }
+.tax-fill.p { fill: var(--tac-player); }
+.tax-case { fill: none; stroke: rgba(var(--board-shade-rgb), .42); stroke-linecap: round; stroke-linejoin: round; }
+.tax-case-fill { fill: rgba(var(--board-shade-rgb), .42); stroke: rgba(var(--board-shade-rgb), .42); stroke-linejoin: round; }
+.tax-hatch { stroke: var(--tac-team); stroke-opacity: .2; stroke-width: 4; }
+.tax-lane { fill: var(--tac-team); fill-opacity: .18; stroke: var(--tac-team); stroke-opacity: .75; stroke-linejoin: round; }
+.tax-zone { fill: var(--tac-team); fill-opacity: .045; stroke: var(--tac-team); stroke-opacity: .55; }
+.tax-dot.t { fill: var(--tac-team); stroke: rgba(var(--board-shade-rgb), .55); }
+.tax-dot.p { fill: var(--tac-player); stroke: rgba(var(--board-shade-rgb), .55); }
+.tax-dot.big { fill: var(--board-b); fill-opacity: .85; stroke: var(--tac-team); }
+.tax-link { stroke: var(--tac-link); stroke-linecap: round; }
+.tax-link.bad { stroke: var(--tac-friction); }
 
-/* ---- Wirkung im Spiel ----------------------------------------------------------- */
+/* Karten wie in der Aufstellung, als Knopf; Rollenname darunter */
+.tax-slot.lu-slot {
+  width: var(--card-w); z-index: 2; padding: 0; margin: 0; background: none; border: none; border-radius: 0; box-shadow: none;
+  font: inherit; color: inherit; text-align: left; cursor: pointer; touch-action: auto;
+}
+.tax-slot.lu-slot:active { transform: translate(-50%, -50%); }
+.tax-slot .lu-card { background: var(--panel); padding: 4px 7px 5px; }
+.tax-slot .lu-card-head { cursor: pointer; }
+.tax-slot .lu-card-top { line-height: 1.05; }
+.tax-slot .lu-card-name { text-align: left; margin: 1px 0 0; line-height: 1.15; }
+.lu-card-sub { font-family: var(--font-display); font-size: 15px; font-weight: 400; letter-spacing: .2px; line-height: 1.12; color: var(--text-3); text-wrap: balance; }
+.tax-slot:hover .lu-card { border-color: rgba(var(--ink-rgb), .45); }
+.tax-slot.sel { z-index: 3; }
+.tax-slot.sel .lu-card { border: 2.5px solid var(--fit, var(--tac-player)); padding: 2.5px 5.5px 3.5px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--fit, var(--tac-player)) 42%, transparent), 0 4px 10px rgba(var(--shade-rgb), .35); }
 
-/* ---- Gegner ---------------------------------------------------------------------- */
-.txo { height: 100%; display: flex; flex-direction: column; gap: 7.5px; }
-.txo-head { flex: 0 0 auto; display: flex; align-items: center; gap: 15.5px; }
-.txo-head b { display: block; font-size: 22px; font-weight: 700; line-height: 1.15; }
-.txo-head span { font-size: 16.5px; color: var(--text-3); }
-.txo-table { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; }
-.txo-row { display: grid; grid-template-columns: 1fr 123px 1fr; align-items: center; height: 26px; font-size: 18px; }
-.txo-row > span:first-child { text-align: right; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.txo-row > span:last-child { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.txo-row > i { font-style: normal; text-align: center; font-size: 15.5px; color: var(--text-3); text-transform: uppercase; letter-spacing: .4px; }
-.txo-row.head > span { font-family: var(--font-display); font-size: 16px; font-weight: 500; letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); }
-.txo-row.same > span { color: var(--text-3); font-weight: 500; }
-.txb-arrow.run { stroke-dasharray: 3 9; stroke-width: 2.6; }
+/* Ebene über Karten und Linien: Beschriftungen und Harmonie-Stufen */
+.tax-over { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.tax-lbl {
+  position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 17.6px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; line-height: 1;
+  color: var(--tac-team); -webkit-text-stroke: 4px rgba(var(--board-shade-rgb), .78); paint-order: stroke fill;
+}
+.tax-htag {
+  display: inline-block; padding: 3px 9px; border-radius: 4px; border: 1.5px solid transparent; white-space: nowrap;
+  font-size: 15px; font-weight: 700; line-height: 1.15; background: var(--hm-gut); color: var(--hm-ink);
+}
+.tax-over > .tax-htag { position: absolute; transform: translate(-50%, -50%); border-color: var(--tac-team); box-shadow: 0 2px 5px rgba(var(--shade-rgb), .4); }
+.tax-htag.g-blind { background: var(--hm-blind); }
+.tax-htag.g-gut { background: var(--hm-gut); }
+.tax-htag.g-okay { background: var(--hm-okay); color: var(--hm-okay-ink); }
+.tax-htag.g-fremd { background: var(--hm-fremd); }
+.tax-htag.g-reibung { background: var(--hm-reibung); }
 
-/* ---- Liegende Tafeln (TacticBoard, tactics/boardLayers.tsx) ------------------ */
-.dbox .tx-form { font-family: var(--font-ui); font-size: 15px; font-weight: 600; opacity: .85; white-space: nowrap; }
-.txb-land .txb-pitch { position: absolute; transform: rotate(-90deg); }
-.txb-land .txb-cap { font-family: var(--font-ui); font-size: 13.5px; font-weight: 600; letter-spacing: .2px; text-transform: none; }
-.txb-land .txb-cap.sm { font-size: 12.5px; font-weight: 500; }
-.txb-lane { fill: rgba(var(--chalk-rgb), .16); }
-.txb-ball { fill: rgb(var(--chalk-rgb)); stroke: rgba(var(--board-shade-rgb), .6); stroke-width: 1; }
-.txb-land .txb-arrow { stroke-width: 1.8; }
-.txb-arrow.cross { stroke-width: 2; }
-.txb-arrow.cross.flat { stroke-dasharray: none; }
-.txb-arrow.mixed { stroke-dasharray: 7 6; opacity: .8; }
-.txb-arrow.run { stroke-dasharray: 2 6; opacity: .75; }
-.txb-arrow.role { stroke: rgba(var(--chalk-rgb), .95); stroke-dasharray: 9 5; }
-.txb-arrow.press { stroke-width: 2.2; }
-.txb-arrow.back { stroke-dasharray: 4 5; opacity: .8; }
-.txb-land .txb-tempo path { stroke-width: 2.2; }
-.txb-land .txb-mag { width: 100px; transform: translate(-50%, -17px); gap: 1px; }
-/* Globales button:active darf die Zentrierung nicht überschreiben (Klick traf sonst daneben). */
-.txb-land .txb-mag:active { transform: translate(-50%, -17px); }
-.txb-land .txb-disc { width: 34px; height: 34px; font-size: 14px; box-shadow: 0 2px 0 rgba(var(--board-shade-rgb), .55), 0 4px 10px rgba(var(--board-shade-rgb), .5); }
-.txb-land .txb-name { font-size: 13px; max-width: 100px; }
-.txb-land .txb-role { font-size: 11.5px; max-width: 100px; }
-.txb-land .txb-mag.special .txb-disc { outline-width: 1.5px; }
-/* Rollenwahl kompakt, passt in die halbe Höhe */
-.txb-land .txr-head { padding: 6px 6px 6px 14px; }
-.txb-land .txr-head b { font-size: 17px; }
-.txb-land .txr-head i { font-size: 14px; }
-.txb-land .txr-x { width: 30px; height: 30px; }
-.txb-land .txr-row { height: 33px; font-size: 15px; gap: 10px; padding: 0 14px; }
-.txb-land .txr-dot { flex-basis: 14px; width: 14px; height: 14px; }
-.txb-land .txr-tag { font-size: 13px; }
-.txb-land .txr-text { padding: 8px 14px 10px; }
-.txb-land .txr-text b { font-size: 13px; }
-.txb-land .txr-text p { font-size: 14px; line-height: 1.32; }
-/* Anweisungen kompakt (halbe Höhe) */
-.tx-instr-box .txi-rows { padding: 0 16px 6px; }
-/* Wunsch Pascal: kein Leerraum unten – alle Zeilen der Box teilen sich die Höhe gleich (Abschnitte ohne eigene Box) */
-.tx-instr-box .txi-sec { display: contents; }
-.tx-instr-box .txi-h { flex: 0 0 auto; margin: 8px 0 2px; height: 22px; font-size: 16px; }
-.tx-instr-box .txi-row { flex: 1 1 0; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; height: auto; min-height: 40px; max-height: 64px; }
-.tx-instr-box .txi-label { font-size: 16.5px; }
-.tx-instr-box .txi-steps { height: calc(100% - 8px); min-height: 34px; max-height: 54px; border-radius: 7px; padding: 3px; gap: 3px; }
-.tx-instr-box .txi-step { flex-direction: column; gap: 3px; font-size: 14.5px; border-radius: 5px; }
-.tx-instr-box .txi-step-l { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
-.tx-instr-box .txi-step-l > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tx-instr-box .txi-step:not(.on):not(.locked) { background: rgba(var(--ink-rgb), .035); }
-.txi-glyph { flex: 0 0 auto; height: 13px; width: auto; }
-.txi-glyph .g-on { fill: currentColor; }
-.txi-glyph .g-off { fill: currentColor; opacity: .2; }
-.txi-glyph .g-frame { fill: none; stroke: currentColor; stroke-width: 1; opacity: .35; }
-.txi-step.on .txi-glyph .g-off { opacity: .3; }
-.tx-instr-box .txi-foot { flex: 0 0 66px; height: 66px; margin-top: 4px; padding: 8px 16px 0; }
-.tx-instr-box .txi-foot p { font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.tx-instr-box .txi-foot p b { color: var(--text); }
-.tx-instr-box .txi-foot-note { color: var(--text-3); }
+/* Legenden unten im Feld */
+.tax-legend {
+  position: absolute; bottom: 12px; z-index: 4; display: flex; flex-direction: column; gap: 5px; padding: 9px 13px; border-radius: var(--radius);
+  background: rgba(var(--board-shade-rgb), .8); color: var(--tac-team); pointer-events: none;
+}
+.tax-legend.l { left: 12px; min-width: 190px; }
+.tax-legend.r { right: 12px; }
+.tax-legend-h { font-size: 15px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: var(--tac-player); line-height: 1.15; white-space: nowrap; }
+.tax-legend-r { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; line-height: 1.15; white-space: nowrap; }
+.tax-legend-r.none { opacity: .85; font-weight: 500; }
+.tax-sign { flex: none; overflow: visible; }
+.tax-chip { flex: none; width: 13px; height: 13px; border-radius: 3px; border: 1px solid rgba(var(--chalk-rgb), .6); }
+.tax-chip.t { background: var(--tac-team); }
+.tax-chip.p { background: var(--tac-player); }
 
-/* Einschätzung des Trainerteams (components/tactics/TacticHints.tsx) */
-.txh { height: 100%; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-.txh-traits { flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.txh-trait { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 4px 9px 4px; border: 1px solid var(--border-soft); border-radius: 6px; background: rgba(var(--ink-rgb), .03); min-width: 0; }
-.txh-trait i { font-style: normal; font-size: 13px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.txh-trait b { font-family: var(--font-display); font-size: 17px; white-space: nowrap; font-weight: 600; line-height: 1.1; color: var(--text-2); }
-.txh-trait.hi b { color: var(--text); }
-.txh-trait.lo b { color: var(--text-4); }
-.txh-trait.hi { border-left: 3px solid var(--pos); }
-.txh-trait.lo { border-left: 3px solid var(--neg); }
-.txh-list { flex: 1 1 0; min-height: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.txh-hint { padding: 7px 11px 8px; border: 1px solid var(--border-soft); border-left: 4px solid var(--text-4); border-radius: 6px; background: rgba(var(--ink-rgb), .025); }
-.txh-hint.warn { border-left-color: var(--neg); }
-.txh-hint.idea { border-left-color: var(--club-accent, var(--accent)); }
-.txh-hint.good { border-left-color: var(--pos); }
-.txh-hint.opp { border-left-color: var(--navy, var(--text-3)); }
-.txh-top { display: flex; align-items: baseline; gap: 8px; }
-.txh-tone { font-family: var(--font-display); font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); }
-.txh-hint.warn .txh-tone { color: var(--neg); }
-.txh-hint.good .txh-tone { color: var(--pos); }
-.txh-area { font-size: 13.5px; color: var(--text-3); }
-.txh-hint p { margin: 3px 0 0; font-size: 15px; line-height: 1.35; color: var(--text); }
-.txh-who { margin-top: 3px; font-size: 13.5px; color: var(--text-3); }
-.txh-note { flex: 0 0 auto; font-size: 13.5px; color: var(--text-3); }
+/* ---- Rechts: gewählter Spieler ------------------------------------------------------ */
+.tax-player { display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.tax-ph { flex: none; display: flex; align-items: center; gap: 14px; height: 76px; }
+.tax-ph-face { flex: none; }
+.tax-ph-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.tax-ph-top { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.tax-ph-top .lu-card-suit { margin-left: 0; font-size: 15px; }
+.tax-ph-fit { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 15px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+.tax-ph-fit > i { flex: none; width: 11px; height: 11px; border-radius: 50%; }
+.tax-ph-name { font-family: var(--font-display); font-size: 32px; font-weight: 500; letter-spacing: .5px; text-transform: uppercase; line-height: 1; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tax-tabs { flex: none; display: grid; grid-template-columns: 1fr 1fr; }
+.tax-tab {
+  height: 40px; padding: 0; background: none; border: none; border-bottom: 2px solid var(--border-soft); border-radius: 0;
+  font-family: var(--font-ui); font-size: 15.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); cursor: pointer;
+}
+.tax-tab:active { transform: none; }
+.tax-tab:hover { color: var(--text); }
+.tax-tab.on { color: var(--text); border-bottom: 3px solid var(--tac-player); }
+.tax-tabbody { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 
-/* Eingeübt-Balken unter der Beschriftung (Wunsch Pascal: rot → grün, je besser eingeübt) */
-.txi-label { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; }
-.txi-label-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.txi-drill { display: block; width: 92%; height: 6px; border-radius: 3px; background: rgba(var(--ink-rgb), .1); overflow: hidden; }
-.txi-drill > em { display: block; height: 100%; border-radius: 3px; }
-.txi-drill.none { visibility: hidden; }
+/* Reiter Anweisungen */
+.tax-pi { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 9px; }
+.tax-pi-sec { display: contents; }
+.tax-sec { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; font-family: var(--font-display); font-size: 21px; letter-spacing: .6px; text-transform: uppercase; color: var(--text); line-height: 1; }
+.tax-pi-sec + .tax-pi-sec > .tax-sec, .tax-roles + .tax-pi-sec > .tax-sec { border-top: 1px solid var(--border-soft); padding-top: 8px; }
+.tax-reset { font-family: var(--font-ui); text-transform: none; letter-spacing: 0; }
+.tax-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.tax-role { padding: 0 8px 0 0; gap: 2px; cursor: default; }
+.tax-role-b { flex: 1 1 auto; min-width: 0; align-self: stretch; padding: 2px 4px 2px 10px; background: none; border: none; border-radius: var(--tax-r); color: inherit; font: inherit; text-align: center; cursor: pointer; text-wrap: balance; }
+.tax-role-b:active { transform: none; }
+.tax-role.on .tax-role-b { cursor: default; }
+.tax-role .itip { flex: none; }
+.tax-role .itip::after { inset: -3px; }
+.tax-role.on .itip { color: var(--tax-on-ink); border-color: var(--tax-on-ink); }
+
+/* Reiter Harmonie */
+.tax-hm { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.tax-hm-list { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
+.tax-hm-card { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 9px 12px 10px; background: var(--elevated); border: 1px solid var(--border-soft); border-radius: var(--radius); }
+.tax-hm-top { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.tax-hm-top > b { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 700; color: var(--text); }
+.tax-hm-top > .tax-htag { flex: none; }
+.tax-hm-why { font-size: 15px; line-height: 1.35; color: var(--text-2); }
+.tax-hm-bars { display: flex; flex-direction: column; gap: 5px; }
+.tax-hm-bar { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 14px; color: var(--text-3); line-height: 1.1; }
+.tax-hm-bar > i { display: block; height: 5px; border-radius: 3px; background: var(--bar-track); overflow: hidden; }
+.tax-hm-bar > i > b { display: block; height: 100%; border-radius: 3px; }
+.tax-hm-bar b.hi { background: var(--pos); }
+.tax-hm-bar b.mid { background: var(--bar-fill); }
+.tax-hm-bar b.lo { background: var(--neg); }
+/* Fünf und mehr Nachbarn (bei kleinen Bildschirmen ab vier): Balken nebeneinander, ihre Namen einmal über der Liste – damit alles ohne Scrollen passt */
+.tax-hm-cols { display: none; }
+.tax-hm.dense .tax-hm-cols, [data-ui] .tax-hm.mid .tax-hm-cols { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 0 13px; font-size: 14px; color: var(--text-3); line-height: 1.1; }
+.tax-hm.dense .tax-hm-list, [data-ui] .tax-hm.mid .tax-hm-list { gap: 6px; }
+.tax-hm.dense .tax-hm-card, [data-ui] .tax-hm.mid .tax-hm-card { gap: 5px; padding: 7px 12px 9px; }
+.tax-hm.dense .tax-hm-bars, [data-ui] .tax-hm.mid .tax-hm-bars { flex-direction: row; gap: 14px; }
+.tax-hm.dense .tax-hm-bar, [data-ui] .tax-hm.mid .tax-hm-bar { flex: 1 1 0; grid-template-columns: minmax(0, 1fr); }
+.tax-hm.dense .tax-hm-bar > span, [data-ui] .tax-hm.mid .tax-hm-bar > span { display: none; }
+.tax-hm.dense .tax-hm-why, [data-ui] .tax-hm.mid .tax-hm-why { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tax-hm-note { flex: none; padding-top: 9px; border-top: 1px solid var(--border-soft); font-size: 14.5px; line-height: 1.4; color: var(--text-3); }
+.tax-hm-eff { font-weight: 700; color: var(--text-2); border-bottom: 1px dotted var(--text-3); cursor: help; }
+.tax-hm-note .itip::after { display: none; }
+.tax-hm-none { padding: 14px 2px; font-size: 15.5px; line-height: 1.4; color: var(--text-3); }
+
+/* ---- Kleine Bildschirme (1366 × 768, Steam Deck): engere Spalten und Abstände, kleinere Karten ---- */
+[data-ui] .tax-page { --tax-gap: 12px; padding-bottom: 22px; }
+[data-ui] .tax-cols { grid-template-columns: minmax(0, 30.5fr) minmax(0, 38fr) minmax(0, 31.5fr); column-gap: 20px; }
+[data-ui] .tax-box { padding: 12px 14px; }
+[data-ui] .tax-mid { padding: 8px; }
+[data-ui] .tax-pitch.lu-pitch.wide { padding: 10px; }
+[data-ui] .tax-field { --card-w: 134px; }
+[data-ui] .tax-slot .lu-card { padding: 3px 5px 3px; }
+[data-ui] .tax-slot.sel .lu-card { padding: 1.5px 3.5px 1.5px; }
+[data-ui] .lu-card-sub { letter-spacing: 0; line-height: 1.08; }
+[data-ui] .tax-team { gap: 5px; }
+[data-ui] .tax-phase-b { height: 54px; font-size: 23px; gap: 9px; }
+[data-ui] .tax-row { gap: 3px; }
+[data-ui] .tax-opt { min-height: 36px; padding: 1px 1px; letter-spacing: -0.45px; }
+[data-ui] .tax-opt.on { font-weight: 600; }
+[data-ui] .tax-row-pair { gap: 8px; }
+[data-ui] .tax-focus { gap: 4px; padding-top: 7px; }
+[data-ui] .tax-focus-sel.sel3 { height: 42px; min-height: 42px; }
+[data-ui] .tax-facts { gap: 7px; padding-top: 11px; }
+[data-ui] .tax-tile { height: 82px; padding: 6px 2px 7px; }
+[data-ui] .tax-tile-t { letter-spacing: 0; }
+[data-ui] .tax-tile-v { font-size: 30px; }
+[data-ui] .tax-player { gap: 7px; }
+[data-ui] .tax-ph { height: 68px; gap: 11px; }
+[data-ui] .tax-ph-name { font-size: 29px; }
+[data-ui] .tax-pi { gap: 5px; }
+[data-ui] .tax-sec { min-height: 26px; font-size: 20px; }
+[data-ui] .tax-hm-card { padding: 7px 10px 8px; gap: 4px; }
+[data-ui] .tax-hm-bar { grid-template-columns: 138px minmax(0, 1fr); }
+[data-ui] .tax-hm:is(.dense, .mid) .tax-hm-bar { grid-template-columns: minmax(0, 1fr); }
+[data-ui] .tax-hm:is(.dense, .mid) .tax-hm-cols { padding: 0 11px; }
+[data-ui] .tax-hm.dense.max .tax-hm-why { -webkit-line-clamp: 1; }
+[data-ui] .tax-hm:is(.dense, .mid) .tax-hm-list { gap: 5px; }
+[data-ui] .tax-hm-why { line-height: 1.25; }
+[data-ui] .tax-legend { padding: 7px 10px; gap: 3px; }
+[data-ui] .tax-head-s { margin-left: 16px; }
+
+/* ---- Wechsel-Bildschirm des Textmodus: Taktik nur für dieses Spiel (screens/match/changes/MatchTactics.tsx) ---- */
+/* dunkle Bühne: gewählte Box wie die übrigen Knöpfe dort (--btn-on-*) */
+.tax-match { --tax-r: 5px; --tax-on-bg: var(--btn-on-bg); --tax-on-ink: var(--btn-on-text); gap: 10px; font-family: var(--font-ui); }
+.tax-match > .tax-tabs { flex: none; }
+.tax-match-body { display: flex; flex-direction: column; gap: 9px; }
+.tax-match .tax-focus-sel.sel3 { flex: none; }

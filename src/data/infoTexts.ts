@@ -259,13 +259,13 @@ export const INFO_TEXTS = {
 
   // ---------------------------------------------------------------- Taktik
   taktiktafel: {
-    title: 'Taktiktafel',
-    text: 'Die Tafel zeigt nur, was aus deinen Anweisungen und Rollen folgt – „In Ballbesitz“: Angriffszonen, Aufbau, Flanken, Tempo, Laufwege; „Defensive“: Pressing, Abwehrlinie, Deckung, Ballverlust. Klick auf einen Spieler, um seine Rolle zu wählen.',
+    title: 'Zeichensprache der Taktik',
+    text: 'Weiß zeigt die Anweisungen der Mannschaft, Orange den gewählten Spieler, Grün seine Harmonie mit den Nachbarn (Rot = Reibung). Durchgezogener Pfeil = Laufweg, gestrichelt = Pass, Wellenlinie = Dribbling, Doppelpfeil = Fernschuss. Gegen den Ball: Pressing-Linie mit schraffierter Zone, Abwehrlinie, Deckung.',
     wiki: 'tactic-options',
   },
   anweisungen: {
     title: 'Anweisungen',
-    text: 'Jede Anweisung hat feste Stufen. Fahr mit der Maus über eine Stufe: unten steht, was sie bringt und kostet. Ein Schloss heißt: Die Zeit oder deine Formation lässt das noch nicht zu. Der kleine Strich zeigt, was die Mannschaft eingeübt hat.',
+    text: 'Jede Anweisung ist eine Zeile mit Wahl-Boxen, die dunkle Box ist gewählt. Fahr mit der Maus über eine Box: Du siehst, was sie bringt und kostet. Eine blasse Box lässt die Zeit oder deine Formation noch nicht zu – der Grund steht in der Einblendung.',
     wiki: 'tactic-options',
   },
   harmonie: {
@@ -285,7 +285,7 @@ export const INFO_TEXTS = {
   },
   spielerrollen: {
     title: 'Rollen',
-    text: 'Eine Rolle legt fest, wie ein Spieler seine Position spielt: wer die Pässe schlägt, wer mit nach vorn geht, wer absichert. Die Kästchen zeigen, wie gut die Rolle zu seinen Stärken passt.',
+    text: 'Eine Rolle legt fest, wie ein Spieler seine Position spielt: wer die Pässe schlägt, wer mit nach vorn geht, wer absichert. Das „i“ an jeder Rolle erklärt sie. Manche Rollen bringen Einzelanweisungen als Vorgabe mit.',
     wiki: 'tactic-roles',
   },
   mentalitaet: {
@@ -293,29 +293,19 @@ export const INFO_TEXTS = {
     text: 'Grundhaltung deiner Elf. Offensiv bringt mehr Angriffe, öffnet aber Räume; defensiv steht sicherer, schafft weniger Chancen; Konter lauert auf Ballgewinne und schnelle Wege nach vorn.',
     wiki: 'tactics',
   },
-  mitBall: {
-    title: 'Mit Ball',
-    text: 'Tempo, Breite und Aufbauspiel bestimmen, wie deine Mannschaft angreift. Hohes Tempo und langes Spiel sind direkter, kosten aber mehr Ballverluste und Energie.',
-    wiki: 'tactic-options',
-  },
-  gegenBall: {
-    title: 'Gegen den Ball',
-    text: 'Pressinghöhe, Abwehrlinie und Zweikampfhärte. Hohes Pressing erobert Bälle weit vorn, verbraucht aber viel Energie; eine hohe Linie ist anfällig für Steilpässe, harte Zweikämpfe bringen Karten.',
-    wiki: 'tactic-options',
-  },
-  flankenart: {
-    title: 'Flankenart',
-    text: 'Hoch: Kopfballduelle im Strafraum – lohnt mit kopfballstarken, großen Stürmern. Flach: scharf in den Rückraum, für schnelle, abschlussstarke Angreifer. Wie oft geflankt wird, regelt die Breite.',
-    wiki: 'tactic-options',
-  },
   abseitsfalle: {
     title: 'Abseitsfalle',
     text: 'Die Abwehr rückt gemeinsam heraus, um Gegner ins Abseits zu stellen. Klappt es, ist der Angriff vorbei – verpasst einer den Moment, steht ein Stürmer allein vor dem Tor.',
     wiki: 'tactic-options',
   },
-  wirkung: {
-    title: 'Einschätzung des Trainerteams',
-    text: 'Dein Trainerteam vergleicht die Anweisungen mit den Spielertypen deiner Startelf: Passspiel, Laufstärke, Tempo der Abwehr, Dribbling, Flanken und Lufthoheit. Es warnt, wenn eine Anweisung gegen deine Leute arbeitet, schlägt ungenutzte Stärken vor und schaut auf den nächsten Gegner – ohne Zahlen. Was am besten funktioniert, findest du nur durch Ausprobieren. Ein schwaches Trainerteam sieht weniger.',
+  taktikFormation: {
+    title: 'Formation',
+    text: 'Die Formation wählst und änderst du nur unter Aufstellung › Aufstellung – auch im Spiel über den Wechsel-Bildschirm. Die Taktik-Seite zeigt sie, lässt sie aber unberührt, auch beim Laden einer gespeicherten Taktik.',
+    wiki: 'tactics',
+  },
+  aufstellungZahlen: {
+    title: 'Aufstellung in Zahlen',
+    text: 'Oben, was deine Elf mitbringt: Passspiel, Energie vor dem Spiel und Tempo im Schnitt. Unten, was deine Taktik daraus macht: wie eingespielt die Mannschaft ist, wie viel Energie die Feldspieler in 90 Minuten verlieren und ab welcher Minute der Erste müde wird.',
     wiki: 'tactic-options',
   },
   formation: {

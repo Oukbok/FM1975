@@ -104,6 +104,25 @@ for (const auto of [true, false]) {
   check(!!err && draftDiff(sim, 'home', d2).ins.length === sim.subsLeft(sim.home), `Wechsel-Limit greift (${err})`);
 }
 
+// 4b) Taktik nur für dieses Spiel (Wechsel-Bildschirm „Taktik öffnen“, screens/match/changes/MatchTactics.tsx):
+// Einzelanweisung und Gegenspieler im Fokus über den Entwurf; die gespeicherte Vereinstaktik bleibt unberührt.
+{
+  const sim = new MatchSim(clubs[6], clubs[7], P, { year: 1995, seed: 9, humanSides: ['home'], humanClubIds: [clubs[6].id], live: true }); // eigener Verein: Einzelanweisungen gelten nur dort
+  run(sim, 20);
+  const d = initialDraft(sim, 'home');
+  const slot = d.slots.find((s) => s.position !== 'TW' && d.map[s.id] && !['IV', 'LIB'].includes(s.position))!;
+  const pid = d.map[slot.id];
+  const target = onPitch(sim.away).find((m) => m.pos === 'MS' || m.pos === 'HS') ?? onPitch(sim.away).find((m) => m.group !== 'GK')!;
+  d.tactics = { playerInstr: { [slot.id]: { pa: 1, ru: 1 } }, oppFocus: { playerId: target.id, mode: 'both' } };
+  const savedPi = JSON.stringify(clubs[6].tactics.playerInstr ?? {});
+  applyDraft(sim, 'home', d);
+  run(sim, sim.minute + 2);
+  const m = onPitch(sim.home).find((x) => x.id === pid)!;
+  check(m.ins?.pa === 1 && m.ins?.ru === 1, `Einzelanweisung im Spiel wirkt (${slot.position} ${m.p.lastName}: Passspiel riskant, Läufe oft)`);
+  check(!!target.mkBy, `Gegenspieler im Fokus im Spiel: ${target.p.lastName} wird bewacht`);
+  check(JSON.stringify(clubs[6].tactics.playerInstr ?? {}) === savedPi && !clubs[6].tactics.oppFocus, 'gespeicherte Vereinstaktik unverändert');
+}
+
 // 5) KI-Spiele unverändert (gleicher Seed = gleiches Ergebnis, keine Seitenlinien-Ereignisse)
 {
   const a = new MatchSim(clubs[0], clubs[9], P, { year: 1995, seed: 42 }); a.runToEnd();

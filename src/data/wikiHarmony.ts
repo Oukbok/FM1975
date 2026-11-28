@@ -11,7 +11,7 @@ export const HARMONY_WIKI: WikiArticle = {
   title: 'Harmonie',
   keywords: ['harmonie', 'chemie', 'verbindung', 'nachbarn', 'blind', 'fremd', 'reibung', 'streit', 'freundschaft', 'sprache', 'mentor', 'zusammenspiel', 'außenbahn', 'seitenpartner'],
   body: `## Wer nebeneinander spielt, muss sich verstehen
-Wählst du in der Aufstellung einen Spieler aus, siehst du seine **Verbindungen** zu den Spielern in seiner Nähe. Auf den Außenbahnen gehört immer der Partner derselben Seite dazu – der Außenverteidiger und sein Vordermann. Jede Verbindung hat eine Stufe:
+Wählst du auf der Taktik-Seite (**Aufstellung › Taktik**) einen Spieler aus, siehst du seine **Verbindungen** als grüne Linien (rot bei Reibung) mit der Stufe auf der Linie; der Reiter **Harmonie** rechts nennt je Nachbar die Gründe und zeigt Zusammenspiel, Vergangenheit und Persönliches als Balken. Verbunden ist er mit den Spielern in seiner Nähe. Auf den Außenbahnen gehört immer der Partner derselben Seite dazu – der Außenverteidiger und sein Vordermann. Jede Verbindung hat eine Stufe:
 
 | Stufe | Bedeutung | Wirkung auf beide Spieler |
 | --- | --- | --- |

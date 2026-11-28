@@ -1,7 +1,7 @@
 // =============================================================================
 // Taktik-Seite: Modell der Anweisungen (Wunsch Pascal: übersichtlich, einheitlich)
 // -----------------------------------------------------------------------------
-// Jede Anweisung ist eine Zeile mit gleich gebauten Stufen bzw. Wahlmöglichkeiten:
+// Jede Anweisung ist eine Zeile mit gleich gebauten Wahl-Boxen (tactics/OptRow.tsx):
 // Beschriftung, Kurztext je Wahl (was sie bringt und kostet), Sperre mit Grund
 // (Epoche, Formation – engine/tacticEra.ts). Abschnitte: mit Ball (inkl. Mentalität und
 // Einsatz), gegen den Ball (mit eigener Mentalität). Dazu die eingebauten Vorlagen.
@@ -12,8 +12,7 @@ import {
 } from '../../engine/tacticEra';
 
 export type InstrKey = 'style' | 'dstyle' | 'effort' | 'buildup' | 'tempo' | 'width' | 'cross' | 'marking' | 'pressing' | 'line' | 'hard' | 'trap' | 'cpress';
-export type Section = 'grund' | 'ball' | 'gegen';
-export const SECTION_LABEL: Record<Section, string> = { grund: 'Grundausrichtung', ball: 'Mit Ball', gegen: 'Gegen den Ball' };
+export type Section = 'ball' | 'gegen';
 
 export interface InstrOpt { label: string; text: string }
 export interface InstrDef {
@@ -28,14 +27,11 @@ export interface InstrDef {
   set: (i: number) => Partial<Tactics>;
   /** Sperrgrund für Wahl i (null = wählbar). */
   lock?: (i: number, lim: TacticLimits, year: number) => string | null;
-  /** Kleines Bild je Stufe (InstructionPanel): Stärke-Balken bzw. Angriffszone. */
-  glyph?: 'level' | 'zone';
 }
 
 const five = (key: 'tempo' | 'pressing' | 'defensiveLine' | 'widthFocus' | 'tackleHardness' | 'effort') => ({
   get: (t: Tactics) => stepOf(t[key]),
   set: (i: number) => ({ [key]: stepValue(i) }) as Partial<Tactics>,
-  glyph: (key === 'widthFocus' ? 'zone' : 'level') as InstrDef['glyph'],
 });
 const STYLES = ['defensive', 'balanced', 'attacking', 'counter'] as const;
 const DSTYLES = ['defensive', 'balanced', 'attacking'] as const;

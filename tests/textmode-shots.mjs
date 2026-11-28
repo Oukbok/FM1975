@@ -94,6 +94,8 @@ await page.waitForTimeout(500);
 await shot('04_wechsel');
 await page.click('.tm-cs-lfoot >> text=Taktik öffnen');
 await shot('05_spieltaktik');
+await page.click('.tax-match .tax-tab >> text=Einzelne Spieler').catch(() => {});
+await shot('05b_spieltaktik_spieler');
 await page.click('.tm-cs-ok');
 await page.click('.tm-rbtn >> nth=0').catch(() => {});
 for (let i = 0; i < 40; i++) {

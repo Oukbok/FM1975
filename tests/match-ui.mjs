@@ -180,6 +180,16 @@ if (!sawHalf && (await confirmStop()) !== 'halbzeit') {
   await page.click('.tm-cs-lfoot >> text=Taktik öffnen');
   await page.waitForTimeout(200);
   await page.screenshot({ path: `${outDir}/13_spieltaktik.png` });
+  // Taktik im Spiel mit den Bausteinen der Taktik-Seite: Wahl-Boxen, Gegenspieler im Fokus, Einzelanweisungen
+  await page.locator('.tax-match .tax-row[data-instr="tempo"] .tax-opt').nth(3).click();
+  if (await page.locator('.tax-match .tax-row[data-instr="tempo"] .tax-opt.on').innerText() !== 'Schnell') fail('Tempo im Spiel nicht gewählt');
+  await pickOption(page, page.locator('.tax-match .tax-focus-sel'), { index: 2 });
+  await page.locator('.tax-match .tax-row[data-instr="focus-mode"] .tax-opt').nth(1).click();
+  await page.screenshot({ path: `${outDir}/13b_spieltaktik_fokus.png` });
+  await page.click('.tax-match .tax-tab >> text=Einzelne Spieler');
+  await page.locator('.tax-match .tax-row[data-instr="pi-pa"] .tax-opt').nth(2).click();
+  if (!(await page.locator('.tax-match .tax-row[data-instr="pi-pa"] .tax-opt').nth(2).getAttribute('class')).includes(' on')) fail('Einzelanweisung im Spiel nicht gesetzt');
+  await page.screenshot({ path: `${outDir}/13c_spieltaktik_spieler.png` });
   await page.click('.tm-cs-tabs >> text=Spielergespräche');
   await page.locator('.tm-pt-row .tm-chip >> nth=0').click();
   await page.screenshot({ path: `${outDir}/14_gespraeche.png` });

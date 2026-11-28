@@ -11,9 +11,8 @@
 //   • Flanken und Lufthoheit: Flügelspiel und hohe Flanken lohnen sich nur damit.
 // Jede Größe −1 … +1, gemessen am eigenen Durchschnitt der sechs Werte (zu 70 %) und am
 // festen Bezug 62 ≈ solider Erstligist (zu 30 %): Es zählt vor allem das Profil – was kann
-// diese Elf besser als anderes –, eine Spitzenelf ist nicht überall „stark“. Die Hinweise
-// des Trainerteams (components/tactics/TacticHints.tsx) lesen dasselbe Profil –
-// ohne Zahlen, der Spieler soll ausprobieren.
+// diese Elf besser als anderes –, eine Spitzenelf ist nicht überall „stark“. Die Oberfläche
+// zeigt davon bewusst nichts (Wunsch Pascal: der Spieler soll ausprobieren).
 // =============================================================================
 import type { Player } from '../../types';
 

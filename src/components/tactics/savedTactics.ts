@@ -40,10 +40,16 @@ export function saveTactic(g: Game, t: Tactics, year: number, name: string): Sav
 
 const copyInstr = (pi: Record<string, PlayerInstr>): Record<string, PlayerInstr> => Object.fromEntries(Object.entries(pi).map(([k, v]) => [k, { ...v }]));
 
-/** Anweisungen übernehmen; Rollen und Einzelanweisungen nur, wenn die Formation dieselbe ist. */
+/** Passt die gespeicherte Taktik zur aktuellen Formation? (Nur dann gelten ihre Rollen und Einzelanweisungen.) */
+export const sameFormation = (t: Tactics, s: SavedTactic): boolean => getFormation(t.formation).id === s.formation;
+
+/**
+ * Anweisungen übernehmen; Rollen und Einzelanweisungen nur, wenn die Formation dieselbe ist.
+ * Die Formation selbst wird nie geändert – sie wird nur unter Aufstellung gewählt (Wunsch Pascal).
+ */
 export function applySaved(t: Tactics, s: SavedTactic): Partial<Tactics> {
   const patch: Partial<Tactics> = { ...s.patch };
-  if (getFormation(t.formation).id === s.formation) {
+  if (sameFormation(t, s)) {
     if (s.roles) patch.roles = { ...s.roles };
     // Stand mit Einzelanweisungen ersetzt die aktuellen; ältere gespeicherte Taktiken lassen sie unberührt.
     if (s.playerInstr) patch.playerInstr = copyInstr(s.playerInstr);

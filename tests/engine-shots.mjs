@@ -45,12 +45,12 @@ await page.locator('.tn-sub-item:has-text("Taktik")').click();
 await page.waitForTimeout(2500);
 await page.screenshot({ path: `${outDir}/01_taktik.png` });
 // Breite auf Flügel, hohe Flanken → Messung aktualisiert sich
-await page.locator('.txi-row[data-instr=width] .txi-step').nth(4).click();
-await page.click('.lu-seg button:has-text("Hoch")', { timeout: 2000 }).catch(() => {});
+await page.locator('.tax-row[data-instr=width] .tax-opt').nth(4).click();
+await page.locator('.tax-row[data-instr=cross] .tax-opt').nth(2).click();
 await page.waitForTimeout(3000);
 await page.screenshot({ path: `${outDir}/02_taktik_fluegel_hoch.png` });
-await page.locator('.txi-row[data-instr=width] .txi-step').nth(2).click();
-await page.click('.lu-seg button:has-text("Gemischt")', { timeout: 2000 }).catch(() => {});
+await page.locator('.tax-row[data-instr=width] .tax-opt').nth(2).click();
+await page.locator('.tax-row[data-instr=cross] .tax-opt').nth(1).click();
 await page.waitForTimeout(500);
 
 // Bis zum eigenen Spiel (Vorschau „Nächstes Spiel“), simulieren, Spielbericht

@@ -183,14 +183,6 @@ for (const view of VIEWS) {
       ['Dach voll', () => page.locator('.sv-pop .bc-chips button:has-text("voll")').first().click({ timeout: 1500 })],
       ['Stehplätze keine', () => page.locator('.sv-pop .bc-chips button:has-text("keine")').first().click({ timeout: 1500 })],
     ] }],
-    ['taktik-rolle', '.txr', async () => {
-      await nav('Aufstellung', 'Taktik');
-      await page.locator('.txb-mag').nth(3).click({ timeout: 3000 });
-    }, { steps: [
-      ['Rolle 2', () => page.locator('.txr-row').nth(1).click({ timeout: 1500 })],
-      ['Rolle 3 zeigen', () => page.locator('.txr-row').nth(2).hover({ timeout: 1500 })],
-      ['Grundrolle', () => page.locator('.txr-row').nth(0).click({ timeout: 1500 })],
-    ] }],
     ['standards-reihenfolge', '.lu-takpop', async () => {
       await nav('Aufstellung', 'Aufstellung');
       await page.locator('button.lu-taker[data-taker="cornerL"]').click({ timeout: 3000 });
@@ -199,13 +191,20 @@ for (const view of VIEWS) {
       ['Drei Beste', () => page.locator('.lu-takpop button:has-text("Die drei Besten")').click({ timeout: 1500 })],
       ['Nach unten', () => page.locator('.lu-takpop .lu-takpop-mv button').nth(1).click({ timeout: 1500 })],
     ] }],
-    ['taktik-speichern', '.txp-pop', async () => {
+    ['taktik-speichern', '.tax-pop', async () => {
       await nav('Aufstellung', 'Taktik');
-      await page.locator('.txp > button.b3').click({ timeout: 3000 });
+      await page.locator('[data-act="tactic-save"]').click({ timeout: 3000 });
     }, { steps: [
-      ['Name', () => page.locator('.txp-new input').fill('Test', { timeout: 1500 })],
-      ['Speichern', () => page.locator('.txp-new button').click({ timeout: 1500 })],
-      ['Löschen', () => page.locator('.txp-del').first().click({ timeout: 1500 })],
+      ['Name', () => page.locator('.tax-pop-new input').fill('Test', { timeout: 1500 })],
+      ['Speichern', () => page.locator('.tax-pop-new button').click({ timeout: 1500 })],
+      ['Wieder öffnen', () => page.locator('[data-act="tactic-save"]').click({ timeout: 1500 })],
+      ['Löschen', () => page.locator('.tax-pop-del').first().click({ timeout: 1500 })],
+    ] }],
+    ['taktik-laden', '.tax-pop', async () => {
+      await nav('Aufstellung', 'Taktik');
+      await page.locator('[data-act="tactic-load"]').click({ timeout: 3000 });
+    }, { steps: [
+      ['Liste scrollen', () => page.locator('.tax-pop-list').evaluate((e) => { e.scrollTop = 9999; })],
     ] }],
     ['stadion-umfeld', '.sv-pop', async () => {
       await nav('Verein', 'Stadion');

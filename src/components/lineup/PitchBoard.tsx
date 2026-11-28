@@ -3,39 +3,17 @@
 // Ziehen läuft über Zeiger-Ereignisse (LineupView); hier nur die Darstellung
 // mit Ablagezielen (data-lu-drop) und der Vorschau beim Verschieben.
 // =============================================================================
-import { LeaderName } from '../player/LeaderMark';
-import FaceThumb from '../FaceThumb';
 import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPE, type ReactNode } from 'react';
 import type { Player, Position } from '../../types';
 import type { Formation } from '../../data/formations';
 import { PITCH_GRID, type GridPoint } from '../../data/pitchGrid';
-import { familiarity, positionSuitability } from '../../engine/positions';
+import { positionSuitability } from '../../engine/positions';
 import { FitBadge, fitByPlayer, fitByPosition, fitProps } from './FitGlow';
+import { EmptyCard, LineupCard as Card } from './LineupCard';
 import PitchSVG from './PitchSVG';
 import { useDelayedPlayerCard } from '../playerCard/PlayerCardFloat';
-import { posGroupClass } from '../../ui/positionBadges';
 
 export interface SlotPreview { slotId: string; x: number; y: number; position: Position; grid: GridPoint | null; swapWith: string | null }
-
-const isOut = (p: Player) => p.availability !== 'available' || !!p.injury || p.suspensionMatches > 0;
-
-function Card({ p, pos, captain, small }: { p: Player; pos: Position; captain: boolean; small?: boolean }) {
-  const suit = positionSuitability(p, pos);
-  // Box in der Farbe der Eignung auf der Position (Vertrautheit), nicht der Stärke (Wunsch Pascal).
-  const fam = Math.round(p.positionSkill?.v[pos] ?? familiarity(p, pos) * 100);
-  const famCls = fam >= 90 ? 'f4' : fam >= 70 ? 'f3' : fam >= 50 ? 'f2' : 'f1';
-  return (
-    <div className={`lu-card ${small ? 'sm' : ''} ${isOut(p) ? 'out' : ''}`}>
-      <div className="lu-card-top">
-        <span className={`lu-card-pos ${posGroupClass(pos)}`}>{pos}</span>
-        {captain && <span className="lu-cap" title="Kapitän">K</span>}
-        <span className={`lu-card-suit ${famCls}`} title={`Stärke auf dieser Position ${suit} · Vertrautheit ${fam} %`}>{suit}</span>
-      </div>
-      {!small && <FaceThumb p={p} size={50} className="lu-card-head" />}
-      <div className="lu-card-name">{small && <FaceThumb p={p} size={16} className="lu-card-face" />}<LeaderName p={p}>{p.lastName}</LeaderName></div>
-    </div>
-  );
-}
 
 /** Ersatzbank: ab 6 Plätzen zwei Reihen (Wunsch Pascal), damit die Karten lesbar bleiben. */
 export const benchCols = (n: number) => (n > 5 ? Math.ceil(n / 2) : Math.max(1, n));
@@ -96,7 +74,7 @@ export default function PitchBoard({ formation, map, players, captainId, bench, 
                   style={{ left: `${x}%`, top: `${y}%`, ...fp.style }} data-lu-drop={`slot:${s.id}`} data-slot={s.id} data-pid={pid ?? ""}
                   onPointerDown={(e) => onSlotDown(e, s.id)} {...hoverCard.bind(p)}>
                   {p ? <Card p={p} pos={pos} captain={captainId === p.id} />
-                    : <div className="lu-card empty"><div className="lu-card-top"><span className={`lu-card-pos ${posGroupClass(pos)}`}>{pos}</span></div><div className="lu-card-name dim">frei</div></div>}
+                    : <EmptyCard pos={pos} />}
                   <FitBadge v={f} title={glowP ? `Eignung von ${glowP.lastName} auf ${pos}` : undefined} />
                   {moving && !snap && <div className="lu-live-pos">{preview!.grid?.label}</div>}
                 </div>
