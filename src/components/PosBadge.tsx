@@ -5,16 +5,15 @@
 // <PosBadge pos="IV" />          ein Etikett (Archive, Ehrungen, Slot-Positionen)
 // <PosBadge p={player} />        bis zu zwei Etiketten (stärkste zuerst) + „+“ bei mehr;
 //                                feste Breite, damit Spalten nicht springen.
-//                                Hover/Fokus/Tippen: alle einsetzbaren Positionen mit Stufe.
+//                                Hover/Fokus/Tippen: „Positionen“ – je Position Name + Balken der Stärke.
 // <PosBadge p={player} single /> nur die stärkste Position (enge Stellen), mit Einblendung.
 // `compact` = schmalere Etiketten für enge Listen.
 // Regeln (Schwelle, Reihenfolge) in ui/positionBadges.ts.
 // =============================================================================
 import type { Player } from '../types';
 import { POSITION_NAMES_DE } from '../engine/positions';
-import { TIER_DE } from '../engine/positionSkill';
-import { BADGE_MIN, fallbackPositions, playablePositions, posGroupClass, RECENT_GAMES, type PosEntry } from '../ui/positionBadges';
-import { vColor } from '../ui/format';
+import { fallbackPositions, playablePositions, posGroupClass, type PosEntry } from '../ui/positionBadges';
+import { vBar } from '../ui/format';
 import { useFloatTip } from './status/StatusTip';
 
 interface Props {
@@ -53,26 +52,23 @@ function PlayerPos({ p, single, compact, className }: { p: Player; single?: bool
 }
 
 function TipRow({ e }: { e: PosEntry }) {
+  const v = Math.max(0, Math.min(100, e.value));
   return (
-    <span className="pb-tip-row">
+    <span className="pb-tip-row" title={`${POSITION_NAMES_DE[e.pos]}: ${e.value}`}>
       <PosTag pos={e.pos} compact />
       <span className="pb-tip-name">{POSITION_NAMES_DE[e.pos]}</span>
-      <span className={`pb-tip-tier t-${e.tier}`}>{TIER_DE[e.tier]}</span>
-      <b className="pb-tip-val" style={{ color: vColor(e.value) }}>{e.value}</b>
-      <span className="pb-tip-games">{e.games ? `${e.games}×` : ''}</span>
+      <span className="pb-tip-bar" role="img" aria-label={`Stärke ${e.value}`}><i style={{ width: `${v}%`, background: vBar(e.value) }} /></span>
     </span>
   );
 }
 
+/** Einblendung (Wunsch Pascal): „Positionen“, je Position Name + gefüllter Balken für die Stärke dort. */
 function PosTipBody({ p, list }: { p: Player; list: PosEntry[] }) {
-  const ok = fallbackPositions(p);
-  const anyGames = list.some((e) => e.games > 0);
+  const rows = [...list, ...fallbackPositions(p)];
   return (
     <>
-      <span className="pb-tip-head">Einsetzbar auf {list.length === 1 ? '1 Position' : `${list.length} Positionen`}</span>
-      {list.map((e) => <TipRow key={e.pos} e={e} />)}
-      {ok.length > 0 && <span className="pb-tip-note">Noch unter {BADGE_MIN}: {ok.map((e) => `${e.pos} ${Math.floor(e.skill)}`).join(', ')}</span>}
-      <span className="pb-tip-note">Stärkste Position zuerst{anyGames ? `; × = Einsätze in den letzten ${RECENT_GAMES} Spielen` : ''}.</span>
+      <span className="pb-tip-head">Positionen</span>
+      {rows.map((e) => <TipRow key={e.pos} e={e} />)}
     </>
   );
 }

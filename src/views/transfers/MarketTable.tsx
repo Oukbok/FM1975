@@ -128,7 +128,7 @@ export function MarketTable({ g, rows, onOpen, action, compact = false, extra, f
   return (
     <div className={`mk ${compact ? 'compact' : ''} ${side ? 'side' : ''}`}>
       <div className="mk-bar">
-        <span className="mk-count"><b>{total.toLocaleString('de-DE')}</b> Spieler gefunden{filtered || onlyScouted ? ' (gefiltert)' : ''}</span>
+        <span className="mk-count"><b>{total.toLocaleString('de-DE')}</b><span>Spieler gefunden</span></span>
         {scoutToggle && (
           <label className="mk-only-wrap">
             <span>Nur gescoutete Spieler</span>

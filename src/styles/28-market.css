@@ -1,7 +1,9 @@
 /* Transfermarkt: Spielertabelle nach EA-Vorbild (views/transfers/MarketTable.tsx, Wunsch Pascal) */
 .mk { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .mk-bar { flex: none; display: flex; align-items: center; gap: 26px; padding: 10px 18px; border-bottom: 1px solid var(--border); font-size: 15px; color: var(--text-2); white-space: nowrap; }
-.mk-count b { font-family: var(--font-display); font-size: 24px; font-weight: 600; color: var(--text); margin-right: 6px; vertical-align: -2px; }
+.mk-count b { font-family: var(--font-display); font-size: 24px; font-weight: 600; line-height: 1; color: var(--text); }
+/* Feste Breite (Wunsch Pascal): der Schalter daneben verrutscht nicht, wenn sich die Trefferzahl ändert */
+.mk-count { display: inline-flex; align-items: center; gap: 7px; min-width: 210px; height: 30px; }
 .mk-only-wrap { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
 .mk-only-wrap .toggle { position: relative; flex: none; cursor: pointer; }
 .mk-extra { margin-left: auto; display: flex; align-items: center; gap: 22px; min-width: 0; }
