@@ -1,4 +1,4 @@
-import Icon, { type IconName } from '../components/Icon';
+import type { IconName } from '../components/Icon';
 
 export type Screen = 'dashboard' | 'table' | 'fixtures' | 'squad' | 'lineup' | 'training' | 'transfers' | 'finances' | 'youth' | 'facilities' | 'cup' | 'chronicle' | 'wiki' | 'staff' | 'marketing' | 'calendar'
   // Kategorie-Dashboards (Übersichtsseiten je Hauptkategorie)
@@ -34,14 +34,14 @@ export type Screen = 'dashboard' | 'table' | 'fixtures' | 'squad' | 'lineup' | '
 // =============================================================================
 // MENÜ-STRUKTUR (zweistufige Top-Navigation)
 // =============================================================================
-// Reihe 1 = 10 Hauptkategorien (Klick öffnet `dash`), Reihe 2 = Unterpunkte der aktiven
-// Kategorie. Alle Symbole im Set-C-Stil.
-export interface SubItem { screen: Screen; label: string; icon: IconName; /** lange Beschriftung: bei kleinen Auflösungen enger gesetzt (CSS .tn-sub-item.tight) */ tight?: boolean }
+// Reihe 1 = 10 Hauptkategorien (Klick öffnet `dash`, shell/HeaderBar.tsx), Reihe 2 = Bereichskopf
+// (shell/AreaHead.tsx): Name des Bereichs, Unterseiten als Reiter, Kennzahlen, Datum. Alle Symbole im Set-C-Stil.
+export interface SubItem { screen: Screen; label: string; icon: IconName; /** früher: lange Beschriftung im festen Platz enger gesetzt; die Reiter des Bereichskopfs sind so breit wie ihr Text */ tight?: boolean }
 
 export interface MainCat { key: string; label: string; icon: IconName; dash: Screen; subs: SubItem[] }
 
 // `dash` = Ziel beim Klick auf die Hauptkategorie und ist immer der ERSTE Unterpunkt; dadurch
-// ist er automatisch aktiv (Header navigiert auf `dash`, TopNav markiert `screen === s.screen`).
+// ist er automatisch aktiv (Header navigiert auf `dash`, der Bereichskopf `shell/AreaHead.tsx` markiert `screen === s.screen`).
 // Kategorie-Übersichten gibt es nur noch für Training, Finanzen und Verein; Kader, Jugend,
 // Transfermarkt, Statistiken und Privat führen direkt auf eine Unterseite (Wunsch Pascal).
 // Ausnahme: Privat zeigt auf Karriere (erster Unterpunkt).
@@ -156,30 +156,3 @@ export const menuFor = (view: 'club' | 'national'): MainCat[] => (view === 'nati
 export const NEUTRAL_SCREENS: Screen[] = ['wiki', 'chronicle'];
 /** Seiten der Ansicht. */
 export const screensOf = (menu: MainCat[]): Set<Screen> => new Set(menu.flatMap((c) => [c.dash, ...c.subs.map((s) => s.screen)]));
-
-/** Zweistufige Top-Navigation: Hauptkategorien + Unterpunkte der aktiven Kategorie. */
-export function TopNav({ screen, setScreen, dateLabel, onBack, onForward, menu = MENU_STRUCTURE }: { screen: Screen; setScreen: (s: Screen) => void; dateLabel?: string; onBack?: () => void; onForward?: () => void; menu?: MainCat[] }) {
-  const matched = menu.find((c) => c.dash === screen || c.subs.some((s) => s.screen === screen));
-  const activeCat = matched ?? menu[0];
-  return (
-    <nav className="top-nav sub-only">
-      <div className="tn-sub">
-        {/* Zurück/Vorwärts (je bis zu 20 Seiten, Alt+←/→); ausgegraut ohne Verlauf, z. B. nach Zeitlauf. */}
-        <span className="tn-hist">
-          <button className="tn-back" disabled={!onBack} onClick={onBack} title={onBack ? 'Zurück zur vorherigen Seite (Alt+←)' : 'Keine vorherige Seite'} aria-label="Zurück">
-            <Icon name="navPrev" size={18} />
-          </button>
-          <button className="tn-back tn-fwd" disabled={!onForward} onClick={onForward} title={onForward ? 'Vorwärts (Alt+→)' : 'Keine nächste Seite'} aria-label="Vorwärts">
-            <Icon name="navNext" size={18} />
-          </button>
-        </span>
-        {activeCat.subs.map((s) => (
-          <button key={s.screen} className={`tn-sub-item ${screen === s.screen ? 'active' : ''}${s.tight ? ' tight' : ''}`} onClick={() => setScreen(s.screen)}>
-            <span>{s.label}</span>
-          </button>
-        ))}
-        {dateLabel && <span className="tn-date">{dateLabel}</span>}
-      </div>
-    </nav>
-  );
-}

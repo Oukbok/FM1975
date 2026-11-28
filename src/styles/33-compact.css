@@ -16,20 +16,20 @@
 [data-ui] .hd-balance-lbl { display: none; }
 [data-ui] .hd-club-name { max-width: 150px; }
 [data-ui] .hd-right > .hd-continue { width: 220px; }
-[data-ui] .tn-date { width: 220px; }
 [data-ui] .hd-logo-title,
 [data-ui] .hd-logo-div { display: none; } /* 1366×768 mit langem Vereinsnamen: sonst „Privat“ verdeckt */
 [data-ui="narrow"] .hd-nav-item { font-size: 15px; padding: 0 5px; letter-spacing: 0.3px; }
 
-/* ---- Untermenü: neun Unterpunkte + Datum in einer Zeile ------------------------ */
-[data-ui] .tn-sub { --sub-slot: 168px; }
-[data-ui] .tn-sub-item { padding: 7px 10px; letter-spacing: 0.6px; }
-[data-ui="narrow"] .tn-sub { --sub-slot: 156px; }
-[data-ui="narrow"] .tn-sub-item { padding: 7px 6px; letter-spacing: 0.4px; }
-/* Lange Beschriftung („Nationale Pokale“) passt sonst nicht in den festen Platz */
-[data-ui] .tn-sub-item.tight { letter-spacing: 0; }
-[data-ui] .tn-sub-item.tight > span { font-size: 0.9em; }
-[data-ui="narrow"] .tn-sub-item.tight > span { font-size: 0.84em; }
+/* ---- Bereichskopf: Name + bis zu sieben Unterseiten + Kennzahlen + Datum in einer Zeile.
+   Reicht es trotzdem nicht, lässt shell/AreaHead.tsx zuerst die Kennzahlen weg. */
+[data-ui] .ah-name { font-size: 25px; letter-spacing: 0.8px; margin-right: 16px; }
+[data-ui] .tn-hist { margin-right: 14px; }
+[data-ui] .tn-sub-item { padding: 0 10px; letter-spacing: 0.5px; }
+[data-ui] .ah-tabs { gap: 2px; }
+[data-ui] .ah-fact { margin-left: 18px; gap: 6px; }
+[data-ui] .tn-date { margin-left: 18px; min-width: 220px; }
+[data-ui="narrow"] .tn-sub-item { padding: 0 8px; letter-spacing: 0.3px; }
+[data-ui="narrow"] .ah-name { font-size: 24px; margin-right: 12px; }
 
 /* ---- Tabellen: weniger Zellabstand, damit breite Spielertabellen ohne waagerechten
    Bildlauf passen (Transfermarkt, Beobachtung, Kader, Mitarbeiter) ------------------ */

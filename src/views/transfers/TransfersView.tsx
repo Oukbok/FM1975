@@ -10,7 +10,7 @@ import { Game } from '../../game/state';
 import { Player } from '../../types';
 import { YouthScoutBox } from './YouthScoutBox';
 import { DashBox, DashPage, Empty, KV, Kpi, Meter } from '../../ui/DashPage';
-import { fmtDM, vColor, fmtPrice, fmtWage, wageHead, wageUnit } from '../../ui/format';
+import { fmtDM, vColor, fmtPrice, wageHead } from '../../ui/format';
 import { GROUP_DE, PlayerRow, ScoutStars, avg, groupOf, monthsUntil, scoutMid, squadOf } from '../shared';
 import { useState } from 'react';
 import { SubTabsPage, useSubTab } from '../../ui/SubTabs';
@@ -90,7 +90,6 @@ function NeedsBox({ g }: { g: Game }) {
 
 // --- TRANSFERMARKT ----------------------------------------------------------
 export function TransfersView({ g, onDone }: { g: Game; onDone: () => void }) {
-  const club = g.clubs[g.managedClubId];
   const [grp, setGrp] = useSubTab<string>('transfers.markt', 'all');
   const { open, modal } = usePlayerModal(g);
   const talk = useTalk(g, onDone);
@@ -103,28 +102,28 @@ export function TransfersView({ g, onDone }: { g: Game; onDone: () => void }) {
   const grpRows = rowsFor(g, all.filter((p) => grp === 'all' || groupOf(p) === grp));
   const info = marketInfoRows(g, grpRows);
   const list = grpRows.filter((r) => passes(mf, r, info.get(r.id), homeNat(g))).slice(0, search ? 200 : 60);
-  const fin = club.finances;
-  const wages = squadOf(g).reduce((s, p) => s + p.contract.weeklyWage, 0);
 
 
-  // Drittes Menü: Mannschaftsteile (ui/SubTabs); Suche/Transferbilanz bleiben im Box-Kopf
+  // Drittes Menü: Mannschaftsteile (ui/SubTabs). Die Box hat keinen eigenen Kopf mehr (der Name steht
+  // im Bereichskopf, Wunsch Pascal: mehr Zeilen) – Suche/Transferbilanz sitzen rechts in der Leiste.
   const tabs = [{ id: 'all', label: 'Alle', count: all.length },
     ...GROUPS.map((k) => ({ id: k, label: GROUP_DE[k], count: all.filter((p) => groupOf(p) === k).length }))];
 
   return (
     <SubTabsPage tabs={tabs} active={grp} onSelect={setGrp}
-      extra={<FilterButton f={mf} onChange={setMf} valueSteps={VALUE_STEPS} />}>
+      extra={<>
+        <FilterButton f={mf} onChange={setMf} valueSteps={VALUE_STEPS} />
+        <span className="sub3-right">
+          <button className={`dchip b3-s ${search ? 'on' : ''}`} onClick={() => setSearchOpen(true)}>Spieler suchen{search ? ` · ${activeCount(search)}` : ''}</button>
+          {search && <button className="dchip b3-s" onClick={() => setSearch(null)} title="Wieder alle abgabebereiten Spieler zeigen">Suche aufheben</button>}
+          <button className="dchip b3-s" onClick={() => setBilanz(true)}>Transferbilanz</button>
+        </span>
+      </>}>
     <DashPage>
-      <DashBox title={(search ? 'Suchergebnis' : 'Transfermarkt') + (grp === 'all' ? '' : ` · ${GROUP_DE[grp]}`)} span={3} rows={2} flush className="mk-box-wide"
-        right={<span className="dbtnrow">
-          <button className={`dchip ${search ? 'on' : ''}`} onClick={() => setSearchOpen(true)}>Spieler suchen{search ? ` · ${activeCount(search)}` : ''}</button>
-          {search && <button className="dchip" onClick={() => setSearch(null)} title="Wieder alle abgabebereiten Spieler zeigen">Suche aufheben</button>}
-          <button className="dchip" onClick={() => setBilanz(true)}>Transferbilanz</button>
-        </span>}>
+      <DashBox bare title={search ? 'Suchergebnis' : 'Transfermarkt'} span={3} rows={2} flush className="mk-box-wide">
         {list.length ? <MarketTable g={g} rows={list} info={info} onOpen={open} filtered={!!search || grp !== 'all' || filterCount(mf) > 0}
           extra={<>
-            <span className="mk-kv">Transferbudget <b>{fmtPrice(fin.transferBudget)}</b><InfoTip k="transferbudget" /></span>
-            <span className="mk-kv">Gehaltsspielraum <b>{fmtWage(Math.max(0, fin.wageBudget - wages), { unit: false })}</b> / {wageUnit()}<InfoTip k="gehaltsbudget" /></span>
+            {/* Transferbudget/Gehaltsspielraum stehen im Bereichskopf (shell/areaFacts.ts) */}
             <span className="mk-kv">Bedarf{needs(g).map((n) => <span key={n.k} className={`mk-need ${n.short ? 'short' : ''}`} title={`${GROUP_DE[n.k]}: ${n.n} von ${IDEAL[n.k]} · Ø ${n.avg || '–'}`}>{GROUP_DE[n.k]} {n.n}/{IDEAL[n.k]}</span>)}<InfoTip k="kaderbedarf" /></span>
           </>}
           action={(r) => r.player ? <TalkButton g={g} p={r.player} onTalk={talk.open} /> : null} />

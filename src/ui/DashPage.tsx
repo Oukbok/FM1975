@@ -15,9 +15,12 @@ export function DashPage({ children, rows = 2, className = '' }: { children: Rea
 }
 
 export function DashBox({
-  title, icon, right, children, span = 1, rows = 1, onClick, className = '', flush = false, info,
+  title, icon, right, children, span = 1, rows = 1, onClick, className = '', flush = false, info, bare = false,
 }: {
   title: ReactNode;
+  /** Ohne Kopfbalken: für die EINE große Box einer Seite, deren Titel nur den Seitennamen aus dem
+   *  Bereichskopf wiederholt (Wunsch Pascal: mehr Platz). `title` bleibt als Name für Vorlesehilfen. */
+  bare?: boolean;
   /** i-Hilfe am Titel (Schlüssel in data/infoTexts.ts) */
   info?: InfoKey;
   icon?: IconName;
@@ -34,14 +37,17 @@ export function DashBox({
 }) {
   return (
     <section
-      className={`card dbox ${onClick ? 'clickable' : ''} ${className}`}
+      className={`card dbox ${bare ? 'dbox-bare' : ''} ${onClick ? 'clickable' : ''} ${className}`}
       style={{ gridColumn: `span ${span}`, gridRow: `span ${rows}` }}
       onClick={onClick}
+      aria-label={bare && typeof title === 'string' ? title : undefined}
     >
-      <div className="dxh">
-        <span className="dxh-title">{title}{info && <InfoTip k={info} />}</span>
-        {right != null && <span className="dxh-right">{right}</span>}
-      </div>
+      {!bare && (
+        <div className="dxh">
+          <span className="dxh-title">{title}{info && <InfoTip k={info} />}</span>
+          {right != null && <span className="dxh-right">{right}</span>}
+        </div>
+      )}
       <div className={`dbox-body ${flush ? 'flush' : ''}`}>{children}</div>
     </section>
   );

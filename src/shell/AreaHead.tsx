@@ -1,0 +1,79 @@
+// =============================================================================
+// Bereichskopf (Wunsch Pascal, Vorlage Transfermarkt-Mockup): EINE dunkelblaue Leiste
+// unter der Kopfleiste für jeden Hauptbereich – links Zurück/Vor und groß der Name des
+// Bereichs, daneben die Unterseiten als Reiter (aktive Seite = helles Rechteck mit
+// kleinem Eckenradius, keine Pille), rechts bis zu zwei Kennzahlen (shell/areaFacts.ts)
+// und das Datum. Nichts bricht um: reicht die Breite nicht, entfällt zuerst die zweite,
+// dann die erste Kennzahl, zuletzt rücken die Reiter enger (`data-fit="tight"`).
+// CSS: 14-navigation.css (Aufbau), 31-dossier.css (Farben), 33-compact.css (kleine Flächen).
+// =============================================================================
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Icon from '../components/Icon';
+import type { Game } from '../game/state';
+import { InfoTip } from '../ui/InfoTip';
+import { areaFacts } from './areaFacts';
+import { MENU_STRUCTURE, type MainCat, type Screen } from './navigation';
+
+export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, menu = MENU_STRUCTURE }: {
+  g: Game; screen: Screen; setScreen: (s: Screen) => void; dateLabel?: string;
+  onBack?: () => void; onForward?: () => void; menu?: MainCat[];
+}) {
+  const matched = menu.find((c) => c.dash === screen || c.subs.some((s) => s.screen === screen));
+  const cat = matched ?? menu[0];
+  const facts = areaFacts(cat.key, g);
+
+  // Einpassen: `n` = gezeigte Kennzahlen, −1 = keine und Reiter enger. Neu gemessen, sobald sich
+  // Bereich, Werte, Datum, Fenstergröße oder die geladenen Schriften ändern.
+  const row = useRef<HTMLDivElement>(null);
+  const [bump, setBump] = useState(0);
+  const sig = `${cat.key}|${facts.map((f) => f.label + f.value + (f.suffix ?? '')).join('|')}|${dateLabel ?? ''}|${bump}`;
+  const [fit, setFit] = useState({ sig, n: facts.length });
+  const n = fit.sig === sig ? fit.n : facts.length;
+  useLayoutEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    if (el.scrollWidth > el.clientWidth + 1 && n > -1) setFit({ sig, n: n - 1 });
+    else if (fit.sig !== sig) setFit({ sig, n });
+  });
+  useEffect(() => {
+    const again = () => setBump((b) => b + 1);
+    window.addEventListener('resize', again);
+    let alive = true;
+    document.fonts?.ready.then(() => { if (alive) again(); }).catch(() => {});
+    return () => { alive = false; window.removeEventListener('resize', again); };
+  }, []);
+
+  return (
+    <nav className="top-nav sub-only area-head" aria-label={`Bereich ${cat.label}`}>
+      <div className="tn-sub" ref={row} data-fit={n < 0 ? 'tight' : undefined}>
+        {/* Zurück/Vorwärts (je bis zu 20 Seiten, Alt+←/→); ausgegraut ohne Verlauf, z. B. nach Zeitlauf. */}
+        <span className="tn-hist">
+          <button className="tn-back" disabled={!onBack} onClick={onBack} title={onBack ? 'Zurück zur vorherigen Seite (Alt+←)' : 'Keine vorherige Seite'} aria-label="Zurück">
+            <Icon name="navPrev" size={18} />
+          </button>
+          <button className="tn-back tn-fwd" disabled={!onForward} onClick={onForward} title={onForward ? 'Vorwärts (Alt+→)' : 'Keine nächste Seite'} aria-label="Vorwärts">
+            <Icon name="navNext" size={18} />
+          </button>
+        </span>
+        <span className="ah-name">{cat.label}</span>
+        <span className="ah-tabs">
+          {cat.subs.map((s) => (
+            <button key={s.screen} className={`tn-sub-item ${screen === s.screen ? 'active' : ''}`} aria-current={screen === s.screen ? 'page' : undefined} onClick={() => setScreen(s.screen)}>
+              <span>{s.label}</span>
+            </button>
+          ))}
+        </span>
+        <span className="ah-fill" />
+        {facts.slice(0, Math.max(0, n)).map((f) => (
+          <span key={f.label} className="ah-fact">
+            <span className="ah-fact-l">{f.label}</span>
+            <b>{f.value}</b>
+            {f.suffix && <span className="ah-fact-l">{f.suffix}</span>}
+            {f.infoKey && <InfoTip k={f.infoKey} />}
+          </span>
+        ))}
+        {dateLabel && <span className="tn-date">{dateLabel}</span>}
+      </div>
+    </nav>
+  );
+}

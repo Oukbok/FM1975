@@ -53,74 +53,68 @@
 }
 .tn-ico { width: 20px; height: 20px; flex: 0 0 auto; }
 
-/* --- Reihe 2: Unterpunkte der aktiven Kategorie --- */
+/* --- Reihe 2: Bereichskopf (shell/AreaHead.tsx) -------------------------------
+   Eine Zeile fester Höhe: Zurück/Vor | Name des Bereichs | Unterseiten als Reiter |
+   (frei) | Kennzahlen | Datum. Nichts bricht um und nichts schrumpft; passt die Zeile
+   nicht, lässt AreaHead Kennzahlen weg (misst scrollWidth) und setzt zuletzt
+   data-fit="tight". Farben: 31-dossier.css. */
 .tn-sub {
-  /* Feste, gleich breite Plätze: Jeder Unterpunkt steht an derselben Stelle,
-     egal welche Hauptkategorie aktiv ist – beim Wechsel springt nichts. */
-  --sub-slot: 184px;
   display: flex;
-  gap: 0;
-  justify-content: flex-start;
-  overflow-x: auto;
-  /* Gleiche Kanten-Einrueckung wie Header/Boxen: NACHRICHTEN == linke Box,
-     Datum (margin-left:auto) == rechte Box. */
-  padding: 7px calc(var(--content-pad) + (100% - 2 * var(--content-pad)) * 0.025) 9px;
-  border-top: 1px solid var(--border-soft);
-  scrollbar-width: none;
-}
-.tn-sub::-webkit-scrollbar { display: none; }
-.tn-sub-item {
-  position: relative;
-  display: flex;
-  flex: 0 0 var(--sub-slot);
-  min-width: 0;
-  justify-content: center;
   align-items: center;
-  gap: 7px;
-  padding: 7px 16px;
-  overflow: visible;
+  gap: 0;
+  height: 48px;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+  /* Gleiche Kanten-Einrückung wie Header/Boxen: Pfeile == linke Box, Datum == rechte Box. */
+  padding: 0 calc(var(--content-pad) + (100% - 2 * var(--content-pad)) * 0.025);
+}
+.tn-sub > * { flex: 0 0 auto; }
+.ah-name {
+  font-family: var(--font-display); font-size: 27px; font-weight: 700; line-height: 1;
+  letter-spacing: 1.2px; text-transform: uppercase; margin-right: 22px;
+}
+.ah-tabs { display: inline-flex; align-items: center; gap: 4px; }
+.tn-sub-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 14px;
   border: none;
-  border-radius: 9px;
+  border-radius: var(--btn-radius);
   background: transparent;
   color: var(--text-2);
-  font-size: 13.5px;
+  font-size: 16.5px;
   font-weight: 700;
-  letter-spacing: 0.8px;
+  letter-spacing: 1px;
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.14s, color 0.14s, transform 0.06s ease;
+  transition: background 0.14s, color 0.14s;
 }
-.tn-sub-item > span { position: relative; white-space: nowrap; }
-/* Hover nur über die Schriftfarbe – eine Hintergrundfläche über den ganzen
-   Platz wäre bei kurzen Beschriftungen unruhig. */
+.tn-sub-item > span { white-space: nowrap; }
 .tn-sub-item:hover { color: var(--text); }
-/* Press-Rueckmeldung nur auf dem geklickten Sub-Menuepunkt: scale() statt
-   translateY, damit kein vertikaler Versatz die Nachbarn optisch verschiebt. */
-.tn-sub-item:active { transform: none; color: var(--accent); }
-.tn-sub-item.active {
-  color: var(--accent);
-  background: transparent;
-}
-/* Linie genau unter der Beschriftung (Textbreite), nicht über den ganzen Platz. */
-.tn-sub-item.active > span::after {
-  content: '';
-  position: absolute;
-  left: -2px;
-  right: -2px;
-  bottom: -15px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--accent);
-}
-.tn-sub-ico { width: 17px; height: 17px; flex: 0 0 auto; }
-.tn-label { line-height: 1; }
-/* Ausfuehrliches Datum, zentriert unter dem WEITER-Button (rechts). */
+.tn-sub-item:active { transform: none; }
+.tn-sub-item.active { color: var(--accent); }
+.tn-sub-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.ah-fill { flex: 1 1 0; min-width: 16px; }
+/* Kennzahlen des Bereichs: Beschriftung klein und gedämpft, Wert hell und fett */
+.ah-fact { display: inline-flex; align-items: baseline; gap: 7px; margin-left: 26px; font-size: 14px; font-weight: 500; }
+.ah-fact b { font-size: 16.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ah-fact .itip { align-self: center; margin-left: 0; top: 0; }
+/* Ausführliches Datum, zentriert unter dem WEITER-Knopf (rechts). */
 .tn-date {
-  margin-left: auto; text-align: center; width: 265px;
+  margin-left: 26px; text-align: center; min-width: 265px;
   font-size: 16px; font-weight: 800; color: var(--accent);
-  letter-spacing: 0.4px; white-space: nowrap; align-self: center;
+  letter-spacing: 0.4px; white-space: nowrap;
 }
+/* Letzte Stufe bei Platzmangel (keine Kennzahlen mehr): Reiter und Name enger */
+.tn-sub[data-fit="tight"] .tn-sub-item { padding: 0 8px; letter-spacing: 0.3px; }
+.tn-sub[data-fit="tight"] .ah-name { margin-right: 12px; letter-spacing: 0.6px; }
+.tn-sub[data-fit="tight"] .tn-hist { margin-right: 10px; }
+.tn-sub[data-fit="tight"] .tn-date { min-width: 0; margin-left: 14px; }
 
 @media (max-width: 720px) {
   .top-nav { top: 0; }
@@ -130,11 +124,11 @@
   .tn-ico { width: 22px; height: 22px; }
 }
 
-/* Zurück/Vorwärts ganz links im Untermenü (shell/navigation.tsx TopNav): zwei gleich große Symbolknöpfe */
-.tn-hist { display: inline-flex; gap: 6px; flex: 0 0 auto; margin-right: 18px; }
+/* Zurück/Vorwärts ganz links im Bereichskopf (shell/AreaHead.tsx): zwei gleich große Symbolknöpfe */
+.tn-hist { display: inline-flex; gap: 6px; flex: 0 0 auto; margin-right: 20px; }
 .tn-back {
   display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
-  width: 36px; height: 32px; padding: 0; margin: 0;
+  width: 34px; height: 32px; padding: 0; margin: 0;
   border: 1px solid var(--btn-border); border-radius: var(--btn-radius); background: var(--btn-bg); color: var(--text-2); cursor: pointer;
 }
 .tn-back:hover:not(:disabled) { color: var(--text); border-color: var(--btn-border-hover); background: var(--btn-bg-hover); }

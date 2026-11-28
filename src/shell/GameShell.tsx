@@ -25,7 +25,8 @@ import { fmtDateFull } from '../ui/format';
 import { HeaderBar } from './HeaderBar';
 import { GameOverScreen, preloadEarlyParts, preloadShellParts } from './lazyParts';
 import { OverlayLoading } from './LazyFallback';
-import { NEUTRAL_SCREENS, Screen, TopNav, menuFor, screensOf } from './navigation';
+import { NEUTRAL_SCREENS, Screen, menuFor, screensOf } from './navigation';
+import { AreaHead } from './AreaHead';
 import { setViewMode, useViewMode } from './viewMode';
 import { activeJob } from '../game/national/nationalJob';
 import { nationAccent } from '../views/national/natColors';
@@ -203,8 +204,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
           else setRunning((r) => !r);
         }} />
 
-      {/* Untermenü (Unterpunkte der aktiven Kategorie) */}
-      <TopNav menu={menu} screen={screen} setScreen={setScreen} dateLabel={fmtDateFull(g.calendar.currentDate)} onBack={nav.onBack} onForward={nav.onForward} />
+      {/* Bereichskopf: Name des Bereichs, Unterseiten als Reiter, Kennzahlen, Datum (shell/AreaHead.tsx) */}
+      <AreaHead g={g} menu={menu} screen={screen} setScreen={setScreen} dateLabel={fmtDateFull(g.calendar.currentDate)} onBack={nav.onBack} onForward={nav.onForward} />
 
       <main className="app-main">
         <ScreenRouter view={view} screen={screen} g={g} rerender={rerender} setScreen={setScreen} wikiArticle={wikiArticle}

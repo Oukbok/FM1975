@@ -165,17 +165,29 @@ body { background: var(--paper-page); }
 .hd-bar .save-toast { color: var(--navy-ink); }
 .hd-continue { border-radius: 6px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset; }
 
-/* ---- Untermenü: Papierleiste ------------------------------------------------ */
+/* ---- Bereichskopf (shell/AreaHead.tsx): dunkelblaue Leiste unter der Kopfleiste ---------
+   Aktive Unterseite = helles Rechteck mit dunkler Schrift (kleiner Eckenradius, keine Pille),
+   übrige Reiter hell auf Dunkelblau. Kontrast: aktiv --navy auf --navy-ink 14,4:1, inaktiv
+   --navy-ink-2 auf --navy 8,1:1, Kennzahl-Beschriftung ebenso. */
 .top-nav {
-  background: var(--akte-paper) left top / 627px 627px repeat, var(--paper-card);
-  border-bottom: 1px solid var(--border);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  background: var(--akte-grain), var(--navy);
+  border-bottom: 1px solid var(--navy-2);
+  box-shadow: none;
+  color: var(--navy-ink);
+  --focus-ring: rgba(var(--navy-ink-rgb), 0.85);
 }
-.tn-sub-item { color: var(--text-3); font-size: 15px; }
-.tn-sub-item:hover { color: var(--text); }
-.tn-sub-item.active { color: var(--text-hi); }
-.tn-sub-item.active > span::after { background: var(--accent); }
-.tn-date, .top-nav .tn-date { color: var(--text); }
+.ah-name { color: var(--navy-ink); }
+.tn-sub-item { color: var(--navy-ink-2); }
+.tn-sub-item:hover { color: var(--navy-ink); background: var(--navy-line); }
+.tn-sub-item.active, .tn-sub-item.active:hover { color: var(--navy); background: var(--navy-ink); }
+.ah-fact { color: var(--navy-ink-2); }
+.ah-fact b { color: var(--navy-ink); }
+.top-nav .itip { color: var(--navy-ink-2); border-color: var(--navy-ink-2); }
+.top-nav .itip:hover, .top-nav .itip.open, .top-nav .itip:focus-visible { color: var(--navy-ink); border-color: var(--navy-ink); }
+.tn-date, .top-nav .tn-date { color: var(--navy-ink); }
+.top-nav .tn-back { color: var(--navy-ink-2); border-color: var(--navy-line); background: transparent; }
+.top-nav .tn-back:hover:not(:disabled) { color: var(--navy-ink); border-color: var(--navy-ink-2); background: var(--navy-line); }
+.top-nav .tn-back:disabled { color: rgba(var(--navy-ink-rgb), 0.32); border-color: var(--navy-line); background: transparent; }
 
 /* ---- Footer ------------------------------------------------------------------ */
 .dashx-foot {

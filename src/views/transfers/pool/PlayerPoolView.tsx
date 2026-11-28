@@ -17,6 +17,7 @@ import { countryName, materializeWorldPlayer, worldPreviewPlayer } from '../../.
 import type { Player } from '../../../types';
 import { DashBox, DashPage, Empty } from '../../../ui/DashPage';
 import { fmtPrice } from '../../../ui/format';
+import { InfoTip } from '../../../ui/InfoTip';
 import { SubTabsPage, useSubTab } from '../../../ui/SubTabs';
 import { openContractScreen } from '../../../screens/contract/contractOpen';
 import { MarketTable, sortRows, type MarketSort, type MarketSortKey } from '../MarketTable';
@@ -79,14 +80,18 @@ export function PlayerPoolView({ g, onChange = () => {} }: { g: Game; onChange?:
   return (
     <SubTabsPage active={preset} onSelect={(p) => { setPreset(p); setSort(null); setPage(0); }}
       tabs={(Object.keys(PRESET_LABEL) as Preset[]).map((p) => ({ id: p, label: PRESET_LABEL[p] }))}
-      extra={<FilterButton f={f} onChange={(x) => { setF(x); setPage(0); }} pool countries={countries} />}>
+      extra={<>
+        <FilterButton f={f} onChange={(x) => { setF(x); setPage(0); }} pool countries={countries} />
+        {/* Blättern rechts in der Leiste: die Box hat keinen eigenen Kopf mehr (Name steht im Bereichskopf) */}
+        <span className="sub3-right">
+          <InfoTip k="spielerpool" />
+          <button className="dchip b3-s" disabled={pg === 0} onClick={() => setPage(pg - 1)} aria-label="Vorige Seite">‹</button>
+          <span className="muted sub3-page-n">Seite {pg + 1} / {pages}</span>
+          <button className="dchip b3-s" disabled={pg >= pages - 1} onClick={() => setPage(pg + 1)} aria-label="Nächste Seite">›</button>
+        </span>
+      </>}>
       <DashPage>
-        <DashBox title={`Spielerpool · ${PRESET_LABEL[preset]}`} info="spielerpool" span={3} rows={2} flush className="mk-box-wide"
-          right={<span className="dbtnrow">
-            <button className="dchip" disabled={pg === 0} onClick={() => setPage(pg - 1)} aria-label="Vorige Seite">‹</button>
-            <span className="muted">Seite {pg + 1} / {pages}</span>
-            <button className="dchip" disabled={pg >= pages - 1} onClick={() => setPage(pg + 1)} aria-label="Nächste Seite">›</button>
-          </span>}>
+        <DashBox bare title="Spielerpool" span={3} rows={2} flush className="mk-box-wide">
           {shown.length ? (
             <MarketTable g={g} rows={shown} info={info} count={list.length} filtered={filterCount(f) > 0} scoutToggle={false}
               sort={key} onSort={(s) => { setSort(s); setPage(0); }} onOpen={(id) => setProfile(id)}
