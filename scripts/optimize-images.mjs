@@ -11,8 +11,8 @@ import { extname } from 'node:path';
 import { chromium } from 'playwright';
 
 export const JOBS = [
-  // Hauptmenü + Assistent „Neues Spiel“ (Vollbild-Hintergrund, abgedunkelt): JPEG 471 KB → WebP.
-  { src: 'images/start-grandstand.jpg', out: 'images/start-grandstand.webp', maxW: 2048, q: 0.8 },
+  // Derzeit keine Einträge: start-grandstand.webp ist fertig, das JPEG-Original wurde entfernt (Wunsch Pascal: alte Bilder weg).
+  // Neue Startbilder hier eintragen (Quelle, Ziel-WebP, maxW 2048, q 0.8).
 ];
 
 const check = process.argv.includes('--check');

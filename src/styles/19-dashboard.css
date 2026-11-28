@@ -207,7 +207,7 @@
      Platz der Namen mit ausfüllen können. */
   height: 156px;
   background:
-    linear-gradient(180deg, rgba(var(--deep-rgb), 0.34) 0%, rgba(var(--deep-rgb), 0.72) 100%); /* Foto stadium-crowd.jpg nicht mehr ausgeliefert */
+    linear-gradient(180deg, rgba(var(--deep-rgb), 0.34) 0%, rgba(var(--deep-rgb), 0.72) 100%);
 }
 /* Wappen-Reihe füllt die gesamte Foto-Höhe; jede Seite ist eine Spalte
    (großes Wappen + Name als Bildunterschrift darunter). */
@@ -276,7 +276,6 @@
   width: 152px;
   aspect-ratio: 1024 / 1280;
   background: var(--jc, #cccccc);
-  /* Trikot-Foto shirt-base.png wird nicht mehr ausgeliefert (Klasse ohne Verwendung, scripts/build.mjs NOT_SHIPPED). */
 }
 .ckd-jersey-photo::after {
   content: '';
