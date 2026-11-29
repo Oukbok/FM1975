@@ -130,7 +130,8 @@ export interface SearchResult {
 const SEP = '\u0001';
 const hayCache = new WeakMap<SearchEntry[], string[]>();
 let last: { entries: SearchEntry[]; q: string; idx: number[] } | null = null;
-function haysOf(entries: SearchEntry[]): string[] {
+/** Schlüssel vorab verbinden (beim Bau des Index, damit der erste Tastendruck nicht zahlt). */
+export function haysOf(entries: SearchEntry[]): string[] {
   let h = hayCache.get(entries);
   if (!h) { h = entries.map((e) => SEP + e.keys.join(SEP)); hayCache.set(entries, h); }
   return h;
@@ -200,7 +201,8 @@ export function runSearch(entries: SearchEntry[], raw: string, cap = 5): SearchR
 export function resetSearchCache(): void { last = null; }
 
 function better(s: number, e: SearchEntry, h: SearchHit): boolean {
-  return s > h.score || (s === h.score && e.name.localeCompare(h.e.name, 'de') < 0);
+  // Gleichstand: einfacher Zeichenvergleich (localeCompare wäre bei tausenden Treffern zu langsam).
+  return s > h.score || (s === h.score && e.name < h.e.name);
 }
 
 // -----------------------------------------------------------------------------

@@ -22,7 +22,7 @@ import { homeCountryKey, playerLevel, type Game } from '../../game/state';
 import { watchLists } from '../../game/watchlist';
 import { countryName, worldClubs, WP_FIELD as W } from '../../game/worldPool';
 import { MENU_STRUCTURE, NATIONAL_MENU } from '../navigation';
-import { keysOf, type SearchEntry } from './searchCore';
+import { haysOf, keysOf, type SearchEntry } from './searchCore';
 
 /** Reiter des dritten Menüs, die man direkt suchen kann (Seite + Reiter). */
 const EXTRA_PAGES: { label: string; area: string; screen: string; tab: [string, string]; also?: string }[] = [
@@ -195,6 +195,7 @@ export function searchIndexFor(g: Game): { entries: SearchEntry[]; ms: number } 
   if (hit && hit.key === key) return hit;
   const t0 = performance.now();
   const entries = buildSearchIndex(g);
+  haysOf(entries);
   const v = { key, entries, ms: performance.now() - t0 };
   cache.set(g, v);
   return v;
