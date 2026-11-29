@@ -26,6 +26,7 @@ import type { Player } from '../../types';
 import Icon from '../Icon';
 import type { IconName } from '../iconPaths';
 import PosBadge from '../PosBadge';
+import { openScoutOrder, ScoutOrderHost } from '../scouting/ScoutOrder';
 import { YOUTH_CALL_MODES, callUpYouth, endYouthCall, youthCallBlocker, youthCallLeft, youthCallMinAge } from '../../game/youthCall';
 import { PRO_TRAINING_WEEKS, endProTraining, proTrainingBlocker, proTrainingLeft, startProTraining } from '../../game/youthProTraining';
 
@@ -269,14 +270,12 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
     const job = activeJob(g, id);
     const waiting = queuedJob(g, id) >= 0;
     items.push({
-      label: job ? 'Scout ist unterwegs' : waiting ? 'Scouting vorgemerkt' : 'Scout schicken', icon: 'watchlist', sep: true,
+      label: job ? 'Scout ist unterwegs' : waiting ? 'Scouting vorgemerkt' : 'Scout schicken …', icon: 'watchlist', sep: true,
       run: () => {
         if (job || waiting) { setNote(job ? 'Ein Scout beobachtet ihn bereits (Transfermarkt › Scouting).' : 'Er ist vorgemerkt – ein Scout fährt los, sobald einer frei ist.'); return; }
-        const r = queueScouting(g, { id, name, clubName, abroad, youth });
-        onChange();
-        if (r === 'queued') { setNote('Alle Scouts sind unterwegs – vorgemerkt, der nächste freie Scout fährt los.'); return; }
-        if (r !== 'started') { setNote(r); return; }
+        // Dauer wählen (components/scouting/ScoutOrder.tsx)
         close();
+        openScoutOrder({ id, name, clubName, abroad, youth });
       },
     });
   }
@@ -310,6 +309,7 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
   return (
     <PlayerProfileCtx.Provider value={profileApi}>
       {children}
+      <ScoutOrderHost g={g} onChange={onChange} />
       {menu && (p || wp || group) && createPortal(
         <div className="pcm-layer" onMouseDown={close} onContextMenu={(e) => { e.preventDefault(); close(); }}>
           <div ref={boxRef} className="pcm" role="menu" style={{ left, top, width: W }} onMouseDown={(e) => e.stopPropagation()}

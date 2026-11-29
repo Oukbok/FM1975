@@ -13,6 +13,14 @@
 // Warteschlange (Wunsch Pascal: mehrere Spieler auf einmal scouten): Aufträge
 // ohne freien Scout warten in `queue` (höchstens MAX_QUEUE) und starten täglich,
 // sobald ein Platz frei ist – Reisekosten erst beim Start.
+// Dauer wählbar (Wunsch Pascal: „Bei Aufträgen für einzelne Spieler soll die Dauer auch
+// wählbar sein“): 1/2/3/4/6 Wochen (`SCOUT_WEEKS`), Prognose = Ergebnis (`scoutTerms`,
+// beim Start am Auftrag gespeichert): Beobachtungszeit = Dauer − Reise (Inland ½ Tag,
+// Ausland 4 bzw. mit internationalem Scout 2 Tage) gegen die Standarddauer (`jobTerms`);
+// Kenntnis 0,45 + (Standard − 0,45) × Abdeckung bis 1, darüber +0,05 je weiterer voller
+// Standarddauer (bis 1,5), höchstens 0,97 bzw. Jugend 0,93; Kosten = Reise × (0,55 +
+// 0,45 × Dauer/Standard). Ohne Wahl (Mehrfachauswahl, alte Aufträge) gilt die Standarddauer.
+// Ein Bericht senkt nie vorhandenes Wissen (höherer Wert bleibt).
 // =============================================================================
 import { CalendarEngine } from '../engine/calendar';
 import { economyScale, yearOf } from '../engine/economy';
@@ -33,9 +41,12 @@ export interface ScoutJob {
   days: number;
   /** Reisekosten (1975-Basis). */
   cost: number;
+  /** Gewählte Dauer in Wochen (fehlt = Standarddauer) und Kenntnis des Berichts (Prognose beim Start). */
+  weeks?: number;
+  k?: number;
 }
 export interface ScoutReport { k: number; date: string }
-export type ScoutArgs = { id: string; name: string; clubName: string; abroad: boolean; youth: boolean };
+export type ScoutArgs = { id: string; name: string; clubName: string; abroad: boolean; youth: boolean; /** gewählte Dauer (fehlt = Standard) */ weeks?: number };
 export interface ScoutingState {
   v: 1; jobs: ScoutJob[]; reports: Record<string, ScoutReport>; /** wartende Aufträge */ queue?: ScoutArgs[];
   /** gekaufte Datenträger je Produkt/Region (game/scoutSoftware.ts); fehlt = keine */
@@ -101,6 +112,48 @@ export function jobTerms(g: Game, abroad: boolean, youth: boolean): { days: numb
   return { days, cost: Math.max(50, Math.round(travel / 50) * 50) };
 }
 
+/** Wählbare Dauer eines Einzelauftrags in Wochen. */
+export const SCOUT_WEEKS = [1, 2, 3, 4, 6] as const;
+
+/** Kenntnis eines Berichts nach der Standarddauer (Qualität der Abteilung). */
+const stdK = (g: Game, youth: boolean) => Math.min(youth ? 0.9 : 0.95, 0.75 + (staffEffectsOf(g).scouting ?? 0) * 1.4);
+
+export interface ScoutTerms {
+  weeks: number | null; days: number; cost: number; nominal: number;
+  /** Kenntnis des Berichts / heute / danach (höherer Wert bleibt) */
+  k: number; now: number; after: number;
+  /** Standarddauer (Tage) */
+  std: number;
+}
+
+/**
+ * Dauer, Kosten und Prognose (= Ergebnis) eines Auftrags; `weeks` fehlt = Standarddauer. `now` = heutige
+ * Kenntnis (game/knowledge.ts `knowledgeOf`; sie ist das Maximum aus Bericht und übrigem Wissen, danach
+ * also max(now, k)); ohne Angabe nur der vorhandene Bericht.
+ */
+export function scoutTerms(g: Game, a: Pick<ScoutArgs, 'id' | 'abroad' | 'youth'>, weeks?: number | null, now0?: number): ScoutTerms {
+  const base = jobTerms(g, a.abroad, a.youth);
+  const year = yearOf(g.calendar.currentDate);
+  const k0 = stdK(g, a.youth);
+  const now = Math.max(scoutReport(g, a.id) ?? 0, now0 ?? 0);
+  let days = base.days, cost = base.cost, k = k0;
+  if (weeks) {
+    days = weeks * 7;
+    const travel = a.abroad ? ((g.hiredStaff ?? []).includes('intl_scout') ? 2 : 4) : 0.5;
+    const cover = Math.max(0.5, days - travel) / Math.max(1, base.days - travel);
+    k = Math.min(a.youth ? 0.93 : 0.97, Math.max(0.45, 0.45 + (k0 - 0.45) * Math.min(1, cover) + 0.05 * Math.max(0, Math.min(1.5, cover - 1))));
+    cost = Math.max(50, Math.round((base.cost * (0.55 + 0.45 * days / base.days)) / 50) * 50);
+  }
+  k = Math.round(k * 1000) / 1000;
+  return { weeks: weeks ?? null, days, cost, nominal: Math.round(cost * economyScale(year)), k, now, after: Math.max(now, k), std: base.days };
+}
+
+/** Wochen, die der Standarddauer am nächsten kommen (Vorauswahl). */
+export function suggestedScoutWeeks(g: Game, abroad: boolean, youth: boolean): number {
+  const d = jobTerms(g, abroad, youth).days;
+  return [...SCOUT_WEEKS].sort((x, y) => Math.abs(x * 7 - d) - Math.abs(y * 7 - d) || y - x)[0];
+}
+
 /** Bekanntheit aus einem (veraltenden) Bericht, null ohne Bericht. */
 export function scoutReport(g: Game, id: string): number | null {
   const r = g.scouting?.reports[id];
@@ -129,12 +182,13 @@ export function startScouting(g: Game, job: ScoutArgs): string | null {
   if (activeJob(g, job.id)) return 'Ein Scout ist bereits unterwegs.';
   if (busySlots(g) >= scoutSlots(g)) return `Alle ${scoutSlots(g)} Scouts sind unterwegs. Mehr Scouting-Mitarbeiter = mehr Aufträge gleichzeitig.`;
   const own = g.clubs[g.managedClubId];
-  const t = jobTerms(g, job.abroad, job.youth);
+  const t = scoutTerms(g, job, job.weeks);
   const today = g.calendar.currentDate;
-  const nominal = Math.round(t.cost * economyScale(yearOf(today)));
+  const nominal = t.nominal;
   if (own.finances.balance < nominal) return 'Für die Reise ist kein Geld in der Kasse.';
   book(own.finances, today, -nominal, 'other', `Scouting: ${job.name}`, true);
-  s.jobs.push({ ...job, start: today, days: t.days, cost: t.cost });
+  const { weeks, ...rest } = job;
+  s.jobs.push({ ...rest, start: today, days: t.days, cost: t.cost, ...(weeks ? { weeks, k: t.k } : {}) });
   return null;
 }
 
@@ -177,13 +231,13 @@ export function scoutingDaily(g: Game, today: string): void {
   const s = g.scouting;
   if (!s) return;
   if (!s.jobs.length) { startQueued(g); return; }
-  const fx = staffEffectsOf(g).scouting ?? 0;
   const done = s.jobs.filter((j) => CalendarEngine.addDays(j.start, j.days) <= today);
   if (!done.length) { startQueued(g); return; }
   s.jobs = s.jobs.filter((j) => !done.includes(j));
   for (const j of done) {
-    const k = Math.min(j.youth ? 0.9 : 0.95, 0.75 + fx * 1.4);
-    s.reports[j.id] = { k, date: today };
+    const k = j.k ?? stdK(g, j.youth);
+    const had = scoutReport(g, j.id) ?? 0; // vorhandenes Wissen bleibt
+    s.reports[j.id] = { k: Math.max(k, had), date: today };
     pushMessage(g.messages, makeMessage({
       date: today, category: 'transfer', from: 'Scouting', relatedId: j.id,
       subject: `Scoutingbericht: ${j.name}`,

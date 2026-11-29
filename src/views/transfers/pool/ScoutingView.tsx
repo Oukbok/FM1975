@@ -8,7 +8,7 @@ import { ClubLink } from '../../../components/club/ClubLink';
 import { useMemo, useState } from 'react';
 import PosBadge from '../../../components/PosBadge';
 import { NatFlag } from '../../../components/competition/CountryFlag';
-import { knowCtx, poolRows, type Estimate, type PoolRow } from '../../../game/playerPool';
+import { knowCtx, knowWord, poolRows, type Estimate, type PoolRow } from '../../../game/playerPool';
 import { knowledgeOfRow, viewOfRow } from '../../../game/knowledge';
 import { busySlots, cancelScouting, jobProgress, jobTerms, scoutSlots, scoutingOf } from '../../../game/scoutingGame';
 import { SubTabsPage, useSubTab } from '../../../ui/SubTabs';
@@ -63,19 +63,20 @@ function JobsTab({ g, onChange }: { g: Game; onChange: () => void }) {
           return (
             <div key={j.id} className="dlist-row pool-jobrow">
               {r && <Face r={r} size={24} />}
-              <span className="grow"><b><PlayerLink id={j.id}>{j.name}</PlayerLink></b><span className="muted"> · <ClubLink id={r?.clubId}>{j.clubName}</ClubLink>{j.abroad ? ' · Ausland' : ''}{j.youth ? ' · Jugend' : ''}</span></span>
+              <span className="grow"><b><PlayerLink id={j.id}>{j.name}</PlayerLink></b><span className="muted"> · <ClubLink id={r?.clubId}>{j.clubName}</ClubLink>{j.abroad ? ' · Ausland' : ''}{j.youth ? ' · Jugend' : ''}
+                {` · ${j.weeks ? `${j.weeks} ${j.weeks === 1 ? 'Woche' : 'Wochen'}` : `${j.days} Tage`}${j.k ? ` · danach ${knowWord(j.k)}` : ''}`}</span></span>
               <span className="pool-jobmeter"><span className="dmeter-track"><span className="dmeter-fill" style={{ width: `${Math.round(jobProgress(g, j) * 100)}%`, background: 'var(--bar-fill-hi)' }} /></span>
                 <span className="muted">bis {CalendarEngine.formatDate(CalendarEngine.addDays(j.start, j.days))}</span></span>
               <button className="dchip" onClick={() => cancel(j.id)} title="Reisekosten werden nicht erstattet">Abbrechen</button>
             </div>
           );
-        }) : <Empty icon="watchlist">Kein Scout unterwegs. Im Spielerpool wählst du einen Spieler und schickst über den Steckbrief einen Scout los – mit Strg/Umschalt auch mehrere auf einmal (Rechtsklick).</Empty>}
+        }) : <Empty icon="watchlist">Kein Scout unterwegs. Im Spielerpool wählst du einen Spieler und schickst über den Steckbrief oder per Rechtsklick einen Scout los – die Dauer wählst du selbst, die Prognose zeigt, wie gut du ihn danach kennst. Mit Strg/Umschalt auch mehrere auf einmal (übliche Dauer).</Empty>}
         {(s.queue ?? []).map((q, i) => {
           const r = byId.get(q.id);
           return (
             <div key={q.id} className="dlist-row pool-jobrow wait">
               {r && <Face r={r} size={24} />}
-              <span className="grow"><b><PlayerLink id={q.id}>{q.name}</PlayerLink></b><span className="muted"> · <ClubLink id={r?.clubId}>{q.clubName}</ClubLink>{q.abroad ? ' · Ausland' : ''}{q.youth ? ' · Jugend' : ''}</span></span>
+              <span className="grow"><b><PlayerLink id={q.id}>{q.name}</PlayerLink></b><span className="muted"> · <ClubLink id={r?.clubId}>{q.clubName}</ClubLink>{q.abroad ? ' · Ausland' : ''}{q.youth ? ' · Jugend' : ''}{q.weeks ? ` · ${q.weeks} ${q.weeks === 1 ? 'Woche' : 'Wochen'}` : ''}</span></span>
               <span className="pool-jobmeter"><span className="muted">vorgemerkt · Platz {i + 1}</span></span>
               <button className="dchip" onClick={() => cancel(q.id)}>Entfernen</button>
             </div>
@@ -85,8 +86,9 @@ function JobsTab({ g, onChange }: { g: Game; onChange: () => void }) {
 
       <DashBox title="Abteilung" rows={2}>
         <KV k="Aufträge gleichzeitig" v={slots} info="scouting" />
-        <KV k="Inland" v={`${home.days} Tage · ${fmtPrice(home.cost)}`} />
-        <KV k="Ausland" v={`${abroad.days} Tage · ${fmtPrice(abroad.cost)}`} />
+        <KV k="Dauer" v="wählbar 1–6 Wochen" info="scoutDauer" />
+        <KV k="Üblich Inland" v={`${home.days} Tage · ${fmtPrice(home.cost)}`} />
+        <KV k="Üblich Ausland" v={`${abroad.days} Tage · ${fmtPrice(abroad.cost)}`} />
         <KV k="Jugendspieler" v="+4 Tage" />
         <div className="dnote mt8">Jeder Scouting-Mitarbeiter (Scout, Chefscout, internationaler Scout, Nachwuchskoordinator) übernimmt einen weiteren Auftrag; Scouts im Ausland belegen ebenfalls einen Platz. Ein internationaler Scout macht Auslandsreisen kürzer und billiger, Video- und Datenanalysten beschleunigen jede Beobachtung, gute Scouts liefern genauere Berichte.</div>
         <div className="dnote mt8">Wie gut du einen Spieler kennst, hängt auch ohne Scout von vielem ab: Spieler deiner Liga und Gegner, gegen die du oft spielst, kennst du gut, Stars kennt jeder, Amateure, Jugendliche und kleine Auslandsligen kaum. Mit Fernsehen, Internet und Datenbanken wächst das Wissen über die Jahrzehnte. Berichte veralten nach einigen Jahren.</div>

@@ -13,7 +13,7 @@ import type { MarketInfo } from '../../game/marketView';
 import type { PoolRow } from '../../game/playerPool';
 import { poolRows } from '../../game/playerPool';
 import { moveToList, unwatch } from '../../game/watchlist';
-import { queueScouting } from '../../game/scoutingGame';
+import { openScoutOrder } from '../../components/scouting/ScoutOrder';
 import { startTalk } from '../../game/transferTalks';
 import { materializeWorldPlayer } from '../../game/worldPool';
 import { openContractScreen } from '../../screens/contract/contractOpen';
@@ -115,9 +115,9 @@ export function MarketInfoBox({ g, id, row, info, onChange }: { g: Game; id: str
   };
   const scout = () => {
     const r = b.row;
-    const res = queueScouting(g, { id: r.id, name: r.name, clubName: g.clubs[r.clubId]?.name ?? poolRows(g).clubs.get(r.clubId)?.name ?? '', abroad: r.country !== 'Deutschland', youth: r.youth });
-    setMsg(res === 'started' || res === 'queued' ? null : { id: b.id, text: res });
-    refresh();
+    // Dauer wählen (components/scouting/ScoutOrder.tsx)
+    openScoutOrder({ id: r.id, name: r.name, clubName: g.clubs[r.clubId]?.name ?? poolRows(g).clubs.get(r.clubId)?.name ?? '', abroad: r.country !== 'Deutschland', youth: r.youth,
+      done: (text) => { setMsg(text ? { id: r.id, text } : null); refresh(); } });
   };
   const deal = (d: DealButton) => {
     if (d.action === 'talk' && b.talkId) { openContractScreen({ kind: 'transfer', talkId: b.talkId }); return; }

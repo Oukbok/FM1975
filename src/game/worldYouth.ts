@@ -42,6 +42,11 @@ export interface WorldYouth {
   x?: Record<string, [string, string, string, string]>;
   /** Aufgerückte Spieler mit fester Identität: alte ID → neue Weltspieler-ID (für game/legendsGame.ts). */
   pm?: Record<string, string>;
+  /** Übernommene Jugend eines vollen Kaders (game/youthCarry.ts): n → [Vorname, Nachname, Nation, Gesicht, Fuß, Größe].
+   *  Anders als `x` kein Starspieler (darf wie jeder gehen). */
+  f?: Record<string, [string, string, string, string, number, number]>;
+  /** Unter 15-Jährige eines früheren vollen Kaders (Format wie `c`; nirgends angezeigt, mit 15 in `c`). */
+  k?: Record<string, number[]>;
 }
 
 export interface YouthEntry { id: string; n: number; club: string; born: number; pos: Position; ov: number; pot: number }
@@ -88,7 +93,7 @@ export const worldYouthRev = (g: Game): string => (g.worldYouth ? `${g.worldYout
 // -----------------------------------------------------------------------------
 // Identität (fest aus Nummer, Land, Jahrgang)
 // -----------------------------------------------------------------------------
-interface Ident { o: Origin | null; nat0: string; foot: number; height: number; country: string; born: number; nm?: { first: string; last: string; face: string } }
+interface Ident { o: Origin | null; nat0: string; foot: number; height: number; country: string; born: number; nm?: { first: string; last: string; face: string }; /** Nation folgt den Staaten der Zeit (übernommene Jugend) */ era?: boolean }
 const idents = new WeakMap<WorldYouth, Map<number, Ident>>();
 
 function youthOrigin(country: string, born: number, r: () => number): Origin {
@@ -110,8 +115,10 @@ function identity(ys: WorldYouth, country: string, n: number, born: number, pos:
   const b = rng(hash(`wyb|${n}`));
   const foot = b() < 0.72 ? 0 : b() < 0.85 ? 1 : 2;
   const height = pos === 'TW' ? 180 + Math.floor(b() * 14) : 165 + Math.floor(b() * 24);
-  const fixed = ys.x?.[n];
-  const id: Ident = fixed
+  const fixed = ys.x?.[n], kept = ys.f?.[n];
+  const id: Ident = kept
+    ? { o: null, nat0: kept[2], foot: kept[4], height: kept[5], country, born, era: true, nm: { first: kept[0], last: kept[1], face: kept[3] } }
+    : fixed
     ? { o: null, nat0: fixed[2], foot, height, country, born, nm: { first: fixed[0], last: fixed[1], face: fixed[3] } }
     : (() => { const o = youthOrigin(country, born, rng(hash(`wy|${n}|${country}|${born}`))); return { o, nat0: o.nationality, foot, height, country, born }; })();
   m.set(n, id);
@@ -127,7 +134,7 @@ function namesOf(id: Ident, n: number): { first: string; last: string; face: str
 }
 
 function natOf(id: Ident, country: string, year: number, key: string): string {
-  if (!id.o) return id.nat0;
+  if (!id.o) return id.era && isEraNation(id.nat0) ? natAt(id.nat0, year, key) : id.nat0;
   const o = id.o;
   if (!isEraNation(o.nationality)) return o.nationality;
   return (o === homeOriginOf(country) ? landNation(country, year, o.nationality) : null) ?? natAt(o.nationality, year, key);
@@ -230,7 +237,12 @@ export function syncWorldYouth(g: Game, clubs: Map<string, WorldClubInfo>, year:
   let ys = g.worldYouth;
   if (!ys || ys.v !== 1) ys = g.worldYouth = { v: 1, year, next: 1, c: {} };
   let changed = false;
-  for (const id of Object.keys(ys.c)) if (!clubs.has(id)) { delete ys.c[id]; changed = true; }
+  // Weg nur, wenn der Verein weder Weltverein noch Sim-Verein ohne vollen Kader ist (DDR-Ligen/-Pool ohne
+  // Weltspieler: die Jugend wartet dort, bis der Verein wieder einen vollen Kader hat – game/youthCarry.ts).
+  const parked = (id: string) => clubs.has(id) || (!!g.simClubs?.[id] && !g.clubs?.[id]);
+  const drop = (m: Record<string, number[]>, id: string) => { for (let i = 0; i < m[id].length; i += STRIDE) if (ys!.f?.[m[id][i]]) delete ys!.f[m[id][i]]; delete m[id]; changed = true; };
+  for (const id of Object.keys(ys.c)) if (!parked(id)) drop(ys.c, id);
+  for (const id of Object.keys(ys.k ?? {})) if (!parked(id)) drop(ys.k!, id);
   for (const c of clubs.values()) if (!ys.c[c.id]) { fillClub(ys, c, year, true); changed = true; }
   if (changed) bump(ys);
   return ys;
@@ -252,7 +264,8 @@ function locate(g: Game, id: string): { a: number[]; i: number; club: string } |
 export function removeWorldYouth(g: Game, id: string): boolean {
   const l = locate(g, id);
   if (!l) return false;
-  l.a.splice(l.i, STRIDE);
+  const [n] = l.a.splice(l.i, STRIDE);
+  if (g.worldYouth!.f?.[n]) delete g.worldYouth!.f[n];
   bump(g.worldYouth!);
   return true;
 }
@@ -291,13 +304,73 @@ export function addWorldYouth(g: Game, clubId: string, s: YouthSpec): string | n
   return youthIdOf(n);
 }
 
+// --- Übergang Sim-Verein ↔ voller Kader (game/youthCarry.ts) ---
+/** Unter 15-Jährige eines Vereins (nur aus einem früheren vollen Kader). */
+export function worldYouthKids(g: Game, clubId: string): YouthEntry[] {
+  const a = g.worldYouth?.k?.[clubId];
+  const out: YouthEntry[] = [];
+  if (a) for (let i = 0; i < a.length; i += STRIDE) out.push(decode(clubId, a, i));
+  return out;
+}
+
+export interface CarriedYouth { e: YouthEntry; w: WP; star: boolean }
+/** Ganze Jugend eines Vereins (U19/U17 + unter 15) herausnehmen – als Tupel mit Name/Gesicht/Nation. */
+export function detachClubYouth(g: Game, clubId: string, country: string): CarriedYouth[] {
+  const ys = g.worldYouth;
+  if (!ys) return [];
+  const out: CarriedYouth[] = [];
+  for (const e of [...worldYouthOf(g, clubId), ...worldYouthKids(g, clubId)]) {
+    out.push({ e, w: youthAsWP(g, e, country), star: !!ys.x?.[e.n] });
+    if (ys.f?.[e.n]) delete ys.f[e.n];
+  }
+  delete ys.c[clubId];
+  if (ys.k) delete ys.k[clubId];
+  if (out.length) bump(ys);
+  return out;
+}
+
+export interface KeptYouth { born: number; pos: Position; ov: number; pot: number; first: string; last: string; nat: string; face: string; foot: number; height: number }
+/** Jugendspieler eines vollen Kaders übernehmen (Identität fest in `f`; unter 15 in `k`). Rückgabe: neue ID. */
+export function addKeptYouth(g: Game, clubId: string, s: KeptYouth): string | null {
+  const ys = g.worldYouth;
+  if (!ys) return null;
+  const n = ys.next++;
+  const kid = ys.year - s.born < 15;
+  const m = kid ? (ys.k ??= {}) : ys.c;
+  (m[clubId] ??= []).push(n, s.born - 1900, pack(s.pos, s.ov, Math.max(s.ov, s.pot)));
+  (ys.f ??= {})[n] = [s.first, s.last, s.nat, s.face, s.foot, s.height];
+  bump(ys);
+  return youthIdOf(n);
+}
+
+/** Saisonwechsel der unter 15-Jährigen: Wachstum (wie in der Akademie gut 3–4 Punkte im Jahr), mit 15 in die U17. */
+function kidsSeason(ys: WorldYouth, year: number, steps: number, r: () => number): void {
+  for (const [cid, a] of Object.entries(ys.k ?? {})) {
+    const stay: number[] = [];
+    for (let i = 0; i < a.length; i += STRIDE) {
+      const born = a[i + 1] + 1900, p = a[i + 2];
+      let ov = Math.floor(p / 100) % 100;
+      const pot = p % 100;
+      for (let s = steps - 1; s >= 0; s--) ov = Math.round(clamp(ov + 3 + r() * 1.5, 1, Math.min(pot, youngTop(year - born - s) - 1)));
+      const row = [a[i], a[i + 1], Math.floor(p / 10000) * 10000 + ov * 100 + Math.max(ov, pot)];
+      if (year - born >= 15) (ys.c[cid] ??= []).push(...row); else stay.push(...row);
+    }
+    if (stay.length) ys.k![cid] = stay; else delete ys.k![cid];
+  }
+}
+
 /** Neue ID eines aufgerückten Spielers mit fester Identität (sonst undefined). */
 export const promotedId = (g: Game, id: string): string | undefined => g.worldYouth?.pm?.[id];
 
-/** Verweise (Scouting-Bericht, Beobachtungslisten) von der Jugend-ID auf die neue ID übertragen. */
-function carryRefs(g: Game, from: string, to: string): void {
-  const rep = g.scouting?.reports[from];
-  if (rep) { g.scouting!.reports[to] = rep; delete g.scouting!.reports[from]; }
+/** Verweise (Scouting-Bericht, Beobachtungslisten, laufende/wartende Scouting-Aufträge, Sichtungs-Protokoll)
+ *  von einer alten auf die neue Spieler-ID übertragen. */
+export function carryRefs(g: Game, from: string, to: string): void {
+  const s = g.scouting;
+  const rep = s?.reports[from];
+  if (rep) { s!.reports[to] = rep; delete s!.reports[from]; }
+  for (const j of s?.jobs ?? []) if (j.id === from) j.id = to;
+  for (const q of s?.queue ?? []) if (q.id === from) q.id = to;
+  for (const d of s?.youthLog ?? []) { const i = d.top.indexOf(from); if (i >= 0) d.top[i] = to; }
   for (const l of g.watchLists ?? []) { const i = l.ids.indexOf(from); if (i >= 0) l.ids[i] = to; }
 }
 
@@ -343,12 +416,21 @@ export function worldYouthSeason(g: Game, pool: WorldPool, clubs: Map<string, Wo
         const age = age0 - s;
         const d0 = (pot - ov) * (0.22 + r() * 0.28) + (r() - 0.4) * 2.5;
         const d = d0 > 0 && pro.has(i) ? d0 * WORLD_PRO_TRAINING : d0;
-        ov = Math.round(clamp(ov + d, 20, Math.min(pot, youngTop(age) - 1)));
+        ov = Math.round(clamp(ov + d, Math.min(20, ov), Math.min(pot, youngTop(age) - 1)));
         if (r() < 0.1) pot = Math.round(clamp(pot + (r() - 0.5) * 6, ov, POT_CAP)); // Spätstarter/Stillstand
       }
       p = pos * 10000 + ov * 100 + Math.max(ov, pot);
       a[i + 2] = p;
     }
+  }
+  // 1b. Unter 15-Jährige eines früheren vollen Kaders (game/youthCarry.ts): wachsen, mit 15 in die U17.
+  kidsSeason(ys, year, steps, r);
+  // 1c. Vereine ohne Weltkader (DDR-Ligen/-Pool): kein Profikader zum Aufrücken – mit 19 gehen sie.
+  for (const [cid, a] of Object.entries(ys.c)) {
+    if (clubs.has(cid)) continue;
+    const keep: number[] = [];
+    for (let i = 0; i < a.length; i += STRIDE) if (year - (a[i + 1] + 1900) < 19) keep.push(a[i], a[i + 1], a[i + 2]);
+    if (keep.length !== a.length) ys.c[cid] = keep;
   }
   // 2. Abwerbung: die großen Vereine eines Landes holen die größten Talente kleinerer Vereine
   const byCountry = new Map<string, WorldClubInfo[]>();
@@ -402,6 +484,7 @@ export function worldYouthSeason(g: Game, pool: WorldPool, clubs: Map<string, Wo
     // 4. Abgänge (Schule, Beruf, anderer Verein) – nie Spieler mit fester Identität
     for (const x of list) if (x.age < 19 && !out.has(x.e.n) && r() < 0.05 && !ys.x?.[x.e.n]) out.add(x.e.n);
     if (out.size) {
+      for (const n of out) if (ys.f?.[n]) delete ys.f[n];
       const keep: number[] = [];
       for (let i = 0; i < a.length; i += STRIDE) if (!out.has(a[i])) keep.push(a[i], a[i + 1], a[i + 2]);
       ys.c[c.id] = keep;

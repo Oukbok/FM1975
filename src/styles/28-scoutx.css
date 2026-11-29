@@ -84,3 +84,20 @@
 .wkp-bar i { display: block; height: 100%; }
 .wkp-bar .kn { background: var(--text-4); }
 .wkp-bar .se { background: var(--bar-fill-hi); }
+
+/* Scout schicken mit Dauer (components/scouting/ScoutOrder.tsx) */
+.sco-overlay { z-index: 2100; }
+.sco-panel { width: 560px; max-width: 100%; display: grid; grid-template-rows: 52px auto auto; background: var(--bg-2); border: 1px solid var(--border); border-radius: 6px; box-shadow: var(--shadow-lg); overflow: hidden; color: var(--text); }
+.sco-head { display: flex; align-items: center; gap: 12px; padding: 0 16px; background: var(--navy); color: var(--navy-ink); }
+.sco-title { font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+.sco-sp { flex: 1; }
+.sco-x { background: none; border: 1px solid currentColor; color: inherit; border-radius: 4px; width: 32px; height: 32px; font-size: 20px; line-height: 1; cursor: pointer; }
+.sco-body { padding: 14px 16px 6px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.sco-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sco-who b { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sco-who .muted { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sco-lbl { font-size: 12px; font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; }
+.sco-fc { margin-top: 2px; }
+.sco-facts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+.sco-err { color: var(--red); }
+.sco-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px 14px; }

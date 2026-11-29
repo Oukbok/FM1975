@@ -73,6 +73,7 @@ import { contractSeasonStart } from './contractClausesGame';
 import { honoursSeasonEnd } from './clubHonours';
 import { worldPoolSeason } from './worldPool';
 import { adoptWorldSquad, dropGuestClubs, squadToWorld } from './worldSquad';
+import { adoptWorldYouth, youthToWorld } from './youthCarry';
 import { fitStartSquads } from './aiForeign';
 import { adoptHead, ensureWorldHeads, stashHead } from './worldCoaches';
 import { storeSeasonResults } from './leagueResults';
@@ -312,6 +313,7 @@ export function startNextSeason(g: Game): void {
       if (sc) {
         g.clubs[id] = buildProClub(sc, g.managedClubId, seasonStart, g.players, g.youthPlayers, levelOfTier(membership[playerDivId].meta.tier));
         if (!adoptWorldSquad(g, g.clubs[id], nextStartYear)) fitStartSquads(g, [g.clubs[id]], nextStartYear); // ohne Weltkader: Ausländerquote (game/aiForeign.ts)
+        adoptWorldYouth(g, g.clubs[id], nextStartYear); // Jugend bleibt (game/youthCarry.ts)
         adoptHead(g, g.clubs[id]); // Trainer bleibt (game/worldCoaches.ts)
         delete g.simClubs[id];
       }
@@ -338,6 +340,7 @@ export function startNextSeason(g: Game): void {
     stashHead(g, c); // Trainer bleibt beim Verein, jetzt im Pool der Welt (game/worldCoaches.ts)
     if (ddrClub) g.simClubs[c.id].ddr = true;
     squadToWorld(g, c, g.simClubs[c.id]); // Kader läuft als Weltspieler weiter (game/worldSquad.ts)
+    youthToWorld(g, c); // Jugend wird Weltjugend (game/youthCarry.ts)
     for (const pid of c.playerIds) delete g.players[pid];
     for (const yid of (c.youthPlayerIds || [])) delete g.youthPlayers[yid];
     delete g.clubs[c.id];

@@ -17,6 +17,7 @@ import { minTransferAge } from '../src/data/worldYouthRules';
 import { poolRows } from '../src/game/playerPool';
 import { worldYouthPoolRows } from '../src/game/worldYouth';
 import type { Game } from '../src/game/state';
+import { youthCarryChecks } from './youthcarry-checks';
 
 function fail(msg: string): never { console.error('FEHLER:', msg); process.exit(1); }
 function ok(c: boolean, msg: string) { if (!c) fail(msg); console.log('  ok', msg); }
@@ -177,4 +178,5 @@ if (kid) { const p = materializeWorldPlayer(h, kid.id)!; ok(!!talkBlocker(h, p)?
 const out1: never[] = [], out2: never[] = [];
 worldYouthPoolRows(h, hc, 1975, out1 as never); worldYouthPoolRows(h, hc, 1975, out2 as never);
 ok(out1.length === out2.length && out1[0] === out2[0], 'Zeilen zwischengespeichert');
+youthCarryChecks(mk, ok);
 console.log('test:worldyouth grün');

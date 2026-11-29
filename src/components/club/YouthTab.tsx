@@ -23,7 +23,8 @@ import { PlayerLink } from '../playerMenu/PlayerLink';
 import { NatFlag } from '../competition/CountryFlag';
 import { knowCtx, knowWord, type Estimate, type PoolRow } from '../../game/playerPool';
 import { knowledgeOfRow, starSpan, viewOfRow } from '../../game/knowledge';
-import { activeJob, busySlots, jobProgress, jobTerms, queueScouting, queuedJob, scoutReport, scoutSlots } from '../../game/scoutingGame';
+import { activeJob, busySlots, jobProgress, jobTerms, queuedJob, scoutReport, scoutSlots } from '../../game/scoutingGame';
+import { openScoutOrder } from '../scouting/ScoutOrder';
 import { scoutRange } from '../../engine/scouting';
 import { YOUTH_AGE_CLASS_LABEL, youthAgeClass, type YouthAgeClass } from '../../types';
 import { DashBox, Empty, KV } from '../../ui/DashPage';
@@ -105,10 +106,9 @@ export default function YouthTab({ g, d, onChange, onTalk, talkErr }: ClubTabPro
 
   const abroad = (r: PoolRow) => r.country !== 'Deutschland';
   const scout = (x: Row) => {
-    const res = queueScouting(g, { id: x.r.id, name: x.r.name, clubName: d.name, abroad: abroad(x.r), youth: true });
-    setMsg(res === 'started' ? `Ein Scout ist zu ${x.r.name} unterwegs.` : res === 'queued' ? `${x.r.name} ist vorgemerkt – der nächste freie Scout fährt los.` : res);
-    setTick((t) => t + 1);
-    onChange();
+    // Dauer wählen (components/scouting/ScoutOrder.tsx)
+    openScoutOrder({ id: x.r.id, name: x.r.name, clubName: d.name, abroad: abroad(x.r), youth: true,
+      done: (text) => { setMsg(text); setTick((t) => t + 1); onChange(); } });
   };
   const full = (g.scouting?.jobs.length ?? 0) >= scoutSlots(g);
   const terms = jobTerms(g, abroad(rows[0].r), true);
@@ -166,7 +166,7 @@ export default function YouthTab({ g, d, onChange, onTalk, talkErr }: ClubTabPro
                         <button className="dchip" title="Beim Verein anfragen – große Talente gibt er ungern ab" onClick={() => onTalk!(r.id)}>Anfragen</button>
                       ) : (
                       <button className="dchip" disabled={!!job || waiting || done || !!trip}
-                        title={trip ? 'Ein Scout sichtet gerade die ganze Jugend' : done ? 'Bericht liegt vor – siehe Transfermarkt › Scouting' : `${terms.days} Tage · Reisekosten ${fmtPrice(jobTerms(g, abroad(r), true).cost)}${full ? ' · alle Scouts unterwegs: wird vorgemerkt' : ''}`}
+                        title={trip ? 'Ein Scout sichtet gerade die ganze Jugend' : done ? 'Bericht liegt vor – siehe Transfermarkt › Scouting' : `Dauer wählbar · üblich ${terms.days} Tage · ${fmtPrice(jobTerms(g, abroad(r), true).cost)}${full ? ' · alle Scouts unterwegs: wird vorgemerkt' : ''}`}
                         onClick={() => scout(x)}>
                         {job ? `Scout ${Math.round(jobProgress(g, job) * 100)} %` : trip ? 'Sichtung' : waiting ? 'Vorgemerkt' : done ? 'Gescoutet' : full ? 'Vormerken' : 'Scouten'}
                       </button>

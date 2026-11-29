@@ -1222,13 +1222,18 @@ export const INFO_TEXTS = {
   },
   scouting: {
     title: 'Scouting',
-    text: 'Ein Scout beobachtet einen Spieler über Tage bis Wochen und kostet Reisegeld. Danach sind Stärke, Potenzial und Wert fast genau bekannt. Jeder Scouting-Mitarbeiter übernimmt einen weiteren Auftrag; sind alle unterwegs, wird vorgemerkt. Mit Strg/Umschalt wählst du mehrere Spieler und scoutest sie per Rechtsklick gemeinsam. Berichte veralten nach einigen Jahren.',
+    text: 'Ein Scout beobachtet einen Spieler über Tage bis Wochen und kostet Reisegeld. Die Dauer wählst du selbst (1 bis 6 Wochen); danach sind Stärke, Potenzial und Wert je nach Dauer gut bis fast genau bekannt. Jeder Scouting-Mitarbeiter übernimmt einen weiteren Auftrag; sind alle unterwegs, wird vorgemerkt. Mit Strg/Umschalt wählst du mehrere Spieler und scoutest sie per Rechtsklick gemeinsam. Berichte veralten nach einigen Jahren.',
     wiki: 'transfer-pool',
   },
   clubJugend: {
     title: 'Jugend eines Vereins',
     text: 'Die Jugendspieler des Vereins (bei Vereinen ohne vollen Kader U19 und U17) mit Name, Alter und Position. Stärke und Potenzial fremder Jugendlicher kennst du meist nicht („?“). „Scouten“ schickt einen Scout zu einem Spieler, „Jugend scouten“ für Wochen zur ganzen Jugend. Gescoutete Talente kannst du anfragen – große Talente gibt ein Verein aber ungern ab.',
     wiki: 'world-youth',
+  },
+  scoutDauer: {
+    title: 'Dauer eines Scouting-Auftrags',
+    text: 'Je länger ein Scout einen Spieler beobachtet, desto genauer wird sein Bericht. Von der Dauer geht die Reise ab (im Ausland einige Tage, mit internationalem Scout weniger). Die übliche Dauer liefert den gewohnten Bericht; kürzer ist billiger, aber ungenauer, länger bringt noch etwas mehr Genauigkeit. Die Prognose zeigt, wie gut du den Spieler danach kennst – das Ergebnis entspricht ihr. Vorhandenes Wissen geht nie verloren. Mehrere Spieler auf einmal (Strg/Umschalt + Rechtsklick) bekommen die übliche Dauer.',
+    wiki: 'transfer-pool',
   },
   jugendSichtung: {
     title: 'Jugend scouten',
