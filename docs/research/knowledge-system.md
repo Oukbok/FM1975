@@ -48,10 +48,68 @@ nur (a); Engine/KI lesen sie wie bisher (Fingerabdruck `FP=1` vorher/nachher ide
   Spielern mit vollem Kader); Schätzung der Forderung entsprechend enger.
 - Verliehene eigene Spieler gelten im Transfermarkt als bekannt.
 
-## Offen (Entscheidung Pascal)
+## Stufe 2 (Wunsch Pascal): internationale Präsenz, Spannen überall, verdeckte Werte eigener Spieler
 
-Stärke, Attribute und Marktwert fremder Spieler stehen in Profil, Infokarte und Vereinsprofil
-weiterhin exakt; nur Transfermarkt/Spielerpool/Spielerinfo-Box/Rechtsklick/Verhandlung zeigen
-Spannen. Sollen sie überall Spannen sein, müssten auch die Attribute im Profil verdeckt werden.
+### Internationale Präsenz (`game/fameIndex.ts`)
+
+„Andere Ligen umfassender simulieren, sodass man die Top-Clubs genauso kennt wie Vereine, die in
+der Champions League spielen und oft in den Medien sind; international bekannte Spieler sehr
+bekannt.“ Der frühere Ruhm-Zuschlag (nur Stärke ≥ 72) ist ersetzt durch eine Präsenz P 0..1 je
+Spieler:
+
+- Verein: Größe (`world.meta.size` bzw. Ruf), Stärke, Europapokal der laufenden + vier
+  archivierten Saisons (Teilnahme, erreichte Runden, Titel; Landesmeister 1, Pokalsieger 0,75,
+  UEFA 0,65; jüngere Saisons zählen mehr – auch die Hintergrund-Spiele aus `engine/euroLight.ts`).
+- Spieler: Stärke im Weltvergleich (Top 20 = 1, Platz 400 = 0), Nationalspieler (Platz unter den
+  besten 23 seiner Nation, gewichtet mit der Stärke der Nation; volle Spieler auch Länderspiele/
+  Turniere), Auszeichnungen (Kristallstern Top 3/10, Goldener Schuh Top 3, Elf der Saison).
+- Epoche `intlEra`: Höchstwert aus der Präsenz 0,85 (1975) → 0,97 (ab 1985 = genau),
+  halb bekannte Spieler profitieren 1975 zu 45 %, 1990 (Fernsehen) 70 %, 2005 (Internet) 85 %,
+  ab 2015 voll.
+- Kenntnis = 1 − (1 − bisherige Kenntnis ohne Ruhm) × (1 − Präsenz-Kenntnis).
+
+Messung `node scripts/run-ts.mjs tests/knowledge-fame.ts` (fremde Erwachsene; Top 50 = stärkste
+außerhalb des eigenen Vereins; Europapokal = Spieler der laufenden Teilnehmer ohne Top 50).
+Ø Kenntnis (Anteil ≥ 0,9), vorher → nachher:
+
+| Stand | Top 50 der Welt | Europapokal-Teilnehmer | eigene Liga | Rest |
+|---|---|---|---|---|
+| 1975 (neues Spiel) | 0,54 (0 %) → 0,87 (36 %) | 0,13 → 0,20 | 0,52 → 0,54 | 0,07 → 0,08 |
+| 1978 (Test 3 Jahre) | 0,64 (50 %) → 0,93 (52 %) | 0,21 → 0,36 | 0,74 → 0,74 | 0,10 → 0,11 |
+| 1985 (Test 10 Jahre) | 0,60 (36 %) → 0,94 (82 %) | 0,24 → 0,40 | 0,80 → 0,81 | 0,13 → 0,15 |
+| 1995 (Test 20 Jahre) | 0,67 (38 %) → 0,95 (88 %) | 0,30 → 0,46 | 0,81 → 0,83 | 0,19 → 0,21 |
+| 2005 (Test 30 Jahre) | 0,66 (18 %) → 0,96 (94 %) | 0,38 → 0,55 | 0,84 → 0,85 | 0,25 → 0,26 |
+| 2025 (Test 50 Jahre) | 0,78 (20 %) → 0,96 (100 %) | 0,47 → 0,60 | 0,88 → 0,88 | 0,35 → 0,36 |
+
+Vorher kannte man ausländische Weltstars kaum (1985: 0,46; 2005: 0,63), deutsche dagegen ganz;
+jetzt sind die Top 50 ab Mitte der 80er praktisch genau bekannt, Spieler kleiner Auslandsvereine
+bleiben fast unverändert wenig bekannt.
+
+### Spannen für Stärke, Attribute und Eignung
+
+`spanAround` (playerPool.ts): Breite B = 20 (Attribute 24) × (0,97 − k)/0,94, Lage f ∈ [0, 1)
+fest je Spieler und Wert aus der ID (gleichverteilt): lo = v − round(f·B), hi = v + round((1−f)·B).
+Steigt die Kenntnis, wandern beide Enden monoton zum wahren Wert; er liegt immer in der Spanne;
+ab k 0,97 genau. Die Stärke-Spanne des Transfermarkts (`estimate`) nutzt dieselbe Rechnung –
+vorher lag die Spanne um einen verschobenen Mittelwert, der wahre Wert konnte außerhalb liegen.
+
+Anzeige über `shownPlayer` (Proxy mit den Mitten) in Profil (alle Reiter; Verlauf, Bewertungen,
+Attribut-Veränderungen und Trendpfeile nur bei eigenen/genau bekannten Spielern), Infokarte,
+Vereinsprofil (Reihenfolge, Mannschaftsteile, Stärkste Spieler), Gegner-Seite, Leihen,
+Verhandlungstisch Leihe, Textmodus-Bank des Gegners, Transferfenster-Popup, Newscenter.
+
+### Verdeckte Werte eigener Spieler
+
+`hiddenKnowledge` (hiddenTraits.ts): eigene Spieler 0,25 + 0,4 × Genauigkeit des Stabs (wie beim
+Potenzial: Scouts/Trainerteam/Torwarttrainer), je volle Saison im Verein ein Drittel der Lücke bis
+0,95, nach drei vollen Saisons 1 (kein Schätzfehler). Zugehörigkeit wie beim Potenzial
+(`seasonsAtClub`: Harmonie-Vorgeschichte, Jugend zählt mit). Vorher: 0,25 + 0,3 je Jahr, höchstens
+0,95 – nie genau.
+
+### Offen
+
+Marktwert und Gehalt fremder Spieler stehen im Profil/auf der Infokarte weiter genau (im
+Transfermarkt als Spanne). Vertrautheit je Position fremder Spieler (Punktfarbe im Positionsfeld)
+bleibt sichtbar.
 
 Test: `npm run test:knowledge` (`tests/knowledge-test.ts`).

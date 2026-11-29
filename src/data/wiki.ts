@@ -1116,7 +1116,7 @@ Jeder Spieler hat fünf Charakterwerte. Du siehst sie im Spielerprofil im Reiter
 - **Verletzungsanfälligkeit:** robuste Spieler verletzen sich im Spiel nur gut halb so oft wie anfällige; auch im Training.
 - **Entwicklungstempo:** wie schnell ein Spieler lernt – in der Jugend und als Profi ×0,8 (langsam) bis ×1,2 (sehr schnell).
 - Dazu verdeckt: **Frühreife** (früh fertig oder Spätentwickler) und **Langlebigkeit** (verschiebt den Abbau um bis zu anderthalb Jahre).
-- **Eigene Spieler:** Das **Trainerteam** urteilt. Je länger der Spieler im Verein ist, desto treffsicherer (nach rund zweieinhalb Jahren „gesichert“).
+- **Eigene Spieler:** Das **Trainerteam** (bzw. deine Scouts, wenn sie besser sind) urteilt. Jede volle Saison im Verein macht das Urteil treffsicherer; nach **drei vollen Saisons** (Jugendjahre zählen mit) ist es **genau** – wie beim Potenzial.
 - **Fremde Spieler:** Die **Scouts** urteilen – je besser dein Scouting (und je länger ihr verhandelt), desto genauer. Ohne Kenntnis heißt es „noch kein Urteil“.
 - Jede Einschätzung kann **danebenliegen**: Jeder Spieler hat einen festen Schätzfehler, der mit wachsender Kenntnis schrumpft.
 
@@ -3036,9 +3036,9 @@ Unter **Transfermarkt › Spielerpool** stehen alle Spieler der Welt: die Kader 
 - **Mehrfachauswahl** (auch im Transfermarkt und in der Beobachtung): **Strg**-Klick nimmt einzelne Spieler dazu oder heraus, **Umschalt**-Klick wählt alle Spieler zwischen dem letzten Klick und diesem. Ein Rechtsklick auf die Auswahl öffnet das Gruppenmenü: alle scouten, laufende Aufträge abbrechen, alle beobachten, Beobachtung beenden, Auswahl aufheben.
 
 ## Bekanntheit
-Wie gut dein Stab einen Spieler kennt, entscheidet, wie genau du seine Werte siehst. Unbekannte Spieler zeigen nur eine **Spanne** (z. B. Stärke 64–82), die zudem danebenliegen kann. Sortiert und gefiltert wird nach der Schätzung.
+Wie gut dein Stab einen Spieler kennt, entscheidet, wie genau du seine Werte siehst. Fremde Spieler zeigen **Stärke, jedes Attribut und die Eignung je Position als Spanne** (z. B. „64–72“) – im Transfermarkt, im Profil, auf der Infokarte, im Vereinskader und auf der Gegner-Seite. Der wahre Wert liegt **immer in der Spanne**, aber nicht unbedingt in der Mitte: mal am oberen, mal am unteren Ende. Je besser du einen Spieler kennst, desto enger wird die Spanne um den wahren Wert; genau bekannte Spieler zeigen eine Zahl. Sortiert, gefiltert und eingefärbt wird nach der **Mitte der Spanne**. Verläufe (Stärke-Kurve, Attribut-Veränderungen, Bewertungen) siehst du nur bei eigenen oder genau bekannten Spielern.
 - Spieler **deiner Liga** kennst du gut, Gegner aus **häufigen Duellen** (Liga, Pokal, Europapokal der letzten drei Jahre) noch besser.
-- **Stars** kennt jeder, vor allem in den ersten Ligen.
+- **International bekannte Spieler** kennt jeder: Stars der **Topklubs**, Spieler von Vereinen, die regelmäßig und erfolgreich im **Europapokal** spielen, **Nationalspieler** (je stärker die Nation, desto mehr) und Spieler mit **Auszeichnungen** (Kristallstern, Goldener Schuh, Elf der Saison). Ein Weltstar eines Topklubs ist ab etwa Mitte der 80er praktisch genau bekannt; in den 70ern gab es weniger Bilder, ab den 90ern Fernsehen, ab 2005 das Internet.
 - **Amateure, Jugendliche und kleine Auslandsligen** kennst du kaum.
 - **Fernsehen, Internet und Datenbanken** machen die Welt über die Jahrzehnte bekannter; 1975 weißt du über das Ausland fast nichts.
 - Gute **Scouting-Mitarbeiter** heben das Grundwissen über alle Spieler; **Software und Abos** sowie **Scouts im Ausland** füllen die Lücke je Region bzw. Land.

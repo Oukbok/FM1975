@@ -13,3 +13,10 @@
 .pc-k > b.pc-ovr .est-rng { font-size: 28px; }
 .pc-pval .est-rng { font-size: 13px; }
 .pc-attrs.est .pc-arow { grid-template-columns: minmax(0, 1fr) 52px; gap: 6px; }
+/* Balken mit Spanne (Reiter Details: Robustheit) – Wertespalte breiter. */
+.pp-bar-row:has(.est-rng) { grid-template-columns: 150px 1fr 50px; }
+.pp-cond .pp-bar-row:has(.est-rng) { grid-template-columns: 118px 1fr 50px; }
+/* Kopf des Profils: Beschriftung „Stärke“ bleibt einzeilig, wenn darunter eine Spanne steht. */
+.pp2-kv:has(.est-rng) > span { white-space: nowrap; }
+[data-fs] .pp2-kv > b.pp2-big .est-rng { font-size: 24px; }
+[data-fs] .pp2-posval .est-rng { font-size: 12.5px; letter-spacing: -0.03em; }

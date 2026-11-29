@@ -132,7 +132,7 @@ export const INFO_TEXTS = {
   // ---------------------------------------------------------------- Spieler-Bewertung
   staerke: {
     title: 'Stärke',
-    text: 'Gesamtwert des Spielers auf seiner Stammposition (0–100), berechnet aus den für diese Position wichtigen Attributen. Auf fremden Positionen ist er schwächer.',
+    text: 'Gesamtwert des Spielers auf seiner Stammposition (0–100), berechnet aus den für diese Position wichtigen Attributen. Auf fremden Positionen ist er schwächer. Bei fremden Spielern siehst du eine Schätzung deines Stabs als Spanne (z. B. 62–70): Der wahre Wert liegt immer darin, aber nicht unbedingt in der Mitte; je besser du den Spieler kennst, desto enger.',
     wiki: 'squad-attributes',
   },
   potenzial: {
