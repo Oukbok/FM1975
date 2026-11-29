@@ -260,8 +260,8 @@ function followIds(g: Game): void {
     for (let i = 0; i < 4 && pm[id]; i++) { const nx = pm[id]; delete pm[id]; id = nx; }
     if (id !== v) st.done[k] = id;
   }
-  // Nur Starspieler brauchen die Zuordnung; aufgerückte Jugendliche ohne Eintrag sind damit erledigt.
-  delete g.worldYouth!.pm;
+  // Übernommene Zuordnungen sind oben entfernt; ist nichts mehr übrig, fällt das Feld weg.
+  if (!Object.keys(pm).length) delete g.worldYouth!.pm;
   bumpStars(g);
 }
 
@@ -400,6 +400,7 @@ setWorldPlayerDecorator((g, p, ov, pot) => {
 // Starspieler in der Weltjugend (auch nach Abstieg ihres Vereins, game/youthCarry.ts) rücken mit 19 immer auf.
 setStarYouthCheck((g, id) => {
   if (!g.legends2?.on) return false;
-  if (g.worldYouth?.pm) followIds(g); // gerade gewechselte Kennungen (Abstieg/Aufstieg) zuerst nachführen
+  const pm = g.worldYouth?.pm;
+  if (pm && Object.keys(pm).some((k) => legendIds(g).has(k))) followIds(g); // gerade gewechselte Kennungen (Abstieg/Aufstieg) zuerst nachführen
   return legendIds(g).has(id);
 });

@@ -52,7 +52,8 @@ const size0 = kb(ys);
 console.log(`  Jugendspieler ${count(g)}, worldYouth ${size0} KB JSON, worldPool ${kb(g.worldPool)} KB`);
 ok(size0 < 400, 'Jugend 1975 < 400 KB');
 const top = [...clubs.values()].sort((a, b) => b.strength - a.strength)[0];
-const tw = worldYouthOf(g, top.id).sort((a, b) => b.pot - a.pot)[0];
+// Ältester Jahrgang (U19): rückt bald auf; jüngere können vorher gehen (5 % je Jahr, je nach Zufallsfolge).
+const tw = worldYouthOf(g, top.id).filter((e) => year - e.born >= 18).sort((a, b) => b.pot - a.pot)[0];
 const ww = worldEntry(g, tw.id)!;
 ok(!!ww && ww[W.first].length > 0 && ww[W.club] === top.id, `Tupel-Ansicht ${ww[W.first]} ${ww[W.last]} (${top.name}, ${tw.ov}/${tw.pot})`);
 ok(JSON.stringify(worldEntry(g, tw.id)) === JSON.stringify(ww), 'Name/Herkunft fest aus der Nummer');
@@ -80,7 +81,9 @@ for (let s = 0; s < 12; s++) {
 }
 ok(Math.max(...sizes) - Math.min(...sizes) < 2500, `Bestand stabil (${Math.min(...sizes)}–${Math.max(...sizes)})`);
 const moved = g.worldPool!.p.find((w) => w[W.first] === ww[W.first] && w[W.last] === ww[W.last] && w[W.born] === ww[W.born]);
-ok(!!moved, `${ww[W.first]} ${ww[W.last]} ist aufgerückt (${moved?.[W.club] === top.id ? 'eigener Verein' : `jetzt ${moved?.[W.club]}`}, Stärke ${moved?.[W.ov]})`);
+// Auch möglich: ein KI-Verein der Spielerliga hat ihn gekauft (game/starMarket.ts) – dann ist er ein voller Spieler.
+const bought = moved ? undefined : Object.values(g.players).find((p) => p.firstName === ww[W.first] && p.lastName === ww[W.last] && Number(p.dateOfBirth.slice(0, 4)) === ww[W.born]);
+ok(!!moved || !!bought, `${ww[W.first]} ${ww[W.last]} ist aufgerückt (${bought ? `gekauft von ${bought.clubId}` : moved?.[W.club] === top.id ? 'eigener Verein' : `jetzt ${moved?.[W.club]}`}, Stärke ${moved?.[W.ov] ?? bought?.overall})`);
 ok(!!moved && !!g.scouting.reports[moved[W.id]] && !g.scouting.reports[tw.id], 'Scouting-Bericht zieht mit');
 const youngPros = g.worldPool!.p.filter((w) => 1987 - w[W.born] <= 21).length;
 ok(youngPros > 3000, `junge Profis aus der Jugend (${youngPros} ≤ 21 Jahre)`);

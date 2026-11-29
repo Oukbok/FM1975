@@ -369,6 +369,8 @@ export function worldPoolSeason(g: Game): void {
   for (const l of needBy.values()) l.sort((a, b) => b.strength - a.strength || a.id.localeCompare(b.id));
   const byLand = new Map<string, WorldClubInfo[]>();
   for (const c of clubs.values()) { const l = byLand.get(c.country); if (l) l.push(c); else byLand.set(c.country, [c]); }
+  // Junge zuerst (wie früher), danach die Älteren bis 32, die früher gelöscht wurden.
+  young.sort((a, b) => b[0][W.born] - a[0][W.born]);
   for (const [w, from] of young) {
     let to = (needBy.get(from.country) ?? []).find((c) => (need.get(c.id) ?? 0) > 0 && c.strength <= from.strength);
     if (to) need.set(to.id, need.get(to.id)! - 1);
