@@ -91,7 +91,7 @@ function Bullet({ s }: { s: ScoutPoint }) {
 
 function Deal({ b, onClick }: { b: DealButton; onClick: () => void }) {
   return (
-    <button type="button" className={`mib-deal ${b.look}`} disabled={!b.action} title={b.tip} onClick={onClick}>
+    <button type="button" className={`mib-deal ${b.look}`} aria-disabled={!b.action || undefined} title={b.tip} onClick={() => { if (b.action) onClick(); }}>
       <span className="mib-deal-t">{b.label}</span>
       <span className="mib-deal-s">{b.sub}</span>
     </button>

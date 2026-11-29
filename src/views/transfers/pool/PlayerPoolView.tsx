@@ -14,6 +14,7 @@ import { marketInfoRows } from '../../../game/marketView';
 import { activeJob } from '../../../game/scoutingGame';
 import { homeCountryOf, type Game } from '../../../game/state';
 import { activeTalks, startTalk, talkBlocker } from '../../../game/transferTalks';
+import { rowTalkBlocker } from '../../../game/talentTransfer';
 import { countryName, materializeWorldPlayer, worldPreviewPlayer } from '../../../game/worldPool';
 import type { Player } from '../../../types';
 import { DashBox, DashPage, Empty } from '../../../ui/DashPage';
@@ -95,11 +96,11 @@ export function PlayerPoolView({ g, onChange = () => {} }: { g: Game; onChange?:
               extra={msg ? <span className="pool-msg">{msg}</span> : <span className="muted">Doppelklick öffnet das Profil · Scouten verringert die Spannen</span>}
               action={(r) => {
                 const running = activeTalks(g).some((t) => t.playerId === r.id);
-                const block = r.kind === 'youth' ? 'Jugendspieler holst du über das Jugend-Scouting (Beobachtung).' : r.player && !running ? talkBlocker(g, r.player) : null;
+                const block = running ? null : rowTalkBlocker(g, r) ?? (r.player ? talkBlocker(g, r.player) : null);
                 return (
                   <span className="dbtnrow">
                     {/* Scouten/Vormerken sitzt in der Spielerinfo-Box rechts (MarketInfoBox) */}
-                    <button className="dchip" disabled={!!block} title={block ?? undefined} onClick={() => negotiate(r)}>{running ? 'Fortsetzen' : 'Verhandeln'}</button>
+                    <button className="dchip" aria-disabled={!!block || undefined} title={block ?? undefined} onClick={() => { if (!block) negotiate(r); }}>{running ? 'Fortsetzen' : 'Verhandeln'}</button>
                   </span>
                 );
               }} />

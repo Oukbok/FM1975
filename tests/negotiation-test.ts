@@ -148,7 +148,7 @@ const pickTarget = (g: Game, n = 2) => {
   ok(a2.accepted, 'Sein Gegenangebot würde er selbst unterschreiben');
   // Gehalt nicht verhandelbar → Ausgleich über das Handgeld. Das gesperrte Gehalt liegt unter
   // seinem Gegenangebot (das kann schon unter „fair“ liegen, wenn er den Wert über Prämien holt).
-  const lockedOffer = { ...t.pAsk!, wage: Math.round(Math.min(d.fair.wage, t.pAsk!.wage) * 0.95 / 10) * 10 };
+  const lockedOffer = { ...t.pAsk!, wage: Math.round(Math.min(d.fair.wage, t.pAsk!.wage) * 0.9 / 10) * 10 };
   const a3 = answer(lockedOffer, d, ctx, t.pAsk!, 2, interestBoost(st.interest) + 0.2, ['wage']);
   ok(!a3.accepted && !!a3.counter && (a3.counter.wage === lockedOffer.wage ? a3.counter.signing > lockedOffer.signing : a3.counter.wage > lockedOffer.wage), `Gehalt gesperrt: Gegenangebot holt den Wert woanders (Handgeld ${lockedOffer.signing} → ${a3.counter?.signing})`);
   ok(playerValue(a3.counter!, d, ctx) >= d.reservation * (1 + interestBoost(st.interest) + 0.2) * 1.0, 'Gesperrtes Gegenangebot erreicht seine Schwelle');

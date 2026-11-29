@@ -88,7 +88,7 @@ export default function SquadTab({ g, d, openPlayer, onTalk, talkErr }: ClubTabP
                   <td className="num muted">{monthsUntil(today, p.contract.expiryDate)} M.</td>
                   {!d.isPlayerClub && (
                     <td className="num" onClick={(e) => e.stopPropagation()}>
-                      <button className={`dchip ${block ? '' : 'on'}`} title={block ?? 'Transferverhandlung starten'} disabled={!!block} onClick={() => onTalk(p.id)}>
+                      <button className={`dchip ${block ? '' : 'on'}`} title={block ?? 'Transferverhandlung starten'} aria-disabled={!!block || undefined} onClick={() => { if (!block) onTalk(p.id); }}>
                         {running.has(p.id) ? 'Fortsetzen' : 'Verhandeln'}
                       </button>
                     </td>

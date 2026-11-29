@@ -25,6 +25,7 @@ import { interestText } from '../engine/playerWishes';
 import { bosmanActive, monthsLeft } from '../engine/contractTalks';
 import { HISTORY } from '../data/history';
 import { talkBlocker, talkFor, sellerOf } from './transferTalks';
+import { rowTalkBlocker } from './talentTransfer';
 import { wishesFor } from './playerWishesGame';
 import { worldPreviewPlayer, worldClubInfo } from './worldPool';
 import { activeJob, queuedJob, scoutSlots, busySlots } from './scoutingGame';
@@ -150,6 +151,8 @@ function scoutPoints(g: Game, r: PoolRow, full: Player | undefined, seen: Player
 /** Kurzform eines Sperrgrunds für die Unterzeile eines Knopfs (voller Text steht darunter). */
 export function shortBlock(reason: string): string {
   if (/bereits bei dir/.test(reason)) return 'spielt bei dir';
+  if (/^Unter \d+ – kein Vertrag/.test(reason)) return reason.split('.')[0];
+  if (/^Internationaler Wechsel erst mit/.test(reason)) return `erst mit ${/mit (\d+)/.exec(reason)?.[1] ?? 18} (FIFA-Regel)`;
   if (/Jugend/.test(reason)) return 'nur über Jugend-Scouting';
   if (/DDR|Mauerfall/.test(reason)) return 'DDR: Wechsel gesperrt';
   if (/Ostblock/.test(reason)) return 'Ostblock: erst ab 1989';
@@ -217,7 +220,7 @@ export function marketInfoFor(g: Game, id: string, row?: PoolRow, info?: MarketI
 
   // Knöpfe: nie verschwinden, nur sperren (Wunsch Pascal).
   const talk = talkFor(g, r.id);
-  const block = talk ? null : r.kind === 'youth' ? 'Jugendspieler holst du über das Jugend-Scouting (Beobachtung).' : p ? talkBlocker(g, p) : 'Spieler nicht gefunden.';
+  const block = talk ? null : rowTalkBlocker(g, r) ?? (p ? talkBlocker(g, p) : 'Spieler nicht gefunden.');
   const off = (label: string, sub: string, tip?: string): DealButton => ({ label, sub, look: 'off', action: null, tip });
   const clubL = 'Mit Verein verhandeln', plL = 'Mit Spieler verhandeln';
   let club: DealButton, pl: DealButton, note: string | null = null;

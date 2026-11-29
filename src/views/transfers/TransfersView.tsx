@@ -77,7 +77,7 @@ export function useTalk(g: Game, onChange: () => void) {
 export function TalkButton({ g, p, onTalk }: { g: Game; p: Player; onTalk: (id: string) => void }) {
   const running = activeTalks(g).some((t) => t.playerId === p.id);
   const block = running ? null : talkBlocker(g, p);
-  return <button className={`dchip ${block ? '' : 'on'}`} title={block ?? undefined} disabled={!!block} onClick={() => onTalk(p.id)}>{running ? 'Fortsetzen' : 'Verhandeln'}</button>;
+  return <button className={`dchip ${block ? '' : 'on'}`} title={block ?? undefined} aria-disabled={!!block || undefined} onClick={() => { if (!block) onTalk(p.id); }}>{running ? 'Fortsetzen' : 'Verhandeln'}</button>;
 }
 
 function NeedsBox({ g }: { g: Game }) {

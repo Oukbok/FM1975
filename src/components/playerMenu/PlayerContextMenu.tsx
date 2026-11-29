@@ -14,6 +14,7 @@ import PlayerModal, { type Tab } from '../PlayerModal';
 import { useClubProfile } from '../club/ClubLink';
 import { openContractScreen } from '../../screens/contract/contractOpen';
 import { startTalk, talkBlocker } from '../../game/transferTalks';
+import { minorBlockerAt } from '../../game/talentTransfer';
 import { toggleLoanListed } from '../../game/loanMarket';
 import { startLoanTalk } from '../../game/loanTalks';
 import { knowledgeView } from '../../game/knowledge';
@@ -31,7 +32,7 @@ import { YOUTH_CALL_MODES, callUpYouth, endYouthCall, youthCallBlocker, youthCal
 import { PRO_TRAINING_WEEKS, endProTraining, proTrainingBlocker, proTrainingLeft, startProTraining } from '../../game/youthProTraining';
 
 interface MenuState { pid: string; x: number; y: number; /** Mehrfachauswahl (ui/useMultiSelect.ts) */ group?: string[] }
-interface Item { label: string; icon: IconName; run: () => void; sep?: boolean; danger?: boolean; /** Untermenü (klappt unter dem Punkt auf). */ sub?: Item[]; open?: boolean }
+interface Item { label: string; icon: IconName; run: () => void; sep?: boolean; danger?: boolean; /** Gesperrt mit Grund (Tooltip). */ block?: string | null; /** Untermenü (klappt unter dem Punkt auf). */ sub?: Item[]; open?: boolean }
 
 const LONG_PRESS_MS = 550;
 
@@ -222,7 +223,7 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
     }
     if (!mine && !p.isYouth && club) {
       items.push({
-        label: 'Transferverhandlung', icon: 'negotiations', sep: true,
+        label: 'Transferverhandlung', icon: 'negotiations', sep: true, block: talkBlocker(g, p),
         run: () => {
           const r = startTalk(g, p.id);
           if (typeof r === 'string') { setNote(r); return; }
@@ -248,7 +249,7 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
     scoutItem(wp[WP_FIELD.id], name, wc?.name ?? '', wc?.country !== 'Deutschland', !!wp[WP_FIELD.youth]);
     watchItem(wp[WP_FIELD.id]);
     items.push({
-      label: 'Transferverhandlung', icon: 'negotiations', sep: true,
+      label: 'Transferverhandlung', icon: 'negotiations', sep: true, block: minorBlockerAt(g, Number(g.season.slice(0, 4)) - wp[WP_FIELD.born], wp[WP_FIELD.club] ?? ''),
       run: () => {
         const mp = materializeWorldPlayer(g, wp[WP_FIELD.id]);
         if (!mp) { setNote('Spieler nicht gefunden.'); return; }
@@ -327,7 +328,7 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
             {items.map((it, i) => (
               <div key={it.label} className={`pcm-group${it.sep ? ' sep' : ''}`}>
                 <button type="button" role="menuitem" autoFocus={i === 0} aria-haspopup={it.sub ? 'menu' : undefined} aria-expanded={it.sub ? !!it.open : undefined}
-                  className={`pcm-item${it.sub ? ' has-sub' : ''}${it.open ? ' open' : ''}`} onClick={it.run}>
+                  className={`pcm-item${it.sub ? ' has-sub' : ''}${it.open ? ' open' : ''}`} onClick={() => { if (!it.block) it.run(); }} aria-disabled={!!it.block || undefined} title={it.block ?? undefined}>
                   <Icon name={it.icon} size={16} /> <span>{it.label}</span>
                   {it.sub && <Icon name="navDown" size={14} className="pcm-caret" />}
                 </button>

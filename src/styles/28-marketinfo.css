@@ -105,7 +105,7 @@
 .mib-deal.primary { background: var(--btn-on-bg); color: var(--btn-on-text); border-color: var(--btn-on-border); }
 .mib-deal.navy { background: var(--navy); color: var(--navy-ink); border-color: var(--navy); }
 .mib-deal.primary:hover, .mib-deal.navy:hover { filter: brightness(1.08); }
-.mib-deal.off { background: var(--panel-2); color: var(--text-3); border-color: var(--border-soft); cursor: default; }
+.mib-deal.off { background: var(--panel-2); color: var(--text-3); border-color: var(--border-soft); cursor: not-allowed; }
 .mib-deal:focus-visible, .mib-small:focus-visible { box-shadow: var(--focus-ring); outline: none; }
 .mib-note { flex: none; min-height: 2.7em; font-size: 15px; line-height: 1.35; color: var(--text-3); }
 

@@ -13,6 +13,7 @@
 // Wochen zum Verein (game/youthScouting.ts). Gescoutete Spieler: „Anfragen“ öffnet
 // die Verhandlung (große Talente gibt der Verein ungern ab, game/talentTransfer.ts).
 // =============================================================================
+import { rowTalkBlocker } from '../../game/talentTransfer';
 import { SortTh as Th, type SortState } from '../../ui/SortTh';
 import Short from '../../ui/Short';
 import { useMemo, useState } from 'react';
@@ -162,9 +163,11 @@ export default function YouthTab({ g, d, onChange, onTalk, talkErr }: ClubTabPro
                   {!own && <td className="ctr"><KnowledgeBar k={e.k} word={knowWord(e.k)} /></td>}
                   {!own && (
                     <td className="num">
-                      {done && canTalk(r) ? (
-                        <button className="dchip" title="Beim Verein anfragen – große Talente gibt er ungern ab" onClick={() => onTalk!(r.id)}>Anfragen</button>
-                      ) : (
+                      {done && canTalk(r) ? (() => {
+                        // Gesperrt (zu jung, Minderjährigenschutz): Grund beim Zeigen auf den Knopf (Wunsch Pascal).
+                        const block = rowTalkBlocker(g, r);
+                        return <button className="dchip" aria-disabled={!!block || undefined} title={block ?? 'Beim Verein anfragen – große Talente gibt er ungern ab'} onClick={() => { if (!block) onTalk!(r.id); }}>Anfragen</button>;
+                      })() : (
                       <button className="dchip" disabled={!!job || waiting || done || !!trip}
                         title={trip ? 'Ein Scout sichtet gerade die ganze Jugend' : done ? 'Bericht liegt vor – siehe Transfermarkt › Scouting' : `Dauer wählbar · üblich ${terms.days} Tage · ${fmtPrice(jobTerms(g, abroad(r), true).cost)}${full ? ' · alle Scouts unterwegs: wird vorgemerkt' : ''}`}
                         onClick={() => scout(x)}>

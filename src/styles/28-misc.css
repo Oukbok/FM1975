@@ -92,6 +92,7 @@
 }
 .pcm-item svg { color: var(--text-3); }
 .pcm-item:hover, .pcm-item:focus-visible { background: var(--rl-me-bg, rgba(var(--ink-rgb), .05)); box-shadow: inset 3px 0 0 var(--accent); outline: none; }
+.pcm-item:disabled, .pcm-item[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; background: none; box-shadow: none; }
 .pcm-item.sep { border-top: 1px solid var(--border-soft); margin-top: 4px; padding-top: 10px; }
 .pcm-group.sep { border-top: 1px solid var(--border-soft); margin-top: 4px; padding-top: 4px; }
 .pcm-item.has-sub .pcm-caret { margin-left: auto; transition: transform .12s; }

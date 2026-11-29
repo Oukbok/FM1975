@@ -9,7 +9,7 @@
 // =============================================================================
 import { talentHold, type TalentHold } from '../engine/clubNegotiation';
 import type { SellerPosition } from '../engine/transferMarket';
-import { minTransferAge, MIN_SIGN_AGE } from '../data/worldYouthRules';
+import { minTransferAge, MIN_SIGN_AGE, MINOR_RULE_FROM } from '../data/worldYouthRules';
 import type { Club, Player } from '../types';
 import { countryName, worldClubInfo } from './worldPool';
 import { homeCountryKey, type Game } from './state';
@@ -21,14 +21,22 @@ function countryOfClub(g: Game, clubId: string): string {
   return worldClubInfo(g, clubId)?.country ?? g.euroClubs?.[clubId]?.country ?? homeCountryKey(g);
 }
 
+/**
+ * Darf ein Spieler dieses Alters von diesem Verein zu dir wechseln? Grund, falls nicht
+ * (Wunsch Pascal: Grund beim Zeigen auf den gesperrten Knopf). Erster Satz = Kurzfassung.
+ */
+export function minorBlockerAt(g: Game, age: number, clubId: string): string | null {
+  if (age >= 18) return null;
+  if (age < MIN_SIGN_AGE) return `Unter ${MIN_SIGN_AGE} – kein Vertrag möglich. Mit ${age} Jahren darf er noch nicht unterschreiben, frühestens mit ${MIN_SIGN_AGE}.`;
+  const from = countryOfClub(g, clubId), to = homeCountryKey(g);
+  const min = minTransferAge(from, to, seasonYear(g));
+  if (age < min) return `Internationaler Wechsel erst mit ${min} (FIFA-Regel seit ${MINOR_RULE_FROM}). Er ist ${age} – ein Wechsel aus ${countryName(from)} ist erst mit ${min} Jahren erlaubt (Minderjährigenschutz${min === 16 ? ', innerhalb von EU/EWR ab 16' : ''}).`;
+  return null;
+}
+
 /** Darf der Spieler (Alter) zu dir wechseln? Grund, falls nicht. */
 export function minorBlocker(g: Game, p: Player): string | null {
-  if (p.age >= 18) return null;
-  if (p.age < MIN_SIGN_AGE) return `Mit ${p.age} Jahren darf er noch keinen Vertrag unterschreiben (ab ${MIN_SIGN_AGE}).`;
-  const from = countryOfClub(g, p.clubId), to = homeCountryKey(g);
-  const min = minTransferAge(from, to, seasonYear(g));
-  if (p.age < min) return `FIFA-Minderjährigenschutz: Ein Wechsel aus ${countryName(from)} ist erst mit ${min} Jahren erlaubt.`;
-  return null;
+  return minorBlockerAt(g, p.age, p.clubId);
 }
 
 /** Talent aus Sicht des Verkäufers (fest je Verein, Spieler und Saison). */
@@ -51,5 +59,17 @@ export function applyTalentHold(g: Game, p: Player, seller: Club, pos: SellerPos
     pos.walkaway = r5k(pos.walkaway * h.factor);
     if (h.talent >= 0.5) { pos.untouchable = true; pos.notes.push('großes Talent'); }
   }
+  return null;
+}
+
+/**
+ * Sperrgrund für eine Zeile des Spielerpools, ohne den Spieler anzulegen (Weltspieler/-jugend):
+ * Alter und Verein (Minderjährigenschutz), Jugend voller Kader nur über das Jugend-Scouting.
+ * null = keine Sperre aus Alter/Art (weitere Gründe prüft `talkBlocker` am vollen Spieler).
+ */
+export function rowTalkBlocker(g: Game, r: { kind: string; age: number; clubId: string }): string | null {
+  const minor = r.clubId ? minorBlockerAt(g, r.age, r.clubId) : null;
+  if (minor) return minor;
+  if (r.kind === 'youth') return 'Jugendspieler holst du über das Jugend-Scouting (Beobachtung).';
   return null;
 }
