@@ -20,6 +20,7 @@ import { memberLevel, teachFactor } from '../src/engine/coaching';
 import { careerSummary } from './simCareers';
 import { expSummary, expTrack } from './simExperience';
 import { topReport, topSummary, youthReport, youthSummary } from './simReportYouthTop';
+import { wagesReport, wagesSummary } from './simWages'; // WAGES=1: Gehaltsstruktur je Jahrzehnt
 import { processDay, HEADLESS_UI } from '../src/game/day';
 import { startNextSeason, leagueClubs } from '../src/game/season';
 import { CalendarEngine } from '../src/engine/calendar';
@@ -202,6 +203,7 @@ function report(game: Game) {
   }
   if (process.env.YOUTH) youthReport(game, ps);
   if (process.env.TOP) topReport(game, ps);
+  if (process.env.WAGES) wagesReport(game);
   const w = game.world;
   if (w && w.history.length) {
     const h = w.history[w.history.length - 1];
@@ -540,6 +542,7 @@ campSummary();
 promSummary();
 budgetSummary();
 if (process.env.TOP) { topSummary(g); careerSummary(); }
+if (process.env.WAGES) wagesSummary();
 if (process.env.LEGENDS) legSummary(g);
 if (process.env.HONOURS) honoursSummary();
 if (process.env.HALL) hallSummary();

@@ -16,7 +16,8 @@
 
 import { capBase, cappedMarketValue, frenzy, softCap } from './transferMarket';
 import { Club, ClubFinances, Player, SeasonFinanceRecord } from '../types';
-import { attendanceDemand, clubTier, clubWageLevel, economyScale, tierScale, wageForOverall } from './economy';
+import { attendanceDemand, clubTier, clubWageLevel, economyScale, tierScale } from './economy';
+import { aiWageRoom, allocateAiWages, marketWage, wageBill } from './wageModel';
 import { applyFacilityEffects, facilityUpkeep } from './infrastructure';
 import { createPlayer } from './playerFactory';
 import { refreshOverall } from './development';
@@ -53,10 +54,8 @@ export function baseMarketValue(p: Player): number {
   return Math.max(5000, Math.round(v / 5000) * 5000);
 }
 
-/** Marktübliches Wochengehalt (1975-Basis) für einen Spieler. */
-export function marketWage(p: Player): number {
-  return wageForOverall(p.overall);
-}
+/** Marktübliches Wochengehalt (1975-Basis) für einen Spieler: engine/wageModel.ts. */
+export { marketWage };
 
 /** Marktwert am deutschen Markt (Rekordkurve, engine/transferMarket.ts). */
 export function marketValueFor(p: Player, year: number): number {
@@ -227,11 +226,6 @@ export interface AiEconomyContext {
   room?: (c: Club, p: Player) => boolean;
 }
 
-/** Exponent der Gehaltsverteilung im KI-Kader: 0,72 bis 1985, 1,0 ab 2000 (Bosman, Star-Gehälter). */
-export function wageSpread(year: number): number {
-  return 0.72 + 0.28 * clamp((year - 1985) / 15, 0, 1);
-}
-
 /**
  * Höchstgehalt der KI je Spieler als Vielfaches des Marktgehalts: bis 1990 1,4 (Stars der
  * 1980er ≈ 0,3–0,55 Mio. DM; ein reicher Verein zahlt dann allen etwas mehr statt einem
@@ -275,8 +269,8 @@ function movePlayer(p: Player, from: Club | null, to: Club | null, feeNominal: n
     p.clubId = to.id;
     // Gehalt im Gefüge des neuen Vereins: am Mittel des Kaders ausgerichtet.
     const mates = to.playerIds.map((id) => ctx.players[id]).filter((m) => m && m.id !== p.id);
-    const avgRatio = mates.length ? mates.reduce((a, m) => a + m.contract.weeklyWage / Math.max(1, marketWage(m)), 0) / mates.length : 1;
-    p.contract.weeklyWage = Math.round(marketWage(p) * Math.max(0.3 * clubWageLevel(to, ctx.year), avgRatio) * 1.1);
+    const avgRatio = mates.length ? mates.reduce((a, m) => a + m.contract.weeklyWage / Math.max(1, marketWage(m, ctx.year)), 0) / mates.length : 1;
+    p.contract.weeklyWage = Math.round(marketWage(p, ctx.year) * Math.max(0.3 * clubWageLevel(to, ctx.year), avgRatio) * 1.1);
     p.contract.satisfaction = 75;
     p.transferListed = false;
   } else {
@@ -398,21 +392,20 @@ export function runAiEconomy(ctx: AiEconomyContext): string[] {
     const staff = Math.min(0.2 * frame, ctx.staffAnnual?.[c.id] ?? 0);
     const budgetWeekly = (frame - staff) / scale / 52 / WAGE_OVERHEAD;
     const squad = c.playerIds.map((id) => ctx.players[id]).filter(Boolean);
-    // Gehaltsgefälle im Kader je Epoche: bis in die 1980er flacher (Stars ≈ 0,3–0,55 Mio. DM,
-    // Recherche finances-research-1980-today), nach Bosman steil (Marktgehalt voll).
-    const spread = wageSpread(ctx.year);
-    const weight = (p: Player) => Math.pow(marketWage(p), spread);
-    const sum = squad.reduce((a, p) => a + weight(p), 0) || 1;
-    const factor = budgetWeekly / sum;
+    // Gehaltsgefälle je Epoche steckt im Marktgehalt (engine/wageModel.ts: 1975 flach, nach Bosman steil).
+    // Stars bekommen mindestens 80 % ihres Marktgehalts, ein kleiner Teil des Rahmens bleibt für Zugänge frei.
+    c.finances.aiWageFrame = Math.round(budgetWeekly);
+    const level = clubWageLevel(c, ctx.year);
+    const targets = allocateAiWages(squad, (p) => marketWage(p, ctx.year), budgetWeekly, level, wageCapFactor(ctx.year));
     // Untergrenze (Amateurvertrag) auf dem Gehaltsniveau der Liga.
-    const minWage = Math.max(5, Math.round(80 * clubWageLevel(c, ctx.year)));
+    const minWage = Math.max(5, Math.round(80 * level));
     for (const p of squad) {
-      const target = weight(p) * factor;
+      const target = targets.get(p.id) ?? p.contract.weeklyWage;
       // Verschuldete Vereine kürzen schneller (Gehaltsverzicht, Abgänge, günstige Verlängerungen).
       // Liegt die Gehaltsquote schon über dem Umsatz-Rahmen (z. B. nach einem Abstieg), wird schneller gekürzt.
       const over = (c.finances.seasonHistory?.slice(-1)[0]?.wageRatio ?? 0) > 0.85;
       const speed = (c.finances.balance < 0 || over) && target < p.contract.weeklyWage ? 0.8 : target > p.contract.weeklyWage ? 0.7 : 0.5;
-      const next = Math.round(p.contract.weeklyWage + (Math.min(target, marketWage(p) * wageCapFactor(ctx.year)) - p.contract.weeklyWage) * speed);
+      const next = Math.round(p.contract.weeklyWage + (target - p.contract.weeklyWage) * speed);
       p.contract.weeklyWage = Math.max(minWage, next);
     }
   }
@@ -464,6 +457,32 @@ export function runAiEconomy(ctx: AiEconomyContext): string[] {
       const fee = buyer ? domestic : abroad;
       movePlayer(sell, c, buyer, fee, ctx, 'Ausland');
       news.push(`${c.name} muss sparen: ${sell.fullName} wechselt ${buyer ? 'zu ' + buyer.name : 'ins Ausland'}.`);
+    }
+  }
+
+  // 1b) Gehaltsrahmen gesprengt (Wunsch Pascal: keine feste Grenze für Stars, sondern realistische
+  //     Gehälter): Kann ein Verein seine Stars nicht mehr bezahlen (Gehälter > 115 % des Rahmens, z. B. nach
+  //     Umsatzeinbruch oder zu vielen Stars), gibt er den teuersten ab – an einen KI-Verein mit Gehaltsspielraum
+  //     und Geld, sonst ins Ausland. Der Käufer bekommt einen Star, der Verkäufer Geld für neue.
+  for (const c of league) {
+    if (!isAi(c) || c.finances.aiWageFrame == null) continue;
+    for (let guard = 0; guard < 2 && c.playerIds.length > MIN_KEEP; guard++) {
+      if (wageBill(c, ctx.players) <= 1.15 * c.finances.aiWageFrame) break;
+      const keepers = keeperCount(c, ctx.players);
+      const sell = c.playerIds.map((id) => ctx.players[id]).filter((p) => p && !(p.naturalPosition === 'TW' && keepers <= MIN_KEEPERS))
+        .sort((a, b) => b.contract.weeklyWage - a.contract.weeklyWage)[0];
+      if (!sell) break;
+      const domestic = Math.round(sell.contract.transferValue * scale);
+      const wish = marketWage(sell, ctx.year);
+      const buyer = league
+        .filter((b) => b.id !== c.id && isAi(b) && !hasTransferBan(b, ctx.season) && b.playerIds.length < MAX_SQUAD
+          && b.finances.balance - domestic > 0.3 * lastRevenue(b, ctx.year, ctx.tier) && (ctx.room?.(b, sell) ?? true)
+          && aiWageRoom(b, ctx.players) >= wish * clubWageLevel(b, ctx.year))
+        .sort((a, b) => b.finances.balance - a.finances.balance)[0] ?? null;
+      const abroad = Math.round(Math.max(sell.contract.transferValue, cappedMarketValue(baseMarketValue(sell), ctx.year, 'world') * 0.8) * scale);
+      movePlayer(sell, c, buyer, buyer ? domestic : abroad, ctx, 'Ausland');
+      if (buyer) sell.contract.weeklyWage = Math.round(Math.min(sell.contract.weeklyWage, wish * wageCapFactor(ctx.year)));
+      news.push(`${c.name} kann das Gehalt nicht mehr zahlen: ${sell.fullName} wechselt ${buyer ? 'zu ' + buyer.name : 'ins Ausland'}.`);
     }
   }
 

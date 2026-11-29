@@ -123,7 +123,7 @@ export function aiEarlyRenewals(g: Game, today: string): void {
       const years = renewYears(p.age, hashRand(p.id + today));
       const base = Number(p.contract.expiryDate.slice(0, 4));
       p.contract.expiryDate = `${Math.max(base + 1, endYear + years)}-06-30`;
-      p.contract.weeklyWage = Math.round(Math.max(p.contract.weeklyWage, (p.contract.weeklyWage + marketWage(p) * Math.min(1.1, wageRatioOf(g, club))) / 2 * 1.05));
+      p.contract.weeklyWage = Math.round(Math.max(p.contract.weeklyWage, (p.contract.weeklyWage + marketWage(p, Number(today.slice(0, 4))) * Math.min(1.1, wageRatioOf(g, club))) / 2 * 1.05));
       p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) + 8, 0, 100);
       p.contract.refused = undefined;
       logRenewal(g, p, club.id, today);

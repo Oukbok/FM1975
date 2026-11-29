@@ -2367,8 +2367,12 @@ Spielerverkäufe fließen über die Transfer-Engine ein (Ablösesumme als Einnah
 
 ### Spielergehälter
 \`Summe der Wochengehälter des Kaders × 4,33\` (Wochen je Monat).
-Die Wochengehälter der Spieler richten sich nach dem **Marktgehalt**: \`1.400 × 2^((Stärke − 72) / 11)\` DM/Woche (1975-Basis). Stärke 72 ≈ 73.000 DM im Jahr, 80 ≈ 120.000, 90 ≈ 226.000 DM.
+Die Wochengehälter der Spieler richten sich nach dem **Marktgehalt**. Bis Stärke 72 verdoppelt es sich alle 11 Stärkepunkte, darüber wird die Spitze mit den Jahrzehnten immer steiler: 1975 verdoppelt es sich alle 9,5 Punkte, 1995 alle 7,2, 2025 alle 5,6 Punkte (Bosman, TV-Geld, Weltstars). Ein typischer Erstliga-Kader kostet insgesamt so viel wie früher – die Stars verdienen mehr, die Ergänzungsspieler weniger.
+Richtwerte bei einem durchschnittlichen Erstligisten: 1975 Stärke 72 ≈ 69.000 DM im Jahr, 90 ≈ 256.000 DM; 1990 Stärke 90 ≈ 1,3 Mio. DM; 2010 Stärke 90 ≈ 6 Mio. €; 2025 Stärke 72 ≈ 2,7 Mio. €, 85 ≈ 13,5 Mio. €, 90 ≈ 25 Mio. €. Aktive Nationalspieler verdienen bis zu 25 % mehr (Vermarktung), große Vereine zahlen mehr, unterklassige weniger.
 Verlängerungen verhandelst du selbst (siehe Artikel **Verträge, Bosman & Kabine**). KI-Vereine verlängern meist automatisch: Laufzeit nach Alter, neues Gehalt = Mittel aus altem Gehalt und Marktgehalt.
+
+### Gehaltsrahmen der KI-Vereine
+Jeder KI-Verein plant zum Saisonstart einen **Gehaltsrahmen** aus seinem Umsatz. Stars bekommen mindestens 80 % ihres Marktgehalts, auch beim reichsten Verein höchstens das Anderthalbfache; ein Teil des Rahmens bleibt für Zugänge frei. Einen Spieler holt die KI nur, wenn sein Gehalt in den Rahmen passt; sprengen die Gehälter den Rahmen, gibt der Verein seinen teuersten Spieler ab. Eine feste Grenze für Stars gibt es nicht: Reiche Vereine können sich mehrere leisten – wer Stars abgibt, hat danach Geld für neue.
 
 ### Auflauf- und Siegprämien
 Je Sieg zahlt der Verein der Mannschaft gut ein halbes Wochengehalt des Kaders (\`× 0,55\`), je Remis ein Fünftel. Über eine Saison sind das rund 15–20 % der Grundgehälter (Recherche).
@@ -2396,7 +2400,7 @@ Wareneinsatz der Fanartikel (35 % des Fanartikel-Umsatzes der Vorsaison), Betreu
 ### Sonstige Fixkosten
 \`2.500 + Reputation × 200\` DM/Monat (Reisen, Organisation, Verwaltung, Versicherungen; Ruf 75 ≈ 210.000 DM im Jahr).
 
-Alle Werte gelten in 1975-DM. Stadionunterhalt und sonstige Fixkosten wachsen über die Jahrzehnte mit dem **Stadiongeschäft** (bis heute etwa um das 25-Fache), Gehälter mit dem gesamten Fußballmarkt (etwa um das 100-Fache).
+Alle Werte gelten in 1975-DM. Stadionunterhalt und sonstige Fixkosten wachsen über die Jahrzehnte mit dem **Stadiongeschäft** (bis heute etwa um das 25-Fache), Gehälter mit dem gesamten Fußballmarkt (etwa um das 100-Fache; die Spitze deutlich mehr, die Breite weniger).
 
 ## Liga-Ebene
 Der Boom von Vermarktung und Stadiongeschäft kam vor allem in der 1. Liga an. Unterklassige Vereine wachsen deshalb nur mit einem Anteil über das Niveau von 1975 hinaus: Trikot, Banden und Fanartikel in der 2. Liga mit gut einem Drittel, in der 3. Liga mit 15 %, darunter mit 8 %; Eintrittspreise, Catering, Sponsorenprämien, Stadionbetrieb, Gebäudeunterhalt und Mitgliedsbeiträge in der 2. Liga mit 70 %, in der 3. Liga mit 45 %, darunter mit 30 %. 1975 macht das keinen Unterschied, heute trennt es die Ligen deutlich. TV-Gelder werden je Liga verteilt (2. Liga ein Fünftel bis ein Viertel des Erstliga-Topfs).

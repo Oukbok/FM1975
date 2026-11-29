@@ -20,7 +20,8 @@ import { assessSquad, GROUP_LABEL, GROUP_OF, GROUP_POS, GroupNeed, PosGroup, squ
 import { AI_RESERVE, hasTransferBan, isLeagueClub, lastRevenue, marketValueFor, marketWage } from '../engine/clubEconomy';
 import { bosmanActive } from '../engine/contractTalks';
 import { clubWageLevel, economyScale } from '../engine/economy';
-import { bookTransfer } from '../engine/finances';
+import { aiWageRoom } from '../engine/wageModel';
+import { bookTransfer, WAGE_OVERHEAD } from '../engine/finances';
 import { recordTransfer } from '../engine/history';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { createPlayer } from '../engine/playerFactory';
@@ -238,7 +239,7 @@ function bestProspect(g: Game, club: Club, group: PosGroup): Player | null {
 function promote(ctx: RoundCtx, club: Club, p: Player, need: GroupNeed): boolean {
   const res = promoteYouth(club, p.id, ctx.g.players, ctx.g.youthPlayers, 27, ctx.today);
   if (!res.ok) return false;
-  p.contract.weeklyWage = Math.max(p.contract.weeklyWage, Math.round(marketWage(p) * 0.6 * clubWageLevel(club, ctx.year)));
+  p.contract.weeklyWage = Math.max(p.contract.weeklyWage, Math.round(marketWage(p, ctx.year) * 0.6 * clubWageLevel(club, ctx.year)));
   void need;
   return true;
 }
@@ -261,6 +262,17 @@ function philosophyYouth(g: Game, club: Club, a: SquadAssessment, today: string,
 // -----------------------------------------------------------------------------
 // Kauf im Inland
 // -----------------------------------------------------------------------------
+/**
+ * Gehaltsspielraum (Wunsch Pascal: Stars verteilen sich über realistische Gehälter): Passt das
+ * geforderte Wochengehalt in den Gehaltsrahmen der Saison? Ein Geldpolster über 30 % des Umsatzes
+ * zählt verteilt auf zwei Jahre mit. Ohne Rahmen (vor dem ersten KI-Haushalt) immer ja.
+ */
+export function aiCanPay(g: Game, club: Club, wage: number, year: number, leaving = 0): boolean {
+  const rev = lastRevenue(club, year);
+  const cash = Math.max(0, club.finances.balance - 0.3 * rev) / economyScale(year) / 104 / WAGE_OVERHEAD;
+  return wage <= aiWageRoom(club, g.players, cash, leaving);
+}
+
 export function monthsLeftOf(p: Player, today: string): number {
   const [y, mo] = p.contract.expiryDate.split('-').map(Number);
   const [ty, tm] = today.split('-').map(Number);
@@ -307,7 +319,7 @@ function buyDomestic(ctx: RoundCtx, buyer: Club, a: SquadAssessment, need: Group
     const fee = r5k(clamp((floor + Math.min(pos.asking, maxPay)) / 2, floor, maxPay));
     // Spieler: will er? (Persönlichkeit, Vereinsgröße, Stammplatz, Heimat, Rivalität – game/playerWishesGame.ts)
     const join = willJoin(g, p, buyer, rng);
-    if (!join.ok) continue;
+    if (!join.ok || !aiCanPay(g, buyer, join.wishes.demand.min, year)) continue;
     const name = p.fullName;
     transferPlayer(g, p, seller, buyer, fee, today);
     p.contract.weeklyWage = Math.round(join.wishes.demand.min);
@@ -356,7 +368,9 @@ function buyExternal(ctx: RoundCtx, club: Club, need: GroupNeed, want: { min: nu
   p.contract.transferValue = marketValueFor(p, year);
   const fee = r5k(p.contract.transferValue * (lower ? 0.7 : 1));
   if (fee > club.finances.transferBudget) return false;
-  p.contract.weeklyWage = Math.max(Math.max(5, Math.round(80 * clubWageLevel(club, year))), Math.round(marketWage(p) * Math.max(0.6 * clubWageLevel(club, year), wageRatioOf(g, club))));
+  const wage = Math.max(Math.max(5, Math.round(80 * clubWageLevel(club, year))), Math.round(marketWage(p, year) * Math.max(0.6 * clubWageLevel(club, year), wageRatioOf(g, club))));
+  if (!aiCanPay(g, club, wage, year)) return false;
+  p.contract.weeklyWage = wage;
   g.players[p.id] = p;
   club.playerIds.push(p.id);
   club.finances.transferBudget -= fee;

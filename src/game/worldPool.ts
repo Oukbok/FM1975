@@ -23,6 +23,8 @@ import { isForeignId, softClubStrength } from '../engine/world';
 import { POT_CAP, youngTop } from '../engine/talent';
 import { createPlayer } from '../engine/playerFactory';
 import { marketValueFor } from '../engine/clubEconomy';
+import { tierWageLevel } from '../engine/economy';
+import { wageForOverall, worldClubPay } from '../engine/wageModel';
 import { ORIGINS, originOfNat, pickOrigin, type Origin } from '../data/origins';
 import { isEraNation, landNation, natAt } from '../data/nationEras';
 import { nameAndFace } from '../data/ethnicity';
@@ -410,6 +412,17 @@ export function worldValue(w: WP, year: number): number {
 }
 
 /**
+ * Gehalt eines Weltspielers (Woche, 1975-Basis): Marktgehalt der Epoche (engine/wageModel.ts) ×
+ * Gehaltsniveau des Vereins – Spitzenvereine der Welt zahlen deutlich mehr, unterklassige das Niveau
+ * ihrer Ebene. Spielerpool/Transfermarkt (Spalte Gehalt) und angelegte Weltspieler (Verhandlung).
+ */
+export function worldPlayerWage(g: Game, clubId: string, ov: number, year: number): number {
+  const c = worldClubInfo(g, clubId);
+  const pay = c ? worldClubPay(c.strength, c.level, tierWageLevel(c.level, year)) : 1;
+  return Math.max(5, Math.round(wageForOverall(ov, year) * pay));
+}
+
+/**
  * Weltspieler als vollwertigen Spieler anlegen (Verhandlung): liegt danach in
  * `g.players` mit seinem Auslands- bzw. Amateurverein als `clubId`, aber in keinem
  * Kader. Platzt die Verhandlung, entfernt `dropWorldPlayer` ihn wieder.
@@ -439,6 +452,7 @@ export function buildWorldPlayer(g: Game, w: WP): Player {
   p.development.basePotential = w[W.pot];
   p.development.potentialAbility = w[W.pot];
   p.contract.transferValue = worldValue(w, year);
+  p.contract.weeklyWage = worldPlayerWage(g, w[W.club], w[W.ov], year);
   p.contract.expiryDate = `${year + 2}-06-30`;
   p.contract.satisfaction = 70;
   p.shirtNumber = w[W.shirt] ?? 0;

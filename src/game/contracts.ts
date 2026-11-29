@@ -143,7 +143,7 @@ export function transferPlayer(g: Game, p: Player, from: Club, to: Club, fee: nu
   p.contract.refused = undefined;
   p.contract.aiLetGo = undefined;
   clearContractExtras(p.contract); // Vertrag 2.0: Bausteine gelten nur beim alten Verein
-  p.contract.weeklyWage = Math.round(Math.max(p.contract.weeklyWage, marketWage(p) * clubWageLevel(to, Number(date.slice(0, 4)))) * (fee === 0 ? 1.15 : 1));
+  p.contract.weeklyWage = Math.round(Math.max(p.contract.weeklyWage, marketWage(p, Number(date.slice(0, 4))) * clubWageLevel(to, Number(date.slice(0, 4)))) * (fee === 0 ? 1.15 : 1));
   p.contract.expiryDate = `${Number(date.slice(0, 4)) + yearsFor(p.age, hashRand(p.id + date))}-06-30`;
   p.contract.satisfaction = 78;
   if (to.playerIds.some((id) => id !== p.id && g.players[id]?.shirtNumber === p.shirtNumber)) p.shirtNumber = 0;
@@ -227,7 +227,7 @@ export function handleContractExpiry(g: Game, today: string): void {
       // Verlängerung (KI, alte Spielstände oder kein Abnehmer): Gehalt rückt zur Hälfte
       // an das Gefüge des Vereins (verschuldete Vereine zahlen weniger als den Markt).
       p.contract.expiryDate = `${year + yearsFor(p.age, r)}-06-30`;
-      p.contract.weeklyWage = Math.round((p.contract.weeklyWage + marketWage(p) * Math.min(1, wageRatioOf(g, club))) / 2);
+      p.contract.weeklyWage = Math.round((p.contract.weeklyWage + marketWage(p, year) * Math.min(1, wageRatioOf(g, club))) / 2);
       p.contract.preContractClubId = undefined;
       p.contract.refused = undefined;
       p.contract.aiLetGo = undefined;

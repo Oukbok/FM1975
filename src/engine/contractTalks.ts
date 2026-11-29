@@ -89,7 +89,7 @@ export function contractDemand(p: Player, club: Club, squad: Player[], today: st
 
   const floor = p.age >= 31 ? p.contract.weeklyWage * 0.85 : p.contract.weeklyWage * 1.03;
   // Marktgehalt auf dem Gehaltsniveau der eigenen Liga (unterklassig deutlich weniger).
-  const wage = Math.round(Math.max(floor, marketWage(p) * clubWageLevel(club, Number(today.slice(0, 4))) * f) / 10) * 10;
+  const wage = Math.round(Math.max(floor, marketWage(p, Number(today.slice(0, 4))) * clubWageLevel(club, Number(today.slice(0, 4))) * f) / 10) * 10;
   const [minYears, maxYears] = yearRange(p.age);
 
   // Bereitschaft: Zufriedenheit, Ansehen des Vereins gegenüber eigener Stärke, Ehrgeiz, Moral.

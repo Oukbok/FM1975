@@ -170,7 +170,7 @@ const PHASE_YEARS: Record<CareerPhase, [number, number]> = { talent: [3, 5], dur
 export function wageDemand(p: Player, buyer: Club, year: number, appeal: ClubAppeal, freeAgent: boolean, moving = true): WageDemand {
   const pe = personaOf(p);
   const phase = careerPhase(p);
-  const market = marketWage(p) * clubWageLevel(buyer, year);
+  const market = marketWage(p, year) * clubWageLevel(buyer, year);
   let norm = market * PHASE_WAGE[phase] * (1 + (pe.geld - 50) / 220);
   if (buyer.reputation >= 80) norm *= 1 + (buyer.reputation - 80) / 120; // große Vereine zahlen mehr
   const bosman = freeAgent && year >= 1996;

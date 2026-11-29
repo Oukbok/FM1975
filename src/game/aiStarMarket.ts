@@ -20,7 +20,7 @@ import { bosmanActive } from '../engine/contractTalks';
 import { capBase, frenzy, sellerPosition, softCap } from '../engine/transferMarket';
 import { Club, Player } from '../types';
 import { fmtPrice } from '../ui/format';
-import { isAiClub, monthsLeftOf, recentlyMoved, reportDeal, RoundCtx, squadOf } from './aiClubs';
+import { aiCanPay, isAiClub, monthsLeftOf, recentlyMoved, reportDeal, RoundCtx, squadOf } from './aiClubs';
 import { transferPlayer } from './contracts';
 import { willJoin } from './playerWishesGame';
 import { MIN_SQUAD } from './squads';
@@ -73,7 +73,7 @@ function tryBuy(ctx: RoundCtx, buyer: Club, p: Player, budget: number, credit: n
   const maxPay = Math.min(budget * credit, softCap(raw, cap) * frenzy(raw, cap, rng));
   if (maxPay < pos.walkaway) return false;
   const join = willJoin(g, p, buyer, rng);
-  if (!join.ok) return false;
+  if (!join.ok || !aiCanPay(g, buyer, join.wishes.demand.min, year)) return false;
   const fee = r5k(clamp((pos.walkaway + Math.min(pos.asking, maxPay)) / 2, pos.walkaway, maxPay));
   const name = p.fullName;
   // Über dem Budget: zweite Hälfte als Rate in einem Jahr (wie beim Spieler, game/transferTalks.ts).

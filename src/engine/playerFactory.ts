@@ -148,7 +148,7 @@ export function createPlayer(spec: NewPlayerSpec): Player {
     injury: null, suspensionMatches: 0, yellowCardCount: 0,
     clubId: spec.clubId,
     contract: {
-      weeklyWage: Math.round(wageForOverall(overall) * (0.85 + rng() * 0.3)),
+      weeklyWage: Math.round(wageForOverall(overall, year) * (0.85 + rng() * 0.3)),
       expiryDate: `${year + 1 + Math.floor(rng() * 4)}-06-30`,
       transferValue: 0, satisfaction: 55 + Math.floor(rng() * 35),
     },

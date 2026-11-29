@@ -5,13 +5,13 @@
 // Transferwert und Gehalt, Empfehlung gegen den eigenen Kader, Info-Etiketten.
 // Nur gelesen – nichts wird am Spielstand geändert.
 // =============================================================================
+import { worldPlayerWage } from './worldPool';
 import type { Player } from '../types';
 import { potentialToStars } from '../types';
 import { positionGroup } from '../engine/positions';
 import type { Game } from './state';
 import { knowCtx, poolRows, type Estimate, type PoolRow } from './playerPool';
 import { isOwn, knowledgeOfRow, rowForPlayer, starSpan, viewOfRow } from './knowledge';
-import { wageForOverall } from '../engine/economy';
 import { scoutReport } from './scoutingGame';
 
 export interface StarRange { lo: number; hi: number }
@@ -95,7 +95,7 @@ export function marketInfoRows(g: Game, rows: PoolRow[]): Map<string, MarketInfo
     const vs = u * 0.45;
     const value: [number, number] = vs < 0.04 ? [v, v] : [v * (1 - vs), v * (1 + vs)];
     // Gehalt: bei vollen Spielern der Vertrag, bei Weltspielern das Marktgehalt zur Stärke.
-    const w = p?.contract.weeklyWage ?? wageForOverall(r.ov);
+    const w = p?.contract.weeklyWage ?? worldPlayerWage(g, r.clubId, r.ov, Number(today.slice(0, 4)));
     const ws = Math.max(p ? 0 : 0.12, u * 0.35);
     const wage: [number, number] = ws < 0.04 ? [w, w] : [w * (1 - ws), w * (1 + ws)];
     const tags: string[] = [];

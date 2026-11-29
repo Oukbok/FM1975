@@ -194,7 +194,7 @@ export function makeLegendPro(def: LegendDef, m: LegendMake, noise: number): Pla
   ensureDevFields(p);
   p.development.abilityHistory = [{ date: m.date, ability: p.overall }];
   p.potentialStars = clampStars(potentialToStars(Math.max(p.overall, legendPotential(def.potential))));
-  p.contract.weeklyWage = Math.round(wageForOverall(p.overall) * (0.95 + rng() * 0.2));
+  p.contract.weeklyWage = Math.round(wageForOverall(p.overall, year) * (0.95 + rng() * 0.2));
   p.contract.expiryDate = `${year + 2 + Math.floor(rng() * 3)}-06-30`;
   p.contract.transferValue = marketValueFor(p, year);
   updateScoutEstimate(p, 0.2, false);

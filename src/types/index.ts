@@ -1015,6 +1015,11 @@ export interface ClubFinances {
   wageBudget: number;
   /** Aktuell verwendete Gehaltssumme pro Woche in DM. */
   currentWageBill: number;
+  /**
+   * Gehaltsrahmen der KI für Spieler (Woche, 1975-Basis), gesetzt im KI-Haushalt zum Saisonstart
+   * (engine/clubEconomy.ts runAiEconomy, engine/wageModel.ts). Fehlt = noch kein Rahmen (keine Prüfung).
+   */
+  aiWageFrame?: number;
 
   // --- Einnahmen (Saison bislang, in DM) ---
   income: {

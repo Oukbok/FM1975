@@ -504,7 +504,7 @@ function completeTalk(g: Game, t: TransferTalk): string {
     book(own.finances, today, -Math.round(terms.agentFee * scale), 'transfer_expense', `Beraterprovision ${p.fullName}`, true);
     own.finances.transferBudget -= terms.agentFee;
   }
-  if (terms.promises.includes('umzug')) book(own.finances, today, -Math.round(Math.max(1000, marketWage(p) * 4) * scale), 'other', `Umzug & Familie ${p.fullName}`, true);
+  if (terms.promises.includes('umzug')) book(own.finances, today, -Math.round(Math.max(1000, marketWage(p, yearOf(today)) * 4) * scale), 'other', `Umzug & Familie ${p.fullName}`, true);
   givePromises(g, p, terms.promises, today);
   if (isWorldPlayer(p)) removeWorldEntry(g, p.id);
   repairSquadLists(g);

@@ -134,7 +134,7 @@ export function fillSquad(game: Game, club: Club, date: string, min = MIN_SQUAD,
     });
     refreshOverall(p);
     // Gehalt im Gefüge des Vereins (Nachrücker kosten, was der Kader im Schnitt verdient).
-    p.contract.weeklyWage = Math.max(Math.max(5, Math.round(80 * clubWageLevel(club, year))), Math.round(marketWage(p) * wageRatioOf(game, club)));
+    p.contract.weeklyWage = Math.max(Math.max(5, Math.round(80 * clubWageLevel(club, year))), Math.round(marketWage(p, year) * wageRatioOf(game, club)));
     if (age <= 20) maybeMakeGem(p, GEM_CHANCE_YOUNG_PRO);
     game.players[p.id] = p;
     club.playerIds.push(p.id);
@@ -205,6 +205,7 @@ export function manageSquads(game: Game, date: string, autoManageMine = false): 
 export function wageRatioOf(game: Game, club: Club): number {
   const mates = club.playerIds.map((id) => game.players[id]).filter(Boolean);
   if (!mates.length) return 1;
-  const r = mates.reduce((a, m) => a + m.contract.weeklyWage / Math.max(1, marketWage(m)), 0) / mates.length;
+  const year = Number(game.calendar.currentDate.slice(0, 4));
+  const r = mates.reduce((a, m) => a + m.contract.weeklyWage / Math.max(1, marketWage(m, year)), 0) / mates.length;
   return Math.max(0.01, Math.min(1.5, r));
 }

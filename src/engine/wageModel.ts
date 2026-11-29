@@ -1,0 +1,172 @@
+// =============================================================================
+// Gehaltsmodell (Wunsch Pascal: Topspieler verdienen zu wenig – realistische
+// Gehaltsstruktur über alle Epochen, steile Spitze). Recherche/Richtwerte und
+// Messung vorher/nachher: docs/research/wages.md.
+// -----------------------------------------------------------------------------
+// • Marktgehalt `wageForOverall(stärke, jahr)` (1975-Basis, DM/Woche – Buchung
+//   und Anzeige × economyScale wie alle Preisschilder): unter Stärke 72 wie bisher
+//   (alle 11 Punkte doppelt so viel), darüber je Epoche steiler – 1975 alle
+//   9,5 Punkte doppelt, 2025 alle 5,6 Punkte (Bosman, TV-Boom, Weltstars). Die Kurve
+//   ist so normiert, dass ein typischer Erstliga-Kader insgesamt so viel kostet wie
+//   mit der alten Kurve (`REF_SQUAD`): Die Spitze verdient mehr, die Breite weniger,
+//   die Gehaltssumme der Liga (und damit die Finanzen) bleibt gleich.
+// • Ruhm `fameFactor`: aktive Nationalspieler und Turnier-Schub verdienen bis zu
+//   ≈ 25 % mehr (Vermarktung, Bildrechte – ab 2005 voll, 1975 zu 40 %).
+// • `marketWage(p, jahr)` = Kurve × Ruhm; Liga-Ebene und Vereinskraft kommen beim
+//   Käufer dazu (clubWageLevel, Haushalt der KI, Reiz des Vereins).
+// • KI-Haushalt `allocateAiWages`: der Personalrahmen (Umsatz × Quote) wird nach
+//   Marktgehalt verteilt, Stars bekommen mindestens `STAR_FLOOR` ihres Marktgehalts,
+//   ein Teil des Rahmens bleibt frei (`AI_WAGE_HEADROOM`) – den Gehaltsrahmen merkt
+//   sich der Verein (`ClubFinances.aiWageFrame`). Zukäufe prüfen den Spielraum
+//   (`aiWageRoom`), zu viele teure Stars für den Rahmen werden verkauft. So
+//   verteilen sich Stars über die Gehälter auf zahlungskräftige Vereine (keine feste
+//   Grenze), und wer Stars abgibt, hat danach Geld für neue.
+// =============================================================================
+import type { Club, Player } from '../types';
+
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+/** Alte Kurve (bis 2026): alle 11 Stärkepunkte doppelt so viel. Nur noch für Umrechnungen alter Stände. */
+export function wageForOverallBase(overall: number): number {
+  return Math.max(80, Math.round(1400 * Math.pow(2, (overall - 72) / 11)));
+}
+
+/**
+ * Steilheit über Stärke 72 je Epoche: Stärkepunkte bis zum doppelten Gehalt.
+ * 1975 Stammspieler ≈ 70 Tsd., Stars 250–400 Tsd. DM; 1990 Stars 1–2 Mio. DM;
+ * 2000 3–6 Mio. €; 2010 6–12 Mio. €; 2025 Bundesliga-Spitze 15–25 Mio. €,
+ * Weltstars 25–60 Mio. € brutto (Quellen docs/research/wages.md).
+ */
+const STEEP: [number, number][] = [[1975, 9.5], [1985, 8.6], [1995, 7.2], [2005, 6.3], [2015, 5.9], [2025, 5.6], [2040, 5.4]];
+
+export function wageSteepness(year: number): number {
+  if (year <= STEEP[0][0]) return STEEP[0][1];
+  for (let i = 1; i < STEEP.length; i++) {
+    const [y1, d1] = STEEP[i];
+    if (year <= y1) {
+      const [y0, d0] = STEEP[i - 1];
+      return d0 + (d1 - d0) * (year - y0) / (y1 - y0);
+    }
+  }
+  return STEEP[STEEP.length - 1][1];
+}
+
+/** Stärkeverteilung eines typischen Erstliga-Kaders (Bezug der Normierung): [Stärke, Anteil]. */
+const REF_SQUAD: [number, number][] = [[57, 11], [62, 37], [67, 83], [72, 100], [77, 83], [82, 56], [87, 16], [91, 4]];
+
+function shape(overall: number, d: number): number {
+  return overall <= 72 ? Math.pow(2, (overall - 72) / 11) : Math.pow(2, (overall - 72) / d);
+}
+
+const normCache = new Map<number, number>();
+/** Normierung je Steilheit: gleiche Gehaltssumme des Bezugskaders wie mit der alten Kurve. */
+function wageNorm(d: number): number {
+  const key = Math.round(d * 1000);
+  let n = normCache.get(key);
+  if (n == null) {
+    const old = REF_SQUAD.reduce((a, [o, k]) => a + k * shape(o, 11), 0);
+    const now = REF_SQUAD.reduce((a, [o, k]) => a + k * shape(o, d), 0);
+    n = old / now;
+    normCache.set(key, n);
+  }
+  return n;
+}
+
+/**
+ * Marktübliches Wochengehalt in der 1. Liga (1975-Basis) nach Stärke und Jahr.
+ * Untergrenze 80 DM/Woche (Amateure).
+ */
+export function wageForOverall(overall: number, year: number): number {
+  const d = wageSteepness(year);
+  return Math.max(80, Math.round(1400 * shape(overall, d) * wageNorm(d)));
+}
+
+/** Ruhm: aktive Nationalspieler und Turnier-Schub (Bildrechte, Vermarktung) – bis ≈ +25 %. */
+export function fameFactor(p: Pick<Player, 'intl'>, year: number): number {
+  const I = p.intl;
+  if (!I) return 1;
+  const era = 0.4 + 0.6 * clamp((year - 1975) / 30, 0, 1);
+  const active = I.last && year - parseInt(I.last, 10) <= 2;
+  const caps = active ? Math.min(0.18, I.caps * 0.004) : 0;
+  const boost = I.boost ? 0.5 * I.boost.v * Math.max(0, 1 - (year - I.boost.year) / 2.5) : 0;
+  return 1 + era * Math.min(0.25, caps + boost);
+}
+
+/** Marktübliches Wochengehalt (1975-Basis) eines Spielers: Stärke + Ruhm, Epoche. */
+export function marketWage(p: Player, year: number): number {
+  return Math.round(wageForOverall(p.overall, year) * fameFactor(p, year));
+}
+
+/**
+ * Gehaltsniveau eines Vereins ohne vollen Kader (Weltspieler) gegenüber dem Marktgehalt:
+ * Spitzenvereine zahlen mehr (Stärke 85 ≈ × 1,55), schwache Erstligisten weniger;
+ * unterklassig das Gehaltsniveau der Ebene (`tierLevel`).
+ */
+export function worldClubPay(strength: number, level: number, tierLevel: number): number {
+  if (level >= 2) return tierLevel;
+  return clamp(Math.pow(2, (strength - 78) / 11), 0.5, 1.6);
+}
+
+// -----------------------------------------------------------------------------
+// KI-Haushalt
+// -----------------------------------------------------------------------------
+/** Anteil des Gehaltsrahmens, den die KI für Zugänge frei hält. */
+export const AI_WAGE_HEADROOM = 0.06;
+/** Stars (Marktgehalt ≥ 2,5 × Kader-Median) bekommen mindestens diesen Anteil ihres Marktgehalts. */
+export const STAR_FLOOR = 0.8;
+
+/** Höchstgehalt eines Stars als Vielfaches seines Marktgehalts (auch beim reichsten Verein). */
+export const STAR_CAP = 1.5;
+
+/**
+ * Obergrenze je Spieler als Vielfaches des Marktgehalts: Breite bis `capFactor` (reiche Vereine zahlen
+ * allen mehr – FC Bayern 2025: Stammspieler ≈ 2–3 × Markt), Stars höchstens `STAR_CAP` (Spitzengehälter
+ * bildet der Markt: Kane ≈ 25 Mio. €). Dazwischen gleitend nach Marktgehalt / Kader-Median.
+ */
+export function aiCapFactor(rel: number, capFactor: number): number {
+  const top = Math.min(capFactor, STAR_CAP);
+  if (rel <= 1) return capFactor;
+  if (rel >= 4) return top;
+  return capFactor + (top - capFactor) * Math.log2(rel) / 2;
+}
+
+/**
+ * Zielgehälter eines KI-Kaders (Wochen, 1975-Basis) aus dem Gehaltsrahmen `frame`:
+ * Verteilung nach Marktgehalt, Stars mindestens `STAR_FLOOR` × Marktgehalt × Liga-Niveau,
+ * die übrigen teilen den Rest (höchstens bis auf 35 % ihres Marktgehalts herunter);
+ * Obergrenze je Spieler `aiCapFactor`. Was über den Obergrenzen liegt, bleibt frei.
+ */
+export function allocateAiWages(squad: Player[], market: (p: Player) => number, frame: number, level: number, capFactor: number): Map<string, number> {
+  const out = new Map<string, number>();
+  if (!squad.length) return out;
+  const plan = frame * (1 - AI_WAGE_HEADROOM);
+  const mw = squad.map(market);
+  const med = [...mw].sort((a, b) => a - b)[mw.length >> 1] || 1;
+  const sum = mw.reduce((a, b) => a + b, 0) || 1;
+  const f0 = plan / sum;
+  let fixed = 0, rest = 0;
+  const star = mw.map((w) => w >= 2.5 * med && f0 < STAR_FLOOR * level);
+  mw.forEach((w, i) => { if (star[i]) fixed += STAR_FLOOR * w * level; else rest += w; });
+  const f = star.some(Boolean) ? Math.max(0.35 * level, rest > 0 ? (plan - fixed) / rest : f0) : f0;
+  squad.forEach((p, i) => {
+    const want = star[i] ? STAR_FLOOR * mw[i] * level : mw[i] * f;
+    out.set(p.id, Math.min(want, mw[i] * aiCapFactor(mw[i] / med, capFactor)));
+  });
+  return out;
+}
+
+/** Gehaltssumme (Woche, 1975-Basis) eines Kaders. */
+export function wageBill(c: Club, players: Record<string, Player>): number {
+  return c.playerIds.reduce((a, id) => a + (players[id]?.contract.weeklyWage ?? 0), 0);
+}
+
+/**
+ * Gehaltsspielraum eines KI-Vereins (Woche, 1975-Basis) für einen Zugang: Rahmen der Saison
+ * minus laufende Gehälter, dazu ein Teil eines Geldpolsters (`cashWeekly` = frei verfügbares
+ * Guthaben je Woche über zwei Jahre). Ohne Rahmen (alter Stand vor dem ersten KI-Haushalt) unbegrenzt.
+ */
+export function aiWageRoom(c: Club, players: Record<string, Player>, cashWeekly = 0, leaving = 0): number {
+  const frame = c.finances.aiWageFrame;
+  if (frame == null) return Infinity;
+  return frame * 1.03 - (wageBill(c, players) - leaving) + Math.max(0, cashWeekly);
+}

@@ -10,7 +10,7 @@
 import { playerLevel } from './state';
 import type { Game } from './state';
 import type { Club, Player } from '../types';
-import { fairTicketPrice, wageForOverall } from '../engine/economy';
+import { fairTicketPrice, wageForOverallBase } from '../engine/economy';
 import { isLeagueClub } from '../engine/clubEconomy';
 
 /** Aktuelles Finanzniveau (Markierung am Spielstand). */
@@ -27,7 +27,7 @@ function oldMarketWage(overall: number): number {
 
 /** Faktor, um ein altes Wochengehalt auf das neue Niveau zu bringen (Gefüge bleibt). */
 function wageFactor(overall: number): number {
-  return wageForOverall(overall) / Math.max(1, oldMarketWage(overall));
+  return wageForOverallBase(overall) / Math.max(1, oldMarketWage(overall)); // alte Kurve: Umrechnung bleibt wie bei der Einführung
 }
 
 const r = (v: number, f: number) => Math.round(v * f);

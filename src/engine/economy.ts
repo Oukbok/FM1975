@@ -355,17 +355,9 @@ export function clubWageLevel(club: { id: string; finances?: { leagueTier?: numb
 }
 
 // -----------------------------------------------------------------------------
-// Marktgehalt (1975-Basis, DM/Woche)
+// Marktgehalt (1975-Basis, DM/Woche): engine/wageModel.ts (je Epoche steilere Spitze)
 // -----------------------------------------------------------------------------
-/**
- * Marktübliches Wochengehalt eines Spielers nach Stärke (1975-Basis). Exponentiell:
- * alle 11 Stärkepunkte doppelt so viel. Stärke 72 (Stammspieler) ≈ 1.400 DM/Woche
- * (73.000 DM/Jahr), 80 ≈ 120.000, 90 ≈ 226.000 DM/Jahr (Recherche 1975: Schnitt
- * 50–100 Tsd., Spitzenspieler 150–250 Tsd. DM). Untergrenze 80 DM/Woche (Amateure).
- */
-export function wageForOverall(overall: number): number {
-  return Math.max(80, Math.round(1400 * Math.pow(2, (overall - 72) / 11)));
-}
+export { wageForOverall, wageForOverallBase } from './wageModel';
 
 /**
  * Europapokal-Faktor: Ab 1992 (Meisterliga mit Gruppenphase) explodieren die
