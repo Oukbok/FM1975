@@ -119,7 +119,7 @@ export function playIc(g: Game, matches: IcMatch[], groups: IcGroup[] | undefine
   const full = mine && !!g.clubs[m.home] && !!g.clubs[m.away];
   if (full) {
     const engine = new MatchEngine(g.clubs[m.home], g.clubs[m.away], g.players, g.pointSystem, {
-      seed: hashSeed(`ic:${m.id}`), date: m.date, competition: 'Pokal', logClubIds: [mid], applyInjuries: g.injuriesEnabled, ko,
+      seed: hashSeed(`ic:${m.id}`), date: m.date, competition: 'Pokal', xp: 'Weltpokal', logClubIds: [mid], applyInjuries: g.injuriesEnabled, ko,
     });
     const o = ko ? engine.simulateCup() : { ...engine.simulate(), decision: 'regular' as const, penalties: null };
     m.hg = o.result.homeGoals; m.ag = o.result.awayGoals;

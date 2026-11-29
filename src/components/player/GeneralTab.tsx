@@ -21,6 +21,7 @@ import { AVAIL_DE, POS_DE, Section, utcDate } from './shared';
 import { nationName } from './profileData';
 import { attrSpan } from '../../game/knowledge';
 import { EstValue } from '../EstValue';
+import { experienceComps, seasonExperience } from '../../engine/experience';
 
 function Tile({ label, info, big, icon, sub, color }: { label: string; info?: InfoKey; big: ReactNode; icon?: ReactNode; sub?: ReactNode; color?: string }) {
   return (
@@ -55,6 +56,13 @@ export default function GeneralTab({ p }: { p: Player }) {
   const homeClub = pe.homeClubId && g ? (g.clubs[pe.homeClubId]?.name ?? g.simClubs?.[pe.homeClubId]?.name) : undefined;
   const expS = attrSpan(p, 'experience'); // fremde Spieler: Spanne (game/knowledge.ts)
   const exp = expS.mid;
+  // Erfahrung dieser Saison je Quelle und Wettbewerbe der Laufbahn (engine/experience.ts) –
+  // nur, wenn die Erfahrung genau bekannt ist (Wissenssystem).
+  const xpKnown = expS.lo === expS.hi;
+  const xpSeason = seasonExperience(p);
+  const xpSum = xpSeason.reduce((s, [, v]) => s + v, 0);
+  const xpComps = experienceComps(p);
+  const dec = (v: number) => v.toFixed(1).replace('.', ',');
   const sat = Math.round(p.contract.satisfaction ?? 60);
   const av = availability(p);
   return (
@@ -69,6 +77,7 @@ export default function GeneralTab({ p }: { p: Player }) {
           <Row label="Heimat">{home || '—'}{homeClub && <span className="dim"> · Jugend bei {homeClub}</span>}</Row>
           <Row label="Position">{POS_DE[p.naturalPosition] ?? p.naturalPosition}{p.secondaryPositions.length > 0 && <span className="dim"> · auch {p.secondaryPositions.join(', ')}</span>}</Row>
           <Row label="Karrierephase">{PHASE_LABEL[careerPhase(p)]}</Row>
+          {xpKnown && <Row label="Erfahrung">{xpSum >= 0.05 ? <>+{dec(xpSum)} in dieser Saison<span className="dim"> · {xpSeason.slice(0, 2).map(([k, v]) => `${k} ${dec(v)}`).join(', ')}</span></> : `nächster Punkt zu ${Math.round(((p.development as { expProg?: number }).expProg ?? 0) * 100)} % erreicht`}{xpComps.length > 1 ? <span className="dim"> · {xpComps.length} Wettbewerbe</span> : null}</Row>}
         </div>
       </Section>
 
@@ -78,7 +87,7 @@ export default function GeneralTab({ p }: { p: Player }) {
         <Tile label="Größe" big={p.height} sub="cm" />
         <StatusTile kind="fitness" v={fitness100(p)} />
         <StatusTile kind="frische" v={freshness100(p)} />
-        <Tile label="Erfahrung" big={<EstValue s={expS} color={false} />} color={vColor(exp)} sub={<span className="pp2-mini"><span style={{ width: `${exp}%` }} /></span>} />
+        <Tile label="Erfahrung" info="erfahrung" big={<EstValue s={expS} color={false} />} color={vColor(exp)} sub={<span className="pp2-mini"><span style={{ width: `${exp}%` }} /></span>} />
         <StatusTile kind="moral" v={playerMorale100(p)} />
         <StatusTile kind="form" v={form100(p)} />
         <Tile label="Zufriedenheit" info="zufriedenheit" big={sat} color={condColor(sat)} sub="mit dem Vertrag" />

@@ -14,6 +14,7 @@ import type { Club, MatchEvent, MatchResult, Player, PointSystem } from '../type
 import { getEraYear } from './positions';
 import { MatchSim, type KoRule, type SimOptions } from './match/sim';
 import { finishMatch, type FinishOptions } from './match/finish';
+import type { XpComp } from './experience';
 import { computeUnits, referenceWeights, makeMPlayer, resolveLineup } from './match/team';
 import { eraRules } from './match/era';
 import type { MatchOutcome } from './match/types';
@@ -38,6 +39,8 @@ export interface MatchEngineOptions {
   applyInjuries?: boolean;
   /** K.-o.-Regel im Detail (Rückspiel, Wiederholungsspiel). */
   ko?: KoRule;
+  /** Wettbewerb für die Erfahrung, falls genauer als `competition` (Relegation, Supercup, Weltpokal). */
+  xp?: XpComp;
 }
 
 // -----------------------------------------------------------------------------

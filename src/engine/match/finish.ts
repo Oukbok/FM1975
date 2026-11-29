@@ -12,7 +12,7 @@ import type { TeamState } from './state';
 import { rating, startEnergy } from './team';
 import { noteMatchLoad } from '../form';
 import { addPositionMinutes } from '../positionSkill';
-import { addExperience } from '../experience';
+import { addExperience, type XpComp } from '../experience';
 import { noteMatch, validCohesion } from '../cohesion';
 import { addPairMinutes, dayNo, validHarmony } from '../harmony';
 import { slotLinks } from './state';
@@ -27,6 +27,8 @@ export interface FinishOptions {
   applyInjuries?: boolean;
   attendance?: number;
   watched?: boolean;
+  /** Wettbewerb für die Erfahrung (engine/experience.ts), sonst `competition`. */
+  xp?: XpComp;
 }
 
 /** Note (1.0 sehr gut … 6.0 ungenügend, halbe Schritte). */
@@ -303,7 +305,7 @@ function commit(sim: MatchSim, grades: Map<string, number>, opts: FinishOptions)
       // Positionsvertrautheit wächst mit Einsatzminuten auf der gespielten Position.
       if (date) addPositionMinutes(player, m.pos, mins, date);
       // Erfahrung wächst mit Pflichtspielen (engine/experience.ts).
-      addExperience(player, mins, competition);
+      addExperience(player, mins, opts.xp ?? competition);
       // Bestenlisten je Wettbewerb (Weiße Weste: nur Torhüter).
       // Liga zusätzlich mit Note/Zu-null für die Auszeichnungen der Saison (engine/seasonAwards.ts).
       addCompStats(player, compCodeOf(competition), m, clean && m.group === 'GK', competition === 'Liga' ? { grade: g, clean } : undefined);

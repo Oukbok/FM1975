@@ -294,7 +294,7 @@ function playLeg(g: Game, rec: RelHomeRec, tie: RelTie, k: number): void {
   if (leg.h === mid || leg.a === mid) for (const id of [leg.h, leg.a]) if (!g.clubs[id]) ensureGuestClub(g, id);
   if (g.clubs[leg.h] && g.clubs[leg.a]) {
     const engine = new MatchEngine(g.clubs[leg.h], g.clubs[leg.a], g.players, g.pointSystem, {
-      seed: hashSeed(`rl:${leg.id}`), date: leg.d, competition: 'Pokal', logClubIds: [mid], applyInjuries: g.injuriesEnabled, ko,
+      seed: hashSeed(`rl:${leg.id}`), date: leg.d, competition: 'Pokal', xp: 'Relegation', logClubIds: [mid], applyInjuries: g.injuriesEnabled, ko,
     });
     const o = ko ? engine.simulateCup() : { ...engine.simulate(), decision: 'regular' as const, penalties: null };
     leg.hg = o.result.homeGoals; leg.ag = o.result.awayGoals;

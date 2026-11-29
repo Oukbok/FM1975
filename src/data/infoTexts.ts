@@ -155,6 +155,11 @@ export const INFO_TEXTS = {
     text: 'Grobe Schätzung, was der Spieler auf dem Transfermarkt bringt – aus Stärke, Alter, Potenzial und Vertragslaufzeit. Die tatsächliche Forderung des Vereins kann deutlich darüber oder darunter liegen.',
     wiki: 'transfers-market',
   },
+  erfahrung: {
+    title: 'Erfahrung',
+    text: 'Wächst mit jedem Pflichtspiel und sinkt nie. Wichtige Wettbewerbe zählen mehr (Europapokal, Relegation, Weltpokal, Länderspiele, WM/EM), dazu Titel. Wer in vielen verschiedenen Wettbewerben gespielt hat, lernt aus jedem Spiel etwas mehr; der erste Einsatz in einem neuen Wettbewerb gibt einen Schub. Je erfahrener, desto langsamer geht es weiter: Stammspieler kommen etwa mit 30–33 auf 90, Nationalspieler mit Europapokal früher. Erfahrene Spieler schwanken weniger und bleiben in engen Spielen ruhiger.',
+    wiki: 'match-engine',
+  },
   zufriedenheit: {
     title: 'Zufriedenheit',
     text: 'Wie wohl sich der Spieler mit Vertrag, Einsatzzeit und Verein fühlt (0–100). Unter etwa 45 denkt er an einen Wechsel, lässt sich leichter abwerben und stört den Kabinenfrieden.',

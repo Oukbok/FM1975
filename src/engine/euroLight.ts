@@ -20,6 +20,7 @@ import type { XTuple } from '../types/euro2';
 import { ORIGINS, firstNamesFor } from '../data/origins';
 import { POSITION_GROUPS } from '../types';
 import type { KoRule } from './match/sim';
+import { addExperience } from './experience';
 
 export const COUNTRY_ORIGIN: Record<string, string> = {
   England: 'eng', Italien: 'ita', Spanien: 'esp', Frankreich: 'fra', Schottland: 'sco', Niederlande: 'ned',
@@ -219,6 +220,9 @@ export function lightMatch(
   const side = (team: { xi: Pl[]; bench: Pl[] }, goals: number, conceded: number, s: 0 | 1) => {
     const used = [...team.xi, ...team.bench.filter(() => r() < 0.8)];
     for (const p of used) tup(p.id)[0]++;
+    // Erfahrung auch im Hintergrund (Wunsch Pascal): Spieler mit vollem Datensatz, Startelf
+    // 90 Minuten, Einwechsler ≈ 25 (engine/experience.ts; ändert die Zufallsfolge nicht).
+    for (const p of used) { const full = g.players[p.id]; if (full) addExperience(full, team.xi.includes(p) ? 90 : 25, 'Europapokal'); }
     const mean = used.reduce((a, p) => a + p.q, 0) / Math.max(1, used.length);
     for (let k = 0; k < goals; k++) {
       const sc = pick(used, (p) => SCORE_W[POSITION_GROUPS[p.pos]] * (POS_SCORE[p.pos] ?? 1) * Math.exp((p.q - mean) / 7), r);

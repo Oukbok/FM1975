@@ -42,6 +42,8 @@ export interface RatingLogEntry {
   /** Kein (vollständiges) Protokoll – allgemeine Begründung. */
   generic?: boolean;
   tag?: string;
+  /** Erfahrung zum Zeitpunkt der Bewertung (Fortschritt seit der letzten im Protokoll). */
+  exp?: number;
 }
 
 export function newDevLog(start: number, partial: boolean): DevLog {

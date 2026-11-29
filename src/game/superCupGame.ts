@@ -265,7 +265,7 @@ function playScMatch(g: Game, ev: ScEvent, m: ScMatch, today: string): void {
   const full = !!g.clubs[m.home] && !!g.clubs[m.away];
   if (full) {
     const engine = new MatchEngine(g.clubs[m.home], g.clubs[m.away], g.players, g.pointSystem, {
-      seed: hashSeed(`sc:${m.id}`), date: m.date, competition: 'Pokal', logClubIds: [mid], applyInjuries: g.injuriesEnabled, ko,
+      seed: hashSeed(`sc:${m.id}`), date: m.date, competition: 'Pokal', xp: 'Supercup', logClubIds: [mid], applyInjuries: g.injuriesEnabled, ko,
     });
     const o = ko ? engine.simulateCup() : { ...engine.simulate(), decision: 'regular' as const, penalties: null };
     m.hg = o.result.homeGoals; m.ag = o.result.awayGoals;

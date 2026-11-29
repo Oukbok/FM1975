@@ -6,6 +6,7 @@
 import { CalendarEngine } from '../engine/calendar';
 import { createMatchSim, hasPreparedMatch, registerPreparedMatch, type MatchSim } from '../engine/match';
 import { finishMatch } from '../engine/match/finish';
+import type { XpComp } from '../engine/experience';
 import type { MatchOutcome, Side } from '../engine/match/types';
 
 import { buildEuroClubFull } from '../data/generate';
@@ -52,6 +53,8 @@ export interface OwnMatchInfo {
   stageNote?: string;
   /** Neutraler Spielort (Weltpokal in Tokio, Klub-WM), sonst Stadion des Heimvereins. */
   venue?: string;
+  /** Wettbewerb für die Erfahrung (Relegation/Supercup/Weltpokal laufen als 'Pokal'). */
+  xp?: XpComp;
 }
 
 function tieInfo(g: Game, kind: 'pokal' | 'euro', cup: CupState, ri: number, tie: CupTie, label: string): OwnMatchInfo {
@@ -102,7 +105,7 @@ function findOwnMatchDueRaw(g: Game): OwnMatchInfo | null {
       const d = ownRelDue(g, ev.matchId);
       if (d) return {
         kind: 'pokal', homeId: d.home, awayId: d.away, date: d.date, competition: 'Pokal', knockout: !!d.ko,
-        label: d.label, matchId: d.id, side: d.home === mid ? 'home' : 'away', ko: d.ko, firstLeg: d.firstLeg, stageNote: d.stageNote, venue: d.venue,
+        label: d.label, matchId: d.id, side: d.home === mid ? 'home' : 'away', ko: d.ko, firstLeg: d.firstLeg, stageNote: d.stageNote, venue: d.venue, xp: 'Relegation',
       };
       continue;
     }
@@ -113,7 +116,7 @@ function findOwnMatchDueRaw(g: Game): OwnMatchInfo | null {
         const { m, ko } = d;
         return {
           kind: 'pokal', homeId: m.home, awayId: m.away, date: m.date, competition: 'Pokal', knockout: !!ko,
-          label: d.label, matchId: m.id, side: m.home === mid ? 'home' : 'away', ko, firstLeg: d.firstLeg, stageNote: d.stageNote, venue: d.venue,
+          label: d.label, matchId: m.id, side: m.home === mid ? 'home' : 'away', ko, firstLeg: d.firstLeg, stageNote: d.stageNote, venue: d.venue, xp: 'Weltpokal',
         };
       }
       continue;
@@ -124,7 +127,7 @@ function findOwnMatchDueRaw(g: Game): OwnMatchInfo | null {
         const { ev: sc, m, ko } = d;
         return {
           kind: 'pokal', homeId: m.home, awayId: m.away, date: m.date, competition: 'Pokal', knockout: !!ko,
-          label: `${sc.name} · ${ROUND_DE[m.stage]}`, matchId: m.id, side: m.home === mid ? 'home' : 'away', ko,
+          label: `${sc.name} · ${ROUND_DE[m.stage]}`, matchId: m.id, side: m.home === mid ? 'home' : 'away', ko, xp: 'Supercup',
           firstLeg: m.stage === 'L2' ? (() => { const l1 = sc.matches.find((x) => x.stage === 'L1')!; return { home: l1.home, away: l1.away, hg: l1.hg ?? 0, ag: l1.ag ?? 0, awayGoals: true }; })() : undefined,
           stageNote: m.stage === 'L1' ? 'Hinspiel' : sc.era?.shared ? 'Bei Remis wird der Titel geteilt' : sc.era?.directPens ? 'Bei Remis direkt Elfmeterschießen' : undefined,
         };
@@ -230,7 +233,7 @@ export function completeOwnMatch(g: Game, info: OwnMatchInfo, sim: MatchSim, wat
   const sink = ecup ? (ecup.xstats ??= {}) : null;
   const outcome = withEuroSink(sink, () => finishMatch(sim, {
     date: info.date, competition: info.competition, logClubIds: [g.managedClubId],
-    applyInjuries: g.injuriesEnabled, watched,
+    applyInjuries: g.injuriesEnabled, watched, xp: info.xp,
   }));
   registerPreparedMatch(info.homeId, info.awayId, info.date, outcome);
   return outcome;

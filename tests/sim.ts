@@ -18,6 +18,7 @@ import { leanClubs } from '../src/game/staffLean';
 import { coachCutFor, coachLevelFor } from '../src/engine/development';
 import { memberLevel, teachFactor } from '../src/engine/coaching';
 import { careerSummary } from './simCareers';
+import { expSummary, expTrack } from './simExperience';
 import { topReport, topSummary, youthReport, youthSummary } from './simReportYouthTop';
 import { processDay, HEADLESS_UI } from '../src/game/day';
 import { startNextSeason, leagueClubs } from '../src/game/season';
@@ -428,6 +429,7 @@ for (let s = 0; s < seasons; s++) {
   if (process.env.AWARDS) { awardsReport(g); gbTrack(g, seasonStartYear(g.season)); }
   if (process.env.LEGENDS) legTrack(g);
   if (process.env.HALL) hallTrack(g);
+  if (process.env.EXP) expTrack(g); // EXP=1: Erfahrung je Alter/Laufbahn (tests/simExperience.ts)
   const promSt = promSeasonEnd(g), promSeason = g.season;
   const tS = performance.now();
   const relegFrom = g.managedClubId; // Abstieg aus der untersten Liga: der Autopilot übernimmt einen anderen Verein der Liga (game/relegationGame.ts)
@@ -541,6 +543,7 @@ if (process.env.TOP) { topSummary(g); careerSummary(); }
 if (process.env.LEGENDS) legSummary(g);
 if (process.env.HONOURS) honoursSummary();
 if (process.env.HALL) hallSummary();
+if (process.env.EXP) expSummary(g);
 if (process.env.AWARDS) gbSummary();
 if (process.env.SPEED) speedSummary();
 console.log(structErrors ? `STRUKTUR: ${structErrors} Fehler` : 'STRUKTUR: alle Saisons korrekt besetzt');

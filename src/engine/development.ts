@@ -24,6 +24,7 @@ import { weightsFor, positionSuitability } from './positions';
 import { updateScoutEstimate } from './scouting';
 import { ageCeiling, declineShiftOf, maturityGrowth, POT_CAP, tempoFactor, unfoldedPotential, youngTop } from './talent';
 import { addDevPoints, decompose, DevLog, logPart, newDevLog, RatingReason } from './devLog';
+import { seasonExperience } from './experience';
 import { explainRating, PayoutInfo } from './ratingReasons';
 import { coachPotCut, declineFactor, dragChance, pushChance, teachFactor } from './coaching';
 
@@ -570,7 +571,9 @@ export function runRatingCeremony(
         reasons: boost ? [{ k: 'teambonus', v: 0, text: boostText(boost) }, ...why.reasons] : why.reasons, generic: why.generic || undefined, boost: boost ?? undefined,
       });
       const log = d.ratingLog ?? (d.ratingLog = []);
-      log.push({ date: dateISO, label, old, new: p.overall, change: p.overall - old, reasons: why.reasons, generic: why.generic || undefined, tag });
+      const exp = Math.round(p.attributes.experience ?? 0);
+      const expWhy = experienceReason(p, log[log.length - 1]?.exp, exp);
+      log.push({ date: dateISO, label, old, new: p.overall, change: p.overall - old, reasons: expWhy ? [...why.reasons, expWhy] : why.reasons, generic: why.generic || undefined, tag, exp });
       if (log.length > 9) log.splice(0, log.length - 9);
       // Neue Aufzeichnung: der Rest der Punkte ist der Übertrag – anteilig mit seinen Ursachen.
       d.devLog = carryLog(d.devLog, r.info.pts, d.devPoints ?? 0);
@@ -579,6 +582,13 @@ export function runRatingCeremony(
   // Spannung: erst die Kleinen, die größten Sprünge zuletzt.
   results.sort((a, b) => Math.abs(a.change) - Math.abs(b.change));
   return results;
+}
+
+/** Zeile im Bewertungsprotokoll: Erfahrung seit der letzten Bewertung (wirkt nicht auf die Stärke). */
+function experienceReason(p: Player, before: number | undefined, now: number): RatingReason | null {
+  if (before == null || now <= before) return null;
+  const top = seasonExperience(p)[0]?.[0];
+  return { k: 'erfahrung', v: 0, text: `Erfahrung ${before} → ${now}${top ? ` (vor allem ${top})` : ''}` };
 }
 
 /**
