@@ -124,7 +124,7 @@ export function defOfKey(g: Game, key: string): LegendDef | undefined {
 // -----------------------------------------------------------------------------
 // Einsetzen
 // -----------------------------------------------------------------------------
-interface Round { g: Game; date: string; year: number; start: boolean; s: string; cands: StarCand[]; per: Map<string, number> }
+interface Round { g: Game; date: string; year: number; start: boolean; s: string; cands: StarCand[]; per: Map<string, number>; /** Spieler ≥ 84 je Verein (Gehaltsgefüge). */ good: Map<string, number> }
 
 function spreadW(rd: Round, c: StarCand, w: number): number { return w / (1 + 0.7 * (rd.per.get(c.id) ?? 0)); }
 
@@ -146,7 +146,7 @@ function fixedCand(rd: Round, def: LegendDef): StarCand | undefined {
 function proPick(rd: Round, def: LegendDef, list: { c: StarCand; w: number }[], x: number, r: () => number): StarCand | undefined {
   const t = Math.max(x + 2, (x + defPotential(def)) / 2);
   const ok = list.filter(({ c }) => !c.own && (!c.full || legendRoom(rd.g, rd.g.clubs[c.id], def, rd.date, rd.s, rd.start)));
-  return pickW(ok, ({ c, w }) => spreadW(rd, c, w * proWeightOf(c, t)), r)?.c;
+  return pickW(ok, ({ c, w }) => spreadW(rd, c, w * proWeightOf(c, t)) / Math.pow(1 + 0.6 * (rd.good.get(c.id) ?? 0), 2), r)?.c;
 }
 
 /** Profi einsetzen und verbuchen. */
@@ -165,6 +165,7 @@ function putPro(rd: Round, def: LegendDef, c: StarCand, r: () => number, from: s
     }
   }
   rd.per.set(c.id, (rd.per.get(c.id) ?? 0) + 1);
+  rd.good.set(c.id, (rd.good.get(c.id) ?? 0) + 1);
   return id;
 }
 
@@ -226,7 +227,10 @@ function spawnDue(g: Game, date: string, start: boolean): void {
   const st = g.legends2;
   if (!st?.on) return;
   const year = seasonYearOf(date);
-  const rd: Round = { g, date, year, start, s: salt(g), cands: starCands(g, year), per: new Map() };
+  const good = new Map<string, number>();
+  for (const w of g.worldPool?.p ?? []) if (!w[W.youth] && w[W.ov] >= 84) good.set(w[W.club], (good.get(w[W.club]) ?? 0) + 1);
+  for (const p of Object.values(g.players)) if (p.overall >= 84 && g.clubs[p.clubId]) good.set(p.clubId, (good.get(p.clubId) ?? 0) + 1);
+  const rd: Round = { g, date, year, start, s: salt(g), cands: starCands(g, year), per: new Map(), good };
   for (const id of legendIds(g)) { const c = clubOfStar(g, id); if (c) rd.per.set(c, (rd.per.get(c) ?? 0) + 1); }
   const run = (key: string, def: LegendDef) => {
     const v = spawnOne(rd, def);

@@ -122,6 +122,19 @@ function relocate(c: Ctx, w: Tup, from: ClubLite, to: ClubLite, fee: number, kin
 
 function pick<T>(xs: T[], r: () => number): T | undefined { return xs.length ? xs[Math.floor(r() * xs.length)] : undefined; }
 
+/**
+ * Ziel nach Platz im Gehaltsgefüge (Wunsch Pascal: Häufung regelt sich über Gehälter): Jeder
+ * Spieler, der schon etwa so gut ist (Stärke ≥ ov − 3), macht den Verein deutlich weniger
+ * wahrscheinlich – keine feste Grenze, aber Spitzenvereine sammeln nicht beliebig viele Stars.
+ */
+function pickRoomy(c: Ctx, xs: ClubLite[], ov: number): ClubLite | undefined {
+  if (!xs.length) return undefined;
+  const ws = xs.map((x) => { const k = (c.byClub.get(x.id) ?? []).filter((t) => !t[F.youth] && (t[F.ov] as number) >= ov - 3).length; return 1 / Math.pow(1 + 0.6 * k, 2); });
+  let r = c.r() * ws.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < xs.length; i++) { r -= ws[i]; if (r <= 0) return xs[i]; }
+  return xs[xs.length - 1];
+}
+
 /** Vereine im Stärkefenster (eigenes Land bevorzugt). */
 function clubsIn(c: Ctx, from: ClubLite, lo: number, hi: number, homeShare: number): ClubLite[] {
   const cands = c.list.filter((x) => x.id !== from.id && x.strength >= lo && x.strength <= hi && !closed(c, from, x));
@@ -168,7 +181,7 @@ function runWindow(c: Ctx, scale: number): void {
     const lead = scale < 1 ? 10 : 9;
     if (!club || age < 19 || age > 30 || (w[F.ov] as number) < club.strength + lead || loans[w[F.id] as string] || c.moved.has(w[F.id] as string) || c.r() > 0.6 * scale) continue;
     const want = (w[F.ov] as number) - 4;
-    const to = pick(clubsIn(c, club, want, want + 10, 0.6), c.r);
+    const to = pickRoomy(c, clubsIn(c, club, want, want + 10, 0.6), w[F.ov] as number);
     if (!to) continue;
     const fee = valueOf(w, c.year) * (0.9 + c.r() * 0.6) * (to.strength > club.strength + 8 ? 1.15 : 1);
     if (!relocate(c, w, club, to, fee, '')) continue;
