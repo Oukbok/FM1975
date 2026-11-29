@@ -305,9 +305,9 @@ function guide(g: Game, year: number): void {
     if (w) {
       npot = Math.round(pot + w * (info.pot - pot));
       if (Math.abs(target - ov) > 2) nov = Math.round(ov + w * (target - ov));
-    } else if (age >= 18 && age <= 22 && r() < 0.35) {
+    } else if (age >= 18 && age <= 22 && r() < 0.3) {
       // Wie die Entfaltung bei vollen Spielern: höchstens ±6 um das Potenzial des Vorbilds.
-      const step = [-3, -2, -1, 1, 2, 3][Math.floor(r() * 6)];
+      const step = [-2, -1, -1, 1, 1, 2][Math.floor(r() * 6)];
       npot = Math.max(nov, Math.min(info.pot + 6, Math.max(info.pot - 6, pot + step)));
     }
     if (nov === ov && npot === pot) continue;
