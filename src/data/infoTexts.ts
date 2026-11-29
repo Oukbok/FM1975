@@ -132,7 +132,7 @@ export const INFO_TEXTS = {
   // ---------------------------------------------------------------- Spieler-Bewertung
   staerke: {
     title: 'Stärke',
-    text: 'Gesamtwert des Spielers auf seiner Stammposition (0–100), berechnet aus den für diese Position wichtigen Attributen. Auf fremden Positionen ist er schwächer. Bei fremden Spielern siehst du eine Schätzung deines Stabs als Spanne (z. B. 62–70): Der wahre Wert liegt immer darin, aber nicht unbedingt in der Mitte; je besser du den Spieler kennst, desto enger.',
+    text: 'Gesamtwert des Spielers auf seiner Stammposition (0–100), berechnet aus den für diese Position wichtigen Attributen. Auf fremden Positionen ist er schwächer. Bei fremden Spielern siehst du eine Schätzung deines Stabs als Spanne (z. B. 62–70): Der wahre Wert liegt immer darin, aber nicht unbedingt in der Mitte; je besser du den Spieler kennst, desto enger. Sichtbare Fähigkeiten (Abschluss, Tempo, Kopfball …) kennt man früher genau als Ausdauer, Konzentration oder Entscheidungen.',
     wiki: 'squad-attributes',
   },
   potenzial: {
@@ -152,7 +152,7 @@ export const INFO_TEXTS = {
   },
   marktwert: {
     title: 'Marktwert',
-    text: 'Grobe Schätzung, was der Spieler auf dem Transfermarkt bringt – aus Stärke, Alter, Potenzial und Vertragslaufzeit. Die tatsächliche Forderung des Vereins kann deutlich darüber oder darunter liegen.',
+    text: 'Grobe Schätzung, was der Spieler auf dem Transfermarkt bringt – aus Stärke, Alter, Potenzial und Vertragslaufzeit. Die tatsächliche Forderung des Vereins kann deutlich darüber oder darunter liegen. Bei fremden Spielern siehst du eine Spanne deines Stabs – bei Spielern deiner Liga und internationalen Stars (fast) genau.',
     wiki: 'transfers-market',
   },
   erfahrung: {

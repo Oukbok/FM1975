@@ -3067,6 +3067,14 @@ Wie gut dein Stab einen Spieler kennt, entscheidet, wie genau du seine Werte sie
 - Ein **Scoutingbericht** macht einen Spieler fast genau bekannt; ein **laufendes Gespräch** und jede Gesprächsrunde mit dem Spieler verraten etwas mehr.
 - **Eigene Spieler** (auch verliehene) kennst du ganz – nur ihr Potenzial bleibt eine Einschätzung von Scouts und Trainerteam, bis sie drei volle Saisons bei dir sind.
 
+**Nicht jeder Wert ist gleich schnell erkannt.** Was man in jedem Spiel sieht – Abschluss, Schnelligkeit, Antritt, Kopfball, Technik, Dribbling, Flanken, Standards, Reflexe – kennt dein Stab früh genau; Passspiel, Zweikampf, Körperkraft oder Ballannahme brauchen mehrere Beobachtungen; Ausdauer, Konzentration, Entscheidungen, Nervenstärke, Stellungsspiel, Einsatz, Teamgeist und Führung zeigen sich erst über Monate. Bei einem gut bekannten Ligaspieler steht der Abschluss deshalb oft schon als Zahl da, die Ausdauer noch als Spanne. Wie schnell genau, schwankt von Spieler zu Spieler etwas.
+
+**Positionen:** Die Stammposition kennst du immer. Wie vertraut er mit anderen Positionen ist, schätzt dein Stab: Im Positionsfeld des Profils und auf der Infokarte zeigt die Farbe nur die **sichere** Stufe, ein **weißer Anteil** (wie bei den Sternen) heißt, dass er dort auch besser sein könnte.
+
+**Marktwert und Gehalt** fremder Spieler siehst du ebenfalls als Spanne (Profil, Infokarte, Vereinsprofil, Transfermarkt, Verhandlungstisch). Bei Spielern **deiner Liga** und bei **internationalen Stars** stehen die Zahlen in jeder Zeitung – dort sind sie (fast) genau.
+
+**Ø Stärke eines Vereins** ist der Durchschnitt seiner **stärksten Elf**, keine Spanne. Kennt dein Stab die meisten dieser elf Spieler kaum, steht ein **≈** davor (Tooltip: wie viele kaum bekannt sind).
+
 Es gibt nur **eine** Kenntnis je Spieler: Transfermarkt, Spielerpool, Beobachtung, Spielerinfo, Profil, Infokarte, Vereinskader, Rechtsklick-Menü und Verhandlungstisch zeigen dieselben Spannen. Ab einer Kenntnis von etwa einem Drittel kennst du den Charakter-Typ, ab knapp der Hälfte grob die Charakterwerte, ab gut der Hälfte Wünsche und Haltung beim Wechsel. Verdeckte Werte (z. B. Entwicklungstempo) bleiben bei fremden Spielern vage – die sieht erst dein Trainerteam.
 
 ## Scouting

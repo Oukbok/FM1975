@@ -106,10 +106,27 @@ Potenzial: Scouts/Trainerteam/Torwarttrainer), je volle Saison im Verein ein Dri
 (`seasonsAtClub`: Harmonie-Vorgeschichte, Jugend zählt mit). Vorher: 0,25 + 0,3 je Jahr, höchstens
 0,95 – nie genau.
 
-### Offen
+## Stufe 3 (Wunsch Pascal): Geschwindigkeit je Attribut, Geld, Ø Elf, Positionsvertrautheit
 
-Marktwert und Gehalt fremder Spieler stehen im Profil/auf der Infokarte weiter genau (im
-Transfermarkt als Spanne). Vertrautheit je Position fremder Spieler (Punktfarbe im Positionsfeld)
-bleibt sichtbar.
+- **Attribute** (`data/attrKnowledge.ts`, `attrRule` in knowledge.ts): Klasse *sichtbar* (Abschluss,
+  Tempo, Antritt, Kopfball, Technik, Dribbling, Flanken, Standards, Reflexe, Abschlag) genau ab
+  Kenntnis ≈ 0,66, Breite 18; *mittel* (Passspiel, Zweikampf, Körperkraft, Ballannahme …) ab 0,82,
+  Breite 24; *verdeckt* (Ausdauer, Konzentration, Entscheidungen, Nervenstärke, Stellungsspiel,
+  Einsatz, Teamgeist, Führung …) ab 0,95, Breite 30. Je Spieler und Attribut fester Zufall ±0,07
+  auf die Schwelle, ×0,8–1,2 auf die Breite (Schwelle höchstens 0,97). Breite = scale × (thr − k) /
+  (thr − 0,03): monoton fallend, ab der Schwelle genau, wahrer Wert immer drin (`spanAround(…, thr)`).
+  Messung (fremde Spieler mit Kenntnis 0,7–0,88): Abschluss genau 223 / Ausdauer genau 5 von 223
+  (Test 3 Jahre), 130 / 2 von 131 (liga1-2025).
+- **Marktwert/Gehalt** (`game/knownMoney.ts`): Geld-Kenntnis m = 1 − (1 − k) × (eigene Liga 0,3,
+  sonst 1) × (1 − Präsenz-Kenntnis); Breite W = (0,93 − m)/0,9, unter ±2 % genau; lo = v/(1 + f·W),
+  hi = v·(1 + (1 − f)·W). Eigene Liga: 228/228 (1978) bzw. 278/292 (2025) innerhalb ±12 %, meist
+  genau; Top 20 der Welt genau 20/20; übrige fremde Spieler Spanne. Transfermarkt nutzt dieselbe
+  Rechnung (vorher: verschobener Mittelwert, wahrer Wert nicht immer drin).
+- **Ø Stärke** (`bestEleven`): Ø der stärksten Elf nach Schätzung; „≈“ mit Tooltip, wenn mehr als
+  die Hälfte Kenntnis < 0,45 hat (1978: 16 von 34 fremden Vereinen, 2025: 0 von 31).
+- **Positionsvertrautheit** (`famSpan`): Stammposition genau, andere Positionen Spanne (genau ab
+  ≈ 0,86 ± 0,07, Breite 40); Anzeige sichere Stufe (Untergrenze) + weißer Anteil (`--star-est`).
+
+Verläufe (Stärke-Kurve, Bewertungen) bleiben eigenen/genau bekannten Spielern vorbehalten.
 
 Test: `npm run test:knowledge` (`tests/knowledge-test.ts`).

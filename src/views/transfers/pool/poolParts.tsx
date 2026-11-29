@@ -11,6 +11,8 @@ import type { Game } from '../../../game/state';
 import { countryName, type WorldClubInfo } from '../../../game/worldPool';
 import type { Club } from '../../../types';
 import { fmtPrice, vColor } from '../../../ui/format';
+import { moneyOfRow } from '../../../game/knownMoney';
+import { priceSpanText } from '../../../components/EstMoney';
 
 const f1 = (x: number) => x.toLocaleString('de-DE', { minimumFractionDigits: x % 1 ? 1 : 0, maximumFractionDigits: 2 });
 
@@ -23,8 +25,9 @@ export function StarEst({ e }: { e: Estimate }) {
   return <span className="dscout">{e.stLo === e.stHi ? `${f1(e.st)} ★` : `${f1(e.stLo)}–${f1(e.stHi)} ★`}</span>;
 }
 
-export function ValueEst({ e }: { e: Estimate }) {
-  return <>{e.k < 0.8 ? 'ca. ' : ''}{fmtPrice(e.value)}</>;
+/** Geschätzter Marktwert (Spanne um den wahren Wert, game/knownMoney.ts – wie Profil und Transfermarkt). */
+export function ValueEst({ g, r, e }: { g: Game; r: PoolRow; e: Estimate }) {
+  return <>{priceSpanText(moneyOfRow(g, r, e.k).value)}</>;
 }
 
 /** Fünf Striche für die Bekanntheit. */

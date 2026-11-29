@@ -110,7 +110,7 @@ function JobsTab({ g, onChange }: { g: Game; onChange: () => void }) {
                     <td className="num">{r.age}</td>
                     <td className="num nowrap"><OvEst e={e} /></td>
                     <td className="nowrap"><StarEst e={e} /></td>
-                    <td className="num nowrap"><ValueEst e={e} /></td>
+                    <td className="num nowrap"><ValueEst g={g} r={r} e={e} /></td>
                     <td className="ctr"><KnowBar k={e.k} /></td>
                     <td className="num muted">{CalendarEngine.formatDate(rep.date)}</td>
                   </tr>

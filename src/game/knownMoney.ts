@@ -26,6 +26,8 @@ export interface MoneySpan { lo: number; hi: number; mid: number; exact: boolean
 export const MONEY_EXACT = 0.93;
 const LEAGUE_FACTOR = 0.3;
 const WIDTH = 1.0;
+/** Schmalere Spannen als genau zeigen. */
+const MIN_WIDTH = 0.04;
 
 const exactMoney = (v: number): MoneySpan => ({ lo: v, hi: v, mid: v, exact: true });
 
@@ -41,7 +43,8 @@ export function moneyKnowledge(g: Game, r: PoolRow, k: number, ctx?: KnowCtx): n
 /** Spanne um den wahren Betrag `v` bei Geld-Kenntnis m (fest je Spieler + `key`). */
 export function moneyAround(id: string, key: string, v: number, m: number): MoneySpan {
   const w = WIDTH * Math.max(0, Math.min(1, (MONEY_EXACT - m) / 0.9));
-  if (w <= 0 || v <= 0) return exactMoney(v);
+  // unter ±2 % = praktisch genau (eigene Liga): ein Betrag statt „281–282 Tsd.“
+  if (w < MIN_WIDTH || v <= 0) return exactMoney(v);
   const f = h01(`${id}|${key}`);
   const lo = v / (1 + f * w), hi = v * (1 + (1 - f) * w);
   return { lo, hi, mid: Math.sqrt(lo * hi), exact: false };

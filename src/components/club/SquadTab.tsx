@@ -11,7 +11,10 @@ import { GROUP_DE, ScoutStarBar, ScoutStars, avg, groupOf, monthsUntil, scoutMid
 import { ClubTabProps } from './shared';
 import PosBadge from '../PosBadge';
 import { ovSpan, shownPlayer } from '../../game/knowledge';
-import { EstValue } from '../EstValue';
+import { EstAvg, EstValue } from '../EstValue';
+import { valueSpan } from '../../game/knownMoney';
+import { knowCtx } from '../../game/playerPool';
+import { EstMoney } from '../EstMoney';
 
 type Sort = 'nr' | 'name' | 'pos' | 'ovr' | 'pot' | 'age' | 'val' | 'ctr';
 const GROUP_ORDER = ['GK', 'DEF', 'MID', 'ATT'];
@@ -26,6 +29,9 @@ export default function SquadTab({ g, d, openPlayer, onTalk, talkErr }: ClubTabP
   const today = g.calendar.currentDate;
   // Fremde Vereine: Schätzung (game/knowledge.ts) – sortiert/gemittelt nach der Mitte der Spanne.
   const all = d.squad.map((p) => shownPlayer(g, p));
+  // Marktwert fremder Spieler als Spanne (game/knownMoney.ts); Sortierung nach der Mitte.
+  const kctx = knowCtx(g);
+  const val = new Map(all.map((p) => [p.id, valueSpan(g, p, kctx)]));
   if (!all.length) {
     return (
       <DashBox title="Kader" icon="squad" span={3} rows={2}>
@@ -42,7 +48,7 @@ export default function SquadTab({ g, d, openPlayer, onTalk, talkErr }: ClubTabP
       case 'pos': return GROUP_ORDER.indexOf(groupOf(a)) - GROUP_ORDER.indexOf(groupOf(b)) || b.overall - a.overall;
       case 'pot': return potOf(b) - potOf(a) || b.overall - a.overall;
       case 'age': return a.age - b.age;
-      case 'val': return b.contract.transferValue - a.contract.transferValue;
+      case 'val': return (val.get(b.id)?.mid ?? 0) - (val.get(a.id)?.mid ?? 0);
       case 'ctr': return a.contract.expiryDate.localeCompare(b.contract.expiryDate);
       default: return b.overall - a.overall;
     }
@@ -78,7 +84,7 @@ export default function SquadTab({ g, d, openPlayer, onTalk, talkErr }: ClubTabP
                   <td className="num">{p.age}</td>
                   <td className="num"><b><EstValue s={ovSpan(p)} /></b></td>
                   <td className="nowrap"><ScoutStarBar p={p} /></td>
-                  <td className="num">{fmtPrice(p.contract.transferValue)}</td>
+                  <td className="num nowrap"><EstMoney s={val.get(p.id) ?? valueSpan(g, p, kctx)} kind="price" /></td>
                   <td className="num muted">{monthsUntil(today, p.contract.expiryDate)} M.</td>
                   {!d.isPlayerClub && (
                     <td className="num" onClick={(e) => e.stopPropagation()}>
@@ -96,7 +102,7 @@ export default function SquadTab({ g, d, openPlayer, onTalk, talkErr }: ClubTabP
 
       <DashBox title="Kaderstruktur" icon="dashKader">
         <div className="dkpis">
-          <Kpi value={Math.round(avg(all.map((p) => p.overall)))} label="Ø Stärke" color={vColor(avg(all.map((p) => p.overall)))} />
+          <Kpi value={<EstAvg e={d.eleven} fallback={d.strength} />} label="Ø Stärke Elf" />
           <Kpi value={avg(all.map((p) => p.age)).toFixed(1)} label="Ø Alter" />
         </div>
         {GROUP_ORDER.map((k) => {
