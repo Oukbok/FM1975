@@ -35,6 +35,7 @@ import './28-indoor.css';
 import './28-transfer2.css';
 import './28-subtabs.css'; // drittes Menü (ui/SubTabs.tsx)
 import './28-pool.css'; // Transfermarkt › Spielerpool/Scouting
+import './28-registration.css'; // Kader › Kader: Registrierung (Box + Popup)
 import './28-market.css'; // Transfermarkt › Transfermarkt (Spielertabelle)
 import './28-marketinfo.css'; // Transfermarkt › Spielerinfo-Box rechts neben der Tabelle
 import './28-watchlists.css'; // Transfermarkt › Beobachtung (eigene Listen)

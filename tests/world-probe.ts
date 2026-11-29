@@ -24,6 +24,24 @@ console.log('euro', Object.entries(g.euroCups ?? {}).map(([k, c]) => `${k}:${c?.
 const t1 = Date.now();
 for (let i = 0; i < Number(days || 30); i++) tick(g);
 console.log('tage', Number(days || 30), Date.now() - t1, 'ms', g.calendar.currentDate, g.table.rows.slice(0, 3).map((r) => g.clubs[r.clubId]?.name).join(', '));
+if (process.env.REG) {
+  // Meldung & Ausländerregeln im Heimatland (Wunsch Pascal): Regel, Ausländer je Verein, Stärke-Quantile, Status der Meldung.
+  const { homeRules, countsAsForeign, lacksWorkPermit } = await import('../src/engine/registration');
+  const { regRows } = await import('../src/game/registrationComps');
+  const y = Number(g.season.slice(0, 4));
+  const clubs = Object.values(g.clubs).filter((c) => !c.guest);
+  const fx = clubs.map((c) => c.playerIds.filter((id) => g.players[id] && countsAsForeign(g.players[id], y)).length);
+  const np = clubs.map((c) => c.playerIds.filter((id) => g.players[id] && lacksWorkPermit(g.players[id], y)).length);
+  const ov = clubs.flatMap((c) => c.playerIds.map((id) => g.players[id]?.overall ?? 0)).sort((a, b) => a - b);
+  const q = (f: number) => ov[Math.floor(f * (ov.length - 1))];
+  console.log('regel', homeRules(y).text);
+  console.log('auslaender je verein max', Math.max(...fx), 'schnitt', (fx.reduce((a, b) => a + b, 0) / fx.length).toFixed(1), 'ohne erlaubnis', np.reduce((a, b) => a + b, 0), 'staerke q50/q90/q99', q(0.5), q(0.9), q(0.99));
+  console.log('meldung', regRows(g).map((r) => `${r.label}: ${r.statusText} (${r.count}${r.max != null ? '/' + r.max : ''}, Frist ${r.deadline})`).join(' | '));
+  const { compCheck, compList } = await import('../src/game/registrationComps');
+  const ck = compCheck(g, 'league', compList(g, 'league'));
+  console.log('zaehler', ck.counters.map((c) => `${c.label} ${c.value}${c.ok ? '' : ' (rot)'}`).join(' · '), ck.warnings.join(' '));
+  console.log('hinweise', g.messages.filter((m) => /Meldung|gemeldet/.test(m.subject)).map((m) => m.subject).join(' | '));
+}
 if (process.env.NEXT) {
   const { startNextSeason } = await import('../src/game/season');
   let guard = 0;

@@ -3,7 +3,7 @@
 // Positionen) und Hinweise. Reine Logik ohne React, arbeitet direkt auf dem
 // Taktik-Objekt des eigenen Vereins (wie bisher LineupView).
 // =============================================================================
-import { countsAsForeign, matchForeignCap } from '../../engine/registration';
+import { countsAsForeign, leagueListOf, matchForeignCap } from '../../engine/registration';
 import { getEraYear } from '../../engine/positions';
 import type { Player, Position, Tactics } from '../../types';
 import { POSITION_GROUPS } from '../../types';
@@ -153,6 +153,13 @@ export function lineupHints(t: Tactics, players: Record<string, Player>, benchSi
   if (cap != null) {
     const fx = [...xi.map((x) => x.p), ...bench].filter((p): p is Player => !!p && countsAsForeign(p, year));
     if (fx.length > cap) out.push({ level: 'warn', text: `${fx.length} Ausländer im Spielberichtsbogen, erlaubt sind ${cap} – die überzähligen (${fx.slice(cap).map((p) => p.lastName).join(', ')}) ersetzt der Co-Trainer beim Anpfiff.` });
+  }
+  // Liga-Meldung (game/registrationComps.ts): nicht Gemeldete spielen in Liga/Pokal nicht.
+  const clubId = [...xi.map((x) => x.p), ...bench].find((p) => p)?.clubId;
+  const list = clubId ? leagueListOf(clubId) : null;
+  if (list) {
+    const un = [...xi.map((x) => x.p), ...bench].filter((p): p is Player => !!p && !list.has(p.id));
+    if (un.length) out.push({ level: 'warn', text: `Nicht für die Liga gemeldet: ${un.map((p) => p.lastName).join(', ')} – in Liga und Pokal nicht spielberechtigt (Kader › Kader, Registrierung).` });
   }
   if (bench.length >= benchSize && !bench.some((p) => p.naturalPosition === 'TW')) out.push({ level: 'info', text: 'Kein Ersatztorwart auf der Bank.' });
   if (bench.length < benchSize) out.push({ level: 'info', text: `${benchSize - bench.length} Bankplätze frei – das Spiel füllt sie vor dem Anpfiff mit den Besten auf.` });

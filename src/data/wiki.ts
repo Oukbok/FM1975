@@ -3423,10 +3423,30 @@ Länder ohne Liga im Spiel (Südamerika, Afrika, Asien) haben nur die Nationalma
     id: 'squad-registration',
     category: 'squad',
     title: 'Spielermeldung, Ausländer- und Eigengewächs-Regeln',
-    keywords: ['spielermeldung', 'meldeliste', 'ausländer', 'ausländerregel', '3+2', 'bosman', 'fußball-deutscher', 'nicht-europäer', 'local player', 'homegrown', 'eigengewächs', 'b-liste', 'nachmeldung', 'kaderauflagen'],
+    keywords: ['registrierung', 'meldefrist', 'arbeitserlaubnis', 'nicht-eu', 'spielermeldung', 'meldeliste', 'ausländer', 'ausländerregel', '3+2', 'bosman', 'fußball-deutscher', 'nicht-europäer', 'local player', 'homegrown', 'eigengewächs', 'b-liste', 'nachmeldung', 'kaderauflagen'],
     body: `## Wo
-**Kader › Spielermeldung** zeigt die Regeln der Saison, die Kaderauflagen der Liga, alle Ausländer im Kader mit Status und – wenn du im Europapokal spielst – die Meldeliste.
+**Kader › Kader**, Box **Registrierung** (rechts unten): je Wettbewerb eine Zeile mit Status (offen, gemeldet, Fehler) und Frist. Ein Klick öffnet das Popup: Spieler an- und abhaken, Zähler je Regel (Gemeldet, Torhüter, Ausländer, Homegrown, Kaderauflagen), Regeltext der Epoche, „Automatisch auswählen“ (Vorschlag des Trainerteams), Melden/Speichern. Darunter stehen knapp die Ausfälle und Spieler mit wenig Frische.
+**Kader › Spielermeldung** zeigt dieselben Daten ausführlicher: Regeln und Verlauf, Kaderauflagen, Ausländer mit Status.
 
+## Meldung je Wettbewerb
+- **Liga** (gilt auch für Landespokal und nationalen Supercup): Frist ist der Tag vor dem ersten Pflichtspiel der Saison. Danach Nachmeldungen nur im Wechselfenster (Juli/August, Januar); eigene Nachwuchsspieler bis 21 jederzeit. Neuzugänge kommen automatisch auf die Liste, solange sie offen ist und Platz hat.
+- **Europapokal**: Frist ist der Tag vor dem ersten Europapokalspiel (siehe unten).
+- Meldest du bis zur Frist nicht, meldet das Trainerteam nach seinem Vorschlag und schreibt dir. **Nicht Gemeldete sind nicht spielberechtigt.**
+- Läufst du Gefahr, zu wenige Spieler einer Art zu haben (Torhüter, Homegrown, Einheimische) oder zu viele Ausländer, oder läuft die Frist ab, meldet sich der Co-Trainer in der Zentrale – je Thema höchstens einmal je Frist bzw. Wechselfenster.
+
+## Andere Heimatländer
+Jedes Land hat eigene Regeln je Epoche (\`data/registrationAbroad.ts\`), z. B.:
+| Land | Regeln |
+|---|---|
+| England | bis 1977/78 praktisch keine Ausländer (Britische Inseln zählen als Einheimische), dann EG frei und Arbeitserlaubnis für alle anderen (vereinfacht: Stärke 76 oder zehn Länderspiele); ab 2010/11 Meldeliste 25 mit acht Homegrown, U21 zusätzlich; nach dem Brexit Arbeitserlaubnis auch für EU-Bürger |
+| Spanien | ab 1973 zwei Ausländer, 1991 vier gemeldet/drei im Spiel, nach Bosman Nicht-EU-Plätze (4, ab 2003 drei), Meldeliste 25, Cotonou-Staaten ab 2007 wie EU |
+| Italien | bis 1980 Grenzen zu, dann 1/2/3 Ausländer (1980/1982/1988), nach Bosman fünf Nicht-EU, ab 2003 höchstens zwei neue Nicht-EU-Spieler aus dem Ausland je Saison, ab 2015 Meldeliste 25 mit 4 + 4 lokal Ausgebildeten |
+| Frankreich | zwei, ab 1990 drei Ausländer, nach Bosman vier Nicht-EU-Plätze, Cotonou ab 2001 |
+| Schweiz | Bosman gilt erst mit der Freizügigkeit 2002, danach fünf Nicht-EU |
+| DDR, Ostblock | bis 1989 keine Ausländer |
+Länder ohne eigene Tabelle folgen einer Rückfallregel je Epoche (zwei Ausländer, 1991 drei, nach Bosman Nicht-EU drei bzw. außerhalb der EU fünf). Die KI-Vereine des Heimatlandes halten dieselben Regeln ein.
+
+## Deutschland
 ## Ausländer im Spiel (alle Vereine, auch die KI)
 Die Grenze gilt für den **Spielberichtsbogen** (Startelf und Bank), damit auch Einwechslungen sie einhalten. Überzählige Ausländer ersetzt der Co-Trainer beim Anpfiff; die Aufstellung warnt vorher.
 | Ab | Regel |
@@ -3445,7 +3465,7 @@ Die Kaderauflagen prüft die Liga nach jedem Transferfenster (1.9. und 1.2.). Ei
 - Die **Vorauswahl** stellt eine gültige Liste zusammen (Pflichtplätze, drei Torhüter, dann die Stärksten). Ändern kannst du bis zum ersten Europapokalspiel, danach nur im Januar (bis zu drei Nachmeldungen).
 - Nur gemeldete Spieler spielen im Europapokal.
 
-Quellen und Vereinfachungen: \`data/registrationRules.ts\`.`,
+Quellen und Vereinfachungen: \`data/registrationRules.ts\`, \`data/registrationAbroad.ts\`, \`docs/research/registration-abroad.md\`.`,
   },
   {
     id: 'negotiation-table',

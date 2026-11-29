@@ -17,12 +17,15 @@ import { landNation } from '../data/nationEras';
 import type { Game } from './state';
 import { homeCountryOf } from './state';
 import type { Club, Player } from '../types';
-import { domesticRulesFor, euroRulesFor } from '../data/registrationRules';
+import { euroRulesFor } from '../data/registrationRules';
 import { COUNTRY_BY_CC, countryOrigin } from '../data/world/countries';
 import { ORIGINS } from '../data/origins';
 import { isHomegrown } from './clubHonours';
 import { inEuroCup } from './euroFixture';
-import { isNational, isNonEuropean, setEuroLists, setRegHome, trainedInCountry, countsAsForeign, matchForeignCap } from '../engine/registration';
+import { isNational, setEuroLists, setLeagueLists, setRegHome, trainedInCountry, countsAsForeign, matchForeignCap, homeRules, lacksWorkPermit, hasEUStatus, PERMIT_OVERALL, PERMIT_CAPS } from '../engine/registration';
+import { leagueListBound, regCompsDaily } from './registrationComps';
+import { registrationHintsDaily } from './registrationHints';
+import { isForeignId } from '../engine/world';
 import { book } from '../engine/finances';
 import { formatMoney, yearOf } from '../engine/economy';
 import { lastRevenue } from '../engine/clubEconomy';
@@ -38,11 +41,21 @@ export interface RegistrationState {
   winterAdded?: string[];
   /** Letzte Prüfung der Kaderauflagen („2006-09-01“). */
   checked?: string;
+  /** Europapokal-Meldung bestätigt am (von dir oder – `euroAuto` – vom Trainerteam zur Frist). */
+  euroAt?: string;
+  euroAuto?: boolean;
+  /** Kader beim letzten Abgleich der A-Liste (Neuzugänge erkennen). */
+  euroSeen?: string[];
+  /** Liga-Meldung (Liga, Landespokal, nationaler Supercup; game/registrationComps.ts). */
+  league?: { ids: string[]; at?: string; auto?: boolean; seen?: string[] };
+  /** Hinweise des Trainerteams: Thema → zuletzt gemeldeter Schlüssel (game/registrationHints.ts). */
+  hints?: Record<string, string>;
 }
-type G = Game & { registration?: RegistrationState };
+export type RegGame = Game & { registration?: RegistrationState };
+type G = RegGame;
 
-const seasonYear = (g: Game) => parseInt(g.season.slice(0, 4), 10);
-const squadOf = (g: Game, c: Club) => c.playerIds.map((id) => g.players[id]).filter(Boolean) as Player[];
+export const seasonYear = (g: Game) => parseInt(g.season.slice(0, 4), 10);
+export const squadOf = (g: Game, c: Club) => c.playerIds.map((id) => g.players[id]).filter(Boolean) as Player[];
 
 /** Heimat-Nationalität des Spielstands (Deutschland: GER). */
 export function homeNat(g: Game): string {
@@ -83,7 +96,7 @@ export function assocTrained(p: Player): boolean {
 /** B-Liste: U21 und seit zwei Jahren im Verein ausgebildet (vereinfacht: Eigengewächs ≤ 21). */
 export const bListEligible = (p: Player, c: Club) => p.age <= 21 && clubTrained(p, c);
 
-export interface EuroCheck { max: number | null; count: number; club: number; assoc: number; needClub: number; needAssoc: number; effMax: number | null; ok: boolean; reason?: string }
+export interface EuroCheck { max: number | null; count: number; club: number; assoc: number; needClub: number; needAssoc: number; effMax: number | null; gk: number; minGK: number; ok: boolean; reason?: string }
 
 /** Prüft eine A-Liste gegen die Regeln der Saison (fehlende Homegrown-Plätze verkleinern die Liste wie bei der UEFA). */
 export function checkEuroList(g: Game, ids: string[]): EuroCheck {
@@ -95,8 +108,15 @@ export function checkEuroList(g: Game, ids: string[]): EuroCheck {
   const [needAssoc, needClub] = r.homegrown ?? [0, 0];
   const missing = Math.max(0, needClub - club) + Math.max(0, (needAssoc - needClub) - Math.max(0, assoc - Math.min(club, needClub)));
   const effMax = r.listMax == null ? null : r.listMax - missing;
-  const ok = effMax == null || ps.length <= effMax;
-  return { max: r.listMax, count: ps.length, club, assoc, needClub, needAssoc, effMax, ok, reason: ok ? undefined : `Höchstens ${effMax} Spieler: ${missing} Homegrown-Plätze unbesetzt.` };
+  const gk = ps.filter((p) => p.naturalPosition === 'TW').length;
+  const minGK = r.minGK ?? 0;
+  // Zwei Torhüter sind Pflicht, sofern der Kader sie hergibt.
+  const squadGK = squadOf(g, c).filter((p) => p.naturalPosition === 'TW').length;
+  const gkOk = gk >= Math.min(minGK, squadGK);
+  const sizeOk = effMax == null || ps.length <= effMax;
+  const ok = sizeOk && gkOk;
+  const reason = !sizeOk ? `Höchstens ${effMax} Spieler: ${missing} Homegrown-Plätze unbesetzt.` : !gkOk ? `Mindestens ${minGK} Torhüter melden.` : undefined;
+  return { max: r.listMax, count: ps.length, club, assoc, needClub, needAssoc, effMax, gk, minGK, ok, reason };
 }
 
 /** Vorauswahl: Homegrown-Quote zuerst, dann die stärksten Spieler bis zur Obergrenze. */
@@ -117,7 +137,7 @@ export function suggestEuroList(g: Game): string[] {
   return pick.map((p) => p.id);
 }
 
-function state(g: Game): RegistrationState {
+export function regState(g: Game): RegistrationState {
   const gg = g as G;
   if (!gg.registration || gg.registration.season !== g.season) gg.registration = { season: g.season, euro: [] };
   return gg.registration;
@@ -126,14 +146,14 @@ function state(g: Game): RegistrationState {
 /** A-Liste (von Hand gesetzt oder Vorauswahl). */
 export function euroAList(g: Game): string[] {
   const c = g.clubs[g.managedClubId];
-  const s = state(g);
+  const s = regState(g);
   return (s.manual ? s.euro : suggestEuroList(g)).filter((id) => c.playerIds.includes(id));
 }
 
 /** Gemeldete Spieler inkl. B-Liste (für die Engine). */
 export function euroRegistered(g: Game): string[] {
   const c = g.clubs[g.managedClubId];
-  const s = state(g);
+  const s = regState(g);
   const a = s.manual ? s.euro : suggestEuroList(g);
   const r = euroRulesFor(seasonYear(g));
   const b = r.bList ? squadOf(g, c).filter((p) => bListEligible(p, c) && !a.includes(p.id)).map((p) => p.id) : [];
@@ -147,7 +167,7 @@ export function euroListOpen(g: Game): { open: boolean; winter: boolean; left: n
   const month = Number(g.calendar.currentDate.slice(5, 7));
   if (!played) return { open: true, winter: false, left: Infinity, text: 'Bis zum ersten Europapokalspiel frei änderbar.' };
   if (month === 1 && r.winterChanges > 0) {
-    const left = r.winterChanges - (state(g).winterAdded?.length ?? 0);
+    const left = r.winterChanges - (regState(g).winterAdded?.length ?? 0);
     return { open: left > 0, winter: true, left, text: `Winterpause: noch ${Math.max(0, left)} Nachmeldung(en).` };
   }
   return { open: false, winter: false, left: 0, text: r.winterChanges ? 'Gesperrt – Nachmeldungen nur in der Winterpause (Januar).' : 'Gesperrt bis zur nächsten Saison.' };
@@ -166,7 +186,7 @@ function euroGamesPlayed(g: Game): boolean {
 
 /** Meldeliste setzen (von der Seite). */
 export function setEuroList(g: Game, ids: string[]): string | null {
-  const s = state(g);
+  const s = regState(g);
   const chk = checkEuroList(g, ids);
   if (!chk.ok) return chk.reason ?? 'Liste ungültig.';
   const o = euroListOpen(g);
@@ -177,15 +197,17 @@ export function setEuroList(g: Game, ids: string[]): string | null {
     if (added.length > o.left) return `In der Winterpause nur noch ${o.left} Nachmeldung(en).`;
     s.winterAdded = [...(s.winterAdded ?? []), ...added];
   }
-  s.euro = ids; s.manual = true;
+  s.euro = ids; s.manual = true; s.euroAt = g.calendar.currentDate; s.euroAuto = false;
   bindRegistration(g);
   return null;
 }
 
 /** Engine-Zustand setzen: Heimat-Nationalität, Meldeliste des eigenen Vereins (falls Europapokal). */
 export function bindRegistration(g: Game): void {
-  setRegHome(homeNat(g));
+  setRegHome(homeNat(g), homeCountryOf(g));
   setEuroLists(ownInEurope(g) && euroRulesFor(seasonYear(g)).listMax != null ? { [g.managedClubId]: euroRegistered(g) } : {});
+  const league = leagueListBound(g);
+  setLeagueLists(league ? { [g.managedClubId]: league } : {});
   bindCupTied(g); // Pokalbindung Profis/Amateure (game/reserveCup.ts)
 }
 
@@ -194,48 +216,75 @@ export interface DomesticStatus {
   year: number;
   foreignCount: number;
   matchCap: number | null;
-  nonEurope: number;
-  nonEuropeMax?: number;
+  /** Ausländer nach der Zählung der Saison (Deutschland 2004–06: Nicht-Europäer) gegen die Vertragsgrenze. */
+  contract: number;
+  contractMax?: number;
   national: number;
   minNational?: number;
   localClub: number;
   localAssoc: number;
   local?: [number, number];
+  /** Spieler ohne Arbeitserlaubnis (England, Niederlande, Belgien – vereinfacht). */
+  noPermit: number;
   issues: string[];
+}
+
+/** Bezeichnung der Ausländer-Zählung der Saison („Nicht-EU-Spieler“ …). */
+export function foreignLabel(year: number): string {
+  const s = homeRules(year).scope;
+  return s === 'nonEU' ? 'Nicht-EU-Spieler' : s === 'nonEurope' ? 'Nicht-Europäer' : 'Ausländer';
 }
 
 export function domesticStatus(g: Game, club = g.clubs[g.managedClubId]): DomesticStatus {
   const year = seasonYear(g);
-  const r = domesticRulesFor(year);
+  const r = homeRules(year);
   const sq = squadOf(g, club);
   const issues: string[] = [];
-  const nonEurope = sq.filter((p) => isNonEuropean(p, year)).length;
+  const foreignCount = sq.filter((p) => countsAsForeign(p, year)).length;
   const national = sq.filter((p) => isNational(p, year)).length;
   const localClub = sq.filter((p) => clubTrained(p, club)).length;
   const localAssoc = sq.filter((p) => assocTrained(p)).length;
-  if (r.contractNonEurope != null && nonEurope > r.contractNonEurope) issues.push(`${nonEurope} Nicht-Europäer unter Vertrag (erlaubt ${r.contractNonEurope}).`);
+  const label = foreignLabel(year);
+  if (r.contractForeign != null && foreignCount > r.contractForeign) issues.push(`${foreignCount} ${label} unter Vertrag (erlaubt ${r.contractForeign}).`);
   if (r.minNational != null && national < r.minNational) issues.push(`Nur ${national} einheimische Lizenzspieler (Pflicht ${r.minNational}).`);
   if (r.local && (localAssoc < r.local[0] || localClub < r.local[1])) issues.push(`Local Player: ${localAssoc} lokal / ${localClub} im Verein ausgebildet (Pflicht ${r.local[0]} / ${r.local[1]}).`);
   return {
-    year, foreignCount: sq.filter((p) => countsAsForeign(p, year)).length, matchCap: matchForeignCap(year), nonEurope, nonEuropeMax: r.contractNonEurope,
-    national, minNational: r.minNational, localClub, localAssoc, local: r.local, issues,
+    year, foreignCount, matchCap: matchForeignCap(year), contract: foreignCount, contractMax: r.contractForeign,
+    national, minNational: r.minNational, localClub, localAssoc, local: r.local, noPermit: sq.filter((p) => lacksWorkPermit(p, year)).length, issues,
   };
 }
 
-/** Verhandlung sperren, wenn ein weiterer Nicht-Europäer die Vertragsgrenze sprengt. */
+/** Neue Spieler ohne EU-Status aus dem Ausland in dieser Saison (Italien: Kontingent). */
+export function nonEUSignings(g: Game, club = g.clubs[g.managedClubId]): number {
+  const year = seasonYear(g);
+  return squadOf(g, club).filter((p) => {
+    if (isNational(p, year) || hasEUStatus(p, year)) return false;
+    const st = [...(p.history?.stations ?? [])].sort((a, b) => a.season.localeCompare(b.season));
+    const i = st.findIndex((x) => x.clubId === club.id && x.season === g.season);
+    return i > 0 && isForeignId(st[i - 1].clubId) && !st.slice(0, i).some((x) => x.clubId === club.id);
+  }).length;
+}
+
+/** Verhandlung sperren, wenn der Spieler die Regeln der Liga sprengt (Vertragsgrenze, Arbeitserlaubnis, Kontingent). */
 export function registrationBlocker(g: Game, p: Player): string | null {
   const year = seasonYear(g);
-  const r = domesticRulesFor(year);
-  if (r.contractNonEurope == null || !isNonEuropean(p, year)) return null;
+  const r = homeRules(year);
+  if (lacksWorkPermit(p, year)) return `Keine Arbeitserlaubnis: Spieler ohne ${r.workPermit === 'all' ? 'britischen Pass' : 'EU-Pass'} brauchen Stärke ${PERMIT_OVERALL} oder ${PERMIT_CAPS} Länderspiele.`;
+  if (!countsAsForeign(p, year)) return null;
   const st = domesticStatus(g);
-  return st.nonEurope >= r.contractNonEurope ? `Ausländerregel: Höchstens ${r.contractNonEurope} Nicht-Europäer unter Vertrag.` : null;
+  if (r.contractForeign != null && st.contract >= r.contractForeign) return `Ausländerregel: Höchstens ${r.contractForeign} ${foreignLabel(year)} unter Vertrag.`;
+  if (r.signNonEU != null && !hasEUStatus(p, year) && isForeignId(p.clubId ?? '') && nonEUSignings(g) >= r.signNonEU) return `Kontingent erschöpft: höchstens ${r.signNonEU} neue Nicht-EU-Spieler aus dem Ausland je Saison.`;
+  return null;
 }
 
 /** Täglich (billig): am 1.9. und 1.2. Kaderauflagen prüfen; Verstoß = Geldstrafe. */
 export function registrationDaily(g: Game, today: string): void {
+  regCompsDaily(g, today); // Meldung je Wettbewerb: Frist, Nachmeldung, Trainerteam meldet (registrationComps.ts)
+  registrationHintsDaily(g, today); // Hinweise des Trainerteams (registrationHints.ts)
+  bindRegistration(g);
   const md = today.slice(5);
   if (md !== '09-01' && md !== '02-01') return;
-  const s = state(g);
+  const s = regState(g);
   if (s.checked === today) return;
   s.checked = today;
   const st = domesticStatus(g);
@@ -247,6 +296,6 @@ export function registrationDaily(g: Game, today: string): void {
   pushMessage(g.messages, makeMessage({
     date: today, category: 'board', from: 'Ligaverband', subject: 'Kaderauflagen verletzt – Geldstrafe',
     shortText: `${formatMoney(fine, year)} Strafe.`,
-    bodyText: `Bei der Prüfung nach Ende des Transferfensters erfüllt dein Kader die Auflagen nicht:\n${st.issues.map((x) => `• ${x}`).join('\n')}\n\nDie Liga verhängt eine Geldstrafe von ${formatMoney(fine, year)}. Die nächste Prüfung folgt nach dem nächsten Transferfenster. Überblick: Kader › Spielermeldung.`,
+    bodyText: `Bei der Prüfung nach Ende des Transferfensters erfüllt dein Kader die Auflagen nicht:\n${st.issues.map((x) => `• ${x}`).join('\n')}\n\nDie Liga verhängt eine Geldstrafe von ${formatMoney(fine, year)}. Die nächste Prüfung folgt nach dem nächsten Transferfenster. Überblick: Kader › Kader, Box „Registrierung“.`,
   }));
 }

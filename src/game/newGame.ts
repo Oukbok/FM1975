@@ -110,7 +110,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   setDisplayYear(year);
   setCurrencyDate(startISO);
   setCompetitionDate(startISO);
-  setRegHome(isGer ? 'GER' : (landNation(COUNTRY_BY_CC[home]?.key, year, ORIGINS[countryOrigin(home)]?.nationality) ?? ORIGINS[countryOrigin(home)]?.nationality ?? 'GER'));
+  setRegHome(isGer ? 'GER' : (landNation(COUNTRY_BY_CC[home]?.key, year, ORIGINS[countryOrigin(home)]?.nationality) ?? ORIGINS[countryOrigin(home)]?.nationality ?? 'GER'), home);
   // Anzeige in der Heimatwährung (data/currencies.ts) + Herkunft der Einheimischen; DDR: Mark der DDR, ostdeutsche Namen.
   applyHomeModules(ddrStart ? { ddrHome: true } : { homeCountry: isGer ? undefined : home });
   setHomeLabel(COUNTRY_BY_CC[home].name, home);

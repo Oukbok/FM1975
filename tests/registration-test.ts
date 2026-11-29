@@ -7,6 +7,7 @@ import { resolveLineup } from '../src/engine/match/team';
 import { countsAsForeign, matchForeignCap, setEuroLists, setRegHome } from '../src/engine/registration';
 import { checkEuroList, domesticStatus, registrationBlocker, suggestEuroList } from '../src/game/registrationGame';
 import type { Player } from '../src/types';
+import { runAbroadChecks } from './registration-abroad-checks';
 
 let fails = 0;
 const ok = (c: unknown, l: string) => { console.log(`${c ? 'OK  ' : 'FEHL'} ${l}`); if (!c) fails++; };
@@ -37,7 +38,7 @@ setEuroLists({});
 (g as any).season = '2005/06';
 for (const i of [5, 6, 7]) sq[i].nationality = 'ARG';
 const st = domesticStatus(g);
-ok(st.nonEurope === 5 && st.issues.length > 0, `2005: ${st.nonEurope} Nicht-Europäer → Auflage verletzt`);
+ok(st.contract === 5 && st.issues.length > 0, `2005: ${st.contract} Nicht-Europäer → Auflage verletzt`);
 const other = Object.values(g.players).find((p) => p.clubId !== me.id && !p.isYouth)!;
 other.nationality = 'BRA';
 ok(!!registrationBlocker(g, other), 'Verhandlung über weiteren Nicht-Europäer gesperrt');
@@ -45,5 +46,8 @@ ok(!!registrationBlocker(g, other), 'Verhandlung über weiteren Nicht-Europäer 
 const st8 = domesticStatus(g);
 ok(st8.minNational === 12 && !!st8.local, `2008: Pflicht 12 Einheimische (${st8.national}) + Local Player (${st8.localAssoc}/${st8.localClub})`);
 (g as any).season = s1999;
+for (const i of [5, 6, 7]) sq[i].nationality = 'GER';
+other.nationality = 'GER';
+runAbroadChecks(g, ok);
 console.log(fails ? `\n${fails} Fehler.` : '\nSpielermeldung: alle Prüfungen bestanden.');
 process.exit(fails ? 1 : 0);

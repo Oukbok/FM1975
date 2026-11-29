@@ -7,11 +7,11 @@ import { eraRules } from '../../engine/match/era';
 import PlayerModal from '../../components/PlayerModal';
 import { Game } from '../../game/state';
 import { Player } from '../../types';
-import { DashBox, DashPage, Empty, KV, Kpi, Meter } from '../../ui/DashPage';
+import { DashBox, DashPage, KV, Kpi, Meter } from '../../ui/DashPage';
 import { fmtDM, vColor, fmtWage, wageUnit } from '../../ui/format';
 import { PlayerFitness, PlayerForm, PlayerFreshness, PlayerMorale, MORALE_100, playerMorale100 } from '../../components/status';
 import { InfoTip } from '../../ui/InfoTip';
-import { GROUP_DE, PlayerRow, ScoutStarBar, avg, groupOf, scoutMid } from '../shared';
+import { GROUP_DE, ScoutStarBar, avg, groupOf, scoutMid } from '../shared';
 import FaceThumb from '../../components/FaceThumb';
 import { PlayerInfoButton } from '../../components/playerCard/PlayerCardFloat';
 import { useState } from 'react';
@@ -25,9 +25,10 @@ import { SortTh as Th, type SortState } from '../../ui/SortTh';
 import { playablePositions } from '../../ui/positionBadges';
 import Short from '../../ui/Short';
 import { setShirtNumber } from '../../game/squads';
+import { RegistrationBox } from './RegistrationBox';
 
 // =============================================================================
-// KADER — sortierbare Kadertabelle, Kaderstruktur, Verfügbarkeit
+// KADER — sortierbare Kadertabelle, Kaderstruktur, Registrierung (mit Ausfällen/Frische)
 // =============================================================================
 export type SquadSort = 'shirt' | 'name' | 'pos' | 'ovr' | 'pot' | 'form' | 'fri' | 'fit' | 'mor' | 'age' | 'apps' | 'goals' | 'status';
 
@@ -83,8 +84,6 @@ export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
   const squad = all.filter((p) => grp === 'all' || groupOf(p) === grp).sort(cmp);
   const p = sel ? g.players[sel] : null;
 
-  const unavailable = all.filter((x) => x.availability === 'injured' || x.suspensionMatches > 0);
-  const tired = [...all].filter((x) => (x.frische ?? 100) < 80).sort((a, b) => (a.frische ?? 100) - (b.frische ?? 100)).slice(0, 5);
   const wages = all.reduce((s, x) => s + x.contract.weeklyWage, 0);
 
   // Drittes Menü: Mannschaftsteile (ui/SubTabs)
@@ -154,19 +153,8 @@ export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
         <Meter label="Unter 23 Jahren" value={all.filter((x) => x.age < 23).length} max={Math.max(1, all.length)} text={`${all.filter((x) => x.age < 23).length}`} />
       </DashBox>
 
-      <DashBox title="Verfügbarkeit" icon="training" right={unavailable.length ? `${unavailable.length} fehlen` : 'alle fit'}>
-        {unavailable.length ? <>
-          <div className="dsec">Ausfälle</div>
-          {unavailable.map((x) => (
-            <PlayerRow key={x.id} p={x} onClick={() => setSel(x.id)} color="var(--red)"
-              value={x.availability === 'injured' ? `${x.injury?.daysRemaining} T.` : `${x.suspensionMatches} Sp.`}
-              sub={x.availability === 'injured' ? 'verletzt' : 'gesperrt'} />
-          ))}
-        </> : null}
-        <div className="dsec">Wenig Frische</div>
-        {tired.length ? tired.map((x) => <PlayerRow key={x.id} p={x} value={<PlayerFreshness p={x} showValue />} onClick={() => setSel(x.id)} />)
-          : <Empty icon="training">Alle Spieler sind ausgeruht.</Empty>}
-      </DashBox>
+      {/* Registrierung je Wettbewerb (Wunsch Pascal) – ersetzt „Verfügbarkeit“, Ausfälle/Frische knapp darin. */}
+      <RegistrationBox g={g} onChange={() => { onChange?.(); setTick((t) => t + 1); }} onPick={setSel} />
 
       {talk && <PlayerTalkModal g={g} pid={talk} onClose={() => { setTalk(null); onChange?.(); }} onChange={onChange} />}
       {p && <PlayerModal player={p} club={club} squad={all} today={g.calendar.currentDate} season={g.season} onClose={() => setSel(null)}

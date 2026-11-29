@@ -152,13 +152,13 @@ export class MatchSim {
     this.attendance = this.seatSale.attendance;
     const humanSides = new Set(opts.humanSides ?? []);
     const humanClubs = new Set(opts.humanClubIds ?? []);
-    const reg = { year: opts.year, euro: opts.competition === 'Europapokal', cup: opts.competition === 'Pokal' };
+    const reg = { year: opts.year, euro: opts.competition === 'Europapokal', league: opts.competition === 'Liga' || opts.competition === 'Pokal', cup: opts.competition === 'Pokal' };
     this.home = this.makeTeam('home', homeClub, humanSides.has('home'), humanClubs.has(homeClub.id), { ...reg, vs: awayClub.id });
     this.away = this.makeTeam('away', awayClub, humanSides.has('away'), humanClubs.has(awayClub.id), { ...reg, vs: homeClub.id });
     aiFocus(this, this.home, this.away); aiFocus(this, this.away, this.home); this.relink(); // Fokus der KI-Trainer, Manndecker (instr.ts)
   }
 
-  private makeTeam(side: Side, club: Club, human: boolean, savedLineup: boolean, reg: { year: number; euro: boolean; cup?: boolean; vs?: string }): TeamState {
+  private makeTeam(side: Side, club: Club, human: boolean, savedLineup: boolean, reg: { year: number; euro: boolean; league?: boolean; cup?: boolean; vs?: string }): TeamState {
     const lu = resolveLineup(club, this.players, savedLineup, this.era.benchSize, reg);
     const ps: MPlayer[] = lu.xi.map(({ p, pos }) => makeMPlayer(p, side, pos, true, 0));
     const map: Record<string, string> = {};

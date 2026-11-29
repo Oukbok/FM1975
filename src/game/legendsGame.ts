@@ -25,8 +25,7 @@ import type { Game } from './state';
 import { LEGENDS, type LegendDef } from '../data/legends';
 import { ageOn, legendPlayerId, makeLegendPro, makeLegendYouth, seededRng } from './legendFactory';
 import { natAt } from '../data/nationEras';
-import { domesticRulesFor } from '../data/registrationRules';
-import { countsAsForeign, isNational, isNonEuropean, matchForeignCap } from '../engine/registration';
+import { countsAsForeign, homeRules, isNational, matchForeignCap } from '../engine/registration';
 import { isLeagueClub } from '../engine/clubEconomy';
 import { academyLevelOf } from '../engine/youthAcademy';
 import { recordTransfer } from '../engine/history';
@@ -155,10 +154,10 @@ const seasonYearOf = (date: string) => Number(date.slice(0, 4)) - (Number(date.s
  */
 export function foreignRoom(g: Game, club: Club, p: Player, year: number, drop?: Player): boolean {
   const squad = club.playerIds.map((pid) => g.players[pid]).filter((x): x is Player => !!x && x.id !== drop?.id && x.id !== p.id);
-  const r = domesticRulesFor(year);
+  const r = homeRules(year);
   const cap = matchForeignCap(year);
   if (cap != null && countsAsForeign(p, year) && squad.filter((x) => countsAsForeign(x, year)).length >= cap) return false;
-  if (r.contractNonEurope != null && isNonEuropean(p, year) && squad.filter((x) => isNonEuropean(x, year)).length >= r.contractNonEurope) return false;
+  if (r.contractForeign != null && countsAsForeign(p, year) && squad.filter((x) => countsAsForeign(x, year)).length >= r.contractForeign) return false;
   if (r.minNational != null && drop && isNational(drop, year) && !isNational(p, year)
     && squad.filter((x) => isNational(x, year)).length < r.minNational) return false;
   return true;

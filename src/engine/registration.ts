@@ -7,20 +7,32 @@
 // (game/registrationGame.ts `bindRegistration`); `resolveLineup` (match/team.ts)
 // fragt hier nach. Regeln mit Quellen: data/registrationRules.ts.
 // =============================================================================
-import { EUROPE_NATS, domesticRulesFor, euroRulesFor } from '../data/registrationRules';
+import { ACP_NATS, EUROPE_NATS, domesticRulesFor, euroRulesFor, isEUNat, type DomesticRules } from '../data/registrationRules';
 import type { Player } from '../types';
 import { nationRoot } from '../data/nationEras';
 import { isForeignId } from './world';
 
 let homeNat = 'GER';
+/** Heimatland (Code aus data/world/countries.ts) – bestimmt die Ligaregeln. */
+let homeCc = 'ger';
+let leagueLists: Record<string, Set<string>> = {};
 let euroLists: Record<string, Set<string>> = {};
 /** Pokalbindung (game/reserveCup.ts): je Verein Spieler, die im Landespokal dieser Saison nicht spielen dürfen. */
 let cupTied: Record<string, Set<string>> = {};
 /** Heimat-Nationalität (Deutschland: GER; DDR-Spieler zählen nach 1990 als Deutsche). */
-export function setRegHome(nat: string): void { homeNat = nat || 'GER'; }
+export function setRegHome(nat: string, cc?: string): void { homeNat = nat || 'GER'; homeCc = cc ?? (homeNat === 'GER' ? 'ger' : homeCc); }
 export function regHome(): string { return homeNat; }
+/** Heimatland der Ligaregeln. */
+export function regCountry(): string { return homeCc; }
+/** Ligaregeln des Heimatlandes in der Saison (Startjahr). */
+export function homeRules(year: number): DomesticRules { return domesticRulesFor(year, homeCc); }
 /** Ausgangszustand (game/resetModuleState.ts). */
-export function resetRegistrationState(): void { homeNat = 'GER'; euroLists = {}; cupTied = {}; }
+export function resetRegistrationState(): void { homeNat = 'GER'; homeCc = 'ger'; euroLists = {}; leagueLists = {}; cupTied = {}; }
+/** Liga-Meldelisten je Verein (Liga, Landespokal, nationaler Supercup); nur Vereine mit Liste werden gefiltert. */
+export function setLeagueLists(lists: Record<string, string[]>): void {
+  leagueLists = Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, new Set(v)]));
+}
+export function leagueListOf(clubId: string): Set<string> | null { return leagueLists[clubId] ?? null; }
 /** Europapokal-Meldelisten je Verein (nur Vereine mit Liste werden gefiltert). */
 export function setEuroLists(lists: Record<string, string[]>): void {
   euroLists = Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, new Set(v)]));
@@ -55,25 +67,53 @@ export function isAssimilated(p: Player): boolean {
   return (trainedInCountry(p) && domesticSeasons(p) >= 2) || domesticSeasons(p) >= 5;
 }
 
+const nat2 = (p: Player) => (p as Player & { nationality2?: string }).nationality2;
+/** EU-Status (Freizügigkeit) in der Saison, auch über die zweite Staatsangehörigkeit bzw. das Cotonou-Abkommen. */
+export function hasEUStatus(p: Player, year: number, d: DomesticRules = homeRules(year)): boolean {
+  const acp = d.acpFrom != null && year >= d.acpFrom;
+  return [p.nationality, nat2(p)].some((n) => isEUNat(n, year) || (acp && !!n && ACP_NATS.has(n)));
+}
+/** Zählt in diesem Land nicht als Ausländer (Einheimische und z. B. Britische Inseln in England). */
+export function isDomesticGroup(p: Player, year: number, d: DomesticRules = homeRules(year)): boolean {
+  if (isNational(p, year)) return true;
+  return !!d.domestic && [p.nationality, nat2(p)].some((n) => !!n && d.domestic!.includes(n));
+}
+
 /** Zählt der Spieler in dieser Saison gegen die Ausländergrenze? */
 export function countsAsForeign(p: Player, year: number, euro = false): boolean {
   if (isNational(p, year)) return false;
-  const d = domesticRulesFor(year);
   if (euro) {
     const e = euroRulesFor(year);
     if (e.matchForeign == null) return false;
     if (year >= 1991 && year < 1996) return !isAssimilated(p); // 3+2: zwei Assimilierte zusätzlich – vereinfacht frei
     return true;
   }
-  if (d.scope === 'nonEurope' && EUROPE_NATS.has(p.nationality)) return false;
+  const d = homeRules(year);
+  if (isDomesticGroup(p, year, d)) return false;
+  if (d.scope === 'nonEurope' && (EUROPE_NATS.has(p.nationality) || EUROPE_NATS.has(nat2(p) ?? ''))) return false;
+  if (d.scope === 'nonEU' && hasEUStatus(p, year, d)) return false;
   if (d.assimilated && isAssimilated(p)) return false;
   return true;
 }
 
-/** Grenze für den Spielberichtsbogen (Startelf + Bank); null = unbegrenzt. */
+/** Grenze für den Spielberichtsbogen (Startelf + Bank); null = unbegrenzt. Eine Grenze der Meldeliste gilt auch je Spiel. */
 export function matchForeignCap(year: number, euro = false): number | null {
-  return euro ? euroRulesFor(year).matchForeign : domesticRulesFor(year).matchForeign;
+  if (euro) return euroRulesFor(year).matchForeign;
+  const d = homeRules(year);
+  const caps = [d.matchForeign, d.listForeign].filter((x): x is number => x != null);
+  return caps.length ? Math.min(...caps) : null;
 }
 
-/** Nicht-Europäer (für Vertragsgrenzen 2004–2006). */
+/** Nicht-Europäer (Anzeige). */
 export const isNonEuropean = (p: Player, year: number) => !isNational(p, year) && !EUROPE_NATS.has(p.nationality);
+
+/** Schwelle der vereinfachten Arbeitserlaubnis: Stärke bzw. Länderspiele. */
+export const PERMIT_OVERALL = 76;
+export const PERMIT_CAPS = 10;
+/** Braucht der Spieler eine Arbeitserlaubnis und bekommt keine (vereinfacht: Nationalspieler oder Spitzenspieler)? */
+export function lacksWorkPermit(p: Player, year: number): boolean {
+  const d = homeRules(year);
+  if (!d.workPermit || isDomesticGroup(p, year, d)) return false;
+  if (d.workPermit === 'nonEU' && hasEUStatus(p, year, d)) return false;
+  return !(p.overall >= PERMIT_OVERALL || (p.intl?.caps ?? 0) >= PERMIT_CAPS);
+}

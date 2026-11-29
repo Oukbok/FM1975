@@ -8,16 +8,18 @@
 //   nach Bosman (nur Nicht-Europäer zählen, drei pro Spiel) höchstens Grenze + 2.
 // • 2004/05 und 2005/06: zusätzlich höchstens 5 bzw. 4 Nicht-Europäer unter Vertrag.
 // • Ab 2006/07: keine Ausländergrenze, aber mindestens zwölf Einheimische unter Vertrag.
+// • Andere Heimatländer (data/registrationAbroad.ts): Grenze der Meldeliste (Spanien drei
+//   Nicht-EU-Spieler …) → höchstens Grenze + 1 unter Vertrag; ohne Arbeitserlaubnis
+//   (England, Niederlande, Belgien: vereinfacht) kein Kauf.
 // Der eigene Verein ist davon unberührt (Spieler entscheidet, Hinweise/Sperren bleiben).
 // =============================================================================
-import { domesticRulesFor } from '../data/registrationRules';
 import type { Player } from '../types';
-import { countsAsForeign, isNational, isNonEuropean, matchForeignCap } from './registration';
+import { countsAsForeign, homeRules, isNational, lacksWorkPermit, matchForeignCap } from './registration';
 
 export interface ForeignQuota {
   /** Höchstens so viele Ausländer (Zählung der Saison) unter Vertrag; null = frei. */
   foreign: number | null;
-  /** Höchstens so viele Nicht-Europäer unter Vertrag (2004–2006); null = frei. */
+  /** Höchstens so viele Ausländer laut Vertragsgrenze (Deutschland 2004–2006: Nicht-Europäer); null = frei. */
   nonEurope: number | null;
   /** Mindestens so viele Einheimische unter Vertrag (ab 2006); null = keine Pflicht. */
   minNational: number | null;
@@ -27,10 +29,10 @@ export interface ForeignQuota {
 export const quotaSlack = (year: number) => (year >= 1996 ? 2 : 1);
 
 export function quotaFor(year: number): ForeignQuota {
-  const r = domesticRulesFor(year);
+  const r = homeRules(year);
   const cap = matchForeignCap(year);
-  const foreign = cap == null ? null : Math.min(cap + quotaSlack(year), r.contractNonEurope ?? 99);
-  return { foreign, nonEurope: r.contractNonEurope ?? null, minNational: r.minNational ?? null };
+  const foreign = cap == null ? (r.contractForeign ?? null) : Math.min(cap + quotaSlack(year), r.listForeign != null ? r.listForeign + 1 : 99, r.contractForeign ?? 99);
+  return { foreign, nonEurope: r.contractForeign ?? null, minNational: r.minNational ?? null };
 }
 
 export interface QuotaCount { foreign: number; nonEurope: number; national: number }
@@ -38,8 +40,7 @@ export function quotaCount(squad: Player[], year: number): QuotaCount {
   let foreign = 0, nonEurope = 0, national = 0;
   for (const p of squad) {
     if (isNational(p, year)) { national++; continue; }
-    if (countsAsForeign(p, year)) foreign++;
-    if (isNonEuropean(p, year)) nonEurope++;
+    if (countsAsForeign(p, year)) { foreign++; nonEurope++; }
   }
   return { foreign, nonEurope, national };
 }
@@ -47,10 +48,11 @@ export function quotaCount(squad: Player[], year: number): QuotaCount {
 /** Passt `p` zusätzlich in den Kader (ohne `drop`, z. B. beim Tausch), ohne die Quote zu brechen? */
 export function quotaRoom(squad: Player[], p: Player, year: number, drop?: Player): boolean {
   if (isNational(p, year)) return true;
+  if (lacksWorkPermit(p, year)) return false;
   const q = quotaFor(year);
   const c = quotaCount(squad.filter((x) => x.id !== p.id && x.id !== drop?.id), year);
   if (q.foreign != null && countsAsForeign(p, year) && c.foreign >= q.foreign) return false;
-  if (q.nonEurope != null && isNonEuropean(p, year) && c.nonEurope >= q.nonEurope) return false;
+  if (q.nonEurope != null && countsAsForeign(p, year) && c.nonEurope >= q.nonEurope) return false;
   if (q.minNational != null && c.national < q.minNational) return false; // erst Einheimische holen
   return true;
 }
@@ -75,7 +77,7 @@ export function quotaExcess(squad: Player[], year: number): QuotaExcess | null {
 
 /** Zählt `p` für diese Überschreitung (Kandidat für einen Verkauf)? */
 export function quotaCulprit(p: Player, kind: QuotaExcess, year: number): boolean {
-  return kind === 'foreign' ? countsAsForeign(p, year) : kind === 'nonEurope' ? isNonEuropean(p, year) : !isNational(p, year);
+  return kind === 'national' ? !isNational(p, year) : countsAsForeign(p, year);
 }
 
 /** Wie viele Spieler höchstens noch zu viel sind (Ausländer bzw. Nicht-Europäer). */
@@ -99,8 +101,8 @@ export function quotaSplit<T>(ranked: T[], size: number, year: number, asPlayer:
     if (out.length >= size) break;
     const p = asPlayer(x);
     if (isNational(p, year)) { out.push(x); continue; }
-    const f = countsAsForeign(p, year), ne = isNonEuropean(p, year);
-    if ((f && q.foreign != null && foreign >= q.foreign) || (ne && q.nonEurope != null && nonEurope >= q.nonEurope)
+    const f = countsAsForeign(p, year), ne = f;
+    if (lacksWorkPermit(p, year) || (f && q.foreign != null && foreign >= q.foreign) || (ne && q.nonEurope != null && nonEurope >= q.nonEurope)
       || (q.minNational != null && other >= size - q.minNational)) { rest.push(x); continue; }
     out.push(x);
     if (f) foreign++;

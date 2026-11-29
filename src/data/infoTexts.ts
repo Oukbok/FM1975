@@ -562,6 +562,11 @@ export const INFO_TEXTS = {
     text: 'Jede Epoche hat eigene Regeln: anfangs zwei Ausländer pro Spiel, ab 1992 drei, nach dem Bosman-Urteil sind Europäer frei, ab 2006 zählen einheimische und lokal ausgebildete Spieler. Die Grenze gilt für Startelf und Bank – auch für die KI.',
     wiki: 'squad-registration',
   },
+  registrierung: {
+    title: 'Registrierung',
+    text: 'Vor der Saison und vor dem ersten Europapokalspiel meldest du deinen Kader – je Wettbewerb eine Zeile. Im Popup hakst du die Spieler an und siehst die Regeln der Epoche deines Landes (Ausländer, Homegrown, Kadergröße, Torhüter). Nicht Gemeldete dürfen nicht spielen. Meldest du bis zur Frist nicht, meldet das Trainerteam nach seinem Vorschlag. Nachmeldungen gibt es im Wechselfenster, eigene Nachwuchsspieler bis 21 jederzeit.',
+    wiki: 'squad-registration',
+  },
   meldeliste: {
     title: 'Europapokal-Meldeliste',
     text: 'Ab 1999 meldest du höchstens 25 Spieler, ab 2006 mit Pflichtplätzen für lokal ausgebildete Spieler – fehlen sie, schrumpft die Liste. Ändern kannst du sie bis zum ersten Europapokalspiel, danach nur in der Winterpause (bis zu drei Nachmeldungen).',
