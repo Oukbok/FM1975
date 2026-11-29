@@ -195,7 +195,7 @@ export function investorWorld(g: Game, year: number): void {
       const k = investorMult(g, id, year) - 1;
       m.home = Math.max(m.home, clamp(0.85 + k * 0.05, 0, 0.97));
       m.size = clamp(m.size + (0.95 - m.size) * 0.3, 0, 1);
-      e.strength = Math.round(clamp(e.strength + k * 1.4, 40, 86));
+      e.strength = Math.round(clamp(e.strength + k * 0.8, 40, 86));
     }
     for (const id of p.c) { const s = g.simClubs?.[id]; if (s && id !== g.managedClubId) s.strength = Math.round(clamp(s.strength + (investorMult(g, id, year) - 1) * 1.2, 38, 90)); }
   }

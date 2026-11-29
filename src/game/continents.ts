@@ -52,9 +52,14 @@ export function ctStrengthAt(id: string, year: number): number {
   const r = ctClub(id);
   return r ? ctStrength(r.club, year) + formOf(id, year) : 60;
 }
+/** Stärke im Spielstand: Übersee-Vereine mit Liga (game/overseasLeagues.ts) inkl. Investor-Zuschlag, sonst die Daten. */
+export function ctStrengthIn(g: Game, id: string, year: number): number {
+  const e = g.euroClubs?.[id];
+  return e && g.world?.countries[e.country]?.ovs ? e.strength + formOf(id, year) : ctStrengthAt(id, year);
+}
 /** Stärke für Auslosungen/Schnellsimulation (game/cupDraw.ts `clubStrength`). */
 export function continentalStrength(g: Game, id: string): number {
-  return ctStrengthAt(id, seasonStartYear(g.season));
+  return ctStrengthIn(g, id, seasonStartYear(g.season));
 }
 
 // -----------------------------------------------------------------------------
@@ -121,13 +126,13 @@ function fieldFor(g: Game, st: ContinentsState, k: ContinentKey, year: number, s
   if (steerBonus(g) > 0 && steerId && !ids.includes(steerId) && ctClub(steerId) && ctClubActive(ctClub(steerId)!.club, year)) {
     const cc = ctClub(steerId)!.cc;
     const same = ids.filter((id) => ctClub(id)?.cc === cc);
-    const out = (same.length ? same : ids).reduce<string | null>((m, id) => (!m || ctStrengthAt(id, year) < ctStrengthAt(m, year) ? id : m), null);
+    const out = (same.length ? same : ids).reduce<string | null>((m, id) => (!m || ctStrengthIn(g, id, year) < ctStrengthIn(g, m, year) ? id : m), null);
     if (out && ids.length >= size) ids.splice(ids.indexOf(out), 1);
     ids.push(steerId);
   }
   // Je Land der Meister zuerst, dann nach Stärke auffüllen.
   const champs = new Set(countries.map((c) => nationalRanking(g, c.cc, year - 1)[0]).filter(Boolean));
-  ids.sort((a, b) => Number(champs.has(b)) - Number(champs.has(a)) || ctStrengthAt(b, year) - ctStrengthAt(a, year));
+  ids.sort((a, b) => Number(champs.has(b)) - Number(champs.has(a)) || ctStrengthIn(g, b, year) - ctStrengthIn(g, a, year));
   return ids.slice(0, size);
 }
 
@@ -148,7 +153,7 @@ function playCup(g: Game, st: ContinentsState, k: ContinentKey, year: number): v
   for (let i = byes; i < t.length; i++) slots.push(i);
   const steer = CONTINENTS[k].winners[year];
   const bonus = steerBonus(g);
-  const str = (i: number) => ctStrengthAt(t[i], year) + (t[i] === steer ? bonus : 0);
+  const str = (i: number) => ctStrengthIn(g, t[i], year) + (t[i] === steer ? bonus : 0);
   const rounds: string[] = [];
   let cur = slots;
   let finalScore = '';

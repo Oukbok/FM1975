@@ -104,10 +104,10 @@ export const INVESTORS: InvestorDef[] = [
  * Alter. `n` = erwartete Zugänge über Stärke 80 je Sommer und Kaufkraftpunkt über 0,6.
  */
 export const OVERSEAS_MARKET: Record<string, { age: [number, number]; n: number }> = {
-  USA: { age: [29, 35], n: 1.5 },
+  USA: { age: [29, 35], n: 2.0 },
   Japan: { age: [28, 34], n: 1.2 },
-  China: { age: [24, 31], n: 1.6 },
-  'Saudi-Arabien': { age: [26, 34], n: 2.4 },
+  China: { age: [24, 31], n: 3.0 },
+  'Saudi-Arabien': { age: [26, 34], n: 4.0 },
   Brasilien: { age: [28, 33], n: 0.6 },
   Argentinien: { age: [29, 33], n: 0.3 },
   Mexiko: { age: [27, 33], n: 0.6 },
