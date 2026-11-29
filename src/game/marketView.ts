@@ -9,11 +9,9 @@ import type { Player } from '../types';
 import { potentialToStars } from '../types';
 import { positionGroup } from '../engine/positions';
 import type { Game } from './state';
-import { estimate, knowCtx, knowledge, poolRows, type Estimate, type PoolRow } from './playerPool';
+import { knowCtx, poolRows, type Estimate, type PoolRow } from './playerPool';
+import { isOwn, knowledgeOfRow, rowForPlayer, starSpan, viewOfRow } from './knowledge';
 import { wageForOverall } from '../engine/economy';
-import { marketValueFor } from '../engine/clubEconomy';
-import { isForeignId } from '../engine/world';
-import { worldClubs } from './worldPool';
 import { scoutReport } from './scoutingGame';
 
 export interface StarRange { lo: number; hi: number }
@@ -86,11 +84,13 @@ export function marketInfoRows(g: Game, rows: PoolRow[]): Map<string, MarketInfo
   const out = new Map<string, MarketInfo>();
   for (const r of rows) {
     const p = r.player;
-    const k = p?.clubId === g.managedClubId ? 1 : knowledge(ctx, r);
-    const est = estimate(r, k);
+    // Ein Wissenssystem (game/knowledge.ts): dieselbe Kenntnis und Spanne wie Profil, Infokarte, Kader.
+    const k = p && isOwn(g, p) ? 1 : knowledgeOfRow(ctx, r);
+    const est = viewOfRow(r, k);
     const u = 1 - k;
     const ability = { lo: starsOf(est.ovLo), hi: starsOf(est.ovHi) };
-    const potential = { lo: clamp(q4(est.stLo), 0.5, 5), hi: clamp(q4(est.stHi), 0.5, 5) };
+    const [potLo, potHi] = starSpan(est);
+    const potential = { lo: potLo, hi: potHi };
     const v = est.value;
     const vs = u * 0.45;
     const value: [number, number] = vs < 0.04 ? [v, v] : [v * (1 - vs), v * (1 + vs)];
@@ -115,18 +115,9 @@ export function marketInfoRows(g: Game, rows: PoolRow[]): Map<string, MarketInfo
   return out;
 }
 
-/** Zeilen des Spielerpools zu vollen Spielern (Transfermarkt, Beobachtung). */
+/** Zeilen des Spielerpools zu vollen Spielern (Transfermarkt, Beobachtung); außerhalb des Pools wie game/knowledge.ts. */
 export function rowsFor(g: Game, list: Player[]): PoolRow[] {
-  const byId = new Map<string, PoolRow>();
-  for (const r of poolRows(g).rows) byId.set(r.id, r);
-  const world = worldClubs(g);
-  const year = Number(g.calendar.currentDate.slice(0, 4));
-  // Nicht im Pool (z. B. alte Europapokal-Kader `w_*`): Land/Liga aus den Weltvereinen, Marktwert frisch berechnet.
-  return list.map((p) => byId.get(p.id) ?? ({
-    id: p.id, kind: 'pro', name: p.fullName, clubId: p.clubId, country: world.get(p.clubId)?.country ?? 'Deutschland', level: world.get(p.clubId)?.level ?? 1, nat: p.nationality, face: p.face, age: p.age,
-    born: Number(p.dateOfBirth.slice(0, 4)), pos: p.naturalPosition, ov: p.overall, pot: p.development?.potentialAbility ?? p.overall, value: isForeignId(p.clubId) ? marketValueFor(p, year) : p.contract.transferValue,
-    youth: false, foot: p.preferredFoot, height: p.height, contractEnd: p.contract.expiryDate, player: p,
-  } as unknown as PoolRow));
+  return list.map((p) => rowForPlayer(g, p));
 }
 
 /** Kurzform der Etiketten für die Info-Spalte. */

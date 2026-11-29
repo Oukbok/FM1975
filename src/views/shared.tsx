@@ -1,14 +1,14 @@
 // Gemeinsame, rein darstellende Helfer für die Seiten (keine Spiellogik).
 import { LeaderName } from '../components/player/LeaderMark';
 import { PlayerLink } from '../components/playerMenu/PlayerLink';
-import { ClubLink } from '../components/club/ClubLink';
+import { ClubLink, useClubProfile } from '../components/club/ClubLink';
 import FaceThumb from '../components/FaceThumb';
 import { PlayerInfoButton } from '../components/playerCard/PlayerCardFloat';
 import ClubCrest from '../components/ClubCrest';
 import { Game } from '../game/state';
 import { Match, Player, POSITION_GROUPS } from '../types';
 import { fmtDateShort, vColor } from '../ui/format';
-import { scoutRange, scoutRangeText } from '../engine/scouting';
+import { potentialSpan } from '../game/knowledge';
 import { currencyAt } from '../engine/economy';
 import PosBadge from '../components/PosBadge';
 import { StarRating } from '../components/StarRating';
@@ -84,18 +84,24 @@ export function monthsUntil(from: string, to: string): number {
 }
 
 /** Mitte der Scouting-Spanne (das wahre Potenzial ist verdeckt) – zum Sortieren. */
-export const scoutMid = (p: Player) => { const [a, b] = scoutRange(p); return (a + b) / 2; };
+export const scoutMid = (p: Player, g?: Game | null) => { const [a, b] = potentialSpan(g, p); return (a + b) / 2; };
 
 /** Scout-Einschätzung des Potenzials als Text-Spanne, z. B. „3,5–4,5 ★“. */
-export function ScoutStars({ p }: { p: Player }) {
+export function ScoutStars({ p, g }: { p: Player; g?: Game | null }) {
   // Wunsch Pascal: Potenzial überall als Sterne (gelb = sicher, weiß = möglich), nicht als Text.
-  const [lo, hi] = scoutRange(p);
+  const ctxGame = useClubProfile()?.game;
+  const [lo, hi] = potentialSpan(g ?? ctxGame, p);
   return <span className="dscout"><StarRating lo={lo} hi={hi} size={15} label="Potenzial" note="Einschätzung deiner Scouts." /></span>;
 }
 
-/** Scout-Einschätzung des Potenzials als Sterne wie im Transfermarkt (gelb = sicher, weiß = möglich) – für Spielertabellen. */
-export function ScoutStarBar({ p, size = 20 }: { p: Player; size?: number }) {
-  const [lo, hi] = scoutRange(p);
+/**
+ * Potenzial als Sterne wie im Transfermarkt (gelb = sicher, weiß = möglich) – für Spielertabellen.
+ * Spanne aus dem einen Wissenssystem (game/knowledge.ts `potentialSpan`): ohne `g` nimmt sie den
+ * laufenden Spielstand aus dem Vereinsprofil-Kontext, ohne Spielstand die gespeicherte Scout-Spanne.
+ */
+export function ScoutStarBar({ p, g, size = 20 }: { p: Player; g?: Game | null; size?: number }) {
+  const ctxGame = useClubProfile()?.game;
+  const [lo, hi] = potentialSpan(g ?? ctxGame, p);
   return <StarRating lo={lo} hi={hi} size={size} label="Potenzial" note="Einschätzung deiner Scouts." />;
 }
 

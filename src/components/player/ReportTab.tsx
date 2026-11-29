@@ -1,6 +1,7 @@
 // Reiter „Bericht“: Einschätzung von Trainerteam/Scout – aus den Werten abgeleitet, kein Zufall.
 import { Player, starsToPotential } from '../../types';
-import { scoutRange, scoutRangeText } from '../../engine/scouting';
+import { starRangeText } from '../../engine/scouting';
+import { potentialSpan } from '../../game/knowledge';
 import Icon from '../Icon';
 import { ATTR_DE, POS_DE, PLAYER_TYPE, Section, Line, strengthsWeaknesses } from './shared';
 import { useClubProfile } from '../club/ClubLink';
@@ -56,7 +57,7 @@ function role(p: Player, squad?: Player[]): string {
 export default function ReportTab({ p, squad }: { p: Player; squad?: Player[] }) {
   const g = useClubProfile()?.game;
   const { strengths, weaknesses } = strengthsWeaknesses(p);
-  const [lo, hi] = scoutRange(p);
+  const [lo, hi] = potentialSpan(g, p);
   const maxOvr = Math.round((starsToPotential(lo) + starsToPotential(hi)) / 2);
   const outlook = maxOvr - p.overall >= 8 ? 'Hat noch viel Luft nach oben – Geduld und Einsatzzeit lohnen sich.'
     : maxOvr - p.overall >= 3 ? 'Kann sich noch etwas steigern.'
@@ -77,7 +78,7 @@ export default function ReportTab({ p, squad }: { p: Player; squad?: Player[] })
         <div className="pp-list">
           <Line label="Rolle im Kader" value={role(p, squad)} strong />
           <Line label="Gesamtstärke" value={`${p.overall} (${level(p.overall)})`} />
-          <Line label="Potenzial (Scouts)" value={`${scoutRangeText(p)} · ${level(maxOvr)}`} />
+          <Line label="Potenzial (Scouts)" value={`${starRangeText(lo, hi)} · ${level(maxOvr)}`} />
           <Line label="Bester Fuß" value={p.preferredFoot === 'both' ? 'Beidfüßig – großer Vorteil' : p.preferredFoot === 'left' ? 'Links' : 'Rechts'} />
           <Line label="Erfahrung" value={level(p.attributes.experience)} />
         </div>

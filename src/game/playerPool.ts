@@ -10,7 +10,8 @@
 //   + Medien je Epoche (Fernsehen, Internet, Datenbanken: 1975 0 → heute +0,3, im
 //     Ausland voll, im Inland halb), + Ruhm (Stars sind überall bekannt),
 //   + direkte Duelle der letzten drei Jahre (je Spiel +0,07, höchstens +0,3),
-//   + Scouting-Abteilung (Qualität der Scouts), + laufende Verhandlung.
+//   + Scouting-Abteilung (Qualität der Scouts), + laufende Verhandlung (+0,15, je
+//     Gesprächsrunde mit dem Spieler +0,1, höchstens +0,2 dazu).
 //   Jugendliche: nur knapp die Hälfte. Scouting-Berichte heben den Wert (game/
 //   scoutingGame.ts) und veralten mit 0,12 je Jahr.
 //   + Software & Abos (game/scoutSoftware.ts, je Region/Ligaebene/Jugend) und
@@ -19,6 +20,7 @@
 // SCHÄTZUNG: Stärke, Potenzial und Marktwert als Spanne um einen fest verschobenen
 //   Mittelwert (Schätzfehler je Spieler aus der ID). Je besser bekannt, desto
 //   schmaler und genauer. Sortierung und Filter nutzen nur die Schätzung.
+// Einzige Zugangsschicht für die Oberfläche: game/knowledge.ts (`knowledgeOf`, `knowledgeView`).
 // =============================================================================
 import { playerLevel } from './state';
 import { landNation } from '../data/nationEras';
@@ -120,6 +122,16 @@ export function poolRows(g: Game): { rows: PoolRow[]; clubs: Map<string, WorldCl
   return cache;
 }
 
+// Zeilen nach ID (je Zwischenspeicher von poolRows einmal gebaut).
+const rowIndex = new WeakMap<PoolRow[], Map<string, PoolRow>>();
+/** Zeile des Spielerpools zu einer ID (undefined = nicht im Pool, z. B. vereinslos). */
+export function poolRowOf(g: Game, id: string): PoolRow | undefined {
+  const rows = poolRows(g).rows;
+  let m = rowIndex.get(rows);
+  if (!m) { m = new Map(rows.map((r) => [r.id, r])); rowIndex.set(rows, m); }
+  return m.get(id);
+}
+
 /** Treffen deines Vereins mit diesem Verein in den letzten drei Jahren. */
 function meetings(g: Game, clubId: string): number {
   const book = (g as Game & { clubRecords?: { h2hClub: string; h2h: Record<string, [string, string, string, number, number, number][]> } }).clubRecords;
@@ -134,14 +146,14 @@ export function mediaEra(year: number): number {
   return 0.3 * t;
 }
 
-export interface KnowCtx { g: Game; year: number; scout: number; home: string; leagueIds: Set<string>; meet: Map<string, number>; talks: Set<string>; soft: SoftItem[]; homeKey: string; areas: Map<string, number> }
+export interface KnowCtx { g: Game; year: number; scout: number; home: string; leagueIds: Set<string>; meet: Map<string, number>; talks: Map<string, number>; soft: SoftItem[]; homeKey: string; areas: Map<string, number> }
 
 export function knowCtx(g: Game): KnowCtx {
   const fx = staffEffectsOf(g);
   return {
     g, year: Number(g.calendar.currentDate.slice(0, 4)), scout: fx.scouting ?? 0, home: landNation(homeCountryKey(g), Number(g.calendar.currentDate.slice(0, 4)), homeNationality()) ?? homeNationality(),
     leagueIds: new Set((g.table?.rows ?? []).map((r) => r.clubId)), meet: new Map(),
-    talks: new Set((g.transferTalks ?? []).filter((t) => t.phase === 'club' || t.phase === 'player' || t.phase === 'agreed').map((t) => t.playerId)),
+    talks: new Map((g.transferTalks ?? []).filter((t) => t.phase === 'club' || t.phase === 'player' || t.phase === 'agreed').map((t) => [t.playerId, t.pRound ?? 0] as [string, number])),
     soft: softProfile(g), homeKey: homeCountryKey(g), areas: areaMap(g),
   };
 }
@@ -149,7 +161,7 @@ export function knowCtx(g: Game): KnowCtx {
 /** Bekanntheit 0..1 (1 = eigener Spieler). */
 export function knowledge(ctx: KnowCtx, r: PoolRow): number {
   const g = ctx.g;
-  if (r.clubId === g.managedClubId) return 1;
+  if (r.clubId === g.managedClubId || r.player?.loan?.fromClubId === g.managedClubId) return 1; // eigener (auch verliehener) Spieler
   const domestic = r.country === 'Deutschland';
   let k: number;
   if (ctx.leagueIds.has(r.clubId)) k = 0.5;
@@ -171,7 +183,8 @@ export function knowledge(ctx: KnowCtx, r: PoolRow): number {
   const sb = ctx.soft.length ? softBoostFor(ctx.soft, domestic ? 'heimat' : regionOfCountry(r.country, ctx.homeKey), r.level, r.youth) : 0;
   const ab = ctx.areas.get(r.country) ?? 0;
   if (sb > 0 || ab > 0) k += (1 - (1 - sb) * (1 - ab)) * (1 - k);
-  if (ctx.talks.has(r.id)) k += 0.15;
+  const talk = ctx.talks.get(r.id);
+  if (talk != null) k += 0.15 + Math.min(0.2, talk * 0.1);
   const rep = scoutReport(g, r.id);
   if (rep) k = Math.max(k, rep);
   return clamp(k, 0.03, 0.97);
@@ -213,13 +226,6 @@ export function estimate(r: PoolRow, k: number): Estimate {
     else { stLo = a; stHi = b; stMid = q2((a + b) / 2); }
   } else if (k < 0.999 && stLo === stHi) { stLo = clamp(st - 0.25, 0.5, 5); stHi = clamp(st + 0.25, 0.5, 5); }
   return { k, ov, ovLo: clamp(ov - half, 20, 99), ovHi: clamp(ov + half, 20, 99), st: stMid, stLo, stHi, value, exact: half <= 1 };
-}
-
-/** Schätzung für einen einzelnen Spieler (Verhandlung, Steckbrief); null = eigener/unbekannter Spieler. */
-export function estimateFor(g: Game, id: string): Estimate | null {
-  const r = poolRows(g).rows.find((x) => x.id === id);
-  if (!r || r.clubId === g.managedClubId) return null;
-  return estimate(r, knowledge(knowCtx(g), r));
 }
 
 /** Bekanntheit in Worten. */

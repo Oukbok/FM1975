@@ -78,6 +78,11 @@ export function scoutRange(p: Player): [number, number] {
 /** Text wie „3,5–4,5 ★“. */
 export function scoutRangeText(p: Player): string {
   const [a, b] = scoutRange(p);
+  return starRangeText(a, b);
+}
+
+/** Sterne-Spanne als Text, z. B. „3,5–4,5 ★“. */
+export function starRangeText(a: number, b: number): string {
   const f = (x: number) => x.toLocaleString('de-DE', { minimumFractionDigits: x % 1 ? 1 : 0, maximumFractionDigits: 2 });
   return a === b ? `${f(a)} ★` : `${f(a)}–${f(b)} ★`;
 }

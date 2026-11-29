@@ -16,7 +16,7 @@ import { openContractScreen } from '../../screens/contract/contractOpen';
 import { startTalk, talkBlocker } from '../../game/transferTalks';
 import { toggleLoanListed } from '../../game/loanMarket';
 import { startLoanTalk } from '../../game/loanTalks';
-import { estimateFor } from '../../game/playerPool';
+import { knowledgeView } from '../../game/knowledge';
 import { activeJob, cancelScouting, queueScouting, queuedJob, scoutSlots, scoutingOf } from '../../game/scoutingGame';
 import { PIDSEL_CLEAR } from '../../ui/useMultiSelect';
 import { DEFAULT_LIST_NAME, listOf, moveToList, unwatch } from '../../game/watchlist';
@@ -101,7 +101,7 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
   const p = menu ? playerOf(g, menu.pid) : undefined;
   // Weltspieler (game/worldPool.ts): kein volles Profil, nur Scouting/Verhandlung/Verein.
   const wp = menu && !p && menu.pid.startsWith('wp') ? worldEntry(g, menu.pid) : undefined;
-  const est = menu && (p || wp) ? estimateFor(g, menu.pid) : null;
+  const est = menu && (p || wp) && !(p && p.clubId === g.managedClubId) ? knowledgeView(g, p ?? menu.pid) : null;
   const ovText = est && !est.exact ? `${est.ovLo}–${est.ovHi}` : String(est?.ov ?? p?.overall ?? '');
   const mine = !!p && p.clubId === g.managedClubId;
   const club = p ? g.clubs[p.clubId] : undefined;

@@ -7,7 +7,7 @@ import PlayerAvatar from '../../components/PlayerAvatar';
 import PosBadge from '../../components/PosBadge';
 import { careerPhase, PHASE_LABEL, personaOf, personaTitle, TRAIT_LABEL, TRAITS, traitBand } from '../../engine/persona';
 import { scoutRangeText } from '../../engine/scouting';
-import { estimateFor } from '../../game/playerPool';
+import { KNOW, knowledgeView, potentialText } from '../../game/knowledge';
 import type { Game } from '../../game/state';
 import type { Player } from '../../types';
 import { fmtPrice, fmtWage } from '../../ui/format';
@@ -19,7 +19,7 @@ export function ContractPlayer({ g, p, knowledge, levers, compact }: { g: Game; 
   const club = g.clubs[p.clubId];
   const own = p.clubId === g.managedClubId;
   const pe = personaOf(p);
-  const est = own ? null : estimateFor(g, p.id);
+  const est = own ? null : knowledgeView(g, p);
   const traits = TRAITS.map((t) => [t, traitBand(pe[t], knowledge, `${p.id}|ct|${t}`)] as const)
     .sort((a, b) => (b[1].lo + b[1].hi) - (a[1].lo + a[1].hi)).slice(0, compact ? 2 : 3);
   const k = p.contract;
@@ -39,13 +39,13 @@ export function ContractPlayer({ g, p, knowledge, levers, compact }: { g: Game; 
         </div>
         <div className="vt-kpis">
           <div><b>{est && !est.exact ? `${est.ovLo}–${est.ovHi}` : p.overall}</b><span>Stärke</span></div>
-          <div><b>{est ? (est.stLo === est.stHi ? `${est.st} ★` : `${est.stLo}–${est.stHi} ★`).replace(/\./g, ',') : scoutRangeText(p)}</b><span>Potenzial</span></div>
+          <div><b>{est ? potentialText(est) : scoutRangeText(p)}</b><span>Potenzial</span></div>
           <div><b>{est && est.k < 0.8 ? `ca. ${fmtPrice(est.value)}` : fmtPrice(k.transferValue)}</b><span>Marktwert</span></div>
         </div>
         <h4 className="vt-h">Kräfteverhältnis</h4>
         <Balance levers={levers} me="Du" them={p.lastName} max={compact ? 4 : 6} />
         <h4 className="vt-h">Persönlichkeit</h4>
-        <Row k="Typ">{knowledge >= 0.35 ? personaTitle(pe) : 'noch unbekannt'}</Row>
+        <Row k="Typ">{knowledge >= KNOW.persona ? personaTitle(pe) : 'noch unbekannt'}</Row>
         <Row k="Karriere">{PHASE_LABEL[careerPhase(p)].split(' – ')[0]}</Row>
         {traits.map(([t, b]) => <Row key={t} k={TRAIT_LABEL[t]}>{b.text}</Row>)}
         <h4 className="vt-h">{own ? 'Bisheriger Vertrag' : `Vertrag bei ${club?.shortName ?? club?.name ?? '—'}`}</h4>

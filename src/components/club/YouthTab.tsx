@@ -18,7 +18,8 @@ import PosBadge from '../PosBadge';
 import { StarRating, KnowledgeBar } from '../StarRating';
 import { PlayerLink } from '../playerMenu/PlayerLink';
 import { NatFlag } from '../competition/CountryFlag';
-import { estimate, knowCtx, knowledge, knowWord, poolRows, type Estimate, type PoolRow } from '../../game/playerPool';
+import { knowCtx, knowWord, poolRows, type Estimate, type PoolRow } from '../../game/playerPool';
+import { knowledgeOfRow, starSpan, viewOfRow } from '../../game/knowledge';
 import { activeJob, jobProgress, jobTerms, queueScouting, queuedJob, scoutReport, scoutSlots } from '../../game/scoutingGame';
 import { scoutRange } from '../../engine/scouting';
 import { YOUTH_AGE_CLASS_LABEL, youthAgeClass, type YouthAgeClass } from '../../types';
@@ -54,10 +55,10 @@ export default function YouthTab({ g, d, onChange }: ClubTabProps & { onChange: 
   const rows: Row[] = useMemo(() => {
     const ctx = knowCtx(g);
     return clubYouthRows(g, d.clubId).map((r) => {
-      const k = own ? 1 : knowledge(ctx, r);
-      const e = estimate(r, k);
-      let stLo = e.stLo, stHi = e.stHi;
-      if (own && r.player) [stLo, stHi] = scoutRange(r.player);
+      const k = own ? 1 : knowledgeOfRow(ctx, r);
+      const e = viewOfRow(r, k);
+      // Eine Spanne wie überall (game/knowledge.ts); eigene Jugend: Spanne aus youthWeekly.
+      const [stLo, stHi] = own && r.player ? scoutRange(r.player) : starSpan(e);
       return { r, e, known: own || k >= KNOWN_MIN, own, cls: youthAgeClass(r.age), stLo, stHi };
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps

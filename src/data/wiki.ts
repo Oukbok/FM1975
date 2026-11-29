@@ -2992,7 +2992,11 @@ Wie gut dein Stab einen Spieler kennt, entscheidet, wie genau du seine Werte sie
 - **Stars** kennt jeder, vor allem in den ersten Ligen.
 - **Amateure, Jugendliche und kleine Auslandsligen** kennst du kaum.
 - **Fernsehen, Internet und Datenbanken** machen die Welt über die Jahrzehnte bekannter; 1975 weißt du über das Ausland fast nichts.
-- Gute **Scouting-Mitarbeiter** heben das Grundwissen über alle Spieler.
+- Gute **Scouting-Mitarbeiter** heben das Grundwissen über alle Spieler; **Software und Abos** sowie **Scouts im Ausland** füllen die Lücke je Region bzw. Land.
+- Ein **Scoutingbericht** macht einen Spieler fast genau bekannt; ein **laufendes Gespräch** und jede Gesprächsrunde mit dem Spieler verraten etwas mehr.
+- **Eigene Spieler** (auch verliehene) kennst du ganz – nur ihr Potenzial bleibt eine Einschätzung von Scouts und Trainerteam, bis sie drei volle Saisons bei dir sind.
+
+Es gibt nur **eine** Kenntnis je Spieler: Transfermarkt, Spielerpool, Beobachtung, Spielerinfo, Profil, Infokarte, Vereinskader, Rechtsklick-Menü und Verhandlungstisch zeigen dieselben Spannen. Ab einer Kenntnis von etwa einem Drittel kennst du den Charakter-Typ, ab knapp der Hälfte grob die Charakterwerte, ab gut der Hälfte Wünsche und Haltung beim Wechsel. Verdeckte Werte (z. B. Entwicklungstempo) bleiben bei fremden Spielern vage – die sieht erst dein Trainerteam.
 
 ## Scouting
 Im Steckbrief schickst du einen Scout los. Er braucht im Inland etwa 10 Tage, im Ausland drei bis vier Wochen (mit internationalem Scout weniger), bei Jugendlichen länger, und kostet Reisegeld. Danach ist der Spieler fast genau bekannt. Jeder Scouting-Mitarbeiter übernimmt einen weiteren Auftrag gleichzeitig. Sind alle Scouts unterwegs, wird der Spieler **vorgemerkt** (bis zu 40): Der nächste freie Scout fährt los, das Reisegeld wird erst dann gebucht. Die Warteschlange siehst du unter Transfermarkt › Scouting. Jugendspieler anderer Vereine scoutest du auch direkt im **Vereinsprofil** (Reiter **Jugend**). Berichte veralten mit den Jahren – Spieler verändern sich.

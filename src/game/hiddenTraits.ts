@@ -15,7 +15,7 @@ import type { Player } from '../types';
 import type { Game } from './state';
 import { hash01 } from '../engine/transferMarket';
 import { yearsAtClub } from './playerWishesGame';
-import { scoutKnowledge } from './transferTalks';
+import { knowledgeOf } from './knowledge';
 import { staffEffectsOf } from './staffGame';
 
 import { HIDDEN_LABEL, HIDDEN_WORDS, type HiddenTrait } from '../data/hiddenTraitWords';
@@ -36,9 +36,12 @@ function trueValue(p: Player, t: HiddenTrait): number {
 /**
  * Wie gut kennt dein Verein diesen Spieler (0–1)?
  * Eigene Spieler: 0,25 + 0,3 je Jahr im Verein (+ Scouting), höchstens 0,95.
- * Fremde: Scouting-Kenntnis × 0,8 (+ bis 0,15 für lange Karrieren), höchstens 0,7.
+ * Fremde: Kenntnis (game/knowledge.ts) × 0,45 (+ bis 0,15 für lange Karrieren), höchstens 0,7.
  * Ohne Spielstand (z. B. Vorschau): 0,3.
  */
+/** Anteil der allgemeinen Kenntnis, der für verdeckte Werte fremder Spieler zählt. */
+const HIDDEN_SHARE = 0.45;
+
 export function hiddenKnowledge(g: Game | undefined, p: Player): number {
   if (!g) return 0.3;
   const scouting = staffEffectsOf(g).scouting ?? 0;
@@ -46,7 +49,9 @@ export function hiddenKnowledge(g: Game | undefined, p: Player): number {
     return clamp(0.25 + yearsAtClub(p, g.calendar.currentDate) * 0.3 + scouting * 1.5, 0, 0.95);
   }
   const career = Math.min(0.15, (p.careerStats?.appearances ?? 0) / 1500);
-  return clamp(scoutKnowledge(g, p) * 0.8 + career, 0, 0.7);
+  // Verdeckte Werte sieht man nur im Training: von der allgemeinen Kenntnis zählt knapp die
+  // Hälfte (Ligaspieler ≈ 0,27 wie früher, Scouting-Bericht ≈ 0,38).
+  return clamp(knowledgeOf(g, p) * HIDDEN_SHARE + career, 0, 0.7);
 }
 
 export interface HiddenEstimate {

@@ -137,7 +137,7 @@ export const INFO_TEXTS = {
   },
   potenzial: {
     title: 'Potenzial (Scout-Sterne)',
-    text: 'Einschätzung, wie gut der Spieler einmal werden kann – als Spanne in Sternen (bis 5). Fremde Spieler schätzen deine Scouts (Scouting-Stab, Datenzentrum), ältere sind leichter einzuschätzen; danebenliegen können sie trotzdem. Deinen eigenen Kader kennt auch dein Trainerteam: Jede volle Saison im Verein (Jahre in deiner Jugend zählen mit) macht die Spanne schmaler, nach drei Saisons ist sein Potenzial genau bekannt.',
+    text: 'Einschätzung, wie gut der Spieler einmal werden kann – als Spanne in Sternen (bis 5). Fremde Spieler schätzen deine Scouts (Scouting-Stab, Datenzentrum), ältere sind leichter einzuschätzen; danebenliegen können sie trotzdem. Wie eng die Spanne ist, hängt von der Kenntnis ab – überall dieselbe Spanne wie im Transfermarkt. Deinen eigenen Kader kennt auch dein Trainerteam: Jede volle Saison im Verein (Jahre in deiner Jugend zählen mit) macht die Spanne schmaler, nach drei Saisons ist sein Potenzial genau bekannt.',
     wiki: 'youth-potential',
   },
   eignung: {
@@ -1157,7 +1157,7 @@ export const INFO_TEXTS = {
   },
   bekanntheit: {
     title: 'Bekanntheit',
-    text: 'Wie gut dein Stab den Spieler kennt. Spieler deiner Liga, Gegner aus häufigen Duellen und Stars kennst du gut, Amateure, Jugendliche und kleine Auslandsligen kaum. Fernsehen, Internet und Datenbanken machen die Welt über die Jahrzehnte bekannter.',
+    text: 'Wie gut dein Stab den Spieler kennt – eine Zahl für das ganze Spiel: Transfermarkt, Spielerpool, Profil, Infokarte, Vereinskader und Verhandlung zeigen dieselben Spannen. Spieler deiner Liga, Gegner aus häufigen Duellen und Stars kennst du gut, Amateure, Jugendliche und kleine Auslandsligen kaum. Fernsehen, Internet, Datenbanken, Scouts, Software, Scouts im Ausland, Scoutingberichte und laufende Gespräche machen dich klüger. Deine eigenen Spieler kennst du ganz.',
     wiki: 'transfer-pool',
   },
   verhandlungen: {

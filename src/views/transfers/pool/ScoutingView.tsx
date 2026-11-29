@@ -8,7 +8,8 @@ import { ClubLink } from '../../../components/club/ClubLink';
 import { useMemo, useState } from 'react';
 import PosBadge from '../../../components/PosBadge';
 import { NatFlag } from '../../../components/competition/CountryFlag';
-import { estimate, knowCtx, knowledge, poolRows, type Estimate, type PoolRow } from '../../../game/playerPool';
+import { knowCtx, poolRows, type Estimate, type PoolRow } from '../../../game/playerPool';
+import { knowledgeOfRow, viewOfRow } from '../../../game/knowledge';
 import { busySlots, cancelScouting, jobProgress, jobTerms, scoutSlots, scoutingOf } from '../../../game/scoutingGame';
 import { SubTabsPage, useSubTab } from '../../../ui/SubTabs';
 import { SoftwareTab } from './SoftwareTab';
@@ -44,7 +45,7 @@ function JobsTab({ g, onChange }: { g: Game; onChange: () => void }) {
   const { rows, clubs } = poolRows(g);
   const byId = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows]);
   const ctx = knowCtx(g);
-  const est = (r: PoolRow): Estimate => estimate(r, knowledge(ctx, r));
+  const est = (r: PoolRow): Estimate => viewOfRow(r, knowledgeOfRow(ctx, r));
   const reports = Object.entries(s.reports).sort((a, b) => b[1].date.localeCompare(a[1].date))
     .map(([id, rep]) => ({ id, rep, r: byId.get(id) })).filter((x): x is { id: string; rep: typeof x.rep; r: PoolRow } => !!x.r);
   const slots = scoutSlots(g);

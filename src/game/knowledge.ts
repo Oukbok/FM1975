@@ -1,0 +1,123 @@
+// =============================================================================
+// WISSENSSYSTEM (Wunsch Pascal: „ein einziges Wissenssystem“)
+// -----------------------------------------------------------------------------
+// Wie gut kennt dein Verein einen Spieler – und welche Spannen sieht man deshalb?
+// EINE Quelle für jede Anzeige (Kader, Profil, Infokarte, Transfermarkt, Spielerpool,
+// Spielerinfo-Box, Beobachtung, Rechtsklick-Menü, Verhandlung, Jugend fremder Vereine):
+//
+//   knowledgeOf(g, p)   Kenntnis 0..1
+//     eigener (auch verliehener) Spieler = 1
+//     fremde Spieler = Regeln aus game/playerPool.ts `knowledge` (Liga, Medien je Epoche,
+//       Ruhm, Duelle der letzten drei Jahre, Scouting-Stab, Software/Abos, Scouts im
+//       Ausland, laufende Verhandlung + Gesprächsrunden, Scouting-Bericht)
+//   knowledgeView(g, p) Spannen für Stärke, Potenzial (Sterne) und Marktwert
+//     = playerPool `estimate(zeile, k)` mit festem Schätzfehler je Spieler-ID;
+//     Potenzial eigener Spieler = Spanne aus game/potentialKnowledge.ts (Scouts/Trainer-
+//     team + Jahre im Verein, nach drei vollen Saisons genau); fremde volle Spieler =
+//     gespeicherte Scout-Spanne (engine/scouting.ts), ab Kenntnis 0,75 auf ±0,25 verengt.
+//   potentialSpan(g, p) nur die Sterne-Spanne (Viertelsterne) – dieselbe wie im Transfermarkt.
+//
+// Schwellen (alle auf derselben Kenntnis): Charakter-Typ ab 0,35, Charakterwerte grob ab
+// 0,45 / genau ab 0,9 (game/characterView.ts), Wünsche/Haltung ab 0,55.
+// Nur Anzeige: Engine und KI lesen weder Kenntnis noch Spannen (die gespeicherten
+// Scout-Spannen schreibt weiterhin engine/scouting.ts bzw. game/potentialKnowledge.ts).
+// =============================================================================
+import type { Player } from '../types';
+import type { Game } from './state';
+import { estimate, knowCtx, knowledge, poolRowOf, type Estimate, type KnowCtx, type PoolRow } from './playerPool';
+import { scoutRange, starRangeText } from '../engine/scouting';
+import { isForeignId } from '../engine/world';
+import { marketValueFor } from '../engine/clubEconomy';
+import { worldClubs } from './worldPool';
+
+/** Schwellen der Kenntnis (eine Skala für alles). */
+export const KNOW = {
+  /** Charakter-Typ (Persönlichkeit) im Profil und auf der Infokarte. */
+  persona: 0.35,
+  /** Charakterwerte grob (= „bekannt“). */
+  rough: 0.45,
+  /** Wünsche, Haltung und Gründe in der Verhandlung. */
+  wishes: 0.55,
+  /** genau bekannt */
+  exact: 0.9,
+} as const;
+
+export type { Estimate, KnowCtx };
+
+/** Gehört der Spieler zu deinem Verein (verliehene zählen mit)? */
+export function isOwn(g: Game, p: Player): boolean {
+  return p.clubId === g.managedClubId || p.loan?.fromClubId === g.managedClubId;
+}
+
+/** Zeile für einen vollen Spieler außerhalb des Pools (vereinslos, alte Europapokal-Kader `w_*`). */
+export function rowForPlayer(g: Game, p: Player): PoolRow {
+  const r = poolRowOf(g, p.id);
+  if (r) return r;
+  const wc = worldClubs(g).get(p.clubId);
+  const year = Number(g.calendar.currentDate.slice(0, 4));
+  return {
+    id: p.id, kind: 'pro', name: p.fullName, clubId: p.clubId, country: wc?.country ?? 'Deutschland', level: wc?.level ?? 1, nat: p.nationality, face: p.face ?? '', age: p.age,
+    born: Number(p.dateOfBirth?.slice(0, 4)) || year - p.age, pos: p.naturalPosition, ov: p.overall, pot: p.development?.potentialAbility ?? p.overall,
+    value: isForeignId(p.clubId) ? marketValueFor(p, year) : p.contract?.transferValue ?? 0,
+    youth: false, foot: p.preferredFoot, height: p.height, contractEnd: p.contract?.expiryDate, player: p,
+  };
+}
+
+const rowOf = (g: Game, who: Player | string): PoolRow | undefined => (typeof who === 'string' ? (poolRowOf(g, who) ?? (g.players[who] ? rowForPlayer(g, g.players[who]) : undefined)) : rowForPlayer(g, who));
+
+/** Kenntnis einer Pool-Zeile (für Listen mit einem gemeinsamen `knowCtx`). */
+export function knowledgeOfRow(ctx: KnowCtx, r: PoolRow): number {
+  return knowledge(ctx, r);
+}
+
+/** Kenntnis 0..1 deines Vereins über einen Spieler (Spieler oder ID, auch Weltspieler). */
+export function knowledgeOf(g: Game, who: Player | string, ctx?: KnowCtx): number {
+  if (typeof who !== 'string' && isOwn(g, who)) return 1;
+  const r = rowOf(g, who);
+  if (!r) return 0.03;
+  return knowledge(ctx ?? knowCtx(g), r);
+}
+
+/** Spannen (Stärke, Potenzial, Marktwert) einer Pool-Zeile bei Kenntnis k. */
+export function viewOfRow(r: PoolRow, k: number): Estimate {
+  return estimate(r, k);
+}
+
+/** Kenntnis + Spannen für einen Spieler (null = weder im Pool noch als voller Spieler bekannt). */
+export function knowledgeView(g: Game, who: Player | string, ctx?: KnowCtx): Estimate | null {
+  const r = rowOf(g, who);
+  if (!r) return null;
+  // Weltspieler bleiben Weltspieler-Zeilen (auch wenn für eine Verhandlung ein voller Spieler angelegt
+  // ist) – so zeigt jede Seite dieselbe Spanne wie der Spielerpool.
+  const p = typeof who === 'string' ? r.player : who;
+  const k = p && isOwn(g, p) ? 1 : knowledge(ctx ?? knowCtx(g), r);
+  return estimate(r, k);
+}
+
+const q4 = (x: number) => Math.round(x * 4) / 4;
+/** Sterne-Spanne in Viertelsternen (wie die Sterne im Transfermarkt). */
+export function starSpan(e: Pick<Estimate, 'stLo' | 'stHi'>): [number, number] {
+  const c = (x: number) => Math.max(0.5, Math.min(5, q4(x)));
+  return [c(e.stLo), c(e.stHi)];
+}
+
+/** Potenzial einer Schätzung als Text („3,5–4,5 ★“), gerundet wie die Sterne. */
+export function potentialText(e: Pick<Estimate, 'stLo' | 'stHi'>): string {
+  const [a, b] = starSpan(e);
+  return starRangeText(a, b);
+}
+
+/**
+ * Potenzial-Spanne, die überall angezeigt wird. Ohne Spielstand (Editor, Vorschau) die
+ * gespeicherte Scout-Spanne; eigener Spieler = Spanne aus potentialKnowledge.ts.
+ */
+export function potentialSpan(g: Game | undefined | null, p: Player): [number, number] {
+  if (!g || isOwn(g, p) || !p.clubId) return scoutRange(p);
+  const e = knowledgeView(g, p);
+  return e ? starSpan(e) : scoutRange(p);
+}
+
+/** Kennt man den Charakter-Typ (Profil, Infokarte)? */
+export function personaKnown(g: Game | undefined | null, p: Player): boolean {
+  return !!g && (isOwn(g, p) || knowledgeOf(g, p) >= KNOW.persona);
+}

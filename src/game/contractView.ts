@@ -22,6 +22,7 @@ import { termsOfContract } from './contractClausesGame';
 import { agentLabel, NegResult, renewalState, submitRenewal } from './contractTalk';
 import { trustOf } from './promises';
 import { Game } from './state';
+import { KNOW } from './knowledge';
 import { scoutKnowledge, sellerOf, stanceFor, TransferTalk } from './transferTalks';
 
 export type LogWho = 'du' | 'spieler' | 'berater' | 'info' | 'verein';
@@ -162,7 +163,7 @@ export function transferViewOf(g: Game, talkId: string): NegView | null {
     d, ctx, ask, start, patience: Math.max(0, t.pPatience), startPatience: 100, round: t.pRound, maxRounds: MAX_ROUNDS,
     log: t.log.map((l) => ({ d: l.date, who: l.who as LogWho, text: l.text })), agent: agentLabel(year),
     context: `Wechsel von ${seller?.name ?? 'seinem Verein'}${t.freeAgent ? ' (ablösefrei)' : ''}`,
-    known: t.pRound >= 1 || scoutKnowledge(g, p) >= 0.55,
+    known: t.pRound >= 1 || scoutKnowledge(g, p) >= KNOW.wishes,
     ...position(d, ctx, ask, undefined, t.pHist?.map(([o, a]) => [o, a] as [number, number]), interestBoost(st.interest), scoutKnowledge(g, p), t.id),
     deal: t.terms ? termsFromOffer(t.terms) : null, endNote: t.endNote, levers: transferLevers(st, scoutKnowledge(g, p), ctx.agent, year),
   };

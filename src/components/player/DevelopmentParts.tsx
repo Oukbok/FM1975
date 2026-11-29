@@ -1,6 +1,6 @@
 // Bausteine „Entwicklung“ im Reiter Statistiken: Potenzial, Attribut-Veränderungen, Bewertungen mit Gründen
 import { Player, starsToPotential } from '../../types';
-import { scoutRange, scoutRangeText } from '../../engine/scouting';
+import { potentialSpan } from '../../game/knowledge';
 import { utcDate, Section, Line, ATTR_DE, AttrKey } from './shared';
 import { ScoutStarBar } from '../../views/shared';
 import { useClubProfile } from '../club/ClubLink';
@@ -66,16 +66,17 @@ export function RatingHistory({ p }: { p: Player }) {
 
 /** Potenzial (Scout-Spanne), Spielraum, letzte Bewertung, Entwicklungstempo, Karrierephase. */
 export function PotentialBox({ p }: { p: Player }) {
-  const tempo = hiddenFor(useClubProfile()?.game, p, 'tempo');
-  // Nur die Scout-Einschätzung ist sichtbar – das wahre Potenzial bleibt verdeckt.
-  const [lo, hi] = scoutRange(p);
+  const g = useClubProfile()?.game;
+  const tempo = hiddenFor(g, p, 'tempo');
+  // Nur die Einschätzung ist sichtbar (game/knowledge.ts) – das wahre Potenzial bleibt verdeckt.
+  const [lo, hi] = potentialSpan(g, p);
   const minOvr = starsToPotential(lo), maxOvr = starsToPotential(hi);
   const growth = Math.round((minOvr + maxOvr) / 2) - p.overall;
   const phase = careerPhase(p.age);
   const last = p.development.lastRatingChange;
   return (
     <Section title="Potenzial">
-      <div className="pp-stars"><ScoutStarBar p={p} size={22} /></div>
+      <div className="pp-stars"><ScoutStarBar p={p} g={g} size={22} /></div>
       <div className="pp-growth-track"><div className="pp-growth-fill" style={{ width: `${maxOvr > 0 ? Math.min(100, (p.overall / maxOvr) * 100) : 100}%` }} /></div>
       <div className="pp-list mt8">
         <Line label="Aktuelle Stärke" value={p.overall} strong />

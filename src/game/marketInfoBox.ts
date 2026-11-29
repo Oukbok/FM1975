@@ -13,7 +13,7 @@
 // =============================================================================
 import type { Player } from '../types';
 import type { Game } from './state';
-import { poolRows, type PoolRow } from './playerPool';
+import { poolRowOf, type PoolRow } from './playerPool';
 import { marketInfoRows, rowsFor, type MarketInfo, type Recommendation, type StarRange } from './marketView';
 import { characterViewOf, ROUGH_FROM, EXACT_FROM, type CharacterAccuracy } from './characterView';
 import { LEVEL_WORDS, levelOf } from '../data/characterWords';
@@ -156,7 +156,7 @@ export function shortBlock(reason: string): string {
 
 /** Daten der Spielerinfo-Box. `row`/`info` vom Aufrufer sparen das erneute Rechnen. */
 export function marketInfoFor(g: Game, id: string, row?: PoolRow, info?: MarketInfo): MarketInfoBox | null {
-  const r = row ?? poolRows(g).rows.find((x) => x.id === id) ?? (g.players[id] ? rowsFor(g, [g.players[id]])[0] : undefined);
+  const r = row ?? poolRowOf(g, id) ?? (g.players[id] ? rowsFor(g, [g.players[id]])[0] : undefined);
   if (!r) return null;
   const m = info ?? marketInfoRows(g, [r]).get(r.id);
   if (!m) return null;

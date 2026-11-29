@@ -100,15 +100,18 @@
 [data-fs] .msg-preview { font-size: 17.6px; }
 
 /* 05-wiki.css */
-[data-fs] .wiki-search { font-size: 17.6px; }
-[data-fs] .wiki-cat { font-size: 17.6px; }
-[data-fs] .wiki-h { font-size: 22px; }
-[data-fs] .wiki-h5 { font-size: 17.6px; }
-[data-fs] .wiki-p { font-size: 17.6px; }
-[data-fs] .wiki-ul li { font-size: 17.6px; }
-[data-fs] .wiki-table { font-size: 17.6px; }
-[data-fs] .wiki-code { font-size: 17.6px; }
-[data-fs] .wiki-inline-code { font-size: 17.6px; }
+[data-fs] .wk-cat-head { font-size: 17.6px; }
+[data-fs] .wk-cat-n { font-size: 17.6px; }
+[data-fs] .wk-art { font-size: 17.6px; }
+[data-fs] .wiki-h { font-size: 1.35em; }
+[data-fs] .wiki-h5 { font-size: 1.1em; }
+[data-fs] .wiki-p { font-size: 1em; }
+[data-fs] .wiki-ul li,
+[data-fs] .wiki-ol li { font-size: 1em; }
+[data-fs] .wiki-table { font-size: 0.94em; }
+[data-fs] .wiki-table th { font-size: 1em; }
+[data-fs] .wiki-code { font-size: 0.875em; }
+[data-fs] .wiki-inline-code { font-size: 0.875em; }
 
 /* 06-training.css */
 [data-fs] .week-summary .ws-item b { font-size: 19px; }
@@ -154,6 +157,8 @@
 [data-fs] .lu-sec-head td { font-size: 17.6px; }
 [data-fs] .lu-row-empty td { font-size: 17.6px; }
 [data-fs] .lu-pos { font-size: 17.6px; }
+[data-fs] .lu-fit-badge { font-size: 15px; }
+[data-fs] .lu-bslot > .lu-fit-badge { font-size: 14px; }
 [data-fs] .lu-live-pos { font-size: 17.6px; }
 [data-fs] .lu-card-top { font-size: 17.6px; }
 [data-fs] .lu-card-top .lu-cap { font-size: 14px; }
@@ -252,7 +257,10 @@
 
 /* 14-navigation.css */
 [data-fs] .tn-main-item { font-size: 17.6px; }
+[data-fs] .ah-name { font-size: 27px; }
 [data-fs] .tn-sub-item { font-size: 17.6px; }
+[data-fs] .ah-fact { font-size: 17.6px; }
+[data-fs] .ah-fact b { font-size: 17.6px; }
 [data-fs] .tn-date { font-size: 17.6px; }
 @media (max-width: 720px) {
   [data-fs] .tn-main-item { font-size: 15px; }
@@ -972,6 +980,7 @@
 /* 28-subtabs.css */
 [data-fs] .sub3-tabs .tab { font-size: 17.6px; }
 [data-fs] .sub3-n { font-size: 17.6px; }
+[data-fs] .sub3-page-n { font-size: 17.6px; }
 @media (max-width: 1500px) {
   [data-fs] .sub3-tabs .tab { font-size: 17.6px; }
 }
@@ -1010,6 +1019,34 @@
 [data-fs] .mk-filter-head b { font-size: 18px; }
 [data-fs] .mk-filter-body > label { font-size: 17.6px; }
 
+/* 28-marketinfo.css */
+[data-fs] .mib-status { font-size: 17.6px; }
+[data-fs] .mib-name { font-size: var(--mib-name, 42px); }
+[data-fs] .mib-name.long { font-size: var(--mib-name-l, 34px); }
+[data-fs] .mib-name.xlong { font-size: var(--mib-name-xl, 28px); }
+[data-fs] .mib-line { font-size: 18px; }
+[data-fs] .mib-rec-n { font-size: var(--mib-big, 46px); }
+[data-fs] .mib-rec-txt b { font-size: 20px; }
+[data-fs] .mib-rec-txt span { font-size: 17.6px; }
+[data-fs] .mib-key > span { font-size: 17.6px; }
+[data-fs] .mib-key-v { font-size: var(--mib-big, 42px); }
+[data-fs] .mib-h { font-size: 19px; }
+[data-fs] .mib-tile-l { font-size: 17.6px; }
+[data-fs] .mib-tile-w { font-size: 17.6px; }
+[data-fs] .mib-pt { font-size: 18px; }
+[data-fs] .mib-b { font-size: 21px; }
+[data-fs] .mib-kv { font-size: 18px; }
+[data-fs] .mib-small { font-size: 17.6px; }
+[data-fs] .mib-deal-t { font-size: 18px; }
+[data-fs] .mib-deal-s { font-size: 17.6px; }
+[data-fs] .mib-note { font-size: 17.6px; }
+
+/* 28-watchlists.css */
+[data-fs] .wl-name { font-size: 17.6px; }
+[data-fs] .wl-name small { font-size: 17.6px; }
+[data-fs] .wl-ask { font-size: 17.6px; }
+[data-fs] .wl-in { font-size: 17.6px; }
+
 /* 28-national.css */
 [data-fs] .nt-prow,
 [data-fs] .nt-arow { font-size: 17.6px; }
@@ -1042,12 +1079,10 @@
 [data-fs] .pv-mrow { font-size: 17.6px; }
 [data-fs] .pv-plan-k b { font-size: 17.6px; }
 [data-fs] .pv-step-btn { font-size: 18px; }
-[data-fs] .pv-plan-mini-row { font-size: 17.6px; }
 [data-fs] .pv-deltas { font-size: 17.6px; }
 [data-fs] .pv-choice-r { font-size: 17.6px; }
 [data-fs] .pv-vac { font-size: 17.6px; }
 [data-fs] .pv-toggle-row { font-size: 17.6px; }
-[data-fs] .pv-kidrow { font-size: 17.6px; }
 [data-fs] .pv-tree-card { font-size: 17.6px; }
 [data-fs] .pv-tree-mgr { font-size: 17.6px; }
 [data-fs] .pv-feedback { font-size: 17.6px; }
@@ -1158,6 +1193,12 @@
 [data-fs] .md-date { font-size: 17.6px; }
 [data-fs] .md-score b { font-size: 17.6px; }
 [data-fs] .md-score small { font-size: 17.6px; }
+[data-fs] .rgx-head { font-size: 17.6px; }
+[data-fs] .rgx-sub { font-size: 17.6px; }
+[data-fs] .rgx-win { font-size: 17.6px; }
+[data-fs] .rgx-note { font-size: 17.6px; }
+[data-fs] .rgx-stage { font-size: 17.6px; }
+[data-fs] .rgx-leg { font-size: 17.6px; }
 
 /* 28-worldcups.css */
 [data-fs] .wcx-team { font-size: 17.6px; }
@@ -1377,7 +1418,6 @@
 [data-fs] .yc-fest-title { font-size: 17.6px; }
 [data-fs] .yc-fest-banner .dnote { font-size: 17.6px; }
 [data-fs] .yc-fest-state { font-size: 17.6px; }
-[data-fs] .yc-team-row { font-size: 17.6px; }
 [data-fs] .yc-team-strip { font-size: 17.6px; }
 
 /* 28-euro2.css */
@@ -1433,11 +1473,11 @@
 [data-fs] .chw-rel { font-size: 17.6px; }
 
 /* 28-opponent.css */
-[data-fs] .opx-strip-tag { font-size: 26px; }
-[data-fs] .opx-strip-club { font-size: 20px; }
-[data-fs] .opx-strip-vs { font-size: 30px; }
-[data-fs] .opx-strip-info { font-size: 18px; }
-[data-fs] .opx-strip-none { font-size: 17.6px; }
+[data-fs] .opx-strip-tag { font-size: 32px; }
+[data-fs] .opx-strip-club { font-size: 32px; }
+[data-fs] .opx-strip-vs { font-size: 32px; }
+[data-fs] .opx-strip-info { font-size: 20px; }
+[data-fs] .opx-strip-none { font-size: 18px; }
 [data-fs] .opx-side b { font-size: 22px; }
 [data-fs] .opx-vs-mid { font-size: 24px; }
 [data-fs] .opx-where { font-size: 17.6px; }
@@ -1483,62 +1523,51 @@
 [data-fs] .mr-lu-toggle button { font-size: 17.6px; }
 
 /* 28-tactics.css */
-[data-fs] .tx-headr > .tx-form { font-size: 17.6px; }
-[data-fs] .txb-cap { font-size: 17.6px; }
-[data-fs] .txb-disc { font-size: 20.5px; }
-[data-fs] .txb-name { font-size: 17.6px; }
-[data-fs] .txb-role { font-size: 17.6px; }
-[data-fs] .txr-head b { font-size: 22px; }
-[data-fs] .txr-head i { font-size: 17.6px; }
-[data-fs] .txr-row { font-size: 19px; }
-[data-fs] .txr-tag { font-size: 17.6px; }
-[data-fs] .txr-text b { font-size: 17.6px; }
-[data-fs] .txr-text p { font-size: 18px; }
-[data-fs] .txi-h { font-size: 19px; }
-[data-fs] .txi-label { font-size: 20px; }
-[data-fs] .txi-step { font-size: 17.6px; }
-[data-fs] .txi-foot-h b { font-size: 22px; }
-[data-fs] .txi-foot-h span { font-size: 18px; }
-[data-fs] .txi-foot p { font-size: 18.5px; }
-[data-fs] .txi-foot p.txi-foot-note { font-size: 17.6px; }
-[data-fs] .txi-era { font-size: 18px; }
-[data-fs] .txp-new input { font-size: 19px; }
-[data-fs] .txp-hint { font-size: 17.6px; }
-[data-fs] .txp-load { font-size: 19px; }
-[data-fs] .txp-empty { font-size: 18px; }
-[data-fs] .txc-ring text { font-size: 38px; }
-[data-fs] .txc-sum > b { font-size: 26px; }
-[data-fs] .txc-sum > span { font-size: 17.6px; }
-[data-fs] .txc-bar { font-size: 17.6px; }
-[data-fs] .txc-foot p { font-size: 17.6px; }
-[data-fs] .txo-head b { font-size: 22px; }
-[data-fs] .txo-head span { font-size: 17.6px; }
-[data-fs] .txo-row { font-size: 18px; }
-[data-fs] .txo-row > i { font-size: 17.6px; }
-[data-fs] .txo-row.head > span { font-size: 17.6px; }
-[data-fs] .dbox .tx-form { font-size: 17.6px; }
-[data-fs] .txb-land .txb-cap { font-size: 17.6px; }
-[data-fs] .txb-land .txb-cap.sm { font-size: 17.6px; }
-[data-fs] .txb-land .txb-disc { font-size: 17.6px; }
-[data-fs] .txb-land .txb-name { font-size: 17.6px; }
-[data-fs] .txb-land .txb-role { font-size: 15.5px; }
-[data-fs] .txb-land .txr-head b { font-size: 17.6px; }
-[data-fs] .txb-land .txr-head i { font-size: 17.6px; }
-[data-fs] .txb-land .txr-row { font-size: 17.6px; }
-[data-fs] .txb-land .txr-tag { font-size: 17.6px; }
-[data-fs] .txb-land .txr-text b { font-size: 17.6px; }
-[data-fs] .txb-land .txr-text p { font-size: 17.6px; }
-[data-fs] .tx-instr-box .txi-h { font-size: 17.6px; }
-[data-fs] .tx-instr-box .txi-label { font-size: 17.6px; }
-[data-fs] .tx-instr-box .txi-step { font-size: 17.6px; }
-[data-fs] .tx-instr-box .txi-foot p { font-size: 17.6px; }
-[data-fs] .txh-trait i { font-size: 17.6px; }
-[data-fs] .txh-trait b { font-size: 17.6px; }
-[data-fs] .txh-tone { font-size: 17.6px; }
-[data-fs] .txh-area { font-size: 17.6px; }
-[data-fs] .txh-hint p { font-size: 17.6px; }
-[data-fs] .txh-who { font-size: 17.6px; }
-[data-fs] .txh-note { font-size: 17.6px; }
+[data-fs] .tax-head-k,
+[data-fs] .tax-head-s { font-size: 17.6px; }
+[data-fs] .tax-head-v { font-size: 24px; }
+[data-fs] .tax-sl-note { font-size: 17.6px; }
+[data-fs] .tax-pop-h { font-size: 22px; }
+[data-fs] .tax-pop-new input { font-size: 17.6px; }
+[data-fs] .tax-pop-hint { font-size: 17.6px; }
+[data-fs] .tax-pop-sec { font-size: 17.6px; }
+[data-fs] .tax-pop-pick > b { font-size: 17.6px; }
+[data-fs] .tax-pop-pick > span { font-size: 17.6px; }
+[data-fs] .tax-pop-empty { font-size: 17.6px; }
+[data-fs] .tax-box-h { font-size: 23px; }
+[data-fs] .tax-row-l { font-size: 17.6px; }
+[data-fs] .tax-opt { font-size: 17.6px; }
+[data-fs] .st-tip.tax-tip { font-size: 17.6px; }
+[data-fs] .st-tip.tax-tip > b { font-size: 17.6px; }
+[data-fs] .tax-phase-b { font-size: 25px; }
+[data-fs] .tax-focus-none { font-size: 17.6px; }
+[data-fs] .tax-fo > b { font-size: 17.6px; }
+[data-fs] .tax-fo-ov { font-size: 17.6px; }
+[data-fs] .tax-facts-sec { font-size: 17.6px; }
+[data-fs] .tax-tile-t { font-size: 17.6px; }
+[data-fs] .tax-tile-v { font-size: 32px; }
+[data-fs] .tax-tile-s { font-size: 17.6px; }
+[data-fs] .lu-card-sub { font-size: 17.6px; }
+[data-fs] .tax-lbl { font-size: 17.6px; }
+[data-fs] .tax-htag { font-size: 17.6px; }
+[data-fs] .tax-legend-h { font-size: 17.6px; }
+[data-fs] .tax-legend-r { font-size: 17.6px; }
+[data-fs] .tax-ph-top .lu-card-suit { font-size: 17.6px; }
+[data-fs] .tax-ph-fit { font-size: 17.6px; }
+[data-fs] .tax-ph-name { font-size: 32px; }
+[data-fs] .tax-tab { font-size: 17.6px; }
+[data-fs] .tax-sec { font-size: 21px; }
+[data-fs] .tax-hm-top > b { font-size: 17.6px; }
+[data-fs] .tax-hm-why { font-size: 17.6px; }
+[data-fs] .tax-hm-bar { font-size: 17.6px; }
+[data-fs] .tax-hm.dense .tax-hm-cols,
+[data-fs][data-ui] .tax-hm.mid .tax-hm-cols { font-size: 17.6px; }
+[data-fs] .tax-hm-note { font-size: 17.6px; }
+[data-fs] .tax-hm-none { font-size: 17.6px; }
+[data-fs][data-ui] .tax-phase-b { font-size: 23px; }
+[data-fs][data-ui] .tax-tile-v { font-size: 30px; }
+[data-fs][data-ui] .tax-ph-name { font-size: 29px; }
+[data-fs][data-ui] .tax-sec { font-size: 20px; }
 
 /* 28-staff.css */
 [data-fs] .sf-count { font-size: 17.6px; }
@@ -1626,6 +1655,8 @@
 [data-fs] .dtable { font-size: var(--rl-fs); }
 [data-fs] .dtable thead th { font-size: 17.6px; }
 [data-fs] .dtable td.rl-main { font-size: calc(var(--rl-fs) + 2px); }
+[data-fs] .dtable td.rl-main.rl-pts,
+[data-fs] .rl-main.rl-pts { font-size: inherit; }
 [data-fs] .rl-tie .cmp-res b { font-size: calc(var(--rl-fs) + 2px); }
 [data-fs] .rl-meta { font-size: calc(var(--rl-fs) - 3px); }
 [data-fs] .cmp-statlist .cmp-stat,
@@ -1635,9 +1666,8 @@
 [data-fs] .cmp-statlist .cmp-stat .cmp-val,
 [data-fs] .cmp-statbox .cmp-stat .cmp-val { font-size: 18px; }
 [data-fs] .gt-row { font-size: 17.6px; }
-[data-fs] .gt-pts { font-size: 19px; }
+[data-fs] .gt-pts { font-size: inherit; }
 [data-fs] .dxt-row td.dxt-pos { font-size: 18px; }
-[data-fs] .dxt-row td.dxt-pkt { font-size: 21px; }
 [data-fs] .lu-table { font-size: 17.6px; }
 [data-fs] .lu-strong { font-size: 17.6px; }
 [data-fs] .tt-table { font-size: 17.6px; }
@@ -1780,6 +1810,9 @@
 [data-fs] .pp2-tile-lbl { font-size: 15px; }
 [data-fs] .pp2-tile-big { font-size: 32px; }
 [data-fs] .pp2-tile-sub { font-size: 17.6px; }
+[data-fs] .chs-lbl { font-size: 17.6px; }
+[data-fs] .chs-word { font-size: 17.6px; }
+[data-fs] .chs-hint { font-size: 17.6px; }
 [data-fs] .pp3-axis { font-size: 15px; }
 [data-fs] .pp3-tip-d { font-size: 15.5px; }
 [data-fs] .pp3-tip-row { font-size: 17.6px; }
@@ -1795,26 +1828,42 @@
 [data-fs] .pp3-hon .dim { font-size: 17.6px; }
 [data-fs] .pp3-acttip { font-size: 17.6px; }
 [data-fs] .pp3-actnote { font-size: 17.6px; }
+[data-fs] .pp3-tip-age { font-size: 15.5px; }
+[data-fs] .pp3-away-lbl { font-size: 15px; }
+[data-fs] .pp3-evcard-head { font-size: 17.6px; }
+[data-fs] .pp3-evcard-head > b { font-size: 17.6px; }
+[data-fs] .pp3-evcard-head em { font-size: 15.5px; }
+[data-fs] .pp3-evcard-t { font-size: 17.6px; }
+[data-fs] .pp3-evcard-d { font-size: 17.6px; }
+[data-fs] .pp3-evcard-why li { font-size: 17.6px; }
+[data-fs] .pp3-evcard-foot { font-size: 15px; }
+[data-fs] .pp3-evcard.lift .pp3-evcard-head,
+[data-fs] .pp3-evcard.lift .pp3-evcard-t,
+[data-fs] .pp3-evcard.lift .pp3-evcard-d,
+[data-fs] .pp3-evcard.lift .pp3-evcard-why li { font-size: 17.6px; }
+[data-fs] .pp3-evcard.lift .pp3-evcard-head > b { font-size: 20px; }
+[data-fs] .pp3-evcard.lift .pp3-evcard-head em,
+[data-fs] .pp3-evcard.lift .pp3-evcard-foot { font-size: 17.6px; }
 
 /* 28-playercard.css */
 [data-fs] .pc-card { font-size: 17.6px; }
-[data-fs] .pc-sh { font-size: 15px; }
-[data-fs] .pc-name { font-size: 30px; }
+[data-fs] .pc-sh { font-size: 17.6px; }
+[data-fs] .pc-name { font-size: 34px; }
 [data-fs] .pc-posline { font-size: 17.6px; }
 [data-fs] .pc-meta { font-size: 17.6px; }
-[data-fs] .pc-tag { font-size: 15px; }
-[data-fs] .pc-ovr > span { font-size: 15px; }
-[data-fs] .pc-ovr > b { font-size: 36px; }
+[data-fs] .pc-tag { font-size: 17.6px; }
+[data-fs] .pc-ovr > span { font-size: 17.6px; }
+[data-fs] .pc-ovr > b { font-size: 40px; }
 [data-fs] .pc-arow { font-size: 17.6px; }
 [data-fs] .pc-arow > b { font-size: 17.6px; }
 [data-fs] .pc-attrs.gk .pc-arow { font-size: 17.6px; }
 [data-fs] .pc-side > .pc-fact { font-size: 17.6px; }
 [data-fs] .pc-posrow { font-size: 17.6px; }
 [data-fs] .pc-posrow > b { font-size: 17.6px; }
-[data-fs] .pc-posrow .psk-tag { font-size: 14px; }
-[data-fs] .pc-fk > span { font-size: 15px; }
+[data-fs] .pc-posrow .psk-tag { font-size: 15.5px; }
+[data-fs] .pc-fk > span { font-size: 17.6px; }
 [data-fs] .pc-fk > b { font-size: 17.6px; }
-[data-fs] .pc-sat { font-size: 20px; }
+[data-fs] .pc-sat { font-size: 22px; }
 
 /* 28-transfer3.css */
 [data-fs] .tw-title { font-size: 32px; }
@@ -1952,8 +2001,8 @@
 [data-fs] .tm-cs-score b { font-size: 44px; }
 [data-fs] .tm-cs-x { font-size: 28px; }
 [data-fs] .tm-cs-tabs > button { font-size: 19px; }
-[data-fs] .tm-cs-minute { font-size: 30px; }
-[data-fs] .tm-cs-reason { font-size: 17.6px; }
+[data-fs] .tm-cs-min { font-size: 22px; }
+[data-fs] .tm-cs-stop { font-size: 19px; }
 [data-fs] .tm-cs-lhead { font-size: 17.6px; }
 [data-fs] .tm-cs-lhead b { font-size: 22px; }
 [data-fs] .tm-cs-lhead .sel3,
@@ -2251,6 +2300,45 @@
 [data-fs] .lsv-md small { font-size: 17.6px; }
 [data-fs] .lsv-rep small { font-size: 17.6px; }
 [data-fs] .lsv-foot { font-size: 17.6px; }
+[data-fs] .lp-box-page .lp-season.past { font-size: 17.6px; }
+[data-fs] button.lp-reform { font-size: 17.6px; }
+[data-fs] .lp-archived { font-size: 17.6px; }
+[data-fs] .lp-stamp span { font-size: 54px; }
+[data-fs] .lp-stamp small { font-size: 17.6px; }
+[data-fs] .lp-mv { font-size: 17.6px; }
+[data-fs] .lp-boxes:has(> .lp-box:nth-child(4)) .lp-mv { font-size: 17.6px; }
+[data-fs] .lp-key { font-size: 17.6px; }
+[data-fs] .lp-cups-title { font-size: 22px; }
+[data-fs] .lp-cup-name { font-size: 19px; }
+[data-fs] .lp-cup-fmt { font-size: 17.6px; }
+[data-fs] .lp-cup-state { font-size: 17.6px; }
+[data-fs] .lp-cup-holder small { font-size: 17.6px; }
+[data-fs] .lp-cup-note { font-size: 17.6px; }
+[data-fs] .lp-coef-head { font-size: 17.6px; }
+[data-fs] .lp-coef-rank { font-size: 17.6px; }
+[data-fs] .lp-coef-rank b { font-size: 30px; }
+[data-fs] .lp-coef-sub { font-size: 17.6px; }
+[data-fs] .lp-slot { font-size: 17.6px; }
+[data-fs] .lp-slot b { font-size: 17.6px; }
+[data-fs] .lp-coef-note { font-size: 17.6px; }
+
+/* 28-coef.css */
+[data-fs] .cfx-row { font-size: 17.6px; }
+[data-fs] .cfx-head { font-size: 17.6px; }
+[data-fs] .cfx-head .cfx-live em { font-size: 14.5px; }
+[data-fs] .cfx-mv { font-size: 17.6px; }
+[data-fs] .cfx-land em { font-size: 15px; }
+[data-fs] .cfx-teams small { font-size: 17.6px; }
+[data-fs] .cfx-zones { font-size: 17.6px; }
+[data-fs] .cfx-ftitle { font-size: 17.6px; }
+[data-fs] .cfx-note { font-size: 17.6px; }
+[data-fs] .cfx-panel-head { font-size: 17.6px; }
+[data-fs] .cfx-prow { font-size: 17.6px; }
+[data-fs] .cfx-phead { font-size: 17.6px; }
+[data-fs] .cfx-st { font-size: 17.6px; }
+[data-fs] .cfx-psum { font-size: 17.6px; }
+[data-fs] .cfx-psum b { font-size: 17.6px; }
+[data-fs] .cfx-pnote { font-size: 17.6px; }
 
 /* 28-country.css */
 [data-fs] .cnx-sub2 { font-size: 17.6px; }
@@ -2273,6 +2361,11 @@
 [data-fs] .cnx-delta { font-size: 17.6px; }
 [data-fs] .cnx-holders td { font-size: 17.6px; }
 [data-fs] .cnx-pyr .lp-lock { font-size: 20px; }
+[data-fs] .cnx-coef-seasons small { font-size: 15.5px; }
+[data-fs] .cnx-coef-seasons b { font-size: 17.6px; }
+[data-fs] .cnx-slots { font-size: 17.6px; }
+[data-fs] .cnx-slots b { font-size: 17.6px; }
+[data-fs] .cnx-slots em { font-size: 17.6px; }
 
 /* 28-natjob.css */
 [data-fs] .hd-bar:has(.hd-switch) .hd-nav-item { font-size: 17.6px; }
@@ -2473,6 +2566,7 @@
 [data-fs] .pb-tip-games { font-size: 15.5px; }
 [data-fs] .pb-tip-note { font-size: 15.5px; }
 [data-fs] .dform i { font-size: 14.5px; }
+[data-fs] .dtable th .sdir { font-size: 0.8em; }
 
 /* 29-buttons.css */
 [data-fs] .b3,
@@ -2518,9 +2612,17 @@
 [data-fs] .ev-result { font-size: 17.6px; }
 [data-fs] .dz-ntable td.dz-ncol-cat { font-size: 17.6px; }
 
+/* 28-kits.css */
+[data-fs] .ce-foot-note { font-size: 17.6px; }
+[data-fs] .kt-sec { font-size: 17.6px; }
+[data-fs] .kt-lbl { font-size: 17.6px; }
+[data-fs] .kt-check { font-size: 17.6px; }
+[data-fs] .kt-val { font-size: 17.6px; }
+[data-fs] .kt-note { font-size: 17.6px; }
+[data-fs] .kt-modal-head b { font-size: 17.6px; }
+
 /* 31-dossier.css */
 [data-fs] .hd-nav-item { font-size: 17.6px; }
-[data-fs] .tn-sub-item { font-size: 17.6px; }
 [data-fs] .dbox > .dxh .dxh-title { font-size: 22px; }
 [data-fs] .dz-wt { font-size: 19px; }
 [data-fs] .dz-fn-title { font-size: 19px; }
@@ -2540,6 +2642,8 @@
 /* 33-compact.css */
 [data-fs][data-ui] .hd-nav-item { font-size: 17.6px; }
 [data-fs][data-ui="narrow"] .hd-nav-item { font-size: 17.6px; }
+[data-fs][data-ui] .ah-name { font-size: 25px; }
+[data-fs][data-ui="narrow"] .ah-name { font-size: 24px; }
 [data-fs][data-ui] .sf-kpi b { font-size: 26px; }
 [data-fs][data-ui] .sf-kpi span,
 [data-fs][data-ui] .sf-kpi i { font-size: 17.6px; }

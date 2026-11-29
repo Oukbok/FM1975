@@ -9,6 +9,7 @@ import { CLAUSE_FROM, stanceFrom } from '../../engine/transferMarket';
 import { isLeagueClub } from '../../engine/clubEconomy';
 import { homeRegionOf, rivalsOf, wishesFor, yearsAtClub } from '../../game/playerWishesGame';
 import { scoutKnowledge, talkFor } from '../../game/transferTalks';
+import { KNOW } from '../../game/knowledge';
 import { Player } from '../../types';
 import { fmtPrice, fmtWage } from '../../ui/format';
 import Icon from '../Icon';
@@ -31,7 +32,7 @@ export default function WishesTab({ p }: { p: Player }) {
   const talk = talkFor(g, p.id);
   const w = !mine && g.clubs[p.clubId] ? wishesFor(g, p, own, { freeAgent: !!talk?.freeAgent }) : null;
   const st = w ? stanceFrom(w.appeal, w.demand, w.promises) : null;
-  const known = mine || k >= 0.55 || (talk?.pRound ?? 0) >= 1;
+  const known = mine || k >= KNOW.wishes || (talk?.pRound ?? 0) >= 1;
   const promiseList = w?.promises ?? wishesFor(g, p, own).promises;
 
   // Eigene Spieler: Wie groß ist die Wechselgefahr? (reizvollster anderer Ligaverein)

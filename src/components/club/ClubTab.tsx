@@ -20,7 +20,7 @@ export default function ClubTab({ g, d, openPlayer }: ClubTabProps) {
     const age = sq.length ? sq.reduce((a, p) => a + p.age, 0) / sq.length : 0;
     const homeNat = sq.length ? [...sq.reduce((m, p) => m.set(p.nationality, (m.get(p.nationality) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1])[0][0] : '';
     const legion = sq.filter((p) => p.nationality !== homeNat).length;
-    const talents = [...sq].filter((p) => p.age <= 21).sort((a, b) => scoutMid(b) - scoutMid(a)).slice(0, 6);
+    const talents = [...sq].filter((p) => p.age <= 21).map((p) => [p, scoutMid(p, g)] as const).sort((a, b) => b[1] - a[1]).map(([p]) => p).slice(0, 6);
     return (
       <>
         <DashBox title="Kader & Markt" icon="dashVerein">
@@ -51,7 +51,7 @@ export default function ClubTab({ g, d, openPlayer }: ClubTabProps) {
   const st = c.stadium;
   const f = d.finance;
   const facilities = FACILITIES.filter((x) => x.key !== 'stadium' && facilityAvailable(x, year));
-  const youth = (c.youthPlayerIds ?? []).map((id) => g.youthPlayers[id] ?? g.players[id]).filter(Boolean).sort((a, b) => scoutMid(b) - scoutMid(a));
+  const youth = (c.youthPlayerIds ?? []).map((id) => g.youthPlayers[id] ?? g.players[id]).filter(Boolean).map((p) => [p, scoutMid(p, g)] as const).sort((a, b) => b[1] - a[1]).map(([p]) => p);
   const brand = c.brand;
 
   return (

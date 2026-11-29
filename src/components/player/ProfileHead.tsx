@@ -10,8 +10,7 @@ import ClubCrest from '../ClubCrest';
 import { ClubLink, useClubProfile } from '../club/ClubLink';
 import { ScoutStarBar } from '../../views/shared';
 import { personaOf, personaTitle } from '../../engine/persona';
-import { scoutKnowledge } from '../../game/transferTalks';
-import { characterViewOf } from '../../game/characterView';
+import { personaKnown } from '../../game/knowledge';
 import { POSITION_NAMES_DE } from '../../engine/positions';
 import { vColor } from '../../ui/format';
 import { InfoTip } from '../../ui/InfoTip';
@@ -35,7 +34,7 @@ export default function ProfileHead({ p, club, tag, best, sel, onSelect }: {
   const g = useClubProfile()?.game;
   const mine = !!g && p.clubId === g.managedClubId;
   // Wie der Reiter „Charakter“: ist der Spieler dort mindestens grob bekannt, kennt man auch seinen Typ.
-  const known = mine || (!!g && (scoutKnowledge(g, p) >= 0.35 || characterViewOf(g, p).accuracy !== 'unbekannt'));
+  const known = mine || personaKnown(g, p);
   const character = g ? (known ? personaTitle(personaOf(p)) : 'noch unbekannt') : '—';
   const foot = footText(p);
   return (
@@ -59,7 +58,7 @@ export default function ProfileHead({ p, club, tag, best, sel, onSelect }: {
         <div className="pp2-facts">
           <div className="pp2-keyrow">
             <div className="pp2-kv"><span>Stärke<InfoTip k="staerke" /></span><b className="pp2-big">{p.overall}</b></div>
-            <div className="pp2-kv"><span>Potenzial<InfoTip k="potenzial" /></span><b><ScoutStarBar p={p} size={22} /></b></div>
+            <div className="pp2-kv"><span>Potenzial<InfoTip k="potenzial" /></span><b><ScoutStarBar p={p} g={g} size={22} /></b></div>
             <div className="pp2-kv"><span>Alter</span><b>{p.age} Jahre</b></div>
             <div className="pp2-kv"><span>Nation</span><b><NatLink nat={p.nationality} name={nationName(p.nationality)} /></b></div>
           </div>

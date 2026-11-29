@@ -38,10 +38,10 @@ import { isForeignId } from '../engine/world';
 import { Club, Player } from '../types';
 import { fmtPrice, fmtWage } from '../ui/format';
 import { transferPlayer } from './contracts';
+import { knowledgeOf } from './knowledge';
 import { ensureEnvironment } from './environmentGame';
 import { givePromises, trustOf } from './promises';
 import { repairSquadLists } from './squads';
-import { staffEffectsOf } from './staffGame';
 import { Game } from './state';
 import { noteLoan } from './transferLog';
 import { applyTransferExtras, extrasLine } from './contractClausesGame';
@@ -149,12 +149,9 @@ export function talkBlocker(g: Game, p: Player): string | null {
   return null;
 }
 
-/** Wie gut kennt dein Stab den Spieler (0..1)? Bestimmt Schätzspannen und die Wunsch-Anzeige. */
+/** Wie gut kennt dein Stab den Spieler (0..1)? = `knowledgeOf` aus game/knowledge.ts (ein Wissenssystem). */
 export function scoutKnowledge(g: Game, p: Player): number {
-  if (p.clubId === g.managedClubId) return 1;
-  const fx = staffEffectsOf(g);
-  const talk = talkFor(g, p.id);
-  return clamp(0.25 + (fx.scouting ?? 0) * 2.5 + (p.transferListed ? 0.1 : 0) + (talk ? 0.15 + Math.min(0.2, talk.pRound * 0.1) : 0), 0, 1);
+  return knowledgeOf(g, p);
 }
 
 function rivals(g: Game, sellerId: string): boolean {

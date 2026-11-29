@@ -28,17 +28,16 @@ import { BIG_MATCH_FALLBACK, CONSISTENCY_FALLBACK } from '../engine/development'
 import {
   CHARACTER_INFO, CHARACTER_KEYS, CHARACTER_LABEL, LEVEL_WORDS, levelOf, type CharacterKey,
 } from '../data/characterWords';
-import { knowCtx, knowledge, poolRows, type PoolRow } from './playerPool';
-import { scoutKnowledge } from './transferTalks';
+import { KNOW, knowledgeOf } from './knowledge';
 import { worldPreviewPlayer } from './worldPool';
 
 export type { CharacterKey };
 export type CharacterLevel = 1 | 2 | 3 | 4 | 5;
 
 /** Ab dieser Bekanntheit grobe Einschätzung (= „bekannt“ in `knowWord`). */
-export const ROUGH_FROM = 0.45;
+export const ROUGH_FROM = KNOW.rough;
 /** Ab dieser Bekanntheit genau (= „genau bekannt“ in `knowWord`). */
-export const EXACT_FROM = 0.9;
+export const EXACT_FROM = KNOW.exact;
 
 export interface CharacterEntry {
   /** Feld in `Player.development`. */
@@ -81,21 +80,10 @@ export function isOwnPlayer(g: Game, p: Player): boolean {
   return p.clubId === g.managedClubId || p.loan?.fromClubId === g.managedClubId;
 }
 
-// Zeilen des Spielerpools nach ID (je Zwischenspeicher von poolRows einmal gebaut).
-const rowIndex = new WeakMap<PoolRow[], Map<string, PoolRow>>();
-function poolRowOf(g: Game, id: string): PoolRow | undefined {
-  const rows = poolRows(g).rows;
-  let m = rowIndex.get(rows);
-  if (!m) { m = new Map(rows.map((r) => [r.id, r])); rowIndex.set(rows, m); }
-  return m.get(id);
-}
-
-/** Bekanntheit 0–1 aus Sicht deines Vereins – dieselbe Zahl wie die Spalte „Kenntnis“. */
+/** Bekanntheit 0–1 aus Sicht deines Vereins – dieselbe Zahl wie die Spalte „Kenntnis“ (game/knowledge.ts). */
 export function characterKnowledge(g: Game, p: Player): number {
   if (isOwnPlayer(g, p)) return 1;
-  const r = poolRowOf(g, p.id);
-  if (r) return knowledge(knowCtx(g), r);
-  return scoutKnowledge(g, p); // z. B. vereinslose Spieler
+  return knowledgeOf(g, p);
 }
 
 function accuracyOf(k: number): CharacterAccuracy {

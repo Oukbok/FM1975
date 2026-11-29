@@ -7,8 +7,8 @@
 //   Mitte   alle Attribute gruppiert wie im Spielerprofil (player/shared.ts, Schlüsselstriche
 //           aus `attrTiers`), rechts Info-Spalte und Positionseignung (Vertrautheit je Position)
 //   Fuß     Potenzial als Sterne, Moral, Zufriedenheit, Form, Ansehen (Fähigkeit nur als Stärke-Zahl, Wunsch Pascal)
-// Zeigt nie mehr als das Profil: Potenzial nur als Scout-Spanne, Charakter erst ab
-// derselben Scout-Kenntnis wie im Profil, verdeckte Werte gar nicht.
+// Zeigt nie mehr als das Profil: Potenzial als Spanne aus dem Wissenssystem (game/knowledge.ts,
+// dieselbe wie im Transfermarkt), Charakter erst ab derselben Kenntnis wie im Profil, verdeckte Werte gar nicht.
 // Reine Anzeige – geöffnet über PlayerCardFloat.tsx; CSS `styles/28-playercard.css`.
 // =============================================================================
 import { LeaderName } from '../player/LeaderMark';
@@ -20,7 +20,7 @@ import PosBadge from '../PosBadge';
 import { NatFlag } from '../competition/CountryFlag';
 import { ScoutStarBar, squadOf } from '../../views/shared';
 import { fmtPrice, fmtWage, condColor, vColor } from '../../ui/format';
-import { scoutKnowledge } from '../../game/transferTalks';
+import { personaKnown } from '../../game/knowledge';
 import { worldClubInfo } from '../../game/worldPool';
 import { personaOf, personaTitle } from '../../engine/persona';
 import { expectedRole, ROLE_DE } from '../../engine/loanDeal';
@@ -59,7 +59,7 @@ export default function PlayerInfoCard({ p, g }: { p: Player; g?: Game }) {
   const world = !club && g && p.clubId ? worldClubInfo(g, p.clubId) : undefined;
   const clubName = club?.name ?? world?.name ?? 'Vereinslos';
   const mine = !!g && p.clubId === g.managedClubId;
-  const known = mine || (!!g && scoutKnowledge(g, p) >= 0.35);
+  const known = mine || personaKnown(g, p); // eine Kenntnis wie überall (game/knowledge.ts)
   const best = bestPositions(p);
   const pos: Position = best[0]?.pos ?? p.naturalPosition;
   const foot = footText(p);
@@ -118,7 +118,7 @@ export default function PlayerInfoCard({ p, g }: { p: Player; g?: Game }) {
       </div>
 
       <footer className="pc-foot">
-        <div className="pc-fk"><span>Potenzial</span><ScoutStarBar p={p} size={19} /></div>
+        <div className="pc-fk"><span>Potenzial</span><ScoutStarBar p={p} g={g} size={19} /></div>
         <div className="pc-fk"><span>Moral</span><b><MoraleIcon value={mor} size={20} />{statusWord('moral', statusLevel('moral', mor))}</b></div>
         <div className="pc-fk"><span>Form</span><b><FormIcon value={frm} size={20} />{statusWord('form', statusLevel('form', frm))}</b></div>
         <div className="pc-fk"><span>Zufriedenheit</span><b><i className="pc-sat" style={{ color: condColor(sat) }}>{sat}</i>mit dem Vertrag</b></div>

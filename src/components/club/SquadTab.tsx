@@ -30,12 +30,14 @@ export default function SquadTab({ g, d, openPlayer, onTalk, talkErr }: ClubTabP
       </DashBox>
     );
   }
+  const mid = new Map(all.map((p) => [p.id, scoutMid(p, g)]));
+  const potOf = (p: Player) => mid.get(p.id) ?? scoutMid(p, g);
   const base = (a: Player, b: Player) => {
     switch (sort) {
       case 'nr': return (a.shirtNumber || 999) - (b.shirtNumber || 999);
       case 'name': return a.lastName.localeCompare(b.lastName, 'de') || a.fullName.localeCompare(b.fullName, 'de');
       case 'pos': return GROUP_ORDER.indexOf(groupOf(a)) - GROUP_ORDER.indexOf(groupOf(b)) || b.overall - a.overall;
-      case 'pot': return scoutMid(b) - scoutMid(a) || b.overall - a.overall;
+      case 'pot': return potOf(b) - potOf(a) || b.overall - a.overall;
       case 'age': return a.age - b.age;
       case 'val': return b.contract.transferValue - a.contract.transferValue;
       case 'ctr': return a.contract.expiryDate.localeCompare(b.contract.expiryDate);

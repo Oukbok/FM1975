@@ -17,7 +17,7 @@ import { utcDate } from '../../components/player/shared';
 import { CalendarEngine } from '../../engine/calendar';
 import { type ClubClause, clauseMet } from '../../engine/clubNegotiation';
 import { CLAUSE_FROM, type ClubPackage, packageParts, packageValue } from '../../engine/transferMarket';
-import { estimateFor } from '../../game/playerPool';
+import { knowledgeView, potentialText, KNOW } from '../../game/knowledge';
 import type { Game } from '../../game/state';
 import {
   cancelTalk, clubOffer, inTransferWindow, scoutKnowledge, sellerLevers, sellerOf, sellerStance, swapValueFor, type TransferTalk,
@@ -87,12 +87,12 @@ export function ClubTalk({ g, talk: t, onClose, onChange, onNext, steps }: {
   const draft: ClubPackage = { ...pk, swapValue: swInfo?.value ?? 0 };
   const worth = packageValue(draft, st ?? undefined);
   const knowledge = scoutKnowledge(g, p);
-  const known = t.round >= 1 || knowledge >= 0.55;
+  const known = t.round >= 1 || knowledge >= KNOW.wishes;
   const c = t.counter;
   const open = t.phase === 'club';
   const agreed = t.phase === 'player' || t.phase === 'agreed' || t.phase === 'done';
   const failed = t.phase === 'failed';
-  const est = estimateFor(g, t.playerId);
+  const est = knowledgeView(g, p);
   const swaps = own.playerIds.map((id) => g.players[id]).filter((x) => x && !x.loan && !x.isYouth).sort((a, b) => b.overall - a.overall);
   const upfront = pk.loan || !pk.installments ? pk.fee : Math.round(pk.fee / (pk.rates ?? 2));
   const later = pk.fee - upfront;
@@ -244,7 +244,7 @@ export function ClubTalk({ g, talk: t, onClose, onChange, onNext, steps }: {
           </div>
           <div className="vt-kpis">
             <div><b>{est && !est.exact ? `${est.ovLo}–${est.ovHi}` : p.overall}</b><span>Stärke</span></div>
-            <div><b>{est ? (est.stLo === est.stHi ? `${est.st} ★` : `${est.stLo}–${est.stHi} ★`).replace(/\./g, ',') : '–'}</b><span>Potenzial</span></div>
+            <div><b>{est ? potentialText(est) : '–'}</b><span>Potenzial</span></div>
             <div><b>{est && est.k < 0.8 ? `ca. ${fmtPrice(est.value)}` : fmtPrice(p.contract.transferValue)}</b><span>Marktwert</span></div>
           </div>
           <Row k="Vertrag bis">{utcDate(p.contract.expiryDate)}</Row>
