@@ -24,6 +24,7 @@
 // =============================================================================
 import type { Club, Player } from '../types';
 import type { Game } from './state';
+import { homeCountryKey } from './state';
 import { LEGENDS, isCentury, legendById, type LegendDef } from '../data/legends';
 import { ageOn, decorateLegend, defPotential, legendPlayerId, legendStrengthAt, makeLegendYouth, seededRng, youthTargetOf } from './legendFactory';
 import { natAt } from '../data/nationEras';
@@ -136,7 +137,8 @@ function abroadCands(rd: Round, from: string, links?: [string, number][]): { c: 
 }
 
 function fixedCand(rd: Round, def: LegendDef): StarCand | undefined {
-  const c = def.club ? rd.cands.find((x) => x.id === def.club) : undefined;
+  // Vereins-ID des Datensatzes bzw. der Weltdaten; Auslandsvereine laufen im Spiel als `w_<id>` (engine/worldData.ts).
+  const c = def.club ? rd.cands.find((x) => x.id === def.club) ?? rd.cands.find((x) => x.id === `w_${def.club}`) : undefined;
   if (!c) return undefined;
   if (c.full && !clubMeets(rd.g, rd.g.clubs[c.id], def)) return undefined;
   if (c.own && !def.ownOk) return undefined;
@@ -182,6 +184,12 @@ function spawnOne(rd: Round, def: LegendDef): string | null {
   const home = key ? rd.cands.filter((c) => c.country === key) : [];
   const fixed = fixedCand(rd, def);
   if (def.club && !fixed && def.clubIf?.fallback === 'wait' && age < 23) return null;
+  // Übersee mit vorgegebenem Verein in Europa (Editor): wächst unsichtbar auf, wechselt im üblichen Alter dorthin.
+  if (!key && fixed) {
+    const ea = overseasAge(Number(def.birth.slice(0, 4)) + 19, seededRng(`${def.id}|${rd.s}|ea`)(), def.maturity);
+    if (age < ea) return '~';
+    if (!fixed.full || legendRoom(g, g.clubs[fixed.id], def, date, rd.s, rd.start)) return putPro(rd, def, fixed, r, 'Ausland');
+  }
   // Übersee bzw. (noch) keine Vereine im Land (DDR vor der Wende bei BRD-Start): unsichtbar.
   if (!home.length && !fixed) {
     if (key) return '~';
@@ -242,6 +250,31 @@ function spawnDue(g: Game, date: string, start: boolean): void {
   for (const key of Object.keys(st.done)) if (st.done[key] === '~' && !legendById(key)) { const def = defOfKey(g, key); if (def) run(key, def); }
   for (const key of genKeys(g, year, start)) if (!st.done[key]) run(key, defOfKey(g, key)!);
   bumpStars(g);
+}
+
+/**
+ * Flucht eines noch unsichtbaren DDR-Starspielers beim BRD-Start (game/starFlight.ts): er setzt sich
+ * vor der Wende in den Westen ab und spielt bei einem Verein des Heimatlandes passender Stärke
+ * (volle Kader mit Ausländerregel, nie dein Verein); volle Spieler ein Jahr gesperrt.
+ * Rückgabe: Name des neuen Vereins oder null (kein passender Verein).
+ */
+export function defectStar(g: Game, key: string, date: string): { club: string; id: string } | null {
+  const st = g.legends2, def = st ? defOfKey(g, key) : undefined;
+  if (!st?.on || !def || st.done[key] !== '~') return null;
+  const year = seasonYearOf(date);
+  const good = new Map<string, number>();
+  const rd: Round = { g, date, year, start: false, s: salt(g), cands: starCands(g, year), per: new Map(), good };
+  const home = homeCountryKey(g);
+  const list = rd.cands.filter((c) => c.country === home && c.level <= 2).map((c) => ({ c, w: c.level <= 1 ? 1 : 0.3 }));
+  const r = seededRng(`${key}|${rd.s}|flight|${date}`);
+  const to = proPick(rd, def, list, legendStrengthAt(def, year - Number(def.birth.slice(0, 4)), 0.5), r);
+  if (!to) return null;
+  const id = putPro(rd, def, to, r, 'DDR');
+  st.done[key] = id;
+  const p = g.players[id];
+  if (p) p.suspensionMatches = Math.max(p.suspensionMatches ?? 0, 30);
+  bumpStars(g);
+  return { club: to.full ? g.clubs[to.id]?.name ?? to.id : g.simClubs?.[to.id]?.name ?? to.id, id };
 }
 
 // -----------------------------------------------------------------------------

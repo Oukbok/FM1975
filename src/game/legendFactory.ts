@@ -10,7 +10,7 @@
 import type { AttributeKey, Player, Position } from '../types';
 import { natAt } from '../data/nationEras';
 import { clampStars, potentialToStars } from '../types';
-import { LEGEND_TYPES, COUNTRY_FACE, isCentury, type LegendDef } from '../data/legends/types';
+import { LEGEND_TYPES, COUNTRY_FACE, legendGamePot, type LegendDef } from '../data/legends/types';
 import { ORIGINS, type Origin } from '../data/origins';
 import { createPlayer } from '../engine/playerFactory';
 import { generateYouthPlayer } from '../engine/youth';
@@ -21,7 +21,7 @@ import { updateScoutEstimate } from '../engine/scouting';
 import { wageForOverall } from '../engine/economy';
 import { marketValueFor } from '../engine/clubEconomy';
 import { originClubOf } from '../engine/persona';
-import { legendPotential, youngTop } from '../engine/talent';
+import { youngTop } from '../engine/talent';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -62,7 +62,7 @@ export function originFor(def: LegendDef): Origin {
 
 /** Potenzial eines Eintrags auf der Spielskala (zufällige Starspieler tragen es direkt). */
 /** Jahrhunderttalente der Liste einen Punkt höher (Wunsch Pascal: deutlich über 90 möglich). */
-export const defPotential = (def: LegendDef): number => def.gamePot ?? legendPotential(def.potential) + (isCentury(def) ? 1 : 0);
+export const defPotential = (def: LegendDef): number => legendGamePot(def);
 
 /**
  * Stärke eines Starspielers in der Jugend (15–18) nach dem Vorbild: knapp unter der

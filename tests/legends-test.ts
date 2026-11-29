@@ -10,7 +10,8 @@
 // =============================================================================
 import { readFileSync, readdirSync } from 'node:fs';
 import { createNewGame } from '../src/game/newGame';
-import { BUILTIN_LEGENDS, LEGENDS, isCentury } from '../src/data/legends';
+import { BUILTIN_LEGENDS, LEGENDS, isCentury, starPotRange } from '../src/data/legends';
+import { listPerBirthYear } from '../src/game/starGen';
 import { defOfKey, initLegends, legendIds, legendsDaily, migrateLegendCaps } from '../src/game/legendsGame';
 import { genCenturyCount, genCount, genDef } from '../src/game/starGen';
 import { starCands, youthWeightOf } from '../src/game/starPlace';
@@ -34,15 +35,31 @@ let fails = 0;
 const fail = (m: string) => { console.error('FEHLER:', m); fails++; };
 const ok = (m: string) => console.log('  ok ', m);
 const opts = (legends?: boolean, extra: object = {}) => ({ managedClubId: 'fra', manager: { name: 'T', nationality: 'GER', birthYear: 1940, style: 'balanced', background: 'newcomer' }, difficulty: 'normal', realisticSquads: true, injuriesEnabled: true, speedMs: 0, ...(legends === undefined ? {} : { legends }), ...extra } as any);
-const N = 152;
+// Liste: ältere 152 + Jahrgangslisten (Wunsch Pascal 11/2026: ~10 je Geburtsjahrgang ab 1955).
+const N = BUILTIN_LEGENDS.length;
+/** Geburtsjahrgänge, die bereits vollständig erfasst sind (mindestens COVER_MIN Einträge). */
+const COVER: [number, number] = [1955, 1954];
+const COVER_MIN = 8;
 
 // --- 1) Liste & Namen ---------------------------------------------------------
-if (BUILTIN_LEGENDS.length !== N) fail(`Liste hat ${BUILTIN_LEGENDS.length} statt ${N} Einträgen`);
+if (N < 152) fail(`Liste hat nur ${N} Einträge`);
+{
+  const per = new Map<number, number>();
+  for (const l of BUILTIN_LEGENDS) { const y = Number(l.birth.slice(0, 4)); per.set(y, (per.get(y) ?? 0) + 1); }
+  const thin = [];
+  for (let y = COVER[0]; y <= COVER[1]; y++) if ((per.get(y) ?? 0) < COVER_MIN) thin.push(`${y}: ${per.get(y) ?? 0}`);
+  if (thin.length) fail(`Jahrgänge mit zu wenigen Einträgen: ${thin.join(', ')}`);
+  const bad = BUILTIN_LEGENDS.filter((l) => l.stars == null || l.stars < 1 || l.stars > 5 || l.stars * 2 !== Math.round(l.stars * 2));
+  if (bad.length) fail(`Sterne fehlen/ungültig: ${bad.slice(0, 5).map((l) => l.id).join(', ')}`);
+  const outside = BUILTIN_LEGENDS.filter((l) => { const [lo, hi] = starPotRange(l.stars!); const p = defPotential(l); return p < lo || p > hi; });
+  if (outside.length) fail(`Potenzial außerhalb der Sterne: ${outside.slice(0, 5).map((l) => l.id).join(', ')}`);
+  ok(`Sterne für alle ${N} Einträge; Jahrgänge ${COVER[0]}–${COVER[1]} je ≥ ${COVER_MIN}`);
+}
 const ids = new Set(BUILTIN_LEGENDS.map((l) => l.id)), names = new Set(BUILTIN_LEGENDS.map((l) => `${l.firstName} ${l.lastName}`));
 if (ids.size !== BUILTIN_LEGENDS.length || names.size !== BUILTIN_LEGENDS.length) fail('IDs/Namen nicht eindeutig');
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^a-z ]/g, '').trim();
 const lev = (a: string, b: string) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
-const doc = readFileSync('docs/research/legends.md', 'utf8');
+const doc = readdirSync('docs/research').filter((f) => /^legends.*\.md$/.test(f)).map((f) => readFileSync(`docs/research/${f}`, 'utf8')).join('\n');
 const real = new Map<string, string>();
 for (const m of doc.matchAll(/^\| ([a-z_-]+) \| ([^|]+) \| [^|]+ \| \d{4}/gm)) real.set(m[1], m[2].trim());
 if (real.size !== BUILTIN_LEGENDS.length) fail(`Recherche-Tabelle hat ${real.size} Vorbilder`);
@@ -77,7 +94,8 @@ if (errs.length) fail('Editor-Prüfung: ' + errs.map((e) => e.text).join(' | '))
     const n = genCount(salt, y); counts.push(n);
     for (let i = 0; i < n; i++) { const d = genDef(salt, y, i); pos.set(grp(d.pos), (pos.get(grp(d.pos)) ?? 0) + 1); land.set(d.country, (land.get(d.country) ?? 0) + 1); if (isCentury(d) || d.gamePot! > 90 || d.gamePot! < 84) fail(`zufälliger Star ${d.id} Potenzial ${d.gamePot}`); }
   }
-  if (Math.min(...counts) < 20 || Math.max(...counts) > 25) fail(`Zahl je Jahrgang ${Math.min(...counts)}–${Math.max(...counts)}`);
+  // 2–3 Überraschungen + Lücke der Liste bis 10 je Geburtsjahrgang.
+  for (let y = 1975; y < 2075; y++) { const gap = Math.max(0, 10 - listPerBirthYear(y - 15)), n = genCount(salt, y); if (n < 2 + gap || n > 3 + gap) fail(`Zahl ${y}: ${n} bei Lücke ${gap}`); }
   const total = counts.reduce((a, b) => a + b, 0);
   const share = (k: string) => (pos.get(k) ?? 0) / total;
   if (share('TW') < 0.06 || share('AB') < 0.25) fail(`Positionen unausgewogen (TW ${share('TW')}, Abwehr ${share('AB')})`);

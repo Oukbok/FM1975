@@ -1,7 +1,8 @@
 // =============================================================================
-// ZUFÄLLIGE STARSPIELER (Wunsch Pascal: nach dem Ende der Liste und generell
-// 20–25 neue Starspieler je Jahrgang weltweit; Jahrhunderttalente zusätzlich sehr
-// selten – zusammen mit der Liste 1–2 je Jahrzehnt)
+// ZUFÄLLIGE STARSPIELER (Wunsch Pascal 11/2026: Stars kommen vor allem aus der Liste
+// realer Vorbilder, ~10 je Geburtsjahrgang; zufällige nur noch als wenige Überraschungen,
+// für Jahrgänge mit zu wenigen Einträgen und für die Zukunft nach den realen Jahrgängen;
+// Jahrhunderttalente zusätzlich sehr selten – zusammen mit der Liste 1–2 je Jahrzehnt)
 // -----------------------------------------------------------------------------
 // Ein zufälliger Starspieler ist ein Eintrag im Format der Liste (LegendDef), der
 // fest aus Spielstand-Salz + Jahrgang + Nummer entsteht (`genDef`) – nichts davon
@@ -13,10 +14,10 @@
 // Jahr = Jahrgang mit 15 (Spawn-Jahr).
 // =============================================================================
 import type { Position } from '../types';
-import { LEGENDS, isCentury, type LegendDef, type LegendType } from '../data/legends';
+import { LEGENDS, isCentury, starsOf, type LegendDef, type LegendType } from '../data/legends';
 import { ORIGINS } from '../data/origins';
 import { nameAndFace } from '../data/ethnicity';
-import { STAR_NATIONS, STAR_POSITIONS, STARS_PER_YEAR, starNationWeight } from '../data/starRules';
+import { STAR_EXTRA, STAR_NATIONS, STAR_POSITIONS, STARS_TARGET, starNationWeight } from '../data/starRules';
 import { COUNTRY_ORIGIN, hashStr, seededRng } from './legendFactory';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -70,13 +71,30 @@ export function genDef(salt: string, year: number, n: number, century = false): 
   const p2 = POS2[pos];
   if (p2) d.pos2 = p2.slice(0, 1 + Math.floor(r() * p2.length));
   if (century) d.century = true;
+  d.stars = starsOf(d); // nach allen Würfen: bestehende Spielstände behalten dieselben Einträge
   return d;
 }
 
-/** Zahl zufälliger Starspieler des Spawn-Jahrgangs (20–25, fest je Salz). */
+let listCache: { n: number; first: LegendDef | undefined; per: Map<number, number> } | null = null;
+/** Einträge der aktiven Liste je Geburtsjahr (zwischengespeichert, bis der Datensatz die Liste ersetzt). */
+export function listPerBirthYear(year: number): number {
+  if (!listCache || listCache.n !== LEGENDS.length || listCache.first !== LEGENDS[0]) {
+    const per = new Map<number, number>();
+    for (const d of LEGENDS) { const y = Number(d.birth.slice(0, 4)); per.set(y, (per.get(y) ?? 0) + 1); }
+    listCache = { n: LEGENDS.length, first: LEGENDS[0], per };
+  }
+  return listCache.per.get(year) ?? 0;
+}
+
+/**
+ * Zahl zufälliger Starspieler des Spawn-Jahrgangs (Wunsch Pascal 11/2026: Stars kommen vor allem
+ * aus der Liste realer Vorbilder): wenige Überraschungen (`STAR_EXTRA`) plus die Lücke bis
+ * `STARS_TARGET` Einträge des Geburtsjahrgangs – nach den realen Jahrgängen also der ganze Jahrgang.
+ */
 export function genCount(salt: string, year: number): number {
-  const [lo, hi] = STARS_PER_YEAR;
-  return lo + (hashStr(`starcount|${salt}|${year}`) % (hi - lo + 1));
+  const [lo, hi] = STAR_EXTRA;
+  const extra = lo + (hashStr(`starcount|${salt}|${year}`) % (hi - lo + 1));
+  return extra + Math.max(0, STARS_TARGET - listPerBirthYear(year - 15));
 }
 
 /** Jahrhunderttalente der Liste je Geburtsjahrzehnt (für die Lücke, die zufällige füllen). */

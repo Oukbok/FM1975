@@ -7,6 +7,7 @@ import { LEGEND_TYPES } from '../data/legends/types';
 import { FORMATION_DECADES, FORMATIONS } from '../data/formations';
 import { ALL_POSITIONS } from '../types';
 import { BUILTIN_LEGENDS } from '../data/legends';
+import { starClubIds } from './starIo';
 import { isPhotoPose } from '../data/pressPhotos';
 import { compDef, baseValues } from '../data/competitions/registry';
 import { periodProblems } from './sections/competitions/model';
@@ -145,6 +146,7 @@ export function checkDataset(d: Dataset): Issue[] {
   const lids = new Set<string>(), lnames = new Set<string>();
   const west = new Set([...d.clubs.tier1, ...d.clubs.secondNord, ...d.clubs.secondSued].map((c) => c.id));
   const east = new Set([...d.clubs.ddrOberliga, ...d.clubs.ddrLiga].map((c) => c.id));
+  const starClubs = (d.legendsV2 ?? []).some((l) => l.club) ? starClubIds(d) : new Set<string>();
   for (const l of d.legendsV2 ?? []) {
     const nm = `${l.firstName ?? ''} ${l.lastName ?? ''}`.trim() || l.id || '?';
     const A = 'Legenden';
@@ -175,15 +177,14 @@ export function checkDataset(d: Dataset): Issue[] {
     if (!ALL_POSITIONS.includes(l.pos)) err(A, `${nm}: unbekannte Position „${l.pos}“.`, l.id);
     for (const p of l.pos2 ?? []) if (!ALL_POSITIONS.includes(p)) err(A, `${nm}: unbekannte Nebenposition „${p}“.`, l.id);
     if (!LEGEND_TYPES.some((t) => t.id === l.type)) err(A, `${nm}: unbekannter Spielertyp „${l.type}“.`, l.id);
+    if (l.stars != null && !(l.stars >= 1 && l.stars <= 5 && Number.isInteger(l.stars * 2))) err(A, `${nm}: Sterne ${l.stars} – erlaubt 1 bis 5 in halben Schritten.`, l.id);
     if (!(l.potential >= 50 && l.potential <= 99)) err(A, `${nm}: Potenzial ${l.potential} muss zwischen 50 und 99 liegen.`, l.id);
     else if (l.potential < 80) warn(A, `${nm}: Potenzial unter 80 – kein Starspieler.`, l.id);
     for (const k of ['maturity', 'longevity'] as const) if (!(l[k] >= -1 && l[k] <= 1)) err(A, `${nm}: ${k === 'maturity' ? 'Frühreife' : 'Langlebigkeit'} muss zwischen −1 und 1 liegen.`, l.id);
     for (const [k, v] of Object.entries(l.hidden ?? {})) if (!(typeof v === 'number' && v >= 0 && v <= 100)) err(A, `${nm}: Wert „${HIDDEN_FIELD_DE[k] ?? k}“ muss zwischen 0 und 100 liegen.`, l.id);
     if (!l.hidden) err(A, `${nm}: Charakter- und Entwicklungswerte fehlen.`, l.id);
-    if (l.club) {
-      const ok = l.country === 'DDR' ? west.has(l.club) || east.has(l.club) : west.has(l.club);
-      if (!ok) err(A, `${nm}: Verein „${l.club}“ gibt es im Datensatz nicht (erlaubt: Vereine der Liga 1 und 2).`, l.id);
-    }
+    if (l.club && !starClubs.has(l.club)) err(A, `${nm}: Startverein „${l.club}“ gibt es weder im Datensatz noch in den Weltdaten.`, l.id);
+    else if (l.club && l.country !== 'DDR' && east.has(l.club)) warn(A, `${nm}: Startverein in der DDR – vor 1990 kommt er dort nur aus der DDR an.`, l.id);
   }
 
   // Spielerfotos/Spielerbilder: Bezug (Legende oder Name), bekannte Legende, gültige Bilder, Größe.

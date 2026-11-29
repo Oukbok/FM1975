@@ -12,7 +12,7 @@
 //   Bulgarien 1990, Albanien 1991, DDR mit dem Mauerfall (9.11.1989 → Saison 1990).
 //   Jugoslawien gehörte nicht zum Ostblock: Spieler durften ins Ausland (Bundesliga
 //   der 1970er), hier frei. Vorher nur sehr selten durch Flucht (game/starFlight.ts).
-// • Zufällige Starspieler je Jahrgang: Länder nach Fußballstärke und Epoche
+// • Zufällige Starspieler je Jahrgang (nur noch Lücken der Liste + 2–3 Überraschungen): Länder nach Fußballstärke und Epoche
 //   (`STAR_NATIONS`, grobe Einordnung nach Anteil an Weltklassespielern der Zeit),
 //   Positionen ausgewogen (`STAR_POSITIONS`).
 // Bewusst grob – es geht um Verhältnisse, nicht um genaue Zahlen.
@@ -62,6 +62,21 @@ export function worldKeyOf(code: string, year: number): string | null {
 /** Saison (Startjahr), ab der Spieler eines Ostblock-Landes in den Westen wechseln dürfen. */
 export const EAST_OPEN: Record<string, number> = {
   Sowjetunion: 1988, Polen: 1989, Ungarn: 1989, Tschechoslowakei: 1990, Rumaenien: 1990, Bulgarien: 1990, Albanien: 1991, DDR: 1990,
+};
+
+/**
+ * Flucht aus dem Ostblock (game/starFlight.ts): Wahrscheinlichkeit je Saison für einen Fall aus der
+ * DDR bzw. aus den übrigen geschlossenen Ländern; `ddrStar` = Gewicht eines noch unsichtbaren
+ * DDR-Starspielers gegen 1 für einen Oberliga-Spieler ohne Namen (BRD-Start).
+ * Recherche (docs/research/legends.md): Fußball stellte die meisten Republikflüchtlinge des DDR-
+ * Leistungssports (Nachtweih/Pahl 1976, Eigendorf 1979, Götz/Schlegel 1983, Lippmann 1986 …) –
+ * etwa ein bekannter Fall alle ein bis zwei Jahre; aus Polen, Ungarn und der ČSSR durften ältere
+ * Spieler ab Ende der 1970er legal ins Ausland, Fluchten waren dort seltener.
+ */
+export const FLIGHT = { ddr: 0.5, east: 0.3, ddrStar: 0.12 };
+/** Gewicht eines Landes bei der Flucht aus den übrigen Ostblockländern (legale Wechsel älterer Spieler = seltener). */
+export const FLIGHT_WEIGHT: Record<string, number> = {
+  Sowjetunion: 0.5, Polen: 0.5, Ungarn: 0.6, Tschechoslowakei: 0.8, Rumaenien: 1, Bulgarien: 0.8, Albanien: 0.3,
 };
 
 /** Wechsel zwischen den Ländern `a` und `b` in der Saison `year` gesperrt (Eiserner Vorhang)? */
@@ -147,5 +162,10 @@ export const STAR_POSITIONS: [Position, number][] = [
   ['TW', 2], ['IV', 3.5], ['RV', 1.5], ['LV', 1.5], ['DM', 2], ['ZM', 2.5], ['OM', 2], ['RA', 1.5], ['LA', 1.5], ['HS', 0.5], ['MS', 3],
 ];
 
-/** So viele zufällige Starspieler entstehen je Jahrgang weltweit (Wunsch Pascal: 20–25). */
-export const STARS_PER_YEAR: [number, number] = [20, 25];
+/**
+ * Starspieler je Geburtsjahrgang (Wunsch Pascal 11/2026: ~10 bekannte Gesichter je Jahrgang).
+ * Zufällige füllen die Lücke der Liste bis `STARS_TARGET` auf; dazu je Jahrgang `STAR_EXTRA`
+ * unbekannte Überraschungen (vorher 20–25 zufällige je Jahrgang).
+ */
+export const STARS_TARGET = 10;
+export const STAR_EXTRA: [number, number] = [2, 3];

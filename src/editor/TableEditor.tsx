@@ -33,6 +33,8 @@ export interface Col {
   step?: number;
   /** Feld enthält eine Vereins-ID: Vorschlagsliste beim Tippen, unbekannte IDs rot. */
   ref?: 'club';
+  /** Eigene Vorschlagsliste (ID eines <datalist>) statt der Vereins-IDs; Werte werden nicht rot markiert. */
+  listId?: string;
   /** Beschriftung der leeren Auswahl bei optionalen Auswahlfeldern (Standard „–“). */
   emptyLabel?: string;
 }
@@ -121,6 +123,10 @@ export function Cell({ row, col, onChange }: { row: Record<string, unknown>; col
       onBlur={(e) => { if (e.target.value !== joined) set(e.target.value.split(',').map((x) => x.trim()).filter(Boolean)); }} />;
   }
   if (t === 'longtext') return <textarea className="ed-in ed-long" value={(v as string) ?? ''} onChange={(e) => set(e.target.value)} />;
+  if (col.listId) {
+    return <input className="ed-in" list={col.listId} value={v == null ? '' : String(v)}
+      onChange={(e) => set(e.target.value === '' && col.optional ? undefined : e.target.value)} />;
+  }
   if (col.ref === 'club') {
     const known = typeof document !== 'undefined' ? document.getElementById(CLUB_IDS_LIST) : null;
     const bad = !!v && !!known && !known.querySelector(`option[value="${String(v).replace(/"/g, '')}"]`);
