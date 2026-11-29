@@ -11,11 +11,12 @@ import { skillForBlock } from '../../../game/trainerTeam';
 import { CoachSkill, SKILL_LABEL } from '../../../engine/staffSkills';
 import { effectiveQuality, StaffMember } from '../../../engine/staffPeople';
 
-export type PlanTab = 'team' | 'players' | 'groups' | 'long';
+export type PlanTab = 'team' | 'players' | 'groups' | 'youth' | 'long';
 export const PLAN_TABS: { id: PlanTab; label: string }[] = [
   { id: 'team', label: 'Mannschaftstraining' },
   { id: 'players', label: 'Individuelle Spieler' },
   { id: 'groups', label: 'Trainingsgruppen' },
+  { id: 'youth', label: 'Jugendspieler' },
   { id: 'long', label: 'Langfristig' },
 ];
 

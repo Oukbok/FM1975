@@ -2919,7 +2919,7 @@ Scouting-Spanne des Potenzials.`,
     id: 'youth-call-up',
     category: 'youth',
     title: 'Jugendspieler bei den Profis (Verfügbar machen)',
-    keywords: ['verfügbar machen', 'abstellen', 'jugend', 'profis', 'aushelfen', 'spielpraxis', 'rechtsklick', 'zurückschicken'],
+    keywords: ['verfügbar machen', 'abstellen', 'jugend', 'profis', 'aushelfen', 'spielpraxis', 'rechtsklick', 'zurückschicken', 'mittrainieren', 'profitraining', 'dauerhaft'],
     body: `## Zeitweise zu den Profis
 Rechtsklick auf den Namen eines **eigenen Jugendspielers** › **Verfügbar machen** › **1 Spiel**, **1 Woche**, **2 Wochen** oder **4 Wochen**.
 In dieser Zeit steht er in **Kader › Kader** (Marke mit Jugend-Symbol und Restdauer), in der **Aufstellung** (Kaderliste, Bank, Feld)
@@ -2940,7 +2940,25 @@ Jugendliche entwickeln sich über die Jugendentwicklung – bei den Profis mit e
 etwas besser sind, dazu Spielpraxis. Wer schon an seiner altersgemäßen Reife-Grenze steht, gewinnt vor allem Erfahrung.
 Einsatzminuten zählen außerdem als Entwicklungspunkte, die in der ersten Bewertungsrunde nach dem Hochziehen wirken.
 **Überforderung:** Sehr junge (bis 17) und deutlich schwächere Spieler laufen nur hinterher – kein Zuschlag, die Moral sinkt.
-Die Berufung selbst macht stolz (Moral steigt), wer nie spielt, kommt etwas ernüchtert zurück.`,
+Die Berufung selbst macht stolz (Moral steigt), wer nie spielt, kommt etwas ernüchtert zurück.
+
+## Nur mittrainieren (auch dauerhaft)
+Jugendspieler ab **15 Jahren** können bei den Profis **mittrainieren, ohne spielberechtigt zu sein**: Rechtsklick ›
+**Mit den Profis trainieren** (unter dem Mindestalter, 1/2/4 Wochen) oder **Dauerhaft mit den Profis trainieren** (bis du es
+beendest) – bzw. in **Training › Trainingsplan › Jugendspieler**. Sie bleiben in ihrer Jugendmannschaft und spielen dort weiter,
+stehen nicht in der Aufstellung der Profis und tragen in Jugend und Training die Marke **Profitraining**.
+- **Zuschlag** auf die Jugendentwicklung: etwas kleiner als bei „Verfügbar machen“ (keine Spielpraxis); am meisten, wenn die
+  Profis etwas besser sind, sehr junge und weit schwächere Spieler lernen kaum mit. Gemessen über 8 Wochen: etwa **+6 %** mehr
+  Attributpunkte bei Talenten zwischen 15 und 18. Die altersgemäße Reife-Grenze bleibt – schneller hin, nicht höher hinaus.
+- **Zu viele Jugendspieler** bremsen das Training der Profis: bis **3** (mittrainierende und abgestellte zusammen) ohne Folgen,
+  je weiterem **−2 %**, höchstens **−8 %** (Trainingsplan „Entwicklung“, Begründung in den Bewertungsrunden).
+- Höchstens **8** Jugendspieler zugleich im Profitraining (inkl. abgestellter).
+
+## Computer-Vereine
+Die KI-Vereine nutzen beides: Ihre besten Talente trainieren mit (eins, mit Jugend-Philosophie des Trainers bzw. guter
+Ausbildung bis drei), und bei **Personalnot** (weniger als 16 einsatzbereite Profis oder kein Torhüter) oder für ein **großes
+Talent** nahe am Kader holen sie Jugendspieler ab dem Mindestalter wochenweise zu den Profis. Nie mehr als drei zugleich –
+also ohne Abzug am Training. Auslandsvereine ohne vollen Kader: ihre zwei größten Talente entwickeln sich etwas schneller.`,
   },
   {
     id: 'youth-promotion-intake',

@@ -26,7 +26,8 @@ import type { Player } from '../../types';
 import Icon from '../Icon';
 import type { IconName } from '../iconPaths';
 import PosBadge from '../PosBadge';
-import { YOUTH_CALL_MODES, callUpYouth, endYouthCall, youthCallBlocker, youthCallLeft } from '../../game/youthCall';
+import { YOUTH_CALL_MODES, callUpYouth, endYouthCall, youthCallBlocker, youthCallLeft, youthCallMinAge } from '../../game/youthCall';
+import { PRO_TRAINING_WEEKS, endProTraining, proTrainingBlocker, proTrainingLeft, startProTraining } from '../../game/youthProTraining';
 
 interface MenuState { pid: string; x: number; y: number; /** Mehrfachauswahl (ui/useMultiSelect.ts) */ group?: string[] }
 interface Item { label: string; icon: IconName; run: () => void; sep?: boolean; danger?: boolean; /** Untermenü (klappt unter dem Punkt auf). */ sub?: Item[]; open?: boolean }
@@ -179,15 +180,39 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
       // Jugendspieler zeitweise zu den Profis (game/youthCall.ts, Wunsch Pascal).
       const block = youthCallBlocker(g, p);
       const active = !!p.youthCall;
-      const label = active ? `Verfügbar (${youthCallLeft(p, g.calendar.currentDate)})` : 'Verfügbar machen';
-      items.push({
-        label, icon: 'lineup', sep: true, open: subOpen === label,
-        run: () => { if (block) { setNote(block); return; } setSubOpen((o) => (o === label ? null : label)); },
-        sub: YOUTH_CALL_MODES.map((m) => ({
-          label: m.mode === 'spiel' ? '1 Spiel – nächstes Pflichtspiel' : m.label, icon: 'hourglass' as IconName,
-          run: () => { const e = callUpYouth(g, p.id, m.mode); onChange(); if (e) setNote(e); else close(); },
-        })),
-      });
+      const today = g.calendar.currentDate;
+      const young = !active && p.age < youthCallMinAge(today);
+      const train = g.youthProTraining?.[p.id];
+      if (!young) {
+        const label = active ? `Verfügbar (${youthCallLeft(p, today)})` : 'Verfügbar machen';
+        items.push({
+          label, icon: 'lineup', sep: true, open: subOpen === label,
+          run: () => { if (block) { setNote(block); return; } setSubOpen((o) => (o === label ? null : label)); },
+          sub: YOUTH_CALL_MODES.map((m) => ({
+            label: m.mode === 'spiel' ? '1 Spiel – nächstes Pflichtspiel' : m.label, icon: 'hourglass' as IconName,
+            run: () => { const e = callUpYouth(g, p.id, m.mode); onChange(); if (e) setNote(e); else close(); },
+          })),
+        });
+      } else {
+        // Unter dem Mindestalter: nur Training, ohne Spielberechtigung (game/youthProTraining.ts).
+        const tBlock = proTrainingBlocker(g, p);
+        const label = train ? `Profitraining (${proTrainingLeft(g, p.id)})` : 'Mit den Profis trainieren';
+        items.push({
+          label, icon: 'training', sep: true, open: subOpen === label,
+          run: () => { if (tBlock) { setNote(tBlock); return; } setSubOpen((o) => (o === label ? null : label)); },
+          sub: PRO_TRAINING_WEEKS.map((w) => ({
+            label: `${w.label} – nur Training`, icon: 'hourglass' as IconName,
+            run: () => { const e = startProTraining(g, p.id, w.weeks); onChange(); if (e) setNote(e); else close(); },
+          })),
+        });
+      }
+      items.push(train && !train.until
+        ? { label: 'Profitraining beenden', icon: 'close', sep: young, run: () => { endProTraining(g, p.id); onChange(); close(); } }
+        : {
+          label: 'Dauerhaft mit den Profis trainieren', icon: 'training', sep: false,
+          run: () => { const e = startProTraining(g, p.id); onChange(); if (e) setNote(e); else close(); },
+        });
+      if (train?.until) items.push({ label: 'Profitraining beenden', icon: 'close', run: () => { endProTraining(g, p.id); onChange(); close(); } });
       if (active) items.push({
         label: 'Zurück in die Jugend schicken', icon: 'youth',
         run: () => { endYouthCall(g, p, g.calendar.currentDate, 'Du hast ihn zurück in die Jugend geschickt.', true); onChange(); close(); },

@@ -222,6 +222,11 @@ export const INFO_TEXTS = {
     text: 'Grundausrichtung je Saisonabschnitt, z. B. mehr Kondition in der Vorbereitung oder Spielfrische in der Rückrunde. Schwerpunkte bringen Vorteile, haben aber auch Nebenwirkungen.',
     wiki: 'training-philosophy',
   },
+  jugendProfitraining: {
+    title: 'Jugendspieler im Profitraining',
+    text: 'Jugendspieler ab 15 trainieren mit den Profis mit, spielen aber weiter in ihrer Jugendmannschaft und sind bei den Profis nicht spielberechtigt (dafür „Verfügbar machen“ ab 17, ab 2020/21 ab 16). Lernreiz = Zuschlag auf ihre Jugendentwicklung, am größten, wenn die Profis etwas besser sind. Bis 3 Jugendspieler (mit abgestellten) ohne Folgen, je weiterem −2 % auf das Training der Profis, höchstens −8 %; höchstens 8 zugleich.',
+    wiki: 'youth-call-up',
+  },
   foerderspieler: {
     title: 'Förderspieler',
     text: 'Bis zu drei Spieler, um die sich das Trainerteam besonders kümmert: Sie entwickeln sich etwa ein Viertel schneller, der Rest des Kaders bekommt etwas weniger Aufmerksamkeit.',

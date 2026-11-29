@@ -3,6 +3,7 @@
 //   Mannschaftstraining – Ringbuch mit der Woche, Bausteine in Reitern, Trainingsinfo
 //   Individuelle Spieler – Trainingsziel (Zusatzposition), Fortschritt, Förderspieler
 //   Trainingsgruppen     – Kader nach Trainingsablauf, Leitung durch das Trainerteam
+//   Jugendspieler        – Jugend im Profitraining (dauerhaft/befristet), Lernreiz, Abzug
 //   Langfristig          – Saisonverlauf je Woche, Vorlagen vormerken, Philosophie
 // Teile in views/training/plan/, Kacheln in planParts.tsx, CSS 28-training3.css.
 // =============================================================================
@@ -15,6 +16,7 @@ import { LongTermTab } from './plan/LongTermTab';
 import { PLAN_TABS, PlanTab } from './plan/model';
 import { PlayersTab } from './plan/PlayersTab';
 import { TeamTab } from './plan/TeamTab';
+import { YouthTab } from './plan/YouthTab';
 
 export function TrainingPlanView({ g, onChange, onGoto }: { g: Game; onChange: () => void; onGoto?: (s: Screen) => void }) {
   const [tab, setTab] = useSubTab<PlanTab>('training.plan', 'team');
@@ -25,6 +27,7 @@ export function TrainingPlanView({ g, onChange, onGoto }: { g: Game; onChange: (
       {tab === 'team' && <TeamTab g={g} refresh={refresh} onTab={setTab} />}
       {tab === 'players' && <PlayersTab g={g} refresh={refresh} />}
       {tab === 'groups' && <GroupsTab g={g} onGoto={(s) => onGoto?.(s)} />}
+      {tab === 'youth' && <YouthTab g={g} refresh={refresh} />}
       {tab === 'long' && <LongTermTab g={g} refresh={refresh} />}
     </SubTabsPage>
   );

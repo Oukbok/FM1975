@@ -5,6 +5,7 @@
 import type { Player } from '../../types';
 import Icon from '../Icon';
 import { youthCallLeft } from '../../game/youthCall';
+import { proTrainingLeft } from '../../game/youthProTraining';
 import { fmtDateShort } from '../../ui/format';
 
 export function YouthCallTag({ p, today, short = false }: { p: Player; today?: string; short?: boolean }) {
@@ -15,6 +16,19 @@ export function YouthCallTag({ p, today, short = false }: { p: Player; today?: s
   return (
     <span className={`ycall-tag${short ? ' short' : ''}`} title={title}>
       <Icon name="youth" size={13} />{!short && <span>{left}</span>}
+    </span>
+  );
+}
+
+/** Marke „Profitraining“ für Jugendspieler, die nur mittrainieren (game/youthProTraining.ts) – Jugend, Training. */
+export function ProTrainingTag({ g, p }: { g: import('../../game/state').Game; p: Player }) {
+  const e = g.youthProTraining?.[p.id];
+  if (!e || p.youthCall) return null;
+  const left = proTrainingLeft(g, p.id);
+  const title = `Trainiert mit den Profis (${e.until ? `bis ${fmtDateShort(e.until).dmy}` : 'dauerhaft'}), spielt weiter in der Jugend – bei den Profis nicht spielberechtigt. Rechtsklick: ändern oder beenden.`;
+  return (
+    <span className="ycall-tag ptrain" title={title}>
+      <Icon name="training" size={13} /><span>Profitraining{e.until ? ` · ${left}` : ''}</span>
     </span>
   );
 }

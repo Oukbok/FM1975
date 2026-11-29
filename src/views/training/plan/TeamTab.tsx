@@ -18,6 +18,7 @@ import { yearOf } from '../../../engine/economy';
 import { Game } from '../../../game/state';
 import { effectiveWeek } from '../../../game/trainingWeek';
 import { blockFactorFn } from '../../../game/trainerTeam';
+import { crowdMalus, proTrainingCount } from '../../../game/youthProTraining';
 import { templateName } from '../../../game/trainingSeason';
 import { DRILL_MAX, DRILL_STEP, hallDrillBonus, hallDrillSeason } from '../../../game/indoorRecords';
 import { DashBox, DashPage, Kpi } from '../../../ui/DashPage';
@@ -66,6 +67,8 @@ export function TeamTab({ g, refresh, onTab }: { g: Game; refresh: () => void; o
   const pendingTpl = weekOff === 1 ? plan.schedule?.[nextMon] : undefined;
   const hallUnits = days.reduce((n, d) => n + SLOT_KEYS.filter((k) => d[k] === 'halle').length, 0);
   const hallOn = hallDrillSeason(monday) || hallDrillSeason(addDaysISO(monday, 6));
+  const yt = proTrainingCount(g);
+  const ytMalus = crowdMalus(yt.total);
   const clearWeek = () => { for (const d of plan.days) for (const k of SLOT_KEYS) d[k] = null; refresh(); };
 
   return (
@@ -187,6 +190,13 @@ export function TeamTab({ g, refresh, onTab }: { g: Game; refresh: () => void; o
             );
           })}
         </div>
+        {yt.total > 0 && (
+          <div className="tr3-hallnote">
+            <b>Jugendspieler im Profitraining:</b> {yt.total}{yt.called ? ` (davon ${yt.called} verfügbar gemacht)` : ''} – {ytMalus
+              ? `Lernfaktor der Profis −${Math.round(ytMalus * 100)} % (mehr als 3 binden die Trainer).`
+              : 'ohne Abzug für die Profis (bis 3).'} <button className="tr3-link" onClick={() => onTab('youth')}>Ändern</button>
+          </div>
+        )}
         {hallUnits > 0 && (
           <div className="tr3-hallnote">
             <b>Hallentraining:</b> {hallUnits} Einheit{hallUnits === 1 ? '' : 'en'} – {hallOn

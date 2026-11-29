@@ -6,7 +6,7 @@ import { StarRating } from '../../components/StarRating';
 import { fmtDateShort, vColor } from '../../ui/format';
 import { teamStandings, type YouthStanding } from '../../game/youthComps/view';
 import PosBadge from '../../components/PosBadge';
-import { YouthCallTag } from '../../components/player/YouthCallTag';
+import { ProTrainingTag, YouthCallTag } from '../../components/player/YouthCallTag';
 import { calledUpYouth } from '../../game/youthCall';
 
 /** Kurz: „ · 3. Platz“ bzw. „ · Spielfeste“ für die Meter-Beschriftung. */
@@ -124,7 +124,7 @@ export function YouthView({ g, onChange }: { g: Game; onChange: () => void }) {
               {rows.map((pl) => (
                 <tr key={pl.id} data-pid={pl.id} className="clickable" onClick={() => setSel(pl.id)}>
                   <td className="rl-rank">{youthAgeClass(pl.age)}</td>
-                  <td className="nowrap rl-name">{pl.fullName}<YouthCallTag p={pl} today={g.calendar.currentDate} /></td>
+                  <td className="nowrap rl-name">{pl.fullName}<YouthCallTag p={pl} today={g.calendar.currentDate} /><ProTrainingTag g={g} p={pl} /></td>
                   <td className="ctr"><PosBadge p={pl} /></td>
                   <td className="num">{pl.age}</td>
                   <td className="num"><b style={{ color: vColor(pl.overall) }}>{pl.overall}</b></td>
