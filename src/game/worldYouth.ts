@@ -240,18 +240,19 @@ function fillClub(ys: WorldYouth, club: WorldClubInfo, year: number, fresh: bool
 /**
  * Ersatzverein für einen Verein, der aus der Welt fällt (Abstieg unter die simulierten Ebenen):
  * ein Verein desselben Landes auf der untersten simulierten Ebene mit den wenigsten Spielern
- * (Wunsch Pascal: niemand wird gelöscht). Land unbekannt bzw. Verein wird voll (Spielerliga) = keiner.
+ * (Wunsch Pascal: niemand wird gelöscht). Land unbekannt = keiner.
  */
 export function fallbackClub(g: Game, clubs: Map<string, WorldClubInfo>, cid: string, load: (id: string) => number): WorldClubInfo | undefined {
-  if (g.clubs[cid]) return undefined;
+  // Volle Kader des Heimatlandes (Aufsteiger in die Spielerliga ohne Übernahme seiner Weltspieler) zählen wie Heimat-Sim-Vereine.
+  const full = !!g.clubs[cid] && !g.euroClubs?.[cid];
   const sim = g.simClubs?.[cid];
-  const country = sim ? (sim.tier >= 100 ? undefined : 'Deutschland') : g.euroClubs?.[cid]?.country;
+  const country = sim ? (sim.tier >= 100 ? undefined : 'Deutschland') : full ? 'Deutschland' : g.euroClubs?.[cid]?.country;
   if (!country) return undefined;
   // Aufgelöster Staat (Sowjetunion, Jugoslawien, Tschechoslowakei): Vereine der Nachfolgestaaten.
   const lands = new Set([country, ...(COUNTRY_BY_KEY[country]?.successors ?? []).map((cc) => COUNTRY_BY_CC[cc]?.key).filter((k): k is string => !!k)]);
   let best: WorldClubInfo | undefined;
   for (const c of clubs.values()) {
-    if (!lands.has(c.country) || (country === 'Deutschland' && !!g.simClubs?.[c.id] !== !!sim)) continue;
+    if (!lands.has(c.country) || (country === 'Deutschland' && !!g.simClubs?.[c.id] !== !!(sim || full))) continue;
     if (!best || c.level > best.level || (c.level === best.level && load(c.id) < load(best.id))) best = c;
   }
   return best;
