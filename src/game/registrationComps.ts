@@ -102,7 +102,8 @@ export function suggestLeagueList(g: Game): string[] {
   const year = seasonYear(g);
   const r = homeRules(year);
   const c = me(g);
-  const sq = squadOf(g, c).filter((p) => !lacksWorkPermit(p, year)).sort((a, b) => b.overall - a.overall);
+  // Abgestellte Jugendspieler (game/youthCall.ts) gehören nicht in den Vorschlag – sie sind über `calledIds` spielberechtigt.
+  const sq = squadOf(g, c).filter((p) => !p.youthCall && !lacksWorkPermit(p, year)).sort((a, b) => b.overall - a.overall);
   if (r.listMax == null && r.listForeign == null) return sq.map((p) => p.id);
   const club = sq.filter((p) => !youngFree(g, p) && clubTrained(p, c)).length;
   const assoc = sq.filter((p) => !youngFree(g, p) && assocTrained(p)).length;
@@ -133,7 +134,17 @@ export const leagueConfirmed = (g: Game) => !!regState(g).league?.at;
 export function leagueRegistered(g: Game): string[] {
   const s = regState(g);
   const c = me(g);
-  return s.league?.at ? s.league.ids.filter((id) => c.playerIds.includes(id)) : suggestLeagueList(g);
+  const base = s.league?.at ? s.league.ids.filter((id) => c.playerIds.includes(id)) : suggestLeagueList(g);
+  // Jugendspieler, die gerade bei den Profis aushelfen (game/youthCall.ts), sind als eigener Nachwuchs
+  // für die Dauer der Abstellung spielberechtigt – ohne die gespeicherte Liste zu verändern.
+  const called = calledIds(g).filter((id) => !base.includes(id));
+  return called.length ? [...base, ...called] : base;
+}
+/** Abgestellte eigene Jugendspieler (nur solange sie im Kader stehen und keine Arbeitserlaubnis fehlt). */
+function calledIds(g: Game): string[] {
+  const c = me(g);
+  const year = seasonYear(g);
+  return c ? c.playerIds.filter((id) => { const p = g.players[id]; return !!p?.youthCall && !lacksWorkPermit(p, year); }) : [];
 }
 /** Liste für die Engine: bestätigt, oder der Vorschlag, wenn die Regeln die Liste begrenzen; sonst kein Filter. */
 export function leagueListBound(g: Game): string[] | null {
@@ -296,7 +307,8 @@ export function regCompsDaily(g: Game, d: string): void {
     coMessage(g, d, 'Kader für die Saison gemeldet', `Die Meldefrist für ${g.leagues?.playerDivision?.name ?? 'die Liga'} lief heute ab. Ich habe ${ids.length} Spieler nach meinem Vorschlag gemeldet.\nÄnderungen sind im Wechselfenster möglich: Kader › Kader, Box „Registrierung“.`);
   } else if (s.league?.at) {
     const seen = new Set(s.league.seen ?? []);
-    const fresh = c.playerIds.filter((id) => !seen.has(id) && !s.league!.ids.includes(id));
+    // Abgestellte Jugendspieler nicht dauerhaft nachmelden (spielberechtigt über `leagueRegistered`).
+    const fresh = c.playerIds.filter((id) => !seen.has(id) && !s.league!.ids.includes(id) && !g.players[id]?.youthCall);
     if (fresh.length) {
       const o = leagueListOpen(g);
       for (const id of fresh) {
@@ -318,7 +330,7 @@ export function regCompsDaily(g: Game, d: string): void {
   } else if (s.euroAt && s.manual && !compWholeSquad(g, 'euro')) {
     const o = euroListOpen(g);
     const seen = new Set(s.euroSeen ?? s.euro);
-    if (o.open && !o.winter) for (const id of c.playerIds) if (!seen.has(id) && !s.euro.includes(id) && checkEuroList(g, [...s.euro, id]).ok) s.euro.push(id);
+    if (o.open && !o.winter) for (const id of c.playerIds) if (!seen.has(id) && !s.euro.includes(id) && !g.players[id]?.youthCall && checkEuroList(g, [...s.euro, id]).ok) s.euro.push(id);
     s.euroSeen = [...c.playerIds];
   }
 }

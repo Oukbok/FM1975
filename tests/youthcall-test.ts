@@ -14,7 +14,9 @@ import { loadGameSync as loadGame, saveGameSync as saveGame } from '../src/engin
 import { prepareLoadedGame } from '../src/game/loadMigrations';
 import { promoteYouth } from '../src/engine/youth';
 import { fillYouthTeams } from '../src/game/youthTeams';
-import { bListEligible, euroRegistered, suggestEuroList } from '../src/game/registrationGame';
+import { bListEligible, euroRegistered, regState, suggestEuroList } from '../src/game/registrationGame';
+import { leagueRegistered } from '../src/game/registrationComps';
+import { leagueListOf } from '../src/engine/registration';
 import {
   callUpYouth, calledUpYouth, endYouthCall, ownMatchesPlayed, returnAllYouthCalls, youthCallBlocker, youthCallMinAge, YOUTH_CALL_MAX,
 } from '../src/game/youthCall';
@@ -86,8 +88,11 @@ const a = fit.find((p) => p.naturalPosition !== 'TW')!;
   t.lineupMap![slot[0]] = a.id;
   t.startingXI = t.startingXI.map((id) => (id === out ? a.id : id));
   t.substitutes = t.substitutes.filter((id) => id !== a.id);
-  const rl = resolveLineup(club, g.players, true, 7, { year: 1975 });
-  ok(rl.xi.some((s) => s.p.id === a.id), 'Match-Engine: steht in der Startelf');
+  const rs = regState(g);
+  const listBefore = JSON.stringify(rs.league?.ids ?? null);
+  ok(!!rs.league?.at && !rs.league.ids.includes(a.id) && leagueRegistered(g).includes(a.id) && !!leagueListOf(club.id)?.has(a.id), 'Liga-Meldeliste bestätigt: spielberechtigt ohne Eintrag in der gespeicherten Liste');
+  const rl = resolveLineup(club, g.players, true, 7, { year: 1975, league: true });
+  ok(rl.xi.some((s) => s.p.id === a.id), 'Match-Engine (mit Liga-Meldeliste): steht in der Startelf');
   const m0 = ownMatchesPlayed(g);
   const apps0 = a.careerStats.appearances;
   let days = 0;
@@ -95,6 +100,8 @@ const a = fit.find((p) => p.naturalPosition !== 'TW')!;
   ok(ownMatchesPlayed(g) === m0 + 1, `zurück nach genau einem Pflichtspiel (${g.calendar.currentDate})`);
   ok(a.careerStats.appearances === apps0 + 1, `Einsatz gezählt (${a.careerStats.minutesPlayed} Min. Karriere)`);
   ok(!club.playerIds.includes(a.id) && club.youthPlayerIds.includes(a.id) && !!g.youthPlayers[a.id] && !g.players[a.id], 'wieder in der Jugend');
+  ok(JSON.stringify(regState(g).league?.ids ?? null) === listBefore || !regState(g).league?.ids.includes(a.id), 'Meldeliste nach der Rückkehr unverändert sauber');
+  ok(!leagueListOf(club.id)?.has(a.id), 'nach der Rückkehr nicht mehr gemeldet');
   ok(!Object.values(t.lineupMap ?? {}).includes(a.id) && !t.startingXI.includes(a.id) && t.captainId !== a.id, 'aus Aufstellung/Kapitän entfernt');
   ok(g.messages.some((m) => m.relatedId === a.id && /zurück in der Jugend/.test(m.subject)), 'Nachricht „zurück in der Jugend“');
   ok(youth(g).length === sizeBefore, 'Jugendmannschaft wieder vollzählig');

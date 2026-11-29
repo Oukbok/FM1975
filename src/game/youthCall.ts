@@ -38,6 +38,7 @@ import { moraleScoreOf, moraleStepOf } from '../engine/dressingRoom';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { pruneTacticsRefs } from './tacticsRefsMigration';
 import { addDevPoints } from '../engine/devLog';
+import { bindRegistration, regState } from './registrationGame';
 
 export type YouthCallMode = 'spiel' | 'w1' | 'w2' | 'w4';
 
@@ -175,6 +176,7 @@ export function callUpYouth(g: Game, id: string, mode: YouthCallMode): string | 
   pl.shirtNumber = nr;
   pl.suspensionMatches = 0;
   setMorale(pl, 6); // Stolz: Training bei den Profis
+  bindRegistration(g); // sofort spielberechtigt (Meldeliste der Engine, game/registrationComps.ts)
   return null;
 }
 
@@ -198,6 +200,15 @@ export function endYouthCall(g: Game, p: Player, today: string, why: string, sil
   // Moral: wer gespielt hat, kommt beflügelt zurück; wer nur zugesehen hat, etwas ernüchtert.
   setMorale(p, mins >= 45 ? 3 : apps > 0 ? 1 : c.mode === 'spiel' ? -1 : -3);
   p.youthCall = undefined;
+  // Meldelisten sauber halten: von Hand für die Abstellung gemeldet → wieder heraus (game/registrationComps.ts).
+  if (club.id === g.managedClubId) {
+    const rs = regState(g);
+    if (rs.league?.ids.includes(p.id)) rs.league.ids = rs.league.ids.filter((x) => x !== p.id);
+    if (rs.league?.seen?.includes(p.id)) rs.league.seen = rs.league.seen.filter((x) => x !== p.id);
+    if (rs.euro.includes(p.id)) rs.euro = rs.euro.filter((x) => x !== p.id);
+    if (rs.euroSeen?.includes(p.id)) rs.euroSeen = rs.euroSeen.filter((x) => x !== p.id);
+  }
+  if (club.id === g.managedClubId) bindRegistration(g);
   if (silent) return;
   const minText = apps ? `${apps} ${apps === 1 ? 'Einsatz' : 'Einsätze'} (${mins} Minuten)` : 'kein Einsatz';
   pushMessage(g.messages, makeMessage({
