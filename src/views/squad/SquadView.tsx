@@ -1,4 +1,6 @@
 import SuspensionCard from '../../components/status/SuspensionCard';
+import { YouthCallTag } from '../../components/player/YouthCallTag';
+import { youthCallLeft } from '../../game/youthCall';
 import { LeaderName, LeaderLegend } from '../../components/player/LeaderMark';
 
 import { autoFillLineup } from '../../engine/lineupAI';
@@ -116,7 +118,7 @@ export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
                         return { value: n, text: String(n), label: who ? `${n} · ${who.lastName} (Tausch)` : String(n) };
                       })} />
                   </td>
-                  <td className="nowrap rl-name"><span className="tm-name"><FaceThumb p={pl} club={club} size={26} /><PlayerInfoButton p={pl} /><LeaderName p={pl} className="mk-pname">{pl.fullName}</LeaderName></span></td>
+                  <td className="nowrap rl-name"><span className="tm-name"><FaceThumb p={pl} club={club} size={26} /><PlayerInfoButton p={pl} /><LeaderName p={pl} className="mk-pname">{pl.fullName}</LeaderName><YouthCallTag p={pl} short /></span></td>
                   <td className="ctr"><PosBadge p={pl} /></td>
                   <td className="num">{pl.age}</td>
                   <td className="num mk-num"><b className="mk-ov" style={{ color: vColor(pl.overall) }}>{pl.overall}</b></td>
@@ -128,7 +130,7 @@ export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
                   <td className="num">{pl.seasonStats.appearances}</td>
                   <td className="num">{pl.seasonStats.goals}</td>
                   <td className={`nowrap ${pl.availability === 'injured' ? 'red' : pl.suspensionMatches > 0 ? 'orange-text' : 'muted'}`}>
-                    {pl.availability === 'injured' ? `verletzt (${pl.injury?.daysRemaining} T.)` : pl.suspensionMatches > 0 ? <SuspensionCard p={pl} count /> : 'fit'}
+                    {pl.availability === 'injured' ? `verletzt (${pl.injury?.daysRemaining} T.)` : pl.suspensionMatches > 0 ? <SuspensionCard p={pl} count /> : pl.youthCall ? <span title="Aus der Jugend abgestellt">Jugend · {youthCallLeft(pl, g.calendar.currentDate)}</span> : 'fit'}
                   </td>
                   <td className="ctr">{!pl.isYouth && <button className="ptk-open" title="Gespräch führen" aria-label={`Gespräch mit ${pl.lastName} führen`}
                     onClick={(e) => { e.stopPropagation(); setTalk(pl.id); }}><Icon name="talk" size={18} /></button>}</td>

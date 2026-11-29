@@ -93,6 +93,16 @@
 .pcm-item svg { color: var(--text-3); }
 .pcm-item:hover, .pcm-item:focus-visible { background: var(--rl-me-bg, rgba(var(--ink-rgb), .05)); box-shadow: inset 3px 0 0 var(--accent); outline: none; }
 .pcm-item.sep { border-top: 1px solid var(--border-soft); margin-top: 4px; padding-top: 10px; }
+.pcm-group.sep { border-top: 1px solid var(--border-soft); margin-top: 4px; padding-top: 4px; }
+.pcm-item.has-sub .pcm-caret { margin-left: auto; transition: transform .12s; }
+.pcm-item.has-sub.open .pcm-caret { transform: rotate(180deg); }
+.pcm-item.open { background: rgba(var(--ink-rgb), .04); }
+.pcm-subs { display: flex; flex-direction: column; padding: 2px 0 4px; background: rgba(var(--ink-rgb), .03); border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
+.pcm-subitem { padding: 7px 14px 7px 40px; font-size: 14px; }
+/* Jugendspieler bei den Profis (game/youthCall.ts): Marke in Kader/Aufstellung. */
+.ycall-tag { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--border); background: rgba(var(--ink-rgb), .05); color: var(--text-2); font-size: 12px; font-weight: 600; white-space: nowrap; vertical-align: middle; }
+.ycall-tag svg { color: var(--accent); }
+.ycall-tag.short { padding: 1px 4px; }
 .pcm-note { padding: 8px 14px 4px; color: var(--neg); font-size: 13px; }
 
 /* Wiki-Kapitel „Chronik der Epochen“ (views/stats/ChronicleView.tsx, gleiche Zeilen wie das Fenster). */

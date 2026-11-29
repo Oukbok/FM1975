@@ -6,6 +6,8 @@ import { StarRating } from '../../components/StarRating';
 import { fmtDateShort, vColor } from '../../ui/format';
 import { teamStandings, type YouthStanding } from '../../game/youthComps/view';
 import PosBadge from '../../components/PosBadge';
+import { YouthCallTag } from '../../components/player/YouthCallTag';
+import { calledUpYouth } from '../../game/youthCall';
 
 /** Kurz: „ · 3. Platz“ bzw. „ · Spielfeste“ für die Meter-Beschriftung. */
 const placeOf = (t?: YouthStanding) => (!t ? '' : t.fest ? ' · Spielfeste' : t.pos ? ` · ${t.pos}. Platz` : '');
@@ -62,9 +64,10 @@ export function YouthView({ g, onChange }: { g: Game; onChange: () => void }) {
     return (desc ? -c : c) || b.overall - a.overall;
   };
 
-  const youth = club.youthPlayerIds
+  // Dazu die gerade bei den Profis abgestellten (game/youthCall.ts) – ihr Platz bleibt.
+  const youth = [...club.youthPlayerIds
     .map((id) => g.youthPlayers[id])
-    .filter(Boolean);
+    .filter(Boolean), ...calledUpYouth(g, club)];
 
   // Talente nach Altersklasse G–A gruppieren.
   const byClass: Record<YouthAgeClass, Player[]> = { G: [], F: [], E: [], D: [], C: [], B: [], A: [] };
@@ -74,7 +77,7 @@ export function YouthView({ g, onChange }: { g: Game; onChange: () => void }) {
   }
   for (const cls of YOUTH_AGE_CLASS_ORDER) byClass[cls].sort(sortFn);
 
-  const p = sel ? g.youthPlayers[sel] : null;
+  const p = sel ? g.youthPlayers[sel] ?? g.players[sel] ?? null : null;
 
   const rows = sortBy === 'cls' || classFilter !== 'ALL'
     ? YOUTH_AGE_CLASS_ORDER.filter((cls) => classFilter === 'ALL' || classFilter === cls).flatMap((cls) => byClass[cls])
@@ -121,7 +124,7 @@ export function YouthView({ g, onChange }: { g: Game; onChange: () => void }) {
               {rows.map((pl) => (
                 <tr key={pl.id} data-pid={pl.id} className="clickable" onClick={() => setSel(pl.id)}>
                   <td className="rl-rank">{youthAgeClass(pl.age)}</td>
-                  <td className="nowrap rl-name">{pl.fullName}</td>
+                  <td className="nowrap rl-name">{pl.fullName}<YouthCallTag p={pl} today={g.calendar.currentDate} /></td>
                   <td className="ctr"><PosBadge p={pl} /></td>
                   <td className="num">{pl.age}</td>
                   <td className="num"><b style={{ color: vColor(pl.overall) }}>{pl.overall}</b></td>

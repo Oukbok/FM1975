@@ -2,6 +2,7 @@
 // Aufstellung: Kaderliste links (Startelf / Ersatzbank / Reserve) mit Spalten
 // und Sortierung je Abschnitt. Zeilen sind Ziehquelle und Ablageziel.
 // =============================================================================
+import { YouthCallTag } from '../player/YouthCallTag';
 import { LeaderName } from '../player/LeaderMark';
 import SuspensionCard from '../status/SuspensionCard';
 import FaceThumb from '../FaceThumb';
@@ -85,6 +86,7 @@ export default function SquadList({ xi, free = [], slotOrder = [], bench, reserv
           <PlayerInfoButton p={p} />
           <LeaderName p={p} className="lu-name">{p.fullName}</LeaderName>
           {captainId === p.id && <span className="lu-cap" title="Kapitän">K</span>}
+          <YouthCallTag p={p} short />
           {p.injury || p.availability === 'injured' ? <span className="lu-flag red">verletzt</span>
             : p.suspensionMatches > 0 ? <SuspensionCard p={p} size={20} /> : null}
         </td>

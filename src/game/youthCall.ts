@@ -56,6 +56,8 @@ export interface YouthCall {
   nr0?: number;
   /** Alter in der Jugend (Jahrgangsalter, steigt dort nur zum 1.7.) – bei den Profis zählt das echte Alter. */
   age0?: number;
+  /** Sperre aus Jugendspielen – gilt nicht bei den Profis, nach der Rückkehr wieder. */
+  sus0?: number;
   /** Minuten bis zur letzten Wochenauswertung (Spielpraxis je Woche). */
   minW?: number;
   /** Überforderte Wochen. */
@@ -76,6 +78,16 @@ const SPIEL_CAP_DAYS = 28;
 const seasonStart = (date: string) => Number(date.slice(0, 4)) - (Number(date.slice(5, 7)) < 7 ? 1 : 0);
 /** Mindestalter für Pflichtspiele der Profis (A-Jugend-Jahrgang; ab 2020/21 auch der ältere B-Jugend-Jahrgang). */
 export const youthCallMinAge = (date: string) => (seasonStart(date) >= 2020 ? 16 : 17);
+
+const dayDiff = (a: string, b: string) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+/** Restdauer kurz: „1 Spiel“, „noch 9 Tage“, „letzter Tag“ (Anzeige Kader/Aufstellung/Menü). */
+export function youthCallLeft(p: Player, today: string): string {
+  const c = p.youthCall;
+  if (!c) return '';
+  if (c.mode === 'spiel') return '1 Spiel';
+  const d = dayDiff(today, c.until);
+  return d <= 1 ? 'letzter Tag' : `noch ${d} Tage`;
+}
 
 /** Jugendspieler des Vereins, die gerade bei den Profis sind. */
 export function calledUpYouth(g: Game, club: Club | undefined = g.clubs[g.managedClubId]): Player[] {
@@ -153,7 +165,7 @@ export function callUpYouth(g: Game, id: string, mode: YouthCallMode): string | 
   pl.youthCall = {
     mode, since: today, until: cap(addDaysISO(today, def.days || SPIEL_CAP_DAYS)),
     m0: mode === 'spiel' ? ownMatchesPlayed(g) : undefined,
-    apps0: st?.appearances ?? 0, min0: st?.minutesPlayed ?? 0, ov0: pl.overall, nr0: pl.shirtNumber, age0: pl.age, minW: st?.minutesPlayed ?? 0,
+    apps0: st?.appearances ?? 0, min0: st?.minutesPlayed ?? 0, ov0: pl.overall, nr0: pl.shirtNumber, age0: pl.age, sus0: pl.suspensionMatches || undefined, minW: st?.minutesPlayed ?? 0,
   };
   // Freie Rückennummer im Profikader (ab 1993/94 eher 30–40).
   const used = new Set(club.playerIds.filter((x) => x !== id).map((x) => g.players[x]?.shirtNumber));
@@ -161,6 +173,7 @@ export function callUpYouth(g: Game, id: string, mode: YouthCallMode): string | 
   let nr = from;
   while (used.has(nr) && nr < 99) nr++;
   pl.shirtNumber = nr;
+  pl.suspensionMatches = 0;
   setMorale(pl, 6); // Stolz: Training bei den Profis
   return null;
 }
@@ -177,6 +190,8 @@ export function endYouthCall(g: Game, p: Player, today: string, why: string, sil
   if (!club.youthPlayerIds.includes(p.id)) club.youthPlayerIds.push(p.id);
   if (c.nr0 != null) p.shirtNumber = c.nr0;
   if (c.age0 != null) p.age = c.age0;
+  // Sperren der Profis gelten nicht in der Jugend (und umgekehrt).
+  p.suspensionMatches = c.sus0 ?? 0;
   const apps = (p.careerStats?.appearances ?? 0) - c.apps0;
   const mins = (p.careerStats?.minutesPlayed ?? 0) - c.min0;
   const ov = p.overall - c.ov0;

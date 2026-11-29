@@ -6,7 +6,7 @@
 // Verhandlung, Verein, Scouting, Beobachten (game/watchlist.ts). Das Browser-Menü wird dort unterdrückt, sonst nicht.
 // Provider in GameShell (innerhalb des ClubProfileProvider).
 // =============================================================================
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PlayerProfileCtx, type PlayerProfileApi } from './PlayerLink';
 import { nextProfileZ } from '../../ui/stackZ';
 import { createPortal } from 'react-dom';
@@ -26,9 +26,10 @@ import type { Player } from '../../types';
 import Icon from '../Icon';
 import type { IconName } from '../iconPaths';
 import PosBadge from '../PosBadge';
+import { YOUTH_CALL_MODES, callUpYouth, endYouthCall, youthCallBlocker, youthCallLeft } from '../../game/youthCall';
 
 interface MenuState { pid: string; x: number; y: number; /** Mehrfachauswahl (ui/useMultiSelect.ts) */ group?: string[] }
-interface Item { label: string; icon: IconName; run: () => void; sep?: boolean; danger?: boolean }
+interface Item { label: string; icon: IconName; run: () => void; sep?: boolean; danger?: boolean; /** Untermenü (klappt unter dem Punkt auf). */ sub?: Item[]; open?: boolean }
 
 const LONG_PRESS_MS = 550;
 
@@ -57,6 +58,8 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
   const [menu, setMenu] = useState<MenuState | null>(null);
   const [profile, setProfile] = useState<{ pid: string; tab: Tab; z?: number } | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  /** Aufgeklapptes Untermenü (Beschriftung des Punkts). */
+  const [subOpen, setSubOpen] = useState<string | null>(null);
   const clubApi = useClubProfile();
   const press = useRef<{ t: number; x: number; y: number } | null>(null);
 
@@ -65,6 +68,7 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
     const pid = el?.getAttribute('data-pid');
     if (!pid || !known(g, pid)) return false;
     setNote(null);
+    setSubOpen(null);
     // Rechtsklick auf eine Zeile der Mehrfachauswahl → Gruppenmenü
     const ids = el?.closest('[data-pidsel]')?.getAttribute('data-pidsel')?.split(',').filter((id) => known(g, id));
     setMenu(ids && ids.length > 1 && ids.includes(pid) ? { pid, x, y, group: ids } : { pid, x, y });
@@ -171,6 +175,25 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
       });
       if (onGoto) items.push({ label: 'Zur Aufstellung', icon: 'lineup', run: () => { onGoto('lineup'); close(); } });
     }
+    if (mine && p.isYouth) {
+      // Jugendspieler zeitweise zu den Profis (game/youthCall.ts, Wunsch Pascal).
+      const block = youthCallBlocker(g, p);
+      const active = !!p.youthCall;
+      const label = active ? `Verfügbar (${youthCallLeft(p, g.calendar.currentDate)})` : 'Verfügbar machen';
+      items.push({
+        label, icon: 'lineup', sep: true, open: subOpen === label,
+        run: () => { if (block) { setNote(block); return; } setSubOpen((o) => (o === label ? null : label)); },
+        sub: YOUTH_CALL_MODES.map((m) => ({
+          label: m.mode === 'spiel' ? '1 Spiel – nächstes Pflichtspiel' : m.label, icon: 'hourglass' as IconName,
+          run: () => { const e = callUpYouth(g, p.id, m.mode); onChange(); if (e) setNote(e); else close(); },
+        })),
+      });
+      if (active) items.push({
+        label: 'Zurück in die Jugend schicken', icon: 'youth',
+        run: () => { endYouthCall(g, p, g.calendar.currentDate, 'Du hast ihn zurück in die Jugend geschickt.', true); onChange(); close(); },
+      });
+      if (active && onGoto) items.push({ label: 'Zur Aufstellung', icon: 'lineup', run: () => { onGoto('lineup'); close(); } });
+    }
     if (!mine && !p.isYouth && club) {
       items.push({
         label: 'Transferverhandlung', icon: 'negotiations', sep: true,
@@ -234,9 +257,20 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
   }
 
   // Menü im Bild halten.
-  const W = 290, H = 44 + items.length * 38 + (note ? 60 : 0);
+  const W = 290, H = 44 + items.reduce((n, it) => n + 1 + (it.open ? it.sub?.length ?? 0 : 0), 0) * 38 + (note ? 60 : 0);
   const left = menu ? Math.min(menu.x, window.innerWidth - W - 8) : 0;
-  const top = menu ? Math.min(menu.y, window.innerHeight - H - 8) : 0;
+  const estTop = menu ? Math.min(menu.y, window.innerHeight - H - 8) : 0;
+  // Tatsächliche Höhe nachmessen (Untermenü, umbrechende Texte): Menü bleibt ganz im Bild.
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [fixTop, setFixTop] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = boxRef.current;
+    if (!el || !menu) { setFixTop(null); return; }
+    const h = el.offsetHeight;
+    const want = Math.max(8, Math.min(menu.y, window.innerHeight - h - 8));
+    setFixTop((cur) => (cur === want ? cur : want));
+  });
+  const top = fixTop ?? estTop;
 
   const pp = profile ? playerOf(g, profile.pid) ?? worldPreviewPlayer(g, profile.pid) : undefined;
   // Profil-API für <PlayerLink> (jeder Spielername öffnet das Profil)
@@ -253,7 +287,7 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
       {children}
       {menu && (p || wp || group) && createPortal(
         <div className="pcm-layer" onMouseDown={close} onContextMenu={(e) => { e.preventDefault(); close(); }}>
-          <div className="pcm" role="menu" style={{ left, top, width: W }} onMouseDown={(e) => e.stopPropagation()}
+          <div ref={boxRef} className="pcm" role="menu" style={{ left, top, width: W }} onMouseDown={(e) => e.stopPropagation()}
             onKeyDown={(e) => { if (e.key === 'Escape') close(); }}>
             {group ? (
               <div className="pcm-head">
@@ -266,10 +300,22 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
               <span className="pcm-sub">{p ? p.age : Number(g.season.slice(0, 4)) - wp![WP_FIELD.born]} J. · {ovText}</span>
             </div>}
             {items.map((it, i) => (
-              <button key={it.label} type="button" role="menuitem" autoFocus={i === 0}
-                className={`pcm-item ${it.sep ? 'sep' : ''}`} onClick={it.run}>
-                <Icon name={it.icon} size={16} /> <span>{it.label}</span>
-              </button>
+              <div key={it.label} className={`pcm-group${it.sep ? ' sep' : ''}`}>
+                <button type="button" role="menuitem" autoFocus={i === 0} aria-haspopup={it.sub ? 'menu' : undefined} aria-expanded={it.sub ? !!it.open : undefined}
+                  className={`pcm-item${it.sub ? ' has-sub' : ''}${it.open ? ' open' : ''}`} onClick={it.run}>
+                  <Icon name={it.icon} size={16} /> <span>{it.label}</span>
+                  {it.sub && <Icon name="navDown" size={14} className="pcm-caret" />}
+                </button>
+                {it.open && it.sub && (
+                  <div className="pcm-subs" role="menu">
+                    {it.sub.map((s, j) => (
+                      <button key={s.label} type="button" role="menuitem" autoFocus={j === 0} className="pcm-item pcm-subitem" onClick={s.run}>
+                        <Icon name={s.icon} size={14} /> <span>{s.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             ))}
             {note && <div className="pcm-note">{note}</div>}
           </div>

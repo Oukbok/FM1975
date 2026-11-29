@@ -2890,6 +2890,33 @@ Die aktuellen Werte stehen jederzeit im Bereich **Jugend**. Zusätzlich verengt 
 Scouting-Spanne des Potenzials.`,
   },
   {
+    id: 'youth-call-up',
+    category: 'youth',
+    title: 'Jugendspieler bei den Profis (Verfügbar machen)',
+    keywords: ['verfügbar machen', 'abstellen', 'jugend', 'profis', 'aushelfen', 'spielpraxis', 'rechtsklick', 'zurückschicken'],
+    body: `## Zeitweise zu den Profis
+Rechtsklick auf den Namen eines **eigenen Jugendspielers** › **Verfügbar machen** › **1 Spiel**, **1 Woche**, **2 Wochen** oder **4 Wochen**.
+In dieser Zeit steht er in **Kader › Kader** (Marke mit Jugend-Symbol und Restdauer), in der **Aufstellung** (Kaderliste, Bank, Feld)
+und darf in Pflichtspielen eingesetzt werden. Er trainiert mit den Profis und sammelt Spielminuten und Erfahrung.
+- **1 Spiel** = bis nach dem nächsten Pflichtspiel deines Vereins (Liga, Pokal, Europapokal).
+- Danach geht er **von selbst zurück** in seine Jugendmannschaft, eine Nachricht fasst Einsätze, Minuten und Stärke zusammen.
+- Per Rechtsklick lässt sich die Dauer ändern oder er sofort **zurück in die Jugend schicken**.
+- Sein **Platz in der Jugendmannschaft bleibt frei** – in Jugendspielen fehlt er in dieser Zeit (nie zwei Spiele am selben Tag).
+- Höchstens **5 Jugendspieler** gleichzeitig; zum Saisonende kehren alle zurück.
+
+## Wer darf?
+In Pflichtspielen der Profis sind Jugendspieler ab **17 Jahren** spielberechtigt (A-Jugend-Jahrgang), ab der Saison **2020/21**
+auch schon mit **16** (älterer B-Jugend-Jahrgang). Ausländerregel und Europapokal-Meldeliste gelten wie für alle: in die
+automatische A-Liste kommt er nicht, ab 2006 aber als Eigengewächs unter 21 über die **B-Liste**.
+
+## Was bringt es?
+Jugendliche entwickeln sich über die Jugendentwicklung – bei den Profis mit einem **Zuschlag**: am meisten, wenn die Mitspieler
+etwas besser sind, dazu Spielpraxis. Wer schon an seiner altersgemäßen Reife-Grenze steht, gewinnt vor allem Erfahrung.
+Einsatzminuten zählen außerdem als Entwicklungspunkte, die in der ersten Bewertungsrunde nach dem Hochziehen wirken.
+**Überforderung:** Sehr junge (bis 17) und deutlich schwächere Spieler laufen nur hinterher – kein Zuschlag, die Moral sinkt.
+Die Berufung selbst macht stolz (Moral steigt), wer nie spielt, kommt etwas ernüchtert zurück.`,
+  },
+  {
     id: 'youth-promotion-intake',
     category: 'youth',
     title: 'Hochziehen & Nachwuchs-Rhythmus',
