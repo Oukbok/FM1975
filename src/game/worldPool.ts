@@ -345,9 +345,9 @@ export function worldPoolSeason(g: Game): void {
     if (!core.length) continue;
     const avg = core.reduce((a, b) => a + b, 0) / core.length;
     const shift = Math.round(clamp((club.strength - avg) * 0.6, -3, 3));
-    // Abwärts nur für Spieler im Bereich der Vereinsstärke: herausragende Spieler (Stars eines Spitzenvereins)
-    // zieht das Nachführen nicht Jahr für Jahr herunter (sonst erreichte in der Welt niemand sein Potenzial).
-    if (shift) for (const w of l) { if (shift < 0 && w[W.ov] > club.strength + 3) continue; w[W.ov] = Math.round(clamp(w[W.ov] + shift, 25, Math.max(POT_CAP, shift > 0 ? 0 : w[W.ov]))); if (w[W.pot] < w[W.ov]) w[W.pot] = w[W.ov]; }
+    // Die absolute Weltspitze (ab 90) zieht das Nachführen nicht herunter – sonst erreichte in der Welt niemand
+    // ein Potenzial über 90 (Jahrhunderttalente); alle übrigen folgen weiter der Vereinsstärke (keine Inflation).
+    if (shift) for (const w of l) { if (shift < 0 && w[W.ov] >= 90) continue; w[W.ov] = Math.round(clamp(w[W.ov] + shift, 25, Math.max(POT_CAP, shift > 0 ? 0 : w[W.ov]))); if (w[W.pot] < w[W.ov]) w[W.pot] = w[W.ov]; }
     // Kadergröße halten: zu viele → schwächste Ergänzungsspieler gehen (Karriereende/unterklassig), zu wenige → auffüllen
     // Wer bleibt: Stärke, bei jungen Spielern auch das, was noch kommt (Talente aus der eigenen Jugend nicht gleich abgeben).
     const keepVal = (w: WP) => w[W.ov] + (year - w[W.born] <= 23 ? Math.max(0, w[W.pot] - w[W.ov]) * 0.6 : 0);

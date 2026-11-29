@@ -40,7 +40,7 @@ import { genCenturyCount, genCount, genDef } from './starGen';
 import { pickW, placePro, placeYouth, proWeightOf, starCands, youthWeightOf, type StarCand } from './starPlace';
 import { bumpStars, starRev } from './starIds';
 import { setWorldPlayerDecorator, WP_FIELD as W, type WP } from './worldPool';
-import { removeWorldYouth, setWorldYouthValues, worldYouthEntry, worldYouthOf } from './worldYouth';
+import { setStarYouthCheck, setWorldYouthValues, worldYouthEntry } from './worldYouth';
 
 export interface LegendsState {
   on: boolean;
@@ -254,7 +254,7 @@ function clubOfStar(g: Game, id: string): string | undefined {
 /** Aufgerückte Weltjugendliche (`pm`) übernehmen, Liste der Weltjugend kürzen. */
 function followIds(g: Game): void {
   const st = g.legends2!, pm = g.worldYouth?.pm;
-  if (!pm) return;
+  if (!pm || !st) return;
   for (const [k, v] of Object.entries(st.done)) {
     let id = v;
     for (let i = 0; i < 4 && pm[id]; i++) { const nx = pm[id]; delete pm[id]; id = nx; }
@@ -395,4 +395,11 @@ setWorldPlayerDecorator((g, p, ov, pot) => {
   const key = g.legends2 ? starKeyOf(g, p.id) : undefined;
   const def = key ? defOfKey(g, key) : undefined;
   if (def) decorateLegend(p, def, g.calendar.currentDate, ov, pot);
+});
+
+// Starspieler in der Weltjugend (auch nach Abstieg ihres Vereins, game/youthCarry.ts) rücken mit 19 immer auf.
+setStarYouthCheck((g, id) => {
+  if (!g.legends2?.on) return false;
+  if (g.worldYouth?.pm) followIds(g); // gerade gewechselte Kennungen (Abstieg/Aufstieg) zuerst nachführen
+  return legendIds(g).has(id);
 });

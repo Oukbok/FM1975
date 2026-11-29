@@ -77,6 +77,10 @@ function hash(s: string): number {
   return h >>> 0;
 }
 
+/** Starspieler unter den Jugendlichen (game/legendsGame.ts): rücken mit 19 immer auf, gehen nie vorher. Feste Bindung beim Laden des Moduls. */
+let starYouth: ((g: Game, id: string) => boolean) | null = null;
+export function setStarYouthCheck(f: (g: Game, id: string) => boolean): void { starYouth = f; }
+
 export const YOUTH_ID = 'wy';
 export const isWorldYouthId = (id: string | null | undefined): boolean => !!id && id.startsWith(YOUTH_ID);
 export const youthIdOf = (n: number) => `${YOUTH_ID}${n.toString(36)}`;
@@ -266,7 +270,7 @@ export function syncWorldYouth(g: Game, clubs: Map<string, WorldClubInfo>, year:
     if (parked(id)) continue;
     // Feste Identitäten (Starspieler `x`, Jugend abgestiegener Vereine `f`) ziehen zu einem Ersatzverein des Landes (Wunsch Pascal: niemand wird gelöscht).
     const a = ys.c[id], keep: number[] = [];
-    const fixed = (n: number) => !!ys!.x?.[n] || !!ys!.f?.[n];
+    const fixed = (n: number) => !!ys!.x?.[n] || !!ys!.f?.[n] || !!starYouth?.(g, youthIdOf(n));
     for (let i = 0; i < a.length; i += STRIDE) if (fixed(a[i])) keep.push(a[i], a[i + 1], a[i + 2]);
     const to = keep.length ? fallbackClub(g, clubs, id, (c) => (ys!.c[c]?.length ?? 0) / STRIDE) : undefined;
     if (to) { (ys.c[to.id] ??= []).push(...keep); ys.c[id] = a.filter((_, j) => !fixed(a[j - (j % STRIDE)])); }
@@ -504,20 +508,22 @@ export function worldYouthSeason(g: Game, pool: WorldPool, clubs: Map<string, Wo
     for (const x of ready) {
       const good = x.e.ov >= S - 16 || (x.e.pot >= S - 4 && x.e.ov >= S - 24);
       const star = x.e.ov >= S - 8 || x.e.pot >= S + 2;
-      // Feste Identität (Starspieler, Jugend abgestiegener Vereine): rückt immer auf, verschwindet nie.
-      const fixed = !!ys.x?.[x.e.n] && x.age >= 19;
+      // Starspieler (feste Identität bzw. von game/legendsGame.ts gemeldet): rückt mit 19 immer auf, verschwindet nie.
+      const keep = !!ys.x?.[x.e.n] || !!starYouth?.(g, x.e.id);
+      const fixed = keep && x.age >= 19;
       if ((good && (room > 0 || star)) || fixed) {
         const w = youthAsWP(g, x.e, c.country);
         const nid = `wp${(pool.next++).toString(36)}`;
         w[W.id] = nid; w[W.youth] = 0;
         pool.p.push(w);
         carryRefs(g, x.e.id, nid);
-        if (ys.x?.[x.e.n]) { (ys.pm ??= {})[x.e.id] = nid; delete ys.x[x.e.n]; }
+        if (keep) (ys.pm ??= {})[x.e.id] = nid;
+        if (ys.x?.[x.e.n]) delete ys.x[x.e.n];
         out.add(x.e.n); room--; promoted++;
       } else if (x.age >= 19) out.add(x.e.n);
     }
     // 4. Abgänge (Schule, Beruf, anderer Verein) – nie Spieler mit fester Identität
-    for (const x of list) if (x.age < 19 && !out.has(x.e.n) && r() < 0.05 && !ys.x?.[x.e.n]) out.add(x.e.n);
+    for (const x of list) if (x.age < 19 && !out.has(x.e.n) && r() < 0.05 && !ys.x?.[x.e.n] && !starYouth?.(g, x.e.id)) out.add(x.e.n);
     if (out.size) {
       for (const n of out) if (ys.f?.[n]) delete ys.f[n];
       const keep: number[] = [];
