@@ -66,6 +66,28 @@ export const WIKI_ARTICLES: WikiArticle[] = [
   // GRUNDLAGEN
   // ---------------------------------------------------------------------------
   {
+    id: 'core-search',
+    category: 'core',
+    title: 'Suche in der Kopfleiste',
+    keywords: ['suchen', 'suchfeld', 'lupe', 'strg k', 'finden', 'spieler finden', 'verein finden', 'zuletzt gesucht'],
+    body: `## Alles finden
+Die **Lupe** oben rechts in der Kopfleiste (oder **Strg+K** bzw. **/** von überall) öffnet die Suche. Schon beim Tippen erscheint eine Vorschau, geordnet nach Gruppen:
+- **Spieler** – dein Kader, deine Jugend, alle Spieler anderer Vereine im In- und Ausland,
+- **Vereine** aller Länder, **Trainer & Mitarbeiter** (dein Stab, Arbeitsmarkt, Cheftrainer),
+- **Ligen & Wettbewerbe** (alle Ligen und Pokale jedes Landes, Europapokale),
+- **Länder & Nationalteams**, **Seiten** des Menüs (z. B. „Kartenverkauf“) und **Wiki**-Artikel.
+
+## Tippen wie man denkt
+- Groß/klein, Akzente und Umlaute sind egal: „gaucho“ findet „Gaúcho“, „mueller“ und „muller“ finden „Müller“.
+- Teilwörter und Nachnamen genügen („kay“ findet „Harvey Kaynesford“), mehrere Wörter dürfen in beliebiger Reihenfolge stehen.
+- Reihenfolge: Name beginnt mit der Eingabe › ein Wort beginnt damit › enthält sie. Bei Gleichstand zuerst Eigenes und Bekanntes (dein Verein, deine Liga, Beobachtungslisten).
+
+## Bedienung
+- **↑/↓** wählen, **Enter** öffnet (Spieler-, Vereins- oder Länderprofil, Seite, Liga, Wiki-Artikel), **Esc** schließt.
+- Bei leerem Feld stehen die zuletzt geöffneten Treffer da (je Spielstand gemerkt).
+- **Alle Ergebnisse zeigen** öffnet ein Fenster mit allen Treffern und einem Reiter je Gruppe. Spieler fremder Vereine stehen dort mit der **Stärke als Spanne** – so genau, wie dein Stab sie kennt (siehe „Spielerpool“).`,
+  },
+  {
     id: 'core-overview',
     category: 'core',
     title: 'Spielüberblick',

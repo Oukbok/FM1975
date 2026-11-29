@@ -10,6 +10,7 @@ import { MENU_STRUCTURE, Screen, type MainCat } from './navigation';
 import { NatFlag } from '../components/competition/CountryFlag';
 import { natName } from '../game/national/nationalGame';
 import type { AppSettings } from '../engine/save';
+import { HeaderSearch } from './search/HeaderSearch';
 
 export interface HeaderMenu {
   settings: () => void; wiki: () => void; editor: () => void;
@@ -63,6 +64,9 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
       {/* Rechter Block: Verein, Kontostand, Einstellungen, Weiter */}
       <div className="hd-right">
         {saveMsg && <span className="save-toast">{saveMsg}</span>}
+        {/* Suche (Wunsch Pascal): Spieler, Vereine, Trainer, Ligen, Länder, Seiten, Wiki – shell/search/ */}
+        <HeaderSearch g={g} setScreen={setScreen} />
+        <span className="hd-sep" aria-hidden="true" />
         {natCode && onView ? <>
           {/* Umschalter Verein ↔ Nationalteam (Wunsch Pascal): die gerade nicht gewählte Seite ist ausgegraut, bei Hover in Farbe. */}
           <button type="button" className={`hd-club hd-switch ${view === 'club' ? 'on' : 'off'}`} title={view === 'club' ? myClub.name : `Zur Ansicht ${myClub.name}`}

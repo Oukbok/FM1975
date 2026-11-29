@@ -47,6 +47,7 @@ import { clearCohesionCache } from '../engine/cohesion';
 import { clearPlotCache } from '../engine/groundsPlots';
 import { clearSellerCache } from './transferTalks';
 import { clearPoolCache } from './playerPool';
+import { resetSearchCache } from '../shell/search/searchCore';
 import { clearNationalCache } from './national/pool';
 import { clearLegendCache } from './legendsGame';
 import { clearHomeDeepCache } from './homeDeep';
@@ -86,6 +87,7 @@ export function resetModuleState(): void {
   clearPlotCache();
   clearSellerCache();
   clearPoolCache();
+  resetSearchCache(); // letzte Eingabe der Suche in der Kopfleiste (shell/search/searchCore.ts)
   clearNationalCache();
   clearLegendCache();
   clearHomeDeepCache(); // 3./4. Ebene des Heimatlandes (game/homeDeep.ts)

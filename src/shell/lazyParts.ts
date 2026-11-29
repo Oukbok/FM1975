@@ -118,3 +118,5 @@ export const RatingCeremony = lz(() => import('../views/squad/DevelopmentReveal'
 export const ChronicleModal = lz(() => import('../views/stats/ChronicleModal'), 'ChronicleModal');
 export const CountryModal = lz(() => import('../components/country/CountryModal'), 'CountryModal');
 export const ClubEditorModal = lz(() => import('../components/ClubEditorModal'), 'default');
+// Suche in der Kopfleiste (shell/search/): Feld + Vorschau + „Alle Ergebnisse“, Index aus dem Spielstand.
+export const SearchPanel = lz(() => import('./search/SearchPanel'), 'SearchPanel');

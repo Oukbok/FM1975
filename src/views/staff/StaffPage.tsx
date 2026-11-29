@@ -8,7 +8,8 @@
 // das Profil der gewählten Person mit ihrer Eignung für jede Stelle.
 // Verhandelt wird am Verhandlungstisch (`openContractScreen({ kind: 'staff' })`).
 // =============================================================================
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { onStaffPreset, takeStaffPreset } from './staffPreset';
 import { yearOf } from '../../engine/economy';
 import type { StaffMember } from '../../engine/staffPeople';
 import { type CoachSkill, staffValueOf } from '../../engine/staffSkills';
@@ -30,7 +31,9 @@ export function StaffPage({ g, scope, onChange }: { g: Game; scope: StaffScope; 
   const [, setTick] = useState(0);
   const [view, setView] = useState<'slots' | 'fx'>('slots');
   const [f, setF] = useState<MarketState>({ role: 'all', skill: '', minLvl: 0, maxAge: 0, emp: 'free', club: '', exPro: false });
-  const [sel, setSel] = useState<{ id: string; own: boolean } | null>(null);
+  // Vorauswahl aus der Suche in der Kopfleiste (views/staff/staffPreset.ts): Profil rechts unten zeigt die Person.
+  const [sel, setSel] = useState<{ id: string; own: boolean } | null>(() => takeStaffPreset());
+  useEffect(() => onStaffPreset((s) => setSel(s)), []);
   // Verhandelt wird am Verhandlungstisch (screens/negotiation/StaffTalk.tsx); danach zeichnet die Shell die Seite neu.
   const setTalk = (t: { id: string; role: string }) => openContractScreen({ kind: 'staff', id: t.id, role: t.role });
   const [msg, setMsg] = useState<string | null>(null);

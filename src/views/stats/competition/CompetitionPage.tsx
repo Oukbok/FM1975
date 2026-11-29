@@ -15,6 +15,7 @@ import {
 } from '../../../game/competitionCountry';
 import { useSubTab } from '../../../ui/SubTabs';
 import { Caption, CountrySelect, RosterList, WinnersList } from './CountryParts';
+import { CountryFlag } from '../../../components/competition/CountryFlag';
 import { TeamFlagCtx } from './parts';
 import type { Game } from '../../../game/state';
 import { DashBox, DashPage, Empty } from '../../../ui/DashPage';
@@ -37,14 +38,17 @@ export type CompStart = 'league' | 'cup' | 'euro';
 
 /** Vorauswahl für Statistiken › Liga (Länderprofil, „Ligen der Welt“); wird einmal verbraucht –
  *  beim nächsten Öffnen der Seite oder sofort, wenn die Seite schon offen ist. */
-type Preset = { season: string; key: string };
+type Preset = { season: string; key: string; cc?: string; start?: CompStart };
 let pendingPreset: Preset | null = null;
-const presetListeners = new Set<(p: Preset) => void>();
-export function presetCompetition(season: string, key: string): void {
-  pendingPreset = { season, key };
-  const ls = [...presetListeners]; const l = ls[ls.length - 1];
-  if (l) { pendingPreset = null; l({ season, key }); }
+const presetListeners = new Set<{ start: CompStart; apply: (p: Preset) => void }>();
+/** `cc`: Land (Suche in der Kopfleiste: Ligen aller Länder), `start`: Seite Liga (Standard) oder Pokal. */
+export function presetCompetition(season: string, key: string, cc?: string, start: CompStart = 'league'): void {
+  const p: Preset = { season, key, cc, start };
+  pendingPreset = p;
+  const ls = [...presetListeners].filter((x) => x.start === start); const l = ls[ls.length - 1];
+  if (l) { pendingPreset = null; l.apply(p); }
 }
+const presetPlace = (g: Game, p: Preset): { cc: string; key: string } => (p.cc ? { cc: p.cc, key: p.key } : countryOfKey(g, p.season, p.key));
 
 function defaultKey(g: Game, opts: CompOption[], start: CompStart): string {
   if (start === 'league') return opts.find((o) => o.key === g.leagues.playerDivision.id)?.key ?? opts.find((o) => o.kind === 'league')?.key ?? opts[0]?.key ?? '';
@@ -75,8 +79,8 @@ export function CompetitionPage({ g, start, onWatch, onReplayDraw, season: seaso
 }) {
   const countries = useMemo(() => statsCountries(g), [g, g.season]);
   const homeC = homeStatsCountry(countries);
-  const [preset] = useState(() => (pendingPreset ? { ...pendingPreset, ...countryOfKey(g, pendingPreset.season, pendingPreset.key) } : null));
-  useEffect(() => { pendingPreset = null; }, []);
+  const [preset] = useState(() => (pendingPreset && (pendingPreset.start ?? 'league') === start ? { ...pendingPreset, ...presetPlace(g, pendingPreset) } : null));
+  useEffect(() => { if (pendingPreset && (pendingPreset.start ?? 'league') === start) pendingPreset = null; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [remCc, remember] = useSubTab<string>(`cmp-country-${start}`, homeC.cc);
   const [cc, setCcState] = useState(() => preset?.cc ?? (start === 'euro' ? homeC.cc : remCc));
   // Europapokale stehen unter „Europa“ (Wunsch Pascal), nicht unter einem Land: Daten aus dem Heimatland.
@@ -94,14 +98,16 @@ export function CompetitionPage({ g, start, onWatch, onReplayDraw, season: seaso
   const setKey = (k: string) => { setKeyState(k); setKind(opts.find((o) => o.key === k)?.kind); };
   // Seite schon offen: Vorauswahl von außen sofort übernehmen (sonst nur beim ersten Aufbau gelesen).
   useEffect(() => {
-    if (start !== 'league') return undefined;
-    const apply = (p: Preset) => {
-      const c = countryOfKey(g, p.season, p.key);
-      setCcState(c.cc); setSeason(p.season); setKeyState(c.key); setKind(undefined);
+    if (start === 'euro' || lockKey) return undefined;
+    const l = {
+      start, apply: (p: Preset) => {
+        const c = presetPlace(g, p);
+        setCcState(c.cc); setSeason(p.season); setKeyState(c.key); setKind(undefined);
+      },
     };
-    presetListeners.add(apply);
-    return () => { presetListeners.delete(apply); };
-  }, [g, start]);
+    presetListeners.add(l);
+    return () => { presetListeners.delete(l); };
+  }, [g, start, lockKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const last = useRef(`${start}|${g.season}`);
   useEffect(() => {
     if (last.current === `${start}|${g.season}`) return; // Startwerte (inkl. Vorauswahl) stehen schon
@@ -185,12 +191,24 @@ export function CompetitionPage({ g, start, onWatch, onReplayDraw, season: seaso
     : <CupRounds g={g} snap={snap} onWatch={onWatch}
       onReplayDraw={onReplayDraw && src === 'live' ? (ri) => onReplayDraw(effKey as 'cup' | EuroCompId, ri) : undefined} />;
 
+  // Voller Name von Land, Wettbewerb und Saison (Wunsch Pascal: bei 1366 sind die Auswahlfelder gekürzt,
+  // z. B. „Deutsch…“ – der Name steht deshalb ausgeschrieben über dem Inhalt, ohne Hovern).
+  const seasonOpt = seasons.find((x) => x.season === season);
+  const fullName = lockKey ? null : (
+    <div className="cmp-fullname">
+      {!euroMode && <CountryFlag country={country.flag} height={14} noLink />}
+      <b>{opts.find((o) => o.key === effKey)?.label ?? snap?.label ?? 'Wettbewerb'}</b>
+      <span>{euroMode ? 'Europa' : country.name}</span>
+      <span>Saison {season}{seasonOpt ? seasonSuffix(seasonOpt) : ''}</span>
+    </div>
+  );
   const withMd = isLeague && !!snap?.table?.length && (mdGames.length > 0 || country.mode !== 'world');
   const euro = ['ec', 'cwc', 'uefa'].includes(effKey);
   return (
     <TeamFlagCtx.Provider value={euro}>
     <DashPage className={`cmp-page${withMd ? ' cmp-mdpage' : ''}`}>
       <DashBox title={snap ? snap.label : 'Wettbewerb'} icon={snap?.kind === 'cup' ? 'trophy' : 'dashTabelle'} span={2} rows={2} right={header} className="cmp-main" info={start === 'euro' ? undefined : 'ligaLand'}>
+        {fullName}
         {main}
       </DashBox>
       {withMd && <MatchdayBox g={g} season={season} games={mdGames} md={md} maxMd={maxMd} onMd={onMd}
