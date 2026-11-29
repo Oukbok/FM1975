@@ -27,6 +27,7 @@ import { ORIGINS, pickOrigin, type Origin } from '../data/origins';
 import { isEraNation, landNation, natAt } from '../data/nationEras';
 import { nameAndFace } from '../data/ethnicity';
 import { youthTeamSizes, youthTradition } from '../data/worldYouthRules';
+import { COUNTRY_BY_CC, COUNTRY_BY_KEY } from '../data/world/countries';
 import type { Position } from '../types';
 import type { Game } from './state';
 import { foreignOrigin, homeOriginOf, worldValue, WP_FIELD as W, type WorldClubInfo, type WorldPool, type WP } from './worldPool';
@@ -242,9 +243,11 @@ export function fallbackClub(g: Game, clubs: Map<string, WorldClubInfo>, cid: st
   const sim = g.simClubs?.[cid];
   const country = sim ? (sim.tier >= 100 ? undefined : 'Deutschland') : g.euroClubs?.[cid]?.country;
   if (!country) return undefined;
+  // Aufgelöster Staat (Sowjetunion, Jugoslawien, Tschechoslowakei): Vereine der Nachfolgestaaten.
+  const lands = new Set([country, ...(COUNTRY_BY_KEY[country]?.successors ?? []).map((cc) => COUNTRY_BY_CC[cc]?.key).filter((k): k is string => !!k)]);
   let best: WorldClubInfo | undefined;
   for (const c of clubs.values()) {
-    if (c.country !== country || (country === 'Deutschland' && !!g.simClubs?.[c.id] !== !!sim)) continue;
+    if (!lands.has(c.country) || (country === 'Deutschland' && !!g.simClubs?.[c.id] !== !!sim)) continue;
     if (!best || c.level > best.level || (c.level === best.level && load(c.id) < load(best.id))) best = c;
   }
   return best;
