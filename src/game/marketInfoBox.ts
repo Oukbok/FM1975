@@ -12,6 +12,7 @@
 // (Bosman/Vorvertrag wie game/transferTalks.ts `startTalk`) und die beiden Verhandlungsknöpfe.
 // =============================================================================
 import type { Player } from '../types';
+import { shownPlayer } from './knowledge';
 import type { Game } from './state';
 import { poolRowOf, type PoolRow } from './playerPool';
 import { marketInfoRows, rowsFor, type MarketInfo, type Recommendation, type StarRange } from './marketView';
@@ -128,7 +129,8 @@ function scoutPoints(g: Game, r: PoolRow, full: Player | undefined, seen: Player
     }
   }
   if (seen && k >= ROUGH_FROM) {
-    const { strengths, weaknesses } = strengthsWeaknesses(seen);
+    // Nach der Schätzung deines Stabs (game/knowledge.ts), nie nach den wahren Attributen.
+    const { strengths, weaknesses } = strengthsWeaknesses(shownPlayer(g, seen));
     const exact = k >= EXACT_FROM;
     out.push({ kind: '+', text: `Stärken: ${list(strengths.slice(0, exact ? 3 : 2).map((x) => ATTR_DE[x]))}.` });
     out.push({ kind: '-', text: `Schwächen: ${list(weaknesses.slice(0, exact ? 2 : 1).map((x) => ATTR_DE[x]))}.` });

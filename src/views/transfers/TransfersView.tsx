@@ -1,4 +1,5 @@
 import ClubCrest from '../../components/ClubCrest';
+import { ovSpan } from '../../game/knowledge';
 import { ClubLink } from '../../components/club/ClubLink';
 import { ClubByName, LinkedText } from '../../ui/LinkedText';
 import PlayerModal from '../../components/PlayerModal';
@@ -99,7 +100,8 @@ export function TransfersView({ g, onDone }: { g: Game; onDone: () => void }) {
   const [search, setSearch] = useState<SearchCriteria | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [bilanz, setBilanz] = useState(false);
-  const all = search ? runSearch(g, search) : getAvailablePlayers(g.players, g.managedClubId);
+  // Reihenfolge (und damit die ersten 60) nach der Schätzung deines Stabs, nie nach wahren Werten.
+  const all = search ? runSearch(g, search) : getAvailablePlayers(g.players, g.managedClubId).map((p) => [p, ovSpan(p, g).mid] as const).sort((a, b) => b[1] - a[1]).map(([p]) => p);
   const [mf, setMf] = useState<MarketFilter>(EMPTY_FILTER);
   // Filter-Popup (Wunsch Pascal): nach dem Wissen des Stabs, vor dem Kürzen auf 60 Zeilen
   const grpRows = rowsFor(g, all.filter((p) => grp === 'all' || groupOf(p) === grp));

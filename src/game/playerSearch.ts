@@ -6,6 +6,7 @@
 // ablösefrei bei Vertragsende ab Bosman (1996). Oberfläche views/transfers/search/.
 // =============================================================================
 import { bosmanActive } from '../engine/contractTalks';
+import { shownPlayer } from './knowledge';
 import { familiarity, positionSuitability, sideOf } from '../engine/positions';
 import { scoutRange } from '../engine/scouting';
 import { POSITION_GROUPS, type AttributeKey, type Player, type Position, type PositionGroup } from '../types';
@@ -149,9 +150,11 @@ export function wouldJoin(g: Game, p: Player): boolean {
 /** Suche ausführen: Treffer nach Stärke, höchstens `limit`. */
 export function runSearch(g: Game, c: SearchCriteria, limit = 200): Player[] {
   const out: Player[] = [];
-  const pool = searchPool(g).sort((a, b) => b.overall - a.overall);
-  for (const p of pool) {
-    if (!matches(g, p, c)) continue;
+  // Gesucht, gefiltert und sortiert wird nach der Schätzung deines Stabs (game/knowledge.ts
+  // `shownPlayer`, Mitte der Spannen) – nie nach den wahren Werten fremder Spieler.
+  const pool = searchPool(g).map((p) => [p, shownPlayer(g, p)] as const).sort((a, b) => b[1].overall - a[1].overall);
+  for (const [p, seen] of pool) {
+    if (!matches(g, seen, c)) continue;
     if (c.realistic && !wouldJoin(g, p)) continue;
     out.push(p);
     if (out.length >= limit) break;
