@@ -1,9 +1,11 @@
 # Starspieler der Fußballgeschichte (früher „Ausnahmetalente“, „Legenden 2.0“) – Recherche
 
-Stilles Feature (Wunsch Pascal): Die 132 besten und berühmtesten Spieler, die zwischen 1975 und 2026 auf dem
+Stilles Feature (Wunsch Pascal): Die 152 besten und berühmtesten Spieler (132 + 20 Verteidiger/Torhüter, 11/2026), die zwischen 1975 und 2026 auf dem
 Platz standen, laufen in jedem Spielstand unbemerkt mit (Option beim Spielstart, Standard „an“). Im Spiel und in
 allen UI-sichtbaren Daten stehen **nur verfremdete Namen**; diese Datei ist die einzige Stelle mit den Vorbildern.
-Daten: `src/data/legends/` (Format `types.ts`), Ablauf `src/game/legendsGame.ts`, Erzeugung `src/game/legendFactory.ts`.
+Daten: `src/data/legends/` (Format `types.ts`), Ablauf `src/game/legendsGame.ts`, Erzeugung `src/game/legendFactory.ts`,
+zufällige Starspieler `src/game/starGen.ts`, Vereine `src/game/starPlace.ts`, Regeln `src/data/starRules.ts`.
+Messung und Entscheidungen 11/2026: Abschnitt „Starspieler weltweit“ am Ende.
 
 ## Auswahlkriterien
 1. **Aktiv 1975–2026**: mindestens eine Saison als Profi in diesem Zeitraum (Zoff, Maier, Beckenbauer, Cruyff,
@@ -186,3 +188,68 @@ Transfermarkt für Verletzungshistorie und Einsatzjahre). Geburtsdaten nach Wiki
 | diavolo | Rúben Dias | Rodrigo Diavolo | 1997-05-14 | POR | IV | 90 |
 | hakkouri | Achraf Hakimi | Akram Hakkouri | 1998-11-04 | MAR | RV | 89 |
 | gvardanic | Joško Gvardiol | Josip Gvardanić | 2002-01-23 | CRO | IV | 90 |
+
+## Starspieler weltweit (Stand 29.11.2026, Entscheidungen Pascal)
+
+**Entscheidungen:** „Ausnahmetalente“ heißen Starspieler; Jahrhunderttalente (Liste ab Potenzial 98: 6 Einträge, im Spiel
+Potenzial 95–96) nur 1–2 je Geburtsjahrzehnt, Lücken füllt der Zufall. Jeder Starspieler entsteht mit 15 in der Jugend eines
+Vereins seines Heimatlandes (Jugendqualität, fast immer 1. Liga), Übersee wächst unsichtbar auf und wechselt mit 18–24 nach
+Europa, Ostblock bis zur Öffnung 1988–1990 nur im eigenen Land (Ausnahme seltene Flucht mit Nachricht/Sperre). Bis 16 folgt er
+der Kurve seines Vorbilds, mit 17 halb, ab 18 frei; keine feste Spitze. Zusätzlich 20–25 zufällige Starspieler je Jahrgang
+(Potenzial 84–90, Länder nach Stärke/Epoche, alle Positionen) und sehr selten Stars in Jugendcamps. Nichts wird gelöscht:
+Verkäufe ins Ausland/unterklassig, Bosman-Abgänge, Spieler abgestiegener/aufgestiegener Vereine und aufgelöster Staaten
+spielen als Weltspieler weiter. KI-Vereine kaufen echte Weltspieler, Topvereine im Ausland kaufen Leistungsträger der KI.
+
+**Messung:** eigener Messtreiber außerhalb des Repos (wie `tests/sim.ts`, eigener Verein vom Autopiloten geführt), je Saison
+alle Starspieler (Liste + zufällig) mit Ort (volle Kader, Weltspieler, Weltjugend), Stärke, Verein/Land, dazu Spieler ≥ 85/90/93
+weltweit (volle Kader + Weltspieler) und in der Spielerliga, Kristallstern, größte Häufung je Verein, Verschwundene (nicht mehr
+auffindbar vor dem 30. Geburtstag, ohne Karriereende), Spielstandgröße. „vorher“ = Stand main vor dieser Arbeit (alle Stars in
+der Spielerliga), „nachher“ = diese Fassung. Läufe: A 1975 Gladbach (Seed 1975), B 1975 Bayern (Seed 7, nur nachher), C 1975
+Frankfurt (Seed 42, nur nachher), D 1995 Gladbach, E 2010 Frankfurt, F England 1975 Derby, G 3. Liga 2010 Erfurt, H DDR 1980 Jena.
+
+| Lauf | Saisons | ≥ 90 Welt Ø (max) | ≥ 93 Welt Ø | ≥ 85 Welt Ø | ≥ 90 Spielerliga Ø | ≥ 85 Spielerliga Ø | Kristallstern an Starspieler | Häufung je Verein Ø (max) | verschwunden < 30 | Spielstand am Ende |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A vorher | 45 | 2,3 (8) | 0,2 | 54 | 1,6 | 16,2 | 26/45 | 5,6 (10) | 10 | 22,4 Mio. Zeichen (2020) |
+| A nachher | 50 | 5,8 (10) | 2,3 | 78 | 1,8 | 14,8 | 38/50 | 11,0 (16) | 2 | 25,8 Mio. (2025) |
+| B nachher | 40 | 4,3 (8) | 1,8 | 66 | 1,3 | 15,8 | 31/40 | 12,1 (20) | 1 | 23,6 Mio. |
+| C nachher | 40 | 4,8 (9) | 1,4 | 60 | 2,0 | 15,9 | 28/40 | 11,4 (17) | 2 | 23,7 Mio. |
+| D vorher (1995) | 30 | 2,2 (7) | 0,0 | 81 | 0,8 | 17,0 | 17/30 | 6,5 (10) | 6 | 20,9 Mio. |
+| D nachher | 30 | 4,5 (9) | 1,6 | 92 | 1,2 | 16,4 | 13/30 | 9,4 (13) | 2 | 23,7 Mio. |
+| E vorher (2010) | 25 | 3,5 (6) | 0,3 | 68 | 2,2 | 13,0 | 10/25 | 4,4 (9) | 2 | 20,4 Mio. |
+| E nachher | 30 | 3,7 (8) | 1,1 | 92 | 1,1 | 15,0 | 12/30 | 7,9 (11) | 1 | 25,5 Mio. |
+| F vorher (England) | 30 | 2,6 (5) | 0,2 | 55 | 1,7 | 20,0 | 14/30 | 6,4 (11) | 3 | 19,6 Mio. |
+| F nachher | 40 | 4,0 (7) | 1,8 | 61 | 1,1 | 16,4 | 26/40 | 11,5 (17) | 1 | 24,7 Mio. |
+| G vorher (3. Liga 2010) | 15 | 1,5 (4) | 0,1 | 63 | 0,5 | 3,6 | 2/15 | 2,0 (5) | 18 | 16,6 Mio. |
+| G nachher | 25 | 3,2 (6) | 1,4 | 88 | 0,0 | 0,0 | 5/25 | 7,3 (10) | 0 | 20,2 Mio. |
+| H vorher (DDR 1980) | 20 | 2,5 (7) | 0,1 | 45 | 1,6 | 9,2 | 2/20 | 2,1 (5) | 4 | 16,9 Mio. |
+| H nachher | 30 | 3,9 (6) | 1,7 | 61 | 0,9 | 8,5 | 13/30 | 11,1 (18) | 3 | 23,3 Mio. |
+
+Häufung „vorher“ zählt nur die Spielerliga (dort waren alle Stars), „nachher“ alle Vereine der Welt.
+
+**Lauf A je Jahrzehnt (nachher):** neu = erstmals erschienen (L Liste / G zufällig / C Jahrhunderttalent), Herkunft
+D/Westeuropa/Ostblock/Übersee, Positionen TW/Abwehr/Mittelfeld/Sturm, Ø je Saison.
+
+| Jahrzehnt | neu L/G/C | Herkunft | Positionen | ≥ 85 Welt | ≥ 90 Welt (davon Stars) | ≥ 93 Welt | ≥ 90 / ≥ 85 Spielerliga | Kristallstern Star | Wo erwachsene Stars spielen |
+|---|---|---|---|---|---|---|---|---|---|
+| 1970er | 52/103/2 | 23/96/27/11 | 20/45/41/51 | 46 | 3,0 (2,2) | 0,2 | 1,0 / 14,0 | 3/5 | Spielerliga 19 %, England 14 %, Niederlande 11 % |
+| 1980er | 29/223/2 | 19/142/35/58 | 20/71/83/80 | 53 | 7,3 (7,1) | 3,0 | 3,4 / 14,7 | 7/10 | England 27 %, Spanien 17 %, Italien 13 %, Spielerliga 10 % |
+| 1990er | 28/238/1 | 30/149/27/61 | 25/81/80/81 | 54 | 4,2 (3,6) | 2,0 | 1,6 / 15,2 | 10/10 | Spanien 23 %, England 22 %, Italien 17 % |
+| 2000er | 22/228/3 | 26/129/22/76 | 23/62/90/78 | 81 | 7,3 (6,5) | 2,9 | 2,3 / 14,2 | 8/10 | England 25 %, Italien 24 %, Spanien 17 % |
+| 2010er | 14/229/0 | 13/151/15/64 | 17/74/70/82 | 112 | 6,6 (6,3) | 3,1 | 0,8 / 15,9 | 7/10 | England 26 %, Spanien 23 %, Italien 14 % |
+| 2020er (bis 2025) | 1/125/1 | 6/79/8/34 | 13/36/41/37 | 118 | 4,0 (2,8) | 0,5 | 0,7 / 13,8 | 3/6 | England 28 %, Spanien 23 % |
+
+Zum Vergleich vorher je Jahrzehnt: ≥ 90 Welt 1,7–3,0, ≥ 93 Welt 0–0,3, Stars nur in der Spielerliga, nach 2030 keine neuen.
+
+**Befunde:**
+- Keine Inflation: weltweit 3–7 Spieler ≥ 90 je Saison (nie mehr als 10), fast alle Starspieler; ≥ 85 weltweit +10–40 %.
+  Spitzenwerte 93–95; Jahrhunderttalente erreichen in 5–6 von 7–9 Fällen 93+, normale Listen-Stars meist 88–92,
+  zufällige nur selten 90 (8–35 von 600–1150). Spielerliga: ≥ 85 und ≥ 90 unverändert (keine Masseneinwanderung).
+- Herkunft: Jugend im Heimatland, ~90 % der zufälligen Stars in einer 1. Liga; Ostblock nie vor der Öffnung im Westen
+  außer durch Flucht (in den Läufen 0–4 Stars je Lauf; seit der Messung trifft die Flucht alle guten Spieler gleich
+  wahrscheinlich und ist mit 50 % je Jahr seltener).
+- Verschwundene vor 30: 0–3 je Lauf (vorher 2–18); bekannte Wege gefunden und behoben (Abstieg unter die simulierten
+  Ebenen, Aufsteiger ohne Übernahme, aufgelöste Staaten, Jugend nach Abstieg, Verkäufe ins Ausland).
+- Häufung: Spitzenvereine im Ausland sammeln bis 16–20 Starspieler (viele zufällige im Bereich 80–86). Weiche Gegenmittel
+  (Gehaltsgefüge bei Wechseln, Stammplatzsuche, Abwerbung der Jugend nur bis drei Ausnahmetalente) wirken, eine Grenze
+  gibt es nicht. Weltvereine haben noch keine Gehälter – offen bis zum Gehaltsmodell der Welt.
+- Spielstand: +3–5 Mio. Zeichen nach 30–50 Jahren (mehr Weltspieler, weil niemand mehr gelöscht wird), ≈ +13 %.

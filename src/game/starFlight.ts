@@ -3,7 +3,7 @@
 // den Westen – nur durch sehr seltene Sonderereignisse mit Nachricht und Sperre)
 // -----------------------------------------------------------------------------
 // Einmal im Jahr (fester Tag je Saison, Herbst oder Frühjahr = Europapokal- und
-// Länderspielreisen) setzt sich mit 60 % Wahrscheinlichkeit ein guter Spieler
+// Länderspielreisen) setzt sich mit 50 % Wahrscheinlichkeit ein guter Spieler
 // (Stärke ≥ 74, 19–30 Jahre) eines geschlossenen Landes (data/starRules.ts
 // `EAST_OPEN`) bei einer Auslandsreise ab. Er schließt sich einem westlichen Verein
 // passender Stärke an; wie damals üblich sperren ihn die Verbände für ein Jahr
@@ -36,7 +36,7 @@ export function starFlightDaily(g: Game, today: string): void {
   const season = Number(today.slice(0, 4)) - (m >= 7 ? 0 : 1);
   if (season >= 1991 || today !== flightDay(g, season) || !g.worldPool) return;
   const r = seededRng(`flight|${g.youthSalt ?? ''}|${season}|go`);
-  if (r() >= 0.6) return;
+  if (r() >= 0.5) return;
   const clubs = worldClubs(g);
   const home = homeCountryKey(g);
   const year = season;
@@ -57,9 +57,8 @@ export function starFlightDaily(g: Game, today: string): void {
     }
   }
   if (!cands.length) return;
-  const tot = cands.reduce((a, c) => a + (c.ov - 70), 0);
-  let x = r() * tot;
-  const f = cands.find((c) => (x -= c.ov - 70) <= 0) ?? cands[0];
+  // Gleich wahrscheinlich für alle guten Spieler: die größten Stars wurden besonders überwacht und privilegiert.
+  const f = cands[Math.floor(r() * cands.length)];
   // Ziel: westlicher Verein nahe seiner Stärke – ein Verein ohne vollen Kader oder ein KI-Verein deiner Liga.
   type Dest = { id: string; name: string; land: string; s: number; full: boolean };
   const dests: Dest[] = [...clubs.values()].filter((c) => c.level <= 1 && !g.simClubs?.[c.id] && !eastClosed('Deutschland', c.country, year))
