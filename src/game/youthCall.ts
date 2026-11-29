@@ -28,7 +28,8 @@
 // Saison 2020/21 ab 16 (DFL-Änderung für den älteren B-Jugend-Jahrgang).
 // Europapokal: nicht in der automatischen A-Liste, ab 2006 als Eigengewächs ≤ 21
 // über die B-Liste (game/registrationGame.ts).
-// Nur der eigene Verein; die KI nutzt das (noch) nicht.
+// KI-Vereine holen Talente ebenfalls hoch (game/youthProTrainingAi.ts); Mittraining ohne
+// Spielberechtigung und dauerhaft: game/youthProTraining.ts.
 // =============================================================================
 import type { Club, Player } from '../types';
 import type { Game } from './state';
@@ -157,7 +158,21 @@ export function callUpYouth(g: Game, id: string, mode: YouthCallMode): string | 
     c.m0 = mode === 'spiel' ? ownMatchesPlayed(g) : undefined;
     return null;
   }
-  const pl = p!;
+  moveYouthToPros(g, club, p!, mode, today);
+  setMorale(p!, 6); // Stolz: Training bei den Profis
+  bindRegistration(g); // sofort spielberechtigt (Meldeliste der Engine, game/registrationComps.ts)
+  return null;
+}
+
+/**
+ * Legt einen Jugendspieler in den Profikader (für jeden Verein – die KI nutzt das über
+ * game/youthProTrainingAi.ts). Ohne Prüfung, ohne Meldeliste/Moral.
+ */
+export function moveYouthToPros(g: Game, club: Club, pl: Player, mode: YouthCallMode, today: string): void {
+  const id = pl.id;
+  const def = YOUTH_CALL_MODES.find((m) => m.mode === mode)!;
+  const end = g.calendar.seasonEndDate;
+  const cap = (d: string) => (d > end ? end : d);
   club.youthPlayerIds = club.youthPlayerIds.filter((x) => x !== id);
   delete g.youthPlayers[id];
   g.players[id] = pl;
@@ -175,9 +190,6 @@ export function callUpYouth(g: Game, id: string, mode: YouthCallMode): string | 
   while (used.has(nr) && nr < 99) nr++;
   pl.shirtNumber = nr;
   pl.suspensionMatches = 0;
-  setMorale(pl, 6); // Stolz: Training bei den Profis
-  bindRegistration(g); // sofort spielberechtigt (Meldeliste der Engine, game/registrationComps.ts)
-  return null;
 }
 
 /** Zurück in die Jugend (Ablauf, „Zurückschicken“, Saisonende). */
@@ -262,9 +274,14 @@ export function youthCallGrowth(p: Player, squadAvg: number, weekMinutes: number
 
 /** Sonntags nach der Jugendentwicklung aller Vereine: Entwicklung der Abgestellten. */
 export function youthCallWeekly(g: Game, scoutBonus = 0): void {
-  const club = g.clubs[g.managedClubId];
-  const list = calledUpYouth(g, club);
-  if (!list.length) return;
+  // Alle Vereine: auch die KI holt Talente hoch (game/youthProTrainingAi.ts).
+  for (const club of Object.values(g.clubs)) {
+    const list = calledUpYouth(g, club);
+    if (list.length) clubCallWeekly(g, club, list, club.id === g.managedClubId ? scoutBonus : 0);
+  }
+}
+
+function clubCallWeekly(g: Game, club: Club, list: Player[], scoutBonus: number): void {
   const pros = club.playerIds.map((id) => g.players[id]).filter((p): p is Player => !!p && !p.youthCall);
   const top = pros.map((p) => p.overall).sort((a, b) => b - a).slice(0, 16);
   const avg = top.length ? top.reduce((s, v) => s + v, 0) / top.length : 60;

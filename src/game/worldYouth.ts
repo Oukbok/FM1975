@@ -331,6 +331,9 @@ export function worldYouthSeason(g: Game, pool: WorldPool, clubs: Map<string, Wo
   const r = rng(hash(`wyouth|${year}`));
   // 1. Entwicklung
   for (const a of Object.values(ys.c)) {
+    // Die zwei größten Talente ab 15 trainieren bei den Profis mit (game/youthProTrainingAi.ts):
+    // etwas schnellere Entwicklung, gleiche Grenzen. Keine zusätzlichen Zufallszahlen.
+    const pro = proTrainingPicks(a, year);
     for (let i = 0; i < a.length; i += STRIDE) {
       const age0 = year - (a[i + 1] + 1900);
       let p = a[i + 2];
@@ -338,7 +341,8 @@ export function worldYouthSeason(g: Game, pool: WorldPool, clubs: Map<string, Wo
       let ov = Math.floor(p / 100) % 100, pot = p % 100;
       for (let s = steps - 1; s >= 0; s--) {
         const age = age0 - s;
-        const d = (pot - ov) * (0.22 + r() * 0.28) + (r() - 0.4) * 2.5;
+        const d0 = (pot - ov) * (0.22 + r() * 0.28) + (r() - 0.4) * 2.5;
+        const d = d0 > 0 && pro.has(i) ? d0 * WORLD_PRO_TRAINING : d0;
         ov = Math.round(clamp(ov + d, 20, Math.min(pot, youngTop(age) - 1)));
         if (r() < 0.1) pot = Math.round(clamp(pot + (r() - 0.5) * 6, ov, POT_CAP)); // Spätstarter/Stillstand
       }
@@ -407,6 +411,16 @@ export function worldYouthSeason(g: Game, pool: WorldPool, clubs: Map<string, Wo
   }
   bump(ys);
   return promoted;
+}
+
+/** Zuschlag auf den Jahresschritt der Mittrainierenden (Weltvereine, vereinfacht). */
+export const WORLD_PRO_TRAINING = 1.08;
+/** Feldindex der zwei größten Talente (Potenzial, dann Stärke) ab 15 Jahren. */
+function proTrainingPicks(a: number[], year: number): Set<number> {
+  const c: [number, number][] = [];
+  for (let i = 0; i < a.length; i += STRIDE) if (year - (a[i + 1] + 1900) >= 15) c.push([i, (a[i + 2] % 100) * 100 + Math.floor(a[i + 2] / 100) % 100]);
+  c.sort((x, y) => y[1] - x[1] || x[0] - y[0]);
+  return new Set(c.slice(0, 2).map((x) => x[0]));
 }
 
 // -----------------------------------------------------------------------------

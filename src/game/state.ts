@@ -83,6 +83,8 @@ export interface Game {
   trainingFocus?: Partial<Record<SeasonPhase, TrainingFocus>>;
   /** Förderspieler (max. 3) mit besonderer Aufmerksamkeit im Training. */
   foerderSpieler?: string[];
+  /** Eigene Jugendspieler, die mit den Profis mittrainieren (game/youthProTraining.ts): ID → Beginn, Ende (fehlt = dauerhaft). */
+  youthProTraining?: Record<string, import('./youthProTraining').ProTrainingEntry>;
   /** Stand der Entwicklungspunkte beim letzten Monatsbericht (Spieler-ID → Punkte). */
   devReportSnapshot?: Record<string, number>;
   /** Angesprochene fremde Talente: Spieler-ID → Saison (Startjahr). */

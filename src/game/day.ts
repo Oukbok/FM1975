@@ -97,6 +97,8 @@ import type { DayUi } from './dayUi';
 import { processDayEvents, ratingPreview } from './dayEvents';
 import { youthIntakeDaily } from './dayYouthIntake';
 import { youthCallDaily, youthCallWeekly } from './youthCall';
+import { ownProTrainingBonus, proTrainingDaily } from './youthProTraining';
+import { aiProTrainingWeekly } from './youthProTrainingAi';
 import { finishActivities, monthlyFinanceClose } from './dayFinance';
 import { setCompetitionDate } from '../data/competitions/overrides';
 
@@ -151,6 +153,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   // Terminwart: Platzbegehung für morgen, Wochenend-Verlegungen (game/fixtureWatch.ts).
   fixtureWatchDaily(g, today);
   youthCallDaily(g, today); // Jugendspieler bei den Profis: Ablauf vor dem nächsten Spiel (game/youthCall.ts)
+  proTrainingDaily(g, today); // Mittraining ohne Spielberechtigung: Ende/Aufräumen (game/youthProTraining.ts)
   if (ui.onOwnMatchDue) {
     const due = findOwnMatchDue(g);
     if (due && !isPrepared(due)) { ui.onOwnMatchDue(due); return false; }
@@ -339,11 +342,15 @@ export function processDay(g: Game, ui: DayUi): boolean {
     // NLZ-Wachstum steckt seit den Nachwuchs-Investitionen in academyGrowthOf (engine/youthAcademy.ts).
     const myGrowthBonus = 0;
     const myScoutBonus = (myStaffFx.scouting ?? 0) + dataScoutingBonus(myInfra?.dataCenter ?? 1);
+    // KI: Aushilfen aus der Jugend + Mittrainierende (game/youthProTrainingAi.ts) – vor der Entwicklung,
+    // damit jeder Jugendspieler genau einmal wächst (im Jugend-Topf hier, abgestellt in youthCallWeekly).
+    const aiBonus = aiProTrainingWeekly(g, today);
+    const ownBonus = ownProTrainingBonus(g);
     for (const club of Object.values(g.clubs)) {
       if (club.id === g.managedClubId) {
-        developYouthWeekly(club, g.youthPlayers, { growthBonus: myGrowthBonus, scoutBonus: myScoutBonus });
+        developYouthWeekly(club, g.youthPlayers, { growthBonus: myGrowthBonus, scoutBonus: myScoutBonus, playerBonus: aiBonus.get(club.id) ?? ownBonus });
       } else {
-        developYouthWeekly(club, g.youthPlayers);
+        developYouthWeekly(club, g.youthPlayers, { playerBonus: aiBonus.get(club.id) });
       }
     }
     youthCallWeekly(g, myScoutBonus); // abgestellte Jugendspieler: Jugendentwicklung + Zuschlag bei den Profis

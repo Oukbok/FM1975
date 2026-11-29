@@ -5,6 +5,9 @@
 // Altersgrenze je Epoche, Europapokal-Meldeliste, Entwicklung (Messung gegen
 // gleichaltrige Jugendspieler), Speichern/Laden, Saisonende, Hochziehen.
 //   npm run test:youthcall
+// Dazu Mittraining ohne Spielberechtigung / dauerhaft (game/youthProTraining.ts): unter dem
+// Mindestalter, Ablauf, Höchstzahl, Abzug am Profitraining, Zuschlag (Messung), Speichern/Laden,
+// KI-Vereine (game/youthProTrainingAi.ts).
 // =============================================================================
 import { createNewGame } from '../src/game/newGame';
 import { processDay, DayUi } from '../src/game/day';
@@ -20,6 +23,13 @@ import { leagueListOf } from '../src/engine/registration';
 import {
   callUpYouth, calledUpYouth, endYouthCall, ownMatchesPlayed, returnAllYouthCalls, youthCallBlocker, youthCallMinAge, YOUTH_CALL_MAX,
 } from '../src/game/youthCall';
+import {
+  PRO_TRAINING_MAX, PRO_TRAINING_MIN_AGE, crowdMalus, endProTraining, proTrainees, proTrainingBlocker, proTrainingCount, startProTraining, youthCrowdFactor,
+} from '../src/game/youthProTraining';
+import { AI_CALL_NEED, aiTrainees } from '../src/game/youthProTrainingAi';
+import { blockFactorFn } from '../src/game/trainerTeam';
+import { devContextFor } from '../src/game/staffGame';
+import { BLOCKS_BY_ID } from '../src/engine/weeklyTraining';
 import type { Game } from '../src/game/state';
 import type { Player } from '../src/types';
 
@@ -187,6 +197,109 @@ const a = fit.find((p) => p.naturalPosition !== 'TW')!;
   const bl = bListEligible(g2.players[y.id], own(g2));
   console.log(`  2008: ${y.fullName} ${y.id} B-Liste möglich: ${bl}`);
   ok(!suggestEuroList(g2).includes(y.id) && euroRegistered(g2).includes(y.id) === bl, '2008: nicht in der A-Vorauswahl, gemeldet nur über die B-Liste');
+}
+
+// 6) Mittraining unter dem Mindestalter: nur Training, kein Einsatz -----------------
+{
+  const g3 = fresh();
+  until(g3, '1975-09-01');
+  const c3 = own(g3);
+  const u = youth(g3).filter((p) => p.age === 16 && !p.injury).sort((x, y) => y.potentialStars - x.potentialStars)[0];
+  const kid = youth(g3).find((p) => p.age < PRO_TRAINING_MIN_AGE)!;
+  ok(!!youthCallBlocker(g3, u), `16-Jähriger: kein „Verfügbar machen“ (${youthCallBlocker(g3, u)})`);
+  ok(!!proTrainingBlocker(g3, kid), `unter ${PRO_TRAINING_MIN_AGE}: kein Mittraining (${proTrainingBlocker(g3, kid)})`);
+  ok(startProTraining(g3, u.id, 2) === null, `${u.fullName} (${u.age}) trainiert 2 Wochen mit`);
+  ok(c3.youthPlayerIds.includes(u.id) && !!g3.youthPlayers[u.id] && !c3.playerIds.includes(u.id) && !g3.players[u.id], 'bleibt im Jugend-Topf, nicht im Profikader');
+  ok(proTrainees(g3).some((p) => p.id === u.id) && inBoth(g3).length === 0, 'als Mittrainierender gezählt, genau ein Topf');
+  const rl = resolveLineup(c3, g3.players, true, 7, { year: 1975, league: true });
+  ok(!rl.xi.some((s2) => s2.p.id === u.id) && !rl.bench.some((b2) => b2.id === u.id), 'Match-Engine: weder Startelf noch Bank');
+  const apps0 = u.careerStats.appearances;
+  until(g3, addDays('1975-09-01', 13));
+  ok(!!g3.youthProTraining?.[u.id], `nach 13 Tagen noch im Profitraining (${g3.calendar.currentDate})`);
+  until(g3, addDays('1975-09-01', 15));
+  ok(!g3.youthProTraining?.[u.id] && g3.messages.some((m) => m.relatedId === u.id && /wieder im Jugendtraining/.test(m.subject)), 'nach 2 Wochen zurück, Nachricht');
+  ok(u.careerStats.appearances === apps0 || !!g3.youthPlayers[u.id], 'kein Einsatz bei den Profis');
+
+  // 7) Dauerhaft, Höchstzahl, Abzug am Profitraining -------------------------------
+  ok(startProTraining(g3, u.id) === null && !g3.youthProTraining![u.id].until, 'dauerhaft (ohne Ende)');
+  until(g3, addDays(g3.calendar.currentDate, 35));
+  ok(!!g3.youthProTraining?.[u.id], `dauerhaft: nach 5 Wochen noch dabei (${g3.calendar.currentDate})`);
+  ok(crowdMalus(3) === 0 && Math.abs(crowdMalus(4) - 0.02) < 1e-9 && Math.abs(crowdMalus(7) - 0.08) < 1e-9 && Math.abs(crowdMalus(8) - 0.08) < 1e-9, 'Abzug: bis 3 frei, je weiterem −2 %, höchstens −8 %');
+  const f0 = youthCrowdFactor(g3);
+  const block = BLOCKS_BY_ID['kondition'];
+  const bf0 = blockFactorFn(g3)(block);
+  const more = youth(g3).filter((p) => p.age >= 15 && !p.injury && p.id !== u.id).sort((x, y) => y.potentialStars - x.potentialStars);
+  const callable = more.filter((p) => p.age >= 17);
+  callUpYouth(g3, callable[0].id, 'w4');
+  callUpYouth(g3, callable[1].id, 'w4');
+  const res = more.filter((p) => p.age < 17 || p.id !== callable[0].id && p.id !== callable[1].id).slice(0, PRO_TRAINING_MAX)
+    .map((p) => startProTraining(g3, p.id));
+  const n = proTrainingCount(g3);
+  ok(n.total === PRO_TRAINING_MAX && res.some((r) => typeof r === 'string'), `höchstens ${PRO_TRAINING_MAX} inkl. Abgestellter (${n.trainees} + ${n.called}; ${res.find((r) => r)})`);
+  const f1 = youthCrowdFactor(g3);
+  const bf1 = blockFactorFn(g3)(block);
+  ok(f0 === 1 && Math.abs(f1 - 0.92) < 1e-9, `Abzug bei ${n.total}: Faktor ${f1}`);
+  ok(Math.abs(bf1 / bf0 - 0.92) < 1e-6, `Lernfaktor der Bausteine ${bf0.toFixed(3)} → ${bf1.toFixed(3)}`);
+  const pro = g3.players[c3.playerIds.find((id) => !g3.players[id]?.youthCall)!];
+  const parts = devContextFor(g3, g3.calendar.currentDate)(c3).playerParts?.(pro) ?? [];
+  ok(parts.some(([k, v]) => k === 'jugend_mittraining' && Math.abs(v - 0.92) < 1e-9), 'Begründung „jugend_mittraining“ in der Entwicklung der Profis');
+  // Speichern/Laden
+  saveGame('pt', { name: 'pt', managerName: 't', clubName: 't', clubId: g3.managedClubId, season: g3.season, gameDate: g3.calendar.currentDate }, g3);
+  const s3 = loadGame<Game>('pt')!; prepareLoadedGame(s3.game);
+  ok(JSON.stringify(s3.game.youthProTraining) === JSON.stringify(g3.youthProTraining) && proTrainingCount(s3.game).total === n.total, 'Laden: Mittraining erhalten');
+  for (const p of proTrainees(g3)) endProTraining(g3, p.id);
+  ok(proTrainees(g3).length === 0 && proTrainingCount(g3).called === 2, 'Beenden: nur noch die Abgestellten');
+}
+
+// 8) Messung: Zuschlag für Talente, Abzug für Profis (gleicher Spielstand, 8 Wochen) ----
+{
+  const base = fresh();
+  until(base, '1975-09-01');
+  saveGame('pm', { name: 'pm', managerName: 't', clubName: 't', clubId: base.managedClubId, season: base.season, gameDate: base.calendar.currentDate }, base);
+  const copy = () => { const s2 = loadGame<Game>('pm')!; prepareLoadedGame(s2.game); return s2.game; };
+  const gA = copy(), gB = copy();
+  const room = (p: Player) => (p.development.potentialAbility ?? p.overall) - p.overall;
+  const ids = youth(gA).filter((p) => p.age >= 15 && p.age <= 18 && !p.injury).sort((x, y) => room(y) - room(x)).slice(0, PRO_TRAINING_MAX).map((p) => p.id);
+  const a0 = new Map(ids.map((id) => [id, attrSum(gA.youthPlayers[id])]));
+  // Junge Profis (≤ 24): ihre Punkte kommen fast nur aus dem Training (bei Älteren mischt sich der Abbau hinein).
+  const proIds = own(gA).playerIds.filter((id) => (gA.players[id]?.age ?? 99) <= 24);
+  for (const id of ids) startProTraining(gA, id);
+  until(gA, '1975-10-27'); until(gB, '1975-10-27');
+  const pl = (g4: Game, id: string) => g4.youthPlayers[id] ?? g4.players[id];
+  const gain = (g4: Game) => ids.reduce((s2, id) => s2 + attrSum(pl(g4, id)) - a0.get(id)!, 0) / ids.length;
+  const dp = (g4: Game) => proIds.reduce((s2, id) => s2 + (g4.players[id]?.development.devPoints ?? 0), 0) / proIds.length;
+  const gA1 = gain(gA), gB1 = gain(gB), dA = dp(gA), dB = dp(gB);
+  console.log(`  Messung 8 Wochen (n = ${ids.length} Talente 15–18): Attributpunkte Ø mittrainiert ${gA1.toFixed(1)} / nur Jugend ${gB1.toFixed(1)} (+${((gA1 / Math.max(0.1, gB1) - 1) * 100).toFixed(0)} %); devPoints Profis ≤ 24 Ø ${dA.toFixed(3)} / ${dB.toFixed(3)} (${((dA / dB - 1) * 100).toFixed(1)} %)`);
+  ok(gA1 > gB1, 'Talente profitieren vom Mittraining');
+  ok(gA1 <= gB1 * 1.3 + 1, 'Zuschlag klein (höchstens etwa +30 %)');
+  ok(dA < dB && dA > dB * 0.85, 'Profis: kleiner Abzug bei 8 Mittrainierenden');
+}
+
+// 9) KI-Vereine: Aushilfen bei Personalnot, Mittrainierende, Grenzen ------------------
+{
+  const g5 = fresh();
+  let calls = 0, maxPer = 0, young = 0, minutes = 0, trainees = 0;
+  const seen = new Set<string>();
+  for (let d = '1975-08-03'; d < '1976-05-30'; d = addDays(d, 7)) {
+    until(g5, d);
+    for (const c of Object.values(g5.clubs)) {
+      if (c.id === g5.managedClubId) continue;
+      const cu = calledUpYouth(g5, c);
+      calls += cu.length;
+      for (const p of cu) { seen.add(p.id); if (p.age < youthCallMinAge(g5.calendar.currentDate)) young++; }
+      const tr = aiTrainees(g5, c, cu.length).length;
+      trainees += tr;
+      maxPer = Math.max(maxPer, cu.length + tr);
+    }
+  }
+  for (const id of seen) minutes += (g5.players[id] ?? g5.youthPlayers[id])?.careerStats.minutesPlayed ?? 0;
+  console.log(`  KI 1975/76: ${seen.size} Jugendspieler als Aushilfe (Σ ${calls} Wochen, ${minutes} Minuten), Ø ${(trainees / Object.keys(g5.clubs).length / 43).toFixed(2)} Mittrainierende je Verein und Woche, höchstens ${maxPer} je Verein (Personalnot unter ${AI_CALL_NEED})`);
+  ok(seen.size > 0 && trainees > 0, 'KI nutzt Aushilfen und Mittraining');
+  ok(maxPer <= 3, 'KI: höchstens 3 zugleich (kein Abzug)');
+  ok(young === 0, 'KI: Aushilfen nur ab dem Mindestalter');
+  ok(inBoth(g5).length === 0, 'KI: genau ein Topf');
+  until(g5, '1976-07-02');
+  ok(Object.values(g5.players).every((p) => !p.youthCall), 'Saisonwechsel: alle KI-Aushilfen zurück');
 }
 
 function addDays(d: string, n: number): string { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }

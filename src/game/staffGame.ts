@@ -25,6 +25,7 @@ import { ownStaffSeason } from './trainerTeam';
 import { bindCoaching, ownCoaching } from './coachingGame';
 import { closeHeadCoach } from './headCoaches';
 import { planDevFactor } from './trainingWeek';
+import { youthCrowdFactor } from './youthProTraining';
 
 export const MAX_FOERDER = 3;
 
@@ -56,6 +57,7 @@ export function devContextFor(g: Game, date: string): (club: Club) => ClubDevCon
   const foerder = new Set(g.foerderSpieler ?? []);
   const aiExtra = aiStaffExtras(g);
   const plan = planDevFactor(g);
+  const crowd = youthCrowdFactor(g); // Jugendspieler im Profitraining (game/youthProTraining.ts)
   // Niveau der Trainerteams aller Vereine für diese Woche hinterlegen (Decke/Lerntempo je Spieler).
   bindCoaching(g);
   const sim = !!(g as Game & { simAutoManage?: boolean }).simAutoManage;
@@ -80,6 +82,7 @@ export function devContextFor(g: Game, date: string): (club: Club) => ClubDevCon
       [`fokus:${focus}`, focusEffect(focus, p).dev],
       ['plan', plan],
       ['foerder', foerder.size ? (foerder.has(p.id) ? (staffed ? 1.25 : 1.15) : 0.97) : 1],
+      ...(crowd < 1 ? [['jugend_mittraining', crowd] as [string, number]] : []),
     ];
     return {
       training,

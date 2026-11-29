@@ -32,7 +32,7 @@ const OVR_PER_ATTR_POINT = 0.34;   // wie in development.ts
 export function developYouthWeekly(
   club: Club,
   youthPlayers: Record<string, Player>,
-  opts?: { growthBonus?: number; scoutBonus?: number },
+  opts?: { growthBonus?: number; scoutBonus?: number; playerBonus?: (p: Player) => number },
 ): YouthDevReveal[] {
   const reveals: YouthDevReveal[] = [];
   // NLZ (Block p11) erhöht das Wachstum zusätzlich zur klassischen Akademie.
@@ -58,7 +58,9 @@ export function developYouthWeekly(
     const aFactor = ageFactor(p.age);
     const pFactor = potentialFactor(p);
     // Entwicklungstempo (verdeckt) und Professionalität (Charakter) (engine/talent.ts), im Mittel ≈ 1.
-    const weekGain = YOUTH_BASE_GAIN * aFactor * pFactor * growth * (p.age >= 14 ? maturityGrowth(p) : 1) * tempoFactor(p) * diligenceFactor(p);
+    // Zuschlag je Spieler: Mittraining bei den Profis (game/youthProTraining.ts).
+    const own = opts?.playerBonus ? Math.max(0, opts.playerBonus(p)) : 0;
+    const weekGain = YOUTH_BASE_GAIN * aFactor * pFactor * growth * (1 + own) * (p.age >= 14 ? maturityGrowth(p) : 1) * tempoFactor(p) * diligenceFactor(p);
 
     // --- Akkumulator über eine Auswahl entwicklungsrelevanter Attribute füllen
     const devAttrs = developmentAttrsFor(p.naturalPosition);

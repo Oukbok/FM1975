@@ -15,6 +15,7 @@
 // =============================================================================
 import { hallDrillSeason } from './indoorRecords';
 import { privateTrainingFactor } from './private/privateState';
+import { youthCrowdFactor } from './youthProTraining';
 import { Game } from './state';
 import { TrainingBlock, TrainingBlockCategory } from '../types';
 import { STAFF_BY_ID, staffAvailable } from '../data/staff';
@@ -444,7 +445,8 @@ export function blockFactorFn(g: Game): (b: TrainingBlock) => number {
   const year = yearOf(g.calendar.currentDate);
   const cache = new Map<CoachSkill, number>();
   // Privatleben: Trainingslehre und Energie des Managers (game/private/privateState.ts).
-  const priv = privateTrainingFactor(g);
+  // Zu viele Jugendspieler im Profitraining: kleiner Abzug (game/youthProTraining.ts).
+  const priv = privateTrainingFactor(g) * youthCrowdFactor(g);
   // Hallentraining: volle Wirkung nur in der Hallenzeit (Nov–Jan, game/indoorRecords.ts), sonst halb.
   const hallOff = !hallDrillSeason(g.calendar.currentDate);
   return (b) => b.id === 'halle' && hallOff ? 0.5 * inner(b) : inner(b);
