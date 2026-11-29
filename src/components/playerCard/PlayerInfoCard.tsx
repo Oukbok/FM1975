@@ -30,11 +30,8 @@ import { bestPositions, nationName } from '../player/profileData';
 import { PLAYER_TYPE, POS_DE, utcDate } from '../player/shared';
 import { CardAttributes, CardPositions } from './PlayerCardParts';
 
-/** Feste Größe der Karte in UI-Pixeln (wächst nur mit der UI-Skalierung). */
-export const CARD_W = 900;
-export const CARD_H = 560;
-/** Anzeigefaktor der schwebenden Karte (Wunsch Pascal: 75 % größer); Layout bleibt 900 × 560. */
-export const CARD_ZOOM = 1.75;
+// Größe: so groß wie der Inhalt (Wunsch Pascal), Schrift in derselben Größe wie die Seite
+// dahinter – die Karte wächst nur mit der UI-Skalierung (kein eigener Zoom mehr).
 
 /** Ansehen in Worten – reine Anzeige aus Stärke und Länderspielen (kein verdeckter Wert). */
 function standing(p: Player): string {
@@ -73,11 +70,11 @@ export default function PlayerInfoCard({ p, g }: { p: Player; g?: Game }) {
   const caps = p.intl?.caps ?? 0;
 
   return (
-    <div className="pc-card" style={{ width: CARD_W, height: CARD_H, ['--club' as string]: club?.colors.primary ?? 'var(--border)' }}>
+    <div className="pc-card" style={{ ['--club' as string]: club?.colors.primary ?? 'var(--border)' }}>
       <header className="pc-head">
         <div className="pc-portrait">
-          {club && <span className="pc-crest"><ClubCrest club={club} size={46} /></span>}
-          <span className="pc-face"><PlayerAvatar key={p.id} player={p} club={club} size={116} priority /></span>
+          {club && <span className="pc-crest"><ClubCrest club={club} size={50} /></span>}
+          <span className="pc-face"><PlayerAvatar key={p.id} player={p} club={club} size={130} priority /></span>
         </div>
         <div className="pc-id">
           <h2 className="pc-name">{p.shirtNumber ? <span className="pc-no">{p.shirtNumber}</span> : null}<LeaderName p={p}>{p.fullName}</LeaderName></h2>

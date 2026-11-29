@@ -1,7 +1,7 @@
 // Screenshots + Prüfung der Spieler-Infokarte (components/playerCard/):
 //   Hover auf den Info-Knopf in der Kaderliste der Aufstellung (Torwart + Feldspieler),
 //   2 s Hover auf eine Karte auf dem Feld und der Bank, Ziehen öffnet nie, Kader › Übersicht.
-//   Prüft: Karte ganz im Bildschirm, feste Größe, Zoom 1,75, Köpfe auf dem Feld ohne Spalt zur Box, keine JS-Fehler. 1920×1080, 1366×768 und 1280×800.
+//   Prüft: Karte ganz im Bildschirm, so groß wie der Inhalt (keine abgeschnittenen Werte), Schrift wie die Seite (nur UI-Skalierung), Köpfe auf dem Feld ohne Spalt zur Box, keine JS-Fehler. 1920×1080, 1366×768 und 1280×800.
 //   npm run build && node tests/playercard-shots.mjs [ordner]   (SAVE=… Standard public/saves/ddr-1980.txt)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -61,17 +61,16 @@ async function cardBox(page) {
     const t = inner ? getComputedStyle(inner).transform : 'none';
     const s = (content ? parseFloat(getComputedStyle(content).zoom || '1') || 1 : 1) * (t && t !== 'none' ? new DOMMatrix(t).a : 1);
     return { s, x: r.x, y: r.y, w: r.width, h: r.height, vw: innerWidth, vh: innerHeight, ow: c.offsetWidth, oh: c.offsetHeight,
-      over: [...document.querySelectorAll('.pc-card *')].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow === 'hidden' && !e.matches('.pc-fact > b, .pc-club, .pc-name, .pc-arow > span, .pc-fk > b')).length };
+      overList: [...document.querySelectorAll('.pc-card *')].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow === 'hidden' && !e.matches('.pc-club')).map((e) => e.className + ':' + e.textContent.slice(0, 30)), over: [...document.querySelectorAll('.pc-card *')].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow === 'hidden' && !e.matches('.pc-club')).length };
   });
 }
 function inside(b, tag) {
   check(!!b, `${tag}: Karte offen`);
   if (!b) return;
   check(b.x >= 0 && b.y >= 0 && b.x + b.w <= b.vw + 0.5 && b.y + b.h <= b.vh + 0.5, `${tag}: Karte im Bildschirm (${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.w)}×${Math.round(b.h)})`);
-  check(b.ow === 900 && b.oh === 560, `${tag}: feste Größe 900×560 (${b.ow}×${b.oh})`);
-  // Anzeige 1,75 × UI-Skalierung, bei kleinem Fenster so groß wie möglich (eine Seite füllt das Fenster)
-  const full = b.w >= b.vw - 16 - 1 || b.h >= b.vh - 16 - 1;
-  check(Math.abs(b.w / b.ow - b.s * 1.75) < 0.02 || full, `${tag}: Zoom 1,75 × UI ${b.s.toFixed(2)} oder fensterfüllend (${(b.w / b.ow).toFixed(2)})`);
+  check(b.over === 0, `${tag}: nichts abgeschnitten (${b.over} ${(b.overList || []).join(" | ")}) – Größe ${b.ow}×${b.oh}`);
+  // Schrift wie auf der Seite: nur UI-Skalierung, bei kleinem Fenster kleiner
+  check(Math.abs(b.w / b.ow - b.s) < 0.02 || b.w / b.ow < b.s, `${tag}: Maßstab = UI ${b.s.toFixed(2)} (${(b.w / b.ow).toFixed(2)})`);
 }
 
 for (const vp of [{ width: 1920, height: 1080 }, { width: 1366, height: 768 }, { width: 1280, height: 800 }]) {

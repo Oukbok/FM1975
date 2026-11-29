@@ -4,7 +4,7 @@
 //    Hover/Fokus öffnet die Karte sofort, Verlassen schließt sie, Tippen schaltet um.
 //  - useDelayedPlayerCard(ms, gesperrt): Hover mit Verzögerung (Aufstellung: Karten auf
 //    dem Feld und der Bank nach 2 s); Drücken/Ziehen schließt sofort und öffnet nie.
-// Die Karte hängt per Portal an <body>, wächst mit der UI-Skalierung × CARD_ZOOM (ui/floating.ts),
+// Die Karte hängt per Portal an <body>, ist so groß wie ihr Inhalt, wächst mit der UI-Skalierung (ui/floating.ts),
 // liegt neben dem Auslöser und ragt nie aus dem Bildschirm (sonst kleiner skaliert).
 // Sie ist reine Anzeige (`pointer-events: none`), damit sie nie den Hover stört.
 // Immer nur eine Karte offen.
@@ -15,7 +15,7 @@ import type { Player } from '../../types';
 import Icon from '../Icon';
 import { useClubProfile } from '../club/ClubLink';
 import { fitScale, placeBeside } from '../../ui/floating';
-import PlayerInfoCard, { CARD_H, CARD_W, CARD_ZOOM } from './PlayerInfoCard';
+import PlayerInfoCard from './PlayerInfoCard';
 
 /** Schließt die gerade offene Karte (nur eine zur Zeit). */
 let closeActive: (() => void) | null = null;
@@ -29,9 +29,13 @@ function release(close: () => void) { if (closeActive === close) closeActive = n
 export function PlayerCardPortal({ p, anchor, onClose }: { p: Player; anchor: HTMLElement; onClose: () => void }) {
   const g = useClubProfile()?.game;
   const [pos, setPos] = useState<{ left: number; top: number; s: number } | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  // Erst unsichtbar ohne Skalierung messen, dann neben den Auslöser setzen.
   useLayoutEffect(() => {
-    const s = fitScale(CARD_W, CARD_H, 8, CARD_ZOOM);
-    const { left, top } = placeBeside(anchor.getBoundingClientRect(), CARD_W * s, CARD_H * s);
+    const card = box.current?.firstElementChild as HTMLElement | null;
+    const w = card?.offsetWidth || 760, h = card?.offsetHeight || 460;
+    const s = fitScale(w, h, 8);
+    const { left, top } = placeBeside(anchor.getBoundingClientRect(), w * s, h * s);
     setPos({ left, top, s });
   }, [anchor, p.id]);
   useEffect(() => {
@@ -53,7 +57,8 @@ export function PlayerCardPortal({ p, anchor, onClose }: { p: Player; anchor: HT
   }, [onClose, anchor]);
   if (typeof document === 'undefined') return null;
   return createPortal(
-    <div className="pc-float" role="tooltip" aria-label={`Infokarte ${p.fullName}`}
+    // Kleine Bildschirme: Schrift wie im Spielrahmen anheben (data-fs, 34-compact-fonts.css) – das Portal liegt außerhalb.
+    <div ref={box} className="pc-float" data-fs={document.querySelector('.display-inner[data-fs]') ? 'lift' : undefined} role="tooltip" aria-label={`Infokarte ${p.fullName}`}
       style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, transform: `scale(${pos?.s ?? 1})`, visibility: pos ? 'visible' : 'hidden' }}>
       <PlayerInfoCard p={p} g={g} />
     </div>,

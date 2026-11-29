@@ -30,45 +30,45 @@ button.pc-ibtn::after { content: ''; position: absolute; inset: -4px; }
 }
 .pc-card {
   position: relative; box-sizing: border-box; overflow: hidden;
-  display: grid; grid-template-rows: 150px minmax(0, 1fr) 62px;
+  display: grid; grid-template-rows: auto auto auto; width: max-content; max-width: 1100px;
   background: var(--elevated); color: var(--text);
   border: 1px solid var(--border-strong); border-top: 3px solid var(--club, var(--border));
   border-radius: 6px; box-shadow: var(--shadow-lg, var(--shadow));
-  font-family: var(--font-ui); font-size: 13px; text-align: left;
+  font-family: var(--font-ui); font-size: 15px; text-align: left;
 }
 .pc-dim { color: var(--text-3); font-weight: 400; }
 .pc-sh {
-  font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px;
+  font-size: 12.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px;
   border-bottom: 1px solid var(--border); padding-bottom: 2px; margin-bottom: 2px;
 }
 
 /* Kopf: Gesicht | Name + Steckbrief | Stärke + Vertrag */
 .pc-head {
-  display: grid; grid-template-columns: 150px minmax(0, 1fr) 240px; gap: 18px;
-  padding: 0 18px 0 12px; background: var(--panel-2); border-bottom: 1px solid var(--border);
+  display: grid; grid-template-columns: 140px minmax(0, 1fr) 260px; gap: 18px;
+  padding: 0 16px 0 10px; background: var(--panel-2); border-bottom: 1px solid var(--border);
 }
-.pc-portrait { position: relative; height: 150px; }
+.pc-portrait { position: relative; height: 148px; }
 .pc-crest { position: absolute; left: 2px; top: 10px; opacity: 0.9; }
 .pc-face { position: absolute; right: 0; bottom: 0; line-height: 0; }
 .pc-id { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
 .pc-name {
-  margin: 0; font-family: var(--font-display); font-size: 30px; font-weight: 600; line-height: 1.05;
+  margin: 0; font-family: var(--font-display); font-size: 34px; font-weight: 600; line-height: 1.05;
   letter-spacing: 0.3px; color: var(--text-hi, var(--text)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .pc-no { color: var(--text-3); margin-right: 10px; font-weight: 500; }
-.pc-posline { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-2); white-space: nowrap; }
-.pc-meta { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px 16px; font-size: 13.5px; color: var(--text-2); white-space: nowrap; min-width: 0; }
+.pc-posline { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--text-2); white-space: nowrap; }
+.pc-meta { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px 16px; font-size: 15.5px; color: var(--text-2); white-space: nowrap; min-width: 0; }
 .pc-meta b { color: var(--text); font-weight: 600; }
 .pc-nat, .pc-club { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .pc-club { overflow: hidden; text-overflow: ellipsis; }
 .pc-tag {
-  font-size: 11px; font-weight: 600; color: var(--text-2); padding: 1px 6px;
+  font-size: 12.5px; font-weight: 600; color: var(--text-2); padding: 1px 6px;
   border: 1px solid var(--border); border-radius: 4px;
 }
 .pc-keys { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
 .pc-ovr { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 2px; }
-.pc-ovr > span { font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px; }
-.pc-ovr > b { font-family: var(--font-display); font-size: 36px; font-weight: 600; line-height: 1; }
+.pc-ovr > span { font-size: 12.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px; }
+.pc-ovr > b { font-family: var(--font-display); font-size: 40px; font-weight: 600; line-height: 1; }
 .pc-fact { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 2px 0; border-bottom: 1px solid var(--border-soft); }
 .pc-fact:last-child { border-bottom: none; }
 .pc-fact > span { color: var(--text-3); white-space: nowrap; }
@@ -76,17 +76,17 @@ button.pc-ibtn::after { content: ''; position: absolute; inset: -4px; }
 .pc-fact > b em { font-style: normal; color: var(--text-3); font-weight: 400; }
 
 /* Mitte: Attribute (drei Spalten) | Info + Positionen */
-.pc-body { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; padding: 12px 18px 8px; }
-.pc-attrs { min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 18px; align-content: start; }
+.pc-body { display: grid; grid-template-columns: max-content minmax(310px, max-content); gap: 22px; padding: 10px 16px 8px; }
+.pc-attrs { display: grid; grid-template-columns: repeat(3, minmax(175px, max-content)); gap: 0 18px; align-content: start; }
 .pc-acol { min-width: 0; }
 .pc-agroup { margin-bottom: 7px; }
 .pc-arow {
-  display: grid; grid-template-columns: minmax(0, 1fr) 26px; align-items: center; gap: 4px;
-  height: 18px; border-bottom: 1px solid var(--border-soft); font-size: 12.5px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 30px; align-items: center; gap: 10px;
+  height: 1.45em; border-bottom: 1px solid var(--border-soft); font-size: 15px;
 }
 .pc-arow:last-child { border-bottom: none; }
 .pc-arow > span { color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pc-arow > b { text-align: right; font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; }
+.pc-arow > b { text-align: right; font-weight: 700; font-size: 15.5px; font-variant-numeric: tabular-nums; }
 /* Schlüsselattribute der besten Position: blauer Strich wie im Profil */
 .pc-arow.pc-core > span { color: var(--text); font-weight: 700; }
 .pc-arow > span::before {
@@ -96,16 +96,16 @@ button.pc-ibtn::after { content: ''; position: absolute; inset: -4px; }
 .pc-arow.pc-core > span::before { background: var(--pos-key); }
 .pc-arow.pc-use > span::before { width: 1.5px; margin-right: 7.5px; background: var(--pos-key-2); opacity: 0.8; }
 /* Torwart: mehr Zeilen → etwas enger, erste Spalte breiter (Strafraumbeherrschung) */
-.pc-attrs.gk { grid-template-columns: 1.2fr 1fr 1fr; gap: 0 14px; }
-.pc-attrs.gk .pc-arow { height: 16px; font-size: 12px; }
+.pc-attrs.gk { gap: 0 14px; }
+.pc-attrs.gk .pc-arow { height: 1.35em; font-size: 14px; }
 .pc-attrs.gk .pc-agroup { margin-bottom: 5px; }
 
 .pc-side { min-width: 0; display: flex; flex-direction: column; }
-.pc-side > .pc-fact { font-size: 12.5px; padding: 1px 0; }
+.pc-side > .pc-fact { font-size: 15px; padding: 1px 0; }
 .pc-posbox { margin-top: 10px; }
-.pc-posgrid { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; align-items: start; margin-top: 4px; }
+.pc-posgrid { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 4px; }
 .pc-pitch {
-  position: relative; width: 92px; height: 118px;
+  position: relative; width: 104px; height: 134px;
   background: rgba(var(--ink-rgb), 0.02); border: 1px solid var(--border-soft); border-radius: 4px;
 }
 .pc-dot {
@@ -117,19 +117,23 @@ button.pc-ibtn::after { content: ''; position: absolute; inset: -4px; }
 .pc-dot.psk-ok { background: var(--fam-3); border-color: var(--fam-3); }
 .pc-dot.faint { transform: translate(-50%, -50%) scale(0.66); opacity: 0.6; }
 .pc-poslist { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.pc-posrow { display: grid; grid-template-columns: 30px minmax(0, 1fr) 24px; align-items: center; gap: 6px; font-size: 12.5px; }
-.pc-posrow > b { font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: 0.4px; }
+.pc-posrow { display: grid; grid-template-columns: 34px minmax(0, 1fr) 28px; align-items: center; gap: 6px; font-size: 15px; }
+.pc-posrow > b { font-family: var(--font-display); font-size: 16px; font-weight: 600; letter-spacing: 0.4px; }
 .pc-posrow > em { font-style: normal; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-.pc-posrow .psk-tag { justify-self: start; margin: 0; vertical-align: 0; max-width: 100%; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; letter-spacing: 0.3px; padding: 0 5px; line-height: 16px; }
+.pc-posrow .psk-tag { justify-self: start; margin: 0; vertical-align: 0; max-width: 100%; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; letter-spacing: 0.3px; padding: 0 6px; line-height: 18px; }
 
 /* Fuß: Einschätzung und Zustand */
 .pc-foot {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; align-items: center;
-  padding: 0 18px; background: var(--panel-2); border-top: 1px solid var(--border);
+  padding: 9px 16px; background: var(--panel-2); border-top: 1px solid var(--border);
 }
 .pc-fk { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 0 12px; border-left: 1px solid var(--border-soft); }
 .pc-fk:first-child { border-left: none; padding-left: 0; }
-.pc-fk > span { font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px; }
-.pc-fk > b { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-fk > span { font-size: 12.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px; }
+.pc-fk > b { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pc-fk > b svg { flex: none; }
-.pc-sat { font-style: normal; font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1; }
+.pc-sat { font-style: normal; font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1; }
+/* Angehobene Schrift (kleine Bildschirme): rechte Spalte breiter, damit nichts abgeschnitten wird */
+.pc-float[data-fs] .pc-head { grid-template-columns: 150px minmax(0, 1fr) 300px; }
+.pc-float[data-fs] .pc-body { grid-template-columns: max-content minmax(380px, max-content); }
+.pc-float[data-fs] .pc-attrs { grid-template-columns: repeat(3, minmax(190px, max-content)); }
