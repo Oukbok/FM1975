@@ -141,3 +141,8 @@
 [data-fs] .mk.side .mk-stars svg { height: 17px; width: auto; }
 [data-fs] .mk.side .mk-pname { display: inline-block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
 [data-fs] .mib-note { min-height: 2.6em; }
+/* Arbeitserlaubnis (engine/workPermit.ts): ja grün, nein rot; Kurzgrund darf kürzen. */
+.mib-permit { cursor: help; }
+.mib-permit b { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.mib-permit b.ok { color: var(--green); }
+.mib-permit b.bad { color: var(--red); }

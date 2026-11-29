@@ -567,6 +567,8 @@ export interface Player {
 
   /** Länderspiele (optional, game/national/nationalGame.ts). */
   intl?: PlayerIntl;
+  /** Arbeitserlaubnis beim Wechsel ins Heimatland (engine/workPermit.ts): Jahr, Weg, Kurzgrund, Verein (ESC-Platz zählt dort). */
+  permit?: { y: number; r: string; t: string; c: string };
 
   /** Natürliche Hauptposition. */
   naturalPosition: Position;

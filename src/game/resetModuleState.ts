@@ -35,6 +35,7 @@ import { setPortraitGame } from './playerPortraits';
 import { setAttendanceEuphoria } from '../data/history';
 import { setCurrencyDate, setHomeCurrency } from '../engine/economy';
 import { resetRegistrationState } from '../engine/registration';
+import { resetPermitFacts } from './workPermitFacts';
 import { resetHonourEffects } from '../engine/honourEffects';
 import { setHarmonyLand } from '../engine/harmony';
 import { resetClubHonoursState } from './clubHonours';
@@ -73,7 +74,8 @@ export function resetModuleState(): void {
   setPortraitGame(null);       // Spielerbilder: Spielstand der Zuordnung (GameShell setzt den neuen)
   setAttendanceEuphoria(null); // WM-Euphorie
   setHomeCurrency('ger'); setCurrencyDate(null); setDisplayYear(1975); setCompetitionDate(null);
-  resetRegistrationState();    // Heimat-Nationalität, Europapokal-Meldelisten
+  resetRegistrationState();    // Heimat-Nationalität, Europapokal-Meldelisten, Fakten der Arbeitserlaubnis
+  resetPermitFacts();          // Zwischenspeicher der Arbeitserlaubnis (game/workPermitFacts.ts)
   resetHonourEffects();        // Auszeichnungen/Werbung/Stab-Faktor
   setHarmonyLand();            // Harmonie: Landessprache (bindHarmony setzt sie wieder)
   resetClubHonoursState();     // gebundener Spielstand, Spielbeginn

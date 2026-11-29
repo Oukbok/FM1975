@@ -20,6 +20,7 @@ import type { Player } from '../types';
 import { euroRulesFor } from '../data/registrationRules';
 import { euroCompName } from '../data/euroFormats';
 import { countsAsForeign, homeRules, lacksWorkPermit, matchForeignCap } from '../engine/registration';
+import { permitRuleText } from '../engine/workPermit';
 import { addDaysISO } from '../engine/trainingPlan';
 import { inEuroCup } from './euroFixture';
 import { superCupState } from './superCupGame';
@@ -255,7 +256,7 @@ export function compRuleTexts(g: Game, key: CompKey): string[] {
   if (key === 'euro') return [euroRulesFor(year).text];
   const r = homeRules(year);
   const out = [r.text];
-  if (r.workPermit) out.push(`Arbeitserlaubnis (vereinfacht): Stärke ab 76 oder mindestens zehn Länderspiele.`);
+  if (r.workPermit) out.push(permitRuleText(r.permitRule));
   if (r.minNational != null || r.local || r.contractForeign != null) out.push('Kaderauflagen prüft die Liga nach jedem Wechselfenster (1.9. und 1.2.); Verstöße kosten eine Geldstrafe.');
   out.push('Nachmeldungen nur im Wechselfenster; eigene Nachwuchsspieler bis 21 jederzeit. Nicht Gemeldete sind in Liga, Pokal und Supercup nicht spielberechtigt.');
   return out;

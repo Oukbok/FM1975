@@ -36,6 +36,7 @@ import { moraleJolt } from '../moraleJolt';
 import { activeJob, nextCycleDef, bookOwnMatch, fixedTeamsFor, jobDaily, nationalVacancies, noteExpectations, tKey, tournamentJobDay } from './nationalJob';
 import { jobSquadFor } from './nationalPick';
 import { rankingDaily } from './ranking';
+import { recordTournament, recordWindowMatches } from './intlRecord';
 import { natTournamentName } from '../../data/competitions/overrides';
 
 export interface IntlWindow { from: string; dates: string[]; matches: NtMatch[]; label: string; squads: Record<string, string[]>; done?: boolean }
@@ -199,6 +200,7 @@ function pickScorers(squad: Cand[], nat: string, goals: number, r: () => number)
 
 /** Länderspiel(e) verbuchen: Einsätze, Tore, Frische, kleine Verletzungsgefahr, Form. */
 function bookMatches(g: Game, matches: NtMatch[], squads: Record<string, string[]>, today: string): void {
+  recordWindowMatches(g, matches, squads); // Pflichtländerspiele für die Arbeitserlaubnis (intlRecord.ts)
   const r = mulberry32(hashStr(`${today}|ntbook`));
   for (const m of matches) {
     for (const [nat, gf, ga] of [[m.a, m.ga, m.gb], [m.b, m.gb, m.ga]] as [string, number, number][]) {
@@ -294,6 +296,7 @@ function tournamentDaily(g: Game, st: NationalState, today: string): void {
   const year = yearOf(t.end);
   const sq: Record<string, string[]> = t.squads;
   const games = t.matches;
+  recordTournament(g, t); // Pflichtländerspiele für die Arbeitserlaubnis (intlRecord.ts)
   const boostOf = (res: string) => (res === 'Weltmeister' || res === 'Europameister' ? 0.3 : res === 'Finale' ? 0.2 : res === 'Halbfinale' ? 0.12 : res === 'Viertelfinale' ? 0.06 : 0.02);
   for (const [nat, ids] of Object.entries(sq)) {
     const res = t.result[nat] ?? 'Vorrunde';

@@ -22,7 +22,8 @@ import { COUNTRY_BY_CC, countryOrigin } from '../data/world/countries';
 import { ORIGINS } from '../data/origins';
 import { isHomegrown } from './clubHonours';
 import { inEuroCup } from './euroFixture';
-import { isNational, setEuroLists, setLeagueLists, setRegHome, trainedInCountry, countsAsForeign, matchForeignCap, homeRules, lacksWorkPermit, hasEUStatus, PERMIT_OVERALL, PERMIT_CAPS } from '../engine/registration';
+import { isNational, setEuroLists, setLeagueLists, setRegHome, trainedInCountry, countsAsForeign, matchForeignCap, homeRules, lacksWorkPermit, hasEUStatus, setPermitFacts, workPermitOf } from '../engine/registration';
+import { permitFactsFor } from './workPermitFacts';
 import { leagueListBound, regCompsDaily } from './registrationComps';
 import { registrationHintsDaily } from './registrationHints';
 import { isForeignId } from '../engine/world';
@@ -206,6 +207,7 @@ export function setEuroList(g: Game, ids: string[]): string | null {
 /** Engine-Zustand setzen: Heimat-Nationalität, Meldeliste des eigenen Vereins (falls Europapokal). */
 export function bindRegistration(g: Game): void {
   setRegHome(homeNat(g), homeCountryOf(g));
+  setPermitFacts((p, y, o) => permitFactsFor(g, p, y, o)); // Arbeitserlaubnis aus dem Spielstand (game/workPermitFacts.ts)
   setEuroLists(ownInEurope(g) && euroRulesFor(seasonYear(g)).listMax != null ? { [g.managedClubId]: euroRegistered(g) } : {});
   const league = leagueListBound(g);
   setLeagueLists(league ? { [g.managedClubId]: league } : {});
@@ -225,7 +227,7 @@ export interface DomesticStatus {
   localClub: number;
   localAssoc: number;
   local?: [number, number];
-  /** Spieler ohne Arbeitserlaubnis (England, Niederlande, Belgien – vereinfacht). */
+  /** Spieler ohne Arbeitserlaubnis (England, Schottland, Niederlande, Belgien). */
   noPermit: number;
   issues: string[];
 }
@@ -270,7 +272,8 @@ export function nonEUSignings(g: Game, club = g.clubs[g.managedClubId]): number 
 export function registrationBlocker(g: Game, p: Player): string | null {
   const year = seasonYear(g);
   const r = homeRules(year);
-  if (lacksWorkPermit(p, year)) return `Keine Arbeitserlaubnis: Spieler ohne ${r.workPermit === 'all' ? 'britischen Pass' : 'EU-Pass'} brauchen Stärke ${PERMIT_OVERALL} oder ${PERMIT_CAPS} Länderspiele.`;
+  const wp = workPermitOf(p, year);
+  if (!wp.ok) return `Keine Arbeitserlaubnis: ${wp.short.replace(/ – keine Erlaubnis$/, '')}.`;
   if (!countsAsForeign(p, year)) return null;
   const st = domesticStatus(g);
   if (r.contractForeign != null && st.contract >= r.contractForeign) return `Ausländerregel: Höchstens ${r.contractForeign} ${foreignLabel(year)} unter Vertrag.`;

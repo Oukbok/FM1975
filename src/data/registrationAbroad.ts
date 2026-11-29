@@ -21,15 +21,18 @@ const BRITISH = ['ENG', 'SCO', 'WAL', 'NIR', 'IRL'];
 
 const ENGLAND: DomesticRules[] = [
   { from: 1963, matchForeign: 0, scope: 'all', assimilated: false, domestic: BRITISH, text: 'Profis von außerhalb der Britischen Inseln sind praktisch ausgeschlossen (zwei Jahre Wohnsitz Pflicht). Engländer, Schotten, Waliser, Nord- und Iren zählen nicht als Ausländer.' },
-  { from: 1978, matchForeign: null, scope: 'nonEU', assimilated: false, domestic: BRITISH, workPermit: 'nonEU', text: 'Seit 1978 dürfen Ausländer spielen: Spieler aus der EG frei, alle anderen brauchen eine Arbeitserlaubnis (vereinfacht: Nationalspieler oder Spitzenspieler).' },
-  { from: 2010, matchForeign: null, scope: 'nonEU', assimilated: false, domestic: BRITISH, workPermit: 'nonEU', listMax: 25, listLocal: [8, 0], youngFree: 21, text: 'Meldeliste mit höchstens 25 Spielern, davon mindestens acht Homegrown (drei Jahre vor dem 21. Geburtstag in England oder Wales ausgebildet); U21-Spieler zusätzlich. Arbeitserlaubnis für Spieler ohne EU-Pass.' },
-  { from: 2021, matchForeign: null, scope: 'nonEU', assimilated: false, domestic: BRITISH, workPermit: 'all', listMax: 25, listLocal: [8, 0], youngFree: 21, text: 'Nach dem Brexit brauchen alle Ausländer – auch aus der EU – eine Arbeitserlaubnis nach Punktesystem. Meldeliste 25, davon acht Homegrown, U21 zusätzlich.' },
+  { from: 1978, matchForeign: null, scope: 'nonEU', assimilated: false, domestic: BRITISH, workPermit: 'nonEU', permitRule: 'uk78', text: 'Seit 1978 dürfen Ausländer spielen: Spieler aus der EG frei, alle anderen brauchen eine Arbeitserlaubnis – nur für etablierte Nationalspieler („established international reputation“).' },
+  { from: 1999, matchForeign: null, scope: 'nonEU', assimilated: false, domestic: BRITISH, workPermit: 'nonEU', permitRule: 'uk99', text: 'Arbeitserlaubnis für Spieler ohne EU-Pass nur mit mindestens 75 % der Pflichtländerspiele der letzten zwei Jahre und einem Land unter den Top 70 der Weltrangliste; sonst entscheidet ein Panel (Ablöse, Gehalt, Klasse).' },
+  { from: 2010, matchForeign: null, scope: 'nonEU', assimilated: false, domestic: BRITISH, workPermit: 'nonEU', permitRule: 'uk99', listMax: 25, listLocal: [8, 0], youngFree: 21, text: 'Meldeliste mit höchstens 25 Spielern, davon mindestens acht Homegrown (drei Jahre vor dem 21. Geburtstag in England oder Wales ausgebildet); U21-Spieler zusätzlich. Arbeitserlaubnis für Spieler ohne EU-Pass (75 % der Pflichtländerspiele, Top 70).' },
+  { from: 2015, matchForeign: null, scope: 'nonEU', assimilated: false, domestic: BRITISH, workPermit: 'nonEU', permitRule: 'fa15', listMax: 25, listLocal: [8, 0], youngFree: 21, text: 'Meldeliste 25, davon acht Homegrown, U21 zusätzlich. Neue Arbeitserlaubnis der FA: nötiger Anteil der Pflichtländerspiele je nach Weltranglistenplatz (Top 10: 30 %, bis 20: 45 %, bis 30: 60 %, bis 50: 75 %), sonst Exceptions Panel.' },
+  { from: 2021, matchForeign: null, scope: 'nonEU', assimilated: false, domestic: BRITISH, workPermit: 'all', permitRule: 'gbe21', listMax: 25, listLocal: [8, 0], youngFree: 21, text: 'Nach dem Brexit brauchen alle Ausländer – auch aus der EU – eine Arbeitserlaubnis nach Punktesystem (15 Punkte; 10–14 Exceptions Panel; ab 2023 ESC-Plätze). Meldeliste 25, davon acht Homegrown, U21 zusätzlich.' },
 ];
 
 const SCOTLAND: DomesticRules[] = [
-  { from: 1963, matchForeign: null, scope: 'nonEU', assimilated: false, domestic: BRITISH, workPermit: 'all', text: 'Keine Ausländergrenze; Spieler von außerhalb der Britischen Inseln brauchen eine Arbeitserlaubnis (vereinfacht).' },
-  { from: 1978, matchForeign: null, scope: 'nonEU', assimilated: false, domestic: BRITISH, workPermit: 'nonEU', text: 'Keine Ausländergrenze; EG-Bürger frei, alle anderen brauchen eine Arbeitserlaubnis.' },
-  { from: 2021, matchForeign: null, scope: 'nonEU', assimilated: false, domestic: BRITISH, workPermit: 'all', text: 'Nach dem Brexit brauchen alle Ausländer eine Arbeitserlaubnis nach Punktesystem.' },
+  { from: 1963, matchForeign: null, scope: 'nonEU', assimilated: false, domestic: BRITISH, workPermit: 'all', permitRule: 'uk78', text: 'Keine Ausländergrenze; Spieler von außerhalb der Britischen Inseln brauchen eine Arbeitserlaubnis (nur etablierte Nationalspieler).' },
+  { from: 1978, matchForeign: null, scope: 'nonEU', assimilated: false, domestic: BRITISH, workPermit: 'nonEU', permitRule: 'uk78', text: 'Keine Ausländergrenze; EG-Bürger frei, alle anderen brauchen eine Arbeitserlaubnis (etablierte Nationalspieler).' },
+  { from: 1999, matchForeign: null, scope: 'nonEU', assimilated: false, domestic: BRITISH, workPermit: 'nonEU', permitRule: 'uk99', text: 'Keine Ausländergrenze; Spieler ohne EU-Pass brauchen eine Arbeitserlaubnis: 75 % der Pflichtländerspiele der letzten zwei Jahre, Land unter den Top 70, sonst Panel.' },
+  { from: 2021, matchForeign: null, scope: 'nonEU', assimilated: false, domestic: BRITISH, workPermit: 'all', permitRule: 'sfa21', text: 'Nach dem Brexit brauchen alle Ausländer eine Arbeitserlaubnis nach dem Punktesystem der SFA (15 Punkte, sonst Ermessens-Panel).' },
 ];
 
 const SPAIN: DomesticRules[] = [
@@ -61,7 +64,7 @@ const FRANCE: DomesticRules[] = [
 
 const NETHERLANDS: DomesticRules[] = [
   { from: 1963, matchForeign: 3, scope: 'all', assimilated: false, text: 'Höchstens drei Ausländer pro Spiel (Näherung).' },
-  { from: 1996, matchForeign: null, scope: 'nonEU', assimilated: false, workPermit: 'nonEU', text: 'Keine Ausländergrenze; Spieler ohne EU-Pass brauchen eine Arbeitserlaubnis mit hohem Mindestgehalt (vereinfacht: Spitzenspieler).' },
+  { from: 1996, matchForeign: null, scope: 'nonEU', assimilated: false, workPermit: 'nonEU', permitRule: 'wageNL', text: 'Keine Ausländergrenze; Spieler ohne EU-Pass brauchen eine Arbeitserlaubnis mit Mindestgehalt: 150 % des Durchschnittsgehalts der Liga (19/20 Jahre die Hälfte).' },
 ];
 
 const PORTUGAL: DomesticRules[] = [
@@ -72,7 +75,7 @@ const PORTUGAL: DomesticRules[] = [
 
 const BELGIUM: DomesticRules[] = [
   { from: 1963, matchForeign: 3, scope: 'all', assimilated: true, text: 'Drei Ausländer pro Spiel; wer lange in Belgien spielt, zählt als Einheimischer.' },
-  { from: 1996, matchForeign: null, scope: 'nonEU', assimilated: false, workPermit: 'nonEU', text: 'Nach Bosman keine Ausländergrenze; Spieler ohne EU-Pass brauchen ein Mindestgehalt (vereinfacht: Arbeitserlaubnis).' },
+  { from: 1996, matchForeign: null, scope: 'nonEU', assimilated: false, workPermit: 'nonEU', permitRule: 'wageBE', text: 'Nach Bosman keine Ausländergrenze; Spieler ohne EU-Pass brauchen eine Arbeitserlaubnis mit Mindestgehalt.' },
 ];
 
 const AUSTRIA: DomesticRules[] = [

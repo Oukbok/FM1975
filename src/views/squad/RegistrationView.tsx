@@ -6,7 +6,7 @@
 // + data/registrationAbroad.ts.
 // =============================================================================
 import { EURO_RULES, domesticRuleRows, euroRulesFor } from '../../data/registrationRules';
-import { countsAsForeign, hasEUStatus, homeRules, isAssimilated, isDomesticGroup, isNational, lacksWorkPermit, matchForeignCap, regCountry } from '../../engine/registration';
+import { countsAsForeign, hasEUStatus, homeRules, isAssimilated, isDomesticGroup, isNational, matchForeignCap, needsWorkPermit, regCountry, workPermitOf } from '../../engine/registration';
 import { EUROPE_NATS } from '../../data/registrationRules';
 import { domesticStatus, foreignLabel } from '../../game/registrationGame';
 import type { Game } from '../../game/state';
@@ -19,9 +19,12 @@ import { RegistrationBox } from './RegistrationBox';
 
 const GROUP_ORDER: Record<string, number> = { TW: 0, LIB: 1, IV: 1, RV: 1, LV: 1, DM: 2, ZM: 2, RM: 2, LM: 2, OM: 2, RA: 3, LA: 3, HS: 3, MS: 3 };
 
-function foreignStatus(p: Player, year: number): { text: string; counts: boolean } {
+function foreignStatus(p: Player, year: number): { text: string; counts: boolean; tip?: string } {
   if (isNational(p, year)) return { text: 'Einheimisch', counts: false };
-  if (lacksWorkPermit(p, year)) return { text: 'ohne Arbeitserlaubnis', counts: true };
+  if (needsWorkPermit(p, year)) {
+    const wp = workPermitOf(p, year);
+    return { text: wp.ok ? (p.permit ? `Arbeitserlaubnis (${p.permit.y})` : 'Arbeitserlaubnis') : 'ohne Arbeitserlaubnis', counts: !wp.ok || countsAsForeign(p, year), tip: [wp.short, ...wp.lines].join('\n') };
+  }
   const counts = countsAsForeign(p, year);
   const d = homeRules(year);
   if (!counts && isDomesticGroup(p, year, d)) return { text: 'zählt als Einheimischer', counts };
@@ -87,7 +90,7 @@ export function RegistrationView({ g, onChange }: { g: Game; onChange?: () => vo
               <div key={p.id} className="reg-frow" data-pid={p.id}>
                 <span className="reg-flag"><NatFlag nat={p.nationality} /></span>
                 <span className="reg-fname"><PlayerLink id={p.id}>{p.fullName}</PlayerLink></span>
-                <span className={`reg-st ${s.counts ? 'counts' : ''}`}>{s.text}</span>
+                <span className={`reg-st ${s.counts ? 'counts' : ''}`} title={s.tip}>{s.text}</span>
               </div>
             ); })}
           </div>

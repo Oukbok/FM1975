@@ -10,7 +10,8 @@
 // • Ab 2006/07: keine Ausländergrenze, aber mindestens zwölf Einheimische unter Vertrag.
 // • Andere Heimatländer (data/registrationAbroad.ts): Grenze der Meldeliste (Spanien drei
 //   Nicht-EU-Spieler …) → höchstens Grenze + 1 unter Vertrag; ohne Arbeitserlaubnis
-//   (England, Niederlande, Belgien: vereinfacht) kein Kauf.
+//   (England, Schottland, Niederlande, Belgien – engine/workPermit.ts) kein Kauf aus dem Ausland;
+//   wer schon bei einem Verein des Landes spielt, hat sie (Wechsel im Land frei).
 // Der eigene Verein ist davon unberührt (Spieler entscheidet, Hinweise/Sperren bleiben).
 // =============================================================================
 import type { Player } from '../types';
@@ -48,7 +49,7 @@ export function quotaCount(squad: Player[], year: number): QuotaCount {
 /** Passt `p` zusätzlich in den Kader (ohne `drop`, z. B. beim Tausch), ohne die Quote zu brechen? */
 export function quotaRoom(squad: Player[], p: Player, year: number, drop?: Player): boolean {
   if (isNational(p, year)) return true;
-  if (lacksWorkPermit(p, year)) return false;
+  if (lacksWorkPermit(p, year, { buyer: squad[0]?.clubId })) return false;
   const q = quotaFor(year);
   const c = quotaCount(squad.filter((x) => x.id !== p.id && x.id !== drop?.id), year);
   if (q.foreign != null && countsAsForeign(p, year) && c.foreign >= q.foreign) return false;
@@ -102,7 +103,8 @@ export function quotaSplit<T>(ranked: T[], size: number, year: number, asPlayer:
     const p = asPlayer(x);
     if (isNational(p, year)) { out.push(x); continue; }
     const f = countsAsForeign(p, year), ne = f;
-    if (lacksWorkPermit(p, year) || (f && q.foreign != null && foreign >= q.foreign) || (ne && q.nonEurope != null && nonEurope >= q.nonEurope)
+    // Startkader/Übernahme: Erlaubnis neu prüfen (erzeugte Spieler ohne Erlaubnis werden Einheimische).
+    if (lacksWorkPermit(p, year, { ignoreHeld: true }) || (f && q.foreign != null && foreign >= q.foreign) || (ne && q.nonEurope != null && nonEurope >= q.nonEurope)
       || (q.minNational != null && other >= size - q.minNational)) { rest.push(x); continue; }
     out.push(x);
     if (f) foreign++;

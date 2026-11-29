@@ -12,7 +12,7 @@ import {
   compCheck, compConfirmed, compDeadline, compList, compOpen, compRuleTexts, compSave, compSuggest, compWholeSquad, type CompKey,
 } from '../../game/registrationComps';
 import { assocTrained, bListEligible, clubTrained, foreignLabel, seasonYear } from '../../game/registrationGame';
-import { countsAsForeign, homeRules, lacksWorkPermit } from '../../engine/registration';
+import { countsAsForeign, homeRules, lacksWorkPermit, needsWorkPermit, workPermitOf } from '../../engine/registration';
 import { euroRulesFor } from '../../data/registrationRules';
 import { regRows } from '../../game/registrationComps';
 import { NatFlag } from '../../components/competition/CountryFlag';
@@ -46,15 +46,18 @@ export function RegistrationModal({ g, comp, onClose, onChange }: { g: Game; com
   const euro = comp === 'euro';
   const toggle = (id: string) => { setNote(null); setDraft((d) => (d.includes(id) ? d.filter((x) => x !== id) : [...d, id])); };
   const save = () => { const err = compSave(g, comp, draft); setNote(err ?? 'Meldung gespeichert.'); if (!err) onChange?.(); };
-  const tags = (p: Player): { t: string; cls?: string }[] => {
-    const out: { t: string; cls?: string }[] = [];
+  const tags = (p: Player): { t: string; cls?: string; tip?: string }[] => {
+    const out: { t: string; cls?: string; tip?: string }[] = [];
     // Ausbildung nur zeigen, wenn eine Regel sie zählt (Homegrown, Local Player).
     const local = euro ? !!euroRulesFor(year).homegrown : !!(r.listLocal || r.local);
     if (local) { if (clubTrained(p, club)) out.push({ t: 'Verein' }); else if (assocTrained(p)) out.push({ t: 'Land' }); }
     if (countsAsForeign(p, year, euro)) out.push({ t: euro ? 'Ausländer' : foreignLabel(year).replace('-Spieler', ''), cls: 'fx' });
     if (!euro && r.youngFree != null && p.age <= r.youngFree) out.push({ t: `U${r.youngFree} frei` });
     if (euro && euroRulesFor(year).bList && bListEligible(p, club)) out.push({ t: 'B-Liste' });
-    if (!euro && lacksWorkPermit(p, year)) out.push({ t: 'keine Arbeitserlaubnis', cls: 'bad' });
+    if (!euro && needsWorkPermit(p, year)) {
+      const wp = workPermitOf(p, year);
+      out.push({ t: wp.ok ? 'Arbeitserlaubnis' : 'keine Arbeitserlaubnis', cls: wp.ok ? undefined : 'bad', tip: [wp.short, ...wp.lines].join('\n') });
+    }
     return out;
   };
   let lastGroup = -1;
@@ -87,7 +90,7 @@ export function RegistrationModal({ g, comp, onClose, onChange }: { g: Game; com
                     <span className="rgm-name">{p.fullName}</span>
                     <NatFlag nat={p.nationality} />
                     <span className="rgm-age">{p.age}</span>
-                    <span className="rgm-tags">{tags(p).map((x) => <i key={x.t} className={x.cls}>{x.t}</i>)}</span>
+                    <span className="rgm-tags">{tags(p).map((x) => <i key={x.t} className={x.cls} title={x.tip}>{x.t}</i>)}</span>
                     <b style={{ color: vColor(p.overall) }}>{p.overall}</b>
                   </label>
                 )];

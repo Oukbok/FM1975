@@ -98,6 +98,17 @@ function Deal({ b, onClick }: { b: DealButton; onClick: () => void }) {
   );
 }
 
+/** Zeile Arbeitserlaubnis im Preisblock: ja/nein + Kurzgrund, Aufschlüsselung im Tooltip. */
+function PermitRow({ pm }: { pm: NonNullable<Box['permit']> }) {
+  const tip = useFloatTip(() => <><b>Arbeitserlaubnis: </b><span className="st-tip-val">{pm.short}</span>{pm.lines.map((l) => <div key={l} className="mk-tip-note">{l}</div>)}</>, pm.short);
+  return (
+    <span className="mib-kv mib-permit" {...tip.handlers} tabIndex={0} aria-label={`Arbeitserlaubnis: ${pm.short}`}>
+      <span>Arbeitserlaubnis</span><b className={pm.ok ? 'ok' : 'bad'}>{pm.ok ? 'ja' : 'nein'}{pm.brief ? ` · ${pm.brief}` : ''}</b>
+      {tip.layer}
+    </span>
+  );
+}
+
 export function MarketInfoBox({ g, id, row, info, onChange }: { g: Game; id: string; row?: PoolRow; info?: MarketInfo; onChange: () => void }) {
   const [msg, setMsg] = useState<{ id: string; text: string } | null>(null);
   const [tick, setTick] = useState(0);
@@ -158,6 +169,7 @@ export function MarketInfoBox({ g, id, row, info, onChange }: { g: Game; id: str
           <div key={l.label} className="mib-kv"><span>{l.label}</span>
             <b>{l.kind === 'text' ? l.text : l.kind === 'fee' ? fmtPriceFullRange(l.lo!, l.hi!) : fmtWageFullRange(l.lo!, l.hi!)}</b></div>
         ))}
+        {b.permit && <PermitRow pm={b.permit} />}
       </div>
       <div className="mib-row">
         <button type="button" className={`mib-small ${b.watched ? 'on' : ''}`} aria-pressed={b.watched} onClick={watch}

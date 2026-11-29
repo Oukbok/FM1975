@@ -11,6 +11,9 @@ import { ACP_NATS, EUROPE_NATS, domesticRulesFor, euroRulesFor, isEUNat, type Do
 import type { Player } from '../types';
 import { nationRoot } from '../data/nationEras';
 import { isForeignId } from './world';
+import { decidePermit, type PermitFacts, type PermitResult } from './workPermit';
+import { NATIONS, nationExists } from '../data/nationalTeams';
+import { eloTarget } from '../data/eloAnchors';
 
 let homeNat = 'GER';
 /** Heimatland (Code aus data/world/countries.ts) – bestimmt die Ligaregeln. */
@@ -27,7 +30,7 @@ export function regCountry(): string { return homeCc; }
 /** Ligaregeln des Heimatlandes in der Saison (Startjahr). */
 export function homeRules(year: number): DomesticRules { return domesticRulesFor(year, homeCc); }
 /** Ausgangszustand (game/resetModuleState.ts). */
-export function resetRegistrationState(): void { homeNat = 'GER'; homeCc = 'ger'; euroLists = {}; leagueLists = {}; cupTied = {}; }
+export function resetRegistrationState(): void { homeNat = 'GER'; homeCc = 'ger'; euroLists = {}; leagueLists = {}; cupTied = {}; factsFn = null; }
 /** Liga-Meldelisten je Verein (Liga, Landespokal, nationaler Supercup); nur Vereine mit Liste werden gefiltert. */
 export function setLeagueLists(lists: Record<string, string[]>): void {
   leagueLists = Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, new Set(v)]));
@@ -107,13 +110,67 @@ export function matchForeignCap(year: number, euro = false): number | null {
 /** Nicht-Europäer (Anzeige). */
 export const isNonEuropean = (p: Player, year: number) => !isNational(p, year) && !EUROPE_NATS.has(p.nationality);
 
-/** Schwelle der vereinfachten Arbeitserlaubnis: Stärke bzw. Länderspiele. */
-export const PERMIT_OVERALL = 76;
-export const PERMIT_CAPS = 10;
-/** Braucht der Spieler eine Arbeitserlaubnis und bekommt keine (vereinfacht: Nationalspieler oder Spitzenspieler)? */
-export function lacksWorkPermit(p: Player, year: number): boolean {
+// ----------------------------------------------------------------------------- Arbeitserlaubnis
+// Regeln: engine/workPermit.ts; Fakten aus dem Spielstand liefert game/workPermitFacts.ts über
+// `setPermitFacts` (bindRegistration). Ohne Spielstand (Tests) schätzt `basicFacts` aus dem Spieler.
+export interface PermitOpts {
+  /** Erlaubnis neu prüfen, auch wenn der Spieler schon bei einem Verein des Landes spielt (Startkader, Probe). */
+  ignoreHeld?: boolean;
+  /** Kaufender Verein (ESC-Plätze ab 2023); fehlt = dein Verein. */
+  buyer?: string;
+  /** Abgebender Verein statt `p.clubId` (Vollzug eines Wechsels). */
+  seller?: string;
+}
+type FactsFn = (p: Player, year: number, opts: PermitOpts) => PermitFacts;
+let factsFn: FactsFn | null = null;
+/** Fakten-Lieferant aus dem Spielstand (null = Schätzung ohne Spielstand). */
+export function setPermitFacts(fn: FactsFn | null): void { factsFn = fn; }
+
+const rankMemo = new Map<number, Map<string, number>>();
+/** Platz je Nation aus den historischen Elo-Stützwerten (ohne Spielstand). */
+function dataRank(code: string, year: number): number | null {
+  let m = rankMemo.get(year);
+  if (!m) {
+    const list = NATIONS.filter((n) => nationExists(n, year)).map((n) => [n.code, eloTarget(n, year)] as const).sort((a, b) => b[1] - a[1]);
+    m = new Map(list.map(([c], i) => [c, i + 1]));
+    rankMemo.set(year, m);
+  }
+  return m.get(code) ?? null;
+}
+/** Fakten ohne Spielstand: Länderspiele aus `Player.intl`, Rang aus den Stützwerten, Stärke als Maßstab. */
+export function basicFacts(p: Player, year: number): PermitFacts {
+  const I = p.intl;
+  const recent = !!I?.last && year - parseInt(I.last, 10) <= 1;
+  const comp = 16;
+  const apps = recent ? Math.min(comp, Math.round(Math.min(1, (I?.caps ?? 0) / 20) * comp)) : 0;
+  const f = Math.max(0, Math.min(1, (p.overall - 62) / 24));
+  return {
+    nat: p.nationality ?? null, rank: dataRank(p.nationality, year), comp, apps, months: 24, est: true, caps: I?.caps ?? 0, age: p.age,
+    club: '', band: null, minutes: 0.5, cc: 0, ccStage: 0, finish: null, feePct: f, wagePct: f, wageRatio: 2 ** ((p.overall - 72) / 11), escUsed: 0, escMax: 0,
+  };
+}
+
+/** Braucht der Spieler nach den Regeln des Heimatlands eine Arbeitserlaubnis? */
+export function needsWorkPermit(p: Player, year: number): boolean {
   const d = homeRules(year);
   if (!d.workPermit || isDomesticGroup(p, year, d)) return false;
-  if (d.workPermit === 'nonEU' && hasEUStatus(p, year, d)) return false;
-  return !(p.overall >= PERMIT_OVERALL || (p.intl?.caps ?? 0) >= PERMIT_CAPS);
+  return !(d.workPermit === 'nonEU' && hasEUStatus(p, year, d));
+}
+/** Spielt bereits bei einem Verein des Heimatlands: Erlaubnis gilt (bei Wechseln innerhalb des Landes vereinfacht weiter). */
+export const holdsPermit = (p: Player) => !!p.clubId && !isForeignId(p.clubId);
+
+/** Entscheidung über die Arbeitserlaubnis (Anzeige und Sperren). */
+export function workPermitOf(p: Player, year: number, opts: PermitOpts = {}): PermitResult {
+  if (!needsWorkPermit(p, year)) return { needed: false, ok: true, route: 'free', short: 'keine Arbeitserlaubnis nötig', lines: [] };
+  if (!opts.ignoreHeld && holdsPermit(p)) {
+    const w = p.permit;
+    return { needed: true, ok: true, route: 'held', short: w ? `Arbeitserlaubnis seit ${w.y}` : 'Arbeitserlaubnis vorhanden', lines: w ? [`Erteilt ${w.y}: ${w.t}`] : ['Spielt bereits im Land (Erlaubnis vorhanden bzw. vor Spielbeginn erteilt).'] };
+  }
+  const rule = homeRules(year).permitRule ?? 'uk78';
+  return decidePermit(rule, factsFn ? factsFn(p, year, opts) : basicFacts(p, year), year);
+}
+/** Braucht der Spieler eine Arbeitserlaubnis und bekommt keine? */
+export function lacksWorkPermit(p: Player, year: number, opts: PermitOpts = {}): boolean {
+  if (!needsWorkPermit(p, year) || (!opts.ignoreHeld && holdsPermit(p))) return false;
+  return !workPermitOf(p, year, opts).ok;
 }

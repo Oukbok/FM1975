@@ -8,6 +8,7 @@ import { countsAsForeign, matchForeignCap, setEuroLists, setRegHome } from '../s
 import { checkEuroList, domesticStatus, registrationBlocker, suggestEuroList } from '../src/game/registrationGame';
 import type { Player } from '../src/types';
 import { runAbroadChecks } from './registration-abroad-checks';
+import { runPermitChecks } from './work-permit-checks';
 
 let fails = 0;
 const ok = (c: unknown, l: string) => { console.log(`${c ? 'OK  ' : 'FEHL'} ${l}`); if (!c) fails++; };
@@ -49,5 +50,6 @@ ok(st8.minNational === 12 && !!st8.local, `2008: Pflicht 12 Einheimische (${st8.
 for (const i of [5, 6, 7]) sq[i].nationality = 'GER';
 other.nationality = 'GER';
 runAbroadChecks(g, ok);
+runPermitChecks(g, ok);
 console.log(fails ? `\n${fails} Fehler.` : '\nSpielermeldung: alle Prüfungen bestanden.');
 process.exit(fails ? 1 : 0);

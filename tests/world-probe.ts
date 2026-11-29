@@ -26,16 +26,33 @@ for (let i = 0; i < Number(days || 30); i++) tick(g);
 console.log('tage', Number(days || 30), Date.now() - t1, 'ms', g.calendar.currentDate, g.table.rows.slice(0, 3).map((r) => g.clubs[r.clubId]?.name).join(', '));
 if (process.env.REG) {
   // Meldung & Ausländerregeln im Heimatland (Wunsch Pascal): Regel, Ausländer je Verein, Stärke-Quantile, Status der Meldung.
-  const { homeRules, countsAsForeign, lacksWorkPermit } = await import('../src/engine/registration');
+  const { homeRules, countsAsForeign, needsWorkPermit, workPermitOf } = await import('../src/engine/registration');
   const { regRows } = await import('../src/game/registrationComps');
   const y = Number(g.season.slice(0, 4));
   const clubs = Object.values(g.clubs).filter((c) => !c.guest);
   const fx = clubs.map((c) => c.playerIds.filter((id) => g.players[id] && countsAsForeign(g.players[id], y)).length);
-  const np = clubs.map((c) => c.playerIds.filter((id) => g.players[id] && lacksWorkPermit(g.players[id], y)).length);
+  // Arbeitserlaubnis (engine/workPermit.ts): wer bräuchte eine, wer bekäme sie heute neu (ohne „gilt im Land“)?
+  const all = clubs.flatMap((c) => c.playerIds.map((id) => g.players[id]).filter(Boolean));
+  const need = all.filter((p) => needsWorkPermit(p, y));
+  const res = need.map((p) => ({ p, r: workPermitOf(p, y, { ignoreHeld: true, buyer: p.clubId }) }));
+  const routes: Record<string, number> = {};
+  for (const x of res) routes[x.r.route] = (routes[x.r.route] ?? 0) + 1;
+  const np = [res.filter((x) => !x.r.ok).length];
+  console.log('erlaubnis', `Spieler ${all.length}, Ausländer ${all.filter((p) => !p.nationality || !['ENG', 'SCO', 'WAL', 'NIR', 'IRL'].includes(p.nationality)).length}, brauchen Erlaubnis ${need.length}, bekämen sie ${need.length - np[0]}`, JSON.stringify(routes));
+  for (const x of res.sort((a, b) => b.p.overall - a.p.overall).slice(0, Number(process.env.SHOW ?? 8))) console.log('  ', x.p.fullName, x.p.nationality, x.p.age, x.p.overall, '→', x.r.short);
+  // Weltspieler aus dem Ausland: Anteil, der eine Erlaubnis bekäme (Kaufkandidaten der KI)
+  const { materializeWorldPlayer, dropWorldPlayer, WP_FIELD } = await import('../src/game/worldPool');
+  const pool70 = (g.worldPool?.p ?? []).filter((w) => !w[WP_FIELD.youth] && w[WP_FIELD.ov] >= 70);
+  const step = Math.max(1, Math.floor(pool70.length / 400));
+  const cand = pool70.filter((_, i) => i % step === 0);
+  const wr: Record<string, number> = {};
+  let needN = 0;
+  for (const w of cand) { const pl = materializeWorldPlayer(g, w[WP_FIELD.id]); if (!pl) continue; if (needsWorkPermit(pl, y)) { needN++; const r = workPermitOf(pl, y).route; wr[r] = (wr[r] ?? 0) + 1; } dropWorldPlayer(g, pl.id); }
+  console.log('ausland', `Weltspieler ab Stärke 70 (gleichmäßige Stichprobe ${cand.length} von ${pool70.length}): brauchen ${needN}`, JSON.stringify(wr));
   const ov = clubs.flatMap((c) => c.playerIds.map((id) => g.players[id]?.overall ?? 0)).sort((a, b) => a - b);
   const q = (f: number) => ov[Math.floor(f * (ov.length - 1))];
   console.log('regel', homeRules(y).text);
-  console.log('auslaender je verein max', Math.max(...fx), 'schnitt', (fx.reduce((a, b) => a + b, 0) / fx.length).toFixed(1), 'ohne erlaubnis', np.reduce((a, b) => a + b, 0), 'staerke q50/q90/q99', q(0.5), q(0.9), q(0.99));
+  console.log('auslaender je verein max', Math.max(...fx), 'schnitt', (fx.reduce((a, b) => a + b, 0) / fx.length).toFixed(1), 'ohne erlaubnis (neu geprüft)', np[0], 'staerke q50/q90/q99', q(0.5), q(0.9), q(0.99));
   console.log('meldung', regRows(g).map((r) => `${r.label}: ${r.statusText} (${r.count}${r.max != null ? '/' + r.max : ''}, Frist ${r.deadline})`).join(' | '));
   const { compCheck, compList } = await import('../src/game/registrationComps');
   const ck = compCheck(g, 'league', compList(g, 'league'));

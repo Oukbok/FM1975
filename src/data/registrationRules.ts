@@ -44,6 +44,8 @@ export interface DomesticRules {
   youngFree?: number;
   /** Arbeitserlaubnis (vereinfacht): Spieler ohne EU-Status ('nonEU') bzw. alle Ausländer ('all') brauchen eine. */
   workPermit?: 'nonEU' | 'all';
+  /** Verfahren der Arbeitserlaubnis (engine/workPermit.ts); fehlt = Mindestgehalt-Näherung. */
+  permitRule?: import('../engine/workPermit').PermitRule;
   /** Weitere Nationen, die nicht als Ausländer zählen (England: Britische Inseln). */
   domestic?: string[];
   /** Ab dieser Saison haben Spieler aus AKP-Staaten (Cotonou-Abkommen) EU-Status. */

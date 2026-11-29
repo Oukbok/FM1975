@@ -15,6 +15,8 @@ import { registrationBlocker, regState } from '../src/game/registrationGame';
 import { addDaysISO } from '../src/engine/trainingPlan';
 
 type Ok = (c: unknown, l: string) => void;
+/** Etablierter Nationalspieler (30 Länderspiele, zuletzt 1985). */
+const INTL = { intl: { caps: 30, goals: 0, last: '1985' } } as Partial<Player>;
 const probe = (nat: string, overall = 60, extra: Partial<Player> = {}): Player =>
   ({ id: `probe_${nat}_${overall}`, nationality: nat, overall, age: 26, naturalPosition: 'ZM', history: { stations: [] }, ...extra }) as unknown as Player;
 
@@ -23,11 +25,11 @@ function countries(ok: Ok): void {
   setRegHome('ENG', 'eng');
   ok(matchForeignCap(1976) === 0 && !countsAsForeign(probe('SCO'), 1976) && !countsAsForeign(probe('IRL'), 1976) && countsAsForeign(probe('NED'), 1976),
     'England 1976: Britische Inseln einheimisch, Niederländer gesperrt');
-  ok(matchForeignCap(1980) == null && !countsAsForeign(probe('NED'), 1980) && lacksWorkPermit(probe('BRA', 60), 1980) && !lacksWorkPermit(probe('BRA', 80), 1980),
-    'England 1980: EG frei, schwacher Brasilianer ohne Arbeitserlaubnis, starker mit');
+  ok(matchForeignCap(1980) == null && !countsAsForeign(probe('NED'), 1980) && lacksWorkPermit(probe('BRA', 60), 1980) && !lacksWorkPermit(probe('BRA', 80, INTL), 1980),
+    'England 1980: EG frei, Brasilianer ohne Länderspiele ohne Arbeitserlaubnis, Nationalspieler mit');
   ok(domesticRulesFor(2012, 'eng').listMax === 25 && lacksWorkPermit(probe('FRA', 60), 2022) && !lacksWorkPermit(probe('FRA', 60), 2015),
     'England 2012 Meldeliste 25, nach dem Brexit Arbeitserlaubnis auch für EU-Bürger');
-  ok(!quotaRoom([], probe('BRA', 60), 1985) && quotaRoom([], probe('BRA', 85), 1985), 'KI England: ohne Arbeitserlaubnis kein Kauf');
+  ok(!quotaRoom([], probe('BRA', 60), 1985) && quotaRoom([], probe('BRA', 85, INTL), 1985), 'KI England: ohne Arbeitserlaubnis kein Kauf');
   // Spanien
   setRegHome('ESP', 'esp');
   ok(matchForeignCap(1985) === 2 && matchForeignCap(1993) === 3, 'Spanien: 1985 zwei, 1993 drei Ausländer je Spiel');

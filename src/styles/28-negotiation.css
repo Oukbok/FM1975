@@ -319,3 +319,7 @@ button.vt-ask.adopt:focus-visible { outline: 2px solid var(--focus-ring); outlin
   .vt-stamp, .vt-out.fail .vt-stamp { animation: none; opacity: 0.92; }
   .vt-mark, .vt-bal-knob, .vt-meter span { transition: none; }
 }
+/* Arbeitserlaubnis am Verhandlungstisch (engine/workPermit.ts) */
+.vt-permit { cursor: help; }
+.vt-permit.ok > b { color: var(--green); }
+.vt-permit.bad > b { color: var(--red); }

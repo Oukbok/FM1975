@@ -13,6 +13,7 @@ import type { Player } from '../../types';
 import { fmtPrice, fmtWage } from '../../ui/format';
 import { utcDate } from '../../components/player/shared';
 import { NegCard } from '../negotiation/NegFrame';
+import { needsWorkPermit, workPermitOf } from '../../engine/registration';
 import { Balance, type LeverItem, Row } from '../negotiation/NegParts';
 
 export function ContractPlayer({ g, p, knowledge, levers, compact }: { g: Game; p: Player; knowledge: number; levers: LeverItem[]; compact?: boolean }) {
@@ -20,6 +21,9 @@ export function ContractPlayer({ g, p, knowledge, levers, compact }: { g: Game; 
   const own = p.clubId === g.managedClubId;
   const pe = personaOf(p);
   const est = own ? null : knowledgeView(g, p);
+  const year = parseInt(g.season.slice(0, 4), 10);
+  // Arbeitserlaubnis für den Wechsel zu dir (engine/workPermit.ts), Aufschlüsselung im Tooltip.
+  const wp = !own && needsWorkPermit(p, year) ? workPermitOf(p, year) : null;
   const traits = TRAITS.map((t) => [t, traitBand(pe[t], knowledge, `${p.id}|ct|${t}`)] as const)
     .sort((a, b) => (b[1].lo + b[1].hi) - (a[1].lo + a[1].hi)).slice(0, compact ? 2 : 3);
   const k = p.contract;
@@ -47,6 +51,7 @@ export function ContractPlayer({ g, p, knowledge, levers, compact }: { g: Game; 
         <h4 className="vt-h">Persönlichkeit</h4>
         <Row k="Typ">{knowledge >= KNOW.persona ? personaTitle(pe) : 'noch unbekannt'}</Row>
         <Row k="Karriere">{PHASE_LABEL[careerPhase(p)].split(' – ')[0]}</Row>
+        {wp && <div className={`vt-kv vt-permit ${wp.ok ? 'ok' : 'bad'}`} title={[wp.short, ...wp.lines].join('\n')}><span>Arbeitserlaubnis</span><b>{wp.ok ? 'ja' : 'nein'}{wp.brief ? ` · ${wp.brief}` : ''}</b></div>}
         {traits.map(([t, b]) => <Row key={t} k={TRAIT_LABEL[t]}>{b.text}</Row>)}
         <h4 className="vt-h">{own ? 'Bisheriger Vertrag' : `Vertrag bei ${club?.shortName ?? club?.name ?? '—'}`}</h4>
         <Row k="Gehalt">{own || knowledge >= 0.5 ? fmtWage(k.weeklyWage) : 'unbekannt'}</Row>

@@ -15,6 +15,7 @@
 // • Alte Spielstände ohne Feld: `migrateTransferLog` baut die beiden letzten
 //   Fenster aus den Spielerverläufen nach (was rekonstruierbar ist).
 // =============================================================================
+import { notePermitTransfer } from './workPermitFacts';
 import { CalendarEngine } from '../engine/calendar';
 import { economyScale } from '../engine/economy';
 import { setTransferSink, type TransferKind } from '../engine/history';
@@ -167,6 +168,7 @@ export function bindTransferLog(g: Game): void {
     if (cur && cur !== p) return; // anderer Spielstand
     logTransfer(g, p, from, to, fee, date, kind);
     noteMgrTransfer(g, p, from, to, fee, date); // Rekordtransfers deiner Amtszeit (game/managerLog.ts)
+    notePermitTransfer(g, p, from, to, date); // Arbeitserlaubnis beim Wechsel ins Land (game/workPermitFacts.ts)
   });
 }
 

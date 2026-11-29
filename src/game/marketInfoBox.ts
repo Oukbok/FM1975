@@ -11,6 +11,7 @@
 // Reiter „Bericht“, Interesse/Gehaltsforderung wie der Reiter „Wünsche“), Vertragslage
 // (Bosman/Vorvertrag wie game/transferTalks.ts `startTalk`) und die beiden Verhandlungsknöpfe.
 // =============================================================================
+import { needsWorkPermit, workPermitOf } from '../engine/registration';
 import type { Player } from '../types';
 import { shownPlayer } from './knowledge';
 import type { Game } from './state';
@@ -63,6 +64,8 @@ export interface MarketInfoBox {
   club: DealButton;
   pl: DealButton;
   note: string | null;
+  /** Arbeitserlaubnis (nur wenn der Spieler im Heimatland eine braucht): Kurzfassung + Aufschlüsselung. */
+  permit: { ok: boolean; short: string; brief: string; lines: string[] } | null;
   talkId: string | null;
   watched: boolean;
   /** Name der Beobachtungsliste, in der er steht (game/watchlist.ts). */
@@ -153,7 +156,17 @@ export function shortBlock(reason: string): string {
   if (/ausgeliehen/.test(reason)) return 'nur ausgeliehen';
   if (/Transfersperre/.test(reason)) return 'Transfersperre';
   if (/nicht erreichbar/.test(reason)) return 'Verein nicht erreichbar';
+  if (/Arbeitserlaubnis/.test(reason)) return 'keine Arbeitserlaubnis';
   return 'Spielermeldung voll';
+}
+
+/** Arbeitserlaubnis für den Wechsel zu dir (null = nicht nötig oder spielt schon bei dir). */
+function permitOf(g: Game, p: Player | undefined): MarketInfoBox['permit'] {
+  if (!p || p.clubId === g.managedClubId) return null;
+  const year = parseInt(g.season.slice(0, 4), 10);
+  if (!needsWorkPermit(p, year)) return null;
+  const wp = workPermitOf(p, year);
+  return { ok: wp.ok, short: wp.short, brief: wp.brief ?? '', lines: wp.lines };
 }
 
 /** Daten der Spielerinfo-Box. `row`/`info` vom Aufrufer sparen das erneute Rechnen. */
@@ -248,6 +261,7 @@ export function marketInfoFor(g: Game, id: string, row?: PoolRow, info?: MarketI
     id: r.id, row: r, player: p, name: r.name, age: r.age, nat: r.nat, clubId: r.clubId, status: status.slice(0, 2), k,
     rec: m.rec, strength: { lo: e.ovLo, hi: e.ovHi, mid: e.ov, exact: e.exact || e.ovLo === e.ovHi }, potential: m.potential,
     tiles: tilesFor(g, p), scout: scoutPoints(g, r, full, p, k, interest, months), mode, price, club, pl, note,
+    permit: permitOf(g, p),
     talkId: talk?.id ?? null, watched: !!listOf(g, r.id), watchList: listOf(g, r.id)?.name ?? null, scouting,
   };
 }
