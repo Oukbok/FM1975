@@ -199,8 +199,8 @@ function runWindow(c: Ctx, scale: number): void {
       if (c.moved.has(id) || loans[id]) return;
       const age = c.year - (w[F.born] as number);
       // Gute Spieler ohne Stammplatz (Häufung bei Topvereinen) suchen einen Verein, bei dem sie spielen.
-      if (age >= 20 && age <= 29 && rank >= 13 && (w[F.ov] as number) >= club.strength - 3 && c.r() < 0.4 * scale) {
-        const to = pick(clubsIn(c, club, (w[F.ov] as number) - 6, (w[F.ov] as number) + 1, 0.5), c.r);
+      if (age >= 19 && age <= 29 && rank >= 12 && (w[F.ov] as number) >= club.strength - 4 && c.r() < 0.5 * scale) {
+        const to = pickRoomy(c, clubsIn(c, club, (w[F.ov] as number) - 6, (w[F.ov] as number) + 1, 0.5), w[F.ov] as number);
         if (to) { relocate(c, w, club, to, valueOf(w, c.year) * (0.8 + c.r() * 0.3), ''); return; }
       }
       if (age >= 30 && age <= 33 && rank >= 13 && c.r() < 0.22 * scale) {

@@ -474,7 +474,10 @@ export function worldYouthSeason(g: Game, pool: WorldPool, clubs: Map<string, Wo
         const pot = a[i + 2] % 100;
         const to = pot >= top - 2 && r() < 0.3 ? big[Math.floor(r() * big.length)] : undefined;
         const dest = to ? (ys.c[to.id] ??= []) : undefined;
-        if (dest && dest.length / STRIDE < youthTeamSizes(1).u19 + youthTeamSizes(1).u17 + 4) dest.push(a[i], a[i + 1], a[i + 2]);
+        // Großer Verein nimmt nur, wo noch Platz für ein weiteres Ausnahmetalent ist (höchstens drei je Jugend).
+        let gems = 0;
+        if (dest) for (let j = 0; j < dest.length; j += STRIDE) if (dest[j + 2] % 100 >= top - 2) gems++;
+        if (dest && gems < 3 && dest.length / STRIDE < youthTeamSizes(1).u19 + youthTeamSizes(1).u17 + 4) dest.push(a[i], a[i + 1], a[i + 2]);
         else keep.push(a[i], a[i + 1], a[i + 2]);
       }
       if (keep.length !== a.length) ys.c[c.id] = keep;

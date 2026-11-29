@@ -300,9 +300,19 @@ export function worldPoolSeason(g: Game): void {
   const keep: WP[] = [];
   const left: WP[] = [];
   const retirees: Parameters<typeof noteWorldRetirees>[1] = [];
+  const load = (c: string) => byClub.get(c)?.length ?? 0;
   for (const [cid, list] of byClub) {
-    const club = clubs.get(cid);
-    if (!club) { left.push(...list); continue; }
+    let club = clubs.get(cid);
+    if (!club) {
+      // Verein nicht mehr in der Welt (Abstieg unter die simulierten Ebenen, Aufstieg in die Spielerliga): Profis bis 32 wechseln zum Ersatzverein.
+      const to = fallbackClub(g, clubs, cid, load);
+      if (!to) { left.push(...list); continue; }
+      for (const w of list) { if (year - w[W.born] <= 32 && !w[W.youth]) { w[W.club] = to.id; clearShirt(w); } else left.push(w); }
+      club = to;
+      const moved = list.filter((w) => w[W.club] === to.id);
+      for (const w of moved) keep.push(w);
+      continue;
+    }
     for (const w of list) {
       const age = year - w[W.born];
       const retire = age >= 36 || (age >= 33 && (w[W.ov] < club.strength - 14 || r() < 0.35)) || (age >= 30 && w[W.ov] < club.strength - 20);
