@@ -7,12 +7,11 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { Player, Position } from '../../types';
 import { POSITION_NAMES_DE } from '../../engine/positions';
-import { useClubProfile } from '../club/ClubLink';
 import { vColor } from '../../ui/format';
 import Icon from '../Icon';
 import { AttrTip } from './AttrTip';
 import { ATTR_DE, GK_GROUP, GROUPS, attrTiers, sortedKeys, type AttrKey } from './shared';
-import { attrChanges, trainingTargets } from './profileData';
+import { attrChanges } from './profileData';
 import { SPOTS } from './PositionPitch';
 import Select from '../../ui/Select';
 
@@ -28,11 +27,9 @@ function columns(p: Player, pos: Position) {
 }
 
 export default function SkillsPanel({ p, pos, onPos }: { p: Player; pos: Position; onPos: (pos: Position) => void }) {
-  const g = useClubProfile()?.game;
   const [progress, setProgress] = useState(false);
   const tiers = attrTiers(pos);
   const ch = attrChanges(p);
-  const targets = trainingTargets(g, p);
   const hasProgress = !!ch.sinceLabel && Object.keys(ch.since).length > 0;
   const showProg = progress && hasProgress;
 
@@ -58,7 +55,7 @@ export default function SkillsPanel({ p, pos, onPos }: { p: Player; pos: Positio
                 <div key={grp.title} className="pp2-sgroup">
                   <div className="pp2-sgt">{grp.title}</div>
                   {keys.map((k) => <SkillRow key={k} k={k} v={Math.round(p.attributes[k])} tier={tiers.get(k)}
-                    trend={ch.recent[k]} prog={showProg ? (ch.since[k] ?? 0) : undefined} target={targets.has(k)} />)}
+                    trend={ch.recent[k]} prog={showProg ? (ch.since[k] ?? 0) : undefined} />)}
                 </div>
               );
             })}
@@ -71,7 +68,6 @@ export default function SkillsPanel({ p, pos, onPos }: { p: Player; pos: Positio
           <span><i className="pp2-lg-core" />Schlüsselattribut {pos}</span>
           <span><i className="pp2-lg-use" />wichtig</span>
           <span><Icon name="trendUp" size={12} className="pp2-trend up" />seit letzter Bewertung</span>
-          {targets.size > 0 && <span><i className="pp2-cone" />Schwerpunkt im Wochentraining</span>}
         </div>
         {hasProgress && (
           <label className="pp2-check" title={`Veränderung seit „${ch.sinceLabel}“`}>
@@ -84,14 +80,13 @@ export default function SkillsPanel({ p, pos, onPos }: { p: Player; pos: Positio
   );
 }
 
-function SkillRow({ k, v, tier, trend, prog, target }: {
-  k: AttrKey; v: number; tier?: 'core' | 'use'; trend?: number; prog?: number; target: boolean;
+function SkillRow({ k, v, tier, trend, prog }: {
+  k: AttrKey; v: number; tier?: 'core' | 'use'; trend?: number; prog?: number;
 }) {
   return (
     <div className={`pp2-srow${tier ? ' pp-tier-' + tier : ''}`}>
       <span className="pp-attr-lbl">{ATTR_DE[k]}<AttrTip k={k} /></span>
       <span className="pp2-smark">
-        {target && <i className="pp2-cone" title="Schwerpunkt im Wochentraining" />}
         {prog === undefined && trend !== undefined && trend !== 0 && (
           <Icon name="trendUp" size={13} className={`pp2-trend ${trend > 0 ? 'up' : 'down'}`} title={`${trend > 0 ? '+' : '−'}${Math.abs(trend)} seit der vorletzten Bewertung`} />
         )}

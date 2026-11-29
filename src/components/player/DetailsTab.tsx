@@ -9,8 +9,7 @@ import { rankedPositions, setTrainingPosition, skillOf, TRAIN_CAP } from '../../
 import { InfoTip } from '../../ui/InfoTip';
 import { StatusLine, fitness100, freshness100 } from '../status';
 import { HiddenLine } from './HiddenLine';
-import { trainingTargets } from './profileData';
-import { ATTR_DE, AVAIL_DE, INJURY_SEV_DE, INJURY_TYPE_DE, Bar, Line, Section, utcDate } from './shared';
+import { AVAIL_DE, INJURY_SEV_DE, INJURY_TYPE_DE, Bar, Line, Section, utcDate } from './shared';
 import Select from '../../ui/Select';
 
 /** Saison zu einem Datum (Juli–Juni), z. B. „1978/79“. */
@@ -34,7 +33,6 @@ function CoachOrders({ p, onChange }: { p: Player; onChange: () => void }) {
     setTrainingPosition(p, v ? (v as Position) : null, today);
     force((n) => n + 1); onChange();
   };
-  const focus = [...trainingTargets(g, p)].map((k) => ATTR_DE[k]);
   return (
     <Section title={<>Anweisungen ans Trainerteam<InfoTip k="positionstraining" /></>}>
       <div className="pp-list">
@@ -46,7 +44,6 @@ function CoachOrders({ p, onChange }: { p: Player; onChange: () => void }) {
           </Select>
         </div>
         {train && <div className="pp-note">Training allein bringt die Vertrautheit als {POSITION_NAMES_DE[train]} bis {TRAIN_CAP}, den Rest holt er sich in Spielen.</div>}
-        <Line label="Wochentraining fördert vor allem" value={focus.length ? focus.slice(0, 6).join(', ') : '—'} />
       </div>
     </Section>
   );
