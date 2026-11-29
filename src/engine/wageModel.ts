@@ -116,7 +116,7 @@ export const AI_WAGE_HEADROOM = 0.06;
 export const STAR_FLOOR = 0.8;
 
 /** Höchstgehalt eines Stars als Vielfaches seines Marktgehalts (auch beim reichsten Verein). */
-export const STAR_CAP = 1.4;
+export const STAR_CAP = 1.25;
 
 /**
  * Obergrenze je Spieler als Vielfaches des Marktgehalts: Breite bis `capFactor` (reiche Vereine zahlen

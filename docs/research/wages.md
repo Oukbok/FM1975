@@ -73,7 +73,7 @@ Gehalt im Transfermarkt/Spielerpool und Gehalt eines zur Verhandlung angelegten 
 - Stars (Marktgehalt ≥ 2,5 × Kader-Median) bekommen mindestens 80 % ihres Marktgehalts – ein armer Verein kann
   einen Star also nicht „billig“ halten, die übrigen Spieler bekommen weniger.
 - Obergrenze je Spieler: Breite wie bisher bis `wageCapFactor` (bis 1990 1,4, danach bis 3 × Markt), Stars höchstens
-  1,4 × Markt – auch der reichste Verein zahlt Spitzengehälter nach dem Markt; was darüber liegt, bleibt frei
+  1,25 × Markt – auch der reichste Verein zahlt Spitzengehälter nach dem Markt; was darüber liegt, bleibt frei
   (Transferbudget, Ausbau).
 - **Gehaltsrahmen gesprengt** (Gehälter > 115 % des Rahmens): Der Verein gibt den teuersten Spieler ab – an einen
   KI-Verein mit Gehaltsspielraum und Geld, sonst ins Ausland.

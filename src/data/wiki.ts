@@ -2372,7 +2372,7 @@ Richtwerte bei einem durchschnittlichen Erstligisten: 1975 Stärke 72 ≈ 69.000
 Verlängerungen verhandelst du selbst (siehe Artikel **Verträge, Bosman & Kabine**). KI-Vereine verlängern meist automatisch: Laufzeit nach Alter, neues Gehalt = Mittel aus altem Gehalt und Marktgehalt.
 
 ### Gehaltsrahmen der KI-Vereine
-Jeder KI-Verein plant zum Saisonstart einen **Gehaltsrahmen** aus seinem Umsatz. Stars bekommen mindestens 80 % ihres Marktgehalts, auch beim reichsten Verein höchstens das 1,4-Fache; ein Teil des Rahmens bleibt für Zugänge frei. Einen Spieler holt die KI nur, wenn sein Gehalt in den Rahmen passt; sprengen die Gehälter den Rahmen, gibt der Verein seinen teuersten Spieler ab. Eine feste Grenze für Stars gibt es nicht: Reiche Vereine können sich mehrere leisten – wer Stars abgibt, hat danach Geld für neue.
+Jeder KI-Verein plant zum Saisonstart einen **Gehaltsrahmen** aus seinem Umsatz. Stars bekommen mindestens 80 % ihres Marktgehalts, auch beim reichsten Verein höchstens das 1,25-Fache; ein Teil des Rahmens bleibt für Zugänge frei. Einen Spieler holt die KI nur, wenn sein Gehalt in den Rahmen passt; sprengen die Gehälter den Rahmen, gibt der Verein seinen teuersten Spieler ab. Eine feste Grenze für Stars gibt es nicht: Reiche Vereine können sich mehrere leisten – wer Stars abgibt, hat danach Geld für neue.
 
 ### Auflauf- und Siegprämien
 Je Sieg zahlt der Verein der Mannschaft gut ein halbes Wochengehalt des Kaders (\`× 0,55\`), je Remis ein Fünftel. Über eine Saison sind das rund 15–20 % der Grundgehälter (Recherche).
