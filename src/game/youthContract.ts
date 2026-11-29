@@ -28,15 +28,20 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 /** Höchstalter für einen Jugendvertrag (danach nur Profivertrag). */
 export const YOUTH_CONTRACT_MAX_AGE = 18;
 
-/** Faires Jugendgehalt (Wochengehalt, 1975-Basis) – wie im eigenen Nachwuchs, große Vereine zahlen etwas mehr. */
-export function youthWageFor(p: Player, club: Club): number {
+/**
+ * Faires Jugendgehalt (Wochengehalt, 1975-Basis): Ausbildungsvertrag ≈ 30–45 % seiner
+ * Profiforderung (`proFair`), große Talente etwas mehr, nie über dem Jugendgehalt des
+ * eigenen Nachwuchses (engine/youth.ts: ≈ Stärke × 8).
+ */
+export function youthWageFor(p: Player, club: Club, proFair: number): number {
   const pot = Math.max(p.overall, p.development?.basePotential ?? p.development?.potentialAbility ?? p.overall);
-  const talent = clamp((pot - 70) / 60, 0, 0.4);
-  return Math.round((p.overall * 8 + 30) * (0.8 + (club.reputation ?? 60) / 250) * (1 + talent) / 10) * 10;
+  const talent = clamp((pot - 70) / 80, 0, 0.15);
+  const own = (p.overall * 8 + 30) * (0.8 + (club.reputation ?? 60) / 250);
+  return Math.max(10, Math.round(Math.min(own, proFair * (0.3 + talent)) / 10) * 10);
 }
 
 /** Wahl Jugend-/Profivertrag für diesen Spieler bei `club` (undefined = nur Profivertrag). */
-export function youthOptionFor(g: Game, p: Player, club: Club): YouthOption | undefined {
+export function youthOptionFor(g: Game, p: Player, club: Club, proFair = Infinity): YouthOption | undefined {
   if (p.age < MIN_SIGN_AGE || p.age > YOUTH_CONTRACT_MAX_AGE) return undefined;
   const squad = club.playerIds.map((id) => g.players[id]).filter((x): x is Player => !!x && !x.isYouth && x.id !== p.id);
   const pot = Math.max(p.overall, p.development?.basePotential ?? p.development?.potentialAbility ?? p.overall);
@@ -52,7 +57,7 @@ export function youthOptionFor(g: Game, p: Player, club: Club): YouthOption | un
   else reasons.push(`Bei deinen Profis wäre er ${roleLabel(base)} – Jugend- oder Profivertrag ist ihm beides recht.`);
   if (pe.geld >= 70 && want !== 'pro') reasons.push('Ein Profigehalt würde er natürlich gern nehmen.');
   const maxYears = clamp(19 - p.age, 1, 3);
-  return { fair: youthWageFor(p, club), want, maxYears, reasons };
+  return { fair: youthWageFor(p, club, proFair), want, maxYears, reasons };
 }
 
 /** Nach dem Wechsel: in die eigene Jugend statt in den Profikader. */

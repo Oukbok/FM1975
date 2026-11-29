@@ -154,7 +154,7 @@ export function transferCtx(g: Game, t: TransferTalk, p: Player): NegCtx {
     promiseWeights: st.priorities.filter(([x]) => x !== 'stammplatz'), trust: trustOf(g), starter: r.starter, keeperOrDef: r.keeperOrDef, attacker: r.attacker,
     moodFactor: 1, startPatience: 100, seed: `${t.id}`,
     role: roleDemandFor(g, p, own, stammW),
-    youth: t.pkg?.loan ? undefined : youthOptionFor(g, p, own),
+    youth: t.pkg?.loan ? undefined : youthOptionFor(g, p, own, st.minWage),
   };
 }
 

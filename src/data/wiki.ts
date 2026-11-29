@@ -19,6 +19,7 @@ import { SIDELINE_WIKI } from './wikiSideline';
 import { RELEGATION_WIKI } from './wikiRelegation';
 import { OPP_FOCUS_WIKI, PLAYER_INSTR_WIKI } from './wikiTacticInstr';
 import { HARMONY_WIKI } from './wikiHarmony';
+import { ROLES_WIKI } from './wikiRoles';
 
 export interface WikiCategory {
   id: string;
@@ -1639,6 +1640,7 @@ Jede Mannschaft hat eine Taktik „im Kopf“: die Anweisungen, die sie eingeüb
 - KI-Vereine spielen sich genauso ein. Nach einem Trainerwechsel mit neuem Stil brauchen auch sie Zeit.`,
   },
   HARMONY_WIKI,
+  ROLES_WIKI,
   {
     id: 'set-pieces',
     category: 'tactics',

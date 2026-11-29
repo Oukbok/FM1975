@@ -92,7 +92,7 @@ export function PlayerTalk({ g, req, onClose, onChange, steps }: { g: Game; req:
   // ----- Auswirkung -----
   const mine = p.clubId === club.id;
   const wagesNow = club.playerIds.reduce((s, id) => s + (g.players[id]?.contract.weeklyWage ?? 0), 0) - (mine ? p.contract.weeklyWage : 0);
-  const after = wagesNow + (offer?.wage ?? (mine ? p.contract.weeklyWage : 0));
+  const after = wagesNow + (offer?.kind === 'youth' ? 0 : offer?.wage ?? (mine ? p.contract.weeklyWage : 0)); // Jugendvertrag: über den Jugendetat
   const limit = wageLimitFactor(g);
   const share = after / Math.max(1, club.finances.wageBudget ?? 0);
   const cost = offer && v.ctx ? packageCost(offer, v.ctx as NegCtx) : null;

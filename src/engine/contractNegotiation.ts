@@ -237,7 +237,8 @@ export function buildDemand(p: Player, ctx: NegCtx): NegDemand {
     fair.wage = r10(yf);
     fair.years = clamp(fair.years, 1, ctx.youth.maxYears);
     fair.role = 'prospect';
-    Object.assign(ask, { wage: r10(Math.max(yf, ctx.youth.fair * ctx.askWage / Math.max(1, fw))), years: fair.years, role: 'prospect', appearance: 0, goal: 0, cleanSheet: 0, title: 0, stay: 0, loyalty: 0, success: 0, raise: 0 });
+    Object.assign(ask, { wage: r10(Math.max(yf, ctx.youth.fair * ctx.askWage / Math.max(1, fw))), years: fair.years, role: 'prospect', appearance: 0, goal: 0, cleanSheet: 0, title: 0, stay: 0, loyalty: 0, success: 0, raise: 0, fixedFee: 0, release: 0, option: 'none' as const });
+    fair.fixedFee = 0; fair.release = 0;
   }
   const bw = (v: number) => (v >= 0.95 ? 3 : v >= 0.75 ? 2 : 1);
   const topW = ctx.promiseWeights[0]?.[1] ?? 0;

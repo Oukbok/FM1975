@@ -251,7 +251,7 @@ export function roleDemand(x: RoleDemandIn): RoleDemand {
   const wantR = roleAt(want);
   // Wichtigkeit: beste Jahre, Ehrgeiz, große Rolle.
   const w = clamp(Math.round((pe.ehrgeiz - 35) / 22 + (x.age >= 22 && x.age <= 30 ? 0.6 : 0) + (want >= roleIdx('key') ? 0.6 : 0) - (pe.geld >= 72 ? 0.8 : 0)), 0, 3);
-  const tag = s.better.length ? `${names(comp)} ${comp.length > 1 ? 'sind' : 'ist'} stärker` : base === 'star' ? 'deutlich stärker als der Kader' : 'niemand auf seiner Position stärker';
+  const tag = s.better.length ? `${names(comp)} ${comp.length > 1 ? 'sind' : 'ist'} stärker` : base === 'star' ? 'klar der Beste' : 'niemand auf seiner Position stärker';
   return { base, want: wantR, min: minR, w, reasons, tag };
 }
 
@@ -323,7 +323,7 @@ export function roleSatTarget(x: RoleSatIn): { value: number; why: RoleFactor[];
     adj -= deficit;
     // Leistung: Wer schwach spielt, sieht es eher ein; wer gut spielt, versteht es nicht.
     if (x.rated >= 4 && x.rating >= 3.8) { const d = Math.min(8, (x.rating - 3.6) * 10); adj += d; why.push({ label: `Spielt selbst schwach (Note ${grade(x.rating)}) – sieht es ein`, value: Math.round(d) }); }
-    else if (x.rated >= 4 && x.rating > 0 && x.rating <= 2.8) { const d = Math.min(8, (3 - x.rating) * 12); adj -= d; why.push({ label: `Gute Noten (${grade(x.rating)}) – versteht nicht, warum er draußen sitzt`, value: -Math.round(d) }); }
+    else if (x.rated >= 4 && x.rating > 0 && x.rating <= 2.8) { const d = Math.min(8, (3 - x.rating) * 12); adj -= d; why.push({ label: `Gute Noten (${grade(x.rating)}) – versteht nicht, warum er nicht mehr spielt`, value: -Math.round(d) }); }
     // Konkurrenz: Wer sieht, dass andere besser sind, murrt weniger – bei einer Zusage nur wenig.
     if (roleIdx(x.base) < roleIdx(x.role)) { const d = (62 - v - adj) * (x.promised ? 0.1 : 0.3); adj += d; if (d >= 0.5) why.push({ label: x.promised ? 'Weiß um die Konkurrenz, pocht aber auf die Zusage' : 'Sieht, dass andere auf seiner Position stärker sind', value: Math.round(d) }); }
     const loy = (x.pe.loyalitaet - 50) * 0.08;
