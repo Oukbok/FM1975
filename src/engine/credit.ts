@@ -48,7 +48,7 @@ export const KIND_INFO: Record<LoanKind, KindInfo> = {
   transfer: { label: 'Transferkredit', terms: [2, 3, 4, 5], serviceCap: 0.1, sizeCap: 0.35, premium: 0.005, weight: 1, bulletOk: true, earlyFee: 0.01 },
   liquidity: { label: 'Betriebsmittelkredit', terms: [1, 2, 3], serviceCap: 0.08, sizeCap: 0.25, premium: 0.01, weight: 1, bulletOk: false, earlyFee: 0 },
   start: { label: 'Altschulden', terms: [5, 8, 10], serviceCap: 1, sizeCap: 10, premium: 0, weight: 1, bulletOk: false, earlyFee: 0 },
-  fanbond: { label: 'Fan-Anleihe', terms: [5, 6, 7], serviceCap: 1, sizeCap: 0.15, premium: 0.025, weight: 1, bulletOk: true, earlyFee: 0 },
+  fanbond: { label: 'Fan-Anleihe', terms: [5, 6, 7], serviceCap: 1, sizeCap: 0.15, premium: 0.015, weight: 1, bulletOk: true, earlyFee: 0 },
 };
 
 export const kindOf = (l: ClubLoan): LoanKind => l.kind ?? 'stadium';
@@ -230,7 +230,8 @@ export function fanBondOutlook(club: Club, year: number, fanMood: number, member
   const rating = creditRating(club, year);
   const rev = rating.revenue;
   const years = 6;
-  const rate = creditRate(year, 'fanbond', rating.grade === 'E' ? 'D' : rating.grade, years, true);
+  // Vorbild: Fan-Anleihen der 2010er mit 5–7 % Zins (Bankniveau + rund 2–3 Punkte).
+  const rate = creditRate(year, 'fanbond', rating.grade === 'E' ? 'D' : rating.grade, years, false);
   const volume = Math.round(Math.min(rev * KIND_INFO.fanbond.sizeCap, rev * 0.04 + members * 60 * clamp(fanMood / 60, 0.4, 1.3)) / 10000) * 10000;
   const base = { volume, rate, years, fee: Math.round(volume * 0.04) };
   if (year < FAN_BOND_YEAR) return { ...base, ok: false, reason: `Fan-Anleihen gibt es erst ab ${FAN_BOND_YEAR}.` };

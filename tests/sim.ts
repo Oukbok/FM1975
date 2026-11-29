@@ -159,6 +159,16 @@ function report(game: Game) {
       }
     }
     console.log(`   KI-Konten min ${Math.round(others[0] / 1000)}k median ${Math.round(others[others.length >> 1] / 1000)}k max ${Math.round(others[others.length - 1] / 1000)}k`);
+    {
+      // Kredite 2.0 (engine/credit.ts): Zahl der Ligavereine mit Krediten je Zweck, Restschuld, Zinsen der Vorsaison.
+      const kinds: Record<string, number> = {};
+      let debt = 0, interest = 0;
+      for (const c of lc) {
+        for (const l of c.loans ?? []) { kinds[l.kind ?? 'stadium'] = (kinds[l.kind ?? 'stadium'] ?? 0) + 1; debt += l.remaining; }
+        interest += (c.finances.seasonHistory?.[c.finances.seasonHistory.length - 1]?.expenses.interest ?? 0);
+      }
+      console.log(`   KREDIT ${Object.entries(kinds).map(([k, n]) => `${k} ${n}`).join(', ') || 'keine'} | Restschuld ${Math.round(debt / 1000)}k | Zinsen Vorsaison ${Math.round(interest / 1000)}k | im Minus ${others.filter((v) => v < 0).length}/${others.length}`);
+    }
   }
   if (process.env.SEATS || process.env.FIN) {
     // Spieltagserlöse (Eintritt aller Platzkategorien + Catering + Programm) der Vorsaison, Liga 1.

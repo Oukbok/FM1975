@@ -1,0 +1,100 @@
+// Screenshots Finanzen › Bilanz (gestapelte Balken, Hover, Scrollen) und Finanzen › Kredite
+// (Bonität, Antrag, laufende Kredite, Fans, Anteile & Börse) – Wunsch Pascal.
+//   npm run build && SAVE=public/saves/test-20-jahre.txt node tests/credit-shots.mjs [ordner] [präfix]   (VIEW=1366x768 nur eine Größe)
+// Prüft: JS-Fehler, Seiten-Scroll, waagerechtes Scrollen der Bilanz, Tooltip, Box-Überlauf (Text breiter als Box).
+import { createServer } from 'node:http';
+import { readFile, mkdir } from 'node:fs/promises';
+import { extname, join } from 'node:path';
+import { chromium } from 'playwright';
+
+const outDir = process.argv[2] || 'test-output/credit';
+const prefix = process.argv[3] ? process.argv[3] + '_' : '';
+await mkdir(outDir, { recursive: true });
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain' };
+const server = createServer(async (req, res) => {
+  let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (path.endsWith('/')) path += 'index.html';
+  try { const body = await readFile(join(process.env.DIST || 'dist', path)); res.writeHead(200, { 'Content-Type': TYPES[extname(path)] || 'application/octet-stream' }).end(body); }
+  catch { res.writeHead(404).end(); }
+}).listen(0);
+
+const raw = await readFile(process.env.SAVE || 'public/saves/test-20-jahre.txt', 'utf8');
+const browser = await chromium.launch();
+const errors = [];
+const VIEWS = process.env.VIEW ? [process.env.VIEW.split('x').map(Number)] : [[1920, 1080], [1366, 768]];
+for (const [w, h] of VIEWS) {
+  const page = await browser.newPage({ viewport: { width: w, height: h } });
+  page.on('pageerror', (e) => errors.push(`${w}: JS-Fehler: ${e.message}`));
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  await page.evaluate((r) => { localStorage.clear(); localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
+  await page.reload();
+  await page.waitForTimeout(2500);
+  await page.click('text=Spiel laden');
+  await page.waitForTimeout(1000);
+  await page.click('.card:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+  await page.waitForTimeout(2500);
+  for (let i = 0; i < 3 && await page.locator('.bf-continue').count(); i++) { await page.locator('.bf-continue').click(); await page.waitForTimeout(200); }
+  for (let i = 0; i < 3 && await page.locator('.bm-close, button:has-text("Budget bestätigen")').count(); i++) { await page.locator('.bm-close, button:has-text("Budget bestätigen")').first().click().catch(() => {}); await page.waitForTimeout(200); }
+  for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(150); }
+  const nav = async (main, sub) => {
+    await page.locator(`.hd-nav-item:has-text("${main}")`).first().click();
+    await page.waitForTimeout(300);
+    if (sub) { await page.locator(`.tn-sub-item:text-is("${sub}")`).first().click(); await page.waitForTimeout(600); }
+  };
+  const check = async (n) => {
+    const r = await page.evaluate(() => {
+      const m = document.querySelector('.app-main');
+      const out = [];
+      for (const b of document.querySelectorAll('.dbox')) {
+        const bb = b.getBoundingClientRect();
+        for (const el of b.querySelectorAll('.dkv-v, .dkv-k, .dxh-title, .dxh-right, button')) {
+          const e = el.getBoundingClientRect();
+          if (e.width && (e.right > bb.right + 1 || e.left < bb.left - 1)) out.push(`${(el.textContent || '').slice(0, 40)} ragt aus der Box`);
+        }
+      }
+      return { scroll: m ? m.scrollHeight - m.clientHeight : 0, out };
+    });
+    if (r.scroll > 2) errors.push(`${w} ${n}: Seite scrollt (${r.scroll}px)`);
+    for (const o of r.out.slice(0, 5)) errors.push(`${w} ${n}: ${o}`);
+  };
+  const shot = async (n) => { await page.waitForTimeout(250); await check(n); await page.screenshot({ path: `${outDir}/${prefix}${n}_${w}.png` }); };
+
+  // Bilanz
+  await nav('Finanzen', 'Bilanz');
+  const sc = page.locator('.bil-scroll');
+  if (!await sc.count()) errors.push(`${w}: Bilanz-Diagramm fehlt`);
+  else {
+    const s = await sc.evaluate((e) => ({ left: e.scrollLeft, max: e.scrollWidth - e.clientWidth, cols: e.querySelectorAll('.bil-col').length }));
+    console.log(`${w} Bilanz: ${s.cols} Saisons, Scroll ${s.left}/${s.max}`);
+    if (s.cols > 10 && s.max <= 0) errors.push(`${w}: Bilanz lässt sich nicht scrollen`);
+    if (s.max > 0 && Math.abs(s.left - s.max) > 2) errors.push(`${w}: Bilanz steht nicht am Ende`);
+    await shot('bilanz');
+    const seg = page.locator('.bil-col').nth(Math.max(0, s.cols - 3)).locator('.bil-seg').first();
+    const bb = await seg.boundingBox();
+    if (bb) { await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await page.waitForTimeout(200); }
+    if (!await page.locator('.bil-tip').count()) errors.push(`${w}: kein Tooltip über dem Balken`);
+    await shot('bilanz_hover');
+    await page.locator('.bil-col').nth(Math.max(0, s.cols - 3)).click({ position: { x: 5, y: 20 } }).catch(() => {});
+    await sc.evaluate((e) => { e.scrollLeft = 0; });
+    await page.mouse.move(5, 5);
+    await shot('bilanz_alt');
+  }
+  // Konto (früher „Bilanz“): Kontostand-Verlauf mit 3 J.
+  await nav('Finanzen', 'Konto');
+  await shot('konto');
+  // Kredite
+  await nav('Finanzen', 'Kredite');
+  await shot('kredite');
+  const apply = page.locator('.cr-apply button:has-text("Kredit beantragen")');
+  if (await apply.count() && await apply.isEnabled()) {
+    await apply.click(); await page.waitForTimeout(150);
+    await page.locator('.cr-apply button.b3-primary').click(); await page.waitForTimeout(400);
+    await shot('kredite_aufgenommen');
+  } else console.log(`${w}: Kredit nicht möglich (${await page.locator('.cr-warn').first().innerText().catch(() => '?')})`);
+  await page.close();
+}
+await browser.close();
+server.close();
+console.log(errors.length ? `\n${errors.length} Befunde:\n${errors.join('\n')}` : '\nKeine Befunde.');
+process.exit(errors.length ? 1 : 0);

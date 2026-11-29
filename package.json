@@ -20,6 +20,7 @@
     "test:images": "node tests/image-assets-check.mjs",
     "test:editor": "node scripts/build.mjs && node tests/editor-ui.mjs && node tests/editor-qol.mjs && node tests/dataset-lib.mjs",
     "test:business": "node scripts/run-ts.mjs tests/club-business-test.ts",
+    "test:credit": "node scripts/run-ts.mjs tests/credit-test.ts",
     "test:registration": "node scripts/run-ts.mjs tests/registration-test.ts",
     "test:national": "node scripts/run-ts.mjs tests/national-test.ts",
     "test:ranking": "node scripts/run-ts.mjs tests/ranking-test.ts",
