@@ -4,7 +4,7 @@
 // `warmGameImages` läuft beim Laden/Starten eines Spiels, BEVOR die Zentrale
 // erscheint (App.tsx wartet darauf höchstens `WARM_CAP_MS`): Papier-Texturen,
 // zentrierte Wappen der eigenen Liga (ui/crestTrim.ts), Foto + Gesichter der
-// Nachricht, die die Zentrale zuerst zeigt. `warmSquadFaces` lädt danach im
+// Nachricht, die die Zentrale zuerst zeigt, Trikot-Vorlagen im Leerlauf. `warmSquadFaces` lädt danach im
 // Leerlauf die Gesichter des eigenen Kaders/der Jugend (Kader-Seiten) als Miniaturen
 // (images/faces-sm, 128 × 150 – components/PlayerAvatar.tsx `thumbSrc`).
 // Begrenzt über ui/imagePreload.ts (LRU), damit nicht hunderte Gesichter im
@@ -19,6 +19,7 @@ import { warmCrest } from '../ui/crestTrim';
 import { UI_TEXTURES, preloadImage, whenIdle } from '../ui/imagePreload';
 import { preloadFace } from '../components/PlayerAvatar';
 import { initialMessage, preloadReader } from '../views/office/dash/Newscenter';
+import { preloadKitTemplates } from '../components/kit/kitRenderer';
 
 /** Längste Wartezeit vor dem Zeigen der Zentrale (Desktop: lokal meist < 100 ms). */
 export const WARM_CAP_MS = 600;
@@ -38,6 +39,8 @@ export function warmGameImages(g: Game, capMs = WARM_CAP_MS): Promise<void> {
     // Eigener Kader: „Unsere Besten“ in der Zentrale, Kader-Seiten – beides kleine Köpfe → Miniaturen.
     ...(me?.playerIds ?? []).map((id) => preloadFace(g.players[id], false, undefined, true)),
   ];
+  // Trikot-Vorlagen (components/kit) im Leerlauf in den gemeinsamen WebGL-Kontext laden
+  whenIdle(preloadKitTemplates);
   const all = Promise.all(jobs).then(() => undefined, () => undefined);
   return Promise.race([all, new Promise<void>((r) => setTimeout(r, capMs))]);
 }

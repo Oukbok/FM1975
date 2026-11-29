@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
+import { pickOption } from './select3.mjs';
 
 const outDir = process.argv[2] || 'test-output/editor';
 await mkdir(outDir, { recursive: true });
@@ -52,7 +53,15 @@ for (const s of secs) {
 await page.click('.ed-nav-item[data-sec="clubs"]');
 const nameCell = page.locator('.ed-table tbody tr').first().locator('td').nth(2).locator('input');
 await nameCell.fill('Testhausen 75');
-await page.locator('.ed-kit select').first().selectOption('hoops');
+// Trikot-Studio (gleiche Steuerung wie im Spiel): Heimtrikot öffnen, Muster Ringel, Polokragen
+await page.locator('.kt-edkit').first().click();
+await page.waitForSelector('.kt-modal');
+await pickOption(page, page.locator('.kt-modal .kt-col .sel3').first(), { label: 'Ringel' });
+await page.locator('.kt-modal .seg3 button:has-text("Polokragen")').click().catch(() => fail('Schnitt-Knopf fehlt'));
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${outDir}/clubs-kit-studio.png` });
+await page.locator('.kt-modal button:has-text("Fertig")').click();
+if ((await page.locator('.kt-edkit .ed-hint').first().innerText()).includes('automatisch')) fail('Trikot nach dem Bearbeiten noch automatisch');
 const title = await page.locator('.ed-side-title').innerText();
 if (title !== 'Testhausen 75') fail(`Umbenennen nicht in der Vorschau: ${title}`);
 await page.screenshot({ path: `${outDir}/clubs-edited.png` });

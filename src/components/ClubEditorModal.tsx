@@ -4,12 +4,11 @@
 // Ermöglicht dem Spieler, SEINEN gemanagten Verein kosmetisch anzupassen:
 //   1) Wappen hochladen (PNG/JPG/SVG → Canvas-Downscale ≤256px → base64-DataURL)
 //      inkl. „Wappen zurücksetzen" (zurück zum generierten Standard).
-//   2) Heim- und Auswärtstrikot: pro Trikot umschaltbar zwischen
-//        • „Design"        — Grundfarbe + Zweitfarbe + Muster (Live-JerseySVG)
-//        • „Bild hochladen" — eigenes Trikotbild (≤512px, Live-Vorschau)
-//      inkl. „Trikot zurücksetzen" pro Trikot.
+//   2) Reiter Heimtrikot/Auswärtstrikot: Trikot-Studio (components/kit/KitDesigner.tsx – Vorlagen,
+//      Schnitt, Muster, Farben, Schalter, Regler, Live-Vorschau mit Wappen) oder eigenes Bild (≤512px),
+//      „Zurücksetzen“ = automatisch erzeugtes Trikot (data/kits.ts defaultKit).
 // PERSISTENZ: Die Anpassungen werden SPIELWEIT und save-unabhängig im
-// Override-Store (localStorage, keyed by club.id) abgelegt — sie gelten damit
+// Override-Store (IndexedDB, keyed by club.id) abgelegt — sie gelten damit
 // über alle Speicherstände hinweg, auch für neue Spiele, und überleben Reload.
 // Zusätzlich wird das laufende Save-Objekt via onSaved() synchron gehalten
 // (abwärtskompatibel). KEINE Spielwerte editierbar — rein kosmetisch.

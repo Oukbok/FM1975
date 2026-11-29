@@ -155,7 +155,8 @@ Je mehr Personen eine Gruppe hat, desto seltener sehen zwei Spieler gleich aus (
 ## 7. Finanzen, Sponsoring, Fanartikel (B)
 | Datei | Motiv | Größe | Einsatz |
 |---|---|---|---|
-| `sponsor/trikot-<epoche>.webp` | Leeres Trikot auf Bügel/Torso, Schnitt je Epoche (Kragen 70er, weit 90er, eng 2010er) | 900×1100, Alpha | Hauptsponsor (Logo wird aufgelegt) |
+| `kits/<schnitt>_{shade,mask,mask2}.webp` | **Vorhanden** (Trikot-Studio, Schnitte crew/vneck/polo): Licht/Falten in Graustufen + Masken Kragen/Bündchen/Ärmel/Umriss bzw. Innenseite | 1024×1024 | Alle Trikots im Spiel (components/kit, Quelle `tools/trikotstudio/vorlagen`); neue Schnitte: im Godot-Studio anlegen, dann `KIT_CUTS`/`CUT_GEOMETRY` in `src/data/kitStudio.ts` |
+| `sponsor/trikot-<epoche>.webp` | Entfällt – das Sponsoring-Trikot ist das Studio-Trikot des Vereins (`kits/`) | – | – |
 | `sponsor/bande-<epoche>.webp` | Bandenausschnitt (Holz 1975, Kunststoff 1990, LED 2010) | 1600×300 | Bandenwerbung |
 | `merch/<artikel>.webp` | Schal, Mütze, Wimpel, Trikot, Aufnäher, Becher, Ball, VHS/DVD, Spielkonsole-Spiel | 600×600, Alpha | Fanartikel-Sortiment |
 | `finance/berater.webp` | Finanzberater am Schreibtisch mit Akten | 800×1000 | Saisonbudget |
@@ -212,7 +213,7 @@ Werden beim Zusammenführen der Stränge ergänzt (Erstes Training, Trainingslag
 ### Sponsoring (Strang sponsor3, Finanzen › Sponsoring)
 | Datei | Motiv | Größe | Einsatz |
 |---|---|---|---|
-| `sponsor/trikot-<epoche>.webp` (1975, 1990, 2010) | Leeres Heimtrikot frontal, neutral weiß/grau (wird nicht eingefärbt – nur als Lichter/Falten-Ebene über dem gezeichneten Trikot), Schnitt je Epoche | 900×945, Alpha | Reiter Hauptsponsor (`sponsor/SponsorJersey.tsx`, gezeichneter Ersatz: `JerseySVG`) |
+| `sponsor/trikot-<epoche>.webp` (1975, 1990, 2010) | Entfällt – Reiter Hauptsponsor zeigt das Studio-Trikot des Vereins (`images/kits/`, `components/kit/KitImage.tsx`), Logos liegen darüber | – | – |
 | `sponsor/bande-holz.webp`, `bande-kunststoff.webp`, `bande-led.webp` | Leere Bande frontal ohne Schrift: Holzbretter mit Schrauben / glatte Kunststofftafel im Alurahmen / dunkles LED-Modul mit Pixelraster | 1200×200 | Reiter Bandenwerbung als Struktur über dem Logo (`sponsor/BoardsTab.tsx`, Ersatz: CSS-Struktur) |
 | `sponsor/tribuene-draufsicht.webp` | Stadion von oben, Tribünen ohne Beschriftung, kühl abgedunkelt | 1240×800 | Reiter Namensrechte, Hintergrund der Draufsicht (Ersatz: SVG-Schraffur) |
 | `sponsor/spielfeldrand-<epoche>.webp` | Blick über den Rasen auf Banden + Zuschauer (unscharf), 1978 / 1995 / 2015 | 1920×400 | Reiter Bandenwerbung, Kulisse hinter den Banden (Ersatz: Punkteraster) |

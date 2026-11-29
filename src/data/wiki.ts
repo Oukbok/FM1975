@@ -4247,6 +4247,32 @@ müde und überlastete Spieler trifft es häufiger.`,
   // MARKETING
   // ---------------------------------------------------------------------------
   {
+    id: 'core-kits',
+    category: 'core',
+    title: 'Trikots & Wappen (Vereins-Editor)',
+    keywords: ['trikot', 'trikots', 'heimtrikot', 'auswärtstrikot', 'wappen', 'editor', 'vereins-editor', 'muster', 'schnitt', 'polokragen', 'v-ausschnitt', 'rundhals', 'vorlage', 'design', 'kosmetisch'],
+    body: `## Trikots aus dem Trikot-Studio
+Jeder Verein trägt ein Heim- und ein Auswärtstrikot mit Licht, Falten und Stoff. Auf der Brust sitzt immer das **Wappen des Vereins**. Die Trikots sind rein kosmetisch – sie wirken nicht auf Spiele, Finanzen oder Sponsoren.
+
+## Selbst gestalten
+Öffne über das Zahnrad oben rechts den **Editor**. Oben wählst du den Verein, rechts die Reiter **Wappen**, **Heimtrikot** und **Auswärtstrikot**:
+- **Vorlagen:** 20 fertige Trikots als Ausgangspunkt (ohne deren Wappen).
+- **Schnitt:** Rundhals, V-Ausschnitt oder Polokragen.
+- **Muster:** 21 Muster von Einfarbig, Streifen und Ringel über Schärpe, Brustring und Chevron bis Rauten, Farbverlauf und Abstrakt.
+- **Farben:** Grundfarbe, Musterfarbe, Akzent (Paspel, Verlauf, Linien), Kragen, Bündchen und Ärmel.
+- **Schalter:** Ärmel in eigener Farbe, Muster nur auf dem Rumpf, Muster spiegeln, Ärmel getauscht (bei Zweigeteilt/Geviertelt).
+- **Regler:** Anzahl, Breite, Winkel, Versatz/Höhe und Welle – angezeigt werden nur die Regler, die beim gewählten Muster etwas bewirken.
+- **Zufällig** würfelt ein Trikot, **Zurücksetzen** holt das automatische Trikot zurück. Statt eines Designs kannst du auch ein **eigenes Bild** hochladen.
+
+**Speichern** übernimmt Wappen und Trikots spielweit: über alle Spielstände hinweg und auch für neue Spiele.
+
+## Automatische Trikots
+Vereine ohne eigenes Trikot bekommen es aus ihren **Vereinsfarben** – fest für jeden Verein, passend zur Epoche: in den 70ern Polokragen und Rundhals mit klassischen Mustern, ab den 80ern auch V-Ausschnitt, Nadelstreifen und Schulterkeile, ab den 90ern auch kühnere Muster. Alle drei bis vier Jahre gibt es neue Trikots; das klassische Muster eines Vereins bleibt meist erhalten. Das Auswärtstrikot ist hell oder dunkel, damit es sich klar vom Heimtrikot abhebt.
+
+## Datensatz-Editor
+Im Datensatz-Editor (Vereine › Trikots) gestaltest du die Trikots jedes Vereins mit derselben Steuerung. Sie gelten für neue Spiele mit diesem Datensatz.`,
+  },
+  {
     id: 'marketing-overview',
     category: 'marketing',
     title: 'Werbung — Kanäle, Werbeziele & Wirkung',

@@ -262,6 +262,12 @@ export async function kitCanvas(k: KitSpec, crest: string | null, px: number, li
   }
 }
 
+/** Vorlagen aller Schnitte im Leerlauf laden (Spielstart, shell/warmImages.ts) – das erste Trikot erscheint dann sofort. */
+export function preloadKitTemplates(): void {
+  if (!initGl()) return;
+  for (const c of ['crew', 'vneck', 'polo'] as const) ensureCut(c).catch(() => undefined);
+}
+
 /** Ob WebGL verfügbar ist (nach dem ersten Versuch). */
 export function kitWebglOk(): boolean { return !!initGl(); }
 

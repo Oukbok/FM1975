@@ -7,7 +7,7 @@
 // =============================================================================
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Club, Kit } from '../../types';
-import { getClubKitDisplay, luma, resolveKit } from '../../data/kits';
+import { getClubKitDisplay, kitKey, luma, resolveKit } from '../../data/kits';
 import { resolveCrestImage } from '../../data/clubOverrides';
 import { crestSvgDataUrl } from '../ClubCrest';
 import JerseySVG from '../JerseySVG';
@@ -35,10 +35,14 @@ export default function KitImage({ club, which = 'home', kit, image, crest, size
   className?: string;
   title?: string;
 }) {
-  const disp = useMemo(() => (club && !kit ? getClubKitDisplay(club, which) : null), [club, kit, which]);
-  const spec = useMemo(() => resolveKit(kit ?? disp!.kit), [kit, disp]);
+  // Jedes Rendern neu auflösen (billig): Editor-Änderungen und Saisonwechsel greifen sofort.
+  const disp = club && !kit ? getClubKitDisplay(club, which) : null;
+  const resolved = resolveKit(kit ?? disp!.kit);
+  const key = kitKey(resolved);
+  const spec = useMemo(() => resolved, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const img = image ?? (kit ? undefined : disp?.image);
-  const crestSrc = crest !== undefined ? crest : club ? crestSrcOf(club) : null;
+  // Mit Nummer (kleine Karten) ohne Wappen – die Nummer steht auf der Brust.
+  const crestSrc = crest !== undefined ? crest : club && number == null ? crestSrcOf(club) : null;
   const px = kitPixels(size);
   const ref = useRef<HTMLCanvasElement | null>(null);
   const [fallback, setFallback] = useState(false);
