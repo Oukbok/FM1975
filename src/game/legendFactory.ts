@@ -1,5 +1,5 @@
 // =============================================================================
-// Ausnahmetalente der Fußballgeschichte – Erzeugung eines Spielers aus einem
+// Starspieler der Fußballgeschichte – Erzeugung eines Spielers aus einem
 // Datensatz-Eintrag (data/legends/types.ts). Ergebnis ist ein ganz normaler
 // Spieler ohne jede Markierung: verfremdeter Name, echtes Geburtsdatum, Land,
 // Position, Fuß, Größe, Spielertyp (Attribut-Schwerpunkte), Potenzial,
@@ -49,15 +49,27 @@ export function ageOn(birth: string, date: string): number {
 }
 
 /** Herkunft für Sprache/Namenspool (Nationalität und Gesicht kommen aus dem Eintrag). */
-const COUNTRY_ORIGIN: Record<string, string> = {
+export const COUNTRY_ORIGIN: Record<string, string> = {
   GER: 'ger', DDR: 'ger_ost', NED: 'ned', FRA: 'fra', ITA: 'ita', ESP: 'esp', ENG: 'eng', SCO: 'sco', POR: 'por',
   BEL: 'bel', DEN: 'den', SWE: 'swe', NOR: 'nor', POL: 'pol', UKR: 'rus', RUS: 'rus', CZE: 'cze', BUL: 'yug', CRO: 'cro',
-  YUG: 'yug', SRB: 'srb', AUT: 'aut', SUI: 'sui', HUN: 'hun', TUR: 'tur', GRE: 'gre', BRA: 'bra', ARG: 'arg', URU: 'arg',
-  LBR: 'gha', GHA: 'gha', NGA: 'nga', CMR: 'cmr', CIV: 'gha', EGY: 'mar', MAR: 'mar', JPN: 'jpn', KOR: 'kor', USA: 'usa',
-  NIR: 'eng', IRL: 'eng', ROU: 'yug', CHI: 'arg', PER: 'arg', COL: 'arg', MEX: 'arg',
+  YUG: 'yug', SRB: 'srb', AUT: 'aut', SUI: 'sui', HUN: 'hun', TUR: 'tur', GRE: 'gre', BRA: 'bra', ARG: 'arg', URU: 'uru',
+  LBR: 'gha', GHA: 'gha', NGA: 'nga', CMR: 'cmr', CIV: 'civ', EGY: 'egy', MAR: 'mar', JPN: 'jpn', KOR: 'kor', USA: 'usa',
+  NIR: 'eng', IRL: 'eng', ROU: 'yug', CHI: 'chi', PER: 'per', COL: 'col', MEX: 'mex', WAL: 'eng',
 };
 export function originFor(def: LegendDef): Origin {
   return ORIGINS[COUNTRY_ORIGIN[def.country] ?? ''] ?? ORIGINS.ger;
+}
+
+/** Potenzial eines Eintrags auf der Spielskala (zufällige Starspieler tragen es direkt). */
+export const defPotential = (def: LegendDef): number => def.gamePot ?? legendPotential(def.potential);
+
+/**
+ * Stärke eines Starspielers in der Jugend (15–18) nach dem Vorbild: knapp unter der
+ * altersgerechten Obergrenze (engine/youth.ts). `r` 0…1 = Umfeld.
+ */
+export function youthTargetOf(pot: number, age: number, m: number, r: number): number {
+  const v = pot * (0.63 + 0.035 * (Math.max(15, age) - 15) + 0.07 * m) * (0.86 + r * 0.05);
+  return Math.round(Math.min(v, youngTop(age) - 2));
 }
 
 /** Kennung im Spiel: unauffällig (Hash statt Name). */
@@ -73,7 +85,7 @@ export function legendPlayerId(def: LegendDef, clubId: string, salt: string, you
  */
 const RIPENESS: Record<number, number> = { 16: 0.68, 17: 0.74, 18: 0.79, 19: 0.84, 20: 0.88, 21: 0.92, 22: 0.95, 23: 0.97, 24: 0.99 };
 export function legendStrengthAt(def: LegendDef, age: number, noise: number): number {
-  const pot = legendPotential(def.potential);
+  const pot = defPotential(def);
   let s: number;
   if (age <= 24) s = pot * Math.min(1, (RIPENESS[Math.max(16, age)] ?? 0.68) + 0.08 * def.maturity);
   else {
@@ -104,10 +116,10 @@ function applyHidden(p: Player, def: LegendDef): void {
   d.ambition = clamp(h.ambition, 1, 99);
   d.adaptability = clamp(h.adaptability, 1, 99);
   d.clock = { m: clamp(def.maturity, -1, 1), l: clamp(def.longevity, -1, 1) };
-  d.basePotential = legendPotential(def.potential);
+  d.basePotential = defPotential(def);
   d.potentialAbility = d.basePotential;
-  // Vorgesehene Spitze: Entfaltung und Spätzünder heben ein Ausnahmetalent nie darüber (engine/talent.ts `unfoldedPotential`).
-  d.potCap = d.basePotential;
+  // Keine feste Spitze (Wunsch Pascal): Entfaltung/Spätzünder können ihn darüber heben, Rückschläge darunter.
+  delete (d as { potCap?: number }).potCap;
   d.unfold = 0;
   delete d.gem;
   const pe = def.persona;
@@ -160,12 +172,12 @@ export function makeLegendYouth(def: LegendDef, m: LegendMake): Player {
   applyHidden(p, def);
   applyType(p, def, rng, 6);
   // Ausgangsstärke: knapp unter der altersgerechten Obergrenze der Jugend (engine/youth.ts).
-  const target = Math.round(legendPotential(def.potential) * (0.63 + 0.035 * (age - 15) + 0.07 * def.maturity) * (0.86 + rng() * 0.05));
+  const target = youthTargetOf(defPotential(def), age, def.maturity, rng());
   refreshOverall(p);
   applyOverallChange(p, target - p.overall);
   refreshOverall(p);
   p.development.abilityHistory = [{ date: m.date, ability: p.overall }];
-  const stars = clampStars(potentialToStars(legendPotential(def.potential)));
+  const stars = clampStars(potentialToStars(defPotential(def)));
   p.potentialStars = stars;
   const w = age <= 15 ? 1.0 : age <= 17 ? 0.75 : 0.5;
   p.scoutedPotentialMin = clampStars(stars - w * (0.5 + rng()));
@@ -173,6 +185,24 @@ export function makeLegendYouth(def: LegendDef, m: LegendMake): Player {
   // Wie jedes Jugendtalent (engine/youthShared.ts) – vorher Stärke² × 400 (60er ≈ 1,4 Mio. Basis, 8 × zu hoch).
   p.contract.transferValue = youthMarketValue(p);
   return p;
+}
+
+/**
+ * Weltspieler bzw. Weltjugendlichen, der zum vollen Spieler wird (Verhandlung, Aufstieg seines
+ * Vereins), mit den Merkmalen seines Eintrags versehen: Geburtsdatum, Körper, Fuß, Positionen,
+ * Charakter, Körperuhr, Spielertyp. Stärke und Potenzial bleiben die des Weltspielers.
+ */
+export function decorateLegend(p: Player, def: LegendDef, date: string, ov: number, pot: number): void {
+  const nat = p.nationality;
+  applyIdentity(p, def, date);
+  p.nationality = nat;
+  applyHidden(p, def);
+  applyType(p, def, seededRng(`${p.id}|typ`), 6);
+  refreshOverall(p);
+  applyOverallChange(p, ov - p.overall);
+  refreshOverall(p);
+  p.development.basePotential = Math.max(pot, p.overall);
+  p.development.potentialAbility = p.development.basePotential;
 }
 
 /** Profi beim Verein `clubId` (Startkader 1975 oder Wechsel). `noise` 0…1 = Karriereumfeld. */
@@ -193,7 +223,7 @@ export function makeLegendPro(def: LegendDef, m: LegendMake, noise: number): Pla
   p.attributes.experience = clamp(Math.max(p.attributes.experience, 20 + (age - 17) * 5), 1, 95);
   ensureDevFields(p);
   p.development.abilityHistory = [{ date: m.date, ability: p.overall }];
-  p.potentialStars = clampStars(potentialToStars(Math.max(p.overall, legendPotential(def.potential))));
+  p.potentialStars = clampStars(potentialToStars(Math.max(p.overall, defPotential(def))));
   p.contract.weeklyWage = Math.round(wageForOverall(p.overall, year) * (0.95 + rng() * 0.2));
   p.contract.expiryDate = `${year + 2 + Math.floor(rng() * 3)}-06-30`;
   p.contract.transferValue = marketValueFor(p, year);

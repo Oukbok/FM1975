@@ -264,7 +264,7 @@ export function eliteBrake(p: Player, training = 1): number {
   const over = p.overall - (ELITE_FROM + shift + clamp((training - 0.9) * 8, 0, 3) + talentRoom);
   // Wand der Weltspitze (Wunsch Pascal, Maßstab EA FC: Nr. 1 der Welt 91–93, Nr. 10 ~89):
   // ab 88 – bei sehr großem Potenzial ab Potenzial − 3 – kostet jeder Punkt fast die Hälfte
-  // des Tempos. 90+ bleibt wenigen vorbehalten, 93+ den Ausnahmetalenten der Geschichte.
+  // des Tempos. 90+ bleibt wenigen vorbehalten, 93+ den Starspielern der Geschichte.
   const wall = Math.pow(0.55, Math.max(0, p.overall - Math.max(88, truePotential(p) - 3)))
     // Junge Spieler: kurz vor der Höchststärke ihres Alters (engine/talent.ts youngTop) wird es zäh.
     * Math.pow(0.5, Math.max(0, p.overall - (youngTop(p.age) - 2)));

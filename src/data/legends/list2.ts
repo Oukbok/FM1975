@@ -1,4 +1,4 @@
-// Ausnahmetalente 51–100: Italien, Spanien, Großbritannien, Portugal, Südamerika,
+// Starspieler 51–100: Italien, Spanien, Großbritannien, Portugal, Südamerika,
 // übriges Europa und Afrika. Aufbau wie list1.ts.
 import { L, type LegendDef } from './types';
 

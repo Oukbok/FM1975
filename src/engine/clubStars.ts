@@ -7,7 +7,7 @@
 // Abstieg jahrelang keinen einzigen Weltklassespieler. Deshalb erhalten starke
 // Kader (Schnitt ≥ 72) im Mittel (Schnitt − 72) × 0,3 Stars (höchstens 3),
 // stets etablierte Spieler zwischen 23 und 29 mit Stärke 85–89 (meist 85–86).
-// Zusammen mit den Ausnahmetalenten der Geschichte im Startkader ≈ 15–20 Spieler ≥ 85.
+// Zusammen mit den Starspielern der Geschichte im Startkader ≈ 15–20 Spieler ≥ 85.
 // =============================================================================
 import { clampStars, potentialToStars, type Player } from '../types';
 import { applyOverallChange } from './development';

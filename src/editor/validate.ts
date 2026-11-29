@@ -141,7 +141,7 @@ export function checkDataset(d: Dataset): Issue[] {
   for (const dec of FORMATION_DECADES) {
     if (d.formationEras && !Object.values(d.formationEras).some((v) => Array.isArray(v) && v.includes(dec))) warn('Aufstellungen', `${dec === 1970 ? '1975–79' : dec + 'er'}: keine typische Aufstellung – die KI wählt dann nur nach Kader.`);
   }
-  // Legenden (Ausnahmetalente): Pflichtfelder, Wertebereiche, Verein passend zum Land.
+  // Legenden (Starspieler): Pflichtfelder, Wertebereiche, Verein passend zum Land.
   const lids = new Set<string>(), lnames = new Set<string>();
   const west = new Set([...d.clubs.tier1, ...d.clubs.secondNord, ...d.clubs.secondSued].map((c) => c.id));
   const east = new Set([...d.clubs.ddrOberliga, ...d.clubs.ddrLiga].map((c) => c.id));
@@ -176,7 +176,7 @@ export function checkDataset(d: Dataset): Issue[] {
     for (const p of l.pos2 ?? []) if (!ALL_POSITIONS.includes(p)) err(A, `${nm}: unbekannte Nebenposition „${p}“.`, l.id);
     if (!LEGEND_TYPES.some((t) => t.id === l.type)) err(A, `${nm}: unbekannter Spielertyp „${l.type}“.`, l.id);
     if (!(l.potential >= 50 && l.potential <= 99)) err(A, `${nm}: Potenzial ${l.potential} muss zwischen 50 und 99 liegen.`, l.id);
-    else if (l.potential < 80) warn(A, `${nm}: Potenzial unter 80 – kein Ausnahmetalent.`, l.id);
+    else if (l.potential < 80) warn(A, `${nm}: Potenzial unter 80 – kein Starspieler.`, l.id);
     for (const k of ['maturity', 'longevity'] as const) if (!(l[k] >= -1 && l[k] <= 1)) err(A, `${nm}: ${k === 'maturity' ? 'Frühreife' : 'Langlebigkeit'} muss zwischen −1 und 1 liegen.`, l.id);
     for (const [k, v] of Object.entries(l.hidden ?? {})) if (!(typeof v === 'number' && v >= 0 && v <= 100)) err(A, `${nm}: Wert „${HIDDEN_FIELD_DE[k] ?? k}“ muss zwischen 0 und 100 liegen.`, l.id);
     if (!l.hidden) err(A, `${nm}: Charakter- und Entwicklungswerte fehlen.`, l.id);

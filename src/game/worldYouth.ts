@@ -15,7 +15,7 @@
 // SAISONWECHSEL (`worldYouthSeason` aus worldPoolSeason, Jahrgang 1. Juli):
 //   Entwicklung → Abwerbung großer Talente durch die großen Vereine des Landes →
 //   19-Jährige rücken in den Profikader auf (neuer Weltspieler `wp…`, Bericht und
-//   Beobachtung ziehen mit) oder gehen, Ausnahmetalente auch früher → Abgänge →
+//   Beobachtung ziehen mit) oder gehen, Starspieler auch früher → Abgänge →
 //   neuer Jahrgang (15-Jährige) nach Jugendqualität (Ruf/Stärke, Land/Epoche,
 //   fester Akademie-Ruf je Verein).
 // SCHNITTSTELLEN (auch für die Starspieler, game/legendsGame.ts): worldYouthOf,
@@ -417,7 +417,7 @@ export function worldYouthSeason(g: Game, pool: WorldPool, clubs: Map<string, Wo
         const d0 = (pot - ov) * (0.22 + r() * 0.28) + (r() - 0.4) * 2.5;
         const d = d0 > 0 && pro.has(i) ? d0 * WORLD_PRO_TRAINING : d0;
         ov = Math.round(clamp(ov + d, Math.min(20, ov), Math.min(pot, youngTop(age) - 1)));
-        if (r() < 0.1) pot = Math.round(clamp(pot + (r() - 0.5) * 6, ov, POT_CAP)); // Spätstarter/Stillstand
+        if (r() < 0.1) pot = Math.round(clamp(pot + (r() - 0.5) * 6, ov, Math.max(POT_CAP, pot))); // Spätstarter/Stillstand (Starspieler über dem Deckel behalten ihn)
       }
       p = pos * 10000 + ov * 100 + Math.max(ov, pot);
       a[i + 2] = p;
@@ -465,13 +465,15 @@ export function worldYouthSeason(g: Game, pool: WorldPool, clubs: Map<string, Wo
     const S = c.strength;
     const ready = list.filter((x) => x.age >= 19 || (x.age === 18 && x.e.ov >= S - 8) || (x.age === 17 && x.e.ov >= S - 4))
       .sort((x, y) => (y.e.ov + y.e.pot) - (x.e.ov + x.e.pot) || x.e.n - y.e.n);
-    // Platz im Kader (nach den Karriereenden, Soll 23); Ausnahmetalente immer.
+    // Platz im Kader (nach den Karriereenden, Soll 23); große Talente immer.
     let room = Math.max(1, 23 - (pros.get(c.id) ?? 0));
     const out = new Set<number>();
     for (const x of ready) {
       const good = x.e.ov >= S - 16 || (x.e.pot >= S - 4 && x.e.ov >= S - 24);
       const star = x.e.ov >= S - 8 || x.e.pot >= S + 2;
-      if (good && (room > 0 || star)) {
+      // Feste Identität (Starspieler, Jugend abgestiegener Vereine): rückt immer auf, verschwindet nie.
+      const fixed = !!ys.x?.[x.e.n] && x.age >= 19;
+      if ((good && (room > 0 || star)) || fixed) {
         const w = youthAsWP(g, x.e, c.country);
         const nid = `wp${(pool.next++).toString(36)}`;
         w[W.id] = nid; w[W.youth] = 0;

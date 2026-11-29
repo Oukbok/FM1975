@@ -33,13 +33,13 @@ function rawPotential(p: Player): number {
 }
 
 /**
- * Wahres Potenzial (verdeckt) = Grundpotenzial + Entfaltung, höchstens die feste Spitze
- * `potCap` (Ausnahmetalente). Einzige Rechnung für Entwicklung und Anzeige.
+ * Wahres Potenzial (verdeckt) = Grundpotenzial + Entfaltung. Keine feste Spitze (Wunsch Pascal:
+ * auch Starspieler können über ihr Potenzial hinauswachsen oder darunter bleiben).
+ * Einzige Rechnung für Entwicklung und Anzeige.
  */
 export function unfoldedPotential(p: Player): number {
   const d = p.development;
-  const v = (d.basePotential ?? d.potentialAbility ?? p.overall) + (d.unfold ?? 0);
-  return clamp(d.potCap != null ? Math.min(v, d.potCap) : v, 30, 99);
+  return clamp((d.basePotential ?? d.potentialAbility ?? p.overall) + (d.unfold ?? 0), 30, 99);
 }
 
 /** Frühreife −1 (Spätentwickler) … +1 (frühreif). Große Talente zeigen sich eher früh. */
@@ -123,7 +123,7 @@ export function resetTalentSupply(): void { talentSupply = 1; }
  * Punkt um rund 35 % (Exponential mit Mittel 2,3), Deckel 93. Maßstab EA FC
  * (Wunsch Pascal): die Weltspitze liegt bei 90–93, die Nr. 10 der Welt bei ~89.
  * Von 100 solchen Talenten haben ~7 ein Potenzial ≥ 90, ~2 ≥ 92; mehr erreichen
- * nur die Ausnahmetalente der Fußballgeschichte (`legendPotential`).
+ * nur die Starspieler der Fußballgeschichte (`legendPotential`).
  */
 export const POT_CAP = 93;
 export function exceptionalPotential(rand: () => number): number {
@@ -134,7 +134,7 @@ export function exceptionalPotential(rand: () => number): number {
 /**
  * Höchststärke junger Spieler (Wunsch Pascal, Maßstab EA FC): Selbst die größten
  * Talente lagen mit 17 bei ~81, mit 19 bei ~85–87, mit 21 bei ~90. Darüber wächst
- * ein junger Spieler nur noch zäh (`eliteBrake`), Weltspieler und Ausnahmetalente
+ * ein junger Spieler nur noch zäh (`eliteBrake`), Weltspieler und Starspieler
  * der Geschichte werden höchstens so stark erzeugt.
  */
 const YOUNG_TOP: Record<number, number> = { 16: 78, 17: 81, 18: 84, 19: 86, 20: 88, 21: 90, 22: 91 };
@@ -143,7 +143,7 @@ export function youngTop(age: number): number {
 }
 
 /**
- * Potenzial eines Ausnahmetalents der Fußballgeschichte (data/legends, Skala 80–99)
+ * Potenzial eines Starspielers der Fußballgeschichte (data/legends, Skala 80–99)
  * auf die Spielskala: oberhalb von 88 zählt nur 60 % – aus 99 wird 95, aus 95 wird 92,
  * aus 90 wird 89 (EA-FC-Höchstwerte der Besten ihrer Zeit lagen bei 93–94).
  */

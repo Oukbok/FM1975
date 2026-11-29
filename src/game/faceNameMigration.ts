@@ -8,7 +8,7 @@
 //    nicht („John Smith“ mit westafrika) → Gesicht = Namensgruppe.
 // Mehrdeutige oder unbekannte Namen bleiben, Ethnien, die in einer Herkunft
 // einheimisch sind (data/ethnicity.ts `LOCAL_FACES`, z. B. Brasilien), ebenso.
-// Ausnahmetalente (feste Ethnie) bleiben unberührt. Markierung `game.faceNameV`.
+// Starspieler (feste Ethnie) bleiben unberührt. Markierung `game.faceNameV`.
 // Neue Spieler passen bereits beim Erzeugen (data/ethnicity.ts `nameAndFace`).
 // =============================================================================
 import type { Game } from './state';

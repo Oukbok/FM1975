@@ -171,7 +171,7 @@ export function applyDataset(ds: Dataset | null): void {
   TRANSFER_RECORD_ANCHORS.sort((a, b) => a.year - b.year);
   resetEconomyCache();
 
-  // Ausnahmetalente: fehlt das Feld → eingebaute Liste; leere Liste = keine.
+  // Starspieler: fehlt das Feld → eingebaute Liste; leere Liste = keine.
   // Unvollständige Einträge (fremde Dateien) werden übergangen statt das Spiel zu stören.
   const legends = (Array.isArray(d.legendsV2) ? d.legendsV2 : base.legendsV2 ?? []).filter((l) => l && typeof l.id === 'string'
     && typeof l.firstName === 'string' && typeof l.lastName === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(l.birth ?? '')

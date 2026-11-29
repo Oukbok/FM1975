@@ -319,8 +319,8 @@ export function startNextSeason(g: Game): void {
       }
     }
   }
-  // Ausnahmetalente bleiben in der Spielerliga (game/legendsGame.ts).
-  rescueLegends(g, playerSet, seasonStart);
+  // Starspieler ziehen mit ihrem Verein in die Welt (5b); nur ohne Weltkader (DDR-Pool) wechseln sie still (game/legendsGame.ts).
+  rescueLegends(g, playerSet, seasonStart, (cid) => !g.worldPool || (divOf[cid]?.tier ?? (isDdrHome(g) && isDdrClub(g, cid) && ddrSep ? DDR_POOL_TIER : 2)) >= 100);
   // 5b) Voll → Sim für volle Vereine, die die Spielerliga verlassen (Amateur-
   //     vereine des Pokals bleiben unangetastet).
   for (const c of Object.values(g.clubs)) {

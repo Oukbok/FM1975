@@ -1,5 +1,5 @@
 // =============================================================================
-// Ausnahmetalente der Fußballgeschichte – Datenformat (Datensatz-Feld `legendsV2`)
+// Starspieler der Fußballgeschichte – Datenformat (Datensatz-Feld `legendsV2`)
 // -----------------------------------------------------------------------------
 // Jeder Eintrag beschreibt einen Spieler mit verfremdetem Namen, echtem
 // Geburtsdatum, Land, Position, Spielertyp, Potenzial und seinen VERDECKTEN
@@ -98,6 +98,13 @@ export interface LegendDef {
   clubIf?: { minRep?: number; maxRep?: number; tier1?: boolean; fallback?: 'random' | 'wait' };
   /** Darf auch beim Verein des Spielers erscheinen (Standard: nein). */
   ownOk?: boolean;
+  /**
+   * Jahrhunderttalent (Wunsch Pascal: nur 1–2 je Jahrzehnt, deutlich über 90). Fehlt = ab
+   * Potenzial 98 (`isCentury`).
+   */
+  century?: boolean;
+  /** Nur zufällige Starspieler (game/starGen.ts): Potenzial bereits auf der Spielskala. */
+  gamePot?: number;
   /** Frühreife −1 (Spätentwickler) … +1 (früh fertig). */
   maturity: number;
   /** Langlebigkeit −1 (früher Abbau) … +1 (spielt lange auf hohem Niveau). */
@@ -124,6 +131,9 @@ export function L(
   return d;
 }
 
+/** Jahrhunderttalent? (eigenes Feld oder Potenzial ab 98) */
+export const isCentury = (d: LegendDef): boolean => d.century ?? d.potential >= 98;
+
 /** Gesichtstyp nach Land (Vorgabe, wenn `face` fehlt). */
 export const COUNTRY_FACE: Record<string, string> = {
   GER: 'mitteleuropa', DDR: 'mitteleuropa', NED: 'mitteleuropa', FRA: 'mitteleuropa', ENG: 'mitteleuropa', SCO: 'mitteleuropa',
@@ -132,6 +142,7 @@ export const COUNTRY_FACE: Record<string, string> = {
   CZE: 'osteuropa', BUL: 'balkan', CRO: 'balkan', LBR: 'westafrika', CMR: 'westafrika', CIV: 'westafrika', EGY: 'nordafrika',
   NIR: 'mitteleuropa', IRL: 'mitteleuropa', ROU: 'balkan', YUG: 'balkan', HUN: 'osteuropa', RUS: 'osteuropa', GHA: 'westafrika',
   CHI: 'lateinamerika', PER: 'lateinamerika', COL: 'lateinamerika', MEX: 'lateinamerika', JPN: 'ostasien', KOR: 'ostasien',
+  SRB: 'balkan', AUT: 'mitteleuropa', SUI: 'mitteleuropa', TUR: 'suedeuropa', GRE: 'suedeuropa', NGA: 'westafrika', MAR: 'nordafrika', USA: 'mitteleuropa',
 };
 
 /** Länder für die Auswahl im Editor (Kürzel → Anzeigename). */

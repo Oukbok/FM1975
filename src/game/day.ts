@@ -35,6 +35,8 @@ import { bindTransferLog, transferWindowDue } from './transferLog';
 import { youthCompsDaily } from './youthComps/daily';
 import { ownTrainingDay } from './trainingWeek';
 import { legendsDaily } from './legendsGame';
+import { worldBuysFromLeague } from './starMarket';
+import { starFlightDaily } from './starFlight';
 import { developYouthWeekly } from '../engine/youth';
 import { advanceDivisionsTo } from './season';
 import { inWinterBreak, winterBreakDaily } from './winterShared';
@@ -248,7 +250,9 @@ export function processDay(g: Game, ui: DayUi): boolean {
 
   youthCampsDaily(g, today); // Jugendcamps im Ausland: Bau, Betrieb, Talente am 1.7., KI-Talente (game/youthCamps.ts)
 
-  legendsDaily(g, today); // 1. Juli: Ausnahmetalente der Fußballgeschichte (still, game/legendsGame.ts)
+  legendsDaily(g, today); // 1. Juli: Starspieler (still, game/legendsGame.ts)
+  worldBuysFromLeague(g, today); // 20. Juli: Topvereine im Ausland kaufen Leistungsträger der KI (game/starMarket.ts)
+  starFlightDaily(g, today); // selten: Flucht aus dem Ostblock vor der Öffnung (game/starFlight.ts)
 
   // -------------------------------------------------------------------------
   // MONATSABSCHLUSS: am 1. eines Monats Gehälter, Fixkosten, Sponsoring buchen.

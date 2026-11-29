@@ -1,156 +1,71 @@
 // =============================================================================
-// Ausnahmetalente der Fußballgeschichte – stiller Ablauf (keine Nachrichten,
-// keine Markierung). Liste: data/legends/ (Datensatz-Feld `legendsV2`),
-// Erzeugung: game/legendFactory.ts. Wiki erwähnt nur die Option beim Spielstart.
+// STARSPIELER (früher „Ausnahmetalente“) – stiller Ablauf (Wunsch Pascal: keine
+// Nachricht „ein Starspieler ist erschienen“, keine Markierung, verdeckte Werte nie
+// als Zahl). Liste: data/legends/ (Datensatz-Feld `legendsV2`), zufällige Stars:
+// game/starGen.ts, Vereine/Einsetzen: game/starPlace.ts, Regeln data/starRules.ts.
 //
-// Wege ins Spiel (je Eintrag fest aus Spielstand-Salz + Kennung):
-//  • Deutschland (BRD, nach 1990 auch DDR-Jahrgänge): ab 15 als Jugendspieler
-//    beim eingestellten Verein bzw. – ohne Vorgabe – bei einem Verein der
-//    Spielerliga, gewichtet nach Ausbildungsqualität (Akademie-Stufe hoch 2,5).
-//    Wer 1975 schon 18 ist, steht im Startkader; 15–17-Jährige in der Jugend.
-//  • DDR-Jahrgänge vor der Wende: wechseln zum 1.7.1990 als Profi in den Westen.
-//  • Ausland (keine vollen Kader außerhalb der Spielerliga): wächst unsichtbar
-//    im Heimatland auf und wechselt mit 18–22 (frühreif früher) bzw. – knapp die
-//    Hälfte – erst mit 23–27 als Profi zu einem Verein der Spielerliga; 1975
-//    bereits 20-Jährige gleich im Startkader. Ziel mild nach Ruf gewichtet, Vereine
-//    mit Legenden seltener (Verteilung über die Liga), nie der eigene Verein.
-//  • Verein verlässt die Spielerliga (Abstieg): Legenden wechseln vorher still zu
-//    einem verbleibenden Verein (sonst gingen sie mit dem Kader verloren).
-// Alte Spielstände (ohne `legends2`) bekommen keine Legenden.
+// HERKUNFT: Jeder Starspieler entsteht mit 15 in seinem Heimatland in der Jugend
+//  eines Vereins – volle Kader (auch dein Verein) oder Weltjugend – gewichtet nach
+//  Jugendqualität und etwas nach Ruf, fast immer 1. Liga, selten 2. Liga. Übersee
+//  (Länder ohne Ligen in der Welt): wächst unsichtbar auf, wechselt im üblichen Alter
+//  nach Europa (`overseasAge`). DDR-Jahrgänge bei BRD-Start: bis 1990 unsichtbar.
+//  Danach keine Sonderregeln: Abwerbung in der Jugend, Wechsel, Verkäufe – alles über
+//  die normalen Märkte (Weltfenster, KI, du). Ostblock: Sperre bis zur Öffnung.
+// SPIELSTART MITTEN IN DER KARRIERE (1975/1995/2010 …): Ältere sitzen als Profis bei
+//  starken Vereinen ihres Landes bzw. (wer zu gut für die Heimat ist) bei internationalen
+//  Topvereinen – gewichtet nach Stärke, mit Ausländerregel, nie beim eigenen Verein.
+// ENTWICKLUNG: Potenzial des Vorbilds; bis 16 folgt er dessen Kurve, mit 17 halb, ab 18
+//  wie jeder Spieler. Keine feste Spitze: Entfaltung (volle Spieler) bzw. eine gleich
+//  große Schwankung (Weltspieler, `drift`) heben oder senken ihn.
+// KENNUNG: `done[eintrag]` = aktuelle Spieler-ID ('-' = entfallen, '~' = noch unsichtbar),
+//  nachgeführt über game/starIds.ts `renameStar` und die Aufrück-Liste der Weltjugend.
+// Alte Spielstände ohne `legends2`: keine Starspieler. Alte mit `legends2` (ohne `v`):
+//  `migrateLegendCaps` (feste Spitze entfernt), danach läuft alles weiter wie neu.
 // =============================================================================
-import { playerLevel } from './state';
-import { DDR_OPEN_DATE } from './ddrHome';
-import type { Club, Player, Position } from '../types';
+import type { Club, Player } from '../types';
 import type { Game } from './state';
-import { LEGENDS, type LegendDef } from '../data/legends';
-import { ageOn, legendPlayerId, makeLegendPro, makeLegendYouth, seededRng } from './legendFactory';
+import { LEGENDS, isCentury, legendById, type LegendDef } from '../data/legends';
+import { ageOn, decorateLegend, defPotential, legendPlayerId, legendStrengthAt, makeLegendYouth, seededRng, youthTargetOf } from './legendFactory';
 import { natAt } from '../data/nationEras';
 import { countsAsForeign, homeRules, isNational, matchForeignCap } from '../engine/registration';
 import { isLeagueClub } from '../engine/clubEconomy';
-import { academyLevelOf } from '../engine/youthAcademy';
 import { recordTransfer } from '../engine/history';
 import { bookTransfer } from '../engine/finances';
 import { economyScale } from '../engine/economy';
 import { GROUP_OF } from '../engine/aiManager';
-import { legendPotential } from '../engine/talent';
+import { academyLevelOf } from '../engine/youthAcademy';
+import { refreshOverall, applyOverallChange } from '../engine/development';
+import { closedForForeigners, eastClosed, OVERSEAS_DEFAULT, OVERSEAS_LINKS, overseasAge, worldKeyOf } from '../data/starRules';
+import { genCenturyCount, genCount, genDef } from './starGen';
+import { pickW, placePro, placeYouth, proWeightOf, starCands, youthWeightOf, type StarCand } from './starPlace';
+import { bumpStars, starRev } from './starIds';
+import { setWorldPlayerDecorator, WP_FIELD as W, type WP } from './worldPool';
+import { removeWorldYouth, setWorldYouthValues, worldYouthEntry, worldYouthOf } from './worldYouth';
 
 export interface LegendsState {
   on: boolean;
-  /** Erschienene bzw. entfallene Einträge: Kennung → Spieler-ID ('-' = entfallen). */
+  /** Eintrag → aktuelle Spieler-ID ('-' = entfallen, '~' = wächst noch unsichtbar auf). */
   done: Record<string, string>;
+  /** 2 = Starspieler weltweit (Stand Wunsch Pascal 11/2026). */
+  v?: 2;
+  /** Zufällige Starspieler (Kennung g…/c…/k…): [Art 1 Star / 2 Jahrhunderttalent, Potenzial, Frühreife × 100, Geburtsjahr]. */
+  gen?: Record<string, [number, number, number, number]>;
+  /** Letzter Spawn-Jahrgang zufälliger Starspieler. */
+  gy?: number;
 }
 
 const START = '1975-07-01';
-const REUNIFY = 1990;
-
-type Route = { kind: 'youth' } | { kind: 'pro'; from: string } | { kind: 'wait' } | { kind: 'skip' };
-
-function salt(g: Game): string { return g.youthSalt ?? '|'; }
-
-/** Vereine mit vollem Kader (Spielerliga), ohne Pokal-Amateure/Auslandsgäste. */
-function fullClubs(g: Game): Club[] {
-  return Object.values(g.clubs).filter((c) => isLeagueClub(c) && c.playerIds.length >= 11);
-}
-
-function pickWeighted(list: Club[], w: (c: Club) => number, rng: () => number): Club | undefined {
-  const ws = list.map((c) => Math.max(0.001, w(c)));
-  let r = rng() * ws.reduce((a, b) => a + b, 0);
-  for (let i = 0; i < list.length; i++) { r -= ws[i]; if (r <= 0) return list[i]; }
-  return list[list.length - 1];
-}
-export const youthWeight = (c: Club) => Math.pow(academyLevelOf(c), 2.5);
-/** Ruf zählt, aber mild: Spitzenvereine (Ruf 85) etwa dreimal so oft wie Mittelklasse (Ruf 55). */
-export const proWeight = (c: Club) => 0.5 + Math.max(0, (c.reputation ?? 50) - 45) / 15;
-/** Vereine, die schon Ausnahmetalente haben, sind seltener Ziel (Verteilung über die Liga). */
-function spread(g: Game, w: (c: Club) => number): (c: Club) => number {
-  const ids = legendIds(g);
-  const n = new Map<string, number>();
-  for (const id of ids) { const p = g.players[id] ?? g.youthPlayers[id]; if (p) n.set(p.clubId, (n.get(p.clubId) ?? 0) + 1); }
-  return (c) => w(c) / (1 + 1.5 * (n.get(c.id) ?? 0));
-}
-
-const isDomestic = (def: LegendDef) => def.country === 'GER' || (def.country === 'DDR' && Number(def.birth.slice(0, 4)) + 15 >= REUNIFY + 1);
-
-/**
- * Wechselalter eines Auslands-Talents (fest je Spielstand): gut die Hälfte kommt jung
- * (18–22, frühreif früher), die übrigen erst im besten Alter (23–27) – wie die Stars,
- * die früher nach ein paar Jahren in der Heimat in die Bundesliga wechselten.
- */
-export function joinAge(def: LegendDef, s: string): number {
-  const rng = seededRng(`${def.id}|${s}|join`);
-  const late = rng() < 0.45, r = rng();
-  if (late) return 23 + Math.floor(r * 5);
-  return Math.max(18, Math.min(22, Math.round(20 - def.maturity * 1.5 + (r - 0.5) * 2.4)));
-}
-
-/** Weg eines Eintrags an einem 1. Juli. */
-export function routeOf(def: LegendDef, date: string, s: string, start: boolean): Route {
-  const age = ageOn(def.birth, date);
-  // Fest eingestelltes Erscheinungsjahr (Editor): ab dann – jung in die Jugend, sonst als Profi.
-  if (def.spawnYear) {
-    const year = Number(date.slice(0, 4));
-    if (year < def.spawnYear) return { kind: 'wait' };
-    if (age > 36) return { kind: 'skip' };
-    if (age < 15) return { kind: 'wait' };
-    return age < 18 ? { kind: 'youth' } : { kind: 'pro', from: isDomestic(def) ? '' : def.country === 'DDR' ? 'DDR' : 'Ausland' };
-  }
-  if (age > 34) return { kind: 'skip' };
-  if (isDomestic(def)) {
-    if (start && age >= 18) return { kind: 'pro', from: '' };
-    if (age >= 15 && age <= 19) return { kind: 'youth' };
-    return age < 15 ? { kind: 'wait' } : { kind: 'skip' };
-  }
-  const year = Number(date.slice(0, 4));
-  if (def.country === 'DDR') return year >= REUNIFY ? { kind: 'pro', from: 'DDR' } : { kind: 'wait' };
-  if (start && age >= 20) return { kind: 'pro', from: 'Ausland' };
-  return age >= joinAge(def, s) ? { kind: 'pro', from: 'Ausland' } : { kind: 'wait' };
-}
-
-/** DDR-Talent bei DDR-Start: wie ein einheimisches Talent (Startkader ab 18, sonst über die Jugend). */
-function ddrRoute(def: LegendDef, date: string, start: boolean): Route {
-  const age = ageOn(def.birth, date);
-  if (age > 34) return { kind: 'skip' };
-  if (start && age >= 18) return { kind: 'pro', from: '' };
-  if (age >= 15 && age <= 19) return { kind: 'youth' };
-  return age < 15 ? { kind: 'wait' } : { kind: 'skip' };
-}
-
-/** Herkunftsverein für die Transferhistorie (Auslandsverein des Landes bzw. DDR-Verein). */
-function fromName(g: Game, def: LegendDef, rng: () => number): string {
-  if (def.country === 'DDR') {
-    const ddr = Object.values(g.simClubs ?? {}).filter((c) => (c as { ddr?: boolean }).ddr || c.id.startsWith('ddr-'));
-    if (ddr.length) return ddr[Math.floor(rng() * ddr.length)].name;
-  }
-  const names: Record<string, string> = { NED: 'Niederlande', FRA: 'Frankreich', ITA: 'Italien', ESP: 'Spanien', ENG: 'England', SCO: 'Schottland', POR: 'Portugal', BEL: 'Belgien', DEN: 'Daenemark', SWE: 'Schweden', POL: 'Polen', CZE: 'Tschechoslowakei', BUL: 'Bulgarien', CRO: 'Jugoslawien', UKR: 'Sowjetunion', RUS: 'Sowjetunion', YUG: 'Jugoslawien', ROU: 'Rumaenien', HUN: 'Ungarn', NIR: 'England', IRL: 'England', AUT: 'Oesterreich', SUI: 'Schweiz', TUR: 'Tuerkei', GRE: 'Griechenland' };
-  const land = names[def.country];
-  const eu = land ? Object.values(g.euroClubs ?? {}).filter((c) => c.country === land) : [];
-  return eu.length ? eu[Math.floor(rng() * eu.length)].name : 'Ausland';
-}
-
-/** Schwächster Spieler der Positionsgruppe, der für ein Ausnahmetalent im Startkader geht (Kadergröße bleibt). */
-function weakestOf(g: Game, club: Club, pos: Position, skip?: string): Player | undefined {
-  const grp = GROUP_OF[pos];
-  const cand = club.playerIds.map((id) => g.players[id]).filter((x): x is Player => !!x && x.id !== skip && GROUP_OF[x.naturalPosition] === grp && !legendIds(g).has(x.id));
-  cand.sort((a, b) => a.overall - b.overall);
-  return cand.length >= 2 ? cand[0] : undefined;
-}
-/** Schwächsten Spieler derselben Positionsgruppe streichen (nur Startkader: Kadergröße bleibt). */
-function dropWeakest(g: Game, club: Club, p: Player): void {
-  const w = weakestOf(g, club, p.naturalPosition, p.id);
-  if (!w) return;
-  club.playerIds = club.playerIds.filter((id) => id !== w.id);
-  delete g.players[w.id];
-}
-
+const salt = (g: Game): string => g.youthSalt ?? '|';
 /** Saison (Startjahr) zu einem Datum: ab 1. Juli die neue Saison. */
 const seasonYearOf = (date: string) => Number(date.slice(0, 4)) - (Number(date.slice(5, 7)) >= 7 ? 0 : 1);
 
+// -----------------------------------------------------------------------------
+// Ausländerregel (volle Kader)
+// -----------------------------------------------------------------------------
 /**
  * Ausländerregel der Saison (data/registrationRules.ts, engine/registration.ts): Darf der
- * Verein den Profi `p` noch aufnehmen, ohne die Regel zu brechen? Gezählt wird der Profikader
- * nach dem Einsetzen (`drop` = Spieler, der beim Startkader dafür geht): höchstens so viele
- * Ausländer wie im Spielberichtsbogen erlaubt, die Grenze für Nicht-Europäer unter Vertrag
- * und – ab 2006 – keine Unterschreitung der Pflichtzahl einheimischer Lizenzspieler.
+ * Verein den Profi `p` noch aufnehmen, ohne die Regel zu brechen? (Spielberichtsbogen,
+ * Nicht-Europäer unter Vertrag, ab 2006 Pflichtzahl Einheimische; `drop` = geht dafür.)
  */
 export function foreignRoom(g: Game, club: Club, p: Player, year: number, drop?: Player): boolean {
   const squad = club.playerIds.map((pid) => g.players[pid]).filter((x): x is Player => !!x && x.id !== drop?.id && x.id !== p.id);
@@ -163,91 +78,274 @@ export function foreignRoom(g: Game, club: Club, p: Player, year: number, drop?:
   return true;
 }
 
+function weakestOf(g: Game, club: Club, def: LegendDef, ids: Set<string>): Player | undefined {
+  const cand = club.playerIds.map((id) => g.players[id]).filter((x): x is Player => !!x && GROUP_OF[x.naturalPosition] === GROUP_OF[def.pos] && !ids.has(x.id));
+  cand.sort((a, b) => a.overall - b.overall);
+  return cand.length >= 2 ? cand[0] : undefined;
+}
+
 /** Wie `foreignRoom` für ein noch nicht erzeugtes Ausnahmetalent (Neuzugang ohne Stationen im Land). */
 export function legendRoom(g: Game, club: Club, def: LegendDef, date: string, s: string, start: boolean): boolean {
   const year = seasonYearOf(date);
   const id = legendPlayerId(def, club.id, s, false, Number(date.slice(0, 4)));
   const nat = def.country === 'DDR' ? 'GER' : natAt(def.country, Number(date.slice(0, 4)), id);
   const probe = { id, nationality: nat, naturalPosition: def.pos, history: { stations: [] } } as unknown as Player;
-  return foreignRoom(g, club, probe, year, start ? weakestOf(g, club, def.pos) : undefined);
+  return foreignRoom(g, club, probe, year, start ? weakestOf(g, club, def, legendIds(g)) : undefined);
 }
 
-let idCache: { g: Game; n: number; set: Set<string> } | null = null;
+// -----------------------------------------------------------------------------
+// Kennungen
+// -----------------------------------------------------------------------------
+let idCache: { g: Game; n: number; rev: number; set: Set<string>; key: Map<string, string> } | null = null;
 /** Zwischenspeicher leeren (game/resetModuleState.ts). */
 export function clearLegendCache(): void { idCache = null; }
-/** Spieler-IDs aller erschienenen Legenden. */
-export function legendIds(g: Game): Set<string> {
+function cache(g: Game) {
   const d = g.legends2?.done ?? {};
-  const n = Object.keys(d).length;
-  if (idCache && idCache.g === g && idCache.n === n) return idCache.set;
-  const set = new Set(Object.values(d).filter((x) => x !== '-'));
-  idCache = { g, n, set };
-  return set;
+  const n = Object.keys(d).length, rev = starRev(g);
+  if (idCache && idCache.g === g && idCache.n === n && idCache.rev === rev) return idCache;
+  const key = new Map<string, string>();
+  for (const [k, v] of Object.entries(d)) if (v !== '-' && v !== '~') key.set(v, k);
+  idCache = { g, n, rev, set: new Set(key.keys()), key };
+  return idCache;
+}
+/** Spieler-IDs aller erschienenen Starspieler. */
+export function legendIds(g: Game): Set<string> { return cache(g).set; }
+/** Eintrag eines Spielers (undefined = kein Starspieler). */
+export const starKeyOf = (g: Game, id: string): string | undefined => cache(g).key.get(id);
+
+/** Eintrag zu einer Kennung: Liste oder zufällig (g…/c…), sonst undefined. */
+export function defOfKey(g: Game, key: string): LegendDef | undefined {
+  const l = legendById(key);
+  if (l) return l;
+  const m = /^([gc])(\d{4})_(\d+)$/.exec(key);
+  return m ? genDef(salt(g), Number(m[2]), Number(m[3]), m[1] === 'c') : undefined;
 }
 
-function spawnOne(g: Game, def: LegendDef, date: string, start: boolean): void {
-  const st = g.legends2!;
-  const s = salt(g);
-  // DDR-Start (game/ddrHome.ts): bis zur Wende sind DDR-Talente Einheimische; alle anderen kommen nicht vor dem Mauerfall.
-  const ddrH = !!g.ddrHome;
-  if (ddrH && def.country !== 'DDR' && date < DDR_OPEN_DATE) return;
-  const route = ddrH && def.country === 'DDR' ? ddrRoute(def, date, start) : routeOf(def, date, s, start);
-  if (route.kind === 'wait') return;
-  if (route.kind === 'skip') { st.done[def.id] = '-'; return; }
-  const rng = seededRng(`${def.id}|${s}|${date}`);
-  const clubs = fullClubs(g);
-  if (!clubs.length) return;
-  const fixed = def.club ? g.clubs[def.club] : undefined;
-  const meets = !!fixed && clubs.includes(fixed) && clubMeets(g, fixed, def) && (fixed.id !== g.managedClubId || !!def.ownOk || route.kind === 'youth')
-    && (route.kind === 'youth' || legendRoom(g, fixed, def, date, s, start)); // Ausländerregel: sonst ein anderer Verein
-  // Bedingung nicht erfüllt + „warten“: bis 23 jedes Jahr neu prüfen, dann zufällig.
-  if (def.club && !meets && def.clubIf?.fallback === 'wait' && ageOn(def.birth, date) < 23) return;
-  const fixedOk = meets;
-  if (route.kind === 'youth') {
-    // Vorgegebener Verein spielt (noch) nicht in der Spielerliga: bis 17 warten, dann gewichtet.
-    if (def.club && !fixedOk && ageOn(def.birth, date) < 17) return;
-    const club = fixedOk ? fixed! : pickWeighted(clubs, spread(g, youthWeight), rng)!;
-    const p = makeLegendYouth(def, { clubId: club.id, date, salt: s, academyLevel: academyLevelOf(club) });
-    g.youthPlayers[p.id] = p;
-    club.youthPlayerIds.push(p.id);
-    st.done[def.id] = p.id;
-    return;
+// -----------------------------------------------------------------------------
+// Einsetzen
+// -----------------------------------------------------------------------------
+interface Round { g: Game; date: string; year: number; start: boolean; s: string; cands: StarCand[]; per: Map<string, number> }
+
+function spreadW(rd: Round, c: StarCand, w: number): number { return w / (1 + 0.7 * (rd.per.get(c.id) ?? 0)); }
+
+/** Ziel-Länder eines Wechsels aus Übersee bzw. ins Ausland. */
+function abroadCands(rd: Round, from: string, links?: [string, number][]): { c: StarCand; w: number }[] {
+  const lw = new Map(links ?? []);
+  return rd.cands.filter((c) => c.level <= 1 && c.country !== from && !eastClosed(from, c.country, rd.year) && !closedForForeigners(c.country, rd.year) && (!links || lw.has(c.country)))
+    .map((c) => ({ c, w: links ? lw.get(c.country)! : 1 }));
+}
+
+function fixedCand(rd: Round, def: LegendDef): StarCand | undefined {
+  const c = def.club ? rd.cands.find((x) => x.id === def.club) : undefined;
+  if (!c) return undefined;
+  if (c.full && !clubMeets(rd.g, rd.g.clubs[c.id], def)) return undefined;
+  if (c.own && !def.ownOk) return undefined;
+  return c;
+}
+
+function proPick(rd: Round, def: LegendDef, list: { c: StarCand; w: number }[], x: number, r: () => number): StarCand | undefined {
+  const t = Math.max(x + 2, (x + defPotential(def)) / 2);
+  const ok = list.filter(({ c }) => !c.own && (!c.full || legendRoom(rd.g, rd.g.clubs[c.id], def, rd.date, rd.s, rd.start)));
+  return pickW(ok, ({ c, w }) => spreadW(rd, c, w * proWeightOf(c, t)), r)?.c;
+}
+
+/** Profi einsetzen und verbuchen. */
+function putPro(rd: Round, def: LegendDef, c: StarCand, r: () => number, from: string): string {
+  const { g, date } = rd;
+  const { id, p } = placePro(g, def, c, date, rd.s, rd.start ? r() : r() * 0.6, rd.start, legendIds(g));
+  if (p) {
+    const club = g.clubs[c.id];
+    if (rd.start) {
+      const w = weakestOf(g, club, def, legendIds(g));
+      if (w && w.id !== p.id) { club.playerIds = club.playerIds.filter((x) => x !== w.id); delete g.players[w.id]; }
+    } else {
+      const fee = Math.max(0, Math.min(club.finances.transferBudget, Math.round(p.contract.transferValue * 0.8 / 5000) * 5000));
+      if (fee > 0) { club.finances.transferBudget -= fee; bookTransfer(club, fee, true, p.fullName, date, false); }
+      recordTransfer(p, from, club.name, Math.round(fee * economyScale(rd.year)), date);
+    }
   }
-  // Profi: Startkader bzw. stiller Wechsel nach Deutschland – nie zum eigenen Verein, nur wo die
-  // Ausländerregel der Saison noch Platz lässt. Passt kein Verein, kommt er ein Jahr später wieder in Frage.
-  const others = clubs.filter((c) => c.id !== g.managedClubId);
-  const pool = (others.length ? others : clubs).filter((c) => legendRoom(g, c, def, date, s, start));
-  if (!fixedOk && !pool.length) return;
-  const club = fixedOk ? fixed! : pickWeighted(pool, spread(g, proWeight), rng)!;
-  const p = makeLegendPro(def, { clubId: club.id, date, salt: s }, start ? rng() : rng() * 0.6);
-  g.players[p.id] = p;
-  club.playerIds.push(p.id);
-  st.done[def.id] = p.id;
-  if (start) { dropWeakest(g, club, p); return; }
-  const year = Number(date.slice(0, 4));
-  const fee = Math.max(0, Math.min(club.finances.transferBudget, Math.round(p.contract.transferValue * 0.8 / 5000) * 5000));
-  if (fee > 0) { club.finances.transferBudget -= fee; bookTransfer(club, fee, true, p.fullName, date, false); }
-  recordTransfer(p, route.from === 'DDR' || route.from === 'Ausland' ? fromName(g, def, rng) : route.from, club.name, Math.round(fee * economyScale(year)), date);
+  rd.per.set(c.id, (rd.per.get(c.id) ?? 0) + 1);
+  return id;
+}
+
+/** Weg eines Eintrags an einem 1. Juli (bzw. Spielstart). Rückgabe: neue ID, '~', '-' oder null (warten). */
+function spawnOne(rd: Round, def: LegendDef): string | null {
+  const { g, date, year } = rd;
+  const age = ageOn(def.birth, date);
+  if (def.spawnYear && Number(date.slice(0, 4)) < def.spawnYear) return null;
+  if (age > 34) return '-';
+  if (age < 15) return null;
+  const r = seededRng(`${def.id}|${rd.s}|${date}`);
+  const key = worldKeyOf(def.country, year);
+  const home = key ? rd.cands.filter((c) => c.country === key) : [];
+  const fixed = fixedCand(rd, def);
+  if (def.club && !fixed && def.clubIf?.fallback === 'wait' && age < 23) return null;
+  // Übersee bzw. (noch) keine Vereine im Land (DDR vor der Wende bei BRD-Start): unsichtbar.
+  if (!home.length && !fixed) {
+    if (key) return '~';
+    const ea = overseasAge(Number(def.birth.slice(0, 4)) + 19, seededRng(`${def.id}|${rd.s}|ea`)(), def.maturity);
+    if (age < ea) return '~';
+    const to = proPick(rd, def, abroadCands(rd, '', OVERSEAS_LINKS[def.country] ?? OVERSEAS_DEFAULT), legendStrengthAt(def, age, 0), r);
+    return to ? putPro(rd, def, to, r, 'Ausland') : '~';
+  }
+  if (age <= 18) {
+    const c = fixed ?? pickW(home, (x) => spreadW(rd, x, youthWeightOf(x)), r);
+    if (!c) return null;
+    rd.per.set(c.id, (rd.per.get(c.id) ?? 0) + 1);
+    return placeYouth(g, def, c, date, rd.s, r) || null;
+  }
+  if (fixed && (!fixed.full || legendRoom(g, g.clubs[fixed.id], def, date, rd.s, rd.start))) return putPro(rd, def, fixed, r, 'Ausland');
+  const x = legendStrengthAt(def, age, 0);
+  // Zu gut für die Heimat? Dann (ohne Eisernen Vorhang) mit Wahrscheinlichkeit bei einem Topverein im Ausland.
+  const bestHome = Math.max(...home.map((c) => c.s));
+  const abroad = abroadCands(rd, key!);
+  const bestAbroad = abroad.length ? Math.max(...abroad.map((a) => a.c.s)) : 0;
+  const era = Math.min(1, 0.5 + Math.max(0, year - 1975) / 40);
+  const pAbroad = Math.min(0.75, Math.max(0, (bestAbroad - bestHome - 2) / 10)) * era * (x >= bestHome - 2 ? 1 : 0.3);
+  const goAbroad = abroad.length && r() < pAbroad;
+  const to = proPick(rd, def, goAbroad ? abroad : home.map((c) => ({ c, w: 1 })), x, r) ?? (goAbroad ? undefined : proPick(rd, def, abroad, x, r));
+  return to ? putPro(rd, def, to, r, key === 'DDR' || def.country === 'DDR' ? 'DDR' : 'Ausland') : null;
+}
+
+/** Zufällige Starspieler der Spawn-Jahrgänge bis `year` (Spielstart: die drei jüngsten Jahrgänge). */
+function genKeys(g: Game, year: number, start: boolean): string[] {
+  const st = g.legends2!;
+  const from = start || st.gy == null ? year - 2 : st.gy + 1;
+  const out: string[] = [];
+  for (let y = Math.max(from, year - 3); y <= year; y++) {
+    const n = genCount(salt(g), y);
+    for (let i = 0; i < n; i++) out.push(`g${y}_${i}`);
+    for (let i = 0; i < genCenturyCount(salt(g), y); i++) out.push(`c${y}_${i}`);
+  }
+  st.gy = year;
+  return out;
+}
+
+function spawnDue(g: Game, date: string, start: boolean): void {
+  const st = g.legends2;
+  if (!st?.on) return;
+  const year = seasonYearOf(date);
+  const rd: Round = { g, date, year, start, s: salt(g), cands: starCands(g, year), per: new Map() };
+  for (const id of legendIds(g)) { const c = clubOfStar(g, id); if (c) rd.per.set(c, (rd.per.get(c) ?? 0) + 1); }
+  const run = (key: string, def: LegendDef) => {
+    const v = spawnOne(rd, def);
+    if (v == null) return;
+    st.done[key] = v;
+    if (v !== '-' && v !== '~' && def.gamePot != null) (st.gen ??= {})[key] = [isCentury(def) ? 2 : 1, def.gamePot, Math.round(def.maturity * 100), Number(def.birth.slice(0, 4))];
+  };
+  for (const def of LEGENDS) { const d = st.done[def.id]; if (!d || d === '~') run(def.id, def); }
+  for (const key of Object.keys(st.done)) if (st.done[key] === '~' && !legendById(key)) { const def = defOfKey(g, key); if (def) run(key, def); }
+  for (const key of genKeys(g, year, start)) if (!st.done[key]) run(key, defOfKey(g, key)!);
+  bumpStars(g);
+}
+
+// -----------------------------------------------------------------------------
+// Jahreslauf: Kennungen nachführen, Führung bis 17, Schwankung der Weltspieler
+// -----------------------------------------------------------------------------
+function clubOfStar(g: Game, id: string): string | undefined {
+  return g.players[id]?.clubId ?? g.youthPlayers[id]?.clubId;
+}
+
+/** Aufgerückte Weltjugendliche (`pm`) übernehmen, Liste der Weltjugend kürzen. */
+function followIds(g: Game): void {
+  const st = g.legends2!, pm = g.worldYouth?.pm;
+  if (!pm) return;
+  for (const [k, v] of Object.entries(st.done)) {
+    let id = v;
+    for (let i = 0; i < 4 && pm[id]; i++) { const nx = pm[id]; delete pm[id]; id = nx; }
+    if (id !== v) st.done[k] = id;
+  }
+  // Nur Starspieler brauchen die Zuordnung; aufgerückte Jugendliche ohne Eintrag sind damit erledigt.
+  delete g.worldYouth!.pm;
+  bumpStars(g);
+}
+
+/** Potenzial/Frühreife/Geburtsjahr eines Eintrags. */
+function infoOf(g: Game, key: string): { pot: number; m: number; born: number; century: boolean } | undefined {
+  const gen = g.legends2?.gen?.[key];
+  if (gen) return { pot: gen[1], m: gen[2] / 100, born: gen[3], century: gen[0] === 2 };
+  const def = legendById(key);
+  return def ? { pot: defPotential(def), m: def.maturity, born: Number(def.birth.slice(0, 4)), century: isCentury(def) } : undefined;
+}
+
+function guide(g: Game, year: number): void {
+  const st = g.legends2!;
+  const wmap = new Map<string, WP>();
+  for (const w of g.worldPool?.p ?? []) wmap.set(w[W.id], w);
+  for (const [key, id] of Object.entries(st.done)) {
+    if (id === '-' || id === '~') continue;
+    const info = infoOf(g, key);
+    if (!info) continue;
+    const age = year - info.born;
+    // Zufällige Stars nach dem Karriereende vergessen (Spielstand klein halten).
+    if (age > 37 && st.gen?.[key]) { delete st.done[key]; delete st.gen[key]; continue; }
+    const w = age <= 16 ? 1 : age === 17 ? 0.5 : 0;
+    const r = seededRng(`${key}|${salt(g)}|${year}|g`);
+    const target = youthTargetOf(info.pot, age, info.m, 0.5);
+    const p = g.youthPlayers[id] ?? g.players[id];
+    if (p) {
+      if (!w) continue;
+      const d = p.development;
+      const base = d.potentialAbility ?? d.basePotential ?? info.pot;
+      const np = Math.round(base + w * (info.pot - base));
+      d.potentialAbility = np; d.basePotential = np; d.unfold = Math.round((d.unfold ?? 0) * (1 - w));
+      if (Math.abs(target - p.overall) > 2) { applyOverallChange(p, Math.round(w * (target - p.overall))); refreshOverall(p); }
+      continue;
+    }
+    const e = worldYouthEntry(g, id);
+    const t = wmap.get(id);
+    const ov = e?.ov ?? t?.[W.ov], pot = e?.pot ?? t?.[W.pot];
+    if (ov == null || pot == null) continue;
+    let nov = ov, npot = pot;
+    if (w) {
+      npot = Math.round(pot + w * (info.pot - pot));
+      if (Math.abs(target - ov) > 2) nov = Math.round(ov + w * (target - ov));
+    } else if (age >= 18 && age <= 22 && r() < 0.35) {
+      // Wie die Entfaltung bei vollen Spielern: höchstens ±6 um das Potenzial des Vorbilds.
+      const step = [-3, -2, -1, 1, 2, 3][Math.floor(r() * 6)];
+      npot = Math.max(nov, Math.min(info.pot + 6, Math.max(info.pot - 6, pot + step)));
+    }
+    if (nov === ov && npot === pot) continue;
+    if (e) setWorldYouthValues(g, id, { ov: nov, pot: Math.max(nov, npot) });
+    else if (t) { t[W.ov] = nov; t[W.pot] = Math.max(nov, npot); }
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Öffentliche Abläufe
+// -----------------------------------------------------------------------------
+/** Spielstart: Zustand anlegen und die Jahrgänge bis zum Startjahr einsetzen (nach `ensureWorldPool`). */
+export function initLegends(g: Game, on: boolean): void {
+  g.legends2 = { on, done: {}, v: 2 };
+  spawnDue(g, g.calendar?.currentDate?.slice(0, 10) || START, true);
+}
+
+/** Täglich (wirksam nur am 1. Juli): neue Jahrgänge, fällige Wechsel, Führung der Jungen. */
+export function legendsDaily(g: Game, today: string): void {
+  if (!g.legends2?.on || today.slice(5) !== '07-01') return;
+  followIds(g);
+  spawnDue(g, today, false);
+  guide(g, seasonYearOf(today));
 }
 
 /**
- * Alte Spielstände: erschienene Ausnahmetalente bekommen ihre feste Spitze nachgetragen
- * (`development.potCap`, sonst hoben Entfaltung/Spätzünder sie über ihr Potenzial).
+ * Alte Spielstände: die frühere feste Spitze (`development.potCap`) entfernen (Wunsch Pascal:
+ * keine harte Kappe) und auf Stand 2 heben – nicht erschienene Einträge entstehen ab dem
+ * nächsten 1. Juli nach den neuen Wegen, erschienene bleiben, wo sie sind.
  */
 export function migrateLegendCaps(g: Game): void {
-  const done = g.legends2?.done;
-  if (!done) return;
-  for (const def of LEGENDS) {
-    const pid = done[def.id];
-    const p = pid && pid !== '-' ? g.players[pid] ?? g.youthPlayers[pid] : undefined;
-    if (p?.development && p.development.potCap == null) p.development.potCap = legendPotential(def.potential);
+  for (const p of [...Object.values(g.players), ...Object.values(g.youthPlayers)]) {
+    const d = p.development as (typeof p.development & { potCap?: number }) | undefined;
+    if (d && d.potCap != null) delete d.potCap;
   }
+  const st = g.legends2;
+  if (st && !st.v) { st.v = 2; st.gy ??= seasonYearOf(g.calendar.currentDate) - (g.calendar.currentDate.slice(5) >= '07-01' ? 0 : 1); }
 }
 
 /** Liga-Ebene eines Vereins (1 = oberste Liga des Heimatlandes); unbekannt = 9. */
 function tierOf(g: Game, clubId: string): number {
   const L = g.leagues;
-  if (g.table.rows.some((r) => r.clubId === clubId)) return playerLevel(g);
+  if (g.table.rows.some((r) => r.clubId === clubId)) return g.leagues?.playerDivision?.tier ?? 1;
   if (L) for (const d of L.otherDivisions) if (d.table?.rows.some((r) => r.clubId === clubId)) return d.tier;
   return 9;
 }
@@ -263,51 +361,33 @@ export function clubMeets(g: Game, c: Club, def: LegendDef): boolean {
   return true;
 }
 
-function spawnDue(g: Game, date: string, start: boolean): void {
-  const st = g.legends2;
-  if (!st?.on) return;
-  for (const def of LEGENDS) if (!st.done[def.id]) spawnOne(g, def, date, start);
-}
-
-/** Spielstart: Zustand anlegen und die Jahrgänge bis 1975 einsetzen. */
-export function initLegends(g: Game, on: boolean): void {
-  g.legends2 = { on, done: {} };
-  spawnDue(g, g.calendar?.currentDate?.slice(0, 10) || START, true);
-}
-
-/** Täglich (wirksam nur am 1. Juli): neue Jahrgänge und fällige Wechsel. */
-export function legendsDaily(g: Game, today: string): void {
-  if (!g.legends2?.on || today.slice(5) !== '07-01') return;
-  spawnDue(g, today, false);
-}
-
 /**
- * Saisonwechsel: Legenden in Vereinen, die die Spielerliga verlassen, wechseln vorher
- * still zu einem verbleibenden Verein (Jugend nach Ausbildungsqualität, Profis nach Ruf).
- * `stay` = Vereine der neuen Spielerliga.
+ * Saisonwechsel: Starspieler in Vereinen, die die Spielerliga verlassen und KEINEN Weltkader
+ * bekommen (DDR-Pool), wechseln vorher still zu einem verbleibenden Verein. Alle anderen
+ * ziehen mit ihrem Verein in die Welt (game/worldSquad.ts `squadToWorld`/`youthToWorld`).
  */
-export function rescueLegends(g: Game, stay: Set<string>, date: string): void {
+export function rescueLegends(g: Game, stay: Set<string>, date: string, noWorld: (clubId: string) => boolean): void {
   if (!g.legends2?.on) return;
   const targets = Object.values(g.clubs).filter((c) => stay.has(c.id) && isLeagueClub(c) && c.id !== g.managedClubId);
   if (!targets.length) return;
   for (const pid of legendIds(g)) {
     const youth = g.youthPlayers[pid], pro = g.players[pid];
     const p = youth ?? pro;
-    if (!p || stay.has(p.clubId) || !g.clubs[p.clubId] || p.loan) continue;
+    if (!p || stay.has(p.clubId) || !g.clubs[p.clubId] || p.loan || !noWorld(p.clubId)) continue;
     const from = g.clubs[p.clubId];
-    const rng = seededRng(`${pid}|${salt(g)}|rescue|${date}`);
-    // Profis nur zu Vereinen, bei denen die Ausländerregel Platz lässt (sonst wie bisher alle Ziele).
+    const r = seededRng(`${pid}|${salt(g)}|rescue|${date}`);
     const roomy = youth ? targets : targets.filter((c) => foreignRoom(g, c, pro!, seasonYearOf(date)));
-    const to = pickWeighted(roomy.length ? roomy : targets, spread(g, youth ? youthWeight : proWeight), rng)!;
-    if (youth) {
-      from.youthPlayerIds = from.youthPlayerIds.filter((id) => id !== pid);
-      to.youthPlayerIds.push(pid);
-    } else {
-      from.playerIds = from.playerIds.filter((id) => id !== pid);
-      to.playerIds.push(pid);
-      p.shirtNumber = 0;
-      recordTransfer(p, from.name, to.name, 0, date);
-    }
+    const to = (roomy.length ? roomy : targets)[Math.floor(r() * (roomy.length || targets.length))];
+    if (youth) { from.youthPlayerIds = from.youthPlayerIds.filter((id) => id !== pid); to.youthPlayerIds.push(pid); }
+    else { from.playerIds = from.playerIds.filter((id) => id !== pid); to.playerIds.push(pid); p.shirtNumber = 0; recordTransfer(p, from.name, to.name, 0, date); }
     p.clubId = to.id;
   }
 }
+
+
+// Weltspieler, die zu vollen Spielern werden, tragen die Merkmale ihres Eintrags (game/worldPool.ts).
+setWorldPlayerDecorator((g, p, ov, pot) => {
+  const key = g.legends2 ? starKeyOf(g, p.id) : undefined;
+  const def = key ? defOfKey(g, key) : undefined;
+  if (def) decorateLegend(p, def, g.calendar.currentDate, ov, pot);
+});

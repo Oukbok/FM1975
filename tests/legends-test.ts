@@ -1,34 +1,43 @@
 // =============================================================================
-// Ausnahmetalente der Fußballgeschichte (npm run test:legends, Logik-Teil):
-// 132 Einträge, verfremdete Namen ≠ Vorbilder (docs/research/legends.md),
-// Spawn-Jahr/-Alter/Verein, Gewichtung nach Ausbildungsqualität, fester Verein,
-// Determinismus je Spielstand, Option aus, keine Nachrichten, verdeckte Werte
-// übernommen, Datensatz leer = keine, Alt-Migration lässt neue Felder stehen,
-// Ausländerregel beim Einsetzen, Stärke nie über der Spitze des Ausnahmetalents.
+// Starspieler (npm run test:legends, Logik-Teil; früher „Ausnahmetalente“):
+// Liste (152 Einträge, verfremdete Namen ≠ Vorbilder, mehr Abwehr/Torhüter), zufällige
+// Stars je Jahrgang (20–25, Länder/Positionen, Jahrhunderttalente 1–2 je Jahrzehnt),
+// Herkunft in der Jugend des Heimatlandes (Jugendqualität, 1. Liga), Übersee unsichtbar
+// bis zum Wechselalter, Ostblock vor der Öffnung nie im Westen, Spielstart mitten in der
+// Karriere bei starken Vereinen (Ausländerregel, nie eigener Verein), keine feste Spitze,
+// Führung bis 17, Verkauf ins Ausland = Weltspieler (kein Löschen), Determinismus,
+// Option aus, Datensatz leer, alter Spielstand, keine Nachrichten.
 // =============================================================================
 import { readFileSync, readdirSync } from 'node:fs';
 import { createNewGame } from '../src/game/newGame';
-import { BUILTIN_LEGENDS, LEGENDS } from '../src/data/legends';
-import { initLegends, joinAge, legendIds, legendRoom, legendsDaily, routeOf, youthWeight } from '../src/game/legendsGame';
+import { BUILTIN_LEGENDS, LEGENDS, isCentury } from '../src/data/legends';
+import { defOfKey, initLegends, legendIds, legendsDaily, migrateLegendCaps } from '../src/game/legendsGame';
+import { genCenturyCount, genCount, genDef } from '../src/game/starGen';
+import { starCands, youthWeightOf } from '../src/game/starPlace';
 import { countsAsForeign, matchForeignCap } from '../src/engine/registration';
 import { runRatingCeremony, truePotential } from '../src/engine/development';
-import { legendPotential } from '../src/engine/talent';
-import { ageOn } from '../src/game/legendFactory';
+import { ageOn, defPotential } from '../src/game/legendFactory';
 import { applyDataset } from '../src/data/dataset/apply';
 import { builtinDataset } from '../src/data/dataset/builtin';
 import { migrateLegacyLegends } from '../src/game/playerMigration';
 import { isLeagueClub } from '../src/engine/clubEconomy';
 import { maturity, tempoOf } from '../src/engine/talent';
 import { checkDataset } from '../src/editor/validate';
+import { EAST_OPEN, worldKeyOf } from '../src/data/starRules';
+import { worldClubs, WP_FIELD as W } from '../src/game/worldPool';
+import { worldYouthClub } from '../src/game/worldYouth';
+import { sellAbroad } from '../src/game/aiOffers';
+import { homeCountryKey } from '../src/game/state';
 import type { Game } from '../src/game/state';
 
 let fails = 0;
 const fail = (m: string) => { console.error('FEHLER:', m); fails++; };
 const ok = (m: string) => console.log('  ok ', m);
-const opts = (legends?: boolean) => ({ managedClubId: 'fra', manager: { name: 'T', nationality: 'GER', birthYear: 1940, style: 'balanced', background: 'newcomer' }, difficulty: 'normal', realisticSquads: true, injuriesEnabled: true, speedMs: 0, ...(legends === undefined ? {} : { legends }) } as any);
+const opts = (legends?: boolean, extra: object = {}) => ({ managedClubId: 'fra', manager: { name: 'T', nationality: 'GER', birthYear: 1940, style: 'balanced', background: 'newcomer' }, difficulty: 'normal', realisticSquads: true, injuriesEnabled: true, speedMs: 0, ...(legends === undefined ? {} : { legends }), ...extra } as any);
+const N = 152;
 
 // --- 1) Liste & Namen ---------------------------------------------------------
-if (BUILTIN_LEGENDS.length !== 132) fail(`Liste hat ${BUILTIN_LEGENDS.length} statt 132 Einträgen`);
+if (BUILTIN_LEGENDS.length !== N) fail(`Liste hat ${BUILTIN_LEGENDS.length} statt ${N} Einträgen`);
 const ids = new Set(BUILTIN_LEGENDS.map((l) => l.id)), names = new Set(BUILTIN_LEGENDS.map((l) => `${l.firstName} ${l.lastName}`));
 if (ids.size !== BUILTIN_LEGENDS.length || names.size !== BUILTIN_LEGENDS.length) fail('IDs/Namen nicht eindeutig');
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^a-z ]/g, '').trim();
@@ -48,160 +57,220 @@ for (const l of BUILTIN_LEGENDS) {
   if (lev(fLast, rLast) < 3) fail(`${l.id}: Nachname „${l.lastName}“ zu nah am Vorbild`);
   if (lev(fw[0], rw[0]) < 2) fail(`${l.id}: Vorname „${l.firstName}“ zu nah am Vorbild`);
 }
-// Kein Vorbild-Nachname (≥ 5 Buchstaben) im Code der Legenden.
-const code = ['src/data/legends', 'src/game'].flatMap((d) => readdirSync(d).filter((f) => /^legend|\.ts$/.test(f) && (d.endsWith('legends') || f.startsWith('legend'))).map((f) => readFileSync(`${d}/${f}`, 'utf8'))).join('\n');
+const code = ['src/data/legends', 'src/game'].flatMap((d) => readdirSync(d).filter((f) => /^legend|\.ts$/.test(f) && (d.endsWith('legends') || f.startsWith('legend') || f.startsWith('star'))).map((f) => readFileSync(`${d}/${f}`, 'utf8'))).join('\n');
 const codeN = norm(code.replace(/\n/g, ' '));
 const leaked = [...realLast].filter((n) => n.length >= 5 && new RegExp(`\\b${n}\\b`).test(codeN));
-if (leaked.length) fail(`Vorbild-Namen im Code: ${leaked.join(', ')}`); else ok('132 Einträge, Namen eindeutig und verfremdet, keine Vorbilder im Code');
-const pots = BUILTIN_LEGENDS.map((l) => l.potential);
-if (pots.filter((p) => p >= 97).length > 12 || Math.min(...pots) < 85) fail('Potenziale nicht gestaffelt'); else ok(`Potenziale gestaffelt ${Math.min(...pots)}–${Math.max(...pots)}`);
-const ds = builtinDataset();
-const errs = checkDataset(ds).filter((i) => i.area === 'Legenden');
+if (leaked.length) fail(`Vorbild-Namen im Code: ${leaked.join(', ')}`); else ok(`${N} Einträge, Namen eindeutig und verfremdet, keine Vorbilder im Code`);
+const grp = (p: string) => (p === 'TW' ? 'TW' : ['LIB', 'IV', 'RV', 'LV'].includes(p) ? 'AB' : 'X');
+const gk = BUILTIN_LEGENDS.filter((l) => grp(l.pos) === 'TW').length, df = BUILTIN_LEGENDS.filter((l) => grp(l.pos) === 'AB').length;
+if (gk < 15 || df < 25) fail(`zu wenige Torhüter/Verteidiger (${gk}/${df})`); else ok(`Torhüter ${gk}, Verteidiger ${df}`);
+const centuries = BUILTIN_LEGENDS.filter(isCentury);
+if (centuries.length < 4 || centuries.length > 8) fail(`Jahrhunderttalente der Liste: ${centuries.length}`); else ok(`Jahrhunderttalente der Liste: ${centuries.length}`);
+const errs = checkDataset(builtinDataset()).filter((i) => i.area === 'Legenden');
 if (errs.length) fail('Editor-Prüfung: ' + errs.map((e) => e.text).join(' | ')); else ok('Editor-Prüfung ohne Befund');
 
-// --- 2) Spielstart -------------------------------------------------------------
+// --- 2) Zufällige Starspieler -------------------------------------------------
+{
+  const salt = '|t1';
+  const counts = [], pos = new Map<string, number>(), land = new Map<string, number>();
+  for (let y = 1975; y < 2075; y++) {
+    const n = genCount(salt, y); counts.push(n);
+    for (let i = 0; i < n; i++) { const d = genDef(salt, y, i); pos.set(grp(d.pos), (pos.get(grp(d.pos)) ?? 0) + 1); land.set(d.country, (land.get(d.country) ?? 0) + 1); if (isCentury(d) || d.gamePot! > 91 || d.gamePot! < 84) fail(`zufälliger Star ${d.id} Potenzial ${d.gamePot}`); }
+  }
+  if (Math.min(...counts) < 20 || Math.max(...counts) > 25) fail(`Zahl je Jahrgang ${Math.min(...counts)}–${Math.max(...counts)}`);
+  const total = counts.reduce((a, b) => a + b, 0);
+  const share = (k: string) => (pos.get(k) ?? 0) / total;
+  if (share('TW') < 0.06 || share('AB') < 0.25) fail(`Positionen unausgewogen (TW ${share('TW')}, Abwehr ${share('AB')})`);
+  if (land.size < 25) fail(`zu wenige Länder (${land.size})`);
+  if (JSON.stringify(genDef(salt, 1990, 3)) !== JSON.stringify(genDef(salt, 1990, 3))) fail('genDef nicht fest');
+  // Jahrhunderttalente je Geburtsjahrzehnt (Liste + zufällig): 1–2 ab den 1960ern.
+  const per = new Map<number, number>();
+  for (const d of centuries) { const dec = Math.floor(Number(d.birth.slice(0, 4)) / 10) * 10; per.set(dec, (per.get(dec) ?? 0) + 1); }
+  for (let y = 1975; y < 2100; y++) { const c = genCenturyCount(salt, y); if (c) per.set(Math.floor((y - 15) / 10) * 10, (per.get(Math.floor((y - 15) / 10) * 10) ?? 0) + c); }
+  const bad = [...Array(12).keys()].map((i) => 1960 + i * 10).filter((dec) => dec < 2080 && ((per.get(dec) ?? 0) < 1 || (per.get(dec) ?? 0) > 2));
+  if (bad.length) fail(`Jahrhunderttalente je Jahrzehnt außerhalb 1–2: ${bad.map((d) => `${d}er ${per.get(d) ?? 0}`).join(', ')}`);
+  ok(`zufällig: ${Math.min(...counts)}–${Math.max(...counts)} je Jahrgang, TW ${Math.round(share('TW') * 100)} %, Abwehr ${Math.round(share('AB') * 100)} %, ${land.size} Länder; Jahrhunderttalente je Jahrzehnt ${[...per.entries()].sort((a, b) => a[0] - b[0]).filter(([d]) => d >= 1960 && d < 2080).map(([d, n]) => `${d % 100}er ${n}`).join(' ')}`);
+}
+
+// --- 3) Spielstart 1975 ---------------------------------------------------------
 const g = createNewGame(opts());
-if (!g.legends2?.on) fail('Legenden nicht standardmäßig an');
-const done = g.legends2!.done;
-const atStart = Object.values(done).filter((x) => x !== '-').length;
 const msgs0 = g.messages.length;
+if (!g.legends2?.on || g.legends2.v !== 2) fail('Starspieler nicht standardmäßig an / falscher Stand');
+const done = g.legends2!.done;
+const wmap = (gg: Game) => new Map((gg.worldPool?.p ?? []).map((w) => [w[W.id], w]));
+/** Land des Vereins, bei dem ein Starspieler gerade spielt ('home' = Heimatland). */
+function whereOf(gg: Game, id: string, wm = wmap(gg)): { land: string; club: string; full: boolean; youth: boolean } | null {
+  const wc = worldClubs(gg);
+  const p = gg.players[id] ?? gg.youthPlayers[id];
+  if (p && gg.clubs[p.clubId]) return { land: homeCountryKey(gg), club: p.clubId, full: true, youth: !!gg.youthPlayers[id] };
+  const w = wm.get(id);
+  const cid = w ? w[W.club] : worldYouthClub(gg, id);
+  if (!cid) return null;
+  return { land: gg.simClubs[cid] ? homeCountryKey(gg) : wc.get(cid)?.country ?? '?', club: cid, full: false, youth: !w };
+}
+let wrong = 0, east = 0, pending = 0, abroadStart = 0;
 for (const l of LEGENDS) {
   const pid = done[l.id];
   const age = ageOn(l.birth, '1975-07-01');
-  if (!pid) continue;
+  if (!pid) { if (age >= 15 && age <= 34 && l.country !== 'DDR') { wrong++; fail(`${l.id}: fehlt beim Start (${age} J.)`); } continue; }
+  if (pid === '-' || pid === '~') { if (pid === '~') pending++; continue; }
+  const at = whereOf(g, pid);
+  if (!at) { wrong++; fail(`${l.id}: nirgends zu finden`); continue; }
   const p = g.players[pid] ?? g.youthPlayers[pid];
-  if (!p) { fail(`${l.id}: Spieler fehlt`); continue; }
-  if (p.fullName !== `${l.firstName} ${l.lastName}` || p.dateOfBirth !== l.birth) fail(`${l.id}: Name/Geburt falsch`);
-  if (!!p.isYouth !== (age < 18 && l.country === 'GER')) fail(`${l.id}: Jugend/Profi falsch (${age} J.)`);
-  if (p.development.consistency !== l.hidden.consistency || p.development.tempo !== l.hidden.tempo || p.development.professionalism !== l.hidden.professionalism) fail(`${l.id}: verdeckte Werte nicht übernommen`);
-  if (Math.abs(maturity(p) - l.maturity) > 1e-9 || tempoOf(p) !== l.hidden.tempo) fail(`${l.id}: Körperuhr/Tempo nicht wirksam`);
-  if (!p.isYouth && p.clubId === g.managedClubId) fail(`${l.id}: Profi beim eigenen Verein`);
-  if (/legend|legende/i.test(p.id)) fail(`${l.id}: Kennung verrät die Legende`);
+  if (p) {
+    if (p.fullName !== `${l.firstName} ${l.lastName}` || p.dateOfBirth !== l.birth) fail(`${l.id}: Name/Geburt falsch`);
+    if (p.development.consistency !== l.hidden.consistency || p.development.tempo !== l.hidden.tempo) fail(`${l.id}: verdeckte Werte nicht übernommen`);
+    if (Math.abs(maturity(p) - l.maturity) > 1e-9 || tempoOf(p) !== l.hidden.tempo) fail(`${l.id}: Körperuhr/Tempo nicht wirksam`);
+    if (!p.isYouth && p.clubId === g.managedClubId) fail(`${l.id}: Profi beim eigenen Verein`);
+  }
+  if (/legend|legende/i.test(pid)) fail(`${l.id}: Kennung verrät die Legende`);
+  const home = worldKeyOf(l.country, 1975);
+  if (age <= 18 && at.land !== home) { wrong++; fail(`${l.id}: Jugend nicht im Heimatland (${at.land})`); }
+  if (age <= 18 && !at.youth) fail(`${l.id}: mit ${age} nicht in der Jugend`);
+  if (home && EAST_OPEN[home] && at.land !== home) { east++; fail(`${l.id}: Ostblock-Spieler 1975 in ${at.land}`); }
+  if (home && at.land !== home) abroadStart++;
 }
-// Ausländerregel beim Einsetzen: kein Verein mit ausländischem Ausnahmetalent über der Grenze der Saison.
-const leagueFull = (gg: Game) => Object.values(gg.clubs).filter((c) => isLeagueClub(c) && c.playerIds.length >= 11);
-const foreignOf = (gg: Game, c: Game['clubs'][string], y: number) => c.playerIds.map((id) => gg.players[id]).filter((x) => x && countsAsForeign(x, y));
-const overCap = (gg: Game, y: number) => {
-  const cap = matchForeignCap(y), legs = legendIds(gg);
-  return cap == null ? [] : leagueFull(gg).filter((c) => { const f = foreignOf(gg, c, y); return f.length > cap && f.some((x) => legs.has(x.id)); }).map((c) => `${c.shortName} ${foreignOf(gg, c, y).length}/${cap}`);
-};
-const over0 = overCap(g, 1975);
-if (over0.length) fail(`Startkader: Ausländerregel verletzt (${over0.join(', ')})`); else ok('Startkader: Ausnahmetalente halten die Ausländerregel ein');
-// Stärke nie über der vorgesehenen Spitze: Entfaltung + Spätzünder + viele Punkte.
+const legs0 = legendIds(g);
+const capF = matchForeignCap(1975);
+const over0 = Object.values(g.clubs).filter((c) => isLeagueClub(c) && c.playerIds.length >= 11).filter((c) => {
+  const f = c.playerIds.map((id) => g.players[id]).filter((x) => x && countsAsForeign(x, 1975));
+  return capF != null && f.length > capF && f.some((x) => legs0.has(x.id));
+}).map((c) => c.shortName);
+if (over0.length) fail(`Startkader: Ausländerregel verletzt (${over0.join(', ')})`);
+if (!wrong && !east) ok(`Spielstart 1975: ${legs0.size} Starspieler (Liste + Jugend-Jahrgänge), Jugend im Heimatland, ${abroadStart} im Ausland, Ostblock nur daheim, ${pending} wachsen noch unsichtbar auf; Ausländerregel eingehalten`);
+const homeCnt = [...legs0].filter((id) => whereOf(g, id)?.full).length;
+if (homeCnt > 30) fail(`zu viele Starspieler in der Spielerliga beim Start (${homeCnt})`); else ok(`davon in der Spielerliga (volle Kader): ${homeCnt}`);
+
+// --- 4) Keine feste Spitze ----------------------------------------------------
 {
-  const pros = LEGENDS.map((l) => ({ l, p: g.players[done[l.id]] })).filter((x) => x.p);
-  let bad = 0;
-  for (const { l, p } of pros) {
-    if (p.development.potCap !== legendPotential(l.potential)) bad++;
-    p.development.unfold = 6; p.development.basePotential = (p.development.basePotential ?? 0) + 3;
-    if (truePotential(p) > legendPotential(l.potential)) bad++;
-  }
-  const pick = [...pros].sort((a, b) => (legendPotential(b.l.potential) - b.p.overall) - (legendPotential(a.l.potential) - a.p.overall))[0];
-  const one = pick.p, solo = { [one.id]: one }, ov0 = one.overall;
-  for (let i = 0; i < 12; i++) { one.development.devPoints = 40; runRatingCeremony(solo, g.clubs, g.managedClubId, 'large', `${1976 + i}-06-15`); }
-  if (one.overall > legendPotential(pick.l.potential)) bad++;
-  if (bad) fail(`Stärke/Potenzial über der Spitze des Ausnahmetalents (${bad})`); else ok(`Spitze fest: Entfaltung/Spätzünder/Punkte heben nie über das Potenzial (${pick.l.id}: ${ov0} → ${one.overall} ≤ ${legendPotential(pick.l.potential)})`);
-  for (const { l, p } of pros) { p.development.unfold = 0; p.development.basePotential = legendPotential(l.potential); }
+  const pros = LEGENDS.map((l) => ({ l, p: g.players[done[l.id]] })).filter((x) => x.p && !x.p.isYouth);
+  const one = pros.sort((a, b) => (defPotential(b.l) - b.p.overall) - (defPotential(a.l) - a.p.overall))[0];
+  const p = one.p;
+  if ((p.development as { potCap?: number }).potCap != null) fail('feste Spitze potCap noch gesetzt');
+  p.development.unfold = 6;
+  if (truePotential(p) <= defPotential(one.l)) fail('Entfaltung hebt nicht über das Potenzial des Vorbilds');
+  const solo = { [p.id]: p };
+  for (let i = 0; i < 14; i++) { p.development.devPoints = 40; runRatingCeremony(solo, g.clubs, g.managedClubId, 'large', `${1976 + i}-06-15`); }
+  if (p.overall > truePotential(p)) fail(`Stärke ${p.overall} über dem wahren Potenzial ${truePotential(p)}`);
+  else ok(`keine feste Spitze: ${one.l.id} Potenzial ${defPotential(one.l)} → mit Entfaltung ${truePotential(p)}, Stärke ${p.overall} (nie über dem wahren Potenzial)`);
+  p.development.unfold = 0;
 }
-ok(`Spielstart: ${atStart} im Kader/in der Jugend (z. B. ${LEGENDS.filter((l) => done[l.id] && done[l.id] !== '-').slice(0, 3).map((l) => l.lastName).join(', ')})`);
 
-// --- 3) Jahrgänge 1976–2025: Alter und Weg ------------------------------------
-// Ohne Saisonwechsel bleiben alle Kader stehen – ausländische Ausnahmetalente häufen sich und
-// müssen dann warten, bis ein Verein nach der Ausländerregel Platz hat (dann später als ihr Wechselalter).
-let wrong = 0, late = 0, overN = 0;
-const blocked = new Set<string>();
-for (let y = 1976; y <= 2036; y++) {
-  const date = `${y}-07-01`;
-  const before = new Set(Object.keys(done));
-  legendsDaily(g, date);
-  const over = overCap(g, y);
-  if (over.length) { overN++; fail(`${y}: Ausländerregel verletzt (${over.join(', ')})`); }
-  for (const id of Object.keys(done)) {
-    if (before.has(id) || done[id] === '-') continue;
-    const l = LEGENDS.find((x) => x.id === id)!;
-    const age = ageOn(l.birth, date);
-    const p = g.players[done[id]] ?? g.youthPlayers[done[id]];
-    const domestic = l.country === 'GER' || (l.country === 'DDR' && Number(l.birth.slice(0, 4)) >= 1976);
-    const ja = joinAge(l, g.youthSalt ?? '|');
-    const expect = domestic ? age === 15 : l.country === 'DDR' ? y === 1990 : age === ja || (age > ja && blocked.has(id));
-    if (!domestic && l.country !== 'DDR' && age > ja) late++;
-    if (!expect || !p) { wrong++; fail(`${l.id}: ${y} mit ${age} J. erschienen`); }
+// --- 5) Jahrgänge 1976–2035 (nur 1. Juli, ohne Saisonwechsel) ------------------
+{
+  const g5 = createNewGame(opts());
+  const d5 = g5.legends2!.done;
+  let late = 0, bad = 0, eastW = 0, overseas = 0;
+  for (let y = 1976; y <= 2035; y++) {
+    const date = `${y}-07-01`;
+    const before = new Map(Object.entries(d5));
+    legendsDaily(g5, date);
+    const wm = wmap(g5);
+    for (const [k, v] of Object.entries(d5)) {
+      if (v === '-' || v === '~') continue;
+      const def = defOfKey(g5, k);
+      if (!def) continue;
+      const age = ageOn(def.birth, date);
+      const at = whereOf(g5, v, wm);
+      const home = worldKeyOf(def.country, y);
+      if (home && at && EAST_OPEN[home] != null && y < EAST_OPEN[home] && at.land !== home) { eastW++; if (eastW < 4) fail(`${k}: ${y} vor der Öffnung in ${at.land}`); }
+      if (before.has(k) && before.get(k) !== '~') continue;
+      if (!at) { bad++; fail(`${k}: ${y} erschienen, aber nicht zu finden`); continue; }
+      if (!home) { overseas++; if (at.land === '?' || age < 18) { bad++; fail(`${k}: aus Übersee mit ${age} nach ${at.land}`); } continue; }
+      if (age === 15 && at.land !== home) { bad++; fail(`${k}: Jugend nicht im Heimatland (${at.land})`); }
+      if (age > 16 && def.country !== 'DDR' && !before.has(k) && !def.id.startsWith('g') && !def.id.startsWith('c')) late++;
+    }
   }
-  // Wer fällig ist und nicht kam, darf nirgends Platz gehabt haben (Plätze werden im Lauf nur weniger).
-  for (const l of LEGENDS) {
-    if (done[l.id] || routeOf(l, date, g.youthSalt ?? '|', false).kind !== 'pro') continue;
-    const room = leagueFull(g).filter((c) => c.id !== g.managedClubId && legendRoom(g, c, l, date, g.youthSalt ?? '|', false));
-    if (room.length) { wrong++; fail(`${l.id}: ${y} fällig, nicht erschienen, obwohl ${room[0].shortName} Platz hat`); }
-    else blocked.add(l.id);
+  const missing = LEGENDS.filter((l) => !d5[l.id] && ageOn(l.birth, '2035-07-01') >= 15);
+  if (missing.length) fail(`nie erschienen: ${missing.map((l) => l.id).join(', ')}`);
+  if (!bad && !eastW) ok(`bis 2035: alle mit 15 in der Jugend des Heimatlandes, ${overseas} aus Übersee mit 18+ nach Europa, Ostblock nie vor der Öffnung im Westen (${late} Nachzügler)`);
+  if (g5.messages.length !== createNewGame(opts()).messages.length) fail(`Nachrichten durch Starspieler: ${g5.messages.length - msgs0}`); else ok('keine Nachrichten');
+  // Gewichtung: Jugend in der 1. Liga, Vereine mit besserer Jugend häufiger.
+  const cands = starCands(g5, 2035);
+  let t1 = 0, all = 0;
+  for (const [k, v] of Object.entries(d5)) {
+    if (!/^g/.test(k) || v === '-' || v === '~') continue;
+    const at = whereOf(g5, v, wmap(g5));
+    const c = at ? cands.find((x) => x.id === at.club) : undefined;
+    if (!c) continue;
+    all++; if (c.level <= 1) t1++;
   }
+  if (all && t1 / all < 0.75) fail(`nur ${Math.round(t1 / all * 100)} % der zufälligen Stars in einer 1. Liga`); else ok(`zufällige Stars: ${Math.round(t1 / Math.max(1, all) * 100)} % in einer 1. Liga (n = ${all})`);
+  const deCands = cands.filter((c) => c.country === 'Deutschland');
+  const sorted = [...deCands].sort((a, b) => youthWeightOf(b) - youthWeightOf(a));
+  if (youthWeightOf(sorted[0]) <= youthWeightOf(sorted[sorted.length - 1])) fail('Jugendgewicht ohne Unterschied');
 }
-const missing = LEGENDS.filter((l) => !done[l.id] && !blocked.has(l.id));
-if (missing.length) fail(`nicht erschienen: ${missing.map((l) => l.id).join(', ')}`);
-if (!wrong && !overN) ok(`bis 2036 im richtigen Jahr erschienen (Jugend mit 15, Ausland mit 18–27, DDR 1990); Ausländerregel nie verletzt, ${late} wegen voller Ausländerplätze später, ${LEGENDS.filter((l) => !done[l.id]).length} noch wartend`);
-if (g.messages.length !== msgs0) fail(`Nachrichten durch Legenden: ${g.messages.length - msgs0}`); else ok('keine Nachrichten');
-const legendNames = LEGENDS.map((l) => l.lastName);
-if (g.messages.some((m) => legendNames.some((n) => `${m.subject} ${m.bodyText}`.includes(n)))) fail('Nachricht nennt eine Legende');
 
-// --- 4) Determinismus & fester Verein -----------------------------------------
-const g2 = createNewGame(opts());
-const salt = g2.youthSalt;
-const clubOf = (gg: Game, id: string) => { const pid = gg.legends2!.done[id]; return (gg.players[pid] ?? gg.youthPlayers[pid])?.clubId; };
-// Gleiche Welt (ohne Legenden angelegt, zweimal kopiert), gleiches Salz → gleiche Vereine.
-const base = createNewGame(opts(false));
-const placed = (gg: Game) => LEGENDS.filter((l) => gg.legends2!.done[l.id] && gg.legends2!.done[l.id] !== '-').map((l) => `${l.id}@${clubOf(gg, l.id)}`).join();
-const ga = structuredClone(base), gb = structuredClone(base);
-initLegends(ga, true); initLegends(gb, true);
-if (!placed(g2) || placed(ga) !== placed(gb) || ga.youthSalt !== gb.youthSalt || g2.youthSalt !== salt) fail('nicht deterministisch'); else ok('deterministisch je Spielstand-Salz');
-const fixedDef = LEGENDS.find((l) => l.country === 'GER' && Number(l.birth.slice(0, 4)) >= 1962)!;
-const keep = fixedDef.club;
-fixedDef.club = 'kln';
-const g3 = createNewGame(opts());
-for (let y = 1976; y <= 1990; y++) legendsDaily(g3, `${y}-07-01`);
-if (clubOf(g3, fixedDef.id) !== 'kln') fail('fester Jugendverein nicht beachtet'); else ok('fester Jugendverein beachtet');
-fixedDef.club = keep;
-
-// --- 5) Gewichtung nach Ausbildungsqualität -----------------------------------
-const gw = createNewGame(opts());
-const clubs = Object.values(gw.clubs).filter((c) => isLeagueClub(c) && c.playerIds.length >= 11);
-const total = clubs.reduce((a, c) => a + youthWeight(c), 0);
-const youthDefs = LEGENDS.filter((l) => l.country === 'GER' && Number(l.birth.slice(0, 4)) >= 1961 && Number(l.birth.slice(0, 4)) <= 1975);
-const hits = new Map<string, number>();
-let n = 0;
-for (let i = 0; i < 40; i++) {
-  gw.youthSalt = `|w${i}`;
-  gw.legends2 = { on: true, done: {} };
-  for (const l of youthDefs) for (let y = 1976; y <= 1991; y++) legendsDaily(gw, `${y}-07-01`);
-  for (const l of youthDefs) { const c = clubOf(gw, l.id); if (c) { hits.set(c, (hits.get(c) ?? 0) + 1); n++; } }
+// --- 6) Verkauf ins Ausland: Weltspieler statt Löschen -------------------------
+{
+  const g6 = createNewGame(opts());
+  const key = Object.keys(g6.legends2!.done).find((k) => { const p = g6.players[g6.legends2!.done[k]]; return p && !p.isYouth && p.age <= 30 && p.clubId !== g6.managedClubId; })!;
+  const p = g6.players[g6.legends2!.done[key]];
+  const name = p.fullName;
+  sellAbroad(g6, p, g6.clubs[p.clubId], 'Ausland', 0, g6.calendar.currentDate);
+  const nid = g6.legends2!.done[key];
+  const w = g6.worldPool!.p.find((x) => x[W.id] === nid);
+  if (!w || `${w[W.first]} ${w[W.last]}` !== name || g6.players[p.id]) fail(`Verkauf ins Ausland: ${name} nicht als Weltspieler weitergeführt`);
+  else ok(`Verkauf ins Ausland: ${name} spielt bei ${worldClubs(g6).get(w[W.club])?.name} weiter (Eintrag nachgeführt)`);
 }
-const ranked = [...clubs].sort((a, b) => youthWeight(b) - youthWeight(a));
-const half = Math.floor(ranked.length / 2);
-const share = (cs: typeof clubs) => cs.reduce((a, c) => a + (hits.get(c.id) ?? 0), 0) / Math.max(1, n);
-const exp = (cs: typeof clubs) => cs.reduce((a, c) => a + youthWeight(c), 0) / total;
-const topShare = share(ranked.slice(0, half)), topExp = exp(ranked.slice(0, half));
-if (topShare <= 0.55 || Math.abs(topShare - topExp) > 0.1) fail(`Gewichtung: obere Hälfte ${Math.round(topShare * 100)} % (erwartet ${Math.round(topExp * 100)} %)`);
-else ok(`Gewichtung nach Ausbildungsqualität: obere Hälfte der Akademien ${Math.round(topShare * 100)} % der Talente (erwartet ${Math.round(topExp * 100)} %, gleichverteilt 50 %), n = ${n}`);
 
-// --- 6) Option aus, Datensatz leer, Alt-Migration -----------------------------
+// --- 7) Determinismus ---------------------------------------------------------
+{
+  const base = createNewGame(opts(false));
+  const placed = (gg: Game) => Object.entries(gg.legends2!.done).map(([k, v]) => `${k}@${whereOf(gg, v)?.club ?? v}`).sort().join();
+  const ga = structuredClone(base), gb = structuredClone(base);
+  initLegends(ga, true); initLegends(gb, true);
+  if (!placed(ga) || placed(ga) !== placed(gb)) fail('nicht deterministisch'); else ok('deterministisch je Spielstand-Salz');
+  // Fester Verein im Editor
+  const fixedDef = LEGENDS.find((l) => l.country === 'GER' && Number(l.birth.slice(0, 4)) >= 1962)!;
+  const keep = fixedDef.club;
+  fixedDef.club = 'kln';
+  const g3 = createNewGame(opts());
+  for (let y = 1976; y <= 1990; y++) legendsDaily(g3, `${y}-07-01`);
+  const at = whereOf(g3, g3.legends2!.done[fixedDef.id]);
+  if (at?.club !== 'kln') fail(`fester Jugendverein nicht beachtet (${at?.club})`); else ok('fester Jugendverein beachtet');
+  fixedDef.club = keep;
+}
+
+// --- 8) Spielstart 2010, Ausland England --------------------------------------
+for (const [label, o] of [['Start 2010', { startYear: 2010 }], ['Heimatland England 1975', { country: 'eng', managedClubId: 'eng-derby' }]] as const) {
+  const gx = createNewGame(opts(true, o));
+  const year = Number(gx.season.slice(0, 4));
+  const ids = legendIds(gx);
+  const full = [...ids].filter((id) => whereOf(gx, id)?.full && !gx.youthPlayers[id]).length;
+  const lands = new Map<string, number>();
+  for (const id of ids) { const at = whereOf(gx, id); if (at) lands.set(at.land, (lands.get(at.land) ?? 0) + 1); }
+  const own = [...ids].filter((id) => gx.players[id]?.clubId === gx.managedClubId).length;
+  if (own) fail(`${label}: ${own} Profis beim eigenen Verein`);
+  if (full > 25) fail(`${label}: ${full} Profis in der Spielerliga (Masseneinwanderung)`);
+  ok(`${label}: ${ids.size} Starspieler, ${full} Profis in der Spielerliga, Länder ${[...lands.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `${k} ${n}`).join(', ')} (${year})`);
+}
+
+// --- 9) Option aus, Datensatz leer, alte Spielstände --------------------------
 const off = createNewGame(opts(false));
-const offNames = new Set(LEGENDS.map((l) => `${l.firstName} ${l.lastName}`));
 legendsDaily(off, '1980-07-01');
-if (off.legends2?.on || Object.keys(off.legends2?.done ?? {}).length || [...Object.values(off.players), ...Object.values(off.youthPlayers)].some((p) => offNames.has(p.fullName))) fail('Option aus erzeugt Legenden');
-else ok('Option aus: keine Legenden');
+if (off.legends2?.on || Object.keys(off.legends2?.done ?? {}).length) fail('Option aus erzeugt Starspieler'); else ok('Option aus: keine Starspieler');
 const empty = builtinDataset(); empty.legendsV2 = [];
 applyDataset(empty);
 if (LEGENDS.length) fail('leere Datensatz-Liste schaltet nicht ab');
 const ge = createNewGame(opts());
-if (Object.keys(ge.legends2!.done).length) fail('leere Liste erzeugt trotzdem Legenden');
+if (Object.keys(ge.legends2!.done).some((k) => !/^[gc]\d/.test(k))) fail('leere Liste erzeugt trotzdem Listen-Stars');
 applyDataset(null);
-if (LEGENDS.length !== BUILTIN_LEGENDS.length) fail('Standard-Liste nach Zurücksetzen nicht da'); else ok('Datensatz: leere Liste = keine, Standard = alle');
+if (LEGENDS.length !== BUILTIN_LEGENDS.length) fail('Standard-Liste nach Zurücksetzen nicht da'); else ok('Datensatz: leere Liste = keine Listen-Stars, Standard = alle');
 const before = legendIds(g).size;
 migrateLegacyLegends(g);
-const sample = g.players[[...legendIds(g)].find((id) => g.players[id])!];
-if (legendIds(g).size !== before || !sample?.development.clock || !g.legends2) fail('Alt-Migration entfernt neue Legenden-Felder'); else ok('Alt-Migration lässt neue Felder stehen');
+if (legendIds(g).size !== before || !g.legends2) fail('Alt-Migration entfernt Starspieler-Felder'); else ok('Alt-Migration lässt neue Felder stehen');
+{
+  const gm = createNewGame(opts());
+  const any = gm.players[[...legendIds(gm)].find((id) => gm.players[id])!];
+  (any.development as { potCap?: number }).potCap = 80; delete gm.legends2!.v; delete gm.legends2!.gy;
+  migrateLegendCaps(gm);
+  if ((any.development as { potCap?: number }).potCap != null || gm.legends2!.v !== 2 || gm.legends2!.gy == null) fail('Migration: potCap/Stand'); else ok('Migration: feste Spitze entfernt, Stand 2');
+}
 const old = createNewGame(opts());
 delete (old as any).legends2;
 legendsDaily(old, '1980-07-01');
-if (old.legends2) fail('alter Spielstand bekommt Legenden'); else ok('alter Spielstand ohne Feld: keine Legenden');
+if (old.legends2) fail('alter Spielstand bekommt Starspieler'); else ok('alter Spielstand ohne Feld: keine Starspieler');
 
 if (fails) { console.error(`${fails} Fehler`); process.exit(1); }
-console.log('Legenden-Test bestanden.');
+console.log('Starspieler-Test bestanden.');

@@ -45,7 +45,8 @@ import { knowledgeOf } from './knowledge';
 import { ensureEnvironment } from './environmentGame';
 import { givePromises, trustOf } from './promises';
 import { repairSquadLists } from './squads';
-import { Game } from './state';
+import { Game, homeCountryKey } from './state';
+import { eastClosed } from '../data/starRules';
 import { noteLoan } from './transferLog';
 import { applyTransferExtras, extrasLine } from './contractClausesGame';
 import { dropWorldPlayer, removeWorldEntry, worldClubs } from './worldPool';
@@ -74,7 +75,8 @@ export function sellerOf(g: Game, id: string): Club | undefined {
 function worldSquad(g: Game, clubId: string): Player[] {
   return (g.worldPool?.p ?? []).filter((w) => w[1] === clubId && !w[12]).map((w) => ({ id: w[0], overall: w[8] }) as unknown as Player);
 }
-const EAST_BLOC = new Set(['Sowjetunion', 'Polen', 'Ungarn', 'Tschechoslowakei', 'Rumaenien', 'Bulgarien', 'Albanien']);
+/** Saison (Startjahr) zu einem Datum. */
+const seasonOfDate = (d: string) => Number(d.slice(0, 4)) - (Number(d.slice(5, 7)) >= 7 ? 0 : 1);
 const isWorldPlayer = (p: Player | undefined) => !!(p as (Player & { world?: boolean }) | undefined)?.world;
 
 export interface TransferTalk {
@@ -144,7 +146,7 @@ export function talkBlocker(g: Game, p: Player): string | null {
   const ddrBlock = ddrTransferBlocker(g, p.clubId, g.calendar.currentDate);
   if (ddrBlock) return ddrBlock;
   if (!g.ddrHome && p.clubId.startsWith('ddr') && yearOf(g.calendar.currentDate) < 1990) return 'Spieler aus der DDR-Oberliga dürfen nicht in den Westen wechseln.';
-  if ((isWorldPlayer(p) || isForeignId(p.clubId)) && yearOf(g.calendar.currentDate) < 1989 && EAST_BLOC.has(worldClubs(g).get(p.clubId)?.country ?? '')) return 'Spieler aus dem Ostblock dürfen vor 1989 nicht in den Westen wechseln.';
+  if ((isWorldPlayer(p) || isForeignId(p.clubId)) && eastClosed(worldClubs(g).get(p.clubId)?.country ?? '', homeCountryKey(g), seasonOfDate(g.calendar.currentDate))) return 'Spieler aus dem Ostblock dürfen vor der politischen Öffnung ihres Landes nicht in den Westen wechseln.';
   if (p.loan) return 'Er ist nur ausgeliehen.';
   const minor = minorBlocker(g, p); // unter 16 / FIFA-Minderjährigenschutz (game/talentTransfer.ts)
   if (minor) return minor;

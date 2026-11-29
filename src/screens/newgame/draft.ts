@@ -58,7 +58,7 @@ export interface NewGameDraft {
   speedMs: number;
   briefingAuto: boolean;
   briefingIntro: boolean;
-  /** Ausnahmetalente der Fußballgeschichte (game/legendsGame.ts), Standard an. */
+  /** Starspieler (game/legendsGame.ts), Standard an. */
   legends: boolean;
   mode: StartMode;
   /** Zufallssaat der Karriere-Angebote (fest ab Assistent-Start). */

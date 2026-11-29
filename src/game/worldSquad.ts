@@ -26,6 +26,7 @@ import { WP_FIELD as W, buildWorldPlayer, isWorldId, numberWorldPool, takeWorldS
 import { assignShirtNumbers } from './squads';
 import { ensureSeating } from '../engine/seating';
 import { quotaPick } from '../engine/foreignQuota';
+import { renameStar } from './starIds';
 
 type WorldMark = Player & { world?: boolean };
 const startYearOf = (g: Game) => Number((g.season ?? '1975').slice(0, 4)) || Number(g.calendar.currentDate.slice(0, 4));
@@ -132,6 +133,7 @@ export function squadToWorld(g: Game, club: Club, sim: SimClub): number {
   const have = new Set(pool.p.map((w) => w[W.id]));
   const add = (p: Player, youth: boolean) => {
     const id = isWorldId(p.id) && !have.has(p.id) ? p.id : `wp${(pool.next++).toString(36)}`;
+    renameStar(g, p.id, id); // Starspieler behalten ihren Eintrag (game/starIds.ts)
     const born = Number(p.dateOfBirth.slice(0, 4)) || year - p.age;
     const ov = Math.round(p.overall);
     const pot = Math.max(ov, Math.round(p.development?.basePotential ?? p.overall));

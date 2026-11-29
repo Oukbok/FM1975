@@ -1,7 +1,7 @@
 // =============================================================================
 // Eigene Spielerbilder (Porträts, Wunsch Pascal): ein hochgeladenes Kopfbild aus
 // dem Datensatz (`playerPhotos[].portrait`, Editor › Spielerfotos bzw.
-// Ausnahmetalente) ersetzt im Spiel überall das Gesicht – PlayerAvatar und damit
+// Starspieler) ersetzt im Spiel überall das Gesicht – PlayerAvatar und damit
 // Profil, Listen (FaceThumb), Presse, Newscenter, Ehrungen.
 // Zuordnung wie bei den Fotos (game/playerPhotos.ts `photoIndex`: Legenden-ID,
 // sonst voller Name + optional Geburtsjahr/Verein).
@@ -42,7 +42,7 @@ export function portraitOf(pid: string, g: Game | null = current): string | null
 
 /**
  * Ethnie aus dem Datensatz (`playerPhotos[].face`, Editor › Spielerbilder & Fotos bzw.
- * Ausnahmetalente): überschreibt die verdeckte Gesichtsgruppe `Player.face` des
+ * Starspieler): überschreibt die verdeckte Gesichtsgruppe `Player.face` des
  * zugeordneten Spielers für alle Gesichter (Zuordnung wie beim Porträt). Sonst null.
  */
 export function faceOverrideOf(pid: string, g: Game | null = current): string | null {

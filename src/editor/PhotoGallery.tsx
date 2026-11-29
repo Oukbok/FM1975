@@ -2,7 +2,7 @@
 // Fotos eines Spielers bzw. einer Legende (Datensatz `playerPhotos`, Wunsch Pascal):
 // beliebig viele Bilder hochladen (verkleinert, WebP/JPEG als Data-URL), je Foto
 // die Art wählen – „Allgemein“ oder eine Pose passend zu den Pressemotiven –,
-// löschen. Genutzt in Spielerfotos (sections/Photos.tsx) und Ausnahmetalente.
+// löschen. Genutzt in Spielerfotos (sections/Photos.tsx) und Starspieler.
 // =============================================================================
 import { useRef, useState } from 'react';
 import type { PlayerPhotoSet } from '../data/dataset/schema';

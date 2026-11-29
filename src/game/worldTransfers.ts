@@ -19,6 +19,7 @@ import { POSITION_GROUPS, type Player, type Position } from '../types';
 import type { ClubTransferRow, ClubTransferSeason } from './clubTransfers';
 import type { Game } from './state';
 import { quotaRoom } from '../engine/foreignQuota';
+import { eastClosed } from '../data/starRules';
 
 /** Felder des Weltspieler-Tupels (wie `WP_FIELD` in game/worldPool.ts – hier ohne Import, keine Zyklen). */
 const F = { id: 0, club: 1, first: 2, last: 3, nat: 4, born: 6, pos: 7, ov: 8, pot: 9, youth: 12, shirt: 13 } as const;
@@ -50,7 +51,6 @@ function pruneOld(st: WorldTransferStore, year: number): void {
   }
 }
 
-const EAST = new Set(['Sowjetunion', 'Polen', 'Ungarn', 'Tschechoslowakei', 'Rumaenien', 'Bulgarien', 'Albanien', 'Jugoslawien']);
 const b36 = (n: number) => Math.max(0, Math.round(n)).toString(36);
 const DAY = 86_400_000;
 
@@ -100,7 +100,8 @@ interface Ctx {
   moved: Set<string>;
 }
 
-const closed = (c: Ctx, a: ClubLite, b: ClubLite) => c.year < 1990 && a.country !== b.country && (EAST.has(a.country) || EAST.has(b.country));
+// Eiserner Vorhang je Land bis zur Öffnung (data/starRules.ts `eastClosed`, Jugoslawien offen).
+const closed = (c: Ctx, a: ClubLite, b: ClubLite) => eastClosed(a.country, b.country, c.year);
 
 const asPlayer = (w: Tup) => ({ id: w[F.id], nationality: w[F.nat], history: { stations: [] } }) as unknown as Player;
 /** Ausländerregel der Saison für Vereine des Heimatlandes (engine/foreignQuota.ts); Auslandsvereine frei. */

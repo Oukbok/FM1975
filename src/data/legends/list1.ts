@@ -1,4 +1,4 @@
-// Ausnahmetalente 1–50: Deutschland, Niederlande, Frankreich, Italien.
+// Starspieler 1–50: Deutschland, Niederlande, Frankreich, Italien.
 // Namen frei erfunden (nur Anklang). Werte: [Frühreife, Langlebigkeit],
 // [Konstanz, Nerven, Verletzung, Tempo, Professionalität, Ehrgeiz, Anpassung],
 // [Loyalität, Geld, Heimat, Abenteuer, Rampenlicht, Familie]. Recherche: docs/research/legends.md

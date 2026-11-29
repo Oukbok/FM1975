@@ -1,4 +1,4 @@
-# Ausnahmetalente der Fußballgeschichte („Legenden 2.0“) – Recherche
+# Starspieler der Fußballgeschichte (früher „Ausnahmetalente“, „Legenden 2.0“) – Recherche
 
 Stilles Feature (Wunsch Pascal): Die 132 besten und berühmtesten Spieler, die zwischen 1975 und 2026 auf dem
 Platz standen, laufen in jedem Spielstand unbemerkt mit (Option beim Spielstart, Standard „an“). Im Spiel und in
@@ -166,3 +166,23 @@ Transfermarkt für Verletzungshistorie und Einsatzjahre). Geburtsdaten nach Wiki
 | owensby | Michael Owen | Mitchell Owensby | 1979-12-14 | ENG | MS | 91 |
 | seonheung | Son Heung-min | Heung-jin Seon | 1992-07-08 | KOR | LA | 91 |
 | vinicinho | Vinícius Júnior | Vinicinho Paixão | 2000-07-12 | BRA | LA | 93 |
+| figuermonte | Elías Figueroa | Eladio Figuermonte | 1946-10-25 | CHI | IV | 90 |
+| tomaszkiewicz | Jan Tomaszewski | Janusz Tomaszkiewicz | 1948-01-09 | POL | TW | 88 |
+| scirelli | Gaetano Scirea | Gaudenzio Scirelli | 1953-05-25 | ITA | LIB | 91 |
+| stieleck | Uli Stielike | Udo Stieleck | 1954-11-15 | GER | LIB | 89 |
+| nkondalo | Thomas N'Kono | Théophile N'Kondalo | 1955-07-20 | CMR | TW | 89 |
+| foerstemann | Karlheinz Förster | Kurt-Heinz Förstemann | 1958-07-25 | GER | IV | 89 |
+| schmeelbach | Peter Schmeichel | Preben Schmeelbach | 1963-11-18 | DEN | TW | 92 |
+| kafunde | Cafu | Celso Kafundé | 1970-06-07 | BRA | RV | 92 |
+| saarloos | Edwin van der Sar | Egbert van der Saarloos | 1970-10-29 | NED | TW | 91 |
+| thurassin | Lilian Thuram | Lucien Thurassin | 1972-01-01 | FRA | RV | 91 |
+| carlito | Roberto Carlos | Rubens Carlito | 1973-04-10 | BRA | LV | 92 |
+| nestorini | Alessandro Nesta | Alessio Nestorini | 1976-03-19 | ITA | IV | 92 |
+| puyarri | Carles Puyol | Carmel Puyarri | 1978-04-13 | ESP | IV | 90 |
+| terrance | John Terry | Jack Terrance | 1980-12-07 | ENG | IV | 90 |
+| vidakov | Nemanja Vidić | Nenad Vidakov | 1981-10-21 | SRB | IV | 89 |
+| secharek | Petr Čech | Pavel Šecharek | 1982-05-20 | CZE | TW | 91 |
+| courtelaine | Thibaut Courtois | Thierry Courtelaine | 1992-05-11 | BEL | TW | 92 |
+| diavolo | Rúben Dias | Rodrigo Diavolo | 1997-05-14 | POR | IV | 90 |
+| hakkouri | Achraf Hakimi | Akram Hakkouri | 1998-11-04 | MAR | RV | 89 |
+| gvardanic | Joško Gvardiol | Josip Gvardanić | 2002-01-23 | CRO | IV | 90 |

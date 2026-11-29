@@ -31,7 +31,7 @@ import { hashSeed, mulberry32 } from '../engine/youthShared';
 import { ORIGINS, homeNationality } from '../data/origins';
 import { nameAndFace } from '../data/ethnicity';
 import { CAMP_LEVELS, CAMP_SITES, CAMP_SITE_BY_ID, MAX_CAMPS, joinAge, type CampLevelDef, type CampSite } from '../data/youthCampSites';
-import type { Player, Position } from '../types';
+import { clampStars, potentialToStars, type Player, type Position } from '../types';
 import { checkBudget, noteBudgetSpend } from './budgetPlan';
 import { cpi } from './scoutingGame';
 import type { Game } from './state';
@@ -132,7 +132,22 @@ function makeCampPlayer(g: Game, clubId: string, site: CampSite, seed: string, l
   const o = ORIGINS[site.id];
   const n = nameAndFace(o, mulberry32(hashSeed(`${p.id}|camp`)), yearOf(today) - age, p.id);
   Object.assign(p, { origin: o.id, nationality: originNat(o, yearOf(today), p.id), face: n.face, firstName: n.firstName, lastName: n.lastName, fullName: `${n.firstName} ${n.lastName}` });
+  const star = g.legends2?.on ? campStar(seed, lv) : 0;
+  if (star) {
+    // Sehr selten ein Starspieler (Wunsch Pascal, je besser das Camp, desto eher) – unerkannt wie jedes Talent.
+    const pot = star === 2 ? 94 : 85 + Math.floor(h01(`${seed}|starpot`) * 5);
+    p.development.potentialAbility = p.development.basePotential = pot;
+    p.potentialStars = clampStars(potentialToStars(pot));
+    p.scoutedPotentialMin = clampStars(p.potentialStars - 0.5 - h01(`${seed}|smin`));
+    p.scoutedPotentialMax = clampStars(p.potentialStars + 0.25);
+  }
   return p;
+}
+
+/** Starspieler im Camp? 0 nein, 1 Starspieler (0,6 % je Stufe), 2 Jahrhunderttalent (0,04 % je Stufe). */
+export function campStar(seed: string, lv: number): 0 | 1 | 2 {
+  const h = h01(`${seed}|star`);
+  return h < 0.0004 * lv ? 2 : h < 0.006 * lv ? 1 : 0;
 }
 
 /** Talent übernehmen. Rückgabe: Fehlertext oder null. */
@@ -147,6 +162,8 @@ export function takeKid(g: Game, siteId: string, kidId: string): string | null {
   Object.assign(p, { firstName: k.first, lastName: k.last, fullName: k.name, face: k.face, youthJoined: today });
   g.youthPlayers[p.id] = p;
   club.youthPlayerIds.push(p.id);
+  const star = g.legends2?.on ? campStar(k.id, k.lv || camp.level || 1) : 0;
+  if (star) { g.legends2!.done[`k${k.id}`] = p.id; (g.legends2!.gen ??= {})[`k${k.id}`] = [star, p.development.basePotential ?? 85, 25, k.born]; }
   camp.kids = camp.kids.filter((x) => x !== k);
   camp.joined++;
   return null;

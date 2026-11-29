@@ -9,7 +9,7 @@ import { PortraitEditor } from '../PortraitEditor';
 import { FACE_OPTIONS } from '../../data/faceGroups';
 
 // =============================================================================
-// LEGENDEN: Ausnahmetalente der Fußballgeschichte (Datensatz-Feld `legendsV2`).
+// STARSPIELER der Fußballgeschichte (Datensatz-Feld `legendsV2`, früher „Ausnahmetalente“).
 // Liste links, alle Werte des gewählten Eintrags rechts (Charakter, verdeckte Körper-/Entwicklungswerte,
 // Persönlichkeit). Datenformat unverändert: alle Zahlen liegen weiter im Feld `hidden`.
 // =============================================================================
@@ -49,7 +49,7 @@ export function LegendsSection({ ds, onChange }: P) {
   });
   return (
     <div className="ed-section">
-      <Explain>Ausnahmetalente der Fußballgeschichte und eigene Starspieler (beliebig viele über „Hinzufügen“) erscheinen in jedem neuen Spielstand (Option beim Spielstart, Standard an) – still, ohne Nachricht oder Markierung. Unter <b>Erscheinen</b> legst du Jahr, Verein und Bedingungen fest (z. B. nur bei Ansehen ≥ 80, sonst zufällig). Ab 15 tauchen sie als Jugendspieler auf, ältere stehen 1975 schon im Kader; Talente aus Ländern ohne volle Kader wachsen im Ausland auf und wechseln mit 18–27 zu einem Verein der Spielerliga. <b>Verein leer</b> = zufällig, Vereine mit besserer Jugendarbeit sind wahrscheinlicher. Die <b>Charakterwerte</b> (0–100) zeigt das Spielerprofil in fünf Stufen („sehr niedrig“ bis „sehr hoch“), Verletzungsanfälligkeit und Entwicklungstempo bleiben verdeckt (nur Einschätzung). Bitte nur erfundene Namen eintragen.</Explain>
+      <Explain>Starspieler der Fußballgeschichte und eigene Starspieler (beliebig viele über „Hinzufügen“) erscheinen in jedem neuen Spielstand (Option beim Spielstart, Standard an) – still, ohne Nachricht oder Markierung. Dazu entstehen in jedem Jahrgang weltweit zufällige Starspieler. Unter <b>Erscheinen</b> legst du Jahr, Verein und Bedingungen fest (z. B. nur bei Ansehen ≥ 80, sonst zufällig). Mit 15 tauchen sie in der Jugend eines Vereins ihres Heimatlandes auf (Spieler aus Übersee wachsen unsichtbar auf und wechseln im üblichen Alter nach Europa), ältere spielen beim Spielstart schon bei passenden Vereinen. <b>Verein leer</b> = zufällig, Vereine mit besserer Jugendarbeit (meist 1. Liga) sind wahrscheinlicher. Ab <b>Potenzial 98</b> gilt ein Eintrag als Jahrhunderttalent. Die <b>Charakterwerte</b> (0–100) zeigt das Spielerprofil in fünf Stufen („sehr niedrig“ bis „sehr hoch“), Verletzungsanfälligkeit und Entwicklungstempo bleiben verdeckt (nur Einschätzung). Bitte nur erfundene Namen eintragen.</Explain>
       <div className="ed-split">
         <TableEditor rows={rows} cols={cols} onChange={onChange} makeRow={make} selected={sel} onSelect={setSel} searchKeys={['id', 'firstName', 'lastName', 'country']} />
         {cur && <LegendForm key={sel} ds={ds} l={cur} onChange={onChange} />}

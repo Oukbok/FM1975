@@ -167,7 +167,7 @@ export interface Game {
   over?: import('./relegationGame').GameOver;
   /** Deine Managerkarriere: Ansehen, Trainer-Historie, Vorstandsdruck, Managerbilanz (game/careerGame.ts). */
   career?: import('./careerState').CareerState;
-  /** Ausnahmetalente der Fußballgeschichte: an/aus und bereits erschienene (game/legendsGame.ts). Fehlt = keine. */
+  /** Starspieler: an/aus und erschienene (game/legendsGame.ts). Fehlt = keine. */
   legends2?: import('./legendsGame').LegendsState;
   /** Startjahr der Karriere (Weltdaten); fehlt = 1975. */
   startYear?: number;

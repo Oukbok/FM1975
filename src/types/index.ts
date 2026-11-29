@@ -448,11 +448,6 @@ export interface PlayerDevelopment {
   /** Entfaltung −6 … +6: verschiebt das wahre Potenzial je nach Bedingungen (verdeckt). */
   unfold?: number;
   /**
-   * Feste Spitze des wahren Potenzials (verdeckt): Entfaltung und Spätzünder führen nie darüber.
-   * Ausnahmetalente (game/legendFactory.ts): Potenzial des Eintrags auf der Spielskala. Fehlt = ohne Spitze.
-   */
-  potCap?: number;
-  /**
    * Charakter (1–100, sichtbar im Profil-Reiter „Charakter“, game/characterView.ts): Professionalität,
    * Ehrgeiz, Anpassungsfähigkeit. Optional nur für alte Spielstände – beim Laden fest gesetzt
    * (engine/development.ts `fillCharacter`, game/loadMigrations.ts).
@@ -2156,7 +2151,7 @@ export interface NewGameOptions {
   historyMode?: 'off' | 'medium' | 'strong';
   /** Entwicklung der Ligen (game/leagueRepGame.ts): Ligaruf historisch gelenkt oder frei; fehlt = bisheriges Landesniveau. */
   leagueRepMode?: 'free' | 'historic';
-  /** Ausnahmetalente der Fußballgeschichte (game/legendsGame.ts), Standard an. */
+  /** Starspieler (game/legendsGame.ts), Standard an. */
   legends?: boolean;
   /** Startjahr (Saison-Start, 1975–2025), Standard 1975 (game/newGame.ts, Weltdaten). */
   startYear?: number;

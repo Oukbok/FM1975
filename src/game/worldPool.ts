@@ -20,7 +20,7 @@
 // =============================================================================
 import { COUNTRY_ORIGIN } from '../engine/euroLight';
 import { isForeignId, softClubStrength } from '../engine/world';
-import { POT_CAP, youngTop } from '../engine/talent';
+import { POT_CAP, unfoldedPotential, youngTop } from '../engine/talent';
 import { createPlayer } from '../engine/playerFactory';
 import { marketValueFor } from '../engine/clubEconomy';
 import { tierWageLevel } from '../engine/economy';
@@ -65,8 +65,8 @@ const FOREIGN: [string, number][] = [
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 /** Weltspitze wie in EA FC (Wunsch Pascal): oberhalb von 86 zählt nur 60 %, Deckel = POT_CAP. */
 const softTop = (v: number) => Math.min(POT_CAP, v > 86 ? 86 + (v - 86) * 0.6 : v);
-/** Wand der Weltspitze in der Entwicklung (wie `eliteBrake` in engine/development.ts). */
-const wallOf = (ov: number) => Math.pow(0.55, Math.max(0, ov - 88));
+/** Wand der Weltspitze in der Entwicklung (wie `eliteBrake` in engine/development.ts: ab 88, bei sehr großem Potenzial ab Potenzial − 3). */
+const wallOf = (ov: number, pot: number) => Math.pow(0.55, Math.max(0, ov - Math.max(88, pot - 3)));
 
 function rng(seed: number): () => number {
   let a = seed >>> 0;
@@ -274,7 +274,7 @@ export function worldPoolSeason(g: Game): void {
       else if (age <= 28) d = gap * 0.5 + (r() - 0.5) * 2;
       else if (age <= 31) d = -r() * 1.5;
       else d = -1 - r() * 3;
-      if (d > 0) d *= wallOf(w[W.ov]);
+      if (d > 0) d *= wallOf(w[W.ov], w[W.pot]);
       // Junge Weltspieler höchstens so stark wie die größten Talente ihres Alters (youngTop).
       w[W.ov] = Math.round(clamp(w[W.ov] + d, 25, Math.max(Math.min(POT_CAP, youngTop(age + 1) - 1), d > 0 ? 0 : w[W.ov])));
       if (w[W.ov] > w[W.pot]) w[W.pot] = w[W.ov];
@@ -436,6 +436,11 @@ export function materializeWorldPlayer(g: Game, id: string): Player | null {
   return p;
 }
 
+type Decorator = (g: Game, p: Player, ov: number, pot: number) => void;
+let decorator: Decorator | null = null;
+/** Starspieler (game/legendsGame.ts): Merkmale des Eintrags übernehmen, wenn ein Weltspieler voll wird. Feste Bindung beim Laden des Moduls. */
+export function setWorldPlayerDecorator(f: Decorator): void { decorator = f; }
+
 /** Vollwertiges Spielerobjekt aus einem Weltspieler-Tupel, ohne es zu speichern. */
 export function buildWorldPlayer(g: Game, w: WP): Player {
   const id = w[W.id];
@@ -457,6 +462,7 @@ export function buildWorldPlayer(g: Game, w: WP): Player {
   p.contract.satisfaction = 70;
   p.shirtNumber = w[W.shirt] ?? 0;
   (p as Player & { world?: boolean }).world = true;
+  decorator?.(g, p, w[W.ov], w[W.pot]);
   return p;
 }
 
@@ -521,21 +527,45 @@ export function removeWorldEntry(g: Game, id: string): void {
   if (p) delete p.world;
 }
 
-/** Weltspieler eines Vereins aus dem Pool nehmen (Verein bekommt einen vollen Kader, game/worldSquad.ts). `kept` = als volle Spieler übernommen. */
+/**
+ * Weltspieler eines Vereins aus dem Pool nehmen (Verein bekommt einen vollen Kader, game/worldSquad.ts).
+ * `kept` = als volle Spieler übernommen. Nicht übernommene Profis bis 33 wechseln zu einem Verein
+ * desselben Landes mit dem kleinsten Kader (Wunsch Pascal: niemand wird gelöscht), Ältere beenden die Karriere.
+ */
 export function takeWorldSquad(g: Game, clubId: string, kept: Set<string>): void {
   const pool = g.worldPool;
   if (!pool) return;
-  noteGone(g, pool.p.filter((w) => w[W.club] === clubId && !kept.has(w[W.id])));
-  pool.p = pool.p.filter((w) => w[W.club] !== clubId);
+  const clubs = worldClubs(g);
+  const from = clubs.get(clubId);
+  const size = new Map<string, number>();
+  for (const w of pool.p) if (!w[W.youth]) size.set(w[W.club], (size.get(w[W.club]) ?? 0) + 1);
+  const year = startYearOf(g);
+  const same = from ? [...clubs.values()].filter((c) => c.id !== clubId && c.country === from.country && !g.clubs[c.id]) : [];
+  const gone: WP[] = [];
+  const keep: WP[] = [];
+  for (const w of pool.p) {
+    if (w[W.club] !== clubId) { keep.push(w); continue; }
+    if (kept.has(w[W.id])) continue;
+    const cost = (c: WorldClubInfo) => (size.get(c.id) ?? 0) + Math.abs(c.level - (from?.level ?? 1)) * 6;
+    const to = !w[W.youth] && year - w[W.born] <= 33 && same.length ? same.reduce((a, b) => (cost(b) < cost(a) ? b : a)) : undefined;
+    if (!to) { gone.push(w); continue; }
+    w[W.club] = to.id; clearShirt(w);
+    size.set(to.id, (size.get(to.id) ?? 0) + 1);
+    keep.push(w);
+  }
+  noteGone(g, gone);
+  pool.p = keep;
 }
 
-/** Spieler, der ins Ausland verkauft wird, bleibt als Weltspieler erhalten (Rückkauf möglich). */
-export function addSoldAbroad(g: Game, p: Player, clubId: string): void {
+/** Spieler, der ins Ausland verkauft wird, bleibt als Weltspieler erhalten (Rückkauf möglich). Rückgabe: neue ID. */
+export function addSoldAbroad(g: Game, p: Player, clubId: string): string | null {
   const pool = g.worldPool;
-  if (!pool || !worldClubs(g).has(clubId)) return;
+  if (!pool || !worldClubs(g).has(clubId)) return null;
+  const id = `wp${(pool.next++).toString(36)}`;
   const born = Number(p.dateOfBirth.slice(0, 4)) || startYearOf(g) - p.age;
-  const pot = Math.max(p.overall, p.development?.basePotential ?? p.overall);
-  pool.p.push([`wp${(pool.next++).toString(36)}`, clubId, p.firstName, p.lastName, p.nationality || 'GER', p.face ?? 'mitteleuropa', born,
+  const pot = Math.max(p.overall, p.development ? unfoldedPotential(p) : p.overall);
+  pool.p.push([id, clubId, p.firstName, p.lastName, p.nationality || 'GER', p.face ?? 'mitteleuropa', born,
     p.naturalPosition, p.overall, pot, p.preferredFoot === 'left' ? 1 : p.preferredFoot === 'both' ? 2 : 0, p.height, 0]);
   numberWorldPool(pool, startYearOf(g), clubId);
+  return id;
 }

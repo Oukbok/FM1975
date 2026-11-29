@@ -40,6 +40,7 @@ import { Game } from './state';
 import { aiYouthInvest } from './youthInvest';
 import { willJoin } from './playerWishesGame';
 import { poachStar } from './aiStarMarket';
+import { buyWorldPlayer } from './starMarket';
 import { aiLoansSeasonEnd } from './aiLoans';
 import { coachRecordsSeasonEnd } from './coachRecord';
 import { aiCanLose, aiForeignRoom, quotaYear } from './aiForeign';
@@ -353,6 +354,14 @@ function buyExternal(ctx: RoundCtx, club: Club, need: GroupNeed, want: { min: nu
   const { g, rng, year, today } = ctx;
   const lower = kind === 'unten';
   if (!lower && ddrBorderClosed(g, today) && isDdrClub(g, club.id)) return false; // DDR-Start: vor dem Mauerfall keine Zugänge aus dem Ausland
+  // Im Ausland zuerst echte Weltspieler (game/starMarket.ts), sonst wie bisher ein erzeugter Zugang.
+  if (!lower) {
+    const real = buyWorldPlayer(g, club, need.group, want, need.quality, today, rng);
+    if (real) {
+      reportDeal(ctx, `${club.name} holt ${real.p.fullName} (${real.p.nationality}) von ${real.from} (${fmtPrice(real.fee)})`, real.fee, real.p.fullName, club, real.from, need, real.p.id);
+      return true;
+    }
+  }
   const from = lower ? lowerClubName(g, rng) : 'Ausland';
   if (!from) return false;
   // Unterklassige Spieler sind jünger und etwas schwächer; niemand übertrifft das Liganiveau.

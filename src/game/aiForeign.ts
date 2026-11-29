@@ -50,7 +50,7 @@ function domesticate(p: Player, year: number): void {
 /**
  * Startkader-Erzeugung (newGame.ts, Aufsteiger ohne Weltkader in season.ts): Erzeugte Spieler
  * (ID `<verein>_p<n>`) über der Ausländerquote der Saison werden Einheimische – die Stärksten
- * bleiben Ausländer, niemand wird gelöscht. Ausnahmetalente und Weltspieler bleiben unberührt.
+ * bleiben Ausländer, niemand wird gelöscht. Starspieler und Weltspieler bleiben unberührt.
  * Eigener Verein unverändert. Rückgabe: Zahl der geänderten Spieler.
  */
 export function fitStartSquads(g: Game, clubs: Club[], year = quotaYear(g)): number {

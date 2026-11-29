@@ -21,7 +21,7 @@ export const SECTIONS: { key: Sec; label: string; group: string; title: string }
   { key: 'europe', label: 'Europa & Europapokal', group: 'Vereine & Wettbewerbe', title: 'Europa & Europapokal' },
   { key: 'competitions', label: 'Wettbewerbe', group: 'Vereine & Wettbewerbe', title: 'Wettbewerbe: Perioden mit Name, Trophäe, Teilnehmern und Format' },
   { key: 'names', label: 'Namen & Herkünfte', group: 'Spieler & Personal', title: 'Namen, Herkünfte & Ethnie' },
-  { key: 'legends', label: 'Ausnahmetalente', group: 'Spieler & Personal', title: 'Ausnahmetalente der Fußballgeschichte' },
+  { key: 'legends', label: 'Starspieler', group: 'Spieler & Personal', title: 'Starspieler der Fußballgeschichte' },
   { key: 'photos', label: 'Spielerbilder & Fotos', group: 'Spieler & Personal', title: 'Spielerbilder (Porträt) und Fotos für Zeitung und Newscenter' },
   { key: 'formations', label: 'Aufstellungen', group: 'Spieler & Personal', title: 'Aufstellungen je Epoche' },
   { key: 'staff', label: 'Mitarbeiter', group: 'Spieler & Personal', title: 'Mitarbeiter-Rollen' },

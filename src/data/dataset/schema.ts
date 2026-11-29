@@ -143,7 +143,7 @@ export interface Dataset {
   /** Veraltet (Legenden entfernt): wird beim Anwenden ignoriert, bleibt nur für alte Dateien lesbar. */
   legends?: unknown[];
   /**
-   * Ausnahmetalente der Fußballgeschichte (data/legends/types.ts). Fehlt das Feld,
+   * Starspieler der Fußballgeschichte (data/legends/types.ts). Fehlt das Feld,
    * gilt die eingebaute Liste; eine leere Liste schaltet sie ab.
    */
   legendsV2?: LegendDef[];

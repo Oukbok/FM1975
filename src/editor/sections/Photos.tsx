@@ -13,7 +13,7 @@ import { FACE_OPTIONS } from '../../data/faceGroups';
 // überall das Gesicht) und beliebig viele Fotos für Zeitung und Newscenter.
 // Liste links, Bezug + Spielerbild + Fotos des gewählten Eintrags rechts.
 // Spieler entstehen im Spiel – deshalb Zuordnung über Namen (+ Geburtsjahr/Verein),
-// Legenden über ihre ID (Bereich Ausnahmetalente).
+// Legenden über ihre ID (Bereich Starspieler).
 // =============================================================================
 type P = { ds: Dataset; onChange: () => void };
 export const LEGEND_IDS_LIST = 'ed-legend-ids';
@@ -55,7 +55,7 @@ export function PhotosSection({ ds, onChange }: P) {
   const legendName = (id?: string) => { const l = id ? legends.find((x) => x.id === id) : undefined; return l ? `${l.firstName} ${l.lastName}` : undefined; };
   return (
     <div className="ed-section">
-      <Explain>Eigene Bilder zu Spielern und Ausnahmetalenten. Das <b>Spielerbild (Porträt)</b> ersetzt im Spiel überall das Gesicht – im Spielerprofil, in allen Listen, in Zeitung und Newscenter; du lädst ein Bild hoch und schneidest es im Kopf-Format zu. Die <b>Fotos</b> dagegen sind Pressebilder: Wird ein Spieler in einer Nachricht im <b>Newscenter</b> oder in einem Artikel der <b>Zeitung</b> erwähnt, erscheint sein Foto statt des üblichen Pressefotos. Je Foto wählst du die <b>Art</b>: „Allgemein“ passt immer, eine <b>Pose</b> (Torjubel, Verletzung, Vertrag …) nur zum passenden Anlass – zuerst die passende Pose, sonst ein allgemeines Foto, sonst das übliche Pressefoto. <b>Zuordnung:</b> Spieler entstehen erst im Spiel und haben keine feste ID – trag den vollen Namen ein, wie er im Spiel steht; bei Gleichnamigen grenzt du per <b>Geburtsjahr</b> oder <b>Verein</b> (Vereins-ID, nur solange er dort spielt) ein. Die <b>Ethnie</b> (verdeckt, nie sichtbar) legt fest, welche Gesichtsbilder der Spieler bekommt – leer = automatisch; ein Eintrag nur mit Ethnie ist erlaubt. Für Ausnahmetalente die <b>Legenden-ID</b> eintragen (oder die Fotos direkt unter „Ausnahmetalente“ hochladen) – das gilt auch, wenn die Legende erst Jahre später im Spiel erscheint.</Explain>
+      <Explain>Eigene Bilder zu Spielern und Starspielern. Das <b>Spielerbild (Porträt)</b> ersetzt im Spiel überall das Gesicht – im Spielerprofil, in allen Listen, in Zeitung und Newscenter; du lädst ein Bild hoch und schneidest es im Kopf-Format zu. Die <b>Fotos</b> dagegen sind Pressebilder: Wird ein Spieler in einer Nachricht im <b>Newscenter</b> oder in einem Artikel der <b>Zeitung</b> erwähnt, erscheint sein Foto statt des üblichen Pressefotos. Je Foto wählst du die <b>Art</b>: „Allgemein“ passt immer, eine <b>Pose</b> (Torjubel, Verletzung, Vertrag …) nur zum passenden Anlass – zuerst die passende Pose, sonst ein allgemeines Foto, sonst das übliche Pressefoto. <b>Zuordnung:</b> Spieler entstehen erst im Spiel und haben keine feste ID – trag den vollen Namen ein, wie er im Spiel steht; bei Gleichnamigen grenzt du per <b>Geburtsjahr</b> oder <b>Verein</b> (Vereins-ID, nur solange er dort spielt) ein. Die <b>Ethnie</b> (verdeckt, nie sichtbar) legt fest, welche Gesichtsbilder der Spieler bekommt – leer = automatisch; ein Eintrag nur mit Ethnie ist erlaubt. Für Ausnahmetalente die <b>Legenden-ID</b> eintragen (oder die Fotos direkt unter „Ausnahmetalente“ hochladen) – das gilt auch, wenn die Legende erst Jahre später im Spiel erscheint.</Explain>
       <PhotoRightsNote />
       <datalist id={LEGEND_IDS_LIST}>{legends.map((l) => <option key={l.id} value={l.id}>{l.firstName} {l.lastName}</option>)}</datalist>
       <div className="ed-split">
@@ -75,7 +75,7 @@ export function PhotosSection({ ds, onChange }: P) {
               <span className="ed-label">Legenden-ID</span>
               <input className={`ed-in ${cur.legendId && !legendName(cur.legendId) ? 'bad' : ''}`} list={LEGEND_IDS_LIST} value={cur.legendId ?? ''}
                 onChange={(e) => { cur.legendId = e.target.value.trim() || undefined; onChange(); }} />
-              <span className="ed-hint">{cur.legendId ? legendName(cur.legendId) ?? 'unbekannte Legenden-ID' : 'Ausnahmetalent statt Name – hat Vorrang vor dem Namen'}</span>
+              <span className="ed-hint">{cur.legendId ? legendName(cur.legendId) ?? 'unbekannte Legenden-ID' : 'Starspieler statt Name – hat Vorrang vor dem Namen'}</span>
             </label>
             <div className="ed-sec">Spielerbild (Porträt)</div>
             <PortraitEditor set={cur} ensure={() => cur} onChange={onChange} />

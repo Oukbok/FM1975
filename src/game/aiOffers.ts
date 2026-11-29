@@ -19,6 +19,9 @@ import { recordTransfer } from '../engine/history';
 import { aiMaxPay, capBase, cappedMarketValue, frenzy, softCap } from '../engine/transferMarket';
 import { coefSum } from '../engine/world';
 import { archiveRetired } from './archive';
+import { abroadDestination, destName } from './abroadMove';
+import { addSoldAbroad } from './worldPool';
+import { renameStar } from './starIds';
 import { breakNoRivalSale, breakPromise } from './promises';
 import { rivalsOf, wishesFor } from './playerWishesGame';
 import { squadLevel } from '../engine/contractTalks';
@@ -112,7 +115,7 @@ export function rollAiOffers(g: Game, today: string): void {
     const clause = p.contract.releaseClause;
     if (clause && maxPay >= clause) {
       const name = p.fullName;
-      if (abroad) sellAbroad(g, p, own, buyerName, clause, today);
+      if (abroad) sellAbroad(g, p, own, buyerName, clause, today, abroad.id);
       else transferPlayer(g, p, own, g.clubs[buyerId], clause, today);
       repairSquadLists(g);
       pushMessage(g.messages, makeMessage({
@@ -162,7 +165,7 @@ CHOICE_HANDLERS[OFFER_TYPE] = (g, ref, choice) => {
   const sell = (amount: number) => {
     if (buyer && rivalsOf(g, own.id).includes(buyer.id)) breakNoRivalSale(g, p, buyer.name, today);
     if (buyer) transferPlayer(g, p, own, buyer, amount, today);
-    else sellAbroad(g, p, own, buyerName, amount, today);
+    else sellAbroad(g, p, own, buyerName, amount, today, buyerId.replace(/^foreign:/, ''));
     repairSquadLists(g);
     return { text: `${p.fullName} wechselt für ${fmtPrice(amount)} zu ${buyerName}.` };
   };
@@ -192,8 +195,15 @@ CHOICE_HANDLERS[OFFER_TYPE] = (g, ref, choice) => {
   return { text: `${p.lastName} bleibt – er hatte ohnehin nicht auf einen Wechsel gedrängt.` };
 };
 
-/** Verkauf ins Ausland: Spieler verlässt das Spiel (Eckdaten bleiben im Archiv). */
-export function sellAbroad(g: Game, p: Player, from: Club, toName: string, fee: number, date: string): void {
+/**
+ * Verkauf ins Ausland bzw. an einen unterklassigen Verein: Der Spieler spielt als Weltspieler
+ * bei einem echten Verein weiter (game/abroadMove.ts, Wunsch Pascal: nichts wird gelöscht);
+ * nur wer keinen Verein findet (ab 35), beendet die Karriere (Eckdaten bleiben im Archiv).
+ * `buyer` = Euro-Kennung des Käufers, falls bekannt.
+ */
+export function sellAbroad(g: Game, p: Player, from: Club, toName: string, fee: number, date: string, buyer?: string): void {
+  const dest = abroadDestination(g, p, from, toName === 'unterklassiger Verein', buyer);
+  if (dest && (toName === 'Ausland' || toName === 'unterklassiger Verein')) toName = destName(g, dest);
   from.playerIds = from.playerIds.filter((id) => id !== p.id);
   from.finances.transferBudget += fee;
   if (p.sellOn && g.clubs[p.sellOn.clubId]) {
@@ -203,7 +213,8 @@ export function sellAbroad(g: Game, p: Player, from: Club, toName: string, fee: 
   }
   bookTransfer(from, fee, false, p.fullName, date, from.isPlayerControlled);
   recordTransfer(p, from.name, toName, Math.round(fee * economyScale(yearOf(date))), date);
-  archiveRetired(g, p, date);
+  const nid = dest ? addSoldAbroad(g, p, dest.id) : null;
+  if (nid) renameStar(g, p.id, nid); else archiveRetired(g, p, date);
   delete g.players[p.id];
 }
 

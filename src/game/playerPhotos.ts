@@ -1,6 +1,6 @@
 // =============================================================================
 // Eigene Spielerfotos im Spiel (Wunsch Pascal): Fotos aus dem Datensatz
-// (`playerPhotos`, Editor › Spielerfotos bzw. Ausnahmetalente) erscheinen in
+// (`playerPhotos`, Editor › Spielerfotos bzw. Starspieler) erscheinen in
 // Zeitung und Newscenter, wenn der Spieler erwähnt wird.
 // -----------------------------------------------------------------------------
 // Zuordnung Datensatz-Eintrag → Spieler-ID im Spielstand:
