@@ -70,7 +70,7 @@ export function YouthTab({ g, refresh }: { g: Game; refresh: () => void }) {
           <table className="dtable rl-players tr3-ptable">
             <thead><tr>
               <th>Pos.</th><th>Name</th><th className="r">Alter</th><th className="r">Stärke</th><th>Talent</th>
-              <th>Art</th><th>Bei den Profis spielberechtigt</th><th className="r">Lernreiz</th><th />
+              <th>Art</th><th title="Bei den Profis spielberechtigt">Spielberechtigt</th><th className="r">Lernreiz</th><th />
             </tr></thead>
             <tbody>
               {called.map((p) => <Row key={p.id} p={p} kind="call" />)}
