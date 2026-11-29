@@ -27,6 +27,7 @@ import { closeSeason, recordTransfer } from '../engine/history';
 import { refreshOwnEstimates } from './potentialKnowledge';
 import { buildProClub } from '../data/generate';
 import { recordSeasonEnd } from './clubRecords';
+import { bindLegacy } from './clubLegacyGame';
 import { archiveSeasonEnd } from './leagueArchive';
 import { closeAmateurLeagues } from './amateurLeagues';
 import { ddrReserveTransition, syncDdrReserves } from './ddrReserves';
@@ -228,6 +229,8 @@ export function startNextSeason(g: Game): void {
   closeAmateurLeagues(g, ownAmateurTable(g));
   // Vereinsauszeichnungen (Bronze/Silber/Gold) für alle Vereine mit vollem Kader.
   honoursSeasonEnd(g, oldSeason);
+  // Strahlkraft (Vereinserbe) aus der ergänzten Historie, gilt ab der neuen Saison (engine/clubLegacy.ts).
+  bindLegacy(g, seasonStartYear(oldSeason) + 1);
   // Managerkarriere: Ansehen, Trainer- und Managerbilanz; Vereinswechsel nur nach dem Abstieg aus der untersten Liga
   const careerSw = careerSeasonStart(g);
 

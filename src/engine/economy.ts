@@ -117,6 +117,19 @@ export function economyScale(year: number): number {
   return revenueBaseline(year) / revenueBaseline(ECONOMY_BASE_YEAR);
 }
 
+/**
+ * Anteil des Startguthabens (1975 ≈ ein Viertel des Jahresumsatzes, generate.ts `makeFinances`),
+ * der in einem späteren Startjahr als flüssiges Geld bleibt. Profivereine halten heute nur
+ * noch ≈ 10–15 % des Umsatzes als Kasse (DFL 24/25: Eigenkapital 2,17 Mrd. € bei 5,1 Mrd. €
+ * Umsatz, Liquidität deutlich darunter); vorher startete ein Erstligist 2025 mit ≈ 60–90 Mio. €.
+ * Schulden einzelner Vereine kommen als Kredite dazu (data/startDebts.ts).
+ */
+export function startCashShare(year: number): number {
+  if (year <= 1980) return 1;
+  if (year >= 2010) return 0.45;
+  return 1 - 0.55 * ((year - 1980) / 30);
+}
+
 /** Währung einer Ära in Deutschland: DM bis 2001, EUR ab 2002 (für Rechnungen; Anzeige über currencyAt). */
 export function currencyForYear(year: number): 'DM' | 'EUR' {
   return year <= LAST_DM_YEAR ? 'DM' : 'EUR';

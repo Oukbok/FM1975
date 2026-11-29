@@ -79,6 +79,8 @@ import { initLegends } from './legendsGame';
 import { startNationalJob } from './national/nationalJob';
 import { migrateContracts2 } from './contractClausesGame';
 import { bindHonours } from './clubHonours';
+import { bindLegacy } from './clubLegacyGame';
+import { applyStartDebts } from './startDebtsGame';
 import { ensureWorldPool } from './worldPool';
 import { fitStartSquads } from './aiForeign';
 import { ensureContinents } from './continents';
@@ -316,6 +318,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   }
   // Erste Scout-Einschätzung: eigener Kader genauer als fremde Spieler.
   for (const p of Object.values(g0.players)) if (!p.isYouth) updateScoutEstimate(p, p.clubId === g0.managedClubId ? 0.4 : 0.2, p.clubId === g0.managedClubId);
+  bindLegacy(g0); // Strahlkraft aus der Historie vor dem Start (zählt anteilig, engine/clubLegacy.ts)
   // Finanzen 2.0: zentrale TV-Verteilung der ersten Saison (Ruf als Leistungsmaß).
   const leagueClubs = Object.values(g0.clubs).filter(isLeagueClub);
   const byRep = [...leagueClubs].sort((a, b) => b.reputation - a.reputation).map((c) => c.id);
@@ -327,6 +330,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   const startTier = levelOfTier(g0.leagues.playerDivision.tier);
   for (const c of leagueClubs) { c.finances.commercialAnnual = commercialAnnualFor(c, startTier, year); c.finances.leagueTier = startTier; }
   allocateTv(leagueClubs, startTier, year, (id) => 1 - byRep.indexOf(id) / Math.max(1, byRep.length - 1));
+  applyStartDebts(g0, year, startISO); // Altschulden wie in der Wirklichkeit (data/startDebts.ts)
   // Volle Jugendmannschaften des eigenen Vereins (game/youthTeams.ts).
   ensureYouthTeams(g0, g0.calendar.currentDate);
   // Stadion in vier Blöcken (game/stadiumGame.ts).

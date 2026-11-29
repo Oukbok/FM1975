@@ -19,7 +19,7 @@ import { buildAutoTactics } from '../engine/lineupAI';
 import { makeInfrastructure, applyFacilityEffects } from '../engine/infrastructure';
 import { generateShirtOffers, generateBandenOffers } from '../engine/finances';
 import { academyStartingCohort, getYouthSalt } from '../engine/youth';
-import { economyScale } from '../engine/economy';
+import { economyScale, startCashShare } from '../engine/economy';
 import { startStarPay } from '../engine/wageModel';
 import { COUNTRY_BY_KEY } from './world/countries';
 import { CT_ORIGIN_BY_KEY } from './world/continents';
@@ -365,7 +365,7 @@ export function generateWorld(managedClubId: string, opts?: { seeds?: ClubSeed[]
     setGenDate(CURRENT_DATE);
   }
   const year = Number(date.slice(0, 4));
-  if (year > 1975) for (const c of Object.values(clubs)) c.finances.balance = Math.round(c.finances.balance * economyScale(year));
+  if (year > 1975) for (const c of Object.values(clubs)) c.finances.balance = Math.round(c.finances.balance * economyScale(year) * startCashShare(year));
   // Große Vereine zahlen ihren Stars von Anfang an mehr (engine/wageModel.ts `startStarPay`, wie im KI-Haushalt).
   for (const c of Object.values(clubs)) {
     for (const id of c.playerIds) { const p = players[id]; if (p) p.contract.weeklyWage = Math.round(p.contract.weeklyWage * startStarPay(p.overall, c.reputation ?? 60)); }
@@ -405,7 +405,7 @@ export function buildProClub(
     // Startguthaben ist nominal: auf das Wirtschaftsniveau des Jahres hochrechnen. Sonst
     // begann ein später aufsteigender oder neu vollsimulierter Verein mit 1975-Beträgen
     // (z. B. 3,6 Mio. DM bei 200 Mio. Jahresumsatz) und rutschte sofort ins Minus.
-    club.finances.balance = Math.round(club.finances.balance * economyScale(Number(currentDate.slice(0, 4))));
+    club.finances.balance = Math.round(club.finances.balance * economyScale(Number(currentDate.slice(0, 4))) * startCashShare(Number(currentDate.slice(0, 4))));
     // Gehaltsniveau unterhalb der 1. Liga deutlich niedriger.
     const wf = Math.max(0.3, Math.min(1, (src.strength - 50) / 25));
     for (const id of club.playerIds) { const p = players[id]; if (p) p.contract.weeklyWage = Math.round(p.contract.weeklyWage * wf); }

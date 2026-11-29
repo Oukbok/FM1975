@@ -24,6 +24,7 @@ import { economyScale, revenueScale, tierScale } from './economy';
 import { hashStr, mulberry32 } from './leagues';
 import { campYear, destinationStatus } from './trainingCamp';
 import { honourFx } from './honourEffects';
+import { legacyFx } from './clubLegacy';
 
 export const SPONSOR_V = 1;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -59,7 +60,8 @@ export function pullExponent(year: number): number {
 export function sponsorPull(c: Club, year: number, mode: SponsorSlotDef['reach']): number {
   const ratio = Math.max(0.1, reachIndex(c, year, mode)) / Math.max(10, reachOf(brandFromReputation(REACH_REF_REP), year, mode));
   const expo = mode === 'regional' ? 1 : pullExponent(year);
-  return clamp(Math.pow(ratio, expo), 0.12, 9);
+  // Strahlkraft (engine/clubLegacy.ts): Jahrzehnte Erfolg ziehen zusätzlich Sponsoren an.
+  return clamp(Math.pow(ratio, expo) * legacyFx(c.id), 0.12, 9);
 }
 
 /** Anteil einer Liga-Ebene am Werbemarkt der 1. Liga (wie tierScale; regional wie das Stadiongeschäft). */

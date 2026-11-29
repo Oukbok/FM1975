@@ -4,6 +4,7 @@
 // =============================================================================
 import { Club, ClubBrand } from '../types';
 import { economyScale, revenueShare } from './economy';
+import { legacyFx } from './clubLegacy';
 
 const revenueShareCommercial = (y: number) => revenueShare('commercial', y);
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -41,7 +42,8 @@ export function brandIndex(b: ClubBrand, year: number): number {
 export function commercialMultiplier(c: Club, year: number): number {
   const b = ensureBrand(c);
   const ratio = brandIndex(b, year) / Math.max(10, brandIndex(brandFromReputation(c.reputation ?? 50), year));
-  return Math.pow(clamp(ratio, 0.6, 1.9), 0.8);
+  // × Strahlkraft aus Jahrzehnten Erfolg (engine/clubLegacy.ts, 1 = Ligamittel).
+  return Math.pow(clamp(ratio, 0.6, 1.9), 0.8) * legacyFx(c.id);
 }
 
 // -----------------------------------------------------------------------------

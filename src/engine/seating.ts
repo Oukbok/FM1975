@@ -29,6 +29,7 @@ import { ROOF_COVER, blockLength, tierCapacity } from './stadiumBlocks';
 import { hospitalityMultiplier } from './grounds';
 import { honourFx } from './honourEffects';
 import { comfortDemandFactor } from './stadiumStandard';
+import { legacyFx } from './clubLegacy';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -223,13 +224,14 @@ export function vipPool(club: Club, k: 'business' | 'loge', year: number): numbe
   if (clubTier(club) >= 100 && year < 1991) return 0; // DDR-Oberliga: keine Logen, keine Business-Plätze
   const rep = clamp(club.reputation ?? 50, 30, 99);
   const size = Math.pow(clamp((rep - 35) / 65, 0, 1), 2.4);
-  const base = k === 'business' ? 100 + 4200 * size : 3 + 115 * size;
+  // Business-Plätze: Spitzenklub ≈ 2.000–2.500, Mittelfeld ≈ 1.000 (vorher 4.200 × Größe – doppelt so viele wie in echten Arenen).
+  const base = k === 'business' ? 100 + 2600 * size : 3 + 115 * size;
   const era = lerpTable(k === 'business' ? BUSINESS_ERA : LOGE_ERA, year);
   const brand = club.brand ? clamp(0.75 + (club.brand.regional + club.brand.national) / 400, 0.8, 1.3) : 1;
   const tier = clubTier(club);
   const tierF = tier <= 1 ? 1 : tier === 2 ? 0.45 : 0.15;
   const success = clamp(0.75 + (club.stadium.averageAttendanceRate ?? 0.5) * 0.55, 0.85, 1.25);
-  return base * era * regionFactor(club, year) * brand * tierF * success * hospitalityMultiplier(club, year);
+  return base * era * regionFactor(club, year) * brand * tierF * success * hospitalityMultiplier(club, year) * legacyFx(club.id);
 }
 
 /** Nachfrage je Kategorie (Personen bzw. Logen) bei den aktuellen Preisen – ohne Kapazitätsgrenze. */
@@ -515,7 +517,7 @@ export function marketCeiling(rep: number): number {
 /** Saisonwechsel: Potenzial wächst mit einem größeren Stadion (bis zur Ruf-Obergrenze), schrumpft über der Grenze. */
 export function seasonDrift(club: Club, year: number): void {
   const s = ensureSeating(club, year);
-  const C = marketCeiling(club.reputation ?? 60);
+  const C = marketCeiling(club.reputation ?? 60) * legacyFx(club.id); // Strahlkraft: größere Fanbasis (engine/clubLegacy.ts)
   const cap = club.stadium.capacity;
   if (cap > s.market && s.market < C) s.market = Math.round(s.market + (Math.min(cap, C) - s.market) * 0.15);
   else if (s.market > C * 1.1) s.market = Math.round(s.market + (C - s.market) * 0.1);

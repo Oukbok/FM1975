@@ -39,6 +39,7 @@ import { honoursSummary, honoursTrack } from './simHonours';
 import { speedNote, speedSeason, speedSummary } from './simSpeed';
 import { gbSummary, gbTrack, seasonAwardsTrack } from './simAwards';
 import { hallSummary, hallTrack } from './simHall';
+import { legacyFx, legacyPoints } from '../src/engine/clubLegacy';
 import { campAfter, campBefore, campInit, campModeFromEnv, campSeasonReport, campSeasonStart, campSummary } from './simCamp';
 
 const seasons = Number(process.argv[2] ?? 3);
@@ -148,6 +149,13 @@ function report(game: Game) {
         const i = h!.income, e = h!.expenses as any, b = c.brand;
         console.log(`   TOP ${c.shortName.padEnd(4)} Umsatz ${M(h!.revenue)} (${cur > 1 ? '€' : 'DM'}) | TV ${M(i.tvMoney)} Spons ${M(i.sponsorship + i.advertising)} Verm ${M(i.commercial ?? 0)} Fanart ${M(i.merchandise)} Präm ${M(i.prizeMoney)} Tick ${M(i.ticketSales)} | Pers ${(h!.wageRatio * 100).toFixed(0)} % Betr ${M(e.operations ?? 0)} Gel ${M((e.facilities ?? 0) + e.trainingFacilities)} Trf ${M(i.transferIncome - e.transferExpense)} | Marke ${Math.round(b?.regional ?? 0)}/${Math.round(b?.national ?? 0)}/${Math.round(b?.international ?? 0)} Ruf ${c.reputation} Deals ${(c.commerce as any)?.deals?.length ?? '-'}`);
       }
+    }
+    {
+      // Strahlkraft (engine/clubLegacy.ts): eigener Verein + stärkste Faktoren der Liga, Umsatz eigener Verein (Vorsaison).
+      const h = my.finances.seasonHistory?.[my.finances.seasonHistory.length - 1];
+      const y0 = Number(game.season.slice(0, 4)); const cur = y0 - 1 > 2001 ? 1.95583 : 1;
+      const lf = lc.map((c) => ({ c, f: legacyFx(c.id) })).sort((a, b) => b.f - a.f).slice(0, 4);
+      console.log(`   LEGACY eigener ${my.shortName} ×${legacyFx(my.id).toFixed(2)} (Erbe ${legacyPoints(my.id).toFixed(0)}) Umsatz ${((h?.revenue ?? 0) / cur / 1e6).toFixed(1)} | Liga ${lf.map((x) => `${x.c.shortName} ×${x.f.toFixed(2)}`).join(' ')}`);
     }
     const ded = lc.filter((c) => c.pointDeduction && c.pointDeduction.season === game.season).map((c) => `${c.shortName} −${c.pointDeduction!.points}${c.finances.ffp?.forcedRelegation === game.season ? ' Zwangsabstieg' : ''}`);
     if (ded.length) console.log(`   Punktabzug: ${ded.join(', ')}`);

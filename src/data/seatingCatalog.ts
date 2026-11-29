@@ -86,18 +86,22 @@ export const WHEELCHAIR_SHARE = 0.01;
 // -----------------------------------------------------------------------------
 // Richtpreise (nominal, DM bzw. EUR × 1,95583) eines Erstligisten mit Ruf 70.
 // business = je Platz und Spiel, loge = je Loge und Spiel (netto nach Catering).
+// Ab 1980 = Durchschnittserlös je Platz inkl. Dauerkarten (Rabatt 20–35 %), nicht der
+// Tageskassenpreis: Vorher lag der Spieltagserlös je Zuschauer ab den 1980ern rund doppelt
+// so hoch wie in der Wirklichkeit (DFL 2024/25: 599 Mio. € Spielerlöse ≈ 43 € je Zuschauer;
+// Messung docs/research/finanzen-startjahre.md).
 // -----------------------------------------------------------------------------
 const E = 1.95583;
 export const PRICE_ANCHORS: { year: number; p: Record<SeatCat, number> }[] = [
   { year: 1975, p: { steh: 5.6, sitz: 10.5, dach: 15, premium: 24, business: 45, loge: 1200, gast: 6.5 } },
-  { year: 1980, p: { steh: 7, sitz: 13, dach: 19, premium: 30, business: 60, loge: 1600, gast: 8.5 } },
-  { year: 1985, p: { steh: 9, sitz: 16, dach: 24, premium: 36, business: 90, loge: 2500, gast: 10 } },
-  { year: 1990, p: { steh: 11, sitz: 20, dach: 30, premium: 45, business: 140, loge: 3500, gast: 13 } },
-  { year: 1995, p: { steh: 14, sitz: 25, dach: 38, premium: 60, business: 220, loge: 5500, gast: 17 } },
-  { year: 2000, p: { steh: 17, sitz: 30, dach: 46, premium: 75, business: 300, loge: 8000, gast: 21 } },
-  { year: 2005, p: { steh: 11 * E, sitz: 20 * E, dach: 30 * E, premium: 50 * E, business: 200 * E, loge: 5000 * E, gast: 14 * E } },
-  { year: 2015, p: { steh: 13 * E, sitz: 26 * E, dach: 40 * E, premium: 70 * E, business: 280 * E, loge: 7500 * E, gast: 17 * E } },
-  { year: 2024, p: { steh: 15 * E, sitz: 30 * E, dach: 50 * E, premium: 90 * E, business: 360 * E, loge: 9000 * E, gast: 20 * E } },
+  { year: 1980, p: { steh: 6.3, sitz: 11.5, dach: 16.5, premium: 26, business: 52, loge: 1400, gast: 7.5 } },
+  { year: 1985, p: { steh: 6.8, sitz: 12, dach: 17, premium: 26, business: 60, loge: 1700, gast: 7.5 } },
+  { year: 1990, p: { steh: 7.5, sitz: 13.5, dach: 19, premium: 29, business: 85, loge: 2300, gast: 8.5 } },
+  { year: 1995, p: { steh: 9, sitz: 16, dach: 23, premium: 36, business: 125, loge: 3300, gast: 10.5 } },
+  { year: 2000, p: { steh: 10.5, sitz: 19, dach: 27, premium: 44, business: 160, loge: 4500, gast: 12.5 } },
+  { year: 2005, p: { steh: 6.5 * E, sitz: 12 * E, dach: 17 * E, premium: 28 * E, business: 105 * E, loge: 2800 * E, gast: 8 * E } },
+  { year: 2015, p: { steh: 8 * E, sitz: 15 * E, dach: 22 * E, premium: 38 * E, business: 145 * E, loge: 4200 * E, gast: 10 * E } },
+  { year: 2024, p: { steh: 9.5 * E, sitz: 18 * E, dach: 26 * E, premium: 46 * E, business: 180 * E, loge: 5200 * E, gast: 12 * E } },
 ];
 
 // -----------------------------------------------------------------------------

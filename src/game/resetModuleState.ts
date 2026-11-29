@@ -37,6 +37,7 @@ import { setCurrencyDate, setHomeCurrency } from '../engine/economy';
 import { resetRegistrationState } from '../engine/registration';
 import { resetPermitFacts } from './workPermitFacts';
 import { resetHonourEffects } from '../engine/honourEffects';
+import { resetLegacy } from '../engine/clubLegacy';
 import { setHarmonyLand } from '../engine/harmony';
 import { resetClubHonoursState } from './clubHonours';
 import { resetLocalClubs } from './youthComps/localClubs';
@@ -76,6 +77,7 @@ export function resetModuleState(): void {
   setHomeCurrency('ger'); setCurrencyDate(null); setDisplayYear(1975); setCompetitionDate(null);
   resetRegistrationState();    // Heimat-Nationalität, Europapokal-Meldelisten, Fakten der Arbeitserlaubnis
   resetPermitFacts();          // Zwischenspeicher der Arbeitserlaubnis (game/workPermitFacts.ts)
+  resetLegacy();               // Strahlkraft-Faktoren (engine/clubLegacy.ts)
   resetHonourEffects();        // Auszeichnungen/Werbung/Stab-Faktor
   setHarmonyLand();            // Harmonie: Landessprache (bindHarmony setzt sie wieder)
   resetClubHonoursState();     // gebundener Spielstand, Spielbeginn

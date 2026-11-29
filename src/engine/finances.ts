@@ -61,9 +61,15 @@ function scalesFor(club: Club, date: string) {
     commercial: comm * commercialMultiplier(club, y),
     // Fanartikel: an Stadionbesucher gekoppelt, wachsen aber mit gut der Hälfte der
     // Vermarktung (1975 kaum vorhanden, ab den 1990ern eine eigene Säule) und der Marke.
-    merch: (1 + (comm - 1) * 0.55) * commercialMultiplier(club, y),
+    merch: (1 + (comm - 1) * MERCH_GROWTH) * commercialMultiplier(club, y),
   };
 }
+
+/**
+ * Anteil am Wachstum der Vermarktung, den Fanartikel mitnehmen (vorher 0,55: Median-Erstligist 2025
+ * ≈ 18 Mio. € statt ≈ 8 Mio. €; DFL 24/25: 285 Mio. € Merchandising der 18 Bundesligisten).
+ */
+export const MERCH_GROWTH = 0.4;
 
 /** Fanartikel-Potenzial (nominal, Richtpreis) eines Heimspiels mit X Besuchern – wie die Pauschale. */
 export function merchPotential(club: Club, attendance: number, date: string): number {
