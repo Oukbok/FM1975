@@ -112,8 +112,13 @@ export function ensureRoles(g: Game, today = g.calendar.currentDate): void {
 
 /** Migration beim Laden (idempotent). */
 export function migrateRoles(g: Game): void {
+  dropForeignRoles(g);
   ensureRoles(g);
-  for (const p of Object.values(g.players)) if (p.role && p.clubId !== g.managedClubId) delete p.role;
+}
+
+/** Rollen gibt es nur im eigenen Profikader: Abgänge (Verkauf, Leihe, Jugend) verlieren sie. */
+function dropForeignRoles(g: Game): void {
+  for (const p of Object.values(g.players)) if (p.role && (p.clubId !== g.managedClubId || p.isYouth)) delete p.role;
 }
 
 // -----------------------------------------------------------------------------
@@ -123,6 +128,7 @@ export function migrateRoles(g: Game): void {
 export function rolesDaily(g: Game, today: string): void {
   const club = g.clubs[g.managedClubId];
   if (!club) return;
+  dropForeignRoles(g);
   ensureRoles(g, today);
   const squad = squadOf(g, club);
   // Saisonwechsel: neue Messung; zugeteilte Rollen nach der neuen Lage.
