@@ -1,4 +1,5 @@
 import { leagueName } from '../data/leagueNames';
+import { returnAllYouthCalls } from './youthCall';
 import { retireLibero } from './liberoEra';
 import { rescueLegends } from './legendsGame';
 import { careerSeasonStart, careerSeasonSwitchFinish } from './careerGame';
@@ -137,6 +138,8 @@ export function startNextSeason(g: Game): void {
   bindGameIds(g); // IDs aus diesem Spielstand (engine/idSeq.ts)
   // Abstieg aus der untersten Liga: Spielende (kein Saisonwechsel) bzw. Vereinswechsel vormerken (game/relegationGame.ts).
   if (relegationSeasonEnd(g)) return;
+  // Jugendspieler bei den Profis gehen vor Aufrücken/Jahrgang zurück in die Jugend (game/youthCall.ts).
+  returnAllYouthCalls(g);
   // Harmonie: der Meister der eigenen Liga feiert – der Erfolg schweißt zusammen (game/harmonyGame.ts).
   { const champ = g.table?.rows?.find((r) => r.position === 1)?.clubId; if (champ) harmonySeasonEnd(g, [champ]); }
   // Trainer des Jahres + Elf der Saison (eigene Liga): Endtabelle/Pokale stehen, KI-Trainer noch im Amt.

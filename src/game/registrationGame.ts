@@ -123,7 +123,8 @@ export function checkEuroList(g: Game, ids: string[]): EuroCheck {
 export function suggestEuroList(g: Game): string[] {
   const c = g.clubs[g.managedClubId];
   const r = euroRulesFor(seasonYear(g));
-  const sq = squadOf(g, c).sort((a, b) => b.overall - a.overall);
+  // Abgestellte Jugendspieler (game/youthCall.ts) nie in der Vorauswahl – ab 2006 ggf. über die B-Liste.
+  const sq = squadOf(g, c).filter((p) => !p.youthCall).sort((a, b) => b.overall - a.overall);
   if (r.listMax == null) return sq.map((p) => p.id);
   const [needAssoc, needClub] = r.homegrown ?? [0, 0];
   const pick: Player[] = [];

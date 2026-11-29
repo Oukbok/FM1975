@@ -38,6 +38,12 @@ function squadByClass(g: Game, club: Club): Record<YouthAgeClass, Player[]> {
     const c = p ? youthAgeClass(p.age) : null;
     if (p && c) out[c].push(p);
   }
+  // Gerade bei den Profis (game/youthCall.ts): der Platz in der Mannschaft bleibt frei.
+  for (const id of club.playerIds) {
+    const p = g.players[id];
+    const c = p?.youthCall ? youthAgeClass(p.age) : null;
+    if (p && c) out[c].push(p);
+  }
   return out;
 }
 

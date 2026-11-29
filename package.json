@@ -34,6 +34,7 @@
     "test:kits": "node scripts/run-ts.mjs tests/kits-test.ts",
     "test:scouting": "node scripts/run-ts.mjs tests/scouting-test.ts",
     "test:youth": "node scripts/run-ts.mjs tests/youth-test.ts",
+    "test:youthcall": "node scripts/run-ts.mjs tests/youthcall-test.ts",
     "test:stadium": "node scripts/run-ts.mjs tests/stadium-test.ts",
     "test:ai": "node scripts/run-ts.mjs tests/ai-test.ts",
     "test:career": "node scripts/run-ts.mjs tests/career-test.ts",

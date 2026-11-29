@@ -95,6 +95,7 @@ import { refreshOwnEstimates } from './potentialKnowledge';
 import type { DayUi } from './dayUi';
 import { processDayEvents, ratingPreview } from './dayEvents';
 import { youthIntakeDaily } from './dayYouthIntake';
+import { youthCallDaily, youthCallWeekly } from './youthCall';
 import { finishActivities, monthlyFinanceClose } from './dayFinance';
 import { setCompetitionDate } from '../data/competitions/overrides';
 
@@ -148,6 +149,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   setEraYear(yearOf(today));
   // Terminwart: Platzbegehung für morgen, Wochenend-Verlegungen (game/fixtureWatch.ts).
   fixtureWatchDaily(g, today);
+  youthCallDaily(g, today); // Jugendspieler bei den Profis: Ablauf vor dem nächsten Spiel (game/youthCall.ts)
   if (ui.onOwnMatchDue) {
     const due = findOwnMatchDue(g);
     if (due && !isPrepared(due)) { ui.onOwnMatchDue(due); return false; }
@@ -342,6 +344,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
         developYouthWeekly(club, g.youthPlayers);
       }
     }
+    youthCallWeekly(g, myScoutBonus); // abgestellte Jugendspieler: Jugendentwicklung + Zuschlag bei den Profis
   }
 
   // -------------------------------------------------------------------------

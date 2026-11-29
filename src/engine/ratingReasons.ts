@@ -5,7 +5,7 @@
 // Schlüssel: alter, abbau, langlebig, training, anlagen, trainer, praxis,
 // charakter, umfeld, moral, potenzial, epoche, reife, reifegrad, weltklasse,
 // abbau_bremse, abbau_spitze, spezial:<fach>, fokus:<schwerpunkt>, plan,
-// foerder, individuell, lager, lager_disziplin, halle, mentor, fleiss, juwel,
+// foerder, individuell, lager, lager_disziplin, halle, profi_einsatz (game/youthCall.ts), mentor, fleiss, juwel,
 // durchbruch, spaetzuender, knick, trainerdecke, trainerniveau, trainer_schub,
 // trainer_unter, abbau_trainer (engine/coaching.ts); dazu start (Übertrag) und Hinweise note_*.
 // =============================================================================
@@ -67,6 +67,7 @@ export function reasonText(k: string, v: number, p: Pick<Player, 'age'>, log?: D
     case 'lager': return 'Trainingslager';
     case 'lager_disziplin': return 'Disziplinprobleme im Trainingslager';
     case 'halle': return 'Spielpraxis beim Hallenturnier';
+    case 'profi_einsatz': return up ? 'Einsätze bei den Profis schon als Jugendspieler' : 'bei den Profis als Jugendspieler überfordert';
     case 'mentor': return 'Extraschichten mit einem Routinier';
     case 'fleiss': return 'Trainingsfleiß: Extraschichten';
     case 'juwel': return 'der Knoten ist geplatzt';

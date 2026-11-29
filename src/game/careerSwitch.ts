@@ -13,6 +13,7 @@
 // Fanartikel/Budget werden für ihn eingerichtet. Offene Entscheidungen des alten
 // Vereins verfallen. Alles idempotent und ohne neue Spielstand-Version.
 // =============================================================================
+import { returnAllYouthCalls } from './youthCall';
 import { Club } from '../types';
 import { autoFillLineup } from '../engine/lineupAI';
 import { makeMessage, pushMessage } from '../engine/messages';
@@ -47,6 +48,7 @@ export function detachFromClub(g: Game, date: string, reason: 'wechsel' | 'entla
   const oldId = g.managedClubId;
   const old = g.clubs[oldId];
   ensureCareer(g);
+  returnAllYouthCalls(g); // abgestellte Jugendspieler zurück in die Jugend des alten Vereins (game/youthCall.ts)
   const st = currentStint(g);
   st.rec = stintRecord(g, st);
   st.rec.upTo = undefined;

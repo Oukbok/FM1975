@@ -456,6 +456,17 @@ export function promoteYouth(
   /** Datum des Hochziehens (für „Eigengewächs“, game/clubHonours.ts). */
   date?: string,
 ): PromoteResult {
+  // Gerade bei den Profis abgestellt (game/youthCall.ts): erst zurück in den Jugend-Topf.
+  const called = players[playerId];
+  if (called?.youthCall && club.playerIds.includes(playerId)) {
+    club.playerIds = club.playerIds.filter((x) => x !== playerId);
+    if (called.youthCall.nr0 != null) called.shirtNumber = called.youthCall.nr0;
+    if (called.youthCall.age0 != null) called.age = called.youthCall.age0;
+    called.youthCall = undefined;
+    delete players[playerId];
+    youthPlayers[playerId] = called;
+    if (!club.youthPlayerIds.includes(playerId)) club.youthPlayerIds.push(playerId);
+  }
   const idx = club.youthPlayerIds.indexOf(playerId);
   if (idx < 0) return { ok: false, reason: 'Talent nicht in der Jugend gefunden' };
   if (club.playerIds.length >= maxSquad) {

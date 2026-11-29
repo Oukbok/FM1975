@@ -668,6 +668,8 @@ export interface Player {
   youthJoined?: string;
   /** Hochgezogen in den Profikader (ISO). */
   youthPromoted?: string;
+  /** Zeitweise bei den Profis („Verfügbar machen“, game/youthCall.ts); fehlt = nicht abgestellt. */
+  youthCall?: import('../game/youthCall').YouthCall;
   /**
    * Scouting-Einschätzung des Potenzials als Sterne-RANGE (Minimum).
    * Solange der Spieler jung/unerfahren ist, liefert das Scouting nur einen

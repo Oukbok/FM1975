@@ -431,7 +431,9 @@ export function applyDailyTraining(
     const pFactor = potentialFactor(p);
 
     // --- Entwicklungs-Akkumulator füllen ---
-    for (let i = 0; i < slots.length; i++) {
+    // Abgestellte Jugendspieler (game/youthCall.ts) lernen über die Jugendentwicklung mit Zuschlag –
+    // ihr Akkumulator wird dort in Attribute umgesetzt, das Profitraining würde ihn doppelt füllen.
+    for (let i = 0; i < slots.length && !p.youthCall; i++) {
       const block = slots[i];
       if (!block) continue;
       const learn = INTENSITY_LEARN[block.intensity];
