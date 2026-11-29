@@ -11,7 +11,7 @@
 //   mit der alten Kurve (`REF_SQUAD`): Die Spitze verdient mehr, die Breite weniger,
 //   die Gehaltssumme der Liga (und damit die Finanzen) bleibt gleich.
 // • Ruhm `fameFactor`: aktive Nationalspieler und Turnier-Schub verdienen bis zu
-//   ≈ 25 % mehr (Vermarktung, Bildrechte – ab 2005 voll, 1975 zu 40 %).
+//   15 % mehr (Vermarktung, Bildrechte – ab 2005 voll, 1975 zu 40 %).
 // • `marketWage(p, jahr)` = Kurve × Ruhm; Liga-Ebene und Vereinskraft kommen beim
 //   Käufer dazu (clubWageLevel, Haushalt der KI, Reiz des Vereins).
 // • KI-Haushalt `allocateAiWages`: der Personalrahmen (Umsatz × Quote) wird nach
@@ -81,15 +81,15 @@ export function wageForOverall(overall: number, year: number): number {
   return Math.max(80, Math.round(1400 * shape(overall, d) * wageNorm(d)));
 }
 
-/** Ruhm: aktive Nationalspieler und Turnier-Schub (Bildrechte, Vermarktung) – bis ≈ +25 %. */
+/** Ruhm: aktive Nationalspieler und Turnier-Schub (Bildrechte, Vermarktung) – bis + 15 %. */
 export function fameFactor(p: Pick<Player, 'intl'>, year: number): number {
   const I = p.intl;
   if (!I) return 1;
   const era = 0.4 + 0.6 * clamp((year - 1975) / 30, 0, 1);
   const active = I.last && year - parseInt(I.last, 10) <= 2;
-  const caps = active ? Math.min(0.18, I.caps * 0.004) : 0;
-  const boost = I.boost ? 0.5 * I.boost.v * Math.max(0, 1 - (year - I.boost.year) / 2.5) : 0;
-  return 1 + era * Math.min(0.25, caps + boost);
+  const caps = active ? Math.min(0.12, I.caps * 0.003) : 0;
+  const boost = I.boost ? 0.4 * I.boost.v * Math.max(0, 1 - (year - I.boost.year) / 2.5) : 0;
+  return 1 + era * Math.min(0.15, caps + boost);
 }
 
 /** Marktübliches Wochengehalt (1975-Basis) eines Spielers: Stärke + Ruhm, Epoche. */
@@ -116,7 +116,7 @@ export const AI_WAGE_HEADROOM = 0.06;
 export const STAR_FLOOR = 0.8;
 
 /** Höchstgehalt eines Stars als Vielfaches seines Marktgehalts (auch beim reichsten Verein). */
-export const STAR_CAP = 1.5;
+export const STAR_CAP = 1.4;
 
 /**
  * Obergrenze je Spieler als Vielfaches des Marktgehalts: Breite bis `capFactor` (reiche Vereine zahlen

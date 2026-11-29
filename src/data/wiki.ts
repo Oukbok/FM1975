@@ -2292,7 +2292,7 @@ Intern rechnet das Spiel durchgehend in nominalen D-Mark; nur die Anzeige wird u
 1975/76 setzt ein Verein der 1. Liga im Mittel rund **4,5 Mio. DM** um: etwa 70 % Eintritt (Ø 23.000 Zuschauer × 8 DM), dazu Catering,
 Trikot- und Bandenwerbung, ein kleiner TV-Anteil (das öffentlich-rechtliche Fernsehen zahlte 4,8 Mio. DM für die ganze Liga), Programmhefte und Mitgliedsbeiträge.
 Kleine Vereine kommen auf knapp 2–3 Mio., große Zuschauermagneten auf 7–9 Mio. DM. Ein Stammspieler verdient rund 75.000 DM im Jahr,
-ein Star 200.000–250.000 DM. Ablösen folgen der echten Rekordkurve: 1975 ist ein Spitzenspieler für 0,5–1,5 Mio. DM eine Investition
+ein Star 250.000–350.000 DM (heute: Stammspieler einige Mio. €, Stars 20–30 Mio. € und mehr – die Spitze wächst viel schneller als die Breite). Ablösen folgen der echten Rekordkurve: 1975 ist ein Spitzenspieler für 0,5–1,5 Mio. DM eine Investition
 von einem Viertel des Jahresumsatzes. Bis heute wächst ein mittlerer Verein der 1. Liga auf rund 200 Mio. € (TV-Explosion ab 1988/1992/2000,
 Vermarktung ab den 2000ern), die Spitze auf ein Vielfaches davon.
 
@@ -2368,11 +2368,11 @@ Spielerverkäufe fließen über die Transfer-Engine ein (Ablösesumme als Einnah
 ### Spielergehälter
 \`Summe der Wochengehälter des Kaders × 4,33\` (Wochen je Monat).
 Die Wochengehälter der Spieler richten sich nach dem **Marktgehalt**. Bis Stärke 72 verdoppelt es sich alle 11 Stärkepunkte, darüber wird die Spitze mit den Jahrzehnten immer steiler: 1975 verdoppelt es sich alle 9,5 Punkte, 1995 alle 7,2, 2025 alle 5,6 Punkte (Bosman, TV-Geld, Weltstars). Ein typischer Erstliga-Kader kostet insgesamt so viel wie früher – die Stars verdienen mehr, die Ergänzungsspieler weniger.
-Richtwerte bei einem durchschnittlichen Erstligisten: 1975 Stärke 72 ≈ 69.000 DM im Jahr, 90 ≈ 256.000 DM; 1990 Stärke 90 ≈ 1,3 Mio. DM; 2010 Stärke 90 ≈ 6 Mio. €; 2025 Stärke 72 ≈ 2,7 Mio. €, 85 ≈ 13,5 Mio. €, 90 ≈ 25 Mio. €. Aktive Nationalspieler verdienen bis zu 25 % mehr (Vermarktung), große Vereine zahlen mehr, unterklassige weniger.
+Richtwerte bei einem durchschnittlichen Erstligisten: 1975 Stärke 72 ≈ 69.000 DM im Jahr, 90 ≈ 256.000 DM; 1990 Stärke 90 ≈ 1,3 Mio. DM; 2010 Stärke 90 ≈ 6 Mio. €; 2025 Stärke 72 ≈ 2,7 Mio. €, 85 ≈ 13,5 Mio. €, 90 ≈ 25 Mio. €. Aktive Nationalspieler verdienen bis zu 15 % mehr (Vermarktung), große Vereine zahlen mehr, unterklassige weniger.
 Verlängerungen verhandelst du selbst (siehe Artikel **Verträge, Bosman & Kabine**). KI-Vereine verlängern meist automatisch: Laufzeit nach Alter, neues Gehalt = Mittel aus altem Gehalt und Marktgehalt.
 
 ### Gehaltsrahmen der KI-Vereine
-Jeder KI-Verein plant zum Saisonstart einen **Gehaltsrahmen** aus seinem Umsatz. Stars bekommen mindestens 80 % ihres Marktgehalts, auch beim reichsten Verein höchstens das Anderthalbfache; ein Teil des Rahmens bleibt für Zugänge frei. Einen Spieler holt die KI nur, wenn sein Gehalt in den Rahmen passt; sprengen die Gehälter den Rahmen, gibt der Verein seinen teuersten Spieler ab. Eine feste Grenze für Stars gibt es nicht: Reiche Vereine können sich mehrere leisten – wer Stars abgibt, hat danach Geld für neue.
+Jeder KI-Verein plant zum Saisonstart einen **Gehaltsrahmen** aus seinem Umsatz. Stars bekommen mindestens 80 % ihres Marktgehalts, auch beim reichsten Verein höchstens das 1,4-Fache; ein Teil des Rahmens bleibt für Zugänge frei. Einen Spieler holt die KI nur, wenn sein Gehalt in den Rahmen passt; sprengen die Gehälter den Rahmen, gibt der Verein seinen teuersten Spieler ab. Eine feste Grenze für Stars gibt es nicht: Reiche Vereine können sich mehrere leisten – wer Stars abgibt, hat danach Geld für neue.
 
 ### Auflauf- und Siegprämien
 Je Sieg zahlt der Verein der Mannschaft gut ein halbes Wochengehalt des Kaders (\`× 0,55\`), je Remis ein Fünftel. Über eine Saison sind das rund 15–20 % der Grundgehälter (Recherche).

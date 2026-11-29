@@ -77,7 +77,8 @@ export function contractDemand(p: Player, club: Club, squad: Player[], today: st
   const ambition = pe.ehrgeiz ?? d.ambition ?? 50;
 
   let f = 1;
-  f *= 1 + clamp(rel / 25, -0.12, 0.3);          // Stellenwert im Kader
+  // Stellenwert im Kader (Spitzenspieler: Aufschlag bis 20 % – die steile Spitze steckt schon im Marktgehalt, engine/wageModel.ts)
+  f *= 1 + clamp(rel / 30, -0.12, 0.2);
   if (p.age >= 31) f *= 0.9;                      // Routiniers nehmen weniger
   if (p.age <= 21) f *= 0.92;                     // Talente wollen vor allem spielen
   f *= sat < 40 ? 1.18 : sat > 75 ? 0.96 : 1;     // Zufriedenheit
