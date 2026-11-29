@@ -420,3 +420,86 @@ einzelne Tage können abweichen; für das Spiel zählt vor allem das Jahr).
 | diabate | Moussa Diaby | Moustapha Diabaté | 1999-07-07 | FRA | RA | 3 |
 | de-ligtenberg | Matthijs de Ligt | Mats de Ligtenberg | 1999-08-12 | NED | IV | 3,5 |
 | felisberto | João Félix | Jorge Filipe Felisberto | 1999-11-10 | POR | HS | 3,5 |
+
+## Jahrgänge 2000–2008
+
+| ID | Vorbild | Name im Spiel | Geburt | Land | Pos | Sterne |
+|---|---|---|---|---|---|---|
+| mac-allenby | Alexis Mac Allister | Alejandro Mac Allenby | 1998-12-24 | ARG | ZM | 3,5 |
+| riceworth | Declan Rice | Dylan Riceworth | 1999-01-14 | ENG | DM | 3,5 |
+| bastonelli | Alessandro Bastoni | Alessio Bastonelli | 1999-04-13 | ITA | IV | 3,5 |
+| tchoumbou | Aurélien Tchouaméni | Adrien Tchoumbou | 2000-01-27 | FRA | DM | 3,5 |
+| vlasenovic | Dušan Vlahović | Dragan Vlasenović | 2000-01-28 | SRB | MS | 3,5 |
+| sanchoway | Jadon Sancho | Jordon Sanchoway | 2000-03-25 | ENG | RA | 3,5 |
+| kulusovac | Dejan Kulusevski | Damir Kulusovac | 2000-04-25 | SWE | RA | 3 |
+| tonaletti | Sandro Tonali | Simone Tonaletti | 2000-05-08 | ITA | DM | 3,5 |
+| fodgeley | Phil Foden | Philip Fodgeley | 2000-05-28 | ENG | OM | 4 |
+| kudjoe | Mohammed Kudus | Mustapha Kudjoe | 2000-08-02 | GHA | OM | 3,5 |
+| szobotkai | Dominik Szoboszlai | Dániel Szobotkai | 2000-10-25 | HUN | OM | 3,5 |
+| daviault | Alphonso Davies | Alfonso Daviault | 2000-11-02 | CAN | LV | 3,5 |
+| mudrenko | Mykhailo Mudryk | Mykola Mudrenko | 2001-01-05 | UKR | LA | 3 |
+| goesinho | Rodrygo Goes | Rodriguinho Goesinho | 2001-01-09 | BRA | RA | 3,5 |
+| fernandino | Enzo Fernández | Elías Fernándino | 2001-01-17 | ARG | ZM | 3,5 |
+| kvaratsava | Khvicha Kvaratskhelia | Kakha Kvaratsava | 2001-02-12 | GEO | LA | 4 |
+| leeson | Lee Kang-in | Kang-min Leeson | 2001-02-19 | KOR | OM | 3 |
+| salinguet | William Saliba | Wilfried Salinguet | 2001-03-24 | FRA | IV | 3,5 |
+| kubotani | Takefusa Kubo | Takehiro Kubotani | 2001-06-04 | JPN | RA | 3 |
+| ramosinho | Gonçalo Ramos | Gustavo Ramosinho | 2001-06-20 | POR | MS | 3 |
+| sakaria | Bukayo Saka | Bukola Sakaria | 2001-09-05 | ENG | RA | 4 |
+| caicedonia | Moisés Caicedo | Marcos Caicedonia | 2001-11-02 | ECU | DM | 3,5 |
+| olisante | Michael Olise | Mathis Olisanté | 2001-12-12 | FRA | RA | 3,5 |
+| adebimpe | Karim Adeyemi | Kemal Adebimpe | 2002-01-18 | GER | LA | 3 |
+| palmerston | Cole Palmer | Colin Palmerston | 2002-05-06 | ENG | OM | 4 |
+| gravenbeek | Ryan Gravenberch | Rayen Gravenbeek | 2002-05-16 | NED | ZM | 3 |
+| dokoumbe | Jérémy Doku | Jérôme Dokoumbé | 2002-05-27 | BEL | LA | 3,5 |
+| mendoncal | Nuno Mendes | Nelson Mendonçal | 2002-06-19 | POR | LV | 3,5 |
+| ekambite | Hugo Ekitiké | Hubert Ekambité | 2002-06-20 | FRA | MS | 3 |
+| williamsonoba | Nico Williams | Nicolás Williamson-Oba | 2002-07-12 | ESP | LA | 3,5 |
+| barcelon | Bradley Barcola | Brandon Barcelon | 2002-09-02 | FRA | LA | 3 |
+| fatoume | Ansu Fati | Anssumane Fatoumé | 2002-10-31 | ESP | LA | 3,5 |
+| kamabenga | Eduardo Camavinga | Edmond Kamabenga | 2002-11-10 | FRA | ZM | 3,5 |
+| garzon | Pedri González | Pedrito Garzón | 2002-11-25 | ESP | ZM | 4 |
+| hjmark | Rasmus Højlund | Rune Højmark | 2003-02-04 | DEN | MS | 3 |
+| simonetti-xan | Xavi Simons | Xander Simonetti | 2003-04-21 | NED | OM | 3,5 |
+| seskovic | Benjamin Šeško | Bostjan Šeškovič | 2003-05-31 | SVN | MS | 3,5 |
+| cherkaoui | Rayan Cherki | Rachid Cherkaoui | 2003-08-17 | FRA | OM | 3,5 |
+| baldeiro | Alejandro Balde | Andrés Baldeiro | 2003-10-18 | ESP | LV | 3 |
+| scalvetti | Giorgio Scalvini | Giacomo Scalvetti | 2003-12-11 | ITA | IV | 3 |
+| duranguez | Jhon Durán | Jhonny Duranguez | 2003-12-13 | COL | MS | 3 |
+| morenilla | Sávio Moreira | Savinio Morenilla | 2004-04-10 | BRA | RA | 3,5 |
+| pavlovski | Aleksandar Pavlović | Aleksej Pavlovski | 2004-05-03 | GER | DM | 3 |
+| el-khanbouri | Bilal El Khannouss | Bachir El Khanbouri | 2004-05-10 | MAR | OM | 3 |
+| garnelo | Alejandro Garnacho | Agustín Garnelo | 2004-07-01 | ARG | LA | 3,5 |
+| gavirondo | Pablo Gavi | Pablito Gavirondo | 2004-08-05 | ESP | ZM | 3,5 |
+| pazzini | Nico Paz | Nicanor Pazzini | 2004-09-08 | ARG | OM | 3 |
+| mokoena | Youssoufa Moukoko | Youssef Mokoena | 2004-11-20 | GER | MS | 3 |
+| lewisham | Rico Lewis | Ricky Lewisham | 2004-11-21 | ENG | RV | 3 |
+| vermeulens | Arthur Vermeeren | Aurel Vermeulens | 2005-02-07 | BEL | ZM | 3 |
+| guloren | Arda Güler | Arif Gülören | 2005-02-25 | TUR | OM | 3,5 |
+| roquinho | Vitor Roque | Victorino Roquinho | 2005-02-28 | BRA | MS | 3 |
+| huijbregts | Dean Huijsen | Diederik Huijbregts | 2005-04-14 | ESP | IV | 3,5 |
+| nusavik | Antonio Nusa | Anders Nusavik | 2005-04-17 | NOR | LA | 3 |
+| mainwaring | Kobbie Mainoo | Kofi Mainwaring | 2005-04-19 | ENG | ZM | 3 |
+| telbanou | Mathys Tel | Mattéo Telbanou | 2005-04-27 | FRA | MS | 3 |
+| yldrml | Kenan Yıldız | Kerem Yıldırımlı | 2005-05-04 | TUR | LA | 3,5 |
+| doukoure | Désiré Doué | Didier Doukouré | 2005-06-03 | FRA | OM | 3,5 |
+| yorobessa | Leny Yoro | Lucas Yorobessa | 2005-11-13 | FRA | IV | 3,5 |
+| wannerich | Paul Wanner | Pius Wannerich | 2005-12-23 | GER | OM | 2,5 |
+| echevarrieta | Claudio Echeverri | Camilo Echevarrieta | 2006-01-02 | ARG | OM | 3 |
+| hattink | Jorrel Hato | Jordy Hattink | 2006-03-07 | NED | LV | 3 |
+| zaireebongo | Warren Zaïre-Emery | Wesley Zaïre-Ebongo | 2006-03-08 | FRA | ZM | 3,5 |
+| grayling | Archie Gray | Albie Grayling | 2006-03-12 | ENG | ZM | 2,5 |
+| mileson | Lewis Miley | Louis Mileson | 2006-05-01 | ENG | ZM | 2,5 |
+| ouedragobah | Assan Ouédraogo | Ahmed Ouédrago-Bah | 2006-05-09 | GER | ZM | 2,5 |
+| felipao | Endrick Sousa | Endrigo Felipão | 2006-07-21 | BRA | MS | 3,5 |
+| cubarsell | Pau Cubarsí | Pol Cubarsell | 2007-01-22 | ESP | IV | 3,5 |
+| vusnjevic | Luka Vušković | Lovro Vušnjević | 2007-02-17 | CRO | IV | 3 |
+| nwankwere | Ethan Nwaneri | Elliot Nwankwere | 2007-03-21 | ENG | OM | 3 |
+| willianomelo | Estêvão Willian | Estevinho Williano-Melo | 2007-04-24 | BRA | RA | 3,5 |
+| quendanha | Geovany Quenda | Giovani Quendanha | 2007-04-30 | POR | RA | 3 |
+| paezquez | Kendry Páez | Kevin Paézquez | 2007-05-04 | ECU | OM | 3 |
+| moorcroft | Mikey Moore | Micah Moorcroft | 2007-08-12 | ENG | LA | 2,5 |
+| mastrantonio | Franco Mastantuono | Fausto Mastrantonio | 2007-08-14 | ARG | OM | 3,5 |
+| bouaddane | Ayyoub Bouaddi | Anouar Bouaddane | 2007-10-02 | FRA | DM | 3 |
+| karlsberger | Lennart Karl | Lenny Karlsberger | 2008-02-22 | GER | OM | 3 |
+| ngumbo | Rio Ngumoha | Riley Ngumbo | 2008-08-29 | ENG | LA | 2,5 |

@@ -38,7 +38,7 @@ const opts = (legends?: boolean, extra: object = {}) => ({ managedClubId: 'fra',
 // Liste: ältere 152 + Jahrgangslisten (Wunsch Pascal 11/2026: ~10 je Geburtsjahrgang ab 1955).
 const N = BUILTIN_LEGENDS.length;
 /** Geburtsjahrgänge, die bereits vollständig erfasst sind (mindestens COVER_MIN Einträge). */
-const COVER: [number, number] = [1955, 1999];
+const COVER: [number, number] = [1955, 2007];
 const COVER_MIN = 7;
 
 // --- 1) Liste & Namen ---------------------------------------------------------
