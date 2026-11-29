@@ -20,8 +20,10 @@
 //        31–50: 75 %), unter 21 Jahren Bezugszeitraum 12 Monate; sonst Exceptions Panel wie oben.
 //  gbe21 ab 2021/22 (Brexit, auch EU-Bürger): FA-Punktesystem Tabellen 1–6 (Länderspiele,
 //        Ligaminuten, Europapokal-Minuten, Abschlussplatz, Europapokal-Fortschritt, Ligaband);
-//        Auto-Pass über die Länderspiele, ≥ 15 Punkte Erlaubnis, 10–14 Exceptions Panel;
-//        ab 2023/24 ESC-Plätze (Elite Significant Contribution) für Spieler unter 15 Punkten.
+//        Auto-Pass über die Länderspiele, ≥ 15 Punkte Erlaubnis, 10–14 Exceptions Panel nur noch im
+//        Sommerfenster 2021 („will not be available after the summer 2021 transfer window“, FA-Kriterien
+//        Sommer 2021, Abs. 24/45), danach ohne Ausnahme; ab 2023/24 ESC-Plätze (Elite Significant
+//        Contribution) für Spieler unter 15 Punkten. Tabellen 1–6 geprüft gegen die FA-Fassung 2021/22.
 //  sfa21 Schottland ab 2021/22: gleiche Tabellen, Auto-Pass 30/30/60/70 %, Panel für alle
 //        unter 15 Punkten (die SFA behielt ihr Ermessens-Panel).
 //  wageNL/wageBE  Niederlande/Belgien: Mindestgehalt für Spieler ohne EU-Pass (NL 150 % des
@@ -230,12 +232,13 @@ export function decidePermit(rule: PermitRule, f: PermitFacts, year: number): Pe
     case 'sfa21': {
       const scot = rule === 'sfa21';
       const gp = gbePoints(f, scot);
-      const lines = [...gp.lines.map((l) => `· ${l}`), `Summe ${gp.pts} Punkte (15 = Erlaubnis${scot ? ', darunter Ermessens-Panel' : ', 10–14 Exceptions Panel'})`];
+      const lines = [...gp.lines.map((l) => `· ${l}`), `Summe ${gp.pts} Punkte (15 = Erlaubnis${scot ? ', darunter Ermessens-Panel' : year <= 2021 ? ', 10–14 Exceptions Panel' : ', keine Ausnahmeprüfung mehr'})`];
       if (f.est) lines.push('Länderspiele teilweise geschätzt.');
       if (gp.auto) return res(true, 'auto', `${intlTxt(f)}, ${rankTxt(f)} – Erlaubnis`, ['Automatisch über die Länderspiele.', ...lines], gp.pts);
       if (gp.pts >= 15) return res(true, 'points', `Punkte ${gp.pts} – Erlaubnis`, lines, gp.pts);
       const panelOk = scot ? gp.pts >= 10 || (gp.pts >= 6 && f.feePct >= 0.75) : (gp.pts >= 12 && f.feePct >= 0.5) || (gp.pts >= 10 && f.feePct >= 0.75);
-      if ((scot || gp.pts >= 10) && panelOk) return res(true, 'panel', `Punkte ${gp.pts} – Panel: Erlaubnis`, [...lines, 'Panel: besondere Umstände anerkannt (vereinfacht: Marktwert hoch genug).'], gp.pts);
+      // England: Exceptions Panel nur bis zum Sommerfenster 2021 (danach abgeschafft, ab 2023 ESC).
+      if ((scot || (gp.pts >= 10 && year <= 2021)) && panelOk) return res(true, 'panel', `Punkte ${gp.pts} – Panel: Erlaubnis`, [...lines, 'Panel: besondere Umstände anerkannt (vereinfacht: Marktwert hoch genug).'], gp.pts);
       if (!scot && year >= 2023 && escEligible(f)) {
         if (f.escUsed < f.escMax) return res(true, 'esc', `Punkte ${gp.pts} – ESC-Platz (${f.escMax - f.escUsed} von ${f.escMax} frei) – Erlaubnis`, [...lines, `ESC-Platz (Elite Significant Contribution): ${f.escUsed} von ${f.escMax} belegt.`], gp.pts);
         lines.push(`Alle ${f.escMax} ESC-Plätze belegt.`);
@@ -258,7 +261,7 @@ export function permitRuleText(rule: PermitRule | undefined): string {
   switch (rule) {
     case 'uk99': return 'Arbeitserlaubnis: mindestens 75 % der Pflichtländerspiele der letzten zwei Jahre, Land unter den Top 70 der Weltrangliste (im Spiel Platz 54); sonst Panel nach Ablöse, Gehalt und Klasse.';
     case 'fa15': return 'Arbeitserlaubnis (FA 2015): Anteil der Pflichtländerspiele je nach Weltranglistenplatz – Top 10: 30 %, bis 20: 45 %, bis 30: 60 %, bis 50: 75 % (unter 21 Jahren zwölf Monate); sonst Exceptions Panel (ab 4 Punkten).';
-    case 'gbe21': return 'Arbeitserlaubnis nach Punkten (FA): Länderspiele, Ligaminuten, Europapokal, Abschlussplatz und Ligaband des abgebenden Vereins – 15 Punkte = Erlaubnis, 10–14 Exceptions Panel, ab 2023 bis zu vier ESC-Plätze für Spieler darunter.';
+    case 'gbe21': return 'Arbeitserlaubnis nach Punkten (FA): Länderspiele, Ligaminuten, Europapokal, Abschlussplatz und Ligaband des abgebenden Vereins – 15 Punkte = Erlaubnis (10–14 Exceptions Panel nur bis Sommer 2021), ab 2023 bis zu vier ESC-Plätze für Spieler darunter.';
     case 'sfa21': return 'Arbeitserlaubnis nach Punkten (SFA): wie in England, Auto-Pass über die Länderspiele (30/30/60/70 %), unter 15 Punkten Ermessens-Panel.';
     case 'wageNL': return 'Arbeitserlaubnis für Spieler ohne EU-Pass: Gehalt mindestens 150 % des Durchschnittsgehalts der Liga (19/20 Jahre die Hälfte).';
     case 'wageBE': return 'Arbeitserlaubnis für Spieler ohne EU-Pass: Mindestgehalt (Näherung: ein gutes Drittel des Ligaschnitts).';

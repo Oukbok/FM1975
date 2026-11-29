@@ -46,7 +46,8 @@ function rules(ok: Ok): void {
   ok(big.pts === 42, `2022: Stammspieler Band 1 mit Champions League (${big.pts} Punkte, erwartet 11+9+5+5+12)`);
   const mid = F({ rank: 60, apps: 0, band: 4, minutes: 0.85 });
   ok(gbePoints(mid).pts === 11, `2022: Stammspieler Band 4 (${gbePoints(mid).pts} Punkte)`);
-  ok(decidePermit('gbe21', { ...mid, feePct: 0.8 }, 2022).route === 'panel', '2022: 11 Punkte + hoher Marktwert – Panel: Erlaubnis');
+  ok(decidePermit('gbe21', { ...mid, feePct: 0.8 }, 2021).route === 'panel', 'Sommer 2021: 11 Punkte + hoher Marktwert – Panel: Erlaubnis');
+  ok(!decidePermit('gbe21', { ...mid, feePct: 0.8 }, 2022).ok, '2022: Exceptions Panel abgeschafft – 11 Punkte reichen nicht');
   ok(!decidePermit('gbe21', mid, 2022).ok, '2022: 11 Punkte ohne besondere Umstände – keine');
   ok(gbePoints(F({ rank: 60, band: 3, minutes: 0.95 })).pts === 16 && decidePermit('gbe21', F({ rank: 60, band: 3, minutes: 0.95 }), 2022).route === 'points', '2022: Stammspieler Band 3 (8 + 8 = 16) – Erlaubnis');
   ok(gbePoints(F({ rank: 60, band: 3, minutes: 0.85 })).pts === 15, '2022: Band 3, 85 % Minuten = genau 15 Punkte');

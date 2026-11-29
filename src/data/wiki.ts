@@ -3563,7 +3563,7 @@ Spieler von außerhalb der Britischen Inseln (bis 2020 nur ohne EU-Pass, Iren ni
 | 1978–1998 | nur etablierte Nationalspieler: Stammspieler der Nationalelf (die Hälfte der Pflichtländerspiele der letzten zwei Jahre) oder 25 Länderspiele; Ausnahme für Spitzentransfers |
 | 1999–2014 | mindestens 75 % der Pflichtländerspiele in zwei Jahren, Land im Schnitt unter den Top 70 der Weltrangliste; sonst Panel nach Ablöse, Gehalt, Spitzenliga, Europapokal (ab 4 Punkten) |
 | 2015–2020 | Anteil je nach Weltranglistenplatz: Top 10 30 %, bis 20 45 %, bis 30 60 %, bis 50 75 % (unter 21 Jahren zwölf Monate); sonst Exceptions Panel |
-| ab 2021 | Punktesystem: Länderspiele × Weltranglistenplatz (mit automatischer Erlaubnis), Ligaminuten und Europapokal-Minuten beim abgebenden Verein, Abschlussplatz, Europapokal-Fortschritt, Ligaqualität (Band 1–6). 15 Punkte = Erlaubnis, 10–14 Panel; ab 2023 bis zu vier ESC-Plätze für Spieler darunter |
+| ab 2021 | Punktesystem: Länderspiele × Weltranglistenplatz (mit automatischer Erlaubnis), Ligaminuten und Europapokal-Minuten beim abgebenden Verein, Abschlussplatz, Europapokal-Fortschritt, Ligaqualität (Band 1–6). 15 Punkte = Erlaubnis, 10–14 Panel nur noch im Sommer 2021 (danach abgeschafft); ab 2023 bis zu vier ESC-Plätze für Spieler darunter |
 Die Weltrangliste im Spiel führt 71 Nationen; die FIFA-Grenzen sind umgerechnet (Platz 54 im Spiel ≈ Platz 70 der FIFA-Liste). Länderspiele werden für alle Spieler der Welt aufgezeichnet; zu Spielbeginn schätzt das Spiel die Zeit davor aus der aktuellen Nominierung („ca.“). Wer schon bei einem Verein des Landes spielt, hat seine Erlaubnis und behält sie.
 
 ## Deutschland

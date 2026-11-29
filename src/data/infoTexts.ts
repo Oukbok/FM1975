@@ -629,7 +629,7 @@ export const INFO_TEXTS = {
   },
   arbeitserlaubnis: {
     title: 'Arbeitserlaubnis',
-    text: 'In England und Schottland brauchen Spieler von außerhalb der Britischen Inseln eine Arbeitserlaubnis (bis 2020 nur ohne EU-Pass). Bis 1998 bekamen sie nur etablierte Nationalspieler, ab 1999 zählen 75 % der Pflichtländerspiele der letzten zwei Jahre und ein Land unter den Top 70, ab 2015 ein Anteil je nach Weltranglistenplatz, ab 2021 ein Punktesystem (15 Punkte) aus Länderspielen, Einsätzen und Liga des abgebenden Vereins. Knapp gescheiterte Spieler prüft ein Panel. Wer schon im Land spielt, hat seine Erlaubnis. Niederlande/Belgien: Mindestgehalt.',
+    text: 'In England und Schottland brauchen Spieler von außerhalb der Britischen Inseln eine Arbeitserlaubnis (bis 2020 nur ohne EU-Pass). Bis 1998 bekamen sie nur etablierte Nationalspieler, ab 1999 zählen 75 % der Pflichtländerspiele der letzten zwei Jahre und ein Land unter den Top 70, ab 2015 ein Anteil je nach Weltranglistenplatz, ab 2021 ein Punktesystem (15 Punkte) aus Länderspielen, Einsätzen und Liga des abgebenden Vereins. Knapp gescheiterte Spieler prüfte bis Sommer 2021 ein Panel, ab 2023 gibt es wenige ESC-Plätze je Verein. Wer schon im Land spielt, hat seine Erlaubnis. Niederlande/Belgien: Mindestgehalt.',
     wiki: 'squad-registration',
   },
   meldeliste: {

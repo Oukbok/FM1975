@@ -58,7 +58,7 @@ Schweiz, Portugal regelten Nicht-EU-Spieler über Quoten/Plätze (siehe oben).
 | 1978/79–1998/99 (Schottland schon vorher) | Nicht-EG | Stammspieler der Nationalelf (≥ 50 % der Pflichtländerspiele in 2 Jahren) oder ≥ 25 Länderspiele mit Einsatz in 2 Jahren – Näherung für „established international reputation“ [H1] | Marktwert im obersten Zehntel der Liga + aktueller Nationalspieler |
 | 1999/2000–2014/15 (Schottland bis 2020/21) | Nicht-EU | ≥ 75 % der Pflichtländerspiele in 24 Monaten, Land im Ø zwei Jahre unter den Top 70 [P1] | Panel: Punkte wie FA 2015 (ab 4) – die FA hat 2015 im Wesentlichen festgeschrieben, worauf das Panel schaute |
 | 2015/16–2020/21 | Nicht-EU | Ranggruppen 30/45/60/75 %, bis 21 Jahre 12 Monate [F2] | Exceptions Panel ab 4 Punkten (Ablöse/Gehalt 3/2, Spitzenliga 1, Europapokal 1); Secondary Review nicht abgebildet |
-| ab 2021/22 England | alle außer Britische Inseln/Irland | Auto-Pass (Tabelle 1) oder ≥ 15 Punkte [F3] | 10–14 Panel (vereinfacht: 12–14 mit Marktwert über dem Median, 10–11 im oberen Viertel); ab 2023/24 ESC-Plätze 4 (1./2. Liga) bzw. 2 [F4] |
+| ab 2021/22 England | alle außer Britische Inseln/Irland | Auto-Pass (Tabelle 1) oder ≥ 15 Punkte [F3] | 10–14 Panel nur im Sommerfenster 2021 (vereinfacht: 12–14 mit Marktwert über dem Median, 10–11 im oberen Viertel; danach abgeschafft – FA-Kriterien Sommer 2021 Abs. 24/45); ab 2023/24 ESC-Plätze 4 (1./2. Liga) bzw. 2 [F4] |
 | ab 2021/22 Schottland | wie England | Auto-Pass 30/30/60/70 % oder ≥ 15 Punkte [S2] | Ermessens-Panel ab 10 Punkten bzw. ab 6 mit Marktwert im oberen Viertel |
 
 Fakten (alle geschätzt, nicht geraten):
@@ -112,3 +112,14 @@ Kriterien verfehlt hätten [F2] – im Spiel fallen 2018 ≈ 40 % der Nicht-EU-S
 strenger). Ab 2021 bekommen Stammspieler der großen Ligen fast immer genug Punkte (Band 1 allein 12 + Minuten bis 12), Ersatzspieler
 und Spieler aus schwachen Ligen nicht – die neu geprüften Spieler englischer Vereine fallen deshalb vor allem als Ersatzspieler
 (12 Punkte) durch, die Kaufkandidaten aus dem Ausland (meist Stammspieler starker Ligen) kommen fast alle durch (Grenzfall: die Stichprobe enthält kaum Spieler aus Band-6-Ligen).
+
+### Abgleich mit der echten Regel (Wunsch Pascal: „Mache es so wie in echt“, 11/2026)
+Tabellen 1–6 der FA-Kriterien 2021/22 (thefa.com, „mens-players-criteria-summer-2021“) Zeile für Zeile mit
+`gbePoints` verglichen: Länderspiele (Auto-Pass 30/40/50/70 % je Ranggruppe, Punkte 10…7, 51+ erst ab 80 % 1–2
+Punkte), Ligaminuten (Band 1: 12…6, Band 6: 2/1), Europapokal-Minuten 10/5/2, Abschlussplatz 6…0 und Aufstieg 1,
+Fortschritt 10…5 bzw. 7…2, Ligaqualität 12/10/8/6/4/2 – stimmen. Bezugszeitraum Vereinswerte 12 Monate, Länderspiele
+24 (Jugend 12). Abweichung war das Exceptions Panel: Die FA hat es nach dem Sommerfenster 2021 abgeschafft; im Spiel
+galt es bis heute. Jetzt: Panel nur bis 2021, 2022 ohne Ausnahme, ab 2023 ESC-Plätze. Folge wie in echt: Ab 2022
+kommt nur, wer Stammspieler einer starken Liga ist (Band 1–3) oder Nationalspieler eines Top-50-Landes – im Spiel
+läuft das auf Spieler ab Stärke ≈ 70 hinaus; Ersatzspieler und Spieler aus Band-5/6-Ligen nur noch über ESC.
+Gremium (Panel) vor 2021 nach Marktwert/Gehalt bleibt (bestätigt Pascal), Inlandswechsel ohne Neuprüfung ebenfalls.
