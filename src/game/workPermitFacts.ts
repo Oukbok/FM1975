@@ -192,7 +192,7 @@ function reference(g: Game, year: number): { fee: number[]; ov: number[]; wageAv
   const top = new Set(homeTopIds(g));
   if (fee.length < 50) for (const w of g.worldPool?.p ?? []) if (!w[W.youth] && top.has(w[W.club])) { fee.push(feeValue(w[W.ov], year - w[W.born], w[W.pot])); ov.push(w[W.ov]); }
   fee.sort((a, b) => a - b); ov.sort((a, b) => a - b);
-  const wageAvg = ov.length ? ov.reduce((a, o) => a + wageForOverall(o), 0) / ov.length : wageForOverall(72);
+  const wageAvg = ov.length ? ov.reduce((a, o) => a + wageForOverall(o, year), 0) / ov.length : wageForOverall(72, year);
   c.ref = { fee, ov, wageAvg };
   return c.ref;
 }
@@ -245,7 +245,7 @@ export function permitFactsFor(g: Game, p: Player, year: number, opts: PermitOpt
     nat, rank: nat ? avgRank(g, nat, yearOf(today)) : null, comp, apps, months, est, caps: p.intl?.caps ?? 0, age: p.age,
     club: cf.name, band: cf.band, minutes: seller ? minuteShare(g, seller, p) : 0, cc: euro.cc, ccStage: euro.stage, finish: cf.finish,
     feePct: below(ref.fee, feeValue(p.overall, p.age, p.development?.basePotential ?? p.overall)), wagePct: below(ref.ov, p.overall),
-    wageRatio: wageForOverall(p.overall) / ref.wageAvg, escUsed, escMax,
+    wageRatio: wageForOverall(p.overall, year) / ref.wageAvg, escUsed, escMax,
   };
 }
 
