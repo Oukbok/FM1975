@@ -171,7 +171,8 @@ function putPro(rd: Round, def: LegendDef, c: StarCand, r: () => number, from: s
 /** Weg eines Eintrags an einem 1. Juli (bzw. Spielstart). Rückgabe: neue ID, '~', '-' oder null (warten). */
 function spawnOne(rd: Round, def: LegendDef): string | null {
   const { g, date, year } = rd;
-  const age = ageOn(def.birth, date);
+  // Jahrgangsalter wie die Jugend (Saisonjahr − Geburtsjahr), damit U17/U19 und Profis zusammenpassen.
+  const age = year - Number(def.birth.slice(0, 4));
   if (def.spawnYear && Number(date.slice(0, 4)) < def.spawnYear) return null;
   if (age > 34) return '-';
   if (age < 15) return null;

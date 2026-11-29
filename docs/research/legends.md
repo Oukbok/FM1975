@@ -176,7 +176,7 @@ Transfermarkt für Verletzungshistorie und Einsatzjahre). Geburtsdaten nach Wiki
 | kafunde | Cafu | Celso Kafundé | 1970-06-07 | BRA | RV | 92 |
 | saarloos | Edwin van der Sar | Egbert van der Saarloos | 1970-10-29 | NED | TW | 91 |
 | thurassin | Lilian Thuram | Lucien Thurassin | 1972-01-01 | FRA | RV | 91 |
-| carlito | Roberto Carlos | Rubens Carlito | 1973-04-10 | BRA | LV | 92 |
+| carlito | Roberto Carlos | Renildo Carlito | 1973-04-10 | BRA | LV | 92 |
 | nestorini | Alessandro Nesta | Alessio Nestorini | 1976-03-19 | ITA | IV | 92 |
 | puyarri | Carles Puyol | Carmel Puyarri | 1978-04-13 | ESP | IV | 90 |
 | terrance | John Terry | Jack Terrance | 1980-12-07 | ENG | IV | 90 |

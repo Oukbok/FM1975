@@ -35,7 +35,7 @@ import { rememberWorldPlayers } from './worldAwardsStore';
 import { noteWorldRetirees } from './worldCoaches';
 import { FIXED_SHIRTS_FROM, numberSquad } from '../engine/shirtNumbers';
 import { worldSummerWindow, worldWinterWindow } from './worldTransfers';
-import { isWorldYouthId, removeWorldYouth, syncWorldYouth, worldYouthClub, worldYouthEntry, worldYouthOf, worldYouthSeason, youthAsWP } from './worldYouth';
+import { fallbackClub, isWorldYouthId, removeWorldYouth, syncWorldYouth, worldYouthClub, worldYouthEntry, worldYouthOf, worldYouthSeason, youthAsWP } from './worldYouth';
 
 /** [id, Verein, Vorname, Nachname, Nation, Ethnie, Geburtsjahr, Position, Stärke, Potenzial, Fuß 0 r/1 l/2 b, Größe, Jugend 0/1, Rückennummer?] */
 export type WP = [string, string, string, string, string, string, number, Position, number, number, number, number, number, number?];
@@ -223,7 +223,20 @@ export function ensureWorldPool(g: Game): WorldPool {
     if (w[W.club] !== lastClub) { lastClub = w[W.club]; lastOk = clubs.has(lastClub); if (lastOk) have.add(lastClub); }
     if (!lastOk) anyGone = true;
   }
-  if (anyGone) pool.p = pool.p.filter((w) => { if (!clubs.has(w[W.club])) { gone.push(w); return false; } return true; });
+  if (anyGone) {
+    // Verein fällt aus der Welt (Abstieg unter die simulierten Ebenen): Profis bis 32 wechseln zu einem Ersatzverein des Landes.
+    const load = new Map<string, number>();
+    for (const w of pool.p) load.set(w[W.club], (load.get(w[W.club]) ?? 0) + 1);
+    const dest = new Map<string, WorldClubInfo | undefined>();
+    pool.p = pool.p.filter((w) => {
+      const cid = w[W.club];
+      if (clubs.has(cid)) return true;
+      if (!dest.has(cid)) dest.set(cid, fallbackClub(g, clubs, cid, (c) => load.get(c) ?? 0));
+      const to = dest.get(cid);
+      if (to && year - w[W.born] <= 32 && !w[W.youth]) { w[W.club] = to.id; clearShirt(w); load.set(to.id, (load.get(to.id) ?? 0) + 1); return true; }
+      gone.push(w); return false;
+    });
+  }
   noteGone(g, gone);
   for (const c of clubs.values()) if (!have.has(c.id)) pool.p.push(...squadFor(g, pool, c, year));
   numberWorldPool(pool, year);
@@ -541,7 +554,9 @@ export function takeWorldSquad(g: Game, clubId: string, kept: Set<string>): void
   const size = new Map<string, number>();
   for (const w of pool.p) if (!w[W.youth]) size.set(w[W.club], (size.get(w[W.club]) ?? 0) + 1);
   const year = startYearOf(g);
-  const same = from ? [...clubs.values()].filter((c) => c.id !== clubId && c.country === from.country && !g.clubs[c.id]) : [];
+  // Der Aufsteiger ist schon ein voller Verein (nicht mehr in `worldClubs`): Land aus den Stammdaten bzw. Heimat-Sim-Verein.
+  const fromCountry = from?.country ?? g.euroClubs?.[clubId]?.country ?? (g.simClubs?.[clubId] || g.clubs[clubId] ? 'Deutschland' : undefined);
+  const same = fromCountry ? [...clubs.values()].filter((c) => c.id !== clubId && c.country === fromCountry && !g.clubs[c.id]) : [];
   const gone: WP[] = [];
   const keep: WP[] = [];
   for (const w of pool.p) {

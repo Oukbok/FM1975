@@ -18,7 +18,7 @@ export const LEGENDS_D: LegendDef[] = [
   L('kafunde', 'Celso', 'Kafundé', '1970-06-07', 'BRA', 'RV', ['RM'], 'R', 'aussen', 92, 176, [0.0, 0.9], [90, 92, 15, 75, 92, 88, 85], [70, 55, 65, 70, 70, 80]),
   L('saarloos', 'Egbert', 'van der Saarloos', '1970-10-29', 'NED', 'TW', [], 'R', 'mitspielend', 91, 197, [-0.5, 1.0], [92, 90, 15, 60, 92, 82, 85], [70, 55, 60, 65, 45, 75]),
   L('thurassin', 'Lucien', 'Thurassin', '1972-01-01', 'FRA', 'RV', ['IV'], 'R', 'vorstopper', 91, 185, [0.0, 0.8], [92, 92, 15, 65, 92, 85, 85], [70, 50, 60, 60, 50, 80], 'westafrika'),
-  L('carlito', 'Rubens', 'Carlito', '1973-04-10', 'BRA', 'LV', ['LM'], 'L', 'aussen', 92, 168, [0.5, 0.6], [82, 88, 15, 80, 82, 88, 85], [55, 65, 55, 80, 85, 65], 'lateinamerika'),
+  L('carlito', 'Renildo', 'Carlito', '1973-04-10', 'BRA', 'LV', ['LM'], 'L', 'aussen', 92, 168, [0.5, 0.6], [82, 88, 15, 80, 82, 88, 85], [55, 65, 55, 80, 85, 65], 'lateinamerika'),
   L('nestorini', 'Alessio', 'Nestorini', '1976-03-19', 'ITA', 'IV', [], 'R', 'vorstopper', 92, 187, [0.3, 0.3], [92, 90, 55, 70, 90, 80, 70], [85, 50, 85, 30, 40, 75]),
   L('puyarri', 'Carmel', 'Puyarri', '1978-04-13', 'ESP', 'IV', ['RV'], 'R', 'vorstopper', 90, 178, [-0.2, 0.3], [92, 95, 45, 60, 96, 92, 70], [99, 40, 90, 15, 45, 80]),
   // --- Jahrgänge der 1980er ---

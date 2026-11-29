@@ -111,7 +111,7 @@ function whereOf(gg: Game, id: string, wm = wmap(gg)): { land: string; club: str
 let wrong = 0, east = 0, pending = 0, abroadStart = 0;
 for (const l of LEGENDS) {
   const pid = done[l.id];
-  const age = ageOn(l.birth, '1975-07-01');
+  const age = 1975 - Number(l.birth.slice(0, 4));
   if (!pid) { if (age >= 15 && age <= 34 && l.country !== 'DDR') { wrong++; fail(`${l.id}: fehlt beim Start (${age} J.)`); } continue; }
   if (pid === '-' || pid === '~') { if (pid === '~') pending++; continue; }
   const at = whereOf(g, pid);
@@ -170,7 +170,7 @@ if (homeCnt > 30) fail(`zu viele Starspieler in der Spielerliga beim Start (${ho
       if (v === '-' || v === '~') continue;
       const def = defOfKey(g5, k);
       if (!def) continue;
-      const age = ageOn(def.birth, date);
+      const age = y - Number(def.birth.slice(0, 4));
       const at = whereOf(g5, v, wm);
       const home = worldKeyOf(def.country, y);
       if (home && at && EAST_OPEN[home] != null && y < EAST_OPEN[home] && at.land !== home) { eastW++; if (eastW < 4) fail(`${k}: ${y} vor der Öffnung in ${at.land}`); }

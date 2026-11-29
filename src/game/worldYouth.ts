@@ -232,7 +232,25 @@ function fillClub(ys: WorldYouth, club: WorldClubInfo, year: number, fresh: bool
   while (u19 < size.u19) { a.push(...makeEntry(ys, club, fresh || !size.u17 ? 17 + (u19 % 2) : 17, year, r)); u19++; }
 }
 
-/** Bestand anlegen bzw. mit den Vereinen abgleichen (neue Vereine bekommen Mannschaften, weggefallene verlieren sie). */
+/**
+ * Ersatzverein für einen Verein, der aus der Welt fällt (Abstieg unter die simulierten Ebenen):
+ * ein Verein desselben Landes auf der untersten simulierten Ebene mit den wenigsten Spielern
+ * (Wunsch Pascal: niemand wird gelöscht). Land unbekannt bzw. Verein wird voll (Spielerliga) = keiner.
+ */
+export function fallbackClub(g: Game, clubs: Map<string, WorldClubInfo>, cid: string, load: (id: string) => number): WorldClubInfo | undefined {
+  if (g.clubs[cid]) return undefined;
+  const sim = g.simClubs?.[cid];
+  const country = sim ? (sim.tier >= 100 ? undefined : 'Deutschland') : g.euroClubs?.[cid]?.country;
+  if (!country) return undefined;
+  let best: WorldClubInfo | undefined;
+  for (const c of clubs.values()) {
+    if (c.country !== country || (country === 'Deutschland' && !!g.simClubs?.[c.id] !== !!sim)) continue;
+    if (!best || c.level > best.level || (c.level === best.level && load(c.id) < load(best.id))) best = c;
+  }
+  return best;
+}
+
+/** Bestand anlegen bzw. mit den Vereinen abgleichen (neue Vereine bekommen Mannschaften, weggefallene geben sie an einen Ersatzverein ab). */
 export function syncWorldYouth(g: Game, clubs: Map<string, WorldClubInfo>, year: number): WorldYouth {
   let ys = g.worldYouth;
   if (!ys || ys.v !== 1) ys = g.worldYouth = { v: 1, year, next: 1, c: {} };
@@ -241,7 +259,16 @@ export function syncWorldYouth(g: Game, clubs: Map<string, WorldClubInfo>, year:
   // Weltspieler: die Jugend wartet dort, bis der Verein wieder einen vollen Kader hat – game/youthCarry.ts).
   const parked = (id: string) => clubs.has(id) || (!!g.simClubs?.[id] && !g.clubs?.[id]);
   const drop = (m: Record<string, number[]>, id: string) => { for (let i = 0; i < m[id].length; i += STRIDE) if (ys!.f?.[m[id][i]]) delete ys!.f[m[id][i]]; delete m[id]; changed = true; };
-  for (const id of Object.keys(ys.c)) if (!parked(id)) drop(ys.c, id);
+  for (const id of Object.keys(ys.c)) {
+    if (parked(id)) continue;
+    // Feste Identitäten (Starspieler `x`, Jugend abgestiegener Vereine `f`) ziehen zu einem Ersatzverein des Landes (Wunsch Pascal: niemand wird gelöscht).
+    const a = ys.c[id], keep: number[] = [];
+    const fixed = (n: number) => !!ys!.x?.[n] || !!ys!.f?.[n];
+    for (let i = 0; i < a.length; i += STRIDE) if (fixed(a[i])) keep.push(a[i], a[i + 1], a[i + 2]);
+    const to = keep.length ? fallbackClub(g, clubs, id, (c) => (ys!.c[c]?.length ?? 0) / STRIDE) : undefined;
+    if (to) { (ys.c[to.id] ??= []).push(...keep); ys.c[id] = a.filter((_, j) => !fixed(a[j - (j % STRIDE)])); }
+    drop(ys.c, id);
+  }
   for (const id of Object.keys(ys.k ?? {})) if (!parked(id)) drop(ys.k!, id);
   for (const c of clubs.values()) if (!ys.c[c.id]) { fillClub(ys, c, year, true); changed = true; }
   if (changed) bump(ys);
