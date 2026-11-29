@@ -27,6 +27,15 @@ protocol.registerSchemesAsPrivileged([
 let mainWin = null;
 let inGame = false;
 
+// Inhaltsrichtlinie für alle Seiten unter app:// – nur eigene Dateien; Bilder/Töne auch als data:/blob:
+// (eigene Wappen, Porträts aus IndexedDB). 'unsafe-inline' nur für Stile (React-style-Attribute).
+const CSP = [
+  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:", "font-src 'self' data:", "media-src 'self' data: blob:",
+  "connect-src 'self' data: blob:", "worker-src 'self' blob:", "object-src 'none'",
+  "base-uri 'self'", "form-action 'none'", "frame-ancestors 'none'",
+].join('; ');
+
 const toggleFullscreen = (win) => win.setFullScreen(!win.isFullScreen());
 
 /** F11 und Alt+Enter schalten Vollbild/Fenster um (das Menüband gibt es im Release nicht). */
@@ -43,10 +52,12 @@ function bindKeys(win) {
 }
 
 function createWindow() {
+  // Standard 1920×1080 (Maß, für das die Oberfläche gebaut ist). Passt das nicht in den Arbeitsbereich
+  // (Steam Deck 1280×800, Laptop, 1080p-Bildschirm mit Taskleiste), startet das Fenster maximiert.
   const area = screen.getPrimaryDisplay().workAreaSize;
-  const small = area.width < 1600 || area.height < 900; // z. B. Steam Deck 1280×800
+  const small = area.width < 1920 || area.height < 1080;
   const win = new BrowserWindow({
-    width: Math.min(1600, area.width), height: Math.min(900, area.height),
+    width: Math.min(1920, area.width), height: Math.min(1080, area.height),
     minWidth: Math.min(1280, area.width), minHeight: Math.min(720, area.height),
     useContentSize: true, show: false,
     backgroundColor: '#0b111a', title: TITLE,
@@ -59,7 +70,7 @@ function createWindow() {
   win.loadURL(`${ORIGIN}index.html`);
   // Editor (app://) in eigenem Fenster, alles andere im Standardbrowser.
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith(ORIGIN)) return { action: 'allow', overrideBrowserWindowOptions: { width: 1500, height: 900, autoHideMenuBar: true, backgroundColor: '#0b111a', webPreferences: { contextIsolation: true, sandbox: true } } };
+    if (url.startsWith(ORIGIN)) return { action: 'allow', overrideBrowserWindowOptions: { width: 1500, height: 900, autoHideMenuBar: true, backgroundColor: '#0b111a', webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false } } };
     if (/^https?:/.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
@@ -107,6 +118,12 @@ function registerProtocol() {
     if (file !== DIST && !file.startsWith(DIST + path.sep)) return new Response('Nicht erlaubt', { status: 403 });
     let res;
     try { res = await net.fetch(pathToFileURL(file).toString()); } catch { return new Response('Nicht gefunden', { status: 404 }); }
+    if (res.ok && /\.html?$/.test(file)) {
+      const headers = new Headers(res.headers);
+      headers.set('Content-Type', 'text/html; charset=utf-8');
+      headers.set('Content-Security-Policy', CSP);
+      return new Response(res.body, { status: 200, headers });
+    }
     // Module-Skripte verlangen einen JavaScript-MIME-Typ – nicht auf die Erkennung verlassen.
     if (res.ok && /\.m?js$/.test(file)) {
       return new Response(res.body, { status: 200, headers: { 'Content-Type': 'text/javascript; charset=utf-8' } });
@@ -114,7 +131,7 @@ function registerProtocol() {
     // Bilder/Töne/Stücke mit Hash ändern sich nur mit einem Update: im Speicher-Cache der Sitzung ohne
     // Rückfrage wiederverwenden (keine erneute Dateianfrage beim Seitenwechsel). Kein HTTP-Festplatten-Cache
     // für app:// – nach einem Steam-Update gibt es also keine veralteten Bilder.
-    if (res.ok && /^\/(assets|chunks)\//.test(rel)) {
+    if (res.ok && /^\/(assets|chunks|fonts)\//.test(rel)) {
       const headers = new Headers(res.headers);
       headers.set('Cache-Control', 'public, max-age=31536000, immutable');
       return new Response(res.body, { status: 200, headers });
@@ -143,7 +160,7 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', () => { if (mainWin) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); } });
   app.whenReady().then(() => {
-    // Das Spiel braucht kein Netz (Schriften liegen lokal, siehe offline-fonts.cjs) – nichts geht nach draußen.
+    // Das Spiel braucht kein Netz (Schriften liegen im Spiel, fonts/) – nichts geht nach draußen.
     session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (_d, cb) => cb({ cancel: true }));
     registerProtocol();
     registerIpc();

@@ -1,12 +1,23 @@
 # Desktop-Builds (Electron): Windows (NSIS-Installer, portable .exe, ZIP) und Linux (AppImage, für Steam Deck).
-# Start: von Hand (Actions → Desktop-Build → Run workflow) oder durch ein Tag v* (z. B. v0.1.0).
-# Ablauf und Patch-Vorgehen: desktop/README.md
+# Start: bei jedem Push auf main (nicht bei reinen Doku-Änderungen), von Hand (Actions → Desktop-Build →
+# Run workflow) oder durch ein Tag v* (z. B. v0.1.0 = Release-Build, prüft Tag = Versionsnummer).
+# Ergebnis: Artefakte „FM1975-Windows-…“ / „FM1975-Linux-…“ unten auf der Seite des Laufs.
+# Ablauf, Spielstände, Steam: docs/desktop.md
 name: Desktop-Build
 
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     tags: ['v*']
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+
+# Neuer Push auf main bricht einen noch laufenden Build desselben Zweigs ab (Tags laufen immer zu Ende).
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 permissions:
   contents: read
@@ -15,16 +26,21 @@ jobs:
   build:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
           - { name: Windows, os: windows-latest, script: 'dist:win' }
           - { name: Linux, os: ubuntu-latest, script: 'dist:linux' }
+    env:
+      # electron-builder hält ein vorhandenes Token für einen Veröffentlichungs-Lauf – hier nur bauen.
+      GH_TOKEN: ''
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
+          # Electron 45 / electron-builder 26 brauchen Node ≥ 22.
           node-version: 22
           cache: npm
           cache-dependency-path: |
@@ -35,6 +51,8 @@ jobs:
       - name: Abhängigkeiten (Desktop-Hülle)
         run: npm ci
         working-directory: desktop
+      - name: Playwright für den Desktop-Test (ohne Browser – steuert Electron)
+        run: npm install --no-save --no-audit --no-fund playwright@1.63.0
       - name: Tag passt zur Versionsnummer
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
@@ -50,12 +68,34 @@ jobs:
         run: npm run test:desktop
         # Windows-Runner haben einen kleinen Bildschirm (1024×768) – dort nur Hinweis, kein Abbruch.
         continue-on-error: ${{ runner.os == 'Windows' }}
-      - name: Artefakte hochladen
+      # Windows: Installer als eigenes Artefakt (das, was man normalerweise herunterlädt), daneben
+      # portable .exe + ZIP. Linux: AppImage. GitHub liefert jedes Artefakt als ZIP aus.
+      - name: Artefakt Windows-Installer
+        if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
-          name: FM1975-${{ matrix.name }}-${{ github.ref_name }}
+          name: FM1975-Windows-Installer-${{ github.ref_name }}-${{ github.run_number }}
           if-no-files-found: error
+          retention-days: ${{ startsWith(github.ref, 'refs/tags/') && 90 || 14 }}
+          compression-level: 0
+          path: desktop/release/*-Setup.exe
+      - name: Artefakt Windows ohne Installation (portable .exe + ZIP)
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM1975-Windows-Portable-${{ github.ref_name }}-${{ github.run_number }}
+          if-no-files-found: error
+          retention-days: ${{ startsWith(github.ref, 'refs/tags/') && 90 || 14 }}
+          compression-level: 0
           path: |
-            desktop/release/*.exe
+            desktop/release/*-portable.exe
             desktop/release/*.zip
-            desktop/release/*.AppImage
+      - name: Artefakt Linux (AppImage)
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM1975-Linux-${{ github.ref_name }}-${{ github.run_number }}
+          if-no-files-found: error
+          retention-days: ${{ startsWith(github.ref, 'refs/tags/') && 90 || 14 }}
+          compression-level: 0
+          path: desktop/release/*.AppImage

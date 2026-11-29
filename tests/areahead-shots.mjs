@@ -1,6 +1,7 @@
 // Bereichskopf (shell/navigation.tsx TopNav): Screenshots je Hauptbereich + Maße.
 //   npm run build && node tests/areahead-shots.mjs [ordner]
-//   FONTS=1 lädt die echten Schriften (sonst Ersatzschrift wie in allen Oberflächentests),
+//   Schriften: echte, lokale Dateien aus dist/fonts (FONTS=0 = Ersatzschrift; ältere Builds mit Google Fonts
+//   laden diese nur mit FONTS=1 – für vorher/nachher),
 //   DIST=… (anderer Build für vorher/nachher), SAVE=…, VIEWS=1920x1080,1366x768, PAGES="Haupt:Unter[:Reiter],…"
 // Prüft je Seite: Höhe der Leiste, Beginn des Inhalts, Überlauf/Umbruch/Überlappung in der Leiste;
 // Transfermarkt: nutzbare Höhe und sichtbare Zeilen der Tabelle. Überlauf → Exit 1.
@@ -18,7 +19,7 @@ const PAGES = (process.env.PAGES || [
   'Training:Training', 'Training:Trainingsplan', 'Finanzen:Finanzen', 'Finanzen:Bilanz', 'Verein:Verein', 'Verein:Stadion',
   'Statistiken:Liga', 'Statistiken:Nationale Pokale', 'Privat:Karriere', 'Zentrale:Zentrale', 'Aufstellung:Aufstellung',
 ].join(',')).split(',').map((x) => x.split(':'));
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain', '.woff2': 'font/woff2' };
 const server = createServer(async (req, res) => {
   let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (path.endsWith('/')) path += 'index.html';
@@ -33,7 +34,8 @@ const raw = await readFile(process.env.SAVE || 'public/saves/test-3-jahre.txt', 
 for (const [W, H] of VIEWS) {
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   page.on('pageerror', (e) => errors.push(`JS-Fehler: ${e.message}`));
-  if (process.env.FONTS !== '1') await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort()); // FONTS=1: echte Schriften laden (Netz nötig)
+  if (process.env.FONTS !== '1') await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort()); // alte Builds: Google Fonts nur mit FONTS=1
+  if (process.env.FONTS === '0') await page.route(/\/fonts\/[^/]+\.woff2$/, (r) => r.abort()); // FONTS=0: Ersatzschrift
   await page.goto(url);
   await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
   await page.goto(url);

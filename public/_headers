@@ -2,6 +2,9 @@
 # Stücke mit Hash im Namen ändern sich nie → ein Jahr, ohne Rückfrage.
 /chunks/*
   Cache-Control: public, max-age=31536000, immutable
+# Schriften (fonts/, Name mit Hash aus scripts/build.mjs) ebenso.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
 # Bilder/Töne ohne Hash (gleicher Name kann ersetzt werden): einen Tag frisch, danach bis
 # 30 Tage sofort aus dem Cache zeigen und im Hintergrund prüfen (keine Wartezeit beim Seitenwechsel).
 /assets/*

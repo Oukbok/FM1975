@@ -1,6 +1,6 @@
 // Versionsnummer des Spiels (Quelle: package.json, eingesetzt von scripts/build.mjs) und
 // Build-Kennung (Git-Kurzhash + Datum). In Tests ohne Build-Schritt: „dev“.
-// Sichtbar im Hauptmenü; Patch-Ablauf siehe desktop/README.md und CHANGELOG.md.
+// Sichtbar im Hauptmenü; Patch-Ablauf siehe docs/desktop.md und CHANGELOG.md.
 declare const __APP_VERSION__: string | undefined;
 declare const __APP_BUILD__: string | undefined;
 

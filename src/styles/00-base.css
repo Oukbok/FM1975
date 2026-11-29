@@ -6,9 +6,10 @@
 /* Schriften (Wunsch Pascal: wenige Schriftarten im ganzen Spiel): genau zwei –
    Antonio (--font-display: Titel, Menüs, Knöpfe, große Kennzahlen) und Archivo
    (--font-ui: Text, Tabellen, Zahlen in Listen). Dazu nur die Zeitungsschrift
-   Roboto Serif für die Presse-Seite (--np-serif). Keine weiteren Familien laden. */
-@import url('https://fonts.googleapis.com/css2?family=Antonio:wght@500;600;700&family=Archivo:wght@400;500;600;700;800&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,opsz,wdth,wght@0,8..144,50..150,400..900;1,8..144,50..150,400..900&display=swap');
+   Roboto Serif für die Presse-Seite (--np-serif). Keine weiteren Familien laden.
+   Die Dateien liegen im Spiel (fonts/, Steam/offline – nichts von Google Fonts); esbuild legt sie
+   nach dist/fonts/. Ändern nur über scripts/fonts-vendor.mjs. */
+@import '../../fonts/fonts.css';
 
 :root {
   /* Leuchten ausgewählter/überfahrener Objekte in gezeichneten Szenen (Stadion, Gelände) */

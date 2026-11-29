@@ -2,7 +2,7 @@
 //   node scripts/build.mjs          -> Produktions-Build nach dist/
 //   node scripts/build.mjs --serve  -> Entwicklungsserver mit Auto-Rebuild (http://localhost:5173)
 import * as esbuild from 'esbuild';
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const serve = process.argv.includes('--serve');
@@ -28,13 +28,17 @@ const NOT_SHIPPED = new Set([
 ]);
 cpSync('images', `${out}/assets`, { recursive: true, filter: (src) => !NOT_SHIPPED.has(src.replaceAll('\\', '/')) });
 writeFileSync(`${out}/version.json`, JSON.stringify({ version, build: buildId }) + '\n');
-writeFileSync(`${out}/index.html`, `<!DOCTYPE html>
+// Schriften liegen im Spiel (fonts/, eingebunden über styles/00-base.css → fonts/fonts.css): esbuild
+// kopiert die woff2-Dateien beim Bündeln nach dist/fonts/ (Name mit Hash) und setzt die Adressen im CSS.
+// Vorgeladen werden die Grundschnitte, die jede Seite braucht (Latin; Latin-Ext/Zeitung erst bei Bedarf).
+const PRELOAD_FONTS = ['archivo-latin-400-normal', 'archivo-latin-600-normal', 'archivo-latin-700-normal', 'antonio-latin-600-normal', 'antonio-latin-700-normal'];
+const writeIndex = (fontFiles = []) => writeFileSync(`${out}/index.html`, `<!DOCTYPE html>
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>1975 – A Football Manager</title>
-    <link rel="stylesheet" href="app.css" />
+${fontFiles.map((f) => `    <link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin />\n`).join('')}    <link rel="stylesheet" href="app.css" />
   </head>
   <body>
     <div id="root"></div>
@@ -42,6 +46,7 @@ writeFileSync(`${out}/index.html`, `<!DOCTYPE html>
   </body>
 </html>
 `);
+writeIndex();
 
 // Datensatz-Editor: eigene Seite unter /editor/. <base href="../"> sorgt dafür,
 // dass relative Pfade (assets/…, editor/editor.js) wie im Spiel aufgelöst werden –
@@ -77,6 +82,10 @@ const options = {
   jsx: 'automatic',
   // Bilder liegen in images/ und werden im Spiel relativ als "assets/..." referenziert.
   external: ['assets/*'],
+  // Schriften (fonts/*.woff2) als Dateien nach dist/fonts/.
+  loader: { '.woff2': 'file' },
+  assetNames: 'fonts/[name]-[hash]',
+  metafile: true,
   minify: !serve,
   sourcemap: serve,
   define: { 'process.env.NODE_ENV': serve ? '"development"' : '"production"', __APP_VERSION__: JSON.stringify(version), __APP_BUILD__: JSON.stringify(buildId) },
@@ -89,5 +98,11 @@ if (serve) {
   const { port } = await ctx.serve({ servedir: out, port: 5173 });
   console.log(`\n  Spiel laeuft auf http://localhost:${port}\n`);
 } else {
-  await esbuild.build(options);
+  const res = await esbuild.build(options);
+  const fontOut = Object.entries(res.metafile.outputs).filter(([f]) => f.endsWith('.woff2'));
+  const pick = PRELOAD_FONTS.map((n) => fontOut.find(([, o]) => Object.keys(o.inputs).some((i) => i.endsWith(`/${n}.woff2`)))?.[0]);
+  if (pick.some((f) => !f)) throw new Error(`Schrift zum Vorladen fehlt: ${PRELOAD_FONTS.filter((_, i) => !pick[i]).join(', ')}`);
+  writeIndex(pick.map((f) => f.slice(out.length + 1)));
+  // Lizenztexte der Schriften (SIL OFL verlangt sie bei der Weitergabe) neben die Dateien.
+  for (const f of readdirSync('fonts')) if (/^LICENSE/.test(f)) cpSync(`fonts/${f}`, `${out}/fonts/${f}`);
 }

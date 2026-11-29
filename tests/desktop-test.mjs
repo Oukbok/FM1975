@@ -145,6 +145,19 @@ check((await page.locator('.st-version').innerText()).includes(`v${version}`), `
 check(await app.evaluate(({ Menu }) => Menu.getApplicationMenu() === null) === (target.kind !== 'unverpackt'), 'Kein Menüband im Release');
 const fonts = await page.evaluate(() => Promise.all(['700 20px Antonio', '600 14px Archivo', '400 14px "Roboto Serif"', 'italic 400 14px "Roboto Serif"'].map((f) => document.fonts.load(f, 'Aäß').then((l) => l.length > 0 && l.every((x) => x.status === 'loaded'), () => false))));
 check(fonts.every(Boolean), 'Schriften lokal geladen (Antonio, Archivo, Roboto Serif)');
+const fontSrc = await page.evaluate(() => [...document.styleSheets].flatMap((sh) => [...sh.cssRules]).filter((r) => r instanceof CSSFontFaceRule)
+  .map((r) => new URL(/url\("?([^")]+)/.exec(r.style.getPropertyValue('src'))[1], r.parentStyleSheet.href).href));
+check(fontSrc.length >= 20 && fontSrc.every((n) => /^app:\/\/fm1975\/fonts\/[^/]+\.woff2$/.test(n)), `Schriften im Spiel: ${fontSrc.length} @font-face, alle aus app://fm1975/fonts/`);
+const csp = await page.evaluate(() => fetch('index.html').then((r) => r.headers.get('content-security-policy') ?? ''));
+check(/default-src 'self'/.test(csp) && /script-src 'self'(;|$)/.test(csp), 'Inhaltsrichtlinie (CSP) gesetzt');
+// Startgröße: 1920×1080, auf kleineren Arbeitsbereichen maximiert (Steam Deck, Windows-Runner).
+const size = await app.evaluate(({ BrowserWindow, screen }) => {
+  const w = BrowserWindow.getAllWindows()[0]; const a = screen.getPrimaryDisplay().workAreaSize; const [cw, ch] = w.getContentSize();
+  return { cw, ch, max: w.isMaximized(), aw: a.width, ah: a.height };
+});
+const fits = size.aw >= 1920 && size.ah >= 1080;
+check(fits ? Math.abs(size.cw - 1920) <= 2 && Math.abs(size.ch - 1080) <= 2 : size.max, `Startgröße ${size.cw}×${size.ch}${size.max ? ' (maximiert)' : ''}, Arbeitsbereich ${size.aw}×${size.ah}`);
+await page.screenshot({ path: `${shots}/0_hauptmenue_start.png` });
 // Vollbild-Umschalter
 // (Tasten als echte Eingabe-Ereignisse des Fensters – Playwright-Tasten umgehen den Hauptprozess.)
 await win(app, (w) => { w.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'F11' }); w.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'F11' }); });

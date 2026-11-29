@@ -8,7 +8,7 @@
   "main": "main.cjs",
   "scripts": {
     "sync": "node sync-version.cjs",
-    "game": "npm --prefix .. run build && node offline-fonts.cjs",
+    "game": "npm --prefix .. run build",
     "start": "npm run sync && npm run game && electron .",
     "dist:win": "npm run sync && npm run game && electron-builder --win nsis portable zip --x64 --publish never",
     "dist:win:zip": "npm run sync && npm run game && electron-builder --win zip --x64 --publish never",
@@ -16,15 +16,13 @@
     "dist:dir": "npm run sync && npm run game && electron-builder --linux dir --x64 --publish never"
   },
   "devDependencies": {
-    "@fontsource-variable/roboto-serif": "^5.3.0",
-    "@fontsource/antonio": "^5.3.0",
-    "@fontsource/archivo": "^5.3.0",
     "electron": "45.4.1",
     "electron-builder": "26.18.0"
   },
   "build": {
     "appId": "de.fm1975.game",
     "productName": "1975 A Football Manager",
+    "copyright": "Copyright © 2026 Pascal Franke",
     "artifactName": "FM1975-${version}-${os}-${arch}.${ext}",
     "directories": {
       "output": "release"
@@ -50,7 +48,8 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "1975 A Football Manager",
+      "shortcutName": "1975 – A Football Manager",
+      "uninstallDisplayName": "1975 – A Football Manager",
       "artifactName": "FM1975-${version}-Setup.${ext}",
       "deleteAppDataOnUninstall": false
     },
