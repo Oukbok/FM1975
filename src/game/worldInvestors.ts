@@ -169,6 +169,8 @@ function place(g: Game, d: InvestorDef, year: number, start: boolean): InvestorP
  */
 export function investorSeason(g: Game, year: number, start = false): void {
   if (!g.world || !g.euroClubs) return;
+  // Älterer Spielstand ohne Investoren: beim ersten Saisonwechsel wie ein Spielstart (Einstiege bis dahin wie in echt).
+  if (!investState(g)) start = true;
   const st = stateOf(g);
   for (const d of INVESTORS) {
     if (st.a[d.id] !== undefined) continue;

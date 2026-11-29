@@ -37,8 +37,11 @@ const idOf = (cc: string, cl: CtClub) => `w_ct_${cc}_${cl.key}`;
 /** Vereine der Liga im Jahr: alle im Spielbetrieb, bei mehr als `max` die stärksten. */
 function leagueClubs(def: CtCountry, year: number, max: number): CtClub[] {
   const on = def.clubs.filter((cl) => ctClubActive(cl, year) && ctStrength(cl, year) > 0);
-  if (on.length <= max) return on;
-  return [...on].sort((a, b) => ctStrength(b, year) - ctStrength(a, year)).slice(0, max);
+  // Gerade Vereinszahl (Spielplan im Kreisverfahren ohne Freilos, wie alle Ligen der Welt): der Schwächste fällt heraus.
+  const n = Math.min(max, on.length) - (Math.min(max, on.length) % 2);
+  if (on.length <= n) return on;
+  const keep = new Set([...on].sort((a, b) => ctStrength(b, year) - ctStrength(a, year)).slice(0, n));
+  return on.filter((cl) => keep.has(cl));
 }
 
 /** Stärke eines Übersee-Vereins im Jahr: Stützwerte + Investor (Deckel wie überall). */
@@ -98,6 +101,8 @@ function syncCountry(g: Game, c: WorldCountry, def: CtCountry, max: number, year
   delete c.groups;
   c.lastTable = c.lastTable.filter((id) => ids.includes(id));
   if (c.lastTable.length < ids.length) c.lastTable.push(...ids.filter((id) => !c.lastTable.includes(id)).sort((a, b) => euro[b].strength - euro[a].strength));
+  // Ligaruf nur mit Option „Entwicklung der Ligen“ (wie Europa); die Tabelle Ligaansehen rechnet sonst `overseasRep`.
+  if (!g.leagueRepMode) return;
   const rep = overseasRep(g, def.key, year);
   if (c.repBase == null) { c.repBase = legacyCountryLevel(c, year) - REP_LEVEL_K * rep; c.repStart = rep; c.repHist = []; }
   const prev = c.rep;

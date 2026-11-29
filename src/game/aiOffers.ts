@@ -36,6 +36,7 @@ import { repairSquadLists } from './squads';
 import { needBidders } from './aiClubs';
 import { Game } from './state';
 import { aiForeignRoom } from './aiForeign';
+import { leaguePower } from './worldInvestors';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const OFFER_DAYS = new Set(['07-08', '07-22', '08-05', '08-19', '01-06', '01-20']);
@@ -67,8 +68,11 @@ function pickBidder(g: Game, p: Player, own: Club, fee: number): Club | null {
 function foreignBidder(g: Game): { id: string; name: string } | null {
   const w = g.world;
   if (!w) return null;
-  const countries = Object.values(w.countries).filter((c) => c.active !== false && c.lastTable?.length)
+  const year = Number(g.calendar.currentDate.slice(0, 4));
+  const countries = Object.values(w.countries).filter((c) => c.active !== false && c.lastTable?.length && !c.ovs)
     .sort((a, b) => coefSum(b.coef) - coefSum(a.coef)).slice(0, 4);
+  // Übersee-Ligen mit viel Geld (Investoren/Ligaprogramm, game/worldInvestors.ts) bieten ebenfalls.
+  countries.push(...Object.values(w.countries).filter((c) => c.ovs && c.active && c.lastTable?.length && leaguePower(g, c.name, year) >= 1.2));
   if (!countries.length) return null;
   const c = countries[Math.floor(Math.random() * countries.length)];
   const id = c.lastTable[Math.floor(Math.random() * Math.min(3, c.lastTable.length))];

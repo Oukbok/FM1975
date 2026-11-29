@@ -14,6 +14,7 @@ import { repTargetAt } from '../data/leagueReputation';
 import { COUNTRY_BY_KEY } from '../data/world/countries';
 import { leagueName } from '../data/leagueNames';
 import { activeInvestors, leaguePower } from './worldInvestors';
+import { overseasRep } from './overseasLeagues';
 
 export interface LeagueRepRow {
   key: string;
@@ -41,7 +42,7 @@ export function leagueRepRows(g: Game): LeagueRepRow[] {
   const out: LeagueRepRow[] = [];
   const add = (key: string, rep: number, hist: number[] | undefined, overseas: boolean, home: boolean) => {
     const h = hist ?? [];
-    const curve = (y: number) => repTargetAt(key, y);
+    const curve = (y: number) => (overseas ? overseasRep(g, key, y) : repTargetAt(key, y));
     const d1 = h.length >= 2 ? rep - h[h.length - 2] : curve(year) - curve(year - 1);
     const d5 = h.length >= 6 ? rep - h[h.length - 6] : curve(year) - curve(year - 5);
     const cc = COUNTRY_BY_KEY[key]?.cc ?? key;
@@ -49,7 +50,7 @@ export function leagueRepRows(g: Game): LeagueRepRow[] {
   };
   for (const c of Object.values(g.world?.countries ?? {})) {
     if (!c.active || c.name === homeKey || !c.tiers[0]?.length) continue;
-    add(c.name, c.rep ?? repTargetAt(c.name, year), c.rep != null ? c.repHist : undefined, !!c.ovs, false);
+    add(c.name, c.rep ?? (c.ovs ? overseasRep(g, c.name, year) : repTargetAt(c.name, year)), c.rep != null ? c.repHist : undefined, !!c.ovs, false);
   }
   add(homeKey, repTargetAt(homeKey, year), undefined, false, true);
   return out.sort((a, b) => b.rep - a.rep || a.land.localeCompare(b.land, 'de'));
