@@ -57,12 +57,12 @@ export function starCands(g: Game, year: number): StarCand[] {
   const home = homeCountryKey(g);
   const lvl = playerLevel(g);
   for (const c of Object.values(g.clubs)) {
-    if (!isLeagueClub(c) || c.guest || c.playerIds.length < 11) continue;
+    if (!isLeagueClub(c) || c.guest || c.playerIds.length < 11 || c.id.startsWith('res-') || c.id.startsWith('am')) continue; // keine zweiten Mannschaften
     out.push({ id: c.id, full: true, country: g.ddrHome && isDdrClub(g, c.id) ? 'DDR' : home, level: lvl, s: top14(g, c), q: clamp((academyLevelOf(c) - 1) / 4, 0, 1), own: c.id === g.managedClubId });
   }
   for (const w of worldClubs(g).values()) {
     const sim = g.simClubs?.[w.id];
-    if (sim && sim.tier >= 100) continue; // DDR-Ligen ohne Weltkader
+    if ((sim && sim.tier >= 100) || w.id.startsWith('res-') || w.id.endsWith('-ii')) continue; // DDR-Ligen ohne Weltkader, zweite Mannschaften
     const level = sim ? (sim.tier >= 9 ? 5 : sim.tier) : w.level;
     out.push({ id: w.id, full: false, country: sim ? home : w.country, level, s: w.strength, q: clamp((youthQuality(w, year) + 1) / 2.2, 0, 1), own: false });
   }

@@ -354,7 +354,7 @@ export function detachClubYouth(g: Game, clubId: string, country: string): Carri
   if (!ys) return [];
   const out: CarriedYouth[] = [];
   for (const e of [...worldYouthOf(g, clubId), ...worldYouthKids(g, clubId)]) {
-    out.push({ e, w: youthAsWP(g, e, country), star: !!ys.x?.[e.n] });
+    out.push({ e, w: youthAsWP(g, e, country), star: !!ys.x?.[e.n] || !!starYouth?.(g, e.id) });
     if (ys.f?.[e.n]) delete ys.f[e.n];
   }
   delete ys.c[clubId];

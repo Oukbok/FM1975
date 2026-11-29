@@ -93,7 +93,7 @@ export function adoptWorldYouth(g: Game, club: Club, year: number, country = 'De
     g.youthPlayers[p.id] = p;
     club.youthPlayerIds.push(p.id);
     carryRefs(g, c.e.id, p.id);
-    if (c.star) { pm[c.e.id] = p.id; delete g.worldYouth!.x![c.e.n]; }
+    if (c.star) { pm[c.e.id] = p.id; if (g.worldYouth!.x) delete g.worldYouth!.x[c.e.n]; }
   }
   if (!Object.keys(pm).length) delete g.worldYouth!.pm;
   return list.length;
