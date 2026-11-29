@@ -3,7 +3,7 @@
 // -----------------------------------------------------------------------------
 // Vereine ohne vollen Kader (alle Auslandsvereine der Hintergrund-Welt und die
 // deutschen Vereine ab der 2. Liga, die nur als Stärkezahl laufen) bekommen einen
-// schlanken Kader: 22 Spieler + 3 Jugendliche mit Name, Nation, verdeckter Ethnie,
+// schlanken Kader: 22 Spieler (Jugend: game/worldYouth.ts) mit Name, Nation, verdeckter Ethnie,
 // Geburtsjahr, Position, Stärke, Potenzial, Fuß, Größe. Gespeichert als Tupel
 // (`g.worldPool.p`), damit 25 000+ Spieler nur wenig Platz brauchen.
 //

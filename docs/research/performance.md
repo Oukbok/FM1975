@@ -152,3 +152,17 @@ Neue Zwischenspeicher sind in `game/resetModuleState.ts` eingetragen (`clearWorl
 - Spielerpool-Seite: geschätzte Werte für alle 29 000 Spieler bei jedem Öffnen (`marketInfoRows`, ≈ 80–230 ms); ein Zwischenspeicher über Seitenwechsel bräuchte einen sicheren Schlüssel (Scouting-Stab, Software, Berichte, Gespräche).
 - `candidatesByNation` (≈ 0,5 s je Saison): baut an jedem Länderspiel-/Monatsersten alle Kandidaten neu; ein Zwischenspeicher bräuchte eine Änderungsmarke am Weltpool.
 - Speichern: IndexedDB hält das JSON unkomprimiert (25 MB nach 60 Jahren, `JSON.stringify` einige 100 ms im Hauptthread). Für die Steam-Fassung (Electron) lohnt es, Spielstände komprimiert (gzip ≈ 5 MB) und außerhalb des Hauptthreads zu schreiben – das ist der Punkt, an dem echte Builds statt Browser-Tests sinnvoll werden.
+
+## Jugend der Weltvereine (game/worldYouth.ts, 29.11.2026)
+Messung: 40 Saisonwechsel nur der Welt (`worldPoolSeason`, neues Spiel 1975, gleicher Seed), vorher = origin/main.
+
+| nach Jahren | worldPool + worldYouth JSON (gzip) vorher | nachher | worldTransfers JSON vorher → nachher |
+|---|---|---|---|
+| 0 | 2327 KB (523) | 2047 + 306 = 2353 KB (458 + 105) | – |
+| 20 | 2355 KB (621) | 2246 + 339 = 2585 KB (592 + 111) | 623 → 810 KB |
+| 40 | 2378 KB (640) | 2262 + 344 = 2606 KB (607 + 112) | 686 → 984 KB |
+
+- Rund 20 000 Jugendspieler (U19/U17) kosten ≈ 310–345 KB JSON (3 Zahlen je Spieler, Namen fest aus der Nummer); die früheren 3 Jugend-Tupel je Weltkader (≈ 290 KB) entfallen. Nach 40 Jahren +228 KB JSON (+79 KB gzip) für Pool + Jugend; das Transferprotokoll der Welt wächst um ≈ 300 KB, weil mehr junge Talente wechseln bzw. verliehen werden.
+- `worldPoolSeason` Ø 721 ms statt 974 ms: die Jugend selbst ≈ 100–300 ms, dafür ist die Namensbildung für Spieler mit abweichender Ethnie jetzt zwischengespeichert (`heritageLasts` in data/ethnicity.ts – gleiche Ergebnisse, `originsWithLast` lief vorher für jeden Nachnamen der Liste).
+- Spielerpool (`poolRows`): +20 000 Zeilen, aber zwischengespeichert bis sich die Jugend ändert (Name/Gesicht als Getter, erst beim Anzeigen gebildet): kalt ≈ 200 ms wie vorher, danach ≈ 35–80 ms je Tag.
+- Volle `perf-bench`-Läufe (40 Saisonen) vorher/nachher parallel brachen am Speicherlimit des Rechners ab (OOM, beide Läufe); nicht wiederholt.

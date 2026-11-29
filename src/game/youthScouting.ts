@@ -111,7 +111,8 @@ export function suggestedWeeks(g: Game, clubId: string, staffId?: string): numbe
 export function youthForecastText(t: YouthTerms): string {
   const need = t.players - t.known;
   if (!need) return `Alle ${t.players} Spieler sind schon gut bekannt.`;
-  return `${t.seen === need ? 'alle' : `ca. ${t.seen} von`} ${need} ${need === 1 ? 'Spieler' : 'Spielern'}${t.known ? ` (${t.known} schon bekannt)` : ''}, danach ${t.word}`;
+  const who = t.seen === need ? (need === 1 ? 'der eine Spieler' : `alle ${need} Spieler`) : `ca. ${t.seen} von ${need} Spielern`;
+  return `${who}${t.known ? ` (${t.known} schon bekannt)` : ''}, danach ${t.word}`;
 }
 
 export const youthTripOf = (g: Game, clubId: string): YouthTrip | undefined => g.scouting?.youthTrips?.find((t) => t.club === clubId);
