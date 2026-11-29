@@ -64,15 +64,16 @@ export interface TalentHold {
 /**
  * Große Talente gibt ein Verein ungern ab (Wunsch Pascal: „sträubt sich häufig dagegen oder nur gegen
  * besonders hohe Ablösesummen“). Talent = Potenzial gegen das Niveau des Verkäufers, je jünger desto
- * mehr; bei vollem Talent sagen 4 von 5 Vereinen Nein, sonst verlangen sie bis zum 3,2-Fachen.
- * Steht der Spieler auf der Transferliste, gibt es kein Nein.
+ * mehr; bei vollem Talent bis 19 sagen 4 von 5 Vereinen Nein, sonst verlangen sie bis zum 3,2-Fachen
+ * (ab 20: kein Nein, bis zum 2,2-Fachen). Steht der Spieler auf der Transferliste, gibt es kein Nein.
  */
 export function talentHold(age: number, pot: number, sellerLevel: number, seed: string, listed = false): TalentHold {
   const ageF = age <= 18 ? 1 : age === 19 ? 0.85 : age <= 21 ? 0.6 : age <= 23 ? 0.3 : 0;
   const talent = clamp((pot - Math.max(60, sellerLevel - 4)) / 18, 0, 1) * ageF;
   if (talent <= 0) return { talent: 0, refuse: false, factor: 1 };
-  const refuse = !listed && hash01(`${seed}|talent`) < talent * 0.8;
-  return { talent, refuse, factor: 1 + talent * 2.2 };
+  // Nein nur bei Jugendlichen und gerade Aufgerückten (bis 19); ältere Talente kosten „nur“ mehr.
+  const refuse = !listed && age <= 19 && hash01(`${seed}|talent`) < talent * 0.8;
+  return { talent, refuse, factor: 1 + talent * (age <= 19 ? 2.2 : 1.2) };
 }
 
 /** Einnahmen eines Ablösespiels beim Verkäufer (1975-Basis): Zugkraft des Käufers, höchstens das Stadion. */
