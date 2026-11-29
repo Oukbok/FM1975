@@ -577,6 +577,11 @@ export const INFO_TEXTS = {
     text: 'Vor der Saison und vor dem ersten Europapokalspiel meldest du deinen Kader – je Wettbewerb eine Zeile. Im Popup hakst du die Spieler an und siehst die Regeln der Epoche deines Landes (Ausländer, Homegrown, Kadergröße, Torhüter). Nicht Gemeldete dürfen nicht spielen. Meldest du bis zur Frist nicht, meldet das Trainerteam nach seinem Vorschlag. Nachmeldungen gibt es im Wechselfenster, eigene Nachwuchsspieler bis 21 jederzeit.',
     wiki: 'squad-registration',
   },
+  arbeitserlaubnis: {
+    title: 'Arbeitserlaubnis',
+    text: 'In England und Schottland brauchen Spieler von außerhalb der Britischen Inseln eine Arbeitserlaubnis (bis 2020 nur ohne EU-Pass). Bis 1998 bekamen sie nur etablierte Nationalspieler, ab 1999 zählen 75 % der Pflichtländerspiele der letzten zwei Jahre und ein Land unter den Top 70, ab 2015 ein Anteil je nach Weltranglistenplatz, ab 2021 ein Punktesystem (15 Punkte) aus Länderspielen, Einsätzen und Liga des abgebenden Vereins. Knapp gescheiterte Spieler prüft ein Panel. Wer schon im Land spielt, hat seine Erlaubnis. Niederlande/Belgien: Mindestgehalt.',
+    wiki: 'squad-registration',
+  },
   meldeliste: {
     title: 'Europapokal-Meldeliste',
     text: 'Ab 1999 meldest du höchstens 25 Spieler, ab 2006 mit Pflichtplätzen für lokal ausgebildete Spieler – fehlen sie, schrumpft die Liste. Ändern kannst du sie bis zum ersten Europapokalspiel, danach nur in der Winterpause (bis zu drei Nachmeldungen).',

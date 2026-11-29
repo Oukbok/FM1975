@@ -83,7 +83,7 @@ export function RegistrationView({ g, onChange }: { g: Game; onChange?: () => vo
         <div className="dnote">Überzählige Ausländer ersetzt der Co-Trainer beim Anpfiff durch den passendsten Einheimischen.</div>
       </DashBox>
 
-      <DashBox title="Ausländer im Kader" right={`${foreigners.length}`}>
+      <DashBox title="Ausländer im Kader" right={`${foreigners.length}`} info={dr.workPermit ? 'arbeitserlaubnis' : undefined}>
         {foreigners.length ? (
           <div className="reg-flist">
             {foreigners.map((p) => { const s = foreignStatus(p, year); return (

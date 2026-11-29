@@ -3509,13 +3509,25 @@ Länder ohne Liga im Spiel (Südamerika, Afrika, Asien) haben nur die Nationalma
 Jedes Land hat eigene Regeln je Epoche (\`data/registrationAbroad.ts\`), z. B.:
 | Land | Regeln |
 |---|---|
-| England | bis 1977/78 praktisch keine Ausländer (Britische Inseln zählen als Einheimische), dann EG frei und Arbeitserlaubnis für alle anderen (vereinfacht: Stärke 76 oder zehn Länderspiele); ab 2010/11 Meldeliste 25 mit acht Homegrown, U21 zusätzlich; nach dem Brexit Arbeitserlaubnis auch für EU-Bürger |
+| England | bis 1977/78 praktisch keine Ausländer (Britische Inseln zählen als Einheimische), dann EG frei und Arbeitserlaubnis für alle anderen (siehe unten); ab 2010/11 Meldeliste 25 mit acht Homegrown, U21 zusätzlich; nach dem Brexit Arbeitserlaubnis auch für EU-Bürger |
+| Schottland | keine Ausländergrenze, Arbeitserlaubnis wie in England, ab 2021 eigenes Punktesystem der SFA |
+| Niederlande, Belgien | nach Bosman keine Grenze; Spieler ohne EU-Pass brauchen ein Mindestgehalt (Niederlande 150 % des Ligaschnitts, mit 19/20 Jahren die Hälfte) |
 | Spanien | ab 1973 zwei Ausländer, 1991 vier gemeldet/drei im Spiel, nach Bosman Nicht-EU-Plätze (4, ab 2003 drei), Meldeliste 25, Cotonou-Staaten ab 2007 wie EU |
 | Italien | bis 1980 Grenzen zu, dann 1/2/3 Ausländer (1980/1982/1988), nach Bosman fünf Nicht-EU, ab 2003 höchstens zwei neue Nicht-EU-Spieler aus dem Ausland je Saison, ab 2015 Meldeliste 25 mit 4 + 4 lokal Ausgebildeten |
 | Frankreich | zwei, ab 1990 drei Ausländer, nach Bosman vier Nicht-EU-Plätze, Cotonou ab 2001 |
 | Schweiz | Bosman gilt erst mit der Freizügigkeit 2002, danach fünf Nicht-EU |
 | DDR, Ostblock | bis 1989 keine Ausländer |
 Länder ohne eigene Tabelle folgen einer Rückfallregel je Epoche (zwei Ausländer, 1991 drei, nach Bosman Nicht-EU drei bzw. außerhalb der EU fünf). Die KI-Vereine des Heimatlandes halten dieselben Regeln ein.
+
+## Arbeitserlaubnis (England, Schottland)
+Spieler von außerhalb der Britischen Inseln (bis 2020 nur ohne EU-Pass, Iren nie) brauchen für den Wechsel eine Arbeitserlaubnis. Ohne sie ist die Verhandlung gesperrt – mit Grund in der Spielerinfo-Box, am Verhandlungstisch (Zeile „Arbeitserlaubnis“, Aufschlüsselung im Tooltip) und im Registrierungsfenster. Die KI englischer Vereine kauft ohne Erlaubnis keinen Spieler aus dem Ausland.
+| Zeitraum | Regel |
+|---|---|
+| 1978–1998 | nur etablierte Nationalspieler: Stammspieler der Nationalelf (die Hälfte der Pflichtländerspiele der letzten zwei Jahre) oder 25 Länderspiele; Ausnahme für Spitzentransfers |
+| 1999–2014 | mindestens 75 % der Pflichtländerspiele in zwei Jahren, Land im Schnitt unter den Top 70 der Weltrangliste; sonst Panel nach Ablöse, Gehalt, Spitzenliga, Europapokal (ab 4 Punkten) |
+| 2015–2020 | Anteil je nach Weltranglistenplatz: Top 10 30 %, bis 20 45 %, bis 30 60 %, bis 50 75 % (unter 21 Jahren zwölf Monate); sonst Exceptions Panel |
+| ab 2021 | Punktesystem: Länderspiele × Weltranglistenplatz (mit automatischer Erlaubnis), Ligaminuten und Europapokal-Minuten beim abgebenden Verein, Abschlussplatz, Europapokal-Fortschritt, Ligaqualität (Band 1–6). 15 Punkte = Erlaubnis, 10–14 Panel; ab 2023 bis zu vier ESC-Plätze für Spieler darunter |
+Die Weltrangliste im Spiel führt 71 Nationen; die FIFA-Grenzen sind umgerechnet (Platz 54 im Spiel ≈ Platz 70 der FIFA-Liste). Länderspiele werden für alle Spieler der Welt aufgezeichnet; zu Spielbeginn schätzt das Spiel die Zeit davor aus der aktuellen Nominierung („ca.“). Wer schon bei einem Verein des Landes spielt, hat seine Erlaubnis und behält sie.
 
 ## Deutschland
 ## Ausländer im Spiel (alle Vereine, auch die KI)
