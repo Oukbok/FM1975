@@ -72,12 +72,12 @@ export function PromiseCard({ def, on, why, realism, disabled, onToggle }: {
 }
 
 /** Eine Zeile „Versprechen – Stand“ (Kabine, Archiv). */
-export function PromiseLine({ pick, st }: { pick: SeasonPromisePick; st: SPStatus }) {
+export function PromiseLine({ pick, st, label }: { pick?: SeasonPromisePick; st: SPStatus; label?: string }) {
   return (
     <div className={`ft-line s-${st.s}`}>
       <span className="ft-line-dot" aria-hidden />
       <span className="ft-line-main">
-        <span className="ft-line-label">{SP_DEF[pick.id].label}</span>
+        <span className="ft-line-label">{label ?? (pick ? SP_DEF[pick.id].label : '')}</span>
         {st.text && <span className="ft-line-text">{st.text}</span>}
       </span>
       <span className="ft-line-state">{SP_WORD[st.s]}</span>

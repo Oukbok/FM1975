@@ -31,7 +31,8 @@ import { trustOf } from './promises';
 import { Game } from './state';
 import { logRenewal } from './transferLog';
 import { roleDemandFor, setRole } from './squadRolesGame';
-import { ROLE_DEF } from '../engine/squadRoles';
+import { ROLE_DEF, roleNeed } from '../engine/squadRoles';
+const year0 = (g: Game) => Number(g.season.slice(0, 4));
 import { applyContractExtras, termsSummary } from './contractClausesGame';
 import { rivalInterest, staffAccuracy } from './contractCtx';
 
@@ -309,7 +310,7 @@ function applyRenewal(g: Game, p: Player, t: ContractTerms, today: string): stri
     date: today, category: 'contract', from: 'Sportdirektor', relatedId: p.id,
     subject: `${p.fullName} verlängert bis ${p.contract.expiryDate.slice(0, 4)}`,
     shortText: `Neues Gehalt: ${fmtWage(p.contract.weeklyWage)}.`,
-    bodyText: `${p.fullName} hat seinen Vertrag verlängert. Laufzeit bis 30.06.${p.contract.expiryDate.slice(0, 4)}.\n\nVereinbart: ${sum}.${t.role ? `\n\nRolle: ${ROLE_DEF[t.role].label} – erwartet ${Math.round(ROLE_DEF[t.role].need * 100)} % der möglichen Einsatzminuten, gemessen über die Saison.` : ''}${t.promises.length ? `\n\nZusagen: ${t.promises.map((x) => PROMISES[x].label).join(', ')} – sie werden am Saisonende geprüft.` : ''}`,
+    bodyText: `${p.fullName} hat seinen Vertrag verlängert. Laufzeit bis 30.06.${p.contract.expiryDate.slice(0, 4)}.\n\nVereinbart: ${sum}.${t.role ? `\n\nRolle: ${ROLE_DEF[t.role].label} – erwartet ${Math.round(roleNeed(t.role, year0(g)) * 100)} % der möglichen Einsatzminuten, gemessen über die Saison.` : ''}${t.promises.length ? `\n\nZusagen: ${t.promises.map((x) => PROMISES[x].label).join(', ')} – sie werden am Saisonende geprüft.` : ''}`,
   }));
   settleWageDemands(g, p, today);
   // Gesprächsstand als „einig“ behalten (Anzeige des Verlaufs), Versuche zurücksetzen.

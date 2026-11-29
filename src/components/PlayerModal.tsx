@@ -24,16 +24,17 @@ import ContractTab, { Negotiation } from './player/ContractTab';
 import ReportTab from './player/ReportTab';
 import CareerTab from './player/CareerTab';
 import WishesTab from './player/WishesTab';
+import RoleTab from './player/RoleTab';
 import ActionBar from './player/ActionBar';
 import { useClubProfile } from './club/ClubLink';
 import { shownPlayer } from '../game/knowledge';
 
-export type Tab = 'extra' | 'general' | 'character' | 'details' | 'stats' | 'career' | 'contract' | 'wishes' | 'report'
+export type Tab = 'extra' | 'general' | 'character' | 'details' | 'stats' | 'career' | 'contract' | 'role' | 'wishes' | 'report'
   // frühere Reiter (Aufrufer/alte Links) – werden abgebildet
   | 'overview' | 'attributes' | 'matches' | 'season' | 'development' | 'medical';
 const TABS: [Tab, string][] = [
   ['general', 'Allgemein'], ['character', 'Charakter'], ['details', 'Details'], ['stats', 'Statistiken'], ['career', 'Stationen'],
-  ['contract', 'Vertrag'], ['wishes', 'Wünsche'], ['report', 'Bericht'],
+  ['contract', 'Vertrag'], ['role', 'Rolle'], ['wishes', 'Wünsche'], ['report', 'Bericht'],
 ];
 const OLD_TAB: Partial<Record<Tab, Tab>> = {
   overview: 'general', attributes: 'general', matches: 'stats', season: 'stats', development: 'stats', medical: 'details',
@@ -141,6 +142,7 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
               {active === 'stats' && <StatsTab p={v} />}
               {active === 'career' && <CareerTab p={p} club={club} season={season} />}
               {active === 'contract' && <ContractTab p={p} squad={squad} today={today} negotiation={negotiation} />}
+              {active === 'role' && <RoleTab p={p} />}
               {active === 'wishes' && <WishesTab p={p} />}
               {active === 'report' && <ReportTab p={v} squad={squad} />}
             </div>

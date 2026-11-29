@@ -397,3 +397,33 @@
 .pp3-evcard.lift .pp3-evcard-list > li { grid-template-columns: 22px 1fr; }
 [data-fs] .pp3-tip-age { font-size: 15.5px; }
 [data-fs] .pp3-away-lbl { font-size: 15px; }
+
+/* ---- Reiter „Rolle“ (components/player/RoleTab.tsx) ---- */
+.pp2-tabbody .pp-grid-role { grid-template-columns: 1fr 1fr; }
+.pp2-tabbody .pp-grid-role > :last-child:nth-child(3) { grid-column: 1 / -1; }
+.rl-role-name { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: var(--navy); margin: 2px 0 4px; }
+.rl-meter { position: relative; height: 14px; border-radius: 3px; background: rgba(var(--ink-rgb), 0.08); overflow: hidden; }
+.rl-meter > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.rl-meter-cap { margin-top: 6px; font-size: 14px; color: var(--text-3); }
+.rl-play { position: relative; height: 18px; border-radius: 3px; background: rgba(var(--ink-rgb), 0.08); }
+.rl-play-bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--navy); }
+.rl-play-need, .rl-play-tol { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--text); }
+.rl-play-tol { background: var(--text-3); width: 1px; }
+.rl-why { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.rl-why li { display: flex; justify-content: space-between; gap: 12px; font-size: 14.5px; color: var(--text-2); }
+.rl-why b { font-variant-numeric: tabular-nums; }
+.rl-why b.up { color: var(--green); }
+.rl-why b.down { color: var(--red); }
+.rl-spark { width: 100%; height: 70px; display: block; background: rgba(var(--ink-rgb), 0.03); border-radius: 3px; }
+.rl-spark-line { fill: none; stroke: var(--navy); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.rl-spark-mid { stroke: var(--border); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.rl-spark-empty { font-size: 14px; color: var(--text-3); padding: 12px 0; }
+.rl-hist td.pos { color: var(--green); }
+.rl-hist td.neg { color: var(--red); }
+/* ---- Rollen-Zeichen in Tabellen (components/player/RoleBadge.tsx) ---- */
+.rl-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text-2); white-space: nowrap; }
+.rl-badge > i { width: 10px; height: 10px; border-radius: 2px; background: var(--green); flex: none; }
+.rl-badge.ok > i { background: var(--yellow); }
+.rl-badge.warn > i { background: var(--orange); }
+.rl-badge.bad > i { background: var(--red); }
+.rl-badge > b { font-size: 11px; font-weight: 700; color: var(--navy); border: 1px solid var(--navy); border-radius: 2px; padding: 0 3px; line-height: 14px; }

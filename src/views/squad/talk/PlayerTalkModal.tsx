@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom';
 import type { TalkKind } from '../../../engine/dressingRoom';
 import { roomOf, squadOf, talkState, talkWeek } from '../../../game/dressingRoomGame';
 import { holdTalk, talkBlock, talkTopics, TalkOutcome } from '../../../game/playerTalk';
+import { holdRoleTalk, isRoleTalk, roleTopics, type RoleTalkKind } from '../../../game/roleTalk';
 import { Game } from '../../../game/state';
 import { InfoTip, openWiki } from '../../../ui/InfoTip';
 import { MoraleAnim, TalkLeft } from './TalkLeft';
@@ -21,7 +22,7 @@ export function PlayerTalkModal({ g, pid, onClose, onChange }: { g: Game; pid: s
   const club = g.clubs[g.managedClubId];
   const ids = useMemo(() => squadOf(g, club).sort((a, b) => a.shirtNumber - b.shirtNumber).map((p) => p.id), [g, club]);
   const [cur, setCur] = useState(pid);
-  const [topic, setTopic] = useState<TalkKind | null>(null);
+  const [topic, setTopic] = useState<TalkKind | RoleTalkKind | null>(null);
   const [out, setOut] = useState<TalkOutcome | null>(null);
   const [anim, setAnim] = useState<MoraleAnim | undefined>();
   const [said, setSaid] = useState('');
@@ -39,7 +40,9 @@ export function PlayerTalkModal({ g, pid, onClose, onChange }: { g: Game; pid: s
     const next = ids[(i + d + ids.length) % ids.length];
     if (next) { setCur(next); setTopic(null); setOut(null); setAnim(undefined); }
   };
-  const topics = out ? [] : talkTopics(g, cur);
+  // Themen zur Rolle im Kader (game/roleTalk.ts) zuerst, insgesamt so viele, wie Zeilen da sind.
+  const roleTs = out ? [] : roleTopics(g, cur);
+  const topics: { kind: TalkKind | RoleTalkKind; say: string; info: string; hint: string; needed: boolean }[] = out ? [] : [...roleTs, ...talkTopics(g, cur).slice(0, RULED_LINES - roleTs.length)];
   const block = out ? undefined : talkBlock(g, cur);
   const wk = talkWeek(g);
   const ts = talkState(g, cur);
@@ -47,7 +50,7 @@ export function PlayerTalkModal({ g, pid, onClose, onChange }: { g: Game; pid: s
   const say = () => {
     if (!topic) return;
     setSaid(topics.find((t) => t.kind === topic)?.say ?? '');
-    const r = holdTalk(g, cur, topic);
+    const r = isRoleTalk(topic) ? holdRoleTalk(g, cur, topic) : holdTalk(g, cur, topic);
     setOut(r);
     if (r.ok) setAnim({ from: r.before, to: r.after, key: Date.now() });
     onChange?.();

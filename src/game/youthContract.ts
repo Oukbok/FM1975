@@ -21,6 +21,7 @@ import { deriveRole, roleIdx, roleLabel, squadSpot } from '../engine/squadRoles'
 import { MIN_SIGN_AGE } from '../data/worldYouthRules';
 import type { Club, Player } from '../types';
 import type { Game } from './state';
+import { startersOf } from './squadRolesGame';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -39,7 +40,7 @@ export function youthOptionFor(g: Game, p: Player, club: Club): YouthOption | un
   if (p.age < MIN_SIGN_AGE || p.age > YOUTH_CONTRACT_MAX_AGE) return undefined;
   const squad = club.playerIds.map((id) => g.players[id]).filter((x): x is Player => !!x && !x.isYouth && x.id !== p.id);
   const pot = Math.max(p.overall, p.development?.basePotential ?? p.development?.potentialAbility ?? p.overall);
-  const spot = squadSpot(p, squad);
+  const spot = squadSpot(p, squad, startersOf(club));
   const base = deriveRole({ age: p.age, overall: p.overall, pot }, spot);
   const pe = personaOf(p);
   const reasons: string[] = [];

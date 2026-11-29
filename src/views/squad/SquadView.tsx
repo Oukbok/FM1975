@@ -1,4 +1,5 @@
 import SuspensionCard from '../../components/status/SuspensionCard';
+import { RoleBadge } from '../../components/player/RoleBadge';
 import { YouthCallTag } from '../../components/player/YouthCallTag';
 import { youthCallLeft } from '../../game/youthCall';
 import { LeaderName, LeaderLegend } from '../../components/player/LeaderMark';
@@ -32,7 +33,7 @@ import { RegistrationBox } from './RegistrationBox';
 // =============================================================================
 // KADER — sortierbare Kadertabelle, Kaderstruktur, Registrierung (mit Ausfällen/Frische)
 // =============================================================================
-export type SquadSort = 'shirt' | 'name' | 'pos' | 'ovr' | 'pot' | 'form' | 'fri' | 'fit' | 'mor' | 'age' | 'apps' | 'goals' | 'status';
+export type SquadSort = 'shirt' | 'name' | 'pos' | 'ovr' | 'pot' | 'form' | 'fri' | 'fit' | 'mor' | 'role' | 'age' | 'apps' | 'goals' | 'status';
 
 const GROUP_ORDER = ['GK', 'DEF', 'MID', 'ATT'];
 /** Reihenfolge beim Sortieren nach Position (stärkste Position je Spieler, Wunsch Pascal). */
@@ -72,6 +73,7 @@ export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
       case 'fri': return (a.frische ?? 100) - (b.frische ?? 100);
       case 'fit': return a.attributes.fitness - b.attributes.fitness;
       case 'mor': return playerMorale100(a) - playerMorale100(b);
+      case 'role': return (a.role?.sat ?? 60) - (b.role?.sat ?? 60);
       case 'age': return a.age - b.age;
       case 'apps': return a.seasonStats.appearances - b.seasonStats.appearances;
       case 'goals': return a.seasonStats.goals - b.seasonStats.goals;
@@ -103,7 +105,7 @@ export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
           <thead><tr>
             <Th s={ss} k="shirt" cls="rl-rank sq-shirt-h">#</Th><Th s={ss} k="name" flex>Name</Th><Th s={ss} k="pos" cls="ctr">Pos</Th><Th s={ss} k="age" cls="num">Alter</Th>
             <Th s={ss} k="ovr" cls="num">Stärke</Th><Th s={ss} k="pot"><Short s="Pot.">Potenzial</Short><InfoTip k="potenzial" /></Th><Th s={ss} k="form" cls="ctr">Form</Th>
-            <Th s={ss} k="fri" cls="ctr"><Short s="Fr.">Frische</Short><InfoTip k="frische" /></Th><Th s={ss} k="fit" cls="ctr"><Short s="Fit.">Fitness</Short><InfoTip k="fitness" /></Th><Th s={ss} k="mor" cls="ctr">Moral</Th>
+            <Th s={ss} k="fri" cls="ctr"><Short s="Fr.">Frische</Short><InfoTip k="frische" /></Th><Th s={ss} k="fit" cls="ctr"><Short s="Fit.">Fitness</Short><InfoTip k="fitness" /></Th><Th s={ss} k="mor" cls="ctr">Moral</Th><Th s={ss} k="role" cls="sq-role-h">Rolle<InfoTip k="rollen" /></Th>
             <Th s={ss} k="apps" cls="num" pri={3}>Sp.</Th><Th s={ss} k="goals" cls="num" pri={3}>Tore</Th><Th s={ss} k="status">Status</Th><th className="ctr" aria-label="Gespräch" />
           </tr></thead>
           <tbody>
@@ -127,6 +129,7 @@ export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
                   <td className="ctr"><PlayerFreshness p={pl} /></td>
                   <td className="ctr"><PlayerFitness p={pl} /></td>
                   <td className="ctr"><PlayerMorale p={pl} /></td>
+                  <td className="nowrap"><RoleBadge p={pl} /></td>
                   <td className="num">{pl.seasonStats.appearances}</td>
                   <td className="num">{pl.seasonStats.goals}</td>
                   <td className={`nowrap ${pl.availability === 'injured' ? 'red' : pl.suspensionMatches > 0 ? 'orange-text' : 'muted'}`}>

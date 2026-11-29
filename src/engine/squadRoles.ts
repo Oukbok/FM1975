@@ -10,7 +10,9 @@
 // Sechs Rollen-Stufen mit messbarer Erwartung (Anteil der möglichen Einsatz-
 // minuten, verletzt/gesperrt verpasste Spiele zählen nicht):
 //   Starspieler 80 % · Stammspieler 62 % · Rotationsspieler 40 % ·
-//   Einwechselspieler 22 % · Perspektivspieler 10 % · Ersatzspieler 6 %.
+//   Einwechselspieler 22 % · Perspektivspieler 10 % · Ersatzspieler 6 %
+//   (Bankrollen nach Auswechselregel der Zeit: bis 1994/95 × 0,6, Rotation 30 %;
+//   ab 2020/21 × 1,15 – `roleNeed`).
 // Hier stehen:
 //   • `deriveRole` – welche Rolle die Lage im Kader hergibt (Rang in der
 //     Positionsgruppe, Abstand zur ersten Elf),
@@ -54,6 +56,17 @@ export const ROLE_DEF: Record<RoleKey, RoleDef> = {
   backup: { key: 'backup', label: 'Ersatzspieler', short: 'Ersatz', desc: 'Steht bereit, wenn andere ausfallen – will trotzdem ab und zu ran.', need: 0.06, starts: 0.03 },
 };
 export const roleIdx = (r: RoleKey): number => ROLE_ORDER.indexOf(r);
+
+/**
+ * Erwarteter Minutenanteil einer Rolle in der Saison `year`: Bankrollen hängen an der Zahl
+ * der Auswechslungen (bis 1994/95 zwei, ab 1995/96 drei, ab 2020/21 fünf).
+ */
+export function roleNeed(r: RoleKey, year: number): number {
+  const n = ROLE_DEF[r].need;
+  if (r === 'rotation') return year < 1995 ? 0.3 : n; // vor drei Auswechslungen wurde wenig rotiert
+  if (r !== 'sub' && r !== 'prospect' && r !== 'backup') return n;
+  return Math.round(n * (year < 1995 ? 0.6 : year < 2020 ? 1 : 1.15) * 100) / 100;
+}
 export const roleAt = (i: number): RoleKey => ROLE_ORDER[clamp(Math.round(i), 0, ROLE_ORDER.length - 1)];
 export const roleLabel = (r: RoleKey | undefined): string => (r ? ROLE_DEF[r].label : '—');
 /** Bis zu welchem Alter die Rolle „Perspektivspieler“ passt. */
@@ -104,6 +117,8 @@ export interface SquadSpot {
   better: { name: string; ov: number }[];
   /** Gleichwertige Spieler der Gruppe (Abstand ≤ 1). */
   close: { name: string; ov: number }[];
+  /** Spieler der Gruppe vor ihm in der Rangfolge (stärker; bei Gleichstand fest nach ID). */
+  ahead: number;
   /** Schnitt der besten Elf (ohne ihn). */
   xiAvg: number;
   /** Rang nach Stärke im ganzen Kader (1 = bester). */
@@ -111,21 +126,22 @@ export interface SquadSpot {
 }
 
 /** Lage eines Spielers in einem Kader (Kader ohne ihn oder mit ihm – er wird übersprungen). */
-export function squadSpot(p: Pick<Player, 'id' | 'overall' | 'naturalPosition'>, squad: Pick<Player, 'id' | 'overall' | 'naturalPosition' | 'lastName'>[]): SquadSpot {
+export function squadSpot(p: Pick<Player, 'id' | 'overall' | 'naturalPosition'>, squad: Pick<Player, 'id' | 'overall' | 'naturalPosition' | 'lastName'>[], starters?: Partial<Record<PosGroup, number>>): SquadSpot {
   const grp = GROUP_OF[p.naturalPosition as Position] ?? 'ZM';
   const others = squad.filter((x) => x.id !== p.id);
   const same = others.filter((x) => (GROUP_OF[x.naturalPosition as Position] ?? 'ZM') === grp).sort((a, b) => b.overall - a.overall);
   const better = same.filter((x) => x.overall > p.overall + 1).map((x) => ({ name: x.lastName, ov: x.overall }));
   const close = same.filter((x) => Math.abs(x.overall - p.overall) <= 1).map((x) => ({ name: x.lastName, ov: x.overall }));
+  const ahead = same.filter((x) => x.overall > p.overall || (x.overall === p.overall && x.id < p.id)).length;
   const top = others.map((x) => x.overall).sort((a, b) => b - a).slice(0, 11);
   const xiAvg = top.length ? top.reduce((a, b) => a + b, 0) / top.length : p.overall;
   const rank = others.filter((x) => x.overall > p.overall).length + 1;
-  return { grp, n: STARTERS[grp] ?? 1, better, close, xiAvg, rank };
+  return { grp, n: starters?.[grp] ?? STARTERS[grp] ?? 1, better, close, ahead, xiAvg, rank };
 }
 
 /** Rolle, die die Lage im Kader hergibt. */
 export function deriveRole(p: Pick<Player, 'age' | 'overall'> & { pot?: number }, s: SquadSpot): RoleKey {
-  const b = s.better.length;
+  const b = s.ahead;
   const gap = p.overall - s.xiAvg;
   let r: RoleKey;
   if (s.grp === 'TW') r = b === 0 ? (gap >= 5 && s.rank <= 2 ? 'star' : 'key') : 'backup';
@@ -134,6 +150,9 @@ export function deriveRole(p: Pick<Player, 'age' | 'overall'> & { pot?: number }
   else if (b < s.n + (s.grp === 'ZM' || s.grp === 'IV' ? 2 : 1)) r = 'rotation';
   else if (b < s.n + (s.grp === 'ZM' || s.grp === 'IV' ? 4 : 2)) r = 'sub';
   else r = 'backup';
+  // Dünn besetzte Gruppe, aber klar schwächer als die erste Elf: höchstens Joker bzw. Ersatz.
+  if (gap <= -14) r = 'backup';
+  else if (gap <= -8 && roleIdx(r) > roleIdx('sub')) r = 'sub';
   // Junge Spieler mit Luft nach oben: Perspektive statt Bank.
   if (p.age <= PROSPECT_MAX_AGE && roleIdx(r) <= roleIdx('sub') && (p.pot ?? p.overall) >= p.overall + 5) r = 'prospect';
   return r;
@@ -164,6 +183,8 @@ export interface RoleDemandIn {
   current?: RoleKey;
   /** Gewicht der alten Zusage „Stammplatz“ aus den Wünschen (0..12). */
   stammW?: number;
+  /** Saisonjahr (Bankrollen nach Zahl der Auswechslungen). */
+  year?: number;
 }
 export interface RoleDemand {
   /** Rolle, die die Lage im Kader hergibt. */
@@ -208,7 +229,7 @@ export function roleDemand(x: RoleDemandIn): RoleDemand {
   // Bisherige Rolle: wer mehr gespielt hat als vereinbart, will die nächste Stufe.
   if (x.current && pf && pf.games >= 8) {
     const next = roleIdx(x.current) + 1;
-    if (next < ROLE_ORDER.length && pf.minShare >= ROLE_DEF[roleAt(next)].need && want < next) { want = next; reasons.push(`Spielte mehr als vereinbart (${roleLabel(x.current)}) – jetzt will er ${roleLabel(roleAt(next))} sein.`); }
+    if (next < ROLE_ORDER.length && pf.minShare >= roleNeed(roleAt(next), x.year ?? 2000) && want < next) { want = next; reasons.push(`Spielte mehr als vereinbart (${roleLabel(x.current)}) – jetzt will er ${roleLabel(roleAt(next))} sein.`); }
   }
   // Charakter.
   const pe = x.pe;
@@ -246,8 +267,8 @@ export function rolePoints(offer: RoleKey, d: RoleDemand, trust: number): number
     const real = roleIdx(offer) <= roleIdx(d.base) + 1;
     pts += Math.min(diff, 2) * (1.2 + d.w * 0.6) * (real ? 1 : clamp(trust / 100, 0.2, 0.9));
   } else if (diff < 0) {
-    pts -= -diff * (4 + 3 * d.w);
-    if (roleIdx(offer) < roleIdx(d.min)) pts -= 10 + 5 * d.w;
+    pts -= Math.min(-diff, 3) * (3 + 2.5 * d.w);
+    if (roleIdx(offer) < roleIdx(d.min)) pts -= 8 + 4 * d.w;
   }
   return pts;
 }
@@ -274,12 +295,14 @@ export interface RoleSatIn {
   promised: boolean;
   pe: { ehrgeiz: number; loyalitaet: number };
   age: number;
+  /** Saisonjahr. */
+  year?: number;
 }
 
 /** Zielwert der Zufriedenheit mit der Rolle (0–100) mit Gründen. */
 export function roleSatTarget(x: RoleSatIn): { value: number; why: RoleFactor[]; ratio: number } {
   const why: RoleFactor[] = [];
-  const need = ROLE_DEF[x.role].need;
+  const need = roleNeed(x.role, x.year ?? 2000);
   if (x.share.avail < 4) return { value: 62, why: [{ label: 'Saison läuft erst an – noch zu wenige Spiele', value: 0 }], ratio: 1 };
   const ratio = clamp(x.share.minShare / need, 0, 2.5);
   let v: number;
@@ -287,6 +310,8 @@ export function roleSatTarget(x: RoleSatIn): { value: number; why: RoleFactor[];
   else if (ratio >= 0.8) v = 56 + (ratio - 0.8) * 60;
   else if (ratio >= 0.5) v = 36 + (ratio - 0.5) * 66;
   else v = 14 + ratio * 44;
+  // Bankrollen wissen um ihren Platz: Enttäuschung fällt kleiner aus, ganz ohne Chance bleibt sie spürbar.
+  if (v < 62 && roleIdx(x.role) <= roleIdx('sub')) v = 62 - (62 - v) * (x.role === 'sub' ? 0.8 : 0.65);
   const playLabel = ratio >= 1.5 && roleIdx(x.role) <= roleIdx('rotation') ? 'Spielt deutlich mehr als vereinbart'
     : ratio >= 1 ? 'Spielzeit wie vereinbart' : ratio >= 0.8 ? 'Knapp unter der Erwartung' : ratio >= 0.5 ? 'Spielt zu selten für seine Rolle' : x.share.apps ? 'Kaum Einsätze' : 'Noch kein Einsatz';
   why.push({ label: playLabel, value: Math.round(v - 62) });
@@ -310,10 +335,9 @@ export function roleSatTarget(x: RoleSatIn): { value: number; why: RoleFactor[];
 
 export type RoleVerdict = 'excused' | 'kept' | 'missed';
 /** Saisonbilanz einer Rolle. */
-export function roleVerdict(role: RoleKey, s: RoleShare): RoleVerdict {
+export function roleVerdict(role: RoleKey, s: RoleShare, year = 2000): RoleVerdict {
   if (s.avail < ROLE_MIN_GAMES) return 'excused';
-  const def = ROLE_DEF[role];
-  const ok = s.minShare >= def.need * ROLE_TOLERANCE && (role !== 'star' || s.startShare >= 0.7);
+  const ok = s.minShare >= roleNeed(role, year) * ROLE_TOLERANCE && (role !== 'star' || s.startShare >= 0.7);
   return ok ? 'kept' : 'missed';
 }
 

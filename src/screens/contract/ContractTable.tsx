@@ -7,7 +7,7 @@
 import type { ReactNode } from 'react';
 import { CLAUSE_BY_KEY, ClauseKey, OPTION_CLUB_FROM, OPTION_PLAYER_FROM } from '../../data/contractClauses';
 import { kindFactor, type ContractTerms, type NegCtx, type NegDemand, type OptionKind } from '../../engine/contractNegotiation';
-import { PROSPECT_MAX_AGE, ROLE_DEF, roleIdx, type RoleKey, ROLE_ORDER } from '../../engine/squadRoles';
+import { PROSPECT_MAX_AGE, ROLE_DEF, roleIdx, roleNeed, type RoleKey, ROLE_ORDER } from '../../engine/squadRoles';
 import { PROMISES, PromiseType } from '../../engine/transferMarket';
 import { fmtPriceAuto, fmtWage, wageUnit } from '../../ui/format';
 import Seg from '../../ui/Seg';
@@ -102,7 +102,7 @@ export function playerRows({ d, ctx, ask, offer, setOffer, year, known, promiseO
         return (
           <span className={`vt-role${short('role', offer, ask) ? ' miss' : ''}`}>
             <button type="button" className="vt-rstep" aria-label="Kleinere Rolle" disabled={disabled || i <= 0} onClick={() => step(-1)}>‹</button>
-            <span className="vt-rname" title={`${ROLE_DEF[cur].desc} Erwartet: ${Math.round(ROLE_DEF[cur].need * 100)} % der möglichen Einsatzminuten.`}>{ROLE_DEF[cur].label}<em>{Math.round(ROLE_DEF[cur].need * 100)} %</em></span>
+            <span className="vt-rname" title={`${ROLE_DEF[cur].desc} Erwartet: ${Math.round(roleNeed(cur, year) * 100)} % der möglichen Einsatzminuten.`}>{ROLE_DEF[cur].label}<em>{Math.round(roleNeed(cur, year) * 100)} %</em></span>
             <button type="button" className="vt-rstep" aria-label="Größere Rolle" disabled={disabled || i >= list.length - 1} onClick={() => step(1)}>›</button>
           </span>
         );

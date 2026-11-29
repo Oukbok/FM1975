@@ -14,7 +14,7 @@ import { CalendarEngine } from '../../engine/calendar';
 import { ContractTerms, NegCtx, packageCost } from '../../engine/contractNegotiation';
 import { economyScale, formatMoney } from '../../engine/economy';
 import { PROMISES, PromiseType } from '../../engine/transferMarket';
-import { ROLE_DEF, type RoleKey } from '../../engine/squadRoles';
+import { ROLE_DEF, roleNeed, type RoleKey } from '../../engine/squadRoles';
 import { wageLimitFactor } from '../../game/budgetPlan';
 import { clubOptionOpen, exerciseClubOption } from '../../game/contractClausesGame';
 import { RENEW_PROMISES } from '../../game/contractTalk';
@@ -35,7 +35,7 @@ export type PlayerReq = { kind: 'renew'; pid: string } | { kind: 'transfer'; tal
 
 const viewOf = (g: Game, req: PlayerReq): NegView | null => (req.kind === 'renew' ? renewView(g, req.pid) : transferViewOf(g, req.talkId));
 const pctText = (v: number) => `${Math.round(v * 100)} %`;
-const roleNext = (r: RoleKey) => `Zugesagt: ${ROLE_DEF[r].label} – er erwartet ${Math.round(ROLE_DEF[r].need * 100)} % der möglichen Einsatzminuten, gemessen über die Saison.`;
+const roleNext = (r: RoleKey, year: number) => `Zugesagt: ${ROLE_DEF[r].label} – er erwartet ${Math.round(roleNeed(r, year) * 100)} % der möglichen Einsatzminuten, gemessen über die Saison.`;
 
 /** Vereinbarte Punkte als Liste (nur, was vereinbart ist). */
 function termLines(d: NegView['d'], t: ContractTerms): { k: string; v: string }[] {
@@ -119,7 +119,7 @@ export function PlayerTalk({ g, req, onClose, onChange, steps }: { g: Game; req:
         ok, stamp: 'Einig', date: today, title: `${p.fullName} verlängert`, parties: [g.manager?.name ?? 'Manager', p.fullName],
         text: `Der neue Vertrag läuft bis ${utcDate(p.contract.expiryDate)}.`,
         terms: deal ? termLines(v.d, deal) : [], recap,
-        next: ['Der neue Vertrag gilt ab sofort.', ...(deal?.role ? [roleNext(deal.role)] : []), ...(deal?.promises.length ? ['Deine Zusagen werden am Saisonende geprüft – gebrochene kosten Glaubwürdigkeit.'] : []), ...(deal && (deal.signing || deal.agent) ? [`Handgeld und Provision (${fmtPriceAuto(deal.signing + deal.agent)}) sind gebucht.`] : [])],
+        next: ['Der neue Vertrag gilt ab sofort.', ...(deal?.role ? [roleNext(deal.role, year)] : []), ...(deal?.promises.length ? ['Deine Zusagen werden am Saisonende geprüft – gebrochene kosten Glaubwürdigkeit.'] : []), ...(deal && (deal.signing || deal.agent) ? [`Handgeld und Provision (${fmtPriceAuto(deal.signing + deal.agent)}) sind gebucht.`] : [])],
       } : {
         ok, stamp: 'Gescheitert', date: today, title: `Keine Einigung mit ${p.lastName}`,
         text: v.endNote ?? `${p.lastName} hat die Gespräche abgebrochen.`,
@@ -134,7 +134,7 @@ export function PlayerTalk({ g, req, onClose, onChange, steps }: { g: Game; req:
         title: done ? `${p.fullName} ist dein Spieler` : `Einigung mit ${p.fullName}`,
         text: done ? `${p.fullName} wechselt von ${seller?.name ?? 'seinem Verein'} zu ${club.name}.` : `Verein und Spieler haben zugestimmt.`,
         terms: [{ k: talk?.pkg?.loan ? 'Leihe' : 'Ablöse', v: fee }, ...(deal ? termLines(v.d, deal) : [])], recap,
-        next: [deal?.kind === 'youth' ? `Jugendvertrag: Er spielt in deiner ${p.age >= 18 ? 'A' : 'B'}-Jugend (Jugend › Jugend).` : deal?.role ? roleNext(deal.role) : '', done ? (deal?.kind === 'youth' ? 'Er ist ab sofort in deiner Jugend.' : 'Er steht ab sofort in deinem Kader.') : talk?.freeAgent ? 'Er kommt ablösefrei, sobald sein Vertrag ausgelaufen ist (1. Juli).' : inTransferWindow(g.calendar.currentDate) ? 'Der Wechsel wird vollzogen.' : 'Der Wechsel wird am ersten Tag des nächsten Transferfensters vollzogen.',
+        next: [deal?.kind === 'youth' ? `Jugendvertrag: Er spielt in deiner ${p.age >= 18 ? 'A' : 'B'}-Jugend (Jugend › Jugend).` : deal?.role ? roleNext(deal.role, year) : '', done ? (deal?.kind === 'youth' ? 'Er ist ab sofort in deiner Jugend.' : 'Er steht ab sofort in deinem Kader.') : talk?.freeAgent ? 'Er kommt ablösefrei, sobald sein Vertrag ausgelaufen ist (1. Juli).' : inTransferWindow(g.calendar.currentDate) ? 'Der Wechsel wird vollzogen.' : 'Der Wechsel wird am ersten Tag des nächsten Transferfensters vollzogen.',
           ...(deal?.promises.length ? ['Deine Zusagen werden am Saisonende geprüft.'] : [])],
       } : {
         ok, stamp: 'Gescheitert', date: today, title: `${p.lastName} kommt nicht`,
