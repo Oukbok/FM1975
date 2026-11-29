@@ -27,6 +27,7 @@ import { freeAgentDestination, preferredClub } from './playerWishesGame';
 import { personaOf } from '../engine/persona';
 import { moraleJolt } from './moraleJolt';
 import { Game } from './state';
+import { aiForeignRoom } from './aiForeign';
 import { noteSquad } from './aiSquadLog';
 import { sellAbroad } from './aiOffers';
 import { clearContractExtras } from './contractClausesGame';
@@ -110,7 +111,7 @@ export function offerContract(g: Game, playerId: string, wage: number, years: nu
 /** Neuer Verein für einen eigenen Spieler (Vertragsende/Vorvertrag): nach seinen Wünschen. */
 function pickBuyer(g: Game, p: Player, exclude: string, seed: string): Club | null {
   const cands = Object.values(g.clubs).filter((c) => c.id !== exclude && c.id !== g.managedClubId && !c.guest && !isForeignId(c.id)
-    && Math.abs((c.reputation ?? 60) - p.overall) <= 14 && c.playerIds.length < 30);
+    && Math.abs((c.reputation ?? 60) - p.overall) <= 14 && c.playerIds.length < 30 && aiForeignRoom(g, c, p));
   if (!cands.length) return null;
   let i = 0;
   return preferredClub(g, p, cands, () => hashRand(seed + i++)) ?? cands.sort((a, b) => b.reputation - a.reputation)[0];

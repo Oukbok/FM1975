@@ -24,6 +24,7 @@ import { isAiClub, monthsLeftOf, recentlyMoved, reportDeal, RoundCtx, squadOf } 
 import { transferPlayer } from './contracts';
 import { willJoin } from './playerWishesGame';
 import { MIN_SQUAD } from './squads';
+import { aiCanLose, aiForeignRoom } from './aiForeign';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
@@ -53,7 +54,7 @@ export function poachStar(ctx: RoundCtx, buyer: Club, a: SquadAssessment): boole
     const bar = Math.max(grp.startMin + (rank < TOP_N ? 2 : 3), Math.round(a.level) - (rank < TOP_N ? 1 : 0));
     const cands = ctx.pool.filter((p) => GROUP_OF[p.naturalPosition] === grp.group && p.overall >= bar && p.age >= 20 && p.age <= 29
       && p.clubId !== buyer.id && !ctx.busy.has(p.id) && !p.contract.preContractClubId && !p.isYouth && !recentlyMoved(p, today)
-      && p.contract.transferValue * 0.85 <= budget * credit && (g.clubs[p.clubId]?.reputation ?? 99) <= buyer.reputation - (rank < TOP_N ? 3 : 6))
+      && p.contract.transferValue * 0.85 <= budget * credit && (g.clubs[p.clubId]?.reputation ?? 99) <= buyer.reputation - (rank < TOP_N ? 3 : 6) && aiForeignRoom(g, buyer, p))
       .sort((x, y) => y.overall - x.overall).slice(0, 3);
     for (const p of cands) {
       if (tryBuy(ctx, buyer, p, budget, credit)) { m.arrivals[key] = done + 1; return true; }
@@ -65,7 +66,7 @@ export function poachStar(ctx: RoundCtx, buyer: Club, a: SquadAssessment): boole
 function tryBuy(ctx: RoundCtx, buyer: Club, p: Player, budget: number, credit: number): boolean {
   const { g, rng, today, year } = ctx;
   const seller = g.clubs[p.clubId];
-  if (!seller || !isAiClub(g, seller) || seller.playerIds.length <= MIN_SQUAD - 2) return false;
+  if (!seller || !isAiClub(g, seller) || seller.playerIds.length <= MIN_SQUAD - 2 || !aiCanLose(g, seller, p)) return false;
   const pos = sellerPosition(p, seller, buyer, { year, monthsLeft: monthsLeftOf(p, today), bosman: bosmanActive(today), squad: squadOf(g, seller), rival: false, scope: 'germany' });
   const raw = p.contract.transferValue * (1.1 + rng() * 0.3);
   const cap = capBase(year, 'germany');

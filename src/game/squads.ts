@@ -13,6 +13,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { refreshOverall } from '../engine/development';
 import { GEM_CHANCE_YOUNG_PRO, maybeMakeGem } from '../engine/gems';
 import { FIXED_SHIRTS_FROM, numberClub, shirtSeasonOf } from '../engine/shirtNumbers';
+import { aiForeignFull } from './aiForeign';
 
 const TEMPLATE: Position[] = ['TW', 'TW', 'LIB', 'IV', 'IV', 'RV', 'LV', 'DM', 'ZM', 'ZM', 'OM', 'RA', 'LA', 'MS', 'MS', 'HS', 'ZM', 'LV', 'IV', 'RM'];
 export const MIN_SQUAD = 20;
@@ -129,7 +130,7 @@ export function fillSquad(game: Game, club: Club, date: string, min = MIN_SQUAD,
     const strength = Math.round(Math.max(40, Math.min(82, level - 8 + (age - 18) * 1.5 + anchor + (Math.random() - 0.5) * 10)));
     const p = createPlayer({
       id: `${club.id}_r${year}_${n++}_${Math.floor(Math.random() * 1e6)}`, clubId: club.id, pos, age, strength,
-      year, date, rng: Math.random, shirt: 0,
+      year, date, rng: Math.random, shirt: 0, domestic: aiForeignFull(game, club) || undefined, // Ausländerregel (game/aiForeign.ts)
     });
     refreshOverall(p);
     // Gehalt im Gefüge des Vereins (Nachrücker kosten, was der Kader im Schnitt verdient).

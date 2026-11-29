@@ -28,6 +28,7 @@ import { repairSquadLists } from './squads';
 import { loanLimitBlocker, loanRulesNow, makeLoan } from './loanLife';
 import { loanFrequency } from '../data/loanRules';
 import { Game } from './state';
+import { aiForeignRoom } from './aiForeign';
 
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -57,7 +58,7 @@ export function loanTaker(g: Game, p: Player, lender: Club): Club | null {
   const group = GROUP_OF[p.naturalPosition];
   let best: Club | null = null, bestS = 0;
   for (const c of Object.values(g.clubs)) {
-    if (c.id === lender.id || !isAiClub(g, c) || c.playerIds.length >= 25 || borrowedBy(g, c) >= MAX_BORROWED) continue;
+    if (c.id === lender.id || !isAiClub(g, c) || c.playerIds.length >= 25 || borrowedBy(g, c) >= MAX_BORROWED || !aiForeignRoom(g, c, p)) continue;
     if ((c.reputation ?? 60) > (lender.reputation ?? 60) - 4) continue;
     const a = assessSquad(squadOf(g, c), c.tactics?.formation);
     const need = a.groups[group];

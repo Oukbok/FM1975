@@ -18,9 +18,10 @@ import { marketValueFor } from '../engine/clubEconomy';
 import { POSITION_GROUPS, type Player, type Position } from '../types';
 import type { ClubTransferRow, ClubTransferSeason } from './clubTransfers';
 import type { Game } from './state';
+import { quotaRoom } from '../engine/foreignQuota';
 
 /** Felder des Weltspieler-Tupels (wie `WP_FIELD` in game/worldPool.ts – hier ohne Import, keine Zyklen). */
-const F = { id: 0, club: 1, first: 2, last: 3, born: 6, pos: 7, ov: 8, pot: 9, youth: 12, shirt: 13 } as const;
+const F = { id: 0, club: 1, first: 2, last: 3, nat: 4, born: 6, pos: 7, ov: 8, pot: 9, youth: 12, shirt: 13 } as const;
 type Tup = (string | number | undefined)[];
 interface ClubLite { id: string; country: string; level: number; strength: number }
 
@@ -101,12 +102,21 @@ interface Ctx {
 
 const closed = (c: Ctx, a: ClubLite, b: ClubLite) => c.year < 1990 && a.country !== b.country && (EAST.has(a.country) || EAST.has(b.country));
 
-function relocate(c: Ctx, w: Tup, from: ClubLite, to: ClubLite, fee: number, kind: '' | 'l' | 'b'): void {
+const asPlayer = (w: Tup) => ({ id: w[F.id], nationality: w[F.nat], history: { stations: [] } }) as unknown as Player;
+/** Ausländerregel der Saison für Vereine des Heimatlandes (engine/foreignQuota.ts); Auslandsvereine frei. */
+function fits(c: Ctx, to: ClubLite, w: Tup): boolean {
+  if (to.country !== 'Deutschland') return true;
+  return quotaRoom((c.byClub.get(to.id) ?? []).filter((x) => !x[F.youth]).map(asPlayer), asPlayer(w), c.year);
+}
+
+function relocate(c: Ctx, w: Tup, from: ClubLite, to: ClubLite, fee: number, kind: '' | 'l' | 'b'): boolean {
+  if (!fits(c, to, w)) return false;
   const l = c.byClub.get(from.id); if (l) { const i = l.indexOf(w); if (i >= 0) l.splice(i, 1); }
   (c.byClub.get(to.id) ?? c.byClub.set(to.id, []).get(to.id)!).push(w);
   move(w, to.id);
   c.moved.add(w[F.id] as string);
   log(c.g, c.date(), w, c.year, from.id, to.id, kind === '' ? fee : 0, kind);
+  return true;
 }
 
 function pick<T>(xs: T[], r: () => number): T | undefined { return xs.length ? xs[Math.floor(r() * xs.length)] : undefined; }
@@ -128,7 +138,7 @@ function buyPlayer(c: Ctx, buyer: ClubLite, group: string, want: number): void {
       const age = c.year - (w[F.born] as number);
       if (w[F.youth] || age < 20 || age > 29 || grp(w) !== group || c.moved.has(w[F.id] as string) || c.g.worldTransfers?.l[w[F.id] as string]) continue;
       const d = Math.abs((w[F.ov] as number) - want);
-      if ((w[F.ov] as number) >= buyer.strength - 6 && (!best || d < best.d)) best = { w, s, d };
+      if ((w[F.ov] as number) >= buyer.strength - 6 && (!best || d < best.d) && fits(c, buyer, w)) best = { w, s, d };
     }
   }
   if (best) relocate(c, best.w, best.s, buyer, valueOf(best.w, c.year) * (0.8 + c.r() * 0.5), '');
@@ -160,7 +170,7 @@ function runWindow(c: Ctx, scale: number): void {
     const to = pick(clubsIn(c, club, want, want + 10, 0.6), c.r);
     if (!to) continue;
     const fee = valueOf(w, c.year) * (0.9 + c.r() * 0.6) * (to.strength > club.strength + 8 ? 1.15 : 1);
-    relocate(c, w, club, to, fee, '');
+    if (!relocate(c, w, club, to, fee, '')) continue;
     if (c.r() < 0.75) buyPlayer(c, club, grp(w), (w[F.ov] as number) - 3);
   }
   // 1b) Verstärkung: Erstligisten holen je Fenster einen Spieler auf Stammplatz-Niveau (der Kader wird danach nachgeführt).
@@ -180,7 +190,7 @@ function runWindow(c: Ctx, scale: number): void {
       } else if (age >= 18 && age <= 21 && rank >= 15 && (w[F.ov] as number) < club.strength - 5 && c.r() < 0.16 * scale) {
         const to = pick(clubsIn(c, club, club.strength - 18, club.strength - 6, 0.9), c.r);
         if (!to) return;
-        relocate(c, w, club, to, 0, 'l');
+        if (!relocate(c, w, club, to, 0, 'l')) return;
         loans[id] = [club.id, scale < 1 ? c.year : c.year + 1];
       }
     });

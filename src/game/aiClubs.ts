@@ -41,6 +41,8 @@ import { willJoin } from './playerWishesGame';
 import { poachStar } from './aiStarMarket';
 import { aiLoansSeasonEnd } from './aiLoans';
 import { coachRecordsSeasonEnd } from './coachRecord';
+import { aiCanLose, aiForeignRoom, quotaYear } from './aiForeign';
+import { quotaCulprit, quotaExcess } from '../engine/foreignQuota';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
@@ -164,6 +166,7 @@ function marketRound(g: Game, today: string, winter: boolean, rng: () => number)
     const squad = squadOf(g, club);
     const a = assessSquad(squad, club.tactics?.formation, winter ? 60 : 9999);
     listSurplus(club, a);
+    aiForeignTrim(g, club, today); // über der Ausländerregel: einen Ausländer abgeben (game/aiForeign.ts)
     if (firstSummer) {
       philosophyYouth(g, club, a, today, m);
       // Nachwuchs-Investitionen nach Umsatz und Philosophie (game/youthInvest.ts).
@@ -279,7 +282,7 @@ function buyDomestic(ctx: RoundCtx, buyer: Club, a: SquadAssessment, need: Group
   const cands = ctx.pool.filter((p) => p.clubId !== buyer.id && GROUP_OF[p.naturalPosition] === need.group
     && p.overall >= want.min && p.age <= maxAge && !p.isYouth && !ctx.busy.has(p.id)
     && !p.contract.preContractClubId && !recentlyMoved(p, today)
-    && p.contract.transferValue * 0.85 <= budget);
+    && p.contract.transferValue * 0.85 <= budget && aiForeignRoom(g, buyer, p));
   if (!cands.length) return false;
   // Qualitätsbedarf: Stärkere als das Ideal sind willkommen (wenn bezahlbar und er will).
   const fit = (o: number) => need.quality ? Math.max(0, want.ideal - o) * 2 + Math.max(0, o - want.ideal) * 0.5 : Math.abs(o - want.ideal) * 2;
@@ -288,7 +291,7 @@ function buyDomestic(ctx: RoundCtx, buyer: Club, a: SquadAssessment, need: Group
   const ranked = cands.map((p) => ({ p, s: score(p) })).sort((x, y) => y.s - x.s).slice(0, 4);
   for (const { p } of ranked) {
     const seller = g.clubs[p.clubId];
-    if (!seller || !isAiClub(g, seller) || seller.playerIds.length <= MIN_SQUAD - 1) continue;
+    if (!seller || !isAiClub(g, seller) || seller.playerIds.length <= MIN_SQUAD - 1 || !aiCanLose(g, seller, p)) continue;
     const sSquad = squadOf(g, seller);
     const pos = sellerPosition(p, seller, buyer, { year, monthsLeft: monthsLeftOf(p, today), bosman: bosmanActive(today), squad: sSquad, rival: false, scope: 'germany' });
     if (pos.untouchable && (buyer.reputation ?? 0) < (seller.reputation ?? 0) + 8) continue;
@@ -349,6 +352,7 @@ function buyExternal(ctx: RoundCtx, club: Club, need: GroupNeed, want: { min: nu
     age: lower ? 19 + Math.floor(rng() * 7) : 21 + Math.floor(rng() * 8), strength, year, date: today, rng, shirt: 0, origin,
   });
   refreshOverall(p);
+  if (!aiForeignRoom(g, club, p)) return false; // Ausländerregel der Saison: dann Inland/unterklassig
   p.contract.transferValue = marketValueFor(p, year);
   const fee = r5k(p.contract.transferValue * (lower ? 0.7 : 1));
   if (fee > club.finances.transferBudget) return false;
@@ -399,6 +403,26 @@ function sellSurplus(g: Game, club: Club, a: SquadAssessment, today: string, max
   return n;
 }
 
+/**
+ * Ausländerregel (engine/foreignQuota.ts): Liegt der Verein darüber (Startdaten, Leih-Rückkehr,
+ * alter Spielstand), gibt er je Markttag den entbehrlichsten betroffenen Spieler ins Ausland ab.
+ * Gelöscht wird nichts sonst; Zugänge danach passen wieder in die Quote.
+ */
+export function aiForeignTrim(g: Game, club: Club, today: string): boolean {
+  const year = quotaYear(g);
+  const squad = squadOf(g, club);
+  const kind = quotaExcess(squad, year);
+  if (!kind || (kind === 'national' && club.playerIds.length <= MIN_SQUAD + 2)) return false;
+  const busy = new Set((g.transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
+  const p = squad.filter((x) => quotaCulprit(x, kind, year) && !x.loan && !x.contract.preContractClubId && !busy.has(x.id))
+    .sort((x, y) => (x.overall - x.age * 0.3) - (y.overall - y.age * 0.3))[0];
+  if (!p) return false;
+  const fee = p.age <= 30 ? r5k(p.contract.transferValue * 0.6) : 0;
+  market(g).news.push(`${club.name} gibt ${p.fullName} (${p.nationality}) ins Ausland ab – Ausländerregel`);
+  sellAbroad(g, p, club, 'Ausland', fee, today);
+  return true;
+}
+
 /** Sommer: einen alternden Ergänzungsspieler abgeben (Platz für Jüngere). */
 function releaseVeteran(g: Game, club: Club, squad: Player[], a: SquadAssessment, today: string): void {
   const v = squad.filter((p) => p.age >= 32 && p.overall < a.level - 4 && club.playerIds.includes(p.id))
@@ -437,7 +461,7 @@ export function aiWindowClose(g: Game, today: string): string[] {
 export function needBidders(g: Game, p: Player, fee: number): Club[] {
   const group = GROUP_OF[p.naturalPosition];
   return aiClubs(g)
-    .filter((c) => c.id !== p.clubId && c.id !== g.managedClubId && c.finances.transferBudget >= fee && c.playerIds.length < BUY_SQUAD_MAX)
+    .filter((c) => c.id !== p.clubId && c.id !== g.managedClubId && c.finances.transferBudget >= fee && c.playerIds.length < BUY_SQUAD_MAX && aiForeignRoom(g, c, p))
     .map((c) => {
       const a = assessSquad(squadOf(g, c), c.tactics?.formation);
       const need = a.groups[group];

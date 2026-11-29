@@ -223,6 +223,8 @@ export interface AiEconomyContext {
    * Fester Posten wie Stadion und Gelände: Der Gehaltsrahmen der Spieler ist, was danach bleibt.
    */
   staffAnnual?: Record<string, number>;
+  /** Ausländerregel der KI (game/aiForeign.ts): passt der Spieler in den Kader? Fehlt = frei. */
+  room?: (c: Club, p: Player) => boolean;
 }
 
 /** Exponent der Gehaltsverteilung im KI-Kader: 0,72 bis 1985, 1,0 ab 2000 (Bosman, Star-Gehälter). */
@@ -258,6 +260,9 @@ function squadRankValue(c: Club, players: Record<string, Player>, rank: number):
   const ovr = c.playerIds.map((id) => players[id]?.overall ?? 0).sort((a, b) => b - a);
   return ovr[Math.min(rank, ovr.length - 1)] ?? 60;
 }
+
+/** Probe für „noch Platz für einen Ausländer?“ (Nicht-Europäer ohne Stationen im Land). */
+const FOREIGN_PROBE = { id: '_quota_probe', nationality: 'BRA', history: { stations: [] } } as unknown as Player;
 
 function movePlayer(p: Player, from: Club | null, to: Club | null, feeNominal: number, ctx: AiEconomyContext, abroad: string): void {
   if (from) {
@@ -305,7 +310,7 @@ function secureKeepers(c: Club, league: Club[], ctx: AiEconomyContext, scale: nu
     const spare = league
       .filter((s) => s.id !== c.id && s.id !== ctx.managedClubId && keeperCount(s, ctx.players) > MIN_KEEPERS)
       .flatMap((s) => s.playerIds.map((id) => ctx.players[id]).filter((p) => p?.naturalPosition === 'TW'))
-      .filter((p) => p.overall >= strength - 4 && p.age <= 33 && affordable(p.contract.transferValue * scale))
+      .filter((p) => p.overall >= strength - 4 && p.age <= 33 && affordable(p.contract.transferValue * scale) && (ctx.room?.(c, p) ?? true))
       .sort((a, b) => b.overall - a.overall)[0];
     if (spare) {
       const seller = ctx.clubs[spare.clubId];
@@ -320,6 +325,7 @@ function secureKeepers(c: Club, league: Club[], ctx: AiEconomyContext, scale: nu
     const p = createPlayer({
       id: `${c.id}_t${ctx.year}_tw${k}_${Math.floor(ctx.rng() * 1e6)}`, clubId: c.id, pos: 'TW',
       age: 23 + Math.floor(ctx.rng() * 9), strength, year: ctx.year, date: ctx.date, rng: ctx.rng, shirt: 0,
+      domestic: (ctx.room && !ctx.room(c, FOREIGN_PROBE)) || undefined,
     });
     refreshOverall(p);
     p.contract.transferValue = marketValueFor(p, ctx.year);
@@ -452,7 +458,7 @@ export function runAiEconomy(ctx: AiEconomyContext): string[] {
       // Käufer: reichster KI-Verein mit Platz und Geld, sonst Ausland (zahlt nach der Weltkurve).
       const buyer = league
         .filter((b) => b.id !== c.id && isAi(b) && !hasTransferBan(b, ctx.season) && b.playerIds.length < MAX_SQUAD
-          && b.finances.balance - domestic > 0.3 * lastRevenue(b, ctx.year, ctx.tier))
+          && b.finances.balance - domestic > 0.3 * lastRevenue(b, ctx.year, ctx.tier) && (ctx.room?.(b, sell) ?? true))
         .sort((a, b) => b.finances.balance - a.finances.balance)[0] ?? null;
       const abroad = Math.round(Math.max(sell.contract.transferValue, cappedMarketValue(baseMarketValue(sell), ctx.year, 'world') * 0.8) * scale);
       const fee = buyer ? domestic : abroad;

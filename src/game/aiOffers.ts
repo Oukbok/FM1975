@@ -32,6 +32,7 @@ import { CHOICE_HANDLERS } from './eventsGame';
 import { repairSquadLists } from './squads';
 import { needBidders } from './aiClubs';
 import { Game } from './state';
+import { aiForeignRoom } from './aiForeign';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const OFFER_DAYS = new Set(['07-08', '07-22', '08-05', '08-19', '01-06', '01-20']);
@@ -53,7 +54,7 @@ function pickBidder(g: Game, p: Player, own: Club, fee: number): Club | null {
   const planned = needBidders(g, p, fee).filter((c) => c.id !== own.id && !c.guest && !isForeignId(c.id) && c.reputation >= own.reputation - 8);
   if (planned.length) return planned[Math.floor(Math.random() * Math.min(2, planned.length))];
   const cands = Object.values(g.clubs).filter((c) => c.id !== own.id && !c.guest && !isForeignId(c.id)
-    && c.reputation >= Math.max(own.reputation - 4, p.overall - 6) && c.finances.transferBudget >= fee && c.playerIds.length < 30);
+    && c.reputation >= Math.max(own.reputation - 4, p.overall - 6) && c.finances.transferBudget >= fee && c.playerIds.length < 30 && aiForeignRoom(g, c, p));
   if (!cands.length) return null;
   cands.sort((a, b) => b.reputation - a.reputation);
   return cands[Math.floor(Math.random() * Math.min(4, cands.length))];

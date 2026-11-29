@@ -7,6 +7,7 @@
 // Käufer international, wie dicht ist seine Position besetzt?
 // =============================================================================
 import { playerLevel } from './state';
+import { aiForeignRoom } from './aiForeign';
 import { returnLoan } from './loanLife';
 import { GROUP_OF } from '../engine/aiManager';
 import { bookTransfer } from '../engine/finances';
@@ -167,7 +168,7 @@ export function clubWants(g: Game, p: Player, c: Club): boolean {
  * brauchen; er wählt nach seinen Wünschen (Größe, Stammplatz, Heimat …).
  */
 export function freeAgentDestination(g: Game, p: Player, exclude: string, rng: () => number): Club | null {
-  const cands = Object.values(g.clubs).filter((c) => isLeagueClub(c) && c.id !== exclude && c.id !== g.managedClubId && clubWants(g, p, c));
+  const cands = Object.values(g.clubs).filter((c) => isLeagueClub(c) && c.id !== exclude && c.id !== g.managedClubId && clubWants(g, p, c) && aiForeignRoom(g, c, p));
   return preferredClub(g, p, cands, rng);
 }
 

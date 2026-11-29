@@ -1,6 +1,7 @@
 // Manager-KI-Test ohne UI: Trainer der KI-Vereine, Kaderplanung im Sommer-
 // fenster, eigener Verein bleibt unberührt, Druck/Karussell, Migration.
 //   npm run test:ai
+import { aiForeignRoom } from '../src/game/aiForeign';
 import { createNewGame } from '../src/game/newGame';
 import { processDay, HEADLESS_UI } from '../src/game/day';
 import { aiWindowClose, migrateAiClubs, needBidders } from '../src/game/aiClubs';
@@ -69,7 +70,9 @@ for (const c of ai) {
 }
 
 // 3) Bedarf: Verein ohne Ersatztorhüter sucht einen Torwart
-const needy = ai.find((c) => c.playerIds.length >= 21)!;
+// Ausländerregel (game/aiForeign.ts): nur ein Verein, bei dem der Torwart in die Quote passt.
+const gk0 = Object.values(g.players).filter((p) => p.naturalPosition === 'TW' && p.clubId === own.id).sort((x, y) => y.overall - x.overall)[0];
+const needy = ai.find((c) => c.playerIds.length >= 21 && (!gk0 || aiForeignRoom(g, c, gk0)))!;
 const keepers = needy.playerIds.filter((id) => g.players[id].naturalPosition === 'TW');
 for (const id of keepers.slice(1)) { needy.playerIds = needy.playerIds.filter((x) => x !== id); delete g.players[id]; }
 const a = assessSquad(needy.playerIds.map((id) => g.players[id]), needy.tactics.formation);

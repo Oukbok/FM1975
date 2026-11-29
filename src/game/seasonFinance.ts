@@ -6,6 +6,7 @@
 import { euroCompLabel } from '../data/euroFormats';
 import { playerLevel } from './state';
 import { Game } from './state';
+import { aiForeignRoom } from './aiForeign';
 import { Club } from '../types';
 import { economyScale, euroMoneyFactor, euroStartFactor, yearOf } from '../engine/economy';
 import {
@@ -119,6 +120,7 @@ export function openFinancialSeason(g: Game, newSeason: string, date: string, pr
     clubs: g.clubs, players: g.players, managedClubId: g.managedClubId, season: newSeason, date, year,
     rng: Math.random, autoManageMine: !!(g as any).simAutoManage, skipInvest: true, tier,
     staffAnnual: aiStaffAnnual(g, year), // Stab als fester Posten im Personalrahmen (game/staffAi.ts)
+    room: (c, p) => aiForeignRoom(g, c, p), // Ausländerregel der KI (game/aiForeign.ts)
   });
   if (news.length) {
     pushMessage(g.messages, makeMessage({

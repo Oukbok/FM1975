@@ -72,6 +72,7 @@ import { contractSeasonStart } from './contractClausesGame';
 import { honoursSeasonEnd } from './clubHonours';
 import { worldPoolSeason } from './worldPool';
 import { adoptWorldSquad, dropGuestClubs, squadToWorld } from './worldSquad';
+import { fitStartSquads } from './aiForeign';
 import { adoptHead, ensureWorldHeads, stashHead } from './worldCoaches';
 import { storeSeasonResults } from './leagueResults';
 import { bindGameIds } from './resetModuleState';
@@ -307,7 +308,7 @@ export function startNextSeason(g: Game): void {
       const sc = g.simClubs[id];
       if (sc) {
         g.clubs[id] = buildProClub(sc, g.managedClubId, seasonStart, g.players, g.youthPlayers, levelOfTier(membership[playerDivId].meta.tier));
-        adoptWorldSquad(g, g.clubs[id], nextStartYear);
+        if (!adoptWorldSquad(g, g.clubs[id], nextStartYear)) fitStartSquads(g, [g.clubs[id]], nextStartYear); // ohne Weltkader: Ausländerquote (game/aiForeign.ts)
         adoptHead(g, g.clubs[id]); // Trainer bleibt (game/worldCoaches.ts)
         delete g.simClubs[id];
       }

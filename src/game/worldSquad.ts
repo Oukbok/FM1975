@@ -25,6 +25,7 @@ import type { Game } from './state';
 import { WP_FIELD as W, buildWorldPlayer, isWorldId, numberWorldPool, takeWorldSquad, type WP } from './worldPool';
 import { assignShirtNumbers } from './squads';
 import { ensureSeating } from '../engine/seating';
+import { quotaPick } from '../engine/foreignQuota';
 
 type WorldMark = Player & { world?: boolean };
 const startYearOf = (g: Game) => Number((g.season ?? '1975').slice(0, 4)) || Number(g.calendar.currentDate.slice(0, 4));
@@ -89,7 +90,9 @@ export function adoptWorldSquad(g: Game, club: Club, year: number): number {
   // Auswahl: zwei Torhüter sicher, sonst die Stärksten.
   const sorted = [...pros].sort((a, b) => b[W.ov] - a[W.ov]);
   const gks = sorted.filter((w) => w[W.pos] === 'TW').slice(0, 2);
-  const pick = [...gks, ...sorted.filter((w) => !gks.includes(w))].slice(0, size).sort((a, b) => b[W.ov] - a[W.ov]);
+  // Ausländerregel der Saison (engine/foreignQuota.ts): Ausländer nur bis zur Quote, sonst die nächsten Einheimischen.
+  const asPlayer = (w: WP) => ({ id: w[W.id], nationality: w[W.nat], history: { stations: [] } }) as unknown as Player;
+  const pick = quotaPick([...gks, ...sorted.filter((w) => !gks.includes(w))], size, year, asPlayer).sort((a, b) => b[W.ov] - a[W.ov]);
   const taken = new Set(pick.map((w) => w[W.id]));
   const wageGen = gen.reduce((a, p) => a + p.contract.weeklyWage, 0);
   const next: Player[] = pick.map((w, i) => {

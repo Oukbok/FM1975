@@ -79,6 +79,7 @@ import { startNationalJob } from './national/nationalJob';
 import { migrateContracts2 } from './contractClausesGame';
 import { bindHonours } from './clubHonours';
 import { ensureWorldPool } from './worldPool';
+import { fitStartSquads } from './aiForeign';
 import { ensureContinents } from './continents';
 import { ensureRanking } from './national/ranking';
 import { startWorldPlaces } from './worldPlacesSeed';
@@ -344,6 +345,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   recordBudgetPlan(g0, { pending: true }); // Saisonbudget (game/budgetPlan.ts)
   migratePositionSkills(g0); // Positionsvertrautheit aller Spieler (game/positionsGame.ts)
   migrateYouthComps(g0); // Jugendwettbewerbe der Saison (game/youthComps/)
+  fitStartSquads(g0, Object.values(g0.clubs).filter(isLeagueClub)); // Startkader in der Ausländerquote der Saison (game/aiForeign.ts)
   initLegends(g0, opts.legends !== false); // Ausnahmetalente der Fußballgeschichte (still, game/legendsGame.ts)
   migrateContracts2(g0); // Vertragsbausteine-Zustand von Beginn an (wie beim Laden, game/contractClausesGame.ts)
   harmonizeSeason(g0); // Rahmenterminkalender: Wochenendspiele an Pokal-/Europapokalwochen (game/fixtureWatch.ts)
