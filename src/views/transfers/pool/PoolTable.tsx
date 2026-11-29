@@ -30,7 +30,7 @@ import { clubObj, leagueLabel } from './poolParts';
 
 const nextSort = (s: MarketSort, k: MarketSortKey): MarketSort => (s.k === k ? { k, dir: s.dir === -1 ? 1 : -1 } : { k, dir: k === 'name' ? 1 : -1 });
 
-export function PoolTable({ g, rows, info, offset, count, sort, onSort, selectedId, onSelect, onOpen, extra }: {
+export function PoolTable({ g, rows, info, offset, count, sort, onSort, selectedId, onSelect, onOpen, extra, bulk }: {
   g: Game; rows: PoolRow[]; info: Map<string, MarketInfo>;
   /** Rang der ersten Zeile − 1 (Seiten zu 100 Spielern) */
   offset: number;
@@ -39,6 +39,8 @@ export function PoolTable({ g, rows, info, offset, count, sort, onSort, selected
   sort: MarketSort; onSort: (s: MarketSort) => void;
   selectedId: string | null; onSelect: (id: string) => void; onOpen: (id: string) => void;
   extra?: ReactNode;
+  /** Aktionen für angehakte Zeilen (z. B. „n scouten“, components/scouting/ScoutBulkButton.tsx) */
+  bulk?: (ids: string[], clear: () => void) => ReactNode;
 }) {
   const world = useMemo(() => poolRows(g).clubs, [g, g.calendar.currentDate]);
   const ms = useMultiSelect(rows.map((r) => r.id));
@@ -76,6 +78,7 @@ export function PoolTable({ g, rows, info, offset, count, sort, onSort, selected
       <div className="mk-bar">
         <span className="mk-count"><b>{count.toLocaleString('de-DE')}</b><span>Spieler gefunden</span></span>
         {ms.count > 0 && <span className="muted">{ms.count} ausgewählt</span>}
+        {bulk && ms.count > 0 && <span className="mk-bulk">{bulk(rows.filter((r) => ms.has(r.id)).map((r) => r.id), ms.clear)}</span>}
         <span className="mk-extra">{extra}</span>
       </div>
       <div className="mk-scroll">

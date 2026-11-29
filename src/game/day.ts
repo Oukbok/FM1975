@@ -49,6 +49,7 @@ import { rolesDaily } from './squadRolesGame';
 import { seasonPromisesDaily, seasonPromisesFitness } from './seasonPromisesGame';
 import { transferTalkDaily } from './transferTalks';
 import { scoutingDaily } from './scoutingGame';
+import { knowledgeOf } from './knowledge';
 import { softwareMonthly } from './scoutSoftware';
 import { abroadDaily } from './scoutAbroad';
 import { youthScoutDaily } from './youthScouting';
@@ -284,7 +285,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   { const mc = g.clubs[g.managedClubId]; if (mc) assignShirtNumbers(mc, g.players, shirtSeasonOf(today)); }
   buyBackDaily(g, today, (p, from, to, fee) => { transferPlayer(g, p, from, to, fee, today); repairSquadLists(g); });
   transferTalkDaily(g, today);
-  scoutingDaily(g, today); // Einzel-Scouting (Transfermarkt › Scouting)
+  scoutingDaily(g, today, (id) => knowledgeOf(g, id)); // Einzel-Scouting (Transfermarkt › Scouting)
   abroadDaily(g, today); // Scouts im Ausland: Rückkehr, Länderwissen, Funde (game/scoutAbroad.ts)
   youthScoutDaily(g, today); // Jugend-Sichtung bei einem Verein: Rückkehr, Berichte über alle Jugendspieler (game/youthScouting.ts)
   softwareMonthly(g, today); // Scouting-Abos am 1. abbuchen, Kündigungen (game/scoutSoftware.ts)

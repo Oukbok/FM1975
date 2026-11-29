@@ -18,7 +18,7 @@ import { minorBlockerAt } from '../../game/talentTransfer';
 import { toggleLoanListed } from '../../game/loanMarket';
 import { startLoanTalk } from '../../game/loanTalks';
 import { knowledgeView } from '../../game/knowledge';
-import { activeJob, cancelScouting, queueScouting, queuedJob, scoutSlots, scoutingOf } from '../../game/scoutingGame';
+import { activeJob, cancelScouting, queuedJob } from '../../game/scoutingGame';
 import { PIDSEL_CLEAR } from '../../ui/useMultiSelect';
 import { DEFAULT_LIST_NAME, listOf, moveToList, unwatch } from '../../game/watchlist';
 import { materializeWorldPlayer, worldClubs, worldEntry, worldEntryFast, worldPreviewPlayer, WP_FIELD } from '../../game/worldPool';
@@ -41,7 +41,7 @@ function playerOf(g: Game, id: string): Player | undefined {
 }
 
 /** Angaben für einen Scouting-Auftrag (voller Spieler oder Weltspieler). */
-function scoutArgs(g: Game, id: string): { id: string; name: string; clubName: string; abroad: boolean; youth: boolean } | null {
+export function scoutArgs(g: Game, id: string): { id: string; name: string; clubName: string; abroad: boolean; youth: boolean } | null {
   const p = playerOf(g, id);
   if (p) {
     if (p.clubId === g.managedClubId) return null;
@@ -120,25 +120,15 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
     const clearSel = () => { window.dispatchEvent(new Event(PIDSEL_CLEAR)); close(); };
     const open = group.filter((id) => !activeJob(g, id) && queuedJob(g, id) < 0 && scoutArgs(g, id));
     const running = group.filter((id) => activeJob(g, id) || queuedJob(g, id) >= 0);
-    const free = Math.max(0, scoutSlots(g) - scoutingOf(g).jobs.length);
     items.push({
-      label: open.length ? `${open.length} Spieler scouten${free < open.length ? ` (${free} sofort, Rest wartet)` : ''}` : 'Alle werden schon gescoutet',
+      label: open.length ? `${open.length} Spieler scouten …` : 'Alle werden schon gescoutet',
       icon: 'watchlist',
       run: () => {
         if (!open.length) { setNote('Für alle ausgewählten Spieler ist schon ein Scout unterwegs oder vorgemerkt.'); return; }
-        let started = 0, queued = 0, err: string | null = null;
-        for (const id of open) {
-          const a = scoutArgs(g, id);
-          const r = a ? queueScouting(g, a) : 'Spieler nicht gefunden.';
-          if (r === 'started') started++; else if (r === 'queued') queued++; else { err = r; break; }
-        }
-        onChange();
-        if (err || queued) {
-          const parts = [started && `${started} Scout${started === 1 ? '' : 's'} unterwegs`, queued && `${queued} vorgemerkt (starten, sobald ein Scout frei ist)`].filter(Boolean).join(', ');
-          setNote(`${parts || 'Nichts gestartet'}${err ? `. ${err}` : '.'}`);
-          return;
-        }
-        clearSel();
+        // Ziel wählen (components/scouting/ScoutOrder.tsx): ein Scout, nacheinander, Dauer-Prognose
+        const players = open.map((id) => scoutArgs(g, id)).filter((a): a is NonNullable<typeof a> => !!a);
+        close();
+        openScoutOrder({ players, done: (m) => { if (m) window.dispatchEvent(new Event(PIDSEL_CLEAR)); } });
       },
     });
     if (running.length) items.push({
@@ -274,7 +264,7 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
       label: job ? 'Scout ist unterwegs' : waiting ? 'Scouting vorgemerkt' : 'Scout schicken …', icon: 'watchlist', sep: true,
       run: () => {
         if (job || waiting) { setNote(job ? 'Ein Scout beobachtet ihn bereits (Transfermarkt › Scouting).' : 'Er ist vorgemerkt – ein Scout fährt los, sobald einer frei ist.'); return; }
-        // Dauer wählen (components/scouting/ScoutOrder.tsx)
+        // Ziel wählen (components/scouting/ScoutOrder.tsx)
         close();
         openScoutOrder({ id, name, clubName, abroad, youth });
       },

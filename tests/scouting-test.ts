@@ -9,7 +9,7 @@ import { prepareLoadedGame } from '../src/game/loadMigrations';
 import { knowCtx, knowledge, poolRows, type PoolRow } from '../src/game/playerPool';
 import { activeSub, buyBoost, buyProduct, cancelSub, productPrice, softProfile, subBoost, subscribe } from '../src/game/scoutSoftware';
 import { abroadCountries, abroadTerms, areaKnowledge, scoutStaff, startAbroad } from '../src/game/scoutAbroad';
-import { activeJob, busySlots, jobTerms, queueScouting, SCOUT_WEEKS, scoutReport, scoutSlots, scoutTerms, scoutingOf, suggestedScoutWeeks } from '../src/game/scoutingGame';
+import { activeJob, busySlots, cancelScouting, jobTerms, orderScouting, queueScouting, SCOUT_TARGETS, SCOUT_WEEKS, scoutPlan, scoutReport, scoutSlots, scoutTerms, scoutingOf, suggestedScoutWeeks } from '../src/game/scoutingGame';
 import { knowledgeOf } from '../src/game/knowledge';
 import { aiCampTalents, buildCamp, buildCost, campAt, campsOf, kidReady, monthlyCost, takeKid, youthCampsDaily } from '../src/game/youthCamps';
 import { quickHire } from '../src/game/trainerTeam';
@@ -234,5 +234,78 @@ if (process.env.PRICES) {
   until(g, plusDays(g.calendar.currentDate, 10));
   expect(scoutReport(g, abroadR.id)! >= better - 0.01, 'Bericht wurde schlechter');
   console.log('Einzel-Scouting: Dauer wählbar, Ergebnis = Prognose');
+}
+
+// --- Scouting-Ziel 50–100 % (Balken), Mehrfachauswahl = ein Scout nacheinander ----------
+{
+  const g = createNewGame({
+    managedClubId: 'muc',
+    manager: { name: 'Test', nationality: 'GER', birthYear: 1940, style: 'balanced', background: 'newcomer' } as any,
+    difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300,
+  });
+  const nowOf = (id: string) => knowledgeOf(g, id);
+  const rows = poolRows(g).rows.filter((r) => r.kind === 'world' && !r.youth && knowledgeOf(g, r.id) < 0.45);
+  const home = rows.filter((r) => r.country === 'Deutschland' && r.level === 2);
+  const abroadR = rows.find((r) => r.country === 'Niederlande' && r.level === 1)!;
+  expect(home.length >= 4 && abroadR, 'keine passenden Spieler');
+  const args = (r: PoolRow) => ({ id: r.id, name: r.name, clubName: r.clubId, abroad: r.country !== 'Deutschland', youth: r.youth });
+  for (const r of [home[0], abroadR]) {
+    const ps = SCOUT_TARGETS.map((t) => scoutPlan(g, [args(r)], t, nowOf));
+    console.log(`${r.country}: ` + ps.map((p) => `${Math.round(p.target * 100)} % ${p.days} T. ${fmt(p.nominal)}`).join(' | '));
+    expect(ps.every((p, i) => !i || (p.days >= ps[i - 1].days && p.cost >= ps[i - 1].cost)), 'höheres Ziel = länger und teurer');
+    const obs = ps.map((p) => p.rows[0].obs);
+    const first = obs[1] - obs[0], last = obs[5] - obs[4];
+    expect(last > first * 3, `50→60 % (${first.toFixed(1)} T.) nicht deutlich schneller als 90→100 % (${last.toFixed(1)} T.)`);
+    expect(ps.every((p) => Math.abs(p.k - (p.target >= 1 ? 0.97 : p.target)) < 1e-9), 'Ziel = Kenntnis des Berichts');
+  }
+  // Mehr Spieler = länger, Vereinskollegen schneller als fremde
+  const one = scoutPlan(g, [args(home[0])], 0.8, nowOf).days;
+  const two = scoutPlan(g, home.slice(0, 2).map(args), 0.8, nowOf).days;
+  const four = scoutPlan(g, home.slice(0, 4).map(args), 0.8, nowOf).days;
+  expect(one < two && two < four, `je Spieler länger (${one}/${two}/${four})`);
+  const mates = rows.filter((r) => r.clubId === home[0].clubId && r.id !== home[0].id);
+  if (mates.length) {
+    const same = scoutPlan(g, [args(home[0]), args(mates[0])], 0.8, nowOf).days;
+    const other = scoutPlan(g, [args(home[0]), args(home.find((r) => r.clubId !== home[0].clubId)!)], 0.8, nowOf).days;
+    console.log(`zwei Spieler desselben Vereins ${same} T., zweier Vereine ${other} T.`);
+    expect(same <= other, 'gleicher Verein nicht schneller');
+  }
+  // Ziel unter der heutigen Kenntnis: kein Auftrag
+  const known = poolRows(g).rows.find((r) => r.kind !== 'youth' && r.clubId !== g.managedClubId && knowledgeOf(g, r.id) > 0.72);
+  if (known) expect(scoutPlan(g, [args(known)], 0.5, nowOf).count === 0, 'bekannter Spieler bei 50 % trotzdem geplant');
+  // Gruppe: ein Platz, Kosten = Prognose, Ergebnis = Prognose, Sammelnachricht
+  const grp = home.slice(0, 3).map(args);
+  const plan = scoutPlan(g, grp, 0.9, nowOf);
+  const b0 = bal(g), slots0 = busySlots(g);
+  expect(orderScouting(g, grp, 0.9, nowOf) === 'started', 'Gruppe nicht gestartet');
+  expect(busySlots(g) === slots0 + 1, 'Gruppe belegt mehr als einen Platz');
+  expect(Math.abs(b0 - bal(g) - plan.nominal) < 2, 'Kosten ≠ Prognose');
+  expect(Math.max(...scoutingOf(g).jobs.map((j) => j.days)) === plan.days, 'Dauer ≠ Prognose');
+  const rt = roundtrip(g);
+  expect(rt.scouting!.jobs.filter((j) => j.grp).length === 3, 'Gruppe übersteht Speichern/Laden nicht');
+  // Abbrechen des ersten: die Späteren rücken vor
+  const c = roundtrip(g);
+  const j0 = c.scouting!.jobs.map((j) => ({ id: j.id, days: j.days })).sort((a, b) => a.days - b.days);
+  cancelScouting(c, j0[0].id);
+  expect(c.scouting!.jobs.length === 2 && c.scouting!.jobs.every((j) => j.days < j0.find((x) => x.id === j.id)!.days), 'Spätere rücken nicht vor');
+  const msgs0 = g.messages.length;
+  until(g, plusDays(g.calendar.currentDate, plan.days + 2));
+  for (const r of plan.rows) expect(Math.abs((g.scouting!.reports[r.a.id]?.k ?? 0) - r.k) < 0.001, `Bericht ${r.a.name} ≠ Prognose`);
+  expect(g.messages.filter((m) => m.subject.startsWith('Scoutingberichte: 3')).length === 1 && g.messages.length >= msgs0, 'keine Sammelnachricht');
+  expect(!scoutingOf(g).grpDone, 'Gruppen-Namen nicht aufgeräumt');
+  // Vorgemerkt: ohne freien Platz wartet die ganze Gruppe und startet gemeinsam
+  const h = createNewGame({
+    managedClubId: 'muc',
+    manager: { name: 'Test', nationality: 'GER', birthYear: 1940, style: 'balanced', background: 'newcomer' } as any,
+    difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300,
+  });
+  const hn = (id: string) => knowledgeOf(h, id);
+  const fill = rows.filter((r) => !home.slice(0, 3).includes(r));
+  for (let i = 0; busySlots(h) < scoutSlots(h); i++) expect(orderScouting(h, [args(fill[i])], 0.5, hn) === 'started', 'Füllauftrag');
+  expect(orderScouting(h, home.slice(0, 3).map(args), 0.7, hn) === 'queued', 'Gruppe nicht vorgemerkt');
+  expect(scoutingOf(h).queue!.length === 3 && new Set(scoutingOf(h).queue!.map((q) => q.grp)).size === 1, 'Warteschlange ohne Gruppe');
+  until(h, plusDays(h.calendar.currentDate, 40));
+  expect(!scoutingOf(h).queue?.length && home.slice(0, 3).every((r) => (h.scouting!.reports[r.id]?.k ?? 0) >= 0.7 - 0.001), 'vorgemerkte Gruppe nicht abgearbeitet');
+  console.log(`Scouting-Ziel: Gruppe 3 Spieler 90 % = ${plan.days} Tage / ${fmt(plan.nominal)}, ein Platz, Ergebnis = Prognose`);
 }
 console.log('OK – Scouting 2.0');

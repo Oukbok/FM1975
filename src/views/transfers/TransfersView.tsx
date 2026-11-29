@@ -1,4 +1,5 @@
 import ClubCrest from '../../components/ClubCrest';
+import { ScoutBulkButton } from '../../components/scouting/ScoutBulkButton';
 import { ovSpan } from '../../game/knowledge';
 import { ClubLink } from '../../components/club/ClubLink';
 import { ClubByName, LinkedText } from '../../ui/LinkedText';
@@ -130,6 +131,7 @@ export function TransfersView({ g, onDone }: { g: Game; onDone: () => void }) {
     <DashPage className="mk-split">
       <DashBox bare title={search ? 'Suchergebnis' : 'Transfermarkt'} span={1} rows={2} flush className="mk-box-wide">
         {list.length ? <MarketTable g={g} rows={list} info={info} onOpen={open} selectedId={selRow?.id ?? null} onSelect={setSelId} filtered={!!search || grp !== 'all' || filterCount(mf) > 0}
+              bulk={(ids, clear) => <ScoutBulkButton g={g} ids={ids} clear={clear} />}
           extra={<>
             {/* Transferbudget/Gehaltsspielraum stehen im Bereichskopf (shell/areaFacts.ts) */}
             <span className="mk-kv">Bedarf{needs(g).map((n) => <span key={n.k} className={`mk-need ${n.short ? 'short' : ''}`} title={`${GROUP_DE[n.k]}: ${n.n} von ${IDEAL[n.k]} · Ø ${n.avg || '–'}`}>{GROUP_DE[n.k]} {n.n}/{IDEAL[n.k]}</span>)}<InfoTip k="kaderbedarf" /></span>

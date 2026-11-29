@@ -8,6 +8,7 @@
 // anlegen; Umbenennen/Löschen für die gewählte Liste) und das Jugend-Scouting. Logik: game/watchlist.ts.
 // CSS 28-watchlists.css (Präfix `.wl-`).
 // =============================================================================
+import { ScoutBulkButton } from '../../../components/scouting/ScoutBulkButton';
 import { useState } from 'react';
 import type { Game } from '../../../game/state';
 import { poolRows, type PoolRow } from '../../../game/playerPool';
@@ -68,10 +69,11 @@ export function BeobachtungView({ g, onChange = () => {} }: { g: Game; onChange?
         <DashBox title={active.name} info="beobachtung" span={1} rows={2} flush right={<span className="dnote">{active.ids.length} / {WATCH_MAX}</span>}>
           {rows.length ? (
             <MarketTable g={g} rows={rows} onOpen={open} compact filtered
-              bulk={(ids, clear) => (
+              bulk={(ids, clear) => (<>
+                <ScoutBulkButton g={g} ids={ids} clear={clear} />
                 <Select size="s" width="auto" popWidth={240} value={null} placeholder={`${ids.length} verschieben`} options={opts}
                   onChange={(v) => act(ids, v, clear)} title="Angehakte Spieler in eine andere Liste verschieben oder die Beobachtung beenden" />
-              )}
+              </>)}
               action={(r) => (
                 <span className="wl-act">
                   {r.player ? <TalkButton g={g} p={r.player} onTalk={talk.open} /> : null}

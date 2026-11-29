@@ -8,6 +8,7 @@
 // (Verhandeln/Scouten/Beobachten dort), Doppelklick → Profil.
 // Unbekannte Spieler zeigen nur geschätzte Spannen (game/playerPool.ts).
 // =============================================================================
+import { ScoutBulkButton } from '../../../components/scouting/ScoutBulkButton';
 import { useMemo, useState } from 'react';
 import PlayerModal from '../../../components/PlayerModal';
 import { poolRows } from '../../../game/playerPool';
@@ -82,6 +83,7 @@ export function PlayerPoolView({ g, onChange = () => {} }: { g: Game; onChange?:
         <DashBox bare title="Spielerpool" span={1} rows={2} flush className="mk-box-wide">
           {shown.length ? (
             <PoolTable g={g} rows={shown} info={info} offset={pg * PAGE} count={list.length}
+              bulk={(ids, clear) => <ScoutBulkButton g={g} ids={ids} clear={clear} />}
               sort={key} onSort={(s) => { setSort(s); setPage(0); }} onOpen={(id) => setProfile(id)} selectedId={selRow?.id ?? null} onSelect={setSelId}
               extra={<span className="muted">Doppelklick öffnet das Profil · Marktwerte geschätzt, Scouten verringert die Spannen</span>} />
           ) : <Empty icon="transfers">Keine Spieler zu diesen Vorgaben.</Empty>}

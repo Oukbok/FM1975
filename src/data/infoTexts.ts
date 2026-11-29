@@ -1277,7 +1277,7 @@ export const INFO_TEXTS = {
   },
   scouting: {
     title: 'Scouting',
-    text: 'Ein Scout beobachtet einen Spieler über Tage bis Wochen und kostet Reisegeld. Die Dauer wählst du selbst (1 bis 6 Wochen); danach sind Stärke, Potenzial und Wert je nach Dauer gut bis fast genau bekannt. Jeder Scouting-Mitarbeiter übernimmt einen weiteren Auftrag; sind alle unterwegs, wird vorgemerkt. Mit Strg/Umschalt wählst du mehrere Spieler und scoutest sie per Rechtsklick gemeinsam. Berichte veralten nach einigen Jahren.',
+    text: 'Ein Scout beobachtet einen Spieler über Tage bis Wochen und kostet Reisegeld. Du wählst, wie genau du ihn kennen willst (50 bis 100 %); so gut sind Stärke, Potenzial und Wert danach bekannt. Jeder Scouting-Mitarbeiter übernimmt einen weiteren Auftrag; sind alle unterwegs, wird vorgemerkt. Mit Strg/Umschalt oder den Häkchen wählst du mehrere Spieler und schickst einen Scout zu allen. Berichte veralten nach einigen Jahren.',
     wiki: 'transfer-pool',
   },
   clubJugend: {
@@ -1286,8 +1286,8 @@ export const INFO_TEXTS = {
     wiki: 'world-youth',
   },
   scoutDauer: {
-    title: 'Dauer eines Scouting-Auftrags',
-    text: 'Je länger ein Scout einen Spieler beobachtet, desto genauer wird sein Bericht. Von der Dauer geht die Reise ab (im Ausland einige Tage, mit internationalem Scout weniger). Die übliche Dauer liefert den gewohnten Bericht; kürzer ist billiger, aber ungenauer, länger bringt noch etwas mehr Genauigkeit. Die Prognose zeigt, wie gut du den Spieler danach kennst – das Ergebnis entspricht ihr. Vorhandenes Wissen geht nie verloren. Mehrere Spieler auf einmal (Strg/Umschalt + Rechtsklick) bekommen die übliche Dauer.',
+    title: 'Scouting-Ziel und Dauer',
+    text: 'Du wählst in 10-%-Schritten, wie gut du einen Spieler nach dem Bericht kennen willst – mindestens 50 %, 100 % heißt genau. Die ersten Prozente gehen schnell, die letzten dauern am längsten: von 50 auf 60 % braucht ein Scout nur einen Bruchteil der Zeit von 90 auf 100 %. Was du schon über ihn weißt, zählt mit; gute Scouts und Analysten sind schneller, Auslandsreisen und Jugendspieler dauern länger. Mehrere Spieler übernimmt ein Scout nacheinander (ein Platz): Jeder weitere Spieler verlängert den Auftrag, Spieler desselben Vereins gehen schneller, die Reise zahlst du je Verein nur einmal. Die Prognose zeigt Dauer, Kosten und Ergebnis – das Ergebnis entspricht ihr. Vorhandenes Wissen geht nie verloren.',
     wiki: 'transfer-pool',
   },
   jugendSichtung: {
