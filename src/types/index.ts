@@ -910,6 +910,12 @@ export interface ClubLoan {
   startDate: string;
   months: number;
   paidMonths: number;
+  /** Zweck (engine/credit.ts); fehlt = Stadionkredit (alle älteren Kredite). */
+  kind?: import('../engine/credit').LoanKind;
+  /** Endfällig: monatlich nur Zinsen, Rückzahlung am Ende (Fan-Anleihe, endfälliges Darlehen). */
+  bullet?: boolean;
+  /** Geldgeber (Hausbank, Fan-Anleihe, Altlast …). */
+  lender?: string;
 }
 
 /** Laufendes Stadion-Bauprojekt. */
@@ -951,6 +957,8 @@ export interface ClubCorporate {
   dividendsPaid?: number;
   /** Sponsoren als Anteilseigner mit Sitz im Aufsichtsrat (game/corporateGame.ts). */
   partners?: CorporatePartner[];
+  /** Börsengang (game/creditGame.ts): Jahr, Anteil im Streubesitz (%), Ausgabewert je Prozent (nominal). */
+  listed?: { since: number; float: number; issuePerPct: number };
 }
 
 /** Strategischer Partner: Sponsor hält Anteile an der Profi-Gesellschaft. */
@@ -1002,6 +1010,10 @@ export type FinanceCategory =
   | 'matchday'
   | 'facilities'
   | 'operations'
+  /** Zinsen (Kredite, Überziehung, Fan-Anleihe). */
+  | 'interest'
+  /** Finanzierung ohne Ergebniswirkung: Kreditauszahlung, Tilgung (engine/credit.ts, Seite Bilanz). */
+  | 'financing'
   | 'other';
 
 /** Finanzielle Situation eines Vereins. */
@@ -1053,8 +1065,13 @@ export interface ClubFinances {
     facilities: number;
     /** Betrieb & Vermarktung: Wareneinsatz Fanartikel, Sponsoren-Betreuung, Verwaltung (engine/sponsorship.ts). */
     operations?: number;
+    /** Zinsen für Kredite, Fan-Anleihen und Überziehung (fehlt in alten Ständen = 0). */
+    interest?: number;
     other: number;
   };
+
+  /** Finanzierung der laufenden Saison ohne Ergebniswirkung (Kreditauszahlung `in`, Tilgung `out`; optional). */
+  financing?: { in: number; out: number };
 
   /** Buchungshistorie. */
   transactions: FinanceTransaction[];
@@ -1090,6 +1107,8 @@ export interface SeasonFinanceRecord {
   balanceEnd: number;
   /** Gehaltsquote (Spieler + Stab) am Umsatz ohne Transfers. */
   wageRatio: number;
+  /** Kreditauszahlungen / Tilgungen der Saison (optional, ab Kredite 2.0). */
+  financing?: { in: number; out: number };
 }
 
 /** Marke eines Vereins: Bekanntheit regional, national, international (je 0–100). */
@@ -1411,6 +1430,8 @@ export interface Club {
   members?: number;
   /** Kredite (Stadionbau u. a.). */
   loans?: ClubLoan[];
+  /** Aufrufe an die Fans (Spendenaufruf/Fan-Anleihe) je Saison, neueste zuletzt (game/creditGame.ts; optional). */
+  fanAppeals?: { season: string; kind: 'spende' | 'anleihe'; ok: boolean; amount: number }[];
   /** Laufender Stadionausbau. */
   stadiumProject?: StadiumProject;
   /** Verkaufte Stadion-Namensrechte. */

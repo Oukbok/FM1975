@@ -1,14 +1,14 @@
 // =============================================================================
 // Boxen aus dem früheren Menüpunkt „Vorstand“ (Wunsch Pascal: Vorstand entfällt):
-// Lizenz & Schulden → Finanzen (Übersicht), Kredite → Finanzen › Bilanz,
+// Lizenz & Schulden → Finanzen (Übersicht), Kredite → Finanzen › Konto/Kredite,
 // Rechtsform & Investor → Verein (Übersicht). Namensrechte liegen in Sponsoring ›
 // Namensrechte. Dazu der Kontostand-Verlauf als LineChart für beide Finanzseiten.
 // =============================================================================
 import { useState } from 'react';
 import { yearOf } from '../../engine/economy';
-import { CORPORATE_YEAR, MAX_INVESTOR_SHARE } from '../../engine/clubBusiness';
 import { canOutsource, debtSummary, investorQuote, outsource, sellInvestorShare } from '../../game/clubBusiness';
-import { boardSeats, buyBackShares, buybackQuote, externalShare, holders, partnerOffers, reintegrate, reintegrationQuote, sellPartnerShare } from '../../game/corporateGame';
+import { boardSeats, buyBackShares, buybackQuote, externalShare, holders, maxExternalFor, ownershipOf, partnerOffers, reintegrate, reintegrationQuote, sellPartnerShare } from '../../game/corporateGame';
+import { goPublic, ipoQuote, IPO_FLOATS, shareIndex } from '../../game/creditGame';
 import Select from '../../ui/Select';
 import type { Game } from '../../game/state';
 import { DashBox, Empty, KV, Kpi, Meter } from '../../ui/DashPage';
@@ -42,7 +42,8 @@ export function balanceSeries(club: Club, today: string): { date: string; value:
 
 /** Zeitraum-Wahl des Kontostand-Verlaufs (gemeinsam für Übersicht und Bilanz; Standard 3 J. wie alle Finanz-Verläufe). */
 export function useBalanceRange(g: Game) {
-  const [range, setRange] = useChartRange('kontostand', '3');
+  // Schlüssel „kontostand3“: frühere gemerkte Wahl verworfen, damit überall wieder 3 J. gilt (Wunsch Pascal).
+  const [range, setRange] = useChartRange('kontostand3', '3');
   const all = balanceSeries(g.clubs[g.managedClubId], g.calendar.currentDate);
   const span = spanYears(all[0]?.date, g.calendar.currentDate);
   const seg = <RangeSeg value={range} onChange={setRange} span={span} />;
@@ -75,7 +76,7 @@ export function LicenseBox({ g }: { g: Game }) {
       {ffp?.forcedRelegation && <KV k="Zwangsabstieg" v={`zum Ende ${ffp.forcedRelegation}`} color="var(--red)" strong />}
       <div className="dnote mt8">
         Schulden über 60 % des Jahresumsatzes: 3 Punkte Abzug, über 90 %: 6, über 120 %: 9. Wer nach einem Abzug über 150 % bleibt, steigt zwangsweise ab.
-        Kredite zählen zu einem Viertel. Ab 2011 gilt zusätzlich das Finanzielle Fairplay.<InfoTip k="ffp" />
+        Stadion- und Investitionskredite zählen zu einem Viertel, andere Kredite voll. Ab 2011 gilt zusätzlich das Finanzielle Fairplay.<InfoTip k="ffp" />
       </div>
     </DashBox>
   );
@@ -90,7 +91,7 @@ export function LoansBox({ g }: { g: Game }) {
           <KV k={l.purpose} v={fmtDM(l.remaining)} strong />
           <Meter label={`${(l.annualRate * 100).toFixed(1)} % Zins`} value={l.paidMonths} max={l.months} text={`${fmtDM(l.monthlyRate)}/Monat`} />
         </div>
-      )) : <Empty icon="finances">Keine Kredite. Stadionausbauten lassen sich unter „Stadion“ per Kredit finanzieren.</Empty>}
+      )) : <Empty icon="finances">Keine Kredite. Neue Kredite gibt es unter Finanzen › Kredite, Stadionausbauten lassen sich auch unter „Stadion“ finanzieren.</Empty>}
     </DashBox>
   );
 }
@@ -114,7 +115,11 @@ export function CorporateBox({ g, onChange }: { g: Game; onChange: () => void })
       onClick={(e) => { e.stopPropagation(); act(key, fn); }}>{confirm === key ? yes : label}</button>
   );
   const ext = externalShare(club);
+  const maxExt = maxExternalFor(g);
+  const rule = ownershipOf(g);
   const past = club.corporateHistory ?? [];
+  const listed = corp?.listed;
+  const idx = shareIndex(g);
   return (
     <DashBox title="Rechtsform & Anteile" info="rechtsform" right={corp ? `Kapitalgesellschaft · ${100 - ext} % Verein` : 'e. V.'}>
       {corp ? <>
@@ -123,7 +128,8 @@ export function CorporateBox({ g, onChange }: { g: Game; onChange: () => void })
         {!!corp.dividendsPaid && <KV k="Ausschüttungen bisher" v={fmtDM(corp.dividendsPaid)} color="var(--red)" />}
         <KV k="Sitze im Aufsichtsrat" v={boardSeats(club) ? `${boardSeats(club)} extern` : 'nur Verein'} info="aufsichtsrat" />
         <div className="dsec">Anteilseigner</div>
-        <KV k="Verein (50+1)" v={`${100 - ext} %`} strong />
+        <KV k={rule.rule ? `Verein (${rule.rule})` : 'Verein'} v={`${100 - ext} %`} strong />
+        {listed && <KV k={`Streubesitz (Börse seit ${listed.since})`} v={`${listed.float} %${idx != null ? ` · Kurs ${Math.round(idx * 100)} %` : ''}`} info="boersengang" />}
         {holders(club).map((h) => {
           const q = buybackQuote(g, h.name);
           return (
@@ -133,7 +139,7 @@ export function CorporateBox({ g, onChange }: { g: Game; onChange: () => void })
             </div>
           );
         })}
-        <div className="dsec">Anteile an den Investor (frei: {MAX_INVESTOR_SHARE - ext} %)</div>
+        <div className="dsec">Anteile an den Investor (frei: {Math.max(0, maxExt - ext)} %)</div>
         <div className="dbtnrow">
           {[10, 15, 24].map((s) => {
             const q = investorQuote(g, s);
@@ -148,6 +154,12 @@ export function CorporateBox({ g, onChange }: { g: Game; onChange: () => void })
             {offers.filter((o) => o.deal.id === dealId).map((o) => chip(`p-${o.deal.id}-${o.share}`, `${o.share} % · ${fmtDM(o.price)}`, `Ja, ${o.share} % für ${fmtDM(o.price)}`, () => sellPartnerShare(g, o.deal.id, o.share), o.ok, o.reason))}
           </div>
         </> : <div className="dnote">Kein Sponsor der großen Flächen (Brust, Ausrüster, Premium, Co-Partner) ohne Anteile im Vertrag.</div>}
+        {!listed && <>
+          <div className="dsec">Börsengang<InfoTip k="boersengang" /></div>
+          {(() => { const q0 = ipoQuote(g, IPO_FLOATS[0]); return IPO_FLOATS.some((f) => ipoQuote(g, f).ok) ? <div className="dbtnrow">
+            {IPO_FLOATS.map((f) => { const q = ipoQuote(g, f); return chip(`ipo${f}`, `${f} % · ${fmtDM(q.net)}`, `Ja, ${f} % an die Börse`, () => goPublic(g, f), q.ok, q.reason); })}
+          </div> : <div className="dnote">{q0.reason}</div>; })()}
+        </>}
         <div className="dsec">Zurück zum e. V.</div>
         {(() => { const q = reintegrationQuote(g); return <>
           <div className="dbtnrow">{chip('reint', `Rückführung beantragen · ${fmtDM(q.cost)}`, 'Ja, Mitgliederversammlung einberufen', () => reintegrate(g), q.ok, q.reason)}</div>
@@ -162,7 +174,7 @@ export function CorporateBox({ g, onChange }: { g: Game; onChange: () => void })
         </div>
         <div className="dnote mt8">{out.ok
           ? 'Bringt einmalig Kapital und öffnet den Weg für Investor und Sponsoren als Anteilseigner. Die Saisonziele werden ehrgeiziger, traditionsbewusste Fans murren.'
-          : out.reason ?? `Ab ${CORPORATE_YEAR} möglich.`}</div>
+          : out.reason ?? `Ab ${rule.companyFrom} möglich.`}</div>
       </>}
       {msg && <div className="dnote mt8" style={{ color: 'var(--accent)', fontSize: 15 }}>{msg}</div>}
     </DashBox>

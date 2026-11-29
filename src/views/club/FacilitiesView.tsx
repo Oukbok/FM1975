@@ -8,7 +8,7 @@ import { Game } from '../../game/state';
 import { FacilityKey } from '../../types';
 import { GroundsModuleKey } from '../../types/grounds';
 import { DashBox, DashPage, KV } from '../../ui/DashPage';
-import { fmtDM } from '../../ui/format';
+import { fmtDM, fmtRep } from '../../ui/format';
 import { GroundKey, GroundsScene } from './grounds/GroundsScene';
 import { GroundsPanel } from './grounds/GroundsPanel';
 import { FacilityDetail, ModuleDetail } from './grounds/GroundsDetail';
@@ -70,7 +70,7 @@ export function FacilitiesView({ g, onChange, onGoto }: { g: Game; onChange: () 
           <div className="gd">
             <div className="gd-head"><span className="gd-cat">Verwaltung</span><button className="gd-back" onClick={() => setSel(null)}>Übersicht</button></div>
             <div className="dnote">Sitz von Vorstand, Verwaltung und Trainerbüros. Sie wächst mit dem Ansehen des Vereins und zeigt den Baustil der Epoche.</div>
-            <KV k="Ansehen" v={`${Math.round(club.reputation)} / 100`} />
+            <KV k="Ansehen" v={`${fmtRep(club.reputation)} / 100`} />
             <KV k="Gegründet" v={club.founded} />
           </div>
         )}

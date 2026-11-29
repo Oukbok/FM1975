@@ -35,6 +35,7 @@ const EXPENSE_BUCKET: Partial<Record<FinanceCategory, keyof ClubFinances['expens
   staff_wages: 'staffWages',
   facilities: 'facilities',
   operations: 'operations',
+  interest: 'interest',
   other: 'other',
 };
 
@@ -52,7 +53,11 @@ export function book(
   trackDetail: boolean,
 ): void {
   fin.balance += amount;
-  if (amount >= 0) {
+  if (category === 'financing') {
+    // Kreditauszahlung/Tilgung: Kontostand ja, Ergebnis nein (Seite Bilanz zeigt sie gesondert).
+    const f = (fin.financing ??= { in: 0, out: 0 });
+    if (amount >= 0) f.in += amount; else f.out += -amount;
+  } else if (amount >= 0) {
     const k = INCOME_BUCKET[category];
     if (k) fin.income[k] = (fin.income[k] ?? 0) + amount;
   } else {
@@ -77,5 +82,5 @@ export function totalIncome(fin: ClubFinances): number {
 export function totalExpense(fin: ClubFinances): number {
   const e = fin.expenses;
   return e.wages + e.transferExpense + e.stadiumMaintenance + e.trainingFacilities
-    + (e.facilities ?? 0) + (e.operations ?? 0) + e.staffWages + e.other;
+    + (e.facilities ?? 0) + (e.operations ?? 0) + (e.interest ?? 0) + e.staffWages + e.other;
 }

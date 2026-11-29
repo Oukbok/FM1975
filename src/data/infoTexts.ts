@@ -439,13 +439,48 @@ export const INFO_TEXTS = {
   },
   lizenz: {
     title: 'Lizenz & Schulden',
-    text: 'Schulden über 60 % des Jahresumsatzes kosten 3 Punkte, über 90 % 6, über 120 % 9; wer über 150 % bleibt, steigt zwangsweise ab. Kredite zählen nur zu einem Viertel.',
+    text: 'Schulden über 60 % des Jahresumsatzes kosten 3 Punkte, über 90 % 6, über 120 % 9; wer über 150 % bleibt, steigt zwangsweise ab. Stadion- und Investitionskredite zählen nur zu einem Viertel, Betriebsmittel-, Transferkredite und Fan-Anleihen voll.',
     wiki: 'club-business',
   },
   kredite: {
     title: 'Kredite',
-    text: 'Für Stadionausbauten kannst du Kredite aufnehmen. Sie werden in festen Monatsraten mit Zinsen zurückgezahlt; bei der Lizenzprüfung zählen sie nur zu einem Viertel als Schulden.',
-    wiki: 'club-business',
+    text: 'Kredite gibt es für Liquidität, Transfers und Investitionen (Finanzen › Kredite) sowie direkt für Stadionausbauten. Ratenkredite zahlen jeden Monat Zins und Tilgung, endfällige nur Zinsen und am Ende die Restschuld. Zinsen sind Ausgaben, die Tilgung nicht – sie mindert nur das Konto. Ablösen kostet je nach Zweck bis zu 2 % Gebühr; eine Fan-Anleihe läuft bis zum Ende.',
+    wiki: 'finance-credit',
+  },
+  bonitaet: {
+    title: 'Bonität',
+    text: 'Die Hausbank bewertet den Verein mit 0–100 Punkten (A sehr gut bis E nicht kreditwürdig): Schulden gegen Umsatz, Rücklagen, Ergebnisse der letzten drei Jahre, Kapitaldienst laufender Kredite, Gehaltsquote, Ansehen, Punktabzug. Von der Note hängen Zinsaufschlag (A 0,5 bis D 4,5 Prozentpunkte) und Höchstsumme ab; bei D gibt es nur noch Betriebsmittel.',
+    wiki: 'finance-credit',
+  },
+  kreditAntrag: {
+    title: 'Kredit beantragen',
+    text: 'Zins = Leitzins-Niveau der Epoche (1975 rund 8,5 %, 1981 über 10 %, um 2016 unter 3 %, ab 2023 wieder um 5 %) plus Aufschlag für Bonität, Laufzeit und Zweck. Die Bank verlangt, dass alle Raten zusammen tragbar bleiben (je nach Zweck 8–15 % des Jahresumsatzes). Transferkredite füllen das Transferbudget, Investitionskredite das Infrastruktur-Budget.',
+    wiki: 'finance-credit',
+  },
+  spendenaufruf: {
+    title: 'Fans um Geld bitten',
+    text: 'Ein Spendenaufruf gelingt selten – außer der Verein steckt sichtbar in der Klemme (Konto im Minus). Dann helfen treue Fans mit Rettungs-Trikots, Benefizspiel und Spendenkonto. Jeder Aufruf kostet etwas Ansehen, ohne Not deutlich mehr. Einmal je Saison. Ab 2011 gibt es die Fan-Anleihe: Fans leihen dem Verein Geld für 5–7 Jahre zu einem Zins über Bankniveau.',
+    wiki: 'finance-credit',
+  },
+  boersengang: {
+    title: 'Börsengang',
+    text: 'Nur für große Erstligisten mit ausgegliederter Kapitalgesellschaft und erst ab der passenden Epoche des Landes (Deutschland ab 1998 – der erste und einzige Börsengang eines Bundesligisten war 2000; England ab 1983). Der Streubesitz zählt zu den Fremdanteilen (in Deutschland 50+1: höchstens 49 %). Danach gehen Dividenden an die Aktionäre, der Kurs folgt Umsatz und Ergebnis.',
+    wiki: 'finance-credit',
+  },
+  bilanz: {
+    title: 'Bilanz über die Jahre',
+    text: 'Je Saison links die Einnahmen, rechts die Ausgaben (rot), gestapelt nach Bereichen. Zehn Saisons passen in die Breite, ältere erreichst du durch Scrollen. Schraffiert sind Kreditauszahlung und Tilgung: Sie bewegen das Konto, zählen aber nicht zum Ergebnis. Beträge in der Währung ihrer Zeit, nicht inflationsbereinigt.',
+    wiki: 'finance-credit',
+  },
+  bilanzSaison: {
+    title: 'Saison im Detail',
+    text: 'Die gewählte Saison (Klick auf eine Säule) mit allen Bereichen. Ergebnis = Einnahmen minus Ausgaben ohne Kreditauszahlung und Tilgung.',
+    wiki: 'finance-credit',
+  },
+  bilanzJahre: {
+    title: 'Zehn Jahre im Überblick',
+    text: 'Summe der Ergebnisse, durchschnittliche Einnahmen, Anteil der Spielergehälter und beste/schwächste Saison der letzten zehn abgeschlossenen Spielzeiten.',
+    wiki: 'finance-credit',
   },
   rechtsform: {
     title: 'Rechtsform & Investor',

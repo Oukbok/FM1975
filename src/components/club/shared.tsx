@@ -4,7 +4,7 @@ import type { SeasonPlacement } from '../../game/clubRecords';
 import { Game } from '../../game/state';
 import { Club, ClubCoach } from '../../types';
 import { getFormation } from '../../data/formations';
-import { fmtDateShort } from '../../ui/format';
+import { fmtDateShort, fmtRep } from '../../ui/format';
 import { DashBox, Empty, KV, Meter } from '../../ui/DashPage';
 import { ClubLink } from './ClubLink';
 import { NatFlag } from '../competition/CountryFlag';
@@ -102,7 +102,7 @@ export function CoachBox({ g, d, rows }: { g: Game; d: ClubProfileData; rows?: 1
         <KV k="Amtszeit" v={tenure(c.since, today)} />
         {league && <KV k={!c.rec && c.since < `${g.season.slice(0, 4)}-07-01` ? `Ligabilanz ${g.season}` : 'Ligabilanz'} v={rec ? recordText(rec) : '–'} strong />}
         {!!rec?.titles && <KV k="Meistertitel" v={rec.titles} />}
-        <KV k="Ansehen" v={Math.round(c.reputation)} />
+        <KV k="Ansehen" v={fmtRep(c.reputation)} />
         <Meter label="Druck vom Vorstand" value={Math.round(c.pressure)} max={100} text={`${Math.round(c.pressure)} %`}
           color={c.pressure >= 70 ? 'var(--red)' : undefined} />
         {league ? <Predecessors club={d.fullClub} /> : staff.length > 0 && <>

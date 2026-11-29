@@ -12,7 +12,7 @@ import { Game, homeCountryKey } from '../game/state';
 import { startTalk } from '../game/transferTalks';
 import { materializeWorldPlayer } from '../game/worldPool';
 import { Kpi } from '../ui/DashPage';
-import { vColor } from '../ui/format';
+import { vColor, fmtRep } from '../ui/format';
 import { openContractScreen } from '../screens/contract/contractOpen';
 import ClubCrest from './ClubCrest';
 import Icon from './Icon';
@@ -77,7 +77,7 @@ export default function ClubModal({ g, clubId, nonce, onChange, onClose, onBack,
           <div className="mx-kpis">
             <Kpi value={d.tablePosition != null ? `${d.tablePosition}.` : '–'} label="Platz" />
             <Kpi value={<EstAvg e={d.eleven} fallback={d.strength} />} label="Ø Stärke (Elf)" />
-            <Kpi value={d.reputation ?? '–'} label="Ansehen" />
+            <Kpi value={fmtRep(d.reputation)} label="Ansehen" />
           </div>
           <button className="modal-close" onClick={onClose}>×</button>
         </div>

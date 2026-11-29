@@ -39,6 +39,8 @@ function page({ screen, g, rerender, setScreen, onWatch, onReplayDraw, onOpenEdi
     case 'training': return <P.TrainingPlanView g={g} onChange={ch} onGoto={setScreen} />;
     case 'transfers': return <P.TransfersView g={g} onDone={ch} />;
     case 'finances': return <P.FinancesView g={g} />;
+    case 'bilanz': return <P.LedgerView g={g} />;
+    case 'kredite': return <P.CreditView g={g} onChange={ch} />;
     case 'budget': return <P.BudgetView g={g} onChange={ch} />;
     case 'youth': return <P.YouthView g={g} onChange={ch} />;
     case 'akademie': return <P.AcademyView g={g} onChange={ch} />;

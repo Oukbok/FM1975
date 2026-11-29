@@ -219,18 +219,18 @@ export function seasonTasks(g: Game, sit?: BriefingSituation, changes: GameChang
   // --- Finanzen ------------------------------------------------------------
   const balance = club.finances.balance;
   if (balance < 0) {
-    add({ id: 'debt', level: 'dringend', icon: 'finances', where: 'Finanzen › Bilanz',
+    add({ id: 'debt', level: 'dringend', icon: 'finances', where: 'Finanzen › Kredite',
       title: 'Konto im Minus',
-      text: 'Spare bei Gehältern und Ausgaben oder verkaufe einen Spieler – bei Überschuldung drohen Lizenzauflagen.' });
+      text: 'Spare bei Gehältern und Ausgaben oder verkaufe einen Spieler – bei Überschuldung drohen Lizenzauflagen. Ein Betriebsmittelkredit ist günstiger als die Überziehung.' });
   }
   if (club.pointDeduction && club.pointDeduction.season === g.season) {
-    add({ id: 'deduction', level: 'dringend', icon: 'finances', where: 'Finanzen › Bilanz',
+    add({ id: 'deduction', level: 'dringend', icon: 'finances', where: 'Finanzen › Konto',
       title: `${club.pointDeduction.points} Punkte Abzug`,
       text: `${club.pointDeduction.reason} – du startest mit Rückstand.` });
   }
   const loanRate = (club.loans ?? []).reduce((a, l) => a + (l.remaining > 0 ? l.monthlyRate : 0), 0);
   if (loanRate > 0 && balance < loanRate * 6) {
-    add({ id: 'loans', level: 'wichtig', icon: 'finances', where: 'Finanzen › Bilanz',
+    add({ id: 'loans', level: 'wichtig', icon: 'finances', where: 'Finanzen › Kredite',
       title: 'Kreditraten im Blick behalten',
       text: 'Dein Kontostand deckt weniger als ein halbes Jahr Kreditraten. Plane Einnahmen vorsichtig.' });
   }

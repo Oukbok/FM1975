@@ -8,8 +8,8 @@ import { checkBudget, noteBudgetSpend } from './budgetPlan';
 import { Game } from './state';
 import { Club, NamingRights } from '../types';
 import {
-  advanceStadiumProject, corporateCapital, insolvencyHaircut, CORPORATE_YEAR, debtOf, dividendFor, insolvencyVerdict, investorName,
-  investorPrice, MAX_INVESTOR_SHARE, namingAnnualNominal, namingOffers, serviceLoans, stadiumPlan, startStadiumProject,
+  advanceStadiumProject, corporateCapital, debtOf, insolvencyHaircut, dividendFor, insolvencyVerdict, investorName,
+  investorPrice, namingAnnualNominal, namingOffers, serviceLoans, stadiumPlan, startStadiumProject, weightedDebt,
 } from '../engine/clubBusiness';
 import { commercialMultiplier, isLeagueClub, lastRevenue } from '../engine/clubEconomy';
 import { book } from '../engine/finances';
@@ -17,7 +17,8 @@ import { formatMoney, yearOf } from '../engine/economy';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { calculateTable } from '../engine/league';
 import { ClubPhilosophy } from '../engine/environment';
-import { corporateSeason, externalShare } from './corporateGame';
+import { corporateSeason, externalShare, maxExternalFor, ownershipOf } from './corporateGame';
+import { aiCreditMonthly, aiCreditSeason, listedSeason } from './creditGame';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -69,6 +70,7 @@ export function monthlyClubBusiness(g: Game, today: string): void {
       }
     }
   }
+  aiCreditMonthly(g, today); // KI: Überziehung in Betriebsmittelkredite umschulden (game/creditGame.ts)
 }
 
 // -----------------------------------------------------------------------------
@@ -148,7 +150,9 @@ export function canOutsource(g: Game): { ok: boolean; reason?: string; capital: 
   const club = g.clubs[g.managedClubId];
   const year = yearOf(g.calendar.currentDate);
   const capital = corporateCapital(lastRevenue(club, year));
-  if (year < CORPORATE_YEAR) return { ok: false, reason: `Kapitalgesellschaften sind erst ab ${CORPORATE_YEAR} erlaubt.`, capital };
+  const from = ownershipOf(g).companyFrom;
+  if (g.ddrHome && year < 1991) return { ok: false, reason: 'In der DDR gibt es keine Kapitalgesellschaften im Fußball.', capital };
+  if (year < from) return { ok: false, reason: `Kapitalgesellschaften sind erst ab ${from} erlaubt.`, capital };
   if (club.corporate) return { ok: false, reason: 'Der Profibereich ist bereits ausgegliedert.', capital };
   return { ok: true, capital };
 }
@@ -181,7 +185,8 @@ export function investorQuote(g: Game, share: number): { ok: boolean; price: num
   const year = yearOf(g.calendar.currentDate);
   const price = investorPrice(lastRevenue(club, year), commercialMultiplier(club, year), share);
   if (!club.corporate) return { ok: false, price, reason: 'Zuerst den Profibereich ausgliedern.' };
-  if (externalShare(club) + share > MAX_INVESTOR_SHARE) return { ok: false, price, reason: `50+1: Höchstens ${MAX_INVESTOR_SHARE} % für Investor und Partner zusammen (frei: ${Math.max(0, MAX_INVESTOR_SHARE - externalShare(club))} %).` };
+  const max = maxExternalFor(g), rule = ownershipOf(g).rule;
+  if (externalShare(club) + share > max) return { ok: false, price, reason: `${rule ? `${rule}: ` : ''}Höchstens ${max} % für Investor, Partner und Börse zusammen (frei: ${Math.max(0, max - externalShare(club))} %).` };
   return { ok: true, price };
 }
 
@@ -254,6 +259,8 @@ export function seasonClubBusiness(g: Game, newSeason: string, date: string): vo
 
   // Sponsoren als Anteilseigner: Ausschüttung, Verlängerung (game/corporateGame.ts).
   if (mine?.corporate) corporateSeason(g, date, (mine.finances.seasonHistory ?? []).slice(-1)[0]?.result ?? 0);
+  // Börse: Dividende an die Aktionäre (game/creditGame.ts).
+  if (mine?.corporate?.listed) listedSeason(g, date, (mine.finances.seasonHistory ?? []).slice(-1)[0]?.result ?? 0);
 
   // Überschuldung (alle Ligavereine).
   const aiNews: string[] = [];
@@ -289,6 +296,9 @@ export function seasonClubBusiness(g: Game, newSeason: string, date: string): vo
     g.table = calculateTable(list, g.fixtures, g.pointSystem, g.table.season, g.table);
   }
 
+  // KI: Transferkredite ehrgeiziger Vereine mit guter Bonität (vor der Kaderplanung).
+  aiCreditSeason(g, date, newSeason);
+
   // Vorstandsgeduld: unter 20 halbiert der Vorstand die Transfermittel.
   if (mine && (mine.boardConfidence ?? 60) < 20) {
     mine.finances.transferBudget = Math.round(mine.finances.transferBudget * 0.5 / 10000) * 10000;
@@ -312,6 +322,6 @@ export function applyForcedRelegation(g: Game, ordered: string[], season: string
 /** Kennzahlen für die Vorstands-Seite. */
 export function debtSummary(club: Club, year: number): { loans: number; ratio: number; deduction?: number } {
   const rev = Math.max(1, lastRevenue(club, year));
-  const debt = Math.max(0, -club.finances.balance) + debtOf(club) * 0.25;
+  const debt = Math.max(0, -club.finances.balance) + weightedDebt(club);
   return { loans: debtOf(club), ratio: debt / rev, deduction: club.pointDeduction?.points };
 }

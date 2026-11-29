@@ -14,12 +14,15 @@
 // versammlung die Rückführung in den e. V. beschließen (Einbringung des
 // Geschäftsbetriebs in den Verein, Auflösung der Gesellschaft – rechtlich
 // möglich, kostet Steuern/Beratung ≈ 3 % des Umsatzes).
-// 50+1: Investor + Partner zusammen höchstens 49 %.
+// 50+1: Investor + Partner + Streubesitz (Börse) zusammen höchstens 49 % – Grenze je Land
+// aus data/ownershipRules.ts (`maxExternalFor`; ohne 50+1-Regel bis 90 %).
 // =============================================================================
 import type { Game } from './state';
 import type { Club, CorporatePartner } from '../types';
 import type { SponsorDeal } from '../types/sponsor';
-import { investorPrice, MAX_INVESTOR_SHARE } from '../engine/clubBusiness';
+import { investorPrice } from '../engine/clubBusiness';
+import { ownershipRule, type OwnershipRule } from '../data/ownershipRules';
+import { homeCountryOf } from './state';
 import { commercialMultiplier, lastRevenue } from '../engine/clubEconomy';
 import { book } from '../engine/finances';
 import { formatMoney, yearOf } from '../engine/economy';
@@ -37,7 +40,11 @@ export const REINTEGRATION_COST = 0.03;
 export const SEAT_SWING = 0.2;
 
 export const partnersOf = (club: Club): CorporatePartner[] => club.corporate?.partners ?? [];
-export const externalShare = (club: Club): number => (club.corporate?.investorShare ?? 0) + partnersOf(club).reduce((a, p) => a + p.share, 0);
+export const externalShare = (club: Club): number => (club.corporate?.investorShare ?? 0) + partnersOf(club).reduce((a, p) => a + p.share, 0) + (club.corporate?.listed?.float ?? 0);
+/** Eigentumsregel des Landes, in dem der eigene Verein spielt. */
+export const ownershipOf = (g: Game): OwnershipRule => ownershipRule(homeCountryOf(g));
+/** Höchster Anteil Dritter (50+1 → 49 %). */
+export const maxExternalFor = (g: Game): number => ownershipOf(g).maxExternal;
 /** Sitze externer Anteilseigner im Aufsichtsrat: je Partner einer, Investor ab 10 %. */
 export const boardSeats = (club: Club): number => partnersOf(club).length + ((club.corporate?.investorShare ?? 0) >= 10 ? 1 : 0);
 
@@ -59,7 +66,7 @@ export function partnerOffers(g: Game): PartnerOffer[] {
   if (!club.corporate) return [];
   const held = new Set(partnersOf(club).map((p) => p.name));
   const deals = (club.commerce?.deals ?? []).filter((d) => (PARTNER_SLOTS as readonly string[]).includes(d.slot) && !held.has(d.partner) && d.yearsLeft >= 1);
-  const free = MAX_INVESTOR_SHARE - externalShare(club);
+  const free = maxExternalFor(g) - externalShare(club);
   const out: PartnerOffer[] = [];
   for (const deal of deals) {
     for (const share of PARTNER_SHARES) {
@@ -140,6 +147,7 @@ export function reintegrationQuote(g: Game): { ok: boolean; cost: number; reason
   const year = yearOf(g.calendar.currentDate);
   const cost = Math.round((lastRevenue(club, year) * REINTEGRATION_COST) / 10000) * 10000;
   if (!club.corporate) return { ok: false, cost, reason: 'Der Verein ist bereits ein e. V.' };
+  if (club.corporate.listed) return { ok: false, cost, reason: 'Eine börsennotierte Gesellschaft lässt sich nicht in den e. V. zurückführen.' };
   if (externalShare(club) > 0) return { ok: false, cost, reason: 'Erst alle Anteile zurückkaufen.' };
   if (club.finances.balance < cost) return { ok: false, cost, reason: 'Kontostand reicht für die Kosten nicht.' };
   return { ok: true, cost };

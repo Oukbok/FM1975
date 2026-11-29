@@ -104,6 +104,8 @@ export function closeSeasonFinances(c: Club, season: string): SeasonFinanceRecor
     balanceEnd: Math.round(fin.balance),
     wageRatio: revenue > 0 ? (fin.expenses.wages + fin.expenses.staffWages) / revenue : 0,
   };
+  if (fin.financing && (fin.financing.in || fin.financing.out)) rec.financing = { ...fin.financing };
+  fin.financing = undefined;
   (fin.seasonHistory ??= []).push(rec);
   if (fin.seasonHistory.length > 30) fin.seasonHistory.shift();
   for (const k of Object.keys(fin.income) as (keyof ClubFinances['income'])[]) fin.income[k] = 0;
@@ -138,7 +140,7 @@ export { TV_POOL_1975, allocateTv, tvPerformanceWeight, tvPoolBase, tvPoolFor } 
 export function bookDebtInterest(c: Club, date: string, track: boolean): number {
   if (c.finances.balance >= 0) return 0;
   const interest = Math.round(-c.finances.balance * 0.0065); // ≈ 8 % p. a.
-  if (interest > 0) book(c.finances, date, -interest, 'other', 'Zinsen (Überziehung)', track);
+  if (interest > 0) book(c.finances, date, -interest, 'interest', 'Zinsen (Überziehung)', track);
   return interest;
 }
 
@@ -163,7 +165,10 @@ export function checkLicense(c: Club, newSeason: string, year: number): LicenseV
   const ffp = (fin.ffp ??= { warnings: 0 });
   ffp.banSeason = undefined;
   ffp.note = undefined;
-  if (last && fin.balance < -0.4 * last.revenue) {
+  // Kurzfristige Kredite (Betriebsmittel, Transfers) zählen wie das Minus auf dem Konto – sonst
+  // ließe sich die Auflage mit einem Kredit umgehen (engine/credit.ts).
+  const shortDebt = (c.loans ?? []).reduce((a, l) => a + (l.kind === 'liquidity' || l.kind === 'transfer' ? l.remaining : 0), 0);
+  if (last && fin.balance - shortDebt < -0.4 * last.revenue) {
     ffp.banSeason = newSeason;
     ffp.note = 'Lizenzauflage wegen Überschuldung';
     return { level: 'ban', text: 'Der Verband erteilt die Lizenz nur unter Auflagen: Wegen der hohen Verschuldung darfst du in dieser Saison keine Ablösesummen zahlen.' };
@@ -384,7 +389,7 @@ export function runAiEconomy(ctx: AiEconomyContext): string[] {
     // großem Gelände dauerhaft ins Minus (Gehaltsquote 1,0–1,4). Wohlhabende Vereine dürfen darüber.
     const last = c.finances.seasonHistory?.slice(-1)[0];
     const fixed = last ? last.expenses.stadiumMaintenance + (last.expenses.facilities ?? 0) + last.expenses.trainingFacilities
-      + last.expenses.other + (last.expenses.operations ?? 0) : 0;
+      + last.expenses.other + (last.expenses.operations ?? 0) + (last.expenses.interest ?? 0) : 0;
     const room = last && (rich < 0.3 || low) ? Math.max(0.35 * rev, rev - fixed - 0.03 * rev) : Infinity;
     // Der Personalrahmen (Quote) deckt Spieler UND Mitarbeiterstab: Ein teurer Stab geht vom Spielerkader ab
     // (wie im echten Verein), höchstens bis auf 80 % des Rahmens – Spitzengehälter bleiben bezahlbar.

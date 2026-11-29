@@ -80,6 +80,8 @@ import './28-promises.css';
 import './28-talk.css';
 import './28-trophies.css';
 import './28-merch.css';
+import './28-ledger.css';
+import './28-credit.css';
 import './28-tickets.css';
 import './28-budget.css';
 import './28-pyramid.css';

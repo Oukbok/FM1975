@@ -45,28 +45,40 @@ export function makeLoan(principal: number, years: number, year: number, date: s
   const annualRate = Math.max(0.01, loanInterest(year, inDebt) - rateCut);
   const months = years * 12;
   return {
-    id: `loan_${date}_${Math.round(principal)}`, purpose, principal: Math.round(principal), remaining: Math.round(principal),
+    id: `loan_${date}_${Math.round(principal)}`, purpose, kind: 'stadium', principal: Math.round(principal), remaining: Math.round(principal),
     monthlyRate: annuity(principal, annualRate, months), annualRate, startDate: date, months, paidMonths: 0,
   };
 }
 
-/** Bucht die Monatsraten aller Kredite. Liefert die Summe der Raten. */
+/**
+ * Bucht die Monatsraten aller Kredite: Zinsen als Ausgabe (`interest`), Tilgung ohne
+ * Ergebniswirkung (`financing`). Endfällige Kredite zahlen monatlich nur Zinsen und
+ * am Ende die ganze Restschuld. Liefert die Summe der Zahlungen.
+ */
 export function serviceLoans(club: Club, date: string, track: boolean): number {
   const loans = club.loans;
   if (!loans?.length) return 0;
-  let total = 0;
+  let interestSum = 0, principalSum = 0;
   for (const l of loans) {
     if (l.remaining <= 0) continue;
     const interest = Math.round((l.remaining * l.annualRate) / 12);
-    const pay = Math.min(l.monthlyRate, l.remaining + interest);
-    l.remaining = Math.max(0, l.remaining - (pay - interest));
     l.paidMonths++;
-    total += pay;
+    let repay: number;
+    if (l.bullet) repay = l.paidMonths >= l.months ? l.remaining : 0;
+    else repay = Math.max(0, Math.min(l.remaining, Math.min(l.monthlyRate, l.remaining + interest) - interest));
+    l.remaining = Math.max(0, l.remaining - repay);
+    interestSum += interest;
+    principalSum += repay;
   }
-  if (total > 0) book(club.finances, date, -total, 'other', 'Kreditraten (Zins + Tilgung)', track);
+  if (interestSum > 0) book(club.finances, date, -interestSum, 'interest', 'Kreditzinsen', track);
+  if (principalSum > 0) book(club.finances, date, -principalSum, 'financing', 'Tilgung von Krediten', track);
   club.loans = loans.filter((l) => l.remaining > 0);
-  return total;
+  return interestSum + principalSum;
 }
+
+/** Gewicht eines Kredits bei der Überschuldung: Stadion/Gelände zu einem Viertel (Gegenwert), sonst voll. */
+export const loanWeight = (l: ClubLoan) => (!l.kind || l.kind === 'stadium' || l.kind === 'infra' ? 0.25 : 1);
+export const weightedDebt = (club: Club) => (club.loans ?? []).reduce((a, l) => a + l.remaining * loanWeight(l), 0);
 
 export const debtOf = (club: Club) => (club.loans ?? []).reduce((a, l) => a + l.remaining, 0);
 export const monthlyLoanCost = (club: Club) => (club.loans ?? []).reduce((a, l) => a + l.monthlyRate, 0);
@@ -251,7 +263,7 @@ export function insolvencyHaircut(club: Club, revenue: number): void {
  * folgt der Zwangsabstieg zum Saisonende.
  */
 export function insolvencyVerdict(club: Club, revenue: number, prevDeduction: boolean): InsolvencyVerdict {
-  const debt = -club.finances.balance + debtOf(club) * 0.25; // Kredite zählen anteilig
+  const debt = -club.finances.balance + weightedDebt(club); // Stadionkredite zählen anteilig, ungesicherte voll
   const ratio = revenue > 0 ? debt / revenue : 0;
   if (ratio < 0.6) return { points: 0, relegate: false, text: '' };
   const points = ratio >= 1.2 ? 9 : ratio >= 0.9 ? 6 : 3;

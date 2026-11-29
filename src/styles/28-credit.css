@@ -1,0 +1,16 @@
+/* Finanzen › Kredite (views/finance/credit/CreditView.tsx): Bonität, Antrag, laufende Kredite. */
+.cr-grade { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.cr-grade-tile { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border: 2px solid; border-radius: var(--btn-radius); font-family: var(--font-display); font-size: 38px; font-weight: 800; background: rgba(var(--ink-rgb), 0.04); }
+.cr-grade-l { font-size: 19px; font-weight: 800; color: var(--text); text-transform: uppercase; letter-spacing: 0.4px; }
+.cr-row { display: flex; align-items: center; gap: 10px; margin: 10px 0 6px; flex-wrap: wrap; }
+.cr-lbl { min-width: 70px; font-size: 13px; font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; }
+.cr-range { flex: 1 1 140px; min-width: 100px; accent-color: var(--accent); }
+.cr-amt { min-width: 92px; text-align: right; font-family: var(--font-display); font-size: 18px; color: var(--text); font-variant-numeric: tabular-nums; }
+.cr-warn { color: var(--orange); }
+.cr-msg { color: var(--accent); font-size: 15px; }
+.cr-loan { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-soft); }
+.cr-loan-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.cr-loan-h b { color: var(--text); font-size: 16px; }
+.cr-loan-h span { color: var(--text-3); font-size: 13px; }
+[data-ui] .cr-grade-tile { width: 52px; height: 52px; font-size: 30px; }
+[data-ui] .cr-grade-l { font-size: 16px; }

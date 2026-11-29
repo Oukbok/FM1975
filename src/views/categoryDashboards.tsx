@@ -11,7 +11,7 @@ import { getFormation } from '../data/formations';
 import { Game } from '../game/state';
 import { Screen } from '../shell/navigation';
 import { BoxLink, DashBox, DashPage, Empty, KV, Kpi, Meter } from '../ui/DashPage';
-import { fmtDM, fmtDMfull, fmtDateShort, condBar, fmtPrice, fmtWage } from '../ui/format';
+import { fmtDM, fmtDMfull, fmtDateShort, condBar, fmtPrice, fmtWage, fmtRep } from '../ui/format';
 import {
   FormDots, MatchRow, PlayerRow, avg, ownLeagueMatches, squadOf, tableRow,
 } from './shared';
@@ -117,7 +117,7 @@ const INCOME_DE: Record<string, string> = {
 };
 const EXPENSE_DE: Record<string, string> = {
   wages: 'Spielergehälter', transferExpense: 'Transfers', stadiumMaintenance: 'Stadion', trainingFacilities: 'Nachwuchs',
-  staffWages: 'Mitarbeiter', facilities: 'Gebäude', operations: 'Betrieb & Vermarktung', other: 'Sonstiges',
+  staffWages: 'Mitarbeiter', facilities: 'Gebäude', operations: 'Betrieb & Vermarktung', interest: 'Zinsen', other: 'Sonstiges',
 };
 
 export function FinanzenDashboard({ g, onGoto }: { g: Game; onGoto: (s: Screen) => void }) {
@@ -213,7 +213,7 @@ export function VereinDashboard({ g, onGoto, onChange }: { g: Game; onGoto: (s: 
           <ClubCrest club={myClub} size={84} />
           <div><div style={{ fontSize: 22, fontWeight: 900 }}><ClubLink id={myClub.id}>{myClub.name}</ClubLink></div><div className="dnote">gegründet {myClub.founded} · {myClub.city}</div></div>
         </div>
-        <Meter label="Ansehen" value={myClub.reputation} />
+        <Meter label="Ansehen" value={myClub.reputation} text={fmtRep(myClub.reputation)} />
         <KV k="Vereinsfarben" v={<span className="dswatch"><i style={{ background: myClub.colors.primary }} /><i style={{ background: myClub.colors.secondary }} /></span>} />
       </DashBox>
 

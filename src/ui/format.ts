@@ -130,6 +130,8 @@ export function zoneClass(pos: number, rowCount: number): string {
 export const moneyAxisFactor = () => currencyAt(_displayYear).perDM;
 /** Voller Betrag ära-gerecht (DM bis 2001, danach EUR), z. B. "1.240.000 DM". */
 export const fmtFullDM = (n: number) => formatMoney(n, _displayYear);
+/** Vereinsansehen mit höchstens zwei Nachkommastellen (Wunsch Pascal), z. B. „72,35“. */
+export const fmtRep = (v: number | null | undefined) => (v == null || !Number.isFinite(v) ? '–' : v.toLocaleString('de-DE', { maximumFractionDigits: 2 }));
 
 /** Kompakte Darstellung ära-gerecht: Tsd. für kleine, Mio. für große Beträge. */
 export const fmtCompactDM = (n: number) => {

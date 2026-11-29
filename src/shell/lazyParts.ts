@@ -59,6 +59,8 @@ export const VerhandlungenView = lz(() => import('../views/transfers/TransfersVi
 export const LoansView = lz(() => import('../views/transfers/loans/LoansView'), 'LoansView');
 export const FinancesView = lz(() => import('../views/finance/FinancesView'), 'FinancesView');
 export const BudgetView = lz(() => import('../views/finance/BudgetView'), 'BudgetView');
+export const LedgerView = lz(() => import('../views/finance/ledger/LedgerView'), 'LedgerView');
+export const CreditView = lz(() => import('../views/finance/credit/CreditView'), 'CreditView');
 export const MarketingView = lz(() => import('../views/finance/MarketingView'), 'MarketingView');
 export const SponsoringView = lz(() => import('../views/finance/SponsoringView'), 'SponsoringView');
 export const MerchView = lz(() => import('../views/finance/MerchView'), 'MerchView');

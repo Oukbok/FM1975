@@ -37,6 +37,7 @@ export const EXPENSE_ROWS: { key: keyof ClubFinances['expenses']; label: string;
   { key: 'facilities', label: 'Gebäude-Fixkosten', icon: <Icon name="facilities" /> },
   { key: 'trainingFacilities', label: 'Nachwuchs (Akademie)', icon: <Icon name="youth" /> },
   { key: 'operations', label: 'Betrieb & Vermarktung', icon: <Icon name="marketing" /> },
+  { key: 'interest', label: 'Zinsen', icon: <Icon name="finances" /> },
   { key: 'other', label: 'Sonstige Fixkosten', icon: <Icon name="contracts" /> },
   { key: 'transferExpense', label: 'Transferausgaben', icon: <Icon name="transfers" /> },
 ];

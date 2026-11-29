@@ -22,7 +22,7 @@ export function MerchStats(p: Props) {
   const [focus, setFocus] = useState<Focus>({ kind: 'all' });
   // Zeitraum-Wahl (Wunsch Pascal): 1 J. = Wochen der laufenden Saison, länger = je Saison;
   // Standard 3 J. wie alle Finanz-Verläufe (eine gemerkte Wahl gilt weiter).
-  const [range, setRange] = useChartRange('fanartikel', '3');
+  const [range, setRange] = useChartRange('fanartikel3', '3');
   const span = seasonSpan(p.shop.archive, (a) => a.season, p.shop.season);
   const eff = effectiveRange(range, span);
   return (

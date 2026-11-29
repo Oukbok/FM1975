@@ -22,6 +22,8 @@ export type Screen = 'dashboard' | 'table' | 'fixtures' | 'squad' | 'lineup' | '
   | 'kartenverkauf'
   // Saisonbudget (Finanzen › Budget)
   | 'budget'
+  // Bilanz über die Jahre + Kredite & Kapital (Finanzen › Bilanz / Kredite)
+  | 'bilanz' | 'kredite'
   // Übersicht Ligensystem (Statistiken › Ligensystem)
   | 'ligensystem'
   // Managerkarriere (Privat › Karriere)
@@ -88,7 +90,10 @@ export const MENU_STRUCTURE: MainCat[] = [
   ] },
   { key: 'finanzen', label: 'Finanzen', icon: 'finances', dash: 'cat-finanzen', subs: [
     { screen: 'cat-finanzen', label: 'Finanzen', icon: 'finances' },
-    { screen: 'finances', label: 'Bilanz', icon: 'finances' },
+    // Wunsch Pascal: Konto (Kontostand, Saison, Buchungen), Bilanz (Einnahmen/Ausgaben über die Jahre), Kredite & Kapital.
+    { screen: 'finances', label: 'Konto', icon: 'finances' },
+    { screen: 'bilanz', label: 'Bilanz', icon: 'stats' },
+    { screen: 'kredite', label: 'Kredite', icon: 'contracts' },
     { screen: 'budget', label: 'Budget', icon: 'dashFinanzen' },
     { screen: 'sponsoring', label: 'Sponsoring', icon: 'sponsoring' },
     { screen: 'fanartikel', label: 'Fanartikel', icon: 'merch' },

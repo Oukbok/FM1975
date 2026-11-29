@@ -5,7 +5,7 @@ import { EstValue } from '../EstValue';
 import { CalendarEngine } from '../../engine/calendar';
 import { DashBox, Empty, KV, Meter } from '../../ui/DashPage';
 import { CountryFlag } from '../competition/CountryFlag';
-import { fmtDateShort, vColor } from '../../ui/format';
+import { fmtDateShort, vColor, fmtRep } from '../../ui/format';
 import { FormDots, PlayerRow, ScoutStars, squadOf } from '../../views/shared';
 import { ClubTabProps, CoachBox, MatchLine, UnitCompare, verdict } from './shared';
 import { LeagueTableBox } from './LeagueTableBox';
@@ -33,7 +33,7 @@ export default function OverviewTab({ g, d, openPlayer }: ClubTabProps) {
         <KV k="Tabellenplatz" v={d.tablePosition != null ? `${d.tablePosition}. von ${d.tableSize}` : '–'} strong />
         {d.points != null && <KV k="Punkte · Tore" v={`${d.points} · ${d.goals}`} />}
         {d.form && d.form.length > 0 && <KV k="Form" v={<FormDots form={d.form} />} />}
-        {d.reputation != null && <Meter label="Ansehen" value={d.reputation} color={vColor(d.reputation)} />}
+        {d.reputation != null && <Meter label="Ansehen" value={d.reputation} text={fmtRep(d.reputation)} color={vColor(d.reputation)} />}
         {d.fullClub && <KV k="Stadion" v={d.fullClub.stadium.name} />}
         {d.foreign && <>
           <KV k="Land" v={<span className="kv-flag cflag-link" data-country={d.foreign.countryKey}><CountryFlag country={d.foreign.countryKey} height={14} noLink />{d.foreign.country}</span>} />

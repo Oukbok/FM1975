@@ -6,7 +6,7 @@ import { cateringMatchIncome, expectedAttendance, expectedAttendanceRate, matchd
 import { Game } from '../../game/state';
 import { ClubLink } from '../../components/club/ClubLink';
 import { DashBox, DashPage, Empty, KV, Kpi, Meter } from '../../ui/DashPage';
-import { fmtDM, fmtDMfull, vColor } from '../../ui/format';
+import { fmtDM, fmtDMfull, vColor, fmtRep } from '../../ui/format';
 import { FormDots, MatchRow, avg, ownLeagueMatches, resultFor, tableRow } from '../shared';
 import { FanCrowd } from './FanCrowd';
 
@@ -54,7 +54,7 @@ export function FansView({ g }: { g: Game }) {
             <KV k="Erw. Auslastung" info="auslastung" v={`${Math.round(expRate * 100)} %`} />
             <KV k="Kapazität" v={st.capacity.toLocaleString('de-DE')} />
             <KV k="Stehplatz" v={fmtDMfull(priceOf(myClub, 'steh', year) * md)} />
-            <KV k="Ansehen" info="ansehen" v={myClub.reputation} />
+            <KV k="Ansehen" info="ansehen" v={fmtRep(myClub.reputation)} />
             <KV k="Leitbild erfüllt" info="leitbild" v={`${env.identity} %`} color={vColor(env.identity)} />
             <KV k="Medien-Druck" info="medienDruck" v={Math.round(env.mediaPressure)} />
             <div className="dnote mt8">Je besser Stimmung und Ergebnisse, desto voller und lauter die Kurve.</div>

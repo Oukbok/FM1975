@@ -182,7 +182,7 @@ export function forecastSeason(g: Game, club: Club = g.clubs[g.managedClubId]): 
     + (revenue * fanEra(year).securityShare) / 12;
   const inv = club.youthInvest;
   const youthRunning = inv ? annualCostBase(inv) / 12 * tierScale(scale, tier, 'matchday') * months : 0;
-  const opsSoFar = fin.expenses.stadiumMaintenance + (fin.expenses.facilities ?? 0) + (fin.expenses.operations ?? 0) + fin.expenses.other;
+  const opsSoFar = fin.expenses.stadiumMaintenance + (fin.expenses.facilities ?? 0) + (fin.expenses.operations ?? 0) + (fin.expenses.interest ?? 0) + fin.expenses.other;
   return {
     income,
     personnel: Math.round(personnel),

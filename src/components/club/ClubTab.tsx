@@ -2,7 +2,7 @@
 import { Club } from '../../types';
 import { FACILITIES, MAX_LEVEL, facilityAvailable } from '../../engine/infrastructure';
 import { DashBox, Empty, KV, Kpi, Meter } from '../../ui/DashPage';
-import { fmtDM, fmtPrice, fmtPriceRange, fmtWage, vColor, wageUnit } from '../../ui/format';
+import { fmtDM, fmtPrice, fmtPriceRange, fmtWage, vColor, wageUnit, fmtRep } from '../../ui/format';
 import { ScoutStars, scoutMid } from '../../views/shared';
 import KitImage from '../kit/KitImage';
 import { ClubTabProps, CoachBox } from './shared';
@@ -93,7 +93,7 @@ export default function ClubTab({ g, d, openPlayer }: ClubTabProps) {
       </DashBox>
 
       <DashBox title="Marke & Ansehen" icon="fans">
-        <Meter label="Ansehen" value={c.reputation} color={vColor(c.reputation)} />
+        <Meter label="Ansehen" value={c.reputation} text={fmtRep(c.reputation)} color={vColor(c.reputation)} />
         {brand ? <>
           <Meter label="Bekanntheit regional" value={brand.regional} />
           <Meter label="Bekanntheit national" value={brand.national} />

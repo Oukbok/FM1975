@@ -2574,7 +2574,7 @@ Jede Fläche ist ein eigener Vertrag mit Partner, Branche, Herkunftsland, Jahres
 | Ärmel | 2017/18 | vorher vermarktete die Liga den Ärmel |
 | Krypto/NFT | 2021–22 | Einbruch nach der FTX-Pleite im November 2022 |
 
-Namensrechte am Stadion (ab 2000) verkaufst du im Reiter **Namensrechte**. Rechtsform & Investor stehen unter Verein › Verein, Lizenz & Schulden unter Finanzen › Finanzen, Kredite unter Finanzen › Bilanz.
+Namensrechte am Stadion (ab 2000) verkaufst du im Reiter **Namensrechte**. Rechtsform & Investor stehen unter Verein › Verein, Lizenz & Schulden unter Finanzen › Finanzen, Kredite, Bonität, Fan-Anleihe und Börsengang unter Finanzen › Kredite, die Einnahmen und Ausgaben der letzten Jahre unter Finanzen › Bilanz.
 
 ## Die Seite Sponsoring
 Vier Reiter: **Hauptsponsor** (Einnahmen dieser Saison, Marke & Pflichten, die Trikot-Partner Brust | Ausrüster | Ärmel neben deinem Heimtrikot und darunter alle offenen Trikot-Angebote als Vergleichstabelle – pro Jahr, Laufzeit, Gesamtsumme, Prämien, Klauseln, Image – mit den Knöpfen **Unterschreiben** und **Verhandeln**; fährst du mit dem Zeiger über ein Angebot, zeigt das Trikot sein Logo), **Namensrechte** (Stadion von oben mit allen Tribünen, Stadionname und Angebote), **Sponsoren-Pyramide** (Premium-, Neben- und lokale Sponsoren als Logo-Kacheln; gestrichelt = frei, mit Zahl der Angebote; blass = kommt erst in einer späteren Epoche) und **Bandenwerbung** (Spielfeldrand der Epoche: bemalte Holzbanden, Kunststoff, Prismenwender, ab 2010 LED). **Linksklick** auf ein Logo, eine Bande oder Tribüne öffnet die Karteikarte mit allen Daten und Aktionen, **Rechtsklick** (Touch: lange drücken) ein Menü: Annehmen, Verhandeln, Ablehnen, Option ziehen, Auflösen, Namensrechte verkaufen bzw. verhandeln. Alle Firmen und ihre Logos sind erfunden – Ähnlichkeiten mit echten Marken sind nicht gewollt. Die Logos werden aus Name, Branche und Jahrzehnt gezeichnet (später teils als Bild). Ältere Spielstände mit früheren Firmennamen werden beim Laden auf die heutigen Namen umgestellt.
@@ -3900,7 +3900,7 @@ Ein Klick auf eine Tribüne (Finanzen → Sponsoring → Namensrechte) öffnet i
 - **Renditedruck:** Nach jeder Saison erhält der Investor seinen Anteil am Gewinn. Ohne Gewinn sinkt das Vorstandsvertrauen um 5.
 - **Sponsoren als Anteilseigner:** Sponsoren der großen Flächen (Brust, Ausrüster, Premium, Co-Partner) kaufen 5, 8 oder 10 % – etwa 10 % teurer als beim Investor, nach Vorbild der strategischen Partner großer Vereine. **Bonus:** Ihr Vertrag steigt um 8 %, läuft zwei Jahre länger und verlängert sich zum Saisonwechsel automatisch um zwei Jahre, wenn er ausläuft. **Malus:** Sie erhalten ihren Anteil am Gewinn, der Vertrag ist nicht kündbar, und sie reden im Aufsichtsrat mit.
 - **Aufsichtsrat:** Jeder Sponsor mit Anteilen und der Investor ab 10 % haben einen Sitz. Jeder Sitz verstärkt die monatliche Bewegung des Vorstandsvertrauens um 20 % – Rückendeckung, wenn es läuft, schnellere Kritik, wenn nicht.
-- **50+1** gilt für alle zusammen: Investor und Sponsoren halten höchstens 49 %.
+- **50+1** gilt für alle zusammen: Investor, Sponsoren und Börse halten in Deutschland höchstens 49 % (Schweden: 51-Prozent-Regel). In Ländern ohne solche Regel (England, Italien, Spanien …) dürfen Dritte bis 90 % halten; Kapitalgesellschaften sind dort teils früher erlaubt (England von Anfang an, Italien ab 1981, Spanien ab 1992). Mehr unter *Kredite, Fan-Anleihe und Börsengang*.
 - **Rückkauf:** Jeden Anteilseigner kannst du zum aktuellen Wert plus 20 % Aufschlag auskaufen; Fans sehen das gern, der Sitz im Aufsichtsrat entfällt.
 - **Rückführung in den e. V.:** Liegen alle Anteile wieder beim Verein, kann die Mitgliederversammlung die Rückführung beschließen: Die Gesellschaft bringt ihren Geschäftsbetrieb in den Verein ein und wird aufgelöst (rechtlich möglich, aber teuer: Steuern, Beratung und Notar ≈ 3 % des Jahresumsatzes). Fan-Stimmung und Identität steigen, das Vorstandsvertrauen sinkt leicht (−3), die Saisonziele werden wieder bodenständiger. Eine spätere neue Ausgliederung ist möglich.
 - **Fanprotest:** Jeder Verkauf kostet Stimmung (stärker ab 2005 und bei bodenständigen Vereinen). Liegt die Stimmung danach unter 45, gibt es Proteste und etwas weniger Zuschauer.
@@ -3909,10 +3909,42 @@ Ein Klick auf eine Tribüne (Finanzen → Sponsoring → Namensrechte) öffnet i
 Unter 40 gibt der Vorstand weniger Transfermittel frei, unter 20 halbiert er das Transferbudget zusätzlich. Entlassen wirst du nicht.
 
 ## Überschuldung: Punktabzug und Zwangsabstieg
-Zum Saisonstart prüft der Verband **alle Vereine**: Schulden (negativer Kontostand + ein Viertel der Kreditrestschuld) im Verhältnis zum Jahresumsatz.
+Zum Saisonstart prüft der Verband **alle Vereine**: Schulden (negativer Kontostand + ein Viertel der Restschuld von Stadion- und Investitionskrediten + die volle Restschuld aller übrigen Kredite und Anleihen) im Verhältnis zum Jahresumsatz.
 - über 60 %: **3 Punkte Abzug**, über 90 %: **6**, über 120 %: **9** – sichtbar in der Tabelle.
 - Wer schon in der Vorsaison einen Abzug hatte und über 150 % liegt, steigt **zum Saisonende zwangsweise ab** (landet auf dem letzten Platz).
 - Dazu kommen die Lizenzauflagen (Transfersperre) wie bisher.`,
+  },
+  {
+    id: 'finance-credit',
+    category: 'environment',
+    title: 'Kredite, Fan-Anleihe und Börsengang',
+    keywords: ['kredit', 'bonität', 'zins', 'tilgung', 'laufzeit', 'endfällig', 'bank', 'liquidität', 'transferkredit', 'fan-anleihe', 'spende', 'spendenaufruf', 'börse', 'aktie', 'börsengang', 'bilanz', 'altschulden', '50+1'],
+    body: `## Finanzen › Kredite
+Kredite gibt es für drei Zwecke:
+- **Liquidität** (Betriebsmittel, 1–3 Jahre): für Engpässe, ohne Sicherheit etwas teurer – aber günstiger als die Überziehung des Kontos (rund 8 % im Jahr).
+- **Transfers** (2–5 Jahre): der Betrag kommt sofort ins Transferbudget.
+- **Investition** (5–15 Jahre): Stadion, Gelände, Akademie; günstig und lang, erweitert das Infrastruktur-Budget. Stadionausbauten lassen sich zusätzlich direkt auf der Stadionseite per Kredit bezahlen.
+
+**Tilgung:** Ratenkredite zahlen jeden Monat Zins und Tilgung (Annuität). Endfällig (nur Transfer/Investition und nur bei Bonität A oder B) zahlst du monatlich nur Zinsen, die Restschuld am Ende. Vorzeitig ablösen kostet bis zu 2 % Gebühr. Zinsen sind Ausgaben, die Tilgung nicht – sie mindert nur den Kontostand.
+
+## Bonität
+Die Hausbank bewertet den Verein (0–100, Note A–E): Schulden gegen Umsatz, Rücklagen, Ergebnisse der letzten drei Jahre, laufender Kapitaldienst, Gehaltsquote, Ansehen und Punktabzug. Die Note bestimmt den Zinsaufschlag (A +0,5 bis D +4,5 Prozentpunkte) und die Höchstsumme; bei D gibt es nur noch Betriebsmittel, bei E gar nichts. Alle Raten zusammen dürfen je nach Zweck 8–15 % des Jahresumsatzes nicht übersteigen.
+
+**Zinsen je Epoche:** Grundlage ist das Bauzins-Niveau (1975 ≈ 8,5 %, 1981 ≈ 10,5 %, 1998 ≈ 6 %, 2016–2021 2–3 %, ab 2023 wieder um 5 %), dazu Aufschläge für Bonität, Laufzeit (0,1 Punkte je Jahr über drei) und Zweck.
+
+**Altschulden:** Startet ein Verein mit Schulden, laufen sie als Kredit „Altschulden“ weiter.
+
+## Fans um Geld bitten
+Einmal je Saison kannst du einen **Spendenaufruf** starten. Er gelingt selten – außer das Konto steht im Minus: Dann helfen treue Fans (Rettungs-Trikots, Benefizspiel, Spendenkonto), je besser Stimmung und Tradition, desto eher. Jeder Aufruf kostet Ansehen (in der Not wenig, ohne Not deutlich mehr und schlechte Stimmung). Ab 2011 gibt es die **Fan-Anleihe**: Fans und Mitglieder leihen dem Verein Geld für sechs Jahre zu einem Zins über Bankniveau, zurückgezahlt am Ende.
+
+## Börsengang
+Nur für große Erstligisten mit ausgegliederter Kapitalgesellschaft, ab dem ersten realistischen Jahr des Landes (Deutschland 1998 – Vorbild ist der bisher einzige Börsengang eines Bundesligisten im Jahr 2000; England 1983, Dänemark 1987, Schottland 1995, Italien/Niederlande/Portugal 1998, Türkei 2002, Frankreich 2007; in Spanien nicht). 10, 20 oder 25 % gehen in den Streubesitz; sie zählen zu den Fremdanteilen (50+1). Danach gehen Dividenden an die Aktionäre (ein Drittel ihres Gewinnanteils), der Kurs folgt Umsatz, Marke und Ergebnis, und Teile der Fans sehen den Schritt kritisch. Eine börsennotierte Gesellschaft lässt sich nicht in den e. V. zurückführen.
+
+## KI-Vereine
+Auch die KI nutzt Kredite: Vereine mit tiefem Minus schulden einen Teil der Überziehung in einen Betriebsmittelkredit um (das Konto bleibt im Minus, der Sparzwang bleibt), ehrgeizige Vereine mit guter Bonität nehmen gelegentlich einen Transferkredit. Bei Überschuldung und Lizenz zählen diese Kredite voll.
+
+## Finanzen › Bilanz
+Gestapelte Balken je Saison: links die Einnahmen, rechts die Ausgaben (rot). Zehn Saisons passen in die Breite, ältere erreichst du durch Scrollen nach links; beim Darüberfahren siehst du Bereich, Betrag und Anteil, ein Klick zeigt die Saison im Detail. Schraffiert sind Kreditauszahlung und Tilgung.`,
   },
   {
     id: 'environment-overview',
