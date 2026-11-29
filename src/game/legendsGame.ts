@@ -20,16 +20,20 @@
 // =============================================================================
 import { playerLevel } from './state';
 import { DDR_OPEN_DATE } from './ddrHome';
-import type { Club, Player } from '../types';
+import type { Club, Player, Position } from '../types';
 import type { Game } from './state';
 import { LEGENDS, type LegendDef } from '../data/legends';
-import { ageOn, makeLegendPro, makeLegendYouth, seededRng } from './legendFactory';
+import { ageOn, legendPlayerId, makeLegendPro, makeLegendYouth, seededRng } from './legendFactory';
+import { natAt } from '../data/nationEras';
+import { domesticRulesFor } from '../data/registrationRules';
+import { countsAsForeign, isNational, isNonEuropean, matchForeignCap } from '../engine/registration';
 import { isLeagueClub } from '../engine/clubEconomy';
 import { academyLevelOf } from '../engine/youthAcademy';
 import { recordTransfer } from '../engine/history';
 import { bookTransfer } from '../engine/finances';
 import { economyScale } from '../engine/economy';
 import { GROUP_OF } from '../engine/aiManager';
+import { legendPotential } from '../engine/talent';
 
 export interface LegendsState {
   on: boolean;
@@ -124,15 +128,49 @@ function fromName(g: Game, def: LegendDef, rng: () => number): string {
   return eu.length ? eu[Math.floor(rng() * eu.length)].name : 'Ausland';
 }
 
-/** Schwächsten Spieler derselben Positionsgruppe streichen (nur Startkader 1975: Kadergröße bleibt). */
-function dropWeakest(g: Game, club: Club, p: Player): void {
-  const grp = GROUP_OF[p.naturalPosition];
-  const cand = club.playerIds.map((id) => g.players[id]).filter((x): x is Player => !!x && GROUP_OF[x.naturalPosition] === grp && !legendIds(g).has(x.id));
+/** Schwächster Spieler der Positionsgruppe, der für ein Ausnahmetalent im Startkader geht (Kadergröße bleibt). */
+function weakestOf(g: Game, club: Club, pos: Position, skip?: string): Player | undefined {
+  const grp = GROUP_OF[pos];
+  const cand = club.playerIds.map((id) => g.players[id]).filter((x): x is Player => !!x && x.id !== skip && GROUP_OF[x.naturalPosition] === grp && !legendIds(g).has(x.id));
   cand.sort((a, b) => a.overall - b.overall);
-  const w = cand[0];
-  if (!w || cand.length < 2) return;
+  return cand.length >= 2 ? cand[0] : undefined;
+}
+/** Schwächsten Spieler derselben Positionsgruppe streichen (nur Startkader: Kadergröße bleibt). */
+function dropWeakest(g: Game, club: Club, p: Player): void {
+  const w = weakestOf(g, club, p.naturalPosition, p.id);
+  if (!w) return;
   club.playerIds = club.playerIds.filter((id) => id !== w.id);
   delete g.players[w.id];
+}
+
+/** Saison (Startjahr) zu einem Datum: ab 1. Juli die neue Saison. */
+const seasonYearOf = (date: string) => Number(date.slice(0, 4)) - (Number(date.slice(5, 7)) >= 7 ? 0 : 1);
+
+/**
+ * Ausländerregel der Saison (data/registrationRules.ts, engine/registration.ts): Darf der
+ * Verein den Profi `p` noch aufnehmen, ohne die Regel zu brechen? Gezählt wird der Profikader
+ * nach dem Einsetzen (`drop` = Spieler, der beim Startkader dafür geht): höchstens so viele
+ * Ausländer wie im Spielberichtsbogen erlaubt, die Grenze für Nicht-Europäer unter Vertrag
+ * und – ab 2006 – keine Unterschreitung der Pflichtzahl einheimischer Lizenzspieler.
+ */
+export function foreignRoom(g: Game, club: Club, p: Player, year: number, drop?: Player): boolean {
+  const squad = club.playerIds.map((pid) => g.players[pid]).filter((x): x is Player => !!x && x.id !== drop?.id && x.id !== p.id);
+  const r = domesticRulesFor(year);
+  const cap = matchForeignCap(year);
+  if (cap != null && countsAsForeign(p, year) && squad.filter((x) => countsAsForeign(x, year)).length >= cap) return false;
+  if (r.contractNonEurope != null && isNonEuropean(p, year) && squad.filter((x) => isNonEuropean(x, year)).length >= r.contractNonEurope) return false;
+  if (r.minNational != null && drop && isNational(drop, year) && !isNational(p, year)
+    && squad.filter((x) => isNational(x, year)).length < r.minNational) return false;
+  return true;
+}
+
+/** Wie `foreignRoom` für ein noch nicht erzeugtes Ausnahmetalent (Neuzugang ohne Stationen im Land). */
+export function legendRoom(g: Game, club: Club, def: LegendDef, date: string, s: string, start: boolean): boolean {
+  const year = seasonYearOf(date);
+  const id = legendPlayerId(def, club.id, s, false, Number(date.slice(0, 4)));
+  const nat = def.country === 'DDR' ? 'GER' : natAt(def.country, Number(date.slice(0, 4)), id);
+  const probe = { id, nationality: nat, naturalPosition: def.pos, history: { stations: [] } } as unknown as Player;
+  return foreignRoom(g, club, probe, year, start ? weakestOf(g, club, def.pos) : undefined);
 }
 
 let idCache: { g: Game; n: number; set: Set<string> } | null = null;
@@ -161,7 +199,8 @@ function spawnOne(g: Game, def: LegendDef, date: string, start: boolean): void {
   const clubs = fullClubs(g);
   if (!clubs.length) return;
   const fixed = def.club ? g.clubs[def.club] : undefined;
-  const meets = !!fixed && clubs.includes(fixed) && clubMeets(g, fixed, def) && (fixed.id !== g.managedClubId || !!def.ownOk || route.kind === 'youth');
+  const meets = !!fixed && clubs.includes(fixed) && clubMeets(g, fixed, def) && (fixed.id !== g.managedClubId || !!def.ownOk || route.kind === 'youth')
+    && (route.kind === 'youth' || legendRoom(g, fixed, def, date, s, start)); // Ausländerregel: sonst ein anderer Verein
   // Bedingung nicht erfüllt + „warten“: bis 23 jedes Jahr neu prüfen, dann zufällig.
   if (def.club && !meets && def.clubIf?.fallback === 'wait' && ageOn(def.birth, date) < 23) return;
   const fixedOk = meets;
@@ -175,9 +214,12 @@ function spawnOne(g: Game, def: LegendDef, date: string, start: boolean): void {
     st.done[def.id] = p.id;
     return;
   }
-  // Profi: Startkader bzw. stiller Wechsel nach Deutschland – nie zum eigenen Verein.
-  const pool = clubs.filter((c) => c.id !== g.managedClubId);
-  const club = fixedOk ? fixed! : pickWeighted(pool.length ? pool : clubs, spread(g, proWeight), rng)!;
+  // Profi: Startkader bzw. stiller Wechsel nach Deutschland – nie zum eigenen Verein, nur wo die
+  // Ausländerregel der Saison noch Platz lässt. Passt kein Verein, kommt er ein Jahr später wieder in Frage.
+  const others = clubs.filter((c) => c.id !== g.managedClubId);
+  const pool = (others.length ? others : clubs).filter((c) => legendRoom(g, c, def, date, s, start));
+  if (!fixedOk && !pool.length) return;
+  const club = fixedOk ? fixed! : pickWeighted(pool, spread(g, proWeight), rng)!;
   const p = makeLegendPro(def, { clubId: club.id, date, salt: s }, start ? rng() : rng() * 0.6);
   g.players[p.id] = p;
   club.playerIds.push(p.id);
@@ -187,6 +229,20 @@ function spawnOne(g: Game, def: LegendDef, date: string, start: boolean): void {
   const fee = Math.max(0, Math.min(club.finances.transferBudget, Math.round(p.contract.transferValue * 0.8 / 5000) * 5000));
   if (fee > 0) { club.finances.transferBudget -= fee; bookTransfer(club, fee, true, p.fullName, date, false); }
   recordTransfer(p, route.from === 'DDR' || route.from === 'Ausland' ? fromName(g, def, rng) : route.from, club.name, Math.round(fee * economyScale(year)), date);
+}
+
+/**
+ * Alte Spielstände: erschienene Ausnahmetalente bekommen ihre feste Spitze nachgetragen
+ * (`development.potCap`, sonst hoben Entfaltung/Spätzünder sie über ihr Potenzial).
+ */
+export function migrateLegendCaps(g: Game): void {
+  const done = g.legends2?.done;
+  if (!done) return;
+  for (const def of LEGENDS) {
+    const pid = done[def.id];
+    const p = pid && pid !== '-' ? g.players[pid] ?? g.youthPlayers[pid] : undefined;
+    if (p?.development && p.development.potCap == null) p.development.potCap = legendPotential(def.potential);
+  }
 }
 
 /** Liga-Ebene eines Vereins (1 = oberste Liga des Heimatlandes); unbekannt = 9. */
@@ -241,7 +297,9 @@ export function rescueLegends(g: Game, stay: Set<string>, date: string): void {
     if (!p || stay.has(p.clubId) || !g.clubs[p.clubId] || p.loan) continue;
     const from = g.clubs[p.clubId];
     const rng = seededRng(`${pid}|${salt(g)}|rescue|${date}`);
-    const to = pickWeighted(targets, spread(g, youth ? youthWeight : proWeight), rng)!;
+    // Profis nur zu Vereinen, bei denen die Ausländerregel Platz lässt (sonst wie bisher alle Ziele).
+    const roomy = youth ? targets : targets.filter((c) => foreignRoom(g, c, pro!, seasonYearOf(date)));
+    const to = pickWeighted(roomy.length ? roomy : targets, spread(g, youth ? youthWeight : proWeight), rng)!;
     if (youth) {
       from.youthPlayerIds = from.youthPlayerIds.filter((id) => id !== pid);
       to.youthPlayerIds.push(pid);

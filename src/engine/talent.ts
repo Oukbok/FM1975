@@ -32,6 +32,16 @@ function rawPotential(p: Player): number {
   return (p.isYouth ? d.potentialAbility : d.basePotential ?? d.potentialAbility) ?? p.overall;
 }
 
+/**
+ * Wahres Potenzial (verdeckt) = Grundpotenzial + Entfaltung, höchstens die feste Spitze
+ * `potCap` (Ausnahmetalente). Einzige Rechnung für Entwicklung und Anzeige.
+ */
+export function unfoldedPotential(p: Player): number {
+  const d = p.development;
+  const v = (d.basePotential ?? d.potentialAbility ?? p.overall) + (d.unfold ?? 0);
+  return clamp(d.potCap != null ? Math.min(v, d.potCap) : v, 30, 99);
+}
+
 /** Frühreife −1 (Spätentwickler) … +1 (frühreif). Große Talente zeigen sich eher früh. */
 export function maturity(p: Player): number {
   const c = p.development?.clock;

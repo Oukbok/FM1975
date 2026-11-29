@@ -28,6 +28,7 @@ import { homeNationality } from '../data/origins';
 import { potentialToStars, type Player, type Position } from '../types';
 import { scoutRange } from '../engine/scouting';
 import { isForeignId } from '../engine/world';
+import { unfoldedPotential } from '../engine/talent';
 import { staffEffectsOf } from './staffGame';
 import type { Game } from './state';
 import { ensureWorldPool, worldClubs, worldValue, WP_FIELD as W, type WorldClubInfo } from './worldPool';
@@ -102,7 +103,7 @@ export function poolRows(g: Game): { rows: PoolRow[]; clubs: Map<string, WorldCl
     return {
       id: p.id, kind, name: p.fullName, clubId: p.clubId, country: info.country, level: info.level, nat: p.nationality || 'GER', face: p.face ?? '',
       age: p.age, born: Number(p.dateOfBirth?.slice(0, 4)) || year - p.age, pos: p.naturalPosition, ov: p.overall,
-      pot: Math.max(p.overall, (p.development?.basePotential ?? p.overall) + (p.development?.unfold ?? 0)),
+      pot: Math.max(p.overall, p.development ? unfoldedPotential(p) : p.overall),
       value: p.contract?.transferValue ?? 0, youth: kind === 'youth' || p.age <= 18, foot: p.preferredFoot, height: p.height,
       contractEnd: p.contract?.expiryDate, player: p,
     };

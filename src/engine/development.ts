@@ -22,7 +22,7 @@ import { applyProGem } from './gems';
 import { Player, Club, AttributeKey, potentialToStars, clampStars } from '../types';
 import { weightsFor, positionSuitability } from './positions';
 import { updateScoutEstimate } from './scouting';
-import { ageCeiling, declineShiftOf, maturityGrowth, POT_CAP, tempoFactor, youngTop } from './talent';
+import { ageCeiling, declineShiftOf, maturityGrowth, POT_CAP, tempoFactor, unfoldedPotential, youngTop } from './talent';
 import { addDevPoints, decompose, DevLog, logPart, newDevLog, RatingReason } from './devLog';
 import { explainRating, PayoutInfo } from './ratingReasons';
 import { coachPotCut, declineFactor, dragChance, pushChance, teachFactor } from './coaching';
@@ -100,7 +100,7 @@ function hash(s: string): number {
 /** Wahres (verdecktes) Potenzial. */
 export function truePotential(p: Player): number {
   ensureDevFields(p);
-  return clamp((p.development.basePotential ?? p.overall) + (p.development.unfold ?? 0), 30, 99);
+  return unfoldedPotential(p);
 }
 
 /** Epochenfaktoren: Sportwissenschaft beschleunigt Entwicklung und verschiebt den Abbau. */
@@ -447,7 +447,9 @@ function applyRatingToPlayer(p: Player, type: RatingType, dateISO: string): { ch
       if (practice >= 1.3 && p.form >= 65) du += 1;
       if (practice <= 0.75) du -= 1;
       if (p.injury && (p.injury.severity === 'severe' || p.injury.severity === 'critical')) du -= 1;
-      d.unfold = clamp((d.unfold ?? 0) + clamp(du, -2, 2), -6, 6);
+      // Entfaltung senkt das wahre Potenzial nie unter die schon erreichte Stärke.
+      const floor = Math.max(-6, Math.min(d.unfold ?? 0, p.overall - (d.basePotential ?? p.overall)));
+      d.unfold = clamp((d.unfold ?? 0) + clamp(du, -2, 2), floor, 6);
     }
     // Durchbruch: jung, viel Spielpraxis, Entfaltung im Plus.
     if (p.age <= 22 && (d.unfold ?? 0) >= 2 && practiceFactor(p) >= 1.2 && Math.random() < 0.08) {
@@ -482,14 +484,14 @@ function applyRatingToPlayer(p: Player, type: RatingType, dateISO: string): { ch
   const cap = MAX_STEP[type];
   let capped: PayoutInfo['capped'] = Math.abs(change) > cap ? 'max' : null;
   change = clamp(change, -cap, cap);
-  // Nie über das wahre Potenzial (+1 Toleranz) wachsen.
+  // Nie über das wahre Potenzial wachsen (+1 Toleranz nur unterhalb davon, z. B. unter der Decke des Trainerteams).
   if (change > 0) {
-    const raw = reachablePotential(p) + 1 - p.overall;
+    const raw = Math.min(reachablePotential(p) + 1, truePotential(p)) - p.overall;
     // Unter der Decke des Trainerteams zählen nur ganze Punkte (sonst rundet die Verteilung auf).
     const lim = Math.max(0, coachCutFor(p) > 0 ? Math.floor(raw) : raw);
     if (lim < change) {
       // Grenze des Potenzials – oder nur die Decke des Trainerteams?
-      capped = reachableFull(p) + 1 - p.overall >= change ? 'coach' : 'pot';
+      capped = Math.min(reachableFull(p) + 1, truePotential(p)) - p.overall >= change ? 'coach' : 'pot';
       change = lim;
     }
   }

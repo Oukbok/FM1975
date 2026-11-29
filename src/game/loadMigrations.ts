@@ -63,6 +63,7 @@ import { migrateGoldenBall } from './goldenBallGame';
 import { migrateExtraAwards } from './extraAwardsGame';
 import { migrateWorldAwards } from './worldAwardsMigration';
 import { migrateLegacyLegends } from './playerMigration';
+import { migrateLegendCaps } from './legendsGame';
 import { migratePersonas } from './playerWishesGame';
 import { migrateContracts2 } from './contractClausesGame';
 import { migratePositionSkills } from './positionsGame';
@@ -396,6 +397,7 @@ export function prepareLoadedGame(g: Game): void {
   try { migrateWorldAwards(g); } catch (err) { console.error('Auszeichnungen-Ausland-Nachrüstung fehlgeschlagen:', err); }
   // Legenden-System entfernt: frühere Legenden werden ganz normale Spieler.
   try { migrateLegacyLegends(g); } catch (err) { console.error('Legenden-Bereinigung fehlgeschlagen:', err); }
+  try { migrateLegendCaps(g); } catch (err) { console.error('Legenden-Spitze fehlgeschlagen:', err); }
   // Transfer 2.0: Spielerpersönlichkeit (Wünsche, Gehaltsforderung) nachrüsten.
   try { migratePersonas(g); } catch (err) { console.error('Persönlichkeits-Nachrüstung fehlgeschlagen:', err); }
   // Positionsvertrautheit je Position (game/positionsGame.ts).

@@ -5,14 +5,12 @@
 // Die Einschätzung kann danebenliegen (fester Schätzfehler je Spieler).
 // =============================================================================
 import { Player, potentialToStars, clampStars } from '../types';
+import { unfoldedPotential } from './talent';
 
 const q = (x: number) => Math.round(x * 4) / 4;
 
 /** Wahres Potenzial ohne Import-Zyklus mit development.ts. */
-function truePot(p: Player): number {
-  const d = p.development;
-  return Math.max(30, Math.min(99, (d.basePotential ?? d.potentialAbility ?? p.overall) + (d.unfold ?? 0)));
-}
+const truePot = (p: Player): number => unfoldedPotential(p);
 
 /** Nach so vielen vollen Saisons im Verein kennt der eigene Verein das Potenzial genau. */
 export const KNOWN_AFTER_SEASONS = 3;

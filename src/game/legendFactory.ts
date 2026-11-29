@@ -106,6 +106,8 @@ function applyHidden(p: Player, def: LegendDef): void {
   d.clock = { m: clamp(def.maturity, -1, 1), l: clamp(def.longevity, -1, 1) };
   d.basePotential = legendPotential(def.potential);
   d.potentialAbility = d.basePotential;
+  // Vorgesehene Spitze: Entfaltung und Spätzünder heben ein Ausnahmetalent nie darüber (engine/talent.ts `unfoldedPotential`).
+  d.potCap = d.basePotential;
   d.unfold = 0;
   delete d.gem;
   const pe = def.persona;

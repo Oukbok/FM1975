@@ -1,6 +1,6 @@
 # Ausnahmetalente der Fußballgeschichte („Legenden 2.0“) – Recherche
 
-Stilles Feature (Wunsch Pascal): Die 100 besten und berühmtesten Spieler, die zwischen 1975 und 2026 auf dem
+Stilles Feature (Wunsch Pascal): Die 132 besten und berühmtesten Spieler, die zwischen 1975 und 2026 auf dem
 Platz standen, laufen in jedem Spielstand unbemerkt mit (Option beim Spielstart, Standard „an“). Im Spiel und in
 allen UI-sichtbaren Daten stehen **nur verfremdete Namen**; diese Datei ist die einzige Stelle mit den Vorbildern.
 Daten: `src/data/legends/` (Format `types.ts`), Ablauf `src/game/legendsGame.ts`, Erzeugung `src/game/legendFactory.ts`.
