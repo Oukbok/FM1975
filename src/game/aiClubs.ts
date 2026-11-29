@@ -355,8 +355,9 @@ function buyExternal(ctx: RoundCtx, club: Club, need: GroupNeed, want: { min: nu
   const lower = kind === 'unten';
   if (!lower && ddrBorderClosed(g, today) && isDdrClub(g, club.id)) return false; // DDR-Start: vor dem Mauerfall keine Zugänge aus dem Ausland
   // Im Ausland zuerst echte Weltspieler (game/starMarket.ts), sonst wie bisher ein erzeugter Zugang.
+  // Gehaltsspielraum wie bei jedem Kauf (`aiCanPay`): nur Weltspieler, deren Forderung der Verein trägt.
   if (!lower) {
-    const real = buyWorldPlayer(g, club, need.group, want, need.quality, today, rng);
+    const real = buyWorldPlayer(g, club, need.group, want, need.quality, today, rng, (p, wage) => aiCanPay(g, club, wage, year, 0, p));
     if (real) {
       reportDeal(ctx, `${club.name} holt ${real.p.fullName} (${real.p.nationality}) von ${real.from} (${fmtPrice(real.fee)})`, real.fee, real.p.fullName, club, real.from, need, real.p.id);
       return true;

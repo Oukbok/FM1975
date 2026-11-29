@@ -5,7 +5,8 @@
 // 1) KI-Vereine der Spielerliga kaufen im Ausland echte Weltspieler (`buyWorldPlayer`,
 //    aus aiClubs.ts `buyExternal` vor dem erzeugten Zugang): ab Stärke 76, nach Bedarf
 //    und Anziehungskraft (Ruf + 6), Alter 20–30, ohne Eisernen Vorhang; der Spieler muss
-//    wollen (game/playerWishesGame.ts `willJoin`), Ausländerregel wie jeder Kauf.
+//    wollen (game/playerWishesGame.ts `willJoin`), Ausländerregel wie jeder Kauf, und seine
+//    Mindestforderung muss in den Gehaltsrahmen passen (`canPay` = aiClubs.ts `aiCanPay`).
 // 2) Topvereine im Ausland kaufen Leistungsträger der KI-Vereine (`worldBuysFromLeague`,
 //    20. Juli): ab Stärke 82, 21–29 Jahre, Käufer mindestens so stark wie der Spieler − 3 und
 //    stärker als sein Verein; selten in den 1970ern (Italien bis 1980 zu), höchstens vier je

@@ -252,4 +252,19 @@ Zum Vergleich vorher je Jahrzehnt: ≥ 90 Welt 1,7–3,0, ≥ 93 Welt 0–0,3, S
 - Häufung: Spitzenvereine im Ausland sammeln bis 16–20 Starspieler (viele zufällige im Bereich 80–86). Weiche Gegenmittel
   (Gehaltsgefüge bei Wechseln, Stammplatzsuche, Abwerbung der Jugend nur bis drei Ausnahmetalente) wirken, eine Grenze
   gibt es nicht. Weltvereine haben noch keine Gehälter – offen bis zum Gehaltsmodell der Welt.
+
+**Nachtrag Gehälter (29.11.2026):** `buyWorldPlayer` prüft jetzt den Gehaltsspielraum des Käufers wie jeder andere
+KI-Kauf (`aiCanPay` aus aiClubs.ts mit der Mindestforderung aus `willJoin`, inkl. Deckel für überzogene Forderungen).
+Weltvereine haben weiter kein Gehaltsbudget (offene Frage). Die Prüfung greift: in 15 Saisons (Lauf A) scheiterten 49
+von 88 Gehaltsprüfungen (je Kaufversuch bis zu drei Kandidaten), 39 Weltspieler-Käufe kamen zustande. Abgelehnte Käufe werden meist durch erzeugte Zugänge ersetzt,
+deshalb ändert sich die Zahl der Stars in der Spielerliga kaum. Messung mit gleichem Seed, vorher = main 9dadf58,
+Ø je Saison („Stars“ = Starspieler in vollen Kadern der Spielerliga, ≥ 85/90 = alle Spieler der Spielerliga):
+
+| Lauf | Saisons | Stars Spielerliga vorher → nachher | davon ≥ 80 | ≥ 85 Spielerliga | ≥ 90 Spielerliga | ≥ 85 Welt | ≥ 90 Welt |
+|---|---|---|---|---|---|---|---|
+| A 1975 Gladbach | 30 | 25,4 → 28,9 | 19,7 → 23,1 | 15,7 → 15,7 | 2,2 → 1,4 | 61,4 → 58,9 | 5,6 → 4,9 |
+| F England 1975 Derby | 30 | 29,0 → 32,3 | 23,8 → 25,6 | 16,7 → 18,0 | 0,8 → 1,5 | 64,1 → 59,2 | 4,1 → 4,2 |
+| E 2010 Frankfurt | 20 | 26,6 → 25,9 | 23,4 → 21,7 | 15,4 → 16,1 | 1,1 → 1,5 | 84,6 → 81,2 | 3,5 → 2,6 |
+
+Kein spürbarer Effekt auf die Spielerliga: Unterschiede in beide Richtungen, im Rahmen des Zufalls (ein Lauf je Fassung).
 - Spielstand: +3–5 Mio. Zeichen nach 30–50 Jahren (mehr Weltspieler, weil niemand mehr gelöscht wird), ≈ +13 %.
