@@ -166,6 +166,7 @@ function permitOf(g: Game, p: Player | undefined): MarketInfoBox['permit'] {
   const year = parseInt(g.season.slice(0, 4), 10);
   if (!needsWorkPermit(p, year)) return null;
   const wp = workPermitOf(p, year);
+  if (wp.route === 'held') return null; // spielt schon im Land
   return { ok: wp.ok, short: wp.short, brief: wp.brief ?? '', lines: wp.lines };
 }
 

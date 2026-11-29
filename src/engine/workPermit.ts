@@ -200,7 +200,7 @@ export function escEligible(f: PermitFacts): boolean {
 
 /** Entscheidung nach dem Verfahren der Epoche (nur für Spieler, die eine Erlaubnis brauchen). */
 export function decidePermit(rule: PermitRule, f: PermitFacts, year: number): PermitResult {
-  const intlBrief = f.comp ? `${f.est ? 'ca. ' : ''}${f.apps}/${f.comp} Pflichtspiele` : 'keine Länderspiele';
+  const intlBrief = f.comp ? `${f.apps} von ${f.comp}` : 'keine Länderspiele';
   const brief = (route: PermitRoute, points?: number) => rule === 'wageNL' || rule === 'wageBE' ? 'Mindestgehalt'
     : route === 'esc' ? `ESC-Platz, ${points} Punkte` : route === 'panel' ? (points != null ? `Panel, ${points} Punkte` : 'Ausnahme')
     : (rule === 'gbe21' || rule === 'sfa21') && route !== 'auto' ? `${points} Punkte`

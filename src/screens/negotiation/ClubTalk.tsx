@@ -29,6 +29,7 @@ import { NegCard, NegFrame, type NegStep } from './NegFrame';
 import { Amount, Balance, Mood, Row, TalkLog, ValueStack } from './NegParts';
 import { Outcome, type OutcomeData } from './Outcome';
 import { PositionBar } from './PositionBar';
+import { PermitRow } from './PermitRow';
 import { type TermRow, TermsTable } from './TermsTable';
 
 const r5k = (x: number) => Math.max(5000, Math.round(x / 5000) * 5000);
@@ -249,6 +250,7 @@ export function ClubTalk({ g, talk: t, onClose, onChange, onNext, steps }: {
           </div>
           <Row k="Vertrag bis">{utcDate(p.contract.expiryDate)}</Row>
           <Row k="Rolle im Kader">{role}</Row>
+          <PermitRow g={g} p={p} />
           <Row k="Forderung (Schätzung)">{fmtPriceRange(t.estimate[0], t.estimate[1])}</Row>
           <Row k="Kenntnis deines Stabs">{knowledge >= 0.7 ? 'gut' : knowledge >= 0.45 ? 'ordentlich' : 'gering'}</Row>
         </NegCard>
