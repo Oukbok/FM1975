@@ -4,6 +4,7 @@ import PlayerModal from '../../components/PlayerModal';
 import { createPortal } from 'react-dom';
 import { makeMessage, pushMessage } from '../../engine/messages';
 import { promoteYouth } from '../../engine/youth';
+import { refreshOwnEstimates } from '../../game/potentialKnowledge';
 import { Game } from '../../game/state';
 import { Club, Player, YOUTH_AGE_CLASS_LABEL, YOUTH_AGE_CLASS_RANGE, youthAgeClass } from '../../types';
 import { fmtPrice } from '../../ui/format';
@@ -37,6 +38,7 @@ export function YouthModal({ g, player, club, onClose, onChange, foreign = false
   const doPromote = () => {
     const res = promoteYouth(club, p.id, g.players, g.youthPlayers, 26, g.calendar.currentDate);
     if (res.ok) {
+      refreshOwnEstimates(g, g.players[p.id] ?? p); // Jahre in der eigenen Jugend zählen mit
       pushMessage(g.messages, makeMessage({
         date: g.calendar.currentDate, category: 'training', from: 'Leiter Jugendakademie',
         subject: `${p.fullName} in den Profikader hochgezogen`,

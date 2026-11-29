@@ -137,7 +137,7 @@ export const INFO_TEXTS = {
   },
   potenzial: {
     title: 'Potenzial (Scout-Sterne)',
-    text: 'Einschätzung deiner Scouts, wie gut der Spieler einmal werden kann – als Spanne in Sternen (bis 5). Je besser dein Scouting und je länger du ihn beobachtest, desto enger die Spanne; danebenliegen können die Scouts trotzdem.',
+    text: 'Einschätzung, wie gut der Spieler einmal werden kann – als Spanne in Sternen (bis 5). Fremde Spieler schätzen deine Scouts (Scouting-Stab, Datenzentrum), ältere sind leichter einzuschätzen; danebenliegen können sie trotzdem. Deinen eigenen Kader kennt auch dein Trainerteam: Jede volle Saison im Verein (Jahre in deiner Jugend zählen mit) macht die Spanne schmaler, nach drei Saisons ist sein Potenzial genau bekannt.',
     wiki: 'youth-potential',
   },
   eignung: {

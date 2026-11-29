@@ -2794,7 +2794,7 @@ Wie im gesamten Spiel: <span>&gt; 75 grün</span>, 60–75 gelb, 45–59 orange,
     id: 'youth-potential',
     category: 'youth',
     title: 'Verstecktes Potenzial & Scouting-Spanne',
-    keywords: ['potenzial', 'scouting', 'sterne', 'spanne', 'verborgen', 'talent', 'einschätzung'],
+    keywords: ['potenzial', 'scouting', 'sterne', 'spanne', 'verborgen', 'talent', 'einschätzung', 'trainerteam', 'jahre im verein', 'genau bekannt', 'datenzentrum'],
     body: `## Warum eine Spanne statt eines Werts?
 Das **wahre Potenzial** eines Talents (interne Potenzial-Sterne, 1.0–5.0) ist **verborgen**. In der Jugend-Liste und im
 Detail siehst du stattdessen die **Scouting-Einschätzung** als **Sterne-Spanne** *min – max* (golden).
@@ -2826,8 +2826,19 @@ Bei jeder wöchentlichen Jugendentwicklung rückt die Spanne einen Raster-Schrit
 - **Standard:** je Woche **0,25 Sterne** enger (min steigt Richtung Wahrheit, max sinkt Richtung Wahrheit).
 - **Akademie-Stufe 4–5:** gelegentlich **0,5 Sterne** pro Woche (schnellere Klärung).
 
-Sobald \`min = max\`, steht das Potenzial faktisch fest. Beim **Hochziehen in den Profikader** wird das wahre Potenzial
-endgültig offengelegt und als exakter Sterne-Wert im Kader angezeigt.
+Sobald \`min = max\`, steht das Potenzial faktisch fest. Beim **Hochziehen in den Profikader** gilt die Regel für
+Profis (unten): die Jahre in deiner Jugend zählen als Jahre im Verein – wer schon drei volle Saisons bei dir ist, ist genau bekannt.
+
+## Profis: Wovon die Genauigkeit abhängt
+- **Fremde Spieler** schätzen deine **Scouts**: je besser Scouting-Stab und **Datenzentrum**, desto enger die Spanne und desto
+  kleiner der Schätzfehler. Ältere Spieler (ab 27) sind leichter einzuschätzen.
+- **Dein eigener Kader** wird zusätzlich vom **Trainerteam** beurteilt, das ihn täglich sieht – es zählt das Bessere aus
+  Scouts und Trainern (bei Torhütern der Torwarttrainer).
+- **Jahre im Verein:** Jede volle Saison bei dir macht die Spanne schmaler und den Schätzfehler kleiner. Nach **drei vollen
+  Saisons** ist das Potenzial **genau bekannt** (ein Wert statt einer Spanne). Wer im Sommer kommt, hat die laufende Saison voll
+  dabei; ein Winterzugang zählt erst ab der nächsten. Nach einem Wechsel zu dir beginnt die Zählung neu; Jahre in deiner
+  Jugend zählen mit.
+- Neu eingeschätzt wird bei der Winter- und der Großen Saison-Bewertung, zu jeder neuen Saison und beim Hochziehen.
 
 ## Talent-Verteilung bei der Erzeugung
 Grobe Wahrscheinlichkeiten (mit Akademie-Bonus leicht nach oben verschoben):

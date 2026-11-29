@@ -9,6 +9,7 @@
 // =============================================================================
 import { makeMessage, pushMessage } from '../engine/messages';
 import { promoteYouth } from '../engine/youth';
+import { refreshOwnEstimates } from './potentialKnowledge';
 import type { Club, Player } from '../types';
 import type { Game } from './state';
 
@@ -43,6 +44,8 @@ export function promoteEarlyTalents(g: Game, today: string): void {
       }));
       continue;
     }
-    for (const p of ready.slice(0, 2)) promoteYouth(club, p.id, g.players, g.youthPlayers, MAX_SQUAD + 2, today);
+    for (const p of ready.slice(0, 2)) {
+      if (promoteYouth(club, p.id, g.players, g.youthPlayers, MAX_SQUAD + 2, today).ok && club.id === g.managedClubId) refreshOwnEstimates(g, g.players[p.id]);
+    }
   }
 }

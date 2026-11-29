@@ -73,6 +73,7 @@
     "test:sideline": "node scripts/run-ts.mjs tests/sideline-test.ts",
     "test:press": "node scripts/run-ts.mjs tests/press-test.ts",
     "test:ratings": "node scripts/run-ts.mjs tests/ratings-test.ts",
+    "test:potknow": "node scripts/run-ts.mjs tests/potential-knowledge-test.ts",
     "test:history": "node scripts/run-ts.mjs tests/history-test.ts",
     "test:leaguerep": "node scripts/run-ts.mjs tests/leaguerep-test.ts",
     "test:transferlog": "node scripts/run-ts.mjs tests/transferlog-test.ts",

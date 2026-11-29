@@ -16,7 +16,7 @@
 import { Club } from '../types';
 import { autoFillLineup } from '../engine/lineupAI';
 import { makeMessage, pushMessage } from '../engine/messages';
-import { updateScoutEstimate } from '../engine/scouting';
+import { refreshOwnEstimates } from './potentialKnowledge';
 import { fmtPrice } from '../ui/format';
 import { budgetState, recordBudgetPlan } from './budgetPlan';
 import { depart, install, pickSuccessor } from './coachCarousel';
@@ -106,7 +106,7 @@ export function adoptClub(g: Game, date: string, offer: Pick<JobOffer, 'wage' | 
   ensureStadiumBlocks(g);
   migrateMerch(g);
   migrateTrainingPlan(g);
-  for (const id of club.playerIds) { const p = g.players[id]; if (p) updateScoutEstimate(p, 0.4, true); }
+  refreshOwnEstimates(g); // Trainerteam + Jahre im Verein (game/potentialKnowledge.ts)
   // Spielerliga-Markierungen (Spielplan, Pokal).
   for (const m of g.fixtures) m.involvesPlayerClub = m.homeClubId === club.id || m.awayClubId === club.id;
   for (const r of g.cup?.rounds ?? []) for (const t of r.ties) t.involvesPlayerClub = t.homeClubId === club.id || t.awayClubId === club.id;

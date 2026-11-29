@@ -23,6 +23,7 @@ import { environmentSeasonChange, setSeasonGoal } from './environmentGame';
 import { advanceWorldSeason, initWorld, isForeignId } from '../engine/world';
 import { leagueRepHook } from './leagueRepGame';
 import { closeSeason, recordTransfer } from '../engine/history';
+import { refreshOwnEstimates } from './potentialKnowledge';
 import { buildProClub } from '../data/generate';
 import { recordSeasonEnd } from './clubRecords';
 import { archiveSeasonEnd } from './leagueArchive';
@@ -558,4 +559,6 @@ export function startNextSeason(g: Game): void {
   recordSeasonBriefing(g);
   // Saisonbudget des Finanzberaters (game/budgetPlan.ts): Plan anlegen, Popup nach dem Briefing.
   recordBudgetPlan(g, { pending: true });
+  // Neue Saison = ein Jahr mehr im Verein: Potenzial-Einschätzung des eigenen Kaders (game/potentialKnowledge.ts).
+  refreshOwnEstimates(g);
 }

@@ -9,7 +9,7 @@ import { noteCupAppearances, ownAmrId, ownReserveCupMessage, withOwnReserveCup }
 import { superCupMatchday } from './superCupGame';
 import { snapshotAttributes } from '../engine/history';
 
-import { staffEffectsOf } from './staffGame';
+import { ownScoutQuality, refreshOwnEstimates } from './potentialKnowledge';
 import { CalendarEngine } from '../engine/calendar';
 import { drawRound, roundWinners, simulateCupTie } from '../engine/cup';
 import { RatingResult, RatingType, runRatingCeremony, ratingTendencies } from '../engine/development';
@@ -17,7 +17,6 @@ import { economyScale, euroMoneyFactor, yearOf } from '../engine/economy';
 import { drawEuroRound, simulateEuroTie } from '../engine/euro';
 import { book, bookCupHomeMatch, bookCupPrize } from '../engine/finances';
 import { applyMatchEffects } from '../engine/form';
-import { dataScoutingBonus } from '../engine/infrastructure';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { aiWindowClose } from './aiClubs';
 import { cupNextDrawMessage, cupResultMessage, euroDrawMessage, euroResultMessage, euroWinnerChronicle } from './competitions';
@@ -62,12 +61,13 @@ export function processDayEvents(g: Game, ui: DayUi, todaysEvents: CalendarEvent
         const desc = ev.description;
         const type: RatingType = desc.includes('Große') ? 'large'
           : (desc.includes('Winter') || desc.includes('Jahreswechsel')) ? 'medium' : 'small';
-        const fx = staffEffectsOf(g);
-        const scoutQ = Math.min(1, 0.3 + (fx.scouting ?? 0) * 2 + dataScoutingBonus(myClub.infrastructure?.dataCenter ?? 1) * 2);
+        const scoutQ = ownScoutQuality(g);
         // ALLE Spieler werden bewertet; gezeigt wird nur der eigene Kader.
         const leagueBefore = type !== 'small' ? snapshotLeague(g) : null;
         const results = runRatingCeremony(g.players, g.clubs, g.managedClubId, type, today, scoutQ,
           type === 'large' ? 'Große Saison-Bewertung' : type === 'medium' ? 'Winter-Bewertung' : 'Herbst-Bewertung');
+        // Eigener Kader: Trainerteam und Jahre im Verein schärfen die Einschätzung (game/potentialKnowledge.ts).
+        if (type !== 'small') refreshOwnEstimates(g);
         for (const pid of myClub.playerIds) {
           const p = g.players[pid];
           if (p) snapshotAttributes(p, today, `${type === 'large' ? 'Saisonbewertung' : type === 'medium' ? 'Winterbewertung' : 'Herbstbewertung'} ${g.season}`);

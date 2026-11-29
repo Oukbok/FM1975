@@ -86,6 +86,7 @@ import { migrateScoutExtras } from './scoutSoftware';
 import { bindHonours } from './clubHonours';
 import { bindStaffFactor } from './staffGame';
 import { bindCoaching } from './coachingGame';
+import { refreshOwnEstimates } from './potentialKnowledge';
 import { ensureWorldPool } from './worldPool';
 import { ensureContinents } from './continents';
 import { ensureWorldHeads } from './worldCoaches';
@@ -442,6 +443,8 @@ export function prepareLoadedGame(g: Game): void {
   // Zuletzt: Aufstellungs-Verweise auf Spieler außerhalb des Kaders entfernen (ergebnisneutral, game/tacticsRefsMigration.ts).
   migrateTacticsRefs(g);
   migrateTacticInstr(g); // Einzelanweisungen/Fokus: ungültige Angaben entfernen (engine/playerInstr.ts)
+  // Potenzial-Einschätzung des eigenen Kaders nach Trainerteam + Jahren im Verein (idempotent, nur Anzeige).
+  try { refreshOwnEstimates(g); } catch (err) { console.error('Potenzial-Einschätzung fehlgeschlagen:', err); }
 }
 
 /** Abgelaufene Verträge von Kaderspielern (sollte es nicht geben): bis zum Ende der nächsten Saison verlängern. */

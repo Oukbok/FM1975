@@ -91,6 +91,7 @@ import { bindHonours } from './clubHonours';
 import { bindGameIds } from './resetModuleState';
 import { bindStaffFactor } from './staffGame';
 import { bindCoaching } from './coachingGame';
+import { refreshOwnEstimates } from './potentialKnowledge';
 import type { DayUi } from './dayUi';
 import { processDayEvents, ratingPreview } from './dayEvents';
 import { youthIntakeDaily } from './dayYouthIntake';
@@ -370,6 +371,8 @@ export function processDay(g: Game, ui: DayUi): boolean {
   if (g.messages.some((m) => m.choices?.length && m.eventRef && !m.eventRef.resolved && m.date === today && !decisionsBefore.has(m.id))) {
     stopForAction = true;
   }
+  // Potenzial-Einschätzung des eigenen Kaders (Zugänge, Trainerteam) auf dem Stand des Tages (game/potentialKnowledge.ts).
+  refreshOwnEstimates(g);
   if (stopForAction) {
     // Auf dem heutigen Datum stehen bleiben (z.B. AM Spieltag), damit die
     // Zentrale den korrekten Tag zeigt. Der Tageswechsel wird beim Fortsetzen

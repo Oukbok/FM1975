@@ -86,6 +86,7 @@ import { startShirtNumbers } from './shirtMigration';
 import { FACE_NAME_VERSION } from './faceNameMigration';
 import { migrateCohesion } from './cohesionGame';
 import { migrateHarmony } from './harmonyGame';
+import { refreshOwnEstimates } from './potentialKnowledge';
 import { ensureCountryPools } from '../engine/world';
 import { setCompetitionDate } from '../data/competitions/overrides';
 
@@ -318,6 +319,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   // Grundausstattung des Stabs: Cheftrainer, Co-Trainer nach Vereinsgröße, Masseur, Mannschaftsarzt (game/trainerTeam.ts).
   g0.staff = startingStaff(g0);
   g0.hiredStaff = g0.staff.map((m) => m.roleId);
+  refreshOwnEstimates(g0); // eigener Kader: Trainerteam + Jahre im Verein (game/potentialKnowledge.ts)
   const startTier = levelOfTier(g0.leagues.playerDivision.tier);
   for (const c of leagueClubs) { c.finances.commercialAnnual = commercialAnnualFor(c, startTier, year); c.finances.leagueTier = startTier; }
   allocateTv(leagueClubs, startTier, year, (id) => 1 - byRep.indexOf(id) / Math.max(1, byRep.length - 1));

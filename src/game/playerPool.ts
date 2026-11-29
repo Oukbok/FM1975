@@ -203,7 +203,11 @@ export function estimate(r: PoolRow, k: number): Estimate {
   let stLo = clamp(st - sh, 0.5, 5), stHi = clamp(st + sh, 0.5, 5), stMid = st;
   // Potenzial bleibt auch bei bekannten Spielern eine Einschätzung: volle Kader nutzen die
   // Scout-Spanne des Spiels (engine/scouting.ts), sonst mindestens ±0,25 Sterne.
-  if (r.player && k < 0.999) {
+  // Eigener Kader (k = 1): dieselbe Spanne wie überall sonst (Trainerteam + Jahre im Verein, game/potentialKnowledge.ts).
+  if (r.player && k >= 0.999) {
+    const [a, b] = scoutRange(r.player);
+    stLo = a; stHi = b; stMid = (a + b) / 2;
+  } else if (r.player && k < 0.999) {
     const [a, b] = scoutRange(r.player);
     if (k >= 0.75 && b - a > 0.5) { stMid = q2((a + b) / 2); stLo = clamp(stMid - 0.25, 0.5, 5); stHi = clamp(stMid + 0.25, 0.5, 5); }
     else { stLo = a; stHi = b; stMid = q2((a + b) / 2); }
