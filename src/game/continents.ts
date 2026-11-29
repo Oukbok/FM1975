@@ -23,6 +23,7 @@ import {
   type ContinentKey, type CtCountry,
 } from '../data/world/continents';
 import { CT_STEER } from '../data/world/continents/intercontinental';
+import { overseasNational } from './overseasLeagues';
 
 /** Kontinentalpokal eines Jahres (Name aus data/world/continents `cupEraOf`). `sc` = Finale aus Sicht des Siegers, `t` = Teilnehmer in Baumreihenfolge, `r` = Runden „h.a.hg.ag[.e]“ (Indizes in t, e: 1 n. V., 2 i. E. Heim, 3 i. E. Gast). */
 export interface CtCupRecord { w: string; ru: string; sc: string; t?: string[]; r?: string[] }
@@ -71,10 +72,11 @@ function rankCountry(c: CtCountry, year: number): number[] {
     .map((x) => x.i);
 }
 
-function playNational(st: ContinentsState, year: number): void {
+function playNational(g: Game, st: ContinentsState, year: number): void {
   if (st.nat[year] != null) return;
   const parts: string[] = [];
-  for (const c of CT_COUNTRIES) if (ctLeagueActive(c, year)) parts.push(`${c.cc}:${rankCountry(c, year).join('.')}`);
+  // Übersee-Ligen mit Spieltagen (game/overseasLeagues.ts): Endtabelle der Saison year/year+1 statt Ziehung.
+  for (const c of CT_COUNTRIES) if (ctLeagueActive(c, year)) parts.push(`${c.cc}:${(overseasNational(g, c.cc, year) ?? rankCountry(c, year)).join('.')}`);
   st.nat[year] = parts.join('|');
 }
 
@@ -204,8 +206,8 @@ export function continentalWinners(g: Game, k: ContinentKey): { year: number; w:
 // -----------------------------------------------------------------------------
 /** Ein Jahr fortschreiben: Meisterschaft y−1, Kontinentalpokale y. */
 function step(g: Game, st: ContinentsState, year: number): void {
-  playNational(st, year - 2);
-  playNational(st, year - 1);
+  playNational(g, st, year - 2);
+  playNational(g, st, year - 1);
   for (const k of CONTINENT_KEYS) playCup(g, st, k, year);
   st.y = year;
 }

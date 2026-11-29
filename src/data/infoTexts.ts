@@ -72,6 +72,16 @@ export const INFO_TEXTS = {
     text: 'Jedes Land im Hintergrund hat einen Ligaruf von 0 bis 100. 4 Punkte Ruf sind 1 Punkt Stärke für alle Vereine des Landes – das wirkt auf Europapokal-Erfolge, Fünfjahreswertung und Startplätze. Mit der Option „Historische Entwicklung der Ligen“ auf Historisch wird am Saisonende mindestens ein Viertel der Abweichung zum echten Ruf der Zeit abgebaut, bei Frei zählen nur die Europapokal-Ergebnisse. Dein Heimatland bleibt außen vor.',
     wiki: 'league-reputation',
   },
+  ligaansehen: {
+    title: 'Ansehen der Ligen',
+    text: 'Alle höchsten Ligen der Welt nach Ansehen (0–100): Europa, die großen Ligen in Übersee (Brasilien, Argentinien, Mexiko, USA, Japan, China, Saudi-Arabien) und dein Heimatland. „Vorsaison“ und „Trend 5 J.“ zeigen, wie sich das Ansehen verändert hat. Die Kaufkraft sagt, wie viel Ablöse und Gehalt die Vereine im Weltvergleich zahlen können – sie entscheidet mit, wohin die Stars wechseln. Übersee-Ligen werden erst mit ihrer Zeit wichtig: die nordamerikanische Liga 1975–1984 und wieder ab 1996, Japan ab 1993, China mit dem Geldschub ab 2015, Saudi-Arabien ab 2023.',
+    wiki: 'world-investors',
+  },
+  investorenWelt: {
+    title: 'Investoren im Weltfußball',
+    text: 'Vereine mit großem Investor (Konzern, Milliardär, Staatsfonds) zahlen deutlich höhere Gehälter und Ablösen: Sie werden stärker und Stars wechseln eher dorthin. Mit „Historische Entwicklung der Vereine“ auf Historisch oder Streng kommen die Investoren wie in echt (London 2003, Manchester 2008, Paris 2011, China 2015, Newcastle 2021, Saudi-Arabien 2023). Auf Frei sucht sich ein Investor zum selben Zeitpunkt den Verein, der dann am attraktivsten ist – auch in einem anderen Land oder in deiner Liga. Dein eigener Verein wird nie ausgewählt.',
+    wiki: 'world-investors',
+  },
   // ---------------------------------------------------------------- Spieler-Zustand
   frische: {
     title: 'Frische',

@@ -72,6 +72,8 @@ import { cateringSeasonStart } from './cateringGame';
 import { contractSeasonStart } from './contractClausesGame';
 import { honoursSeasonEnd } from './clubHonours';
 import { worldPoolSeason } from './worldPool';
+import { ensureOverseas } from './overseasLeagues';
+import { investorHomeMoney, investorSeason, investorWorld } from './worldInvestors';
 import { adoptWorldSquad, dropGuestClubs, squadToWorld } from './worldSquad';
 import { adoptWorldYouth, youthToWorld } from './youthCarry';
 import { fitStartSquads } from './aiForeign';
@@ -456,6 +458,11 @@ export function startNextSeason(g: Game): void {
   // Tiefere Ebenen der Auslandsligen nach Rang der Länderwertung (engine/worldDeep.ts; alte Spielstände bekommen sie hier).
   updateWorldDepths(g.world, euroClubs, nextStartYear);
   historicWorldAfter(g, g.world, euroClubs, nextStartYear);
+  // Investoren im Ausland (game/worldInvestors.ts) + Übersee-Ligen (game/overseasLeagues.ts; alte Spielstände bekommen sie hier).
+  ensureOverseas(g, nextStartYear);
+  investorSeason(g, nextStartYear);
+  investorWorld(g, nextStartYear);
+  ensureOverseas(g, nextStartYear, true);
   for (const note of worldRes.notes) {
     pushMessage(g.messages, makeMessage({
       date: calendar.currentDate, category: 'milestone', from: 'Fußball-Chronik',
@@ -549,6 +556,7 @@ export function startNextSeason(g: Game): void {
   manageSquads(g, calendar.currentDate, !!(g as any).simAutoManage);
   seasonShirtNumbers(g, nextStartYear); // Rückennummern: bis 1992/93 Stammelf 1–11 nach Position (engine/shirtNumbers.ts)
   historicMoney(g, nextStartYear, calendar.currentDate);
+  investorHomeMoney(g, nextStartYear, calendar.currentDate); // KI-Vereine deiner Liga mit Investor (game/worldInvestors.ts)
   openFinancialSeason(g, newSeason, calendar.currentDate, prevPerf);
   staffSeasonChange(g, calendar.currentDate);
   youthPoachingAtSeasonChange(g, calendar.currentDate);

@@ -43,7 +43,7 @@ export const coefSum = (arr: number[]) => arr.reduce((a, b) => a + b, 0);
 /** Rangliste der Länder nach 5-Jahres-Koeffizient (ohne Deutschland). */
 export function countryRanking(w: WorldState, year: number): WorldCountry[] {
   return Object.values(w.countries)
-    .filter((c) => c.active && !EURO_EXCLUSIONS.some((e) => e.country === c.name && year >= e.from && year <= e.to))
+    .filter((c) => c.active && !c.ovs && !EURO_EXCLUSIONS.some((e) => e.country === c.name && year >= e.from && year <= e.to))
     .sort((a, b) => coefSum(b.coef) - coefSum(a.coef) || countryLevel(b, year) - countryLevel(a, year));
 }
 

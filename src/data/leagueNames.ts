@@ -68,6 +68,9 @@ const BY_CC: Record<string, { word: string; w: GroupWords }> = {
   bul: { word: 'Grupa', w: BG }, alb: { word: 'Kategoria', w: SQ },
   gre: { word: 'Ethniki', w: EL }, cyp: { word: 'Katigoria', w: EL },
   tur: { word: 'Lig', w: TR }, isr: { word: 'Liga', w: HE },
+  // Übersee-Ligen (game/overseasLeagues.ts): Schlüssel = Ländername wie in der Länderwahl der Statistik.
+  Brasilien: { word: 'Divisão', w: PT }, Argentinien: { word: 'División', w: ES }, Mexiko: { word: 'División', w: ES },
+  USA: { word: 'League', w: EN }, Japan: { word: 'League', w: EN }, China: { word: 'League', w: EN }, 'Saudi-Arabien': { word: 'League', w: EN },
 };
 
 const entry = (cc: string | undefined) => (cc && BY_CC[cc]) || BY_CC.ger;

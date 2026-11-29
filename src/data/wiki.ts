@@ -20,6 +20,7 @@ import { RELEGATION_WIKI } from './wikiRelegation';
 import { OPP_FOCUS_WIKI, PLAYER_INSTR_WIKI } from './wikiTacticInstr';
 import { HARMONY_WIKI } from './wikiHarmony';
 import { ROLES_WIKI } from './wikiRoles';
+import { INVESTORS_WIKI } from './wikiInvestors';
 
 export interface WikiCategory {
   id: string;
@@ -1646,6 +1647,7 @@ Jede Mannschaft hat eine Taktik „im Kopf“: die Anweisungen, die sie eingeüb
   },
   HARMONY_WIKI,
   ROLES_WIKI,
+  INVESTORS_WIKI,
   {
     id: 'set-pieces',
     category: 'tactics',

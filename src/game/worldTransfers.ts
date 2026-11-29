@@ -20,6 +20,8 @@ import type { ClubTransferRow, ClubTransferSeason } from './clubTransfers';
 import type { Game } from './state';
 import { quotaRoom } from '../engine/foreignQuota';
 import { eastClosed } from '../data/starRules';
+import { clubPower, leaguePower } from './worldInvestors';
+import { OVERSEAS_MARKET } from '../data/worldInvestors';
 
 /** Felder des Weltspieler-Tupels (wie `WP_FIELD` in game/worldPool.ts – hier ohne Import, keine Zyklen). */
 const F = { id: 0, club: 1, first: 2, last: 3, nat: 4, born: 6, pos: 7, ov: 8, pot: 9, youth: 12, shirt: 13 } as const;
@@ -98,7 +100,12 @@ interface Ctx {
   date: () => string;
   /** Schon bewegte Spieler (je Fenster höchstens ein Wechsel). */
   moved: Set<string>;
+  /** Kaufkraft je Verein (game/worldInvestors.ts `clubPower`). */
+  pw: Map<string, number>;
+  /** Übersee-Länder (game/overseasLeagues.ts): kaufen im freien Markt nur im eigenen Land, Stars aus aller Welt nur über `overseasMarket`. */
+  ovs: Set<string>;
 }
+const powerOf = (c: Ctx, id: string) => c.pw.get(id) ?? 0.6;
 
 // Eiserner Vorhang je Land bis zur Öffnung (data/starRules.ts `eastClosed`, Jugoslawien offen).
 const closed = (c: Ctx, a: ClubLite, b: ClubLite) => eastClosed(a.country, b.country, c.year);
@@ -129,22 +136,69 @@ function pick<T>(xs: T[], r: () => number): T | undefined { return xs.length ? x
  */
 function pickRoomy(c: Ctx, xs: ClubLite[], ov: number): ClubLite | undefined {
   if (!xs.length) return undefined;
-  const ws = xs.map((x) => { const k = (c.byClub.get(x.id) ?? []).filter((t) => !t[F.youth] && (t[F.ov] as number) >= ov - 3).length; return 1 / Math.pow(1 + 0.6 * k, 2); });
+  // Kaufkraft (Wunsch Pascal: das Ausland verhält sich nach Geld): reiche Vereine ziehen an; Platz für
+  // Spieler dieser Klasse wächst mit der Kaufkraft (Gehaltsrahmen) – darüber wird der Verein kaum noch gewählt.
+  const ws = xs.map((x) => {
+    const k = (c.byClub.get(x.id) ?? []).filter((t) => !t[F.youth] && (t[F.ov] as number) >= ov - 3).length;
+    const p = powerOf(c, x.id);
+    const cap = Math.round(2 + 3 * Math.min(2, p));
+    return Math.pow(p, 1.3) / Math.pow(1 + 0.6 * k, 2) * (k >= cap ? 0.08 : 1);
+  });
   let r = c.r() * ws.reduce((a, b) => a + b, 0);
   for (let i = 0; i < xs.length; i++) { r -= ws[i]; if (r <= 0) return xs[i]; }
   return xs[xs.length - 1];
 }
 
-/** Vereine im Stärkefenster (eigenes Land bevorzugt). */
-function clubsIn(c: Ctx, from: ClubLite, lo: number, hi: number, homeShare: number): ClubLite[] {
-  const cands = c.list.filter((x) => x.id !== from.id && x.strength >= lo && x.strength <= hi && !closed(c, from, x));
+/**
+ * Vereine im Stärkefenster (eigenes Land bevorzugt). `buyer` = `from` kauft (Kandidaten sind Verkäufer), sonst
+ * sind die Kandidaten Ziele für einen Spieler von `from`. Übersee-Vereine bekommen im freien Markt nur Spieler
+ * aus dem eigenen Land (ihre Stars aus aller Welt kommen über `overseasMarket`); verkaufen dürfen sie überallhin.
+ */
+function clubsIn(c: Ctx, from: ClubLite, lo: number, hi: number, homeShare: number, buyer = false): ClubLite[] {
+  const foreignOvs = (x: ClubLite) => (buyer ? c.ovs.has(from.country) : c.ovs.has(x.country)) && x.country !== from.country;
+  const cands = c.list.filter((x) => x.id !== from.id && x.strength >= lo && x.strength <= hi && !closed(c, from, x) && !foreignOvs(x));
   const home = cands.filter((x) => x.country === from.country);
   return home.length && c.r() < homeShare ? home : cands;
 }
 
+/** Wie `clubsIn`, dazu reiche Vereine (Kaufkraft ≥ 1,6, Investoren) bis 4 Punkte unter dem Fenster – Geld kauft Klasse. */
+function richIn(c: Ctx, from: ClubLite, lo: number, hi: number, homeShare: number): ClubLite[] {
+  const base = clubsIn(c, from, lo, hi, homeShare);
+  const extra = c.list.filter((x) => x.id !== from.id && x.level === 1 && !c.ovs.has(x.country) && x.strength >= lo - 4 && x.strength < lo && powerOf(c, x.id) >= 1.6 && powerOf(c, x.id) > powerOf(c, from.id) && !closed(c, from, x));
+  return extra.length ? [...base, ...extra] : base;
+}
+
+/**
+ * Übersee-Märkte (Wunsch Pascal, data/worldInvestors.ts `OVERSEAS_MARKET`): Ligen mit Geld kaufen Stars
+ * aus aller Welt – NASL/Japan/MLS/Saudi-Arabien eher am Karriereende, China 2016/17 auch im besten Alter.
+ * Anzahl je Sommer nach Kaufkraft der Liga über 0,6; Käufer nach Kaufkraft, Grenze je Verein wie `pickRoomy`.
+ */
+function overseasMarket(c: Ctx): void {
+  const byLand = new Map<string, ClubLite[]>();
+  for (const x of c.list) if (x.level === 1 && OVERSEAS_MARKET[x.country]) (byLand.get(x.country) ?? byLand.set(x.country, []).get(x.country)!).push(x);
+  if (!byLand.size) return;
+  const pros = [...c.byClub.values()].flat().filter((w) => !w[F.youth] && (w[F.ov] as number) >= 78);
+  for (const [land, buyers] of byLand) {
+    const prof = OVERSEAS_MARKET[land];
+    const n0 = prof.n * Math.max(0, leaguePower(c.g, land, c.year) - 0.6) * 2;
+    let n = Math.floor(n0 + c.r());
+    for (let tries = 0; n > 0 && tries < n * 6; tries++) {
+      const w = pros[Math.floor(c.r() * pros.length)];
+      if (!w) break;
+      const age = c.year - (w[F.born] as number), ov = w[F.ov] as number;
+      const from = c.clubs.get(w[F.club] as string);
+      if (!from || from.country === land || age < prof.age[0] || age > prof.age[1] || c.moved.has(w[F.id] as string) || c.g.worldTransfers?.l[w[F.id] as string]) continue;
+      const fits = buyers.filter((b) => ov <= b.strength + 16 && powerOf(c, b.id) >= powerOf(c, from.id) * 0.8 && !closed(c, from, b));
+      const to = pickRoomy(c, fits, ov);
+      if (!to) continue;
+      if (relocate(c, w, from, to, valueOf(w, c.year) * (age >= 31 ? 0.5 : 1.1) * (0.9 + c.r() * 0.4), '')) n--;
+    }
+  }
+}
+
 /** Einkauf: passender Spieler (Mannschaftsteil, Stärke um `want`) eines schwächeren Vereins – Ersatz für einen Abgang oder Verstärkung. */
 function buyPlayer(c: Ctx, buyer: ClubLite, group: string, want: number): void {
-  const sellers = clubsIn(c, buyer, buyer.strength - 14, buyer.strength - 3, 0.7);
+  const sellers = clubsIn(c, buyer, buyer.strength - 14, buyer.strength - 3, 0.7, true);
   let best: { w: Tup; s: ClubLite; d: number } | null = null;
   for (let k = 0; k < 6 && sellers.length; k++) {
     const s = pick(sellers, c.r)!;
@@ -179,9 +233,11 @@ function runWindow(c: Ctx, scale: number): void {
     const club = c.clubs.get(w[F.club] as string);
     const age = c.year - (w[F.born] as number);
     const lead = scale < 1 ? 10 : 9;
-    if (!club || age < 19 || age > 30 || (w[F.ov] as number) < club.strength + lead || loans[w[F.id] as string] || c.moved.has(w[F.id] as string) || c.r() > 0.6 * scale) continue;
+    // Arme Vereine verkaufen eher, reiche halten ihre Stars (Kaufkraft).
+    const sell = 0.6 * scale * Math.max(0.6, Math.min(1.35, 1.45 - 0.45 * powerOf(c, club.id)));
+    if (!club || age < 19 || age > 30 || (w[F.ov] as number) < club.strength + lead || loans[w[F.id] as string] || c.moved.has(w[F.id] as string) || c.r() > sell) continue;
     const want = (w[F.ov] as number) - 4;
-    const to = pickRoomy(c, clubsIn(c, club, want, want + 10, 0.6), w[F.ov] as number);
+    const to = pickRoomy(c, richIn(c, club, want, want + 10, 0.6), w[F.ov] as number);
     if (!to) continue;
     const fee = valueOf(w, c.year) * (0.9 + c.r() * 0.6) * (to.strength > club.strength + 8 ? 1.15 : 1);
     if (!relocate(c, w, club, to, fee, '')) continue;
@@ -219,7 +275,10 @@ function runWindow(c: Ctx, scale: number): void {
 function context(g: Game, pool: Tup[], clubs: Map<string, ClubLite>, year: number, r: () => number, date: () => string): Ctx {
   const byClub = new Map<string, Tup[]>();
   for (const w of pool) { const k = w[F.club] as string; const l = byClub.get(k); if (l) l.push(w); else byClub.set(k, [w]); }
-  return { g, year, r, clubs, list: [...clubs.values()].sort((a, b) => b.strength - a.strength), byClub, date, moved: new Set() };
+  const pw = new Map<string, number>();
+  for (const x of clubs.values()) pw.set(x.id, clubPower(g, x, year));
+  const ovs = new Set(Object.values(g.world?.countries ?? {}).filter((x) => x.ovs).map((x) => x.name));
+  return { g, year, r, clubs, list: [...clubs.values()].sort((a, b) => b.strength - a.strength), byClub, date, moved: new Set(), pw, ovs };
 }
 
 /** Sommerfenster (aus `worldPoolSeason`, nach Entwicklung/Karriereende, vor dem Nachführen der Kader). */
@@ -241,6 +300,7 @@ export function worldSummerWindow(g: Game, pool: Tup[], clubs: Map<string, ClubL
     log(g, `${year}-07-01`, w, year, from.id, to.id, 0, 'b');
   }
   runWindow(c, 1);
+  overseasMarket(c);
   pruneOld(st, year);
 }
 

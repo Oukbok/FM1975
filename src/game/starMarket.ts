@@ -27,6 +27,8 @@ import { willJoin } from './playerWishesGame';
 import { aiCanLose, aiForeignRoom } from './aiForeign';
 import { sellAbroad } from './aiOffers';
 import { seededRng } from './legendFactory';
+import { clubPower } from './worldInvestors';
+import { OVERSEAS_MARKET } from '../data/worldInvestors';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
@@ -87,8 +89,9 @@ export function worldBuysFromLeague(g: Game, today: string): number {
   const rng = seededRng(`worldbuy|${g.youthSalt ?? ''}|${year}`);
   const sim = !!(g as Game & { simAutoManage?: boolean }).simAutoManage;
   const home = homeCountryKey(g);
+  // Käufer nach Kaufkraft (Wunsch Pascal: das Ausland verhält sich nach Geld – Investoren, Übersee-Märkte).
   const buyers = [...worldClubs(g).values()].filter((c) => c.level === 1 && !g.simClubs?.[c.id] && c.country !== home && !closedForForeigners(c.country, year))
-    .sort((a, b) => b.strength - a.strength).slice(0, 40);
+    .map((c) => ({ ...c, pw: clubPower(g, c, year) })).sort((a, b) => b.strength * b.pw - a.strength * a.pw).slice(0, 40);
   if (!buyers.length) return 0;
   const era = clamp(0.45 + (year - 1975) / 25, 0.45, 1);
   const busy = new Set((g.transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
@@ -100,11 +103,16 @@ export function worldBuysFromLeague(g: Game, today: string): number {
     const level = ovs.reduce((a, b) => a + b, 0) / Math.max(1, ovs.length);
     for (const id of [...club.playerIds]) {
       const p = g.players[id];
-      if (!p || n >= 4 || p.isYouth || p.loan || busy.has(p.id) || p.age < 21 || p.age > 29 || p.overall < 82 || p.contract.preContractClubId) continue;
+      // Übersee-Märkte kaufen auch Ältere (bis 34, data/worldInvestors.ts OVERSEAS_MARKET), Europa 21–29.
+      if (!p || n >= 4 || p.isYouth || p.loan || busy.has(p.id) || p.age < 21 || p.age > 34 || p.overall < 82 || p.contract.preContractClubId) continue;
       if (rng() >= 0.1 * era * clamp((p.overall - 81) / 6, 0.3, 1.5)) continue;
-      const to = buyers.filter((b) => b.strength >= p.overall - 3 && b.strength > level + 1 && !eastClosed(land, b.country, year));
+      const ageOk = (b: { country: string }) => { const m = OVERSEAS_MARKET[b.country]; return m ? p.age >= m.age[0] && p.age <= m.age[1] : p.age <= 29; };
+      const to = buyers.filter((b) => ageOk(b) && (b.strength >= p.overall - 3 || (b.pw >= 1.6 && b.strength >= p.overall - 9)) && b.strength > level + 1 - (b.pw >= 1.6 ? 4 : 0) && !eastClosed(land, b.country, year));
       if (!to.length || club.playerIds.length <= 18 || !aiCanLose(g, club, p)) continue;
-      const b = to[Math.floor(rng() * Math.min(to.length, 8))];
+      // Nach Kaufkraft gewichtet (statt gleich verteilt unter den acht Stärksten).
+      const top = to.slice(0, 10), tot = top.reduce((s, x) => s + Math.pow(x.pw, 1.5), 0);
+      let pick = rng() * tot, b = top[top.length - 1];
+      for (const x of top) { pick -= Math.pow(x.pw, 1.5); if (pick <= 0) { b = x; break; } }
       const fee = r5k(p.contract.transferValue * (1.2 + rng() * 0.4));
       sellAbroad(g, p, club, `${b.name}`, fee, today, b.id);
       n++;

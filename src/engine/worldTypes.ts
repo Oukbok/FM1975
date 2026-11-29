@@ -44,6 +44,11 @@ export interface WorldCountry {
   deep?: DeepTier[];
   /** Simulierte Tiefe 2–4 nach Rang der Länderwertung (data/world/deepStructure.ts); fehlt = noch nicht festgelegt. */
   depth?: number;
+  /**
+   * Übersee-Liga (game/overseasLeagues.ts): Landeskürzel der Kontinentaldaten (z. B. 'bra'). Nur 1. Liga,
+   * Vereine = Kontinentalvereine `w_ct_…`; nicht in Fünfjahreswertung/Europapokal/Ligaruf-Reihung.
+   */
+  ovs?: string;
 }
 
 /** Eine tiefere Ebene eines Hintergrund-Landes: Staffeln hintereinander + Größen. */

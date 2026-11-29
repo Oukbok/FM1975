@@ -1,0 +1,74 @@
+// =============================================================================
+// Statistiken › Ligensystem › Ligaansehen (Wunsch Pascal 11/2026): Ansehen aller höchsten Ligen
+// der Welt (Europa + Übersee + Heimatland) mit Veränderung zur Vorsaison und über fünf Saisons,
+// Kaufkraft als Stufe; daneben die aktiven Investoren. Daten game/leagueRepTable.ts.
+// =============================================================================
+import { useMemo } from 'react';
+import { CountryFlag } from '../../components/competition/CountryFlag';
+import { leagueRepRows, investorRows, MONEY_LABEL, type LeagueRepRow } from '../../game/leagueRepTable';
+import type { Game } from '../../game/state';
+import { DashBox, DashPage, Empty } from '../../ui/DashPage';
+
+function Delta({ v, title }: { v: number | null; title: string }) {
+  if (v == null) return <span className="lrp-d" title={title}>–</span>;
+  const cls = Math.abs(v) < 0.5 ? '' : v > 0 ? 'up' : 'down';
+  const txt = Math.abs(v) < 0.5 ? '±0' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(0)}`;
+  return <span className={`lrp-d ${cls}`} title={title}>{txt}</span>;
+}
+
+function Row({ r, i }: { r: LeagueRepRow; i: number }) {
+  return (
+    <div className={`lrp-row${r.home ? ' mine' : ''}`} data-key={r.key}>
+      <span className="lrp-pos">{i + 1}</span>
+      <span className="lrp-league">
+        <CountryFlag country={r.key} height={14} noLink />
+        <span className="lrp-names"><b>{r.league}</b><small>{r.land}{r.home ? ' · Heimatland' : r.overseas ? ' · Übersee' : ''}</small></span>
+      </span>
+      <span className="lrp-rep" title={`Ansehen ${r.rep.toFixed(1)} von 100`}>
+        <span className="lrp-bar"><i style={{ width: `${Math.max(2, Math.min(100, r.rep))}%` }} /></span>
+        <b>{r.rep.toFixed(0)}</b>
+      </span>
+      <Delta v={r.d1} title="Veränderung zur Vorsaison" />
+      <Delta v={r.d5} title="Trend: Veränderung über fünf Saisons" />
+      <span className={`lrp-money m${r.money}`} title="Kaufkraft der Vereine (Ablösen, Gehälter) im Weltvergleich">
+        <span className="lrp-steps">{[1, 2, 3, 4, 5].map((k) => <i key={k} className={k <= r.money ? 'on' : ''} />)}</span>
+        <small>{MONEY_LABEL[r.money]}</small>
+      </span>
+    </div>
+  );
+}
+
+export function LeagueRepPage({ g }: { g: Game }) {
+  const today = g.calendar.currentDate;
+  const rows = useMemo(() => leagueRepRows(g), [g, g.season, today]); // eslint-disable-line react-hooks/exhaustive-deps
+  const inv = useMemo(() => investorRows(g), [g, g.season]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <DashPage>
+      <DashBox title="Ansehen der Ligen" info="ligaansehen" span={2} rows={2} flush className="lrp-box" right={`${rows.length} Ligen`}>
+        {rows.length ? <div className="lrp-wrap">
+          <div className="lrp-row lrp-head">
+            <span className="lrp-pos">#</span>
+            <span className="lrp-league">Liga</span>
+            <span className="lrp-rep">Ansehen</span>
+            <span className="lrp-d" title="Veränderung zur Vorsaison">Vorsaison</span>
+            <span className="lrp-d" title="Veränderung über fünf Saisons">Trend 5 J.</span>
+            <span className="lrp-money">Kaufkraft</span>
+          </div>
+          <div className="lrp-list">{rows.map((r, i) => <Row key={r.key} r={r} i={i} />)}</div>
+        </div> : <Empty icon="stats">Keine Ligen in diesem Spielstand.</Empty>}
+      </DashBox>
+      <DashBox title="Geld im Weltfußball" info="investorenWelt" rows={2} className="lrp-inv">
+        {inv.length ? <ul className="lrp-invlist">
+          {inv.map((x) => (
+            <li key={x.id}>
+              <b>{x.clubs.join(', ')}</b>
+              <span>{x.label}</span>
+              <small>seit {x.since}</small>
+            </li>
+          ))}
+        </ul> : <Empty icon="finance">Zurzeit kein Verein mit großem Investor.</Empty>}
+        <p className="lrp-note">Investoren und reiche Ligen zahlen höhere Gehälter und Ablösen – Stars wechseln eher dorthin. Jeder Verein hat nur Platz für so viele Spitzenkräfte, wie sein Geld trägt.</p>
+      </DashBox>
+    </DashPage>
+  );
+}

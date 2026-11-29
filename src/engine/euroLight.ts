@@ -28,6 +28,8 @@ export const COUNTRY_ORIGIN: Record<string, string> = {
   Tschechoslowakei: 'cze', Polen: 'pol', Oesterreich: 'aut', Tuerkei: 'tur', Schweiz: 'sui', Schweden: 'swe',
   Rumaenien: 'hun', Daenemark: 'den', Ukraine: 'rus', Russland: 'rus', Kroatien: 'cro', Serbien: 'srb',
   Slowakei: 'cze', Tschechien: 'cze', Norwegen: 'nor', Bulgarien: 'srb', Slowenien: 'cro', 'Bosnien-Herzegowina': 'srb',
+  // Übersee-Ligen (game/overseasLeagues.ts)
+  Brasilien: 'bra', Argentinien: 'arg', Mexiko: 'mex', USA: 'usa', Japan: 'jpn', China: 'chn', 'Saudi-Arabien': 'ksa',
 };
 
 function rng(seed: number): () => number {

@@ -1,0 +1,39 @@
+/* Statistiken › Ligensystem › Ligaansehen (views/stats/LeagueRepPage.tsx): Tabelle aller Ligen + Investoren.
+   Kopf der Boxen = DashBox (dunkelblau), Zeilen wie „Ligen der Welt“; kleine Radien, keine Pillen. */
+.lrp-box .dbox-body, .lrp-inv .dbox-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.lrp-wrap { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+.lrp-list { overflow-y: auto; min-height: 0; flex: 1; }
+.lrp-row {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) 210px 82px 82px 150px; align-items: center; column-gap: 12px;
+  padding: 0 14px; height: 40px; flex: 0 0 auto; border-bottom: 1px solid var(--border-soft); color: var(--text); font-size: 14.5px;
+}
+.lrp-row > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lrp-row.mine { background: var(--rl-me-bg); box-shadow: inset 3px 0 0 var(--accent); }
+.lrp-head { height: 34px; flex: none; font: 600 12.5px var(--font-ui); color: var(--text-3); border-bottom: 1px solid var(--border); }
+.lrp-pos { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-3); }
+.lrp-league { display: inline-flex; align-items: center; gap: 9px; }
+.lrp-names { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.lrp-names b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.lrp-names small { font-size: 12px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; }
+.lrp-rep { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
+.lrp-rep b { width: 26px; text-align: right; font-weight: 700; }
+.lrp-bar { flex: 1; height: 8px; border-radius: 2px; background: var(--border-soft); overflow: hidden; }
+.lrp-bar i { display: block; height: 100%; border-radius: 2px; background: var(--navy); }
+.lrp-d { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-3); }
+.lrp-d.up { color: var(--pos); }
+.lrp-d.down { color: var(--neg); }
+.lrp-head .lrp-rep { display: block; }
+.lrp-money { display: inline-flex; align-items: center; gap: 8px; }
+.lrp-steps { display: inline-flex; gap: 2px; flex: none; }
+.lrp-steps i { width: 6px; height: 12px; border-radius: 1px; background: var(--border-soft); }
+.lrp-steps i.on { background: var(--accent); }
+.lrp-money small { font-size: 12.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; }
+.lrp-invlist { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-height: 0; flex: 1; }
+.lrp-invlist li { display: flex; flex-direction: column; gap: 2px; padding: 9px 0; border-bottom: 1px solid var(--border-soft); }
+.lrp-invlist b { font-weight: 600; color: var(--text); }
+.lrp-invlist span { font-size: 13px; color: var(--text-2); line-height: 1.3; }
+.lrp-invlist small { font-size: 12px; color: var(--text-3); }
+.lrp-note { flex: none; margin: 10px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--text-3); }
+/* 1366 × 768 */
+[data-ui] .lrp-row { grid-template-columns: 30px minmax(0, 1fr) 150px 70px 70px 118px; column-gap: 8px; padding: 0 10px; font-size: 13.5px; }
+[data-ui] .lrp-money small { display: none; }

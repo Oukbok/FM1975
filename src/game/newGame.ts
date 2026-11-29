@@ -82,6 +82,8 @@ import { bindHonours } from './clubHonours';
 import { ensureWorldPool } from './worldPool';
 import { fitStartSquads } from './aiForeign';
 import { ensureContinents } from './continents';
+import { ensureOverseas } from './overseasLeagues';
+import { investorSeason } from './worldInvestors';
 import { ensureRanking } from './national/ranking';
 import { startWorldPlaces } from './worldPlacesSeed';
 import { startShirtNumbers } from './shirtMigration';
@@ -352,6 +354,9 @@ export function createNewGame(opts: NewGameOptions): Game {
   setupHomeRelegation(g0); // Relegation/Play-offs der Saison: Termine nach dem letzten Spieltag (game/relegationHome.ts)
   ensureCountryPools(g0.world, g0.euroClubs, Number(g0.season.slice(0, 4))); // Unterbau der Auslandsligen (engine/world.ts)
   if (g0.world && g0.euroClubs) updateWorldDepths(g0.world, g0.euroClubs, year); // tiefere Ebenen nach Länderrang (engine/worldDeep.ts)
+  ensureOverseas(g0, year); // Übersee-Ligen (game/overseasLeagues.ts)
+  investorSeason(g0, year, true); // Investoren bis zum Startjahr wie in echt (game/worldInvestors.ts)
+  ensureOverseas(g0, year); // Stärke-Zuschlag der Investoren
   ensureWorldPool(g0); // Weltspieler aller Vereine ohne vollen Kader (Spielerpool)
   ensureRoles(g0); // Rollen im Kader des eigenen Vereins (game/squadRolesGame.ts)
   initLegends(g0, opts.legends !== false); // Starspieler weltweit (still, game/legendsGame.ts) – braucht Weltpool/Weltjugend

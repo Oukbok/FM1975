@@ -75,8 +75,24 @@ export const LEAGUE_REP_CURVES: Record<string, RepCurve> = {
   Malta: c(36, 36, 36, 36, 36, 36, 36, 36, 34, 34, 34),
   Albanien: c(42, 42, 42, 42, 38, 38, 40, 40, 42, 42, 42),
   Israel: [[1992, 48], [2000, 54], [2005, 56], [2025, 58]],
+  // Übersee-Ligen (game/overseasLeagues.ts, Wunsch Pascal 11/2026) auf derselben Skala: weltweites Ansehen
+  // OHNE die Geldschübe einzelner Jahre (China 2015–20, Saudi-Arabien ab 2023 – die kommen als Investoren,
+  // data/worldInvestors.ts). Grundlage: Weltpokal-/Klub-WM-Ergebnisse, Abwanderung der Besten nach Europa,
+  // Zuschauer/TV (Quellen docs/research/overseas-leagues.md).
+  Brasilien: c(84, 84, 82, 78, 76, 74, 72, 72, 72, 74, 76),
+  Argentinien: c(82, 82, 82, 78, 76, 72, 70, 68, 66, 66, 66),
+  Mexiko: c(54, 56, 58, 58, 60, 62, 64, 66, 66, 66, 66),
+  // NASL 1975–1984 (Weltstars am Karriereende), Pause, MLS ab 1996, Designated Player ab 2007.
+  USA: [[1975, 58], [1978, 64], [1982, 56], [1984, 46], [1996, 46], [2006, 50], [2010, 56], [2015, 60], [2020, 62], [2025, 66]],
+  // Betriebsliga bis 1992, J.League ab 1993.
+  Japan: [[1975, 30], [1990, 34], [1993, 56], [2000, 56], [2010, 58], [2020, 60], [2025, 62]],
+  China: [[1975, 24], [1993, 34], [2000, 42], [2010, 46], [2020, 44], [2025, 40]],
+  'Saudi-Arabien': [[1975, 34], [1990, 44], [2000, 48], [2010, 50], [2020, 52], [2025, 54]],
   DDR: c(66, 68, 66, 64),
 };
+
+/** Übersee-Ligen: nicht in der Europa-Reihung (Fünfjahreswertung, Tiefe der Auslandsligen, verdienter Ruf). */
+export const OVERSEAS_REP_KEYS: ReadonlySet<string> = new Set(['Brasilien', 'Argentinien', 'Mexiko', 'USA', 'Japan', 'China', 'Saudi-Arabien']);
 
 /** Historischer Ligaruf eines Landes im Jahr (Saison-Startjahr); unbekanntes Land = 45. */
 export function repTargetAt(key: string, year: number): number {

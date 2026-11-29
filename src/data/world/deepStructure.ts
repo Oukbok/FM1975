@@ -14,7 +14,7 @@
 // =============================================================================
 import { historicTiers, type TierRow } from '../leagueTiers';
 import { leagueName } from '../leagueNames';
-import { LEAGUE_REP_CURVES, repTargetAt } from '../leagueReputation';
+import { LEAGUE_REP_CURVES, OVERSEAS_REP_KEYS, repTargetAt } from '../leagueReputation';
 import { COUNTRY_BY_KEY, countryExists } from './countries';
 
 export const DEEP_MAX_GROUPS = 4;
@@ -72,6 +72,7 @@ const GONE = new Set(['Sowjetunion', 'Jugoslawien', 'Tschechoslowakei', 'DDR']);
 export function leagueRanking(year: number, repOf?: (key: string) => number | undefined): string[] {
   return Object.keys(LEAGUE_REP_CURVES)
     .filter((k) => {
+      if (OVERSEAS_REP_KEYS.has(k)) return false; // Übersee-Ligen zählen nicht zur europäischen Reihung
       const def = COUNTRY_BY_KEY[k];
       if (def) return countryExists(def, year);
       return !(GONE.has(k) && year > 1991);

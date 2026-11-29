@@ -73,7 +73,7 @@ export function initLeagueRep(w: WorldState, year: number): void {
 
 /** Verdienter Ruf je Land aus der Fünfjahreswertung (Rang k → k-höchster historischer Ruf des Jahres). */
 export function earnedReputation(w: WorldState, year: number, homeKey: string | null): Record<string, number> {
-  const rows = Object.values(w.countries).filter((c) => c.active)
+  const rows = Object.values(w.countries).filter((c) => c.active && !c.ovs)
     .map((c) => ({ key: c.name, coef: coefSum(c.coef), rep: c.rep ?? repTargetAt(c.name, year) }));
   if (homeKey && !w.countries[homeKey]) rows.push({ key: homeKey, coef: coefSum(w.germanCoef), rep: repTargetAt(homeKey, year) });
   rows.sort((a, b) => b.coef - a.coef || b.rep - a.rep || a.key.localeCompare(b.key));
@@ -91,7 +91,7 @@ export function seasonLeagueRep(w: WorldState, year: number, mode: LeagueRepMode
   for (const c of Object.values(w.countries)) if (c.active) initCountryRep(c, year);
   const earned = earnedReputation(w, year, homeKey);
   for (const c of Object.values(w.countries)) {
-    if (!c.active || c.rep == null) continue;
+    if (!c.active || c.rep == null || c.ovs) continue; // Übersee-Ligen: game/overseasLeagues.ts
     const r = rng(hash(`rep|${year}|${c.name}`));
     const full = Math.min(5, c.coef.length) / 5;
     let v = c.rep + FREE_PULL * full * ((earned[c.name] ?? c.rep) - c.rep)

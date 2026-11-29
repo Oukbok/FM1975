@@ -29,6 +29,7 @@ const EXTRA_PAGES: { label: string; area: string; screen: string; tab: [string, 
   { label: 'Fünfjahreswertung', area: 'Statistiken › International', screen: 'international', tab: ['intl-tab', 'coef'], also: 'Koeffizient UEFA' },
   { label: 'Welt (Weltpokal, Klub-WM)', area: 'Statistiken › International', screen: 'international', tab: ['intl-tab', 'welt'] },
   { label: 'Ligen der Welt', area: 'Statistiken › Ligensystem', screen: 'ligensystem', tab: ['ls-tab', 'world'], also: 'Ligaruf' },
+  { label: 'Ligaansehen', area: 'Statistiken › Ligensystem', screen: 'ligensystem', tab: ['ls-tab', 'rep'], also: 'Investoren Kaufkraft' },
   { label: 'Weltrangliste', area: 'Statistiken › Nationalteams', screen: 'nationalteams', tab: ['nationalteams', 'ranking'], also: 'Elo' },
   { label: 'Gipfelpokal', area: 'Statistiken › Nationale Pokale', screen: 'cup', tab: ['cup-tab', 'gipfel'], also: 'Supercup' },
 ];

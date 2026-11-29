@@ -17,11 +17,18 @@
 import { SOUTH_AMERICA } from './southAmerica';
 import { AFRICA, NORTH_AMERICA } from './americaAfrica';
 import { ASIA, OCEANIA } from './asiaOceania';
+import { OVERSEAS_EXTRA_CLUBS, OVERSEAS_EXTRA_GEO } from './overseasClubs';
 import { CT_ANCHOR_YEARS, type ContinentKey, type CtClub, type CtContinent, type CtCountry, type CtCupEra } from './types';
 
 export * from './types';
 
 export const CT_COUNTRIES: CtCountry[] = [...SOUTH_AMERICA, ...NORTH_AMERICA, ...AFRICA, ...ASIA, ...OCEANIA];
+// Übersee-Ligen (game/overseasLeagues.ts): weitere Vereine HINTEN anhängen (Platzierungen als Index gespeichert).
+for (const c of CT_COUNTRIES) {
+  const extra = OVERSEAS_EXTRA_CLUBS[c.cc];
+  if (extra && !c.clubs.some((cl) => cl.key === extra[0].key)) c.clubs.push(...extra);
+  Object.assign(c.geo, OVERSEAS_EXTRA_GEO[c.cc] ?? {});
+}
 export const CT_BY_CC: Record<string, CtCountry> = Object.fromEntries(CT_COUNTRIES.map((c) => [c.cc, c]));
 export const CT_BY_KEY: Record<string, CtCountry> = Object.fromEntries(CT_COUNTRIES.map((c) => [c.key, c]));
 
