@@ -230,3 +230,91 @@ einzelne Tage können abweichen; für das Spiel zählt vor allem das Jahr).
 | onodera | Shinji Ono | Shinya Onodera | 1979-09-27 | JPN | OM | 3 |
 | aimarino | Pablo Aimar | Pedro Aimarino | 1979-11-03 | ARG | OM | 3,5 |
 | cahillane | Tim Cahill | Toby Cahillane | 1979-12-06 | AUS | OM | 3 |
+
+## Jahrgänge 1980–1989
+
+| ID | Vorbild | Name im Spiel | Geburt | Land | Pos | Sterne |
+|---|---|---|---|---|---|---|
+| pernambuquinho | Juninho Pernambucano | Juvenal Pernambuquinho | 1975-01-30 | BRA | ZM | 3 |
+| pizarreta | Claudio Pizarro | Cristóbal Pizarreta | 1978-10-03 | PER | MS | 3 |
+| howardsen | Tim Howard | Ted Howardsen | 1979-03-06 | USA | TW | 3 |
+| deislinger | Sebastian Deisler | Severin Deislinger | 1980-01-05 | GER | OM | 3,5 |
+| maloudere | Florent Malouda | Fabrice Maloudère | 1980-06-13 | FRA | LM | 3 |
+| kuytenburg | Dirk Kuyt | Daan Kuytenburg | 1980-07-22 | NED | RA | 3 |
+| cambiazzoruiz | Esteban Cambiasso | Ezequiel Cambiazzo-Ruiz | 1980-08-18 | ARG | DM | 3,5 |
+| rosmaricky | Tomáš Rosický | Tadeáš Rosmarický | 1980-10-04 | CZE | OM | 3,5 |
+| colebrook | Ashley Cole | Ashton Colebrook | 1980-12-20 | ENG | LV | 3,5 |
+| dioufane | El Hadji Diouf | Elimane Dioufané | 1981-01-15 | SEN | MS | 3 |
+| berbatski | Dimitar Berbatov | Dimo Berbatski | 1981-01-30 | BUL | MS | 3,5 |
+| parkson | Park Ji-sung | Ji-hoon Parkson | 1981-02-25 | KOR | ZM | 3,5 |
+| evrardin | Patrice Evra | Pascal Evrardin | 1981-05-15 | FRA | LV | 3 |
+| barovsky | Milan Baroš | Michal Barovský | 1981-10-28 | CZE | MS | 3 |
+| alonsoarena | Xabi Alonso | Xavier Alonsoarena | 1981-11-25 | ESP | DM | 4 |
+| villarejo | David Villa | Daniel Villarejo | 1981-12-03 | ESP | MS | 4 |
+| savinelli | Javier Saviola | Jacobo Savinelli | 1981-12-11 | ARG | MS | 3,5 |
+| leitaoribas | Adriano Leite | Adelino Leitão-Ribas | 1982-02-17 | BRA | MS | 4 |
+| kuranyesz | Kevin Kurányi | Konstantin Kurányesz | 1982-03-02 | GER | MS | 3 |
+| donovanski | Landon Donovan | Logan Donovanski | 1982-03-04 | USA | OM | 3 |
+| artetxeberri | Mikel Arteta | Markel Artetxeberri | 1982-03-26 | ESP | ZM | 3 |
+| gilardinetti | Alberto Gilardino | Albano Gilardinetti | 1982-07-05 | ITA | MS | 3 |
+| mottarelli | Thiago Motta | Thales Mottarelli | 1982-08-28 | ITA | DM | 3 |
+| defoester | Jermain Defoe | Jerome Defoester | 1982-10-07 | ENG | MS | 3 |
+| essandoh | Michael Essien | Mikah Essandoh | 1982-12-03 | GHA | ZM | 3,5 |
+| van-der-vaartjes | Rafael van der Vaart | Rutger van der Vaartjes | 1983-02-11 | NED | OM | 3,5 |
+| limeira | Pepe Lima Ferreira | Pepito Limeira | 1983-02-26 | POR | IV | 3,5 |
+| dempsford | Clint Dempsey | Clay Dempsford | 1983-03-09 | USA | OM | 3 |
+| alvarenga | Dani Alves | Danilo Alvarenga | 1983-05-06 | BRA | RV | 4 |
+| tourekou | Yaya Touré | Yacouba Tourékou | 1983-05-13 | CIV | ZM | 4 |
+| de-rossetti | Daniele De Rossi | Danilo De Rossetti | 1983-07-24 | ITA | DM | 3,5 |
+| hunterlinck | Klaas-Jan Huntelaar | Kees-Jan Hunterlinck | 1983-08-12 | NED | MS | 3 |
+| quarteira | Ricardo Quaresma | Rafael Quarteira | 1983-09-26 | POR | RA | 3,5 |
+| souzinha | Robson de Souza Robinho | Robertinho Souzinha | 1984-01-25 | BRA | LA | 3,5 |
+| tevelino | Carlos Tevez | Cristian Tevelino | 1984-02-05 | ARG | MS | 3,5 |
+| torresano | Fernando Torres | Fabián Torresano | 1984-03-20 | ESP | MS | 4 |
+| mascheretti | Javier Mascherano | Jacinto Mascheretti | 1984-06-08 | ARG | DM | 3,5 |
+| sneijderhof | Wesley Sneijder | Wouter Sneijderhof | 1984-06-09 | NED | OM | 4 |
+| chiellotti | Giorgio Chiellini | Giacomo Chiellotti | 1984-08-14 | ITA | IV | 3,5 |
+| silverio | Thiago Silva | Teodoro Silvério | 1984-09-22 | BRA | IV | 4 |
+| mertenshagen | Per Mertesacker | Paul Mertenshagen | 1984-09-29 | GER | IV | 3 |
+| cazalilla | Santi Cazorla | Sergi Cazalilla | 1984-12-13 | ESP | OM | 3,5 |
+| ribeirao | Diego Ribas | Dênis Ribeirão | 1985-02-28 | BRA | OM | 3,5 |
+| diarrasso | Lassana Diarra | Laye Diarrasso | 1985-03-10 | FRA | DM | 2,5 |
+| rossano | Fernandinho Roza | Fernão Rossano | 1985-05-04 | BRA | DM | 3,5 |
+| podolskywitt | Lukas Podolski | Leon Podolsky-Witt | 1985-06-04 | GER | LA | 3,5 |
+| gomezani | Mario Gómez | Maik Gomezani | 1985-07-10 | GER | MS | 3,5 |
+| ochoterena | Guillermo Ochoa | Gilberto Ochoterena | 1985-07-13 | MEX | TW | 3 |
+| navasquillo | Jesús Navas | José Navasquillo | 1985-11-21 | ESP | RA | 3 |
+| gyamerah | Asamoah Gyan | Asante Gyamerah | 1985-11-22 | GHA | MS | 3 |
+| silvasanto | David Silva | Daniel Silvasanto | 1986-01-08 | ESP | OM | 4 |
+| godinero | Diego Godín | Damián Godinero | 1986-02-16 | URU | IV | 3,5 |
+| dzekanovic | Edin Džeko | Emir Džekanović | 1986-03-17 | BIH | MS | 3,5 |
+| kompaniec | Vincent Kompany | Victor Kompaniec | 1986-04-10 | BEL | IV | 3,5 |
+| mandzurevic | Mario Mandžukić | Mladen Mandžurević | 1986-05-21 | CRO | MS | 3,5 |
+| hondoshi | Keisuke Honda | Keita Hondoshi | 1986-06-13 | JPN | OM | 3 |
+| guardadillo | Andrés Guardado | Adrián Guardadillo | 1986-09-28 | MEX | LM | 3 |
+| nanizinho | Luís Nani | Nuno Nanizinho | 1986-11-17 | POR | RA | 3 |
+| llorenzac | Hugo Lloris | Hubert Llorenzac | 1986-12-26 | FRA | TW | 3,5 |
+| piquerol | Gerard Piqué | Guillem Piquerol | 1987-02-02 | ESP | IV | 4 |
+| cavaniello | Edinson Cavani | Eduardo Cavaniello | 1987-02-14 | URU | MS | 3,5 |
+| khedimann | Sami Khedira | Selim Khedimann | 1987-04-04 | GER | DM | 3,5 |
+| obimikelu | John Obi Mikel | Jonah Obimikelu | 1987-04-22 | NGA | DM | 3 |
+| fabrequer | Cesc Fàbregas | Cesar Fabrequer | 1987-05-04 | ESP | ZM | 4 |
+| vidaluce | Arturo Vidal | Aurelio Vidaluce | 1987-05-22 | CHI | ZM | 3,5 |
+| hamsanek | Marek Hamšík | Martin Hamšánek | 1987-07-27 | SVK | OM | 3,5 |
+| higueron-gus | Gonzalo Higuaín | Gustavo Higuerón | 1987-12-10 | ARG | MS | 3,5 |
+| di-marzetti | Ángel Di María | Ariel Di Marzetti | 1988-02-14 | ARG | RA | 4 |
+| rakitovac | Ivan Rakitić | Igor Rakitovac | 1988-03-10 | CRO | ZM | 3,5 |
+| vieiraosilva | Marcelo Vieira | Mauricio Vieirão-Silva | 1988-05-12 | BRA | LV | 4 |
+| chicharin | Javier Hernández | Jacinto Chicharín | 1988-06-01 | MEX | MS | 3 |
+| aguerrido | Sergio Agüero | Saúl Agüerrido | 1988-06-02 | ARG | MS | 4 |
+| busquerra | Sergio Busquets | Sebastián Busquerra | 1988-07-16 | ESP | DM | 4 |
+| boatengsen | Jérôme Boateng | Joël Boatengsen | 1988-09-03 | GER | IV | 3,5 |
+| sanchetti | Alexis Sánchez | Alexander Sanchetti | 1988-12-19 | CHI | RA | 3,5 |
+| kiwoon | Ki Sung-yueng | Sung-yong Kiwoon | 1989-01-24 | KOR | ZM | 2,5 |
+| kagemura | Shinji Kagawa | Shinya Kagemura | 1989-03-17 | JPN | OM | 3 |
+| albaredes | Jordi Alba | Joan Albaredes | 1989-03-21 | ESP | LV | 3,5 |
+| benderich | Lars Bender | Lukas Benderich | 1989-04-27 | GER | DM | 2,5 |
+| reusinger | Marco Reus | Mirko Reusinger | 1989-05-31 | GER | LA | 3,5 |
+| balesworth | Gareth Bale | Garrett Balesworth | 1989-07-16 | WAL | LA | 4 |
+| sturrock | Daniel Sturridge | Darren Sturrock | 1989-09-01 | ENG | MS | 3 |
+| patolino | Alexandre Pato | Alessandro Patolino | 1989-09-02 | BRA | MS | 3 |
