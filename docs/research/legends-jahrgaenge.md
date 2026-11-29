@@ -318,3 +318,105 @@ einzelne Tage können abweichen; für das Spiel zählt vor allem das Jahr).
 | balesworth | Gareth Bale | Garrett Balesworth | 1989-07-16 | WAL | LA | 4 |
 | sturrock | Daniel Sturridge | Darren Sturrock | 1989-09-01 | ENG | MS | 3 |
 | patolino | Alexandre Pato | Alessandro Patolino | 1989-09-02 | BRA | MS | 3 |
+
+## Jahrgänge 1990–1999
+
+| ID | Vorbild | Name im Spiel | Geburt | Land | Pos | Sterne |
+|---|---|---|---|---|---|---|
+| witseleer | Axel Witsel | Alexis Witseleer | 1989-01-12 | BEL | DM | 3 |
+| perisinovic | Ivan Perišić | Igor Perišinović | 1989-02-02 | CRO | LA | 3 |
+| blindeman | Daley Blind | Dirk Blindeman | 1990-03-09 | NED | LV | 3 |
+| rojasco | Marcos Rojo | Mauro Rojasco | 1990-03-20 | ARG | LV | 2,5 |
+| szczepanik | Wojciech Szczęsny | Witold Szczepanik | 1990-04-18 | POL | TW | 3 |
+| walkerley | Kyle Walker | Kieran Walkerley | 1990-05-28 | ENG | RV | 3 |
+| hendersley | Jordan Henderson | Jason Hendersley | 1990-06-17 | ENG | ZM | 3 |
+| balottoni | Mario Balotelli | Mattia Balottoni | 1990-08-12 | ITA | MS | 3,5 |
+| costinhaz | Douglas Costa | Diego Costinhaz | 1990-09-14 | BRA | LA | 3 |
+| gunduzalp | İlkay Gündoğan | İlhan Gündüzalp | 1990-10-24 | GER | ZM | 3,5 |
+| bentekola | Christian Benteke | Christophe Bentekola | 1990-12-03 | BEL | MS | 3 |
+| ramseyford | Aaron Ramsey | Adam Ramseyford | 1990-12-26 | WAL | ZM | 3 |
+| hazaerts | Eden Hazard | Emile Hazaerts | 1991-01-07 | BEL | LA | 4 |
+| mahrezane | Riyad Mahrez | Rachid Mahrezane | 1991-02-21 | ALG | RA | 3,5 |
+| griesmaurer | Antoine Griezmann | Anthony Griesmaurer | 1991-03-21 | FRA | HS | 4 |
+| insignetti | Lorenzo Insigne | Luigi Insignetti | 1991-06-04 | ITA | LA | 3 |
+| koulibassa | Kalidou Koulibaly | Khadim Koulibassa | 1991-06-20 | SEN | IV | 3,5 |
+| rodrigal | James Rodríguez | Jaime Rodrigal | 1991-07-12 | COL | OM | 3,5 |
+| firmeza | Roberto Firmino | Renato Firmeza | 1991-10-02 | BRA | HS | 3,5 |
+| resurreno | Jorge Resurrección Koke | Kiko Resurreño | 1992-01-08 | ESP | ZM | 3,5 |
+| eriksgaard | Christian Eriksen | Carsten Eriksgaard | 1992-02-14 | DEN | OM | 3,5 |
+| casimarelli | Carlos Casemiro | Cassiano Casimarelli | 1992-02-23 | BRA | DM | 3,5 |
+| manesse | Sadio Mané | Samba Manéssé | 1992-04-10 | SEN | LA | 4 |
+| ter-stappen | Marc-André ter Stegen | Marc-Aurel ter Stappen | 1992-04-30 | GER | TW | 3,5 |
+| gotzinger | Mario Götze | Marius Götzinger | 1992-06-03 | GER | OM | 3,5 |
+| couturinha | Philippe Coutinho | Felipinho Couturinha | 1992-06-12 | BRA | OM | 3,5 |
+| verrazzo | Marco Verratti | Matteo Verrazzo | 1992-11-05 | ITA | ZM | 3,5 |
+| oblakovic | Jan Oblak | Jure Oblakovič | 1993-01-07 | SVN | TW | 4 |
+| icardona | Mauro Icardi | Matías Icardona | 1993-02-19 | ARG | MS | 3 |
+| rudigersen | Antonio Rüdiger | Andreas Rüdigersen | 1993-03-03 | GER | IV | 3,5 |
+| pogbanga | Paul Pogba | Pascal Pogbanga | 1993-03-15 | FRA | ZM | 4 |
+| varanelle | Raphaël Varane | Romain Varanelle | 1993-04-25 | FRA | IV | 4 |
+| lukamba | Romelu Lukaku | Romain Lukamba | 1993-05-13 | BEL | MS | 3,5 |
+| parteyson | Thomas Partey | Theophilus Parteyson | 1993-06-13 | GHA | DM | 3 |
+| oxleychambers | Alex Oxlade-Chamberlain | Alan Oxley-Chambers | 1993-08-15 | ENG | ZM | 3 |
+| draxlmaier | Julian Draxler | Julius Draxlmaier | 1993-09-20 | GER | LA | 3 |
+| belazzi | Andrea Belotti | Antonio Belazzi | 1993-12-20 | ITA | MS | 2,5 |
+| canbaz | Emre Can | Emir Canbaz | 1994-01-12 | GER | DM | 3 |
+| ginterhof | Matthias Ginter | Mathis Ginterhof | 1994-01-19 | GER | IV | 2,5 |
+| calhanl | Hakan Çalhanoğlu | Halil Çalhanlı | 1994-02-08 | TUR | ZM | 3,5 |
+| depaysen | Memphis Depay | Marvin Depaysen | 1994-02-13 | NED | LA | 3,5 |
+| milikowski | Arkadiusz Milik | Artur Milikowski | 1994-02-28 | POL | MS | 3 |
+| robertshaw | Andrew Robertson | Alastair Robertshaw | 1994-03-11 | SCO | LV | 3,5 |
+| kovacevicban | Mateo Kovačić | Marin Kovačević-Ban | 1994-05-06 | CRO | ZM | 3,5 |
+| stoneham | John Stones | Jake Stoneham | 1994-05-28 | ENG | IV | 3 |
+| silvares | Bernardo Silva | Bernardino Silvares | 1994-08-10 | POR | OM | 4 |
+| fernambuco | Bruno Fernandes | Bernardo Fernambuco | 1994-09-08 | POR | OM | 4 |
+| niguelas | Saúl Ñíguez | Samuel Ñiguelas | 1994-11-21 | ESP | ZM | 3 |
+| sterlingham | Raheem Sterling | Rashid Sterlingham | 1994-12-08 | ENG | LA | 3,5 |
+| minamori | Takumi Minamino | Takuya Minamori | 1995-01-16 | JPN | OM | 3 |
+| gorzelany | Leon Goretzka | Lennart Gorzelany | 1995-02-06 | GER | ZM | 3,5 |
+| akeloo | Nathan Aké | Noah Akéloo | 1995-02-18 | NED | IV | 3 |
+| gnabrowski | Serge Gnabry | Sergio Gnabrowski | 1995-07-14 | GER | RA | 3,5 |
+| lozaneda | Hirving Lozano | Hernán Lozaneda | 1995-07-30 | MEX | LA | 3 |
+| hjgaard | Pierre-Emile Højbjerg | Peter-Emil Højgaard | 1995-08-05 | DEN | DM | 3 |
+| sulemann | Niklas Süle | Nils Sülemann | 1995-09-03 | GER | IV | 3 |
+| lemarchal | Thomas Lemar | Théo Lemarchal | 1995-11-12 | FRA | LM | 3 |
+| sanogo | Leroy Sané | Leander Sanogo | 1996-01-11 | GER | LA | 3,5 |
+| hernaldo | Lucas Hernández | Luis Hernaldo | 1996-02-14 | FRA | LV | 3 |
+| wernersen | Timo Werner | Till Wernersen | 1996-03-06 | GER | MS | 3 |
+| onambele | André Onana | Alain Onambélé | 1996-04-02 | CMR | TW | 3 |
+| allisonade | Dele Alli | Daniel Allison-Ade | 1996-04-11 | ENG | OM | 3 |
+| brandtner | Julian Brandt | Jonas Brandtner | 1996-05-02 | GER | OM | 3 |
+| comanceau | Kingsley Coman | Kevin Comanceau | 1996-06-13 | FRA | LA | 3,5 |
+| kimsung | Kim Min-jae | Min-jun Kimsung | 1996-11-15 | KOR | IV | 3 |
+| zinchuk | Oleksandr Zinchenko | Oleh Zinchuk | 1996-12-15 | UKR | LV | 3 |
+| ndidiama | Wilfred Ndidi | Wilson Ndidiama | 1996-12-16 | NGA | DM | 3 |
+| diazgranados | Luis Díaz | Luciano Díazgranados | 1997-01-13 | COL | LA | 3,5 |
+| barellini | Nicolò Barella | Nicolas Barellini | 1997-02-07 | ITA | ZM | 3,5 |
+| jesuino | Gabriel Jesus | Gilberto Jesuíno | 1997-04-03 | BRA | MS | 3,5 |
+| de-jongbloed | Frenkie de Jong | Freek de Jongbloed | 1997-05-12 | NED | ZM | 4 |
+| dembeloux | Ousmane Dembélé | Oumar Dembéloux | 1997-05-15 | FRA | RA | 3,5 |
+| bentaberry | Rodrigo Bentancur | Rafael Bentaberry | 1997-06-25 | URU | ZM | 3 |
+| martinoli | Lautaro Martínez | Leandro Martinoli | 1997-08-22 | ARG | MS | 4 |
+| hernandino | Theo Hernández | Timéo Hernandino | 1997-10-06 | FRA | LV | 3,5 |
+| chiesetti | Federico Chiesa | Filippo Chiesetti | 1997-10-25 | ITA | RA | 3,5 |
+| rashleigh | Marcus Rashford | Marlon Rashleigh | 1997-10-31 | ENG | LA | 3,5 |
+| militaozinho | Éder Militão | Edmar Militãozinho | 1998-01-18 | BRA | IV | 3,5 |
+| olmedilla | Dani Olmo | David Olmedilla | 1998-05-07 | ESP | OM | 3,5 |
+| valmorena | Federico Valverde | Fabricio Valmorena | 1998-07-22 | URU | ZM | 4 |
+| puljevic | Christian Pulisic | Christopher Puljević | 1998-09-18 | USA | RA | 3,5 |
+| alexanderabbott | Trent Alexander-Arnold | Tristan Alexander-Abbott | 1998-10-07 | ENG | RV | 3,5 |
+| upamecou | Dayot Upamecano | Dayan Upamécou | 1998-10-27 | FRA | IV | 3 |
+| tomikawa | Takehiro Tomiyasu | Takeshi Tomikawa | 1998-11-05 | JPN | IV | 2,5 |
+| koundorou | Jules Koundé | Julien Koundorou | 1998-11-12 | FRA | IV | 3,5 |
+| degardsen | Martin Ødegaard | Magnus Ødegårdsen | 1998-12-17 | NOR | OM | 4 |
+| osimaku | Victor Osimhen | Vincent Osimaku | 1998-12-29 | NGA | MS | 3,5 |
+| mountford | Mason Mount | Morgan Mountford | 1999-01-10 | ENG | OM | 3 |
+| zubizarra | Martín Zubimendi | Unai Zubizarra | 1999-02-02 | ESP | DM | 3 |
+| donnarummella | Gianluigi Donnarumma | Gianmaria Donnarummella | 1999-02-25 | ITA | TW | 4 |
+| leaozinho | Rafael Leão | Raul Leãozinho | 1999-06-10 | POR | LA | 3,5 |
+| havelberg | Kai Havertz | Karl Havelberg | 1999-06-11 | GER | OM | 3,5 |
+| nunalva | Darwin Núñez | Dario Nuñalva | 1999-06-24 | URU | MS | 3,5 |
+| zaniolini | Nicolò Zaniolo | Nino Zaniolini | 1999-07-02 | ITA | OM | 2,5 |
+| diabate | Moussa Diaby | Moustapha Diabaté | 1999-07-07 | FRA | RA | 3 |
+| de-ligtenberg | Matthijs de Ligt | Mats de Ligtenberg | 1999-08-12 | NED | IV | 3,5 |
+| felisberto | João Félix | Jorge Filipe Felisberto | 1999-11-10 | POR | HS | 3,5 |
