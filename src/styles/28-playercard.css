@@ -1,7 +1,8 @@
 /* =============================================================================
    Spieler-Infokarte (components/playerCard/): Info-Knopf in Spielerlisten + schwebendes
-   Fenster fester Größe 900 × 560 (Wunsch Pascal, Vorbild EA Fussball Manager).
-   Farben nur über Tokens; Vereinsfarbe nur als 3-px-Linie oben (--club).
+   Fenster, so groß wie der Inhalt, im Design des Spiels (Wunsch Pascal: Mockups A/B/C) –
+   dunkelblaue Kopfleisten wie die Kästen der Seiten, Papier, Kacheln wie im Profil.
+   Farben nur über Tokens.
    ============================================================================= */
 
 /* --- Info-Knopf zwischen Gesicht und Name ---------------------------------- */
@@ -30,110 +31,90 @@ button.pc-ibtn::after { content: ''; position: absolute; inset: -4px; }
 }
 .pc-card {
   position: relative; box-sizing: border-box; overflow: hidden;
-  display: grid; grid-template-rows: auto auto auto; width: max-content; max-width: 1100px;
+  display: flex; flex-direction: column; width: max-content; min-width: 760px; max-width: 1100px;
   background: var(--elevated); color: var(--text);
-  border: 1px solid var(--border-strong); border-top: 3px solid var(--club, var(--border));
-  border-radius: 6px; box-shadow: var(--shadow-lg, var(--shadow));
-  font-family: var(--font-ui); font-size: 15px; text-align: left;
+  border: 1px solid var(--border-strong); border-radius: 6px; box-shadow: var(--shadow-lg, var(--shadow));
+  font-family: var(--font-ui); font-size: 16px; text-align: left;
 }
-.pc-dim { color: var(--text-3); font-weight: 400; }
 .pc-sh {
-  font-size: 12.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px;
+  font-size: 13px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px;
   border-bottom: 1px solid var(--border); padding-bottom: 2px; margin-bottom: 2px;
 }
-
-/* Kopf: Gesicht | Name + Steckbrief | Stärke + Vertrag */
-.pc-head {
-  display: grid; grid-template-columns: 140px minmax(0, 1fr) 260px; gap: 18px;
-  padding: 0 16px 0 10px; background: var(--panel-2); border-bottom: 1px solid var(--border);
+/* Dunkelblaue Leisten wie die Kopfzeilen der Kästen */
+.pc-bar, .pc-boxhead {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  background: var(--navy); color: var(--navy-ink); padding: 0 16px;
 }
-.pc-portrait { position: relative; height: 148px; }
-.pc-crest { position: absolute; left: 2px; top: 10px; opacity: 0.9; }
-.pc-face { position: absolute; right: 0; bottom: 0; line-height: 0; }
-.pc-id { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
+.pc-bar { height: 46px; }
+.pc-boxhead { height: 36px; font-family: var(--font-display); font-size: 21px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; }
 .pc-name {
-  margin: 0; font-family: var(--font-display); font-size: 34px; font-weight: 600; line-height: 1.05;
-  letter-spacing: 0.3px; color: var(--text-hi, var(--text)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin: 0; font-family: var(--font-display); font-size: 26px; font-weight: 600; line-height: 1;
+  letter-spacing: 0.8px; text-transform: uppercase; color: inherit; white-space: nowrap;
 }
-.pc-no { color: var(--text-3); margin-right: 10px; font-weight: 500; }
-.pc-posline { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--text-2); white-space: nowrap; }
-.pc-meta { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px 16px; font-size: 15.5px; color: var(--text-2); white-space: nowrap; min-width: 0; }
-.pc-meta b { color: var(--text); font-weight: 600; }
-.pc-nat, .pc-club { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
-.pc-club { overflow: hidden; text-overflow: ellipsis; }
-.pc-tag {
-  font-size: 12.5px; font-weight: 600; color: var(--text-2); padding: 1px 6px;
-  border: 1px solid var(--border); border-radius: 4px;
-}
-.pc-keys { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
-.pc-ovr { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 2px; }
-.pc-ovr > span { font-size: 12.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px; }
-.pc-ovr > b { font-family: var(--font-display); font-size: 40px; font-weight: 600; line-height: 1; }
-.pc-fact { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 2px 0; border-bottom: 1px solid var(--border-soft); }
-.pc-fact:last-child { border-bottom: none; }
-.pc-fact > span { color: var(--text-3); white-space: nowrap; }
-.pc-fact > b { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; text-align: right; }
-.pc-fact > b em { font-style: normal; color: var(--text-3); font-weight: 400; }
+.pc-no { opacity: 0.55; margin-right: 10px; }
+.pc-bar-right { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--navy-ink-2); white-space: nowrap; }
+.pc-tag { font-size: 12px; font-weight: 700; padding: 1px 6px; border: 1px solid currentColor; border-radius: 3px; }
 
-/* Mitte: Attribute (drei Spalten) | Info + Positionen */
-.pc-body { display: grid; grid-template-columns: max-content minmax(310px, max-content); gap: 22px; padding: 10px 16px 8px; }
-.pc-attrs { display: grid; grid-template-columns: repeat(3, minmax(175px, max-content)); gap: 0 18px; align-content: start; }
+/* Steckbrief: Wappen hinter dem Gesicht, darunter die Eckdaten */
+.pc-top { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 16px 10px; }
+.pc-portrait { position: relative; width: 230px; height: 140px; }
+.pc-crest { position: absolute; left: 22px; top: 6px; line-height: 0; }
+.pc-face { position: absolute; left: 70px; bottom: 0; line-height: 0; }
+.pc-keys { display: flex; align-items: flex-end; gap: 30px; }
+.pc-k { display: flex; flex-direction: column; gap: 3px; }
+.pc-k > span { font-size: 12px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px; }
+.pc-k > b { font-size: 19px; font-weight: 600; white-space: nowrap; }
+.pc-k > b.pc-ovr { font-size: 34px; font-weight: 700; line-height: 1; }
+.pc-nat { display: inline-flex; align-items: center; gap: 7px; }
+
+/* Positionen nach Eignung eingefärbt (Stufe natürlich/gut/ausreichend/keine) */
+.pc-postable {
+  display: grid; grid-template-columns: 96px repeat(var(--n, 5), minmax(84px, 1fr)); gap: 4px 4px; align-items: center;
+  padding: 10px 16px 12px; border-top: 1px solid var(--border); background: var(--panel-2);
+}
+.pc-pl { font-size: 12px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px; }
+.pc-pcell, .pc-pval {
+  height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 3px;
+  border: 1px solid var(--border); background: var(--elevated);
+}
+.pc-pcell { font-family: var(--font-display); font-size: 19px; font-weight: 600; letter-spacing: 0.5px; }
+.pc-pval { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pc-t-natural { background: var(--green); border-color: var(--green); color: var(--navy-ink); }
+.pc-t-good { background: color-mix(in srgb, var(--green) 55%, var(--elevated)); border-color: color-mix(in srgb, var(--green) 65%, var(--elevated)); color: var(--text); }
+.pc-t-ok { background: color-mix(in srgb, var(--green) 22%, var(--elevated)); border-color: color-mix(in srgb, var(--green) 35%, var(--elevated)); color: var(--text); }
+.pc-t-none { color: var(--text-3); }
+
+/* Fähigkeiten: drei Spalten wie im Profil */
+.pc-body { padding: 10px 16px 8px; }
+.pc-attrs { display: grid; grid-template-columns: repeat(3, minmax(205px, 1fr)); gap: 0 24px; align-content: start; }
 .pc-acol { min-width: 0; }
-.pc-agroup { margin-bottom: 7px; }
+.pc-agroup { margin-bottom: 9px; }
 .pc-arow {
   display: grid; grid-template-columns: minmax(0, 1fr) 30px; align-items: center; gap: 10px;
-  height: 1.45em; border-bottom: 1px solid var(--border-soft); font-size: 15px;
+  height: 1.45em; border-bottom: 1px solid var(--border-soft); font-size: 16px;
 }
 .pc-arow:last-child { border-bottom: none; }
 .pc-arow > span { color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pc-arow > b { text-align: right; font-weight: 700; font-size: 15.5px; font-variant-numeric: tabular-nums; }
-/* Schlüsselattribute der besten Position: blauer Strich wie im Profil */
-.pc-arow.pc-core > span { color: var(--text); font-weight: 700; }
-.pc-arow > span::before {
-  content: ''; display: inline-block; width: 3px; height: 10px; margin-right: 6px; border-radius: 1px;
-  vertical-align: -1px; background: transparent;
-}
-.pc-arow.pc-core > span::before { background: var(--pos-key); }
-.pc-arow.pc-use > span::before { width: 1.5px; margin-right: 7.5px; background: var(--pos-key-2); opacity: 0.8; }
-/* Torwart: mehr Zeilen → etwas enger, erste Spalte breiter (Strafraumbeherrschung) */
-.pc-attrs.gk { gap: 0 14px; }
-.pc-attrs.gk .pc-arow { height: 1.35em; font-size: 14px; }
-.pc-attrs.gk .pc-agroup { margin-bottom: 5px; }
+.pc-arow > b { text-align: right; font-weight: 700; font-size: 16.5px; font-variant-numeric: tabular-nums; }
 
-.pc-side { min-width: 0; display: flex; flex-direction: column; }
-.pc-side > .pc-fact { font-size: 15px; padding: 1px 0; }
-.pc-posbox { margin-top: 10px; }
-.pc-posgrid { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 4px; }
-.pc-pitch {
-  position: relative; width: 104px; height: 134px;
-  background: rgba(var(--ink-rgb), 0.02); border: 1px solid var(--border-soft); border-radius: 4px;
+/* Zustand & Vertrag: Kacheln wie im Profil + Vertragszeilen */
+.pc-state { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(250px, 1fr); gap: 20px; align-items: center; padding: 12px 16px 14px; }
+.pc-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pc-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 74px;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px; padding: 6px 8px; text-align: center;
 }
-.pc-dot {
-  position: absolute; width: 9px; height: 9px; border-radius: 50%; box-sizing: border-box; transform: translate(-50%, -50%);
-  background: var(--panel-2); border: 1px solid var(--border);
-}
-.pc-dot.psk-natural { background: var(--fam-1); border-color: var(--fam-1); }
-.pc-dot.psk-good { background: var(--fam-2); border-color: var(--fam-2); }
-.pc-dot.psk-ok { background: var(--fam-3); border-color: var(--fam-3); }
-.pc-dot.faint { transform: translate(-50%, -50%) scale(0.66); opacity: 0.6; }
-.pc-poslist { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.pc-posrow { display: grid; grid-template-columns: 34px minmax(0, 1fr) 28px; align-items: center; gap: 6px; font-size: 15px; }
-.pc-posrow > b { font-family: var(--font-display); font-size: 16px; font-weight: 600; letter-spacing: 0.4px; }
-.pc-posrow > em { font-style: normal; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-.pc-posrow .psk-tag { justify-self: start; margin: 0; vertical-align: 0; max-width: 100%; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; letter-spacing: 0.3px; padding: 0 6px; line-height: 18px; }
+.pc-tile > span { font-size: 11.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px; }
+.pc-tile > b { display: inline-flex; align-items: center; gap: 7px; font-size: 18px; font-weight: 600; white-space: nowrap; }
+.pc-tile > b svg { flex: none; }
+.pc-tile > b.pc-sat { font-size: 24px; line-height: 1; }
+.pc-tile > em { font-style: normal; font-size: 14px; color: var(--text-2); white-space: nowrap; }
+.pc-fact { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 3px 0; border-bottom: 1px solid var(--border-soft); }
+.pc-fact:last-child { border-bottom: none; }
+.pc-fact > span { color: var(--text-3); white-space: nowrap; }
+.pc-fact > b { font-weight: 700; color: var(--text); white-space: nowrap; text-align: right; }
 
-/* Fuß: Einschätzung und Zustand */
-.pc-foot {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; align-items: center;
-  padding: 9px 16px; background: var(--panel-2); border-top: 1px solid var(--border);
-}
-.pc-fk { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 0 12px; border-left: 1px solid var(--border-soft); }
-.pc-fk:first-child { border-left: none; padding-left: 0; }
-.pc-fk > span { font-size: 12.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px; }
-.pc-fk > b { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pc-fk > b svg { flex: none; }
-.pc-sat { font-style: normal; font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1; }
-/* Angehobene Schrift (kleine Bildschirme): rechte Spalte breiter, damit nichts abgeschnitten wird */
-.pc-float[data-fs] .pc-head { grid-template-columns: 150px minmax(0, 1fr) 300px; }
-.pc-float[data-fs] .pc-body { grid-template-columns: max-content minmax(380px, max-content); }
-.pc-float[data-fs] .pc-attrs { grid-template-columns: repeat(3, minmax(190px, max-content)); }
+/* Angehobene Schrift (kleine Bildschirme) */
+.pc-float[data-fs] .pc-attrs { grid-template-columns: repeat(3, minmax(225px, 1fr)); }
+.pc-float[data-fs] .pc-state { grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); }
+.pc-float[data-fs] .pc-postable { grid-template-columns: 110px repeat(var(--n, 5), minmax(92px, 1fr)); }
