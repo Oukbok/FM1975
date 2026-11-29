@@ -1,7 +1,7 @@
 // =============================================================================
 // TRANSFERS › SCOUTING (Wunsch Pascal): drittes Menü
 //   Aufträge (laufende Einzelaufträge, Berichte, Abteilung) | Software & Abos
-//   (SoftwareTab.tsx) | Scouts im Ausland (AbroadTab.tsx)
+//   (SoftwareTab.tsx) | Scouts im Ausland (AbroadTab.tsx) | Jugend-Sichtung (YouthScoutTab.tsx)
 // =============================================================================
 import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
 import { ClubLink } from '../../../components/club/ClubLink';
@@ -14,13 +14,14 @@ import { busySlots, cancelScouting, jobProgress, jobTerms, scoutSlots, scoutingO
 import { SubTabsPage, useSubTab } from '../../../ui/SubTabs';
 import { SoftwareTab } from './SoftwareTab';
 import { AbroadTab } from './AbroadTab';
+import { YouthScoutTab } from './YouthScoutTab';
 import type { Game } from '../../../game/state';
 import { CalendarEngine } from '../../../engine/calendar';
 import { DashBox, DashPage, Empty, KV } from '../../../ui/DashPage';
 import { fmtPrice } from '../../../ui/format';
 import { ClubCell, Face, KnowBar, OvEst, StarEst, ValueEst } from './poolParts';
 
-type ScoutTab = 'auftraege' | 'software' | 'ausland';
+type ScoutTab = 'auftraege' | 'software' | 'ausland' | 'jugend';
 
 export function ScoutingView({ g, onChange = () => {} }: { g: Game; onChange?: () => void }) {
   const [tab, setTab] = useSubTab<ScoutTab>('scouting', 'auftraege');
@@ -29,12 +30,14 @@ export function ScoutingView({ g, onChange = () => {} }: { g: Game; onChange?: (
     { id: 'auftraege' as const, label: 'Aufträge', count: (s?.jobs.length ?? 0) + (s?.queue?.length ?? 0) || undefined },
     { id: 'software' as const, label: 'Software & Abos', count: ((s?.subs ?? []).filter((x) => !x.end).length + (s?.buys?.length ?? 0)) || undefined },
     { id: 'ausland' as const, label: 'Scouts im Ausland', count: s?.abroad?.length || undefined },
+    { id: 'jugend' as const, label: 'Jugend-Sichtung', count: s?.youthTrips?.length || undefined },
   ];
   return (
     <SubTabsPage tabs={tabs} active={tab} onSelect={setTab}>
       {tab === 'auftraege' && <JobsTab g={g} onChange={onChange} />}
       {tab === 'software' && <SoftwareTab g={g} onChange={onChange} />}
       {tab === 'ausland' && <AbroadTab g={g} onChange={onChange} />}
+      {tab === 'jugend' && <YouthScoutTab g={g} onChange={onChange} />}
     </SubTabsPage>
   );
 }
@@ -54,7 +57,7 @@ function JobsTab({ g, onChange }: { g: Game; onChange: () => void }) {
 
   return (
     <DashPage>
-      <DashBox title="Scouts unterwegs" info="scouting" span={2} right={`${busySlots(g)} / ${slots}${s.abroad?.length ? ` · ${s.abroad.length} im Ausland` : ''}${s.queue?.length ? ` · ${s.queue.length} vorgemerkt` : ''}`}>
+      <DashBox title="Scouts unterwegs" info="scouting" span={2} right={`${busySlots(g)} / ${slots}${s.abroad?.length ? ` · ${s.abroad.length} im Ausland` : ''}${s.youthTrips?.length ? ` · ${s.youthTrips.length} Jugend-Sichtung` : ''}${s.queue?.length ? ` · ${s.queue.length} vorgemerkt` : ''}`}>
         {s.jobs.length ? s.jobs.map((j) => {
           const r = byId.get(j.id);
           return (

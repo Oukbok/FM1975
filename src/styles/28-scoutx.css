@@ -72,3 +72,15 @@
 .ycx-state { font-size: 13px; color: var(--text-2); white-space: nowrap; flex: none; }
 .ycx-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .ycx-foot .b3 { flex: none; margin-top: 10px; }
+
+/* Dauer wählen (ui/WeekPick.tsx): Wochen + Kosten je Segment */
+.seg3.wkp > button { display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 4px 4px; line-height: 1.15; min-height: 48px; }
+.wkp-w { font-size: 14px; font-weight: 600; }
+.wkp-c { font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.seg3.wkp > button.on .wkp-c { color: inherit; opacity: 0.85; }
+.wkp-fc { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--border-soft); border-radius: var(--btn-radius); }
+.wkp-fc b { color: var(--text); }
+.wkp-bar { display: flex; height: 8px; margin-top: 6px; border-radius: 2px; overflow: hidden; background: var(--bar-track); }
+.wkp-bar i { display: block; height: 100%; }
+.wkp-bar .kn { background: var(--text-4); }
+.wkp-bar .se { background: var(--bar-fill-hi); }

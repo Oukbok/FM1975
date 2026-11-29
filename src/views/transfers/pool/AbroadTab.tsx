@@ -15,7 +15,7 @@ import { poolRows } from '../../../game/playerPool';
 import { homeCountryKey, type Game } from '../../../game/state';
 import { countryName } from '../../../game/worldPool';
 import { DashBox, DashPage, Empty, KV } from '../../../ui/DashPage';
-import Seg from '../../../ui/Seg';
+import WeekPick from '../../../ui/WeekPick';
 import Select from '../../../ui/Select';
 import { fmtPrice } from '../../../ui/format';
 
@@ -75,7 +75,7 @@ export function AbroadTab({ g, onChange }: { g: Game; onChange: () => void }) {
           <label className="scx-lab">Land</label>
           <Select value={land} onChange={setLand} options={options} width="100%" />
           <label className="scx-lab">Dauer</label>
-          <Seg<number> value={weeks} onChange={(v) => setWeeks(Number(v))} fill options={ABROAD_WEEKS.map((w) => ({ v: w as number, label: `${w} Wochen` }))} />
+          <WeekPick weeks={ABROAD_WEEKS} value={weeks} onChange={setWeeks} cost={(w) => (land ? fmtPrice(abroadTerms(g, land, w, who || undefined).cost) : '–')} />
           <label className="scx-lab">Mitarbeiter</label>
           <Select value={who} onChange={setWho} width="100%" placeholder="Mitarbeiter wählen"
             options={staff.map((m) => ({ value: m.id, label: `${m.name}${m.busy ? ' (unterwegs)' : ''}`, disabled: m.busy }))} />

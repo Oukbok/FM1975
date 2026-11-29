@@ -1,0 +1,446 @@
+// =============================================================================
+// JUGEND DER WELTVEREINE (Wunsch Pascal: „ausländische Vereine bekommen echte,
+// aber speicherschonende Jugendmannschaften“)
+// -----------------------------------------------------------------------------
+// Jeder Verein ohne vollen Kader (game/worldPool.ts `worldClubs`: Auslandsvereine
+// der Hintergrund-Welt, deutsche Sim-Vereine ab der 2. Liga) hat eine U19 und eine
+// U17 (Größen/Regeln data/worldYouthRules.ts). Ersetzt die früheren drei Jugend-
+// lichen je Weltkader; alte Jugend-Tupel im Weltpool laufen mit 19 aus.
+//
+// SPEICHER: je Spieler drei Zahlen im optionalen `g.worldYouth.c[verein]` –
+//   laufende Nummer n (ID `wy<n base36>`), Geburtsjahr − 1900, Position·10000 +
+//   Stärke·100 + Potenzial. Name, Gesicht, Herkunft, Fuß und Größe entstehen fest
+//   aus n, Land und Jahrgang (`identity`), Nation je Jahr wie bei Weltspielern.
+//   Feste Identität (Starspieler) nur im kleinen Feld `x`.
+// SAISONWECHSEL (`worldYouthSeason` aus worldPoolSeason, Jahrgang 1. Juli):
+//   Entwicklung → Abwerbung großer Talente durch die großen Vereine des Landes →
+//   19-Jährige rücken in den Profikader auf (neuer Weltspieler `wp…`, Bericht und
+//   Beobachtung ziehen mit) oder gehen, Ausnahmetalente auch früher → Abgänge →
+//   neuer Jahrgang (15-Jährige) nach Jugendqualität (Ruf/Stärke, Land/Epoche,
+//   fester Akademie-Ruf je Verein).
+// SCHNITTSTELLEN (auch für die Starspieler, game/legendsGame.ts): worldYouthOf,
+//   addWorldYouth (feste Identität), moveWorldYouth, promoteWorldYouth,
+//   setWorldYouthValues, promotedId, worldYouthTeam.
+// =============================================================================
+import { POT_CAP, youngTop } from '../engine/talent';
+import { ORIGINS, pickOrigin, type Origin } from '../data/origins';
+import { isEraNation, landNation, natAt } from '../data/nationEras';
+import { nameAndFace } from '../data/ethnicity';
+import { youthTeamSizes, youthTradition } from '../data/worldYouthRules';
+import type { Position } from '../types';
+import type { Game } from './state';
+import { foreignOrigin, homeOriginOf, worldValue, WP_FIELD as W, type WorldClubInfo, type WorldPool, type WP } from './worldPool';
+
+export interface WorldYouth {
+  v: 1;
+  /** Saison (Startjahr) des letzten Saisonwechsels. */
+  year: number;
+  next: number;
+  /** Verein → flach je Spieler [n, Geburtsjahr − 1900, Position·10000 + Stärke·100 + Potenzial]. */
+  c: Record<string, number[]>;
+  /** Feste Identität (Starspieler): n → [Vorname, Nachname, Nation, Gesicht]. */
+  x?: Record<string, [string, string, string, string]>;
+  /** Aufgerückte Spieler mit fester Identität: alte ID → neue Weltspieler-ID (für game/legendsGame.ts). */
+  pm?: Record<string, string>;
+}
+
+export interface YouthEntry { id: string; n: number; club: string; born: number; pos: Position; ov: number; pot: number }
+export type YouthTeam = 'U19' | 'U17';
+
+const POS: Position[] = ['TW', 'LIB', 'IV', 'RV', 'LV', 'DM', 'ZM', 'RM', 'LM', 'OM', 'RA', 'LA', 'HS', 'MS'];
+const POS_W: [Position, number][] = [['TW', 2], ['IV', 3], ['RV', 1.2], ['LV', 1.2], ['DM', 1.2], ['ZM', 2], ['OM', 1.2], ['RA', 1], ['LA', 1], ['MS', 2]];
+const POS_SUM = POS_W.reduce((s, [, w]) => s + w, 0);
+const EAST = new Set(['Sowjetunion', 'Polen', 'Ungarn', 'Tschechoslowakei', 'Rumaenien', 'Bulgarien', 'Albanien', 'Jugoslawien', 'DDR']);
+const STRIDE = 3;
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+const softTop = (v: number) => Math.min(POT_CAP, v > 86 ? 86 + (v - 86) * 0.6 : v);
+
+function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+export const YOUTH_ID = 'wy';
+export const isWorldYouthId = (id: string | null | undefined): boolean => !!id && id.startsWith(YOUTH_ID);
+export const youthIdOf = (n: number) => `${YOUTH_ID}${n.toString(36)}`;
+const nOf = (id: string) => parseInt(id.slice(YOUTH_ID.length), 36);
+const pack = (pos: Position, ov: number, pot: number) => Math.max(0, POS.indexOf(pos)) * 10000 + clamp(Math.round(ov), 1, 99) * 100 + clamp(Math.round(pot), 1, 99);
+
+/** Mannschaft nach Alter (Saisonjahr − Geburtsjahr). */
+export const worldYouthTeam = (age: number): YouthTeam => (age >= 17 ? 'U19' : 'U17');
+
+// Änderungszähler je Bestand (Schlüssel für Zwischenspeicher; WeakMap = kein Modul-Zustand zum Zurücksetzen).
+const revs = new WeakMap<WorldYouth, number>();
+const bump = (ys: WorldYouth) => revs.set(ys, (revs.get(ys) ?? 0) + 1);
+export const worldYouthRev = (g: Game): string => (g.worldYouth ? `${g.worldYouth.year}.${g.worldYouth.next}.${revs.get(g.worldYouth) ?? 0}` : '-');
+
+// -----------------------------------------------------------------------------
+// Identität (fest aus Nummer, Land, Jahrgang)
+// -----------------------------------------------------------------------------
+interface Ident { o: Origin | null; nat0: string; foot: number; height: number; country: string; born: number; nm?: { first: string; last: string; face: string } }
+const idents = new WeakMap<WorldYouth, Map<number, Ident>>();
+
+function youthOrigin(country: string, born: number, r: () => number): Origin {
+  const y = born + 15;
+  if (country === 'Deutschland') return pickOrigin(y, r, false);
+  const home = homeOriginOf(country);
+  if (EAST.has(country) && y < 1990) return home;
+  const t = clamp((y - 1975) / 50, 0, 1);
+  return r() < 0.02 + 0.16 * t * t ? foreignOrigin(home, r) : home;
+}
+
+// Herkunft/Fuß/Größe sofort (billig), Name und Gesicht erst bei Bedarf (`namesOf`): der Spielerpool
+// legt Zeilen für alle Jugendspieler an, zeigt aber nur wenige Namen.
+function identity(ys: WorldYouth, country: string, n: number, born: number, pos: Position): Ident {
+  let m = idents.get(ys);
+  if (!m) { m = new Map(); idents.set(ys, m); }
+  const hit = m.get(n);
+  if (hit) return hit;
+  const b = rng(hash(`wyb|${n}`));
+  const foot = b() < 0.72 ? 0 : b() < 0.85 ? 1 : 2;
+  const height = pos === 'TW' ? 180 + Math.floor(b() * 14) : 165 + Math.floor(b() * 24);
+  const fixed = ys.x?.[n];
+  const id: Ident = fixed
+    ? { o: null, nat0: fixed[2], foot, height, country, born, nm: { first: fixed[0], last: fixed[1], face: fixed[3] } }
+    : (() => { const o = youthOrigin(country, born, rng(hash(`wy|${n}|${country}|${born}`))); return { o, nat0: o.nationality, foot, height, country, born }; })();
+  m.set(n, id);
+  return id;
+}
+
+function namesOf(id: Ident, n: number): { first: string; last: string; face: string } {
+  if (id.nm) return id.nm;
+  const r = rng(hash(`wy|${n}|${id.country}|${id.born}`));
+  const o = youthOrigin(id.country, id.born, r); // gleiche Zufallsfolge wie in `identity`
+  const nf = nameAndFace(o, r, id.born, youthIdOf(n));
+  return (id.nm = { first: nf.firstName, last: nf.lastName, face: nf.face });
+}
+
+function natOf(id: Ident, country: string, year: number, key: string): string {
+  if (!id.o) return id.nat0;
+  const o = id.o;
+  if (!isEraNation(o.nationality)) return o.nationality;
+  return (o === homeOriginOf(country) ? landNation(country, year, o.nationality) : null) ?? natAt(o.nationality, year, key);
+}
+
+// -----------------------------------------------------------------------------
+// Lesen
+// -----------------------------------------------------------------------------
+function decode(club: string, a: number[], i: number): YouthEntry {
+  const n = a[i], born = a[i + 1] + 1900, p = a[i + 2];
+  return { id: youthIdOf(n), n, club, born, pos: POS[Math.floor(p / 10000)] ?? 'ZM', ov: Math.floor(p / 100) % 100, pot: p % 100 };
+}
+
+/** Alle Jugendspieler eines Weltvereins (neu erzeugte Objekte – Änderungen über setWorldYouthValues). */
+export function worldYouthOf(g: Game, clubId: string): YouthEntry[] {
+  const a = g.worldYouth?.c[clubId];
+  if (!a) return [];
+  const out: YouthEntry[] = [];
+  for (let i = 0; i < a.length; i += STRIDE) out.push(decode(clubId, a, i));
+  return out;
+}
+
+const indexCache = new WeakMap<WorldYouth, { rev: number; map: Map<string, string> }>();
+/** Verein eines Jugendspielers (schnell, je Änderung neu aufgebaut). */
+export function worldYouthClub(g: Game, id: string): string | undefined {
+  const ys = g.worldYouth;
+  if (!ys || !isWorldYouthId(id)) return undefined;
+  const rev = revs.get(ys) ?? 0;
+  let c = indexCache.get(ys);
+  if (!c || c.rev !== rev) {
+    const map = new Map<string, string>();
+    for (const [club, a] of Object.entries(ys.c)) for (let i = 0; i < a.length; i += STRIDE) map.set(youthIdOf(a[i]), club);
+    c = { rev, map }; indexCache.set(ys, c);
+  }
+  return c.map.get(id);
+}
+
+export function worldYouthEntry(g: Game, id: string): YouthEntry | undefined {
+  const club = worldYouthClub(g, id);
+  const a = club ? g.worldYouth!.c[club] : undefined;
+  if (!a) return undefined;
+  const n = nOf(id);
+  for (let i = 0; i < a.length; i += STRIDE) if (a[i] === n) return decode(club!, a, i);
+  return undefined;
+}
+
+/**
+ * Jugendspieler als Weltspieler-Tupel (nur Ansicht; Jugend-Feld 1 = U19, 2 = U17). Damit funktionieren
+ * Profil, Verhandlung (`materializeWorldPlayer`) und Kenntnis wie bei jedem Weltspieler.
+ */
+export function youthAsWP(g: Game, e: YouthEntry, country: string, year = Number(g.calendar.currentDate.slice(0, 4))): WP {
+  const ys = g.worldYouth!;
+  const id = identity(ys, country, e.n, e.born, e.pos);
+  const season = Number((g.season ?? '1975').slice(0, 4)) || year;
+  const nm = namesOf(id, e.n);
+  return [e.id, e.club, nm.first, nm.last, natOf(id, country, Math.max(year, season), e.id), nm.face, e.born, e.pos, e.ov, e.pot, id.foot, id.height, worldYouthTeam(season - e.born) === 'U19' ? 1 : 2];
+}
+
+// -----------------------------------------------------------------------------
+// Erzeugen
+// -----------------------------------------------------------------------------
+function pickPos(r: () => number): Position {
+  let x = r() * POS_SUM;
+  for (const [p, w] of POS_W) { x -= w; if (x <= 0) return p; }
+  return 'ZM';
+}
+
+/** Jugendqualität des Vereins (−1 … 1,2): Stärke/Ruf, Land/Epoche, fester Akademie-Ruf. */
+export function youthQuality(club: WorldClubInfo, year: number): number {
+  const fame = hash(`${club.id}|akademie`) / 4294967296;
+  const acad = fame > 0.86 ? 0.6 : fame < 0.14 ? -0.4 : 0;
+  return clamp(youthTradition(club.country, year) * 0.6 + acad + (club.strength - 70) / 40, -1, 1.2);
+}
+
+function makeEntry(ys: WorldYouth, club: WorldClubInfo, age: number, year: number, r: () => number): number[] {
+  const q = youthQuality(club, year);
+  const S = club.strength;
+  const ov = clamp(Math.round(S - 17 - (18 - age) * 4 + q * 3 + (r() - 0.5) * 9), 20, youngTop(age) - 2);
+  let head = age <= 15 ? 14 + r() * 14 : age === 16 ? 12 + r() * 12 : age === 17 ? 9 + r() * 11 : 6 + r() * 9;
+  head += q * 3;
+  if (r() < 0.05 + 0.05 * Math.max(0, q)) head += 8 + r() * 8; // großes Talent
+  const pot = Math.round(clamp(softTop(ov + head), ov, POT_CAP));
+  const n = ys.next++;
+  return [n, year - age - 1900, pack(pickPos(r), ov, pot)];
+}
+
+/** Mannschaften eines Vereins auf Sollgröße bringen (`fresh` = neuer Verein: alle Jahrgänge). */
+function fillClub(ys: WorldYouth, club: WorldClubInfo, year: number, fresh: boolean): void {
+  const r = rng(hash(`${club.id}|wy|${year}|${ys.next}`));
+  const a = (ys.c[club.id] ??= []);
+  const size = youthTeamSizes(club.level);
+  let u19 = 0, u17 = 0;
+  for (let i = 0; i < a.length; i += STRIDE) { const age = year - (a[i + 1] + 1900); if (age >= 17) u19++; else u17++; }
+  while (u17 < size.u17) { a.push(...makeEntry(ys, club, fresh ? 15 + (u17 % 2) : 15, year, r)); u17++; }
+  while (u19 < size.u19) { a.push(...makeEntry(ys, club, fresh || !size.u17 ? 17 + (u19 % 2) : 17, year, r)); u19++; }
+}
+
+/** Bestand anlegen bzw. mit den Vereinen abgleichen (neue Vereine bekommen Mannschaften, weggefallene verlieren sie). */
+export function syncWorldYouth(g: Game, clubs: Map<string, WorldClubInfo>, year: number): WorldYouth {
+  let ys = g.worldYouth;
+  if (!ys || ys.v !== 1) ys = g.worldYouth = { v: 1, year, next: 1, c: {} };
+  let changed = false;
+  for (const id of Object.keys(ys.c)) if (!clubs.has(id)) { delete ys.c[id]; changed = true; }
+  for (const c of clubs.values()) if (!ys.c[c.id]) { fillClub(ys, c, year, true); changed = true; }
+  if (changed) bump(ys);
+  return ys;
+}
+
+// -----------------------------------------------------------------------------
+// Ändern (Schnittstellen)
+// -----------------------------------------------------------------------------
+function locate(g: Game, id: string): { a: number[]; i: number; club: string } | null {
+  const club = worldYouthClub(g, id);
+  const a = club ? g.worldYouth!.c[club] : undefined;
+  if (!a) return null;
+  const n = nOf(id);
+  for (let i = 0; i < a.length; i += STRIDE) if (a[i] === n) return { a, i, club: club! };
+  return null;
+}
+
+/** Jugendspieler aus dem Bestand nehmen (Wechsel, Abgang). */
+export function removeWorldYouth(g: Game, id: string): boolean {
+  const l = locate(g, id);
+  if (!l) return false;
+  l.a.splice(l.i, STRIDE);
+  bump(g.worldYouth!);
+  return true;
+}
+
+/** Stärke/Potenzial setzen (z. B. Starspieler). */
+export function setWorldYouthValues(g: Game, id: string, v: { ov?: number; pot?: number }): boolean {
+  const l = locate(g, id);
+  if (!l) return false;
+  const e = decode(l.club, l.a, l.i);
+  const ov = v.ov ?? e.ov, pot = Math.max(ov, v.pot ?? e.pot);
+  l.a[l.i + 2] = pack(e.pos, ov, pot);
+  bump(g.worldYouth!);
+  return true;
+}
+
+/** Jugendspieler zu einem anderen Weltverein (Abwerbung). */
+export function moveWorldYouth(g: Game, id: string, toClub: string): boolean {
+  const ys = g.worldYouth;
+  const l = locate(g, id);
+  if (!ys || !l || l.club === toClub) return false;
+  const row = l.a.splice(l.i, STRIDE);
+  (ys.c[toClub] ??= []).push(...row);
+  bump(ys);
+  return true;
+}
+
+export interface YouthSpec { born: number; pos: Position; ov: number; pot: number; first?: string; last?: string; nat?: string; face?: string }
+/** Jugendspieler anlegen (Starspieler mit fester Identität: Vorname, Nachname, Nation, Gesicht). Rückgabe: ID. */
+export function addWorldYouth(g: Game, clubId: string, s: YouthSpec): string | null {
+  const ys = g.worldYouth;
+  if (!ys) return null;
+  const n = ys.next++;
+  (ys.c[clubId] ??= []).push(n, s.born - 1900, pack(s.pos, s.ov, Math.max(s.ov, s.pot)));
+  if (s.first && s.last) (ys.x ??= {})[n] = [s.first, s.last, s.nat ?? 'GER', s.face ?? 'mitteleuropa'];
+  bump(ys);
+  return youthIdOf(n);
+}
+
+/** Neue ID eines aufgerückten Spielers mit fester Identität (sonst undefined). */
+export const promotedId = (g: Game, id: string): string | undefined => g.worldYouth?.pm?.[id];
+
+/** Verweise (Scouting-Bericht, Beobachtungslisten) von der Jugend-ID auf die neue ID übertragen. */
+function carryRefs(g: Game, from: string, to: string): void {
+  const rep = g.scouting?.reports[from];
+  if (rep) { g.scouting!.reports[to] = rep; delete g.scouting!.reports[from]; }
+  for (const l of g.watchLists ?? []) { const i = l.ids.indexOf(from); if (i >= 0) l.ids[i] = to; }
+}
+
+/** Jugendspieler in den Profikader seines Vereins (neuer Weltspieler im Pool). Rückgabe: neue ID. */
+export function promoteWorldYouth(g: Game, pool: WorldPool, id: string, country: string): string | null {
+  const e = worldYouthEntry(g, id);
+  if (!e) return null;
+  const w = youthAsWP(g, e, country);
+  const nid = `wp${(pool.next++).toString(36)}`;
+  w[W.id] = nid; w[W.youth] = 0;
+  pool.p.push(w);
+  carryRefs(g, id, nid);
+  const ys = g.worldYouth!;
+  if (ys.x?.[e.n]) { (ys.pm ??= {})[id] = nid; delete ys.x[e.n]; }
+  removeWorldYouth(g, id);
+  return nid;
+}
+
+// -----------------------------------------------------------------------------
+// Saisonwechsel
+// -----------------------------------------------------------------------------
+/**
+ * Jugend eines Saisonwechsels (aus worldPoolSeason nach den Karriereenden): Entwicklung, Abwerbung,
+ * Aufrücken/Abgang der 19-Jährigen, Abgänge, neuer Jahrgang. Rückgabe: Zahl der Aufgerückten.
+ */
+export function worldYouthSeason(g: Game, pool: WorldPool, clubs: Map<string, WorldClubInfo>, year: number): number {
+  const ys = syncWorldYouth(g, clubs, year);
+  if (ys.year >= year) return 0;
+  const steps = Math.min(3, year - ys.year);
+  ys.year = year;
+  const r = rng(hash(`wyouth|${year}`));
+  // 1. Entwicklung
+  for (const a of Object.values(ys.c)) {
+    for (let i = 0; i < a.length; i += STRIDE) {
+      const age0 = year - (a[i + 1] + 1900);
+      let p = a[i + 2];
+      const pos = Math.floor(p / 10000);
+      let ov = Math.floor(p / 100) % 100, pot = p % 100;
+      for (let s = steps - 1; s >= 0; s--) {
+        const age = age0 - s;
+        const d = (pot - ov) * (0.22 + r() * 0.28) + (r() - 0.4) * 2.5;
+        ov = Math.round(clamp(ov + d, 20, Math.min(pot, youngTop(age) - 1)));
+        if (r() < 0.1) pot = Math.round(clamp(pot + (r() - 0.5) * 6, ov, POT_CAP)); // Spätstarter/Stillstand
+      }
+      p = pos * 10000 + ov * 100 + Math.max(ov, pot);
+      a[i + 2] = p;
+    }
+  }
+  // 2. Abwerbung: die großen Vereine eines Landes holen die größten Talente kleinerer Vereine
+  const byCountry = new Map<string, WorldClubInfo[]>();
+  for (const c of clubs.values()) { const l = byCountry.get(c.country); if (l) l.push(c); else byCountry.set(c.country, [c]); }
+  for (const list of byCountry.values()) {
+    const big = list.filter((c) => c.level === 1).sort((a, b) => b.strength - a.strength).slice(0, 3);
+    if (!big.length) continue;
+    const top = big[big.length - 1].strength;
+    for (const c of list) {
+      const a = ys.c[c.id];
+      if (!a || big.includes(c) || c.strength > top - 6) continue;
+      const keep: number[] = [];
+      for (let i = 0; i < a.length; i += STRIDE) {
+        const pot = a[i + 2] % 100;
+        const to = pot >= top - 2 && r() < 0.3 ? big[Math.floor(r() * big.length)] : undefined;
+        const dest = to ? (ys.c[to.id] ??= []) : undefined;
+        if (dest && dest.length / STRIDE < youthTeamSizes(1).u19 + youthTeamSizes(1).u17 + 4) dest.push(a[i], a[i + 1], a[i + 2]);
+        else keep.push(a[i], a[i + 1], a[i + 2]);
+      }
+      if (keep.length !== a.length) ys.c[c.id] = keep;
+    }
+  }
+  // 3. Aufrücken / Abgang (je Verein direkt auf dem Feld – keine Suche über alle Vereine)
+  const pros = new Map<string, number>();
+  for (const w of pool.p) if (!w[W.youth]) pros.set(w[W.club], (pros.get(w[W.club]) ?? 0) + 1);
+  let promoted = 0;
+  for (const c of clubs.values()) {
+    const a = ys.c[c.id];
+    if (!a) continue;
+    const list: { e: YouthEntry; age: number }[] = [];
+    for (let i = 0; i < a.length; i += STRIDE) { const e = decode(c.id, a, i); list.push({ e, age: year - e.born }); }
+    const S = c.strength;
+    const ready = list.filter((x) => x.age >= 19 || (x.age === 18 && x.e.ov >= S - 8) || (x.age === 17 && x.e.ov >= S - 4))
+      .sort((x, y) => (y.e.ov + y.e.pot) - (x.e.ov + x.e.pot) || x.e.n - y.e.n);
+    // Platz im Kader (nach den Karriereenden, Soll 23); Ausnahmetalente immer.
+    let room = Math.max(1, 23 - (pros.get(c.id) ?? 0));
+    const out = new Set<number>();
+    for (const x of ready) {
+      const good = x.e.ov >= S - 16 || (x.e.pot >= S - 4 && x.e.ov >= S - 24);
+      const star = x.e.ov >= S - 8 || x.e.pot >= S + 2;
+      if (good && (room > 0 || star)) {
+        const w = youthAsWP(g, x.e, c.country);
+        const nid = `wp${(pool.next++).toString(36)}`;
+        w[W.id] = nid; w[W.youth] = 0;
+        pool.p.push(w);
+        carryRefs(g, x.e.id, nid);
+        if (ys.x?.[x.e.n]) { (ys.pm ??= {})[x.e.id] = nid; delete ys.x[x.e.n]; }
+        out.add(x.e.n); room--; promoted++;
+      } else if (x.age >= 19) out.add(x.e.n);
+    }
+    // 4. Abgänge (Schule, Beruf, anderer Verein) – nie Spieler mit fester Identität
+    for (const x of list) if (x.age < 19 && !out.has(x.e.n) && r() < 0.05 && !ys.x?.[x.e.n]) out.add(x.e.n);
+    if (out.size) {
+      const keep: number[] = [];
+      for (let i = 0; i < a.length; i += STRIDE) if (!out.has(a[i])) keep.push(a[i], a[i + 1], a[i + 2]);
+      ys.c[c.id] = keep;
+    }
+    // 5. Neuer Jahrgang
+    fillClub(ys, c, year, false);
+  }
+  bump(ys);
+  return promoted;
+}
+
+// -----------------------------------------------------------------------------
+// Spielerpool (game/playerPool.ts `poolRows`)
+// -----------------------------------------------------------------------------
+/** Zeilen aller Jugendspieler der Weltvereine an `rows` anhängen (Art 'world', Jugend). */
+type Row = import('./playerPool').PoolRow;
+const rowCache = new WeakMap<WorldYouth, { key: string; rows: Row[] }>();
+export function worldYouthPoolRows(g: Game, clubs: Map<string, WorldClubInfo>, year: number, rows: Row[]): void {
+  const ys = g.worldYouth;
+  if (!ys) return;
+  const season = Number(g.season.slice(0, 4)) || year;
+  // Zeilen ändern sich nur mit dem Bestand bzw. dem Jahr (Nation, Marktwert) – nicht täglich neu bauen.
+  const key = `${worldYouthRev(g)}|${year}|${season}|${clubs.size}`;
+  const hit = rowCache.get(ys);
+  if (hit?.key === key) { for (const r of hit.rows) rows.push(r); return; }
+  const out: Row[] = [];
+  rowCache.set(ys, { key, rows: out });
+  for (const [cid, a] of Object.entries(ys.c)) {
+    const c = clubs.get(cid);
+    if (!c) continue;
+    for (let i = 0; i < a.length; i += STRIDE) {
+      const e = decode(cid, a, i);
+      const id = identity(ys, c.country, e.n, e.born, e.pos);
+      const n = e.n;
+      const value = worldValue([e.id, cid, '', '', '', '', e.born, e.pos, e.ov, e.pot, 0, 0, 1], year);
+      out.push({
+        id: e.id, kind: 'world', clubId: cid, country: c.country, level: c.level, nat: natOf(id, c.country, Math.max(year, season), e.id),
+        get name() { const m = namesOf(id, n); return `${m.first} ${m.last}`; },
+        get face() { return namesOf(id, n).face; },
+        age: season - e.born, born: e.born, pos: e.pos, ov: e.ov, pot: e.pot, value, youth: true,
+        foot: id.foot === 1 ? 'left' : id.foot === 2 ? 'both' : 'right', height: id.height,
+      });
+    }
+  }
+  for (const r of out) rows.push(r);
+}

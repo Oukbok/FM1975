@@ -88,7 +88,7 @@ export default function ClubModal({ g, clubId, nonce, onChange, onClose, onBack,
         <div className={`mx-body mx-grid cmx-body ${tab === 'transfers' ? 'cmx-trgrid' : ''}`}>
           {tab === 'overview' && <OverviewTab {...props} />}
           {tab === 'squad' && <SquadTab {...props} onTalk={onTalk} talkErr={talkErr} />}
-          {tab === 'youth' && <YouthTab {...props} onChange={onChange} />}
+          {tab === 'youth' && <YouthTab {...props} onChange={onChange} onTalk={onTalk} talkErr={talkErr} />}
           {tab === 'club' && <ClubTab {...props} />}
           {tab === 'transfers' && <TransfersTab {...props} />}
           {tab === 'history' && <HistoryTab {...props} />}

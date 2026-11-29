@@ -119,6 +119,24 @@ function rngOf(seed: string): () => number {
   };
 }
 
+// Passende Nachnamen je Herkunft/Gastland/Ethnie – reine Rechnung auf den Namenslisten, daher
+// zwischengespeichert (gebunden an das Namensregister: neuer Datensatz = neu gerechnet).
+const lastsCache = new WeakMap<NameRegister, Map<string, string[]>>();
+function heritageLasts(src: Origin, host: Origin, face: FaceGroup): string[] {
+  originsWithLast(''); // Register aktuell halten
+  let m = lastsCache.get(register!);
+  if (!m) { m = new Map(); lastsCache.set(register!, m); }
+  const key = `${src.id}|${host.id}|${host.nationality}|${face}`;
+  const hit = m.get(key);
+  if (hit) return hit;
+  // Kein Nachname, der im Gastland zu einer anderen Ethnie gehört; am liebsten eindeutige.
+  const fit = src.last.filter((l) => !originsWithLast(l).some((o) => o.nationality === host.nationality && o.face !== face));
+  const own = fit.filter((l) => { const g = lastNameGroups(l); return g.size === 1 && g.has(face); });
+  const lasts = own.length ? own : fit.length ? fit : src.last;
+  m.set(key, lasts);
+  return lasts;
+}
+
 /** Herkünfte, aus denen eine Familie dieser Ethnie im Gastland ihren Namen hat. */
 export function heritageOrigins(host: Origin, face: FaceGroup): Origin[] {
   const ids = HOST_HERITAGE[host.id]?.[face] ?? HERITAGE[face] ?? [];
@@ -148,10 +166,7 @@ export function heritageName(host: Origin, face: string | undefined, birthYear: 
   if (!fam.length) return null;
   const r = rngOf(`${id}|ethnie`);
   const src = fam[Math.floor(r() * fam.length)];
-  // Kein Nachname, der im Gastland zu einer anderen Ethnie gehört; am liebsten eindeutige.
-  const fit = src.last.filter((l) => !originsWithLast(l).some((o) => o.nationality === host.nationality && o.face !== face));
-  const own = fit.filter((l) => { const g = lastNameGroups(l); return g.size === 1 && g.has(face as FaceGroup); });
-  const lasts = own.length ? own : fit.length ? fit : src.last;
+  const lasts = heritageLasts(src, host, face as FaceGroup);
   const hostFirst = r() < hostFirstShare(birthYear);
   const firsts = hostFirst ? firstNamesFor(host, birthYear) : firstNamesFor(src, birthYear);
   const pick = (a: string[]) => a[Math.floor(r() * a.length)];

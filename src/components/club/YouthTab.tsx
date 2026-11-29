@@ -4,11 +4,14 @@
 // Scouting auf.“
 //   Eigener Verein: alle Jugendmannschaften (game/youthTeams.ts), Werte bekannt.
 //   KI-Vereine mit vollem Kader: ihre schlanke Akademie (g.youthPlayers).
-//   Weltvereine: die drei Jugendspieler aus dem Weltpool (game/worldPool.ts).
+//   Weltvereine: U19/U17 aus der Weltjugend (game/worldYouth.ts; ältere Stände dazu
+//   die früheren Jugendlichen des Weltpools).
 // Name/Alter/Position sind sichtbar; Stärke/Potenzial erst ab einer Bekanntheit
 // von KNOWN_MIN (game/playerPool.ts `knowledge`/`estimate`), sonst „?“.
 // „Scouten“ legt einen Auftrag an (game/scoutingGame.ts) → Transfermarkt › Scouting
-// und Spielerpool-Reiter „Gescoutet“.
+// und Spielerpool-Reiter „Gescoutet“. „Jugend scouten“ schickt einen Scout für
+// Wochen zum Verein (game/youthScouting.ts). Gescoutete Spieler: „Anfragen“ öffnet
+// die Verhandlung (große Talente gibt der Verein ungern ab, game/talentTransfer.ts).
 // =============================================================================
 import { SortTh as Th, type SortState } from '../../ui/SortTh';
 import Short from '../../ui/Short';
@@ -18,15 +21,21 @@ import PosBadge from '../PosBadge';
 import { StarRating, KnowledgeBar } from '../StarRating';
 import { PlayerLink } from '../playerMenu/PlayerLink';
 import { NatFlag } from '../competition/CountryFlag';
-import { knowCtx, knowWord, poolRows, type Estimate, type PoolRow } from '../../game/playerPool';
+import { knowCtx, knowWord, type Estimate, type PoolRow } from '../../game/playerPool';
 import { knowledgeOfRow, starSpan, viewOfRow } from '../../game/knowledge';
-import { activeJob, jobProgress, jobTerms, queueScouting, queuedJob, scoutReport, scoutSlots } from '../../game/scoutingGame';
+import { activeJob, busySlots, jobProgress, jobTerms, queueScouting, queuedJob, scoutReport, scoutSlots } from '../../game/scoutingGame';
 import { scoutRange } from '../../engine/scouting';
 import { YOUTH_AGE_CLASS_LABEL, youthAgeClass, type YouthAgeClass } from '../../types';
 import { DashBox, Empty, KV } from '../../ui/DashPage';
 import { fmtPrice, vColor } from '../../ui/format';
 import { POSITION_GROUPS } from '../../types';
 import { ClubTabProps } from './shared';
+import { isWorldId } from '../../game/worldPool';
+import { worldYouthTeam } from '../../game/worldYouth';
+import { cancelYouthTrip, startYouthTrip, suggestedWeeks, YOUTH_WEEKS, youthTripBlocker, youthTripOf, youthTripProgress, youthTripTerms, youthRowsOf } from '../../game/youthScouting';
+import WeekPick from '../../ui/WeekPick';
+import YouthForecast from './YouthForecast';
+import { CalendarEngine } from '../../engine/calendar';
 
 /** Ab dieser Bekanntheit zeigt das Profil Spannen statt „?“. */
 export const KNOWN_MIN = 0.35;
@@ -40,15 +49,18 @@ interface Row { r: PoolRow; e: Estimate; known: boolean; own: boolean; cls: Yout
 
 /** Jugendspieler eines Vereins aus dem Spielerpool (volle Jugend bzw. Weltpool). */
 export function clubYouthRows(g: ClubTabProps['g'], clubId: string): PoolRow[] {
-  return poolRows(g).rows.filter((r) => r.clubId === clubId && (r.kind === 'youth' || (r.kind === 'world' && r.youth)));
+  return youthRowsOf(g, clubId);
 }
+// Weltjugend: Mannschaft nach Jahrgang (U19 = A-, U17 = B-Jugend), sonst Altersklasse.
+const clsOf = (r: PoolRow): YouthAgeClass | null => (r.kind === 'world' ? (worldYouthTeam(r.age) === 'U19' ? 'A' : 'B') : youthAgeClass(r.age));
 
-export default function YouthTab({ g, d, onChange }: ClubTabProps & { onChange: () => void }) {
+export default function YouthTab({ g, d, onChange, onTalk, talkErr }: ClubTabProps & { onChange: () => void; onTalk?: (pid: string) => void; talkErr?: string | null }) {
   const [sort, setSortKey] = useState<Sort>('age');
   const [desc, setDesc] = useState(true);
   const [cls, setCls] = useState<Cls>('all');
   const [msg, setMsg] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
+  const [weeks, setWeeks] = useState<number | null>(null);
   const setSort = (k: Sort) => { if (k === sort) setDesc((x) => !x); else { setSortKey(k); setDesc(k === 'ov' || k === 'pot' || k === 'k' || k === 'age'); } };
   const own = d.isPlayerClub;
 
@@ -59,7 +71,7 @@ export default function YouthTab({ g, d, onChange }: ClubTabProps & { onChange: 
       const e = viewOfRow(r, k);
       // Eine Spanne wie überall (game/knowledge.ts); eigene Jugend: Spanne aus youthWeekly.
       const [stLo, stHi] = own && r.player ? scoutRange(r.player) : starSpan(e);
-      return { r, e, known: own || k >= KNOWN_MIN, own, cls: youthAgeClass(r.age), stLo, stHi };
+      return { r, e, known: own || k >= KNOWN_MIN, own, cls: clsOf(r), stLo, stHi };
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [g, d.clubId, own, g.calendar.currentDate, tick, g.scouting?.reports && Object.keys(g.scouting.reports).length]);
@@ -103,6 +115,16 @@ export default function YouthTab({ g, d, onChange }: ClubTabProps & { onChange: 
   const unknown = rows.filter((x) => !x.known).length;
   const scouted = rows.filter((x) => scoutReport(g, x.r.id) != null).length;
   const busy = rows.filter((x) => activeJob(g, x.r.id) || queuedJob(g, x.r.id) >= 0).length;
+  const trip = own ? undefined : youthTripOf(g, d.clubId);
+  const wk = weeks ?? (own ? 4 : suggestedWeeks(g, d.clubId));
+  const tripT = own ? null : youthTripTerms(g, d.clubId, wk);
+  const tripErr = own || trip ? null : youthTripBlocker(g, d.clubId, undefined, wk);
+  const goTrip = () => {
+    const err = startYouthTrip(g, d.clubId, wk);
+    setMsg(err ?? `Ein Scout sichtet die Jugend von ${d.name} – zurück am ${CalendarEngine.formatDate(CalendarEngine.addDays(g.calendar.currentDate, tripT!.days))}.`);
+    setTick((t) => t + 1); onChange();
+  };
+  const canTalk = (r: PoolRow) => !!onTalk && (isWorldId(r.id) || r.kind === 'world');
 
   return (
     <>
@@ -140,11 +162,15 @@ export default function YouthTab({ g, d, onChange }: ClubTabProps & { onChange: 
                   {!own && <td className="ctr"><KnowledgeBar k={e.k} word={knowWord(e.k)} /></td>}
                   {!own && (
                     <td className="num">
-                      <button className="dchip" disabled={!!job || waiting || done}
-                        title={done ? 'Bericht liegt vor – siehe Transfermarkt › Scouting' : `${terms.days} Tage · Reisekosten ${fmtPrice(jobTerms(g, abroad(r), true).cost)}${full ? ' · alle Scouts unterwegs: wird vorgemerkt' : ''}`}
+                      {done && canTalk(r) ? (
+                        <button className="dchip" title="Beim Verein anfragen – große Talente gibt er ungern ab" onClick={() => onTalk!(r.id)}>Anfragen</button>
+                      ) : (
+                      <button className="dchip" disabled={!!job || waiting || done || !!trip}
+                        title={trip ? 'Ein Scout sichtet gerade die ganze Jugend' : done ? 'Bericht liegt vor – siehe Transfermarkt › Scouting' : `${terms.days} Tage · Reisekosten ${fmtPrice(jobTerms(g, abroad(r), true).cost)}${full ? ' · alle Scouts unterwegs: wird vorgemerkt' : ''}`}
                         onClick={() => scout(x)}>
-                        {job ? `Scout ${Math.round(jobProgress(g, job) * 100)} %` : waiting ? 'Vorgemerkt' : done ? 'Gescoutet' : full ? 'Vormerken' : 'Scouten'}
+                        {job ? `Scout ${Math.round(jobProgress(g, job) * 100)} %` : trip ? 'Sichtung' : waiting ? 'Vorgemerkt' : done ? 'Gescoutet' : full ? 'Vormerken' : 'Scouten'}
                       </button>
+                      )}
                     </td>
                   )}
                 </tr>
@@ -168,11 +194,25 @@ export default function YouthTab({ g, d, onChange }: ClubTabProps & { onChange: 
           <>
             <KV k="Unbekannt" v={`${unknown} von ${rows.length}`} />
             <KV k="Gescoutet" v={scouted} />
-            <KV k="Scout unterwegs/vorgemerkt" v={busy} />
-            <KV k="Auftrag" v={`${terms.days} Tage · ${fmtPrice(terms.cost)}`} />
-            <KV k="Scouts frei" v={`${Math.max(0, scoutSlots(g) - (g.scouting?.jobs.length ?? 0))} von ${scoutSlots(g)}`} />
-            <div className="dnote mt8">Über fremde Jugendspieler weißt du kaum etwas: Name, Alter und Position sind bekannt, Stärke und Potenzial meist nicht. Schick einen Scout – nach dem Bericht siehst du die Werte hier, unter Transfermarkt › Scouting und im Spielerpool unter „Gescoutet“.</div>
-            {msg && <div className="dnote mt8 cmx-ymsg">{msg}</div>}
+            <KV k="Einzelaufträge" v={busy || '–'} />
+            <KV k="Scouts frei" v={`${Math.max(0, scoutSlots(g) - busySlots(g))} von ${scoutSlots(g)}`} />
+            <div className="dsec mt8">Ganze Jugend scouten</div>
+            {trip ? (
+              <>
+                <KV k="Scout" v={trip.staffName} />
+                <div className="cmx-trip"><span className="dmeter-track"><span className="dmeter-fill" style={{ width: `${Math.round(youthTripProgress(g, trip) * 100)}%`, background: 'var(--bar-fill-hi)' }} /></span>
+                  <span className="muted">zurück {CalendarEngine.formatDate(CalendarEngine.addDays(trip.start, trip.days))}</span></div>
+                <button className="dchip mt8" title="Reisegeld wird nicht erstattet" onClick={() => { cancelYouthTrip(g, d.clubId); setTick((t) => t + 1); onChange(); }}>Zurückholen</button>
+              </>
+            ) : tripT && (
+              <>
+                <WeekPick weeks={YOUTH_WEEKS} value={wk} onChange={setWeeks} cost={(w) => fmtPrice(youthTripTerms(g, d.clubId, w).cost)} />
+                <YouthForecast t={tripT} />
+                <button className="b3 b3-primary cmx-tripgo" disabled={!!tripErr} title={tripErr ?? 'Ein Scout beobachtet alle Jugendspieler – so lange ist er nicht verfügbar'} onClick={goTrip}>Jugend scouten</button>
+              </>
+            )}
+            <div className="dnote mt8">{tripErr && !trip ? tripErr : 'Über fremde Jugendspieler weißt du kaum etwas. Eine Sichtung dauert Wochen und belegt einen Scout – danach kennst du jedes Talent genau.'}</div>
+            {(msg || talkErr) && <div className="dnote mt8 cmx-ymsg">{talkErr ?? msg}</div>}
           </>
         )}
       </DashBox>

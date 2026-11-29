@@ -431,6 +431,7 @@ export function prepareLoadedGame(g: Game): void {
   try { ensureContinents(g); } catch (err) { console.error('Kontinente-Nachrüstung fehlgeschlagen:', err); } // andere Kontinente (game/continents.ts)
   try { ensureWorldHeads(g, true); } catch (err) { console.error('Trainer-der-Welt-Nachrüstung fehlgeschlagen:', err); } // Cheftrainer aller Vereine ohne vollen Kader (game/worldCoaches.ts), idempotent
   if (!g.worldPool || g.worldPool.v !== 2) ensureWorldPool(g); // Weltspieler anlegen bzw. auf den EA-FC-Maßstab stauchen (migrateWorldScale)
+  else if (!g.worldYouth) ensureWorldPool(g); // Jugendmannschaften der Weltvereine nachrüsten (game/worldYouth.ts)
   // Rückennummern aller Vereine + Weltspieler (game/shirtMigration.ts, nach dem Weltpool).
   try { migrateShirtNumbers(g); } catch (err) { console.error('Rückennummern-Nachrüstung fehlgeschlagen:', err); }
   // Ethnie passt zum Namen (game/faceNameMigration.ts): einmalig, nach dem Weltpool, Namen bleiben.

@@ -1,6 +1,7 @@
 import { euroCompLabel } from '../data/euroFormats';
 import type { NationalState } from '../game/national/nationalGame';
 import { abroadReturns } from '../game/scoutAbroad';
+import { youthTripReturns } from '../game/youthScouting';
 import { campDates } from '../game/youthCamps';
 import { countryName } from '../game/worldPool';
 import { TOURNAMENTS } from '../data/nationalTeams';
@@ -194,6 +195,7 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
 
   // Quelle S — Scouting 2.0: Rückkehr der Scouts aus dem Ausland, Fertigstellung der Jugendcamps.
   for (const r of abroadReturns(g)) consider({ date: r.date, icon: 'international', line: `Scout zurück: ${countryName(r.country)}`, accent: undefined, isMatch: false, prio: 21, screen: 'scouting', kind: 'Scouting' });
+  for (const r of youthTripReturns(g)) consider({ date: r.date, icon: 'youth', line: `Scout zurück: Jugend ${r.name}`, accent: undefined, isMatch: false, prio: 21, screen: 'scouting', kind: 'Scouting' });
   for (const c of campDates(g)) consider({ date: c.date, icon: 'youth', line: `Jugendcamp ${c.name} fertig`, accent: undefined, isMatch: false, prio: 21, screen: 'jugendcamps', kind: 'Jugend' });
 
   // Quelle E — Ehrungen: Kristallstern (20.12., game/goldenBallGame.ts) und „Die Besten der Saison“

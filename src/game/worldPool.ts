@@ -33,6 +33,7 @@ import { rememberWorldPlayers } from './worldAwardsStore';
 import { noteWorldRetirees } from './worldCoaches';
 import { FIXED_SHIRTS_FROM, numberSquad } from '../engine/shirtNumbers';
 import { worldSummerWindow, worldWinterWindow } from './worldTransfers';
+import { isWorldYouthId, removeWorldYouth, syncWorldYouth, worldYouthClub, worldYouthEntry, worldYouthOf, worldYouthSeason, youthAsWP } from './worldYouth';
 
 /** [id, Verein, Vorname, Nachname, Nation, Ethnie, Geburtsjahr, Position, Stärke, Potenzial, Fuß 0 r/1 l/2 b, Größe, Jugend 0/1, Rückennummer?] */
 export type WP = [string, string, string, string, string, string, number, Position, number, number, number, number, number, number?];
@@ -50,7 +51,6 @@ const W = { id: 0, club: 1, first: 2, last: 3, nat: 4, face: 5, born: 6, pos: 7,
 export { W as WP_FIELD };
 
 const SLOTS: Position[] = ['TW', 'TW', 'TW', 'IV', 'IV', 'IV', 'IV', 'RV', 'RV', 'LV', 'LV', 'DM', 'DM', 'ZM', 'ZM', 'OM', 'OM', 'RA', 'LA', 'MS', 'MS', 'MS'];
-const YOUTH_SLOTS: Position[] = ['IV', 'ZM', 'MS'];
 /** Abweichung von der Vereinsstärke: 14 Stammkräfte (Schnitt 0), 8 Ergänzungsspieler. */
 const CORE = [6, 5, 4, 3, 2, 1, 0, 0, -1, -2, -3, -4, -5, -6];
 const EAST = new Set(['Sowjetunion', 'Polen', 'Ungarn', 'Tschechoslowakei', 'Rumaenien', 'Bulgarien', 'Albanien', 'Jugoslawien']);
@@ -131,6 +131,11 @@ function originFor(club: WorldClubInfo, year: number, r: () => number): Origin {
   const t = clamp((year - 1975) / 50, 0, 1);
   const share = (0.03 + 0.42 * t * t) * (club.level === 1 ? 1 : 0.5) * (club.strength >= 75 ? 1.15 : 1);
   if (r() >= share) return home;
+  return foreignOrigin(home, r);
+}
+
+/** Herkunft eines Ausländers (gewichtet, nie die Nationalität von `home`). */
+export function foreignOrigin(home: Origin, r: () => number): Origin {
   const list = FOREIGN.filter(([id]) => ORIGINS[id] && ORIGINS[id].nationality !== home.nationality);
   const total = list.reduce((s, [, w]) => s + w, 0);
   let x = r() * total;
@@ -172,7 +177,7 @@ function squadFor(g: Game, pool: WorldPool, club: WorldClubInfo, year: number): 
     const age = core ? 20 + Math.floor(r() * 13) : 18 + Math.floor(r() * 16);
     out.push(makeWP(g, pool, club, pos, ov, age, year, false, r));
   });
-  for (const pos of YOUTH_SLOTS) out.push(makeWP(g, pool, club, pos, S - 18 - r() * 8, 16 + Math.floor(r() * 3), year, true, r));
+  // Jugend: eigene Mannschaften U19/U17 (game/worldYouth.ts) statt früher drei Jugendlicher im Kader.
   return out;
 }
 
@@ -220,6 +225,7 @@ export function ensureWorldPool(g: Game): WorldPool {
   noteGone(g, gone);
   for (const c of clubs.values()) if (!have.has(c.id)) pool.p.push(...squadFor(g, pool, c, year));
   numberWorldPool(pool, year);
+  syncWorldYouth(g, clubs, year); // Jugendmannschaften der Weltvereine
   return pool;
 }
 
@@ -288,10 +294,11 @@ export function worldPoolSeason(g: Game): void {
       if (!retire) { keep.push(w); continue; }
       left.push(w);
       if (age >= 30) retirees.push({ id: w[W.id], name: `${w[W.first]} ${w[W.last]}`.trim(), nat: w[W.nat], born: w[W.born], ov: w[W.ov] });
-      keep.push(makeWP(g, pool, club, w[W.pos], club.strength - 18 - r() * 8, 16 + Math.floor(r() * 2), year, true, r));
     }
   }
   pool.p = keep;
+  // Nachrücker aus den eigenen Jugendmannschaften (game/worldYouth.ts): Entwicklung, Abwerbung, Aufrücken, neuer Jahrgang.
+  worldYouthSeason(g, pool, clubs, year);
   noteWorldRetirees(g, retirees); // Ex-Profis werden Trainer (game/worldCoaches.ts)
   // Bis 1992/93 tragen die Stammkräfte zur neuen Saison wieder 1–11 nach Position.
   if (year < FIXED_SHIRTS_FROM) for (const w of pool.p) clearShirt(w);
@@ -304,6 +311,8 @@ export function worldPoolSeason(g: Game): void {
   // Überzählige aller Vereine erst am Ende herausnehmen (einmal statt je Verein durch den ganzen Pool;
   // Nachrücker sind neue IDs – Reihenfolge wie vorher).
   const surplus = new Set<string>();
+  const young: [WP, WorldClubInfo][] = [];
+  const need = new Map<string, number>();
   for (const [cid, l] of byClub) {
     const club = clubs.get(cid);
     if (!club) continue;
@@ -313,13 +322,36 @@ export function worldPoolSeason(g: Game): void {
     const shift = Math.round(clamp((club.strength - avg) * 0.6, -3, 3));
     if (shift) for (const w of l) { w[W.ov] = Math.round(clamp(w[W.ov] + shift, 25, Math.max(POT_CAP, shift > 0 ? 0 : w[W.ov]))); if (w[W.pot] < w[W.ov]) w[W.pot] = w[W.ov]; }
     // Kadergröße halten: zu viele → schwächste Ergänzungsspieler gehen (Karriereende/unterklassig), zu wenige → auffüllen
-    const prosList = l.filter((w) => !w[W.youth]).sort((a, b) => b[W.ov] - a[W.ov]);
+    // Wer bleibt: Stärke, bei jungen Spielern auch das, was noch kommt (Talente aus der eigenen Jugend nicht gleich abgeben).
+    const keepVal = (w: WP) => w[W.ov] + (year - w[W.born] <= 23 ? Math.max(0, w[W.pot] - w[W.ov]) * 0.6 : 0);
+    const prosList = l.filter((w) => !w[W.youth]).sort((a, b) => keepVal(b) - keepVal(a) || b[W.ov] - a[W.ov]);
     if (prosList.length > 24) {
-      left.push(...prosList.slice(24));
-      for (const w of prosList.slice(24)) surplus.add(w[W.id]);
+      for (const w of prosList.slice(24)) { if (year - w[W.born] <= 23) young.push([w, club]); else { left.push(w); surplus.add(w[W.id]); } }
     }
     const pros = Math.min(24, prosList.length);
-    for (let i = pros; i < 20; i++) pool.p.push(makeWP(g, pool, club, SLOTS[Math.floor(r() * SLOTS.length)], club.strength - 4 - r() * 8, 19 + Math.floor(r() * 10), year, false, r));
+    if (pros < 20) need.set(cid, 20 - pros);
+  }
+  // Überzählige junge Spieler wechseln zu einem schwächeren Verein des Landes mit Lücken im Kader
+  // (statt zu verschwinden – so bleiben Talente aus den Jugendmannschaften in der Welt).
+  const needBy = new Map<string, WorldClubInfo[]>();
+  for (const cid of need.keys()) { const c = clubs.get(cid)!; const l = needBy.get(c.country); if (l) l.push(c); else needBy.set(c.country, [c]); }
+  for (const l of needBy.values()) l.sort((a, b) => b.strength - a.strength || a.id.localeCompare(b.id));
+  const byLand = new Map<string, WorldClubInfo[]>();
+  for (const c of clubs.values()) { const l = byLand.get(c.country); if (l) l.push(c); else byLand.set(c.country, [c]); }
+  for (const [w, from] of young) {
+    let to = (needBy.get(from.country) ?? []).find((c) => (need.get(c.id) ?? 0) > 0 && c.strength <= from.strength);
+    if (to) need.set(to.id, need.get(to.id)! - 1);
+    else {
+      // sonst ein schwächerer Verein, bei dem er Stammspieler wäre (dessen Schwächster geht im nächsten Jahr)
+      const fit = (byLand.get(from.country) ?? []).filter((c) => c.strength < from.strength - 2 && w[W.ov] >= c.strength - 6);
+      to = fit.length ? fit[Math.floor(r() * fit.length)] : undefined;
+    }
+    if (!to) { left.push(w); surplus.add(w[W.id]); continue; }
+    w[W.club] = to.id; clearShirt(w);
+  }
+  for (const [cid, n] of need) {
+    const club = clubs.get(cid)!;
+    for (let i = 0; i < n; i++) pool.p.push(makeWP(g, pool, club, SLOTS[Math.floor(r() * SLOTS.length)], club.strength - 4 - r() * 8, 19 + Math.floor(r() * 10), year, false, r));
   }
   if (surplus.size) pool.p = pool.p.filter((w) => !surplus.has(w[W.id]));
   noteGone(g, left);
@@ -335,10 +367,18 @@ export function worldPoolWinter(g: Game, today: string): void {
 
 /** Eintrag nach ID (linear; nur für Einzelzugriffe). */
 export function worldEntry(g: Game, id: string): WP | undefined {
+  if (isWorldYouthId(id)) return youthTuple(g, id);
   return g.worldPool?.p.find((w) => w[W.id] === id);
 }
 
-export const isWorldId = (id: string) => id.startsWith('wp');
+/** Weltspieler (`wp…`) oder Jugendspieler eines Weltvereins (`wy…`, game/worldYouth.ts). */
+export const isWorldId = (id: string) => id.startsWith('wp') || isWorldYouthId(id);
+
+/** Jugendspieler eines Weltvereins als (nur gelesenes) Tupel. */
+function youthTuple(g: Game, id: string): WP | undefined {
+  const e = worldYouthEntry(g, id);
+  return e ? youthAsWP(g, e, worldClubInfo(g, e.club)?.country ?? 'Deutschland') : undefined;
+}
 
 // Schneller Zugriff für Anzeigen (Klick auf Namen, Gesichter in Ehrungen): Zuordnung ID → Tupel,
 // neu aufgebaut, wenn sich der Pool ändert (WeakMap am Tupel-Feld – kein Modul-Zustand zum Zurücksetzen).
@@ -346,6 +386,7 @@ const idCache = new WeakMap<WP[], { n: number; y: number; map: Map<string, WP> }
 export function worldEntryFast(g: Game, id: string | null | undefined): WP | undefined {
   const pool = g.worldPool;
   if (!pool || !id || !isWorldId(id)) return undefined;
+  if (isWorldYouthId(id)) return youthTuple(g, id);
   let c = idCache.get(pool.p);
   if (!c || c.n !== pool.p.length || c.y !== pool.year) {
     c = { n: pool.p.length, y: pool.year, map: new Map(pool.p.map((w) => [w[W.id], w])) };
@@ -411,6 +452,8 @@ const previewCache = new WeakMap<Game, { key: string; map: Map<string, Player> }
 /** Vorschau-Spieler (Profil ohne vollen Datensatz) für einen Weltspieler; volle Spieler direkt. */
 export function worldPreviewPlayer(g: Game, id: string): Player | undefined {
   if (g.players[id]) return g.players[id];
+  const yc = worldYouthClub(g, id);
+  if (yc) return worldSquadPreview(g, yc, true).find((p) => p.id === id);
   const w = g.worldPool?.p.find((x) => x[W.id] === id);
   if (!w) return undefined;
   return worldSquadPreview(g, w[W.club], !!w[W.youth]).find((p) => p.id === id);
@@ -429,6 +472,14 @@ export function worldSquadPreview(g: Game, clubId: string, youth = false): Playe
     let p = g.players[id] ?? c.map.get(id);
     if (!p) { p = buildWorldPlayer(g, w); c.map.set(id, p); }
     out.push(p);
+  }
+  if (youth) {
+    const country = worldClubInfo(g, clubId)?.country ?? 'Deutschland';
+    for (const e of worldYouthOf(g, clubId)) {
+      let p = g.players[e.id] ?? c.map.get(e.id);
+      if (!p) { p = buildWorldPlayer(g, youthAsWP(g, e, country)); c.map.set(e.id, p); }
+      out.push(p);
+    }
   }
   return out.sort((a, b) => b.overall - a.overall);
 }
@@ -450,7 +501,8 @@ export function dropWorldPlayer(g: Game, id: string): void {
 
 /** Wechsel vollzogen: Eintrag aus dem Weltpool nehmen. */
 export function removeWorldEntry(g: Game, id: string): void {
-  if (g.worldPool) { noteGone(g, g.worldPool.p.filter((w) => w[W.id] === id)); g.worldPool.p = g.worldPool.p.filter((w) => w[W.id] !== id); }
+  if (isWorldYouthId(id)) removeWorldYouth(g, id);
+  else if (g.worldPool) { noteGone(g, g.worldPool.p.filter((w) => w[W.id] === id)); g.worldPool.p = g.worldPool.p.filter((w) => w[W.id] !== id); }
   const p = g.players[id] as (Player & { world?: boolean }) | undefined;
   if (p) delete p.world;
 }

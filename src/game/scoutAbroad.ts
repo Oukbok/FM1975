@@ -47,7 +47,7 @@ export const CLUB_SCOUT = 'club';
 /** Scouting-Mitarbeiter des eigenen Vereins (+ Vereinsscout) mit Qualität und ob gerade unterwegs. */
 export function scoutStaff(g: Game): { id: string; name: string; roleId: string; q: number; busy: boolean }[] {
   const out = (g.staff ?? []).filter((m) => SCOUT_ROLE_IDS.includes(m.roleId));
-  const busy = new Set((g.scouting?.abroad ?? []).map((j) => j.staffId));
+  const busy = new Set([...(g.scouting?.abroad ?? []), ...(g.scouting?.youthTrips ?? [])].map((j) => j.staffId)); // im Ausland oder bei einer Jugend-Sichtung
   return [
     ...out.map((m) => ({ id: m.id, name: m.name, roleId: m.roleId, q: roleQuality(m.skills, m.roleId, m.quality), busy: busy.has(m.id) })),
     { id: CLUB_SCOUT, name: 'Vereinsscout (nebenberuflich)', roleId: '', q: 7, busy: busy.has(CLUB_SCOUT) },

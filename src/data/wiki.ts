@@ -5136,6 +5136,27 @@ Die Preise folgen den Verbraucherpreisen, nicht dem Fußballgeld: Karteikarten r
 Große Vereine nutzen ab den 1990ern ebenfalls Datenbanken und Camps; im Spiel bekommen sie dafür etwas mehr ausländische Talente (siehe Jugendcamps).`,
   },
   {
+    id: 'world-youth',
+    category: 'squad',
+    title: 'Jugend anderer Vereine',
+    keywords: ['jugend', 'u19', 'u17', 'talent', 'sichtung', 'scouten', 'ausland', 'minderjährig', 'fifa', 'abwerben', 'nachwuchs'],
+    body: `## Jugendmannschaften überall
+Jeder Verein hat eine Jugend – auch die Vereine im Ausland und die deutschen Vereine ohne vollen Kader. Sie spielen mit einer **U19 (A-Jugend)** und einer **U17 (B-Jugend)**: in ersten Ligen etwa 12 + 10 Spieler, in zweiten Ligen 10 + 8, darunter nur eine U19. Jeden **1. Juli** kommt ein neuer Jahrgang dazu. Wie gut er ist, hängt von der Stärke und dem Ruf des Vereins ab, von der Ausbildungstradition des Landes und der Epoche (etwa die Niederlande seit den 1970ern, Frankreich ab 1988, Spanien und Belgien ab den 2000ern) und davon, ob der Verein für seine Akademie bekannt ist.
+
+## Älter werden, aufrücken, gehen
+Jugendspieler entwickeln sich jedes Jahr. Mit **19** rücken die Besten in den Profikader auf, die übrigen verlassen den Verein. Ausnahmetalente spielen schon früher bei den Profis. Die großen Vereine eines Landes werben die größten Talente kleinerer Vereine ab.
+
+## Scouten
+Im **Vereinsprofil › Jugend** siehst du alle Jugendspieler – über die meisten weißt du kaum etwas. Ein Scout schafft Klarheit: einzeln über „Scouten“ oder über **„Jugend scouten“** für die ganze Jugend (auch unter **Transfermarkt › Scouting › Jugend-Sichtung**). Du wählst die **Dauer** (1, 2, 4, 6 oder 8 Wochen, Kosten je Dauer stehen darunter). Die **Prognose** daneben zeigt, wie viele Jugendspieler der Scout in dieser Zeit sieht und wie genau du sie danach kennst – und sie trifft genau ein:
+- Ein Scout sieht im Inland etwa **7 Spieler je Woche**, im Ausland 5 (internationaler Scout 6); hinter dem Eisernen Vorhang vor 1990 und in fernen Regionen (Sprache) etwas weniger. Gute Scouts sind schneller, Analysten helfen. Im Ausland geht eine halbe Woche für die Reise ab.
+- Zuerst schaut er sich die Spieler an, über die du noch keinen guten Bericht hast.
+- Je mehr Zeit je Spieler bleibt, desto genauer der Bericht; Länderwissen aus früheren Auslandsreisen hilft.
+Der Scout belegt so lange einen Scouting-Platz und kann nicht ins Ausland. Bei der Rückkehr bekommst du eine Nachricht, sie steht auch im Kalender.
+
+## Verpflichten
+Gescoutete Jugendspieler fragst du über „Anfragen“ an. **Große Talente gibt ein Verein ungern ab:** Oft lehnt er ab (in einer späteren Saison vielleicht nicht mehr), sonst verlangt er ein Vielfaches des Marktwerts und will an einem Weiterverkauf beteiligt werden. Einen Vertrag unterschreibt niemand vor 16. Ab der Saison **2001/02** gilt der Schutz Minderjähriger der FIFA: Wechsel über Landesgrenzen erst mit 18, innerhalb von EU/EWR ab 16.`,
+  },
+  {
     id: 'scouting-abroad',
     category: 'squad',
     title: 'Scouts im Ausland',

@@ -48,6 +48,10 @@ export interface ScoutingState {
   areas?: Record<string, { k: number; date: string }>;
   /** abgeschlossene Auslandsreisen (die letzten 12) */
   abroadLog?: import('./scoutAbroad').AbroadDone[];
+  /** Jugend eines Vereins scouten (game/youthScouting.ts); belegen je einen Platz */
+  youthTrips?: import('./youthScouting').YouthTrip[];
+  /** abgeschlossene Jugend-Sichtungen (die letzten 12) */
+  youthLog?: import('./youthScouting').YouthTripDone[];
 }
 
 /** Verbraucherpreise relativ zu 1975 (für Reisen, Software, Camps – nicht Fußballgeld). */
@@ -64,10 +68,10 @@ const MAX_REPORTS = 600;
 export const MAX_QUEUE = 40;
 export const SCOUT_ROLE_IDS = SCOUT_ROLES;
 
-/** belegte Plätze: Einzelaufträge + Scouts im Ausland */
+/** belegte Plätze: Einzelaufträge + Scouts im Ausland + Jugend-Sichtungen */
 export function busySlots(g: Game): number {
   const s = g.scouting;
-  return s ? s.jobs.length + (s.abroad?.length ?? 0) : 0;
+  return s ? s.jobs.length + (s.abroad?.length ?? 0) + (s.youthTrips?.length ?? 0) : 0;
 }
 
 export function scoutingOf(g: Game): ScoutingState {

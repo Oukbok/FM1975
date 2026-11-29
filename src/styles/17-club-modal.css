@@ -126,6 +126,9 @@
 /* Reiter „Jugend“: unbekannte Werte als „?“ (components/club/YouthTab.tsx) */
 .cmx-unk { display: inline-block; min-width: 22px; text-align: center; font-weight: 700; color: var(--text-4); cursor: help; }
 .cmx-ymsg { color: var(--text); font-weight: 600; }
+.cmx-trip { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.cmx-trip .dmeter-track { flex: 1; }
+.cmx-tripgo { width: 100%; margin-top: 8px; }
 .cmx-youth th.cmx-yname { width: 26%; }
 .cmx-youth th.cmx-yw { width: 84px; }
 .cmx-youth th.cmx-yk { width: 104px; }

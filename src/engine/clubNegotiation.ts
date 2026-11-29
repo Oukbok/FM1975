@@ -48,6 +48,31 @@ export interface PrefsCtx {
   capacity: number;
   /** Bedarf des Verkäufers auf der Position eines Tauschspielers (0 = kein Tausch möglich). */
   swapNeed?: number;
+  /** Großes Talent 0..1 (`talentHold`): Beteiligung und Rückkauf werden ihm wichtig. */
+  talent?: number;
+}
+
+export interface TalentHold {
+  /** 0 = kein besonderes Talent, 1 = Jahrhunderttalent für diesen Verein. */
+  talent: number;
+  /** Verein lehnt Gespräche ab (fest je Verein, Spieler und Saison). */
+  refuse: boolean;
+  /** Aufschlag auf Forderung und Schmerzgrenze. */
+  factor: number;
+}
+
+/**
+ * Große Talente gibt ein Verein ungern ab (Wunsch Pascal: „sträubt sich häufig dagegen oder nur gegen
+ * besonders hohe Ablösesummen“). Talent = Potenzial gegen das Niveau des Verkäufers, je jünger desto
+ * mehr; bei vollem Talent sagen 4 von 5 Vereinen Nein, sonst verlangen sie bis zum 3,2-Fachen.
+ * Steht der Spieler auf der Transferliste, gibt es kein Nein.
+ */
+export function talentHold(age: number, pot: number, sellerLevel: number, seed: string, listed = false): TalentHold {
+  const ageF = age <= 18 ? 1 : age === 19 ? 0.85 : age <= 21 ? 0.6 : age <= 23 ? 0.3 : 0;
+  const talent = clamp((pot - Math.max(60, sellerLevel - 4)) / 18, 0, 1) * ageF;
+  if (talent <= 0) return { talent: 0, refuse: false, factor: 1 };
+  const refuse = !listed && hash01(`${seed}|talent`) < talent * 0.8;
+  return { talent, refuse, factor: 1 + talent * 2.2 };
 }
 
 /** Einnahmen eines Ablösespiels beim Verkäufer (1975-Basis): Zugkraft des Käufers, höchstens das Stadion. */
@@ -62,7 +87,8 @@ export function sellerPrefs(p: Player, seller: Club, buyer: Club, ctx: PrefsCtx)
   const broke = seller.finances.balance < 0;
   const cash = clamp(broke ? 0.85 + h('c') * 0.15 : (seller.reputation < 55 ? 0.35 : 0.1) + h('c') * 0.3, 0, 1);
   const noRates = broke && h('nr') < 0.6;
-  const sellOn = clamp(0.2 + (24 - p.age) * 0.12 + (buyer.reputation > seller.reputation + 5 ? 0.15 : 0), 0.1, 1);
+  const tal = ctx.talent ?? 0;
+  const sellOn = clamp(0.2 + (24 - p.age) * 0.12 + (buyer.reputation > seller.reputation + 5 ? 0.15 : 0) + tal * 0.4, 0.1, 1);
   const bonus = clamp(0.3 + (p.overall - ctx.buyerLevel) / 20, 0.05, 0.9);
   const canFriendly = ctx.realSeller && ctx.year <= FRIENDLY_UNTIL && buyer.reputation >= seller.reputation - 5;
   const friendlyValue = canFriendly ? friendlyGate(buyer.reputation, ctx.capacity) : 0;
@@ -73,7 +99,7 @@ export function sellerPrefs(p: Player, seller: Club, buyer: Club, ctx: PrefsCtx)
     weights: {
       fee: 3, rates: noRates ? 3 : cash >= 0.5 ? 2 : 1, bonus: bonus >= 0.55 ? 2 : 1, euro: ctx.buyerEuro >= 0.45 ? 2 : 1,
       sellOn: sellOn >= 0.6 ? 3 : sellOn >= 0.35 ? 2 : 1, friendly: wantsFriendly ? 2 : friendlyValue > 0 ? 1 : 0,
-      swap: (ctx.swapNeed ?? 0) >= 8 ? 2 : 1, buyBack: p.age <= 23 ? 2 : 1, option: 2,
+      swap: (ctx.swapNeed ?? 0) >= 8 ? 2 : 1, buyBack: tal >= 0.4 ? 3 : p.age <= 23 ? 2 : 1, option: 2,
     },
   };
 }

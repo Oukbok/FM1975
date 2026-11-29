@@ -47,6 +47,7 @@ import { noteLoan } from './transferLog';
 import { applyTransferExtras, extrasLine } from './contractClausesGame';
 import { dropWorldPlayer, removeWorldEntry, worldClubs } from './worldPool';
 import { competitiveDays } from './winterShared';
+import { applyTalentHold, minorBlocker, sellerTalent } from './talentTransfer';
 
 /** Verkäufer: Verein mit vollem Kader oder (Weltspieler) ein schlanker Ersatz aus der Hintergrund-Welt. */
 const sellerCache = new Map<string, Club>();
@@ -142,6 +143,8 @@ export function talkBlocker(g: Game, p: Player): string | null {
   if (!g.ddrHome && p.clubId.startsWith('ddr') && yearOf(g.calendar.currentDate) < 1990) return 'Spieler aus der DDR-Oberliga dürfen nicht in den Westen wechseln.';
   if ((isWorldPlayer(p) || isForeignId(p.clubId)) && yearOf(g.calendar.currentDate) < 1989 && EAST_BLOC.has(worldClubs(g).get(p.clubId)?.country ?? '')) return 'Spieler aus dem Ostblock dürfen vor 1989 nicht in den Westen wechseln.';
   if (p.loan) return 'Er ist nur ausgeliehen.';
+  const minor = minorBlocker(g, p); // unter 16 / FIFA-Minderjährigenschutz (game/talentTransfer.ts)
+  if (minor) return minor;
   if (hasTransferBan(g.clubs[g.managedClubId], g.season)) return 'Transfersperre (Lizenzauflage).';
   // Kein Limit gleichzeitiger Verhandlungen mehr (Wunsch Pascal).
   const reg = registrationBlocker(g, p);
@@ -183,7 +186,7 @@ export function sellerStance(g: Game, t: TransferTalk, swapId?: string): SellerS
   if (sw && real) swapNeed = assessSquad(seller.playerIds.map((id) => g.players[id]).filter(Boolean), seller.tactics?.formation).groups[GROUP_OF[sw.naturalPosition]].score;
   return sellerPrefs(p, seller, own, {
     year: yearOf(g.calendar.currentDate), buyerLevel: squadLevel(squad), buyerEuro: euro, realSeller: real,
-    capacity: seller.stadium?.capacity ?? 0, swapNeed,
+    capacity: seller.stadium?.capacity ?? 0, swapNeed, talent: sellerTalent(g, p, seller).talent,
   });
 }
 
@@ -236,6 +239,8 @@ export function startTalk(g: Game, playerId: string, opts: { preContract?: boole
     squad: isWorldPlayer(p) || (abroad && !g.clubs[seller.id]) ? worldSquad(g, seller.id) : seller.playerIds.map((id) => g.players[id]).filter(Boolean), competitor: competitor(g, own.id, seller.id),
   });
   const freeAgent = bosman && months <= 6 && opts.preContract !== false;
+  const hold = freeAgent ? null : applyTalentHold(g, p, seller, pos); // große Talente: Nein oder hoher Aufschlag
+  if (hold) { if (isWorldPlayer(p)) dropWorldPlayer(g, p.id); return hold; }
   const t: TransferTalk = {
     id: `tt_${playerId}_${today}`, playerId, sellerId: seller.id, started: today, lastAction: today,
     phase: freeAgent ? 'player' : 'club', freeAgent,

@@ -33,6 +33,7 @@ import { staffEffectsOf } from './staffGame';
 import type { Game } from './state';
 import { ensureWorldPool, worldClubs, worldValue, WP_FIELD as W, type WorldClubInfo } from './worldPool';
 import { scoutReport } from './scoutingGame';
+import { worldYouthPoolRows, worldYouthRev } from './worldYouth';
 import { softBoostFor, softProfile, type SoftItem } from './scoutSoftware';
 import { areaMap } from './scoutAbroad';
 import { regionOfCountry } from '../data/scoutingProducts';
@@ -88,7 +89,7 @@ export function clearPoolCache(): void { cache = null; }
 /** Alle Spieler der Welt (Zwischenspeicher je Spieltag und Bestand). */
 export function poolRows(g: Game): { rows: PoolRow[]; clubs: Map<string, WorldClubInfo> } {
   const wp = ensureWorldPool(g);
-  const key = `${g.calendar.currentDate}|${Object.keys(g.players).length}|${Object.keys(g.youthPlayers ?? {}).length}|${wp.p.length}|${wp.next}|${g.managedClubId}`;
+  const key = `${g.calendar.currentDate}|${Object.keys(g.players).length}|${Object.keys(g.youthPlayers ?? {}).length}|${wp.p.length}|${wp.next}|${g.managedClubId}|${worldYouthRev(g)}`;
   if (cache?.key === key) return cache;
   const year = Number(g.calendar.currentDate.slice(0, 4));
   const startYear = Number(g.season.slice(0, 4));
@@ -119,6 +120,7 @@ export function poolRows(g: Game): { rows: PoolRow[]; clubs: Map<string, WorldCl
       foot: w[W.foot] === 1 ? 'left' : w[W.foot] === 2 ? 'both' : 'right', height: w[W.height],
     });
   }
+  worldYouthPoolRows(g, clubs, year, rows); // Jugendmannschaften der Weltvereine (game/worldYouth.ts)
   cache = { key, rows, clubs };
   return cache;
 }

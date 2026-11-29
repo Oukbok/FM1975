@@ -48,6 +48,7 @@ import { transferTalkDaily } from './transferTalks';
 import { scoutingDaily } from './scoutingGame';
 import { softwareMonthly } from './scoutSoftware';
 import { abroadDaily } from './scoutAbroad';
+import { youthScoutDaily } from './youthScouting';
 import { youthCampsDaily } from './youthCamps';
 import { ensureWorldPool, worldPoolWinter } from './worldPool';
 import { nationDaily } from './nationSync';
@@ -276,6 +277,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   transferTalkDaily(g, today);
   scoutingDaily(g, today); // Einzel-Scouting (Transfermarkt › Scouting)
   abroadDaily(g, today); // Scouts im Ausland: Rückkehr, Länderwissen, Funde (game/scoutAbroad.ts)
+  youthScoutDaily(g, today); // Jugend-Sichtung bei einem Verein: Rückkehr, Berichte über alle Jugendspieler (game/youthScouting.ts)
   softwareMonthly(g, today); // Scouting-Abos am 1. abbuchen, Kündigungen (game/scoutSoftware.ts)
   bindRegistration(g); registrationDaily(g, today); // Spielermeldung & Ausländerregeln (game/registrationGame.ts)
   nationalDaily(g, today); // Nationalmannschaften, Länderspiele, WM/EM (game/national/nationalGame.ts)

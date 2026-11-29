@@ -1217,8 +1217,13 @@ export const INFO_TEXTS = {
   },
   clubJugend: {
     title: 'Jugend eines Vereins',
-    text: 'Die Jugendspieler des Vereins mit Name, Alter und Position. Stärke und Potenzial fremder Jugendlicher kennst du meist nicht („?“) – erst wenn du genug über sie weißt, erscheint eine Spanne. „Scouten“ schickt einen Scout los; der Bericht steht danach unter Transfermarkt › Scouting und im Spielerpool unter „Gescoutet“.',
-    wiki: 'club-profile',
+    text: 'Die Jugendspieler des Vereins (bei Vereinen ohne vollen Kader U19 und U17) mit Name, Alter und Position. Stärke und Potenzial fremder Jugendlicher kennst du meist nicht („?“). „Scouten“ schickt einen Scout zu einem Spieler, „Jugend scouten“ für Wochen zur ganzen Jugend. Gescoutete Talente kannst du anfragen – große Talente gibt ein Verein aber ungern ab.',
+    wiki: 'world-youth',
+  },
+  jugendSichtung: {
+    title: 'Jugend scouten',
+    text: 'Du wählst, wie lange ein Scout die Jugend eines Vereins beobachtet (1 bis 8 Wochen). Die Prognose zeigt, wie viele Spieler er in der Zeit sieht und wie genau – abhängig von seiner Qualität, der Zahl der Spieler, Inland/Ausland (Reise, Sprache) und dem, was du schon weißt. So lange belegt er einen Scouting-Platz und kann nicht ins Ausland. Das Ergebnis entspricht der Prognose.',
+    wiki: 'world-youth',
   },
   beobachtung: {
     title: 'Beobachtungsliste',

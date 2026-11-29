@@ -10,6 +10,7 @@
 // Tore Poisson-verteilt nach Stärkeunterschied; Torschützen/Vorlagen/Karten werden
 // nach Position und Stärke verteilt.
 // =============================================================================
+import { worldYouthOf, worldYouthTeam } from '../worldYouth';
 import { isLowKey } from '../../data/youthLowerLeagues';
 import { CITY_LV, LV_REGION, type Lv, type YcCls, type YcKey, type YcRegion } from '../../data/youthCompetitions';
 import { ORIGINS, makeName, pickOrigin } from '../../data/origins';
@@ -103,6 +104,12 @@ export function modelStrength(g: Game, id: string, cls: YcCls, ref: number, seed
   if (s && s.tier >= 100 && s.tier < 109) v += 1.5; // DDR: staatlich geförderte Leistungszentren
   const real = youthOf(g, id, cls);
   if (real.length) v = v * 0.75 + (real.slice(0, 3).reduce((a, p) => a + p.overall, 0) / Math.min(3, real.length)) * 0.25;
+  else if (cls === 'A' || cls === 'B') {
+    // Vereine ohne vollen Kader: ihre Jugendmannschaft aus der Weltjugend (game/worldYouth.ts)
+    const y0 = Number(g.season.slice(0, 4));
+    const top = worldYouthOf(g, id).filter((e) => (worldYouthTeam(y0 - e.born) === 'U19') === (cls === 'A')).map((e) => e.ov).sort((a, b) => b - a).slice(0, 3);
+    if (top.length) v = v * 0.75 + (top.reduce((a, b) => a + b, 0) / top.length) * 0.25;
+  }
   return Math.round(v * 10) / 10;
 }
 
