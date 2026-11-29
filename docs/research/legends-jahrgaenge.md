@@ -138,3 +138,95 @@ einzelne Tage können abweichen; für das Spiel zählt vor allem das Jahr).
 | chapuyron | Stéphane Chapuisat | Sébastien Chapuyron | 1969-06-28 | SUI | MS | 3 |
 | lehmkuhl | Jens Lehmann | Jan Lehmkuhl | 1969-11-10 | GER | TW | 3,5 |
 | brolinder | Tomas Brolin | Torbjörn Brolinder | 1969-11-29 | SWE | HS | 3 |
+
+## Jahrgänge 1970–1979
+
+| ID | Vorbild | Name im Spiel | Geburt | Land | Pos | Sterne |
+|---|---|---|---|---|---|---|
+| freundlieb | Steffen Freund | Stephan Freundlieb | 1970-01-19 | DDR | DM | 2,5 |
+| boksanovic | Alen Bokšić | Anel Bokšanović | 1970-01-21 | CRO | MS | 3 |
+| sforzetti | Ciriaco Sforza | Cosimo Sforzetti | 1970-03-02 | SUI | ZM | 3 |
+| simonetti | Diego Simeone | Damián Simonetti | 1970-04-28 | ARG | DM | 3,5 |
+| enriquezmora | Luis Enrique Martínez | Lucas Enríquez-Mora | 1970-05-08 | ESP | ZM | 3,5 |
+| de-boerema | Frank de Boer | Frits de Boerema | 1970-05-15 | NED | IV | 3,5 |
+| de-boerstra | Ronald de Boer | Rinus de Boerstra | 1970-05-15 | NED | RM | 3 |
+| schollmeier | Mehmet Scholl | Mehdi Schollmeier | 1970-10-16 | GER | OM | 3 |
+| guardanyola | Pep Guardiola | Pau Guardanyola | 1971-01-18 | ESP | DM | 3,5 |
+| litmasalo | Jari Litmanen | Jarkko Litmasalo | 1971-02-20 | FIN | HS | 3,5 |
+| georgewill | Finidi George | Femi Georgewill | 1971-04-15 | NGA | RA | 3 |
+| bartheuil | Fabien Barthez | Florent Bartheuil | 1971-06-28 | FRA | TW | 3,5 |
+| baggiolini | Dino Baggio | Dario Baggiolini | 1971-07-24 | ITA | ZM | 3 |
+| keanefield | Roy Keane | Ruairí Keanefield | 1971-08-10 | IRL | ZM | 3,5 |
+| andergren | Patrik Andersson | Peder Andergren | 1971-08-18 | SWE | IV | 3 |
+| sukruoglu | Hakan Şükür | Harun Şükrüoğlu | 1971-09-01 | TUR | MS | 3,5 |
+| larsvall | Henrik Larsson | Hampus Larsvall | 1971-09-20 | SWE | MS | 3,5 |
+| bobinsky | Fredi Bobic | Ferdi Bobinsky | 1971-10-30 | GER | MS | 3 |
+| hadjaoui | Mustapha Hadji | Mourad Hadjaoui | 1971-11-16 | MAR | OM | 3 |
+| ziegelbach | Christian Ziege | Christoph Ziegelbach | 1972-02-01 | GER | LV | 3 |
+| mcmenamy | Steve McManaman | Stuart McMenamy | 1972-02-11 | ENG | RM | 3 |
+| costeira | Rui Costa | Ruben Costeira | 1972-03-29 | POR | OM | 4 |
+| pobornik | Karel Poborský | Kamil Poborník | 1972-03-30 | CZE | RM | 3 |
+| wornemann | Christian Wörns | Christoph Wörnemann | 1972-05-10 | GER | IV | 2,5 |
+| stamhuis | Jaap Stam | Joop Stamhuis | 1972-07-17 | NED | IV | 3,5 |
+| elberano | Giovane Élber | Geovaldo Elberano | 1972-07-23 | BRA | MS | 3 |
+| solskjeret | Ole Gunnar Solskjær | Odd Gunnar Solskjeret | 1973-02-26 | NOR | MS | 3 |
+| daviszoon | Edgar Davids | Edwin Daviszoon | 1973-03-13 | NED | ZM | 3,5 |
+| overmeer | Marc Overmars | Maarten Overmeer | 1973-03-29 | NED | LA | 3,5 |
+| neuvilliard | Oliver Neuville | Olaf Neuvilliard | 1973-05-01 | GER | MS | 3 |
+| vierinetti | Christian Vieri | Corrado Vierinetti | 1973-07-12 | ITA | MS | 3,5 |
+| zanetello | Javier Zanetti | Jacinto Zanetello | 1973-08-10 | ARG | RV | 3,5 |
+| okochukwu | Jay-Jay Okocha | Jide Okochukwu | 1973-08-14 | NGA | OM | 3,5 |
+| didario | Nélson Dida | Neílton Didário | 1973-10-07 | BRA | TW | 3 |
+| schneidewind | Bernd Schneider | Bertram Schneidewind | 1973-11-17 | DDR | ZM | 3 |
+| giggleston | Ryan Giggs | Rhydian Giggleston | 1973-11-29 | WAL | LA | 4 |
+| ortiguera | Ariel Ortega | Aníbal Ortiguera | 1974-03-04 | ARG | OM | 3 |
+| jeremiasch | Jens Jeremies | Jan Jeremiasch | 1974-03-05 | DDR | DM | 2,5 |
+| mendiburu | Gaizka Mendieta | Gorka Mendiburu | 1974-03-27 | ESP | ZM | 3,5 |
+| rebrovenko | Serhiy Rebrov | Sergej Rebrovenko | 1974-06-03 | UKR | MS | 3 |
+| robertinho | José Roberto da Silva Júnior | Zezinho Robertinho | 1974-07-06 | BRA | LM | 3 |
+| lopezini | Claudio López | Clemente Lopezini | 1974-07-17 | ARG | LA | 3 |
+| olisemeka | Sunday Oliseh | Samson Olisemeka | 1974-09-14 | NGA | DM | 3 |
+| campfield | Sol Campbell | Saul Campfield | 1974-09-18 | ENG | IV | 3,5 |
+| scholfield | Paul Scholes | Philip Scholfield | 1974-11-16 | ENG | ZM | 3,5 |
+| salazar | Marcelo Salas | Mariano Salazár | 1974-12-24 | CHI | MS | 3,5 |
+| buttworth | Nicky Butt | Neil Buttworth | 1975-01-21 | ENG | DM | 2,5 |
+| nevilleton | Gary Neville | Garth Nevilleton | 1975-02-18 | ENG | RV | 3 |
+| veroncelli | Juan Sebastián Verón | Julián Sebastián Veroncelli | 1975-03-09 | ARG | ZM | 3,5 |
+| helguerasruiz | Iván Helguera | Ismael Helgueras-Ruiz | 1975-03-28 | ESP | IV | 3 |
+| fowlerton | Robbie Fowler | Ronnie Fowlerton | 1975-04-09 | ENG | MS | 3,5 |
+| crespini | Hernán Crespo | Horacio Crespini | 1975-07-05 | ARG | MS | 3,5 |
+| vidmaric | Mark Viduka | Mile Vidmarić | 1975-10-09 | AUS | MS | 3 |
+| salgueiro | Míchel Salgado | Miguel Ángel Salgueiro | 1975-10-22 | ESP | RV | 3 |
+| baumgartel | Frank Baumann | Florian Baumgärtel | 1975-10-29 | GER | DM | 2,5 |
+| seedorpen | Clarence Seedorf | Clemens Seedorpen | 1976-04-01 | NED | ZM | 4 |
+| moriendo | Fernando Morientes | Felipe Moriendo | 1976-04-05 | ESP | MS | 3,5 |
+| vieiralle | Patrick Vieira | Pascal Vieiralle | 1976-06-23 | FRA | DM | 4 |
+| van-nistelhoven | Ruud van Nistelrooy | Roel van Nistelhoven | 1976-07-01 | NED | MS | 4 |
+| kluyvenberg | Patrick Kluivert | Pieter Kluyvenberg | 1976-07-01 | NED | MS | 3,5 |
+| kanuwali | Nwankwo Kanu | Nnamdi Kanuwali | 1976-08-01 | NGA | MS | 3,5 |
+| tottarelli | Francesco Totti | Fabrizio Tottarelli | 1976-09-27 | ITA | HS | 4 |
+| fringsdorf | Torsten Frings | Thorben Fringsdorf | 1976-11-22 | GER | DM | 3 |
+| etameyer | Lauren Etame Mayer | Lionel Etameyer | 1977-01-19 | CMR | RV | 2,5 |
+| zambrottini | Gianluca Zambrotta | Gianpiero Zambrottini | 1977-02-19 | ITA | RV | 3,5 |
+| jankovsky | Marek Jankulovski | Milan Jankovský | 1977-05-09 | CZE | LV | 2,5 |
+| tonietti | Luca Toni | Lorenzo Tonietti | 1977-05-26 | ITA | MS | 3 |
+| ambrogetti | Massimo Ambrosini | Marco Ambrogetti | 1977-07-29 | ITA | DM | 3 |
+| araucano | Denílson Araújo | Denivaldo Araucano | 1977-08-24 | BRA | LA | 3 |
+| trezegnac | David Trezeguet | Damien Trézégnac | 1977-10-15 | FRA | MS | 3,5 |
+| mccarthage | Benni McCarthy | Bheki McCarthage | 1977-11-12 | RSA | MS | 3 |
+| gattusiello | Gennaro Gattuso | Gerardo Gattusiello | 1978-01-09 | ITA | DM | 3,5 |
+| lucimario | Lúcio Ferreira | Luciano Lucimário | 1978-05-08 | BRA | IV | 3,5 |
+| carvalheda | Ricardo Carvalho | Rogério Carvalheda | 1978-05-18 | POR | IV | 3,5 |
+| lampardine | Frank Lampard | Freddie Lampardine | 1978-06-20 | ENG | ZM | 4 |
+| riquezal | Juan Román Riquelme | Joaquín Román Riquezal | 1978-06-24 | ARG | OM | 4 |
+| nakayasu | Shunsuke Nakamura | Shunji Nakayasu | 1978-06-24 | JPN | OM | 3 |
+| kewellton | Harry Kewell | Harvey Kewellton | 1978-09-22 | AUS | LA | 3 |
+| ferdinho | Rio Ferdinand | Ricky Ferdinho | 1978-11-07 | ENG | IV | 3,5 |
+| marquina | Rafael Márquez | Rodrigo Marquina | 1979-02-13 | MEX | IV | 3,5 |
+| anelkasse | Nicolas Anelka | Noël Anelkasse | 1979-03-14 | FRA | MS | 3,5 |
+| forlanetto | Diego Forlán | Dario Forlanetto | 1979-05-19 | URU | MS | 3,5 |
+| voroninski | Andriy Voronin | Andrej Voroninski | 1979-07-21 | UKR | MS | 2,5 |
+| olicevac | Ivica Olić | Ivan Olićevac | 1979-09-14 | CRO | MS | 3 |
+| onodera | Shinji Ono | Shinya Onodera | 1979-09-27 | JPN | OM | 3 |
+| aimarino | Pablo Aimar | Pedro Aimarino | 1979-11-03 | ARG | OM | 3,5 |
+| cahillane | Tim Cahill | Toby Cahillane | 1979-12-06 | AUS | OM | 3 |
