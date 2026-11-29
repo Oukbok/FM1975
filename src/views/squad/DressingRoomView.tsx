@@ -18,6 +18,7 @@ import { RoomPyramid } from './dressingRoom/RoomPyramid';
 import { FactorList, MoodSpark, PlayerFocus, TeamActions, moodSeries } from './dressingRoom/RoomParts';
 import { PromisesTab } from './promises/PromisesTab';
 import PosBadge from '../../components/PosBadge';
+import Icon from '../../components/Icon';
 
 type Sort = 'einfluss' | 'moral';
 type Tab = 'massnahmen' | 'vorfaelle' | 'verlauf' | 'versprechen';
@@ -79,7 +80,7 @@ export function DressingRoomView({ g, onChange }: { g: Game; onChange: () => voi
               return (
                 <tr key={o.id} className={`clickable ${o.id === selected ? 'kb-sel' : ''}`} onClick={() => setSel(o.id)}>
                   <td><PosBadge p={p} compact /></td>
-                  <td className="kb-td-name"><PlayerLink id={p.id}>{p.lastName}</PlayerLink>{o.id === dr.captainId ? ' (K)' : dr.council?.includes(o.id) ? ' (R)' : ''}{o.outsiderWhy[0] && <span className="muted"> · {o.outsiderWhy[0]}</span>}</td>
+                  <td className="kb-td-name"><PlayerLink id={p.id}>{p.lastName}</PlayerLink>{o.id === dr.captainId ? ' (K)' : dr.council?.includes(o.id) ? ' (R)' : ''}{o.outsiderWhy.length > 0 && <span className="kb-why" title={`Außen vor: ${o.outsiderWhy.join(' · ')}`}><Icon name="warn" title={`Außen vor: ${o.outsiderWhy.join(' · ')}`} /></span>}</td>
                   <td className="muted nowrap">{TIER_LABEL[o.tier]}</td>
                   <td className="num"><span className="kb-mini"><i style={{ width: `${o.influence}%` }} /></span>{o.influence}</td>
                   <td className="num"><MoraleIcon value={s} size={16} /> <span>{s}</span></td>

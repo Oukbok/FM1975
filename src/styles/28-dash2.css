@@ -233,3 +233,16 @@
 .dz-zg-item + .dz-zg-item { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-soft); }
 .dz-zg-title { font-weight: 700; font-size: 16px; color: var(--text); }
 .dz-zg-text { margin: 3px 0 0; font-size: 15px; line-height: 1.45; color: var(--text-2); }
+
+/* Angehobene Schrift (1366×768, data-fs): Spalte rechts enger gesetzt, damit „Zeitgeist“ unter den
+   drei festen Widgets noch Inhalt zeigt (vorher nur der Kopf); Epochen-Zeile entfällt, weitere
+   Punkte per Bildlauf in der Box. */
+[data-fs] .dz-right { gap: 12px; }
+[data-fs] .dz-right > .dz-w { padding-bottom: 6px; }
+[data-fs] .dz-right .dz-wh { margin-bottom: 2px; }
+[data-fs] .dz-right .dz-nm { padding-bottom: 4px; }
+[data-fs] .dz-right .dz-st { padding: 1px 0; }
+[data-fs] .dz-right .dz-bp { padding: 2px 0; }
+[data-fs] .dz-right .dz-best-scorer { padding-top: 3px; }
+[data-fs] .dz-zg-era { display: none; }
+[data-fs] .dz-right > .dz-zg { min-height: 0; }

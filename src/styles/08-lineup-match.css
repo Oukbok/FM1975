@@ -353,3 +353,27 @@
 .lu-takpop-mv { display: flex; gap: 4px; }
 .lu-takpop-foot { display: flex; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
 .lu-takpop-sp { flex: 1; }
+
+/* Angehobene Schrift (1366×768, data-fs): Box „Taktik“ zeigt alles ohne Bildlauf – Kennzahlen in
+   zwei Spalten (Beschriftung + Wert, Balken darunter), Anweisungen und Abstände enger. */
+[data-fs] .lu-right { gap: 14px; }
+[data-fs] .lu-desc { margin: 4px 0 2px; }
+[data-fs] .lu-instr .dkv { padding: 3px 2px; }
+[data-fs] .lu-meters { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; row-gap: 4px; margin: 6px 0 0; }
+[data-fs] .lu-meters .dmeter { grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: 'l v' 't t'; row-gap: 3px; column-gap: 8px; padding: 2px; }
+[data-fs] .lu-meters .dmeter-lbl { grid-area: l; white-space: nowrap; }
+[data-fs] .lu-meters .dmeter-val { grid-area: v; }
+[data-fs] .lu-meters .dmeter-track { grid-area: t; height: 6px; }
+/* System & Aufstellung: Formation und Knöpfe in einer Zeile; Taktik so hoch wie ihr Inhalt,
+   Kapitän & Standards bekommt den Rest (Reihenfolgen etwas flacher). */
+[data-fs] .lu-opts { display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: 8px; row-gap: 8px; }
+[data-fs] .lu-opt-row { grid-template-columns: repeat(3, max-content); }
+[data-fs] .lu-opts .lu-check { grid-column: 1 / -1; }
+[data-fs] .lu-right > .dbox:nth-child(2) { flex: 0 0 auto; }
+[data-fs] .lu-takers { row-gap: 4px; }
+[data-fs] .lu-taker { gap: 1px; }
+[data-fs] .lu-taker-box { height: 34px; }
+[data-fs] .lu-right .lu-mlabel { margin: 6px 0 4px; }
+/* Positionsetikett in Kaderliste mit Lesegrenze (17,6 px): Spalte etwas breiter, weniger Innenabstand. */
+[data-fs] .lu-table th.lu-h-pos { width: 64px; }
+[data-fs] .lu-table td.lu-c-pos { padding-left: 5px; padding-right: 5px; }

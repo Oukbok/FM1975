@@ -38,7 +38,7 @@ export function GroupTables({ groups, club, zones, highlightId, wide, extraAdvan
         {groups.map((g) => (
           <div key={g.name} className="gt-group">
             <div className="gt-head">
-              <span>{wide ? g.name : `Gruppe ${g.name}`}</span><span>Sp</span>
+              <span>{wide || /^gruppe\b/i.test(g.name) ? g.name : `Gruppe ${g.name}`}</span><span>Sp</span>
               {wide && <><span>S</span><span>U</span><span>N</span></>}
               <span>Tore</span>{wide && <span>Diff</span>}<span>Pkt</span>
             </div>

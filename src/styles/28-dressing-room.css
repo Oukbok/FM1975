@@ -78,6 +78,8 @@
 .kb-td-name { max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kb-table tr.kb-sel td { background: var(--accent-soft); }
 .kb-table tr.kb-sel .kb-td-name { color: var(--accent); }
+/* Außenseiter: Symbol mit Tooltip (Gründe) statt Text hinter dem Namen – der Name bleibt ungekürzt. */
+.kb-why { display: inline-flex; vertical-align: -2px; margin-left: 6px; color: var(--warn); cursor: help; }
 .kb-mini { display: inline-block; width: 44px; height: 5px; margin-right: 8px; border-radius: 2px; background: var(--bar-track); vertical-align: middle; overflow: hidden; }
 .kb-mini i { display: block; height: 100%; background: var(--bar-fill); }
 

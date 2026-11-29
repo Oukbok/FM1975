@@ -20,6 +20,10 @@ const MAIN = 17.6;
 /** Nicht anheben: dichte Raster mit fest berechneter Zeilenhöhe (Fähigkeiten im Spielerprofil,
  *  `--sk-lh` passt die Zeilen in die feste Box) – größer überlappen die Zeilen. */
 const NO_LIFT = /\.pp2-s(row|val)\b|\.pp-attr-lbl\b/;
+/** Ganz auf die Lesegrenze statt +4 px: Regeln, die Positionsetiketten treffen (`.pos-badge`, auch
+ *  kompakt und an besonderen Stellen) – sie tragen Information und standen sonst bei ≈ 9 px
+ *  Bildschirmgröße. Breite/Höhe wachsen über `[data-fs]` mit (29-look.css, 28-dash2.css). */
+const FULL_LIFT = /\.pos-badge(\.pb-c)?\s*(,|$)/;
 
 /** Neue Größe in CSS-px: Text ab 12 px auf die Lesegrenze, kleinere Nebentexte (Etiketten,
  *  Fußnoten, Achsen) um 4 px größer, aber unter der Grenze. */
@@ -87,7 +91,7 @@ function liftValue(v) {
 }
 
 /** font-size aus einer Deklarationsliste (auch aus der Kurzform `font:`). */
-function fontSizes(body) {
+function fontSizes(body, full = false) {
   const out = [];
   for (const d of body.split(';')) {
     const k = d.indexOf(':');
@@ -98,6 +102,7 @@ function fontSizes(body) {
     val = val.replace(/!important\s*$/, '').trim();
     // Schriftgrößen in eigenen Variablen (--rl-fs, --btn-font, --font-size-base …)
     if (/^--[\w-]*(-fs|font-size|-font)$/.test(prop) && /^\d+(\.\d+)?px$/.test(val)) out.push(`${prop}: ${liftValue(val)}${imp}`);
+    else if (prop === 'font-size' && full && /^\d+(\.\d+)?px$/.test(val)) out.push(`font-size: ${Math.max(MAIN, parseFloat(val))}px${imp}`);
     else if (prop === 'font-size') out.push(`font-size: ${/^\d+(\.\d+)?px$/.test(val) ? liftValue(val) : val}${imp}`);
     else if (prop === 'font') {
       const m = val.match(/(?:^|\s)(\d+(?:\.\d+)?px)(?:\/[^\s]+)?\s/);
@@ -117,7 +122,7 @@ function walk(css, indent = '') {
       }
       continue; // @keyframes, @font-face, @property …
     }
-    const decl = fontSizes(body);
+    const decl = fontSizes(body, FULL_LIFT.test(prelude.trim()));
     // Regeln mit [data-fs] (33-compact.css) gelten schon nur für angehobene Schrift – nicht spiegeln.
     if (!decl.length || !prelude || prelude.includes('[data-fs') || NO_LIFT.test(prelude)) continue;
     out += `${indent}${mirrorSelector(prelude).split('\n').join('\n' + indent)} { ${decl.join('; ')}; }\n`;

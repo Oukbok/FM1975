@@ -101,6 +101,12 @@
   min-height: 38px; padding: 6px 10px; font-size: 16px; border-bottom: 1px solid var(--border-soft);
 }
 .cmp-statlist .cmp-stat.club, .cmp-statbox .cmp-stat.club { grid-template-columns: 30px minmax(0, 1fr) 40px; }
+/* Spieler-Listen: Spalten Name | Verein über alle Zeilen ausgerichtet (subgrid) und nach Inhalt
+   verteilt – erst bekommen beide gleich viel, was eine nicht braucht, geht an die andere. Vorher
+   1,25 : 1 fest, Vereine wie „FC Wolfsburg-Süd“ endeten mit „…“, obwohl die Namen Platz übrig hatten. */
+.cmp-statlist:has(> .cmp-stat:not(.club)) { display: grid; grid-template-columns: 30px minmax(0, max-content) minmax(0, max-content) minmax(34px, 1fr); column-gap: 10px; }
+.cmp-statlist > .cmp-stat:not(.club) { grid-column: 1 / -1; grid-template-columns: subgrid; }
+.cmp-statlist > .cmp-stat:not(.club) > .cmp-val { justify-self: end; }
 .cmp-statlist .cmp-stat:last-child { border-bottom: none; }
 .cmp-stat .cmp-rank { color: var(--text-3); font-weight: 700; text-align: left; }
 .cmp-stat .cmp-pname { color: var(--text); }

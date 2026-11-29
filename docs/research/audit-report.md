@@ -125,6 +125,27 @@ Offen aus diesem Durchgang:
 - Zentrale bei 1366: Box „Zeitgeist“ zeigt nur den Kopf (Spalte rechts zu kurz); Aufstellung › Taktik-Box: letzte Zeile „Ø Stärke“ halb sichtbar (Box scrollt).
 - Schrift < 11 px bei 1366 (Positionsetiketten 14,5 px × 0,63 ≈ 9 px) und „Text mit … gekürzt“ in Statistiken/Presse/Jugendwettbewerben unverändert; waagerechter Bildlauf nur in Pokalbäumen (gewollt).
 
+## Durchgang Darstellungsfehler, Teil 2 (29.11.2026)
+
+Die offenen Punkte aus Teil 1, geprüft bei 1366×768 (angehobene Schrift) und 1920×1080 mit den lokal eingebundenen Schriften. Check `SAVES=liga1-2025 VIEWS=1920x1080,1366x768 POPUPS=0 node tests/audit.mjs` vorher (`DIST=` Stand 977e6b1) / nachher: schwer 0 → 0, „Text mit … gekürzt“ 1366: 525 → 335, 1920: 161 → 105, Positionsetiketten unter 11 px: 88 Nennungen → 0, keine neue Fundart. Screenshots vorher/nachher unter `test-output/darstellung2/`.
+
+| Bereich | Fund | Stand |
+|---|---|---|
+| Kader › Kabine › Spieler | Zusatz hinter dem Namen kürzte ihn („Vidmar · auf der Transferli…“) | behoben: Warnsymbol mit Tooltip „Außen vor: …“ (alle Gründe) hinter dem ungekürzten Namen (`DressingRoomView.tsx`, `.kb-why`) |
+| Zentrale (1366) | Box „Zeitgeist“ zeigte nur den Kopf | behoben: rechte Spalte enger gesetzt (Abstände, Zeilen), Epochen-Zeile entfällt bei angehobener Schrift – erster Punkt ganz sichtbar, weitere per Bildlauf in der Box (`28-dash2.css`) |
+| Aufstellung (1366) | Box „Taktik“ scrollte, „Ø Stärke“ halb sichtbar; „Kapitän & Standards“ scrollte ebenfalls | behoben: Kennzahlen zweispaltig (Beschriftung + Wert, Balken darunter), Formation + Knöpfe in einer Zeile, Taktik so hoch wie ihr Inhalt – alle drei Boxen ohne Bildlauf (`08-lineup-match.css`) |
+| Positionsetiketten (1366) | 11,5 bzw. 10,5 CSS-px → ≈ 9 px auf dem Bildschirm | behoben: Regeln für `.pos-badge` werden auf die Lesegrenze 17,6 CSS-px = 11 px gehoben (`scripts/compact-fonts.mjs` `FULL_LIFT`), Etikett 24/22 px hoch; Breiten „2 Etiketten + +“ unverändert passend, Spalte der Kaderliste in der Aufstellung 64 px |
+| Presse › Ergebnisse | Vereinsnamen fast alle gekürzt („Münche…“), Wappen gequetscht („BKÖ“) | behoben bis auf die längsten bei 1366 (Mönchengladbach, Berlin Köpenick, Hamburg Braun – Tooltip): Ergebnisspalte 352 bzw. 345 px, Ergebnis-Spalte schmaler, Wappen nie gequetscht, bei 1366 16 px; Zahl der Artikel je Ausgabe unverändert (`28-press.css`) |
+| Bestenlisten (Statistiken, Jugendwettbewerbe) | Spalte Verein fest schmaler als Name („FC Wolfsburg-…“, „Mönchenglad…“) | behoben: Name/Verein über alle Zeilen ausgerichtet (subgrid) und nach Inhalt verteilt; bei 1366 bleiben einzelne sehr lange Namen gekürzt (`28-rows.css`) |
+| Statistiken › International › Ligaphase (1366) | 36er-Tabelle in zwei Hälften: Vereine nur als „N…“, „L…“ | behoben: bei angehobener Schrift eine Spalte über die ganze Breite, Box scrollt senkrecht (`28-euro2.css`) |
+| Jugendwettbewerbe › Gruppen | Kopf „Gruppe Gruppe A“ | behoben (`GroupTables.tsx`) |
+
+Offen aus diesem Durchgang:
+- Pokalbäume (`RoundsBracket`) bei 1366: Knoten 150–190 px, lange Vereinsnamen mit „…“ (Tooltip, Reiter „Runden“ zeigt sie ganz) – breitere Knoten würden waagerechten Bildlauf schon bei vier Runden erzwingen.
+- Kopf-Auswahlfelder der Wettbewerbsseiten bei 1366 („Deutsch…“, „Nachwuchsliga U17 …“) gekürzt.
+- Meldung „1. Liga“/„Landespokal“/„Welt“ als gekürzter Boxtitel ist ein Fehlalarm des Checks (vergrößerte Klickfläche `.itip::after` zählt zur Breite).
+- Presse bei 1366: auf der linken Seite bleiben unter dem Aufmacher zwei leere Spalten, weil die Kürzung dort alle Artikel herausnimmt (schon vor diesem Durchgang).
+
 ## Sichtprüfung (S-Punkte, Stichproben aus den Screenshots)
 
 Durchgesehen: alle Seiten im Stand „Deutschland 2025 · 1. Liga“ bei 1920×1080 und 1280×800, dazu Stichproben aus dem neuen Spiel 1975, DDR 1980 und den Fenstern (Spielerprofil, Vereinsprofil, Länderprofil, Infokarte, Verhandlungstisch, Chronik).

@@ -67,6 +67,10 @@ tr.me:hover { background: rgba(var(--ink-rgb), 0.06); }
 td.ctr > .posb { justify-content: flex-start; }
 /* Angehobene Schrift (1366×768, data-fs): Etiketten werden breiter – feste Breite für „2 + +“
    mitwachsen lassen, sonst schneidet die Zelle das „+“ ab. */
+/* Etikett selbst: Schrift auf der Lesegrenze (17,6 CSS-px = 11 px, scripts/compact-fonts.mjs FULL_LIFT),
+   Höhe/Innenabstand passend, Sperrung kleiner. */
+[data-fs] .pos-badge { height: 24px; min-width: 34px; padding: 0 4px; letter-spacing: 0.3px; line-height: 22px; }
+[data-fs] .pos-badge.pb-c { height: 22px; min-width: 32px; padding: 0 3px; letter-spacing: 0.2px; line-height: 20px; }
 [data-fs] .posb { width: 100px; }
 [data-fs] .posb.posb-c { width: 88px; }
 [data-fs] .posb.posb-1 { width: auto; }

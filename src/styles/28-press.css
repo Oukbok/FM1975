@@ -21,9 +21,13 @@
 }
 .np-mast { grid-column: 2 / 5; grid-row: 2; }
 .np-left { grid-column: 2; grid-row: 3; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-.np-right { grid-column: 4; grid-row: 3; min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 0 18px; padding-top: 12px; }
+.np-right { grid-column: 4; grid-row: 3; min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 352px); gap: 0 18px; padding-top: 12px; }
 .np-right > .np-col { padding: 0 0 0 0; border-left: 0; overflow: hidden; }
 .np-right > .np-side { min-height: 0; overflow: hidden; }
+/* Angehobene Schrift (1366×768): Ergebnisspalte breiter, damit Vereinsnamen („Mönchengladbach“) ganz passen. */
+[data-fs] .np-right { grid-template-columns: minmax(0, 1fr) minmax(0, 345px); }
+[data-fs] .np-res-team { gap: 3px; }
+[data-fs] .np-res .np-crest svg, [data-fs] .np-res .np-crest img { width: 16px !important; height: auto !important; }
 .np-briefs { grid-column: 2 / 5; grid-row: 4; overflow: hidden; max-height: 150px; }
 
 /* ---------------------------------------------------------------- Kopf */
@@ -116,15 +120,16 @@
 .np-brief.own b::before { content: ''; display: inline-block; width: 3px; height: 11px; background: var(--accent); margin-right: 6px; border-radius: 1px; }
 
 /* ---------------------------------------------------------------- Seitenspalte */
-.np-res { display: grid; grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr); align-items: center; gap: 6px; padding: 3px 0; font-size: 14.5px; border-bottom: 1px solid var(--border-soft); }
+.np-res { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); align-items: center; gap: 3px; padding: 3px 0; font-size: 14.5px; border-bottom: 1px solid var(--border-soft); }
 .np-res.clickable { cursor: pointer; }
 .np-res.clickable:hover .np-res-score b { color: var(--accent); }
 .np-res-team.me .np-res-name { color: var(--accent); }
-.np-res-team { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.np-res-team { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .np-res-team.h { justify-content: flex-end; }
 .np-res-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
 .np-res-team .club-link { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .np-res-team .club-link .np-res-name { overflow: visible; }
+.np-res-team .club-link.np-crest { flex: 0 0 auto; overflow: visible; } /* Wappen nie quetschen */
 .np-res-score { text-align: center; font-family: var(--font-display); font-size: 16px; color: var(--text); line-height: 1.05; }
 .np-res-date { font-family: var(--font-ui); font-size: 13px; color: var(--text-3); }
 .np-res-score small { display: block; font-family: var(--font-ui); font-size: 10.5px; color: var(--text-3); }
