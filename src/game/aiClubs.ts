@@ -20,7 +20,7 @@ import { assessSquad, GROUP_LABEL, GROUP_OF, GROUP_POS, GroupNeed, PosGroup, squ
 import { AI_RESERVE, hasTransferBan, isLeagueClub, lastRevenue, marketValueFor, marketWage } from '../engine/clubEconomy';
 import { bosmanActive } from '../engine/contractTalks';
 import { clubWageLevel, economyScale } from '../engine/economy';
-import { aiWageRoom } from '../engine/wageModel';
+import { AI_MAX_DEMAND, aiWageRoom } from '../engine/wageModel';
 import { bookTransfer, WAGE_OVERHEAD } from '../engine/finances';
 import { recordTransfer } from '../engine/history';
 import { makeMessage, pushMessage } from '../engine/messages';
@@ -265,9 +265,11 @@ function philosophyYouth(g: Game, club: Club, a: SquadAssessment, today: string,
 /**
  * Gehaltsspielraum (Wunsch Pascal: Stars verteilen sich über realistische Gehälter): Passt das
  * geforderte Wochengehalt in den Gehaltsrahmen der Saison? Ein Geldpolster über 30 % des Umsatzes
- * zählt verteilt auf zwei Jahre mit. Ohne Rahmen (vor dem ersten KI-Haushalt) immer ja.
+ * zählt verteilt auf zwei Jahre mit. Ohne Rahmen (vor dem ersten KI-Haushalt) immer ja. Mit `p`: Mehr als
+ * `AI_MAX_DEMAND` × Marktgehalt (× Liga-Niveau) zahlt die KI nicht (überzogene Forderungen eines Stars).
  */
-export function aiCanPay(g: Game, club: Club, wage: number, year: number, leaving = 0): boolean {
+export function aiCanPay(g: Game, club: Club, wage: number, year: number, leaving = 0, p?: Player): boolean {
+  if (p && wage > marketWage(p, year) * clubWageLevel(club, year) * AI_MAX_DEMAND) return false;
   const rev = lastRevenue(club, year);
   const cash = Math.max(0, club.finances.balance - 0.3 * rev) / economyScale(year) / 104 / WAGE_OVERHEAD;
   return wage <= aiWageRoom(club, g.players, cash, leaving);
@@ -319,7 +321,7 @@ function buyDomestic(ctx: RoundCtx, buyer: Club, a: SquadAssessment, need: Group
     const fee = r5k(clamp((floor + Math.min(pos.asking, maxPay)) / 2, floor, maxPay));
     // Spieler: will er? (Persönlichkeit, Vereinsgröße, Stammplatz, Heimat, Rivalität – game/playerWishesGame.ts)
     const join = willJoin(g, p, buyer, rng);
-    if (!join.ok || !aiCanPay(g, buyer, join.wishes.demand.min, year)) continue;
+    if (!join.ok || !aiCanPay(g, buyer, join.wishes.demand.min, year, 0, p)) continue;
     const name = p.fullName;
     transferPlayer(g, p, seller, buyer, fee, today);
     p.contract.weeklyWage = Math.round(join.wishes.demand.min);

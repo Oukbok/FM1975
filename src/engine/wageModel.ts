@@ -115,6 +115,9 @@ export const AI_WAGE_HEADROOM = 0.06;
 /** Stars (Marktgehalt ≥ 2,5 × Kader-Median) bekommen mindestens diesen Anteil ihres Marktgehalts. */
 export const STAR_FLOOR = 0.8;
 
+/** Mehr als dieses Vielfache des Marktgehalts (× Liga-Niveau) zahlt die KI einem Zugang nicht. */
+export const AI_MAX_DEMAND = 1.6;
+
 /** Höchstgehalt eines Stars als Vielfaches seines Marktgehalts (auch beim reichsten Verein). */
 export const STAR_CAP = 1.25;
 

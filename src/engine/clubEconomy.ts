@@ -404,7 +404,8 @@ export function runAiEconomy(ctx: AiEconomyContext): string[] {
       // Verschuldete Vereine kürzen schneller (Gehaltsverzicht, Abgänge, günstige Verlängerungen).
       // Liegt die Gehaltsquote schon über dem Umsatz-Rahmen (z. B. nach einem Abstieg), wird schneller gekürzt.
       const over = (c.finances.seasonHistory?.slice(-1)[0]?.wageRatio ?? 0) > 0.85;
-      const speed = (c.finances.balance < 0 || over) && target < p.contract.weeklyWage ? 0.8 : target > p.contract.weeklyWage ? 0.7 : 0.5;
+      // Weit über dem Ziel (z. B. Wechsel-Aufschlag eines Stars über der Obergrenze): ebenfalls schneller zurück.
+      const speed = (c.finances.balance < 0 || over || p.contract.weeklyWage > 1.2 * target) && target < p.contract.weeklyWage ? 0.8 : target > p.contract.weeklyWage ? 0.7 : 0.5;
       const next = Math.round(p.contract.weeklyWage + (target - p.contract.weeklyWage) * speed);
       p.contract.weeklyWage = Math.max(minWage, next);
     }
