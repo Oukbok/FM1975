@@ -21,7 +21,7 @@ import { economyScale, yearOf } from '../engine/economy';
 import { book } from '../engine/finances';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { personaOf } from '../engine/persona';
-import { agentShare, hasAgent, promiseWeights } from '../engine/playerWishes';
+import { agentShare, hasAgent, promiseWeights, signingWeeks } from '../engine/playerWishes';
 import { hash01, PROMISES, PromiseType } from '../engine/transferMarket';
 import { Player } from '../types';
 import { fmtPrice, fmtWage } from '../ui/format';
@@ -66,6 +66,9 @@ export interface NegState {
 /** Promise-Typen, die bei einer Verlängerung Sinn ergeben. */
 export const RENEW_PROMISES: PromiseType[] = ['stammplatz', 'wunschposition', 'kapitaen', 'entwicklung', 'titel', 'europa', 'stars', 'freigabe', 'keinRivale'];
 
+/** Gehaltsfaktor je Bleibewunsch bei einer Verlängerung. */
+export const RENEW_MOOD_FACTOR = { gern: 0.9, offen: 1, zögerlich: 1.12, ablehnend: 1.18 } as const;
+
 export function agentLabel(year: number): string {
   return year < 1985 ? 'sein Anwalt' : year < 1994 ? 'sein Manager' : 'sein Berater';
 }
@@ -82,9 +85,11 @@ export function renewCtx(g: Game, p: Player): { ctx: NegCtx; legacy: ReturnType<
   const h = hash01(`${p.id}|neg|ask|${g.season}`);
   const fair = legacy.wage;
   const bosmanSoon = year >= 1996 && monthsLeft(today, p.contract.expiryDate) <= 12;
-  const weeks = bosmanSoon ? 6 + pe.geld / 8 : year >= 1996 ? pe.geld / 14 : pe.geld / 28;
+  // Handgeld je Epoche (engine/playerWishes.ts `signingWeeks`): kurz vor einem ablösefreien Abgang deutlich mehr.
+  const weeks = signingWeeks(year, bosmanSoon ? 'renewLate' : 'renew', pe.geld);
   const r = calcAgeRank(g, p, club);
-  const moodFactor = { gern: 0.96, offen: 1, zögerlich: 1.05, ablehnend: 1.1 }[legacy.mood];
+  // Bleibewunsch (Wunsch Pascal, wie der Wechselwunsch beim Transfer): Wer gern bleibt, nimmt spürbar weniger, wer zögert, lässt sich bitten.
+  const moodFactor = RENEW_MOOD_FACTOR[legacy.mood];
   const allW = promiseWeights(p, { depthRank: r.depthRank, buyerRep: club.reputation, foreignMove: false, rivals: true });
   // Stammplatz steckt jetzt in der Rolle im Kader (engine/squadRoles.ts) – nicht doppelt als Zusage.
   const stammW = allW.find(([t]) => t === 'stammplatz')?.[1] ?? 0;
@@ -98,6 +103,7 @@ export function renewCtx(g: Game, p: Player): { ctx: NegCtx; legacy: ReturnType<
     starter: r.starter, keeperOrDef: r.keeperOrDef, attacker: r.attacker,
     moodFactor, startPatience: startPatience(legacy.mood, agent), seed: `${p.id}|${g.season}`,
     role: roleDemandFor(g, p, club, stammW),
+    curWage: p.contract.weeklyWage,
   };
   return { ctx, legacy };
 }
@@ -164,6 +170,12 @@ export function openRenewal(g: Game, pid: string): NegState | string {
   talks.neg = st;
   p!.contract.talks = talks;
   return st;
+}
+
+/** Satz, wenn das Grundgehalt unter seiner Untergrenze liegt (Paket allein reicht nicht). */
+export function floorLine(p: Player, floor: number, agent: boolean, year: number): string {
+  const who = agent ? `${agentLabel(year).replace('sein ', 'Sein ')}: „Unter ${fmtWage(floor)} Grundgehalt unterschreibt ${p.lastName} nicht` : `${p.lastName}: „Unter ${fmtWage(floor)} Grundgehalt unterschreibe ich nicht`;
+  return `${who} – Handgeld und Prämien sind schön, aber das Festgehalt muss stimmen.“`;
 }
 
 export interface NegResult { ok: boolean; done: boolean; text: string; refused?: boolean }
@@ -256,7 +268,8 @@ export function submitRenewal(g: Game, pid: string, raw: ContractTerms, locks: C
     return { ok: false, done: true, text: `${p.lastName} bricht die Gespräche ab (bis ${until}).` };
   }
   moraleJolt(g, p, ans.kind === 'far' ? -2 : -1, 'Vertragsangebot abgelehnt', today);
-  if (ans.focus) {
+  if (ans.belowFloor) pushLog(st, { d: today, who: voice, text: floorLine(p, d.floor, ctx.agent, year0(g)) });
+  else if (ans.focus) {
     const f = lineOf(g, p, `focus_${ans.focus}`, seed + 'f', { years: yearsText(d), focus: CLAUSE_BY_KEY[ans.focus].label }, ctx.agent && ans.focus === 'agent');
     if (f) pushLog(st, { d: today, who: ans.focus === 'agent' ? 'berater' : 'spieler', text: f });
   }

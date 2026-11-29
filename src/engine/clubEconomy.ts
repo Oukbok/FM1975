@@ -17,7 +17,7 @@
 import { capBase, cappedMarketValue, frenzy, softCap } from './transferMarket';
 import { Club, ClubFinances, Player, SeasonFinanceRecord } from '../types';
 import { attendanceDemand, clubTier, clubWageLevel, economyScale, tierScale } from './economy';
-import { aiWageRoom, allocateAiWages, marketWage, wageBill } from './wageModel';
+import { aiWageRoom, allocateAiWages, marketWage, starCapFor, wageBill } from './wageModel';
 import { applyFacilityEffects, facilityUpkeep } from './infrastructure';
 import { createPlayer } from './playerFactory';
 import { refreshOverall } from './development';
@@ -401,7 +401,8 @@ export function runAiEconomy(ctx: AiEconomyContext): string[] {
     // Stars bekommen mindestens 80 % ihres Marktgehalts, ein kleiner Teil des Rahmens bleibt für Zugänge frei.
     c.finances.aiWageFrame = Math.round(budgetWeekly);
     const level = clubWageLevel(c, ctx.year);
-    const targets = allocateAiWages(squad, (p) => marketWage(p, ctx.year), budgetWeekly, level, wageCapFactor(ctx.year));
+    // Star-Obergrenze nach Vereinskraft (engine/wageModel.ts `starCapFor`): große Vereine zahlen Stars bis 1,6 × Markt.
+    const targets = allocateAiWages(squad, (p) => marketWage(p, ctx.year), budgetWeekly, level, wageCapFactor(ctx.year), starCapFor(c.reputation ?? 60));
     // Untergrenze (Amateurvertrag) auf dem Gehaltsniveau der Liga.
     const minWage = Math.max(5, Math.round(80 * level));
     for (const p of squad) {

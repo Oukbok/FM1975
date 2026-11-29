@@ -119,6 +119,8 @@ export interface NegCtx {
   role?: RoleDemand;
   /** Wahl Jugend-/Profivertrag (nur junge Spieler beim Transfer). */
   youth?: YouthOption;
+  /** Bisheriges Wochengehalt (nur Verlängerung): Unter-31-Jährige nehmen beim Grundgehalt keine Kürzung hin. */
+  curWage?: number;
 }
 
 /** Persönliche Bewertungsfaktoren (verdeckt). */
@@ -141,6 +143,21 @@ export interface NegDemand {
   range: [number, number];
   ideal: number;
   k: Valuation;
+  /**
+   * Untergrenze des Grundgehalts (Profivertrag-Gegenwert, Woche): Darunter unterschreibt er nicht, egal wie viel
+   * Handgeld/Prämien dazukommen – siehe `wageFloorShare`.
+   */
+  floor: number;
+}
+
+/**
+ * Anteil des fairen Gehalts, den das Grundgehalt mindestens ausmachen muss (Wunsch Pascal: sinnvolle Untergrenze
+ * in Gegenangeboten). Richtwert: Bei Profis macht das Festgehalt meist 70–85 % des Einkommens aus, Prämien und
+ * Handgeld den Rest (docs/research/gehaelter.md) – mehr als ein Viertel seines Gehalts tauscht kaum ein
+ * Spieler gegen Einmalzahlungen oder unsichere Prämien. Geldgierige und Ältere (Sicherheit) bestehen auf mehr.
+ */
+export function wageFloorShare(geld: number, age: number): number {
+  return clamp(0.7 + geld / 500 + (age >= 30 ? 0.05 : 0), 0.7, 0.9);
 }
 
 // -----------------------------------------------------------------------------
@@ -181,6 +198,15 @@ function kindPoints(t: ContractTerms, ctx: NegCtx, ehrgeiz: number): number {
   return 0;
 }
 
+/**
+ * Prämien-Forderung je Epoche (Vielfaches der Grundrechnung): In den 1970ern/80ern machten Auflauf-, Punkt- und
+ * Meisterprämien einen großen Teil des Einkommens aus (Grundgehalt + 15–30 %), danach etwas weniger, seit den
+ * 2000ern wieder viele Leistungsklauseln (docs/research/gehaelter.md).
+ */
+export function bonusEra(year: number): number {
+  return year < 1985 ? 1.5 : year < 1996 ? 1.3 : 1.2;
+}
+
 export function buildDemand(p: Player, ctx: NegCtx): NegDemand {
   const pe = personaOf(p);
   const h = (s: string) => hash01(`${p.id}|neg|${s}`);
@@ -206,6 +232,7 @@ export function buildDemand(p: Player, ctx: NegCtx): NegDemand {
   const clauseAsk = wantsClause ? Math.round(ctx.marketValue * (2.6 - k.free * 0.35) / 5000) * 5000 : 0;
 
   const youthWant = ctx.youth && ctx.youth.want === 'youth';
+  const be = bonusEra(ctx.year);
   const fair: ContractTerms = {
     ...EMPTY_TERMS,
     wage: r10(fw * ctx.moodFactor), years: ideal, signing: r100(ctx.fairSigning),
@@ -220,11 +247,11 @@ export function buildDemand(p: Player, ctx: NegCtx): NegDemand {
     ...fair,
     wage: r10(Math.max(ctx.askWage, fair.wage)),
     signing: r100(ctx.fairSigning * (ctx.agent ? 1.5 : 1.3)),
-    appearance: has('appearance') && (ctx.starter || k.bonus >= 0.8) ? r10(fw * (0.04 + 0.06 * k.bonus)) : 0,
-    goal: has('goal') && ctx.attacker ? r10(fw * 0.25 * k.bonus) : 0,
-    cleanSheet: has('cleanSheet') ? r10(fw * 0.12 * k.bonus) : 0,
-    title: has('title') && ctx.pTitle >= 0.05 ? r100(fw * 4) : 0,
-    stay: has('stay') && ctx.pRelegation >= 0.08 ? r100(fw * 3) : 0,
+    appearance: has('appearance') && (ctx.starter || k.bonus >= 0.8) ? r10(fw * (0.04 + 0.06 * k.bonus) * be) : 0,
+    goal: has('goal') && ctx.attacker ? r10(fw * 0.25 * k.bonus * be) : 0,
+    cleanSheet: has('cleanSheet') ? r10(fw * 0.12 * k.bonus * be) : 0,
+    title: has('title') && ctx.pTitle >= 0.05 ? r100(fw * 4 * be) : 0,
+    stay: has('stay') && ctx.pRelegation >= 0.08 ? r100(fw * 3 * be) : 0,
     raise: has('raise') && k.raise >= 0.9 ? 0.05 : 0,
     option: has('option') && k.free >= 1.5 && ctx.year >= OPTION_PLAYER_FROM ? 'player' : 'none',
     loyalty: has('loyalty') && pe.loyalitaet >= 60 && ideal >= 3 ? r100(fw * 8) : 0,
@@ -254,7 +281,12 @@ export function buildDemand(p: Player, ctx: NegCtx): NegDemand {
     agent: ctx.agent ? 3 : 0, loyalty: pe.loyalitaet >= 65 ? 2 : 1, success: pe.ehrgeiz >= 65 ? 2 : 1,
     role: ctx.role ? Math.max(1, ctx.role.w) : 0, kind: ctx.youth ? (ctx.youth.want === 'either' ? 1 : 3) : 0,
   } as Record<ClauseKey, number>;
-  const d: NegDemand = { ask, fair, reservation: 0, weights, keys, range, ideal, k };
+  // Untergrenze Grundgehalt (Profi-Gegenwert): Anteil des fairen Gehalts; bei einer Verlängerung keine Kürzung
+  // unter das bisherige Gehalt (ab 31: höchstens 20 % weniger), aber nie über dem fairen Gehalt.
+  const fairPro = fair.wage * kindFactor(fair, ctx);
+  let floor = fairPro * wageFloorShare(pe.geld, p.age);
+  if (ctx.mode === 'renew' && ctx.curWage) floor = Math.max(floor, Math.min(fairPro, ctx.curWage * (p.age >= 31 ? 0.8 : 1)));
+  const d: NegDemand = { ask, fair, reservation: 0, weights, keys, range, ideal, k, floor: r10(floor) };
   d.reservation = packageValue(fair, d, ctx);
   return d;
 }
@@ -350,6 +382,13 @@ export interface NegAnswer {
   /** Größter Mangel (für den Hinweis). */
   focus?: ClauseKey;
   counter?: ContractTerms;
+  /** Abgelehnt, weil das Grundgehalt unter seiner Untergrenze liegt (`NegDemand.floor`). */
+  belowFloor?: boolean;
+}
+
+/** Liegt das Grundgehalt (Profivertrag-Gegenwert) unter seiner Untergrenze? */
+export function belowWageFloor(t: ContractTerms, d: NegDemand, ctx: NegCtx): boolean {
+  return t.wage * kindFactor(t, ctx) < d.floor - 0.5;
 }
 
 /**
@@ -361,13 +400,15 @@ export function answer(t: ContractTerms, d: NegDemand, ctx: NegCtx, cur: Contrac
   const val = packageValue(t, d, ctx);
   const jitter = (hash01(`${ctx.seed}|${round}|${Math.round(t.wage)}|${t.years}`) - 0.5) * 0.03;
   const ratio = val / Math.max(1, need);
-  if (ratio >= 1 + jitter) return { kind: 'accept', accepted: true, ratio, patienceLoss: 0 };
+  const low = belowWageFloor(t, d, ctx);
+  if (ratio >= 1 + jitter && !low) return { kind: 'accept', accepted: true, ratio, patienceLoss: 0 };
+  // Paket reicht, aber das Grundgehalt nicht: höchstens „knapp daneben“, Hinweis aufs Grundgehalt.
   const kind: AnswerKind = ratio < 0.75 ? 'insult' : ratio < 0.88 ? 'far' : ratio < 0.97 ? 'gap' : 'close';
   // Wer Punkte für unverhandelbar erklärt, strapaziert die Geduld zusätzlich (je Punkt 2, höchstens 6).
   const patienceLoss = (kind === 'insult' ? 40 : kind === 'far' ? 22 : kind === 'gap' ? 12 : 6) + Math.min(6, locks.length * 2);
   const c = contributions(t, d, ctx);
-  const focus = (Object.entries(c) as [ClauseKey, number][]).filter(([, v]) => v < 0).sort((a, b) => a[1] - b[1])[0]?.[0];
-  return { kind, accepted: false, ratio, patienceLoss, focus, counter: counterOffer(t, cur, d, ctx, need, round, locks) };
+  const focus = low ? 'wage' : (Object.entries(c) as [ClauseKey, number][]).filter(([, v]) => v < 0).sort((a, b) => a[1] - b[1])[0]?.[0];
+  return { kind, accepted: false, ratio, patienceLoss, focus, counter: counterOffer(t, cur, d, ctx, need, round, locks), ...(low ? { belowFloor: true } : {}) };
 }
 
 const MONEY: (keyof ContractTerms)[] = ['signing', 'appearance', 'goal', 'cleanSheet', 'title', 'stay', 'loyalty', 'agent'];
@@ -434,6 +475,8 @@ export function counterOffer(o: ContractTerms, cur: ContractTerms, d: NegDemand,
     if (rest > 0) c.wage += rest / wageSlope(c, d, ctx);
   } else if (val < target) c.wage += (target - val) / slope;
   else if (val > target * 1.04) c.wage = Math.max((o.kind ?? 'pro') === (c.kind ?? 'pro') ? o.wage : 0, c.wage - (val - target * 1.03) / slope);
+  // Untergrenze: Unter sein Mindest-Grundgehalt geht er auch im Gegenangebot nie (auch nicht bei festgelegtem Gehalt).
+  c.wage = Math.max(c.wage, d.floor / kindFactor(c, ctx));
   c.wage = Math.ceil(c.wage / 10) * 10;
   for (const key of MONEY) (c as unknown as Record<string, number>)[key] = r100((c as unknown as Record<string, number>)[key]);
   for (const key of PCT) (c as unknown as Record<string, number>)[key] = Math.round((c as unknown as Record<string, number>)[key] * 100) / 100;

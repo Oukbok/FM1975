@@ -14,6 +14,7 @@
 // Ende des Sommerfensters. Der eigene Verein wird nie angefasst (nur in der
 // Simulation ohne Oberfläche, `simAutoManage`).
 // =============================================================================
+import { bookAiSigning } from './signingFees';
 import { ddrBorderClosed, isDdrClub } from './ddrHome';
 import { Club, Player } from '../types';
 import { assessSquad, GROUP_LABEL, GROUP_OF, GROUP_POS, GroupNeed, PosGroup, squadLevel11, SquadAssessment, targetStrength } from '../engine/aiManager';
@@ -332,6 +333,7 @@ function buyDomestic(ctx: RoundCtx, buyer: Club, a: SquadAssessment, need: Group
     const name = p.fullName;
     transferPlayer(g, p, seller, buyer, fee, today);
     p.contract.weeklyWage = Math.round(join.wishes.demand.min);
+    bookAiSigning(g, buyer, p, today, false, join.wishes.demand);
     ctx.busy.add(p.id);
     reportDeal(ctx, `${buyer.name} verpflichtet ${name} von ${seller.name} (${fmtPrice(fee)})`, fee, name, buyer, seller.name, need, p.id);
     return true;

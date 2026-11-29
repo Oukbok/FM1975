@@ -13,6 +13,7 @@
 // Die Spitze wird dadurch nicht breiter (es entstehen keine neuen Stars), aber
 // die Stars sammeln sich bei den großen Vereinen.
 // =============================================================================
+import { bookAiSigning } from './signingFees';
 import { GROUP_OF, POS_GROUPS, SquadAssessment } from '../engine/aiManager';
 import { hasTransferBan } from '../engine/clubEconomy';
 import { CalendarEngine } from '../engine/calendar';
@@ -84,6 +85,7 @@ function tryBuy(ctx: RoundCtx, buyer: Club, p: Player, budget: number, credit: n
     buyer.finances.transferBudget -= fee - upfront;
   }
   p.contract.weeklyWage = Math.round(join.wishes.demand.min);
+  bookAiSigning(g, buyer, p, today, false, join.wishes.demand);
   ctx.busy.add(p.id);
   reportDeal(ctx, `${buyer.name} holt Leistungsträger ${name} von ${seller.name} (${fmtPrice(fee)})`, fee, name, buyer, seller.name, GROUP_OF[p.naturalPosition], p.id);
   return true;

@@ -15,6 +15,9 @@ import {
 import { yearOf } from '../engine/economy';
 import { bosmanActive, monthsLeft } from '../engine/contractTalks';
 import { hash01, PlayerStance } from '../engine/transferMarket';
+import { moveMotivation } from '../engine/playerWishes';
+import { fmtWage } from '../ui/format';
+import { personaOf } from '../engine/persona';
 import { Player } from '../types';
 import { calcAgeRank, rivalInterest, staffAccuracy } from './contractCtx';
 import { interestBoost, termsFromOffer, transferPlayerOffer } from './transferPlayerTalk';
@@ -82,8 +85,9 @@ function renewLevers(g: Game, p: Player, ctx: NegCtx | null): Lever[] {
   if (sat >= 70) out.push({ text: 'Fühlt sich bei dir wohl', side: 1, w: 2 });
   else if (sat < 45) out.push({ text: 'Ist unzufrieden', side: -1, w: 2 });
   if (ctx) {
-    if (ctx.moodFactor < 1) out.push({ text: 'Will gern bleiben', side: 1, w: 2 });
-    else if (ctx.moodFactor > 1.02) out.push({ text: 'Lässt sich bitten', side: -1, w: 1 });
+    const pct = Math.round(Math.abs(ctx.moodFactor - 1) * 100);
+    if (ctx.moodFactor < 1) out.push({ text: `Will gern bleiben – verzichtet auf Gehalt (etwa ${pct} % unter seinem Marktwert)`, side: 1, w: 2 });
+    else if (ctx.moodFactor > 1.02) out.push({ text: `Lässt sich bitten – muss mit Geld überzeugt werden (etwa ${pct} % Aufschlag)`, side: -1, w: 2 });
     if (ctx.agent) out.push({ text: `Lässt ${agentLabel(ctx.year).replace('sein ', 'seinen ')} verhandeln`, side: -1, w: 1 });
     out.push(ctx.starter ? { text: 'Stammspieler – schwer zu ersetzen', side: -1, w: 1 } : { text: 'Kein Stammspieler', side: 1, w: 1 });
     if (ctx.trust < 45) out.push({ text: 'Deine Zusagen gelten wenig', side: -1, w: 1 });
@@ -95,6 +99,11 @@ function renewLevers(g: Game, p: Player, ctx: NegCtx | null): Lever[] {
   return out;
 }
 
+/** Untergrenze des Grundgehalts (engine/contractNegotiation.ts `wageFloorShare`): darunter hilft kein Handgeld. */
+function floorLever(d: NegDemand): Lever {
+  return { text: `Grundgehalt mindestens etwa ${fmtWage(d.floor)} – darunter gleichen Handgeld und Prämien nichts aus`, side: -1, w: 1 };
+}
+
 /** Hebel aus der Rollen-Forderung: Konkurrenz auf der Position. */
 function roleLever(ctx: NegCtx): Lever {
   const r = ctx.role!;
@@ -103,9 +112,14 @@ function roleLever(ctx: NegCtx): Lever {
 }
 
 /** Kräfteverhältnis im Spielergespräch eines Transfers: seine Gründe für und gegen deinen Verein. */
-function transferLevers(st: PlayerStance, knowledge: number, agent: boolean, year: number): Lever[] {
+function transferLevers(st: PlayerStance, knowledge: number, agent: boolean, year: number, geld: number, known: boolean): Lever[] {
   const shown = st.reasons.slice(0, knowledge >= 0.5 ? 6 : 3);
-  const out: Lever[] = shown.map((r) => ({ text: r.label.charAt(0).toUpperCase() + r.label.slice(1), side: r.sign, w: knowledge >= 0.6 ? (Math.abs(r.value) >= 8 ? 3 : Math.abs(r.value) >= 4 ? 2 : 1) : 1 }));
+  // Wechselwunsch zuerst (Wunsch Pascal: Begründung am Tisch sichtbar): wie viel er wegen seines Interesses
+  // gegenüber seinem Normalgehalt nachlässt bzw. aufschlägt (engine/playerWishes.ts `moveMotivation`).
+  const mm = moveMotivation(st.interest, geld);
+  const pct = Math.round(Math.abs(st.cut) * 100);
+  const out: Lever[] = known ? [{ text: `${mm.text}${pct >= 3 ? ` (Gehalt etwa ${pct} % ${st.cut > 0 ? 'unter' : 'über'} normal)` : ''}`, side: mm.tier === 'eager' || mm.tier === 'open' ? 1 : -1, w: mm.tier === 'open' ? 1 : 3 }] : [];
+  out.push(...shown.map((r): Lever => ({ text: r.label.charAt(0).toUpperCase() + r.label.slice(1), side: r.sign, w: knowledge >= 0.6 ? (Math.abs(r.value) >= 8 ? 3 : Math.abs(r.value) >= 4 ? 2 : 1) : 1 })));
   if (agent) out.push({ text: `Lässt ${agentLabel(year).replace('sein ', 'seinen ')} verhandeln`, side: -1, w: 1 });
   return out;
 }
@@ -137,7 +151,7 @@ export function renewView(g: Game, pid: string): NegView {
     patience: Math.max(0, st?.patience ?? 0), startPatience: st?.start ?? 100, round: st?.round ?? 0, maxRounds: MAX_ROUNDS,
     log: st?.log ?? [], agent: agentLabel(year), context: 'Vertragsverlängerung', known: true,
     ...position(s.d, s.ctx, st?.ask ?? null, st?.open0, st?.hist, st?.boost ?? 0, staffAccuracy(g), `${pid}|${st?.started ?? ''}`),
-    deal: st?.deal ?? null, endNote: st?.endNote, levers: p ? renewLevers(g, p, s.ctx) : [],
+    deal: st?.deal ?? null, endNote: st?.endNote, levers: p ? [...renewLevers(g, p, s.ctx), ...(s.d ? [floorLever(s.d)] : [])] : [],
   };
 }
 
@@ -182,7 +196,7 @@ export function transferViewOf(g: Game, talkId: string): NegView | null {
     known: t.pRound >= 1 || scoutKnowledge(g, p) >= KNOW.wishes,
     ...position(d, ctx, ask, undefined, t.pHist?.map(([o, a]) => [o, a] as [number, number]), interestBoost(st.interest), scoutKnowledge(g, p), t.id),
     deal: t.terms ? termsFromOffer(t.terms) : null, endNote: t.endNote,
-    levers: [...transferLevers(st, scoutKnowledge(g, p), ctx.agent, year), ...(ctx.role && (t.pRound >= 1 || scoutKnowledge(g, p) >= KNOW.wishes) ? [roleLever(ctx)] : [])],
+    levers: [...transferLevers(st, scoutKnowledge(g, p), ctx.agent, year, personaOf(p).geld, t.pRound >= 1 || scoutKnowledge(g, p) >= KNOW.wishes), ...(ctx.role && (t.pRound >= 1 || scoutKnowledge(g, p) >= KNOW.wishes) ? [roleLever(ctx)] : []), ...(t.pRound >= 1 || scoutKnowledge(g, p) >= KNOW.wishes ? [floorLever(d)] : [])],
   };
 }
 

@@ -20,7 +20,7 @@ import { personaOf } from '../engine/persona';
 import { hash01, PlayerOffer } from '../engine/transferMarket';
 import { wageLimitFactor } from './budgetPlan';
 import { termsSummary } from './contractClausesGame';
-import { lineOf, NegResult, sanitizeTerms, youthTerms } from './contractTalk';
+import { floorLine, lineOf, NegResult, sanitizeTerms, youthTerms } from './contractTalk';
 import { transferCtx } from './contractView';
 import { Game } from './state';
 import { refuse, say, sealPlayerTerms, sellerOf, stanceFor } from './transferTalks';
@@ -117,7 +117,8 @@ export function transferPlayerOffer(g: Game, talkId: string, raw: ContractTerms,
     const line = lineOf(g, p, 'breakoff', seed + 'b', {}, ctx.agent) || `${p.lastName} hat genug.`;
     return fail(t.pPatience <= 0 ? `${p.lastName} hat die Geduld verloren und bleibt bei ${sellerOf(g, t.sellerId)?.name ?? 'seinem Verein'}.` : `Nach ${MAX_ROUNDS} Runden ohne Einigung beendet ${p.lastName} die Gespräche.`, line);
   }
-  if (ans.focus) {
+  if (ans.belowFloor) say(t, today, voice, floorLine(p, d.floor, ctx.agent, ctx.year));
+  else if (ans.focus) {
     const years = d.range[0] === d.range[1] ? `genau ${d.range[0]} Jahr${d.range[0] > 1 ? 'e' : ''}` : `${d.range[0]} bis ${d.range[1]} Jahre`;
     const f = lineOf(g, p, `focus_${ans.focus}`, seed + 'f', { years, focus: CLAUSE_BY_KEY[ans.focus].label }, ctx.agent && ans.focus === 'agent');
     if (f) say(t, today, ans.focus === 'agent' ? 'berater' : 'spieler', f);

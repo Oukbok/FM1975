@@ -10,6 +10,7 @@
 // • Verträge, die schon in einer früheren Saison abgelaufen sind (alte
 //   Spielstände), werden einmalig still verlängert.
 // =============================================================================
+import { bookAiSigning } from './signingFees';
 import { wageLimitFactor } from './budgetPlan';
 import { marketWage } from '../engine/clubEconomy';
 import { bosmanActive, contractDemand, evaluateOffer, seasonEndYear } from '../engine/contractTalks';
@@ -194,7 +195,7 @@ export function handleContractExpiry(g: Game, today: string): void {
       // der ihn noch will, sonst unterklassig bzw. Karriereende.
       if (!mine && !stale && p.contract.aiLetGo && !p.contract.preContractClubId) {
         const dest = p.age < 34 ? freeAgentDestination(g, p, club.id, () => hashRand(pid + year + 'v')) : null;
-        if (dest) transferPlayer(g, p, club, dest, bosman ? 0 : Math.round(preBosmanFee(p) * 0.5), today);
+        if (dest) { transferPlayer(g, p, club, dest, bosman ? 0 : Math.round(preBosmanFee(p) * 0.5), today); bookAiSigning(g, dest, p, today, bosman); }
         else sellAbroad(g, p, club, 'unterklassiger Verein', 0, today);
         noteSquad(g, bosman || !dest ? 'freeLeaves' : 'paidLeaves');
         continue;
@@ -220,6 +221,7 @@ export function handleContractExpiry(g: Game, today: string): void {
         // Vor Bosman: festgeschriebene Ablöse (Vertrag 2.0) statt der üblichen Entschädigung.
         const fee = bosman ? 0 : (mine && p.contract.fixedFee != null ? p.contract.fixedFee : preBosmanFee(p));
         transferPlayer(g, p, club, buyer, fee, today);
+        bookAiSigning(g, buyer, p, today, fee === 0);
         if (!mine) noteSquad(g, fee ? 'paidLeaves' : 'freeLeaves');
         if (mine) { left.push(`${p.fullName} → ${buyer.name}${fee ? ` (Ablöse ${fmtPrice(fee)})` : ' (ablösefrei)'}`); income += fee; }
         continue;

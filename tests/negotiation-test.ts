@@ -9,6 +9,7 @@
 import { createNewGame } from '../src/game/newGame';
 import { clauseMet, clubCounter, sellerPrefs } from '../src/engine/clubNegotiation';
 import { answer, buildDemand, packageValue as playerValue } from '../src/engine/contractNegotiation';
+import { moveMotivation, signingWeeks } from '../src/engine/playerWishes';
 import { buildStaffDemand, staffAnswer, staffValue, StaffTerms } from '../src/engine/staffNegotiation';
 import { buildSponsorDemand, openTerms, sponsorAnswer, sponsorCost, SponsorTerms } from '../src/engine/sponsorNegotiation';
 import { currentNamingOffers } from '../src/game/clubBusiness';
@@ -151,6 +152,16 @@ const pickTarget = (g: Game, n = 2) => {
   const lockedOffer = { ...t.pAsk!, wage: Math.round(Math.min(d.fair.wage, t.pAsk!.wage) * 0.9 / 10) * 10 };
   const a3 = answer(lockedOffer, d, ctx, t.pAsk!, 2, interestBoost(st.interest) + 0.2, ['wage']);
   ok(!a3.accepted && !!a3.counter && (a3.counter.wage === lockedOffer.wage ? a3.counter.signing > lockedOffer.signing : a3.counter.wage > lockedOffer.wage), `Gehalt gesperrt: Gegenangebot holt den Wert woanders (Handgeld ${lockedOffer.signing} → ${a3.counter?.signing})`);
+  // Untergrenze Grundgehalt (Wunsch Pascal): viel Handgeld gleicht ein zu niedriges Festgehalt nicht aus.
+  const floorOffer = { ...d.fair, wage: Math.round(d.floor * 0.8 / 10) * 10, signing: d.fair.signing + Math.round(d.fair.wage * 400) };
+  const a4 = answer(floorOffer, d, ctx, t.pAsk!, 2, interestBoost(st.interest));
+  ok(playerValue(floorOffer, d, ctx) > d.reservation * 1.3 && !a4.accepted && !!a4.belowFloor && a4.focus === 'wage' && (a4.counter?.wage ?? 0) >= d.floor,
+    `Untergrenze: Paket ${Math.round(playerValue(floorOffer, d, ctx) / d.reservation * 100)} % der Schwelle, aber Grundgehalt ${floorOffer.wage} < ${d.floor} → abgelehnt, Gegenangebot ${a4.counter?.wage}`);
+  ok(d.floor >= d.fair.wage * 0.69 && d.floor <= d.fair.wage * 0.91, `Untergrenze ${d.floor} = ${Math.round(d.floor / d.fair.wage * 100)} % des fairen Gehalts ${d.fair.wage}`);
+  // Wechselwunsch: unbedingt < Durchschnitt < muss überzeugt werden (jeweils deutlich).
+  const fx = (sc: number) => (1 - moveMotivation(sc, 50).cut) * (1 + interestBoost(sc));
+  ok(fx(75) < fx(55) * 0.82 && fx(55) < fx(40) * 0.82 && fx(40) < fx(28), `Wechselwunsch: unbedingt ${fx(75).toFixed(2)} < offen ${fx(55).toFixed(2)} < zögerlich ${fx(40).toFixed(2)} < will nicht ${fx(28).toFixed(2)}`);
+  ok(signingWeeks(2010, 'free', 50) > 3 * signingWeeks(2010, 'transfer', 50) && signingWeeks(1980, 'transfer', 50) >= 4, 'Handgeld je Epoche: ablösefrei nach Bosman ein Vielfaches');
   ok(playerValue(a3.counter!, d, ctx) >= d.reservation * (1 + interestBoost(st.interest) + 0.2) * 1.0, 'Gesperrtes Gegenangebot erreicht seine Schwelle');
   const r2 = transferPlayerOffer(g, t.id, t.pAsk!);
   ok(r2.ok && (t.phase as string) === 'done' && target.clubId === g.managedClubId && Math.abs(target.contract.weeklyWage - t.terms!.wage) < 0.01, 'Gegenangebot übernommen → Wechsel vollzogen, Gehalt wie vereinbart');

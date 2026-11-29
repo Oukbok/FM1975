@@ -163,6 +163,37 @@ export interface WageDemand {
   years: [number, number];
 }
 
+/**
+ * Handgeld (Einmalzahlung bei Unterschrift) in Wochengehältern je Epoche und Anlass, `geld` = Geldgier 0–100.
+ * Richtwerte docs/research/gehaelter.md: vor Bosman bei Wechseln ≈ 10–25 % eines Jahresgehalts, bei
+ * Verlängerungen wenig; nach Bosman bei ablösefreien Wechseln ½–1 Jahresgehalt (statt Ablöse), bei
+ * Verlängerungen kurz vor Vertragsende ein Vierteljahr bis ein halbes Jahr („Treue-“/Unterschriftsprämie).
+ */
+export function signingWeeks(year: number, kind: 'transfer' | 'free' | 'renew' | 'renewLate', geld: number): number {
+  const post = year >= 1996;
+  if (kind === 'free') return post ? 20 + geld / 2.5 : 5 + geld / 10;
+  if (kind === 'transfer') return post ? 4 + geld / 8 : 4 + geld / 10;
+  if (kind === 'renewLate') return post ? 12 + geld / 4 : 2 + geld / 20;
+  return post ? 3 + geld / 12 : 2 + geld / 20;
+}
+
+export type MoveTier = 'eager' | 'open' | 'reluctant' | 'convince';
+
+/**
+ * Wechselwunsch → Gehaltsverzicht (Wunsch Pascal): Wer unbedingt wechseln will (Interesse ≥ 66), verlangt
+ * deutlich weniger als ein Durchschnittsspieler; wer mit Geld überzeugt werden muss (Liga/Verein gefällt
+ * ihm nicht, er will bei seinem Verein bleiben), nochmals deutlich mehr. `cut` = Verzicht (+) bzw.
+ * Aufschlag (−) auf sein Normalgehalt; Geldgierige verzichten weniger und schlagen mehr auf.
+ */
+export function moveMotivation(score: number, geld: number): { tier: MoveTier; cut: number; text: string } {
+  const give = clamp(1.15 - geld / 100, 0.45, 1);
+  const take = clamp(0.8 + geld / 250, 0.8, 1.2);
+  if (score >= 66) return { tier: 'eager', cut: Math.min(0.32, 0.2 + (score - 66) / 100) * give, text: 'Will unbedingt zu euch – verzichtet auf Gehalt' };
+  if (score >= 50) return { tier: 'open', cut: (score - 50) / 160 * give, text: 'Offen für den Wechsel – normales Gehalt' };
+  if (score >= 36) return { tier: 'reluctant', cut: -(0.1 + (50 - score) / 70) * take, text: 'Zögert – muss mit Geld überzeugt werden' };
+  return { tier: 'convince', cut: -Math.min(0.5, 0.3 + (36 - score) / 80) * take, text: 'Will eigentlich nicht – nur viel Geld überzeugt ihn' };
+}
+
 const PHASE_WAGE: Record<CareerPhase, number> = { talent: 0.85, durchbruch: 0.95, peak: 1, letzterVertrag: 1.08, ausklang: 0.9 };
 const PHASE_YEARS: Record<CareerPhase, [number, number]> = { talent: [3, 5], durchbruch: [2, 5], peak: [2, 4], letzterVertrag: [2, 3], ausklang: [1, 2] };
 
@@ -178,16 +209,16 @@ export function wageDemand(p: Player, buyer: Club, year: number, appeal: ClubApp
   if (moving && phase !== 'ausklang') norm = Math.max(norm, p.contract.weeklyWage * 1.06);
   // Spitzenklub (alle) und Sprungbrett (bis 23): Spieler nehmen bei dir weniger Gehalt.
   norm *= 1 - honourFx(buyer.id, 'wage') - (p.age <= 23 ? honourFx(buyer.id, 'youngWage') : 0);
-  // Verzicht nur, wenn der Verein ihn reizt – Geldgierige verzichten kaum.
-  const cut = clamp((appeal.score - 50) / 120, -0.35, 0.3) * (1.15 - pe.geld / 100);
+  // Wechselwunsch (Wunsch Pascal): Wer unbedingt will, verzichtet deutlich; wer mit Geld überzeugt werden
+  // muss, verlangt einen Aufschlag – Geldgierige verzichten kaum (moveMotivation).
+  const cut = moving ? moveMotivation(appeal.score, pe.geld).cut : clamp((appeal.score - 50) / 120, -0.35, 0.3) * (1.15 - pe.geld / 100);
   const min = Math.round(norm * (1 - cut) / 10) * 10;
   const agent = hasAgent(p, year);
   const h = hash01(p.id + '|agent');
   const ask = Math.round(min * (agent ? 1.12 + h * 0.15 : 1.04 + h * 0.06) / 10) * 10;
   const years = PHASE_YEARS[phase];
-  // Handgeld: vor Bosman klein, danach ersetzt es bei ablösefreien Wechseln einen Teil der Ablöse.
-  const weeks = bosman ? 8 + pe.geld / 6 : year >= 1996 ? pe.geld / 12 : pe.geld / 25;
-  const signingFee = Math.round(min * weeks / 100) * 100;
+  // Handgeld je Epoche (signingWeeks): bei ablösefreien Wechseln nach Bosman ersetzt es einen Teil der Ablöse.
+  const signingFee = Math.round(min * signingWeeks(year, bosman ? 'free' : 'transfer', pe.geld) / 100) * 100;
   const agentFee = agent ? Math.round(agentShare(year) * min * 52 * ((years[0] + years[1]) / 2) * (1 - honourFx(buyer.id, 'agentCut')) / 100) * 100 : 0;
   return { market: Math.round(market), min, ask, cut, signingFee, agentFee, agent, years };
 }

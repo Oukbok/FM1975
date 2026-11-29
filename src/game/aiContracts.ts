@@ -14,6 +14,7 @@
 //   Spielern (Wechsel am 1. Juli ablösefrei).
 // Der eigene Verein ist nie betroffen (außer in der Simulation `simAutoManage`).
 // =============================================================================
+import { bookAiSigning } from './signingFees';
 import { Club, Player } from '../types';
 import { assessSquad, GROUP_OF, targetStrength } from '../engine/aiManager';
 import { marketWage } from '../engine/clubEconomy';
@@ -167,6 +168,7 @@ export function aiBosmanSales(g: Game, today: string, rng: () => number = Math.r
         if (!willJoin(g, p, b, rng).ok) continue;
         const name = p.fullName;
         transferPlayer(g, p, seller, b, fee, today);
+        bookAiSigning(g, b, p, today, false);
         g.aiMarket?.news.push(`${seller.name} verkauft ${name} vor Vertragsende an ${b.name} (${fmtPrice(fee)})`);
         done = true;
         break;
