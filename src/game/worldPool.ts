@@ -328,12 +328,13 @@ export function worldPoolSeason(g: Game): void {
     const keepVal = (w: WP) => w[W.ov] + (year - w[W.born] <= 23 ? Math.max(0, w[W.pot] - w[W.ov]) * 0.6 : 0);
     const prosList = l.filter((w) => !w[W.youth]).sort((a, b) => keepVal(b) - keepVal(a) || b[W.ov] - a[W.ov]);
     if (prosList.length > 24) {
-      for (const w of prosList.slice(24)) { if (year - w[W.born] <= 23) young.push([w, club]); else { left.push(w); surplus.add(w[W.id]); } }
+      // Bis 32 wechselt ein Überzähliger zu einem anderen Verein des Landes (Wunsch Pascal: niemand wird gelöscht), Ältere hören auf.
+      for (const w of prosList.slice(24)) { if (year - w[W.born] <= 32) young.push([w, club]); else { left.push(w); surplus.add(w[W.id]); } }
     }
     const pros = Math.min(24, prosList.length);
     if (pros < 20) need.set(cid, 20 - pros);
   }
-  // Überzählige junge Spieler wechseln zu einem schwächeren Verein des Landes mit Lücken im Kader
+  // Überzählige Spieler bis 32 wechseln zu einem schwächeren Verein des Landes mit Lücken im Kader
   // (statt zu verschwinden – so bleiben Talente aus den Jugendmannschaften in der Welt).
   const needBy = new Map<string, WorldClubInfo[]>();
   for (const cid of need.keys()) { const c = clubs.get(cid)!; const l = needBy.get(c.country); if (l) l.push(c); else needBy.set(c.country, [c]); }

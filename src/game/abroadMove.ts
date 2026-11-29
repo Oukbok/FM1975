@@ -15,7 +15,8 @@ import type { Club, Player } from '../types';
 import type { Game } from './state';
 import { homeCountryKey } from './state';
 import { isDdrClub } from './ddrHome';
-import { countryName, worldClubs, type WorldClubInfo } from './worldPool';
+import { addSoldAbroad, countryName, worldClubs, type WorldClubInfo } from './worldPool';
+import { renameStar } from './starIds';
 import { closedForForeigners, eastClosed } from '../data/starRules';
 
 const seasonYear = (g: Game) => Number((g.season ?? '1975').slice(0, 4)) || Number(g.calendar.currentDate.slice(0, 4));
@@ -50,4 +51,12 @@ export function abroadDestination(g: Game, p: Player, from: Club, lower: boolean
 /** Anzeigename des Zielvereins mit Land (Transferhistorie). */
 export function destName(g: Game, c: WorldClubInfo): string {
   return g.simClubs?.[c.id] ? c.name : `${c.name} (${countryName(c.country)})`;
+}
+
+/** Spieler als Weltspieler bei einem passenden Verein weiterführen (Kennung des Starspielers nachgeführt). Rückgabe: neue ID oder null. */
+export function keepInWorld(g: Game, p: Player, from: Club, lower: boolean, buyer?: string): string | null {
+  const dest = abroadDestination(g, p, from, lower, buyer);
+  const nid = dest ? addSoldAbroad(g, p, dest.id) : null;
+  if (nid) renameStar(g, p.id, nid);
+  return nid;
 }

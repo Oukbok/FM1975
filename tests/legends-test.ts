@@ -75,7 +75,7 @@ if (errs.length) fail('Editor-Prüfung: ' + errs.map((e) => e.text).join(' | '))
   const counts = [], pos = new Map<string, number>(), land = new Map<string, number>();
   for (let y = 1975; y < 2075; y++) {
     const n = genCount(salt, y); counts.push(n);
-    for (let i = 0; i < n; i++) { const d = genDef(salt, y, i); pos.set(grp(d.pos), (pos.get(grp(d.pos)) ?? 0) + 1); land.set(d.country, (land.get(d.country) ?? 0) + 1); if (isCentury(d) || d.gamePot! > 91 || d.gamePot! < 84) fail(`zufälliger Star ${d.id} Potenzial ${d.gamePot}`); }
+    for (let i = 0; i < n; i++) { const d = genDef(salt, y, i); pos.set(grp(d.pos), (pos.get(grp(d.pos)) ?? 0) + 1); land.set(d.country, (land.get(d.country) ?? 0) + 1); if (isCentury(d) || d.gamePot! > 90 || d.gamePot! < 84) fail(`zufälliger Star ${d.id} Potenzial ${d.gamePot}`); }
   }
   if (Math.min(...counts) < 20 || Math.max(...counts) > 25) fail(`Zahl je Jahrgang ${Math.min(...counts)}–${Math.max(...counts)}`);
   const total = counts.reduce((a, b) => a + b, 0);

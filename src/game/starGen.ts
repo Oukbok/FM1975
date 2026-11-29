@@ -8,7 +8,7 @@
 // muss gespeichert werden, bis er erscheint. Land nach Fußballstärke und Epoche
 // (data/starRules.ts `STAR_NATIONS`), Positionen ausgewogen, Name passend zur
 // Herkunft (data/ethnicity.ts). Potenzial auf der Spielskala (`gamePot`): Stars
-// 84–91 (selten über 89), Jahrhunderttalente 94–95.
+// 84–90 (selten über 88), Jahrhunderttalente 95–96.
 // Kennungen: `g<Jahr>_<n>` (Starspieler), `c<Jahr>_<n>` (Jahrhunderttalent),
 // Jahr = Jahrgang mit 15 (Spawn-Jahr).
 // =============================================================================
@@ -54,8 +54,8 @@ export function genDef(salt: string, year: number, n: number, century = false): 
   const birth = `${born}-${String(1 + Math.floor(r() * 12)).padStart(2, '0')}-${String(1 + Math.floor(r() * 28)).padStart(2, '0')}`;
   const origin = ORIGINS[COUNTRY_ORIGIN[country] ?? ''] ?? ORIGINS.ger;
   const nf = nameAndFace(origin, seededRng(`${id}|${salt}|name`), born, `${id}${salt}`);
-  // Potenzial (Spielskala): Starspieler 84 + Ausreißer-Schwanz (Mittel 2,3) bis 91, Jahrhunderttalent 94–95.
-  const pot = century ? 94 + (r() < 0.4 ? 1 : 0) : Math.round(clamp(84 - Math.log(Math.max(1e-6, 1 - r())) * 2.3, 84, 91));
+  // Potenzial (Spielskala): Starspieler 84 + Ausreißer-Schwanz (Mittel 2) bis 90, Jahrhunderttalent 95–96.
+  const pot = century ? 95 + (r() < 0.4 ? 1 : 0) : Math.round(clamp(84 - Math.log(Math.max(1e-6, 1 - r())) * 2, 84, 90));
   const types = TYPES[pos] ?? ['antreiber'];
   const foot = pos === 'LV' || pos === 'LA' || pos === 'LM' ? (r() < 0.8 ? 'left' : 'right') : r() < 0.2 ? 'left' : r() < 0.06 ? 'both' : 'right';
   const d: LegendDef = {

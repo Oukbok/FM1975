@@ -7,6 +7,8 @@ import { applyYouthGem, GEM_CHANCE_YOUTH, maybeMakeGem } from '../engine/gems';
 import { academyIntake, ageYouthPlayers, graduateYouth } from '../engine/youth';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { Game } from './state';
+import { legendIds } from './legendsGame';
+import { keepInWorld } from './abroadMove';
 import { handleContractExpiry } from './contracts';
 import { youthInvestSeasonStart } from './youthInvest';
 import { fillYouthTeams, youthChangeMessage, youthTeamsSeasonChange } from './youthTeams';
@@ -49,6 +51,7 @@ export function youthIntakeDaily(g: Game, today: string): void {
       // 2) Jahrgangsabschluss: A-Jugend (nun ≥20) verlässt die Akademie –
       //    die Besten werden hochgezogen, der Rest verlässt den Verein.
       const grad = graduateYouth(club, g.players, g.youthPlayers, isMine, undefined, yearNow);
+      for (const rp of grad.released) if (legendIds(g).has(rp.id)) keepInWorld(g, rp, club, true); // Starspieler ohne Vertrag spielen unterklassig weiter (game/abroadMove.ts)
       // 3) Neuer jüngster Jahrgang (G-Jugend/Bambini, 7 Jahre) rückt nach.
       const cohort = academyIntake(club, today, `${yearNow}`);
       for (const yp of cohort) maybeMakeGem(yp, GEM_CHANCE_YOUTH);
