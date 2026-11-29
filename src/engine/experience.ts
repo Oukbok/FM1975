@@ -132,8 +132,11 @@ export function addExperience(p: Player, minutes: number, competition: XpComp, p
   grant(p, BASE * share * COMP[competition] * (1 + pressure * 0.3) * ageF(p) * room(p) * v, SRC_OF[competition]);
 }
 
-/** Erfahrung dieser Saison je Quelle (Profil): [Quelle, Punkte] absteigend, nur > 0. */
+/** Angezeigter Name einer Quelle (neutrale Namen, data/neutralNames.ts: Supercup → Gipfelpokal, Weltpokal → Transatlantik-Pokal). */
+const XP_SRC_LABEL: Partial<Record<(typeof XP_SRC)[number], string>> = { Supercup: 'Gipfelpokal', Weltpokal: 'Transatlantik-Pokal' };
+
+/** Erfahrung dieser Saison je Quelle (Profil): [angezeigte Quelle, Punkte] absteigend, nur > 0. */
 export function seasonExperience(p: Player): [string, number][] {
   const xp = (p.seasonStats as (Player['seasonStats'] & { xp?: number[] }) | undefined)?.xp ?? [];
-  return xp.map((v, i) => [XP_SRC[i], v / 100] as [string, number]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  return xp.map((v, i) => [XP_SRC_LABEL[XP_SRC[i]] ?? XP_SRC[i], v / 100] as [string, number]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
 }

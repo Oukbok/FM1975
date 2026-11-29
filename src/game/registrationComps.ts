@@ -229,7 +229,7 @@ export function compCheck(g: Game, key: CompKey, ids: string[]): RegCheck {
   if (r.listMax != null) {
     counters.push({ key: 'gk', label: `Torhüter (mind. ${r.minGK ?? 2})`, value: `${e.gk}`, ok: e.gk >= (r.minGK ?? 2) });
     if (e.reason) errors.push(e.reason);
-    if (e.gk < (r.minGK ?? 2) && !e.reason) warnings.push('Der Kader hat zu wenig Torhüter für die Pflicht der UEFA.');
+    if (e.gk < (r.minGK ?? 2) && !e.reason) warnings.push('Der Kader hat zu wenig Torhüter für die Pflicht des Europaverbands.');
   }
   if (r.homegrown) {
     counters.push({ key: 'local', label: 'Homegrown (davon im Verein)', value: `${e.assoc}/${e.needAssoc} (${e.club}/${e.needClub})`, ok: e.club >= e.needClub && e.assoc >= e.needAssoc, soft: true });
@@ -258,7 +258,7 @@ export function compRuleTexts(g: Game, key: CompKey): string[] {
   const out = [r.text];
   if (r.workPermit) out.push(permitRuleText(r.permitRule));
   if (r.minNational != null || r.local || r.contractForeign != null) out.push('Kaderauflagen prüft die Liga nach jedem Wechselfenster (1.9. und 1.2.); Verstöße kosten eine Geldstrafe.');
-  out.push('Nachmeldungen nur im Wechselfenster; eigene Nachwuchsspieler bis 21 jederzeit. Nicht Gemeldete sind in Liga, Pokal und Supercup nicht spielberechtigt.');
+  out.push('Nachmeldungen nur im Wechselfenster; eigene Nachwuchsspieler bis 21 jederzeit. Nicht Gemeldete sind in Liga, Pokal und Gipfelpokal nicht spielberechtigt.');
   return out;
 }
 
@@ -283,7 +283,7 @@ export function regRows(g: Game): RegRow[] {
       statusText: status === 'offen' ? 'offen' : status === 'fehler' ? 'Fehler' : auto ? 'gemeldet (Trainerteam)' : 'gemeldet',
     });
   };
-  add('league', g.leagues?.playerDivision?.name ?? 'Liga', 'auch Landespokal und Supercup');
+  add('league', g.leagues?.playerDivision?.name ?? 'Liga', 'auch Landespokal und Gipfelpokal');
   if (ownInEurope(g)) {
     const comp = (['ec', 'cwc', 'uefa'] as const).find((k) => inEuroCup(g.euroCups?.[k], g.managedClubId));
     add('euro', comp ? euroCompName(comp, year) : 'Europapokal', compWholeSquad(g, 'euro') ? 'ganzer Kader' : `A-Liste, ${euroRulesFor(year).listMax} Spieler`);
@@ -327,7 +327,7 @@ export function regCompsDaily(g: Game, d: string): void {
     if (!compWholeSquad(g, 'euro')) { s.euro = suggestEuroList(g); s.manual = true; }
     coMessage(g, d, 'Meldeliste für den Europapokal abgegeben', compWholeSquad(g, 'euro')
       ? 'Für den Europapokal ist der ganze Kader gemeldet. Ich habe die Meldung zur Frist bestätigt.'
-      : `Die Frist der UEFA lief heute ab. Ich habe ${s.euro.length} Spieler nach meinem Vorschlag auf die A-Liste gesetzt.\nNachmeldungen gibt es erst wieder in der Winterpause: Kader › Kader, Box „Registrierung“.`);
+      : `Die Frist des Europaverbands lief heute ab. Ich habe ${s.euro.length} Spieler nach meinem Vorschlag auf die A-Liste gesetzt.\nNachmeldungen gibt es erst wieder in der Winterpause: Kader › Kader, Box „Registrierung“.`);
   } else if (s.euroAt && s.manual && !compWholeSquad(g, 'euro')) {
     const o = euroListOpen(g);
     const seen = new Set(s.euroSeen ?? s.euro);
