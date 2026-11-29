@@ -65,8 +65,11 @@ const FOREIGN: [string, number][] = [
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 /** Weltspitze wie in EA FC (Wunsch Pascal): oberhalb von 86 zählt nur 60 %, Deckel = POT_CAP. */
 const softTop = (v: number) => Math.min(POT_CAP, v > 86 ? 86 + (v - 86) * 0.6 : v);
-/** Wand der Weltspitze in der Entwicklung (wie `eliteBrake` in engine/development.ts: ab 88, bei sehr großem Potenzial ab Potenzial − 3). */
-const wallOf = (ov: number, pot: number) => Math.pow(0.55, Math.max(0, ov - Math.max(88, pot - 3)));
+/**
+ * Wand der Weltspitze in der Entwicklung: ab 88; nur wer über dem Deckel `POT_CAP` liegt
+ * (Jahrhunderttalente), erst ab Potenzial − 3 – wie `eliteBrake` in engine/development.ts.
+ */
+const wallOf = (ov: number, pot: number) => Math.pow(0.55, Math.max(0, ov - (pot > POT_CAP ? pot - 3 : 88)));
 
 function rng(seed: number): () => number {
   let a = seed >>> 0;
@@ -345,9 +348,9 @@ export function worldPoolSeason(g: Game): void {
     if (!core.length) continue;
     const avg = core.reduce((a, b) => a + b, 0) / core.length;
     const shift = Math.round(clamp((club.strength - avg) * 0.6, -3, 3));
-    // Die absolute Weltspitze (ab 90) zieht das Nachführen nicht herunter – sonst erreichte in der Welt niemand
-    // ein Potenzial über 90 (Jahrhunderttalente); alle übrigen folgen weiter der Vereinsstärke (keine Inflation).
-    if (shift) for (const w of l) { if (shift < 0 && w[W.ov] >= 90) continue; w[W.ov] = Math.round(clamp(w[W.ov] + shift, 25, Math.max(POT_CAP, shift > 0 ? 0 : w[W.ov]))); if (w[W.pot] < w[W.ov]) w[W.pot] = w[W.ov]; }
+    // Jahrhunderttalente (Potenzial über dem Deckel `POT_CAP`) zieht das Nachführen nicht herunter – sonst
+    // erreichte in der Welt keines seine Klasse; alle übrigen folgen weiter der Vereinsstärke (keine Inflation).
+    if (shift) for (const w of l) { if (shift < 0 && w[W.pot] > POT_CAP && w[W.ov] >= 88) continue; w[W.ov] = Math.round(clamp(w[W.ov] + shift, 25, Math.max(POT_CAP, shift > 0 ? 0 : w[W.ov]))); if (w[W.pot] < w[W.ov]) w[W.pot] = w[W.ov]; }
     // Kadergröße halten: zu viele → schwächste Ergänzungsspieler gehen (Karriereende/unterklassig), zu wenige → auffüllen
     // Wer bleibt: Stärke, bei jungen Spielern auch das, was noch kommt (Talente aus der eigenen Jugend nicht gleich abgeben).
     const keepVal = (w: WP) => w[W.ov] + (year - w[W.born] <= 23 ? Math.max(0, w[W.pot] - w[W.ov]) * 0.6 : 0);
