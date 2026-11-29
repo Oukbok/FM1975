@@ -4,6 +4,7 @@
 // Rechnung: engine/dressingRoom.ts · Spielablauf: game/dressingRoomGame.ts ·
 // Vorfälle: game/dressingRoomEvents.ts · Teile: views/squad/dressingRoom/
 // =============================================================================
+import { teamMoodFactor } from '../../engine/match/teamMood';
 import Short from '../../ui/Short';
 import { PlayerLink } from '../../components/playerMenu/PlayerLink';
 import { useState } from 'react';
@@ -43,6 +44,8 @@ export function DressingRoomView({ g, onChange }: { g: Game; onChange: () => voi
   const open = g.messages.filter((m) => m.eventRef?.type.startsWith('kabine_') && !m.eventRef.resolved);
   const recent = g.messages.filter((m) => m.eventRef?.type.startsWith('kabine_') && m.eventRef.resolved).slice(0, 5);
   const name = (id: string) => g.players[id]?.lastName ?? '–';
+  // Wirkung der Teamstimmung im Spiel (engine/match/teamMood.ts), in Prozent.
+  const moodFx = Math.round((teamMoodFactor(dr.mood) - 1) * 1000) / 10;
   const moodLabel = mood >= 72 ? 'Euphorie' : mood >= 58 ? 'gut' : mood >= 45 ? 'durchwachsen' : mood >= 35 ? 'angespannt' : 'Krise';
 
   return (
@@ -52,7 +55,7 @@ export function DressingRoomView({ g, onChange }: { g: Game; onChange: () => voi
         <button className={`dchip ${why === 'zusammenhalt' ? 'on' : ''}`} onClick={() => setWhy('zusammenhalt')}>Zusammenhalt</button>
       </span>}>
         <div className="dkpis kb-kpis">
-          <Kpi value={<span style={{ color: condColor(mood) }}>{mood}</span>} label="Teamstimmung" sub={moodLabel} />
+          <Kpi value={<span style={{ color: condColor(mood) }}>{mood}</span>} label="Teamstimmung" info="teamstimmung" sub={moodFx ? `${moodLabel} · Spiel ${moodFx > 0 ? '+' : '−'}${Math.abs(moodFx).toFixed(1).replace('.', ',')} %` : moodLabel} />
           <Kpi value={<span style={{ color: condColor(a.cohesion) }}>{a.cohesion}</span>} label="Zusammenhalt" />
           <Kpi value={<span style={{ color: condColor(avgMorale) }}>{avgMorale}</span>} label="Ø Moral" sub={MORALE_LABEL[moraleStepOf(avgMorale)]} />
           <Kpi value={a.outsiders.length} label="Außen vor" sub={a.outsiders.length ? a.outsiders.slice(0, 2).map(name).join(', ') : 'niemand'} />

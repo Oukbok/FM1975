@@ -129,6 +129,24 @@ if (MODE === 'attrs') {
   }
 }
 
+// Wunsch Pascal: Teamstimmung → Leistung (match/teamMood.ts). Gegner fest auf neutraler Stimmung 55.
+if (MODE === 'mood') {
+  const { teamMoodFactor } = await import('../src/engine/match/teamMood');
+  const opps = clubs.filter((x) => x !== club);
+  const keep = clubs.map((c) => [c, c.dressingRoom ? { ...c.dressingRoom } : undefined] as const);
+  for (const o of opps) o.dressingRoom = { v: 1, mood: 55 };
+  console.log(`Verein ${club.shortName} (${YEAR}), ${N} Spiele je Stimmung gegen alle Ligagegner (Stimmung 55)`);
+  let base = 0;
+  for (const mood of [55, 10, 25, 35, 50, 65, 75, 85, 95]) {
+    club.dressingRoom = { v: 1, mood };
+    const z = run(club, N);
+    const ppg = z.pts / z.n, td = (z.m.goals - z.o.goals) / z.n;
+    if (mood === 55) base = ppg;
+    console.log(`  Stimmung ${String(mood).padStart(3)}: Faktor ${teamMoodFactor(mood).toFixed(3)} · Pkt/Sp ${ppg.toFixed(2)} (${ppg - base >= 0 ? '+' : ''}${(ppg - base).toFixed(2)}) · TD ${td >= 0 ? '+' : ''}${td.toFixed(2)} · Tore ${(z.m.goals / z.n).toFixed(2)}:${(z.o.goals / z.n).toFixed(2)}`);
+  }
+  for (const [c, dr] of keep) c.dressingRoom = dr;
+}
+
 /** Zähler je Seite (m = eigener Verein, o = Gegner). */
 function side0() {
   return { goals: 0, shots: 0, late: 0, energy: 0, energyN: 0, race: 0, raceW: 0, counters: 0, duel: 0, duelW: 0, aer: 0, aerW: 0, dr: 0, drW: 0,

@@ -57,6 +57,7 @@ export function reasonText(k: string, v: number, p: Pick<Player, 'age'>, log?: D
       return up ? 'Spätentwickler: holt jetzt auf' : 'früh gereift: viel ist schon erreicht';
     case 'reifegrad': return 'für sein Alter schon weit: wächst vorerst langsamer';
     case 'weltklasse': return 'Weltklasse-Niveau: jeder weitere Punkt ist schwer';
+    case 'feinschliff': return 'kurz vor seinem Potenzial: die letzten Punkte gibt es nur mit sehr gutem Training und viel Spielpraxis';
     case 'abbau_bremse': return up ? 'gutes Training und Professionalität bremsen den Abbau' : 'schwaches Training beschleunigt den Abbau';
     case 'abbau_spitze': return up ? 'wenig Konkurrenz an der Spitze: hält sich länger' : 'großer Konkurrenzdruck an der Spitze';
     case 'spezial': return up ? `${SPEC[sub] ?? 'Spezialtrainer'} im Trainerteam` : 'Spezialtrainer';

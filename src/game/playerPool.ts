@@ -28,6 +28,7 @@ import { playerLevel } from './state';
 import { landNation } from '../data/nationEras';
 import { homeNationality } from '../data/origins';
 import { potentialToStars, type Player, type Position } from '../types';
+import { OV_EXACT } from '../data/attrKnowledge';
 import { scoutRange } from '../engine/scouting';
 import { isForeignId } from '../engine/world';
 import { unfoldedPotential } from '../engine/talent';
@@ -237,7 +238,8 @@ export function estimate(r: PoolRow, k: number): Estimate {
   const u = 1 - k;
   const b2 = h01(`${r.id}|pt`) * 2 - 1, b3 = h01(`${r.id}|mw`) * 2 - 1;
   // Stärke: Spanne um den wahren Wert mit fester Lage (Sortierung/Filter nach der Mitte).
-  const so = spanAround(r.id, 'ov', r.ov, k, 20, 20, 99);
+  // Gesamtstärke ist als erstes genau (data/attrKnowledge.ts OV_EXACT), die Einzelwerte später.
+  const so = spanAround(r.id, 'ov', r.ov, k, 20, 20, 99, OV_EXACT);
   const stars = potentialToStars(r.pot);
   const st = clamp(q2(stars + b2 * u * 1.4), 0.5, 5);
   const sh = Math.max(0, q2(u * 1.5));

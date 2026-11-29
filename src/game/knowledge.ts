@@ -136,7 +136,7 @@ import type { Position, PlayerAttributes } from '../types';
 import { h01, spanAround, type Span } from './playerPool';
 import { positionSuitability } from '../engine/positions';
 import { skillOf } from '../engine/positionSkill';
-import { ATTR_CLASS, CLASS_RULE, FAMILIARITY, SCALE_JITTER, THR_JITTER, THR_MAX } from '../data/attrKnowledge';
+import { ATTR_CLASS, CLASS_RULE, FAMILIARITY, OV_EXACT, SCALE_JITTER, THR_JITTER, THR_MAX } from '../data/attrKnowledge';
 export type { Span };
 
 /**
@@ -190,7 +190,7 @@ export function knownSpans(g: Game | undefined | null, p: Player): KnownPlayer |
     },
     suit: (pos) => {
       const t = positionSuitability(p, pos);
-      return pos === p.naturalPosition && t === Math.round(p.overall) ? spanAround(p.id, 'ov', p.overall, k, 20, 20, 99) : spanAround(p.id, `pos|${pos}`, t, k, 20, 1, 99);
+      return pos === p.naturalPosition && t === Math.round(p.overall) ? spanAround(p.id, 'ov', p.overall, k, 20, 20, 99, OV_EXACT) : spanAround(p.id, `pos|${pos}`, t, k, 20, 1, 99);
     },
   };
 }

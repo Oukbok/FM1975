@@ -175,6 +175,11 @@ export const INFO_TEXTS = {
     text: 'Junge Spieler wollen Einsatzzeit und Entwicklung, Spieler im besten Alter Titel oder Geld, ältere eher Sicherheit und Heimatnähe. Die Phase verschiebt, welche Wünsche zählen.',
     wiki: 'transfers-wishes',
   },
+  teamstimmung: {
+    title: 'Teamstimmung',
+    text: 'Stimmung der ganzen Mannschaft (0–100) aus den letzten Ergebnissen, dem Saisonziel, der Laune der Führungsspieler, Zusammenhalt und deinen Maßnahmen. Sie fließt in die Moral jedes Spielers und wirkt direkt im Spiel: ab 65 ein kleiner Bonus bis +2 % (bei 90), zwischen 35 und 65 nichts, in der Krise unter 35 ein Malus bis −3 %.',
+    wiki: 'condition-kabine',
+  },
   teamchemie: {
     title: 'Teamchemie',
     text: 'Stimmung der Mannschaft als Ganzes: überwiegend aus der Moral, zum kleineren Teil aus der Form aller Spieler. Eine gute Chemie hilft in engen Spielen.',
@@ -534,7 +539,7 @@ export const INFO_TEXTS = {
   },
   faehigkeitSterne: {
     title: 'Stärke & Potenzial',
-    text: 'Die Stärke steht als Zahl da, wenn du einen Spieler genau kennst, sonst als Spanne von–bis – je mehr du über ihn weißt (Kenntnisse), desto enger. Sterne zeigen nur das Potenzial: gelbe sind sicher, weiße zeigen, wie weit die Einschätzung deiner Scouts noch reichen kann. Fahr über die Sterne, um die genaue Spanne zu sehen.',
+    text: 'Die Stärke steht als Zahl da, sobald du einen Spieler einigermaßen kennst (etwa ab 60 % Kenntnis – sie ist das Erste, was dein Stab genau weiß, die Einzelwerte folgen später), sonst als Spanne von–bis – je mehr du über ihn weißt (Kenntnisse), desto enger. Sterne zeigen nur das Potenzial: gelbe sind sicher, weiße zeigen, wie weit die Einschätzung deiner Scouts noch reichen kann. Fahr über die Sterne, um die genaue Spanne zu sehen.',
     wiki: 'transfer-pool',
   },
   empfehlung: {

@@ -9,7 +9,7 @@ import type { Game } from '../src/game/state';
 import type { Player, PlayerAttributes, Position } from '../src/types';
 import { attrRule, famRule, famSpan, knownSpans, knowledgeOf, KNOW, shownPlayer } from '../src/game/knowledge';
 import { spanAround, poolRows, knowCtx } from '../src/game/playerPool';
-import { ATTR_CLASS } from '../src/data/attrKnowledge';
+import { ATTR_CLASS, OV_EXACT } from '../src/data/attrKnowledge';
 import { bestEleven, moneyAround, moneyKnowledge, valueSpan, wageSpan, MONEY_EXACT, trueMoney } from '../src/game/knownMoney';
 import { skillOf } from '../src/engine/positionSkill';
 import { rowForPlayer } from '../src/game/knowledge';
@@ -56,6 +56,26 @@ export function checkSpans(g: Game, ok: Ok, foreign: Player[], own: Player[]): v
       ok(kp.attr('stamina').hi - kp.attr('stamina').lo >= kp.attr('shooting').hi - kp.attr('shooting').lo || ATTR_CLASS.stamina !== 'verdeckt', `${p.fullName}: Ausdauer schmaler als Abschluss`);
     }
     ok(mid === 0 || shotExact > stamExact * 2, `Abschluss nicht früher genau als Ausdauer (${shotExact} / ${stamExact} von ${mid})`);
+    // Wunsch Pascal: Die Gesamtstärke ist als Erstes genau – vor jedem Einzelwert (und im Schnitt deutlich früher).
+    {
+      const allThr = sample.flatMap((p) => KEYS.map((key) => attrRule(p.id, key).thr));
+      ok(Math.min(...allThr) > OV_EXACT, `Ein Einzelwert wird vor der Gesamtstärke genau (${Math.min(...allThr).toFixed(2)} ≤ ${OV_EXACT})`);
+      let ovExactAttrNot = 0, attrExactOvNot = 0, seen = 0;
+      for (const p of foreign) {
+        const kp = knownSpans(g, p);
+        const k = knowledgeOf(g, p);
+        const ovEx = !kp || kp.ov.exact;
+        if (k >= OV_EXACT) ok(ovEx, `${p.fullName}: Stärke bei Kenntnis ${k.toFixed(2)} nicht genau`);
+        if (!kp) continue;
+        seen++;
+        const attrsExact = KEYS.filter((key) => kp.attr(key).exact).length;
+        if (ovEx && attrsExact < KEYS.length) ovExactAttrNot++;
+        if (!ovEx && attrsExact > 0) attrExactOvNot++;
+      }
+      ok(attrExactOvNot === 0, `${attrExactOvNot} Spieler mit genauem Einzelwert, aber Stärke noch als Spanne`);
+      const meanThr = allThr.reduce((a, b) => a + b, 0) / allThr.length;
+      console.log(`  Gesamtstärke genau ab Kenntnis ${OV_EXACT} (Einzelwerte frühestens ${Math.min(...allThr).toFixed(2)}, Ø ${meanThr.toFixed(2)}); Stärke genau, Einzelwerte noch offen: ${ovExactAttrNot} von ${seen}`);
+    }
     // Sicht = Mitte der eigenen Spanne
     for (const p of foreign.slice(0, 60)) {
       const kp = knownSpans(g, p); if (!kp) continue;

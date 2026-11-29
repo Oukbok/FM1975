@@ -116,9 +116,15 @@ export function eraFactors(year: number): { growth: number; declineShift: number
 /** Wöchentliche Basisrate (OVR-Punkte) nach Alter. Negativ = Abbau. */
 export function baseWeeklyRate(age: number, declineShift: number): number {
   const a = age - declineShift;
+  // Höhepunkt im Mittel mit 25–28 (Wunsch Pascal: volle Fitness + genug Spielintelligenz):
+  // bis 24 etwas langsamer als früher, dafür wachsen 25- bis 27-Jährige noch spürbar;
+  // mit später einsetzendem Abbau (Epoche, Langlebigkeit) hält das Plateau bis höchstens 30.
   if (age <= 20) return 0.11;
-  if (age <= 24) return 0.065;
-  if (age <= 28) return a <= 27 ? 0.025 : 0.01;
+  if (age <= 22) return 0.07;
+  if (age <= 24) return 0.052;
+  if (age <= 26) return 0.036;
+  if (age <= 30 && a <= 27.5) return 0.022;
+  if (age <= 30 && a <= 28.5) return 0.008;
   // Abbau im Alter deutlich steiler (Wunsch Pascal: Teambonus geht mit dem Formverlust).
   if (a <= 30) return -0.03;
   if (a <= 32) return -0.055;
@@ -223,6 +229,21 @@ function distanceOf(gap: number): number {
   const f = Math.min(1, gap / 10);
   return gap < 2 ? f * 0.35 : f;
 }
+/**
+ * Feinschliff (Wunsch Pascal: das Potenzial erreicht man nur mit etwas Glück und/oder sehr
+ * guten Trainingsbedingungen): Auf den letzten 3,5 Punkten zum erreichbaren Potenzial zählen
+ * die Bedingungen doppelt – `cond` = Training × individuelle Förderung × Spielpraxis
+ * (≈ 0,7 schlecht … 1,0 Durchschnitt … 1,5 sehr gut). Am Ziel (Abstand 0) bleiben bei sehr
+ * guten Bedingungen ≈ 80 % des Tempos, bei durchschnittlichen ≈ 30 %, bei schlechten fast nichts.
+ */
+export const FINISH_GAP = 3.5;
+export function finishFactor(gap: number, cond: number): number {
+  if (gap >= FINISH_GAP) return 1;
+  const f = clamp((cond - 0.75) / 0.9, 0.04, 1);
+  const w = clamp((FINISH_GAP - gap) / FINISH_GAP, 0, 1);
+  return 1 - w * (1 - f);
+}
+
 export function distanceFactor(p: Player): number {
   return distanceOf(reachablePotential(p) - (p.development.currentAbility ?? p.overall));
 }
@@ -343,6 +364,8 @@ export function weeklyDevelopment(
         ['reife', maturityGrowth(p)], // Frühreife: schneller bis 20, Spätentwickler holen mit 23–27 auf
         ['reifegrad', p.age <= 24 && p.overall >= ageCeiling(p, truePotential(p)) ? 0.3 : 1], // altersgerechter Reifegrad
         ['weltklasse', eliteBrake(p, training)], // die letzten Punkte zur Weltklasse sind die schwersten
+        // Feinschliff: die letzten Punkte zum Potenzial nur unter guten Bedingungen.
+        ['feinschliff', finishFactor(reachablePotential(p) - (d.currentAbility ?? p.overall), training * pf * practiceFactor(p))],
       ];
       pts = base * training * pf;
       for (const [, f] of factors) pts *= f;
