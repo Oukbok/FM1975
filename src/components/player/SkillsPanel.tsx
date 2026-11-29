@@ -7,7 +7,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { Player, Position } from '../../types';
 import { POSITION_NAMES_DE } from '../../engine/positions';
-import { vColor } from '../../ui/format';
+import { attrSpan, isEstimated, type Span } from '../../game/knowledge';
+import { EstValue } from '../EstValue';
 import Icon from '../Icon';
 import { AttrTip } from './AttrTip';
 import { ATTR_DE, GK_GROUP, GROUPS, attrTiers, sortedKeys, type AttrKey } from './shared';
@@ -29,7 +30,9 @@ function columns(p: Player, pos: Position) {
 export default function SkillsPanel({ p, pos, onPos }: { p: Player; pos: Position; onPos: (pos: Position) => void }) {
   const [progress, setProgress] = useState(false);
   const tiers = attrTiers(pos);
-  const ch = attrChanges(p);
+  // Fremde Spieler (Sicht aus game/knowledge.ts): Spannen, keine Verläufe (die verrieten wahre Werte).
+  const est = isEstimated(p);
+  const ch = est ? { recent: {}, since: {}, sinceLabel: '' } as ReturnType<typeof attrChanges> : attrChanges(p);
   const hasProgress = !!ch.sinceLabel && Object.keys(ch.since).length > 0;
   const showProg = progress && hasProgress;
 
@@ -45,7 +48,7 @@ export default function SkillsPanel({ p, pos, onPos }: { p: Player; pos: Positio
         </label>
       </div>
 
-      <div ref={colsRef} className={`pp2-skill-cols${columns(p, pos).length > 2 ? ' three' : ''}`}>
+      <div ref={colsRef} className={`pp2-skill-cols${columns(p, pos).length > 2 ? ' three' : ''}${est ? ' est' : ''}`}>
         {columns(p, pos).map((col, ci) => (
           <div key={ci} className="pp2-skill-col">
             {col.map((grp) => {
@@ -54,7 +57,7 @@ export default function SkillsPanel({ p, pos, onPos }: { p: Player; pos: Positio
               return (
                 <div key={grp.title} className="pp2-sgroup">
                   <div className="pp2-sgt">{grp.title}</div>
-                  {keys.map((k) => <SkillRow key={k} k={k} v={Math.round(p.attributes[k])} tier={tiers.get(k)}
+                  {keys.map((k) => <SkillRow key={k} k={k} v={attrSpan(p, k)} tier={tiers.get(k)}
                     trend={ch.recent[k]} prog={showProg ? (ch.since[k] ?? 0) : undefined} />)}
                 </div>
               );
@@ -67,7 +70,7 @@ export default function SkillsPanel({ p, pos, onPos }: { p: Player; pos: Positio
         <div className="pp-legend">
           <span><i className="pp2-lg-core" />Schlüsselattribut {pos}</span>
           <span><i className="pp2-lg-use" />wichtig</span>
-          <span><Icon name="trendUp" size={12} className="pp2-trend up" />seit letzter Bewertung</span>
+          {est ? <span>Werte geschätzt (Kenntnis deines Stabs)</span> : <span><Icon name="trendUp" size={12} className="pp2-trend up" />seit letzter Bewertung</span>}
         </div>
         {hasProgress && (
           <label className="pp2-check" title={`Veränderung seit „${ch.sinceLabel}“`}>
@@ -81,7 +84,7 @@ export default function SkillsPanel({ p, pos, onPos }: { p: Player; pos: Positio
 }
 
 function SkillRow({ k, v, tier, trend, prog }: {
-  k: AttrKey; v: number; tier?: 'core' | 'use'; trend?: number; prog?: number;
+  k: AttrKey; v: Span; tier?: 'core' | 'use'; trend?: number; prog?: number;
 }) {
   return (
     <div className={`pp2-srow${tier ? ' pp-tier-' + tier : ''}`}>
@@ -92,7 +95,7 @@ function SkillRow({ k, v, tier, trend, prog }: {
         )}
         {prog !== undefined && <b className={`pp2-prog ${prog > 0 ? 'up' : prog < 0 ? 'down' : ''}`}>{prog > 0 ? `+${prog}` : prog < 0 ? `−${-prog}` : '±0'}</b>}
       </span>
-      <span className="pp2-sval" style={{ color: vColor(v) }}>{v}</span>
+      <EstValue s={v} className="pp2-sval" />
     </div>
   );
 }

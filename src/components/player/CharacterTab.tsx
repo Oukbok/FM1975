@@ -4,6 +4,7 @@
 // fremde nach Kenntnisstand des Scoutings), darunter Disziplin und Führung in Worten (früher
 // Abschnitt „Auftreten“ im Reiter Allgemein). Passt ohne Scrollen auch bei 1366×768. Die mentalen Attribute bleiben in den Fähigkeiten links.
 import type { Player } from '../../types';
+import { attrSpan, spanText } from '../../game/knowledge';
 import { useClubProfile } from '../club/ClubLink';
 import { characterViewOf, type CharacterView } from '../../game/characterView';
 import { knowWord } from '../../game/playerPool';
@@ -30,7 +31,8 @@ function sourceNote(v: CharacterView): string {
 export default function CharacterTab({ p }: { p: Player }) {
   const g = useClubProfile()?.game;
   const v = characterViewOf(g, p);
-  const lead = Math.round(p.attributes.leadership);
+  const leadS = attrSpan(p, 'leadership'); // fremde Spieler: Spanne (game/knowledge.ts)
+  const lead = leadS.mid;
   return (
     <div className="pp2-char">
       <Section title={<>Charakter und Einstellung<InfoTip k="charakterwerte" /></>} right={sourceNote(v)}>
@@ -46,7 +48,7 @@ export default function CharacterTab({ p }: { p: Player }) {
         {v.accuracy === 'unbekannt' && <p className="chs-hint">Scouting, Berichte und Verhandlungen machen ihn bekannter.</p>}
         <div className="pp-list chs-more">
           <div className="pp-line pp2-row"><span className="pp-line-lbl">Disziplin</span><span>{disciplineText(p)}</span></div>
-          <div className="pp-line pp2-row"><span className="pp-line-lbl">Führungsqualitäten</span><span>{leadershipText(lead)} <span className="dim">({lead})</span></span></div>
+          <div className="pp-line pp2-row"><span className="pp-line-lbl">Führungsqualitäten</span><span>{leadershipText(lead)} <span className="dim">({spanText(leadS)})</span></span></div>
         </div>
       </Section>
     </div>

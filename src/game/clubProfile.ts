@@ -1,4 +1,5 @@
 import { euroCompLabel } from '../data/euroFormats';
+import { shownPlayer } from './knowledge';
 import { seasonStartYear } from '../data/timeline';
 import { ctClub } from '../data/world/continents';
 import { historicClubInfo, historicClubName } from '../data/history/historicClubs';
@@ -197,8 +198,10 @@ export function unitStrength(squad: Player[], key: UnitKey): number {
   return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : 0;
 }
 
+// Fremde Kader nur als Schätzung (game/knowledge.ts `shownPlayer`: Stärke/Attribute = Mitte der Spanne),
+// auch für Reihenfolge und Mannschaftsteile – wahre Werte fremder Spieler sickern nicht durch.
 const squadOfClub = (g: Game, c?: Club): Player[] =>
-  c ? c.playerIds.map((id) => g.players[id]).filter(Boolean).sort((a, b) => b.overall - a.overall) : [];
+  c ? c.playerIds.map((id) => g.players[id]).filter(Boolean).map((p) => shownPlayer(g, p)).sort((a, b) => b.overall - a.overall) : [];
 
 /** Alle Spiele eines Vereins der laufenden Saison (Liga + Landespokal + Europapokal). */
 function matchLines(g: Game, clubId: string, year: number): ClubMatchLine[] {
@@ -249,7 +252,7 @@ export function buildClubProfile(g: Game, clubId: string): ClubProfileData {
   const sim = g.simClubs[clubId];
   const found = findRow(g, clubId);
   const row = found?.row;
-  const worldSq = full ? [] : worldSquadPreview(g, clubId);
+  const worldSq = full ? [] : worldSquadPreview(g, clubId).map((p) => shownPlayer(g, p)).sort((a, b) => b.overall - a.overall);
   const squad = full ? squadOfClub(g, full) : worldSq;
   const info = full ? undefined : worldClubInfo(g, clubId);
   // Auslandsvereine mit vollem Kader (Europapokal-/Weltpokal-Gegner, `w_…`/`euroClubs`) bleiben Auslandsvereine:

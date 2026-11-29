@@ -1,5 +1,6 @@
 // Bausteine „Entwicklung“ im Reiter Statistiken: Potenzial, Attribut-Veränderungen, Bewertungen mit Gründen
 import { Player, starsToPotential } from '../../types';
+import { isEstimated, ovSpan, spanText } from '../../game/knowledge';
 import { potentialSpan } from '../../game/knowledge';
 import { utcDate, Section, Line, ATTR_DE, AttrKey } from './shared';
 import { ScoutStarBar } from '../../views/shared';
@@ -79,10 +80,10 @@ export function PotentialBox({ p }: { p: Player }) {
       <div className="pp-stars"><ScoutStarBar p={p} g={g} size={22} /></div>
       <div className="pp-growth-track"><div className="pp-growth-fill" style={{ width: `${maxOvr > 0 ? Math.min(100, (p.overall / maxOvr) * 100) : 100}%` }} /></div>
       <div className="pp-list mt8">
-        <Line label="Aktuelle Stärke" value={p.overall} strong />
+        <Line label="Aktuelle Stärke" value={spanText(ovSpan(p))} strong />
         <Line label="Erreichbare Stärke (geschätzt)" value={minOvr === maxOvr ? `${maxOvr}` : `${minOvr}–${maxOvr}`} />
         <Line label="Spielraum (geschätzt)" value={growth > 0 ? `+${growth}` : '±0'} color={growth > 0 ? 'var(--pos)' : 'var(--text-2)'} />
-        <Line label="Letzte Bewertung" value={last > 0 ? `+${last}` : last < 0 ? `${last}` : '±0'} color={last > 0 ? 'var(--pos)' : last < 0 ? 'var(--neg)' : 'var(--text-2)'} />
+        {!isEstimated(p) && <Line label="Letzte Bewertung" value={last > 0 ? `+${last}` : last < 0 ? `${last}` : '±0'} color={last > 0 ? 'var(--pos)' : last < 0 ? 'var(--neg)' : 'var(--text-2)'} />}
         <Line label={`Entwicklungstempo (${tempo.source})`} value={tempo.word ? tempo.word[0].toUpperCase() + tempo.word.slice(1) : 'noch kein Urteil'} />
         <Line label="Karrierephase" value={`${phase.label} · ${p.age} Jahre`} />
       </div>

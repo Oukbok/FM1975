@@ -4,6 +4,7 @@
 // über den Gegner – nur gelesen, kein Spielstand-Feld.
 // =============================================================================
 import type { Match, Player } from '../types';
+import { shownPlayer } from './knowledge';
 import type { Game } from './state';
 import { ownFixtureOn } from './euroFixture';
 import { h2hOf } from './clubRecords';
@@ -72,7 +73,8 @@ export interface UnitRow { key: 'GK' | 'DEF' | 'MID' | 'ATT'; label: string; us:
 const UNIT_N = { GK: 1, DEF: 4, MID: 4, ATT: 2 } as const;
 const UNIT_DE = { GK: 'Torwart', DEF: 'Abwehr', MID: 'Mittelfeld', ATT: 'Angriff' } as const;
 
-const squad = (g: Game, clubId: string): Player[] => (g.clubs[clubId]?.playerIds ?? []).map((id) => g.players[id]).filter(Boolean);
+// Gegner nur als Schätzung (game/knowledge.ts `shownPlayer`); der eigene Kader bleibt genau.
+const squad = (g: Game, clubId: string): Player[] => (g.clubs[clubId]?.playerIds ?? []).map((id) => g.players[id]).filter(Boolean).map((p) => shownPlayer(g, p));
 
 function unitAvg(ps: Player[], key: UnitRow['key']): number {
   const best = ps.filter((p) => POSITION_GROUPS[p.naturalPosition] === key).sort((a, b) => b.overall - a.overall).slice(0, UNIT_N[key]);

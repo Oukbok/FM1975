@@ -4,6 +4,8 @@
 // Spieler als Trikotkarten, direkter Vergleich als Balken.
 // =============================================================================
 import type { Club, Player } from '../../../types';
+import { ovSpan } from '../../../game/knowledge';
+import { EstValue } from '../../../components/EstValue';
 import type { Game } from '../../../game/state';
 import type { NextOpp, UnitRow } from '../../../game/opponentView';
 import { oppName } from '../../../game/opponentView';
@@ -113,7 +115,7 @@ export function DangerCard({ club, p, hurt }: { club: Club; p: Player; hurt?: st
       <div className="opx-dcard-t">
         <span className="opx-dcard-top"><PosBadge p={p} single />{hurt && <span className="opx-hurt" title={hurt}><Icon name="injury" size={12} />{hurt.startsWith('gesperrt') ? 'Gesperrt' : 'Verletzt'}</span>}</span>
         <PlayerLink id={p.id}><b>{p.fullName}</b></PlayerLink>
-        <span className="opx-dcard-ov">Stärke <b>{p.overall}</b></span>
+        <span className="opx-dcard-ov">Stärke <b><EstValue s={ovSpan(p)} color={false} /></b></span>
       </div>
     </div>
   );

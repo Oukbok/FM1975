@@ -17,13 +17,15 @@ import PlayerAvatar from '../PlayerAvatar';
 import ClubCrest from '../ClubCrest';
 import { NatFlag } from '../competition/CountryFlag';
 import { ScoutStarBar, squadOf } from '../../views/shared';
-import { fmtPrice, fmtWage, condColor, vColor } from '../../ui/format';
+import { fmtPrice, fmtWage, condColor } from '../../ui/format';
 import { worldClubInfo } from '../../game/worldPool';
 import { expectedRole, ROLE_DE } from '../../engine/loanDeal';
 import { FormIcon, MoraleIcon, form100, playerMorale100, statusLevel, statusWord } from '../status';
 import { bestPositions, nationName } from '../player/profileData';
 import { utcDate } from '../player/shared';
 import { CardAttributes, CardPositions } from './PlayerCardParts';
+import { ovSpan, shownPlayer } from '../../game/knowledge';
+import { EstValue } from '../EstValue';
 
 // Größe: so groß wie der Inhalt (Wunsch Pascal), Schrift in derselben Größe wie die Seite
 // dahinter – die Karte wächst nur mit der UI-Skalierung (kein eigener Zoom mehr).
@@ -41,7 +43,9 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   return <div className="pc-fact"><span>{label}</span><b>{children}</b></div>;
 }
 
-export default function PlayerInfoCard({ p, g }: { p: Player; g?: Game }) {
+export default function PlayerInfoCard({ p: real, g }: { p: Player; g?: Game }) {
+  // Fremde Spieler: Schätzung (game/knowledge.ts `shownPlayer`) – Stärke/Attribute/Eignung als Spanne.
+  const p = shownPlayer(g, real);
   const club: Club | undefined = g?.clubs[p.clubId];
   const world = !club && g && p.clubId ? worldClubInfo(g, p.clubId) : undefined;
   const clubName = club?.name ?? world?.name ?? 'Vereinslos';
@@ -71,7 +75,7 @@ export default function PlayerInfoCard({ p, g }: { p: Player; g?: Game }) {
           <span className="pc-face"><PlayerAvatar key={p.id} player={p} club={club} size={130} priority /></span>
         </div>
         <div className="pc-keys">
-          <div className="pc-k"><span>Stärke</span><b className="pc-ovr" style={{ color: vColor(p.overall) }}>{p.overall}</b></div>
+          <div className="pc-k"><span>Stärke</span><b className="pc-ovr"><EstValue s={ovSpan(p)} /></b></div>
           <div className="pc-k"><span>Potenzial</span><ScoutStarBar p={p} g={g} size={19} /></div>
           <div className="pc-k"><span>Alter</span><b>{p.age} Jahre</b></div>
           <div className="pc-k"><span>Nation</span><b className="pc-nat"><NatFlag nat={p.nationality} height={15} />{nationName(p.nationality)}</b></div>

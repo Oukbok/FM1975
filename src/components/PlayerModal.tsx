@@ -25,6 +25,8 @@ import ReportTab from './player/ReportTab';
 import CareerTab from './player/CareerTab';
 import WishesTab from './player/WishesTab';
 import ActionBar from './player/ActionBar';
+import { useClubProfile } from './club/ClubLink';
+import { shownPlayer } from '../game/knowledge';
 
 export type Tab = 'extra' | 'general' | 'character' | 'details' | 'stats' | 'career' | 'contract' | 'wishes' | 'report'
   // frühere Reiter (Aufrufer/alte Links) – werden abgebildet
@@ -53,10 +55,14 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
   const [cur, setCur] = useState<Player>(player);
   useEffect(() => setCur(player), [player]);
   const p = cur;
+  // Fremde Spieler: Anzeige nur über die Schätzung (game/knowledge.ts `shownPlayer`, Mitte der Spannen);
+  // Aktionen/Verträge/Einstellungen bekommen den echten Spieler.
+  const g = useClubProfile()?.game;
+  const v = shownPlayer(g, p);
   const [tab, setTab] = useState<Tab>(mapTab(initialTab ?? 'general'));
   const [, bump] = useState(0);
   const changed = () => bump((n) => n + 1);
-  const best = useMemo(() => bestPositions(p), [p]);
+  const best = useMemo(() => bestPositions(v), [v]);
   // Gewählte Position je Spieler: beim Blättern sofort die beste Position des neuen Spielers
   // (ohne Zwischenbild mit der Auswahl des vorigen – sonst blitzt „Position trainieren“ auf).
   const [pick, setPick] = useState<{ id: string; pos: Position } | null>(null);
@@ -120,23 +126,23 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
         </div>
 
         <div className="pp2-grid">
-          <ProfileHead p={p} club={club} tag={tag} best={best} sel={sel} onSelect={setSel} />
-          <ProfileTop p={p} sel={sel} best={best.map((b) => b.pos)} onSelect={setSel} />
-          <SkillsPanel p={p} pos={sel} onPos={setSel} />
+          <ProfileHead p={v} club={club} tag={tag} best={best} sel={sel} onSelect={setSel} />
+          <ProfileTop p={v} sel={sel} best={best.map((b) => b.pos)} onSelect={setSel} />
+          <SkillsPanel p={v} pos={sel} onPos={setSel} />
           <div className="pp2-right">
             <nav className={`tabs pp-tabs pp2-tabs${tabs.length > 7 ? ' many' : ''}`}>
               {tabs.map(([t, l]) => <button key={t} className={`tab ${active === t ? 'active' : ''}`} onClick={() => setTab(t)}>{l}</button>)}
             </nav>
             <div className="pp2-tabbody" key={p.id + active}>
               {active === 'extra' && extraTab && <div className="pp-extra">{extraTab.content}</div>}
-              {active === 'general' && <GeneralTab p={p} />}
-              {active === 'character' && <CharacterTab p={p} />}
-              {active === 'details' && <DetailsTab p={p} onChange={changed} />}
-              {active === 'stats' && <StatsTab p={p} />}
+              {active === 'general' && <GeneralTab p={v} />}
+              {active === 'character' && <CharacterTab p={v} />}
+              {active === 'details' && <DetailsTab p={v} onChange={changed} />}
+              {active === 'stats' && <StatsTab p={v} />}
               {active === 'career' && <CareerTab p={p} club={club} season={season} />}
               {active === 'contract' && <ContractTab p={p} squad={squad} today={today} negotiation={negotiation} />}
               {active === 'wishes' && <WishesTab p={p} />}
-              {active === 'report' && <ReportTab p={p} squad={squad} />}
+              {active === 'report' && <ReportTab p={v} squad={squad} />}
             </div>
             <ActionBar p={p} onTab={setTab} onChange={changed} />
           </div>

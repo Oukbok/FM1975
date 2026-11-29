@@ -5,6 +5,7 @@
 // Daten: g.messages (engine/messages.ts) – dieselben wie Zentrale › Nachrichten.
 // =============================================================================
 import { LinkedText } from '../../../ui/LinkedText';
+import { ovSpan, spanText } from '../../../game/knowledge';
 import { PlayerMorale } from '../../../components/status';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { openContractScreen } from '../../../screens/contract/contractOpen';
@@ -212,7 +213,7 @@ function Reader({ g, m, onGoto, onWatch, onChange, openPlayer }: {
                 <button key={f.id} className="dz-rface" onClick={() => openPlayer(f.id)} title={`${f.fullName} – Spielerprofil öffnen`}>
                   <PlayerAvatar key={f.id} player={f} club={g.clubs[f.clubId]} size={faces.length > 2 ? 84 : 100} priority />
                   <span className="dz-rface-name">{f.fullName}</span>
-                  <span className="dz-rface-sub"><PosBadge p={f} single /><span>{f.age} J. · Stärke {f.overall}</span></span>
+                  <span className="dz-rface-sub"><PosBadge p={f} single /><span>{f.age} J. · Stärke {spanText(ovSpan(f, g))}</span></span>
                   {f.clubId === g.managedClubId && !f.isYouth && (
                     <span className="dz-rface-mor">Moral <PlayerMorale p={f} size={16} showValue />
                       {fx && <span className={`dz-rface-fx ${fx.d > 0 ? 'pos' : fx.d < 0 ? 'neg' : ''}`}>{fx.d > 0 ? '+' : ''}{fx.d}</span>}

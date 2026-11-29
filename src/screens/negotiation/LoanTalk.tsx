@@ -8,6 +8,8 @@
 // Logik: game/loanTalks.ts, Rechnung engine/loanDeal.ts, Regeln data/loanRules.ts.
 // =============================================================================
 import { useState } from 'react';
+import { ovSpan, shownPlayer } from '../../game/knowledge';
+import { EstValue } from '../../components/EstValue';
 import ClubCrest from '../../components/ClubCrest';
 import Icon from '../../components/Icon';
 import PlayerAvatar from '../../components/PlayerAvatar';
@@ -189,7 +191,8 @@ export function LoanTalk({ g, talkId, onClose, onChange }: { g: Game; talkId: st
     { label: 'Abschluss', state: t.phase === 'done' ? 'done' : agreed ? 'now' : 'todo' },
   ];
   const lc = loanCount(g, own.id);
-  const lenderSquad = lender.playerIds.map((id) => g.players[id]).filter(Boolean).sort((a, b) => b.overall - a.overall);
+  // Rangfolge nach der Schätzung deines Stabs (game/knowledge.ts), nie nach wahren Werten.
+  const lenderSquad = lender.playerIds.map((id) => g.players[id]).filter(Boolean).map((x) => shownPlayer(g, x)).sort((a, b) => b.overall - a.overall);
   const rank = lenderSquad.findIndex((x) => x.id === p.id);
   const lrole = rank < 0 ? '–' : rank < 3 ? 'Leistungsträger' : rank < 11 ? 'Stammspieler' : rank < 16 ? 'Ergänzungsspieler' : 'Reservist';
   return (
@@ -227,7 +230,7 @@ export function LoanTalk({ g, talkId, onClose, onChange }: { g: Game; talkId: st
             </div>
           </div>
           <div className="vt-kpis">
-            <div><b>{Math.round(p.overall)}</b><span>Stärke</span></div>
+            <div><b><EstValue s={ovSpan(p, g)} color={false} /></b><span>Stärke</span></div>
             <div><b>{fmtWage(p.contract.weeklyWage, { unit: false })}</b><span>Gehalt</span></div>
             <div><b>{fmtPrice(mv)}</b><span>Marktwert</span></div>
           </div>

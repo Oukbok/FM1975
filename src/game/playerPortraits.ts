@@ -18,6 +18,8 @@ let any: { src: PlayerPhotoSet[]; has: boolean; faces: boolean } | null = null;
 
 /** Laufendes Spiel für die Zuordnung (null = keines). */
 export function setPortraitGame(g: Game | null): void { current = g; }
+/** Laufendes Spiel der Oberfläche (Anzeigen ohne eigenen Spielstand, z. B. Schätzwerte im Textmodus). */
+export const shellGame = (): Game | null => current;
 
 /** Hat der aktive Datensatz überhaupt Spielerbilder? (schneller Ausstieg für jede Gesichtsanzeige) */
 function hasPortraits(): boolean {

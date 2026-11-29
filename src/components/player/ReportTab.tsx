@@ -1,7 +1,7 @@
 // Reiter „Bericht“: Einschätzung von Trainerteam/Scout – aus den Werten abgeleitet, kein Zufall.
 import { Player, starsToPotential } from '../../types';
 import { starRangeText } from '../../engine/scouting';
-import { potentialSpan } from '../../game/knowledge';
+import { attrSpan, isEstimated, ovSpan, potentialSpan, spanText } from '../../game/knowledge';
 import Icon from '../Icon';
 import { ATTR_DE, POS_DE, PLAYER_TYPE, Section, Line, strengthsWeaknesses } from './shared';
 import { useClubProfile } from '../club/ClubLink';
@@ -66,7 +66,7 @@ export default function ReportTab({ p, squad }: { p: Player; squad?: Player[] })
     <div className="pp-grid pp-grid-report">
       <Section title="Scoutbericht" icon={<Icon name="watchlist" size={15} />}>
         <p className="pp-text">
-          <b>{p.fullName}</b> ist ein {PLAYER_TYPE[p.naturalPosition] ?? 'Spieler'} ({POS_DE[p.naturalPosition]}), Gesamtstärke {p.overall} – {level(p.overall)}.
+          <b>{p.fullName}</b> ist ein {PLAYER_TYPE[p.naturalPosition] ?? 'Spieler'} ({POS_DE[p.naturalPosition]}), Gesamtstärke {isEstimated(p) ? `etwa ${spanText(ovSpan(p))}` : p.overall} – {level(p.overall)}.
           Seine größten Stärken sind <b>{strengths.map((k) => ATTR_DE[k]).join(', ')}</b>.
           Verbesserungsbedarf sehen wir bei <b>{weaknesses.map((k) => ATTR_DE[k]).join(', ')}</b>.
         </p>
@@ -77,10 +77,10 @@ export default function ReportTab({ p, squad }: { p: Player; squad?: Player[] })
       <Section title="Einschätzung" icon={<Icon name="stats" size={15} />}>
         <div className="pp-list">
           <Line label="Rolle im Kader" value={role(p, squad)} strong />
-          <Line label="Gesamtstärke" value={`${p.overall} (${level(p.overall)})`} />
+          <Line label="Gesamtstärke" value={`${spanText(ovSpan(p))} (${level(p.overall)})`} />
           <Line label="Potenzial (Scouts)" value={`${starRangeText(lo, hi)} · ${level(maxOvr)}`} />
           <Line label="Bester Fuß" value={p.preferredFoot === 'both' ? 'Beidfüßig – großer Vorteil' : p.preferredFoot === 'left' ? 'Links' : 'Rechts'} />
-          <Line label="Erfahrung" value={level(p.attributes.experience)} />
+          <Line label="Erfahrung" value={level(attrSpan(p, 'experience').mid)} />
         </div>
       </Section>
     </div>

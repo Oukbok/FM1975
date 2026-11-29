@@ -19,6 +19,8 @@ import {
 } from '../status';
 import { AVAIL_DE, POS_DE, Section, utcDate } from './shared';
 import { nationName } from './profileData';
+import { attrSpan } from '../../game/knowledge';
+import { EstValue } from '../EstValue';
 
 function Tile({ label, info, big, icon, sub, color }: { label: string; info?: InfoKey; big: ReactNode; icon?: ReactNode; sub?: ReactNode; color?: string }) {
   return (
@@ -51,7 +53,8 @@ export default function GeneralTab({ p }: { p: Player }) {
   const pe = personaOf(p);
   const home = g ? homeRegionOf(g, p) : '';
   const homeClub = pe.homeClubId && g ? (g.clubs[pe.homeClubId]?.name ?? g.simClubs?.[pe.homeClubId]?.name) : undefined;
-  const exp = Math.round(p.attributes.experience);
+  const expS = attrSpan(p, 'experience'); // fremde Spieler: Spanne (game/knowledge.ts)
+  const exp = expS.mid;
   const sat = Math.round(p.contract.satisfaction ?? 60);
   const av = availability(p);
   return (
@@ -75,7 +78,7 @@ export default function GeneralTab({ p }: { p: Player }) {
         <Tile label="Größe" big={p.height} sub="cm" />
         <StatusTile kind="fitness" v={fitness100(p)} />
         <StatusTile kind="frische" v={freshness100(p)} />
-        <Tile label="Erfahrung" big={exp} color={vColor(exp)} sub={<span className="pp2-mini"><span style={{ width: `${exp}%` }} /></span>} />
+        <Tile label="Erfahrung" big={<EstValue s={expS} color={false} />} color={vColor(exp)} sub={<span className="pp2-mini"><span style={{ width: `${exp}%` }} /></span>} />
         <StatusTile kind="moral" v={playerMorale100(p)} />
         <StatusTile kind="form" v={form100(p)} />
         <Tile label="Zufriedenheit" info="zufriedenheit" big={sat} color={condColor(sat)} sub="mit dem Vertrag" />

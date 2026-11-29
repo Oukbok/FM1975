@@ -5,7 +5,7 @@ import type { Player, Position } from '../../types';
 import type { Game } from '../../game/state';
 import { currentWeekEffect } from '../../game/trainingWeek';
 import { EFFECT_GROUPS } from '../../engine/trainingPlan';
-import { positionSuitability } from '../../engine/positions';
+import { suitSpan } from '../../game/knowledge';
 import { rankedPositions } from '../../engine/positionSkill';
 import type { AttrKey } from './shared';
 
@@ -45,7 +45,8 @@ export function leadershipText(v: number): string {
 
 /** Die sechs Positionen mit der besten Eignung. */
 export function bestPositions(p: Player): { pos: Position; value: number }[] {
-  return rankedPositions(p, positionSuitability).slice(0, 6).map((r) => ({ pos: r.pos, value: r.value }));
+  // Fremde Spieler (Sicht aus game/knowledge.ts): nach der geschätzten Eignung.
+  return rankedPositions(p, (x, pos) => suitSpan(x, pos).mid).slice(0, 6).map((r) => ({ pos: r.pos, value: r.value }));
 }
 
 /**

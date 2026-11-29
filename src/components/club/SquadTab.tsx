@@ -10,6 +10,8 @@ import { fmtPrice, vColor } from '../../ui/format';
 import { GROUP_DE, ScoutStarBar, ScoutStars, avg, groupOf, monthsUntil, scoutMid } from '../../views/shared';
 import { ClubTabProps } from './shared';
 import PosBadge from '../PosBadge';
+import { ovSpan, shownPlayer } from '../../game/knowledge';
+import { EstValue } from '../EstValue';
 
 type Sort = 'nr' | 'name' | 'pos' | 'ovr' | 'pot' | 'age' | 'val' | 'ctr';
 const GROUP_ORDER = ['GK', 'DEF', 'MID', 'ATT'];
@@ -22,7 +24,8 @@ export default function SquadTab({ g, d, openPlayer, onTalk, talkErr }: ClubTabP
   const setSort = (k: Sort) => { if (k === sort) setDesc((x) => !x); else { setSortKey(k); setDesc(false); } };
   const [grp, setGrp] = useState('all');
   const today = g.calendar.currentDate;
-  const all = d.squad;
+  // Fremde Vereine: Schätzung (game/knowledge.ts) – sortiert/gemittelt nach der Mitte der Spanne.
+  const all = d.squad.map((p) => shownPlayer(g, p));
   if (!all.length) {
     return (
       <DashBox title="Kader" icon="squad" span={3} rows={2}>
@@ -73,7 +76,7 @@ export default function SquadTab({ g, d, openPlayer, onTalk, talkErr }: ClubTabP
                   <td className="nowrap rl-name"><LeaderName p={p}>{p.fullName}</LeaderName>{p.transferListed && <span className="cmx-tag">Transferliste</span>}</td>
                   <td className="ctr"><PosBadge p={p} /></td>
                   <td className="num">{p.age}</td>
-                  <td className="num"><b style={{ color: vColor(p.overall) }}>{p.overall}</b></td>
+                  <td className="num"><b><EstValue s={ovSpan(p)} /></b></td>
                   <td className="nowrap"><ScoutStarBar p={p} /></td>
                   <td className="num">{fmtPrice(p.contract.transferValue)}</td>
                   <td className="num muted">{monthsUntil(today, p.contract.expiryDate)} M.</td>
@@ -110,14 +113,14 @@ export default function SquadTab({ g, d, openPlayer, onTalk, talkErr }: ClubTabP
         {expiring.length ? expiring.slice(0, 4).map((p) => (
           <div key={p.id} data-pid={p.id} className="dlist-row clickable" onClick={() => openPlayer(p.id)}>
             <PosBadge p={p} compact /><span className="grow"><LeaderName p={p}>{p.fullName}</LeaderName></span>
-            <span className="val" style={{ color: vColor(p.overall) }}>{p.overall}</span>
+            <EstValue className="val" s={ovSpan(p)} />
           </div>
         )) : <div className="dnote">Niemand.</div>}
         <div className="dsec">Wechselwillig oder auf der Transferliste ({unhappy.length})</div>
         {unhappy.length ? unhappy.slice(0, 4).map((p) => (
           <div key={p.id} data-pid={p.id} className="dlist-row clickable" onClick={() => openPlayer(p.id)}>
             <PosBadge p={p} compact /><span className="grow"><LeaderName p={p}>{p.fullName}</LeaderName></span>
-            <span className="val" style={{ color: vColor(p.overall) }}>{p.overall}</span>
+            <EstValue className="val" s={ovSpan(p)} />
           </div>
         )) : <div className="dnote">Alle Spieler sind zufrieden.</div>}
         {talkErr && <div className="dnote mt8" style={{ color: 'var(--red)', fontWeight: 700 }}>{talkErr}</div>}

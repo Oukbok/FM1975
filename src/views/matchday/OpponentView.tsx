@@ -9,6 +9,7 @@
 // Daten: game/opponentView.ts.
 // =============================================================================
 import ClubCrest from '../../components/ClubCrest';
+import { shownPlayer } from '../../game/knowledge';
 import { ClubLink } from '../../components/club/ClubLink';
 import { getFormation } from '../../data/formations';
 import { COMP_DE } from '../office/career/parts';
@@ -37,7 +38,7 @@ export function OpponentView({ g, onGoto, onWatch }: { g: Game; onGoto: (s: Scre
   const full = !!opp && opp.playerIds.length > 0;
   const name = oppId ? oppName(g, oppId) : '';
   const oppRow = oppId ? tableRow(g, oppId) : undefined;
-  const oppSquad = oppId ? squadOf(g, oppId) : [];
+  const oppSquad = oppId ? squadOf(g, oppId).map((p) => shownPlayer(g, p)) : []; // Schätzung (game/knowledge.ts)
   const mySquad = squadOf(g);
   const h2h = oppId ? h2hSummary(g, oppId) : null;
   const units = oppId ? unitCompare(g, oppId) : null;
@@ -110,7 +111,7 @@ export function OpponentView({ g, onGoto, onWatch }: { g: Game; onGoto: (s: Scre
           <>
             <div className="opx-kpis">
               <Kpi value={oppRow ? `${oppRow.position}.` : '–'} label="Platz" />
-              <Kpi value={Math.round(avg(oppSquad.map((p) => p.overall)))} label="Stärke" />
+              <Kpi value={`≈ ${Math.round(avg(oppSquad.map((p) => p.overall)))}`} label="Stärke" />
               <Kpi value={oppRow ? `${oppRow.goalsFor}:${oppRow.goalsAgainst}` : '–'} label="Tore" />
             </div>
             {units && <UnitRadar units={units} me={myClub.shortName || myClub.name} opp={opp?.shortName || name} meId={myClub.id} oppId={oppId} />}

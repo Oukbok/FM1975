@@ -10,9 +10,9 @@ import ClubCrest from '../ClubCrest';
 import { ClubLink, useClubProfile } from '../club/ClubLink';
 import { ScoutStarBar } from '../../views/shared';
 import { personaOf, personaTitle } from '../../engine/persona';
-import { personaKnown } from '../../game/knowledge';
+import { ovSpan, personaKnown, suitSpan } from '../../game/knowledge';
+import { EstValue } from '../EstValue';
 import { POSITION_NAMES_DE } from '../../engine/positions';
-import { vColor } from '../../ui/format';
 import { InfoTip } from '../../ui/InfoTip';
 import { PLAYER_TYPE } from './shared';
 import { nationName } from './profileData';
@@ -57,7 +57,7 @@ export default function ProfileHead({ p, club, tag, best, sel, onSelect }: {
         </div>
         <div className="pp2-facts">
           <div className="pp2-keyrow">
-            <div className="pp2-kv"><span>Stärke<InfoTip k="staerke" /></span><b className="pp2-big">{p.overall}</b></div>
+            <div className="pp2-kv"><span>Stärke<InfoTip k="staerke" /></span><b className="pp2-big"><EstValue s={ovSpan(p)} color={false} /></b></div>
             <div className="pp2-kv"><span>Potenzial<InfoTip k="potenzial" /></span><b><ScoutStarBar p={p} g={g} size={22} /></b></div>
             <div className="pp2-kv"><span>Alter</span><b>{p.age} Jahre</b></div>
             <div className="pp2-kv"><span>Nation</span><b><NatLink nat={p.nationality} name={nationName(p.nationality)} /></b></div>
@@ -73,7 +73,7 @@ export default function ProfileHead({ p, club, tag, best, sel, onSelect }: {
               </tr>
               <tr>
                 <th>Eignung</th>
-                {best.map((b) => <td key={b.pos} className="pp2-posval" style={{ color: vColor(b.value) }}>{b.value}</td>)}
+                {best.map((b) => <td key={b.pos} className="pp2-posval"><EstValue s={suitSpan(p, b.pos)} /></td>)}
               </tr>
             </tbody>
           </table>

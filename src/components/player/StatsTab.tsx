@@ -9,6 +9,7 @@ import DevChart from './DevChart';
 import RecentMatches from './MatchesTab';
 import { AttributeChanges, PotentialBox, RatingHistory } from './DevelopmentParts';
 import { Section } from './shared';
+import { isEstimated } from '../../game/knowledge';
 
 type Row = [string, (s: PlayerStats) => string | number];
 const avg = (s: PlayerStats) => (s.averageRating > 0 ? s.averageRating.toFixed(2) : '–');
@@ -72,10 +73,11 @@ export default function StatsTab({ p }: { p: Player }) {
   const g = useClubProfile()?.game;
   const s = p.seasonStats, c = p.careerStats;
   const st = streaks(g, p);
+  const est = isEstimated(p); // fremder Spieler: keine Verläufe wahrer Werte
   return (
     <div className="pp3-stats">
       <Section title={<>Spielerentwicklung<InfoTip k="spielerentwicklung" /></>}>
-        <DevChart p={p} g={g} />
+        {est ? <div className="pp-note">Den Verlauf von Stärke und Werten kennt nur, wer den Spieler täglich sieht – bei fremden Spielern gibt es nur die Schätzung deines Stabs.</div> : <DevChart p={p} g={g} />}
       </Section>
       <Section title="Vereinsspiele">
         <div className="pp3-two">
@@ -92,9 +94,9 @@ export default function StatsTab({ p }: { p: Player }) {
       </Section>
       <div className="pp3-two">
         <PotentialBox p={p} />
-        <Section title="Bewertungen und Gründe"><RatingHistory p={p} /></Section>
+        {!est && <Section title="Bewertungen und Gründe"><RatingHistory p={p} /></Section>}
       </div>
-      <Section title="Attribut-Veränderungen"><AttributeChanges p={p} /></Section>
+      {!est && <Section title="Attribut-Veränderungen"><AttributeChanges p={p} /></Section>}
       <RecentMatches p={p} />
     </div>
   );

@@ -4,6 +4,10 @@
 // Verhandlung (knowledgeView), Charakter (characterKnowledge), Verhandlung (scoutKnowledge).
 // Dazu: eigener Spieler nach drei vollen Saisons genau, fremder Spieler ohne Scouting breit,
 // nach einem Bericht schmaler; Anzeigen ändern den Spielstand nicht.
+// Geschätzte Werte (Wunsch Pascal): Spannen für Stärke/Attribute/Eignung enthalten immer den
+// wahren Wert, die Lage ist nicht immer die Mitte, schrumpft monoton mit der Kenntnis, eigener
+// Kader genau, Sicht (`shownPlayer`) = Mitte der Spannen; Weltstars ab 1985 genau bekannt;
+// verdeckte Werte eigener Spieler nach drei vollen Saisons genau.
 //   node scripts/run-ts.mjs tests/knowledge-test.ts   (SAVE=… anderer Stand)
 import { readFileSync } from 'node:fs';
 import { decompressFromUTF16 } from 'lz-string';
@@ -19,6 +23,11 @@ import { scoutKnowledge } from '../src/game/transferTalks';
 import { poolRows } from '../src/game/playerPool';
 import { seasonsAtClub } from '../src/game/potentialKnowledge';
 import { KNOWN_AFTER_SEASONS } from '../src/engine/scouting';
+import { attrSpan, knownSpans, ovSpan, shownPlayer, spansOf, suitSpan } from '../src/game/knowledge';
+import { spanAround, knowCtx, knowledge } from '../src/game/playerPool';
+import { hiddenKnowledge, estimateHidden } from '../src/game/hiddenTraits';
+import { positionSuitability } from '../src/engine/positions';
+import { HIDDEN_WORDS } from '../src/data/hiddenTraitWords';
 
 let fails = 0, checks = 0;
 const ok = (c: unknown, msg: string) => { checks++; if (!c) { fails++; console.error('FEHLER:', msg); } };
@@ -105,11 +114,90 @@ for (const f of saves) {
   if (!hadScouting) delete g.scouting;
   console.log(`  ${low.length} kaum bekannte fremde Spieler: breit, nach Bericht schmaler (Potenzial schmaler bei ${narrower})`);
 
+
+  // 6) Geschätzte Werte fremder Spieler: Spannen enthalten den wahren Wert, Lage gleichverteilt.
+  {
+    let spans = 0, low = 0, high = 0, midish = 0;
+    const AK = ['passing', 'tackling', 'speed', 'shooting', 'vision', 'heading', 'stamina', 'experience'] as const;
+    for (const p of foreign.slice(0, 400)) {
+      const kp = knownSpans(g, p);
+      const v = shownPlayer(g, p);
+      if (!kp) { ok(v === p, `${p.fullName}: genau bekannt, aber Sicht ≠ Spieler`); continue; }
+      ok(spansOf(v) === kp || !!spansOf(v), `${p.fullName}: Sicht ohne Spannen`);
+      const o = ovSpan(v);
+      ok(o.lo <= p.overall && p.overall <= o.hi, `${p.fullName}: Stärke ${p.overall} nicht in ${o.lo}–${o.hi}`);
+      ok(v.overall === o.mid, `${p.fullName}: Sicht-Stärke ${v.overall} ≠ Mitte ${o.mid}`);
+      for (const a of AK) {
+        const t = Math.round(p.attributes[a]); const s = attrSpan(v, a);
+        ok(s.lo <= t && t <= s.hi, `${p.fullName}: ${a} ${t} nicht in ${s.lo}–${s.hi}`);
+        ok(v.attributes[a] === s.mid, `${p.fullName}: Sicht-${a} ≠ Mitte`);
+        if (s.hi - s.lo >= 6) { spans++; const f = (t - s.lo) / (s.hi - s.lo); if (f < 0.3) low++; else if (f > 0.7) high++; else midish++; }
+      }
+      for (const pos of ['IV', 'ZM', 'MS'] as const) {
+        const t = positionSuitability(p, pos); const s = suitSpan(v, pos);
+        ok(s.lo <= t && t <= s.hi, `${p.fullName}: Eignung ${pos} ${t} nicht in ${s.lo}–${s.hi}`);
+      }
+      ok(ovSpan(p, g).lo === o.lo && ovSpan(p, g).hi === o.hi, `${p.fullName}: Spanne Spieler ≠ Sicht`);
+      const kv = knowledgeView(g, p)!;
+      ok(kv.ovLo === o.lo && kv.ovHi === o.hi, `${p.fullName}: Stärke-Spanne Profil ≠ Transfermarkt`);
+    }
+    ok(spans > 50, `zu wenige breite Spannen (${spans})`);
+    ok(low > spans * 0.18 && high > spans * 0.18, `Lage nicht gleichverteilt: unten ${low}, Mitte ${midish}, oben ${high}`);
+    console.log(`  ${spans} breite Attribut-Spannen: wahrer Wert unten ${low} · Mitte ${midish} · oben ${high} (nicht immer die Mitte)`);
+    // Eigener Kader immer genau, Sicht = Spieler.
+    for (const p of own) ok(shownPlayer(g, p) === p && ovSpan(p, g).exact && attrSpan(p, 'passing', g).exact, `${p.fullName}: eigener Spieler nicht genau`);
+    // Schreiben durch die Sicht landet am Spieler; Lesen wahrer Werte nie über die Sicht.
+    const fp = foreign.find((p) => knownSpans(g, p));
+    if (fp) { const v = shownPlayer(g, fp); const old = fp.form; (v as { form: number }).form = old + 1; ok(fp.form === old + 1, 'Sicht schreibt nicht durch'); fp.form = old; }
+  }
+  // 7) Monotonie: steigende Kenntnis → Spanne schrumpft um den wahren Wert, nie ein Sprung; 0,97 = genau.
+  {
+    let bad = 0;
+    for (let i = 0; i < 300; i++) {
+      const id = `t${i}`, v = 30 + (i * 7) % 65;
+      let prev = spanAround(id, 'ov', v, 0, 20, 20, 99);
+      for (let k = 0.02; k <= 1.0001; k += 0.02) {
+        const s = spanAround(id, 'ov', v, k, 20, 20, 99);
+        if (s.lo < prev.lo || s.hi > prev.hi || s.lo > v || s.hi < v) bad++;
+        prev = s;
+      }
+      const e = spanAround(id, 'ov', v, 0.97, 20, 20, 99);
+      if (!(e.lo === v && e.hi === v)) bad++;
+    }
+    ok(bad === 0, `Spannen nicht monoton/genau (${bad} Fälle)`);
+    console.log('  Spannen schrumpfen monoton um den wahren Wert, ab Kenntnis 0,97 genau');
+  }
+  // 8) Weltstars: ab 1985 praktisch genau bekannt (Top 20 der Welt außerhalb des eigenen Vereins).
+  {
+    const ctx = knowCtx(g);
+    const rows = poolRows(g).rows.filter((r) => !r.youth && r.clubId !== g.managedClubId).sort((a, b) => b.ov - a.ov).slice(0, 20);
+    const ks = rows.map((r) => knowledge(ctx, r));
+    const year = Number(g.calendar.currentDate.slice(0, 4));
+    const need = year >= 1985 ? 0.95 : 0.8;
+    const share = ks.filter((k) => k >= need).length / ks.length;
+    ok(share >= 0.85, `Weltstars ${year}: nur ${(share * 100).toFixed(0)} % mit Kenntnis ≥ ${need}`);
+    console.log(`  Top 20 der Welt: ${(share * 100).toFixed(0)} % mit Kenntnis ≥ ${need} (Ø ${(ks.reduce((a, b) => a + b, 0) / ks.length).toFixed(2)})`);
+  }
+  // 9) Verdeckte Werte eigener Spieler: nach drei vollen Saisons genau (wie das Potenzial).
+  {
+    let n = 0;
+    for (const p of own) {
+      const hk = hiddenKnowledge(g, p);
+      if (seasonsAtClub(g, p) >= KNOWN_AFTER_SEASONS) {
+        n++;
+        ok(hk === 1, `${p.fullName}: verdeckte Werte nach ${seasonsAtClub(g, p)} Saisons nicht genau (${hk})`);
+        const e = estimateHidden(p, 'verletzung', hk, true);
+        const words = HIDDEN_WORDS.verletzung; let lv = 0; words.forEach(([min], i) => { if ((p.development.injuryProneness ?? 30) >= min) lv = i; });
+        ok(e.level === lv, `${p.fullName}: verdeckter Wert bei voller Kenntnis falsch eingestuft`);
+      } else ok(hk < 1 && hk >= 0.25, `${p.fullName}: ${seasonsAtClub(g, p)} Saisons, verdeckte Kenntnis ${hk}`);
+    }
+    console.log(`  ${n} eigene Spieler ≥ ${KNOWN_AFTER_SEASONS} Saisons: verdeckte Werte genau`);
+  }
   // 5) Nur Anzeige: gespeicherte Spannen unverändert.
   ok(JSON.stringify(Object.values(g.players).map((p) => [p.id, p.scoutedPotentialMin, p.scoutedPotentialMax, p.potentialStars])) === snap, 'Anzeige hat gespeicherte Scout-Spannen verändert');
   // Die Wissensschicht selbst schreibt nichts (Spielerinfo-Box/Gespräche dürfen Hilfsfelder anlegen).
   const pure = JSON.stringify(g);
-  for (const p of sample) { knowledgeOf(g, p); knowledgeView(g, p); potentialSpan(g, p); personaKnown(g, p); }
+  for (const p of sample) { knowledgeOf(g, p); knowledgeView(g, p); potentialSpan(g, p); personaKnown(g, p); const v = shownPlayer(g, p); void [v.overall, v.attributes.passing, ovSpan(v), attrSpan(v, 'speed')]; }
   for (const r of world) { knowledgeOf(g, r.id); knowledgeView(g, r.id); }
   ok(JSON.stringify(g) === pure, 'game/knowledge.ts hat den Spielstand verändert');
 }

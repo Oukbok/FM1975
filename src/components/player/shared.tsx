@@ -156,8 +156,10 @@ export function Line({ label, value, strong, color }: { label: React.ReactNode; 
  * nur bei niedrigen Werten Warnfarbe). `tier` hebt Schlüsselattribute hervor bzw. dimmt
  * für die gewählte Position unwichtige Werte.
  */
-export function Bar({ label, value, max = 100, tone = 'q', tier }: {
+export function Bar({ label, value, max = 100, tone = 'q', tier, text }: {
   label: React.ReactNode; value: number; max?: number; tone?: 'q' | 'cond'; tier?: AttrTier | 'dim';
+  /** Anzeige statt der Zahl (z. B. geschätzte Spanne „62–70“). */
+  text?: string;
 }) {
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
   const fill = tier === 'core' ? 'var(--pos-key)' : tone === 'cond' ? condBar(value) : vBar(value);
@@ -166,7 +168,7 @@ export function Bar({ label, value, max = 100, tone = 'q', tier }: {
     <div className={`pp-bar-row${tier ? ' pp-tier-' + tier : ''}`}>
       <span className="pp-bar-lbl">{label}</span>
       <div className="pp-bar-track"><div className="pp-bar-fill" style={{ width: `${pct}%`, background: fill }} /></div>
-      <span className="pp-bar-val" style={{ color: col }}>{value}</span>
+      <span className={`pp-bar-val${text && text.includes('–') ? ' est-rng' : ''}`} style={{ color: col }}>{text ?? value}</span>
     </div>
   );
 }

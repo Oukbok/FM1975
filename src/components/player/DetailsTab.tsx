@@ -9,6 +9,7 @@ import { rankedPositions, setTrainingPosition, skillOf, TRAIN_CAP } from '../../
 import { InfoTip } from '../../ui/InfoTip';
 import { StatusLine, fitness100, freshness100 } from '../status';
 import { HiddenLine } from './HiddenLine';
+import { attrSpan, spanText } from '../../game/knowledge';
 import { AVAIL_DE, INJURY_SEV_DE, INJURY_TYPE_DE, Bar, Line, Section, utcDate } from './shared';
 import Select from '../../ui/Select';
 
@@ -101,7 +102,7 @@ export default function DetailsTab({ p, onChange }: { p: Player; onChange: () =>
         <Section title="Belastung">
           <StatusLine kind="frische" value={freshness100(p)} />
           <StatusLine kind="fitness" value={fitness100(p)} />
-          <Bar label="Robustheit" value={Math.round(p.attributes.strength)} />
+          <Bar label="Robustheit" value={attrSpan(p, 'strength').mid} text={spanText(attrSpan(p, 'strength'))} />
           <div className="pp2-hidden"><HiddenLine g={g} p={p} trait="verletzung" /></div>
         </Section>
       </div>

@@ -49,6 +49,11 @@ function ownQuality(g: Game, p: Player, scout: number, team: ReturnType<typeof o
   return Math.max(scout, coach);
 }
 
+/** Genauigkeit 0–1 deines Stabs für einen eigenen Spieler (Scouts bzw. Trainerteam; auch für verdeckte Werte). */
+export function ownKnowQuality(g: Game, p: Player): number {
+  return ownQuality(g, p, ownScoutQuality(g), g.staff ? ownCoaching(g) : null);
+}
+
 /** Spannen des eigenen Kaders neu rechnen (Profis; die Jugend nähert sich wöchentlich an). */
 export function refreshOwnEstimates(g: Game, only?: Player): void {
   const club = g.clubs[g.managedClubId];

@@ -3,8 +3,8 @@
 // Nachrichten-Kästen Vertragsverlängerungen / Gerüchteküche / Trainerkarussell.
 // =============================================================================
 import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
+import { ovSpan, spanText, suitSpan } from '../../../game/knowledge';
 import { ClubLink } from '../../../components/club/ClubLink';
-import { positionSuitability } from '../../../engine/positions';
 import type { Game } from '../../../game/state';
 import type { TLNews, TLRow } from '../../../game/transferLogView';
 import type { Position } from '../../../types';
@@ -16,11 +16,13 @@ import PosBadge from '../../../components/PosBadge';
 import { NatFlag } from '../../../components/competition/CountryFlag';
 
 /** Positionen mit Stärke: Stammposition + bis zu zwei Nebenpositionen. */
-function positionsOf(r: TLRow): { pos: string; v: number }[] {
+function positionsOf(r: TLRow, g: Game): { pos: string; v: number; t: string }[] {
   const p = r.player;
-  if (!p) return [{ pos: r.e.pos, v: r.e.ov }];
+  if (!p) return [{ pos: r.e.pos, v: r.e.ov, t: String(r.e.ov) }];
+  // Fremde Spieler: Schätzung (game/knowledge.ts).
+  const sp = (pos: Position, i: number) => (i === 0 ? ovSpan(p, g) : suitSpan(p, pos, g));
   const list: Position[] = [p.naturalPosition, ...(p.secondaryPositions ?? []).filter((x) => x !== p.naturalPosition)].slice(0, 3);
-  return list.map((pos, i) => ({ pos, v: i === 0 ? Math.round(p.overall) : Math.round(positionSuitability(p, pos)) }));
+  return list.map((pos, i) => { const s = sp(pos, i); return { pos, v: s.mid, t: spanText(s) }; });
 }
 
 export function WindowSide({ g, league, label, top, onOpen }: { g: Game; league: string; label: string; top?: TLRow; onOpen: (id: string) => void }) {
@@ -40,8 +42,8 @@ export function WindowSide({ g, league, label, top, onOpen }: { g: Game; league:
           <div className={`tw-totw-name ${top.player ? 'clickable' : ''}`} onClick={() => top.player && onOpen(top.e.p)}>{top.e.n}</div>
           <div className="tw-kv"><span>Nationalität</span><b><NatFlag nat={top.e.nat} height={16} /></b></div>
           <div className="tw-kv"><span>Potenzial</span><b>{potText(top)}</b></div>
-          <div className="tw-kv"><span>Position</span><b className="tw-posrow">{positionsOf(top).map((x) => <PosBadge key={x.pos} pos={x.pos} />)}</b></div>
-          <div className="tw-kv"><span>Stärke</span><b className="tw-posrow">{positionsOf(top).map((x) => <span key={x.pos} className="tw-posv" style={{ color: vColor(x.v) }}>{x.v}</span>)}</b></div>
+          <div className="tw-kv"><span>Position</span><b className="tw-posrow">{positionsOf(top, g).map((x) => <PosBadge key={x.pos} pos={x.pos} />)}</b></div>
+          <div className="tw-kv"><span>Stärke</span><b className="tw-posrow">{positionsOf(top, g).map((x) => <span key={x.pos} className="tw-posv" style={{ color: vColor(x.v) }}>{x.t}</span>)}</b></div>
           <div className="tw-kv"><span>Alter</span><b>{top.e.age}</b></div>
           <div className="tw-kv"><span>Ablöse</span><b>{feeText(top)}</b></div>
           <div className="tw-kv"><span>Vertragsende</span><b>{fmtDate(top.expiry)}</b></div>

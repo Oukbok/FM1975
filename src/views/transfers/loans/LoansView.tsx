@@ -13,6 +13,8 @@
 // Logik: game/loanTalks.ts, game/loanMarket.ts, game/loanLife.ts, Regeln data/loanRules.ts.
 // =============================================================================
 import { useState } from 'react';
+import { ovSpan, shownPlayer } from '../../../game/knowledge';
+import { EstValue } from '../../../components/EstValue';
 import PosBadge from '../../../components/PosBadge';
 import { CalendarEngine } from '../../../engine/calendar';
 import { expectedRole, loanStats, ROLE_DE, termsLines } from '../../../engine/loanDeal';
@@ -130,9 +132,10 @@ function candidatesFor(g: Game): Player[] {
   const out: Player[] = [];
   for (const c of Object.values(g.clubs)) {
     if (c.id === own.id || !isAiClub(g, c)) continue;
-    for (const p of loanCandidates(g, c, today)) if (expectedRole(p, mine) !== 'bench') out.push(p);
+    for (const p of loanCandidates(g, c, today)) if (expectedRole(shownPlayer(g, p), mine) !== 'bench') out.push(p);
   }
-  return out.sort((a, b) => b.overall - a.overall).slice(0, 60);
+  // Sortiert nach der Schätzung (game/knowledge.ts), nie nach dem wahren Wert.
+  return out.sort((a, b) => ovSpan(b, g).mid - ovSpan(a, g).mid).slice(0, 60);
 }
 
 function AusgeliehenTab({ g, onChange }: { g: Game; onChange: () => void }) {
@@ -168,8 +171,8 @@ function AusgeliehenTab({ g, onChange }: { g: Game; onChange: () => void }) {
                     <td className="ctr"><PosBadge p={p} compact /></td>
                     <td className="num">{p.age}</td>
                     <td className="nowrap"><ClubName g={g} id={p.clubId} /></td>
-                    <td className="num"><b>{Math.round(p.overall)}</b></td>
-                    <td className="nowrap">{ROLE_DE[expectedRole(p, mine)]}</td>
+                    <td className="num"><b><EstValue s={ovSpan(p, g)} color={false} /></b></td>
+                    <td className="nowrap">{ROLE_DE[expectedRole(shownPlayer(g, p), mine)]}</td>
                     <td className="num nowrap muted">{fmtWage(p.contract.weeklyWage)}</td>
                     <td className="nowrap"><button type="button" className="b3 b3-s" disabled={!!block} title={block ?? 'Verhandlungstisch öffnen'} onClick={() => ask(p)}>Leihe anfragen</button></td>
                   </tr>

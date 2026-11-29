@@ -121,3 +121,101 @@ export function potentialSpan(g: Game | undefined | null, p: Player): [number, n
 export function personaKnown(g: Game | undefined | null, p: Player): boolean {
   return !!g && (isOwn(g, p) || knowledgeOf(g, p) >= KNOW.persona);
 }
+
+// =============================================================================
+// GESCHÄTZTE WERTE FREMDER SPIELER (Wunsch Pascal: Stärke und Attribute als Spanne, die wahre
+// Zahl nicht immer in der Mitte). Eigener Kader immer genau. Breite aus der Kenntnis, Lage fest
+// je Spieler + Wert (`spanAround` in playerPool.ts); bei steigender Kenntnis schrumpft die Spanne
+// um die wahre Zahl. Für die Anzeige gibt `shownPlayer` eine Lese-Sicht des Spielers zurück:
+// `overall`, `attributes` und `positionRatings` liefern dort die Mitte der Spanne – so sortieren,
+// färben und vergleichen alle Bausteine nach der Schätzung, nie nach dem wahren Wert. Die Spannen
+// selbst liefern `ovSpan`/`attrSpan`/`suitSpan` (für Sicht und echten Spieler gleich).
+// Schreiben geht an den echten Spieler durch; die Sicht nie speichern oder an die Engine geben.
+// =============================================================================
+import type { Position, PlayerAttributes } from '../types';
+import { spanAround, type Span } from './playerPool';
+import { positionSuitability } from '../engine/positions';
+export type { Span };
+
+/** Breite der Attribut-Spannen bei geringer Kenntnis (Stärke: 20). */
+const ATTR_SCALE = 24;
+
+export interface KnownPlayer {
+  k: number;
+  ov: Span;
+  attr(key: keyof PlayerAttributes): Span;
+  /** Eignung für eine Position (Stammposition = Spanne der Stärke, wenn gleich). */
+  suit(pos: Position): Span;
+}
+
+const exactSpan = (v: number): Span => { const t = Math.round(v); return { lo: t, hi: t, mid: t, exact: true }; };
+const SPANS = new WeakMap<object, KnownPlayer>();
+const VIEWS = new WeakMap<Player, { key: string; view: Player }>();
+
+/** Spannen für einen fremden Spieler (null = eigener Spieler, ohne Spielstand oder genau bekannt). */
+export function knownSpans(g: Game | undefined | null, p: Player): KnownPlayer | null {
+  if (!g || isOwn(g, p) || !p.clubId) return null;
+  const v = knowledgeView(g, p);
+  if (!v) return null;
+  const k = v.k;
+  const ov: Span = { lo: v.ovLo, hi: v.ovHi, mid: v.ov, exact: v.ovLo === v.ovHi };
+  if (ov.exact && k >= 0.97) return null;
+  return {
+    k, ov,
+    attr: (key) => spanAround(p.id, `a|${key}`, p.attributes[key] ?? 0, k, ATTR_SCALE, 1, 100),
+    suit: (pos) => {
+      const t = positionSuitability(p, pos);
+      return pos === p.naturalPosition && t === Math.round(p.overall) ? spanAround(p.id, 'ov', p.overall, k, 20, 20, 99) : spanAround(p.id, `pos|${pos}`, t, k, 20, 1, 99);
+    },
+  };
+}
+
+/**
+ * Lese-Sicht eines Spielers für die Anzeige: eigener (oder genau bekannter) Spieler = er selbst,
+ * fremder = Proxy mit geschätzten Werten (Mitte der Spannen). Je Spieler und Tag zwischengespeichert.
+ */
+export function shownPlayer(g: Game | undefined | null, p: Player): Player {
+  if (!g || !p) return p;
+  if (SPANS.has(p)) return p; // schon eine Sicht
+  const key = `${g.calendar.currentDate}|${g.managedClubId}|${p.clubId}`;
+  const c = VIEWS.get(p);
+  if (c && c.key === key) return c.view;
+  const kp = knownSpans(g, p);
+  if (!kp) { VIEWS.set(p, { key, view: p }); return p; }
+  const attrs = new Proxy(p.attributes, {
+    get: (t, prop, r) => (typeof prop === 'string' && typeof (t as unknown as Record<string, unknown>)[prop] === 'number' ? kp.attr(prop as keyof PlayerAttributes).mid : Reflect.get(t, prop, r)),
+  });
+  const ratings = new Proxy(p.positionRatings ?? {}, {
+    get: (t, prop, r) => (typeof prop === 'string' && typeof (t as Record<string, unknown>)[prop] === 'number' ? kp.suit(prop as Position).mid : Reflect.get(t, prop, r)),
+  });
+  const view = new Proxy(p, {
+    get: (t, prop, r) => (prop === 'overall' ? kp.ov.mid : prop === 'attributes' ? attrs : prop === 'positionRatings' ? ratings : Reflect.get(t, prop, r)),
+    set: (t, prop, v) => Reflect.set(t, prop, v),
+  });
+  SPANS.set(view, kp);
+  VIEWS.set(p, { key, view });
+  return view;
+}
+
+/** Spannen einer Sicht (null = genau: eigener Spieler oder genau bekannt). */
+export const spansOf = (p: Player): KnownPlayer | null => SPANS.get(p) ?? null;
+/** Ist die Anzeige dieses Spielers eine Schätzung? */
+export const isEstimated = (p: Player): boolean => SPANS.has(p);
+
+/** Stärke als Spanne (Sicht oder Spieler mit Spielstand). */
+export function ovSpan(p: Player, g?: Game | null): Span {
+  const kp = spansOf(g ? shownPlayer(g, p) : p);
+  return kp ? kp.ov : exactSpan(p.overall);
+}
+/** Attribut als Spanne. */
+export function attrSpan(p: Player, key: keyof PlayerAttributes, g?: Game | null): Span {
+  const kp = spansOf(g ? shownPlayer(g, p) : p);
+  return kp ? kp.attr(key) : exactSpan(p.attributes[key] ?? 0);
+}
+/** Eignung für eine Position als Spanne. */
+export function suitSpan(p: Player, pos: Position, g?: Game | null): Span {
+  const kp = spansOf(g ? shownPlayer(g, p) : p);
+  return kp ? kp.suit(pos) : exactSpan(positionSuitability(p, pos));
+}
+/** Text einer Spanne: „62–70“ bzw. „66“. */
+export const spanText = (s: Span): string => (s.lo === s.hi ? String(s.lo) : `${s.lo}–${s.hi}`);

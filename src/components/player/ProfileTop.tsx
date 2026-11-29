@@ -2,7 +2,8 @@
 // „Position trainieren“), Saisonbilanz (alle Pflichtspiele) und Vertragsstatus.
 import { useState } from 'react';
 import type { Player, Position } from '../../types';
-import { POSITION_NAMES_DE, positionSuitability } from '../../engine/positions';
+import { POSITION_NAMES_DE } from '../../engine/positions';
+import { isEstimated, spanText, suitSpan } from '../../game/knowledge';
 import {
   dayNum, floorOf, IDLE_DAYS, setTrainingPosition, skillOf, skillTier, TIER_DE, TRAIN_CAP,
 } from '../../engine/positionSkill';
@@ -40,12 +41,14 @@ export default function ProfileTop({ p, sel, best, onSelect }: {
     setTrainingPosition(p, train === sel ? null : sel, today);
     force((n) => n + 1);
   };
-  const suit = (pos: Position) => positionSuitability(p, pos);
+  // Fremde Spieler: geschätzte Eignung (Mitte der Spanne; Text mit Spanne).
+  const suit = (pos: Position) => suitSpan(p, pos).mid;
+  const est = isEstimated(p);
 
   return (
     <div className="pp2-topright">
       <div className="pp2-pitchbox">
-        <PositionPitch p={p} sel={sel} train={train} best={best} suit={suit} onSelect={onSelect} />
+        <PositionPitch p={p} sel={sel} train={train} best={best} suit={suit} approx={est} onSelect={onSelect} />
       </div>
       <div className="pp2-topinfo">
         <div className="pp2-block">
@@ -78,7 +81,7 @@ export default function ProfileTop({ p, sel, best, onSelect }: {
             )}
           </div>
           <div className="psk-status">
-            Vertrautheit {Math.round(v)} · Eignung {suit(sel)} – {status}
+            Vertrautheit {Math.round(v)} · Eignung {est ? `geschätzt ${spanText(suitSpan(p, sel))}` : suit(sel)} – {status}
             {mine && sel === p.naturalPosition && train && <> Positionstraining: {POSITION_NAMES_DE[train]} ({Math.round(skillOf(p, train))}).</>}
           </div>
         </div>

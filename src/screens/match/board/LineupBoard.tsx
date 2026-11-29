@@ -6,6 +6,9 @@
 // auf Feldspieler = Positionstausch; gilt sofort (wie „Bestätigen“).
 // =============================================================================
 import { LeaderName } from '../../../components/player/LeaderMark';
+import { ovSpan } from '../../../game/knowledge';
+import { shellGame } from '../../../game/playerPortraits';
+import { EstValue } from '../../../components/EstValue';
 import Icon from '../../../components/Icon';
 import { FitnessIcon, FreshnessIcon, fitness100 } from '../../../components/status';
 import { grade } from '../../../engine/match/finish';
@@ -90,7 +93,7 @@ export function LineupBoard({ sim, mySide, view, act, onPlayer }: {
                 <span className={`tm-pos ${posGroupClass(b.p.naturalPosition)}`}>{b.p.naturalPosition}</span>
                 <button type="button" className="tm-plink tm-name" onClick={() => onPlayer(b.id)}><LeaderName p={b.p}>{nm(b.p)}</LeaderName></button>
                 <span className="tm-dim">–</span>
-                <span style={{ color: vColor(b.p.overall) }}>{b.p.overall}</span>
+                {mine ? <span style={{ color: vColor(b.p.overall) }}>{b.p.overall}</span> : <EstValue s={ovSpan(b.p, shellGame())} />}
                 <span><FreshnessIcon kind="kraft" value={Math.round(b.energy)} size={20} /></span>
                 <span><FitnessIcon value={fitness100(b.p)} size={20} /></span>
                 {mine ? (

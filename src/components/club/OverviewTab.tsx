@@ -1,5 +1,7 @@
 // Reiter „Übersicht“: Profil · Duell mit deinem Verein · Trainer | Kurzbewertung · Stärkste Spieler · Form & Spiele
 import { h2hOf, titlesOf } from '../../game/clubRecords';
+import { ovSpan } from '../../game/knowledge';
+import { EstValue } from '../EstValue';
 import { clubStrengthFor } from '../../game/season';
 import { CalendarEngine } from '../../engine/calendar';
 import { DashBox, Empty, KV, Meter } from '../../ui/DashPage';
@@ -92,7 +94,7 @@ export default function OverviewTab({ g, d, openPlayer }: ClubTabProps) {
 
       <DashBox title="Stärkste Spieler" icon="squad">
         {d.squad.length ? d.squad.slice(0, 6).map((p) => (
-          <PlayerRow key={p.id} p={p} value={p.overall} onClick={() => openPlayer(p.id)}
+          <PlayerRow key={p.id} p={p} value={<EstValue s={ovSpan(p)} />} onClick={() => openPlayer(p.id)}
             sub={<>{p.age} J. · <ScoutStars p={p} /></>} />
         )) : <Empty icon="squad">Keine Kaderdaten.</Empty>}
       </DashBox>

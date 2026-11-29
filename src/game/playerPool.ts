@@ -8,7 +8,8 @@
 //   Grundwert nach Liga: eigene Liga ≈ 0,5, andere Vereine mit vollem Kader 0,38,
 //   2. Liga 0,22, Amateure 0,06–0,12, Ausland 1. Liga 0,10–0,18, darunter 0,04.
 //   + Medien je Epoche (Fernsehen, Internet, Datenbanken: 1975 0 → heute +0,3, im
-//     Ausland voll, im Inland halb), + Ruhm (Stars sind überall bekannt),
+//     Ausland voll, im Inland halb), + internationale Präsenz (game/fameIndex.ts:
+//     Topklub, Europapokal, Nationalteam, Auszeichnungen, Weltrang; Weltstars genau),
 //   + direkte Duelle der letzten drei Jahre (je Spiel +0,07, höchstens +0,3),
 //   + Scouting-Abteilung (Qualität der Scouts), + laufende Verhandlung (+0,15, je
 //     Gesprächsrunde mit dem Spieler +0,1, höchstens +0,2 dazu).
@@ -17,9 +18,10 @@
 //   + Software & Abos (game/scoutSoftware.ts, je Region/Ligaebene/Jugend) und
 //     Länderwissen der Scouts im Ausland (game/scoutAbroad.ts): zusammen als
 //     Anteil der Lücke bis 1 (nach dem Jugend-Abschlag).
-// SCHÄTZUNG: Stärke, Potenzial und Marktwert als Spanne um einen fest verschobenen
-//   Mittelwert (Schätzfehler je Spieler aus der ID). Je besser bekannt, desto
-//   schmaler und genauer. Sortierung und Filter nutzen nur die Schätzung.
+// SCHÄTZUNG: Stärke als Spanne, die den wahren Wert immer enthält – an fester Stelle
+//   (`spanAround`, Lage je Spieler aus der ID, nicht immer die Mitte); Potenzial und
+//   Marktwert um einen fest verschobenen Mittelwert. Je besser bekannt, desto schmaler.
+//   Sortierung und Filter nutzen nur die Schätzung (Mitte der Spanne).
 // Einzige Zugangsschicht für die Oberfläche: game/knowledge.ts (`knowledgeOf`, `knowledgeView`).
 // =============================================================================
 import { playerLevel } from './state';
@@ -38,6 +40,7 @@ import { softBoostFor, softProfile, type SoftItem } from './scoutSoftware';
 import { areaMap } from './scoutAbroad';
 import { regionOfCountry } from '../data/scoutingProducts';
 import { homeCountryKey } from './state';
+import { fameIndex, intlKnowledge, presenceOf, type FameIndex } from './fameIndex';
 
 export type PoolKind = 'pro' | 'youth' | 'world';
 export interface PoolRow {
@@ -149,7 +152,7 @@ export function mediaEra(year: number): number {
   return 0.3 * t;
 }
 
-export interface KnowCtx { g: Game; year: number; scout: number; home: string; leagueIds: Set<string>; meet: Map<string, number>; talks: Map<string, number>; soft: SoftItem[]; homeKey: string; areas: Map<string, number> }
+export interface KnowCtx { fame?: FameIndex; g: Game; year: number; scout: number; home: string; leagueIds: Set<string>; meet: Map<string, number>; talks: Map<string, number>; soft: SoftItem[]; homeKey: string; areas: Map<string, number> }
 
 export function knowCtx(g: Game): KnowCtx {
   const fx = staffEffectsOf(g);
@@ -173,9 +176,10 @@ export function knowledge(ctx: KnowCtx, r: PoolRow): number {
   else k = r.level === 1 ? 0.1 : 0.04;
   const media = mediaEra(ctx.year) * (domestic ? 0.5 : 1);
   k += media;
-  // Ruhm: Spitzenspieler kennt man überall (mit der Zeit immer besser).
-  const fame = clamp((r.ov - 72) / 18, 0, 1) * (0.3 + media) * (r.level === 1 ? 1 : 0.6);
-  k += fame * (1 - k);
+  // Internationale Präsenz (game/fameIndex.ts): Topklub, Europapokal, Nationalteam, Auszeichnungen,
+  // Stärke im Weltvergleich – ein Weltstar eines Topklubs ist ab etwa 1985 genau bekannt.
+  const ki = intlKnowledge(presenceOf(ctx.fame ??= fameIndex(g), r.id, r.clubId, r.ov), ctx.year);
+  k = 1 - (1 - k) * (1 - ki);
   let m = ctx.meet.get(r.clubId);
   if (m == null) { m = meetings(g, r.clubId); ctx.meet.set(r.clubId, m); }
   k += Math.min(0.3, m * 0.07);
@@ -206,12 +210,32 @@ export interface Estimate {
 
 const q2 = (x: number) => Math.round(x * 2) / 2;
 
+/** Geschätzter Wert als Spanne: `mid` = Mitte (Sortierung, Farbe), wahrer Wert liegt immer in [lo, hi]. */
+export interface Span { lo: number; hi: number; mid: number; exact: boolean }
+
+/** Breite einer Spanne bei Kenntnis k (k ≥ 0,97 = genau; `scale` = Breite bei k 0,03). */
+export const spanWidth = (k: number, scale = 20): number => scale * clamp((0.97 - k) / 0.94, 0, 1);
+
+/**
+ * Spanne um den wahren Wert `v` (Wunsch Pascal: die wahre Zahl liegt nicht immer in der Mitte).
+ * Die Lage f ∈ [0, 1) ist fest je Spieler + Wert (`key`, gleichverteilt aus der ID): lo = v − f·B,
+ * hi = v + (1 − f)·B. Steigt die Kenntnis, schrumpft B – beide Enden wandern monoton auf den wahren
+ * Wert zu, er bleibt immer drin, nichts springt. Bei Kenntnis ≥ 0,97 genau.
+ */
+export function spanAround(id: string, key: string, v: number, k: number, scale = 20, min = 1, max = 99): Span {
+  const t = Math.round(v);
+  const w = spanWidth(k, scale);
+  const f = h01(`${id}|${key}`);
+  const lo = clamp(t - Math.round(f * w), min, max), hi = clamp(t + Math.round((1 - f) * w), min, max);
+  return { lo: Math.min(lo, t), hi: Math.max(hi, t), mid: Math.round((Math.min(lo, t) + Math.max(hi, t)) / 2), exact: lo === hi };
+}
+
 /** Geschätzte Werte nach Bekanntheit (fester Schätzfehler je Spieler). */
 export function estimate(r: PoolRow, k: number): Estimate {
   const u = 1 - k;
-  const b1 = h01(`${r.id}|ov`) * 2 - 1, b2 = h01(`${r.id}|pt`) * 2 - 1, b3 = h01(`${r.id}|mw`) * 2 - 1;
-  const ov = Math.round(clamp(r.ov + b1 * u * 12, 20, 99));
-  const half = Math.round(u * 10);
+  const b2 = h01(`${r.id}|pt`) * 2 - 1, b3 = h01(`${r.id}|mw`) * 2 - 1;
+  // Stärke: Spanne um den wahren Wert mit fester Lage (Sortierung/Filter nach der Mitte).
+  const so = spanAround(r.id, 'ov', r.ov, k, 20, 20, 99);
   const stars = potentialToStars(r.pot);
   const st = clamp(q2(stars + b2 * u * 1.4), 0.5, 5);
   const sh = Math.max(0, q2(u * 1.5));
@@ -228,7 +252,7 @@ export function estimate(r: PoolRow, k: number): Estimate {
     if (k >= 0.75 && b - a > 0.5) { stMid = q2((a + b) / 2); stLo = clamp(stMid - 0.25, 0.5, 5); stHi = clamp(stMid + 0.25, 0.5, 5); }
     else { stLo = a; stHi = b; stMid = q2((a + b) / 2); }
   } else if (k < 0.999 && stLo === stHi) { stLo = clamp(st - 0.25, 0.5, 5); stHi = clamp(st + 0.25, 0.5, 5); }
-  return { k, ov, ovLo: clamp(ov - half, 20, 99), ovHi: clamp(ov + half, 20, 99), st: stMid, stLo, stHi, value, exact: half <= 1 };
+  return { k, ov: so.mid, ovLo: so.lo, ovHi: so.hi, st: stMid, stLo, stHi, value, exact: so.hi - so.lo <= 1 };
 }
 
 /** Bekanntheit in Worten. */

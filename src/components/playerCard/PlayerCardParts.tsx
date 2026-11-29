@@ -2,9 +2,9 @@
 // `player/shared.ts` + `player/SkillsPanel.tsx`) und Positionstabelle (Vertrautheit je Position
 // aus `positionSkill` als Farbe, Eignung aus `positionSuitability` als Zahl).
 import type { Player, Position } from '../../types';
-import { positionSuitability } from '../../engine/positions';
 import { skillOf, skillTier, TIER_DE } from '../../engine/positionSkill';
-import { vColor } from '../../ui/format';
+import { attrSpan, isEstimated, suitSpan } from '../../game/knowledge';
+import { EstValue } from '../EstValue';
 import { ATTR_DE, GK_GROUP, GROUPS, sortedKeys, type AttrKey } from '../player/shared';
 
 const G = Object.fromEntries(GROUPS.map((g) => [g.title, g])) as Record<string, (typeof GROUPS)[number]>;
@@ -19,17 +19,16 @@ function columns(p: Player) {
 export function CardAttributes({ p }: { p: Player }) {
   const gk = p.naturalPosition === 'TW';
   return (
-    <section className={`pc-attrs${gk ? ' gk' : ''}`}>
+    <section className={`pc-attrs${gk ? ' gk' : ''}${isEstimated(p) ? ' est' : ''}`}>
       {columns(p).map((col, ci) => (
         <div key={ci} className="pc-acol">
           {col.map((grp) => (
             <div key={grp.title} className="pc-agroup">
               <div className="pc-sh">{grp.title}</div>
               {sortedKeys(grp.keys).map((k: AttrKey) => {
-                const v = Math.round(p.attributes[k]);
                 return (
                   <div key={k} className="pc-arow">
-                    <span>{ATTR_DE[k]}</span><b style={{ color: vColor(v) }}>{v}</b>
+                    <span>{ATTR_DE[k]}</span><b><EstValue s={attrSpan(p, k)} /></b>
                   </div>
                 );
               })}
@@ -54,7 +53,7 @@ export function CardPositions({ p, best }: { p: Player; best: { pos: Position; v
       <span className="pc-pl">Eignung</span>
       {best.map(({ pos }) => {
         const tier = skillTier(skillOf(p, pos));
-        return <b key={pos} className={`pc-pval pc-t-${tier}`}>{positionSuitability(p, pos)}</b>;
+        return <b key={pos} className={`pc-pval pc-t-${tier}`}><EstValue s={suitSpan(p, pos)} color={false} /></b>;
       })}
     </section>
   );
