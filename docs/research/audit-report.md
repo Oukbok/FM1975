@@ -103,6 +103,28 @@ Daneben behoben: Budget (Kurzform unter den Säulen), Kabine „Woher der Einflu
 
 Screenshots vorher/nachher: `node tests/table-shots.mjs <ordner>` (mit `DIST=<alter Build>` für vorher), Montage `python3 tests/table-montage.py`.
 
+## Durchgang Darstellungsfehler (29.11.2026)
+
+Auftrag Pascal: „Behebe die Darstellungsfehler.“ Geprüft bei 1366×768 (angehobene Schrift `data-fs`) und 1920×1080, mit echten Schriften (Antonio/Archivo) und ohne. Check `SAVES=liga1-2025 VIEWS=1920x1080,1366x768 SHOTS=0 node tests/audit.mjs` vorher (`DIST=` alter Build) / nachher: keine neuen Funde, „Text mit … gekürzt“ bei 1366 928 → 819, schwer 0 → 0. Der Check erkennt Überlappungen nur zwischen Boxen – die Funde unten stammen aus der Sichtprüfung.
+
+| Bereich | Fund | Stand |
+|---|---|---|
+| Vereinsprofil › Verein › Gelände & Einrichtungen | Zweizeilige Namen („Nachwuchsleistungszentrum“, „Catering / Würstchenbuden“) überlappten die nächste Zeile | behoben: bei angehobener Schrift Beschriftung einzeilig in breiter Spalte, Balken 96 px (`17-club-modal.css`) |
+| Vereinsprofil › Verein › Finanzen | Transferbudget „1,65 Mio. € – 2,20 Mio. €“ brach um, Hinweis unten abgeschnitten | behoben: Spanne `fmtPriceRange` („1,65–2,20 Mio. €“), Werte einzeilig, engere Zeilen – passt ohne Bildlauf |
+| Positionsetikett (`PosBadge`) | „+“ hinter dem zweiten Etikett halb abgeschnitten (Kader, Beobachtung, Kabine, Transfermarkt) | behoben: feste Breite bei angehobener Schrift 100 px bzw. 88 px kompakt (`29-look.css`) |
+| Transfermarkt › Beobachtung | Spalte „Kenntnisse“ bei 1366 ausgeblendet | behoben: in der Beobachtung sichtbar (Priorität 2 statt 4, fällt nach der Nation), Aktionsspalte schmaler (`33-compact.css`, `28-watchlists.css`) |
+| Kader › Kader | Rückennummer zweistellig als „2…“ | behoben: Auswahl mit wenig Innenabstand bei angehobener Schrift/enger Tabelle (`28-rows.css`) |
+| Aufstellung › Taktik (Harmonie) | Stufen „Gut“/„Okay“ der Nachbarn lagen übereinander mitten zwischen den Karten auf dem Laufweg-Pfeil, nicht eindeutig zuzuordnen | behoben: Größe der Stufe wie gerendert (17,6 statt 15 px), Ausweichplätze direkt an der Karte, wo die Linie sie verlässt (`TacticPitch.tsx` `besideCard`) |
+| Bereichskopf | 18 px zusätzlicher Abstand unter der Leiste (oben 90 px bis zur ersten Box, unten 64 px) | behoben: Rand unter `.top-nav` entfällt, alle Seiten 18 px (1366: 11 px Bildschirm) höher; Boxen wachsen mit, kein Überlauf (`areahead-shots`) |
+| Einrichtung/Buchung | „Catering / Wuerstchenbuden“ (ue statt ü) | behoben in `engine/infrastructure.ts` und neuen Buchungen (`engine/finances.ts`); alte Buchungen behalten den Text |
+| Kader › Kabine | Kopf „Maßnahmen“: vier Knöpfe brachen um und lagen über dem Titel; Kopf „Kabinen-Pyramide“: Titel brach um | behoben: Titel (wiederholt nur den gewählten Knopf) entfällt bei angehobener Schrift, Knöpfe einzeilig; Zeichenerklärung der Pyramide endet mit „…“ |
+
+Offen aus diesem Durchgang:
+- Kader › Kabine › Spieler bei 1366: Tabelle bleibt in Stufe c (Namen mit „…“, z. B. „Vidmar · auf der Transferli…“) – Vorschlag: Zusatz „auf der Transferliste“ als Symbol.
+- Beobachtung bei 1366: Spalte „Nation“ (nur Flagge) fällt jetzt zugunsten der Kenntnisse weg.
+- Zentrale bei 1366: Box „Zeitgeist“ zeigt nur den Kopf (Spalte rechts zu kurz); Aufstellung › Taktik-Box: letzte Zeile „Ø Stärke“ halb sichtbar (Box scrollt).
+- Schrift < 11 px bei 1366 (Positionsetiketten 14,5 px × 0,63 ≈ 9 px) und „Text mit … gekürzt“ in Statistiken/Presse/Jugendwettbewerben unverändert; waagerechter Bildlauf nur in Pokalbäumen (gewollt).
+
 ## Sichtprüfung (S-Punkte, Stichproben aus den Screenshots)
 
 Durchgesehen: alle Seiten im Stand „Deutschland 2025 · 1. Liga“ bei 1920×1080 und 1280×800, dazu Stichproben aus dem neuen Spiel 1975, DDR 1980 und den Fenstern (Spielerprofil, Vereinsprofil, Länderprofil, Infokarte, Verhandlungstisch, Chronik).

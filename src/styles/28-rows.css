@@ -200,6 +200,9 @@
 .dtable td.sq-shirt { overflow: visible; padding-top: 0; padding-bottom: 0; }
 .dtable td.sq-shirt .sel3 { min-width: 0; }
 .dtable th.sq-shirt-h, .dtable td.sq-shirt { width: 84px; }
+/* Enge Tabelle/angehobene Schrift: Auswahl mit wenig Innenabstand, damit zweistellige Nummern
+   nicht als „2…“ enden (Pfeil 16 px + Abstände ließen sonst kaum Platz für die Zahl). */
+[data-fs] .dtable td.sq-shirt .sel3, .dtable[data-fit="tight"] td.sq-shirt .sel3 { padding: 0 4px 0 8px; gap: 2px; }
 
 /* Stärke in der Aufstellung wie auf dem Transfermarkt (.mk-ov): UI-Schrift, fett, Zeilengröße (Wunsch Pascal). */
 .lu-table td.lu-strong { font-family: var(--font-ui); font-weight: 700; font-size: 16px; }

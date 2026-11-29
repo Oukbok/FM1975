@@ -62,7 +62,7 @@ export function DressingRoomView({ g, onChange }: { g: Game; onChange: () => voi
         <MoodSpark points={moodSeries(dr, g.calendar.currentDate, mood)} today={g.calendar.currentDate} />
       </DashBox>
 
-      <DashBox title="Kabinen-Pyramide" icon="squad" rows={2} info="kabine_pyramide" right={<span className="kb-legend">Symbol Moral · K Kapitän · R Rat · Ziffer Gruppe</span>}>
+      <DashBox title="Kabinen-Pyramide" icon="squad" rows={2} info="kabine_pyramide" className="kb-pyr" right={<span className="kb-legend">Symbol Moral · K Kapitän · R Rat · Ziffer Gruppe</span>}>
         <RoomPyramid a={a} players={g.players} conflicts={dr.conflicts ?? []} captainId={dr.captainId} council={dr.council ?? []} selected={selected} onSelect={setSel} />
       </DashBox>
 
@@ -78,7 +78,7 @@ export function DressingRoomView({ g, onChange }: { g: Game; onChange: () => voi
               const s = Math.round(p.moraleScore ?? 60);
               return (
                 <tr key={o.id} className={`clickable ${o.id === selected ? 'kb-sel' : ''}`} onClick={() => setSel(o.id)}>
-                  <td><PosBadge p={p} /></td>
+                  <td><PosBadge p={p} compact /></td>
                   <td className="kb-td-name"><PlayerLink id={p.id}>{p.lastName}</PlayerLink>{o.id === dr.captainId ? ' (K)' : dr.council?.includes(o.id) ? ' (R)' : ''}{o.outsiderWhy[0] && <span className="muted"> · {o.outsiderWhy[0]}</span>}</td>
                   <td className="muted nowrap">{TIER_LABEL[o.tier]}</td>
                   <td className="num"><span className="kb-mini"><i style={{ width: `${o.influence}%` }} /></span>{o.influence}</td>
@@ -90,7 +90,7 @@ export function DressingRoomView({ g, onChange }: { g: Game; onChange: () => voi
         </table>
       </DashBox>
 
-      <DashBox title={tab === 'massnahmen' ? 'Maßnahmen' : tab === 'vorfaelle' ? 'Vorfälle' : tab === 'versprechen' ? 'Versprechen' : 'Verlauf'} icon="staff" right={<span className="dbtnrow">
+      <DashBox title={tab === 'massnahmen' ? 'Maßnahmen' : tab === 'vorfaelle' ? 'Vorfälle' : tab === 'versprechen' ? 'Versprechen' : 'Verlauf'} icon="staff" className="kb-tabsbox" right={<span className="dbtnrow">
         <button className={`dchip ${tab === 'massnahmen' ? 'on' : ''}`} onClick={() => setTab('massnahmen')}>Maßnahmen</button>
         <button className={`dchip ${tab === 'vorfaelle' ? 'on' : ''}`} onClick={() => setTab('vorfaelle')}>Vorfälle{open.length ? ` (${open.length})` : ''}</button>
         <button className={`dchip ${tab === 'verlauf' ? 'on' : ''}`} onClick={() => setTab('verlauf')}>Verlauf</button>

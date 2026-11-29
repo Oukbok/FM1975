@@ -153,7 +153,7 @@ export const FACILITIES: FacilityDef[] = [
     effectAt: (l) => `Fanartikel-Erlös ×${merchandisingFactor(l).toFixed(2)} pro Besucher`,
   },
   {
-    key: 'catering', name: 'Catering / Wuerstchenbuden', iconName: 'catering', baseCost: 60000,
+    key: 'catering', name: 'Catering / Würstchenbuden', iconName: 'catering', baseCost: 60000,
     desc: 'Mehr und bessere Imbiss- und Getränkestände erhöhen den Pro-Kopf-Erlös an jedem Heimspieltag. Die Betriebsform (Eigenbetrieb, Umsatzbeteiligung, Verpachtung) bestimmt Erlös und Fixkosten.',
     effectAt: (l) => `Netto/Besucher & Kapazität steigen mit Stufe ${l}`,
   },

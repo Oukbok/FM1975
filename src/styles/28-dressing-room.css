@@ -24,6 +24,16 @@
 
 /* Pyramide (dressingRoom/RoomPyramid.tsx) */
 .kb-legend { font-size: 13px; color: var(--text-3); }
+/* Kopf der Pyramide: Titel bleibt ganz, die Zeichenerklärung endet bei Platzmangel mit „…“
+   (1366×768 brach sonst der Titel um und lief aus dem Kopf). */
+.kb-pyr .dxh-title { flex: none; white-space: nowrap; }
+.kb-pyr .dxh-right { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Box Maßnahmen/Vorfälle/Verlauf/Versprechen: bei angehobener Schrift passen Titel + vier Knöpfe
+   nicht in den Kopf (Knöpfe brachen um und lagen über dem Titel) – der Titel wiederholt nur den
+   gewählten Knopf und entfällt dann. */
+[data-fs] .kb-tabsbox .dxh-title { display: none; }
+[data-fs] .kb-tabsbox .dxh-right { margin-left: 0; }
+.kb-tabsbox .dxh-right .dbtnrow { flex-wrap: nowrap; }
 .kp-wrap { display: flex; flex-direction: column; gap: 12px; min-height: 100%; }
 .kp-pyr { position: relative; flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; padding-top: 4px; }
 .kp-band { position: relative; flex: 1 0 auto; min-height: 76px; padding: 24px 0 12px; display: flex; align-items: center; justify-content: center; }

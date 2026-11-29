@@ -8,7 +8,9 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-  margin: 0 0 18px;
+  /* Kein eigener Abstand unter dem Bereichskopf (Wunsch Pascal: zu viel freier Platz bis zum
+     Inhalt) – den Seitenrand setzen allein .app-main + .dpage (oben 8 + 64 px, wie unten). */
+  margin: 0;
   /* Untermenue: voll deckendes Dunkelblau – hier scheint bewusst KEIN
      Hintergrundbild durch (klare Abgrenzung zum leicht transparenten Header). */
   background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);

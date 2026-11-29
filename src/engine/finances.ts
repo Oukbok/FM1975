@@ -225,7 +225,7 @@ export function bookHomeMatch(
       // Alte Spielstände ohne TV-Verteilung: bisherige Heimspiel-Pauschale.
       book(fin, date, Math.round((6000 + club.reputation * 120) * scale), 'tv_money', 'TV- und Mediengelder (Heimspiel)', trackDetail);
     }
-    if (catering > 0) book(fin, date, catering, 'catering', `Catering / Wuerstchenbuden (${attendance.toLocaleString('de-DE')} Besucher)`, trackDetail);
+    if (catering > 0) book(fin, date, catering, 'catering', `Catering / Würstchenbuden (${attendance.toLocaleString('de-DE')} Besucher)`, trackDetail);
     if (matchday > 0) book(fin, date, matchday, 'matchday', `Programmhefte & Spieltagserlöse (${attendance.toLocaleString('de-DE')} Besucher)`, trackDetail);
     bookGroundsMatchday(club, attendance, date, trackDetail); // Stadionumfeld
   }

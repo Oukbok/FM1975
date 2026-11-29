@@ -158,7 +158,7 @@ export function MarketTable({ g, rows, onOpen, action, compact = false, extra, f
             {side && th('cur', wageHead(), '', 2)}
             {!compact && !side && th('wage', wageHead(), '', 2)}
             {th('rec', side ? <>Empf.<InfoTip k="empfehlung" /></> : <><Short s="Empf.">Empfehlung</Short><InfoTip k="empfehlung" /></>, side ? 'ctr' : '')}
-            {th('know', side ? <span aria-label="Kenntnisse" title="Kenntnisse" /> : <Short s="Kenn.">Kenntnisse</Short>, 'ctr mk-c-know', 4)}
+            {th('know', side ? <span aria-label="Kenntnisse" title="Kenntnisse" /> : <Short s="Kenn.">Kenntnisse</Short>, 'ctr mk-c-know', compact ? 2 : 4)}
             {action && <th />}
           </tr></thead>
           <tbody ref={bodyRef}>

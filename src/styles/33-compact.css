@@ -68,6 +68,9 @@
 [data-fs] .mk-table .mk-nat > span:not(.cflag-nat):not(.cflag-code) { display: none; }
 [data-fs] .mk-table .mk-rec-t { display: none; }
 [data-fs] .mk-table .mk-c-know { display: none; }
+/* Beobachtung (MarketTable compact, Wunsch Pascal): Kenntnisse bleiben sichtbar – dort fehlen
+   Info/Gehalt; wird es eng, fällt zuerst die Nation (data-pri 3 vor 2). */
+[data-fs] .mk.compact .mk-table .mk-c-know { display: table-cell; }
 [data-fs] .mk-rec { max-width: none; }
 /* Mitarbeiter-Markt bei angehobener Schrift: nur die stärkste Fähigkeit (alle im Profil) */
 [data-fs] .sf-td-skills span:nth-child(n + 2) { display: none; }

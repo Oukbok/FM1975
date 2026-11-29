@@ -18,7 +18,7 @@ import { EmptyCard, LineupCard } from '../lineup/LineupCard';
 import PitchSVG from '../lineup/PitchSVG';
 import { useDelayedPlayerCard } from '../playerCard/PlayerCardFloat';
 import { Defs, SIGN_LABEL, SignGlyph, type Lbl, type Sign } from './draw/bits';
-import { type Box, type Pt, type Size, at, clamp, grow, place, placeCost, r1, unit } from './draw/geo';
+import { type Box, type Pt, type Size, at, clamp, exitPoint, grow, place, placeCost, r1, unit } from './draw/geo';
 import { playerDraw, type SpotIn } from './draw/player';
 import { teamBall, teamDef, type FocusSpot, type MarkSpot } from './draw/team';
 import { instructionState } from './instructions';
@@ -55,6 +55,7 @@ export function TacticPitch({ t, year, formation, players, phase, sel, onSelect,
     return () => ro.disconnect();
   }, []);
   const face = size && size.w < 880 ? 42 : 50;
+  const lift = size && fieldRef.current?.closest('[data-fs]') ? 17.6 / 15 : 1;
   const faceUp = Math.round((face * 600) / 512) - 6;
   const rolesKey = formation.slots.map((s) => `${s.id}:${s.position}:${map[s.id] ?? ''}:${t.roles?.[s.id] ?? ''}`).join('|');
   // Kartengrößen messen (Rollennamen können zweizeilig sein)
@@ -114,11 +115,17 @@ export function TacticPitch({ t, year, formation, players, phase, sel, onSelect,
           <line x1={r1(me.c.x)} y1={r1(me.c.y)} x2={r1(o.c.x)} y2={r1(o.c.y)} className={`tax-link ${p.grade === 'reibung' ? 'bad' : ''}`} strokeWidth={r1(2.5 * u)} />
         </g>,
       );
-      const w = text.length * 9.6 + 22, h = 28;
+      // Größe der Stufe wie gerendert: bei angehobener Schrift (data-fs, 1366×768) 17,6 statt 15 px –
+      // mit der alten Schätzung lagen die Stufen auf Karten und Pfeilen.
+      const w = text.length * 9.6 * lift + 22, h = Math.round(28 * lift);
       const L = Math.hypot(o.c.x - me.c.x, o.c.y - me.c.y) || 1, nx = -(o.c.y - me.c.y) / L, ny = (o.c.x - me.c.x) / L;
       const spot = (k: number, off: number): Box => ({ x: me.c.x + (o.c.x - me.c.x) * k + nx * off - w / 2, y: me.c.y + (o.c.y - me.c.y) * k + ny * off - h / 2, w, h });
-      // auf der Linienmitte; ist dort kein Platz (Karten dicht beieinander), entlang der Linie bzw. knapp daneben
-      const cands = [...[0.5, 0.42, 0.58, 0.34, 0.66].map((k) => spot(k, 0)), ...[24, -24, 44, -44, 64, -64, 88, -88].flatMap((d) => [spot(0.5, d * u), spot(0.38, d * u), spot(0.62, d * u)])];
+      // auf der Linienmitte; ist dort kein Platz (Karten dicht beieinander), entlang der Linie, dann direkt
+      // an der Nachbarkarte bzw. an der eigenen Karte dort, wo die Linie sie verlässt (bleibt eindeutig
+      // zugeordnet), zuletzt knapp neben der Linie
+      const cands = [...[0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74].map((k) => spot(k, 0)),
+        ...besideCard(o.c, me.c, cardOf(o), w, h, 3 * u), ...besideCard(me.c, o.c, cardOf(me), w, h, 3 * u),
+        ...[24, -24, 44, -44, 64, -64, 88, -88].flatMap((d) => [spot(0.5, d * u), spot(0.38, d * u), spot(0.62, d * u)])];
       const box = cands[place(size, cands, blocked)];
       blocked.push(grow(box, 2));
       tags.push({ key: o.id, text, grade: p.grade, box });
@@ -135,7 +142,7 @@ export function TacticPitch({ t, year, formation, players, phase, sel, onSelect,
     });
     return { team: team.shapes, player: pd.shapes, signs: pd.signs, links, tags, labels };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [size, dims, tKey, year, formation, phase, sel, pairs, focus, id, face, faceUp]);
+  }, [size, dims, tKey, year, formation, phase, sel, pairs, focus, id, face, faceUp, lift]);
 
   const selP = sel ? players[map[sel] ?? ''] : undefined;
   return (
@@ -184,6 +191,21 @@ export function TacticPitch({ t, year, formation, players, phase, sel, onSelect,
       {hoverCard.card}
     </div>
   );
+}
+
+/** Stellen für eine Beschriftung (w × h) direkt außerhalb von `card` an der Kante, über die die Strecke
+ *  from → to die Karte verlässt (`from` liegt in der Karte): mittig auf dem Austrittspunkt und zur Seite
+ *  von `to` hin versetzt. */
+function besideCard(from: Pt, to: Pt, card: Box, w: number, h: number, gap: number): Box[] {
+  const e = exitPoint(from, to, card);
+  const sx = Math.sign(to.x - from.x) || 1, sy = Math.sign(to.y - from.y) || 1;
+  const eps = 0.5;
+  if (Math.abs(e.y - card.y) < eps || Math.abs(e.y - (card.y + card.h)) < eps) {
+    const y = sy > 0 ? card.y + card.h + gap : card.y - gap - h;
+    return [e.x - w / 2, e.x - w / 2 + (sx * w) / 2, e.x - w / 2 - (sx * w) / 2].map((x) => ({ x, y, w, h }));
+  }
+  const x = sx > 0 ? card.x + card.w + gap : card.x - gap - w;
+  return [e.y - h / 2, e.y - h / 2 + (sy * h) / 2, e.y - h / 2 - (sy * h) / 2].map((y) => ({ x, y, w, h }));
 }
 
 /** Stelle nahe `c`, die keine Karte verdeckt (Gegenspieler im Fokus). */

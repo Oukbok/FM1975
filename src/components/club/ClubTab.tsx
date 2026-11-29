@@ -2,7 +2,7 @@
 import { Club } from '../../types';
 import { FACILITIES, MAX_LEVEL, facilityAvailable } from '../../engine/infrastructure';
 import { DashBox, Empty, KV, Kpi, Meter } from '../../ui/DashPage';
-import { fmtDM, fmtPrice, fmtWage, vColor, wageUnit } from '../../ui/format';
+import { fmtDM, fmtPrice, fmtPriceRange, fmtWage, vColor, wageUnit } from '../../ui/format';
 import { ScoutStars, scoutMid } from '../../views/shared';
 import KitImage from '../kit/KitImage';
 import { ClubTabProps, CoachBox } from './shared';
@@ -67,11 +67,11 @@ export default function ClubTab({ g, d, openPlayer }: ClubTabProps) {
         {c.stadiumProject && <div className="dnote mt8">Das Stadion wird gerade ausgebaut.</div>}
       </DashBox>
 
-      <DashBox title="Finanzen" icon="finances" right="Außensicht">
+      <DashBox title="Finanzen" icon="finances" right="Außensicht" className="cmx-fin">
         {f ? <>
           <KV k="Umsatzklasse" v={CLASS_DE[f.revenueClass]} strong />
           <KV k="Umsatz Vorsaison (ca.)" v={fmtDM(f.revenue)} />
-          <KV k="Transferbudget (geschätzt)" v={`${fmtPrice(f.budget[0])} – ${fmtPrice(f.budget[1])}`} />
+          <KV k="Transferbudget (geschätzt)" v={fmtPriceRange(f.budget[0], f.budget[1])} />
           <KV k="Kaderwert" v={fmtPrice(f.squadValue)} />
           <KV k={`Gehälter / ${wageUnit()} (ca.)`} v={fmtWage(f.wages, { unit: false })} />
           <div className="dnote mt8">Zahlen aus Presse und Scoutberichten – Kontostand und Schulden sind nicht öffentlich.</div>

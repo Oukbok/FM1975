@@ -114,6 +114,14 @@
 .cmx-fac .dbox-body { overflow: hidden !important; display: flex; flex-direction: column; justify-content: flex-start; padding-right: 16px; }
 .cmx-fac .dmeter { flex: 1 1 0; min-height: 0; max-height: 46px; padding: 0; grid-template-columns: 220px minmax(0, 1fr) max-content; font-size: 15px; line-height: 1.2; }
 .cmx-fac .dmeter-track { height: 7px; }
+/* Angehobene Schrift (1366×768, data-fs): Beschriftung einzeilig in der breiten Spalte, Balken
+   schmaler – zweizeilige Namen („Nachwuchsleistungszentrum“) überlappten sonst die nächste Zeile. */
+[data-fs] .cmx-fac .dmeter { grid-template-columns: minmax(0, 1fr) 96px max-content; gap: 10px; line-height: 1.15; }
+[data-fs] .cmx-fac .dmeter-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+/* Finanzen (Außensicht): Werte einzeilig, Zeilen enger – Hinweis passt ohne Bildlauf in die Box. */
+.cmx-fin .dkv-v { white-space: nowrap; }
+[data-fs] .cmx-fin .dkv { padding: 4px 2px; }
+[data-fs] .cmx-fin .dnote { margin-top: 6px; line-height: 1.25; }
 
 /* Reiter „Jugend“: unbekannte Werte als „?“ (components/club/YouthTab.tsx) */
 .cmx-unk { display: inline-block; min-width: 22px; text-align: center; font-weight: 700; color: var(--text-4); cursor: help; }

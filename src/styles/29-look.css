@@ -65,6 +65,12 @@ tr.me:hover { background: rgba(var(--ink-rgb), 0.06); }
 .posb:focus-visible { box-shadow: 0 0 0 1px var(--border); border-radius: 3px; }
 .pb-more { color: var(--text-2); font-weight: 700; font-size: 15px; line-height: 1; padding: 0 2px; }
 td.ctr > .posb { justify-content: flex-start; }
+/* Angehobene Schrift (1366×768, data-fs): Etiketten werden breiter – feste Breite für „2 + +“
+   mitwachsen lassen, sonst schneidet die Zelle das „+“ ab. */
+[data-fs] .posb { width: 100px; }
+[data-fs] .posb.posb-c { width: 88px; }
+[data-fs] .posb.posb-1 { width: auto; }
+[data-fs] .pb-more { padding: 0 1px; }
 /* Slot-/Kurzkürzel in Aufstellung und Textmodus: nur Schriftfarbe der Gruppe */
 .lu-card-pos[class*='pg-'], .lu-pos[class*='pg-'], .tm-pos[class*='pg-'], .tm-dim[class*='pg-'], .tm-sys-ps [class*='pg-'] {
   color: color-mix(in srgb, var(--pg) var(--pos-mix), var(--text));

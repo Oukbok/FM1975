@@ -1,6 +1,9 @@
 /* Transfermarkt › Beobachtung: eigene Listen (views/transfers/watch/WatchlistView.tsx, Wunsch Pascal).
    Kleine Radien, Farben nur über Tokens. */
 .wl-act { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+/* Angehobene Schrift: Aktionsspalte schmaler, damit „Kenntnisse“ in der Tabelle Platz hat. */
+[data-fs] .wl-act { gap: 4px; }
+[data-fs] .wl-act .sel3 { padding: 0 6px 0 8px; gap: 4px; }
 .mk-bulk { display: inline-flex; align-items: center; gap: 8px; }
 .wl-err { min-height: 1.4em; margin-top: 6px; color: var(--neg); }
 .dbox-body.flush > .wl-err { padding: 0 18px 8px; }
