@@ -48,7 +48,7 @@ export function Outcome({ o }: { o: OutcomeData }) {
               {o.recap.map((t) => <div key={t.k}><dt>{t.k}</dt><dd>{t.v}</dd></div>)}
             </dl>
             <h3 className="mt">Wie es weitergeht</h3>
-            <ul className="vt-out-next">{o.next.map((n, i) => <li key={i}>{n}</li>)}</ul>
+            <ul className="vt-out-next">{o.next.filter((n) => n !== '' && n != null).map((n, i) => <li key={i}>{n}</li>)}</ul>
           </section>
         </div>
         {o.ok && o.parties && (

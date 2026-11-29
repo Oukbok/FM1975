@@ -165,6 +165,8 @@ export interface DRPlayerIn {
   deniedMove: boolean;
   /** 0..1: Gehalt deutlich unter Gleichwertigen. */
   wageGap: number;
+  /** Zufriedenheit mit seiner Rolle im Kader (game/squadRolesGame.ts); fehlt = Spielzeit nach Rang. */
+  role?: { sat: number; label: string };
 }
 export interface DRContext {
   today: string;
@@ -303,7 +305,11 @@ export function moraleTarget(x: DRPlayerIn, ctx: DRContext, extra: { outsider: b
   const why: DRFactor[] = [];
   // Spielzeit gemessen an der Rolle (Rang im Kader).
   if (p.injury) push(why, p.injury.daysRemaining > 30 ? 'Lange verletzt' : 'Verletzt', p.injury.daysRemaining > 30 ? -6 : -2);
-  else if (!ctx.offSeason) {
+  else if (!ctx.offSeason && x.role) {
+    // Spielzeit gemessen an der vereinbarten Rolle (Zufriedenheit 0–100, neutral 60).
+    const v = clamp((x.role.sat - 60) * 0.3, -16, 6);
+    push(why, x.role.sat >= 60 ? `${x.role.label}: Spielzeit passt` : x.role.sat >= 45 ? `${x.role.label}: spielt etwas zu wenig` : `${x.role.label}: spielt viel zu wenig`, v < 0 ? v * amb : v);
+  } else if (!ctx.offSeason) {
     if (x.rank <= 11 && p.age >= 21) push(why, x.share >= 0.7 ? 'Spielt regelmäßig' : x.share >= 0.4 ? 'Spielt zu selten' : 'Sitzt draußen (sieht sich als Stammkraft)', x.share >= 0.7 ? 4 : x.share >= 0.4 ? -3 * amb : -14 * amb);
     else if (x.rank <= 16) push(why, x.share >= 0.4 ? 'Bekommt seine Einsätze' : x.share < 0.15 ? 'Kaum Einsätze' : 'Einsätze', x.share >= 0.4 ? 4 : x.share < 0.15 ? -6 * amb : 0);
     else push(why, x.share >= 0.3 ? 'Einsätze über Erwartung' : 'Reservist', x.share >= 0.3 ? 5 : p.age <= 20 ? 0 : -2);

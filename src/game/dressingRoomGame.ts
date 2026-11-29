@@ -17,6 +17,7 @@
 //     Mannschaftssitzung (14 Tage), Teamevent (30 Tage, kostet Geld),
 //     Kapitän und Mannschaftsrat bestimmen.
 // =============================================================================
+import { roleMoraleOf } from './squadRolesGame';
 import {
   DRAnalysis, DRBoost, DRContext, DRGoal, DRPlayerIn, DressingRoomState, MORALE_GLIDE, TalkCtx, TalkKind, TALK_LABEL, TeamEventKind,
   aiMoodTarget, aiMoraleStep, analyzeRoom, boostNow, languageBarrier, moraleScoreOf, moraleStepOf, MORALE_STEPS, stepRange, talkOdds, teamEventDefs,
@@ -128,9 +129,10 @@ export function roomInputs(g: Game, club: Club, today = g.calendar.currentDate):
       barrier: languageBarrier(p, years, help),
       captain: dr.captainId === p.id,
       council: !!dr.council?.includes(p.id),
-      brokenPromise: !!p.promises?.some((x) => x.result === 'broken' && x.madeOn >= yearAgo),
+      brokenPromise: !!p.promises?.some((x) => x.result === 'broken' && x.madeOn >= yearAgo) || !!p.role?.h?.some((x) => x[5] === 2 && x[0] >= Number(today.slice(0, 4)) - 1),
       deniedMove: !!dr.denied?.some((d) => d.pid === p.id && days(d.date, today) <= 240),
       wageGap: clamp((0.65 - ratio) / 0.35, 0, 1),
+      role: roleMoraleOf(p) ?? undefined,
     };
   });
   const goal = goalOf(g, club, lg.list);

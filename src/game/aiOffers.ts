@@ -229,7 +229,8 @@ export function monthlySquadHarmony(g: Game, today: string): void {
     const envy = squad.filter((x) => x.overall <= p.overall - 3 && x.contract.weeklyWage > p.contract.weeklyWage * 1.35).length;
     if (envy) { delta -= Math.min(4, 1.5 + envy); why.push('Gehaltsgefüge'); }
     // Spielzeit (nicht in der Sommerpause).
-    if (!seasonStart) {
+    // Spielzeit (nicht in der Sommerpause); mit Rolle im Kader regelt das game/squadRolesGame.ts.
+    if (!seasonStart && !p.role) {
       const mins = p.development.recentMinutes ?? 0;
       if (p.overall >= regularCut && p.age >= 21) {
         if (mins < 150) { delta -= p.age >= 28 ? 5 : 4; why.push('Spielzeit'); }

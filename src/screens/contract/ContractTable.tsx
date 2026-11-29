@@ -6,7 +6,8 @@
 // =============================================================================
 import type { ReactNode } from 'react';
 import { CLAUSE_BY_KEY, ClauseKey, OPTION_CLUB_FROM, OPTION_PLAYER_FROM } from '../../data/contractClauses';
-import type { ContractTerms, NegCtx, NegDemand, OptionKind } from '../../engine/contractNegotiation';
+import { kindFactor, type ContractTerms, type NegCtx, type NegDemand, type OptionKind } from '../../engine/contractNegotiation';
+import { PROSPECT_MAX_AGE, ROLE_DEF, roleIdx, type RoleKey, ROLE_ORDER } from '../../engine/squadRoles';
 import { PROMISES, PromiseType } from '../../engine/transferMarket';
 import { fmtPriceAuto, fmtWage, wageUnit } from '../../ui/format';
 import Seg from '../../ui/Seg';
@@ -27,6 +28,8 @@ export function fmtClause(key: ClauseKey, t: ContractTerms): string {
     case 'relegation': return t.relegation ? `−${pct(t.relegation)}` : 'keine';
     case 'option': return OPT_LABEL[t.option];
     case 'promises': return t.promises.length ? t.promises.map((x) => PROMISES[x].label).join(', ') : 'keine';
+    case 'role': return t.kind === 'youth' ? 'Jugend' : t.role ? ROLE_DEF[t.role].label : 'keine Zusage';
+    case 'kind': return t.kind === 'youth' ? 'Jugendvertrag' : 'Profivertrag';
     case 'release': case 'fixedFee': return t[key] ? fmtPriceAuto(t[key]) : 'keine';
     default: return (t[key] as number) ? fmtPriceAuto(t[key] as number) : 'keine';
   }
@@ -40,19 +43,38 @@ export function short(key: ClauseKey, o: ContractTerms, a: ContractTerms): boole
     case 'option': return ({ club: 0, none: 1, player: 2 })[o.option] < ({ club: 0, none: 1, player: 2 })[a.option];
     case 'release': case 'fixedFee': return a[key] > 0 && (o[key] === 0 || o[key] > a[key]);
     case 'promises': return a.promises.some((x) => !o.promises.includes(x));
+    case 'role': return !!a.role && o.kind !== 'youth' && roleIdx(o.role ?? 'backup') < roleIdx(a.role);
+    case 'kind': return (o.kind ?? 'pro') !== (a.kind ?? 'pro');
     default: return (o[key] as number) < (a[key] as number);
   }
 }
 
-export const CLAUSE_ORDER: ClauseKey[] = ['wage', 'years', 'signing', 'agent', 'appearance', 'goal', 'cleanSheet', 'title', 'stay', 'raise', 'success', 'loyalty', 'relegation', 'fixedFee', 'release', 'option', 'promises'];
+export const CLAUSE_ORDER: ClauseKey[] = ['kind', 'wage', 'years', 'role', 'signing', 'agent', 'appearance', 'goal', 'cleanSheet', 'title', 'stay', 'raise', 'success', 'loyalty', 'relegation', 'fixedFee', 'release', 'option', 'promises'];
 
 /** Zeilen der Vertragstabelle. */
-export function playerRows({ d, ctx, ask, offer, setOffer, year, known, promiseOptions, disabled, locks, toggleLock, last }: {
+/** Rollen, die man ihm anbieten kann (Perspektivspieler nur bis 21). */
+function roleChoices(age: number): RoleKey[] {
+  return ROLE_ORDER.filter((r) => r !== 'prospect' || age <= PROSPECT_MAX_AGE);
+}
+
+/** Vertragsart wechseln: Gehalt umrechnen, Jugendvertrag ohne Prämien. */
+export function switchKind(t: ContractTerms, kind: 'pro' | 'youth', ctx: NegCtx): ContractTerms {
+  const f0 = kindFactor(t, ctx), next = { ...t, kind };
+  const f1 = kindFactor(next, ctx);
+  next.wage = Math.max(10, Math.round(t.wage * f0 / f1 / 10) * 10);
+  if (kind === 'youth') Object.assign(next, { role: 'prospect', years: Math.min(t.years, ctx.youth?.maxYears ?? 3), appearance: 0, goal: 0, cleanSheet: 0, title: 0, stay: 0, loyalty: 0, success: 0, raise: 0, release: 0, fixedFee: 0, option: 'none' });
+  else if (ctx.role) next.role = ctx.role.base;
+  return next;
+}
+
+export function playerRows({ d, ctx, ask, offer, setOffer, year, known, promiseOptions, disabled, locks, toggleLock, last, age }: {
   d: NegDemand; ctx: NegCtx; ask: ContractTerms; offer: ContractTerms; setOffer: (t: ContractTerms) => void;
   year: number; known: boolean; promiseOptions: [PromiseType, number][]; disabled: boolean;
   locks: ClauseKey[]; toggleLock: (k: ClauseKey) => void;
   /** Forderung der Vorrunde (zum Markieren, wo er sich bewegt hat). */
   last?: ContractTerms | null;
+  /** Alter (Rollen-Auswahl). */
+  age?: number;
 }): TermRow[] {
   const set = <K extends keyof ContractTerms>(k: K, v: ContractTerms[K]) => setOffer({ ...offer, [k]: v });
   const fw = ctx.fairWage;
@@ -64,7 +86,27 @@ export function playerRows({ d, ctx, ask, offer, setOffer, year, known, promiseO
   );
   const control = (key: ClauseKey): ReactNode => {
     switch (key) {
-      case 'wage': return amount('wage', 'Grundgehalt', Math.round(ask.wage * 0.5 / 10) * 10, ask.wage * 1.4, 10);
+      case 'wage': {
+        // Jugend- und Profivertrag haben verschiedene Gehaltsspannen: Regler an der Vertragsart des Angebots ausrichten.
+        const ref = (offer.kind ?? 'pro') === (ask.kind ?? 'pro') ? ask.wage : Math.round(ask.wage * kindFactor(ask, ctx) / kindFactor(offer, ctx) / 10) * 10;
+        return amount('wage', 'Grundgehalt', Math.max(10, Math.round(ref * 0.5 / 10) * 10), ref * 1.4, 10);
+      }
+      case 'kind': return <Seg size="s" value={offer.kind ?? 'pro'} onChange={(v) => setOffer(switchKind(offer, v, ctx))} aria-label="Vertragsart"
+        options={[{ v: 'youth' as const, label: 'Jugendvertrag', title: 'Er kommt in deine eigene Jugendmannschaft (A-/B-Jugend nach Alter)' }, { v: 'pro' as const, label: 'Profivertrag', title: 'Er kommt in deinen Profikader' }]} />;
+      case 'role': {
+        if (offer.kind === 'youth') return <span className="vt-roleyouth">spielt in deiner Jugend</span>;
+        const list = roleChoices(age ?? 25);
+        const cur = offer.role ?? ctx.role?.base ?? 'sub';
+        const i = Math.max(0, list.indexOf(cur));
+        const step = (dir: 1 | -1) => set('role', list[Math.max(0, Math.min(list.length - 1, i + dir))]);
+        return (
+          <span className={`vt-role${short('role', offer, ask) ? ' miss' : ''}`}>
+            <button type="button" className="vt-rstep" aria-label="Kleinere Rolle" disabled={disabled || i <= 0} onClick={() => step(-1)}>‹</button>
+            <span className="vt-rname" title={`${ROLE_DEF[cur].desc} Erwartet: ${Math.round(ROLE_DEF[cur].need * 100)} % der möglichen Einsatzminuten.`}>{ROLE_DEF[cur].label}<em>{Math.round(ROLE_DEF[cur].need * 100)} %</em></span>
+            <button type="button" className="vt-rstep" aria-label="Größere Rolle" disabled={disabled || i >= list.length - 1} onClick={() => step(1)}>›</button>
+          </span>
+        );
+      }
       case 'years': return <Seg size="s" value={offer.years} onChange={(v) => set('years', v)} options={[1, 2, 3, 4, 5].map((y) => ({ v: y, label: `${y} J.` }))} aria-label="Laufzeit" />;
       case 'signing': return amount('signing', 'Handgeld', 0, Math.max(ask.signing * 2.5, fw * 30), r100(fw / 4));
       case 'agent': return amount('agent', 'Beraterprovision', 0, Math.max(ctx.agentFee * 2, ask.agent * 1.5, 1000), r100(Math.max(ctx.agentFee, 1000) / 40));
@@ -106,13 +148,17 @@ export function playerRows({ d, ctx, ask, offer, setOffer, year, known, promiseO
     return {
       key, info: c.info, label: key === 'wage' ? `Grundgehalt / ${wageUnit()}` : c.label,
       ask: fmtClause(key, ask),
-      onAdopt: () => setOffer({ ...offer, [key]: key === 'promises' ? [...ask.promises] : ask[key] } as ContractTerms),
+      onAdopt: () => setOffer(key === 'kind' ? switchKind(offer, ask.kind ?? 'pro', ctx) : { ...offer, [key]: key === 'promises' ? [...ask.promises] : ask[key] } as ContractTerms),
       control: control(key), status: locked ? 'mine' : miss ? 'open' : 'met',
       statusTitle: locked ? 'Von dir für nicht verhandelbar erklärt' : miss ? 'Hier liegt dein Angebot unter seiner Forderung' : 'Dein Angebot erfüllt seine Forderung in diesem Punkt',
       weight: d.weights[key], known, lockable: true, locked, onLock: () => toggleLock(key), tall: key === 'promises', changed: moved,
       hint: <><b>{c.label}</b> – {c.short}
         {key === 'years' && <> Wunsch: {d.range[0] === d.range[1] ? `${d.range[0]} J.` : `${d.range[0]}–${d.range[1]} J.`}</>}
         {key === 'fixedFee' && <> Gilt nur, wenn der Vertrag vor Bosman (Sommer 1996) endet.</>}
+        {key === 'role' && ctx.role && (known
+          ? <> Er fordert <b>{ROLE_DEF[ctx.role.want].label}</b>, nimmt mindestens {ROLE_DEF[ctx.role.min].label} hin. {ctx.role.reasons.slice(0, 2).join(' ')}</>
+          : <> Seine Vorstellung kennt dein Stab noch nicht genau – nach der ersten Runde weißt du mehr.</>)}
+        {key === 'kind' && ctx.youth && (known ? <> {ctx.youth.reasons.join(' ')}</> : <> Was er bevorzugt, weißt du nach der ersten Runde.</>)}
         <span className="vt-src">{c.source}</span></>,
     };
   });

@@ -190,6 +190,14 @@ button.vt-ask.adopt:focus-visible { outline: 2px solid var(--focus-ring); outlin
 .vt-val { flex: none; font-family: var(--font-display); font-weight: 600; font-size: 20px; min-width: 150px; text-align: right; white-space: nowrap; color: var(--text); }
 .vt-val.zero { color: var(--text-4); font-weight: 500; }
 .vt-select { width: 320px; flex: none; }
+.vt-role { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
+.vt-rstep { flex: none; width: 34px; height: 34px; border-radius: 4px; border: 1px solid var(--btn-border, var(--border)); background: var(--btn-bg, var(--panel)); color: var(--text-2); font-size: 22px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.vt-rstep:hover:not(:disabled) { background: var(--panel-hover); }
+.vt-rstep:disabled { opacity: 0.35; cursor: default; }
+.vt-rname { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; justify-content: center; gap: 8px; font-family: var(--font-display); font-weight: 600; font-size: 19px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vt-rname em { font-style: normal; font-family: var(--font-ui); font-weight: 500; font-size: 14px; color: var(--text-3); }
+.vt-role.miss .vt-rname { color: var(--orange); }
+.vt-roleyouth { font-size: 15px; color: var(--text-3); }
 .vt-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 88px; overflow: hidden; }
 .vt-chip { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-radius: 4px; border: 1px solid var(--btn-border, var(--border)); background: var(--btn-bg, var(--panel)); color: var(--text-2); font-size: 15.5px; cursor: pointer; }
 .vt-chip.on { background: var(--sel-bg); border-color: var(--sel-border); color: var(--sel-text); }

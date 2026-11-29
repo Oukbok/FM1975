@@ -24,6 +24,9 @@ import { trustOf } from './promises';
 import { Game } from './state';
 import { KNOW } from './knowledge';
 import { scoutKnowledge, sellerOf, stanceFor, TransferTalk } from './transferTalks';
+import { roleDemandFor } from './squadRolesGame';
+import { ROLE_DEF, roleIdx } from '../engine/squadRoles';
+import { youthOptionFor } from './youthContract';
 
 export type LogWho = 'du' | 'spieler' | 'berater' | 'info' | 'verein';
 
@@ -88,7 +91,15 @@ function renewLevers(g: Game, p: Player, ctx: NegCtx | null): Lever[] {
   }
   if (rivalInterest(g, p).length) out.push({ text: 'Andere Vereine sind interessiert', side: -1, w: 2 });
   if (p.age >= 32) out.push({ text: 'Im Herbst der Karriere', side: 1, w: 1 });
+  if (ctx?.role) out.push(roleLever(ctx));
   return out;
+}
+
+/** Hebel aus der Rollen-Forderung: Konkurrenz auf der Position. */
+function roleLever(ctx: NegCtx): Lever {
+  const r = ctx.role!;
+  const low = roleIdx(r.want) <= roleIdx(r.base);
+  return { text: `Fordert ${ROLE_DEF[r.want].label} – ${r.tag}`, side: low ? 1 : -1, w: roleIdx(r.want) >= roleIdx('key') ? 2 : 1 };
 }
 
 /** Kräfteverhältnis im Spielergespräch eines Transfers: seine Gründe für und gegen deinen Verein. */
@@ -135,11 +146,15 @@ export function transferCtx(g: Game, t: TransferTalk, p: Player): NegCtx {
   const own = g.clubs[g.managedClubId];
   const st = stanceFor(g, t);
   const r = calcAgeRank(g, p, own);
+  // Stammplatz steckt in der Rolle im Kader (engine/squadRoles.ts) – nicht doppelt als Zusage.
+  const stammW = st.priorities.find(([x]) => x === 'stammplatz')?.[1] ?? 0;
   return {
     year: yearOf(g.calendar.currentDate), mode: 'transfer', fairWage: st.minWage, askWage: st.agentWage, fairSigning: st.signingFee,
     agent: st.agent, agentFee: st.agentFee, yearsRange: st.years, ...r.expect, marketValue: p.contract.transferValue,
-    promiseWeights: st.priorities, trust: trustOf(g), starter: r.starter, keeperOrDef: r.keeperOrDef, attacker: r.attacker,
+    promiseWeights: st.priorities.filter(([x]) => x !== 'stammplatz'), trust: trustOf(g), starter: r.starter, keeperOrDef: r.keeperOrDef, attacker: r.attacker,
     moodFactor: 1, startPatience: 100, seed: `${t.id}`,
+    role: roleDemandFor(g, p, own, stammW),
+    youth: t.pkg?.loan ? undefined : youthOptionFor(g, p, own),
   };
 }
 
@@ -154,8 +169,9 @@ export function transferViewOf(g: Game, talkId: string): NegView | null {
   const d = buildDemand(p, ctx);
   const st = stanceFor(g, t);
   const start: ContractTerms = {
-    ...d.fair, wage: Math.round(st.agentWage * 0.85 / 10) * 10, signing: r100(st.signingFee * 0.5), agent: r100(st.agentFee * 0.8),
+    ...d.fair, wage: Math.round((d.fair.kind === 'youth' ? d.fair.wage : st.agentWage * 0.85) / 10) * 10, signing: r100(st.signingFee * 0.5), agent: r100(st.agentFee * 0.8),
     promises: [], release: 0, fixedFee: 0,
+    ...(ctx.role ? { role: ctx.role.base } : {}),
   };
   const ask = t.pAsk ?? d.ask;
   return {
@@ -165,7 +181,8 @@ export function transferViewOf(g: Game, talkId: string): NegView | null {
     context: `Wechsel von ${seller?.name ?? 'seinem Verein'}${t.freeAgent ? ' (ablösefrei)' : ''}`,
     known: t.pRound >= 1 || scoutKnowledge(g, p) >= KNOW.wishes,
     ...position(d, ctx, ask, undefined, t.pHist?.map(([o, a]) => [o, a] as [number, number]), interestBoost(st.interest), scoutKnowledge(g, p), t.id),
-    deal: t.terms ? termsFromOffer(t.terms) : null, endNote: t.endNote, levers: transferLevers(st, scoutKnowledge(g, p), ctx.agent, year),
+    deal: t.terms ? termsFromOffer(t.terms) : null, endNote: t.endNote,
+    levers: [...transferLevers(st, scoutKnowledge(g, p), ctx.agent, year), ...(ctx.role && (t.pRound >= 1 || scoutKnowledge(g, p) >= KNOW.wishes) ? [roleLever(ctx)] : [])],
   };
 }
 

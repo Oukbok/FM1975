@@ -11,6 +11,7 @@
 // Punktprämien aus engine/finances.ts (gleiches Niveau, Balance unverändert).
 // Alle Beträge in 1975-Basis, gebucht nominal (× economyScale).
 // =============================================================================
+import { ROLE_DEF } from '../engine/squadRoles';
 import { playerLevel } from './state';
 import type { ContractTerms } from '../engine/contractNegotiation';
 import { economyScale, yearOf } from '../engine/economy';
@@ -37,7 +38,8 @@ function state(g: Game): Contracts2State {
 
 /** Kurzfassung eines Pakets für Verlauf und Nachrichten. */
 export function termsSummary(t: ContractTerms): string {
-  const parts = [`Gehalt ${fmtWage(t.wage)}`, `${t.years} Jahr${t.years > 1 ? 'e' : ''}`];
+  const parts = [...(t.kind === 'youth' ? ['Jugendvertrag'] : []), `Gehalt ${fmtWage(t.wage)}`, `${t.years} Jahr${t.years > 1 ? 'e' : ''}`];
+  if (t.role && t.kind !== 'youth') parts.push(`Rolle ${ROLE_DEF[t.role].label}`);
   if (t.signing) parts.push(`Handgeld ${fmtPriceAuto(t.signing)}`);
   if (t.appearance) parts.push(`Einsatzprämie ${fmtPriceAuto(t.appearance)}`);
   if (t.goal) parts.push(`Torprämie ${fmtPriceAuto(t.goal)}`);
@@ -115,6 +117,7 @@ export function termsOfContract(p: Player, years: number): ContractTerms {
     wage: k.weeklyWage, years, signing: 0, appearance: k.appearanceBonus ?? 0, goal: k.goalBonus ?? 0, cleanSheet: k.cleanSheetBonus ?? 0,
     title: k.titleBonus ?? 0, stay: k.stayBonus ?? 0, raise: k.annualRaise ?? 0, fixedFee: k.fixedFee ?? 0, release: k.releaseClause ?? 0,
     option: k.option ?? 'none', relegation: k.relegationCut ?? 0, promises: [], agent: 0, loyalty: k.loyaltyBonus ?? 0, success: k.successRaise ?? 0,
+    ...(p.role ? { role: p.role.r } : {}),
   };
 }
 

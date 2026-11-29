@@ -16,6 +16,9 @@
 //      nächsten Fenster. Ab Bosman können Spieler mit auslaufendem Vertrag
 //      (≤ 6 Monate) ohne Vereinsgespräch einen Vorvertrag unterschreiben.
 // =============================================================================
+import { setRole } from './squadRolesGame';
+import { signAsYouth } from './youthContract';
+import { roleLabel } from '../engine/squadRoles';
 import { ddrTransferBlocker } from './ddrHome';
 import { registrationBlocker } from './registrationGame';
 import { wageLimitFactor } from './budgetPlan';
@@ -507,10 +510,15 @@ function completeTalk(g: Game, t: TransferTalk): string {
   if (terms.promises.includes('umzug')) book(own.finances, today, -Math.round(Math.max(1000, marketWage(p, yearOf(today)) * 4) * scale), 'other', `Umzug & Familie ${p.fullName}`, true);
   givePromises(g, p, terms.promises, today);
   if (isWorldPlayer(p)) removeWorldEntry(g, p.id);
+  // Jugendvertrag: in die eigene Jugend (game/youthContract.ts), sonst Rolle im Profikader als Zusage.
+  if (terms.youth) signAsYouth(g, p, own, today);
+  else if (terms.role) setRole(g, p, terms.role, 'neg', today);
   repairSquadLists(g);
   t.phase = 'done';
-  const text = pkg?.loan ? `${p.fullName} kommt für eine Saison auf Leihbasis von ${seller.name} (Leihgebühr ${fmtPrice(fee)}, Kaufoption ${fmtPrice(pkg.optionFee ?? 0)}).`
+  const youthNote = terms.youth ? ` Er bekommt einen Jugendvertrag und spielt in deiner ${p.age >= 18 ? 'A' : 'B'}-Jugend.` : terms.role ? ` Rolle: ${roleLabel(terms.role)}.` : '';
+  const text0 = pkg?.loan ? `${p.fullName} kommt für eine Saison auf Leihbasis von ${seller.name} (Leihgebühr ${fmtPrice(fee)}, Kaufoption ${fmtPrice(pkg.optionFee ?? 0)}).`
     : `${p.fullName} wechselt ${fee ? `für ${fmtPrice(fee)} ` : 'ablösefrei '}von ${seller.name} zu dir${swap ? ` – ${swap.fullName} geht im Tausch` : ''}.`;
+  const text = text0 + youthNote;
   say(t, today, 'info', text);
   const clauses = [pkg?.friendly && `Ablösespiel bei ${seller.shortName ?? seller.name} (Einnahmen für den Verkäufer)`, pkg?.euroBonus && `${fmtPrice(pkg.euroBonus)} Nachschlag bei Europapokal-Teilnahme`,
     terms.releaseClause && `Ausstiegsklausel ${fmtPrice(p.contract.releaseClause ?? 0)}`, terms.loyaltyBonus && `Treueprämie ${fmtPrice(terms.loyaltyBonus)} bei Vertragsende`,

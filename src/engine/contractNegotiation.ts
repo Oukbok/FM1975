@@ -23,6 +23,7 @@ import { ClauseKey, clauseOpen, OPTION_CLUB_FROM, OPTION_PLAYER_FROM } from '../
 import { Player } from '../types';
 import { careerPhase, familyWeight, personaOf } from './persona';
 import { hash01, PromiseType } from './transferMarket';
+import { type RoleDemand, type RoleKey, roleIdx, rolePoints } from './squadRoles';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r10 = (x: number) => Math.round(x / 10) * 10;
@@ -54,6 +55,24 @@ export interface ContractTerms {
   loyalty: number;
   /** Gehaltsplus bei Europapokal-Platz (Anteil). */
   success: number;
+  /** Rolle im Kader (Zusage, engine/squadRoles.ts); fehlt = keine Zusage (Lage im Kader zählt). */
+  role?: RoleKey;
+  /** Vertragsart bei jungen Spielern: Profi- oder Jugendvertrag (fehlt = Profivertrag). */
+  kind?: ContractKind;
+}
+
+export type ContractKind = 'pro' | 'youth';
+
+/** Jugendvertrag als Wahl im Spielergespräch (nur junge Spieler, game/youthContract.ts). */
+export interface YouthOption {
+  /** Faires Wochengehalt im Jugendvertrag (Ausbildungsvertrag, 1975-Basis). */
+  fair: number;
+  /** Was er will: Jugend-, Profivertrag oder beides recht. */
+  want: 'youth' | 'pro' | 'either';
+  /** Längste Laufzeit des Jugendvertrags (bis zum Ende der A-Jugend). */
+  maxYears: number;
+  /** Gründe in Worten. */
+  reasons: string[];
 }
 
 export const EMPTY_TERMS: ContractTerms = {
@@ -96,6 +115,10 @@ export interface NegCtx {
   moodFactor: number;
   startPatience: number;
   seed: string;
+  /** Forderung zur Rolle im Kader (fehlt = Rolle nicht verhandelbar, z. B. alte Tests). */
+  role?: RoleDemand;
+  /** Wahl Jugend-/Profivertrag (nur junge Spieler beim Transfer). */
+  youth?: YouthOption;
 }
 
 /** Persönliche Bewertungsfaktoren (verdeckt). */
@@ -132,13 +155,30 @@ function idealYears(p: Player, ehrgeiz: number): { ideal: number; range: [number
 }
 
 /** Verhandelbare Punkte in diesem Jahr für diesen Spieler. */
-export function negotiableKeys(year: number, ctx: Pick<NegCtx, 'agent' | 'keeperOrDef' | 'attacker'>): ClauseKey[] {
-  const all: ClauseKey[] = ['wage', 'years', 'signing', 'appearance', 'goal', 'cleanSheet', 'title', 'stay', 'raise', 'fixedFee', 'release',
+export function negotiableKeys(year: number, ctx: Pick<NegCtx, 'agent' | 'keeperOrDef' | 'attacker' | 'role' | 'youth'>): ClauseKey[] {
+  const all: ClauseKey[] = ['wage', 'years', 'kind', 'role', 'signing', 'appearance', 'goal', 'cleanSheet', 'title', 'stay', 'raise', 'fixedFee', 'release',
     'option', 'relegation', 'promises', 'agent', 'loyalty', 'success'];
   return all.filter((k) => clauseOpen(k, year)
     && (k !== 'goal' || !ctx.keeperOrDef || ctx.attacker)
     && (k !== 'cleanSheet' || ctx.keeperOrDef)
-    && (k !== 'agent' || ctx.agent));
+    && (k !== 'agent' || ctx.agent)
+    && (k !== 'role' || !!ctx.role)
+    && (k !== 'kind' || !!ctx.youth));
+}
+
+/** Gehaltsfaktor der Vertragsart: Im Jugendvertrag zählt ein Jugendgehalt so viel wie das faire Profigehalt. */
+export function kindFactor(t: Pick<ContractTerms, 'kind'>, ctx: Pick<NegCtx, 'fairWage' | 'youth'>): number {
+  return t.kind === 'youth' && ctx.youth ? ctx.fairWage / Math.max(1, ctx.youth.fair) : 1;
+}
+
+/** Punkte der Vertragsart (in % des fairen Gehalts). */
+function kindPoints(t: ContractTerms, ctx: NegCtx, ehrgeiz: number): number {
+  const y = ctx.youth;
+  if (!y) return 0;
+  const kind = t.kind ?? 'pro';
+  if (y.want === 'pro' && kind === 'youth') return -(16 + ehrgeiz / 8);
+  if (y.want === 'youth' && kind === 'pro') return t.role && roleIdx(t.role) >= roleIdx('sub') ? 0 : -4;
+  return 0;
 }
 
 export function buildDemand(p: Player, ctx: NegCtx): NegDemand {
@@ -165,9 +205,12 @@ export function buildDemand(p: Player, ctx: NegCtx): NegDemand {
   const wantsClause = k.free >= 1.2;
   const clauseAsk = wantsClause ? Math.round(ctx.marketValue * (2.6 - k.free * 0.35) / 5000) * 5000 : 0;
 
+  const youthWant = ctx.youth && ctx.youth.want === 'youth';
   const fair: ContractTerms = {
     ...EMPTY_TERMS,
     wage: r10(fw * ctx.moodFactor), years: ideal, signing: r100(ctx.fairSigning),
+    ...(ctx.role ? { role: ctx.role.want } : {}),
+    ...(ctx.youth ? { kind: youthWant ? 'youth' as const : 'pro' as const } : {}),
     fixedFee: has('fixedFee') ? Math.round(clauseAsk * 0.6 / 5000) * 5000 : 0,
     release: has('release') ? clauseAsk : 0,
     promises: topPromise ? [topPromise[0]] : [],
@@ -188,6 +231,14 @@ export function buildDemand(p: Player, ctx: NegCtx): NegDemand {
     success: has('success') && pe.ehrgeiz >= 60 && ctx.pEuro >= 0.15 ? 0.15 : 0,
     agent: has('agent') ? r100(ctx.agentFee * (1.1 + h('ag') * 0.2)) : 0,
   };
+  if (youthWant && ctx.youth) {
+    // Jugendvertrag: Ausbildungsgehalt, kaum Prämien, Laufzeit bis zum Ende der A-Jugend, Rolle in der Jugend.
+    const yf = ctx.youth.fair * ctx.moodFactor;
+    fair.wage = r10(yf);
+    fair.years = clamp(fair.years, 1, ctx.youth.maxYears);
+    fair.role = 'prospect';
+    Object.assign(ask, { wage: r10(Math.max(yf, ctx.youth.fair * ctx.askWage / Math.max(1, fw))), years: fair.years, role: 'prospect', appearance: 0, goal: 0, cleanSheet: 0, title: 0, stay: 0, loyalty: 0, success: 0, raise: 0 });
+  }
   const bw = (v: number) => (v >= 0.95 ? 3 : v >= 0.75 ? 2 : 1);
   const topW = ctx.promiseWeights[0]?.[1] ?? 0;
   const weights = {
@@ -200,6 +251,7 @@ export function buildDemand(p: Player, ctx: NegCtx): NegDemand {
     relegation: k.safety >= 1.8 ? 3 : k.safety >= 1.4 ? 2 : 1,
     promises: topW >= 8 ? 3 : topW >= 5 ? 2 : topW > 0 ? 1 : 0,
     agent: ctx.agent ? 3 : 0, loyalty: pe.loyalitaet >= 65 ? 2 : 1, success: pe.ehrgeiz >= 65 ? 2 : 1,
+    role: ctx.role ? Math.max(1, ctx.role.w) : 0, kind: ctx.youth ? (ctx.youth.want === 'either' ? 1 : 3) : 0,
   } as Record<ClauseKey, number>;
   const d: NegDemand = { ask, fair, reservation: 0, weights, keys, range, ideal, k };
   d.reservation = packageValue(fair, d, ctx);
@@ -234,6 +286,9 @@ export function pointsOf(t: ContractTerms, d: NegDemand, ctx: NegCtx): number {
   if (t.years > hi) pts -= (t.years - hi) * (5 + 3 * k.years);
   pts -= Math.abs(t.years - d.ideal) * k.years * 0.8;
   pts += promisePoints(t.promises, ctx);
+  // Rolle im Kader (engine/squadRoles.ts): keine Zusage = die Lage im Kader entscheidet (etwas weniger wert).
+  if (ctx.role) pts += t.role ? rolePoints(t.role, ctx.role, ctx.trust) : rolePoints(ctx.role.base, ctx.role, ctx.trust) - 1;
+  pts += kindPoints(t, ctx, ambitionOf(d));
   if (t.option === 'club') pts -= 1.5 + 2 * k.free;
   if (t.option === 'player') pts += 0.5 + 1.5 * k.free;
   const want = d.ask.release || d.ask.fixedFee;
@@ -248,10 +303,13 @@ export function pointsOf(t: ContractTerms, d: NegDemand, ctx: NegCtx): number {
   return pts;
 }
 
+/** Ehrgeiz (aus den Bewertungsfaktoren zurückgerechnet: succ = 0,5 + Ehrgeiz/100). */
+function ambitionOf(d: NegDemand): number { return clamp((d.k.succ - 0.5) * 100, 0, 100); }
+
 /** Ableitung des Paketwerts nach dem Grundgehalt. */
 function wageSlope(t: ContractTerms, d: NegDemand, ctx: NegCtx): number {
   const y = clamp(t.years, 1, 5);
-  return Math.max(0.3, 1 + t.raise * (y - 1) / 2 * d.k.raise + t.success * ctx.pEuro * d.k.succ - t.relegation * ctx.pRelegation * d.k.safety);
+  return kindFactor(t, ctx) * Math.max(0.3, 1 + t.raise * (y - 1) / 2 * d.k.raise + t.success * ctx.pEuro * d.k.succ - t.relegation * ctx.pRelegation * d.k.safety);
 }
 
 /** Wert eines Pakets für den Spieler (Wochengehalt-Gegenwert, 1975-Basis). */
@@ -338,6 +396,19 @@ export function counterOffer(o: ContractTerms, cur: ContractTerms, d: NegDemand,
     else if (o[key] === 0 && d.k.free < 1.2) c[key] = 0;
     else if (o[key] > cur[key] && cur[key] > 0) c[key] = Math.round((cur[key] + (o[key] - cur[key]) * conc(key)) / 5000) * 5000;
   }
+  // Rolle: Er nimmt eine größere Rolle gern; eine kleinere nur bis zu seiner Untergrenze, wenn sie ihm wenig bedeutet.
+  if (ctx.role && d.keys.includes('role')) {
+    const rd = ctx.role, off = o.role ?? rd.base;
+    c.role = roleIdx(off) >= roleIdx(rd.want) || (roleIdx(off) >= roleIdx(rd.min) && rd.w <= 1) ? off : rd.want;
+  }
+  // Vertragsart: Wer unbedingt Profi werden will, besteht darauf; sonst nimmt er deine Wahl (Gehalt wird umgerechnet).
+  if (ctx.youth && d.keys.includes('kind')) {
+    const before = kindFactor(c, ctx);
+    c.kind = locked.has('kind') ? (o.kind ?? 'pro') : ctx.youth.want === 'pro' ? 'pro' : (o.kind ?? 'pro');
+    const after = kindFactor(c, ctx);
+    if (before !== after) c.wage = c.wage * before / after;
+    if (c.kind === 'youth') { c.role = 'prospect'; c.years = clamp(c.years, 1, ctx.youth.maxYears); for (const k of ['appearance', 'goal', 'cleanSheet', 'title', 'stay', 'loyalty', 'success', 'raise'] as const) c[k] = 0; }
+  }
   c.relegation = o.relegation > 0 ? Math.round(o.relegation * (d.k.safety >= 1.6 ? 0.5 : 0.8) * 20) / 20 : 0;
   const must = d.fair.promises.filter((x) => (ctx.promiseWeights.find(([t]) => t === x)?.[1] ?? 0) >= 8);
   c.promises = Array.from(new Set([...o.promises, ...must]));
@@ -348,12 +419,12 @@ export function counterOffer(o: ContractTerms, cur: ContractTerms, d: NegDemand,
     if (key === 'promises') c.promises = [...o.promises];
     else (c as unknown as Record<string, unknown>)[key] = (o as unknown as Record<string, unknown>)[key];
   }
-  // Gehalt ausgleichen: nie unter der Schwelle, nie unter deinem Angebot, Bluff schmilzt.
-  c.wage = Math.max(o.wage, c.wage);
+  // Gehalt ausgleichen: nie unter der Schwelle, nie unter deinem Angebot (gleiche Vertragsart), Bluff schmilzt.
+  if ((o.kind ?? 'pro') === (c.kind ?? 'pro')) c.wage = Math.max(o.wage, c.wage);
   const slope = wageSlope(c, d, ctx);
   const target = need * 1.02;
   const val = packageValue(c, d, ctx);
-  if (locked.has('wage')) {
+  if (locked.has('wage') && (o.kind ?? 'pro') === (c.kind ?? 'pro')) {
     // Gehalt steht fest: erst über das Handgeld, und nur wenn auch das feststeht, doch über das Gehalt.
     c.wage = o.wage;
     const gap = target - packageValue(c, d, ctx);
@@ -361,7 +432,7 @@ export function counterOffer(o: ContractTerms, cur: ContractTerms, d: NegDemand,
     const rest = target - packageValue(c, d, ctx);
     if (rest > 0) c.wage += rest / wageSlope(c, d, ctx);
   } else if (val < target) c.wage += (target - val) / slope;
-  else if (val > target * 1.04) c.wage = Math.max(o.wage, c.wage - (val - target * 1.03) / slope);
+  else if (val > target * 1.04) c.wage = Math.max((o.kind ?? 'pro') === (c.kind ?? 'pro') ? o.wage : 0, c.wage - (val - target * 1.03) / slope);
   c.wage = Math.ceil(c.wage / 10) * 10;
   for (const key of MONEY) (c as unknown as Record<string, number>)[key] = r100((c as unknown as Record<string, number>)[key]);
   for (const key of PCT) (c as unknown as Record<string, number>)[key] = Math.round((c as unknown as Record<string, number>)[key] * 100) / 100;

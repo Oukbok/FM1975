@@ -30,6 +30,8 @@ import { moraleJolt } from './moraleJolt';
 import { trustOf } from './promises';
 import { Game } from './state';
 import { logRenewal } from './transferLog';
+import { roleDemandFor, setRole } from './squadRolesGame';
+import { ROLE_DEF } from '../engine/squadRoles';
 import { applyContractExtras, termsSummary } from './contractClausesGame';
 import { rivalInterest, staffAccuracy } from './contractCtx';
 
@@ -82,8 +84,10 @@ export function renewCtx(g: Game, p: Player): { ctx: NegCtx; legacy: ReturnType<
   const weeks = bosmanSoon ? 6 + pe.geld / 8 : year >= 1996 ? pe.geld / 14 : pe.geld / 28;
   const r = calcAgeRank(g, p, club);
   const moodFactor = { gern: 0.96, offen: 1, zögerlich: 1.05, ablehnend: 1.1 }[legacy.mood];
-  const pw = promiseWeights(p, { depthRank: r.depthRank, buyerRep: club.reputation, foreignMove: false, rivals: true })
-    .filter(([t]) => RENEW_PROMISES.includes(t) && (t !== 'kapitaen' || club.tactics?.captainId !== p.id));
+  const allW = promiseWeights(p, { depthRank: r.depthRank, buyerRep: club.reputation, foreignMove: false, rivals: true });
+  // Stammplatz steckt jetzt in der Rolle im Kader (engine/squadRoles.ts) – nicht doppelt als Zusage.
+  const stammW = allW.find(([t]) => t === 'stammplatz')?.[1] ?? 0;
+  const pw = allW.filter(([t]) => RENEW_PROMISES.includes(t) && t !== 'stammplatz' && (t !== 'kapitaen' || club.tactics?.captainId !== p.id));
   const ctx: NegCtx = {
     year, mode: 'renew', fairWage: fair,
     askWage: fair * (agent ? 1.1 + h * 0.12 : 1.03 + h * 0.05),
@@ -92,6 +96,7 @@ export function renewCtx(g: Game, p: Player): { ctx: NegCtx; legacy: ReturnType<
     ...r.expect, marketValue: p.contract.transferValue, promiseWeights: pw, trust: trustOf(g),
     starter: r.starter, keeperOrDef: r.keeperOrDef, attacker: r.attacker,
     moodFactor, startPatience: startPatience(legacy.mood, agent), seed: `${p.id}|${g.season}`,
+    role: roleDemandFor(g, p, club, stammW),
   };
   return { ctx, legacy };
 }
@@ -186,8 +191,16 @@ export function sanitizeTerms(t: ContractTerms, d: NegDemand): ContractTerms {
     signing: n('signing', t.signing), appearance: n('appearance', t.appearance), goal: n('goal', t.goal), cleanSheet: n('cleanSheet', t.cleanSheet),
     title: n('title', t.title), stay: n('stay', t.stay), raise: clamp(n('raise', t.raise), 0, 0.1), fixedFee: n('fixedFee', t.fixedFee),
     release: n('release', t.release), option: keys.has('option') ? t.option : 'none', relegation: clamp(n('relegation', t.relegation), 0, 0.5),
-    promises: keys.has('promises') ? t.promises.slice(0, 5) : [], agent: n('agent', t.agent), loyalty: n('loyalty', t.loyalty), success: clamp(n('success', t.success), 0, 0.3),
+    promises: keys.has('promises') ? t.promises.filter((x) => x !== 'stammplatz' || !keys.has('role')).slice(0, 5) : [], agent: n('agent', t.agent), loyalty: n('loyalty', t.loyalty), success: clamp(n('success', t.success), 0, 0.3),
+    ...(keys.has('role') && t.role && ROLE_DEF[t.role] ? { role: t.role } : {}),
+    ...(keys.has('kind') ? { kind: t.kind === 'youth' ? 'youth' as const : 'pro' as const } : {}),
   };
+}
+
+/** Jugendvertrag: keine Prämien, Rolle in der Jugend, Laufzeit bis zum Ende der A-Jugend. */
+export function youthTerms(t: ContractTerms, maxYears: number): ContractTerms {
+  if (t.kind !== 'youth') return t;
+  return { ...t, years: clamp(t.years, 1, maxYears), role: 'prospect', appearance: 0, goal: 0, cleanSheet: 0, title: 0, stay: 0, loyalty: 0, success: 0, raise: 0, relegation: 0, release: 0, fixedFee: 0, option: 'none' };
 }
 
 function yearsText(d: NegDemand): string {
@@ -276,6 +289,8 @@ function applyRenewal(g: Game, p: Player, t: ContractTerms, today: string): stri
   const endYear = Math.max(seasonEndYear(today) + t.years, Number(p.contract.expiryDate.slice(0, 4)) + 1);
   p.contract.expiryDate = `${endYear}-06-30`;
   applyContractExtras(g, p, t, today, true);
+  // Rolle im Kader: vereinbart = Zusage (game/squadRolesGame.ts).
+  if (t.role) setRole(g, p, t.role, 'neg', today);
   p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) + 12, 0, 100);
   const scale = economyScale(yearOf(today));
   if (t.signing > 0) { book(club.finances, today, -Math.round(t.signing * scale), 'transfer_expense', `Handgeld ${p.fullName} (Verlängerung)`, true); club.finances.transferBudget -= t.signing; }
@@ -294,7 +309,7 @@ function applyRenewal(g: Game, p: Player, t: ContractTerms, today: string): stri
     date: today, category: 'contract', from: 'Sportdirektor', relatedId: p.id,
     subject: `${p.fullName} verlängert bis ${p.contract.expiryDate.slice(0, 4)}`,
     shortText: `Neues Gehalt: ${fmtWage(p.contract.weeklyWage)}.`,
-    bodyText: `${p.fullName} hat seinen Vertrag verlängert. Laufzeit bis 30.06.${p.contract.expiryDate.slice(0, 4)}.\n\nVereinbart: ${sum}.${t.promises.length ? `\n\nZusagen: ${t.promises.map((x) => PROMISES[x].label).join(', ')} – sie werden am Saisonende geprüft.` : ''}`,
+    bodyText: `${p.fullName} hat seinen Vertrag verlängert. Laufzeit bis 30.06.${p.contract.expiryDate.slice(0, 4)}.\n\nVereinbart: ${sum}.${t.role ? `\n\nRolle: ${ROLE_DEF[t.role].label} – erwartet ${Math.round(ROLE_DEF[t.role].need * 100)} % der möglichen Einsatzminuten, gemessen über die Saison.` : ''}${t.promises.length ? `\n\nZusagen: ${t.promises.map((x) => PROMISES[x].label).join(', ')} – sie werden am Saisonende geprüft.` : ''}`,
   }));
   settleWageDemands(g, p, today);
   // Gesprächsstand als „einig“ behalten (Anzeige des Verlaufs), Versuche zurücksetzen.

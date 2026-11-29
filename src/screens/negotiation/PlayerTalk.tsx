@@ -14,6 +14,7 @@ import { CalendarEngine } from '../../engine/calendar';
 import { ContractTerms, NegCtx, packageCost } from '../../engine/contractNegotiation';
 import { economyScale, formatMoney } from '../../engine/economy';
 import { PROMISES, PromiseType } from '../../engine/transferMarket';
+import { ROLE_DEF, type RoleKey } from '../../engine/squadRoles';
 import { wageLimitFactor } from '../../game/budgetPlan';
 import { clubOptionOpen, exerciseClubOption } from '../../game/contractClausesGame';
 import { RENEW_PROMISES } from '../../game/contractTalk';
@@ -34,6 +35,7 @@ export type PlayerReq = { kind: 'renew'; pid: string } | { kind: 'transfer'; tal
 
 const viewOf = (g: Game, req: PlayerReq): NegView | null => (req.kind === 'renew' ? renewView(g, req.pid) : transferViewOf(g, req.talkId));
 const pctText = (v: number) => `${Math.round(v * 100)} %`;
+const roleNext = (r: RoleKey) => `Zugesagt: ${ROLE_DEF[r].label} – er erwartet ${Math.round(ROLE_DEF[r].need * 100)} % der möglichen Einsatzminuten, gemessen über die Saison.`;
 
 /** Vereinbarte Punkte als Liste (nur, was vereinbart ist). */
 function termLines(d: NegView['d'], t: ContractTerms): { k: string; v: string }[] {
@@ -66,7 +68,8 @@ export function PlayerTalk({ g, req, onClose, onChange, steps }: { g: Game; req:
   const knowledge = v.mode === 'renew' ? 1 : scoutKnowledge(g, p);
   const allowed = (x: PromiseType) => (x !== 'entwicklung' || p.age <= 21) && (x !== 'kapitaen' || p.age >= 24);
   const weights = new Map(v.ctx?.promiseWeights ?? []);
-  const pool = (v.mode === 'renew' ? RENEW_PROMISES : (Object.keys(PROMISES) as PromiseType[])).filter(allowed);
+  // Stammplatz steckt in der Rolle im Kader (Zeile „Rolle im Kader“) – nicht doppelt als Zusage.
+  const pool = (v.mode === 'renew' ? RENEW_PROMISES : (Object.keys(PROMISES) as PromiseType[])).filter((x) => allowed(x) && (x !== 'stammplatz' || !v.ctx?.role));
   const promiseOptions = pool.map((x) => [x, weights.get(x) ?? 0] as [PromiseType, number]).sort((a, b) => (v.known ? b[1] - a[1] : 0));
   const open = v.status === 'open' && !!v.d && !!v.ask && !!offer && !!v.ctx;
   const ended = v.status === 'agreed' || v.status === 'failed' ? v.status : null;
@@ -116,7 +119,7 @@ export function PlayerTalk({ g, req, onClose, onChange, steps }: { g: Game; req:
         ok, stamp: 'Einig', date: today, title: `${p.fullName} verlängert`, parties: [g.manager?.name ?? 'Manager', p.fullName],
         text: `Der neue Vertrag läuft bis ${utcDate(p.contract.expiryDate)}.`,
         terms: deal ? termLines(v.d, deal) : [], recap,
-        next: ['Der neue Vertrag gilt ab sofort.', ...(deal?.promises.length ? ['Deine Zusagen werden am Saisonende geprüft – gebrochene kosten Glaubwürdigkeit.'] : []), ...(deal && (deal.signing || deal.agent) ? [`Handgeld und Provision (${fmtPriceAuto(deal.signing + deal.agent)}) sind gebucht.`] : [])],
+        next: ['Der neue Vertrag gilt ab sofort.', ...(deal?.role ? [roleNext(deal.role)] : []), ...(deal?.promises.length ? ['Deine Zusagen werden am Saisonende geprüft – gebrochene kosten Glaubwürdigkeit.'] : []), ...(deal && (deal.signing || deal.agent) ? [`Handgeld und Provision (${fmtPriceAuto(deal.signing + deal.agent)}) sind gebucht.`] : [])],
       } : {
         ok, stamp: 'Gescheitert', date: today, title: `Keine Einigung mit ${p.lastName}`,
         text: v.endNote ?? `${p.lastName} hat die Gespräche abgebrochen.`,
@@ -131,7 +134,7 @@ export function PlayerTalk({ g, req, onClose, onChange, steps }: { g: Game; req:
         title: done ? `${p.fullName} ist dein Spieler` : `Einigung mit ${p.fullName}`,
         text: done ? `${p.fullName} wechselt von ${seller?.name ?? 'seinem Verein'} zu ${club.name}.` : `Verein und Spieler haben zugestimmt.`,
         terms: [{ k: talk?.pkg?.loan ? 'Leihe' : 'Ablöse', v: fee }, ...(deal ? termLines(v.d, deal) : [])], recap,
-        next: [done ? 'Er steht ab sofort in deinem Kader.' : talk?.freeAgent ? 'Er kommt ablösefrei, sobald sein Vertrag ausgelaufen ist (1. Juli).' : inTransferWindow(g.calendar.currentDate) ? 'Der Wechsel wird vollzogen.' : 'Der Wechsel wird am ersten Tag des nächsten Transferfensters vollzogen.',
+        next: [deal?.kind === 'youth' ? `Jugendvertrag: Er spielt in deiner ${p.age >= 18 ? 'A' : 'B'}-Jugend (Jugend › Jugend).` : deal?.role ? roleNext(deal.role) : '', done ? (deal?.kind === 'youth' ? 'Er ist ab sofort in deiner Jugend.' : 'Er steht ab sofort in deinem Kader.') : talk?.freeAgent ? 'Er kommt ablösefrei, sobald sein Vertrag ausgelaufen ist (1. Juli).' : inTransferWindow(g.calendar.currentDate) ? 'Der Wechsel wird vollzogen.' : 'Der Wechsel wird am ersten Tag des nächsten Transferfensters vollzogen.',
           ...(deal?.promises.length ? ['Deine Zusagen werden am Saisonende geprüft.'] : [])],
       } : {
         ok, stamp: 'Gescheitert', date: today, title: `${p.lastName} kommt nicht`,
@@ -144,7 +147,7 @@ export function PlayerTalk({ g, req, onClose, onChange, steps }: { g: Game; req:
 
   const names = { spieler: p.lastName, berater: v.agent.replace(/^sein /, '').replace(/^./, (c) => c.toUpperCase()), verein: seller?.shortName ?? 'Verein', du: 'Du' };
   const rows = open ? playerRows({ d: v.d!, ctx: v.ctx!, ask: v.ask!, offer: offer!, setOffer, year, known: v.known, promiseOptions, disabled: false, locks,
-    toggleLock: (k) => setLocks((cur) => (cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k])), last: lastAsk }) : [];
+    toggleLock: (k) => setLocks((cur) => (cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k])), last: lastAsk, age: p.age }) : [];
   const context = <>{v.context} · {p.fullName}{v.mode === 'renew' ? ` · Vertrag bis ${utcDate(p.contract.expiryDate)}` : ''}</>;
 
   return (

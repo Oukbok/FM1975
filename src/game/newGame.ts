@@ -5,6 +5,7 @@ import { NAT_VERSION, syncNationalities } from './nationSync';
 import { cupField } from '../engine/worldReserves';
 import { bindMarketing } from './marketingGame';
 import { recordSeasonBriefing } from './seasonBriefing';
+import { ensureRoles } from './squadRolesGame';
 import { relegationStartNotice } from './relegationGame';
 import { setupHomeRelegation } from './relegationHome';
 import { startPrivateLife } from './private/privateStart';
@@ -353,6 +354,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   ensureCountryPools(g0.world, g0.euroClubs, Number(g0.season.slice(0, 4))); // Unterbau der Auslandsligen (engine/world.ts)
   if (g0.world && g0.euroClubs) updateWorldDepths(g0.world, g0.euroClubs, year); // tiefere Ebenen nach Länderrang (engine/worldDeep.ts)
   ensureWorldPool(g0); // Weltspieler aller Vereine ohne vollen Kader (Spielerpool)
+  ensureRoles(g0); // Rollen im Kader des eigenen Vereins (game/squadRolesGame.ts)
   g0.natV = NAT_VERSION; // neue Spiele erzeugen die Nationalitäten bereits zum Spieldatum (data/nationEras.ts)
   syncNationalities(g0);
   ensureRanking(g0); // Weltrangliste der Nationalmannschaften aus den historischen Stützwerten (game/national/ranking.ts)

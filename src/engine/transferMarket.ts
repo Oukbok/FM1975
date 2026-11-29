@@ -332,6 +332,10 @@ export interface PlayerOffer {
   releaseAmount?: number;
   /** Weitere Bausteine, die beim Wechsel in den Vertrag geschrieben werden (game/contractClausesGame.ts). */
   extras?: { appearance: number; goal: number; cleanSheet: number; title: number; stay: number; raise: number; option: 'none' | 'club' | 'player'; relegation: number; fixedFee: number };
+  /** Vereinbarte Rolle im Kader (engine/squadRoles.ts). */
+  role?: import('./squadRoles').RoleKey;
+  /** Jugendvertrag: Spieler kommt in die eigene Jugend (game/youthContract.ts). */
+  youth?: boolean;
 }
 
 export interface PlayerAnswer { accepted: boolean; score: number; text: string; hint?: string }

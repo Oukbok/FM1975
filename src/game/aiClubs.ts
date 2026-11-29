@@ -43,6 +43,7 @@ import { poachStar } from './aiStarMarket';
 import { aiLoansSeasonEnd } from './aiLoans';
 import { coachRecordsSeasonEnd } from './coachRecord';
 import { aiCanLose, aiForeignRoom, quotaYear } from './aiForeign';
+import { aiRoleMissed } from './squadRolesGame';
 import { quotaCulprit, quotaExcess } from '../engine/foreignQuota';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -166,7 +167,7 @@ function marketRound(g: Game, today: string, winter: boolean, rng: () => number)
   for (const club of shuffle(clubs, rng)) {
     const squad = squadOf(g, club);
     const a = assessSquad(squad, club.tactics?.formation, winter ? 60 : 9999);
-    listSurplus(club, a);
+    listSurplus(club, a, squad, today);
     aiForeignTrim(g, club, today); // über der Ausländerregel: einen Ausländer abgeben (game/aiForeign.ts)
     if (firstSummer) {
       philosophyYouth(g, club, a, today, m);
@@ -196,8 +197,13 @@ function winterBase(m: AiMarketState, c: Club): number {
   return m.arrivals[key];
 }
 
-function listSurplus(club: Club, a: SquadAssessment): void {
+function listSurplus(club: Club, a: SquadAssessment, squad: Player[] = [], today = ''): void {
   for (const g of Object.values(a.groups)) for (const p of g.surplus) p.transferListed = true;
+  // Rollen (vereinfacht, game/squadRolesGame.ts): ein Leistungsträger, der kaum spielt, will weg – höchstens einer je Markttag.
+  const mo = Number(today.slice(5, 7));
+  if (!squad.length || mo === 7 || mo === 8) return;
+  const missed = squad.find((p) => !p.transferListed && aiRoleMissed(p, squad));
+  if (missed) missed.transferListed = true;
 }
 
 /** Bedarf decken: Jugend, Inland, Ausland – je nach Philosophie und Kasse. */

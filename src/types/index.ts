@@ -644,6 +644,8 @@ export interface Player {
   history?: PlayerHistory;
   /** Versprechen beim Wechsel (game/promises.ts). */
   promises?: PlayerPromise[];
+  /** Rolle im Kader mit Messung und Zufriedenheit (nur eigener Verein, game/squadRolesGame.ts). */
+  role?: import('../engine/squadRoles').PlayerRole;
   /** Weiterverkaufsbeteiligung des abgebenden Vereins (Anteil 0–0,3). */
   sellOn?: { clubId: string; pct: number };
   /** Persönlichkeit (verdeckt, engine/persona.ts). Optional → wird beim Lesen erzeugt. */

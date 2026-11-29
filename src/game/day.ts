@@ -43,6 +43,7 @@ import { Game, homeCountryOf } from './state';
 import { contractReminders, transferPlayer } from './contracts';
 import { monthlySquadHarmony, rollAiOffers } from './aiOffers';
 import { checkPromises } from './promises';
+import { rolesDaily } from './squadRolesGame';
 import { seasonPromisesDaily, seasonPromisesFitness } from './seasonPromisesGame';
 import { transferTalkDaily } from './transferTalks';
 import { scoutingDaily } from './scoutingGame';
@@ -272,6 +273,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   loanMarketDaily(g, today); // Leihangebote für deine Spieler (game/loanMarket.ts)
   loanTalksDaily(g, today); // deine Leihgespräche: Vollzug im Fenster (game/loanTalks.ts)
   checkPromises(g, today);
+  rolesDaily(g, today); // Rollen im Kader: Spielzeit gegen Erwartung, Zufriedenheit, Saisonbilanz 29.6. (game/squadRolesGame.ts)
   contractClausesDaily(g, today); // Treueprämie, Erfolgsklausel, Leihe mit Kaufoption (game/playerWishesGame.ts)
   contractBonusesDaily(g, today); // Vertrag 2.0: Einsatz-/Tor-/Zu-null-Prämien (game/contractClausesGame.ts)
   contractSeasonEndDaily(g, today); // Vertrag 2.0: Titelprämie, Klassenerhalt vormerken (29.6.)

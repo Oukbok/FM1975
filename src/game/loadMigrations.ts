@@ -65,6 +65,7 @@ import { migrateWorldAwards } from './worldAwardsMigration';
 import { migrateLegacyLegends } from './playerMigration';
 import { migrateLegendCaps } from './legendsGame';
 import { migratePersonas } from './playerWishesGame';
+import { migrateRoles } from './squadRolesGame';
 import { migrateContracts2 } from './contractClausesGame';
 import { migratePositionSkills } from './positionsGame';
 import { migratePositions2 } from './positions2Migration';
@@ -400,6 +401,7 @@ export function prepareLoadedGame(g: Game): void {
   try { migrateLegendCaps(g); } catch (err) { console.error('Legenden-Spitze fehlgeschlagen:', err); }
   // Transfer 2.0: Spielerpersönlichkeit (Wünsche, Gehaltsforderung) nachrüsten.
   try { migratePersonas(g); } catch (err) { console.error('Persönlichkeits-Nachrüstung fehlgeschlagen:', err); }
+  try { migrateRoles(g); } catch (err) { console.error('Rollen-Nachrüstung fehlgeschlagen:', err); } // Rollen im Kader (game/squadRolesGame.ts)
   // Positionsvertrautheit je Position (game/positionsGame.ts).
   try { migratePositionSkills(g); } catch (err) { console.error('Positions-Nachrüstung fehlgeschlagen:', err); }
   // Kabine: Moral 0–100 und Kabinenzustand des eigenen Vereins nachrüsten.

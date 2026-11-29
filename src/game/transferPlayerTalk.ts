@@ -20,7 +20,7 @@ import { personaOf } from '../engine/persona';
 import { hash01, PlayerOffer } from '../engine/transferMarket';
 import { wageLimitFactor } from './budgetPlan';
 import { termsSummary } from './contractClausesGame';
-import { lineOf, NegResult, sanitizeTerms } from './contractTalk';
+import { lineOf, NegResult, sanitizeTerms, youthTerms } from './contractTalk';
 import { transferCtx } from './contractView';
 import { Game } from './state';
 import { refuse, say, sealPlayerTerms, sellerOf, stanceFor } from './transferTalks';
@@ -38,6 +38,8 @@ export function toPlayerOffer(terms: ContractTerms): PlayerOffer {
     wage: terms.wage, years: terms.years, signingFee: terms.signing, releaseClause: terms.release > 0, promises: terms.promises,
     loyaltyBonus: terms.loyalty || undefined, successRaise: terms.success || undefined, agentFee: terms.agent,
     releaseAmount: terms.release || undefined,
+    ...(terms.role ? { role: terms.role } : {}),
+    ...(terms.kind === 'youth' ? { youth: true } : {}),
     extras: { appearance: terms.appearance, goal: terms.goal, cleanSheet: terms.cleanSheet, title: terms.title, stay: terms.stay, raise: terms.raise, option: terms.option, relegation: terms.relegation, fixedFee: terms.fixedFee },
   };
 }
@@ -49,6 +51,8 @@ export function termsFromOffer(o: PlayerOffer): ContractTerms {
     wage: o.wage, years: o.years, signing: o.signingFee, appearance: x?.appearance ?? 0, goal: x?.goal ?? 0, cleanSheet: x?.cleanSheet ?? 0,
     title: x?.title ?? 0, stay: x?.stay ?? 0, raise: x?.raise ?? 0, fixedFee: x?.fixedFee ?? 0, release: o.releaseAmount ?? 0, option: x?.option ?? 'none',
     relegation: x?.relegation ?? 0, promises: o.promises, agent: o.agentFee ?? 0, loyalty: o.loyaltyBonus ?? 0, success: o.successRaise ?? 0,
+    ...(o.role ? { role: o.role } : {}),
+    ...(o.youth ? { kind: 'youth' as const } : {}),
   };
 }
 
@@ -62,12 +66,13 @@ export function transferPlayerOffer(g: Game, talkId: string, raw: ContractTerms,
   if (!p || p.clubId !== t.sellerId) { t.phase = 'failed'; t.endNote = 'Der Spieler ist nicht mehr verfügbar.'; return { ok: false, done: true, text: 'Der Spieler ist nicht mehr verfügbar.' }; }
   const ctx = transferCtx(g, t, p);
   const d = buildDemand(p, ctx);
-  const terms = sanitizeTerms(raw, d);
+  const terms = ctx.youth ? youthTerms(sanitizeTerms(raw, d), ctx.youth.maxYears) : sanitizeTerms(raw, d);
   const no = (text: string): NegResult => ({ ok: false, done: false, refused: true, text: refuse(t, today, text) });
   // Vorstandsgrenzen wie bisher: Gehaltsbudget hart, Einmalzahlungen gegen das Transferbudget (nach der Ablöse).
-  const wages = own.playerIds.reduce((s, id) => s + (g.players[id]?.contract.weeklyWage ?? 0), 0) + terms.wage;
+  // Jugendvertrag: Ausbildungsgehalt läuft über den Jugendetat, nicht über das Gehaltsbudget der Profis.
+  const wages = own.playerIds.reduce((s, id) => s + (g.players[id]?.contract.weeklyWage ?? 0), 0) + (terms.kind === 'youth' ? 0 : terms.wage);
   const wf = wageLimitFactor(g);
-  if (own.finances.wageBudget > 0 && wages > own.finances.wageBudget * wf) {
+  if (terms.kind !== 'youth' && own.finances.wageBudget > 0 && wages > own.finances.wageBudget * wf) {
     return no(`Der Vorstand gibt das Gehalt nicht frei: Die Gehälter lägen bei ${Math.round((wages / own.finances.wageBudget) * 100)} % des Gehaltsbudgets (Grenze ${Math.round(wf * 100)} %).${wf < 1.15 ? ' Mehr Spielraum schaffst du unter Finanzen › Budget.' : ''}`);
   }
   const fee = t.pkg ? t.pkg.fee / (t.pkg.installments ? (t.pkg.rates ?? 2) : 1) : 0;

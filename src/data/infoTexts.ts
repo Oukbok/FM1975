@@ -1449,9 +1449,29 @@ export const INFO_TEXTS = {
     wiki: 'squad-contracts2',
   },
   v2_zusagen: {
-    title: 'Rollen und Zusagen',
-    text: 'Zusagen wie Stammplatz oder Kapitänsbinde werden am Saisonende geprüft (ab März: in der nächsten Saison). Gebrochene Zusagen kosten Glaubwürdigkeit und Kabinenfrieden.',
+    title: 'Weitere Zusagen',
+    text: 'Zusagen wie Kapitänsbinde, Wunschposition oder Verstärkungen werden am Saisonende geprüft (ab März: in der nächsten Saison). Die Spielzeit regelt die Rolle im Kader. Gebrochene Zusagen kosten Glaubwürdigkeit und Kabinenfrieden.',
     wiki: 'squad-contracts2',
+  },
+  rolleVerhandlung: {
+    title: 'Rolle im Kader',
+    text: 'Starspieler, Stammspieler, Rotations-, Einwechsel-, Perspektiv- oder Ersatzspieler: Er fordert die Rolle, die seine Lage im Kader, seine Leistung und sein Charakter hergeben. Sind auf seiner Position Bessere da, akzeptiert er weniger Spielzeit. Eine größere Rolle spart Gehalt, eine kleinere kostet Aufschlag – unter seiner Untergrenze viel. Die vereinbarte Rolle ist eine Zusage und wird über die Saison an den Einsatzminuten gemessen.',
+    wiki: 'squad-roles',
+  },
+  rollen: {
+    title: 'Rollen und Zufriedenheit',
+    text: 'Jeder Spieler hat eine Rolle mit messbarer Erwartung: Anteil der möglichen Einsatzminuten (Starspieler 80 %, Stammspieler 62 %, Rotation 40 %, Joker 22 %, Talent 10 %, Ersatz 6 %). Verletzt oder gesperrt verpasste Spiele zählen nicht, 85 % der Erwartung reichen. Die Zufriedenheit mit der Rolle wirkt auf Moral, Vertragszufriedenheit, Wechselwunsch und Verlängerung.',
+    wiki: 'squad-roles',
+  },
+  rollenZusage: {
+    title: 'Rolle als Zusage',
+    text: 'In der Verhandlung oder im Gespräch vereinbarte Rollen sind Zusagen: Am Saisonende (29.6.) zählt, ob er die Spielzeit bekam. Erfüllt: Glaubwürdigkeit +2, Moral +. Verfehlt: Glaubwürdigkeit −8, Zufriedenheit und Moral sinken stark, Ehrgeizige wollen weg. Vom Trainer zugeteilte Rollen sind keine Zusage – sie kosten keine Glaubwürdigkeit.',
+    wiki: 'squad-roles',
+  },
+  jugendvertrag: {
+    title: 'Jugend- oder Profivertrag',
+    text: 'Junge Spieler (bis 18) kannst du mit einem Jugendvertrag für deine eigene Jugendmannschaft holen – Ausbildungsgehalt, keine Prämien, Laufzeit bis zum Ende der A-Jugend – oder mit einem Profivertrag in den Profikader. Große Talente, die schon mithalten können, wollen Profi werden; schwächere freuen sich über Spielpraxis in der Jugend. Unter 16 ist kein Vertrag möglich.',
+    wiki: 'squad-roles',
   },
   v2_geduld: {
     title: 'Geduld',
