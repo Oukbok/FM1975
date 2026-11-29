@@ -61,3 +61,80 @@ einzelne Tage können abweichen; für das Spiel zählt vor allem das Jahr).
 | diazinho | Ramón Díaz | Rafael Diazinho | 1959-08-29 | ARG | MS | 3 |
 | hysander | Glenn Hysén | Göran Hysander | 1959-10-30 | SWE | IV | 2,5 |
 | mcgrattery | Paul McGrath | Patrick McGrattery | 1959-12-04 | IRL | IV | 3 |
+
+## Jahrgänge 1960–1969
+
+| ID | Vorbild | Name im Spiel | Geburt | Land | Pos | Sterne |
+|---|---|---|---|---|---|---|
+| timoumane | Mohamed Timoumi | Mustafa Timoumane | 1960-01-15 | MAR | OM | 2,5 |
+| zengarini | Walter Zenga | Valerio Zengarini | 1960-04-28 | ITA | TW | 3,5 |
+| beinhauer | Uwe Bein | Udo Beinhauer | 1960-09-26 | GER | OM | 2,5 |
+| carequinha | Antônio Careca | Antoninho Carequinha | 1960-10-05 | BRA | MS | 3,5 |
+| beardmoor | Peter Beardsley | Philip Beardmoor | 1961-01-18 | ENG | HS | 3 |
+| bachwaldner | Guido Buchwald | Gerold Bachwaldner | 1961-01-24 | GER | IV | 3 |
+| higinovaldo | Josimar Higino | Josias Higinovaldo | 1961-09-19 | BRA | RV | 2,5 |
+| rushworth | Ian Rush | Ivor Rushworth | 1961-10-20 | WAL | MS | 3,5 |
+| zubiaurrena | Andoni Zubizarreta | Aitor Zubiaurrena | 1961-10-23 | ESP | TW | 3,5 |
+| alemaozinho | Ricardo Rogério Alemão | Ricardinho Alemãozinho | 1961-11-22 | BRA | ZM | 3 |
+| ernsting | Rainer Ernst | Reinhold Ernsting | 1961-12-31 | DDR | OM | 2,5 |
+| houlihan | Ray Houghton | Rory Houlihan | 1962-01-09 | IRL | ZM | 2,5 |
+| grunenwald | Georges Grün | Gérard Grünenwald | 1962-01-25 | BEL | IV | 2,5 |
+| ruggerotti | Óscar Ruggeri | Osvaldo Ruggerotti | 1962-01-26 | ARG | IV | 3 |
+| amorosini | Manuel Amoros | Manolo Amorosini | 1962-02-01 | FRA | RV | 3 |
+| pearceford | Stuart Pearce | Stanley Pearceford | 1962-04-24 | ENG | LV | 3 |
+| dziekanowicz | Dariusz Dziekanowski | Damian Dziekanowicz | 1962-09-30 | POL | MS | 2,5 |
+| burrachuela | Jorge Burruchaga | Javier Burrachuela | 1962-10-09 | ARG | OM | 3 |
+| van-aerlemans | Berry van Aerle | Bert van Aerlemans | 1962-12-08 | NED | RV | 2,5 |
+| koemanders | Ronald Koeman | Rinus Koemanders | 1963-03-21 | NED | LIB | 4 |
+| michelena | José Miguel González Míchel | Miguelón Michelena | 1963-03-23 | ESP | RM | 3,5 |
+| detarffy | Lajos Détári | László Détárffy | 1963-04-24 | HUN | OM | 3 |
+| bwalyanda | Kalusha Bwalya | Kalunga Bwalyanda | 1963-08-16 | ZAM | OM | 3 |
+| yekinwale | Rashidi Yekini | Rasheed Yekinwale | 1963-10-23 | NGA | MS | 3 |
+| dungarelli | Carlos Dunga | Carlinho Dungarelli | 1963-10-31 | BRA | DM | 3,5 |
+| barnesley | John Barnes | Jordan Barnesley | 1963-11-07 | ENG | LA | 3,5 |
+| bergamaschi | Giuseppe Bergomi | Gianfranco Bergamaschi | 1963-12-22 | ITA | RV | 3,5 |
+| protasenko | Oleh Protasov | Oleksandr Protasenko | 1964-02-04 | UKR | MS | 3 |
+| oliveirense | Bebeto Oliveira | Betinho Oliveirense | 1964-02-16 | BRA | MS | 3,5 |
+| polsterhofer | Toni Polster | Tobias Polsterhofer | 1964-03-10 | AUT | MS | 3 |
+| viallardi | Gianluca Vialli | Gianmarco Viallardi | 1964-07-09 | ITA | MS | 3,5 |
+| bertholdtrau | Thomas Berthold | Tobias Bertholdt-Rau | 1964-11-12 | GER | RV | 3 |
+| mancinelli | Roberto Mancini | Renato Mancinelli | 1964-11-27 | ITA | HS | 3,5 |
+| oliveirinha | Raí Oliveira | Raimundo Oliveirinha | 1965-05-15 | BRA | OM | 3,5 |
+| chilavarria | José Luis Chilavert | Juan Ramón Chilavarría | 1965-07-27 | PAR | TW | 3 |
+| thomaschke | Andreas Thom | Andrej Thomaschke | 1965-09-07 | DDR | HS | 3 |
+| skuhrovsky | Tomáš Skuhravý | Tadeáš Skuhrovský | 1965-09-07 | CZE | MS | 3 |
+| vazqueron | Rafael Martín Vázquez | Rafa Vazquerón | 1965-09-25 | ESP | ZM | 2,5 |
+| blanchard | Laurent Blanc | Lucien Blanchard | 1965-11-19 | FRA | IV | 3,5 |
+| walkerdine | Des Walker | Dean Walkerdine | 1965-11-26 | ENG | IV | 2,5 |
+| scifonetti | Enzo Scifo | Ettore Scifonetti | 1966-02-19 | BEL | OM | 3,5 |
+| futrinho | Paulo Futre | Pedro Futrinho | 1966-02-28 | POR | LA | 3,5 |
+| dollberg | Thomas Doll | Torsten Dollberg | 1966-04-09 | DDR | OM | 3 |
+| taffarinho | Cláudio Taffarel | Cláudinho Taffarinho | 1966-05-08 | BRA | TW | 3 |
+| zolanetti | Gianfranco Zola | Gianmario Zolanetti | 1966-07-05 | ITA | HS | 3,5 |
+| higueron | René Higuita | Raúl Higuerón | 1966-08-27 | COL | TW | 3 |
+| adamstone | Tony Adams | Trevor Adamstone | 1966-10-10 | ENG | IV | 3,5 |
+| canigliano | Claudio Caniggia | Carmelo Canigliano | 1967-01-09 | ARG | MS | 3,5 |
+| zamorategui | Iván Zamorano | Ignacio Zamorátegui | 1967-01-18 | CHI | MS | 3,5 |
+| miurasaki | Kazuyoshi Miura | Kazuhiro Miurasaki | 1967-02-26 | JPN | MS | 2,5 |
+| wintersma | Aron Winter | Arnold Wintersma | 1967-03-01 | NED | ZM | 2,5 |
+| gascoyneham | Paul Gascoigne | Paddy Gascoyneham | 1967-05-27 | ENG | OM | 4 |
+| kostadinski | Emil Kostadinov | Emanuil Kostadinski | 1967-08-12 | BUL | MS | 3 |
+| popesculescu | Gheorghe Popescu | Grigore Popesculescu | 1967-10-09 | ROU | IV | 3 |
+| silvanildo | Mauro Silva | Marcos Silvanildo | 1968-01-12 | BRA | DM | 3 |
+| hierrezuelo | Fernando Hierro | Federico Hierrezuelo | 1968-03-23 | ESP | IV | 3,5 |
+| strunzinger | Thomas Strunz | Timo Strunzinger | 1968-04-25 | GER | DM | 2,5 |
+| bierholzer | Oliver Bierhoff | Olaf Bierholzer | 1968-05-01 | GER | MS | 3 |
+| effenburger | Stefan Effenberg | Steffen Effenburger | 1968-08-02 | GER | ZM | 3,5 |
+| mostowenko | Aleksandr Mostovoi | Alexej Mostowenko | 1968-08-22 | RUS | OM | 3 |
+| desailleres | Marcel Desailly | Maurice Desaillères | 1968-09-07 | FRA | IV | 4 |
+| bobanovic | Zvonimir Boban | Zdravko Bobanović | 1968-10-08 | CRO | ZM | 3,5 |
+| deschanelle | Didier Deschamps | Damien Deschanelle | 1968-10-15 | FRA | DM | 3,5 |
+| suarenas | Claudio Suárez | Cristian Suarenas | 1968-12-17 | MEX | IV | 2,5 |
+| prosinkovic | Robert Prosinečki | Ranko Prosinković | 1969-01-12 | CRO | OM | 3,5 |
+| hongsang | Hong Myung-bo | Myung-ho Hongsang | 1969-02-12 | KOR | LIB | 3 |
+| daeizadeh | Ali Daei | Ahmad Daeizadeh | 1969-03-21 | IRN | MS | 3 |
+| postiguera | Luis García Postigo | Luciano Postiguera | 1969-06-01 | MEX | MS | 2,5 |
+| redondilla | Fernando Redondo | Federico Redondilla | 1969-06-06 | ARG | DM | 4 |
+| chapuyron | Stéphane Chapuisat | Sébastien Chapuyron | 1969-06-28 | SUI | MS | 3 |
+| lehmkuhl | Jens Lehmann | Jan Lehmkuhl | 1969-11-10 | GER | TW | 3,5 |
+| brolinder | Tomas Brolin | Torbjörn Brolinder | 1969-11-29 | SWE | HS | 3 |
