@@ -5,6 +5,8 @@
 // kleinem Eckenradius, keine Pille), rechts bis zu zwei Kennzahlen (shell/areaFacts.ts)
 // und das Datum. Nichts bricht um: reicht die Breite nicht, entfällt zuerst die zweite,
 // dann die erste Kennzahl, zuletzt rücken die Reiter enger (`data-fit="tight"`).
+// Rechts fest (Wunsch Pascal: nichts springt): Suche (shell/search/HeaderSearch.tsx) links neben
+// dem Datum, beide mit fester Breite außerhalb des eingepassten Teils `.ah-left`.
 // CSS: 14-navigation.css (Aufbau), 31-dossier.css (Farben), 33-compact.css (kleine Flächen).
 // =============================================================================
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -12,6 +14,7 @@ import Icon from '../components/Icon';
 import type { Game } from '../game/state';
 import { InfoTip } from '../ui/InfoTip';
 import { areaFacts } from './areaFacts';
+import { HeaderSearch } from './search/HeaderSearch';
 import { MENU_STRUCTURE, type MainCat, type Screen } from './navigation';
 
 export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, menu = MENU_STRUCTURE }: {
@@ -22,7 +25,7 @@ export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, m
   const cat = matched ?? menu[0];
   const facts = areaFacts(cat.key, g);
 
-  // Einpassen: `n` = gezeigte Kennzahlen, −1 = keine und Reiter enger. Neu gemessen, sobald sich
+  // Einpassen (nur `.ah-left`, Suche + Datum stehen fest): `n` = gezeigte Kennzahlen, −1 = keine und Reiter enger. Neu gemessen, sobald sich
   // Bereich, Werte, Datum, Fenstergröße oder die geladenen Schriften ändern.
   const row = useRef<HTMLDivElement>(null);
   const [bump, setBump] = useState(0);
@@ -45,7 +48,8 @@ export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, m
 
   return (
     <nav className="top-nav sub-only area-head" aria-label={`Bereich ${cat.label}`}>
-      <div className="tn-sub" ref={row} data-fit={n < 0 ? 'tight' : undefined}>
+      <div className="tn-sub" data-fit={n < 0 ? 'tight' : undefined}>
+       <div className="ah-left" ref={row}>
         {/* Zurück/Vorwärts (je bis zu 20 Seiten, Alt+←/→); ausgegraut ohne Verlauf, z. B. nach Zeitlauf. */}
         <span className="tn-hist">
           <button className="tn-back" disabled={!onBack} onClick={onBack} title={onBack ? 'Zurück zur vorherigen Seite (Alt+←)' : 'Keine vorherige Seite'} aria-label="Zurück">
@@ -72,7 +76,12 @@ export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, m
             {f.infoKey && <InfoTip k={f.infoKey} />}
           </span>
         ))}
-        {dateLabel && <span className="tn-date">{dateLabel}</span>}
+       </div>
+        {/* Suche + Datum mit fester Breite: springen nie, egal welche Kennzahlen gerade passen */}
+        <span className="ah-right">
+          <HeaderSearch g={g} setScreen={setScreen} />
+          <span className="tn-date">{dateLabel ?? ''}</span>
+        </span>
       </div>
     </nav>
   );

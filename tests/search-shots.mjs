@@ -41,11 +41,12 @@ for (const [vw, vh] of views) {
   // Kopfleiste: nichts abgeschnitten/überlappt (Navigation, Suche, Verein)
   const hdr = await page.evaluate(() => {
     const r = (s) => document.querySelector(s)?.getBoundingClientRect();
-    const nav = document.querySelector('.hd-nav'); const btn = r('.srch-btn'); const last = [...document.querySelectorAll('.hd-nav-item')].pop()?.getBoundingClientRect();
+    // Suche sitzt im Bereichskopf links neben dem Datum: Abstand zum letzten Reiter/Kennzahl davor
+    const nav = document.querySelector('.hd-nav'); const btn = r('.srch-btn'); const last = [...document.querySelectorAll('.ah-left .tn-sub-item, .ah-left .ah-fact')].pop()?.getBoundingClientRect();
     return { navOverflow: nav ? nav.scrollWidth > nav.clientWidth + 1 : false, gap: btn && last ? btn.left - last.right : null };
   });
   if (hdr.navOverflow) errors.push(`${tag}: Hauptnavigation läuft über (Suche nimmt zu viel Platz)`);
-  if (hdr.gap != null && hdr.gap < 4) errors.push(`${tag}: Suche überlappt die Navigation (${hdr.gap}px)`);
+  if (hdr.gap != null && hdr.gap < 4) errors.push(`${tag}: Suche überlappt die Reiter im Bereichskopf (${hdr.gap}px)`);
 
   // Strg+K öffnet, Eingabe hat Fokus
   await page.keyboard.press('Control+k');

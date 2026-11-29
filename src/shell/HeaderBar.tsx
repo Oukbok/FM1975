@@ -5,12 +5,11 @@ import ClubCrest from '../components/ClubCrest';
 import Icon from '../components/Icon';
 import type { OwnMatchInfo } from '../game/ownMatch';
 import type { Game } from '../game/state';
-import { fmtDMfull } from '../ui/format';
+import { fmtBalance } from '../ui/format';
 import { MENU_STRUCTURE, Screen, type MainCat } from './navigation';
 import { NatFlag } from '../components/competition/CountryFlag';
 import { natName } from '../game/national/nationalGame';
 import type { AppSettings } from '../engine/save';
-import { HeaderSearch } from './search/HeaderSearch';
 
 export interface HeaderMenu {
   settings: () => void; wiki: () => void; editor: () => void;
@@ -64,9 +63,7 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
       {/* Rechter Block: Verein, Kontostand, Einstellungen, Weiter */}
       <div className="hd-right">
         {saveMsg && <span className="save-toast">{saveMsg}</span>}
-        {/* Suche (Wunsch Pascal): Spieler, Vereine, Trainer, Ligen, Länder, Seiten, Wiki – shell/search/ */}
-        <HeaderSearch g={g} setScreen={setScreen} />
-        <span className="hd-sep" aria-hidden="true" />
+        {/* Suche: jetzt im Bereichskopf links neben dem Datum (shell/AreaHead.tsx, Wunsch Pascal) */}
         {natCode && onView ? <>
           {/* Umschalter Verein ↔ Nationalteam (Wunsch Pascal): die gerade nicht gewählte Seite ist ausgegraut, bei Hover in Farbe. */}
           <button type="button" className={`hd-club hd-switch ${view === 'club' ? 'on' : 'off'}`} title={view === 'club' ? myClub.name : `Zur Ansicht ${myClub.name}`}
@@ -89,7 +86,7 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
         <div className="hd-balance">
           <span className="hd-balance-ico"><Icon name="finances" /></span>
           <span className="hd-balance-lbl">Kontostand:</span>
-          <span className={`hd-balance-val ${myClub.finances.balance < 0 ? 'neg' : 'pos'}`}>{fmtDMfull(myClub.finances.balance)}</span>
+          <span className={`hd-balance-val ${myClub.finances.balance < 0 ? 'neg' : 'pos'}`}>{fmtBalance(myClub.finances.balance)}</span>
         </div>
         <span className="hd-sep" aria-hidden="true" />
         <div className="hdr-menu" ref={menuRef}>

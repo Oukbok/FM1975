@@ -1172,7 +1172,7 @@ export const INFO_TEXTS = {
   },
   spielerpool: {
     title: 'Spielerpool',
-    text: 'Alle Spieler der Welt, auch Amateure, Auslandsligen und Jugendliche. Wen dein Stab nicht genau kennt, siehst du nur als geschätzte Spanne – sortiert und gefiltert wird nach der Schätzung. Ein Scout macht die Werte genauer.',
+    text: 'Alle Spieler der Welt, auch Amateure, Auslandsligen und Jugendliche – aufgebaut wie eine Marktwert-Liste, sortiert nach Marktwert. Wen dein Stab nicht genau kennt, siehst du nur als geschätzte Spanne; das i vor dem Namen öffnet die Infokarte. Ein Scout macht die Werte genauer.',
     wiki: 'transfer-pool',
   },
   bekanntheit: {

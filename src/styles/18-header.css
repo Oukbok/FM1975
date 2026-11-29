@@ -89,6 +89,9 @@
 .hd-balance-ico svg { width: 24px; height: 24px; }
 .hd-balance-lbl { font-size: 16px; color: var(--text-2); }
 .hd-balance-val { font-size: 18px; font-weight: 800; color: var(--accent); }
+/* Feste Breite (Wunsch Pascal): reicht für „-999.999.999 Lire“, darüber zeigt fmtBalance „… Mrd.“ –
+   der Kasten springt nie, wenn sich der Betrag ändert. */
+.hd-balance-val { display: inline-block; width: 9.6em; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hd-club { display: inline-flex; align-items: center; gap: 10px; }
 .hd-club-name { font-size: 16px; font-weight: 700; color: var(--text); max-width: 172px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* WEITER-Button: 1/4 hoeher + 1/2 breiter als zuvor (per Padding + fixe

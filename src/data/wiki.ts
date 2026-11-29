@@ -69,10 +69,10 @@ export const WIKI_ARTICLES: WikiArticle[] = [
   {
     id: 'core-search',
     category: 'core',
-    title: 'Suche in der Kopfleiste',
+    title: 'Suche',
     keywords: ['suchen', 'suchfeld', 'lupe', 'strg k', 'finden', 'spieler finden', 'verein finden', 'zuletzt gesucht'],
     body: `## Alles finden
-Die **Lupe** oben rechts in der Kopfleiste (oder **Strg+K** bzw. **/** von überall) öffnet die Suche. Schon beim Tippen erscheint eine Vorschau, geordnet nach Gruppen:
+Das Feld **Suchen** im dunkelblauen Bereichskopf links neben dem Datum (oder **Strg+K** bzw. **/** von überall) öffnet die Suche. Es steht auf jeder Seite an derselben Stelle. Schon beim Tippen erscheint eine Vorschau, geordnet nach Gruppen:
 - **Spieler** – dein Kader, deine Jugend, alle Spieler anderer Vereine im In- und Ausland,
 - **Vereine** aller Länder, **Trainer & Mitarbeiter** (dein Stab, Arbeitsmarkt, Cheftrainer),
 - **Ligen & Wettbewerbe** (alle Ligen und Pokale jedes Landes, Europapokale),
@@ -3037,6 +3037,9 @@ Die Chronik markiert diese Ereignisse als **fiktive Zukunft**, z. B. halbautomat
     keywords: ['spielerinfo', 'beobachtungsliste', 'beobachtungslisten', 'beobachtung', 'liste', 'verschieben', 'beobachten', 'vorvertrag', 'spielerpool', 'transfermarkt', 'sterne', 'empfehlung', 'kenntnisse', 'weltspieler', 'scouting', 'scout', 'bekanntheit', 'schätzung', 'ausland', 'amateure', 'jugend', 'bericht', 'mehrfachauswahl', 'strg', 'umschalt', 'warteschlange', 'vormerken'],
     body: `## Transfermarkt-Tabelle
 Im **Transfermarkt**, im **Spielerpool** und in der **Beobachtung** zeigt jede Zeile, was dein Stab über den Spieler weiß: **Stärke** als Zahl (sicher) bzw. als Spanne (geschätzt), **Potenzial** als Sterne – **gelb** ist sicher, **weiß** zeigt, wie weit die Einschätzung noch reichen kann (Viertelsterne; fahr über die Sterne für die genaue Spanne). Über **Filter** in der Reiterleiste grenzt du nach Alter, Stärke, Potenzial, Transferwert, Herkunft, Kenntnissen, Vertragsende und Abgabe ein (im Spielerpool zusätzlich Name, Position, Land und Liga); die Einstellungen gelten, sobald du unten auf **Anwenden** klickst. Auf dem Transfermarkt stehen nicht nur Spieler der **Transferliste**, sondern auch **wechselwillige** – unzufrieden (Zufriedenheit unter 60) und deshalb abwerbbar; der Filter „Abgabe“ trennt beide. **Transferwert** und **Gehalt** stehen als Spanne, die mit wachsenden **Kenntnissen** enger wird. Kenntnisse siehst du als Balken, der sich von unten füllt und von Rot nach Grün wechselt. Die **Empfehlung** vergleicht den geschätzten Spieler mit deinen Spielern im selben Mannschaftsteil (1 = Leistungsträger … 4 = keine Verstärkung; ohne genug Kenntnisse: Scouting erforderlich). „Nur gescoutete Spieler“ blendet alle aus, die du nicht gut kennst; Spaltenköpfe sortieren.
+
+## Spielerpool wie eine Marktwert-Liste
+Der **Spielerpool** ist wie die bekannten Marktwert-Listen aufgebaut: **#** (Rang über alle Seiten), **Spieler** mit der Position darunter, **Alter**, **Nat.**, **Verein** mit Land und Liga darunter und rechts der **Marktwert** – bei fremden Spielern als geschätzte Spanne, die mit wachsenden Kenntnissen enger wird. Sortiert ist nach Marktwert; ein Klick auf **Spieler**, **Alter** oder **Marktwert** sortiert um. Das kleine **i** vor jedem Namen öffnet die **Infokarte** – auch bei Spielern ausländischer Vereine. Stärke, Potenzial, Empfehlung und die Knöpfe zum Verhandeln stehen in der **Spielerinfo** rechts.
 
 ## Spielerinfo
 Im **Transfermarkt** und im **Spielerpool** steht rechts neben der Tabelle die **Spielerinfo** des gewählten Spielers. Ein Klick auf eine Zeile wählt ihn (beim Öffnen ist der erste gewählt), **Pfeil hoch/runter** wechselt, ein **Doppelklick** öffnet das Profil, der Rechtsklick das Menü. Die Tabelle ist dafür gestaucht: Nation nur als Flagge (Name beim Zeigen), Empfehlung nur als Kreis, statt der Gehaltsspanne das **aktuelle Gehalt** (bei Spielern ausländischer Vereine das übliche Gehalt zu ihrer Stärke).

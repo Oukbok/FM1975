@@ -13,6 +13,10 @@ export function setDisplayYear(year: number): void { _displayYear = year; }
 export const fmtDM = (n: number) => formatMoneyShort(n, _displayYear);
 
 export const fmtDMfull = (n: number) => formatMoney(n, _displayYear);
+/** Kontostand in der Kopfleiste (Wunsch Pascal): voll bis unter 1 Milliarde, darüber „… Mrd.“ –
+ *  so passt jeder Betrag in die feste Breite von `.hd-balance-val` (18-header.css). */
+export const fmtBalance = (n: number) =>
+  Math.abs(n * currencyAt(_displayYear).perDM) >= 1e9 ? formatMoney(n, _displayYear, true) : formatMoney(n, _displayYear);
 
 /**
  * Preisschilder (Gehalt, Marktwert, Transferbudget) liegen in 1975-Basis vor und

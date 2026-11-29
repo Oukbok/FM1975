@@ -91,6 +91,30 @@ export function PlayerInfoButton({ p, className }: { p: Player; className?: stri
 }
 
 /**
+ * Info-Knopf für Zeilen ohne vollen Spieler (Weltspieler im Spielerpool, Wunsch Pascal: Info-Knopf
+ * für alle Spieler): `resolve` legt den Spieler erst beim Öffnen an (z. B. `worldPreviewPlayer`).
+ */
+export function PlayerInfoButtonLazy({ resolve, name, className }: { resolve: () => Player | undefined; name: string; className?: string }) {
+  const btn = useRef<HTMLButtonElement>(null);
+  const [p, setP] = useState<Player | null>(null);
+  const close = useCallback(() => setP(null), []);
+  const open = () => setP(resolve() ?? null);
+  const stop = (e: React.SyntheticEvent) => e.stopPropagation();
+  return (
+    <>
+      <button ref={btn} type="button" className={`pc-ibtn${p ? ' open' : ''}${className ? ` ${className}` : ''}`}
+        aria-label={`Infokarte ${name}`} aria-expanded={!!p}
+        onMouseEnter={(e) => { if (!e.buttons) open(); }} onMouseLeave={close}
+        onFocus={open} onBlur={close} onPointerDown={stop} onMouseDown={stop}
+        onClick={(e) => { e.stopPropagation(); e.preventDefault(); if (p) close(); else open(); }}>
+        <Icon name="info" size={15} title="Infokarte" />
+      </button>
+      {p && btn.current && <PlayerCardPortal p={p} anchor={btn.current} onClose={close} />}
+    </>
+  );
+}
+
+/**
  * Hover mit Verzögerung (Aufstellung: Spieler auf dem Feld/der Bank). `bind(p)` an das Element
  * hängen; `blocked` (z. B. während des Ziehens) schließt sofort und verhindert das Öffnen.
  */

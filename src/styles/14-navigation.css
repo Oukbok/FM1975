@@ -72,6 +72,15 @@
   padding: 0 calc(var(--content-pad) + (100% - 2 * var(--content-pad)) * 0.025);
 }
 .tn-sub > * { flex: 0 0 auto; }
+/* Eingepasster Teil (AreaHead misst nur ihn) und fester rechter Teil: Suche + Datum (Wunsch Pascal:
+   feste Positionen, nichts springt – Kennzahlen fallen links davon weg, die Suche bleibt stehen). */
+.tn-sub { overflow: visible; }
+.tn-sub > .ah-left { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
+.ah-left > * { flex: 0 0 auto; }
+.ah-left > .ah-fill { flex: 1 1 0; }
+.ah-right { display: inline-flex; align-items: center; margin-left: 22px; }
+.ah-right .srch-btn { height: 34px; width: 168px; padding: 0 10px; gap: 8px; }
+.ah-right .srch-btn-lbl { min-width: 0; flex: 1 1 auto; }
 .ah-name {
   font-family: var(--font-display); font-size: 27px; font-weight: 700; line-height: 1;
   letter-spacing: 1.2px; text-transform: uppercase; margin-right: 22px;
@@ -108,7 +117,7 @@
 .ah-fact .itip { align-self: center; margin-left: 0; top: 0; }
 /* Ausführliches Datum, zentriert unter dem WEITER-Knopf (rechts). */
 .tn-date {
-  margin-left: 26px; text-align: center; min-width: 265px;
+  margin-left: 18px; text-align: center; width: 265px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis;
   font-size: 16px; font-weight: 800; color: var(--accent);
   letter-spacing: 0.4px; white-space: nowrap;
 }
@@ -116,7 +125,6 @@
 .tn-sub[data-fit="tight"] .tn-sub-item { padding: 0 8px; letter-spacing: 0.3px; }
 .tn-sub[data-fit="tight"] .ah-name { margin-right: 12px; letter-spacing: 0.6px; }
 .tn-sub[data-fit="tight"] .tn-hist { margin-right: 10px; }
-.tn-sub[data-fit="tight"] .tn-date { min-width: 0; margin-left: 14px; }
 
 @media (max-width: 720px) {
   .top-nav { top: 0; }

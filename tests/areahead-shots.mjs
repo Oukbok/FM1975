@@ -60,8 +60,11 @@ for (const [W, H] of VIEWS) {
       const problems = [];
       const row = nav.querySelector('.tn-sub');
       if (row.scrollWidth > row.clientWidth + 1) problems.push(`Leiste läuft über (${row.scrollWidth} > ${row.clientWidth})`);
+      // eingepasster Teil links (Suche + Datum stehen fest rechts daneben)
+      const left = nav.querySelector('.ah-left');
+      if (left && left.scrollWidth > left.clientWidth + 1) problems.push(`Reiter/Kennzahlen laufen über (${left.scrollWidth} > ${left.clientWidth})`);
       // Kinder der Leiste: innerhalb, einzeilig, ohne Überlappung
-      const kids = [...row.querySelectorAll('.tn-hist, .ah-name, .tn-sub-item, .ah-fact, .tn-date')].filter((e) => e.getClientRects().length);
+      const kids = [...row.querySelectorAll('.tn-hist, .ah-name, .tn-sub-item, .ah-fact, .srch-btn, .tn-date')].filter((e) => e.getClientRects().length);
       const rects = kids.map((e) => ({ e, r: e.getBoundingClientRect() }));
       for (const { e, r } of rects) {
         if (r.left < nr.left - 0.5 || r.right > nr.right + 0.5) problems.push(`außerhalb: ${e.className} „${e.textContent.trim().slice(0, 24)}“`);
