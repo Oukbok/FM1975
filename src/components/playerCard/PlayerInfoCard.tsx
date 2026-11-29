@@ -26,6 +26,8 @@ import { utcDate } from '../player/shared';
 import { CardAttributes, CardPositions } from './PlayerCardParts';
 import { ovSpan, shownPlayer } from '../../game/knowledge';
 import { EstValue } from '../EstValue';
+import { valueSpan, wageSpan } from '../../game/knownMoney';
+import { EstMoney } from '../EstMoney';
 
 // Größe: so groß wie der Inhalt (Wunsch Pascal), Schrift in derselben Größe wie die Seite
 // dahinter – die Karte wächst nur mit der UI-Skalierung (kein eigener Zoom mehr).
@@ -96,8 +98,8 @@ export default function PlayerInfoCard({ p: real, g }: { p: Player; g?: Game }) 
           <div className="pc-tile"><span>Zufriedenheit</span><b className="pc-sat" style={{ color: condColor(sat) }}>{sat}</b><em>mit dem Vertrag</em></div>
         </div>
         <div className="pc-money">
-          <Fact label="Marktwert">{fmtPrice(c.transferValue)}</Fact>
-          <Fact label="Gehalt">{fmtWage(c.weeklyWage)}</Fact>
+          <Fact label="Marktwert"><EstMoney s={valueSpan(g, real)} kind="price" /></Fact>
+          <Fact label="Gehalt"><EstMoney s={wageSpan(g, real)} kind="wage" /></Fact>
           <Fact label="Vertrag bis">{utcDate(c.expiryDate)}</Fact>
         </div>
       </section>

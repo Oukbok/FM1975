@@ -5,13 +5,13 @@
 // Transferwert und Gehalt, Empfehlung gegen den eigenen Kader, Info-Etiketten.
 // Nur gelesen – nichts wird am Spielstand geändert.
 // =============================================================================
-import { worldPlayerWage } from './worldPool';
 import type { Player } from '../types';
 import { potentialToStars } from '../types';
 import { positionGroup } from '../engine/positions';
 import type { Game } from './state';
 import { knowCtx, poolRows, type Estimate, type PoolRow } from './playerPool';
 import { isOwn, knowledgeOfRow, rowForPlayer, starSpan, viewOfRow } from './knowledge';
+import { moneyOfRow } from './knownMoney';
 import { scoutReport } from './scoutingGame';
 
 export interface StarRange { lo: number; hi: number }
@@ -87,17 +87,14 @@ export function marketInfoRows(g: Game, rows: PoolRow[]): Map<string, MarketInfo
     // Ein Wissenssystem (game/knowledge.ts): dieselbe Kenntnis und Spanne wie Profil, Infokarte, Kader.
     const k = p && isOwn(g, p) ? 1 : knowledgeOfRow(ctx, r);
     const est = viewOfRow(r, k);
-    const u = 1 - k;
     const ability = { lo: starsOf(est.ovLo), hi: starsOf(est.ovHi) };
     const [potLo, potHi] = starSpan(est);
     const potential = { lo: potLo, hi: potHi };
-    const v = est.value;
-    const vs = u * 0.45;
-    const value: [number, number] = vs < 0.04 ? [v, v] : [v * (1 - vs), v * (1 + vs)];
-    // Gehalt: bei vollen Spielern der Vertrag, bei Weltspielern das Marktgehalt zur Stärke.
-    const w = p?.contract.weeklyWage ?? worldPlayerWage(g, r.clubId, r.ov, Number(today.slice(0, 4)));
-    const ws = Math.max(p ? 0 : 0.12, u * 0.35);
-    const wage: [number, number] = ws < 0.04 ? [w, w] : [w * (1 - ws), w * (1 + ws)];
+    // Marktwert/Gehalt (Wunsch Pascal): Spanne um den wahren Wert, eigene Liga und Topspieler sehr
+    // genau – dieselbe Rechnung wie Profil/Infokarte/Vereinsprofil (game/knownMoney.ts).
+    const money = moneyOfRow(g, r, k, ctx);
+    const value: [number, number] = [money.value.lo, money.value.hi];
+    const wage: [number, number] = [money.wage.lo, money.wage.hi];
     const tags: string[] = [];
     if (p) {
       const m = months(today, p.contract.expiryDate);
@@ -110,7 +107,7 @@ export function marketInfoRows(g: Game, rows: PoolRow[]): Map<string, MarketInfo
       if (p.loan) tags.push('Leihe');
     }
     if (r.youth) tags.push('Jugend');
-    out.set(r.id, { k, est, ability, potential, value, wage, cur: w, rec: recommend(depth, { pos: r.pos, age: r.age }, est, k), tags, scouted: k >= 0.7 || scoutReport(g, r.id) != null });
+    out.set(r.id, { k, est, ability, potential, value, wage, cur: money.wage.mid, rec: recommend(depth, { pos: r.pos, age: r.age }, est, k), tags, scouted: k >= 0.7 || scoutReport(g, r.id) != null });
   }
   return out;
 }

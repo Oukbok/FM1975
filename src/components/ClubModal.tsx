@@ -25,6 +25,7 @@ import SquadTab from './club/SquadTab';
 import YouthTab from './club/YouthTab';
 import { HonourStrip } from '../views/club/honours/HonoursView';
 import { TrophyCabinet } from '../views/club/trophies/TrophyCabinet';
+import { EstAvg } from './EstValue';
 
 export type ClubTabKey = 'overview' | 'squad' | 'youth' | 'club' | 'transfers' | 'history' | 'trophies';
 const TABS: [ClubTabKey, string][] = [['overview', 'Übersicht'], ['squad', 'Kader'], ['youth', 'Jugend'], ['club', 'Verein'], ['transfers', 'Transfers'], ['history', 'Historie'], ['trophies', 'Erfolge']];
@@ -75,7 +76,7 @@ export default function ClubModal({ g, clubId, nonce, onChange, onClose, onBack,
           </div>
           <div className="mx-kpis">
             <Kpi value={d.tablePosition != null ? `${d.tablePosition}.` : '–'} label="Platz" />
-            <Kpi value={d.strength} label="Ø Stärke" color={vColor(d.strength)} />
+            <Kpi value={<EstAvg e={d.eleven} fallback={d.strength} />} label="Ø Stärke (Elf)" />
             <Kpi value={d.reputation ?? '–'} label="Ansehen" />
           </div>
           <button className="modal-close" onClick={onClose}>×</button>

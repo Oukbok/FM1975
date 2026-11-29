@@ -182,7 +182,7 @@ export function MarketTable({ g, rows, onOpen, action, compact = false, extra, f
                   <td className="num nowrap mk-num"><Strength m={m} /></td>
                   <td><StarRating lo={m.potential.lo} hi={m.potential.hi} label="Potenzial" note="Mögliche Höchststärke." /></td>
                   <td className="nowrap"><span className="mk-money">{fmtPriceRange(m.value[0], m.value[1])}</span></td>
-                  {side && <td className="nowrap"><span className="mk-money">{fmtWageRange(m.cur, m.cur)}</span></td>}
+                  {side && <td className="nowrap"><span className="mk-money">{fmtWageRange(m.wage[0], m.wage[1])}</span></td>}
                   {!compact && !side && <td className="nowrap"><span className="mk-money">{fmtWageRange(m.wage[0], m.wage[1])}</span></td>}
                   <td className={`nowrap${side ? ' ctr' : ''}`}><span className={`mk-rec t${m.rec.tone}`} title={side ? undefined : m.rec.text} aria-label={side ? `Empfehlung ${m.rec.grade}: ${m.rec.text}` : undefined}><span className="mk-rec-c">{m.rec.grade}</span>{!compact && !side && <span className="mk-rec-t">{m.rec.text}</span>}</span></td>
                   <td className="ctr mk-c-know"><KnowledgeBar k={m.k} word={knowWord(m.k)} /></td>

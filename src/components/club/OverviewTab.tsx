@@ -2,15 +2,16 @@
 import { h2hOf, titlesOf } from '../../game/clubRecords';
 import { ovSpan } from '../../game/knowledge';
 import { EstValue } from '../EstValue';
-import { clubStrengthFor } from '../../game/season';
 import { CalendarEngine } from '../../engine/calendar';
 import { DashBox, Empty, KV, Meter } from '../../ui/DashPage';
 import { CountryFlag } from '../competition/CountryFlag';
 import { fmtDateShort, vColor } from '../../ui/format';
-import { FormDots, PlayerRow, ScoutStars } from '../../views/shared';
+import { FormDots, PlayerRow, ScoutStars, squadOf } from '../../views/shared';
 import { ClubTabProps, CoachBox, MatchLine, UnitCompare, verdict } from './shared';
 import { LeagueTableBox } from './LeagueTableBox';
 import { coachOfClub, coachStyleText } from '../../game/worldCoaches';
+import { bestEleven } from '../../game/knownMoney';
+import { EstAvg } from '../EstValue';
 
 export default function OverviewTab({ g, d, openPlayer }: ClubTabProps) {
   const own = g.clubs[g.managedClubId];
@@ -53,7 +54,7 @@ export default function OverviewTab({ g, d, openPlayer }: ClubTabProps) {
         <DashBox title={`Duell mit ${own?.shortName ?? 'dir'}`} icon="dashBall" right={h2h.length ? `${h2h.length} Spiele` : undefined}>
           <div className="dsec">Kräftevergleich ({d.shortName} · {own?.shortName})</div>
           <KV k="Tabellenplatz" v={`${d.tablePosition != null ? d.tablePosition + '.' : '–'} · ${ownRow ? ownRow.position + '.' : '–'}`} />
-          <KV k="Ø Stärke" v={`${d.strength} · ${clubStrengthFor(g, g.managedClubId)}`} />
+          <KV k="Ø Stärke beste Elf" v={<><EstAvg e={d.eleven} fallback={d.strength} color={false} /> · {bestEleven(g, squadOf(g)).avg}</>} />
           <div className="dsec">Duelle (aus deiner Sicht)</div>
           <KV k="Nächstes" v={d.vsOwnNext ? `${CalendarEngine.formatDate(d.vsOwnNext.date)} · ${d.vsOwnNext.comp}, ${d.vsOwnNext.homeAway === 'H' ? 'auswärts' : 'Heim'}` : 'nicht angesetzt'} />
           <KV k={last ? `Letztes · ${fmtDateShort(last[1]).dmy}` : 'Letztes'}
@@ -65,7 +66,7 @@ export default function OverviewTab({ g, d, openPlayer }: ClubTabProps) {
 
       {d.foreign && !d.isPlayerClub ? <LeagueTableBox g={g} d={d} /> : <CoachBox g={g} d={d} />}
 
-      <DashBox title="Kurzbewertung" icon="stats" right={`Ø ${d.strength}`}>
+      <DashBox title="Kurzbewertung" icon="stats" right={<>Ø <EstAvg e={d.eleven} fallback={d.strength} color={false} /></>}>
         {d.isPlayerClub ? (
           <>
             {d.units.map((u) => <Meter key={u.key} label={`${u.label} (${u.n})`} value={u.theirs} color={vColor(u.theirs)} />)}

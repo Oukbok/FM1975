@@ -3,7 +3,8 @@
 // aus `positionSkill` als Farbe, Eignung aus `positionSuitability` als Zahl).
 import type { Player, Position } from '../../types';
 import { skillOf, skillTier, TIER_DE } from '../../engine/positionSkill';
-import { attrSpan, isEstimated, suitSpan } from '../../game/knowledge';
+import { attrSpan, famSpan, isEstimated, spanText, suitSpan } from '../../game/knowledge';
+import { famStyle, famView } from '../player/famView';
 import { EstValue } from '../EstValue';
 import { ATTR_DE, GK_GROUP, GROUPS, sortedKeys, type AttrKey } from '../player/shared';
 
@@ -47,12 +48,13 @@ export function CardPositions({ p, best }: { p: Player; best: { pos: Position; v
     <section className="pc-postable" style={{ ['--n' as string]: best.length }}>
       <span className="pc-pl">Position</span>
       {best.map(({ pos }) => {
-        const tier = skillTier(skillOf(p, pos));
-        return <b key={pos} className={`pc-pcell pc-t-${tier}`} title={`${pos}: ${TIER_DE[tier]}`}>{pos}</b>;
+        // Fremde Spieler: sichere Stufe, weißer Streifen = unbekannter Rest (famView.ts).
+        const fs = famSpan(p, pos), f = famView(fs);
+        return <b key={pos} className={`pc-pcell pc-t-${f.tier}${f.unsure ? ' unsure' : ''}`} style={famStyle(f)} title={`${pos}: ${f.label}${fs.exact ? '' : ` (Vertrautheit geschätzt ${spanText(fs)})`}`}>{pos}</b>;
       })}
       <span className="pc-pl">Eignung</span>
       {best.map(({ pos }) => {
-        const tier = skillTier(skillOf(p, pos));
+        const tier = famView(famSpan(p, pos)).tier;
         return <b key={pos} className={`pc-pval pc-t-${tier}`}><EstValue s={suitSpan(p, pos)} color={false} /></b>;
       })}
     </section>

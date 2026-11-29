@@ -20,3 +20,22 @@
 .pp2-kv:has(.est-rng) > span { white-space: nowrap; }
 [data-fs] .pp2-kv > b.pp2-big .est-rng { font-size: 24px; }
 [data-fs] .pp2-posval .est-rng { font-size: 12.5px; letter-spacing: -0.03em; }
+/* Ø Stärke der stärksten Elf, überwiegend kaum bekannt: „≈“ davor (Tooltip nennt die Zahl der Unbekannten). */
+.est-avg { cursor: help; white-space: nowrap; }
+.est-avg .est-approx { font-style: normal; font-weight: 500; opacity: 0.6; margin-right: 0.12em; font-size: 0.82em; }
+/* Geschätzte Beträge (Marktwert/Gehalt fremder Spieler). */
+.est-money { cursor: help; }
+/* Positionsvertrautheit fremder Spieler (components/player/famView.ts): sichere Stufe in ihrer Farbe,
+   weißer Anteil = noch unbekannt (wie die geschätzten Sterne `--star-est`). `--fam-sure` = sicherer Anteil. */
+.pp2-spot.unsure.unsure .pp2-dot {
+  background: linear-gradient(90deg, var(--fam-dot, var(--panel-2)) 0 var(--fam-sure, 50%), var(--star-est) var(--fam-sure, 50%) 100%);
+  border-color: var(--fam-dot, var(--border));
+}
+.pp2-spot.psk-natural { --fam-dot: var(--fam-1); }
+.pp2-spot.psk-good { --fam-dot: var(--fam-2); }
+.pp2-spot.psk-ok { --fam-dot: var(--fam-3); }
+.psk-tag.unsure.unsure, .pc-pcell.unsure.unsure {
+  background-image: linear-gradient(90deg, transparent 0 var(--fam-sure, 50%), var(--star-est) var(--fam-sure, 50%) 100%);
+  background-size: 100% 4px; background-position: left bottom; background-repeat: no-repeat;
+}
+.psk-sw.psk-unknown { background: var(--star-est); border-color: var(--star-est); }

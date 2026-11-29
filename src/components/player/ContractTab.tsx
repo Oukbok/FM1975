@@ -47,6 +47,8 @@ import { PROMISES } from '../../engine/transferMarket';
 import type { Game } from '../../game/state';
 import { loanStats, termsLines } from '../../engine/loanDeal';
 import { InfoTip } from '../../ui/InfoTip';
+import { valueSpan, wageSpan } from '../../game/knownMoney';
+import { EstMoney } from '../EstMoney';
 
 function monthsLeft(expiry: string, today?: string): number | null {
   if (!expiry) return null;
@@ -118,8 +120,8 @@ export default function ContractTab({ p, squad, today, negotiation }: { p: Playe
         <div className="pp-list">
           <Line label="Vertragsende" value={utcDate(k.expiryDate)} strong />
           <Line label={<>Restlaufzeit<InfoTip k="restlaufzeit" /></>} value={left === null ? '—' : left >= 12 ? `${Math.floor(left / 12)} J. ${left % 12} M.` : `${left} Monate`} color={left !== null && left <= 6 ? 'var(--neg)' : undefined} />
-          <Line label={`Grundgehalt / ${wageUnit()}`} value={fmtWage(k.weeklyWage, { unit: false })} />
-          <Line label={<>Marktwert<InfoTip k="marktwert" /></>} value={fmtPrice(k.transferValue)} />
+          <Line label={`Grundgehalt / ${wageUnit()}`} value={<EstMoney s={wageSpan(g, p)} kind="wage" unit={false} />} />
+          <Line label={<>Marktwert<InfoTip k="marktwert" /></>} value={<EstMoney s={valueSpan(g, p)} kind="price" />} />
           <Line label={<>Ausstiegsklausel<InfoTip k="ausstiegsklausel" /></>} value={typeof k.releaseClause === 'number' ? fmtPrice(k.releaseClause) : 'keine'} />
           <Line label={<>Zufriedenheit<InfoTip k="zufriedenheit" /></>} value={`${Math.round(k.satisfaction)} %`} color={condColor(k.satisfaction)} />
           <Line label="Transferliste" value={p.transferListed ? 'Ja' : 'Nein'} color={p.transferListed ? 'var(--neg)' : undefined} />

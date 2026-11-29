@@ -31,6 +31,8 @@ import { Outcome, type OutcomeData } from './Outcome';
 import { PositionBar } from './PositionBar';
 import { PermitRow } from './PermitRow';
 import { type TermRow, TermsTable } from './TermsTable';
+import { valueSpan } from '../../game/knownMoney';
+import { priceSpanText } from '../../components/EstMoney';
 
 const r5k = (x: number) => Math.max(5000, Math.round(x / 5000) * 5000);
 const pct = (x: number) => `${Math.round(x * 100)} %`;
@@ -246,7 +248,7 @@ export function ClubTalk({ g, talk: t, onClose, onChange, onNext, steps }: {
           <div className="vt-kpis">
             <div><b>{est && !est.exact ? `${est.ovLo}–${est.ovHi}` : p.overall}</b><span>Stärke</span></div>
             <div><b>{est ? potentialText(est) : '–'}</b><span>Potenzial</span></div>
-            <div><b>{est && est.k < 0.8 ? `ca. ${fmtPrice(est.value)}` : fmtPrice(p.contract.transferValue)}</b><span>Marktwert</span></div>
+            <div><b>{priceSpanText(valueSpan(g, p))}</b><span>Marktwert</span></div>
           </div>
           <Row k="Vertrag bis">{utcDate(p.contract.expiryDate)}</Row>
           <Row k="Rolle im Kader">{role}</Row>

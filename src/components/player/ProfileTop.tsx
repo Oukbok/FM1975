@@ -3,15 +3,18 @@
 import { useState } from 'react';
 import type { Player, Position } from '../../types';
 import { POSITION_NAMES_DE } from '../../engine/positions';
-import { isEstimated, spanText, suitSpan } from '../../game/knowledge';
+import { famSpan, isEstimated, spanText, suitSpan } from '../../game/knowledge';
+import { famStyle, famView } from './famView';
 import {
-  dayNum, floorOf, IDLE_DAYS, setTrainingPosition, skillOf, skillTier, TIER_DE, TRAIN_CAP,
+  dayNum, floorOf, IDLE_DAYS, setTrainingPosition, skillOf, TRAIN_CAP,
 } from '../../engine/positionSkill';
 import { useClubProfile } from '../club/ClubLink';
 import { fmtPrice, fmtWage } from '../../ui/format';
 import { InfoTip } from '../../ui/InfoTip';
 import PositionPitch from './PositionPitch';
 import { utcDate } from './shared';
+import { valueSpan, wageSpan } from '../../game/knownMoney';
+import { EstMoney } from '../EstMoney';
 
 const dateOf = (day: number) => new Date(day * 86_400_000).toISOString().slice(0, 10);
 
@@ -27,14 +30,16 @@ export default function ProfileTop({ p, sel, best, onSelect }: {
   const today = g?.calendar.currentDate;
   const mine = !!g && p.clubId === g.managedClubId;
   const v = skillOf(p, sel);
-  const tier = skillTier(v);
+  // Fremde Spieler: Vertrautheit als Spanne, Stufe nur so genau wie bekannt (famView.ts).
+  const fs = famSpan(p, sel);
+  const fv = famView(fs);
   const usedDay = ps?.used?.[sel];
   const idle = today && ps ? dayNum(today) - (usedDay ?? ps.t0) : 0;
   let status: string;
   if (sel === p.naturalPosition) status = 'Stammposition – baut nicht ab.';
   else if (train === sel) status = `Wird trainiert: Training allein bringt ihn bis ${TRAIN_CAP}, den Rest holt er sich in Spielen.`;
   else if (usedDay != null && idle < IDLE_DAYS) status = `Zuletzt hier am ${utcDate(dateOf(usedDay))}.`;
-  else if (v > floorOf(p, sel) + 0.5 && idle >= IDLE_DAYS) status = `Lange nicht gespielt – baut langsam ab (nie unter ${Math.round(floorOf(p, sel))}).`;
+  else if (fs.exact && v > floorOf(p, sel) + 0.5 && idle >= IDLE_DAYS) status = `Lange nicht gespielt – baut langsam ab (nie unter ${Math.round(floorOf(p, sel))}).`;
   else status = usedDay != null ? `Zuletzt hier am ${utcDate(dateOf(usedDay))}.` : 'Noch nicht auf dieser Position eingesetzt.';
   const toggleTrain = () => {
     if (!today) return;
@@ -65,14 +70,14 @@ export default function ProfileTop({ p, sel, best, onSelect }: {
         </div>
         <div className="pp2-block">
           <div className="pp2-bt">Vertragsstatus</div>
-          <div className="pp2-kvl"><span>Marktwert<InfoTip k="marktwert" /></span><b>{fmtPrice(c.transferValue)}</b></div>
-          <div className="pp2-kvl"><span>Gehalt</span><b>{fmtWage(c.weeklyWage)}</b></div>
+          <div className="pp2-kvl"><span>Marktwert<InfoTip k="marktwert" /></span><b><EstMoney s={valueSpan(g, p)} kind="price" /></b></div>
+          <div className="pp2-kvl"><span>Gehalt</span><b><EstMoney s={wageSpan(g, p)} kind="wage" /></b></div>
           <div className="pp2-kvl"><span>Vertragsende</span><b>{utcDate(c.expiryDate)}</b></div>
         </div>
         <div className="pp2-block pp2-posinfo">
           <div className="pp2-posline">
             <b>{sel}</b> {POSITION_NAMES_DE[sel]}
-            <span className={`psk-tag psk-${tier}`}>{TIER_DE[tier]}</span>
+            <span className={`psk-tag psk-${fv.tier}${fv.unsure ? ' unsure' : ''}`} style={famStyle(fv)}>{fv.label}</span>
             {mine && sel !== p.naturalPosition && (
               <button type="button" className={`btn btn-sm psk-train ${train === sel ? 'btn-ghost' : 'btn-primary'}`} onClick={toggleTrain}
                 title={train && train !== sel ? `Ersetzt das Training als ${POSITION_NAMES_DE[train]}` : undefined}>
@@ -81,7 +86,7 @@ export default function ProfileTop({ p, sel, best, onSelect }: {
             )}
           </div>
           <div className="psk-status">
-            Vertrautheit {Math.round(v)} · Eignung {est ? `geschätzt ${spanText(suitSpan(p, sel))}` : suit(sel)} – {status}
+            Vertrautheit {fs.exact ? Math.round(v) : `geschätzt ${spanText(fs)}`} · Eignung {est ? `geschätzt ${spanText(suitSpan(p, sel))}` : suit(sel)} – {status}
             {mine && sel === p.naturalPosition && train && <> Positionstraining: {POSITION_NAMES_DE[train]} ({Math.round(skillOf(p, train))}).</>}
           </div>
         </div>

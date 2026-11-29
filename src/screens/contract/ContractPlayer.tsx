@@ -15,6 +15,8 @@ import { utcDate } from '../../components/player/shared';
 import { NegCard } from '../negotiation/NegFrame';
 import { PermitRow } from '../negotiation/PermitRow';
 import { Balance, type LeverItem, Row } from '../negotiation/NegParts';
+import { valueSpan, wageSpan } from '../../game/knownMoney';
+import { priceSpanText, wageSpanText } from '../../components/EstMoney';
 
 export function ContractPlayer({ g, p, knowledge, levers, compact }: { g: Game; p: Player; knowledge: number; levers: LeverItem[]; compact?: boolean }) {
   const club = g.clubs[p.clubId];
@@ -41,7 +43,7 @@ export function ContractPlayer({ g, p, knowledge, levers, compact }: { g: Game; 
         <div className="vt-kpis">
           <div><b>{est && !est.exact ? `${est.ovLo}–${est.ovHi}` : p.overall}</b><span>Stärke</span></div>
           <div><b>{est ? potentialText(est) : scoutRangeText(p)}</b><span>Potenzial</span></div>
-          <div><b>{est && est.k < 0.8 ? `ca. ${fmtPrice(est.value)}` : fmtPrice(k.transferValue)}</b><span>Marktwert</span></div>
+          <div><b>{priceSpanText(valueSpan(g, p))}</b><span>Marktwert</span></div>
         </div>
         <h4 className="vt-h">Kräfteverhältnis</h4>
         <Balance levers={levers} me="Du" them={p.lastName} max={compact ? 4 : 6} />
@@ -51,7 +53,7 @@ export function ContractPlayer({ g, p, knowledge, levers, compact }: { g: Game; 
         <PermitRow g={g} p={p} />
         {traits.map(([t, b]) => <Row key={t} k={TRAIT_LABEL[t]}>{b.text}</Row>)}
         <h4 className="vt-h">{own ? 'Bisheriger Vertrag' : `Vertrag bei ${club?.shortName ?? club?.name ?? '—'}`}</h4>
-        <Row k="Gehalt">{own || knowledge >= 0.5 ? fmtWage(k.weeklyWage) : 'unbekannt'}</Row>
+        <Row k="Gehalt">{wageSpanText(wageSpan(g, p))}</Row>
         <Row k="Vertragsende">{utcDate(k.expiryDate)}</Row>
         {own && <Row k="Zufriedenheit">{k.satisfaction >= 70 ? 'zufrieden' : k.satisfaction >= 45 ? 'geht so' : 'unzufrieden'}</Row>}
         {own && <div className="vt-kv wrap"><span>Klauseln</span><b>{extras.length ? extras.join(', ') : 'keine'}</b></div>}

@@ -16,6 +16,9 @@ import {
   FormDots, MatchRow, PlayerRow, avg, ownLeagueMatches, squadOf, tableRow,
 } from './shared';
 import { smoothArea, smoothPath, type Pt } from '../ui/smoothPath';
+import { bestEleven } from '../game/knownMoney';
+import { EstAvg, EstValue } from '../components/EstValue';
+import { ovSpan, shownPlayer } from '../game/knowledge';
 
 // =============================================================================
 // KATEGORIE-ÜBERSICHTEN (Finanzen, Verein; Spieltag nur noch als Altbestand)
@@ -65,12 +68,12 @@ export function SpieltagDashboard({ g, onGoto, onWatch }: {
           <>
             <div className="dkpis">
               <Kpi value={oppRow ? `${oppRow.position}.` : '–'} label="Platz" />
-              <Kpi value={Math.round(avg(oppSquad.map((p) => p.overall)))} label="Ø Stärke" sub={`wir: ${Math.round(avg(mySquad.map((p) => p.overall)))}`} />
+              <Kpi value={<EstAvg e={bestEleven(g, oppSquad)} color={false} />} label="Ø Stärke Elf" sub={`wir: ${bestEleven(g, mySquad).avg}`} />
               <Kpi value={oppRow ? `${oppRow.goalsFor}:${oppRow.goalsAgainst}` : '–'} label="Tore" />
             </div>
             {oppRow && <KV k="Form" v={<FormDots form={oppRow.form} />} />}
             <div className="dsec">Gefährlichste Spieler</div>
-            {[...oppSquad].sort((a, b) => b.overall - a.overall).slice(0, 3).map((p) => <PlayerRow key={p.id} p={p} value={p.overall} />)}
+            {oppSquad.map((p) => shownPlayer(g, p)).sort((a, b) => b.overall - a.overall).slice(0, 3).map((p) => <PlayerRow key={p.id} p={p} value={<EstValue s={ovSpan(p)} color={false} />} />)}
           </>
         ) : <Empty icon="watchlist">Kein Gegner angesetzt.</Empty>}
       </DashBox>

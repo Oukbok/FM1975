@@ -36,6 +36,8 @@ import { ClubName, windowInfo } from '../NegotiationsOverview';
 import FaceThumb from '../../../components/FaceThumb';
 import { PlayerInfoButton } from '../../../components/playerCard/PlayerCardFloat';
 import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
+import { wageSpan } from '../../../game/knownMoney';
+import { EstMoney } from '../../../components/EstMoney';
 
 /** Gesicht + Name (Klick öffnet das Profil). */
 function PlayerCell({ g, p }: { g: Game; p: Player }) {
@@ -173,7 +175,7 @@ function AusgeliehenTab({ g, onChange }: { g: Game; onChange: () => void }) {
                     <td className="nowrap"><ClubName g={g} id={p.clubId} /></td>
                     <td className="num"><b><EstValue s={ovSpan(p, g)} color={false} /></b></td>
                     <td className="nowrap">{ROLE_DE[expectedRole(shownPlayer(g, p), mine)]}</td>
-                    <td className="num nowrap muted">{fmtWage(p.contract.weeklyWage)}</td>
+                    <td className="num nowrap muted"><EstMoney s={wageSpan(g, p)} kind="wage" /></td>
                     <td className="nowrap"><button type="button" className="b3 b3-s" disabled={!!block} title={block ?? 'Verhandlungstisch öffnen'} onClick={() => ask(p)}>Leihe anfragen</button></td>
                   </tr>
                 );

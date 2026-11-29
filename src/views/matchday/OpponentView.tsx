@@ -27,6 +27,8 @@ import { avg, squadOf, tableRow } from '../shared';
 import { DangerCard, FormationPitch, H2HBar, NextStrip, UnitRadar } from './opponent/parts';
 import { useMemo } from 'react';
 import { TAC_STYLE_DE } from '../categoryDashboards';
+import { bestEleven } from '../../game/knownMoney';
+import { EstAvg } from '../../components/EstValue';
 
 export function OpponentView({ g, onGoto, onWatch }: { g: Game; onGoto: (s: Screen) => void; onWatch: (id: string) => void }) {
   const me = g.managedClubId;
@@ -111,7 +113,7 @@ export function OpponentView({ g, onGoto, onWatch }: { g: Game; onGoto: (s: Scre
           <>
             <div className="opx-kpis">
               <Kpi value={oppRow ? `${oppRow.position}.` : '–'} label="Platz" />
-              <Kpi value={`≈ ${Math.round(avg(oppSquad.map((p) => p.overall)))}`} label="Stärke" />
+              <Kpi value={<EstAvg e={bestEleven(g, oppSquad)} color={false} />} label="Ø Stärke Elf" />
               <Kpi value={oppRow ? `${oppRow.goalsFor}:${oppRow.goalsAgainst}` : '–'} label="Tore" />
             </div>
             {units && <UnitRadar units={units} me={myClub.shortName || myClub.name} opp={opp?.shortName || name} meId={myClub.id} oppId={oppId} />}

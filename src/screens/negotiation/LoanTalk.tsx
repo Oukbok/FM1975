@@ -29,6 +29,8 @@ import { Amount, Balance, Mood, Row, TalkLog, ValueStack } from './NegParts';
 import { Outcome, type OutcomeData } from './Outcome';
 import { PositionBar } from './PositionBar';
 import { type TermRow, TermsTable } from './TermsTable';
+import { valueSpan, wageSpan } from '../../game/knownMoney';
+import { EstMoney } from '../../components/EstMoney';
 
 const r5k = (x: number) => Math.max(0, Math.round(x / 5000) * 5000);
 const pct = (x: number) => `${Math.round(x * 100)} %`;
@@ -231,8 +233,8 @@ export function LoanTalk({ g, talkId, onClose, onChange }: { g: Game; talkId: st
           </div>
           <div className="vt-kpis">
             <div><b><EstValue s={ovSpan(p, g)} color={false} /></b><span>Stärke</span></div>
-            <div><b>{fmtWage(p.contract.weeklyWage, { unit: false })}</b><span>Gehalt</span></div>
-            <div><b>{fmtPrice(mv)}</b><span>Marktwert</span></div>
+            <div><b><EstMoney s={wageSpan(g, p)} kind="wage" unit={false} /></b><span>Gehalt</span></div>
+            <div><b><EstMoney s={valueSpan(g, p)} kind="price" /></b><span>Marktwert</span></div>
           </div>
           <Row k="Rolle beim Stammverein">{lrole}</Row>
           <Row k="Rolle bei dir">{ROLE_DE[role]}</Row>

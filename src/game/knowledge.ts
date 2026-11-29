@@ -133,12 +133,29 @@ export function personaKnown(g: Game | undefined | null, p: Player): boolean {
 // Schreiben geht an den echten Spieler durch; die Sicht nie speichern oder an die Engine geben.
 // =============================================================================
 import type { Position, PlayerAttributes } from '../types';
-import { spanAround, type Span } from './playerPool';
+import { h01, spanAround, type Span } from './playerPool';
 import { positionSuitability } from '../engine/positions';
+import { skillOf } from '../engine/positionSkill';
+import { ATTR_CLASS, CLASS_RULE, FAMILIARITY, SCALE_JITTER, THR_JITTER, THR_MAX } from '../data/attrKnowledge';
 export type { Span };
 
-/** Breite der Attribut-Spannen bei geringer Kenntnis (Stärke: 20). */
-const ATTR_SCALE = 24;
+/**
+ * Erkenntnis-Regel je Spieler und Attribut (Wunsch Pascal: sichtbare Werte wie Abschluss/Tempo
+ * schneller genau als Ausdauer/Konzentration): Schwelle `thr` (ab hier genau) und Breite `scale`
+ * aus der Attributklasse (data/attrKnowledge.ts) mit festem Zufall je Spieler. Breite =
+ * scale × (thr − k)/(thr − 0,03), also monoton fallend in k und ab `thr` genau.
+ */
+export function attrRule(id: string, key: keyof PlayerAttributes): { thr: number; scale: number } {
+  const c = CLASS_RULE[ATTR_CLASS[key] ?? 'mittel'];
+  const thr = Math.min(THR_MAX, Math.max(0.5, c.thr + (h01(`${id}|kt|${key}`) - 0.5) * 2 * THR_JITTER));
+  const scale = c.scale * (1 + (h01(`${id}|ks|${key}`) - 0.5) * 2 * SCALE_JITTER);
+  return { thr, scale };
+}
+/** Regel der Positionsvertrautheit (Nebenpositionen) je Spieler und Position. */
+export function famRule(id: string, pos: Position): { thr: number; scale: number } {
+  const thr = Math.min(THR_MAX, Math.max(0.5, FAMILIARITY.thr + (h01(`${id}|ft|${pos}`) - 0.5) * 2 * THR_JITTER));
+  return { thr, scale: FAMILIARITY.scale * (1 + (h01(`${id}|fs|${pos}`) - 0.5) * 2 * SCALE_JITTER) };
+}
 
 export interface KnownPlayer {
   k: number;
@@ -146,6 +163,8 @@ export interface KnownPlayer {
   attr(key: keyof PlayerAttributes): Span;
   /** Eignung für eine Position (Stammposition = Spanne der Stärke, wenn gleich). */
   suit(pos: Position): Span;
+  /** Positionsvertrautheit 0–100 (Stammposition genau). */
+  fam(pos: Position): Span;
 }
 
 const exactSpan = (v: number): Span => { const t = Math.round(v); return { lo: t, hi: t, mid: t, exact: true }; };
@@ -162,7 +181,13 @@ export function knownSpans(g: Game | undefined | null, p: Player): KnownPlayer |
   if (ov.exact && k >= 0.97) return null;
   return {
     k, ov,
-    attr: (key) => spanAround(p.id, `a|${key}`, p.attributes[key] ?? 0, k, ATTR_SCALE, 1, 100),
+    attr: (key) => { const r = attrRule(p.id, key); return spanAround(p.id, `a|${key}`, p.attributes[key] ?? 0, k, r.scale, 1, 100, r.thr); },
+    fam: (pos) => {
+      const v = skillOf(p, pos);
+      if (pos === p.naturalPosition) return exactSpan(v);
+      const r = famRule(p.id, pos);
+      return spanAround(p.id, `f|${pos}`, v, k, r.scale, 0, 100, r.thr);
+    },
     suit: (pos) => {
       const t = positionSuitability(p, pos);
       return pos === p.naturalPosition && t === Math.round(p.overall) ? spanAround(p.id, 'ov', p.overall, k, 20, 20, 99) : spanAround(p.id, `pos|${pos}`, t, k, 20, 1, 99);
@@ -216,6 +241,11 @@ export function attrSpan(p: Player, key: keyof PlayerAttributes, g?: Game | null
 export function suitSpan(p: Player, pos: Position, g?: Game | null): Span {
   const kp = spansOf(g ? shownPlayer(g, p) : p);
   return kp ? kp.suit(pos) : exactSpan(positionSuitability(p, pos));
+}
+/** Positionsvertrautheit als Spanne (Stammposition und eigene Spieler genau). */
+export function famSpan(p: Player, pos: Position, g?: Game | null): Span {
+  const kp = spansOf(g ? shownPlayer(g, p) : p);
+  return kp ? kp.fam(pos) : exactSpan(skillOf(p, pos));
 }
 /** Text einer Spanne: „62–70“ bzw. „66“. */
 export const spanText = (s: Span): string => (s.lo === s.hi ? String(s.lo) : `${s.lo}–${s.hi}`);

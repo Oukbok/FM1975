@@ -15,6 +15,7 @@ import { Game } from './state';
 import { countryName, worldClubInfo, worldSquadPreview } from './worldPool';
 import type { SeasonPlacement } from './clubRecords';
 import { foreignLive, foreignReputation, foreignSeasons, type ForeignLive } from './foreignClub';
+import { bestEleven, squadMoney, type ElevenEstimate, type MoneySpan } from './knownMoney';
 
 // =============================================================================
 // TABELLE
@@ -135,8 +136,10 @@ export interface ClubProfileData {
   city: string;
   founded?: number;
   reputation?: number;
-  /** Ø Mannschaftsstärke (Ø Spielerstärke bzw. Sim-Stärke). */
+  /** Ø Stärke der stärksten Elf (fremde nach Schätzung) bzw. Sim-Stärke ohne Kader. */
   strength: number;
+  /** Stärkste Elf: Ø, wie viele kaum bekannt, Hinweis „geschätzt“ (null = kein Kader). */
+  eleven: ElevenEstimate | null;
   divisionLabel?: string;
   tier?: number;
   tablePosition?: number;
@@ -174,9 +177,9 @@ export interface ClubProfileData {
     revenue: number;
     /** Geschätztes Transferbudget (1975-Basis, Spanne). */
     budget: [number, number];
-    /** Kaderwert / Gehälter pro Woche (1975-Basis). */
-    squadValue: number;
-    wages: number;
+    /** Kaderwert / Gehälter pro Woche (1975-Basis) – fremde Spieler als Spanne (game/knownMoney.ts). */
+    squadValue: MoneySpan;
+    wages: MoneySpan;
   };
 }
 
@@ -260,6 +263,8 @@ export function buildClubProfile(g: Game, clubId: string): ClubProfileData {
   const foreignFull = !!full && (clubId.startsWith('w_') || !!g.euroClubs?.[clubId]) && !found;
   const foreign = full && !foreignFull ? undefined : foreignInfo(g, clubId);
   const mine = squadOfClub(g, g.clubs[g.managedClubId]);
+  // Wunsch Pascal: Ø der stärksten Elf (nicht aller Spieler), fremde nach Schätzung.
+  const eleven = squad.length ? bestEleven(g, squad) : null;
 
   const lines = matchLines(g, clubId, year);
   // Auslandsverein: laufende Liga Spieltag für Spieltag (game/worldLeagues.ts) wie die deutschen Ligen.
@@ -297,8 +302,7 @@ export function buildClubProfile(g: Game, clubId: string): ClubProfileData {
       revenueRank: rank, revenueOf: revs.length,
       revenue: Math.round(rev / mag) * mag,
       budget: estimateRange(Math.max(0, full.finances.transferBudget), 0.25, `${clubId}:${g.season}`),
-      squadValue: squad.reduce((s, p) => s + p.contract.transferValue, 0),
-      wages: squad.reduce((s, p) => s + p.contract.weeklyWage, 0),
+      ...(() => { const m = squadMoney(g, squad); return { squadValue: m.value, wages: m.wages }; })(),
     };
   }
 
@@ -311,7 +315,8 @@ export function buildClubProfile(g: Game, clubId: string): ClubProfileData {
     city: full?.city ?? sim?.city ?? info?.city ?? g.euroClubs?.[clubId]?.city ?? '',
     founded: full?.founded,
     reputation: full?.reputation ?? (foreign ? foreignReputation(g, clubId) : undefined),
-    strength: full || sim ? clubStrengthFor(g, clubId) : Math.round(info?.strength ?? g.euroClubs?.[clubId]?.strength ?? 50),
+    strength: eleven ? eleven.avg : full || sim ? clubStrengthFor(g, clubId) : Math.round(info?.strength ?? g.euroClubs?.[clubId]?.strength ?? 50),
+    eleven,
     divisionLabel: found?.label ?? live?.label ?? (foreign && info?.level ? `${leagueName(COUNTRY_BY_KEY[foreign.countryKey]?.cc, info.level)} ${foreign.country}` : foreign ? foreign.country : undefined),
     tier: found?.tier ?? live?.tier ?? sim?.tier ?? info?.level,
     tablePosition: row?.position ?? live?.pos,

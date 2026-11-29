@@ -28,6 +28,7 @@ import { spanAround, knowCtx, knowledge } from '../src/game/playerPool';
 import { hiddenKnowledge, estimateHidden } from '../src/game/hiddenTraits';
 import { positionSuitability } from '../src/engine/positions';
 import { HIDDEN_WORDS } from '../src/data/hiddenTraitWords';
+import { checkSpans } from './knowledge-spans-checks';
 
 let fails = 0, checks = 0;
 const ok = (c: unknown, msg: string) => { checks++; if (!c) { fails++; console.error('FEHLER:', msg); } };
@@ -193,6 +194,8 @@ for (const f of saves) {
     }
     console.log(`  ${n} eigene Spieler ≥ ${KNOWN_AFTER_SEASONS} Saisons: verdeckte Werte genau`);
   }
+  // 10) Stufe 3: je Attribut eigene Erkenntnis-Geschwindigkeit, Marktwert/Gehalt, Ø Elf, Vertrautheit.
+  checkSpans(g, ok, foreign, own);
   // 5) Nur Anzeige: gespeicherte Spannen unverändert.
   ok(JSON.stringify(Object.values(g.players).map((p) => [p.id, p.scoutedPotentialMin, p.scoutedPotentialMax, p.potentialStars])) === snap, 'Anzeige hat gespeicherte Scout-Spannen verändert');
   // Die Wissensschicht selbst schreibt nichts (Spielerinfo-Box/Gespräche dürfen Hilfsfelder anlegen).

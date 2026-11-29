@@ -79,7 +79,8 @@ function clubFormOf(g: Game, id: string): { country: string; level: number } {
   const d = g.leagues?.otherDivisions.find((x) => x.clubIds.includes(id));
   return { country: 'Deutschland', level: d ? d.tier % 100 : 1 };
 }
-function h01(s: string): number {
+/** Fester Zufall 0..1 aus einem Schlüssel (FNV-1a) – auch für die Spannen in game/knowledge.ts. */
+export function h01(s: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
   return (h >>> 0) / 4294967296;
@@ -213,18 +214,19 @@ const q2 = (x: number) => Math.round(x * 2) / 2;
 /** Geschätzter Wert als Spanne: `mid` = Mitte (Sortierung, Farbe), wahrer Wert liegt immer in [lo, hi]. */
 export interface Span { lo: number; hi: number; mid: number; exact: boolean }
 
-/** Breite einer Spanne bei Kenntnis k (k ≥ 0,97 = genau; `scale` = Breite bei k 0,03). */
-export const spanWidth = (k: number, scale = 20): number => scale * clamp((0.97 - k) / 0.94, 0, 1);
+/** Breite einer Spanne bei Kenntnis k (k ≥ `thr` = genau, Standard 0,97; `scale` = Breite bei k 0,03). */
+export const spanWidth = (k: number, scale = 20, thr = 0.97): number => scale * clamp((thr - k) / (thr - 0.03), 0, 1);
 
 /**
  * Spanne um den wahren Wert `v` (Wunsch Pascal: die wahre Zahl liegt nicht immer in der Mitte).
  * Die Lage f ∈ [0, 1) ist fest je Spieler + Wert (`key`, gleichverteilt aus der ID): lo = v − f·B,
  * hi = v + (1 − f)·B. Steigt die Kenntnis, schrumpft B – beide Enden wandern monoton auf den wahren
- * Wert zu, er bleibt immer drin, nichts springt. Bei Kenntnis ≥ 0,97 genau.
+ * Wert zu, er bleibt immer drin, nichts springt. Bei Kenntnis ≥ `thr` (Standard 0,97) genau –
+ * je Attribut eigene Schwelle (game/knowledge.ts, data/attrKnowledge.ts).
  */
-export function spanAround(id: string, key: string, v: number, k: number, scale = 20, min = 1, max = 99): Span {
+export function spanAround(id: string, key: string, v: number, k: number, scale = 20, min = 1, max = 99, thr = 0.97): Span {
   const t = Math.round(v);
-  const w = spanWidth(k, scale);
+  const w = spanWidth(k, scale, thr);
   const f = h01(`${id}|${key}`);
   const lo = clamp(t - Math.round(f * w), min, max), hi = clamp(t + Math.round((1 - f) * w), min, max);
   return { lo: Math.min(lo, t), hi: Math.max(hi, t), mid: Math.round((Math.min(lo, t) + Math.max(hi, t)) / 2), exact: lo === hi };

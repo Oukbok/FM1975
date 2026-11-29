@@ -7,6 +7,9 @@ import { ScoutStars, scoutMid } from '../../views/shared';
 import KitImage from '../kit/KitImage';
 import { ClubTabProps, CoachBox } from './shared';
 import PosBadge from '../PosBadge';
+import { squadMoney } from '../../game/knownMoney';
+import { EstMoney } from '../EstMoney';
+import { EstAvg } from '../EstValue';
 
 const CLASS_DE = ['', 'Spitzengruppe', 'oberes Mittelfeld', 'unteres Mittelfeld', 'Schlussgruppe'];
 const fmtNum = (n: number) => n.toLocaleString('de-DE');
@@ -16,7 +19,7 @@ export default function ClubTab({ g, d, openPlayer }: ClubTabProps) {
   if (!c) {
     const year = Number(g.calendar.currentDate.slice(0, 4));
     const sq = d.squad;
-    const value = sq.reduce((a, p) => a + p.contract.transferValue, 0);
+    const value = squadMoney(g, sq).value; // fremde Spieler: Spanne (game/knownMoney.ts)
     const age = sq.length ? sq.reduce((a, p) => a + p.age, 0) / sq.length : 0;
     const homeNat = sq.length ? [...sq.reduce((m, p) => m.set(p.nationality, (m.get(p.nationality) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1])[0][0] : '';
     const legion = sq.filter((p) => p.nationality !== homeNat).length;
@@ -26,10 +29,10 @@ export default function ClubTab({ g, d, openPlayer }: ClubTabProps) {
         <DashBox title="Kader & Markt" icon="dashVerein">
           {sq.length ? <>
             <KV k="Spieler im Kader" v={sq.length} />
-            <KV k="Kaderwert (geschätzt)" v={fmtPrice(value)} strong />
+            <KV k="Kaderwert (geschätzt)" v={<EstMoney s={value} kind="price" />} strong />
             <KV k="Ø Alter" v={age.toFixed(1).replace('.', ',')} />
             <KV k="Ausländer im Kader" v={legion} />
-            <KV k="Ø Stärke" v={d.strength} color={vColor(d.strength)} />
+            <KV k="Ø Stärke beste Elf" v={<EstAvg e={d.eleven} fallback={d.strength} />} />
             <div className="dnote mt8">{d.foreign ? `Auslandsverein (${d.foreign.country}): ` : ''}Stadion und Finanzen werden nicht im Detail geführt; Kader, Ergebnisse und Tabellen laufen in der Simulation mit ({year}).</div>
           </> : <Empty icon="dashVerein">Für {d.name} liegt noch kein Kader vor.</Empty>}
         </DashBox>
@@ -72,8 +75,8 @@ export default function ClubTab({ g, d, openPlayer }: ClubTabProps) {
           <KV k="Umsatzklasse" v={CLASS_DE[f.revenueClass]} strong />
           <KV k="Umsatz Vorsaison (ca.)" v={fmtDM(f.revenue)} />
           <KV k="Transferbudget (geschätzt)" v={fmtPriceRange(f.budget[0], f.budget[1])} />
-          <KV k="Kaderwert" v={fmtPrice(f.squadValue)} />
-          <KV k={`Gehälter / ${wageUnit()} (ca.)`} v={fmtWage(f.wages, { unit: false })} />
+          <KV k="Kaderwert" v={<EstMoney s={f.squadValue} kind="price" />} />
+          <KV k={`Gehälter / ${wageUnit()} (ca.)`} v={<EstMoney s={f.wages} kind="wage" unit={false} />} />
           <div className="dnote mt8">Zahlen aus Presse und Scoutberichten – Kontostand und Schulden sind nicht öffentlich.</div>
         </> : <Empty icon="finances">Keine Angaben.</Empty>}
       </DashBox>

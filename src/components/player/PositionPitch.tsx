@@ -5,7 +5,9 @@
 // Punkt. Seitengenau (Positionen 2.0). Klick wählt die Position (Schlüsselattribute, Training).
 import type { Player, Position } from '../../types';
 import { POSITION_NAMES_DE } from '../../engine/positions';
-import { skillOf, skillTier, TIER_DE } from '../../engine/positionSkill';
+import { TIER_DE } from '../../engine/positionSkill';
+import { famSpan, spanText } from '../../game/knowledge';
+import { famStyle, famView } from './famView';
 
 /** Lage auf dem Feld in % (oben = Angriff). */
 export const SPOTS: { pos: Position; x: number; y: number }[] = [
@@ -39,14 +41,16 @@ export default function PositionPitch({ p, sel, train, best, suit, approx, onSel
         <rect x="24" y="86.5" width="52" height="13" />
       </svg>
       {SPOTS.map((s) => {
-        const v = skillOf(p, s.pos);
-        const tier = skillTier(v);
-        const label = tier !== 'none' || best.includes(s.pos) || s.pos === sel;
+        // Fremde Spieler: Punktfarbe nur so genau wie bekannt (sichere Stufe + weißer Rest).
+        const fs = famSpan(p, s.pos);
+        const f = famView(fs);
+        const label = f.top !== 'none' || best.includes(s.pos) || s.pos === sel;
         return (
           <button key={s.pos} type="button"
-            className={`pp2-spot psk-${tier}${label ? '' : ' faint'}${s.pos === sel ? ' on' : ''}`}
-            style={{ left: `${s.x}%`, top: `${s.y}%` }}
-            aria-label={`${POSITION_NAMES_DE[s.pos]} – Vertrautheit ${TIER_DE[tier].toLowerCase()} (${Math.round(v)}), Eignung ${approx ? 'etwa ' : ''}${suit(s.pos)}`}
+            className={`pp2-spot psk-${f.tier}${f.unsure ? ' unsure' : ''}${label ? '' : ' faint'}${s.pos === sel ? ' on' : ''}`}
+            style={{ left: `${s.x}%`, top: `${s.y}%`, ...famStyle(f) }}
+            title={f.unsure ? `Vertrautheit geschätzt: ${f.label.toLowerCase()} (${spanText(fs)})` : undefined}
+            aria-label={`${POSITION_NAMES_DE[s.pos]} – Vertrautheit ${f.label.toLowerCase()} (${spanText(fs)}), Eignung ${approx ? 'etwa ' : ''}${suit(s.pos)}`}
             onClick={() => onSelect(s.pos)}>
             <i className="pp2-dot">{s.pos === train && <b className="pp2-dot-train" />}</i>
             {label && <span className="pp2-spot-lbl">{s.pos}<em>|</em>{approx ? '≈' : ''}{suit(s.pos)}</span>}
@@ -57,13 +61,14 @@ export default function PositionPitch({ p, sel, train, best, suit, approx, onSel
   );
 }
 
-/** Legende der Vertrautheits-Stufen. */
-export function TierLegend() {
+/** Legende der Vertrautheits-Stufen (`est` = fremder Spieler: dazu „unsicher“). */
+export function TierLegend({ est }: { est?: boolean } = {}) {
   return (
     <div className="psk-legend pp2-legend">
       {(['natural', 'good', 'ok', 'none'] as const).map((t) => (
         <span key={t}><i className={`psk-sw psk-${t}`} />{TIER_DE[t]}</span>
       ))}
+      {est && <span title="Weißer Anteil: Stufe noch nicht sicher bekannt"><i className="psk-sw psk-unknown" />unsicher</span>}
     </div>
   );
 }
