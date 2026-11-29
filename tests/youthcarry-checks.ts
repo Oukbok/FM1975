@@ -113,8 +113,9 @@ export function youthCarryChecks(mk: () => Game, ok: Ok): void {
   const back = fullIds(g, cid);
   let same = 0;
   for (const k of w0.keys()) if (back.has(k)) same++;
-  ok(n === w0.size && same === w0.size, `${club.name}: ${n} zurück, Identität gleich (${same}); erzeugte ${gen} ersetzt (mit Kindern alle)`);
-  ok(back.size === w0.size, 'mit Kindern: keine erzeugten Jahrgänge dazu');
+  ok(n === w0.size && same === w0.size, `${club.name}: ${n} zurück, Identität gleich (${same}); von ${gen} erzeugten füllen ${back.size - n} Lücken`);
+  const agesNow = new Set([...back.values()].map((x) => x.p.age));
+  ok([7, 8, 9, 10, 11, 12, 13, 14, 15, 16].every((a) => agesNow.has(a)), 'jeder Jahrgang 7–16 besetzt (Laden rüstet nichts nach)');
   const ids2 = allYouthIds(g);
   ok(new Set(ids2).size === ids2.length, 'keine doppelten IDs nach dem Rückweg');
   // DDR-Verein ohne Weltkader: Jugend wartet

@@ -9,7 +9,8 @@ import { prepareLoadedGame } from '../src/game/loadMigrations';
 import { knowCtx, knowledge, poolRows, type PoolRow } from '../src/game/playerPool';
 import { activeSub, buyBoost, buyProduct, cancelSub, productPrice, softProfile, subBoost, subscribe } from '../src/game/scoutSoftware';
 import { abroadCountries, abroadTerms, areaKnowledge, scoutStaff, startAbroad } from '../src/game/scoutAbroad';
-import { busySlots, scoutSlots, scoutingOf } from '../src/game/scoutingGame';
+import { activeJob, busySlots, jobTerms, queueScouting, SCOUT_WEEKS, scoutReport, scoutSlots, scoutTerms, scoutingOf, suggestedScoutWeeks } from '../src/game/scoutingGame';
+import { knowledgeOf } from '../src/game/knowledge';
 import { aiCampTalents, buildCamp, buildCost, campAt, campsOf, kidReady, monthlyCost, takeKid, youthCampsDaily } from '../src/game/youthCamps';
 import { quickHire } from '../src/game/trainerTeam';
 import { CAMP_LEVELS, CAMP_SITE_BY_ID, joinAge } from '../src/data/youthCampSites';
@@ -185,5 +186,53 @@ if (process.env.PRICES) {
   for (let i = 0; i < 3; i++) processDay(g2, HEADLESS_UI);
   console.log('Speichern/Laden: verlustfrei');
   void economyScale;
+}
+// --- Einzel-Scouting mit wählbarer Dauer: Prognose = Ergebnis -------------------
+{
+  const g = createNewGame({
+    managedClubId: 'muc',
+    manager: { name: 'Test', nationality: 'GER', birthYear: 1940, style: 'balanced', background: 'newcomer' } as any,
+    difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300,
+  });
+  const rows = poolRows(g).rows;
+  const home = rows.find((r) => r.kind === 'world' && r.country === 'Deutschland' && r.level === 2 && !r.youth && knowledgeOf(g, r.id) < 0.5)!;
+  const abroadR = rows.find((r) => r.kind === 'world' && r.country === 'Niederlande' && r.level === 1 && !r.youth && knowledgeOf(g, r.id) < 0.5)!;
+  expect(home && abroadR, 'keine passenden Spieler');
+  const args = (r: PoolRow) => ({ id: r.id, name: r.name, clubName: r.clubId, abroad: r.country !== 'Deutschland', youth: r.youth });
+  for (const r of [home, abroadR]) {
+    const a = args(r);
+    const ts = SCOUT_WEEKS.map((w) => scoutTerms(g, a, w, knowledgeOf(g, r.id)));
+    console.log(`${r.country}: ` + ts.map((t) => `${t.weeks} Wo. k=${t.k.toFixed(2)} ${fmt(t.nominal)}`).join(' | ') + ` · üblich ${ts[0].std} Tage`);
+    expect(ts.every((t, i) => !i || (t.k >= ts[i - 1].k && t.cost >= ts[i - 1].cost && t.days > ts[i - 1].days)), 'länger = genauer und teurer');
+    expect(ts[0].k < ts[ts.length - 1].k, 'eine Woche ungenauer als sechs');
+    const std = scoutTerms(g, a, null, 0), base = jobTerms(g, a.abroad, a.youth);
+    expect(std.days === base.days && std.cost === base.cost, 'ohne Wahl = übliche Dauer/Kosten wie bisher');
+    expect(SCOUT_WEEKS.includes(suggestedScoutWeeks(g, a.abroad, a.youth) as 1), 'Vorauswahl in der Liste');
+  }
+  // Ergebnis = Prognose (kurzer Auftrag im Inland, langer im Ausland)
+  const hired = quickHire(g, 'scout_1975');
+  expect(scoutSlots(g) >= 2, `zweiter Platz (${hired.text ?? ''})`);
+  const plan = [{ r: home, w: 1 }, { r: abroadR, w: 6 }].map(({ r, w }) => ({ r, w, t: scoutTerms(g, args(r), w, knowledgeOf(g, r.id)) }));
+  const b0 = bal(g);
+  for (const { r, w } of plan) expect(queueScouting(g, { ...args(r), weeks: w }) === 'started', 'Auftrag nicht gestartet');
+  expect(Math.abs(b0 - bal(g) - plan.reduce((x, p) => x + p.t.nominal, 0)) < 2, 'Kosten = Prognose');
+  expect(activeJob(g, home.id)!.days === 7 && activeJob(g, abroadR.id)!.days === 42, 'Dauer gespeichert');
+  const roundtripped = roundtrip(g);
+  expect(activeJob(roundtripped, abroadR.id)!.k === plan[1].t.k, 'Prognose übersteht Speichern/Laden');
+  until(g, plusDays(g.calendar.currentDate, 45));
+  for (const { r, w, t } of plan) {
+    // Bericht am Rückkehrtag genau = Prognose; bis heute veraltet er leicht (0,12 je Jahr).
+    const rep = g.scouting!.reports[r.id];
+    const age = (Date.parse(g.calendar.currentDate) - Date.parse(rep.date)) / (365.25 * 864e5);
+    const k = knowledgeOf(g, r.id);
+    console.log(`${r.name} (${r.country}, ${w} Wo.): Prognose ${t.k.toFixed(3)} / danach ${t.after.toFixed(3)} → Bericht ${rep.k.toFixed(3)} vom ${rep.date}, Kenntnis heute ${k.toFixed(3)}`);
+    expect(Math.abs(rep.k - t.k) < 0.001 && Math.abs(k - (t.after - age * 0.12)) < 0.01, 'Ergebnis ≠ Prognose');
+  }
+  // Ein kurzer Auftrag senkt einen besseren Bericht nicht
+  const better = scoutReport(g, abroadR.id)!;
+  expect(queueScouting(g, { ...args(abroadR), weeks: 1 }) === 'started', 'zweiter Auftrag');
+  until(g, plusDays(g.calendar.currentDate, 10));
+  expect(scoutReport(g, abroadR.id)! >= better - 0.01, 'Bericht wurde schlechter');
+  console.log('Einzel-Scouting: Dauer wählbar, Ergebnis = Prognose');
 }
 console.log('OK – Scouting 2.0');

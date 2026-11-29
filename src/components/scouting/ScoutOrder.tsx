@@ -33,7 +33,7 @@ export function ScoutForecast({ t, full }: { t: ScoutTerms; full: boolean }) {
     <div className="wkp-fc dnote sco-fc" role="status">
       <b>Prognose:</b> {gain > 0.005
         ? <>danach {knowWord(t.after)} ({kText(t.after)}, heute {knowWord(t.now)} {kText(t.now)})</>
-        : <>kein Gewinn – schon {knowWord(t.now)} ({kText(t.now)}); länger beobachten oder lassen</>}
+        : <>kein Gewinn – du kennst ihn schon {t.now >= 0.9 ? 'genau' : `besser, als der Bericht wäre (${kText(t.now)})`}</>}
       {full ? ' · alle Scouts unterwegs: wird vorgemerkt und startet, sobald einer frei ist.' : '.'}
       <span className="wkp-bar" title={`heute ${kText(t.now)} · Bericht ${kText(t.k)} · danach ${kText(t.after)}`}>
         <i className="kn" style={{ width: pct(t.now) }} /><i className="se" style={{ width: pct(gain) }} />
@@ -98,9 +98,10 @@ export function ScoutOrderHost({ g, onChange }: { g: Game; onChange: () => void 
   }, []);
   useEffect(() => {
     if (!req) return;
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setReq(null); };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
+    // Esc schließt nur dieses Fenster (nicht zusätzlich Seite/Profil dahinter).
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); setReq(null); } };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
   }, [req]);
   if (!req) return null;
   return <ScoutOrderModal key={req.id} g={g} req={req} onClose={() => setReq(null)} onChange={onChange} />;

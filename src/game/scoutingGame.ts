@@ -17,8 +17,8 @@
 // wählbar sein“): 1/2/3/4/6 Wochen (`SCOUT_WEEKS`), Prognose = Ergebnis (`scoutTerms`,
 // beim Start am Auftrag gespeichert): Beobachtungszeit = Dauer − Reise (Inland ½ Tag,
 // Ausland 4 bzw. mit internationalem Scout 2 Tage) gegen die Standarddauer (`jobTerms`);
-// Kenntnis 0,45 + (Standard − 0,45) × Abdeckung bis 1, darüber +0,05 je weiterer voller
-// Standarddauer (bis 1,5), höchstens 0,97 bzw. Jugend 0,93; Kosten = Reise × (0,55 +
+// Kenntnis 0,45 + (Standard − 0,45) × Abdeckung bis 1, darüber bis zu +0,08 (sättigend:
+// 0,08 × (1 − e^(−(Abdeckung − 1)/1,5))), höchstens 0,97 bzw. Jugend 0,93; Kosten = Reise × (0,55 +
 // 0,45 × Dauer/Standard). Ohne Wahl (Mehrfachauswahl, alte Aufträge) gilt die Standarddauer.
 // Ein Bericht senkt nie vorhandenes Wissen (höherer Wert bleibt).
 // =============================================================================
@@ -141,7 +141,7 @@ export function scoutTerms(g: Game, a: Pick<ScoutArgs, 'id' | 'abroad' | 'youth'
     days = weeks * 7;
     const travel = a.abroad ? ((g.hiredStaff ?? []).includes('intl_scout') ? 2 : 4) : 0.5;
     const cover = Math.max(0.5, days - travel) / Math.max(1, base.days - travel);
-    k = Math.min(a.youth ? 0.93 : 0.97, Math.max(0.45, 0.45 + (k0 - 0.45) * Math.min(1, cover) + 0.05 * Math.max(0, Math.min(1.5, cover - 1))));
+    k = Math.min(a.youth ? 0.93 : 0.97, Math.max(0.45, 0.45 + (k0 - 0.45) * Math.min(1, cover) + 0.08 * (1 - Math.exp(-Math.max(0, cover - 1) / 1.5))));
     cost = Math.max(50, Math.round((base.cost * (0.55 + 0.45 * days / base.days)) / 50) * 50);
   }
   k = Math.round(k * 1000) / 1000;

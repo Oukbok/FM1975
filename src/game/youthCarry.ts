@@ -8,8 +8,8 @@
 //  • Sim → voll (`adoptWorldYouth`, season.ts 5a nach `adoptWorldSquad`): U19/U17
 //    (und unter 15-Jährige aus einem früheren vollen Kader) werden echte Jugend-
 //    spieler (`<verein>_y_wy<n>`). Sie ersetzen die von `buildProClub` erzeugten
-//    Jahrgänge ab 15 (bzw. alle, wenn Kinder übernommen werden); jüngere erzeugte
-//    Jahrgänge bleiben (Weltvereine führen nur U17/U19).
+//    Jahrgänge, die sie abdecken; übrige erzeugte Jahrgänge füllen die Lücken
+//    (Weltvereine führen nur U17/U19, darunter nur U19).
 //  • voll → Sim (`youthToWorld`, season.ts 5b vor dem Löschen): jeder Jugendspieler
 //    wird Weltjugend mit fester Identität (`f`), unter 15-Jährige ruhen in `k` und
 //    rücken mit 15 in die U17. Auch DDR-Vereine ohne Weltkader behalten ihre Jugend
@@ -80,9 +80,10 @@ export function adoptWorldYouth(g: Game, club: Club, year: number, country = 'De
   if (!list.length) return 0;
   const ref = refYear(club, year);
   const date = `${year}-07-01`;
-  const kids = list.some((c) => ref - c.e.born < 15);
-  // Erzeugte Jahrgänge ersetzen: ab 15 immer, jüngere nur, wenn Kinder mitkommen.
-  const drop = new Set(club.youthPlayerIds.filter((id) => { const p = g.youthPlayers[id]; return !p || p.age >= 15 || kids; }));
+  // Erzeugte Jahrgänge ersetzen, die die Weltjugend abdeckt; Lücken (jüngere Jahrgänge, U17 unterhalb der
+  // 2. Liga, Kinder ohne Nachwuchs im Sim) bleiben gefüllt – wie es auch das Laden (loadMigrations, Jahrgänge 7–16) verlangt.
+  const ages = new Set(list.map((c) => clamp(ref - c.e.born, 7, 19)));
+  const drop = new Set(club.youthPlayerIds.filter((id) => { const p = g.youthPlayers[id]; return !p || ages.has(p.age); }));
   for (const id of drop) delete g.youthPlayers[id];
   club.youthPlayerIds = club.youthPlayerIds.filter((id) => !drop.has(id));
   const pm = (g.worldYouth!.pm ??= {});
