@@ -55,6 +55,9 @@ export const COUNTRY_ORIGIN: Record<string, string> = {
   YUG: 'yug', SRB: 'srb', AUT: 'aut', SUI: 'sui', HUN: 'hun', TUR: 'tur', GRE: 'gre', BRA: 'bra', ARG: 'arg', URU: 'uru',
   LBR: 'gha', GHA: 'gha', NGA: 'nga', CMR: 'cmr', CIV: 'civ', EGY: 'egy', MAR: 'mar', JPN: 'jpn', KOR: 'kor', USA: 'usa',
   NIR: 'eng', IRL: 'eng', ROU: 'yug', CHI: 'chi', PER: 'per', COL: 'col', MEX: 'mex', WAL: 'eng',
+  ALG: 'alg', TUN: 'tun', SEN: 'civ', MLI: 'civ', GAB: 'cmr', TOG: 'gha', COD: 'cod', RSA: 'rsa', ZAM: 'rsa', PAR: 'par', ECU: 'ecu',
+  CRC: 'crc', AUS: 'aus', CAN: 'usa', FIN: 'swe', ISL: 'nor', SVK: 'cze', SVN: 'cro', BIH: 'yug', MKD: 'yug', MNE: 'srb', ALB: 'yug',
+  GEO: 'rus', ISR: 'eng', IRN: 'irn', KSA: 'ksa', CHN: 'chn', JAM: 'eng',
 };
 export function originFor(def: LegendDef): Origin {
   return ORIGINS[COUNTRY_ORIGIN[def.country] ?? ''] ?? ORIGINS.ger;

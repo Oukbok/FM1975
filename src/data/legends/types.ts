@@ -197,7 +197,12 @@ export const COUNTRY_FACE: Record<string, string> = {
   CZE: 'osteuropa', BUL: 'balkan', CRO: 'balkan', LBR: 'westafrika', CMR: 'westafrika', CIV: 'westafrika', EGY: 'nordafrika',
   NIR: 'mitteleuropa', IRL: 'mitteleuropa', ROU: 'balkan', YUG: 'balkan', HUN: 'osteuropa', RUS: 'osteuropa', GHA: 'westafrika',
   CHI: 'lateinamerika', PER: 'lateinamerika', COL: 'lateinamerika', MEX: 'lateinamerika', JPN: 'ostasien', KOR: 'ostasien',
-  SRB: 'balkan', AUT: 'mitteleuropa', SUI: 'mitteleuropa', TUR: 'suedeuropa', GRE: 'suedeuropa', NGA: 'westafrika', MAR: 'nordafrika', USA: 'mitteleuropa',
+  SRB: 'balkan', AUT: 'mitteleuropa', SUI: 'mitteleuropa', TUR: 'tuerkei', GRE: 'suedeuropa', NGA: 'westafrika', MAR: 'nordafrika', USA: 'mitteleuropa',
+  ALG: 'nordafrika', TUN: 'nordafrika', SEN: 'westafrika', MLI: 'westafrika', GAB: 'westafrika', TOG: 'westafrika', COD: 'westafrika',
+  RSA: 'westafrika', ZAM: 'westafrika', PAR: 'lateinamerika', ECU: 'lateinamerika', CRC: 'lateinamerika', AUS: 'mitteleuropa',
+  CAN: 'mitteleuropa', WAL: 'mitteleuropa', FIN: 'nordeuropa', ISL: 'nordeuropa', SVK: 'osteuropa', SVN: 'balkan', BIH: 'balkan',
+  MKD: 'balkan', MNE: 'balkan', ALB: 'balkan', GEO: 'osteuropa', ISR: 'suedeuropa', IRN: 'tuerkei', KSA: 'nordafrika', CHN: 'ostasien',
+  JAM: 'westafrika',
 };
 
 /** Länder für die Auswahl im Editor (Kürzel → Anzeigename). */
@@ -208,7 +213,11 @@ export const LEGEND_COUNTRIES: Record<string, string> = {
   LBR: 'Liberia', CMR: 'Kamerun', CIV: 'Elfenbeinküste', EGY: 'Ägypten', AUT: 'Österreich', SUI: 'Schweiz', HUN: 'Ungarn',
   YUG: 'Jugoslawien', TUR: 'Türkei', GRE: 'Griechenland', RUS: 'Russland', USA: 'USA', JPN: 'Japan', KOR: 'Südkorea',
   GHA: 'Ghana', NGA: 'Nigeria', MAR: 'Marokko', NIR: 'Nordirland', IRL: 'Irland', ROU: 'Rumänien', CHI: 'Chile', PER: 'Peru',
-  COL: 'Kolumbien', MEX: 'Mexiko',
+  COL: 'Kolumbien', MEX: 'Mexiko', ALG: 'Algerien', TUN: 'Tunesien', SEN: 'Senegal', MLI: 'Mali', GAB: 'Gabun', TOG: 'Togo',
+  COD: 'DR Kongo', RSA: 'Südafrika', ZAM: 'Sambia', PAR: 'Paraguay', ECU: 'Ecuador', AUS: 'Australien',
+  CAN: 'Kanada', WAL: 'Wales', FIN: 'Finnland', ISL: 'Island', SVK: 'Slowakei', SVN: 'Slowenien', BIH: 'Bosnien-Herzegowina',
+  MKD: 'Nordmazedonien', MNE: 'Montenegro', ALB: 'Albanien', GEO: 'Georgien', ISR: 'Israel', IRN: 'Iran', KSA: 'Saudi-Arabien',
+  CHN: 'China', JAM: 'Jamaika', SRB: 'Serbien',
 };
 
 /** Länder mit simulierten deutschen Vereinen (Spawn bei einem Verein des Landes). */

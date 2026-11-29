@@ -47,6 +47,8 @@ export function worldKeyOf(code: string, year: number): string | null {
     case 'ROU': return 'Rumaenien';
     case 'BUL': return 'Bulgarien';
     case 'ALB': return 'Albanien';
+    case 'ISR': return 'Israel';
+    case 'CYP': return 'Zypern';
     case 'GRE': return 'Griechenland';
     case 'TUR': return 'Tuerkei';
     case 'CZE': case 'TCH': return year <= 1992 ? 'Tschechoslowakei' : 'Tschechien';
@@ -55,6 +57,9 @@ export function worldKeyOf(code: string, year: number): string | null {
     case 'UKR': return year <= 1991 ? 'Sowjetunion' : 'Ukraine';
     case 'YUG': case 'SRB': return year <= 1991 ? 'Jugoslawien' : 'Serbien';
     case 'CRO': return year <= 1991 ? 'Jugoslawien' : 'Kroatien';
+    // Nachfolger ohne eigene Ligen in der Welt: bis zum Zerfall im alten Staat, danach Übersee-Weg.
+    case 'BIH': case 'SVN': case 'MKD': case 'MNE': return year <= 1991 ? 'Jugoslawien' : null;
+    case 'GEO': return year <= 1991 ? 'Sowjetunion' : null;
     default: return null;
   }
 }

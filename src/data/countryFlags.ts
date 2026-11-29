@@ -83,6 +83,7 @@ export const COUNTRY_INFO: Record<string, CountryInfo> = {
   Nordmazedonien: { name: 'Nordmazedonien', code: 'MKD', flag: { kind: 'plain', bg: R, dot: Y, center: true } },
   Kolumbien: { name: 'Kolumbien', code: 'COL', flag: { kind: 'h', c: [Y, Y, B, R] } },
   Senegal: { name: 'Senegal', code: 'SEN', flag: { kind: 'v', c: [G, Y, R] } },
+  Georgien: { name: 'Georgien', code: 'GEO', flag: { kind: 'cross', bg: W, cross: R } },
   Algerien: { name: 'Algerien', code: 'ALG', flag: { kind: 'v', c: [G, W] } },
   Tunesien: { name: 'Tunesien', code: 'TUN', flag: { kind: 'crescent', bg: R, fg: W } },
   Australien: { name: 'Australien', code: 'AUS', flag: { kind: 'plain', bg: '#1f3a7a', dot: W } },

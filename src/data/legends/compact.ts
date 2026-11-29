@@ -7,6 +7,7 @@
 //   i verletzungsanfällig · r robust · p sehr professionell · u Lebemann (wenig professionell)
 //   n nervenstark · c sehr konstant · v launisch · t treu/heimatverbunden · w Wandervogel
 //   g geldorientiert · s Rampenlicht · a sehr ehrgeizig · f Familienmensch
+// Gesicht (`face`, optional): sonst typisch fürs Land (types.ts `COUNTRY_FACE`).
 // Potenzial: fest gewählt in der Spanne der Sterne (types.ts `STAR_POT`).
 // =============================================================================
 import type { Position } from '../../types';
@@ -26,7 +27,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 /** Kompakter Eintrag: Sterne + Merkmale (siehe Kopf). `pos2` mit Leerzeichen getrennt. */
 export function S(
   id: string, firstName: string, lastName: string, birth: string, country: string, pos: Position, pos2: string,
-  foot: 'R' | 'L' | 'B', type: LegendType, stars: number, height: number, traits = '',
+  foot: 'R' | 'L' | 'B', type: LegendType, stars: number, height: number, traits = '', face?: string,
 ): LegendDef {
   const r = rngOf(`legend|${id}`);
   const roll = (lo: number, hi: number) => Math.round(lo + r() * (hi - lo));
@@ -67,5 +68,6 @@ export function S(
   };
   const p2 = pos2.split(/\s+/).filter(Boolean) as Position[];
   if (p2.length) d.pos2 = p2;
+  if (face) d.face = face;
   return d;
 }
