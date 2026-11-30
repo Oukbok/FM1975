@@ -63,7 +63,36 @@ echt gesetzt. Alle neuen Felder sind optional (`WorldCountry.ovs`, `game.worldIn
 
 Neues Spiel 1975: Weltpool 24 970 statt 23 386 Spieler (+1 584 bei 78 Übersee-Vereinen, +6,8 %).
 
-## Messung
+## Messung (Messtreiber außerhalb des Repos, 11/2026)
 
-Siehe Abschnitt unten (Messtreiber außerhalb des Repos, 45 Saisons ab 1975 Historisch und Frei,
-20 Saisons ab 2010; vorher = origin/main).
+Lauf A: Start 1975, Gladbach, Seed 1975, 45 Saisons, Historisch – vorher (origin/main) gegen nachher.
+„≥ 85 je Verein“ = meiste Spieler ab Stärke 85 bei einem Verein; „Stars je Verein“ = meiste Starspieler (ab 18, Stärke ≥ 80).
+
+| Jahr | ≥ 85 je Verein vorher | nachher | Stars je Verein vorher | nachher |
+|---|---|---|---|---|
+| 1980 | 16 (England) | 6 | 5 | 7 |
+| 1985 | 13 (Spanien) | 9 | 11 | 12 |
+| 1990 | 20 (Spanien) | 11 | 12 | 12 |
+| 1995 | 16 (Italien) | 15 | 15 | 11 |
+| 2000 | 10 | 14 | 11 | 9 |
+| 2005 | 15 | 13 | 12 | 7 |
+| 2010 | 16 | 12 | 11 | 9 |
+| 2015 | 16 | 13 | 8 | 10 |
+| 2020 | 14 | 16 | 8 | 6 |
+
+Ballungen über 16 kommen nicht mehr vor; die Spitze verteilt sich nach Kaufkraft (Italien 80er/90er, England ab 2005).
+Südamerika hält 1975–1980 viele Spieler ab 85 (Argentinien 13, Brasilien 12 im Jahr 1980), die bis 1990 nach
+Europa wechseln. Offener Punkt: Spieler ab 88 im Jahr 2020 nachher 47 gegen 27 vorher (ein Seed, 2010 30 gegen 38) –
+England bündelt mit hoher Kaufkraft mehr Weltklasse; bei weiteren Läufen beobachten (Investor-Zuschlag in Europa
+danach von 1,4 auf 0,8 je Kaufkraftpunkt gesenkt).
+
+Lauf E: Start 2010 (Frankreich, Seed 5), 17 Saisons, Historisch, nachher:
+- China 2016–2020: 3–7 Zugänge ab Stärke 80 je Sommer, 1–2 Spieler ab 85 in der Liga; danach Abschwung (2022: 0).
+- Saudi-Arabien ab 2023: 4 → 14 Zugänge ab 80 je Sommer, 2027 sieben Spieler ab 85 und sechs Starspieler in der Liga.
+- Meiste Starspieler je Verein 5–9 (London 2013–2018 mit Investor 6–8), meiste Spieler ab 85 je Verein 9–14.
+
+Lauf A Frei (45 Saisons, „Historische Entwicklung der Vereine“ = Frei): Investoren landen woanders –
+2003 Madrid statt London, 2008 ein zweiter Londoner Verein statt Manchester, 2011 Manchester statt Paris;
+China 2015 bleibt (Ligaprogramm) im Land.
+
+Speicher: Weltpool neues Spiel 1975 +6,8 % Spieler; Spielstand roh nach 45 Saisons 27,3 MB statt 25,8 MB (+6 %).
