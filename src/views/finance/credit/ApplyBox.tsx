@@ -15,9 +15,9 @@ import { RepayPlan } from './RepayPlan';
 
 const pct = (r: number) => `${(r * 100).toFixed(2).replace('.', ',')} %`;
 const KIND_UI: Partial<Record<LoanKind, { name: string; icon: IconName; tag: string; note: string }>> = {
-  liquidity: { name: 'Liquidität', icon: 'finances', tag: 'kurz · ohne Sicherheit', note: 'Betriebsmittel für Engpässe: etwas teurer, aber günstiger als die Überziehung des Kontos.' },
-  transfer: { name: 'Transfers', icon: 'transfers', tag: 'ins Transferbudget', note: 'Geld für Ablösen: Der Betrag kommt ins Transferbudget. Die Bank prüft, ob die Raten zum Umsatz passen.' },
-  infra: { name: 'Investition', icon: 'facilities', tag: 'lang · günstig', note: 'Für Stadion, Gelände und Akademie: Der Betrag erweitert das Infrastruktur-Budget.' },
+  liquidity: { name: 'Liquidität', icon: 'finances', tag: 'kurz', note: 'Betriebsmittel für Engpässe: etwas teurer, aber günstiger als die Überziehung des Kontos.' },
+  transfer: { name: 'Transfers', icon: 'transfers', tag: 'Transferbudget', note: 'Geld für Ablösen: Der Betrag kommt ins Transferbudget. Die Bank prüft, ob die Raten zum Umsatz passen.' },
+  infra: { name: 'Investition', icon: 'facilities', tag: 'günstig', note: 'Für Stadion, Gelände und Akademie: Der Betrag erweitert das Infrastruktur-Budget.' },
 };
 const QUICK = [25, 50, 75, 100];
 
@@ -50,7 +50,7 @@ export function ApplyBox({ g, onChange }: { g: Game; onChange: () => void }) {
                 onClick={() => { setKind(k); reset(); }}>
                 <Icon name={u?.icon ?? 'finances'} size={22} />
                 <span className="kra-kind-n">{u?.name ?? KIND_INFO[k].label}</span>
-                <span className="kra-kind-t">{t[0]}–{t[t.length - 1]} Jahre · {u?.tag}</span>
+                <span className="kra-kind-t">{t[0]}–{t[t.length - 1]} J. · {u?.tag}</span>
               </button>
             );
           })}
@@ -91,10 +91,10 @@ export function ApplyBox({ g, onChange }: { g: Game; onChange: () => void }) {
         </div>
 
         <div className="kra-tiles">
-          <div className="kra-tile"><b>{pct(o.annualRate)}</b><span>Zins im Jahr</span></div>
-          <div className="kra-tile"><b>{fmtCompactDM(o.monthly)}</b><span>{o.bullet ? 'Zinsen je Monat' : 'Rate je Monat'}</span></div>
-          <div className="kra-tile neg"><b>{fmtCompactDM(o.interestTotal)}</b><span>Zinskosten gesamt</span></div>
-          <div className="kra-tile"><b>{fmtCompactDM(o.principal + o.interestTotal)}</b><span>Rückzahlung gesamt</span></div>
+          <div className="kra-tile"><b>{pct(o.annualRate)}</b><span>Zins p. a.</span></div>
+          <div className="kra-tile"><b>{fmtCompactDM(o.monthly)}</b><span>{o.bullet ? 'Zinsen/Monat' : 'Rate/Monat'}</span></div>
+          <div className="kra-tile neg"><b>{fmtCompactDM(o.interestTotal)}</b><span>Zinskosten</span></div>
+          <div className="kra-tile"><b>{fmtCompactDM(o.principal + o.interestTotal)}</b><span>Rückzahlung</span></div>
         </div>
         {bullet && !o.bullet && <div className="kra-note">Endfällig gibt die Bank nur bei guter Bonität – gerechnet wird mit Raten.</div>}
 

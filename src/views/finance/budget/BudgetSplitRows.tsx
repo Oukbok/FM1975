@@ -4,7 +4,6 @@
 // gebunden bzw. ausgegeben, Strich = Mindestreserve) | Betrag mit „davon gebunden“.
 // Die Zeilen teilen sich die Höhe der Box, darunter eine Achse mit geraden Schritten.
 // =============================================================================
-import Short from '../../../ui/Short';
 import type { BudgetPlan, BudgetSplit } from '../../../game/budgetPlan';
 import { sumIncome } from '../../../game/budgetForecast';
 import { fmtDM } from '../../../ui/format';
@@ -29,7 +28,7 @@ export function BudgetSplitRows({ p, s, ist }: { p: BudgetPlan; s: BudgetSplit; 
             : bound[c.key] > 0 ? `${c.key === 'wages' || c.key === 'youth' || c.key === 'other' ? 'gebunden' : 'ausgegeben'} ${fmtDM(bound[c.key])}` : 'noch frei';
           return (
             <div key={c.key} className="bsr-row">
-              <span className="bsr-name"><Short s={c.short} title={c.label}>{c.label}</Short></span>
+              <span className="bsr-name" title={c.label}>{c.short}</span>
               <span className="bsr-track">
                 {axis.ticks.slice(1, -1).map((t) => <i key={t} className="bsr-grid" style={{ left: pct(t) }} />)}
                 <span className={`bsr-bar bud-c-${c.key} ${low ? 'low' : ''}`} style={{ width: pct(val) }} />
@@ -54,7 +53,7 @@ export function BudgetSplitRows({ p, s, ist }: { p: BudgetPlan; s: BudgetSplit; 
         <span />
       </div>
       <div className="bsr-foot">
-        <span className="bsr-key"><i className="bud-c-wages" />Budget<i className="bsr-key-hatch" />gebunden/ausgegeben<i className="bsr-key-min" />Mindestreserve</span>
+        <span className="bsr-key"><i className="bud-c-wages" />Budget<i className="bsr-key-hatch" />gebunden<i className="bsr-key-min" />Mindestreserve</span>
         <span className="bsr-avail">Verfügbar: <b>{fmtDM(avail)}</b></span>
       </div>
     </div>
