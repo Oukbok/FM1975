@@ -169,8 +169,10 @@ export const STAR_POSITIONS: [Position, number][] = [
 
 /**
  * Starspieler je Geburtsjahrgang (Wunsch Pascal 11/2026: ~10 bekannte Gesichter je Jahrgang).
- * Zufällige füllen die Lücke der Liste bis `STARS_TARGET` auf; dazu je Jahrgang `STAR_EXTRA`
- * unbekannte Überraschungen (vorher 20–25 zufällige je Jahrgang).
+ * Zusammen mit der Liste entstehen `STARS_TARGET` + `STAR_EXTRA` (13–14) je Geburtsjahrgang: Lücken
+ * der Liste füllen zufällige auf, dazu unbekannte Überraschungen. Bei der eingebauten Liste
+ * (meist 10–12 je Jahrgang) sind das wie bisher 2–3 Überraschungen; stehen mehr Stars eines
+ * Jahrgangs in der Liste (eigene im Editor), entstehen entsprechend weniger (game/starGen.ts `genCount`).
  */
 export const STARS_TARGET = 10;
-export const STAR_EXTRA: [number, number] = [2, 3];
+export const STAR_EXTRA: [number, number] = [3, 4];
