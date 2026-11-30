@@ -19,7 +19,7 @@
 import { makeMessage, pushMessage } from '../engine/messages';
 import { personaOf } from '../engine/persona';
 import {
-  deriveRole, type PlayerRole, roleAt, roleNeed, roleDemand, type RoleDemand, roleIdx, type RoleKey, roleLabel, type RolePerf,
+  deriveRole, isRolePromise, type PlayerRole, roleAt, roleNeed, roleDemand, type RoleDemand, roleIdx, type RoleKey, roleLabel, type RolePerf,
   roleSatTarget, roleShare, roleVerdict, ROLE_MIN_GAMES, squadSpot,
 } from '../engine/squadRoles';
 import type { Club, Player, Position } from '../types';
@@ -239,7 +239,7 @@ export function roleSatOf(g: Game, p: Player, club = g.clubs[g.managedClubId]) {
   const share = roleShare(r.c);
   const t = roleSatTarget({
     role: r.r, share, rating: p.seasonStats.ratedMatches ? p.seasonStats.averageRating : 0, rated: p.seasonStats.ratedMatches,
-    base, promised: r.src !== 'auto', pe: { ehrgeiz: pe.ehrgeiz, loyalitaet: pe.loyalitaet }, age: p.age, year: roleYear(g), gk: p.naturalPosition === 'TW',
+    base, promised: isRolePromise(r.src), pe: { ehrgeiz: pe.ehrgeiz, loyalitaet: pe.loyalitaet }, age: p.age, year: roleYear(g), gk: p.naturalPosition === 'TW',
   });
   return { ...t, share, base };
 }
@@ -272,7 +272,7 @@ function weeklyRoles(g: Game, club: Club, squad: Player[], today: string): void 
 function midSeasonReminders(g: Game, squad: Player[], today: string): void {
   for (const p of squad) {
     const r = p.role!;
-    if (r.src === 'auto' || r.mid === g.season) continue;
+    if (!isRolePromise(r.src) || r.mid === g.season) continue;
     const s = roleShare(r.c);
     const need = roleNeed(r.r, roleYear(g), p.naturalPosition === 'TW');
     if (s.avail < 8 || s.minShare >= need * 0.8) continue;
@@ -296,9 +296,9 @@ function settleRoles(g: Game, club: Club, squad: Player[], today: string): void 
     if (r.h?.some((x) => x[0] === yr)) continue;
     const s = roleShare(r.c);
     const v = roleVerdict(r.r, s, yr, p.naturalPosition === 'TW');
-    (r.h ??= []).push([yr, roleIdx(r.r), Math.round(s.minShare * 100), Math.round(s.startShare * 100), r.sat, v === 'excused' ? 0 : v === 'kept' ? 1 : r.src === 'auto' ? 3 : 2]);
+    (r.h ??= []).push([yr, roleIdx(r.r), Math.round(s.minShare * 100), Math.round(s.startShare * 100), r.sat, v === 'excused' ? 0 : v === 'kept' ? 1 : isRolePromise(r.src) ? 2 : 3]);
     if (r.h.length > 8) r.h.splice(0, r.h.length - 8);
-    if (r.src === 'auto' || v === 'excused') continue;
+    if (!isRolePromise(r.src) || v === 'excused') continue;
     if (v === 'kept') {
       g.promiseTrust = clamp((g.promiseTrust ?? 70) + 2, 0, 100);
       r.sat = clamp(r.sat + 5, 0, 100);
@@ -320,7 +320,7 @@ function settleRoles(g: Game, club: Club, squad: Player[], today: string): void 
       bodyText: `${p.fullName}: „Ich sollte ${roleLabel(r.r)} sein. Gespielt habe ich ${pct(s.minShare)} der Minuten, die möglich waren.“\n\nSeine Zufriedenheit und Moral sinken${out ? ', er will den Verein verlassen' : ''}. Deine Glaubwürdigkeit sinkt auf ${g.promiseTrust}. Die Rolle bleibt für die neue Saison vereinbart – oder du sprichst mit ihm darüber.`,
     }));
   }
-  if (broken >= 2) for (const p of squad) if (p.role && p.role.src !== 'auto') p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) - 2, 0, 100);
+  if (broken >= 2) for (const p of squad) if (p.role && isRolePromise(p.role.src)) p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) - 2, 0, 100);
 }
 
 // -----------------------------------------------------------------------------
@@ -361,7 +361,7 @@ export function roleStep(r: RoleKey, dir: 1 | -1, age: number): RoleKey {
  */
 export function rolePromiseStatus(g: Game, p: Player): SPStatus | null {
   const r = p.role;
-  if (!r || r.src === 'auto') return null;
+  if (!r || !isRolePromise(r.src)) return null;
   const last = r.h?.[r.h.length - 1];
   const s = roleShare(r.c);
   const need = roleNeed(r.r, roleYear(g), p.naturalPosition === 'TW');

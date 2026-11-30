@@ -120,6 +120,7 @@
 .ptk-hint { flex: 0 0 auto; font-size: 14px; color: var(--text-3); }
 .ptk-hint.dim { color: var(--text-4); }
 .ptk-ruled { flex: 0 0 40px; border-bottom: 1px solid var(--border-soft); }
+.ptk-topic.ptk-back .ptk-say { color: var(--text-3); font-size: 15px; }
 .ptk-note { margin-top: 10px; font-size: 15px; line-height: 1.45; color: var(--text-3); min-height: 22px; }
 
 .ptk-answer { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-top: 22px; display: flex; flex-direction: column; gap: 16px; }

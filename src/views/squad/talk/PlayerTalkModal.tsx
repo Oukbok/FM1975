@@ -11,6 +11,8 @@ import type { TalkKind } from '../../../engine/dressingRoom';
 import { roomOf, squadOf, talkState, talkWeek } from '../../../game/dressingRoomGame';
 import { holdTalk, talkBlock, talkTopics, TalkOutcome } from '../../../game/playerTalk';
 import { holdRoleTalk, isRoleTalk, roleTopics, type RoleTalkKind } from '../../../game/roleTalk';
+import { holdRoleChange } from '../../../game/roleChange';
+import { RoleChangePicker, roleChoiceNote, roleChoiceSay, type RoleChoice } from './RoleChangePicker';
 import { Game } from '../../../game/state';
 import { InfoTip, openWiki } from '../../../ui/InfoTip';
 import { MoraleAnim, TalkLeft } from './TalkLeft';
@@ -26,6 +28,8 @@ export function PlayerTalkModal({ g, pid, onClose, onChange }: { g: Game; pid: s
   const [out, setOut] = useState<TalkOutcome | null>(null);
   const [anim, setAnim] = useState<MoraleAnim | undefined>();
   const [said, setSaid] = useState('');
+  // „Rolle verändern“: Rolle → Begründung (RoleChangePicker).
+  const [rc, setRc] = useState<RoleChoice>({});
   const p = g.players[cur];
 
   useEffect(() => {
@@ -38,7 +42,7 @@ export function PlayerTalkModal({ g, pid, onClose, onChange }: { g: Game; pid: s
   const go = (d: number) => {
     const i = ids.indexOf(cur);
     const next = ids[(i + d + ids.length) % ids.length];
-    if (next) { setCur(next); setTopic(null); setOut(null); setAnim(undefined); }
+    if (next) { setCur(next); setTopic(null); setOut(null); setAnim(undefined); setRc({}); }
   };
   // Themen zur Rolle im Kader (game/roleTalk.ts) zuerst, insgesamt so viele, wie Zeilen da sind.
   const roleTs = out ? [] : roleTopics(g, cur);
@@ -47,10 +51,12 @@ export function PlayerTalkModal({ g, pid, onClose, onChange }: { g: Game; pid: s
   const wk = talkWeek(g);
   const ts = talkState(g, cur);
   const pledge = roomOf(club).pledges?.find((x) => x.pid === cur);
+  const changing = topic === 'rolle_neu';
+  const ready = changing ? !!rc.to && !!rc.reason : !!topic;
   const say = () => {
-    if (!topic) return;
-    setSaid(topics.find((t) => t.kind === topic)?.say ?? '');
-    const r = isRoleTalk(topic) ? holdRoleTalk(g, cur, topic) : holdTalk(g, cur, topic);
+    if (!topic || !ready) return;
+    setSaid(changing ? roleChoiceSay(g, cur, rc) : topics.find((t) => t.kind === topic)?.say ?? '');
+    const r = changing ? holdRoleChange(g, cur, rc.to!, rc.reason!) : isRoleTalk(topic) ? holdRoleTalk(g, cur, topic) : holdTalk(g, cur, topic);
     setOut(r);
     if (r.ok) setAnim({ from: r.before, to: r.after, key: Date.now() });
     onChange?.();
@@ -76,20 +82,20 @@ export function PlayerTalkModal({ g, pid, onClose, onChange }: { g: Game; pid: s
           <h2 className="ptk-title">Spielergespräch</h2>
 
           {!out?.ok ? <>
-            <p className="ptk-lead">Wähle das Thema für das Gespräch mit {p.firstName || p.lastName}!</p>
-            <div className="ptk-topics">
+            <p className="ptk-lead">{changing ? (rc.to ? 'Wie begründest du die neue Rolle?' : `Welche Rolle soll ${p.firstName || p.lastName} künftig haben?`) : `Wähle das Thema für das Gespräch mit ${p.firstName || p.lastName}!`}</p>
+            {changing ? <RoleChangePicker g={g} pid={cur} choice={rc} onChoice={setRc} onBack={() => { setTopic(null); setRc({}); }} disabled={!!block} lines={RULED_LINES} /> : <div className="ptk-topics">
               <div className="ptk-topics-h"><span>Gesprächsthema</span><span>Einschätzung</span></div>
               {topics.map((t) => (
                 <button key={t.kind} className={`ptk-topic${topic === t.kind ? ' on' : ''}`} disabled={!!block}
-                  onClick={() => setTopic(t.kind)} aria-pressed={topic === t.kind}>
+                  onClick={() => { setTopic(t.kind); setRc({}); }} aria-pressed={topic === t.kind}>
                   <span className="ptk-say">{t.say}</span>
                   <span className={`ptk-hint${t.needed ? '' : ' dim'}`}>{t.hint}</span>
                 </button>
               ))}
               {Array.from({ length: Math.max(0, RULED_LINES - topics.length) }, (_, i) => <div key={i} className="ptk-ruled" />)}
-            </div>
+            </div>}
             <div className="ptk-note">
-              {block ?? (chosen ? chosen.info : 'Die Einschätzung stammt von deinem Trainerteam – sicher ist nichts.')}
+              {block ?? (changing ? roleChoiceNote(g, cur, rc) : chosen ? chosen.info : 'Die Einschätzung stammt von deinem Trainerteam – sicher ist nichts.')}
               {!block && ts.count > 0 && <> Ihr habt in den letzten 60 Tagen {ts.count === 1 ? 'einmal' : `${ts.count}-mal`} gesprochen – Wirkung {Math.round(ts.wear * 100)} %.</>}
               {!block && pledge && <> Einsatz zugesagt bis {pledge.until.split('-').reverse().join('.')}.</>}
             </div>
@@ -103,7 +109,7 @@ export function PlayerTalkModal({ g, pid, onClose, onChange }: { g: Game; pid: s
           </div>
           <div className="ptk-actions">
             {!out?.ok ? <>
-              <button className="ptk-act main" disabled={!topic || !!block} onClick={say}><span className="ptk-act-ico"><Glyph name="check" size={16} /></span>Dem Spieler das sagen</button>
+              <button className="ptk-act main" disabled={!ready || !!block} onClick={say}><span className="ptk-act-ico"><Glyph name="check" size={16} /></span>Dem Spieler das sagen</button>
               <button className="ptk-act" onClick={onClose}><span className="ptk-act-ico"><Glyph name="cross" size={14} /></span>Abbrechen</button>
             </> : <>
               <button className="ptk-act main" onClick={() => go(1)}><span className="ptk-act-ico"><Glyph name="next" size={16} /></span>Nächster Spieler</button>
