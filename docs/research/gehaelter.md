@@ -87,7 +87,76 @@ viele Leistungsklauseln (Yamal 2026: ≈ 10 Mio. € mögliche Boni auf ≈ 16 M
 
 ## 3. Messung
 
-MESSUNG
+Läufe ohne UI (`FIN=1 WAGES=1 node scripts/sim.mjs …`, Seed wie Standard, Autopilot), „vorher“ = `main` 8bf9331,
+„nachher“ = dieser Stand. Jahresgehälter in Mio. (DM bis 2001, € ab 2002); Liga = 1. Liga der Spielerliga, Welt =
+alle Spieler mit Verein (Weltspieler mit Marktgehalt × Vereinsniveau). Quote = Personalquote (Median der Liga).
+Minus = Vereine der 1. Liga mit negativem Kontostand (tiefster Stand in % des Umsatzes).
+
+**Spiel ab 1975, 52 Saisons** (Ziel = Kurve aus Abschnitt 1, Welt Top 10):
+
+| Jahr | Ziel Top 10 | Welt Top 10 vorher → nachher | Liga Top 1 | Liga Top 10 | Liga Median | Quote | Minus |
+|---|---|---|---|---|---|---|---|
+| 1975 | ≈ 0,3 | 0,22 → 0,23 | 0,33 → 0,34 | 0,22 → 0,23 | 0,07 → 0,07 | – | 0 → 0 |
+| 1980 | ≈ 0,5 | 0,42 → 0,48 | 0,44 → 0,50 | 0,39 → 0,44 | 0,12 → 0,12 | 73 → 70 % | 0 → 0 |
+| 1985 | ≈ 1,0 | 0,70 → 0,94 | 0,73 → 1,07 | 0,65 → 0,81 | 0,16 → 0,14 | 71 → 64 % | 1 → 0 |
+| 1990 | ≈ 2,0 | 1,47 → 1,69 | 1,77 → 2,80 | 1,07 → 1,39 | 0,25 → 0,25 | 65 → 63 % | 0 → 0 |
+| 1995 | ≈ 3,5 | 2,97 → 3,50 | 3,46 → 4,52 | 2,77 → 3,28 | 0,62 → 0,62 | 66 → 62 % | 0 → 0 |
+| 2000 (DM) | ≈ 10–12 | 6,79 → 8,89 | 6,89 → 10,11 | 5,63 → 7,38 | 1,22 → 1,32 | 65 → 61 % | 0 → 0 |
+| 2005 (€) | ≈ 9 | 6,56 → 7,99 | 7,04 → 9,22 | 5,97 → 6,46 | 1,06 → 1,00 | 63 → 61 % | 0 → 0 |
+| 2010 | ≈ 14 | 9,54 → 12,45 | 11,16 → 12,37 | 8,27 → 9,27 | 1,39 → 1,53 | 59 → 59 % | 0 → 0 |
+| 2015 | ≈ 20 | 15,26 → 19,63 | 17,35 → 16,94 | 13,11 → 13,68 | 2,11 → 2,27 | 63 → 58 % | 0 → 1 |
+| 2020 | ≈ 27 | 21,92 → 22,85 | 25,69 → 24,94 | 18,94 → 20,52 | 3,10 → 3,29 | 67 → 57 % | 0 → 2 |
+| 2022 | ≈ 29 | 27,45 → 26,87 | 24,19 → 29,41 | 20,14 → 20,52 | 2,91 → 3,19 | 73 → 80 % | 0 → 2 |
+| 2026 | ≈ 28–30 | 36,02 → 37,74 | 32,61 → 39,72 | 28,54 → 30,46 | 4,07 → 4,69 | 63 → 63 % | 0 → 3 |
+
+Dieser Lauf noch mit dem ersten Handgeld-Stand (ablösefrei ½–1 Jahresgehalt, ohne Deckel): ab 2015 einzelne Vereine
+im Minus (bis 5 Vereine, tiefstes −20 % des Umsatzes 2027; vorher bis 3/−15 %). Danach Handgeld ablösefrei auf
+¼–¾ Jahresgehalt gesenkt und für knappe KI-Vereine gedeckelt; Kontrolle siehe Start 2014.
+
+**Neues Spiel 2026, 5 Saisons** (Startgehälter + KI-Haushalt; nachher mit Kurve/Deckel 1,4, vor dem Handgeld-Deckel):
+
+| Jahr | Liga Top 1 | Liga Top 10 | Liga Median | Welt Top 10 | Welt Top 50 | Minus |
+|---|---|---|---|---|---|---|
+| 2026 (Start) | 30,3 → 31,4 | 16,7 → 17,6 | 3,1 → 3,1 | 25,0 → 25,5 | 17,9 → 18,2 | 0 → 0 |
+| 2027 | 31,5 → 32,7 | 19,4 → 20,0 | 3,3 → 3,0 | 26,2 → 26,7 | 18,8 → 19,0 | 0 → 0 |
+| 2028 | 39,2 → 38,3 | 27,6 → 28,6 | 5,0 → 5,0 | 31,3 → 31,3 | 23,1 → 23,6 | 0 → 0 |
+| 2029 | 40,1 → 42,0 | 29,3 → 29,4 | 5,0 → 4,9 | 39,4 → 39,2 | 27,0 → 28,3 | 1 → 1 |
+| 2030 | 41,3 → 52,2 | 30,9 → 31,3 | 5,3 → 5,4 | 39,3 → 42,1 | 30,1 → 31,1 | 1 → 1 |
+
+**Spiel ab 2014, 13 Saisons** (Endstand mit Handgeld-Deckel):
+
+| Jahr | Liga Top 1 | Liga Top 10 | Liga Median | Welt Top 10 | Quote | Minus (tiefstes) |
+|---|---|---|---|---|---|---|
+| 2014 | 10,02 → 13,00 | 6,55 → 7,50 | 1,31 → 1,24 | 8,68 → 10,73 | 0 → 0 % | 0 (0 %) → 0 (0 %) |
+| 2016 | 14,63 → 16,22 | 12,01 → 12,93 | 2,49 → 2,44 | 12,35 → 14,08 | 41 → 39 % | 0 (0 %) → 0 (0 %) |
+| 2018 | 19,04 → 26,60 | 16,62 → 17,21 | 3,51 → 3,26 | 17,74 → 17,52 | 63 → 65 % | 0 (0 %) → 0 (0 %) |
+| 2020 | 28,33 → 32,37 | 19,52 → 23,68 | 4,18 → 3,57 | 20,78 → 23,85 | 70 → 66 % | 2 (-11 %) → 1 (-3 %) |
+| 2022 | 27,39 → 34,50 | 22,17 → 21,98 | 3,72 → 3,30 | 25,58 → 26,10 | 81 → 79 % | 0 (0 %) → 0 (0 %) |
+| 2024 | 32,45 → 45,30 | 28,75 → 29,30 | 5,04 → 4,38 | 31,82 → 30,00 | 65 → 63 % | 1 (-5 %) → 0 (0 %) |
+| 2025 | 33,84 → 51,76 | 29,51 → 31,26 | 5,64 → 4,91 | 34,96 → 33,29 | 65 → 63 % | 1 (-12 %) → 1 (-5 %) |
+| 2026 | 41,06 → 49,11 | 32,48 → 32,72 | 4,99 → 4,93 | 38,23 → 38,87 | 60 → 63 % | 0 (0 %) → 0 (0 %) |
+| 2027 | 46,23 → 47,31 | 34,62 → 32,92 | 5,73 → 5,65 | 38,30 → 38,81 | 60 → 60 % | 0 (0 %) → 0 (0 %) |
+
+Über alle 14 Saisons: höchstens 5 → 1 Vereine im Minus, tiefster Stand -20 → -5 % des Umsatzes – keine Pleitewelle.
+
+Ergebnis:
+- **Kurve**: Die Spitze liegt jetzt in jeder Epoche nahe an der Recherche – 1985 Welt Top 10 0,94 Mio. DM (Ziel ≈ 1),
+  1995 3,5 Mio. DM, 2010 12,5 Mio. €, 2015 19,6 Mio. € (vorher 15,3). 2000 bleibt mit 8,9 Mio. DM etwas unter dem Ziel,
+  2020 mit 22,9 Mio. € ebenfalls. Breite (Median) und Personalquote praktisch unverändert.
+- **2026**: Im langen Spiel verdienen die Top 10 der Welt ≈ 38 Mio. €, der Bestverdiener der Liga ≈ 40 Mio. € – deutlich
+  über 23 Mio. €. Im neuen Spiel 2026 liegen sie zum Start bei ≈ 25,5 Mio. € (Top 1 der Liga 31 Mio. €) – das
+  entspricht der Wirklichkeit 2025/26 (Top 10 ≈ 23,5–25,6 Mio. €, Top 1 ≈ 32 Mio. €).
+- **Spielerliga über der echten Bundesliga**: Liga Top 10 im langen Spiel 2026 ≈ 30 Mio. € (echte Bundesliga ≈ 15–17),
+  Top 1 ≈ 40 Mio. € – große Vereine zahlen Stars bis 1,4 × Markt, solange der Umsatz reicht.
+
+## 4. Befunde außerhalb des Gehaltsmodells (offen)
+
+- **Sprung nach dem Start**: Im neuen Spiel 2026 steigt Welt Top 10 in drei Jahren von 25 auf 39–42 Mio. € – auch
+  vorher (25 → 39). Ursache: Die Weltspieler starten mit Stärke höchstens 88 (Startdaten), im langen Spiel stehen die
+  Besten bei 89–92 (Maßstab Weltspitze); dazu das bekannte zu hohe Umsatzniveau bei spätem Start (wages.md §4).
+  Gehört zu Weltpool/Startdaten bzw. Finanzniveau, hier nicht geändert.
+- Pascals Wunsch „2026 deutlich über 23 Mio.“ trifft im langen Spiel zu; im neuen Spiel 2026 liegt der Top-10-Schnitt
+  zum Start bei ≈ 25 Mio. € (wie in der Wirklichkeit), höher nur über stärkere Startdaten der Weltstars.
 
 ## Quellen
 

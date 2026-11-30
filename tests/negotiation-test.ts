@@ -161,7 +161,7 @@ const pickTarget = (g: Game, n = 2) => {
   // Wechselwunsch: unbedingt < Durchschnitt < muss überzeugt werden (jeweils deutlich).
   const fx = (sc: number) => (1 - moveMotivation(sc, 50).cut) * (1 + interestBoost(sc));
   ok(fx(75) < fx(55) * 0.82 && fx(55) < fx(40) * 0.82 && fx(40) < fx(28), `Wechselwunsch: unbedingt ${fx(75).toFixed(2)} < offen ${fx(55).toFixed(2)} < zögerlich ${fx(40).toFixed(2)} < will nicht ${fx(28).toFixed(2)}`);
-  ok(signingWeeks(2010, 'free', 50) > 3 * signingWeeks(2010, 'transfer', 50) && signingWeeks(1980, 'transfer', 50) >= 4, 'Handgeld je Epoche: ablösefrei nach Bosman ein Vielfaches');
+  ok(signingWeeks(2010, 'free', 50) > 2 * signingWeeks(2010, 'transfer', 50) && signingWeeks(1980, 'transfer', 50) >= 4, 'Handgeld je Epoche: ablösefrei nach Bosman ein Vielfaches');
   ok(playerValue(a3.counter!, d, ctx) >= d.reservation * (1 + interestBoost(st.interest) + 0.2) * 1.0, 'Gesperrtes Gegenangebot erreicht seine Schwelle');
   const r2 = transferPlayerOffer(g, t.id, t.pAsk!);
   ok(r2.ok && (t.phase as string) === 'done' && target.clubId === g.managedClubId && Math.abs(target.contract.weeklyWage - t.terms!.wage) < 0.01, 'Gegenangebot übernommen → Wechsel vollzogen, Gehalt wie vereinbart');
