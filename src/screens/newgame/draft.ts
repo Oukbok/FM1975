@@ -2,8 +2,7 @@
 // Neues Spiel – gemeinsamer Zustand des Assistenten, Beschriftungen, Angebote
 // =============================================================================
 import { Difficulty, ManagerBackground, ManagerProfile, ManagerStyle, NewGameOptions } from '../../types';
-import type { HistoryMode } from '../../game/historicSteer';
-import type { LeagueRepMode } from '../../game/leagueRepGame';
+import { realismOptions, type Realism, type RealismScope } from '../../game/realism';
 import type { CSSProperties } from 'react';
 import { LEAGUES, LeagueKey, ClubPreview, leaguePreview, leaguesFor } from './clubPreview';
 
@@ -24,38 +23,15 @@ export const DIFF_DE: [Difficulty, string, string][] = [
 
 export type StartMode = 'manager' | 'career' | 'young';
 
-/** Historische Entwicklung (Wunsch Pascal: zwei getrennte Fragen im Assistenten, StepWorld):
- *  Vereine → `historyMode` (game/historicSteer.ts), Ligen → `leagueRepMode` (game/leagueRepGame.ts). */
-export type HistoricLevel = 'free' | 'historic' | 'strict';
-export const HISTORIC_LEVELS: { id: HistoricLevel; label: string; history: HistoryMode; desc: string }[] = [
-  {
-    id: 'free', label: 'Frei', history: 'off',
-    desc: 'Kein Eingriff von außen: Vereine wachsen nur mit Erfolg, Geld und Glück. Auch Braunschweig kann eine Ära prägen.',
-  },
-  {
-    id: 'historic', label: 'Historisch', history: 'medium',
-    desc: 'Vereine werden zur echten Geschichte gezogen, Überraschungen bleiben häufig: Die Großklubs der Zeit haben einen spürbaren Vorteil.',
-  },
-  {
-    id: 'strict', label: 'Streng historisch', history: 'strong',
-    desc: 'Die echten Großklubs landen meist oben: Mönchengladbach und Hamburg Blau in den 70ern, München Rot ab 2012 erdrückend, im Ausland Liverpool Rot, später Madrid Weiß und Barcelona.',
-  },
-];
-export const LEAGUE_LEVELS: { id: LeagueRepMode; label: string; desc: string }[] = [
-  { id: 'free', label: 'Frei', desc: 'Ligen steigen und fallen nur mit ihren Europapokal-Ergebnissen – 2027 können ganz andere Länder zu den Top 5 gehören.' },
-  { id: 'historic', label: 'Historisch', desc: 'Ligen werden zu ihrem echten Ruf der Zeit gezogen: Italien wird in den 90ern stark. Liegt eine Liga darüber, verliert sie jede Saison mindestens ein Viertel des Vorsprungs.' },
-];
-
 /** Gemeinsamer Zustand aller Schritte. */
 export interface NewGameDraft {
   datasetId: string;
   difficulty: Difficulty;
   injuries: boolean;
-  /** Historische Entwicklung der Vereine (HISTORIC_LEVELS), Standard historisch. */
-  historic: HistoricLevel;
-  /** Historische Entwicklung der Ligen (LEAGUE_LEVELS), Standard historisch. */
-  historicLeagues: LeagueRepMode;
-  speedMs: number;
+  /** Realismus (game/realism.ts), Standard „Lebendige Geschichte“. */
+  realism: Realism;
+  /** Was der Geschichte folgt: nur Ligen oder Ligen und Vereine (Standard). */
+  realismScope: RealismScope;
   briefingAuto: boolean;
   briefingIntro: boolean;
   /** Starspieler (game/legendsGame.ts), Standard an. */
@@ -180,16 +156,13 @@ export function managerProfile(d: NewGameDraft): ManagerProfile {
   };
 }
 
-/** Beide Felder der Spieloptionen aus der einen Frage „Historische Entwicklung“. */
-export function historicOptions(level: HistoricLevel, leagues: LeagueRepMode = 'historic'): Pick<NewGameOptions, 'historyMode' | 'leagueRepMode'> {
-  const l = HISTORIC_LEVELS.find((x) => x.id === level) ?? HISTORIC_LEVELS[1];
-  return { historyMode: l.history, leagueRepMode: leagues };
-}
+/** Spieltempo eines neuen Spiels (Wunsch Pascal: nicht im Assistenten wählbar, im Spiel unter Einstellungen). */
+export const NEW_GAME_SPEED_MS = 800;
 
 export function gameOptions(d: NewGameDraft): NewGameOptions {
   return {
     managedClubId: d.clubId, manager: managerProfile(d), difficulty: d.difficulty, realisticSquads: true,
-    injuriesEnabled: d.injuries, speedMs: d.speedMs, datasetId: d.datasetId, ...historicOptions(d.historic, d.historicLeagues), legends: d.legends,
+    injuriesEnabled: d.injuries, speedMs: NEW_GAME_SPEED_MS, datasetId: d.datasetId, ...realismOptions(d.realism, d.realismScope), legends: d.legends,
     ...(d.privateLife ? {} : { privateLife: false }),
     ...(d.startYear !== 1975 ? { startYear: d.startYear } : {}),
     ...(d.country !== 'ger' ? { country: d.country } : {}),

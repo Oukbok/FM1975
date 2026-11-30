@@ -164,7 +164,7 @@ Je mehr Personen eine Gruppe hat, desto seltener sehen zwei Spieler gleich aus (
 ## 8. Menü, Neues Spiel, Saisonwechsel (C)
 | Datei | Motiv | Größe | Einsatz |
 |---|---|---|---|
-| `newgame/schritt-<n>.webp` | Stimmungsbild je Assistenten-Schritt (Vertrag unterschreiben, Landkarte, Stadioneingang, Willkommensschild) | 1920×1080 | Neues-Spiel-Assistent |
+| `newgame/schritt-<n>.webp` | **entfällt** – ersetzt durch die Bild-Slots des neuen Spielstarts (Abschnitt „Neuer Spielstart“ unten) | – | – |
 | `intro/saison-<jahr>.webp` | Zeitgeist-Collage je Jahrzehnt (Fernseher, Zeitung, Fankultur) | 1920×1080 | Saison-Auftakt-Animation |
 | `press/zeitung-<epoche>.webp` | **entfällt** – ersetzt durch `dossier/newspaper.webp` (später ggf. Fassungen je Epoche im selben Format 1838×856) | – | Presse |
 
@@ -246,3 +246,27 @@ Die Seiten kommen ohne Bilder aus (Karte gezeichnet). Wünsche für später:
 |---|---|---|---|
 | `scouting/<produkt>.webp` (kartei, band, cd, cdpro, lupe, vista, werk) | Träger der Epoche: Karteikasten, Videokassetten-Regal, CD-ROM-Hülle, Bildschirm mit Datenbank/Video/Kennzahlen – ohne echte Marken | 640×360 | Transfers › Scouting › Software & Abos (Produktzeile) |
 | `camps/<land>.webp` (bra, arg, gha, nga, cmr, mar, tur, pol, cro, srb, usa, jpn, kor) | Trainingsplatz einer Fußballschule im Land, Jugendliche von hinten/unscharf | 960×540 | Jugend › Jugendcamps (Standort) |
+
+## Neuer Spielstart (Wunsch Pascal 11/2026, B) – Platzhalter gezeichnet, Bilder generiert Pascal
+Ordner `images/newgame/`, Register `src/data/newgameImages.ts` (Datei ablegen → Namen in `AVAILABLE` eintragen; bis dahin
+zeichnet der Assistent einen Platzhalter). Stil: fotorealistisch, Abendlicht, leicht entsättigt, kühle Schiefer-/Nachtblautöne
+(dunkle Bühne wie der Startbildschirm), **keine Schrift, keine Wappen/Logos, keine erkennbaren echten Personen**.
+Unten im Bild Ruhe lassen (dort steht Text bzw. die Jahreszahl), Motiv eher oben/rechts.
+
+| Datei | Motiv | Größe | Einsatz |
+|---|---|---|---|
+| `newgame/era-1975.webp` | Libero-Zeit: Betonränge, Flutlichtmasten, Holzbanden, Zuschauer in Parkas, Schwarzweiß-Fernsehkamera | 1920×1080 (16:9) | Schritt Epoche, Startjahr 1975–79 |
+| `newgame/era-1980.webp` | Kraft und Kondition, halbleere Kurve im Regen, Aschenbahn | 1920×1080 | 1980–86 |
+| `newgame/era-1987.webp` | Das Fernsehen kommt: Ü-Wagen, erste Werbebanden, Video-Kamerakran | 1920×1080 | 1987–91 |
+| `newgame/era-1992.webp` | Rückpassregel und Meisterliga: Torwart mit dem Ball am Fuß, Flutlicht, Sitzschalen | 1920×1080 | 1992–94 |
+| `newgame/era-1995.webp` | Bosman: Spieler mit Koffer vor dem Stadion, Vertragsmappe, bunte 90er-Trikots | 1920×1080 | 1995–99 |
+| `newgame/era-2000.webp` | Euro und Leistungszentren: Nachwuchsplätze, Jugendinternat, Euro-Münzen auf Taktiktafel | 1920×1080 | 2000–04 |
+| `newgame/era-2005.webp` | Arenen und Heim-WM: neue Arena mit Membrandach, volle Ränge, Fahnenmeer | 1920×1080 | 2005–10 |
+| `newgame/era-2011.webp` | Gegenpressing und Daten: Analyst vor Bildschirmen, Pressing-Grafik auf Tablet | 1920×1080 | 2011–19 |
+| `newgame/era-2020.webp` | Fünf Wechsel, volle Kalender: Bank mit vielen Ersatzspielern, LED-Banden | 1920×1080 | 2020–29 |
+| `newgame/era-2030.webp` | Zukunft: Hightech-Arena, LED-Dach, Drohnenkamera | 1920×1080 | ab 2030 |
+| `newgame/realism-historic.webp` | Alte Chronik/Archivbücher mit Wimpeln, „Geschichte, wie sie war“ | 900×1200 (3:4) | Schritt Realismus, Karte Historisch |
+| `newgame/realism-standard.webp` | Weggabelung/Weiche: Fußball auf einer Landkarte mit mehreren Pfaden | 900×1200 | Karte Lebendige Geschichte |
+| `newgame/realism-free.webp` | Leeres Spielfeld im Morgennebel, frisch gekreidete Linien | 900×1200 | Karte Frei |
+| `newgame/country-<code>.webp` | Stimmungsbild des Landes (Stadion/Stadtsilhouette, keine Wahrzeichen mit Schrift); Code aus `src/data/world/countries.ts`, zuerst `ger`, `eng`, `ita`, `esp`, `fra`, `ned`, `gdr` | 1600×900 (16:9, wird oben als Band 1:3 gezeigt, Motiv mittig) | Schritt Land, Kopf rechts |
+| `newgame/character-office.webp` | Trainerbüro/Kabinengang, dunkel, Platz in der Mitte frei (dort steht das Porträt) | 1200×1600 (3:4) | Schritt Charakter, hinter dem Porträt |

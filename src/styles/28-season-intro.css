@@ -21,6 +21,9 @@
    --------------------------------------------------------------------------- */
 .si-stage {
   position: absolute; inset: 0; overflow: hidden; cursor: pointer; user-select: none;
+  /* Eigener dunkler Grund: .si-root erbt die hellen Papier-Tokens, die Bühne die dunklen (31-dossier.css) –
+     sonst stand weiße Schrift auf hellem Grund (Fehlerbericht Pascal). */
+  background: radial-gradient(ellipse at 50% -20%, color-mix(in srgb, var(--text) 4%, transparent), transparent 55%), linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 45%);
   --si-cy: 38.9%;
   transition: opacity 0.45s ease, transform 0.45s ease, filter 0.45s ease;
 }
@@ -87,18 +90,24 @@
 /* Neunziger: Sportgrafik mit Schräglage */
 .si-motif-stripes .si-year, .si-motif-stripes .si-slash { transform: skewX(-8deg); }
 
-.si-headline-wrap { top: 68.5%; padding: 0 120px; }
-.si-headline { margin: 0; max-width: 2000px; font-family: var(--font-display); font-weight: 500; font-size: 66px; letter-spacing: 3px; text-transform: uppercase; color: var(--text);
+.si-headline-wrap { top: 64%; padding: 0 120px; gap: 6px; }
+.si-headline-kicker { font-family: var(--font-display); font-size: 18px; letter-spacing: 5px; text-transform: uppercase; color: var(--text-3);
+  animation: si-rise 0.6s 1.95s cubic-bezier(.2,.7,.2,1) both; }
+.si-headline { margin: 0; max-width: 2000px; font-family: var(--font-display); font-weight: 500; font-size: 54px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-2);
   animation: si-wipe 0.9s 2.05s cubic-bezier(.3,.7,.2,1) both; }
 
-.si-club { top: 78.5%; flex-direction: row; justify-content: center; gap: 36px; text-align: left; }
+.si-club { top: 79%; padding-top: 22px; margin: 0 auto; max-width: 1500px; border-top: 1px solid var(--border); flex-direction: row; justify-content: center; gap: 36px; text-align: left; }
 .si-crest { display: inline-flex; animation: si-crest 0.8s 3.0s cubic-bezier(.2,.9,.25,1.15) both; filter: drop-shadow(0 10px 24px color-mix(in srgb, var(--bg) 80%, transparent)); }
 .si-club-id { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .si-club-name { font-family: var(--font-display); font-size: 68px; font-weight: 600; letter-spacing: 2px; line-height: 1; text-transform: uppercase; animation: si-rise 0.7s 3.2s cubic-bezier(.2,.7,.2,1) both; }
-.si-chips { display: flex; gap: 12px; flex-wrap: wrap; }
-.si-chip { padding: 7px 20px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--text-2); font-size: 22px; font-weight: 700;
+/* Eckdaten als flache Leiste mit Trennstrichen (Wunsch Pascal: keine Pillen/Kapseln) */
+.si-facts { display: flex; align-items: stretch; gap: 0; }
+.si-fact { display: flex; flex-direction: column; gap: 2px; padding: 2px 26px; border-left: 1px solid var(--border-strong);
   animation: si-rise 0.6s calc(3.45s + var(--k) * 0.16s) cubic-bezier(.2,.7,.2,1) both; }
-.si-chip.goal { border-color: var(--accent); color: var(--accent); }
+.si-fact:first-child { padding-left: 0; border-left: 0; }
+.si-fact small { font-family: var(--font-display); font-size: 16px; letter-spacing: 2.4px; text-transform: uppercase; color: var(--text-3); }
+.si-fact b { font-family: var(--font-display); font-size: 28px; font-weight: 500; letter-spacing: 1px; color: var(--text); white-space: nowrap; }
+.si-fact.goal b { color: var(--accent); }
 
 
 /* ---------------------------------------------------------------------------

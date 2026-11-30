@@ -75,17 +75,24 @@ export function SeasonIntro({ b, club, era, leaving, onSkip }: {
           <span className="si-slash">/{tail}</span>
         </div>
       </div>
-      <div className="si-headline-wrap"><h1 className="si-headline">{b.headline}</h1></div>
+      {/* Schlagzeile der Saison (Fußball allgemein, nicht dein Verein) – eigene Zeile mit Etikett, damit sie
+          nicht wie ein Untertitel des Vereinsnamens wirkt (Fehlerbericht Pascal: „Videozentrale am Main“ über Hamburg). */}
+      <div className="si-headline-wrap">
+        <span className="si-headline-kicker">Schlagzeile der Saison {b.season}</span>
+        <h1 className="si-headline">{b.headline}</h1>
+      </div>
 
       <div className="si-club">
         {club && <span className="si-crest"><ClubCrest club={club} size={136} /></span>}
         <div className="si-club-id">
           <div className="si-club-name">{club?.name ?? ''}</div>
-          <div className="si-chips">
-            {sit && <span className="si-chip" style={{ ['--k' as string]: 0 }}>{sit.league}</span>}
-            {sit && <span className="si-chip goal" style={{ ['--k' as string]: 1 }}>Saisonziel: {sit.goal}</span>}
-            {sit && <span className="si-chip" style={{ ['--k' as string]: 2 }}>Kaderstärke: Rang {sit.rank} von {sit.of}</span>}
-          </div>
+          {sit && (
+            <div className="si-facts">
+              <span className="si-fact" style={{ ['--k' as string]: 0 }}><small>Liga</small><b>{sit.league}</b></span>
+              <span className="si-fact goal" style={{ ['--k' as string]: 1 }}><small>Saisonziel</small><b>{sit.goal}</b></span>
+              <span className="si-fact" style={{ ['--k' as string]: 2 }}><small>Kaderstärke</small><b>Rang {sit.rank} von {sit.of}</b></span>
+            </div>
+          )}
         </div>
       </div>
 

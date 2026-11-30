@@ -1,4 +1,4 @@
-import Icon, { type IconName } from '../components/Icon';
+import Icon from '../components/Icon';
 import { applyDataset, setCrestDate } from '../data/dataset/apply';
 import { activeDatasetIdCached, cachedDataset } from '../data/dataset/storage';
 import { AppSettings } from '../engine/save';
@@ -6,13 +6,14 @@ import { createNewGame } from '../game/newGame';
 import type { Game } from '../game/state';
 import { NewGameOptions } from '../types';
 import { useEffect, useMemo, useState } from 'react';
-import { NewGameDraft, careerOffers, fullName, gameOptions, nameOk } from './newgame/draft';
-import { StepManager } from './newgame/StepManager';
-import { StepMode } from './newgame/StepMode';
-import { StepWorld } from './newgame/StepWorld';
+import { NewGameDraft, NEW_GAME_SPEED_MS, careerOffers, fullName, gameOptions, nameOk } from './newgame/draft';
+import { StepCharacter } from './newgame/StepCharacter';
+import { StepRealism } from './newgame/StepRealism';
+import { StepEpoch } from './newgame/StepEpoch';
+import { StepCountry } from './newgame/StepCountry';
 import { StepClub } from './newgame/StepClub';
 import { StepNation } from './newgame/StepNation';
-import { StepLeagues } from './newgame/StepLeagues';
+import { StepOptions } from './newgame/StepOptions';
 import { StepWelcome } from './newgame/StepWelcome';
 import { leaguePreview, leaguesFor, sortClubs } from './newgame/clubPreview';
 import { playableCountries } from '../game/worldCompose';
@@ -20,35 +21,37 @@ import { seasonLabelOf } from '../data/world/countries';
 import { jobNationFor } from '../game/national/jobNations';
 
 // -----------------------------------------------------------------------------
-// NEUES SPIEL — Assistent in sechs Schritten (Vorbild: große Managerspiele):
-//   1. Manager  2. Spielmodus  3. Spielwelt  4. Verein  (Nationalteam)  5. Ligensystem  6. Willkommen
-// „Nationalteam“ nur mit „Zusätzlich Nationaltrainer“ (Schritte über `StepDef.id`).
-// Im letzten Schritt wird die Spielwelt schon erzeugt (Kader, Vorstand, Fans), damit
-// „Willkommen beim Verein“ echte Werte zeigt; „Karriere starten“ übernimmt genau
-// dieses Spiel (App.tsx `startGame(opts, prebuilt)`).
+// NEUES SPIEL — Spielstart (Wunsch Pascal 11/2026: „Lust auf das Spiel machen“), Schritte:
+//   1. Charakter  2. Realismus  3. Epoche (Startjahr)  4. Land  5. Verein  (Nationalteam)  6. Feinschliff  7. Anpfiff
+// „Nationalteam“ nur mit „Zusätzlich Nationaltrainer“ (Schalter im Schritt Verein). Simulationstiefe gibt es nicht:
+// Die volle Welt kostet je Spieltag nur Millisekunden (Messung docs/research/newgame-start.md).
+// Spieltempo ist nicht wählbar (800 ms, im Spiel unter Einstellungen änderbar).
+// Im letzten Schritt wird die Spielwelt erzeugt; „Karriere starten“ übernimmt genau dieses Spiel.
 // -----------------------------------------------------------------------------
 export type { NewGameDraft } from './newgame/draft';
 
-type StepId = 'manager' | 'mode' | 'world' | 'club' | 'nation' | 'leagues' | 'welcome';
-type StepDef = { id: StepId; label: string; sub: string; icon: IconName; title: string; lead: string; fill?: boolean };
-/** Schritt „Nationalteam“ nur mit „Zusätzlich Nationaltrainer“ (erscheint/verschwindet in der Kopfleiste). */
-function stepsFor(year: number, national: boolean): StepDef[] {
+type StepId = 'character' | 'realism' | 'epoch' | 'country' | 'club' | 'nation' | 'options' | 'welcome';
+type StepDef = { id: StepId; label: string; title: string; lead: string };
+function stepsFor(year: number, national: boolean, career: boolean): StepDef[] {
   const se = seasonLabelOf(year);
   const all: StepDef[] = [
-    { id: 'manager', label: 'Manager', sub: 'Persönliches & Profil', icon: 'squad', title: 'Dein Manager', lead: `Wer übernimmt im Sommer ${year} die Trainerbank? Name, Herkunft und dein Profil als Trainer.` },
-    { id: 'mode', label: 'Spielmodus', sub: 'Modus & Optionen', icon: 'settings', title: 'Spielmodus wählen', lead: 'Wie beginnt deine Karriere – und mit welchen Einstellungen spielst du?' },
-    { id: 'world', label: 'Spielwelt', sub: 'Startjahr & Länder', icon: 'international', title: 'Die Spielwelt', lead: 'Startjahr, Datensatz, alle Länder, deren Ligen mitspielen – und wie historisch sich die Welt entwickelt.', fill: true },
-    { id: 'club', label: 'Verein', sub: 'Land, Liga, Verein', icon: 'dashVerein', title: 'Verein auswählen', lead: 'Bei welchem Verein beginnst du? Du bleibst ihm treu – über alle Jahrzehnte.', fill: true },
-    { id: 'nation', label: 'Nationalteam', sub: 'Nation & Amt', icon: 'international', title: 'Nationalmannschaft wählen', lead: `Welches Land betreust du neben deinem Verein? Rang und Stärke Stand Sommer ${year}.`, fill: true },
-    { id: 'leagues', label: 'Ligensystem', sub: 'Übersicht', icon: 'stats', title: 'Übersicht Ligensystem', lead: `So ist der Fußball ${se} aufgebaut. Klick auf eine Liga, um ihre Vereine zu sehen.`, fill: true },
-    { id: 'welcome', label: 'Start', sub: 'Willkommen', icon: 'newGame', title: 'Dein erster Arbeitstag', lead: `Mannschaft, Vorstand und Fans warten. Alles bereit für die Saison ${se}.` },
+    { id: 'character', label: 'Charakter', title: 'Wer bist du?', lead: 'Name, Herkunft, Gesicht und Werdegang – so kennt dich die Fußballwelt.' },
+    { id: 'realism', label: 'Realismus', title: 'Wie viel Geschichte?', lead: 'Soll die Welt der echten Geschichte folgen – oder schreibst du sie neu?' },
+    { id: 'epoch', label: 'Epoche', title: 'Wann beginnst du?', lead: 'Jede Zeit hat ihre Regeln. Wähle dein Startjahr.' },
+    { id: 'country', label: 'Land', title: 'Wo beginnst du?', lead: `Dein Heimatland bekommt volle Kader. Alle anderen Länder spielen ${se} im Hintergrund mit.` },
+    { id: 'club', label: career ? 'Angebote' : 'Verein', title: career ? 'Deine Angebote' : 'Dein Verein', lead: career ? 'Noch kennt dich keiner. Drei Vereine trauen dir den Job zu.' : 'Bei welchem Verein schreibst du Geschichte?' },
+    { id: 'nation', label: 'Nationalteam', title: 'Deine Nationalmannschaft', lead: `Welches Land betreust du neben deinem Verein? Rang und Stärke Stand Sommer ${year}.` },
+    { id: 'options', label: 'Feinschliff', title: 'Letzte Einstellungen', lead: 'Schwierigkeit und Spielsysteme – alles Weitere später im Spiel.' },
+    { id: 'welcome', label: 'Anpfiff', title: 'Dein erster Arbeitstag', lead: `Mannschaft, Vorstand und Fans warten. Alles bereit für die Saison ${se}.` },
   ];
   return national ? all : all.filter((s) => s.id !== 'nation');
 }
 
-/** Stärkster Verein der 1. Liga eines Landes im Startjahr. */
 const firstLeague = (cc = 'ger', year = 1975) => leaguesFor(cc, year)[0]?.key ?? 'tier1';
 const topClub = (cc = 'ger', year = 1975) => sortClubs(leaguePreview(firstLeague(cc, year), cc, year), 'reputation')[0]?.id ?? '';
+
+/** Spieltempo für Oberflächentests (`window.__FM_NEWGAME_SPEED__`), sonst fest 800 ms. */
+const startSpeed = () => Number((window as unknown as { __FM_NEWGAME_SPEED__?: number }).__FM_NEWGAME_SPEED__) || NEW_GAME_SPEED_MS;
 
 export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
   defaults: AppSettings; onBack: () => void;
@@ -57,11 +60,10 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
 }) {
   const [step, setStep] = useState(0);
   const [d, setD] = useState<NewGameDraft>(() => {
-    // Vorauswahl = „Im Spiel aktiv“ (Editor › Datensätze bzw. Hauptmenü › Datensätze); Vorschau immer auf dem gewählten Datensatz.
     const ds0 = activeDatasetIdCached();
     applyDataset(cachedDataset(ds0));
     return {
-      datasetId: ds0, difficulty: 'normal', injuries: true, historic: 'historic', historicLeagues: 'historic', speedMs: defaults.speedMs,
+      datasetId: ds0, difficulty: 'normal', injuries: true, realism: 'standard', realismScope: 'both',
       briefingAuto: defaults.briefingAuto !== false, briefingIntro: defaults.briefingIntro !== false, legends: true,
       mode: 'manager', offerSeed: Math.floor(Math.random() * 2 ** 31),
       league: 'tier1', clubId: topClub(), startYear: 1975, country: 'ger',
@@ -72,11 +74,8 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
     };
   });
   const set = (p: Partial<NewGameDraft>) => setD((x) => ({ ...x, ...p }));
-  setCrestDate(`${d.startYear}-07-01`); // Vorschau zeigt das Wappen, das zum Startjahr gilt
+  setCrestDate(`${d.startYear}-07-01`);
 
-  /** Verein passend zu Modus/Land/Jahr: Karriere = erstes der (neu erzeugten) Angebote, sonst Spitzenverein der 1. Liga.
-   *  Wer Startjahr, Land oder Datensatz ändert, bekommt so immer eine gültige Auswahl (vorher blieb im Karrieremodus
-   *  der alte Verein stehen, der nicht mehr unter den Angeboten war → „Weiter“ gesperrt). */
   const clubFor = (mode: NewGameDraft['mode'], cc: string, y: number, avoid: string): Pick<NewGameDraft, 'league' | 'clubId'> => {
     if (mode !== 'career') return { league: firstLeague(cc, y), clubId: topClub(cc, y) };
     const o = careerOffers(d.offerSeed, avoid, cc, y)[0];
@@ -87,7 +86,6 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
     const cc = playableCountries(d.startYear).includes(d.country) ? d.country : 'ger';
     set({ datasetId: id, country: cc, ...clubFor(d.mode, cc, d.startYear, ''), favoriteClubId: '', avoidClubId: '' });
   };
-  /** Startjahr wählen: Land bleibt, wenn es im Jahr spielbar ist; Verein = Spitzenverein bzw. erstes Angebot. */
   const chooseYear = (y: number) => {
     const cc = playableCountries(y).includes(d.country) ? d.country : 'ger';
     set({ startYear: y, birthYear: d.birthYear + (y - d.startYear), country: cc, ...clubFor(d.mode, cc, y, d.avoidClubId), nationalTeam: jobNationFor(d.nationalTeam, y, 'GER') });
@@ -97,25 +95,22 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
     set({ country: cc, ...clubFor(d.mode, cc, d.startYear, d.avoidClubId) });
   };
   const offers = useMemo(() => careerOffers(d.offerSeed, d.avoidClubId, d.country, d.startYear), [d.offerSeed, d.avoidClubId, d.datasetId, d.country, d.startYear]);
-  // Sicherung (z. B. „niemals“-Verein in Schritt 1 nachträglich geändert): Auswahl im Karrieremodus
-  // immer auf ein gültiges Angebot ziehen, bzw. leeren, wenn es keines gibt.
   useEffect(() => {
     if (d.mode !== 'career' || offers.some((o) => o.club.id === d.clubId)) return;
     set(offers[0] ? { clubId: offers[0].club.id, league: offers[0].league } : { clubId: '' });
   }, [d.mode, d.clubId, offers]); // eslint-disable-line react-hooks/exhaustive-deps
-  const STEPS = stepsFor(d.startYear, d.nationalOn);
-  const sid = STEPS[step]?.id ?? 'manager';
+  const STEPS = stepsFor(d.startYear, d.nationalOn, d.mode === 'career');
+  const sid = STEPS[step]?.id ?? 'character';
   const chooseMode = (m: NewGameDraft['mode']) => {
     if (m === d.mode) return;
     if (m === 'career') set({ mode: m, clubId: offers[0]?.club.id ?? '', league: offers[0]?.league ?? 'tier1' });
-    else set({ mode: m });
+    else set({ mode: m, ...clubFor('manager', d.country, d.startYear, d.avoidClubId) });
   };
 
-  // --- Spielwelt für „Willkommen“ vorab erzeugen (≈ 0,5 s) ---
-  const optsKey = JSON.stringify({ ...gameOptions(d), speedMs: 0 });
+  // --- Spielwelt für „Anpfiff“ vorab erzeugen (ab „Feinschliff“, ≈ 0,5–2 s) ---
+  const optsKey = JSON.stringify(gameOptions(d));
   const [built, setBuilt] = useState<{ key: string; game: Game } | null>(null);
   useEffect(() => {
-    // Ab „Ligensystem“ vorab bauen: die Übersicht zeigt dann genau die Welt des Startjahres.
     if (step < STEPS.length - 2 || built?.key === optsKey) return;
     const t = setTimeout(() => {
       applyDataset(cachedDataset(d.datasetId));
@@ -125,17 +120,19 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
   }, [step, optsKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const ready = built?.key === optsKey ? built.game : null;
 
-  const canNext = sid === 'manager' ? nameOk(d) : sid === 'club' ? !!d.clubId && (d.mode !== 'career' || offers.some((o) => o.club.id === d.clubId)) : true;
+  const canNext = sid === 'character' ? nameOk(d) : sid === 'club' ? !!d.clubId && (d.mode !== 'career' || offers.some((o) => o.club.id === d.clubId)) : true;
   const last = step === STEPS.length - 1;
   const start = () => {
     if (!ready) return;
-    onSettings?.({ ...defaults, speedMs: d.speedMs, briefingAuto: d.briefingAuto, briefingIntro: d.briefingIntro });
-    ready.calendar.speedMs = d.speedMs;
-    onStart(gameOptions(d), ready);
+    const speed = startSpeed();
+    onSettings?.({ ...defaults, speedMs: speed, briefingAuto: d.briefingAuto, briefingIntro: d.briefingIntro });
+    ready.calendar.speedMs = speed;
+    onStart({ ...gameOptions(d), speedMs: speed }, ready);
   };
-  const hint = sid === 'manager' && !canNext ? 'Gib Vor- und Nachnamen ein (Nachname mindestens 2 Zeichen).'
+  const hint = sid === 'character' && !canNext ? 'Gib Vor- und Nachnamen ein (Nachname mindestens 2 Zeichen).'
     : sid === 'club' && !canNext ? (d.mode === 'career' && !offers.length ? 'Für dieses Land und Startjahr gibt es keine Angebote – wähle ein anderes Startjahr oder Land.' : 'Wähle einen Verein.')
-    : last && !ready ? 'Die Spielwelt wird aufgebaut …' : `Schritt ${step + 1} von ${STEPS.length}`;
+    : last && !ready ? 'Die Spielwelt wird aufgebaut …' : null;
+  const cur = STEPS[step];
 
   return (
     <div className="ng-root">
@@ -143,43 +140,47 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
       <header className="ng-head">
         <div className="ng-brand">
           <span className="ng-brand-y">1975</span>
-          <span className="ng-brand-t">Neue Karriere{step > 0 && fullName(d) ? <small> · {fullName(d)}</small> : null}</span>
+          <span className="ng-brand-t">Neue Karriere</span>
+          {step > 0 && fullName(d) ? <span className="ng-brand-n">{fullName(d)}</span> : null}
         </div>
-        <nav className="ng-steps" aria-label="Schritte">
+        <nav className="ng-steps" aria-label="Schritte" style={{ gridTemplateColumns: `repeat(${STEPS.length}, minmax(0, 1fr))` }}>
           {STEPS.map((s, i) => (
-            <button key={s.id} className={`ng-step ${i === step ? 'on' : ''} ${i < step ? 'done' : ''}`}
+            <button key={s.id} type="button" className={`ng-step ${i === step ? 'on' : ''} ${i < step ? 'done' : ''}`}
               disabled={i > step} onClick={() => i < step && setStep(i)}>
-              <span className="ng-step-no">{i < step ? <Icon name="check" size={16} /> : i + 1}</span>
-              <span className="ng-step-txt"><b>{s.label}</b><small>{s.sub}</small></span>
+              <span className="ng-step-no">{i < step ? <Icon name="check" size={18} /> : String(i + 1).padStart(2, '0')}</span>
+              <span className="ng-step-txt">{s.label}</span>
             </button>
           ))}
-          <span className="ng-progress" aria-hidden><i style={{ width: `${(step / (STEPS.length - 1)) * 100}%` }} /></span>
         </nav>
-        <button className="ng-btn ghost" onClick={onBack}><Icon name="mainmenu" size={18} /> Hauptmenü</button>
+        <button type="button" className="ng-btn ghost" onClick={onBack}><Icon name="mainmenu" size={20} /> Hauptmenü</button>
       </header>
 
       <main className="ng-body">
-        <div key={step} className={`ng-stage ${STEPS[step].fill ? 'fill' : 'fit'}`}>
+        <div key={sid} className="ng-stage">
           <div className="ng-title">
-            <h1>{sid === 'club' && d.mode === 'career' ? 'Deine Angebote' : STEPS[step].title}</h1>
-            <p>{sid === 'club' && d.mode === 'career' ? 'Drei Vereine trauen dir den Job zu. Sieh sie dir an und nimm ein Angebot an.' : STEPS[step].lead}</p>
+            <span className="ng-kicker">Schritt {step + 1} von {STEPS.length}</span>
+            <h1>{cur.title}</h1>
+            <p>{cur.lead}</p>
           </div>
-          {sid === 'manager' && <StepManager d={d} set={set} />}
-          {sid === 'mode' && <StepMode d={d} set={set} chooseMode={chooseMode} />}
-          {sid === 'world' && <StepWorld d={d} set={set} chooseDataset={chooseDataset} chooseYear={chooseYear} />}
-          {sid === 'club' && <StepClub d={d} set={set} offers={offers} chooseCountry={chooseCountry} />}
-          {sid === 'nation' && <StepNation d={d} set={set} />}
-          {sid === 'leagues' && <StepLeagues d={d} game={ready} />}
-          {sid === 'welcome' && <StepWelcome d={d} game={ready} />}
+          <div className="ng-content">
+            {sid === 'character' && <StepCharacter d={d} set={set} />}
+            {sid === 'realism' && <StepRealism d={d} set={set} />}
+            {sid === 'epoch' && <StepEpoch d={d} chooseYear={chooseYear} />}
+            {sid === 'country' && <StepCountry d={d} chooseCountry={chooseCountry} chooseDataset={chooseDataset} />}
+            {sid === 'club' && <StepClub d={d} set={set} offers={offers} chooseMode={chooseMode} />}
+            {sid === 'nation' && <StepNation d={d} set={set} />}
+            {sid === 'options' && <StepOptions d={d} set={set} />}
+            {sid === 'welcome' && <StepWelcome d={d} game={ready} />}
+          </div>
         </div>
       </main>
 
       <footer className="ng-foot">
-        <button className="ng-btn ghost" onClick={() => (step === 0 ? onBack() : setStep(step - 1))}><Icon name="navPrev" size={16} /> Zurück</button>
-        <div className="ng-foot-info">{hint}</div>
+        <button type="button" className="ng-btn ghost big" onClick={() => (step === 0 ? onBack() : setStep(step - 1))}><Icon name="navPrev" size={20} /> Zurück</button>
+        <div className="ng-foot-info" role="status">{hint}</div>
         {last
-          ? <button className="ng-btn primary" disabled={!ready} onClick={start}>Karriere starten <Icon name="newGame" size={18} /></button>
-          : <button className="ng-btn primary" disabled={!canNext} onClick={() => setStep(step + 1)}>Weiter <Icon name="navNext" size={16} /></button>}
+          ? <button type="button" className="ng-btn primary big" disabled={!ready} onClick={start}>Karriere starten <Icon name="newGame" size={22} /></button>
+          : <button type="button" className="ng-btn primary big" disabled={!canNext} onClick={() => setStep(step + 1)}>Weiter <Icon name="navNext" size={20} /></button>}
       </footer>
     </div>
   );

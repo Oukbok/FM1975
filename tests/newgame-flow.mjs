@@ -1,65 +1,74 @@
-// Gemeinsamer Ablauf „Neues Spiel“ für die Oberflächentests (Assistent in sechs Schritten:
-// Manager · Spielmodus · Spielwelt · Verein · Ligensystem · Willkommen).
-//   startNewGame(page, { name, clubIndex, league, speed, shots, keepBriefing, career, year, national, country })
-//   country = Ländercode (z. B. 'gdr' für die DDR, 'eng') → im Schritt Verein das Land wählen
+// Gemeinsamer Ablauf „Neues Spiel“ für die Oberflächentests (Spielstart 11/2026:
+// Charakter · Realismus · Epoche · Land · Verein · (Nationalteam) · Feinschliff · Anpfiff).
+//   startNewGame(page, { name, clubIndex, league, speed, shots, keepBriefing, career, year, national, country, realism, legends })
+//   country = Ländercode (z. B. 'gdr' für die DDR, 'eng') → im Schritt Land wählen
 //   national = Kürzel (z. B. 'NED') → „Zusätzlich Nationaltrainer“ an + Nation wählen
-export async function startNewGame(page, opts = {}) {
-  const { name = 'Test', clubIndex = 0, league, speed = '300', shots, career = false, year } = opts;
-  const next = () => page.click('.ng-foot button:has-text("Weiter")');
-  const shot = async (n) => { if (!shots) return; await page.waitForTimeout(450); await shots(n); };
-  await page.click('text=Neues Spiel');
+//   realism = 'historic' | 'standard' | 'free'; legends = false schaltet Starspieler im Feinschliff aus
+//   speed = Spieltempo für den Test (im Assistenten nicht wählbar → window.__FM_NEWGAME_SPEED__)
+export const NG_NEXT = '.ng-foot button:has-text("Weiter")';
+
+/** Schritt 1 (Charakter) ausfüllen und weiter. */
+export async function fillCharacter(page, name = 'Test') {
   await page.waitForSelector('.ng-root');
-  // 1) Manager: Vor- und Nachname
   await page.fill('.ng-field input[placeholder*="Max"]', name);
   await page.fill('.ng-field input[placeholder*="Mustermann"]', 'Tester');
-  await shot('1_manager');
+}
+
+export async function startNewGame(page, opts = {}) {
+  const { name = 'Test', clubIndex = 0, league, speed = '300', shots, career = false, year } = opts;
+  const next = () => page.click(NG_NEXT);
+  const shot = async (n) => { if (!shots) return; await page.waitForTimeout(450); await shots(n); };
+  await page.evaluate((s) => { window.__FM_NEWGAME_SPEED__ = s; }, Number(speed));
+  await page.click('text=Neues Spiel');
+  // 1) Charakter
+  await fillCharacter(page, name);
+  await shot('1_charakter');
   await next();
-  // 2) Spielmodus: Tempo (+ optional Karriere)
-  await page.waitForSelector('.ng-modes');
-  if (career) await page.click('.ng-modecard:has-text("Karriere")');
-  await page.locator('.ng-speed input[type=range]').fill(speed);
-  if (opts.national) await page.click('.ng-nat .ng-toggle:has-text("Zusätzlich Nationaltrainer")');
-  await shot('2_spielmodus');
+  // 2) Realismus
+  await page.waitForSelector('.ng-rcards');
+  if (opts.realism) await page.click(`.ng-rcard[data-realism="${opts.realism}"]`);
+  await shot('2_realismus');
   await next();
-  // 3) Spielwelt
-  await page.waitForSelector('.ng-ctable');
-  if (year) await page.locator('.ng-year-range').fill(String(year)); // Startjahr (z. B. 1995 für Regionalligen)
-  await shot('3_spielwelt');
+  // 3) Epoche
+  await page.waitForSelector('.ng-epoch');
+  if (year) await page.locator('.ng-year-range').fill(String(year));
+  await shot('3_epoche');
   await next();
-  // 4) Verein
-  if (opts.country) {
-    await page.click(`.ng-countries [data-cc="${opts.country}"]`);
-    await page.waitForTimeout(150);
-  }
+  // 4) Land
+  await page.waitForSelector('.ng-clist');
+  if (opts.country) { await page.click(`.ng-clist [data-cc="${opts.country}"]`); await page.waitForTimeout(150); }
+  await shot('4_land');
+  await next();
+  // 5) Verein
+  await page.waitForSelector('.ng-clubstep');
   if (career) {
+    await page.click('.ng-mode[data-mode="career"]');
     await page.click(`.ng-offer >> nth=${clubIndex}`);
   } else {
-    // Zweistufig: erst die Liga (Standard: erste Liga der Liste), dann der Verein.
-    await page.waitForSelector('.ng-league');
-    await shot('4a_liga');
     await page.click(league ? `.ng-league:has-text("${league}")` : '.ng-league >> nth=0');
     await page.click(`.ng-club >> nth=${clubIndex}`);
   }
-  await shot('4_verein');
+  if (opts.national) await page.click('.ng-natswitch');
+  await shot('5_verein');
   await next();
-  // (Nationalteam) – eigener Schritt nur mit „Zusätzlich Nationaltrainer“
+  // (Nationalteam)
   if (opts.national) {
     await page.waitForSelector('.ng-natstep');
     await page.locator(`.ng-natrow[data-nat="${opts.national}"]`).scrollIntoViewIfNeeded();
     await page.click(`.ng-natrow[data-nat="${opts.national}"]`);
-    await shot('4b_nationalteam');
+    await shot('5b_nationalteam');
     await next();
   }
-  // 5) Ligensystem
-  await page.waitForSelector('.lp-levels');
-  await shot('5_ligensystem');
+  // 6) Feinschliff
+  await page.waitForSelector('.ng-options');
+  if (opts.legends === false) await page.click('.ng-toggle:has-text("Starspieler")');
+  await shot('6_feinschliff');
   await next();
-  // 6) Willkommen: warten, bis die Spielwelt steht
-  await page.waitForSelector('.ng-welcome-hero', { timeout: 20000 });
+  // 7) Anpfiff: warten, bis die Spielwelt steht
+  await page.waitForSelector('.ng-welcome-hero', { timeout: 30000 });
   await page.waitForTimeout(450);
-  await shot('6_willkommen');
+  await shot('7_anpfiff');
   await page.click('.ng-foot button:has-text("Karriere starten")');
-  // Saison-Briefing (öffnet automatisch zu Spielbeginn) schließen – ausser es soll offen bleiben.
   if (!opts.keepBriefing) await closeBriefing(page);
 }
 

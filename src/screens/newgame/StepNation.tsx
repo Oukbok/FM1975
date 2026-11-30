@@ -2,7 +2,7 @@ import type { NewGameDraft } from './draft';
 import { NatFlag } from '../../components/competition/CountryFlag';
 import { jobNations } from '../../game/national/jobNations';
 import { countryInfo, countryOfNat } from '../../data/countryFlags';
-import { Toggle } from './StepMode';
+import { Toggle } from './parts';
 import { confLabel } from '../../data/nationalTeams';
 
 const natLabel = (code: string) => { const k = countryOfNat(code); return k ? countryInfo(k).name : code; };
@@ -22,7 +22,7 @@ export function StepNation({ d, set }: { d: NewGameDraft; set: (p: Partial<NewGa
           </button>
         ))}
       </div>
-      <aside className="ng-card ng-natside">
+      <aside className="ng-panel ng-natside">
         <h3 className="ng-h">Amt</h3>
         <Toggle on={d.nationalSackable} onChange={(v) => set({ nationalSackable: v })}
           label="Entlassung möglich" text="Verfehlte Ziele können dich das Amt kosten. Zurücktreten kannst du immer." />

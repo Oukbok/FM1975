@@ -4,6 +4,7 @@
 // Beim Spielstart wählbar (optionales Feld `game.leagueRepMode`) – im Assistenten zusammen mit
 // historyMode über die eine Frage „Historische Entwicklung“ (screens/newgame/draft.ts HISTORIC_LEVELS):
 //   historic – Ligen folgen grob der echten Geschichte (Zielkurve data/leagueReputation.ts)
+//   standard – „Lebendige Geschichte“: kleine Auf-/Abwertung am Saisonende + Überraschungsländer
 //   free     – Ligen entwickeln sich nur aus den eigenen Europapokal-Ergebnissen
 // Fehlt das Feld (alte Spielstände), bleibt alles wie bisher: Landesniveau aus
 // COUNTRY_TRENDS (data/worldSeed.ts), kein Ligaruf.
@@ -21,6 +22,10 @@ export const LEAGUE_REP_MODES: { id: LeagueRepMode; label: string; desc: string 
     desc: 'Die Ligen folgen grob der echten Geschichte. Liegt ein Land am Saisonende über seinem historischen Ruf, verliert es mindestens ein Viertel des Vorsprungs (20 Punkte darüber = mindestens 5 weniger) – liegt es darunter, holt es genauso auf. Erfolge zählen, aber nur auf Zeit.',
   },
   {
+    id: 'standard', label: 'Lebendige Geschichte',
+    desc: 'Die Ligen folgen der Geschichte nur locker: Am Saisonende gibt es höchstens eine kleine Auf- oder Abwertung (bis 2 Ruf-Punkte) Richtung echtem Ruf. Dazu entwickeln sich drei Überraschungsländer stärker oder schwächer als in der Geschichte.',
+  },
+  {
     id: 'free', label: 'Frei',
     desc: 'Kein Eingriff von außen: Der Ruf entsteht nur aus den Europapokal-Ergebnissen. Wer in der Fünfjahreswertung steigt, wird stärker, bekommt mehr Startplätze und kann oben bleiben – 2026 können ganz andere Länder zu den Top 5 gehören.',
   },
@@ -32,7 +37,7 @@ export const leagueRepLabel = (m: LeagueRepMode | undefined | null) => LEAGUE_RE
 /** Spielstart: Ligaruf aller Hintergrund-Länder anlegen (nur mit gewählter Option). */
 export function startLeagueRep(g: Game, year: number): void {
   if (!g.leagueRepMode || !g.world) return;
-  initLeagueRep(g.world, year);
+  initLeagueRep(g.world, year, g.leagueRepMode, g.youthSalt ?? '');
 }
 
 /** Rückruf für advanceWorldSeason (game/season.ts); ohne Option undefined = bisheriges Verhalten. */
@@ -53,5 +58,5 @@ export function leagueRepInfo(g: Game, key: string, year: number): { rep: number
 
 /** Alte Spielstände: unbekannter Wert → Feld entfernen (= bisheriges Verhalten). */
 export function migrateLeagueRep(g: Game): void {
-  if (g.leagueRepMode && g.leagueRepMode !== 'free' && g.leagueRepMode !== 'historic') delete g.leagueRepMode;
+  if (g.leagueRepMode && g.leagueRepMode !== 'free' && g.leagueRepMode !== 'standard' && g.leagueRepMode !== 'historic') delete g.leagueRepMode;
 }

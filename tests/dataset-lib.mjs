@@ -178,11 +178,8 @@ await step('Assistent: Datensatz vorausgewählt', async () => {
   await game.waitForSelector('.ng-root');
   await game.fill('.ng-field input[placeholder*="Max"]', 'Test');
   await game.fill('.ng-field input[placeholder*="Mustermann"]', 'Tester');
-  await game.click('.ng-foot button:has-text("Weiter")');
-  await game.waitForSelector('.ng-modes');
-  await game.click('.ng-foot button:has-text("Weiter")');
-  await game.waitForSelector('.ng-ctable');
-  const on = await game.locator('.ng-optlist .ng-opt.on').innerText();
+  for (const sel of ['.ng-rcards', '.ng-epoch', '.ng-clist']) { await game.click('.ng-foot button:has-text("Weiter")'); await game.waitForSelector(sel); }
+  const on = await game.locator('.ng-datasets button.on').innerText();
   if (!on.includes('Bildtest')) fail(`Assistent: vorausgewählt „${on.split('\n')[0]}“ statt Bildtest`);
   await game.screenshot({ path: `${outDir}/9_assistent.png` });
 });

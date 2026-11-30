@@ -1,0 +1,45 @@
+import { InfoTip } from '../../ui/InfoTip';
+import { DIFF_DE, type NewGameDraft } from './draft';
+import { Toggle } from './parts';
+
+// Schritt „Feinschliff“: Schwierigkeit + Spielsysteme (bisherige Einstellungen des Assistenten).
+// Spieltempo ist bewusst nicht wählbar (Wunsch Pascal: 800 ms, im Spiel unter Einstellungen).
+const DIFF_NOTE: Record<string, string> = {
+  easy: 'Mehr Geduld beim Vorstand, etwas mehr Geld – zum Kennenlernen.',
+  normal: 'Der vorgesehene Weg: fair, aber fordernd.',
+  hard: 'Knappe Kassen, ungeduldige Bosse – für erfahrene Manager.',
+};
+
+export function StepOptions({ d, set }: { d: NewGameDraft; set: (p: Partial<NewGameDraft>) => void }) {
+  return (
+    <div className="ng-options">
+      <section className="ng-panel">
+        <h3 className="ng-h">Schwierigkeit</h3>
+        <div className="ng-diffs">
+          {DIFF_DE.map(([k, l, sub]) => (
+            <button key={k} type="button" data-diff={k} className={`ng-diff ${d.difficulty === k ? 'on' : ''}`} onClick={() => set({ difficulty: k })}>
+              <b>{l}</b><em>{sub}</em><small>{DIFF_NOTE[k]}</small>
+            </button>
+          ))}
+        </div>
+        <p className="ng-note ng-push">Es gibt keine Entlassung als Vereinsmanager: Sinkt das Vertrauen des Vorstands stark, kürzt er dein Budget und legt dir einen Trainerwechsel nahe. Einzige Ausnahme ist der Abstieg aus der untersten Liga – {d.mode === 'career' ? 'dann wählst du unter neuen Angeboten.' : 'dann ist das Spiel zu Ende.'} <InfoTip k="abstiegAmtszeit" /></p>
+      </section>
+      <section className="ng-panel">
+        <h3 className="ng-h">Spielwelt</h3>
+        <div className="ng-toggles">
+          <Toggle on={d.legends} onChange={(v) => set({ legends: v })} label="Starspieler" text="Große Talente der Fußballgeschichte und neue Stars wachsen in ihren Heimatländern heran – unerkannt wie alle anderen." />
+          <Toggle on={d.injuries} onChange={(v) => set({ injuries: v })} label="Verletzungen" text="Spieler können sich in Spielen und im Training verletzen." />
+          <Toggle on={d.privateLife} onChange={(v) => set({ privateLife: v })} label="Privatleben" text="Familie, Freizeit, Vermögen – mit Folgen für den Verein." />
+        </div>
+      </section>
+      <section className="ng-panel">
+        <h3 className="ng-h">Einstieg</h3>
+        <div className="ng-toggles">
+          <Toggle on={d.briefingAuto} onChange={(v) => set({ briefingAuto: v, ...(v ? {} : { briefingIntro: false }) })} label="Saison-Briefing & Tipps" text="Zu jedem Saisonstart: was neu ist, deine Aufgaben und Tipps zur Epoche." />
+          <Toggle on={d.briefingIntro && d.briefingAuto} onChange={(v) => set({ briefingIntro: v && d.briefingAuto })} label="Auftakt-Animation" text="Kurze Einstimmung vor dem Briefing." />
+        </div>
+        <p className="ng-note ng-push">Spieltempo, Anzeigen und Shows stellst du jederzeit im Spiel unter Einstellungen ein.</p>
+      </section>
+    </div>
+  );
+}

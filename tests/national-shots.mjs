@@ -43,7 +43,7 @@ for (const view of VIEWS) {
     page.on('pageerror', (e) => errors.push(`${view} JS-Fehler: ${e.message}`));
     await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
     await page.goto(url());
-    await startNewGame(page, { national: 'NED', shots: async (n) => { if (n === '2_spielmodus') await page.screenshot({ path: `${out}/${W}_assistent.png` }); } });
+    await startNewGame(page, { national: 'NED', shots: async (n) => { if (n === '5_verein') await page.screenshot({ path: `${out}/${W}_assistent.png` }); } });
     await page.waitForTimeout(800);
     await closeAll(page);
     if (!(await page.locator('.hd-nat').count())) errors.push(`${view}: Kopfleiste ohne Land nach Spielstart mit Nationalteam`);

@@ -52,8 +52,7 @@ for (const view of (process.env.VIEW ? [process.env.VIEW] : ['1920x1080', '1366x
     await page.waitForSelector('.ng-root');
     await page.fill('.ng-field input[placeholder*="Max"]', 'Test');
     await page.fill('.ng-field input[placeholder*="Mustermann"]', 'Tester');
-    await page.click('.ng-foot button:has-text("Weiter")');
-    await page.waitForSelector('.ng-modes');
+    for (const sel of ['.ng-rcards', '.ng-epoch', '.ng-clist', '.ng-clubstep', '.ng-options']) { await page.click('.ng-foot button:has-text("Weiter")'); await page.waitForSelector(sel); }
     const t = page.locator('.ng-toggle:has-text("Starspieler")');
     if (!await t.count()) errors.push(`${tag}: Schalter fehlt im Assistenten`);
     else if (await t.getAttribute('aria-checked') !== 'true') errors.push(`${tag}: Schalter nicht standardmäßig an`);

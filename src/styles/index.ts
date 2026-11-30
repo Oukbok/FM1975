@@ -24,6 +24,7 @@ import './21-player-profile.css';
 import './22-pages.css';
 import './23-match-screen.css';
 import './24-newgame.css';
+import './24-newgame-steps.css';
 import './25-theme.css';
 import './26-winter.css';
 import './26-grounds.css';

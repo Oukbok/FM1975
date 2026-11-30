@@ -36,6 +36,8 @@ export interface WorldCountry {
   repStart?: number;
   /** Ligaruf der letzten Saisonwechsel (neueste zuletzt, höchstens 10). */
   repHist?: number[];
+  /** Überraschungsland (nur „Lebendige Geschichte“, engine/leagueRep.ts): Verschiebung der Zielkurve in Ruf-Punkten. */
+  repSurprise?: number;
   /**
    * Tiefere Ebenen (Wunsch Pascal, engine/worldDeep.ts): [Ebene 3, Ebene 4] mit allen Staffeln hintereinander
    * (`ids`) und den Staffelgrößen (`groups`). Fehlt = nur 1./2. Ebene (alte Spielstände, kleinere Länder).
