@@ -45,7 +45,7 @@ export function LegendsSection({ ds, onChange }: P) {
     { key: 'birth', label: 'Geburt', width: 100, hint: 'JJJJ-MM-TT – sortiert nach Jahrgang' },
     { key: 'country', label: 'Land', type: 'select', options: COUNTRY_OPTS, width: 170 },
     { key: 'pos', label: 'Pos.', type: 'select', options: POS_OPTS, width: 66 },
-    { key: 'stars', label: 'Sterne', type: 'select', options: STAR_OPTS, width: 78, hint: 'legt das Potenzial zum Karrierestart fest; 5 = Jahrhunderttalent' },
+    { key: 'stars', label: 'Sterne', type: 'select', options: STAR_OPTS, width: 92, hint: 'legt das Potenzial zum Karrierestart fest; 5 = Jahrhunderttalent' },
     { key: 'club', label: 'Startverein', optional: true, width: 150, listId: STAR_CLUB_LIST, hint: 'Vereins-ID (Vorschläge beim Tippen); leer = nach den Regeln im Heimatland' },
     { key: 'face', label: 'Ethnie', type: 'select', options: FACE_OPTIONS, optional: true, emptyLabel: 'automatisch', width: 120 },
   ];

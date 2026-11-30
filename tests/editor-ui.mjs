@@ -124,6 +124,8 @@ await page.click('.ed-tools >> text=Prüfen');
 await page.waitForTimeout(150);
 if (!await page.locator('.ed-issue.error:has-text("Geburtsdatum")').count()) fail('Legenden: falsches Geburtsdatum nicht gemeldet');
 await page.click('.ed-nav-item[data-sec="legends"]');
+await page.locator('[data-act="table-more"]').click(); // lange Liste: erst alle zeigen, dann die neue letzte Zeile löschen
+await page.waitForTimeout(300);
 await page.locator('.ed-table tbody tr').last().locator('.ed-mini.danger').click();
 await page.screenshot({ path: `${outDir}/legends-added.png` });
 
