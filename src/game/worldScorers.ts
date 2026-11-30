@@ -246,6 +246,11 @@ export function leanScorers(g: Game, d: LeanDiv, season: string, n = 15): StatRo
   return d.r ? scorersFrom(g, d.ids, leanGames(d, season), `wsc:${season}`, n) : [];
 }
 
+/** Torschützen einer schlanken Liga nur aus den Spielen vor `until` (Presse: Stand der Ausgabe). */
+export function leanScorersUntil(g: Game, d: LeanDiv, season: string, until: string, n = 15): StatRow[] {
+  return d.r ? scorersFrom(g, d.ids, leanGames(d, season).filter((x) => x.date < until), `wsc:${season}`, n) : [];
+}
+
 /** Torschützen eines Landespokals (game/worldCups.ts) über alle gespielten Runden. */
 export function leanCupScorers(g: Game, key: string, season: string, c: LeanCup, n = 15): StatRow[] {
   return c.r ? scorersFrom(g, c.ids, leanCupRounds(key, season, c).flatMap((r) => r.ties), `wcs:${season}`, n) : [];

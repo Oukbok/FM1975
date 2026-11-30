@@ -64,7 +64,8 @@
   display: flex;
   align-items: center;
   gap: 0;
-  height: 48px;
+  /* 56 px (Wunsch Pascal): offenes Suchfeld (38 px + Rand) mit dunkelblauem Rand oben und unten */
+  height: 56px;
   box-sizing: border-box;
   overflow: hidden;
   white-space: nowrap;

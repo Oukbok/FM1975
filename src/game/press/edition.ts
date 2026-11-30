@@ -10,7 +10,8 @@ import { issueDates, issueNumber, isIssueDay, mastheadFor, prevIssueDay } from '
 import { makeCtx } from './context';
 import { leagueStories, previewStories, upcomingMatchday } from './matchStories';
 import { coachStories, commentStory, cupStories, dressingStories, injuryStories, messageStories, rumorStories, talentStories, transferStories } from './newsStories';
-import { pressInternational, pressTalents } from './international';
+import { pressInternational } from './international';
+import { pressSidebar } from './sidebar';
 import type { PressEdition, PressStory } from './types';
 
 /** Erscheinungstage für Auswahl/Archiv (neueste zuerst). */
@@ -47,11 +48,13 @@ export function buildEdition(g: Game, date: string): PressEdition {
   const lead = leadIdx >= 0 ? stories.splice(leadIdx, 1)[0] : stories.shift() ?? null;
   const briefs = [...msg.briefs, ...tr.briefs, ...inj.briefs, ...overflow].sort((a, b) => b.weight - a.weight).slice(0, 12);
   const m = mastheadFor(c.year);
+  const number = issueNumber(date);
+  const intl = pressInternational(c);
   return {
-    date, from, masthead: m, number: issueNumber(date), volume: c.year - m.founded + 1, regular: isIssueDay(date),
+    date, from, masthead: m, number, volume: c.year - m.founded + 1, regular: isIssueDay(date),
     lead, stories, briefs, matchday: league.matchday, table: league.table, tableSize: league.table.length, scorers: league.scorers,
     upcoming: league.matchday ? null : upcomingMatchday(c),
-    intl: pressInternational(c),
-    talents: pressTalents(g, league.table.map((r) => r.clubId)),
+    intl, league: c.league,
+    side: pressSidebar(c, number, league.table.map((r) => r.clubId), intl),
   };
 }

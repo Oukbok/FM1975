@@ -121,6 +121,25 @@
 .nz-scorer b { text-align: right; }
 .nz-scorer.me .name { font-weight: 800; }
 
+/* Liga hinter der Rubrik („Tabelle · Bundesliga“): kleiner, nicht gesperrt */
+.nz-sec-sub { font-weight: 600; letter-spacing: 0.6px; text-transform: none; }
+
+/* Seitenleiste – wechselnd belegt (SideBoxes.tsx): Top Talente, Torjäger international,
+   Fünfjahreswertung, Weltrangliste; zweiter Kasten mit Abstand darunter */
+.nz-sbox + .nz-sbox { margin-top: 12px; }
+.nz-srow { display: grid; align-items: center; gap: 6px; border-bottom: 1px dotted var(--print-dot); font: 400 12.5px/1.6 var(--np-sans); color: var(--print); }
+.nz-srow.sc { grid-template-columns: 18px minmax(0, 1fr) 24px; padding: 3px 0; }
+.nz-srow.rk { grid-template-columns: 26px minmax(0, 1fr) 30px 44px; }
+.nz-srow b { text-align: right; font-weight: 800; }
+.nz-srow .n { text-align: right; }
+.nz-srow.me .nz-srow-name { font-weight: 800; }
+.nz-srow-main { min-width: 0; display: flex; flex-direction: column; }
+.nz-srow-name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nz-srow.sc .nz-srow-name { font: 700 13.5px/1.2 var(--np-text); }
+.nz-srow .nz-small { line-height: 1.25; }
+.nz-sd { text-align: right; font-size: 11px; color: var(--print-2); white-space: nowrap; }
+.nz-side .player-link:hover { text-decoration: underline; }
+
 /* Seitenleiste Top Talente */
 .nz-side { min-height: 0; overflow: hidden; border-left: 1px solid var(--print); padding-left: 14px; }
 .nz-talent { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; padding: 6px 0; border-bottom: 1px dotted var(--print-dot); align-items: start; }

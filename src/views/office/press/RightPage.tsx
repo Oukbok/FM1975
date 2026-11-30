@@ -1,13 +1,14 @@
 // =============================================================================
 // Presse: rechte Seite der Doppelseite (Entwurf „Klassisch · Fraktur-Kopf“) –
 // International in zwei Spalten (Bericht + Europapokal der Woche), Spitzenreiter
-// im Ausland, Tabelle der eigenen Liga, Torjäger und als Seitenleiste Top Talente.
+// im Ausland, Tabelle und Torjäger der eigenen Liga (mit Liganamen), Seitenleiste
+// wechselnd belegt (SideBoxes.tsx).
 // =============================================================================
 import { ClubLink } from '../../../components/club/ClubLink';
-import { StarRating } from '../../../components/StarRating';
 import type { PressEdition, PressTableRow } from '../../../game/press/types';
 import type { Cuts } from './Newspaper';
-import { Crest, Face, ResultLine, clubShort, type PressApi } from './parts';
+import { Crest, ResultLine, clubShort, type PressApi } from './parts';
+import { SideBoxes } from './SideBoxes';
 
 function TabRow({ api, r, my }: { api: PressApi; r: PressTableRow; my: string }) {
   return (
@@ -53,7 +54,7 @@ export function RightPage({ api, ed, cut }: { api: PressApi; ed: PressEdition; c
     left -= res.length;
     return { ...c, results: res };
   }).filter((c) => c.results.length);
-  const talents = (ed.talents ?? []).slice(0, Math.max(3, 12 - cut.side));
+  const league = ed.league ? <span className="nz-sec-sub"> · {ed.league}</span> : null;
 
   return (
     <div className="nz-page nz-r">
@@ -92,13 +93,13 @@ export function RightPage({ api, ed, cut }: { api: PressApi; ed: PressEdition; c
         )}
         {showTable && (
           <section>
-            <div className="nz-sec">Tabelle</div>
+            <div className="nz-sec">Tabelle{league}</div>
             <Table api={api} ed={ed} />
           </section>
         )}
         {scorers.length > 0 && (
           <section>
-            <div className="nz-sec">Torjäger</div>
+            <div className="nz-sec">Torjäger{league}</div>
             <div className="nz-scorers">
               {scorers.map((s) => (
                 <div key={s.id} className={`nz-scorer ${s.clubId === my ? 'me' : ''}`}>
@@ -112,20 +113,7 @@ export function RightPage({ api, ed, cut }: { api: PressApi; ed: PressEdition; c
         )}
       </div>
       <aside className="nz-side">
-        <div className="nz-sec">Top Talente</div>
-        {talents.map((t) => (
-          <div key={t.id} className={`nz-talent ${t.clubId === my ? 'me' : ''}`}>
-            <Face api={api} id={t.id} size={34} />
-            <div className="nz-talent-main">
-              <span className="nz-talent-name" role="button" tabIndex={0} onClick={() => api.openPlayer(t.id)}
-                onKeyDown={(e) => { if (e.key === 'Enter') api.openPlayer(t.id); }}>{t.name}</span>
-              <div className="nz-small">{t.pos} · {t.age} J. · <ClubLink id={t.clubId}><span>{clubShort(g, t.clubId)}</span></ClubLink></div>
-              <StarRating lo={t.lo} hi={t.hi} size={12} label="Einschätzung der Redaktion" plain />
-            </div>
-          </div>
-        ))}
-        {talents.length === 0 && <div className="nz-small nz-muted">Keine Talente gemeldet.</div>}
-        <div className="nz-small nz-muted nz-note">Sterne = Einschätzung unserer Redaktion (Spanne).</div>
+        <SideBoxes api={api} side={ed.side ?? []} cut={cut.side} />
       </aside>
     </div>
   );

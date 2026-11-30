@@ -78,6 +78,32 @@ export interface PressIntl {
 /** Top-Talent der Seitenleiste (Einschätzung = Potenzial-Spanne aus dem Wissenssystem). */
 export interface PressTalent { id: string; name: string; clubId: string; pos: string; age: number; lo: number; hi: number; apps: number; goals: number }
 
+/** Zeile eines Kastens der Seitenleiste (Torjäger, Fünfjahreswertung, Weltrangliste). */
+export interface PressSideRow {
+  /** Spieler-ID (auch Weltspieler), Landesschlüssel bzw. Nationenkürzel. */
+  id: string;
+  name: string;
+  clubId?: string;
+  /** Zweite Zeile (Land der Liga). */
+  sub?: string;
+  rank?: number;
+  /** Plätze gegenüber dem Vergleich (+ = hoch). */
+  delta?: number | null;
+  value: string;
+  own?: boolean;
+}
+
+/** Kasten der rechten Seitenleiste – wechselnd belegt (game/press/sidebar.ts). */
+export interface PressSideBox {
+  kind: 'talents' | 'scorers' | 'coef' | 'ranking';
+  title: string;
+  /** Liga der Top Talente. */
+  league?: string;
+  note: string;
+  talents?: PressTalent[];
+  rows: PressSideRow[];
+}
+
 export interface PressEdition {
   date: string;
   /** Berichtszeitraum [from, date). */
@@ -102,6 +128,8 @@ export interface PressEdition {
   scorers: { id: string; name: string; clubId: string; goals: number }[];
   /** Seite International (fehlt ohne Hintergrund-Welt). */
   intl?: PressIntl | null;
-  /** Top Talente der Liga (Seitenleiste). */
-  talents?: PressTalent[];
+  /** Seitenleiste: erster Kasten = Hauptkasten, zweiter füllt den Platz darunter. */
+  side?: PressSideBox[];
+  /** Name der eigenen Liga (Tabelle, Torjäger). */
+  league?: string;
 }
