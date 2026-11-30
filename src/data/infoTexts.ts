@@ -187,7 +187,7 @@ export const INFO_TEXTS = {
   },
   teamstimmung: {
     title: 'Teamstimmung',
-    text: 'Stimmung der ganzen Mannschaft (0–100) aus den letzten Ergebnissen, dem Saisonziel, der Laune der Führungsspieler, Zusammenhalt und deinen Maßnahmen. Sie fließt in die Moral jedes Spielers und wirkt direkt im Spiel: ab 65 ein Bonus bis +4 % (bei 90), zwischen 35 und 65 nichts, in der Krise unter 35 ein Malus bis −6 %.',
+    text: 'Stimmung der ganzen Mannschaft (0–100) aus den letzten Ergebnissen, dem Saisonziel, der Laune der Führungsspieler, Zusammenhalt und deinen Maßnahmen. Sie fließt in die Moral jedes Spielers und wirkt direkt im Spiel: Bei guter Stimmung performt die Mannschaft etwas besser, bei sehr guter spürbar besser. Normale Stimmung – auch nach ein paar Niederlagen – ändert nichts; erst in einer echten Krise bringt die Mannschaft weniger Leistung. Genaue Werte im Wiki.',
     wiki: 'condition-kabine',
   },
   teamchemie: {

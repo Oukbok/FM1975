@@ -12,7 +12,6 @@ import { tacticPlan, type TacticPlan } from './tacticPlan';
 import { refreshSkills } from './skills';
 import { computeUnits, referenceWeights, tacticMods, type TacticMods, type TeamRefs, type Units } from './team';
 import { honourFx, staffStrength } from '../honourEffects';
-import { teamMoodFactor } from './teamMood';
 import { effectiveTactics } from '../tacticEra';
 import { autoRole, roleFitFactor, roleFor, roleRef, roleWeights, NEUTRAL_RU } from '../tacticRoles';
 import { setInstr } from './instr';
@@ -225,9 +224,7 @@ export function refresh(t: TeamState, minute: number): void {
     const hs = honourFx(t.club?.id, 'homeStrength');
     if (hs) { t.mods = { ...t.mods, att: t.mods.att * (1 + hs), ctrl: t.mods.ctrl * (1 + hs), def: t.mods.def * (1 + hs) }; }
   }
-  // Teamstimmung der Kabine (match/teamMood.ts): gute Stimmung bis +4 %, Krise bis −6 %.
-  const mf = teamMoodFactor(t.club?.dressingRoom?.mood);
-  if (mf !== 1) t.mods = { ...t.mods, att: t.mods.att * mf, ctrl: t.mods.ctrl * mf, def: t.mods.def * mf };
+  // Teamstimmung der Kabine: wirkt seit 11/2026 direkt auf die Spielerstärke (MatchSim.makeTeam, match/teamMood.ts).
   // Teambonus der Führungsspieler auf dem Platz (engine/teamBoost.ts, höchstens +3 %).
   const tb = teamBoostOf(onPitch(t).map((m) => m.p));
   if (tb) t.mods = { ...t.mods, att: t.mods.att * (1 + tb), ctrl: t.mods.ctrl * (1 + tb), def: t.mods.def * (1 + tb) };
