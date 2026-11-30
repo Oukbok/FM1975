@@ -75,13 +75,14 @@
 }
 .ng-epoch-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(var(--bg-rgb), 0.82)); }
 .ng-epoch-ghost { position: absolute; right: 3%; top: -6%; font: 700 300px/1 var(--font-display); letter-spacing: -4px; color: rgba(var(--ink-rgb), 0.08); user-select: none; }
-.ng-epoch-cap { position: absolute; left: 32px; right: 32px; bottom: 24px; z-index: 1; display: flex; flex-direction: column; gap: 6px; }
-.ng-epoch-label { font: 500 19px var(--font-display); letter-spacing: 3px; text-transform: uppercase; color: var(--text-2); }
-.ng-year { display: flex; align-items: center; gap: 22px; }
+.ng-epoch-cap { position: absolute; left: 32px; right: 32px; bottom: 26px; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+/* Feste Höhen und Breiten: Name der Epoche eine Zeile, Jahreszahl in fester Box (tabellarische Ziffern),
+   Knöpfe an festen Plätzen, Saison-Zeile mit eigenem Abstand darunter. */
+.ng-epoch-label { display: block; align-self: stretch; width: 100%; height: 1.3em; line-height: 1.3; margin-bottom: 14px; font: 500 19px var(--font-display); letter-spacing: 3px; text-transform: uppercase; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ng-year { display: grid; grid-template-columns: 56px auto 56px; align-items: center; column-gap: 28px; }
 .ng-year .ng-btn.square { width: 56px; height: 56px; font-size: 30px; background: rgba(var(--bg-rgb), 0.5); }
-.ng-year-val { display: flex; flex-direction: column; }
-.ng-year-val b { font: 600 128px/0.95 var(--font-display); letter-spacing: 2px; color: var(--text-hi); font-variant-numeric: tabular-nums; }
-.ng-year-val small { font-size: 16px; color: var(--text-2); }
+.ng-year-num { display: block; width: 4.2ch; height: 1.02em; font: 600 128px/1.02 var(--font-display); letter-spacing: 2px; text-align: center; color: var(--text-hi); font-variant-numeric: tabular-nums lining-nums; font-feature-settings: 'tnum' 1, 'lnum' 1; }
+.ng-year-sub { display: block; align-self: stretch; overflow: hidden; text-overflow: ellipsis; height: 1.4em; line-height: 1.4; margin-top: 18px; padding-left: 84px; font-size: 16px; color: var(--text-2); white-space: nowrap; }
 .ng-stops { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; }
 .ng-stops > button {
   height: 40px; border: 1px solid rgba(var(--ink-rgb), 0.16); border-radius: var(--ng-r); background: transparent; color: var(--text-2);
@@ -89,22 +90,31 @@
 }
 .ng-stops > button:hover { border-color: rgba(var(--ink-rgb), 0.4); color: var(--text); }
 .ng-stops > button.on { background: var(--text-hi); border-color: var(--text-hi); color: var(--bg); }
-.ng-epoch-text { margin: 0; font-size: 18px; line-height: 1.55; color: var(--text-2); }
+.ng-epoch-text { flex: 0 0 auto; margin: 0; font-size: 18px; line-height: 1.55; height: calc(3 * 1.55em); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; color: var(--text-2); }
 .ng-epoch[data-era="70"] { --ng-era-a: var(--ng-era-70a); --ng-era-b: var(--ng-era-70b); }
 .ng-epoch[data-era="80"] { --ng-era-a: var(--ng-era-80a); --ng-era-b: var(--ng-era-80b); }
 .ng-epoch[data-era="90"] { --ng-era-a: var(--ng-era-90a); --ng-era-b: var(--ng-era-90b); }
 .ng-epoch[data-era="00"] { --ng-era-a: var(--ng-era-00a); --ng-era-b: var(--ng-era-00b); }
 .ng-epoch[data-era="10"] { --ng-era-a: var(--ng-era-10a); --ng-era-b: var(--ng-era-10b); }
 .ng-epoch[data-era="20"] { --ng-era-a: var(--ng-era-20a, var(--ng-era-10a)); --ng-era-b: var(--ng-era-20b, var(--ng-era-10b)); }
-.ng-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.ng-rule { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 16px; border-left: 3px solid rgba(var(--ink-rgb), 0.18); background: rgba(var(--bg-rgb), 0.35); border-radius: 0 var(--ng-r) var(--ng-r) 0; }
-.ng-rule span { font: 500 13.5px var(--font-display); letter-spacing: 1.8px; text-transform: uppercase; color: var(--text-3); }
-.ng-rule b { font: 600 27px/1.15 var(--font-display); letter-spacing: 0.5px; color: var(--text-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ng-rule small { font-size: 14px; line-height: 1.35; color: var(--text-3); }
-.ng-coming { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.ng-coming li { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid rgba(var(--ink-rgb), 0.08); }
-.ng-coming b { font: 600 22px var(--font-display); color: var(--ng-amber); }
-.ng-coming span { font-size: 16px; color: var(--text); }
+/* Regeln: immer 4 × 2 Plätze gleicher Höhe, leere Plätze gedimmt; jede Zeile mit fester Zeilenzahl. */
+.ng-rules { flex: 0 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; gap: 8px; }
+.ng-rule { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 9px 16px; border-left: 3px solid rgba(var(--ink-rgb), 0.18); background: rgba(var(--bg-rgb), 0.35); border-radius: 0 var(--ng-r) var(--ng-r) 0; overflow: hidden; }
+.ng-rule.empty { border-left-color: rgba(var(--ink-rgb), 0.06); background: rgba(var(--bg-rgb), 0.14); }
+.ng-rule span, .ng-rule b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ng-rule span { height: 1.3em; font: 500 13.5px/1.3 var(--font-display); letter-spacing: 1.8px; text-transform: uppercase; color: var(--text-3); }
+.ng-rule b { height: 1.15em; font: 600 27px/1.15 var(--font-display); letter-spacing: 0.5px; color: var(--text-hi); }
+.ng-rule small { height: calc(2 * 1.35em); font-size: 14px; line-height: 1.35; color: var(--text-3); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.ng-rule.empty > * { visibility: hidden; }
+/* Was dich erwartet: immer 4 Zeilen gleicher Höhe, Titel einzeilig. */
+.ng-epoch-side .ng-h-gap { margin-top: 20px; }
+.ng-coming { flex: 0 0 auto; list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: auto; }
+.ng-coming li { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 12px; align-items: center; height: 42px; padding: 0; border-bottom: 1px solid rgba(var(--ink-rgb), 0.08); }
+.ng-coming li.empty { border-bottom-color: rgba(var(--ink-rgb), 0.04); }
+.ng-coming li.note { grid-template-columns: minmax(0, 1fr); }
+.ng-coming li.note span { color: var(--text-3); }
+.ng-coming b { font: 600 22px/1 var(--font-display); color: var(--ng-amber); font-variant-numeric: tabular-nums; }
+.ng-coming span { font-size: 16px; line-height: 1.3; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---- 4 Land ---------------------------------------------------------------- */
 .ng-country { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--ng-gap); }
