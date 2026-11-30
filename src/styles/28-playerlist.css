@@ -20,7 +20,7 @@
 .mk.pl .mk-need.short { color: var(--neg); border-color: currentColor; }
 
 /* ---- Tabelle: feste Spalten, Zellen 0 8px (×4/3) ---- */
-.mk .pl-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.mk .pl-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; } /* separate: keine Kerben in den Zeilenlinien an den Spaltengrenzen (Skalierung 0,75) */
 .mk .pl-table th, .mk .pl-table td { box-sizing: border-box; }
 .mk table.pl-table thead th {
   height: 46.67px; padding: 0 10.67px; white-space: nowrap; vertical-align: middle;
@@ -78,13 +78,17 @@
 .mk .pl-table .mk-nat img, .mk .pl-table .mk-nat svg { width: 32px; height: 21.33px; display: block; }
 .mk .pl-table td.mk-num { font-variant-numeric: tabular-nums; }
 
-/* Positionen: Etiketten 11 px 700, 1px 5px, Radius 3, Abstand 4; „+N“ grau */
+/* Positionen (Pascal 30.11.: „schlanker, 1:1 wie im Mockup“): Etiketten 11 px 700, 1px 5px, Radius 3,
+   Rand 1 px, Abstand 4; „+N“ grau. Bisher griff das nicht, weil die globalen Regeln .pos-badge
+   (29-look.css: feste Höhe 20 px, min-width 30 px, 11,5 px/600 in CSS-px = nur 8,6 px auf dem
+   Bildschirm, Sperrung 0,6 px) und .posb (feste Breite 82 px) gewannen. Chrome rundet Ränder auf
+   ganze CSS-px ab (1,33 → 1 = 0,75 Bildschirm-px), der Rest steckt im Innenabstand. */
 .mk .pl-table .posb { width: auto; gap: 5.33px; }
 .mk .pl-table .pos-badge, .mk .pl-table .pb-more-n {
-  width: auto; min-width: 0; height: auto; padding: 1.33px 6.67px; border-radius: 4px; border-width: 1.33px;
+  width: auto; min-width: 0; height: auto; padding: 1.67px 7px; border-radius: 4px; border-width: 1px;
   font-size: 14.67px; font-weight: 700; letter-spacing: 0; line-height: normal;
 }
-.mk .pl-table .pb-more-n { color: var(--text-3); background: rgba(93, 101, 112, 0.12); border: 1.33px solid rgba(93, 101, 112, 0.4); }
+.mk .pl-table .pb-more-n { color: var(--text-3); background: rgba(93, 101, 112, 0.12); border: 1px solid rgba(93, 101, 112, 0.4); }
 
 /* Stärke rechts fett · Sterne 117×22 · Marktwert fett · Gehalt normal */
 .mk .pl-table .mk-ov { font-weight: 700; }
@@ -94,7 +98,7 @@ b.pl-money { font-weight: 700; color: var(--text); }
 span.pl-money { font-weight: 400; }
 
 /* Empfehlung: Kreis 26×26, Rand 2 px, Text 12 px 700 */
-.mk .pl-table .mk-rec-c { width: 34.67px; height: 34.67px; box-sizing: border-box; border-width: 2.67px; font-family: var(--font-ui); font-size: 16px; font-weight: 700; }
+.mk .pl-table .mk-rec-c { width: 34.67px; height: 34.67px; box-sizing: border-box; border-width: 3px; font-family: var(--font-ui); font-size: 16px; font-weight: 700; }
 
 /* Wissen: Balken 7×26 mit Spur, Radius 2, Füllung von unten */
 .mk .pl-table .mk-know { width: 9.33px; height: 34.67px; border: none; border-radius: 2.67px; background: var(--border-soft); }
@@ -125,3 +129,5 @@ span.pl-money { font-weight: 400; }
 /* Spaltenkopf „Gehalt/Jahr“ passt dort nicht ganz: Kurzform (ui/Short.tsx) */
 [data-ui] .mk .pl-table th.pl-w-money .th-full { display: none; }
 [data-ui] .mk .pl-table th.pl-w-money .th-short { display: inline; }
+/* Drei Etiketten (2 + „+N“) dürfen wie im Mockup in den freien linken Rand der rechtsbündigen Stärke laufen */
+.mk table.pl-table td.pl-c-pos { overflow: visible; text-overflow: clip; }

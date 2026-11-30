@@ -16,7 +16,7 @@
   --np-sans: var(--font-ui);
   /* Sterne schwarz: sicher gefüllt, geschätzt grau, leer nur Umriss */
   --star-sure: var(--print); --star-est: rgba(var(--print-rgb), 0.28); --star-empty: transparent;
-  --star-line: var(--print); --star-empty-line: rgba(var(--print-rgb), 0.55);
+  --star-line: var(--print); --star-sure-line: var(--print); --star-est-line: var(--print); --star-empty-line: rgba(var(--print-rgb), 0.55);
   position: relative; height: 100%; color: var(--print);
   background: var(--np-paper, none) center / 100% 100% no-repeat;
   font-family: var(--np-text);

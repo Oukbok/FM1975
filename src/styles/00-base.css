@@ -157,11 +157,13 @@
   --st-2: #e08a48;   /* orange */
   --st-1: #e0545f;   /* rot */
   /* Sterne mit Spanne (components/StarRating.tsx): sicher gelb, geschätzt weiß, leer */
-  --star-sure: #f2c230;
-  --star-est: #ffffff;
-  --star-empty: #a9adb4;
-  --star-empty-line: rgba(var(--ink-rgb), 0.22);
-  --star-line: rgba(var(--ink-rgb), 0.42);
+  /* Sterne (Mockup Transfermarkt, Wunsch Pascal 30.11.): sicher Gold, Spanne Hellgold, leer nur Umriss */
+  --star-sure: #e9ac12; --star-sure-line: #d99a08;
+  --star-est: #f3d68a; --star-est-line: #e2b54a;
+  --star-empty: transparent;
+  --star-empty-line: #a9adb4;
+  --star-line: #d99a08;
+  --fam-unknown: #ffffff; /* noch unbekannter Anteil der Positionsvertrautheit (28-estimate.css) – früher = --star-est */
   /* Chancen-Meter im Textmodus (Signal: Aufbau → gefährlich → Abschluss) */
   --danger-1: #d7be5a;
   --danger-2: #e08a48;

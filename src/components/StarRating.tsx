@@ -1,7 +1,8 @@
 // =============================================================================
 // Sterne mit Spanne (Wunsch Pascal): fünf Vektor-Sterne (scharf in jeder Größe),
 // je Stern in Vierteln gefüllt: links unten, links oben, rechts unten, rechts oben. Sicherer Teil (bis `lo`)
-// gelb, geschätzter Teil (`lo` bis `hi`) weiß, Rest leer. Hover/Fokus/Tippen zeigt
+// gelb, geschätzter Teil (`lo` bis `hi`) hellgelb, Rest leer (nur grauer Umriss). Farben wie im
+// Transfermarkt-Mockup (Wunsch Pascal 30.11.): Tokens `--star-*` in 00-base.css / 31-dossier.css. Hover/Fokus/Tippen zeigt
 // die Spanne in Worten (status/StatusTip.tsx `useFloatTip`).
 // =============================================================================
 import { useId } from 'react';
@@ -69,8 +70,8 @@ export function StarRating({ lo, hi, size = 22, label, note, plain }: {
             );
           })}
         </g>
-        {/* Umriss: kräftig bei sicheren/möglichen Sternen, blass bei leeren – so hebt sich Weiß vom Papier ab */}
-        {[0, 1, 2, 3, 4].map((i) => <path key={i} className={`mk-star-line ${b > i ? 'hit' : 'empty'}`} d={STAR} transform={`translate(${i * (24 + gap)} 0)`} />)}
+        {/* Umriss wie im Mockup (Wunsch Pascal): sicher dunkleres Gold, Spanne helles Gold, leer grau ohne Füllung */}
+        {[0, 1, 2, 3, 4].map((i) => <path key={i} className={`mk-star-line ${a > i ? 'sure' : b > i ? 'est' : 'empty'}`} d={STAR} transform={`translate(${i * (24 + gap)} 0)`} />)}
       </svg>
       {!plain && tip.layer}
     </span>
