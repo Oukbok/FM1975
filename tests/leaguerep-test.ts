@@ -13,7 +13,7 @@ import { LEAGUE_REP_CURVES, repTargetAt, repRawAt, compressRep, expandRep } from
 import { dominanceBonus, recordEuroTitles } from '../src/engine/leagueRepTitles';
 import { WORLD_COUNTRIES } from '../src/data/world/countries';
 import { advanceWorldSeason, coefSum, countryLevel, euroParticipants, germanRank, initWorld, legacyCountryLevel, type WorldState } from '../src/engine/world';
-import { initLeagueRep, pickSurprises, seasonLeagueRep, STD_MAX_STEP, type LeagueRepMode } from '../src/engine/leagueRep';
+import { initLeagueRep, seasonLeagueRep, STD_MAX_STEP, type LeagueRepMode } from '../src/engine/leagueRep';
 import { createNewGame } from '../src/game/newGame';
 import { composeHome } from '../src/game/worldCompose';
 
@@ -91,14 +91,10 @@ function probe(mode: LeagueRepMode, off: number): { before: number; after: numbe
     if (Math.abs(steer) > STD_MAX_STEP + 0.11) fail(`Standard: Lenkung ${steer.toFixed(2)} größer als ±${STD_MAX_STEP}`);
     if (Math.sign(steer) !== -Math.sign(off) && Math.abs(steer) > 0.05) fail(`Standard: Lenkung ${steer.toFixed(2)} in die falsche Richtung (Abweichung ${off})`);
   }
-  const mk = () => { const w = initWorld(allEuroClubs(), 1975); initLeagueRep(w, 1975); return w; };
-  const a = pickSurprises(mk(), 1975, 'x1'), b = pickSurprises(mk(), 1975, 'x1'), c = pickSurprises(mk(), 1975, 'x2');
-  if (a.length !== 3) fail(`Standard: ${a.length} Überraschungsländer statt 3`);
-  if (a.join() !== b.join()) fail('Standard: Überraschungsländer bei gleicher Saat verschieden');
-  const w = mk(); const names = pickSurprises(w, 1975, 'x3');
-  const shifts = names.map((n) => w.countries[n].repSurprise ?? 0);
-  if (shifts.filter((x) => x > 0).length !== 2 || shifts.filter((x) => x < 0).length !== 1) fail(`Standard: Verschiebungen ${shifts.join(', ')} – erwartet zwei auf, einer ab`);
-  ok(`Lebendige Geschichte: Lenkung ≤ ±${STD_MAX_STEP} je Saison; Überraschungen fest je Saat (${a.join(', ')} | andere Saat: ${c.join(', ')})`);
+  const w = initWorld(allEuroClubs(), 1975); initLeagueRep(w, 1975, 'standard', 'x1');
+  const marked = Object.values(w.countries).filter((c) => c.repSurprise != null).length;
+  if (marked) fail(`Standard: ${marked} Überraschungsländer – es soll keine mehr geben`);
+  ok(`Lebendige Geschichte: Lenkung ≤ ±${STD_MAX_STEP} je Saison für alle Länder, keine Überraschungsländer`);
 }
 
 // 3c) Dominanz: 100 nur nach Jahren mit (fast) allen Titeln ------------------------------------------

@@ -3,8 +3,8 @@
 // -----------------------------------------------------------------------------
 // Wunsch Pascal (neuer Spielstart): Im Assistenten wählt man EINEN Realismusgrad –
 //   historic – Historisch: Ligen (und auf Wunsch Vereine) folgen deutlich der echten Geschichte
-//   standard – Lebendige Geschichte (Standard): nur kleine Auf-/Abwertung am Saisonende,
-//              dazu Überraschungsländer (engine/leagueRep.ts `pickSurprises`)
+//   standard – Lebendige Geschichte (Standard): nur kleine Auf-/Abwertung aller Länder am Saisonende
+//              Richtung echter Geschichte (keine Überraschungsländer)
 //   free     – Frei: Start mit den echten Stärken des Jahres, danach zählen nur Ergebnisse
 // und, getrennt, ob auch die VEREINE gelenkt werden („Ligen und Vereine“) oder nur die Ligen.
 //
@@ -31,8 +31,8 @@ export const REALISM_LEVELS: { id: Realism; label: string; short: string; desc: 
   },
   {
     id: 'standard', label: 'Lebendige Geschichte', short: 'Echter Verlauf mit Wendungen',
-    desc: 'Die Welt folgt der Geschichte nur locker: Am Saisonende gibt es eine kleine Auf- oder Abwertung Richtung echtem Ruf. Drei Überraschungsländer entwickeln sich stärker oder schwächer als damals – welche, verrät dir das Spiel nicht.',
-    leagues: 'Kleine Korrektur am Saisonende, drei Überraschungsländer',
+    desc: 'Die Welt folgt der Geschichte nur locker: Am Saisonende werden alle Länder ein kleines Stück in Richtung ihres echten Rufs auf- oder abgewertet. Wer international stark spielt, kann sich trotzdem anders entwickeln als damals.',
+    leagues: 'Kleine Korrektur aller Länder am Saisonende',
     clubs: 'Großklubs haben Rückenwind, Überraschungen bleiben häufig',
   },
   {

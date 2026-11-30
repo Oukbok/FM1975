@@ -4,7 +4,7 @@
 // Beim Spielstart wählbar (optionales Feld `game.leagueRepMode`) – im Assistenten zusammen mit
 // historyMode über die eine Frage „Historische Entwicklung“ (screens/newgame/draft.ts HISTORIC_LEVELS):
 //   historic – Ligen folgen grob der echten Geschichte (Zielkurve data/leagueReputation.ts)
-//   standard – „Lebendige Geschichte“: kleine Auf-/Abwertung am Saisonende + Überraschungsländer
+//   standard – „Lebendige Geschichte“: kleine Auf-/Abwertung aller Länder am Saisonende
 //   free     – Ligen entwickeln sich nur aus den eigenen Europapokal-Ergebnissen
 // Fehlt das Feld (alte Spielstände), bleibt alles wie bisher: Landesniveau aus
 // COUNTRY_TRENDS (data/worldSeed.ts), kein Ligaruf.
@@ -24,7 +24,7 @@ export const LEAGUE_REP_MODES: { id: LeagueRepMode; label: string; desc: string 
   },
   {
     id: 'standard', label: 'Lebendige Geschichte',
-    desc: 'Die Ligen folgen der Geschichte nur locker: Am Saisonende gibt es höchstens eine kleine Auf- oder Abwertung (bis 2 Ruf-Punkte) Richtung echtem Ruf. Dazu entwickeln sich drei Überraschungsländer stärker oder schwächer als in der Geschichte.',
+    desc: 'Die Ligen folgen der Geschichte nur locker: Am Saisonende gibt es höchstens eine kleine Auf- oder Abwertung (bis 2 Ruf-Punkte) Richtung echtem Ruf.',
   },
   {
     id: 'free', label: 'Frei',

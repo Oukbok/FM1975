@@ -16,10 +16,9 @@
 //      fünf Saisons hat), dazu 2 % zurück zur eigenen Grundgröße beim Start und ein
 //      kleiner Zufall (Wirtschaft, Generationen).
 //   2. Lebendige Geschichte (Standard, `standard`): kleine Auf-/Abwertung am Saisonende – STD_PULL = 10 %
-//      der Abweichung zur Zielkurve, höchstens STD_MAX_STEP = 2 Ruf-Punkte je Saison. Dazu beim Start
-//      SURPRISE_COUNT = 3 Überraschungsländer (`WorldCountry.repSurprise`): ihre Zielkurve liegt 8–14 Punkte
-//      höher (zwei Aufsteiger aus dem Mittelfeld) bzw. tiefer (ein Absteiger aus der Spitze) – sie entwickeln
-//      sich über die Jahre stärker/schwächer als in der Geschichte. Auswahl je Spiel über eine Saat.
+//      der Abweichung zur Zielkurve, höchstens STD_MAX_STEP = 2 Ruf-Punkte je Saison – für ALLE Länder gleich.
+//      Keine Überraschungsländer mehr (Wunsch Pascal 30.11.2026); ein in alten Spielständen gesetztes
+//      `WorldCountry.repSurprise` wird ignoriert. `pickSurprises` bleibt nur für alte Tests/Werkzeuge.
 //   3. Nur Historisch: Danach wird ein Teil der Abweichung zur historischen Zielkurve
 //      (data/leagueReputation.ts) abgebaut – HIST_PULL = 30 % (mindestens ein Viertel:
 //      20 Punkte über der Kurve → mindestens −5, netto nach Schritt 1), symmetrisch auch nach oben.
@@ -84,10 +83,10 @@ export function initCountryRep(c: WorldCountry, year: number): void {
   c.repHist = [];
 }
 
-/** Alle aktiven Länder mit Ligaruf versehen (Spielstart); „Lebendige Geschichte“ wählt dazu die Überraschungsländer. */
-export function initLeagueRep(w: WorldState, year: number, mode?: LeagueRepMode, salt = ''): void {
+/** Alle aktiven Länder mit Ligaruf versehen (Spielstart). */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function initLeagueRep(w: WorldState, year: number, _mode?: LeagueRepMode, _salt = ''): void {
   for (const c of Object.values(w.countries)) if (c.active) initCountryRep(c, year);
-  if (mode === 'standard') pickSurprises(w, year, salt);
 }
 
 /**
@@ -145,9 +144,9 @@ export function seasonLeagueRep(w: WorldState, year: number, mode: LeagueRepMode
     let v = c.rep + FREE_PULL * full * ((earned[c.name] ?? c.rep) - c.rep)
       + STRUCT_PULL * ((c.repStart ?? c.rep) - c.rep) + gauss(r) * REP_NOISE;
     if (mode === 'standard') {
-      // Kleine Auf-/Abwertung Richtung Kurve (Überraschungsländer: verschobene Kurve), höchstens ±STD_MAX_STEP.
+      // Kleine Auf-/Abwertung aller Länder Richtung Kurve, höchstens ±STD_MAX_STEP.
       const fade = historicFade(year);
-      const target = clamp(repTargetAt(c.name, year) + (c.repSurprise ?? 0) + dominanceBonus(w, c.name), 0, 100);
+      const target = clamp(repTargetAt(c.name, year) + dominanceBonus(w, c.name), 0, 100);
       v += clamp((target - v) * STD_PULL * fade, -STD_MAX_STEP, STD_MAX_STEP);
     } else if (mode === 'historic') {
       // Nach den echten Daten (2025) läuft die Lenkung aus (Halbwertszeit 25 Jahre, historicFade) –

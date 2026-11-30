@@ -69,7 +69,7 @@ export const INFO_TEXTS = {
   },
   ligaruf: {
     title: 'Ligaruf & Entwicklung der Ligen',
-    text: 'Jedes Land im Hintergrund hat einen Ligaruf von 0 bis 100. 4 Punkte Ruf sind 1 Punkt Stärke für alle Vereine des Landes – das wirkt auf Europapokal-Erfolge, Fünfjahreswertung und Startplätze. Realismus Historisch: Am Saisonende wird mindestens ein Viertel der Abweichung zum echten Ruf abgebaut. Lebendige Geschichte: höchstens 2 Punkte Korrektur je Saison, dazu drei Überraschungsländer. Frei: nur die Europapokal-Ergebnisse zählen. Dein Heimatland bleibt außen vor.',
+    text: 'Jedes Land im Hintergrund hat einen Ligaruf von 0 bis 100. 4 Punkte Ruf sind 1 Punkt Stärke für alle Vereine des Landes – das wirkt auf Europapokal-Erfolge, Fünfjahreswertung und Startplätze. Realismus Historisch: Am Saisonende wird mindestens ein Viertel der Abweichung zum echten Ruf abgebaut. Lebendige Geschichte: höchstens 2 Punkte Korrektur je Saison für alle Länder. Frei: nur die Europapokal-Ergebnisse zählen. Dein Heimatland bleibt außen vor.',
     wiki: 'league-reputation',
   },
   ligaansehen: {
