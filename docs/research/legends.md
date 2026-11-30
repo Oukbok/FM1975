@@ -6,6 +6,9 @@ allen UI-sichtbaren Daten stehen **nur verfremdete Namen**; diese Datei ist die 
 Daten: `src/data/legends/` (Format `types.ts`), Ablauf `src/game/legendsGame.ts`, Erzeugung `src/game/legendFactory.ts`,
 zufällige Starspieler `src/game/starGen.ts`, Vereine `src/game/starPlace.ts`, Regeln `src/data/starRules.ts`.
 Messung und Entscheidungen 11/2026: Abschnitt „Starspieler weltweit“ am Ende.
+**Jahrgangslisten (30.11.2026, Wunsch Pascal):** dazu ~10 bekannte Spieler je Geburtsjahrgang 1955–2008 (458 weitere,
+zusammen 610) – Vorbilder in `legends-jahrgaenge.md`; Sterne, Startverein, Export/Import und DDR-Flucht im Abschnitt
+„Starspieler 2“ am Ende.
 
 ## Auswahlkriterien
 1. **Aktiv 1975–2026**: mindestens eine Saison als Profi in diesem Zeitraum (Zoff, Maier, Beckenbauer, Cruyff,
@@ -268,3 +271,27 @@ deshalb ändert sich die Zahl der Stars in der Spielerliga kaum. Messung mit gle
 
 Kein spürbarer Effekt auf die Spielerliga: Unterschiede in beide Richtungen, im Rahmen des Zufalls (ein Lauf je Fassung).
 - Spielstand: +3–5 Mio. Zeichen nach 30–50 Jahren (mehr Weltspieler, weil niemand mehr gelöscht wird), ≈ +13 %.
+
+## Starspieler 2 (30.11.2026, Entscheidungen Pascal)
+
+1. **Bekannte Gesichter:** ~10 reale Vorbilder je Geburtsjahrgang 1955–2008 (`list5–10.ts`, Vorbilder in
+   `legends-jahrgaenge.md`), alle Kontinente und Positionen. Zufällige Starspieler nur noch als 2–3 Überraschungen je
+   Jahrgang plus die Lücke bis 10 Einträge (`genCount`); nach den realen Jahrgängen also ~12–13 zufällige je Jahrgang.
+2. **Sterne** (1–5, halbe Schritte) legen das Potenzial zum Karrierestart fest (Spielskala `STAR_POT`): 2,5 → 82–83,
+   3 → 84–85, 3,5 → 86–87, 4 → 88–90, 4,5 → 91–94, 5 = Jahrhunderttalent → 93–97 (Spitze um 95). Ältere Einträge behalten
+   ihr Potenzial (Sterne daraus abgeleitet). Auf-/Abwertungen über die normale Entfaltung bleiben.
+3. **Editor:** Liste nach jeder Spalte sortierbar (Sterne, Startverein …), Startverein = Datensatz- oder Weltdaten-Verein
+   (Übersee wechselt im üblichen Alter dorthin), Export/Import als Datei `fm1975-starspieler` mit optionalen Spielerbildern.
+4. **Flucht aus dem Ostblock – DDR häufiger.** Fußball stellte die meisten Republikflüchtlinge des DDR-Leistungssports
+   (Stasi-Akten, Ausstellung „Im Objektiv der Staatsmacht“ des Bundesarchivs): Norbert Nachtweih und Jürgen Pahl 1976
+   (U21-Spiel in der Türkei), Lutz Eigendorf 1979 (Freundschaftsspiel BFC – Kaiserslautern), Trainer Jörg Berger 1979
+   (Jugoslawien), Falko Götz und Dirk Schlegel 1983 (Europapokal in Belgrad, ein Jahr Sperre), Frank Lippmann 1986
+   (Uerdingen) u. a. – etwa ein bekannter Fall alle ein bis zwei Jahre; fast alle gingen in die Bundesliga (gleiche Sprache,
+   automatisch Bundesbürger). Polen, Ungarn und die ČSSR ließen ältere Spieler ab Ende der 1970er legal ins westliche Ausland
+   wechseln (z. B. Deyna 1978, Nyilasi 1983, Panenka 1981), Fluchten waren dort seltener; die Sowjetunion öffnete 1988.
+   Umsetzung (`FLIGHT`/`FLIGHT_WEIGHT` in data/starRules.ts, game/starFlight.ts): je Saison ein Wurf DDR (0,5) und ein Wurf
+   übriger Ostblock (0,3, Gewicht je Land); beim BRD-Start (DDR ohne Kader) ein unsichtbarer DDR-Starspieler (Gewicht 0,12)
+   oder ein Oberliga-Spieler ohne Namen, der neu bei einem Verein der Bundesrepublik auftaucht; Sperre ein Jahr.
+   Prüfung (`tests/star-extra-checks.ts`, 4 Spielstände × 15 Jahre): DDR 31, übriger Ostblock 12 Fälle (≈ 0,5 bzw. 0,2 je Saison),
+   davon 3 DDR-Starspieler. Quellen: bpb „Die Mauer muss weg“ (Fußball in der DDR), Bundesarchiv „Im Objektiv der Staatsmacht –
+   Surveilling sports traitors“, Biografien der genannten Spieler.

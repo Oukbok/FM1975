@@ -11,7 +11,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { createNewGame } from '../src/game/newGame';
 import { BUILTIN_LEGENDS, LEGENDS, isCentury, starPotRange } from '../src/data/legends';
-import { listPerBirthYear } from '../src/game/starGen';
+import { extraCount, listPerBirthYear } from '../src/game/starGen';
 import { defOfKey, initLegends, legendIds, legendsDaily, migrateLegendCaps } from '../src/game/legendsGame';
 import { genCenturyCount, genCount, genDef } from '../src/game/starGen';
 import { starCands, youthWeightOf } from '../src/game/starPlace';
@@ -92,7 +92,7 @@ if (errs.length) fail('Editor-Prüfung: ' + errs.map((e) => e.text).join(' | '))
   const counts = [], pos = new Map<string, number>(), land = new Map<string, number>();
   for (let y = 1975; y < 2075; y++) {
     const n = genCount(salt, y); counts.push(n);
-    for (let i = 0; i < n; i++) { const d = genDef(salt, y, i); pos.set(grp(d.pos), (pos.get(grp(d.pos)) ?? 0) + 1); land.set(d.country, (land.get(d.country) ?? 0) + 1); if (isCentury(d) || d.gamePot! > 90 || d.gamePot! < 84) fail(`zufälliger Star ${d.id} Potenzial ${d.gamePot}`); }
+    for (let i = 0; i < n; i++) { const d = genDef(salt, y, i); pos.set(grp(d.pos), (pos.get(grp(d.pos)) ?? 0) + 1); land.set(d.country, (land.get(d.country) ?? 0) + 1); if (isCentury(d) || d.gamePot! > 94 || d.gamePot! < 82 || (i < extraCount(salt, y) && d.gamePot! > 90)) fail(`zufälliger Star ${d.id} Potenzial ${d.gamePot}`); }
   }
   // 2–3 Überraschungen + Lücke der Liste bis 10 je Geburtsjahrgang.
   for (let y = 1975; y < 2075; y++) { const gap = Math.max(0, 10 - listPerBirthYear(y - 15)), n = genCount(salt, y); if (n < 2 + gap || n > 3 + gap) fail(`Zahl ${y}: ${n} bei Lücke ${gap}`); }
@@ -260,7 +260,8 @@ for (const [label, o] of [['Start 2010', { startYear: 2010 }], ['Heimatland Engl
   for (const id of ids) { const at = whereOf(gx, id); if (at) lands.set(at.land, (lands.get(at.land) ?? 0) + 1); }
   const own = [...ids].filter((id) => gx.players[id]?.clubId === gx.managedClubId).length;
   if (own) fail(`${label}: ${own} Profis beim eigenen Verein`);
-  if (full > 25) fail(`${label}: ${full} Profis in der Spielerliga (Masseneinwanderung)`);
+  // Seit den Jahrgangslisten (~10 je Jahrgang) sind beim späten Start viel mehr Stars da; Maßstab: Anteil statt fester Zahl.
+  if (full > Math.max(25, ids.size * 0.2)) fail(`${label}: ${full} von ${ids.size} Profis in der Spielerliga (Masseneinwanderung)`);
   ok(`${label}: ${ids.size} Starspieler, ${full} Profis in der Spielerliga, Länder ${[...lands.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `${k} ${n}`).join(', ')} (${year})`);
 }
 

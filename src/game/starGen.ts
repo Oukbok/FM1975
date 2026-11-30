@@ -8,13 +8,13 @@
 // fest aus Spielstand-Salz + Jahrgang + Nummer entsteht (`genDef`) – nichts davon
 // muss gespeichert werden, bis er erscheint. Land nach Fußballstärke und Epoche
 // (data/starRules.ts `STAR_NATIONS`), Positionen ausgewogen, Name passend zur
-// Herkunft (data/ethnicity.ts). Potenzial auf der Spielskala (`gamePot`): Stars
-// 84–90 (selten über 88), Jahrhunderttalente 95–96.
+// Herkunft (data/ethnicity.ts). Potenzial auf der Spielskala (`gamePot`): Überraschungen
+// 84–90 (selten über 88), Lückenfüller wie die Liste (82–94), Jahrhunderttalente 95–96.
 // Kennungen: `g<Jahr>_<n>` (Starspieler), `c<Jahr>_<n>` (Jahrhunderttalent),
 // Jahr = Jahrgang mit 15 (Spawn-Jahr).
 // =============================================================================
 import type { Position } from '../types';
-import { LEGENDS, isCentury, starsOf, type LegendDef, type LegendType } from '../data/legends';
+import { LEGENDS, isCentury, starPotRange, starsOf, type LegendDef, type LegendType } from '../data/legends';
 import { ORIGINS } from '../data/origins';
 import { nameAndFace } from '../data/ethnicity';
 import { STAR_EXTRA, STAR_NATIONS, STAR_POSITIONS, STARS_TARGET, starNationWeight } from '../data/starRules';
@@ -42,6 +42,20 @@ const CENTURY_POS: [Position, number][] = [['TW', 0.3], ['IV', 0.8], ['LIB', 0.3
 const tri = (r: () => number) => r() + r() - 1;
 const roll = (r: () => number, lo: number, hi: number) => Math.round(lo + r() * (hi - lo));
 
+/** Sterne der Jahrgangslisten (list5–10): 2,5 ★ 8 %, 3 ★ 30 %, 3,5 ★ 30 %, 4 ★ 25 %, 4,5 ★ 7 % → Potenzial in der Spanne. */
+const LIST_SHARE: [number, number][] = [[2.5, 0.08], [3, 0.30], [3.5, 0.30], [4, 0.25], [4.5, 0.07]];
+function listLikePot(u: number): number {
+  let lo = 0;
+  for (const [st, w] of LIST_SHARE) {
+    if (u < lo + w || st === 4.5) {
+      const [a, b] = starPotRange(st);
+      return Math.min(b, a + Math.floor(((u - lo) / w) * (b - a + 1)));
+    }
+    lo += w;
+  }
+  return 85;
+}
+
 /** Zufälliger Starspieler `n` des Spawn-Jahrgangs `year` (mit 15). Immer gleich je Salz. */
 export function genDef(salt: string, year: number, n: number, century = false): LegendDef {
   const id = `${century ? 'c' : 'g'}${year}_${n}`;
@@ -56,7 +70,10 @@ export function genDef(salt: string, year: number, n: number, century = false): 
   const origin = ORIGINS[COUNTRY_ORIGIN[country] ?? ''] ?? ORIGINS.ger;
   const nf = nameAndFace(origin, seededRng(`${id}|${salt}|name`), born, `${id}${salt}`);
   // Potenzial (Spielskala): Starspieler 84 + Ausreißer-Schwanz (Mittel 2) bis 90, Jahrhunderttalent 95–96.
-  const pot = century ? 95 + (r() < 0.4 ? 1 : 0) : Math.round(clamp(84 - Math.log(Math.max(1e-6, 1 - r())) * 2, 84, 90));
+  // Überraschungen (die ersten `extraCount`): 84 + Ausreißer-Schwanz bis 90. Lückenfüller (statt fehlender Listen-
+  // einträge, nach den realen Jahrgängen alle): Sterne verteilt wie die Liste (gleicher Wurf, nur andere Abbildung).
+  const u = century ? 0 : r();
+  const pot = century ? 95 + (r() < 0.4 ? 1 : 0) : n >= extraCount(salt, year) ? listLikePot(u) : Math.round(clamp(84 - Math.log(Math.max(1e-6, 1 - u)) * 2, 84, 90));
   const types = TYPES[pos] ?? ['antreiber'];
   const foot = pos === 'LV' || pos === 'LA' || pos === 'LM' ? (r() < 0.8 ? 'left' : 'right') : r() < 0.2 ? 'left' : r() < 0.06 ? 'both' : 'right';
   const d: LegendDef = {
@@ -92,9 +109,13 @@ export function listPerBirthYear(year: number): number {
  * `STARS_TARGET` Einträge des Geburtsjahrgangs – nach den realen Jahrgängen also der ganze Jahrgang.
  */
 export function genCount(salt: string, year: number): number {
+  return extraCount(salt, year) + Math.max(0, STARS_TARGET - listPerBirthYear(year - 15));
+}
+
+/** Zahl der Überraschungen (`STAR_EXTRA`) des Spawn-Jahrgangs, fest je Salz. */
+export function extraCount(salt: string, year: number): number {
   const [lo, hi] = STAR_EXTRA;
-  const extra = lo + (hashStr(`starcount|${salt}|${year}`) % (hi - lo + 1));
-  return extra + Math.max(0, STARS_TARGET - listPerBirthYear(year - 15));
+  return lo + (hashStr(`starcount|${salt}|${year}`) % (hi - lo + 1));
 }
 
 /** Jahrhunderttalente der Liste je Geburtsjahrzehnt (für die Lücke, die zufällige füllen). */
