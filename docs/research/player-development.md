@@ -67,7 +67,18 @@ Faktor auf Angriff/Kontrolle/Abwehr: ab 65 linear bis +4 % (90), 35–65 neutral
 Messung `MODE=mood node scripts/matchbench.mjs 2500` (Verein aus dem Ligamittelfeld 1995, Gegner fest
 auf 55): siehe Tabelle unten.
 
-MOOD_TABLE
+| Teamstimmung | Faktor | Punkte/Spiel | Tordifferenz |
+|---:|---:|---:|---:|
+| 10 | 0,940 | 1,28 (−0,01) | −0,13 |
+| 25 | 0,976 | 1,29 (±0) | −0,13 |
+| 40–55 | 1,000 | 1,29 | −0,11 |
+| 70 | 1,008 | 1,32 (+0,02) | −0,09 |
+| 80 | 1,024 | 1,32 (+0,03) | −0,09 |
+| 95 | 1,040 | 1,33 (+0,04) | −0,06 |
+
+Die Wirkung bleibt bewusst klein: Siege heben die Stimmung (KI-Vereine 39–81 aus ihrer Form), die
+Stimmung hebt die Leistung – ohne Serien zu erzwingen. Der Malus wirkt in der Engine schwächer als der
+Bonus (Tordifferenz −0,02 bei 10); stärker wäre ein Stellwert in `MOOD_MALUS_MAX`.
 
 ## 4. Rollen und Spielzeit (`game/squadRolesGame.ts`, `engine/squadRoles.ts`)
 
@@ -91,8 +102,8 @@ Messung `node scripts/run-ts.mjs tests/roles-bench.ts` (stärkster, mittlerer, s
 |---|---:|---:|
 | unzufrieden (< 45) am Saisonende je Kader | 6,3 | 1,4 |
 | verärgert (< 30) gesamt | 26 | 1 |
-| Rolle verfehlt | 38 % | 15 % (fast nur Ersatzspieler außerhalb des Spieltagskaders, 1975 mit zwei Wechseln) |
-| Wechselwunsch wegen der Rolle | 10 | 3 |
-| Stammspieler Ø Minutenanteil (Erwartung 62 %) | 78 % (12 verfehlt) | 90 % (0 verfehlt) |
+| Rolle verfehlt | 38 % | 18 % (fast nur Ersatzspieler außerhalb des Spieltagskaders, v. a. 1975 mit zwei Wechseln) |
+| Wechselwunsch wegen der Rolle | 10 | 0 |
+| Stammspieler Ø Minutenanteil (Erwartung 62 %) | 78 % (12 verfehlt) | 89 % (1 verfehlt) |
 
-ROLES_COACH
+Mit dem Co-Trainer (`LINEUP=coach`, `autoFillLineup` vor jedem Spieltag): unzufrieden 1,4 je Kader, verärgert 0, Rolle verfehlt 18 %, Wechselwunsch 1 (vorher 2,3 je Kader ohne Spielpraxis-Vorzug in `autoFillLineup`).
