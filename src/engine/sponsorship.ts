@@ -73,7 +73,9 @@ export function sponsorPull(c: Club, year: number, mode: SponsorSlotDef['reach']
   const expo = mode === 'regional' ? 1 : pullExponent(year);
   // Strahlkraft (engine/clubLegacy.ts): Jahrzehnte Erfolg ziehen zusätzlich Sponsoren an (gedämpft:
   // die Marke im Exponenten enthält den Erfolg schon).
-  return clamp(Math.pow(ratio, expo) * Math.sqrt(legacyFx(c.id)), 0.12, 9);
+  // Obergrenze 6 (vorher 9): Der Rekordmeister erlöst mit Werbung rund das Sechsfache eines Median-Erstligisten;
+  // mit 9 kamen in 50-Jahre-Läufen drei KI-Vereine auf je ≈ 450 Mio. € Sponsoring (docs/research/finanzen-startjahre.md).
+  return clamp(Math.pow(ratio, expo) * Math.sqrt(legacyFx(c.id)), 0.12, 6);
 }
 
 /** Anteil einer Liga-Ebene am Werbemarkt der 1. Liga (wie tierScale; regional wie das Stadiongeschäft). */

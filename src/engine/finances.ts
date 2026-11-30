@@ -62,8 +62,8 @@ function scalesFor(club: Club, date: string) {
     commercial: comm * commercialMultiplier(club, y),
     // Fanartikel: an Stadionbesucher gekoppelt, wachsen aber mit gut der Hälfte der
     // Vermarktung (1975 kaum vorhanden, ab den 1990ern eine eigene Säule) und der Marke.
-    // Trikots verkaufen vor allem die ganz Großen: Strahlkraft wirkt hier doppelt (engine/clubLegacy.ts).
-    merch: (1 + (comm - 1) * MERCH_GROWTH) * commercialMultiplier(club, y) * legacyFx(club.id),
+    // Trikots verkaufen vor allem die ganz Großen: Strahlkraft wirkt hier stärker (engine/clubLegacy.ts).
+    merch: (1 + (comm - 1) * MERCH_GROWTH) * commercialMultiplier(club, y) * Math.sqrt(legacyFx(club.id)),
   };
 }
 
