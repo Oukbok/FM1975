@@ -51,11 +51,14 @@ async function session(waitMs) {
     const el = [...document.querySelectorAll('.tn-sub-item, .sub3-tab, [role="tab"], button')].find((b) => b.textContent.trim() === label);
     if (!el) return null;
     const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+    // Fertig = Seitenzähler des Spielerpools da und erste Tabellenzeile neu (MarketTable `.mk-table`).
+    const firstRow = () => document.querySelector('.sub3-page-n') ? document.querySelector('.mk-table tbody tr')?.textContent ?? null : null;
+    const before = firstRow();
     const t0 = performance.now();
     el.click();
     await frame();
     const limit = t0 + 60000;
-    while ((document.querySelector('.lazy-page, .lazy-overlay') || !document.querySelector('.ptm-table tbody tr')) && performance.now() < limit) await frame();
+    while ((document.querySelector('.lazy-page, .lazy-overlay') || !firstRow() || firstRow() === before) && performance.now() < limit) await frame();
     return Math.round(performance.now() - t0);
   }, label);
   const first = await open('Spielerpool');
@@ -66,8 +69,8 @@ async function session(waitMs) {
   await page.locator('.hd-nav-item', { hasText: 'Transfermarkt' }).first().click();
   await page.waitForTimeout(300);
   const again = await open('Spielerpool');
-  const rows = await page.locator('.ptm-table tbody tr').count();
-  const firstName = await page.locator('.ptm-table tbody tr').first().innerText().catch(() => '');
+  const rows = await page.locator('.mk-table tbody tr').count();
+  const firstName = await page.locator('.mk-table tbody tr').first().innerText().catch(() => '');
   await ctx.close();
   return { first, other, back, again, rows, firstName: firstName.replace(/\s+/g, ' ').slice(0, 60), errors };
 }

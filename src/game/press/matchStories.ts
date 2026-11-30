@@ -224,7 +224,7 @@ export function leagueStories(c: PressCtx): LeagueOut {
     const n = after.length;
     const bottom = after.slice(-3);
     stories.push(story(c, {
-      kind: 'tabelle', rubric: 'Tabelle', date: c.date, weight: newLead ? 55 : 22,
+      kind: 'tabelle', rubric: `Tabelle · ${c.league}`, date: c.date, weight: newLead ? 55 : 22,
       headline: c.say(newLead ? 'hl_spitze_neu' : 'hl_spitze', { club: c.name(lead.clubId) }),
       body: [
         c.say('tb_lead', tbSlots(c.name(lead.clubId), lead)),
@@ -242,7 +242,7 @@ export function leagueStories(c: PressCtx): LeagueOut {
     if (kellerId !== lastBefore || kellerId === c.my || c.rng() < 0.35) {
       const kr = after.find((r) => r.clubId === kellerId)!;
       stories.push(story(c, {
-        kind: 'tabelle', rubric: 'Abstiegskampf', date: c.date, weight: kellerId === c.my ? 70 : 18,
+        kind: 'tabelle', rubric: `Abstiegskampf · ${c.league}`, date: c.date, weight: kellerId === c.my ? 70 : 18,
         headline: c.say('hl_keller', { club: c.name(kellerId) }),
         body: [c.say('tb_lead', tbSlots(c.name(kellerId), kr)), c.say('tb_keller', { bottom: listAnd(bottom.map((r) => c.name(r.clubId))) })],
         image: { kind: 'club', id: kellerId }, clubs: [kellerId], targets: [{ kind: 'screen', screen: 'table', label: 'Tabelle' }],
@@ -272,7 +272,7 @@ export function leagueStories(c: PressCtx): LeagueOut {
     const p = c.player(pid);
     if (!mark || !p) continue;
     stories.push(story(c, {
-      kind: 'rekord', rubric: 'Torjäger', date: c.date, weight: 16 + mark,
+      kind: 'rekord', rubric: `Torjäger · ${c.league}`, date: c.date, weight: 16 + mark,
       headline: c.say('hl_rekord_marke', { player: p.fullName, n: mark }),
       body: [c.say('rk_body', { player: p.fullName, n: mark, club: c.name(p.clubId) }, ['marke'])],
       image: { kind: 'player', id: p.id }, people: [p.id], clubs: [p.clubId], targets: [{ kind: 'screen', screen: 'table', label: 'Bestenliste' }],
@@ -325,7 +325,7 @@ export function previewStories(c: PressCtx): PressStory[] {
   if (fav.length === 3) {
     const s = { a: c.name(fav[0]), b: c.name(fav[1]), c: c.name(fav[2]) };
     out.push(story(c, {
-      kind: 'vorschau', rubric: 'Saisonvorschau', date: c.date, weight: 48, headline: c.say('hl_favoriten', s), body: [c.say('fv_body', s)],
+      kind: 'vorschau', rubric: `Saisonvorschau · ${c.league}`, date: c.date, weight: 48, headline: c.say('hl_favoriten', s), body: [c.say('fv_body', s)],
       image: { kind: 'club', id: fav[0] }, clubs: fav, targets: [{ kind: 'screen', screen: 'table', label: 'Tabelle' }],
     }));
   }
