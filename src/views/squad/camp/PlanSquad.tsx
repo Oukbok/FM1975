@@ -13,9 +13,9 @@ import PosBadge from '../../../components/PosBadge';
 const POS_ORDER = ['TW', 'LIB', 'IV', 'RV', 'LV', 'DM', 'ZM', 'RM', 'LM', 'OM', 'RA', 'LA', 'HS', 'MS'];
 
 type SortKey = 'pos' | 'name' | 'age' | 'ovr' | 'fit' | 'st';
-const COLS: { k: SortKey; label: string }[] = [
+const COLS: { k: SortKey; label: string; title?: string }[] = [
   { k: 'pos', label: 'Pos' }, { k: 'name', label: 'Name' }, { k: 'age', label: 'Alter' },
-  { k: 'ovr', label: 'Stärke' }, { k: 'fit', label: 'Fitness' }, { k: 'st', label: 'Status' },
+  { k: 'ovr', label: 'Stärke' }, { k: 'fit', label: 'Fit.', title: 'Fitness' }, { k: 'st', label: 'Status' },
 ];
 /** Erste Richtung je Spalte: Texte/Position aufsteigend, Werte absteigend. */
 const DESC_FIRST: Record<SortKey, boolean> = { pos: false, name: false, age: false, ovr: true, fit: true, st: true };
@@ -43,7 +43,7 @@ function Head({ sort, onSort }: { sort: Sort; onSort: (s: Sort) => void }) {
     <div className="cp-pl head" role="row">
       <span />
       {COLS.map((c) => (
-        <button key={c.k} type="button" className={`cp-sort ${sort.k === c.k ? `on ${sort.desc ? 'desc' : 'asc'}` : ''} cp-h-${c.k}`}
+        <button key={c.k} type="button" className={`cp-sort ${sort.k === c.k ? `on ${sort.desc ? 'desc' : 'asc'}` : ''} cp-h-${c.k}`} title={c.title ?? c.label}
           onClick={() => onSort(sort.k === c.k ? { k: c.k, desc: !sort.desc } : { k: c.k, desc: DESC_FIRST[c.k] })}>{c.label}</button>
       ))}
     </div>
@@ -84,9 +84,10 @@ export function PlanSquad({ pros, youth, squad, invited, setSquad, setInvited }:
       <section className="cp-squad-main">
         <div className="cp-squad-bar">
           <span className="cp-sec">Profis <b>{pros.filter((p) => squad.has(p.id)).length}</b> von {pros.length}</span>
-          <button className="dchip" onClick={() => setSquad(new Set(healthy.map((p) => p.id)))}>Alle Gesunden</button>
-          <button className="dchip" onClick={() => setSquad(new Set(pros.map((p) => p.id)))}>Verletzte zur Reha mit</button>
-          <button className="dchip" onClick={() => setSquad(new Set([...healthy].sort((a, b) => b.overall - a.overall).slice(0, 20).map((p) => p.id)))}>Nur die besten 20</button>
+          <span className="cp-qlabel">Auswahl</span>
+          <button className="btn btn-ghost btn-sm cp-qbtn" onClick={() => setSquad(new Set(healthy.map((p) => p.id)))}>Alle Gesunden</button>
+          <button className="btn btn-ghost btn-sm cp-qbtn" onClick={() => setSquad(new Set(pros.map((p) => p.id)))}>Verletzte zur Reha mit</button>
+          <button className="btn btn-ghost btn-sm cp-qbtn" onClick={() => setSquad(new Set([...healthy].sort((a, b) => b.overall - a.overall).slice(0, 20).map((p) => p.id)))}>Nur die besten 20</button>
         </div>
         <Head sort={sortP} onSort={setSortP} />
         <div className="cp-pl-list">
@@ -94,7 +95,10 @@ export function PlanSquad({ pros, youth, squad, invited, setSquad, setInvited }:
         </div>
       </section>
       <section className="cp-squad-side">
-        <div className="cp-sec">Jugendspieler einladen <b>{invited.size}</b> / {CAMP_YOUTH_MAX}</div>
+        <div className="cp-squad-bar">
+          <span className="cp-sec">Jugendspieler einladen <b>{invited.size}</b> / {CAMP_YOUTH_MAX}</span>
+          {invited.size > 0 && <button className="btn btn-ghost btn-sm cp-qbtn" onClick={() => setInvited(new Set())}>Keinen einladen</button>}
+        </div>
         {youth.length ? (
           <div className="cp-youth">
           <Head sort={sortY} onSort={setSortY} />

@@ -21,7 +21,8 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404).end(); }
 }).listen(0);
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+const [VW, VH] = (process.env.VIEW || '1920x1080').split('x').map(Number);
+const page = await browser.newPage({ viewport: { width: VW, height: VH } });
 const errors = [];
 page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
@@ -63,6 +64,18 @@ async function shot(name, scope = '.app-main') {
     }
     const m = document.querySelector('.cp-main');
     if (m && m.scrollHeight > m.clientHeight + 2) out.push(`Planer-Inhalt abgeschnitten (${m.scrollHeight - m.clientHeight}px)`);
+    // Überlappung in den Tabellen der Reisegruppe: Nachbarzellen einer Zeile dürfen sich nicht schneiden,
+    // Text in Kopf-/Positionszellen nicht über die Zelle hinausragen.
+    let ov = 0, ex = [];
+    for (const row of document.querySelectorAll('.cp-pl')) {
+      const cells = [...row.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0);
+      for (let i = 1; i < cells.length; i++) if (cells[i].left < cells[i - 1].right - 1) { ov++; if (ex.length < 3) ex.push((row.children[i].textContent || '').slice(0, 20)); }
+      for (const c of row.querySelectorAll('.cp-sort, .posb')) if (c.scrollWidth > c.clientWidth + 1) { ov++; if (ex.length < 3) ex.push((c.textContent || '').slice(0, 20)); }
+    }
+    if (ov) out.push(`Reisegruppe: ${ov} Überlappungen (${ex.join(' | ')})`);
+    for (const el of document.querySelectorAll('.cp-check-v, .cp-foot-msg, .cp-cal-title, .cp-dur-v')) {
+      if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).textOverflow !== 'ellipsis') out.push(`abgeschnitten: ${el.className} „${el.textContent.slice(0, 30)}“`);
+    }
     return out;
   }, scope);
   console.log(`${name}: ${rep.length ? rep.join('; ') : 'ok'}`);
@@ -87,8 +100,31 @@ if (!(await planBtn.count()) || await planBtn.isDisabled()) { console.log('Plane
 else {
   await planBtn.click();
   await shot('2_zeitraum', 'modal');
+  // Ohne Ziel: Buchen gesperrt, Prüfliste und Fuß nennen das fehlende Ziel, Sprung führt zu Schritt 2.
+  {
+    const dis = await page.locator('.cp-foot .cp-book').isDisabled();
+    const msg = await page.locator('.cp-foot-msg').innerText();
+    const openRows = await page.locator('.cp-check.open').allInnerTexts();
+    const openTabs = await page.locator('.cp-step.st-open').count();
+    console.log(`Ohne Ziel: Buchen ${dis ? 'gesperrt' : 'FEHLER – möglich'}, Fuß „${msg.replace(/\n/g, ' ')}“, offen: ${openRows.map((t) => t.replace(/\n/g, ' ')).join(' / ')}, Reiter offen ${openTabs}`);
+    if (!dis || !/Ziel/.test(msg) || !openTabs) console.log('FEHLER – fehlendes Ziel wird nicht angezeigt');
+    // Kalender blättern
+    const t0 = await page.locator('.cp-cal-title').innerText();
+    await page.locator('.cp-nav-btn[aria-label="Nächster Monat"]').click();
+    const t1 = await page.locator('.cp-cal-title').innerText();
+    await shot('2a_naechster_monat', 'modal');
+    await page.locator('.cp-nav-btn[aria-label="Vorheriger Monat"]').click();
+    console.log(`Blättern: ${t0.replace(/\n/g, ' ')} → ${t1.replace(/\n/g, ' ')} ${t0 !== t1 ? 'ok' : 'FEHLER'}`);
+  }
   // Dauer verkürzen: kein Tag darf dabei „aufleuchten“ (alle Fenstertage gleich hell).
-  const slider = page.locator('.cp-dur input').first();
+  const days0 = Number(await page.locator('.cp-dur-v b').innerText());
+  const slider = { inputValue: async () => String(days0), fill: async (v) => {
+    for (let k = 0; k < 20; k++) {
+      const cur = Number(await page.locator('.cp-dur-v b').innerText());
+      if (cur === Number(v)) return;
+      await page.locator(`.cp-dur-btn[aria-label="${cur > Number(v) ? 'Kürzer' : 'Länger'}"]`).click();
+    }
+  } };
   const dayLook = () => page.evaluate(() => [...document.querySelectorAll('.cp-day.win:not(.range):not(.match):not(.hall):not(.lead):not(.preview):not(:hover)')]
     .map((b) => b.className + ' => ' + getComputedStyle(b).color + '|' + getComputedStyle(b).backgroundColor + '|' + getComputedStyle(b).opacity));
   const v0 = Number(await slider.inputValue());
@@ -107,6 +143,12 @@ else {
   if (await can.count()) await can.first().click();
   else await page.locator('.cp-foot button:has-text("Weiter")').click();
   await shot('3_karte', 'modal');
+  // Sprung aus der Prüfliste: Reiter 4 öffnen, dann über den Fuß-Knopf zurück zum fehlenden Ziel.
+  await page.locator('.cp-step').nth(3).click();
+  await shot('3a_reisegruppe_ohne_ziel', 'modal');
+  const jump = page.locator('.cp-foot-jump');
+  if (await jump.count()) { await jump.click(); console.log(`Sprung zum fehlenden Schritt: ${await page.locator('.cp-step.on').innerText().then((t) => t.replace(/\n/g, ' '))}`); }
+  else console.log('FEHLER – kein Sprung-Knopf im Fuß');
   // Hover über einen Punkt: Punkte dürfen sich nicht bewegen, Infokarte erscheint.
   const pinPos = () => page.evaluate(() => [...document.querySelectorAll('.cp-pin')].map((g) => g.getAttribute('transform')).join(';')
     + '#' + [...document.querySelectorAll('.cp-pin-label')].map((t) => t.textContent + t.getAttribute('x')).join(';'));
@@ -149,9 +191,11 @@ else {
   const drills = await page.locator('.pp-drill.on').count();
   console.log(`Programm: verbleibend ${left}, Inhalte ${drills}, Titel ${await page.locator('.pp-title').innerText()}`);
   await shot('5q_programm_kondition', 'modal');
-  await page.setViewportSize({ width: 1366, height: 768 });
-  await shot('5r_programm_1366', 'modal');
-  await page.setViewportSize({ width: 1920, height: 1080 });
+  if (VW !== 1366) {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await shot('5r_programm_1366', 'modal');
+    await page.setViewportSize({ width: VW, height: VH });
+  }
   await page.locator('.cp-foot button:has-text("Weiter")').click();
   // Einen Profi daheim lassen, einen Jugendspieler einladen
   const rows = page.locator('.cp-squad-main .cp-pl:not(.head)');
@@ -166,6 +210,7 @@ else {
   const ovr = await page.locator('.cp-squad-main .cp-pl-ovr').allInnerTexts();
   console.log(`Sortierung Stärke: ${ovr.map(Number).every((v, i, a) => i === 0 || a[i - 1] >= v) ? 'ok' : 'FEHLER'}`);
   await shot('6b_sortiert', 'modal');
+  console.log(`Fuß vor dem Buchen: ${(await page.locator('.cp-foot-msg').innerText()).replace(/\n/g, ' ')}`);
   const book = page.locator('.cp-foot .btn-primary');
   if (await book.isEnabled()) { await book.click(); await shot('7_gebucht'); }
   else console.log('Buchen nicht möglich:', await page.locator('.cp-foot-msg').innerText());
