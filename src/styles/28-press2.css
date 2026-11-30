@@ -127,9 +127,13 @@
 /* Seitenleiste – wechselnd belegt (SideBoxes.tsx): Top Talente, Torjäger international,
    Fünfjahreswertung, Weltrangliste; zweiter Kasten mit Abstand darunter */
 .nz-sbox + .nz-sbox { margin-top: 12px; }
+.nz-sbox .nz-sec { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* breit unten auf der rechten Seite: zwei Spalten wie die Torjäger */
+.nz-sbox.wide .nz-sbox-rows { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; gap: 0 16px; align-items: start; }
+.nz-sbox.wide .nz-note { margin-top: 4px; }
 .nz-srow { display: grid; align-items: center; gap: 6px; border-bottom: 1px dotted var(--print-dot); font: 400 12.5px/1.6 var(--np-sans); color: var(--print); }
 .nz-srow.sc { grid-template-columns: 18px minmax(0, 1fr) 24px; padding: 3px 0; }
-.nz-srow.rk { grid-template-columns: 26px minmax(0, 1fr) 30px 44px; }
+.nz-srow.rk { grid-template-columns: 24px minmax(0, 1fr) 26px 38px; gap: 4px; }
 .nz-srow b { text-align: right; font-weight: 800; }
 .nz-srow .n { text-align: right; }
 .nz-srow.me .nz-srow-name { font-weight: 800; }

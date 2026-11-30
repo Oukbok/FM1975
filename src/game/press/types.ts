@@ -128,8 +128,10 @@ export interface PressEdition {
   scorers: { id: string; name: string; clubId: string; goals: number }[];
   /** Seite International (fehlt ohne Hintergrund-Welt). */
   intl?: PressIntl | null;
-  /** Seitenleiste: erster Kasten = Hauptkasten, zweiter füllt den Platz darunter. */
+  /** Seitenleiste: erster Kasten = Hauptkasten, zweiter nur unter einem kurzen Hauptkasten. */
   side?: PressSideBox[];
+  /** Breiter Kasten unten auf der rechten Seite (freier Platz unter den Torjägern). */
+  sideExtra?: PressSideBox | null;
   /** Name der eigenen Liga (Tabelle, Torjäger). */
   league?: string;
 }

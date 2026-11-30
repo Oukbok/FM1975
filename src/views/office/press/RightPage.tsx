@@ -8,7 +8,7 @@ import { ClubLink } from '../../../components/club/ClubLink';
 import type { PressEdition, PressTableRow } from '../../../game/press/types';
 import type { Cuts } from './Newspaper';
 import { Crest, ResultLine, clubShort, type PressApi } from './parts';
-import { SideBoxes } from './SideBoxes';
+import { SideBox, SideBoxes } from './SideBoxes';
 
 function TabRow({ api, r, my }: { api: PressApi; r: PressTableRow; my: string }) {
   return (
@@ -41,8 +41,11 @@ function Table({ api, ed }: { api: PressApi; ed: PressEdition }) {
 
 export function RightPage({ api, ed, cut }: { api: PressApi; ed: PressEdition; cut: Cuts }) {
   const g = api.g, my = g.managedClubId, intl = ed.intl;
-  // Kürzung rechts (Stufen 0–13): Torjäger → Europapokal-Zeilen → Spitzenreiter → zweiter Absatz → Tabelle.
-  const r = cut.right;
+  // Kürzung rechts (Stufen 0–16): Kasten unten (sideExtra) → Torjäger → Europapokal-Zeilen → Spitzenreiter
+  // → zweiter Absatz → Tabelle.
+  const extra = ed.sideExtra ?? null;
+  const extraMax = cut.right < 3 ? (extra?.kind === 'talents' ? [6, 4, 2][cut.right] : [10, 8, 6][cut.right]) : 0;
+  const r = Math.max(0, cut.right - 3);
   const scorers = ed.scorers.slice(0, r < 1 ? 8 : r < 2 ? 4 : 0);
   const euroMax = Math.max(0, 12 - 3 * Math.min(4, Math.max(0, r - 2)));
   const leadersMax = 8 - Math.min(5, Math.max(0, r - 6));
@@ -111,6 +114,7 @@ export function RightPage({ api, ed, cut }: { api: PressApi; ed: PressEdition; c
             </div>
           </section>
         )}
+        {extra && extraMax > 0 && <SideBox api={api} box={extra} max={extraMax} wide />}
       </div>
       <aside className="nz-side">
         <SideBoxes api={api} side={ed.side ?? []} cut={cut.side} />

@@ -26,7 +26,7 @@ const eraClass = (year: number) => year < 1986 ? 'np-e1' : year < 1998 ? 'np-e2'
 /** Kürzungsstufen je Bereich, wenn der Platz nicht reicht (1366×768 mit größerer Schrift, lange Namen). */
 export interface Cuts { lead: number; col: number; right: number; side: number }
 const NO_CUT: Cuts = { lead: 0, col: 0, right: 0, side: 0 };
-const LIMIT: Cuts = { lead: 7, col: 4, right: 13, side: 12 };
+const LIMIT: Cuts = { lead: 7, col: 4, right: 16, side: 12 };
 
 export function openStory(api: PressApi, id: string) {
   return {

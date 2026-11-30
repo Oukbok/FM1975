@@ -17,7 +17,7 @@ import type { Game } from './state';
 import { h01, knowCtx, poolRowOf, type KnowCtx, type PoolRow } from './playerPool';
 import { isOwn, knowledgeOf, KNOW, rowForPlayer, shownPlayer, spansOf } from './knowledge';
 import { fameIndex, intlKnowledge, presenceOf } from './fameIndex';
-import { worldPlayerWage } from './worldPool';
+import { worldPlayerWage, worldWageOf } from './worldPool';
 
 /** Geschätzter Geldbetrag: wahrer Wert liegt immer in [lo, hi]; `mid` = Mitte (Sortierung, Summen). */
 export interface MoneySpan { lo: number; hi: number; mid: number; exact: boolean }
@@ -51,9 +51,13 @@ export function moneyAround(id: string, key: string, v: number, m: number): Mone
 }
 
 /** Wahrer Wert und Gehalt einer Zeile (Weltspieler: Gehalt nach Verein/Stärke/Jahr, game/worldPool.ts). */
-export function trueMoney(g: Game, r: PoolRow): { value: number; wage: number } {
+export function trueMoney(g: Game, r: PoolRow, ctx?: KnowCtx): { value: number; wage: number } {
   const p = r.player;
-  return { value: r.value, wage: p?.contract?.weeklyWage ?? worldPlayerWage(g, r.clubId, r.ov, Number(g.calendar.currentDate.slice(0, 4))) };
+  if (p?.contract?.weeklyWage != null) return { value: r.value, wage: p.contract.weeklyWage };
+  // Listen (Spielerpool): Verein aus der Vereinsliste von poolRows – gleiche Daten, ohne je Zeile neu nachzuschlagen.
+  const c = ctx?.clubs?.get(r.clubId);
+  const year = Number(g.calendar.currentDate.slice(0, 4));
+  return { value: r.value, wage: c ? worldWageOf(c, r.ov, year) : worldPlayerWage(g, r.clubId, r.ov, year) };
 }
 
 const rowOf = (g: Game, p: Player | string): PoolRow | undefined =>
@@ -61,7 +65,7 @@ const rowOf = (g: Game, p: Player | string): PoolRow | undefined =>
 
 /** Marktwert und Gehalt einer Zeile bei Kenntnis k (Transfermarkt, Spielerinfo-Box). */
 export function moneyOfRow(g: Game, r: PoolRow, k: number, ctx?: KnowCtx): { value: MoneySpan; wage: MoneySpan; m: number } {
-  const t = trueMoney(g, r);
+  const t = trueMoney(g, r, ctx);
   const m = moneyKnowledge(g, r, k, ctx);
   return { value: moneyAround(r.id, 'mv', t.value, m), wage: moneyAround(r.id, 'wg', t.wage, m), m };
 }

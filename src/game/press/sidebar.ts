@@ -11,8 +11,9 @@
 //   • Weltrangliste – nur in der Woche, in der eine neue Ausgabe erschienen ist (Monats-
 //     erster), und nur bei nennenswerten Verschiebungen (game/national/ranking.ts).
 // Reihenfolge: Weltrangliste bzw. Fünfjahreswertung haben Vorrang (seltene Anlässe), sonst
-// wechseln Talente und Torjäger nach der Ausgabe-Nummer. Ein zweiter, kurzer Kasten füllt
-// den Platz darunter (die Oberfläche kürzt ihn bei Platzmangel zuerst).
+// wechseln Talente und Torjäger nach der Ausgabe-Nummer (Talente nur in jeder zweiten Ausgabe).
+// Unter einem kurzen Hauptkasten folgt in der Leiste ein zweiter; der nächste Kasten steht breit
+// unten auf der rechten Seite (die Oberfläche kürzt ihn bei Platzmangel zuerst).
 // Nur lesen – nichts wird am Spielstand geändert.
 // =============================================================================
 import { COUNTRY_BY_KEY } from '../../data/world/countries';
@@ -113,14 +114,18 @@ function rankingBox(c: PressCtx): PressSideBox | null {
   };
 }
 
-/** Kästen der Seitenleiste in Reihenfolge (erster = Hauptkasten). */
-export function pressSidebar(c: PressCtx, number: number, clubIds: string[], intl: PressIntl | null | undefined): PressSideBox[] {
+/**
+ * Kästen der Seitenleiste (`side`: erster = Hauptkasten, ein zweiter nur unter einem kurzen Hauptkasten)
+ * und ein breiter Kasten unten auf der rechten Seite (`extra`, füllt den freien Platz unter den Torjägern).
+ * Top Talente nur in jeder zweiten Ausgabe (gerade Nummer), sonst Torjäger international.
+ */
+export function pressSidebar(c: PressCtx, number: number, clubIds: string[], intl: PressIntl | null | undefined): { side: PressSideBox[]; extra: PressSideBox | null } {
   const talentList = pressTalents(c.g, clubIds);
   const talents: PressSideBox | null = talentList.length ? { kind: 'talents', title: 'Top Talente', note: 'Sterne = Einschätzung unserer Redaktion (Spanne).', league: c.league, talents: talentList, rows: [] } : null;
   const scorers = intlScorers(c, 10);
   const special = rankingBox(c) ?? coefBox(c, intl);
-  // Wechsel nach der Ausgabe-Nummer: gerade = Talente, ungerade = Torjäger international.
-  const turn = number % 2 === 0 ? [talents, scorers] : [scorers, talents];
-  const order = special ? [special, ...turn] : turn;
-  return order.filter((x): x is PressSideBox => !!x).slice(0, 2);
+  const turn = number % 2 === 0 ? [talents, scorers] : [scorers ?? talents];
+  const order = [special, ...turn].filter((x): x is PressSideBox => !!x);
+  const side = order.slice(0, order[0] && (order[0].kind === 'coef' || order[0].kind === 'ranking') ? 2 : 1);
+  return { side, extra: order[side.length] ?? null };
 }

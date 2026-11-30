@@ -79,6 +79,7 @@ function recommend(depth: OwnDepth, p: { pos: Player['naturalPosition']; age: nu
 /** Marktdaten je Zeile des Spielerpools (volle Spieler und Weltspieler). */
 export function marketInfoRows(g: Game, rows: PoolRow[]): Map<string, MarketInfo> {
   const ctx = knowCtx(g);
+  ctx.clubs = poolRows(g).clubs;
   const depth = ownDepth(g);
   const today = g.calendar.currentDate;
   const out = new Map<string, MarketInfo>();

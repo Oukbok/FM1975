@@ -58,13 +58,17 @@ function Row({ api, kind, r }: { api: PressApi; kind: PressSideBox['kind']; r: P
   );
 }
 
-function Box({ api, box, max, label }: { api: PressApi; box: PressSideBox; max: number; label: boolean }) {
+/** Ein Kasten; `wide` = breit in zwei Spalten (unten auf der rechten Seite). */
+export function SideBox({ api, box, max, wide = false }: { api: PressApi; box: PressSideBox; max: number; wide?: boolean }) {
   return (
-    <section className="nz-sbox">
-      <div className="nz-sec">{box.title}{label && box.league ? <span className="nz-sec-sub"> · {box.league}</span> : null}</div>
-      {box.kind === 'talents'
-        ? <Talents api={api} box={box} max={max} />
-        : box.rows.slice(0, max).map((r) => <Row key={r.id} api={api} kind={box.kind} r={r} />)}
+    <section className={`nz-sbox${wide ? ' wide' : ''}`}>
+      <div className="nz-sec">{box.title}{box.league ? <span className="nz-sec-sub"> · {box.league}</span> : null}</div>
+      {/* breit: spaltenweise (1–5 links, 6–10 rechts) */}
+      <div className="nz-sbox-rows" style={wide ? { gridTemplateRows: `repeat(${Math.ceil(Math.min(max, box.kind === 'talents' ? box.talents?.length ?? 0 : box.rows.length) / 2)}, auto)` } : undefined}>
+        {box.kind === 'talents'
+          ? <Talents api={api} box={box} max={max} />
+          : box.rows.slice(0, max).map((r) => <Row key={r.id} api={api} kind={box.kind} r={r} />)}
+      </div>
       <div className="nz-small nz-muted nz-note">{box.note}</div>
     </section>
   );
@@ -76,11 +80,12 @@ export function SideBoxes({ api, side, cut }: { api: PressApi; side: PressSideBo
   if (!main) return <div className="nz-small nz-muted">Keine Meldungen.</div>;
   const full = main.kind === 'talents' ? 12 : 10;
   const mainMax = Math.max(3, full - Math.max(0, cut - 4));
-  const secMax = cut < 4 ? [5, 4, 3, 2][cut] : 0;
+  const secFull = second?.kind === 'talents' ? 6 : 10;
+  const secMax = cut < 4 ? secFull - [0, 2, 4, 6][cut] : 0;
   return (
     <>
-      <Box api={api} box={main} max={mainMax} label />
-      {second && secMax > 0 && <Box api={api} box={second} max={second.kind === 'talents' ? Math.min(3, secMax) : secMax} label />}
+      <SideBox api={api} box={main} max={mainMax} />
+      {second && secMax >= 3 && <SideBox api={api} box={second} max={secMax} />}
     </>
   );
 }

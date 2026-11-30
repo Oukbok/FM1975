@@ -880,7 +880,8 @@ Unter **Zentrale › Presse** liest du die Sportzeitung des Spiels. Sie erschein
 Die Zeitung ist im klassischen Stil gesetzt: der Kopf in Frakturschrift steht nur auf der linken Seite, gedruckt wird nur in Schwarz – Fotos erscheinen in Graustufen mit Druckraster.
 - **Links:** der **Aufmacher** mit großem Foto, daneben die **Ergebnisse des Spieltags** (vor dem ersten Spieltag die Paarungen) und der **Kommentar** bzw. weitere Artikel.
 - **Rechts:** **International** in zwei Spalten – ein Blick in die Auslandsligen und die Europapokalspiele der Woche –, darunter die **Spitzenreiter im Ausland** (vor dem ersten Spieltag die Meister der Vorsaison), die **Tabelle** deiner Liga (Spitze, dein Verein, Keller) und die **Torjäger**.
-- **Seitenleiste „Top Talente“:** die vielversprechendsten jungen Spieler deiner Liga (bis 20 Jahre) mit Position, Alter, Verein und Sternen. Die Sterne sind die Einschätzung der Redaktion – sie zeigen dieselbe Spanne wie im Transfermarkt, also nur so genau, wie du den Spieler kennst.
+- **Seitenleiste (wechselt jede Woche):** abwechselnd die **Top Talente** deiner Liga (bis 20 Jahre, mit Position, Alter, Verein und Sternen – die Sterne sind die Einschätzung der Redaktion und zeigen dieselbe Spanne wie im Transfermarkt, also nur so genau, wie du den Spieler kennst) und die **Torjäger international** (erste Ligen der besten Länder Europas, Stand der Ausgabe). Nach einer Europapokalwoche mit Verschiebungen steht die **Fünfjahreswertung** obenan (Pfeil = Plätze gegenüber der amtlichen Reihung), in der Woche einer neuen **Weltrangliste** (Monatserster) mit nennenswerten Verschiebungen diese. Darunter füllt ein zweiter, kurzer Kasten den Platz.
+- **Tabelle und Torjäger** tragen den Namen deiner Liga.
 Ist wenig Platz (kleine Bildschirme), kürzt die Zeitung zuerst die Nebenartikel, dann Europapokal-Zeilen und Spitzenreiter – Aufmacher, Ergebnisse und Tabelle bleiben.
 
 ## Was drinsteht
