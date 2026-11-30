@@ -102,7 +102,16 @@ function wageNorm(d: number, prem: number): number {
  * Marktübliches Wochengehalt in der 1. Liga (1975-Basis) nach Stärke und Jahr.
  * Untergrenze 80 DM/Woche (Amateure).
  */
-export function wageForOverall(overall: number, year: number): number {
+/**
+ * Über Stärke 93 halbe Steigung (Kontrolllauf 11/2026): Seit den neuen Sterne-Spannen (5 ★ 96–99 statt 93–97,
+ * Starspieler 3) stehen die Größten 3–4 Punkte höher als zuvor – ohne Stauchung verdiente Brückenhauer 1975
+ * 402 Tsd. DM statt ≈ 350 Tsd. (gehaelter.md). Die gestauchte Spitze entspricht der alten Skala.
+ */
+export const WAGE_TOP_KNEE = 93;
+const wageOverall = (o: number) => o <= WAGE_TOP_KNEE ? o : WAGE_TOP_KNEE + (o - WAGE_TOP_KNEE) * 0.5;
+
+export function wageForOverall(overallRaw: number, year: number): number {
+  const overall = wageOverall(overallRaw);
   const d = wageSteepness(year);
   const prem = topPremium(year);
   return Math.max(80, Math.round(1400 * shape(overall, d, prem) * wageNorm(d, prem)));
