@@ -16,6 +16,8 @@
 .pl-table th.pl-w-money { width: 124px; }
 .pl-table th.pl-w-rec { width: 70px; }
 .pl-table th.pl-w-know { width: 30px; }
+/* Aktionsspalte (Beobachtung) nur so breit wie ihre Knöpfe – der Rest geht an die Spielerspalte */
+.pl-table th.pl-w-act { width: 1px; }
 
 /* Spieler- und Vereinszelle: Bild + zwei Zeilen; Überlänge endet mit „…“ */
 .pl-c-player, .pl-c-club { overflow: hidden; }

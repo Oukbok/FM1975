@@ -65,12 +65,12 @@ for (let ti = 0; ti < tabNames.length; ti++) {
     await page.keyboard.press('Escape'); await page.mouse.click(5, 5); await page.waitForTimeout(150);
     const ids = await page.locator('.app-main tr[data-pid^="wy"]').evaluateAll((els) => els.slice(0, 3).map((e) => e.getAttribute('data-pid')));
     if (ids.length >= 2) {
-      for (const id of ids) await page.locator(`.app-main tr[data-pid="${id}"]`).click({ modifiers: ['Control'] });
+      for (const id of ids) await page.locator(`.app-main tr[data-pid="${id}"]`).locator('td').nth(2).click({ modifiers: ['Control'] });
       await page.waitForTimeout(200);
       const bt = (await page.locator('.mk-bulk button').first().innerText().catch(() => '')).trim();
       console.log(`  Weltjugend angehakt ${ids.length}: Leiste „${bt}“`);
       if (!bt.startsWith(`${ids.length} scouten`) || await page.locator('.mk-bulk button').first().isDisabled()) errors.push(`Weltjugend: Leiste „${bt}“`);
-      await page.locator(`.app-main tr[data-pid="${ids[0]}"]`).click();
+      await page.locator(`.app-main tr[data-pid="${ids[0]}"]`).locator('td').nth(2).click();
     }
   } else console.log('Weltjugend: keine wy-Zeile gefunden');
 }
@@ -80,7 +80,7 @@ for (const ti of [tabNames.findIndex((x) => /jugend/i.test(x)), 0]) {
   const t = tabNames[ti];
   await openTab(ti);
   if ((await rows().count()) < 4) continue;
-  for (const i of [1, 2, 3]) await rows().nth(i).click({ modifiers: ['Control'] });
+  for (const i of [1, 2, 3]) await rows().nth(i).locator('td').nth(2).click({ modifiers: ['Control'] });
   await page.waitForTimeout(200);
   const bulk = page.locator('.mk-bulk button').first();
   const bt = (await bulk.count()) ? (await bulk.innerText()).trim() : '';
@@ -99,7 +99,7 @@ for (const ti of [tabNames.findIndex((x) => /jugend/i.test(x)), 0]) {
   if (!panel) errors.push(`Gruppenmenü ${t}: kein Scouting-Fenster`);
   await page.locator('.sco-x').click().catch(() => {});
   await page.waitForTimeout(200);
-  await rows().nth(0).click();
+  await rows().nth(0).locator('td').nth(2).click();
 }
 await browser.close();
 server.close();
