@@ -13,6 +13,7 @@ import { mirrorPosition, positionSuitability } from '../positions';
 import { eraRules, seasonYearOf, type EraRules } from './era';
 import { bench, emptyStats, fieldPlayers, initRefs, lineupChanged, onPitch, refresh, tacticsOf, type TeamState } from './state';
 import { energyDrain, ENERGY_FLOOR, makeMPlayer, matchBase, rating, resolveLineup } from './team';
+import { teamMoodFactor } from './teamMood';
 import { AI_TIRED_BELOW, AI_TIRED_NEED } from './fatigue';
 import { openPlayFoul, maybeInjury, shootoutKick } from './actions';
 import { aerial, attack } from './attack';
@@ -167,6 +168,9 @@ export class MatchSim {
     for (const p of lu.bench) ps.push(makeMPlayer(p, side, p.naturalPosition, false, 0));
     // Tagesleistung je Spieler (Konstanz): streut um 1, ohne den Schnitt zu verschieben.
     for (const m of ps) m.day = dayForm(m, this.rng);
+    // Teamstimmung der Kabine (match/teamMood.ts): wirkt wie die Moral auf jeden Spieler (alle Duelle + Mannschaftsteile).
+    const moodF = teamMoodFactor(club.dressingRoom?.mood);
+    if (moodF !== 1) for (const m of ps) m.cond *= moodF;
     refreshSkills();
     const t = club.tactics;
     const xiIds = new Set(lu.xi.map((x) => x.p.id));
