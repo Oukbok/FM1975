@@ -172,7 +172,7 @@ export function startNationalJob(g: Game, nat: string, date = g.calendar.current
   pushMessage(g.messages, makeMessage({
     date, category: 'general', from: 'Verband', subject: `Du bist Nationaltrainer: ${natName(nat)}`,
     shortText: `Vertrag bis zum Ende der ${tLong(def)} · Ziel: ${goal.label}`,
-    bodyText: `Neben deinem Verein betreust du ab heute die Nationalmannschaft ${natName(nat)}.\n\nDein Vertrag läuft bis zum Ende der ${tLong(def)} ${def.place || ''}.\nZiel des Verbandes: ${goal.label} (Rang ${goal.rank} von ${goal.of} nach Stärke).\n\nVor jedem Länderspielfenster und vor dem Turnier nominierst du dein Aufgebot unter Nationalteam › Aufgebot – dein Co-Trainer macht einen Vorschlag. Zwischen Verein und Nationalteam schaltest du oben in der Kopfleiste um (Wappen bzw. Flagge). Erreichst du das Ziel, bietet dir der Verband eine Verlängerung an; sinkt sein Vertrauen zu stark, ist die Zeit vorbei.`,
+    bodyText: `${g.nationalOnly ? 'Ab heute' : 'Neben deinem Verein'} betreust du ${g.nationalOnly ? '' : 'ab heute '}die Nationalmannschaft ${natName(nat)}.\n\nDein Vertrag läuft bis zum Ende der ${tLong(def)} ${def.place || ''}.\nZiel des Verbandes: ${goal.label} (Rang ${goal.rank} von ${goal.of} nach Stärke).\n\nVor jedem Länderspielfenster und vor dem Turnier nominierst du dein Aufgebot unter Nationalteam › Aufgebot – dein Co-Trainer macht einen Vorschlag. ${g.nationalOnly ? '' : 'Zwischen Verein und Nationalteam schaltest du oben in der Kopfleiste um (Wappen bzw. Flagge). '}Erreichst du das Ziel, bietet dir der Verband eine Verlängerung an; sinkt sein Vertrauen zu stark, ist die Zeit vorbei.`,
   }));
   return true;
 }

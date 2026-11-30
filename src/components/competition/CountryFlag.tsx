@@ -7,13 +7,36 @@
 import { countryInfo, countryOfNat } from '../../data/countryFlags';
 import { useFloatTip } from '../status/StatusTip';
 
+/** Staatswappen der DDR, vereinfacht (Flagge ab 1959): Hammer und Zirkel im goldenen Ährenkranz,
+ *  unten das schwarz-rot-goldene Band – Mitte (15|10) im 30×20-Raster, auch in 12 px noch lesbar. */
+function GdrEmblem() {
+  const gold = '#e6bf3a', ink = '#1d1f24';
+  return (
+    <g>
+      {/* Ährenkranz: zwei Bögen, unten offen; dunkle Kontur, damit er auf dem goldenen Streifen sichtbar bleibt */}
+      <path d="M13.2 15.2 A5.6 5.6 0 0 1 15 4.4 A5.6 5.6 0 0 1 16.8 15.2" fill="none" stroke={ink} strokeOpacity={0.55} strokeWidth={2.3} />
+      <path d="M13.2 15.2 A5.6 5.6 0 0 1 15 4.4" fill="none" stroke={gold} strokeWidth={1.5} strokeDasharray="1.3 0.45" />
+      <path d="M16.8 15.2 A5.6 5.6 0 0 0 15 4.4" fill="none" stroke={gold} strokeWidth={1.5} strokeDasharray="1.3 0.45" />
+      {/* Zirkel (Schenkel nach unten) und Hammer */}
+      <path d="M15 6.4 L12.6 13.2 M15 6.4 L17.4 13.2" stroke={gold} strokeWidth={0.9} strokeLinecap="round" />
+      <circle cx={15} cy={6.6} r={0.8} fill={gold} />
+      <path d="M15 7.6 L15 13.4" stroke={gold} strokeWidth={0.9} />
+      <rect x={13.4} y={7.3} width={3.2} height={1.3} fill={gold} />
+      {/* Band: schwarz-rot-gold */}
+      <rect x={12.6} y={14.6} width={1.6} height={1.3} fill={ink} />
+      <rect x={14.2} y={14.6} width={1.6} height={1.3} fill="#c8323c" />
+      <rect x={15.8} y={14.6} width={1.6} height={1.3} fill={gold} />
+    </g>
+  );
+}
+
 export function CountryFlag({ country, height = 16, noLink = false }: { country: string; height?: number; noLink?: boolean }) {
   const f = countryInfo(country).flag;
   const w = 30, h = 20;
   let body: JSX.Element;
   switch (f.kind) {
     case 'h':
-      body = <>{f.c.map((c, i) => <rect key={i} x={0} y={(h / f.c.length) * i} width={w} height={h / f.c.length + 0.2} fill={c} />)}</>;
+      body = <>{f.c.map((c, i) => <rect key={i} x={0} y={(h / f.c.length) * i} width={w} height={h / f.c.length + 0.2} fill={c} />)}{f.emblem === 'gdr' && <GdrEmblem />}</>;
       break;
     case 'v':
       body = <>{f.c.map((c, i) => <rect key={i} x={(w / f.c.length) * i} y={0} width={w / f.c.length + 0.2} height={h} fill={c} />)}</>;

@@ -2,19 +2,20 @@
 // LÄNDER: Anzeigename, Kürzel und vereinfachte Flagge (Streifen/Kreuz)
 // -----------------------------------------------------------------------------
 // Für Listen im Assistenten „Neues Spiel“ und die Übersicht Ligensystem. Die
-// Flaggen sind bewusst vereinfacht (Streifen, Kreuze, ohne Wappen/Embleme) und
-// in gedämpften Tönen gezeichnet. Schlüssel = Ländername wie in data/worldSeed.ts
+// Flaggen sind bewusst vereinfacht (Streifen, Kreuze, meist ohne Wappen) und
+// in gedämpften Tönen gezeichnet. Ausnahme DDR: Schwarz-Rot-Gold mit Staatswappen
+// (Hammer und Zirkel im Ährenkranz, Flagge ab 1959) – sonst gliche sie der Bundesflagge. Schlüssel = Ländername wie in data/worldSeed.ts
 // (z. B. „Oesterreich“), dazu Deutschland/DDR.
 // =============================================================================
 
 export type FlagSpec =
-  | { kind: 'h'; c: string[] }              // waagrechte Streifen (oben → unten)
+  | { kind: 'h'; c: string[]; emblem?: 'gdr' } // waagrechte Streifen (oben → unten), optional Wappen in der Mitte (DDR)
   | { kind: 'v'; c: string[] }              // senkrechte Streifen (links → rechts)
   | { kind: 'nordic'; bg: string; cross: string; inner?: string }
   | { kind: 'cross'; bg: string; cross: string }   // mittiges Kreuz (England, Schweiz)
   | { kind: 'saltire'; bg: string; cross: string } // Andreaskreuz (Schottland)
   | { kind: 'crescent'; bg: string; fg: string }   // Halbmond (Türkei)
-  | { kind: 'plain'; bg: string; dot?: string; center?: boolean };   // einfarbig, optional Zeichen (Sowjetunion, DDR; mittig: Japan)
+  | { kind: 'plain'; bg: string; dot?: string; center?: boolean };   // einfarbig, optional Zeichen (Sowjetunion; mittig: Japan)
 
 export interface CountryInfo { name: string; code: string; flag: FlagSpec }
 
@@ -22,7 +23,7 @@ const R = '#c8323c', W = '#eef0f2', B = '#2c4f9e', G = '#2f8a4e', Y = '#e6bf3a',
 
 export const COUNTRY_INFO: Record<string, CountryInfo> = {
   Deutschland: { name: 'Deutschland', code: 'GER', flag: { kind: 'h', c: [K, R, Y] } },
-  DDR: { name: 'DDR', code: 'GDR', flag: { kind: 'plain', bg: R, dot: Y } },
+  DDR: { name: 'DDR', code: 'GDR', flag: { kind: 'h', c: [K, R, Y], emblem: 'gdr' } },
   England: { name: 'England', code: 'ENG', flag: { kind: 'cross', bg: W, cross: R } },
   Schottland: { name: 'Schottland', code: 'SCO', flag: { kind: 'saltire', bg: '#2b5ea8', cross: W } },
   Italien: { name: 'Italien', code: 'ITA', flag: { kind: 'v', c: [G, W, R] } },

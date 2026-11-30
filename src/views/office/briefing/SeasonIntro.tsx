@@ -1,7 +1,7 @@
 // =============================================================================
 // SAISON-AUFTAKT — Eröffnungsanimation vor dem Saison-Briefing (ca. 6 s)
 // -----------------------------------------------------------------------------
-// Bühne in Textmodus-Größe: Mittellinie und Mittelkreis zeichnen sich, die
+// Bühne in Textmodus-Größe: Mittellinie und Mittelkreis (um die Saisonzahl, schneidet keinen Text) zeichnen sich, die
 // Saisonzahl rollt ein (bis 1986 als Fallblatt-Anzeigetafel), Schlagzeile,
 // Epoche, dann Wappen, Verein, Liga und Saisonziel. Der Bernstein-Bogen um den
 // Mittelkreis läuft einmal voll. Weiter nur über den Knopf „Los geht’s“ unten rechts
@@ -56,20 +56,22 @@ export function SeasonIntro({ b, club, era, leaving, onSkip }: {
   return (
     <div className={`si-stage si-motif-${era.motif} ${leaving ? 'leaving' : ''}`} role="presentation">
       <div className="si-pattern" />
-      <svg className="si-pitch" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden>
-        <line className="si-halfway l" x1="680" y1="420" x2="0" y2="420" />
-        <line className="si-halfway r" x1="1240" y1="420" x2="1920" y2="420" />
-        <circle className="si-circle" cx="960" cy="420" r="280" />
-        <circle className="si-arc" cx="960" cy="420" r="280" pathLength={1000} style={{ animationDuration: `${INTRO_MS}ms` }} />
-        <circle className="si-spot" cx="960" cy="420" r="5" />
-      </svg>
-
       <div className="si-top">
         <div className="si-kicker">Saison-Briefing · {b.first ? 'Spielbeginn' : 'Saisonwechsel'}</div>
         <div className="si-era">{era.label}</div>
       </div>
 
       <div className="si-center">
+        {/* Mittelkreis + Mittellinie in HTML um die Saisonzahl herum (Fehlerbericht Pascal 30.11.: der Kreis
+            schnitt Ziffern und Schlagzeile). Größe in 28-season-intro.css (--si-r), Zahl passt immer hinein. */}
+        <div className="si-ring" aria-hidden>
+          <span className="si-halfway l" /><span className="si-halfway r" />
+          <svg viewBox="0 0 640 640">
+            <circle className="si-circle" cx="320" cy="320" r="316" />
+            <circle className="si-arc" cx="320" cy="320" r="316" pathLength={1000} style={{ animationDuration: `${INTRO_MS}ms` }} />
+            <circle className="si-spot" cx="320" cy="320" r="5" />
+          </svg>
+        </div>
         <div className="si-season">
           <RollingYear year={y} prev={b.first ? 0 : y - 1} flap={flap} />
           <span className="si-slash">/{tail}</span>

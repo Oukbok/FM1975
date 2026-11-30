@@ -222,6 +222,8 @@ export interface Game {
   nationalJob?: NationalJob;
   /** Entlassung als Nationaltrainer möglich (Option im Assistenten); fehlt = an. */
   nationalSackable?: boolean;
+  /** Nur Nationaltrainer ohne Verein (game/national/nationalOnly.ts): der Verein `managedClubId` läuft unsichtbar über die KI. */
+  nationalOnly?: boolean;
   /** Offenes Angebot eines Verbandes / abgelehnte Angebote (Nation → Datum). */
   nationalOffer?: NationalOffer;
   nationalDeclined?: Record<string, string>;

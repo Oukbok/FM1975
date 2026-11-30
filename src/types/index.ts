@@ -2218,6 +2218,9 @@ export interface NewGameOptions {
   nationalTeam?: string;
   /** Entlassung als Nationaltrainer möglich, Standard an. */
   nationalSackable?: boolean;
+  /** Nur Nationaltrainer, ohne Verein (game/national/nationalOnly.ts); `managedClubId` ist dann ein
+   *  unsichtbarer Platzhalter-Verein, den die KI führt. Verlangt `nationalTeam`. */
+  nationalOnly?: boolean;
 }
 
 // -----------------------------------------------------------------------------

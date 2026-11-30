@@ -67,6 +67,7 @@ import { leagueLabel } from '../data/leagueNames';
 import { setHomeLabel, type LeagueDivision, type LeagueGroup } from '../engine/leagues';
 import { applyTimelineEffect, fireTimelineForSeason } from './season';
 import { Game, hashSeed, migrateCommerce } from './state';
+import { nationalWelcome, startNationalOnly } from './national/nationalOnly';
 import { initSponsorship } from './sponsorGame';
 import { InboxMessage, NewGameOptions, YOUTH_ENTRY_AGE } from '../types';
 import { setDisplayYear } from '../ui/format';
@@ -303,6 +304,8 @@ export function createNewGame(opts: NewGameOptions): Game {
     ...(isGer ? {} : { homeCountry: home }),
     ...(ddrStart ? { ddrHome: true as const } : {}),
   };
+  // Nur Nationaltrainer: Platzhalter-Verein läuft über die KI (game/national/nationalOnly.ts) – vor Budget/Briefing.
+  if (opts.nationalOnly && opts.nationalTeam) startNationalOnly(g0);
   applyHomeModules(g0); // jetzt mit der Stadt des eigenen Vereins (Währung des Nachfolgestaats, data/currencySuccessors.ts)
   // Vereins-Pool (Amateurligen) + Historie 1963–1975 (game/clubPool.ts).
   if (comp) seedStartPool(g0, home, year); // übrige Vereine des Landes (Weltdaten)
@@ -337,6 +340,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   for (const c of leagueClubs) { c.finances.commercialAnnual = commercialAnnualFor(c, startTier, year); c.finances.leagueTier = startTier; }
   allocateTv(leagueClubs, startTier, year, (id) => 1 - byRep.indexOf(id) / Math.max(1, byRep.length - 1));
   applyStartDebts(g0, year, startISO); // Altschulden wie in der Wirklichkeit (data/startDebts.ts)
+  applyDifficultyStart(g0); // Schwierigkeit: nur Startkasse + Vertrauen des Vorstands (Wunsch Pascal 30.11.)
   // Volle Jugendmannschaften des eigenen Vereins (game/youthTeams.ts).
   ensureYouthTeams(g0, g0.calendar.currentDate);
   // Stadion in vier Blöcken (game/stadiumGame.ts).
@@ -390,5 +394,19 @@ export function createNewGame(opts: NewGameOptions): Game {
   // Zusätzlich Nationaltrainer (Option im Assistenten, game/national/nationalJob.ts).
   if (opts.nationalSackable === false) g0.nationalSackable = false;
   if (opts.nationalTeam) startNationalJob(g0, opts.nationalTeam);
+  if (g0.nationalOnly && opts.nationalTeam) nationalWelcome(g0, opts.nationalTeam);
   return g0;
+}
+
+/**
+ * Schwierigkeitsgrad (Wunsch Pascal 30.11.2026): wirkt NUR auf die Startbedingungen des eigenen Vereins –
+ * Leicht +25 % Startguthaben und +10 Vertrauen des Vorstands, Schwer −20 % und −10. Danach keine Wirkung mehr.
+ * Normal ändert nichts (Fingerabdrücke von test:newgame-repro/test:season bleiben gleich).
+ */
+function applyDifficultyStart(g: Game): void {
+  const c = g.clubs[g.managedClubId];
+  if (!c || (g.difficulty !== 'easy' && g.difficulty !== 'hard')) return;
+  const easy = g.difficulty === 'easy';
+  if (c.finances.balance > 0) c.finances.balance = Math.round(c.finances.balance * (easy ? 1.25 : 0.8));
+  c.boardConfidence = Math.max(5, Math.min(95, (c.boardConfidence ?? 60) + (easy ? 10 : -10)));
 }

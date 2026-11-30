@@ -226,11 +226,14 @@ button.sel3.sel3.sel3-l { height: var(--btn-h-l); min-height: var(--btn-h-l); fo
 .pp-posbtn.on .pp-posbtn-code, .pp2-poscell.on, .pp3-act.on, .tr3-star.on, .ng-badge.on { color: var(--sel-text); }
 .pp2-poscell.on, .ng-badge.on { border-color: var(--sel-border); }
 .ng-badge.on { background: var(--sel-bg); }
-/* Schalter (Einstellungen, Assistent): an = helle Spur, weißer Knopf */
-.toggle.on { background: var(--sel-bg); border-color: var(--sel-border); }
-.toggle.on::after { background: var(--text); }
-.ng-toggle.on .ng-switch { background: var(--sel-bg); border-color: var(--sel-border); }
-.ng-toggle.on .ng-switch::after { background: var(--text); }
+/* Schalter (Einstellungen, Assistent, Wunsch Pascal 30.11.): an = grün leuchtend (Spur grün getönt, Knopf grün mit Schein) */
+.toggle.on, .ng-toggle.on .ng-switch, .ng-root .on > .ng-switch {
+  background: color-mix(in srgb, var(--green) 32%, transparent); border-color: var(--green);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--green) 45%, transparent);
+}
+.toggle.on::after, .ng-toggle.on .ng-switch::after, .ng-root .on > .ng-switch::after {
+  background: var(--green); box-shadow: 0 0 8px color-mix(in srgb, var(--green) 80%, transparent);
+}
 .dz-act.lead { margin: 0 10px 0 0; }
 
 /* Haupt-/Weiter-Knöpfe (Wunsch Pascal): beim Hover grün statt grau – Weiter in der Kopfleiste,

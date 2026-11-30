@@ -4,10 +4,12 @@ import { Toggle } from './parts';
 
 // Schritt „Feinschliff“: Schwierigkeit + Spielsysteme (bisherige Einstellungen des Assistenten).
 // Spieltempo ist bewusst nicht wählbar (Wunsch Pascal: 800 ms, im Spiel unter Einstellungen).
+// Wirkung: nur game/newGame.ts `applyDifficultyStart` – Startguthaben und Vertrauen des Vorstands beim Spielbeginn.
+// Danach wirkt der Grad nirgends mehr (vorher hatte er gar keine Wirkung, die Texte versprachen mehr).
 const DIFF_NOTE: Record<string, string> = {
-  easy: 'Mehr Geduld beim Vorstand, etwas mehr Geld – zum Kennenlernen.',
-  normal: 'Der vorgesehene Weg: fair, aber fordernd.',
-  hard: 'Knappe Kassen, ungeduldige Bosse – für erfahrene Manager.',
+  easy: '25 % mehr Startguthaben, der Vorstand startet mit mehr Vertrauen.',
+  normal: 'Die Ausgangslage, wie sie der Verein im Startjahr hat.',
+  hard: '20 % weniger Startguthaben, der Vorstand startet skeptischer.',
 };
 
 export function StepOptions({ d, set }: { d: NewGameDraft; set: (p: Partial<NewGameDraft>) => void }) {
@@ -22,6 +24,7 @@ export function StepOptions({ d, set }: { d: NewGameDraft; set: (p: Partial<NewG
             </button>
           ))}
         </div>
+        <p className="ng-note ng-diffnote">Der Schwierigkeitsgrad gilt nur für die Startbedingungen deines Vereins. Auf den weiteren Spielverlauf – Spiele, Finanzen, Entwicklung, Vorstand – hat er keinen Einfluss.</p>
         <p className="ng-note ng-push">Es gibt keine Entlassung als Vereinsmanager: Sinkt das Vertrauen des Vorstands stark, kürzt er dein Budget und legt dir einen Trainerwechsel nahe. Einzige Ausnahme ist der Abstieg aus der untersten Liga – {d.mode === 'career' ? 'dann wählst du unter neuen Angeboten.' : 'dann ist das Spiel zu Ende.'} <InfoTip k="abstiegAmtszeit" /></p>
       </section>
       <section className="ng-panel">

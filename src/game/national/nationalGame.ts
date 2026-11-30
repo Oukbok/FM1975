@@ -33,6 +33,7 @@ export { intlValueFactor } from '../../engine/clubEconomy';
 import { homeNat } from '../registrationGame';
 import { countryInfo, countryOfNat } from '../../data/countryFlags';
 import { moraleJolt } from '../moraleJolt';
+import { nationalOnlyDaily } from './nationalOnly';
 import { activeJob, nextCycleDef, bookOwnMatch, fixedTeamsFor, jobDaily, nationalVacancies, noteExpectations, tKey, tournamentJobDay } from './nationalJob';
 import { jobSquadFor } from './nationalPick';
 import { rankingDaily } from './ranking';
@@ -336,6 +337,7 @@ function tournamentDaily(g: Game, st: NationalState, today: string): void {
 export function nationalDaily(g: Game, today: string): void {
   const st = nationalSeason(g);
   jobDaily(g, st.windows, today); // Nationaltrainer: Nominierungstermine, Qualifikation
+  nationalOnlyDaily(g, today); // nur Nationaltrainer: nach dem Amtsende ein neues Angebot (nationalOnly.ts)
   maybeBuildTournament(g, st, today);
   for (const w of st.windows) {
     if (w.done) continue;
