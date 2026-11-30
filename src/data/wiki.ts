@@ -2520,7 +2520,7 @@ Große Vereine mit hoher Auslastung profitieren stärker vom **Eigenbetrieb** (v
     id: 'finance-epochs',
     category: 'finance',
     title: 'Finanzen im Wandel der Epochen — TV, Vermarktung, Marke',
-    keywords: ['tv', 'fernsehgelder', 'vermarktung', 'hospitality', 'marke', 'sponsoring', 'epoche', 'fairplay', 'ffp', 'lizenz', 'schulden', 'zinsen', 'marktwert', 'gehaltsquote'],
+    keywords: ['tv', 'fernsehgelder', 'vermarktung', 'hospitality', 'marke', 'sponsoring', 'epoche', 'strahlkraft', 'erbe', 'altschulden', 'startjahr', 'fairplay', 'ffp', 'lizenz', 'schulden', 'zinsen', 'marktwert', 'gehaltsquote'],
     body: `## Der Erlös-Mix verschiebt sich
 1975 lebt ein Verein vom Stadion: rund 60 % des Umsatzes sind Eintritt, Catering und Programmhefte. Ab Ende der 1980er wachsen die **TV-Gelder** (Privatfernsehen, Pay-TV), ab den 2000ern **Vermarktung** (Lizenzen, Partner) – Logen und Business-Seats zählen als Eintritt ihrer Platzkategorie. Jede Erlösart wächst deshalb unterschiedlich schnell:
 
@@ -2540,6 +2540,16 @@ Große Vereine mit hoher Auslastung profitieren stärker vom **Eigenbetrieb** (v
 - Jeder Verein hat eine **Marke** aus drei Werten (0–100). Sie wächst mit Tabellenplätzen, Titeln, Pokalsiegen und Europapokal-Erfolgen und kehrt langsam zu dem Niveau zurück, das der Ruf erwarten lässt.
 - Die **internationale Bekanntheit** zählt anfangs kaum, wird aber über die Jahrzehnte immer wichtiger (Globalisierung).
 - Die Marke bestimmt die **Reichweite** im Sponsoring (siehe **Sponsoring & Werbung**), multipliziert **Fanartikel** und die **Vermarktung** (Lizenzen). International bekannte Vereine verkaufen außerdem **Fanartikel weltweit** (Lizenzen, Versand): eine echte Weltmarke 2024 bis rund 130 Mio. € im Jahr.
+
+## Strahlkraft: Erfolg über Jahrzehnte
+- Wer einen Verein über viele Jahre erfolgreich führt, baut ein **Erbe** auf: mehr Fans im ganzen Land, mehr Zuschauerpotenzial, einen größeren Markt für Logen und Business-Seats, mehr Trikotverkäufe und Sponsoren. Jede Saison in der 1. Liga zählt (Meister am meisten, Tabellenmitte wenig), dazu Titel und Europapokalsiege; ältere Spielzeiten verblassen (Halbwertszeit gut 13 Jahre).
+- Die **Strahlkraft** ist ein Faktor zwischen 0,85 und 1,5 gegenüber dem Mittel der eigenen Liga-Ebene – der Durchschnitt bleibt gleich, nur die Spitze setzt sich ab, und auch ein Dauermeister kommt nicht über das Anderthalbfache hinaus.
+- Spielzeiten **vor deinem Spielbeginn** zählen nur zu 40 %: Wer 1975 beginnt und einen Verein fünf Jahrzehnte oben hält, verdient 2025 spürbar mehr als derselbe Verein, den man erst 2025 übernimmt. Für die KI-Vereine gilt dieselbe Regel.
+- Sichtbar im **Markenfaktor** (Sponsoring, Fanartikel).
+
+## Startjahr und Altschulden
+- Spieltagserlöse, Fanartikel und Startguthaben sind für jedes Startjahr an echten Größen geeicht (Umsatz der 1. Liga ohne Transfers: Median 1975 ≈ 4,5 Mio. DM, 2025 ≈ 165 Mio. €). Ein späterer Start beginnt mit weniger Kasse (heute ≈ 10–15 % des Umsatzes statt eines Viertels).
+- Vereine, die im Startjahr nachweislich hoch verschuldet waren (etwa Dortmund 2005, Gelsenkirchen 2009, Manchester Rot nach der fremdfinanzierten Übernahme, Valencia, Barcelona 2021), beginnen mit einem Kredit **„Altschulden“** – Zins und Tilgung gehen jeden Monat vom Konto ab.
 
 ## Europapokal
 - 1975 verdient ein Verein im Europapokal vor allem an den **Heimspielen** (volle Ränge); die Prämien sind klein. Prämien und **Startgelder** wachsen mit der Wirtschaft. Ab 1992 (Meisterliga mit Gruppenphase) steigen die Prämien im Landesmeister-Wettbewerb bis 2000 auf das Fünffache, in den anderen Wettbewerben auf das Doppelte. Mit der Gruppenphase der Meisterliga kommen hohe **Startgelder** dazu: Ein Teilnehmer bekommt 1999/2000 rund 8 Mio. €, heute rund 45 Mio. € schon fürs Dabeisein, international bekannte Vereine über Marktpool und Koeffizient bis knapp das Doppelte (München Rot 2024/25 insgesamt 106 Mio. € bis zum Viertelfinale); im Europa-Pokal ab der Gruppenphase 2004 und der Kontinental-Liga 2009 deutlich weniger. Europäischer Erfolg ist damit der stärkste Hebel für eine Dynastie – garantiert aber nichts.

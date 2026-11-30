@@ -661,7 +661,7 @@ export const INFO_TEXTS = {
   // ---------------------------------------------------------------- Sponsoring & Marketing
   markenfaktor: {
     title: 'Marke',
-    text: 'Wie bekannt und begehrt dein Verein als Werbepartner ist. Titel, Europapokal und Fernsehpräsenz lassen die Marke wachsen – und große Marken verdienen überproportional mehr.',
+    text: 'Wie bekannt und begehrt dein Verein als Werbepartner ist. Titel, Europapokal und Fernsehpräsenz lassen die Marke wachsen – und große Marken verdienen überproportional mehr. Enthalten ist die Strahlkraft: Jahrzehnte Erfolg bringen bis zu 50 % mehr Fans, Sponsoren und Trikotverkäufe.',
     wiki: 'marketing-overview',
   },
   reichweite: {

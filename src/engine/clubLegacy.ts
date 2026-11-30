@@ -8,7 +8,7 @@
 // Saisons VOR dem Spielbeginn zählen nur mit PRE_START_WEIGHT: Ein neuer Spielstand kennt
 // die Größe des Vereins aus Ruf und Marke (daran ist das Finanzniveau geeicht); das Erbe
 // einer eigenen Ära entsteht erst im Spiel. Gleiche Regel für alle Vereine (KI und du).
-// Faktor = 1 + LEGACY_K × (L − Median der 1. Liga) / LEGACY_SCALE, begrenzt 0,85–1,5:
+// Faktor = 1 + LEGACY_K × (L − Median der Ebene) / LEGACY_SCALE, begrenzt 0,8–1,8:
 // relativ zur Liga (der Median bleibt bei 1 – kein Gesamtwachstum), gedeckelt (kein Schneeball).
 // Wirkt auf Vermarktung/Fanartikel (commercialMultiplier), Sponsoren-Zugkraft, Zuschauer-
 // potenzial (marketCeiling) und Hospitality-Markt (vipPool). Kein Spielstandfeld: der Faktor
@@ -16,11 +16,11 @@
 // =============================================================================
 
 export const LEGACY_DECAY = 0.95;
-export const PRE_START_WEIGHT = 0.4;
-export const LEGACY_K = 0.3;
+export const PRE_START_WEIGHT = 0.6;
+export const LEGACY_K = 0.5;
 export const LEGACY_SCALE = 40;
-export const LEGACY_MIN = 0.85;
-export const LEGACY_MAX = 1.5;
+export const LEGACY_MIN = 0.8;
+export const LEGACY_MAX = 1.8;
 
 /** Punkte je Titelart (Vereinshistorie, game/clubRecords.ts). */
 export const LEGACY_TITLE_PTS: Record<string, number> = {

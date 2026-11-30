@@ -95,13 +95,13 @@ const E = 1.95583;
 export const PRICE_ANCHORS: { year: number; p: Record<SeatCat, number> }[] = [
   { year: 1975, p: { steh: 5.6, sitz: 10.5, dach: 15, premium: 24, business: 45, loge: 1200, gast: 6.5 } },
   { year: 1980, p: { steh: 6.3, sitz: 11.5, dach: 16.5, premium: 26, business: 52, loge: 1400, gast: 7.5 } },
-  { year: 1985, p: { steh: 6.8, sitz: 12, dach: 17, premium: 26, business: 60, loge: 1700, gast: 7.5 } },
+  { year: 1985, p: { steh: 7.5, sitz: 13.5, dach: 19, premium: 28, business: 70, loge: 2000, gast: 8.5 } },
   { year: 1990, p: { steh: 7.5, sitz: 13.5, dach: 19, premium: 29, business: 85, loge: 2300, gast: 8.5 } },
   { year: 1995, p: { steh: 9, sitz: 16, dach: 23, premium: 36, business: 125, loge: 3300, gast: 10.5 } },
   { year: 2000, p: { steh: 10.5, sitz: 19, dach: 27, premium: 44, business: 160, loge: 4500, gast: 12.5 } },
   { year: 2005, p: { steh: 6.5 * E, sitz: 12 * E, dach: 17 * E, premium: 28 * E, business: 105 * E, loge: 2800 * E, gast: 8 * E } },
-  { year: 2015, p: { steh: 8 * E, sitz: 15 * E, dach: 22 * E, premium: 38 * E, business: 145 * E, loge: 4200 * E, gast: 10 * E } },
-  { year: 2024, p: { steh: 9.5 * E, sitz: 18 * E, dach: 26 * E, premium: 46 * E, business: 180 * E, loge: 5200 * E, gast: 12 * E } },
+  { year: 2015, p: { steh: 7.5 * E, sitz: 13.5 * E, dach: 19.5 * E, premium: 34 * E, business: 130 * E, loge: 3800 * E, gast: 9 * E } },
+  { year: 2024, p: { steh: 8.5 * E, sitz: 16 * E, dach: 23 * E, premium: 41 * E, business: 160 * E, loge: 4600 * E, gast: 10.5 * E } },
 ];
 
 // -----------------------------------------------------------------------------

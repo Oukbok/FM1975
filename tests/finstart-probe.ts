@@ -12,6 +12,7 @@ import { leagueClubs } from '../src/game/season';
 import { CalendarEngine } from '../src/engine/calendar';
 import { DM_PER_EUR } from '../src/engine/economy';
 import { Game } from '../src/game/state';
+import { legacyFx } from '../src/engine/clubLegacy';
 import { composeHome } from '../src/game/worldCompose';
 import { lowerTierPlan } from '../src/game/lowerTierStart';
 
@@ -79,5 +80,5 @@ for (const y of years) {
   console.log(`Zuschauer Ø Liga ${Math.round(att)} | Spieltag je Zuschauer ≈ ${perHead.toFixed(1)} ${unit}`);
   const me = rows.find((x) => x.c.id === clubId);
   if (me) console.log(`Eigener Verein ${me.c.shortName}: Umsatz ${M(me.rev).toFixed(1)} (Rang ${rows.indexOf(me) + 1}) Spieltag ${M(me.md).toFixed(1)} TV ${M(me.tv).toFixed(1)} Werbung ${M(me.adv).toFixed(1)} Fanart. ${M(me.merch).toFixed(1)}`);
-  if (process.env.ROWS) for (const x of rows) console.log(`  ${x.c.shortName.padEnd(5)} rep ${x.c.reputation} Umsatz ${M(x.rev).toFixed(1).padStart(6)} | Spt ${M(x.md).toFixed(1)} TV ${M(x.tv).toFixed(1)} Wer ${M(x.adv).toFixed(1)} Fan ${M(x.merch).toFixed(1)} Prä ${M(x.prize).toFixed(1)} Rest ${M(x.rest).toFixed(1)} | Zusch ${x.c.stadium.capacity} | Tick ${M(x.c.finances.income.ticketSales).toFixed(1)} Cat ${M(x.c.finances.income.catering).toFixed(1)} Prog ${M(x.c.finances.income.matchday).toFixed(1)} Spons ${M(x.c.finances.income.sponsorship).toFixed(1)} Adv ${M(x.c.finances.income.advertising).toFixed(1)} Comm ${M(x.c.finances.income.commercial ?? 0).toFixed(1)} Mitgl ${M(x.c.finances.income.membership).toFixed(1)}`);
+  if (process.env.ROWS) for (const x of rows) console.log(`  ${x.c.shortName.padEnd(5)} rep ${x.c.reputation} ×${legacyFx(x.c.id).toFixed(2)} Umsatz ${M(x.rev).toFixed(1).padStart(6)} | Spt ${M(x.md).toFixed(1)} TV ${M(x.tv).toFixed(1)} Wer ${M(x.adv).toFixed(1)} Fan ${M(x.merch).toFixed(1)} Prä ${M(x.prize).toFixed(1)} Rest ${M(x.rest).toFixed(1)} | Zusch ${x.c.stadium.capacity} | Tick ${M(x.c.finances.income.ticketSales).toFixed(1)} Cat ${M(x.c.finances.income.catering).toFixed(1)} Prog ${M(x.c.finances.income.matchday).toFixed(1)} Spons ${M(x.c.finances.income.sponsorship).toFixed(1)} Adv ${M(x.c.finances.income.advertising).toFixed(1)} Comm ${M(x.c.finances.income.commercial ?? 0).toFixed(1)} Mitgl ${M(x.c.finances.income.membership).toFixed(1)}`);
 }

@@ -32,6 +32,7 @@ import {
 import { facilityUpkeep } from './infrastructure';
 import { attendanceDemand, clubTier, economyScale, fairTicketPrice, matchdayPriceScale, revenueScale, tierScale, yearOf } from './economy';
 import { commercialMultiplier } from './clubEconomy';
+import { legacyFx } from './clubLegacy';
 import { merchGlobalAnnual, operationsMonthly, sponsorMonthly } from './sponsorship';
 // ANSCHLUSS Stadionumfeld (engine/grounds.ts): Parken, Ordnungsdienst, Hospitality, Anreise-Chaos je Heimspiel.
 import { bookGroundsMatchday } from './grounds';
@@ -61,7 +62,8 @@ function scalesFor(club: Club, date: string) {
     commercial: comm * commercialMultiplier(club, y),
     // Fanartikel: an Stadionbesucher gekoppelt, wachsen aber mit gut der Hälfte der
     // Vermarktung (1975 kaum vorhanden, ab den 1990ern eine eigene Säule) und der Marke.
-    merch: (1 + (comm - 1) * MERCH_GROWTH) * commercialMultiplier(club, y),
+    // Trikots verkaufen vor allem die ganz Großen: Strahlkraft wirkt hier doppelt (engine/clubLegacy.ts).
+    merch: (1 + (comm - 1) * MERCH_GROWTH) * commercialMultiplier(club, y) * legacyFx(club.id),
   };
 }
 
@@ -69,7 +71,7 @@ function scalesFor(club: Club, date: string) {
  * Anteil am Wachstum der Vermarktung, den Fanartikel mitnehmen (vorher 0,55: Median-Erstligist 2025
  * ≈ 18 Mio. € statt ≈ 8 Mio. €; DFL 24/25: 285 Mio. € Merchandising der 18 Bundesligisten).
  */
-export const MERCH_GROWTH = 0.4;
+export const MERCH_GROWTH = 0.3;
 
 /** Fanartikel-Potenzial (nominal, Richtpreis) eines Heimspiels mit X Besuchern – wie die Pauschale. */
 export function merchPotential(club: Club, attendance: number, date: string): number {
