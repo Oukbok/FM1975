@@ -134,6 +134,10 @@ export interface WorldState {
   live?: WorldLive;
   /** Endplätze aller Auslandsvereine über die ganze Geschichte (engine/worldPlaces.ts); fehlt = alter Spielstand vor der Nachrüstung. */
   places?: import('./worldPlaces').WorldPlaces;
+  /** Titelanteile im Europapokal der letzten fünf Saisons je Land (engine/leagueRepTitles.ts); fehlt = noch keine gezählt. */
+  repTitles?: import('./leagueRepTitles').RepTitleSeason[];
+  /** Skala des Ligarufs: 2 = gestaucht (data/leagueReputation.ts SKALA); fehlt = alter Spielstand, Umrechnung in migrateLeagueRep. */
+  repV?: 2;
   nextId: number;
 }
 

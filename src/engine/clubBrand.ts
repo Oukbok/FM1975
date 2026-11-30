@@ -21,6 +21,25 @@ export function brandFromReputation(rep: number): ClubBrand {
   };
 }
 
+/**
+ * Markenwert verändern – gleiche Regel für jeden Verein (Wunsch Pascal 11/2026: die Marke der KI-Vereine
+ * soll sich genauso verhalten wie die eigene, kein Dauer-100). Zuwachs wird oben immer zäher: bis 60
+ * voll, darüber nur noch der Anteil (100 − Wert) / 40 (bei 90 ein Viertel, bei 98 ein Zwanzigstel);
+ * Verluste wirken voll. 100 ist damit praktisch nicht zu halten – die Rückkehr zum Ruf-Anker
+ * (`updateBrand`) zieht jede Saison wieder ein Stück herunter.
+ */
+export function brandStep(v: number, delta: number): number {
+  if (delta <= 0) return clamp(v + delta, 0, 100);
+  return clamp(v + delta * clamp((100 - v) / 40, 0, 1), 0, 100);
+}
+
+/** Zuwachs/Verlust auf alle drei Bereiche einer Marke (Vereinsgelände, Trainingslager, Halle …). */
+export function addBrand(b: ClubBrand, d: { regional?: number; national?: number; international?: number }): void {
+  if (d.regional) b.regional = brandStep(b.regional, d.regional);
+  if (d.national) b.national = brandStep(b.national, d.national);
+  if (d.international) b.international = brandStep(b.international, d.international);
+}
+
 export function ensureBrand(c: Club): ClubBrand {
   if (!c.brand) c.brand = brandFromReputation(c.reputation ?? 50);
   return c.brand;
@@ -81,16 +100,17 @@ export function updateBrand(c: Club, o: SeasonOutcome, year: number, isManaged: 
   const anchor = brandFromReputation(c.reputation ?? 50);
   const champion = o.tier === 1 && o.position === 1;
   // Regional: treue Fans, wenig Schwankung.
-  b.regional = clamp(b.regional + (perf - 0.5) * 1.5 + tierBonus * 0.3 + (anchor.regional - b.regional) * 0.05, 0, 100);
+  // Erfolg über brandStep (oben zäh), Rückkehr zum Ruf-Anker linear – gleiche Rechnung für alle Vereine.
+  b.regional = brandStep(b.regional, (perf - 0.5) * 1.5 + tierBonus * 0.3 + (anchor.regional - b.regional) * 0.05);
   // National: Titel und Tabellenplatz zählen.
-  b.national = clamp(b.national + (perf - 0.5) * 3 + tierBonus + (champion ? 4 : 0) + (o.cupWinner ? 2 : 0)
-    + (anchor.national - b.national) * 0.08, 0, 100);
+  b.national = brandStep(b.national, (perf - 0.5) * 3 + tierBonus + (champion ? 4 : 0) + (o.cupWinner ? 2 : 0)
+    + (anchor.national - b.national) * 0.08);
   // International: Europapokal und Meistertitel; ab den 1990ern wichtiger.
   // Seit den 1990ern (Champions League, weltweite Übertragungen) bringt jeder Europapokal-Abend mehr
   // internationale Bekanntheit: wer Jahr für Jahr weit kommt, wird zur Weltmarke.
   const euroW = 0.7 + 0.3 * clamp((year - 1990) / 30, 0, 1);
   const intGain = o.euroPoints * euroW + (o.euroTitle ? 6 : 0) + (champion ? (year >= 1990 ? 2.5 : 1) : 0);
-  b.international = clamp(b.international + intGain - 1.2 + (anchor.international - b.international) * 0.06, 0, 100);
+  b.international = brandStep(b.international, intGain - 1.2 + (anchor.international - b.international) * 0.06);
   // Ruf der KI-Vereine driftet mit dem Erfolg (der eigene Verein: siehe game/day.ts).
   if (!isManaged) {
     const repTarget = 35 + perf * 30 + (o.tier === 1 ? 20 : o.tier === 2 ? 8 : 0) + (champion ? 8 : 0);

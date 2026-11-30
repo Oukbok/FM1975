@@ -33,7 +33,7 @@ export function isLeagueClub(c: Club): boolean {
 
 // Marke, Marke & Ruf nach der Saison, Vermarktung: engine/clubBrand.ts.
 export {
-  AVG_REVENUE_1975, COMMERCIAL_REST, brandFromReputation, brandIndex, commercialAnnualFor, commercialMultiplier,
+  AVG_REVENUE_1975, COMMERCIAL_REST, addBrand, brandStep, brandFromReputation, brandIndex, commercialAnnualFor, commercialMultiplier,
   ensureBrand, internationalWeight, updateBrand,
 } from './clubBrand';
 export type { SeasonOutcome } from './clubBrand';

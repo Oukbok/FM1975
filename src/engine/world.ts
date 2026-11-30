@@ -24,6 +24,7 @@ import { WorldSeasonRecord, WorldState, WORLD_DEEP_KEEP, WORLD_TABLES_KEEP } fro
 import { clamp, gauss, hash, poisson, rng } from './worldRandom';
 import { applySplits, countryLevel, ensureCountryPool, fillCountry, makeCountry, softClubStrength, targetStrength } from './worldCountries';
 import { euroParticipants, pushCoef, seasonEuroPoints } from './worldEuro';
+import { HOME_TITLE_KEY, recordEuroTitles } from './leagueRepTitles';
 import { noteDeepPlaces, notePlaces } from './worldPlaces';
 import { cupField, enforceWorldReserves } from './worldReserves';
 import { exchangeSecond, secondGroups } from './worldSecond';
@@ -40,7 +41,7 @@ export { seasonEuroPoints, coefSum, countryRanking, germanRank, euroParticipants
 // -----------------------------------------------------------------------------
 export function initWorld(euroClubs: Record<string, EuroClub>, year = 1975, opts?: WorldInitOpts): WorldState {
   const w: WorldState = {
-    version: 1, countries: {}, meta: {}, germanCoef: [], participants: null, history: [], nextId: 1,
+    version: 1, countries: {}, meta: {}, germanCoef: [], participants: null, history: [], nextId: 1, repV: 2,
   };
   const r = rng(hash('world-init'));
   for (const seed of COUNTRY_SEEDS) w.countries[seed.name] = makeCountry(seed);
@@ -175,6 +176,8 @@ export function advanceWorldSeason(
   }
   const de = byCountry[HOME_KEY];
   pushCoef(w.germanCoef, de ? de.p / de.n : 0);
+  // Titelanteile für die Dominanz im Ligaruf (engine/leagueRepTitles.ts)
+  recordEuroTitles(w, endYear, cups as never, (id) => (isGerman(id) ? HOME_TITLE_KEY : euroClubs[id]?.country ?? null));
   // Europapokal-Erfolg vergrößert Vereine leicht (Geld, Ruf).
   for (const [id, p] of Object.entries(pts)) {
     const m = w.meta[id];

@@ -5,6 +5,7 @@ import { COUNTRY_SPLITS, COUNTRY_TRENDS, CountrySeed } from '../data/worldSeed';
 import { WorldCountry, WorldState } from './worldTypes';
 import { clamp, gauss, hash, rng } from './worldRandom';
 import { worldStructureOfKey } from '../data/world/structure';
+import { expandRep } from '../data/leagueReputation';
 
 // -----------------------------------------------------------------------------
 // Landesniveau im Jahr X
@@ -21,7 +22,7 @@ export function legacyCountryLevel(c: WorldCountry, year: number): number {
 
 /** Landesniveau im Jahr: mit Ligaruf aus dem Ruf (engine/leagueRep.ts), sonst wie bisher. */
 export function countryLevel(c: WorldCountry, year: number): number {
-  if (c.rep != null && c.repBase != null) return c.repBase + REP_LEVEL_K * c.rep;
+  if (c.rep != null && c.repBase != null) return c.repBase + REP_LEVEL_K * expandRep(c.rep);
   return legacyCountryLevel(c, year);
 }
 

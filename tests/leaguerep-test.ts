@@ -9,7 +9,8 @@
 //      Frei darf abweichen. Wirkung: Landesniveau folgt dem Ruf, Vereinsstärken folgen dem Niveau.
 import { allEuroClubs, type EuroClub, type EuroCompId } from '../src/data/europe';
 import { accessSlots, euroFormat } from '../src/data/euroFormats';
-import { LEAGUE_REP_CURVES, repTargetAt } from '../src/data/leagueReputation';
+import { LEAGUE_REP_CURVES, repTargetAt, repRawAt, compressRep, expandRep } from '../src/data/leagueReputation';
+import { dominanceBonus, recordEuroTitles } from '../src/engine/leagueRepTitles';
 import { WORLD_COUNTRIES } from '../src/data/world/countries';
 import { advanceWorldSeason, coefSum, countryLevel, euroParticipants, germanRank, initWorld, legacyCountryLevel, type WorldState } from '../src/engine/world';
 import { initLeagueRep, pickSurprises, seasonLeagueRep, STD_MAX_STEP, type LeagueRepMode } from '../src/engine/leagueRep';
@@ -36,8 +37,13 @@ for (const [k, cv] of Object.entries(LEAGUE_REP_CURVES)) {
   });
 }
 for (const def of WORLD_COUNTRIES) if (!LEAGUE_REP_CURVES[def.key]) fail(`keine Zielkurve für ${def.key}`);
-if (Math.abs(repTargetAt('Italien', 1993) - (92 + (100 - 92) * 3 / 5)) > 1e-9) fail('Interpolation falsch');
-if (repTargetAt('England', 1900) !== 88 || repTargetAt('England', 2100) !== 100) fail('Kurve außen nicht konstant');
+if (Math.abs(repRawAt('Italien', 1993) - (92 + (100 - 92) * 3 / 5)) > 1e-9) fail('Interpolation falsch');
+if (repTargetAt('England', 1900) !== 84 || repTargetAt('England', 2100) !== 90) fail('Kurve außen nicht konstant bzw. nicht gestaucht (88 → 84, 100 → 90)');
+for (const v of [30, 70, 80, 85, 92, 100]) if (Math.abs(expandRep(compressRep(v)) - v) > 1e-9) fail(`Skala nicht umkehrbar bei ${v}`);
+{ // Höchster historischer Ruf je Jahr ≤ 90 (100 nur über Dominanz)
+  let mx = 0; for (let y = 1975; y <= 2030; y++) for (const k of Object.keys(LEAGUE_REP_CURVES)) mx = Math.max(mx, repTargetAt(k, y));
+  if (mx > 90 + 1e-9) fail(`Kurve über 90: ${mx}`);
+}
 ok(`Zielkurven: ${Object.keys(LEAGUE_REP_CURVES).length} Länder, alle ${WORLD_COUNTRIES.length} Länder der Weltdaten abgedeckt`);
 
 // 2) Anlegen ändert das Niveau nicht ------------------------------------------------------------
@@ -93,6 +99,32 @@ function probe(mode: LeagueRepMode, off: number): { before: number; after: numbe
   const shifts = names.map((n) => w.countries[n].repSurprise ?? 0);
   if (shifts.filter((x) => x > 0).length !== 2 || shifts.filter((x) => x < 0).length !== 1) fail(`Standard: Verschiebungen ${shifts.join(', ')} – erwartet zwei auf, einer ab`);
   ok(`Lebendige Geschichte: Lenkung ≤ ±${STD_MAX_STEP} je Saison; Überraschungen fest je Saat (${a.join(', ')} | andere Saat: ${c.join(', ')})`);
+}
+
+// 3c) Dominanz: 100 nur nach Jahren mit (fast) allen Titeln ------------------------------------------
+{
+  const w = initWorld(allEuroClubs(), 2010);
+  initLeagueRep(w, 2010);
+  const es = w.countries.Spanien;
+  const anyEs = es.tiers[0][0];
+  const anyOther = w.countries.Italien.tiers[0][0];
+  const allCups = (u: string) => ({ ec: { winnerClubId: anyEs }, cwc: null, uefa: { winnerClubId: u } });
+  const cof = (id: string) => (id === anyEs ? 'Spanien' : id === anyOther ? 'Italien' : null);
+  recordEuroTitles(w, 2011, allCups(anyEs) as any, cof);
+  const one = dominanceBonus(w, 'Spanien');
+  if (one !== 0) fail(`Ein Jahr mit allen Titeln darf noch keinen Zuschlag geben (${one})`);
+  for (let y = 2012; y <= 2015; y++) recordEuroTitles(w, y, allCups(anyEs) as any, cof);
+  const five = dominanceBonus(w, 'Spanien');
+  if (five < 9.99) fail(`Fünf Jahre alle Titel: Zuschlag nur ${five}`);
+  const w2 = initWorld(allEuroClubs(), 2010);
+  for (let y = 2011; y <= 2015; y++) recordEuroTitles(w2, y, allCups(y % 2 ? anyEs : anyOther) as any, cof);
+  const half = dominanceBonus(w2, 'Spanien');
+  if (half >= 6) fail(`Nur Landesmeister-Titel (Hälfte): Zuschlag ${half} zu hoch`);
+  // Spanien steht an der Spitze der Fünfjahreswertung → verdient mit Dominanz bis 100
+  es.coef = [30, 30, 30, 30, 30]; es.rep = 95;
+  for (let y = 2016; y < 2026; y++) { recordEuroTitles(w, y, allCups(anyEs) as any, cof); seasonLeagueRep(w, y, 'free', 'Deutschland'); }
+  if (es.rep < 97) fail(`Dauerdominanz Frei: Spanien nur ${es.rep}`);
+  ok(`Dominanz: 1 Jahr alle Titel +${one}, 5 Jahre +${five.toFixed(1)}, im Wechsel mit Italien +${half.toFixed(1)}; Spanien mit Dauerdominanz (Frei) ${es.rep}`);
 }
 
 // 4) Spielstart + Hook ---------------------------------------------------------------------------
@@ -226,7 +258,7 @@ ok(`Lebendige Geschichte liegt dazwischen (Ø ${sd.dev.toFixed(1)}, Top-5-Treffe
   const h = hist[hist.length - 1];
   const ks = Object.keys(s.rep).filter((k) => h.rep[k] != null);
   const dr = ks.map((k) => s.rep[k] - h.rep[k]), ds = ks.map((k) => s.str[k] - h.str[k]);
-  for (const k of ks) if (Math.abs((s.level[k] - h.level[k]) - (s.rep[k] - h.rep[k]) * 0.25) > 0.01) fail(`${k}: Niveau folgt dem Ruf nicht`);
+  for (const k of ks) if (Math.abs((s.level[k] - h.level[k]) - (expandRep(s.rep[k]) - expandRep(h.rep[k])) * 0.25) > 0.01) fail(`${k}: Niveau folgt dem Ruf nicht`);
   const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
   const mr = mean(dr), ms = mean(ds);
   const corr = ks.reduce((a, _, i) => a + (dr[i] - mr) * (ds[i] - ms), 0) / Math.sqrt(dr.reduce((a, x) => a + (x - mr) ** 2, 0) * ds.reduce((a, x) => a + (x - ms) ** 2, 0) || 1);

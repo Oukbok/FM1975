@@ -15,6 +15,7 @@ import { COUNTRY_BY_KEY } from '../data/world/countries';
 import { leagueName } from '../data/leagueNames';
 import { activeInvestors, leaguePower } from './worldInvestors';
 import { overseasRep } from './overseasLeagues';
+import { homeLeagueRep } from './leagueRepGame';
 
 export interface LeagueRepRow {
   key: string;
@@ -52,7 +53,7 @@ export function leagueRepRows(g: Game): LeagueRepRow[] {
     if (!c.active || c.name === homeKey || !c.tiers[0]?.length) continue;
     add(c.name, c.rep ?? (c.ovs ? overseasRep(g, c.name, year) : repTargetAt(c.name, year)), c.rep != null ? c.repHist : undefined, !!c.ovs, false);
   }
-  add(homeKey, repTargetAt(homeKey, year), undefined, false, true);
+  add(homeKey, homeLeagueRep(g, year), undefined, false, true);
   return out.sort((a, b) => b.rep - a.rep || a.land.localeCompare(b.land, 'de'));
 }
 

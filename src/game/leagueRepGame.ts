@@ -12,7 +12,8 @@
 import type { Game } from './state';
 import { homeCountryKey } from './state';
 import { initLeagueRep, seasonLeagueRep, type LeagueRepMode } from '../engine/leagueRep';
-import { repTargetAt } from '../data/leagueReputation';
+import { compressRep, repTargetAt } from '../data/leagueReputation';
+import { dominanceBonus, HOME_TITLE_KEY } from '../engine/leagueRepTitles';
 
 export type { LeagueRepMode };
 
@@ -59,4 +60,20 @@ export function leagueRepInfo(g: Game, key: string, year: number): { rep: number
 /** Alte Spielstände: unbekannter Wert → Feld entfernen (= bisheriges Verhalten). */
 export function migrateLeagueRep(g: Game): void {
   if (g.leagueRepMode && g.leagueRepMode !== 'free' && g.leagueRepMode !== 'standard' && g.leagueRepMode !== 'historic') delete g.leagueRepMode;
+  // Skala 11/2026 (beste Liga ≈ 90, 100 nur über Dominanz): alte Rufwerte stauchen. Das Landesniveau
+  // rechnet mit expandRep und bleibt dadurch genau gleich (expandRep(compressRep(v)) = v).
+  const w = g.world;
+  if (w && w.repV !== 2) {
+    for (const c of Object.values(w.countries)) {
+      if (c.rep != null) c.rep = Math.round(compressRep(c.rep) * 10) / 10;
+      if (c.repStart != null) c.repStart = Math.round(compressRep(c.repStart) * 10) / 10;
+      if (c.repHist) c.repHist = c.repHist.map((v) => Math.round(compressRep(v) * 10) / 10);
+    }
+    w.repV = 2;
+  }
+}
+
+/** Ansehen des Heimatlands (Tabelle Ligaansehen): Zielkurve + Dominanz seiner Vereine im Europapokal. */
+export function homeLeagueRep(g: Game, year: number): number {
+  return Math.min(100, repTargetAt(homeCountryKey(g), year) + dominanceBonus(g.world, HOME_TITLE_KEY));
 }

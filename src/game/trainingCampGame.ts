@@ -9,7 +9,7 @@ import { distanceFactor } from '../engine/development';
 import { CAMP_OPP_LABEL, campDestination } from '../data/campDestinations';
 import { campLodging, defaultLodging, lodgingsFor } from '../data/campLodgings';
 import { CalendarEngine } from '../engine/calendar';
-import { ensureBrand } from '../engine/clubEconomy';
+import { addBrand, ensureBrand } from '../engine/clubEconomy';
 import { economyScale, yearOf } from '../engine/economy';
 import { book } from '../engine/finances';
 import { recordInjury } from '../engine/history';
@@ -368,7 +368,7 @@ function finishCamp(g: Game, b: CampBooking, today: string): void {
   if (income > 0) book(club.finances, today, income, 'matchday', `Testspiele im Trainingslager ${d.name}`, true);
   const sponsor = Math.round(o.sponsorBase * scale);
   if (sponsor > 0) book(club.finances, today, sponsor, 'sponsorship', `Marketing-Erlöse ${d.name}`, true);
-  if (o.brandIntl > 0) { const br = ensureBrand(club); br.international = clamp(br.international + o.brandIntl, 0, 100); }
+  if (o.brandIntl > 0) addBrand(ensureBrand(club), { international: o.brandIntl });
   const fan = o.fanMood - o.criticism;
   if (fan !== 0 && g.environment) g.environment.fanMood = clamp(g.environment.fanMood + fan, 0, 100);
   // Messung: Vorher/Nachher je Spieler, Gesamterfolg, Gewinner/Verlierer.

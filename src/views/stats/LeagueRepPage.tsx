@@ -38,6 +38,9 @@ function Row({ r, i }: { r: LeagueRepRow; i: number }) {
   );
 }
 
+/** Größe des Geldschubs in Worten (Kaufkraft-Faktor des Investors). */
+const sizeText = (m: number) => (m >= 1.8 ? 'sehr viel frisches Geld' : m >= 1.3 ? 'viel frisches Geld' : m > 1.02 ? 'etwas frisches Geld' : 'kaum frisches Geld (fremdfinanziert)');
+
 export function LeagueRepPage({ g }: { g: Game }) {
   const today = g.calendar.currentDate;
   const rows = useMemo(() => leagueRepRows(g), [g, g.season, today]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -57,13 +60,13 @@ export function LeagueRepPage({ g }: { g: Game }) {
           <div className="lrp-list">{rows.map((r, i) => <Row key={r.key} r={r} i={i} />)}</div>
         </div> : <Empty icon="stats">Keine Ligen in diesem Spielstand.</Empty>}
       </DashBox>
-      <DashBox title="Geld im Weltfußball" info="investorenWelt" rows={2} className="lrp-inv">
+      <DashBox title="Geld im Weltfußball" info="investorenWelt" rows={2} className="lrp-inv" right={inv.length ? `${inv.length} Eigentümer` : undefined}>
         {inv.length ? <ul className="lrp-invlist">
           {inv.map((x) => (
             <li key={x.id}>
               <b>{x.clubs.join(', ')}</b>
               <span>{x.label}</span>
-              <small>seit {x.since}</small>
+              <small>seit {x.since} · {sizeText(x.mult)}</small>
             </li>
           ))}
         </ul> : <Empty icon="finance">Zurzeit kein Verein mit großem Investor.</Empty>}

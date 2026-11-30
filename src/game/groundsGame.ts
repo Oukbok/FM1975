@@ -18,7 +18,7 @@ import {
   makeGrounds, monthlyItems, pushLog, renovateCost, typicalLevel, wearMonthly,
 } from '../engine/grounds';
 import { economyScale, formatMoney, yearOf } from '../engine/economy';
-import { ensureBrand, isLeagueClub, lastRevenue } from '../engine/clubEconomy';
+import { addBrand, ensureBrand, isLeagueClub, lastRevenue } from '../engine/clubEconomy';
 import { book } from '../engine/finances';
 import { sameRegion } from '../engine/environment';
 import { makeMessage, pushMessage } from '../engine/messages';
@@ -186,9 +186,7 @@ function seasonGrounds(g: Game, club: Club, gr: ClubGrounds, today: string, tier
     const d = levelDef(m.key, st?.level ?? 0);
     if (!d?.brand) continue;
     const cm = condMult(st, m, year);
-    b.regional = clamp(b.regional + (d.brand.regional ?? 0) * cm, 0, 100);
-    b.national = clamp(b.national + (d.brand.national ?? 0) * cm, 0, 100);
-    b.international = clamp(b.international + (d.brand.international ?? 0) * cm, 0, 100);
+    addBrand(b, { regional: (d.brand.regional ?? 0) * cm, national: (d.brand.national ?? 0) * cm, international: (d.brand.international ?? 0) * cm });
   }
   const auto = !isMine(g, club);
   // Lizenzauflagen (1. und 2. Liga).

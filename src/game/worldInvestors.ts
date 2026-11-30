@@ -1,23 +1,28 @@
 // =============================================================================
 // INVESTOREN IM AUSLAND & KAUFKRAFT DER WELTVEREINE (Wunsch Pascal 11/2026)
 // -----------------------------------------------------------------------------
-// Daten/Quellen: data/worldInvestors.ts. Optionales `game.worldInvest` (fehlt = noch keiner).
-// • Zum Einstiegsjahr (Saisonwechsel bzw. Spielstart nach dem Jahr) wird der Investor platziert:
-//   Option „Historische Entwicklung der Vereine“ Historisch/Streng → historischer Verein (fehlt er
-//   oder ist es dein Verein: attraktivster Verein seines Landes); Frei → attraktivster Verein der
-//   Welt zu diesem Zeitpunkt (Ansehen × Kaufkraft der Liga × Größe × Zufall; dein Verein nie, KI-Vereine
-//   deiner Liga ja), Ligaprogramme bleiben mit `homeStay` im Land. Vor dem Spielstart liegende
-//   Einstiege gelten wie in echt.
-// • Wirkung je Saison (nur solange aktiv): Weltverein → Größe/Stärke steigen (`investorWorld` nach der
-//   Saisonrechnung), Übersee-Verein → Stärke-Zuschlag (`investorStrengthBonus`), voller KI-Verein deiner
-//   Liga → Geld vor dem KI-Haushalt + Ruf (`investorHomeMoney`), Sim-Verein → Stärke.
+// Daten/Quellen: data/worldInvestors.ts (große Geldschübe, Ligaprogramme) + data/worldInvestorsHistory.ts
+// (viele Übernahmen unterschiedlicher Größe, Hintergrundprozess ab 2026). Optionales `game.worldInvest`.
+// Realismus (gemeinsame Einstellung des Spielstarts, `game.realism` bzw. abgeleitet – siehe `investRealism`):
+//   historic – jede Übernahme zum Jahr an ihrem echten Verein; ab 2026 neue Übernahmen in den Ligen, in
+//              denen es sie heute gibt (Raten `GEN_RATE`: England am meisten, Deutschland wegen 50+1 kaum)
+//   standard – überwiegend wie Historisch: Übernahmen zu 75 % am echten Verein (sonst ein anderer Verein
+//              derselben Liga), neue Übernahmen zu 80 % nach den echten Raten, 20 % in gerade gefragten Ligen
+//   free     – jede Übernahme sucht sich den attraktivsten Verein der Welt (Ligaruf × Kaufkraft × Größe ×
+//              Zufall; auch KI-Vereine deiner Liga, nie dein Verein); neue Übernahmen in den Ligen, die
+//              für Investoren gerade interessant sind (Ansehen × Kaufkraft × wechselnde „Mode“ je fünf Jahre)
+//   Ligaprogramme (China, Saudi-Arabien) bleiben mit `homeStay` im Land. Vor dem Spielstart liegende
+//   Einstiege gelten immer wie in echt.
+// • Wirkung je Saison (nur solange aktiv): Weltverein → Größe/Stärke steigen (`investorWorld`, nach k =
+//   Faktor − 1 gestaffelt), Übersee-Verein → Stärke-Zuschlag, voller KI-Verein deiner Liga → Geld vor dem
+//   KI-Haushalt + Ruf (`investorHomeMoney`). Fremdfinanzierte Käufe (Faktor < 1) nehmen eher Geld heraus.
 // • Kaufkraft `clubPower` (Liga × Größe × Investor) lenkt die Transfers der Welt (game/worldTransfers.ts,
-//   game/starMarket.ts): reiche Vereine ziehen Stars an, arme verkaufen eher; Grenze je Verein wächst mit
-//   der Kaufkraft statt fester Höchstzahl.
+//   game/starMarket.ts).
 // =============================================================================
 import type { Game } from './state';
 import { homeCountryKey } from './state';
 import { INVESTORS, leagueEconAt, type InvestorDef } from '../data/worldInvestors';
+import { GEN_FROM, GEN_KINDS, GEN_RATE, GEN_RATE_DEFAULT, GEN_SHARE_MAX, HIST_INVESTORS } from '../data/worldInvestorsHistory';
 import { historyModeOf } from './historicSteer';
 import { book } from '../engine/finances';
 import { isLeagueClub, lastRevenue } from '../engine/clubEconomy';
@@ -28,35 +33,57 @@ import { hashStr, mulberry32 } from '../engine/leagues';
 
 /** Platzierter Investor: Vereine (Spiel-IDs), erste/letzte Saison, Ligaprogramm im Heimatland aktiv. */
 export interface InvestorPlace { c: string[]; y: number; e?: number; h?: 1 }
-export interface WorldInvestState { v: 1; a: Record<string, InvestorPlace | 0> }
-type G = Game & { worldInvest?: WorldInvestState };
+/** Neuer Investor aus dem Hintergrundprozess (ab 2026): Verein, erste/letzte Saison, Faktor × 100, Art. */
+export interface GenInvestor { c: string; y: number; e: number; m: number; k: number }
+/** `v` 2 = Liste der Übernahmen 11/2026 (ältere Stände holen die neuen Einträge wie beim Spielstart nach). */
+export interface WorldInvestState { v: 1 | 2; a: Record<string, InvestorPlace | 0>; gn?: GenInvestor[] }
+type G = Game & { worldInvest?: WorldInvestState; realism?: Realism };
+export type Realism = 'historic' | 'standard' | 'free';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-const stateOf = (g: Game): WorldInvestState => ((g as G).worldInvest ??= { v: 1, a: {} });
+const stateOf = (g: Game): WorldInvestState => ((g as G).worldInvest ??= { v: 2, a: {} });
 export const investState = (g: Game): WorldInvestState | undefined => (g as G).worldInvest;
 
-const activeAt = (p: InvestorPlace, year: number) => year >= p.y && (p.e == null || year <= p.e);
-const DEF = new Map(INVESTORS.map((d) => [d.id, d]));
+/** Alle benannten Übernahmen (große + historische). */
+export const ALL_INVESTORS: InvestorDef[] = [...INVESTORS, ...HIST_INVESTORS];
+const DEF = new Map(ALL_INVESTORS.map((d) => [d.id, d]));
+const activeAt = (p: { y: number; e?: number }, year: number) => year >= p.y && (p.e == null || year <= p.e);
 
-/** Aktive Investoren eines Vereins im Jahr. */
+/**
+ * Realismusgrad (gemeinsame Einstellung des Spielstarts, game/realism.ts `realismOf`): gespeichertes
+ * `game.realism`, sonst aus der Ligen-Option, sonst aus der Vereine-Option (Streng = historisch,
+ * Mittel = Standard, Aus = frei).
+ */
+export function investRealism(g: Game): Realism {
+  const x = g as G;
+  if (x.realism === 'historic' || x.realism === 'standard' || x.realism === 'free') return x.realism;
+  const lr = (g as { leagueRepMode?: string }).leagueRepMode;
+  const hm = historyModeOf(g);
+  if (lr === 'standard') return 'standard';
+  if (lr === 'free' && hm === 'off') return 'free';
+  return hm === 'strong' ? 'historic' : hm === 'medium' ? 'standard' : lr === 'historic' ? 'historic' : 'free';
+}
+
+/** Aktive benannte Investoren eines Vereins im Jahr. */
 function placesOf(g: Game, id: string, year: number): [InvestorDef, InvestorPlace][] {
   const st = investState(g);
   if (!st) return [];
   const out: [InvestorDef, InvestorPlace][] = [];
-  for (const [k, p] of Object.entries(st.a)) if (p && activeAt(p, year) && p.c.includes(id)) out.push([DEF.get(k)!, p]);
-  return out.filter((x) => x[0]);
+  for (const [k, p] of Object.entries(st.a)) if (p && activeAt(p, year) && p.c.includes(id)) { const d = DEF.get(k); if (d) out.push([d, p]); }
+  return out;
 }
 
 /** Kaufkraft-Faktor durch Investoren (1 = keiner); wächst in den ersten Jahren auf den vollen Wert. */
 export function investorMult(g: Game, id: string, year: number): number {
   let m = 1;
   for (const [d, p] of placesOf(g, id, year)) m *= 1 + (d.mult - 1) * Math.min(1, (year - p.y + 1) / 3);
+  for (const n of investState(g)?.gn ?? []) if (n.c === id && activeAt(n, year)) m *= 1 + (n.m / 100 - 1) * Math.min(1, (year - n.y + 1) / 3);
   return m;
 }
 
 /** Stärke-Zuschlag eines Übersee-Vereins (game/overseasLeagues.ts): bis ≈ +3,5 je Kaufkraftpunkt über 1. */
 export function investorStrengthBonus(g: Game, id: string, year: number): number {
-  return (investorMult(g, id, year) - 1) * 3.5;
+  return Math.max(0, investorMult(g, id, year) - 1) * 3.5;
 }
 
 /** Ligaprogramm (China, Saudi-Arabien) eines Landes: Zuschlag auf Kaufkraft und Ansehen der ganzen Liga. */
@@ -117,12 +144,14 @@ function candidates(g: Game, taken: Set<string>, onlyKey?: string): Cand[] {
   return out;
 }
 
+const repOf = (g: Game, key: string, year: number) => (g.world?.countries[key]?.rep ?? repTargetAt(key, year)) / 100;
+
 /** Attraktivster Kandidat (Ansehen² × Kaufkraft × Größe; die zwei Größten des Landes seltener – Investoren kaufen Aufstrebende). */
 function bestTarget(g: Game, cands: Cand[], year: number, r: () => number): string | null {
   let best: string | null = null, bs = -1;
   for (const c of cands) {
-    const rep = (g.world?.countries[c.key]?.rep ?? repTargetAt(c.key, year)) / 100;
-    if (rep < 0.5) continue;
+    const rep = repOf(g, c.key, year);
+    if (rep < 0.45) continue;
     const s = rep * rep * leaguePower(g, c.key, year) * (0.5 + c.size) * (c.top ? 0.55 : 1) * (0.6 + r() * 0.8);
     if (s > bs) { bs = s; best = c.id; }
   }
@@ -133,34 +162,125 @@ function nameOf(g: Game, id: string): string {
   return g.clubs[id]?.name ?? g.simClubs?.[id]?.name ?? g.euroClubs?.[id]?.name ?? id;
 }
 
-/** Investor platzieren (siehe Kopf). `start` = vor dem Spielstart eingestiegen (immer wie in echt, keine Nachricht). */
-function place(g: Game, d: InvestorDef, year: number, start: boolean): InvestorPlace | 0 {
+/** Belegte Vereine (benannte + neue Investoren) im Jahr. */
+function takenAt(g: Game, year: number): Set<string> {
   const st = stateOf(g);
+  const s = new Set(Object.values(st.a).flatMap((p) => (p && activeAt(p, year) ? p.c : [])));
+  for (const n of st.gn ?? []) if (activeAt(n, year)) s.add(n.c);
+  return s;
+}
+
+/** Land eines Vereins der Welt bzw. deiner Liga. */
+function keyOfClub(g: Game, id: string): string | null {
+  if (g.clubs[id] && !id.startsWith('w_')) return homeCountryKey(g);
+  if (g.simClubs?.[id]) return homeCountryKey(g);
+  return g.euroClubs?.[id]?.country ?? null;
+}
+
+function news(g: Game, label: string, where: string, mult: number, ids: string[]): void {
+  // Nur spürbare Geldschübe oder Übernahmen im eigenen Land melden (sonst zu viele Nachrichten).
+  const home = homeCountryKey(g);
+  if (mult < 1.3 && !ids.some((id) => keyOfClub(g, id) === home)) return;
+  pushMessage(g.messages, makeMessage({
+    date: g.calendar.currentDate, category: 'milestone', from: 'Fußball-Chronik', subject: 'Neues Geld im Weltfußball',
+    shortText: `${label}.${where}`,
+    bodyText: `${label}.${where} ${mult >= 1.3 ? 'Mit dem neuen Geld kann der Verein deutlich höhere Gehälter und Ablösen zahlen – Stars wechseln eher dorthin.' : mult < 1 ? 'Die Übernahme ist fremdfinanziert – frisches Geld für Spieler gibt es kaum.' : 'Viel frisches Geld bringt der neue Eigentümer nicht mit, aber die Kasse wird etwas voller.'}`,
+    actionRequired: false,
+  }));
+}
+
+/** Benannten Investor platzieren (siehe Kopf). `start` = vor dem Spielstart eingestiegen (immer wie in echt, keine Nachricht). */
+function place(g: Game, d: InvestorDef, year: number, start: boolean): InvestorPlace | 0 {
   const r = mulberry32(hashStr(`invest|${d.id}|${g.youthSalt ?? ''}|${g.managedClubId}`));
-  const taken = new Set(Object.values(st.a).flatMap((p) => (p && activeAt(p, year) ? p.c : [])));
-  const free = !start && historyModeOf(g) === 'off';
+  const taken = takenAt(g, year);
+  const mode = start ? 'historic' : investRealism(g);
   const span = d.to != null ? d.to - d.year : undefined;
-  const hist = d.clubs.map((rid) => gameIdOf(g, rid)).filter((id): id is string => !!id && id !== g.managedClubId && !taken.has(id));
+  // Mehrere Eigentümer nacheinander/zugleich am selben Verein sind historisch – hier zählt „belegt“ nicht.
+  const hist = d.clubs.map((rid) => gameIdOf(g, rid)).filter((id): id is string => !!id && id !== g.managedClubId);
   let c: string[] = [];
   let h: 1 | undefined;
-  if (!free || (d.homeStay != null && r() < d.homeStay)) {
-    c = hist.length ? hist : [bestTarget(g, candidates(g, taken, d.country), year, r)].filter((x): x is string => !!x);
+  const stay = d.homeStay != null && r() < d.homeStay;
+  const relocate = mode === 'free' ? !stay : mode === 'standard' ? !d.league && r() < 0.25 : false;
+  if (!relocate) {
+    // 50+1: Deutsche Ausnahmen gibt es nur an ihrem echten Verein.
+    c = hist.length ? hist : d.country === 'Deutschland' ? [] : [bestTarget(g, candidates(g, taken, d.country), year, r)].filter((x): x is string => !!x);
     h = d.league && c.length ? 1 : undefined;
   } else {
-    const t = bestTarget(g, candidates(g, taken), year, r);
+    // Standard: anderer Verein derselben Liga; Frei: attraktivster Verein der Welt.
+    const t = bestTarget(g, candidates(g, taken, mode === 'standard' ? d.country : undefined), year, r);
     if (t) c = [t];
   }
   if (!c.length) return 0;
   const p: InvestorPlace = { c, y: start ? d.year : year, ...(span != null ? { e: (start ? d.year : year) + span } : {}), ...(h ? { h } : {}) };
-  if (!start) {
-    const names = c.map((id) => nameOf(g, id)).join(', ');
-    const where = free && !hist.includes(c[0]) ? ` Diesmal trifft es ${names}.` : ` Neuer Eigentümer: ${names}.`;
-    pushMessage(g.messages, makeMessage({
-      date: g.calendar.currentDate, category: 'milestone', from: 'Fußball-Chronik', subject: 'Neues Geld im Weltfußball',
-      shortText: `${d.label}.${where}`, bodyText: `${d.label}.${where} Mit dem neuen Geld kann der Verein deutlich höhere Gehälter und Ablösen zahlen – Stars wechseln eher dorthin.`, actionRequired: false,
-    }));
-  }
+  if (!start) news(g, d.label, relocate && !hist.includes(c[0]) ? ` Diesmal trifft es ${c.map((id) => nameOf(g, id)).join(', ')}.` : ` Neuer Eigentümer: ${c.map((id) => nameOf(g, id)).join(', ')}.`, d.mult, c);
   return p;
+}
+
+// -----------------------------------------------------------------------------
+// Neue Übernahmen nach den echten Daten (ab 2026)
+// -----------------------------------------------------------------------------
+/** „Mode“ einer Liga bei Investoren je fünf Jahre (nur Frei/Standard-Anteil): 0,3 … 2,5. */
+function hotness(g: Game, key: string, year: number): number {
+  const r = mulberry32(hashStr(`hot|${key}|${Math.floor(year / 5)}|${g.youthSalt ?? ''}`));
+  const x = r();
+  return 0.3 + x * x * 2.2;
+}
+
+/** Erwartete neue Übernahmen je Liga in dieser Saison nach Realismus. */
+function genRates(g: Game, year: number): Record<string, number> {
+  const mode = investRealism(g);
+  const keys = new Set<string>([homeCountryKey(g)]);
+  for (const c of Object.values(g.world?.countries ?? {})) if (c.active && c.tiers[0]?.length) keys.add(c.name);
+  const real: Record<string, number> = {};
+  let total = 0;
+  for (const k of keys) {
+    const v = GEN_RATE[k] ?? GEN_RATE_DEFAULT * clamp(repOf(g, k, year) / 0.6, 0.3, 1.5);
+    real[k] = v; total += v;
+  }
+  if (mode === 'historic') return real;
+  // Gerade gefragte Ligen: Ansehen² × Kaufkraft × Mode.
+  const att: Record<string, number> = {};
+  let sum = 0;
+  for (const k of keys) { const a = repOf(g, k, year) ** 2 * leaguePower(g, k, year) * hotness(g, k, year); att[k] = a; sum += a; }
+  const share = mode === 'free' ? 1 : 0.2;
+  const out: Record<string, number> = {};
+  for (const k of keys) out[k] = (1 - share) * real[k] + share * total * (sum > 0 ? att[k] / sum : 0);
+  return out;
+}
+
+/** Saisonwechsel ab GEN_FROM: neue Übernahmen würfeln (fest aus Saat + Jahr). */
+function genSeason(g: Game, year: number): void {
+  if (year < GEN_FROM) return;
+  const st = stateOf(g);
+  const list = (st.gn ??= []);
+  // Längst beendete aus dem Spielstand nehmen (die Anzeige zeigt nur aktive).
+  st.gn = list.filter((n) => n.e >= year - 1);
+  const r = mulberry32(hashStr(`gen|${year}|${g.youthSalt ?? ''}|${g.managedClubId}`));
+  const rates = genRates(g, year);
+  const home = homeCountryKey(g);
+  for (const key of Object.keys(rates).sort()) {
+    const rate = rates[key];
+    let n = Math.floor(rate) + (r() < rate - Math.floor(rate) ? 1 : 0);
+    if (!n) continue;
+    const taken = takenAt(g, year);
+    const cands = candidates(g, taken, key);
+    const all = key === home ? Object.values(g.clubs).filter((c) => isLeagueClub(c) && !c.guest).length : g.world?.countries[key]?.tiers[0]?.length ?? 0;
+    const busy = all - cands.length - (key === home ? 1 : 0);
+    n = Math.min(n, Math.max(0, Math.floor(all * GEN_SHARE_MAX) - busy));
+    for (let i = 0; i < n && cands.length; i++) {
+      // Wahl: Größe × Zufall, die zwei Größten seltener
+      let bi = -1, bs = -1;
+      cands.forEach((c, j) => { const s = (0.5 + c.size) * (c.top ? 0.6 : 1) * (0.3 + r()); if (s > bs) { bs = s; bi = j; } });
+      const c = cands.splice(bi, 1)[0];
+      let x = r() * GEN_KINDS.reduce((a, k) => a + k.w, 0), k = 0;
+      while (k < GEN_KINDS.length - 1 && (x -= GEN_KINDS[k].w) > 0) k++;
+      const kd = GEN_KINDS[k];
+      const m = Math.round((kd.mult[0] + r() * (kd.mult[1] - kd.mult[0])) * 100);
+      const yrs = kd.years[0] + Math.floor(r() * (kd.years[1] - kd.years[0] + 1));
+      st.gn.push({ c: c.id, y: year, e: year + yrs - 1, m, k });
+      news(g, `${kd.label} ${nameOf(g, c.id)}`, '', m / 100, [c.id]);
+    }
+  }
 }
 
 /**
@@ -172,57 +292,77 @@ export function investorSeason(g: Game, year: number, start = false): void {
   // Älterer Spielstand ohne Investoren: beim ersten Saisonwechsel wie ein Spielstart (Einstiege bis dahin wie in echt).
   if (!investState(g)) start = true;
   const st = stateOf(g);
-  for (const d of INVESTORS) {
+  // Stand vor der Liste 11/2026: neue Einträge wie beim Spielstart nachholen (die alten bleiben, wie sie sind).
+  const catchUp = st.v !== 2;
+  st.v = 2;
+  for (const d of ALL_INVESTORS) {
     if (st.a[d.id] !== undefined) continue;
-    if (start ? d.year > year : d.year !== year) {
-      if (!start && d.year < year) st.a[d.id] = 0; // verpasst (alter Spielstand): nicht nachholen
+    const asStart = start || catchUp;
+    if (asStart ? d.year > year : d.year !== year) {
+      if (!asStart && d.year < year) st.a[d.id] = 0; // verpasst (alter Spielstand): nicht nachholen
       continue;
     }
-    if (start && d.to != null && d.to < year) { st.a[d.id] = 0; continue; }
-    st.a[d.id] = place(g, d, year, start);
+    if (asStart && d.to != null && d.to < year) { st.a[d.id] = 0; continue; }
+    st.a[d.id] = place(g, d, year, asStart && d.year < year ? true : start);
   }
+  if (!start) genSeason(g, year);
 }
 
-/** Weltvereine mit Investor: Größe und Stärke steigen (nach advanceWorldSeason; Übersee-Vereine über overseasStrength). */
+/** Aktive Vereine mit Investor und ihr Faktor − 1 (benannt + neu). */
+function activeClubs(g: Game, year: number): Map<string, number> {
+  const st = investState(g);
+  const out = new Map<string, number>();
+  if (!st) return out;
+  for (const p of Object.values(st.a)) if (p && activeAt(p, year)) for (const id of p.c) out.set(id, investorMult(g, id, year) - 1);
+  for (const n of st.gn ?? []) if (activeAt(n, year)) out.set(n.c, investorMult(g, n.c, year) - 1);
+  return out;
+}
+
+/** Weltvereine mit Investor: Größe und Stärke steigen nach Höhe des Geldschubs (nach advanceWorldSeason; Übersee über overseasStrength). */
 export function investorWorld(g: Game, year: number): void {
-  const st = investState(g), w = g.world, euro = g.euroClubs;
-  if (!st || !w || !euro) return;
-  for (const p of Object.values(st.a)) {
-    if (!p || !activeAt(p, year)) continue;
-    for (const id of p.c) {
-      const m = w.meta[id], e = euro[id];
-      if (!m || !e || id.startsWith('w_ct_')) continue;
-      const k = investorMult(g, id, year) - 1;
-      m.home = Math.max(m.home, clamp(0.85 + k * 0.05, 0, 0.97));
-      m.size = clamp(m.size + (0.95 - m.size) * 0.3, 0, 1);
+  const w = g.world, euro = g.euroClubs;
+  if (!w || !euro) return;
+  for (const [id, k] of activeClubs(g, year)) {
+    if (k <= 0) continue; // fremdfinanziert: kein Schub
+    const m = w.meta[id], e = euro[id];
+    if (m && e && !id.startsWith('w_ct_')) {
+      const f = Math.min(1, k / 0.8); // ab Faktor 1,8 voller Schub wie bisher
+      m.home = Math.max(m.home, m.home + (clamp(0.85 + k * 0.05, 0, 0.97) - m.home) * f);
+      m.size = clamp(m.size + (0.95 - m.size) * 0.3 * f, 0, 1);
       e.strength = Math.round(clamp(e.strength + k * 0.8, 40, 86));
     }
-    for (const id of p.c) { const s = g.simClubs?.[id]; if (s && id !== g.managedClubId) s.strength = Math.round(clamp(s.strength + (investorMult(g, id, year) - 1) * 1.2, 38, 90)); }
+    const s = g.simClubs?.[id];
+    if (s && id !== g.managedClubId) s.strength = Math.round(clamp(s.strength + k * 1.2, 38, 90));
   }
 }
 
 /** Saisonstart (vor dem KI-Haushalt): volle KI-Vereine mit Investor bekommen Geld (Anteil des Liga-Medianumsatzes) und Ruf. */
 export function investorHomeMoney(g: Game, year: number, date: string): void {
-  const st = investState(g);
-  if (!st) return;
-  const ids = new Set(Object.values(st.a).flatMap((p) => (p && activeAt(p, year) ? p.c : [])));
+  const act = activeClubs(g, year);
+  if (!act.size) return;
   const league = Object.values(g.clubs).filter(isLeagueClub);
-  const mine = league.filter((c) => ids.has(c.id) && c.id !== g.managedClubId);
+  const mine = league.filter((c) => act.has(c.id) && c.id !== g.managedClubId);
   if (!mine.length) return;
   const tier = playerLevel(g);
   const revs = league.map((c) => lastRevenue(c, year, tier)).sort((a, b) => a - b);
   const med = revs[revs.length >> 1] ?? 0;
   for (const c of mine) {
-    const k = investorMult(g, c.id, year) - 1;
+    const k = act.get(c.id) ?? 0;
+    if (k <= 0) continue;
     const amount = Math.round(med * 0.6 * k);
     if (amount > 0) book(c.finances, date, amount, 'other', 'Investor: Kapitalerhöhung', false);
     c.reputation = Math.round(clamp((c.reputation ?? 60) + 2 * k, 20, 92));
   }
 }
 
-/** Anzeige (Wiki/Statistik): aktive Investoren im Jahr mit Vereinsnamen. */
-export function activeInvestors(g: Game, year: number): { id: string; label: string; clubs: string[]; since: number }[] {
+/** Anzeige (Wiki/Statistik): aktive Investoren im Jahr mit Vereinsnamen (größte zuerst). */
+export function activeInvestors(g: Game, year: number): { id: string; label: string; clubs: string[]; since: number; mult: number }[] {
   const st = investState(g);
   if (!st) return [];
-  return INVESTORS.flatMap((d) => { const p = st.a[d.id]; return p && activeAt(p, year) ? [{ id: d.id, label: d.label, clubs: p.c.map((id) => nameOf(g, id)), since: p.y }] : []; });
+  const out = ALL_INVESTORS.flatMap((d) => { const p = st.a[d.id]; return p && activeAt(p, year) ? [{ id: d.id, label: d.label, clubs: p.c.map((id) => nameOf(g, id)), since: p.y, mult: d.mult }] : []; });
+  for (const n of st.gn ?? []) {
+    if (!activeAt(n, year)) continue;
+    out.push({ id: `g${n.y}-${n.c}`, label: `${GEN_KINDS[n.k]?.label ?? 'Ein Investor übernimmt'} ${nameOf(g, n.c)}`, clubs: [nameOf(g, n.c)], since: n.y, mult: n.m / 100 });
+  }
+  return out.sort((a, b) => b.mult - a.mult || b.since - a.since);
 }

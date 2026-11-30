@@ -23,10 +23,15 @@
 //   3. Nur Historisch: Danach wird ein Teil der Abweichung zur historischen Zielkurve
 //      (data/leagueReputation.ts) abgebaut – HIST_PULL = 30 % (mindestens ein Viertel:
 //      20 Punkte über der Kurve → mindestens −5, netto nach Schritt 1), symmetrisch auch nach oben.
+// Skala (Wunsch Pascal 11/2026): Zielkurve und Leiter sind gestaucht (beste Liga ≈ 90,
+// data/leagueReputation.ts SKALA); bis 100 kommt nur, wer mehrere Jahre fast alle Europapokale
+// gewinnt (Zuschlag `dominanceBonus`, engine/leagueRepTitles.ts – auf verdienten Ruf und Zielkurve).
+// Das Landesniveau rechnet mit dem wieder aufgespreizten Wert (`expandRep`).
 // Das Heimatland (volle Kader) wird nie verändert: Es zählt nur für die Reihung, seine
 // Stärke kommt aus den echten Kadern.
 // =============================================================================
-import { repTargetAt } from '../data/leagueReputation';
+import { expandRep, repTargetAt } from '../data/leagueReputation';
+import { dominanceBonus, HOME_TITLE_KEY } from './leagueRepTitles';
 import { historicFade } from '../data/historicStrength';
 import { coefSum, legacyCountryLevel, REP_LEVEL_K, type WorldCountry, type WorldState } from './world';
 
@@ -73,7 +78,7 @@ const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.
 export function initCountryRep(c: WorldCountry, year: number): void {
   if (c.rep != null && c.repBase != null) return;
   const t = repTargetAt(c.name, year);
-  c.repBase = legacyCountryLevel(c, year) - REP_LEVEL_K * t;
+  c.repBase = legacyCountryLevel(c, year) - REP_LEVEL_K * expandRep(t);
   c.rep = Math.round(t * 10) / 10;
   c.repStart = c.rep;
   c.repHist = [];
@@ -121,7 +126,8 @@ export function earnedReputation(w: WorldState, year: number, homeKey: string | 
   rows.sort((a, b) => b.coef - a.coef || b.rep - a.rep || a.key.localeCompare(b.key));
   const ladder = rows.map((x) => repTargetAt(x.key, year)).sort((a, b) => b - a);
   const out: Record<string, number> = {};
-  rows.forEach((x, i) => { out[x.key] = ladder[i]; });
+  // Leiter gestaucht (beste Liga ≈ 90); die letzten Punkte bis 100 nur über Dominanz (engine/leagueRepTitles.ts).
+  rows.forEach((x, i) => { out[x.key] = Math.min(100, ladder[i] + dominanceBonus(w, x.key === homeKey ? HOME_TITLE_KEY : x.key)); });
   return out;
 }
 
@@ -147,7 +153,7 @@ export function seasonLeagueRep(w: WorldState, year: number, mode: LeagueRepMode
       // Nach den echten Daten (2025) läuft die Lenkung aus (Halbwertszeit 25 Jahre, historicFade) –
       // sonst bliebe die Rangordnung von 2025 bis 2075 eingefroren.
       const fade = historicFade(year);
-      const target = repTargetAt(c.name, year);
+      const target = Math.min(100, repTargetAt(c.name, year) + dominanceBonus(w, c.name));
       v -= (v - target) * HIST_PULL * fade;
       // Zusage: Mindestens ein Viertel der Abweichung vom Saisonbeginn wird tatsächlich abgebaut –
       // auch wenn das Land gerade alles gewinnt (20 über der Kurve → mindestens −5).
