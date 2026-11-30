@@ -1,48 +1,127 @@
-/* Spielerlisten nach dem Design-Vorbild (Wunsch Pascal 11/2026; Bausteine
-   components/playerList/PlayerListCells.tsx, Tabelle views/transfers/MarketTable.tsx).
-   Zeile 54 px: Gesicht 34×40 + zweizeilige Zellen Spieler/Position und Verein/Land · Liga.
-   Spaltenbreiten über die Kopfzellen `.pl-w-*` (ui/stableTables.ts schreibt sie danach fest);
-   die Spielerspalte (`data-flex`) nimmt den Rest. Kleine Flächen: [data-ui]/[data-fs] unten. */
-.pl-table { width: 100%; }
-.pl-table td { height: 54px; }
-.pl-table thead th { white-space: nowrap; }
-.pl-table th.pl-w-check { width: 34px; }
-.pl-table th.pl-w-age { width: 58px; }
-.pl-table th.pl-w-nat { width: 50px; }
-.pl-table th.pl-w-club { width: 224px; }
-.pl-table th.pl-w-pos { width: 100px; }
-.pl-table th.pl-w-ov { width: 78px; }
-.pl-table th.pl-w-pot { width: 136px; }
-.pl-table th.pl-w-money { width: 124px; }
-.pl-table th.pl-w-rec { width: 70px; }
-.pl-table th.pl-w-know { width: 30px; }
-/* Aktionsspalte (Beobachtung) nur so breit wie ihre Knöpfe – der Rest geht an die Spielerspalte */
-.pl-table th.pl-w-act { width: 1px; }
+/* Spielerlisten nach dem Design-Vorbild (Wunsch Pascal 11/2026: „GENAU so wie das Mockup“ –
+   Breiten, Höhen, Abstände, Schriften). Bausteine components/playerList/PlayerListCells.tsx,
+   Tabelle views/transfers/MarketTable.tsx. Vorlage: Mockup 1920×1080 (Bildschirm-Pixel); das
+   Spiel ist für 2560 CSS-px gebaut (1920 = Maßstab 0,75), deshalb steht hier jeder Mockup-Wert
+   × 4/3 (Mockup 18 px → 24 px, Zeile 56 → 74.67 px). Auf 1366×768 skaliert der Spielrahmen alles
+   gleichmäßig mit, nur die Schriftanhebung (34-compact-fonts.css) greift wie überall.
+   Spaltenbreiten (Mockup): 34 · Rest · 66 · 54 · 224 · 104 · 80 · 150 · 124 · 124 · 72 · 34,
+   fest mit !important – ui/stableTables.ts schreibt beim ersten Messen Breiten in die Kopfzellen,
+   die dürfen die Spalten nicht verändern. Die Spielerspalte (`data-flex`) nimmt den Rest. */
+
+/* ---- Kopfleiste: Trefferzahl, Schalter, Bedarf (Mockup 50 px hoch) ---- */
+.mk.pl .mk-bar { height: 66.67px; padding: 0 18.67px; gap: 37.33px; font-size: 20px; color: var(--text); border-bottom: 1.33px solid var(--border-soft); }
+.mk.pl .mk-count { align-items: baseline; gap: 8px; min-width: 192px; height: auto; }
+.mk.pl .mk-count b { font-family: var(--font-display); font-size: 29.33px; font-weight: 700; line-height: 1; }
+.mk.pl .mk-count > span { font-size: 20px; }
+.mk.pl .mk-only-wrap { gap: 13.33px; font-size: 18.67px; color: var(--text); }
+.mk.pl .mk-extra { font-size: 18.67px; color: var(--text); }
+.mk.pl .mk-kv { gap: 8px; }
+.mk.pl .mk-need { font-size: 17.33px; padding: 4px 9.33px; border: 1.33px solid var(--border); border-radius: 4px; background: var(--pop-bg, transparent); color: var(--text); line-height: 1.2; }
+.mk.pl .mk-need.short { color: var(--neg); border-color: currentColor; }
+
+/* ---- Tabelle: feste Spalten, Zellen 0 8px (×4/3) ---- */
+.mk .pl-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.mk .pl-table th, .mk .pl-table td { box-sizing: border-box; }
+.mk table.pl-table thead th {
+  height: 46.67px; padding: 0 10.67px; white-space: nowrap; vertical-align: middle;
+  font-family: var(--font-ui); font-size: 16.67px; font-weight: 600; letter-spacing: 1.07px; text-transform: uppercase;
+  color: var(--text-3); border-bottom: 1.33px solid var(--border);
+}
+.mk table.pl-table thead th.mk-sort.on { color: var(--text); }
+.mk table.pl-table td {
+  height: 74.67px; padding: 0 10.67px; font-family: var(--font-ui); font-size: 24px; color: var(--text);
+  border-bottom: 1.33px solid var(--border-soft); vertical-align: middle;
+}
+.mk table.pl-table tbody tr:last-child td { border-bottom: 1.33px solid var(--border-soft); }
+.mk .pl-table th.pl-w-check { width: 45.33px !important; }
+.mk .pl-table th.pl-w-player { width: auto !important; }
+.mk .pl-table th.pl-w-age { width: 88px !important; }
+.mk .pl-table th.pl-w-nat { width: 72px !important; }
+.mk .pl-table th.pl-w-club { width: 298.67px !important; }
+.mk .pl-table th.pl-w-pos { width: 138.67px !important; }
+.mk .pl-table th.pl-w-ov { width: 106.67px !important; }
+.mk .pl-table th.pl-w-pot { width: 200px !important; }
+.mk .pl-table th.pl-w-money { width: 165.33px !important; }
+.mk .pl-table th.pl-w-rec { width: 96px !important; }
+.mk .pl-table th.pl-w-know { width: 45.33px !important; }
+/* Aktionsspalte (Beobachtung) nur so breit wie ihre Knöpfe */
+.mk .pl-table th.pl-w-act { width: 1px; }
+.mk.compact .pl-table th.pl-w-act { width: 260px !important; }
+.mk .pl-table .ctr { text-align: center; }
+.mk .pl-table .num { text-align: right; }
+
+/* Auswahl-Kästchen 18×18, Rand 1,5 px, Radius 3 */
+.mk .pl-table .mk-c-check { text-align: center; }
+.mk .pl-table .mk-box { width: 24px; height: 24px; box-sizing: border-box; border: 2px solid rgba(var(--ink-rgb), 0.4); border-radius: 4px; }
+.mk .pl-table .mk-box.on::after { left: 6.5px; top: 2px; width: 6.5px; height: 12px; border-width: 0 2.67px 2.67px 0; }
+
+/* Ausgewählte Zeile: Hintergrund + 4 px innen links */
+.mk.side .pl-table tr.sel td { background: var(--sel-bg); }
+.mk.side .pl-table tr.sel td:first-child { box-shadow: inset 5.33px 0 0 var(--club-accent, var(--accent)); }
 
 /* Spieler- und Vereinszelle: Bild + zwei Zeilen; Überlänge endet mit „…“ */
 .pl-c-player, .pl-c-club { overflow: hidden; }
-.pl-player, .pl-club { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; }
+.pl-player, .pl-club { display: flex; align-items: center; gap: 13.33px; min-width: 0; max-width: 100%; }
 .pl-face { display: inline-flex; flex: none; }
+.pl-face .fthumb { width: 45.33px !important; height: 53.33px !important; overflow: hidden; }
+.pl-face .fthumb img { width: 100%; height: 100%; object-fit: cover; }
 .pl-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
-.pl-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 600; color: var(--text); }
+.pl-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; color: var(--text); white-space: nowrap; }
+.pl-name button.pc-ibtn { width: 20px; height: 20px; margin: 0; color: var(--text-4); }
+.pl-name button.pc-ibtn svg { width: 20px; height: 20px; }
 .pl-name .pl-pname, .pl-cname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pl-pname { font-weight: 600; }
 .pl-cname { font-weight: 600; color: var(--text); }
-.pl-sub { font-size: 13px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-sub { font-size: 17.33px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pl-club .crest, .pl-club > :first-child { flex: none; }
-.pl-money { font-variant-numeric: tabular-nums; white-space: nowrap; }
-b.pl-money { font-weight: 700; color: var(--text); }
-.pl-table .mk-rec-c { width: 28px; height: 28px; font-size: 13px; }
-.pl-table .mk-know { width: 8px; }
+.mk .pl-table .mk-nat { display: inline-flex; vertical-align: middle; }
+.mk .pl-table .mk-nat img, .mk .pl-table .mk-nat svg { width: 32px; height: 21.33px; display: block; }
+.mk .pl-table td.mk-num { font-variant-numeric: tabular-nums; }
 
-/* 1366×768 und kleiner: schmalere Spalten, kleinere Sterne */
-[data-ui] .pl-table th.pl-w-club { width: 176px; }
-[data-ui] .pl-table th.pl-w-age { width: 50px; }
-[data-ui] .pl-table th.pl-w-nat { width: 42px; }
-[data-ui] .pl-table th.pl-w-pos { width: 92px; }
-[data-ui] .pl-table th.pl-w-ov { width: 66px; }
-[data-ui] .pl-table th.pl-w-pot { width: 104px; }
-[data-ui] .pl-table th.pl-w-money { width: 110px; }
-[data-ui] .pl-table th.pl-w-rec { width: 58px; }
-[data-ui] .pl-table .mk-stars svg { width: 96px; height: 18px; }
-[data-ui] .pl-player, [data-ui] .pl-club { gap: 8px; }
+/* Positionen: Etiketten 11 px 700, 1px 5px, Radius 3, Abstand 4; „+N“ grau */
+.mk .pl-table .posb { width: auto; gap: 5.33px; }
+.mk .pl-table .pos-badge, .mk .pl-table .pb-more-n {
+  width: auto; min-width: 0; height: auto; padding: 1.33px 6.67px; border-radius: 4px; border-width: 1.33px;
+  font-size: 14.67px; font-weight: 700; letter-spacing: 0; line-height: normal;
+}
+.mk .pl-table .pb-more-n { color: var(--text-3); background: rgba(93, 101, 112, 0.12); border: 1.33px solid rgba(93, 101, 112, 0.4); }
+
+/* Stärke rechts fett · Sterne 117×22 · Marktwert fett · Gehalt normal */
+.mk .pl-table .mk-ov { font-weight: 700; }
+.mk .pl-table .mk-stars svg { width: 156px; height: 29.33px; }
+.pl-money { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: inherit; }
+b.pl-money { font-weight: 700; color: var(--text); }
+span.pl-money { font-weight: 400; }
+
+/* Empfehlung: Kreis 26×26, Rand 2 px, Text 12 px 700 */
+.mk .pl-table .mk-rec-c { width: 34.67px; height: 34.67px; box-sizing: border-box; border-width: 2.67px; font-family: var(--font-ui); font-size: 16px; font-weight: 700; }
+
+/* Wissen: Balken 7×26 mit Spur, Radius 2, Füllung von unten */
+.mk .pl-table .mk-know { width: 9.33px; height: 34.67px; border: none; border-radius: 2.67px; background: var(--border-soft); }
+/* Kleinere Flächen (1366×768, Steam Deck; Fläche < 2400 CSS-px, [data-ui]): dieselben Anteile wie im
+   Mockup (Spaltenbreite ÷ 1330 px Tabellenbreite), Sterne im selben Verhältnis kleiner; Schrift
+   bleibt lesbar (34-compact-fonts.css hebt sie an). */
+[data-ui] .mk .pl-table th.pl-w-check { width: 2.556% !important; }
+[data-ui] .mk .pl-table th.pl-w-age { width: 4.962% !important; }
+[data-ui] .mk .pl-table th.pl-w-nat { width: 4.06% !important; }
+[data-ui] .mk .pl-table th.pl-w-club { width: 16.842% !important; }
+[data-ui] .mk .pl-table th.pl-w-pos { width: 9.9% !important; } /* lesbare Etiketten (angehobene Schrift) brauchen mehr als 7,82 % – geht von der Spielerspalte */
+[data-ui] .mk .pl-table th.pl-w-ov { width: 6.015% !important; }
+[data-ui] .mk .pl-table th.pl-w-pot { width: 11.278% !important; }
+[data-ui] .mk .pl-table th.pl-w-money { width: 9.323% !important; }
+[data-ui] .mk .pl-table th.pl-w-rec { width: 5.414% !important; }
+[data-ui] .mk .pl-table th.pl-w-know { width: 2.556% !important; }
+[data-ui] .mk .pl-table .mk-stars svg { width: 131.6px; height: 24.75px; }
+[data-ui] .mk table.pl-table th, [data-ui] .mk table.pl-table td { padding: 0 9px; }
+[data-ui] .pl-player, [data-ui] .pl-club { gap: 11.25px; }
+
+/* Lage wie im Mockup (Tabelle oben bei 166 px auf 1920×1080): 5,5 Bildschirm-px näher an die Reiter */
+.sub3-page > .dpage.mk-split { margin-top: -7.33px; }
+[data-ui] .mk table.pl-table td.mk-c-check, [data-ui] .mk table.pl-table th.mk-c-check { padding: 0; }
+.mk .pl-table .pl-money.wrap { display: inline-block; white-space: normal; line-height: 1.1; }
+[data-ui] .mk .pl-table .posb { gap: 4px; }
+[data-ui] .mk .pl-table .pos-badge, [data-ui] .mk .pl-table .pb-more-n { padding: 1.33px 3.5px; }
+[data-ui] .mk table.pl-table thead th { padding: 0 4px; letter-spacing: 0.3px; }
+/* Spaltenkopf „Gehalt/Jahr“ passt dort nicht ganz: Kurzform (ui/Short.tsx) */
+[data-ui] .mk .pl-table th.pl-w-money .th-full { display: none; }
+[data-ui] .mk .pl-table th.pl-w-money .th-short { display: inline; }

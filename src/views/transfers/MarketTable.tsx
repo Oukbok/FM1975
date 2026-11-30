@@ -20,7 +20,7 @@
 // CSS: 28-playerlist.css (`.pl-*`), 28-market.css (`.mk-*`).
 // =============================================================================
 import Short from '../../ui/Short';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ClubCell, PlayerCell, PosCell, RecCircle, StrengthValue, usePlayerListKeys } from '../../components/playerList/PlayerListCells';
 import { NatFlagTip } from '../../components/competition/CountryFlag';
 import { KnowledgeBar, StarRating } from '../../components/StarRating';
@@ -29,7 +29,7 @@ import { marketInfoRows, type MarketInfo } from '../../game/marketView';
 import type { Game } from '../../game/state';
 import { worldPreviewPlayer } from '../../game/worldPool';
 import { fmtPriceRange, fmtWageRange, wageHead } from '../../ui/format';
-import { InfoTip } from '../../ui/InfoTip';
+import { INFO_TEXTS, type InfoKey } from '../../data/infoTexts';
 import { useMultiSelect } from '../../ui/useMultiSelect';
 import { clubObj, leagueLabel } from './pool/poolParts';
 
@@ -58,6 +58,34 @@ export function sortRows(rows: PoolRow[], info: Map<string, MarketInfo>, s: Mark
   });
 }
 /** Klick auf einen Spaltenkopf: absteigend → aufsteigend → Grundsortierung (null). */
+const helpText = (k: InfoKey): string => { const e = INFO_TEXTS[k] as { title: string; text: unknown }; return typeof e.text === 'string' ? `${e.title}: ${e.text}` : e.title; };
+/** Betrag in fester Spaltenbreite (Mockup 124 px, Text 18 px): passt er nicht (Spannen, „Mio.“),
+ *  wird nur dieser Betrag so weit kleiner, dass er ganz zu sehen ist – statt „…“. Gemessen mit
+ *  der Spielschrift (Canvas), zwischengespeichert je Text; reine Anzeige. */
+const MONEY_W = 165.33; // Spaltenbreite in CSS-px bei voller Fläche (1920×1080); kleinere Flächen: gemessen
+/** Kleinste Schrift (= 11 px auf dem Bildschirm bei 1366×768); passt es dann nicht, bricht der Betrag um. */
+const MONEY_MIN = 17.6;
+const fitCache = new Map<string, number>();
+let fitCtx: CanvasRenderingContext2D | null | undefined;
+function moneySize(s: string, bold: boolean, colW: number): number {
+  const room = colW - 2 * (colW < 160 ? 9 : 10.67) - 3; // 3 px Reserve: Spielschrift mit tabellarischen Ziffern ist etwas breiter als im Canvas
+  const key = `${bold ? 1 : 0}${Math.round(room)}|${s}`;
+  const hit = fitCache.get(key);
+  if (hit) return hit;
+  if (fitCtx === undefined) fitCtx = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
+  if (!fitCtx) return 24;
+  fitCtx.font = `${bold ? 700 : 400} 24px Archivo, sans-serif`;
+  const w = fitCtx.measureText(s).width;
+  const size = w <= room ? 24 : Math.floor((24 * room / w) * 10) / 10; // unter MONEY_MIN: zwei Zeilen (Money)
+  if (document.fonts?.check?.('700 24px Archivo')) fitCache.set(key, size);
+  return size;
+}
+function Money({ s, b = false, w }: { s: string; b?: boolean; w: number }) {
+  const f = moneySize(s, b, w);
+  const style = f < 24 ? { fontSize: `${Math.max(MONEY_MIN, f)}px` } : undefined;
+  const cls = `pl-money${f < MONEY_MIN ? ' wrap' : ''}`;
+  return b ? <b className={cls} style={style}>{s}</b> : <span className={cls} style={style}>{s}</span>;
+}
 const nextSort = (s: MarketSort | null, k: MarketSortKey): MarketSort | null => (s?.k === k ? (s.dir === -1 ? { k, dir: 1 } : null) : { k, dir: k === 'name' ? 1 : -1 });
 
 export function MarketTable({ g, rows, onOpen, action, compact = false, extra, info: infoIn, sort: sortIn, onSort, selectedId, onSelect, count, scoutToggle = true, bulk }: {
@@ -98,10 +126,19 @@ export function MarketTable({ g, rows, onOpen, action, compact = false, extra, i
   const ms = useMultiSelect(ids);
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   usePlayerListKeys(ids, selectedId, onSelect, bodyRef);
+  // Breite der Geldspalten (CSS-px): auf kleinen Flächen sind die Spalten anteilig schmaler (28-playerlist.css)
+  const [moneyW, setMoneyW] = useState(MONEY_W);
+  useLayoutEffect(() => {
+    const th = bodyRef.current?.closest('table')?.querySelector<HTMLElement>('th.pl-w-money');
+    const w = th?.offsetWidth;
+    if (w && Math.abs(w - moneyW) > 1) setMoneyW(w);
+  });
 
   // Spalten-Wichtigkeit (data-pri, ui/stableTables.ts): höchste Zahl fällt auf kleiner Fläche zuerst weg.
-  const th = (k: MarketSortKey, label: ReactNode, cls = '', pri?: number) => (
-    <th className={`mk-sort ${cls} ${sort?.k === k ? 'on' : ''}`} data-pri={pri} data-flex={k === 'name' ? '' : undefined} onClick={() => setSort(nextSort(sort, k))}>
+  // Spaltenköpfe ohne i-Knopf (Mockup): die Erklärung steht als Tooltip am Kopf (`help`).
+  const th = (k: MarketSortKey, label: ReactNode, cls = '', pri?: number, help?: InfoKey) => (
+    <th className={`mk-sort ${cls} ${sort?.k === k ? 'on' : ''}`} data-pri={pri} data-flex={k === 'name' ? '' : undefined} onClick={() => setSort(nextSort(sort, k))}
+      title={help ? helpText(help) : undefined}>
       {label}{sort?.k === k ? <span className="mk-sort-dir">{sort.dir === -1 ? '▼' : '▲'}</span> : null}
     </th>
   );
@@ -130,11 +167,11 @@ export function MarketTable({ g, rows, onOpen, action, compact = false, extra, i
             <th className="ctr pl-w-nat">Nat.</th>
             <th className="pl-w-club">Verein</th>
             <th className="pl-w-pos" data-pri={3}>Pos.</th>
-            {th('ability', <>Stärke<InfoTip k="faehigkeitSterne" /></>, 'num pl-w-ov')}
-            {th('potential', <><Short s="Pot.">Potenzial</Short><InfoTip k="potenzial" /></>, 'pl-w-pot')}
-            {th('value', <><Short s="Wert">Marktwert</Short><InfoTip k="marktwert" /></>, 'pl-w-money')}
-            {!compact && th('wage', wageHead(), 'pl-w-money', 4)}
-            {th('rec', <>Empf.<InfoTip k="empfehlung" /></>, 'ctr pl-w-rec')}
+            {th('ability', 'Stärke', 'num pl-w-ov', undefined, 'faehigkeitSterne')}
+            {th('potential', <Short s="Pot.">Potenzial</Short>, 'pl-w-pot', undefined, 'potenzial')}
+            {th('value', <Short s="Wert">Marktwert</Short>, 'pl-w-money', undefined, 'marktwert')}
+            {!compact && th('wage', <Short s="Gehalt">{wageHead()}</Short>, 'pl-w-money', 4)}
+            {th('rec', 'Empf.', 'ctr pl-w-rec', undefined, 'empfehlung')}
             {th('know', <span aria-label="Kenntnisse" title="Kenntnisse" />, 'ctr mk-c-know pl-w-know', 2)}
             {action && <th className="pl-w-act" />}
           </tr></thead>
@@ -152,13 +189,13 @@ export function MarketTable({ g, rows, onOpen, action, compact = false, extra, i
                   </td>
                   <td className="pl-c-player"><PlayerCell r={r} club={c} resolve={() => worldPreviewPlayer(g, r.id)} /></td>
                   <td className="ctr mk-num">{r.age}</td>
-                  <td className="ctr"><span className="mk-nat"><NatFlagTip nat={r.nat} height={16} /></span></td>
+                  <td className="ctr"><span className="mk-nat"><NatFlagTip nat={r.nat} height={64 / 3} /></span></td>
                   <td className="pl-c-club"><ClubCell id={r.clubId} club={c} sub={leagueLabel(r)} /></td>
                   <td className="nowrap"><PosCell r={r} /></td>
                   <td className="num nowrap mk-num"><StrengthValue e={m.est} /></td>
-                  <td className="nowrap"><StarRating lo={m.potential.lo} hi={m.potential.hi} label="Potenzial" note="Mögliche Höchststärke." /></td>
-                  <td className="nowrap"><b className="pl-money">{fmtPriceRange(m.value[0], m.value[1])}</b></td>
-                  {!compact && <td className="nowrap"><span className="pl-money">{fmtWageRange(m.wage[0], m.wage[1])}</span></td>}
+                  <td className="nowrap"><StarRating lo={m.potential.lo} hi={m.potential.hi} size={88 / 3} label="Potenzial" note="Mögliche Höchststärke." /></td>
+                  <td className="nowrap"><Money w={moneyW} b s={fmtPriceRange(m.value[0], m.value[1])} /></td>
+                  {!compact && <td className="nowrap"><Money w={moneyW} s={fmtWageRange(m.wage[0], m.wage[1])} /></td>}
                   <td className="ctr nowrap"><RecCircle rec={m.rec} /></td>
                   <td className="ctr mk-c-know"><KnowledgeBar k={m.k} word={knowWord(m.k)} /></td>
                   {action && <td className="num nowrap" onClick={(e) => e.stopPropagation()}>{action(r)}</td>}

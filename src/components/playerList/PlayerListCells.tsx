@@ -12,7 +12,8 @@
 //   (Sterne: StarRating, Wissensbalken: KnowledgeBar aus components/StarRating.tsx,
 //    Nation: NatFlagTip – nur Flagge, Name beim Zeigen)
 //   usePlayerListKeys  Klick wählt, Pfeil hoch/runter wechselt, erster Eintrag beim Öffnen gewählt
-// Zeilenhöhe 54 px (`.pl-table td`), feste Spaltenbreiten über <colgroup> mit `.pl-w-*`.
+// Maße = Mockup × 4/3 (Spiel für 2560 CSS-px gebaut, 1920 = 0,75): Zeile 74,67 px, Gesicht
+// 45,33 px (= 34 auf dem Bildschirm), Wappen 34,67 (= 26); feste Spaltenbreiten `.pl-w-*`.
 // =============================================================================
 import { useEffect, type ReactNode, type RefObject } from 'react';
 import ClubCrest from '../ClubCrest';
@@ -43,7 +44,7 @@ export function PlayerCell({ r, club, resolve, sub }: {
   const who = r.player ?? { id: r.id, face: r.face, dateOfBirth: `${r.born ?? 1950}-07-01`, age: r.age, fullName: r.name };
   return (
     <span className="pl-player">
-      <span className="pl-face"><FaceThumb p={who as Player} club={club} size={34} /></span>
+      <span className="pl-face"><FaceThumb p={who as Player} club={club} size={136 / 3} /></span>
       <span className="pl-who">
         <span className="pl-name">
           {r.player ? <PlayerInfoButton p={r.player} /> : resolve ? <PlayerInfoButtonLazy name={r.name} resolve={resolve} /> : null}
@@ -59,7 +60,7 @@ export function PlayerCell({ r, club, resolve, sub }: {
 export function ClubCell({ id, club, sub, link = true }: { id: string; club?: Club; sub?: ReactNode; link?: boolean }) {
   if (!club) return <span className="muted">vereinslos</span>;
   const body = (
-    <span className="pl-club"><ClubCrest club={club} size={26} />
+    <span className="pl-club"><ClubCrest club={club} size={104 / 3} />
       <span className="pl-who"><span className="pl-cname">{club.name || club.shortName}</span>{sub != null && <span className="pl-sub">{sub}</span>}</span>
     </span>
   );
