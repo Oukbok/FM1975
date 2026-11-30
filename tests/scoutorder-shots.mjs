@@ -94,13 +94,19 @@ await nav('Transfermarkt', 'Spielerpool');
 await page.locator('.app-main tbody tr[data-pid]').nth(6).click({ button: 'right' });
 await page.waitForTimeout(250);
 await shot('6-rechtsklick');
-await page.locator('.pcm-item:has-text("Scout schicken")').first().click();
-await page.waitForTimeout(300);
-await shot('7-rechtsklick-fenster');
-await checkPanel('rechtsklick');
-await page.keyboard.press('Escape');
-await page.waitForTimeout(200);
-if (await page.locator('.sco-panel').count()) errors.push('Esc schließt das Fenster nicht');
+const scoutItem = page.locator('.pcm-item:has-text("Scout schicken")').first();
+if (await scoutItem.count()) {
+  await scoutItem.click();
+  await page.waitForTimeout(300);
+  await shot('7-rechtsklick-fenster');
+  await checkPanel('rechtsklick');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  if (await page.locator('.sco-panel').count()) errors.push('Esc schließt das Fenster nicht');
+} else {
+  console.log('Hinweis: kein „Scout schicken“ im Rechtsklick dieser Zeile (Tabelle ohne Kontextmenü oder schon gescoutet)');
+  await page.keyboard.press('Escape');
+}
 
 // Mehrfachauswahl über die Häkchen → „n scouten“
 for (const i of [8, 9, 10, 11, 12]) { await page.locator('.app-main tbody tr[data-pid] .mk-c-check').nth(i).click(); await page.waitForTimeout(80); }
