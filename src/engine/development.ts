@@ -233,15 +233,15 @@ function distanceOf(gap: number): number {
  * Feinschliff (Wunsch Pascal: das Potenzial erreicht man nur mit etwas Glück und/oder sehr
  * guten Trainingsbedingungen): Auf den letzten drei Punkten zum erreichbaren Potenzial zählt vor
  * allem die Trainingsqualität (Anlagen, Trainerteam, individuelle Förderung; `training` ≈ 0,9
- * schwach … 1,0 Durchschnitt … 1,25 sehr gut), dazu die Spielpraxis (`practice` 0,6–1,4).
- * Ab 1,5 Punkten Abstand gilt der volle Faktor: Durchschnittstraining ≈ ein Sechstel des Tempos
+ * schwach … 1,0 Durchschnitt … 1,3 sehr gut), dazu die Spielpraxis (`practice` 0,6–1,4).
+ * Ab 1,5 Punkten Abstand gilt der volle Faktor: Durchschnittstraining (1,0) bleibt fast stehen, gutes (1,1) ≈ ein Drittel
  * (die letzten Punkte kommen dann fast nur mit Glück – knappe Bewertung, Schub, Durchbruch),
  * sehr gutes Training mit Stammplatz ohne Bremse.
  */
 export const FINISH_GAP = 3;
 export function finishFactor(gap: number, training: number, practice: number): number {
   if (gap >= FINISH_GAP) return 1;
-  const f = clamp((training - 0.95) / 0.3, 0.04, 1) * clamp((practice - 0.7) / 0.6, 0.15, 1);
+  const f = clamp((training - 1) / 0.3, 0.04, 1) * clamp((practice - 0.7) / 0.6, 0.15, 1);
   const w = clamp((FINISH_GAP - gap) / 1.5, 0, 1);
   return 1 - w * (1 - f);
 }

@@ -70,7 +70,7 @@ export function checkSpans(g: Game, ok: Ok, foreign: Player[], own: Player[]): v
         seen++;
         const attrsExact = KEYS.filter((key) => kp.attr(key).exact).length;
         if (ovEx && attrsExact < KEYS.length) ovExactAttrNot++;
-        if (!ovEx && attrsExact > 0) attrExactOvNot++;
+        if (!ovEx && attrsExact > 0) { attrExactOvNot++; }
       }
       ok(attrExactOvNot === 0, `${attrExactOvNot} Spieler mit genauem Einzelwert, aber Stärke noch als Spanne`);
       const meanThr = allThr.reduce((a, b) => a + b, 0) / allThr.length;

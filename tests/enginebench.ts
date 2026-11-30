@@ -137,7 +137,7 @@ if (MODE === 'mood') {
   for (const o of opps) o.dressingRoom = { v: 1, mood: 55 };
   console.log(`Verein ${club.shortName} (${YEAR}), ${N} Spiele je Stimmung gegen alle Ligagegner (Stimmung 55)`);
   let base = 0;
-  for (const mood of [55, 10, 25, 35, 50, 65, 75, 85, 95]) {
+  for (const mood of [55, 10, 25, 40, 70, 80, 95]) {
     club.dressingRoom = { v: 1, mood };
     const z = run(club, N);
     const ppg = z.pts / z.n, td = (z.m.goals - z.o.goals) / z.n;

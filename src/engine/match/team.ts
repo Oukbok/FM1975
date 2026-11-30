@@ -206,9 +206,9 @@ export function resolveLineup(club: Club, players: Record<string, Player>, human
     const covered = bench.map((p) => p.naturalPosition);
     const xiPos = xi.map((x) => x.pos).filter((pos) => !covered.includes(pos));
     if (bench.some((p) => p.naturalPosition === 'TW')) xiPos.splice(0, xiPos.length, ...xiPos.filter((x) => x !== 'TW'));
-    // Spielpraxis (Wunsch Pascal): Wer für seine Rolle zu selten spielt, rückt bei ähnlicher Eignung in den Kader (bis +8 %).
+    // Spielpraxis (Wunsch Pascal): Wer für seine Rolle zu selten spielt, rückt bei ähnlicher Eignung in den Kader (bis +15 %).
     const year = ctx?.year ?? 2000;
-    const bias = ctx?.plan ? undefined : (p: Player) => 1 + 0.08 * minutesHunger(p, year);
+    const bias = ctx?.plan ? undefined : (p: Player) => 1 + 0.15 * minutesHunger(p, year);
     pickBench(xiPos, rest, benchSize - bench.length, fits, pushBench, bias);
   }
 

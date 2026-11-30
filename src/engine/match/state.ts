@@ -225,7 +225,7 @@ export function refresh(t: TeamState, minute: number): void {
     const hs = honourFx(t.club?.id, 'homeStrength');
     if (hs) { t.mods = { ...t.mods, att: t.mods.att * (1 + hs), ctrl: t.mods.ctrl * (1 + hs), def: t.mods.def * (1 + hs) }; }
   }
-  // Teamstimmung der Kabine (match/teamMood.ts): gute Stimmung bis +2 %, Krise bis −3 %.
+  // Teamstimmung der Kabine (match/teamMood.ts): gute Stimmung bis +4 %, Krise bis −6 %.
   const mf = teamMoodFactor(t.club?.dressingRoom?.mood);
   if (mf !== 1) t.mods = { ...t.mods, att: t.mods.att * mf, ctrl: t.mods.ctrl * mf, def: t.mods.def * mf };
   // Teambonus der Führungsspieler auf dem Platz (engine/teamBoost.ts, höchstens +3 %).

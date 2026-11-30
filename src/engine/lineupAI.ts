@@ -16,6 +16,7 @@ import { FORMATIONS, getFormation, Formation, DEFAULT_FORMATION_ID, currentForma
 import { positionSuitability } from './positions';
 import { withLayout } from '../data/pitchGrid';
 import { pickBench } from './benchPick';
+import { minutesHunger } from './squadRoles';
 
 /** Kleiner deterministischer Hash → 32-Bit-Seed. */
 function hashString(str: string): number {
@@ -96,7 +97,9 @@ export function assignToFormation(
   // Sturm außen/innen – jede Position der Startelf auswechselbar, dann doppelt, dann auffüllen.
   const rest = (opts.benchPool ?? pool).filter((p) => !usedPlayers.has(p.id)).sort((a, b) => b.overall - a.overall);
   const xiPos = formation.slots.filter((s) => lineupMap[s.id]).map((s) => s.position);
-  const substitutes = pickBench(xiPos, rest, benchSize).map((p) => p.id);
+  // Spielpraxis (Wunsch Pascal): wer für seine Rolle zu selten spielt, rückt bei ähnlicher Eignung auf die Bank (wie engine/match/team.ts).
+  const year = currentFormationYear();
+  const substitutes = pickBench(xiPos, rest, benchSize, undefined, undefined, (p) => 1 + 0.15 * minutesHunger(p, year)).map((p) => p.id);
 
   return { lineupMap, assignedPositions, startingXI, substitutes };
 }

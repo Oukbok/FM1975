@@ -43,13 +43,13 @@ export const ATTR_CLASS: Record<keyof PlayerAttributes, AttrClass> = {
 /**
  * Gesamtstärke (Wunsch Pascal: „als Erstes vollständig erkannt, die genauen Einzelwerte im
  * Durchschnitt erst später“): genau ab Kenntnis `OV_EXACT` – vor jedem Einzelwert (früheste
- * Attribut-Schwelle = sichtbar − Jitter = 0,65). Breite bei Kenntnis 0,03 wie bisher 20.
+ * Attribut-Schwelle = sichtbar − Jitter = 0,68). Breite bei Kenntnis 0,03 wie bisher 20.
  */
 export const OV_EXACT = 0.62;
 
 /** Regel je Klasse: genau ab Kenntnis `thr`, Breite `scale` bei Kenntnis 0,03. */
 export const CLASS_RULE: Record<AttrClass, { thr: number; scale: number }> = {
-  sichtbar: { thr: 0.72, scale: 18 },
+  sichtbar: { thr: 0.75, scale: 18 },
   mittel: { thr: 0.85, scale: 24 },
   verdeckt: { thr: 0.95, scale: 30 },
 };

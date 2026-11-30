@@ -229,7 +229,12 @@ export function spanAround(id: string, key: string, v: number, k: number, scale 
   const t = Math.round(v);
   const w = spanWidth(k, scale, thr);
   const f = h01(`${id}|${key}`);
-  const lo = clamp(t - Math.round(f * w), min, max), hi = clamp(t + Math.round((1 - f) * w), min, max);
+  let lo = t - Math.round(f * w), hi = t + Math.round((1 - f) * w);
+  // Am Rand der Skala (z. B. Fitness 100) wandert die Spanne nach innen, statt zu schrumpfen –
+  // sonst stünde ein Randwert früher genau da als die Gesamtstärke.
+  if (hi > max) { lo -= hi - max; hi = max; }
+  if (lo < min) { hi += min - lo; lo = min; }
+  lo = clamp(lo, min, max); hi = clamp(hi, min, max);
   return { lo: Math.min(lo, t), hi: Math.max(hi, t), mid: Math.round((Math.min(lo, t) + Math.max(hi, t)) / 2), exact: lo === hi };
 }
 
