@@ -40,7 +40,7 @@ import { closedForForeigners, eastClosed, OVERSEAS_DEFAULT, OVERSEAS_LINKS, over
 import { genCenturyCount, genCount, genDef } from './starGen';
 import { pickW, placePro, placeYouth, proWeightOf, starCands, youthWeightOf, type StarCand } from './starPlace';
 import { bumpStars, starRev } from './starIds';
-import { setWorldPlayerDecorator, WP_FIELD as W, type WP } from './worldPool';
+import { setWorldPlayerDecorator, setWorldStarIds, WP_FIELD as W, type WP } from './worldPool';
 import { setStarYouthCheck, setWorldYouthValues, worldYouthEntry } from './worldYouth';
 
 export interface LegendsState {
@@ -429,6 +429,9 @@ setWorldPlayerDecorator((g, p, ov, pot) => {
   const def = key ? defOfKey(g, key) : undefined;
   if (def) decorateLegend(p, def, g.calendar.currentDate, ov, pot);
 });
+
+// Nur erschienene Starspieler wachsen im Weltpool über den Deckel POT_CAP hinaus (game/worldPool.ts).
+setWorldStarIds((g) => (g.legends2?.on ? legendIds(g) : new Set()));
 
 // Starspieler in der Weltjugend (auch nach Abstieg ihres Vereins, game/youthCarry.ts) rücken mit 19 immer auf.
 setStarYouthCheck((g, id) => {

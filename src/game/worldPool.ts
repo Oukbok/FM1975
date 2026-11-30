@@ -281,6 +281,7 @@ export function worldPoolSeason(g: Game): void {
   pool.year = year;
   const clubs = worldClubs(g);
   const r = rng(hash(`world|${year}`));
+  const stars = starIds?.(g);
   for (let s = 0; s < steps; s++) {
     for (const w of pool.p) {
       const age = year - w[W.born];
@@ -292,8 +293,8 @@ export function worldPoolSeason(g: Game): void {
       else d = -1 - r() * 3;
       if (d > 0) d *= wallOf(w[W.ov], w[W.pot]);
       // Junge Weltspieler höchstens so stark wie die größten Talente ihres Alters (youngTop); Deckel POT_CAP,
-      // nur Starspieler mit Potenzial darüber (Jahrhunderttalente 96–99) bis knapp unter ihr Potenzial.
-      const top = w[W.pot] > POT_CAP ? w[W.pot] - 1 : POT_CAP;
+      // nur Starspieler mit Potenzial darüber (Wunsch Pascal: 5 Sterne = 96–99) bis knapp unter ihr Potenzial.
+      const top = w[W.pot] > POT_CAP && stars?.has(w[W.id]) ? w[W.pot] - 1 : POT_CAP;
       w[W.ov] = Math.round(clamp(w[W.ov] + d, 25, Math.max(Math.min(top, youngTop(age + 1) - 1), d > 0 ? 0 : w[W.ov])));
       if (w[W.ov] > w[W.pot]) w[W.pot] = w[W.ov];
       if (w[W.youth] && age >= 19) w[W.youth] = 0;
@@ -473,6 +474,9 @@ type Decorator = (g: Game, p: Player, ov: number, pot: number) => void;
 let decorator: Decorator | null = null;
 /** Starspieler (game/legendsGame.ts): Merkmale des Eintrags übernehmen, wenn ein Weltspieler voll wird. Feste Bindung beim Laden des Moduls. */
 export function setWorldPlayerDecorator(f: Decorator): void { decorator = f; }
+let starIds: ((g: Game) => Set<string>) | null = null;
+/** Starspieler (game/legendsGame.ts): Kennungen erschienener Stars – nur sie wachsen über `POT_CAP` hinaus. Feste Bindung beim Laden. */
+export function setWorldStarIds(f: (g: Game) => Set<string>): void { starIds = f; }
 
 /** Vollwertiges Spielerobjekt aus einem Weltspieler-Tupel, ohne es zu speichern. */
 export function buildWorldPlayer(g: Game, w: WP): Player {
