@@ -192,6 +192,9 @@ export interface Game {
   worldTransfers?: import('./worldTransfers').WorldTransferStore;
   /** 1 = Rückennummern aller KI-Kader nach Position vergeben (game/shirtMigration.ts); fehlt = alte Nummern „kleinste freie“. */
   shirtsV?: 1;
+  /** 1 = fehlende Jugend-Jahrgänge 7–16 einmalig nachgerüstet (loadMigrations.ts); danach lädt jeder Stand unverändert
+   *  (vorher füllte jedes Laden Lücken auf, die im Spiel entstanden waren – Speichern → Laden änderte den Stand). */
+  youthFillV?: 1;
   /** Neutrale Verbands-/Wettbewerbsnamen umgeschrieben (game/neutralNamesMigration.ts). */
   namesV?: number;
   /** 1 = Ethnie alter Spieler einmalig an ihren Nachnamen angepasst (game/faceNameMigration.ts); fehlt = noch nicht. Neue Spiele: 1. */

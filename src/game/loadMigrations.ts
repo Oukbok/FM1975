@@ -196,8 +196,8 @@ export function prepareLoadedGame(g: Game): void {
         g.youthPlayers[yp.id] = yp;
         c.youthPlayerIds.push(yp.id);
       }
-    } else {
-      // Bestehende Jugend nachrüsten: fehlende jüngere Jahrgänge (7–16)
+    } else if (!g.youthFillV) {
+      // Bestehende Jugend nachrüsten (einmalig, Markierung `g.youthFillV`): fehlende jüngere Jahrgänge (7–16)
       // auffüllen, damit auch Altstände einen vollen Altersaufbau erhalten.
       const agesPresent = new Set<number>(
         c.youthPlayerIds
@@ -214,6 +214,7 @@ export function prepareLoadedGame(g: Game): void {
       }
     }
   }
+  g.youthFillV = 1;
   // Saisonende-Ereignis lag früher auf dem 30.6. (wird nie verarbeitet) → auf den 29.6. ziehen.
   for (const ev of g.calendar.events ?? []) {
     if (ev.type === 'season_end' && !ev.processed && ev.date === g.calendar.seasonEndDate) ev.date = CalendarEngine.addDays(ev.date, -1);

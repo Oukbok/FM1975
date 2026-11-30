@@ -341,6 +341,9 @@ export function worldPoolSeason(g: Game): void {
   const surplus = new Set<string>();
   const young: [WP, WorldClubInfo][] = [];
   const need = new Map<string, number>();
+  // Profis je Verein nach dem Kürzen (für die Aufnahme Überzähliger: höchstens 24 – vorher ohne Grenze, im langen Spiel
+  // sammelten Zweitligisten 50–165 Spieler, Kontrolllauf 11/2026).
+  const size = new Map<string, number>();
   for (const [cid, l] of byClub) {
     const club = clubs.get(cid);
     if (!club) continue;
@@ -360,6 +363,7 @@ export function worldPoolSeason(g: Game): void {
       for (const w of prosList.slice(24)) { if (year - w[W.born] <= 32) young.push([w, club]); else { left.push(w); surplus.add(w[W.id]); } }
     }
     const pros = Math.min(24, prosList.length);
+    size.set(cid, pros);
     if (pros < 20) need.set(cid, 20 - pros);
   }
   // Überzählige Spieler bis 32 wechseln zu einem schwächeren Verein des Landes mit Lücken im Kader
@@ -375,11 +379,12 @@ export function worldPoolSeason(g: Game): void {
     let to = (needBy.get(from.country) ?? []).find((c) => (need.get(c.id) ?? 0) > 0 && c.strength <= from.strength);
     if (to) need.set(to.id, need.get(to.id)! - 1);
     else {
-      // sonst ein schwächerer Verein, bei dem er Stammspieler wäre (dessen Schwächster geht im nächsten Jahr)
-      const fit = (byLand.get(from.country) ?? []).filter((c) => c.strength < from.strength - 2 && w[W.ov] >= c.strength - 6);
+      // sonst ein schwächerer Verein, bei dem er Stammspieler wäre (dessen Schwächster geht im nächsten Jahr) – mit Platz im Kader
+      const fit = (byLand.get(from.country) ?? []).filter((c) => c.strength < from.strength - 2 && w[W.ov] >= c.strength - 6 && (size.get(c.id) ?? 0) < 24);
       to = fit.length ? fit[Math.floor(r() * fit.length)] : undefined;
     }
     if (!to) { left.push(w); surplus.add(w[W.id]); continue; }
+    size.set(to.id, (size.get(to.id) ?? 0) + 1);
     w[W.club] = to.id; clearShirt(w);
   }
   for (const [cid, n] of need) {

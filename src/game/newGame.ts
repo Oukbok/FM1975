@@ -371,6 +371,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   ensureContinents(g0); // andere Kontinente: Meister + Kontinentalpokale im Hintergrund (game/continents.ts)
   ensureWorldHeads(g0, true); // Cheftrainer aller Vereine ohne vollen Kader (game/worldCoaches.ts)
   startWorldPlaces(g0); // Platzierungs-Historie der Auslandsvereine aus den Weltdaten vor dem Startjahr
+  g0.youthFillV = 1; // Jugend-Jahrgänge vollständig – loadMigrations füllt nichts nach
   startShirtNumbers(g0); // Rückennummern aller Kader nach Position und Epoche (game/shirtMigration.ts)
   g0.faceNameV = FACE_NAME_VERSION; // neue Spieler: Name passt schon zur Ethnie (data/ethnicity.ts)
   g0.namesV = NEUTRAL_NAMES_V; // Texte tragen schon die neutralen Namen (data/neutralNames.ts)
