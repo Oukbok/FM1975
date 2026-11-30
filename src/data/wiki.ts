@@ -2834,7 +2834,7 @@ zur A-Jugend. Die Klasse ergibt sich **direkt aus dem Alter**:
 ## Kernideen
 - **Eintritt mit 7 Jahren:** Neue Talente kommen als **G-Jugend (Bambini)** mit **7 Jahren** in die Akademie.
 - **Jährliches Aufrücken:** Zum **1. Juli** altern alle Talente um ein Jahr und rücken eine Altersklasse auf; ein neuer G-Jugend-Jahrgang kommt nach (siehe *Hochziehen & Nachwuchs-Rhythmus*).
-- **Abgang am Ende der A-Jugend:** Mit ~19→20 Jahren verlassen die Talente die Akademie — die besten werden hochgezogen, der Rest verlässt den Verein.
+- **Abgang am Ende der A-Jugend:** Mit ~19→20 Jahren verlassen die Talente die Akademie — bei dir nur mit Folgevertrag in den Profikader, der Rest verlässt den Verein.
 - **Verstecktes Potenzial:** Das wahre Potenzial ist verborgen — die Scouts nennen nur eine Spanne, die bei jungen Jahrgängen besonders breit ist (siehe *Verstecktes Potenzial & Scouting*).
 - **Echte Attribute & Entwicklung:** Talente haben vollwertige Attribute; sehr junge Jahrgänge sind spielerisch noch schwach, haben aber viel Entwicklungsspielraum (siehe *Talententwicklung*).
 - **Getrennte Verwaltung:** Talente zählen NICHT zum 26er-Profikader, bis sie hochgezogen werden.
@@ -3003,8 +3003,17 @@ bevor ein weiteres Talent hochgezogen werden kann (die Schaltfläche ist dann ge
 
 ## Jahrgangsabschluss am Ende der A-Jugend
 Talente, die nach dem Aufrücken **20 Jahre** alt sind (die A-Jugend also beendet haben), verlassen die Jugendakademie:
-- **Dein Verein:** Talente mit **≥ 3,0 Potenzial-Sternen** werden automatisch in den Profikader **hochgezogen**, solange
-  ein Kaderplatz frei ist (max. 26). Alle übrigen **verlassen den Verein**.
+- **Dein Verein:** Die Jugendverträge enden am **30. Juni** nach dem letzten A-Jugend-Jahr. Nur wer einen **Folgevertrag**
+  (Profivertrag ab 1. Juli) unterschrieben hat, kommt in den Profikader – alle übrigen **verlassen den Verein** ablösefrei.
+  Der Leiter der Jugendakademie erinnert dich zweimal mit einer Liste der Spieler ohne Folgevertrag: zu **Saisonbeginn** und
+  zum **Beginn der Rückrunde**. Über die Knöpfe „Vertrag anbieten“ in der Nachricht oder per Rechtsklick › „Profivertrag
+  anbieten“ verhandelst du am **Verhandlungstisch** wie bei einer Verlängerung; das Gehalt gilt ab dem 1. Juli, bis dahin
+  spielt er weiter in der A-Jugend.
+- **Angebote anderer Vereine:** Ab der Rückrunde (bis Ende Mai) darf ein anderer Verein einem Talent ohne Folgevertrag einen
+  Vorvertrag zum 1. Juli anbieten – selten, eher bei starken Talenten. Du erfährst es per Nachricht und kannst ihm direkt
+  selbst einen Profivertrag anbieten (Frist 14 Tage) oder ihn ziehen lassen. Dann zahlt der neue Verein eine
+  **Ausbildungsentschädigung** (in Deutschland für den ersten Vertragsspieler-/Lizenzvertrag unter 23, international ab 2001
+  nach den FIFA-Regeln; vorher übliche Ablöse für Amateure).
 - **CPU-Vereine:** ziehen 1–3 Talente hoch – Grundregel ab **3,5 Sternen**, gute Akademien (Ausbildung ≥ 55) und Trainer mit
   Jugend-Philosophie schon ab 3,25 bzw. 3,0 Sternen, Einkaufs-Trainer erst ab 3,75. Der Rest verlässt den Verein.
 - Für deinen Verein fasst die Nachricht **„Jahrgangsabschluss der A-Jugend"** zusammen, wer hochgezogen wurde und wer gegangen ist.

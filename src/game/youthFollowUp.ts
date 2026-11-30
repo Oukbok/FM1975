@@ -49,7 +49,7 @@ const fmtDay = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4
 
 /** Eigener Jugendspieler im letzten A-Jugend-Jahr (auch zeitweise bei den Profis)? */
 export function isLastYearYouth(g: Game, p: Player | undefined): boolean {
-  return !!p && p.isYouth === true && p.clubId === g.managedClubId && p.age === LAST_AGE;
+  return !!p && p.isYouth === true && p.clubId === g.managedClubId && p.age >= LAST_AGE;
 }
 
 /** Spieler für den Verhandlungstisch: Kader oder letzter A-Jugend-Jahrgang. */
@@ -134,7 +134,7 @@ function suitorFor(g: Game, p: Player, today: string): string | null {
 /** Wöchentliche Chance auf ein Angebot (selten; starke/große Talente öfter). */
 export function offerChance(p: Player): number {
   const q = Math.max(0, Math.min(1, (p.overall - 48) / 24));
-  return 0.014 * q * q + (p.potentialStars >= 3.5 ? 0.006 : 0) + (p.potentialStars >= 4.25 ? 0.006 : 0);
+  return 0.025 * q * q + (p.potentialStars >= 3.5 ? 0.01 : 0) + (p.potentialStars >= 4.25 ? 0.01 : 0);
 }
 
 /** Angebot eines anderen Vereins (Vorvertrag zum 1. Juli) als Nachricht mit Entscheidung. */

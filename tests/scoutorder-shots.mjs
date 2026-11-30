@@ -1,7 +1,7 @@
-// Screenshots Einzel-Scouting mit wählbarer Dauer (Wunsch Pascal, components/scouting/ScoutOrder.tsx):
-// Spielerpool › Spielerinfo-Box „Scouten“ → Fenster mit Dauer + Prognose, andere Dauer, Losschicken,
-// Transfermarkt › Scouting › Aufträge, Rechtsklick „Scout schicken …“. Prüft: Fenster ganz im Bild,
-// kein abgeschnittener Text, Prognose ändert sich mit der Dauer, JS-Fehler.
+// Screenshots Scouting mit Ziel-Balken (Wunsch Pascal, components/scouting/ScoutOrder.tsx):
+// Spielerpool › Spielerinfo-Box „Scouten“ → Fenster mit Ziel 50–100 % + Prognose, anderes Ziel, Losschicken,
+// Transfermarkt › Scouting › Aufträge, Rechtsklick „Scout schicken …“, Mehrfachauswahl (Häkchen → „n scouten“).
+// Prüft: Fenster ganz im Bild, kein abgeschnittener Text, Dauer wächst mit Ziel und Spielerzahl, JS-Fehler.
 //   npm run build && node tests/scoutorder-shots.mjs [ordner]     (SAVE=…, VIEW=1366x768, PREFIX=…)
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -66,17 +66,20 @@ if (!found) errors.push('kein Spieler mit Gewinn gefunden');
 await shot('1-fenster');
 await checkPanel('fenster');
 const f0 = await forecast();
-await page.locator('.sco-panel .wkp button').first().click();
+const subs = () => page.locator('.sco-panel .pctb-subs').innerText();
+await page.locator('.sco-panel .pctb-cell').first().click();
 await page.waitForTimeout(200);
 const f1 = await forecast();
-await shot('2-eine-woche');
-await page.locator('.sco-panel .wkp button').last().click();
+await shot('2-ziel-50');
+await page.locator('.sco-panel .pctb-cell').last().click();
 await page.waitForTimeout(200);
 const f2 = await forecast();
-await shot('3-sechs-wochen');
-await checkPanel('sechs-wochen');
-if (f1 === f2) errors.push('Prognose ändert sich nicht mit der Dauer');
-console.log(`Prognose vorgewählt: ${f0}\n  1 Woche: ${f1}\n  6 Wochen: ${f2}`);
+await shot('3-ziel-100');
+await checkPanel('ziel-100');
+if (f1 === f2) errors.push('Prognose ändert sich nicht mit dem Ziel');
+const days = (await subs()).split(/\s+/).filter((x) => /^\d+$/.test(x)).map(Number);
+if (days.some((d, i) => i && d < days[i - 1])) errors.push(`Dauer nicht steigend: ${days.join(' ')}`);
+console.log(`Prognose vorgewählt: ${f0}\n  50 %: ${f1}\n  100 %: ${f2}\n  Tage je Ziel: ${days.join(' ')}`);
 await page.locator('.sco-panel .b3-primary').click();
 await page.waitForTimeout(300);
 if (await page.locator('.sco-panel').count()) errors.push('Fenster nach dem Losschicken noch offen');
@@ -84,7 +87,7 @@ await shot('4-infobox-danach');
 
 await nav('Transfermarkt', 'Scouting');
 await shot('5-auftraege');
-if (!(await page.locator('.pool-jobrow').first().innerText()).match(/Woche/)) errors.push('Auftrag zeigt keine gewählte Dauer');
+if (!(await page.locator('.pool-jobrow').first().innerText()).match(/Ziel \d+ %/)) errors.push('Auftrag zeigt kein Ziel');
 
 // Rechtsklick in der Spielerpool-Tabelle
 await nav('Transfermarkt', 'Spielerpool');
@@ -98,6 +101,25 @@ await checkPanel('rechtsklick');
 await page.keyboard.press('Escape');
 await page.waitForTimeout(200);
 if (await page.locator('.sco-panel').count()) errors.push('Esc schließt das Fenster nicht');
+
+// Mehrfachauswahl über die Häkchen → „n scouten“
+for (const i of [8, 9, 10, 11, 12]) { await page.locator('.app-main tbody tr[data-pid] .mk-c-check').nth(i).click(); await page.waitForTimeout(80); }
+const bulk = page.locator('.mk-bulk button:has-text("scouten")').first();
+if (!(await bulk.count())) errors.push('kein Knopf „n scouten“ für angehakte Zeilen');
+else {
+  await shot('8-auswahl');
+  await bulk.click();
+  await page.waitForTimeout(300);
+  await shot('9-mehrere');
+  await checkPanel('mehrere');
+  const rows = await page.locator('.sco-lrow').count();
+  if (rows < 2) errors.push(`Mehrfach-Fenster zeigt ${rows} Spieler`);
+  console.log(`Mehrfach: ${rows} Spieler · ${await forecast()}`);
+  await page.locator('.sco-panel .pctb-cell').nth(1).click();
+  await page.waitForTimeout(150);
+  await shot('10-mehrere-60');
+  await page.keyboard.press('Escape');
+}
 
 await browser.close();
 server.close();

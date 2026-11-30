@@ -1518,6 +1518,11 @@ export const INFO_TEXTS = {
     text: 'In der Verhandlung oder im Gespräch vereinbarte Rollen sind Zusagen: Am Saisonende (29.6.) zählt, ob er die Spielzeit bekam. Erfüllt: Glaubwürdigkeit +2, Moral +. Verfehlt: Glaubwürdigkeit −8, Zufriedenheit und Moral sinken stark, Ehrgeizige wollen weg. Vom Trainer zugeteilte Rollen sind keine Zusage – sie kosten keine Glaubwürdigkeit.',
     wiki: 'squad-roles',
   },
+  jugendFolgevertrag: {
+    title: 'Folgevertrag nach der A-Jugend',
+    text: 'Jugendverträge enden mit der A-Jugend (30. Juni). Wer keinen Folgevertrag – einen Profivertrag ab 1. Juli – hat, verlässt den Verein ablösefrei. Der Jugendleiter erinnert dich zu Saisonbeginn und zur Rückrunde. Ab der Rückrunde dürfen andere Vereine diesen Spielern Vorverträge anbieten; du kannst dann selbst einen Vertrag anbieten oder ihn gegen eine Ausbildungsentschädigung ziehen lassen.',
+    wiki: 'youth-promotion-intake',
+  },
   jugendvertrag: {
     title: 'Jugend- oder Profivertrag',
     text: 'Junge Spieler (bis 18) kannst du mit einem Jugendvertrag für deine eigene Jugendmannschaft holen – Ausbildungsgehalt, keine Prämien, Laufzeit bis zum Ende der A-Jugend – oder mit einem Profivertrag in den Profikader. Große Talente, die schon mithalten können, wollen Profi werden; schwächere freuen sich über Spielpraxis in der Jugend. Unter 16 ist kein Vertrag möglich.',

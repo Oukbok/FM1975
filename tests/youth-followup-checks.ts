@@ -3,6 +3,8 @@
 // Vorvertrag + Ausbildungsentschädigung, 1. Juli: Folgevertrag → Profikader, ohne Vertrag → weg.
 import { createNewGame } from '../src/game/newGame';
 import { processDay, HEADLESS_UI } from '../src/game/day';
+import { startNextSeason } from '../src/game/season';
+import { CalendarEngine } from '../src/engine/calendar';
 import { prepareLoadedGame } from '../src/game/loadMigrations';
 import { chooseEventOption } from '../src/game/eventsGame';
 import { openRenewal, renewBlocker, submitRenewal, type NegState } from '../src/game/contractTalk';
@@ -12,7 +14,11 @@ import type { Game } from '../src/game/state';
 export function runYouthFollowUpChecks(): void {
   const fail = (m: string): never => { console.error('FEHLER:', m); process.exit(1); };
   const ok = (c: unknown, m: string) => { if (!c) fail(m); console.log('OK  ', m); };
-  const until = (g: Game, d: string) => { for (let i = 0; i < 500 && g.calendar.currentDate < d; i++) processDay(g, HEADLESS_UI); };
+  const until = (g: Game, d: string) => {
+    for (let i = 0; i < 500 && g.calendar.currentDate < d; i++) {
+      if (CalendarEngine.isSeasonOver(g.calendar)) startNextSeason(g); else processDay(g, HEADLESS_UI);
+    }
+  };
   const g = createNewGame({
     managedClubId: 'mgl',
     manager: { name: 'T', nationality: 'GER', birthYear: 1940, style: 'balanced', background: 'newcomer' } as any,
@@ -53,6 +59,7 @@ export function runYouthFollowUpChecks(): void {
   // 1. Juli
   const bal0 = g.clubs[g.managedClubId].finances.balance;
   until(g, '1976-07-03');
+  ok(g.calendar.currentDate >= '1976-07-03', `Saisonwechsel bis ${g.calendar.currentDate}`);
   const mine = g.clubs[g.managedClubId];
   ok(mine.playerIds.includes(a.id) && !a.isYouth && !a.followUp && g.players[a.id], `${a.fullName} im Profikader (Gehalt ${a.contract.weeklyWage})`);
   ok(b.clubId === to.id && to.playerIds.includes(b.id) && !g.youthPlayers[b.id], `${b.fullName} wechselt zu ${to.name}`);
