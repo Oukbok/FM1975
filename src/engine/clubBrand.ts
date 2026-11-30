@@ -45,6 +45,23 @@ export function ensureBrand(c: Club): ClubBrand {
   return c.brand;
 }
 
+/**
+ * Später Spielstart (Wunsch Pascal 11/2026: Finanzen der Topvereine 2026 realistisch): Weltmarken der
+ * Großklubs gibt es dann schon – im Spiel wächst die internationale Marke nur über Jahre Europapokal.
+ * Vereine ab Ruf 80 starten deshalb mit höherer internationaler (bis +45) und nationaler Marke (bis +10),
+ * voll ab 2017, nichts vor 1992. Gilt für jeden Verein gleich (auch deinen). Vorher lag München Rot beim
+ * Start 2025/26 bei ≈ 430 Mio. € Umsatz gegen ≈ 860 in echt (docs/research/finanzen-startjahre.md).
+ */
+export function seedStartBrand(c: Club, year: number): void {
+  const rep = c.reputation ?? 50;
+  const era = clamp((year - 1992) / 25, 0, 1);
+  if (era <= 0 || rep < 80) return;
+  const b = ensureBrand(c);
+  const k = Math.min(1, (rep - 80) / 12);
+  b.international = Math.max(b.international, Math.min(95, b.international + 45 * k * era));
+  b.national = Math.max(b.national, Math.min(97, b.national + 10 * k * era));
+}
+
 /** Gewicht der internationalen Bekanntheit je Epoche (Globalisierung, Auslands-TV). */
 export function internationalWeight(year: number): number {
   return clamp(0.1 + (year - 1975) * 0.011, 0.1, 0.65);

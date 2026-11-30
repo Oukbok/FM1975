@@ -61,7 +61,10 @@ const REF_SQUAD: [number, number][] = [[57, 11], [62, 37], [67, 83], [72, 100], 
  * Spitze wuchs 1985–2015 schneller als das allgemeine Erlösniveau (`economyScale`) – Italien der
  * 1980er/90er, Bosman 1995, Real/Barça/Premier League der 2000er –, danach etwa gleich schnell.
  */
-const TOP_PREMIUM: [number, number][] = [[1975, 1.05], [1985, 1.5], [1990, 1.45], [1995, 1.25], [2000, 1.75], [2005, 1.5], [2010, 1.55], [2015, 1.4], [2020, 1.3], [2023, 1.1], [2026, 1.05], [2040, 1.0]];
+// Ab 2021 unter 1 (Wunsch Pascal 11/2026, Start 2026 realistisch): Die Weltspitze steht seitdem bei 89–92
+// statt höchstens 88 (game/worldPool.ts `startTopCalibration`, Entwicklung im langen Spiel) – mit dem alten
+// Aufschlag lag Welt Top 10 bei 38–43 Mio. € statt ≈ 26–30 (L'Équipe 2026, gehaelter.md).
+const TOP_PREMIUM: [number, number][] = [[1975, 1.05], [1985, 1.5], [1990, 1.45], [1995, 1.25], [2000, 1.75], [2005, 1.5], [2010, 1.55], [2015, 1.4], [2020, 1.25], [2023, 0.95], [2026, 0.8], [2040, 0.78]];
 
 export function topPremium(year: number): number {
   if (year <= TOP_PREMIUM[0][0]) return TOP_PREMIUM[0][1];

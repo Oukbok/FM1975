@@ -14,6 +14,7 @@
 //   Spielern (Wechsel am 1. Juli ablösefrei).
 // Der eigene Verein ist nie betroffen (außer in der Simulation `simAutoManage`).
 // =============================================================================
+import { aiJudgeOf, judgeNoise } from './aiJudgement';
 import { bookAiSigning } from './signingFees';
 import { Club, Player } from '../types';
 import { assessSquad, GROUP_OF, targetStrength } from '../engine/aiManager';
@@ -113,9 +114,11 @@ export function aiEarlyRenewals(g: Game, today: string): void {
         continue;
       }
       if (!isKeyPlayer(p, squad) || p.contract.refused) continue; // wer abgelehnt hat, bleibt dabei (bis Wechsel/Vertragsende)
-      // Nicht jeder Verein handelt an jedem Stichtag (Verhandlungen dauern).
+      // Nicht jeder Verein handelt an jedem Stichtag (Verhandlungen dauern). Schwach geführte Vereine
+      // verschlafen Verlängerungen öfter (game/aiJudgement.ts) – der Spieler kann dann ablösefrei gehen.
+      const jd = aiJudgeOf(g, club.id);
       const r = hashRand(`${p.id}|ren|${today}`);
-      if (r > (bosman ? (months <= 8 ? 0.85 : 0.55) : 0.3)) continue;
+      if (r > (bosman ? (months <= 8 ? 0.85 : 0.55) : 0.3) * (1 - 0.45 * (1 - jd.t))) continue;
       if (refusesRenewal(p, club, bosman, hashRand(`${p.id}|ref|${season}`), Number(today.slice(0, 4)))) {
         p.contract.refused = season;
         noteSquad(g, 'refused');
@@ -124,7 +127,9 @@ export function aiEarlyRenewals(g: Game, today: string): void {
       const years = renewYears(p.age, hashRand(p.id + today));
       const base = Number(p.contract.expiryDate.slice(0, 4));
       p.contract.expiryDate = `${Math.max(base + 1, endYear + years)}-06-30`;
-      p.contract.weeklyWage = Math.round(Math.max(p.contract.weeklyWage, (p.contract.weeklyWage + marketWage(p, Number(today.slice(0, 4))) * Math.min(1.1, wageRatioOf(g, club))) / 2 * 1.05));
+      // Zu hohe Gehälter bei schwacher Vereinsführung (bis +25 %).
+      const over = 1 + 0.25 * (1 - jd.m) * (judgeNoise(`${p.id}|wage|${today}`) + 1) / 2;
+      p.contract.weeklyWage = Math.round(Math.max(p.contract.weeklyWage, (p.contract.weeklyWage + marketWage(p, Number(today.slice(0, 4))) * Math.min(1.1, wageRatioOf(g, club))) / 2 * 1.05 * over));
       p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) + 8, 0, 100);
       p.contract.refused = undefined;
       logRenewal(g, p, club.id, today);
