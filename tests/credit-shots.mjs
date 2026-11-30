@@ -40,7 +40,11 @@ for (const [w, h] of VIEWS) {
   const nav = async (main, sub) => {
     await page.locator(`.hd-nav-item:has-text("${main}")`).first().click();
     await page.waitForTimeout(300);
-    if (sub) { await page.locator(`.tn-sub-item:text-is("${sub}")`).first().click(); await page.waitForTimeout(600); }
+    if (sub) {
+      const it = page.locator('.tn-sub-item', { hasText: new RegExp(`^\\s*${sub}\\s*$`) }).first();
+      if (!await it.count()) { await page.screenshot({ path: `${outDir}/${prefix}fehlt_${sub}_${w}.png` }); console.log(`${w}: Reiter ${sub} fehlt: ${(await page.locator('.tn-sub-item').allInnerTexts()).join(' | ')}`); }
+      await it.click({ timeout: 5000 }); await page.waitForTimeout(600);
+    }
   };
   const check = async (n) => {
     const r = await page.evaluate(() => {
@@ -86,12 +90,12 @@ for (const [w, h] of VIEWS) {
   // Kredite
   await nav('Finanzen', 'Kredite');
   await shot('kredite');
-  const apply = page.locator('.cr-apply button:has-text("Kredit beantragen")');
+  const apply = page.locator('.kr-apply button:has-text("Kredit beantragen")');
   if (await apply.count() && await apply.isEnabled()) {
     await apply.click(); await page.waitForTimeout(150);
-    await page.locator('.cr-apply button.b3-primary').click(); await page.waitForTimeout(400);
+    await page.locator('.kr-apply button.b3-primary').click(); await page.waitForTimeout(400);
     await shot('kredite_aufgenommen');
-  } else console.log(`${w}: Kredit nicht möglich (${await page.locator('.cr-warn').first().innerText().catch(() => '?')})`);
+  } else console.log(`${w}: Kredit nicht möglich (${await page.locator('.kr-warn').first().innerText().catch(() => '?')})`);
   await page.close();
 }
 await browser.close();

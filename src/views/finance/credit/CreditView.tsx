@@ -28,9 +28,9 @@ function RatingBox({ g }: { g: Game }) {
   const tone = r.grade === 'A' || r.grade === 'B' ? 'var(--green)' : r.grade === 'C' ? 'var(--yellow)' : 'var(--red)';
   return (
     <DashBox title="Bonität" info="bonitaet" right={`${r.score} / 100`}>
-      <div className="cr-grade">
-        <span className="cr-grade-tile" style={{ borderColor: tone, color: tone }}>{r.grade}</span>
-        <div><div className="cr-grade-l">{GRADE_LABEL[r.grade]}</div><div className="dnote">So schätzt die Hausbank den Verein ein. Davon hängen Zins und Höchstsumme ab.</div></div>
+      <div className="kr-grade">
+        <span className="kr-grade-tile" style={{ borderColor: tone, color: tone }}>{r.grade}</span>
+        <div><div className="kr-grade-l">{GRADE_LABEL[r.grade]}</div><div className="dnote">So schätzt die Hausbank den Verein ein. Davon hängen Zins und Höchstsumme ab.</div></div>
       </div>
       <Meter label="Bewertung" value={r.score} color={tone} text={String(r.score)} />
       <div className="dsec">Was zählt</div>
@@ -56,23 +56,23 @@ function ApplyBox({ g, onChange }: { g: Game; onChange: () => void }) {
   const o = quoteCredit(g, kind, amount, years, bullet);
   const reset = () => { setConfirm(false); setMsg(null); };
   return (
-    <DashBox title="Kredit beantragen" info="kreditAntrag" className="cr-apply">
+    <DashBox title="Kredit beantragen" info="kreditAntrag" className="kr-apply">
       <Seg size="s" fill value={kind} onChange={(v) => { setKind(v); reset(); }} aria-label="Zweck"
         options={APPLY_KINDS.map((k) => ({ v: k, label: KIND_SHORT[k] ?? KIND_INFO[k].label }))} />
       <div className="dnote mt8">{KIND_NOTE[kind]}</div>
-      <div className="cr-row">
-        <span className="cr-lbl">Laufzeit</span>
+      <div className="kr-row">
+        <span className="kr-lbl">Laufzeit</span>
         <Select size="s" width={120} value={years} onChange={(v) => { setYears(Number(v)); reset(); }} options={info.terms.map((t) => ({ value: t, label: `${t} ${t === 1 ? 'Jahr' : 'Jahre'}` }))} />
         {info.bulletOk && (
           <Seg size="s" value={bullet ? 'b' : 'a'} onChange={(v) => { setBullet(v === 'b'); reset(); }} aria-label="Tilgung"
             options={[{ v: 'a', label: 'Raten' }, { v: 'b', label: 'Endfällig', title: 'Nur Zinsen, Rückzahlung am Ende – nur bei guter Bonität' }]} />
         )}
       </div>
-      <div className="cr-row">
-        <span className="cr-lbl">Betrag</span>
-        <input type="range" className="cr-range" min={0} max={100} step={5} value={share} disabled={max < 10000 || !!block}
+      <div className="kr-row">
+        <span className="kr-lbl">Betrag</span>
+        <input type="range" className="kr-range" min={0} max={100} step={5} value={share} disabled={max < 10000 || !!block}
           onChange={(e) => { setShare(Number(e.target.value)); reset(); }} aria-label="Betrag" />
-        <b className="cr-amt">{fmtCompactDM(amount)}</b>
+        <b className="kr-amt">{fmtCompactDM(amount)}</b>
       </div>
       <KV k="Höchstsumme der Bank" v={fmtCompactDM(max)} />
       <KV k="Zins" v={pct(o.annualRate)} />
@@ -86,8 +86,8 @@ function ApplyBox({ g, onChange }: { g: Game; onChange: () => void }) {
           {confirm ? `Ja, ${fmtCompactDM(amount)} aufnehmen` : 'Kredit beantragen'}
         </button>
       </div>
-      {(block || (!o.ok && o.reason)) && <div className="dnote mt8 cr-warn">{block ?? o.reason}</div>}
-      {msg && <div className="dnote mt8 cr-msg">{msg}</div>}
+      {(block || (!o.ok && o.reason)) && <div className="dnote mt8 kr-warn">{block ?? o.reason}</div>}
+      {msg && <div className="dnote mt8 kr-msg">{msg}</div>}
     </DashBox>
   );
 }
@@ -106,8 +106,8 @@ function LoansListBox({ g, onChange }: { g: Game; onChange: () => void }) {
           const q = payoffQuote(g, l.id);
           const left = Math.max(0, l.months - l.paidMonths);
           return (
-            <div key={l.id} className="cr-loan">
-              <div className="cr-loan-h"><b>{l.purpose}</b><span>{l.lender ?? 'Hausbank'}</span></div>
+            <div key={l.id} className="kr-loan">
+              <div className="kr-loan-h"><b>{l.purpose}</b><span>{l.lender ?? 'Hausbank'}</span></div>
               <KV k="Restschuld" v={fmtFullDM(l.remaining)} />
               <KV k="Zins · Rate" v={`${pct(l.annualRate)} · ${fmtCompactDM(l.monthlyRate)}/Monat${l.bullet ? ' (nur Zinsen)' : ''}`} />
               <Meter label={`noch ${Math.floor(left / 12)} J. ${left % 12} M.`} value={l.paidMonths} max={l.months} text={`${Math.round((l.paidMonths / Math.max(1, l.months)) * 100)} %`} />
@@ -158,14 +158,14 @@ function FansBox({ g, onChange }: { g: Game; onChange: () => void }) {
         </div>
         {!b.ok && b.reason && <div className="dnote mt8">{b.reason}</div>}
       </> : <div className="dnote">Anleihen für Fans kamen erst in den 2010er-Jahren auf.</div>}
-      {msg && <div className="dnote mt8 cr-msg">{msg}</div>}
+      {msg && <div className="dnote mt8 kr-msg">{msg}</div>}
     </DashBox>
   );
 }
 
 export function CreditView({ g, onChange }: { g: Game; onChange: () => void }) {
   return (
-    <DashPage className="cr-page">
+    <DashPage className="kr-page">
       <RatingBox g={g} />
       <ApplyBox g={g} onChange={onChange} />
       <LoansListBox g={g} onChange={onChange} />
