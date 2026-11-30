@@ -57,8 +57,8 @@ export function CampShowcase({ d, l, locked, year, month, home, homeName, onPick
           </figure>
         )}
         <dl className="cs-facts">
-          <div><dt>Distanz (Luftlinie)</dt><dd>{km != null ? `${km.toLocaleString('de-DE')} km` : '–'}<small>ab {homeName}</small></dd></div>
-          <div><dt>Voraussichtliche Temperatur</dt><dd>{t} °C<small>{MON_FULL[month]}, tagsüber</small></dd></div>
+          <div><dt>Entfernung</dt><dd>{km != null ? `${km.toLocaleString('de-DE')} km` : '–'}<small>Luftlinie ab {homeName}</small></dd></div>
+          <div><dt>Temperatur</dt><dd>{t} °C<small>erwartet im {MON_FULL[month]}, tagsüber</small></dd></div>
           <div><dt>Anreise</dt><dd>{CAMP_TRANSPORT_LABEL[d.transport]}, {String(d.travelH).replace('.', ',')} h</dd></div>
           <div><dt>Höhe</dt><dd>{alt.toLocaleString('de-DE')} m</dd></div>
           {l && <div><dt>Unterkunft</dt><dd>{l.name}<small>{LODGING_KIND_LABEL[l.kind]}</small></dd></div>}

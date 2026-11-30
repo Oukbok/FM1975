@@ -60,7 +60,11 @@ async function shot(name, scope = '.app-main') {
       if (body && body.scrollWidth > body.clientWidth + 2) out.push(`${title}: waagerechter Überlauf ${body.scrollWidth - body.clientWidth}px`);
     }
     for (const el of document.querySelectorAll('.cp-main, .cp-side, .cp-dest, .cp-months, .cp-squad')) {
-      if (el.scrollWidth > el.clientWidth + 2) out.push(`${el.className}: waagerechter Überlauf ${el.scrollWidth - el.clientWidth}px`);
+      if (el.scrollWidth > el.clientWidth + 2) {
+        const r = el.getBoundingClientRect();
+        const wide = [...el.querySelectorAll('*')].filter((c) => c.getBoundingClientRect().right > r.right + 2).slice(0, 2).map((c) => c.className || c.tagName);
+        out.push(`${el.className}: waagerechter Überlauf ${el.scrollWidth - el.clientWidth}px${wide.length ? ` (${wide.join(', ')})` : ''}`);
+      }
     }
     const m = document.querySelector('.cp-main');
     if (m && m.scrollHeight > m.clientHeight + 2) out.push(`Planer-Inhalt abgeschnitten (${m.scrollHeight - m.clientHeight}px)`);
@@ -139,6 +143,16 @@ else {
   // Vorschau beim Überfahren eines möglichen Anreisetags
   const can = page.locator('.cp-day.can');
   if (await can.count()) { await can.nth(Math.floor((await can.count()) / 2)).hover(); await shot('2c_vorschau', 'modal'); }
+  // Konflikt: spätesten Anreisetag wählen, dann verlängern – Pflichtspiel im Zeitraum wird schraffiert.
+  if (await can.count()) {
+    await can.last().click();
+    await page.locator('.cp-step').first().click();
+    for (let k = 0; k < 8; k++) await page.locator('.cp-dur-btn[aria-label="Länger"]').click().catch(() => {});
+    const conf = await page.locator('.cp-day.conflict').count();
+    console.log(`Konflikt sichtbar: ${conf} Tage, Fuß „${(await page.locator('.cp-foot-msg').innerText()).replace(/\n/g, ' ')}“`);
+    await shot('2d_konflikt', 'modal');
+    for (let k = 0; k < 8; k++) await page.locator('.cp-dur-btn[aria-label="Kürzer"]').click().catch(() => {});
+  }
   // Klick auf einen Anreisetag springt direkt zu den passenden Zielen
   if (await can.count()) await can.first().click();
   else await page.locator('.cp-foot button:has-text("Weiter")').click();

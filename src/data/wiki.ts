@@ -4665,7 +4665,7 @@ Laufende Saisons behalten ihre Termine. Der Spielausschuss repariert nur künfti
     id: 'training-camps',
     category: 'calendar',
     title: 'Trainingslager',
-    keywords: ['trainingslager', 'camp', 'türkei', 'belek', 'katar', 'dubai', 'florida', 'spanien', 'asien', 'jetlag', 'sportschule', 'alpen', 'hotel', 'unterkunft', 'höhentraining', 'schwerpunkt', 'disziplin', 'sponsor', 'dünen', 'malente', 'hennef', 'planer', 'karte', 'reisegruppe', 'südafrika', 'bilanz'],
+    keywords: ['trainingslager', 'camp', 'türkei', 'belek', 'katar', 'dubai', 'florida', 'spanien', 'asien', 'jetlag', 'sportschule', 'alpen', 'hotel', 'unterkunft', 'höhentraining', 'schwerpunkt', 'disziplin', 'sponsor', 'dünen', 'malente', 'hennef', 'planer', 'karte', 'reisegruppe', 'südafrika', 'bilanz', 'buchen', 'prüfliste', 'konflikt', 'kalender'],
     body: `## Wo und wann
 Unter **Training › Trainingslager** buchst du je Saison ein **Sommerlager** (Vorbereitung bis kurz vor dem 1. Spieltag) und ein
 **Winterlager** (in der Winterpause – deren Länge hängt von der Saison ab, siehe „Winterpause & Spielplan“). Die Ziele werden so
@@ -4689,9 +4689,19 @@ Taktik & Form, Teamgeist, Erholung, Verletzungsrisiko und Kosten im Verhältnis 
 (heller Bereich) und den Erwartungswert (Strich): Fitness und Form schwanken mit dem Wetter (bei Ausfallrisiko r zwischen
 1 − 0,6·r und 1 + 0,3·r der Erwartung), der Teamgeist mit dem Zufall in der Reisegruppe, die Verletzten zeigen die Zahl, die in
 8 von 10 Lagern nicht überschritten bzw. erreicht wird. Erholung und Kosten stehen vorher fest.
-1. **Zeitraum:** Kalender der Sommervorbereitung bzw. Winterpause. Pflichtspiele und zugesagte Hallenturniere sind gesperrt,
-   die erste Woche (Vorlauf) ebenso; kurzfristige Tage (unter 21 Tagen) sind markiert. Dauer 5–14 Tage. Fährst du mit der Maus
-   über einen Tag, siehst du das Lager ab diesem Tag als Vorschau; ein **Klick auf den Anreisetag** springt direkt zu den Zielen.
+**Bereit zum Buchen:** Rechts steht eine Prüfliste (Zeitraum, Ziel, Unterkunft, Programm, Reisegruppe, Kasse). Offene Punkte
+sind orange markiert – ebenso der Reiter, in dem noch etwas fehlt, und der Fuß neben **Trainingslager buchen** nennt den ersten
+offenen Punkt mit einem Knopf, der direkt zum passenden Schritt springt. Ein Klick auf eine Zeile der Prüfliste springt ebenfalls
+dorthin. Erst wenn alles erledigt ist, lässt sich buchen (häufigster Grund: noch **kein Ziel auf der Karte gewählt**).
+1. **Zeitraum:** Kalender mit zwei Monaten; mit den Pfeilen blätterst du vom heutigen Monat bis einen Monat nach dem Fenster.
+   Jeder Tag zeigt deine Termine in eigener Farbe – **Liga** (rot), **Pokal** (gold), **Europapokal** (blau), **Länderspiele** (lila),
+   **Hallenturnier** (türkis), **Testspiel** (grau); kleine Quadrate oben rechts sind sonstige Termine (Auslosung, Transferfenster …).
+   Der Lagerzeitraum liegt als **grünes Band** darüber. Pflichtspiele und zugesagte Hallenturniere lassen sich nicht einschließen –
+   fallen sie in den Zeitraum, ist der Tag als **Konflikt** schraffiert. Länderspiele (Nationalspieler fehlen), Testspiele und offene
+   Hallen-Einladungen (werden abgesagt) sind erlaubt, aber als Hinweis markiert. Unter dem Kalender stehen Konflikte, Hinweise und
+   das **nächste Pflichtspiel nach der Rückkehr** mit den Erholungstagen. Die erste Woche (Vorlauf) ist gesperrt; kurzfristige Tage
+   (unter 21 Tagen, +20 %) sind unten markiert. Dauer 5–14 Tage über **−/+**. Fährst du mit der Maus über einen Tag, siehst du das
+   Lager ab diesem Tag als Vorschau; ein **Klick auf den Anreisetag** springt direkt zu den Zielen.
 2. **Ziel & Unterkunft:** Karte mit Umschalter **Deutschland & Alpen, Europa & Mittelmeer, Afrika, Asien & Naher Osten,
    Amerika, Welt**. Gezeigt werden nur die Ziele, die für dieses Fenster und Jahr **in Frage kommen** (buchbar); gesperrte
    (Ansehen, Sponsor-Pflicht, Corona) blendest du mit **gesperrte zeigen** gedimmt ein. Über jedem Punkt zeigen **Sonne**

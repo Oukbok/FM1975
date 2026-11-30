@@ -135,7 +135,7 @@ export function CampPlanner({ g, season, onClose, onBooked }: {
       <div className="modal modal-xl cp-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Trainingslager planen">
         <header className="mx-head cp-head">
           <div>
-            <div className="mx-sub">Trainingslager planen · {season === 'summer' ? 'Sommer' : 'Winter'} {year}</div>
+            <div className="mx-sub">Trainingslager planen · {season === 'summer' ? `Sommervorbereitung ${year}` : `Winterpause ${g.season}`}</div>
             <h2>{dest && status?.ok ? dest.name : 'Neues Trainingslager'}</h2>
           </div>
           <nav className="cp-steps">

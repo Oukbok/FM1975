@@ -10,6 +10,7 @@
 
 /* ---------- Schritt-Reiter mit Stand ---------- */
 .cp-step { position: relative; padding-right: 26px; }
+.cp-step:hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
 .cp-step-mark { position: absolute; right: 9px; top: 50%; }
 .cp-step.st-ok .cp-step-mark { width: 9px; height: 5px; margin-top: -4px; border-left: 2px solid var(--green); border-bottom: 2px solid var(--green); transform: rotate(-45deg); }
 .cp-step.st-open .cp-step-mark { width: 8px; height: 8px; margin-top: -4px; background: var(--cp-conf); transform: rotate(45deg); }
@@ -64,7 +65,7 @@
 .cp-months { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
 .cp-month-name { display: none; }
 .cp-wd span { font-size: 11.5px; color: var(--text-3); }
-.cp-day { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; height: 56px; padding: 4px 5px; overflow: hidden; text-align: left; }
+.cp-day { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; height: 64px; padding: 5px 6px; overflow: hidden; text-align: left; }
 .cp-dnum { font-size: 14px; line-height: 1.1; }
 .cp-day.out { color: var(--text-4); }
 .cp-day.out .cp-ev { opacity: 0.6; }
@@ -127,24 +128,31 @@
 .pp-step button:disabled { opacity: var(--btn-off-opacity, 0.4); }
 
 /* ---------- Schritt 4: Reisegruppe ---------- */
-.cp-squad-bar { gap: 6px; min-height: 36px; }
-.cp-qlabel { display: none; }
+/* Kopf je Liste: Titel oben, Auswahl-Knöpfe darunter (passt auch bei angehobener Schrift). */
+.cp-squad > section { min-width: 0; }
+.cp-squad-bar { flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.cp-squad-bar .cp-sec, .cp-squad-side .cp-squad-bar .cp-sec { flex: 1 0 100%; margin: 0; }
 .cp-qbtn { min-height: 34px; }
-.cp-squad-side .cp-squad-bar .cp-sec { margin: 0 auto 0 0; }
 /* Spalten: Pos so breit wie zwei Etiketten (.posb-c 72 px / angehoben 88 px), Köpfe nie breiter als die Spalte. */
-.cp-pl { grid-template-columns: 20px 74px minmax(0, 1fr) 46px 56px 40px 84px; gap: 8px; padding: 4px 6px; }
+.cp-pl { grid-template-columns: 20px 76px minmax(0, 1fr) 52px 66px 40px 84px; gap: 8px; padding: 4px 6px; }
 .cp-pl > * { min-width: 0; }
 .cp-pl .posb { width: 100%; }
 .cp-pl.head .cp-sort { display: block; overflow: hidden; text-overflow: ellipsis; }
 .cp-pl.head .cp-h-st { text-align: left; }
 .cp-pl-fit { display: flex; justify-content: flex-end; }
-[data-fs] .cp-pl { grid-template-columns: 22px 90px minmax(0, 1fr) 54px 68px 46px 104px; gap: 8px; }
-[data-fs] .cp-pl.head { letter-spacing: 0; }
-[data-fs] .cp-pl.head .cp-sort { letter-spacing: 0; }
+[data-fs] .cp-squad { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+[data-fs] .cp-pl { grid-template-columns: 20px 92px minmax(0, 1fr) 46px 58px 36px 80px; gap: 6px; padding: 4px 4px; }
+[data-fs] .cp-squad .cp-pl.head { font-size: 12.5px; letter-spacing: 0; }
+/* Kopf-Knöpfe: sonst greift die angehobene Knopfschrift ([data-fs] button) */
+[data-fs] .cp-squad .cp-pl.head .cp-sort { letter-spacing: 0; font-size: 12.5px; }
+[data-fs] .cp-squad .cp-pl-st { font-size: 13px; }
 
 /* ---------- Kleine Bildschirme (angehobene Schrift) ---------- */
 [data-fs] .cp-day { height: 52px; padding: 3px 4px; }
+[data-fs] .cp-day .cp-ev { font-size: 12px; padding: 0 4px 0 3px; letter-spacing: 0; }
 [data-fs] .cp-flag { display: none; }
 [data-fs] .cp-check { grid-template-columns: 16px 104px minmax(0, 1fr); }
 [data-fs] .cp-body { grid-template-columns: minmax(0, 1fr) 380px; }
-[data-fs] .cp-side .cp-bars .tx-eff { grid-template-columns: 124px minmax(0, 1fr) 110px; }
+[data-fs] .cp-side .cp-bars .tx-eff { grid-template-columns: 116px minmax(0, 1fr) 136px; }
+[data-fs] .cs-facts { gap: 10px 14px; }
+[data-fs] .cp-prog .pp-hint { display: none; }
