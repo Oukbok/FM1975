@@ -103,6 +103,9 @@ let scoutedName = null;
     const box = await page.locator('.cmx-modal').boundingBox();
     await btn.click();
     await page.waitForTimeout(250);
+    // „Scouten“ öffnet seit dem Mehrfach-Scouting das Fenster mit Ziel/Dauer (components/scouting/ScoutOrder.tsx): losschicken
+    if (await page.locator('.sco-panel').count()) { await page.locator('.sco-panel .b3-primary').click(); await page.waitForTimeout(250); }
+    if (await page.locator('.sco-panel').count()) { errors.push('Jugend: Scouting-Fenster bleibt offen'); await page.locator('.sco-x').click(); }
     const after = await page.locator(`.cmx-youth tbody tr[data-pid="${pid}"] button`).textContent().catch(() => '');
     const box2 = await page.locator('.cmx-modal').boundingBox();
     if (box && box2 && (Math.abs(box.width - box2.width) > 1 || Math.abs(box.height - box2.height) > 1)) errors.push('Jugend: Fenstergröße hat sich beim Scouten geändert');
