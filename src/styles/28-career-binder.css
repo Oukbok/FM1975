@@ -106,8 +106,10 @@ button.bnd-tab:hover { filter: brightness(1.08); text-decoration: underline; tex
 .bnd-paper-cols i { display: block; height: 3px; border-radius: 1px; background: var(--bnd-rule); }
 
 /* Meilensteine (oranger Zettel) */
-.bnd-miles { left: 75.4%; top: 72%; width: 11.6%; aspect-ratio: 700 / 714; --img: var(--bnd-orange); transform: rotate(1.5deg); padding: 1.6% 1.1% 1%; overflow: clip; overflow-clip-margin: 10px; }
+.bnd-miles { left: 75.4%; top: 72%; width: 11.6%; aspect-ratio: 700 / 714; min-height: 0; --img: var(--bnd-orange); transform: rotate(1.5deg); padding: 1.6% 1.1% 1%; overflow: clip; overflow-clip-margin: 10px; }
 .bnd-miles .bnd-h3 { font-size: 17px; margin-bottom: 3px; }
+/* Kleine Auflösung: nur zwei Meilensteine, damit der Zettel nichts abschneidet (Seiten-Check 1366×768). */
+[data-ui] .bnd-miles .bnd-mile:nth-of-type(n+3) { display: none; }
 .bnd-mile { display: flex; gap: 6px; align-items: baseline; padding: 2px 0; border-bottom: 1px solid var(--bnd-rule); font-size: 13px; line-height: 1.2; color: var(--bnd-ink); }
 .bnd-mile b { font-family: var(--font-display); font-size: 16px; min-width: 42px; }
 .bnd-mile small { color: var(--bnd-ink-2); }

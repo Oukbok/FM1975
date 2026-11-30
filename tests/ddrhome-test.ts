@@ -109,7 +109,11 @@ console.log('Start 1989 Oberliga → Wiedervereinigung');
     const key = (p: { fullName: string; dateOfBirth: string; naturalPosition: string }) => `${p.fullName}|${p.dateOfBirth.slice(0, 4)}|${p.naturalPosition}`;
     const west = g.table.rows.map((r) => r.clubId).filter((id) => wpBefore.has(id));
     const share = west.map((id) => { const sq = g.clubs[id].playerIds.map((pid) => g.players[pid]); const old = new Set(wpBefore.get(id)); return sq.filter((p) => old.has(key(p))).length / sq.length; });
-    ok(west.length >= 8 && share.every((x) => x >= 0.8), `1991: ${west.length} West-Vereine der Spielerliga mit ihren Weltspielern (kleinster Anteil ${Math.round(Math.min(...share) * 100)} %)`);
+    // Im Saisonwechsel läuft auch das Transferfenster der Weltvereine (Kaufkraft, worldTransfers.ts): Zugänge
+    // kommen als bekannte Weltspieler anderer Vereine – gezählt wird deshalb, wer vorher schon Weltspieler war.
+    const anyOld = new Set([...wpBefore.values()].flat());
+    const known = west.map((id) => { const sq = g.clubs[id].playerIds.map((pid) => g.players[pid]); return sq.filter((p) => anyOld.has(key(p))).length / sq.length; });
+    ok(west.length >= 8 && share.every((x) => x >= 0.6) && known.every((x) => x >= 0.8), `1991: ${west.length} West-Vereine der Spielerliga mit ihren Weltspielern (kleinster Anteil eigene ${Math.round(Math.min(...share) * 100)} %, bekannte ${Math.round(Math.min(...known) * 100)} %)`);
     ok(west.every((id) => !(g.worldPool?.p ?? []).some((w) => w[W.club] === id)), 'ihre Einträge im Weltpool sind aufgelöst (keine Doppelgänger)');
     ok(west.every((id) => g.clubs[id].playerIds.every((pid) => !(g.players[pid] as any).world)), 'übernommene Spieler sind normale Kaderspieler');
     const ids = new Set<string>(); let dup = 0;
@@ -184,7 +188,8 @@ console.log('Eigenes Europapokalspiel gegen einen Bundesligisten');
   ok(sameNames, 'Kader des Gegners = seine Weltspieler (gleiche Namen wie im Spielerpool)');
   ok(poolNames().size === before.size && !!g.simClubs[west] && worldClubs(g).has(west), 'Weltspieler und Sim-Verein bleiben bestehen');
   ok(!isDdrClub(g, west) && !!ddrTransferBlocker(g, west, g.calendar.currentDate), 'Gastverein zählt nicht als DDR-Verein (Transfersperre bleibt)');
-  const rows = poolRows(g).rows.filter((r) => r.clubId === west);
+  // Profis des Gegners (seine Weltjugend steht seit „Jugend der Weltvereine“ ebenfalls im Spielerpool, `youth`).
+  const rows = poolRows(g).rows.filter((r) => r.clubId === west && !r.youth);
   ok(new Set(rows.map((r) => r.id)).size === rows.length && rows.length === (g.worldPool?.p ?? []).filter((w) => w[W.club] === west).length, 'Spielerpool: jeder Spieler des Gegners genau einmal');
   const copy = JSON.parse(JSON.stringify(g)) as Game;
   prepareLoadedGame(copy);
