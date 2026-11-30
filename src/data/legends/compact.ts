@@ -8,10 +8,11 @@
 //   n nervenstark · c sehr konstant · v launisch · t treu/heimatverbunden · w Wandervogel
 //   g geldorientiert · s Rampenlicht · a sehr ehrgeizig · f Familienmensch
 // Gesicht (`face`, optional): sonst typisch fürs Land (types.ts `COUNTRY_FACE`).
-// Potenzial: fest gewählt in der Spanne der Sterne (types.ts `STAR_POT`).
+// Potenzial: fest gewählt in der Bezugsspanne der Sterne (types.ts `STAR_REF`, alte Skala – Spielwert
+// `legendGamePot` legt ihn verhältnisgleich in die Spanne `STAR_POT`).
 // =============================================================================
 import type { Position } from '../../types';
-import { gameToDataPot, starPotRange, type LegendDef, type LegendType } from './types';
+import { gameToDataPot, starRefRange, type LegendDef, type LegendType } from './types';
 
 function hashOf(s: string): number {
   let h = 2166136261;
@@ -32,7 +33,8 @@ export function S(
   const r = rngOf(`legend|${id}`);
   const roll = (lo: number, hi: number) => Math.round(lo + r() * (hi - lo));
   const has = (c: string) => traits.includes(c);
-  const [lo, hi] = starPotRange(stars);
+  // 5 Sterne wie bis 11/2026 mit fünf Stufen gewürfelt (gleiche Zahlen wie bisher; 97 ergibt wie 96 das Höchste).
+  const [lo, hi] = stars >= 5 ? [93, 97] : starRefRange(stars);
   const gp = lo + Math.floor(r() * (hi - lo + 1));
   const century = stars >= 5;
   const h = {

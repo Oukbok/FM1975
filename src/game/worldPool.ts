@@ -291,8 +291,10 @@ export function worldPoolSeason(g: Game): void {
       else if (age <= 31) d = -r() * 1.5;
       else d = -1 - r() * 3;
       if (d > 0) d *= wallOf(w[W.ov], w[W.pot]);
-      // Junge Weltspieler höchstens so stark wie die größten Talente ihres Alters (youngTop).
-      w[W.ov] = Math.round(clamp(w[W.ov] + d, 25, Math.max(Math.min(POT_CAP, youngTop(age + 1) - 1), d > 0 ? 0 : w[W.ov])));
+      // Junge Weltspieler höchstens so stark wie die größten Talente ihres Alters (youngTop); Deckel POT_CAP,
+      // nur Starspieler mit Potenzial darüber (Jahrhunderttalente 96–99) bis knapp unter ihr Potenzial.
+      const top = w[W.pot] > POT_CAP ? w[W.pot] - 1 : POT_CAP;
+      w[W.ov] = Math.round(clamp(w[W.ov] + d, 25, Math.max(Math.min(top, youngTop(age + 1) - 1), d > 0 ? 0 : w[W.ov])));
       if (w[W.ov] > w[W.pot]) w[W.pot] = w[W.ov];
       if (w[W.youth] && age >= 19) w[W.youth] = 0;
     }

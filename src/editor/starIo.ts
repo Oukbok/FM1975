@@ -114,6 +114,16 @@ export function starClubOptions(ds: Dataset, country: string): { value: string; 
   return [...first, ...rest.filter((o) => !seen.has(o.value) && (seen.add(o.value), true))];
 }
 
+/** Aktueller Name eines Vereins (Startvereine, sonst Weltdaten des Datensatzes bzw. eingebaut); leer = unbekannt. */
+export function starClubName(ds: Dataset, id: string): string {
+  const c = ds.clubs;
+  const start = [...c.tier1, ...c.secondNord, ...c.secondSued, ...c.ddrOberliga, ...c.ddrLiga].find((x) => x.id === id);
+  if (start) return start.name;
+  const world = { ...builtinWorldData(), ...(ds.worldData ?? {}) } as Record<string, { clubs: { id: string; name: string }[] }>;
+  for (const w of Object.values(world)) { const x = (w.clubs ?? []).find((k) => k.id === id); if (x) return x.name; }
+  return '';
+}
+
 /** Alle gültigen Vereins-IDs für das Feld „Startverein“ (Prüfung im Editor). */
 export function starClubIds(ds: Dataset): Set<string> {
   const c = ds.clubs;

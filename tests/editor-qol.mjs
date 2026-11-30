@@ -160,6 +160,55 @@ else {
   await page.screenshot({ path: `${outDir}/issue-jump.png` });
 }
 
+// 7) Umbenannter Verein erscheint überall mit neuem Namen (Wunsch Pascal): Startverein-Auswahl der
+//    Starspieler, Vorschlagsliste aller Vereins-IDs, Startvereine ↔ Weltdaten in beide Richtungen.
+{
+  const optText = (list, id) => page.locator(`datalist#${list} option[value="${id}"]`).first().textContent().catch(() => '');
+  const nameCell = (id) => page.locator(`.ed-content tr[data-rowid="${id}"] td`).nth(2).locator('input');
+  await nav('clubs');
+  await page.selectOption('[data-act="club-country"]', 'ger');
+  await page.selectOption('[data-act="club-league"]', 'start:tier1');
+  await page.waitForTimeout(200);
+  await nameCell('mgl').fill('Gladbach Neuname');
+  await page.waitForTimeout(400);
+  await nav('legends');
+  await rows().first().click();
+  await page.waitForTimeout(200);
+  let t = await optText('ed-star-clubs', 'mgl');
+  if (!t.includes('Gladbach Neuname')) fail(`Startverein-Auswahl zeigt nach Umbenennung „${t}“`);
+  t = await optText('ed-club-ids', 'mgl');
+  if (t !== 'Gladbach Neuname') fail(`Vereins-ID-Liste zeigt nach Umbenennung „${t}“`);
+  // Weltdaten (Ligen je Saison) → Startverein und Auswahl
+  await nav('clubs');
+  await page.selectOption('[data-act="club-country"]', 'ger');
+  await page.selectOption('[data-act="club-league"]', 'season:t1');
+  await page.selectOption('[data-act="club-year"]', '2000');
+  await page.waitForTimeout(200);
+  if (!(await nameCell('fra').count())) fail('Weltdaten 2000: Verein fra nicht in der 1. Liga');
+  else {
+    await nameCell('fra').fill('Frankfurt Neuname');
+    await page.waitForTimeout(400);
+    await page.selectOption('[data-act="club-league"]', 'start:tier1');
+    await page.waitForTimeout(200);
+    const v = await nameCell('fra').inputValue().catch(() => '');
+    if (v !== 'Frankfurt Neuname') fail(`Startverein nach Umbenennung in den Weltdaten: „${v}“`);
+    // Änderung am Startverein (anderes Feld) dreht den neuen Namen nicht zurück
+    await page.locator('.ed-content tr[data-rowid="fra"] td').nth(4).locator('input').fill('Frankfurt');
+    await page.waitForTimeout(300);
+    await page.selectOption('[data-act="club-league"]', 'season:t1');
+    await page.selectOption('[data-act="club-year"]', '2000');
+    await page.waitForTimeout(200);
+    const w = await nameCell('fra').inputValue().catch(() => '');
+    if (w !== 'Frankfurt Neuname') fail(`Weltdaten-Name nach Änderung am Startverein zurückgedreht: „${w}“`);
+    await nav('legends');
+    await rows().first().click();
+    await page.waitForTimeout(200);
+    t = await optText('ed-star-clubs', 'fra');
+    if (!t.includes('Frankfurt Neuname')) fail(`Startverein-Auswahl nach Umbenennung in den Weltdaten: „${t}“`);
+    await page.screenshot({ path: `${outDir}/rename-star-club.png` });
+  }
+}
+
 await browser.close();
 server.close();
 if (errors.length) { console.log('FEHLER:\n' + errors.join('\n')); process.exit(1); }

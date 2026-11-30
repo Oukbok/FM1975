@@ -20,6 +20,21 @@ export const BUILTIN_LEGENDS: LegendDef[] = [...LEGENDS_A, ...LEGENDS_B, ...LEGE
 /** Die im laufenden Spiel gültige Liste (wird beim Anwenden eines Datensatzes ersetzt). */
 export const LEGENDS: LegendDef[] = JSON.parse(JSON.stringify(BUILTIN_LEGENDS));
 
+let byId: { n: number; first: LegendDef | undefined; last: LegendDef | undefined; m: Map<string, LegendDef> } | null = null;
+/**
+ * Eintrag nach Kennung. Zwischengespeichert (Wunsch Pascal: beliebig viele eigene Stars im Editor –
+ * tausende Einträge dürfen den Jahreslauf nicht bremsen); neu aufgebaut, wenn der Datensatz die
+ * Liste ersetzt oder verlängert.
+ */
 export function legendById(id: string): LegendDef | undefined {
+  const n = LEGENDS.length, first = LEGENDS[0], last = LEGENDS[n - 1];
+  if (!byId || byId.n !== n || byId.first !== first || byId.last !== last) {
+    const m = new Map<string, LegendDef>();
+    for (const l of LEGENDS) if (!m.has(l.id)) m.set(l.id, l);
+    byId = { n, first, last, m };
+  }
+  const hit = byId.m.get(id);
+  if (!hit || hit.id === id) return hit;
+  byId = null; // Kennung wurde an Ort und Stelle geändert
   return LEGENDS.find((l) => l.id === id);
 }

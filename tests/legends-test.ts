@@ -24,7 +24,7 @@ import { migrateLegacyLegends } from '../src/game/playerMigration';
 import { isLeagueClub } from '../src/engine/clubEconomy';
 import { maturity, tempoOf } from '../src/engine/talent';
 import { checkDataset } from '../src/editor/validate';
-import { EAST_OPEN, worldKeyOf } from '../src/data/starRules';
+import { EAST_OPEN, STARS_TARGET, worldKeyOf } from '../src/data/starRules';
 import { worldClubs, WP_FIELD as W } from '../src/game/worldPool';
 import { worldYouthClub } from '../src/game/worldYouth';
 import { sellAbroad } from '../src/game/aiOffers';
@@ -92,10 +92,19 @@ if (errs.length) fail('Editor-Prüfung: ' + errs.map((e) => e.text).join(' | '))
   const counts = [], pos = new Map<string, number>(), land = new Map<string, number>();
   for (let y = 1975; y < 2075; y++) {
     const n = genCount(salt, y); counts.push(n);
-    for (let i = 0; i < n; i++) { const d = genDef(salt, y, i); pos.set(grp(d.pos), (pos.get(grp(d.pos)) ?? 0) + 1); land.set(d.country, (land.get(d.country) ?? 0) + 1); if (isCentury(d) || d.gamePot! > 94 || d.gamePot! < 82 || (i < extraCount(salt, y) && d.gamePot! > 90)) fail(`zufälliger Star ${d.id} Potenzial ${d.gamePot}`); }
+    for (let i = 0; i < n; i++) { const d = genDef(salt, y, i); pos.set(grp(d.pos), (pos.get(grp(d.pos)) ?? 0) + 1); land.set(d.country, (land.get(d.country) ?? 0) + 1); const [lo, hi] = starPotRange(d.stars!); if (isCentury(d) || d.gamePot! > 95 || d.gamePot! < 79 || d.gamePot! < lo || d.gamePot! > hi || (i < extraCount(salt, y) && (d.gamePot! < 85 || d.gamePot! > 92))) fail(`zufälliger Star ${d.id} Potenzial ${d.gamePot} (${d.stars} Sterne)`); }
   }
-  // 2–3 Überraschungen + Lücke der Liste bis 10 je Geburtsjahrgang.
-  for (let y = 1975; y < 2075; y++) { const gap = Math.max(0, 10 - listPerBirthYear(y - 15)), n = genCount(salt, y); if (n < 2 + gap || n > 3 + gap) fail(`Zahl ${y}: ${n} bei Lücke ${gap}`); }
+  // Liste + zufällige = STARS_TARGET + Überraschungen je Geburtsjahrgang; mehr Listeneinträge → weniger zufällige, nie negativ.
+  for (let y = 1975; y < 2075; y++) { const L = listPerBirthYear(y - 15), n = genCount(salt, y), want = Math.max(0, STARS_TARGET + extraCount(salt, y) - L); if (n !== want) fail(`Zahl ${y}: ${n} bei ${L} Listeneinträgen (erwartet ${want})`); }
+  {
+    // Jahrhunderttalente zufällig: 96–99; Sterne der Liste → Spanne der Spielskala (5 ★ 96–99, 4,5 ★ 90–95, 4 ★ 85–89).
+    const cs = [...Array(200).keys()].map((i) => genDef(salt, 1980 + (i % 60), i, true).gamePot!);
+    if (Math.min(...cs) < 96 || Math.max(...cs) > 99) fail(`Jahrhunderttalente zufällig ${Math.min(...cs)}–${Math.max(...cs)}`);
+    const r5 = starPotRange(5), r45 = starPotRange(4.5), r4 = starPotRange(4);
+    if (r5[0] !== 96 || r45[0] !== 90 || r45[1] !== 95 || r4[0] !== 85 || r4[1] !== 89) fail(`Sterne-Spannen ${JSON.stringify([r4, r45, r5])}`);
+    const cent = BUILTIN_LEGENDS.filter((l) => l.stars === 5).map(defPotential);
+    if (cent.some((p) => p < 96 || p > 99)) fail(`Jahrhunderttalente der Liste ${cent.join(',')}`);
+  }
   const total = counts.reduce((a, b) => a + b, 0);
   const share = (k: string) => (pos.get(k) ?? 0) / total;
   if (share('TW') < 0.06 || share('AB') < 0.25) fail(`Positionen unausgewogen (TW ${share('TW')}, Abwehr ${share('AB')})`);
