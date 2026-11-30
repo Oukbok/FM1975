@@ -146,6 +146,13 @@ const seated = euroCapacity(me.stadium.blocks!, me.stadium.capacity);
 ok(seated > seatedCapacity(me.stadium.blocks!) && seated < me.stadium.capacity, `Europapokal-Kapazität ${seated} (Sitze ${seatedCapacity(me.stadium.blocks!)} + halbe Stehränge)`);
 me.stadium.averageAttendanceRate = 1;
 me.stadium.built = 1990; // Komfort passend zum Jahr 1999 (sonst drückt das alte Baujahr die Nachfrage)
+// Preise wie im Spiel jährlich mitgeführt (seatingGame.ts carryPrices): Der Richtpreis (1975-Basis) hängt seit den
+// Spieltagspreisen je Startjahr vom Jahr ab – Preise von 1975 wären 1999 zweieinhalbmal zu teuer.
+{
+  const st = me.stadium.seating!;
+  for (const k of Object.keys(st.prices) as (keyof typeof st.prices)[]) st.prices[k] = refPrice(me, k as any, 1999);
+  if (st.tickets) st.tickets.stand = undefined;
+}
 let maxEuro = 0, maxLiga = 0;
 for (let s = 1; s <= 20; s++) {
   maxEuro = Math.max(maxEuro, new MatchSim(me, other, g.players, { year: 1999, date: '1999-09-15', seed: s, competition: 'Europapokal' }).attendance);

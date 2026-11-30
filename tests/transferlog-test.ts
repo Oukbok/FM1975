@@ -13,6 +13,7 @@ import {
 import { DEFAULT_FILTER, filterRows, rowsOf, sortRows, topTransfers, transferOfWindow } from '../src/game/transferLogView';
 import { defaultCriteria, loadSavedSearches, matches, runSearch, searchPool, wouldJoin } from '../src/game/playerSearch';
 import { scoutRange } from '../src/engine/scouting';
+import { shownPlayer } from '../src/game/knowledge';
 import { POSITION_GROUPS } from '../src/types';
 import type { Game } from '../src/game/state';
 
@@ -123,11 +124,12 @@ expect(def.length > 0 && def.every((p) => [p.naturalPosition, ...p.secondaryPosi
 const left = runSearch(s, { ...defaultCriteria(), pos: 'DEF', sides: ['L'], bestOnly: true }, 9999);
 expect(left.length > 0 && left.every((p) => p.naturalPosition === 'LV'), 'Suche Seite links (Abwehr)');
 const young = runSearch(s, { ...defaultCriteria(), ageMax: 21, ovMin: 60 }, 9999);
-expect(young.every((p) => p.age <= 21 && p.overall >= 60), 'Alter/Stärke');
+// Gefiltert wird nach der Schätzung des Stabs (playerSearch.ts `runSearch` → `shownPlayer`), nicht nach wahren Werten.
+expect(young.every((p) => { const v = shownPlayer(s, p); return v.age <= 21 && v.overall >= 60; }), 'Alter/Stärke');
 const pot = runSearch(s, { ...defaultCriteria(), potMin: 4 }, 9999);
-expect(pot.every((p) => scoutRange(p)[1] >= 4), 'Potenzial (Scout-Spanne)');
+expect(pot.every((p) => scoutRange(shownPlayer(s, p))[1] >= 4), 'Potenzial (Scout-Spanne)');
 const att = runSearch(s, { ...defaultCriteria(), attrs: [{ k: 'heading', min: 75 }, { k: 'speed', min: 60 }] }, 9999);
-expect(att.every((p) => p.attributes.heading >= 75 && p.attributes.speed >= 60), 'Fähigkeiten');
+expect(att.every((p) => { const v = shownPlayer(s, p); return v.attributes.heading >= 75 && v.attributes.speed >= 60; }), 'Fähigkeiten');
 const someone = pool[7];
 const byName = runSearch(s, { ...defaultCriteria(), name: someone.lastName.toUpperCase() }, 9999);
 expect(byName.some((p) => p.id === someone.id), 'Namenssuche (Groß/Klein)');
