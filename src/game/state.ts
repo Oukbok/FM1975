@@ -59,6 +59,8 @@ export interface Game {
   historyMode?: import('./historicSteer').HistoryMode;
   /** Entwicklung der Ligen: Ligaruf je Land frei oder historisch gelenkt (game/leagueRepGame.ts); fehlt = bisheriges Landesniveau. */
   leagueRepMode?: import('../engine/leagueRep').LeagueRepMode;
+  /** Realismus beim Spielstart (game/realism.ts: historic/standard/free) – gemeinsame Schnittstelle für alle Lenkungen; fehlt = aus historyMode/leagueRepMode abgeleitet (`realismOf`). */
+  realism?: import('./realism').Realism;
   injuriesEnabled: boolean;
   messages: InboxMessage[];
   /** Wochen-Trainingsplan des Manager-Vereins (7 Tage × 3 Slots). */

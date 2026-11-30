@@ -29,19 +29,10 @@ for (const r of runs) {
   page.on('pageerror', (e) => errors.push(`${r.tag}: ${e.message}`));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (x) => x.abort());
   await page.goto(url);
-  const keep = ['4a_liga', '4_verein', '6_willkommen'];
+  const keep = ['4_land', '5_verein', '7_anpfiff'];
   await startNewGame(page, {
     year: r.year, league: r.league, clubIndex: r.clubIndex, career: r.career,
     shots: async (n) => {
-      if (r.career && n === '4_verein') {
-        // Land wechseln (England) und zurück: Angebote werden neu erzeugt.
-        await page.click('.ng-countries [data-cc="eng"]').catch(() => {});
-        await page.waitForTimeout(300);
-        await page.screenshot({ path: `${out}/${r.tag}_4_verein_england.png` });
-        await page.click('.ng-countries [data-cc="ger"]').catch(() => {});
-        await page.click('.ng-offer >> nth=1');
-        await page.waitForTimeout(300);
-      }
       if (keep.includes(n)) await page.screenshot({ path: `${out}/${r.tag}_${n}.png` });
     },
   });

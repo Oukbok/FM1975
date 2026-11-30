@@ -52,7 +52,7 @@ export function StepWelcome({ d, game }: { d: NewGameDraft; game: Game | null })
   const face = managerFace(d.avatarSeed, fullName(d)) as unknown as Player;
   return (
     <div className="ng-cols ng-cols-welcome">
-      <section className="ng-card ng-welcome-hero ng-clubband" style={clubBandVars(club.colors.primary, club.colors.secondary)}>
+      <section className="ng-panel ng-welcome-hero ng-clubband" style={clubBandVars(club.colors.primary, club.colors.secondary)}>
         <div className="ng-welcome-mgr">
           <PlayerAvatar player={{ ...face, age: ageAtStart(d) }} size={64} staff year={d.startYear} />
           <span><b>{fullName(d)}</b><small>{ageAtStart(d)} Jahre · {d.nationality}</small></span>
@@ -62,7 +62,7 @@ export function StepWelcome({ d, game }: { d: NewGameDraft; game: Game | null })
         <div className="ng-welcome-sub">{div} · Saison {seasonLabelOf(d.startYear)} · {club.stadium?.name ?? ''}</div>
       </section>
 
-      <section className="ng-card">
+      <section className="ng-panel">
         <h3 className="ng-h">Spielerkader</h3>
         <div className="ng-kpis">
           <div className="ng-kpi"><b>{squad.length}</b><span>Spieler</span></div>
@@ -93,7 +93,7 @@ export function StepWelcome({ d, game }: { d: NewGameDraft; game: Game | null })
         <div className="ng-kv ng-push"><span>Realistischer Platz nach Stärke</span><b>{realRank}. von {size}</b></div>
       </section>
 
-      <section className="ng-card">
+      <section className="ng-panel">
         <h3 className="ng-h">Erste Eindrücke</h3>
         <Status title="Mediendruck" value={env.mediaPressure} text={press} invert />
         <Status title="Vertrauen des Vorstands" value={club.boardConfidence ?? 60} text={board} />

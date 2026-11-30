@@ -15,7 +15,12 @@
 //      dorthin (in den ersten Jahren anteilig weniger, solange die Wertung noch keine
 //      fünf Saisons hat), dazu 2 % zurück zur eigenen Grundgröße beim Start und ein
 //      kleiner Zufall (Wirtschaft, Generationen).
-//   2. Nur Historisch: Danach wird ein Teil der Abweichung zur historischen Zielkurve
+//   2. Lebendige Geschichte (Standard, `standard`): kleine Auf-/Abwertung am Saisonende – STD_PULL = 10 %
+//      der Abweichung zur Zielkurve, höchstens STD_MAX_STEP = 2 Ruf-Punkte je Saison. Dazu beim Start
+//      SURPRISE_COUNT = 3 Überraschungsländer (`WorldCountry.repSurprise`): ihre Zielkurve liegt 8–14 Punkte
+//      höher (zwei Aufsteiger aus dem Mittelfeld) bzw. tiefer (ein Absteiger aus der Spitze) – sie entwickeln
+//      sich über die Jahre stärker/schwächer als in der Geschichte. Auswahl je Spiel über eine Saat.
+//   3. Nur Historisch: Danach wird ein Teil der Abweichung zur historischen Zielkurve
 //      (data/leagueReputation.ts) abgebaut – HIST_PULL = 30 % (mindestens ein Viertel:
 //      20 Punkte über der Kurve → mindestens −5, netto nach Schritt 1), symmetrisch auch nach oben.
 // Das Heimatland (volle Kader) wird nie verändert: Es zählt nur für die Reihung, seine
@@ -25,7 +30,7 @@ import { repTargetAt } from '../data/leagueReputation';
 import { historicFade } from '../data/historicStrength';
 import { coefSum, legacyCountryLevel, REP_LEVEL_K, type WorldCountry, type WorldState } from './world';
 
-export type LeagueRepMode = 'free' | 'historic';
+export type LeagueRepMode = 'free' | 'standard' | 'historic';
 
 /** Anteil des Wegs zum „verdienten“ Ruf je Saison (bei voller Fünfjahreswertung). */
 export const FREE_PULL = 0.2;
@@ -37,6 +42,14 @@ export const REP_NOISE = 1;
 export const HIST_PULL = 0.3;
 /** Historisch: so viel der Abweichung wird je Saison mindestens abgebaut – netto, nach dem freien Schritt. */
 export const MIN_SHARE = 0.25;
+
+/** Lebendige Geschichte: Anteil der Abweichung zur (verschobenen) Zielkurve je Saison. */
+export const STD_PULL = 0.1;
+/** Lebendige Geschichte: höchstens so viel Auf-/Abwertung je Saison durch die Lenkung (Ruf-Punkte). */
+export const STD_MAX_STEP = 2;
+/** Lebendige Geschichte: Zahl der Überraschungsländer und Spanne ihrer Kurvenverschiebung. */
+export const SURPRISE_COUNT = 3;
+export const SURPRISE_SHIFT: [number, number] = [8, 14];
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 function hash(s: string): number {
@@ -66,9 +79,38 @@ export function initCountryRep(c: WorldCountry, year: number): void {
   c.repHist = [];
 }
 
-/** Alle aktiven Länder mit Ligaruf versehen (Spielstart). */
-export function initLeagueRep(w: WorldState, year: number): void {
+/** Alle aktiven Länder mit Ligaruf versehen (Spielstart); „Lebendige Geschichte“ wählt dazu die Überraschungsländer. */
+export function initLeagueRep(w: WorldState, year: number, mode?: LeagueRepMode, salt = ''): void {
   for (const c of Object.values(w.countries)) if (c.active) initCountryRep(c, year);
+  if (mode === 'standard') pickSurprises(w, year, salt);
+}
+
+/**
+ * Überraschungsländer (nur „Lebendige Geschichte“): zwei Aufsteiger aus dem Mittelfeld (Rang 6–24 der
+ * historischen Kurve im Startjahr) und ein Absteiger aus der Spitze (Rang 2–9). Feste Saat je Spiel.
+ */
+export function pickSurprises(w: WorldState, year: number, salt: string): string[] {
+  const rows = Object.values(w.countries).filter((c) => c.active && !c.ovs)
+    .map((c) => ({ c, t: repTargetAt(c.name, year) }))
+    .sort((a, b) => b.t - a.t || a.c.name.localeCompare(b.c.name));
+  if (rows.some((x) => x.c.repSurprise != null)) return rows.filter((x) => x.c.repSurprise).map((x) => x.c.name);
+  const r = rng(hash(`surprise|${year}|${salt}`));
+  const draw = (lo: number, hi: number, taken: Set<string>) => {
+    const pool = rows.slice(lo, hi).filter((x) => !taken.has(x.c.name));
+    return pool.length ? pool[Math.floor(r() * pool.length)].c : null;
+  };
+  const taken = new Set<string>();
+  const out: string[] = [];
+  for (let i = 0; i < SURPRISE_COUNT; i++) {
+    const down = i === SURPRISE_COUNT - 1;
+    const c = down ? draw(1, 9, taken) : draw(5, 24, taken);
+    if (!c) continue;
+    taken.add(c.name);
+    const shift = SURPRISE_SHIFT[0] + r() * (SURPRISE_SHIFT[1] - SURPRISE_SHIFT[0]);
+    c.repSurprise = Math.round((down ? -shift : shift) * 10) / 10;
+    out.push(c.name);
+  }
+  return out;
 }
 
 /** Verdienter Ruf je Land aus der Fünfjahreswertung (Rang k → k-höchster historischer Ruf des Jahres). */
@@ -96,7 +138,12 @@ export function seasonLeagueRep(w: WorldState, year: number, mode: LeagueRepMode
     const full = Math.min(5, c.coef.length) / 5;
     let v = c.rep + FREE_PULL * full * ((earned[c.name] ?? c.rep) - c.rep)
       + STRUCT_PULL * ((c.repStart ?? c.rep) - c.rep) + gauss(r) * REP_NOISE;
-    if (mode === 'historic') {
+    if (mode === 'standard') {
+      // Kleine Auf-/Abwertung Richtung Kurve (Überraschungsländer: verschobene Kurve), höchstens ±STD_MAX_STEP.
+      const fade = historicFade(year);
+      const target = clamp(repTargetAt(c.name, year) + (c.repSurprise ?? 0), 0, 100);
+      v += clamp((target - v) * STD_PULL * fade, -STD_MAX_STEP, STD_MAX_STEP);
+    } else if (mode === 'historic') {
       // Nach den echten Daten (2025) läuft die Lenkung aus (Halbwertszeit 25 Jahre, historicFade) –
       // sonst bliebe die Rangordnung von 2025 bis 2075 eingefroren.
       const fade = historicFade(year);

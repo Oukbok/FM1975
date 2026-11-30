@@ -26,32 +26,34 @@ await page.goto(url);
 const shot = async (n) => { await page.waitForTimeout(400); await page.screenshot({ path: `${out}/${W}x${H}_${n}.png` }); };
 const next = () => page.click('.ng-foot button:has-text("Weiter")');
 
+await page.evaluate(() => { window.__FM_NEWGAME_SPEED__ = 300; });
 await page.click('text=Neues Spiel');
 await page.waitForSelector('.ng-root');
 await page.fill('.ng-field input[placeholder*="Max"]', 'Welt');
 await page.fill('.ng-field input[placeholder*="Mustermann"]', 'Tester');
 await next();
-await page.waitForSelector('.ng-modes');
-await page.locator('.ng-speed input[type=range]').fill('300');
+await page.waitForSelector('.ng-rcards');
 await next();
-// Spielwelt: Standard 1975 zeigen, dann Datensatz + Startjahr 1985.
-await page.waitForSelector('.ng-ctable');
-await shot('1_spielwelt_1975');
-await page.click('.ng-year-stops button:has-text("1985")');
-await shot('2_spielwelt_1985');
+// Epoche: Standard 1975 zeigen, dann 1985.
+await page.waitForSelector('.ng-epoch');
+await shot('1_epoche_1975');
+await page.click('.ng-stops button:has-text("1985")');
+await shot('2_epoche_1985');
 await next();
-// Verein: England wählen
-await page.waitForSelector('.ng-countries');
-await shot('3_verein_deutschland_1985');
-await page.click('.ng-countries [data-cc="eng"]');
+// Land: England wählen
+await page.waitForSelector('.ng-clist');
+await shot('3_land_deutschland_1985');
+await page.click('.ng-clist [data-cc="eng"]');
+await shot('3b_land_england');
+await next();
+await page.waitForSelector('.ng-clubstep');
 await page.click('.ng-league >> nth=0');
 await page.click('.ng-club >> nth=4');
 await shot('4_verein_england');
 await next();
-await page.waitForSelector('.lp-levels', { timeout: 20000 });
-await shot('5_ligensystem');
+await page.waitForSelector('.ng-options');
 await next();
-await page.waitForSelector('.ng-welcome-hero', { timeout: 20000 });
+await page.waitForSelector('.ng-welcome-hero', { timeout: 30000 });
 await shot('6_willkommen');
 await page.click('.ng-foot button:has-text("Karriere starten")');
 await closeBriefing(page);

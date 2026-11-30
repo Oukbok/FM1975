@@ -937,18 +937,19 @@ Kategorien: transfer, injury, match, board, contract, training, media, general.
     keywords: ['speichern', 'laden', 'save', 'load', 'slot', 'startbildschirm', 'menü', 'einstellungen', 'manager', 'neues spiel', 'vereinswahl', 'liga wählen'],
     body: `## Startbildschirm
 Beim Start erscheint ein Menü mit:
-- **Neues Spiel** – Assistent in sechs Schritten: Manager, Spielmodus, Spielwelt, Verein, Ligensystem, Willkommen.
+- **Neues Spiel** – Spielstart in sieben Schritten: Charakter, Realismus, Epoche (Startjahr mit Regeln der Zeit), Land, Verein (mit Karrieremodus und optional Nationalteam), Feinschliff, Anpfiff. Das Spieltempo (800 ms je Tag) stellst du im Spiel unter Einstellungen ein.
 - **Spiel laden** – vorhandene Speicherstände mit Vorschau (Verein, Manager, Datum).
 - **Einstellungen** – Geschwindigkeit, Autosave, Anzeige u.a.
 - **Spiel verlassen** – schließt/entkoppelt die laufende Partie.
 
-## Neues Spiel in sechs Schritten
-1. **Manager:** Vor- und Nachname, Geburtsdatum (Alter am 1. Juli 1975), Nationalität (optional eine zweite), ein Gesicht aus dem Gesichtsgenerator („Anderes Gesicht“), Spielstil, Werdegang und Schwierigkeit. **Lieblingsverein** und **„Niemals trainieren würde ich“** sind Profilangaben; der „Niemals“-Verein taucht im Karrieremodus nicht unter den Angeboten auf.
-2. **Spielmodus:** **Teammanager** – du wählst deinen Verein frei. **Karriere** – als unbekannter Trainer bekommst du drei Angebote schwächerer Vereine und nimmst eins an: ein Verein aus dem unteren Drittel der 1. Liga und zwei Zweitligisten aus der oberen Hälfte – solange die 2. Liga zweigleisig ist (bis 1980), je einer aus Nord und Süd. Hat dein Heimatland im Startjahr keine wählbare 2. Liga, kommen alle drei Angebote von Klubs der 1. Liga aus dem unteren Drittel. Änderst du Startjahr, Land oder Datensatz, entstehen die Angebote neu – das Land (dein Heimatland) wählst du direkt im Schritt **Verein** links neben den Angeboten, danach stehen sofort drei neue Angebote bereit. Dazu Verletzungen, Saison-Briefing, Auftakt-Animation und Spieltempo.
-3. **Spielwelt:** Startjahr, Datensatz, alle Länder, deren Ligen mitlaufen, und die Optionen **Historische Entwicklung der Vereine** (Frei/Historisch/Streng historisch) und **der Ligen** (Frei/Historisch, siehe Artikel „Historische Entwicklung der Vereine und Ligen“). Deine Liga wird Minute für Minute gerechnet, die übrigen deutschen Ligen, die DDR und alle Auslandsligen Spieltag für Spieltag. Rechenzeit kostet fast nur deine eigene Liga.
-4. **Verein:** zweistufig – links das Land, dann **Schritt 1: Liga wählen** (jede Liga mit Ebene, Favorit und Zahl der Vereine; in Deutschland je nach Epoche auch die Oberliga Nordost 1991/92–1993/94, die Regionalligen ab 1994 und die 3. Liga ab 2008 – wählst du dort einen Verein, bekommen beim Start alle Vereine dieser Liga volle Kader auf dem Niveau der Ebene: schwächere Spieler, Stadien für einige tausend Zuschauer, wenig Geld; die Liga hat Spielplan, Tabelle, Auf- und Abstieg wie jede Spielerliga, 1. und 2. Liga laufen simuliert. Nur die Amateurligen stehen ausgegraut dabei: der Pool ohne Spielbetrieb), danach **Schritt 2: Verein** dieser Liga, sortierbar nach Stärke, Name oder Region („‹ Ligen“ führt zurück); rechts die große Vorschau mit Wappen, Trikots, Stadion, Ansehen, Finanzkraft, geschätzter Kaderstärke, Ziel des Vorstands und Rivalen. Kaderstärke und Ziel sind **Einschätzungen** – die echten Kader entstehen beim Start.
-5. **Ligensystem:** die Pyramide der Saison 1975/76 (Deutschland, DDR, Ausland) – siehe Artikel „Übersicht Ligensystem“.
-6. **Willkommen:** Die Spielwelt wird schon erzeugt; du siehst Kader, Stärke der ersten Elf, den besten Spieler, Mediendruck, Vertrauen des Vorstands und Stimmung der Fans. „Karriere starten“ übernimmt genau diese Welt, danach folgt das Saison-Briefing.
+## Neues Spiel in sieben Schritten
+1. **Charakter:** Vor- und Nachname, Geburtsdatum (Alter am 1. Juli des Startjahres), Herkunft (Nationalität, optional eine zweite), **Aussehen** (Gesicht würfeln, mit Pfeilen zu früheren Gesichtern zurück – ein Charakter-Editor folgt), **Werdegang** mit deinem Ruf zu Beginn (Trainer-Legende +8, Ex-Profi +3, Taktik-Fuchs ±0, Newcomer −5) und deine Spielidee. **Herzensverein** und **„Niemals trainieren würde ich“** sind Profilangaben; den „Niemals“-Verein bietet dir im Karrieremodus keiner an.
+2. **Realismus:** Historisch, **Lebendige Geschichte** (Standard) oder Frei – und ob nur die Ligen oder Ligen und Vereine der Geschichte folgen (Artikel „Realismus: Historisch, Lebendige Geschichte, Frei“).
+3. **Epoche:** das Startjahr (1975–2027) mit Bild und Text der Epoche, den Regeln der Saison im Heimatland (Punkte je Sieg, Auswechslungen, Ausländerregel, Vertragsende mit/ohne Ablöse, Rückpassregel, Währung, geteiltes Deutschland) und „Was dich erwartet“ aus der Chronik.
+4. **Land:** alle spielbaren Länder des Startjahres nach Ligaruf; rechts das gewählte Land mit Ligaruf, Ligensystem, Währung und Regeln (bei mehreren Datensätzen auch die Wahl des Datensatzes). Eine Simulationstiefe gibt es nicht: Alle Länder spielen Spieltag für Spieltag, deine Liga Minute für Minute – das kostet auch auf schwachen Rechnern nur Millisekunden je Tag.
+5. **Verein:** oben **Verein wählen** (du suchst ihn selbst aus) oder **Karriere von unten** (drei Angebote schwächerer Vereine: einer aus dem unteren Drittel der 1. Liga und zwei Zweitligisten aus der oberen Hälfte – bis 1980 je einer aus Nord und Süd; ohne wählbare 2. Liga drei Erstligisten), daneben der Schalter **Zusätzlich Nationaltrainer**. Darunter Liga (in Deutschland je nach Epoche auch Oberliga Nordost, Regionalligen und 3. Liga, im Ausland bei den stärksten Ländern die 3. und 4. Ebene – dort bekommen beim Start alle Vereine der Liga volle Kader), Vereine der Liga (sortierbar nach Stärke, Name, Region) und die große Vorschau mit Wappen, Trikots, Stadion, Ansehen, Finanzkraft, geschätzter Kaderstärke, Ziel des Vorstands und Rivalen. Kaderstärke und Ziel sind **Einschätzungen** – die echten Kader entstehen beim Start. Mit Nationaltrainer folgt der Schritt **Nationalteam**.
+6. **Feinschliff:** Schwierigkeit, Starspieler, Verletzungen, Privatleben, Saison-Briefing und Auftakt-Animation. Das **Spieltempo** ist nicht wählbar – jedes Spiel beginnt mit 800 ms je Tag, ändern kannst du es im Spiel unter Einstellungen.
+7. **Anpfiff:** Die Spielwelt wird schon erzeugt; du siehst Kader, Stärke der ersten Elf, den besten Spieler, Mediendruck, Vertrauen des Vorstands und Stimmung der Fans. „Karriere starten“ übernimmt genau diese Welt, danach folgt das Saison-Briefing.
 
 Über die Schrittleiste oben springst du jederzeit zu einem früheren Schritt zurück. Das **Punktesystem ist historisch automatisch** (2 Punkte bis 1994/95, ab 1995/96 automatisch 3 Punkte) und nicht wählbar.
 
@@ -1006,7 +1007,7 @@ Die Zahlen folgen denselben Regeln wie der Saisonwechsel – was hier steht, pas
     title: 'Startjahr, Länder & Weltdaten',
     keywords: ['startjahr', 'start', 'jahr', 'länder', 'land', 'heimatland', 'england', 'italien', 'spanien', 'weltdaten', 'editor', 'simulation', 'spiel für spiel', 'hintergrund', 'echte vereine', 'untere liga', '3. liga', '4. liga', 'ausland'],
     body: `## Startjahr, Länder & Weltdaten
-Im Assistenten „Neues Spiel“ wählst du unter **Spielwelt** das **Startjahr** (1975 bis 2027, Standard 1975). Die Welt entsteht dann so, wie sie in dieser Saison war:
+Im Assistenten „Neues Spiel“ wählst du im Schritt **Epoche** das **Startjahr** (1975 bis 2027, Standard 1975) – dort stehen auch die wichtigsten Regeln der Saison (Punkte, Auswechslungen, Ausländerregel, Bosman, Rückpassregel, Währung, DDR) und was in den Jahren danach kommt. Das Heimatland wählst du im Schritt danach. Die Welt entsteht dann so, wie sie in dieser Saison war:
 - **Nach 2025/26:** Die echten Daten reichen bis zur Saison 2025/26. Für 2026/27 und 2027/28 schreibt das Spiel die Ligen fort: Tabelle aus der Stärke der letzten zehn Jahre mit etwas Zufall, Auf- und Abstieg und Europapokal-Plätze in der Zahl der letzten echten Saison.
 - **Ligen:** Zusammensetzung der 1. und 2. Liga aus den Weltdaten (echte Vereine mit verfremdeten Namen: Stadt, bei mehreren Vereinen einer Stadt plus Farbe). Fehlt eine Saison, nimmt das Spiel die nächstgelegene bzw. die Vereine von 1975.
 - **Struktur und Regeln der Epoche:** in Deutschland die Ligareformen bis zum Startjahr (eingleisige 2. Liga, Regionalligen, 3. Liga), die DDR bis 1990/91, Punkteregel des Landes, Währung, Europapokal-Format und die echten Europapokal-Teilnehmer der Saison.
@@ -2042,8 +2043,9 @@ Im Sim-Lauf (\`node scripts/sim.mjs\`) übernimmt der Autopilot zum Saisonwechse
 Jedes Land im Europa-Hintergrund hat einen **Ligaruf** von 0 bis 100 – 100 ist die beste Liga Europas, um 80 liegen die übrigen großen Ligen, um 60 solide Mittelklasse, um 40 kleine Ligen. Der Ruf bestimmt das **Landesniveau**: **4 Punkte Ruf = 1 Punkt Stärke** für die Vereine des Landes (20 Punkte also 5 Stärkepunkte). Die Vereine wachsen über zwei, drei Jahre an das neue Niveau heran. Damit wirkt der Ruf auf alles Weitere: Europapokal-Ergebnisse, **Fünfjahreswertung** und die Zahl der **Startplätze** im Europapokal.
 
 ### Beim Spielstart wählen
-Im Schritt **Spielwelt** wählst du unter **Historische Entwicklung der Ligen** (getrennt von der Frage für die Vereine, Artikel „Historische Entwicklung der Vereine und Ligen“):
-- **Historisch** (Standard): Die Ligen folgen grob der echten Geschichte – Westdeutschland, England und die Niederlande in den 70ern, Italien in den 90ern, Spanien und England in den 2000ern und 2010ern. Erfolge zählen trotzdem, aber nur auf Zeit: Liegt ein Land am Saisonende **über** seinem historischen Ruf, wird **mindestens ein Viertel** des Vorsprungs abgezogen – auch wenn seine Vereine gerade alles gewinnen. Beispiel: Gewinnt ein portugiesischer Verein fünfmal in Folge die Landesmeister-Runde und steht Portugal dadurch 20 Punkte über dem historischen Wert, verliert es am Saisonende mindestens 5 Punkte. Liegt ein Land **darunter**, holt es genauso auf. Nach 2025 gibt es keine echte Geschichte mehr: Die Lenkung läuft dann langsam aus (2050 nur noch halb so stark, 2075 ein Viertel), die Zukunft entscheiden die Ergebnisse.
+Im Schritt **Realismus** wählst du einen von drei Graden (Artikel „Realismus: Historisch, Lebendige Geschichte, Frei“):
+- **Historisch:** Die Ligen folgen grob der echten Geschichte – Westdeutschland, England und die Niederlande in den 70ern, Italien in den 90ern, Spanien und England in den 2000ern und 2010ern. Erfolge zählen trotzdem, aber nur auf Zeit: Liegt ein Land am Saisonende **über** seinem historischen Ruf, wird **mindestens ein Viertel** des Vorsprungs abgezogen – auch wenn seine Vereine gerade alles gewinnen. Beispiel: Gewinnt ein portugiesischer Verein fünfmal in Folge die Landesmeister-Runde und steht Portugal dadurch 20 Punkte über dem historischen Wert, verliert es am Saisonende mindestens 5 Punkte. Liegt ein Land **darunter**, holt es genauso auf. Nach 2025 gibt es keine echte Geschichte mehr: Die Lenkung läuft dann langsam aus (2050 nur noch halb so stark, 2075 ein Viertel), die Zukunft entscheiden die Ergebnisse.
+- **Lebendige Geschichte** (Standard): Die Ergebnisse zählen wie bei Frei, dazu gibt es am Saisonende nur eine **kleine Auf- oder Abwertung** Richtung echtem Ruf – ein Zehntel der Abweichung, **höchstens 2 Punkte** je Saison. Dazu wählt das Spiel beim Start **drei Überraschungsländer**: zwei aus dem Mittelfeld, deren Zielkurve 8 bis 14 Punkte höher liegt, und eines aus der Spitze, dessen Kurve ebenso viel tiefer liegt. Sie entwickeln sich über die Jahre stärker bzw. schwächer als in Wirklichkeit. Welche es sind, verrät das Spiel nicht – du merkst es an der Fünfjahreswertung.
 - **Frei:** Kein Eingriff von außen. Der Ruf entsteht nur aus den Ergebnissen: Die Länder werden nach der Fünfjahreswertung gereiht, der Erste verdient den höchsten Ruf, den es in diesem Jahr gab, der Zweite den zweithöchsten usw.; der Ruf geht jede Saison ein Stück dorthin. Wer im Europapokal stark ist, wird stärker, bekommt mehr Startplätze und kann sich oben festsetzen – 2027 können ganz andere Länder zu den Top 5 gehören als in Wirklichkeit.
 
 Die Wahl steht nach dem Start fest. Spielstände aus älteren Versionen laufen ohne Ligaruf weiter: Dort verschiebt sich das Landesniveau wie bisher fest nach den Jahrzehnten.
@@ -2060,27 +2062,28 @@ Die historische Kurve ist aus der Fünfjahreswertung je Jahrzehnt abgeleitet (z.
   {
     id: 'ai-history-mode',
     category: 'ai',
-    title: 'Historische Entwicklung der Vereine und Ligen (frei oder historisch)',
-    keywords: ['historisch', 'historische entwicklung', 'streng historisch', 'frei', 'geschichte', 'zufällig', 'großklubs', 'bayern', 'münchen', 'madrid', 'manchester', 'option', 'spielstart', 'entwicklung der anderen vereine', 'entwicklung der ligen'],
-    body: `## Historische Entwicklung der Vereine und Ligen
-Beim Spielstart beantwortest du im Schritt **Spielwelt** zwei Fragen: **Historische Entwicklung der Vereine** (Frei, Historisch, Streng historisch) und **Historische Entwicklung der Ligen** (Frei, Historisch). Sie legen fest, wie sich die anderen Vereine und die Ligen im Hintergrund über die Jahrzehnte entwickeln, und stehen danach fest. Die Tabelle zeigt die Stufen der Vereine; für die Ligen gilt Streng historisch wie Historisch.
+    title: 'Realismus: Historisch, Lebendige Geschichte, Frei',
+    keywords: ['realismus', 'historisch', 'lebendige geschichte', 'standard', 'frei', 'historische entwicklung', 'überraschungsländer', 'geschichte', 'zufällig', 'großklubs', 'option', 'spielstart', 'entwicklung der anderen vereine', 'entwicklung der ligen', 'nur ligen', 'ligen und vereine'],
+    body: `## Realismus: Historisch, Lebendige Geschichte, Frei
+Beim Spielstart wählst du im Schritt **Realismus** einen von drei Graden und darunter, **was der Geschichte folgt**: nur die Ligen oder Ligen und Vereine. Beides legt fest, wie sich die Welt im Hintergrund über die Jahrzehnte entwickelt, und steht danach fest. Alle Länder starten in jedem Fall mit den echten Stärken des Startjahres.
 
-### Die drei Stufen
-| Stufe | Andere Vereine | Ligen (Ligaruf) |
+| Grad | Ligen (Ligaruf) | Vereine (mit „Ligen und Vereine“) |
 |---|---|---|
-| **Frei** | frei und zufällig | nur aus den Europapokal-Ergebnissen |
-| **Historisch** (Standard) | leicht zur Geschichte gezogen | folgen grob der Geschichte |
-| **Streng historisch** | deutlich zur Geschichte gezogen | folgen grob der Geschichte |
+| **Historisch** | deutliche Lenkung, mind. ein Viertel der Abweichung je Saison | deutlich zur Geschichte gezogen – die echten Großklubs landen meist oben |
+| **Lebendige Geschichte** (Standard) | kleine Auf-/Abwertung am Saisonende (höchstens 2 Punkte), drei Überraschungsländer | leicht zur Geschichte gezogen, Überraschungen bleiben häufig |
+| **Frei** | nur Europapokal-Ergebnisse | nur Erfolg, Geld und Glück |
 
-- **Frei:** Jeder Verein wächst mit Erfolg, Geld und Glück – auch Braunschweig kann eine Ära prägen, auch München Rot kann absteigen. Ligen steigen und fallen nur mit ihren Europapokal-Ergebnissen.
-- **Historisch:** Die historischen Großklubs haben einen spürbaren Vorteil, Überraschungen bleiben aber häufig. Die Ligen werden zur echten Geschichte gezogen (Italien in den 90ern, Spanien und England später).
-- **Streng historisch:** Die Vereine werden deutlich an der Geschichte ausgerichtet. Die echten Großklubs landen meist oben: Mönchengladbach und Hamburg Blau in den 70ern/80ern, München Rot dauerhaft und ab etwa 2012 erdrückend, Dortmund ab Mitte der 90er und in den 2010ern, Bremen und Kaiserslautern in ihren Phasen; im Ausland Liverpool Rot in den 70ern/80ern, Manchester ab 1990, Madrid Weiß und Barcelona, Paris ab 2011.
+- **Historisch:** Die Ligen folgen ihrem echten Ruf: Italien wird in den 90ern stark, England nach 2000. Mit „Ligen und Vereine“ landen die echten Großklubs meist oben: Mönchengladbach und Hamburg Blau in den 70ern/80ern, München Rot dauerhaft und ab etwa 2012 erdrückend, Dortmund ab Mitte der 90er; im Ausland Liverpool Rot in den 70ern/80ern, Manchester ab 1990, Madrid Weiß und Barcelona, Paris ab 2011.
+- **Lebendige Geschichte:** Der echte Verlauf mit Wendungen. Die Ligen werden nur sanft korrigiert, und drei Länder entwickeln sich anders als damals – zwei steigen auf, eines fällt zurück. Mit „Ligen und Vereine“ haben die historischen Großklubs Rückenwind, Überraschungen bleiben aber häufig.
+- **Frei:** Ab dem Anpfiff zählen nur Ergebnisse – auch Braunschweig kann eine Ära prägen, auch München Rot kann absteigen.
 
-**Nach 2025** endet die echte Geschichte: Die Lenkung läuft langsam aus – 2050 wirkt sie nur noch halb so stark, 2075 zu einem Viertel. Die Großklubs behalten, was sie bis dahin aufgebaut haben, müssen es aber selbst verteidigen; neue Mächte können entstehen.
+**Nur die Ligen:** Die Stärke der Länder folgt dem gewählten Grad, jeder Verein ist frei. Bei **Frei** gibt es diese Wahl nicht.
 
-Was mit den Ligen genau passiert, steht im Artikel „Ligaruf & Entwicklung der Ligen“. Die Lenkung der Vereine gibt es derzeit nur mit Heimatland Deutschland; in einem anderen Heimatland wirkt die Frage nur auf die Ligen.
+**Nach 2025** endet die echte Geschichte: Die Lenkung läuft langsam aus – 2050 wirkt sie nur noch halb so stark, 2075 zu einem Viertel.
 
-Alte Spielstände behalten ihre Einstellungen (ohne Angabe: Vereine frei, Landesniveau fest nach Jahrzehnten).
+Was mit den Ligen genau passiert, steht im Artikel „Ligaruf & Entwicklung der Ligen“. Die Lenkung der Vereine gibt es derzeit nur mit Heimatland Deutschland; in einem anderen Heimatland wirkt der Grad nur auf die Ligen. Auch die Investoren im Weltfußball richten sich nach dem Grad.
+
+Alte Spielstände behalten ihre Einstellungen (früher zwei Fragen „Entwicklung der Vereine/der Ligen“; ohne Angabe: Vereine frei, Landesniveau fest nach Jahrzehnten).
 
 ### Was bei den Vereinen gelenkt wird – und was nicht
 Jeder Verein mit echtem Vorbild hat eine **Zielkurve** über die Jahre (Titel, Europapokal, Umsatzranking ab 1996). Daran ausgerichtet werden nur die Mittel der KI-Vereine:

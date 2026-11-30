@@ -12,7 +12,7 @@ import { accessSlots, euroFormat } from '../src/data/euroFormats';
 import { LEAGUE_REP_CURVES, repTargetAt } from '../src/data/leagueReputation';
 import { WORLD_COUNTRIES } from '../src/data/world/countries';
 import { advanceWorldSeason, coefSum, countryLevel, euroParticipants, germanRank, initWorld, legacyCountryLevel, type WorldState } from '../src/engine/world';
-import { initLeagueRep, seasonLeagueRep, type LeagueRepMode } from '../src/engine/leagueRep';
+import { initLeagueRep, pickSurprises, seasonLeagueRep, STD_MAX_STEP, type LeagueRepMode } from '../src/engine/leagueRep';
 import { createNewGame } from '../src/game/newGame';
 import { composeHome } from '../src/game/worldCompose';
 
@@ -77,6 +77,24 @@ function probe(mode: LeagueRepMode, off: number): { before: number; after: numbe
   ok(`Portugal mit Dauererfolg: Historisch +20 → ${(a.after - a.before).toFixed(1)}, −20 → +${(b.after - b.before).toFixed(1)}; Frei +20 → ${(f.after - f.before).toFixed(1)}, −20 → +${(f2.after - f2.before).toFixed(1)}`);
 }
 
+// 3b) Lebendige Geschichte (Standard): Lenkung höchstens ±STD_MAX_STEP je Saison, Überraschungsländer ----
+{
+  for (const off of [20, -20, 5]) {
+    const st = probe('standard', off), fr = probe('free', off);
+    const steer = st.after - fr.after;
+    if (Math.abs(steer) > STD_MAX_STEP + 0.11) fail(`Standard: Lenkung ${steer.toFixed(2)} größer als ±${STD_MAX_STEP}`);
+    if (Math.sign(steer) !== -Math.sign(off) && Math.abs(steer) > 0.05) fail(`Standard: Lenkung ${steer.toFixed(2)} in die falsche Richtung (Abweichung ${off})`);
+  }
+  const mk = () => { const w = initWorld(allEuroClubs(), 1975); initLeagueRep(w, 1975); return w; };
+  const a = pickSurprises(mk(), 1975, 'x1'), b = pickSurprises(mk(), 1975, 'x1'), c = pickSurprises(mk(), 1975, 'x2');
+  if (a.length !== 3) fail(`Standard: ${a.length} Überraschungsländer statt 3`);
+  if (a.join() !== b.join()) fail('Standard: Überraschungsländer bei gleicher Saat verschieden');
+  const w = mk(); const names = pickSurprises(w, 1975, 'x3');
+  const shifts = names.map((n) => w.countries[n].repSurprise ?? 0);
+  if (shifts.filter((x) => x > 0).length !== 2 || shifts.filter((x) => x < 0).length !== 1) fail(`Standard: Verschiebungen ${shifts.join(', ')} – erwartet zwei auf, einer ab`);
+  ok(`Lebendige Geschichte: Lenkung ≤ ±${STD_MAX_STEP} je Saison; Überraschungen fest je Saat (${a.join(', ')} | andere Saat: ${c.join(', ')})`);
+}
+
 // 4) Spielstart + Hook ---------------------------------------------------------------------------
 {
   const base = {
@@ -125,7 +143,7 @@ interface Snap { y: number; rep: Record<string, number>; coef: [string, number][
 function run(mode: LeagueRepMode, seed: number): Snap[] {
   const euro: Record<string, EuroClub> = allEuroClubs();
   const w: WorldState = initWorld(euro, 1975);
-  initLeagueRep(w, 1975);
+  initLeagueRep(w, 1975, mode, `seed${seed}`);
   w.participants = euroParticipants(w, euro, 1975);
   const r = rng(seed);
   // Heimatland Deutschland: 18 feste Vereine wie die Bundesliga (Stärke 80 … 60, kleiner Zufall).
@@ -166,7 +184,7 @@ function run(mode: LeagueRepMode, seed: number): Snap[] {
 const top = (rec: Record<string, number>, n = 5) => Object.entries(rec).sort((a, b) => b[1] - a[1]).slice(0, n);
 const short = (k: string) => k.replace('Deutschland*', 'DE*').slice(0, 11);
 function report(mode: LeagueRepMode, snaps: Snap[]): { dev: number; hits: number } {
-  console.log(`\n=== ${mode === 'historic' ? 'HISTORISCH' : 'FREI'} (${SEASONS} Saisons) ===`);
+  console.log(`\n=== ${mode === 'historic' ? 'HISTORISCH' : mode === 'standard' ? 'LEBENDIGE GESCHICHTE' : 'FREI'} (${SEASONS} Saisons) ===`);
   let dev = 0, n = 0, hits = 0, checks = 0;
   for (const s of snaps) {
     // Abweichung der acht historisch stärksten Ligen im Jahr
@@ -184,8 +202,10 @@ function report(mode: LeagueRepMode, snaps: Snap[]): { dev: number; hits: number
   return { dev: d, hits: hits / Math.max(1, checks) };
 }
 
-const hist = run('historic', 1975), free = run('free', 1975);
-const h = report('historic', hist), f = report('free', free);
+const hist = run('historic', 1975), free = run('free', 1975), std = run('standard', 1975);
+const h = report('historic', hist), f = report('free', free), sd = report('standard', std);
+const stdSeeds = [11, 22, 33].map((x) => report('standard', run('standard', x)).dev);
+console.log(`Lebendige Geschichte mit weiteren Saaten: Ø Abweichung ${stdSeeds.map((x) => x.toFixed(1)).join(' / ')}`);
 const seeds = [11, 22, 33].map((sd) => report('free', run('free', sd)).dev);
 console.log(`Frei mit weiteren Saaten: Ø Abweichung ${seeds.map((x) => x.toFixed(1)).join(' / ')}`);
 
@@ -193,6 +213,8 @@ if (h.dev > 6) fail(`Historisch weicht im Schnitt ${h.dev.toFixed(1)} Punkte ab 
 if (h.hits < 0.7) fail(`Historisch: nur ${(h.hits * 100).toFixed(0)} % der Top 5 historisch`);
 if (f.dev <= h.dev) fail('Frei weicht nicht stärker ab als Historisch');
 ok(`Historisch nah an der Kurve (Ø ${h.dev.toFixed(1)}), Frei weicht ab (Ø ${f.dev.toFixed(1)})`);
+if (!(sd.dev > h.dev && sd.dev < f.dev)) fail(`Lebendige Geschichte (Ø ${sd.dev.toFixed(1)}) liegt nicht zwischen Historisch (${h.dev.toFixed(1)}) und Frei (${f.dev.toFixed(1)})`);
+ok(`Lebendige Geschichte liegt dazwischen (Ø ${sd.dev.toFixed(1)}, Top-5-Treffer ${(sd.hits * 100).toFixed(0)} %)`);
 
 // Wirkung: Ruf → Landesniveau → Vereinsstärke (Frei, letzte Saison: höchster gegen niedrigsten Ruf der Top 8)
 {

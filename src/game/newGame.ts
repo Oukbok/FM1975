@@ -279,6 +279,7 @@ export function createNewGame(opts: NewGameOptions): Game {
     manager: opts.manager, difficulty: opts.difficulty, injuriesEnabled: opts.injuriesEnabled,
     historyMode: isGer ? opts.historyMode ?? 'off' : 'off',
     ...(opts.leagueRepMode ? { leagueRepMode: opts.leagueRepMode } : {}),
+    ...(opts.realism ? { realism: opts.realism } : {}),
     messages: [...euroDrawMsgs, welcome],
     trainingPlan: createDefaultWeeklyPlan(),
     cup,
