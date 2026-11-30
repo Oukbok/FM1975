@@ -164,7 +164,9 @@ else {
 //    Starspieler, Vorschlagsliste aller Vereins-IDs, Startvereine ↔ Weltdaten in beide Richtungen.
 {
   const optText = (list, id) => page.locator(`datalist#${list} option[value="${id}"]`).first().textContent().catch(() => '');
+  // Startvereine: Spalte 0 = Verschieben, 1 = ID, 2 = Name; Weltdaten (nicht verschiebbar): 0 = ID, 1 = Name.
   const nameCell = (id) => page.locator(`.ed-content tr[data-rowid="${id}"] td`).nth(2).locator('input');
+  const worldName = (id) => page.locator(`.ed-content tr[data-rowid="${id}"] td`).nth(1).locator('input');
   await nav('clubs');
   await page.selectOption('[data-act="club-country"]', 'ger');
   await page.selectOption('[data-act="club-league"]', 'start:tier1');
@@ -184,9 +186,9 @@ else {
   await page.selectOption('[data-act="club-league"]', 'season:t1');
   await page.selectOption('[data-act="club-year"]', '2000');
   await page.waitForTimeout(200);
-  if (!(await nameCell('fra').count())) fail('Weltdaten 2000: Verein fra nicht in der 1. Liga');
+  if (!(await worldName('fra').count())) fail('Weltdaten 2000: Verein fra nicht in der 1. Liga');
   else {
-    await nameCell('fra').fill('Frankfurt Neuname');
+    await worldName('fra').fill('Frankfurt Neuname');
     await page.waitForTimeout(400);
     await page.selectOption('[data-act="club-league"]', 'start:tier1');
     await page.waitForTimeout(200);
@@ -198,7 +200,7 @@ else {
     await page.selectOption('[data-act="club-league"]', 'season:t1');
     await page.selectOption('[data-act="club-year"]', '2000');
     await page.waitForTimeout(200);
-    const w = await nameCell('fra').inputValue().catch(() => '');
+    const w = await worldName('fra').inputValue().catch(() => '');
     if (w !== 'Frankfurt Neuname') fail(`Weltdaten-Name nach Änderung am Startverein zurückgedreht: „${w}“`);
     await nav('legends');
     await rows().first().click();

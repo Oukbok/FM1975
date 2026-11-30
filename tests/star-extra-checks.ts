@@ -68,6 +68,11 @@ for (const st of STAR_STEPS) {
 }
 
 // --- 3) Echter Startverein ---------------------------------------------------------
+// Eingebaute Liste ohne feste Vereine (Wunsch Pascal 30.11.2026: nur im Editor optional).
+{
+  const fixed = BUILTIN_LEGENDS.filter((l) => l.club);
+  if (fixed.length) fail(`eingebaute Starspieler mit festem Verein: ${fixed.slice(0, 5).map((l) => l.id).join(', ')}`);
+}
 {
   const extra: LegendDef[] = [
     S('probe-esp', 'Probe', 'Spanier', '1960-03-01', 'ESP', 'OM', '', 'R', 'kuenstler', 3.5, 178),
