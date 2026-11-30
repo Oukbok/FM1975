@@ -13,7 +13,7 @@ const VISIBLE = 10;
 const PAD = { t: 34, b: 36 };
 const TICK_FS = 13;
 /** Mindestabstand der Balkenmitten, damit die Zahlen über beiden Balken nicht überlappen. */
-const TOP_GAP = 31;
+const TOP_GAP = 37;
 
 interface Hover { si: number; side: 'in' | 'out'; ci: number; x: number; y: number }
 
@@ -41,7 +41,9 @@ export function LedgerChart({ seasons, selected, onSelect }: { seasons: LedgerSe
     if (el) setBarH(Math.max(0, el.offsetHeight - el.clientHeight));
   });
   const ch = Math.max(120, h - barH);
-  const axis = moneyAxis(Math.max(1, ...seasons.map((s) => Math.max(s.totalIn, s.totalOut))), 4);
+  // Ohne Beträge (neues Spiel am 1. Juli) eine sinnvolle Achse statt „0,25 DM“-Schritten.
+  const top = Math.max(...seasons.map((s) => Math.max(s.totalIn, s.totalOut)), 0);
+  const axis = moneyAxis(top >= 10000 ? top : 1_000_000, 4);
   const tickLabels = axis.ticks.map(fmtAxisMoney);
   const AXIS_W = axisLabelWidth(tickLabels, TICK_FS);
   const viewW = Math.max(200, w - AXIS_W);

@@ -79,7 +79,7 @@ export function seasonEstimate(g: Game): { income: EstRow[]; expense: EstRow[] }
   const fixedIn = rows.filter((r) => r.value > 0).reduce((a, r) => a + r.value, 0);
   const matchday = Math.max(0, f.projectedIncome - fixedIn);
   return {
-    income: [{ label: `Heimspiele (${homes}): Karten, Catering, Spieltag`, value: matchday }, ...rows.filter((r) => r.value > 0)],
+    income: [{ label: `Heimspiele (${homes})`, value: matchday }, ...rows.filter((r) => r.value > 0)],
     expense: rows.filter((r) => r.value < 0).map((r) => ({ label: r.label, value: -r.value })),
   };
 }
