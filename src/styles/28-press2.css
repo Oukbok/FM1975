@@ -1,0 +1,141 @@
+/* =============================================================================
+   Presse (Zentrale › Presse) – Entwurf 01 „Klassisch · Fraktur-Kopf“ (Wunsch Pascal,
+   Mockup /mockups/presse/presse-01). Doppelseite auf images/dossier/newspaper.webp:
+   Kopf in Fraktur nur über der linken Seite (nie über den Falz bei 49,6 %), Text in
+   Libre Caslon Text, Zahlen/Etiketten in Archivo. Gedruckt nur in Schwarz: Linien
+   und Text in --print, Bilder in Graustufen mit Raster. Präfix .nz- (views/office/press/).
+   ============================================================================= */
+.nz-sheet {
+  --print-rgb: 14, 14, 14;
+  --print: rgb(var(--print-rgb));
+  --print-2: rgba(var(--print-rgb), 0.86);
+  --print-3: rgba(var(--print-rgb), 0.7);
+  --print-dot: rgba(var(--print-rgb), 0.55);
+  --np-mast: 'UnifrakturMaguntia', 'Libre Caslon Text', Georgia, serif;
+  --np-text: 'Libre Caslon Text', Georgia, 'Times New Roman', serif;
+  --np-sans: var(--font-ui);
+  /* Sterne schwarz: sicher gefüllt, geschätzt grau, leer nur Umriss */
+  --star-sure: var(--print); --star-est: rgba(var(--print-rgb), 0.28); --star-empty: transparent;
+  --star-line: var(--print); --star-empty-line: rgba(var(--print-rgb), 0.55);
+  position: relative; height: 100%; color: var(--print);
+  background: var(--np-paper, none) center / 100% 100% no-repeat;
+  font-family: var(--np-text);
+}
+/* Seiten in Prozent des Zeitungsbildes (1838×856): links und rechts des Falzes */
+.nz-page { position: absolute; top: 6.2%; bottom: 7.4%; min-height: 0; }
+.nz-l { left: 3.4%; width: 43.4%; display: flex; flex-direction: column; }
+.nz-r { left: 53%; width: 43.6%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 250px); gap: 0 16px; }
+
+/* Druck: alle Bilder schwarzweiß (Wappen, Gesichter, Fotos) */
+.nz-sheet img, .nz-sheet svg:not(.nz-keep) { filter: grayscale(1) contrast(1.08); }
+.nz-sheet .mk-stars svg { filter: none; }
+
+/* ---------------------------------------------------------------- Grundtypo */
+.nz-kick { font: 700 10.5px/1.15 var(--np-sans); letter-spacing: 1.4px; text-transform: uppercase; color: var(--print); margin-bottom: 4px; }
+.nz-tag { margin-left: 6px; font-style: italic; font-weight: 600; letter-spacing: 0.4px; text-transform: none; }
+.nz-sec {
+  font: 700 12px/1 var(--np-sans); letter-spacing: 2px; text-transform: uppercase; color: var(--print);
+  padding: 4px 0; border-top: 2.5px solid var(--print); border-bottom: 1px solid var(--print); margin-bottom: 6px;
+}
+.nz-t {
+  margin: 0; font-size: 13px; line-height: 1.42; color: var(--print-2); hyphens: auto; text-align: justify;
+  display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;
+}
+.nz-t + .nz-t { margin-top: 4px; }
+.nz-t b { color: var(--print); }
+.nz-small { font: 400 11.5px/1.35 var(--np-text); color: var(--print-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nz-muted { color: var(--print-3); }
+.nz-h1, .nz-h2, .nz-h3 { font-family: var(--np-text); font-weight: 700; color: var(--print); line-height: 1.08; margin: 0; cursor: pointer; }
+.nz-h1 { font-size: 33px; margin-bottom: 8px; }
+.nz-h2 { font-size: 24px; margin-bottom: 6px; }
+.nz-h3 { font-size: 17px; margin-bottom: 4px; }
+.nz-h1:hover, .nz-h3:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.nz-h1:focus-visible, .nz-h3:focus-visible { outline: 1px dotted var(--print); }
+.rumor { font-style: italic; }
+.nz-sheet .club-link, .nz-sheet .club-link span { color: inherit; }
+
+/* ---------------------------------------------------------------- Kopf (nur linke Seite) */
+.nz-mast { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; border-bottom: 3px double var(--print); padding-bottom: 6px; margin-bottom: 10px; flex: 0 0 auto; }
+.nz-mast-l { min-width: 0; }
+.nz-name { font-family: var(--np-mast); font-size: 64px; line-height: 0.9; color: var(--print); white-space: nowrap; }
+.nz-mast-l .nz-kick { margin: 6px 0 0; }
+.nz-mast-r { text-align: right; line-height: 1.5; margin: 0; flex: 0 0 auto; }
+
+/* ---------------------------------------------------------------- Linke Seite */
+.nz-lgrid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 0 18px; }
+.nz-c1, .nz-c2 { min-height: 0; overflow: hidden; }
+.nz-c2 { border-left: 1px solid var(--print); padding-left: 14px; display: flex; flex-direction: column; gap: 10px; }
+.nz-lead .nz-t { -webkit-line-clamp: 8; }
+.nz-figure { margin: 0 0 6px; }
+.nz-photo { position: relative; height: 200px; overflow: hidden; background: rgba(var(--print-rgb), 0.5); }
+.nz-figure.small .nz-photo { height: 130px; }
+.nz-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; mix-blend-mode: multiply; filter: grayscale(1) contrast(1.12) brightness(1.02); }
+/* feines Raster wie im Zeitungsdruck */
+.nz-photo::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply;
+  background: radial-gradient(rgba(var(--print-rgb), 0.22) 0.8px, transparent 1.2px) 0 0 / 3px 3px;
+}
+.nz-cap { font: italic 400 11.5px/1.3 var(--np-text); color: var(--print-2); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nz-leadface { float: left; margin: 2px 12px 4px 0; }
+.nz-empty { padding: 20px 0; font-size: 15px; color: var(--print-2); border-bottom: 1px solid var(--print); }
+.nz-more { margin-top: 10px; border-top: 1px solid var(--print); padding-top: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 16px; }
+.nz-more .nz-h3 { font-size: 15px; }
+.nz-brief { min-width: 0; }
+.nz-c2 .nz-brief + .nz-brief { border-top: 1px dotted var(--print-dot); padding-top: 8px; }
+.nz-brief-body { display: flow-root; }
+.nz-brief-img { float: left; margin: 2px 8px 0 0; }
+
+/* Ergebniszeilen (parts.tsx ResultLine) im Druck */
+.nz-sheet .np-res { grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); gap: 4px; padding: 0; font: 400 12.5px/1.75 var(--np-sans); border-bottom: 1px dotted var(--print-dot); }
+.nz-sheet .np-res-name { color: var(--print); }
+.nz-sheet .np-res-team { gap: 4px; }
+.nz-sheet .np-res-team.me .np-res-name { color: var(--print); font-weight: 800; }
+.nz-sheet .np-res-score { font: 800 12.5px/1.2 var(--np-sans); color: var(--print); }
+.nz-sheet .np-res-score small { font-size: 10px; font-weight: 400; color: var(--print-3); }
+.nz-sheet .np-res-date { font-weight: 400; color: var(--print-2); }
+.nz-sheet .np-res.clickable:hover .np-res-score b { color: var(--print); text-decoration: underline; }
+.nz-sheet .np-res .np-crest svg, .nz-sheet .np-res .np-crest img { width: 16px !important; height: auto !important; }
+
+/* ---------------------------------------------------------------- Rechte Seite */
+.nz-rmain { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px; }
+.nz-cols2 { column-count: 2; column-gap: 16px; column-rule: 1px solid var(--print); }
+.nz-cols2 .nz-t { -webkit-line-clamp: 12; }
+.nz-cup { break-inside: avoid; margin-top: 6px; }
+.nz-cup .nz-kick { margin-bottom: 2px; }
+.nz-tb { width: 100%; border-collapse: collapse; font: 400 12.5px/1.6 var(--np-sans); table-layout: fixed; }
+.nz-tb td { border-bottom: 1px dotted var(--print-dot); padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--print); }
+.nz-tb td.n { text-align: right; width: 28px; }
+.nz-tb td.r { text-align: right; width: 40px; }
+.nz-tb td.p { text-align: right; font-weight: 800; width: 32px; }
+.nz-tb td.club .np-crest { vertical-align: -3px; margin-right: 5px; }
+.nz-tb tr.me td { font-weight: 800; }
+.nz-tb tr.gap td { text-align: center; border: 0; line-height: 1; }
+.nz-tb td.muted { color: var(--print-2); }
+.nz-lead-tb td.land { font-weight: 700; width: 22%; }
+.nz-lead-tb td.club { width: 31%; }
+.nz-tb2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; }
+.nz-scorers { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.nz-scorer { display: grid; grid-template-columns: minmax(0, 1fr) 18px 24px; align-items: center; gap: 6px; font: 400 12.5px/1.6 var(--np-sans); border-bottom: 1px dotted var(--print-dot); }
+.nz-scorer .name { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nz-scorer .name:hover { text-decoration: underline; }
+.nz-scorer b { text-align: right; }
+.nz-scorer.me .name { font-weight: 800; }
+
+/* Seitenleiste Top Talente */
+.nz-side { min-height: 0; overflow: hidden; border-left: 1px solid var(--print); padding-left: 14px; }
+.nz-talent { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; padding: 5px 0; border-bottom: 1px dotted var(--print-dot); align-items: start; }
+.nz-talent .np-face { border-radius: 0; }
+.nz-talent .np-face:hover, .nz-talent .np-face:focus-visible { outline: 1px solid var(--print); }
+.nz-talent-main { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.nz-talent-name { font: 700 14px/1.15 var(--np-text); color: var(--print); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nz-talent-name:hover { text-decoration: underline; }
+.nz-talent.me .nz-talent-name { text-decoration: underline; text-decoration-style: dotted; }
+.nz-note { margin-top: 6px; white-space: normal; }
+
+/* Angehobene Schrift (1366×768): Raster etwas enger, Foto kleiner, Seitenleiste schmaler */
+[data-fs] .nz-r { grid-template-columns: minmax(0, 1fr) minmax(0, 236px); gap: 0 12px; }
+[data-fs] .nz-photo { height: 170px; }
+[data-fs] .nz-figure.small .nz-photo { height: 110px; }
+[data-fs] .nz-lgrid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0 14px; }
+[data-fs] .nz-c2 { padding-left: 10px; }
+[data-fs] .nz-sheet .np-res { grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); }

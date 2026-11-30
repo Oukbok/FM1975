@@ -10,6 +10,7 @@ import { issueDates, issueNumber, isIssueDay, mastheadFor, prevIssueDay } from '
 import { makeCtx } from './context';
 import { leagueStories, previewStories, upcomingMatchday } from './matchStories';
 import { coachStories, commentStory, cupStories, dressingStories, injuryStories, messageStories, rumorStories, talentStories, transferStories } from './newsStories';
+import { pressInternational, pressTalents } from './international';
 import type { PressEdition, PressStory } from './types';
 
 /** Erscheinungstage für Auswahl/Archiv (neueste zuerst). */
@@ -50,5 +51,7 @@ export function buildEdition(g: Game, date: string): PressEdition {
     date, from, masthead: m, number: issueNumber(date), volume: c.year - m.founded + 1, regular: isIssueDay(date),
     lead, stories, briefs, matchday: league.matchday, table: league.table, tableSize: league.table.length, scorers: league.scorers,
     upcoming: league.matchday ? null : upcomingMatchday(c),
+    intl: pressInternational(c),
+    talents: pressTalents(g, league.table.map((r) => r.clubId)),
   };
 }

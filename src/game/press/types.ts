@@ -60,7 +60,23 @@ export interface PressStory {
 /** Kurze Tabellenzeile zum Stichtag der Ausgabe. */
 export interface PressTableRow { clubId: string; pos: number; pts: number; gd: number; played: number }
 
-export interface PressMasthead { name: string; claim: string; founded: number }
+export interface PressMasthead { name: string; claim: string; founded: number; /** Artikel im Zeitungskopf („Der Eckball“). */ article?: string }
+
+/** Seite „International“: Bericht, Europapokal-Ergebnisse der Woche, Spitzenreiter der Auslandsligen. */
+export interface PressIntl {
+  /** Dachzeile, Schlagzeile, Absätze (aus den Tabellen/Ergebnissen gebaut). */
+  kicker: string;
+  headline: string;
+  body: string[];
+  /** Europapokal-Spiele im Berichtszeitraum, je Wettbewerb. */
+  cups: { comp: string; round: string; results: PressResult[] }[];
+  /** Spitzenreiter je Land (beste Länder der Fünfjahreswertung); `live` = laufende Saison, sonst Meister der Vorsaison. */
+  leaders: { country: string; first: string; firstPts?: number; second?: string; secondPts?: number }[];
+  live: boolean;
+}
+
+/** Top-Talent der Seitenleiste (Einschätzung = Potenzial-Spanne aus dem Wissenssystem). */
+export interface PressTalent { id: string; name: string; clubId: string; pos: string; age: number; lo: number; hi: number; apps: number; goals: number }
 
 export interface PressEdition {
   date: string;
@@ -84,4 +100,8 @@ export interface PressEdition {
   upcoming: { md: number; pairs: { home: string; away: string; date: string }[] } | null;
   /** Torjäger zum Stichtag (Spieler-ID, Tore). */
   scorers: { id: string; name: string; clubId: string; goals: number }[];
+  /** Seite International (fehlt ohne Hintergrund-Welt). */
+  intl?: PressIntl | null;
+  /** Top Talente der Liga (Seitenleiste). */
+  talents?: PressTalent[];
 }

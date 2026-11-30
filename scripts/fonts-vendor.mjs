@@ -21,6 +21,9 @@ const FONTS = [
   { pkg: '@fontsource/archivo', ver: '5.3.0', css: ['400.css', '500.css', '600.css', '700.css', '800.css'], name: 'Archivo' },
   // Zeitung (--np-serif): variabel mit allen Achsen – font-stretch: 70 % und optische Größe brauchen wdth/opsz
   { pkg: '@fontsource-variable/roboto-serif', ver: '5.3.0', css: ['full.css', 'full-italic.css'], name: 'Roboto Serif', family: 'Roboto Serif' },
+  // Presse (Entwurf „Klassisch · Fraktur-Kopf“, Wunsch Pascal): Zeitungskopf in Fraktur, Text in Caslon
+  { pkg: '@fontsource/unifrakturmaguntia', ver: '5.3.0', css: ['400.css'], name: 'UnifrakturMaguntia' },
+  { pkg: '@fontsource/libre-caslon-text', ver: '5.3.0', css: ['400.css', '400-italic.css', '700.css'], name: 'Libre Caslon Text' },
 ];
 
 const tmp = mkdtempSync(join(tmpdir(), 'fm1975-fonts-'));
@@ -65,14 +68,15 @@ writeFileSync(join(OUT, 'LICENSES.md'), `# Schriften im Spiel
 
 Alle Schriften stehen unter der **SIL Open Font License 1.1** (OFL). Sie dürfen mit dem Spiel – auch einem
 verkauften Spiel, etwa auf Steam – ausgeliefert werden, solange der Lizenztext beiliegt und die Schriftdateien
-nicht allein verkauft werden. Keine der Schriften hat einen „Reserved Font Name“.
+nicht allein verkauft werden. Nur UnifrakturMaguntia hat einen „Reserved Font Name“: die Datei wird unverändert
+(so wie von Google Fonts/Fontsource) ausgeliefert, nie verändert unter diesem Namen.
 
 Quelle der Dateien: Fontsource-Pakete der npm-Registry (identisch mit Google Fonts), übernommen mit
 \`node scripts/fonts-vendor.mjs\`. Nur die Zeichensätze Latin und Latin-Ext (unicode-range).
 
 | Schrift | Verwendung | Schnitte | Paket | Lizenztext |
 |---|---|---|---|---|
-${licenses.map((l) => `| ${l.name} | ${{ Antonio: 'Titel, Menüs, Knöpfe, große Kennzahlen (`--font-display`)', Archivo: 'Text, Tabellen, Zahlen (`--font-ui`)', 'Roboto Serif': 'Zeitung/Presse (`--np-serif`)' }[l.name]} | ${l.css.map((c) => c.replace('.css', '')).join(', ')} | \`${l.pkg}@${l.ver}\` | [${l.lic}](${l.lic}) |`).join('\n')}
+${licenses.map((l) => `| ${l.name} | ${{ Antonio: 'Titel, Menüs, Knöpfe, große Kennzahlen (`--font-display`)', Archivo: 'Text, Tabellen, Zahlen (`--font-ui`)', 'Roboto Serif': 'Zeitung/Presse (`--np-serif`)', UnifrakturMaguntia: 'Zeitungskopf der Presse (`--np-mast`)', 'Libre Caslon Text': 'Text und Schlagzeilen der Presse (`--np-text`)' }[l.name]} | ${l.css.map((c) => c.replace('.css', '')).join(', ')} | \`${l.pkg}@${l.ver}\` | [${l.lic}](${l.lic}) |`).join('\n')}
 
 ${licenses.map((l) => `- ${l.name}: ${l.first}`).join('\n')}
 `);

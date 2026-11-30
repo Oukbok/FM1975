@@ -66,6 +66,7 @@ import './28-engine.css';
 import './28-tactics.css'; // Taktik-Seite: Tafel, Anweisungen, Eingespieltheit
 import './28-staff.css'; // Mitarbeiter: Stellenplan, Arbeitsmarkt, Profil, Verhandlung
 import './28-press.css';
+import './28-press2.css'; // Presse: Entwurf 01 „Klassisch · Fraktur-Kopf“ (.nz-)
 import './28-rows.css';
 import './28-ratings.css';
 import './28-dash2.css';

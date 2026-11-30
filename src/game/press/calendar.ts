@@ -45,10 +45,10 @@ export function issueNumber(iso: string): number {
 
 /** Zeitungskopf je Epoche (fiktive Blätter). */
 const MASTHEADS: { from: number; m: PressMasthead }[] = [
-  { from: 0, m: { name: 'Eckball', claim: 'Das Fußball-Fachblatt', founded: 1949 } },
-  { from: 1986, m: { name: 'Steilpass', claim: 'Die Fußball-Zeitung', founded: 1986 } },
-  { from: 1998, m: { name: 'Torlinie', claim: 'Fußball. Jeden Sonntagabend.', founded: 1998 } },
-  { from: 2012, m: { name: 'Abpfiff', claim: 'Fußball · Print & Digital', founded: 2012 } },
+  { from: 0, m: { article: 'Der', name: 'Eckball', claim: 'Das Fußball-Fachblatt', founded: 1949 } },
+  { from: 1986, m: { article: 'Der', name: 'Steilpass', claim: 'Die Fußball-Zeitung', founded: 1986 } },
+  { from: 1998, m: { article: 'Die', name: 'Torlinie', claim: 'Fußball. Jeden Sonntagabend.', founded: 1998 } },
+  { from: 2012, m: { article: 'Der', name: 'Abpfiff', claim: 'Fußball · Print & Digital', founded: 2012 } },
 ];
 
 export function mastheadFor(year: number): PressMasthead {

@@ -1,6 +1,6 @@
-// Screenshots der Presse (Zentrale › Presse): Zeitungsseite, Artikel, Spielerprofil
+// Screenshots der Presse (Zentrale › Presse, Entwurf 01 „Klassisch · Fraktur-Kopf“): Zeitungsseite, Artikel, Spielerprofil
 // aus einem Gesicht, ältere Ausgabe – mit Prüfung auf Seiten-Scroll/Überlauf.
-//   npm run build && SAVE=public/saves/test-3-jahre.txt node tests/press-shots.mjs [ordner] [präfix]
+//   npm run build && SAVE=public/saves/test-3-jahre.txt node tests/press-shots.mjs [ordner] [präfix]   (W=1366 H=768 für klein)
 //   später Spielstand: HUMAN=1 DUMP=… UNTIL=2005-11-07 node scripts/sim.mjs 30
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -49,10 +49,18 @@ async function shot(name) {
     if (main && main.scrollHeight > main.clientHeight + 2) out.push(`Seite scrollt (${main.scrollHeight - main.clientHeight}px)`);
     const body = document.querySelector('.np-box .dbox-body');
     if (body && body.scrollWidth > body.clientWidth + 2) out.push(`Zeitung: waagerechter Überlauf ${body.scrollWidth - body.clientWidth}px`);
-    for (const el of document.querySelectorAll('.np-res-name, .np-h3, .np-h1')) if (el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).textOverflow !== 'ellipsis') out.push('Text läuft über: ' + el.textContent.slice(0, 40));
+    for (const el of document.querySelectorAll('.np-res-name, .nz-h3, .nz-h2, .nz-h1, .nz-name, .nz-kick')) if (el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).textOverflow !== 'ellipsis') out.push('Text läuft über: ' + el.textContent.slice(0, 40));
+    // Entwurf 01: Bereiche ohne Überlauf, Kopf nur auf der linken Seite (nie über den Falz)
+    for (const el of document.querySelectorAll('.nz-c1, .nz-c2, .nz-rmain, .nz-side')) if (el.scrollHeight > el.clientHeight + 1) out.push(`Bereich ${el.className} läuft über (${el.scrollHeight - el.clientHeight}px)`);
+    const mast = document.querySelector('.nz-mast'), left = document.querySelector('.nz-l');
+    if (mast && left && mast.getBoundingClientRect().right > left.getBoundingClientRect().right + 1) out.push('Kopf ragt über den Falz');
+    const name = document.querySelector('.nz-name');
+    if (name && document.fonts && ![...document.fonts].some((f) => f.family.includes('UnifrakturMaguntia') && f.status === 'loaded')) out.push('Fraktur-Schrift nicht geladen');
+    const talents = document.querySelectorAll('.nz-talent').length, res = document.querySelectorAll('.nz-c2 .np-res').length;
+    out.push(`(Talente ${talents}, Ergebniszeilen ${res}, International ${document.querySelector('.nz-intl') ? 'ja' : 'nein'}, Foto ${document.querySelector('.nz-photo img') ? 'ja' : 'nein'})`);
     return out;
   });
-  console.log(`${name}: ${rep.length ? rep.join('; ') : 'ok'}`);
+  console.log(`${name}: ${rep.filter((x) => !x.startsWith('(')).length ? rep.join('; ') : `ok ${rep.join(' ')}`}`);
 }
 await page.locator('.tn-sub-item:has-text("Presse")').click().catch(async () => {
   await page.locator('.hd-nav-item:has-text("Zentrale")').click();
@@ -64,7 +72,7 @@ const body = page.locator('.np-box .dbox-body');
 await body.evaluate((el) => el.scrollTo(0, el.scrollHeight));
 await shot('2_zeitung_unten');
 await body.evaluate((el) => el.scrollTo(0, 0));
-await page.locator('.np-lead, .np-teaser').first().click();
+await page.locator('.nz-h1, .nz-h3').first().click();
 await shot('3_artikel');
 const face = page.locator('.np-article .np-who').first();
 if (await face.count()) { await face.click(); await shot('4_profil'); await page.keyboard.press('Escape'); await page.waitForTimeout(300); }

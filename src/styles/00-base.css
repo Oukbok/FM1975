@@ -6,7 +6,9 @@
 /* Schriften (Wunsch Pascal: wenige Schriftarten im ganzen Spiel): genau zwei –
    Antonio (--font-display: Titel, Menüs, Knöpfe, große Kennzahlen) und Archivo
    (--font-ui: Text, Tabellen, Zahlen in Listen). Dazu nur die Zeitungsschrift
-   Roboto Serif für die Presse-Seite (--np-serif). Keine weiteren Familien laden.
+   Roboto Serif (--np-serif: Briefing, Top-Transfers) und für Zentrale › Presse (Entwurf
+   „Klassisch · Fraktur-Kopf“, Wunsch Pascal) UnifrakturMaguntia (Kopf, --np-mast) und
+   Libre Caslon Text (Text, --np-text). Keine weiteren Familien laden.
    Die Dateien liegen im Spiel (fonts/, Steam/offline – nichts von Google Fonts); esbuild legt sie
    nach dist/fonts/. Ändern nur über scripts/fonts-vendor.mjs. */
 @import '../../fonts/fonts.css';

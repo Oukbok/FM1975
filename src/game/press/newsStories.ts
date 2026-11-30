@@ -142,7 +142,7 @@ const inPhrase = (name: string) => /runde|phase/i.test(name) ? `in der ${name}` 
 
 interface CupRes { r: PressResult; winner?: string; loser?: string; decided: boolean }
 
-function cupResults(c: PressCtx, cup: CupState, german: (id: string) => boolean): { round: string; next?: string; final: boolean; res: CupRes[] }[] {
+export function cupResults(c: PressCtx, cup: CupState, german: (id: string) => boolean): { round: string; next?: string; final: boolean; res: CupRes[] }[] {
   const out: { round: string; next?: string; final: boolean; res: CupRes[] }[] = [];
   cup.rounds.forEach((rd, i) => {
     const res: CupRes[] = [];
