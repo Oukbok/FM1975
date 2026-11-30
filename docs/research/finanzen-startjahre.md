@@ -71,7 +71,37 @@ Größenordnung. Offener Punkt der Gehälter (nicht dieser Auftrag, `engine/wage
 
 ## Langfristiges Wachstum: 1975–2025 mit München Rot (Autopilot, 33 Titel) gegen Start 2025
 
-LANGZEIT_TABELLE
+`CLUB=muc FIN=1 node scripts/sim.mjs 51` (eigener Verein im Autopiloten, 40 Meistertitel in 51 Saisons) gegen ein neues Spiel 2025 mit
+demselben Verein (`START=2025`, Probe oben). Beträge in Mio. € (vor 2002 Mio. DM), Liga = Vorsaison der 1. Liga laut Sim-Bericht.
+
+| Saison | Liga Median | Liga min | eigener Verein (Strahlkraft) | stärkste KI-Vereine (Strahlkraft) |
+|---|---|---|---|---|
+| 1985 | 8,5 Mio. DM | 5,0 | 25,1 (×1,69) | KÖR 12,2 (×1,21), HAB 11,5 |
+| 1995 | 28,0 Mio. DM | 21,1 | 105,2 (×1,80) | MGL 52,5 (×1,29), HAB 52,2 |
+| 2005 | 50,2 | 28,8 | 224,2 (×1,80) | MGL 181,4 (×1,47), FRR 123,3 (×1,27) |
+| 2015 | 94,7 | 73,0 | 563,6 (×1,80) | FRR 446,6 (×1,43), MGL 407,4 (×1,49) |
+| 2024/25 | 189,8 | 114,4 | 889,5 (×1,80) | FRR 1.023,5 (×1,53), MGL 891,8 (×1,53) |
+| 2025/26 | 235,0 | 102,5 | 1.045,9 (×1,80) | FRR 980,8 (×1,56), MGL 848,3 (×1,52) |
+| **Start 2025** (Probe) | 185,3 | 102,4 | München Rot 428,5 (×1,44) | Leverkusen 385,7 (×1,14), Frankfurt Rot 342,7 |
+
+Ergebnis:
+- **Langfristiger Erfolg lohnt sich deutlich:** München Rot verdient 2025 nach 50 Jahren an der Spitze ≈ 1,0 Mrd. € gegenüber ≈ 430 Mio. €
+  beim Start 2025 (Sponsoring ≈ 450 statt ≈ 150, Fanartikel ≈ 195 statt ≈ 50, Europapokal-Prämien). Die Strahlkraft ist bei 1,8 gedeckelt,
+  der Abstand entsteht aus Marke (100/100/100), Strahlkraft und den Europapokal-Einnahmen eines Dauersiegers.
+- **KI-Vereine bleiben vergleichbar:** Der Median der 1. Liga liegt 2024/25–2025/26 bei 190–235 Mio. € (Start 2025: 185), das Minimum bei 102–114
+  (Start 2025: 102). Vorher (ohne Bezug der Marken auf den Ligamedian) lag der Median im Langlauf beim 1,4- bis 1,7-Fachen.
+- **Ausreißer nach Leistung:** Zwei KI-Vereine, die über Jahrzehnte oben mitspielen (Frankfurt Rot, Gladbach-Vorbild), erreichen im
+  Langlauf ebenfalls 0,85–1,0 Mrd. € – nur der eigene Verein mit 40 Titeln liegt dauerhaft vorn.
+- **Kein Schneeball:** Strahlkraft relativ zur Ebene, höchstens ×1,8; Erbe klingt ab (Halbwertszeit ≈ 13,5 Jahre).
+
+Offene Punkte:
+- Die Marken mehrerer KI-Vereine laufen über Jahrzehnte auf 100/100/100 (internationale Bekanntheit aus Europapokal-Punkten), dadurch
+  verdienen im Langlauf drei Vereine fast eine Milliarde, beim Start 2025 nur einer gut 400 Mio. €. Ein stärkerer Verfall der
+  internationalen Marke (engine/clubBrand.ts `updateBrand`) würde die Spitze entzerren – bewusst nicht geändert (Balance aller Epochen).
+- Spitze beim späten Start: Weltdaten leiten Ruf und Stadiongröße nur aus der Vorsaison ab (game/worldCompose.ts) – Mainz-Vorbild
+  hat 2025 Ruf 82 und 56.000 Plätze. Eine historische Größe je Verein würde die Spitze beim späten Start realistischer machen.
+- Mediane 2015/2025 noch ≈ 15–20 % über der Wirklichkeit (vor allem Werbung der Mittelfeldvereine).
+- Personalquote 3. Liga 2025 ≈ 1,8 (Gehälter-Agent).
 
 ## Quellen
 
