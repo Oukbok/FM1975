@@ -100,6 +100,35 @@ Umsatz 1. Liga Median / Spitze (Wirklichkeit `finanzen-startjahre.md`: 1985 ≈ 
 4. **Weltjugend-Nummern** (`wy…`): geprüft mit `tests/wy-dupes-probe.ts` (alle Vorlagen geladen, je 3 Saisonwechsel
    test-3-jahre/liga1-2025/england-1992) – keine doppelte Nummer, keine Nummer ≥ `next`, keine Doppelung mit voller
    Jugend `<verein>_y_wy<n>`, Weltspieler-IDs eindeutig. Der frühere Befund war die doppelte Rückennummer (Punkt 3).
+5. **Weltvereine mit 30–165 Profis** (gefunden beim Laden der Vorlagen „Test 10–60 Jahre“: Rückennummer 99 mehrfach):
+   `worldPoolSeason` schickte Überzählige bis 32 ohne Grenze zu schwächeren Vereinen des Landes – Zweitligisten
+   sammelten 50–165 Spieler (1983 schon 44 Vereine über 30). Jetzt nimmt ein Verein nur bis 24 Profis auf, sonst
+   Abgang wie früher; nach dem Fix kein Verein über 30 zum Saisonwechsel (Winterfenster bis ≈ 34).
+6. **Laden änderte den Spielstand** (`test:savecompat` mit frischer Vorlage liga1-2025): `prepareLoadedGame` füllte bei
+   jedem Laden fehlende Jugend-Jahrgänge 7–16 auf – auch Lücken, die erst im Spiel entstanden. Jetzt einmalig
+   (Markierung `game.youthFillV`, neues Spiel setzt sie).
+7. Text: „1 Einsätze“ in den Leih-Rückkehr-Nachrichten (`test:texts`).
+
+## Nachmessung nach den Fixes
+
+Lauf A mit gleichem Seed auf dem Stand mit allen Fixes (Laufzeit mit parallel laufenden Tests anderer Agenten –
+Sekunden je Saison deshalb nicht vergleichbar):
+
+**A2 1975 Mönchengladbach Seed 1975 – nach den Fixes** (50 Saisons, Abstürze: 0)
+
+| Jahrzehnt | ≥85 Welt | ≥88 Welt Ø (max) | ≥90 Welt Ø (max) | ≥85/≥88/≥90 Spielerliga | Starspieler je Verein Ø (max) | ≥85 in einem Ligaverein (max) | Welt Top 10 Gehalt | Liga-Median Gehalt | Umsatz 1. Liga Median / Spitze | Liga im Minus | Punktabzüge | Unzufriedene eig. Kader | s je Saison (Wechsel) | Spielstand MB (gzip) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1970er | 72 | 19,0 (22) | 4,5 (6) | 14,5 / 4,5 / 1,5 | 5,2 (7) | 6 | 0,39 | 0,10 | 6 / 10 Mio. DM | 0,0 | 0 | 2,3 | 17,6 (2,0) |  |
+| 1980er | 82 | 19,8 (26) | 6,1 (8) | 14,6 / 5,3 / 2,3 | 8,0 (11) | 9 | 1,17 | 0,13 | 8 / 21 Mio. DM | 0,1 | 0 | 3,5 | 24,5 (2,7) | 1980: 13,2 (3,0), 1985: 17,6 (4,3) |
+| 1990er | 77 | 17,2 (23) | 6,0 (8) | 15,4 / 5,9 / 2,4 | 8,2 (11) | 9 | 4,63 | 0,51 | 26 / 96 Mio. DM | 0,1 | 0 | 5,5 | 20,0 (3,0) | 1990: 18,9 (4,7), 1995: 20,7 (5,2) |
+| 2000er | 99 | 23,9 (30) | 7,6 (11) | 12,7 / 3,8 / 1,3 | 7,9 (11) | 11 | 10,47 | 1,03 | 56 / 246 Mio. € | 0,0 | 0 | 4,0 | 29,0 (4,5) | 2000: 21,9 (5,7), 2005: 23,1 (6,1) |
+| 2010er | 114 | 24,5 (35) | 5,5 (8) | 13,1 / 2,6 / 0,7 | 6,6 (8) | 10 | 17,74 | 2,01 | 107 / 495 Mio. € | 0,0 | 0 | 4,2 | 25,3 (4,3) | 2010: 24,2 (6,3), 2015: 25,2 (6,6) |
+| 2020er | 151 | 38,2 (51) | 9,2 (12) | 12,0 / 3,3 / 0,7 | 7,3 (9) | 11 | 31,90 | 3,40 | 192 / 883 Mio. € | 0,0 | 0 | 2,7 | 36,2 (6,1) | 2020: 26,1 (6,8), 2025: 26,9 (7,1) |
+
+
+Kein Verein mehr im Minus (vorher immer 12–14 = die Pokal-Amateure). ≥ 88 weltweit 2010er 24,5 statt 32,1,
+2020er 38,2 statt 43,7 (ein Teil der Breite kam aus den aufgeblähten Weltkadern); Welt Top 10 Gehalt 2025 38,5
+statt 40,7 Mio. €; Umsatz-Median 2025 194 statt 227 Mio. €. Lauf C (Start 2010) nachgemessen: ohne Absturz, kein Pokal-Amateur im Minus, ≥ 88 weltweit 2020er 30,0 (vorher 28,1), 2030er 28,6; Welt Top 10 Gehalt 2030er 44,7 statt 48,5 Mio. €; weiter 5 Punktabzüge für Gelsenkirchen 2011–2017. Die Befunde unten gelten weiter, nur etwas schwächer.
 
 ## Befunde für Pascal (Balance, nicht geändert)
 
