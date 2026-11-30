@@ -104,8 +104,8 @@
 .sco-lbl .muted { font-weight: 500; text-transform: none; letter-spacing: 0; }
 .sco-panel.many { width: 640px; }
 .sco-list { display: flex; flex-direction: column; max-height: 216px; overflow-y: auto; border: 1px solid var(--border-soft); border-radius: var(--btn-radius); }
-.sco-lhead, .sco-lrow { display: grid; grid-template-columns: minmax(0, 1fr) 56px 64px 72px; gap: 8px; align-items: center; padding: 0 10px; }
-.sco-lhead { min-height: 26px; font-size: 12px; font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border-soft); position: sticky; top: 0; background: var(--bg-2); }
+.sco-lhead, .sco-lrow { display: grid; grid-template-columns: minmax(0, 1fr) 64px 76px 76px; gap: 6px; align-items: center; padding: 0 10px; }
+.sco-lhead { min-height: 26px; font-size: 12px; font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 0; white-space: nowrap; border-bottom: 1px solid var(--border-soft); position: sticky; top: 0; background: var(--bg-2); }
 .sco-lhead span:not(:first-child) { text-align: right; }
 .sco-lrow { min-height: 30px; font-size: 13.5px; border-bottom: 1px solid var(--border-soft); }
 .sco-lrow:last-child { border-bottom: none; }
