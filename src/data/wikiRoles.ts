@@ -19,11 +19,11 @@ Jeder Profi deines Kaders hat eine **Rolle** mit einer messbaren Erwartung: dem 
 | **Starspieler** | 80 % (und 70 % Startelf) | Gesicht der Mannschaft – spielt immer, wenn er fit ist. |
 | **Stammspieler** | 62 % | Gehört zur ersten Elf. |
 | **Rotationsspieler** | 40 % (bis 1994/95: 30 %) | Spielt regelmäßig im Wechsel. |
-| **Einwechselspieler** | 22 % | Kommt oft von der Bank. |
-| **Perspektivspieler** | 10 % | Junges Talent bis 21: Einsätze zum Lernen, keine Garantie. |
-| **Ersatzspieler** | 6 % | Steht bereit, will aber trotzdem ab und zu ran. |
+| **Einwechselspieler** | 20 % (bis 1994/95: 12 %) | Kommt oft von der Bank. |
+| **Perspektivspieler** | 10 % (bis 1994/95: 6 %) | Junges Talent bis 21: Einsätze zum Lernen, keine Garantie. |
+| **Ersatzspieler** | 3 % (bis 1994/95: 2 %, ab 2020/21: 3,5 %) | Meist außerhalb des Spieltagskaders: spielt, wenn andere ausfallen – erwartet wenig. Ohne Einsatz ist er „geht so“, unzufrieden wird nur ein Ehrgeiziger. |
 
-Die Bankrollen hängen an der Auswechselregel: Bis 1994/95 (zwei Wechsel) gilt für Einwechsel-, Perspektiv- und Ersatzspieler nur 60 % der Werte, ab 2020/21 (fünf Wechsel) 115 %.
+Die Bankrollen hängen an der Auswechselregel: Bis 1994/95 (zwei Wechsel) gilt für Einwechsel-, Perspektiv- und Ersatzspieler nur 60 % der Werte. Mit fünf Wechseln (ab 2020/21) bleibt die Zeit je Einwechselspieler etwa gleich – es wird öfter gewechselt, aber auf mehr Joker verteilt; nur Ersatzspieler kommen etwas öfter dran. So sieht es auch in echten Profiligen aus: Die elf meisteingesetzten Spieler eines Vereins bestreiten etwa 70–78 % aller Ligaminuten, Einwechselspieler zusammen rund ein Zehntel.
 
 ### Zugeteilt oder zugesagt
 - **Zugeteilt:** Jeder Spieler ohne Absprache bekommt die Rolle, die zum Plan des Trainers passt: Wer in der Startelf steht, die er für einen gesunden Kader aufstellen würde (Formation, Eignung, Meldeliste, Ausländergrenze), ist **Stammspieler** (ragt er klar heraus: **Starspieler**); die ersten Einwechselspieler der Bank – so viele, wie gewechselt werden darf – sind **Einwechselspieler** (junge Talente mit Luft nach oben: **Perspektivspieler**); alle übrigen **Ersatzspieler**. So passt die Erwartung zu den Minuten, die er tatsächlich vergibt. Der Trainer passt die Rolle jeden Monat und zur neuen Saison an; steigt sie, beginnt die Messung neu. Zugeteilte Rollen kosten keine Glaubwürdigkeit.
@@ -50,10 +50,29 @@ Die Zufriedenheit folgt jeden Montag ihrem Zielwert:
 **Folgen:** Die Zufriedenheit mit der Rolle ist ein Faktor der **Moral** (Kabine) und zieht die **Vertragszufriedenheit** langsam mit – das bestimmt, wie gern er verlängert und ob er Angebote anderer Vereine anhört. Lange verärgert und ehrgeizig: Er meldet einen **Wechselwunsch**.
 
 ## Über die Rolle sprechen
-Im **Spielergespräch** (Kader › Kader oder Kabine) gibt es drei Themen zur Rolle, sie zählen wie jedes Gespräch gegen das Wochenlimit:
-- **Größere Rolle zusagen:** nächste Stufe als Zusage.
-- **Rolle erklären:** Lage und Konkurrenz offen ansprechen – Loyale und Professionelle nehmen es an, wenn wirklich Bessere da sind.
-- **Kleinere Rolle ehrlich ansagen:** eine Stufe runter; eine Zusage entfällt (Glaubwürdigkeit −3 statt −8 für ein gebrochenes Versprechen).
+Die Rolle legst du am **Verhandlungstisch** fest; danach änderst du sie im **Spielergespräch** (Kader › Kader oder Kabine). Beide Themen zählen wie jedes Gespräch gegen das Wochenlimit:
+- **Rolle verändern:** erst die neue Rolle wählen (jede Stufe, Perspektivspieler nur bis 21), dann die **Begründung**. Eine **größere** Rolle ist eine Zusage (am Saisonende geprüft); eine **kleinere** legst du fest – sie ist keine Zusage und bleibt, bis du sie wieder änderst (der Trainer teilt sie nicht monatlich neu zu).
+- **Rolle erklären** (bei Unzufriedenen): Lage und Konkurrenz offen ansprechen, die Rolle bleibt – Loyale und Professionelle nehmen es an, wenn wirklich Bessere da sind.
+
+### Begründungen
+| Begründung | Größere Rolle | Kleinere Rolle | Er prüft … |
+| --- | --- | --- | --- |
+| **Leistung** | starke Leistungen | Leistungen reichen nicht | seine Note gegen den Schnitt der Mannschaft |
+| **Konkurrenz** | Platz frei geworden | andere sind stärker | wie viele auf seiner Position klar stärker sind |
+| **Taktische Gründe** | passt ins System | anderer Spielertyp gesucht | ob er in deiner besten Elf steht |
+| **Entwicklung** | stark entwickelt | soll in Ruhe reifen | Stärke-Zuwachs der letzten Monate bzw. sein Alter (bis 21) |
+| **Alter & Belastung** | – | Kräfte einteilen | sein Alter (ab 31 glaubwürdig) |
+| **Neuzugang** | – | auf seiner Position nachgelegt | ob in den letzten Monaten ein mindestens gleich starker Spieler gekommen ist |
+| **Rückkehr nach Verletzung** | wieder ganz fit | erst wieder reinkommen | ob und wann er von einer längeren Verletzung zurückkam |
+| **Vertrauen** | Ich glaube an dich | – | nichts – zählt nur deine Glaubwürdigkeit |
+
+Vor dem Gespräch zeigt dein Trainerteam je Begründung, ob sie **stimmt / teils / nicht stimmt** und wie er es wohl aufnimmt.
+
+### Wie er reagiert
+- **Größere Rolle:** Er freut sich. Liegt sie weit über seiner Lage im Kader, glaubt er es nur bei hoher Glaubwürdigkeit; eine passende Begründung hilft. Wird er über Stärkere auf seiner Position gehoben, murren diese.
+- **Kleinere Rolle:** Ob er sie hinnimmt, hängt vor allem davon ab, ob die **Begründung stimmt**, dann vom **Charakter** (loyal und professionell: eher; ehrgeizig und im Rampenlicht: kaum), wie viele Stufen es nach unten geht und ob er seinen Stammplatz verliert. Eine Begründung, die nicht stimmt, **durchschaut** er oft: Glaubwürdigkeit −2 und mehr Ärger. „Alter“ bei einem 25-Jährigen oder „Neuzugang“, wenn niemand kam, funktioniert nicht.
+- **Zusagen zurücknehmen** kostet Glaubwürdigkeit (im Gespräch zugesagt −3, im Vertrag vereinbart −5 und Vertragszufriedenheit). Wer seine Rolle schon in den letzten Wochen geändert bekam, reagiert gereizter.
+- **Folgen:** Zufriedenheit mit der Rolle, Moral, Vertragszufriedenheit; nimmt ein ehrgeiziger Spieler in den besten Jahren die Rückstufung aus einer echten Rolle nicht hin, meldet er einen **Wechselwunsch**.
 
 Alle Zusagen an einzelne Spieler stehen zusammen mit den Versprechen vom ersten Training in **Kader › Kabine › Versprechen**.
 

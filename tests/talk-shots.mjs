@@ -1,5 +1,6 @@
 // Screenshots des Spielergesprächs (views/squad/talk/): vor/nach dem Gespräch,
-// verschiedene Spieler (müde, unzufrieden, Star), 1920×1080 und 1366×768.
+// verschiedene Spieler (müde, unzufrieden, Star), „Rolle verändern“ (Rolle → Begründung →
+// Antwort, Wunsch Pascal 11/2026), 1920×1080 und 1366×768.
 // Prüft Überläufe im Buch und JS-Fehler.
 //   npm run build && node tests/talk-shots.mjs [ordner]
 //   Standard-Spielstand: Vorlage „Test 3 Jahre“; anderer mit SAVE=…
@@ -85,12 +86,39 @@ async function talkTo(page, sortHeader, row, name, topicIdx = 0) {
   await page.waitForTimeout(250);
 }
 
+/** „Rolle verändern“: Stammspieler eine Stufe zurück, Begründung `reason` (Text der Zeile). */
+async function roleChange(page, name, role, reason) {
+  await page.locator('.dtable th:has-text("Stärke")').first().click();
+  await page.waitForTimeout(200);
+  await page.locator('.dtable tbody tr').nth(3).locator('.ptk-open').click();
+  await page.waitForTimeout(400);
+  await page.locator('.ptk-topic:has-text("über deine Rolle")').first().click();
+  await page.waitForTimeout(200);
+  await check(page, `${name}_rollen`);
+  await page.locator(`.ptk-topic:has-text("${role}")`).first().click();
+  await page.waitForTimeout(200);
+  await check(page, `${name}_begruendungen`);
+  await page.locator(`.ptk-topic:has-text("${reason}")`).first().click();
+  await page.waitForTimeout(150);
+  await check(page, `${name}_auswahl`);
+  const say = page.locator('.ptk-act.main');
+  if (await say.isEnabled()) { await say.click(); await page.waitForTimeout(1300); await check(page, `${name}_nachher`); }
+  else errors.push(`${name}: „Dem Spieler das sagen“ gesperrt`);
+  await page.locator('.ptk-act:has-text("Schließen"), .ptk-act:has-text("Abbrechen")').first().click();
+  await page.waitForTimeout(250);
+}
+
+{
+  const page = await open(1920, 1080);
+  await roleChange(page, 'rolle', 'Rotationsspieler', 'Konkurrenz');
+  await page.close();
+}
 {
   const page = await open(1920, 1080);
   await page.screenshot({ path: `${outDir}/kader_uebersicht.png` });
   await talkTo(page, 'Frische', 0, 'muede', 2);       // wenig Frische zuerst → Pause gönnen
   await talkTo(page, 'Moral', -1, 'unzufrieden', 99); // niedrigste Moral → letztes Thema
-  await talkTo(page, 'Stärke', 0, 'star', 0);          // Stärkster → erstes Thema
+  await talkTo(page, 'Stärke', 0, 'star', 1);          // Stärkster → zweites Thema (erstes = Rolle verändern)
   // Wochenlimit erreicht
   await page.locator('.dtable tbody tr').nth(4).locator('.ptk-open').click();
   await page.waitForTimeout(300);
@@ -111,7 +139,12 @@ async function talkTo(page, sortHeader, row, name, topicIdx = 0) {
 {
   const page = await open(1366, 768);
   await talkTo(page, 'Frische', 0, 'k1366_muede', 2);
-  await talkTo(page, 'Stärke', 0, 'k1366_star', 0);
+  await talkTo(page, 'Stärke', 0, 'k1366_star', 1);
+  await page.close();
+}
+{
+  const page = await open(1366, 768);
+  await roleChange(page, 'k1366_rolle', 'Einwechselspieler', 'Alter');
   await page.close();
 }
 await browser.close();

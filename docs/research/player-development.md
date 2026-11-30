@@ -63,22 +63,36 @@ Potenzial − 1 (wahres Potenzial inkl. Entfaltung – wer kaum spielt, verliert
 
 ## 3. Teamstimmung im Spiel (`engine/match/teamMood.ts`)
 
-Faktor auf Angriff/Kontrolle/Abwehr: ab 65 linear bis +4 % (90), 35–65 neutral, unter 35 bis −6 % (10).
-Messung `MODE=mood node scripts/matchbench.mjs 2500` (Verein aus dem Ligamittelfeld 1995, Gegner fest
-auf 55): siehe Tabelle unten.
+Ab 65 linear bis +4 % (90), 35–65 neutral, unter 35 bis −6 % (10).
 
-| Teamstimmung | Faktor | Punkte/Spiel | Tordifferenz |
-|---:|---:|---:|---:|
-| 10 | 0,940 | 1,28 (−0,01) | −0,13 |
-| 25 | 0,976 | 1,29 (±0) | −0,13 |
-| 40–55 | 1,000 | 1,29 | −0,11 |
-| 70 | 1,008 | 1,32 (+0,02) | −0,09 |
-| 80 | 1,024 | 1,32 (+0,03) | −0,09 |
-| 95 | 1,040 | 1,33 (+0,04) | −0,06 |
+**Befund 11/2026 (Frage Pascal: „Wenn die Stimmung wirklich 6 % Stärke kostet, sollte der Wert höher
+sein?“):** Der Faktor lag bisher nur auf `t.mods.att/ctrl/def` in `refresh` (match/state.ts). Diese
+Größen wirken in der Engine stark gedämpft: Angriff/Abwehr nur über `advantage = LAMBDA (0,4) ×
+log(Angriff/Abwehr)` – −6 % sind dort ≈ −0,025 Logit je Szene –, Kontrolle über den Ballbesitz
+(≈ −2,5 Prozentpunkte). Die eigentlichen Duelle (Zweikampf, Abschluss, Parade, Pass) rechnen mit den
+Fähigkeiten der Spieler × `phys` = `MPlayer.cond` und blieben unberührt. Gemessen: −0,01 Punkte/Spiel
+bei Stimmung 10 (2500 Spiele) – im Rauschen.
 
-Die Wirkung bleibt bewusst klein: Siege heben die Stimmung (KI-Vereine 39–81 aus ihrer Form), die
-Stimmung hebt die Leistung – ohne Serien zu erzwingen. Der Malus wirkt in der Engine schwächer als der
-Bonus (Tordifferenz −0,02 bei 10); stärker wäre ein Stellwert in `MOOD_MALUS_MAX`.
+**Korrektur:** Der Faktor wirkt jetzt wie die Moral auf die Stärke **jedes Spielers**
+(`MPlayer.cond` in `MatchSim.makeTeam`, auch Einwechselspieler) – damit auf alle Duelle, Abschlüsse,
+Paraden, Standards und die Mannschaftsteile. −6 % sind jetzt echte −6 % Spielstärke.
+
+Messung `MODE=mood node scripts/matchbench.mjs 300` (Verein aus dem Ligamittelfeld 1995, Gegner fest
+auf 55, gleiche Zufallsfolgen je Stimmung):
+
+| Teamstimmung | Faktor | Pkt/Spiel vorher (2500 Sp.) | Pkt/Spiel jetzt | Tordifferenz jetzt |
+|---:|---:|---:|---:|---:|
+| 10 | 0,940 | −0,01 | **−0,17** | −0,41 |
+| 25 | 0,976 | ±0 | −0,14 | −0,19 |
+| 40–55 | 1,000 | 0 | 0 (1,25) | 0 (−0,20) |
+| 70 | 1,008 | +0,02 | +0,09 | +0,12 |
+| 80 | 1,024 | +0,03 | +0,15 | +0,21 |
+| 95 | 1,040 | +0,04 | +0,26 | +0,39 |
+
+Eine Krise mit Stimmung 10 kostet so rund 0,17 Punkte je Spiel (≈ 6 Punkte, wenn sie eine ganze
+Saison anhielte); die Werte sind bei 300 Spielen auf etwa ±0,05 genau. Im Spiel stehen keine Zahlen
+mehr (Kabine: „Durch die gute Stimmung performt die Mannschaft etwas besser in Spielen.“ bzw. für
+die Krise, `teamMoodNote`), die Zahlen nur im Wiki `condition-kabine`.
 
 ## 4. Rollen und Spielzeit (`game/squadRolesGame.ts`, `engine/squadRoles.ts`)
 

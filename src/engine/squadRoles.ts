@@ -10,9 +10,10 @@
 // Sechs Rollen-Stufen mit messbarer Erwartung (Anteil der möglichen Einsatz-
 // minuten, verletzt/gesperrt verpasste Spiele zählen nicht):
 //   Starspieler 80 % · Stammspieler 62 % · Rotationsspieler 40 % ·
-//   Einwechselspieler 22 % · Perspektivspieler 10 % · Ersatzspieler 6 %
+//   Einwechselspieler 20 % · Perspektivspieler 10 % · Ersatzspieler 3 %
 //   (Bankrollen nach Auswechselregel der Zeit: bis 1994/95 × 0,6, Rotation 30 %;
-//   ab 2020/21 × 1,15 – `roleNeed`).
+//   Ersatzspieler ab 2020/21 × 1,15 – `roleNeed`). Kalibrierung 11/2026 mit Quellen
+//   (Minutenanteile der Stammelf, Einwechslungen je Spiel): docs/research/player-development.md.
 // Hier stehen:
 //   • `deriveRole` – welche Rolle die Lage im Kader hergibt (Rang in der
 //     Positionsgruppe, Abstand zur ersten Elf),
@@ -51,9 +52,9 @@ export const ROLE_DEF: Record<RoleKey, RoleDef> = {
   star: { key: 'star', label: 'Starspieler', short: 'Star', desc: 'Gesicht der Mannschaft – spielt immer, wenn er fit ist.', need: 0.8, starts: 0.85 },
   key: { key: 'key', label: 'Stammspieler', short: 'Stamm', desc: 'Gehört zur ersten Elf, fehlt nur bei Schonung.', need: 0.62, starts: 0.65 },
   rotation: { key: 'rotation', label: 'Rotationsspieler', short: 'Rotation', desc: 'Spielt regelmäßig im Wechsel mit anderen.', need: 0.4, starts: 0.4 },
-  sub: { key: 'sub', label: 'Einwechselspieler', short: 'Joker', desc: 'Kommt oft von der Bank, ab und zu von Anfang an.', need: 0.22, starts: 0.15 },
+  sub: { key: 'sub', label: 'Einwechselspieler', short: 'Joker', desc: 'Kommt oft von der Bank, ab und zu von Anfang an.', need: 0.2, starts: 0.15 },
   prospect: { key: 'prospect', label: 'Perspektivspieler', short: 'Talent', desc: 'Junges Talent: bekommt Einsätze zum Lernen, keine Garantie.', need: 0.1, starts: 0.05 },
-  backup: { key: 'backup', label: 'Ersatzspieler', short: 'Ersatz', desc: 'Steht bereit, wenn andere ausfallen – will trotzdem ab und zu ran.', need: 0.06, starts: 0.03 },
+  backup: { key: 'backup', label: 'Ersatzspieler', short: 'Ersatz', desc: 'Meist außerhalb des Spieltagskaders – spielt, wenn andere ausfallen, und erwartet wenig.', need: 0.03, starts: 0.02 },
 };
 export const roleIdx = (r: RoleKey): number => ROLE_ORDER.indexOf(r);
 
@@ -68,7 +69,10 @@ export function roleNeed(r: RoleKey, year: number, gk = false): number {
   const n = ROLE_DEF[r].need;
   if (r === 'rotation') return year < 1995 ? 0.3 : n; // vor drei Auswechslungen wurde wenig rotiert
   if (r !== 'sub' && r !== 'prospect' && r !== 'backup') return n;
-  return Math.round(n * (year < 1995 ? 0.6 : year < 2020 ? 1 : 1.15) * 100) / 100;
+  // Je Einwechselspieler bleibt die Zeit mit fünf Wechseln etwa gleich (mehr Wechsel, aber auf mehr
+  // Joker verteilt: 2,87 × ≈ 24 Min. ÷ 3 ≈ 4,26 × ≈ 24 Min. ÷ 5); nur Ersatzspieler kommen öfter dran.
+  const f = year < 1995 ? 0.6 : year < 2020 || r !== 'backup' ? 1 : 1.15;
+  return Math.round(n * f * 1000) / 1000;
 }
 export const roleAt = (i: number): RoleKey => ROLE_ORDER[clamp(Math.round(i), 0, ROLE_ORDER.length - 1)];
 export const roleLabel = (r: RoleKey | undefined): string => (r ? ROLE_DEF[r].label : '—');
@@ -323,7 +327,8 @@ export function roleSatTarget(x: RoleSatIn): { value: number; why: RoleFactor[];
   else if (ratio >= 0.55) v = 44 + ((ratio - 0.55) / (ROLE_TOLERANCE - 0.55)) * 18;
   else v = 14 + ratio * 55;
   // Bankrollen wissen um ihren Platz: Enttäuschung fällt kleiner aus (Junge bis 20 sind geduldiger), ganz ohne Chance bleibt sie spürbar.
-  if (v < 62 && roleIdx(x.role) <= roleIdx('sub')) v = 62 - (62 - v) * (x.role === 'sub' ? 0.8 : x.age <= 20 ? 0.45 : 0.65);
+  // Ersatzspieler (meist außerhalb des Spieltagskaders) erwarten wenig: ohne Einsatz „geht so“, unzufrieden erst mit Ehrgeiz.
+  if (v < 62 && roleIdx(x.role) <= roleIdx('sub')) v = 62 - (62 - v) * (x.role === 'sub' ? 0.8 : x.role === 'prospect' ? (x.age <= 20 ? 0.45 : 0.65) : x.age <= 20 ? 0.28 : 0.36);
   const playLabel = ratio >= 1.5 && roleIdx(x.role) <= roleIdx('rotation') ? 'Spielt deutlich mehr als vereinbart'
     : ratio >= 1 ? 'Spielzeit wie vereinbart' : ratio >= ROLE_TOLERANCE ? 'Knapp unter der Erwartung, im Rahmen' : ratio >= 0.5 ? 'Spielt zu selten für seine Rolle' : x.share.apps ? 'Kaum Einsätze' : 'Noch kein Einsatz';
   why.push({ label: playLabel, value: Math.round(v - 62) });

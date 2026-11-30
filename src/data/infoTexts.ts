@@ -1510,12 +1510,12 @@ export const INFO_TEXTS = {
   },
   rollen: {
     title: 'Rollen und Zufriedenheit',
-    text: 'Jeder Spieler hat eine Rolle mit messbarer Erwartung: Anteil der möglichen Einsatzminuten (Starspieler 80 %, Stammspieler 62 %, Rotation 40 %, Joker 22 %, Talent 10 %, Ersatz 6 %; Bankrollen bis 1994/95 weniger, weil nur zweimal gewechselt wurde). Verletzt oder gesperrt verpasste Spiele zählen nicht, 85 % der Erwartung reichen – unzufrieden wird nur, wer seine Minuten klar nicht bekommt (Ersatztorwart: keine Erwartung). Ohne Absprache teilt der Trainer die Rolle nach seinem Plan zu (Startelf, erste Einwechselspieler, übrige). Die Zufriedenheit mit der Rolle wirkt auf Moral, Vertragszufriedenheit, Wechselwunsch und Verlängerung.',
+    text: 'Jeder Spieler hat eine Rolle mit messbarer Erwartung: Anteil der möglichen Einsatzminuten (Starspieler 80 %, Stammspieler 62 %, Rotation 40 %, Joker 20 %, Talent 10 %, Ersatz 3 %; Bankrollen bis 1994/95 weniger, weil nur zweimal gewechselt wurde; Ersatzspieler meist außerhalb des Spieltagskaders erwarten wenig). Verletzt oder gesperrt verpasste Spiele zählen nicht, 85 % der Erwartung reichen – unzufrieden wird nur, wer seine Minuten klar nicht bekommt (Ersatztorwart: keine Erwartung). Ohne Absprache teilt der Trainer die Rolle nach seinem Plan zu (Startelf, erste Einwechselspieler, übrige). Die Zufriedenheit mit der Rolle wirkt auf Moral, Vertragszufriedenheit, Wechselwunsch und Verlängerung.',
     wiki: 'squad-roles',
   },
   rollenZusage: {
     title: 'Rolle als Zusage',
-    text: 'In der Verhandlung oder im Gespräch vereinbarte Rollen sind Zusagen: Am Saisonende (29.6.) zählt, ob er die Spielzeit bekam. Erfüllt: Glaubwürdigkeit +2, Moral +. Verfehlt: Glaubwürdigkeit −8, Zufriedenheit und Moral sinken stark, Ehrgeizige wollen weg. Vom Trainer zugeteilte Rollen sind keine Zusage – sie kosten keine Glaubwürdigkeit.',
+    text: 'In der Verhandlung oder im Gespräch vereinbarte größere Rollen sind Zusagen: Am Saisonende (29.6.) zählt, ob er die Spielzeit bekam. Erfüllt: Glaubwürdigkeit +2, Moral +. Verfehlt: Glaubwürdigkeit −8, Zufriedenheit und Moral sinken stark, Ehrgeizige wollen weg. Vom Trainer zugeteilte und im Gespräch festgelegte kleinere Rollen sind keine Zusage. Ändern kannst du die Rolle im Spielergespräch („Rolle verändern“: Rolle, dann Begründung).',
     wiki: 'squad-roles',
   },
   jugendFolgevertrag: {
