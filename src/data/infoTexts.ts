@@ -642,6 +642,11 @@ export const INFO_TEXTS = {
     text: 'So stand dein Verein am ersten Tag der Saison da. Die Werte werden beim Saisonwechsel festgehalten und ändern sich danach nicht mehr – so kannst du jede Saison mit ihrem Start vergleichen.',
     wiki: 'chronicle-briefing',
   },
+  mehrheitseigner: {
+    title: 'Mehrheitseigner',
+    text: 'Ohne 50+1-Regel darf der Investor mehr als 50 % kaufen – dann bestimmt er mit. Je nach Art (Renditeinvestor, Mäzen, Spekulant) stellt er zu jeder Saison eine Forderung. Ist er unzufrieden, mischt er sich ein und kürzt die Transfermittel; zwei verfehlte Forderungen in Folge bedeuten ein Ultimatum, die dritte kostet Geld und bringt den Vorstand gegen dich auf. Ein zufriedener Mäzen schießt Kapital nach. Rückkauf unter 50 % beendet seinen Einfluss.',
+    wiki: 'club-business',
+  },
   aufsichtsrat: {
     title: 'Aufsichtsrat',
     text: 'Investor (ab 10 %) und jeder Sponsor mit Anteilen haben einen Sitz im Aufsichtsrat. Jeder Sitz verstärkt die monatliche Bewegung des Vorstandsvertrauens um 20 %: Läuft es gut, steigt es schneller, läuft es schlecht, fällt es schneller.',

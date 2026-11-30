@@ -21,6 +21,8 @@ import { monthLogPoints } from '../../engine/monthLog';
 import { seasonStartYear } from '../../data/timeline';
 import { fmtAxisMoney } from '../../ui/moneyAxis';
 import { balanceForecast } from './balanceForecast';
+import { crossesMajority, OwnerPanel } from './OwnerPanel';
+import { ownerOf } from '../../game/majorityOwner';
 import type { Club } from '../../types';
 
 /** Kontostand über die gesamte Zeit: Saisonenden (alte Spielstände vor dem Monatsverlauf),
@@ -167,13 +169,16 @@ export function CorporateBox({ g, onChange }: { g: Game; onChange: () => void })
             </div>
           );
         })}
+        <OwnerPanel club={club} />
         <div className="dsec">Anteile an den Investor (frei: {Math.max(0, maxExt - ext)} %)</div>
         <div className="dbtnrow">
           {[10, 15, 24].map((s) => {
             const q = investorQuote(g, s);
-            return chip(`inv${s}`, `${s} % · ${fmtDM(q.price)}`, `Ja, ${s} % für ${fmtDM(q.price)}`, () => sellInvestorShare(g, s), q.ok, q.reason);
+            const major = crossesMajority(club, s);
+            return chip(`inv${s}`, `${s} % · ${fmtDM(q.price)}`, major ? `Ja, ${s} % – wird Mehrheitseigner` : `Ja, ${s} % für ${fmtDM(q.price)}`, () => sellInvestorShare(g, s), q.ok, q.reason ?? (major ? 'Mit diesem Verkauf hält der Investor die Mehrheit und bestimmt mit.' : undefined));
           })}
         </div>
+        {maxExt > 50 && !ownerOf(club) && <div className="dnote">Über 50 % wird der Investor Mehrheitseigner: Er stellt Forderungen, mischt sich ein und kann Geld abziehen.<InfoTip k="mehrheitseigner" /></div>}
         <div className="dsec">Anteile an Sponsoren<InfoTip k="partneranteile" /></div>
         {partners.length ? <>
           <Select value={dealId} onChange={(v) => { setPick(v); setConfirm(null); }}

@@ -73,6 +73,7 @@ import { ticketsDaily } from './ticketsGame';
 import { ensureYouthTeams } from './youthTeams';
 import { applyLeagueBalance } from './leagueBalance';
 import { monthlyClubBusiness } from './clubBusiness';
+import { majorityOwnerDaily } from './majorityOwner';
 import { indoorDaily } from './indoorGame';
 import { campDaily } from './trainingCampGame';
 import { groundsDaily } from './groundsGame';
@@ -310,6 +311,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   groundsDaily(g, today); // Stadionumfeld: Bauvorhaben, Spiele, Monat, Saison (game/groundsGame.ts)
   merchDaily(g, today); // Fanartikel: Wochenabschluss, Nachverkauf, Assistent (game/merchGame.ts)
   { const room = dressingRoomDaily(g, today); if (room) dressingRoomIncidents(g, today, room); } // Kabine (game/dressingRoomGame.ts)
+  majorityOwnerDaily(g, today); // Mehrheitseigner: Zufriedenheit, Forderung, Einmischung (game/majorityOwner.ts)
   if (utcDom === 1) {
     recordMonthlyOv(g, today); // Stärke-Verlauf aller Spieler (game/ovHistory.ts)
     monthlyTrainingReport(g, today);

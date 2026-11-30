@@ -12,6 +12,7 @@ import { externalShare } from '../src/game/corporateGame';
 import { ledgerSeasons } from '../src/views/finance/ledger/ledgerModel';
 import { fmtRep } from '../src/ui/format';
 import type { Club } from '../src/types';
+import { runOwnerChecks } from './majority-owner-checks';
 
 let fails = 0;
 const ok = (cond: unknown, label: string) => { console.log(`${cond ? 'OK  ' : 'FEHL'} ${label}`); if (!cond) fails++; };
@@ -151,6 +152,9 @@ const last = rows[rows.length - 2];
 ok(rows[rows.length - 1].live && last.season === '2001/02', `Bilanz: ${rows.length} Saisons, letzte abgeschlossen ${last.season}`);
 ok(last.income.some((p) => p.cat.fin && p.value > 0), 'Bilanz zeigt Kreditauszahlung schraffiert');
 ok(me.finances.financing === undefined, 'Finanzierung zum Saisonende zurückgesetzt');
+
+// --- Mehrheitseigner + Achsen (Wunsch Pascal 11/2026) ---
+runOwnerChecks(g, ok);
 
 console.log(fails ? `\n${fails} Fehler.` : '\nKredite 2.0: alle Prüfungen bestanden.');
 process.exit(fails ? 1 : 0);
