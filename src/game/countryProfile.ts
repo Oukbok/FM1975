@@ -58,8 +58,9 @@ export function countryRef(g: Game, key: string): CountryRef {
   let kind: CountryKind = 'none';
   if (def?.cc === home) kind = 'home';
   else if (def?.cc === 'gdr' && home === 'ger') kind = 'ddr';
-  else if (g.world?.countries[key]) kind = 'world';
+  // Übersee-Ligen (game/overseasLeagues.ts) behalten das Kontinent-Profil (Meister, Kontinentalpokal); die Liga steht unter Statistiken › Liga.
   else if (CT_BY_KEY[key]) kind = 'continent';
+  else if (g.world?.countries[key]) kind = 'world';
   return { key, name: def?.name ?? info.name, code: info.code, cc: def?.cc, def, nation, kind };
 }
 
