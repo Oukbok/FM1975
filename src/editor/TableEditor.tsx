@@ -167,7 +167,7 @@ export function duplicateRow<T extends object>(rows: T[], row: T): T {
 }
 
 export function TableEditor<T extends object>({
-  rows, cols, onChange, makeRow, selected, onSelect, searchKeys = ['id', 'name'], title, onAdd, onDelete, canMove = true, csvName,
+  rows, cols, onChange, makeRow, selected, onSelect, searchKeys = ['id', 'name'], title, onAdd, onDelete, canMove = true, csvName, pageSize,
 }: {
   rows: T[];
   cols: Col[];
@@ -185,6 +185,8 @@ export function TableEditor<T extends object>({
   canMove?: boolean;
   /** Dateiname für den CSV-Export (ohne Endung). */
   csvName?: string;
+  /** Lange Listen (z. B. 600 Starspieler): zunächst nur so viele Zeilen zeichnen, Rest per Knopf. */
+  pageSize?: number;
 }) {
   const [q, setQ] = useState('');
   const [marked, setMarked] = useState<Set<number>>(new Set());
@@ -192,6 +194,7 @@ export function TableEditor<T extends object>({
   const [bulkCol, setBulkCol] = useState(cols.find((c) => !['id', 'key', 'reformId', 'town'].includes(c.key))?.key ?? cols[0]?.key ?? '');
   const [bulkVal, setBulkVal] = useState('');
   const [note, setNote] = useState<string | null>(null);
+  const [limit, setLimit] = useState(pageSize ?? Infinity);
   const fileRef = useRef<HTMLInputElement>(null);
   // Zeilenliste ist die echte Datenliste, nicht eine gefilterte Ansicht (dann geht Duplizieren/CSV-Anhängen).
   const own = !onAdd;
@@ -257,8 +260,11 @@ export function TableEditor<T extends object>({
   const bulkDef = cols.find((c) => c.key === bulkCol);
   const add = () => {
     if (onAdd) { onAdd(); onChange(); return; }
-    if (makeRow) { rows.push(makeRow()); onChange(); onSelect?.(rows.length - 1); }
+    if (makeRow) { rows.push(makeRow()); setLimit(Infinity); onChange(); onSelect?.(rows.length - 1); }
   };
+  // Ausgewählte Zeile (Suche, Prüfung) immer zeigen.
+  const lim = Math.max(limit, selected != null ? idx.indexOf(selected) + 1 : 0);
+  const shown = idx.length > lim ? idx.slice(0, lim) : idx;
 
   return (
     <div className="ed-table-wrap">
@@ -307,7 +313,7 @@ export function TableEditor<T extends object>({
             </tr>
           </thead>
           <tbody>
-            {idx.map((i) => (
+            {shown.map((i) => (
               <tr key={i} className={`${selected === i ? 'sel' : ''} ${marked.has(i) ? 'marked' : ''}`} data-rowid={rowKey(rows[i]) ?? ''} onClick={() => onSelect?.(i)}>
                 {movable && <td className="ed-ctrl">
                   <button className="ed-mini" title="Nach oben" onClick={(e) => { e.stopPropagation(); move(i, -1); }}>▲</button>
@@ -323,6 +329,9 @@ export function TableEditor<T extends object>({
             ))}
           </tbody>
         </table>
+        {shown.length < idx.length && (
+          <button className="ed-btn ed-more" data-act="table-more" onClick={() => setLimit(Infinity)}>Alle {idx.length} Einträge zeigen ({idx.length - shown.length} weitere)</button>
+        )}
       </div>
     </div>
   );

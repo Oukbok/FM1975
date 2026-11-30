@@ -61,7 +61,7 @@ export function LegendsSection({ ds, onChange }: P) {
       <StarFileBar ds={ds} onChange={onChange} />
       <datalist id={STAR_CLUB_LIST}>{starClubOptions(ds, cur?.country ?? 'GER').map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</datalist>
       <div className="ed-split">
-        <TableEditor rows={rows} cols={cols} onChange={changed} makeRow={make} selected={sel} onSelect={setSel} searchKeys={['id', 'firstName', 'lastName', 'country', 'club']} csvName="starspieler" />
+        <TableEditor rows={rows} cols={cols} onChange={changed} makeRow={make} selected={sel} onSelect={setSel} searchKeys={['id', 'firstName', 'lastName', 'country', 'club']} csvName="starspieler" pageSize={150} />
         {cur && <LegendForm key={sel} ds={ds} l={cur} onChange={changed} />}
       </div>
     </div>

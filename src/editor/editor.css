@@ -423,3 +423,7 @@ button.ed-issue:hover .ed-issue-go { color: var(--accent); }
 .ed-comp-stages .ed-in { min-width: 140px; }
 .ed-comp-stages td { vertical-align: middle; }
 @media (max-width: 1100px) { .ed-comp { flex-direction: column; } .ed-comp-list { width: 100%; max-height: 260px; } }
+
+/* Lange Tabellen: Rest per Knopf (TableEditor pageSize), Starspieler-Datei (Legends.tsx) */
+.ed-more { margin: 8px 0 8px 8px; }
+.ed-starfile { margin-bottom: 8px; }

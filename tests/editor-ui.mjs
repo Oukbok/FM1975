@@ -86,7 +86,20 @@ await page.locator('.ed-side').screenshot({ path: `${outDir}/clubs-crests.png` }
 await page.click('.ed-nav-item[data-sec="legends"]');
 await page.waitForTimeout(150);
 const lrows = await page.locator('.ed-table tbody tr').count();
-if (lrows !== 132) fail(`Legenden: ${lrows} statt 132 Einträge`);
+// Lange Liste (Wunsch Pascal 11/2026: ~600 Starspieler): erst 150 Zeilen, dann alle; Spalte Sterne sortiert.
+if (lrows !== 150) fail(`Legenden: ${lrows} statt 150 sichtbarer Einträge`);
+await page.locator('[data-act="table-more"]').click();
+await page.waitForTimeout(300);
+const lall = await page.locator('.ed-table tbody tr').count();
+if (lall < 600) fail(`Legenden: nur ${lall} Einträge nach „Alle zeigen“`);
+await page.locator('.ed-table thead th', { hasText: 'Sterne' }).click();
+await page.waitForTimeout(200);
+const firstStar = await page.locator('.ed-table tbody tr').first().locator('td').nth(5).locator('select').inputValue();
+if (firstStar !== '2.5' && firstStar !== '1' && firstStar !== '1.5' && firstStar !== '2') fail(`Legenden: Sortierung nach Sternen beginnt mit ${firstStar}`);
+await page.locator('.ed-table thead th', { hasText: 'Sterne' }).click();
+await page.locator('.ed-table thead th', { hasText: 'Sterne' }).click();
+await page.waitForTimeout(200);
+if (!await page.locator('[data-act="star-export"]').count() || !await page.locator('[data-act="star-import"]').count()) fail('Legenden: Export/Import der Starspieler fehlt');
 await page.locator('.ed-table tbody tr').nth(5).click();
 const legSide = page.locator('.ed-legend');
 // Charakter (Wunsch Pascal): eigene Gruppe, normale Felder, nicht „verdeckt“ beschriftet.
@@ -100,7 +113,7 @@ await legSide.locator('.ed-field:has-text("Konstanz") input').fill('42');
 await legSide.locator('.ed-field:has-text("Ehrgeiz") input').fill('77');
 await charSec.scrollIntoViewIfNeeded();
 await page.screenshot({ path: `${outDir}/legends-character.png` });
-await legSide.locator('.ed-field:has-text("Verein") select').first().selectOption({ index: 3 });
+await legSide.locator('.ed-field:has-text("Startverein") input').first().fill('fra');
 await legSide.locator('.ed-field:has-text("Erscheinungsjahr") input').first().fill('1990');
 await legSide.locator('.ed-field:has-text("Ansehen ≥") input').first().fill('80');
 await page.screenshot({ path: `${outDir}/legends-edited.png` });
