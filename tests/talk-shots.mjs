@@ -144,7 +144,7 @@ async function roleChange(page, name, role, reason) {
 }
 {
   const page = await open(1366, 768);
-  await roleChange(page, 'k1366_rolle', 'Einwechselspieler', 'Alter');
+  await roleChange(page, 'k1366_rolle', 'Einwechselspieler', 'Leistung');
   await page.close();
 }
 await browser.close();

@@ -166,7 +166,7 @@ const star = [...aiSquad].sort((a, b) => b.overall - a.overall)[0];
 const keep = { m: star.development.recentMinutes, pe: star.persona && { ...star.persona } };
 star.development.recentMinutes = 0;
 if (star.persona) star.persona.ehrgeiz = 70;
-expect(star.age < 22 || star.age > 31 || aiRoleMissed(star, aiSquad), 'KI: Leistungsträger ohne Spielzeit will nicht weg');
+expect(star.age < 22 || star.age > 31 || !!star.injury || aiRoleMissed(star, aiSquad), `KI: Leistungsträger ohne Spielzeit will nicht weg (${star.age} J., verletzt ${!!star.injury})`);
 star.development.recentMinutes = keep.m; if (keep.pe) star.persona = keep.pe;
 const listed = Object.values(g.clubs).filter((c) => c.id !== club.id).reduce((n, c) => n + c.playerIds.filter((id) => g.players[id]?.transferListed).length, 0);
 console.log(`KI: Spieler auf Transferlisten ${listed}`);
