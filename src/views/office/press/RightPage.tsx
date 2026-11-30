@@ -40,20 +40,20 @@ function Table({ api, ed }: { api: PressApi; ed: PressEdition }) {
 
 export function RightPage({ api, ed, cut }: { api: PressApi; ed: PressEdition; cut: Cuts }) {
   const g = api.g, my = g.managedClubId, intl = ed.intl;
-  // Kürzung rechts: Torjäger → Europapokal-Zeilen → Spitzenreiter → zweiter Absatz → Tabelle.
+  // Kürzung rechts (Stufen 0–13): Torjäger → Europapokal-Zeilen → Spitzenreiter → zweiter Absatz → Tabelle.
   const r = cut.right;
-  const showScorers = r < 1 && ed.scorers.length > 0;
-  const euroMax = Math.max(0, 8 - 2 * Math.min(4, Math.max(0, r - 1)));
-  const leadersMax = 6 - Math.min(3, Math.max(0, r - 5));
-  const paras = r >= 9 ? 1 : 2;
-  const showTable = r < 10 && ed.table.some((x) => x.played > 0);
+  const scorers = ed.scorers.slice(0, r < 1 ? 8 : r < 2 ? 4 : 0);
+  const euroMax = Math.max(0, 12 - 3 * Math.min(4, Math.max(0, r - 2)));
+  const leadersMax = 8 - Math.min(5, Math.max(0, r - 6));
+  const paras = r >= 12 ? 1 : 2;
+  const showTable = r < 13 && ed.table.some((x) => x.played > 0);
   let left = euroMax;
   const cups = (intl?.cups ?? []).map((c) => {
     const res = c.results.slice(0, left);
     left -= res.length;
     return { ...c, results: res };
   }).filter((c) => c.results.length);
-  const talents = (ed.talents ?? []).slice(0, Math.max(3, 8 - cut.side));
+  const talents = (ed.talents ?? []).slice(0, Math.max(3, 10 - cut.side));
 
   return (
     <div className="nz-page nz-r">
@@ -96,11 +96,11 @@ export function RightPage({ api, ed, cut }: { api: PressApi; ed: PressEdition; c
             <Table api={api} ed={ed} />
           </section>
         )}
-        {showScorers && (
+        {scorers.length > 0 && (
           <section>
             <div className="nz-sec">Torjäger</div>
             <div className="nz-scorers">
-              {ed.scorers.slice(0, 4).map((s) => (
+              {scorers.map((s) => (
                 <div key={s.id} className={`nz-scorer ${s.clubId === my ? 'me' : ''}`}>
                   <span className="name" role="button" tabIndex={0} onClick={() => api.openPlayer(s.id)}>{s.name}</span>
                   <Crest g={g} id={s.clubId} size={16} />

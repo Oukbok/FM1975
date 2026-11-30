@@ -872,22 +872,29 @@ Die **Zentrale** ist deine Startseite. Oben bleibt das Hauptmenü; den Kalender 
     id: 'presse',
     category: 'messages',
     title: 'Presse: die Sportzeitung',
-    keywords: ['presse', 'zeitung', 'spielerfoto', 'foto', 'schlagzeile', 'aufmacher', 'artikel', 'gerücht', 'gerüchteküche', 'ausgabe', 'archiv', 'kurz notiert', 'torjäger', 'kommentar'],
+    keywords: ['presse', 'zeitung', 'spielerfoto', 'foto', 'schlagzeile', 'aufmacher', 'artikel', 'gerücht', 'gerüchteküche', 'ausgabe', 'archiv', 'torjäger', 'kommentar', 'international', 'spitzenreiter', 'top talente', 'talente', 'fraktur'],
     body: `## Worum geht es?
 Unter **Zentrale › Presse** liest du die Sportzeitung des Spiels. Sie erscheint **einmal pro Woche, sonntagabends nach allen Spielen des Wochenendes**. Jede Ausgabe berichtet über die Woche von Montag bis Sonntag; Montagsspiele stehen in der Ausgabe der Woche danach. Die neue Ausgabe liegt vor, sobald der Sonntag gespielt ist. Oben rechts blätterst du zu älteren Ausgaben der laufenden Saison.
 
+## Aufbau der Doppelseite
+Die Zeitung ist im klassischen Stil gesetzt: der Kopf in Frakturschrift steht nur auf der linken Seite, gedruckt wird nur in Schwarz – Fotos erscheinen in Graustufen mit Druckraster.
+- **Links:** der **Aufmacher** mit großem Foto, daneben die **Ergebnisse des Spieltags** (vor dem ersten Spieltag die Paarungen) und der **Kommentar** bzw. weitere Artikel.
+- **Rechts:** **International** in zwei Spalten – ein Blick in die Auslandsligen und die Europapokalspiele der Woche –, darunter die **Spitzenreiter im Ausland** (vor dem ersten Spieltag die Meister der Vorsaison), die **Tabelle** deiner Liga (Spitze, dein Verein, Keller) und die **Torjäger**.
+- **Seitenleiste „Top Talente“:** die vielversprechendsten jungen Spieler deiner Liga (bis 20 Jahre) mit Position, Alter, Verein und Sternen. Die Sterne sind die Einschätzung der Redaktion – sie zeigen dieselbe Spanne wie im Transfermarkt, also nur so genau, wie du den Spieler kennst.
+Ist wenig Platz (kleine Bildschirme), kürzt die Zeitung zuerst die Nebenartikel, dann Europapokal-Zeilen und Spitzenreiter – Aufmacher, Ergebnisse und Tabelle bleiben.
+
 ## Was drinsteht
-- **Aufmacher** mit großer Schlagzeile und Bild – das wichtigste Ereignis, dein Verein wird etwas bevorzugt.
+- **Aufmacher** mit großer Schlagzeile und Foto – das wichtigste Ereignis, dein Verein wird etwas bevorzugt.
 - **Spielberichte** mit Torschützen, bestem Spieler und Fazit, **Spieltag-Überblick**, **Tabellenspitze** und **Abstiegskampf**.
 - **Transfermarkt** (alle Wechsel der Liga mit Ablöse), **Gerüchteküche** (gute Spieler mit auslaufendem Vertrag oder auf der Transferliste – nur Gerede, nicht bestätigt), **Trainerkarussell**, **Lazarett** (längere Ausfälle).
 - **Pokal** und **Europapokal** (Ergebnisse deutscher Vereine), **Talente** (junge Torschützen), **Rekorde** (Hattricks, Torjäger-Marken, Saison-Rekordkulisse), **Chronik**, **Hinter den Kulissen** (Gerüchte aus deiner Kabine), **Kommentar** zur Form deines Vereins und eine **Vorschau** aufs nächste Spiel.
-- Rechts: Ergebnisse des Spieltags, Tabelle (Spitze und Keller) und Torjäger **zum Erscheinungstag**; unten **Kurz notiert** mit weiteren Meldungen.
+- Tabelle und Torjäger gelten **zum Erscheinungstag**.
 
 ## Alles ist anklickbar
 Eine Schlagzeile öffnet den vollen Artikel mit allen Beteiligten und Knöpfen zum Ziel (Spielbericht, Tabelle, Transfermarkt, Kabine …). **Gesichter** öffnen das Spielerprofil, **Wappen und Vereinsnamen** das Vereinsprofil, ein Ergebnis den Spielbericht.
 
 ## Eigene Spielerfotos
-Hat dein Datensatz Fotos zu einem Spieler (Datensatz-Editor › **Spielerbilder & Fotos** bzw. **Starspieler**), zeigt die Zeitung bei Artikeln über ihn sein Foto statt des Gesichts – passend zur Art des Artikels (Spielbericht → Torjubel/Torschuss, Verletzung → Verletzung, Transfer/Gerücht → Vertrag, Talente → Training), sonst ein allgemeines Foto. Bis 1985 druckt das Blatt schwarzweiß. Auch das **Newscenter** zeigt bei Nachrichten, die einen solchen Spieler nennen, sein Foto statt des Pressefotos.
+Hat dein Datensatz Fotos zu einem Spieler (Datensatz-Editor › **Spielerbilder & Fotos** bzw. **Starspieler**), zeigt die Zeitung bei Artikeln über ihn sein Foto statt des Gesichts – passend zur Art des Artikels (Spielbericht → Torjubel/Torschuss, Verletzung → Verletzung, Transfer/Gerücht → Vertrag, Talente → Training), sonst ein allgemeines Foto. Die Zeitung druckt immer schwarzweiß. Auch das **Newscenter** zeigt bei Nachrichten, die einen solchen Spieler nennen, sein Foto statt des Pressefotos.
 
 ## Epochen
 Blattname und Aufmachung wechseln mit der Zeit (die Blätter sind erfunden). Ab den 2000ern taucht das Netz in den Texten auf, Ablösen stehen in der Währung deines Landes und ihrer Zeit.

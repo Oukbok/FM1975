@@ -1337,7 +1337,7 @@ export const INFO_TEXTS = {
   },
   presse: {
     title: 'Presse',
-    text: 'Die Sportzeitung erscheint einmal pro Woche, sonntagabends nach allen Spielen. Sie fasst Spiele, Tabelle, Transfers, Trainerwechsel, Verletzungen, Pokal und Europapokal zusammen. Schlagzeilen öffnen den Artikel, Gesichter das Spielerprofil, Wappen das Vereinsprofil.',
+    text: 'Die Sportzeitung erscheint einmal pro Woche, sonntagabends nach allen Spielen. Links stehen Aufmacher, Ergebnisse und Kommentar, rechts International (Auslandsligen, Europapokal), Tabelle und die Top Talente deiner Liga – die Sterne zeigen die Einschätzung der Redaktion, so genau, wie du den Spieler kennst. Schlagzeilen öffnen den Artikel, Gesichter das Spielerprofil, Wappen das Vereinsprofil.',
     wiki: 'presse',
   },
   // ---------------------------------------------------------------- Transferbilanz & Suche

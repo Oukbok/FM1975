@@ -26,7 +26,7 @@ const eraClass = (year: number) => year < 1986 ? 'np-e1' : year < 1998 ? 'np-e2'
 /** Kürzungsstufen je Bereich, wenn der Platz nicht reicht (1366×768 mit größerer Schrift, lange Namen). */
 export interface Cuts { lead: number; col: number; right: number; side: number }
 const NO_CUT: Cuts = { lead: 0, col: 0, right: 0, side: 0 };
-const LIMIT: Cuts = { lead: 7, col: 4, right: 11, side: 8 };
+const LIMIT: Cuts = { lead: 7, col: 4, right: 13, side: 7 };
 
 export function openStory(api: PressApi, id: string) {
   return {
@@ -115,10 +115,10 @@ export function Newspaper({ api, ed }: { api: PressApi; ed: PressEdition }) {
   // Artikel neben dem Aufmacher: Kommentar zuerst, Spieltags-Überblick entfällt (die Ergebnisse stehen daneben).
   const pool = ed.stories.filter((s) => !(s.kind === 'spieltag' && ed.matchday));
   const ordered = [...pool.filter((s) => s.kind === 'kommentar'), ...pool.filter((s) => s.kind !== 'kommentar')];
-  const colItems = ordered.slice(0, Math.max(0, 3 - cut.col));
-  const extra = ordered.slice(3, 3 + Math.max(0, 3 - cut.lead));
-  const paras = Math.max(1, 3 - Math.max(0, cut.lead - 3));
-  const small = cut.lead >= 6;
+  const colItems = ordered.slice(0, Math.max(0, 4 - cut.col));
+  const extra = ordered.slice(4, 4 + Math.max(0, 4 - cut.lead));
+  const paras = Math.max(1, 3 - Math.max(0, cut.lead - 4));
+  const small = cut.lead >= 7;
   const price = !g.homeCountry && !g.ddrHome ? issuePrice(year) : '';
   const m = ed.masthead;
 

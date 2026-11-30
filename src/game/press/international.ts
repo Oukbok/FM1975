@@ -25,6 +25,8 @@ export function inCountry(name: string): string {
 }
 
 const pts = (n: number) => n === 1 ? 'einen Punkt' : `${n} Punkte`;
+/** Dativ: „mit einem Punkt“, „mit 17 Punkten“. */
+const ptsDat = (n: number) => n === 1 ? 'einem Punkt' : `${n} Punkten`;
 
 /** Seite International aus Auslandsligen und Europapokal; null ohne Hintergrund-Welt. */
 export function pressInternational(c: PressCtx): PressIntl | null {
@@ -43,7 +45,7 @@ export function pressInternational(c: PressCtx): PressIntl | null {
       const t = leanTable(d, x.name, live.season);
       if (t.length < 2) continue;
       leaders.push({ country: COUNTRY_BY_KEY[x.name]?.name ?? x.name, first: t[0].clubId, firstPts: t[0].pts, second: t[1].clubId, secondPts: t[1].pts });
-      if (leaders.length >= 6) break;
+      if (leaders.length >= 8) break;
     }
     isLive = leaders.length > 0;
   }
@@ -52,7 +54,7 @@ export function pressInternational(c: PressCtx): PressIntl | null {
     for (const x of ranked) {
       if (!x.lastChampion) continue;
       leaders.push({ country: COUNTRY_BY_KEY[x.name]?.name ?? x.name, first: x.lastChampion, second: x.lastCupWinner && x.lastCupWinner !== x.lastChampion ? x.lastCupWinner : undefined });
-      if (leaders.length >= 6) break;
+      if (leaders.length >= 8) break;
     }
   }
 
@@ -77,7 +79,7 @@ export function pressInternational(c: PressCtx): PressIntl | null {
     headline = lead >= 4 ? `${n(a.first)} zieht ${inCountry(a.country)} davon`
       : lead === 0 ? `${a.country}: ${n(a.first)} und ${n(a.second)} gleichauf`
       : `${n(a.first)} führt ${inCountry(a.country)}`;
-    const s1 = `${inCountry(a.country)[0].toUpperCase()}${inCountry(a.country).slice(1)} steht ${n(a.first)} mit ${pts(a.firstPts ?? 0)} an der Spitze, ${lead === 0 ? 'punktgleich mit' : 'vor'} ${n(a.second)} (${a.secondPts}).`;
+    const s1 = `${inCountry(a.country)[0].toUpperCase()}${inCountry(a.country).slice(1)} steht ${n(a.first)} mit ${ptsDat(a.firstPts ?? 0)} an der Spitze, ${lead === 0 ? 'punktgleich mit' : 'vor'} ${n(a.second)} (${a.secondPts}).`;
     const s2 = b ? ` ${inCountry(b.country)[0].toUpperCase()}${inCountry(b.country).slice(1)} ${(b.firstPts ?? 0) - (b.secondPts ?? 0) === 0 ? `liegt ${n(b.first)} nur dank der Tordifferenz vor ${n(b.second)}` : `hat ${n(b.first)} ${pts((b.firstPts ?? 0) - (b.secondPts ?? 0))} Vorsprung auf ${n(b.second)}`}.` : '';
     body.push(s1 + s2);
   } else if (a) {
@@ -85,11 +87,11 @@ export function pressInternational(c: PressCtx): PressIntl | null {
     body.push(`Die Titelverteidiger im Ausland: ${leaders.slice(0, 4).map((x) => `${inCountry(x.country)} ${n(x.first)}`).join(', ')}.`);
   }
   if (cups.length) {
-    const own = (id: string) => !!g.clubs[id];
+    const own = (id: string) => !!g.clubs[id] || !!g.simClubs?.[id];
     const all = cups.flatMap((x) => x.results.map((r) => ({ ...x, r })));
     const pick = [...all.filter((x) => own(x.r.home) || own(x.r.away)), ...all.filter((x) => !own(x.r.home) && !own(x.r.away))].slice(0, 3);
     const first = pick[0];
-    body.push(`Im ${first.comp} (${first.round}) ${pick.length === 1 ? 'endete' : 'endeten'} ${pick.map((x) => `${n(x.r.home)} – ${n(x.r.away)} ${x.r.hg}:${x.r.ag}`).join(', ')}.`);
+    body.push(`${first.comp}, ${first.round}: ${pick.map((x) => `${n(x.r.home)} – ${n(x.r.away)} ${x.r.hg}:${x.r.ag}`).join(', ')}.`);
   } else if (isLive && leaders.length > 2) {
     const rest = leaders.slice(2, 4);
     body.push(`Weitere Spitzenreiter: ${rest.map((x) => `${n(x.first)} ${inCountry(x.country)} (${pts(x.firstPts ?? 0)})`).join(' und ')}.`);
@@ -99,7 +101,7 @@ export function pressInternational(c: PressCtx): PressIntl | null {
 }
 
 /** Top Talente: junge Spieler der eigenen Liga mit der besten Potenzial-Einschätzung (Wissenssystem). */
-export function pressTalents(g: Game, clubIds: string[], max = 8): PressTalent[] {
+export function pressTalents(g: Game, clubIds: string[], max = 10): PressTalent[] {
   const clubs = new Set(clubIds.filter((id) => g.clubs[id]));
   if (!clubs.size) for (const id of Object.keys(g.clubs)) clubs.add(id);
   const pick = (maxAge: number) => {

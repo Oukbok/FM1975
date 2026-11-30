@@ -27,8 +27,7 @@
 .nz-r { left: 53%; width: 43.6%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 250px); gap: 0 16px; }
 
 /* Druck: alle Bilder schwarzweiß (Wappen, Gesichter, Fotos) */
-.nz-sheet img, .nz-sheet svg:not(.nz-keep) { filter: grayscale(1) contrast(1.08); }
-.nz-sheet .mk-stars svg { filter: none; }
+.nz-sheet .np-face, .nz-sheet .np-crest, .nz-sheet .np-dot, .nz-sheet .np-crestimg { filter: grayscale(1) contrast(1.08); }
 
 /* ---------------------------------------------------------------- Grundtypo */
 .nz-kick { font: 700 10.5px/1.15 var(--np-sans); letter-spacing: 1.4px; text-transform: uppercase; color: var(--print); margin-bottom: 4px; }
@@ -104,11 +103,12 @@
 .nz-cup .nz-kick { margin-bottom: 2px; }
 .nz-tb { width: 100%; border-collapse: collapse; font: 400 12.5px/1.6 var(--np-sans); table-layout: fixed; }
 .nz-tb td { border-bottom: 1px dotted var(--print-dot); padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--print); }
-.nz-tb td.n { text-align: right; width: 28px; }
+.nz-tb td.n { text-align: right; width: 34px; }
 .nz-tb td.r { text-align: right; width: 40px; }
 .nz-tb td.p { text-align: right; font-weight: 800; width: 32px; }
 .nz-tb td.club .np-crest { vertical-align: -3px; margin-right: 5px; }
 .nz-tb tr.me td { font-weight: 800; }
+.nz-tb tr.me, .nz-tb tr.me:hover { background: none; box-shadow: none; }
 .nz-tb tr.gap td { text-align: center; border: 0; line-height: 1; }
 .nz-tb td.muted { color: var(--print-2); }
 .nz-lead-tb td.land { font-weight: 700; width: 22%; }

@@ -42,6 +42,10 @@ for (let k = 0; k < 8 && await page.locator('.modal-overlay').count(); k++) {
 }
 async function shot(name) {
   await page.waitForTimeout(350);
+  // Gesichter/Fotos laden verzögert: bis zu 3 s auf alle Bilder der Zeitung warten
+  await page.waitForFunction(() => [...document.querySelectorAll('.nz-sheet img')].every((i) => i.complete), null, { timeout: 3000 }).catch(() => {});
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(150);
   await page.screenshot({ path: `${outDir}/${prefix}_${name}.png` });
   const rep = await page.evaluate(() => {
     const out = [];
