@@ -51,7 +51,8 @@ export function runNationEraChecks(ok: Ok): void {
 
   // Vorlage „1. Liga 2025“ (Fehlerbericht: Tomáš Navrátil, Wolfsburg, geboren 1996, „Tschechoslowakei“)
   {
-    const txt = readFileSync('public/saves/liga1-2025.txt', 'utf8');
+    // Die Vorlage selbst ist inzwischen neu erzeugt (ohne alte Staaten) – der eingefrorene Stand vom 20.11. hat den Fehler noch.
+    const txt = readFileSync('tests/fixtures/saves/liga1-2025_2026-11-20_ead6e41.txt', 'utf8');
     const g = (JSON.parse(txt.startsWith('LZ1:') ? decompressFromUTF16(txt.slice(4))! : txt) as { game: Game }).game;
     const before = natCount(g);
     prepareLoadedGame(g);

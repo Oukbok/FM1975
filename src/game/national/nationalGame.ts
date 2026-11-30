@@ -350,11 +350,22 @@ export function nationalDaily(g: Game, today: string): void {
   rankingDaily(g, st, today, () => allStrengths(g, today)); // Weltrangliste: gestrige Länderspiele (Elo), Ausgabe am Monatsersten (ranking.ts)
   // Abstellungen: weg setzen bzw. zurück. Hat der Verein heute ein Pflichtspiel (z. B. Pokalfinale
   // während eines Turniers), spielt der Spieler für ihn – der Verband gibt ihn frei.
+  // Die Spiele eines Tages laufen in processDay VOR diesem Schritt (dayEvents.ts): Freigabe deshalb schon am
+  // Vortag (Kontrolllauf 11/2026: Pokalspiele im Länderspielfenster liefen mit 4–5 Spielern, die Engine brach ab).
   const playing = new Set<string>();
   if (Object.keys(st.away).length) {
-    for (const m of g.fixtures) if (m.date === today) { playing.add(m.homeClubId); playing.add(m.awayClubId); }
-    for (const r of g.cup?.rounds ?? []) for (const t of r.ties ?? []) if (t.date === today) { playing.add(t.homeClubId); playing.add(t.awayClubId); }
-    for (const cup of Object.values(g.euroCups ?? {})) for (const r of cup?.rounds ?? []) for (const t of r.ties ?? []) if (t.date === today) { playing.add(t.homeClubId); playing.add(t.awayClubId); }
+    const tomorrow = addDaysISO(today, 1);
+    const on = (d?: string) => d === today || d === tomorrow;
+    const add = (h: string, a: string) => { playing.add(h); playing.add(a); };
+    for (const m of g.fixtures) if (on(m.date)) add(m.homeClubId, m.awayClubId);
+    for (const r of g.cup?.rounds ?? []) for (const t of r.ties ?? []) {
+      if (on(t.date)) add(t.homeClubId, t.awayClubId);
+      for (const l of t.legs ?? []) if (on(l.date)) add(l.home, l.away);
+    }
+    for (const cup of Object.values(g.euroCups ?? {})) for (const r of cup?.rounds ?? []) for (const t of r.ties ?? []) {
+      if (on(t.date)) add(t.homeClubId, t.awayClubId);
+      for (const l of t.legs ?? []) if (on(l.date)) add(l.home, l.away);
+    }
   }
   for (const [id, span] of Object.entries(st.away)) {
     const p = g.players[id];
