@@ -154,7 +154,7 @@ export function mediaEra(year: number): number {
   return 0.3 * t;
 }
 
-export interface KnowCtx { fame?: FameIndex; g: Game; year: number; scout: number; home: string; leagueIds: Set<string>; meet: Map<string, number>; talks: Map<string, number>; soft: SoftItem[]; homeKey: string; areas: Map<string, number> }
+export interface KnowCtx { /** Vereine der Welt aus poolRows (nur Listen; game/knownMoney.ts trueMoney). */ clubs?: Map<string, WorldClubInfo>; fame?: FameIndex; g: Game; year: number; scout: number; home: string; leagueIds: Set<string>; meet: Map<string, number>; talks: Map<string, number>; soft: SoftItem[]; homeKey: string; areas: Map<string, number> }
 
 export function knowCtx(g: Game): KnowCtx {
   const fx = staffEffectsOf(g);

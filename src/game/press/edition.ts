@@ -50,11 +50,12 @@ export function buildEdition(g: Game, date: string): PressEdition {
   const m = mastheadFor(c.year);
   const number = issueNumber(date);
   const intl = pressInternational(c);
+  const sb = pressSidebar(c, number, league.table.map((r) => r.clubId), intl);
   return {
     date, from, masthead: m, number, volume: c.year - m.founded + 1, regular: isIssueDay(date),
     lead, stories, briefs, matchday: league.matchday, table: league.table, tableSize: league.table.length, scorers: league.scorers,
     upcoming: league.matchday ? null : upcomingMatchday(c),
     intl, league: c.league,
-    side: pressSidebar(c, number, league.table.map((r) => r.clubId), intl),
+    side: sb.side, sideExtra: sb.extra,
   };
 }

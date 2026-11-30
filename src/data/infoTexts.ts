@@ -1337,7 +1337,7 @@ export const INFO_TEXTS = {
   },
   presse: {
     title: 'Presse',
-    text: 'Die Sportzeitung erscheint einmal pro Woche, sonntagabends nach allen Spielen. Links stehen Aufmacher, Ergebnisse und Kommentar, rechts International (Auslandsligen, Europapokal), Tabelle und die Top Talente deiner Liga – die Sterne zeigen die Einschätzung der Redaktion, so genau, wie du den Spieler kennst. Schlagzeilen öffnen den Artikel, Gesichter das Spielerprofil, Wappen das Vereinsprofil.',
+    text: 'Die Sportzeitung erscheint einmal pro Woche, sonntagabends nach allen Spielen. Links stehen Aufmacher, Ergebnisse und Kommentar, rechts International (Auslandsligen, Europapokal), Tabelle und Torjäger deiner Liga. Die Seitenleiste wechselt: Top Talente deiner Liga (Sterne = Einschätzung der Redaktion, so genau, wie du den Spieler kennst), Torjäger international und – wenn sich etwas getan hat – die Fünfjahreswertung nach einer Europapokalwoche oder die neue Weltrangliste. Schlagzeilen öffnen den Artikel, Gesichter das Spielerprofil, Wappen das Vereinsprofil.',
     wiki: 'presse',
   },
   // ---------------------------------------------------------------- Transferbilanz & Suche

@@ -448,7 +448,10 @@ export function worldValue(w: WP, year: number): number {
  * ihrer Ebene. Spielerpool/Transfermarkt (Spalte Gehalt) und angelegte Weltspieler (Verhandlung).
  */
 export function worldPlayerWage(g: Game, clubId: string, ov: number, year: number): number {
-  const c = worldClubInfo(g, clubId);
+  return worldWageOf(worldClubInfo(g, clubId), ov, year);
+}
+/** Wie `worldPlayerWage`, aber mit schon nachgeschlagenem Verein (Listen: spart je Zeile `worldClubInfo`). */
+export function worldWageOf(c: WorldClubInfo | undefined, ov: number, year: number): number {
   const pay = c ? worldClubPay(c.strength, c.level, tierWageLevel(c.level, year)) : 1;
   return Math.max(5, Math.round(wageForOverall(ov, year) * pay));
 }
