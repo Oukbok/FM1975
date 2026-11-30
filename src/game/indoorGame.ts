@@ -26,7 +26,7 @@ import { book } from '../engine/finances';
 import { recordInjury } from '../engine/history';
 import { hashStr, mulberry32 } from '../engine/leagues';
 import { createMatchInjury } from '../engine/match/finish';
-import { ensureBrand } from '../engine/clubEconomy';
+import { addBrand, ensureBrand } from '../engine/clubEconomy';
 import { Player } from '../types';
 import { addTitleRecord } from './clubRecords';
 import { CHOICE_HANDLERS } from './eventsGame';
@@ -507,7 +507,7 @@ function mastersTitleEffects(g: Game, id: string, cur: IndoorWinter): void {
   for (const pid of club.playerIds) { const p = g.players[pid]; if (p) p.morale = bumpMorale(p.morale, 1); }
   club.reputation = clamp(club.reputation + 0.4, 0, 100);
   const b = ensureBrand(club);
-  b.regional = clamp(b.regional + 1, 0, 100); b.national = clamp(b.national + 1, 0, 100);
+  addBrand(b, { regional: 1, national: 1 });
   if (id === g.managedClubId && g.environment) g.environment.fanMood = clamp(g.environment.fanMood + 3, 0, 100);
 }
 

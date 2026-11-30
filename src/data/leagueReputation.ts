@@ -1,9 +1,10 @@
 // =============================================================================
 // LIGARUF JE LAND — historische Zielkurve (Option „Entwicklung der Ligen“)
 // -----------------------------------------------------------------------------
-// Ligaruf 0–100: wie stark und angesehen die Liga eines Landes in Europa ist
-// (100 = beste Liga Europas, ~80 = obere Spitzenligen, ~60 = solide Mittelklasse,
-// ~40 = kleine Liga). Stützpunkte [Saison-Startjahr, Ruf], dazwischen linear, vor
+// Ligaruf 0–100: wie stark und angesehen die Liga eines Landes in Europa ist. Die Kurven
+// unten sind Rohwerte (100 = beste Liga Europas, ~80 = obere Spitzenligen, ~60 = solide
+// Mittelklasse, ~40 = kleine Liga); angezeigt wird gestaucht (siehe SKALA unten: beste Liga ≈ 90,
+// 100 nur bei jahrelanger Dominanz im Europapokal). Stützpunkte [Saison-Startjahr, Ruf], dazwischen linear, vor
 // dem ersten und nach dem letzten Punkt konstant. Schlüssel = Hintergrund-Schlüssel
 // des Landes (data/world/countries.ts `key`).
 //
@@ -94,8 +95,26 @@ export const LEAGUE_REP_CURVES: Record<string, RepCurve> = {
 /** Übersee-Ligen: nicht in der Europa-Reihung (Fünfjahreswertung, Tiefe der Auslandsligen, verdienter Ruf). */
 export const OVERSEAS_REP_KEYS: ReadonlySet<string> = new Set(['Brasilien', 'Argentinien', 'Mexiko', 'USA', 'Japan', 'China', 'Saudi-Arabien']);
 
-/** Historischer Ligaruf eines Landes im Jahr (Saison-Startjahr); unbekanntes Land = 45. */
-export function repTargetAt(key: string, year: number): number {
+// -----------------------------------------------------------------------------
+// SKALA (Wunsch Pascal 11/2026: „Es soll schwer sein, auf 100 zu kommen.“)
+// Die Kurven oben sind Rohwerte (beste Liga der Zeit = 100). Angezeigt und gerechnet wird ein
+// gestauchter Ruf: bis 80 unverändert, darüber zählt jeder Rohpunkt halb – die beste Liga einer
+// Zeit steht so bei rund 90. Die letzten zehn Punkte bis 100 gibt es nur über Dominanz im
+// Europapokal (engine/leagueRepTitles.ts): Eine Liga muss mehrere Jahre hintereinander viele
+// oder fast alle Wettbewerbe gewinnen. Für das Landesniveau wird der Ruf wieder aufgespreizt
+// (`expandRep`), damit die Stärke der Ligen genau wie vorher kalibriert bleibt; Dominanz bringt
+// dort höchstens +4 Rohpunkte (= +1 Stärkepunkt).
+// -----------------------------------------------------------------------------
+/** Ab hier wird der Ruf gestaucht. */
+export const REP_KNEE = 80;
+/** Rohwert → Ruf (0–90; mehr nur über Dominanz). */
+export const compressRep = (raw: number): number => (raw <= REP_KNEE ? raw : REP_KNEE + (raw - REP_KNEE) * 0.5);
+/** Ruf → Rohwert für das Landesniveau (Umkehrung von compressRep; über 90 = Dominanz, gedämpft). */
+export const expandRep = (rep: number): number =>
+  rep <= REP_KNEE ? rep : rep <= 90 ? REP_KNEE + (rep - REP_KNEE) * 2 : 100 + (rep - 90) * 0.4;
+
+/** Rohwert der Kurve (beste Liga der Zeit = 100); unbekanntes Land = 45. */
+export function repRawAt(key: string, year: number): number {
   const cv = LEAGUE_REP_CURVES[key];
   if (!cv?.length) return 45;
   if (year <= cv[0][0]) return cv[0][1];
@@ -107,4 +126,9 @@ export function repTargetAt(key: string, year: number): number {
     }
   }
   return cv[cv.length - 1][1];
+}
+
+/** Historischer Ligaruf eines Landes im Jahr (Saison-Startjahr) auf der Anzeige-Skala (höchstens 90). */
+export function repTargetAt(key: string, year: number): number {
+  return compressRep(repRawAt(key, year));
 }

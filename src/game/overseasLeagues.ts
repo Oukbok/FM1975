@@ -19,7 +19,7 @@
 // =============================================================================
 import type { Game } from './state';
 import { CT_BY_CC, ctClubActive, ctLeagueActive, ctStrength, type CtClub, type CtCountry } from '../data/world/continents';
-import { repTargetAt } from '../data/leagueReputation';
+import { expandRep, repTargetAt } from '../data/leagueReputation';
 import { makeCountry, softClubStrength, legacyCountryLevel, REP_LEVEL_K, type WorldCountry } from '../engine/world';
 import { investorStrengthBonus, leagueProgram } from './worldInvestors';
 import { worldClubs, WP_FIELD as W } from './worldPool';
@@ -104,7 +104,7 @@ function syncCountry(g: Game, c: WorldCountry, def: CtCountry, max: number, year
   // Ligaruf nur mit Option „Entwicklung der Ligen“ (wie Europa); die Tabelle Ligaansehen rechnet sonst `overseasRep`.
   if (!g.leagueRepMode) return;
   const rep = overseasRep(g, def.key, year);
-  if (c.repBase == null) { c.repBase = legacyCountryLevel(c, year) - REP_LEVEL_K * rep; c.repStart = rep; c.repHist = []; }
+  if (c.repBase == null) { c.repBase = legacyCountryLevel(c, year) - REP_LEVEL_K * expandRep(rep); c.repStart = rep; c.repHist = []; }
   const prev = c.rep;
   c.rep = rep;
   if (season && prev != null) { (c.repHist ??= []).push(rep); while (c.repHist.length > 10) c.repHist.shift(); }
