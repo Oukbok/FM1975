@@ -84,10 +84,9 @@ export function PlanSquad({ pros, youth, squad, invited, setSquad, setInvited }:
       <section className="cp-squad-main">
         <div className="cp-squad-bar">
           <span className="cp-sec">Profis <b>{pros.filter((p) => squad.has(p.id)).length}</b> von {pros.length}</span>
-          <span className="cp-qlabel">Auswahl</span>
           <button className="btn btn-ghost btn-sm cp-qbtn" onClick={() => setSquad(new Set(healthy.map((p) => p.id)))}>Alle Gesunden</button>
-          <button className="btn btn-ghost btn-sm cp-qbtn" onClick={() => setSquad(new Set(pros.map((p) => p.id)))}>Verletzte zur Reha mit</button>
-          <button className="btn btn-ghost btn-sm cp-qbtn" onClick={() => setSquad(new Set([...healthy].sort((a, b) => b.overall - a.overall).slice(0, 20).map((p) => p.id)))}>Nur die besten 20</button>
+          <button className="btn btn-ghost btn-sm cp-qbtn" onClick={() => setSquad(new Set(pros.map((p) => p.id)))} title="Alle Profis, Verletzte reisen zur Reha mit">Mit Verletzten</button>
+          <button className="btn btn-ghost btn-sm cp-qbtn" onClick={() => setSquad(new Set([...healthy].sort((a, b) => b.overall - a.overall).slice(0, 20).map((p) => p.id)))} title="Nur die 20 stärksten gesunden Profis">Beste 20</button>
         </div>
         <Head sort={sortP} onSort={setSortP} />
         <div className="cp-pl-list">

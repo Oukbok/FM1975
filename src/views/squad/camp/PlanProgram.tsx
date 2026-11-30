@@ -14,6 +14,8 @@ import { CAMP_FOCUS, CAMP_FOCUS_ORDER } from '../../../engine/trainingCamp';
 import type { Player } from '../../../types';
 import { InfoTip } from '../../../ui/InfoTip';
 
+const DRILL_HINT = 'Kosten aus den Taktik-Punkten. Jeder Inhalt trainiert seine Attribute gezielt: Chance auf +1 je Spieler (Junge mit Luft nach oben eher), Vorrang bei den nächsten Aufwertungen. Ein +1 verbraucht Entwicklungspunkte des Lagers – mehr, als das Lager ohnehin bringt, holst du so nicht heraus.';
+
 export function PlanProgram({ program, setProgram, tests, setTests, travelers, days }: {
   program: CampProgram; setProgram: (p: CampProgram) => void; tests: number; setTests: (n: number) => void;
   /** Gesunde Mitreisende (Vorschau der Taktik-Inhalte). */
@@ -75,7 +77,7 @@ export function PlanProgram({ program, setProgram, tests, setTests, travelers, d
       </div>
       <div className={`pp-left ${left ? 'open' : ''}`}><span>Verbleibende Punkte</span><b>{left}</b></div>
       <div className="pp-area-text">{CAMP_AREAS[shown].text}</div>
-      <div className="pp-sec">Taktik-Inhalte <span className="pp-sec-v">{spent} von {tPts} Taktik-Punkten</span></div>
+      <div className="pp-sec" title={DRILL_HINT}>Taktik-Inhalte <span className="pp-sec-v">{spent} von {tPts} Taktik-Punkten</span></div>
       <div className="pp-drills">
         {CAMP_DRILL_ORDER.map((id) => {
           const def = CAMP_DRILLS[id];
@@ -91,7 +93,7 @@ export function PlanProgram({ program, setProgram, tests, setTests, travelers, d
           );
         })}
       </div>
-      <div className="pp-hint">Kosten aus den Taktik-Punkten. Jeder Inhalt trainiert seine Attribute gezielt: Chance auf +1 je Spieler (Junge mit Luft nach oben eher), Vorrang bei den nächsten Aufwertungen. Ein +1 verbraucht Entwicklungspunkte des Lagers – mehr, als das Lager ohnehin bringt, holst du so nicht heraus.</div>
+      <div className="pp-hint">{DRILL_HINT}</div>
       <label className="cp-dur pp-tests"><span>Testspiele vor Ort <b>{tests}</b></span>
         <input type="range" min={0} max={4} value={tests} onChange={(e) => setTests(Number(e.target.value))} /></label>
     </section>
