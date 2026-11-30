@@ -1465,7 +1465,7 @@ export const INFO_TEXTS = {
   },
   rollen: {
     title: 'Rollen und Zufriedenheit',
-    text: 'Jeder Spieler hat eine Rolle mit messbarer Erwartung: Anteil der möglichen Einsatzminuten (Starspieler 80 %, Stammspieler 62 %, Rotation 40 %, Joker 22 %, Talent 10 %, Ersatz 6 %; Bankrollen bis 1994/95 weniger, weil nur zweimal gewechselt wurde). Verletzt oder gesperrt verpasste Spiele zählen nicht, 85 % der Erwartung reichen. Die Zufriedenheit mit der Rolle wirkt auf Moral, Vertragszufriedenheit, Wechselwunsch und Verlängerung.',
+    text: 'Jeder Spieler hat eine Rolle mit messbarer Erwartung: Anteil der möglichen Einsatzminuten (Starspieler 80 %, Stammspieler 62 %, Rotation 40 %, Joker 22 %, Talent 10 %, Ersatz 6 %; Bankrollen bis 1994/95 weniger, weil nur zweimal gewechselt wurde). Verletzt oder gesperrt verpasste Spiele zählen nicht, 85 % der Erwartung reichen – unzufrieden wird nur, wer seine Minuten klar nicht bekommt (Ersatztorwart: keine Erwartung). Ohne Absprache teilt der Trainer die Rolle nach seinem Plan zu (Startelf, erste Einwechselspieler, übrige). Die Zufriedenheit mit der Rolle wirkt auf Moral, Vertragszufriedenheit, Wechselwunsch und Verlängerung.',
     wiki: 'squad-roles',
   },
   rollenZusage: {

@@ -25,6 +25,8 @@ import {
 import type { Club, Player, Position } from '../types';
 import { GROUP_OF, type PosGroup } from '../engine/aiManager';
 import { getFormation } from '../data/formations';
+import { resolveLineup } from '../engine/match/team';
+import { eraRules } from '../engine/match/era';
 import { moraleJolt } from './moraleJolt';
 import type { Game } from './state';
 import type { SPStatus } from './seasonPromisesGame';
@@ -91,6 +93,58 @@ export function baseRoleOf(g: Game, p: Player, club = g.clubs[p.clubId]): RoleKe
   return deriveRole({ age: p.age, overall: p.overall, pot: potOf(p) }, squadSpot(p, squadOf(g, club), startersOf(club)));
 }
 
+// -----------------------------------------------------------------------------
+// Zuteilung durch den Trainer (Wunsch Pascal: eine gesunde Mannschaft hat kaum Unzufriedene)
+// -----------------------------------------------------------------------------
+/**
+ * Plan des Trainers für einen gesunden Kader: Startelf + Bank, wie sie am Spieltag aufgestellt
+ * würden (dieselbe Aufstellung wie die Engine `resolveLineup` – Formation, Eignung, Meldeliste,
+ * Ausländergrenze), aber ohne Verletzungen/Sperren und mit voller Frische. Je Verein und Tag
+ * zwischengespeichert.
+ */
+interface SquadPlan { xi: Set<string>; bench: string[]; key: string }
+const PLAN = new WeakMap<Club, SquadPlan>();
+export function squadPlanOf(g: Game, club: Club): SquadPlan {
+  const squad = squadOf(g, club);
+  const key = `${g.calendar.currentDate}|${squad.map((p) => `${p.id}:${p.overall}`).join(',')}|${club.tactics?.formation ?? ''}`;
+  const c = PLAN.get(club);
+  if (c && c.key === key) return c;
+  const year = roleYear(g);
+  const fit: Record<string, Player> = {};
+  for (const p of squad) fit[p.id] = { ...p, injury: null as unknown as Player['injury'], suspensionMatches: 0, availability: 'available', frische: 100 } as Player;
+  const human = club.id === g.managedClubId && !(g as Game & { simAutoManage?: boolean }).simAutoManage && (club.tactics?.startingXI?.length ?? 0) >= 11;
+  const lu = resolveLineup(club, fit, human, eraRules(year).benchSize, { year, league: true, plan: true });
+  const plan: SquadPlan = { xi: new Set(lu.xi.map((x) => x.p.id)), bench: lu.bench.map((p) => p.id), key };
+  PLAN.set(club, plan);
+  return plan;
+}
+
+/**
+ * Rolle, die der Trainer zuteilt (`auto`): Startelf → Stammspieler (Starspieler, wenn er klar
+ * herausragt), die ersten Einwechselspieler der Bank (so viele, wie gewechselt werden darf) →
+ * Einwechselspieler, übrige Bank und Kader → Ersatzspieler; junge Talente mit Luft nach oben →
+ * Perspektivspieler. So passt die Erwartung zu den Minuten, die der Trainer tatsächlich vergibt.
+ */
+export function plannedRoleOf(g: Game, p: Player, club = g.clubs[p.clubId]): RoleKey {
+  if (!club) return 'backup';
+  const plan = squadPlanOf(g, club);
+  const year = roleYear(g);
+  const gk = p.naturalPosition === 'TW';
+  let r: RoleKey;
+  if (plan.xi.has(p.id)) {
+    const lage = baseRoleOf(g, p, club);
+    r = lage === 'star' ? 'star' : 'key';
+  } else {
+    const field = plan.bench.filter((id) => g.players[id]?.naturalPosition !== 'TW');
+    const i = gk ? -1 : field.indexOf(p.id);
+    const subs = eraRules(year).maxSubs;
+    r = i >= 0 && i < subs ? 'sub' : 'backup';
+  }
+  // Perspektivspieler nur, wer im Spieltagskader steht – Einsätze zum Lernen gibt es nur von der Bank.
+  if (r === 'sub' && p.age <= 21 && potOf(p) >= p.overall + 5) r = 'prospect';
+  return r;
+}
+
 function freshRole(p: Player, r: RoleKey, src: PlayerRole['src'], date: string, season: string): PlayerRole {
   const st = p.seasonStats;
   return { r, src, on: date, season, c: [0, 0, 0, 0, 0], l: [st?.appearances ?? 0, st?.starts ?? 0, st?.minutesPlayed ?? 0], sat: 62 };
@@ -107,7 +161,7 @@ export function setRole(g: Game, p: Player, r: RoleKey, src: PlayerRole['src'], 
 export function ensureRoles(g: Game, today = g.calendar.currentDate): void {
   const club = g.clubs[g.managedClubId];
   if (!club) return;
-  for (const p of squadOf(g, club)) if (!p.role) p.role = freshRole(p, baseRoleOf(g, p, club), 'auto', today, g.season);
+  for (const p of squadOf(g, club)) if (!p.role) p.role = freshRole(p, plannedRoleOf(g, p, club), 'auto', today, g.season);
 }
 
 /** Migration beim Laden (idempotent). */
@@ -136,7 +190,7 @@ export function rolesDaily(g: Game, today: string): void {
     const r = p.role!;
     if (r.season === g.season) continue;
     const keepPromise = r.src !== 'auto';
-    const next = keepPromise ? r.r : baseRoleOf(g, p, club);
+    const next = keepPromise ? r.r : plannedRoleOf(g, p, club);
     p.role = { ...freshRole(p, next, keepPromise ? r.src : 'auto', today, g.season), h: r.h, w: r.w?.slice(-8), sat: Math.round((r.sat + 62) / 2), on: keepPromise ? r.on : today };
   }
   // Vereinsspiele seit gestern: Startelf-Zuwächse des Kaders ÷ 11.
@@ -162,7 +216,15 @@ export function rolesDaily(g: Game, today: string): void {
   for (const p of squad) { const st = p.seasonStats; p.role!.l = [st.appearances, st.starts, st.minutesPlayed]; }
   const md = today.slice(5);
   // Monatlich: zugeteilte Rollen nach der aktuellen Lage im Kader (Zugänge, Entwicklung, Formation).
-  if (today.slice(8) === '01') for (const p of squad) { const r = p.role!; if (r.src === 'auto') { const b = baseRoleOf(g, p, club); if (b !== r.r) { r.r = b; r.on = today; } } }
+  // Steigt die Rolle, beginnt die Messung neu (die Erwartung gilt ab der neuen Rolle, nicht rückwirkend).
+  if (today.slice(8) === '01') for (const p of squad) {
+    const r = p.role!;
+    if (r.src !== 'auto') continue;
+    const b = plannedRoleOf(g, p, club);
+    if (b === r.r) continue;
+    if (roleIdx(b) > roleIdx(r.r)) { const st = p.seasonStats; r.c = [0, 0, 0, 0, 0]; r.l = [st.appearances, st.starts, st.minutesPlayed]; }
+    r.r = b; r.on = today;
+  }
   if (new Date(`${today}T00:00:00Z`).getUTCDay() === 1) weeklyRoles(g, club, squad, today);
   if (md === '01-02') midSeasonReminders(g, squad, today);
   if (md === '06-29') settleRoles(g, club, squad, today);
@@ -177,7 +239,7 @@ export function roleSatOf(g: Game, p: Player, club = g.clubs[g.managedClubId]) {
   const share = roleShare(r.c);
   const t = roleSatTarget({
     role: r.r, share, rating: p.seasonStats.ratedMatches ? p.seasonStats.averageRating : 0, rated: p.seasonStats.ratedMatches,
-    base, promised: r.src !== 'auto', pe: { ehrgeiz: pe.ehrgeiz, loyalitaet: pe.loyalitaet }, age: p.age, year: roleYear(g),
+    base, promised: r.src !== 'auto', pe: { ehrgeiz: pe.ehrgeiz, loyalitaet: pe.loyalitaet }, age: p.age, year: roleYear(g), gk: p.naturalPosition === 'TW',
   });
   return { ...t, share, base };
 }
@@ -212,7 +274,7 @@ function midSeasonReminders(g: Game, squad: Player[], today: string): void {
     const r = p.role!;
     if (r.src === 'auto' || r.mid === g.season) continue;
     const s = roleShare(r.c);
-    const need = roleNeed(r.r, roleYear(g));
+    const need = roleNeed(r.r, roleYear(g), p.naturalPosition === 'TW');
     if (s.avail < 8 || s.minShare >= need * 0.8) continue;
     r.mid = g.season;
     p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) - 4, 0, 100);
@@ -233,7 +295,7 @@ function settleRoles(g: Game, club: Club, squad: Player[], today: string): void 
     const r = p.role!;
     if (r.h?.some((x) => x[0] === yr)) continue;
     const s = roleShare(r.c);
-    const v = roleVerdict(r.r, s, yr);
+    const v = roleVerdict(r.r, s, yr, p.naturalPosition === 'TW');
     (r.h ??= []).push([yr, roleIdx(r.r), Math.round(s.minShare * 100), Math.round(s.startShare * 100), r.sat, v === 'excused' ? 0 : v === 'kept' ? 1 : r.src === 'auto' ? 3 : 2]);
     if (r.h.length > 8) r.h.splice(0, r.h.length - 8);
     if (r.src === 'auto' || v === 'excused') continue;
@@ -302,7 +364,7 @@ export function rolePromiseStatus(g: Game, p: Player): SPStatus | null {
   if (!r || r.src === 'auto') return null;
   const last = r.h?.[r.h.length - 1];
   const s = roleShare(r.c);
-  const need = roleNeed(r.r, roleYear(g));
+  const need = roleNeed(r.r, roleYear(g), p.naturalPosition === 'TW');
   const txt = `${roleLabel(r.r)}: ${s.avail ? `${pct(s.minShare)} der möglichen Minuten` : 'noch keine Spiele'}, nötig ${pct(need * 0.85)}`;
   if (last && last[0] === seasonYear(g.season) && last[5]) return { s: last[5] === 1 ? 'kept' : 'broken', text: txt };
   if (s.avail < ROLE_MIN_GAMES) return { s: 'open', text: txt };

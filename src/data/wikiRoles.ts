@@ -26,7 +26,8 @@ Jeder Profi deines Kaders hat eine **Rolle** mit einer messbaren Erwartung: dem 
 Die Bankrollen hängen an der Auswechselregel: Bis 1994/95 (zwei Wechsel) gilt für Einwechsel-, Perspektiv- und Ersatzspieler nur 60 % der Werte, ab 2020/21 (fünf Wechsel) 115 %.
 
 ### Zugeteilt oder zugesagt
-- **Zugeteilt:** Jeder Spieler ohne Absprache bekommt die Rolle, die seine Lage im Kader hergibt – Rang in seiner Positionsgruppe nach Stärke, Zahl der Plätze in deiner Formation, Abstand zur ersten Elf. Der Trainer passt sie jeden Monat und zur neuen Saison an. Zugeteilte Rollen kosten keine Glaubwürdigkeit.
+- **Zugeteilt:** Jeder Spieler ohne Absprache bekommt die Rolle, die zum Plan des Trainers passt: Wer in der Startelf steht, die er für einen gesunden Kader aufstellen würde (Formation, Eignung, Meldeliste, Ausländergrenze), ist **Stammspieler** (ragt er klar heraus: **Starspieler**); die ersten Einwechselspieler der Bank – so viele, wie gewechselt werden darf – sind **Einwechselspieler** (junge Talente mit Luft nach oben: **Perspektivspieler**); alle übrigen **Ersatzspieler**. So passt die Erwartung zu den Minuten, die er tatsächlich vergibt. Der Trainer passt die Rolle jeden Monat und zur neuen Saison an; steigt sie, beginnt die Messung neu. Zugeteilte Rollen kosten keine Glaubwürdigkeit.
+- **Spielpraxis:** Wer für seine Rolle zu selten spielt, bekommt bei ähnlicher Eignung den Vorzug für die Bank und beim Einwechseln; in entschiedenen Spielen wechselt der Trainer auch einmal eigens dafür ein.
 - **Zugesagt:** Vereinbarst du eine Rolle am **Verhandlungstisch** oder im **Spielergespräch**, ist sie ein Versprechen. Am **29. Juni** zählt die Bilanz: erfüllt = Glaubwürdigkeit +2 und Moral +; verfehlt = Glaubwürdigkeit −8, Zufriedenheit und Moral sinken stark, Ehrgeizige wollen weg. Am **2. Januar** erinnert er dich, wenn er unter 80 % der Erwartung liegt. Die Zusage bleibt über die Saison hinaus bestehen, bis du sie im Gespräch änderst oder einen neuen Vertrag schließt.
 
 ## Die Rolle am Verhandlungstisch
@@ -41,7 +42,7 @@ Die Rolle wirkt auf das ganze Paket: Eine **größere Rolle** spart Gehalt (bis 
 Im **Spielerprofil**, Reiter **Rolle**, siehst du Rolle, Herkunft, Erwartung, Konkurrenz auf der Position, die Zufriedenheit (0–100) mit Gründen, die Spielzeit gegen die Erwartung als Balken, den Wochenverlauf und frühere Saisons. In **Kader › Kader** zeigt die Spalte **Rolle** die Kurzform mit einem Farbkästchen (grün zufrieden, gelb geht so, orange unzufrieden, rot verärgert); **Z** = Zusage.
 
 Die Zufriedenheit folgt jeden Montag ihrem Zielwert:
-- **Spielzeit gegen Erwartung** zählt am meisten. Bankrollen wissen um ihren Platz – ganz ohne Einsatz werden aber auch sie unzufrieden.
+- **Spielzeit gegen Erwartung** zählt am meisten. Solange er mindestens **85 %** seiner Erwartung spielt, bleibt er zufrieden – unzufrieden wird nur, wer seine Minuten klar nicht bekommt. Bankrollen wissen um ihren Platz (Junge bis 20 sind besonders geduldig) – ganz ohne Einsatz werden aber auch sie unzufrieden. Der **Ersatztorwart** erwartet keine Minuten: Er weiß, dass er nur bei einem Ausfall spielt.
 - **Leistung:** Wer selbst schwach spielt, sieht es ein; wer gute Noten hat und trotzdem draußen sitzt, versteht es nicht.
 - **Konkurrenz:** Sieht er, dass andere stärker sind, murrt er weniger – bei einer Zusage nur wenig.
 - **Charakter:** Ehrgeizige nehmen es sich zu Herzen, Loyale halten mehr aus.

@@ -4,6 +4,7 @@
 // =============================================================================
 import { defStyleOf } from '../tacticEra';
 import { pickBench } from '../benchPick';
+import { minutesHunger } from '../squadRoles';
 import { countsAsForeign, cupTiedOf, euroListOf, isNational, leagueListOf, matchForeignCap } from '../registration';
 import type { Club, Player, Position, Tactics } from '../../types';
 import { POSITION_GROUPS } from '../../types';
@@ -124,7 +125,7 @@ export interface ResolvedLineup {
  *   (verletzt/gesperrt) werden slotgenau mit dem passendsten Ersatz besetzt.
  * - KI-Verein: stellt in der eigenen Formation jedes Mal neu auf (Eignung × Frische).
  */
-export function resolveLineup(club: Club, players: Record<string, Player>, human: boolean, benchSize: number, ctx?: { year: number; euro?: boolean; /** Liga/Landespokal/nationaler Supercup: Liga-Meldeliste (engine/registration.ts `leagueListOf`). */ league?: boolean; /** Landespokal: Pokalbindung (engine/registration.ts `cupTiedOf`). */ cup?: boolean; /** Gegner: Leihspieler mit Einsatzverbot gegen ihren Stammverein fehlen (engine/loanDeal.ts). */ vs?: string }): ResolvedLineup {
+export function resolveLineup(club: Club, players: Record<string, Player>, human: boolean, benchSize: number, ctx?: { year: number; euro?: boolean; /** Liga/Landespokal/nationaler Supercup: Liga-Meldeliste (engine/registration.ts `leagueListOf`). */ league?: boolean; /** Landespokal: Pokalbindung (engine/registration.ts `cupTiedOf`). */ cup?: boolean; /** Gegner: Leihspieler mit Einsatzverbot gegen ihren Stammverein fehlen (engine/loanDeal.ts). */ vs?: string; /** Planung der Rollen (game/squadRolesGame.ts): ohne Vorzug für Spielpraxis. */ plan?: boolean }): ResolvedLineup {
   const t: Tactics | undefined = club.tactics;
   // Eigene Slot-Lagen (frei verschobene Positionen) gelten für den gespeicherten Plan.
   const formation = withLayout(getFormation(t?.formation), human ? t?.slotLayout : undefined);
@@ -205,7 +206,10 @@ export function resolveLineup(club: Club, players: Record<string, Player>, human
     const covered = bench.map((p) => p.naturalPosition);
     const xiPos = xi.map((x) => x.pos).filter((pos) => !covered.includes(pos));
     if (bench.some((p) => p.naturalPosition === 'TW')) xiPos.splice(0, xiPos.length, ...xiPos.filter((x) => x !== 'TW'));
-    pickBench(xiPos, rest, benchSize - bench.length, fits, pushBench);
+    // Spielpraxis (Wunsch Pascal): Wer für seine Rolle zu selten spielt, rückt bei ähnlicher Eignung in den Kader (bis +8 %).
+    const year = ctx?.year ?? 2000;
+    const bias = ctx?.plan ? undefined : (p: Player) => 1 + 0.08 * minutesHunger(p, year);
+    pickBench(xiPos, rest, benchSize - bench.length, fits, pushBench, bias);
   }
 
   return { xi, bench, formation: formation.id, slots: formation.slots };

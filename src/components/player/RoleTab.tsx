@@ -36,7 +36,7 @@ export default function RoleTab({ p }: { p: Player }) {
   const squad = own.playerIds.map((id) => g.players[id]).filter((x): x is Player => !!x && !x.isYouth);
   const spot = squadSpot(p, squad, startersOf(own));
   const year = roleYear(g);
-  const need = roleNeed(r.r, year);
+  const need = roleNeed(r.r, year, p.naturalPosition === 'TW');
   const base = baseRoleOf(g, p, own);
   const tone = satTone(r.sat);
   const ok = s.minShare >= need * ROLE_TOLERANCE;

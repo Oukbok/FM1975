@@ -23,6 +23,7 @@ import { giveShout, shoutStatus } from './shouts';
 import { other } from './types';
 import { NEUTRAL_TRAITS, teamworkBias, workRateF } from './traits';
 import { aiFocus, dBias, linkMarks, wantsMarks } from './instr';
+import { minutesHunger } from '../squadRoles';
 
 export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -501,7 +502,8 @@ export class MatchSim {
     let best: MPlayer | undefined; let bv = -1;
     for (const b of bench(t)) {
       if ((out.group === 'GK') !== (b.p.naturalPosition === 'TW')) continue;
-      const v = subValue(b.p, out.pos) * b.cond;
+      // Spielpraxis für die Rolle (engine/squadRoles.ts `minutesHunger`): bis +6 % Vorzug.
+      const v = subValue(b.p, out.pos) * b.cond * (1 + 0.06 * minutesHunger(b.p, this.era.year));
       if (v > bv) { bv = v; best = b; }
     }
     return best;
@@ -559,9 +561,13 @@ export class MatchSim {
     if (min < window) return;
     const keepOne = this.subsLeft(t) === 1 && min < 78;
     if (keepOne) return;
+    const decided = this.period <= 2 && diff >= 2 && min >= 70;
+    const hungry = decided && bench(t).some((b) => b.p.naturalPosition !== 'TW' && minutesHunger(b.p, this.era.year) >= 0.3);
     const cands = onPitch(t).filter((m) => m.group !== 'GK')
       .map((m) => ({ m, need: (AI_TIRED_NEED - m.energy) / 10 + (m.impact < -0.5 ? 1.2 : 0) + (m.yellow && m.p.attributes.aggression > 65 ? 0.8 : 0)
-        + (diff < 0 && min > 65 && m.group === 'DEF' ? 0.6 : 0) + (min - 55) / 12 }))
+        + (diff < 0 && min > 65 && m.group === 'DEF' ? 0.6 : 0) + (min - 55) / 12
+        // Entschiedenes Spiel: Minuten für Bankspieler, die für ihre Rolle zu selten spielen.
+        + (decided && hungry ? 0.5 : 0) }))
       .sort((x, y) => y.need - x.need);
     let budget = this.era.maxSubs >= 5 && min >= 60 ? 2 : 1;
     for (const c of cands.slice(0, 4)) {

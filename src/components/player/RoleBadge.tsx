@@ -12,7 +12,7 @@ export function RoleBadge({ p }: { p: Player }) {
   const def = ROLE_DEF[r.r];
   const s = roleShare(r.c);
   const tone = satTone(r.sat);
-  const tip = `${def.label}${r.src === 'auto' ? '' : ' (Zusage)'} · erwartet ${Math.round(roleNeed(r.r, Number(r.season.slice(0, 4))) * 100)} % der Minuten${s.avail ? `, bisher ${Math.round(s.minShare * 100)} %` : ''} · ${satWord(r.sat)} (${r.sat})${r.out ? ' · will wechseln' : ''}`;
+  const tip = `${def.label}${r.src === 'auto' ? '' : ' (Zusage)'} · erwartet ${Math.round(roleNeed(r.r, Number(r.season.slice(0, 4)), p.naturalPosition === 'TW') * 100)} % der Minuten${s.avail ? `, bisher ${Math.round(s.minShare * 100)} %` : ''} · ${satWord(r.sat)} (${r.sat})${r.out ? ' · will wechseln' : ''}`;
   return (
     <span className={`rl-badge ${tone}`} title={tip} aria-label={tip}>
       <i aria-hidden="true" />{def.short}{r.src !== 'auto' && <b aria-hidden="true">Z</b>}

@@ -88,6 +88,7 @@ for (const year of YEARS) {
       for (const k of ROLE_SHOW) if (dist[k]) rows.push(`${ROLE_DEF[k].short} ${dist[k]}`);
       console.log(`${year} ${c.shortName.padEnd(4)} ${g.season} Kader ${sq.length} | Rollen ${rows.join(', ')} | unzufrieden (<45) ${unhappy}, verärgert (<30) ${angry}, Ø unzufrieden je Monat ${(low / Math.max(1, lowN) * sq.length).toFixed(1)} | Rolle verfehlt ${missed}/${judged} | Wechselwunsch ${out}`);
       if (bad.length) console.log(`   verfehlt: ${bad.join('; ')}`);
+      if (process.env.DBG) for (const p of [...sq].sort((a, b) => a.naturalPosition.localeCompare(b.naturalPosition))) { const sh = roleShare(p.role!.c); console.log(`     ${p.lastName.padEnd(14)} ${p.naturalPosition.padEnd(3)} ${p.age} ov ${p.overall} ${ROLE_DEF[p.role!.r].short.padEnd(8)} ${p.role!.src} seit ${p.role!.on} min ${pct(sh.minShare)} start ${pct(sh.startShare)} avail ${sh.avail}/${sh.games} Eins ${p.seasonStats.appearances} sat ${p.role!.sat}`); }
       tot.players += sq.length; tot.unhappy += unhappy; tot.angry += angry; tot.missed += missed; tot.judged += judged; tot.out += out; tot.seasons++;
       if (s + 1 < SEASONS) startNextSeason(g);
     }

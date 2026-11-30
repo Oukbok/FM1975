@@ -32,7 +32,7 @@ const MIN_FAM = 0.88;
  * Wählt `size` Ersatzspieler aus `rest` (ohne Startelf) zu den Positionen der Startelf `xiPos`.
  * `fits` = zusätzliche Bedingung (z. B. Ausländergrenze), wird vor jedem Aufnehmen geprüft; `onTake` meldet jede Aufnahme.
  */
-export function pickBench(xiPos: Position[], rest: Player[], size: number, fits: (p: Player) => boolean = () => true, onTake?: (p: Player) => void): Player[] {
+export function pickBench(xiPos: Position[], rest: Player[], size: number, fits: (p: Player) => boolean = () => true, onTake?: (p: Player) => void, bias?: (p: Player) => number): Player[] {
   const out: Player[] = [];
   if (size <= 0) return out;
   const free = rest.filter(Boolean);
@@ -46,7 +46,8 @@ export function pickBench(xiPos: Position[], rest: Player[], size: number, fits:
   const valueFor = (p: Player, ps: Position[]) => {
     let best = 0;
     for (const pos of ps) if (familiarity(p, pos) >= MIN_FAM) best = Math.max(best, positionSuitability(p, pos));
-    return best;
+    // Optionaler Vorzug (Spielpraxis für die Rolle, engine/squadRoles.ts `minutesHunger`).
+    return bias ? best * bias(p) : best;
   };
   const fill = (ps: Position[], part: number): boolean => {
     let bp: Player | null = null, bv = 0;
@@ -73,7 +74,7 @@ export function pickBench(xiPos: Position[], rest: Player[], size: number, fits:
   // Auffüllen: wer die Startelf-Positionen am besten vertreten kann (Feldspieler; ohne zweiten Ersatztorwart,
   // solange es Feldspieler gibt).
   const fieldPos = xiPos.filter((x) => x !== 'TW');
-  const score = (p: Player) => Math.max(0, ...fieldPos.map((pos) => positionSuitability(p, pos)));
+  const score = (p: Player) => Math.max(0, ...fieldPos.map((pos) => positionSuitability(p, pos))) * (bias ? bias(p) : 1);
   const left = free.filter((p) => !used.has(p.id) && fits(p))
     .sort((a, b) => (Number(a.naturalPosition === 'TW') - Number(b.naturalPosition === 'TW')) || score(b) - score(a) || b.overall - a.overall);
   for (const p of left) { if (out.length >= size) break; if (fits(p)) take(p); }

@@ -61,7 +61,10 @@ export const roleIdx = (r: RoleKey): number => ROLE_ORDER.indexOf(r);
  * Erwarteter Minutenanteil einer Rolle in der Saison `year`: Bankrollen hängen an der Zahl
  * der Auswechslungen (bis 1994/95 zwei, ab 1995/96 drei, ab 2020/21 fünf).
  */
-export function roleNeed(r: RoleKey, year: number): number {
+export function roleNeed(r: RoleKey, year: number, gk = false): number {
+  // Ersatztorwart (Wunsch Pascal: nur wer zugesagte Minuten nicht bekommt, wird unzufrieden): Torhüter
+  // werden kaum ausgewechselt – die Nummer zwei weiß, dass er nur bei einem Ausfall spielt.
+  if (gk && (r === 'backup' || r === 'prospect' || r === 'sub')) return 0;
   const n = ROLE_DEF[r].need;
   if (r === 'rotation') return year < 1995 ? 0.3 : n; // vor drei Auswechslungen wurde wenig rotiert
   if (r !== 'sub' && r !== 'prospect' && r !== 'backup') return n;
@@ -297,23 +300,28 @@ export interface RoleSatIn {
   age: number;
   /** Saisonjahr. */
   year?: number;
+  /** Torhüter (Ersatztorwart ohne Minuten-Erwartung, `roleNeed`). */
+  gk?: boolean;
 }
 
 /** Zielwert der Zufriedenheit mit der Rolle (0–100) mit Gründen. */
 export function roleSatTarget(x: RoleSatIn): { value: number; why: RoleFactor[]; ratio: number } {
   const why: RoleFactor[] = [];
-  const need = roleNeed(x.role, x.year ?? 2000);
+  const need = roleNeed(x.role, x.year ?? 2000, x.gk);
   if (x.share.avail < 4) return { value: 62, why: [{ label: 'Saison läuft erst an – noch zu wenige Spiele', value: 0 }], ratio: 1 };
+  if (need <= 0) return { value: 66, why: [{ label: 'Ersatztorwart: spielt, wenn die Nummer eins ausfällt', value: 4 }], ratio: 1 };
   const ratio = clamp(x.share.minShare / need, 0, 2.5);
+  // Wunsch Pascal: unzufrieden nur, wer seine zugesagten Minuten nicht bekommt. Bis zur Toleranz
+  // (85 % der Erwartung) bleibt er zufrieden (≥ 62); erst klar darunter kippt die Stimmung.
   let v: number;
   if (ratio >= 1) v = 68 + Math.min(16, (ratio - 1) * 25);
-  else if (ratio >= 0.8) v = 56 + (ratio - 0.8) * 60;
-  else if (ratio >= 0.5) v = 36 + (ratio - 0.5) * 66;
-  else v = 14 + ratio * 44;
-  // Bankrollen wissen um ihren Platz: Enttäuschung fällt kleiner aus, ganz ohne Chance bleibt sie spürbar.
-  if (v < 62 && roleIdx(x.role) <= roleIdx('sub')) v = 62 - (62 - v) * (x.role === 'sub' ? 0.8 : 0.65);
+  else if (ratio >= ROLE_TOLERANCE) v = 62 + ((ratio - ROLE_TOLERANCE) / (1 - ROLE_TOLERANCE)) * 6;
+  else if (ratio >= 0.55) v = 44 + ((ratio - 0.55) / (ROLE_TOLERANCE - 0.55)) * 18;
+  else v = 14 + ratio * 55;
+  // Bankrollen wissen um ihren Platz: Enttäuschung fällt kleiner aus (Junge bis 20 sind geduldiger), ganz ohne Chance bleibt sie spürbar.
+  if (v < 62 && roleIdx(x.role) <= roleIdx('sub')) v = 62 - (62 - v) * (x.role === 'sub' ? 0.8 : x.age <= 20 ? 0.45 : 0.65);
   const playLabel = ratio >= 1.5 && roleIdx(x.role) <= roleIdx('rotation') ? 'Spielt deutlich mehr als vereinbart'
-    : ratio >= 1 ? 'Spielzeit wie vereinbart' : ratio >= 0.8 ? 'Knapp unter der Erwartung' : ratio >= 0.5 ? 'Spielt zu selten für seine Rolle' : x.share.apps ? 'Kaum Einsätze' : 'Noch kein Einsatz';
+    : ratio >= 1 ? 'Spielzeit wie vereinbart' : ratio >= ROLE_TOLERANCE ? 'Knapp unter der Erwartung, im Rahmen' : ratio >= 0.5 ? 'Spielt zu selten für seine Rolle' : x.share.apps ? 'Kaum Einsätze' : 'Noch kein Einsatz';
   why.push({ label: playLabel, value: Math.round(v - 62) });
   const amb = 0.7 + x.pe.ehrgeiz / 170;
   let adj = 0;
@@ -335,10 +343,26 @@ export function roleSatTarget(x: RoleSatIn): { value: number; why: RoleFactor[];
 
 export type RoleVerdict = 'excused' | 'kept' | 'missed';
 /** Saisonbilanz einer Rolle. */
-export function roleVerdict(role: RoleKey, s: RoleShare, year = 2000): RoleVerdict {
+export function roleVerdict(role: RoleKey, s: RoleShare, year = 2000, gk = false): RoleVerdict {
   if (s.avail < ROLE_MIN_GAMES) return 'excused';
-  const ok = s.minShare >= roleNeed(role, year) * ROLE_TOLERANCE && (role !== 'star' || s.startShare >= 0.7);
+  const ok = s.minShare >= roleNeed(role, year, gk) * ROLE_TOLERANCE && (role !== 'star' || s.startShare >= 0.7);
   return ok ? 'kept' : 'missed';
+}
+
+/**
+ * Wie dringend braucht ein Spieler Minuten für seine Rolle? 0 = im Soll … 1 = gar keine (nur
+ * eigener Kader mit gespeicherter Rolle, ab vier möglichen Spielen). Für den Trainer im Spiel
+ * (engine/match/sim.ts): bei gleich guten Einwechselspielern bekommt der Hungrige den Vorzug,
+ * in entschiedenen Spielen auch einmal mehr.
+ */
+export function minutesHunger(p: Pick<Player, 'role' | 'naturalPosition'>, year: number): number {
+  const r = p.role;
+  if (!r) return 0;
+  const s = roleShare(r.c);
+  if (s.avail < 4) return 0;
+  const need = roleNeed(r.r, year, p.naturalPosition === 'TW');
+  if (need <= 0) return 0;
+  return clamp(1 - s.minShare / need, 0, 1);
 }
 
 /** Zufriedenheit in Worten. */

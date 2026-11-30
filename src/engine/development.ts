@@ -231,16 +231,18 @@ function distanceOf(gap: number): number {
 }
 /**
  * Feinschliff (Wunsch Pascal: das Potenzial erreicht man nur mit etwas Glück und/oder sehr
- * guten Trainingsbedingungen): Auf den letzten 3,5 Punkten zum erreichbaren Potenzial zählen
- * die Bedingungen doppelt – `cond` = Training × individuelle Förderung × Spielpraxis
- * (≈ 0,7 schlecht … 1,0 Durchschnitt … 1,5 sehr gut). Am Ziel (Abstand 0) bleiben bei sehr
- * guten Bedingungen ≈ 80 % des Tempos, bei durchschnittlichen ≈ 30 %, bei schlechten fast nichts.
+ * guten Trainingsbedingungen): Auf den letzten drei Punkten zum erreichbaren Potenzial zählt vor
+ * allem die Trainingsqualität (Anlagen, Trainerteam, individuelle Förderung; `training` ≈ 0,9
+ * schwach … 1,0 Durchschnitt … 1,25 sehr gut), dazu die Spielpraxis (`practice` 0,6–1,4).
+ * Ab 1,5 Punkten Abstand gilt der volle Faktor: Durchschnittstraining ≈ ein Sechstel des Tempos
+ * (die letzten Punkte kommen dann fast nur mit Glück – knappe Bewertung, Schub, Durchbruch),
+ * sehr gutes Training mit Stammplatz ohne Bremse.
  */
-export const FINISH_GAP = 3.5;
-export function finishFactor(gap: number, cond: number): number {
+export const FINISH_GAP = 3;
+export function finishFactor(gap: number, training: number, practice: number): number {
   if (gap >= FINISH_GAP) return 1;
-  const f = clamp((cond - 0.75) / 0.9, 0.04, 1);
-  const w = clamp((FINISH_GAP - gap) / FINISH_GAP, 0, 1);
+  const f = clamp((training - 0.95) / 0.3, 0.04, 1) * clamp((practice - 0.7) / 0.6, 0.15, 1);
+  const w = clamp((FINISH_GAP - gap) / 1.5, 0, 1);
   return 1 - w * (1 - f);
 }
 
@@ -365,7 +367,8 @@ export function weeklyDevelopment(
         ['reifegrad', p.age <= 24 && p.overall >= ageCeiling(p, truePotential(p)) ? 0.3 : 1], // altersgerechter Reifegrad
         ['weltklasse', eliteBrake(p, training)], // die letzten Punkte zur Weltklasse sind die schwersten
         // Feinschliff: die letzten Punkte zum Potenzial nur unter guten Bedingungen.
-        ['feinschliff', finishFactor(reachablePotential(p) - (d.currentAbility ?? p.overall), training * pf * practiceFactor(p))],
+        // Abstand inkl. der noch nicht ausgezahlten Punkte – sonst springt die nächste Bewertung über die Zone hinweg.
+        ['feinschliff', finishFactor(reachablePotential(p) - (d.currentAbility ?? p.overall) - Math.max(0, d.devPoints ?? 0), training * pf, practiceFactor(p))],
       ];
       pts = base * training * pf;
       for (const [, f] of factors) pts *= f;
