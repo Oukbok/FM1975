@@ -23,6 +23,16 @@ Sie werden zu ihrer Zeit wichtig:
 Jede Liga hat eine **Kaufkraft** (Ablösen und Gehälter im Weltvergleich) – England ab 1992 immer mehr, Italien in den 80ern und 90ern, die Niederlande und Belgien nach 1995 weniger. Die Kaufkraft eines Vereins = Liga × Größe × Investor. Bei den Wechseln der Welt ziehen reiche Vereine die Stars an, arme verkaufen eher. Jeder Verein hat nur so viel Platz für Spitzenkräfte, wie sein Geld trägt – Topvereine sammeln nicht beliebig viele Stars.
 
 ## Investoren
+Fast jeder große Verein hat heute einen Eigentümer von außen: In der englischen Liga hatten 2023/24 drei von vier Vereinen einen ausländischen Anteilseigner, viele davon US-Sportgruppen, Finanzinvestoren oder Gruppen mit mehreren Vereinen. Das Spiel kennt deshalb **rund 80 Übernahmen** unterschiedlicher Größe:
+- **Kaum frisches Geld** (fremdfinanzierte Käufe, die der Verein selbst abbezahlt; viele US-Gruppen): die Kaufkraft steigt kaum oder sinkt sogar leicht.
+- **Etwas frisches Geld** (Finanzinvestoren, Mehrvereins-Gruppen): +5 bis +25 %.
+- **Viel frisches Geld** (Mäzene, Unternehmer, Tycoons): +30 bis +80 %.
+- **Sehr viel** (Staatsfonds, Rohstoff-Milliardäre): bis zum Zweieinhalbfachen – nur wenige.
+
+In Deutschland gibt es wegen der 50+1-Regel nur die echten Ausnahmen (Werksvereine, langjährige Förderer, Getränkekonzern); in Spanien bleiben die großen Mitgliedervereine ohne Investor. Ab 2026 kommen jedes Jahr neue Übernahmen dazu – die meisten in England, dann Italien und Frankreich – und alte Eigentümer steigen nach einigen Jahren wieder aus.
+
+Die großen Geldschübe:
+
 | Jahr | Was passiert |
 |---|---|
 | 1975 | Ein Medienkonzern finanziert Weltstars in New York (bis 1984) |
@@ -35,10 +45,33 @@ Jede Liga hat eine **Kaufkraft** (Ablösen und Gehälter im Weltvergleich) – E
 | 2021 | Ein Staatsfonds übernimmt einen Verein aus dem Nordosten Englands |
 | 2023 | Ein Staatsfonds übernimmt die vier größten Vereine Saudi-Arabiens |
 
-Mit **Historische Entwicklung der Vereine** auf Historisch oder Streng kommen die Investoren wie in echt zu ihrem Verein. Auf **Frei** kommen sie zur selben Zeit, suchen sich aber den Verein, der dann am attraktivsten ist (Ansehen und Kaufkraft der Liga, Größe des Vereins) – das kann ein anderes Land sein oder ein KI-Verein deiner Liga, nie dein eigener. Staatliche Ligaprogramme bleiben meist im eigenen Land. Investoren, die vor deinem Startjahr kamen, sind wie in echt schon da.
+Je nach **Realismus** beim Spielstart:
+- **Historisch:** Jede Übernahme kommt wie in echt zu ihrem Verein; die neuen ab 2026 in den Ligen, in denen es heute die meisten gibt.
+- **Standard:** überwiegend wie in echt – jede vierte Übernahme trifft einen anderen Verein derselben Liga, jede fünfte neue Übernahme eine Liga, die gerade gefragt ist.
+- **Frei:** Jeder Investor sucht sich zur selben Zeit den Verein, der dann am attraktivsten ist (Ansehen und Kaufkraft der Liga, Größe des Vereins) – das kann ein anderes Land sein oder ein KI-Verein deiner Liga, nie dein eigener. Neue Übernahmen gehen in die Ligen, die für Investoren gerade interessant sind; welche das sind, wechselt alle paar Jahre.
 
-Ein Investor macht den Verein über zwei, drei Jahre stärker; KI-Vereine deiner Liga bekommen Geld vor ihrem Haushalt.
+Staatliche Ligaprogramme bleiben meist im eigenen Land. Investoren, die vor deinem Startjahr kamen, sind wie in echt schon da.
+
+Ein Investor macht den Verein über zwei, drei Jahre stärker – je mehr frisches Geld, desto mehr; KI-Vereine deiner Liga bekommen Geld vor ihrem Haushalt.
 
 ## Wo du es siehst
 Statistiken › Ligensystem › **Ligaansehen**: alle Ligen nach Ansehen mit Vorsaison, Trend über fünf Jahre und Kaufkraft, daneben die aktiven Investoren. Neue Investoren meldet die Fußball-Chronik in den Nachrichten.`,
+};
+
+/** Wiki-Artikel „Fehler der KI-Vereine“ (Wunsch Pascal 11/2026; game/aiJudgement.ts). */
+export const AI_JUDGEMENT_WIKI: WikiArticle = {
+  id: 'ai-judgement',
+  category: 'ai',
+  title: 'Gut und schlecht geführte KI-Vereine',
+  keywords: ['ki', 'fehler', 'fehleinkauf', 'fehlentscheidung', 'management', 'sportdirektor', 'trainerteam', 'aufstellung', 'transfers', 'verträge', 'vorstand'],
+  body: `## Auch die Konkurrenz macht Fehler
+KI-Vereine entscheiden nicht perfekt. Wie oft sie danebenliegen, hängt an ihren Leuten: **Sportdirektor und Sportlicher Leiter** (Kaderplanung, Transfers, Verträge), **Cheftrainer mit Co-Trainer und Analysten** (Aufstellung) und **Kaufmännischer Leiter und Verwaltung** (Vorstand, Finanzen). Jeder KI-Verein stellt Mitarbeiter ein, die zu seinem Anspruch passen – große Vereine bessere, kleine schlechtere. Gemessen wird gegen den Schnitt der Liga: Es zählt, wer **besser geführt** ist als die Konkurrenz.
+
+### Was schiefgehen kann
+- **Aufstellung:** Ein schwaches Trainerteam schätzt die Form seiner Spieler falsch ein und stellt öfter den Zweitbesten auf (bis 8 % Fehleinschätzung, je Woche fest).
+- **Transfers:** Die Stärke von Kandidaten wird verschätzt (bis ±5), Ablösen werden überzahlt, Zugänge aus dem Ausland sind öfter schwächer als gedacht.
+- **Verträge:** Verlängerungen von Leistungsträgern werden verschlafen (dann gehen sie womöglich ablösefrei), Gehälter fallen zu hoch aus.
+- **Trainerwahl:** Ein schwach geführter Vorstand greift bei der Suche nach einem neuen Trainer öfter daneben.
+
+Gut geführte Vereine schneiden deshalb im Schnitt etwas besser ab, als ihr Kader erwarten lässt – schlecht geführte etwas schlechter. Die Ligen bleiben dabei stabil: Fehler kosten ein paar Punkte, keinen Abstieg aus heiterem Himmel. Dein eigener Verein ist nie betroffen – deine Fehler machst du selbst.`,
 };

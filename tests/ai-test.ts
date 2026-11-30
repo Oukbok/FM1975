@@ -10,6 +10,9 @@ import { assessSquad, coachTactics, makeCoach, pressureTarget } from '../src/eng
 import { getFormation } from '../src/data/formations';
 import { Game } from '../src/game/state';
 import { LeagueTableRow } from '../src/types';
+import { aiJudgeOf, bindAiJudgement, scoutedOverall } from '../src/game/aiJudgement';
+import { lineupView } from '../src/engine/aiJudgeFx';
+import { aiStaffTarget, staffedClubs, staffIndex, STAFF_W } from '../src/game/staffAi';
 
 let seed = 4711;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -106,5 +109,44 @@ if (coachClubs(g).some((c) => !c.coach)) fail('Migration ohne Trainer');
 if (ensureCoaches(g, g.calendar.currentDate) !== 0) fail('ensureCoaches nicht idempotent');
 // Fensterschluss ohne Marktstand darf nicht scheitern
 aiWindowClose(g, '1976-01-31');
+
+// 7) Urteilsvermögen der KI (Wunsch Pascal 11/2026: Fehler nach Güte des Stabs; game/aiJudgement.ts)
+{
+  const gj = fresh();
+  const year = Number(gj.calendar.currentDate.slice(0, 4));
+  // Voraussetzung: KI-Vereine stellen Leute ein, die ungefähr zu ihrem Anspruch passen.
+  const idx = staffIndex(gj);
+  const dev: number[] = [];
+  for (const c of staffedClubs(gj)) {
+    if (c.id === gj.managedClubId) continue;
+    const ms = (idx.get(c.id) ?? []).filter((m) => STAFF_W[m.roleId]);
+    if (!ms.length) { fail(`${c.name}: kein Stab`); continue; }
+    dev.push(Math.abs(ms.reduce((a, m) => a + m.quality, 0) / ms.length - aiStaffTarget(c, year)));
+  }
+  const md = dev.reduce((a, b) => a + b, 0) / Math.max(1, dev.length);
+  if (md > 3.5) fail(`Stäbe passen nicht zum Anspruch (Ø Abweichung ${md.toFixed(1)})`);
+  bindAiJudgement(gj);
+  const clubs = staffedClubs(gj).filter((c) => c.id !== gj.managedClubId);
+  const js = clubs.map((c) => aiJudgeOf(gj, c.id));
+  const all = js.flatMap((j) => [j.t, j.c, j.m]);
+  if (all.some((v) => !(v >= 0.05 && v <= 0.97))) fail('Urteilsvermögen außerhalb 0,05–0,97');
+  const mc = js.reduce((a, j) => a + j.c, 0) / js.length;
+  if (Math.abs(mc - 0.6) > 0.08) fail(`Ligaschnitt Urteil ${mc.toFixed(2)} statt ≈ 0,6`);
+  if (aiJudgeOf(gj, gj.managedClubId).c !== 1) fail('eigener Verein darf keine KI-Fehler machen');
+  // Aufstellung: eigener Verein nie verschätzt, KI höchstens ±8 %, schlechtere Stäbe streuen mehr.
+  const own = gj.clubs[gj.managedClubId];
+  if (lineupView(own.id, own.playerIds[0]) !== 1) fail('Aufstellung des eigenen Vereins verschätzt');
+  const spread = (cid: string) => { const c = gj.clubs[cid]; return c.playerIds.reduce((a, id) => a + Math.abs(lineupView(cid, id) - 1), 0) / c.playerIds.length; };
+  const byC = [...clubs].sort((a, b) => aiJudgeOf(gj, a.id).c - aiJudgeOf(gj, b.id).c);
+  const worst = byC[0], best = byC[byC.length - 1];
+  if (spread(worst.id) <= spread(best.id)) fail('schwaches Trainerteam verschätzt sich nicht stärker');
+  if (gj.clubs[worst.id].playerIds.some((id) => Math.abs(lineupView(worst.id, id) - 1) > 0.0801)) fail('Fehleinschätzung über 8 %');
+  // Transfers: Stärke verschätzt, schlechter geführt = größer
+  const p0 = gj.players[gj.clubs[best.id].playerIds[0]];
+  const errT = (cid: string) => { let e = 0; for (const id of gj.clubs[best.id].playerIds) { const p = gj.players[id]; e += Math.abs(scoutedOverall(aiJudgeOf(gj, cid), cid, p, gj.season) - p.overall); } return e; };
+  const byT = [...clubs].sort((a, b) => aiJudgeOf(gj, a.id).t - aiJudgeOf(gj, b.id).t);
+  if (errT(byT[0].id) <= errT(byT[byT.length - 1].id)) fail('schwache Kaderplanung verschätzt sich nicht stärker');
+  console.log(`Urteil: Stab-Abweichung Ø ${md.toFixed(1)}, Trainer schwächster ${worst.name} ${aiJudgeOf(gj, worst.id).c.toFixed(2)} (Streuung ${(spread(worst.id) * 100).toFixed(1)} %) – bester ${best.name} ${aiJudgeOf(gj, best.id).c.toFixed(2)} (${(spread(best.id) * 100).toFixed(1)} %), Beispiel ${p0.fullName} ${p0.overall}`);
+}
 
 console.log('Manager-KI-Test bestanden.');

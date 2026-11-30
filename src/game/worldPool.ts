@@ -211,11 +211,12 @@ function migrateWorldScale(g: Game, pool: { v: number; p: WP[] }): void {
  * deshalb bei höchstens 88, nach drei Saisons Entwicklung aber bei 89–92 (und mit ihr die Gehälter).
  * Beim ersten Aufbau heben wir deshalb die Besten der Welt auf das Niveau, das die Welt nach dem Start
  * ohnehin erreicht: Rang k unter den erwachsenen Weltspielern bekommt
- * round(B × (1 − k / K)) Punkte (B = 0 bis 1995, 2 ab 2020; K = 40), Potenzial mindestens so hoch.
+ * round(B × (1 − k / K)) Punkte (B = 0 bis 1995, 1 ab 2020; K = 40), Potenzial mindestens so hoch. Zusammen mit
+ * game/worldStartSettle.ts (Vereinsstärken im Gleichgewicht).
  * Messung: docs/research/world-economy-2026.md.
  */
 export const START_TOP_K = 40;
-export function startTopBump(year: number): number { return clamp((year - 1995) / 12.5, 0, 2); }
+export function startTopBump(year: number): number { return clamp((year - 1995) / 25, 0, 1); }
 function startTopCalibration(pool: WorldPool, year: number): void {
   const B = startTopBump(year);
   if (B <= 0) return;

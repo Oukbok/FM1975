@@ -74,12 +74,12 @@ export const INFO_TEXTS = {
   },
   ligaansehen: {
     title: 'Ansehen der Ligen',
-    text: 'Alle höchsten Ligen der Welt nach Ansehen (0–100): Europa, die großen Ligen in Übersee (Brasilien, Argentinien, Mexiko, USA, Japan, China, Saudi-Arabien) und dein Heimatland. „Vorsaison“ und „Trend 5 J.“ zeigen, wie sich das Ansehen verändert hat. Die Kaufkraft sagt, wie viel Ablöse und Gehalt die Vereine im Weltvergleich zahlen können – sie entscheidet mit, wohin die Stars wechseln. Übersee-Ligen werden erst mit ihrer Zeit wichtig: die nordamerikanische Liga 1975–1984 und wieder ab 1996, Japan ab 1993, China mit dem Geldschub ab 2015, Saudi-Arabien ab 2023.',
+    text: 'Alle höchsten Ligen der Welt nach Ansehen (0–100; die beste Liga einer Zeit steht bei rund 90 – bis 100 kommt nur, wer mehrere Jahre hintereinander fast alle Europapokale gewinnt): Europa, die großen Ligen in Übersee (Brasilien, Argentinien, Mexiko, USA, Japan, China, Saudi-Arabien) und dein Heimatland. „Vorsaison“ und „Trend 5 J.“ zeigen, wie sich das Ansehen verändert hat. Die Kaufkraft sagt, wie viel Ablöse und Gehalt die Vereine im Weltvergleich zahlen können – sie entscheidet mit, wohin die Stars wechseln. Übersee-Ligen werden erst mit ihrer Zeit wichtig: die nordamerikanische Liga 1975–1984 und wieder ab 1996, Japan ab 1993, China mit dem Geldschub ab 2015, Saudi-Arabien ab 2023.',
     wiki: 'world-investors',
   },
   investorenWelt: {
     title: 'Investoren im Weltfußball',
-    text: 'Vereine mit großem Investor (Konzern, Milliardär, Staatsfonds) zahlen deutlich höhere Gehälter und Ablösen: Sie werden stärker und Stars wechseln eher dorthin. Mit „Historische Entwicklung der Vereine“ auf Historisch oder Streng kommen die Investoren wie in echt (London 2003, Manchester 2008, Paris 2011, China 2015, Newcastle 2021, Saudi-Arabien 2023). Auf Frei sucht sich ein Investor zum selben Zeitpunkt den Verein, der dann am attraktivsten ist – auch in einem anderen Land oder in deiner Liga. Dein eigener Verein wird nie ausgewählt.',
+    text: 'Viele Vereine haben einen Eigentümer von außen – heute vor allem in England (drei von vier Vereinen), dann Italien und Frankreich; in Deutschland wegen 50+1 nur wenige. Je nach Art bringt er kaum (fremdfinanzierter Kauf), etwas (Finanzinvestor, Mehrvereins-Gruppe), viel (Mäzen, Unternehmer) oder sehr viel frisches Geld (Staatsfonds) – damit zahlt der Verein höhere Gehälter und Ablösen, und Stars wechseln eher dorthin. Historisch: jede Übernahme wie in echt; Standard: überwiegend wie in echt; Frei: Investoren suchen sich den gerade attraktivsten Verein der Welt – auch in deiner Liga, nie deinen Verein. Ab 2026 kommen jedes Jahr neue Übernahmen dazu.',
     wiki: 'world-investors',
   },
   // ---------------------------------------------------------------- Spieler-Zustand
