@@ -313,3 +313,58 @@ nur ~25 von ~590 kommen über 90 (Lauf A), Jahrhunderttalente 1–2 je Jahrzehnt
 Weniger zufällige Stars kosten etwas Breite (≥ 85 Welt Lauf A 78 → 66), Häufung bei Spitzenvereinen geht zurück
 (11,0 → 7,9). Nach den realen Jahrgängen (Lauf E, 2030er) hielten Lückenfüller mit 84–90 die Spitze zu dünn
 (≥ 90 Welt 1,8); mit dem Sternemix der Liste 3,3 (vorher 3,9). Spielstand unverändert groß (≈ 25 Mio. Zeichen nach 50 Jahren).
+
+## Starspieler 3 (30.11.2026, Wünsche Pascal)
+
+1. **Sterne → Potenzial neu** (Spielskala, `STAR_POT`): 5 ★ = Jahrhunderttalent **96–99** (gewünscht 96–100; die Spielskala
+   endet bei 99 – Attribute, `truePotential` und der Speicher der Weltjugend kennen keine 100), 4,5 ★ 90–95, 4 ★ 85–89,
+   3,5 ★ 83–84, 3 ★ 81–82, 2,5 ★ 79–80, 2 ★ 77–78, 1,5 ★ 75–76, 1 ★ 72–74. Das Feld `potential` der Liste, der Editor-Datensätze
+   und Dateien bleibt unverändert (alte Skala, Bezugsspanne `STAR_REF`); `legendGamePot` legt seine Lage in der Bezugsspanne
+   verhältnisgleich in die neue Spanne – die Abstufung innerhalb einer Sternestufe bleibt. Ergebnis der eingebauten Liste
+   (610): 5 ★ 6 Einträge mit 98–99, 4,5 ★ 38 mit 90–93, 4 ★ 153 mit 85/87/89, 3,5 ★ 186 mit 83–84, 3 ★ 180 mit 81–82,
+   2,5 ★ 47 mit 79–80. Zufällige Jahrhunderttalente 96–99 (60/25/10/5 %), Überraschungen 85–92 (meist 4 ★).
+   Starspieler im Weltpool wachsen jetzt bis Potenzial − 1 (vorher Deckel 93 für alle Weltspieler; normale Weltspieler
+   unverändert).
+2. **Keine festen Vereine:** die eingebaute Liste trägt keinen Startverein (Test); im Editor bleibt das Feld optional, das
+   Formular zeigt den aktuellen Namen des gewählten Vereins.
+3. **Umbenannte Vereine im Editor:** Die Vorschlagsliste aller Vereins-IDs war nur an Zahl/Länge der IDs gebunden und zeigte
+   nach einer Umbenennung den alten Namen; Änderungen an deutschen/DDR-Vereinen in den Weltdaten (Ligen je Saison) kamen nicht
+   bei den Startvereinen an (Startverein-Auswahl der Starspieler, Spielstart 1975) und wurden bei der nächsten Änderung eines
+   Startvereins sogar zurückgedreht. Jetzt: Spiegelung in beide Richtungen (`mirrorStart`/`mirrorWorld`), Umbenennungen
+   `rename` eines Vereins entfallen, sobald sein Name im Editor geändert wird (sonst käme ab dem Umbenennungsjahr der alte
+   Name zurück). Test in `tests/editor-qol.mjs` (Abschnitt 7).
+4. **Breite der Weltspitze – Recherche.** Für Bewertungen auf der EA-Skala (Maßstab des Spiels) gibt es Zahlen nur für die
+   letzten gut zehn Jahre: FIFA 14 (2013) 4 Spieler ≥ 90, 12 ≥ 88, die Nr. 50 hat 85 (≈ 55–60 Spieler ≥ 85, Sportskeeda
+   „Official FIFA 14 ratings: Top 50“); FIFA 19 (2018) 15 ≥ 90, 41 ≥ 88, die Nr. 100 hat 85 (≥ 100 Spieler ≥ 85, Goal.com
+   Top 100); FIFA 23 (2022) 10 ≥ 90, 30 ≥ 88, 91 ≥ 85 (footballtransfers.com Top 100); EA FC 24 (2023) 8 Männer ≥ 90,
+   25 ≥ 88 (earlygame.com Top 100). Für die 1970er–90er gibt es keine vergleichbaren Bewertungen; der Profifußball war
+   kleiner (Ostblock und Übersee kaum im Westen, weniger Vollprofis), plausibel sind deutlich weniger Spieler auf diesem
+   Niveau. Maßstab also: heute etwa 55–100 Spieler ≥ 85 und 4–15 ≥ 90, früher weniger.
+   Die Breite im Spiel (Messung unten, Lauf A auf dem aktuellen Stand) liegt mit 57–75 je Jahrzehnt bis 2000 und 91–120 ab
+   2010 in diesem Rahmen – die von Pascal genannten 66 stammen aus einem älteren Stand; auf dem aktuellen main sind es 81.
+   **Entscheidung:** realistisch, deshalb keine zusätzliche Anhebung. Die Zahl zufälliger Stars hängt jetzt an der Liste:
+   je Geburtsjahrgang entstehen zusammen mit der Liste `STARS_TARGET` + `STAR_EXTRA` = 10 + 3–4 Starspieler (`genCount`);
+   bei der eingebauten Liste (meist 10–12 je Jahrgang) also wie bisher 2–3 Überraschungen, nach den realen Jahrgängen
+   13–14 zufällige, bei vielen eigenen Stars eines Jahrgangs entsprechend weniger bis keine.
+5. **Keine Grenze für eigene Stars:** Einträge der Liste werden nie begrenzt (nur die zufälligen). Prüfung
+   `tests/star-extra-checks.ts` Abschnitt 5: 200 Fünf-Sterne-Stars im Geburtsjahrgang 1961 erscheinen alle mit Potenzial
+   ≥ 96, dazu keine zufälligen; `legendById` jetzt mit Index statt Suche durch die Liste.
+
+**Messung Starspieler 3** (Messtreiber außerhalb des Repos wie oben; „vorher“ = main 3b04282 unverändert, „nachher“ =
+diese Fassung, gleicher Seed; Ø je Saison, Stars = Starspieler aus Liste/Zufall):
+
+| Lauf | Saisons | ≥ 85 Welt | davon Stars | ≥ 90 Welt Ø (max) | davon Stars | ≥ 93 Welt | Jahrhunderttalente ≥ 93 | zufällige Stars ≥ 90 | Spitze |
+|---|---|---|---|---|---|---|---|---|---|
+| A 1975 Gladbach vorher | 50 | 81,0 | 24,8 | 4,9 (8) | 4,0 | 1,8 | 5 von 9 | 1 von 146 | 94 |
+| A nachher | 50 | 73,8 | 18,5 | 6,3 (12) | 4,5 | 2,9 | 8 von 9 | 7 von 144 | 97 |
+
+Lauf A je Jahrzehnt, ≥ 85 Welt vorher → nachher: 1970er 63 → 61, 1980er 75 → 70, 1990er 57 → 52, 2000er 78 → 68,
+2010er 100 → 91, 2020er 120 → 109; ≥ 90 Welt: 3,6 → 3,6, 6,3 → 7,8, 3,9 → 4,8, 6,0 → 6,2, 4,6 → 8,1, 4,0 → 6,0.
+Zwischenstufen (gleicher Seed): nur neue Sterne mit 2–3 Überraschungen ≥ 85 Welt 76,6 (Stars 17,7), mit 5–6
+Überraschungen 77,7 (Stars 22,4) – die Gesamtbreite hängt kaum an der Zahl der Überraschungen (die Liga-Balance gleicht aus),
+nur ihr Star-Anteil.
+
+**Befunde:** Die Spitze steigt wie gewünscht: Jahrhunderttalente erreichen jetzt 95–97 (vorher 93–94), 8 von 9 kommen über
+93. Keine Inflation in der Breite: ≥ 85 weltweit −9 % (weniger 3–3,5-Sterne-Stars über 85), ≥ 90 im Schnitt 6,3 statt 4,9;
+in 7 von 50 Saisons stehen 10–12 Spieler ≥ 90 (1980er-Generation, Mitte der 2010er, dort auch Nicht-Stars in England) –
+EA hatte 2018 15. Jahrhunderttalente bleiben selten (9 in 50 Jahren, unverändert). Spielstand unverändert groß.
