@@ -152,7 +152,7 @@ function scoutPoints(g: Game, r: PoolRow, full: Player | undefined, seen: Player
 export function shortBlock(reason: string): string {
   if (/bereits bei dir/.test(reason)) return 'spielt bei dir';
   if (/^Unter \d+ – kein Vertrag/.test(reason)) return reason.split('.')[0];
-  if (/^Internationaler Wechsel erst mit/.test(reason)) return `erst mit ${/mit (\d+)/.exec(reason)?.[1] ?? 18} (FIFA-Regel)`;
+  if (/^Internationaler Wechsel erst mit/.test(reason)) return `erst mit ${/mit (\d+)/.exec(reason)?.[1] ?? 18} (Regel des Weltverbands)`;
   if (/Jugend/.test(reason)) return 'nur über Jugend-Scouting';
   if (/DDR|Mauerfall/.test(reason)) return 'DDR: Wechsel gesperrt';
   if (/Ostblock/.test(reason)) return 'Ostblock: erst ab 1989';

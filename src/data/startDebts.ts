@@ -40,29 +40,29 @@ export const START_DEBTS: StartDebt[] = [
   // --- England (Pfund zum damaligen Kurs in €) -------------------------------------
   { id: 'eng-leeds', cc: 'eng', from: 2002, to: 2004, mio: 155, years: 12, note: 'Schulden nach dem Ausgabenrausch ≈ 100–119 Mio. £ („Doing a Leeds“)' },
   { id: 'eng-manchester-rot', cc: 'eng', from: 2005, to: 2012, mio: 950, years: 25, note: 'Fremdfinanzierte Übernahme 2005: ≈ 650 Mio. £ Kredite und Anleihen' },
-  { id: 'eng-manchester-rot', cc: 'eng', from: 2013, to: 2027, mio: 560, years: 20, note: 'Nettoverschuldung 2016 (UEFA): 561 Mio. €' },
-  { id: 'eng-liverpool-rot', cc: 'eng', from: 2014, to: 2017, mio: 270, years: 15, note: 'Nettoverschuldung 2016 (UEFA): 272 Mio. €' },
-  { id: 'eng-newcastle', cc: 'eng', from: 2014, to: 2017, mio: 180, years: 15, note: 'Nettoverschuldung 2016 (UEFA): 179 Mio. €' },
-  { id: 'eng-sunderland', cc: 'eng', from: 2014, to: 2017, mio: 180, years: 15, note: 'Nettoverschuldung 2016 (UEFA): 180 Mio. €' },
+  { id: 'eng-manchester-rot', cc: 'eng', from: 2013, to: 2027, mio: 560, years: 20, note: 'Nettoverschuldung 2016 (Europaverband): 561 Mio. €' },
+  { id: 'eng-liverpool-rot', cc: 'eng', from: 2014, to: 2017, mio: 270, years: 15, note: 'Nettoverschuldung 2016 (Europaverband): 272 Mio. €' },
+  { id: 'eng-newcastle', cc: 'eng', from: 2014, to: 2017, mio: 180, years: 15, note: 'Nettoverschuldung 2016 (Europaverband): 179 Mio. €' },
+  { id: 'eng-sunderland', cc: 'eng', from: 2014, to: 2017, mio: 180, years: 15, note: 'Nettoverschuldung 2016 (Europaverband): 180 Mio. €' },
   // --- Spanien ---------------------------------------------------------------------
   { id: 'esp-valencia', cc: 'esp', from: 2007, to: 2009, mio: 500, years: 20, note: 'Schulden Juni 2008 ≈ 502 Mio. € (Stadionneubau)' },
   { id: 'esp-valencia', cc: 'esp', from: 2010, to: 2012, mio: 360, years: 20, note: 'Schulden 2011/12 ≈ 500 Mio. US-$ (≈ 360 Mio. €)' },
-  { id: 'esp-valencia', cc: 'esp', from: 2014, to: 2017, mio: 240, years: 15, note: 'Nettoverschuldung 2016 (UEFA): 242 Mio. €' },
+  { id: 'esp-valencia', cc: 'esp', from: 2014, to: 2017, mio: 240, years: 15, note: 'Nettoverschuldung 2016 (Europaverband): 242 Mio. €' },
   { id: 'esp-madrid-rot-weiss', cc: 'esp', from: 2010, to: 2012, mio: 490, years: 20, note: 'Schulden 2011/12 ≈ 675 Mio. US-$ (≈ 490 Mio. €, inkl. Steuerschulden)' },
-  { id: 'esp-madrid-rot-weiss', cc: 'esp', from: 2014, to: 2017, mio: 270, years: 15, note: 'Nettoverschuldung 2016 (UEFA): 271 Mio. €' },
+  { id: 'esp-madrid-rot-weiss', cc: 'esp', from: 2014, to: 2017, mio: 270, years: 15, note: 'Nettoverschuldung 2016 (Europaverband): 271 Mio. €' },
   { id: 'esp-madrid-weiss', cc: 'esp', from: 2010, to: 2012, mio: 560, years: 20, note: 'Schulden 2011/12 ≈ 773 Mio. US-$ (≈ 560 Mio. €)' },
   { id: 'esp-barcelona', cc: 'esp', from: 2010, to: 2012, mio: 550, years: 20, note: 'Schulden 2011/12 ≈ 756 Mio. US-$ (≈ 550 Mio. €)' },
   { id: 'esp-barcelona', cc: 'esp', from: 2021, to: 2024, mio: 1350, years: 25, note: 'Schulden und Verpflichtungen März 2021: 1,35 Mrd. € (Nettofinanzschulden 673 Mio. €)' },
   // --- Italien ---------------------------------------------------------------------
   { id: 'ita-rom-himmelblau', cc: 'ita', from: 2003, to: 2003, mio: 470, years: 23, note: 'Schulden 30.6.2003 ≈ 471 Mio. € (Zusammenbruch des Mutterkonzerns)' },
   { id: 'ita-rom-himmelblau', cc: 'ita', from: 2004, to: 2006, mio: 350, years: 23, note: 'Schulden 30.6.2004 ≈ 350 Mio. €, Steuerschuld in 23 Jahresraten' },
-  { id: 'ita-mailand-blau-schwarz', cc: 'ita', from: 2014, to: 2017, mio: 300, years: 15, note: 'Nettoverschuldung 2016 (UEFA): 303 Mio. €' },
-  { id: 'ita-turin-schwarz-weiss', cc: 'ita', from: 2014, to: 2017, mio: 280, years: 15, note: 'Nettoverschuldung 2016 (UEFA): 283 Mio. € (Stadionneubau)' },
-  { id: 'ita-rom-rot-gelb', cc: 'ita', from: 2014, to: 2017, mio: 255, years: 15, note: 'Nettoverschuldung 2016 (UEFA): 255 Mio. €' },
-  { id: 'ita-mailand-rot-schwarz', cc: 'ita', from: 2014, to: 2017, mio: 210, years: 15, note: 'Nettoverschuldung 2016 (UEFA): 210 Mio. €' },
+  { id: 'ita-mailand-blau-schwarz', cc: 'ita', from: 2014, to: 2017, mio: 300, years: 15, note: 'Nettoverschuldung 2016 (Europaverband): 303 Mio. €' },
+  { id: 'ita-turin-schwarz-weiss', cc: 'ita', from: 2014, to: 2017, mio: 280, years: 15, note: 'Nettoverschuldung 2016 (Europaverband): 283 Mio. € (Stadionneubau)' },
+  { id: 'ita-rom-rot-gelb', cc: 'ita', from: 2014, to: 2017, mio: 255, years: 15, note: 'Nettoverschuldung 2016 (Europaverband): 255 Mio. €' },
+  { id: 'ita-mailand-rot-schwarz', cc: 'ita', from: 2014, to: 2017, mio: 210, years: 15, note: 'Nettoverschuldung 2016 (Europaverband): 210 Mio. €' },
   // --- Frankreich ------------------------------------------------------------------
-  { id: 'fra-lyon', cc: 'fra', from: 2014, to: 2017, mio: 255, years: 20, note: 'Nettoverschuldung 2016 (UEFA): 254 Mio. € (Stadionneubau)' },
-  { id: 'fra-paris', cc: 'fra', from: 2014, to: 2017, mio: 165, years: 10, note: 'Nettoverschuldung 2016 (UEFA): 167 Mio. €' },
+  { id: 'fra-lyon', cc: 'fra', from: 2014, to: 2017, mio: 255, years: 20, note: 'Nettoverschuldung 2016 (Europaverband): 254 Mio. € (Stadionneubau)' },
+  { id: 'fra-paris', cc: 'fra', from: 2014, to: 2017, mio: 165, years: 10, note: 'Nettoverschuldung 2016 (Europaverband): 167 Mio. €' },
 ];
 
 /** Eintrag eines Vereins für ein Startjahr (oder undefined). */

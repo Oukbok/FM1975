@@ -30,7 +30,7 @@ export function minorBlockerAt(g: Game, age: number, clubId: string): string | n
   if (age < MIN_SIGN_AGE) return `Unter ${MIN_SIGN_AGE} – kein Vertrag möglich. Mit ${age} Jahren darf er noch nicht unterschreiben, frühestens mit ${MIN_SIGN_AGE}.`;
   const from = countryOfClub(g, clubId), to = homeCountryKey(g);
   const min = minTransferAge(from, to, seasonYear(g));
-  if (age < min) return `Internationaler Wechsel erst mit ${min} (FIFA-Regel seit ${MINOR_RULE_FROM}). Er ist ${age} – ein Wechsel aus ${countryName(from)} ist erst mit ${min} Jahren erlaubt (Minderjährigenschutz${min === 16 ? ', innerhalb von EU/EWR ab 16' : ''}).`;
+  if (age < min) return `Internationaler Wechsel erst mit ${min} (Regel des Weltverbands seit ${MINOR_RULE_FROM}). Er ist ${age} – ein Wechsel aus ${countryName(from)} ist erst mit ${min} Jahren erlaubt (Minderjährigenschutz${min === 16 ? ', innerhalb von EU/EWR ab 16' : ''}).`;
   return null;
 }
 

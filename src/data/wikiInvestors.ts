@@ -10,10 +10,10 @@ export const INVESTORS_WIKI: WikiArticle = {
   title: 'Übersee-Ligen, Investoren & Kaufkraft',
   keywords: ['investor', 'investoren', 'staatsfonds', 'milliardär', 'kaufkraft', 'übersee', 'brasilien', 'argentinien', 'mexiko', 'usa', 'japan', 'china', 'saudi-arabien', 'ligaansehen', 'ansehen', 'stars', 'starspieler', 'gehalt'],
   body: `## Große Ligen außerhalb Europas
-Neben Europa laufen sieben große Ligen mit echten Kadern, Spieltagen, Pokal und Statistik: **Brasilien, Argentinien, Mexiko, USA, Japan, China und Saudi-Arabien**. Ihre Meister spielen im Kontinentalpokal und damit um den Weltpokal bzw. die Klub-WM. Spielen kannst du dort nicht, aber du siehst sie unter Statistiken › Liga (Länderwahl) und Statistiken › Ligensystem.
+Neben Europa laufen sieben große Ligen mit echten Kadern, Spieltagen, Pokal und Statistik: **Brasilien, Argentinien, Mexiko, USA, Japan, China und Saudi-Arabien**. Ihre Meister spielen im Kontinentalpokal und damit um den Transatlantik-Pokal bzw. das Klub-Weltturnier. Spielen kannst du dort nicht, aber du siehst sie unter Statistiken › Liga (Länderwahl) und Statistiken › Ligensystem.
 
 Sie werden zu ihrer Zeit wichtig:
-- **Südamerika** ist sportlich von Anfang an stark (Weltpokal), zahlt aber wenig – die Besten wechseln mit der Zeit nach Europa.
+- **Südamerika** ist sportlich von Anfang an stark (Transatlantik-Pokal), zahlt aber wenig – die Besten wechseln mit der Zeit nach Europa.
 - **USA:** die nordamerikanische Profiliga lockt 1975–1984 Weltstars am Karriereende, danach ruht der Profibetrieb; ab 1996 neue Liga, ab 2007 mit Sonderplätzen für Stars wieder attraktiv.
 - **Japan:** ab 1993 Profiliga mit Konzerngeld, in den 90ern kommen bekannte Spieler.
 - **China:** 2015–2020 pumpen Konzerne Milliarden in die Liga, danach bricht das Geld weg.

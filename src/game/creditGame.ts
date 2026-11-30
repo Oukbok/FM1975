@@ -177,7 +177,7 @@ export function ipoQuote(g: Game, float: number): { ok: boolean; reason?: string
   if (y < rule.ipoFrom) return { ok: false, reason: `Ein Börsengang ist hier erst ab ${rule.ipoFrom} realistisch.`, ...res };
   if (!club.corporate) return { ok: false, reason: 'Zuerst den Profibereich in eine Kapitalgesellschaft ausgliedern.', ...res };
   if (club.corporate.listed) return { ok: false, reason: 'Die Gesellschaft ist bereits an der Börse.', ...res };
-  if (club.reputation < 68 || (club.finances.leagueTier ?? 1) > 1) return { ok: false, reason: 'Für einen Börsengang ist der Verein zu klein (nur große Erstligisten finden Anleger).', ...res };
+  if (club.reputation < 68 || (club.finances.leagueTier ?? 1) > 1) return { ok: false, reason: 'Für einen Börsengang ist der Verein zu klein (nur große Vereine der 1. Liga finden Anleger).', ...res };
   if (creditRating(club, y).grade === 'E') return { ok: false, reason: 'Mit dieser Bilanz findet sich keine Bank, die den Börsengang begleitet.', ...res };
   const max = maxExternalFor(g);
   if (externalShare(club) + float > max) return { ok: false, reason: `${rule.rule ? `${rule.rule}: ` : ''}höchstens ${max} % Fremdanteile (frei: ${Math.max(0, max - externalShare(club))} %).`, ...res };

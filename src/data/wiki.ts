@@ -1769,7 +1769,7 @@ Ein Angriff besteht aus mehreren Schritten, und jeder Schritt wird zwischen **zw
 - **Abschluss:** Abschluss, Schusskraft, Ruhe, Technik (Distanzschuss: Fernschüsse; Kopfball: Kopfball) gegen den Torwart in genau dieser Situation – Reflexe und Stellungsspiel, **Eins gegen eins** bei Großchancen, Strafraumbeherrschung bei Kopfbällen. Verteidiger können Schüsse blocken.
 - **Standards:** Der Eckenschütze (Wert **Ecken**) bzw. Freistoßschütze bestimmt die Qualität der Hereingabe; bei Ecken rücken die Innenverteidiger mit auf. Direkte Freistöße und Elfmeter: Schütze gegen Torwart.
 - **Fouls & Karten:** Ein geschlagener Verteidiger foult umso eher, je aggressiver und schlechter im Tackling er ist und je härter die Taktik; Karten hängen an Aggressivität und Disziplin (Ruhe, Konzentration) – **Erfahrung** hilft in hitzigen Phasen.
-- **Erfahrung:** spiegelt die Laufbahn und sinkt nie. Sie wächst mit jedem Pflichtspiel (je Einsatzminuten; je wichtiger der Wettbewerb, desto mehr: Pokal und Supercup etwas, **Europapokal, Relegation, Weltpokal/Klub-WM deutlich mehr**; Spieler bis 21 schneller, ab 32 etwas langsamer, je erfahrener, desto langsamer), mit **Länderspielen** (WM/EM-Spiele zählen mehr) und mit **Titeln** (Meisterschaft und Europapokalsieg am meisten, Stammspieler mehr als Ergänzungsspieler). **Vielfalt zählt:** Der erste Einsatz in einem neuen Wettbewerb (Pokal, Europapokal, Länderspiel, WM/EM, Relegation, Supercup, Weltpokal) gibt einen einmaligen Schub, und wer schon in vielen verschiedenen Wettbewerben gespielt hat, nimmt aus jedem Spiel etwas mehr mit. Ein Stammspieler mit vielen Spielen kommt etwa mit 30–33 auf 90, Nationalspieler mit Europapokal und Turnieren schon mit 28–30, Reservisten fast nie. Im Profil (Reiter Allgemein) steht, woher die Erfahrung dieser Saison kommt, im Bewertungsprotokoll der Fortschritt seit der letzten Bewertung. Erfahrene Spieler schwanken weniger in der Tagesform (**Konstanz**) und spielen in wichtigen Spielen (Derby, Pokal, Europapokal, enge Schlussphase) etwas stärker – bis etwa 1,5 %, unerfahrene entsprechend schwächer.
+- **Erfahrung:** spiegelt die Laufbahn und sinkt nie. Sie wächst mit jedem Pflichtspiel (je Einsatzminuten; je wichtiger der Wettbewerb, desto mehr: Pokal und Gipfelpokal etwas, **Europapokal, Relegation, Transatlantik-Pokal/Klub-Weltturnier deutlich mehr**; Spieler bis 21 schneller, ab 32 etwas langsamer, je erfahrener, desto langsamer), mit **Länderspielen** (WM/EM-Spiele zählen mehr) und mit **Titeln** (Meisterschaft und Europapokalsieg am meisten, Stammspieler mehr als Ergänzungsspieler). **Vielfalt zählt:** Der erste Einsatz in einem neuen Wettbewerb (Pokal, Europapokal, Länderspiel, WM/EM, Relegation, Gipfelpokal, Transatlantik-Pokal) gibt einen einmaligen Schub, und wer schon in vielen verschiedenen Wettbewerben gespielt hat, nimmt aus jedem Spiel etwas mehr mit. Ein Stammspieler mit vielen Spielen kommt etwa mit 30–33 auf 90, Nationalspieler mit Europapokal und Turnieren schon mit 28–30, Reservisten fast nie. Im Profil (Reiter Allgemein) steht, woher die Erfahrung dieser Saison kommt, im Bewertungsprotokoll der Fortschritt seit der letzten Bewertung. Erfahrene Spieler schwanken weniger in der Tagesform (**Konstanz**) und spielen in wichtigen Spielen (Derby, Pokal, Europapokal, enge Schlussphase) etwas stärker – bis etwa 1,5 %, unerfahrene entsprechend schwächer.
 
 Ein Duell 60 gegen 85 gewinnt der Bessere in gut drei von vier Fällen – deutlich, aber mit Zufall. Die Mannschaftsstärke (Angriff gegen Abwehr), der **Heimvorteil** und deine **Ausrichtung** verschieben alle Duelle ein wenig.
 
@@ -2264,7 +2264,7 @@ Nicht nur die Vereine deiner Liga: **Jeder Verein** – 2. Liga, DDR-Ligen, Regi
 - **Trainerkarussell auch im Ausland:** Wer weit hinter den Erwartungen zurückliegt, steht im Dezember und März zur Disposition; zum Saisonende gibt es Entlassungen, Ruhestand und Vertragsenden. Größere Vereine werben erfolgreiche Trainer kleinerer Vereine ihres Landes ab.
 - **Freie Trainer** finden neue Vereine, auch in anderen Ländern; bekannte Auslandstrainer tauchen gelegentlich im Trainerkarussell deiner Liga auf. **Ehemalige Profis** aus aller Welt werden nach dem Karriereende Trainer – berühmt werden sie erst mit Erfolgen auf der Bank.
 - **Auf- und Absteiger** behalten ihren Trainer.
-- Spielst du gegen einen solchen Verein (Europapokal, Pokal, Weltpokal), steht sein Trainer in der Vorschau, auf der Seite **Aufstellung › Gegner** und im Textmodus; die **Spielweise** des Gegners folgt seinem Stil wie bei den Vereinen deiner Liga. Im Vereinsprofil siehst du Trainer und Stab.`,
+- Spielst du gegen einen solchen Verein (Europapokal, Pokal, Transatlantik-Pokal), steht sein Trainer in der Vorschau, auf der Seite **Aufstellung › Gegner** und im Textmodus; die **Spielweise** des Gegners folgt seinem Stil wie bei den Vereinen deiner Liga. Im Vereinsprofil siehst du Trainer und Stab.`,
   },
   {
     id: 'training-philosophy',
@@ -2384,7 +2384,7 @@ Spielerverkäufe fließen über die Transfer-Engine ein (Ablösesumme als Einnah
 ### Spielergehälter
 \`Summe der Wochengehälter des Kaders × 4,33\` (Wochen je Monat).
 Die Wochengehälter der Spieler richten sich nach dem **Marktgehalt**. Bis Stärke 72 verdoppelt es sich alle 11 Stärkepunkte, darüber wird die Spitze mit den Jahrzehnten immer steiler: 1975 verdoppelt es sich alle 9,5 Punkte, 1995 alle 7,2, 2025 alle 5,6 Punkte (Bosman, TV-Geld, Weltstars). Ein typischer Erstliga-Kader kostet insgesamt so viel wie früher – die Stars verdienen mehr, die Ergänzungsspieler weniger.
-Richtwerte bei einem durchschnittlichen Erstligisten: 1975 Stärke 72 ≈ 69.000 DM im Jahr, 90 ≈ 256.000 DM; 1990 Stärke 90 ≈ 1,3 Mio. DM; 2010 Stärke 90 ≈ 6 Mio. €; 2025 Stärke 72 ≈ 2,7 Mio. €, 85 ≈ 13,5 Mio. €, 90 ≈ 25 Mio. €. Aktive Nationalspieler verdienen bis zu 15 % mehr (Vermarktung), große Vereine zahlen mehr, unterklassige weniger.
+Richtwerte bei einem durchschnittlichen Verein der 1. Liga: 1975 Stärke 72 ≈ 69.000 DM im Jahr, 90 ≈ 256.000 DM; 1990 Stärke 90 ≈ 1,3 Mio. DM; 2010 Stärke 90 ≈ 6 Mio. €; 2025 Stärke 72 ≈ 2,7 Mio. €, 85 ≈ 13,5 Mio. €, 90 ≈ 25 Mio. €. Aktive Nationalspieler verdienen bis zu 15 % mehr (Vermarktung), große Vereine zahlen mehr, unterklassige weniger.
 Verlängerungen verhandelst du selbst (siehe Artikel **Verträge, Bosman & Kabine**). KI-Vereine verlängern meist automatisch: Laufzeit nach Alter, neues Gehalt = Mittel aus altem Gehalt und Marktgehalt.
 
 ### Gehaltsrahmen der KI-Vereine
@@ -3013,7 +3013,7 @@ Talente, die nach dem Aufrücken **20 Jahre** alt sind (die A-Jugend also beende
   Vorvertrag zum 1. Juli anbieten – selten, eher bei starken Talenten. Du erfährst es per Nachricht und kannst ihm direkt
   selbst einen Profivertrag anbieten (Frist 14 Tage) oder ihn ziehen lassen. Dann zahlt der neue Verein eine
   **Ausbildungsentschädigung** (in Deutschland für den ersten Vertragsspieler-/Lizenzvertrag unter 23, international ab 2001
-  nach den FIFA-Regeln; vorher übliche Ablöse für Amateure).
+  nach den Regeln des Weltverbands; vorher übliche Ablöse für Amateure).
 - **CPU-Vereine:** ziehen 1–3 Talente hoch – Grundregel ab **3,5 Sternen**, gute Akademien (Ausbildung ≥ 55) und Trainer mit
   Jugend-Philosophie schon ab 3,25 bzw. 3,0 Sternen, Einkaufs-Trainer erst ab 3,75. Der Rest verlässt den Verein.
 - Für deinen Verein fasst die Nachricht **„Jahrgangsabschluss der A-Jugend"** zusammen, wer hochgezogen wurde und wer gegangen ist.
@@ -3098,7 +3098,7 @@ Unter **Transfermarkt › Spielerpool** stehen alle Spieler der Welt: die Kader 
 ## Bekanntheit
 Wie gut dein Stab einen Spieler kennt, entscheidet, wie genau du seine Werte siehst. Fremde Spieler zeigen **Stärke, jedes Attribut und die Eignung je Position als Spanne** (z. B. „64–72“) – im Transfermarkt, im Profil, auf der Infokarte, im Vereinskader und auf der Gegner-Seite. Der wahre Wert liegt **immer in der Spanne**, aber nicht unbedingt in der Mitte: mal am oberen, mal am unteren Ende. Je besser du einen Spieler kennst, desto enger wird die Spanne um den wahren Wert; genau bekannte Spieler zeigen eine Zahl. Sortiert, gefiltert und eingefärbt wird nach der **Mitte der Spanne**. Verläufe (Stärke-Kurve, Attribut-Veränderungen, Bewertungen) siehst du nur bei eigenen oder genau bekannten Spielern.
 - Spieler **deiner Liga** kennst du gut, Gegner aus **häufigen Duellen** (Liga, Pokal, Europapokal der letzten drei Jahre) noch besser.
-- **International bekannte Spieler** kennt jeder: Stars der **Topklubs**, Spieler von Vereinen, die regelmäßig und erfolgreich im **Europapokal** spielen, **Nationalspieler** (je stärker die Nation, desto mehr) und Spieler mit **Auszeichnungen** (Kristallstern, Goldener Schuh, Elf der Saison). Ein Weltstar eines Topklubs ist ab etwa Mitte der 80er praktisch genau bekannt; in den 70ern gab es weniger Bilder, ab den 90ern Fernsehen, ab 2005 das Internet.
+- **International bekannte Spieler** kennt jeder: Stars der **Topklubs**, Spieler von Vereinen, die regelmäßig und erfolgreich im **Europapokal** spielen, **Nationalspieler** (je stärker die Nation, desto mehr) und Spieler mit **Auszeichnungen** (Kristallstern, Torjägerstern, Elf der Saison). Ein Weltstar eines Topklubs ist ab etwa Mitte der 80er praktisch genau bekannt; in den 70ern gab es weniger Bilder, ab den 90ern Fernsehen, ab 2005 das Internet.
 - **Amateure, Jugendliche und kleine Auslandsligen** kennst du kaum.
 - **Fernsehen, Internet und Datenbanken** machen die Welt über die Jahrzehnte bekannter; 1975 weißt du über das Ausland fast nichts.
 - Gute **Scouting-Mitarbeiter** heben das Grundwissen über alle Spieler; **Software und Abos** sowie **Scouts im Ausland** füllen die Lücke je Region bzw. Land.
@@ -3546,7 +3546,7 @@ Länder ohne Liga im Spiel (Südamerika, Afrika, Asien) haben nur die Nationalma
 **Kader › Spielermeldung** zeigt dieselben Daten ausführlicher: Regeln und Verlauf, Kaderauflagen, Ausländer mit Status.
 
 ## Meldung je Wettbewerb
-- **Liga** (gilt auch für Landespokal und nationalen Supercup): Frist ist der Tag vor dem ersten Pflichtspiel der Saison. Danach Nachmeldungen nur im Wechselfenster (Juli/August, Januar); eigene Nachwuchsspieler bis 21 jederzeit. Neuzugänge kommen automatisch auf die Liste, solange sie offen ist und Platz hat.
+- **Liga** (gilt auch für Landespokal und nationalen Gipfelpokal): Frist ist der Tag vor dem ersten Pflichtspiel der Saison. Danach Nachmeldungen nur im Wechselfenster (Juli/August, Januar); eigene Nachwuchsspieler bis 21 jederzeit. Neuzugänge kommen automatisch auf die Liste, solange sie offen ist und Platz hat.
 - **Europapokal**: Frist ist der Tag vor dem ersten Europapokalspiel (siehe unten).
 - Meldest du bis zur Frist nicht, meldet das Trainerteam nach seinem Vorschlag und schreibt dir. **Nicht Gemeldete sind nicht spielberechtigt.**
 - Läufst du Gefahr, zu wenige Spieler einer Art zu haben (Torhüter, Homegrown, Einheimische) oder zu viele Ausländer, oder läuft die Frist ab, meldet sich der Co-Trainer in der Zentrale – je Thema höchstens einmal je Frist bzw. Wechselfenster.
@@ -3573,7 +3573,7 @@ Spieler von außerhalb der Britischen Inseln (bis 2020 nur ohne EU-Pass, Iren ni
 | 1999–2014 | mindestens 75 % der Pflichtländerspiele in zwei Jahren, Land im Schnitt unter den Top 70 der Weltrangliste; sonst Panel nach Ablöse, Gehalt, Spitzenliga, Europapokal (ab 4 Punkten) |
 | 2015–2020 | Anteil je nach Weltranglistenplatz: Top 10 30 %, bis 20 45 %, bis 30 60 %, bis 50 75 % (unter 21 Jahren zwölf Monate); sonst Exceptions Panel |
 | ab 2021 | Punktesystem: Länderspiele × Weltranglistenplatz (mit automatischer Erlaubnis), Ligaminuten und Europapokal-Minuten beim abgebenden Verein, Abschlussplatz, Europapokal-Fortschritt, Ligaqualität (Band 1–6). 15 Punkte = Erlaubnis, 10–14 Panel nur noch im Sommer 2021 (danach abgeschafft); ab 2023 bis zu vier ESC-Plätze für Spieler darunter |
-Die Weltrangliste im Spiel führt 71 Nationen; die FIFA-Grenzen sind umgerechnet (Platz 54 im Spiel ≈ Platz 70 der FIFA-Liste). Länderspiele werden für alle Spieler der Welt aufgezeichnet; zu Spielbeginn schätzt das Spiel die Zeit davor aus der aktuellen Nominierung („ca.“). Wer schon bei einem Verein des Landes spielt, hat seine Erlaubnis und behält sie.
+Die Weltrangliste im Spiel führt 71 Nationen; die Grenzen des Weltverbands sind umgerechnet (Platz 54 im Spiel ≈ Platz 70 der Rangliste des Weltverbands). Länderspiele werden für alle Spieler der Welt aufgezeichnet; zu Spielbeginn schätzt das Spiel die Zeit davor aus der aktuellen Nominierung („ca.“). Wer schon bei einem Verein des Landes spielt, hat seine Erlaubnis und behält sie.
 
 ## Deutschland
 ## Ausländer im Spiel (alle Vereine, auch die KI)
@@ -3701,7 +3701,7 @@ Gehalt und Laufzeit gelten sofort (Laufzeit ab der nächsten Saison). Handgeld u
 Die anderen Vereine verhandeln vereinfacht, zahlen Handgeld und Beraterprovision beim Zugang und Prämien pauschal (Sieg- und Punktprämien für den ganzen Kader).
 
 ## Spitzengehälter
-Das Gehalt richtet sich nach Stärke, Ruhm und der **Kraft des Vereins** – nicht nach der echten Bundesliga: Wird deine Liga die stärkste der Welt, verdienen ihre Stars auch so viel wie die Weltspitze. Große Vereine zahlen Stars bis zum 1,6-Fachen des Marktgehalts, wenn ihr Umsatz es trägt. Die Spitze folgt den echten Festgehältern je Epoche (ohne die Ausreißer aus Saudi-Arabien): etwa 0,3 Mio. DM um 1975, 2,5 Mio. DM für den Besten Mitte der 80er, nach Bosman schnell zweistellige Millionen, heute rund 25–35 Mio. € für die Top 10.`,
+Das Gehalt richtet sich nach Stärke, Ruhm und der **Kraft des Vereins** – nicht nach der echten 1. Liga: Wird deine Liga die stärkste der Welt, verdienen ihre Stars auch so viel wie die Weltspitze. Große Vereine zahlen Stars bis zum 1,6-Fachen des Marktgehalts, wenn ihr Umsatz es trägt. Die Spitze folgt den echten Festgehältern je Epoche (ohne die Ausreißer aus Saudi-Arabien): etwa 0,3 Mio. DM um 1975, 2,5 Mio. DM für den Besten Mitte der 80er, nach Bosman schnell zweistellige Millionen, heute rund 25–35 Mio. € für die Top 10.`,
   },
   {
     id: 'squad-contracts',
@@ -3987,7 +3987,7 @@ Die Hausbank bewertet den Verein (0–100, Note A–E): Schulden gegen Umsatz, R
 Einmal je Saison kannst du einen **Spendenaufruf** starten. Er gelingt selten – außer das Konto steht im Minus: Dann helfen treue Fans (Rettungs-Trikots, Benefizspiel, Spendenkonto), je besser Stimmung und Tradition, desto eher. Jeder Aufruf kostet Ansehen (in der Not wenig, ohne Not deutlich mehr und schlechte Stimmung). Ab 2011 gibt es die **Fan-Anleihe**: Fans und Mitglieder leihen dem Verein Geld für sechs Jahre zu einem Zins über Bankniveau, zurückgezahlt am Ende.
 
 ## Börsengang
-Nur für große Erstligisten mit ausgegliederter Kapitalgesellschaft, ab dem ersten realistischen Jahr des Landes (Deutschland 1998 – Vorbild ist der bisher einzige Börsengang eines Bundesligisten im Jahr 2000; England 1983, Dänemark 1987, Schottland 1995, Italien/Niederlande/Portugal 1998, Türkei 2002, Frankreich 2007; in Spanien nicht). 10, 20 oder 25 % gehen in den Streubesitz; sie zählen zu den Fremdanteilen (50+1). Danach gehen Dividenden an die Aktionäre (ein Drittel ihres Gewinnanteils), der Kurs folgt Umsatz, Marke und Ergebnis, und Teile der Fans sehen den Schritt kritisch. Eine börsennotierte Gesellschaft lässt sich nicht in den e. V. zurückführen.
+Nur für große Vereine der 1. Liga mit ausgegliederter Kapitalgesellschaft, ab dem ersten realistischen Jahr des Landes (Deutschland 1998 – Vorbild ist der bisher einzige Börsengang eines Vereins der 1. Liga im Jahr 2000; England 1983, Dänemark 1987, Schottland 1995, Italien/Niederlande/Portugal 1998, Türkei 2002, Frankreich 2007; in Spanien nicht). 10, 20 oder 25 % gehen in den Streubesitz; sie zählen zu den Fremdanteilen (50+1). Danach gehen Dividenden an die Aktionäre (ein Drittel ihres Gewinnanteils), der Kurs folgt Umsatz, Marke und Ergebnis, und Teile der Fans sehen den Schritt kritisch. Eine börsennotierte Gesellschaft lässt sich nicht in den e. V. zurückführen.
 
 ## KI-Vereine
 Auch die KI nutzt Kredite: Vereine mit tiefem Minus schulden einen Teil der Überziehung in einen Betriebsmittelkredit um (das Konto bleibt im Minus, der Sparzwang bleibt), ehrgeizige Vereine mit guter Bonität nehmen gelegentlich einen Transferkredit. Bei Überschuldung und Lizenz zählen diese Kredite voll.
@@ -5314,7 +5314,7 @@ Im **Vereinsprofil › Jugend** siehst du alle Jugendspieler – über die meist
 Der Scout belegt so lange einen Scouting-Platz und kann nicht ins Ausland. Bei der Rückkehr bekommst du eine Nachricht, sie steht auch im Kalender.
 
 ## Verpflichten
-Gescoutete Jugendspieler fragst du über „Anfragen“ an. **Große Talente gibt ein Verein ungern ab:** Oft lehnt er ab (in einer späteren Saison vielleicht nicht mehr), sonst verlangt er ein Vielfaches des Marktwerts und will an einem Weiterverkauf beteiligt werden. Einen Vertrag unterschreibt niemand vor 16. Ab der Saison **2001/02** gilt der Schutz Minderjähriger der FIFA: Wechsel über Landesgrenzen erst mit 18, innerhalb von EU/EWR ab 16.`,
+Gescoutete Jugendspieler fragst du über „Anfragen“ an. **Große Talente gibt ein Verein ungern ab:** Oft lehnt er ab (in einer späteren Saison vielleicht nicht mehr), sonst verlangt er ein Vielfaches des Marktwerts und will an einem Weiterverkauf beteiligt werden. Einen Vertrag unterschreibt niemand vor 16. Ab der Saison **2001/02** gilt der Schutz Minderjähriger des Weltverbands: Wechsel über Landesgrenzen erst mit 18, innerhalb von EU/EWR ab 16.`,
   },
   {
     id: 'scouting-abroad',

@@ -167,7 +167,7 @@ export const INFO_TEXTS = {
   },
   erfahrung: {
     title: 'Erfahrung',
-    text: 'Wächst mit jedem Pflichtspiel und sinkt nie. Wichtige Wettbewerbe zählen mehr (Europapokal, Relegation, Weltpokal, Länderspiele, WM/EM), dazu Titel. Wer in vielen verschiedenen Wettbewerben gespielt hat, lernt aus jedem Spiel etwas mehr; der erste Einsatz in einem neuen Wettbewerb gibt einen Schub. Je erfahrener, desto langsamer geht es weiter: Stammspieler kommen etwa mit 30–33 auf 90, Nationalspieler mit Europapokal früher. Erfahrene Spieler schwanken weniger und bleiben in engen Spielen ruhiger.',
+    text: 'Wächst mit jedem Pflichtspiel und sinkt nie. Wichtige Wettbewerbe zählen mehr (Europapokal, Relegation, Transatlantik-Pokal, Länderspiele, WM/EM), dazu Titel. Wer in vielen verschiedenen Wettbewerben gespielt hat, lernt aus jedem Spiel etwas mehr; der erste Einsatz in einem neuen Wettbewerb gibt einen Schub. Je erfahrener, desto langsamer geht es weiter: Stammspieler kommen etwa mit 30–33 auf 90, Nationalspieler mit Europapokal früher. Erfahrene Spieler schwanken weniger und bleiben in engen Spielen ruhiger.',
     wiki: 'match-engine',
   },
   zufriedenheit: {
@@ -464,7 +464,7 @@ export const INFO_TEXTS = {
   },
   boersengang: {
     title: 'Börsengang',
-    text: 'Nur für große Erstligisten mit ausgegliederter Kapitalgesellschaft und erst ab der passenden Epoche des Landes (Deutschland ab 1998 – der erste und einzige Börsengang eines Bundesligisten war 2000; England ab 1983). Der Streubesitz zählt zu den Fremdanteilen (in Deutschland 50+1: höchstens 49 %). Danach gehen Dividenden an die Aktionäre, der Kurs folgt Umsatz und Ergebnis.',
+    text: 'Nur für große Vereine der 1. Liga mit ausgegliederter Kapitalgesellschaft und erst ab der passenden Epoche des Landes (Deutschland ab 1998 – der erste und einzige Börsengang eines Vereins der 1. Liga war 2000; England ab 1983). Der Streubesitz zählt zu den Fremdanteilen (in Deutschland 50+1: höchstens 49 %). Danach gehen Dividenden an die Aktionäre, der Kurs folgt Umsatz und Ergebnis.',
     wiki: 'finance-credit',
   },
   bilanz: {

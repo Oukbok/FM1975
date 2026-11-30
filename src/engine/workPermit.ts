@@ -147,7 +147,7 @@ const T4: Record<string, number[]> = {
 const T5: Record<number, number[]> = { 10: [10, 7, 2], 9: [9, 6, 1], 8: [8, 5, 0], 7: [7, 4, 0], 6: [6, 3, 0], 5: [5, 2, 0] };
 /** Tabelle 6: Ligaband des Vereins. */
 const T6 = [12, 10, 8, 6, 4, 2];
-const FINISH_TXT: Record<string, string> = { title: 'Meister', cc1g: 'Champions-League-Platz', cc1q: 'Champions-League-Qualifikation', cc2g: 'Europa-League-Platz', cc2q: 'Europa-League-Qualifikation', mid: 'Mittelfeld', rel: 'Abstieg', promo: 'Aufstieg' };
+const FINISH_TXT: Record<string, string> = { title: 'Meister', cc1g: 'Meisterliga-Platz', cc1q: 'Meisterliga-Qualifikation', cc2g: 'Kontinental-Liga-Platz', cc2q: 'Kontinental-Liga-Qualifikation', mid: 'Mittelfeld', rel: 'Abstieg', promo: 'Aufstieg' };
 const STAGE_TXT: Record<number, string> = { 10: 'Finale', 9: 'Halbfinale', 8: 'Viertelfinale', 7: 'Achtelfinale', 6: 'Sechzehntelfinale', 5: 'Gruppenphase' };
 
 const rowOf = (share: number, rows: number[]) => rows.findIndex((x) => share >= x);
@@ -249,7 +249,7 @@ export function decidePermit(rule: PermitRule, f: PermitFacts, year: number): Pe
     case 'wageBE': {
       const nl = rule === 'wageNL';
       const need = nl ? (f.age >= 21 ? 1.5 : f.age >= 19 ? 0.75 : Infinity) : 0.35;
-      const lines = [`Gehalt (Marktgehalt) ≈ ${Math.round(f.wageRatio * 100)} % des Ligaschnitts`, nl ? 'Mindestgehalt: 150 % des Durchschnitts der Eredivisie (19/20 Jahre: die Hälfte)' : 'Mindestgehalt für Spieler ohne EU-Pass (Näherung: ein gutes Drittel des Ligaschnitts)'];
+      const lines = [`Gehalt (Marktgehalt) ≈ ${Math.round(f.wageRatio * 100)} % des Ligaschnitts`, nl ? 'Mindestgehalt: 150 % des Durchschnitts der niederländischen 1. Liga (19/20 Jahre: die Hälfte)' : 'Mindestgehalt für Spieler ohne EU-Pass (Näherung: ein gutes Drittel des Ligaschnitts)'];
       const ok = f.wageRatio >= need;
       return res(ok, ok ? 'auto' : 'none', `${ok ? 'Gehalt über' : 'Gehalt unter'} dem Mindestgehalt – ${verdict(ok)}`, lines);
     }
