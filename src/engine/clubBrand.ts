@@ -48,8 +48,10 @@ export function ensureBrand(c: Club): ClubBrand {
 /**
  * Später Spielstart (Wunsch Pascal 11/2026: Finanzen der Topvereine 2026 realistisch): Weltmarken der
  * Großklubs gibt es dann schon – im Spiel wächst die internationale Marke nur über Jahre Europapokal.
- * Vereine ab Ruf 80 starten deshalb mit höherer internationaler (bis +45) und nationaler Marke (bis +10),
- * voll ab 2017, nichts vor 1992. Gilt für jeden Verein gleich (auch deinen). Vorher lag München Rot beim
+ * Vereine ab Ruf 80 starten deshalb mit höherer internationaler (bis +55) und nationaler Marke (bis +10),
+ * voll ab 2017, nichts vor 1992. Gilt für jeden Verein gleich (auch deinen). Bis +45 stieg München Rot beim
+ * Start 2026 in drei Saisons noch von 82 auf 91 (Umsatz 690 → 980 Mio. €) – jetzt startet die Spitze nahe
+ * ihrem Gleichgewicht. Vorher lag München Rot beim
  * Start 2025/26 bei ≈ 430 Mio. € Umsatz gegen ≈ 860 in echt (docs/research/finanzen-startjahre.md).
  */
 export function seedStartBrand(c: Club, year: number): void {
@@ -58,7 +60,7 @@ export function seedStartBrand(c: Club, year: number): void {
   if (era <= 0 || rep < 80) return;
   const b = ensureBrand(c);
   const k = Math.min(1, (rep - 80) / 12);
-  b.international = Math.max(b.international, Math.min(95, b.international + 45 * k * era));
+  b.international = Math.max(b.international, Math.min(95, b.international + 55 * k * era));
   b.national = Math.max(b.national, Math.min(97, b.national + 10 * k * era));
 }
 

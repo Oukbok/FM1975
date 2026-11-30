@@ -3,7 +3,7 @@
 // -----------------------------------------------------------------------------
 // Daten/Quellen: data/worldInvestors.ts (große Geldschübe, Ligaprogramme) + data/worldInvestorsHistory.ts
 // (viele Übernahmen unterschiedlicher Größe, Hintergrundprozess ab 2026). Optionales `game.worldInvest`.
-// Realismus (gemeinsame Einstellung des Spielstarts, `game.realism` bzw. abgeleitet – siehe `investRealism`):
+// Realismus (gemeinsame Einstellung des Spielstarts, `game.realism` bzw. abgeleitet – game/realism.ts `realismOf`):
 //   historic – jede Übernahme zum Jahr an ihrem echten Verein; ab 2026 neue Übernahmen in den Ligen, in
 //              denen es sie heute gibt (Raten `GEN_RATE`: England am meisten, Deutschland wegen 50+1 kaum)
 //   standard – überwiegend wie Historisch: Übernahmen zu 75 % am echten Verein (sonst ein anderer Verein
@@ -23,7 +23,7 @@ import type { Game } from './state';
 import { homeCountryKey } from './state';
 import { INVESTORS, leagueEconAt, type InvestorDef } from '../data/worldInvestors';
 import { GEN_FROM, GEN_KINDS, GEN_RATE, GEN_RATE_DEFAULT, GEN_SHARE_MAX, HIST_INVESTORS } from '../data/worldInvestorsHistory';
-import { historyModeOf } from './historicSteer';
+import { realismOf } from './realism';
 import { book } from '../engine/finances';
 import { isLeagueClub, lastRevenue } from '../engine/clubEconomy';
 import { playerLevel } from './state';
@@ -37,8 +37,7 @@ export interface InvestorPlace { c: string[]; y: number; e?: number; h?: 1 }
 export interface GenInvestor { c: string; y: number; e: number; m: number; k: number }
 /** `v` 2 = Liste der Übernahmen 11/2026 (ältere Stände holen die neuen Einträge wie beim Spielstart nach). */
 export interface WorldInvestState { v: 1 | 2; a: Record<string, InvestorPlace | 0>; gn?: GenInvestor[] }
-type G = Game & { worldInvest?: WorldInvestState; realism?: Realism };
-export type Realism = 'historic' | 'standard' | 'free';
+type G = Game & { worldInvest?: WorldInvestState };
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const stateOf = (g: Game): WorldInvestState => ((g as G).worldInvest ??= { v: 2, a: {} });
@@ -48,21 +47,6 @@ export const investState = (g: Game): WorldInvestState | undefined => (g as G).w
 export const ALL_INVESTORS: InvestorDef[] = [...INVESTORS, ...HIST_INVESTORS];
 const DEF = new Map(ALL_INVESTORS.map((d) => [d.id, d]));
 const activeAt = (p: { y: number; e?: number }, year: number) => year >= p.y && (p.e == null || year <= p.e);
-
-/**
- * Realismusgrad (gemeinsame Einstellung des Spielstarts, game/realism.ts `realismOf`): gespeichertes
- * `game.realism`, sonst aus der Ligen-Option, sonst aus der Vereine-Option (Streng = historisch,
- * Mittel = Standard, Aus = frei).
- */
-export function investRealism(g: Game): Realism {
-  const x = g as G;
-  if (x.realism === 'historic' || x.realism === 'standard' || x.realism === 'free') return x.realism;
-  const lr = (g as { leagueRepMode?: string }).leagueRepMode;
-  const hm = historyModeOf(g);
-  if (lr === 'standard') return 'standard';
-  if (lr === 'free' && hm === 'off') return 'free';
-  return hm === 'strong' ? 'historic' : hm === 'medium' ? 'standard' : lr === 'historic' ? 'historic' : 'free';
-}
 
 /** Aktive benannte Investoren eines Vereins im Jahr. */
 function placesOf(g: Game, id: string, year: number): [InvestorDef, InvestorPlace][] {
@@ -193,7 +177,7 @@ function news(g: Game, label: string, where: string, mult: number, ids: string[]
 function place(g: Game, d: InvestorDef, year: number, start: boolean): InvestorPlace | 0 {
   const r = mulberry32(hashStr(`invest|${d.id}|${g.youthSalt ?? ''}|${g.managedClubId}`));
   const taken = takenAt(g, year);
-  const mode = start ? 'historic' : investRealism(g);
+  const mode = start ? 'historic' : realismOf(g);
   const span = d.to != null ? d.to - d.year : undefined;
   // Mehrere Eigentümer nacheinander/zugleich am selben Verein sind historisch – hier zählt „belegt“ nicht.
   const hist = d.clubs.map((rid) => gameIdOf(g, rid)).filter((id): id is string => !!id && id !== g.managedClubId);
@@ -228,7 +212,7 @@ function hotness(g: Game, key: string, year: number): number {
 
 /** Erwartete neue Übernahmen je Liga in dieser Saison nach Realismus. */
 function genRates(g: Game, year: number): Record<string, number> {
-  const mode = investRealism(g);
+  const mode = realismOf(g);
   const keys = new Set<string>([homeCountryKey(g)]);
   for (const c of Object.values(g.world?.countries ?? {})) if (c.active && c.tiers[0]?.length) keys.add(c.name);
   const real: Record<string, number> = {};
@@ -309,7 +293,7 @@ export function investorSeason(g: Game, year: number, start = false): void {
 }
 
 /** Aktive Vereine mit Investor und ihr Faktor − 1 (benannt + neu). */
-function activeClubs(g: Game, year: number): Map<string, number> {
+export function activeClubs(g: Game, year: number): Map<string, number> {
   const st = investState(g);
   const out = new Map<string, number>();
   if (!st) return out;

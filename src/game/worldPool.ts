@@ -211,21 +211,28 @@ function migrateWorldScale(g: Game, pool: { v: number; p: WP[] }): void {
  * deshalb bei höchstens 88, nach drei Saisons Entwicklung aber bei 89–92 (und mit ihr die Gehälter).
  * Beim ersten Aufbau heben wir deshalb die Besten der Welt auf das Niveau, das die Welt nach dem Start
  * ohnehin erreicht: Rang k unter den erwachsenen Weltspielern bekommt
- * round(B × (1 − k / K)) Punkte (B = 0 bis 1995, 1 ab 2020; K = 40), Potenzial mindestens so hoch. Zusammen mit
+ * round(B × (1 − k / K)) Punkte (B = 0 bis 1995, 2 ab 2020; K = 100; Ü28 weniger), Potenzial mindestens so hoch. Mit B = 1/K = 40
+ * stieg die Weltspitze in den ersten drei Saisons noch deutlich (≥ 88: 17 → 30, ≥ 85: 85 → 100); der
+ * Langlauf ab 1975 liegt 2025 bei ≥ 88 ≈ 25–35, ≥ 85 ≈ 105–130 (Messung world-economy-2026.md). Zusammen mit
  * game/worldStartSettle.ts (Vereinsstärken im Gleichgewicht).
  * Messung: docs/research/world-economy-2026.md.
  */
-export const START_TOP_K = 40;
-export function startTopBump(year: number): number { return clamp((year - 1995) / 25, 0, 1); }
+export const START_TOP_K = 100;
+export function startTopBump(year: number): number { return 2 * clamp((year - 1995) / 25, 0, 1); }
 function startTopCalibration(pool: WorldPool, year: number): void {
   const B = startTopBump(year);
   if (B <= 0) return;
   const top = pool.p.filter((w) => !w[W.youth] && year - w[W.born] >= 20).sort((a, b) => b[W.ov] - a[W.ov] || (a[W.id] < b[W.id] ? -1 : 1)).slice(0, START_TOP_K);
   top.forEach((w, k) => {
-    const up = Math.round(B * (1 - k / START_TOP_K));
-    if (up <= 0) return;
-    w[W.ov] = Math.min(POT_CAP, w[W.ov] + up);
-    if (w[W.pot] < w[W.ov]) w[W.pot] = w[W.ov];
+    // Ü28 bauen in worldPoolSeason jede Saison ab (Ø −2 bis −4): sie bekommen weniger (bis 29 die
+    // Hälfte, ab 30 nichts), sonst bricht die Spitze nach der ersten Saison ein (≥ 88: 34 → 17).
+    const age = year - w[W.born];
+    const up = Math.round(B * (1 - k / START_TOP_K) * (age <= 27 ? 1 : age <= 29 ? 0.5 : 0));
+    w[W.ov] = Math.min(POT_CAP, w[W.ov] + Math.max(0, up));
+    // Wer am Potenzial klebt, kann nur fallen; im Gleichgewicht ersetzen junge Spieler mit Luft nach oben
+    // die abbauenden Ü28. Luft: bis 23 sechs Punkte, bis 25 drei, bis 27 zwei, bis 29 einer.
+    const room = age <= 23 ? 6 : age <= 25 ? 3 : age <= 27 ? 2 : age <= 29 ? 1 : 0;
+    w[W.pot] = Math.max(w[W.pot], Math.min(POT_CAP, w[W.ov] + room));
   });
 }
 

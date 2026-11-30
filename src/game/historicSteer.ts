@@ -183,15 +183,21 @@ export function historicWorld(g: Game, world: WorldState, euroClubs: Record<stri
  * (Stark: Faktor 1,4 ≈ +5 Punkte, Mittel ≈ +2).
  */
 export function historicWorldAfter(g: Game, world: WorldState, euroClubs: Record<string, EuroClub>, year: number): void {
-  const w = weightsOf(g, year);
-  if (!w) return;
   for (const id of Object.keys(world.meta)) {
     const ec = euroClubs[id];
-    if (!ec || id === g.managedClubId) continue;
-    const f = foreignFactor(ec.country, ec.name, year);
-    if (f == null || Math.abs(f - 1) < 0.05) continue;
-    ec.strength = Math.round(clamp(ec.strength + (f - 1) * 8 * w.world, 40, 92));
+    if (!ec) continue;
+    const d = historicWorldPush(g, id, ec, year);
+    if (d) ec.strength = Math.round(clamp(ec.strength + d, 40, 92));
   }
+}
+
+/** Schub je Saison aus historicWorldAfter für einen Auslandsverein (0 = keiner); auch für den späten Start (game/worldStartSettle.ts). */
+export function historicWorldPush(g: Game, id: string, ec: EuroClub, year: number): number {
+  const w = weightsOf(g, year);
+  if (!w || id === g.managedClubId) return 0;
+  const f = foreignFactor(ec.country, ec.name, year);
+  if (f == null || Math.abs(f - 1) < 0.05) return 0;
+  return (f - 1) * 8 * w.world;
 }
 
 /** Alte Spielstände: kein Feld = Aus (nichts zu tun, nur Wert normalisieren). */
