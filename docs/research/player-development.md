@@ -121,3 +121,51 @@ Messung `node scripts/run-ts.mjs tests/roles-bench.ts` (stärkster, mittlerer, s
 | Stammspieler Ø Minutenanteil (Erwartung 62 %) | 78 % (12 verfehlt) | 89 % (1 verfehlt) |
 
 Mit dem Co-Trainer (`LINEUP=coach`, `autoFillLineup` vor jedem Spieltag): unzufrieden 1,4 je Kader, verärgert 0, Rolle verfehlt 18 %, Wechselwunsch 1 (vorher 2,3 je Kader ohne Spielpraxis-Vorzug in `autoFillLineup`).
+
+## 5. Wie viel spielen Ersatzspieler wirklich? (Kalibrierung 11/2026)
+
+Wunsch Pascal: Ersatzspieler sollen realistisch viel Spielzeit erwarten, wie in echt; wer außerhalb des
+Spieltagskaders steht, erwartet wenig.
+
+### Quellen
+- CIES Football Observatory, Weekly Post 321 (18.01.2021, 72 Ligen, Saison 2020/21 bis 11.01.):
+  Anteil der Ligaminuten der elf meisteingesetzten Spieler je Verein – Big 5 zwischen 58 % (Paris)
+  und 87 % (Aston Villa); Bayern 73 %, Liverpool 78 %, Real Madrid 75 %, Bundesliga 61–82 %.
+  https://football-observatory.com/IMG/sites/b5wp/2020/wp321/en/
+- CIES, Big-5 Weekly Post (14.01.2014, Saison 2013/14): Vereine auf dem Podium 77,6 %, Abstiegsplätze
+  71,9 %; Spitze Mönchengladbach 88,6 %. https://www.cies.ch/en/cies/news/news/article/new-big-5-weekly-post-on-player-turnover-n58/
+- CIES Weekly Post 191 (2016/17, 27 Ligen): Höchstwert Chelsea 85,5 %, Manchester United 62,8 %.
+  https://football-observatory.com/IMG/sites/b5wp/2016/191/en/
+- Analyse der Einwechslungen bei WM/EM (Biology of Sport 2024, PMC11167463): 2,87 Einwechslungen je
+  Mannschaft und Spiel bei drei, 4,26 bei fünf Wechseln; Ø Minute 69,2 bzw. 70,6; Einwechselspieler
+  ≈ 9–10 % der Spielzeit; Ligue 1: Ø 23–25 Minuten je Einwechslung. https://pmc.ncbi.nlm.nih.gov/articles/PMC11167463
+- Opta/The Analyst (2024): Premier League 7,9 Einwechslungen je Spiel (beide Mannschaften) 2023/24,
+  4,2 im Jahr 1999/2000; Ø 26:18 Minuten je Einwechselspieler inkl. Nachspielzeit.
+  https://theanalyst.com/articles/substitutes-more-important-than-ever-in-premier-league
+- Auswechselregeln: 1 (1958), 2 (1988; in der Bundesliga seit den 1960ern zwei), 3 (1995), bis zu 5 (2020, fest 2022).
+  https://en.wikipedia.org/wiki/Substitute_(association_football)
+
+### Ableitung
+- Stammelf: die elf meisteingesetzten Spieler bestreiten 70–78 % aller Minuten → ein Stammspieler
+  ≈ 75 % seiner möglichen Minuten (verletzte Spiele zählen im Spiel nicht mit) → **62 %** mit Toleranz
+  passt, Starspieler 80 %.
+- Einwechselspieler (die ersten Joker der Bank): drei Wechsel ≈ 2,9 × ≈ 24 Min. ≈ 70 Min. je Spiel auf
+  ≈ 3 Joker ≈ 23 Min. ≈ **20 %**; fünf Wechsel ≈ 4,3 × 24 ≈ 100 Min. auf ≈ 5 Joker ≈ 20 Min. → **gleich**
+  (vorher ×1,15). Zwei Wechsel (bis 1994/95), seltener genutzt: **12 %** (× 0,6).
+- Ersatzspieler außerhalb des Spieltagskaders: spielen nur bei Ausfällen → **3 %** (≈ ein Spiel je
+  Saison; bis 1994/95 2 %, ab 2020/21 3,5 %), vorher 6 %. Ohne einen Einsatz ist er „geht so“
+  (Zufriedenheit ≈ 45), unzufrieden nur ehrgeizig; junge bis 20 noch geduldiger.
+
+### Messung `node scripts/run-ts.mjs tests/roles-bench.ts` (je 3 Vereine × 1975/1996/2021, KI-Aufstellung)
+
+| | vorher | nachher |
+|---|---:|---:|
+| unzufrieden (< 45) am Saisonende | 15 (1,7 je Kader) | **1** (0,1 je Kader) |
+| verärgert (< 30) | 2 | 0 |
+| Ø unzufrieden je Monat (1975) | 2,3–4,8 je Kader | 0–0,5 |
+| Rolle verfehlt (ohne Folgen, wenn keine Zusage) | 18 % | 12 % (fast nur Ersatzspieler ohne Einsatz) |
+| Wechselwunsch wegen der Rolle | 1 | 0 |
+| Ø Minuten Stamm / Star / Joker / Talent / Ersatz | 90 / 95 / 27 / 24 / 8 % | 89 / 96 / 30 / 25 / 7 % |
+
+Auffällig (nicht Teil dieser Änderung): Die Stammelf spielt in der Engine ≈ 89 % ihrer möglichen
+Minuten, in echten Ligen eher 75 % – die KI rotiert weniger als echte Trainer.

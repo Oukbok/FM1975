@@ -63,9 +63,13 @@ console.log(`Zufriedenheit Stammspieler: 70 % → ${sat(0.7)}, 50 % → ${sat(0.
 expect(sat(0.7) > 65 && sat(0.5) < 60 && sat(0.2) < 35, 'Zufriedenheit folgt der Spielzeit nicht');
 expect(sat(0.2, { base: 'sub' }) > sat(0.2) && sat(0.2, { base: 'sub', promised: true }) < sat(0.2, { base: 'sub' }), 'Konkurrenz/Zusage wirken nicht');
 expect(sat(0.2, { rating: 4.2 }) > sat(0.2), 'Schwache Leistung macht nicht einsichtiger');
-// Mindestchancen: Ersatzspieler ganz ohne Einsatz wird unzufrieden.
-const noApps = roleSatTarget({ role: 'backup', share: { avail: 25, games: 25, minShare: 0, startShare: 0, apps: 0 }, rating: 0, rated: 0, base: 'backup', promised: false, pe: { ehrgeiz: 50, loyalitaet: 50 }, age: 27 }).value;
-expect(noApps < 40, `Ersatzspieler ohne einen Einsatz bleibt zufrieden (${noApps})`);
+// Ersatzspieler (meist außerhalb des Spieltagskaders, Wunsch Pascal 11/2026) erwarten wenig: ganz ohne
+// Einsatz nicht zufrieden („geht so“), unzufrieden nur mit Ehrgeiz.
+const noAppsOf = (ehrgeiz: number) => roleSatTarget({ role: 'backup', share: { avail: 25, games: 25, minShare: 0, startShare: 0, apps: 0 }, rating: 0, rated: 0, base: 'backup', promised: false, pe: { ehrgeiz, loyalitaet: 50 }, age: 27 }).value;
+const noApps = noAppsOf(50), noAppsAmb = noAppsOf(85);
+console.log(`Ersatzspieler ohne Einsatz: ${noApps}, ehrgeizig ${noAppsAmb}`);
+expect(noApps < 60 && noApps >= 40, `Ersatzspieler ohne einen Einsatz: ${noApps} (erwartet „geht so“)`);
+expect(noAppsAmb < 45, `Ehrgeiziger Ersatzspieler ohne Einsatz bleibt zufrieden (${noAppsAmb})`);
 expect(roleVerdict('key', { avail: 30, games: 32, minShare: 0.55, startShare: 0.6, apps: 25 }) === 'kept' && roleVerdict('key', { avail: 30, games: 32, minShare: 0.4, startShare: 0.4, apps: 20 }) === 'missed'
   && roleVerdict('star', { avail: 4, games: 34, minShare: 0, startShare: 0, apps: 0 }) === 'excused', 'Saisonbilanz (Toleranz/entschuldigt) falsch');
 expect(deriveRole({ age: 19, overall: 60, pot: 80 }, squadSpot(mk('y', 60, 'ZM'), squad)) === 'prospect', 'Junges Talent wird kein Perspektivspieler');
