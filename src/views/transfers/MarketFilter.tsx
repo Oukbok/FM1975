@@ -126,7 +126,7 @@ export function FilterButton({ f, onChange, pool = false, countries = [], valueS
               options={[0, 50, 55, 60, 65, 70, 75, 80, 85, 90].map((x) => ({ value: x, label: x ? String(x) : 'egal' }))} /></label>
             <label>Potenzial ab<Select size="s" width={110} value={d.stMin} onChange={(v) => set({ stMin: Number(v) })}
               options={[0, 2, 2.5, 3, 3.5, 4, 4.5].map((x) => ({ value: x, label: x ? `${String(x).replace('.', ',')} Sterne` : 'egal' }))} /></label>
-            {valueSteps.length > 0 && <label>Transferwert bis<Select size="s" width={170} value={d.valueMax} onChange={(v) => set({ valueMax: Number(v) })}
+            {valueSteps.length > 0 && <label>Marktwert bis<Select size="s" width={170} value={d.valueMax} onChange={(v) => set({ valueMax: Number(v) })}
               options={[{ value: 0, label: 'egal' }, ...valueSteps.map((x) => ({ value: x, label: fmtPrice(x) }))]} /></label>}
             {pool
               ? <>
