@@ -22,7 +22,7 @@ import { knowledgeView } from '../../game/knowledge';
 import { activeJob, cancelScouting, queuedJob } from '../../game/scoutingGame';
 import { PIDSEL_CLEAR } from '../../ui/useMultiSelect';
 import { DEFAULT_LIST_NAME, listOf, moveToList, unwatch } from '../../game/watchlist';
-import { materializeWorldPlayer, worldClubs, worldEntry, worldEntryFast, worldPreviewPlayer, WP_FIELD } from '../../game/worldPool';
+import { isWorldId, materializeWorldPlayer, worldClubs, worldEntry, worldEntryFast, worldPreviewPlayer, WP_FIELD } from '../../game/worldPool';
 import type { Game } from '../../game/state';
 import type { Player } from '../../types';
 import Icon from '../Icon';
@@ -48,7 +48,7 @@ export function scoutArgs(g: Game, id: string): { id: string; name: string; club
     if (p.clubId === g.managedClubId) return null;
     return { id, name: p.fullName, clubName: g.clubs[p.clubId]?.name ?? '', abroad: !!p.clubId && !g.clubs[p.clubId], youth: !!p.isYouth || p.age <= 18 };
   }
-  const wp = id.startsWith('wp') ? worldEntry(g, id) : undefined;
+  const wp = isWorldId(id) ? worldEntry(g, id) : undefined;
   if (!wp) return null;
   const wc = worldClubs(g).get(wp[WP_FIELD.club]);
   return { id, name: `${wp[WP_FIELD.first]} ${wp[WP_FIELD.last]}`, clubName: wc?.name ?? '', abroad: wc?.country !== 'Deutschland', youth: !!wp[WP_FIELD.youth] };
@@ -107,8 +107,10 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
   }, [openAt]);
 
   const p = menu ? playerOf(g, menu.pid) : undefined;
-  // Weltspieler (game/worldPool.ts): kein volles Profil, nur Scouting/Verhandlung/Verein.
-  const wp = menu && !p && menu.pid.startsWith('wp') ? worldEntry(g, menu.pid) : undefined;
+  // Weltspieler (game/worldPool.ts) und Jugend der Weltvereine (`wy…`, game/worldYouth.ts):
+  // kein volles Profil, nur Scouting/Verhandlung/Verein. Vorher nur `wp…` – Rechtsklick auf
+  // Weltjugend (Spielerpool › Jugend) öffnete ein leeres Menü, „n scouten“ ließ sie weg.
+  const wp = menu && !p && isWorldId(menu.pid) ? worldEntry(g, menu.pid) : undefined;
   const est = menu && (p || wp) && !(p && p.clubId === g.managedClubId) ? knowledgeView(g, p ?? menu.pid) : null;
   const ovText = est && !est.exact ? `${est.ovLo}–${est.ovHi}` : String(est?.ov ?? p?.overall ?? '');
   const mine = !!p && p.clubId === g.managedClubId;
