@@ -10,8 +10,9 @@ import { advisorFor, advisorOf } from '../../game/budgetView';
 import type { Game } from '../../game/state';
 import { DashBox, DashPage, Empty, Kpi } from '../../ui/DashPage';
 import { fmtDM } from '../../ui/format';
-import { AdvisorBox, BUDGET_COLS, BudgetColumns, colValues, IncomeTable } from './budget/BudgetParts';
+import { AdvisorBox, BUDGET_COLS, colValues, IncomeTable } from './budget/BudgetParts';
 import { BudgetModal } from './budget/BudgetModal';
+import { BudgetSplitRows } from './budget/BudgetSplitRows';
 
 export function BudgetView({ g, onChange }: { g: Game; onChange: () => void }) {
   const [open, setOpen] = useState(false);
@@ -68,12 +69,12 @@ export function BudgetView({ g, onChange }: { g: Game; onChange: () => void }) {
         <IncomeTable income={p.income} ist={incIst} balance={p.balanceBase} />
       </DashBox>
 
-      <DashBox title={tab === 'split' ? 'Aufteilung' : 'Bilanz der Vorjahre'} icon="stats"
+      <DashBox title={tab === 'split' ? 'Aufteilung' : 'Bilanz der Vorjahre'} icon="stats" className="bud-split-box"
         right={<span className="dbtnrow">
           <button className={`dchip ${tab === 'split' ? 'on' : ''}`} onClick={() => setTab('split')}>Aufteilung</button>
           <button className={`dchip ${tab === 'archive' ? 'on' : ''}`} onClick={() => setTab('archive')}>Vorjahre</button>
         </span>}>
-        {tab === 'split' ? <BudgetColumns p={p} s={p.chosen} ist={ist} readOnly />
+        {tab === 'split' ? <BudgetSplitRows p={p} s={p.chosen} ist={ist} />
           : archive.length ? (
             <table className="bud-soll">
               <thead><tr><th>Saison</th><th className="num">Einnahmen Plan</th><th className="num">Ist</th><th className="num">Konto Ende</th><th className="num">Vorstand</th></tr></thead>

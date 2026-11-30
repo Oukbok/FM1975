@@ -1,5 +1,6 @@
 // Umsatzentwicklung: ruhiges Säulendiagramm (eine Reihe, neutrale Säulen, Hover-Tooltip).
 import { useEffect, useRef, useState } from 'react';
+import { moneyAxis, niceAxis } from '../../../ui/moneyAxis';
 
 export interface ChartSeries {
   /** Titel über dem Diagramm (benennt die Reihe – keine Legende nötig) */
@@ -14,6 +15,8 @@ export interface ChartSeries {
   unit: string;
   /** letzte Säule ist eine laufende Periode (heller gezeichnet) */
   openLast?: boolean;
+  /** Geldbeträge: Achse rund in der Anzeige-Währung (ui/moneyAxis.ts) */
+  money?: boolean;
 }
 
 function useSize<T extends HTMLElement>() {
@@ -29,24 +32,20 @@ function useSize<T extends HTMLElement>() {
   return [ref, size] as const;
 }
 
-function niceMax(v: number): number {
-  if (v <= 0) return 1;
-  const p = Math.pow(10, Math.floor(Math.log10(v)));
-  return ([1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map((m) => m * p).find((x) => x >= v)) ?? 10 * p;
-}
-
 export function MerchChart({ s }: { s: ChartSeries }) {
   const [ref, { w, h }] = useSize<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   const pad = { l: 92, r: 10, t: 12, b: 26 };
   const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
   const empty = !s.values.some((v) => v > 0);
-  const max = niceMax(Math.max(...s.values, 0));
+  // Gerade Schritte (Wunsch Pascal): Geld in der Anzeige-Währung, Stückzahlen ganzzahlig.
+  const axis = s.money ? moneyAxis(Math.max(...s.values, 1), 2) : niceAxis(Math.max(...s.values, 2), 2);
+  const max = axis.max;
   const n = Math.max(1, s.values.length);
   const slot = iw / n;
   const bw = Math.max(2, Math.min(28, slot - 2));
   const y = (v: number) => pad.t + ih - (v / max) * ih;
-  const ticks = [0, 0.5, 1].map((f) => f * max);
+  const ticks = axis.ticks;
   const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(iw / 34))));
   return (
     <div className="mc-chart">

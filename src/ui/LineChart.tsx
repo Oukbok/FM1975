@@ -76,8 +76,10 @@ export function nearestIndex(xs: number[], fx: number): number {
   return best;
 }
 
-export function LineChart({ points, fmt, fmtAxis, yTitle, minHeight = 120, compact, className, ariaLabel, zeroBase, timeAxis, axisFactor = 1 }: {
+export function LineChart({ points, fmt, fmtAxis, yTitle, minHeight = 120, compact, className, ariaLabel, zeroBase, timeAxis, axisFactor = 1, ghost }: {
   points: LinePoint[];
+  /** Gestrichelte Fortsetzung nach dem letzten Punkt (z. B. Prognose; nur mit `timeAxis`, Punkte mit `t`). */
+  ghost?: LinePoint[];
   /** Wert im Hover. */
   fmt: (v: number) => string;
   /** Teilstriche der Y-Achse (Standard: fmt). */
@@ -100,7 +102,8 @@ export function LineChart({ points, fmt, fmtAxis, yTitle, minHeight = 120, compa
   const [hover, setHover] = useState<number | null>(null);
   const n = points.length;
   const axisFmt = fmtAxis ?? fmt;
-  const vals = points.map((p) => p.value);
+  const gh = timeAxis && n > 0 && points[n - 1].t != null ? (ghost ?? []).filter((p) => p.t != null && p.t > points[n - 1].t!) : [];
+  const vals = [...points, ...gh].map((p) => p.value);
   let lo = Math.min(...vals), hi = Math.max(...vals);
   if (lo > 0 && lo < hi * 0.35) lo = 0; // nahe null: Achse bei null beginnen
   if (lo === hi) { lo -= Math.abs(lo) * 0.1 || 1; hi += Math.abs(hi) * 0.1 || 1; }
@@ -113,14 +116,18 @@ export function LineChart({ points, fmt, fmtAxis, yTitle, minHeight = 120, compa
   const labW = Math.max(...ticks.map((t) => axisFmt(t).length)) * fs * 0.6 + 10;
   const pad = { l: Math.ceil(labW), r: 12, t: yTitle ? 18 : 8, b: compact ? 16 : 22 };
   const iw = Math.max(10, w - pad.l - pad.r), ih = Math.max(10, h - pad.t - pad.b);
-  const timed = !!timeAxis && n > 1 && points.every((p) => p.t != null);
-  const t0 = timed ? points[0].t! : 0, t1 = timed ? Math.max(points[n - 1].t!, t0 + DAY) : 1;
+  const timed = !!timeAxis && n + gh.length > 1 && points.every((p) => p.t != null);
+  const t0 = timed ? points[0].t! : 0, t1 = timed ? Math.max((gh.length ? gh[gh.length - 1] : points[n - 1]).t!, t0 + DAY) : 1;
   const xt = (t: number) => pad.l + ((t - t0) / (t1 - t0)) * iw;
   const x = (i: number) => timed ? xt(points[i].t!) : pad.l + (n <= 1 ? iw / 2 : (i / (n - 1)) * iw);
   const y = (v: number) => pad.t + ih - ((v - yLo) / Math.max(1e-9, yHi - yLo)) * ih;
   const pts: Pt[] = points.map((p, i) => [x(i), y(p.value)]);
+  const ghostPts: Pt[] = timed && gh.length ? [pts[n - 1], ...gh.map((p): Pt => [xt(p.t!), y(p.value)])] : [];
+  // Hover über Verlauf und Prognose: Index ≥ n = Prognosepunkt.
+  const all = gh.length && timed ? [...points, ...gh] : points;
+  const ax = (i: number) => (i < n ? x(i) : xt(gh[i - n].t!));
   const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(iw / (compact ? 48 : 58)))));
-  const hp = hover != null ? points[hover] : null;
+  const hp = hover != null ? all[hover] : null;
 
   return (
     <div className={`lc ${compact ? 'lc-compact' : ''} ${className ?? ''}`} ref={ref} style={{ minHeight }}
@@ -129,7 +136,7 @@ export function LineChart({ points, fmt, fmtAxis, yTitle, minHeight = 120, compa
         if (!n) return;
         const r = e.currentTarget.getBoundingClientRect();
         const fx = ((e.clientX - r.left) / Math.max(1, r.width)) * w;
-        setHover(nearestIndex(points.map((_, i) => x(i)), fx));
+        setHover(nearestIndex(all.map((_, i) => ax(i)), fx));
       }}>
       {w > 0 && h > 0 && n > 0 && (
         <svg width={w} height={h} role="img" aria-label={ariaLabel ?? 'Verlauf'}>
@@ -147,8 +154,11 @@ export function LineChart({ points, fmt, fmtAxis, yTitle, minHeight = 120, compa
             </g>
           ))}
           {n > 1 && <path d={smoothArea(pts, y(Math.max(yLo, Math.min(0, yHi))))} fill="url(#lcArea)" />}
-          {hover != null && <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={pad.t + ih} className="lc-guide" />}
+          {hover != null && <line x1={ax(hover)} x2={ax(hover)} y1={pad.t} y2={pad.t + ih} className="lc-guide" />}
           {n > 1 && <path d={smoothPath(pts)} className="lc-line" />}
+          {ghostPts.length > 1 && <path d={smoothPath(ghostPts)} className="lc-ghost" />}
+          {ghostPts.length > 1 && <circle cx={ghostPts[ghostPts.length - 1][0]} cy={ghostPts[ghostPts.length - 1][1]} r={hover === all.length - 1 ? 5 : 3.5} className="lc-dot ghost" />}
+          {hover != null && hover >= n && <circle cx={ax(hover)} cy={y(all[hover].value)} r={5} className="lc-dot ghost on" />}
           {points.map((p, i) => (i === n - 1 || hover === i) && (
             <circle key={i} cx={x(i)} cy={y(p.value)} r={hover === i ? 5 : 3.5} className={`lc-dot ${hover === i ? 'on' : ''} ${p.value < 0 ? 'neg' : ''}`} />
           ))}
@@ -162,7 +172,7 @@ export function LineChart({ points, fmt, fmtAxis, yTitle, minHeight = 120, compa
         </svg>
       )}
       {hp && (
-        <div className="lc-tip" style={{ left: Math.min(Math.max(0, x(hover!) - 70), Math.max(0, w - 150)), top: Math.max(0, y(hp.value) - 54) }}>
+        <div className="lc-tip" style={{ left: Math.min(Math.max(0, ax(hover!) - 70), Math.max(0, w - 150)), top: Math.max(0, y(hp.value) - 54) }}>
           <b>{hp.tip}</b><br />{fmt(hp.value)}
         </div>
       )}

@@ -125,3 +125,37 @@
 .bud-soll-bar { width: 26%; }
 .bud-soll-track { display: block; height: 8px; border-radius: 4px; background: var(--bar-track); overflow: hidden; }
 .bud-soll-track > span { display: block; height: 100%; }
+
+/* Seite Finanzen › Budget, Box „Aufteilung“ (BudgetSplitRows): Zeilen füllen die Box. */
+.bud-split-box > .dbox-body { display: flex; flex-direction: column; }
+.bsr { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; gap: 6px; }
+.bsr-rows { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.bsr-row, .bsr-axis { display: grid; grid-template-columns: 104px minmax(0, 1fr) 124px; gap: 12px; align-items: center; }
+.bsr-row { flex: 1 1 0; min-height: 30px; border-bottom: 1px solid var(--border-soft); }
+.bsr-row:last-child { border-bottom: none; }
+.bsr-name { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.4px; font-size: 14px; color: var(--text-2); white-space: nowrap; overflow: hidden; }
+.bsr-track { position: relative; height: 18px; background: var(--bar-track); border-radius: 3px; }
+.bsr-grid { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 1px dashed var(--border-soft); }
+.bsr-bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; min-width: 2px; transition: width 0.25s ease; }
+.bsr-bound { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; pointer-events: none; background: repeating-linear-gradient(135deg, rgba(var(--bg-rgb), 0.42) 0 3px, transparent 3px 7px); }
+.bsr-min { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--text-2); }
+.bsr-val { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; white-space: nowrap; min-width: 0; }
+.bsr-val b { font-size: 14.5px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.bsr-val b.neg { color: var(--neg); }
+.bsr-val small { font-size: 12px; color: var(--text-3); }
+.bsr-ticks { position: relative; height: 16px; }
+.bsr-ticks i { position: absolute; top: 0; transform: translateX(-50%); font-style: normal; font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
+.bsr-ticks i.first { transform: none; }
+.bsr-ticks i.last { transform: translateX(-100%); }
+.bsr-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 6px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-3); white-space: nowrap; }
+.bsr-key { display: inline-flex; align-items: center; gap: 6px; }
+.bsr-key i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-left: 8px; }
+.bsr-key i:first-child { margin-left: 0; }
+.bsr-key-hatch { background: var(--q-2) repeating-linear-gradient(135deg, rgba(var(--bg-rgb), 0.42) 0 3px, transparent 3px 7px); }
+.bsr-key-min { width: 0 !important; height: 12px !important; border-left: 2px dashed var(--text-2); border-radius: 0 !important; }
+.bsr-avail b { color: var(--text); }
+[data-ui] .bsr-row, [data-ui] .bsr-axis { grid-template-columns: 84px minmax(0, 1fr) 112px; gap: 8px; }
+[data-ui] .bsr-name { font-size: 13px; }
+[data-ui] .bsr-val b { font-size: 13.5px; }
+[data-ui] .bsr-val small { font-size: 11px; }
+[data-ui] .bsr-foot { font-size: 12px; }

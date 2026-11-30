@@ -13,6 +13,7 @@ import { INCOME_AREAS, IncomeSplit, sumIncome } from '../../../game/budgetForeca
 import { BudgetKey, BudgetPlan, BudgetSplit, effectiveSpend, plannedReserve, reactionLabel, Reactions } from '../../../game/budgetPlan';
 import type { AdvisorPerson, SeasonGoal } from '../../../game/budgetView';
 import { fmtDM } from '../../../ui/format';
+import { fmtAxisMoney, moneyAxis } from '../../../ui/moneyAxis';
 
 /** Spalten des Budgets: fünf Posten + Reserve (berechnet). */
 export type BudgetCol = BudgetKey | 'reserve';
@@ -154,13 +155,14 @@ export function BudgetColumns({ p, s, ist, sel, onSel, onStep, readOnly }: {
 }) {
   const v = colValues(p, s);
   const bound = colBound(p, ist);
-  const max = Math.max(1, ...BUDGET_COLS.map((c) => Math.max(v[c.key], bound[c.key])), p.reserveMin) * 1.08;
+  // Achse in geraden Schritten (Wunsch Pascal: keine Werte wie „585,33 Mio.“).
+  const axis = moneyAxis(Math.max(1, ...BUDGET_COLS.map((c) => Math.max(v[c.key], bound[c.key])), p.reserveMin), 2);
+  const max = axis.max;
   const h = (x: number) => `${Math.max(0, Math.min(100, (x / max) * 100))}%`;
   return (
     <div className="bud-cols">
       <div className="bud-cols-plot">
-        <span className="bud-grid" style={{ bottom: '50%' }}><i>{fmtDM(max / 2)}</i></span>
-        <span className="bud-grid" style={{ bottom: '100%' }}><i>{fmtDM(max)}</i></span>
+        {axis.ticks.filter((t) => t > 0).map((t) => <span key={t} className="bud-grid" style={{ bottom: h(t) }}><i>{fmtAxisMoney(t)}</i></span>)}
         {BUDGET_COLS.map((c) => {
           const val = v[c.key];
           const low = c.key === 'reserve' && val < p.reserveMin;
