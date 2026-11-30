@@ -961,6 +961,32 @@ export interface ClubCorporate {
   partners?: CorporatePartner[];
   /** Börsengang (game/creditGame.ts): Jahr, Anteil im Streubesitz (%), Ausgabewert je Prozent (nominal). */
   listed?: { since: number; float: number; issuePerPct: number };
+  /** Mehrheitseigner (Investor über 50 %, nur ohne 50+1-Regel; game/majorityOwner.ts). Fehlt = keiner. */
+  owner?: MajorityOwnerState;
+}
+
+/** Art des Mehrheitseigners: Renditeinvestor (Gewinn, Sparkurs), Mäzen (Erfolg, Stars), Spekulant (Wertsteigerung, Verkäufe). */
+export type OwnerKind = 'rendite' | 'maezen' | 'spekulant';
+/** Forderung des Mehrheitseigners für eine Saison (Prüfung am 29.6.). */
+export interface OwnerDemand {
+  kind: 'platz' | 'gewinn' | 'sparkurs';
+  season: string;
+  /** Platz (platz) bzw. Wochen-Gehaltssumme in 1975-Basis (sparkurs); gewinn: 0. */
+  target: number;
+}
+export interface MajorityOwnerState {
+  kind: OwnerKind;
+  /** Zufriedenheit 0–100. */
+  mood: number;
+  since: string;
+  demand?: OwnerDemand;
+  /** Verfehlte Forderungen in Folge (ab 2 Ultimatum, bei 3 zieht der Eigner Geld ab). */
+  strikes: number;
+  /** Letzte Einmischung (Datum). */
+  meddled?: string;
+  /** Saison der letzten Kürzung bzw. Kapitalspritze. */
+  cutSeason?: string;
+  boostSeason?: string;
 }
 
 /** Strategischer Partner: Sponsor hält Anteile an der Profi-Gesellschaft. */
