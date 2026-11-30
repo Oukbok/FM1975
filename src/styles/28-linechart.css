@@ -10,6 +10,9 @@
 .lc-area-bottom { stop-color: var(--q-2); stop-opacity: 0; }
 .lc-guide { stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.6; }
 .lc-dot { fill: var(--panel); stroke: var(--q-2); stroke-width: 2; }
+/* Prognose als gestrichelte Fortsetzung (Konto: bis Saisonende) */
+.lc-ghost { fill: none; stroke: var(--q-3); stroke-width: 2; stroke-dasharray: 6 5; stroke-linecap: round; }
+.lc-dot.ghost { stroke: var(--q-3); stroke-dasharray: none; }
 .lc-dot.on { fill: var(--accent); stroke: var(--accent); }
 .lc-dot.neg { stroke: var(--neg); }
 .lc-tip {
@@ -26,7 +29,11 @@
 .fin-balance-box > .dbox-body { overflow: hidden; }
 .fin-bal-grid { display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 22px; height: 100%; min-height: 0; }
 .fin-bal-side { min-height: 0; overflow: auto; }
-.fin-bal-chart { position: relative; display: flex; min-height: 0; }
+.fin-bal-chart { position: relative; display: flex; flex-direction: column; min-height: 0; }
+.fin-bal-chart > .lc { flex: 1 1 auto; min-height: 0; }
+.fin-bal-key { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-top: 4px; font-size: 12.5px; color: var(--text-3); }
+.fin-bal-key i { display: inline-block; width: 18px; height: 0; margin-left: 10px; border-top: 2.5px solid var(--q-2); }
+.fin-bal-key i.fc { border-top: 2px dashed var(--q-3); }
 
 /* Zeitraum-Wahl ui/RangeSeg.tsx (1 J. / 3 J. / 5 J. / 10 J. / Max) im Box-Kopf – schmal */
 .rseg { display: inline-flex; flex: none; align-items: center; }

@@ -14,3 +14,80 @@
 .kr-loan-h span { color: var(--text-3); font-size: 13px; }
 [data-ui] .kr-grade-tile { width: 52px; height: 52px; font-size: 30px; }
 [data-ui] .kr-grade-l { font-size: 16px; }
+
+/* Kredit beantragen (credit/ApplyBox.tsx, Wunsch Pascal): Zweck als Kacheln, Betrag groß,
+   Kennzahlen als Kacheln, Zahlungsplan, großer Haupt-Knopf. */
+.kr-apply > .dbox-body { display: flex; flex-direction: column; }
+.kra { display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; }
+.kra-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.kra-kind {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left;
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--btn-radius); background: rgba(var(--ink-rgb), 0.03);
+  color: var(--text-2); cursor: pointer; font-family: var(--font-ui); min-width: 0;
+}
+.kra-kind svg { grid-row: 1 / span 2; color: var(--text-3); }
+.kra-kind:hover { border-color: var(--border-strong); background: rgba(var(--ink-rgb), 0.06); }
+.kra-kind.on { background: var(--navy); border-color: var(--navy); color: var(--navy-ink); box-shadow: inset 0 -3px 0 var(--club-accent, var(--accent)); }
+.kra-kind.on svg { color: var(--navy-ink); }
+.kra-kind-n { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.5px; font-size: 16px; font-weight: 700; color: inherit; white-space: nowrap; }
+.kra-kind-t { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kra-kind.on .kra-kind-t { color: var(--navy-ink-2); }
+.kra-note { font-size: 13.5px; color: var(--text-2); line-height: 1.35; }
+.kra-note.dim { color: var(--text-3); }
+.kra-opts { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
+.kra-opt { display: flex; align-items: center; gap: 10px; }
+.kra-years { display: flex; gap: 4px; }
+.kra-years .b3 { min-width: 48px; padding: 0 8px; }
+.kra-fixed { font-size: 13.5px; color: var(--text-3); }
+.kra-lbl { font-size: 12.5px; font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; }
+.kra-amount { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--btn-radius); background: rgba(var(--ink-rgb), 0.03); display: flex; flex-direction: column; gap: 6px; }
+.kra-amount-top { display: flex; align-items: baseline; gap: 12px; }
+.kra-amt { font-family: var(--font-display); font-size: 32px; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.kra-max { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; color: var(--text-3); }
+.kra-max b { font-size: 15px; color: var(--text); }
+.kra-amount .kr-range { width: 100%; }
+.kra-quick { display: flex; gap: 6px; }
+.kra-quick .b3 { flex: 1 1 0; padding: 0 6px; }
+.kra-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.kra-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 6px; border: 1px solid var(--border); border-radius: var(--btn-radius); background: var(--panel); min-width: 0; }
+.kra-tile b { font-family: var(--font-display); font-size: 21px; line-height: 1.05; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kra-tile span { font-size: 11.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; }
+.kra-tile.neg b { color: var(--red); }
+.kra-plan { flex: 1 1 auto; min-height: 96px; display: flex; flex-direction: column; gap: 4px; }
+.kra-plan-h { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; }
+.kra-plan-key { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.kra-plan-key i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-left: 8px; }
+.kra-plan-key i.t { background: var(--navy); }
+.kra-plan-key i.z { background: var(--red); }
+.kra-plan-key i.r { height: 0; border-top: 2px solid var(--text-2); border-radius: 0; }
+.kra-chart { position: relative; flex: 1 1 auto; min-height: 0; }
+.kra-chart svg { position: absolute; inset: 0; display: block; }
+.kra-tick { fill: var(--text-3); font-size: 11px; font-family: var(--font-ui); }
+.kra-grid { stroke: var(--border-soft); }
+.kra-base { stroke: var(--border-strong); }
+.kra-hit { fill: transparent; }
+.kra-bar-t { fill: var(--navy); }
+.kra-bar-z { fill: var(--red); opacity: 0.85; }
+.kra-bar-t.on, .kra-bar-z.on { opacity: 1; filter: brightness(1.15); }
+.kra-rest { fill: none; stroke: var(--text-2); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
+.kra-tip { position: absolute; top: 0; z-index: 2; pointer-events: none; display: flex; flex-direction: column; gap: 1px; min-width: 160px; padding: 6px 9px; border-radius: var(--btn-radius); background: var(--elevated); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 12.5px; color: var(--text-2); }
+.kra-tip b { color: var(--text); font-size: 13px; }
+.kra-go { display: flex; gap: 8px; }
+.kra-go .kra-main { flex: 1 1 auto; font-size: 16px; }
+[data-ui] .kra { gap: 7px; }
+[data-ui] .kra-kind { padding: 6px 8px; }
+[data-ui] .kra-kind-n { font-size: 14px; }
+[data-ui] .kra-kind-t { font-size: 11px; }
+[data-ui] .kra-amt { font-size: 26px; }
+[data-ui] .kra-tile b { font-size: 17px; }
+[data-ui] .kra-tile span { font-size: 11px; }
+[data-ui] .kra-note { font-size: 12.5px; }
+
+/* Finanzen › Konto, Box „Kredite“ (businessBoxes LoansBox): Kennzahl-Kacheln + Kreditrahmen. */
+.ko-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+.ko-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 4px; border: 1px solid var(--border); border-radius: var(--btn-radius); background: rgba(var(--ink-rgb), 0.03); min-width: 0; }
+.ko-tile b { font-family: var(--font-display); font-size: 22px; line-height: 1.05; color: var(--text); white-space: nowrap; }
+.ko-tile b.neg { color: var(--red); }
+.ko-tile span { font-size: 11.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+[data-ui] .ko-tile b { font-size: 18px; }
+[data-ui] .ko-tile span { font-size: 11px; }

@@ -5,23 +5,16 @@
 // =============================================================================
 import { useState } from 'react';
 import type { Game } from '../../../game/state';
-import { APPLY_KINDS, GRADE_LABEL, KIND_INFO, kindOf, type LoanKind } from '../../../engine/credit';
-import { appealView, askFans, creditBlocked, fanBondView, issueFanBond, payoffLoan, payoffQuote, quoteCredit, takeCredit } from '../../../game/creditGame';
+import { GRADE_LABEL, kindOf } from '../../../engine/credit';
+import { appealView, askFans, fanBondView, issueFanBond, payoffLoan, payoffQuote } from '../../../game/creditGame';
 import { creditRating } from '../../../engine/credit';
 import { yearOf } from '../../../engine/economy';
 import { DashBox, DashPage, Empty, KV, Meter } from '../../../ui/DashPage';
 import { fmtCompactDM, fmtFullDM, fmtRep } from '../../../ui/format';
-import Seg from '../../../ui/Seg';
-import Select from '../../../ui/Select';
 import { CorporateBox } from '../businessBoxes';
+import { ApplyBox } from './ApplyBox';
 
 const pct = (r: number) => `${(r * 100).toFixed(2).replace('.', ',')} %`;
-const KIND_SHORT: Partial<Record<LoanKind, string>> = { liquidity: 'Liquidität', transfer: 'Transfers', infra: 'Investition' };
-const KIND_NOTE: Partial<Record<LoanKind, string>> = {
-  liquidity: 'Betriebsmittel für Engpässe: kurz, ohne Sicherheit, etwas teurer – günstiger als die Überziehung des Kontos.',
-  transfer: 'Geld für Ablösen: Der Betrag kommt ins Transferbudget. Die Bank prüft, ob die Raten zum Umsatz passen.',
-  infra: 'Für Stadion, Gelände und Akademie: lang laufend und günstig, der Betrag erweitert das Infrastruktur-Budget.',
-};
 
 function RatingBox({ g }: { g: Game }) {
   const r = creditRating(g.clubs[g.managedClubId], yearOf(g.calendar.currentDate));
@@ -41,64 +34,13 @@ function RatingBox({ g }: { g: Game }) {
   );
 }
 
-function ApplyBox({ g, onChange }: { g: Game; onChange: () => void }) {
-  const [kind, setKind] = useState<LoanKind>('liquidity');
-  const info = KIND_INFO[kind];
-  const [yearsPick, setYears] = useState(0);
-  const years = info.terms.includes(yearsPick) ? yearsPick : info.terms[Math.min(1, info.terms.length - 1)];
-  const [bullet, setBullet] = useState(false);
-  const [share, setShare] = useState(50);
-  const [confirm, setConfirm] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
-  const block = creditBlocked(g);
-  const max = quoteCredit(g, kind, 0, years, bullet).maxPrincipal;
-  const amount = Math.max(0, Math.round((max * share) / 100 / 10000) * 10000);
-  const o = quoteCredit(g, kind, amount, years, bullet);
-  const reset = () => { setConfirm(false); setMsg(null); };
-  return (
-    <DashBox title="Kredit beantragen" info="kreditAntrag" className="kr-apply">
-      <Seg size="s" fill value={kind} onChange={(v) => { setKind(v); reset(); }} aria-label="Zweck"
-        options={APPLY_KINDS.map((k) => ({ v: k, label: KIND_SHORT[k] ?? KIND_INFO[k].label }))} />
-      <div className="dnote mt8">{KIND_NOTE[kind]}</div>
-      <div className="kr-row">
-        <span className="kr-lbl">Laufzeit</span>
-        <Select size="s" width={120} value={years} onChange={(v) => { setYears(Number(v)); reset(); }} options={info.terms.map((t) => ({ value: t, label: `${t} ${t === 1 ? 'Jahr' : 'Jahre'}` }))} />
-        {info.bulletOk && (
-          <Seg size="s" value={bullet ? 'b' : 'a'} onChange={(v) => { setBullet(v === 'b'); reset(); }} aria-label="Tilgung"
-            options={[{ v: 'a', label: 'Raten' }, { v: 'b', label: 'Endfällig', title: 'Nur Zinsen, Rückzahlung am Ende – nur bei guter Bonität' }]} />
-        )}
-      </div>
-      <div className="kr-row">
-        <span className="kr-lbl">Betrag</span>
-        <input type="range" className="kr-range" min={0} max={100} step={5} value={share} disabled={max < 10000 || !!block}
-          onChange={(e) => { setShare(Number(e.target.value)); reset(); }} aria-label="Betrag" />
-        <b className="kr-amt">{fmtCompactDM(amount)}</b>
-      </div>
-      <KV k="Höchstsumme der Bank" v={fmtCompactDM(max)} />
-      <KV k="Zins" v={pct(o.annualRate)} />
-      <KV k={o.bullet ? 'Zinsen je Monat' : 'Rate je Monat'} v={fmtFullDM(o.monthly)} />
-      <KV k="Zinskosten gesamt" v={fmtCompactDM(o.interestTotal)} color="var(--red)" />
-      {bullet && !o.bullet && <div className="dnote">Endfällig gibt die Bank nur bei guter Bonität – gerechnet wird mit Raten.</div>}
-      <div className="dbtnrow mt8">
-        <button className={`b3 b3-s${confirm ? ' b3-primary' : ''}`} disabled={!!block || !o.ok}
-          title={block ?? o.reason ?? ''}
-          onClick={() => { if (!confirm) { setConfirm(true); return; } setMsg(takeCredit(g, kind, amount, years, bullet).text); setConfirm(false); onChange(); }}>
-          {confirm ? `Ja, ${fmtCompactDM(amount)} aufnehmen` : 'Kredit beantragen'}
-        </button>
-      </div>
-      {(block || (!o.ok && o.reason)) && <div className="dnote mt8 kr-warn">{block ?? o.reason}</div>}
-      {msg && <div className="dnote mt8 kr-msg">{msg}</div>}
-    </DashBox>
-  );
-}
-
 function LoansListBox({ g, onChange }: { g: Game; onChange: () => void }) {
   const loans = g.clubs[g.managedClubId].loans ?? [];
   const [confirm, setConfirm] = useState<string | null>(null);
   const total = loans.reduce((a, l) => a + l.remaining, 0);
   const monthly = loans.reduce((a, l) => a + l.monthlyRate, 0);
   return (
-    <DashBox title="Laufende Kredite" info="kredite" rows={2} right={loans.length ? `${loans.length}` : undefined}>
+    <DashBox title="Laufende Kredite" info="kredite" right={loans.length ? `${loans.length}` : undefined}>
       {loans.length ? <>
         <KV k="Restschuld gesamt" v={fmtFullDM(total)} strong />
         <KV k="Zahlungen je Monat" v={fmtFullDM(monthly)} color="var(--red)" />
@@ -122,7 +64,7 @@ function LoansListBox({ g, onChange }: { g: Game; onChange: () => void }) {
             </div>
           );
         })}
-      </> : <Empty icon="finances">Keine Kredite. Neue Kredite beantragst du links, Stadionausbauten lassen sich auch direkt unter „Stadion“ finanzieren.</Empty>}
+      </> : <Empty icon="finances">Keine Kredite. Neue Kredite beantragst du in der Mitte, Stadionausbauten lassen sich auch direkt unter „Stadion“ finanzieren.</Empty>}
     </DashBox>
   );
 }

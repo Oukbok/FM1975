@@ -10,6 +10,7 @@ import Select from '../../ui/Select';
 import type { InfoKey } from '../../data/infoTexts';
 import { BalanceLine, LoansBox, useBalanceRange } from './businessBoxes';
 import { InfoTip } from '../../ui/InfoTip';
+import { monthlyRows, seasonEstimate } from './balanceForecast';
 
 /** i-Hilfen an einzelnen Umsatzarten (nur, wo nicht selbsterklärend). */
 const INCOME_INFO: Partial<Record<string, InfoKey>> = { tvMoney: 'tvGeld', commercial: 'vermarktung', membership: 'mitglieder', catering: 'catering' };
@@ -92,6 +93,10 @@ export function FinancesView({ g }: { g: Game }) {
   if (weekly > wageBudget) warnings.push(`Gehälter (${fmtWage(weekly)}) über dem Gehaltsbudget (${fmtWage(wageBudget)}).`);
   if (monthly.net < 0) warnings.push(`Feste Monatskosten übersteigen feste Erträge um ${fmtCompactDM(-monthly.net)} – Heimspiele müssen das ausgleichen.`);
   const sign = (v: number) => (v >= 0 ? '+' : '−') + fmtCompactDM(Math.abs(v));
+  // Neue Saison ohne Buchungen (Wunsch Pascal: Konto nicht leer): Schätzung statt lauter „–“.
+  const est = !rec && income === 0 && expense === 0 ? seasonEstimate(g) : null;
+  const estIn = est ? est.income.reduce((a, r) => a + r.value, 0) : 0;
+  const estOut = est ? est.expense.reduce((a, r) => a + r.value, 0) : 0;
 
   return (
     <DashPage>
@@ -122,25 +127,42 @@ export function FinancesView({ g }: { g: Game }) {
             {warnings.map((w, i) => <div key={i} className="dnote mt8" style={{ color: 'var(--orange)' }}>{w}</div>)}
           </div>
           )}
-          <div className="fin-bal-chart"><BalanceLine g={g} range={bal.range} /></div>
+          <div className="fin-bal-chart"><BalanceLine g={g} range={bal.range} forecast={!rec} />{!rec && <div className="fin-bal-key"><i className="hist" />Kontostand<i className="fc" />Prognose bis Saisonende</div>}</div>
         </div>
       </DashBox>
 
       <LoansBox g={g} />
 
-      <DashBox className="dbox-wide-lbl" title="Einnahmen (Saison)" info="einnahmen" icon="dashFinanzen" right={`${rec ? `${rec.season} · ` : ''}${fmtCompactDM(income)}`}>
-        {INCOME_ROWS.map((r) => (
-          <Meter key={String(r.key)} label={<span className="dfin-lbl">{r.icon} {r.label}</span>} info={INCOME_INFO[r.key]} value={fin.income[r.key]} max={maxIncome}
-            text={fin.income[r.key] > 0 ? fmtCompactDM(fin.income[r.key]) : '–'} color="var(--green)" />
-        ))}
-      </DashBox>
+      {est ? <>
+        <DashBox className="dbox-wide-lbl" title="Einnahmen (Saison)" info="einnahmen" icon="dashFinanzen" right={`Schätzung ≈ ${fmtCompactDM(estIn)}`}>
+          {est.income.map((r) => (
+            <Meter key={r.label} label={<span className="dfin-lbl">{r.label}</span>} value={r.value} max={Math.max(1, ...est.income.map((x) => x.value))}
+              text={`≈ ${fmtCompactDM(r.value)}`} color="var(--q-3)" />
+          ))}
+          <div className="dnote mt8">Noch nichts gebucht – Schätzung für die Saison aus Verträgen, Kader und Spielplan. Mit dem ersten Monatsabschluss erscheinen hier die echten Beträge.</div>
+        </DashBox>
+        <DashBox className="dbox-wide-lbl" title="Ausgaben (Saison)" info="ausgaben" icon="dashFinanzen" right={`Schätzung ≈ ${fmtCompactDM(estOut)}`}>
+          {est.expense.map((r) => (
+            <Meter key={r.label} label={<span className="dfin-lbl">{r.label}</span>} value={r.value} max={Math.max(1, ...est.expense.map((x) => x.value))}
+              text={`≈ ${fmtCompactDM(r.value)}`} color="var(--q-3)" />
+          ))}
+          <div className="dnote mt8">Ohne Transfers, Prämien und Zinsen. Saldo der Schätzung: {sign(estIn - estOut)}.</div>
+        </DashBox>
+      </> : <>
+        <DashBox className="dbox-wide-lbl" title="Einnahmen (Saison)" info="einnahmen" icon="dashFinanzen" right={`${rec ? `${rec.season} · ` : ''}${fmtCompactDM(income)}`}>
+          {INCOME_ROWS.map((r) => (
+            <Meter key={String(r.key)} label={<span className="dfin-lbl">{r.icon} {r.label}</span>} info={INCOME_INFO[r.key]} value={fin.income[r.key]} max={maxIncome}
+              text={fin.income[r.key] > 0 ? fmtCompactDM(fin.income[r.key]) : '–'} color="var(--green)" />
+          ))}
+        </DashBox>
 
-      <DashBox className="dbox-wide-lbl" title="Ausgaben (Saison)" info="ausgaben" icon="dashFinanzen" right={`${rec ? `${rec.season} · ` : ''}${fmtCompactDM(expense)}`}>
-        {EXPENSE_ROWS.map((r) => (
-          <Meter key={String(r.key)} label={<span className="dfin-lbl">{r.icon} {r.label}</span>} info={EXPENSE_INFO[r.key]} value={fin.expenses[r.key] ?? 0} max={maxExpense}
-            text={(fin.expenses[r.key] ?? 0) > 0 ? fmtCompactDM(fin.expenses[r.key] ?? 0) : '–'} color="var(--orange)" />
-        ))}
-      </DashBox>
+        <DashBox className="dbox-wide-lbl" title="Ausgaben (Saison)" info="ausgaben" icon="dashFinanzen" right={`${rec ? `${rec.season} · ` : ''}${fmtCompactDM(expense)}`}>
+          {EXPENSE_ROWS.map((r) => (
+            <Meter key={String(r.key)} label={<span className="dfin-lbl">{r.icon} {r.label}</span>} info={EXPENSE_INFO[r.key]} value={fin.expenses[r.key] ?? 0} max={maxExpense}
+              text={(fin.expenses[r.key] ?? 0) > 0 ? fmtCompactDM(fin.expenses[r.key] ?? 0) : '–'} color="var(--orange)" />
+          ))}
+        </DashBox>
+      </>}
 
       {rec ? (
         <DashBox title="Saisonbilanzen" icon="contracts" right={`${hist.length}`}>
@@ -153,8 +175,17 @@ export function FinancesView({ g }: { g: Game }) {
           ))}
         </DashBox>
       ) : (
-      <DashBox title="Letzte Buchungen" icon="contracts" right={`${fin.transactions.length}`}>
-        {fin.transactions.length === 0 ? <Empty icon="contracts">Noch keine Buchungen in dieser Saison.</Empty> : fin.transactions.slice(0, 40).map((t) => (
+      <DashBox title={fin.transactions.length ? 'Letzte Buchungen' : 'Feste Monatsposten'} icon="contracts" right={fin.transactions.length ? `${fin.transactions.length}` : undefined}>
+        {fin.transactions.length === 0 ? <>
+          <div className="dsec">Feste Posten je Monat</div>
+          {monthlyRows(g).map((r) => (
+            <div key={r.label} className="dlist-row">
+              <span className="grow">{r.label}</span>
+              <span className="val" style={{ color: r.value >= 0 ? 'var(--green)' : 'var(--red)' }}>{r.value >= 0 ? '+' : '−'}{fmtCompactDM(Math.abs(r.value))}</span>
+            </div>
+          ))}
+          <div className="dnote mt8">Noch keine Buchungen in dieser Saison. Diese Posten bucht der Verein am Ersten jedes Monats.</div>
+        </> : fin.transactions.slice(0, 40).map((t) => (
           <div key={t.id} className="dlist-row">
             <span className="meta" style={{ minWidth: 70 }}>{fmtDateShort(t.date).dmy}</span>
             <span className="grow">{t.description}</span>

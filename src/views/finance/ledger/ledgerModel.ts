@@ -63,10 +63,3 @@ export function ledgerSeasons(fin: ClubFinances, currentSeason: string): LedgerS
   out.push(build(currentSeason, true, fin.income, fin.expenses, fin.financing, Math.round(fin.balance)));
   return out;
 }
-
-/** Runde Obergrenze für die Y-Achse. */
-export function niceMax(v: number): number {
-  if (v <= 0) return 1;
-  const p = Math.pow(10, Math.floor(Math.log10(v)));
-  return ([1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map((m) => m * p).find((x) => x >= v)) ?? 10 * p;
-}

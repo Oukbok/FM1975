@@ -126,7 +126,7 @@ function series(g: Game, shop: MerchShop, f: Focus, range: ChartRange): ChartSer
   if (range === '1') {
     const values = shop.weeks.map((w, i) => f.kind === 'all' ? w.rev : f.kind === 'item' ? (w.it[f.id] ?? 0) : (shop.jerseyW[f.id]?.[i] ?? 0));
     return {
-      title: `${units ? 'Verkäufe' : 'Umsatz'} je Woche: ${name}`, unit: units ? 'Stück' : 'Umsatz', values, fmt,
+      title: `${units ? 'Verkäufe' : 'Umsatz'} je Woche: ${name}`, unit: units ? 'Stück' : 'Umsatz', values, fmt, money: !units,
       labels: shop.weeks.map((_, i) => String(i + 1)), tips: shop.weeks.map((w, i) => `Woche ${i + 1} · ab ${w.d.slice(8, 10)}.${w.d.slice(5, 7)}.${w.d.slice(0, 4)}`),
     };
   }
@@ -135,7 +135,7 @@ function series(g: Game, shop: MerchShop, f: Focus, range: ChartRange): ChartSer
   const val = (a: (typeof arch)[number]) => f.kind === 'all' ? a.rev : f.kind === 'item' ? (a.it?.[f.id] ?? 0) : (a.top?.find((t) => t.id === f.id)?.n ?? 0);
   const now = f.kind === 'all' ? cur.rev : f.kind === 'item' ? (shop.items[f.id]?.season.rev ?? 0) : (shop.jersey[f.id] ?? 0);
   return {
-    title: `${units ? 'Verkäufe' : 'Umsatz'} je Saison: ${name}`, unit: units ? 'Stück' : 'Umsatz', fmt, openLast: true,
+    title: `${units ? 'Verkäufe' : 'Umsatz'} je Saison: ${name}`, unit: units ? 'Stück' : 'Umsatz', fmt, openLast: true, money: !units,
     values: [...arch.map(val), now],
     labels: [...arch.map((a) => a.season.slice(2, 4)), shop.season.slice(2, 4)],
     tips: [...arch.map((a) => `Saison ${a.season}`), `Saison ${shop.season} (läuft)`],

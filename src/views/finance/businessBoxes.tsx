@@ -8,7 +8,8 @@ import { useState } from 'react';
 import { yearOf } from '../../engine/economy';
 import { canOutsource, debtSummary, investorQuote, outsource, sellInvestorShare } from '../../game/clubBusiness';
 import { boardSeats, buyBackShares, buybackQuote, externalShare, holders, maxExternalFor, ownershipOf, partnerOffers, reintegrate, reintegrationQuote, sellPartnerShare } from '../../game/corporateGame';
-import { goPublic, ipoQuote, IPO_FLOATS, shareIndex } from '../../game/creditGame';
+import { creditBlocked, goPublic, ipoQuote, IPO_FLOATS, quoteCredit, shareIndex } from '../../game/creditGame';
+import { APPLY_KINDS, creditRating, GRADE_LABEL, KIND_INFO } from '../../engine/credit';
 import Select from '../../ui/Select';
 import type { Game } from '../../game/state';
 import { DashBox, Empty, KV, Kpi, Meter } from '../../ui/DashPage';
@@ -18,6 +19,8 @@ import { LineChart, type LinePoint } from '../../ui/LineChart';
 import RangeSeg, { effectiveRange, inRange, spanYears, useChartRange, type ChartRange } from '../../ui/RangeSeg';
 import { monthLogPoints } from '../../engine/monthLog';
 import { seasonStartYear } from '../../data/timeline';
+import { fmtAxisMoney } from '../../ui/moneyAxis';
+import { balanceForecast } from './balanceForecast';
 import type { Club } from '../../types';
 
 /** Kontostand über die gesamte Zeit: Saisonenden (alte Spielstände vor dem Monatsverlauf),
@@ -51,14 +54,17 @@ export function useBalanceRange(g: Game) {
 }
 
 /** Kontostand-Diagramm mit beschrifteter Y-Achse, Zeitachse und genauem Wert unter der Maus. */
-export function BalanceLine({ g, range, compact }: { g: Game; range: ChartRange; compact?: boolean }) {
+export function BalanceLine({ g, range, compact, forecast }: { g: Game; range: ChartRange; compact?: boolean; forecast?: boolean }) {
   const today = g.calendar.currentDate;
   const all = balanceSeries(g.clubs[g.managedClubId], today);
   const shown = inRange(all, (p) => p.date, today, range);
   // Bleibt im Zeitraum zu wenig übrig, zeigt das Diagramm die letzten beiden Punkte.
-  const pts: LinePoint[] = (shown.length < 2 ? all.slice(-2) : shown).map((p) => ({ label: p.date.slice(2, 7), tip: p.tip, value: p.value, t: Date.parse(p.date + 'T00:00:00Z') }));
-  if (pts.length < 2) return <div className="dnote">Der Verlauf erscheint nach dem ersten Monatsabschluss.</div>;
-  return <LineChart points={pts} fmt={fmtFullDM} fmtAxis={fmtCompactDM} compact={compact} zeroBase timeAxis axisFactor={moneyAxisFactor()} ariaLabel="Kontostand im Zeitverlauf" />;
+  const toPt = (p: { date: string; tip: string; value: number }): LinePoint => ({ label: p.date.slice(2, 7), tip: p.tip, value: p.value, t: Date.parse(p.date + 'T00:00:00Z') });
+  const pts: LinePoint[] = (shown.length < 2 ? all.slice(-2) : shown).map(toPt);
+  // Prognose bis Saisonende (Wunsch Pascal: auch ohne Verlauf schon zu Spielbeginn ein Graph).
+  const ghost = forecast ? balanceForecast(g).map(toPt) : [];
+  if (pts.length + ghost.length < 2) return <div className="dnote">Der Verlauf erscheint nach dem ersten Monatsabschluss.</div>;
+  return <LineChart points={pts} ghost={ghost} fmt={fmtFullDM} fmtAxis={fmtAxisMoney} compact={compact} zeroBase timeAxis axisFactor={moneyAxisFactor()} ariaLabel="Kontostand im Zeitverlauf" />;
 }
 
 export function LicenseBox({ g }: { g: Game }) {
@@ -83,15 +89,37 @@ export function LicenseBox({ g }: { g: Game }) {
 }
 
 export function LoansBox({ g }: { g: Game }) {
-  const loans = g.clubs[g.managedClubId].loans ?? [];
+  const club = g.clubs[g.managedClubId];
+  const loans = club.loans ?? [];
+  const year = yearOf(g.calendar.currentDate);
+  const r = creditRating(club, year);
+  const tone = r.grade === 'A' || r.grade === 'B' ? 'var(--green)' : r.grade === 'C' ? 'var(--yellow)' : 'var(--red)';
+  const total = loans.reduce((a, l) => a + l.remaining, 0);
+  const monthly = loans.reduce((a, l) => a + l.monthlyRate, 0);
+  const block = creditBlocked(g);
+  // Kreditrahmen je Zweck (mittlere Laufzeit wie im Antrag) – Wunsch Pascal: Konto auch ohne Kredite gefüllt.
+  const frame = APPLY_KINDS.map((k) => {
+    const t = KIND_INFO[k].terms;
+    return { k, label: KIND_INFO[k].label, max: quoteCredit(g, k, 0, t[Math.min(1, t.length - 1)], false).maxPrincipal };
+  });
   return (
-    <DashBox title="Kredite" info="kredite" right={loans.length ? `${loans.length}` : undefined}>
-      {loans.length ? loans.map((l) => (
+    <DashBox title="Kredite" info="kredite" right={loans.length ? `${loans.length}` : undefined} className="ko-loans">
+      <div className="ko-tiles">
+        <div className="ko-tile"><b style={{ color: tone }}>{r.grade}</b><span>Bonität · {GRADE_LABEL[r.grade]}</span></div>
+        <div className="ko-tile"><b>{loans.length ? fmtCompactDM(total) : '–'}</b><span>Restschuld</span></div>
+        <div className="ko-tile"><b className={monthly ? 'neg' : ''}>{monthly ? fmtCompactDM(monthly) : '–'}</b><span>Raten je Monat</span></div>
+      </div>
+      {loans.map((l) => (
         <div key={l.id}>
           <KV k={l.purpose} v={fmtDM(l.remaining)} strong />
           <Meter label={`${(l.annualRate * 100).toFixed(1)} % Zins`} value={l.paidMonths} max={l.months} text={`${fmtDM(l.monthlyRate)}/Monat`} />
         </div>
-      )) : <Empty icon="finances">Keine Kredite. Neue Kredite gibt es unter Finanzen › Kredite, Stadionausbauten lassen sich auch unter „Stadion“ finanzieren.</Empty>}
+      ))}
+      <div className="dsec">Kreditrahmen der Hausbank</div>
+      {block ? <div className="dnote">{block}</div> : frame.map((f) => (
+        <KV key={f.k} k={f.label} v={f.max >= 10000 ? `bis ${fmtCompactDM(f.max)}` : 'keine Zusage'} color={f.max >= 10000 ? undefined : 'var(--text-3)'} />
+      ))}
+      <div className="dnote mt8">Beantragen unter Finanzen › Kredite; Stadionausbauten lassen sich auch direkt unter „Stadion“ finanzieren.</div>
     </DashBox>
   );
 }
