@@ -166,12 +166,12 @@ export interface WageDemand {
 /**
  * Handgeld (Einmalzahlung bei Unterschrift) in Wochengehältern je Epoche und Anlass, `geld` = Geldgier 0–100.
  * Richtwerte docs/research/gehaelter.md: vor Bosman bei Wechseln ≈ 10–25 % eines Jahresgehalts, bei
- * Verlängerungen wenig; nach Bosman bei ablösefreien Wechseln ½–1 Jahresgehalt (statt Ablöse), bei
+ * Verlängerungen wenig; nach Bosman bei ablösefreien Wechseln ¼–¾ Jahresgehalt (statt Ablöse), bei
  * Verlängerungen kurz vor Vertragsende ein Vierteljahr bis ein halbes Jahr („Treue-“/Unterschriftsprämie).
  */
 export function signingWeeks(year: number, kind: 'transfer' | 'free' | 'renew' | 'renewLate', geld: number): number {
   const post = year >= 1996;
-  if (kind === 'free') return post ? 20 + geld / 2.5 : 5 + geld / 10;
+  if (kind === 'free') return post ? 12 + geld / 4 : 5 + geld / 10;
   if (kind === 'transfer') return post ? 4 + geld / 8 : 4 + geld / 10;
   if (kind === 'renewLate') return post ? 12 + geld / 4 : 2 + geld / 20;
   return post ? 3 + geld / 12 : 2 + geld / 20;

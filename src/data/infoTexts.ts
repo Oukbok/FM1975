@@ -1465,7 +1465,7 @@ export const INFO_TEXTS = {
   },
   v2_handgeld: {
     title: 'Handgeld',
-    text: 'Einmalzahlung bei Unterschrift, bezahlt aus dem Transferbudget. Geschäftstüchtige und ältere Spieler schätzen sie oft mehr, als sie dich kostet – dann kannst du beim Gehalt sparen (aber nicht unter seine Untergrenze beim Grundgehalt). Höhe je Epoche: bei Wechseln einige Wochengehälter, nach Bosman ablösefrei ein halbes bis ganzes Jahresgehalt.',
+    text: 'Einmalzahlung bei Unterschrift, bezahlt aus dem Transferbudget. Geschäftstüchtige und ältere Spieler schätzen sie oft mehr, als sie dich kostet – dann kannst du beim Gehalt sparen (aber nicht unter seine Untergrenze beim Grundgehalt). Höhe je Epoche: bei Wechseln einige Wochengehälter, nach Bosman ablösefrei ein Viertel- bis Dreivierteljahresgehalt.',
     wiki: 'squad-contracts2',
   },
   v2_praemien: {

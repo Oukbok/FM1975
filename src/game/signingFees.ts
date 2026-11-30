@@ -35,9 +35,13 @@ export function bookAiSigning(g: Game, buyer: Club, p: Player, today: string, fr
   if (mine) return 0;
   const year = Number(today.slice(0, 4));
   const { signing, agent } = aiSigningCost(p, p.contract.weeklyWage, year, free, demand);
-  const once = signing + agent;
+  // Wer knapp bei Kasse ist, handelt Einmalzahlungen herunter: höchstens 40 % des freien Guthabens, mindestens
+  // ein Viertel der Forderung (sonst kein Wechsel – der ist hier schon vollzogen, also nur gedeckelt).
+  const scale = economyScale(year);
+  const cash = Math.max(0, buyer.finances.balance) / scale * 0.4;
+  const once = Math.round(Math.min(signing + agent, Math.max(cash, (signing + agent) / 4)));
   if (once <= 0) return 0;
-  const nominal = Math.round(once * economyScale(year));
+  const nominal = Math.round(once * scale);
   book(buyer.finances, today, -nominal, 'transfer_expense', `Handgeld/Provision ${p.fullName}`, false);
   buyer.finances.transferBudget -= once;
   return nominal;

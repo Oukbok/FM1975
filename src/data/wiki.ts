@@ -3664,7 +3664,7 @@ Gründe: Größe und Liga deines Vereins gegen seinen jetzigen, Stammplatz, Heim
 Handgeld und Prämien können einen Teil des Gehalts ersetzen – aber nicht beliebig viel. Unter etwa **70–90 % seines fairen Gehalts** (Geldgierige und Spieler ab 30 bestehen auf mehr) unterschreibt er nicht, egal wie viel Handgeld dazukommt; das sagt er dir dann auch so. Bei einer Verlängerung nimmt ein Spieler unter 31 keine Kürzung seines bisherigen Gehalts hin, ältere höchstens 20 %. Auch seine Gegenangebote gehen nie unter diese Grenze. Die Grenze steht im Kräfteverhältnis, sobald du seine Wünsche kennst.
 
 ## Handgeld und Prämien je Epoche
-- **Handgeld** (Einmalzahlung, Transferbudget): vor Bosman bei einem Wechsel etwa 4–14 Wochengehälter, bei Verlängerungen wenige; nach Bosman bei Wechseln mit Ablöse 4–16 Wochen, **ablösefrei** ein halbes bis ganzes Jahresgehalt (statt Ablöse), bei Verlängerungen kurz vor Vertragsende ein Vierteljahr bis halbes Jahr.
+- **Handgeld** (Einmalzahlung, Transferbudget): vor Bosman bei einem Wechsel etwa 4–14 Wochengehälter, bei Verlängerungen wenige; nach Bosman bei Wechseln mit Ablöse 4–16 Wochen, **ablösefrei** ein Viertel bis drei Viertel eines Jahresgehalts (statt Ablöse; knappe KI-Vereine handeln es herunter), bei Verlängerungen kurz vor Vertragsende ein Vierteljahr bis halbes Jahr.
 - **Prämien**: In den 1970ern und frühen 80ern machten Auflauf-, Punkt- und Meisterprämien einen großen Teil des Einkommens aus – die Spieler fordern dann mehr Prämien als später.
 - **KI-Vereine** zahlen Handgeld und Provision beim Zugang ebenfalls (Transferausgabe), Prämien pauschal für den ganzen Kader.
 

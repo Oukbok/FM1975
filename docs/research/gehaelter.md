@@ -55,13 +55,15 @@ viele Leistungsklauseln (Yamal 2026: ≈ 10 Mio. € mögliche Boni auf ≈ 16 M
 ## 2. Modell
 
 - **Spitzen-Aufschlag je Epoche** `topPremium` (Faktor für Stärke ≥ 92, ab 78 quadratisch gleitend):
-  1975 1,05 · 1984 1,4 · 1990 1,4 · 1995 1,25 · 2000 1,35 · 2005 1,35 · 2010 1,35 · 2015 1,3 · 2020 1,3 · 2026 1,25 ·
-  2040 1,2. Die Normierung auf den Bezugskader bleibt (gleiche Gehaltssumme): Die Spitze verdient mehr, die
-  Breite minimal weniger, die Finanzen bleiben.
-- **Vereinskraft** `clubPayPower(ansehen)` = gleiche Kurve wie bei den Weltvereinen (`worldClubPay`, 0,5–1,6). Die
-  KI zahlt Stars höchstens `starCapFor` = 1,25 × Vereinskraft (1,25 beim mittleren, bis 1,6 beim größten Verein;
-  vorher für alle 1,25). Der Umsatz begrenzt weiter – keine Deckelung nach der echten Bundesliga.
-- **Startgehälter** (neues Spiel): Stars großer Vereine bekommen `startStarPay` (bis × 1,28 bei Stärke ≥ 90).
+  1975 1,05 · 1985 1,5 · 1990 1,45 · 1995 1,25 · 2000 1,75 · 2005 1,5 · 2010 1,55 · 2015 1,4 · 2020 1,3 · 2023 1,1 ·
+  2026 1,05 · 2040 1,0. Abgeleitet aus Ziel ÷ Messung ohne Aufschlag (Welt Top 10, Spiel ab 1975, Abschnitt 3):
+  1985–2015 lag das Spiel 20–60 % unter der Wirklichkeit, ab 2022 darüber. Die Normierung auf den Bezugskader
+  bleibt (gleiche Gehaltssumme): Die Spitze verdient mehr, die Breite minimal weniger, die Finanzen bleiben.
+- **Vereinskraft** `clubPayPower(ansehen)` = gleiche Kurve wie bei den Weltvereinen (`worldClubPay`), jetzt beide
+  0,5–1,4 (Weltvereine vorher bis 1,6 – damit lagen die Weltstars im langen Spiel 2025 bei 40–60 Mio. €). Die KI
+  zahlt Stars höchstens `starCapFor` = 1,25 × Vereinskraft (1,25 beim mittleren, bis 1,4 beim größten Verein; vorher
+  für alle 1,25). Der Umsatz begrenzt weiter – keine Deckelung nach der echten Bundesliga.
+- **Startgehälter** (neues Spiel): Stars großer Vereine bekommen `startStarPay` (bis × 1,12 bei Stärke ≥ 90).
 - **Wechselwunsch** `moveMotivation(interesse, geldgier)`: unbedingt (≥ 66) Verzicht 20–32 %, offen (50–65)
   0–10 %, zögerlich (36–49) Aufschlag 10–30 %, will nicht (< 36) 30–50 % – Geldgierige verzichten weniger und
   schlagen mehr auf. Zusammen mit der Verschiebung der Schwelle am Tisch (`interestBoost`): unbedingt ≈ 0,77 ·
@@ -69,9 +71,9 @@ viele Leistungsklauseln (Yamal 2026: ≈ 10 Mio. € mögliche Boni auf ≈ 16 M
   gern 0,9 · offen 1 · zögerlich 1,12. Am Tisch steht der Grund ganz oben im Kräfteverhältnis mit dem ungefähren
   Prozentsatz.
 - **Handgeld** `signingWeeks` (Wochengehälter, Geldgier g 0–100): Wechsel vor Bosman 4 + g/10, danach 4 + g/8;
-  ablösefrei nach Bosman 20 + g/2,5 (½–1 Jahresgehalt); Verlängerung 2–7 bzw. 3–11, kurz vor ablösefreiem
+  ablösefrei nach Bosman 12 + g/4 (¼–¾ Jahresgehalt); Verlängerung 2–7 bzw. 3–11, kurz vor ablösefreiem
   Abgang 12–37. KI-Vereine zahlen Handgeld und Beraterprovision beim Zugang (Transferausgabe „Handgeld/Provision“,
-  vom Transferbudget). Prämien zahlt die KI weiter pauschal (Sieg/Remis, `WAGE_OVERHEAD`).
+  vom Transferbudget; knappe Vereine zahlen höchstens 40 % ihres Guthabens, mindestens ein Viertel der Forderung). Prämien zahlt die KI weiter pauschal (Sieg/Remis, `WAGE_OVERHEAD`).
 - **Prämien-Forderung** `bonusEra`: bis 1984 × 1,5, bis 1995 × 1,3, danach × 1,2 auf die bisherigen Forderungen
   (Einsatz, Tor, Zu-null, Titel, Klassenerhalt).
 - **Untergrenze Grundgehalt** (vorher offene Frage, Entscheidung): `wageFloorShare` = 70 % + Geldgier/500 (+ 5 %
