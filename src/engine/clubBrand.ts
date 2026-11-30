@@ -39,9 +39,23 @@ export function brandIndex(b: ClubBrand, year: number): number {
  * Multiplikator für Sponsoring und Fanartikel: Marke im Verhältnis zu dem, was der
  * Ruf allein erwarten lässt. Abnehmender Grenznutzen und Deckel (Sättigung).
  */
+/**
+ * Median des Markenverhältnisses der KI-Erstligisten (gesetzt zum Saisonstart, game/clubLegacyGame.ts
+ * `bindReachRef`): Über Jahrzehnte wachsen die Marken vieler KI-Vereine über das, was ihr Ruf erwarten
+ * lässt – ohne diesen Bezug lag der Median-Erstligist 2025 in einem 1975 begonnenen Spiel bei Fanartikeln
+ * und Vermarktung beim Anderthalbfachen eines 2025 begonnenen Spiels. Höchstens geteilt, nie vergrößert.
+ */
+let ratioMedian = 1;
+export function setBrandRatioMedian(m: number): void { ratioMedian = Math.max(1, m || 1); }
+export function resetBrandRatioMedian(): void { ratioMedian = 1; }
+
+/** Markenverhältnis ohne Bezug (Marke ÷ was der Ruf erwarten lässt). */
+export function brandRatio(c: Club, year: number): number {
+  return brandIndex(ensureBrand(c), year) / Math.max(10, brandIndex(brandFromReputation(c.reputation ?? 50), year));
+}
+
 export function commercialMultiplier(c: Club, year: number): number {
-  const b = ensureBrand(c);
-  const ratio = brandIndex(b, year) / Math.max(10, brandIndex(brandFromReputation(c.reputation ?? 50), year));
+  const ratio = brandRatio(c, year) / ratioMedian;
   // × Strahlkraft aus Jahrzehnten Erfolg (engine/clubLegacy.ts, 1 = Ligamittel), gedämpft wie beim Sponsoring.
   return Math.pow(clamp(ratio, 0.6, 1.9), 0.8) * Math.sqrt(legacyFx(c.id));
 }

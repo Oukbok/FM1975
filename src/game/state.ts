@@ -171,6 +171,8 @@ export interface Game {
   legends2?: import('./legendsGame').LegendsState;
   /** Startjahr der Karriere (Weltdaten); fehlt = 1975. */
   startYear?: number;
+  /** Bezüge der Vermarktung zum Saisonstart (Median der KI-Erstligisten, game/clubLegacyGame.ts `bindReachRef`); fehlt = beim Laden gemessen. */
+  finRef?: { ratio: number; reg: number; nat: number; glob: number };
   /** Heimatland (data/world/countries.ts); fehlt = 'ger'. */
   homeCountry?: string;
   /** Start in der DDR (game/ddrHome.ts): Spielerliga ist DDR-Oberliga/DDR-Liga, Deutschland (BRD) läuft simuliert;

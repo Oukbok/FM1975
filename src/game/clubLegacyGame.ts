@@ -7,6 +7,7 @@
 import { LEGACY_DECAY, LEGACY_TITLE_PTS, PRE_START_WEIGHT, legacyFactorOf, legacySeasonPoints, setLegacyTable } from '../engine/clubLegacy';
 import { reachIndex, setReachMedian } from '../engine/sponsorship';
 import { isLeagueClub } from '../engine/clubEconomy';
+import { brandRatio, setBrandRatioMedian } from '../engine/clubBrand';
 import { recordBook } from './clubRecords';
 import { Game } from './state';
 
@@ -66,19 +67,30 @@ export function bindLegacy(g: Game, nowYear?: number): void {
 }
 
 /**
- * Reichweiten-Bezug des Sponsorings (engine/sponsorship.ts `sponsorPull`): Median der KI-Vereine
- * der Spielerliga, nur wenn sie die 1. Liga ist (sonst bleibt der feste Bezug Ruf 74). Marken der
- * KI ändern sich nur beim Saisonwechsel – gesetzt bei Spielbeginn, beim Laden und zum Saisonstart.
+ * Bezüge der Vermarktung zum Saisonstart (engine/sponsorship.ts `sponsorPull`, engine/clubBrand.ts
+ * `commercialMultiplier`): Median der KI-Vereine der Spielerliga, nur wenn sie die 1. Liga ist (sonst
+ * feste Bezüge). Gespeichert im optionalen `game.finRef`, damit ein geladener Stand mit denselben Werten
+ * weiterläuft (Ruf/Marke der KI ändern sich auch während der Saison leicht). `recompute` = neu messen
+ * (Spielbeginn, Saisonstart); beim Laden werden gespeicherte Werte übernommen, fehlende einmal gemessen.
  */
-export function bindReachRef(g: Game): void {
-  if ((g.leagues?.playerDivision?.tier ?? 1) !== 1) { setReachMedian({}); return; }
+export function bindReachRef(g: Game, recompute = true): void {
+  if (recompute || !g.finRef) g.finRef = measureRef(g);
+  const r = g.finRef;
+  setBrandRatioMedian(r?.ratio ?? 1);
+  setReachMedian(r ? { regional: r.reg, national: r.nat, global: r.glob } : {});
+}
+
+function measureRef(g: Game): Game['finRef'] {
+  if ((g.leagues?.playerDivision?.tier ?? 1) !== 1) return undefined;
   const year = startOfSeason(g.season);
   const ai = Object.values(g.clubs).filter((c) => isLeagueClub(c) && c.id !== g.managedClubId);
-  if (ai.length < 6) { setReachMedian({}); return; }
+  if (ai.length < 6) return undefined;
   const med = (xs: number[]) => { const t = [...xs].sort((a, b) => a - b); return (t[(t.length - 1) >> 1] + t[t.length >> 1]) / 2; };
-  setReachMedian({
-    regional: med(ai.map((c) => reachIndex(c, year, 'regional'))),
-    national: med(ai.map((c) => reachIndex(c, year, 'national'))),
-    global: med(ai.map((c) => reachIndex(c, year, 'global'))),
-  });
+  const r3 = (v: number) => Math.round(v * 1000) / 1000;
+  return {
+    ratio: r3(med(ai.map((c) => brandRatio(c, year)))),
+    reg: r3(med(ai.map((c) => reachIndex(c, year, 'regional')))),
+    nat: r3(med(ai.map((c) => reachIndex(c, year, 'national')))),
+    glob: r3(med(ai.map((c) => reachIndex(c, year, 'global')))),
+  };
 }

@@ -422,7 +422,7 @@ export function prepareLoadedGame(g: Game): void {
   try { migrateBudget(g); } catch (err) { console.error('Saisonbudget-Nachrüstung fehlgeschlagen:', err); }
   try { migrateContracts2(g); } catch (err) { console.error('Vertrag-2.0-Nachrüstung fehlgeschlagen:', err); }
   bindMarketing(g);
-  bindReachRef(g); // Reichweiten-Bezug des Sponsorings (Median der KI-Erstligisten)
+  bindReachRef(g, false); // Reichweiten-Bezug des Sponsorings (Median der KI-Erstligisten)
   bindLegacy(g); // Strahlkraft aus der Vereinshistorie (engine/clubLegacy.ts)
   bindHonours(g, true); // Vereinsauszeichnungen: Wirkungstabelle des geladenen Spielstands
   bindStaffFactor(g); // Stab → Spielstärke

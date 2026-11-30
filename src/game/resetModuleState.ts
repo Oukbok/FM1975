@@ -39,6 +39,7 @@ import { resetPermitFacts } from './workPermitFacts';
 import { resetHonourEffects } from '../engine/honourEffects';
 import { resetLegacy } from '../engine/clubLegacy';
 import { resetReachMedian } from '../engine/sponsorship';
+import { resetBrandRatioMedian } from '../engine/clubBrand';
 import { setHarmonyLand } from '../engine/harmony';
 import { resetClubHonoursState } from './clubHonours';
 import { resetLocalClubs } from './youthComps/localClubs';
@@ -80,6 +81,7 @@ export function resetModuleState(): void {
   resetPermitFacts();          // Zwischenspeicher der Arbeitserlaubnis (game/workPermitFacts.ts)
   resetLegacy();               // Strahlkraft-Faktoren (engine/clubLegacy.ts)
   resetReachMedian();          // Reichweiten-Bezug des Sponsorings
+  resetBrandRatioMedian();     // Marken-Bezug der Vermarktung
   resetHonourEffects();        // Auszeichnungen/Werbung/Stab-Faktor
   setHarmonyLand();            // Harmonie: Landessprache (bindHarmony setzt sie wieder)
   resetClubHonoursState();     // gebundener Spielstand, Spielbeginn
