@@ -29,7 +29,7 @@ const ClubSel = ({ value, onChange, exclude, label }: { value: string; onChange:
   return (
     <label className="ng-field">{label}
       <span className="ng-with-lead">
-        <span className="ng-lead">{sel ? <ClubCrest club={sel.club} size={26} /> : null}</span>
+        {sel && <span className="ng-lead"><ClubCrest club={sel.club} size={26} /></span>}
         <Select className="ng-sel" size="l" value={value} onChange={(v) => onChange(v)}>
           <option value="">keiner</option>
           {clubs.filter((c) => c.id !== exclude).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -109,6 +109,12 @@ export function StepCharacter({ d, set }: { d: NewGameDraft; set: (p: Partial<Ne
           <ClubSel label="Herzensverein" value={d.favoriteClubId} onChange={(v) => set({ favoriteClubId: v })} exclude={d.avoidClubId} />
           <ClubSel label="Niemals trainieren würde ich" value={d.avoidClubId} onChange={(v) => set({ avoidClubId: v })} exclude={d.favoriteClubId} />
         </div>
+        <h3 className="ng-h ng-h-gap">Spielidee</h3>
+        <div className="ng-seg">
+          {(Object.keys(STYLE_DE) as ManagerStyle[]).map((s) => (
+            <button key={s} type="button" className={d.style === s ? 'on' : ''} onClick={() => set({ style: s })}>{STYLE_DE[s]}</button>
+          ))}
+        </div>
         <p className="ng-note ng-push">Herzens- und „Niemals“-Verein stehen in deinem Profil; den „Niemals“-Verein bietet dir im Karrieremodus keiner an.</p>
       </section>
 
@@ -121,12 +127,6 @@ export function StepCharacter({ d, set }: { d: NewGameDraft; set: (p: Partial<Ne
               <span className="ng-bgcard-txt"><b>{BG_DE[b].label}</b><small>{BG_DE[b].desc}</small>
                 <em>{BG_FACTS[b].perks.join(' · ')}</em></span>
             </button>
-          ))}
-        </div>
-        <h3 className="ng-h ng-h-gap">Spielidee</h3>
-        <div className="ng-seg">
-          {(Object.keys(STYLE_DE) as ManagerStyle[]).map((s) => (
-            <button key={s} type="button" className={d.style === s ? 'on' : ''} onClick={() => set({ style: s })}>{STYLE_DE[s]}</button>
           ))}
         </div>
       </section>

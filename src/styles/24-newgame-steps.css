@@ -180,7 +180,7 @@
 .ng-offer-txt em { font-style: normal; font-size: 15.5px; color: var(--text-3); }
 
 /* Vereinsvorschau (auch Karriere) */
-.ng-detail { gap: 0; overflow: hidden; }
+.ng-detail { gap: 0; overflow: hidden auto; }
 .ng-clubband::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--club, var(--ng-amber)) 0 60%, var(--club-2, var(--club, var(--ng-amber))) 60%); }
 .ng-detail-head { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 22px; align-items: center; margin-bottom: 18px; }
 .ng-detail-id { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -243,3 +243,9 @@
 .ng-status[data-tone="on"] .ng-meter > i { background: var(--ng-on); }
 .ng-status[data-tone="warm"] .ng-meter > i { background: var(--ng-amber); }
 .ng-status[data-tone="hot"] .ng-meter > i { background: var(--ng-hot); }
+.ng-keyplayers { display: flex; flex-direction: column; }
+.ng-keyplayers .rl-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto 52px; align-items: center; gap: 10px; min-height: 46px; padding: 0 4px; border-bottom: 1px solid rgba(var(--ink-rgb), 0.08); }
+.ng-keyplayers .rl-name { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ng-keyplayers .rl-num { font-size: 14.5px; color: var(--text-3); }
+.ng-keyplayers .rl-main { font: 600 24px var(--font-display); text-align: right; color: var(--text-hi); }
+.ng-char .ng-seg { margin-top: 2px; }

@@ -120,7 +120,7 @@ function CareerPick({ d, set, offers }: { d: NewGameDraft; set: (p: Partial<NewG
             </button>
           ))}
         </div>
-        <p className="ng-note ng-push">Noch kennt dich keiner. Steigst du aus der untersten Liga ab, wirst du entlassen und wählst unter neuen Angeboten.</p>
+        <p className="ng-note ng-push">Die Angebote entstehen neu, wenn du Startjahr oder Land änderst. Steigst du aus der untersten Liga ab, wirst du entlassen und wählst unter neuen Angeboten.</p>
       </section>
       {sel && <ClubDetail c={sel.club} leagueName={sel.leagueName} />}
     </div>

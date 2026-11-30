@@ -25,6 +25,7 @@ const maxSubs = (y: number) => (y < 1995 ? 2 : y < 2020 ? 3 : 5);
 
 function foreignRule(y: number, cc: string): { value: string; note: string } {
   const r = domesticRulesFor(y, cc);
+  if (r.matchForeign === 0) return { value: 'keine', note: 'Ausländer spielen nicht in der Liga' };
   if (r.matchForeign != null) {
     const who = r.scope === 'nonEurope' ? 'Nicht-Europäer' : r.scope === 'nonEU' ? 'Spieler ohne EU-Status' : 'Ausländer';
     return { value: `${r.matchForeign} ${who}`, note: 'je Spiel auf dem Spielberichtsbogen' };
