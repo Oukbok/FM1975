@@ -205,6 +205,29 @@ function migrateWorldScale(g: Game, pool: { v: number; p: WP[] }): void {
   pool.v = 2;
 }
 
+/**
+ * Weltspitze beim späten Spielstart (Wunsch Pascal 11/2026: „Start 2026 realistisch wie beim Football
+ * Manager“): Erzeugte Kader stauchen alles über 86 (`softTop`) – zum Start 2026 lag die Weltspitze
+ * deshalb bei höchstens 88, nach drei Saisons Entwicklung aber bei 89–92 (und mit ihr die Gehälter).
+ * Beim ersten Aufbau heben wir deshalb die Besten der Welt auf das Niveau, das die Welt nach dem Start
+ * ohnehin erreicht: Rang k unter den erwachsenen Weltspielern bekommt
+ * round(B × (1 − k / K)) Punkte (B = 0 bis 1995, 2 ab 2020; K = 40), Potenzial mindestens so hoch.
+ * Messung: docs/research/world-economy-2026.md.
+ */
+export const START_TOP_K = 40;
+export function startTopBump(year: number): number { return clamp((year - 1995) / 12.5, 0, 2); }
+function startTopCalibration(pool: WorldPool, year: number): void {
+  const B = startTopBump(year);
+  if (B <= 0) return;
+  const top = pool.p.filter((w) => !w[W.youth] && year - w[W.born] >= 20).sort((a, b) => b[W.ov] - a[W.ov] || (a[W.id] < b[W.id] ? -1 : 1)).slice(0, START_TOP_K);
+  top.forEach((w, k) => {
+    const up = Math.round(B * (1 - k / START_TOP_K));
+    if (up <= 0) return;
+    w[W.ov] = Math.min(POT_CAP, w[W.ov] + up);
+    if (w[W.pot] < w[W.ov]) w[W.pot] = w[W.ov];
+  });
+}
+
 /** Abgänge aus dem Pool: Namen der Geehrten im Archiv der Auslandsligen festhalten (game/worldAwardsStore.ts). */
 function noteGone(g: Game, gone: WP[]): void {
   if (gone.length) rememberWorldPlayers(g, gone.map((w) => [w[W.id], `${w[W.first]} ${w[W.last]}`.trim(), w[W.born], w[W.pos]]));
@@ -217,6 +240,7 @@ export function ensureWorldPool(g: Game): WorldPool {
   if (pool && (pool.v as number) === 1) migrateWorldScale(g, pool);
   if (!pool || pool.v !== 2) { if (pool?.p) noteGone(g, pool.p); pool = g.worldPool = { v: 2, year, next: 1, p: [] }; }
   const clubs = worldClubs(g);
+  const fresh = !pool.p.length; // erster Aufbau beim Spielstart
   const have = new Set<string>();
   const gone: WP[] = [];
   // Montags für alle Weltspieler: erst nur prüfen (Kader liegen am Stück → Verein nur beim Wechsel
@@ -242,6 +266,7 @@ export function ensureWorldPool(g: Game): WorldPool {
   }
   noteGone(g, gone);
   for (const c of clubs.values()) if (!have.has(c.id)) pool.p.push(...squadFor(g, pool, c, year));
+  if (fresh) startTopCalibration(pool, year);
   numberWorldPool(pool, year);
   syncWorldYouth(g, clubs, year); // Jugendmannschaften der Weltvereine
   return pool;

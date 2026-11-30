@@ -2,6 +2,7 @@
 // Mannschaft im Spiel: Aufstellung auflösen, Spielerstärke auf der Position,
 // Tagesform und die Mannschaftsteile (Angriff, Kontrolle, Abwehr, Torwart).
 // =============================================================================
+import { lineupView } from '../aiJudgeFx';
 import { defStyleOf } from '../tacticEra';
 import { pickBench } from '../benchPick';
 import { minutesHunger } from '../squadRoles';
@@ -180,7 +181,8 @@ export function resolveLineup(club: Club, players: Record<string, Player>, human
       let bi = -1; let bv = -1;
       for (let i = 0; i < cands.length; i++) {
         if (taken[i] || !fits(cands[i])) continue;
-        const v = cachedSuitability(cands[i], s.position) * cond[i];
+        // KI: Fehleinschätzung je nach Trainerteam (engine/aiJudgeFx.ts; eigener Verein nie).
+        const v = cachedSuitability(cands[i], s.position) * cond[i] * (human ? 1 : lineupView(club.id, cands[i].id));
         if (v > bv) { bv = v; bi = i; }
       }
       if (bi < 0) break;

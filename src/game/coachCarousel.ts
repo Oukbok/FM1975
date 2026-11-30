@@ -12,6 +12,7 @@
 //   wieder eingestellt.
 // Der eigene Verein ist nie betroffen.
 // =============================================================================
+import { aiJudgeOf } from './aiJudgement';
 import { Club, ClubCoach, CoachHistoryEntry } from '../types';
 import { coachTactics, COACH_PHILOSOPHY_LABEL, COACH_STYLE_LABEL, expectedRanks, makeCoach, pressureTarget, squadLevel11 } from '../engine/aiManager';
 import { isLeagueClub } from '../engine/clubEconomy';
@@ -81,7 +82,9 @@ export function pickSuccessor(g: Game, club: Club, date: string, rng: () => numb
   const pool = g.coachPool ?? [];
   const fresh = [makeCoach(yearOfDate(date), rep, date, rng), makeCoach(yearOfDate(date), rep, date, rng)];
   const cands = [...pool.filter((c) => !recent.has(c.name) && c.age < 68 && c.reputation <= rep + 10 && c.reputation >= rep - 30), ...fresh];
-  const score = (c: ClubCoach) => c.reputation - Math.abs(c.reputation - rep) * 0.4 + rng() * 12;
+  // Trainerwahl: Ein schwach geführter Vorstand greift öfter daneben (game/aiJudgement.ts) – mehr Zufall in der Wahl.
+  const noise = 8 + 22 * (1 - aiJudgeOf(g, club.id).m);
+  const score = (c: ClubCoach) => c.reputation - Math.abs(c.reputation - rep) * 0.4 + rng() * noise;
   const best = cands.sort((a, b) => score(b) - score(a))[0];
   const i = pool.indexOf(best);
   if (i >= 0) pool.splice(i, 1);

@@ -14,6 +14,7 @@
 // Ende des Sommerfensters. Der eigene Verein wird nie angefasst (nur in der
 // Simulation ohne Oberfläche, `simAutoManage`).
 // =============================================================================
+import { aiJudgeOf, judgeNoise, scoutedOverall } from './aiJudgement';
 import { bookAiSigning } from './signingFees';
 import { ddrBorderClosed, isDdrClub } from './ddrHome';
 import { Club, Player } from '../types';
@@ -301,14 +302,17 @@ function buyDomestic(ctx: RoundCtx, buyer: Club, a: SquadAssessment, need: Group
   const phil = buyer.coach?.philosophy ?? 'ausgewogen';
   const budget = buyer.finances.transferBudget;
   const maxAge = phil === 'jugend' ? 26 : need.quality ? 31 : 29;
+  // Urteilsvermögen (game/aiJudgement.ts): schwach geführte Vereine verschätzen sich bei der Stärke und zahlen zu viel.
+  const jd = aiJudgeOf(g, buyer.id);
+  const seen = (p: Player) => scoutedOverall(jd, buyer.id, p, g.season);
   const cands = ctx.pool.filter((p) => p.clubId !== buyer.id && GROUP_OF[p.naturalPosition] === need.group
-    && p.overall >= want.min && p.age <= maxAge && !p.isYouth && !ctx.busy.has(p.id)
+    && seen(p) >= want.min && p.age <= maxAge && !p.isYouth && !ctx.busy.has(p.id)
     && !p.contract.preContractClubId && !recentlyMoved(p, today)
     && p.contract.transferValue * 0.85 <= budget && aiForeignRoom(g, buyer, p));
   if (!cands.length) return false;
   // Qualitätsbedarf: Stärkere als das Ideal sind willkommen (wenn bezahlbar und er will).
   const fit = (o: number) => need.quality ? Math.max(0, want.ideal - o) * 2 + Math.max(0, o - want.ideal) * 0.5 : Math.abs(o - want.ideal) * 2;
-  const score = (p: Player) => -fit(p.overall) - p.contract.transferValue / Math.max(1, budget) * 8
+  const score = (p: Player) => -fit(seen(p)) - p.contract.transferValue / Math.max(1, budget) * 8
     + (phil === 'jugend' ? (26 - p.age) * 0.8 : 0) + (p.transferListed ? 3 : 0) + rng() * 6;
   const ranked = cands.map((p) => ({ p, s: score(p) })).sort((x, y) => y.s - x.s).slice(0, 4);
   for (const { p } of ranked) {
@@ -322,7 +326,7 @@ function buyDomestic(ctx: RoundCtx, buyer: Club, a: SquadAssessment, need: Group
     const thin = sNeed.count <= sNeed.starters + 1;
     const floor = thin ? pos.asking : pos.walkaway;
     const urgency = 1 + clamp(need.score / 100, 0, 0.3);
-    const raw = p.contract.transferValue * (1 + rng() * 0.3) * urgency;
+    const raw = p.contract.transferValue * (1 + rng() * (0.2 + 0.35 * (1 - jd.t))) * urgency;
     const cap = capBase(year, 'germany');
     const maxPay = Math.min(budget, softCap(raw, cap) * frenzy(raw, cap, rng));
     if (maxPay < floor) continue;
@@ -379,14 +383,19 @@ function buyExternal(ctx: RoundCtx, club: Club, need: GroupNeed, want: { min: nu
   for (let i = 0; !lower && i < 6 && origin.nationality === 'GER'; i++) origin = pickOrigin(year, rng);
   if (!lower && origin.nationality === 'GER') origin = ORIGINS.aut ?? origin;
   const posList = GROUP_POS[need.group];
+  // Fehleinkauf (game/aiJudgement.ts): Je schwächer die Kaderplanung, desto öfter ist der Zugang schlechter als
+  // gedacht – bezahlt wird die erwartete Stärke (fester Zufall, keine Änderung der Zufallsfolge).
+  const jd = aiJudgeOf(g, club.id);
+  const flopKey = `flop|${club.id}|${today}|${need.group}`;
+  const flop = (judgeNoise(flopKey) + 1) / 2 < 0.4 * (1 - jd.t) ? Math.round(2 + (judgeNoise(flopKey + 'x') + 1) * 2) : 0;
   const p = createPlayer({
     id: `${club.id}_${lower ? 'uk' : 'imp'}${year}_${Math.floor(rng() * 1e9)}`, clubId: club.id, pos: posList[Math.floor(rng() * posList.length)],
-    age: lower ? 19 + Math.floor(rng() * 7) : 21 + Math.floor(rng() * 8), strength, year, date: today, rng, shirt: 0, origin,
+    age: lower ? 19 + Math.floor(rng() * 7) : 21 + Math.floor(rng() * 8), strength: strength - flop, year, date: today, rng, shirt: 0, origin,
   });
   refreshOverall(p);
   if (!aiForeignRoom(g, club, p)) return false; // Ausländerregel der Saison: dann Inland/unterklassig
   p.contract.transferValue = marketValueFor(p, year);
-  const fee = r5k(p.contract.transferValue * (lower ? 0.7 : 1));
+  const fee = r5k(p.contract.transferValue * (lower ? 0.7 : 1) * (1 + flop * 0.12));
   if (fee > club.finances.transferBudget) return false;
   const wage = Math.max(Math.max(5, Math.round(80 * clubWageLevel(club, year))), Math.round(marketWage(p, year) * Math.max(0.6 * clubWageLevel(club, year), wageRatioOf(g, club))));
   if (!aiCanPay(g, club, wage, year)) return false;

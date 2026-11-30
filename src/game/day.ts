@@ -3,6 +3,7 @@
 // Jugend, Entwicklung …). Ohne Oberfläche – die Shell reagiert über `ui`.
 // Rückgabe: true = Vorlauf darf weiterlaufen, false = anhalten (Aktion nötig).
 // =============================================================================
+import { bindAiJudgement } from './aiJudgement';
 import { migrateTacticsRefs } from './tacticsRefsMigration';
 import { bindMarketing, marketingMonthly } from './marketingGame';
 import { privateDaily } from './private/privateGame';
@@ -115,6 +116,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   bindGameIds(g); // IDs aus diesem Spielstand (engine/idSeq.ts)
   bindHonours(g); // Wirkungen der Vereinsauszeichnungen (nur bei neuem Spielstand neu)
   bindMarketing(g); // Werbewirkung des eigenen Vereins (game/marketingGame.ts)
+  bindAiJudgement(g); // Urteilsvermögen der KI-Vereine aus ihren Stäben (game/aiJudgement.ts)
   bindStaffFactor(g); // Stab → Spielstärke des eigenen Vereins (game/staffGame.ts)
   bindCoaching(g); // Niveau der Trainerteams → Entwicklung (game/coachingGame.ts)
   migrateTacticsRefs(g); // Abgänge aus Startelf/Bank/Kapitän/Standards entfernen – wie beim Laden (game/tacticsRefsMigration.ts)

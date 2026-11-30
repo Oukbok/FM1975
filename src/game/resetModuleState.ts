@@ -16,6 +16,8 @@
 // IDs: laufende Nummer im Spielstand (`Game.ids`, engine/idSeq.ts), gebunden von
 // `bindGameIds` (newGame, Laden, jeder processDay, Saisonwechsel).
 // =============================================================================
+import { resetAiJudgement } from './aiJudgement';
+import { resetLineupJudge } from '../engine/aiJudgeFx';
 import type { Game } from './state';
 import { setHomeNationKey } from '../data/origins';
 import { clearNationSync } from './nationSync';
@@ -83,7 +85,8 @@ export function resetModuleState(): void {
   resetLegacy();               // Strahlkraft-Faktoren (engine/clubLegacy.ts)
   resetReachMedian();          // Reichweiten-Bezug des Sponsorings
   resetBrandRatioMedian();     // Marken-Bezug der Vermarktung
-  resetHonourEffects();        // Auszeichnungen/Werbung/Stab-Faktor
+  resetHonourEffects();
+  resetAiJudgement(); resetLineupJudge(); // Urteilsvermögen der KI (game/aiJudgement.ts, engine/aiJudgeFx.ts)        // Auszeichnungen/Werbung/Stab-Faktor
   setHarmonyLand();            // Harmonie: Landessprache (bindHarmony setzt sie wieder)
   resetClubHonoursState();     // gebundener Spielstand, Spielbeginn
   resetLocalClubs();           // Stadt der Ortsvereine (Jugend)

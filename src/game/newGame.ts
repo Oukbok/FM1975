@@ -42,7 +42,7 @@ import { initWorld } from '../engine/world';
 import { updateWorldDepths } from '../engine/worldDeep';
 import { startLeagueRep } from './leagueRepGame';
 import { startingStaff } from './trainerTeam';
-import { allocateTv, commercialAnnualFor, isLeagueClub, refreshMarketValues } from '../engine/clubEconomy';
+import { allocateTv, commercialAnnualFor, isLeagueClub, refreshMarketValues, seedStartBrand } from '../engine/clubEconomy';
 import { addCupCalendarEvents, buildEuroCupsForSeason, cupDateSet, euroDrawMessage, leagueDateSet } from './competitions';
 import { euroFrameDates } from './euroSetup';
 import { harmonizeSeason } from './fixtureWatch';
@@ -319,6 +319,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   }
   // Erste Scout-Einschätzung: eigener Kader genauer als fremde Spieler.
   for (const p of Object.values(g0.players)) if (!p.isYouth) updateScoutEstimate(p, p.clubId === g0.managedClubId ? 0.4 : 0.2, p.clubId === g0.managedClubId);
+  for (const c of Object.values(g0.clubs)) if (isLeagueClub(c)) seedStartBrand(c, year); // Weltmarken beim späten Start (engine/clubBrand.ts)
   bindReachRef(g0); // Reichweiten-Bezug des Sponsorings
   bindLegacy(g0); // Strahlkraft aus der Historie vor dem Start (zählt anteilig, engine/clubLegacy.ts)
   // Finanzen 2.0: zentrale TV-Verteilung der ersten Saison (Ruf als Leistungsmaß).
