@@ -84,6 +84,8 @@ export interface Game {
   /** Förderspieler (max. 3) mit besonderer Aufmerksamkeit im Training. */
   foerderSpieler?: string[];
   /** Eigene Jugendspieler, die mit den Profis mittrainieren (game/youthProTraining.ts): ID → Beginn, Ende (fehlt = dauerhaft). */
+  /** Gesendete Hinweise zu Jugendspielern ohne Folgevertrag (game/youthFollowUp.ts): Schlüssel „2025-S“/„2025-R“. */
+  youthNotes?: string[];
   youthProTraining?: Record<string, import('./youthProTraining').ProTrainingEntry>;
   /** Stand der Entwicklungspunkte beim letzten Monatsbericht (Spieler-ID → Punkte). */
   devReportSnapshot?: Record<string, number>;

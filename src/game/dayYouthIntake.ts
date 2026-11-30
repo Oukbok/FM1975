@@ -14,6 +14,7 @@ import { youthInvestSeasonStart } from './youthInvest';
 import { fillYouthTeams, youthChangeMessage, youthTeamsSeasonChange } from './youthTeams';
 import { seasonLeagueBalance } from './leagueBalance';
 import { promoteEarlyTalents } from './talentGame';
+import { followUpSeasonEnd } from './youthFollowUp';
 
 /** JÄHRLICHER NACHWUCHS-JAHRGANG: zum 1. Juli neue Talente in allen Akademien. */
 export function youthIntakeDaily(g: Game, today: string): void {
@@ -29,6 +30,8 @@ export function youthIntakeDaily(g: Game, today: string): void {
     youthInvestSeasonStart(g, today);
     // Frühstarter: profireife 16–19-Jährige rücken zu den Profis auf (game/talentGame.ts).
     promoteEarlyTalents(g, today);
+    // Letzter A-Jugend-Jahrgang des eigenen Vereins: Folgeverträge/Vorverträge (game/youthFollowUp.ts).
+    followUpSeasonEnd(g, today);
     for (const club of Object.values(g.clubs)) {
       if ((club.infrastructure.lastYouthIntakeYear ?? 0) >= yearNow) continue;
       club.infrastructure.lastYouthIntakeYear = yearNow;
@@ -50,7 +53,8 @@ export function youthIntakeDaily(g: Game, today: string): void {
       }
       // 2) Jahrgangsabschluss: A-Jugend (nun ≥20) verlässt die Akademie –
       //    die Besten werden hochgezogen, der Rest verlässt den Verein.
-      const grad = graduateYouth(club, g.players, g.youthPlayers, isMine, undefined, yearNow);
+      // Eigener Verein: ohne Folgevertrag kein automatisches Hochziehen (Wunsch Pascal; Sims mit simAutoManage wie bisher).
+      const grad = graduateYouth(club, g.players, g.youthPlayers, isMine, undefined, yearNow, !(isMine && !(g as any).simAutoManage));
       for (const rp of grad.released) if (legendIds(g).has(rp.id)) keepInWorld(g, rp, club, true); // Starspieler ohne Vertrag spielen unterklassig weiter (game/abroadMove.ts)
       // 3) Neuer jüngster Jahrgang (G-Jugend/Bambini, 7 Jahre) rückt nach.
       const cohort = academyIntake(club, today, `${yearNow}`);
@@ -94,7 +98,7 @@ export function youthIntakeDaily(g: Game, today: string): void {
             subject: 'Jahrgangsabschluss der A-Jugend',
             shortText: `${grad.promoted.length} hochgezogen, ${grad.released.length} abgegeben.`,
             bodyText: `Die A-Jugend hat den Jahrgang abgeschlossen. `
-              + `Die vielversprechendsten Talente wurden in den Profikader übernommen, die übrigen verlassen den Verein.\n\n`
+              + ((g as any).simAutoManage ? `Die vielversprechendsten Talente wurden in den Profikader übernommen, die übrigen verlassen den Verein.\n\n` : `Wer keinen Folgevertrag hatte, verlässt den Verein.\n\n`)
               + lines.join('\n'),
           }));
         }

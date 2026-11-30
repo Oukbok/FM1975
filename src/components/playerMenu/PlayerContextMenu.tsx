@@ -6,6 +6,7 @@
 // Verhandlung, Verein, Scouting, Beobachten (game/watchlist.ts). Das Browser-Menü wird dort unterdrückt, sonst nicht.
 // Provider in GameShell (innerhalb des ClubProfileProvider).
 // =============================================================================
+import { isLastYearYouth } from '../../game/youthFollowUp';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PlayerProfileCtx, type PlayerProfileApi } from './PlayerLink';
 import { nextProfileZ } from '../../ui/stackZ';
@@ -167,6 +168,12 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
         run: () => { const e = toggleLoanListed(g, p.id); onChange(); if (e) setNote(e); else close(); },
       });
       if (onGoto) items.push({ label: 'Zur Aufstellung', icon: 'lineup', run: () => { onGoto('lineup'); close(); } });
+    }
+    if (mine && isLastYearYouth(g, p)) {
+      // Letzter A-Jugend-Jahrgang: Folgevertrag am Verhandlungstisch (game/youthFollowUp.ts).
+      items.push(p.followUp
+        ? { label: 'Profivertrag ab 1. Juli unterschrieben', icon: 'contracts', sep: true, run: show('contract') }
+        : { label: 'Profivertrag anbieten', icon: 'contracts', sep: true, run: () => { openContractScreen({ kind: 'renew', pid: p.id }); close(); } });
     }
     if (mine && p.isYouth) {
       // Jugendspieler zeitweise zu den Profis (game/youthCall.ts, Wunsch Pascal).

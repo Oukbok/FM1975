@@ -669,6 +669,8 @@ export interface Player {
   youthPromoted?: string;
   /** Zeitweise bei den Profis („Verfügbar machen“, game/youthCall.ts); fehlt = nicht abgestellt. */
   youthCall?: import('../game/youthCall').YouthCall;
+  /** Folgevertrag (Profivertrag ab 1. Juli) eines Jugendspielers im letzten A-Jugend-Jahr (game/youthFollowUp.ts); fehlt = keiner. */
+  followUp?: { wage: number; date: string };
   /**
    * Scouting-Einschätzung des Potenzials als Sterne-RANGE (Minimum).
    * Solange der Spieler jung/unerfahren ist, liefert das Scouting nur einen

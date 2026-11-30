@@ -10,6 +10,7 @@ import { youthAgeClass, YOUTH_AGE_CLASS_ORDER } from '../src/types';
 import { migrateYouthInvest, monthlyYouthInvest, quoteUpgrade, startUpgrade, youthInvestOf, youthInvestSeasonStart, aiYouthInvest, setYouthBudget } from '../src/game/youthInvest';
 import { annualCostBase, cpuPromotionPolicy, initialInvest, nlzMissing, reserveMinutesFor, targetQuality } from '../src/engine/youthAcademy';
 import { leagueClubs } from '../src/game/season';
+import { runYouthFollowUpChecks } from './youth-followup-checks';
 
 let seed = 5;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -138,4 +139,5 @@ console.log(`Rekruten-Potenzial: 10% ${q(0.1)} · Median ${q(0.5)} · 90% ${q(0.
   youthInvestSeasonStart(h, '2001-07-01');
   if (h.youthRace!.entries !== race.entries) fail('Wettbewerb lief zweimal im selben Jahr');
 }
+runYouthFollowUpChecks();
 console.log('Jugend-Test bestanden.');

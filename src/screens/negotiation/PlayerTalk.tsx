@@ -6,6 +6,7 @@
 // Stempel – das Fenster schließt nicht von selbst.
 // Daten: game/contractView.ts.
 // =============================================================================
+import { ownTalkPlayer } from '../../game/youthFollowUp';
 import { useEffect, useMemo, useState } from 'react';
 import Icon from '../../components/Icon';
 import { utcDate } from '../../components/player/shared';
@@ -53,7 +54,7 @@ export function PlayerTalk({ g, req, onClose, onChange, steps }: { g: Game; req:
   const [notice, setNotice] = useState<{ text: string; bad: boolean } | null>(null);
   useEffect(() => { if (!offer && v?.start) setOffer(v.start); }, [v, offer]);
 
-  const p = v ? g.players[v.pid] : undefined;
+  const p = v ? ownTalkPlayer(g, v.pid) : undefined; // auch letzter A-Jugend-Jahrgang (Folgevertrag)
   const club = g.clubs[g.managedClubId];
   const year = Number(g.calendar.currentDate.slice(0, 4));
   const today = CalendarEngine.formatDate(g.calendar.currentDate);
@@ -116,15 +117,15 @@ export function PlayerTalk({ g, req, onClose, onChange, steps }: { g: Game; req:
     if (v.mode === 'renew') {
       const until = p.contract.talks?.blockedUntil;
       outcome = ok ? {
-        ok, stamp: 'Einig', date: today, title: `${p.fullName} verlängert`, parties: [g.manager?.name ?? 'Manager', p.fullName],
-        text: `Der neue Vertrag läuft bis ${utcDate(p.contract.expiryDate)}.`,
+        ok, stamp: p.isYouth ? 'Unterschrieben' : 'Einig', date: today, title: p.isYouth ? `${p.fullName} wird Profi` : `${p.fullName} verlängert`, parties: [g.manager?.name ?? 'Manager', p.fullName],
+        text: `Der ${p.isYouth ? 'Profivertrag' : 'neue Vertrag'} läuft bis ${utcDate(p.contract.expiryDate)}.`,
         terms: deal ? termLines(v.d, deal) : [], recap,
-        next: ['Der neue Vertrag gilt ab sofort.', ...(deal?.role ? [roleNext(deal.role, year)] : []), ...(deal?.promises.length ? ['Deine Zusagen werden am Saisonende geprüft – gebrochene kosten Glaubwürdigkeit.'] : []), ...(deal && (deal.signing || deal.agent) ? [`Handgeld und Provision (${fmtPriceAuto(deal.signing + deal.agent)}) sind gebucht.`] : [])],
+        next: [p.isYouth ? 'Der Profivertrag gilt ab 1. Juli – bis dahin spielt er in der A-Jugend.' : 'Der neue Vertrag gilt ab sofort.', ...(deal?.role ? [roleNext(deal.role, year)] : []), ...(deal?.promises.length ? ['Deine Zusagen werden am Saisonende geprüft – gebrochene kosten Glaubwürdigkeit.'] : []), ...(deal && (deal.signing || deal.agent) ? [`Handgeld und Provision (${fmtPriceAuto(deal.signing + deal.agent)}) sind gebucht.`] : [])],
       } : {
         ok, stamp: 'Gescheitert', date: today, title: `Keine Einigung mit ${p.lastName}`,
         text: v.endNote ?? `${p.lastName} hat die Gespräche abgebrochen.`,
         termsTitle: 'Seine letzte Forderung', terms: v.ask ? termLines(v.d, v.ask).slice(0, 8) : [], recap,
-        next: [until ? `${p.lastName} will erst ab ${utcDate(until)} wieder reden.` : 'Ein neuer Anlauf ist später möglich.', 'Der Abbruch hat seine Stimmung gedrückt.', `Sein Vertrag läuft weiter bis ${utcDate(p.contract.expiryDate)}.`],
+        next: [until ? `${p.lastName} will erst ab ${utcDate(until)} wieder reden.` : 'Ein neuer Anlauf ist später möglich.', 'Der Abbruch hat seine Stimmung gedrückt.', p.isYouth ? `Sein Jugendvertrag endet am ${utcDate(p.contract.expiryDate)} – ohne Folgevertrag verlässt er den Verein.` : `Sein Vertrag läuft weiter bis ${utcDate(p.contract.expiryDate)}.`],
       };
     } else {
       const done = talk?.phase === 'done';

@@ -372,6 +372,8 @@ export function graduateYouth(
   maxSquad = 26,
   /** Saisonjahr: Marktwert der Hochgezogenen gleich auf die Rekordkurve setzen. */
   year?: number,
+  /** false = niemand wird automatisch hochgezogen (eigener Verein: nur mit Folgevertrag, game/youthFollowUp.ts). */
+  autoPromote = true,
 ): GraduateResult {
   const result: GraduateResult = { promoted: [], released: [] };
 
@@ -398,6 +400,7 @@ export function graduateYouth(
     // notfalls wird der Kader kurz um zwei Plätze größer.
     const exceptional = p.overall >= 68 || p.potentialStars >= 4.5;
     if (exceptional) promote = true;
+    if (!autoPromote) promote = false;
     if (promote) {
       const res = promoteYouth(club, p.id, players, youthPlayers, exceptional ? maxSquad + 2 : maxSquad);
       if (res.ok) {

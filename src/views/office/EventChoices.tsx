@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { InboxMessage } from '../../types';
 import { Game } from '../../game/state';
 import { chooseEventOption } from '../../game/eventsGame';
+import { openContractScreen } from '../../screens/contract/contractOpen';
 
 /** Hat die Nachricht eine offene Entscheidung oder ein Ergebnis, das EventChoices zeigt? */
 export function hasEventChoices(msg: InboxMessage): boolean {
@@ -22,7 +23,11 @@ export function EventChoices({ g, msg, onDone, row = false }: { g: Game; msg: In
       <div className="dsec">Deine Entscheidung (bis {msg.eventRef.deadline.split('-').reverse().join('.')})</div>
       <div className="ev-list">
         {msg.choices.map((c) => (
-          <button key={c.id} type="button" className="ev-choice" onClick={() => { chooseEventOption(g, msg, c.id); tick((t) => t + 1); onDone?.(); }}>
+          <button key={c.id} type="button" className="ev-choice" onClick={() => {
+            // „renew:<Spieler>“ öffnet den Verhandlungstisch, ohne die Entscheidung abzuschließen (game/youthFollowUp.ts).
+            if (c.id.startsWith('renew:')) { openContractScreen({ kind: 'renew', pid: c.id.slice(6) }); return; }
+            chooseEventOption(g, msg, c.id); tick((t) => t + 1); onDone?.();
+          }}>
             <span className="ev-choice-l">{c.label}</span>
             {c.hint && <span className="ev-choice-h">{c.hint}</span>}
           </button>

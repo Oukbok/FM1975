@@ -23,6 +23,7 @@ import { calcAgeRank, rivalInterest, staffAccuracy } from './contractCtx';
 import { interestBoost, termsFromOffer, transferPlayerOffer } from './transferPlayerTalk';
 import { termsOfContract } from './contractClausesGame';
 import { agentLabel, NegResult, renewalState, submitRenewal } from './contractTalk';
+import { ownTalkPlayer } from './youthFollowUp';
 import { trustOf } from './promises';
 import { Game } from './state';
 import { KNOW } from './knowledge';
@@ -139,7 +140,7 @@ function position(d: NegDemand | null, ctx: NegCtx | null, ask: ContractTerms | 
 const r100 = (x: number) => Math.round(x / 100) * 100;
 
 export function renewView(g: Game, pid: string): NegView {
-  const p = g.players[pid];
+  const p = ownTalkPlayer(g, pid);
   const year = yearOf(g.calendar.currentDate);
   const s = renewalState(g, pid);
   const st = s.st;
@@ -149,7 +150,7 @@ export function renewView(g: Game, pid: string): NegView {
   return {
     mode: 'renew', pid, status, blocked: s.blocked ?? undefined, d: s.d, ctx: s.ctx, ask: st?.ask ?? null, start,
     patience: Math.max(0, st?.patience ?? 0), startPatience: st?.start ?? 100, round: st?.round ?? 0, maxRounds: MAX_ROUNDS,
-    log: st?.log ?? [], agent: agentLabel(year), context: 'Vertragsverlängerung', known: true,
+    log: st?.log ?? [], agent: agentLabel(year), context: p?.isYouth ? 'Profivertrag ab 1. Juli' : 'Vertragsverlängerung', known: true,
     ...position(s.d, s.ctx, st?.ask ?? null, st?.open0, st?.hist, st?.boost ?? 0, staffAccuracy(g), `${pid}|${st?.started ?? ''}`),
     deal: st?.deal ?? null, endNote: st?.endNote, levers: p ? [...renewLevers(g, p, s.ctx), ...(s.d ? [floorLever(s.d)] : [])] : [],
   };

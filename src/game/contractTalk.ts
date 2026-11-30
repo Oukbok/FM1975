@@ -35,6 +35,7 @@ import { ROLE_DEF, roleNeed } from '../engine/squadRoles';
 const year0 = (g: Game) => Number(g.season.slice(0, 4));
 import { applyContractExtras, termsSummary } from './contractClausesGame';
 import { rivalInterest, staffAccuracy } from './contractCtx';
+import { isLastYearYouth, normalizeYouthEnd, ownTalkPlayer, settleFollowUpMessages } from './youthFollowUp';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -135,7 +136,10 @@ function talksOf(g: Game, p: Player) {
 
 /** Grund, warum (gerade) nicht verhandelt werden kann – sonst null. */
 export function renewBlocker(g: Game, p: Player | undefined): string | null {
-  if (!p || p.clubId !== g.managedClubId || p.isYouth || !g.players[p.id]) return 'Nur Spieler deines Kaders.';
+  // Letzter A-Jugend-Jahrgang: Folgevertrag = Profivertrag ab 1. Juli (game/youthFollowUp.ts).
+  const last = isLastYearYouth(g, p);
+  if (last && p!.followUp) return `${p!.lastName} hat schon einen Profivertrag ab 1. Juli unterschrieben.`;
+  if (!p || p.clubId !== g.managedClubId || (!last && (p.isYouth || !g.players[p.id]))) return 'Nur Spieler deines Kaders (und Jugendspieler im letzten A-Jugend-Jahr).';
   if (p.loan) return 'Er ist nur ausgeliehen – verhandeln kannst du mit seinem Verein.';
   const { legacy } = renewCtx(g, p);
   return legacy.open ? null : legacy.blockedText ?? 'Er will gerade nicht verhandeln.';
@@ -143,9 +147,10 @@ export function renewBlocker(g: Game, p: Player | undefined): string | null {
 
 /** Gespräch öffnen bzw. fortsetzen (nach 30 Tagen ohne Runde beginnt es neu). */
 export function openRenewal(g: Game, pid: string): NegState | string {
-  const p = g.players[pid];
-  const block = renewBlocker(g, p);
+  const p = ownTalkPlayer(g, pid);
   const today = g.calendar.currentDate;
+  if (p && isLastYearYouth(g, p)) normalizeYouthEnd(g, p, today);
+  const block = renewBlocker(g, p);
   const talks = talksOf(g, p!);
   const prev = talks.neg as NegState | undefined;
   if (prev && (prev.status === 'open' || prev.status === 'agreed') && CalendarEngine.addDays(prev.last, 30) >= today) return prev;
@@ -183,10 +188,12 @@ export interface NegResult { ok: boolean; done: boolean; text: string; refused?:
 /** Prüft Vorstandsgrenzen (Gehaltsbudget hart, Einmalzahlungen gegen das Transferbudget). */
 export function budgetRefusal(g: Game, p: Player | null, t: ContractTerms): string | null {
   const club = g.clubs[g.managedClubId];
-  const wages = club.playerIds.reduce((s, id) => s + (g.players[id]?.contract.weeklyWage ?? 0), 0) - (p && p.clubId === club.id ? p.contract.weeklyWage : 0) + t.wage;
+  // Jugendspieler (Folgevertrag): sein Jugendgehalt zählt nicht zu den Profigehältern.
+  const inPros = !!p && p.clubId === club.id && !p.isYouth;
+  const wages = club.playerIds.reduce((s, id) => s + (g.players[id]?.contract.weeklyWage ?? 0), 0) - (inPros ? p!.contract.weeklyWage : 0) + t.wage;
   const budget = club.finances.wageBudget ?? 0;
   const wf = wageLimitFactor(g);
-  const old = p && p.clubId === club.id ? p.contract.weeklyWage : 0;
+  const old = inPros ? p!.contract.weeklyWage : 0;
   if (budget > 0 && t.wage > old && wages > budget * wf) {
     return `Der Vorstand gibt das nicht frei: Die Gehälter lägen bei ${Math.round((wages / budget) * 100)} % des Gehaltsbudgets (Grenze ${Math.round(wf * 100)} %).${wf < 1.15 ? ' Mehr Spielraum schaffst du unter Finanzen › Budget.' : ''}`;
   }
@@ -222,8 +229,8 @@ function yearsText(d: NegDemand): string {
 
 /** Eine Runde: Angebot abgeben. */
 export function submitRenewal(g: Game, pid: string, raw: ContractTerms, locks: ClauseKey[] = []): NegResult {
-  const p = g.players[pid];
   const st = openRenewal(g, pid);
+  const p = ownTalkPlayer(g, pid)!;
   if (typeof st === 'string') return { ok: false, done: true, text: st };
   if (st.status !== 'open') return { ok: false, done: true, text: 'Das Gespräch ist beendet.' };
   const today = g.calendar.currentDate;
@@ -298,6 +305,7 @@ function settleWageDemands(g: Game, p: Player, today: string): void {
 
 /** Vertrag schließen: Gehalt, Laufzeit, Bausteine, Einmalzahlungen, Zusagen, Kabine. */
 function applyRenewal(g: Game, p: Player, t: ContractTerms, today: string): string {
+  if (p.isYouth) return applyFollowUp(g, p, t, today);
   const club = g.clubs[g.managedClubId];
   p.contract.weeklyWage = Math.round(t.wage * 1e4) / 1e4;
   const endYear = Math.max(seasonEndYear(today) + t.years, Number(p.contract.expiryDate.slice(0, 4)) + 1);
@@ -331,9 +339,37 @@ function applyRenewal(g: Game, p: Player, t: ContractTerms, today: string): stri
   return `${p.fullName} unterschreibt bis 30.06.${endYear}.`;
 }
 
+/**
+ * Folgevertrag eines Jugendspielers im letzten A-Jugend-Jahr (game/youthFollowUp.ts): Profivertrag ab
+ * 1. Juli – Gehalt gilt erst dann (`Player.followUp`), Laufzeit ab der nächsten Saison, Einmalzahlungen sofort.
+ */
+function applyFollowUp(g: Game, p: Player, t: ContractTerms, today: string): string {
+  const club = g.clubs[g.managedClubId];
+  const wage = Math.round(t.wage * 1e4) / 1e4;
+  const endYear = seasonEndYear(today) + t.years;
+  p.contract.expiryDate = `${endYear}-06-30`;
+  p.followUp = { wage, date: today };
+  applyContractExtras(g, p, t, today, true);
+  p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) + 12, 0, 100);
+  const scale = economyScale(yearOf(today));
+  if (t.signing > 0) { book(club.finances, today, -Math.round(t.signing * scale), 'transfer_expense', `Handgeld ${p.fullName} (Profivertrag)`, true); club.finances.transferBudget -= t.signing; }
+  if (t.agent > 0) { book(club.finances, today, -Math.round(t.agent * scale), 'transfer_expense', `Beraterprovision ${p.fullName}`, true); club.finances.transferBudget -= t.agent; }
+  if (t.promises.length) p.promises = [...(p.promises ?? []), ...t.promises.map((type) => ({ type, madeOn: today, season: seasonLabel(Number(g.season.slice(0, 4)) + 1), result: undefined }))];
+  const st = p.contract.talks?.neg;
+  pushMessage(g.messages, makeMessage({
+    date: today, category: 'contract', from: 'Sportdirektor', relatedId: p.id,
+    subject: `${p.fullName} unterschreibt seinen ersten Profivertrag`,
+    shortText: `Ab 1. Juli im Profikader – ${fmtWage(wage)}, bis ${endYear}.`,
+    bodyText: `${p.fullName} hat einen Profivertrag ab dem 1. Juli unterschrieben (bis 30.06.${endYear}). Bis dahin spielt er weiter in der A-Jugend, danach kommt er in den Profikader.\n\nVereinbart: ${termsSummary(t)}.${t.role ? `\n\nRolle ab der neuen Saison: ${ROLE_DEF[t.role].label}.` : ''}`,
+  }));
+  settleFollowUpMessages(g, p, today);
+  p.contract.talks = st ? { season: `${seasonEndYear(today) - 1}`, attempts: 0, neg: { ...st, status: 'agreed' } } : undefined;
+  return `${p.fullName} unterschreibt einen Profivertrag ab 1. Juli bis 30.06.${endYear}.`;
+}
+
 /** Gesprächsstand für die Oberfläche (frisch gerechnet). */
 export function renewalState(g: Game, pid: string): { st: NegState | null; d: NegDemand | null; ctx: NegCtx | null; blocked: string | null } {
-  const p = g.players[pid];
+  const p = ownTalkPlayer(g, pid);
   if (!p) return { st: null, d: null, ctx: null, blocked: 'Spieler nicht gefunden.' };
   const st = openRenewal(g, pid);
   if (typeof st === 'string') {
@@ -346,7 +382,7 @@ export function renewalState(g: Game, pid: string): { st: NegState | null; d: Ne
 
 /** Wert eines Angebots relativ zur Schwelle – nur für Tests/Bilanz, nie im UI als Zahl. */
 export function offerRatio(g: Game, pid: string, t: ContractTerms): number {
-  const p = g.players[pid];
+  const p = ownTalkPlayer(g, pid)!;
   const { ctx } = renewCtx(g, p);
   const d = buildDemand(p, ctx);
   return packageValue(sanitizeTerms(t, d), d, ctx) / d.reservation;

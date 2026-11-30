@@ -50,6 +50,7 @@ import { seasonPromisesDaily, seasonPromisesFitness } from './seasonPromisesGame
 import { transferTalkDaily } from './transferTalks';
 import { scoutingDaily } from './scoutingGame';
 import { knowledgeOf } from './knowledge';
+import { youthFollowUpDaily } from './youthFollowUp';
 import { softwareMonthly } from './scoutSoftware';
 import { abroadDaily } from './scoutAbroad';
 import { youthScoutDaily } from './youthScouting';
@@ -248,6 +249,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   // JÄHRLICHER NACHWUCHS-JAHRGANG: zum 1. Juli neue Talente in allen Akademien.
   // -------------------------------------------------------------------------
   youthIntakeDaily(g, today); // game/dayYouthIntake.ts
+  youthFollowUpDaily(g, today); // Folgeverträge der A-Jugend (game/youthFollowUp.ts)
 
   youthCampsDaily(g, today); // Jugendcamps im Ausland: Bau, Betrieb, Talente am 1.7., KI-Talente (game/youthCamps.ts)
 
