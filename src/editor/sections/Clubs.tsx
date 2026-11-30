@@ -54,7 +54,7 @@ const SIM_COLS: Col[] = [
   { key: 'renamedYear', label: 'Umbenannt', type: 'number', optional: true, width: 90 },
 ];
 
-interface AnyClub { id: string; name: string; shortName?: string; short?: string; city: string; primary?: string; secondary?: string; colors?: { primary: string; secondary: string } }
+interface AnyClub { id: string; name: string; shortName?: string; short?: string; city: string; primary?: string; secondary?: string; colors?: { primary: string; secondary: string }; rename?: [number, string][] }
 type WEntry = NonNullable<Dataset['worldData']>[string];
 
 const WORLD_COLS: Col[] = [
@@ -99,12 +99,51 @@ export function mirrorStart(ds: Dataset): void {
       const col = colorsOf(c), col0 = s0 ? colorsOf(s0) : null;
       const pick = <V,>(mine: V, std0: V | undefined, world0: V | undefined, cur: V): V => (s0 && mine === std0 ? (world0 ?? cur) : mine);
       r.name = pick(c.name, s0?.name, w0?.name, r.name);
+      if (r.rename?.length && w0 && r.name !== w0.name) delete r.rename;
       if (c.shortName) r.short = pick(c.shortName, s0?.shortName, w0?.short, r.short);
       r.city = pick(c.city, s0?.city, w0?.city, r.city);
       const same = col0 && col.primary === col0.primary && col.secondary === col0.secondary;
       const nextCol = same && w0 ? w0.colors : col;
       if (r.colors.primary !== nextCol.primary || r.colors.secondary !== nextCol.secondary) r.colors = { ...nextCol };
     }
+  }
+}
+
+/**
+ * Weltdaten → Startvereine (Gegenstück zu `mirrorStart`): Ändert jemand einen deutschen bzw. DDR-Verein
+ * in den Weltdaten (Ligen je Saison, „Alle Vereine“), gilt der neue Name/Kürzel/Stadt/Farben auch für
+ * den Startverein mit derselben ID – sonst zeigen Startvereinsauswahl, Vorschlagslisten und Spielstart
+ * 1975 weiter den alten Namen, und `mirrorStart` würde die Änderung beim nächsten Mal zurückdrehen.
+ */
+export function mirrorWorld(ds: Dataset, cc: string): void {
+  const std = (stdCache ??= builtinDataset());
+  const w = ds.worldData?.[cc];
+  if (!w) return;
+  const start = new Map(([...ds.clubs.tier1, ...ds.clubs.secondNord, ...ds.clubs.secondSued, ...ds.clubs.ddrOberliga, ...ds.clubs.ddrLiga] as unknown as AnyClub[]).map((c) => [c.id, c]));
+  const stdW = new Map((std.worldData?.[cc]?.clubs ?? []).map((c) => [c.id, c]));
+  for (const r of w.clubs) {
+    const c = start.get(r.id), w0 = stdW.get(r.id);
+    if (!c) continue;
+    if (r.name !== (w0?.name ?? c.name)) c.name = r.name;
+    if (r.short && r.short !== (w0?.short ?? r.short)) { if (c.short != null) c.short = r.short; else c.shortName = r.short; }
+    if (r.city !== (w0?.city ?? c.city)) c.city = r.city;
+    if (w0 && (r.colors.primary !== w0.colors.primary || r.colors.secondary !== w0.colors.secondary)) {
+      if (c.colors) c.colors = { ...r.colors }; else { c.primary = r.colors.primary; c.secondary = r.colors.secondary; }
+    }
+  }
+}
+
+/**
+ * Umbenennungen der Weltdaten (`rename`: ab Jahr X anderer Name) gelten nur für den eingebauten Namen:
+ * Wer den Namen im Editor ändert, will ihn in allen Jahren sehen (Wunsch Pascal) – sonst erschiene
+ * ab dem Umbenennungsjahr wieder der alte Name.
+ */
+export function dropStaleRenames(ds: Dataset, cc: string): void {
+  const std = (stdCache ??= builtinDataset());
+  const stdW = new Map((std.worldData?.[cc]?.clubs ?? []).map((c) => [c.id, c]));
+  for (const r of ds.worldData?.[cc]?.clubs ?? []) {
+    const w0 = stdW.get(r.id);
+    if (r.rename?.length && w0 && r.name !== w0.name) delete r.rename;
   }
 }
 
@@ -211,7 +250,8 @@ export function ClubsSection({ ds, onChange }: { ds: Dataset; onChange: () => vo
         if (r.t2b) r.t2b = r.t2b.filter((x) => x !== c.id);
       }
     };
-    body = <TableEditor key={`${lg}-${yr}`} rows={rows} cols={WORLD_COLS} onChange={onChange} onAdd={addClub} onDelete={delClub}
+    const worldChange = () => { dropStaleRenames(ds, cc); if (cc === 'ger' || cc === 'gdr') mirrorWorld(ds, cc); onChange(); };
+    body = <TableEditor key={`${lg}-${yr}`} rows={rows} cols={WORLD_COLS} onChange={worldChange} onAdd={addClub} onDelete={delClub}
       canMove={false} selected={sel} onSelect={setSel} />;
   } else {
     info = 'Für dieses Land gibt es im Datensatz noch keine Weltdaten. Lege es unter „Ligen je Saison“ an.';

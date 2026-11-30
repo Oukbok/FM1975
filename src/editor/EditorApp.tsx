@@ -24,7 +24,8 @@ import { EditHistory } from './history';
 import { locate, NavContext, Sec, SECTIONS, secOfArea, Target } from './nav';
 import { CLUB_IDS_LIST } from './TableEditor';
 
-/** Vorschlagsliste aller Vereins-IDs (Felder mit `ref: 'club'`, Ligalisten). */
+/** Vorschlagsliste aller Vereins-IDs (Felder mit `ref: 'club'`, Ligalisten); Kennung mit Namen – ein
+ *  umbenannter Verein erscheint sofort mit neuem Namen (Wunsch Pascal). */
 const ClubIdList = memo(function ClubIdList({ sig, ids }: { sig: string; ids: [string, string][] }) {
   void sig;
   return <datalist id={CLUB_IDS_LIST}>{ids.map(([id, nm]) => <option key={id} value={id}>{nm}</option>)}</datalist>;
@@ -214,7 +215,7 @@ export default function EditorApp() {
 
   return (
     <div className="ed-app">
-      <ClubIdList sig={`${ids.length}:${ids.map((x) => x[0]).join(',').length}:${gen}`} ids={ids} />
+      <ClubIdList sig={`${gen}:${ids.map((x) => `${x[0]}=${x[1]}`).join('|')}`} ids={ids} />
       <header className="ed-top">
         <div className="ed-brand"><span className="ed-logo">1975</span><span>Datensatz-Editor</span></div>
         <div className="ed-ds-name" title={ds.meta.description}>{ds.meta.name} <span className="ed-hint">{ds.meta.id}</span></div>

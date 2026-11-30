@@ -10,7 +10,8 @@ import { defPotential } from '../src/game/legendFactory';
 import { builtinDataset } from '../src/data/dataset/builtin';
 import { exportStars, importStars, starClubIds, starClubOptions } from '../src/editor/starIo';
 import { flightDay, starFlightDaily } from '../src/game/starFlight';
-import { worldYouthClub } from '../src/game/worldYouth';
+import { worldYouthClub, worldYouthEntry } from '../src/game/worldYouth';
+import { genCount } from '../src/game/starGen';
 import { legendsDaily } from '../src/game/legendsGame';
 import { WP_FIELD as W } from '../src/game/worldPool';
 import type { Game } from '../src/game/state';
@@ -33,7 +34,7 @@ for (const st of STAR_STEPS) {
 }
 {
   const c = BUILTIN_LEGENDS.filter(isCentury).map((d) => defPotential(d));
-  if (c.some((p) => p < 93 || p > 97)) fail(`Jahrhunderttalente außerhalb 93–97: ${c.join(',')}`);
+  if (c.some((p) => p < 96 || p > 99)) fail(`Jahrhunderttalente außerhalb 96–99: ${c.join(',')}`);
   const hist = new Map<number, number>();
   for (const d of BUILTIN_LEGENDS) hist.set(d.stars!, (hist.get(d.stars!) ?? 0) + 1);
   ok(`Sterne → Potenzial in der Spanne; Liste: ${[...hist].sort((a, b) => a[0] - b[0]).map(([s, n]) => `${s}★ ${n}`).join(', ')}; Jahrhunderttalente ${c.join('/')}`);
@@ -108,6 +109,40 @@ for (const st of STAR_STEPS) {
   if (ddr <= east) fail(`DDR-Fluchten (${ddr}) nicht häufiger als übrige (${east})`);
   if (ddr + east < 8 || ddr + east > 54) fail(`Fluchten in 4 × 15 Jahren: ${ddr + east}`);
   ok(`Flucht 1975–1989 (4 Spielstände): DDR ${ddr}, übriger Ostblock ${east}, davon DDR-Starspieler gesperrt ${star}`);
+}
+
+// --- 5) Keine Grenze für eigene Stars (Wunsch Pascal: 1000 Fünf-Sterne-Spieler je Jahrgang erscheinen alle) ---
+{
+  const N = Number(process.env.MANY ?? 200);
+  const pos = ['TW', 'IV', 'LV', 'RV', 'DM', 'ZM', 'OM', 'RA', 'LA', 'MS'] as const;
+  const many: LegendDef[] = [...Array(N).keys()].map((i) => S(`viele-${i}`, 'Viel', `Stern${i}`, `1961-0${1 + (i % 9)}-1${i % 10}`, i % 3 ? 'GER' : 'ENG', pos[i % pos.length], '', 'R', 'antreiber', 5, 180));
+  LEGENDS.push(...many);
+  const t0 = Date.now();
+  const g = createNewGame(opts());
+  const tInit = Date.now() - t0;
+  if (genCount(g.youthSalt ?? '|', 1976) !== 0) fail(`zufällige Stars trotz ${N} eigener im Jahrgang: ${genCount(g.youthSalt ?? '|', 1976)}`);
+  const t1 = Date.now();
+  g.calendar.currentDate = '1976-07-01';
+  legendsDaily(g, '1976-07-01');
+  const tDay = Date.now() - t1;
+  let seen = 0, low = 0;
+  for (const d of many) {
+    const id = g.legends2!.done[d.id];
+    if (!id || id === '-' || id === '~') continue;
+    seen++;
+    const pot = g.youthPlayers[id]?.development.potentialAbility ?? worldYouthEntry(g, id)?.pot ?? 0;
+    if (pot < 96) low++;
+  }
+  // Zweiter Jahreslauf: alle bleiben auffindbar, Laufzeit bleibt klein.
+  const t2 = Date.now();
+  g.calendar.currentDate = '1977-07-01';
+  legendsDaily(g, '1977-07-01');
+  const tDay2 = Date.now() - t2;
+  LEGENDS.splice(LEGENDS.length - N, N);
+  if (seen !== N) fail(`${N} Fünf-Sterne-Stars eines Jahrgangs: nur ${seen} erschienen`);
+  if (low) fail(`${low} der ${N} Fünf-Sterne-Stars mit Potenzial unter 96`);
+  if (tDay > 15000 || tDay2 > 15000) fail(`Jahreslauf mit ${N} Stars zu langsam (${tDay} / ${tDay2} ms)`);
+  ok(`${N} eigene Fünf-Sterne-Stars im Jahrgang 1961: alle erschienen (Potenzial ≥ 96), keine zufälligen dazu; Spielstart ${tInit} ms, 1.7.1976 ${tDay} ms, 1.7.1977 ${tDay2} ms`);
 }
 
 if (fails) { console.error(`${fails} Fehler`); process.exit(1); }

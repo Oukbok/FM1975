@@ -8,13 +8,13 @@
 // fest aus Spielstand-Salz + Jahrgang + Nummer entsteht (`genDef`) – nichts davon
 // muss gespeichert werden, bis er erscheint. Land nach Fußballstärke und Epoche
 // (data/starRules.ts `STAR_NATIONS`), Positionen ausgewogen, Name passend zur
-// Herkunft (data/ethnicity.ts). Potenzial auf der Spielskala (`gamePot`): Überraschungen
-// 84–90 (selten über 88), Lückenfüller wie die Liste (82–94), Jahrhunderttalente 95–96.
+// Herkunft (data/ethnicity.ts). Potenzial auf der Spielskala (`gamePot`, Sterne `STAR_POT`): Überraschungen
+// 85–92 (meist 4 Sterne), Lückenfüller wie die Liste (2,5–4,5 Sterne), Jahrhunderttalente 96–99.
 // Kennungen: `g<Jahr>_<n>` (Starspieler), `c<Jahr>_<n>` (Jahrhunderttalent),
 // Jahr = Jahrgang mit 15 (Spawn-Jahr).
 // =============================================================================
 import type { Position } from '../types';
-import { LEGENDS, isCentury, starPotRange, starsOf, type LegendDef, type LegendType } from '../data/legends';
+import { LEGENDS, gameToDataPot, isCentury, starPotRange, starsOf, type LegendDef, type LegendType } from '../data/legends';
 import { ORIGINS } from '../data/origins';
 import { nameAndFace } from '../data/ethnicity';
 import { STAR_EXTRA, STAR_NATIONS, STAR_POSITIONS, STARS_TARGET, starNationWeight } from '../data/starRules';
@@ -40,6 +40,8 @@ const POS2: Partial<Record<Position, Position[]>> = { IV: ['DM'], RV: ['RM'], LV
 const CENTURY_POS: [Position, number][] = [['TW', 0.3], ['IV', 0.8], ['LIB', 0.3], ['DM', 0.6], ['ZM', 1.2], ['OM', 2], ['RA', 1.2], ['LA', 1.2], ['HS', 1], ['MS', 2]];
 
 const tri = (r: () => number) => r() + r() - 1;
+/** Jahrhunderttalent: 96 (60 %), 97 (25 %), 98 (10 %), 99 (5 %). */
+const centuryPot = (v: number) => 96 + (v < 0.4 ? 1 : 0) + (v < 0.15 ? 1 : 0) + (v < 0.05 ? 1 : 0);
 const roll = (r: () => number, lo: number, hi: number) => Math.round(lo + r() * (hi - lo));
 
 /** Sterne der Jahrgangslisten (list5–10): 2,5 ★ 8 %, 3 ★ 30 %, 3,5 ★ 30 %, 4 ★ 25 %, 4,5 ★ 7 % → Potenzial in der Spanne. */
@@ -69,17 +71,18 @@ export function genDef(salt: string, year: number, n: number, century = false): 
   const birth = `${born}-${String(1 + Math.floor(r() * 12)).padStart(2, '0')}-${String(1 + Math.floor(r() * 28)).padStart(2, '0')}`;
   const origin = ORIGINS[COUNTRY_ORIGIN[country] ?? ''] ?? ORIGINS.ger;
   const nf = nameAndFace(origin, seededRng(`${id}|${salt}|name`), born, `${id}${salt}`);
-  // Potenzial (Spielskala): Starspieler 84 + Ausreißer-Schwanz (Mittel 2) bis 90, Jahrhunderttalent 95–96.
-  // Überraschungen (die ersten `extraCount`): 84 + Ausreißer-Schwanz bis 90. Lückenfüller (statt fehlender Listen-
-  // einträge, nach den realen Jahrgängen alle): Sterne verteilt wie die Liste (gleicher Wurf, nur andere Abbildung).
+  // Potenzial (Spielskala, Sterne `STAR_POT`): Überraschungen (die ersten `extraCount`) 85 + Ausreißer-
+  // Schwanz bis 92 (meist 4 Sterne, selten 4,5); Lückenfüller (statt fehlender Listeneinträge, nach den
+  // realen Jahrgängen alle): Sterne verteilt wie die Liste; Jahrhunderttalente 96–99 (meist 96–97).
+  // Gleiche Zahl an Würfen wie bisher – Namen, Länder und Werte bleiben je Salz gleich.
   const u = century ? 0 : r();
-  const pot = century ? 95 + (r() < 0.4 ? 1 : 0) : n >= extraCount(salt, year) ? listLikePot(u) : Math.round(clamp(84 - Math.log(Math.max(1e-6, 1 - u)) * 2, 84, 90));
+  const pot = century ? centuryPot(r()) : n >= extraCount(salt, year) ? listLikePot(u) : Math.round(clamp(85 - Math.log(Math.max(1e-6, 1 - u)) * 2, 85, 92));
   const types = TYPES[pos] ?? ['antreiber'];
   const foot = pos === 'LV' || pos === 'LA' || pos === 'LM' ? (r() < 0.8 ? 'left' : 'right') : r() < 0.2 ? 'left' : r() < 0.06 ? 'both' : 'right';
   const d: LegendDef = {
     id, firstName: nf.firstName, lastName: nf.lastName, birth, country, face: nf.face, pos, foot, type: types[Math.floor(r() * types.length)],
     // Datensatz-Skala nur zur Einordnung (Editor/Bericht); gerechnet wird mit `gamePot`.
-    potential: pot <= 88 ? pot : Math.round(88 + (pot - 88) / 0.6), gamePot: pot,
+    potential: gameToDataPot(Math.min(pot, 95)), gamePot: pot,
     height: pos === 'TW' ? roll(r, 184, 197) : pos === 'IV' ? roll(r, 180, 194) : roll(r, 168, 190),
     maturity: clamp(0.25 + tri(r) * 0.6, -1, 1), longevity: clamp(tri(r) * 0.8, -1, 1),
     hidden: { consistency: roll(r, 62, 92), nerves: roll(r, 62, 94), injury: roll(r, 10, 55), tempo: roll(r, 60, 92), professionalism: roll(r, 55, 95), ambition: roll(r, 62, 96), adaptability: roll(r, 50, 90) },
@@ -105,11 +108,14 @@ export function listPerBirthYear(year: number): number {
 
 /**
  * Zahl zufälliger Starspieler des Spawn-Jahrgangs (Wunsch Pascal 11/2026: Stars kommen vor allem
- * aus der Liste realer Vorbilder): wenige Überraschungen (`STAR_EXTRA`) plus die Lücke bis
- * `STARS_TARGET` Einträge des Geburtsjahrgangs – nach den realen Jahrgängen also der ganze Jahrgang.
+ * aus der Liste realer Vorbilder): zusammen mit der Liste `STARS_TARGET` + `STAR_EXTRA` je
+ * Geburtsjahrgang. Fehlen Einträge, füllen zufällige die Lücke (nach den realen Jahrgängen der
+ * ganze Jahrgang); stehen mehr als `STARS_TARGET` in der Liste (z. B. eigene Stars im Editor),
+ * entstehen entsprechend weniger Überraschungen, ab `STARS_TARGET` + `STAR_EXTRA` keine mehr.
+ * Einträge der Liste selbst sind nie begrenzt (Wunsch Pascal 30.11.2026).
  */
 export function genCount(salt: string, year: number): number {
-  return extraCount(salt, year) + Math.max(0, STARS_TARGET - listPerBirthYear(year - 15));
+  return Math.max(0, STARS_TARGET + extraCount(salt, year) - listPerBirthYear(year - 15));
 }
 
 /** Zahl der Überraschungen (`STAR_EXTRA`) des Spawn-Jahrgangs, fest je Salz. */

@@ -79,7 +79,7 @@ export interface LegendDef {
   pos2?: Position[];
   foot: 'right' | 'left' | 'both';
   type: LegendType;
-  /** Höchstpotenzial (Datensatz-Skala, 50–99); liegt innerhalb der Spanne der Sterne (`STAR_POT`). */
+  /** Höchstpotenzial (Datensatz-Skala, 50–99); liegt in der Bezugsspanne der Sterne (`STAR_REF`), Spielwert `legendGamePot`. */
   potential: number;
   /**
    * Sternebewertung des Starspielers (Wunsch Pascal 11/2026): 1–5 in halben Schritten, legt das
@@ -141,48 +141,73 @@ export function L(
 export const isCentury = (d: LegendDef): boolean => d.century ?? (d.stars != null ? d.stars >= 5 : d.potential >= 98);
 
 /**
- * Sterne → Potenzial-Spanne auf der Spielskala (Wunsch Pascal: Sterne legen das Potenzial zum
- * Karrierestart fest; Jahrhunderttalente 5 Sterne, Spitze um 95). Werte der Spielskala wie
- * engine/talent.ts `legendPotential` (normale Talente höchstens ~85, Weltklasse 88–92).
+ * Sterne → Potenzial-Spanne auf der Spielskala (Wunsch Pascal 30.11.2026: 5 Sterne = Jahrhunderttalent
+ * 96–100, 4,5 Sterne 90–95, 4 Sterne 85–89, darunter in Zweierschritten). Die Spielskala endet bei 99
+ * (Attribute, `truePotential`, Weltjugend-Speicher) – 5 Sterne ergeben deshalb 96–99.
  */
 export const STAR_POT: Record<string, [number, number]> = {
-  '1': [75, 77], '1.5': [78, 79], '2': [80, 81], '2.5': [82, 83], '3': [84, 85], '3.5': [86, 87], '4': [88, 90], '4.5': [91, 94], '5': [93, 97],
+  '1': [72, 74], '1.5': [75, 76], '2': [77, 78], '2.5': [79, 80], '3': [81, 82], '3.5': [83, 84], '4': [85, 89], '4.5': [90, 95], '5': [96, 99],
+};
+/**
+ * Bezugsspanne des Felds `potential` je Sterne (alte Spielskala bis 29.11.2026, `dataToGamePot`):
+ * Liste, Editor-Datensätze und Dateien behalten ihre Zahlen; `legendGamePot` legt die Lage eines
+ * Eintrags in dieser Spanne verhältnisgleich in die neue Spanne `STAR_POT` (Reihenfolge bleibt).
+ */
+export const STAR_REF: Record<string, [number, number]> = {
+  '1': [75, 77], '1.5': [78, 79], '2': [80, 81], '2.5': [82, 83], '3': [84, 85], '3.5': [86, 87], '4': [88, 90], '4.5': [91, 94], '5': [93, 96],
 };
 export const STAR_STEPS = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
 /** Sterne auf halbe Schritte 1–5 runden. */
 export const clampLegendStars = (s: number): number => Math.max(1, Math.min(5, Math.round((Number.isFinite(s) ? s : 3) * 2) / 2));
 /** Spanne der Spielskala zu einer Sternezahl. */
 export const starPotRange = (s: number): [number, number] => STAR_POT[String(clampLegendStars(s))];
-/** Datensatz-Skala → Spielskala (wie engine/talent.ts `legendPotential`). */
+/** Bezugsspanne des Felds `potential` (alte Spielskala) zu einer Sternezahl. */
+export const starRefRange = (s: number): [number, number] => STAR_REF[String(clampLegendStars(s))];
+/** Datensatz-Skala → alte Spielskala (wie engine/talent.ts `legendPotential`). */
 export const dataToGamePot = (p: number): number => (p <= 88 ? p : Math.round(88 + (p - 88) * 0.6));
-/** Spielskala → Datensatz-Skala (Umkehrung, gerundet). */
+/** Alte Spielskala → Datensatz-Skala (Umkehrung, gerundet). */
 export const gameToDataPot = (p: number): number => (p <= 88 ? p : Math.min(99, Math.round(88 + (p - 88) / 0.6)));
+/** Höchster Wert der Spielskala. */
+export const GAME_POT_MAX = 99;
 
-/** Sterne eines Eintrags: eigenes Feld oder aus dem Potenzial abgeleitet. */
+/** Sterne zu einem Potenzial der (neuen) Spielskala; ohne Jahrhunderttalent höchstens 4,5. */
+export function starsForGamePot(g: number, century = false): number {
+  if (century) return 5;
+  for (let i = STAR_STEPS.length - 2; i >= 0; i--) if (g >= STAR_POT[String(STAR_STEPS[i])][0]) return STAR_STEPS[i];
+  return 1;
+}
+
+/** Sterne eines Eintrags: eigenes Feld oder abgeleitet (zufällige: neue Spielskala, Liste: Feld `potential`). */
 export function starsOf(d: LegendDef): number {
   if (d.stars != null) return clampLegendStars(d.stars);
-  if (d.century ?? (d.gamePot == null && d.potential >= 98)) return 5;
-  const g = d.gamePot ?? dataToGamePot(d.potential);
+  if (d.gamePot != null) return starsForGamePot(d.gamePot, !!d.century);
+  if (d.century ?? d.potential >= 98) return 5;
+  const g = dataToGamePot(d.potential);
   return g >= 91 ? 4.5 : g >= 88 ? 4 : g >= 86 ? 3.5 : g >= 84 ? 3 : g >= 82 ? 2.5 : g >= 80 ? 2 : g >= 78 ? 1.5 : 1;
 }
 
 /**
- * Potenzial auf der Spielskala: aus dem Feld `potential` (Jahrhunderttalente +1), begrenzt auf
- * die Spanne der Sterne. So bleiben die abgestimmten Werte der Liste erhalten, und eine geänderte
- * Sternezahl im Editor wirkt sofort.
+ * Potenzial auf der Spielskala (Wunsch Pascal: die Sterne legen es fest). Zufällige Starspieler
+ * tragen es direkt (`gamePot`, in die Spanne begrenzt). Einträge der Liste/des Editors: Lage des
+ * Felds `potential` (alte Skala, Jahrhunderttalente +1) in der Bezugsspanne `STAR_REF` →
+ * gleiche Lage in `STAR_POT`. So bleiben die abgestimmten Abstufungen der Liste erhalten, und eine
+ * geänderte Sternezahl im Editor wirkt sofort.
  */
 export function legendGamePot(d: LegendDef): number {
-  const raw = d.gamePot ?? dataToGamePot(d.potential) + (isCentury(d) ? 1 : 0);
-  if (d.stars == null) return raw;
-  const [lo, hi] = starPotRange(d.stars);
-  return Math.max(lo, Math.min(hi, raw));
+  const s = starsOf(d);
+  const [lo, hi] = starPotRange(s);
+  if (d.gamePot != null) return Math.min(GAME_POT_MAX, Math.max(lo, Math.min(hi, d.gamePot)));
+  const raw = dataToGamePot(Number.isFinite(d.potential) ? d.potential : 0) + (isCentury(d) ? 1 : 0);
+  const [a, b] = starRefRange(s);
+  const f = b > a ? Math.max(0, Math.min(1, (raw - a) / (b - a))) : 0.5;
+  return Math.min(GAME_POT_MAX, lo + Math.round(f * (hi - lo)));
 }
 
-/** Potenzial (Datensatz-Skala) in die Spanne der Sterne schieben (Editor, Import). */
+/** Feld `potential` (Datensatz-Skala) in die Bezugsspanne der Sterne schieben (Editor, Import). */
 export function fitPotentialToStars(d: LegendDef): void {
   if (d.stars == null) return;
   d.stars = clampLegendStars(d.stars);
-  const [lo, hi] = starPotRange(d.stars);
+  const [lo, hi] = starRefRange(d.stars);
   const g = Number.isFinite(d.potential) ? dataToGamePot(d.potential) + (isCentury(d) ? 1 : 0) : NaN;
   if (g >= lo && g <= hi) return;
   const t = Math.max(lo, Math.min(hi, Number.isFinite(g) ? g : Math.round((lo + hi) / 2)));
