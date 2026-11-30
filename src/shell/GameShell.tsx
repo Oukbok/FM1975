@@ -30,7 +30,9 @@ import PlayerTalkHost from './PlayerTalkHost';
 import { NEUTRAL_SCREENS, Screen, menuFor, screensOf } from './navigation';
 import { AreaHead } from './AreaHead';
 import { setViewMode, useViewMode } from './viewMode';
-import { activeJob } from '../game/national/nationalJob';
+import { activeJob, nationalJob } from '../game/national/nationalJob';
+import { isNationalOnly } from '../game/national/nationalOnly';
+import { natName } from '../game/national/nationalGame';
 import { nationAccent } from '../views/national/natColors';
 import { PopupLayer } from './PopupLayer';
 import { ScreenRouter } from './ScreenRouter';
@@ -92,14 +94,17 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   // Ansicht Verein ↔ Nationalteam (shell/viewMode.ts): ohne laufende Amtszeit immer Verein.
   const job = activeJob(g);
   const vm = useViewMode();
-  const view = job ? vm : 'club';
+  // Nur Nationaltrainer (game/national/nationalOnly.ts): immer Ansicht Nationalteam, auch zwischen zwei Ämtern.
+  const natOnly = isNationalOnly(g);
+  const view = natOnly ? 'national' : job ? vm : 'club';
   const menu = menuFor(view);
   // Nationalteam-Sicht: Landesfarbe statt Vereinsfarbe als Akzent.
-  useEffect(() => { applyClubAccent(view === 'national' && job ? nationAccent(job.nat) : myClub?.colors); }, [view, job?.nat, myClub?.colors?.primary, myClub?.colors?.secondary]);
+  const accentNat = job?.nat ?? (natOnly ? nationalJob(g)?.nat : undefined);
+  useEffect(() => { applyClubAccent(view === 'national' && accentNat ? nationAccent(accentNat) : myClub?.colors); }, [view, accentNat, myClub?.colors?.primary, myClub?.colors?.secondary]);
   const q = usePopupQueue(g, settings, rerender, setRunning);
   // Seite gehört zur anderen Ansicht (Sprung aus Kalender/Nachricht) → Ansicht mitnehmen.
   useEffect(() => {
-    if (!job || NEUTRAL_SCREENS.includes(screen)) return;
+    if (!job || natOnly || NEUTRAL_SCREENS.includes(screen)) return;
     const inNat = screensOf(menuFor('national')).has(screen), inClub = screensOf(menuFor('club')).has(screen);
     if (view === 'club' && inNat && !inClub) setViewMode('national');
     else if (view === 'national' && !inNat && inClub) setViewMode('club');
@@ -119,8 +124,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
     const useSlot = slot ?? currentSlot ?? nextFreeSlot();
     if (!slot && !currentSlot) setCurrentSlot(useSlot); // Autosave: Slot sofort festhalten (Speichern läuft asynchron)
     saveGame(useSlot, {
-      name: (name && name.trim()) ? name.trim() : `${myClub.name} · ${g.season}`,
-      managerName: g.manager.name, clubName: myClub.name, clubId: g.managedClubId,
+      name: (name && name.trim()) ? name.trim() : `${natOnly ? `Nationaltrainer ${natName(nationalJob(g)?.nat ?? '')}` : myClub.name} · ${g.season}`,
+      managerName: g.manager.name, clubName: natOnly ? `Nationaltrainer ${natName(nationalJob(g)?.nat ?? '')}` : myClub.name, clubId: g.managedClubId,
       season: g.season, gameDate: g.calendar.currentDate,
     }, g).then((ok) => {
       if (ok) setCurrentSlot(useSlot);
@@ -166,7 +171,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
 
   const seasonOver = CalendarEngine.isSeasonOver(g.calendar);
   // Eigenes Spiel heute fällig → Vorschau bzw. „Schnell simulieren“ / „Textmodus“ statt „Weiter“.
-  const due = !running && !seasonOver && !q.textMatch ? findOwnMatchDue(g) : null;
+  const due = !running && !seasonOver && !q.textMatch && !natOnly ? findOwnMatchDue(g) : null;
   const quickSim = () => {
     if (!due) return;
     quickSimOwnMatch(g, due);
@@ -202,7 +207,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
     <CountryProfileProvider g={g} onChange={rerender} onGoto={(s) => setScreen(s as Screen)}>
     <div className={`app-shell ${screen === 'dashboard' ? 'shell-zentrale' : ''} shell-dashlike ${isScene ? 'shell-scene' : ''} ${calLive ? 'cal-live' : ''}`}>
       <HeaderBar g={g} settings={settings} onSettings={onUpdateSettings} screen={screen} setScreen={setScreen} saveMsg={saveMsg} running={running} seasonOver={seasonOver}
-        due={due} prematchOn={prematchOn} mustRead={mustRead} cats={menu} view={view} natCode={job?.nat} onView={switchView}
+        due={due} prematchOn={prematchOn} mustRead={mustRead} cats={menu} view={view} natCode={job?.nat} onView={switchView} natOnly={natOnly ? accentNat ?? '' : undefined}
         menu={{
           settings: () => setShowSettings(true), wiki: () => setScreen('wiki'), editor: () => setClubEditorOpen(true),
           save: () => setSaveLoadMode('save'), load: () => setSaveLoadMode('load'), exit: onExit,

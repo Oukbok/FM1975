@@ -1,6 +1,7 @@
 // Gemeinsamer Ablauf „Neues Spiel“ für die Oberflächentests (Spielstart 11/2026:
 // Charakter · Realismus · Epoche · Land · Verein · (Nationalteam) · Feinschliff · Anpfiff).
-//   startNewGame(page, { name, clubIndex, league, speed, shots, keepBriefing, career, year, national, country, realism, legends })
+//   startNewGame(page, { name, clubIndex, league, speed, shots, keepBriefing, career, year, national, nationalOnly, country, realism, legends })
+//   nationalOnly = true → Einstieg „Nur Nationaltrainer“ (ohne Verein), Nation aus `national` (Standard NED)
 //   country = Ländercode (z. B. 'gdr' für die DDR, 'eng') → im Schritt Land wählen
 //   national = Kürzel (z. B. 'NED') → „Zusätzlich Nationaltrainer“ an + Nation wählen
 //   realism = 'historic' | 'standard' | 'free'; legends = false schaltet Starspieler im Feinschliff aus
@@ -41,14 +42,18 @@ export async function startNewGame(page, opts = {}) {
   await next();
   // 5) Verein
   await page.waitForSelector('.ng-clubstep');
-  if (career) {
+  if (opts.nationalOnly) {
+    // Nur Nationaltrainer (ohne Verein): Nation über `national` (Standard NED)
+    await page.click('.ng-mode[data-mode="national"]');
+    opts = { ...opts, national: opts.national ?? 'NED' };
+  } else if (career) {
     await page.click('.ng-mode[data-mode="career"]');
     await page.click(`.ng-offer >> nth=${clubIndex}`);
   } else {
     await page.click(league ? `.ng-league:has-text("${league}")` : '.ng-league >> nth=0');
     await page.click(`.ng-club >> nth=${clubIndex}`);
   }
-  if (opts.national) await page.click('.ng-natswitch');
+  if (opts.national && !opts.nationalOnly) await page.click('.ng-natswitch');
   await shot('5_verein');
   await next();
   // (Nationalteam)

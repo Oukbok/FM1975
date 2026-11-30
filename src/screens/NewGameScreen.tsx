@@ -23,7 +23,7 @@ import { jobNationFor } from '../game/national/jobNations';
 // -----------------------------------------------------------------------------
 // NEUES SPIEL — Spielstart (Wunsch Pascal 11/2026: „Lust auf das Spiel machen“), Schritte:
 //   1. Charakter  2. Realismus  3. Epoche (Startjahr)  4. Land  5. Verein  (Nationalteam)  6. Feinschliff  7. Anpfiff
-// „Nationalteam“ nur mit „Zusätzlich Nationaltrainer“ (Schalter im Schritt Verein). Simulationstiefe gibt es nicht:
+// „Nationalteam“ nur mit „Zusätzlich Nationaltrainer“ (Schalter im Schritt Verein) bzw. im Modus „Nur Nationaltrainer“. Simulationstiefe gibt es nicht:
 // Die volle Welt kostet je Spieltag nur Millisekunden (Messung docs/research/newgame-start.md).
 // Spieltempo ist nicht wählbar (800 ms, im Spiel unter Einstellungen änderbar).
 // Im letzten Schritt wird die Spielwelt erzeugt; „Karriere starten“ übernimmt genau dieses Spiel.
@@ -32,19 +32,19 @@ export type { NewGameDraft } from './newgame/draft';
 
 type StepId = 'character' | 'realism' | 'epoch' | 'country' | 'club' | 'nation' | 'options' | 'welcome';
 type StepDef = { id: StepId; label: string; title: string; lead: string };
-function stepsFor(year: number, national: boolean, career: boolean): StepDef[] {
+function stepsFor(year: number, national: boolean, career: boolean, natOnly = false): StepDef[] {
   const se = seasonLabelOf(year);
   const all: StepDef[] = [
     { id: 'character', label: 'Charakter', title: 'Wer bist du?', lead: 'Name, Herkunft, Gesicht und Werdegang – so kennt dich die Fußballwelt.' },
     { id: 'realism', label: 'Realismus', title: 'Wie viel Geschichte?', lead: 'Soll die Welt der echten Geschichte folgen – oder schreibst du sie neu?' },
     { id: 'epoch', label: 'Epoche', title: 'Wann beginnst du?', lead: 'Jede Zeit hat ihre Regeln. Wähle dein Startjahr.' },
     { id: 'country', label: 'Land', title: 'Wo beginnst du?', lead: `Dein Heimatland bekommt volle Kader. Alle anderen Länder spielen ${se} im Hintergrund mit.` },
-    { id: 'club', label: career ? 'Angebote' : 'Verein', title: career ? 'Deine Angebote' : 'Dein Verein', lead: career ? 'Noch kennt dich keiner. Drei Vereine trauen dir den Job zu.' : 'Bei welchem Verein schreibst du Geschichte?' },
-    { id: 'nation', label: 'Nationalteam', title: 'Deine Nationalmannschaft', lead: `Welches Land betreust du neben deinem Verein? Rang und Stärke Stand Sommer ${year}.` },
+    natOnly ? { id: 'club', label: 'Einstieg', title: 'Dein Einstieg', lead: 'Ein Verein, die Karriere von unten – oder nur die Nationalmannschaft.' } : { id: 'club', label: career ? 'Angebote' : 'Verein', title: career ? 'Deine Angebote' : 'Dein Verein', lead: career ? 'Noch kennt dich keiner. Drei Vereine trauen dir den Job zu.' : 'Bei welchem Verein schreibst du Geschichte?' },
+    { id: 'nation', label: 'Nationalteam', title: 'Deine Nationalmannschaft', lead: natOnly ? `Welches Land betreust du? Rang und Stärke Stand Sommer ${year}.` : `Welches Land betreust du neben deinem Verein? Rang und Stärke Stand Sommer ${year}.` },
     { id: 'options', label: 'Feinschliff', title: 'Letzte Einstellungen', lead: 'Schwierigkeit und Spielsysteme – alles Weitere später im Spiel.' },
-    { id: 'welcome', label: 'Anpfiff', title: 'Dein erster Arbeitstag', lead: `Mannschaft, Vorstand und Fans warten. Alles bereit für die Saison ${se}.` },
+    { id: 'welcome', label: 'Anpfiff', title: 'Dein erster Arbeitstag', lead: natOnly ? `Verband, Kandidaten und Öffentlichkeit warten. Alles bereit für die Saison ${se}.` : `Mannschaft, Vorstand und Fans warten. Alles bereit für die Saison ${se}.` },
   ];
-  return national ? all : all.filter((s) => s.id !== 'nation');
+  return national || natOnly ? all : all.filter((s) => s.id !== 'nation');
 }
 
 const firstLeague = (cc = 'ger', year = 1975) => leaguesFor(cc, year)[0]?.key ?? 'tier1';
@@ -70,7 +70,7 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
       firstName: '', lastName: '', birthDay: 1, birthMonth: 1, birthYear: 1940,
       nationality: 'Deutschland', nationality2: '', avatarSeed: Math.random().toString(36).slice(2, 8),
       favoriteClubId: '', avoidClubId: '', style: 'balanced', background: 'ex_pro', story: 'erbe', privateLife: true,
-      nationalOn: false, nationalTeam: 'GER', nationalSackable: true,
+      nationalOn: false, nationalTeam: 'GER', nationalSackable: true, nationalOnly: false,
     };
   });
   const set = (p: Partial<NewGameDraft>) => setD((x) => ({ ...x, ...p }));
@@ -92,16 +92,22 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
   };
   const chooseCountry = (cc: string) => {
     if (cc === d.country) return;
-    set({ country: cc, ...clubFor(d.mode, cc, d.startYear, d.avoidClubId) });
+    set({ country: cc, ...clubFor(d.mode, cc, d.startYear, d.nationalOnly ? '' : d.avoidClubId) });
   };
   const offers = useMemo(() => careerOffers(d.offerSeed, d.avoidClubId, d.country, d.startYear), [d.offerSeed, d.avoidClubId, d.datasetId, d.country, d.startYear]);
   useEffect(() => {
     if (d.mode !== 'career' || offers.some((o) => o.club.id === d.clubId)) return;
     set(offers[0] ? { clubId: offers[0].club.id, league: offers[0].league } : { clubId: '' });
   }, [d.mode, d.clubId, offers]); // eslint-disable-line react-hooks/exhaustive-deps
-  const STEPS = stepsFor(d.startYear, d.nationalOn, d.mode === 'career');
+  const STEPS = stepsFor(d.startYear, d.nationalOn, d.mode === 'career', d.nationalOnly);
   const sid = STEPS[step]?.id ?? 'character';
-  const chooseMode = (m: NewGameDraft['mode']) => {
+  const chooseMode = (m: NewGameDraft['mode'] | 'national') => {
+    // Nur Nationaltrainer: Platzhalter-Verein = stärkster Verein der 1. Liga (steigt nicht ab, läuft über die KI).
+    if (m === 'national') {
+      if (!d.nationalOnly) set({ nationalOnly: true, mode: 'manager', ...clubFor('manager', d.country, d.startYear, ''), nationalTeam: jobNationFor(d.nationalTeam, d.startYear, 'GER') });
+      return;
+    }
+    if (d.nationalOnly) { set({ nationalOnly: false, mode: m, ...(m === 'career' ? { clubId: offers[0]?.club.id ?? '', league: offers[0]?.league ?? 'tier1' } : clubFor('manager', d.country, d.startYear, d.avoidClubId)) }); return; }
     if (m === d.mode) return;
     if (m === 'career') set({ mode: m, clubId: offers[0]?.club.id ?? '', league: offers[0]?.league ?? 'tier1' });
     else set({ mode: m, ...clubFor('manager', d.country, d.startYear, d.avoidClubId) });
@@ -125,7 +131,8 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
   const start = () => {
     if (!ready) return;
     const speed = startSpeed();
-    onSettings?.({ ...defaults, speedMs: speed, briefingAuto: d.briefingAuto, briefingIntro: d.briefingIntro });
+    // Nur Nationaltrainer: das Saison-Briefing ist vereinsbezogen und bleibt aus (shell/usePopupQueue.ts) – App-Einstellung unverändert.
+    onSettings?.({ ...defaults, speedMs: speed, ...(d.nationalOnly ? {} : { briefingAuto: d.briefingAuto, briefingIntro: d.briefingIntro }) });
     ready.calendar.speedMs = speed;
     onStart({ ...gameOptions(d), speedMs: speed }, ready);
   };

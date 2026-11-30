@@ -55,6 +55,10 @@ ok(rec && rec.p > 0, `Länderspiele verbucht: ${rec?.p} (${rec?.w}-${rec?.d}-${r
 const nom = g.messages.filter((m) => m.eventRef?.type === 'nt_nominate');
 ok(nom.length > 0 && nom.every((m) => m.eventRef?.resolved), `Nominierungen: ${nom.length}, alle erledigt`);
 ok(!g.over, 'kein Spielende');
+// Offene Entscheidungen über den Verein würden die Zeit anhalten (shell: pendingDecisions) – es darf keine geben.
+const open = g.messages.filter((m) => m.choices?.length && m.eventRef && !m.eventRef.resolved && !String(m.eventRef.type).startsWith('nt_'));
+const allClub = g.messages.filter((m) => m.choices?.length && !String(m.eventRef?.type ?? '').startsWith('nt_'));
+ok(open.length === 0, `keine offenen Vereins-Entscheidungen (${open.length}; Vereins-Entscheidungen insgesamt ${allClub.length}: ${[...new Set(allClub.map((m) => m.eventRef?.type))].join(', ')})`);
 const offers = g.messages.filter((m) => m.eventRef?.type === 'nt_offer');
 ok(activeJob(g) || offers.length > 0, `nach Amtsende neues Angebot/Amt: ${activeJob(g) ? 'Amt ' + activeJob(g)!.nat : '–'} (Angebote ${offers.length}: ${offers.map((m) => m.subject.replace('Angebot: Nationaltrainer von ', '')).join(', ')})`);
 

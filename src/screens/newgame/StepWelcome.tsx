@@ -8,6 +8,8 @@ import type { Player } from '../../types';
 import { ageAtStart, clubBandVars, fullName, managerFace, type NewGameDraft } from './draft';
 import PosBadge from '../../components/PosBadge';
 import { NatFlag } from '../../components/competition/CountryFlag';
+import KitImage from '../../components/kit/KitImage';
+import { WelcomeNation } from './WelcomeNation';
 
 // Schritt 6: Willkommen bei deinem Verein — echte Werte aus der eben erzeugten Spielwelt
 const elf = (g: Game, ids: string[]) => ids.map((id) => g.players[id]).filter(Boolean).sort((a, b) => b.overall - a.overall);
@@ -31,6 +33,7 @@ export function StepWelcome({ d, game }: { d: NewGameDraft; game: Game | null })
   if (!game) {
     return <div className="ng-wait"><span className="ng-spinner" /><b>Die Spielwelt wird aufgebaut</b><small>Kader, Spielpläne und Ligen für {seasonLabelOf(d.startYear)} …</small></div>;
   }
+  if (d.nationalOnly) return <WelcomeNation d={d} game={game} />;
   const club = game.clubs[game.managedClubId];
   const squad = elf(game, club.playerIds);
   const best = squad[0];
@@ -50,24 +53,37 @@ export function StepWelcome({ d, game }: { d: NewGameDraft; game: Game | null })
     : d.avoidClubId === club.id ? 'Ausgerechnet der Verein, den du nie trainieren wolltest. Die Fans wissen es zum Glück nicht.'
       : env.fanMood >= 60 ? 'Die Fans freuen sich auf die neue Saison.' : 'Die Fans sind abwartend – überzeuge sie auf dem Platz.';
   const face = managerFace(d.avatarSeed, fullName(d)) as unknown as Player;
+  const cap = club.stadium?.capacity;
   return (
-    <div className="ng-cols ng-cols-welcome">
+    <div className="ng-cols ng-cols-welcome ng-welcome" style={clubBandVars(club.colors.primary, club.colors.secondary)}>
+      {/* Bühne in Vereinsfarben (Wunsch Pascal 30.11.: mehr Abwechslung, AAA): Farbschein, Streifen, Wappen als Wasserzeichen,
+          großes Wappen mit Schein, Trikots und drei Kennzahlen-Kacheln. Farben aus clubBandVars (--club/--club-2). */}
       <section className="ng-panel ng-welcome-hero ng-clubband" style={clubBandVars(club.colors.primary, club.colors.secondary)}>
+        <div className="ng-wh-bg" aria-hidden><span className="ng-wh-mark"><ClubCrest club={club} size={560} /></span></div>
         <div className="ng-welcome-mgr">
           <PlayerAvatar player={{ ...face, age: ageAtStart(d) }} size={64} staff year={d.startYear} />
           <span><b>{fullName(d)}</b><small>{ageAtStart(d)} Jahre · {d.nationality}</small></span>
         </div>
-        <ClubCrest club={club} size={210} />
+        <span className="ng-wh-crest"><ClubCrest club={club} size={190} /></span>
         <h2 className="ng-welcome-title">Willkommen bei<br /><span>{club.name}</span></h2>
-        <div className="ng-welcome-sub">{div} · Saison {seasonLabelOf(d.startYear)} · {club.stadium?.name ?? ''}</div>
+        <div className="ng-welcome-sub">Saison {seasonLabelOf(d.startYear)}</div>
+        <div className="ng-wh-kits">
+          <div><KitImage club={club} which="home" size={78} /><small>Heim</small></div>
+          <div><KitImage club={club} which="away" size={78} /><small>Auswärts</small></div>
+        </div>
+        <div className="ng-wh-facts">
+          <div><span>Liga</span><b>{div}</b></div>
+          <div className="goal"><span>Saisonziel</span><b>{club.boardExpectation}</b></div>
+          <div><span>{club.stadium?.name ?? 'Stadion'}</span><b>{cap ? `${cap.toLocaleString('de-DE')} Plätze` : '–'}</b></div>
+        </div>
       </section>
 
-      <section className="ng-panel">
+      <section className="ng-panel ng-wl-squad">
         <h3 className="ng-h">Spielerkader</h3>
         <div className="ng-kpis">
-          <div className="ng-kpi"><b>{squad.length}</b><span>Spieler</span></div>
-          <div className="ng-kpi"><b>{xiSum(squad)}</b><span>Stärke 1. Elf</span></div>
-          <div className="ng-kpi"><b>{Math.round(squad.reduce((a, p) => a + p.overall, 0) / Math.max(1, squad.length))}</b><span>Durchschnitt</span></div>
+          <div className="ng-kpi k1"><b>{squad.length}</b><span>Spieler</span></div>
+          <div className="ng-kpi k2"><b>{xiSum(squad)}</b><span>Stärke 1. Elf</span></div>
+          <div className="ng-kpi k3"><b>{Math.round(squad.reduce((a, p) => a + p.overall, 0) / Math.max(1, squad.length))}</b><span>Durchschnitt</span></div>
         </div>
         {best && <>
           <h3 className="ng-h">Bester Spieler</h3>
@@ -90,10 +106,10 @@ export function StepWelcome({ d, game }: { d: NewGameDraft; game: Game | null })
             ))}
           </div>
         </>}
-        <div className="ng-kv ng-push"><span>Realistischer Platz nach Stärke</span><b>{realRank}. von {size}</b></div>
+        <div className="ng-kv ng-push ng-wl-rank"><span>Realistischer Platz nach Stärke</span><b>{realRank}. von {size}</b></div>
       </section>
 
-      <section className="ng-panel">
+      <section className="ng-panel ng-wl-mood">
         <h3 className="ng-h">Erste Eindrücke</h3>
         <Status title="Mediendruck" value={env.mediaPressure} text={press} invert />
         <Status title="Vertrauen des Vorstands" value={club.boardConfidence ?? 60} text={board} />

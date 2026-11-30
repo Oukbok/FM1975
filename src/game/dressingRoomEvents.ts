@@ -184,6 +184,7 @@ function spawnPredigt(g: Game, score: string): Spawn {
 
 /** Täglich nach dem Kabinenlauf (eigener Verein). */
 export function dressingRoomIncidents(g: Game, today: string, a: DRAnalysis, rng: () => number = Math.random): void {
+  if (g.nationalOnly) return; // nur Nationaltrainer: keine Kabinen-Vorfälle des Platzhalter-Vereins im Postfach
   const club = g.clubs[g.managedClubId];
   const dr = roomOf(club);
   const sq = squadOf(g, club);

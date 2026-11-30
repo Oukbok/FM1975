@@ -424,6 +424,7 @@ export function seasonPromisesFitness(g: Game, today: string): void {
 
 /** Täglich (game/day.ts), nur eigener Verein. Rückgabe true = Popup ist jetzt fällig. */
 export function seasonPromisesDaily(g: Game, today: string, trainedToday: boolean): boolean {
+  if (g.nationalOnly) return false; // nur Nationaltrainer: kein Vereinstraining, kein Versprechen-Fenster
   const me = g.managedClubId;
   const rec = spRecord(g);
   if (!rec) {

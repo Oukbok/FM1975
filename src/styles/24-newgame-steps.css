@@ -153,7 +153,7 @@
 /* ---- 5 Verein -------------------------------------------------------------- */
 .ng-clubstep { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 18px; }
 .ng-clubtop { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--ng-gap); }
-.ng-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ng-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } /* drei Karten: unten */
 .ng-mode {
   display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; text-align: left; cursor: pointer;
   border: 1px solid rgba(var(--ink-rgb), 0.14); border-radius: var(--ng-r); background: rgba(var(--panel-rgb), 0.75); color: var(--text); font: inherit;
@@ -259,3 +259,69 @@
 .ng-keyplayers .rl-num { font-size: 14.5px; color: var(--text-3); }
 .ng-keyplayers .rl-main { font: 600 24px var(--font-display); text-align: right; color: var(--text-hi); }
 .ng-char .ng-seg { margin-top: 2px; }
+
+/* ---- Anpfiff (Wunsch Pascal 30.11.: Schrift/Aufbau bleiben, mehr Abwechslung im AAA-Stil) -----------------
+   Farben der Bühne = Vereins- bzw. Landesfarben (--club/--club-2 aus clubBandVars am Raster), Akzente je Kachel,
+   Wappen/Flagge mit Schein und leichtem Schweben, Lichtkegel, gestaffeltes Einblenden, Balken laufen voll. */
+.ng-welcome > .ng-panel { animation: ng-rise 0.6s cubic-bezier(.2, .7, .2, 1) both; }
+.ng-welcome > .ng-panel:nth-child(2) { animation-delay: 0.08s; }
+.ng-welcome > .ng-panel:nth-child(3) { animation-delay: 0.16s; }
+@keyframes ng-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.ng-welcome-hero { overflow: hidden; isolation: isolate; gap: 16px; }
+.ng-wh-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background:
+    radial-gradient(ellipse 75% 50% at 50% 30%, color-mix(in srgb, var(--club) 30%, transparent), transparent 72%),
+    repeating-linear-gradient(-55deg, color-mix(in srgb, var(--club-2) 7%, transparent) 0 16px, transparent 16px 44px),
+    linear-gradient(180deg, color-mix(in srgb, var(--club) 12%, transparent), transparent 55%, color-mix(in srgb, var(--club-2) 12%, transparent));
+}
+.ng-wh-bg::after { content: ''; position: absolute; top: -30%; left: -45%; width: 40%; height: 160%;
+  background: linear-gradient(90deg, transparent, rgba(var(--ink-rgb), 0.07), transparent); transform: rotate(12deg);
+  animation: ng-sweep 8s 1.2s ease-in-out infinite; }
+@keyframes ng-sweep { 0% { transform: translateX(0) rotate(12deg); } 55%, 100% { transform: translateX(420%) rotate(12deg); } }
+.ng-wh-mark { position: absolute; right: -150px; bottom: -130px; opacity: 0.08; filter: grayscale(0.3); }
+.ng-wh-crest { display: inline-flex; margin-top: 40px; animation: ng-float 6s 0.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 26px color-mix(in srgb, var(--club) 55%, transparent)) drop-shadow(0 14px 22px rgba(var(--bg-rgb), 0.6)); }
+@keyframes ng-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.ng-wh-flag .cflag { border-radius: 3px; }
+.ng-wh-kits { display: flex; justify-content: center; gap: 30px; }
+.ng-wh-kits > div { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 13.5px; color: var(--text-3); }
+.ng-wh-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.ng-wh-facts > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 10px 12px; text-align: left;
+  background: rgba(var(--bg-rgb), 0.5); border-radius: var(--ng-r); border-top: 3px solid var(--club, var(--ng-cool)); }
+.ng-wh-facts > div:nth-child(2) { border-top-color: var(--ng-amber); }
+.ng-wh-facts > div:nth-child(3) { border-top-color: var(--club-2, var(--ng-cool)); }
+.ng-wh-facts span { font: 500 13px var(--font-display); letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ng-wh-facts b { font: 500 20px var(--font-display); letter-spacing: 0.5px; color: var(--text-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ng-wh-facts .goal b { color: var(--ng-amber); }
+.ng-welcome .ng-kpi { border-top: 3px solid var(--club, var(--ng-cool)); }
+.ng-welcome .ng-kpi.k2 { border-top-color: var(--ng-amber); }
+.ng-welcome .ng-kpi.k3 { border-top-color: var(--ng-cool); }
+.ng-welcome .ng-best { padding: 12px 14px; border-radius: var(--ng-r); border-left: 3px solid var(--club, var(--ng-amber));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--club) 18%, transparent), transparent 75%); }
+.ng-welcome .ng-best-ovr { color: var(--ng-amber); }
+.ng-wl-pos { font: 600 14px var(--font-display); letter-spacing: 1px; color: var(--text-2); }
+.ng-wl-rank b { color: var(--ng-amber); }
+.ng-welcome .ng-status { padding-left: 14px; border-left: 3px solid var(--tone, var(--ng-off)); }
+.ng-welcome .ng-status[data-tone="on"] { --tone: var(--ng-on); }
+.ng-welcome .ng-status[data-tone="warm"] { --tone: var(--ng-amber); }
+.ng-welcome .ng-status[data-tone="hot"] { --tone: var(--ng-hot); }
+.ng-welcome .ng-status-head b { color: var(--tone, var(--text-hi)); }
+.ng-welcome .ng-meter > i { transform-origin: left center; animation: ng-fill 1.1s 0.45s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes ng-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .ng-welcome > .ng-panel, .ng-wh-crest, .ng-wh-bg::after, .ng-welcome .ng-meter > i, .ng-natonly-tile { animation: none; }
+}
+
+/* ---- Einstieg „Nur Nationaltrainer“ (Schritt Verein) ---- */
+.ng-clubtop.solo { grid-template-columns: minmax(0, 1fr); }
+.ng-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ng-natonly { gap: 0; }
+.ng-natonly-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.ng-natonly-tile { display: flex; flex-direction: column; gap: 8px; padding: 20px 20px 22px; min-width: 0;
+  background: rgba(var(--bg-rgb), 0.4); border-radius: var(--ng-r); border-top: 3px solid var(--ng-cool);
+  animation: ng-rise 0.5s calc(var(--i, 0) * 0.07s) cubic-bezier(.2, .7, .2, 1) both; }
+.ng-natonly-tile:nth-child(2) { border-top-color: var(--ng-amber); }
+.ng-natonly-tile:nth-child(3) { border-top-color: var(--ng-on); }
+.ng-natonly-tile:nth-child(4) { border-top-color: var(--ng-info); }
+.ng-natonly-tile b { font: 500 24px var(--font-display); letter-spacing: 1px; text-transform: uppercase; color: var(--text-hi); }
+.ng-natonly-tile small { font-size: 15.5px; line-height: 1.45; color: var(--text-2); }

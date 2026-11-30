@@ -16,6 +16,7 @@ import { clearPendingAwards, pendingAwards } from '../game/seasonAwardsGame';
 import { clearPendingGoldenBall, pendingGoldenBall } from '../game/goldenBallGame';
 import { pendingIndoorShow, playIndoorShowHeadless } from '../game/indoorGame';
 import { briefingLog, briefingOfRecord, clearPendingBriefing } from '../game/seasonBriefing';
+import { isNationalOnly } from '../game/national/nationalOnly';
 import { pendingSeasonPromises } from '../game/seasonPromisesGame';
 import type { Game } from '../game/state';
 import type { PlayerDevReveal } from '../types';
@@ -56,7 +57,8 @@ export function usePopupQueue(g: Game, settings: AppSettings, rerender: () => vo
   // Saison-Briefing: zu Spielbeginn und nach dem Saisonwechsel automatisch zeigen
   // (game/seasonBriefing.ts merkt es in g.briefing.pending vor; Laden setzt es zurück).
   const pendingSeason = g.briefing?.pending;
-  const autoBriefing = settings.briefingAuto !== false;
+  // Nur Nationaltrainer: das Saison-Briefing handelt vom Verein → aus (game/national/nationalOnly.ts).
+  const autoBriefing = settings.briefingAuto !== false && !isNationalOnly(g);
   const pendingRec = pendingSeason && autoBriefing ? briefingLog(g).records.find((r) => r.season === pendingSeason) : undefined;
   useEffect(() => {
     if (pendingSeason && (!autoBriefing || !pendingRec)) { clearPendingBriefing(g); rerender(); }
@@ -90,13 +92,19 @@ export function usePopupQueue(g: Game, settings: AppSettings, rerender: () => vo
   useEffect(() => { if (indoorDue) setRunning(false); }, [indoorDue]);
   useEffect(() => { if (indoorDue && !indoorOn) { playIndoorShowHeadless(g); rerender(); } }, [indoorDue, indoorOn, g, rerender]);
   // Erstes Training (game/seasonPromisesGame.ts): Versprechen-Popup; unter Playwright nur mit window.__FM_PROMISES__.
-  const promisesDue = !!pendingSeasonPromises(g) && (!navigator.webdriver || !!(window as { __FM_PROMISES__?: boolean }).__FM_PROMISES__);
+  const promisesDue = !!pendingSeasonPromises(g) && !isNationalOnly(g) && (!navigator.webdriver || !!(window as { __FM_PROMISES__?: boolean }).__FM_PROMISES__);
   // Solange ein Pausen-Fenster offen ist (Bewertungsrunde, Entwicklung, Transferbilanz, Erstes Training),
   // steht die Zeit – sonst liefen im Hintergrund Tage weiter.
   useEffect(() => { if (ratingCeremony || devReveal || twKey || promisesDue) setRunning(false); }, [ratingCeremony, devReveal, twKey, promisesDue]);
 
   /** Rückrufe des Tagesablaufs (game/day.ts) → Fenster vormerken. */
-  const dayUi = useCallback((onSeasonEnd: () => void): DayUi => ({
+  const dayUi = useCallback((onSeasonEnd: () => void): DayUi => (isNationalOnly(g) ? {
+    // Nur Nationaltrainer: Spiele des unsichtbaren Platzhalter-Vereins laufen im Spieltag mit (kein Halt, keine
+    // Vorschau/Spielbericht/Bewertung/Trainingslager/Halle/Auslosungs-Show – die zeigte sonst den Platzhalter-Verein).
+    onOwnMatch: () => {}, onRatingCeremony: () => {}, onSeasonEnd, onCupDraw: () => false,
+    onCampEnd: () => false, onIndoorShow: () => false,
+    onTransferWindow: (k) => { if (settings.transferWindowShow === false) return false; setTwKey(k); return true; },
+  } : {
     // Spielbericht nach „Schnell simulieren“; nach dem Textmodus nicht nochmal.
     onOwnMatch: (id) => {
       if (watchedRef.current) { watchedRef.current = false; return; }

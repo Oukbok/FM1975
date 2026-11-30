@@ -65,6 +65,9 @@ export interface NewGameDraft {
   nationalOn: boolean;
   nationalTeam: string;
   nationalSackable: boolean;
+  /** Nur Nationaltrainer, ohne Verein (Wunsch Pascal 30.11.; game/national/nationalOnly.ts). `clubId` ist dann
+   *  der unsichtbare Platzhalter-Verein (stärkster Verein der 1. Liga des Heimatlandes). */
+  nationalOnly: boolean;
 }
 
 export const START_ISO = '1975-07-01';
@@ -166,7 +169,8 @@ export function gameOptions(d: NewGameDraft): NewGameOptions {
     ...(d.privateLife ? {} : { privateLife: false }),
     ...(d.startYear !== 1975 ? { startYear: d.startYear } : {}),
     ...(d.country !== 'ger' ? { country: d.country } : {}),
-    ...(d.nationalOn && d.nationalTeam ? { nationalTeam: d.nationalTeam, ...(d.nationalSackable ? {} : { nationalSackable: false }) } : {}),
+    ...((d.nationalOn || d.nationalOnly) && d.nationalTeam ? { nationalTeam: d.nationalTeam, ...(d.nationalSackable ? {} : { nationalSackable: false }) } : {}),
+    ...(d.nationalOnly && d.nationalTeam ? { nationalOnly: true } : {}),
   };
 }
 

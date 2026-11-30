@@ -9,7 +9,7 @@ import { countryInfo } from '../../data/countryFlags';
 import { InfoTip } from '../../ui/InfoTip';
 import { clubBandVars, type CareerOffer, type NewGameDraft } from './draft';
 
-// Schritt 5: Verein — oben Art des Einstiegs (Verein wählen / Karriere von unten) + „Zusätzlich Nationaltrainer“;
+// Schritt 5: Verein — oben Art des Einstiegs (Verein wählen / Karriere von unten / nur Nationaltrainer) + „Zusätzlich Nationaltrainer“;
 // darunter Liga | Vereine | große Vorschau (Wappen, Trikots, Stadion, Stärke, Ziel) bzw. drei Angebote + Vorschau.
 /** Vereinsfarben als CSS-Variablen (Band an der Vorschau, Kante der gewählten Zeile). */
 const clubVars = (c: ClubPreview) => clubBandVars(c.primary, c.secondary);
@@ -127,32 +127,55 @@ function CareerPick({ d, set, offers }: { d: NewGameDraft; set: (p: Partial<NewG
   );
 }
 
-const MODES: { k: 'manager' | 'career'; title: string; text: string }[] = [
+const MODES: { k: 'manager' | 'career' | 'national'; title: string; text: string }[] = [
   { k: 'manager', title: 'Verein wählen', text: 'Du suchst dir deinen Verein selbst aus und bleibst ihm über Jahrzehnte treu.' },
   { k: 'career', title: 'Karriere von unten', text: 'Drei schwächere Vereine bieten dir einen Job an – du nimmst eines der Angebote.' },
+  { k: 'national', title: 'Nur Nationaltrainer', text: 'Kein Verein – du führst eine Nationalmannschaft durch Qualifikationen und Turniere.' },
 ];
 
+/** Modus „nur Nationaltrainer“: statt Liga/Verein eine Übersicht, was dich erwartet. */
+function NationalOnlyInfo() {
+  const tiles: [string, string][] = [
+    ['Aufgebot', 'Vor jedem Länderspielfenster nominierst du dein Aufgebot aus allen Spielern deines Landes – im In- und Ausland.'],
+    ['Turniere', 'Qualifikation, EM und WM: Der Verband setzt dir je Turnier ein Ziel nach der Stärke deines Landes.'],
+    ['Vertrauen & Vertrag', 'Erreichst du das Ziel, verlängert der Verband. Endet die Amtszeit, melden sich andere Verbände.'],
+    ['Beobachten', 'Spielerpool und Scouting zeigen dir Form und Entwicklung der Kandidaten über die Jahre.'],
+  ];
+  return (
+    <section className="ng-panel ng-natonly">
+      <h3 className="ng-h">Ohne Verein</h3>
+      <div className="ng-natonly-tiles">
+        {tiles.map(([t, x], i) => <div key={t} className="ng-natonly-tile" style={{ ['--i' as string]: i }}><b>{t}</b><small>{x}</small></div>)}
+      </div>
+      <p className="ng-note ng-push">Der Vereinsfußball deines Landes läuft ohne dich weiter: Ligen, Pokale und Transfers siehst du unter Statistiken. Die Nation wählst du im nächsten Schritt.</p>
+    </section>
+  );
+}
+
 export function StepClub({ d, set, offers, chooseMode }: {
-  d: NewGameDraft; set: (p: Partial<NewGameDraft>) => void; offers: CareerOffer[]; chooseMode: (m: 'manager' | 'career') => void;
+  d: NewGameDraft; set: (p: Partial<NewGameDraft>) => void; offers: CareerOffer[]; chooseMode: (m: 'manager' | 'career' | 'national') => void;
 }) {
   const own = countryInfo(d.nationality).code;
+  const active = d.nationalOnly ? 'national' : d.mode;
   return (
     <div className="ng-clubstep">
-      <div className="ng-clubtop">
+      <div className={`ng-clubtop ${d.nationalOnly ? 'solo' : ''}`}>
         <div className="ng-modes">
           {MODES.map((m) => (
-            <button key={m.k} type="button" data-mode={m.k} className={`ng-mode ${d.mode === m.k ? 'on' : ''}`} onClick={() => chooseMode(m.k)}>
+            <button key={m.k} type="button" data-mode={m.k} className={`ng-mode ${active === m.k ? 'on' : ''}`} onClick={() => chooseMode(m.k)}>
               <b>{m.title}</b><small>{m.text}</small>
             </button>
           ))}
         </div>
-        <button type="button" role="switch" aria-checked={d.nationalOn} className={`ng-mode ng-natswitch ${d.nationalOn ? 'on' : ''}`}
-          onClick={() => set({ nationalOn: !d.nationalOn, ...(!d.nationalOn ? { nationalTeam: jobNationFor(d.nationalTeam === 'GER' && own ? own : d.nationalTeam, d.startYear, 'GER') } : {}) })}>
-          <span className="ng-switch" aria-hidden />
-          <span><b>Zusätzlich Nationaltrainer <InfoTip k="nationaltrainer" /></b><small>Neben dem Verein eine Nationalmannschaft betreuen – die Nation wählst du im nächsten Schritt.</small></span>
-        </button>
+        {!d.nationalOnly && (
+          <button type="button" role="switch" aria-checked={d.nationalOn} className={`ng-mode ng-natswitch ${d.nationalOn ? 'on' : ''}`}
+            onClick={() => set({ nationalOn: !d.nationalOn, ...(!d.nationalOn ? { nationalTeam: jobNationFor(d.nationalTeam === 'GER' && own ? own : d.nationalTeam, d.startYear, 'GER') } : {}) })}>
+            <span className="ng-switch" aria-hidden />
+            <span><b>Zusätzlich Nationaltrainer <InfoTip k="nationaltrainer" /></b><small>Neben dem Verein eine Nationalmannschaft betreuen – die Nation wählst du im nächsten Schritt.</small></span>
+          </button>
+        )}
       </div>
-      {d.mode === 'career' ? <CareerPick d={d} set={set} offers={offers} /> : <ManagerPick d={d} set={set} />}
+      {d.nationalOnly ? <NationalOnlyInfo /> : d.mode === 'career' ? <CareerPick d={d} set={set} offers={offers} /> : <ManagerPick d={d} set={set} />}
     </div>
   );
 }

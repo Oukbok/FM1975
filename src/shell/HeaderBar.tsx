@@ -17,12 +17,14 @@ export interface HeaderMenu {
 }
 
 export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg, menu, running, seasonOver, due, prematchOn, mustRead,
-  onOpenPrematch, onQuickSim, onStartText, onReadMail, onContinue, cats = MENU_STRUCTURE, view = 'club', natCode, onView }: {
+  onOpenPrematch, onQuickSim, onStartText, onReadMail, onContinue, cats = MENU_STRUCTURE, view = 'club', natCode, onView, natOnly }: {
   g: Game; settings: AppSettings; onSettings: (s: AppSettings) => void; screen: Screen; setScreen: (s: Screen) => void; saveMsg: string; menu: HeaderMenu;
   running: boolean; seasonOver: boolean; due: OwnMatchInfo | null; prematchOn: boolean; mustRead: boolean;
   onOpenPrematch: () => void; onQuickSim: () => void; onStartText: () => void; onReadMail: () => void; onContinue: () => void;
   /** Menü der Ansicht (shell/navigation.tsx `menuFor`), Ansicht und Nation des Nationaltrainers. */
   cats?: MainCat[]; view?: 'club' | 'national'; natCode?: string; onView?: (v: 'club' | 'national') => void;
+  /** Nur Nationaltrainer (game/national/nationalOnly.ts): Nation (auch zwischen zwei Ämtern) – kein Verein, kein Kontostand. */
+  natOnly?: string;
 }) {
   const myClub = g.clubs[g.managedClubId];
   // Das Zahnrad-Menü öffnet/schließt NUR per Klick (kein Hover); Klick außerhalb schließt es.
@@ -64,7 +66,12 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
       <div className="hd-right">
         {saveMsg && <span className="save-toast">{saveMsg}</span>}
         {/* Suche: jetzt im Bereichskopf links neben dem Datum (shell/AreaHead.tsx, Wunsch Pascal) */}
-        {natCode && onView ? <>
+        {natOnly !== undefined ? (
+          <div className="hd-club hd-natonly" title={natOnly ? `Nationalteam ${natName(natOnly)}` : 'Ohne Amt'}>
+            {natOnly ? <NatFlag nat={natOnly} height={30} /> : null}
+            <span className="hd-club-name">{natOnly ? natName(natOnly) : 'Ohne Amt'}</span>
+          </div>
+        ) : natCode && onView ? <>
           {/* Umschalter Verein ↔ Nationalteam (Wunsch Pascal): die gerade nicht gewählte Seite ist ausgegraut, bei Hover in Farbe. */}
           <button type="button" className={`hd-club hd-switch ${view === 'club' ? 'on' : 'off'}`} title={view === 'club' ? myClub.name : `Zur Ansicht ${myClub.name}`}
             aria-pressed={view === 'club'} onClick={() => onView('club')}>
@@ -82,12 +89,12 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
             <span className="hd-club-name">{myClub.name}</span>
           </div>
         )}
-        <span className="hd-sep" aria-hidden="true" />
+        {natOnly === undefined && <><span className="hd-sep" aria-hidden="true" />
         <div className="hd-balance">
           <span className="hd-balance-ico"><Icon name="finances" /></span>
           <span className="hd-balance-lbl">Kontostand:</span>
           <span className={`hd-balance-val ${myClub.finances.balance < 0 ? 'neg' : 'pos'}`}>{fmtBalance(myClub.finances.balance)}</span>
-        </div>
+        </div></>}
         <span className="hd-sep" aria-hidden="true" />
         <div className="hdr-menu" ref={menuRef}>
           <button className="hd-gear" aria-haspopup="true" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)} title="Menü & Einstellungen">

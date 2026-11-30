@@ -42,7 +42,7 @@ export function nationalWelcome(g: Game, nat: string): void {
   g.messages = g.messages.filter((m) => !(m.category === 'board' && m.from === 'Vereinsvorstand') && !(m.from === 'Verband' && m.subject.startsWith('Du bist Nationaltrainer:')));
   const goal = job?.goal ? `\n\nDein Vertrag läuft bis zum Ende der ${job.untilKey}. Ziel des Verbandes: ${job.goal.label} (Rang ${job.goal.rank} von ${job.goal.of} nach Stärke).` : '';
   g.messages.unshift(makeMessage({
-    date: g.calendar.currentDate, category: 'board', from: 'Verband',
+    date: g.calendar.currentDate, category: 'general', from: 'Verband',
     subject: `Willkommen als Nationaltrainer ${land}, ${name}!`,
     shortText: 'Der Verband stellt dich als neuen Nationaltrainer vor.',
     bodyText: `Sehr geehrte(r) ${name},\n\nherzlich willkommen als Nationaltrainer(in) ${land}! Du betreust ab sofort die Nationalmannschaft – ohne Verein, ganz auf das Nationalteam konzentriert.${goal}\n\nAlles zu Ziel, Vertrauen und Vertrag findest du unter Nationalteam. Beobachte Spieler im Spielerpool und über das Scouting; vor jedem Länderspielfenster nominierst du dein Aufgebot.\n\nSportliche Grüße\nDer Verband`,

@@ -25,7 +25,8 @@ export function StepOptions({ d, set }: { d: NewGameDraft; set: (p: Partial<NewG
           ))}
         </div>
         <p className="ng-note ng-diffnote">Der Schwierigkeitsgrad gilt nur für die Startbedingungen deines Vereins. Auf den weiteren Spielverlauf – Spiele, Finanzen, Entwicklung, Vorstand – hat er keinen Einfluss.</p>
-        <p className="ng-note ng-push">Es gibt keine Entlassung als Vereinsmanager: Sinkt das Vertrauen des Vorstands stark, kürzt er dein Budget und legt dir einen Trainerwechsel nahe. Einzige Ausnahme ist der Abstieg aus der untersten Liga – {d.mode === 'career' ? 'dann wählst du unter neuen Angeboten.' : 'dann ist das Spiel zu Ende.'} <InfoTip k="abstiegAmtszeit" /></p>
+        {d.nationalOnly ? <p className="ng-note ng-push">Ohne Verein hat der Schwierigkeitsgrad für dich keine Wirkung – als Nationaltrainer zählt allein das Vertrauen des Verbands. <InfoTip k="ntEntlassung" /></p>
+          : <p className="ng-note ng-push">Es gibt keine Entlassung als Vereinsmanager: Sinkt das Vertrauen des Vorstands stark, kürzt er dein Budget und legt dir einen Trainerwechsel nahe. Einzige Ausnahme ist der Abstieg aus der untersten Liga – {d.mode === 'career' ? 'dann wählst du unter neuen Angeboten.' : 'dann ist das Spiel zu Ende.'} <InfoTip k="abstiegAmtszeit" /></p>}
       </section>
       <section className="ng-panel">
         <h3 className="ng-h">Spielwelt</h3>
@@ -37,10 +38,10 @@ export function StepOptions({ d, set }: { d: NewGameDraft; set: (p: Partial<NewG
       </section>
       <section className="ng-panel">
         <h3 className="ng-h">Einstieg</h3>
-        <div className="ng-toggles">
+        {d.nationalOnly ? <p className="ng-note">Das Saison-Briefing und die Auftakt-Animation erzählen vom eigenen Verein – ohne Verein entfallen sie.</p> : <div className="ng-toggles">
           <Toggle on={d.briefingAuto} onChange={(v) => set({ briefingAuto: v, ...(v ? {} : { briefingIntro: false }) })} label="Saison-Briefing & Tipps" text="Zu jedem Saisonstart: was neu ist, deine Aufgaben und Tipps zur Epoche." />
           <Toggle on={d.briefingIntro && d.briefingAuto} onChange={(v) => set({ briefingIntro: v && d.briefingAuto })} label="Auftakt-Animation" text="Kurze Einstimmung vor dem Briefing." />
-        </div>
+        </div>}
         <p className="ng-note ng-push">Spieltempo, Anzeigen und Shows stellst du jederzeit im Spiel unter Einstellungen ein.</p>
       </section>
     </div>
