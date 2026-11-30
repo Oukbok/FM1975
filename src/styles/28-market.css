@@ -23,8 +23,6 @@
 .mk-box { display: inline-block; width: 18px; height: 18px; border: 1.5px solid rgba(var(--ink-rgb), 0.4); border-radius: 3px; vertical-align: middle; position: relative; }
 .mk-box.on { background: var(--club-accent, var(--accent)); border-color: var(--club-accent, var(--accent)); }
 .mk-box.on::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--club-accent-ink, var(--bg)); border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.mk-c-info { width: 76px; }
-.mk-tag { display: inline-block; margin-right: 4px; padding: 1px 6px; border-radius: 4px; font-size: 12px; font-weight: 700; white-space: nowrap; color: var(--pos); border: 1px solid currentColor; background: rgba(var(--ink-rgb), 0.03); }
 .mk-pname { font-weight: 600; }
 .mk-nat, .mk-club { display: inline-flex; align-items: center; gap: 8px; }
 .mk-nat > span:last-child { font-size: 14px; color: var(--text-2); }

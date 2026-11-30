@@ -136,7 +136,7 @@ export function TransfersView({ g, onDone }: { g: Game; onDone: () => void }) {
             {/* Transferbudget/Gehaltsspielraum stehen im Bereichskopf (shell/areaFacts.ts) */}
             <span className="mk-kv">Bedarf{needs(g).map((n) => <span key={n.k} className={`mk-need ${n.short ? 'short' : ''}`} title={`${GROUP_DE[n.k]}: ${n.n} von ${IDEAL[n.k]} · Ø ${n.avg || '–'}`}>{GROUP_DE[n.k]} {n.n}/{IDEAL[n.k]}</span>)}<InfoTip k="kaderbedarf" /></span>
           </>}
-          action={(r) => r.player ? <TalkButton g={g} p={r.player} onTalk={talk.open} /> : null} />
+          />
           : <Empty icon="transfers">{filterCount(mf) ? 'Keine Spieler zu deinen Filtern.' : search ? 'Keine Spieler zu deiner Suche – lockere die Vorgaben.' : 'Derzeit keine Spieler auf dem Markt.'}</Empty>}
         {talk.err && <div className="dnote mk-err">{talk.err}</div>}
       </DashBox>

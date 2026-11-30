@@ -1,0 +1,46 @@
+/* Spielerlisten nach dem Design-Vorbild (Wunsch Pascal 11/2026; Bausteine
+   components/playerList/PlayerListCells.tsx, Tabelle views/transfers/MarketTable.tsx).
+   Zeile 54 px: Gesicht 34×40 + zweizeilige Zellen Spieler/Position und Verein/Land · Liga.
+   Spaltenbreiten über die Kopfzellen `.pl-w-*` (ui/stableTables.ts schreibt sie danach fest);
+   die Spielerspalte (`data-flex`) nimmt den Rest. Kleine Flächen: [data-ui]/[data-fs] unten. */
+.pl-table { width: 100%; }
+.pl-table td { height: 54px; }
+.pl-table thead th { white-space: nowrap; }
+.pl-table th.pl-w-check { width: 34px; }
+.pl-table th.pl-w-age { width: 58px; }
+.pl-table th.pl-w-nat { width: 50px; }
+.pl-table th.pl-w-club { width: 224px; }
+.pl-table th.pl-w-pos { width: 100px; }
+.pl-table th.pl-w-ov { width: 78px; }
+.pl-table th.pl-w-pot { width: 136px; }
+.pl-table th.pl-w-money { width: 124px; }
+.pl-table th.pl-w-rec { width: 70px; }
+.pl-table th.pl-w-know { width: 30px; }
+
+/* Spieler- und Vereinszelle: Bild + zwei Zeilen; Überlänge endet mit „…“ */
+.pl-c-player, .pl-c-club { overflow: hidden; }
+.pl-player, .pl-club { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; }
+.pl-face { display: inline-flex; flex: none; }
+.pl-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.pl-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 600; color: var(--text); }
+.pl-name .pl-pname, .pl-cname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-pname { font-weight: 600; }
+.pl-cname { font-weight: 600; color: var(--text); }
+.pl-sub { font-size: 13px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-club .crest, .pl-club > :first-child { flex: none; }
+.pl-money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+b.pl-money { font-weight: 700; color: var(--text); }
+.pl-table .mk-rec-c { width: 28px; height: 28px; font-size: 13px; }
+.pl-table .mk-know { width: 8px; }
+
+/* 1366×768 und kleiner: schmalere Spalten, kleinere Sterne */
+[data-ui] .pl-table th.pl-w-club { width: 176px; }
+[data-ui] .pl-table th.pl-w-age { width: 50px; }
+[data-ui] .pl-table th.pl-w-nat { width: 42px; }
+[data-ui] .pl-table th.pl-w-pos { width: 92px; }
+[data-ui] .pl-table th.pl-w-ov { width: 66px; }
+[data-ui] .pl-table th.pl-w-pot { width: 104px; }
+[data-ui] .pl-table th.pl-w-money { width: 110px; }
+[data-ui] .pl-table th.pl-w-rec { width: 58px; }
+[data-ui] .pl-table .mk-stars svg { width: 96px; height: 18px; }
+[data-ui] .pl-player, [data-ui] .pl-club { gap: 8px; }

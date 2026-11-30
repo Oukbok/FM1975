@@ -39,8 +39,6 @@
 [data-ui] .dtable td { padding-left: 7px; padding-right: 7px; }
 [data-ui="narrow"] .dtable thead th,
 [data-ui="narrow"] .dtable td { padding-left: 5px; padding-right: 5px; }
-[data-ui="narrow"] .mk-rec { max-width: 170px; }
-[data-ui="narrow"] .mk-club > span { max-width: 150px; }
 
 /* ---- Kennzahl-Kacheln: lange Beträge passen (Mitarbeiter: Gehälter auf die Einserstelle) */
 [data-ui] .sf-kpi b { font-size: 26px; }
@@ -63,16 +61,9 @@
 [data-ui] .sf-td-fit > .sf-bar { display: none; }
 [data-ui] .sf-td-skills span { margin-right: 10px; }
 
-/* ---- Angehobene Schrift (data-fs="lift", styles/34-compact-fonts.css): breite Spielertabellen
-   ohne Spalten mit wenig Informationswert. Ländercode (Flagge zeigt das Land beim Zeigen),
-   Empfehlungstext (Note mit Text beim Zeigen) und Kenntnis-Balken (die Spanne zeigt die
-   Unsicherheit) entfallen – so bleiben „Verhandeln“ und alle Werte ohne Bildlauf sichtbar. */
-[data-fs] .mk-table .mk-nat > span:not(.cflag-nat):not(.cflag-code) { display: none; }
-[data-fs] .mk-table .mk-rec-t { display: none; }
-[data-fs] .mk-table .mk-c-know { display: none; }
-/* Beobachtung (MarketTable compact, Wunsch Pascal): Kenntnisse bleiben sichtbar – dort fehlen
-   Info/Gehalt; wird es eng, fällt zuerst die Nation (data-pri 3 vor 2). */
-[data-fs] .mk.compact .mk-table .mk-c-know { display: table-cell; }
+/* ---- Angehobene Schrift (data-fs="lift", styles/34-compact-fonts.css): die Spielerlisten
+   (MarketTable, 28-playerlist.css) passen sich über schmalere Spalten und `data-pri` an –
+   zuerst fällt das Gehalt, dann die Positionen, zuletzt der Kenntnis-Balken. */
 [data-fs] .mk-rec { max-width: none; }
 /* Mitarbeiter-Markt bei angehobener Schrift: nur die stärkste Fähigkeit (alle im Profil) */
 [data-fs] .sf-td-skills span:nth-child(n + 2) { display: none; }

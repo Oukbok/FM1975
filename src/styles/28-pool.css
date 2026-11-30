@@ -63,28 +63,3 @@
 .res-from { color: var(--text-2); font-size: 14.5px; white-space: nowrap; }
 .dtable tbody tr.res-in td:first-child { box-shadow: inset 3px 0 0 var(--club-accent, var(--accent)); }
 .res-block { color: var(--text-2); font-weight: 600; }
-
-/* Spielerpool im Aufbau einer Marktwert-Liste (views/transfers/pool/PoolTable.tsx, Wunsch Pascal):
-   zweizeilige Zellen Spieler/Position und Verein/Liga, feste Spaltenbreiten, Marktwert rechts fett. */
-.ptm-table { table-layout: fixed; width: 100%; }
-.ptm-table col.ptm-w-check { width: 34px; }
-.ptm-table col.ptm-w-rank { width: 44px; }
-.ptm-table col.ptm-w-age { width: 86px; }
-.ptm-table th { white-space: nowrap; }
-.ptm-table col.ptm-w-nat { width: 56px; }
-.ptm-table col.ptm-w-club { width: 32%; }
-.ptm-table col.ptm-w-value { width: 172px; }
-.ptm-table td { height: 54px; }
-.ptm-rank { text-align: center; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.ptm-player { overflow: hidden; }
-.ptm-player, .ptm-clubin { display: flex; align-items: center; gap: 10px; min-width: 0; }
-td.ptm-player { display: table-cell; }
-.ptm-player > .ptm-face { display: inline-flex; flex: none; vertical-align: middle; margin-right: 10px; }
-.ptm-player > .ptm-who { display: inline-flex; vertical-align: middle; max-width: calc(100% - 46px); }
-.ptm-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
-.ptm-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 600; }
-.ptm-name .mk-pname, .ptm-cname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ptm-cname { font-weight: 600; color: var(--text); }
-.ptm-sub { font-size: 13px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ptm-club { overflow: hidden; }
-.ptm-value { font-weight: 700; color: var(--text); white-space: nowrap; }

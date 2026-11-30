@@ -7,8 +7,6 @@
 .mib-box > .dbox-body { padding: 0; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
 
 /* Tabelle im Modus „side“: Platz geht an den Verein */
-.mk.side .mk-club > span { max-width: 300px; }
-.mk.side .mk-c-nat { width: 56px; }
 .mk.side tr.sel td { background: var(--sel-bg); }
 .mk.side tr.sel td:first-child { box-shadow: inset 4px 0 0 var(--club-accent, var(--accent)); }
 .mk.side .mk-rec { justify-content: center; }
@@ -133,13 +131,6 @@
 [data-fs] .mib-deal { height: 64px; }
 [data-fs] .mib-deal-s { white-space: normal; line-height: 1.1; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 [data-fs] .mib-pt:nth-child(n + 3) { display: none; }
-/* Tabelle bei angehobener Schrift: Kenntnis-Balken bleibt (33-compact.css blendet ihn sonst aus), schmaler Knopf */
-[data-fs] .mk.side .mk-table .mk-c-know { display: table-cell; }
-[data-fs] .mk.side .mk-table td .dchip { padding: 0 8px; }
-/* lange Namen/Vereine enden mit „…“ (voller Text als Tooltip, ui/ellipsisTitle.ts; ganz in der Box) */
-[data-fs] .mk.side .mk-club > span { max-width: 140px; }
-[data-fs] .mk.side .mk-stars svg { height: 17px; width: auto; }
-[data-fs] .mk.side .mk-pname { display: inline-block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
 [data-fs] .mib-note { min-height: 2.6em; }
 /* Arbeitserlaubnis (engine/workPermit.ts): ja grün, nein rot; Kurzgrund darf kürzen. */
 .mib-permit { cursor: help; }

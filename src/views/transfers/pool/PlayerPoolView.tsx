@@ -1,9 +1,9 @@
 // =============================================================================
 // TRANSFERS › SPIELERPOOL (Wunsch Pascal): alle Spieler der Welt
 // -----------------------------------------------------------------------------
-// Voreinstellung „Weltbeste“, Seiten zu 100 Spielern. Tabelle im Aufbau einer Marktwert-Liste
-// (Wunsch Pascal: „genau wie bei Transfermarkt“, pool/PoolTable.tsx: # · Spieler/Position · Alter ·
-// Nat. · Verein/Liga · Marktwert, Info-Knopf für alle), sortiert nach geschätztem Marktwert.
+// Voreinstellung „Weltbeste“, Seiten zu 100 Spielern. Dieselbe Tabelle wie der Transfermarkt
+// (Wunsch Pascal 11/2026, MarketTable.tsx – Design-Vorbild Spielerlisten), sortiert nach
+// geschätztem Marktwert; Spaltenköpfe sortieren über alle Seiten.
 // Filter-Popup in der Reiterleiste; Klick wählt den Spieler für die Spielerinfo-Box rechts
 // (Verhandeln/Scouten/Beobachten dort), Doppelklick → Profil.
 // Unbekannte Spieler zeigen nur geschätzte Spannen (game/playerPool.ts).
@@ -19,8 +19,7 @@ import { countryName, worldPreviewPlayer } from '../../../game/worldPool';
 import { DashBox, DashPage, Empty } from '../../../ui/DashPage';
 import { InfoTip } from '../../../ui/InfoTip';
 import { SubTabsPage, useSubTab } from '../../../ui/SubTabs';
-import { sortRows, type MarketSort, type MarketSortKey } from '../MarketTable';
-import { PoolTable } from './PoolTable';
+import { MarketTable, sortRows, type MarketSort, type MarketSortKey } from '../MarketTable';
 import { MarketInfoBox } from '../MarketInfoBox';
 import { EMPTY_FILTER, FilterButton, filterCount, passes, type MarketFilter } from '../MarketFilter';
 
@@ -82,7 +81,7 @@ export function PlayerPoolView({ g, onChange = () => {} }: { g: Game; onChange?:
       <DashPage className="mk-split">
         <DashBox bare title="Spielerpool" span={1} rows={2} flush className="mk-box-wide">
           {shown.length ? (
-            <PoolTable g={g} rows={shown} info={info} offset={pg * PAGE} count={list.length}
+            <MarketTable g={g} rows={shown} info={info} count={list.length} scoutToggle={false}
               bulk={(ids, clear) => <ScoutBulkButton g={g} ids={ids} clear={clear} />}
               sort={key} onSort={(s) => { setSort(s); setPage(0); }} onOpen={(id) => setProfile(id)} selectedId={selRow?.id ?? null} onSelect={setSelId}
               extra={<span className="muted">Doppelklick öffnet das Profil · Marktwerte geschätzt, Scouten verringert die Spannen</span>} />
