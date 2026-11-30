@@ -1,4 +1,5 @@
 import { NEUTRAL_NAMES_V } from './neutralNamesMigration';
+import { settleWorldStart } from './worldStartSettle';
 import { cateringSeasonStart } from './cateringGame';
 import { landNation } from '../data/nationEras';
 import { NAT_VERSION, syncNationalities } from './nationSync';
@@ -363,6 +364,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   if (g0.world && g0.euroClubs) updateWorldDepths(g0.world, g0.euroClubs, year); // tiefere Ebenen nach Länderrang (engine/worldDeep.ts)
   ensureOverseas(g0, year); // Übersee-Ligen (game/overseasLeagues.ts)
   investorSeason(g0, year, true); // Investoren bis zum Startjahr wie in echt (game/worldInvestors.ts)
+  settleWorldStart(g0, year); // später Start: Welt im Gleichgewicht, bevor die Weltkader entstehen (game/worldStartSettle.ts)
   ensureOverseas(g0, year); // Stärke-Zuschlag der Investoren
   ensureWorldPool(g0); // Weltspieler aller Vereine ohne vollen Kader (Spielerpool)
   ensureRoles(g0); // Rollen im Kader des eigenen Vereins (game/squadRolesGame.ts)

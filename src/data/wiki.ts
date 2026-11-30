@@ -20,7 +20,7 @@ import { RELEGATION_WIKI } from './wikiRelegation';
 import { OPP_FOCUS_WIKI, PLAYER_INSTR_WIKI } from './wikiTacticInstr';
 import { HARMONY_WIKI } from './wikiHarmony';
 import { ROLES_WIKI } from './wikiRoles';
-import { INVESTORS_WIKI } from './wikiInvestors';
+import { AI_JUDGEMENT_WIKI, INVESTORS_WIKI } from './wikiInvestors';
 
 export interface WikiCategory {
   id: string;
@@ -1657,6 +1657,7 @@ Jede Mannschaft hat eine Taktik „im Kopf“: die Anweisungen, die sie eingeüb
   HARMONY_WIKI,
   ROLES_WIKI,
   INVESTORS_WIKI,
+  AI_JUDGEMENT_WIKI,
   {
     id: 'set-pieces',
     category: 'tactics',
@@ -2041,7 +2042,7 @@ Im Sim-Lauf (\`node scripts/sim.mjs\`) übernimmt der Autopilot zum Saisonwechse
     title: 'Ligaruf & Entwicklung der Ligen (frei oder historisch)',
     keywords: ['ligaruf', 'ruf', 'liga', 'länder', 'fünfjahreswertung', 'koeffizient', 'uefa', 'top 5', 'historisch', 'frei', 'europapokal', 'startplätze', 'landesniveau', 'portugal', 'italien', 'spanien', 'england'],
     body: `## Ligaruf & Entwicklung der Ligen
-Jedes Land im Europa-Hintergrund hat einen **Ligaruf** von 0 bis 100 – 100 ist die beste Liga Europas, um 80 liegen die übrigen großen Ligen, um 60 solide Mittelklasse, um 40 kleine Ligen. Der Ruf bestimmt das **Landesniveau**: **4 Punkte Ruf = 1 Punkt Stärke** für die Vereine des Landes (20 Punkte also 5 Stärkepunkte). Die Vereine wachsen über zwei, drei Jahre an das neue Niveau heran. Damit wirkt der Ruf auf alles Weitere: Europapokal-Ergebnisse, **Fünfjahreswertung** und die Zahl der **Startplätze** im Europapokal.
+Jedes Land im Europa-Hintergrund hat einen **Ligaruf** von 0 bis 100 – die beste Liga einer Zeit steht bei rund 90, um 75–85 liegen die übrigen großen Ligen, um 60 solide Mittelklasse, um 40 kleine Ligen. **100 ist schwer zu erreichen:** Die letzten zehn Punkte gibt es nur, wenn die Vereine eines Landes **mehrere Jahre hintereinander fast alle Europapokale** gewinnen (gezählt werden die letzten fünf Saisons; ein Jahr mit allen Titeln allein reicht nicht). Das gilt auch für dein Heimatland. Der Ruf bestimmt das **Landesniveau**: **4 Punkte Ruf = 1 Punkt Stärke** für die Vereine des Landes (20 Punkte also 5 Stärkepunkte). Die Vereine wachsen über zwei, drei Jahre an das neue Niveau heran. Damit wirkt der Ruf auf alles Weitere: Europapokal-Ergebnisse, **Fünfjahreswertung** und die Zahl der **Startplätze** im Europapokal.
 
 ### Beim Spielstart wählen
 Im Schritt **Realismus** wählst du einen von drei Graden (Artikel „Realismus: Historisch, Lebendige Geschichte, Frei“):

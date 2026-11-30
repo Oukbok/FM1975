@@ -326,9 +326,11 @@ export function investorWorld(g: Game, year: number): void {
     if (k <= 0) continue; // fremdfinanziert: kein Schub
     const m = w.meta[id], e = euro[id];
     if (m && e && !id.startsWith('w_ct_')) {
-      const f = Math.min(1, k / 0.8); // ab Faktor 1,8 voller Schub wie bisher
+      // Ab Faktor 1,8 voller Schub wie bisher; kleine Investoren heben die Größe nur bis 0,55 + k/2.
+      const f = Math.min(1, k / 0.8);
+      const sizeT = Math.min(0.95, 0.55 + k * 0.5);
       m.home = Math.max(m.home, m.home + (clamp(0.85 + k * 0.05, 0, 0.97) - m.home) * f);
-      m.size = clamp(m.size + (0.95 - m.size) * 0.3 * f, 0, 1);
+      if (m.size < sizeT) m.size = clamp(m.size + (sizeT - m.size) * 0.3, 0, 1);
       e.strength = Math.round(clamp(e.strength + k * 0.8, 40, 86));
     }
     const s = g.simClubs?.[id];

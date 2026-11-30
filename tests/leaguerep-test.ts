@@ -108,7 +108,7 @@ function probe(mode: LeagueRepMode, off: number): { before: number; after: numbe
   const es = w.countries.Spanien;
   const anyEs = es.tiers[0][0];
   const anyOther = w.countries.Italien.tiers[0][0];
-  const allCups = (u: string) => ({ ec: { winnerClubId: anyEs }, cwc: null, uefa: { winnerClubId: u } });
+  const allCups = (u: string, e = anyEs) => ({ ec: { winnerClubId: e }, cwc: null, uefa: { winnerClubId: u } });
   const cof = (id: string) => (id === anyEs ? 'Spanien' : id === anyOther ? 'Italien' : null);
   recordEuroTitles(w, 2011, allCups(anyEs) as any, cof);
   const one = dominanceBonus(w, 'Spanien');
@@ -117,9 +117,9 @@ function probe(mode: LeagueRepMode, off: number): { before: number; after: numbe
   const five = dominanceBonus(w, 'Spanien');
   if (five < 9.99) fail(`Fünf Jahre alle Titel: Zuschlag nur ${five}`);
   const w2 = initWorld(allEuroClubs(), 2010);
-  for (let y = 2011; y <= 2015; y++) recordEuroTitles(w2, y, allCups(y % 2 ? anyEs : anyOther) as any, cof);
+  for (let y = 2011; y <= 2015; y++) recordEuroTitles(w2, y, allCups(anyOther, y % 2 ? anyEs : anyOther) as any, cof);
   const half = dominanceBonus(w2, 'Spanien');
-  if (half >= 6) fail(`Nur Landesmeister-Titel (Hälfte): Zuschlag ${half} zu hoch`);
+  if (half >= 6) fail(`Landesmeister jedes zweite Jahr: Zuschlag ${half} zu hoch`);
   // Spanien steht an der Spitze der Fünfjahreswertung → verdient mit Dominanz bis 100
   es.coef = [30, 30, 30, 30, 30]; es.rep = 95;
   for (let y = 2016; y < 2026; y++) { recordEuroTitles(w, y, allCups(anyEs) as any, cof); seasonLeagueRep(w, y, 'free', 'Deutschland'); }
