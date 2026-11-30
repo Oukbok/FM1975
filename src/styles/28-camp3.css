@@ -137,14 +137,14 @@
 .cp-pl { grid-template-columns: 20px 94px minmax(0, 1fr) 52px 66px 40px 84px; gap: 8px; padding: 4px 6px; }
 .cp-pl > * { min-width: 0; }
 .cp-pl-pos { display: flex; overflow: hidden; }
-.cp-pl .posb { width: auto; max-width: 100%; }
+.cp-pl .posb.posb-c.posb-n { width: auto; max-width: 100%; } /* schlägt [data-fs] .posb.posb-c (88 px) */
 .cp-pl .pb-more-n { height: 18px; padding: 0 3px; font-size: 10.5px; }
 [data-fs] .cp-pl .pb-more-n { height: 22px; }
 .cp-pl.head .cp-sort { display: block; overflow: hidden; text-overflow: ellipsis; }
 .cp-pl.head .cp-h-st { text-align: left; }
 .cp-pl-fit { display: flex; justify-content: flex-end; }
 [data-fs] .cp-squad { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
-[data-fs] .cp-pl { grid-template-columns: 20px 120px minmax(0, 1fr) 44px 68px 30px 64px; gap: 6px; padding: 4px 4px; }
+[data-fs] .cp-pl { grid-template-columns: 20px 112px minmax(0, 1fr) 54px 68px 30px 64px; gap: 6px; padding: 4px 4px; }
 [data-fs] .cp-squad .cp-pl.head { font-size: 12.5px; letter-spacing: 0; }
 /* Kopf-Knöpfe: sonst greift die angehobene Knopfschrift ([data-fs] button) */
 [data-fs] .cp-squad .cp-pl.head .cp-sort { letter-spacing: 0; font-size: 12.5px; }
