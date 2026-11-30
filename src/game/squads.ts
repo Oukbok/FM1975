@@ -85,6 +85,27 @@ export function seasonShirtNumbers(game: Game, year: number): void {
   }
 }
 
+/**
+ * Doppelte Rückennummern auflösen (Kontrolllauf 11/2026: KI-Wechsel im Fenster brachten die alte Nummer mit –
+ * zwei Spieler mit derselben Nummer bis zum nächsten Saisonwechsel). Täglich aus day.ts: nur Kader mit Doppelung
+ * werden nachgezogen; wer die Nummer zuerst hatte (früher in `playerIds`), behält sie, der Neue bekommt eine freie.
+ */
+export function fixDuplicateShirts(game: Game, year: number): number {
+  let n = 0;
+  for (const club of Object.values(game.clubs)) {
+    const seen = new Set<number>();
+    let dup = false;
+    for (const id of club.playerIds) {
+      const s = game.players[id]?.shirtNumber ?? 0;
+      if (!s) continue;
+      if (seen.has(s)) { dup = true; break; }
+      seen.add(s);
+    }
+    if (dup) n += assignShirtNumbers(club, game.players, year);
+  }
+  return n;
+}
+
 /** Konsistenz: Kaderlisten ohne Geister-IDs/Dubletten, jeder Spieler genau einem Verein zugeordnet. */
 export function repairSquadLists(game: Game): number {
   let fixed = 0;

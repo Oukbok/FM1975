@@ -62,7 +62,7 @@ import { cohesionDaily } from './cohesionGame';
 import { harmonyDaily } from './harmonyGame';
 import { buyBackDaily, contractClausesDaily } from './playerWishesGame';
 import { contractBonusesDaily, contractSeasonEndDaily } from './contractClausesGame';
-import { assignShirtNumbers, repairSquadLists } from './squads';
+import { assignShirtNumbers, fixDuplicateShirts, repairSquadLists } from './squads';
 import { shirtSeasonOf } from '../engine/shirtNumbers';
 import { applyEuphoria, monthlyClubEvents } from './clubEventsGame';
 import { announceUpcomingRules } from './ruleNotice';
@@ -285,6 +285,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   contractBonusesDaily(g, today); // Vertrag 2.0: Einsatz-/Tor-/Zu-null-Prämien (game/contractClausesGame.ts)
   contractSeasonEndDaily(g, today); // Vertrag 2.0: Titelprämie, Klassenerhalt vormerken (29.6.)
   { const mc = g.clubs[g.managedClubId]; if (mc) assignShirtNumbers(mc, g.players, shirtSeasonOf(today)); }
+  fixDuplicateShirts(g, shirtSeasonOf(today)); // KI-Kader: Neuzugänge mit schon vergebener Nummer (game/squads.ts)
   buyBackDaily(g, today, (p, from, to, fee) => { transferPlayer(g, p, from, to, fee, today); repairSquadLists(g); });
   transferTalkDaily(g, today);
   scoutingDaily(g, today, (id) => knowledgeOf(g, id)); // Einzel-Scouting (Transfermarkt › Scouting)

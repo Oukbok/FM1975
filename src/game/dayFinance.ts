@@ -22,6 +22,10 @@ export function monthlyFinanceClose(g: Game, today: string, curMonth: string): v
   const staffed = new Set(staffedClubs(g).map((c) => c.id));
   for (const club of Object.values(g.clubs)) {
     if (club.finances.lastMonthlyBooking === curMonth) continue;
+    // Pokal-Amateure (`am…`, `amr-…`, data/generate.ts generateCupAmateurs / game/reservePyramid.ts) sind nur
+    // Pokalgegner ohne Haushalt: vorher buchten sie Monat für Monat Gehälter/Unterhalt ohne Einnahmen und
+    // standen nach 30 Jahren mit −500 Mio. € in den Büchern (Kontrolllauf 11/2026).
+    if (club.id.startsWith('am')) continue;
     const isMine = club.id === g.managedClubId;
     const m = bookMonthly(club, g.players, today, g.table, isMine, economyScale(yearOf(today)));
     // KI-Vereine zahlen ihren Stab wie du deinen (game/staffAi.ts).

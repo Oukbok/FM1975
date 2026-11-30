@@ -7,7 +7,7 @@
 import type { MatchSim } from './sim';
 import type { TeamState } from './state';
 import { shot } from './actions';
-import { advantage, aerial, airDefRole, airRole, fieldOf, keeperOf, pickC, pulse } from './attack';
+import { advantage, aerial, airDefRole, airRole, fieldOf, keeperOf, pickC, pickMust, pulse } from './attack';
 import { aerialSkill, duelP, finishSkill, keeperValue } from './skills';
 import { commBias, REF, whyAerial } from './traits';
 import type { MPlayer, ShotOutcome } from './types';
@@ -39,7 +39,7 @@ function setPieceDelivery(sim: MatchSim, T: TeamState, O: TeamState, taker: MPla
     return;
   }
   const tgt = pickC(sim, T, 30, (m) => airRole(m, true) * sq(aerialSkill(m)), taker) ?? taker;
-  const dd = pickC(sim, O, 31, (m) => airDefRole(m) * sq(aerialSkill(m)))!;
+  const dd = pickMust(sim, O, 31, (m) => airDefRole(m) * sq(aerialSkill(m)));
   if (!dd) return;
   const adv = advantage(sim, T, O);
   // Hereingabe (Ecken/Freistöße) gegen Kopfball, Deckung der Verteidiger und Kommandos des Torwarts (traits.ts)
