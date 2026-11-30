@@ -28,6 +28,7 @@ import RoleTab from './player/RoleTab';
 import ActionBar from './player/ActionBar';
 import { useClubProfile } from './club/ClubLink';
 import { shownPlayer } from '../game/knowledge';
+import { useCloseOnAction } from '../ui/closeProfiles';
 
 export type Tab = 'extra' | 'general' | 'character' | 'details' | 'stats' | 'career' | 'contract' | 'role' | 'wishes' | 'report'
   // frühere Reiter (Aufrufer/alte Links) – werden abgebildet
@@ -54,6 +55,8 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
   initialTab?: Tab;
 }) {
   const [cur, setCur] = useState<Player>(player);
+  // Aktion öffnet eine neue Ansicht (Gespräch, Verhandlungstisch): Profil schließen (ui/closeProfiles.ts).
+  useCloseOnAction(onClose);
   useEffect(() => setCur(player), [player]);
   const p = cur;
   // Fremde Spieler: Anzeige nur über die Schätzung (game/knowledge.ts `shownPlayer`, Mitte der Spannen);

@@ -1,15 +1,15 @@
 // =============================================================================
 // Boxen aus dem früheren Menüpunkt „Vorstand“ (Wunsch Pascal: Vorstand entfällt):
-// Lizenz & Schulden → Finanzen (Übersicht), Kredite → Finanzen › Konto/Kredite,
+// Lizenz & Schulden → Finanzen › Kredite (Box Bonität), Kredite → Finanzen › Konto/Kredite,
 // Rechtsform & Investor → Verein (Übersicht). Namensrechte liegen in Sponsoring ›
-// Namensrechte. Dazu der Kontostand-Verlauf als LineChart für beide Finanzseiten.
+// Namensrechte. Dazu der Kontostand-Verlauf als LineChart (Konto).
 // =============================================================================
 import { useState } from 'react';
 import { yearOf } from '../../engine/economy';
-import { canOutsource, debtSummary, investorQuote, outsource, sellInvestorShare } from '../../game/clubBusiness';
+import { canOutsource, investorQuote, outsource, sellInvestorShare } from '../../game/clubBusiness';
 import { boardSeats, buyBackShares, buybackQuote, externalShare, holders, maxExternalFor, ownershipOf, partnerOffers, reintegrate, reintegrationQuote, sellPartnerShare } from '../../game/corporateGame';
 import { creditBlocked, goPublic, ipoQuote, IPO_FLOATS, quoteCredit, shareIndex } from '../../game/creditGame';
-import { APPLY_KINDS, creditRating, GRADE_LABEL, KIND_INFO } from '../../engine/credit';
+import { creditRating, GRADE_LABEL, maxTerm } from '../../engine/credit';
 import Select from '../../ui/Select';
 import type { Game } from '../../game/state';
 import { DashBox, Empty, KV, Kpi, Meter } from '../../ui/DashPage';
@@ -69,27 +69,6 @@ export function BalanceLine({ g, range, compact, forecast }: { g: Game; range: C
   return <LineChart points={pts} ghost={ghost} fmt={fmtFullDM} fmtAxis={fmtAxisMoney} compact={compact} zeroBase timeAxis axisFactor={moneyAxisFactor()} ariaLabel="Kontostand im Zeitverlauf" />;
 }
 
-export function LicenseBox({ g }: { g: Game }) {
-  const club = g.clubs[g.managedClubId];
-  const debt = debtSummary(club, yearOf(g.calendar.currentDate));
-  const ffp = club.finances.ffp;
-  return (
-    <DashBox title="Lizenz & Schulden" info="lizenz" right={debt.deduction ? `−${debt.deduction} Punkte` : undefined}>
-      <div className="dkpis">
-        <Kpi value={`${Math.round(debt.ratio * 100)} %`} label="Schulden / Umsatz" color={debt.ratio >= 0.6 ? 'var(--red)' : debt.ratio > 0.3 ? 'var(--yellow)' : 'var(--green)'} />
-        <Kpi value={fmtDM(club.finances.balance)} label="Kontostand" color={club.finances.balance < 0 ? 'var(--red)' : undefined} />
-      </div>
-      {ffp?.banSeason && <KV k="Lizenzauflage" v={ffp.note ?? 'Transfersperre'} color="var(--red)" />}
-      {debt.deduction ? <KV k="Punktabzug" v={`${debt.deduction} Punkte (${club.pointDeduction?.season})`} color="var(--red)" /> : null}
-      {ffp?.forcedRelegation && <KV k="Zwangsabstieg" v={`zum Ende ${ffp.forcedRelegation}`} color="var(--red)" strong />}
-      <div className="dnote mt8">
-        Schulden über 60 % des Jahresumsatzes: 3 Punkte Abzug, über 90 %: 6, über 120 %: 9. Wer nach einem Abzug über 150 % bleibt, steigt zwangsweise ab.
-        Stadion- und Investitionskredite zählen zu einem Viertel, andere Kredite voll. Ab 2011 gilt zusätzlich das Finanzielle Fairplay.<InfoTip k="ffp" />
-      </div>
-    </DashBox>
-  );
-}
-
 export function LoansBox({ g }: { g: Game }) {
   const club = g.clubs[g.managedClubId];
   const loans = club.loans ?? [];
@@ -99,10 +78,11 @@ export function LoansBox({ g }: { g: Game }) {
   const total = loans.reduce((a, l) => a + l.remaining, 0);
   const monthly = loans.reduce((a, l) => a + l.monthlyRate, 0);
   const block = creditBlocked(g);
-  // Kreditrahmen je Zweck (mittlere Laufzeit wie im Antrag) – Wunsch Pascal: Konto auch ohne Kredite gefüllt.
-  const frame = APPLY_KINDS.map((k) => {
-    const t = KIND_INFO[k].terms;
-    return { k, label: KIND_INFO[k].label, max: quoteCredit(g, k, 0, t[Math.min(1, t.length - 1)], false).maxPrincipal };
+  // Kreditrahmen (Wunsch Pascal: Konto auch ohne Kredite gefüllt): frei verfügbar über 5 Jahre,
+  // Investitionen über die längste Laufzeit der Epoche.
+  const frame = (['liquidity', 'infra'] as const).map((k) => {
+    const yrs = k === 'infra' ? maxTerm(year, k, r.grade) : Math.min(5, maxTerm(year, k, r.grade));
+    return { k, label: `${k === 'infra' ? 'Investitionen' : 'Konto / Transferbudget'} · ${yrs} J.`, max: quoteCredit(g, k, 0, yrs, false).maxPrincipal };
   });
   return (
     <DashBox title="Kredite" info="kredite" right={loans.length ? `${loans.length}` : undefined} className="ko-loans">

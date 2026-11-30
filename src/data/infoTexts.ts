@@ -444,17 +444,17 @@ export const INFO_TEXTS = {
   },
   kredite: {
     title: 'Kredite',
-    text: 'Kredite gibt es für Liquidität, Transfers und Investitionen (Finanzen › Kredite) sowie direkt für Stadionausbauten. Ratenkredite zahlen jeden Monat Zins und Tilgung, endfällige nur Zinsen und am Ende die Restschuld. Zinsen sind Ausgaben, die Tilgung nicht – sie mindert nur das Konto. Ablösen kostet je nach Zweck bis zu 2 % Gebühr; eine Fan-Anleihe läuft bis zum Ende.',
+    text: 'Kredite beantragst du unter Finanzen › Kredite (ein Antrag, Gutschrift aufs Konto, ins Transferbudget oder für Investitionen) sowie direkt für Stadionausbauten. Ratenkredite zahlen jeden Monat Zins und Tilgung, endfällige nur Zinsen und am Ende die Restschuld. Zinsen sind Ausgaben, die Tilgung nicht – sie mindert nur das Konto. Ablösen kostet je nach Zweck bis zu 2 % Gebühr; eine Fan-Anleihe läuft bis zum Ende.',
     wiki: 'finance-credit',
   },
   bonitaet: {
     title: 'Bonität',
-    text: 'Die Hausbank bewertet den Verein mit 0–100 Punkten (A sehr gut bis E nicht kreditwürdig): Schulden gegen Umsatz, Rücklagen, Ergebnisse der letzten drei Jahre, Kapitaldienst laufender Kredite, Gehaltsquote, Ansehen, Punktabzug. Von der Note hängen Zinsaufschlag (A 0,5 bis D 4,5 Prozentpunkte) und Höchstsumme ab; bei D gibt es nur noch Betriebsmittel.',
+    text: 'Die Hausbank bewertet den Verein mit 0–100 Punkten (A sehr gut bis E nicht kreditwürdig): Schulden gegen Umsatz, Rücklagen, Ergebnisse der letzten drei Jahre, Kapitaldienst laufender Kredite, Gehaltsquote, Ansehen, Punktabzug. Von der Note hängen Zinsaufschlag (A 0,5 bis D 4,5 Prozentpunkte), Höchstsumme und längste Laufzeit ab (C bis 15, D bis 3 Jahre, nur aufs Konto).',
     wiki: 'finance-credit',
   },
   kreditAntrag: {
     title: 'Kredit beantragen',
-    text: 'Zins = Leitzins-Niveau der Epoche (1975 rund 8,5 %, 1981 über 10 %, um 2016 unter 3 %, ab 2023 wieder um 5 %) plus Aufschlag für Bonität, Laufzeit und Zweck. Die Bank verlangt, dass alle Raten zusammen tragbar bleiben (je nach Zweck 8–15 % des Jahresumsatzes). Transferkredite füllen das Transferbudget, Investitionskredite das Infrastruktur-Budget.',
+    text: 'Ein Antrag: Betrag, Laufzeit in Jahren, Raten oder endfällig (bis 10 Jahre) und die Gutschrift. Zins = Bauzins der Epoche (1975 rund 8,5 %, 1981 über 10 %, um 2016 unter 3 %, ab 2023 wieder um 5 %) plus Aufschlag für Bonität und Laufzeit. Ohne Sicherheit gibt die Bank 8–12 Jahre (je Epoche), für Investitionen mit Gegenwert 20–30 Jahre und mehr Geld. Gutschrift Transferbudget füllt zusätzlich das Transferbudget, Investitionen das Infrastruktur-Budget. Alle Raten zusammen müssen tragbar bleiben (10 %, mit Sicherheit 15 % des Jahresumsatzes).',
     wiki: 'finance-credit',
   },
   spendenaufruf: {

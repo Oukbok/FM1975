@@ -1,16 +1,17 @@
 // Aktionsleiste unten im Spielerprofil (Vorbild EA Fussball Manager): runde Symbolknöpfe mit
-// Tooltip. Nur Aktionen, die es im Spiel gibt – Bericht, Spielergespräch (views/squad/talk/),
+// Tooltip. Nur Aktionen, die es im Spiel gibt – Bericht, Spielergespräch (views/squad/talk/, öffnet
+// über talkOpen.ts und schließt das Profil – Wunsch Pascal: Aktion wechselt zur neuen Ansicht),
 // Vertrag verlängern, Transferliste (eigener Kader), Transferverhandlung (fremde Spieler),
 // Leihe (eigene Spieler zur Leihe anbieten bzw. fremde ausleihen, game/loanMarket.ts/loanTalks.ts),
 // Vereinsprofil. Nicht passende Knöpfe bleiben sichtbar, aber gesperrt (Tooltip sagt warum).
 import { useState } from 'react';
+import { openPlayerTalk } from '../../views/squad/talk/talkOpen';
 import type { Player } from '../../types';
 import { useClubProfile } from '../club/ClubLink';
 import { startTalk } from '../../game/transferTalks';
 import { toggleLoanListed } from '../../game/loanMarket';
 import { startLoanTalk } from '../../game/loanTalks';
 import { materializeWorldPlayer } from '../../game/worldPool';
-import { PlayerTalkModal } from '../../views/squad/talk/PlayerTalkModal';
 import Icon from '../Icon';
 import { openContractScreen } from '../../screens/contract/contractOpen';
 import type { IconName } from '../iconPaths';
@@ -20,7 +21,6 @@ interface Act { key: string; icon: IconName; tip: string; run?: () => void; on?:
 export default function ActionBar({ p, onTab, onChange }: { p: Player; onTab: (t: 'report' | 'contract') => void; onChange: () => void }) {
   const api = useClubProfile();
   const g = api?.game;
-  const [talk, setTalk] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   if (!g) return null;
   const mine = p.clubId === g.managedClubId;
@@ -31,7 +31,7 @@ export default function ActionBar({ p, onTab, onChange }: { p: Player; onTab: (t
 
   const acts: Act[] = [
     { key: 'report', icon: 'watchlist', tip: 'Scoutbericht', run: () => onTab('report'), group: 0 },
-    { key: 'talk', icon: 'talk', tip: own ? 'Spielergespräch' : `Spielergespräch – ${onlyOwn.toLowerCase()}`, run: own ? () => setTalk(true) : undefined, group: 1 },
+    { key: 'talk', icon: 'talk', tip: own ? 'Spielergespräch' : `Spielergespräch – ${onlyOwn.toLowerCase()}`, run: own ? () => openPlayerTalk(p.id) : undefined, group: 1 },
     { key: 'contract', icon: 'contracts', tip: own ? 'Vertrag verlängern (Verhandlungstisch)' : `Vertrag verlängern – ${onlyOwn.toLowerCase()}`, run: own ? () => openContractScreen({ kind: 'renew', pid: p.id }) : undefined, group: 1 },
     {
       key: 'list', icon: 'transfers', on: own && p.transferListed,
@@ -75,7 +75,6 @@ export default function ActionBar({ p, onTab, onChange }: { p: Player; onTab: (t
         </span>
       ))}
       {note && <span className="pp3-actnote">{note}</span>}
-      {talk && <PlayerTalkModal g={g} pid={p.id} onClose={() => { setTalk(false); changed(); }} onChange={changed} />}
     </div>
   );
 }

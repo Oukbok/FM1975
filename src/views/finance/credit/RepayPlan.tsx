@@ -38,13 +38,15 @@ export function RepayPlan({ principal, monthly, rate, years, bullet }: { princip
   const top = Math.max(1, ...plan.map((p) => Math.max(p.t + p.z, p.rest)), principal);
   const axis = moneyAxis(top, 2);
   const labels = axis.ticks.map(fmtAxisMoney);
-  const pad = { l: axisLabelWidth(labels, 11), r: 6, t: 6, b: 18 };
+  const pad = { l: axisLabelWidth(labels, 11) + 8, r: 6, t: 6, b: 18 };
   const iw = Math.max(10, w - pad.l - pad.r), ih = Math.max(10, h - pad.t - pad.b);
   const y = (v: number) => pad.t + ih - (v / axis.max) * ih;
   const slot = iw / Math.max(1, plan.length);
   const bw = Math.max(4, Math.min(30, slot * 0.56));
   const restPts = [`${pad.l},${y(principal)}`, ...plan.map((p, i) => `${pad.l + (i + 1) * slot},${y(p.rest)}`)].join(' ');
   const hp = hover != null ? plan[hover] : null;
+  // Beschriftung der Jahre: bei langen Laufzeiten (bis 30 J.) nur jedes 2. bzw. 5. Jahr.
+  const step = plan.length <= 10 ? 1 : plan.length <= 20 ? 2 : 5;
   return (
     <div className="kra-chart" ref={ref} onMouseLeave={() => setHover(null)}>
       {w > 0 && h > 0 && plan.length > 0 && (
@@ -62,8 +64,8 @@ export function RepayPlan({ principal, monthly, rate, years, bullet }: { princip
                 <rect x={pad.l + i * slot} y={pad.t} width={slot} height={ih} className="kra-hit" />
                 <rect x={x} y={y(p.t)} width={bw} height={Math.max(0, y(0) - y(p.t))} className={`kra-bar-t${hover === i ? ' on' : ''}`} />
                 <rect x={x} y={y(p.t + p.z)} width={bw} height={Math.max(0, y(p.t) - y(p.t + p.z))} className={`kra-bar-z${hover === i ? ' on' : ''}`} />
-                {(plan.length <= 10 || i % 2 === 0 || i === plan.length - 1) && (
-                  <text x={pad.l + i * slot + slot / 2} y={h - 4} textAnchor="middle" className="kra-tick">{i + 1}. J.</text>
+                {(i === 0 || (i + 1) % step === 0) && (
+                  <text x={pad.l + i * slot + slot / 2} y={h - 4} textAnchor="middle" className="kra-tick">{step > 1 ? i + 1 : `${i + 1}. J.`}</text>
                 )}
               </g>
             );

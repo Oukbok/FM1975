@@ -3,7 +3,7 @@ import type { IconName } from '../components/Icon';
 export type Screen = 'dashboard' | 'table' | 'fixtures' | 'squad' | 'lineup' | 'training' | 'transfers' | 'finances' | 'youth' | 'facilities' | 'cup' | 'chronicle' | 'wiki' | 'staff' | 'marketing' | 'calendar'
   // Kategorie-Dashboards (Übersichtsseiten je Hauptkategorie)
   // (Kader/Transfers/Statistiken/Jugend/Privat ohne eigene Übersicht, Wunsch Pascal: Klick öffnet direkt die erste Unterseite)
-  | 'cat-spieltag' | 'cat-finanzen' | 'cat-verein'
+  | 'cat-spieltag' | 'cat-verein'
   // Neue Einzelseiten
   | 'tactics' | 'stadium' | 'presse' | 'vertraege' | 'meldung' | 'reserve' | 'beobachtung' | 'spielerpool' | 'scouting' | 'verhandlungen' | 'leihen' | 'sponsoring' | 'fans' | 'international' | 'nationalteams' | 'supercup' | 'vorstand' | 'ruhmeshalle' | 'akademie'
   // Winter: Hallenfußball + Trainingslager
@@ -44,8 +44,8 @@ export interface MainCat { key: string; label: string; icon: IconName; dash: Scr
 
 // `dash` = Ziel beim Klick auf die Hauptkategorie und ist immer der ERSTE Unterpunkt; dadurch
 // ist er automatisch aktiv (Header navigiert auf `dash`, der Bereichskopf `shell/AreaHead.tsx` markiert `screen === s.screen`).
-// Kategorie-Übersichten gibt es nur noch für Training, Finanzen und Verein; Kader, Jugend,
-// Transfermarkt, Statistiken und Privat führen direkt auf eine Unterseite (Wunsch Pascal).
+// Kategorie-Übersichten gibt es nur noch für Training und Verein; Kader, Jugend, Transfermarkt,
+// Finanzen (→ Konto), Statistiken und Privat führen direkt auf eine Unterseite (Wunsch Pascal).
 // Ausnahme: Privat zeigt auf Karriere (erster Unterpunkt).
 export const MENU_STRUCTURE: MainCat[] = [
   { key: 'zentrale', label: 'Zentrale', icon: 'zentrale', dash: 'dashboard', subs: [
@@ -88,9 +88,9 @@ export const MENU_STRUCTURE: MainCat[] = [
     { screen: 'verhandlungen', label: 'Verhandlungen', icon: 'negotiations' },
     { screen: 'leihen', label: 'Leihen', icon: 'swap' },
   ] },
-  { key: 'finanzen', label: 'Finanzen', icon: 'finances', dash: 'cat-finanzen', subs: [
-    { screen: 'cat-finanzen', label: 'Finanzen', icon: 'finances' },
-    // Wunsch Pascal: Konto (Kontostand, Saison, Buchungen), Bilanz (Einnahmen/Ausgaben über die Jahre), Kredite & Kapital.
+  // Wunsch Pascal: Finanzen öffnet direkt das Konto (Kontostand, Saison, Buchungen, feste Posten); die frühere
+  // Übersicht entfällt (Lizenz & Schulden → Kredite). Bilanz = Einnahmen/Ausgaben über die Jahre, Kredite & Kapital.
+  { key: 'finanzen', label: 'Finanzen', icon: 'finances', dash: 'finances', subs: [
     { screen: 'finances', label: 'Konto', icon: 'finances' },
     { screen: 'bilanz', label: 'Bilanz', icon: 'stats' },
     { screen: 'kredite', label: 'Kredite', icon: 'contracts' },

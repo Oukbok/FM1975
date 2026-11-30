@@ -26,6 +26,7 @@ import { HeaderBar } from './HeaderBar';
 import { GameOverScreen, preloadEarlyParts, preloadShellParts } from './lazyParts';
 import { warmPoolMarket } from '../game/poolMarket';
 import { OverlayLoading } from './LazyFallback';
+import PlayerTalkHost from './PlayerTalkHost';
 import { NEUTRAL_SCREENS, Screen, menuFor, screensOf } from './navigation';
 import { AreaHead } from './AreaHead';
 import { setViewMode, useViewMode } from './viewMode';
@@ -241,6 +242,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
           currentSlot, doSave, onLoad,
           contractReq, closeContract: () => { setContractReq(null); rerender(); },
         }} />
+      {/* Spielergespräch von überall (Spielerprofil, Rechtsklick-Menü): views/squad/talk/talkOpen.ts */}
+      <PlayerTalkHost g={g} onChange={rerender} />
     </div>
     </CountryProfileProvider>
     </PlayerMenuProvider>

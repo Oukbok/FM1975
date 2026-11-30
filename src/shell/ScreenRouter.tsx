@@ -61,7 +61,6 @@ function page({ screen, g, rerender, setScreen, onWatch, onReplayDraw, onOpenEdi
     case 'stadium': return <P.StadiumView g={g} onChange={ch} onGoto={setScreen} />;
     // Kategorie-Dashboards (nur noch Training/Finanzen/Verein; Gegner = Aufstellung › Gegner)
     case 'cat-spieltag': return <P.OpponentView g={g} onGoto={setScreen} onWatch={onWatch} />;
-    case 'cat-finanzen': return <P.FinanzenDashboard g={g} onGoto={setScreen} />;
     case 'cat-verein': return <P.VereinDashboard g={g} onGoto={setScreen} onChange={ch} />;
     case 'cat-training': return <P.TrainingDashboard g={g} onGoto={setScreen} />;
     // Einzelseiten

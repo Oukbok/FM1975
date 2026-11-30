@@ -5,7 +5,7 @@
 import { createNewGame } from '../src/game/newGame';
 import { monthlyClubBusiness, outsource, sellInvestorShare } from '../src/game/clubBusiness';
 import { aiCreditMonthly, askFans, appealView, goPublic, ipoQuote, issueFanBond, fanBondView, payoffLoan, quoteCredit, takeCredit } from '../src/game/creditGame';
-import { creditRate, creditRating, kindOf, startDebtLoan } from '../src/engine/credit';
+import { creditRate, creditRating, kindOf, maxTerm, startDebtLoan, USE_KIND } from '../src/engine/credit';
 import { closeSeasonFinances, checkLicense, lastRevenue } from '../src/engine/clubEconomy';
 import { insolvencyVerdict } from '../src/engine/clubBusiness';
 import { externalShare } from '../src/game/corporateGame';
@@ -152,6 +152,37 @@ const last = rows[rows.length - 2];
 ok(rows[rows.length - 1].live && last.season === '2001/02', `Bilanz: ${rows.length} Saisons, letzte abgeschlossen ${last.season}`);
 ok(last.income.some((p) => p.cat.fin && p.value > 0), 'Bilanz zeigt Kreditauszahlung schraffiert');
 ok(me.finances.financing === undefined, 'Finanzierung zum Saisonende zurückgesetzt');
+
+// --- Ein Kreditantrag (Wunsch Pascal 11/2026): Laufzeit in Jahren, Zins nur nach Laufzeit + Bonität ---
+ok(maxTerm(1975, 'infra') === 20 && maxTerm(1995, 'infra') === 25 && maxTerm(2010, 'infra') === 30, 'Investitionen: 20/25/30 Jahre je Epoche');
+ok(maxTerm(1975, 'liquidity') === 8 && maxTerm(2010, 'transfer') === 12, 'Ohne Sicherheit: 8 bzw. 12 Jahre');
+ok(maxTerm(2010, 'infra', 'C') === 15 && maxTerm(2010, 'liquidity', 'D') === 3, 'Schwache Bonität verkürzt die Laufzeit');
+ok(creditRate(1990, 'liquidity', 'B', 7, false) === creditRate(1990, 'transfer', 'B', 7, false) && creditRate(1990, 'transfer', 'B', 7, false) === creditRate(1990, 'infra', 'B', 7, false), 'Zins hängt nicht von der Gutschrift ab');
+ok(creditRate(1990, 'infra', 'B', 30, false) > creditRate(1990, 'infra', 'B', 20, false) && creditRate(1990, 'infra', 'B', 30, false) - creditRate(1990, 'infra', 'B', 3, false) < 0.0151, `30 Jahre: Aufschlag ${((creditRate(1990, 'infra', 'B', 30, false) - creditRate(1990, 'infra', 'B', 3, false)) * 100).toFixed(2)} Punkte`);
+{
+  const save = { date: g.calendar.currentDate, loans: me.loans, bal: me.finances.balance };
+  g.calendar.currentDate = '1995-08-01';
+  me.loans = [];
+  me.finances.balance = 2_000_000;
+  me.finances.seasonHistory = hist(8_000_000, 600_000) as any;
+  const long = quoteCredit(g, 'infra', 0, 25, false);
+  ok(long.maxPrincipal > 0 && quoteCredit(g, 'infra', long.maxPrincipal, 25, false).ok, `1995: Investitionskredit über 25 Jahre bis ${long.maxPrincipal}`);
+  ok(!quoteCredit(g, 'infra', 500_000, 26, false).ok, '1995: 26 Jahre abgelehnt');
+  ok(!quoteCredit(g, 'liquidity', 500_000, 15, false).ok, 'Ohne Sicherheit keine 15 Jahre');
+  ok(quoteCredit(g, 'liquidity', 500_000, 7, false).ok, 'Konto-Kredit über 7 Jahre (jede ganze Jahreszahl)');
+  ok(!quoteCredit(g, 'infra', 500_000, 15, true).bullet, 'Endfällig höchstens 10 Jahre');
+  ok(USE_KIND.transfer === 'transfer' && USE_KIND.infra === 'infra' && USE_KIND.konto === 'liquidity', 'Gutschrift bestimmt die Kreditart');
+  const r25 = takeCredit(g, 'infra', 1_000_000, 25, false);
+  const l25 = me.loans!.find((l) => l.months === 300);
+  ok(r25.ok && !!l25 && kindOf(l25) === 'infra' && l25.purpose === 'Investitionskredit', `25-Jahres-Kredit angelegt (${l25?.purpose})`);
+  // Spielstand-Kompatibilität: alter Kredit mit Laufzeit, die es heute nicht mehr gäbe, läuft weiter.
+  const old = { id: 'loan-alt', purpose: 'Transferkredit', principal: 600_000, remaining: 600_000, monthlyRate: 20_000, annualRate: 0.09, startDate: '1994-08-01', months: 36, paidMonths: 12, kind: 'transfer' as const };
+  me.loans!.push(old);
+  monthlyClubBusiness(g, '1995-09-01');
+  const oldNow = me.loans!.find((l) => l.id === 'loan-alt');
+  ok(!!oldNow && oldNow.paidMonths === 13 && oldNow.remaining < 600_000, 'Alter Kredit läuft unverändert weiter');
+  g.calendar.currentDate = save.date; me.loans = save.loans; me.finances.balance = save.bal;
+}
 
 // --- Mehrheitseigner + Achsen (Wunsch Pascal 11/2026) ---
 runOwnerChecks(g, ok);

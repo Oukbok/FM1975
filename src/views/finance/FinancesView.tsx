@@ -7,6 +7,7 @@ import { DashBox, DashPage, Empty, KV, Kpi, Meter } from '../../ui/DashPage';
 import { fmtCompactDM, fmtDateShort, fmtFullDM, fmtPrice, fmtWage, wageUnit } from '../../ui/format';
 import { useState, type ReactNode } from 'react';
 import Select from '../../ui/Select';
+import Seg from '../../ui/Seg';
 import type { InfoKey } from '../../data/infoTexts';
 import { BalanceLine, LoansBox, useBalanceRange } from './businessBoxes';
 import { InfoTip } from '../../ui/InfoTip';
@@ -64,6 +65,8 @@ export function FinancesView({ g }: { g: Game }) {
   const hist = [...(live.seasonHistory ?? [])].reverse();
   const seasons = [g.season, ...hist.map((h) => h.season).filter((x) => x !== g.season)];
   const [selSeason, setSelSeason] = useState(g.season);
+  // Feste Monatsposten (früher Box der Finanz-Übersicht, Wunsch Pascal: Finanzen öffnet direkt das Konto).
+  const [fixedPick, setFixed] = useState(false);
   const bal = useBalanceRange(g);
   const cur = seasons.includes(selSeason) ? selSeason : g.season;
   const rec = cur === g.season ? null : hist.find((h) => h.season === cur) ?? null;
@@ -94,6 +97,7 @@ export function FinancesView({ g }: { g: Game }) {
   if (monthly.net < 0) warnings.push(`Feste Monatskosten übersteigen feste Erträge um ${fmtCompactDM(-monthly.net)} – Heimspiele müssen das ausgleichen.`);
   const sign = (v: number) => (v >= 0 ? '+' : '−') + fmtCompactDM(Math.abs(v));
   // Neue Saison ohne Buchungen (Wunsch Pascal: Konto nicht leer): Schätzung statt lauter „–“.
+  const showFixed = fixedPick || fin.transactions.length === 0;
   const est = !rec && income === 0 && expense === 0 ? seasonEstimate(g) : null;
   const estIn = est ? est.income.reduce((a, r) => a + r.value, 0) : 0;
   const estOut = est ? est.expense.reduce((a, r) => a + r.value, 0) : 0;
@@ -175,16 +179,18 @@ export function FinancesView({ g }: { g: Game }) {
           ))}
         </DashBox>
       ) : (
-      <DashBox title={fin.transactions.length ? 'Letzte Buchungen' : 'Feste Monatsposten'} icon="contracts" right={fin.transactions.length ? `${fin.transactions.length}` : undefined}>
-        {fin.transactions.length === 0 ? <>
-          <div className="dsec">Feste Posten je Monat</div>
+      <DashBox title={showFixed ? 'Feste Monatsposten' : 'Letzte Buchungen'} info={showFixed ? 'fixposten' : undefined} icon="contracts"
+        right={fin.transactions.length ? <span className="rseg"><Seg size="s" value={showFixed ? 'f' : 'b'} onChange={(v) => setFixed(v === 'f')} aria-label="Anzeige"
+          options={[{ v: 'b', label: 'Buchungen' }, { v: 'f', label: 'Feste Posten' }]} /></span> : undefined}>
+        {showFixed ? <>
           {monthlyRows(g).map((r) => (
             <div key={r.label} className="dlist-row">
               <span className="grow">{r.label}</span>
               <span className="val" style={{ color: r.value >= 0 ? 'var(--green)' : 'var(--red)' }}>{r.value >= 0 ? '+' : '−'}{fmtCompactDM(Math.abs(r.value))}</span>
             </div>
           ))}
-          <div className="dnote mt8">Noch keine Buchungen in dieser Saison. Diese Posten bucht der Verein am Ersten jedes Monats.</div>
+          <div className="dlist-row"><span className="grow"><b>Saldo je Monat</b></span><span className="val" style={{ color: monthly.net >= 0 ? 'var(--green)' : 'var(--red)' }}><b>{sign(monthly.net)}</b></span></div>
+          <div className="dnote mt8">{fin.transactions.length ? 'Diese Posten bucht der Verein am Ersten jedes Monats; Spieltage, Prämien und Transfers kommen dazu.' : 'Noch keine Buchungen in dieser Saison. Diese Posten bucht der Verein am Ersten jedes Monats.'}</div>
         </> : fin.transactions.slice(0, 40).map((t) => (
           <div key={t.id} className="dlist-row">
             <span className="meta" style={{ minWidth: 70 }}>{fmtDateShort(t.date).dmy}</span>

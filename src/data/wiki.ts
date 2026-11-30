@@ -2296,7 +2296,7 @@ Der Trainerstab meldet, wer auffällig zulegt, wer trotz Luft nach oben stagnier
     title: 'Finanzen – Überblick',
     keywords: ['finanzen', 'kontostand', 'budget', 'bilanz', 'dm', 'mark', 'euro', 'währung', 'wirtschaft', 'epoche'],
     body: `## Bereich "Finanzen"
-Der Bereich **Finanzen** (unteres Menü, ) zeigt Kontostand, Budgets, die aufgeschlüsselte Einnahmen-/Ausgaben-Bilanz der Saison, einen Verlaufsgraphen, eine Prognose bis Saisonende sowie die letzten Buchungen.
+Ein Klick auf **Finanzen** öffnet direkt das **Konto**: Kontostand mit Verlauf und Prognose bis Saisonende, Transfer- und Gehaltsbudget, Einnahmen und Ausgaben der Saison, Kredite mit Kreditrahmen sowie die letzten Buchungen – umschaltbar auf die **festen Monatsposten** (Sponsoring, TV, Mitglieder, Gehälter, Stadion …). Daneben: **Bilanz** (die Jahre im Vergleich), **Kredite** (Bonität, Lizenz & Schulden, Kreditantrag, Fans, Börse), **Budget**, **Sponsoring**, **Fanartikel** und **Marketing**.
 
 ## Währung des Heimatlands — automatisch
 Alle Beträge erscheinen in der **Währung deines Heimatlands, wie sie an diesem Tag galt** – Kontostand, Gehälter, Ablösen, Eintrittspreise, Prämien, Nachrichten, Presse und auch die Beispielbeträge hier im Wiki:
@@ -2596,7 +2596,7 @@ Jede Fläche ist ein eigener Vertrag mit Partner, Branche, Herkunftsland, Jahres
 | Ärmel | 2017/18 | vorher vermarktete die Liga den Ärmel |
 | Krypto/NFT | 2021–22 | Einbruch nach der FTX-Pleite im November 2022 |
 
-Namensrechte am Stadion (ab 2000) verkaufst du im Reiter **Namensrechte**. Rechtsform & Investor stehen unter Verein › Verein, Lizenz & Schulden unter Finanzen › Finanzen, Kredite, Bonität, Fan-Anleihe und Börsengang unter Finanzen › Kredite, die Einnahmen und Ausgaben der letzten Jahre unter Finanzen › Bilanz.
+Namensrechte am Stadion (ab 2000) verkaufst du im Reiter **Namensrechte**. Rechtsform & Investor stehen unter Verein › Verein, Lizenz & Schulden sowie Kredite, Bonität, Fan-Anleihe und Börsengang unter Finanzen › Kredite, die Einnahmen und Ausgaben der letzten Jahre unter Finanzen › Bilanz.
 
 ## Die Seite Sponsoring
 Vier Reiter: **Hauptsponsor** (Einnahmen dieser Saison, Marke & Pflichten, die Trikot-Partner Brust | Ausrüster | Ärmel neben deinem Heimtrikot und darunter alle offenen Trikot-Angebote als Vergleichstabelle – pro Jahr, Laufzeit, Gesamtsumme, Prämien, Klauseln, Image – mit den Knöpfen **Unterschreiben** und **Verhandeln**; fährst du mit dem Zeiger über ein Angebot, zeigt das Trikot sein Logo), **Namensrechte** (Stadion von oben mit allen Tribünen, Stadionname und Angebote), **Sponsoren-Pyramide** (Premium-, Neben- und lokale Sponsoren als Logo-Kacheln; gestrichelt = frei, mit Zahl der Angebote; blass = kommt erst in einer späteren Epoche) und **Bandenwerbung** (Spielfeldrand der Epoche: bemalte Holzbanden, Kunststoff, Prismenwender, ab 2010 LED). **Linksklick** auf ein Logo, eine Bande oder Tribüne öffnet die Karteikarte mit allen Daten und Aktionen, **Rechtsklick** (Touch: lange drücken) ein Menü: Annehmen, Verhandeln, Ablehnen, Option ziehen, Auflösen, Namensrechte verkaufen bzw. verhandeln. Alle Firmen und ihre Logos sind erfunden – Ähnlichkeiten mit echten Marken sind nicht gewollt. Die Logos werden aus Name, Branche und Jahrzehnt gezeichnet (später teils als Bild). Ältere Spielstände mit früheren Firmennamen werden beim Laden auf die heutigen Namen umgestellt.
@@ -3975,17 +3975,19 @@ Zum Saisonstart prüft der Verband **alle Vereine**: Schulden (negativer Kontost
     title: 'Kredite, Fan-Anleihe und Börsengang',
     keywords: ['kredit', 'bonität', 'zins', 'tilgung', 'laufzeit', 'endfällig', 'bank', 'liquidität', 'transferkredit', 'fan-anleihe', 'spende', 'spendenaufruf', 'börse', 'aktie', 'börsengang', 'bilanz', 'altschulden', '50+1'],
     body: `## Finanzen › Kredite
-Kredite gibt es für drei Zwecke:
-- **Liquidität** (Betriebsmittel, 1–3 Jahre): für Engpässe, ohne Sicherheit etwas teurer – aber günstiger als die Überziehung des Kontos (rund 8 % im Jahr).
-- **Transfers** (2–5 Jahre): der Betrag kommt sofort ins Transferbudget.
-- **Investition** (5–15 Jahre): Stadion, Gelände, Akademie; günstig und lang, erweitert das Infrastruktur-Budget. Stadionausbauten lassen sich zusätzlich direkt auf der Stadionseite per Kredit bezahlen.
+Ein **Kreditantrag** für alles: Du wählst den **Betrag**, die **Laufzeit** exakt in Jahren per Regler, die **Tilgung** (Raten oder endfällig) und die **Gutschrift**:
+- **Konto:** das Geld steht frei zur Verfügung – günstiger als die Überziehung des Kontos (rund 8 % im Jahr).
+- **Transferbudget:** zusätzlich kommt der Betrag sofort ins Transferbudget.
+- **Investitionen:** Stadion, Gelände, Akademie; erweitert das Infrastruktur-Budget. Mit dem Gegenwert als Sicherheit gibt die Bank mehr Geld und lange Laufzeiten, bei der Überschuldung zählt der Kredit nur zu einem Viertel. Stadionausbauten lassen sich zusätzlich direkt auf der Stadionseite per Kredit bezahlen.
 
-**Tilgung:** Ratenkredite zahlen jeden Monat Zins und Tilgung (Annuität). Endfällig (nur Transfer/Investition und nur bei Bonität A oder B) zahlst du monatlich nur Zinsen, die Restschuld am Ende. Vorzeitig ablösen kostet bis zu 2 % Gebühr. Zinsen sind Ausgaben, die Tilgung nicht – sie mindert nur den Kontostand.
+**Laufzeit je Epoche:** Ohne Sicherheit bis 8 Jahre (1975), 10 (ab 1990) bzw. 12 Jahre (ab 2005) – wie Firmenkredite damals. Investitionen wie eine Baufinanzierung bis 20, 25 bzw. 30 Jahre. Bei Bonität C höchstens 15, bei D höchstens 3 Jahre.
+
+**Tilgung:** Ratenkredite zahlen jeden Monat Zins und Tilgung (Annuität). Endfällig (höchstens 10 Jahre und nur bei Bonität A oder B) zahlst du monatlich nur Zinsen, die Restschuld am Ende. Vorzeitig ablösen kostet bis zu 2 % Gebühr. Zinsen sind Ausgaben, die Tilgung nicht – sie mindert nur den Kontostand. Kredite aus älteren Spielständen (Betriebsmittel-, Transfer-, Investitionskredit) laufen unverändert weiter.
 
 ## Bonität
-Die Hausbank bewertet den Verein (0–100, Note A–E): Schulden gegen Umsatz, Rücklagen, Ergebnisse der letzten drei Jahre, laufender Kapitaldienst, Gehaltsquote, Ansehen und Punktabzug. Die Note bestimmt den Zinsaufschlag (A +0,5 bis D +4,5 Prozentpunkte) und die Höchstsumme; bei D gibt es nur noch Betriebsmittel, bei E gar nichts. Alle Raten zusammen dürfen je nach Zweck 8–15 % des Jahresumsatzes nicht übersteigen.
+Die Hausbank bewertet den Verein (0–100, Note A–E): Schulden gegen Umsatz, Rücklagen, Ergebnisse der letzten drei Jahre, laufender Kapitaldienst, Gehaltsquote, Ansehen und Punktabzug. Die Note bestimmt den Zinsaufschlag (A +0,5 bis D +4,5 Prozentpunkte), die Höchstsumme und die längste Laufzeit; bei D gibt es nur noch kurzfristiges Geld aufs Konto, bei E gar nichts. Alle Raten zusammen dürfen 10 % (mit Sicherheit 15 %) des Jahresumsatzes nicht übersteigen. In derselben Box steht **Lizenz & Schulden** (Schulden gegen Umsatz, Lizenzauflage, Punktabzug).
 
-**Zinsen je Epoche:** Grundlage ist das Bauzins-Niveau (1975 ≈ 8,5 %, 1981 ≈ 10,5 %, 1998 ≈ 6 %, 2016–2021 2–3 %, ab 2023 wieder um 5 %), dazu Aufschläge für Bonität, Laufzeit (0,1 Punkte je Jahr über drei) und Zweck.
+**Zinsen je Epoche:** Grundlage ist das Bauzins-Niveau (1975 ≈ 8,5 %, 1981 ≈ 10,5 %, 1998 ≈ 6 %, 2016–2021 2–3 %, ab 2023 wieder um 5 %), dazu nur Aufschläge für Bonität und Laufzeit (0,1 Punkte je Jahr vom 4. bis 10. Jahr, danach 0,04 – 30 Jahre kosten rund 1,5 Punkte mehr als drei) und endfällig +0,4.
 
 **Altschulden:** Startet ein Verein mit Schulden, laufen sie als Kredit „Altschulden“ weiter.
 

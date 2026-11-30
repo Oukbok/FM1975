@@ -1,5 +1,6 @@
 // Screenshots Finanzen › Bilanz (gestapelte Balken, Hover, Scrollen) und Finanzen › Kredite
-// (Bonität, Antrag, laufende Kredite, Fans, Anteile & Börse) – Wunsch Pascal.
+// (Bonität mit Lizenz, ein Antrag mit Laufzeit-Regler, laufende Kredite, Fans, Anteile & Börse),
+// Konto als Ziel des Menüpunkts Finanzen, Spielerprofil → Gespräch/Verhandlungstisch – Wunsch Pascal.
 //   npm run build && SAVE=public/saves/test-20-jahre.txt node tests/credit-shots.mjs [ordner] [präfix]   (VIEW=1366x768 nur eine Größe)
 // Prüft: JS-Fehler, Seiten-Scroll, waagerechtes Scrollen der Bilanz, Tooltip, Box-Überlauf (Text breiter als Box).
 import { createServer } from 'node:http';
@@ -84,18 +85,45 @@ for (const [w, h] of VIEWS) {
     await page.mouse.move(5, 5);
     await shot('bilanz_alt');
   }
-  // Konto (früher „Bilanz“): Kontostand-Verlauf mit 3 J.
-  await nav('Finanzen', 'Konto');
+  // Menüpunkt Finanzen öffnet direkt das Konto (Wunsch Pascal: Übersicht entfällt).
+  await nav('Finanzen');
+  if (!await page.locator('.fin-balance-box').count()) errors.push(`${w}: Finanzen öffnet nicht das Konto`);
   await shot('konto');
+  const fixed = page.locator('.seg3 button:has-text("Feste Posten"), button:has-text("Feste Posten")').first();
+  if (await fixed.count()) { await fixed.click(); await page.waitForTimeout(200); await shot('konto_fest'); }
   // Kredite
   await nav('Finanzen', 'Kredite');
   await shot('kredite');
+  // Ein Antrag: Gutschrift Investitionen, Laufzeit-Regler ganz nach rechts (bis 20/25/30 J.).
+  await page.locator('.kr-apply button:has-text("Investitionen")').first().click().catch(() => errors.push(`${w}: Gutschrift Investitionen fehlt`));
+  await page.locator('.kr-apply input[aria-label="Laufzeit in Jahren"]').evaluate((e) => {
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(e, e.max); e.dispatchEvent(new Event('input', { bubbles: true }));
+  }).catch(() => errors.push(`${w}: Laufzeit-Regler fehlt`));
+  await page.waitForTimeout(200);
+  console.log(`${w} Laufzeit: ${await page.locator('.kra-term .kra-amt').innerText().catch(() => '?')}`);
+  await shot('kredite_lang');
   const apply = page.locator('.kr-apply button:has-text("Kredit beantragen")');
   if (await apply.count() && await apply.isEnabled()) {
     await apply.click(); await page.waitForTimeout(150);
     await page.locator('.kr-apply button.b3-primary').click(); await page.waitForTimeout(400);
     await shot('kredite_aufgenommen');
   } else console.log(`${w}: Kredit nicht möglich (${await page.locator('.kr-warn').first().innerText().catch(() => '?')})`);
+  // Spielerprofil → Spielergespräch / Vertrag: Profil schließt, neue Ansicht steht vorn (Wunsch Pascal).
+  try {
+    await nav('Kader', 'Kader');
+    await page.locator('.dtable tbody tr').nth(2).click(); await page.waitForTimeout(500);
+    if (!await page.locator('.pp-modal').count()) throw new Error('kein Profil offen');
+    await page.locator('.pp3-act[aria-label="Spielergespräch"]').click(); await page.waitForTimeout(700);
+    if (!await page.locator('.ptk-book').isVisible().catch(() => false)) errors.push(`${w}: Spielergespräch öffnet nicht`);
+    if (await page.locator('.pp-modal').count()) errors.push(`${w}: Profil bleibt beim Gespräch offen`);
+    await shot('gespraech');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    await page.locator('.dtable tbody tr').nth(2).click(); await page.waitForTimeout(500);
+    await page.locator('.pp3-act[aria-label^="Vertrag verlängern"]').click(); await page.waitForTimeout(900);
+    if (!await page.locator('.vt-root').count()) errors.push(`${w}: Verhandlungstisch öffnet nicht`);
+    if (await page.locator('.pp-modal').count()) errors.push(`${w}: Profil bleibt beim Verhandlungstisch offen`);
+    await page.screenshot({ path: `${outDir}/${prefix}vertrag_${w}.png` });
+  } catch (e) { errors.push(`${w} Profil: ${e.message.split('\n')[0]}`); }
   await page.close();
 }
 await browser.close();

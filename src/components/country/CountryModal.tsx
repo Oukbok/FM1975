@@ -19,6 +19,7 @@ import MatchesTab from './MatchesTab';
 import OverviewTab from './OverviewTab';
 import SquadTab from './SquadTab';
 import SystemTab from './SystemTab';
+import { useCloseOnAction } from '../../ui/closeProfiles';
 
 export type CountryTabKey = 'overview' | 'matches' | 'squad' | 'leagues' | 'system';
 const TABS: [CountryTabKey, string][] = [['overview', 'Übersicht'], ['matches', 'Länderspiele'], ['squad', 'Nationalkader'], ['leagues', 'Ligen'], ['system', 'Ligensystem']];
@@ -27,6 +28,8 @@ export function CountryModal({ g, countryKey, zIndex, onClose, onBack, onGoto }:
   g: Game; countryKey: string; zIndex?: number; onChange?: () => void; onClose: () => void; onBack?: () => void; onGoto?: (screen: string) => void;
 }) {
   const [tab, setTab] = useState<CountryTabKey>('overview');
+  // Aktion öffnet eine neue Ansicht (Gespräch, Verhandlungstisch): Profil schließen (ui/closeProfiles.ts).
+  useCloseOnAction(onClose);
   const root = useRef<HTMLDivElement>(null);
   const today = g.calendar.currentDate;
   const c = useMemo(() => countryRef(g, countryKey), [g, countryKey, g.season]); // eslint-disable-line react-hooks/exhaustive-deps

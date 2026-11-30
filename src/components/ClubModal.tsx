@@ -26,6 +26,7 @@ import YouthTab from './club/YouthTab';
 import { HonourStrip } from '../views/club/honours/HonoursView';
 import { TrophyCabinet } from '../views/club/trophies/TrophyCabinet';
 import { EstAvg } from './EstValue';
+import { useCloseOnAction } from '../ui/closeProfiles';
 
 export type ClubTabKey = 'overview' | 'squad' | 'youth' | 'club' | 'transfers' | 'history' | 'trophies';
 const TABS: [ClubTabKey, string][] = [['overview', 'Übersicht'], ['squad', 'Kader'], ['youth', 'Jugend'], ['club', 'Verein'], ['transfers', 'Transfers'], ['history', 'Historie'], ['trophies', 'Erfolge']];
@@ -36,6 +37,8 @@ export default function ClubModal({ g, clubId, nonce, onChange, onClose, onBack,
   const [tab, setTab] = useState<ClubTabKey>('overview');
   const [selPlayer, setSelPlayer] = useState<string | null>(null);
   const [talkErr, setTalkErr] = useState<string | null>(null);
+  // Aktion öffnet eine neue Ansicht (Gespräch, Verhandlungstisch): Profil schließen (ui/closeProfiles.ts).
+  useCloseOnAction(onClose);
 
   // Wird dieser Verein erneut geöffnet (z. B. aus seinem Spielerprofil), Unterfenster schließen.
   useEffect(() => { setSelPlayer(null); }, [nonce]);

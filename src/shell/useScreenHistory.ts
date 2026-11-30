@@ -2,7 +2,7 @@
 // geleert, sobald ein neuer Tag beginnt) und Tastatur Alt+← / Alt+→ (nicht in Eingabefeldern).
 // 'chronicle' ist kein Menüpunkt, sondern öffnet das große Chronik-Fenster; 'supercup' springt
 // nach Statistiken › Nationale Pokale › Gipfelpokal. Entfernte Seiten (Kategorie-Übersichten
-// Kader/Jugend/Transfers/Statistiken, Seite Privat – Wunsch Pascal) führen auf ihren Nachfolger.
+// Kader/Jugend/Transfers/Finanzen/Statistiken, Seite Privat – Wunsch Pascal) führen auf ihren Nachfolger.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Screen } from './navigation';
 import { presetSubTab } from '../ui/SubTabs';
@@ -10,6 +10,7 @@ import { presetSubTab } from '../ui/SubTabs';
 /** Frühere Seiten → Nachfolger (alte Sprungziele aus Nachrichten, Spielständen, Erweiterungen). */
 const REMOVED: Record<string, Screen> = {
   'cat-kader': 'squad', 'cat-jugend': 'youth', 'cat-transfers': 'transfers', 'cat-statistiken': 'table', privat: 'karriere',
+  'cat-finanzen': 'finances',
 };
 /** Seite oder ihr Nachfolger, falls sie entfernt wurde. */
 export const liveScreen = (s: Screen | string): Screen => REMOVED[s] ?? (s as Screen);

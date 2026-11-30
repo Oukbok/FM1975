@@ -7,7 +7,7 @@
 import type { Game } from './state';
 import type { Club } from '../types';
 import {
-  APPLY_KINDS, appealOutlook, creditOffer, creditRating, fanBondOutlook, ipoPerPct, KIND_INFO, kindOf, loanFromOffer, payoffCost,
+  APPLY_KINDS, USE_INFO, useOfKind, appealOutlook, creditOffer, creditRating, fanBondOutlook, ipoPerPct, KIND_INFO, kindOf, loanFromOffer, payoffCost,
   rollAppeal, unsecuredDebt, type CreditOffer, type LoanKind,
 } from '../engine/credit';
 import { investorPrice } from '../engine/clubBusiness';
@@ -50,10 +50,11 @@ export function takeCredit(g: Game, kind: LoanKind, principal: number, years: nu
   const club = mine(g);
   const today = g.calendar.currentDate;
   const y = year(g);
-  const info = KIND_INFO[kind];
+  // Bankkredit (Wunsch Pascal): ein Antrag, die Gutschrift (Konto/Transferbudget/Investitionen) bestimmt die Art.
+  const info = { label: USE_INFO[useOfKind(kind)].purpose };
   (club.loans ??= []).push(loanFromOffer(o, today, info.label, 'Hausbank'));
   book(club.finances, today, o.principal, 'financing', `Auszahlung ${info.label}`, true);
-  // Zweckbindung: Transferkredit erhöht das Transferbudget, Investitionskredit den Bau-Rahmen.
+  // Gutschrift: Transferbudget bzw. Infrastruktur-Budget zusätzlich zum Konto.
   const p = planFor(g);
   if (kind === 'transfer') {
     club.finances.transferBudget = Math.round((club.finances.transferBudget + o.principal / economyScale(y)) / 1000) * 1000;

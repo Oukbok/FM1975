@@ -1,6 +1,6 @@
 // =============================================================================
-// Finanzen › Kredite (Wunsch Pascal): Bonität, Kredit beantragen (Zweck, Betrag,
-// Laufzeit, Tilgung), laufende Kredite mit Ablösung, Fans um Geld bitten
+// Finanzen › Kredite (Wunsch Pascal): Bonität mit Lizenz & Schulden, Kredit beantragen (Betrag,
+// Laufzeit in Jahren, Tilgung, Gutschrift), laufende Kredite mit Ablösung, Fans um Geld bitten
 // (Spendenaufruf, Fan-Anleihe) und Anteile/Börse. Logik: game/creditGame.ts.
 // =============================================================================
 import { useState } from 'react';
@@ -12,12 +12,17 @@ import { yearOf } from '../../../engine/economy';
 import { DashBox, DashPage, Empty, KV, Meter } from '../../../ui/DashPage';
 import { fmtCompactDM, fmtFullDM, fmtRep } from '../../../ui/format';
 import { CorporateBox } from '../businessBoxes';
+import { debtSummary } from '../../../game/clubBusiness';
 import { ApplyBox } from './ApplyBox';
 
 const pct = (r: number) => `${(r * 100).toFixed(2).replace('.', ',')} %`;
 
 function RatingBox({ g }: { g: Game }) {
-  const r = creditRating(g.clubs[g.managedClubId], yearOf(g.calendar.currentDate));
+  const club = g.clubs[g.managedClubId];
+  const r = creditRating(club, yearOf(g.calendar.currentDate));
+  // Lizenz & Schulden (früher eigene Box der Finanz-Übersicht, Wunsch Pascal: Seite entfällt).
+  const debt = debtSummary(club, yearOf(g.calendar.currentDate));
+  const ffp = club.finances.ffp;
   const tone = r.grade === 'A' || r.grade === 'B' ? 'var(--green)' : r.grade === 'C' ? 'var(--yellow)' : 'var(--red)';
   return (
     <DashBox title="Bonität" info="bonitaet" right={`${r.score} / 100`}>
@@ -27,9 +32,14 @@ function RatingBox({ g }: { g: Game }) {
       </div>
       <Meter label="Bewertung" value={r.score} color={tone} text={String(r.score)} />
       <div className="dsec">Was zählt</div>
-      {r.factors.length ? r.factors.slice(0, 7).map((f) => (
+      {r.factors.length ? r.factors.slice(0, 3).map((f) => (
         <KV key={f.label} k={f.label} v={`${f.delta > 0 ? '+' : '−'}${Math.abs(f.delta).toLocaleString('de-DE')}`} color={f.delta > 0 ? 'var(--green)' : 'var(--red)'} />
       )) : <div className="dnote">Keine Auffälligkeiten.</div>}
+      <KV k="Lizenz: Schulden / Umsatz" info="lizenz" v={`${Math.round(debt.ratio * 100)} %${debt.ratio >= 0.6 ? ' – Punktabzug droht' : ''}`} strong
+        color={debt.ratio >= 0.6 ? 'var(--red)' : debt.ratio > 0.3 ? 'var(--yellow)' : 'var(--green)'} />
+      {ffp?.banSeason && <KV k="Lizenzauflage" v={ffp.note ?? 'Transfersperre'} color="var(--red)" />}
+      {debt.deduction ? <KV k="Punktabzug" v={`${debt.deduction} Punkte (${club.pointDeduction?.season})`} color="var(--red)" /> : null}
+      {ffp?.forcedRelegation && <KV k="Zwangsabstieg" v={`zum Ende ${ffp.forcedRelegation}`} color="var(--red)" strong />}
     </DashBox>
   );
 }

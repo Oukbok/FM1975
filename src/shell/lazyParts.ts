@@ -96,7 +96,6 @@ export const BriefingView = lz(() => import('../views/office/BriefingView'), 'Br
 export const PressView = lz(() => import('../views/office/PressView'), 'PressView');
 export const SpieltagDashboard = lz(() => import('../views/categoryDashboards'), 'SpieltagDashboard');
 export const OpponentView = lz(() => import('../views/matchday/OpponentView'), 'OpponentView');
-export const FinanzenDashboard = lz(() => import('../views/categoryDashboards'), 'FinanzenDashboard');
 export const VereinDashboard = lz(() => import('../views/categoryDashboards'), 'VereinDashboard');
 
 // --- Fenster & Shows ------------------------------------------------------
@@ -121,4 +120,6 @@ export const ChronicleModal = lz(() => import('../views/stats/ChronicleModal'), 
 export const CountryModal = lz(() => import('../components/country/CountryModal'), 'CountryModal');
 export const ClubEditorModal = lz(() => import('../components/ClubEditorModal'), 'default');
 // Suche in der Kopfleiste (shell/search/): Feld + Vorschau + „Alle Ergebnisse“, Index aus dem Spielstand.
+// Spielergespräch von überall (shell/PlayerTalkHost.tsx)
+export const PlayerTalkModal = lz(() => import('../views/squad/talk/PlayerTalkModal'), 'PlayerTalkModal');
 export const SearchPanel = lz(() => import('./search/SearchPanel'), 'SearchPanel');
