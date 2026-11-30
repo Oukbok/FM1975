@@ -1,0 +1,16 @@
+## Arbeitsregeln (für alle Agenten im Projekt FM1975)
+- Arbeitskopie /home/claude/oukbok/fm1975 (Branch main, Remote origin = github Oukbok/FM1975). Lies zuerst die nötigen Teile von CLAUDE.md. Deutsch in Kommentaren/Texten/Commits. Spiel später auf Steam (Electron, offline) – keine externen Quellen zur Laufzeit.
+- Eigener Worktree: `cd /home/claude/oukbok/fm1975 && git fetch -q && git worktree add ../fm1975-<name> -b <name> origin/main && cd ../fm1975-<name> && ln -s ../fm1975/node_modules node_modules` (Symlink nie committen; vor `git worktree remove --force` löschen).
+- Parallel arbeiten andere Agenten am selben Repo (siehe Auftrag) – nur gezielte Dateien anfassen, früh und oft rebasen.
+- UI: feste Größen 1920×1080 und 1366×768, Tokens statt fester Farben, kleine Radien (KEINE Pillen/Kapselformen), keine Emojis, keine echten Marken-/Vereinsnamen (verfremdet), Dateien < 600 Zeilen. Neue Fenster/Seiten im Design des Spiels (dunkelblaue Kastenköpfe, Papier, Kacheln). Screenshots selbst ansehen (Vorbilder tests/*-shots.mjs).
+- Spielstand-Kompatibilität (Steam): neue Felder optional, Migration in game/loadMigrations.ts; `FULL=0 npm run test:savecompat` grün. Neuer Modul-Zustand → resetModuleState. IDs nie aus Date.now().
+- `npm run check` 0 Fehler, `npm run build` (danach IMMER `git checkout src/styles/34-compact-fonts.css`, nie committen), passende Tests + `npm run test:season 1`, `npm run test:newgame-repro`. Balance-Änderungen mit Sim-Messung belegen.
+- Doku: CLAUDE.md-Eintrag kurz, Wiki (src/data/wiki.ts o. ä.)/i-Hilfe (src/data/infoTexts.ts) wo Spieler es sehen.
+- Commit: gezielte Pfade (nie `git add -A`); `git -c user.name="Pascal Franke" -c user.email="pas.franke@gmail.com" commit`, deutsche Nachricht, Ende genau:
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01AqgBSeb5zRAzC8tEPptETs
+- Push: `git fetch -q origin && git rebase origin/main`, erneut check+build, `git push origin HEAD:main`; Push-Erfolg prüfen (HEAD == origin/main), ERST DANN Worktree/Branch löschen; nie Force-Push; danach Hauptkopie `git pull --ff-only`. Zwischenstände früh lokal committen. Größere Aufgaben gern in mehreren Commits pushen.
+- Am Ende kurzer Bericht auf Deutsch: was gebaut, wo, Tests/Messungen, offene Punkte/Fragen an Pascal.
+- Rechner hat nur 2 Kerne/7 GB, viele Agenten parallel: JEDEN schweren Befehl (npm run build, test:*, Sim-Messungen, Screenshot-Skripte) mit `flock /tmp/fm1975-heavy.lock <befehl>` ausführen, damit nie zwei gleichzeitig laufen. `npm run check` darf ohne Lock. Bei Speicherabsturz (heap/OOM) einfach erneut mit Lock starten.
+- Wenn du an die Nutzungsgrenze stößt oder unterbrochen wirst: Zwischenstand lokal committen, damit nach dem Fortsetzen nichts verloren ist.
+- Design-Vorbild (Pascal, 30.11.): Spielerlisten und Seiten wie das freigegebene Transfermarkt-/Spielerpool-Mockup (/home/claude/mockups/tm/canvas/project/Main.dc.html; nach Umsetzung CLAUDE.md „Design-Vorbild Spielerlisten“): Gesicht + Name fett + Unterzeile, Vereinszelle Wappen + Name + „Land · Liga“, Flagge ohne Text, max. 2 Positions-Badges + „+N“, Aktionen nicht in Zeilen, sondern in der Info-Box rechts (Kopf, Empfehlungs-Banner, Kacheln, Hauptknöpfe unten).
