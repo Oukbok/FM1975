@@ -9,8 +9,8 @@
 //   maezen    – Mäzen: will Erfolg, schießt bei guter Laune Kapital nach.
 //   spekulant – Spekulant: will Wertsteigerung, verlangt Gewinn und Gehaltsdisziplin.
 // Ablauf (`majorityOwnerDaily` aus day.ts):
-//   • 1. des Monats (außer Juli): Zufriedenheit zieht zum Zielwert aus Tabellenplatz gegen
-//     das Saisonziel und Finanzlage; unter 35 mischt er sich ein (Vorstandsvertrauen −4,
+//   • 1. des Monats (außer Juli): Reaktion auf die bisherige Zufriedenheit, danach zieht sie zum
+//     Zielwert aus Tabellenplatz gegen das Saisonziel und Finanzlage; unter 35 mischt er sich ein (Vorstandsvertrauen −4,
 //     höchstens alle 60 Tage), unter 20 kürzt er die Transfermittel um 25 % (einmal je
 //     Saison); ein zufriedener Mäzen (≥ 75) gibt einmal je Saison eine Kapitalspritze.
 //   • 1. August: Forderung der Saison (Platz / Gewinn / Gehaltssumme −10 %).
@@ -106,7 +106,6 @@ function ensureOwner(g: Game, club: Club): MajorityOwnerState {
 
 function monthly(g: Game, club: Club, o: MajorityOwnerState, today: string, name: string): void {
   const year = yearOf(today);
-  o.mood = Math.round(o.mood + (ownerTarget(g, club, o.kind) - o.mood) * 0.35);
   const month = Number(today.slice(5, 7));
   if (month === 8 && o.demand?.season !== g.season) {
     o.demand = newDemand(g, club, o);
@@ -141,6 +140,8 @@ function monthly(g: Game, club: Club, o: MajorityOwnerState, today: string, name
         `${name} ist begeistert und schießt ${formatMoney(amt, year)} nach – der Betrag kommt ins Transferbudget.`);
     }
   }
+  // Erst reagieren (Laune des Vormonats), dann zum neuen Zielwert ziehen.
+  o.mood = Math.round(o.mood + (ownerTarget(g, club, o.kind) - o.mood) * 0.35);
 }
 
 function seasonEnd(g: Game, club: Club, o: MajorityOwnerState, today: string, name: string): void {

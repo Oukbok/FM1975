@@ -54,8 +54,11 @@ export function LedgerChart({ seasons, selected, onSelect }: { seasons: LedgerSe
   const max = axis.max;
   const y = (v: number) => PAD.t + ih - (v / max) * ih;
   const ticks = axis.ticks;
-  const bw = Math.max(6, Math.min(34, slot * 0.32));
-  const gap = Math.max(4, Math.min(slot * 0.9 - 2 * bw, TOP_GAP - bw));
+  // Abstand der Balkenmitten reicht für die längste Balkenzahl (sonst überlappen „235,1“/„236,1“ bei 1366).
+  const maxChars = Math.max(3, ...seasons.flatMap((s) => [s.totalIn, s.totalOut].filter((v) => v > 0).map((v) => barTopLabel(v).num.length)));
+  const needC = Math.max(TOP_GAP, Math.ceil(maxChars * 7.6) + 6);
+  const bw = Math.max(6, Math.min(34, slot * 0.32, slot * 0.92 - needC));
+  const gap = Math.max(4, Math.min(slot * 0.92 - 2 * bw, needC - bw));
 
   // Beim Öffnen ans Ende (neueste Saison rechts) scrollen.
   useLayoutEffect(() => { const el = scroll.current; if (el) el.scrollLeft = el.scrollWidth; }, [n, Math.round(slot)]);
