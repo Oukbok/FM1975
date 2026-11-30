@@ -22,6 +22,7 @@
 // Alte Spielstände ohne `legends2`: keine Starspieler. Alte mit `legends2` (ohne `v`):
 //  `migrateLegendCaps` (feste Spitze entfernt), danach läuft alles weiter wie neu.
 // =============================================================================
+import { baseMarketValue as youthMarketCap } from '../engine/youthShared';
 import type { Club, Player } from '../types';
 import type { Game } from './state';
 import { homeCountryKey } from './state';
@@ -327,7 +328,11 @@ function guide(g: Game, year: number): void {
       const base = d.potentialAbility ?? d.basePotential ?? info.pot;
       const np = Math.round(base + w * (info.pot - base));
       d.potentialAbility = np; d.basePotential = np; d.unfold = Math.round((d.unfold ?? 0) * (1 - w));
-      if (Math.abs(target - p.overall) > 2) { applyOverallChange(p, Math.round(w * (target - p.overall))); refreshOverall(p); }
+      if (Math.abs(target - p.overall) > 2) {
+        applyOverallChange(p, Math.round(w * (target - p.overall))); refreshOverall(p);
+        // Jugend-Marktwert wie überall nach Stärkeänderung begrenzen (sonst kürzte erst das Laden ihn, migrateYouthContracts).
+        if (g.youthPlayers[id]) p.contract.transferValue = Math.min(p.contract.transferValue, youthMarketCap(p));
+      }
       continue;
     }
     const e = worldYouthEntry(g, id);
