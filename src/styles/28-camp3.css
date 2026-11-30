@@ -133,15 +133,18 @@
 .cp-squad-bar { flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .cp-squad-bar .cp-sec, .cp-squad-side .cp-squad-bar .cp-sec { flex: 1 0 100%; margin: 0; }
 .cp-qbtn { min-height: 34px; }
-/* Spalten: Pos so breit wie zwei Etiketten (.posb-c 72 px / angehoben 88 px), Köpfe nie breiter als die Spalte. */
-.cp-pl { grid-template-columns: 20px 76px minmax(0, 1fr) 52px 66px 40px 84px; gap: 8px; padding: 4px 6px; }
+/* Spalten: Pos = höchstens zwei Etiketten + Chip „+N“ (PosBadge `count`, wie Spielerlisten), Köpfe nie breiter als die Spalte. */
+.cp-pl { grid-template-columns: 20px 94px minmax(0, 1fr) 52px 66px 40px 84px; gap: 8px; padding: 4px 6px; }
 .cp-pl > * { min-width: 0; }
-.cp-pl .posb { width: 100%; }
+.cp-pl-pos { display: flex; overflow: hidden; }
+.cp-pl .posb { width: auto; max-width: 100%; }
+.cp-pl .pb-more-n { height: 18px; padding: 0 3px; font-size: 10.5px; }
+[data-fs] .cp-pl .pb-more-n { height: 22px; }
 .cp-pl.head .cp-sort { display: block; overflow: hidden; text-overflow: ellipsis; }
 .cp-pl.head .cp-h-st { text-align: left; }
 .cp-pl-fit { display: flex; justify-content: flex-end; }
 [data-fs] .cp-squad { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
-[data-fs] .cp-pl { grid-template-columns: 20px 92px minmax(0, 1fr) 46px 58px 36px 80px; gap: 6px; padding: 4px 4px; }
+[data-fs] .cp-pl { grid-template-columns: 20px 120px minmax(0, 1fr) 44px 68px 30px 64px; gap: 6px; padding: 4px 4px; }
 [data-fs] .cp-squad .cp-pl.head { font-size: 12.5px; letter-spacing: 0; }
 /* Kopf-Knöpfe: sonst greift die angehobene Knopfschrift ([data-fs] button) */
 [data-fs] .cp-squad .cp-pl.head .cp-sort { letter-spacing: 0; font-size: 12.5px; }
@@ -156,3 +159,10 @@
 [data-fs] .cp-side .cp-bars .tx-eff { grid-template-columns: 116px minmax(0, 1fr) 136px; }
 [data-fs] .cs-facts { gap: 10px 14px; }
 [data-fs] .cp-prog .pp-hint { display: none; }
+
+/* Wetter übers Jahr im Ziel-Panel: Monate teilen sich die Breite; bei angehobener Schrift nur der
+   Anfangsbuchstabe (sonst stoßen „JanFebMär…“ aneinander). */
+.cp-dest .camp-month { flex: 1 1 0; width: auto; min-width: 0; }
+[data-fs] .cp-dest .camp-month-rest { display: none; }
+/* Ort-Steckbrief: Unterzeilen dürfen umbrechen statt hart abgeschnitten zu werden */
+.cs-facts dd small { white-space: normal; line-height: 1.25; }

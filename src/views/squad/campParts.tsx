@@ -38,7 +38,7 @@ export function ClimateStrip({ d, month, season }: { d: CampDestination; month: 
         const w = campWeather(d, i);
         return (
           <span key={m} className={`camp-month ${i === month ? 'on' : ''} ${rel.includes(i) ? '' : 'off'}`} title={`${m}: Ausfallrisiko ${pct(w.risk)}, Rasen ${level(w.ground)}`}>
-            <i style={{ height: `${Math.max(8, Math.round(w.risk * 100))}%` }} /><b>{m.slice(0, 3)}</b>
+            <i style={{ height: `${Math.max(8, Math.round(w.risk * 100))}%` }} /><b>{m[0]}<span className="camp-month-rest">{m.slice(1, 3)}</span></b>
           </span>
         );
       })}

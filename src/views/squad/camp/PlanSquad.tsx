@@ -54,7 +54,7 @@ function Row({ p, on, onToggle, youth }: { p: Player; on: boolean; onToggle: () 
   return (
     <label className={`cp-pl ${on ? 'on' : ''} ${p.injury ? 'inj' : ''}`}>
       <input type="checkbox" checked={on} onChange={onToggle} />
-      <PosBadge p={p} compact />
+      <span className="cp-pl-pos"><PosBadge p={p} compact count /></span>
       <span className="cp-pl-name">{p.fullName}</span>
       <span className="cp-pl-age">{p.age}</span>
       <span className="cp-pl-ovr" style={{ color: vColor(p.overall) }}>{Math.round(p.overall)}</span>

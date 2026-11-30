@@ -60,7 +60,9 @@ async function shot(name, scope = '.app-main') {
       if (body && body.scrollWidth > body.clientWidth + 2) out.push(`${title}: waagerechter Überlauf ${body.scrollWidth - body.clientWidth}px`);
     }
     for (const el of document.querySelectorAll('.cp-main, .cp-side, .cp-dest, .cp-months, .cp-squad')) {
-      if (el.scrollWidth > el.clientWidth + 2) {
+      // Bildlaufleisten liegen absichtlich im Rand daneben (32-scroll.css: margin-right −--sb-w) – das ist kein Überlauf.
+      const sb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sb-w')) || 0;
+      if (el.scrollWidth > el.clientWidth + 2 + (el.matches('.cp-squad') ? sb : 0)) {
         const r = el.getBoundingClientRect();
         const wide = [...el.querySelectorAll('*')].filter((c) => c.getBoundingClientRect().right > r.right + 2).slice(0, 2).map((c) => c.className || c.tagName);
         out.push(`${el.className}: waagerechter Überlauf ${el.scrollWidth - el.clientWidth}px${wide.length ? ` (${wide.join(', ')})` : ''}`);
@@ -74,7 +76,7 @@ async function shot(name, scope = '.app-main') {
     for (const row of document.querySelectorAll('.cp-pl')) {
       const cells = [...row.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0);
       for (let i = 1; i < cells.length; i++) if (cells[i].left < cells[i - 1].right - 1) { ov++; if (ex.length < 3) ex.push((row.children[i].textContent || '').slice(0, 20)); }
-      for (const c of row.querySelectorAll('.cp-sort, .posb')) if (c.scrollWidth > c.clientWidth + 1) { ov++; if (ex.length < 3) ex.push((c.textContent || '').slice(0, 20)); }
+      for (const c of row.querySelectorAll('.cp-sort, .posb, .cp-pl-pos')) if (c.scrollWidth > c.clientWidth + 1) { ov++; if (ex.length < 3) ex.push(`${(c.textContent || '').slice(0, 20)} ${c.scrollWidth}/${c.clientWidth}`); }
     }
     if (ov) out.push(`Reisegruppe: ${ov} Überlappungen (${ex.join(' | ')})`);
     for (const el of document.querySelectorAll('.cp-check-v, .cp-foot-msg, .cp-cal-title, .cp-dur-v')) {
