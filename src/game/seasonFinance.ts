@@ -99,21 +99,7 @@ export function openFinancialSeason(g: Game, newSeason: string, date: string, pr
     }
   }
 
-  // Startgelder im Europapokal (ab 1992 deutlich höher).
-  const START_FEE: Record<EuroCompId, number> = { ec: 18000, cwc: 12000, uefa: 7500 };
-  for (const comp of ['ec', 'cwc', 'uefa'] as EuroCompId[]) {
-    const cup = (g.euroCups as any)?.[comp];
-    if (!cup) continue;
-    for (const id of cup.participantIds as string[]) {
-      const c = g.clubs[id];
-      if (!c || !isLeagueClub(c)) continue;
-      // Ab 2000 (Marktpool, später Koeffizienten-Säule): große Namen bekommen mehr – international bekannte
-      // Vereine bis knapp das Doppelte (FC Bayern 2024/25: 106 Mio. € bis zum Viertelfinale).
-      const pillar = comp === 'ec' && year >= 2000 ? 1 + 0.8 * (c.brand?.international ?? 0) / 100 : 1;
-      const fee = Math.round(START_FEE[comp] * economyScale(year) * euroMoneyFactor(comp, year) * euroStartFactor(comp, year) * pillar);
-      book(c.finances, date, fee, 'prize_money', `${euroCompLabel(comp)} - Startgeld`, c.id === g.managedClubId);
-    }
-  }
+  bookEuroStartFees(g, date);
 
   // KI-Haushalte (Überschüsse investieren, Schulden abbauen).
   const news = runAiEconomy({
@@ -164,4 +150,27 @@ export function openFinancialSeason(g: Game, newSeason: string, date: string, pr
 
   // Ausschüttung, Überschuldung (Punktabzug/Zwangsabstieg), Vorstandsgeduld (game/clubBusiness.ts).
   seasonClubBusiness(g, newSeason, date);
+}
+
+/**
+ * Startgelder im Europapokal (ab 1992 deutlich höher) – zum Saisonstart (openFinancialSeason) und beim
+ * neuen Spiel (game/newGame.ts; vorher fehlte das Startgeld in der ersten Saison: München Rot 2026/27
+ * ≈ 30 statt ≈ 120 Mio. € Prämien, danach sprang der Umsatz um ein Viertel).
+ */
+export function bookEuroStartFees(g: Game, date: string): void {
+  const year = yearOf(date);
+  const START_FEE: Record<EuroCompId, number> = { ec: 18000, cwc: 12000, uefa: 7500 };
+  for (const comp of ['ec', 'cwc', 'uefa'] as EuroCompId[]) {
+    const cup = (g.euroCups as any)?.[comp];
+    if (!cup) continue;
+    for (const id of cup.participantIds as string[]) {
+      const c = g.clubs[id];
+      if (!c || !isLeagueClub(c)) continue;
+      // Ab 2000 (Marktpool, später Koeffizienten-Säule): große Namen bekommen mehr – international bekannte
+      // Vereine bis knapp das Doppelte (FC Bayern 2024/25: 106 Mio. € bis zum Viertelfinale).
+      const pillar = comp === 'ec' && year >= 2000 ? 1 + 0.8 * (c.brand?.international ?? 0) / 100 : 1;
+      const fee = Math.round(START_FEE[comp] * economyScale(year) * euroMoneyFactor(comp, year) * euroStartFactor(comp, year) * pillar);
+      book(c.finances, date, fee, 'prize_money', `${euroCompLabel(comp)} - Startgeld`, c.id === g.managedClubId);
+    }
+  }
 }

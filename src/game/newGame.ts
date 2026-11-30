@@ -1,5 +1,6 @@
 import { NEUTRAL_NAMES_V } from './neutralNamesMigration';
 import { settleWorldStart } from './worldStartSettle';
+import { bookEuroStartFees } from './seasonFinance';
 import { cateringSeasonStart } from './cateringGame';
 import { landNation } from '../data/nationEras';
 import { NAT_VERSION, syncNationalities } from './nationSync';
@@ -321,6 +322,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   // Erste Scout-Einschätzung: eigener Kader genauer als fremde Spieler.
   for (const p of Object.values(g0.players)) if (!p.isYouth) updateScoutEstimate(p, p.clubId === g0.managedClubId ? 0.4 : 0.2, p.clubId === g0.managedClubId);
   for (const c of Object.values(g0.clubs)) if (isLeagueClub(c)) seedStartBrand(c, year); // Weltmarken beim späten Start (engine/clubBrand.ts)
+  bookEuroStartFees(g0, calendar.currentDate); // Europapokal-Startgeld der ersten Saison (sonst erst ab dem 1. Saisonwechsel, game/seasonFinance.ts)
   bindReachRef(g0); // Reichweiten-Bezug des Sponsorings
   bindLegacy(g0); // Strahlkraft aus der Historie vor dem Start (zählt anteilig, engine/clubLegacy.ts)
   // Finanzen 2.0: zentrale TV-Verteilung der ersten Saison (Ruf als Leistungsmaß).

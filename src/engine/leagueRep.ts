@@ -147,7 +147,7 @@ export function seasonLeagueRep(w: WorldState, year: number, mode: LeagueRepMode
     if (mode === 'standard') {
       // Kleine Auf-/Abwertung Richtung Kurve (Überraschungsländer: verschobene Kurve), höchstens ±STD_MAX_STEP.
       const fade = historicFade(year);
-      const target = clamp(repTargetAt(c.name, year) + (c.repSurprise ?? 0), 0, 100);
+      const target = clamp(repTargetAt(c.name, year) + (c.repSurprise ?? 0) + dominanceBonus(w, c.name), 0, 100);
       v += clamp((target - v) * STD_PULL * fade, -STD_MAX_STEP, STD_MAX_STEP);
     } else if (mode === 'historic') {
       // Nach den echten Daten (2025) läuft die Lenkung aus (Halbwertszeit 25 Jahre, historicFade) –
