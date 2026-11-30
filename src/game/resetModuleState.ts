@@ -51,6 +51,7 @@ import { clearCohesionCache } from '../engine/cohesion';
 import { clearPlotCache } from '../engine/groundsPlots';
 import { clearSellerCache } from './transferTalks';
 import { clearPoolCache } from './playerPool';
+import { clearPoolMarket } from './poolMarket';
 import { resetSearchCache } from '../shell/search/searchCore';
 import { clearFameCache } from './fameIndex';
 import { clearNationalCache } from './national/pool';
@@ -96,6 +97,7 @@ export function resetModuleState(): void {
   clearPlotCache();
   clearSellerCache();
   clearPoolCache();
+  clearPoolMarket();
   resetSearchCache(); // letzte Eingabe der Suche in der Kopfleiste (shell/search/searchCore.ts)
   clearFameCache();
   clearNationalCache();

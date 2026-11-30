@@ -24,6 +24,7 @@ import { warmSquadFaces } from './warmImages';
 import { fmtDateFull } from '../ui/format';
 import { HeaderBar } from './HeaderBar';
 import { GameOverScreen, preloadEarlyParts, preloadShellParts } from './lazyParts';
+import { warmPoolMarket } from '../game/poolMarket';
 import { OverlayLoading } from './LazyFallback';
 import { NEUTRAL_SCREENS, Screen, menuFor, screensOf } from './navigation';
 import { AreaHead } from './AreaHead';
@@ -64,6 +65,14 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   // Nachgeladene Seiten/Fenster im Leerlauf vorladen (shell/lazyParts.ts).
   useEffect(() => { preloadEarlyParts(); return preloadShellParts(); }, []);
   const [running, setRunning] = useState(false);
+  // Spielerpool im Leerlauf vorrechnen, sobald die Zeit steht (game/poolMarket.ts, Wunsch Pascal: Seite lädt schnell).
+  const poolDay = game.calendar.currentDate;
+  useEffect(() => {
+    if (running) return undefined;
+    let cancel = () => {};
+    const t = window.setTimeout(() => { cancel = warmPoolMarket(game); }, 1500);
+    return () => { clearTimeout(t); cancel(); };
+  }, [running, poolDay, game]);
   const [saveMsg, setSaveMsg] = useState('');
   const [showSettings, setShowSettings] = useState(false);
   const [saveLoadMode, setSaveLoadMode] = useState<'save' | 'load' | null>(null);

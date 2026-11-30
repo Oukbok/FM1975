@@ -1,0 +1,86 @@
+// =============================================================================
+// Presse: Kästen der rechten Seitenleiste (wechselnd belegt, game/press/sidebar.ts):
+// Top Talente, Torjäger international, Fünfjahreswertung, Weltrangliste. Der erste
+// Kasten ist der Hauptkasten, der zweite füllt den Platz darunter und fällt bei
+// Platzmangel zuerst weg (Kürzungsstufe `cut`).
+// =============================================================================
+import { ClubLink } from '../../../components/club/ClubLink';
+import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
+import { StarRating } from '../../../components/StarRating';
+import type { PressSideBox, PressSideRow } from '../../../game/press/types';
+import { Crest, Face, clubShort, type PressApi } from './parts';
+
+function Talents({ api, box, max }: { api: PressApi; box: PressSideBox; max: number }) {
+  const g = api.g, my = g.managedClubId;
+  const list = (box.talents ?? []).slice(0, max);
+  return (
+    <>
+      {list.map((t) => (
+        <div key={t.id} className={`nz-talent ${t.clubId === my ? 'me' : ''}`}>
+          <Face api={api} id={t.id} size={34} />
+          <div className="nz-talent-main">
+            <span className="nz-talent-name" role="button" tabIndex={0} onClick={() => api.openPlayer(t.id)}
+              onKeyDown={(e) => { if (e.key === 'Enter') api.openPlayer(t.id); }}>{t.name}</span>
+            <div className="nz-small">{t.pos} · {t.age} J. · <ClubLink id={t.clubId}><span>{clubShort(g, t.clubId)}</span></ClubLink></div>
+            <StarRating lo={t.lo} hi={t.hi} size={12} label="Einschätzung der Redaktion" plain />
+          </div>
+        </div>
+      ))}
+      {list.length === 0 && <div className="nz-small nz-muted">Keine Talente gemeldet.</div>}
+    </>
+  );
+}
+
+const Delta = ({ d }: { d: number | null | undefined }) =>
+  <span className="nz-sd">{d ? (d > 0 ? `▲${d}` : `▼${-d}`) : d === 0 ? '–' : ''}</span>;
+
+function Row({ api, kind, r }: { api: PressApi; kind: PressSideBox['kind']; r: PressSideRow }) {
+  const g = api.g;
+  if (kind === 'scorers') {
+    return (
+      <div className="nz-srow sc">
+        {r.clubId ? <Crest g={g} id={r.clubId} size={16} /> : <span />}
+        <div className="nz-srow-main">
+          <span className="nz-srow-name"><PlayerLink id={r.id} mark={false}>{r.name}</PlayerLink></span>
+          <span className="nz-small">{r.clubId ? <ClubLink id={r.clubId}><span>{clubShort(g, r.clubId)}</span></ClubLink> : null}{r.sub ? ` · ${r.sub}` : ''}</span>
+        </div>
+        <b>{r.value}</b>
+      </div>
+    );
+  }
+  return (
+    <div className={`nz-srow rk ${r.own ? 'me' : ''}`}>
+      <span className="n">{r.rank}.</span>
+      <span className="nz-srow-name">{r.name}</span>
+      <Delta d={r.delta} />
+      <b>{r.value}</b>
+    </div>
+  );
+}
+
+function Box({ api, box, max, label }: { api: PressApi; box: PressSideBox; max: number; label: boolean }) {
+  return (
+    <section className="nz-sbox">
+      <div className="nz-sec">{box.title}{label && box.league ? <span className="nz-sec-sub"> · {box.league}</span> : null}</div>
+      {box.kind === 'talents'
+        ? <Talents api={api} box={box} max={max} />
+        : box.rows.slice(0, max).map((r) => <Row key={r.id} api={api} kind={box.kind} r={r} />)}
+      <div className="nz-small nz-muted nz-note">{box.note}</div>
+    </section>
+  );
+}
+
+/** Seitenleiste; `cut` 0–12: zuerst schrumpft/entfällt der zweite Kasten, dann wird der erste kürzer. */
+export function SideBoxes({ api, side, cut }: { api: PressApi; side: PressSideBox[]; cut: number }) {
+  const [main, second] = side;
+  if (!main) return <div className="nz-small nz-muted">Keine Meldungen.</div>;
+  const full = main.kind === 'talents' ? 12 : 10;
+  const mainMax = Math.max(3, full - Math.max(0, cut - 4));
+  const secMax = cut < 4 ? [5, 4, 3, 2][cut] : 0;
+  return (
+    <>
+      <Box api={api} box={main} max={mainMax} label />
+      {second && secMax > 0 && <Box api={api} box={second} max={second.kind === 'talents' ? Math.min(3, secMax) : secMax} label />}
+    </>
+  );
+}

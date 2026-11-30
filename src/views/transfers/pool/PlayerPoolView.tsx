@@ -7,12 +7,13 @@
 // Filter-Popup in der Reiterleiste; Klick wählt den Spieler für die Spielerinfo-Box rechts
 // (Verhandeln/Scouten/Beobachten dort), Doppelklick → Profil.
 // Unbekannte Spieler zeigen nur geschätzte Spannen (game/playerPool.ts).
+// Schnell (Wunsch Pascal): Marktdaten + sortierte Listen kommen aus dem Zwischenspeicher
+// game/poolMarket.ts (im Leerlauf vorgerechnet, gilt bis Tageswechsel/Transfer/Kenntnis-Änderung).
 // =============================================================================
 import { ScoutBulkButton } from '../../../components/scouting/ScoutBulkButton';
 import { useMemo, useState } from 'react';
 import PlayerModal from '../../../components/PlayerModal';
-import { poolRows } from '../../../game/playerPool';
-import { marketInfoRows } from '../../../game/marketView';
+import { poolByValue, poolMarket, poolSorted } from '../../../game/poolMarket';
 import { activeJob } from '../../../game/scoutingGame';
 import { homeCountryOf, type Game } from '../../../game/state';
 import { countryName, worldPreviewPlayer } from '../../../game/worldPool';
@@ -38,15 +39,13 @@ export function PlayerPoolView({ g, onChange = () => {} }: { g: Game; onChange?:
   const [page, setPage] = useState(0);
   const [profile, setProfile] = useState<string | null>(null);
   const today = g.calendar.currentDate;
-  const { rows } = poolRows(g);
-  const all = useMemo(() => rows.filter((r) => r.clubId !== g.managedClubId), [rows, g.managedClubId]);
-  const info = useMemo(() => marketInfoRows(g, all),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [all, today, g.scouting?.reports && Object.keys(g.scouting.reports).length, (g.transferTalks ?? []).length]);
+  const { all, info, sig } = poolMarket(g);
 
   const key: MarketSort = sort ?? { k: PRESET_SORT[preset], dir: -1 };
-  const list = useMemo(() => {
-    const out = all.filter((r) => {
+  const list = useMemo(() => poolSorted(g, `${preset}|${key.k}|${key.dir}|${JSON.stringify(f)}`, () => {
+    // Nach Marktwert absteigend: vorsortierte Liste nur filtern (gleiche Reihenfolge, viel schneller).
+    const byValue = key.k === 'value' && key.dir === -1;
+    const out = (byValue ? poolByValue(g) : all).filter((r) => {
       if (preset === 'talents' && r.age > 21) return false;
       if (preset === 'youth' && r.age > 18) return false;
       if (preset === 'home' && r.country !== 'Deutschland') return false;
@@ -54,15 +53,15 @@ export function PlayerPoolView({ g, onChange = () => {} }: { g: Game; onChange?:
       if (preset === 'scouted' && !(g.scouting?.reports[r.id] || activeJob(g, r.id))) return false;
       return passes(f, r, info.get(r.id), homeCountryOf(g).toUpperCase());
     });
-    return sortRows(out, info, key);
-  }, [all, info, preset, f, key.k, key.dir, g]);
+    return byValue ? out : sortRows(out, info, key);
+  }), [sig, all, info, preset, f, key.k, key.dir, g]); // eslint-disable-line react-hooks/exhaustive-deps
   const pages = Math.max(1, Math.ceil(list.length / PAGE));
   const pg = Math.min(page, pages - 1);
   const shown = list.slice(pg * PAGE, pg * PAGE + PAGE);
   // Spielerinfo-Box wie im Transfermarkt (Wunsch Pascal): Klick wählt, Doppelklick öffnet das Profil.
   const [selId, setSelId] = useState<string | null>(null);
   const selRow = shown.find((r) => r.id === selId) ?? shown[0];
-  const countries = useMemo(() => [...new Set(rows.map((r) => r.country))].filter((c) => c !== 'Deutschland').sort((a, b) => countryName(a).localeCompare(countryName(b))), [rows]);
+  const countries = useMemo(() => [...new Set(all.map((r) => r.country))].filter((c) => c !== 'Deutschland').sort((a, b) => countryName(a).localeCompare(countryName(b))), [all]);
 
   const prof = profile ? g.players[profile] ?? g.youthPlayers?.[profile] ?? worldPreviewPlayer(g, profile) : undefined;
 
