@@ -10,6 +10,7 @@
 //   mit Kaufoption bleibt er, wenn der Leihverein ihn will und es sich leisten kann.
 // Nutzt das Leihfeld `Player.loan` der Transferverhandlungen (game/transferTalks.ts).
 // =============================================================================
+import { nOf } from '../engine/textNum';
 import { Club, Player } from '../types';
 import { assessSquad, GROUP_OF, squadLevel11, targetStrength } from '../engine/aiManager';
 import { CalendarEngine } from '../engine/calendar';
@@ -172,8 +173,8 @@ export function aiLoansSeasonEnd(g: Game, today: string, rng: () => number = Mat
     if (mineParent) pushMessage(g.messages, makeMessage({
       date: today, category: 'transfer', from: 'Sportdirektor', relatedId: p.id,
       subject: `${p.fullName} kehrt von der Leihe zurück`,
-      shortText: `${p.seasonStats?.appearances ?? 0} Einsätze für ${holder.shortName}, Stärke jetzt ${p.overall}.`,
-      bodyText: `Die Leihe an ${holder.name} ist beendet. ${p.fullName} kam dort auf ${p.seasonStats?.appearances ?? 0} Einsätze und steht wieder in unserem Kader.`,
+      shortText: `${nOf(p.seasonStats?.appearances ?? 0, 'Einsatz', 'Einsätze')} für ${holder.shortName}, Stärke jetzt ${p.overall}.`,
+      bodyText: `Die Leihe an ${holder.name} ist beendet. ${p.fullName} kam dort auf ${nOf(p.seasonStats?.appearances ?? 0, 'Einsatz', 'Einsätze')} und steht wieder in unserem Kader.`,
     }));
     n++;
   }
