@@ -129,6 +129,8 @@ setMerchPrice(g, 'schal', 1.27);
 ok(shop.items.schal!.pf === 1.25, 'Preisfaktor in 5-%-Schritten');
 setMerchDiscount(g, 'schal', 0.9);
 ok(shop.items.schal!.disc === 0.5, 'Rabatt höchstens 50 %');
+// Platz im Lager schaffen: Der Assistent füllt das Lager je nach Fanartikel-Potenzial (Strahlkraft) bis zur Grenze.
+for (const st of Object.values(shop.items) as any[]) if (st) st.stock = Math.min(st.stock, 20);
 const before = shop.items.schal!.stock;
 const o = orderMerch(g, 'schal', 500);
 ok(o.ok && shop.items.schal!.stock === before + 500, `Bestellung: ${o.text}`);

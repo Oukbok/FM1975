@@ -130,6 +130,13 @@ export function startCashShare(year: number): number {
   return 1 - 0.55 * ((year - 1980) / 30);
 }
 
+/**
+ * Anteil am Wachstum der Vermarktung, den Fanartikel mitnehmen (engine/finances.ts `scalesFor().merch`,
+ * Stückzahlen/Lager engine/merch.ts `unitGrowth`). Vorher 0,55: Median-Erstligist 2025 ≈ 18 Mio. € statt
+ * ≈ 8 Mio. € (DFL 24/25: 285 Mio. € Merchandising der 18 Bundesligisten).
+ */
+export const MERCH_GROWTH = 0.3;
+
 /** Währung einer Ära in Deutschland: DM bis 2001, EUR ab 2002 (für Rechnungen; Anzeige über currencyAt). */
 export function currencyForYear(year: number): 'DM' | 'EUR' {
   return year <= LAST_DM_YEAR ? 'DM' : 'EUR';

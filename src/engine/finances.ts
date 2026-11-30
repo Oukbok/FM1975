@@ -30,7 +30,7 @@ import {
   Club, Player, MatchResult, ClubFinances, LeagueTable, CateringMode,
 } from '../types';
 import { facilityUpkeep } from './infrastructure';
-import { attendanceDemand, clubTier, economyScale, fairTicketPrice, matchdayPriceScale, revenueScale, tierScale, yearOf } from './economy';
+import { MERCH_GROWTH, attendanceDemand, clubTier, economyScale, fairTicketPrice, matchdayPriceScale, revenueScale, tierScale, yearOf } from './economy';
 import { commercialMultiplier } from './clubEconomy';
 import { legacyFx } from './clubLegacy';
 import { merchGlobalAnnual, operationsMonthly, sponsorMonthly } from './sponsorship';
@@ -67,11 +67,6 @@ function scalesFor(club: Club, date: string) {
   };
 }
 
-/**
- * Anteil am Wachstum der Vermarktung, den Fanartikel mitnehmen (vorher 0,55: Median-Erstligist 2025
- * ≈ 18 Mio. € statt ≈ 8 Mio. €; DFL 24/25: 285 Mio. € Merchandising der 18 Bundesligisten).
- */
-export const MERCH_GROWTH = 0.3;
 
 /** Fanartikel-Potenzial (nominal, Richtpreis) eines Heimspiels mit X Besuchern – wie die Pauschale. */
 export function merchPotential(club: Club, attendance: number, date: string): number {

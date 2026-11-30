@@ -12,7 +12,7 @@ import {
   MERCH_ITEMS, MERCH_BY_ID, MerchItemDef, merchAvailable, VOLUME_DISCOUNT, STORE_CAP, MEGASTORE_CAP,
   FLOCK_YEAR, FLOCK_SHARE, MERCH_CPI,
 } from '../data/merchCatalog';
-import { clubTier, revenueScale, tierScale } from './economy';
+import { MERCH_GROWTH, clubTier, revenueScale, tierScale } from './economy';
 
 function interp(pts: [number, number][], year: number): number {
   if (year <= pts[0][0]) return pts[0][1];
@@ -111,7 +111,7 @@ export function orderCost(d: MerchItemDef, qty: number, year: number): number {
  */
 export function unitGrowth(club: Club, year: number): number {
   const comm = tierScale(revenueScale('commercial', year), clubTier(club), 'commercial');
-  return Math.max(0.6, (1 + (comm - 1) * 0.55) / merchCPI(year));
+  return Math.max(0.6, (1 + (comm - 1) * MERCH_GROWTH) / merchCPI(year));
 }
 
 /** Lagerplätze: Fanshop-Stufe + Megastore im Umfeld, wachsen mit dem Markt. */
