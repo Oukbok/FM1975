@@ -14,6 +14,7 @@ import { renewCtx } from '../src/game/contractTalk';
 import { youthOptionFor, signAsYouth } from '../src/game/youthContract';
 import { minorBlockerAt } from '../src/game/talentTransfer';
 import { holdRoleTalk, roleTopics } from '../src/game/roleTalk';
+import { roleChangeChecks } from './role-change-checks';
 import { trustOf } from '../src/game/promises';
 import { giveSeasonPromises, pendingSeasonPromises } from '../src/game/seasonPromisesGame';
 import type { Game } from '../src/game/state';
@@ -145,15 +146,14 @@ for (let s = 0; s < seasons; s++) {
   expect(own().every((p) => p.role && p.role.season === g.season && p.role.c[0] <= 2), 'Messung beginnt in der neuen Saison nicht neu');
 }
 
-// Gespräch über die Rolle
-const talkP = own().find((p) => roleTopics(g, p.id).length) ?? own()[5];
-const tp = roleTopics(g, talkP.id);
-if (tp.length) {
-  const before = talkP.role!.r;
-  const r = holdRoleTalk(g, talkP.id, tp[0].kind);
-  console.log(`Rollengespräch ${talkP.lastName} (${tp[0].kind}): ${r.text} ${before} → ${talkP.role!.r} | ${r.effects.join(', ')}`);
+// Gespräch über die Rolle: „Rolle erklären“ (bei Unzufriedenen) + „Rolle verändern“ (Rolle → Begründung).
+const talkP = own().find((p) => roleTopics(g, p.id).some((t) => t.kind === 'rolle_klar'));
+if (talkP) {
+  const r = holdRoleTalk(g, talkP.id, 'rolle_klar');
+  console.log(`Rollengespräch ${talkP.lastName} (erklären): ${r.text} | ${r.effects.join(', ')}`);
   expect(r.ok, 'Rollengespräch nicht geführt');
 }
+roleChangeChecks(g, own, expect);
 
 // KI: Leistungsträger ohne Spielzeit will weg.
 const ai = Object.values(g.clubs).find((c) => c.id !== club.id && c.playerIds.length > 15)!;

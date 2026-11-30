@@ -82,8 +82,9 @@ export const ROLE_MIN_GAMES = 8;
 /** Gespeicherte Rolle eines eigenen Spielers (optional am Spieler, game/squadRolesGame.ts). */
 export interface PlayerRole {
   r: RoleKey;
-  /** Herkunft: neg = Verhandlung (Zusage), talk = Gespräch (Zusage), auto = vom Trainer zugeteilt. */
-  src: 'neg' | 'talk' | 'auto';
+  /** Herkunft: neg = Verhandlung (Zusage), talk = Gespräch (Zusage), set = im Gespräch festgelegt (kleiner, keine
+   *  Zusage, bleibt bis zur nächsten Änderung), auto = vom Trainer zugeteilt (folgt monatlich seinem Plan). */
+  src: 'neg' | 'talk' | 'set' | 'auto';
   /** Seit (ISO). */
   on: string;
   /** Saison der laufenden Messung. */
@@ -105,6 +106,9 @@ export interface PlayerRole {
   /** Mahnung in dieser Saison verschickt (Saison). */
   mid?: string;
 }
+
+/** Ist die Rolle eine Zusage (Vertrag oder Gespräch)? Nur Zusagen werden am Saisonende geprüft. */
+export const isRolePromise = (src: PlayerRole['src'] | undefined): boolean => src === 'neg' || src === 'talk';
 
 // -----------------------------------------------------------------------------
 // Lage im Kader

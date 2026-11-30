@@ -19,7 +19,7 @@ import { Line, Section } from './shared';
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 const dmy = (d: string) => d.split('-').reverse().join('.');
-const SRC: Record<string, string> = { neg: 'Zusage aus der Vertragsverhandlung', talk: 'Zusage im Spielergespräch', auto: 'Vom Trainer zugeteilt – keine Zusage' };
+const SRC: Record<string, string> = { neg: 'Zusage aus der Vertragsverhandlung', talk: 'Zusage im Spielergespräch', set: 'Im Spielergespräch festgelegt – keine Zusage', auto: 'Vom Trainer zugeteilt – keine Zusage' };
 const RESULT = ['entschuldigt', 'erfüllt', 'Zusage verfehlt', 'verfehlt'];
 
 export default function RoleTab({ p }: { p: Player }) {
@@ -43,7 +43,7 @@ export default function RoleTab({ p }: { p: Player }) {
   const toneColor = tone === 'good' ? 'var(--green)' : tone === 'ok' ? 'var(--yellow)' : tone === 'warn' ? 'var(--orange)' : 'var(--red)';
     return (
     <div className="pp-grid pp-grid-role">
-      <Section title={<>Rolle im Kader<InfoTip k="rollen" /></>} icon={<Icon name="squad" size={15} />} right={r.src === 'auto' ? 'zugeteilt' : 'Zusage'}>
+      <Section title={<>Rolle im Kader<InfoTip k="rollen" /></>} icon={<Icon name="squad" size={15} />} right={r.src === 'auto' ? 'zugeteilt' : r.src === 'set' ? 'festgelegt' : 'Zusage'}>
         <div className="rl-role-name">{def.label}</div>
         <div className="dnote">{def.desc}</div>
         <div className="pp-list mt8">
