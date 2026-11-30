@@ -53,7 +53,7 @@ export function RightPage({ api, ed, cut }: { api: PressApi; ed: PressEdition; c
     left -= res.length;
     return { ...c, results: res };
   }).filter((c) => c.results.length);
-  const talents = (ed.talents ?? []).slice(0, Math.max(3, 10 - cut.side));
+  const talents = (ed.talents ?? []).slice(0, Math.max(3, 12 - cut.side));
 
   return (
     <div className="nz-page nz-r">

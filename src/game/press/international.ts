@@ -101,7 +101,7 @@ export function pressInternational(c: PressCtx): PressIntl | null {
 }
 
 /** Top Talente: junge Spieler der eigenen Liga mit der besten Potenzial-Einschätzung (Wissenssystem). */
-export function pressTalents(g: Game, clubIds: string[], max = 10): PressTalent[] {
+export function pressTalents(g: Game, clubIds: string[], max = 12): PressTalent[] {
   const clubs = new Set(clubIds.filter((id) => g.clubs[id]));
   if (!clubs.size) for (const id of Object.keys(g.clubs)) clubs.add(id);
   const pick = (maxAge: number) => {

@@ -26,7 +26,7 @@ const eraClass = (year: number) => year < 1986 ? 'np-e1' : year < 1998 ? 'np-e2'
 /** Kürzungsstufen je Bereich, wenn der Platz nicht reicht (1366×768 mit größerer Schrift, lange Namen). */
 export interface Cuts { lead: number; col: number; right: number; side: number }
 const NO_CUT: Cuts = { lead: 0, col: 0, right: 0, side: 0 };
-const LIMIT: Cuts = { lead: 7, col: 4, right: 13, side: 7 };
+const LIMIT: Cuts = { lead: 7, col: 4, right: 13, side: 9 };
 
 export function openStory(api: PressApi, id: string) {
   return {
@@ -106,10 +106,16 @@ export function Newspaper({ api, ed }: { api: PressApi; ed: PressEdition }) {
     if (over('.nz-side') && next.side < LIMIT.side) next.side++;
     if (next.lead !== cut.lead || next.col !== cut.col || next.right !== cut.right || next.side !== cut.side) setCut(next);
   });
+  // Neu messen, wenn sich die Maße ändern: Fenstergröße (von vorn) oder nachgeladene Zeitungsschriften
+  // (Fraktur/Caslon laden erst auf dieser Seite und setzen breiter als die Ersatzschrift).
+  const [, remeasure] = useState(0);
   useLayoutEffect(() => {
     const onResize = () => setCut(NO_CUT);
+    const onFonts = () => remeasure((n) => n + 1);
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    document.fonts?.addEventListener?.('loadingdone', onFonts);
+    void document.fonts?.ready.then(onFonts);
+    return () => { window.removeEventListener('resize', onResize); document.fonts?.removeEventListener?.('loadingdone', onFonts); };
   }, []);
 
   // Artikel neben dem Aufmacher: Kommentar zuerst, Spieltags-Überblick entfällt (die Ergebnisse stehen daneben).
