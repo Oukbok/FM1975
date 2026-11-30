@@ -5,6 +5,8 @@
 // jedem Saisonwechsel (nach `recordSeasonEnd`). Gleiche Regel für alle Vereine.
 // =============================================================================
 import { LEGACY_DECAY, LEGACY_TITLE_PTS, PRE_START_WEIGHT, legacyFactorOf, legacySeasonPoints, setLegacyTable } from '../engine/clubLegacy';
+import { reachIndex, setReachMedian } from '../engine/sponsorship';
+import { isLeagueClub } from '../engine/clubEconomy';
 import { recordBook } from './clubRecords';
 import { Game } from './state';
 
@@ -61,4 +63,22 @@ export function bindLegacy(g: Game, nowYear?: number): void {
     if (Math.abs(f - 1) > 1e-6) fx[id] = Math.round(f * 1000) / 1000;
   }
   setLegacyTable(fx, pts);
+}
+
+/**
+ * Reichweiten-Bezug des Sponsorings (engine/sponsorship.ts `sponsorPull`): Median der KI-Vereine
+ * der Spielerliga, nur wenn sie die 1. Liga ist (sonst bleibt der feste Bezug Ruf 74). Marken der
+ * KI ändern sich nur beim Saisonwechsel – gesetzt bei Spielbeginn, beim Laden und zum Saisonstart.
+ */
+export function bindReachRef(g: Game): void {
+  if ((g.leagues?.playerDivision?.tier ?? 1) !== 1) { setReachMedian({}); return; }
+  const year = startOfSeason(g.season);
+  const ai = Object.values(g.clubs).filter((c) => isLeagueClub(c) && c.id !== g.managedClubId);
+  if (ai.length < 6) { setReachMedian({}); return; }
+  const med = (xs: number[]) => { const t = [...xs].sort((a, b) => a - b); return (t[(t.length - 1) >> 1] + t[t.length >> 1]) / 2; };
+  setReachMedian({
+    regional: med(ai.map((c) => reachIndex(c, year, 'regional'))),
+    national: med(ai.map((c) => reachIndex(c, year, 'national'))),
+    global: med(ai.map((c) => reachIndex(c, year, 'global'))),
+  });
 }

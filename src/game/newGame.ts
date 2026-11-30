@@ -79,7 +79,7 @@ import { initLegends } from './legendsGame';
 import { startNationalJob } from './national/nationalJob';
 import { migrateContracts2 } from './contractClausesGame';
 import { bindHonours } from './clubHonours';
-import { bindLegacy } from './clubLegacyGame';
+import { bindLegacy, bindReachRef } from './clubLegacyGame';
 import { applyStartDebts } from './startDebtsGame';
 import { ensureWorldPool } from './worldPool';
 import { fitStartSquads } from './aiForeign';
@@ -318,6 +318,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   }
   // Erste Scout-Einschätzung: eigener Kader genauer als fremde Spieler.
   for (const p of Object.values(g0.players)) if (!p.isYouth) updateScoutEstimate(p, p.clubId === g0.managedClubId ? 0.4 : 0.2, p.clubId === g0.managedClubId);
+  bindReachRef(g0); // Reichweiten-Bezug des Sponsorings
   bindLegacy(g0); // Strahlkraft aus der Historie vor dem Start (zählt anteilig, engine/clubLegacy.ts)
   // Finanzen 2.0: zentrale TV-Verteilung der ersten Saison (Ruf als Leistungsmaß).
   const leagueClubs = Object.values(g0.clubs).filter(isLeagueClub);

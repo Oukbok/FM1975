@@ -56,12 +56,24 @@ export function pullExponent(year: number): number {
   return 1.25 + 1.25 * clamp((year - 1975) / 45, 0, 1);
 }
 
+/**
+ * Reichweite des Median-Erstligisten der laufenden Saison (KI-Vereine der 1. Liga, gesetzt zum
+ * Saisonstart von game/clubLegacyGame.ts `bindReachRef`). Über Jahrzehnte wachsen die Marken der
+ * KI-Vereine über das, was der Ruf erwarten lässt; ohne diesen Bezug lagen die Sponsoreneinnahmen
+ * eines Median-Erstligisten 2025 in einem 1975 begonnenen Spiel bei ≈ 85 Mio. € statt ≈ 40.
+ */
+let reachMedian: Partial<Record<SponsorSlotDef['reach'], number>> = {};
+export function setReachMedian(m: Partial<Record<SponsorSlotDef['reach'], number>>): void { reachMedian = m; }
+export function resetReachMedian(): void { reachMedian = {}; }
+
 /** Zugkraft eines Vereins gegenüber dem Median-Erstligisten (Median ≈ 1). */
 export function sponsorPull(c: Club, year: number, mode: SponsorSlotDef['reach']): number {
-  const ratio = Math.max(0.1, reachIndex(c, year, mode)) / Math.max(10, reachOf(brandFromReputation(REACH_REF_REP), year, mode));
+  const ref = Math.max(reachOf(brandFromReputation(REACH_REF_REP), year, mode), reachMedian[mode] ?? 0);
+  const ratio = Math.max(0.1, reachIndex(c, year, mode)) / Math.max(10, ref);
   const expo = mode === 'regional' ? 1 : pullExponent(year);
-  // Strahlkraft (engine/clubLegacy.ts): Jahrzehnte Erfolg ziehen zusätzlich Sponsoren an.
-  return clamp(Math.pow(ratio, expo) * legacyFx(c.id), 0.12, 9);
+  // Strahlkraft (engine/clubLegacy.ts): Jahrzehnte Erfolg ziehen zusätzlich Sponsoren an (gedämpft:
+  // die Marke im Exponenten enthält den Erfolg schon).
+  return clamp(Math.pow(ratio, expo) * Math.sqrt(legacyFx(c.id)), 0.12, 9);
 }
 
 /** Anteil einer Liga-Ebene am Werbemarkt der 1. Liga (wie tierScale; regional wie das Stadiongeschäft). */

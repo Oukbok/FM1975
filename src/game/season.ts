@@ -27,7 +27,7 @@ import { closeSeason, recordTransfer } from '../engine/history';
 import { refreshOwnEstimates } from './potentialKnowledge';
 import { buildProClub } from '../data/generate';
 import { recordSeasonEnd } from './clubRecords';
-import { bindLegacy } from './clubLegacyGame';
+import { bindLegacy, bindReachRef } from './clubLegacyGame';
 import { archiveSeasonEnd } from './leagueArchive';
 import { closeAmateurLeagues } from './amateurLeagues';
 import { ddrReserveTransition, syncDdrReserves } from './ddrReserves';
@@ -560,6 +560,7 @@ export function startNextSeason(g: Game): void {
   seasonShirtNumbers(g, nextStartYear); // Rückennummern: bis 1992/93 Stammelf 1–11 nach Position (engine/shirtNumbers.ts)
   historicMoney(g, nextStartYear, calendar.currentDate);
   investorHomeMoney(g, nextStartYear, calendar.currentDate); // KI-Vereine deiner Liga mit Investor (game/worldInvestors.ts)
+  bindReachRef(g); // Reichweiten-Bezug des Sponsorings aus den Marken nach dem Saisonabschluss
   openFinancialSeason(g, newSeason, calendar.currentDate, prevPerf);
   staffSeasonChange(g, calendar.currentDate);
   youthPoachingAtSeasonChange(g, calendar.currentDate);

@@ -86,7 +86,7 @@ import { migrateYouthCamps } from './youthCamps';
 import { migrateWatchLists } from './watchlist';
 import { migrateScoutExtras } from './scoutSoftware';
 import { bindHonours } from './clubHonours';
-import { bindLegacy } from './clubLegacyGame';
+import { bindLegacy, bindReachRef } from './clubLegacyGame';
 import { bindStaffFactor } from './staffGame';
 import { bindCoaching } from './coachingGame';
 import { refreshOwnEstimates } from './potentialKnowledge';
@@ -422,6 +422,7 @@ export function prepareLoadedGame(g: Game): void {
   try { migrateBudget(g); } catch (err) { console.error('Saisonbudget-Nachrüstung fehlgeschlagen:', err); }
   try { migrateContracts2(g); } catch (err) { console.error('Vertrag-2.0-Nachrüstung fehlgeschlagen:', err); }
   bindMarketing(g);
+  bindReachRef(g); // Reichweiten-Bezug des Sponsorings (Median der KI-Erstligisten)
   bindLegacy(g); // Strahlkraft aus der Vereinshistorie (engine/clubLegacy.ts)
   bindHonours(g, true); // Vereinsauszeichnungen: Wirkungstabelle des geladenen Spielstands
   bindStaffFactor(g); // Stab → Spielstärke

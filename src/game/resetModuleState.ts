@@ -38,6 +38,7 @@ import { resetRegistrationState } from '../engine/registration';
 import { resetPermitFacts } from './workPermitFacts';
 import { resetHonourEffects } from '../engine/honourEffects';
 import { resetLegacy } from '../engine/clubLegacy';
+import { resetReachMedian } from '../engine/sponsorship';
 import { setHarmonyLand } from '../engine/harmony';
 import { resetClubHonoursState } from './clubHonours';
 import { resetLocalClubs } from './youthComps/localClubs';
@@ -78,6 +79,7 @@ export function resetModuleState(): void {
   resetRegistrationState();    // Heimat-Nationalität, Europapokal-Meldelisten, Fakten der Arbeitserlaubnis
   resetPermitFacts();          // Zwischenspeicher der Arbeitserlaubnis (game/workPermitFacts.ts)
   resetLegacy();               // Strahlkraft-Faktoren (engine/clubLegacy.ts)
+  resetReachMedian();          // Reichweiten-Bezug des Sponsorings
   resetHonourEffects();        // Auszeichnungen/Werbung/Stab-Faktor
   setHarmonyLand();            // Harmonie: Landessprache (bindHarmony setzt sie wieder)
   resetClubHonoursState();     // gebundener Spielstand, Spielbeginn

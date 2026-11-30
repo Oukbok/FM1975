@@ -42,8 +42,8 @@ export function brandIndex(b: ClubBrand, year: number): number {
 export function commercialMultiplier(c: Club, year: number): number {
   const b = ensureBrand(c);
   const ratio = brandIndex(b, year) / Math.max(10, brandIndex(brandFromReputation(c.reputation ?? 50), year));
-  // × Strahlkraft aus Jahrzehnten Erfolg (engine/clubLegacy.ts, 1 = Ligamittel).
-  return Math.pow(clamp(ratio, 0.6, 1.9), 0.8) * legacyFx(c.id);
+  // × Strahlkraft aus Jahrzehnten Erfolg (engine/clubLegacy.ts, 1 = Ligamittel), gedämpft wie beim Sponsoring.
+  return Math.pow(clamp(ratio, 0.6, 1.9), 0.8) * Math.sqrt(legacyFx(c.id));
 }
 
 // -----------------------------------------------------------------------------
