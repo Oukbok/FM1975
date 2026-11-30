@@ -12,6 +12,7 @@
 // • Kaufoption: du entscheidest in der Nachricht (game/playerWishesGame.ts), die KI
 //   nach Leistung (game/aiLoans.ts `optionWanted`).
 // =============================================================================
+import { nOf } from '../engine/textNum';
 import type { Club, Player } from '../types';
 import { CalendarEngine } from '../engine/calendar';
 import { economyScale, yearOf } from '../engine/economy';
@@ -118,7 +119,7 @@ export function returnLoan(g: Game, p: Player, today: string, why: string): void
     pushMessage(g.messages, makeMessage({
       date: today, category: 'transfer', from: 'Sportdirektor', relatedId: p.id,
       subject: mine ? `${p.fullName} kehrt zurück` : `${p.fullName} verlässt uns`,
-      shortText: `${why} ${st.apps} Einsätze für ${holder?.shortName ?? 'den Leihverein'}.`,
+      shortText: `${why} ${nOf(st.apps, 'Einsatz', 'Einsätze')} für ${holder?.shortName ?? 'den Leihverein'}.`,
       bodyText: `${why} ${p.fullName} kam beim Leihverein auf ${st.apps} Pflichtspiele (${st.starts} von Beginn, ${st.minutes} Minuten, ${st.goals} Tore) und steht jetzt wieder im Kader von ${parent.name}. Stärke heute: ${Math.round(p.overall)}.`,
     }));
   }
