@@ -50,8 +50,8 @@ export function LeagueRepPage({ g }: { g: Game }) {
             <span className="lrp-pos">#</span>
             <span className="lrp-league">Liga</span>
             <span className="lrp-rep">Ansehen</span>
-            <span className="lrp-d" title="Veränderung zur Vorsaison">Vorsaison</span>
-            <span className="lrp-d" title="Veränderung über fünf Saisons">Trend 5 J.</span>
+            <span className="lrp-d" title="Veränderung zur Vorsaison">Vorjahr</span>
+            <span className="lrp-d" title="Trend: Veränderung über fünf Saisons">5 Jahre</span>
             <span className="lrp-money">Kaufkraft</span>
           </div>
           <div className="lrp-list">{rows.map((r, i) => <Row key={r.key} r={r} i={i} />)}</div>

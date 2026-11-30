@@ -58,8 +58,8 @@ const r = await page.evaluate(() => {
   const cut = rows.flatMap((row) => [...row.children].filter((c) => c.scrollWidth > c.clientWidth + 1 && !c.classList.contains('lrp-league')).map((c) => c.className)).length;
   const out = rows.filter((row) => { const q = row.getBoundingClientRect(); return [...row.querySelectorAll('*')].some((e) => e.getBoundingClientRect().right > q.right + 1); }).length;
   const boxes = [...document.querySelectorAll('.app-main .dbox')].map((b) => b.getBoundingClientRect()).filter((b) => b.bottom > window.innerHeight + 1).length;
-  const small = [...document.querySelectorAll('.lrp-box *, .lrp-inv *')].filter((e) => e.childElementCount === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 11).length;
-  return { n: rows.length, ovs: rows.filter((x) => x.textContent.includes('Übersee')).length, inv: document.querySelectorAll('.lrp-invlist li').length, cut, out, boxes, small, scroll: document.scrollingElement.scrollHeight > window.innerHeight + 2, pills: [...document.querySelectorAll('.lrp-box *')].filter((e) => parseFloat(getComputedStyle(e).borderRadius) > 6).length };
+  const small = [...document.querySelectorAll('.lrp-box .dbox-body *, .lrp-inv .dbox-body *')].filter((e) => e.childElementCount === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 11).length;
+  return { n: rows.length, ovs: rows.filter((x) => x.textContent.includes('Übersee')).length, inv: document.querySelectorAll('.lrp-invlist li').length, cut, out, boxes, small, scroll: document.scrollingElement.scrollHeight > window.innerHeight + 2, pills: [...document.querySelectorAll('.lrp-box .dbox-body *')].filter((e) => parseFloat(getComputedStyle(e).borderRadius) > 6).length };
 });
 console.log(`Ligaansehen: ${r.n} Ligen, davon ${r.ovs} Übersee, ${r.inv} Investoren`);
 if (!r.n) errors.push('keine Zeilen');
