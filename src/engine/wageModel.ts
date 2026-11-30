@@ -61,7 +61,7 @@ const REF_SQUAD: [number, number][] = [[57, 11], [62, 37], [67, 83], [72, 100], 
  * Spitze wuchs 1985–2015 schneller als das allgemeine Erlösniveau (`economyScale`) – Italien der
  * 1980er/90er, Bosman 1995, Real/Barça/Premier League der 2000er –, danach etwa gleich schnell.
  */
-const TOP_PREMIUM: [number, number][] = [[1975, 1.05], [1984, 1.4], [1990, 1.4], [1995, 1.25], [2000, 1.35], [2005, 1.35], [2010, 1.35], [2015, 1.3], [2020, 1.2], [2026, 1.15], [2040, 1.1]];
+const TOP_PREMIUM: [number, number][] = [[1975, 1.05], [1985, 1.5], [1990, 1.45], [1995, 1.25], [2000, 1.75], [2005, 1.5], [2010, 1.55], [2015, 1.4], [2020, 1.3], [2023, 1.1], [2026, 1.05], [2040, 1.0]];
 
 export function topPremium(year: number): number {
   if (year <= TOP_PREMIUM[0][0]) return TOP_PREMIUM[0][1];
@@ -123,12 +123,12 @@ export function marketWage(p: Player, year: number): number {
 
 /**
  * Gehaltsniveau eines Vereins ohne vollen Kader (Weltspieler) gegenüber dem Marktgehalt:
- * Spitzenvereine zahlen mehr (Stärke 85 ≈ × 1,55), schwache Erstligisten weniger;
+ * Spitzenvereine zahlen mehr (Stärke 83 ≈ × 1,37, höchstens × 1,4 = STAR_CAP_TOP), schwache Erstligisten weniger;
  * unterklassig das Gehaltsniveau der Ebene (`tierLevel`).
  */
 export function worldClubPay(strength: number, level: number, tierLevel: number): number {
   if (level >= 2) return tierLevel;
-  return clamp(Math.pow(2, (strength - 78) / 11), 0.5, 1.6);
+  return clamp(Math.pow(2, (strength - 78) / 11), 0.5, STAR_CAP_TOP);
 }
 
 // -----------------------------------------------------------------------------
@@ -145,19 +145,29 @@ export const AI_MAX_DEMAND = 1.6;
 /** Höchstgehalt eines Stars als Vielfaches seines Marktgehalts bei einem mittleren Erstligisten. */
 export const STAR_CAP = 1.25;
 /** Höchstgehalt eines Stars bei den zahlungskräftigsten Vereinen (wie Weltspitze `worldClubPay`). */
-export const STAR_CAP_TOP = 1.6;
+export const STAR_CAP_TOP = 1.4;
 
 /**
  * Vereinskraft beim Gehalt (Wunsch Pascal: Gehalt nach Spielerstärke/Ruhm und Vereinskraft, keine
  * Deckelung nach der echten Bundesliga – im Spiel kann die eigene Liga die stärkste werden): gleiche
- * Kurve wie bei den Weltvereinen (`worldClubPay`) aus dem Ansehen, 0,5–1,6. Der Haushalt (Umsatz)
+ * Kurve wie bei den Weltvereinen (`worldClubPay`) aus dem Ansehen, 0,5–1,4. Der Haushalt (Umsatz)
  * begrenzt weiterhin, was ein KI-Verein wirklich zahlen kann.
  */
 export function clubPayPower(reputation: number): number {
   return clamp(Math.pow(2, (reputation - 78) / 11), 0.5, STAR_CAP_TOP);
 }
 
-/** Star-Obergrenze eines Vereins (Vielfaches des Marktgehalts): 1,25 beim mittleren, bis 1,6 beim größten Verein. */
+/**
+ * Startgehalt eines Stars bei einem großen Verein (neues Spiel, Kader erzeugt): Faktor auf das Marktgehalt wie
+ * später im KI-Haushalt – große Vereine zahlen ihren Stars mehr (`starCapFor` über dem mittleren 1,25), gleitend ab
+ * Stärke 78. Kleine und mittlere Vereine bleiben beim Marktgehalt.
+ */
+export function startStarPay(overall: number, reputation: number): number {
+  const t = clamp((overall - 78) / 12, 0, 1);
+  return 1 + (starCapFor(reputation) / STAR_CAP - 1) * t;
+}
+
+/** Star-Obergrenze eines Vereins (Vielfaches des Marktgehalts): 1,25 beim mittleren, bis 1,4 beim größten Verein. */
 export function starCapFor(reputation: number): number {
   return clamp(STAR_CAP * clubPayPower(reputation), STAR_CAP, STAR_CAP_TOP);
 }

@@ -3621,7 +3621,7 @@ Am Ende schließt sich das Fenster nicht einfach: Ein Blatt mit Stempel zeigt da
     id: 'squad-contracts2',
     category: 'squad',
     title: 'Vertragsverhandlung: der Verhandlungstisch',
-    keywords: ['verhandlungstisch', 'vertragsverhandlung', 'handgeld', 'einsatzprämie', 'torprämie', 'zu-null-prämie', 'titelprämie', 'klassenerhalt', 'staffelung', 'gehaltssteigerung', 'ausstiegsklausel', 'festgeschriebene ablöse', 'option', 'vereinsoption', 'spieleroption', 'abstiegsklausel', 'berater', 'provision', 'geduld', 'gegenangebot', 'bluff'],
+    keywords: ['verhandlungstisch', 'vertragsverhandlung', 'handgeld', 'wechselwunsch', 'untergrenze', 'grundgehalt', 'spitzengehalt', 'einsatzprämie', 'torprämie', 'zu-null-prämie', 'titelprämie', 'klassenerhalt', 'staffelung', 'gehaltssteigerung', 'ausstiegsklausel', 'festgeschriebene ablöse', 'option', 'vereinsoption', 'spieleroption', 'abstiegsklausel', 'berater', 'provision', 'geduld', 'gegenangebot', 'bluff'],
     body: `## Der Bildschirm
 Den Verhandlungstisch öffnest du über den Knopf **Vertrag** im Spielerprofil, das Rechtsklick-Menü („Vertrag verlängern“), Vertragsnachrichten im Newscenter und Kader › Verträge (auslaufende Verträge). Bei einem Transfer folgt das Spielergespräch am selben Tisch direkt auf die Einigung mit dem Verein. Solange er offen ist, steht die Zeit. Aufbau, Verhandlungsposition, „nicht verhandelbar“ und das Ergebnisblatt erklärt der Artikel **Der Verhandlungstisch**.
 - **Links** der Spieler: Stärke, Potenzial, das Kräfteverhältnis, Persönlichkeit als Einschätzung (nie als Zahl), Karrierephase und bisheriger Vertrag.
@@ -3648,6 +3648,26 @@ Bis 1972 begrenzte das Lizenzspielerstatut Gehalt und Handgeld; ab 1975 ist alle
 Er bewertet das **ganze Paket** in „Gehalt pro Woche“. Jeder Punkt zählt mit seinem persönlichen Faktor: Geschäftstüchtige und ältere Spieler mögen **Handgeld** (oft mehr, als es dich kostet), ehrgeizige Stammspieler **Prämien**, Familienmenschen hassen **Abstiegsklauseln**, Freiheitsliebende (ehrgeizig, abenteuerlustig, jung) wollen eine niedrige **festgeschriebene Ablöse** bzw. **Ausstiegsklausel** und keine **Vereinsoption**. Junge Ehrgeizige wollen kurze Laufzeiten, Routiniers lange.
 Daraus entsteht **Paketlogik**: Bietest du mehr von dem, was ihm viel bedeutet, darf das Gehalt sinken. Er sagt es dir manchmal selbst.
 
+## Wechsel- und Bleibewunsch
+Wie sehr er zu dir will, steht ganz oben im Kräfteverhältnis – samt ungefährem Verzicht bzw. Aufschlag aufs Gehalt:
+
+| Haltung | Gehalt gegenüber einem Durchschnittsspieler |
+| --- | --- |
+| Will unbedingt zu euch | deutlich weniger (etwa ein Viertel) |
+| Offen für den Wechsel | normal |
+| Zögert – muss mit Geld überzeugt werden | deutlich mehr (etwa ein Drittel) |
+| Will eigentlich nicht | nur viel Geld überzeugt ihn |
+
+Gründe: Größe und Liga deines Vereins gegen seinen jetzigen, Stammplatz, Heimat, Trainer, Europapokal, Vereinstreue, Unzufriedenheit beim jetzigen Verein. Geldgierige verzichten weniger und schlagen mehr auf. Bei einer **Verlängerung** gilt dasselbe: Wer gern bleibt, nimmt etwa 10 % weniger; wer zögert, lässt sich mit etwa 12 % Aufschlag bitten.
+
+## Grundgehalt: die Untergrenze
+Handgeld und Prämien können einen Teil des Gehalts ersetzen – aber nicht beliebig viel. Unter etwa **70–90 % seines fairen Gehalts** (Geldgierige und Spieler ab 30 bestehen auf mehr) unterschreibt er nicht, egal wie viel Handgeld dazukommt; das sagt er dir dann auch so. Bei einer Verlängerung nimmt ein Spieler unter 31 keine Kürzung seines bisherigen Gehalts hin, ältere höchstens 20 %. Auch seine Gegenangebote gehen nie unter diese Grenze. Die Grenze steht im Kräfteverhältnis, sobald du seine Wünsche kennst.
+
+## Handgeld und Prämien je Epoche
+- **Handgeld** (Einmalzahlung, Transferbudget): vor Bosman bei einem Wechsel etwa 4–14 Wochengehälter, bei Verlängerungen wenige; nach Bosman bei Wechseln mit Ablöse 4–16 Wochen, **ablösefrei** ein halbes bis ganzes Jahresgehalt (statt Ablöse), bei Verlängerungen kurz vor Vertragsende ein Vierteljahr bis halbes Jahr.
+- **Prämien**: In den 1970ern und frühen 80ern machten Auflauf-, Punkt- und Meisterprämien einen großen Teil des Einkommens aus – die Spieler fordern dann mehr Prämien als später.
+- **KI-Vereine** zahlen Handgeld und Provision beim Zugang ebenfalls (Transferausgabe), Prämien pauschal für den ganzen Kader.
+
 ## Runden, Geduld, Abbruch
 - Er (bzw. sein Berater) eröffnet mit einer Forderung über seiner echten Schmerzgrenze.
 - Lehnt er ab, kostet das **Geduld**: knapp daneben wenig, deutlich daneben mehr, ein **beleidigendes** Angebot sehr viel (dazu Moral −4).
@@ -3659,7 +3679,10 @@ Daraus entsteht **Paketlogik**: Bietest du mehr von dem, was ihm viel bedeutet, 
 Gehalt und Laufzeit gelten sofort (Laufzeit ab der nächsten Saison). Handgeld und Provision werden gebucht, Zusagen landen bei den Versprechen (ab März gelten sie für die nächste Saison). Vereinsoption: in der letzten Vertragssaison am Verhandlungstisch „Option ziehen“. Spieleroption: Am Vertragsende bleibt er ein Jahr, wenn er zufrieden ist und nicht nach Höherem strebt.
 
 ## KI-Vereine
-Die anderen Vereine verhandeln vereinfacht und zahlen Prämien pauschal (Sieg- und Punktprämien für den ganzen Kader) – die Balance der Liga bleibt dadurch gleich.`,
+Die anderen Vereine verhandeln vereinfacht, zahlen Handgeld und Beraterprovision beim Zugang und Prämien pauschal (Sieg- und Punktprämien für den ganzen Kader).
+
+## Spitzengehälter
+Das Gehalt richtet sich nach Stärke, Ruhm und der **Kraft des Vereins** – nicht nach der echten Bundesliga: Wird deine Liga die stärkste der Welt, verdienen ihre Stars auch so viel wie die Weltspitze. Große Vereine zahlen Stars bis zum 1,6-Fachen des Marktgehalts, wenn ihr Umsatz es trägt. Die Spitze folgt den echten Festgehältern je Epoche (ohne die Ausreißer aus Saudi-Arabien): etwa 0,3 Mio. DM um 1975, 2,5 Mio. DM für den Besten Mitte der 80er, nach Bosman schnell zweistellige Millionen, heute rund 25–35 Mio. € für die Top 10.`,
   },
   {
     id: 'squad-contracts',

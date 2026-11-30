@@ -401,7 +401,7 @@ export function runAiEconomy(ctx: AiEconomyContext): string[] {
     // Stars bekommen mindestens 80 % ihres Marktgehalts, ein kleiner Teil des Rahmens bleibt für Zugänge frei.
     c.finances.aiWageFrame = Math.round(budgetWeekly);
     const level = clubWageLevel(c, ctx.year);
-    // Star-Obergrenze nach Vereinskraft (engine/wageModel.ts `starCapFor`): große Vereine zahlen Stars bis 1,6 × Markt.
+    // Star-Obergrenze nach Vereinskraft (engine/wageModel.ts `starCapFor`): große Vereine zahlen Stars bis 1,4 × Markt.
     const targets = allocateAiWages(squad, (p) => marketWage(p, ctx.year), budgetWeekly, level, wageCapFactor(ctx.year), starCapFor(c.reputation ?? 60));
     // Untergrenze (Amateurvertrag) auf dem Gehaltsniveau der Liga.
     const minWage = Math.max(5, Math.round(80 * level));

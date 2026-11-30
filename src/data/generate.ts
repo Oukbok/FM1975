@@ -20,6 +20,7 @@ import { makeInfrastructure, applyFacilityEffects } from '../engine/infrastructu
 import { generateShirtOffers, generateBandenOffers } from '../engine/finances';
 import { academyStartingCohort, getYouthSalt } from '../engine/youth';
 import { economyScale } from '../engine/economy';
+import { startStarPay } from '../engine/wageModel';
 import { COUNTRY_BY_KEY } from './world/countries';
 import { CT_ORIGIN_BY_KEY } from './world/continents';
 import type { ClubCommerce, SponsorOffer } from '../types';
@@ -365,6 +366,10 @@ export function generateWorld(managedClubId: string, opts?: { seeds?: ClubSeed[]
   }
   const year = Number(date.slice(0, 4));
   if (year > 1975) for (const c of Object.values(clubs)) c.finances.balance = Math.round(c.finances.balance * economyScale(year));
+  // Große Vereine zahlen ihren Stars von Anfang an mehr (engine/wageModel.ts `startStarPay`, wie im KI-Haushalt).
+  for (const c of Object.values(clubs)) {
+    for (const id of c.playerIds) { const p = players[id]; if (p) p.contract.weeklyWage = Math.round(p.contract.weeklyWage * startStarPay(p.overall, c.reputation ?? 60)); }
+  }
   return { clubs, players, youthPlayers };
 }
 

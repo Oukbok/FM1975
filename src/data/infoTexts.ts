@@ -1455,7 +1455,7 @@ export const INFO_TEXTS = {
   },
   v2_gehalt: {
     title: 'Grundgehalt',
-    text: 'Festes Gehalt, auch wenn er nicht spielt. Es zählt gegen die Grenze deines Gehaltsbudgets (110 %) – Prämien und Einmalzahlungen nicht.',
+    text: 'Festes Gehalt, auch wenn er nicht spielt. Es zählt gegen die Grenze deines Gehaltsbudgets (110 %) – Prämien und Einmalzahlungen nicht. Untergrenze: Unter etwa 70–90 % seines fairen Gehalts unterschreibt er nicht, egal wie viel Handgeld dazukommt (bei einer Verlängerung unter 31 keine Kürzung). Wer unbedingt zu euch will, nimmt deutlich weniger; wer mit Geld überzeugt werden muss, deutlich mehr.',
     wiki: 'squad-contracts2',
   },
   v2_laufzeit: {
@@ -1465,7 +1465,7 @@ export const INFO_TEXTS = {
   },
   v2_handgeld: {
     title: 'Handgeld',
-    text: 'Einmalzahlung bei Unterschrift, bezahlt aus dem Transferbudget. Geschäftstüchtige und ältere Spieler schätzen sie oft mehr, als sie dich kostet – dann kannst du beim Gehalt sparen.',
+    text: 'Einmalzahlung bei Unterschrift, bezahlt aus dem Transferbudget. Geschäftstüchtige und ältere Spieler schätzen sie oft mehr, als sie dich kostet – dann kannst du beim Gehalt sparen (aber nicht unter seine Untergrenze beim Grundgehalt). Höhe je Epoche: bei Wechseln einige Wochengehälter, nach Bosman ablösefrei ein halbes bis ganzes Jahresgehalt.',
     wiki: 'squad-contracts2',
   },
   v2_praemien: {
