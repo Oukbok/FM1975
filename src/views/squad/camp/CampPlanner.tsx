@@ -29,6 +29,7 @@ import { PlanDates } from './PlanDates';
 import { PlanSquad } from './PlanSquad';
 import { CampShowcase } from './CampShowcase';
 import { PlanProgram } from './PlanProgram';
+import { firstOpen, readyItems, stepState } from './planReady';
 
 const STEPS = ['Zeitraum', 'Ziel & Unterkunft', 'Trainingsprogramm', 'Reisegruppe'];
 const LAST = STEPS.length - 1;
@@ -104,17 +105,19 @@ export function CampPlanner({ g, season, onClose, onBooked }: {
   });
   const pc = dest ? destinationProsCons({ d: dest, l: status?.ok ? lodging : undefined, season, month, year, cost: quote?.cost, balance: club.finances.balance, obligation, aiCount: aiCount.get(dest.id) }) : undefined;
 
-  const dateErr = start ? checkCampDates(g, season, start, days).error : 'Kein Anreisetag gewählt.';
-  const group = squadIds.length + youthIds.length;
-  const checks = [
-    { label: 'Zeitraum', ok: !dateErr, v: start ? `${fmtDay(start)} – ${fmtDay(CalendarEngine.addDays(start, days - 1))}` : '–' },
-    { label: 'Ziel', ok: !!dest && !!status?.ok, v: dest ? dest.name : 'auf der Karte wählen' },
-    { label: 'Unterkunft', ok: !!lodging && !!status?.ok, v: lodging && status?.ok ? lodging.name : '–' },
-    { label: 'Reisegruppe', ok: group >= CAMP_MIN_GROUP, v: `${squadIds.length} Profis${youthIds.length ? ` + ${youthIds.length} Jugend` : ''}` },
-    { label: 'Programm', ok: !programError(program), v: `${programLabel(program)}${program.drills.length ? ` + ${program.drills.length} Inhalte` : ''}` },
-    { label: 'Testspiele', ok: true, v: `${tests}` },
-  ];
-  const canBook = checks.every((c) => c.ok) && !!quote && !quote.error && club.finances.balance >= quote.cost;
+  const dateErr = start ? checkCampDates(g, season, start, days).error : 'Anreisetag im Kalender wählen';
+  const items = readyItems({
+    dateErr, dateText: start ? `${fmtDay(start)} – ${fmtDay(CalendarEngine.addDays(start, days - 1))}` : '–',
+    destName: dest?.name, destOk: !!dest && !!status?.ok, destReason: status && !status.ok ? status.reason : undefined,
+    lodgingName: lodging?.name,
+    programErr: programError(program), programText: `${programLabel(program)}${program.drills.length ? ` + ${program.drills.length} Inhalte` : ''} · ${tests} Tests`,
+    pros: squadIds.length, youth: youthIds.length, minGroup: CAMP_MIN_GROUP,
+    cost: quote && !quote.error ? quote.cost : undefined, balance: club.finances.balance,
+  });
+  const open = firstOpen(items);
+  // Fehler der Buchung, die keine Zeile der Prüfliste erklärt (Sponsor-Pflicht, Unterkunft im Jahr …).
+  const quoteErr = !open && quote?.error ? quote.error : undefined;
+  const canBook = !open && !!quote && !quote.error;
 
   const home = cityGeo(club.city, 'Deutschland')?.geo ?? null;
   const okCount = opts.filter((x) => x.status.ok).length;
@@ -137,8 +140,10 @@ export function CampPlanner({ g, season, onClose, onBooked }: {
           </div>
           <nav className="cp-steps">
             {STEPS.map((s, i) => (
-              <button key={s} className={`cp-step ${i === step ? 'on' : ''} ${i < step ? 'done' : ''}`} onClick={() => setStep(i)}>
+              <button key={s} className={`cp-step ${i === step ? 'on' : ''} st-${stepState(items, i)}`} onClick={() => setStep(i)}
+                title={stepState(items, i) === 'open' ? `Noch offen: ${items.filter((x) => x.step === i && !x.ok).map((x) => x.todo).join(' · ')}` : undefined}>
                 <span className="cp-step-n">{i + 1}</span>{s}
+                <i className="cp-step-mark" aria-label={stepState(items, i) === 'open' ? 'offen' : 'erledigt'} />
               </button>
             ))}
           </nav>
@@ -170,10 +175,15 @@ export function CampPlanner({ g, season, onClose, onBooked }: {
             <div className="cp-sec">Erwartete Wirkung</div>
             <EffectBars bars={bars} empty={!o} />
             {!o && <div className="cp-hint">Wähle Zeitraum und Ziel – dann zeigen die Balken, was das Lager bringt.</div>}
-            <div className="cp-sec">Deine Planung</div>
+            <div className="cp-sec">Bereit zum Buchen <b className={open ? 'open' : 'ok'}>{items.filter((x) => x.ok).length} / {items.length}</b></div>
             <div className="cp-checks">
-              {checks.map((c) => (
-                <div key={c.label} className={`cp-check ${c.ok ? 'ok' : ''}`}><span>{c.label}</span><b>{c.v}</b></div>
+              {items.map((c) => (
+                <button key={c.key} type="button" className={`cp-check ${c.ok ? 'ok' : 'open'} ${c.step === step ? 'here' : ''}`} onClick={() => setStep(c.step)}
+                  title={c.ok ? `${c.label}: ${c.value}` : c.todo}>
+                  <i className="cp-check-mark" aria-hidden />
+                  <span className="cp-check-k">{c.label}</span>
+                  <b className="cp-check-v">{c.ok ? c.value : c.todo}</b>
+                </button>
               ))}
             </div>
             <div className="cp-sec">Kosten</div>
@@ -183,12 +193,18 @@ export function CampPlanner({ g, season, onClose, onBooked }: {
           </aside>
         </div>
         <footer className="mx-foot cp-foot">
-          <span className={`cp-foot-msg ${err || (quote?.error && step >= 2) ? 'bad' : ''}`}>
-            {err ?? (step >= 2 && quote?.error ? quote.error : step === 0 ? 'Pflichtspiele und zugesagte Hallenturniere sind gesperrt.' : step === 1 ? `${okCount} Ziele kommen für ${fmtDay(start || w.from)} – ${fmtDay(CalendarEngine.addDays(start || w.from, days - 1))} in Frage; gesperrte Orte sind ausgeblendet.` : '')}
-          </span>
+          {err || quoteErr ? <span className="cp-foot-msg bad">{err ?? quoteErr}</span>
+            : open ? (
+              <span className="cp-foot-msg open">
+                <span className="cp-foot-k">Noch offen</span>{open.todo}
+                {open.step !== step && <button type="button" className="btn btn-ghost btn-sm cp-foot-jump" onClick={() => setStep(open.step)}>Zu Schritt {open.step + 1}: {STEPS[open.step]}</button>}
+              </span>
+            ) : (
+              <span className="cp-foot-msg ready"><span className="cp-foot-k">Bereit</span>{quote ? `${fmtDM(quote.cost)} werden bei der Buchung abgebucht.` : ''}</span>
+            )}
           {step > 0 && <button className="btn btn-ghost" onClick={() => setStep(step - 1)}>Zurück</button>}
           {step < LAST && <button className="btn btn-ghost" onClick={() => setStep(step + 1)}>Weiter</button>}
-          <button className="btn btn-primary" disabled={!canBook} onClick={doBook}>Trainingslager buchen</button>
+          <button className="btn btn-primary cp-book" disabled={!canBook} onClick={doBook} title={open ? `Noch offen: ${open.todo}` : quoteErr}>Trainingslager buchen</button>
         </footer>
       </div>
     </div>
