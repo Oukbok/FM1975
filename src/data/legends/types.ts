@@ -161,7 +161,7 @@ export const gameToDataPot = (p: number): number => (p <= 88 ? p : Math.min(99, 
 /** Sterne eines Eintrags: eigenes Feld oder aus dem Potenzial abgeleitet. */
 export function starsOf(d: LegendDef): number {
   if (d.stars != null) return clampLegendStars(d.stars);
-  if (d.century ?? d.potential >= 98) return 5;
+  if (d.century ?? (d.gamePot == null && d.potential >= 98)) return 5;
   const g = d.gamePot ?? dataToGamePot(d.potential);
   return g >= 91 ? 4.5 : g >= 88 ? 4 : g >= 86 ? 3.5 : g >= 84 ? 3 : g >= 82 ? 2.5 : g >= 80 ? 2 : g >= 78 ? 1.5 : 1;
 }

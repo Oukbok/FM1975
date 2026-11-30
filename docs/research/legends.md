@@ -295,3 +295,21 @@ Kein spürbarer Effekt auf die Spielerliga: Unterschiede in beide Richtungen, im
    Prüfung (`tests/star-extra-checks.ts`, 4 Spielstände × 15 Jahre): DDR 31, übriger Ostblock 12 Fälle (≈ 0,5 bzw. 0,2 je Saison),
    davon 3 DDR-Starspieler. Quellen: bpb „Die Mauer muss weg“ (Fußball in der DDR), Bundesarchiv „Im Objektiv der Staatsmacht –
    Surveilling sports traitors“, Biografien der genannten Spieler.
+
+**Messung Starspieler 2** (Messtreiber außerhalb des Repos wie oben, gleiche Seeds; „vorher“ = Läufe `new_*` vom 29.11.,
+„nachher“ = diese Fassung; E2 = nachher mit Lückenfüllern im Sternemix der Liste, der endgültige Stand):
+
+| Lauf | Saisons | ≥ 90 Welt Ø (max) | ≥ 93 Welt Ø | ≥ 85 Welt Ø | ≥ 90 Spielerliga Ø | ≥ 85 Spielerliga Ø | Kristallstern an Starspieler | Häufung je Verein Ø (max) | verschwunden < 30 |
+|---|---|---|---|---|---|---|---|---|---|
+| A 1975 Gladbach vorher | 50 | 5,8 (10) | 2,3 | 78 | 1,8 | 14,8 | 38/50 | 11,0 (16) | 2 |
+| A nachher | 50 | 4,5 (8) | 1,6 | 66 | 1,4 | 14,5 | 22/50 | 7,9 (12) | 3 |
+| D 1995 Gladbach vorher | 30 | 4,5 (9) | 1,6 | 92 | 1,2 | 16,4 | 13/30 | 9,4 (13) | 2 |
+| D nachher | 30 | 5,1 (11) | 1,9 | 87 | 1,2 | 15,1 | 11/30 | 9,0 (14) | 2 |
+| E 2010 Frankfurt vorher | 30 | 3,7 (8) | 1,1 | 92 | 1,1 | 15,0 | 12/30 | 7,9 (11) | 1 |
+| E2 nachher | 30 | 3,0 (10) | 0,8 | 93 | 0,9 | 15,0 | 12/30 | 7,7 (11) | 1 |
+
+Befunde: keine Inflation – weltweit 3–5 Spieler ≥ 90 je Saison, ≥ 93 unter 2; die 610 Listen-Stars erreichen meist 84–89,
+nur ~25 von ~590 kommen über 90 (Lauf A), Jahrhunderttalente 1–2 je Jahrzehnt (A: 9 erschienen, 8 ≥ 90, 5 ≥ 93).
+Weniger zufällige Stars kosten etwas Breite (≥ 85 Welt Lauf A 78 → 66), Häufung bei Spitzenvereinen geht zurück
+(11,0 → 7,9). Nach den realen Jahrgängen (Lauf E, 2030er) hielten Lückenfüller mit 84–90 die Spitze zu dünn
+(≥ 90 Welt 1,8); mit dem Sternemix der Liste 3,3 (vorher 3,9). Spielstand unverändert groß (≈ 25 Mio. Zeichen nach 50 Jahren).
