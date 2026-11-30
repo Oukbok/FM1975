@@ -8,6 +8,8 @@
 //                                Hover/Fokus/Tippen: „Positionen“ – je Position Name + Balken der Stärke.
 // <PosBadge p={player} single /> nur die stärkste Position (enge Stellen), mit Einblendung.
 // `compact` = schmalere Etiketten für enge Listen.
+// `count`   = statt „+“ ein grauer Chip „+N“ (die Einblendung zeigt alle Positionen mit Stärke)
+//             (Spielerlisten nach Design-Vorbild, components/playerList/).
 // Regeln (Schwelle, Reihenfolge) in ui/positionBadges.ts.
 // =============================================================================
 import type { Player } from '../types';
@@ -21,6 +23,8 @@ interface Props {
   p?: Player | null;
   single?: boolean;
   compact?: boolean;
+  /** Weitere Positionen als Chip „+N“ (Tooltip: welche) statt eines bloßen „+“. */
+  count?: boolean;
   className?: string;
 }
 
@@ -30,12 +34,12 @@ export function PosTag({ pos, compact, className }: { pos: string; compact?: boo
   return <span className={`pos-badge${g ? ` ${g}` : ''}${compact ? ' pb-c' : ''}${className ? ` ${className}` : ''}`}>{pos}</span>;
 }
 
-export default function PosBadge({ pos, p, single, compact, className }: Props) {
+export default function PosBadge({ pos, p, single, compact, count, className }: Props) {
   if (!p) return pos ? <PosTag pos={pos} compact={compact} className={className} /> : <span className="pos-badge pb-empty">–</span>;
-  return <PlayerPos p={p} single={single} compact={compact} className={className} />;
+  return <PlayerPos p={p} single={single} compact={compact} count={count} className={className} />;
 }
 
-function PlayerPos({ p, single, compact, className }: { p: Player; single?: boolean; compact?: boolean; className?: string }) {
+function PlayerPos({ p, single, compact, count, className }: { p: Player; single?: boolean; compact?: boolean; count?: boolean; className?: string }) {
   const list = playablePositions(p);
   const shown = list.slice(0, single ? 1 : 2);
   const more = !single && list.length > 2;
@@ -43,9 +47,11 @@ function PlayerPos({ p, single, compact, className }: { p: Player; single?: bool
   const label = `Positionen: ${list.map((e) => e.pos).join(', ')}`;
   return (
     <span {...tip.handlers} tabIndex={0} aria-label={label}
-      className={`posb${single ? ' posb-1' : ''}${compact ? ' posb-c' : ''}${className ? ` ${className}` : ''}`}>
+      className={`posb${single ? ' posb-1' : ''}${compact ? ' posb-c' : ''}${count ? ' posb-n' : ''}${className ? ` ${className}` : ''}`}>
       {shown.map((e) => <PosTag key={e.pos} pos={e.pos} compact={compact} />)}
-      {more && <span className="pb-more" aria-hidden="true">+</span>}
+      {more && (count
+        ? <span className="pb-more-n" aria-label={`Weitere Positionen: ${list.slice(2).map((e) => e.pos).join(', ')}`}>+{list.length - 2}</span>
+        : <span className="pb-more" aria-hidden="true">+</span>)}
       {tip.layer}
     </span>
   );

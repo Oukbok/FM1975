@@ -1,4 +1,4 @@
-// Prüfung Spielerpool (Transfermarkt › Spielerpool, views/transfers/pool/PoolTable.tsx):
+// Prüfung Spielerpool (Transfermarkt › Spielerpool, views/transfers/MarketTable.tsx):
 // Rechtsklick auf eine Zeile öffnet das Spieler-Menü mit Einträgen – in jedem Reiter (auch Jugend =
 // Weltjugend `wy…`); Strg-Klick auf mehrere Zeilen → Leiste „n scouten“ und Rechtsklick → Gruppenmenü
 // „n Spieler scouten …“ → Scouting-Fenster mit n Spielern.
@@ -21,7 +21,7 @@ await page.waitForTimeout(250);
 await page.locator('.tn-sub-item:has-text("Spielerpool")').first().click();
 await page.waitForTimeout(800);
 
-const rows = () => page.locator('.app-main table.ptm-table tbody tr');
+const rows = () => page.locator('.app-main table.pl-table tbody tr');
 const menuItems = () => page.locator('.pcm-layer button, .pcm-layer [role="menuitem"]');
 const tabSel = ".app-main .sub3-tabs [role=tab]";
 const tabs = (await page.locator(tabSel).allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());

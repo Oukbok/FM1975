@@ -33,7 +33,7 @@ const PAGES = [
   { key: 'zentrale', main: 'Zentrale', wait: '.dz' },
   { key: 'kader', main: 'Kader', box: '.dbox.clickable', wait: '.sq-legend' },
   { key: 'statistik', main: 'Statistiken', sub: 'Liga', wait: '.cmp-pname, .fthumb' },
-  { key: 'transfermarkt', main: 'Transfers', sub: 'Transfermarkt', wait: '.tm-name' },
+  { key: 'transfermarkt', main: 'Transfers', sub: 'Transfermarkt', wait: '.pl-player' },
 ];
 
 async function memoryDump(page) {
