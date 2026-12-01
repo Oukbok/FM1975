@@ -1,4 +1,4 @@
-// Reiter „Stationen“ (Vorbild EA Fussball Manager): frühere Stationen Von–bis/Mannschaft/Ablöse/
+// Reiter „Historie“ (früher „Stationen“, Vorbild EA Fussball Manager): Vereine Von–bis/Mannschaft/Ablöse/
 // Spiele/Tore (aus Transfers + Saisonbilanzen, engine/history.ts), Vereinsspiele der laufenden
 // Saison je Wettbewerb (engine/compStats.ts), Saisonbilanzen, Auszeichnungen (Die Besten der
 // Saison, Kristallstern) und Titel mit dem Verein (game/trophyCabinet.ts). Nur vorhandene Daten.
@@ -17,6 +17,7 @@ import { hallRecOf, hallRuf, isHallSpecialist } from '../../game/indoorRecords';
 import { goldenBallState } from '../../game/goldenBallGame';
 import { trophiesOf } from '../../game/trophyCabinet';
 import { InfoTip } from '../../ui/InfoTip';
+import { firstClubSince } from '../../game/careerSince';
 import { Section, utcDate } from './shared';
 
 interface Spell { club: string; from?: string; to?: string; fee?: number; kind?: string; apps: number; goals: number; current: boolean }
@@ -36,9 +37,12 @@ function kindOf(g: Game | undefined, p: Player, t: TransferRecord): string | und
 export function spellsOf(g: Game | undefined, p: Player, clubName: string): Spell[] {
   const tr = [...(p.history?.transfers ?? [])].sort((a, b) => a.date.localeCompare(b.date));
   const out: Spell[] = [];
-  if (!tr.length) out.push({ club: clubName, apps: 0, goals: 0, current: true });
+  // Erste Station mit Beginn (game/careerSince.ts: Datensatz oder erzeugt, Wunsch Pascal 12/2026).
+  const today = g?.calendar.currentDate ?? new Date().toISOString().slice(0, 10);
+  const first = firstClubSince(p, today, g?.clubs[p.clubId]?.harmony?.t0);
+  if (!tr.length) out.push({ club: clubName, from: first, apps: 0, goals: 0, current: true });
   else {
-    out.push({ club: tr[0].fromClub, to: tr[0].date, apps: 0, goals: 0, current: false });
+    out.push({ club: tr[0].fromClub, from: first, to: tr[0].date, apps: 0, goals: 0, current: false });
     tr.forEach((t, i) => out.push({
       club: t.toClub, from: t.date, to: tr[i + 1]?.date, fee: t.fee, kind: kindOf(g, p, t),
       apps: 0, goals: 0, current: i === tr.length - 1,
@@ -148,13 +152,13 @@ export default function CareerTab({ p, club, season }: { p: Player; club?: Club;
   const c = p.careerStats;
   return (
     <div className="pp3-career">
-      <Section title={<>Frühere Stationen<InfoTip k="stationen" /></>}>
+      <Section title={<>Vereine<InfoTip k="stationen" /></>}>
         <table className="pp-table pp3-table pp3-spells">
           <thead><tr><th>Von – bis</th><th>Mannschaft</th><th className="num">Ablöse</th><th className="num">Sp.</th><th className="num">Tore</th></tr></thead>
           <tbody>
             {spells.map((s, i) => (
               <tr key={i} className={s.current ? 'pp3-cur' : undefined}>
-                <td>{s.from ? `${utcDate(s.from)} – ${s.current ? 'offen' : s.to ? utcDate(s.to) : '–'}` : s.current ? 'seit Spielbeginn' : `bis ${s.to ? utcDate(s.to) : '–'}`}</td>
+                <td>{s.from ? (s.current ? `seit ${utcDate(s.from)}` : `${utcDate(s.from)} – ${s.to ? utcDate(s.to) : '–'}`) : `bis ${s.to ? utcDate(s.to) : '–'}`}</td>
                 <td><ClubCell g={g} name={s.club} /></td>
                 <td className="num">{feeText(s)}</td>
                 <td className="num">{s.apps}</td>

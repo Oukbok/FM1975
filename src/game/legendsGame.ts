@@ -159,6 +159,8 @@ function putPro(rd: Round, def: LegendDef, c: StarCand, r: () => number, from: s
   if (p) {
     const club = g.clubs[c.id];
     if (rd.start) {
+      // Schon vor Spielbeginn im Verein: Beginn der ersten Station aus dem Datensatz (Editor).
+      if (def.since && /^\d{4}-\d{2}-\d{2}$/.test(def.since) && def.since <= date) p.clubSince = def.since;
       const w = weakestOf(g, club, def, legendIds(g));
       if (w && w.id !== p.id) { club.playerIds = club.playerIds.filter((x) => x !== w.id); delete g.players[w.id]; }
     } else {

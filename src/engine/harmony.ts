@@ -192,12 +192,12 @@ export function pruneHarmony(s: HarmonyStore, squad: readonly string[], day: num
 export function joinedDay(p: Player, t0: number): number {
   const n = p.history?.transfers?.length ?? 0;
   const hit = joinCache.get(p);
-  if (hit && hit.n === n && hit.t0 === t0 && hit.y === p.youthJoined) return hit.d;
+  if (hit && hit.n === n && hit.t0 === t0 && hit.y === p.youthJoined && hit.s === p.clubSince) return hit.d;
   const d = joinedDayRaw(p, t0);
-  joinCache.set(p, { n, t0, y: p.youthJoined, d });
+  joinCache.set(p, { n, t0, y: p.youthJoined, s: p.clubSince, d });
   return d;
 }
-const joinCache = new WeakMap<Player, { n: number; t0: number; y?: string; d: number }>();
+const joinCache = new WeakMap<Player, { n: number; t0: number; y?: string; s?: string; d: number }>();
 function joinedDayRaw(p: Player, t0: number): number {
   const tr = p.history?.transfers;
   if (tr?.length) {
@@ -206,13 +206,17 @@ function joinedDayRaw(p: Player, t0: number): number {
       return dayNo(tr[i].date);
     }
   }
+  if (p.clubSince) return dayNo(p.clubSince);
   if (p.youthJoined) return dayNo(p.youthJoined);
   const m = /_r(\d{4})_/.exec(p.id);
   if (m) return dayNo(`${m[1]}-07-01`);
   const born = +p.dateOfBirth.slice(0, 4) || 1950;
   const ageAtT0 = new Date(t0 * 86400000).getUTCFullYear() - born;
   const years = clamp(Math.min(ageAtT0 - 17, 1 + Math.floor(hash01(`hjoin|${p.id}`) * clamp(ageAtT0 - 18, 1, 9))), 0, 12);
-  return t0 - Math.round(years * 365.25);
+  // Wechsel finden zum 1. Juli statt (Spielerprofil › Historie zeigt das Datum, Wunsch Pascal 12/2026).
+  const raw = t0 - Math.round(years * 365.25);
+  const july = dayNo(`${new Date((raw + 183) * 86400000).getUTCFullYear()}-07-01`);
+  return Math.min(t0, july);
 }
 
 // --- Bausteine -------------------------------------------------------------------

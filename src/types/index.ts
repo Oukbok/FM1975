@@ -691,6 +691,11 @@ export interface Player {
   isYouth?: boolean;
   /** Eintritt in die Jugend des Vereins (ISO) – für „Eigengewächs“ (game/clubHonours.ts). */
   youthJoined?: string;
+  /**
+   * Seit wann beim ersten Verein seiner Historie (ISO; Wunsch Pascal 12/2026, Spielerprofil › Historie).
+   * Gesetzt aus dem Datensatz (Starspieler „Im Startverein seit“); fehlt = erzeugt (game/careerSince.ts).
+   */
+  clubSince?: string;
   /** Hochgezogen in den Profikader (ISO). */
   youthPromoted?: string;
   /** Zeitweise bei den Profis („Verfügbar machen“, game/youthCall.ts); fehlt = nicht abgestellt. */

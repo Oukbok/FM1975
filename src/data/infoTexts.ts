@@ -1428,8 +1428,8 @@ export const INFO_TEXTS = {
     wiki: 'player-profile',
   },
   stationen: {
-    title: 'Stationen',
-    text: 'Vereine des Spielers seit Spielbeginn, getrennt an jedem Wechsel. Ablöse in der Währung des Wechseljahres; Spiele und Tore aus den Saisonbilanzen (die laufende Saison zählt mit).',
+    title: 'Vereine',
+    text: 'Vereine des Spielers, getrennt an jedem Wechsel; auch die erste Station zeigt, seit wann er dort spielte. Ablöse in der Währung des Wechseljahres; Spiele und Tore aus den Saisonbilanzen (die laufende Saison zählt mit).',
     wiki: 'player-profile',
   },
   erfolge: {
