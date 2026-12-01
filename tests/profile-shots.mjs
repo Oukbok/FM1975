@@ -78,7 +78,7 @@ async function shoot(prefix) {
     if (label === 'statistiken' && await page.locator('.pp3-chart-plot svg').count()) {
       const avg = page.locator('.pp3-legend .pp3-chk input').first();
       if (await page.locator('.pp3-legend .pp3-chk:has-text("Kaderschnitt")').count()) await avg.check();
-      const box = await page.locator('.pp3-chart-plot svg').boundingBox();
+      const box = await page.locator('.pp3-chart-plot svg').first().boundingBox();
       await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.5);
       await page.waitForTimeout(150);
       await page.screenshot({ path: `${outDir}/${prefix}_${i}_${label}_hover.png` });
@@ -100,19 +100,20 @@ if (want('kader')) try {
   }
   await rows.nth(field).click(); await shoot('feldspieler');
   // Fähigkeiten: nur wichtige + Trainingsfortschritt, andere Position über das Feld
-  await page.locator('.pp2-seg .dchip').nth(1).click();
+  // (Schalter „nur wichtige“ gibt es nicht mehr – nur, falls vorhanden)
+  if (await page.locator('.pp2-seg .dchip').count()) await page.locator('.pp2-seg .dchip').nth(1).click();
   const prog = page.locator('.pp2-check input');
   if (await prog.count()) await prog.check();
   const spot = page.locator('.pp2-spot').nth(2);
   await spot.click(); await page.waitForTimeout(250); await check('fortschritt');
   await page.screenshot({ path: `${outDir}/feldspieler_wichtig_fortschritt.png` });
-  await page.locator('.pp2-seg .dchip').nth(0).click();
+  if (await page.locator('.pp2-seg .dchip').count()) await page.locator('.pp2-seg .dchip').nth(0).click();
   // Vor/Zurück im Kader
   const next = page.locator('.pp-modal .pp2-nav-next');
   if (await next.count()) { await next.click(); await page.waitForTimeout(300); await check('weiter'); await page.screenshot({ path: `${outDir}/feldspieler_weiter.png` }); }
   await close();
   await rows.nth(gk).click(); await shoot('torwart'); await close();
-} catch (e) { errors.push('eigener Kader: ' + e.message.split('\n')[0]); }
+} catch (e) { await close().catch(() => {}); errors.push('eigener Kader: ' + e.message.split('\n')[0]); }
 
 // 1b) Aktionsleiste: Tooltip + Spielergespräch aus dem Profil
 if (want('kader')) try {
@@ -124,7 +125,7 @@ if (want('kader')) try {
   await page.screenshot({ path: `${outDir}/aktionen_gespraech.png` });
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
   await close();
-} catch (e) { errors.push('aktionen: ' + e.message.split('\n')[0]); }
+} catch (e) { await close().catch(() => {}); errors.push('aktionen: ' + e.message.split('\n')[0]); }
 
 // 2) Vertragsverhandlung (Kader › Verträge, öffnet auf dem Vertrags-Reiter)
 if (want('vertrag')) try {
@@ -133,7 +134,7 @@ if (want('vertrag')) try {
   await page.waitForTimeout(400);
   await check('vertrag'); await page.screenshot({ path: `${outDir}/vertrag.png` });
   await close();
-} catch (e) { errors.push('vertrag: ' + e.message.split('\n')[0]); }
+} catch (e) { await close().catch(() => {}); errors.push('vertrag: ' + e.message.split('\n')[0]); }
 
 // 3) Jugendspieler (Jugend › Mannschaften)
 if (want('jugend')) try {
@@ -141,16 +142,19 @@ if (want('jugend')) try {
   await page.locator('.dtable tbody tr.clickable').first().click();
   await page.waitForTimeout(400);
   await shoot('jugend'); await close();
-} catch (e) { errors.push('jugend: ' + e.message.split('\n')[0]); }
+} catch (e) { await close().catch(() => {}); errors.push('jugend: ' + e.message.split('\n')[0]); }
 
 // 4) Fremder Spieler (Transfermarkt)
 if (want('fremd')) try {
   await nav('Transfermarkt', 'Transfermarkt');
-  await page.locator('.dtable tbody tr.clickable, .dtable tbody tr').first().click();
+  // Transfermarkt: Klick wählt die Zeile (Info-Box), Doppelklick öffnet das Profil – auf eine Zahlenzelle,
+  // nicht auf Wappen/Verein (öffnet sonst das Vereinsprofil)
+  const row = page.locator('.dtable tbody tr').first();
+  await row.locator('td.mk-num').first().dblclick();
   await page.waitForTimeout(400);
   if (await page.locator('.pp-modal').count()) { await shoot('fremd'); await close(); }
   else errors.push('fremd: kein Profil geöffnet');
-} catch (e) { errors.push('fremd: ' + e.message.split('\n')[0]); }
+} catch (e) { await close().catch(() => {}); errors.push('fremd: ' + e.message.split('\n')[0]); }
 
 console.log(errors.length ? errors.join('\n') : 'ok – keine Fehler');
 await browser.close(); server.close();
