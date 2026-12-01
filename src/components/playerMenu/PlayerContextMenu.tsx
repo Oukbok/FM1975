@@ -29,6 +29,8 @@ import Icon from '../Icon';
 import type { IconName } from '../iconPaths';
 import PosBadge from '../PosBadge';
 import { openScoutOrder, ScoutOrderHost } from '../scouting/ScoutOrder';
+import { MentorHost, openMentorPicker } from '../player/MentorModal';
+import { MENTOR_MAX_AGE, MENTOR_MIN_YOUNG } from '../../engine/characterGrowth';
 import { YOUTH_CALL_MODES, callUpYouth, endYouthCall, youthCallBlocker, youthCallLeft, youthCallMinAge } from '../../game/youthCall';
 import { PRO_TRAINING_WEEKS, endProTraining, proTrainingBlocker, proTrainingLeft, startProTraining } from '../../game/youthProTraining';
 
@@ -171,6 +173,11 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
       });
       if (onGoto) items.push({ label: 'Zur Aufstellung', icon: 'lineup', run: () => { onGoto('lineup'); close(); } });
     }
+    if (mine && p.age <= MENTOR_MAX_AGE && p.age >= MENTOR_MIN_YOUNG) {
+      // Mentor zuweisen (game/mentorGame.ts, Wunsch Pascal 12/2026): optional, prägt den Charakter.
+      const m = p.mentorId ? g.players[p.mentorId] : undefined;
+      items.push({ label: m ? `Mentor: ${m.lastName} …` : 'Mentor zuweisen …', icon: 'squad', sep: true, run: () => { close(); openMentorPicker(p.id); } });
+    }
     if (mine && isLastYearYouth(g, p)) {
       // Letzter A-Jugend-Jahrgang: Folgevertrag am Verhandlungstisch (game/youthFollowUp.ts).
       items.push(p.followUp
@@ -310,6 +317,7 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
     <PlayerProfileCtx.Provider value={profileApi}>
       {children}
       <ScoutOrderHost g={g} onChange={onChange} />
+      <MentorHost g={g} onChange={onChange} />
       {menu && (p || wp || group) && createPortal(
         <div className="pcm-layer" onMouseDown={close} onContextMenu={(e) => { e.preventDefault(); close(); }}>
           <div ref={boxRef} className="pcm" role="menu" style={{ left, top, width: W }} onMouseDown={(e) => e.stopPropagation()}

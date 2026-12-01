@@ -83,6 +83,7 @@ import { merchDaily } from './merchGame';
 import { cupDrawsDaily } from './cupDraw';
 import { monthlySponsoring } from './sponsorGame';
 import { monthlyPositions, ownPositionTraining } from './positionsGame';
+import { monthlyCharacter } from './mentorGame';
 import { applyScheduledTemplate } from './trainingSeason';
 import { aiDressingRoomsWeekly, dressingRoomDaily } from './dressingRoomGame';
 import { dressingRoomIncidents } from './dressingRoomEvents';
@@ -331,6 +332,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
     monthlySponsoring(g, today);
     // Positionsvertrautheit: Abbau ungenutzter Positionen, KI-Positionstraining (game/positionsGame.ts).
     monthlyPositions(g, today);
+    monthlyCharacter(g, today); // Mentor + Jugendtrainer prägen junge Spieler (game/mentorGame.ts)
     aiStaffVacancies(g, today); // offene Stellen der KI-Stäbe besetzen (game/staffAi.ts)
     monthlyFinanceClose(g, today, curMonth); // game/dayFinance.ts
     // Monatsabschluss läuft still – keine Pause.

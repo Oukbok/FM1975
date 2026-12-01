@@ -16,6 +16,8 @@ import { Section } from './shared';
 import { disciplineText, leadershipText } from './profileData';
 import { traitsOf } from '../../engine/playerTraits';
 import TraitChips from './TraitChips';
+import { MENTOR_MAX_AGE, MENTOR_MIN_YOUNG } from '../../engine/characterGrowth';
+import { openMentorPicker } from './MentorModal';
 
 /** i-Hilfe je Wert (Text = CHARACTER_INFO, siehe data/infoTexts.ts). */
 const TIP: Record<CharacterKey, InfoKey> = {
@@ -37,6 +39,8 @@ export default function CharacterTab({ p }: { p: Player }) {
   const v = characterViewOf(g, p);
   const leadS = attrSpan(p, 'leadership'); // fremde Spieler: Spanne (game/knowledge.ts)
   const lead = leadS.mid;
+  const own = !!g && p.clubId === g.managedClubId;
+  const mentor = p.mentorId ? g?.players[p.mentorId] : undefined;
   return (
     <div className="pp2-char">
       <Section title={<>Charakter und Einstellung<InfoTip k="charakterwerte" /></>} right={sourceNote(v)}>
@@ -54,6 +58,11 @@ export default function CharacterTab({ p }: { p: Player }) {
           {/* Merkmale (engine/playerTraits.ts): fremde Spieler erst, wenn das Scouting ihn etwas kennt. */}
           <div className="pp-line pp2-row"><span className="pp-line-lbl">Merkmale</span>
             {v.accuracy === 'unbekannt' ? <span className="dim">unbekannt</span> : <TraitChips list={traitsOf(p)} />}</div>
+          {own && p.age <= MENTOR_MAX_AGE && p.age >= MENTOR_MIN_YOUNG && (
+            <div className="pp-line pp2-row"><span className="pp-line-lbl">Mentor<InfoTip k="mentor" /></span>
+              <span>{mentor ? mentor.fullName : <span className="dim">keiner</span>}{' '}
+                <button type="button" className="b3 b3-s mentor-open" onClick={() => openMentorPicker(p.id)}>{mentor ? 'Ändern' : 'Zuweisen'}</button></span></div>
+          )}
           <div className="pp-line pp2-row"><span className="pp-line-lbl">Disziplin</span><span>{disciplineText(p)}</span></div>
           <div className="pp-line pp2-row"><span className="pp-line-lbl">Führungsqualitäten</span><span>{leadershipText(lead)} <span className="dim">({spanText(leadS)})</span></span></div>
           {/* Spielerwerte 2.0 (12/2026): Lauffreudigkeit und Aggressivität stehen als Persönlichkeit hier statt unter den Fähigkeiten. */}

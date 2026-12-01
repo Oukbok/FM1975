@@ -1486,7 +1486,14 @@ Merkmale entstehen aus seinem Charakter und seinen Wünschen. Ändert sich der C
 ### Kabine und Verhalten
 - **Hitzkopf** sieht deutlich öfter Rot. **Vorzeigeprofi** zieht jede Reha konsequent durch.
 - **Sprachtalent** lernt die Landessprache doppelt so schnell.
-- **Lebemann**, **Mentor**, **Unruhestifter**, **Medienliebling**: prägen die Kabine und die jungen Spieler.`,
+- **Lebemann**, **Mentor**, **Unruhestifter**, **Medienliebling**: prägen die Kabine und die jungen Spieler.
+
+## Charakter-Entwicklung und Mentor
+Der Charakter eines Spielers (Professionalität, Ehrgeiz, Anpassungsfähigkeit, Konstanz, Nervenstärke) ändert sich nie einfach so – nur in der **Bewertungsrunde** mit Begründung (z. B. „Professionalität steigt (Mentor Hansen)“) oder durch ein Ereignis mit Nachricht in der Zentrale. Ab 22 ist er weitgehend gefestigt.
+
+- **Mentor zuweisen** (Rechtsklick auf einen eigenen Spieler von 15 bis 21 oder im Reiter Charakter): Du wählst einen Profi ab 24 aus deinem Kader. Das Fenster zeigt die **Eignung**, wie nah die Positionen sind und was der Junge **lernt** – oder sich abschaut: Ein Vorzeigeprofi macht ihn professioneller, ein Lebemann oder Hitzkopf eher nicht. Je jünger, desto stärker die Prägung. Ein Mentor betreut einen Jungen, mit dem Merkmal **Mentor** bis zu drei. Ein Mentor ist freiwillig.
+- **Jugendtrainer:** Ein guter Jugendtrainer hebt die Professionalität der Spieler bis 19 langsam an – aber nur bis zu einem gewissen Maß, damit nicht jeder ein Vorzeigeprofi wird.
+- Insgesamt kann sich ein Wert über die Jugend um höchstens 25 Punkte verschieben, je Bewertungsrunde höchstens um eine Stufe.`,
   },
   {
     id: 'position-skill',

@@ -15,6 +15,7 @@
 //    schneller; in den Bewertungsrunden gelegentlich Schub bzw. Abzug.
 // Alle Vereine nutzen dieselbe Formel – nur Training/Spielzeit/Trainerteam unterscheiden sich.
 // =============================================================================
+import { applyCharacterRound, charReasons } from './characterGrowth';
 import { boostText, notePeak, teamBoostRound, type BoostChange } from './teamBoost';
 import { declineMul, growthMul, matureShift, naturalDrift } from './attributeAging';
 import { hashStr, mulberry32 } from './leagues';
@@ -602,6 +603,8 @@ export function runRatingCeremony(
     const tag: RatingResult['tag'] = gemBurst ? 'Juwel' : r.tag;
     // Teambonus der Führungsspieler: nur hier verliehen/aufgewertet/verloren (Wunsch Pascal).
     const boost = teamBoostRound(p, mulberry32(hashStr(`tb|${p.id}|${dateISO}`)), type !== 'small');
+    // Charakter-Entwicklung (Mentor, Jugendtrainer): nur hier und mit Grund (engine/characterGrowth.ts).
+    const charWhy = charReasons(applyCharacterRound(p));
     if (type !== 'small') updateScoutEstimate(p, managedIds.has(p.id) ? scoutQuality : 0.2, managedIds.has(p.id));
     if (managedIds.has(p.id)) {
       const d = p.development;
@@ -609,13 +612,13 @@ export function runRatingCeremony(
       results.push({
         playerId: p.id, playerName: p.fullName, clubId: managedClubId, clubShort: managed?.shortName ?? '—',
         position: p.naturalPosition, age: p.age, oldOverall: old, newOverall: p.overall, change, isUserClub: true, tag,
-        reasons: boost ? [{ k: 'teambonus', v: 0, text: boostText(boost) }, ...why.reasons] : why.reasons, generic: why.generic || undefined, boost: boost ?? undefined,
+        reasons: [...(boost ? [{ k: 'teambonus', v: 0, text: boostText(boost) }] : []), ...why.reasons, ...charWhy], generic: why.generic || undefined, boost: boost ?? undefined,
         gains: r.gains.length ? r.gains : undefined,
       });
       const log = d.ratingLog ?? (d.ratingLog = []);
       const exp = Math.round(p.attributes.experience ?? 0);
       const expWhy = experienceReason(p, log[log.length - 1]?.exp, exp);
-      log.push({ date: dateISO, label, old, new: p.overall, change: p.overall - old, reasons: expWhy ? [...why.reasons, expWhy] : why.reasons, generic: why.generic || undefined, tag, exp, gains: r.gains.length ? r.gains : undefined });
+      log.push({ date: dateISO, label, old, new: p.overall, change: p.overall - old, reasons: [...why.reasons, ...(expWhy ? [expWhy] : []), ...charWhy], generic: why.generic || undefined, tag, exp, gains: r.gains.length ? r.gains : undefined });
       if (log.length > 9) log.splice(0, log.length - 9);
       // Neue Aufzeichnung: der Rest der Punkte ist der Übertrag – anteilig mit seinen Ursachen.
       d.devLog = carryLog(d.devLog, r.info.pts, d.devPoints ?? 0);

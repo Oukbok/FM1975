@@ -451,3 +451,24 @@
 .rl-badge.warn > i { background: var(--orange); }
 .rl-badge.bad > i { background: var(--red); }
 .rl-badge > b { font-size: 11px; font-weight: 700; color: var(--navy); border: 1px solid var(--navy); border-radius: 2px; padding: 0 3px; line-height: 14px; }
+
+/* Fenster „Mentor zuweisen“ (components/player/MentorModal.tsx) – feste Größe, Liste scrollt intern */
+.modal.mentor-modal { width: 1000px; max-width: 94vw; height: 560px; max-height: 88vh; display: flex; flex-direction: column; }
+.mentor-body { display: flex; flex-direction: column; gap: 2px; }
+.mentor-row {
+  display: grid; grid-template-columns: minmax(150px, 1.2fr) 56px 44px 110px 130px minmax(230px, 1.8fr) 96px;
+  align-items: center; gap: 10px; padding: 6px 8px; border-bottom: 1px solid var(--border-soft); font-size: 14px;
+}
+.mentor-row.on { box-shadow: inset 3px 0 0 var(--accent); background: var(--panel-2); }
+.mentor-headrow { font-size: 12.5px; font-weight: 700; color: var(--text-3); border-bottom-color: var(--border); }
+.mentor-name { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mentor-fit { position: relative; display: flex; align-items: center; gap: 8px; }
+.mentor-track { display: block; width: 70px; height: 5px; border-radius: 3px; background: var(--bar-track); overflow: hidden; }
+.mentor-track i { display: block; height: 100%; background: var(--bar-fill); }
+.mentor-fit b { font-weight: 700; color: var(--text); }
+.mentor-learns { display: flex; flex-wrap: nowrap; gap: 10px; overflow: hidden; white-space: nowrap; }
+.mentor-learns em { font-style: normal; font-size: 13px; }
+.mentor-learns em.up { color: var(--pos); }
+.mentor-learns em.down { color: var(--neg); }
+.mentor-err { margin-right: auto; }
+.pp2-char .mentor-open { min-height: 24px; height: 24px; padding: 0 10px; font-size: 12.5px; margin-left: 8px; }
