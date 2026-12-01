@@ -3,7 +3,7 @@
    -----------------------------------------------------------------------------
    Überschreibt die Grundtokens aus 00-base.css :root – zuletzt geladen, setzt NUR
    Tokens. Weiße Knöpfe, Hintergrundfoto hell und klar, Boxen als dunkles Glas
-   (--glass/--glass-filter), Bernstein nur am Hauptknopf (--primary).
+   (--glass/--glass-filter), Vereinsfarbe nur am Hauptknopf (--primary).
    Neue Farben immer als Token in 00-base.css anlegen; Werte, die vom Grund
    abweichen, hier setzen.
    ============================================================================= */
@@ -13,8 +13,9 @@
   --icon-accent: #c3cad4;
   --accent: #e6eaef; --accent-dim: #b4bcc7; --accent-ink: #10141a;
   --accent-rgb: 230, 234, 239; --accent-glow: rgba(230, 234, 239, 0.14); --accent-soft: rgba(230, 234, 239, 0.08);
-  --primary: #f2a541; --primary-2: #c27a1e; --primary-hover: #f6c27f; --primary-ink: #241405;
-  --primary-glow: rgba(242, 165, 65, 0.22);
+  --primary: var(--club-accent, #c8202a); --primary-2: var(--club-accent-hover, #a81a23);
+  --primary-hover: var(--club-accent-hover, #a81a23); --primary-ink: var(--club-accent-ink, #ffffff);
+  --primary-glow: rgba(var(--club-accent-rgb, 200, 32, 42), 0.22);
   /* Knöpfe: heller, mit Weiß */
   --btn-bg: rgba(255, 255, 255, 0.09);
   --btn-bg-hover: rgba(255, 255, 255, 0.17);

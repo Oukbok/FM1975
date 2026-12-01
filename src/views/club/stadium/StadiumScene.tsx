@@ -352,7 +352,7 @@ function VenueTag({ v, strong }: { v: Venue; strong: boolean }) {
   const w = text.length * 8.4 + 18;
   return (
     <g pointerEvents="none" opacity={strong ? 1 : 0.86}>
-      <rect x={x - w / 2} y={y - 25} width={w} height={25} rx={6} fill="rgba(16,19,24,0.86)" stroke={strong ? '#F2A541' : 'rgba(255,255,255,0.14)'} />
+      <rect x={x - w / 2} y={y - 25} width={w} height={25} rx={6} fill="rgba(16,19,24,0.86)" stroke={strong ? undefined : 'rgba(255,255,255,0.14)'} style={strong ? { stroke: 'var(--club-accent-dark, #e0646f)' } : undefined} />
       <text x={x} y={y - 7.5} textAnchor="middle" fill={v.level || v.kind === 'tickets' ? '#f1f4f8' : '#b3bcc8'} fontSize={15} fontWeight={600}>{text}</text>
     </g>
   );

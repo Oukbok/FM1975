@@ -8,7 +8,7 @@
 .menu-bg.ng-host { padding: 0; align-items: stretch; height: 100%; overflow: hidden; }
 .ng-root {
   --ng-r: 4px; --ng-pad: 28px; --ng-gap: 22px;
-  --ng-sel-bg: color-mix(in srgb, var(--ng-amber) 11%, rgba(var(--bg-rgb), 0.55));
+  --ng-sel-bg: color-mix(in srgb, var(--ng-accent) 11%, rgba(var(--bg-rgb), 0.55));
   position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden;
   display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
   font-family: var(--font-ui); color: var(--text); background: var(--bg);
@@ -18,7 +18,7 @@
 .ng-bg::after {
   content: ''; position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(var(--bg-rgb), 0.5) 0%, rgba(var(--bg-rgb), 0.86) 40%, rgba(var(--bg-rgb), 0.97) 100%),
-    radial-gradient(ellipse 60% 35% at 50% -8%, color-mix(in srgb, var(--ng-amber) 10%, transparent), transparent 70%);
+    radial-gradient(ellipse 60% 35% at 50% -8%, color-mix(in srgb, var(--ng-accent) 10%, transparent), transparent 70%);
 }
 .ng-head, .ng-body, .ng-foot { position: relative; z-index: 1; }
 
@@ -26,7 +26,7 @@
 .ng-head { display: grid; grid-template-columns: 280px minmax(0, 1fr) 280px; align-items: stretch; gap: 32px; padding: 0 56px; height: 96px; border-bottom: 1px solid rgba(var(--ink-rgb), 0.08); }
 .ng-head > .ng-btn { align-self: center; justify-self: end; }
 .ng-brand { display: flex; flex-direction: column; justify-content: center; line-height: 1.05; min-width: 0; }
-.ng-brand-y { font: 600 36px var(--font-display); letter-spacing: 4px; color: var(--ng-amber); text-transform: uppercase; white-space: nowrap; }
+.ng-brand-y { font: 600 36px var(--font-display); letter-spacing: 4px; color: var(--ng-accent); text-transform: uppercase; white-space: nowrap; }
 .ng-brand-t { font: 500 15px var(--font-display); letter-spacing: 3px; text-transform: uppercase; color: var(--text-2); }
 .ng-brand-n { margin-top: 3px; font-size: 15px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ng-steps { display: grid; gap: 4px; align-items: stretch; max-width: 1240px; width: 100%; justify-self: center; }
@@ -39,9 +39,9 @@
 .ng-step.done::after { background: rgba(var(--ink-rgb), 0.38); }
 .ng-step.done:hover { color: var(--text); }
 .ng-step.on { color: var(--text-hi); }
-.ng-step.on::after { background: var(--ng-amber); }
+.ng-step.on::after { background: var(--ng-accent); }
 .ng-step-no { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 30px; font: 600 22px var(--font-display); letter-spacing: 1px; color: inherit; }
-.ng-step.on .ng-step-no { color: var(--ng-amber); }
+.ng-step.on .ng-step-no { color: var(--ng-accent); }
 .ng-step-txt { font-size: 17px; font-weight: 500; letter-spacing: 1.6px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* --- Inhalt --- */
@@ -49,7 +49,7 @@
 .ng-stage { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 24px; animation: ng-in 0.4s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes ng-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .ng-title { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 28px; align-items: end; }
-.ng-kicker { grid-column: 1 / -1; font: 500 15px var(--font-display); letter-spacing: 4px; text-transform: uppercase; color: var(--ng-amber); margin-bottom: 4px; }
+.ng-kicker { grid-column: 1 / -1; font: 500 15px var(--font-display); letter-spacing: 4px; text-transform: uppercase; color: var(--ng-accent); margin-bottom: 4px; }
 .ng-title h1 { margin: 0; font: 600 62px/1 var(--font-display); letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-hi); white-space: nowrap; }
 .ng-title p { margin: 0 0 6px; font-size: 19px; line-height: 1.4; color: var(--text-2); max-width: 900px; }
 .ng-content { min-height: 0; display: flex; flex-direction: column; }
@@ -88,7 +88,7 @@
 .ng-btn.big { height: 62px; min-width: 240px; font-size: 22px; letter-spacing: 2px; }
 .ng-btn.square { width: 48px; padding: 0; font-size: 26px; }
 .ng-btn.grow { flex: 1 1 auto; }
-.ng-btn.primary { background: var(--ng-amber); border-color: var(--ng-amber); color: var(--ng-amber-ink); font-weight: 600; }
+.ng-btn.primary { background: var(--ng-primary); border-color: var(--ng-primary); color: var(--ng-primary-ink); font-weight: 600; }
 
 /* --- Eingaben --- */
 .ng-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: 14.5px; font-weight: 600; letter-spacing: 0.4px; color: var(--text-3); }
@@ -96,7 +96,7 @@
   height: 56px; padding: 0 16px; border: 1px solid rgba(var(--ink-rgb), 0.2); border-radius: var(--ng-r);
   background: rgba(var(--bg-rgb), 0.55); color: var(--text-hi); font: 600 21px var(--font-ui); outline: none;
 }
-.ng-input:focus { border-color: var(--ng-amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ng-amber) 20%, transparent); }
+.ng-input:focus { border-color: var(--ng-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ng-accent) 20%, transparent); }
 .ng-input::placeholder { color: var(--text-4); font-weight: 500; }
 .ng-root .ng-sel.sel3 { width: 100%; min-height: 52px; height: 52px; border-radius: var(--ng-r); font-size: 17px; background: rgba(var(--bg-rgb), 0.55); }
 .ng-date { display: grid; grid-template-columns: 0.7fr 1.4fr 1fr; gap: 10px; }
@@ -129,19 +129,19 @@
 /* Schieberegler */
 .ng-range { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; padding: 0; cursor: pointer; background: transparent; border: 0; }
 .ng-range:focus { outline: none; }
-.ng-range::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(90deg, var(--ng-amber), var(--ng-amber)) 0 0 / var(--pct, 0%) 100% no-repeat, rgba(var(--ink-rgb), 0.14); }
-.ng-range::-moz-range-track { height: 4px; background: linear-gradient(90deg, var(--ng-amber), var(--ng-amber)) 0 0 / var(--pct, 0%) 100% no-repeat, rgba(var(--ink-rgb), 0.14); }
-.ng-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 28px; margin-top: -12px; border-radius: 2px; background: var(--text-hi); border: 0; box-shadow: 0 0 0 4px color-mix(in srgb, var(--ng-amber) 30%, transparent); }
+.ng-range::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(90deg, var(--ng-accent), var(--ng-accent)) 0 0 / var(--pct, 0%) 100% no-repeat, rgba(var(--ink-rgb), 0.14); }
+.ng-range::-moz-range-track { height: 4px; background: linear-gradient(90deg, var(--ng-accent), var(--ng-accent)) 0 0 / var(--pct, 0%) 100% no-repeat, rgba(var(--ink-rgb), 0.14); }
+.ng-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 28px; margin-top: -12px; border-radius: 2px; background: var(--text-hi); border: 0; box-shadow: 0 0 0 4px color-mix(in srgb, var(--ng-accent) 30%, transparent); }
 .ng-range::-moz-range-thumb { width: 14px; height: 28px; border-radius: 2px; background: var(--text-hi); border: 0; }
 
 /* Auswahl-Karte: gemeinsamer Zustand „gewählt“ */
 .ng-root :is(.ng-bgcard, .ng-rcard, .ng-scopebtn, .ng-ctile, .ng-row, .ng-mode, .ng-offer, .ng-diff).on {
-  border-color: var(--ng-amber); background: var(--ng-sel-bg); box-shadow: inset 4px 0 0 var(--ng-amber);
+  border-color: var(--ng-accent); background: var(--ng-sel-bg); box-shadow: inset 4px 0 0 var(--ng-accent);
 }
 
 /* Warten / Rad */
 .ng-wait { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; height: 100%; color: var(--text-2); }
 .ng-wait b { font: 500 26px var(--font-display); letter-spacing: 2px; text-transform: uppercase; color: var(--text-hi); }
-.ng-spinner { width: 46px; height: 46px; border-radius: 50%; border: 3px solid rgba(var(--ink-rgb), 0.15); border-top-color: var(--ng-amber); animation: ng-spin 0.9s linear infinite; }
+.ng-spinner { width: 46px; height: 46px; border-radius: 50%; border: 3px solid rgba(var(--ink-rgb), 0.15); border-top-color: var(--ng-accent); animation: ng-spin 0.9s linear infinite; }
 @keyframes ng-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ng-stage { animation: none; } }

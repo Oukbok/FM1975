@@ -74,7 +74,7 @@ export function GroundsScene(props: SceneProps) {
           {node}
           {on && (
             <g className="gr-label" pointerEvents="none">
-              <rect x={lx - (labels[k] ?? '').length * 3.6 - 8} y={ly - 26} width={(labels[k] ?? '').length * 7.2 + 16} height={22} rx={6} fill="rgba(10,16,24,0.88)" stroke="#F2A541" />
+              <rect x={lx - (labels[k] ?? '').length * 3.6 - 8} y={ly - 26} width={(labels[k] ?? '').length * 7.2 + 16} height={22} rx={6} fill="rgba(10,16,24,0.88)" style={{ stroke: 'var(--club-accent-dark, #e0646f)' }} />
               <text x={lx} y={ly - 11} textAnchor="middle" fill="#fff" fontSize={12} fontWeight={800}>{labels[k]}</text>
             </g>
           )}

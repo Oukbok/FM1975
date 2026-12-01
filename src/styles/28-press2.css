@@ -1,8 +1,8 @@
 /* =============================================================================
-   Presse (Zentrale › Presse) – Entwurf 01 „Klassisch · Fraktur-Kopf“ (Wunsch Pascal,
-   Mockup /mockups/presse/presse-01). Doppelseite auf images/dossier/newspaper.webp:
-   Kopf in Fraktur nur über der linken Seite (nie über den Falz bei 49,6 %), Text in
-   Libre Caslon Text, Zahlen/Etiketten in Archivo. Gedruckt nur in Schwarz: Linien
+   Presse (Zentrale › Presse) – Entwurf 01 (Wunsch Pascal, Mockup /mockups/presse/presse-01).
+   Doppelseite auf images/dossier/newspaper.webp: Zeitungskopf nur über der linken Seite
+   (nie über den Falz bei 49,6 %). Schrift wie alle Zeitungen im Spiel: Roboto Serif
+   (--np-serif, Wunsch Pascal 1.12.2026 statt Fraktur/Caslon), Zahlen/Etiketten in Archivo. Gedruckt nur in Schwarz: Linien
    und Text in --print, Bilder in Graustufen mit Raster. Präfix .nz- (views/office/press/).
    ============================================================================= */
 .nz-sheet {
@@ -11,8 +11,8 @@
   --print-2: rgba(var(--print-rgb), 0.86);
   --print-3: rgba(var(--print-rgb), 0.7);
   --print-dot: rgba(var(--print-rgb), 0.55);
-  --np-mast: 'UnifrakturMaguntia', 'Libre Caslon Text', Georgia, serif;
-  --np-text: 'Libre Caslon Text', Georgia, 'Times New Roman', serif;
+  --np-mast: 'Roboto Serif', Georgia, 'Times New Roman', serif;
+  --np-text: 'Roboto Serif', Georgia, 'Times New Roman', serif;
   --np-sans: var(--font-ui);
   /* Sterne schwarz: sicher gefüllt, geschätzt grau, leer nur Umriss */
   --star-sure: var(--print); --star-est: rgba(var(--print-rgb), 0.28); --star-empty: transparent;
@@ -56,7 +56,7 @@
 /* ---------------------------------------------------------------- Kopf (nur linke Seite) */
 .nz-mast { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; border-bottom: 3px double var(--print); padding-bottom: 6px; margin-bottom: 10px; flex: 0 0 auto; }
 .nz-mast-l { min-width: 0; }
-.nz-name { font-family: var(--np-mast); font-size: 64px; line-height: 0.9; color: var(--print); white-space: nowrap; }
+.nz-name { font-family: var(--np-mast); font-weight: 800; font-stretch: 80%; font-size: 64px; line-height: 0.9; color: var(--print); white-space: nowrap; }
 .nz-mast-l .nz-kick { margin: 6px 0 0; }
 .nz-mast-r { text-align: right; line-height: 1.5; margin: 0; flex: 0 0 auto; }
 

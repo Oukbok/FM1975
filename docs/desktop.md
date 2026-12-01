@@ -24,8 +24,7 @@ Alle Schriften liegen im Spiel (`fonts/`), nichts kommt von Google Fonts – nö
 Flugmodus des Steam Decks. `src/styles/00-base.css` bindet `fonts/fonts.css` ein, esbuild kopiert die Dateien
 mit Hash im Namen nach `dist/fonts/`, `scripts/build.mjs` lädt die Grundschnitte (Archivo 400/600/700, Antonio
 600/700, Latin) in `index.html` vor. Familien: Antonio 500–700, Archivo 400–800, Roboto Serif variabel
-(aufrecht + kursiv, alle Achsen – Briefing/Top-Transfers nutzen `font-stretch: 70%`), für Zentrale › Presse
-UnifrakturMaguntia 400 (Zeitungskopf) und Libre Caslon Text 400/400 kursiv/700; nur Latin + Latin-Ext
+(aufrecht + kursiv, alle Achsen – Briefing/Top-Transfers/Presse nutzen `font-stretch`); nur Latin + Latin-Ext
 (`unicode-range`, Latin-Ext lädt erst bei Bedarf). ≈ 2,7 MB, davon 2,4 MB Roboto Serif (Zeitungsschriften
 werden nur auf diesen Seiten geladen). Lizenz: SIL Open Font License 1.1 – Weitergabe mit einem verkauften Spiel erlaubt,
 Lizenztexte liegen bei (`fonts/LICENSES.md`, landen mit im Build). Andere Schnitte: `FONTS` in

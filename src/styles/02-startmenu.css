@@ -236,11 +236,13 @@
    STARTBILDSCHIRM „ABENDHIMMEL“: Tribünenfoto (1970er · 1990er · 2020er) als
    Vollbild, Logo im Himmel oben links, Menü als Leiste auf dem Rasen
    rechts unten (dunkelt die anderen Epochen ab und färbt das Bild um).
-   Eigene Akzentfarbe Bernstein nur für diesen Bildschirm.
+   Akzent = Ersatz-Rot ohne Verein (Wunsch Pascal 1.12.2026, statt Bernstein): Fläche/Hauptknopf
+   --accent-fallback, Schrift und Linien auf dem dunklen Bild aufgehellt --accent-fallback-dark.
    ============================================================================= */
 .st-start {
-  --st-accent: #f2a541;
-  --st-on: var(--accent-ink);
+  --st-accent: var(--accent-fallback-dark);
+  --st-primary: var(--accent-fallback);
+  --st-on: var(--accent-fallback-ink);
   --st-ink: #fbf3e6;
   --st-muted: #ecd9c4;
   --st-panel: 20, 15, 18;
@@ -340,8 +342,8 @@
 .st-btn:hover:not(:disabled) { background: rgba(var(--st-panel), 0.8); box-shadow: inset 0 0 0 1px var(--st-accent); transform: translateY(-1px); }
 .st-btn:focus-visible { outline: 2px solid var(--st-accent); outline-offset: 2px; }
 .st-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.st-btn.primary { background: var(--st-accent); color: var(--st-on); box-shadow: none; }
-.st-btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--st-accent); }
+.st-btn.primary { background: var(--st-primary); color: var(--st-on); box-shadow: none; }
+.st-btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--st-primary); }
 .st-btn .cnt { font-family: var(--font-ui); font-size: 13px; font-weight: 700; opacity: 0.75; }
 /* Versionsnummer + Build-Kennung (engine/appVersion.ts); Desktop: Knopf zum Spielstand-Ordner */
 .st-version { position: absolute; left: 56px; bottom: 10px; display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; color: var(--st-muted); }
