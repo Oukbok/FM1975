@@ -74,8 +74,8 @@ async function shoot(prefix) {
     await page.waitForTimeout(250);
     await check(`${prefix}_${label}`);
     await page.screenshot({ path: `${outDir}/${prefix}_${i}_${label}.png` });
-    // Statistiken: Diagramm mit Hover und Kaderschnitt
-    if (label === 'statistiken' && await page.locator('.pp3-chart-plot svg').count()) {
+    // Entwicklung: Diagramm mit Hover und Kaderschnitt, danach eine Fähigkeit links anklicken
+    if (label === 'entwicklung' && await page.locator('.pp3-chart-plot svg').count()) {
       const avg = page.locator('.pp3-legend .pp3-chk input').first();
       if (await page.locator('.pp3-legend .pp3-chk:has-text("Kaderschnitt")').count()) await avg.check();
       const box = await page.locator('.pp3-chart-plot svg').first().boundingBox();
@@ -83,6 +83,15 @@ async function shoot(prefix) {
       await page.waitForTimeout(150);
       await page.screenshot({ path: `${outDir}/${prefix}_${i}_${label}_hover.png` });
       await page.mouse.move(0, 0);
+      const row = page.locator('.pp2-srow.click').nth(3);
+      if (await row.count()) {
+        await row.click(); await page.waitForTimeout(250);
+        await check(`${prefix}_${label}_attr`);
+        await page.screenshot({ path: `${outDir}/${prefix}_${i}_${label}_attr.png` });
+        await page.locator('.pp2-tabbody').evaluate((el) => { el.scrollTop = el.scrollHeight; });
+        await page.waitForTimeout(150);
+        await page.screenshot({ path: `${outDir}/${prefix}_${i}_${label}_unten.png` });
+      }
     }
   }
 }

@@ -1,8 +1,10 @@
-// Spielerentwicklung als ruhiges Liniendiagramm (Reiter Statistiken).
+// Spielerentwicklung als ruhiges Liniendiagramm (Reiter Entwicklung).
 // Zwei Auswahllisten (Wunsch Pascal: längerer Zeitraum, Fähigkeiten per Dropdown):
 //   • Anzeige: „Stärke & Zustand“ (Stärke/Form/Frische/Fitness/Moral aus dem Wochenverlauf
 //     `history.weeks`, wahlweise mit Kaderschnitt), „Stärke“, eine Kategorie (Schnitt ihrer
-//     Attribute) oder ein einzelnes Attribut.
+//     Attribute) oder ein einzelnes Attribut. Ein Klick auf eine Fähigkeit links im Profil
+//     wählt sie hier aus (Zustand liegt im PlayerModal). Die Stärke ist immer mit im Bild,
+//     die y-Achse reicht immer von 0 bis 100 (Wunsch Pascal 12/2026).
 //   • Zeitraum (ui/RangeSeg, gemerkt): 1 J. / 3 J. / 5 J. / 10 J. / Max – „Stärke & Zustand“ nur bei 1 J.
 // Quellen: Stärke je Monat aller Spieler (`history.ovm`, game/ovHistory.ts), Wochenpunkte (eigener Kader, 52), Monatspunkte mit allen Attributen (eigener Kader,
 // zehn Jahre, game/profileWeeks.ts), Stärke je Bewertungsrunde (`development.abilityHistory`)
@@ -41,7 +43,7 @@ interface Pnt { d: string; t: number; v: Partial<Record<string, number>> }
 
 const OPTIONS: SelectOption[] = [
   { value: 'zustand', label: 'Stärke & Zustand' },
-  { value: 'ov', label: 'Stärke' },
+  { value: 'ov', label: 'Nur Stärke' },
   ...GROUPS.map((gr, i) => ({ value: `grp:${i}`, label: `${gr.title} (Schnitt)`, group: i === 0 ? 'Kategorien' : undefined })),
   ...GROUPS.flatMap((gr) => [...gr.keys].sort((a, b) => ATTR_DE[a].localeCompare(ATTR_DE[b], 'de'))
     .map((k, j) => ({ value: `attr:${k}`, label: ATTR_DE[k], group: j === 0 ? gr.title : undefined }))),
@@ -76,14 +78,33 @@ function ovSeries(p: Player, today: string): Pnt[] {
   return [...by].sort((a, b) => a[0].localeCompare(b[0])).map(([d, v]) => ({ d, t: ts(d), v: { ov: v } }));
 }
 
-export default function DevChart({ p, g }: { p: Player; g?: Game }) {
+/** Ausgewählte Reihe (Fähigkeit/Kategorie) neben der Stärke. */
+const SEL_COLOR = 'var(--pos-key)';
+
+/** Stärke und gewählte Reihe auf gemeinsamer Zeitachse (fehlende Werte bleiben leer). */
+function merge(ov: Pnt[], a: Pnt[]): Pnt[] {
+  const by = new Map<string, Pnt>();
+  for (const x of [...ov, ...a]) {
+    const cur = by.get(x.d);
+    by.set(x.d, cur ? { ...cur, v: { ...cur.v, ...x.v } } : { ...x, v: { ...x.v } });
+  }
+  return [...by.values()].sort((x, y) => x.t - y.t);
+}
+
+/** Wert einer Reihe an Punkt i – fehlt er dort, der letzte davor (sonst der nächste danach). */
+function valAt(pts: Pnt[], k: string, i: number): number | undefined {
+  for (let j = i; j >= 0; j--) if (pts[j].v[k] != null) return pts[j].v[k];
+  for (let j = i + 1; j < pts.length; j++) if (pts[j].v[k] != null) return pts[j].v[k];
+  return undefined;
+}
+
+export default function DevChart({ p, g, view, onView }: { p: Player; g?: Game; view: string; onView: (v: string) => void }) {
   const weeks = p.history?.weeks ?? [];
   const weekly = weeks.length >= 2;
   const team = useMemo(() => {
     if (!weekly) return new Map<string, WeekPoint>();
     return new Map((profileWeeksOf(g)?.team ?? []).map((t) => [t.d, t]));
   }, [g, weekly]);
-  const [view, setView] = useState('zustand');
   const [rangePick, setRange] = useChartRange('spieler', '1');
   const [on, setOn] = useState(DEFAULT_ON);
   const [avg, setAvg] = useState(false);
@@ -95,7 +116,8 @@ export default function DevChart({ p, g }: { p: Player; g?: Game }) {
   // Zustand braucht den Wochenverlauf; ohne ihn (fremde Spieler) oder über die gesamte Zeit: Stärke.
   // Zeitraum: Spanne aus der längsten Quelle (Stärke bzw. Attribut), gesperrt, was nichts Neues zeigt.
   const attrKeys = view.startsWith('attr:') ? [view.slice(5) as AttrKey] : view.startsWith('grp:') ? GROUPS[+view.slice(4)].keys : null;
-  const full = attrKeys ? attrSeries(p, g, attrKeys, today) : ovSeries(p, today);
+  const ovFull = ovSeries(p, today);
+  const full = attrKeys ? merge(ovFull, attrSeries(p, g, attrKeys, today)) : ovFull;
   const span = spanYears(full[0]?.d, today);
   const range = effectiveRange(rangePick, span);
   const cond = view === 'zustand' && weekly && range === '1';
@@ -113,13 +135,14 @@ export default function DevChart({ p, g }: { p: Player; g?: Game }) {
     pts = before && !cond ? [before, ...inside] : inside;
   }
 
-  const series = cond ? SERIES : [{ k: attrView ? 'a' : 'ov', label, color: 'var(--text)' }];
+  const series = cond ? SERIES
+    : attrView ? [{ k: 'ov', label: 'Stärke', color: 'var(--text)' }, { k: 'a', label, color: SEL_COLOR }]
+    : [{ k: 'ov', label: 'Stärke', color: 'var(--text)' }];
   const active = cond ? SERIES.filter((s) => on[s.k]) : series;
-  const last = pts[pts.length - 1];
 
   const head = (
     <div className="pp3-chart-head">
-      <Select size="s" width={220} value={view} onChange={(v) => { setView(v); setHover(null); }} options={OPTIONS} listHeight={360} title="Anzeige" />
+      <Select size="s" width={220} value={view} onChange={(v) => { onView(v); setHover(null); }} options={OPTIONS} listHeight={360} title="Anzeige" />
       <RangeSeg value={rangePick} onChange={(v) => { setRange(v); setHover(null); }} span={span} />
     </div>
   );
@@ -135,27 +158,15 @@ export default function DevChart({ p, g }: { p: Player; g?: Game }) {
 
   const t0 = pts[0].t, t1 = Math.max(pts[pts.length - 1].t, t0 + DAY);
   const x = (t: number) => L + ((t - t0) * (W - L - R)) / (t1 - t0);
-  // Stärke & Zustand auf 0–100; eine einzelne Reihe zoomt auf ihren Bereich, damit kleine Schritte sichtbar werden.
-  let lo = 0, hi = 100;
-  if (!cond) {
-    const vals = pts.map((pt) => pt.v[series[0].k]).filter((v): v is number => v != null);
-    lo = Math.max(0, Math.floor((Math.min(...vals) - 6) / 10) * 10);
-    hi = Math.min(100, Math.ceil((Math.max(...vals) + 6) / 10) * 10);
-    if (hi - lo < 20) { if (hi + 10 <= 100) hi += 10; else lo -= 10; }
-  }
+  // Immer 0–100 (Wunsch Pascal): Stärke und gewählter Wert bleiben vergleichbar.
+  const lo = 0, hi = 100;
   const grid = [0, 1, 2, 3, 4].map((i) => Math.round(lo + ((hi - lo) * i) / 4));
   const y = (v: number) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
   const path = (get: (pt: Pnt) => number | undefined) => {
-    // Lücken (fehlende Werte) trennen die Linie; jedes Stück als weiche Kurve.
-    let d = '', seg: Pt[] = [];
-    const flush = () => { if (seg.length) d += smoothPath(seg); seg = []; };
-    for (const pt of pts) {
-      const v = get(pt);
-      if (v == null) { flush(); continue; }
-      seg.push([x(pt.t), y(v)]);
-    }
-    flush();
-    return d;
+    // Punkte ohne Wert (andere Reihe hat dort gemessen) werden übersprungen; weiche Kurve.
+    const seg: Pt[] = [];
+    for (const pt of pts) { const v = get(pt); if (v != null) seg.push([x(pt.t), y(v)]); }
+    return seg.length ? smoothPath(seg) : '';
   };
   const onMove = (e: PointerEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -171,13 +182,14 @@ export default function DevChart({ p, g }: { p: Player; g?: Game }) {
   const tickLabel = (t: number) => long ? String(new Date(t).getUTCFullYear()) : utcDate(new Date(t).toISOString());
   const ticks = [t0, (t0 + t1) / 2, t1];
   // Ereignis-Marker (große Sprünge der Hauptlinie) und Zeit bei anderen Vereinen.
-  const mainKey = cond ? 'ov' : series[0].k;
+  const mainKey = 'ov';
   const away = awaySpans(p, g, today.slice(0, 10))
     .map((s) => ({ ...s, x0: Math.max(L, s.a ? x(ts(s.a)) : L), x1: Math.min(W - R, x(ts(s.b))) }))
     .filter((s) => s.x1 - s.x0 > 1);
   const awayLabel = away.length ? away.reduce((a, b) => (b.x1 - b.x0 > a.x1 - a.x0 ? b : a)) : null;
   const mainOn = !cond || on.ov;
-  const evs = mainOn ? devEvents(pts.map((pt) => ({ d: pt.d, t: pt.t, val: pt.v[mainKey] })), { p, g, today, weeks: cond ? weeks : undefined, away },
+  const ovPts = pts.filter((pt) => pt.v[mainKey] != null);
+  const evs = mainOn ? devEvents(ovPts.map((pt) => ({ d: pt.d, t: pt.t, val: pt.v[mainKey] })), { p, g, today, weeks: cond ? weeks : undefined, away },
     { max: MAX_MARKERS[range] ?? 8, xOf: x }) : { events: [], hidden: 0 };
   const events = evs.events.filter((ev) => !unknownAway(ev, away));
   const isAway = (pt: Pnt) => away.some((s) => (!s.a || pt.d > s.a) && pt.d <= s.b);
@@ -232,12 +244,12 @@ export default function DevChart({ p, g }: { p: Player; g?: Game }) {
         {ticks.map((t, i) => (
           <span key={i} className={`pp3-axis pp3-ax${i === 0 ? ' first' : i === 2 ? ' last' : ''}`} style={{ left: `${(x(t) / W) * 100}%` }}>{tickLabel(t)}</span>
         ))}
-        {hp && active.map((s) => hp.v[s.k] != null && (
-          <span key={s.k} className="pp3-dot" style={{ left: `${(x(hp.t) / W) * 100}%`, top: `${(y(hp.v[s.k]!) / H) * 100}%`, background: s.color }} />
-        ))}
+        {hp && active.map((s) => { const v = valAt(pts, s.k, hover!); return v != null && (
+          <span key={s.k} className="pp3-dot" style={{ left: `${(x(hp.t) / W) * 100}%`, top: `${(y(v) / H) * 100}%`, background: s.color }} />
+        ); })}
         {events.length > 0 && (
           <DevMarkers key={`${view}|${range}`} events={events} onOpen={(o) => { setMarkOpen(o); if (o) setHover(null); }}
-            pos={(ev) => ({ left: (x(pts[ev.i].t) / W) * 100, top: (y(pts[ev.i].v[mainKey]!) / H) * 100 })} />
+            pos={(ev) => ({ left: (x(ovPts[ev.i].t) / W) * 100, top: (y(ovPts[ev.i].v[mainKey]!) / H) * 100 })} />
         )}
         {hp && !markOpen && (
           <div className={`pp3-tip${tipLeft > 60 ? ' left' : ''}`} style={{ left: `${tipLeft}%` }}>
@@ -245,7 +257,7 @@ export default function DevChart({ p, g }: { p: Player; g?: Game }) {
             {age(hp.d) != null && <div className="pp3-tip-age">Alter {age(hp.d)} Jahre{isAway(hp) ? ' · anderer Verein' : ''}</div>}
             {active.map((s) => (
               <div key={s.k} className="pp3-tip-row">
-                <i style={{ background: s.color }} /><span>{s.label}</span><b>{hp.v[s.k] ?? '–'}</b>
+                <i style={{ background: s.color }} /><span>{s.label}</span><b>{valAt(pts, s.k, hover!) ?? '–'}</b>
                 {avg && ht && <em>Kader {ht[s.k as Key]}</em>}
               </div>
             ))}
@@ -269,7 +281,9 @@ export default function DevChart({ p, g }: { p: Player; g?: Game }) {
           </>
         ) : (
           <>
-            <span className="pp3-chk"><i style={{ background: 'var(--text)' }} /><span>{label}</span><b>{last.v[series[0].k]}</b></span>
+            {series.map((s) => (
+              <span key={s.k} className="pp3-chk"><i style={{ background: s.color }} /><span>{s.label}</span><b>{valAt(pts, s.k, pts.length - 1) ?? '–'}</b></span>
+            ))}
             <span className="pp3-note">
               {view === 'zustand' && !weekly ? 'Form, Frische, Fitness und Moral hält das Spiel nur wöchentlich für deinen Kader fest. '
                 : view === 'zustand' ? 'Form, Frische, Fitness und Moral gibt es für die letzten 52 Wochen (1 J.) – länger zeigt das Diagramm die Stärke. ' : ''}

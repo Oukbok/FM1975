@@ -1,5 +1,5 @@
 // VERHANDLUNGSTISCH — links: der Spieler (Gesicht, Stärke, Kräfteverhältnis, Persönlichkeit
-// als Einschätzung, Karrierephase, bisheriger Vertrag). Verdeckte Werte nie als Zahl –
+// als Einschätzung, Karrierephase, Wünsche, bisheriger Vertrag). Verdeckte Werte nie als Zahl –
 // nur Worte bzw. Punkte.
 import { ClubLink } from '../../components/club/ClubLink';
 import ClubCrest from '../../components/ClubCrest';
@@ -13,6 +13,8 @@ import type { Player } from '../../types';
 import { fmtPrice, fmtWage } from '../../ui/format';
 import { utcDate } from '../../components/player/shared';
 import { NegCard } from '../negotiation/NegFrame';
+import { WishList } from '../../components/player/WishesParts';
+import { wishesFor } from '../../game/playerWishesGame';
 import { PermitRow } from '../negotiation/PermitRow';
 import { Balance, type LeverItem, Row } from '../negotiation/NegParts';
 import { valueSpan, wageSpan } from '../../game/knownMoney';
@@ -26,6 +28,7 @@ export function ContractPlayer({ g, p, knowledge, levers, compact }: { g: Game; 
   const traits = TRAITS.map((t) => [t, traitBand(pe[t], knowledge, `${p.id}|ct|${t}`)] as const)
     .sort((a, b) => (b[1].lo + b[1].hi) - (a[1].lo + a[1].hi)).slice(0, compact ? 2 : 3);
   const k = p.contract;
+  const wishes = wishesFor(g, p, g.clubs[g.managedClubId]).promises;
   const extras = [k.appearanceBonus && 'Einsatzprämie', k.goalBonus && 'Torprämie', k.cleanSheetBonus && 'Zu-null-Prämie', k.titleBonus && 'Titelprämie',
     k.stayBonus && 'Klassenerhalt', k.annualRaise && 'Staffelung', k.fixedFee && 'festgeschriebene Ablöse', k.releaseClause && 'Ausstiegsklausel',
     k.option && (k.option === 'club' ? 'Vereinsoption' : 'Spieleroption'), k.relegationCut && 'Abstiegsklausel', k.loyaltyBonus && 'Treueprämie', k.successRaise && 'Erfolgsklausel'].filter(Boolean);
@@ -52,6 +55,9 @@ export function ContractPlayer({ g, p, knowledge, levers, compact }: { g: Game; 
         <Row k="Karriere">{PHASE_LABEL[careerPhase(p)].split(' – ')[0]}</Row>
         <PermitRow g={g} p={p} />
         {traits.map(([t, b]) => <Row key={t} k={TRAIT_LABEL[t]}>{b.text}</Row>)}
+        {/* Wünsche (Wunsch Pascal 12/2026: früher Reiter im Spielerprofil) – lassen sich als Zusagen anbieten. */}
+        <h4 className="vt-h">Wünsche</h4>
+        <WishList wishes={wishes} known={own || knowledge >= KNOW.wishes} max={compact ? 3 : 4} />
         <h4 className="vt-h">{own ? 'Bisheriger Vertrag' : `Vertrag bei ${club?.shortName ?? club?.name ?? '—'}`}</h4>
         <Row k="Gehalt">{wageSpanText(wageSpan(g, p))}</Row>
         <Row k="Vertragsende">{utcDate(k.expiryDate)}</Row>

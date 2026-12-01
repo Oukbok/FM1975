@@ -526,3 +526,21 @@
 .mentor-learns em.up { color: var(--pos); }
 .mentor-learns em.down { color: var(--neg); }
 .mentor-err { margin-right: auto; }
+
+/* Fähigkeit anklicken → Verlauf im Reiter Entwicklung (Wunsch Pascal 12/2026); Auswahl dünn schwarz wie bei den Positionen */
+.pp2-srow.click { cursor: pointer; }
+.pp2-srow.on { box-shadow: 0 0 0 1px var(--text); border-radius: 3px; position: relative; z-index: 1; }
+
+/* Reiter Entwicklung: Attribut-Veränderungen seit … */
+.pp3-since { display: flex; flex-direction: column; gap: 8px; }
+.pp3-since-head { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.pp3-date {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 4px; background: var(--panel); color: var(--text-3); font: 500 13px var(--font-ui);
+}
+.pp3-date:hover { color: var(--text); }
+.pp3-date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.pp3-date.on { color: var(--text); border-color: var(--text); }
+.pp3-since-note { margin: 0; }
+.pp3-since-note .pos, .pp3-up { color: var(--pos); }
+.pp3-since-note .neg, .pp3-down { color: var(--neg); }

@@ -15,8 +15,9 @@ const W = 280;
 
 export interface RestTipContent { title: string; text: ReactNode }
 
-export function RestTip({ tip, className, style, children, as = 'div' }: {
+export function RestTip({ tip, className, style, children, as = 'div', onClick }: {
   tip?: RestTipContent | null;
+  onClick?: () => void;
   className?: string;
   style?: CSSProperties;
   children: ReactNode;
@@ -38,10 +39,10 @@ export function RestTip({ tip, className, style, children, as = 'div' }: {
   // Jede Bewegung schließt und startet die Sekunde neu.
   const rest = () => { hide(); timer.current = window.setTimeout(() => setOpen(true), REST_DELAY_MS); };
   const Tag = as as 'div';
-  if (!tip) return <Tag className={className} style={style}>{children}</Tag>;
+  if (!tip) return <Tag className={className} style={style} onClick={onClick}>{children}</Tag>;
   return (
     <>
-      <Tag ref={ref as React.Ref<HTMLDivElement>} className={className} style={style}
+      <Tag ref={ref as React.Ref<HTMLDivElement>} className={className} style={style} onClick={onClick}
         onMouseMove={rest} onMouseEnter={rest} onMouseLeave={hide} onMouseDown={hide} onFocus={rest} onBlur={hide}>
         {children}
       </Tag>
