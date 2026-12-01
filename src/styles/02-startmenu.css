@@ -246,6 +246,15 @@
   --st-ink: #fbf3e6;
   --st-muted: #ecd9c4;
   --st-panel: 20, 15, 18;
+  /* Menüknöpfe farbig (Wunsch Pascal 1.12.2026), Blenden-Palette des Symbolsatzes
+     (symbole/prompt-satz-3.md), für weiße Schrift etwas abgedunkelt; nur „Beenden“ rot. */
+  --st-btn-new-a: #6cc417;  --st-btn-new-b: #3f8a00;
+  --st-btn-load-a: #2e9bea; --st-btn-load-b: #0b5da8;
+  --st-btn-set-a: #b064e0;  --st-btn-set-b: #6f32b4;
+  --st-btn-data-a: #f7a21a; --st-btn-data-b: #d96800;
+  --st-btn-quit-a: #ef4a62; --st-btn-quit-b: #c8202a;
+  --st-btn-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --st-btn-edge: rgba(255, 255, 255, 0.22);
   position: relative;
   width: 100%;
   height: 100%;
@@ -344,6 +353,21 @@
 .st-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .st-btn.primary { background: var(--st-primary); color: var(--st-on); box-shadow: none; }
 .st-btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--st-primary); }
+/* Farbige Menüknöpfe: je Knopf ein Verlauf aus der Blenden-Palette (Tokens oben in .st-start). */
+.st-btn[data-tone] {
+  color: var(--st-on);
+  background: linear-gradient(135deg, var(--st-tone-a), var(--st-tone-b));
+  box-shadow: inset 0 0 0 1px var(--st-btn-edge);
+  text-shadow: var(--st-btn-text-shadow);
+  backdrop-filter: none;
+}
+.st-btn[data-tone]:hover:not(:disabled) { background: linear-gradient(135deg, var(--st-tone-a), var(--st-tone-b)); filter: brightness(1.1); box-shadow: inset 0 0 0 1px var(--st-btn-edge); }
+.st-btn[data-tone]:focus-visible { outline-color: var(--st-ink); }
+.st-btn[data-tone="new"] { --st-tone-a: var(--st-btn-new-a); --st-tone-b: var(--st-btn-new-b); }
+.st-btn[data-tone="load"] { --st-tone-a: var(--st-btn-load-a); --st-tone-b: var(--st-btn-load-b); }
+.st-btn[data-tone="settings"] { --st-tone-a: var(--st-btn-set-a); --st-tone-b: var(--st-btn-set-b); }
+.st-btn[data-tone="data"] { --st-tone-a: var(--st-btn-data-a); --st-tone-b: var(--st-btn-data-b); }
+.st-btn[data-tone="quit"] { --st-tone-a: var(--st-btn-quit-a); --st-tone-b: var(--st-btn-quit-b); }
 .st-btn .cnt { font-family: var(--font-ui); font-size: 13px; font-weight: 700; opacity: 0.75; }
 /* Versionsnummer + Build-Kennung (engine/appVersion.ts); Desktop: Knopf zum Spielstand-Ordner */
 .st-version { position: absolute; left: 56px; bottom: 10px; display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; color: var(--st-muted); }
