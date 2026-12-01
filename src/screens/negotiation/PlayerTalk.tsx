@@ -15,7 +15,7 @@ import { CalendarEngine } from '../../engine/calendar';
 import { ContractTerms, NegCtx, packageCost } from '../../engine/contractNegotiation';
 import { economyScale, formatMoney } from '../../engine/economy';
 import { PROMISES, PromiseType } from '../../engine/transferMarket';
-import { ROLE_DEF, roleNeed, type RoleKey } from '../../engine/squadRoles';
+import { ROLE_DEF, roleNeed, type RoleKey, shareRange } from '../../engine/squadRoles';
 import { wageLimitFactor } from '../../game/budgetPlan';
 import { clubOptionOpen, exerciseClubOption } from '../../game/contractClausesGame';
 import { RENEW_PROMISES } from '../../game/contractTalk';
@@ -36,7 +36,7 @@ export type PlayerReq = { kind: 'renew'; pid: string } | { kind: 'transfer'; tal
 
 const viewOf = (g: Game, req: PlayerReq): NegView | null => (req.kind === 'renew' ? renewView(g, req.pid) : transferViewOf(g, req.talkId));
 const pctText = (v: number) => `${Math.round(v * 100)} %`;
-const roleNext = (r: RoleKey, year: number) => `Zugesagt: ${ROLE_DEF[r].label} – er erwartet ${Math.round(roleNeed(r, year) * 100)} % der möglichen Einsatzminuten, gemessen über die Saison.`;
+const roleNext = (r: RoleKey, year: number) => `Zugesagt: ${ROLE_DEF[r].label} – er erwartet etwa ${shareRange(roleNeed(r, year))} der möglichen Einsatzminuten, gemessen über die Saison.`;
 
 /** Vereinbarte Punkte als Liste (nur, was vereinbart ist). */
 function termLines(d: NegView['d'], t: ContractTerms): { k: string; v: string }[] {

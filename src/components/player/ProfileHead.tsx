@@ -30,6 +30,9 @@ export function footText(p: Player): { strong: string; weak: string } {
     : { strong: 'Rechts', weak: 'links schwach' };
 }
 
+/** Plätze für die besten Positionen im Kopf; der fünfte gehört der gewählten Position. */
+const HEAD_TOP = 4;
+
 export default function ProfileHead({ p, club, tag, best, sel, onSelect }: {
   p: Player; club?: Club; tag?: string;
   best: { pos: Position; value: number }[];
@@ -41,6 +44,9 @@ export default function ProfileHead({ p, club, tag, best, sel, onSelect }: {
   const known = mine || personaKnown(g, p);
   const character = g ? (known ? personaTitle(personaOf(p)) : 'noch unbekannt') : '—';
   const foot = footText(p);
+  // Vier beste Positionen, fünfter Platz = gewählte Position, falls sie nicht darunter ist.
+  const top = best.slice(0, HEAD_TOP);
+  const slots = top.some((b) => b.pos === sel) ? top : [...top, { pos: sel, value: suitSpan(p, sel).mid }];
   return (
     <div className="pp2-id">
       <div className="pp2-title">
@@ -63,16 +69,17 @@ export default function ProfileHead({ p, club, tag, best, sel, onSelect }: {
             <div className="pp2-kv"><span>Alter</span><b>{p.age} Jahre</b></div>
             <div className="pp2-kv"><span>Nation</span><b><NatLink nat={p.nationality} name={nationName(p.nationality)} /></b></div>
           </div>
-          {/* Position und Eignung im Hintergrund der Vertrautheitsstufe (Wunsch Pascal: natürlich = dunkelgrün), kein Hover-Wechsel.
-              Raster: Spalten so breit, dass fünf nebeneinander passen, links beginnend; mehr als fünf rücken zusammen. */}
-          <div className="pp2-postable" style={{ ['--pp2-n' as string]: Math.max(5, best.length) }}>
+          {/* Position und Stärke im Hintergrund der Vertrautheitsstufe (Wunsch Pascal: natürlich = dunkelgrün), kein Hover-Wechsel.
+              Fünf gleich breite Plätze, links beginnend: die vier besten Positionen, der fünfte bleibt frei für die
+              gewählte Position, wenn sie nicht dazugehört (Stärke + Eignung als Farbe, Wunsch Pascal 12/2026). */}
+          <div className="pp2-postable">
             <span className="pp2-posth">Position</span>
-            {best.map((b) => (
-              <button key={b.pos} type="button" className={`pp2-poscell psk-${famView(famSpan(p, b.pos)).tier}${b.pos === sel ? ' on' : ''}`} onClick={() => onSelect(b.pos)}
-                aria-label={POSITION_NAMES_DE[b.pos]}>{b.pos}</button>
+            {slots.map((b, i) => (
+              <button key={b.pos} type="button" style={{ gridColumn: i + 2 }} className={`pp2-poscell psk-${famView(famSpan(p, b.pos)).tier}${b.pos === sel ? ' on' : ''}${i === HEAD_TOP ? ' extra' : ''}`} onClick={() => onSelect(b.pos)}
+                aria-label={POSITION_NAMES_DE[b.pos]} title={POSITION_NAMES_DE[b.pos]}>{b.pos}</button>
             ))}
-            <span className="pp2-posth" style={{ gridRow: 2 }}>Eignung</span>
-            {best.map((b) => <span key={b.pos} style={{ gridRow: 2 }} className={`pp2-posval psk-${famView(famSpan(p, b.pos)).tier}${b.pos === sel ? ' on' : ''}`} onClick={() => onSelect(b.pos)}><EstValue s={suitSpan(p, b.pos)} color={false} /></span>)}
+            <span className="pp2-posth" style={{ gridRow: 2 }}>Stärke</span>
+            {slots.map((b, i) => <span key={b.pos} style={{ gridRow: 2, gridColumn: i + 2 }} className={`pp2-posval psk-${famView(famSpan(p, b.pos)).tier}${b.pos === sel ? ' on' : ''}${i === HEAD_TOP ? ' extra' : ''}`} onClick={() => onSelect(b.pos)}><EstValue s={suitSpan(p, b.pos)} color={false} /></span>)}
           </div>
           <div className="pp2-fl"><span>Fuß</span><b>{foot.strong}{foot.weak && <em> · {foot.weak}</em>}</b></div>
           <div className="pp2-fl"><span>Spielertyp</span><b>{playerTypeLabel(p, g ? Number(g.calendar.currentDate.slice(0, 4)) : undefined, known)}</b></div>

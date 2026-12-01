@@ -528,7 +528,7 @@
 .mentor-err { margin-right: auto; }
 
 /* Fähigkeit anklicken → Verlauf im Reiter Entwicklung (Wunsch Pascal 12/2026); Auswahl dünn schwarz wie bei den Positionen */
-.pp2-srow.click { cursor: pointer; }
+.pp2-srow.click { cursor: default; } /* normaler Pfeil (Wunsch Pascal), Klick wählt trotzdem */
 .pp2-srow.on { box-shadow: 0 0 0 1px var(--text); border-radius: 3px; position: relative; z-index: 1; }
 
 /* Reiter Entwicklung: Attribut-Veränderungen seit … */
@@ -544,3 +544,6 @@
 .pp3-since-note { margin: 0; }
 .pp3-since-note .pos, .pp3-up { color: var(--pos); }
 .pp3-since-note .neg, .pp3-down { color: var(--neg); }
+
+/* Positionswahl ohne Überblendung: Kopf-Tabelle, Spielfeld und Fähigkeiten wechseln im selben Bild (Wunsch Pascal 12/2026) */
+.pp2-postable .pp2-poscell, .pp2-postable .pp2-posval, .pp2 .pp2-spot, .pp2 .pp2-spot * { transition: none; }
