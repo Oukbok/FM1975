@@ -9,43 +9,38 @@
 //   Türkis     #f1a037  (= Theme var(--accent))
 // Dieselben Rohdaten erzeugen via scripts/gen-icons.mjs die einzelnen
 // images/icons/*.svg — Stil bleibt garantiert identisch.
-// Neue Icons: hier einen weiteren Eintrag ergänzen (siehe docs/ICON_STYLE.md).
+// Neuer Satz ab 12/2026 (Wunsch Pascal, Vorlagen aus ChatGPT, Liste im Projektordner
+// symbole/symbolliste-chatgpt.md): Farben nach Bedeutung über weitere Platzhalter
+// %GREEN% %BLUE% %RED% %GREY% und %CLUB% (= Vereinsfarbe). Diese Einträge liegen in
+// <g transform="translate(1.68 1.68) scale(0.86)">, damit sie optisch so groß wie der alte Satz sind.
+// Umgestellt: newGame loadGame save settings quit mainmenu menu play pause skip.
+// Neue Icons: hier einen weiteren Eintrag ergänzen.
 // =============================================================================
 
 /** Feste Icon-Farben (bewusst hart kodiert für Pixel-Konsistenz mit den .svg). */
 export const BASE = '#f2eeea';
 export const ACCENT = '#f1a037';
 
-/** Material-Zahnrad (ein Zahn-Ring mit Loch, evenodd) — als Basisform. */
-const GEAR =
-  'M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58Z';
-
 /**
  * Roh-Markup je Icon (nur SVG-Kindelemente, ohne <svg>-Rahmen).
  * Attribut-Schreibweise (kebab-case), da als HTML in die DOM injiziert.
  */
 export const RAW: Record<string, string> = {
-  // 1) Neues Spiel — türkises Play-Dreieck
+  // Neues Spiel — grünes Play-Dreieck (Satz 2026, ChatGPT)
   newGame:
-    '<polygon points="8 5.5 18.5 12 8 18.5" fill="%ACCENT%" stroke="%ACCENT%" stroke-width="1.6" stroke-linejoin="round"/>',
+    '<g transform="translate(1.68 1.68) scale(0.86)"><path fill="%GREEN%" d="M4 2.7Q4 1.3 5.2 2L21.2 11Q23 12 21.2 13L5.2 22Q4 22.7 4 21.3Z"/></g>',
 
-  // 2) Spiel laden — weißer Ordner mit türkisem Download-Pfeil
+  // Spiel laden — offener Ordner, blauer Pfeil nach unten
   loadGame:
-    '<path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5h3.8l2 2h8.2A1.5 1.5 0 0 1 20 9.5V17a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3 17Z" fill="%BASE%"/>' +
-    '<path d="M11 9.6h2v2.8h1.95L12 15.35 9.05 12.4H11Z" fill="%ACCENT%"/>',
+    '<g transform="translate(1.68 1.68) scale(0.86)"><path fill="%BASE%" d="M2 8V4Q2 3 3 3H8Q8.6 3 9 3.5L10.3 5H20Q21 5 21 6V8Z"/><path fill="%BASE%" d="M2 10H22Q23 10 22.8 11L21.2 20Q21 21 20 21H4Q3 21 2.8 20L1.2 11Q1 10 2 10Z"/><path fill="none" stroke="%BLUE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 12V18M8.8 14.8L12 18L15.2 14.8"/></g>',
 
-  // 3) Einstellungen — weißes Zahnrad mit transparentem (leerem) Mittelloch
+  // Einstellungen — Zahnrad mit echtem Loch (evenodd-Ring statt Maske, damit keine doppelten IDs im DOM), grauer Innenring
   settings:
-    // Innenkreis bewusst TRANSPARENT: der Kreis-Subpfad stanzt per evenodd ein echtes
-    // Loch in das Zahnrad (statt tuerkiser Fuellung); ein duenner Off-White-Ring bleibt
-    // als reine Kontur stehen.
-    `<path fill-rule="evenodd" d="${GEAR} M15 12 a3 3 0 1 0 -6 0 a3 3 0 1 0 6 0 z" fill="%BASE%"/>` +
-    '<circle cx="12" cy="12" r="3" fill="none" stroke="%BASE%" stroke-width="1.4"/>',
+    '<g transform="translate(1.68 1.68) scale(0.86)"><g fill="%BASE%"><path fill-rule="evenodd" d="M12 4a8 8 0 1 1 0 16a8 8 0 1 1 0-16ZM12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10Z"/><rect x="10" y="1.5" width="4" height="5" rx="0.8" transform="rotate(0 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="0.8" transform="rotate(45 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="0.8" transform="rotate(90 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="0.8" transform="rotate(135 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="0.8" transform="rotate(180 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="0.8" transform="rotate(225 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="0.8" transform="rotate(270 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="0.8" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="4" fill="none" stroke="%GREY%" stroke-width="2"/></g>',
 
-  // 4) Spiel verlassen — türkises Power-Symbol
+  // Spiel verlassen — rotes Power-Symbol
   quit:
-    '<path d="M7.7 8.4a5.6 5.6 0 1 0 8.6 0" fill="none" stroke="%ACCENT%" stroke-width="2.3" stroke-linecap="round"/>' +
-    '<line x1="12" y1="4.5" x2="12" y2="11.4" stroke="%ACCENT%" stroke-width="2.3" stroke-linecap="round"/>',
+    '<g transform="translate(1.68 1.68) scale(0.86)"><g fill="none" stroke="%RED%" stroke-width="2" stroke-linecap="round"><path d="M5.28 5.28A9.5 9.5 0 1 0 18.72 5.28"/><path d="M12 1.5V10"/></g></g>',
 
   // 5) Spielplan — weißer Kalender mit türkisen Tages-Kacheln
   schedule:
@@ -126,11 +121,9 @@ export const RAW: Record<string, string> = {
     'M12 8.4h5v1.2h-5Z M12 10.6h5v1.2h-5Z M12 12.8h5v1.2h-5Z M6 14.8h11v1.2H6Z M6 16.8h11v1.2H6Z" fill="%BASE%"/>' +
     '<rect x="6" y="8" width="4.8" height="4.2" rx="0.6" fill="%ACCENT%"/>',
 
-  // 13) Speichern — weiße Diskette (Label ausgestanzt) mit türkisem Schieber
+  // Speichern — Diskette, Etikett ausgestanzt, blauer Schieber
   save:
-    '<path fill-rule="evenodd" d="M5 4h11l3 3v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z M8 13.5h8v4.5H8Z" fill="%BASE%"/>' +
-    '<rect x="9" y="4" width="5" height="4" rx="0.3" fill="%ACCENT%"/>' +
-    '<rect x="12" y="4.6" width="1.5" height="2.8" rx="0.2" fill="%BASE%"/>',
+    '<g transform="translate(1.68 1.68) scale(0.86)"><path fill="%BASE%" fill-rule="evenodd" d="M3 1.5H18L22.5 6V21Q22.5 22.5 21 22.5H3Q1.5 22.5 1.5 21V3Q1.5 1.5 3 1.5ZM6 13H18Q19 13 19 14V18Q19 19 18 19H6Q5 19 5 18V14Q5 13 6 13Z"/><path fill="%BLUE%" d="M6 1.5H16V9Q16 10 15 10H7Q6 10 6 9Z"/></g>',
 
   // 14) Spiel/Anpfiff — klassischer Fußball: weiße Kugel mit türkisen Fünfecken
   matchball:
@@ -232,16 +225,13 @@ export const RAW: Record<string, string> = {
     '<path d="M12 6.6c2-1.5 4.8-1.7 7.4-1.1V18c-2.6-.6-5.4-.4-7.4 1.1V6.6Z" fill="%BASE%"/>' +
     '<rect x="11.2" y="6" width="1.6" height="13.6" rx="0.4" fill="%ACCENT%"/>',
 
-  // 25) Menü — Hamburger, mittlerer Balken türkis
+  // Menü — drei Balken, der mittlere in Vereinsfarbe
   menu:
-    '<rect x="4" y="6" width="16" height="2.2" rx="1.1" fill="%BASE%"/>' +
-    '<rect x="4" y="10.9" width="16" height="2.2" rx="1.1" fill="%ACCENT%"/>' +
-    '<rect x="4" y="15.8" width="16" height="2.2" rx="1.1" fill="%BASE%"/>',
+    '<g transform="translate(1.68 1.68) scale(0.86)"><rect x="1.5" y="3" width="21" height="4" rx="1" fill="%BASE%"/><rect x="1.5" y="10" width="21" height="4" rx="1" fill="%CLUB%"/><rect x="1.5" y="17" width="21" height="4" rx="1" fill="%BASE%"/></g>',
 
-  // 26) Hauptmenü — weißes Haus mit türkiser Tür
+  // Hauptmenü — Haus, Tür in Vereinsfarbe
   mainmenu:
-    '<path d="M12 3.5 21 11h-2.2v8.5a1 1 0 0 1-1 1H6.2a1 1 0 0 1-1-1V11H3Z" fill="%BASE%"/>' +
-    '<rect x="10.3" y="13.5" width="3.4" height="6.5" rx="0.4" fill="%ACCENT%"/>',
+    '<g transform="translate(1.68 1.68) scale(0.86)"><path fill="%BASE%" d="M1.8 10.1L11.3 1.8Q12 1.2 12.7 1.8L22.2 10.1Q23 10.8 22.2 11.6Q21.6 12.2 20.8 11.6L20 10.9V21Q20 22 19 22H5Q4 22 4 21V10.9L3.2 11.6Q2.4 12.2 1.8 11.6Q1 10.8 1.8 10.1Z"/><path fill="%CLUB%" d="M9 22V15Q9 14 10 14H14Q15 14 15 15V22Z"/></g>',
 
   // 27) Verträge — weißes Dokument mit türkiser Unterschrift
   contracts:
@@ -437,17 +427,17 @@ export const RAW: Record<string, string> = {
     '<path d="M3.5 5.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v5.5a2 2 0 0 1-2 2H9l-3.6 3v-3h0a2 2 0 0 1-1.9-2Z" fill="none" stroke="%BASE%" stroke-width="1.6" stroke-linejoin="round"/>' +
     '<path d="M18.5 9.2h.5a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5h-.4v2.6l-3.1-2.6h-3.4a1.5 1.5 0 0 1-1.5-1.5v-.9" fill="none" stroke="%ACCENT%" stroke-width="1.6" stroke-linejoin="round"/>',
 
-  // Textmodus: Pause — zwei weisse Balken
+  // Textmodus: Pause — zwei Balken
   pause:
-    '<rect x="6.5" y="5" width="4" height="14" rx="1" fill="%BASE%"/><rect x="13.5" y="5" width="4" height="14" rx="1" fill="%ACCENT%"/>',
+    '<g transform="translate(1.68 1.68) scale(0.86)"><g fill="%BASE%"><rect x="5" y="1.5" width="4" height="21" rx="1"/><rect x="15" y="1.5" width="4" height="21" rx="1"/></g></g>',
 
-  // Textmodus: Abspielen — tuerkises Dreieck
+  // Textmodus: Abspielen — grünes Dreieck
   play:
-    '<path d="M8 5.5v13l11-6.5Z" fill="%ACCENT%"/>',
+    '<g transform="translate(1.68 1.68) scale(0.86)"><path fill="%GREEN%" d="M4 2.7Q4 1.3 5.2 2L21.2 11Q23 12 21.2 13L5.2 22Q4 22.7 4 21.3Z"/></g>',
 
-  // Textmodus: Vorspulen — weisses + tuerkises Dreieck
+  // Textmodus: Vorspulen — helles + grünes Dreieck
   skip:
-    '<path d="M4 6v12l8-6Z" fill="%BASE%"/><path d="M12 6v12l8-6Z" fill="%ACCENT%"/>',
+    '<g transform="translate(1.68 1.68) scale(0.86)"><path fill="%BASE%" d="M1.5 5Q1.5 3.5 2.7 4.5L10.4 11.2Q11.3 12 10.4 12.8L2.7 19.5Q1.5 20.5 1.5 19Z"/><path fill="%GREEN%" d="M13 5Q13 3.5 14.2 4.5L21.9 11.2Q22.8 12 21.9 12.8L14.2 19.5Q13 20.5 13 19Z"/></g>',
 
   // Stadionumfeld: Anreise — weisse Straßenbahn mit Akzent-Fensterband
   transit:
@@ -656,6 +646,10 @@ export const ICON_MARKUP: Record<string, string> = Object.fromEntries(
     k,
     // Farben über Tokens (styles/00-base.css + 30-theme.css); Rückfall = feste Werte des Sets.
     v.replace(/%BASE%/g, `var(--icon-base, ${BASE})`).replace(/%ACCENT%/g, `var(--icon-accent, ${ACCENT})`)
+      // Neuer Satz (12/2026, Wunsch Pascal: Farben nach Bedeutung statt nur zweifarbig)
+      .replace(/%CLUB%/g, 'var(--icon-club, #e0646f)').replace(/%GREEN%/g, 'var(--icon-green, #2f9e5e)')
+      .replace(/%BLUE%/g, 'var(--icon-blue, #3f7fc4)').replace(/%RED%/g, 'var(--icon-red, #d23a3f)')
+      .replace(/%GREY%/g, 'var(--icon-grey, #8d97a4)')
       .replace(/"#14171d"/g, '"var(--icon-knock, #14171d)"').replace(/"#0c0f15"/g, '"var(--icon-knock, #0c0f15)"'),
   ]),
 );

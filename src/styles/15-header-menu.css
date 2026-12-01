@@ -30,6 +30,8 @@
   flex-direction: column;
   gap: 2px;
   animation: menu-dd-in 0.12s ease-out;
+  /* Heller Grund: Grundform der Symbole in Schriftfarbe statt Off-White (sonst unsichtbar) */
+  --icon-base: currentColor; --icon-club: var(--club-accent, #c8202a); --icon-knock: var(--elevated);
 }
 @keyframes menu-dd-in {
   from { opacity: 0; transform: translateY(-4px); }

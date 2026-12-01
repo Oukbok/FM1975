@@ -70,6 +70,7 @@
   --icon-base: #1f2733;
   --icon-accent: var(--accent);
   --icon-knock: #f6f5f1;
+  --icon-club: var(--club-accent, #c8202a);   /* heller Grund: Vereinsfarbe unverändert */
 
   /* ---- Flächen & Text ------------------------------------------------------ */
   --bg: #ebe9e4; --bg-2: #e2dfd9;
