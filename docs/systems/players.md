@@ -135,6 +135,7 @@ Im Spiel: `match/traitMods.ts` hängt die Merkmale an `MPlayer.trt` und führt j
 - `engine/tacticRoles.ts` (eine Rollenliste für Eigen- und KI-Vereine, kein zweites System): Schienenspieler (RV/LV/RM/LM, ab 1986), Inverser Außenverteidiger (RV/LV, ab 2017), Halbverteidiger (IV, ab 2010), Kompromissloser Verteidiger (IV), Abkippender Sechser (DM, ab 2008), Box-to-Box (ZM, ab 1990), Halbraumspieler (ZM, ab 2010), Defensiver Flügel (RM/LM), Pressing-Zehner (OM, ab 2008), Raumdeuter (RA/LA/HS, ab 2010), Falsche Neun (MS, ab 2008), Pressingstürmer (MS, ab 2008). Wirkung wie alle Rollen über `rf` (Beteiligung), `ru` (Anteil an Angriff/Kontrolle/Abwehr), `rd` (Energie), Eignung über `keys`; Vorgaben für Einzelanweisungen in `engine/playerInstr.ts` `ROLE_INSTR`.
 - `threeBack`: Schienenspieler und Halbverteidiger nur mit ≥ 3 IV/LIB auf dem Platz sinnvoll, sonst Faktor `THREE_BACK_PENALTY` 0,97 (`match/state.ts` `assignRoles`); die KI wählt sie in der Viererkette nicht (`autoRole(…, threeBack)`).
 - Textmodus: `data/ticker/roles.ts` (`role_<id>`, je ≥ 10 Sätze), in ruhigen Phasen (`narrator.ts` `roleLine`, etwa 8 % der Füllzeilen).
+- Test: `node scripts/run-ts.mjs tests/tactic-roles-test.ts` (KI-Anteil der neuen Rollen, Dreierketten-Regel, Sätze je Rolle).
 
 ## Offen (nächste Teile)
 
