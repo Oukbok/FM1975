@@ -1,7 +1,8 @@
 // =============================================================================
 // Positionsvertrautheit (0–100 je Position) – wie im Football Manager:
 //  - Erzeugung: deterministisch aus Spieler-ID, Stammposition, Nebenpositionen und
-//    Attributen. Meist eine natürliche, 1–2 gute und einige ausreichende Positionen.
+//    Attributen und dem Vielseitigkeits-Typ (`versatilityOf`: Spezialist 20 %, Normal 60 %,
+//    Allrounder 20 %). Ziel im Schnitt ≈ 2 Positionen „gut“, ≈ 3,5 „solide“ oder besser.
 //  - Wachstum (Wunsch Pascal): Einsatzminuten auf der Position (Match-Engine,
 //    `match/finish.ts`) und Positionstraining (eine Zielposition je Spieler; eigenes
 //    Training täglich, KI-Vereine monatlich in `game/positionsGame.ts`). Bis 80 linear:
@@ -19,16 +20,18 @@ import { ALL_POSITIONS } from '../types';
 import { notePosMinutes } from './attrGrowth';
 import { bumpSkillRev, rawSuitability, roleOf, sideOf, type PosRole } from './positions';
 
-export type SkillTier = 'natural' | 'good' | 'ok' | 'none';
-export const TIER_MIN = { natural: 90, good: 75, ok: 50 } as const;
-export const TIER_DE: Record<SkillTier, string> = { natural: 'Natürlich', good: 'Gut', ok: 'Ausreichend', none: 'Ungeeignet' };
+/** Fünf Stufen (Wunsch Pascal 12/2026): natürlich ≥ 90, gut ≥ 75, solide ≥ 60, Notlösung ≥ 40, ungeeignet. */
+export type SkillTier = 'natural' | 'good' | 'ok' | 'emergency' | 'none';
+export const TIER_MIN = { natural: 90, good: 75, ok: 60, emergency: 40 } as const;
+export const TIER_DE: Record<SkillTier, string> = { natural: 'Natürlich', good: 'Gut', ok: 'Solide', emergency: 'Notlösung', none: 'Ungeeignet' };
+export const SKILL_TIERS: readonly SkillTier[] = ['natural', 'good', 'ok', 'emergency', 'none'];
 /** Training allein bringt eine Position höchstens auf diesen Wert („gut“); der Rest kommt aus Spielen. */
 export const TRAIN_CAP = 85;
 /** Ab so vielen Tagen ohne Einsatz kann eine Position abbauen. */
 export const IDLE_DAYS = 400;
 
 export function skillTier(v: number): SkillTier {
-  return v >= TIER_MIN.natural ? 'natural' : v >= TIER_MIN.good ? 'good' : v >= TIER_MIN.ok ? 'ok' : 'none';
+  return v >= TIER_MIN.natural ? 'natural' : v >= TIER_MIN.good ? 'good' : v >= TIER_MIN.ok ? 'ok' : v >= TIER_MIN.emergency ? 'emergency' : 'none';
 }
 
 /** Tage seit 1970 (UTC) aus einem ISO-Datum. */
@@ -84,8 +87,9 @@ export function positionRelation(_p: Pick<Player, 'preferredFoot'>, nat: Positio
 
 /**
  * Erzeugt die Vertrautheiten eines Spielers (deterministisch aus der ID).
- * Stammposition 100; die beste Verwandte meist „gut“ (75–89), selten sogar natürlich;
- * die zweite gelegentlich gut; zwei, drei weitere ausreichend; der Rest darunter.
+ * Stammposition 100. Die Kandidaten (Verwandtschaft + Attribut-Passung) bekommen je nach
+ * Vielseitigkeits-Typ ihre Stufe: Spezialist meist nur solide Nebenpositionen, Normal eine gute
+ * und zwei, drei solide, Allrounder zwei gute und drei, vier solide. Der Rest Notlösung oder darunter.
  */
 export function generatePositionSkill(p: Player, day: number): PositionSkill {
   const nat = p.naturalPosition;
@@ -104,20 +108,36 @@ export function generatePositionSkill(p: Player, day: number): PositionSkill {
       const score = positionRelation(p, nat, pos) * 100 + Math.max(-20, Math.min(10, fit)) * 1.5 + (h('n' + pos) - 0.5) * 22;
       return { pos, score };
     }).sort((a, b) => b.score - a.score);
+    const type = versatilityOf(p);
+    // Stufen je Rang der Kandidaten: [gut-Anteil, solide-Anteil] (Rest: Notlösung).
+    const plan: [number, number][] = type === 'spezialist'
+      ? [[0.25, 0.5], [0, 0.15]]
+      : type === 'allrounder'
+        ? [[1, 0], [0.9, 0.1], [0.35, 0.65], [0.1, 0.8], [0, 0.6], [0, 0.3]]
+        : [[0.92, 0.08], [0.1, 0.7], [0.02, 0.45], [0, 0.2], [0, 0.05]];
     cands.forEach(({ pos, score }, k) => {
       const u = h('t' + pos), w = h('w' + pos);
       let val: number;
-      if (k === 0) val = u < 0.06 ? 90 + w * 6 : u < 0.86 ? 76 + w * 13 : 60 + w * 14;
-      else if (k === 1) val = u < 0.4 ? 75 + w * 11 : 55 + w * 19;
-      else if (k === 2) val = u < 0.07 ? 75 + w * 7 : 50 + w * 20;
-      else if (k === 3) val = u < 0.55 ? 50 + w * 12 : 30 + w * 19;
-      else val = Math.max(5, Math.min(49, score * 0.45 + (w - 0.5) * 20));
+      const pl = plan[k];
+      if (pl) {
+        if (k === 0 && type !== 'spezialist' && u < 0.06) val = 90 + w * 6;
+        else val = u < pl[0] ? 75 + w * 14 : u < pl[0] + pl[1] ? 60 + w * 14 : 42 + w * 17;
+      } else val = Math.max(5, Math.min(type === 'spezialist' ? 39 : 49, score * 0.45 + (w - 0.5) * 20));
       v[pos] = Math.round(val);
     });
     // Vorhandene Nebenpositionen (z. B. aus Datensätzen) gelten mindestens als „gut“.
     for (const pos of p.secondaryPositions ?? []) if (pos !== nat && (v[pos] ?? 0) < TIER_MIN.good) v[pos] = 78 + Math.round(h('s' + pos) * 10);
   }
   return { v, t0: day };
+}
+
+export type Versatility = 'spezialist' | 'normal' | 'allrounder';
+export const VERSATILITY_DE: Record<Versatility, string> = { spezialist: 'Spezialist', normal: 'Normal', allrounder: 'Allrounder' };
+/** Vielseitigkeit fest aus der ID: 20 % Spezialist, 60 % Normal, 20 % Allrounder (Torhüter immer Normal). */
+export function versatilityOf(p: Pick<Player, 'id' | 'naturalPosition'>): Versatility {
+  if (p.naturalPosition === 'TW') return 'normal';
+  const r = hash01(`${p.id}|vers`);
+  return r < 0.2 ? 'spezialist' : r < 0.8 ? 'normal' : 'allrounder';
 }
 
 /** Vertrautheiten sicherstellen (idempotent); gibt sie zurück. */
@@ -180,7 +200,9 @@ export function slowdown(v: number): number {
 
 /** Verwandte Positionen lernen sich schneller: 0,9 (fremd) … 1,25 (sehr ähnlich), 1,0 bei Verwandtschaft 0,3. */
 export function similarityRate(p: Player, pos: Position): number {
-  return 0.85 + 0.5 * positionRelation(p, p.naturalPosition, pos);
+  const v = versatilityOf(p);
+  // Allrounder lernen neue Positionen 30 % schneller, Spezialisten 30 % langsamer.
+  return (0.85 + 0.5 * positionRelation(p, p.naturalPosition, pos)) * (v === 'allrounder' ? 1.3 : v === 'spezialist' ? 0.7 : 1);
 }
 
 /** Einsatzminuten auf einer Position verbuchen (Match-Engine). */

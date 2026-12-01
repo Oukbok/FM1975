@@ -25,8 +25,8 @@ const PARTS: Part[] = [
   { pos: ['RA', 'LA'] },
   { pos: ['HS', 'MS'] },
 ];
-/** Mindest-Vertrautheit für einen „echten“ Ersatz (≈ Vertrautheit 75, „ausreichend“). */
-const MIN_FAM = 0.88;
+/** Mindest-Vertrautheit für einen „echten“ Ersatz (Faktor 0,9 ≈ Vertrautheit 60, „solide“). */
+const MIN_FAM = 0.9;
 
 /**
  * Wählt `size` Ersatzspieler aus `rest` (ohne Startelf) zu den Positionen der Startelf `xiPos`.

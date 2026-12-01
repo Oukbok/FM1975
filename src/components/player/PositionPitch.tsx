@@ -1,7 +1,7 @@
 // Kleines Spielfeld im Kopf des Spielerprofils (Vorbild EA Fussball Manager): je Position ein
 // Punkt mit „Kürzel|Eignung“. Punktfarbe nach Vertrautheit (natürlich = kräftiges Grün, gut =
-// mittleres, ausreichend = schwaches, ungeeignet neutral). Beschriftet werden alle Positionen,
-// die er wenigstens ausreichend kennt, und seine sechs besten; die übrigen bleiben ein blasser
+// mittleres, solide = schwaches, Notlösung grauer Rand, ungeeignet neutral). Beschriftet werden alle
+// Positionen, die er wenigstens solide kennt, und seine sechs besten; die übrigen bleiben ein blasser
 // Punkt. Seitengenau (Positionen 2.0). Klick wählt die Position (Schlüsselattribute, Training).
 import type { Player, Position } from '../../types';
 import { POSITION_NAMES_DE } from '../../engine/positions';
@@ -44,7 +44,7 @@ export default function PositionPitch({ p, sel, train, best, suit, approx, onSel
         // Fremde Spieler: Punktfarbe nur so genau wie bekannt (sichere Stufe + weißer Rest).
         const fs = famSpan(p, s.pos);
         const f = famView(fs);
-        const label = f.top !== 'none' || best.includes(s.pos) || s.pos === sel;
+        const label = (f.top !== 'none' && f.top !== 'emergency') || best.includes(s.pos) || s.pos === sel;
         return (
           <button key={s.pos} type="button"
             className={`pp2-spot psk-${f.tier}${f.unsure ? ' unsure' : ''}${label ? '' : ' faint'}${s.pos === sel ? ' on' : ''}`}
@@ -65,7 +65,7 @@ export default function PositionPitch({ p, sel, train, best, suit, approx, onSel
 export function TierLegend({ est }: { est?: boolean } = {}) {
   return (
     <div className="psk-legend pp2-legend">
-      {(['natural', 'good', 'ok', 'none'] as const).map((t) => (
+      {(['natural', 'good', 'ok', 'emergency', 'none'] as const).map((t) => (
         <span key={t}><i className={`psk-sw psk-${t}`} />{TIER_DE[t]}</span>
       ))}
       {est && <span title="Weißer Anteil: Stufe noch nicht sicher bekannt"><i className="psk-sw psk-unknown" />unsicher</span>}

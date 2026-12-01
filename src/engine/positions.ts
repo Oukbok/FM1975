@@ -126,10 +126,18 @@ export const POSITION_NAMES_DE: Record<Position, string> = {
 
 /**
  * Vertrautheits-Faktor aus der Positionsvertrautheit (0–100, `Player.positionSkill`):
- * 100 bzw. ≥ 95 → 1.00, 90 → 0.97, 75 → 0.89, 60 → 0.80, 50 → 0.73, 30 → 0.60, 0 → 0.30.
- * Vorberechnet als Tabelle in ganzen Schritten.
+ * milde Kurve (Wunsch Pascal 12/2026 – die Attribute bilden die Eignung schon ab, die Vertrautheit
+ * nur „kennt er die Laufwege?“): ≥ 90 → 1.00, 75 → 0.95, 60 → 0.90, 40 → 0.78, 0 → 0.40,
+ * dazwischen linear. Vorberechnet als Tabelle in ganzen Schritten.
  */
-const FAM_TABLE: number[] = Array.from({ length: 101 }, (_, i) => Math.min(1, 0.3 + 0.7 * Math.pow(i / 95, 0.75)));
+const FAM_POINTS: [number, number][] = [[0, 0.4], [40, 0.78], [60, 0.9], [75, 0.95], [90, 1]];
+const FAM_TABLE: number[] = Array.from({ length: 101 }, (_, i) => {
+  for (let k = 1; k < FAM_POINTS.length; k++) {
+    const [x1, y1] = FAM_POINTS[k];
+    if (i <= x1) { const [x0, y0] = FAM_POINTS[k - 1]; return y0 + (y1 - y0) * (i - x0) / (x1 - x0); }
+  }
+  return 1;
+});
 export function famFactor(v: number): number {
   const i = Math.round(v < 0 ? 0 : v > 100 ? 100 : v);
   return FAM_TABLE[i];

@@ -42,7 +42,7 @@ export function CardAttributes({ p }: { p: Player }) {
 }
 
 /** Positionstabelle wie im Spielerprofil: die besten Positionen, Kästen nach Eignung eingefärbt
- *  (Stufe der Vertrautheit natürlich/gut/ausreichend/keine), darunter der Eignungswert. */
+ *  (Stufe der Vertrautheit natürlich/gut/solide/Notlösung/ungeeignet), darunter der Eignungswert. */
 export function CardPositions({ p, best }: { p: Player; best: { pos: Position; value: number }[] }) {
   return (
     <section className="pc-postable" style={{ ['--n' as string]: best.length }}>

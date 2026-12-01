@@ -99,7 +99,7 @@ export function ownPositionTraining(g: Game, today: string, quality = 1): void {
 
 /** Anzahl Positionen je Stufe (für Tests/Berichte). */
 export function tierCounts(p: Player): Record<string, number> {
-  const out: Record<string, number> = { natural: 0, good: 0, ok: 0, none: 0 };
+  const out: Record<string, number> = { natural: 0, good: 0, ok: 0, emergency: 0, none: 0 };
   for (const pos of ALL_POSITIONS) out[skillTier(skillOf(p, pos))]++;
   return out;
 }
