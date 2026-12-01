@@ -105,7 +105,7 @@ export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
           <thead><tr>
             <Th s={ss} k="shirt" cls="rl-rank sq-shirt-h">#</Th><Th s={ss} k="name" flex>Name</Th><Th s={ss} k="pos" cls="ctr">Pos</Th><Th s={ss} k="age" cls="num">Alter</Th>
             <Th s={ss} k="ovr" cls="num">Stärke</Th><Th s={ss} k="pot"><Short s="Pot.">Potenzial</Short><InfoTip k="potenzial" /></Th><Th s={ss} k="form" cls="ctr">Form</Th>
-            <Th s={ss} k="fri" cls="ctr"><Short s="Fr.">Frische</Short><InfoTip k="frische" /></Th><Th s={ss} k="fit" cls="ctr"><Short s="Fit.">Fitness</Short><InfoTip k="fitness" /></Th><Th s={ss} k="mor" cls="ctr">Moral</Th><Th s={ss} k="role" cls="sq-role-h">Rolle<InfoTip k="rollen" /></Th>
+            <Th s={ss} k="fri" cls="ctr"><Short s="Fr.">Frische</Short><InfoTip k="frische" /></Th><Th s={ss} k="fit" cls="ctr"><Short s="Fit.">Fitness</Short><InfoTip k="fitness" /></Th><Th s={ss} k="mor" cls="ctr">Moral</Th><Th s={ss} k="role" cls="sq-role-h"><Short s="Status">Kaderstatus</Short><InfoTip k="rollen" /></Th>
             <Th s={ss} k="apps" cls="num" pri={3}>Sp.</Th><Th s={ss} k="goals" cls="num" pri={3}>Tore</Th><Th s={ss} k="status">Status</Th><th className="ctr" aria-label="Gespräch" />
           </tr></thead>
           <tbody>

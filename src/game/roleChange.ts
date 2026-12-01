@@ -74,7 +74,7 @@ export function roleChangeOptions(g: Game, pid: string): RoleOption[] {
   const gk = p.naturalPosition === 'TW';
   return ROLE_SHOW.map((r) => ({
     r, label: roleLabel(r), need: roleNeed(r, roleYear(g), gk), current: r === p.role!.r, base: r === base,
-    disabled: r === p.role!.r ? 'seine jetzige Rolle' : r === 'prospect' && p.age > PROSPECT_MAX_AGE ? `nur bis ${PROSPECT_MAX_AGE} Jahre` : undefined,
+    disabled: r === p.role!.r ? 'sein jetziger Kaderstatus' : r === 'prospect' && p.age > PROSPECT_MAX_AGE ? `nur bis ${PROSPECT_MAX_AGE} Jahre` : undefined,
   }));
 }
 
@@ -116,7 +116,7 @@ export function holdRoleChange(g: Game, pid: string, to: RoleKey, reason: RoleRe
   const club = g.clubs[g.managedClubId];
   const fail = (text: string): TalkOutcome => ({ ok: false, text, success: false, needed: false, before: 0, after: 0, quote: '', gesture: '', effects: [] });
   if (!p || !club || p.clubId !== club.id || !p.role) return fail('Der Spieler ist nicht mehr im Kader.');
-  if (to === p.role.r) return fail('Das ist bereits seine Rolle.');
+  if (to === p.role.r) return fail('Das ist bereits sein Kaderstatus.');
   if (to === 'prospect' && p.age > PROSPECT_MAX_AGE) return fail(`Perspektivspieler nur bis ${PROSPECT_MAX_AGE} Jahre.`);
   const st = talkState(g, pid);
   if (st.nextOn) return fail(`Ihr habt gerade erst gesprochen – wieder ab ${st.nextOn.split('-').reverse().join('.')}.`);
@@ -135,11 +135,11 @@ export function holdRoleChange(g: Game, pid: string, to: RoleKey, reason: RoleRe
   // Neue Rolle: größer = Zusage (am Saisonende geprüft), kleiner = festgelegt (keine Zusage, bleibt bis zur nächsten Änderung).
   setRole(g, p, to, dir === 'up' ? 'talk' : 'set', today);
   r.tk = today;
-  effects.push(`${dir === 'up' ? 'Zusage' : 'Neue Rolle'}: ${roleLabel(to)} (${pct(roleNeed(to, roleYear(g), p.naturalPosition === 'TW'))} der Minuten)`);
+  effects.push(`${dir === 'up' ? 'Zusage' : 'Neuer Kaderstatus'}: ${roleLabel(to)} (${pct(roleNeed(to, roleYear(g), p.naturalPosition === 'TW'))} der Minuten)`);
   const satB = r.sat;
   r.sat = Math.round(clamp(r.sat + x.sat, 0, 100));
-  if (r.sat !== satB) effects.push(`Zufriedenheit mit der Rolle ${r.sat > satB ? '+' : ''}${r.sat - satB}`);
-  addBoostJolt(g, dr, pid, x.morale, `${dir === 'up' ? 'Größere' : 'Kleinere'} Rolle: ${roleLabel(to)}`, today, 30);
+  if (r.sat !== satB) effects.push(`Zufriedenheit mit dem Kaderstatus ${r.sat > satB ? '+' : ''}${r.sat - satB}`);
+  addBoostJolt(g, dr, pid, x.morale, `${dir === 'up' ? 'Höherer' : 'Niedrigerer'} Kaderstatus: ${roleLabel(to)}`, today, 30);
   if (x.contract) { p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) + x.contract, 0, 100); effects.push(`Vertragszufriedenheit ${x.contract > 0 ? '+' : ''}${x.contract}`); }
   if (x.trust) { g.promiseTrust = clamp((g.promiseTrust ?? 70) + x.trust, 0, 100); effects.push(`Glaubwürdigkeit ${x.trust}`); }
   if (x.caught) effects.push('Begründung durchschaut');
@@ -149,7 +149,7 @@ export function holdRoleChange(g: Game, pid: string, to: RoleKey, reason: RoleRe
     pushMessage(g.messages, makeMessage({
       date: today, category: 'contract', from: p.fullName, relatedId: p.id,
       subject: `${p.lastName} will nach der Rückstufung weg`,
-      shortText: `Neue Rolle ${roleLabel(to)} statt ${roleLabel(from)} – er denkt über einen Wechsel nach.`,
+      shortText: `Neuer Kaderstatus ${roleLabel(to)} statt ${roleLabel(from)} – er denkt über einen Wechsel nach.`,
       bodyText: `${p.fullName}: „${x.quote}“\n\nDeine Begründung (${reasonDef(reason).label}) hat ihn nicht überzeugt. Seine Vertragszufriedenheit sinkt, Angebote anderer Vereine hört er sich an. Mehr Einsätze oder ein weiteres Gespräch können ihn umstimmen.`,
     }));
   }
@@ -160,7 +160,7 @@ export function holdRoleChange(g: Game, pid: string, to: RoleKey, reason: RoleRe
     for (const o of hurt) { o.role!.sat = Math.round(clamp(o.role!.sat - 4, 0, 100)); addBoostJolt(g, dr, o.id, -2, `${p.lastName} wird ihm vorgezogen`, today, 20); }
     if (hurt.length) effects.push(`Unmut bei ${hurt.map((o) => o.lastName).join(', ')}`);
   }
-  logRoom(dr, today, `Rolle ${roleLabel(from)} → ${roleLabel(to)} – ${p.lastName}: ${x.text}`);
+  logRoom(dr, today, `Kaderstatus ${roleLabel(from)} → ${roleLabel(to)} – ${p.lastName}: ${x.text}`);
   return {
     ok: true, text: `${judge.fact} ${x.text}`, success: x.success, needed: dir === 'up' ? r.sat < 70 : true, before, after: p.moraleScore ?? before,
     quote: x.quote, gesture: x.success ? 'Er nickt.' : x.caught ? 'Er schüttelt den Kopf.' : 'Er verschränkt die Arme.', effects,

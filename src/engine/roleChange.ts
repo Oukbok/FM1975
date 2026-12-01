@@ -189,9 +189,9 @@ export function roleChangeChance(x: Omit<RoleChangeIn, 'h'>): { chance: number; 
     if (x.reason === 'alter' && x.age >= 31) { c += 0.08; }
     if (x.reason === 'alter' && x.age < 29) why.push('fühlt sich zu jung für dieses Argument');
     if (x.reason === 'entwicklung' && x.age <= 21) c += 0.06;
-    if (x.promise) { c -= x.promise === 'neg' ? 0.18 : 0.1; why.push(x.promise === 'neg' ? 'die Rolle steht in seinem Vertrag' : 'du hattest ihm die Rolle zugesagt'); }
+    if (x.promise) { c -= x.promise === 'neg' ? 0.18 : 0.1; why.push(x.promise === 'neg' ? 'der Kaderstatus steht in seinem Vertrag' : 'du hattest ihm den Kaderstatus zugesagt'); }
   }
-  if (x.sinceChange != null && x.sinceChange < 45) { c -= 0.15; why.push('schon wieder eine neue Rolle'); }
+  if (x.sinceChange != null && x.sinceChange < 45) { c -= 0.15; why.push('schon wieder ein neuer Kaderstatus'); }
   c += (x.trust - 60) / 500;
   return { chance: clamp(c, 0.05, 0.95), why };
 }
@@ -236,7 +236,7 @@ export function roleChangeReaction(x: RoleChangeIn): RoleChangeOut {
         : wantsOut ? pick(['Dann muss ich mir wohl einen neuen Verein suchen.', 'So nicht. Mein Berater wird sich melden.'], x.h)
           : pick(['Das ist nicht fair.', 'Damit bin ich nicht einverstanden.', 'Ich hätte mehr erwartet.'], x.h);
   const text = dir === 'up'
-    ? (success ? `Er nimmt die neue Rolle (${roleLabel(x.to)}) begeistert an.` : caught ? 'Die Begründung nimmt er dir nicht ab – er bleibt skeptisch, ob die Rolle ernst gemeint ist.' : 'Er freut sich, glaubt dir aber nur halb.')
-    : success ? `Er nimmt die neue Rolle (${roleLabel(x.to)}) hin.` : caught ? 'Er durchschaut die Begründung und ist verärgert.' : 'Er ist mit der neuen Rolle nicht einverstanden.';
+    ? (success ? `Er nimmt den neuen Kaderstatus (${roleLabel(x.to)}) begeistert an.` : caught ? 'Die Begründung nimmt er dir nicht ab – er bleibt skeptisch, ob der Kaderstatus ernst gemeint ist.' : 'Er freut sich, glaubt dir aber nur halb.')
+    : success ? `Er nimmt den neuen Kaderstatus (${roleLabel(x.to)}) hin.` : caught ? 'Er durchschaut die Begründung und ist verärgert.' : 'Er ist mit dem neuen Kaderstatus nicht einverstanden.';
   return { dir, success, chance, caught, sat: Math.round(sat), morale, contract, trust, wantsOut, why, quote, text };
 }

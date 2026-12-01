@@ -22,7 +22,7 @@ export function RoleChangePicker({ g, pid, choice, onChoice, onBack, disabled, l
     const opts = roleChangeOptions(g, pid);
     return (
       <div className="ptk-topics">
-        <div className="ptk-topics-h"><span>Neue Rolle</span><span>Erwartete Minuten</span></div>
+        <div className="ptk-topics-h"><span>Neuer Kaderstatus</span><span>Erwartete Minuten</span></div>
         {opts.map((o) => (
           <button key={o.r} className="ptk-topic" disabled={disabled || !!o.disabled} onClick={() => onChoice({ to: o.r })} title={o.disabled ?? ROLE_DEF[o.r].desc}>
             <span className="ptk-say">{o.label}{o.current ? ' – jetzt' : ''}{o.base && !o.current ? ' – Lage im Kader' : ''}</span>
@@ -46,7 +46,7 @@ export function RoleChangePicker({ g, pid, choice, onChoice, onBack, disabled, l
           <span className="ptk-hint">{o.key === 'vertrauen' ? '' : `${o.judge.word} · `}{chanceWord(o.chance, dir)}</span>
         </button>
       ))}
-      <button className="ptk-topic ptk-back" onClick={() => onChoice({})}><span className="ptk-say">Andere Rolle wählen</span><span className="ptk-hint dim" /></button>
+      <button className="ptk-topic ptk-back" onClick={() => onChoice({})}><span className="ptk-say">Anderen Kaderstatus wählen</span><span className="ptk-hint dim" /></button>
       {Array.from({ length: Math.max(0, lines - opts.length - 1) }, (_, i) => <div key={i} className="ptk-ruled" />)}
     </div>
   );
@@ -56,7 +56,7 @@ export function RoleChangePicker({ g, pid, choice, onChoice, onBack, disabled, l
 export function roleChoiceNote(g: Game, pid: string, choice: RoleChoice): string {
   const p = g.players[pid];
   if (!p?.role) return '';
-  if (!choice.to) return `Jetzt ${ROLE_DEF[p.role.r].label}. Eine größere Rolle ist eine Zusage (wird am Saisonende geprüft), eine kleinere legst du fest – wie er sie aufnimmt, hängt von Charakter, Glaubwürdigkeit und deiner Begründung ab.`;
+  if (!choice.to) return `Jetzt ${ROLE_DEF[p.role.r].label}. Ein höherer Kaderstatus ist eine Zusage (wird am Saisonende geprüft), einen niedrigeren legst du fest – wie er sie aufnimmt, hängt von Charakter, Glaubwürdigkeit und deiner Begründung ab.`;
   const o = roleReasonOptions(g, pid, choice.to).find((x) => x.key === choice.reason);
   if (!o) return `${ROLE_DEF[choice.to].desc} Wähle die Begründung – er prüft, ob sie stimmt.`;
   return `„${o.say}“ ${o.judge.fact}`;

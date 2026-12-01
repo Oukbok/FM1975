@@ -36,12 +36,12 @@ export function roleTopics(g: Game, pid: string): RoleTopic[] {
   const base = baseRoleOf(g, p);
   const out: RoleTopic[] = [];
   const unhappy = r.sat < 55;
-  out.push({ kind: 'rolle_neu', say: 'Lass uns über deine Rolle reden.', info: `Rolle verändern: neue Rolle wählen (jetzt ${roleLabel(r.r)}, Lage im Kader ${roleLabel(base)}), dann die Begründung. Er prüft, ob sie stimmt – Noten, Konkurrenz, Alter, Neuzugänge.`,
-    hint: unhappy ? 'er wartet darauf' : 'Rolle verändern', needed: unhappy || (!!t && t.ratio >= 1.4) });
+  out.push({ kind: 'rolle_neu', say: 'Lass uns über deinen Platz im Kader reden.', info: `Kaderstatus ändern: neuen Status wählen (jetzt ${roleLabel(r.r)}, Lage im Kader ${roleLabel(base)}), dann die Begründung. Er prüft, ob sie stimmt – Noten, Konkurrenz, Alter, Neuzugänge.`,
+    hint: unhappy ? 'er wartet darauf' : 'Kaderstatus ändern', needed: unhappy || (!!t && t.ratio >= 1.4) });
   if (unhappy) {
     const comp = roleIdx(base) < roleIdx(r.r);
     out.push({ kind: 'rolle_klar', say: comp ? 'Auf deiner Position sind gerade andere vorn – deine Chance kommt.' : 'Ich weiß, du spielst zu wenig. Bleib dran, du bekommst deine Einsätze.',
-      info: 'Lage offen ansprechen: Loyale und Professionelle nehmen es an – besonders, wenn wirklich Bessere auf seiner Position sind. Die Rolle bleibt.', hint: comp ? 'gute Aussichten' : 'unsicher', needed: true });
+      info: 'Lage offen ansprechen: Loyale und Professionelle nehmen es an – besonders, wenn wirklich Bessere auf seiner Position sind. Der Kaderstatus bleibt.', hint: comp ? 'gute Aussichten' : 'unsicher', needed: true });
   }
   return out;
 }
@@ -54,7 +54,7 @@ export function holdRoleTalk(g: Game, pid: string, kind: RoleTalkKind): TalkOutc
   const club = g.clubs[g.managedClubId];
   const fail = (text: string): TalkOutcome => ({ ok: false, text, success: false, needed: false, before: 0, after: 0, quote: '', gesture: '', effects: [] });
   if (!p || !club || p.clubId !== club.id || !p.role) return fail('Der Spieler ist nicht mehr im Kader.');
-  if (kind !== 'rolle_klar') return fail('Eine neue Rolle wählst du über „Rolle verändern“.');
+  if (kind !== 'rolle_klar') return fail('Einen neuen Kaderstatus wählst du über „Kaderstatus ändern“.');
   const st = talkState(g, pid);
   if (st.nextOn) return fail(`Ihr habt gerade erst gesprochen – wieder ab ${st.nextOn.split('-').reverse().join('.')}.`);
   const wk = talkWeek(g);
@@ -71,19 +71,19 @@ export function holdRoleTalk(g: Game, pid: string, kind: RoleTalkKind): TalkOutc
   const base = baseRoleOf(g, p, club);
   const h = hash01(`${pid}|${today}|${kind}`);
   const effects: string[] = [];
-  const satUp = (d: number) => { const b = r.sat; r.sat = Math.round(clamp(r.sat + d, 0, 100)); const x = r.sat - b; if (x) effects.push(`Zufriedenheit mit der Rolle ${x > 0 ? '+' : ''}${x}`); };
+  const satUp = (d: number) => { const b = r.sat; r.sat = Math.round(clamp(r.sat + d, 0, 100)); const x = r.sat - b; if (x) effects.push(`Zufriedenheit mit dem Kaderstatus ${x > 0 ? '+' : ''}${x}`); };
   let success = true, needed = r.sat < 55, quote: string, text: string;
   {
     const comp = roleIdx(base) < roleIdx(r.r);
     const chance = clamp(0.3 + pe.loyalitaet / 250 + (prof - 50) / 250 + (comp ? 0.2 : -0.1) + (trust - 60) / 400 - (pe.ehrgeiz - 50) / 300, 0.1, 0.9);
     success = h < chance;
     satUp(success ? 10 : -3);
-    addBoostJolt(g, dr, pid, (success ? 4 : -3) * st.wear, 'Gespräch über die Rolle', today, 30);
+    addBoostJolt(g, dr, pid, (success ? 4 : -3) * st.wear, 'Gespräch über den Kaderstatus', today, 30);
     quote = success ? pick(['Ich verstehe. Ich bleibe dran.', 'Okay. Dann zeige ich es im Training.', 'Gut, dass wir darüber reden.'], h)
       : pick(['Das sind doch Ausreden.', 'Ich will spielen, nicht warten.'], h);
     text = success ? `${p.lastName} nimmt deine Erklärung an.` : `${p.lastName} ist nicht überzeugt.`;
   }
-  logRoom(dr, today, `Gespräch über die Rolle – ${p.lastName}: ${text}`);
+  logRoom(dr, today, `Gespräch über den Kaderstatus – ${p.lastName}: ${text}`);
   const s = roleShare(r.c);
   if (s.avail >= 4) effects.push(`Bisher ${Math.round(s.minShare * 100)} % der möglichen Minuten`);
   return { ok: true, text, success, needed, before, after: p.moraleScore ?? before, quote, gesture: success ? 'Er nickt.' : 'Er verschränkt die Arme.', effects };

@@ -15,7 +15,7 @@ import { ovSpan, personaKnown, suitSpan } from '../../game/knowledge';
 import { EstValue } from '../EstValue';
 import { POSITION_NAMES_DE } from '../../engine/positions';
 import { InfoTip } from '../../ui/InfoTip';
-import { PLAYER_TYPE } from './shared';
+import { playerTypeLabel } from './shared';
 import { nationName } from './profileData';
 import { worldClubInfo } from '../../game/worldPool';
 
@@ -76,7 +76,7 @@ export default function ProfileHead({ p, club, tag, best, sel, onSelect }: {
             </tbody>
           </table>
           <div className="pp2-fl"><span>Fuß</span><b>{foot.strong}{foot.weak && <em> · {foot.weak}</em>}</b></div>
-          <div className="pp2-fl"><span>Spielertyp</span><b>{PLAYER_TYPE[p.naturalPosition] ?? '—'}</b></div>
+          <div className="pp2-fl"><span>Spielertyp</span><b>{playerTypeLabel(p, g ? Number(g.calendar.currentDate.slice(0, 4)) : undefined, known)}</b></div>
           <div className="pp2-fl"><span>Charakter<InfoTip k="persoenlichkeit" /></span><b className={known ? '' : 'dim'}>{character}</b></div>
           {p.teamBoost && (
             <div className="pp2-fl"><span>Teambonus<InfoTip k="teambonus" /></span>

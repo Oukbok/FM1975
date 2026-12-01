@@ -177,7 +177,7 @@ export function LoanTalk({ g, talkId, onClose, onChange }: { g: Game; talkId: st
       ok: true, stamp: t.phase === 'done' ? 'Leihe perfekt' : 'Einig', date: dateTxt, title: `${p.fullName} kommt auf Leihbasis`, parties: [g.manager?.name ?? 'Manager', lender.name],
       text: t.phase === 'done' ? `${p.fullName} spielt ab sofort für dich. ${t.playerNote ?? ''}` : `${lender.name} und ${p.lastName} sind einverstanden. Die Leihe beginnt mit dem nächsten Transferfenster.`,
       terms: termsLines(t.terms, fmtPrice, utcDate, fmtWage(p.contract.weeklyWage * t.terms.share)),
-      recap: [{ k: 'Runden', v: String(t.round) }, { k: 'Rolle bei dir', v: ROLE_DE[role] }, { k: 'Vertrag beim Stammverein bis', v: utcDate(p.contract.expiryDate) }],
+      recap: [{ k: 'Runden', v: String(t.round) }, { k: 'Kaderstatus bei dir', v: ROLE_DE[role] }, { k: 'Vertrag beim Stammverein bis', v: utcDate(p.contract.expiryDate) }],
       next: ['Einsätze, Minuten und Entwicklung siehst du unter Transfermarkt › Leihen.', t.terms.optionFee ? 'Am Saisonende entscheidest du über die Kaufoption.' : t.terms.obligation ? 'Ist die Bedingung erfüllt, wechselt er am Saisonende fest zu dir.' : 'Am Leihende kehrt er zu seinem Verein zurück.'],
     };
   } else if (failed) {
@@ -236,8 +236,8 @@ export function LoanTalk({ g, talkId, onClose, onChange }: { g: Game; talkId: st
             <div><b><EstMoney s={wageSpan(g, p)} kind="wage" unit={false} /></b><span>Gehalt</span></div>
             <div><b><EstMoney s={valueSpan(g, p)} kind="price" /></b><span>Marktwert</span></div>
           </div>
-          <Row k="Rolle beim Stammverein">{lrole}</Row>
-          <Row k="Rolle bei dir">{ROLE_DE[role]}</Row>
+          <Row k="Kaderstatus beim Stammverein">{lrole}</Row>
+          <Row k="Kaderstatus bei dir">{ROLE_DE[role]}</Row>
           <Row k="Vertrag bis">{utcDate(p.contract.expiryDate)}</Row>
         </NegCard>
       </aside>

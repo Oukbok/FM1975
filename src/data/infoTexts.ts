@@ -594,7 +594,7 @@ export const INFO_TEXTS = {
   },
   teambonus: {
     title: 'Teambonus (Führungsspieler)',
-    text: 'Sehr seltene Spieler mit überragender Führungsstärke und Erfahrung reißen die Mannschaft mit: Bronze +0,5 %, Silber +1 %, Gold +2 % auf Angriff, Spielkontrolle und Abwehr, solange sie spielen – zusammen höchstens +3 %. Erkennbar am Wappenschild hinter dem Namen (1/2/3 Winkel). Verliehen wird das nur in der Auf- und Abwertungsrunde; maßgeblich ist die höchste jemals erreichte Stärke: Wer 10 % davon verloren hat, kann den Bonus wieder verlieren, ab 15 % sehr wahrscheinlich.',
+    text: 'Sehr seltene Spieler mit überragender Führungsstärke und Erfahrung reißen ihren Mannschaftsteil mit: Bronze +0,5 %, Silber +1 %, Gold +2 % auf den Teil, in dem sie spielen (Abwehr, Mittelfeld oder Angriff), solange sie auf dem Platz stehen – je Teil höchstens +3 %. Erkennbar am Wappenschild hinter dem Namen (1/2/3 Winkel). Verliehen wird das nur in der Auf- und Abwertungsrunde; maßgeblich ist die höchste jemals erreichte Stärke: Wer 10 % davon verloren hat, kann den Bonus wieder verlieren, ab 15 % sehr wahrscheinlich.',
     wiki: 'team-boost',
   },
   weltpokal: {
@@ -1327,7 +1327,7 @@ export const INFO_TEXTS = {
   },
   promises_reaction: {
     title: 'Reaktion der Spieler',
-    text: 'Gezeigt sind die einflussreichsten Spieler. Wie sie reagieren, hängt von ihrer Persönlichkeit, Rolle und deiner Glaubwürdigkeit ab: Ehrgeizige mögen große Ziele, glauben unrealistische aber nicht; Stammspieler mögen keine Rotation. Die Reaktion wirkt sofort auf ihre Moral.',
+    text: 'Gezeigt sind die einflussreichsten Spieler. Wie sie reagieren, hängt von ihrer Persönlichkeit, ihrem Kaderstatus und deiner Glaubwürdigkeit ab: Ehrgeizige mögen große Ziele, glauben unrealistische aber nicht; Stammspieler mögen keine Rotation. Die Reaktion wirkt sofort auf ihre Moral.',
     wiki: 'season-promises',
   },
   promise_trust: {
@@ -1505,22 +1505,22 @@ export const INFO_TEXTS = {
   },
   v2_zusagen: {
     title: 'Weitere Zusagen',
-    text: 'Zusagen wie Kapitänsbinde, Wunschposition oder Verstärkungen werden am Saisonende geprüft (ab März: in der nächsten Saison). Die Spielzeit regelt die Rolle im Kader. Gebrochene Zusagen kosten Glaubwürdigkeit und Kabinenfrieden.',
+    text: 'Zusagen wie Kapitänsbinde, Wunschposition oder Verstärkungen werden am Saisonende geprüft (ab März: in der nächsten Saison). Die Spielzeit regelt der Kaderstatus. Gebrochene Zusagen kosten Glaubwürdigkeit und Kabinenfrieden.',
     wiki: 'squad-contracts2',
   },
   rolleVerhandlung: {
-    title: 'Rolle im Kader',
-    text: 'Starspieler, Stammspieler, Rotations-, Einwechsel-, Perspektiv- oder Ersatzspieler: Er fordert die Rolle, die seine Lage im Kader, seine Leistung und sein Charakter hergeben. Sind auf seiner Position Bessere da, akzeptiert er weniger Spielzeit. Eine größere Rolle spart Gehalt, eine kleinere kostet Aufschlag – unter seiner Untergrenze viel. Die vereinbarte Rolle ist eine Zusage und wird über die Saison an den Einsatzminuten gemessen.',
+    title: 'Kaderstatus',
+    text: 'Starspieler, Stammspieler, Rotations-, Einwechsel-, Perspektiv- oder Ersatzspieler: Er fordert den Kaderstatus, den seine Lage im Kader, seine Leistung und sein Charakter hergeben. Sind auf seiner Position Bessere da, akzeptiert er weniger Spielzeit. Ein höherer Kaderstatus spart Gehalt, ein niedrigerer kostet Aufschlag – unter seiner Untergrenze viel. Der vereinbarte Kaderstatus ist eine Zusage und wird über die Saison an den Einsatzminuten gemessen.',
     wiki: 'squad-roles',
   },
   rollen: {
-    title: 'Rollen und Zufriedenheit',
-    text: 'Jeder Spieler hat eine Rolle mit messbarer Erwartung: Anteil der möglichen Einsatzminuten (Starspieler 80 %, Stammspieler 62 %, Rotation 40 %, Joker 20 %, Talent 10 %, Ersatz 3 %; Bankrollen bis 1994/95 weniger, weil nur zweimal gewechselt wurde; Ersatzspieler meist außerhalb des Spieltagskaders erwarten wenig). Verletzt oder gesperrt verpasste Spiele zählen nicht, 85 % der Erwartung reichen (Ersatztorwart: keine Erwartung). Unzufrieden machen außerdem eine Rolle unter seiner Lage im Kader (wenn er die Spielzeit der größeren Rolle nicht bekommt) und ein Gehalt klar unter dem, was der Kader für seine Stärke zahlt. Ohne Absprache teilt der Trainer die Rolle nach seinem Plan zu (Startelf, erste Einwechselspieler, übrige). Die Zufriedenheit mit der Rolle wirkt auf Moral, Vertragszufriedenheit, Wechselwunsch und Verlängerung.',
+    title: 'Kaderstatus und Zufriedenheit',
+    text: 'Jeder Spieler hat einen Kaderstatus mit messbarer Erwartung: Anteil der möglichen Einsatzminuten (Starspieler 80 %, Stammspieler 62 %, Rotation 40 %, Joker 20 %, Talent 10 %, Ersatz 3 %; Bankrollen bis 1994/95 weniger, weil nur zweimal gewechselt wurde; Ersatzspieler meist außerhalb des Spieltagskaders erwarten wenig). Verletzt oder gesperrt verpasste Spiele zählen nicht, 85 % der Erwartung reichen (Ersatztorwart: keine Erwartung). Unzufrieden machen außerdem ein Kaderstatus unter seiner Lage im Kader (wenn er die Spielzeit des höheren Status nicht bekommt) und ein Gehalt klar unter dem, was der Kader für seine Stärke zahlt. Ohne Absprache teilt der Trainer den Kaderstatus nach seinem Plan zu (Startelf, erste Einwechselspieler, übrige). Die Zufriedenheit mit dem Kaderstatus wirkt auf Moral, Vertragszufriedenheit, Wechselwunsch und Verlängerung.',
     wiki: 'squad-roles',
   },
   rollenZusage: {
-    title: 'Rolle als Zusage',
-    text: 'In der Verhandlung oder im Gespräch vereinbarte größere Rollen sind Zusagen: Am Saisonende (29.6.) zählt, ob er die Spielzeit bekam. Erfüllt: Glaubwürdigkeit +2, Moral +. Verfehlt: Glaubwürdigkeit −8, Zufriedenheit und Moral sinken stark, Ehrgeizige wollen weg. Vom Trainer zugeteilte und im Gespräch festgelegte kleinere Rollen sind keine Zusage. Ändern kannst du die Rolle im Spielergespräch („Rolle verändern“: Rolle, dann Begründung).',
+    title: 'Kaderstatus als Zusage',
+    text: 'Ein in der Verhandlung oder im Gespräch vereinbarter höherer Kaderstatus ist eine Zusage: Am Saisonende (29.6.) zählt, ob er die Spielzeit bekam. Erfüllt: Glaubwürdigkeit +2, Moral +. Verfehlt: Glaubwürdigkeit −8, Zufriedenheit und Moral sinken stark, Ehrgeizige wollen weg. Ein vom Trainer zugeteilter oder im Gespräch festgelegter niedrigerer Status ist keine Zusage. Ändern kannst du den Kaderstatus im Spielergespräch („Kaderstatus ändern“: Status, dann Begründung).',
     wiki: 'squad-roles',
   },
   jugendFolgevertrag: {

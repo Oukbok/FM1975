@@ -225,9 +225,9 @@ export function refresh(t: TeamState, minute: number): void {
     if (hs) { t.mods = { ...t.mods, att: t.mods.att * (1 + hs), ctrl: t.mods.ctrl * (1 + hs), def: t.mods.def * (1 + hs) }; }
   }
   // Teamstimmung der Kabine: wirkt seit 11/2026 direkt auf die Spielerstärke (MatchSim.makeTeam, match/teamMood.ts).
-  // Teambonus der Führungsspieler auf dem Platz (engine/teamBoost.ts, höchstens +3 %).
-  const tb = teamBoostOf(onPitch(t).map((m) => m.p));
-  if (tb) t.mods = { ...t.mods, att: t.mods.att * (1 + tb), ctrl: t.mods.ctrl * (1 + tb), def: t.mods.def * (1 + tb) };
+  // Teambonus der Führungsspieler auf dem Platz – nur ihr eigener Mannschaftsteil (engine/teamBoost.ts).
+  const tb = teamBoostOf(onPitch(t).map((m) => ({ p: m.p, group: m.group })));
+  if (tb.att || tb.ctrl || tb.def) t.mods = { ...t.mods, att: t.mods.att * (1 + tb.att), ctrl: t.mods.ctrl * (1 + tb.ctrl), def: t.mods.def * (1 + tb.def) };
   const pitch = onPitch(t);
   t.plan = tacticPlan(tac, t.year, t.mods, coh, sweep, teamFit(pitch.map((m) => ({ p: m.p, pos: m.pos }))));
   setInstr(t, t.own ? bySlot : null); // Einzelanweisungen (nach den Rollen, vor den Mannschaftsteilen)

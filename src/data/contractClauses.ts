@@ -41,7 +41,7 @@ export const CLAUSES: ClauseDef[] = [
   { key: 'wage', label: 'Grundgehalt', from: 1975, short: 'Festes Gehalt, unabhängig von Einsätzen.', source: 'Gehaltsobergrenze des Lizenzspielerstatuts 1972 aufgehoben.', info: 'v2_gehalt' },
   { key: 'years', label: 'Laufzeit', from: 1975, short: 'Ab der nächsten Saison, ein bis fünf Jahre.', source: 'Übliche Laufzeiten 1–5 Jahre.', info: 'v2_laufzeit' },
   { key: 'kind', label: 'Vertragsart', from: 1975, short: 'Jugendvertrag (Ausbildung, eigene Jugendmannschaft) oder Profivertrag (Profikader).', source: 'Förder- und Jugendverträge bis zum Ende der A-Jugend; Profivertrag ab 16 möglich (vereinfacht).', info: 'jugendvertrag' },
-  { key: 'role', label: 'Rolle im Kader', from: 1975, short: 'Starspieler bis Ersatzspieler – wird über die Saison an der Spielzeit gemessen.', source: 'Mündliche Zusage über die Rolle, gemessen an den Einsatzminuten (vereinfacht).', info: 'rolleVerhandlung' },
+  { key: 'role', label: 'Kaderstatus', from: 1975, short: 'Starspieler bis Ersatzspieler – wird über die Saison an der Spielzeit gemessen.', source: 'Mündliche Zusage über den Kaderstatus, gemessen an den Einsatzminuten (vereinfacht).', info: 'rolleVerhandlung' },
   { key: 'signing', label: 'Handgeld', from: 1975, short: 'Einmalzahlung bei Unterschrift.', source: 'Handgeld seit den 1960ern üblich, Obergrenze bis 1972.', info: 'v2_handgeld' },
   { key: 'appearance', label: 'Einsatzprämie', from: 1975, short: 'Je Pflichtspiel-Einsatz.', source: 'Auflauf- und Einsatzprämien seit Gründung der 1. Liga.', info: 'v2_praemien' },
   { key: 'goal', label: 'Torprämie', from: 1975, short: 'Je eigenem Pflichtspieltor.', source: 'Individuelle Torprämien seit den 1970ern belegt.', info: 'v2_praemien' },

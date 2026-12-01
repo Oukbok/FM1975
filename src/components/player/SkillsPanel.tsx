@@ -1,7 +1,7 @@
 // Block „Fähigkeiten“ links unten im Spielerprofil (Vorbild EA Fussball Manager): alle Attribute
 // in zwei Spalten nach Gruppen, Wert rechts (monochrom). Für die gewählte Position wichtige
 // Attribute farbig, Name und Wert (dunkelgrün = Schlüsselattribut, hellgrün = wichtig; Engine-Gewichte
-// `weightsFor`). Trendpfeil = Veränderung seit der vorletzten Bewertung, Hütchen = Schwerpunkt
+// `weightsFor`); Werte ohne Einfluss auf die Position grau (Wunsch Pascal). Trendpfeil = Veränderung seit der vorletzten Bewertung, Hütchen = Schwerpunkt
 // des laufenden Wochentrainings (eigener Kader). Schalter: nur wichtige Attribute bzw.
 // Trainingsfortschritt seit der ältesten Momentaufnahme.
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -70,6 +70,7 @@ export default function SkillsPanel({ p, pos, onPos }: { p: Player; pos: Positio
         <div className="pp-legend">
           <span className="pp2-lg-core">sehr wichtig für {pos}</span>
           <span className="pp2-lg-use">wichtig</span>
+          <span className="pp2-lg-none">grau: ohne Einfluss auf {pos}</span>
           {est ? <span>Werte geschätzt (Kenntnis deines Stabs)</span> : <span><Icon name="trendUp" size={12} className="pp2-trend up" />seit letzter Bewertung</span>}
         </div>
         {hasProgress && (
@@ -87,7 +88,7 @@ function SkillRow({ k, v, tier, trend, prog }: {
   k: AttrKey; v: Span; tier?: 'core' | 'use'; trend?: number; prog?: number;
 }) {
   return (
-    <div className={`pp2-srow${tier ? ' pp-tier-' + tier : ''}`}>
+    <div className={`pp2-srow pp-tier-${tier ?? 'none'}`}>
       <span className="pp-attr-lbl">{ATTR_DE[k]}<AttrTip k={k} /></span>
       <span className="pp2-smark">
         {prog === undefined && trend !== undefined && trend !== 0 && (
@@ -95,7 +96,7 @@ function SkillRow({ k, v, tier, trend, prog }: {
         )}
         {prog !== undefined && <b className={`pp2-prog ${prog > 0 ? 'up' : prog < 0 ? 'down' : ''}`}>{prog > 0 ? `+${prog}` : prog < 0 ? `−${-prog}` : '±0'}</b>}
       </span>
-      <EstValue s={v} className="pp2-sval" color={!tier} />
+      <EstValue s={v} className="pp2-sval" color={false} />
     </div>
   );
 }

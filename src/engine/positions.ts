@@ -225,10 +225,12 @@ export function weightsFor(pos: Position): PositionWeights {
  * Positionsstärke eines Spielers (1–99):
  *  1. gewichteter Mittelwert der für die Position wichtigen Attribute (epochenabhängig),
  *  2. Abzug für eine deutliche Schwachstelle in einem Kernwert (Gewicht ≥ 2),
- *  3. × Vertrautheit mit der Position.
+ *  3. × Vertrautheit mit der Position (der Fuß zählt nur in der Match-Engine).
  */
 export function positionSuitability(player: Player, pos: Position): number {
-  const rating = rawSuitability(player, pos) * familiarity(player, pos) * footFactor(player, pos);
+  // Der Fuß zählt nicht mehr in die Positionsstärke (Wunsch Pascal 12/2026), nur noch in der
+  // Match-Engine bei Pässen, Flanken und Schüssen (match/skills.ts `footF`).
+  const rating = rawSuitability(player, pos) * familiarity(player, pos);
   return Math.max(1, Math.min(99, Math.round(rating)));
 }
 
@@ -350,20 +352,6 @@ export function footForSide(pos: Position, foot: Player['preferredFoot'], id: st
   if (s === 'L' && foot === 'right') return u < 0.7 ? 'left' : u < 0.8 ? 'both' : 'right';
   if (s === 'R' && foot === 'left') return u < 0.75 ? 'right' : u < 0.85 ? 'both' : 'left';
   return foot;
-}
-
-/**
- * Fuß-Faktor auf die Positionsstärke: Auf der Seite des schwachen Fußes verliert ein
- * Spieler etwas (Flanken, Ballmitnahme zur Linie). Beidfüßig = kein Abzug. Flügelstürmer
- * auf der „falschen“ Seite (inverse Flügel, die nach innen ziehen) werden ab den 2000ern normal.
- */
-export function footFactor(player: Player, pos: Position): number {
-  const s = SIDE[pos];
-  const f = player.preferredFoot;
-  if (s === 'C' || !f || f === 'both') return 1;
-  if ((s === 'R' && f === 'right') || (s === 'L' && f === 'left')) return 1;
-  if (ROLE_OF[pos] === 'FL') return eraYear >= 2005 ? 1 : eraYear >= 1995 ? 0.98 : 0.96;
-  return 0.96;
 }
 
 /** Alte Kürzel (vor Positionen 2.0). */

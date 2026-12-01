@@ -331,7 +331,7 @@ function applyRenewal(g: Game, p: Player, t: ContractTerms, today: string): stri
     date: today, category: 'contract', from: 'Sportdirektor', relatedId: p.id,
     subject: `${p.fullName} verlängert bis ${p.contract.expiryDate.slice(0, 4)}`,
     shortText: `Neues Gehalt: ${fmtWage(p.contract.weeklyWage)}.`,
-    bodyText: `${p.fullName} hat seinen Vertrag verlängert. Laufzeit bis 30.06.${p.contract.expiryDate.slice(0, 4)}.\n\nVereinbart: ${sum}.${t.role ? `\n\nRolle: ${ROLE_DEF[t.role].label} – erwartet ${Math.round(roleNeed(t.role, year0(g)) * 100)} % der möglichen Einsatzminuten, gemessen über die Saison.` : ''}${t.promises.length ? `\n\nZusagen: ${t.promises.map((x) => PROMISES[x].label).join(', ')} – sie werden am Saisonende geprüft.` : ''}`,
+    bodyText: `${p.fullName} hat seinen Vertrag verlängert. Laufzeit bis 30.06.${p.contract.expiryDate.slice(0, 4)}.\n\nVereinbart: ${sum}.${t.role ? `\n\nKaderstatus: ${ROLE_DEF[t.role].label} – erwartet ${Math.round(roleNeed(t.role, year0(g)) * 100)} % der möglichen Einsatzminuten, gemessen über die Saison.` : ''}${t.promises.length ? `\n\nZusagen: ${t.promises.map((x) => PROMISES[x].label).join(', ')} – sie werden am Saisonende geprüft.` : ''}`,
   }));
   settleWageDemands(g, p, today);
   // Gesprächsstand als „einig“ behalten (Anzeige des Verlaufs), Versuche zurücksetzen.
@@ -360,7 +360,7 @@ function applyFollowUp(g: Game, p: Player, t: ContractTerms, today: string): str
     date: today, category: 'contract', from: 'Sportdirektor', relatedId: p.id,
     subject: `${p.fullName} unterschreibt seinen ersten Profivertrag`,
     shortText: `Ab 1. Juli im Profikader – ${fmtWage(wage)}, bis ${endYear}.`,
-    bodyText: `${p.fullName} hat einen Profivertrag ab dem 1. Juli unterschrieben (bis 30.06.${endYear}). Bis dahin spielt er weiter in der A-Jugend, danach kommt er in den Profikader.\n\nVereinbart: ${termsSummary(t)}.${t.role ? `\n\nRolle ab der neuen Saison: ${ROLE_DEF[t.role].label}.` : ''}`,
+    bodyText: `${p.fullName} hat einen Profivertrag ab dem 1. Juli unterschrieben (bis 30.06.${endYear}). Bis dahin spielt er weiter in der A-Jugend, danach kommt er in den Profikader.\n\nVereinbart: ${termsSummary(t)}.${t.role ? `\n\nKaderstatus ab der neuen Saison: ${ROLE_DEF[t.role].label}.` : ''}`,
   }));
   settleFollowUpMessages(g, p, today);
   p.contract.talks = st ? { season: `${seasonEndYear(today) - 1}`, attempts: 0, neg: { ...st, status: 'agreed' } } : undefined;

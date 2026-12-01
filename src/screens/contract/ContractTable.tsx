@@ -101,9 +101,9 @@ export function playerRows({ d, ctx, ask, offer, setOffer, year, known, promiseO
         const step = (dir: 1 | -1) => set('role', list[Math.max(0, Math.min(list.length - 1, i + dir))]);
         return (
           <span className={`vt-role${short('role', offer, ask) ? ' miss' : ''}`}>
-            <button type="button" className="vt-rstep" aria-label="Kleinere Rolle" disabled={disabled || i <= 0} onClick={() => step(-1)}>‹</button>
+            <button type="button" className="vt-rstep" aria-label="Niedrigerer Kaderstatus" disabled={disabled || i <= 0} onClick={() => step(-1)}>‹</button>
             <span className="vt-rname" title={`${ROLE_DEF[cur].desc} Erwartet: ${Math.round(roleNeed(cur, year) * 100)} % der möglichen Einsatzminuten.`}>{ROLE_DEF[cur].label}<em>{Math.round(roleNeed(cur, year) * 100)} %</em></span>
-            <button type="button" className="vt-rstep" aria-label="Größere Rolle" disabled={disabled || i >= list.length - 1} onClick={() => step(1)}>›</button>
+            <button type="button" className="vt-rstep" aria-label="Höherer Kaderstatus" disabled={disabled || i >= list.length - 1} onClick={() => step(1)}>›</button>
           </span>
         );
       }

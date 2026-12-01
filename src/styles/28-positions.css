@@ -5,6 +5,8 @@
 /* Wichtigkeit für die gewählte Position (Wunsch Pascal 12/2026): Name UND Wert eingefärbt statt Strich –
    dunkelgrün = sehr wichtig (Schlüsselattribut), hellgrün = wichtig. Werte ohne Rolle bleiben monochrom. */
 .pp-tier-core .pp-bar-lbl, .pp-tier-core .pp-attr-lbl, .pp-tier-core .pp-attr-val, .pp-tier-core .pp-bar-val, .pp-tier-core .pp2-sval { color: var(--attr-core) !important; font-weight: 700; }
+/* Ohne Einfluss auf die gewählte Position: ausgegraut (Wunsch Pascal 12/2026). */
+.pp2-srow.pp-tier-none .pp-attr-lbl, .pp2-srow.pp-tier-none .pp2-sval { color: var(--text-4) !important; font-weight: 500; }
 .pp-tier-use .pp-bar-lbl, .pp-tier-use .pp-attr-lbl, .pp-tier-use .pp-attr-val, .pp-tier-use .pp-bar-val, .pp-tier-use .pp2-sval { color: var(--attr-use) !important; font-weight: 600; }
 .pp-key-hint::before { background: var(--pos-key); }
 .pp-lg-core { background: var(--pos-key); }

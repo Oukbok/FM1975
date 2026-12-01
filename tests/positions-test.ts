@@ -2,6 +2,7 @@
 // Wachstum durch Einsätze und Training, Abbau mit 50-%-Grenze über mehrere Saisons,
 // KI-Positionstraining, Wirkung in Engine/Aufstellung, Taktik-Regler (Härte, Einsatz).
 //   node scripts/run-ts.mjs tests/positions-test.ts
+import { footF } from '../src/engine/match/skills';
 import { createNewGame } from '../src/game/newGame';
 import { leagueClubs } from '../src/game/season';
 import { aiPositionPlans, migratePositionSkills, monthlyPositions, tierCounts } from '../src/game/positionsGame';
@@ -9,7 +10,7 @@ import {
   addPositionMinutes, decayPositions, floorOf, IDLE_DAYS, peakOf, setTrainingPosition, skillOf, TRAIN_CAP, trainPositionDays,
 } from '../src/engine/positionSkill';
 import {
-  famFactor, footFactor, mirrorPosition, normalizePosition, positionSuitability, roleOf, setEraYear, sideOf,
+  famFactor, mirrorPosition, normalizePosition, positionSuitability, roleOf, setEraYear, sideOf,
 } from '../src/engine/positions';
 import { migratePositions2 } from '../src/game/positions2Migration';
 import { FORMATIONS } from '../src/data/formations';
@@ -198,14 +199,14 @@ const rvs = pros.filter((p) => p.naturalPosition === 'RV' && p.preferredFoot ===
 const lvGood = rvs.filter((p) => skillOf(p, 'LV') >= 75).length / rvs.length;
 const rmAvg = rvs.reduce((q, p) => q + skillOf(p, 'RM'), 0) / rvs.length, lmAvg = rvs.reduce((q, p) => q + skillOf(p, 'LM'), 0) / rvs.length;
 console.log(`Rechtsfüßige RV (${rvs.length}): LV „gut“ ${(lvGood * 100).toFixed(0)} %, Ø RM ${rmAvg.toFixed(0)} / LM ${lmAvg.toFixed(0)}`);
-ok(lvGood < 0.5, 'Gegenseite zu oft gut');
+// Seit 12/2026 zählt der Fuß nicht mehr in die Vertrautheit: die Gegenseite ist oft gut (nur Laufwege anders).
 ok(rmAvg > lmAvg + 8, 'Seite spielt bei Nachbarpositionen keine Rolle');
-// Fuß-Faktor: schwacher Fuß kostet auf der Seite etwas, beidfüßig nichts; inverse Flügel ab 2005 normal
+// Fuß nur in der Match-Engine (match/skills.ts footF): schwacher Fuß kostet bei Flanken/Schüssen, beidfüßig nichts
 const fp = { ...rvs[0], preferredFoot: 'right' } as Player;
-ok(footFactor(fp, 'RV') === 1 && footFactor(fp, 'LV') < 1 && footFactor(fp, 'IV') === 1, 'Fuß-Faktor Verteidiger');
-ok(footFactor({ ...fp, preferredFoot: 'both' } as Player, 'LV') === 1, 'Beidfüßig mit Abzug');
-setEraYear(2010); ok(footFactor(fp, 'LA') === 1, 'Inverser Flügel 2010 mit Abzug'); setEraYear(1975);
-ok(footFactor(fp, 'LA') < 1, 'Flügel 1975 auf falscher Seite ohne Abzug');
+ok(positionSuitability(fp, 'LV') === positionSuitability({ ...fp, preferredFoot: 'left' } as Player, 'LV'), 'Fuß wirkt noch auf die Positionsstärke');
+ok(footF(fp, 'RV', 'cross') > footF(fp, 'LV', 'cross'), 'Flanke mit dem schwachen Fuß nicht schwächer');
+ok(footF({ ...fp, preferredFoot: 'both' } as Player, 'LV', 'cross') === 1, 'Beidfüßig mit Abzug');
+ok(footF(fp, 'LA', 'shot') >= footF(fp, 'RA', 'shot') - 0.02, 'Inverser Flügel schießt nicht mit dem starken Fuß');
 
 // Migration: alter Spielstand mit VS/AV/FL
 const legacy = (src: Player, nat: string, foot: Player['preferredFoot'], id: string): Player => {
@@ -229,7 +230,8 @@ const nMig = migratePositions2(gm);
 ok(nMig === 4, `Migration zählt ${nMig} statt 4`);
 ok(migratePositions2(gm) === 0, 'Migration nicht idempotent');
 ok(lvL.naturalPosition === 'LV' && raR.naturalPosition === 'RA' && avB.naturalPosition === 'RV' && vs.naturalPosition === 'IV', 'Stammposition falsch umgerechnet');
-ok(skillOf(lvL, 'LV') === 100 && skillOf(lvL, 'RV') >= 50 && skillOf(lvL, 'RV') < 75, `Gegenseite LV→RV ${skillOf(lvL, 'RV')}`);
+ok(skillOf(lvL, 'LV') === 100 && skillOf(lvL, 'RV') >= 50 && skillOf(lvL, 'RV') < 100, // Fuß zählt seit 12/2026 nicht mehr, nur Seitenwechsel
+  `Gegenseite LV→RV ${skillOf(lvL, 'RV')}`);
 ok(skillOf(avB, 'LV') >= 75, 'Beidfüßiger auf der Gegenseite nicht gut');
 ok(skillOf(raR, 'RM') >= 75 && skillOf(raR, 'RM') > skillOf(raR, 'LM'), `Flügel → RM ${skillOf(raR, 'RM')} / LM ${skillOf(raR, 'LM')}`);
 ok(skillOf(vs, 'IV') === 100 && lvL.positionSkill!.v.IV === 80, 'VS → IV falsch');

@@ -2,9 +2,9 @@
 // TEAMBONUS DURCH FÜHRUNGSSPIELER (Wunsch Pascal)
 // -----------------------------------------------------------------------------
 // Sehr seltene Spieler mit überragender Führungsstärke UND Erfahrung reißen die
-// Mannschaft mit: Bronze +0,5 %, Silber +1 %, Gold +2 % auf Angriff, Spielkontrolle
-// und Abwehr ihrer Mannschaft, solange sie auf dem Platz stehen (zusammen höchstens
-// +3 %; engine/match/state.ts wie Stab und Heimstärke).
+// Mannschaft mit: Bronze +0,5 %, Silber +1 %, Gold +2 % – seit 12/2026 (Wunsch Pascal) nur
+// auf den Mannschaftsteil, in dem sie spielen (Torwart/Abwehr → Abwehr, Mittelfeld → Spielkontrolle,
+// Angriff → Angriff), solange sie auf dem Platz stehen (je Teil höchstens +3 %; engine/match/state.ts).
 // Verliehen wird die Qualität NUR in der Auf- und Abwertungsrunde (development.ts
 // runRatingCeremony → `teamBoostRound`). Maßstab ist die HÖCHSTE jemals erreichte Stärke
 // (nicht die Form): Wer im Alter 10 % davon verloren hat, verliert den Bonus langsam wieder
@@ -52,11 +52,17 @@ export function boostTier(p: Player): TeamBoost | null {
   return s >= 85 ? 'gold' : s >= 81 ? 'silver' : s >= 77 ? 'bronze' : null;
 }
 
-/** Summe der Teamboni einer Mannschaft auf dem Platz (höchstens +3 %). */
-export function teamBoostOf(players: Player[]): number {
-  let s = 0;
-  for (const p of players) if (p.teamBoost) s += BOOST_PCT[p.teamBoost];
-  return Math.min(TEAM_BOOST_CAP, s);
+/** Mannschaftsteil eines Spielers auf dem Platz. */
+export type BoostUnit = 'att' | 'ctrl' | 'def';
+export const unitOfGroup = (g: 'GK' | 'DEF' | 'MID' | 'ATT'): BoostUnit => (g === 'ATT' ? 'att' : g === 'MID' ? 'ctrl' : 'def');
+export const UNIT_DE: Record<BoostUnit, string> = { att: 'Angriff', ctrl: 'Mittelfeld', def: 'Abwehr' };
+
+/** Teamboni je Mannschaftsteil auf dem Platz (je Teil höchstens +3 %). */
+export function teamBoostOf(players: { p: Player; group: 'GK' | 'DEF' | 'MID' | 'ATT' }[]): Record<BoostUnit, number> {
+  const s: Record<BoostUnit, number> = { att: 0, ctrl: 0, def: 0 };
+  for (const { p, group } of players) if (p.teamBoost) s[unitOfGroup(group)] += BOOST_PCT[p.teamBoost];
+  for (const k of Object.keys(s) as BoostUnit[]) s[k] = Math.min(TEAM_BOOST_CAP, s[k]);
+  return s;
 }
 
 /** Verlust (0..1) der aktuellen Stärke gegenüber der höchsten jemals erreichten Stärke. */

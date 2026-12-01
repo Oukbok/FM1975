@@ -82,7 +82,7 @@ export function PlayerTalkModal({ g, pid, onClose, onChange }: { g: Game; pid: s
           <h2 className="ptk-title">Spielergespräch</h2>
 
           {!out?.ok ? <>
-            <p className="ptk-lead">{changing ? (rc.to ? 'Wie begründest du die neue Rolle?' : `Welche Rolle soll ${p.firstName || p.lastName} künftig haben?`) : `Wähle das Thema für das Gespräch mit ${p.firstName || p.lastName}!`}</p>
+            <p className="ptk-lead">{changing ? (rc.to ? 'Wie begründest du den neuen Kaderstatus?' : `Welchen Kaderstatus soll ${p.firstName || p.lastName} künftig haben?`) : `Wähle das Thema für das Gespräch mit ${p.firstName || p.lastName}!`}</p>
             {changing ? <RoleChangePicker g={g} pid={cur} choice={rc} onChoice={setRc} onBack={() => { setTopic(null); setRc({}); }} disabled={!!block} lines={RULED_LINES} /> : <div className="ptk-topics">
               <div className="ptk-topics-h"><span>Gesprächsthema</span><span>Einschätzung</span></div>
               {topics.map((t) => (

@@ -251,7 +251,7 @@ export function ClubTalk({ g, talk: t, onClose, onChange, onNext, steps }: {
             <div><b>{priceSpanText(valueSpan(g, p))}</b><span>Marktwert</span></div>
           </div>
           <Row k="Vertrag bis">{utcDate(p.contract.expiryDate)}</Row>
-          <Row k="Rolle im Kader">{role}</Row>
+          <Row k="Kaderstatus">{role}</Row>
           <PermitRow g={g} p={p} />
           <Row k="Forderung (Schätzung)">{fmtPriceRange(t.estimate[0], t.estimate[1])}</Row>
           <Row k="Kenntnis deines Stabs">{knowledge >= 0.7 ? 'gut' : knowledge >= 0.45 ? 'ordentlich' : 'gering'}</Row>
