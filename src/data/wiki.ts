@@ -1459,6 +1459,36 @@ Dazwischen steigt der Faktor gleichmäßig. Die Kurve ist bewusst mild: Die Attr
 Das Ergebnis wird auf 1–99 begrenzt. Deshalb kann ein Weltklasse-Stürmer als Innenverteidiger trotzdem nur eine mittelmäßige Eignung haben – ihm fehlt die Vertrautheit **und** die passenden Attribute.`,
   },
   {
+    id: 'player-traits',
+    category: 'tactics',
+    title: 'Merkmale – was einen Spieler ausmacht',
+    keywords: ['merkmal', 'gierig', 'genügsam', 'legionär', 'vereinstreu', 'edeljoker', 'kämpfer', 'hitzkopf', 'vorzeigeprofi', 'mentor', 'sprachtalent', 'allrounder', 'spezialist'],
+    body: `## Merkmale
+Im Spielerprofil steht im Reiter **Charakter** unter „Merkmale“, was einen Spieler auszeichnet – höchstens drei, die meisten haben eins oder zwei, etwa jeder Vierte keins. Fährst du eine Sekunde über ein Merkmal, erscheint die Erklärung. Bei fremden Spielern siehst du sie erst, wenn deine Scouts ihn etwas kennen.
+
+Merkmale entstehen aus seinem Charakter und seinen Wünschen. Ändert sich der Charakter (Bewertungsrunde, Vorbild), kann ein Merkmal dazukommen oder verschwinden.
+
+### Geld und Wechsel
+- **Gierig** verlangt mehr Gehalt und verzichtet kaum, **Genügsam** gibt sich mit weniger zufrieden.
+- **Vereinstreu** kommt dir bei Verlängerungen entgegen; nach vielen Jahren im Verein wird er zur **Identifikationsfigur**.
+- **Legionär**, **Heimatverbunden**, **Familienmensch**: zeigen, wohin es ihn zieht – das wirkt bei Wechselwünschen und Wunschvereinen.
+- **Karrierist** will nach oben und trainiert härter.
+
+### Auf dem Platz
+- **Großes-Spiel-Typ**: wächst in Derbys, Endspielen und im Europapokal über sich hinaus.
+- **Trainingsweltmeister**: lernt im Training schneller, wird am Spieltag unter Druck nervös.
+- **Kämpfer**: legt in der Schlussphase bei Rückstand zu. **Mentalitätsmonster** reißt bei Rückstand die Mitspieler mit.
+- **Schönwetterfußballer**: taucht bei Regen, Schnee oder Rückstand ab.
+- **Edeljoker**: von der Bank kommend in den ersten Minuten besonders stark, in der Startelf etwas schwächer – und mit der Bank zufrieden.
+- **Standardspezialist**: ein natürlicher Schütze für Freistöße, Ecken oder Elfmeter.
+- **Spezialist** / **Allrounder**: lernt neue Positionen langsamer bzw. schneller (siehe *Positionsvertrautheit*).
+
+### Kabine und Verhalten
+- **Hitzkopf** sieht deutlich öfter Rot. **Vorzeigeprofi** zieht jede Reha konsequent durch.
+- **Sprachtalent** lernt die Landessprache doppelt so schnell.
+- **Lebemann**, **Mentor**, **Unruhestifter**, **Medienliebling**: prägen die Kabine und die jungen Spieler.`,
+  },
+  {
     id: 'position-skill',
     category: 'tactics',
     title: 'Positionsvertrautheit – mehrere Positionen lernen',
@@ -1846,7 +1876,7 @@ Gezählt wird jede Aktion: Schüsse und Schüsse aufs Tor, Pässe (angekommen), 
 - **Torarten heute:** etwa 16 % Kopfballtore, ein Viertel nach Standards (Ecken ~10 %, Freistöße ~7 %, Elfmeter ~6 %), ~13–15 % nach Kontern, ~12 % aus der Distanz. In den Siebzigern mehr Flanken, Kopfbälle, lange Bälle und Fernschüsse, weniger Pressing und Konter, weniger Pässe (gut 70 % Passquote statt heute über 80 %).
 - **Heimvorteil:** in den Siebzigern deutlich stärker (rund 57 % Heimsiege), 1985–2004 knapp 50 %, heute gut 40 %. Remis: 24 %, 1985–94 sogar 29 % (Zwei-Punkte-Regel – bei Gleichstand gehen beide in der Schlussphase weniger Risiko).
 - **Fouls:** bis etwa 2010 35–40 je Spiel (damalige Zählweise), heute rund 21; Gelb je Foul entsprechend seltener.
-- **Karten, Wechsel, Videobeweis:** Gelb-Rot ab 1991/92, Gelbsperre ab 1979/80; 2 Wechsel bis 1994, 3 ab 1995/96, 5 ab 2020/21; Videobeweis ab 2017/18. Regeln gelten ab dem **Saisonstart (1. Juli)**.
+- **Karten, Wechsel, Videobeweis:** Gelb-Rot ab 1991/92, Gelbsperre ab 1979/80; **Notbremse** (Foul als letzter Mann): bis 1989 keine feste Strafe, die Karte richtet sich nach der Härte, ab 1990 Rot – im Strafraum also Elfmeter **und** Rot („Doppelbestrafung“), ab 2016/17 im Strafraum meist nur noch Gelb, wenn der Verteidiger den Ball spielen wollte; 2 Wechsel bis 1994, 3 ab 1995/96, 5 ab 2020/21; Videobeweis ab 2017/18. Regeln gelten ab dem **Saisonstart (1. Juli)**.
 
 ## Noten
 Jeder Spieler bekommt eine Note von **1,0 bis 6,0** in halben Schritten – aus Toren, Vorlagen, Torvorbereitungen, Paraden, gewonnenen Zweikämpfen, Fehlern, Karten, Gegentoren und seiner Leistung auf der Position.

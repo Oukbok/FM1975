@@ -13,6 +13,7 @@
 // 3) Wunsch-Versprechen (`promiseWeights`) nach Persönlichkeit und Lage.
 // Alle Beträge sind Preisschilder in 1975-Basis (Gehalt pro Woche).
 // =============================================================================
+import { hasTrait } from './playerTraits';
 import { Club, Player, POSITION_GROUPS } from '../types';
 import { marketWage } from './clubEconomy';
 import { clubWageLevel } from './economy';
@@ -204,6 +205,10 @@ export function wageDemand(p: Player, buyer: Club, year: number, appeal: ClubApp
   const market = marketWage(p, year) * clubWageLevel(buyer, year);
   let norm = market * PHASE_WAGE[phase] * (1 + (pe.geld - 50) / 220);
   if (buyer.reputation >= 80) norm *= 1 + (buyer.reputation - 80) / 120; // große Vereine zahlen mehr
+  // Merkmale (engine/playerTraits.ts): zusammen mit der Geld-Persona etwa +25 % / −15 %; Vereinstreue verlängern günstiger.
+  if (hasTrait(p, 'gierig')) norm *= 1.12;
+  else if (hasTrait(p, 'genuegsam')) norm *= 0.92;
+  if (!moving && hasTrait(p, 'vereinstreu')) norm *= 0.9;
   const bosman = freeAgent && year >= 1996;
   if (bosman) norm *= 1.1; // Bosman: Die gesparte Ablöse fließt teils ins Gehalt
   if (moving && phase !== 'ausklang') norm = Math.max(norm, p.contract.weeklyWage * 1.06);

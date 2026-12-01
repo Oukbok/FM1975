@@ -76,6 +76,7 @@ Anzeige: `RatingResult.gains` / `RatingLogEntry.gains` → Bühne der Bewertungs
 | Persönlichkeit | Charakterwerte `development.professionalism/ambition/adaptability` u. a. (`game/characterView.ts`) und verdeckte `engine/persona.ts` (Loyalität, Geld, Heimat …) | Bleiben getrennt: Charakter = Leistung/Entwicklung, Persona = Wünsche/Wechsel. Neue Merkmale (Teil 4) lesen beide, ersetzen keins. |
 | Teambonus | `engine/teamBoost.ts` | einziges System für Führungsspieler; Merkmale wie „Führungsspieler“ nutzen es. |
 | Verdeckte Werte | `game/hiddenTraits.ts` (Verletzungsanfälligkeit, Tempo, Frühreife, Langlebigkeit) | bleiben; Merkmale sind sichtbar und haben eigene Texte. |
+| Charakter-Zeile im Profilkopf vs. Merkmale | Profilkopf „Charakter“ (Persona-Kurzbild, z. B. „Bodenständiger Karrierist“) und Reiter Charakter › Merkmale (`engine/playerTraits.ts`) | beide lesen dieselbe Persona; die Kopfzeile ist ein Schlagwort, die Merkmale haben Wirkung. Später prüfen, ob die Kopfzeile aus den Merkmalen gebaut werden soll (nicht im Profilkopf geändert, anderer Thread). |
 | Spielertyp | `engine/playerType.ts` (Profil) und `LEGEND_TYPES` (Datensatz-Starspieler, Erzeugung) | `LEGEND_TYPES` steuert nur die Erzeugung; angezeigt wird immer `playerTypeOf`. |
 
 ## Teil 3 – Positionen: fünf Stufen, milde Kurve, Vielseitigkeit (umgesetzt)
@@ -94,9 +95,35 @@ Anzeige: `RatingResult.gains` / `RatingLogEntry.gains` → Bühne der Bewertungs
 - Alte Spielstände: Vertrautheiten bleiben, nur die Kurve ist milder – vorhandene Nebenpositionen werden sofort brauchbarer. Neue Spieler (Jugend, Weltspieler) bekommen die neue Erzeugung.
 - Folgen: `benchPick` `MIN_FAM` 0,9 (= solide); Positionsetiketten zeigen Einblendung ab „solide“ (`fallbackPositions`); Spielersuche „Vertrautheit min.“ vergleicht jetzt die Vertrautheit selbst statt des Faktors.
 
+## Teil 4a – Merkmale (umgesetzt)
+
+`engine/playerTraits.ts` `traitsOf(p)`: höchstens drei, wichtigste zuerst, **nicht gespeichert** – immer aus Persona (`engine/persona.ts`), Charakter (`development`), Persönlichkeits-Attributen, Vielseitigkeit und ID abgeleitet (ändert sich ein Wert, ändert sich das Merkmal). Gegensätze in `EXCLUDES`. Verteilung (`tests/traits-test.ts`, Welt 1975): 27 % keins, 36 % eins, 22 % zwei, 15 % drei; alle 24 kommen vor. Anzeige: Reiter Charakter › Merkmale (`components/player/TraitChips.tsx`, Erklärung nach 1 s, Texte ohne Zahlen in `data/traitTexts.ts`); fremde Spieler erst ab Scouting-Kenntnis (`characterViewOf` ≠ unbekannt).
+
+| Merkmal | Quelle | Wirkung im Code |
+|---|---|---|
+| Gierig / Genügsam | Persona Geld ≥ 76 / ≤ 22 | `playerWishes.ts` `wageDemand` × 1,12 / × 0,92 (mit Persona ≈ +25 % / −15 %) |
+| Vereinstreu | Loyalität ≥ 76 | Verlängerung × 0,9 (`wageDemand`, `moving = false`); Rivalen-Ablehnung über Persona |
+| Identifikationsfigur | Loyalität ≥ 80 + 8 Spielzeiten am Stück (`seasonsAtClub`) | sichtbar; Fan-Effekte offen |
+| Legionär, Heimatverbunden, Familienmensch, Medienliebling | Persona Abenteuer/Heimat/Familie/Rampenlicht | Wirkung über die Persona in `playerWishes`/Wunschvereinen (kein zweites System) |
+| Karrierist | Ehrgeiz ≥ 78 | Training × 1,05 (`weeklyTraining.ts`) |
+| Trainingsweltmeister | Professionalität ≥ 64, Nervenstärke < 45 | Training × 1,10; unter Druck −3 % (`match/skills.ts` `nerveF`) |
+| Großes-Spiel-Typ | Nervenstärke ≥ 88 | macht `nerveF` sichtbar (keine Zusatzwirkung) |
+| Kämpfer | Lauffreudigkeit ≥ 76, Aggressivität ≥ 70 | ab 70. Min. bei Rückstand +3 % (`match/traitMods.ts`) |
+| Schönwetterfußballer | Kreativität ≥ 70, Lauffreudigkeit < 48 | Regen/Schnee oder Rückstand −3 % |
+| Edeljoker | ID-Zufall (Angreifer 9 %) | Startelf −2 %, 20 Min. nach Einwechslung +5 %; keine „Unruhe auf der Bank“ (`dressingRoom.ts`) |
+| Mentalitätsmonster | Führung ≥ 72, Nervenstärke ≥ 80 | bei Rückstand Mitspieler +1 % |
+| Spezialist / Allrounder | `versatilityOf` | Lerntempo × 0,7 / × 1,3 (Teil 3) |
+| Standardspezialist | Freistoß/Ecke/Elfmeter ≥ 80 | Schützenwahl über den Wert selbst |
+| Hitzkopf | Aggressivität ≥ 72, Professionalität < 45 | Rot × 2 (`match/actions.ts` `card`) |
+| Vorzeigeprofi | Professionalität ≥ 80 | Reha ≈ 15 % schneller (`rehabStep`); Vorbild-Wirkung in Teil 4b |
+| Lebemann, Mentor, Unruhestifter | Charakter + Persona | Vorbild/Mentor-Wirkung in Teil 4b |
+| Sprachtalent | Anpassung ≥ 78 | Sprache in halber Zeit (`harmonyPersonal.ts` `speaks`) |
+
+Im Spiel: `match/traitMods.ts` hängt die Merkmale an `MPlayer.trt` und führt je Minute den Faktor `trf` auf `m.day` nach. Matchbench mit gleichem Spielstand: Tore/Spiel −0,05 gegenüber main, Rest im Rauschen.
+
 ## Offen (nächste Teile)
 
-- **2c:** drei Stufen je Position (Kern ×3, Wichtig ×1,5, Ergänzend ×0,5); Skala-Streckung (Werte × 0,8 um 50, `DUEL_K` 21 → 16,8, Stärke × 1,25) nur nach Pascals Entscheidung.
+- **2c:** drei Stufen je Position (Kern ×3, Wichtig ×1,5, Ergänzend ×0,5) – optional. Skala-Streckung von Pascal am 01.12.2026 abgelehnt.
 - **3 (Rest):** Profilkopf mit allen Positionen ab „solide“ (wartet, bis der Profilkopf-Umbau des anderen Threads durch ist).
-- **4:** Persönlichkeit nur mit Grund, Vorbild optional, „Mentor zuweisen“, Jugendtrainer, 22 Merkmale (u. a. Edeljoker, Vorzeigeprofi), Tooltip nach 1 s.
+- **4b:** Persönlichkeit nur mit Grund, Vorbild optional, „Mentor zuweisen“, Jugendtrainer; Fan-Effekte der Identifikationsfigur.
 - **5:** 12 neue Rollen, Textmodus mindestens 10 Varianten je Szene, Foul nach misslungenem Tackling im Dribbling.

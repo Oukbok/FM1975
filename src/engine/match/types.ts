@@ -1,6 +1,7 @@
 // =============================================================================
 // Typen der Spiel-Engine (Simulation, Live-Ereignisse, Spielbericht).
 // =============================================================================
+import type { TraitKey } from '../playerTraits';
 import type { InjurySeverity, MatchEvent, MatchResult, Player, Position, PositionGroup } from '../../types';
 import type { Why } from './traits';
 
@@ -64,6 +65,9 @@ export interface MPlayer {
   fitF?: number;
   /** Tagesleistung (Konstanz), je Spiel gewürfelt; 1 = normal. */
   day?: number;
+  /** Merkmale (engine/playerTraits.ts, match/traitMods.ts) und ihr aktueller Faktor auf `day`. */
+  trt?: ReadonlySet<TraitKey>;
+  trf?: number;
   /** Zwischengespeicherte Fähigkeiten (skills.ts, refreshSkills). */
   sk?: number[];
   skg?: number[];

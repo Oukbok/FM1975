@@ -13,6 +13,7 @@
 //     wachsen schneller (Alters- & Potenzialfaktor).
 // =============================================================================
 
+import { hasTrait, rehabStep } from './playerTraits';
 import { Club, Player, AttributeKey, TrainingBlock, WeeklyTrainingPlan, DaySlots } from '../types';
 import { recoverFreshness } from './form';
 
@@ -414,7 +415,7 @@ export function applyDailyTraining(
     // Verletzte Spieler trainieren nicht — nur Verletzungs-Countdown.
     if (p.injury || p.availability === 'injured') {
       if (p.injury) {
-        p.injury.daysRemaining--;
+        p.injury.daysRemaining -= rehabStep(p);
         if (p.injury.daysRemaining <= 0) {
           p.injury = null;
           p.availability = 'available';
@@ -429,6 +430,8 @@ export function applyDailyTraining(
     const acc = p.development.attributeProgress;
     const aFactor = ageFactor(p.age);
     const pFactor = potentialFactor(p);
+    // Merkmale (engine/playerTraits.ts): Trainingsweltmeister +10 %, Karrierist +5 %.
+    const traitF = hasTrait(p, 'trainingsweltmeister') ? 1.1 : hasTrait(p, 'karrierist') ? 1.05 : 1;
 
     // --- Entwicklungs-Akkumulator füllen ---
     // Abgestellte Jugendspieler (game/youthCall.ts) lernen über die Jugendentwicklung mit Zuschlag –
@@ -442,7 +445,7 @@ export function applyDailyTraining(
       for (const [attr, weight] of Object.entries(block.attributes) as [AttributeKey, number][]) {
         const cur = p.attributes[attr] as number;
         if (cur >= 99) continue;
-        let gain = BASE_GAIN * weight * aFactor * pFactor * learn * facilities * freshness * (blockFactor ? blockFactor(block) : 1);
+        let gain = BASE_GAIN * weight * aFactor * pFactor * traitF * learn * facilities * freshness * (blockFactor ? blockFactor(block) : 1);
         // Extraeinheit bringt etwas mehr Lernreiz (aber auch mehr Belastung).
         if (isExtra[i]) gain *= 1.15;
         // In 0.1-Schritten akkumulieren.

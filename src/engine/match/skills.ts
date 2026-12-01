@@ -63,7 +63,9 @@ export function nerveF(m: MPlayer, pressure: number): number {
   const nerve = (m.p.development?.bigMatchTemperament ?? 55) * 0.6 + m.p.attributes.composure * 0.4;
   // Erfahrung in wichtigen Spielen: gering, bis etwa ±1,5 % bei vollem Druck (Wunsch Pascal).
   const exp = m.p.attributes.experience ?? 50;
-  return 1 + (nerve - 55) / 100 * 0.14 * pressure + (exp - 50) / 100 * 0.03 * pressure;
+  // Merkmal Trainingsweltmeister: liefert im Training, nicht am Samstag (−3 % bei vollem Druck).
+  const twm = m.trt?.has('trainingsweltmeister') ? 0.03 * pressure : 0;
+  return 1 + (nerve - 55) / 100 * 0.14 * pressure + (exp - 50) / 100 * 0.03 * pressure - twm;
 }
 
 const A = (m: MPlayer) => m.p.attributes;
