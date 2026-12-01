@@ -775,7 +775,7 @@ Lässt du automatisch aufstellen (Aufstellung › Auto, Vorschau „Co-Trainer s
     id: 'condition-kabine',
     category: 'condition',
     title: 'Kabine: Moral, Einfluss und Teamstimmung',
-    keywords: ['kabine', 'moral', 'stimmung', 'teamstimmung', 'zusammenhalt', 'einfluss', 'führungsspieler', 'außenseiter', 'clique', 'gruppe', 'kapitän', 'mannschaftsrat', 'gespräch', 'spielergespräch', 'mannschaftssitzung', 'teamevent', 'streit', 'konflikt', 'sprachbarriere', 'kabinenpredigt', 'pyramide', 'saisonziel', 'krise', 'moral-sprung'],
+    keywords: ['kabine', 'sprachkurs', 'sprache', 'moral', 'stimmung', 'teamstimmung', 'zusammenhalt', 'einfluss', 'führungsspieler', 'außenseiter', 'clique', 'gruppe', 'kapitän', 'mannschaftsrat', 'gespräch', 'spielergespräch', 'mannschaftssitzung', 'teamevent', 'streit', 'konflikt', 'sprachbarriere', 'kabinenpredigt', 'pyramide', 'saisonziel', 'krise', 'moral-sprung'],
     body: `## Worum geht es?
 Unter **Kader › Kabine** siehst du, wie deine Mannschaft innen funktioniert: wer den Ton angibt, wer außen vor ist und warum – und wie es um die **Moral** jedes Spielers steht. Die Moral wirkt über die Tagesform direkt auf die Leistung im Spiel (sehr schlecht ×0,95 bis sehr gut ×1,03).
 
@@ -785,6 +785,9 @@ Jeder Spieler deines Vereins hat eine Moral von 0 bis 100. Sie folgt täglich la
 - **Teamstimmung**, **eigene Form**, **Vertrag und Zufriedenheit** (siehe Kabinenfrieden).
 - **Gehalt deutlich unter Gleichwertigen** (Spieler mit ähnlicher Stärke verdienen viel mehr) – Geldbewusste stört das mehr.
 - **Sprachbarriere**, **Konflikte**, **gebrochene Versprechen**, **verweigerter Wechsel**, **Transferliste**, **außen vor**.
+
+### Sprache und Sprachkurs
+Ausländer lernen die Landessprache mit der Zeit im Land: schneller mit hoher Anpassungsfähigkeit oder als Sprachtalent, verwandte Sprachen (z. B. Niederländisch, Skandinavisch) haben einen Vorsprung. Bis dahin drückt die **Sprachbarriere** Moral und Zusammenspiel. Im Spielerprofil (Reiter **Allgemein**, Zeile **Gesprochene Sprachen**) schickst du einen Spieler auf einen **Sprachkurs**: Er kostet einmalig etwas Geld, danach lernt der Spieler deutlich schneller. Spricht er die Sprache, meldet sich der Co-Trainer in der Zentrale; die Sprache bleibt ihm auch nach einem Wechsel im Land erhalten.
 - **Kapitän** (+) und **Mannschaftsrat** (+), Aufbruchstimmung bei Neuzugängen.
 - **Gespräche, Ereignisse, Teamevents** wirken als Faktor, der langsam abklingt. Auch Ereignisse aus dem Postfach, Trainingslager oder Hallenturniere, die die Moral verändern, erscheinen hier.
 - **Professionalität:** Profis stecken Rückschläge besser weg, andere lassen sich hängen.
@@ -1110,7 +1113,7 @@ Die Vorschau im Planer zeigt für jeden Tag das erwartete **Fitness-Delta** (gr�
     title: 'Charakter, verdeckte Werte & Attribut-Wirkung',
     keywords: ['charakter', 'einstellung', 'professionalität', 'ehrgeiz', 'anpassungsfähigkeit', 'konstanz', 'nervenstärke', 'trainingsfleiß', 'fleiß', 'entwicklungstempo', 'ausnahmetalent', 'verdeckt', 'versteckt', 'einschätzung', 'scout', 'trainerteam', 'verletzungsanfälligkeit', 'attribut', 'wirkung', 'kenntnis'],
     body: `## Charakter
-Jeder Spieler hat fünf Charakterwerte. Du siehst sie im Spielerprofil im Reiter **Charakter** in fünf Stufen: sehr niedrig, niedrig, mittel, hoch, sehr hoch (rot = niedrig, gelb = mittel, grün = hoch).
+Jeder Spieler hat fünf Charakterwerte. Du siehst sie im Spielerprofil im Reiter **Allgemein** unter **Persönlichkeit** (zusammen mit Führungsqualitäten, Lauffreudigkeit und Aggressivität, acht Werte) in fünf Stufen: sehr niedrig, niedrig, mittel, hoch, sehr hoch (rot = niedrig, gelb = mittel, grün = hoch).
 - **Professionalität:** wie ernst er Training und Lebenswandel nimmt. Sie treibt zusammen mit Ehrgeiz und Lauffreudigkeit die Entwicklung an (Profis ×0,7 bis ×1,3, Jugendspieler ×0,85 bis ×1,15) und bremst im Alter den Abbau. Wenig professionelle Spieler fallen eher durch Eskapaden auf.
 - **Ehrgeiz:** wie sehr er nach oben will. Er beschleunigt die Entwicklung und macht mit 24–27 Jahren noch einen späten Leistungssprung möglich. Ehrgeizige Spieler verlangen aber mehr Gehalt, verlängern ungern bei kleineren Vereinen und lassen sich leichter weglocken.
 - **Anpassungsfähigkeit:** wie schnell er sich in neuer Umgebung zurechtfindet. Er lernt die Sprache schneller, kommt in Kabine und Mannschaft eher an und lässt sich besser beruhigen.
@@ -1157,7 +1160,7 @@ Grundlage: Stärke der Ligen in den Vorlagen (Ø der besten Elf: 1. Liga 77, 2. 
 Hinter jedem Attribut im Spielerprofil steht ein kleines **i**. Es zeigt, wo der Wert im Spiel direkt gerechnet wird (z. B. Kopfball: Kopfballduelle bei Flanken und Ecken, Kopfball-Abschluss), für welche Positionen er in die **Positionsstärke** eingeht (live aus der Epoche) und welche **Trainingsbausteine** ihn verbessern.
 
 ## Code
-- Charakter: \`game/characterView.ts\` (\`characterOf\`, \`characterViewOf\`), Texte \`data/characterWords.ts\`, Reiter \`components/player/CharacterTab.tsx\`; fehlende Werte alter Spielstände setzt \`fillCharacter\` beim Laden.
+- Charakter: \`game/characterView.ts\` (\`characterOf\`, \`characterViewOf\`), Texte \`data/characterWords.ts\`, Reiter Allgemein › Persönlichkeit \`components/player/GeneralTab.tsx\`; fehlende Werte alter Spielstände setzt \`fillCharacter\` beim Laden.
 - Einschätzung der verdeckten Werte: \`game/hiddenTraits.ts\` (\`hiddenKnowledge\`, \`estimateHidden\`), Worte \`data/hiddenTraitWords.ts\`.
 - Wirkung: \`engine/talent.ts\` (\`tempoFactor\`, \`diligenceFactor\`, Körperuhr), \`engine/development.ts\`, \`engine/match/skills.ts\` (\`dayForm\`, \`nerveF\`).
 - Attribut-Texte: \`data/attributeInfo.ts\`; Anzeige \`components/player/AttrTip.tsx\`.`,

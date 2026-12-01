@@ -17,7 +17,6 @@ import ProfileTop from './player/ProfileTop';
 import SkillsPanel from './player/SkillsPanel';
 import { bestPositions } from './player/profileData';
 import GeneralTab from './player/GeneralTab';
-import CharacterTab from './player/CharacterTab';
 import DetailsTab from './player/DetailsTab';
 import StatsTab from './player/StatsTab';
 import ContractTab, { Negotiation } from './player/ContractTab';
@@ -30,15 +29,15 @@ import { useClubProfile } from './club/ClubLink';
 import { shownPlayer } from '../game/knowledge';
 import { useCloseOnAction } from '../ui/closeProfiles';
 
-export type Tab = 'extra' | 'general' | 'character' | 'details' | 'stats' | 'career' | 'contract' | 'role' | 'wishes' | 'report'
+export type Tab = 'extra' | 'general' | 'details' | 'stats' | 'career' | 'contract' | 'role' | 'wishes' | 'report'
   // frühere Reiter (Aufrufer/alte Links) – werden abgebildet
-  | 'overview' | 'attributes' | 'matches' | 'season' | 'development' | 'medical';
+  | 'character' | 'overview' | 'attributes' | 'matches' | 'season' | 'development' | 'medical';
 const TABS: [Tab, string][] = [
-  ['general', 'Allgemein'], ['character', 'Charakter'], ['details', 'Details'], ['stats', 'Statistiken'], ['career', 'Stationen'],
+  ['general', 'Allgemein'], ['details', 'Details'], ['stats', 'Statistiken'], ['career', 'Stationen'],
   ['contract', 'Vertrag'], ['role', 'Kaderstatus'], ['wishes', 'Wünsche'], ['report', 'Bericht'],
 ];
 const OLD_TAB: Partial<Record<Tab, Tab>> = {
-  overview: 'general', attributes: 'general', matches: 'stats', season: 'stats', development: 'stats', medical: 'details',
+  overview: 'general', attributes: 'general', character: 'general', matches: 'stats', season: 'stats', development: 'stats', medical: 'details',
 };
 const mapTab = (t: Tab): Tab => OLD_TAB[t] ?? t;
 
@@ -140,7 +139,6 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
             <div className="pp2-tabbody" key={p.id + active}>
               {active === 'extra' && extraTab && <div className="pp-extra">{extraTab.content}</div>}
               {active === 'general' && <GeneralTab p={v} />}
-              {active === 'character' && <CharacterTab p={v} />}
               {active === 'details' && <DetailsTab p={v} onChange={changed} />}
               {active === 'stats' && <StatsTab p={v} />}
               {active === 'career' && <CareerTab p={p} club={club} season={season} />}

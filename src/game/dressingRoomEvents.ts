@@ -295,7 +295,7 @@ CHOICE_HANDLERS['kabine_integration'] = (g: Game, ref: MessageEventRef, choice: 
     return { text: `${m.lastName} nimmt ${n.lastName} unter seine Fittiche.` };
   }
   if (choice === 'sprachkurs') {
-    setFlag(dr, `kurs:${n.id}`); addBoostJolt(g, dr, n.id, 4, 'Sprachkurs', today, 45);
+    setFlag(dr, `kurs:${n.id}`); if (!n.langCourse) n.langCourse = today; addBoostJolt(g, dr, n.id, 4, 'Sprachkurs', today, 45);
     return { text: `${n.lastName} lernt jetzt zweimal die Woche Deutsch.`, money: { amount: -Math.round(2000 * scale), text: `Sprachkurs ${n.lastName}` } };
   }
   if (Math.random() < 0.5) { addBoostJolt(g, dr, n.id, -4, 'Fühlt sich allein gelassen', today); return { text: `${n.lastName} zieht sich weiter zurück.` }; }

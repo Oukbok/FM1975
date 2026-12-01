@@ -302,7 +302,9 @@ function pastOf(a: Player, b: Player, club: Club, day: number, join: number): Pa
 
 /** Jahre im Land für die Sprache: Zeit im Verein plus frühere Saisons (grob: jede Station zählt). */
 function yearsInLand(p: Player, day: number, join: number): number {
-  return Math.max(0, (day - join) / 365.25) + (p.history?.stations?.filter((s) => s.clubId !== p.clubId).length ?? 0) * 0.6;
+  // Sprachkurs (game/languages.ts): lernt ab Kursbeginn 60 % schneller.
+  const course = p.langCourse ? Math.max(0, (day - dayNo(p.langCourse)) / 365.25) * 0.6 : 0;
+  return Math.max(0, (day - join) / 365.25) + (p.history?.stations?.filter((s) => s.clubId !== p.clubId).length ?? 0) * 0.6 + course;
 }
 
 /** Stärke-Faktor einer Verbindung aus Wert und Stufe: stetig durch Fremd −1 %, Okay 0, Gut +1,5 %, Blind +3 %; Reibung −3 %. */

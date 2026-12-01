@@ -10,7 +10,8 @@ import { POSITION_NAMES_DE } from '../../engine/positions';
 import { attrSpan, isEstimated, type Span } from '../../game/knowledge';
 import { EstValue } from '../EstValue';
 import Icon from '../Icon';
-import { AttrTip } from './AttrTip';
+import { RestTip } from '../../ui/RestTip';
+import { ATTR_TIP } from '../../data/profileTips';
 import { ATTR_DE, GK_GROUP, GROUPS, attrTiers, sortedKeys, type AttrKey } from './shared';
 import { attrChanges } from './profileData';
 import { SPOTS } from './PositionPitch';
@@ -88,8 +89,9 @@ function SkillRow({ k, v, tier, trend, prog }: {
   k: AttrKey; v: Span; tier?: 'core' | 'use'; trend?: number; prog?: number;
 }) {
   return (
-    <div className={`pp2-srow pp-tier-${tier ?? 'none'}`}>
-      <span className="pp-attr-lbl">{ATTR_DE[k]}<AttrTip k={k} /></span>
+    // Erklärung nach 1 s Stillstand über der Zeile (Wunsch Pascal 12/2026, statt „i“).
+    <RestTip className={`pp2-srow pp-tier-${tier ?? 'none'}`} tip={{ title: ATTR_DE[k], text: ATTR_TIP[k] }}>
+      <span className="pp-attr-lbl">{ATTR_DE[k]}</span>
       <span className="pp2-smark">
         {prog === undefined && trend !== undefined && trend !== 0 && (
           <Icon name="trendUp" size={13} className={`pp2-trend ${trend > 0 ? 'up' : 'down'}`} title={`${trend > 0 ? '+' : '−'}${Math.abs(trend)} seit der vorletzten Bewertung`} />
@@ -97,7 +99,7 @@ function SkillRow({ k, v, tier, trend, prog }: {
         {prog !== undefined && <b className={`pp2-prog ${prog > 0 ? 'up' : prog < 0 ? 'down' : ''}`}>{prog > 0 ? `+${prog}` : prog < 0 ? `−${-prog}` : '±0'}</b>}
       </span>
       <EstValue s={v} className="pp2-sval" color={false} />
-    </div>
+    </RestTip>
   );
 }
 
