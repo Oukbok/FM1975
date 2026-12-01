@@ -1,5 +1,5 @@
 // =============================================================================
-// Presse: rechte Seite der Doppelseite (Entwurf „Klassisch · Fraktur-Kopf“) –
+// Presse: rechte Seite der Doppelseite –
 // International in zwei Spalten (Bericht + Europapokal der Woche), Spitzenreiter
 // im Ausland, Tabelle und Torjäger der eigenen Liga (mit Liganamen), Seitenleiste
 // wechselnd belegt (SideBoxes.tsx).

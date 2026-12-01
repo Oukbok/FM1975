@@ -1,5 +1,5 @@
 // =============================================================================
-// Presse: rechte Seite der Zeitung (Entwurf „Klassisch · Fraktur-Kopf“, Wunsch Pascal) –
+// Presse: rechte Seite der Zeitung (Wunsch Pascal) –
 // „International“ (Bericht aus den Auslandsligen, Europapokal der Woche, Spitzenreiter
 // im Ausland) und „Top Talente“ der eigenen Liga. Nur lesen: die laufenden Auslandsligen
 // stehen in `g.world.live` (game/worldLeagues.ts), nichts wird angelegt oder nachgeholt.

@@ -2,8 +2,8 @@
    LISTENSTIL „PAARUNGEN“ (Wunsch Pascal) – Vorbild: Paarungsliste der Pokalauslosung
    (.dr-prow in 28-draw.css). Gilt für alle Tabellen (.dtable) und Listen mit Vereinen
    oder Spielern: großzügige Zeilen mit dezenter Trennlinie, laufende Nummer grau links,
-   Wappen ~28 px, Name 18 px Barlow in --text, Zahlen rechtsbündig + tabellarisch,
-   Hauptwert (Punkte …) in Oswald. Eigener Verein: Name Bernstein + feiner Bernstein-Strich
+   Wappen ~28 px, Name 18 px Archivo in --text, Zahlen rechtsbündig + tabellarisch,
+   Hauptwert (Punkte …) in Antonio. Eigener Verein: Name + feiner Strich in der Akzentfarbe (Vereinsfarbe)
    links + leicht hellere Zeile. Kleine Boxen: .rl-sm (gleicher Stil, etwas kleiner).
    Bausteine: .rl (Liste) / .rl-row (Zeile) / .rl-rank / .rl-club / .rl-name / .rl-num /
    .rl-main / .rl-dim / .me; Tabellen: .dtable (Standard) + Zellklassen .rl-rank/.rl-main.

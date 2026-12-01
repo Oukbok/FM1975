@@ -7,7 +7,8 @@
 // Papier und werden abgedunkelt; taugt keine der beiden, bleibt die Hauptfarbe in
 // einer kräftigeren, helleren Fassung (damit sie sich vom Dunkelblau abhebt).
 // Ergebnis als CSS-Variablen am <html>: --club-accent, --club-accent-rgb,
-// --club-accent-ink (Schrift auf der Akzentfläche), --club-accent-hover.
+// --club-accent-ink (Schrift auf der Akzentfläche), --club-accent-hover und für dunkle
+// Bühnen --club-accent-dark(-rgb/-ink) (aufgehellt, bis sie sich vom dunklen Grund abhebt).
 // =============================================================================
 
 /** Dunkelblau der Kopfleiste/Boxköpfe – gleicher Wert wie --navy in 31-dossier.css. */
@@ -105,7 +106,23 @@ function liftFromNavy(c: RGB): RGB {
   return fromOklab([Math.max(L, 0.6), (a / ch) * C, (b / ch) * C]);
 }
 
-export interface ClubAccent { accent: string; rgb: string; ink: string; hover: string; source: 'primary' | 'secondary' | 'lifted' | 'default' }
+/** Grund der dunklen Bühnen (Spieltag, Auslosung, Hauptmenü …) – gleicher Wert wie --bg in 31-dossier.css. */
+const DARK_STAGE: RGB = [12, 15, 21];
+/** Mindestkontrast des Akzents auf dunklem Grund (Reiterstrich, Auswahlrahmen, Akzentschrift). */
+const DARK_MIN_CONTRAST = 4.5;
+
+/** Für dunkle Bühnen: zu dunkle Akzentfarbe schrittweise aufhellen, bis sie sich vom Grund abhebt. */
+function lightenForDark(c: RGB): RGB {
+  let out = c;
+  for (let i = 0; i < 16 && contrast(out, DARK_STAGE) < DARK_MIN_CONTRAST; i++) out = mix(out, [255, 255, 255], 0.1);
+  return out;
+}
+
+export interface ClubAccent {
+  accent: string; rgb: string; ink: string; hover: string; source: 'primary' | 'secondary' | 'lifted' | 'default';
+  /** Fassung für dunkle Bühnen (Wunsch Pascal 1.12.2026: auch dort Vereinsfarbe statt Hellgrau). */
+  dark: string; darkRgb: string; darkInk: string;
+}
 
 export function clubAccent(colors?: { primary?: string; secondary?: string } | null): ClubAccent {
   const p = colors?.primary ? hexToRgb(colors.primary) : null;
@@ -119,7 +136,12 @@ export function clubAccent(colors?: { primary?: string; secondary?: string } | n
   if (!pick) { pick = hexToRgb(AKTE_DEFAULT_ACCENT)!; source = 'default'; }
   const ink = contrast(pick, [255, 255, 255]) >= 3.6 ? '#ffffff' : '#141a24';
   const hover = luminance(pick) > 0.18 ? mix(pick, [0, 0, 0], 0.14) : mix(pick, [255, 255, 255], 0.14);
-  return { accent: toHex(pick), rgb: pick.map(Math.round).join(', '), ink, hover: toHex(hover), source };
+  const dark = lightenForDark(pick);
+  const darkInk = contrast(dark, [255, 255, 255]) >= 3.6 ? '#ffffff' : '#141a24';
+  return {
+    accent: toHex(pick), rgb: pick.map(Math.round).join(', '), ink, hover: toHex(hover), source,
+    dark: toHex(dark), darkRgb: dark.map(Math.round).join(', '), darkInk,
+  };
 }
 
 /** Akzent am <html> setzen (gilt auch für Fenster, die per Portal am <body> hängen). */
@@ -131,4 +153,7 @@ export function applyClubAccent(colors?: { primary?: string; secondary?: string 
   st.setProperty('--club-accent-rgb', a.rgb);
   st.setProperty('--club-accent-ink', a.ink);
   st.setProperty('--club-accent-hover', a.hover);
+  st.setProperty('--club-accent-dark', a.dark);
+  st.setProperty('--club-accent-dark-rgb', a.darkRgb);
+  st.setProperty('--club-accent-dark-ink', a.darkInk);
 }

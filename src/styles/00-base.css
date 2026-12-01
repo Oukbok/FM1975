@@ -6,9 +6,8 @@
 /* Schriften (Wunsch Pascal: wenige Schriftarten im ganzen Spiel): genau zwei –
    Antonio (--font-display: Titel, Menüs, Knöpfe, große Kennzahlen) und Archivo
    (--font-ui: Text, Tabellen, Zahlen in Listen). Dazu nur die Zeitungsschrift
-   Roboto Serif (--np-serif: Briefing, Top-Transfers) und für Zentrale › Presse (Entwurf
-   „Klassisch · Fraktur-Kopf“, Wunsch Pascal) UnifrakturMaguntia (Kopf, --np-mast) und
-   Libre Caslon Text (Text, --np-text). Keine weiteren Familien laden.
+   Roboto Serif (--np-serif: Briefing, Top-Transfers, Zentrale › Presse – Wunsch Pascal
+   1.12.2026: eine Zeitungsschrift überall). Keine weiteren Familien laden.
    Die Dateien liegen im Spiel (fonts/, Steam/offline – nichts von Google Fonts); esbuild legt sie
    nach dist/fonts/. Ändern nur über scripts/fonts-vendor.mjs. */
 @import '../../fonts/fonts.css';
@@ -27,18 +26,19 @@
   --panel-hover: #292c32;
   --elevated: #2a2d33;
 
-  /* --- Akzent (Bernstein, wie der Abendhimmel des Startbildschirms) --- */
-  --accent: #f2a541;
-  --accent-dim: #c27a1e;
-  --accent-ink: #241405;   /* Text auf Akzentflächen */
-  --accent-glow: rgba(242, 165, 65, 0.25);
-  --accent-soft: rgba(242, 165, 65, 0.10);
-  --accent-rgb: 242, 165, 65;   /* für rgba(var(--accent-rgb), a) */
+  /* --- Akzent = Vereinsfarbe (Wunsch Pascal 1.12.2026; ui/clubAccent.ts setzt --club-accent*,
+         31-dossier.css verteilt sie; Rot nur als Ersatz ohne Verein) --- */
+  --accent: var(--club-accent, #c8202a);
+  --accent-dim: var(--club-accent-hover, #a81a23);
+  --accent-ink: var(--club-accent-ink, #ffffff);   /* Text auf Akzentflächen */
+  --accent-rgb: var(--club-accent-rgb, 200, 32, 42);   /* für rgba(var(--accent-rgb), a) */
+  --accent-glow: rgba(var(--accent-rgb), 0.25);
+  --accent-soft: rgba(var(--accent-rgb), 0.10);
   /* Hauptknopf (Weiter, .btn-primary, .b3-primary, „Simulieren“) – eigene Tokens, damit ein
      Theme den Akzent zurücknehmen und nur den Hauptknopf farbig lassen kann. */
   --primary: var(--accent);
   --primary-2: var(--accent-dim);
-  --primary-hover: #f6c27f;
+  --primary-hover: var(--club-accent-hover, #a81a23);
   --primary-ink: var(--accent-ink);
   --primary-glow: var(--accent-glow);
   --primary-run: #e7d8b4;        /* Weiter-Knopf während der Zeitlauf läuft */

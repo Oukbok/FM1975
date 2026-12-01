@@ -1,6 +1,6 @@
 // =============================================================================
-// Presse: die Doppelseite einer Ausgabe im Entwurf 01 „Klassisch · Fraktur-Kopf“
-// (Wunsch Pascal). Links: Kopf in Fraktur (nur über der linken Seite, nie über den
+// Presse: die Doppelseite einer Ausgabe im Entwurf 01 (Wunsch Pascal), Schrift Roboto
+// Serif wie alle Zeitungen im Spiel. Links: Zeitungskopf (nur über der linken Seite, nie über den
 // Falz), Aufmacher mit großem Foto, Spieltag/Ergebnisse + Kommentar. Rechts:
 // International (zwei Spalten), Spitzenreiter im Ausland, Tabelle, Seitenleiste
 // wechselnd belegt (RightPage.tsx, SideBoxes.tsx). Gedruckt nur in Schwarz: Bilder in Graustufen mit
@@ -107,7 +107,7 @@ export function Newspaper({ api, ed }: { api: PressApi; ed: PressEdition }) {
     if (next.lead !== cut.lead || next.col !== cut.col || next.right !== cut.right || next.side !== cut.side) setCut(next);
   });
   // Neu messen, wenn sich die Maße ändern: Fenstergröße (von vorn) oder nachgeladene Zeitungsschriften
-  // (Fraktur/Caslon laden erst auf dieser Seite und setzen breiter als die Ersatzschrift).
+  // (die Zeitungsschrift lädt erst auf dieser Seite und setzen breiter als die Ersatzschrift).
   const [, remeasure] = useState(0);
   useLayoutEffect(() => {
     const onResize = () => setCut(NO_CUT);

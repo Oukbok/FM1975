@@ -323,7 +323,9 @@ body { background: var(--paper-page); }
 /* ---- Bühnen & Startbildschirm bleiben dunkel ----------------------------------
    Gezeichnete Bühnen (Auslosung, Gala, Bewertung, Textmodus, Vorschau,
    Saisonauftakt) und Hauptmenü/Assistent sind auf dunklen Grund gebaut: dort gelten
-   die dunklen Werte von „Ruhig Flutlicht“ weiter; nur der Hauptknopf trägt die Vereinsfarbe.
+   die dunklen Werte von „Ruhig Flutlicht“ weiter. Akzent (Auswahl, aktiver Reiter) und
+   Hauptknopf tragen auch hier die Vereinsfarbe (Wunsch Pascal 1.12.2026), der Akzent in der
+   für dunklen Grund aufgehellten Fassung --club-accent-dark (ui/clubAccent.ts).
    Die Hallen-Show (.ix-root, 28-indoor.css) ist hell wie die Spielseiten (Wunsch Pascal). */
 .menu-bg, .menu-panel, .ng-root, .dr-root, .gb-root, .rt-root, .rb2-overlay, .ms-root, .pm-root, .si-stage, .modal.mr2 {
   color-scheme: dark;
@@ -333,8 +335,9 @@ body { background: var(--paper-page); }
   --border: #303339; --border-soft: #24272d; --border-strong: #45484e;
   --flag-edge: rgba(255, 255, 255, 0.3);
   --ink-rgb: 255, 255, 255; --shade-rgb: 0, 0, 0; --bg-rgb: 5, 7, 10; --panel-rgb: 12, 15, 20;
-  --accent: #e6eaef; --accent-dim: #b4bcc7; --accent-ink: #10141a; --accent-rgb: 230, 234, 239;
-  --accent-glow: rgba(230, 234, 239, 0.14); --accent-soft: rgba(230, 234, 239, 0.08);
+  --accent: var(--club-accent-dark, #e0646f); --accent-dim: var(--club-accent, #c8202a);
+  --accent-ink: var(--club-accent-dark-ink, #141a24); --accent-rgb: var(--club-accent-dark-rgb, 224, 100, 111);
+  --accent-glow: rgba(var(--accent-rgb), 0.18); --accent-soft: rgba(var(--accent-rgb), 0.10);
   --primary: var(--club-accent, #c8202a); --primary-hover: var(--club-accent-hover, #a81a23); --primary-ink: var(--club-accent-ink, #ffffff);
   --icon-base: #f2eeea; --icon-accent: #c3cad4; --icon-knock: #14171d;
   --q-1: #f3f5f8; --q-2: #c3cad4; --q-3: #8d97a4; --q-4: #626b77;

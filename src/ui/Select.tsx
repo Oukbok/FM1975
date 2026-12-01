@@ -3,7 +3,7 @@
 // =============================================================================
 // Die geöffnete Liste eines nativen <select> zeichnet der Browser selbst: sie
 // ignoriert UI-Skalierung, Schrift und Tokens. Diese Liste liegt per Portal an
-// <body>, wächst über `ui/floating.ts` mit der UI-Skalierung, nutzt Barlow und
+// <body>, wächst über `ui/floating.ts` mit der UI-Skalierung, nutzt Archivo und
 // die Auswahl-Tokens (`--sel-*`).
 //
 // Bedienung: Maus/Touch (Tippen öffnet, Tippen wählt), Tastatur am Knopf

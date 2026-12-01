@@ -1,5 +1,5 @@
 // =============================================================================
-// Presse: Foto zum Aufmacher (Entwurf „Klassisch · Fraktur-Kopf“, Wunsch Pascal).
+// Presse: Foto zum Aufmacher (Wunsch Pascal).
 // Eigenes Spielerfoto aus dem Datensatz, sonst ein Pressefoto aus images/press/
 // (data/pressPhotos.ts) passend zur Art des Artikels – fest je Artikel gewählt.
 // Gedruckt wird immer schwarzweiß mit Raster (CSS .nz-photo).

@@ -1,4 +1,4 @@
-// Screenshots der Presse (Zentrale › Presse, Entwurf 01 „Klassisch · Fraktur-Kopf“): Zeitungsseite, Artikel, Spielerprofil
+// Screenshots der Presse (Zentrale › Presse, Entwurf 01, Roboto Serif): Zeitungsseite, Artikel, Spielerprofil
 // aus einem Gesicht, ältere Ausgabe – mit Prüfung auf Seiten-Scroll/Überlauf.
 //   npm run build && SAVE=public/saves/test-3-jahre.txt node tests/press-shots.mjs [ordner] [präfix]   (W=1366 H=768 für klein)
 //   später Spielstand: HUMAN=1 DUMP=… UNTIL=2005-11-07 node scripts/sim.mjs 30
@@ -59,7 +59,7 @@ async function shot(name) {
     const mast = document.querySelector('.nz-mast'), left = document.querySelector('.nz-l');
     if (mast && left && mast.getBoundingClientRect().right > left.getBoundingClientRect().right + 1) out.push('Kopf ragt über den Falz');
     const name = document.querySelector('.nz-name');
-    if (name && document.fonts && ![...document.fonts].some((f) => f.family.includes('UnifrakturMaguntia') && f.status === 'loaded')) out.push('Fraktur-Schrift nicht geladen');
+    if (name && document.fonts && ![...document.fonts].some((f) => f.family.includes('Roboto Serif') && f.status === 'loaded')) out.push('Zeitungsschrift nicht geladen');
     const talents = document.querySelectorAll('.nz-talent').length, res = document.querySelectorAll('.nz-c2 .np-res').length;
     out.push(`(Talente ${talents}, Ergebniszeilen ${res}, International ${document.querySelector('.nz-intl') ? 'ja' : 'nein'}, Foto ${document.querySelector('.nz-photo img') ? 'ja' : 'nein'})`);
     return out;
