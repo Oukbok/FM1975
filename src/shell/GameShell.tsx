@@ -231,7 +231,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
       {/* Persistenter Footer auf allen Seiten außer Szenen-Seiten. */}
       {!isScene && (
         <footer className="dashx-foot">
-          <span className="dashx-foot-l">1975 A FOOTBALL MANAGER</span>
+          <span className="dashx-foot-l">Legacy FC · Est. 1975</span>
           <span className="dashx-foot-c">SAISON {g.season}</span>
           <span className="dashx-foot-r"><button type="button" className="dashx-foot-link" onClick={() => setChronicleOpen(true)}>Chronik des deutschen Fußballs</button></span>
         </footer>

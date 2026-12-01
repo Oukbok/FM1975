@@ -1,5 +1,5 @@
 // =============================================================================
-// 1975 – A Football Manager — Mitarbeiter / Personal (Staff)
+// Legacy FC — Mitarbeiter / Personal (Staff)
 // =============================================================================
 // Anstellbare Rollen abseits des Spielerkaders. Jede Rolle ist einer EPOCHE
 // zugeordnet (unlockYear) und wird erst ab dem jeweiligen Jahr anstellbar –

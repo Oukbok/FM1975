@@ -1,8 +1,13 @@
 # Desktop-Fassung (Windows, Linux/Steam Deck – Ziel Steam)
 
 Das Spiel läuft komplett ohne Server und ohne Netz. Die Hülle in `desktop/` verpackt den Build aus `dist/` mit
-Electron. Name im Fenster, Startmenü und in „Programme“: **1975 – A Football Manager**; Programm-/Ordnername
-technisch ohne Gedankenstrich (`1975 A Football Manager`), damit der Spielstand-Ordner überall gleich heißt.
+Electron. Name im Fenster, Startmenü, „Programme“ und Programmdatei: **Legacy FC** (`productName`, bis 12/2026
+„1975 A Football Manager“). Der **Benutzerordner** (Spielstände, localStorage, IndexedDB) heißt absichtlich weiter
+`1975 A Football Manager`: `desktop/main.cjs` setzt `userData` fest auf diesen Namen (`USER_DIR`), sonst würde
+Electron ihn aus dem neuen `productName` ableiten und bestehende Spielstände nicht mehr finden. Ebenso bleiben
+`appId` `de.fm1975.game` (Windows-Installer-Kennung/AppUserModelID – ein Wechsel würde neben der alten Fassung
+installieren statt sie zu aktualisieren), Protokoll `app://fm1975/` (Ursprung von localStorage/IndexedDB) und die
+Endung `.fm1975save`.
 
 | Datei | Aufgabe |
 |---|---|
@@ -38,7 +43,7 @@ npm run dist:dir       # nur release/linux-unpacked (schnell, für den Test)
 npm run dist:win:zip   # Windows-ZIP – geht auch unter Linux ohne Wine
 ```
 - Der NSIS-Installer und die portable .exe brauchen Windows (oder funktionierendes Wine). Unter Linux ohne Wine
-  entsteht nur das ZIP (entpacken, `1975 A Football Manager.exe` starten).
+  entsteht nur das ZIP (entpacken, `Legacy FC.exe` starten).
 - Steht `GH_TOKEN`/`GITHUB_TOKEN` in der Umgebung, hält electron-builder das für einen Veröffentlichungs-Lauf und
   bricht ohne Git-Repository mit „reading 'channel'“ ab → `env -u GH_TOKEN -u GITHUB_TOKEN npm run dist:linux`.
 - `npm run game` (in allen `dist:*` enthalten) baut das Spiel im Hauptordner neu – danach
@@ -49,17 +54,17 @@ npm run dist:win:zip   # Windows-ZIP – geht auch unter Linux ohne Wine
 `.github/workflows/desktop.yml` läuft bei jedem Push auf `main` (außer reinen Doku-Änderungen), bei einem Tag
 `v*` und von Hand (Actions → Desktop-Build → Run workflow). Je Plattform: `npm ci`, Typprüfung, Bauen,
 Desktop-Test (Windows nur als Hinweis), Artefakte:
-- `FM1975-Windows-Installer-…` = `FM1975-<version>-Setup.exe` (Installer, legt Startmenü-/Desktop-Verknüpfung an)
-- `FM1975-Windows-Portable-…` = `FM1975-<version>-portable.exe` (ohne Installation) + ZIP
-- `FM1975-Linux-…` = AppImage
+- `LegacyFC-Windows-Installer-…` = `LegacyFC-<version>-Setup.exe` (Installer, legt Startmenü-/Desktop-Verknüpfung an)
+- `LegacyFC-Windows-Portable-…` = `LegacyFC-<version>-portable.exe` (ohne Installation) + ZIP
+- `LegacyFC-Linux-…` = AppImage
 
 Artefakte bleiben 14 Tage (Tags 90 Tage). Ein neuer Push bricht den laufenden Build ab.
 
 **Herunterladen (ohne Vorkenntnisse):** github.com/Oukbok/FM1975 öffnen (angemeldet) → oben „Actions“ →
 links „Desktop-Build“ → obersten Lauf mit grünem Haken anklicken → ganz unten „Artifacts“ →
-„FM1975-Windows-Installer-…“ anklicken (lädt eine ZIP) → ZIP entpacken → `FM1975-…-Setup.exe` doppelklicken.
+„LegacyFC-Windows-Installer-…“ anklicken (lädt eine ZIP) → ZIP entpacken → `LegacyFC-…-Setup.exe` doppelklicken.
 Windows zeigt „Der Computer wurde durch Windows geschützt“ (Programm nicht signiert): „Weitere Informationen“ →
-„Trotzdem ausführen“. Installer durchklicken, Spiel über Startmenü/Desktop „1975 – A Football Manager“ starten.
+„Trotzdem ausführen“. Installer durchklicken, Spiel über Startmenü/Desktop „Legacy FC“ starten.
 
 ## Testen
 `npm run test:desktop` (im Hauptordner):
@@ -73,7 +78,7 @@ Windows zeigt „Der Computer wurde durch Windows geschützt“ (Programm nicht 
    `APP=<datei>` testet einen anderen Build (AppImage ohne FUSE: zusätzlich `APPIMAGE_EXTRACT_AND_RUN=1`).
 
 ## Wo liegen die Spielstände?
-Benutzerordner der App → Unterordner `saves` (im Hauptmenü unten links „Spielstand-Ordner öffnen“):
+Benutzerordner der App → Unterordner `saves` (im Hauptmenü unten links „Spielstand-Ordner öffnen“; Ordnername bleibt nach der Umbenennung in „Legacy FC“ unverändert):
 - Windows `%APPDATA%\1975 A Football Manager\saves`
 - Linux/Steam Deck `~/.config/1975 A Football Manager/saves`
 
@@ -122,7 +127,7 @@ Spielstände liegen außerhalb des Programmordners und bleiben bei Updates und N
 - **Depots**: je eines für Windows (`desktop/release/win-unpacked`) und Linux (`desktop/release/linux-unpacked`);
   hochladen mit `steamcmd` + `app_build.vdf`/`depot_build_*.vdf` (z. B. Ordner `desktop/steam/`, Zugangsdaten
   nur als GitHub-Secret), am besten als weiterer Job im Workflow bei Tags. Für Steam die entpackten Ordner
-  nehmen, nicht Installer/AppImage. Startoption Windows `1975 A Football Manager.exe`, Linux `fm1975`.
+  nehmen, nicht Installer/AppImage. Startoption Windows `Legacy FC.exe`, Linux `legacy-fc`.
 - **Steam Cloud** (Auto-Cloud, ohne Code): Pfad `saves/` im Benutzerordner, Muster `*.fm1975save` (optional
   `*.meta.json`; `.bak`/`.tmp` nicht) – Windows-Wurzel `WinAppDataRoaming`, Linux `LinuxXdgConfigHome`,
   Unterordner `1975 A Football Manager/saves`. Ein Stand nach 60 Jahren ≈ 5 MB komprimiert → Kontingent z. B.

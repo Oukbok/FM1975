@@ -61,8 +61,8 @@ export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
 
       {view === 'main' && <>
         <div className="st-logo">
-          <span className="y">1975</span>
-          <span className="n">A FOOTBALL MANAGER</span>
+          <span className="y">Legacy<em>FC</em></span>
+          <span className="n">Est. 1975</span>
           <span className="t">Ein Verein. Fünf Jahrzehnte.</span>
         </div>
         <nav className="st-menu" aria-label="Hauptmenü">

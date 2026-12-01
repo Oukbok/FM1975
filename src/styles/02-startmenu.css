@@ -305,6 +305,9 @@
   letter-spacing: 7px;
   color: var(--st-accent);
 }
+.st-logo .y, .st-logo .n { text-transform: uppercase; } /* Text „Legacy FC“ / „Est. 1975“ */
+.st-logo .n { margin-top: 10px; }
+.st-logo .y em { font-style: normal; color: var(--st-accent); margin-left: 0.2em; }
 .st-logo .t { font-size: 19px; color: var(--st-muted); margin-top: 8px; }
 .st-menu {
   position: absolute;

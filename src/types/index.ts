@@ -1,6 +1,6 @@
 import type { CupRoundV2 } from './euro2';
 // =============================================================================
-// FOOTBALL MANAGER 1980 — Zentrale Typ-Definitionen
+// Legacy FC — Zentrale Typ-Definitionen
 // 1. Liga Saison 1980/81
 // =============================================================================
 // Dieses Modul enthält ALLE TypeScript-Interfaces und Types des Spiels.

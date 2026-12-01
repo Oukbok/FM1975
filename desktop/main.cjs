@@ -1,5 +1,5 @@
 // =============================================================================
-// 1975 – A Football Manager · Desktop-Hülle (Windows/Linux, Ziel Steam inkl. Steam Deck)
+// Legacy FC · Desktop-Hülle (Windows/Linux, Ziel Steam inkl. Steam Deck)
 // -----------------------------------------------------------------------------
 // Lädt das gebaute Spiel aus ../dist über ein eigenes Protokoll (app://fm1975/),
 // damit Einstellungen (localStorage) und Datensätze/Wappen (IndexedDB) einen festen
@@ -12,9 +12,14 @@ const { pathToFileURL } = require('node:url');
 const { createSaveFiles } = require('./saves.cjs');
 
 const ORIGIN = 'app://fm1975/';
-const TITLE = `1975 – A Football Manager · v${app.getVersion()}`;
+const TITLE = `Legacy FC · v${app.getVersion()}`;
 const DIST = app.isPackaged ? path.join(process.resourcesPath, 'dist') : path.join(__dirname, '..', 'dist');
 
+// Benutzerordner bleibt beim alten Namen (Spiel hieß bis 12/2026 „1975 A Football Manager“): Electron leitet ihn
+// sonst aus productName ab – mit „Legacy FC“ lägen Spielstände (saves/), localStorage und IndexedDB plötzlich
+// in einem neuen, leeren Ordner. Fester Name = bestehende Stände bleiben erhalten, Steam-Cloud-Pfad unverändert.
+const USER_DIR = '1975 A Football Manager';
+app.setPath('userData', path.join(app.getPath('appData'), USER_DIR));
 // Tests (tests/desktop-test.mjs) nutzen einen eigenen Benutzerordner und keine Rückfrage beim Beenden.
 if (process.env.FM1975_USER_DATA) app.setPath('userData', path.resolve(process.env.FM1975_USER_DATA));
 const TEST = process.env.FM1975_TEST === '1';

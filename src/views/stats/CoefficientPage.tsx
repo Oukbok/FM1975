@@ -1,6 +1,6 @@
 // =============================================================================
 // Statistiken › International › Fünfjahreswertung (Wunsch Pascal: Mix aus 5-jahres-wertung.de
-// und kicker, eher an 5-jahres-wertung.de orientiert, im Stil des FM1975 übersichtlich).
+// und kicker, eher an 5-jahres-wertung.de orientiert, im Stil von Legacy FC übersichtlich).
 // Eine Tabelle über die volle Breite (Kopf fest, Liste scrollt intern): Platz | Vorjahr mit
 // Bewegung | Land | Starter noch dabei (gesamt) | vier abgeschlossene Saisons + laufende (live) |
 // Gesamt | Teampunkte | Rückstand | Startplätze der Folgesaison je Wettbewerb; Zeilen nach

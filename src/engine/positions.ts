@@ -1,5 +1,5 @@
 // =============================================================================
-// FOOTBALL MANAGER 1980 — Positions-Eignung & Attribut-Gewichtungen
+// Legacy FC — Positions-Eignung & Attribut-Gewichtungen
 // =============================================================================
 // Zentrale Quelle für die *positionsspezifische Stärke* eines Spielers.
 //

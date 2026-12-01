@@ -37,7 +37,7 @@ const writeIndex = (fontFiles = []) => writeFileSync(`${out}/index.html`, `<!DOC
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>1975 – A Football Manager</title>
+    <title>Legacy FC</title>
 ${fontFiles.map((f) => `    <link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin />\n`).join('')}    <link rel="stylesheet" href="app.css" />
   </head>
   <body>
@@ -58,7 +58,7 @@ writeFileSync(`${out}/editor/index.html`, `<!DOCTYPE html>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="../" />
-    <title>1975 – Datensatz-Editor</title>
+    <title>Legacy FC – Datensatz-Editor</title>
     <link rel="stylesheet" href="editor/editor.css" />
   </head>
   <body>

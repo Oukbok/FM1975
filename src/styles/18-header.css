@@ -32,6 +32,8 @@
 .hd-logo-title span { font-family: var(--font-logo); font-size: 17.5px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; }
 .hd-logo-title span:first-child { color: var(--accent); }
 .hd-logo-title span:last-child { color: var(--text-2); }
+.hd-logo-year { text-transform: uppercase; white-space: nowrap; } /* Text „Legacy FC“, Großschrift nur per CSS */
+.hd-logo-year em { font-style: normal; color: var(--accent); margin-left: 0.22em; }
 
 .hd-nav { display: flex; align-items: center; justify-content: flex-start; gap: 5px; flex: 1 1 auto; overflow-x: auto; scrollbar-width: none; height: 100%; }
 .hd-nav::-webkit-scrollbar { display: none; }

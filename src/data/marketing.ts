@@ -1,5 +1,5 @@
 // =============================================================================
-// 1975 – A Football Manager — Marketing / Werbung
+// Legacy FC — Marketing / Werbung
 // =============================================================================
 // Werbebudgets je Bereich, per Schieberegler einstellbar. Die KOSTEN steigen
 // LINEAR mit dem Regler, der NUTZEN aber mit ABNEHMENDEM Grenzertrag (exponentiell

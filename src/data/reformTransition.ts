@@ -1,5 +1,5 @@
 // =============================================================================
-// 1975 – A Football Manager — SAISONWECHSEL DER LIGAPYRAMIDE (Auf-/Abstieg, Reformen)
+// Legacy FC — SAISONWECHSEL DER LIGAPYRAMIDE (Auf-/Abstieg, Reformen)
 // =============================================================================
 // Rechnet aus den Endständen aller Divisionen die Besetzung der neuen Saison:
 // generischer Auf-/Abstieg (normalTransition) oder – zur Saison einer noch nicht

@@ -1,5 +1,5 @@
 // =============================================================================
-// FOOTBALL MANAGER 1980 — Transfer-Engine (vereinfacht)
+// Legacy FC — Transfer-Engine (vereinfacht)
 // =============================================================================
 
 import { recordTransfer } from './history';

@@ -1,5 +1,5 @@
 // =============================================================================
-// FOOTBALL MANAGER 1980 — Trainings-Engine (vereinfacht)
+// Legacy FC — Trainings-Engine (vereinfacht)
 // Erhöht Attribute je nach Fokus; hohe Intensität -> Müdigkeit/Verletzungsrisiko.
 // =============================================================================
 

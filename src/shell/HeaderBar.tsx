@@ -49,9 +49,10 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
   return (
     <header className={`hd-bar ${screen === 'dashboard' ? 'hd-bar--zentrale' : ''}`}>
       <div className="hd-logo">
-        <span className="hd-logo-year">1975</span>
+        {/* Spielname „Legacy FC“ (bis 12/2026 „1975 – A Football Manager“); „Est. 1975“ entfällt auf 1366×768 */}
+        <span className="hd-logo-year" aria-label="Legacy FC">Legacy<em>FC</em></span>
         <span className="hd-logo-div" aria-hidden="true" />
-        <span className="hd-logo-title"><span>A Football</span><span>Manager</span></span>
+        <span className="hd-logo-title"><span>Est.</span><span>1975</span></span>
       </div>
 
       <nav className="hd-nav">

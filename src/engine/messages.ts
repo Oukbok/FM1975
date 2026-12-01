@@ -1,5 +1,5 @@
 // =============================================================================
-// FOOTBALL MANAGER 1980 — Nachrichten-/E-Mail-System
+// Legacy FC — Nachrichten-/E-Mail-System
 // =============================================================================
 // Erzeugt und verwaltet Inbox-Nachrichten ("Nachrichten"-Bereich).
 // Jede Nachricht ist eine kleine E-Mail (Absender, Betreff, Datum, Fließtext)

@@ -1,5 +1,5 @@
 // =============================================================================
-// FOOTBALL MANAGER 1980 — Form- & Fitness-System
+// Legacy FC — Form- & Fitness-System
 // =============================================================================
 // Form (0–100): kurzfristige Verfassung. Steigt nach guten Leistungen/Ergebnissen,
 //   sinkt nach schlechten. Wird nach jedem Spiel aktualisiert und driftet leicht

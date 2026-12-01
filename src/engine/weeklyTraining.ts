@@ -1,5 +1,5 @@
 // =============================================================================
-// FOOTBALL MANAGER 1980 — Wochen-Trainingsplaner-Engine
+// Legacy FC — Wochen-Trainingsplaner-Engine
 // -----------------------------------------------------------------------------
 // Vorgefertigte Trainingsblöcke (decken ALLE Fähigkeitsbereiche ab), ein
 // 7×3-Wochenplan (Mo..So, je Einheit 1 / Einheit 2 / Extraeinheit) sowie die

@@ -1,5 +1,5 @@
 // =============================================================================
-// FOOTBALL MANAGER 1980 — Speichern & Laden
+// Legacy FC — Speichern & Laden
 // =============================================================================
 // Speicherstände werden als JSON abgelegt – im Browser in IndexedDB, in der
 // Desktop-Fassung als Dateien (engine/saveStore.ts), Rückfall localStorage. Der zentrale

@@ -146,7 +146,7 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
       <div className="ng-bg" aria-hidden><img src="assets/start-grandstand.webp" alt="" draggable={false} /></div>
       <header className="ng-head">
         <div className="ng-brand">
-          <span className="ng-brand-y">1975</span>
+          <span className="ng-brand-y">Legacy FC</span>
           <span className="ng-brand-t">Neue Karriere</span>
           {step > 0 && fullName(d) ? <span className="ng-brand-n">{fullName(d)}</span> : null}
         </div>

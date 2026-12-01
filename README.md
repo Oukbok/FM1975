@@ -1,4 +1,6 @@
-# 1975 – A Football Manager
+# Legacy FC
+
+(bis 12/2026 „1975 – A Football Manager“; Repo/Ordner heißen weiter `fm1975`)
 
 Ein Fußballmanager im Browser: Start in der Saison 1975/76, einen Verein über die Jahrzehnte führen – durch Ligareformen und Regeländerungen, mit Finanzen, Jugendarbeit und Europapokal.
 

@@ -1,5 +1,5 @@
 // =============================================================================
-// 1975 – A Football Manager — Finanz-Engine
+// Legacy FC — Finanz-Engine
 // =============================================================================
 // Bucht Einnahmen und Ausgaben fortlaufend über die Saison und schreibt den
 // Kontostand real fort. Alle Grundwerte in 1975-DM (Recherche

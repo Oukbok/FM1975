@@ -1,5 +1,5 @@
 // =============================================================================
-// FOOTBALL MANAGER 1980 — Kalender-Engine
+// Legacy FC — Kalender-Engine
 // Erzeugt den Saisonkalender und steuert das Auto-Advance (1 Tag/Sek).
 // =============================================================================
 

@@ -1,5 +1,5 @@
 // =============================================================================
-// FOOTBALL MANAGER 1980 — Entwickler-Wiki (Single Source of Truth im Code)
+// Legacy FC — Entwickler-Wiki (Single Source of Truth im Code)
 // =============================================================================
 // Dokumentiert ALLE Spielmechaniken. Wird 1:1 im In-App-Wiki (durchsuchbar,
 // nach Kategorien) angezeigt. Eine menschenlesbare Master-Kopie liegt in
@@ -94,8 +94,8 @@ Das Feld **Suchen** im dunkelblauen Bereichskopf unter dem Vereinswappen (oder *
     category: 'core',
     title: 'Spielüberblick',
     keywords: ['bundesliga', '1975', 'saison', 'punkte', 'weiter', 'epoche', 'chronik', 'menü', 'reiter', 'drittes menü'],
-    body: `## 1975 – A Football Manager
-Deutsche Retro-Fußballmanager-Simulation. Der Spielstand startet in der **Saison 1975/76** (18 Vereine, 34 Spieltage) im Libero-Zeitalter und lässt sich über Jahrzehnte fortführen — Saison für Saison. Startdatum: **1. Juli 1975** (UTC).
+    body: `## Legacy FC
+Deutsche Retro-Fußballmanager-Simulation (bis 12/2026 „1975 – A Football Manager“). Der Spielstand startet in der **Saison 1975/76** (18 Vereine, 34 Spieltage) im Libero-Zeitalter und lässt sich über Jahrzehnte fortführen — Saison für Saison. Startdatum: **1. Juli 1975** (UTC).
 
 ## Zeitfortschritt
 - Der Kalender läuft tageweise. Mit dem **Weiter**-Button oben rechts (oder der **Leertaste**) startest/stoppst du den Auto-Advance.
@@ -1483,7 +1483,7 @@ Die Vertrautheit ist der Vertrautheits-Faktor der **Positionseignung** (siehe do
     title: 'Positionen & Seiten (Kürzel)',
     keywords: ['position', 'kürzel', 'rv', 'lv', 'rm', 'lm', 'ra', 'la', 'iv', 'vorstopper', 'seite', 'fuß', 'linksfuß'],
     body: `## Positionen und ihre Kürzel
-Positionen sind **seitengenau** wie im Football Manager:
+Positionen sind **seitengenau** wie in modernen Manager-Spielen:
 
 | Kürzel | Position |
 |--------|----------|

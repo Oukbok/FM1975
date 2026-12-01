@@ -1,5 +1,5 @@
 // =============================================================================
-// FOOTBALL MANAGER 1980 — Liga-Engine
+// Legacy FC — Liga-Engine
 // Spielplan-Generierung (34 Spieltage) & Tabellenberechnung.
 // =============================================================================
 
