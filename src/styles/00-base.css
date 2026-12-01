@@ -39,6 +39,7 @@
   --accent-dim: var(--club-accent-hover, #a81a23);
   --accent-ink: var(--club-accent-ink, #ffffff);   /* Text auf Akzentflächen */
   --accent-rgb: var(--club-accent-rgb, 200, 32, 42);   /* für rgba(var(--accent-rgb), a) */
+  --pp-head-tint: 0.06;   /* Deckkraft der Vereinsfarbe hinter dem Kopf im Spielerprofil */
   --accent-glow: rgba(var(--accent-rgb), 0.25);
   --accent-soft: rgba(var(--accent-rgb), 0.10);
   /* Hauptknopf (Weiter, .btn-primary, .b3-primary, „Simulieren“) – eigene Tokens, damit ein

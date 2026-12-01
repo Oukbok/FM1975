@@ -6,7 +6,6 @@
 // Trainingsfortschritt seit der ältesten Momentaufnahme.
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { Player, Position } from '../../types';
-import { POSITION_NAMES_DE } from '../../engine/positions';
 import { attrSpan, isEstimated, type Span } from '../../game/knowledge';
 import { EstValue } from '../EstValue';
 import Icon from '../Icon';
@@ -14,8 +13,6 @@ import { RestTip } from '../../ui/RestTip';
 import { ATTR_TIP } from '../../data/profileTips';
 import { ATTR_DE, GK_GROUP, GROUPS, attrTiers, sortedKeys, type AttrKey } from './shared';
 import { attrChanges } from './profileData';
-import { SPOTS } from './PositionPitch';
-import Select from '../../ui/Select';
 
 const G = Object.fromEntries(GROUPS.map((g) => [g.title, g])) as Record<string, (typeof GROUPS)[number]>;
 
@@ -28,8 +25,9 @@ function columns(p: Player, pos: Position) {
     : [[G.Ballbehandlung, G.Abschluss, G.Defensive, G.Standards], [G.Mental, G.Physis]];
 }
 
-export default function SkillsPanel({ p, pos, onPos, attr, onAttr }: {
-  p: Player; pos: Position; onPos: (pos: Position) => void;
+export default function SkillsPanel({ p, pos, attr, onAttr }: {
+  /** Position aus dem Profil-Kopf/Spielfeld (Auswahlfeld „für“ entfernt, Wunsch Pascal 12/2026). */
+  p: Player; pos: Position;
   /** Im Reiter Entwicklung gezeigte Fähigkeit (Zeile umrandet). */
   attr?: string;
   /** Klick auf eine Fähigkeit: im Reiter Entwicklung zeigen (fehlt bei fremden Spielern). */
@@ -48,11 +46,6 @@ export default function SkillsPanel({ p, pos, onPos, attr, onAttr }: {
     <section className="pp2-skills">
       <div className="pp2-skills-head">
         <h3 className="pp2-h">Fähigkeiten</h3>
-        <label className="pp2-forpos">für
-          <Select className="pp2-select" value={pos} onChange={(v) => onPos(v as Position)}>
-            {[...SPOTS].reverse().map((s) => <option key={s.pos} value={s.pos}>{s.pos} · {POSITION_NAMES_DE[s.pos]}</option>)}
-          </Select>
-        </label>
       </div>
 
       <div ref={colsRef} className={`pp2-skill-cols${columns(p, pos).length > 2 ? ' three' : ''}${est ? ' est' : ''}`}>
