@@ -13,6 +13,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Player, Club, Position } from '../types';
 import Icon from './Icon';
+import { clubAccent } from '../ui/clubAccent';
 import { preloadFace } from './PlayerAvatar';
 import ProfileHead from './player/ProfileHead';
 import ProfileTop from './player/ProfileTop';
@@ -118,12 +119,14 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
     if (fit > 0) setZoom(fit * z);
   }, []);
 
+  // Vereinsfarbe des Spielers (lesbar auf Papier) für Rückennummer und getönten Kopf (Wunsch Pascal 12/2026)
+  const headAccent = clubAccent(club?.colors);
   const tabs = extraTab ? [['extra', extraTab.label] as [Tab, string], ...TABS] : TABS;
   const active = tab === 'extra' && !extraTab ? 'general' : tab;
 
   return (
     <div className="modal-overlay" onClick={onClose} ref={ref} style={zoom || zIndex ? { zoom, zIndex } : undefined}>
-      <div className="modal pp-modal pp2" onClick={(e) => e.stopPropagation()} style={{ ['--club' as string]: club?.colors.primary ?? 'var(--border)' }}>
+      <div className="modal pp-modal pp2" onClick={(e) => e.stopPropagation()} style={{ ['--club' as string]: club?.colors.primary ?? 'var(--border)', ['--pp-club' as string]: headAccent.accent, ['--pp-club-rgb' as string]: headAccent.rgb }}>
         <div className="pp2-actions">
           {canNav && <>
             <button type="button" className="pp2-round pp2-nav-prev" onClick={() => go(-1)} title={`Vorheriger Spieler: ${list[(idx - 1 + list.length) % list.length].fullName}`}><Icon name="navPrev" size={18} /></button>
@@ -136,7 +139,7 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
         <div className="pp2-grid">
           <ProfileHead p={v} club={club} tag={tag} best={best} sel={sel} onSelect={setSel} />
           <ProfileTop p={v} sel={sel} best={best.map((b) => b.pos)} onSelect={setSel} />
-          <SkillsPanel p={v} pos={sel} onPos={setSel} attr={active === 'dev' && devView.startsWith('attr:') ? devView.slice(5) : undefined} onAttr={isEstimated(v) ? undefined : pickAttr} />
+          <SkillsPanel p={v} pos={sel} attr={active === 'dev' && devView.startsWith('attr:') ? devView.slice(5) : undefined} onAttr={isEstimated(v) ? undefined : pickAttr} />
           <div className="pp2-right">
             <nav className={`tabs pp-tabs pp2-tabs${tabs.length > 7 ? ' many' : ''}`}>
               {tabs.map(([t, l]) => <button key={t} className={`tab ${active === t ? 'active' : ''}`} onClick={() => setTab(t)}>{l}</button>)}
