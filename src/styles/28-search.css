@@ -12,10 +12,6 @@
 }
 .srch-btn:hover { background: rgba(var(--navy-ink-rgb), 0.14); }
 .srch-btn-lbl { font-size: 16px; font-weight: 600; color: var(--navy-ink-2); min-width: 64px; text-align: left; }
-.srch-kbd {
-  font-family: var(--font-ui); font-size: 12px; font-weight: 700; letter-spacing: 0.4px; color: var(--navy-ink-2);
-  border: 1px solid var(--navy-line); border-radius: 3px; padding: 1px 5px;
-}
 .srch-wrap.open .srch-btn { visibility: hidden; }
 
 /* Offenes Feld (Standard): rechtsbündig über dem Knopf; im Bereichskopf linksbündig unter dem Wappen (14-navigation.css .at-crest). */
@@ -120,5 +116,5 @@
 
 /* 1366 × 768 / Steam Deck: nur die Lupe (Platz in der Kopfleiste), Feld etwas schmaler. */
 [data-ui] .srch-btn { width: 46px; padding: 0; justify-content: center; }
-[data-ui] .srch-btn-lbl, [data-ui] .srch-kbd { display: none; }
+[data-ui] .srch-btn-lbl { display: none; }
 [data-ui] .srch-root, [data-ui] .srch-loading { width: 540px; }
