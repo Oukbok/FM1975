@@ -143,9 +143,12 @@ Im Spiel: `match/traitMods.ts` hängt die Merkmale an `MPlayer.trt` und führt j
 - Prüfung `node scripts/run-ts.mjs tests/ticker-variants-test.ts`: jede Szene (Symbol) ≥ 10 Varianten, nur bekannte Slots und Symbole, keine doppelten Sätze; ausgenommen sind nur ungenutzte Wortbausteine in `lexicon.ts`. Epochenbegriffe weiter mit `npm run test:texts`.
 - Misslungenes Tackling (`match/attack.ts` `dribbling`): Gewinnt der Verteidiger das Duell, trifft er mit `foulP(def, 0,07)` den Mann statt den Ball – Foul (`detail: 'tackle'`, Text `foul_tackle`), im Strafraum Elfmeter. Ausgleich: der geschlagene Verteidiger foult seltener (Grundwert 0,2 → 0,13). Matchbench 1000 Spiele je Epoche: Fouls, Gelb, Rot unverändert; Elfmeter je Spiel +0,02–0,04 (jetzt in allen Epochen im Soll).
 
+## Teil 3 (Rest) – Profilkopf mit allen Positionen ab „solide“ (umgesetzt)
+
+- `components/player/profileData.ts` `bestPositions`: alle Positionen, deren sicher bekannte Vertrautheit (`famSpan(...).lo`) mindestens „Solide“ ist, dazu immer die Stammposition; beste Eignung zuerst, höchstens 8 (`MAX_HEAD_POSITIONS`). Gemessen beim Spielstart: 1–7 Positionen, Median 3. Gilt für Profilkopf, Feld und Spieler-Infokarte (dort höchstens 5).
+
 ## Offen (nächste Teile)
 
 - **2c:** drei Stufen je Position (Kern ×3, Wichtig ×1,5, Ergänzend ×0,5) – optional. Skala-Streckung von Pascal am 01.12.2026 abgelehnt.
-- **3 (Rest):** Profilkopf mit allen Positionen ab „solide“ (wartet, bis der Profilkopf-Umbau des anderen Threads durch ist).
 - **4 (Rest):** Fan-Effekte der Identifikationsfigur; KI-Vereine weisen keine Mentoren zu.
 - **5 (Rest):** eigene Textmodus-Sätze auch für die 33 älteren Rollen; Auslosungs-Texte (`draw.ts`) haben noch weniger als zehn Varianten.
