@@ -121,9 +121,18 @@ Anzeige: `RatingResult.gains` / `RatingLogEntry.gains` → Bühne der Bewertungs
 
 Im Spiel: `match/traitMods.ts` hängt die Merkmale an `MPlayer.trt` und führt je Minute den Faktor `trf` auf `m.day` nach. Matchbench mit gleichem Spielstand: Tore/Spiel −0,05 gegenüber main, Rest im Rauschen.
 
+## Teil 4b – Charakter nur mit Grund, Mentor, Jugendtrainer (umgesetzt)
+
+- **Grundsatz:** Charakterwerte (`development.professionalism/ambition/adaptability/consistency/bigMatchTemperament`) ändern sich nur (1) in der Bewertungsrunde mit einer Zeile „… steigt (Mentor X)“ in Bewertung und Profil-Protokoll (`development.ts` `runRatingCeremony` → `applyCharacterRound`), Jugendspieler mit einer Nachricht der Jugendabteilung (`game/mentorGame.ts` `youthCharacterRound`), oder (2) durch Ereignisse mit Zentrale-Nachricht (`engine/randomEvents.ts`, `game/dressingRoomEvents.ts`, `game/trainingCampGame.ts` – unverändert).
+- **Sammeln:** `engine/characterGrowth.ts`, monatlich `game/mentorGame.ts` `monthlyCharacter` (nur eigener Verein) in `development.charPend` mit Grund `charSrc`; angewandt in ganzen Punkten, höchstens eine Stufe je Runde, insgesamt ±25 je Wert (`charShift`).
+- **Mentor (optional):** `Player.mentorId`, Rechtsklick „Mentor zuweisen …“ und Reiter Charakter › Mentor (`components/player/MentorModal.tsx`): Spieler 15–21, Mentoren Profis ab 24 aus dem eigenen Kader; je Mentor einer, mit Merkmal Mentor drei. Liste mit Eignung (Charakter-Gewinn, Positionsnähe, Führung, Merkmale), Positionsnähe in Worten und „Er lernt“ (+/− je Charakterwert). Prägung Δ = (Mentor − Junge) × 0,012 × Prägbarkeit (15–17: 1 · 18–19: 0,7 · 20–21: 0,4) × Nähe × Gewicht (Professionalität/Ehrgeiz 1,2, Konstanz/Nervenstärke 0,6); Vorzeigeprofi × 2 auf Professionalität, Merkmal Mentor × 1,3. In beide Richtungen.
+- **Jugendtrainer:** Spieler bis 19 des eigenen Vereins: Professionalität wird langsam zu `youthCoachTarget` gezogen (40 + Niveau × 0,35, höchstens 72), nie darüber – nicht inflationär. Messung `tests/mentor-test.ts`: Niveau 85, 40 → 53 in vier Jahren.
+- **Ein System:** Die Harmonie-Paarung „Mentor“ (`engine/harmonyPersonal.ts`) zählt einen zugewiesenen Mentor stärker (16 statt 12 Punkte, ohne Positionsbedingung); das Zufallsereignis „Routinier nimmt einen Jungen unter seine Fittiche“ (`randomEvents.ts`) wählt zuerst seine zugewiesenen Schützlinge. Verlässt der Mentor den Verein, löst sich die Zuweisung mit Nachricht.
+- i-Hilfe `mentor` in `data/infoTexts.ts` erklärt die Hebel.
+
 ## Offen (nächste Teile)
 
 - **2c:** drei Stufen je Position (Kern ×3, Wichtig ×1,5, Ergänzend ×0,5) – optional. Skala-Streckung von Pascal am 01.12.2026 abgelehnt.
 - **3 (Rest):** Profilkopf mit allen Positionen ab „solide“ (wartet, bis der Profilkopf-Umbau des anderen Threads durch ist).
-- **4b:** Persönlichkeit nur mit Grund, Vorbild optional, „Mentor zuweisen“, Jugendtrainer; Fan-Effekte der Identifikationsfigur.
+- **4 (Rest):** Fan-Effekte der Identifikationsfigur; KI-Vereine weisen keine Mentoren zu.
 - **5:** 12 neue Rollen, Textmodus mindestens 10 Varianten je Szene, Foul nach misslungenem Tackling im Dribbling.

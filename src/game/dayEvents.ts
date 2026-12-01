@@ -13,6 +13,7 @@ import { ownScoutQuality, refreshOwnEstimates } from './potentialKnowledge';
 import { CalendarEngine } from '../engine/calendar';
 import { drawRound, roundWinners, simulateCupTie } from '../engine/cup';
 import { RatingResult, RatingType, runRatingCeremony, ratingTendencies } from '../engine/development';
+import { youthCharacterRound } from './mentorGame';
 import { economyScale, euroMoneyFactor, yearOf } from '../engine/economy';
 import { drawEuroRound, simulateEuroTie } from '../engine/euro';
 import { book, bookCupHomeMatch, bookCupPrize } from '../engine/finances';
@@ -68,6 +69,8 @@ export function processDayEvents(g: Game, ui: DayUi, todaysEvents: CalendarEvent
           type === 'large' ? 'Große Saison-Bewertung' : type === 'medium' ? 'Winter-Bewertung' : 'Herbst-Bewertung');
         // Eigener Kader: Trainerteam und Jahre im Verein schärfen die Einschätzung (game/potentialKnowledge.ts).
         if (type !== 'small') refreshOwnEstimates(g);
+        // Jugendspieler: Charakter-Prägung zur Bewertung, mit Nachricht (game/mentorGame.ts).
+        youthCharacterRound(g, today, type === 'large' ? 'Große Saison-Bewertung' : type === 'medium' ? 'Winter-Bewertung' : 'Herbst-Bewertung');
         for (const pid of myClub.playerIds) {
           const p = g.players[pid];
           if (p) snapshotAttributes(p, today, `${type === 'large' ? 'Saisonbewertung' : type === 'medium' ? 'Winterbewertung' : 'Herbstbewertung'} ${g.season}`);

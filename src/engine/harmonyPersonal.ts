@@ -170,7 +170,10 @@ export function personalFactors(x: PersonalInput): HarmonyFactor[] {
 
   // Mentor
   const [old, young] = a.age >= b.age ? [a, b] : [b, a];
-  if (old.age >= 30 && young.age <= 22 && relatedPosition(old, young)) {
+  if (young.mentorId === old.id) {
+    // Zugewiesener Mentor (Rechtsklick „Mentor zuweisen“, engine/characterGrowth.ts): stärker, ohne Positionsbedingung.
+    out.push({ key: 'mentor', pts: 16, text: `${old.lastName} ist der Mentor des jungen ${young.lastName}.` });
+  } else if (old.age >= 30 && young.age <= 22 && relatedPosition(old, young)) {
     const co = characterOf(old), cy = characterOf(young);
     if (co.prof >= 55 && (old.attributes.leadership >= 60 || co.team >= 65) && cy.prof >= 40) {
       out.push({ key: 'mentor', pts: 12, text: `${old.lastName} nimmt den jungen ${young.lastName} unter seine Fittiche.` });
