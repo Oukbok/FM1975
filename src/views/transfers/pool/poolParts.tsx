@@ -13,6 +13,7 @@ import type { Club } from '../../../types';
 import { fmtPrice, vColor } from '../../../ui/format';
 import { moneyOfRow } from '../../../game/knownMoney';
 import { priceSpanText } from '../../../components/EstMoney';
+import { LevelBoxes } from '../../../ui/StepBoxes';
 
 const f1 = (x: number) => x.toLocaleString('de-DE', { minimumFractionDigits: x % 1 ? 1 : 0, maximumFractionDigits: 2 });
 
@@ -34,9 +35,7 @@ export function ValueEst({ g, r, e }: { g: Game; r: PoolRow; e: Estimate }) {
 export function KnowBar({ k }: { k: number }) {
   const n = Math.max(1, Math.round(k * 5));
   return (
-    <span className="pool-know" title={`Bekanntheit ${Math.round(k * 100)} %`}>
-      {[0, 1, 2, 3, 4].map((i) => <i key={i} className={i < n ? 'on' : ''} />)}
-    </span>
+    <LevelBoxes className="pool-know" level={n} size="s" title={`Bekanntheit ${Math.round(k * 100)} %`} />
   );
 }
 

@@ -313,8 +313,6 @@
 .gr-panel-head { display: flex; align-items: center; justify-content: space-between; font-size: 20px; }
 .gr-panel-head .modal-close { position: static; }
 .gr-pips { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--text-2); }
-.gr-pips i { width: 22px; height: 7px; border-radius: 4px; background: var(--border); }
-.gr-pips i.on { background: var(--accent); }
 .gr-pips span { margin-left: 8px; }
 
 /* Fankurve (views/club/FanCrowd.tsx) */

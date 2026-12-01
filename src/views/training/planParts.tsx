@@ -4,6 +4,7 @@ import { CellLock, OwnFixture } from '../../engine/trainingPlan';
 import { TrainingBlock } from '../../types';
 import { blockKind } from './plan/model';
 import type { PointerEvent as RPE } from 'react';
+import { LevelBoxes } from '../../ui/StepBoxes';
 
 // =============================================================================
 // Bausteine des Trainingsplans: Kachel in den Reitern rechts, Kachel im Ringbuch.
@@ -26,9 +27,7 @@ const intLevel = (b: TrainingBlock) => (b.load < 0 ? 0 : INT_TICKS[b.intensity])
 export function IntensityTicks({ b }: { b: TrainingBlock }) {
   const n = intLevel(b);
   return (
-    <span className="tp-ticks" title={b.load < 0 ? 'erholend' : `Intensität ${INTENSITY_LABELS[b.intensity]}`}>
-      {[1, 2, 3].map((i) => <i key={i} className={i <= n ? 'on' : ''} />)}
-    </span>
+    <LevelBoxes className="tp-ticks" level={n} of={3} tone="heat" size="xs" title={b.load < 0 ? 'erholend' : `Intensität ${INTENSITY_LABELS[b.intensity]}`} />
   );
 }
 

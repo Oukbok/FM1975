@@ -100,10 +100,7 @@
 .vt-levers li.plus .vt-lever-sign { color: var(--green); }
 .vt-levers li.minus .vt-lever-sign { color: var(--red); }
 .vt-lever-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.vt-lever-w { display: inline-flex; gap: 3px; }
-.vt-lever-w i { width: 7px; height: 12px; border-radius: 2px; background: rgba(var(--ink-rgb), 0.12); display: block; }
-.vt-levers li.plus .vt-lever-w i.on { background: var(--green); }
-.vt-levers li.minus .vt-lever-w i.on { background: var(--red); }
+
 
 /* --- Mitte: Verhandlungsposition --- */
 .vt-poscard > .vt-card-b { padding: 14px 22px 10px; }
@@ -208,9 +205,7 @@ button.vt-ask.adopt:focus-visible { outline: 2px solid var(--focus-ring); outlin
 .vt-pill.their { color: var(--navy-ink); background: var(--navy); }
 .vt-pill.mine { color: var(--accent-ink); background: var(--accent); }
 .vt-pill.na { visibility: hidden; }
-.vt-dots { display: inline-flex; gap: 4px; align-items: center; }
-.vt-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--text-3); display: block; }
-.vt-dots i.on { background: var(--text-2); border-color: var(--text-2); }
+
 .vt-lockbtn { width: 34px; height: 34px; border-radius: 4px; border: 1px solid transparent; background: none; color: var(--text-4); cursor: pointer; display: grid; place-items: center; padding: 0; }
 .vt-lockbtn:hover:not(:disabled) { background: rgba(var(--ink-rgb), 0.07); color: var(--text-2); }
 .vt-lockbtn.on { background: var(--accent); color: var(--accent-ink); }

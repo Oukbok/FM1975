@@ -34,7 +34,9 @@ import { ATTR_DE, strengthsWeaknesses } from '../components/player/shared';
 import { MON_FULL } from '../ui/format';
 
 export type Tone = 'good' | 'mid' | 'bad' | 'unknown';
-export interface InfoTile { key: string; label: string; word: string; tone: Tone; info: string }
+export interface InfoTile { key: string; label: string; word: string; tone: Tone; info: string;
+  /** Stufe 1–5 (bei grober Kenntnis Spanne bis `hi`) für die Kästchen-Skala; fehlt = unbekannt. */
+  lv?: number; hi?: number }
 export interface ScoutPoint { kind: '+' | '-' | 'o'; text: string }
 /** Zeile im Preisblock: Spanne (Ablöse = 1975-Basis, Gehalt = Wochengehalt 1975-Basis) oder Text. */
 export interface PriceLine { label: string; kind: 'fee' | 'wage' | 'text'; lo?: number; hi?: number; text?: string }
@@ -104,7 +106,7 @@ function attrTile(p: Player, key: typeof MENTAL[number], acc: CharacterAccuracy)
   const word = lo === hi ? LEVEL_WORDS[lo - 1] : `${LEVEL_WORDS[lo - 1]} bis ${LEVEL_WORDS[hi - 1]}`;
   // Aggressivität: hoch heißt hitzig (Fouls, Karten) – daher umgekehrte Färbung.
   const t = toneOf(lo, hi);
-  return { key, label, word, tone: key === 'aggression' ? flip(t) : t, info };
+  return { key, label, word, tone: key === 'aggression' ? flip(t) : t, info, lv: lo, hi: hi > lo ? hi : undefined };
 }
 
 function tilesFor(g: Game, p: Player | undefined): InfoTile[] {
@@ -113,6 +115,7 @@ function tilesFor(g: Game, p: Player | undefined): InfoTile[] {
   const out: InfoTile[] = cv.entries.map((e) => ({
     key: e.key, label: e.label, word: e.word, info: e.info,
     tone: e.level == null ? 'unknown' : toneOf(e.level, e.levelHi ?? e.level),
+    lv: e.level ?? undefined, hi: e.levelHi ?? undefined,
   }));
   for (const k of MENTAL) out.push(attrTile(p, k, cv.accuracy));
   return out;

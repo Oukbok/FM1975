@@ -137,3 +137,6 @@
 .mib-permit b { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .mib-permit b.ok { color: var(--green); }
 .mib-permit b.bad { color: var(--red); }
+/* Kästchen-Skala in den Kacheln: Farbe der Kachel (Aggressivität umgekehrt gefärbt) */
+.mib-tile .chs, .mib-tile .chs[data-tone] { --chs-c: var(--mi-c); }
+.mib-tile .chs i { width: 10px; height: 10px; }

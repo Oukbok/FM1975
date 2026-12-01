@@ -24,9 +24,7 @@
 .lrp-d.down { color: var(--neg); }
 .lrp-head .lrp-rep { display: block; }
 .lrp-money { display: inline-flex; align-items: center; gap: 8px; }
-.lrp-steps { display: inline-flex; gap: 2px; flex: none; }
-.lrp-steps i { width: 6px; height: 12px; border-radius: 1px; background: var(--border-soft); }
-.lrp-steps i.on { background: var(--accent); }
+.lrp-steps { flex: none; }
 .lrp-money small { font-size: 12.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; }
 .lrp-invlist { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-height: 0; flex: 1; }
 .lrp-invlist li { display: flex; flex-direction: column; gap: 2px; padding: 9px 0; border-bottom: 1px solid var(--border-soft); }

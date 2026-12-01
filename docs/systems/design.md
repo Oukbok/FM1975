@@ -20,3 +20,9 @@ Wunsch Pascal 11/2026 (freigegebenes Mockup Transfermarkt/Spielerpool): **künft
 - `PosCell` = `PosBadge count`: höchstens 2 Etiketten, weitere als grauer Chip „+N“ (Einblendung zeigt alle Positionen mit Stärke).
 - `StrengthValue` (Zahl sicher / Spanne geschätzt, fett), `StarRating` (Sterne mit Spanne), `RecCircle` (Note im Kreis, Text beim Zeigen), `KnowledgeBar` (senkrechter Wissensbalken), Nation nur als Flagge `NatFlagTip` (Name beim Zeigen). Werte fremder Spieler nur aus dem Wissenssystem (`marketInfoRows`, `knownMoney`).
 - Bedienung: Klick wählt (Spielerinfo-Box), Doppelklick öffnet das Profil, Pfeil hoch/runter (`usePlayerListKeys`), Strg/Umschalt = Mehrfachauswahl (`useMultiSelect`, `data-pid` am `tr` für das Rechtsklick-Menü, `bulk` z. B. „n scouten“), Spaltenköpfe sortieren.
+
+## Kästchen-Skalen (Wunsch Pascal 12/2026)
+Gestufte Angaben als Kästchen wie „Persönlichkeit“ im Spielerprofil: `ui/StepBoxes.tsx` (CSS `28-stepboxes.css`).
+- `LevelBoxes` – n von 5 (oder 3); `tone="quality"` rot → dunkelgrün (`--st-1…5`), `tone="heat"` gelb → rot für Wichtigkeit/Intensität (3 Kästchen).
+- `SignBoxes` – −2 … +2: Mitte grau, links zwei rote, rechts zwei grüne.
+- Größen `m` (Profil), `s` (Listen, Verhandlung, Wünsche), `xs` (Kacheln). Eingesetzt: Verhandlungstisch (Hebel, Wichtigkeit), Wünsche, Gründe, Ligen-Ansehen (Kaufkraft), Spielerpool (Bekanntheit), Trainingsplan (Intensität), Marketing (Zugkraft), Gelände (Ausbaustufe).

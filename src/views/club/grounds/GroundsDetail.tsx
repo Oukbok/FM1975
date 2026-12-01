@@ -22,6 +22,7 @@ import { KV, Meter } from '../../../ui/DashPage';
 import { vColor } from '../../../ui/format';
 import Icon from '../../../components/Icon';
 import { InfoTip } from '../../../ui/InfoTip';
+import { LevelBoxes } from '../../../ui/StepBoxes';
 
 const pct = (v: number) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', ',').replace(',0', '')} %`;
 const num = (v: number) => Math.round(v).toLocaleString('de-DE');
@@ -61,7 +62,7 @@ export function effectLines(key: GroundsModuleKey, d: GroundsLevelDef, club: Clu
 interface Props { g: Game; club: Club; gr: ClubGrounds; year: number; onChange: () => void; onClose: () => void; onPlot?: (k: PlotKey) => void }
 
 function Pips({ n, of }: { n: number; of: number }) {
-  return <div className="gr-pips">{Array.from({ length: of }).map((_, i) => <i key={i} className={i < n ? 'on' : ''} />)}<span>Stufe {n} / {of}</span></div>;
+  return <div className="gr-pips"><LevelBoxes level={n} of={of} /><span>Stufe {n} / {of}</span></div>;
 }
 
 export function ModuleDetail({ g, club, gr, year, onChange, onClose, onPlot, k }: Props & { k: GroundsModuleKey }) {
