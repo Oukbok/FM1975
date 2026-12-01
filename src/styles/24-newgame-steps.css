@@ -8,7 +8,7 @@
 .ng-portrait-stage {
   position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px;
   padding: 24px 24px 22px; background: center / cover no-repeat,
-    radial-gradient(ellipse 70% 55% at 50% 38%, color-mix(in srgb, var(--ng-amber) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 70% 55% at 50% 38%, color-mix(in srgb, var(--ng-accent) 16%, transparent), transparent 70%),
     linear-gradient(180deg, rgba(var(--ink-rgb), 0.05), rgba(var(--bg-rgb), 0.6));
 }
 .ng-portrait-stage .pa-photo, .ng-portrait-stage > svg, .ng-portrait-stage > img { border-radius: var(--ng-r); box-shadow: 0 18px 40px rgba(var(--shade-rgb), 0.5); }
@@ -46,12 +46,12 @@
 .ng-curve { position: absolute; inset: 18% 8% 18% 8%; width: 84%; height: 64%; }
 .ng-curve path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .ng-curve .hist { stroke: rgba(var(--ink-rgb), 0.4); stroke-width: 2; stroke-dasharray: 6 6; }
-.ng-curve .world { stroke: var(--ng-amber); stroke-width: 4; }
+.ng-curve .world { stroke: var(--ng-accent); stroke-width: 4; }
 .ng-rcard-body { display: flex; flex-direction: column; gap: 8px; padding: 22px 26px 26px; }
 .ng-rcard-body b { font: 600 36px/1.05 var(--font-display); letter-spacing: 1px; text-transform: uppercase; color: var(--text-hi); }
 .ng-rcard-body em { font-style: normal; font-size: 19px; font-weight: 600; color: var(--text); }
 .ng-rcard-body small { font-size: 15.5px; line-height: 1.5; color: var(--text-2); }
-.ng-rcard-body .ng-tag { background: color-mix(in srgb, var(--ng-amber) 22%, transparent); color: var(--ng-amber); }
+.ng-rcard-body .ng-tag { background: color-mix(in srgb, var(--ng-accent) 22%, transparent); color: var(--ng-accent); }
 .ng-rbottom { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--ng-gap); }
 .ng-scope { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ng-scopebtn {
@@ -71,7 +71,7 @@
 .ng-epoch-hero { gap: 16px; }
 .ng-epoch-art {
   position: relative; flex: 1 1 auto; min-height: 220px; overflow: hidden; border-radius: var(--ng-r);
-  background: center / cover no-repeat, linear-gradient(120deg, color-mix(in srgb, var(--ng-era-a, var(--ng-amber)) 34%, rgba(var(--bg-rgb), 0.9)), color-mix(in srgb, var(--ng-era-b, var(--ng-amber)) 18%, rgba(var(--bg-rgb), 0.95)));
+  background: center / cover no-repeat, linear-gradient(120deg, color-mix(in srgb, var(--ng-era-a, var(--ng-accent)) 34%, rgba(var(--bg-rgb), 0.9)), color-mix(in srgb, var(--ng-era-b, var(--ng-accent)) 18%, rgba(var(--bg-rgb), 0.95)));
 }
 .ng-epoch-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(var(--bg-rgb), 0.82)); }
 .ng-epoch-ghost { position: absolute; right: 3%; top: -6%; font: 700 300px/1 var(--font-display); letter-spacing: -4px; color: rgba(var(--ink-rgb), 0.08); user-select: none; }
@@ -113,7 +113,7 @@
 .ng-coming li.empty { border-bottom-color: rgba(var(--ink-rgb), 0.04); }
 .ng-coming li.note { grid-template-columns: minmax(0, 1fr); }
 .ng-coming li.note span { color: var(--text-3); }
-.ng-coming b { font: 600 22px/1 var(--font-display); color: var(--ng-amber); font-variant-numeric: tabular-nums; }
+.ng-coming b { font: 600 22px/1 var(--font-display); color: var(--ng-accent); font-variant-numeric: tabular-nums; }
 .ng-coming span { font-size: 16px; line-height: 1.3; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---- 4 Land ---------------------------------------------------------------- */
@@ -178,7 +178,7 @@
 .ng-row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ng-row-main b { font-size: 17.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ng-row-main small { font-size: 14px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ng-club.on { box-shadow: inset 4px 0 0 var(--club, var(--ng-amber)); }
+.ng-club.on { box-shadow: inset 4px 0 0 var(--club, var(--ng-accent)); }
 .ng-offers { display: flex; flex-direction: column; gap: 12px; }
 .ng-offer {
   display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 18px; padding: 16px 20px; text-align: left; cursor: pointer;
@@ -191,7 +191,7 @@
 
 /* Vereinsvorschau (auch Karriere) */
 .ng-detail { gap: 0; overflow: hidden auto; }
-.ng-clubband::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--club, var(--ng-amber)) 0 60%, var(--club-2, var(--club, var(--ng-amber))) 60%); }
+.ng-clubband::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--club, var(--ng-accent)) 0 60%, var(--club-2, var(--club, var(--ng-accent))) 60%); }
 .ng-detail-head { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 22px; align-items: center; margin-bottom: 18px; }
 .ng-detail-id { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ng-detail-name { font: 600 42px/1.02 var(--font-display); letter-spacing: 1px; text-transform: uppercase; color: var(--text-hi); }
@@ -201,7 +201,7 @@
 .ng-stat > span { font: 500 13px var(--font-display); letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-3); }
 .ng-stat > b { font: 600 22px var(--font-display); color: var(--text-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ng-meter { height: 4px; background: rgba(var(--ink-rgb), 0.1); border-radius: 1px; overflow: hidden; margin: 2px 0 10px; }
-.ng-meter > i { display: block; height: 100%; background: var(--ng-amber); }
+.ng-meter > i { display: block; height: 100%; background: var(--ng-accent); }
 .ng-kv { display: flex; justify-content: space-between; gap: 18px; padding: 8px 0; border-bottom: 1px solid rgba(var(--ink-rgb), 0.07); font-size: 15.5px; color: var(--text-3); }
 .ng-kv b { color: var(--text); font-weight: 600; text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ng-kits { display: flex; justify-content: center; gap: 34px; margin-top: 14px; }
@@ -251,7 +251,7 @@
 .ng-status-head b small { font-size: 15px; color: var(--text-3); }
 .ng-status p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text-2); }
 .ng-status[data-tone="on"] .ng-meter > i { background: var(--ng-on); }
-.ng-status[data-tone="warm"] .ng-meter > i { background: var(--ng-amber); }
+.ng-status[data-tone="warm"] .ng-meter > i { background: var(--ng-accent); }
 .ng-status[data-tone="hot"] .ng-meter > i { background: var(--ng-hot); }
 .ng-keyplayers { display: flex; flex-direction: column; }
 .ng-keyplayers .rl-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto 52px; align-items: center; gap: 10px; min-height: 46px; padding: 0 4px; border-bottom: 1px solid rgba(var(--ink-rgb), 0.08); }
@@ -288,22 +288,22 @@
 .ng-wh-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
 .ng-wh-facts > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 10px 12px; text-align: left;
   background: rgba(var(--bg-rgb), 0.5); border-radius: var(--ng-r); border-top: 3px solid var(--club, var(--ng-cool)); }
-.ng-wh-facts > div:nth-child(2) { border-top-color: var(--ng-amber); }
+.ng-wh-facts > div:nth-child(2) { border-top-color: var(--ng-accent); }
 .ng-wh-facts > div:nth-child(3) { border-top-color: var(--club-2, var(--ng-cool)); }
 .ng-wh-facts span { font: 500 13px var(--font-display); letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ng-wh-facts b { font: 500 20px var(--font-display); letter-spacing: 0.5px; color: var(--text-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ng-wh-facts .goal b { color: var(--ng-amber); }
+.ng-wh-facts .goal b { color: var(--ng-accent); }
 .ng-welcome .ng-kpi { border-top: 3px solid var(--club, var(--ng-cool)); }
-.ng-welcome .ng-kpi.k2 { border-top-color: var(--ng-amber); }
+.ng-welcome .ng-kpi.k2 { border-top-color: var(--ng-accent); }
 .ng-welcome .ng-kpi.k3 { border-top-color: var(--ng-cool); }
-.ng-welcome .ng-best { padding: 12px 14px; border-radius: var(--ng-r); border-left: 3px solid var(--club, var(--ng-amber));
+.ng-welcome .ng-best { padding: 12px 14px; border-radius: var(--ng-r); border-left: 3px solid var(--club, var(--ng-accent));
   background: linear-gradient(90deg, color-mix(in srgb, var(--club) 18%, transparent), transparent 75%); }
-.ng-welcome .ng-best-ovr { color: var(--ng-amber); }
+.ng-welcome .ng-best-ovr { color: var(--ng-accent); }
 .ng-wl-pos { font: 600 14px var(--font-display); letter-spacing: 1px; color: var(--text-2); }
-.ng-wl-rank b { color: var(--ng-amber); }
+.ng-wl-rank b { color: var(--ng-accent); }
 .ng-welcome .ng-status { padding-left: 14px; border-left: 3px solid var(--tone, var(--ng-off)); }
 .ng-welcome .ng-status[data-tone="on"] { --tone: var(--ng-on); }
-.ng-welcome .ng-status[data-tone="warm"] { --tone: var(--ng-amber); }
+.ng-welcome .ng-status[data-tone="warm"] { --tone: var(--ng-accent); }
 .ng-welcome .ng-status[data-tone="hot"] { --tone: var(--ng-hot); }
 .ng-welcome .ng-status-head b { color: var(--tone, var(--text-hi)); }
 .ng-welcome .ng-meter > i { transform-origin: left center; animation: ng-fill 1.1s 0.45s cubic-bezier(.2, .7, .2, 1) both; }
@@ -320,7 +320,7 @@
 .ng-natonly-tile { display: flex; flex-direction: column; gap: 8px; padding: 20px 20px 22px; min-width: 0;
   background: rgba(var(--bg-rgb), 0.4); border-radius: var(--ng-r); border-top: 3px solid var(--ng-cool);
   animation: ng-rise 0.5s calc(var(--i, 0) * 0.07s) cubic-bezier(.2, .7, .2, 1) both; }
-.ng-natonly-tile:nth-child(2) { border-top-color: var(--ng-amber); }
+.ng-natonly-tile:nth-child(2) { border-top-color: var(--ng-accent); }
 .ng-natonly-tile:nth-child(3) { border-top-color: var(--ng-on); }
 .ng-natonly-tile:nth-child(4) { border-top-color: var(--ng-info); }
 .ng-natonly-tile b { font: 500 24px var(--font-display); letter-spacing: 1px; text-transform: uppercase; color: var(--text-hi); }

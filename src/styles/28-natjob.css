@@ -89,4 +89,4 @@
 .ng-natrow small { color: var(--text-3); font-size: 13.5px; }
 .ng-natrow em { font-style: normal; font-weight: 700; text-align: right; color: var(--text-2); }
 .ng-natrow:not(:disabled):hover { background: rgba(var(--ink-rgb), 0.05); }
-.ng-natrow.on { background: color-mix(in srgb, var(--ng-amber) 12%, transparent); box-shadow: inset 3px 0 0 var(--ng-amber); }
+.ng-natrow.on { background: color-mix(in srgb, var(--ng-accent) 12%, transparent); box-shadow: inset 3px 0 0 var(--ng-accent); }
