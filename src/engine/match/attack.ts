@@ -306,7 +306,7 @@ function flanke(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MP
   const high = rng() < T.plan.highCross;
   const gk = keeperOf(O);
   if (high) {
-    // Torwart fängt die Flanke ab (Strafraumbeherrschung gegen Flankenqualität)
+    // Torwart fängt die Flanke ab (Hohe Bälle gegen Flankenqualität)
     if (gk && rng() < 0.11 * clamp((keeperValue(gk, 'air') / 65) ** 2, 0.4, 2) * clamp(68 / Math.max(30, cq), 0.6, 1.6)) {
       return fail(sim, T, O, 'claim', crosser, gk);
     }

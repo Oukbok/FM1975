@@ -38,13 +38,13 @@ type Rng = () => number;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 // -----------------------------------------------------------------------------
-// Spielerwert in der Halle: Technik, Ballkontrolle, Antritt und Wendigkeit zählen
+// Spielerwert in der Halle: Technik, Ballannahme, Antritt und Wendigkeit zählen
 // mehr als Kopfball und Zweikampfhärte (enger Raum, Bande als „Mitspieler“).
 // -----------------------------------------------------------------------------
 export function indoorSkill(p: Player): number {
   const a = p.attributes;
   if (p.naturalPosition === 'TW') return p.overall;
-  const tech = (a.technique + a.firstTouch + a.dribbling + a.ballControl + a.agility + a.acceleration + a.shooting) / 7;
+  const tech = (a.technique + a.firstTouch * 2 + a.dribbling + a.agility + a.acceleration + a.shooting) / 7;
   return 0.45 * p.overall + 0.55 * tech;
 }
 

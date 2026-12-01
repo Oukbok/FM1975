@@ -10,7 +10,7 @@ import { characterViewOf, type CharacterView } from '../../game/characterView';
 import { knowWord } from '../../game/playerPool';
 import { InfoTip } from '../../ui/InfoTip';
 import type { InfoKey } from '../../data/infoTexts';
-import type { CharacterKey } from '../../data/characterWords';
+import { LEVEL_WORDS, levelOf, type CharacterKey } from '../../data/characterWords';
 import { CharacterScale } from './CharacterScale';
 import { Section } from './shared';
 import { disciplineText, leadershipText } from './profileData';
@@ -27,6 +27,8 @@ function sourceNote(v: CharacterView): string {
   if (v.accuracy === 'grob') return `Scouts · grobe Einschätzung (${k})`;
   return `Scouts · ${k}`;
 }
+
+const levelWord = (v: number) => LEVEL_WORDS[levelOf(v) - 1];
 
 export default function CharacterTab({ p }: { p: Player }) {
   const g = useClubProfile()?.game;
@@ -49,6 +51,9 @@ export default function CharacterTab({ p }: { p: Player }) {
         <div className="pp-list chs-more">
           <div className="pp-line pp2-row"><span className="pp-line-lbl">Disziplin</span><span>{disciplineText(p)}</span></div>
           <div className="pp-line pp2-row"><span className="pp-line-lbl">Führungsqualitäten</span><span>{leadershipText(lead)} <span className="dim">({spanText(leadS)})</span></span></div>
+          {/* Spielerwerte 2.0 (12/2026): Lauffreudigkeit und Aggressivität stehen als Persönlichkeit hier statt unter den Fähigkeiten. */}
+          <div className="pp-line pp2-row"><span className="pp-line-lbl">Lauffreudigkeit</span><span>{levelWord(attrSpan(p, 'workRate').mid)} <span className="dim">({spanText(attrSpan(p, 'workRate'))})</span></span></div>
+          <div className="pp-line pp2-row"><span className="pp-line-lbl">Aggressivität</span><span>{levelWord(attrSpan(p, 'aggression').mid)} <span className="dim">({spanText(attrSpan(p, 'aggression'))})</span></span></div>
         </div>
       </Section>
     </div>

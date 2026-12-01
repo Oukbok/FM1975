@@ -33,7 +33,7 @@ const GROUP: Partial<Record<AttributeKey, AttrGroup>> = {
   heading: 'technik', tackling: 'technik', penalties: 'technik', freeKicks: 'technik', corners: 'technik',
   handling: 'technik', kicking: 'technik', aerialReach: 'technik',
   positioning: 'kopf', marking: 'kopf', interceptions: 'kopf', vision: 'kopf', decisions: 'kopf', composure: 'kopf',
-  concentration: 'kopf', teamwork: 'kopf', oneOnOnes: 'kopf', communication: 'kopf',
+  concentration: 'kopf', teamwork: 'kopf', oneOnOnes: 'kopf', communication: 'kopf', offTheBall: 'kopf', rushingOut: 'kopf',
   workRate: 'charakter', aggression: 'charakter', flair: 'charakter', leadership: 'charakter',
   experience: 'fest', fitness: 'fest',
 };

@@ -172,6 +172,11 @@ export interface PlayerAttributes {
   teamwork: number;
   /** Kreativität / Flair. */
   flair: number;
+  /**
+   * Laufwege (Spielerwerte 2.0, 12/2026): Freilaufen, Starts in den Rücken der Abwehr,
+   * Strafraumbesetzung. Alte Spielstände: game/loadMigrations.ts `migrateValueSet2`.
+   */
+  offTheBall: number;
 
   // --- Torwart-spezifisch ---
   /** Reflexe (nur relevant für TW). */
@@ -186,6 +191,8 @@ export interface PlayerAttributes {
   oneOnOnes: number;
   /** Kommandostärke / Organisation der Abwehr (TW). */
   communication: number;
+  /** Ablaufen (TW, 12/2026): Steilpässe hinter die Abwehr vor dem Stürmer erreichen. */
+  rushingOut: number;
 
   // --- Standardsituationen ---
   /** Elfmeter. */
@@ -2428,17 +2435,17 @@ export function potentialToStars(maxRating: number): number {
 /** Deutsche Anzeigenamen aller Attribute (für Training, Entwicklung & UI). */
 export const ATTRIBUTE_LABELS_DE: Record<AttributeKey, string> = {
   fitness: 'Fitness', stamina: 'Ausdauer', speed: 'Schnelligkeit', acceleration: 'Antritt',
-  strength: 'Kraft', jumping: 'Sprungkraft', agility: 'Agilität', balance: 'Balance',
-  technique: 'Technik', firstTouch: 'Ballannahme', shooting: 'Torschuss', shotPower: 'Schusskraft',
-  longShots: 'Distanzschuss', passing: 'Passspiel', longPassing: 'Langer Ball', crossing: 'Flanken',
+  strength: 'Kraft', jumping: 'Sprungkraft', agility: 'Beweglichkeit', balance: 'Balance',
+  technique: 'Technik', firstTouch: 'Ballannahme', shooting: 'Abschluss', shotPower: 'Schusskraft',
+  longShots: 'Fernschuss', passing: 'Passspiel', longPassing: 'Lange Bälle', crossing: 'Flanken',
   dribbling: 'Dribbling', ballControl: 'Ballkontrolle', heading: 'Kopfball',
-  tackling: 'Tackling', marking: 'Manndeckung', positioning: 'Stellungsspiel', interceptions: 'Abfangen',
-  experience: 'Erfahrung', vision: 'Übersicht', composure: 'Nervenstärke', concentration: 'Konzentration',
-  decisions: 'Entscheidung', leadership: 'Führung', workRate: 'Arbeitseinsatz', aggression: 'Aggressivität',
-  teamwork: 'Teamwork', flair: 'Kreativität',
-  reflexes: 'Reflexe', handling: 'Fangsicherheit', kicking: 'Abschlag', aerialReach: 'Strafraum',
-  oneOnOnes: 'Eins-gegen-Eins', communication: 'Kommandostärke',
-  penalties: 'Elfmeter', freeKicks: 'Freistöße', corners: 'Eckbälle',
+  tackling: 'Tackling', marking: 'Deckung', positioning: 'Stellungsspiel', interceptions: 'Spielgespür',
+  experience: 'Erfahrung', vision: 'Übersicht', composure: 'Ruhe', concentration: 'Konzentration',
+  decisions: 'Entscheidungen', leadership: 'Führungsqualitäten', workRate: 'Lauffreudigkeit', aggression: 'Aggressivität',
+  teamwork: 'Teamwork', flair: 'Kreativität', offTheBall: 'Laufwege',
+  reflexes: 'Reflexe', handling: 'Fangsicherheit', kicking: 'Spieleröffnung', aerialReach: 'Hohe Bälle',
+  oneOnOnes: 'Eins-gegen-Eins', communication: 'Kommunikation', rushingOut: 'Ablaufen',
+  penalties: 'Elfmeter', freeKicks: 'Freistöße', corners: 'Ecken',
 };
 
 /**

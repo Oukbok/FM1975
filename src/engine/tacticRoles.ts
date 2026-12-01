@@ -51,8 +51,8 @@ export const ROLES: RoleDef[] = [
   // --- Torwart ---
   { id: 'tw', label: 'Linientorwart', positions: ['TW'], base: true, text: 'Bleibt auf der Linie und im Strafraum. Die klassische Rolle.', keys: {} },
   { id: 'tw_mit', label: 'Mitspielender Torwart', positions: ['TW'], from: 1992, sweep: 0.12, ru: [1, 1.6, 1],
-    text: 'Rückt weit heraus, läuft Steilpässe ab und spielt im Aufbau mit. Braucht Ruhe am Ball und gutes Herauslaufen – sonst wird es gefährlich.',
-    keys: { oneOnOnes: 1, positioning: 0.8, decisions: 0.8, passing: 0.6, composure: 0.6, speed: 0.4, ballControl: 0.4 } },
+    text: 'Rückt weit heraus, läuft Steilpässe ab und spielt im Aufbau mit. Braucht Ruhe am Ball und gutes Ablaufen – sonst wird es gefährlich.',
+    keys: { rushingOut: 1, oneOnOnes: 0.8, decisions: 0.8, passing: 0.6, composure: 0.6, speed: 0.4, kicking: 0.4 } },
   // --- Libero ---
   { id: 'lib', label: 'Ausputzer', positions: ['LIB'], base: true, text: 'Letzter Mann hinter der Abwehr: sichert ab und klärt.', keys: {} },
   { id: 'lib_frei', label: 'Freier Mann', positions: ['LIB'], rf: { pass: 1.5, att: 2.2, def: 0.85 }, ru: [2.4, 1.3, 0.88],
@@ -116,7 +116,7 @@ export const ROLES: RoleDef[] = [
   { id: 'fl', label: 'Flügelstürmer', positions: WINGS, base: true, text: 'Kommt über außen: Flanke oder Zug zum Tor.', keys: {} },
   { id: 'fl_dribbler', label: 'Dribbler', positions: WINGS, rf: { att: 1.15, wide: 0.9 }, ru: [1.03, 0.95, 1],
     text: 'Sucht das Duell Mann gegen Mann. Viele Dribblings, weniger Flanken.',
-    keys: { dribbling: 1, acceleration: 0.8, agility: 0.7, flair: 0.7, ballControl: 0.7 } },
+    keys: { dribbling: 1, acceleration: 0.8, agility: 0.7, flair: 0.7, firstTouch: 0.7 } },
   { id: 'fl_inv', label: 'Inverser Flügel', positions: WINGS, from: 2004, rf: { wide: 0.5, att: 1.35 }, ru: [1.08, 1, 1],
     text: 'Zieht auf den starken Fuß nach innen und schießt. Flanken von der Grundlinie fallen weg.',
     keys: { shooting: 1, dribbling: 0.8, longShots: 0.6, technique: 0.6, acceleration: 0.6 } },
@@ -132,7 +132,7 @@ export const ROLES: RoleDef[] = [
     keys: { shooting: 1, composure: 0.8, positioning: 0.7, firstTouch: 0.7, heading: 0.5 } },
   { id: 'ms_wand', label: 'Wandspieler', positions: ['MS'], rf: { air: 1.5, att: 0.82, pass: 1.4 }, ru: [0.97, 1.6, 1],
     text: 'Macht hohe Bälle fest und legt für die Mitspieler ab. Selbst kommt er seltener zum Abschluss.',
-    keys: { strength: 1, heading: 1, jumping: 0.7, ballControl: 0.6, teamwork: 0.5 } },
+    keys: { strength: 1, heading: 1, jumping: 0.7, firstTouch: 0.6, teamwork: 0.5 } },
   { id: 'ms_konter', label: 'Konterstürmer', positions: ['MS'], rf: { att: 1.1, air: 0.5 }, ru: [1.02, 0.8, 1],
     text: 'Lauert an der letzten Linie auf den Steilpass. In der Luft und im Kombinationsspiel bringt er wenig.',
     keys: { speed: 1, acceleration: 1, shooting: 0.7, composure: 0.5, dribbling: 0.5 } },

@@ -13,8 +13,8 @@ import { seqId } from './idSeq';
 // Zuordnung Trainingsfokus -> betroffene Attribute
 const FOCUS_ATTRS: Record<TrainingFocus, AttributeKey[]> = {
   fitness: ['stamina', 'speed', 'acceleration'],
-  technique: ['technique', 'firstTouch', 'ballControl', 'dribbling'],
-  tactics: ['positioning', 'decisions', 'concentration', 'teamwork'],
+  technique: ['technique', 'firstTouch', 'dribbling'],
+  tactics: ['positioning', 'decisions', 'concentration', 'teamwork', 'offTheBall', 'interceptions'],
   strength: ['strength', 'jumping', 'aggression'],
   standards: ['penalties', 'freeKicks', 'corners', 'crossing'],
   shooting: ['shooting', 'shotPower', 'longShots', 'composure'],

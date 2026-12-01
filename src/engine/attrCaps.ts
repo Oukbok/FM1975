@@ -18,6 +18,7 @@
 // =============================================================================
 import type { AttributeKey, Player } from '../types';
 import { weightsFor } from './positions';
+import { levelOf } from '../data/characterWords';
 
 const FIELD_SKIP = new Set<AttributeKey>(['fitness', 'experience', 'leadership', 'workRate', 'aggression']);
 
@@ -27,16 +28,15 @@ function hash(s: string): number {
   return (h >>> 0) / 4294967296;
 }
 
-/** Stufe der Professionalität 0 (sehr niedrig) … 4 (sehr hoch), Grenzen wie im Charakter-Reiter. */
+/** Stufe der Professionalität 0 (sehr niedrig) … 4 (sehr hoch), dieselben Stufen wie im Charakter-Reiter. */
 export function profTier(prof: number | undefined): 0 | 1 | 2 | 3 | 4 {
-  const v = prof ?? 50;
-  return v >= 75 ? 4 : v >= 60 ? 3 : v >= 40 ? 2 : v >= 25 ? 1 : 0;
+  return (levelOf(prof ?? 50) - 1) as 0 | 1 | 2 | 3 | 4;
 }
 
 /** Höchster Einzelwert je Professionalitätsstufe. */
-export const PROF_ATTR_CAP = [88, 91, 94, 97, 99] as const;
+export const PROF_ATTR_CAP = [88, 91, 95, 99, 99] as const;
 /** Höchste Stärke je Professionalitätsstufe (99 = kein Deckel). */
-export const PROF_OVR_CAP = [80, 84, 88, 91, 99] as const;
+export const PROF_OVR_CAP = [82, 86, 89, 92, 99] as const;
 /** Deckel der Nicht-Paradewerte: Potenzial + 4, höchstens 95. */
 export const PLAIN_CAP_MAX = 95;
 
@@ -65,7 +65,9 @@ export function attrCap(p: Player, k: AttributeKey, potential: number): number {
   const parade = paradeAttrsOf(p).includes(k);
   let cap: number = PROF_ATTR_CAP[tier];
   if (parade) {
-    if (k === 'flair' || k === 'dribbling') cap = Math.max(cap, 97);
+    // Paradewerte dürfen ab mittlerer Professionalität bis 99 (sonst gäbe es praktisch keine 99).
+    if (tier >= 2) cap = 99;
+    else if (k === 'flair' || k === 'dribbling') cap = Math.max(cap, 97);
   } else {
     cap = Math.min(cap, PLAIN_CAP_MAX, Math.round(potential) + 4);
   }

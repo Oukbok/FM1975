@@ -32,10 +32,10 @@ export const ATTR_CLASS: Record<keyof PlayerAttributes, AttrClass> = {
   // Mental
   experience: 'mittel', vision: 'verdeckt', composure: 'verdeckt', concentration: 'verdeckt',
   decisions: 'verdeckt', leadership: 'verdeckt', workRate: 'verdeckt', aggression: 'mittel',
-  teamwork: 'verdeckt', flair: 'mittel',
+  teamwork: 'verdeckt', flair: 'mittel', offTheBall: 'verdeckt',
   // Torwart
   reflexes: 'sichtbar', handling: 'mittel', kicking: 'sichtbar', aerialReach: 'mittel',
-  oneOnOnes: 'mittel', communication: 'verdeckt',
+  oneOnOnes: 'mittel', communication: 'verdeckt', rushingOut: 'mittel',
   // Standards
   penalties: 'sichtbar', freeKicks: 'sichtbar', corners: 'sichtbar',
 };

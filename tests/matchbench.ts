@@ -5,7 +5,10 @@
 // Favoritenquote (stärkster gegen schwächsten Verein) und den Effekt
 // einer schlechten Aufstellung (falsche Positionen + müde Spieler).
 // =============================================================================
+import { readFileSync } from 'node:fs';
+import { decompressFromUTF16 } from 'lz-string';
 import { createNewGame } from '../src/game/newGame';
+import { migrateValueSet2 as migrateSaveForBench } from '../src/game/valueSet2Migration';
 import { bindStaffFactor } from '../src/game/staffGame';
 import { leagueClubs } from '../src/game/season';
 import { setEraYear } from '../src/engine/positions';
@@ -19,7 +22,17 @@ const N = Number(process.argv[2] ?? 3000);
 let seed = 7;
 Math.random = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
-const g = createNewGame({
+// SAVE=public/saves/test-3-jahre.txt: fester Spielstand statt neuer Welt – für Vorher/Nachher-Vergleiche
+// bei Änderungen, die die Erzeugung (und damit die Welt) verschieben. Ältere Stände werden wie beim
+// Laden auf das aktuelle Werteset gehoben (game/valueSet2Migration.ts).
+const g: any = process.env.SAVE ? (() => {
+  const raw = readFileSync(process.env.SAVE!, 'utf8');
+  const d = JSON.parse(raw.startsWith('LZ1:') ? decompressFromUTF16(raw.slice(4))! : raw);
+  const game = d.game ?? d.state ?? d;
+  setEraYear(Number(game.calendar.currentDate.slice(0, 4)));
+  migrateSaveForBench(game);
+  return game;
+})() : createNewGame({
   managedClubId: 'mgl',
   manager: { name: 'Sim', nationality: 'GER', birthYear: 1940, style: 'balanced', background: 'newcomer' } as any,
   difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300,
@@ -177,7 +190,7 @@ void wrong;
 let wrongPts = 0;
 for (let i = 0; i < N; i++) { const s = new MatchSim(club, opp, players, { year: 1985, seed: i * 13 + 5, humanClubIds: [club.id] }); s.runToEnd(); wrongPts += s.home.goals > s.away.goals ? 3 : s.home.goals === s.away.goals ? 1 : 0; }
 const fr = new Map<string, number>();
-for (const id of xi) { const p: Player = players[id]; fr.set(id, p.frische); p.frische = 50; }
+for (const id of xi) { const p: Player | undefined = players[id]; if (!p) continue; fr.set(id, p.frische); p.frische = 50; }
 let tiredPts = 0;
 for (let i = 0; i < N; i++) { const s = new MatchSim(club, opp, players, { year: 1985, seed: i * 13 + 5, humanClubIds: [club.id] }); s.runToEnd(); tiredPts += s.home.goals > s.away.goals ? 3 : s.home.goals === s.away.goals ? 1 : 0; }
 for (const [id, v] of fr) players[id].frische = v;
