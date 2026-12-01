@@ -196,7 +196,7 @@ export function CompetitionPage({ g, start, onWatch, onReplayDraw, season: seaso
   const seasonOpt = seasons.find((x) => x.season === season);
   const fullName = lockKey ? null : (
     <div className="cmp-fullname">
-      {!euroMode && <CountryFlag country={country.flag} height={14} noLink />}
+      {!euroMode && <CountryFlag country={country.flag} height={14} />}
       <b>{opts.find((o) => o.key === effKey)?.label ?? snap?.label ?? 'Wettbewerb'}</b>
       <span>{euroMode ? 'Europa' : country.name}</span>
       <span>Saison {season}{seasonOpt ? seasonSuffix(seasonOpt) : ''}</span>

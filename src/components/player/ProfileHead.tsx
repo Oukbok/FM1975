@@ -2,7 +2,8 @@
 // Wappen links oben, freigestellter Kopf schräg rechts unten davor (ohne Kasten), daneben Steckbrief – Stärke, Potenzial (Scout-Spanne), Nation,
 // Tabelle der sechs besten Positionen (Eignung), Fuß, Spielertyp, Charakter (Einschätzung).
 import { BOOST_DE, BOOST_PCT } from '../../engine/teamBoost';
-import { LeaderMark, LeaderShield } from './LeaderMark';
+import { LeaderShield } from './LeaderMark';
+import ProfileMarks from './ProfileMarks';
 import { NatFlag, NatLink } from '../competition/CountryFlag';
 import type { Player, Club, Position } from '../../types';
 import PlayerAvatar from '../PlayerAvatar';
@@ -40,14 +41,11 @@ export default function ProfileHead({ p, club, tag, best, sel, onSelect }: {
   return (
     <div className="pp2-id">
       <div className="pp2-title">
-        <h2 className="pp2-name">{p.shirtNumber ? <span className="pp2-no">{p.shirtNumber}.</span> : null}{p.fullName}<LeaderMark p={p} /></h2>
+        <h2 className="pp2-name"><span className="pp2-nametext">{p.shirtNumber ? <span className="pp2-no">{p.shirtNumber}.</span> : null}{p.fullName}</span><ProfileMarks p={p} club={club} g={g} /></h2>
         <div className="pp2-club">
           {club ? <ClubLink id={club.id}>{club.name}</ClubLink>
             : p.clubId && g && worldClubInfo(g, p.clubId) ? <ClubLink id={p.clubId}>{worldClubInfo(g, p.clubId)!.name}</ClubLink> : 'Vereinslos'}
-          {(p.isYouth || tag) && <span className="pp-tag">{tag ?? 'Jugend'}</span>}
-          {p.transferListed && <span className="pp-tag">Transferliste</span>}
-          {p.loan && <span className="pp-tag">{p.loan.fromClubId === g?.managedClubId ? 'Verliehen' : 'Leihe'}</span>}
-          {p.loanListed && <span className="pp-tag">Leihliste</span>}
+          {tag && <span className="pp-tag">{tag}</span>}
         </div>
       </div>
       <div className="pp2-idbody">

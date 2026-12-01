@@ -1,8 +1,11 @@
 // =============================================================================
 // Länderprofil überall aufrufbar (Wunsch Pascal: Klick auf eine Flagge öffnet eine
 // Übersicht des Landes). GameShell legt den Provider um das laufende Spiel; jede
-// Flagge (<CountryFlag> setzt `data-country`) öffnet per Klick das Profil – außer sie
-// liegt in einem Knopf, Link oder einer klickbaren Zeile (eigene Aktion). Das Fenster
+// Flagge (<CountryFlag> setzt `data-country`) öffnet per Klick das Profil – überall, auch
+// in Vereins-/Spieler-Links, Knöpfen und klickbaren Zeilen (Wunsch Pascal 12/2026: „das
+// Klicken auf eine Flagge soll überall das Popup der Nation öffnen“); der Klick geht dann
+// nicht an die Zeile/den Link weiter. Ausgenommen sind nur Auswahl-Elemente (Eingabefelder,
+// Auswahllisten, Ziehen & Ablegen) und `[data-nocountry]`. Das Fenster
 // (CountryModal) wird nachgeladen (shell/lazyParts.ts) und stapelt wie Vereins- und
 // Spielerprofil über ui/stackZ.ts.
 // =============================================================================
@@ -20,8 +23,8 @@ export interface CountryProfileApi {
 export const CountryProfileCtx = createContext<CountryProfileApi | null>(null);
 export const useCountryProfile = () => useContext(CountryProfileCtx);
 
-/** Elemente mit eigener Klick-Aktion: dort öffnet eine Flagge kein Profil. */
-const OWN_ACTION = '.club-link, .player-link, button, a, [role="button"], [role="tab"], [role="option"], .clickable, [data-dnd], [data-lu-drop], [data-nocountry], input, label, .sel3-pop';
+/** Auswahl-Elemente: dort wählt der Klick das Land/den Eintrag aus und öffnet kein Profil. */
+const OWN_ACTION = '[role="tab"], [role="option"], [role="listbox"], [data-dnd], [data-lu-drop], [data-nocountry], input, label, select, .sel3-pop';
 
 export function CountryProfileProvider({ g, onChange, onGoto, children }: {
   g: Game; onChange: () => void; onGoto?: (screen: string) => void; children: ReactNode;
@@ -43,6 +46,9 @@ export function CountryProfileProvider({ g, onChange, onGoto, children }: {
       const el = (e.target as Element | null)?.closest?.('[data-country]');
       const key = el?.getAttribute('data-country');
       if (!el || !key || !api.canOpen(key) || el.closest(OWN_ACTION)) return;
+      // Link/Zeile/Knopf darum herum soll nicht zusätzlich reagieren (Einfangphase am document: vor React).
+      e.preventDefault();
+      e.stopPropagation();
       api.open(key);
     };
     // Einfangphase: Fenster halten Klicks mit stopPropagation zurück (Overlay schließt sonst) –

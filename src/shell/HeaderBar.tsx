@@ -79,7 +79,7 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
             <ClubCrest club={myClub} size={60} />
             <span className="hd-club-name">{myClub.name}</span>
           </button>
-          <button type="button" className={`hd-nat hd-switch ${view === 'national' ? 'on' : 'off'}`} title={view === 'national' ? `Nationalteam ${natName(natCode)}` : `Zur Ansicht Nationalteam ${natName(natCode)}`}
+          <button type="button" data-nocountry className={`hd-nat hd-switch ${view === 'national' ? 'on' : 'off'}`} title={view === 'national' ? `Nationalteam ${natName(natCode)}` : `Zur Ansicht Nationalteam ${natName(natCode)}`}
             aria-pressed={view === 'national'} onClick={() => onView('national')}>
             <NatFlag nat={natCode} height={30} />
             <span className="hd-club-name">{natName(natCode)}</span>

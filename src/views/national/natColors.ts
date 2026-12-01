@@ -8,6 +8,7 @@ function colorsOf(f: FlagSpec): string[] {
     case 'nordic': return [f.cross, f.bg, f.inner ?? f.cross];
     case 'cross': case 'saltire': return [f.cross, f.bg];
     case 'crescent': return [f.bg, f.fg];
+    case 'diamond': return [f.fg, f.bg, f.globe];
     default: return [f.bg, f.dot ?? f.bg];
   }
 }

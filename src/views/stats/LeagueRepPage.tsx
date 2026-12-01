@@ -21,7 +21,7 @@ function Row({ r, i }: { r: LeagueRepRow; i: number }) {
     <div className={`lrp-row${r.home ? ' mine' : ''}`} data-key={r.key}>
       <span className="lrp-pos">{i + 1}</span>
       <span className="lrp-league">
-        <CountryFlag country={r.key} height={14} noLink />
+        <CountryFlag country={r.key} height={14} />
         <span className="lrp-names"><b>{r.league}</b><small>{r.land}{r.home ? ' · Heimatland' : r.overseas ? ' · Übersee' : ''}</small></span>
       </span>
       <span className="lrp-rep" title={`Ansehen ${r.rep.toFixed(1)} von 100`}>

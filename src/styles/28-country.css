@@ -5,8 +5,8 @@
 /* Flaggen öffnen im Spiel das Länderprofil (CountryProfileContext setzt .cflag-live am <html>). */
 .cflag-live .cflag[data-country] { cursor: pointer; transition: filter 0.12s ease; }
 .cflag-live .cflag[data-country]:hover { filter: brightness(1.12); }
-.cflag-live :is(button, a, [role="button"], .clickable, .club-link, .player-link) .cflag[data-country] { cursor: inherit; }
-.cflag-live :is(button, a, [role="button"], .clickable) .cflag[data-country]:hover { filter: none; }
+.cflag-live :is([role="option"], [role="tab"], [data-nocountry], label, .sel3-pop) .cflag[data-country] { cursor: inherit; }
+.cflag-live :is([role="option"], [role="tab"], [data-nocountry], label, .sel3-pop) .cflag[data-country]:hover { filter: none; }
 /* Flagge + Ländername als ein Link (Wunsch Pascal: auch Name und Zwischenraum öffnen das Länderprofil). */
 .cflag-link { display: inline-flex; align-items: center; gap: 7px; }
 .cflag-live .cflag-link[data-country] { cursor: pointer; }

@@ -9,13 +9,18 @@
 // =============================================================================
 
 export type FlagSpec =
-  | { kind: 'h'; c: string[]; emblem?: 'gdr' } // waagrechte Streifen (oben → unten), optional Wappen in der Mitte (DDR)
+  | { kind: 'h'; c: string[]; emblem?: 'gdr'; canton?: Canton } // waagrechte Streifen (oben → unten), optional Wappen in der Mitte (DDR) oder Feld oben links (USA, Chile …)
+  | { kind: 'diamond'; bg: string; fg: string; globe: string; band?: string } // Raute mit Kugel (Brasilien)
   | { kind: 'v'; c: string[] }              // senkrechte Streifen (links → rechts)
   | { kind: 'nordic'; bg: string; cross: string; inner?: string }
   | { kind: 'cross'; bg: string; cross: string }   // mittiges Kreuz (England, Schweiz)
   | { kind: 'saltire'; bg: string; cross: string } // Andreaskreuz (Schottland)
   | { kind: 'crescent'; bg: string; fg: string }   // Halbmond (Türkei)
   | { kind: 'plain'; bg: string; dot?: string; center?: boolean };   // einfarbig, optional Zeichen (Sowjetunion; mittig: Japan)
+
+/** Feld oben links über den Streifen (Gösch): Breite in Anteilen der Flagge, Höhe in Streifen;
+ *  optional Stern (Chile, Liberia), Sonne (Uruguay) oder Kreuz (Griechenland). */
+export interface Canton { bg: string; w: number; rows: number; mark?: 'star' | 'sun' | 'cross'; fg?: string }
 
 export interface CountryInfo { name: string; code: string; flag: FlagSpec }
 
@@ -41,7 +46,7 @@ export const COUNTRY_INFO: Record<string, CountryInfo> = {
   Tschechoslowakei: { name: 'Tschechoslowakei', code: 'TCH', flag: { kind: 'h', c: [W, R] } },
   Polen: { name: 'Polen', code: 'POL', flag: { kind: 'h', c: [W, R] } },
   Sowjetunion: { name: 'Sowjetunion', code: 'URS', flag: { kind: 'plain', bg: R, dot: Y } },
-  Griechenland: { name: 'Griechenland', code: 'GRE', flag: { kind: 'h', c: ['#3b6fb6', W, '#3b6fb6', W, '#3b6fb6'] } },
+  Griechenland: { name: 'Griechenland', code: 'GRE', flag: { kind: 'h', c: ['#3b6fb6', W, '#3b6fb6', W, '#3b6fb6', W, '#3b6fb6', W, '#3b6fb6'], canton: { bg: '#3b6fb6', w: 0.37, rows: 5, mark: 'cross', fg: W } } },
   Tuerkei: { name: 'Türkei', code: 'TUR', flag: { kind: 'crescent', bg: R, fg: W } },
   Rumaenien: { name: 'Rumänien', code: 'ROU', flag: { kind: 'v', c: [B, Y, R] } },
   // Nach den Staatsteilungen (data/worldSeed.ts COUNTRY_SPLITS)
@@ -64,10 +69,10 @@ export const COUNTRY_INFO: Record<string, CountryInfo> = {
   Zypern: { name: 'Zypern', code: 'CYP', flag: { kind: 'plain', bg: W, dot: '#d48a3a' } },
   Malta: { name: 'Malta', code: 'MLT', flag: { kind: 'v', c: [W, R] } },
   // Nationalitäten außerhalb Europas (Spielerlisten, Wunsch Pascal)
-  Brasilien: { name: 'Brasilien', code: 'BRA', flag: { kind: 'plain', bg: G, dot: Y, center: true } },
+  Brasilien: { name: 'Brasilien', code: 'BRA', flag: { kind: 'diamond', bg: G, fg: Y, globe: '#24407e', band: W } },
   Argentinien: { name: 'Argentinien', code: 'ARG', flag: { kind: 'h', c: ['#7fb4e0', W, '#7fb4e0'] } },
-  Uruguay: { name: 'Uruguay', code: 'URU', flag: { kind: 'h', c: [W, '#5a86c8', W, '#5a86c8', W] } },
-  USA: { name: 'USA', code: 'USA', flag: { kind: 'h', c: [R, W, R, W, R, W, R] } },
+  Uruguay: { name: 'Uruguay', code: 'URU', flag: { kind: 'h', c: [W, '#5a86c8', W, '#5a86c8', W, '#5a86c8', W, '#5a86c8', W], canton: { bg: W, w: 0.36, rows: 5, mark: 'sun', fg: Y } } },
+  USA: { name: 'USA', code: 'USA', flag: { kind: 'h', c: [R, W, R, W, R, W, R, W, R, W, R, W, R], canton: { bg: '#24407e', w: 0.4, rows: 7 } } },
   Japan: { name: 'Japan', code: 'JPN', flag: { kind: 'plain', bg: W, dot: R, center: true } },
   Suedkorea: { name: 'Südkorea', code: 'KOR', flag: { kind: 'plain', bg: W, dot: B, center: true } },
   Ghana: { name: 'Ghana', code: 'GHA', flag: { kind: 'h', c: [R, Y, G] } },
@@ -75,7 +80,7 @@ export const COUNTRY_INFO: Record<string, CountryInfo> = {
   Kamerun: { name: 'Kamerun', code: 'CMR', flag: { kind: 'v', c: [G, R, Y] } },
   Marokko: { name: 'Marokko', code: 'MAR', flag: { kind: 'plain', bg: R, dot: G, center: true } },
   Aegypten: { name: 'Ägypten', code: 'EGY', flag: { kind: 'h', c: [R, W, K] } },
-  Liberia: { name: 'Liberia', code: 'LBR', flag: { kind: 'h', c: [R, W, R, W, R] } },
+  Liberia: { name: 'Liberia', code: 'LBR', flag: { kind: 'h', c: [R, W, R, W, R, W, R, W, R, W, R], canton: { bg: '#24407e', w: 0.3, rows: 5, mark: 'star', fg: W } } },
   Elfenbeinkueste: { name: 'Elfenbeinküste', code: 'CIV', flag: { kind: 'v', c: ['#e08a3c', W, G] } },
   Israel: { name: 'Israel', code: 'ISR', flag: { kind: 'h', c: [W, B, W, W, W, B, W] } },
   // Weitere Nationalitäten der Spieler (Spielerprofil zeigt die Flagge statt des Kürzels).
@@ -92,7 +97,7 @@ export const COUNTRY_INFO: Record<string, CountryInfo> = {
   Mexiko: { name: 'Mexiko', code: 'MEX', flag: { kind: 'v', c: [G, W, R] } },
   Kanada: { name: 'Kanada', code: 'CAN', flag: { kind: 'v', c: [R, W, W, R] } },
   // Nationalmannschaften (Turniere, Wunsch Pascal #36)
-  Chile: { name: 'Chile', code: 'CHI', flag: { kind: 'h', c: [W, R] } },
+  Chile: { name: 'Chile', code: 'CHI', flag: { kind: 'h', c: [W, R], canton: { bg: '#24407e', w: 1 / 3, rows: 1, mark: 'star', fg: W } } },
   Peru: { name: 'Peru', code: 'PER', flag: { kind: 'v', c: [R, W, R] } },
   Paraguay: { name: 'Paraguay', code: 'PAR', flag: { kind: 'h', c: [R, W, B] } },
   Ecuador: { name: 'Ecuador', code: 'ECU', flag: { kind: 'h', c: [Y, Y, B, R] } },

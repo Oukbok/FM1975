@@ -38,6 +38,21 @@
   letter-spacing: 0.3px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .pp2-no { color: var(--text-3); margin-right: 12px; }
+.modal .pp2-name { display: flex; align-items: center; min-width: 0; }
+.pp2-nametext { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Zustands-Symbole hinter dem Namen (components/player/ProfileMarks.tsx, Wunsch Pascal) */
+.pmk-row { display: inline-flex; flex: none; align-items: center; gap: 8px; margin-left: 14px; font-size: 24px; line-height: 0; }
+.pmk-row:empty { display: none; }
+.pp2-name .pmk-row .ldm { margin-left: 0; font-size: 1em; height: 1em; }
+.pmk-row .ldm-svg { width: 0.86em; height: 1em; }
+.pmk { display: inline-flex; align-items: center; cursor: help; border-radius: 3px; --icon-base: var(--text-2); --icon-accent: var(--panel); }
+.pmk:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pmk-neg { --icon-accent: var(--neg); }
+.pmk-warn { --icon-accent: var(--warn); }
+.pmk-susp .susp { display: inline-flex; }
+.st-tip.pmk-tip { max-width: 340px; white-space: normal; }
+.pmk-tip-row { display: flex; align-items: flex-start; gap: 8px; line-height: 1.35; }
 .pp2-club { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-family: var(--font-display); font-size: 18px; font-weight: 500; color: var(--text-2); letter-spacing: 0.4px; }
 .pp2-club .pp-tag { font-family: var(--font-ui); }
 .pp2-idbody { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 22px; margin-top: 10px; }

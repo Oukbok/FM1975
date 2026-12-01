@@ -80,7 +80,7 @@ export function IndoorView({ g, onChange }: { g: Game; onChange: () => void }) {
             <div key={t.id} className={`dlist-row clickable ${sel?.id === t.id ? 'win-sel' : ''}`} onClick={() => setSelId(t.id)}>
               <span className="meta" style={{ minWidth: 72 }}>{fmtDay(t.date)}{t.days > 1 ? ' +1' : ''}</span>
               <span className="grow">
-                {t.kind === 'abroad' && t.cc && t.cc !== homeKey && <span className="ix-flag"><CountryFlag country={t.cc} height={12} noLink /></span>}
+                {t.kind === 'abroad' && t.cc && t.cc !== homeKey && <span className="ix-flag"><CountryFlag country={t.cc} height={12} /></span>}
                 <b>{t.kind === 'masters' || t.kind === 'abroad' ? t.name : t.city}</b>
                 <span className="muted"> · {t.kind === 'abroad' ? `${t.hall}, ${t.city}` : t.hall}{t.kind !== 'masters' ? ` · ${t.clubIds.map((id) => indoorShort(g, id)).join(', ')}` : ''}</span>
               </span>

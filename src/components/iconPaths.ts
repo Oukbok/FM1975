@@ -461,6 +461,11 @@ export const RAW: Record<string, string> = {
     '<path d="M12 3.5 19 6v5.5c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6Z" fill="%BASE%"/>' +
     '<path d="m8.8 12 2.3 2.3 4.3-4.6" fill="none" stroke="%ACCENT%" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
 
+  // Kapitän — weiße Armbinde (leicht gebogenes Band) mit Akzent-Streifen
+  captain:
+    '<path d="M4 8.2c5.3-1.6 10.7-1.6 16 0v7.6c-5.3-1.6-10.7-1.6-16 0Z" fill="%BASE%"/>' +
+    '<path d="M9.6 7.4v8.2M14.4 7.4v8.2" fill="none" stroke="%ACCENT%" stroke-width="2.2"/>',
+
   // Saison-Briefing — weisses Klemmbrett mit Akzent-Klammer und Zeilen
   briefing:
     '<rect x="5" y="4.5" width="14" height="16" rx="2" fill="%BASE%"/>' +

@@ -15,5 +15,5 @@ export function indoorGuestCountry(g: Game, id: string): string | undefined {
 
 export function IndoorFlag({ g, id, height = 12 }: { g: Game; id: string; height?: number }) {
   const c = indoorGuestCountry(g, id);
-  return c ? <span className="ix-flag"><CountryFlag country={c} height={height} noLink /></span> : null;
+  return c ? <span className="ix-flag"><CountryFlag country={c} height={height} /></span> : null;
 }
