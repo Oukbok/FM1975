@@ -59,12 +59,12 @@ export function sortRows(rows: PoolRow[], info: Map<string, MarketInfo>, s: Mark
 }
 /** Klick auf einen Spaltenkopf: absteigend → aufsteigend → Grundsortierung (null). */
 const helpText = (k: InfoKey): string => { const e = INFO_TEXTS[k] as { title: string; text: unknown }; return typeof e.text === 'string' ? `${e.title}: ${e.text}` : e.title; };
-/** Betrag in fester Spaltenbreite (Mockup 124 px, Text 18 px): passt er nicht (Spannen, „Mio.“),
+/** Betrag in fester Spaltenbreite (Spanne vorher über compactRange gekürzt): passt er nicht (Spannen, „Mio.“),
  *  wird nur dieser Betrag so weit kleiner, dass er ganz zu sehen ist – statt „…“. Gemessen mit
  *  der Spielschrift (Canvas), zwischengespeichert je Text; reine Anzeige. Spaltenbreite,
  *  Innenabstand und Grundschrift kommen gemessen aus der Tabelle (`--pl-scale`, 28-playerlist.css). */
 interface MoneyBox { w: number; pad: number; fs: number }
-const MONEY_BOX: MoneyBox = { w: 165.33 * 0.8333, pad: 10.67 * 0.8333, fs: 24 * 0.8333 }; // vor dem ersten Messen (1920×1080)
+const MONEY_BOX: MoneyBox = { w: 250.67 * 0.75, pad: 10.67 * 0.75, fs: 24 * 0.75 }; // vor dem ersten Messen (1920×1080)
 /** Kleinste Schrift (= 11 px auf dem Bildschirm bei 1366×768); passt es dann nicht, bricht der Betrag um. */
 const MONEY_MIN = 17.6;
 const fitCache = new Map<string, number>();
@@ -82,11 +82,41 @@ function moneySize(s: string, bold: boolean, box: MoneyBox): number {
   if (document.fonts?.check?.(`700 ${box.fs}px Archivo`)) fitCache.set(key, size);
   return size;
 }
-function Money({ s, b = false, box }: { s: string; b?: boolean; box: MoneyBox }) {
+/** Spanne für die Tabelle auf drei geltende Stellen in EINER Größenordnung (Wunsch Pascal 01.12.:
+ *  Marktwert/Gehalt einzeilig in voller Schrift): „34,87–37,22 Mio. €“ → „34,9–37,2 Mio. €“,
+ *  „958 Tsd. M – 1,17 Mio. M“ → „0,96–1,17 Mio. M“, „576,39 Mio. Lire – 1,01 Mrd. Lire“ →
+ *  „0,58–1,01 Mrd. Lire“. Genaue Beträge stehen im Tooltip und in der Spielerinfo-Box. */
+const MULT: Record<string, number> = { 'Tsd.': 1e3, 'Mio.': 1e6, 'Mrd.': 1e9, 'Bio.': 1e12 };
+const STEPS: [number, string][] = [[1e12, 'Bio.'], [1e9, 'Mrd.'], [1e6, 'Mio.'], [1e3, 'Tsd.']];
+const deNum = (x: string) => Number(x.replace(/\./g, '').replace(',', '.').replace('−', '-'));
+function parseMoney(x: string): { v: number; cur: string } | null {
+  const m = /^([−-]?[\d.,]+)\s(?:(Tsd\.|Mio\.|Mrd\.|Bio\.)\s)?(.+)$/.exec(x.trim());
+  return m ? { v: deNum(m[1]) * (m[2] ? MULT[m[2]] : 1), cur: m[3] } : null;
+}
+export function compactRange(s: string): string {
+  let a: string, b: string;
+  const shared = /^([−-]?[\d.,]+)–([−-]?[\d.,]+)\s(.+)$/.exec(s);
+  if (s.includes(' – ')) [a, b] = s.split(' – ');
+  else if (shared) { a = `${shared[1]} ${shared[3]}`; b = `${shared[2]} ${shared[3]}`; }
+  else a = b = s;
+  const lo = parseMoney(a), hi = parseMoney(b);
+  if (!lo || !hi || lo.cur !== hi.cur || !Number.isFinite(lo.v) || !Number.isFinite(hi.v)) return s;
+  const top = Math.max(Math.abs(lo.v), Math.abs(hi.v));
+  const step = STEPS.find(([m]) => top >= m);
+  if (!step) return s; // kleine Beträge bleiben wie sie sind
+  const [mul, word] = step;
+  const dec = mul === 1e3 ? 0 : Math.min(2, Math.max(0, 3 - String(Math.floor(top / mul)).length)); // Tsd. ohne Nachkommastellen (wie bisher)
+  const f = (v: number) => (v / mul).toLocaleString('de-DE', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const fa = f(lo.v), fb = f(hi.v);
+  return fa === fb ? `${fb} ${word} ${hi.cur}` : `${fa}–${fb} ${word} ${hi.cur}`;
+}
+function Money({ s: full, b = false, box }: { s: string; b?: boolean; box: MoneyBox }) {
+  const s = compactRange(full);
   const f = moneySize(s, b, box);
   const style = f < box.fs ? { fontSize: `${Math.max(MONEY_MIN, f)}px` } : undefined;
   const cls = `pl-money${f < MONEY_MIN ? ' wrap' : ''}`;
-  return b ? <b className={cls} style={style}>{s}</b> : <span className={cls} style={style}>{s}</span>;
+  const title = s !== full ? full : undefined;
+  return b ? <b className={cls} style={style} title={title}>{s}</b> : <span className={cls} style={style} title={title}>{s}</span>;
 }
 const nextSort = (s: MarketSort | null, k: MarketSortKey): MarketSort | null => (s?.k === k ? (s.dir === -1 ? { k, dir: 1 } : null) : { k, dir: k === 'name' ? 1 : -1 });
 

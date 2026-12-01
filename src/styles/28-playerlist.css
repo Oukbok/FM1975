@@ -9,11 +9,11 @@
    die dürfen die Spalten nicht verändern. Die Spielerspalte (`data-flex`) nimmt den Rest.
    Zeilengröße (Pascal 01.12.: „insgesamt zu groß, Proportionen behalten, Schrift wie ‚Sofort
    Leistungsträger‘“): alle Maße der Tabelle (Zeile, Kopfzeile, Schriften, Bilder, Abstände,
-   feste Spalten) × `--pl-scale` – ein Wert zum Nachjustieren. 0,8333 = Name 18 → 15 Bildschirm-px
-   (= Titel im Empfehlungs-Banner der Spielerinfo-Box, 20 CSS-px). Kopfleiste (Trefferzahl,
+   feste Spalten) × `--pl-scale` – ein Wert zum Nachjustieren. 0,75 = Name 18 → 13,5 Bildschirm-px
+   (Pascal 01.12.: noch einmal 10 % kleiner; vorher 0,8333). Marktwert/Gehalt breiter als im Mockup. Kopfleiste (Trefferzahl,
    Schalter) und Aktionsspalte der Beobachtung bleiben, sie gehören zum Panel bzw. zu Knöpfen.
    Haarlinien (1–1,33 px) bleiben. Angehobene Schrift (1366×768) hat Untergrenzen, s. unten. */
-.mk.pl { --pl-scale: 0.8333; }
+.mk.pl { --pl-scale: 0.75; }
 
 
 /* ---- Kopfleiste: Trefferzahl, Schalter, Bedarf (Mockup 50 px hoch; nicht skaliert) ---- */
@@ -49,7 +49,7 @@
 .mk .pl-table th.pl-w-pos { width: calc(138.67px * var(--s)) !important; }
 .mk .pl-table th.pl-w-ov { width: calc(106.67px * var(--s)) !important; }
 .mk .pl-table th.pl-w-pot { width: calc(200px * var(--s)) !important; }
-.mk .pl-table th.pl-w-money { width: calc(165.33px * var(--s)) !important; }
+.mk .pl-table th.pl-w-money { width: calc(250.67px * var(--s)) !important; } /* Pascal 01.12.: Spannen einzeilig in voller Schrift (längste „0,58–1,01 Mrd. Lire“ = 165 px + Innenabstand); geht von der Spielerspalte */
 .mk .pl-table th.pl-w-rec { width: calc(96px * var(--s)) !important; }
 .mk .pl-table th.pl-w-know { width: calc(45.33px * var(--s)) !important; }
 /* Aktionsspalte (Beobachtung) nur so breit wie ihre Knöpfe (Knöpfe nicht skaliert) */
@@ -123,7 +123,7 @@ span.pl-money { font-weight: 400; }
 [data-ui] .mk .pl-table th.pl-w-pos { width: 9.9% !important; } /* lesbare Etiketten (angehobene Schrift) brauchen mehr als 7,82 % – geht von der Spielerspalte */
 [data-ui] .mk .pl-table th.pl-w-ov { width: 6.015% !important; }
 [data-ui] .mk .pl-table th.pl-w-pot { width: calc(11.278% * var(--s)) !important; }
-[data-ui] .mk .pl-table th.pl-w-money { width: 9.323% !important; }
+[data-ui] .mk .pl-table th.pl-w-money { width: 12.2% !important; } /* einzeilige Spannen (s. oben) */
 [data-ui] .mk .pl-table th.pl-w-rec { width: calc(5.414% * var(--s)) !important; }
 [data-ui] .mk .pl-table th.pl-w-know { width: calc(2.556% * var(--s)) !important; }
 [data-ui] .mk .pl-table .mk-stars svg { width: calc(131.6px * var(--s)); height: calc(24.75px * var(--s)); }
