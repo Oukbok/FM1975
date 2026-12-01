@@ -24,7 +24,7 @@ import {
 import { ROUTES, type Route } from './tacticPlan';
 import type { MPlayer, Side } from './types';
 import { bigI, dBias, dribF, forcesShot, foulF, gkKickF, layF, laysOff, longF, markerOf, offF, passBiasI, runF, shotQ, steilPassF, steilQ } from './instr';
-import { isCentreForward, isWidePosition } from '../positions';
+import { isCentreForward, isWidePosition, sideOf } from '../positions';
 import {
   commBias, counterPaceF, errorTraitF, kickF, kickValue, lapseBias, paceDribBias, raceP, REF, steilRouteF, teamworkBias,
   whyAerial, whyDribble, whyIntercept, whyPass, whyRace, type Why,
@@ -101,6 +101,16 @@ function wideDefRole0(m: MPlayer): number {
   if (m.group === 'MID') return w ? 1.6 : m.pos === 'DM' ? 0.8 : 0.3;
   if (m.group === 'ATT') return w ? 0.6 : 0.05;
   return 0;
+}
+/**
+ * Wer stellt sich dem Angreifer? (Wunsch Pascal 12/2026) Meist ein Verteidiger, am ehesten der direkte
+ * Gegenspieler auf seiner Seite (Rechtsaußen ↔ Linksverteidiger, Mittelstürmer ↔ Innenverteidiger),
+ * manchmal ein anderer Verteidiger, selten ein Mittelfeldspieler. Faktor auf die bisherige Rollenwahl.
+ */
+function facingF(att: MPlayer, m: MPlayer): number {
+  const sa = sideOf(att.pos), sd = sideOf(m.pos);
+  const facing = sa === 'L' ? 'R' : sa === 'R' ? 'L' : 'C';
+  return (m.group === 'DEF' ? 2 : 1) * (sd === facing ? 3 : sd === 'C' || facing === 'C' ? 1 : 0.3);
 }
 /** Zielspieler in der Luft (bei Standards rücken die Innenverteidiger mit auf). */
 export function airRole(m: MPlayer, setPiece: boolean): number { return airRole0(m, setPiece) * (m.rf ? m.rf[5] : 1) * (setPiece ? 1 : m.mkF); }
@@ -226,10 +236,24 @@ function passed(T: TeamState, m: MPlayer, ok: boolean): void {
 function attackFoul(sim: MatchSim, T: TeamState, O: TeamState, fouler: MPlayer, victim: MPlayer | undefined, sev: number, inBoxP: number, notbremse = false): void {
   O.stats.fouls++;
   sim.emit('foul', { side: O.side, player: fouler.id, other: victim?.id, zone: 'att' });
-  card(sim, O, fouler, sev, notbremse);
   // Elfmeter je Spiel: Bundesliga 1963–2021 im Schnitt ~0,28, 2018/19 0,30, 2019/20 0,24
-  if (sim.rng() < inBoxP * (sim.year < 1995 ? 1.6 : sim.year < 2010 ? 1.4 : 1.2)) penalty(sim, T, O);
+  const pen = sim.rng() < inBoxP * (sim.year < 1995 ? 1.6 : sim.year < 2010 ? 1.4 : 1.2);
+  card(sim, O, fouler, sev, notbremseCard(sim, notbremse, pen));
+  if (pen) penalty(sim, T, O);
   else freeKick(sim, T, O, victim);
+}
+
+/**
+ * Notbremse je Epoche (Wunsch Pascal 12/2026, „Doppelbestrafung“):
+ *  - bis 1989: kein automatischer Platzverweis – Karte nur nach Härte des Fouls;
+ *  - 1990–2015: Rot, im Strafraum also Elfmeter und Rot;
+ *  - ab 2016/17: im Strafraum meist nur Gelb (Versuch, den Ball zu spielen), Rot nur noch bei
+ *    Halten/Stoßen ohne Chance auf den Ball; außerhalb des Strafraums weiter Rot.
+ */
+function notbremseCard(sim: MatchSim, notbremse: boolean, pen: boolean): boolean | 'yellow' {
+  if (!notbremse || sim.year < 1990) return false;
+  if (pen && sim.year >= 2016) return sim.rng() < 0.7 ? 'yellow' : true;
+  return true;
 }
 
 /** Wahrscheinlichkeit, dass ein geschlagener Verteidiger foult (Aggressivität, Härte-Taktik, schlechtes Tackling). */
@@ -255,7 +279,7 @@ function kurz(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MPla
   if (rng() < T.plan.longShot * clamp((ls / 60) ** 1.2, 0.5, 1.6) * (1 - 0.15 * O.plan.lineHigh) * longF(recv)) {
     return void shot(sim, T, O, { build: 'kurzpass', type: 'long', shooter: recv, assister: rng() < 0.4 ? passer : undefined, q: 1 });
   }
-  const def = (recv.mkBy ? markerOf(sim, recv) : undefined) ?? pickC(sim, O, 5, (m) => defRole(m) * (tackleSkill(m) / 60), icp) ?? icp;
+  const def = (recv.mkBy ? markerOf(sim, recv) : undefined) ?? pickC(sim, O, 5, (m) => defRole(m) * facingF(recv, m) * (tackleSkill(m) / 60), icp) ?? icp;
   const att = (dribbleSkill(recv) + boxSkill(recv)) / 2;
   const dv = tackleSkill(def) * O.mods.duel;
   // Spät lässt die Konzentration einer unkonzentrierten Abwehr nach (traits.ts)
@@ -370,7 +394,7 @@ function steil(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MPl
     sim.emit('offside', { side: T.side, player: runner.id, assist: passer.id, build: 'steilpass' });
     return;
   }
-  const chaser = (runner.mkBy ? markerOf(sim, runner) : undefined) ?? pickMust(sim, O, 15, (m) => (m.group === 'DEF' ? 3 : m.pos === 'DM' ? 1 : 0.2) * sq(recoverSkill(m)));
+  const chaser = (runner.mkBy ? markerOf(sim, runner) : undefined) ?? pickMust(sim, O, 15, (m) => (m.group === 'DEF' ? 3 : m.pos === 'DM' ? 1 : 0.2) * facingF(runner, m) * sq(recoverSkill(m)));
   // Laufduell gegen die Linie: hoch = reines Tempo, tief = Stellungsspiel (traits.ts raceP)
   const p = raceP(runner, chaser, O.plan.lineHigh, B.race + adv * 0.5 + T.plan.workBias + T.plan.threat + O.plan.lineRisk + 0.3 * O.plan.trap - 0.14 * O.plan.zone - O.plan.sweep + lapseBias(O.tr, sim.minute) - dBias(chaser, runner));
   const won = rng() < p;
@@ -391,7 +415,7 @@ function dribbling(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO:
   const rng = sim.rng;
   const dr = pickMust(sim, T, 16, (m) => attRole(m) * sq(dribbleSkill(m)) * (0.6 + m.p.attributes.flair / 150) * dribF(m));
   const wide = isWidePosition(dr.pos);
-  const def = (dr.mkBy ? markerOf(sim, dr) : undefined) ?? pickMust(sim, O, wide ? 40 : 17, (m) => (wide ? wideDefRole(m) : defRole(m)) * (tackleSkill(m) / 60));
+  const def = (dr.mkBy ? markerOf(sim, dr) : undefined) ?? pickMust(sim, O, wide ? 40 : 17, (m) => (wide ? wideDefRole(m) : defRole(m)) * facingF(dr, m) * (tackleSkill(m) / 60));
   dr.dribbles = (dr.dribbles ?? 0) + 1; T.stats.dribbles = (T.stats.dribbles ?? 0) + 1;
   // Tempodribbling: ein schneller Flügelspieler lässt den langsameren Verteidiger einfach stehen (traits.ts)
   const p = duelP(dribbleSkill(dr), tackleSkill(def) * O.mods.duel, B.drib + adv + T.plan.workBias + T.plan.dribBias - O.plan.tackleBias + paceDribBias(dr, def, wide) - dBias(def, dr));
@@ -476,7 +500,7 @@ export function counter(sim: MatchSim, A: TeamState, D: TeamState, winner?: MPla
     sim.emit('offside', { side: A.side, player: runner.id, assist: launcher.id, build: 'konter' });
     return;
   }
-  const chaser = (runner.mkBy ? markerOf(sim, runner) : undefined) ?? pickMust(sim, D, 27, (m) => (m.group === 'DEF' ? 3 : m.pos === 'DM' ? 1.2 : 0.2) * sq(recoverSkill(m)));
+  const chaser = (runner.mkBy ? markerOf(sim, runner) : undefined) ?? pickMust(sim, D, 27, (m) => (m.group === 'DEF' ? 3 : m.pos === 'DM' ? 1.2 : 0.2) * facingF(runner, m) * sq(recoverSkill(m)));
   // Konter-Laufduell: aufgerückte (hohe) Linie = reines Tempo, tiefe = Stellungsspiel (traits.ts raceP)
   const p = raceP(runner, chaser, D.plan.lineHigh, B.counterRace + adv * 0.5 + A.plan.workBias + D.plan.lineRisk - 0.1 * D.plan.zone - D.plan.sweep + lapseBias(D.tr, sim.minute) - dBias(chaser, runner));
   const won = rng() < p;

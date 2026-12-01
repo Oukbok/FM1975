@@ -25,6 +25,7 @@
 //  Ereignisse   Freundschaft (+18, verblasst über Jahre auf +8) und Streit (−30,
 //               klingt bis zu seinem Ende ab) kommen aus engine/harmony.ts.
 // =============================================================================
+import { hasTrait } from './playerTraits';
 import type { Player } from '../types';
 import { POSITION_GROUPS } from '../types';
 import { makePersona } from './persona';
@@ -94,7 +95,8 @@ export function speaks(p: Player, land: string, years: number): number {
   const own = languageOf(p);
   if (own === land) return 1;
   const adapt = p.development?.adaptability ?? 50;
-  const need = clamp(LANGUAGE_YEARS * (1.5 - adapt / 100), 0.8, 3);
+  // Sprachtalent (engine/playerTraits.ts): lernt die Landessprache in der Hälfte der Zeit.
+  const need = clamp(LANGUAGE_YEARS * (1.5 - adapt / 100), 0.8, 3) * (hasTrait(p, 'sprachtalent') ? 0.5 : 1);
   const start = near(own, land) ? 0.45 : 0;
   return clamp(start + (1 - start) * years / need, 0, 1);
 }

@@ -3,6 +3,7 @@
 // Erhöht Attribute je nach Fokus; hohe Intensität -> Müdigkeit/Verletzungsrisiko.
 // =============================================================================
 
+import { rehabStep } from './playerTraits';
 import { recordInjury } from './history';
 import {
   Club, Player, TrainingFocus, AttributeKey, Injury, TrainingReport,
@@ -134,7 +135,7 @@ export function dailyRecovery(players: Record<string, Player>, excludeIds?: Set<
   for (const p of Object.values(players)) {
     if (excludeIds && excludeIds.has(p.id)) continue;
     if (p.injury) {
-      p.injury.daysRemaining--;
+      p.injury.daysRemaining -= rehabStep(p);
       if (p.injury.daysRemaining <= 0) {
         p.injury = null;
         p.availability = 'available';

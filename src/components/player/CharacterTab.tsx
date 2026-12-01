@@ -14,6 +14,8 @@ import { LEVEL_WORDS, levelOf, type CharacterKey } from '../../data/characterWor
 import { CharacterScale } from './CharacterScale';
 import { Section } from './shared';
 import { disciplineText, leadershipText } from './profileData';
+import { traitsOf } from '../../engine/playerTraits';
+import TraitChips from './TraitChips';
 
 /** i-Hilfe je Wert (Text = CHARACTER_INFO, siehe data/infoTexts.ts). */
 const TIP: Record<CharacterKey, InfoKey> = {
@@ -49,6 +51,9 @@ export default function CharacterTab({ p }: { p: Player }) {
         </div>
         {v.accuracy === 'unbekannt' && <p className="chs-hint">Scouting, Berichte und Verhandlungen machen ihn bekannter.</p>}
         <div className="pp-list chs-more">
+          {/* Merkmale (engine/playerTraits.ts): fremde Spieler erst, wenn das Scouting ihn etwas kennt. */}
+          <div className="pp-line pp2-row"><span className="pp-line-lbl">Merkmale</span>
+            {v.accuracy === 'unbekannt' ? <span className="dim">unbekannt</span> : <TraitChips list={traitsOf(p)} />}</div>
           <div className="pp-line pp2-row"><span className="pp-line-lbl">Disziplin</span><span>{disciplineText(p)}</span></div>
           <div className="pp-line pp2-row"><span className="pp-line-lbl">Führungsqualitäten</span><span>{leadershipText(lead)} <span className="dim">({spanText(leadS)})</span></span></div>
           {/* Spielerwerte 2.0 (12/2026): Lauffreudigkeit und Aggressivität stehen als Persönlichkeit hier statt unter den Fähigkeiten. */}

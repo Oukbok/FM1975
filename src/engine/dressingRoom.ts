@@ -17,6 +17,7 @@
 // gewichtet), Zusammenhalt, Außenseiter, Konflikte, Maßnahmen.
 // Spielablauf, Ereignisse und Aktionen: game/dressingRoomGame.ts.
 // =============================================================================
+import { hasTrait } from './playerTraits';
 import type { Player, PlayerMorale } from '../types';
 import { personaOf } from './persona';
 
@@ -400,7 +401,7 @@ export function analyzeRoom(xs: DRPlayerIn[], ctx: DRContext, scores: Record<str
   push(cw, 'Konflikte', -6 * ctx.conflicts.length);
   const top = ranked[0]?.p;
   if (top) push(cw, `Führung durch ${top.lastName}`, clamp(((top.attributes.leadership ?? 50) - 55) * 0.2 + ((scores[top.id] ?? 60) - 60) * 0.1, -8, 8));
-  const restless = xs.filter((x) => !ctx.offSeason && x.rank <= 11 && x.p.age >= 21 && x.share < 0.4 && !x.p.injury).length;
+  const restless = xs.filter((x) => !ctx.offSeason && x.rank <= 11 && x.p.age >= 21 && x.share < 0.4 && !x.p.injury && !hasTrait(x.p, 'edeljoker')).length; // Edeljoker sind mit der Bank zufrieden
   push(cw, 'Unruhe auf der Bank', -Math.min(8, 2 * restless));
   const cb = new Map<string, number>();
   for (const b of ctx.boosts) if (b.pid === '#c') cb.set(b.label, (cb.get(b.label) ?? 0) + boostNow(b, ctx.today));

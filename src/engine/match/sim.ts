@@ -4,6 +4,7 @@
 // (step() je Minute + Eingriffe des Trainers). Ergebnisse werden in finish()
 // identisch verbucht.
 // =============================================================================
+import { applyTraitMinute, initTraits } from './traitMods';
 import { TAKER_KINDS, firstPresent, takerOrder } from '../setPieceOrder'; // Reihenfolgen Kapitän/Standards (Wunsch Pascal)
 import { simulateSeatSales, type SeatSale } from '../seating';
 import { attendanceRestriction } from '../../data/history';
@@ -168,6 +169,7 @@ export class MatchSim {
     for (const p of lu.bench) ps.push(makeMPlayer(p, side, p.naturalPosition, false, 0));
     // Tagesleistung je Spieler (Konstanz): streut um 1, ohne den Schnitt zu verschieben.
     for (const m of ps) m.day = dayForm(m, this.rng);
+    initTraits(ps); // Merkmale (match/traitMods.ts)
     // Teamstimmung der Kabine (match/teamMood.ts): wirkt wie die Moral auf jeden Spieler (alle Duelle + Mannschaftsteile).
     const moodF = teamMoodFactor(club.dressingRoom?.mood);
     if (moodF !== 1) for (const m of ps) m.cond *= moodF;
@@ -370,6 +372,7 @@ export class MatchSim {
     const H = this.home, A = this.away;
     const nEvents = this.events.length;
     this.pulse = 0;
+    applyTraitMinute(this, H); applyTraitMinute(this, A);
     const again = H.dirty || A.dirty || this.minute % 10 === 0;
     if (H.dirty || this.minute % 10 === 0) refresh(H, this.minute);
     if (A.dirty || this.minute % 10 === 0) refresh(A, this.minute);

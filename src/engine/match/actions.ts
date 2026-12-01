@@ -5,6 +5,7 @@
 // vorherigen Duells) × Abschlusswert des Schützen gegen den Torwart in genau
 // dieser Situation (Reflexe, Stellungsspiel, Eins gegen eins, Strafraum).
 // =============================================================================
+import { hasTrait } from '../playerTraits';
 import { injuryRiskFactor } from '../injuryRisk';
 import { injuryEnergyFactor, injuryFreshFactor } from './fatigue';
 import type { InjurySeverity } from '../../types';
@@ -191,7 +192,8 @@ export function openPlayFoul(sim: MatchSim, T: TeamState, O: TeamState): void {
 }
 
 /** Karte nach einem Foul. `sev` > 1 = taktisches/hartes Foul. */
-export function card(sim: MatchSim, T: TeamState, m: MPlayer, sev: number, notbremse: boolean): void {
+/** `notbremse`: true = sicher Rot, 'yellow' = sicher Gelb (Notbremse im Strafraum ab 2016, attack.ts `notbremseCard`). */
+export function card(sim: MatchSim, T: TeamState, m: MPlayer, sev: number, notbremse: boolean | 'yellow'): void {
   const rng = sim.rng;
   const a = m.p.attributes;
   sev *= cardF(m); // Einzelanweisung „Zweikampf“ / Bewacher mit „hart angehen“
@@ -202,13 +204,14 @@ export function card(sim: MatchSim, T: TeamState, m: MPlayer, sev: number, notbr
     * (heated ? 1.12 - (a.experience ?? 50) / 100 * 0.24 : 1);
   const derby = sim.derby ? 1.2 : 1;
   const ref = T.side === 'away' ? 1 + (sim.era.homeAdvantage - 1) * 0.6 : 1;
-  if (notbremse || rng() < sim.era.redPerFoul * sev * temper * derby * T.mods.cards) {
+  const hot = hasTrait(m.p, 'hitzkopf') ? 2 : 1; // Merkmal Hitzkopf: doppelt so oft Rot
+  if (notbremse === true || (notbremse !== 'yellow' && rng() < sim.era.redPerFoul * sev * temper * derby * T.mods.cards * hot)) {
     m.red++; m.impact -= 1.2;
     sendOff(sim, T, m, 'red');
     return;
   }
   const pY = sim.era.yellowPerFoul * sev * temper * late * derby * ref * T.mods.cards * (m.yellow ? 0.65 : 1);
-  if (rng() >= pY) return;
+  if (notbremse !== 'yellow' && rng() >= pY) return;
   if (m.yellow && !sim.era.yellowRed) {
     // Vor 1991/92 gibt es keine Gelb-Rote Karte: die zweite Verwarnung bleibt ohne Platzverweis.
     m.yellow++; m.impact -= 0.15; T.stats.yellow++;
