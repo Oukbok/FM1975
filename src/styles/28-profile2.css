@@ -294,13 +294,13 @@
 .pp2-hidden .hid-word { text-align: right; }
 
 /* Persönlichkeit (Reiter Allgemein, GeneralTab.tsx) + Skala aus Quadraten (CharacterScale.tsx) */
-/* Merkmale (components/player/TraitChips.tsx): eckige Textmarken, neutral */
+/* Merkmale (components/player/TraitChips.tsx): eckige Textmarken in Lila (Wunsch Pascal 12/2026) */
 .trait-chips { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .trait-chip {
-  display: inline-block; padding: 1px 8px 2px; border-radius: 4px; border: 1px solid var(--border);
-  background: var(--panel-2); color: var(--text); font-weight: 600; font-size: 12.5px; cursor: default;
+  display: inline-block; padding: 1px 8px 2px; border-radius: 4px; border: 1px solid var(--trait-bg);
+  background: var(--trait-bg); color: var(--trait-text); font-weight: 600; font-size: 12.5px; cursor: default;
 }
-.trait-chip:hover, .trait-chip:focus { border-color: var(--text-3); outline: none; }
+.trait-chip:hover, .trait-chip:focus { outline: none; }
 .chs-list { display: flex; flex-direction: column; }
 .chs-row {
   display: grid; grid-template-columns: minmax(0, 1fr) auto 10.5em; align-items: center; gap: 12px;
