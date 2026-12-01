@@ -130,9 +130,15 @@ Im Spiel: `match/traitMods.ts` hängt die Merkmale an `MPlayer.trt` und führt j
 - **Ein System:** Die Harmonie-Paarung „Mentor“ (`engine/harmonyPersonal.ts`) zählt einen zugewiesenen Mentor stärker (16 statt 12 Punkte, ohne Positionsbedingung); das Zufallsereignis „Routinier nimmt einen Jungen unter seine Fittiche“ (`randomEvents.ts`) wählt zuerst seine zugewiesenen Schützlinge. Verlässt der Mentor den Verein, löst sich die Zuweisung mit Nachricht.
 - i-Hilfe `mentor` in `data/infoTexts.ts` erklärt die Hebel.
 
+## Teil 5a – 12 neue Rollen (umgesetzt)
+
+- `engine/tacticRoles.ts` (eine Rollenliste für Eigen- und KI-Vereine, kein zweites System): Schienenspieler (RV/LV/RM/LM, ab 1986), Inverser Außenverteidiger (RV/LV, ab 2017), Halbverteidiger (IV, ab 2010), Kompromissloser Verteidiger (IV), Abkippender Sechser (DM, ab 2008), Box-to-Box (ZM, ab 1990), Halbraumspieler (ZM, ab 2010), Defensiver Flügel (RM/LM), Pressing-Zehner (OM, ab 2008), Raumdeuter (RA/LA/HS, ab 2010), Falsche Neun (MS, ab 2008), Pressingstürmer (MS, ab 2008). Wirkung wie alle Rollen über `rf` (Beteiligung), `ru` (Anteil an Angriff/Kontrolle/Abwehr), `rd` (Energie), Eignung über `keys`; Vorgaben für Einzelanweisungen in `engine/playerInstr.ts` `ROLE_INSTR`.
+- `threeBack`: Schienenspieler und Halbverteidiger nur mit ≥ 3 IV/LIB auf dem Platz sinnvoll, sonst Faktor `THREE_BACK_PENALTY` 0,97 (`match/state.ts` `assignRoles`); die KI wählt sie in der Viererkette nicht (`autoRole(…, threeBack)`).
+- Textmodus: `data/ticker/roles.ts` (`role_<id>`, je ≥ 10 Sätze), in ruhigen Phasen (`narrator.ts` `roleLine`, etwa 8 % der Füllzeilen).
+
 ## Offen (nächste Teile)
 
 - **2c:** drei Stufen je Position (Kern ×3, Wichtig ×1,5, Ergänzend ×0,5) – optional. Skala-Streckung von Pascal am 01.12.2026 abgelehnt.
 - **3 (Rest):** Profilkopf mit allen Positionen ab „solide“ (wartet, bis der Profilkopf-Umbau des anderen Threads durch ist).
 - **4 (Rest):** Fan-Effekte der Identifikationsfigur; KI-Vereine weisen keine Mentoren zu.
-- **5:** 12 neue Rollen, Textmodus mindestens 10 Varianten je Szene, Foul nach misslungenem Tackling im Dribbling.
+- **5b:** Textmodus mindestens 10 Varianten je Szene, Foul nach misslungenem Tackling im Dribbling; Sätze auch für die 33 alten Rollen.

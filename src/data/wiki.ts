@@ -1650,7 +1650,7 @@ Im Textmodus kannst du während des Spiels im Wechsel-Bildschirm unter **Taktik 
     id: 'tactic-roles',
     category: 'tactics',
     title: 'Rollen der Spieler',
-    keywords: ['rolle', 'rollen', 'manndecker', 'vorstopper', 'spielmacher', 'libero', 'ausputzer', 'abräumer', 'wandspieler', 'außenverteidiger', 'taktiktafel', 'mitspielender torwart', 'inverser flügel'],
+    keywords: ['rolle', 'rollen', 'manndecker', 'vorstopper', 'spielmacher', 'libero', 'ausputzer', 'abräumer', 'wandspieler', 'außenverteidiger', 'taktiktafel', 'mitspielender torwart', 'inverser flügel', 'schienenspieler', 'falsche neun', 'pressingstürmer', 'raumdeuter', 'box-to-box', 'halbraum', 'abkippender sechser', 'halbverteidiger', 'dreierkette'],
     body: `## Wie ein Spieler seine Position spielt
 Eine **Position** sagt, wo ein Spieler steht – die **Rolle**, was er dort tut. Auf der Taktik-Seite (**Aufstellung › Taktik**) klickst du einen Spieler auf dem Feld an und wählst rechts unter *Anweisungen* seine Rolle; das „i“ an jeder Rolle erklärt sie. Jede Position hat eine **Grundrolle** ohne besondere Wirkung und ein bis drei Spezialrollen. Die Rolle hängt am Platz der Formation: Wechselst du den Spieler, übernimmt der Neue die Rolle des Platzes.
 
@@ -1667,17 +1667,21 @@ Die Match-Engine vergleicht die Schlüsselattribute der Rolle mit der Stärke de
 | --- | --- |
 | Torwart | Linientorwart · Mitspielender Torwart (ab 1992: läuft Steilpässe ab, hilft im Aufbau) |
 | Libero | Ausputzer · Freier Mann (schaltet sich nach vorn ein) |
-| Innenverteidiger | Innenverteidiger · Manndecker · Vorstopper · Spielender Verteidiger (ab 1990) |
-| Außenverteidiger | Außenverteidiger · Defensiver · Offensiver Außenverteidiger |
-| Defensives Mittelfeld | Sechser · Abräumer · Taktgeber |
-| Zentrales Mittelfeld | Achter · Spielmacher · Antreiber · Wasserträger |
-| Mittelfeld außen | Außenläufer · Flankengeber · Einrückender Flügel (ab 1998) |
-| Offensives Mittelfeld | Zehner · Spielmacher · Schattenstürmer |
-| Flügelstürmer | Flügelstürmer · Dribbler · Inverser Flügel (ab 2004) |
-| Hängende Spitze | Hängende Spitze · Zweite Spitze |
-| Mittelstürmer | Mittelstürmer · Strafraumstürmer · Wandspieler · Konterstürmer |
+| Innenverteidiger | Innenverteidiger · Manndecker · Vorstopper · Spielender Verteidiger (ab 1990) · Kompromissloser Verteidiger · Halbverteidiger (ab 2010, Dreierkette) |
+| Außenverteidiger | Außenverteidiger · Defensiver · Offensiver Außenverteidiger · Schienenspieler (ab 1986, Dreierkette) · Inverser Außenverteidiger (ab 2017) |
+| Defensives Mittelfeld | Sechser · Abräumer · Taktgeber · Abkippender Sechser (ab 2008) |
+| Zentrales Mittelfeld | Achter · Spielmacher · Antreiber · Wasserträger · Box-to-Box (ab 1990) · Halbraumspieler (ab 2010) |
+| Mittelfeld außen | Außenläufer · Flankengeber · Einrückender Flügel (ab 1998) · Defensiver Flügel · Schienenspieler (ab 1986, Dreierkette) |
+| Offensives Mittelfeld | Zehner · Spielmacher · Schattenstürmer · Pressing-Zehner (ab 2008) |
+| Flügelstürmer | Flügelstürmer · Dribbler · Inverser Flügel (ab 2004) · Raumdeuter (ab 2010) |
+| Hängende Spitze | Hängende Spitze · Zweite Spitze · Raumdeuter (ab 2010) |
+| Mittelstürmer | Mittelstürmer · Strafraumstürmer · Wandspieler · Konterstürmer · Falsche Neun (ab 2008) · Pressingstürmer (ab 2008) |
 
 Manndecker und Vorstopper gelten nach 2000 als **aus der Mode** – wählbar bleiben sie.
+
+**Rollen der Dreierkette:** *Schienenspieler* und *Halbverteidiger* brauchen mindestens drei Innenverteidiger bzw. einen Libero mit zwei Innenverteidigern. In einer Viererkette fehlt ihnen der Raum – sie spielen dann etwa 3 % schlechter, und die KI wählt sie dort nicht.
+
+**Im Textmodus** erkennst du die Rollen an ihrem Stil: Der Schienenspieler beackert die ganze Seite, die Falsche Neun lässt sich fallen und zieht den Innenverteidiger mit, der Pressingstürmer läuft den Torwart an.
 
 ### KI-Vereine
 Die KI gibt jedem Spieler vor dem Spiel die Rolle, die am besten zu ihm passt; ohne klaren Vorteil bleibt es bei der Grundrolle. Eigene Taktiken speichern die Rollen mit (nur für dieselbe Formation).`,
