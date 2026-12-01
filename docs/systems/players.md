@@ -137,9 +137,15 @@ Im Spiel: `match/traitMods.ts` hängt die Merkmale an `MPlayer.trt` und führt j
 - Textmodus: `data/ticker/roles.ts` (`role_<id>`, je ≥ 10 Sätze), in ruhigen Phasen (`narrator.ts` `roleLine`, etwa 8 % der Füllzeilen).
 - Test: `node scripts/run-ts.mjs tests/tactic-roles-test.ts` (KI-Anteil der neuen Rollen, Dreierketten-Regel, Sätze je Rolle).
 
+## Teil 5b – Textmodus mit mindestens zehn Varianten je Szene, misslungenes Tackling (umgesetzt)
+
+- Zusatz-Varianten in eigenen Dateien, angehängt über `withMore` (kein zweiter Erzähler): `data/ticker/chancesMore.ts` (Chancen, Tore, Duelle, Wortschatz), `situationsMore.ts` (Fouls, Karten, Wechsel, Zurufe, Ansprachen, Videobeweis, Spielabschnitte, Elfmeterschießen), `attrDuelsMore.ts` (Sätze je entscheidendem Wert), `indoorMore.ts` (Hallen-Textmodus, `screens/indoor/indoorScript.ts`). Zusammengesetzt in `narrator.ts` `tickerGrammar()`.
+- Prüfung `node scripts/run-ts.mjs tests/ticker-variants-test.ts`: jede Szene (Symbol) ≥ 10 Varianten, nur bekannte Slots und Symbole, keine doppelten Sätze; ausgenommen sind nur ungenutzte Wortbausteine in `lexicon.ts`. Epochenbegriffe weiter mit `npm run test:texts`.
+- Misslungenes Tackling (`match/attack.ts` `dribbling`): Gewinnt der Verteidiger das Duell, trifft er mit `foulP(def, 0,07)` den Mann statt den Ball – Foul (`detail: 'tackle'`, Text `foul_tackle`), im Strafraum Elfmeter. Ausgleich: der geschlagene Verteidiger foult seltener (Grundwert 0,2 → 0,13). Matchbench 1000 Spiele je Epoche: Fouls, Gelb, Rot unverändert; Elfmeter je Spiel +0,02–0,04 (jetzt in allen Epochen im Soll).
+
 ## Offen (nächste Teile)
 
 - **2c:** drei Stufen je Position (Kern ×3, Wichtig ×1,5, Ergänzend ×0,5) – optional. Skala-Streckung von Pascal am 01.12.2026 abgelehnt.
 - **3 (Rest):** Profilkopf mit allen Positionen ab „solide“ (wartet, bis der Profilkopf-Umbau des anderen Threads durch ist).
 - **4 (Rest):** Fan-Effekte der Identifikationsfigur; KI-Vereine weisen keine Mentoren zu.
-- **5b:** Textmodus mindestens 10 Varianten je Szene, Foul nach misslungenem Tackling im Dribbling; Sätze auch für die 33 alten Rollen.
+- **5 (Rest):** eigene Textmodus-Sätze auch für die 33 älteren Rollen; Auslosungs-Texte (`draw.ts`) haben noch weniger als zehn Varianten.

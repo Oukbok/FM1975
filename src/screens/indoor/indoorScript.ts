@@ -4,6 +4,8 @@
 // =============================================================================
 import { Speaker, type TextCtx } from '../../data/ticker/grammar';
 import { INDOOR_TEXT } from '../../data/ticker/indoor';
+import { INDOOR_MORE } from '../../data/ticker/indoorMore';
+import { withMore } from '../../data/ticker/duelsMore';
 import { indoorSkill, type IndoorStage } from '../../engine/indoor';
 import type { IndoorEvent, IndoorPlay, IndoorSide } from '../../engine/indoorMatch';
 import { hashStr, mulberry32 } from '../../engine/leagues';
@@ -56,7 +58,7 @@ const DANGER: Partial<Record<IndoorEvent['kind'], 0 | 1 | 2 | 3>> = {
 /** Kommentarzeilen eines eigenen Hallenspiels. */
 export function narrate(g: Game, play: IndoorPlay, own: 0 | 1, ctxInfo: { hall: string; city: string; year: number; seed: string }): TickLine[] {
   const rng = mulberry32(hashStr(`${ctxInfo.seed}|txt`));
-  const sp = new Speaker({ ...INDOOR_TEXT }, rng);
+  const sp = new Speaker(withMore(INDOOR_TEXT, INDOOR_MORE), rng);
   const ids = [play.match.a, play.match.b];
   const short = ids.map((id) => indoorName(g, id));
   const stage = play.match.stage;
