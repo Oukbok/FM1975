@@ -185,11 +185,6 @@
 .pm-meter span { display: block; height: 100%; background: var(--bar-fill-hi); }
 .pm-weather { display: flex; gap: 14px; align-items: flex-start; }
 .pm-wx { width: 64px; height: 64px; flex: 0 0 auto; }
-.pm-wx-sun circle { fill: var(--text-2); }
-.pm-wx-sun line { stroke: var(--text-2); stroke-width: 2; stroke-linecap: round; }
-.pm-wx-cloud { fill: var(--text-3); }
-.pm-wx-rain { stroke: var(--pos-key-2); stroke-width: 1.8; stroke-linecap: round; fill: none; }
-.pm-wx-snow { fill: var(--text); }
 .pm-wx-l { font-size: 19px; color: var(--text-2); }
 .pm-wx-l b { color: var(--text); font-weight: 600; }
 .pm-wx-n { margin-top: 6px; font-size: 17px; color: var(--text-3); line-height: 1.35; }

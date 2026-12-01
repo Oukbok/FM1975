@@ -103,12 +103,7 @@ export function StatusPill({ status, title }: { status: TermStatus; title?: stri
 }
 
 export function LockGlyph({ closed }: { closed: boolean }) {
-  return (
-    <svg className="vt-lock-g" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-      <path d={closed ? 'M5 7V5a3 3 0 0 1 6 0v2' : 'M5 7V5a3 3 0 0 1 5.6-1.5'} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      <rect x="3.2" y="7" width="9.6" height="6.8" rx="1.4" fill="currentColor" />
-    </svg>
-  );
+  return <Icon name={closed ? 'lockClosed' : 'lockOpen'} size={15} className="vt-lock-g" />;
 }
 
 /** „Nicht verhandelbar“: Der Punkt bleibt, wie du ihn anbietest – das Gegenüber muss den Wert woanders suchen. */

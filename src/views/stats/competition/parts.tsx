@@ -73,9 +73,9 @@ export function zoneOf(pos: number, tier: number | undefined, rows: number, hist
 export function ColorShield({ c1, c2, size }: { c1: string; c2: string; size: number }) {
   return (
     <svg className="cmp-shield" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 2.5H20V12C20 17.6 15.6 20.6 12 22C8.4 20.6 4 17.6 4 12Z" fill={c1} />
-      <path d="M12 2.5H20V12C20 17.6 15.6 20.6 12 22Z" fill={c2} />
-      <path d="M4 2.5H20V12C20 17.6 15.6 20.6 12 22C8.4 20.6 4 17.6 4 12Z" fill="none" stroke="var(--flag-edge)" strokeWidth="1" />
+      <path d="M3 2H21V10C21 16 17 20 12 22C7 20 3 16 3 10Z" fill={c2} />
+      <path d="M3 2H12V22C7 20 3 16 3 10Z" fill={c1} />
+      <path d="M3 2H21V10C21 16 17 20 12 22C7 20 3 16 3 10Z" fill="none" stroke="var(--flag-edge)" strokeWidth="1" />
     </svg>
   );
 }

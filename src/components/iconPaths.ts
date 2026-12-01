@@ -11,9 +11,10 @@
 // images/icons/*.svg — Stil bleibt garantiert identisch.
 // Neuer Satz ab 12/2026 (Wunsch Pascal, Vorlagen aus ChatGPT, Liste im Projektordner
 // symbole/symbolliste-chatgpt.md): Farben nach Bedeutung über weitere Platzhalter
-// %GREEN% %BLUE% %RED% %GREY% und %CLUB% (= Vereinsfarbe). Diese Einträge liegen in
-// <g transform="translate(1.68 1.68) scale(0.86)">, damit sie optisch so groß wie der alte Satz sind.
-// Umgestellt: newGame loadGame save settings quit mainmenu menu play pause skip.
+// %GREEN% %BLUE% %RED% %GREY% %YELLOW% %GOLD% %BROWN% und %CLUB% (= Vereinsfarbe); einfarbige
+// Bedienzeichen nutzen currentColor. Gruppe 1 (newGame … skip) liegt in
+// <g transform="translate(1.68 1.68) scale(0.86)">, Gruppe 2 bringt ihre Skalierung selbst mit.
+// Masken-IDs macht <Icon> je Einsatz eindeutig (uniqueSvgIds), damit doppelte Symbole im DOM gehen.
 // Neue Icons: hier einen weiteren Eintrag ergänzen.
 // =============================================================================
 
@@ -44,82 +45,35 @@ export const RAW: Record<string, string> = {
 
   // 5) Spielplan — weißer Kalender mit türkisen Tages-Kacheln
   schedule:
-    '<rect x="3.5" y="5.5" width="17" height="14" rx="2.2" fill="%BASE%"/>' +
-    '<rect x="7" y="3.2" width="1.8" height="3.8" rx="0.9" fill="%BASE%"/>' +
-    '<rect x="15.2" y="3.2" width="1.8" height="3.8" rx="0.9" fill="%BASE%"/>' +
-    '<rect x="6.2" y="12" width="2.7" height="2.7" rx="0.5" fill="%ACCENT%"/>' +
-    '<rect x="10.65" y="12" width="2.7" height="2.7" rx="0.5" fill="%ACCENT%"/>' +
-    '<rect x="15.1" y="12" width="2.7" height="2.7" rx="0.5" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut3" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><rect x="4" y="8" width="16" height="2" rx="1" fill="black"/></mask></defs><g mask="url(#cut3)"><rect x="2" y="4" width="20" height="18" rx="2" fill="%BASE%"/><path d="M7 2V6M17 2V6" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="4" y="13" width="4" height="5" rx="0.7" fill="%GREEN%"/><rect x="10" y="13" width="4" height="5" rx="0.7" fill="%GREEN%"/><rect x="16" y="13" width="4" height="5" rx="0.7" fill="%GREEN%"/></g>',
 
   // 6) Kader — drei Personen, vordere türkis, hintere weiß
   squad:
-    '<path d="M4 19.2c0-3.4 2.6-5.8 6-5.8h4c3.4 0 6 2.4 6 5.8v.4H4Z" fill="%BASE%"/>' +
-    '<circle cx="7.4" cy="8.2" r="2.2" fill="%BASE%"/>' +
-    '<circle cx="16.6" cy="8.2" r="2.2" fill="%BASE%"/>' +
-    '<path d="M6.4 20c0-3.1 2.5-5.6 5.6-5.6s5.6 2.5 5.6 5.6v.3H6.4Z" fill="%ACCENT%"/>' +
-    '<circle cx="12" cy="8.6" r="2.8" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><circle cx="5.5" cy="5" r="2.5" fill="%BASE%"/><path d="M1.5 15V12Q1.5 9 5.5 9Q9.5 9 9.5 12V15Z" fill="%BASE%"/><circle cx="18.5" cy="5" r="2.5" fill="%BASE%"/><path d="M14.5 15V12Q14.5 9 18.5 9Q22.5 9 22.5 12V15Z" fill="%BASE%"/><defs><mask id="cut5" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/></mask></defs><g mask="url(#cut5)"><circle cx="12" cy="10" r="2.5" fill="%CLUB%"/><path d="M8 20V17Q8 14 12 14Q16 14 16 17V20Z" fill="%CLUB%"/></g></g>',
 
   // 7) Aufstellung — weißes Spielfeld mit türkisen Formationspunkten
   lineup:
-    '<rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="%BASE%" stroke-width="1.6"/>' +
-    '<line x1="4" y1="12" x2="20" y2="12" stroke="%BASE%" stroke-width="1.4"/>' +
-    '<circle cx="12" cy="12" r="2.4" fill="none" stroke="%BASE%" stroke-width="1.4"/>' +
-    '<circle cx="12" cy="6.2" r="1.15" fill="%ACCENT%"/>' +
-    '<circle cx="8" cy="7.8" r="1.15" fill="%ACCENT%"/>' +
-    '<circle cx="16" cy="7.8" r="1.15" fill="%ACCENT%"/>' +
-    '<circle cx="7.5" cy="16.4" r="1.15" fill="%ACCENT%"/>' +
-    '<circle cx="12" cy="17" r="1.15" fill="%ACCENT%"/>' +
-    '<circle cx="16.5" cy="16.4" r="1.15" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><rect x="3" y="1.5" width="18" height="21" rx="1.5" fill="%GREEN%"/><path d="M3 12H21" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="5" r="1.5" fill="%BASE%"/><circle cx="7" cy="17" r="1.5" fill="%BASE%"/><circle cx="17" cy="17" r="1.5" fill="%BASE%"/><circle cx="12" cy="21" r="1.5" fill="%BASE%"/></g>',
 
   // 8) Transfers — türkise Kreis-Pfeile um weißen Münzstapel
   transfers:
-    '<path d="M6.5 8.6a6.6 6.6 0 0 1 10.4-1.3" fill="none" stroke="%ACCENT%" stroke-width="2" stroke-linecap="round"/>' +
-    '<polygon points="18 3.8 18.4 8 14.4 7" fill="%ACCENT%"/>' +
-    '<path d="M17.5 15.4a6.6 6.6 0 0 1 -10.4 1.3" fill="none" stroke="%ACCENT%" stroke-width="2" stroke-linecap="round"/>' +
-    '<polygon points="6 20.2 5.6 16 9.6 17" fill="%ACCENT%"/>' +
-    '<rect x="9.1" y="9.6" width="5.8" height="3.4" fill="%BASE%"/>' +
-    '<ellipse cx="12" cy="13" rx="2.9" ry="1.05" fill="%BASE%"/>' +
-    '<ellipse cx="12" cy="11.3" rx="2.9" ry="1.05" fill="%BASE%"/>' +
-    '<ellipse cx="12" cy="9.6" rx="2.9" ry="1.05" fill="%BASE%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><ellipse cx="12" cy="9.5" rx="5" ry="1" fill="%GOLD%"/><ellipse cx="12" cy="13.5" rx="5" ry="1" fill="%GOLD%"/><ellipse cx="12" cy="17.5" rx="5" ry="1" fill="%GOLD%"/><path d="M3 9C6 1 17 1 21 7M17 7H21V3M21 15C18 23 7 23 3 17M7 17H3V21" fill="none" stroke="%GREEN%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // 9) Pokal — weiße Trophäe mit türkisem Stern
   trophy:
-    '<path d="M7 4h10v3a5 5 0 0 1-10 0Z" fill="%BASE%"/>' +
-    '<path d="M7 4.8C4.8 4.8 3.5 6 3.5 7.8 3.5 9.6 5 10.6 7 10.6" fill="none" stroke="%BASE%" stroke-width="1.5"/>' +
-    '<path d="M17 4.8c2.2 0 3.5 1.2 3.5 3 0 1.8-1.5 2.8-3.5 2.8" fill="none" stroke="%BASE%" stroke-width="1.5"/>' +
-    '<rect x="11" y="11.6" width="2" height="3.2" fill="%BASE%"/>' +
-    '<path d="M9 14.6h6l-.8 2.4H9.8Z" fill="%BASE%"/>' +
-    '<rect x="7.8" y="18.4" width="8.4" height="2.2" rx="0.6" fill="%BASE%"/>' +
-    '<rect x="9.2" y="16.8" width="5.6" height="1.8" rx="0.4" fill="%BASE%"/>' +
-    '<polygon points="12 5.2 12.9 7 14.9 7.2 13.4 8.6 13.8 10.6 12 9.6 10.2 10.6 10.6 8.6 9.1 7.2 11.1 7" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M6 4H2V7Q2 12 7 12M18 4H22V7Q22 12 17 12" fill="none" stroke="%GOLD%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 2H18V9Q18 15 13 16V19H11V16Q6 15 6 9Z" fill="%GOLD%"/><rect x="7" y="20" width="10" height="2" rx="1" fill="%GREY%"/></g>',
 
   // 10) Finanzen — weiße Münzstapel + türkises Balkendiagramm
   finances:
-    '<rect x="4.5" y="13" width="6" height="4" fill="%BASE%"/>' +
-    '<ellipse cx="7.5" cy="17" rx="3" ry="1.1" fill="%BASE%"/>' +
-    '<ellipse cx="7.5" cy="15" rx="3" ry="1.1" fill="%BASE%"/>' +
-    '<ellipse cx="7.5" cy="13" rx="3" ry="1.1" fill="%BASE%"/>' +
-    '<rect x="12.6" y="13" width="2.2" height="6" rx="0.4" fill="%ACCENT%"/>' +
-    '<rect x="15.5" y="10.5" width="2.2" height="8.5" rx="0.4" fill="%ACCENT%"/>' +
-    '<rect x="18.4" y="8" width="2.2" height="11" rx="0.4" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><ellipse cx="4" cy="12.5" rx="3" ry="1" fill="%GOLD%"/><ellipse cx="4" cy="16.5" rx="3" ry="1" fill="%GOLD%"/><ellipse cx="4" cy="20.5" rx="3" ry="1" fill="%GOLD%"/><ellipse cx="12" cy="8.5" rx="3" ry="1" fill="%GOLD%"/><ellipse cx="12" cy="12.5" rx="3" ry="1" fill="%GOLD%"/><ellipse cx="12" cy="16.5" rx="3" ry="1" fill="%GOLD%"/><ellipse cx="12" cy="20.5" rx="3" ry="1" fill="%GOLD%"/><rect x="17" y="16" width="1.5" height="6" rx="0.5" fill="%GREEN%"/><rect x="19.5" y="12" width="1.5" height="10" rx="0.5" fill="%GREEN%"/><rect x="22" y="7" width="1.5" height="15" rx="0.5" fill="%GREEN%"/></g>',
 
   // 11) Stadion — weiße Stadionschüssel mit türkisen Flutlichtern + Eingang
   stadium:
-    '<line x1="6.6" y1="6" x2="6.6" y2="9" stroke="%BASE%" stroke-width="1"/>' +
-    '<line x1="17.4" y1="6" x2="17.4" y2="9" stroke="%BASE%" stroke-width="1"/>' +
-    '<circle cx="5.8" cy="4.6" r="0.7" fill="%ACCENT%"/><circle cx="7" cy="4.6" r="0.7" fill="%ACCENT%"/>' +
-    '<circle cx="5.8" cy="5.8" r="0.7" fill="%ACCENT%"/><circle cx="7" cy="5.8" r="0.7" fill="%ACCENT%"/>' +
-    '<circle cx="17" cy="4.6" r="0.7" fill="%ACCENT%"/><circle cx="18.2" cy="4.6" r="0.7" fill="%ACCENT%"/>' +
-    '<circle cx="17" cy="5.8" r="0.7" fill="%ACCENT%"/><circle cx="18.2" cy="5.8" r="0.7" fill="%ACCENT%"/>' +
-    '<path fill-rule="evenodd" d="M3 13a9 5 0 1 0 18 0a9 5 0 1 0 -18 0Z M7.5 12.4a4.5 2.4 0 1 0 9 0a4.5 2.4 0 1 0 -9 0Z" fill="%BASE%"/>' +
-    '<ellipse cx="12" cy="12.4" rx="4" ry="2.1" fill="%ACCENT%"/>' +
-    '<rect x="10.9" y="14.4" width="2.2" height="2.4" rx="0.4" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M4 11V3M20 11V3" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="1" y="1" width="6" height="3" rx="1" fill="%YELLOW%"/><rect x="17" y="1" width="6" height="3" rx="1" fill="%YELLOW%"/><defs><mask id="cut11" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><ellipse cx="12" cy="10" rx="7" ry="2" fill="black"/><rect x="10" y="17" width="4" height="6" rx="1" fill="black"/></mask></defs><g mask="url(#cut11)"><path d="M2 9Q12 5 22 9V18Q12 25 2 18Z" fill="%BASE%"/></g></g>',
 
   // 12) Nachrichten — weiße Zeitung mit türkisem Bild-Block (Textzeilen ausgestanzt)
   news:
-    '<path fill-rule="evenodd" d="M4 5.5h14.5a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5H4Z ' +
-    'M12 8.4h5v1.2h-5Z M12 10.6h5v1.2h-5Z M12 12.8h5v1.2h-5Z M6 14.8h11v1.2H6Z M6 16.8h11v1.2H6Z" fill="%BASE%"/>' +
-    '<rect x="6" y="8" width="4.8" height="4.2" rx="0.6" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut1" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><rect x="12" y="5" width="4" height="2" rx="1" fill="black"/><rect x="12" y="9" width="4" height="2" rx="1" fill="black"/><rect x="5" y="14" width="11" height="2" rx="1" fill="black"/><rect x="5" y="18" width="11" height="2" rx="1" fill="black"/></mask></defs><g mask="url(#cut1)"><rect x="2" y="2" width="17" height="20" rx="1.5" fill="%BASE%"/><path d="M19 8H22V19Q22 22 19 22Z" fill="%BASE%"/></g><rect x="5" y="5" width="5" height="6" rx="1" fill="%BLUE%"/></g>',
 
   // Speichern — Diskette, Etikett ausgestanzt, blauer Schieber
   save:
@@ -127,103 +81,51 @@ export const RAW: Record<string, string> = {
 
   // 14) Spiel/Anpfiff — klassischer Fußball: weiße Kugel mit türkisen Fünfecken
   matchball:
-    '<circle cx="12" cy="12" r="9" fill="%BASE%" stroke="%ACCENT%" stroke-width="0.9"/>' +
-    '<polygon points="12,8.4 15.42,10.89 14.12,14.91 9.88,14.91 8.58,10.89" fill="%ACCENT%"/>' +
-    '<line x1="12" y1="8.4" x2="12" y2="3.8" stroke="%ACCENT%" stroke-width="1.25" stroke-linecap="round"/>' +
-    '<line x1="15.42" y1="10.89" x2="19.8" y2="9.47" stroke="%ACCENT%" stroke-width="1.25" stroke-linecap="round"/>' +
-    '<line x1="14.12" y1="14.91" x2="16.82" y2="18.63" stroke="%ACCENT%" stroke-width="1.25" stroke-linecap="round"/>' +
-    '<line x1="9.88" y1="14.91" x2="7.18" y2="18.63" stroke="%ACCENT%" stroke-width="1.25" stroke-linecap="round"/>' +
-    '<line x1="8.58" y1="10.89" x2="4.2" y2="9.47" stroke="%ACCENT%" stroke-width="1.25" stroke-linecap="round"/>' +
-    '<polygon points="12,3.9 13.43,4.94 12.88,6.61 11.12,6.61 10.57,4.94" fill="%ACCENT%"/>' +
-    '<polygon points="18.28,8.46 19.71,9.5 19.16,11.17 17.4,11.17 16.85,9.5" fill="%ACCENT%"/>' +
-    '<polygon points="15.88,15.84 17.31,16.88 16.76,18.55 15.0,18.55 14.45,16.88" fill="%ACCENT%"/>' +
-    '<polygon points="8.12,15.84 9.55,16.88 9.0,18.55 7.24,18.55 6.69,16.88" fill="%ACCENT%"/>' +
-    '<polygon points="5.72,8.46 7.15,9.5 6.6,11.17 4.84,11.17 4.29,9.5" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><circle cx="12" cy="12" r="10" fill="%BASE%"/><path d="M12 7L16.2 10L14.6 15H9.4L7.8 10Z" fill="%GREY%"/><path d="M4 4L7 3L6 7L2 9ZM17 3L20 5L22 9L18 7ZM3 17L7 16L8 21L5 20ZM16 21L17 16L21 17L19 20Z" fill="%GREY%"/></g>',
 
   // 14b) Spiel (Kalender) — rein weisser Fussball: weisse Kugel, Muster als feine dunkle Nahtlinien
   matchballwhite:
-    '<circle cx="12" cy="12" r="9" fill="%BASE%" stroke="#14171d" stroke-width="0.7"/>' +
-    '<polygon points="12,8.4 15.42,10.89 14.12,14.91 9.88,14.91 8.58,10.89" fill="none" stroke="#14171d" stroke-width="0.85" stroke-linejoin="round"/>' +
-    '<line x1="12" y1="8.4" x2="12" y2="3.8" stroke="#14171d" stroke-width="0.85" stroke-linecap="round"/>' +
-    '<line x1="15.42" y1="10.89" x2="19.8" y2="9.47" stroke="#14171d" stroke-width="0.85" stroke-linecap="round"/>' +
-    '<line x1="14.12" y1="14.91" x2="16.82" y2="18.63" stroke="#14171d" stroke-width="0.85" stroke-linecap="round"/>' +
-    '<line x1="9.88" y1="14.91" x2="7.18" y2="18.63" stroke="#14171d" stroke-width="0.85" stroke-linecap="round"/>' +
-    '<line x1="8.58" y1="10.89" x2="4.2" y2="9.47" stroke="#14171d" stroke-width="0.85" stroke-linecap="round"/>' +
-    '<polygon points="12,3.9 13.43,4.94 12.88,6.61 11.12,6.61 10.57,4.94" fill="none" stroke="#14171d" stroke-width="0.7" stroke-linejoin="round"/>' +
-    '<polygon points="18.28,8.46 19.71,9.5 19.16,11.17 17.4,11.17 16.85,9.5" fill="none" stroke="#14171d" stroke-width="0.7" stroke-linejoin="round"/>' +
-    '<polygon points="15.88,15.84 17.31,16.88 16.76,18.55 15.0,18.55 14.45,16.88" fill="none" stroke="#14171d" stroke-width="0.7" stroke-linejoin="round"/>' +
-    '<polygon points="8.12,15.84 9.55,16.88 9.0,18.55 7.24,18.55 6.69,16.88" fill="none" stroke="#14171d" stroke-width="0.7" stroke-linejoin="round"/>' +
-    '<polygon points="5.72,8.46 7.15,9.5 6.6,11.17 4.84,11.17 4.29,9.5" fill="none" stroke="#14171d" stroke-width="0.7" stroke-linejoin="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut15" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><path d="M12 7L16.2 10L14.6 15H9.4L7.8 10Z" fill="black"/><path d="M4 4L7 3L6 7L2 9ZM17 3L20 5L22 9L18 7ZM3 17L7 16L8 21L5 20ZM16 21L17 16L21 17L19 20Z" fill="black"/><path d="M8 9L5 6M16 9L19 6M10 15L7 19M14 15L18 19" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><g mask="url(#cut15)"><circle cx="12" cy="12" r="10" fill="%BASE%"/></g></g>',
 
   // 15) Zentrale — 2x2-Kachelraster, obere linke Kachel türkis
   zentrale:
-    '<rect x="4" y="4" width="7" height="7" rx="1.4" fill="%ACCENT%"/>' +
-    '<rect x="13" y="4" width="7" height="7" rx="1.4" fill="%BASE%"/>' +
-    '<rect x="4" y="13" width="7" height="7" rx="1.4" fill="%BASE%"/>' +
-    '<rect x="13" y="13" width="7" height="7" rx="1.4" fill="%BASE%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><rect x="2" y="2" width="9" height="9" rx="1.3" fill="%CLUB%"/><rect x="13" y="2" width="9" height="9" rx="1.3" fill="%BASE%"/><rect x="2" y="13" width="9" height="9" rx="1.3" fill="%BASE%"/><rect x="13" y="13" width="9" height="9" rx="1.3" fill="%BASE%"/></g>',
 
   // 16) Presse — türkises Mikrofon mit weißem Ständer/Bügel
   presse:
-    '<rect x="9" y="3.5" width="6" height="10" rx="3" fill="%ACCENT%"/>' +
-    '<path d="M6.5 11.3a5.5 5.5 0 0 0 11 0" fill="none" stroke="%BASE%" stroke-width="1.6" stroke-linecap="round"/>' +
-    '<line x1="12" y1="16.8" x2="12" y2="20" stroke="%BASE%" stroke-width="1.6"/>' +
-    '<line x1="8.5" y1="20.5" x2="15.5" y2="20.5" stroke="%BASE%" stroke-width="1.6" stroke-linecap="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M5 9V11Q5 18 12 18Q19 18 19 11V9M12 18V22M7 22H17" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="1.5" width="8" height="13" rx="4" fill="%BLUE%"/></g>',
 
   // 17) Kalender — weißer Kalenderrahmen mit einem türkisen markierten Tag
   kalender:
-    '<rect x="3.5" y="5.5" width="17" height="14" rx="2.2" fill="none" stroke="%BASE%" stroke-width="1.6"/>' +
-    '<line x1="3.5" y1="9.5" x2="20.5" y2="9.5" stroke="%BASE%" stroke-width="1.4"/>' +
-    '<rect x="7" y="3.2" width="1.8" height="3.8" rx="0.9" fill="%BASE%"/>' +
-    '<rect x="15.2" y="3.2" width="1.8" height="3.8" rx="0.9" fill="%BASE%"/>' +
-    '<circle cx="12" cy="14.5" r="2.4" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut2" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><rect x="4" y="8" width="16" height="2" rx="1" fill="black"/></mask></defs><g mask="url(#cut2)"><rect x="2" y="4" width="20" height="18" rx="2" fill="%BASE%"/><path d="M7 2V6M17 2V6" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="9" y="13" width="6" height="6" rx="1" fill="%RED%"/></g>',
 
   // 18) Training — weiße Zielscheibe mit türkisem Zentrum
   training:
-    '<circle cx="12" cy="12" r="8.5" fill="none" stroke="%BASE%" stroke-width="1.6"/>' +
-    '<circle cx="12" cy="12" r="5" fill="none" stroke="%BASE%" stroke-width="1.6"/>' +
-    '<circle cx="12" cy="12" r="2.2" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><circle cx="12" cy="12" r="10" fill="none" stroke="%BASE%" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="none" stroke="%BASE%" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="%RED%"/></g>',
 
   // 19) Jugend — weißes Wappen mit türkisem Stern
   youth:
-    '<path d="M12 3.2 19 5.6v5.8c0 4.2-3 7.6-7 9.4-4-1.8-7-5.2-7-9.4V5.6Z" fill="%BASE%"/>' +
-    '<polygon points="12 7.8 13.1 10.1 15.6 10.4 13.8 12.2 14.2 14.7 12 13.5 9.8 14.7 10.2 12.2 8.4 10.4 10.9 10.1" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M3 2H21V10C21 16 17 20 12 22C7 20 3 16 3 10Z" fill="%BASE%"/><path d="M12 4.5L13.587020181189677 8.315654115187641L17.706339097770922 8.645898033750315L14.567852593996914 11.334345884812357L15.526711513754838 15.354101966249685L12 13.2L8.473288486245162 15.354101966249685L9.432147406003086 11.334345884812357L6.293660902229078 8.645898033750317L10.412979818810323 8.315654115187641Z" fill="%GOLD%"/></g>',
 
   // 20) Mitarbeiter — weiße Person mit türkiser Krawatte
   staff:
-    '<circle cx="12" cy="7" r="3.2" fill="%BASE%"/>' +
-    '<path d="M5 20.2c0-3.6 3-6.4 7-6.4s7 2.8 7 6.4v.3H5Z" fill="%BASE%"/>' +
-    '<polygon points="12 13.9 13.3 15.5 12 20.2 10.7 15.5" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><circle cx="12" cy="5" r="4" fill="%BASE%"/><path d="M3 22V17Q3 12 9 12H15Q21 12 21 17V22Z" fill="%BASE%"/><path d="M10 13H14L13 16L14 20L12 22L10 20L11 16Z" fill="%CLUB%"/></g>',
 
   // 21) Vereinsgelände — zwei Gebäude, das größere türkis
   facilities:
-    '<rect x="3.8" y="9.5" width="6.6" height="10.5" rx="0.6" fill="%BASE%"/>' +
-    '<rect x="11.8" y="5" width="8.4" height="15" rx="0.6" fill="%ACCENT%"/>' +
-    '<rect x="13.6" y="7.4" width="1.7" height="1.7" fill="%BASE%"/>' +
-    '<rect x="16.7" y="7.4" width="1.7" height="1.7" fill="%BASE%"/>' +
-    '<rect x="13.6" y="10.6" width="1.7" height="1.7" fill="%BASE%"/>' +
-    '<rect x="16.7" y="10.6" width="1.7" height="1.7" fill="%BASE%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut7" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><rect x="13" y="5" width="3" height="3" rx="1" fill="black"/><rect x="18" y="5" width="2" height="3" rx="1" fill="black"/><rect x="13" y="11" width="3" height="3" rx="1" fill="black"/><rect x="18" y="11" width="2" height="3" rx="1" fill="black"/><rect x="4" y="13" width="2" height="3" rx="1" fill="black"/></mask></defs><g mask="url(#cut7)"><rect x="10" y="2" width="12" height="20" rx="1" fill="%CLUB%"/><rect x="2" y="10" width="6" height="12" rx="1" fill="%BASE%"/></g></g>',
 
   // 22) Statistiken/Tabelle — weißer Tabellenrahmen mit türkiser Kopfzeile
   stats:
-    '<rect x="3.5" y="4.5" width="17" height="15" rx="2" fill="none" stroke="%BASE%" stroke-width="1.6"/>' +
-    '<rect x="4.6" y="5.6" width="14.8" height="3" rx="0.6" fill="%ACCENT%"/>' +
-    '<line x1="4.6" y1="11.5" x2="19.4" y2="11.5" stroke="%BASE%" stroke-width="1.3"/>' +
-    '<line x1="4.6" y1="14.5" x2="19.4" y2="14.5" stroke="%BASE%" stroke-width="1.3"/>' +
-    '<line x1="4.6" y1="17.5" x2="19.4" y2="17.5" stroke="%BASE%" stroke-width="1.3"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut9" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><rect x="5" y="10" width="14" height="2" rx="1" fill="black"/><rect x="5" y="15" width="14" height="2" rx="1" fill="black"/><rect x="5" y="19" width="14" height="2" rx="1" fill="black"/></mask></defs><g mask="url(#cut9)"><rect x="2" y="2" width="20" height="20" rx="1.5" fill="%BASE%"/></g><rect x="2" y="2" width="20" height="5" rx="1.5" fill="%BLUE%"/></g>',
 
   // 23) Chronik — weiße Schriftrolle mit türkisen Textzeilen
   chronicle:
-    '<path d="M6 4.5h9.5a1.8 1.8 0 0 1 1.8 1.8V19a1.5 1.5 0 0 1-1.5 1.5H6Z" fill="%BASE%"/>' +
-    '<path d="M17.3 4.5a1.8 1.8 0 0 1 1.7 1.8 1.4 1.4 0 0 1-1.4 1.4H15.5V6.3a1.8 1.8 0 0 1 1.8-1.8Z" fill="%BASE%"/>' +
-    '<line x1="8" y1="9.2" x2="14" y2="9.2" stroke="%ACCENT%" stroke-width="1.5" stroke-linecap="round"/>' +
-    '<line x1="8" y1="12.2" x2="14" y2="12.2" stroke="%ACCENT%" stroke-width="1.5" stroke-linecap="round"/>' +
-    '<line x1="8" y1="15.2" x2="12" y2="15.2" stroke="%ACCENT%" stroke-width="1.5" stroke-linecap="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M5 2H19Q22 2 22 6H18V18Q18 22 14 22H4Q1 22 1 18H5Z" fill="%BASE%"/><path d="M8 7H15M8 12H15M8 17H13" fill="none" stroke="%BROWN%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // 24) Wiki — aufgeschlagenes Buch mit türkisem Buchrücken
   wiki:
-    '<path d="M12 6.6C10 5.1 7.2 4.9 4.6 5.5V18c2.6-.6 5.4-.4 7.4 1.1V6.6Z" fill="%BASE%"/>' +
-    '<path d="M12 6.6c2-1.5 4.8-1.7 7.4-1.1V18c-2.6-.6-5.4-.4-7.4 1.1V6.6Z" fill="%BASE%"/>' +
-    '<rect x="11.2" y="6" width="1.6" height="13.6" rx="0.4" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M2 3Q7 1 11 4V22Q7 19 2 21ZM22 3Q17 1 13 4V22Q17 19 22 21Z" fill="%BASE%"/><rect x="11" y="4" width="2" height="18" rx="0.5" fill="%BLUE%"/></g>',
 
   // Menü — drei Balken, der mittlere in Vereinsfarbe
   menu:
@@ -235,69 +137,47 @@ export const RAW: Record<string, string> = {
 
   // 27) Verträge — weißes Dokument mit türkiser Unterschrift
   contracts:
-    '<path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" fill="%BASE%"/>' +
-    '<path d="M13.5 3.7v3.8h3.8Z" fill="%BASE%"/>' +
-    '<path d="M7.5 16.8c1-1.2 1.6-.2 2.4-.9.6-.5.2-1.6 1-1.9.9-.3 1.3 1.3 2.2 1 .7-.2.8-1 1.4-1" fill="none" stroke="%ACCENT%" stroke-width="1.5" stroke-linecap="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut6" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><rect x="6" y="11" width="11" height="2" rx="1" fill="black"/><rect x="6" y="15" width="6" height="2" rx="1" fill="black"/></mask></defs><g mask="url(#cut6)"><defs><mask id="cut0" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><path d="M14 1.5V8.5H21" fill="black"/></mask></defs><g mask="url(#cut0)"><path d="M4 1.5H15L21 7.5V21Q21 22.5 19.5 22.5H4Q3 22.5 3 21V3Q3 1.5 4 1.5Z" fill="%BASE%"/></g><path d="M16 2L21 7H16Z" fill="%BASE%"/></g><path d="M9 20Q11 16 12 19T16 19T20 19" fill="none" stroke="%BLUE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // 28) Beobachtungsliste — weißes Auge mit türkiser Iris
   // Ort / Stadion — Stecknadel
   pin:
-    '<path d="M12 21.2S5.5 15 5.5 10.2a6.5 6.5 0 0 1 13 0C18.5 15 12 21.2 12 21.2Z" fill="%BASE%"/>' +
-    '<circle cx="12" cy="10" r="2.4" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M12 23C9 19 3 13 3 9A9 9 0 0 1 21 9C21 13 15 19 12 23Z" fill="%BASE%"/><circle cx="12" cy="9" r="4" fill="%RED%"/></g>',
 
   watchlist:
-    '<path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12Z" fill="none" stroke="%BASE%" stroke-width="1.6"/>' +
-    '<circle cx="12" cy="12" r="2.8" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M1.5 12Q12 -3 22.5 12Q12 27 1.5 12Z" fill="%BASE%"/><circle cx="12" cy="12" r="4" fill="%BLUE%"/></g>',
 
   // 29) Verhandlungen — zwei Sprechblasen, eine türkis
   negotiations:
-    '<path d="M3.5 6a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 13.5 6v3.5A1.5 1.5 0 0 1 12 11H7.5L4.5 13.3V11a1.5 1.5 0 0 1-1-1.4Z" fill="%BASE%"/>' +
-    '<path d="M20.5 13.5a1.5 1.5 0 0 0-1.5-1.5h-6A1.5 1.5 0 0 0 11.5 13.5V16a1.5 1.5 0 0 0 1.5 1.5h4l3 2.2V17.5a1.5 1.5 0 0 0 .5-1Z" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><g transform="translate(0 -1) scale(.8)"><path d="M4 3H20Q22 3 22 5V15Q22 17 20 17H10L4 22V17Q2 17 2 15V5Q2 3 4 3Z" fill="%BASE%"/></g><g transform="translate(6 6) scale(.75)"><path d="M4 3H20Q22 3 22 5V15Q22 17 20 17H10L4 22V17Q2 17 2 15V5Q2 3 4 3Z" fill="%BLUE%"/></g></g>',
 
   // 30) Sponsoring — weißes Preisschild mit türkisem Loch
   sponsoring:
-    '<path d="M4 12 12 4h6.5a1.5 1.5 0 0 1 1.5 1.5V12l-8 8Z" fill="%BASE%"/>' +
-    '<circle cx="16" cy="8" r="1.8" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut10" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><circle cx="7" cy="7" r="2" fill="black"/></mask></defs><g mask="url(#cut10)"><path d="M2 2H12L22 12Q23 13 22 14L14 22Q13 23 12 22L2 12Z" fill="%GOLD%"/></g><circle cx="7" cy="7" r="2" fill="none" stroke="%BASE%" stroke-width="2"/></g>',
 
   // 31) Fans — weißes Herz mit türkiser Herzschlaglinie
   // Fanartikel: Fan-Trikot (Akzent = Brustring)
   merch:
-    '<path d="M8.6 3.5 4 5.6 2 10.2l3.1 1.4 1.5-2V20.5h10.8V9.6l1.5 2 3.1-1.4-2-4.6-4.6-2.1c-.5 1.5-1.8 2.4-3.4 2.4S9.1 5 8.6 3.5Z" fill="%BASE%"/>' +
-    '<rect x="6.6" y="11.2" width="10.8" height="2.4" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M7 2L2 5L1 11L5 12V22H19V12L23 11L22 5L17 2Q12 6 7 2Z" fill="%BASE%"/><rect x="5" y="10" width="14" height="4" rx="0" fill="%CLUB%"/></g>',
 
   fans:
-    '<path d="M12 20S3.5 14.5 3.5 8.8A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8.5 1.8C20.5 14.5 12 20 12 20Z" fill="%BASE%"/>' +
-    '<path d="M6.5 12h2l1.5-3 2 5 1.5-2.5h4" fill="none" stroke="%ACCENT%" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M12 22L2.8 12.8C-2 7.8 3.8-.2 9.2 3.8L12 6L14.8 3.8C20.2-.2 26 7.8 21.2 12.8Z" fill="%RED%"/><path d="M3 12H7L9 8L12 17L15 10L17 12H21" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // 32) International — weiße Weltkugel mit türkisen Meridianen
   international:
-    '<circle cx="12" cy="12" r="8.5" fill="%BASE%"/>' +
-    '<path d="M12 3.5v17M3.5 12h17M12 3.5c-3 2.5-3 13.5 0 17M12 3.5c3 2.5 3 13.5 0 17M4.8 7.5h14.4M4.8 16.5h14.4" fill="none" stroke="%ACCENT%" stroke-width="1.3"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><circle cx="12" cy="12" r="10" fill="%BASE%"/><path d="M2 12H22M4 6H20M4 18H20" fill="none" stroke="%BLUE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="12" cy="12" rx="4" ry="10" fill="none" stroke="%BLUE%" stroke-width="2"/></g>',
 
   // 33) Marketing — weißes Megafon mit türkisen Schallwellen
   marketing:
-    '<path d="M4 10v4a1 1 0 0 0 1 1h2l7 4V5L7 9H5a1 1 0 0 0-1 1Z" fill="%BASE%"/>' +
-    '<path d="M17.5 8.5a5 5 0 0 1 0 7M19.6 6.5a8 8 0 0 1 0 11" fill="none" stroke="%ACCENT%" stroke-width="1.6" stroke-linecap="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M2 8H8L16 3V19L8 14H2Z" fill="%BASE%"/><path d="M5 14H9L11 22H6Z" fill="%BASE%"/><path d="M19 8Q21 11 19 14M21 5Q24 11 21 17" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // 34) Taktik — weißes Taktikboard mit türkisem gestricheltem Laufweg
   tactics:
-    '<rect x="3.5" y="4" width="17" height="16" rx="2" fill="none" stroke="%BASE%" stroke-width="1.6"/>' +
-    '<line x1="12" y1="4" x2="12" y2="20" stroke="%BASE%" stroke-width="1.2"/>' +
-    '<circle cx="7.5" cy="16" r="1.6" fill="%BASE%"/>' +
-    '<path d="M8.2 14c2-1.5 4.8-1 6.3 1.4" fill="none" stroke="%ACCENT%" stroke-width="1.5" stroke-dasharray="1.6 1.8" stroke-linecap="round"/>' +
-    '<polygon points="14.9 16.2 15.5 13.1 12.7 14.3" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><rect x="1.5" y="3" width="21" height="18" rx="1.5" fill="%GREEN%"/><rect x="1.5" y="3" width="21" height="18" rx="1" fill="none" stroke="%BASE%" stroke-width="2"/><path d="M5 7L8 10M8 7L5 10M5 15L8 18M8 15L5 18" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="16" r="2" fill="none" stroke="%BASE%" stroke-width="2"/><path d="M11 17Q17 12 19 7" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 3"/><path d="M15 7H19V11" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // 35) Wetter — türkise Sonne mit Strahlen, davor weisse Wolke (leicht bewoelkt)
   weather:
-    '<circle cx="9" cy="8.2" r="3.1" fill="%ACCENT%"/>' +
-    '<g stroke="%ACCENT%" stroke-width="1.4" stroke-linecap="round">' +
-    '<line x1="9" y1="2.2" x2="9" y2="3.6"/>' +
-    '<line x1="3.2" y1="8.2" x2="4.6" y2="8.2"/>' +
-    '<line x1="4.7" y1="3.9" x2="5.7" y2="4.9"/>' +
-    '<line x1="13.3" y1="3.9" x2="12.3" y2="4.9"/>' +
-    '<line x1="4.7" y1="12.5" x2="5.7" y2="11.5"/>' +
-    '</g>' +
-    '<path d="M9.5 19.5h7.8a3 3 0 0 0 .3-5.98 4 4 0 0 0-7.64-1.05A3.2 3.2 0 0 0 9.5 19.5Z" fill="%BASE%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><g transform="translate(1 1)"><circle cx="8" cy="8" r="3" fill="%YELLOW%"/><path d="M14 8L16 8" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.242640687119286 12.242640687119284L13.65685424949238 13.65685424949238" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14L8 16" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.7573593128807152 12.242640687119286L2.3431457505076203 13.65685424949238" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 8L0 8.000000000000002" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.7573593128807143 3.7573593128807152L2.3431457505076185 2.3431457505076203" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.999999999999999 2L7.999999999999998 0" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.242640687119284 3.7573593128807143L13.65685424949238 2.3431457505076185" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(1 6) scale(.9)"><path d="M5 18C.5 18 .5 11 5 11C4 4 14 2 16 9C23 7 26 18 19 18Z" fill="%BASE%"/></g></g>',
 
   // =========================================================================
   // DASHBOARD-KOPFSYMBOLE (Zentrale) — solide, monochrom weiße Glyphen,
@@ -307,125 +187,59 @@ export const RAW: Record<string, string> = {
 
   // Vereinsüberblick — antikes Gebäude (Säulen + Giebel), wie Mockup
   dashVerein:
-    '<polygon points="12 3.2 21 8 3 8" fill="%BASE%"/>' +
-    '<rect x="3.4" y="8.7" width="17.2" height="1.7" rx="0.3" fill="%BASE%"/>' +
-    '<rect x="4.6" y="10.9" width="2.1" height="6.5" fill="%BASE%"/>' +
-    '<rect x="8.2" y="10.9" width="2.1" height="6.5" fill="%BASE%"/>' +
-    '<rect x="13.7" y="10.9" width="2.1" height="6.5" fill="%BASE%"/>' +
-    '<rect x="17.3" y="10.9" width="2.1" height="6.5" fill="%BASE%"/>' +
-    '<rect x="3.4" y="17.8" width="17.2" height="2.1" rx="0.3" fill="%BASE%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M1 7L12 1L23 7Z" fill="%BASE%"/><rect x="2" y="10" width="2" height="9" rx="1" fill="%BASE%"/><rect x="8" y="10" width="2" height="9" rx="1" fill="%BASE%"/><rect x="14" y="10" width="2" height="9" rx="1" fill="%BASE%"/><rect x="20" y="10" width="2" height="9" rx="1" fill="%BASE%"/><rect x="1" y="21" width="22" height="2" rx="1" fill="%BASE%"/></g>',
 
   // Tabelle — massiver Pokal (rein weiß), wie Mockup
   dashTabelle:
-    '<path d="M6.4 4h11.2v3.1a5.6 5.6 0 0 1-11.2 0Z" fill="%BASE%"/>' +
-    '<path d="M6.5 4.7C4.4 4.7 3.1 5.9 3.1 7.6c0 1.8 1.4 2.9 3.5 3" fill="none" stroke="%BASE%" stroke-width="1.5"/>' +
-    '<path d="M17.5 4.7c2.1 0 3.4 1.2 3.4 2.9 0 1.8-1.4 2.9-3.5 3" fill="none" stroke="%BASE%" stroke-width="1.5"/>' +
-    '<rect x="11" y="11.3" width="2" height="3.3" fill="%BASE%"/>' +
-    '<path d="M8.7 14.4h6.6l-.9 2.5H9.6Z" fill="%BASE%"/>' +
-    '<rect x="7.5" y="18.4" width="9" height="2.2" rx="0.6" fill="%BASE%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M6 4H2V7Q2 12 7 12M18 4H22V7Q22 12 17 12" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 2H18V9Q18 15 13 16V19H11V16Q6 15 6 9Z" fill="%BASE%"/><rect x="7" y="20" width="10" height="2" rx="1" fill="%BASE%"/></g>',
 
   // Nächstes Spiel — Fußball (weiß mit dunklen Segmenten), wie Mockup
   dashBall:
-    '<circle cx="12" cy="12" r="8.6" fill="%BASE%"/>' +
-    '<g stroke="#14171d" stroke-width="0.9" stroke-linecap="round">' +
-    '<line x1="12.00" y1="9.50" x2="12.00" y2="7.00"/>' +
-    '<line x1="14.38" y1="11.23" x2="16.76" y2="10.45"/>' +
-    '<line x1="13.47" y1="14.02" x2="14.94" y2="16.05"/>' +
-    '<line x1="10.53" y1="14.02" x2="9.06" y2="16.05"/>' +
-    '<line x1="9.62" y1="11.23" x2="7.24" y2="10.45"/>' +
-    '</g>' +
-    '<g fill="#14171d">' +
-    '<polygon points="12.00 9.50 14.38 11.23 13.47 14.02 10.53 14.02 9.62 11.23"/>' +
-    '<polygon points="12.00 3.90 13.62 5.07 13.00 6.98 11.00 6.98 10.38 5.07"/>' +
-    '<polygon points="19.70 9.50 19.09 11.40 17.09 11.40 16.47 9.50 18.09 8.32"/>' +
-    '<polygon points="16.76 18.55 14.76 18.55 14.15 16.65 15.76 15.48 17.38 16.65"/>' +
-    '<polygon points="7.24 18.55 6.62 16.65 8.24 15.48 9.85 16.65 9.24 18.55"/>' +
-    '<polygon points="4.30 9.50 5.91 8.32 7.53 9.50 6.91 11.40 4.91 11.40"/>' +
-    '</g>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut16" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><path d="M12 7L16.2 10L14.6 15H9.4L7.8 10Z" fill="black"/><path d="M4 4L7 3L6 7L2 9ZM17 3L20 5L22 9L18 7ZM3 17L7 16L8 21L5 20ZM16 21L17 16L21 17L19 20Z" fill="black"/></mask></defs><g mask="url(#cut16)"><circle cx="12" cy="12" r="10" fill="%BASE%"/></g></g>',
 
   // Finanzen — zwei Münzstapel (weiße Scheiben), wie Mockup
   dashFinanzen:
-    '<g fill="%BASE%" stroke="#14171d" stroke-width="0.6">' +
-    '<ellipse cx="15.3" cy="15.4" rx="3.2" ry="1.25"/>' +
-    '<ellipse cx="15.3" cy="13.5" rx="3.2" ry="1.25"/>' +
-    '<ellipse cx="15.3" cy="11.6" rx="3.2" ry="1.25"/>' +
-    '<ellipse cx="15.3" cy="9.7" rx="3.2" ry="1.25"/>' +
-    '<ellipse cx="8.7" cy="16.6" rx="3.2" ry="1.25"/>' +
-    '<ellipse cx="8.7" cy="14.7" rx="3.2" ry="1.25"/>' +
-    '<ellipse cx="8.7" cy="12.8" rx="3.2" ry="1.25"/>' +
-    '</g>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><ellipse cx="6" cy="11.5" rx="5" ry="1" fill="%BASE%"/><ellipse cx="6" cy="15.5" rx="5" ry="1" fill="%BASE%"/><ellipse cx="6" cy="19.5" rx="5" ry="1" fill="%BASE%"/><ellipse cx="18" cy="3.5" rx="5" ry="1" fill="%BASE%"/><ellipse cx="18" cy="7.5" rx="5" ry="1" fill="%BASE%"/><ellipse cx="18" cy="11.5" rx="5" ry="1" fill="%BASE%"/><ellipse cx="18" cy="15.5" rx="5" ry="1" fill="%BASE%"/><ellipse cx="18" cy="19.5" rx="5" ry="1" fill="%BASE%"/></g>',
 
   // Kader — zwei Personen (weiß), wie Mockup
   dashKader:
-    '<circle cx="15.4" cy="8.6" r="2.6" fill="%BASE%"/>' +
-    '<path d="M10.4 18.6v-.4c0-3 2.3-5 5-5s5 2 5 5v.4Z" fill="%BASE%"/>' +
-    '<circle cx="9" cy="9.2" r="3.1" fill="%BASE%" stroke="#14171d" stroke-width="0.7"/>' +
-    '<path d="M2.6 19.6v-.5c0-3.2 2.6-5.6 6.4-5.6s6.4 2.4 6.4 5.6v.5Z" fill="%BASE%" stroke="#14171d" stroke-width="0.7"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><circle cx="6" cy="5" r="2.5" fill="%BASE%"/><path d="M2 15V12Q2 9 6 9Q10 9 10 12V15Z" fill="%BASE%"/><circle cx="18" cy="5" r="2.5" fill="%BASE%"/><path d="M14 15V12Q14 9 18 9Q22 9 22 12V15Z" fill="%BASE%"/></g>',
 
   // Termine — Kalender mit Punkteraster, wie Mockup
   dashTermine:
-    '<rect x="3.5" y="4.8" width="17" height="15.7" rx="2.3" fill="%BASE%"/>' +
-    '<rect x="7" y="3" width="2" height="4" rx="1" fill="%BASE%"/>' +
-    '<rect x="15" y="3" width="2" height="4" rx="1" fill="%BASE%"/>' +
-    '<rect x="5" y="9" width="14" height="0.9" fill="#14171d"/>' +
-    '<g fill="#14171d">' +
-    '<circle cx="7" cy="12.6" r="0.85"/><circle cx="10.3" cy="12.6" r="0.85"/><circle cx="13.7" cy="12.6" r="0.85"/><circle cx="17" cy="12.6" r="0.85"/>' +
-    '<circle cx="7" cy="15.4" r="0.85"/><circle cx="10.3" cy="15.4" r="0.85"/><circle cx="13.7" cy="15.4" r="0.85"/><circle cx="17" cy="15.4" r="0.85"/>' +
-    '<circle cx="7" cy="18.2" r="0.85"/><circle cx="10.3" cy="18.2" r="0.85"/><circle cx="13.7" cy="18.2" r="0.85"/><circle cx="17" cy="18.2" r="0.85"/>' +
-    '</g>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut17" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><rect x="4" y="8" width="16" height="2" rx="1" fill="black"/><circle cx="6" cy="13" r="1.5" fill="black"/><circle cx="6" cy="19" r="1.5" fill="black"/><circle cx="12" cy="13" r="1.5" fill="black"/><circle cx="12" cy="19" r="1.5" fill="black"/><circle cx="18" cy="13" r="1.5" fill="black"/><circle cx="18" cy="19" r="1.5" fill="black"/></mask></defs><g mask="url(#cut17)"><rect x="2" y="4" width="20" height="18" rx="2" fill="%BASE%"/><path d="M7 2V6M17 2V6" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g>',
 
   // Nachrichten — Zeitung (weiß) mit Bild- und Textbloecken, im dash-Stil
   dashNews:
-    '<rect x="3.6" y="5.4" width="16.8" height="14.2" rx="2.1" fill="%BASE%"/>' +
-    '<rect x="5.9" y="8" width="5.4" height="4.3" rx="0.6" fill="#14171d"/>' +
-    '<g fill="#14171d">' +
-    '<rect x="12.6" y="8.1" width="5.5" height="1.05" rx="0.5"/>' +
-    '<rect x="12.6" y="10.3" width="5.5" height="1.05" rx="0.5"/>' +
-    '<rect x="12.6" y="12.5" width="3.7" height="1.05" rx="0.5"/>' +
-    '<rect x="5.9" y="14.6" width="12.2" height="1.05" rx="0.5"/>' +
-    '<rect x="5.9" y="16.8" width="12.2" height="1.05" rx="0.5"/>' +
-    '</g>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut18" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><rect x="5" y="5" width="6" height="6" rx="1" fill="black"/><rect x="14" y="5" width="5" height="2" rx="1" fill="black"/><rect x="14" y="9" width="5" height="2" rx="1" fill="black"/><rect x="5" y="14" width="14" height="2" rx="1" fill="black"/><rect x="5" y="18" width="14" height="2" rx="1" fill="black"/></mask></defs><g mask="url(#cut18)"><rect x="2" y="2" width="20" height="20" rx="1.5" fill="%BASE%"/></g></g>',
 
   // Kartenverkauf — weisse Eintrittskarte mit Kerben, Bernstein-Abrisslinie
   ticket:
-    '<path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h14a1.5 1.5 0 0 1 1.5 1.5V10a2 2 0 0 0 0 4v2.5A1.5 1.5 0 0 1 19 18H5a1.5 1.5 0 0 1-1.5-1.5V14a2 2 0 0 0 0-4Z" fill="none" stroke="%BASE%" stroke-width="1.5" stroke-linejoin="round"/>' +
-    '<line x1="15" y1="7.6" x2="15" y2="16.4" stroke="%ACCENT%" stroke-width="1.5" stroke-dasharray="1.6 1.4"/>' +
-    '<rect x="6.6" y="10" width="5.6" height="1.4" rx="0.7" fill="%BASE%"/><rect x="6.6" y="12.7" width="3.8" height="1.4" rx="0.7" fill="%BASE%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut12" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><circle cx="1.5" cy="12" r="2.5" fill="black"/><circle cx="22.5" cy="12" r="2.5" fill="black"/></mask></defs><g mask="url(#cut12)"><rect x="1.5" y="5" width="21" height="14" rx="1.5" fill="%BASE%"/></g><path d="M16 7V17" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 3"/></g>',
 
   // Catering / Wuerstchenbude — weisser Imbissstand mit tuerkiser Markise
   catering:
-    '<path d="M4 9.5 6 5h12l2 4.5Z" fill="none" stroke="%ACCENT%" stroke-width="1.5" stroke-linejoin="round"/>' +
-    '<path d="M4 9.5h16v1.2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z" fill="%ACCENT%"/>' +
-    '<rect x="5.6" y="12" width="12.8" height="7.5" rx="0.6" fill="none" stroke="%BASE%" stroke-width="1.5"/>' +
-    '<line x1="5.6" y1="19.5" x2="18.4" y2="19.5" stroke="%BASE%" stroke-width="1.5"/>' +
-    '<path d="M9 15.5c1-1 2.4-1 3.4 0s2.4 1 3.4 0" fill="none" stroke="%ACCENT%" stroke-width="1.4" stroke-linecap="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut13" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><rect x="6" y="11" width="12" height="6" rx="1" fill="black"/></mask></defs><g mask="url(#cut13)"><rect x="3" y="8" width="18" height="14" rx="1" fill="%BASE%"/></g><path d="M3 2H21L23 8H1Z" fill="%BASE%"/><path d="M3 2H6L7 8H3Z" fill="%RED%"/><path d="M9 2H12L13 8H9Z" fill="%RED%"/><path d="M15 2H18L19 8H15Z" fill="%RED%"/><path d="M2 19H22" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // Textmodus: Trillerpfeife (Zuruf) — weisser Korpus, tuerkise Schallwellen
   whistle:
-    '<path d="M4 12.5a4.5 4.5 0 0 0 8.6 1.9H19a1 1 0 0 0 1-1v-2.3a1 1 0 0 0-1-1h-8.3A4.5 4.5 0 0 0 4 12.5Z" fill="%BASE%"/>' +
-    '<circle cx="8.5" cy="12.5" r="1.6" fill="#0c0f15"/>' +
-    '<path d="M14 6.5c.8-.8 2-.8 2.8 0M13 4.6c1.4-1.4 3.6-1.4 5 0" fill="none" stroke="%ACCENT%" stroke-width="1.4" stroke-linecap="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut8" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><circle cx="8" cy="15" r="3" fill="black"/></mask></defs><g mask="url(#cut8)"><path d="M3 10H15V14Q15 21 8 21Q1 21 1 14V12Q1 10 3 10Z" fill="%BASE%"/></g><circle cx="3" cy="21" r="1.5" fill="none" stroke="%BASE%" stroke-width="2"/><path d="M10 10V7H16V11L14 13Z" fill="%BASE%"/><path d="M18 5Q20 7 18 9M21 2Q25 7 21 12" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // Textmodus: Auswechslung — weisser Pfeil raus, tuerkiser Pfeil rein
   // Textmodus: Verletzung — Kreuz im Kreis
   injury:
-    '<circle cx="12" cy="12" r="8.2" fill="none" stroke="%BASE%" stroke-width="1.6"/>' +
-    '<path d="M12 7.6v8.8M7.6 12h8.8" fill="none" stroke="%ACCENT%" stroke-width="2.4" stroke-linecap="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><circle cx="12" cy="12" r="10" fill="%BASE%"/><rect x="10" y="6" width="4" height="12" rx="0.5" fill="%RED%"/><rect x="6" y="10" width="12" height="4" rx="0.5" fill="%RED%"/></g>',
 
   // Textmodus: Aufwärmen — laufende Figur mit Bewegungsstrichen
   warmup:
-    '<circle cx="14.5" cy="4.8" r="1.9" fill="%BASE%"/>' +
-    '<path d="M9 21l2.6-5.2 2.6 2.2v3M13.6 8.2l-2.6 3.4 3.3 2.4M13.6 8.2l3 3.1 2.6-.6M13.6 8.2l-3.8.6-1.6 2.6" fill="none" stroke="%BASE%" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<path d="M3 9.5h3.4M2.4 13h3.2M3.4 16.5h3" fill="none" stroke="%ACCENT%" stroke-width="1.5" stroke-linecap="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><circle cx="16" cy="3" r="2.5" fill="%BASE%"/><path d="M13 8L10 13L15 16L17 22M10 13L7 19L3 20M13 8L17 11L21 9M12 8L8 7L5 10" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 3H8M1 14H5" fill="none" stroke="%GREEN%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   swap:
-    '<path d="M7 4.5v12M7 16.5l-3-3M7 16.5l3-3" fill="none" stroke="%BASE%" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<path d="M17 19.5v-12M17 7.5l-3 3M17 7.5l3 3" fill="none" stroke="%ACCENT%" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M2 6L22 6M19.43908895894163 8.38573566008167L22 6L19.43908895894163 3.6142643399183307" fill="none" stroke="%GREEN%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 18L2 18M4.560911041058373 15.61426433991833L2 18L4.5609110410583735 20.385735660081668" fill="none" stroke="%RED%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // Spielergespräch — weisse Sprechblase, Akzent-Antwortblase
   talk:
-    '<path d="M3.5 5.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v5.5a2 2 0 0 1-2 2H9l-3.6 3v-3h0a2 2 0 0 1-1.9-2Z" fill="none" stroke="%BASE%" stroke-width="1.6" stroke-linejoin="round"/>' +
-    '<path d="M18.5 9.2h.5a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5h-.4v2.6l-3.1-2.6h-3.4a1.5 1.5 0 0 1-1.5-1.5v-.9" fill="none" stroke="%ACCENT%" stroke-width="1.6" stroke-linejoin="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><g transform="scale(.9)"><path d="M4 3H20Q22 3 22 5V15Q22 17 20 17H10L4 22V17Q2 17 2 15V5Q2 3 4 3Z" fill="%BASE%"/></g><g transform="translate(12 13) scale(.45)"><path d="M4 3H20Q22 3 22 5V15Q22 17 20 17H10L4 22V17Q2 17 2 15V5Q2 3 4 3Z" fill="%BLUE%"/></g></g>',
 
   // Textmodus: Pause — zwei Balken
   pause:
@@ -441,15 +255,11 @@ export const RAW: Record<string, string> = {
 
   // Stadionumfeld: Anreise — weisse Straßenbahn mit Akzent-Fensterband
   transit:
-    '<rect x="5" y="4.5" width="14" height="13" rx="3" fill="%BASE%"/>' +
-    '<rect x="7" y="7" width="10" height="4" rx="1" fill="%ACCENT%"/>' +
-    '<circle cx="8.5" cy="14.5" r="1.1" fill="#1b1317"/><circle cx="15.5" cy="14.5" r="1.1" fill="#1b1317"/>' +
-    '<path d="M8 17.5 6 20.5M16 17.5l2 3" stroke="%BASE%" stroke-width="1.5" stroke-linecap="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut14" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><circle cx="8" cy="17" r="1.5" fill="black"/><circle cx="16" cy="17" r="1.5" fill="black"/></mask></defs><g mask="url(#cut14)"><rect x="4" y="3" width="16" height="18" rx="3" fill="%BASE%"/></g><rect x="6" y="7" width="12" height="6" rx="1" fill="%YELLOW%"/><path d="M8 22L6 23M16 22L18 23M9 3L12 1L15 3" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // Stadionumfeld: Sicherheit — weisses Schild mit Akzent-Haken
   shield:
-    '<path d="M12 3.5 19 6v5.5c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6Z" fill="%BASE%"/>' +
-    '<path d="m8.8 12 2.3 2.3 4.3-4.6" fill="none" stroke="%ACCENT%" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M3 2H21V10C21 16 17 20 12 22C7 20 3 16 3 10Z" fill="%BASE%"/><path d="M7 11L11 15L18 7" fill="none" stroke="%GREEN%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // Kapitän — weiße Armbinde (leicht gebogenes Band) mit Akzent-Streifen
   captain:
@@ -458,183 +268,175 @@ export const RAW: Record<string, string> = {
 
   // Saison-Briefing — weisses Klemmbrett mit Akzent-Klammer und Zeilen
   briefing:
-    '<rect x="5" y="4.5" width="14" height="16" rx="2" fill="%BASE%"/>' +
-    '<rect x="8.5" y="3" width="7" height="3.4" rx="1.2" fill="%ACCENT%"/>' +
-    '<path d="M8.3 10.5h7.4M8.3 13.5h7.4M8.3 16.5h4.6" stroke="#0c0f15" stroke-width="1.4" stroke-linecap="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut4" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><rect x="6" y="11" width="12" height="2" rx="1" fill="black"/><rect x="6" y="16" width="10" height="2" rx="1" fill="black"/></mask></defs><g mask="url(#cut4)"><rect x="3" y="3" width="18" height="19" rx="1.5" fill="%BASE%"/></g><rect x="7" y="1.5" width="10" height="6" rx="1.5" fill="%GOLD%"/></g>',
 
   // Briefing-Thema Politik — weisses Säulengebäude mit Akzent-Giebel
   politics:
-    '<path d="M3.5 9 12 4l8.5 5Z" fill="%ACCENT%"/>' +
-    '<rect x="5.5" y="10.2" width="2.2" height="7.3" rx="0.4" fill="%BASE%"/><rect x="10.9" y="10.2" width="2.2" height="7.3" rx="0.4" fill="%BASE%"/><rect x="16.3" y="10.2" width="2.2" height="7.3" rx="0.4" fill="%BASE%"/>' +
-    '<rect x="3.5" y="18.3" width="17" height="2.2" rx="0.5" fill="%BASE%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M2 7L12 1L22 7Z" fill="%GREY%"/><rect x="4" y="10" width="4" height="9" rx="1" fill="%BASE%"/><rect x="10" y="10" width="4" height="9" rx="1" fill="%BASE%"/><rect x="16" y="10" width="4" height="9" rx="1" fill="%BASE%"/><rect x="1" y="21" width="22" height="2" rx="1" fill="%BASE%"/></g>',
 
   // Briefing-Thema Alltag — weisses Haus mit Akzent-Tür
   home:
-    '<path d="M3.8 11.2 12 4.3l8.2 6.9V20a.8.8 0 0 1-.8.8H4.6a.8.8 0 0 1-.8-.8Z" fill="%BASE%"/>' +
-    '<rect x="10" y="14" width="4" height="6.8" rx="0.6" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M2 11L12 2L22 11H20V22H4V11Z" fill="%BASE%"/><rect x="9" y="14" width="6" height="8" rx="1" fill="%BROWN%"/></g>',
 
   // Briefing-Thema Kultur — weisse Doppelnote mit Akzent-Balken
   music:
-    '<path d="M8 6.5 19 4v3.2L8 9.7Z" fill="%ACCENT%"/>' +
-    '<path d="M8 8v9.2" stroke="%BASE%" stroke-width="1.7"/><path d="M19 5.5v9.5" stroke="%BASE%" stroke-width="1.7"/>' +
-    '<ellipse cx="6.1" cy="17.6" rx="2.6" ry="2.1" fill="%BASE%"/><ellipse cx="17.1" cy="15.4" rx="2.6" ry="2.1" fill="%BASE%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M9 18V6M21 15V3" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 3L22 1V6L8 8Z" fill="%BLUE%"/><ellipse cx="5.5" cy="19" rx="4.5" ry="3" fill="%BASE%"/><ellipse cx="17.5" cy="17" rx="4.5" ry="3" fill="%BASE%"/></g>',
 
   // Damals & heute — weisse Sanduhr mit Akzent-Sand
   hourglass:
-    '<path d="M6.5 3.5h11M6.5 20.5h11" stroke="%BASE%" stroke-width="1.8" stroke-linecap="round"/>' +
-    '<path d="M7.5 4.5h9c0 4-4.5 5.5-4.5 7.5s4.5 3.5 4.5 7.5h-9c0-4 4.5-5.5 4.5-7.5S7.5 8.5 7.5 4.5Z" fill="%BASE%"/>' +
-    '<path d="M9.3 18.8c.6-1.8 2.7-2.6 2.7-3.6 0 1 2.1 1.8 2.7 3.6Z" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M4 2H20M4 22H20M6 2V6Q6 9 12 12Q18 15 18 18V22M18 2V6Q18 9 12 12Q6 15 6 18V22" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 20L12 15L16 20Z" fill="%YELLOW%"/></g>',
 
   // Neu im Spiel — weisses offenes Schloss mit Akzent-Bügel
   unlock:
-    '<path d="M8 10.5V7.8a4 4 0 0 1 7.6-1.7" fill="none" stroke="%ACCENT%" stroke-width="2" stroke-linecap="round"/>' +
-    '<rect x="5" y="10.5" width="14" height="10" rx="2" fill="%BASE%"/>' +
-    '<circle cx="12" cy="15.5" r="1.5" fill="#0c0f15"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M8 11V6Q8 1 13 1Q18 1 18 5" fill="none" stroke="%GREEN%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="11" width="16" height="12" rx="2" fill="%BASE%"/></g>',
 
   // ---- Trainingsbausteine (Training › Trainingsplan) ----
   // Ausdauer — weisses Herz mit Akzent-Puls
   trEndurance:
-    '<path d="M12 20.5s-7.8-4.7-7.8-10.4A4.3 4.3 0 0 1 12 7.7a4.3 4.3 0 0 1 7.8 2.4c0 5.7-7.8 10.4-7.8 10.4Z" fill="%BASE%"/>' +
-    '<path d="M2.5 13h5l1.6-3 2.6 6 2-4.2 1.3 1.2h6.5" fill="none" stroke="%ACCENT%" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M12 22L2.8 12.8C-2 7.8 3.8-.2 9.2 3.8L12 6L14.8 3.8C20.2-.2 26 7.8 21.2 12.8Z" fill="%RED%"/><path d="M3 12H7L9 8L12 17L15 10L17 12H21" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // Kondition — weisse Stoppuhr mit Akzent-Zeiger
   trCircuit:
-    '<circle cx="12" cy="13.5" r="7.3" fill="none" stroke="%BASE%" stroke-width="1.8"/>' +
-    '<path d="M9.8 3h4.4M12 3v3.2M17.6 7.6l1.5-1.5" stroke="%BASE%" stroke-width="1.8" stroke-linecap="round"/>' +
-    '<path d="M12 13.5V8.8M12 13.5l3 2" stroke="%ACCENT%" stroke-width="2" stroke-linecap="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><circle cx="12" cy="13" r="9" fill="none" stroke="%BASE%" stroke-width="2"/><rect x="9" y="1" width="6" height="2" rx="1" fill="%BASE%"/><path d="M18 5L20 3" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 13L16 8" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // Schnelligkeit — weisser Blitz mit Akzent-Tempolinien
   trSpeed:
-    '<polygon points="14.5 2.5 7.5 13.2 12 13.2 10.5 21.5 18.5 9.8 13.8 9.8" fill="%BASE%" stroke="%BASE%" stroke-width="0.8" stroke-linejoin="round"/>' +
-    '<path d="M2.5 8.5h4M1.8 12.5h3.6M2.8 16.5h3.6" stroke="%ACCENT%" stroke-width="1.8" stroke-linecap="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M16 1L7 13H13L10 23L23 9H16Z" fill="%BASE%"/><path d="M2 4H8M1 10H5M2 19H6" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // Koordination — weisse Koordinationsleiter mit Akzent-Schritten
   trAgility:
-    '<path d="M7 2.8v18.4M17 2.8v18.4M7 6.5h10M7 10.5h10M7 14.5h10M7 18.5h10" stroke="%BASE%" stroke-width="1.6" stroke-linecap="round"/>' +
-    '<path d="M10 8.5h.1M14 12.5h.1M10 16.5h.1" stroke="%ACCENT%" stroke-width="3.2" stroke-linecap="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M3 22L10 2M14 22L21 2M6 17H16M8 11H18M10 5H20" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="13" width="2.5" height="3" rx="1" fill="%YELLOW%"/><rect x="14" y="7" width="2.5" height="3" rx="1" fill="%YELLOW%"/></g>',
 
   // Kraft — weisse Hantelscheiben, Akzent-Stange
   trStrength:
-    '<rect x="2.2" y="9" width="2.8" height="6" rx="1" fill="%BASE%"/><rect x="5.4" y="6.5" width="3" height="11" rx="1" fill="%BASE%"/>' +
-    '<rect x="15.6" y="6.5" width="3" height="11" rx="1" fill="%BASE%"/><rect x="19" y="9" width="2.8" height="6" rx="1" fill="%BASE%"/>' +
-    '<path d="M8.4 12h7.2" stroke="%ACCENT%" stroke-width="2.6"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><rect x="1" y="10" width="22" height="4" rx="1" fill="%GREY%"/><rect x="2" y="6" width="3" height="12" rx="1" fill="%BASE%"/><rect x="7" y="3" width="3" height="18" rx="1" fill="%BASE%"/><rect x="14" y="3" width="3" height="18" rx="1" fill="%BASE%"/><rect x="19" y="6" width="3" height="12" rx="1" fill="%BASE%"/></g>',
 
   // Technik — weisser Ball mit Akzent-Bogen (Jonglieren)
   trTechnique:
-    '<circle cx="12" cy="15.5" r="5.2" fill="%BASE%"/>' +
-    '<polygon points="12 13.3 14.1 14.8 13.3 17.2 10.7 17.2 9.9 14.8" fill="#0c0f15"/>' +
-    '<path d="M5.5 8.5a7.5 7.5 0 0 1 13 0" fill="none" stroke="%ACCENT%" stroke-width="1.8" stroke-linecap="round"/><path d="M16.2 8.8l2.4-.3.3-2.4" fill="none" stroke="%ACCENT%" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><g transform="translate(5 10) scale(.6)"><defs><mask id="cut19" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><path d="M12 7L16.2 10L14.6 15H9.4L7.8 10Z" fill="black"/><path d="M4 4L7 3L6 7L2 9ZM17 3L20 5L22 9L18 7ZM3 17L7 16L8 21L5 20ZM16 21L17 16L21 17L19 20Z" fill="black"/></mask></defs><g mask="url(#cut19)"><circle cx="12" cy="12" r="10" fill="%BASE%"/></g></g><path d="M3 9Q12 -3 21 9" fill="none" stroke="%GREEN%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // Dribbling — weisse Hütchen + Ball, Akzent-Laufweg
   trIndoor:
-    '<path d="M3 20.5V10.5L12 4l9 6.5v10" fill="none" stroke="%BASE%" stroke-width="1.7" stroke-linejoin="round"/>' +
-    '<path d="M3 20.5h18M6.5 20.5v-3h11v3" fill="none" stroke="%BASE%" stroke-width="1.5" stroke-linecap="round"/>' +
-    '<circle cx="12" cy="13.2" r="2.6" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M2 20H22" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 7H5L7 17H0Z" fill="%YELLOW%"/><path d="M10 7H13L15 17H8Z" fill="%YELLOW%"/><path d="M18 7H21L23 17H16Z" fill="%YELLOW%"/></g>',
 
   trDribbling:
-    '<path d="M7.2 20.5h4.4l-2.2-6Z M13.6 9.5H18l-2.2-6Z" fill="%BASE%"/>' +
-    '<circle cx="19" cy="18.6" r="2.5" fill="%BASE%"/>' +
-    '<path d="M3.5 4.5c4 0 7 1.6 7.6 4.8.6 3 3.6 3.6 4.2 6.2.3 1.4 1 2.6 1.6 3" fill="none" stroke="%ACCENT%" stroke-width="1.9" stroke-linecap="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M4 3H7L9 10H2Z" fill="%YELLOW%"/><path d="M15 14H18L21 21H12Z" fill="%YELLOW%"/><circle cx="5" cy="18" r="3" fill="%BASE%"/><path d="M12 2C23 5 9 10 12 13" fill="none" stroke="%GREEN%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // Passspiel — zwei weisse Spieler, Akzent-Pass
   trPassing:
-    '<circle cx="5" cy="17" r="2.6" fill="%BASE%"/><circle cx="19" cy="7" r="2.6" fill="%BASE%"/>' +
-    '<path d="M7.6 15.1 15.6 9.4M12.4 9.1l3.4.2-1 3.2" fill="none" stroke="%ACCENT%" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><circle cx="5" cy="4" r="2.5" fill="%BASE%"/><path d="M1 14V11Q1 8 5 8Q9 8 9 11V14Z" fill="%BASE%"/><circle cx="19" cy="4" r="2.5" fill="%BASE%"/><path d="M15 14V11Q15 8 19 8Q23 8 23 11V14Z" fill="%BASE%"/><path d="M4 20L20 20M17.43908895894163 22.385735660081668L20 20L17.43908895894163 17.614264339918332" fill="none" stroke="%GREEN%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // Flanken — weisses Tor, Akzent-Flugkurve
   trCrossing:
-    '<path d="M12.5 17V8h9v9" fill="none" stroke="%BASE%" stroke-width="1.8" stroke-linejoin="round"/><circle cx="3.6" cy="19.4" r="2" fill="%BASE%"/>' +
-    '<path d="M4.8 17.3C6 9 11 3.6 16.8 9.8M17 6.4v3.6h-3.4" fill="none" stroke="%ACCENT%" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M3 22V6H21V22" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 16C6 3 19 12 17 17M13 15L17 18L20 14" fill="none" stroke="%GREEN%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // Torschuss — weisses Tor mit Netz, Akzent-Ball im Winkel
   trShooting:
-    '<path d="M2.5 19V6.5h19V19" fill="none" stroke="%BASE%" stroke-width="1.9" stroke-linejoin="round"/>' +
-    '<path d="M2.5 10.5h19M2.5 14.7h19M7.2 6.5V19M12 6.5V19M16.8 6.5V19" stroke="%BASE%" stroke-width="0.7" opacity="0.55"/>' +
-    '<circle cx="16.8" cy="10.6" r="2.5" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut20" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><rect x="4" y="6" width="7" height="6" rx="1" fill="black"/><rect x="13" y="6" width="7" height="6" rx="1" fill="black"/><rect x="4" y="14" width="7" height="6" rx="1" fill="black"/><rect x="13" y="14" width="7" height="6" rx="1" fill="black"/></mask></defs><g mask="url(#cut20)"><rect x="2" y="4" width="20" height="18" rx="1" fill="%BASE%"/></g><circle cx="18" cy="7" r="4" fill="%GREEN%"/></g>',
 
   // Kopfball — weisser Kopf, Akzent-Ball
   trHeading:
-    '<circle cx="10" cy="11.5" r="3.8" fill="%BASE%"/><path d="M3.5 21.5c0-3.8 2.9-6 6.5-6s6.5 2.2 6.5 6Z" fill="%BASE%"/>' +
-    '<circle cx="17" cy="5.3" r="2.6" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><g transform="translate(0 3) scale(.85)"><path d="M6 22V17Q2 14 3 8Q4 1 11 1Q18 1 18 8L22 12H18V17H14V22Z" fill="%BASE%"/></g><circle cx="20" cy="5" r="3.5" fill="%GREEN%"/></g>',
 
   // Verteidigung — weisses Schild mit Akzent-Riegel
   trDefending:
-    '<path d="M12 2.8 19.5 5.6v6.2c0 4.4-3.2 7.8-7.5 9.6-4.3-1.8-7.5-5.2-7.5-9.6V5.6Z" fill="%BASE%"/>' +
-    '<path d="M8 12h8" stroke="%ACCENT%" stroke-width="2.6" stroke-linecap="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M3 2H21V10C21 16 17 20 12 22C7 20 3 16 3 10Z" fill="%BASE%"/><rect x="5" y="9" width="14" height="4" rx="1" fill="%BLUE%"/></g>',
 
   // Taktik — weisse Taktiktafel (X/O) mit Akzent-Laufweg
   trTactics:
-    '<rect x="2.5" y="3.5" width="19" height="17" rx="1.6" fill="none" stroke="%BASE%" stroke-width="1.7"/>' +
-    '<circle cx="7" cy="15.5" r="1.8" fill="none" stroke="%BASE%" stroke-width="1.5"/><path d="M15.6 6.8l2.8 2.8M18.4 6.8l-2.8 2.8" stroke="%BASE%" stroke-width="1.6" stroke-linecap="round"/>' +
-    '<path d="M8.5 13.8c1-3.6 3.4-5.2 5.8-5.6M12.6 6.9l1.9 1.3-1.2 2" fill="none" stroke="%ACCENT%" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut21" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><path d="M5 7L8 10M8 7L5 10" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="16" r="1.7" fill="none" stroke="black" stroke-width="2"/></mask></defs><g mask="url(#cut21)"><rect x="1.5" y="3" width="21" height="17" rx="1" fill="%BASE%"/></g><path d="M11 17Q17 16 19 8M15 8H19V12" fill="none" stroke="%GREEN%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 22H17" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // Spielform — weisses Spielfeld mit Akzent-Anstoßpunkt
   trMatch:
-    '<rect x="2.5" y="4.5" width="19" height="15" rx="1.2" fill="none" stroke="%BASE%" stroke-width="1.7"/>' +
-    '<path d="M12 4.5v15M2.5 9h3v6h-3M21.5 9h-3v6h3" fill="none" stroke="%BASE%" stroke-width="1.4"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="%BASE%" stroke-width="1.4"/>' +
-    '<circle cx="12" cy="12" r="1.2" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><rect x="2" y="2" width="20" height="20" rx="1.5" fill="%GREEN%"/><path d="M2 12H22" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="5" fill="none" stroke="%BASE%" stroke-width="2"/><circle cx="12" cy="12" r="1.5" fill="%BASE%"/></g>',
 
   // Torwart — weisser Handschuh mit Akzent-Bündchen
   trGoalkeeper:
-    '<path d="M7.2 18.6 4.6 13.4a1.4 1.4 0 0 1 2.3-1.5l1.6 1.8V5.6a1.3 1.3 0 0 1 2.6 0v5.6V4.3a1.3 1.3 0 0 1 2.6 0v6.9V5.2a1.3 1.3 0 0 1 2.6 0v6.6-4.4a1.3 1.3 0 0 1 2.6 0v7.4c0 2-.8 3.2-2.2 3.8Z" fill="%BASE%"/>' +
-    '<rect x="7" y="19" width="10.2" height="2.6" rx="0.8" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M6 17L2 12Q1 10 3 9Q4 8 6 11V4Q6 1 8 2L9 9V2Q10 0 12 2L13 9V3Q15 1 16 4V10L17 6Q19 4 20 7L19 15L17 19H8Z" fill="%BASE%"/><rect x="7" y="18" width="11" height="5" rx="1" fill="%YELLOW%"/></g>',
 
   // Standards — weisse Eckfahne mit Akzent-Fahne
   trSetpiece:
-    '<path d="M7 21V3" stroke="%BASE%" stroke-width="1.8" stroke-linecap="round"/><path d="M2.5 21a6 6 0 0 1 6-1.8" fill="none" stroke="%BASE%" stroke-width="1.4"/>' +
-    '<path d="M7.8 3.5 18.5 7.2 7.8 11Z" fill="%ACCENT%"/>' +
-    '<circle cx="16.5" cy="18.5" r="2.4" fill="%BASE%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M6 2V22M2 22H12" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="7" y="2" width="14" height="10" rx="0.5" fill="%YELLOW%"/><rect x="7" y="2" width="7" height="5" rx="0" fill="%RED%"/><rect x="14" y="7" width="7" height="5" rx="0" fill="%RED%"/></g>',
 
   // Mentaltraining — weisser Kopf mit Akzent-Gedanke
   trMental:
-    '<path d="M13.8 21.5v-3.2h2.6a1.6 1.6 0 0 0 1.6-1.6v-2.4l1.7-.6c.5-.2.6-.7.3-1.1L18 9.8A7 7 0 1 0 6.5 15v6.5Z" fill="%BASE%"/>' +
-    '<circle cx="11.6" cy="9.6" r="2.6" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><g transform="translate(0 4) scale(.8)"><path d="M6 22V17Q2 14 3 8Q4 1 11 1Q18 1 18 8L22 12H18V17H14V22Z" fill="%BASE%"/></g><circle cx="18" cy="5" r="4" fill="%BLUE%"/><circle cx="16" cy="12" r="1.5" fill="%BLUE%"/></g>',
 
   // Regeneration — weisse Batterie, Akzent-Ladung
   trRecovery:
-    '<rect x="2.5" y="7" width="17" height="10" rx="2" fill="none" stroke="%BASE%" stroke-width="1.8"/><path d="M21.5 10.3v3.4" stroke="%BASE%" stroke-width="2" stroke-linecap="round"/>' +
-    '<rect x="5" y="9.5" width="9" height="5" rx="0.8" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><rect x="1.5" y="6" width="18" height="12" rx="2" fill="none" stroke="%BASE%" stroke-width="2"/><rect x="21" y="9" width="2" height="6" rx="1" fill="%BASE%"/><path d="M11 8L6 13H10L8 17L15 11H11Z" fill="%GREEN%"/></g>',
 
   // Pressing — weisse Pfeile auf den Akzent-Ball
   trPressing:
-    '<path d="M3 3.5l4.6 4.6M7.6 4.4v3.7H3.9M21 3.5l-4.6 4.6M16.4 4.4v3.7h3.7M12 21.5v-5.2M9.4 18.9l2.6-2.6 2.6 2.6" fill="none" stroke="%BASE%" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<circle cx="12" cy="11.2" r="2.8" fill="%ACCENT%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><circle cx="12" cy="12" r="3" fill="%RED%"/><path d="M12 1L12 6M9.61426433991833 3.4390889589416274L12 6L14.38573566008167 3.439088958941627" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 21L7 16M6.876132300214436 19.49780742651019L7 16L3.5021925734898107 16.123867699785563" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 21L17 16M20.49780742651019 16.123867699785563L17 16L17.123867699785563 19.49780742651019" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // Videoanalyse — weisser Bildschirm mit Akzent-Play
   trVideo:
-    '<rect x="2.5" y="4" width="19" height="12.5" rx="1.6" fill="none" stroke="%BASE%" stroke-width="1.8"/><path d="M8 20.5h8M12 16.5v4" stroke="%BASE%" stroke-width="1.8" stroke-linecap="round"/>' +
-    '<polygon points="10 7.4 15.4 10.2 10 13" fill="%ACCENT%" stroke="%ACCENT%" stroke-width="1" stroke-linejoin="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><rect x="2" y="2" width="20" height="15" rx="1.5" fill="%BASE%"/><path d="M12 17V22M7 22H17" fill="none" stroke="%BASE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 5L16 9.5L9 14Z" fill="%BLUE%"/></g>',
 
   // Athletik — weisse Kettlebell mit Akzent-Griff
   trAthletics:
-    '<path d="M7.6 11V7.6a4.4 4.4 0 0 1 8.8 0V11" fill="none" stroke="%ACCENT%" stroke-width="2.2" stroke-linecap="round"/>' +
-    '<circle cx="12" cy="15.2" r="6.4" fill="%BASE%"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><circle cx="12" cy="6" r="4" fill="none" stroke="%GREY%" stroke-width="3"/><path d="M7 10Q12 8 17 10L20 17Q21 22 17 22H7Q3 22 4 17Z" fill="%BASE%"/></g>',
 
   // Frei — gestricheltes Feld mit Akzent-Strich
   trFree:
-    '<rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="%BASE%" stroke-width="1.6" stroke-dasharray="3 2.6"/>' +
-    '<path d="M9 12h6" stroke="%ACCENT%" stroke-width="2" stroke-linecap="round"/>',
+    '<g transform="translate(1 1) scale(0.9166666667)"><rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="%BASE%" stroke-width="2" stroke-dasharray="3 3"/><path d="M9 12H15" fill="none" stroke="%GREY%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
 
   // ---- Spielerprofil: Knöpfe + Trend (einfarbig über currentColor) ----
-  navPrev: '<path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
-  navNext: '<path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
-  close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  navPrev:
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M16 2L6 12L16 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
+  navNext:
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M8 2L18 12L8 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
+  close:
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M3 3L21 21M21 3L3 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
   // Auswahlliste (ui/Select.tsx): Pfeil nach unten + Haken der gewählten Zeile
-  navDown: '<path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  navDown:
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M2 7L12 17L22 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
   // Gesperrte Wahl (Taktik: noch nicht bekannt / schließt sich aus) – einfarbig
-  lockMono: '<path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="5.5" y="10.5" width="13" height="9.5" rx="2" fill="currentColor"/>',
+  lockMono:
+    '<g transform="translate(1 1) scale(0.9166666667)"><rect x="3" y="10" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 10V6A5 5 0 0 1 17 6V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
   // Spielerinfo-Box im Transfermarkt: Beobachten (Auge) und Scouten (Lupe) – einfarbig
-  eyeMono: '<path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/>',
-  search: '<circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
-  check: '<path d="M5.5 12.5l4.2 4.2L18.5 7.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
-  trendUp: '<path d="M12 19.5V5.5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
-  medCross: '<rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v9M7.5 12h9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+  eyeMono:
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></g>',
+  search:
+    '<g transform="translate(1 1) scale(0.9166666667)"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16L22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
+  check:
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M2 12L9 20L22 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
+  trendUp:
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M12 22V2M4 10L12 2L20 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
+  medCross:
+    '<g transform="translate(1 1) scale(0.9166666667)"><rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 12H17M12 7V17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
   // Spieler-Infokarte (Listen: Knopf zwischen Gesicht und Name) – einfarbig
-  info: '<circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="7.9" r="1.35" fill="currentColor"/><path d="M12 11v6.2" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>',
+  info:
+    '<g transform="translate(1 1) scale(0.9166666667)"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7" r="1.5" fill="currentColor"/><path d="M12 12V18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
   // Warnung (Textmodus: Grund der Spielunterbrechung) – einfarbig
-  warn: '<path d="M12 3.6 21.2 19.6H2.8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.6v4.6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="17" r="1.3" fill="currentColor"/>',
+  warn:
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M11 3Q12 1 13 3L22 20Q23 22 21 22H3Q1 22 2 20Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8V13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/></g>',
   // Würfel (Neues Spiel: anderes Gesicht)
-  dice: '<rect x="4" y="4" width="16" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="8.6" cy="8.6" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15.4" cy="15.4" r="1.4" fill="currentColor"/>',
+  dice:
+    '<g transform="translate(1 1) scale(0.9166666667)"><rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/><circle cx="17" cy="7" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="7" cy="17" r="1.5" fill="currentColor"/><circle cx="17" cy="17" r="1.5" fill="currentColor"/></g>',
+
+  // ---- Neuer Satz 12/2026: Wetterarten (components/WeatherGlyph.tsx), Nachricht offen (Kopfzeile), Schloss Verhandlung ----
+  wxSunny:
+    '<g transform="translate(1 1) scale(0.9166666667)"><circle cx="12" cy="12" r="5" fill="%YELLOW%"/><path d="M20 12L22 12" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.65685424949238 17.65685424949238L19.071067811865476 19.071067811865476" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 20L12 22" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.34314575050762 17.65685424949238L4.928932188134525 19.071067811865476" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12.000000000000002L2 12.000000000000002" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.3431457505076185 6.34314575050762L4.928932188134523 4.928932188134525" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.999999999999998 4L11.999999999999998 2" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.65685424949238 6.3431457505076185L19.071067811865476 4.928932188134523" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
+  wxCloudy:
+    '<g transform="translate(1 1) scale(0.9166666667)"><g transform="translate(1 1)"><circle cx="8" cy="8" r="3" fill="%YELLOW%"/><path d="M14 8L16 8" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.242640687119286 12.242640687119284L13.65685424949238 13.65685424949238" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14L8 16" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.7573593128807152 12.242640687119286L2.3431457505076203 13.65685424949238" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 8L0 8.000000000000002" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.7573593128807143 3.7573593128807152L2.3431457505076185 2.3431457505076203" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.999999999999999 2L7.999999999999998 0" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.242640687119284 3.7573593128807143L13.65685424949238 2.3431457505076185" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(0 6) scale(.95)"><path d="M5 18C.5 18 .5 11 5 11C4 4 14 2 16 9C23 7 26 18 19 18Z" fill="%BASE%"/></g></g>',
+  wxRain:
+    '<g transform="translate(1 1) scale(0.9166666667)"><g transform="translate(0 -3)"><path d="M5 18C.5 18 .5 11 5 11C4 4 14 2 16 9C23 7 26 18 19 18Z" fill="%BASE%"/></g><path d="M6 18L4 22M13 18L11 22M20 18L18 22" fill="none" stroke="%BLUE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
+  wxSnow:
+    '<g transform="translate(1 1) scale(0.9166666667)"><g transform="translate(0 -3)"><path d="M5 18C.5 18 .5 11 5 11C4 4 14 2 16 9C23 7 26 18 19 18Z" fill="%BASE%"/></g><circle cx="5" cy="21" r="1.5" fill="%BLUE%"/><circle cx="12" cy="21" r="1.5" fill="%BLUE%"/><circle cx="19" cy="21" r="1.5" fill="%BLUE%"/></g>',
+  wxHeat:
+    '<g transform="translate(1 1) scale(0.9166666667)"><g transform="translate(0 0)"><circle cx="12" cy="9" r="3" fill="%YELLOW%"/><path d="M18 9L20 9" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.242640687119284 13.242640687119284L17.65685424949238 14.65685424949238" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 15L12 17" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.757359312880715 13.242640687119286L6.34314575050762 14.65685424949238" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9L4 9.000000000000002" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.757359312880714 4.757359312880715L6.3431457505076185 3.3431457505076203" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.999999999999998 3L11.999999999999998 1" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.242640687119284 4.757359312880714L17.65685424949238 3.3431457505076185" fill="none" stroke="%YELLOW%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M5 17Q3 19 5 21M12 17Q10 19 12 21M19 17Q17 19 19 21" fill="none" stroke="%RED%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
+  wxWind:
+    '<g transform="translate(1 1) scale(0.9166666667)"><g transform="translate(0 -4)"><path d="M5 18C.5 18 .5 11 5 11C4 4 14 2 16 9C23 7 26 18 19 18Z" fill="%BASE%"/></g><path d="M2 18H16Q21 18 19 15M5 22H20Q24 22 22 19" fill="none" stroke="%BLUE%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
+  wxFog:
+    '<g transform="translate(1 1) scale(0.9166666667)"><g transform="translate(3 -2.5) scale(.75)"><path d="M5 18C.5 18 .5 11 5 11C4 4 14 2 16 9C23 7 26 18 19 18Z" fill="%BASE%"/></g><path d="M2 14H20M4 18H22M2 22H20" fill="none" stroke="%GREY%" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>',
+  mail:
+    '<g transform="translate(1 1) scale(0.9166666667)"><defs><mask id="cut22" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="white"/><path d="M3 7L12 14L21 7" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><g mask="url(#cut22)"><rect x="2" y="5" width="20" height="16" rx="2" fill="%BASE%"/></g><circle cx="20" cy="4" r="3.5" fill="%RED%"/></g>',
+  lockClosed:
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M7 11V6A5 5 0 0 1 17 6V11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="10" width="18" height="13" rx="2" fill="currentColor"/></g>',
+  lockOpen:
+    '<g transform="translate(1 1) scale(0.9166666667)"><path d="M7 11V6Q7 1 12 1Q17 1 17 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="10" width="18" height="13" rx="2" fill="currentColor"/></g>',
 };
 
 /** Gültige Icon-Namen (englische Keys). */
@@ -650,6 +452,8 @@ export const ICON_MARKUP: Record<string, string> = Object.fromEntries(
       .replace(/%CLUB%/g, 'var(--icon-club, #e0646f)').replace(/%GREEN%/g, 'var(--icon-green, #2f9e5e)')
       .replace(/%BLUE%/g, 'var(--icon-blue, #3f7fc4)').replace(/%RED%/g, 'var(--icon-red, #d23a3f)')
       .replace(/%GREY%/g, 'var(--icon-grey, #8d97a4)')
+      .replace(/%YELLOW%/g, 'var(--icon-yellow, #e8b730)').replace(/%GOLD%/g, 'var(--icon-gold, #d9a21b)')
+      .replace(/%BROWN%/g, 'var(--icon-brown, #9c6b3f)')
       .replace(/"#14171d"/g, '"var(--icon-knock, #14171d)"').replace(/"#0c0f15"/g, '"var(--icon-knock, #0c0f15)"'),
   ]),
 );
@@ -681,3 +485,9 @@ export const STATUS_SHAPES = {
     'M7.6 13.6Q12 19.4 16.4 13.6Z',
   ],
 } as const;
+
+/** Macht `id="…"` und `url(#…)` im Markup eindeutig (Masken der neuen Symbole), damit dasselbe Symbol mehrfach im DOM stehen kann. */
+export function uniqueSvgIds(markup: string, prefix: string): string {
+  if (!markup.includes('id="')) return markup;
+  return markup.replace(/id="([^"]+)"/g, `id="${prefix}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${prefix}$1)`);
+}

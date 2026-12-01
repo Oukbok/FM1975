@@ -383,6 +383,7 @@
   background: var(--elevated); border: 1.5px solid var(--text-3); color: var(--text-2);
   box-shadow: 0 0 0 2px var(--panel), var(--shadow); --icon-base: currentColor; --icon-accent: currentColor;
   --icon-club: currentColor; --icon-green: currentColor; --icon-blue: currentColor; --icon-red: currentColor; --icon-grey: currentColor;
+  --icon-yellow: currentColor; --icon-gold: currentColor; --icon-brown: currentColor;
   transition: transform 0.12s ease;
 }
 .pp3-ev.up { border-color: var(--pos); color: var(--pos); }
@@ -405,7 +406,8 @@
 .pp3-evcard-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
 .pp3-evcard-list > li { display: grid; grid-template-columns: 18px 1fr; gap: 7px; }
 .pp3-evcard-ic { display: inline-flex; padding-top: 1px; color: var(--text-3); --icon-base: currentColor; --icon-accent: currentColor;
-  --icon-club: currentColor; --icon-green: currentColor; --icon-blue: currentColor; --icon-red: currentColor; --icon-grey: currentColor; }
+  --icon-club: currentColor; --icon-green: currentColor; --icon-blue: currentColor; --icon-red: currentColor; --icon-grey: currentColor;
+  --icon-yellow: currentColor; --icon-gold: currentColor; --icon-brown: currentColor; }
 .pp3-evcard-ic.flip .game-icon { transform: scaleY(-1); }
 .k-injury .pp3-evcard-ic { color: var(--neg); }
 .pp3-evcard-t { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text); }

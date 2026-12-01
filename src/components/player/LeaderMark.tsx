@@ -19,14 +19,15 @@ export function leaderText(t: TeamBoost): string {
   return `Führungsspieler ${BOOST_DE[t]}: reißt seinen Mannschaftsteil mit (+${pct(BOOST_PCT[t])} für Abwehr, Mittelfeld oder Angriff, je nachdem wo er spielt; je Teil höchstens +${pct(TEAM_BOOST_CAP)})`;
 }
 
-const CHEVRONS: Record<TeamBoost, number[]> = { bronze: [6.6], silver: [5.2, 8.2], gold: [3.9, 6.6, 9.3] };
+/** Winkel nach oben (neuer Symbolsatz 12/2026): Spitze je Stufe, 24er-Raster. */
+const CHEVRONS: Record<TeamBoost, number[]> = { bronze: [9], silver: [7, 11], gold: [5, 9, 13] };
 
 /** Nur das gezeichnete Schild (auch für Legenden/Wiki). */
 export function LeaderShield({ tier }: { tier: TeamBoost }) {
   return (
-    <svg className={`ldm-svg ldm-${tier}`} viewBox="0 0 12 14" aria-hidden="true" focusable="false">
-      <path className="ldm-shield" d="M6 .9 11.1 2.7V7c0 3-2.2 5.3-5.1 6.3C3.1 12.3.9 10 .9 7V2.7Z" />
-      {CHEVRONS[tier].map((y) => <path key={y} className="ldm-chev" d={`M3.3 ${y - 1.2} 6 ${y + 1.1} 8.7 ${y - 1.2}`} />)}
+    <svg className={`ldm-svg ldm-${tier}`} viewBox="2 1 20 22" aria-hidden="true" focusable="false">
+      <path className="ldm-shield" d="M3 2H21V10C21 16 17 20 12 22C7 20 3 16 3 10Z" />
+      {CHEVRONS[tier].map((y) => <path key={y} className="ldm-chev" d={`M8 ${y + 2}L12 ${y}L16 ${y + 2}`} />)}
     </svg>
   );
 }

@@ -8,8 +8,8 @@
 import { useId } from 'react';
 import { useFloatTip } from './status/StatusTip';
 
-/** Fünfzackiger Stern im Raster 0..24 (abgerundete Spitzen über stroke-linejoin). */
-const STAR = 'M12 1.6l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.7l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z';
+/** Fünfzackiger Stern im Raster 0..24 (neuer Symbolsatz 12/2026; abgerundete Spitzen über stroke-linejoin). */
+const STAR = 'M12 2L14.76 8.2L21.51 8.91L16.47 13.45L17.88 20.09L12 16.7L6.12 20.09L7.53 13.45L2.49 8.91L9.24 8.2Z';
 
 /** Reihenfolge der Viertel (Wunsch Pascal): ¼ links unten, ½ = ganze linke Hälfte, ¾ = dazu rechts unten, dann rechts oben. */
 const QUARTERS: [number, number, number, number][] = [[0, 12.4, 12, 11.6], [0, 0, 12, 12.4], [12, 12.4, 12, 11.6], [12, 0, 12, 12.4]];
