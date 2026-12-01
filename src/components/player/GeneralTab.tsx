@@ -2,7 +2,7 @@
 // breite Tabelle mit so vielen Zeilen, wie es Persönlichkeitswerte gibt (Gesprochene Sprachen mit
 // Sprachkurs, Karrierephase, Merkmale, Mentor, Disziplin, Länderspiele, Halle – freie Zeilen bleiben
 // leer), rechts daneben die Persönlichkeit (acht Werte mit 5-Stufen-Skala, früher Reiter „Charakter“),
-// darunter die Kacheln Alter/Gewicht/Größe/Fitness/Frische und Erfahrung/Moral/Form/Zufriedenheit/Status.
+// darunter die Kacheln Alter/Größe/Gewicht/Erfahrung/(frei) und Status/Fitness/Frische/Moral/Form.
 // Erklärungen erscheinen nach 1 s Stillstand über einer Zeile (ui/RestTip.tsx), Texte in data/profileTips.ts.
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -10,7 +10,7 @@ import type { Player } from '../../types';
 import { useClubProfile } from '../club/ClubLink';
 import { hallRecOf, hallRuf, isHallSpecialist } from '../../game/indoorRecords';
 import { careerPhase, PHASE_LABEL } from '../../engine/persona';
-import { condColor, vColor, fmtPrice } from '../../ui/format';
+import { vColor, fmtPrice } from '../../ui/format';
 import { RestTip, type RestTipContent } from '../../ui/RestTip';
 import { PERSONALITY_TIP, PROFILE_TIP } from '../../data/profileTips';
 import Icon from '../Icon';
@@ -86,7 +86,6 @@ export default function GeneralTab({ p }: { p: Player }) {
   const hall = g && hr && (hr.g > 0 || hr.w > 0) ? { r: hr, ruf: hallRuf(hr) } : null;
   const expS = attrSpan(p, 'experience'); // fremde Spieler: Spanne (game/knowledge.ts)
   const exp = expS.mid;
-  const sat = Math.round(p.contract.satisfaction ?? 60);
   const av = availability(p);
   // Persönlichkeit: fünf Charakterwerte + Führung, Lauffreudigkeit, Aggressivität.
   const v = characterViewOf(g, p);
@@ -147,17 +146,19 @@ export default function GeneralTab({ p }: { p: Player }) {
       </div>
 
       <div className="pp2-tiles">
+        {/* Reihenfolge Wunsch Pascal 12/2026: oben Körper und Laufbahn (fünftes Feld noch offen), unten Zustand.
+            Zufriedenheit mit dem Vertrag steht im Reiter Vertrag. */}
         <Tile label="Alter" big={p.age} sub={utcDate(p.dateOfBirth)} />
-        <Tile label="Gewicht" big={p.weight} sub="kg" />
         <Tile label="Größe" big={p.height} sub="cm" />
-        <StatusTile kind="fitness" v={fitness100(p)} />
-        <StatusTile kind="frische" v={freshness100(p)} />
+        <Tile label="Gewicht" big={p.weight} sub="kg" />
         <Tile label="Erfahrung" tip={PROFILE_TIP.erfahrung} big={<EstValue s={expS} color={false} />} color={vColor(exp)} sub={<span className="pp2-mini"><span style={{ width: `${exp}%` }} /></span>} />
-        <StatusTile kind="moral" v={playerMorale100(p)} />
-        <StatusTile kind="form" v={form100(p)} />
-        <Tile label="Zufriedenheit" tip={PROFILE_TIP.zufriedenheit} big={sat} color={condColor(sat)} sub="mit dem Vertrag" />
+        <div className="pp2-tile pp2-tile-empty" aria-hidden="true" />
         <Tile label="Status" icon={<span className={`pp2-avail${av.bad ? ' bad' : ''}`}><Icon name="medCross" size={26} /></span>}
           big={av.big} sub={av.sub} color={av.bad ? 'var(--neg)' : undefined} />
+        <StatusTile kind="fitness" v={fitness100(p)} />
+        <StatusTile kind="frische" v={freshness100(p)} />
+        <StatusTile kind="moral" v={playerMorale100(p)} />
+        <StatusTile kind="form" v={form100(p)} />
       </div>
     </div>
   );

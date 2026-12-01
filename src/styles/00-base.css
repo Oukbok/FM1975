@@ -288,7 +288,7 @@
   /* Spielfeld außerhalb der Aufstellung (Elf der Saison, 28-awards.css) */
   --pitch-grass-a: #1d3a2d; --pitch-grass-b: #1a3529; --pitch-line: rgba(235, 242, 238, 0.62);
   /* Kleines Feld im Spielerprofil (PositionPitch.tsx, Wunsch Pascal: grün) */
-  --pp-pitch-a: #3f7d55; --pp-pitch-b: #3a744f; --pp-pitch-line: rgba(255, 255, 255, 0.5); --pp-pitch-text: #ffffff; --pp-pitch-lbl: rgba(10, 30, 18, 0.42);
+  --pp-pitch-a: #3f7d55; --pp-pitch-b: #3a744f; --pp-pitch-line: rgba(255, 255, 255, 0.5); --pp-pitch-text: #ffffff; --pp-pitch-lbl: rgba(10, 30, 18, 0.74);
   --fam-on: #ffffff; /* Schrift auf natürlich/gut (Positionstabelle im Profilkopf) */
   --bg-rgb: 12, 15, 21;
   --panel-rgb: 28, 32, 40;

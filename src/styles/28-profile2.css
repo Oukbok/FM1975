@@ -79,14 +79,21 @@
   font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: var(--text-2);
   border: 1px solid var(--border); border-radius: 3px; padding: 1px 5px; margin-right: 7px; line-height: 1.3;
 }
-.pp2-postable { border-collapse: separate; border-spacing: 3px 2px; margin: 0 -3px; }
-.pp2-postable th { text-align: left; font-size: 13px; font-weight: 500; color: var(--text-3); padding-right: 10px; width: 74px; }
-.pp2-postable td { width: 46px; padding: 0; text-align: center; }
+.pp2-postable {
+  display: grid; grid-template-columns: 84px repeat(var(--pp2-n, 5), minmax(0, 1fr)); grid-template-rows: auto auto;
+  column-gap: 3px; row-gap: 4px; align-items: stretch;
+}
+.pp2-posth {
+  display: flex; align-items: center; padding-left: 10px; font-size: 13px; font-weight: 500; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 0.6px; border-bottom: 1px solid var(--border-soft);
+}
+.pp2-posth:first-child { border-top: 1px solid var(--border-soft); }
+.pp2-posval { display: flex; align-items: center; justify-content: center; }
 .pp2-poscell {
   width: 100%; padding: 2px 0; font-family: var(--font-display); font-size: 14px; font-weight: 500; letter-spacing: 0.6px;
   background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 4px; color: var(--text-2); cursor: pointer;
 }
-.pp2-posval { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 4px; padding: 2px 0 !important; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--text-2); cursor: pointer; }
+.pp2-posval { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 4px; padding: 7px 0; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--text-2); cursor: pointer; }
 /* Hintergrund = Vertrautheitsstufe (28-positions.css: --fam-1 natürlich … --fam-3 solide); kein anderer Hintergrund beim Hovern. */
 .pp2-poscell.psk-natural, .pp2-posval.psk-natural { background: var(--fam-1); border-color: var(--fam-1); color: var(--fam-on); }
 .pp2-poscell.psk-good, .pp2-posval.psk-good { background: var(--fam-2); border-color: var(--fam-2); color: var(--fam-on); }
@@ -97,8 +104,14 @@
 .pp2-poscell.psk-good:hover, .pp2-poscell.psk-good:focus, .pp2-poscell.psk-good:active { background: var(--fam-2); color: var(--fam-on); }
 .pp2-poscell.psk-ok:hover, .pp2-poscell.psk-ok:focus, .pp2-poscell.psk-ok:active { background: var(--fam-3); color: var(--text); }
 /* Gewählte Position: Rahmen in der Akzentfarbe um Kürzel und Zahl */
-.pp2-poscell.on, .pp2-posval.on { box-shadow: 0 0 0 2px var(--accent); }
-.pp2-poscell.on:hover, .pp2-poscell.on:focus, .pp2-poscell.on:active { box-shadow: 0 0 0 2px var(--accent); }
+.pp2-postable .pp2-poscell.on, .pp2-postable .pp2-posval.on { box-shadow: 0 0 0 1px var(--text); }
+.pp2-postable .pp2-poscell.on:hover, .pp2-postable .pp2-poscell.on:focus, .pp2-postable .pp2-poscell.on:active { box-shadow: 0 0 0 1px var(--text); }
+/* Auswahl ändert die Schriftfarbe nicht (übersteuert .pp2-poscell.on aus 29-buttons.css) */
+.pp2-postable .pp2-poscell.on { color: var(--text-2); border-color: var(--border-soft); }
+.pp2-postable .pp2-poscell.on.psk-natural { color: var(--fam-on); border-color: var(--fam-1); }
+.pp2-postable .pp2-poscell.on.psk-good { color: var(--fam-on); border-color: var(--fam-2); }
+.pp2-postable .pp2-poscell.on.psk-ok { color: var(--text); border-color: var(--fam-3); }
+.pp2-postable .pp2-poscell.on.psk-emergency { border-color: var(--text-4); }
 .pp2-fl { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: baseline; gap: 8px; font-size: 14px; padding: 1px 0; }
 .pp2-fl > span { color: var(--text-3); display: inline-flex; align-items: center; }
 .pp2-fl > b { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -134,7 +147,7 @@
 .pp2-spot.psk-ok .pp2-dot { background: var(--fam-3); border-color: var(--fam-3); }
 .pp2-spot.psk-emergency .pp2-dot { border-color: var(--text-4); }
 .pp2-spot.faint .pp2-dot { transform: scale(0.64); opacity: 0.6; }
-.pp2-spot.on .pp2-dot { transform: none; opacity: 1; box-shadow: 0 0 0 2px var(--accent); }
+.pp2-spot.on .pp2-dot { transform: none; opacity: 1; box-shadow: 0 0 0 1px var(--text); }
 /* Auf grünem Feld: Punkte mit hellem Rand, ungeeignet/Notlösung blass */
 .pp2-pitch .pp2-dot { border-color: var(--pp-pitch-line); background: var(--pp-pitch-lbl); }
 .pp2-pitch .pp2-spot.psk-natural .pp2-dot { background: var(--fam-1); border-color: var(--pp-pitch-text); }
@@ -142,12 +155,12 @@
 .pp2-pitch .pp2-spot.psk-ok .pp2-dot { background: var(--fam-3); border-color: var(--pp-pitch-text); }
 .pp2-dot-train { position: absolute; right: -4px; top: -4px; width: 6px; height: 6px; border-radius: 50%; background: var(--pos-key); }
 .pp2-spot-lbl {
-  position: absolute; left: 50%; top: 19px; transform: translateX(-50%); pointer-events: none;
+  position: absolute; left: 50%; top: 21px; transform: translateX(-50%); pointer-events: none;
   font-size: 11.5px; font-weight: 600; color: var(--pp-pitch-text); white-space: nowrap; font-variant-numeric: tabular-nums;
   background: var(--pp-pitch-lbl); border-radius: 3px; padding: 0 3px;
 }
 .pp2-spot-lbl em { font-style: normal; color: var(--pp-pitch-line); margin: 0 1px; }
-.pp2-spot.on .pp2-spot-lbl { box-shadow: 0 0 0 1.5px var(--accent); }
+.pp2-spot.on .pp2-spot-lbl { box-shadow: 0 0 0 1px var(--text); }
 .pp2-legend { margin-top: 6px; font-size: 10.5px; gap: 8px; flex-wrap: wrap; }
 
 .pp2-topinfo { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -267,6 +280,7 @@
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px 9px;
   background: rgba(var(--ink-rgb), 0.025); border: 1px solid var(--border-soft); border-radius: 6px; min-width: 0;
 }
+.pp2-tile-empty { background: none; border-style: dashed; }
 .pp2-tile-lbl { font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px; display: inline-flex; align-items: center; }
 .pp2-tile-mid { display: flex; align-items: center; gap: 8px; min-height: 38px; }
 .pp2-tile-big { font-family: var(--font-display); font-size: 32px; font-weight: 500; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
