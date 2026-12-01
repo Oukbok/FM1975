@@ -118,6 +118,8 @@
   --row-bench-edge: #5a8cd2;
   --pos-key: #5a9ef0;        /* Schlüsselattribut: kräftiger Strich + Balken */
   --pos-key-2: #9fc4f2;      /* wichtig: schlanker, hellerer Strich */
+  --attr-core: #5fd08f;      /* Fähigkeiten: sehr wichtig für die Position (Name + Wert, dunkles Theme kräftig) */
+  --attr-use: #a6dcbc;       /* Fähigkeiten: wichtig für die Position (heller, blasser) */
   --fam-1: #4aa877;          /* natürlich */
   --fam-2: #2e7352;          /* gut */
   --fam-3: #263f37;          /* ausreichend */
