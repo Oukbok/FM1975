@@ -178,8 +178,8 @@
 .pp2-check { margin-left: auto; }
 .pp2-skills-foot .pp-legend { margin-top: 0; }
 .pp2-skills-foot .pp-legend i { flex: 0 0 auto; }
-.pp2-lg-core { width: 3px !important; height: 12px !important; border-radius: 1px; background: var(--pos-key); }
-.pp2-lg-use { width: 2px !important; height: 10px !important; border-radius: 1px; background: var(--pos-key-2); }
+.pp-legend .pp2-lg-core { color: var(--attr-core); font-weight: 700; }
+.pp-legend .pp2-lg-use { color: var(--attr-use); font-weight: 600; }
 .pp2-check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); cursor: pointer; }
 .pp2-check input { accent-color: var(--accent); }
 

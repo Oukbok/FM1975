@@ -1381,7 +1381,7 @@ Rechte und linke Positionen haben dieselben Gewichte; die Seite entscheiden **Ve
 Ein Mittelstürmer mit starkem Abschluss erreicht also eine deutlich höhere Eignung als einer mit gleichem Gesamtwert, dessen Stärken aber in der Defensive liegen.
 
 ### Im Spielerprofil
-Oben im Profil stehen die **sechs Positionen mit der besten Eignung**; ein Klick darauf, auf einen Punkt im kleinen Spielfeld oder die Auswahl „für …“ über den Fähigkeiten wählt eine Position. Die fünf für sie am stärksten gewichteten Attribute tragen einen kräftigen **blauen Strich** (Schlüsselattribute), die übrigen gewichteten einen schlanken hellblauen; „Nur wichtige“ blendet alle Attribute ohne Einfluss auf die Position aus. Die Gewichte gelten für das aktuelle Spieljahr – sie ändern sich mit den Epochen (Rückpassregel, Viererkette, Pressing, Spielaufbau).`,
+Oben im Profil stehen die **sechs Positionen mit der besten Eignung**; ein Klick darauf, auf einen Punkt im kleinen Spielfeld oder die Auswahl „für …“ über den Fähigkeiten wählt eine Position. Die fünf für sie am stärksten gewichteten Attribute sind mit Name und Wert **dunkelgrün** eingefärbt (sehr wichtig, Schlüsselattribute), die übrigen gewichteten **hellgrün** (wichtig); „Nur wichtige“ blendet alle Attribute ohne Einfluss auf die Position aus. Die Gewichte gelten für das aktuelle Spieljahr – sie ändern sich mit den Epochen (Rückpassregel, Viererkette, Pressing, Spielaufbau).`,
   },
   {
     id: 'player-profile',
@@ -1393,7 +1393,7 @@ Ein Klick auf einen Spieler öffnet sein Profil. Es ist in vier Bereiche geteilt
 
 - **Oben links:** Rückennummer, Name und Verein, daneben Stärke, Potenzial (nur als Spanne deiner Scouts), Nation, die **sechs besten Positionen** mit ihrer Eignung, starker Fuß, Spielertyp und Charakter (nur, wenn ihr ihn schon kennt).
 - **Oben rechts:** kleines Spielfeld mit allen Positionen (Farbe = Vertrautheit), Saisonbilanz aller Pflichtspiele und Vertragsstatus. Für eigene Spieler startest du hier das **Positionstraining**.
-- **Unten links – Fähigkeiten:** alle Attribute nach Gruppen, immer sichtbar. Blauer Strich = wichtig für die gewählte Position. Ein **grüner Pfeil** (bzw. roter nach unten) zeigt eine Veränderung seit der vorletzten Bewertungsrunde. Das **Hütchen** markiert, was dein Wochentraining gerade am stärksten fördert (nur eigener Kader). „Trainingsfortschritt zeigen“ schreibt hinter jeden Wert, wie viel er sich seit Beginn der Aufzeichnung verändert hat.
+- **Unten links – Fähigkeiten:** alle Attribute nach Gruppen, immer sichtbar. Dunkelgrün = sehr wichtig, hellgrün = wichtig für die gewählte Position. Ein **grüner Pfeil** (bzw. roter nach unten) zeigt eine Veränderung seit der vorletzten Bewertungsrunde. Das **Hütchen** markiert, was dein Wochentraining gerade am stärksten fördert (nur eigener Kader). „Trainingsfortschritt zeigen“ schreibt hinter jeden Wert, wie viel er sich seit Beginn der Aufzeichnung verändert hat.
 - **Unten rechts – Reiter:**
   - **Allgemein:** Spielerdaten, Alter, Größe, Gewicht, Fitness, Frische, Erfahrung, Moral, Form, Zufriedenheit, Verfügbarkeit.
   - **Charakter:** Professionalität, Ehrgeiz, Anpassungsfähigkeit, Konstanz und Nervenstärke in fünf Stufen (eigene Spieler genau, fremde je nach Kenntnis: unbekannt, grob oder genau; mehr im Artikel „Charakter, verdeckte Werte & Attribut-Wirkung“), dazu Disziplin und Führung.
@@ -1453,7 +1453,7 @@ Jeder Spieler hat für **jede** Position einen eigenen Vertrautheitswert. Im Spi
 - **Ausreichend** (50–74, schwaches Grün) – geht, kostet aber spürbar Leistung.
 - **Ungeeignet** (< 50, neutral) – Notlösung.
 
-Vorausgewählt ist die Position, auf der er am stärksten ist. Klickst du eine andere an, siehst du ihre Eignung und die dafür wichtigen Attribute: **kräftiger blauer Strich** = Schlüsselattribut, **schlanker, hellerer Strich** = ebenfalls wichtig. Unter jeder Position zeigt ein Balken den Fortschritt; eine dezente Marke steht beim bisherigen Höchstwert.
+Vorausgewählt ist die Position, auf der er am stärksten ist. Klickst du eine andere an, siehst du ihre Eignung und die dafür wichtigen Attribute: **dunkelgrün** = Schlüsselattribut, **hellgrün** = ebenfalls wichtig. Unter jeder Position zeigt ein Balken den Fortschritt; eine dezente Marke steht beim bisherigen Höchstwert.
 
 ### Ausgangslage
 Die meisten Spieler haben eine natürliche Position, ein bis zwei gute und einige ausreichende (verwandte Rollen wie IV–LIB, ZM–DM/OM, MS–HS, RV–RM–RA liegen nahe beieinander; passende Attribute helfen). Rechts und links sind getrennte Positionen: Ein rechtsfüßiger Rechtsverteidiger ist links meist nur „ausreichend“, als RM oft „gut“, als LM kaum zu gebrauchen. Beidfüßige wechseln die Seite leichter. Torhüter sind auf dem Feld kaum zu gebrauchen und umgekehrt.

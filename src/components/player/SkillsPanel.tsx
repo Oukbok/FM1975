@@ -1,6 +1,6 @@
 // Block „Fähigkeiten“ links unten im Spielerprofil (Vorbild EA Fussball Manager): alle Attribute
 // in zwei Spalten nach Gruppen, Wert rechts (monochrom). Für die gewählte Position wichtige
-// Attribute mit blauem Strich (kräftig = Schlüsselattribut, schlank = wichtig; Engine-Gewichte
+// Attribute farbig, Name und Wert (dunkelgrün = Schlüsselattribut, hellgrün = wichtig; Engine-Gewichte
 // `weightsFor`). Trendpfeil = Veränderung seit der vorletzten Bewertung, Hütchen = Schwerpunkt
 // des laufenden Wochentrainings (eigener Kader). Schalter: nur wichtige Attribute bzw.
 // Trainingsfortschritt seit der ältesten Momentaufnahme.
@@ -68,8 +68,8 @@ export default function SkillsPanel({ p, pos, onPos }: { p: Player; pos: Positio
 
       <div className="pp2-skills-foot">
         <div className="pp-legend">
-          <span><i className="pp2-lg-core" />Schlüsselattribut {pos}</span>
-          <span><i className="pp2-lg-use" />wichtig</span>
+          <span className="pp2-lg-core">sehr wichtig für {pos}</span>
+          <span className="pp2-lg-use">wichtig</span>
           {est ? <span>Werte geschätzt (Kenntnis deines Stabs)</span> : <span><Icon name="trendUp" size={12} className="pp2-trend up" />seit letzter Bewertung</span>}
         </div>
         {hasProgress && (
@@ -95,7 +95,7 @@ function SkillRow({ k, v, tier, trend, prog }: {
         )}
         {prog !== undefined && <b className={`pp2-prog ${prog > 0 ? 'up' : prog < 0 ? 'down' : ''}`}>{prog > 0 ? `+${prog}` : prog < 0 ? `−${-prog}` : '±0'}</b>}
       </span>
-      <EstValue s={v} className="pp2-sval" />
+      <EstValue s={v} className="pp2-sval" color={!tier} />
     </div>
   );
 }
