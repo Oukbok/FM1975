@@ -5,8 +5,8 @@ import type { Player, Position } from '../../types';
 import type { Game } from '../../game/state';
 import { currentWeekEffect } from '../../game/trainingWeek';
 import { EFFECT_GROUPS } from '../../engine/trainingPlan';
-import { suitSpan } from '../../game/knowledge';
-import { rankedPositions } from '../../engine/positionSkill';
+import { famSpan, suitSpan } from '../../game/knowledge';
+import { rankedPositions, skillTier } from '../../engine/positionSkill';
 import type { AttrKey } from './shared';
 
 const NATION_DE: Record<string, string> = {
@@ -43,10 +43,19 @@ export function leadershipText(v: number): string {
   return 'Lässt sich lieber führen';
 }
 
-/** Die sechs Positionen mit der besten Eignung. */
+/** Höchstens so viele Positionen zeigt der Profilkopf (Platz in der Zeile). */
+export const MAX_HEAD_POSITIONS = 8;
+
+/**
+ * Positionen für den Profilkopf (Spielerwerte 2.0, Wunsch Pascal 12/2026): alle Positionen ab der Stufe
+ * „Solide“ (sicher bekannte Untergrenze, game/knowledge.ts `famSpan`), beste Eignung zuerst; die
+ * Stammposition immer. Höchstens `MAX_HEAD_POSITIONS`.
+ */
 export function bestPositions(p: Player): { pos: Position; value: number }[] {
   // Fremde Spieler (Sicht aus game/knowledge.ts): nach der geschätzten Eignung.
-  return rankedPositions(p, (x, pos) => suitSpan(x, pos).mid).slice(0, 6).map((r) => ({ pos: r.pos, value: r.value }));
+  const ranked = rankedPositions(p, (x, pos) => suitSpan(x, pos).mid);
+  const solid = ranked.filter((r) => r.pos === p.naturalPosition || ['natural', 'good', 'ok'].includes(skillTier(famSpan(p, r.pos).lo)));
+  return solid.slice(0, MAX_HEAD_POSITIONS).map((r) => ({ pos: r.pos, value: r.value }));
 }
 
 /**

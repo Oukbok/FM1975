@@ -54,6 +54,16 @@ export const ROLE_INSTR: Record<RoleId, PlayerInstr> = {
   fl_dribbler: { dr: 1 },
   fl_inv: { ls: 1 },
   ms_konter: { ru: 1 },
+  // Neue Rollen (12/2026)
+  sch: { ru: 1 },
+  dm_abk: { po: -1 },
+  zm_box: { ru: 1 },
+  zm_halb: { ru: 1 },
+  am_def: { po: -1 },
+  om_press: { pr: 1 },
+  raum: { ru: 1 },
+  ms_f9: { pa: 1 },
+  ms_press: { pr: 1 },
 };
 
 /** Fertige Anweisungen eines Spielers: alle neun Werte (0 = Normal). */

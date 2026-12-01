@@ -10,7 +10,8 @@ import {
 } from '../../engine/positionSkill';
 import { useClubProfile } from '../club/ClubLink';
 import { fmtPrice, fmtWage } from '../../ui/format';
-import { InfoTip } from '../../ui/InfoTip';
+import { RestTip } from '../../ui/RestTip';
+import { PROFILE_TIP } from '../../data/profileTips';
 import PositionPitch from './PositionPitch';
 import { utcDate } from './shared';
 import { valueSpan, wageSpan } from '../../game/knownMoney';
@@ -70,7 +71,7 @@ export default function ProfileTop({ p, sel, best, onSelect }: {
         </div>
         <div className="pp2-block">
           <div className="pp2-bt">Vertragsstatus</div>
-          <div className="pp2-kvl"><span>Marktwert<InfoTip k="marktwert" /></span><b><EstMoney s={valueSpan(g, p)} kind="price" /></b></div>
+          <RestTip className="pp2-kvl" tip={PROFILE_TIP.marktwert}><span>Marktwert</span><b><EstMoney s={valueSpan(g, p)} kind="price" /></b></RestTip>
           <div className="pp2-kvl"><span>Gehalt</span><b><EstMoney s={wageSpan(g, p)} kind="wage" /></b></div>
           <div className="pp2-kvl"><span>Vertragsende</span><b>{utcDate(c.expiryDate)}</b></div>
         </div>

@@ -496,6 +496,11 @@ export interface PlayerDevelopment {
   attributeProgress?: Partial<Record<AttributeKey, number>>;
   /** Einsatzminuten je Position seit der letzten Bewertung (Aufwertung nach Gründen, engine/attrGrowth.ts). */
   posMinutes?: Partial<Record<Position, number>>;
+  /** Charakter-Entwicklung (engine/characterGrowth.ts): gesammelte Prägung seit der letzten Bewertung,
+   *  ihr Hauptgrund je Wert und die bisher angewandte Summe (Grenze ±25 über die Jugend). */
+  charPend?: Partial<Record<'professionalism' | 'ambition' | 'adaptability' | 'consistency' | 'bigMatchTemperament', number>>;
+  charSrc?: Partial<Record<'professionalism' | 'ambition' | 'adaptability' | 'consistency' | 'bigMatchTemperament', string>>;
+  charShift?: Partial<Record<'professionalism' | 'ambition' | 'adaptability' | 'consistency' | 'bigMatchTemperament', number>>;
   /**
    * Versteckter OVR-Akkumulator. Jeder sichtbare Attribut-Zuwachs speist diesen
    * Wert (~0.34 je Attribut-Punkt); erreicht er 1.0, steigt der sichtbare OVR
@@ -627,6 +632,8 @@ export interface Player {
    * können es vorgeben. Im Profil nicht markiert (Wunsch Pascal).
    */
   paradeAttrs?: AttributeKey[];
+  /** Mentor aus dem eigenen Kader (Rechtsklick „Mentor zuweisen“, engine/characterGrowth.ts). Optional. */
+  mentorId?: string;
 
   /**
    * Potenzial-Sterne (1.0–5.0 in 0.25-Schritten).
@@ -654,6 +661,10 @@ export interface Player {
   history?: PlayerHistory;
   /** Versprechen beim Wechsel (game/promises.ts). */
   promises?: PlayerPromise[];
+  /** Gelernte Fremdsprachen (game/languages.ts); fehlt = nur die Muttersprache. */
+  languages?: string[];
+  /** Laufender Sprachkurs seit (ISO, game/languages.ts); fehlt = keiner. */
+  langCourse?: string;
   /** Rolle im Kader mit Messung und Zufriedenheit (nur eigener Verein, game/squadRolesGame.ts). */
   role?: import('../engine/squadRoles').PlayerRole;
   /** Weiterverkaufsbeteiligung des abgebenden Vereins (Anteil 0–0,3). */

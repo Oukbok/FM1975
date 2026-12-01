@@ -36,6 +36,7 @@ import { Game } from './state';
 import { noteHonourMood } from './clubHonours';
 import { harmonyTalk, harmonyTeamEvent } from './harmonyGame';
 import { honourFx } from '../engine/honourEffects';
+import { clubLanguage, LANG_COURSE_SPEED } from './languages';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const days = (a: string, b: string) => (Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000;
@@ -118,7 +119,9 @@ export function roomInputs(g: Game, club: Club, today = g.calendar.currentDate):
   const ppg = form.length ? form.reduce((a, r) => a + (r === 'W' ? 3 : r === 'D' ? 1 : 0), 0) / form.length : null;
   const yearAgo = CalendarEngine.addDays(today, -400);
   const xs: DRPlayerIn[] = squad.map((p) => {
-    const years = yearsAtClub(p, today);
+    // Sprachkurs (game/languages.ts) lässt ihn schneller lernen; gelernte Landessprache = keine Barriere.
+    const years = yearsAtClub(p, today) + (p.langCourse ? Math.max(0, (Date.parse(today) - Date.parse(p.langCourse)) / (365.25 * 86400000)) * LANG_COURSE_SPEED : 0);
+    const fluent = !!p.languages?.includes(clubLanguage(g));
     const help = (hasFlag(dr, `pate:${p.id}`) ? 0.5 : 1) * (hasFlag(dr, `kurs:${p.id}`) ? 0.6 : 1);
     const peers = squad.filter((o) => o.id !== p.id && Math.abs(o.overall - p.overall) <= 3).map((o) => o.contract.weeklyWage).sort((a, b) => a - b);
     const med = peers.length >= 2 ? peers[peers.length >> 1] : 0;
@@ -126,7 +129,7 @@ export function roomInputs(g: Game, club: Club, today = g.calendar.currentDate):
     return {
       p, years, rank: rank.get(p.id) ?? 99,
       share: clamp((p.development.recentMinutes ?? 0) / 600, 0, 1.5),
-      barrier: languageBarrier(p, years, help),
+      barrier: fluent ? 0 : languageBarrier(p, years, help),
       captain: dr.captainId === p.id,
       council: !!dr.council?.includes(p.id),
       brokenPromise: !!p.promises?.some((x) => x.result === 'broken' && x.madeOn >= yearAgo) || !!p.role?.h?.some((x) => x[5] === 2 && x[0] >= Number(today.slice(0, 4)) - 1),

@@ -93,7 +93,7 @@ export const languageOfNat = (nat: string): string => languageOf({ nationality: 
  */
 export function speaks(p: Player, land: string, years: number): number {
   const own = languageOf(p);
-  if (own === land) return 1;
+  if (own === land || p.languages?.includes(land)) return 1;
   const adapt = p.development?.adaptability ?? 50;
   // Sprachtalent (engine/playerTraits.ts): lernt die Landessprache in der Hälfte der Zeit.
   const need = clamp(LANGUAGE_YEARS * (1.5 - adapt / 100), 0.8, 3) * (hasTrait(p, 'sprachtalent') ? 0.5 : 1);
@@ -170,7 +170,10 @@ export function personalFactors(x: PersonalInput): HarmonyFactor[] {
 
   // Mentor
   const [old, young] = a.age >= b.age ? [a, b] : [b, a];
-  if (old.age >= 30 && young.age <= 22 && relatedPosition(old, young)) {
+  if (young.mentorId === old.id) {
+    // Zugewiesener Mentor (Rechtsklick „Mentor zuweisen“, engine/characterGrowth.ts): stärker, ohne Positionsbedingung.
+    out.push({ key: 'mentor', pts: 16, text: `${old.lastName} ist der Mentor des jungen ${young.lastName}.` });
+  } else if (old.age >= 30 && young.age <= 22 && relatedPosition(old, young)) {
     const co = characterOf(old), cy = characterOf(young);
     if (co.prof >= 55 && (old.attributes.leadership >= 60 || co.team >= 65) && cy.prof >= 40) {
       out.push({ key: 'mentor', pts: 12, text: `${old.lastName} nimmt den jungen ${young.lastName} unter seine Fittiche.` });

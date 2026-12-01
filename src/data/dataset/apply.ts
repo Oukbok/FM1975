@@ -27,6 +27,7 @@ import { Dataset, PlayerPhotoSet } from './schema';
 import { isPhotoPose } from '../pressPhotos';
 import { BUILTIN_ID, builtinDataset } from './builtin';
 import { setCompetitionOverrides } from '../competitions/overrides';
+import { setFlagDate } from '../countryFlags'; // Flaggen je Zeitraum folgen demselben Datum
 
 let activeId = BUILTIN_ID;
 let activeCosmetics: Pick<Dataset, 'crests' | 'crestEras' | 'kits'> = {};
@@ -40,7 +41,7 @@ export function activeDatasetId(): string { return activeId; }
 const dsId = (clubId: string) => (clubId.startsWith('w_') ? clubId.slice(2) : clubId);
 export function datasetCrest(clubId: string): string | undefined { return activeCosmetics.crests?.[clubId] ?? activeCosmetics.crests?.[dsId(clubId)]; }
 /** Datum, nach dem sich spätere Wappen richten (ISO, UTC). */
-export function setCrestDate(iso: string | null): void { crestDate = iso; }
+export function setCrestDate(iso: string | null): void { crestDate = iso; setFlagDate(iso); }
 /** Saisonjahr für automatisch erzeugte Trikots (data/kits.ts): Saison beginnt am 1. Juli; ohne Datum 1975. */
 export function kitYear(): number {
   if (!crestDate) return 1975;

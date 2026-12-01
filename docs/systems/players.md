@@ -121,9 +121,34 @@ Anzeige: `RatingResult.gains` / `RatingLogEntry.gains` → Bühne der Bewertungs
 
 Im Spiel: `match/traitMods.ts` hängt die Merkmale an `MPlayer.trt` und führt je Minute den Faktor `trf` auf `m.day` nach. Matchbench mit gleichem Spielstand: Tore/Spiel −0,05 gegenüber main, Rest im Rauschen.
 
+## Teil 4b – Charakter nur mit Grund, Mentor, Jugendtrainer (umgesetzt)
+
+- **Grundsatz:** Charakterwerte (`development.professionalism/ambition/adaptability/consistency/bigMatchTemperament`) ändern sich nur (1) in der Bewertungsrunde mit einer Zeile „… steigt (Mentor X)“ in Bewertung und Profil-Protokoll (`development.ts` `runRatingCeremony` → `applyCharacterRound`), Jugendspieler mit einer Nachricht der Jugendabteilung (`game/mentorGame.ts` `youthCharacterRound`), oder (2) durch Ereignisse mit Zentrale-Nachricht (`engine/randomEvents.ts`, `game/dressingRoomEvents.ts`, `game/trainingCampGame.ts` – unverändert).
+- **Sammeln:** `engine/characterGrowth.ts`, monatlich `game/mentorGame.ts` `monthlyCharacter` (nur eigener Verein) in `development.charPend` mit Grund `charSrc`; angewandt in ganzen Punkten, höchstens eine Stufe je Runde, insgesamt ±25 je Wert (`charShift`).
+- **Mentor (optional):** `Player.mentorId`, Rechtsklick „Mentor zuweisen …“ und Reiter Charakter › Mentor (`components/player/MentorModal.tsx`): Spieler 15–21, Mentoren Profis ab 24 aus dem eigenen Kader; je Mentor einer, mit Merkmal Mentor drei. Liste mit Eignung (Charakter-Gewinn, Positionsnähe, Führung, Merkmale), Positionsnähe in Worten und „Er lernt“ (+/− je Charakterwert). Prägung Δ = (Mentor − Junge) × 0,012 × Prägbarkeit (15–17: 1 · 18–19: 0,7 · 20–21: 0,4) × Nähe × Gewicht (Professionalität/Ehrgeiz 1,2, Konstanz/Nervenstärke 0,6); Vorzeigeprofi × 2 auf Professionalität, Merkmal Mentor × 1,3. In beide Richtungen.
+- **Jugendtrainer:** Spieler bis 19 des eigenen Vereins: Professionalität wird langsam zu `youthCoachTarget` gezogen (40 + Niveau × 0,35, höchstens 72), nie darüber – nicht inflationär. Messung `tests/mentor-test.ts`: Niveau 85, 40 → 53 in vier Jahren.
+- **Ein System:** Die Harmonie-Paarung „Mentor“ (`engine/harmonyPersonal.ts`) zählt einen zugewiesenen Mentor stärker (16 statt 12 Punkte, ohne Positionsbedingung); das Zufallsereignis „Routinier nimmt einen Jungen unter seine Fittiche“ (`randomEvents.ts`) wählt zuerst seine zugewiesenen Schützlinge. Verlässt der Mentor den Verein, löst sich die Zuweisung mit Nachricht.
+- i-Hilfe `mentor` in `data/infoTexts.ts` erklärt die Hebel.
+
+## Teil 5a – 12 neue Rollen (umgesetzt)
+
+- `engine/tacticRoles.ts` (eine Rollenliste für Eigen- und KI-Vereine, kein zweites System): Schienenspieler (RV/LV/RM/LM, ab 1986), Inverser Außenverteidiger (RV/LV, ab 2017), Halbverteidiger (IV, ab 2010), Kompromissloser Verteidiger (IV), Abkippender Sechser (DM, ab 2008), Box-to-Box (ZM, ab 1990), Halbraumspieler (ZM, ab 2010), Defensiver Flügel (RM/LM), Pressing-Zehner (OM, ab 2008), Raumdeuter (RA/LA/HS, ab 2010), Falsche Neun (MS, ab 2008), Pressingstürmer (MS, ab 2008). Wirkung wie alle Rollen über `rf` (Beteiligung), `ru` (Anteil an Angriff/Kontrolle/Abwehr), `rd` (Energie), Eignung über `keys`; Vorgaben für Einzelanweisungen in `engine/playerInstr.ts` `ROLE_INSTR`.
+- `threeBack`: Schienenspieler und Halbverteidiger nur mit ≥ 3 IV/LIB auf dem Platz sinnvoll, sonst Faktor `THREE_BACK_PENALTY` 0,97 (`match/state.ts` `assignRoles`); die KI wählt sie in der Viererkette nicht (`autoRole(…, threeBack)`).
+- Textmodus: `data/ticker/roles.ts` (`role_<id>`, je ≥ 10 Sätze), in ruhigen Phasen (`narrator.ts` `roleLine`, etwa 8 % der Füllzeilen).
+- Test: `node scripts/run-ts.mjs tests/tactic-roles-test.ts` (KI-Anteil der neuen Rollen, Dreierketten-Regel, Sätze je Rolle).
+
+## Teil 5b – Textmodus mit mindestens zehn Varianten je Szene, misslungenes Tackling (umgesetzt)
+
+- Zusatz-Varianten in eigenen Dateien, angehängt über `withMore` (kein zweiter Erzähler): `data/ticker/chancesMore.ts` (Chancen, Tore, Duelle, Wortschatz), `situationsMore.ts` (Fouls, Karten, Wechsel, Zurufe, Ansprachen, Videobeweis, Spielabschnitte, Elfmeterschießen), `attrDuelsMore.ts` (Sätze je entscheidendem Wert), `indoorMore.ts` (Hallen-Textmodus, `screens/indoor/indoorScript.ts`). Zusammengesetzt in `narrator.ts` `tickerGrammar()`.
+- Prüfung `node scripts/run-ts.mjs tests/ticker-variants-test.ts`: jede Szene (Symbol) ≥ 10 Varianten, nur bekannte Slots und Symbole, keine doppelten Sätze; ausgenommen sind nur ungenutzte Wortbausteine in `lexicon.ts`. Epochenbegriffe weiter mit `npm run test:texts`.
+- Misslungenes Tackling (`match/attack.ts` `dribbling`): Gewinnt der Verteidiger das Duell, trifft er mit `foulP(def, 0,07)` den Mann statt den Ball – Foul (`detail: 'tackle'`, Text `foul_tackle`), im Strafraum Elfmeter. Ausgleich: der geschlagene Verteidiger foult seltener (Grundwert 0,2 → 0,13). Matchbench 1000 Spiele je Epoche: Fouls, Gelb, Rot unverändert; Elfmeter je Spiel +0,02–0,04 (jetzt in allen Epochen im Soll).
+
+## Teil 3 (Rest) – Profilkopf mit allen Positionen ab „solide“ (umgesetzt)
+
+- `components/player/profileData.ts` `bestPositions`: alle Positionen, deren sicher bekannte Vertrautheit (`famSpan(...).lo`) mindestens „Solide“ ist, dazu immer die Stammposition; beste Eignung zuerst, höchstens 8 (`MAX_HEAD_POSITIONS`). Gemessen beim Spielstart: 1–7 Positionen, Median 3. Gilt für Profilkopf, Feld und Spieler-Infokarte (dort höchstens 5).
+
 ## Offen (nächste Teile)
 
 - **2c:** drei Stufen je Position (Kern ×3, Wichtig ×1,5, Ergänzend ×0,5) – optional. Skala-Streckung von Pascal am 01.12.2026 abgelehnt.
-- **3 (Rest):** Profilkopf mit allen Positionen ab „solide“ (wartet, bis der Profilkopf-Umbau des anderen Threads durch ist).
-- **4b:** Persönlichkeit nur mit Grund, Vorbild optional, „Mentor zuweisen“, Jugendtrainer; Fan-Effekte der Identifikationsfigur.
-- **5:** 12 neue Rollen, Textmodus mindestens 10 Varianten je Szene, Foul nach misslungenem Tackling im Dribbling.
+- **4 (Rest):** Fan-Effekte der Identifikationsfigur; KI-Vereine weisen keine Mentoren zu.
+- **5 (Rest):** eigene Textmodus-Sätze auch für die 33 älteren Rollen; Auslosungs-Texte (`draw.ts`) haben noch weniger als zehn Varianten.

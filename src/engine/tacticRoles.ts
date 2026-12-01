@@ -12,6 +12,7 @@
 // Stärke auf der Position), gibt bis +2,5 % bzw. −4 % auf seine Leistung.
 // Rollen hängen an den Plätzen der Formation (`Tactics.roles`: Slot-ID → Rolle);
 // KI-Vereine wählen je Spiel die passendste Rolle (`autoRole`).
+// 12 Rollen ab 12/2026 (Schienenspieler … Pressingstürmer): Doku docs/systems/players.md › Teil 5.
 // =============================================================================
 import type { Player, Position } from '../types';
 
@@ -43,6 +44,8 @@ export interface RoleDef {
   rd?: number;
   /** Torwart läuft Steilpässe ab (Logit-Vorteil im Laufduell). */
   sweep?: number;
+  /** Nur mit Dreier-/Fünferkette sinnvoll (mindestens drei Innenverteidiger/Libero), sonst −3 % (`THREE_BACK_PENALTY`). */
+  threeBack?: boolean;
 }
 
 const WIDE_DEF: Position[] = ['RV', 'LV'], WIDE_MID: Position[] = ['RM', 'LM'], WINGS: Position[] = ['RA', 'LA'];
@@ -136,6 +139,44 @@ export const ROLES: RoleDef[] = [
   { id: 'ms_konter', label: 'Konterstürmer', positions: ['MS'], rf: { att: 1.1, air: 0.5 }, ru: [1.02, 0.8, 1],
     text: 'Lauert an der letzten Linie auf den Steilpass. In der Luft und im Kombinationsspiel bringt er wenig.',
     keys: { speed: 1, acceleration: 1, shooting: 0.7, composure: 0.5, dribbling: 0.5 } },
+  // --- Neue Rollen (Spielerwerte 2.0, 12/2026; Konzept Abschnitt 9.3) ---
+  { id: 'sch', label: 'Schienenspieler', positions: [...WIDE_DEF, ...WIDE_MID], from: 1986, threeBack: true,
+    rf: { wide: 1.45, wideDef: 1.15, att: 1.1 }, ru: [1.2, 1, 1.05], rd: 1.15,
+    text: 'Beackert die ganze Seite allein – Flanken vorn, Zweikämpfe hinten. Gehört in eine Dreier- oder Fünferkette; in der Viererkette fehlt ihm der Raum. Kostet sehr viel Energie.',
+    keys: { stamina: 1, crossing: 0.9, speed: 0.8, tackling: 0.6, workRate: 0.6 } },
+  { id: 'av_inv', label: 'Inverser Außenverteidiger', positions: WIDE_DEF, from: 2017, rf: { wide: 0.6, pass: 1.35, wideDef: 0.85 }, ru: [1, 1.2, 0.95],
+    text: 'Rückt im Aufbau neben den Sechser ins Zentrum und hilft beim Kombinieren. Hinter ihm bleibt die Seite offen – Konter über außen werden gefährlicher.',
+    keys: { passing: 1, interceptions: 0.8, decisions: 0.8, composure: 0.5, technique: 0.5 } },
+  { id: 'iv_halb', label: 'Halbverteidiger', positions: ['IV'], from: 2010, threeBack: true, rf: { pass: 1.35, att: 1.2, wide: 1.2, def: 0.95 }, ru: [1.15, 1.2, 0.95],
+    text: 'Spielt außen in der Dreierkette, schiebt mit dem Ball nach vorn und hinterläuft den Flügel. Braucht Tempo, sonst fehlt er hinten.',
+    keys: { passing: 1, longPassing: 0.8, speed: 0.7, tackling: 0.5, dribbling: 0.4 } },
+  { id: 'iv_komp', label: 'Kompromissloser Verteidiger', positions: ['IV'], rf: { def: 1.15, airDef: 1.25, pass: 0.55 }, ru: [0.6, 0.7, 1.08],
+    text: 'Klärt jeden Ball, wohin auch immer – kein Risiko, kein Schnörkel. Im Aufbau ist er kaum zu gebrauchen.',
+    keys: { heading: 1, strength: 0.9, marking: 0.9, tackling: 0.6, aggression: 0.4 } },
+  { id: 'dm_abk', label: 'Abkippender Sechser', positions: ['DM'], from: 2008, rf: { pass: 1.4, def: 0.95 }, ru: [0.85, 1.25, 1.05],
+    text: 'Lässt sich zwischen die Innenverteidiger fallen und eröffnet von dort. Gegen Pressing sehr sicher, im Mittelfeld fehlt dafür ein Mann.',
+    keys: { passing: 1, composure: 0.9, positioning: 0.7, longPassing: 0.6, decisions: 0.6 } },
+  { id: 'zm_box', label: 'Box-to-Box', positions: ['ZM'], from: 1990, rf: { att: 1.35, def: 1.15, air: 1.2 }, ru: [1.2, 1, 1.08], rd: 1.14,
+    text: 'In beiden Strafräumen zu Hause: gewinnt hinten Bälle und taucht vorn zum Abschluss auf. Anders als der Antreiber sucht er selbst das Tor. Verbraucht sehr viel Energie.',
+    keys: { stamina: 1, offTheBall: 0.8, tackling: 0.7, workRate: 0.6, shooting: 0.5 } },
+  { id: 'zm_halb', label: 'Halbraumspieler', positions: ['ZM'], from: 2010, rf: { att: 1.4, pass: 1.1, def: 0.75 }, ru: [1.2, 1.05, 0.82],
+    text: 'Startet in den Raum zwischen Außen- und Innenverteidiger und wird dort angespielt. Bringt viel nach vorn, fehlt aber hinten.',
+    keys: { offTheBall: 1, technique: 0.8, dribbling: 0.7, firstTouch: 0.6, composure: 0.5 } },
+  { id: 'am_def', label: 'Defensiver Flügel', positions: WIDE_MID, rf: { wideDef: 1.4, def: 1.1, wide: 0.75, att: 0.7 }, ru: [0.75, 0.95, 1.15], rd: 1.05,
+    text: 'Arbeitet konsequent nach hinten und doppelt mit dem Außenverteidiger. Die Seite ist dicht, nach vorn kommt wenig.',
+    keys: { stamina: 0.9, tackling: 0.9, teamwork: 0.8, workRate: 0.8, marking: 0.5 } },
+  { id: 'om_press', label: 'Pressing-Zehner', positions: ['OM'], from: 2008, rf: { def: 1.25, pass: 0.9 }, ru: [1, 0.95, 1.08], rd: 1.03,
+    text: 'Erster Mann im Pressing: läuft den Sechser des Gegners an und erobert Bälle weit vorn. Als Ideengeber fällt er dafür aus.',
+    keys: { workRate: 1, interceptions: 0.9, acceleration: 0.7, stamina: 0.6, aggression: 0.4 } },
+  { id: 'raum', label: 'Raumdeuter', positions: [...WINGS, 'HS'], from: 2010, rf: { att: 1.35, air: 1.25, wide: 0.55, pass: 0.75 }, ru: [1.08, 0.85, 1],
+    text: 'Dribbelt kaum, ist aber immer da, wo der Ball hinfällt: taucht ohne Ball im Strafraum auf und verwertet Abpraller.',
+    keys: { offTheBall: 1, interceptions: 0.8, shooting: 0.8, composure: 0.6, firstTouch: 0.4 } },
+  { id: 'ms_f9', label: 'Falsche Neun', positions: ['MS'], from: 2008, rf: { pass: 1.45, att: 0.85, air: 0.55 }, ru: [1, 1.35, 1],
+    text: 'Lässt sich ins Mittelfeld fallen und zieht einen Innenverteidiger mit – in die Lücke stoßen die Flügel. Kopfbälle im Strafraum fallen weg.',
+    keys: { technique: 1, vision: 0.9, offTheBall: 0.7, passing: 0.7, firstTouch: 0.6, dribbling: 0.5 } },
+  { id: 'ms_press', label: 'Pressingstürmer', positions: ['MS'], from: 2008, rf: { def: 1.4, att: 0.95 }, ru: [1, 0.9, 1.12], rd: 1.03,
+    text: 'Läuft die Innenverteidiger an und erzwingt Fehler im Aufbau. Ballgewinne im letzten Drittel, aber viel Energie.',
+    keys: { workRate: 1, acceleration: 0.8, stamina: 0.7, aggression: 0.6, shooting: 0.5 } },
 ];
 
 export const ROLE_BY_ID: Record<RoleId, RoleDef> = Object.fromEntries(ROLES.map((r) => [r.id, r]));
@@ -173,6 +214,9 @@ export function roleFitFactor(p: Player, role: RoleDef, posRating: number): numb
   return 1 + (d > 0.025 ? 0.025 : d < -0.04 ? -0.04 : d);
 }
 
+/** Faktor für Rollen der Dreierkette in einer Viererkette (Schienenspieler, Halbverteidiger). */
+export const THREE_BACK_PENALTY = 0.97;
+
 /** Vergleichswert für die Passung: Stärke auf der Position, mindestens knapp unter der Gesamtstärke (kein Bonus fürs Fehlbesetzen). */
 export const roleRef = (p: Player, posRating: number): number => Math.max(posRating, p.overall - 3);
 
@@ -185,10 +229,10 @@ export function roleStars(p: Player, role: RoleDef, posRating: number): number {
 }
 
 /** KI: passendste Rolle – eine Spezialrolle nur, wenn sie dem Spieler klar liegt. */
-export function autoRole(p: Player, pos: Position, year: number, posRating: number): RoleDef {
+export function autoRole(p: Player, pos: Position, year: number, posRating: number, threeBack = false): RoleDef {
   let best = baseRole(pos), bv = posRating + 0.5;
   for (const r of rolesFor(pos, year)) {
-    if (r.base || (r.until && year > r.until)) continue;
+    if (r.base || (r.until && year > r.until) || (r.threeBack && !threeBack)) continue;
     const f = roleFit(p, r);
     if (f != null && f > bv) { bv = f; best = r; }
   }

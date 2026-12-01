@@ -775,7 +775,7 @@ Lässt du automatisch aufstellen (Aufstellung › Auto, Vorschau „Co-Trainer s
     id: 'condition-kabine',
     category: 'condition',
     title: 'Kabine: Moral, Einfluss und Teamstimmung',
-    keywords: ['kabine', 'moral', 'stimmung', 'teamstimmung', 'zusammenhalt', 'einfluss', 'führungsspieler', 'außenseiter', 'clique', 'gruppe', 'kapitän', 'mannschaftsrat', 'gespräch', 'spielergespräch', 'mannschaftssitzung', 'teamevent', 'streit', 'konflikt', 'sprachbarriere', 'kabinenpredigt', 'pyramide', 'saisonziel', 'krise', 'moral-sprung'],
+    keywords: ['kabine', 'sprachkurs', 'sprache', 'moral', 'stimmung', 'teamstimmung', 'zusammenhalt', 'einfluss', 'führungsspieler', 'außenseiter', 'clique', 'gruppe', 'kapitän', 'mannschaftsrat', 'gespräch', 'spielergespräch', 'mannschaftssitzung', 'teamevent', 'streit', 'konflikt', 'sprachbarriere', 'kabinenpredigt', 'pyramide', 'saisonziel', 'krise', 'moral-sprung'],
     body: `## Worum geht es?
 Unter **Kader › Kabine** siehst du, wie deine Mannschaft innen funktioniert: wer den Ton angibt, wer außen vor ist und warum – und wie es um die **Moral** jedes Spielers steht. Die Moral wirkt über die Tagesform direkt auf die Leistung im Spiel (sehr schlecht ×0,95 bis sehr gut ×1,03).
 
@@ -785,6 +785,9 @@ Jeder Spieler deines Vereins hat eine Moral von 0 bis 100. Sie folgt täglich la
 - **Teamstimmung**, **eigene Form**, **Vertrag und Zufriedenheit** (siehe Kabinenfrieden).
 - **Gehalt deutlich unter Gleichwertigen** (Spieler mit ähnlicher Stärke verdienen viel mehr) – Geldbewusste stört das mehr.
 - **Sprachbarriere**, **Konflikte**, **gebrochene Versprechen**, **verweigerter Wechsel**, **Transferliste**, **außen vor**.
+
+### Sprache und Sprachkurs
+Ausländer lernen die Landessprache mit der Zeit im Land: schneller mit hoher Anpassungsfähigkeit oder als Sprachtalent, verwandte Sprachen (z. B. Niederländisch, Skandinavisch) haben einen Vorsprung. Bis dahin drückt die **Sprachbarriere** Moral und Zusammenspiel. Im Spielerprofil (Reiter **Allgemein**, Zeile **Gesprochene Sprachen**) schickst du einen Spieler auf einen **Sprachkurs**: Er kostet einmalig etwas Geld, danach lernt der Spieler deutlich schneller. Spricht er die Sprache, meldet sich der Co-Trainer in der Zentrale; die Sprache bleibt ihm auch nach einem Wechsel im Land erhalten.
 - **Kapitän** (+) und **Mannschaftsrat** (+), Aufbruchstimmung bei Neuzugängen.
 - **Gespräche, Ereignisse, Teamevents** wirken als Faktor, der langsam abklingt. Auch Ereignisse aus dem Postfach, Trainingslager oder Hallenturniere, die die Moral verändern, erscheinen hier.
 - **Professionalität:** Profis stecken Rückschläge besser weg, andere lassen sich hängen.
@@ -1110,7 +1113,7 @@ Die Vorschau im Planer zeigt für jeden Tag das erwartete **Fitness-Delta** (gr�
     title: 'Charakter, verdeckte Werte & Attribut-Wirkung',
     keywords: ['charakter', 'einstellung', 'professionalität', 'ehrgeiz', 'anpassungsfähigkeit', 'konstanz', 'nervenstärke', 'trainingsfleiß', 'fleiß', 'entwicklungstempo', 'ausnahmetalent', 'verdeckt', 'versteckt', 'einschätzung', 'scout', 'trainerteam', 'verletzungsanfälligkeit', 'attribut', 'wirkung', 'kenntnis'],
     body: `## Charakter
-Jeder Spieler hat fünf Charakterwerte. Du siehst sie im Spielerprofil im Reiter **Charakter** in fünf Stufen: sehr niedrig, niedrig, mittel, hoch, sehr hoch (rot = niedrig, gelb = mittel, grün = hoch).
+Jeder Spieler hat fünf Charakterwerte. Du siehst sie im Spielerprofil im Reiter **Allgemein** unter **Persönlichkeit** (zusammen mit Führungsqualitäten, Lauffreudigkeit und Aggressivität, acht Werte) in fünf Stufen: sehr niedrig, niedrig, mittel, hoch, sehr hoch (rot = niedrig, gelb = mittel, grün = hoch).
 - **Professionalität:** wie ernst er Training und Lebenswandel nimmt. Sie treibt zusammen mit Ehrgeiz und Lauffreudigkeit die Entwicklung an (Profis ×0,7 bis ×1,3, Jugendspieler ×0,85 bis ×1,15) und bremst im Alter den Abbau. Wenig professionelle Spieler fallen eher durch Eskapaden auf.
 - **Ehrgeiz:** wie sehr er nach oben will. Er beschleunigt die Entwicklung und macht mit 24–27 Jahren noch einen späten Leistungssprung möglich. Ehrgeizige Spieler verlangen aber mehr Gehalt, verlängern ungern bei kleineren Vereinen und lassen sich leichter weglocken.
 - **Anpassungsfähigkeit:** wie schnell er sich in neuer Umgebung zurechtfindet. Er lernt die Sprache schneller, kommt in Kabine und Mannschaft eher an und lässt sich besser beruhigen.
@@ -1157,7 +1160,7 @@ Grundlage: Stärke der Ligen in den Vorlagen (Ø der besten Elf: 1. Liga 77, 2. 
 Hinter jedem Attribut im Spielerprofil steht ein kleines **i**. Es zeigt, wo der Wert im Spiel direkt gerechnet wird (z. B. Kopfball: Kopfballduelle bei Flanken und Ecken, Kopfball-Abschluss), für welche Positionen er in die **Positionsstärke** eingeht (live aus der Epoche) und welche **Trainingsbausteine** ihn verbessern.
 
 ## Code
-- Charakter: \`game/characterView.ts\` (\`characterOf\`, \`characterViewOf\`), Texte \`data/characterWords.ts\`, Reiter \`components/player/CharacterTab.tsx\`; fehlende Werte alter Spielstände setzt \`fillCharacter\` beim Laden.
+- Charakter: \`game/characterView.ts\` (\`characterOf\`, \`characterViewOf\`), Texte \`data/characterWords.ts\`, Reiter Allgemein › Persönlichkeit \`components/player/GeneralTab.tsx\`; fehlende Werte alter Spielstände setzt \`fillCharacter\` beim Laden.
 - Einschätzung der verdeckten Werte: \`game/hiddenTraits.ts\` (\`hiddenKnowledge\`, \`estimateHidden\`), Worte \`data/hiddenTraitWords.ts\`.
 - Wirkung: \`engine/talent.ts\` (\`tempoFactor\`, \`diligenceFactor\`, Körperuhr), \`engine/development.ts\`, \`engine/match/skills.ts\` (\`dayForm\`, \`nerveF\`).
 - Attribut-Texte: \`data/attributeInfo.ts\`; Anzeige \`components/player/AttrTip.tsx\`.`,
@@ -1486,7 +1489,14 @@ Merkmale entstehen aus seinem Charakter und seinen Wünschen. Ändert sich der C
 ### Kabine und Verhalten
 - **Hitzkopf** sieht deutlich öfter Rot. **Vorzeigeprofi** zieht jede Reha konsequent durch.
 - **Sprachtalent** lernt die Landessprache doppelt so schnell.
-- **Lebemann**, **Mentor**, **Unruhestifter**, **Medienliebling**: prägen die Kabine und die jungen Spieler.`,
+- **Lebemann**, **Mentor**, **Unruhestifter**, **Medienliebling**: prägen die Kabine und die jungen Spieler.
+
+## Charakter-Entwicklung und Mentor
+Der Charakter eines Spielers (Professionalität, Ehrgeiz, Anpassungsfähigkeit, Konstanz, Nervenstärke) ändert sich nie einfach so – nur in der **Bewertungsrunde** mit Begründung (z. B. „Professionalität steigt (Mentor Hansen)“) oder durch ein Ereignis mit Nachricht in der Zentrale. Ab 22 ist er weitgehend gefestigt.
+
+- **Mentor zuweisen** (Rechtsklick auf einen eigenen Spieler von 15 bis 21 oder im Reiter Charakter): Du wählst einen Profi ab 24 aus deinem Kader. Das Fenster zeigt die **Eignung**, wie nah die Positionen sind und was der Junge **lernt** – oder sich abschaut: Ein Vorzeigeprofi macht ihn professioneller, ein Lebemann oder Hitzkopf eher nicht. Je jünger, desto stärker die Prägung. Ein Mentor betreut einen Jungen, mit dem Merkmal **Mentor** bis zu drei. Ein Mentor ist freiwillig.
+- **Jugendtrainer:** Ein guter Jugendtrainer hebt die Professionalität der Spieler bis 19 langsam an – aber nur bis zu einem gewissen Maß, damit nicht jeder ein Vorzeigeprofi wird.
+- Insgesamt kann sich ein Wert über die Jugend um höchstens 25 Punkte verschieben, je Bewertungsrunde höchstens um eine Stufe.`,
   },
   {
     id: 'position-skill',
@@ -1643,7 +1653,7 @@ Im Textmodus kannst du während des Spiels im Wechsel-Bildschirm unter **Taktik 
     id: 'tactic-roles',
     category: 'tactics',
     title: 'Rollen der Spieler',
-    keywords: ['rolle', 'rollen', 'manndecker', 'vorstopper', 'spielmacher', 'libero', 'ausputzer', 'abräumer', 'wandspieler', 'außenverteidiger', 'taktiktafel', 'mitspielender torwart', 'inverser flügel'],
+    keywords: ['rolle', 'rollen', 'manndecker', 'vorstopper', 'spielmacher', 'libero', 'ausputzer', 'abräumer', 'wandspieler', 'außenverteidiger', 'taktiktafel', 'mitspielender torwart', 'inverser flügel', 'schienenspieler', 'falsche neun', 'pressingstürmer', 'raumdeuter', 'box-to-box', 'halbraum', 'abkippender sechser', 'halbverteidiger', 'dreierkette'],
     body: `## Wie ein Spieler seine Position spielt
 Eine **Position** sagt, wo ein Spieler steht – die **Rolle**, was er dort tut. Auf der Taktik-Seite (**Aufstellung › Taktik**) klickst du einen Spieler auf dem Feld an und wählst rechts unter *Anweisungen* seine Rolle; das „i“ an jeder Rolle erklärt sie. Jede Position hat eine **Grundrolle** ohne besondere Wirkung und ein bis drei Spezialrollen. Die Rolle hängt am Platz der Formation: Wechselst du den Spieler, übernimmt der Neue die Rolle des Platzes.
 
@@ -1660,17 +1670,21 @@ Die Match-Engine vergleicht die Schlüsselattribute der Rolle mit der Stärke de
 | --- | --- |
 | Torwart | Linientorwart · Mitspielender Torwart (ab 1992: läuft Steilpässe ab, hilft im Aufbau) |
 | Libero | Ausputzer · Freier Mann (schaltet sich nach vorn ein) |
-| Innenverteidiger | Innenverteidiger · Manndecker · Vorstopper · Spielender Verteidiger (ab 1990) |
-| Außenverteidiger | Außenverteidiger · Defensiver · Offensiver Außenverteidiger |
-| Defensives Mittelfeld | Sechser · Abräumer · Taktgeber |
-| Zentrales Mittelfeld | Achter · Spielmacher · Antreiber · Wasserträger |
-| Mittelfeld außen | Außenläufer · Flankengeber · Einrückender Flügel (ab 1998) |
-| Offensives Mittelfeld | Zehner · Spielmacher · Schattenstürmer |
-| Flügelstürmer | Flügelstürmer · Dribbler · Inverser Flügel (ab 2004) |
-| Hängende Spitze | Hängende Spitze · Zweite Spitze |
-| Mittelstürmer | Mittelstürmer · Strafraumstürmer · Wandspieler · Konterstürmer |
+| Innenverteidiger | Innenverteidiger · Manndecker · Vorstopper · Spielender Verteidiger (ab 1990) · Kompromissloser Verteidiger · Halbverteidiger (ab 2010, Dreierkette) |
+| Außenverteidiger | Außenverteidiger · Defensiver · Offensiver Außenverteidiger · Schienenspieler (ab 1986, Dreierkette) · Inverser Außenverteidiger (ab 2017) |
+| Defensives Mittelfeld | Sechser · Abräumer · Taktgeber · Abkippender Sechser (ab 2008) |
+| Zentrales Mittelfeld | Achter · Spielmacher · Antreiber · Wasserträger · Box-to-Box (ab 1990) · Halbraumspieler (ab 2010) |
+| Mittelfeld außen | Außenläufer · Flankengeber · Einrückender Flügel (ab 1998) · Defensiver Flügel · Schienenspieler (ab 1986, Dreierkette) |
+| Offensives Mittelfeld | Zehner · Spielmacher · Schattenstürmer · Pressing-Zehner (ab 2008) |
+| Flügelstürmer | Flügelstürmer · Dribbler · Inverser Flügel (ab 2004) · Raumdeuter (ab 2010) |
+| Hängende Spitze | Hängende Spitze · Zweite Spitze · Raumdeuter (ab 2010) |
+| Mittelstürmer | Mittelstürmer · Strafraumstürmer · Wandspieler · Konterstürmer · Falsche Neun (ab 2008) · Pressingstürmer (ab 2008) |
 
 Manndecker und Vorstopper gelten nach 2000 als **aus der Mode** – wählbar bleiben sie.
+
+**Rollen der Dreierkette:** *Schienenspieler* und *Halbverteidiger* brauchen mindestens drei Innenverteidiger bzw. einen Libero mit zwei Innenverteidigern. In einer Viererkette fehlt ihnen der Raum – sie spielen dann etwa 3 % schlechter, und die KI wählt sie dort nicht.
+
+**Im Textmodus** erkennst du die Rollen an ihrem Stil: Der Schienenspieler beackert die ganze Seite, die Falsche Neun lässt sich fallen und zieht den Innenverteidiger mit, der Pressingstürmer läuft den Torwart an.
 
 ### KI-Vereine
 Die KI gibt jedem Spieler vor dem Spiel die Rolle, die am besten zu ihm passt; ohne klaren Vorteil bleibt es bei der Grundrolle. Eigene Taktiken speichern die Rollen mit (nur für dieselbe Formation).`,
@@ -1835,7 +1849,7 @@ Ein Angriff besteht aus mehreren Schritten, und jeder Schritt wird zwischen **zw
 - **Langer Ball:** Weiter Pass, Kopfballduell des Zielspielers, Ablage auf den zweiten Mann.
 - **Abschluss:** Abschluss, Schusskraft, Ruhe, Technik (Distanzschuss: Fernschuss; Kopfball: Kopfball) gegen den Torwart in genau dieser Situation – Reflexe und Stellungsspiel, **Eins gegen eins** bei Großchancen, Strafraumbeherrschung bei Kopfbällen. Verteidiger können Schüsse blocken.
 - **Standards:** Der Eckenschütze (Wert **Ecken**) bzw. Freistoßschütze bestimmt die Qualität der Hereingabe; bei Ecken rücken die Innenverteidiger mit auf. Direkte Freistöße und Elfmeter: Schütze gegen Torwart.
-- **Fouls & Karten:** Ein geschlagener Verteidiger foult umso eher, je aggressiver und schlechter im Tackling er ist und je härter die Taktik; Karten hängen an Aggressivität und Disziplin (Ruhe, Konzentration) – **Erfahrung** hilft in hitzigen Phasen.
+- **Fouls & Karten:** Ein geschlagener Verteidiger foult umso eher, je aggressiver und schlechter im Tackling er ist und je härter die Taktik. Auch wer ein Dribbling eigentlich stoppt, trifft manchmal den Mann statt den Ball – ein **misslungenes Tackling** ist ebenfalls ein Foul, im Strafraum ein Elfmeter; Karten hängen an Aggressivität und Disziplin (Ruhe, Konzentration) – **Erfahrung** hilft in hitzigen Phasen.
 - **Erfahrung:** spiegelt die Laufbahn und sinkt nie. Sie wächst mit jedem Pflichtspiel (je Einsatzminuten; je wichtiger der Wettbewerb, desto mehr: Pokal und Gipfelpokal etwas, **Europapokal, Relegation, Transatlantik-Pokal/Klub-Weltturnier deutlich mehr**; Spieler bis 21 schneller, ab 32 etwas langsamer, je erfahrener, desto langsamer), mit **Länderspielen** (WM/EM-Spiele zählen mehr) und mit **Titeln** (Meisterschaft und Europapokalsieg am meisten, Stammspieler mehr als Ergänzungsspieler). **Vielfalt zählt:** Der erste Einsatz in einem neuen Wettbewerb (Pokal, Europapokal, Länderspiel, WM/EM, Relegation, Gipfelpokal, Transatlantik-Pokal) gibt einen einmaligen Schub, und wer schon in vielen verschiedenen Wettbewerben gespielt hat, nimmt aus jedem Spiel etwas mehr mit. Ein Stammspieler mit vielen Spielen kommt etwa mit 30–33 auf 90, Nationalspieler mit Europapokal und Turnieren schon mit 28–30, Reservisten fast nie. Im Profil (Reiter Allgemein) steht, woher die Erfahrung dieser Saison kommt, im Bewertungsprotokoll der Fortschritt seit der letzten Bewertung. Erfahrene Spieler schwanken weniger in der Tagesform (**Konstanz**) und spielen in wichtigen Spielen (Derby, Pokal, Europapokal, enge Schlussphase) etwas stärker – bis etwa 1,5 %, unerfahrene entsprechend schwächer.
 
 Ein Duell 60 gegen 85 gewinnt der Bessere in gut drei von vier Fällen – deutlich, aber mit Zufall. Die Mannschaftsstärke (Angriff gegen Abwehr), der **Heimvorteil** und deine **Ausrichtung** verschieben alle Duelle ein wenig.

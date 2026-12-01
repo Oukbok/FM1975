@@ -83,6 +83,7 @@ import { merchDaily } from './merchGame';
 import { cupDrawsDaily } from './cupDraw';
 import { monthlySponsoring } from './sponsorGame';
 import { monthlyPositions, ownPositionTraining } from './positionsGame';
+import { monthlyCharacter } from './mentorGame';
 import { applyScheduledTemplate } from './trainingSeason';
 import { aiDressingRoomsWeekly, dressingRoomDaily } from './dressingRoomGame';
 import { dressingRoomIncidents } from './dressingRoomEvents';
@@ -90,6 +91,7 @@ import { setDisplayYear } from '../ui/format';
 import { awardsDaily } from './seasonAwardsGame';
 import { goldenBallDaily } from './goldenBallGame';
 import { recordProfileWeek } from './profileWeeks';
+import { languagesWeekly } from './languages';
 import { recordMonthlyOv } from './ovHistory';
 import { standNamesMonthly } from './standNames';
 import { bindRegistration, registrationDaily } from './registrationGame';
@@ -331,6 +333,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
     monthlySponsoring(g, today);
     // Positionsvertrautheit: Abbau ungenutzter Positionen, KI-Positionstraining (game/positionsGame.ts).
     monthlyPositions(g, today);
+    monthlyCharacter(g, today); // Mentor + Jugendtrainer prägen junge Spieler (game/mentorGame.ts)
     aiStaffVacancies(g, today); // offene Stellen der KI-Stäbe besetzen (game/staffAi.ts)
     monthlyFinanceClose(g, today, curMonth); // game/dayFinance.ts
     // Monatsabschluss läuft still – keine Pause.
@@ -349,6 +352,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
     amateurLeaguesDaily(g, today); // höchste Amateurligen mit den KI-Amateuren (game/amateurLeagues.ts)
     weeklyDevelopment(g.players, g.clubs, yearOf(today), withReserve(devContextFor(g, today), today, g), g.managedClubId);
     recordProfileWeek(g, today); // Wochenverlauf fürs Spielerprofil (nur eigener Kader)
+    languagesWeekly(g, today); // gelernte Landessprache + Nachricht (game/languages.ts)
     // Jugendentwicklung aller Vereine (Talente wachsen; Scouting präzisiert sich).
     // Manager-Verein erhält Boni aus Mitarbeitern (Scouting) und Zukunfts-Bauten
     // (NLZ → Wachstum, Datenanalyse-Zentrum → Scouting) — Block p11.

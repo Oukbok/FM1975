@@ -204,8 +204,10 @@ const DEFS: EventDef[] = [
     type: 'mentor', from: 1975, to: 2100, weight: 2,
     candidates: (_c, s) => s.filter((p) => p.age >= 31 && (p.development.professionalism ?? 50) >= 65),
     spawn: (c, p) => {
+      // Zugewiesene Schützlinge zuerst (game/mentorGame.ts), sonst ein Junger auf seiner Position.
+      const mine = c.club.playerIds.map((id) => c.players[id]).filter((x) => x && x.mentorId === p.id);
       const squad = c.club.playerIds.map((id) => c.players[id]).filter((x) => x && x.age <= 21 && x.naturalPosition === p.naturalPosition);
-      const young = pick(squad.length ? squad : c.club.playerIds.map((id) => c.players[id]).filter((x) => x && x.age <= 21), c.rng);
+      const young = pick(mine.length ? mine : squad.length ? squad : c.club.playerIds.map((id) => c.players[id]).filter((x) => x && x.age <= 21), c.rng);
       return {
         type: 'mentor', playerId: p.id, from: 'Co-Trainer', category: 'training',
         subject: `${p.fullName} nimmt einen Jungen unter seine Fittiche`,

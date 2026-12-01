@@ -118,6 +118,11 @@ export const INFO_TEXTS = {
     text: CHARACTER_INFO.consistency,
     wiki: 'player-hidden-values',
   },
+  mentor: {
+    title: 'Mentor und Charakter-Entwicklung',
+    text: 'Junge Spieler bis 21 schauen sich vom Mentor seinen Charakter ab – im Guten wie im Schlechten: Ein Vorzeigeprofi macht sie professioneller, ein Lebemann eher nicht. Je jünger der Spieler, desto stärker die Prägung; ab 22 ist der Charakter gefestigt. Verwandte Position und ein Mentor mit dem Merkmal „Mentor“ verstärken die Wirkung. Ein guter Jugendtrainer hebt die Professionalität der Jugend langsam an, aber nur bis zu einem gewissen Maß. Sichtbar wird die Veränderung in der nächsten Bewertungsrunde.',
+    wiki: 'player-traits',
+  },
   trainingsfleiss: {
     title: 'Professionalität',
     text: CHARACTER_INFO.professionalism,

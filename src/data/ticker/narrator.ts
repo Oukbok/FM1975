@@ -15,6 +15,16 @@ import { DUELS_MORE, withMore } from './duelsMore';
 import { Speaker, type TextCtx } from './grammar';
 import { LEXICON } from './lexicon';
 import { SITUATIONS } from './situations';
+import { ROLE_TEXT } from './roles';
+import { CHANCES_MORE } from './chancesMore';
+import { SITUATIONS_MORE } from './situationsMore';
+import { ATTR_DUELS_MORE } from './attrDuelsMore';
+
+/** Alle Textbausteine des Textmodus, Zusatz-Varianten angehängt (je Szene mindestens zehn, `tests/ticker-variants-test.ts`). */
+export function tickerGrammar() {
+  const base = { ...LEXICON, ...CHANCES, ...SITUATIONS, ...AMBIENCE, ...withMore(DUELS, DUELS_MORE), ...ATTR_DUELS, ...ROLE_TEXT };
+  return withMore(withMore(withMore(base, CHANCES_MORE), SITUATIONS_MORE), ATTR_DUELS_MORE);
+}
 
 export type LineKind = 'normal' | 'chance' | 'goal' | 'card' | 'red' | 'phase' | 'you' | 'color' | 'save';
 
@@ -92,7 +102,7 @@ export class Narrator {
 
   constructor(private sim: MatchSim, public opts: NarratorOpts) {
     const seed = ((sim.seed ?? 0) ^ 0x5bd1e995) >>> 0;
-    this.sp = new Speaker({ ...LEXICON, ...CHANCES, ...SITUATIONS, ...AMBIENCE, ...withMore(DUELS, DUELS_MORE), ...ATTR_DUELS }, mulberry(seed));
+    this.sp = new Speaker(tickerGrammar(), mulberry(seed));
     this.r = mulberry((seed + 0x9e3779b9) >>> 0);
   }
 
@@ -217,6 +227,7 @@ export class Narrator {
           const fk = after?.kind === 'chance' && after.build === 'freistoss';
           const c = this.ctx(ev);
           if (pen) out.push(this.line(ev, this.sp.say('penalty_call', c), 'chance', { hold: 1.2 }));
+          else if (ev.detail === 'tackle') out.push(this.line(ev, this.sp.say('foul_tackle', c), 'normal'));
           else if (fk || ev.zone === 'att') out.push(this.line(ev, this.sp.say('foul_danger', c), 'normal'));
           else if (card || this.rnd() < 0.4) out.push(this.line(ev, this.sp.say('foul', c), 'normal'));
           break;
@@ -307,8 +318,23 @@ export class Narrator {
       return [this.line(ev, this.sp.say('stat_line', c), 'color')];
     }
     if (r < 0.22) return [this.line(ev, this.sp.say('color', c), 'color')];
+    if (r < 0.3) { const rl = this.roleLine(ev); if (rl) return [rl]; }
     if (r < 0.62) return [this.line(ev, this.sp.say(`flow_${ev.zone ?? 'mid'}`, c), 'normal')];
     return [];
+  }
+
+  /** Ruhige Phase: ein Spieler mit Spezialrolle zeigt seinen Stil (data/ticker/roles.ts). */
+  private roleLine(ev: SimEvent): Line | null {
+    const cands: { id: string; side: Side; role: string }[] = [];
+    for (const side of ['home', 'away'] as Side[]) {
+      for (const m of onPitch(this.sim.team(side))) if (m.role && ROLE_TEXT[`role_${m.role}`]) cands.push({ id: m.id, side, role: m.role });
+    }
+    if (!cands.length) return null;
+    const pick = this.pickOne(cands);
+    const opp = onPitch(this.sim.team(other(pick.side))).filter((m) => m.group !== 'GK');
+    const rev: SimEvent = { ...ev, side: pick.side, player: pick.id };
+    const c = this.ctx(rev, { p: this.name(pick.id), d: this.name(opp[Math.floor(this.rnd() * opp.length)]?.id) });
+    return this.line(rev, this.sp.say(`role_${pick.role}`, c), 'normal');
   }
 
   private chance(ev: SimEvent, next?: SimEvent): (Line | null)[] {

@@ -1,42 +1,54 @@
-// Reiter „Allgemein“ (Vorbild EA Fussball Manager): Spielerdaten, Kacheln Alter/Gewicht/Größe/
-// Fitness/Frische und Erfahrung/Moral/Form/Zufriedenheit/Status. Disziplin, Führung und die
-// Charakterwerte stehen im Reiter „Charakter“ (CharacterTab.tsx).
-import { NatFlag, NatLink } from '../competition/CountryFlag';
+// Reiter „Allgemein“ (Vorbild EA Fussball Manager, Umbau Wunsch Pascal 12/2026): oben links eine halb
+// breite Tabelle mit so vielen Zeilen, wie es Persönlichkeitswerte gibt (Gesprochene Sprachen mit
+// Sprachkurs, Karrierephase, Merkmale, Mentor, Disziplin, Länderspiele, Halle – freie Zeilen bleiben
+// leer), rechts daneben die Persönlichkeit (acht Werte mit 5-Stufen-Skala, früher Reiter „Charakter“),
+// darunter die Kacheln Alter/Größe/Gewicht/Erfahrung/(frei) und Status/Fitness/Frische/Moral/Form.
+// Erklärungen erscheinen nach 1 s Stillstand über einer Zeile (ui/RestTip.tsx), Texte in data/profileTips.ts.
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import type { Player } from '../../types';
 import { useClubProfile } from '../club/ClubLink';
-import { hallRecOf, hallRuf, hallSpecialistAt, isHallSpecialist } from '../../game/indoorRecords';
-import { languageOf } from '../../engine/dressingRoom';
-import { careerPhase, PHASE_LABEL, personaOf } from '../../engine/persona';
-import { homeRegionOf } from '../../game/playerWishesGame';
-import { condColor, vColor } from '../../ui/format';
-import { InfoTip } from '../../ui/InfoTip';
-import type { InfoKey } from '../../data/infoTexts';
+import { hallRecOf, hallRuf, isHallSpecialist } from '../../game/indoorRecords';
+import { careerPhase, PHASE_LABEL } from '../../engine/persona';
+import { vColor, fmtPrice } from '../../ui/format';
+import { RestTip, type RestTipContent } from '../../ui/RestTip';
+import { PERSONALITY_TIP, PROFILE_TIP } from '../../data/profileTips';
 import Icon from '../Icon';
 import {
   FitnessIcon, FormIcon, FreshnessIcon, MoraleIcon, fitness100, form100, freshness100, playerMorale100,
   statusLevel, statusWord, type StatusKind,
 } from '../status';
-import { AVAIL_DE, POS_DE, Section, utcDate } from './shared';
-import { nationName } from './profileData';
-import { attrSpan } from '../../game/knowledge';
+import { AVAIL_DE, Section, utcDate } from './shared';
+import { disciplineText } from './profileData';
+import { attrSpan, type Span } from '../../game/knowledge';
 import { EstValue } from '../EstValue';
-import { experienceComps, seasonExperience } from '../../engine/experience';
+import { characterViewOf, type CharacterEntry, type CharacterLevel, type CharacterView } from '../../game/characterView';
+import { knowWord } from '../../game/playerPool';
+import { LEVEL_WORDS, levelOf } from '../../data/characterWords';
+import { CharacterScale } from './CharacterScale';
+import { traitsOf } from '../../engine/playerTraits';
+import TraitChips from './TraitChips';
+import { MENTOR_MAX_AGE, MENTOR_MIN_YOUNG } from '../../engine/characterGrowth';
+import { openMentorPicker } from './MentorModal';
+import { bookLanguageCourse, canBookCourse, languageStatus, LANG_COURSE_COST } from '../../game/languages';
 
-function Tile({ label, info, big, icon, sub, color }: { label: string; info?: InfoKey; big: ReactNode; icon?: ReactNode; sub?: ReactNode; color?: string }) {
+/** Zeilen der linken Tabelle = Anzahl der Persönlichkeitswerte (Wunsch Pascal). */
+const ROWS = 8;
+
+function Tile({ label, tip, big, icon, sub, color }: { label: string; tip?: RestTipContent; big: ReactNode; icon?: ReactNode; sub?: ReactNode; color?: string }) {
   return (
-    <div className="pp2-tile">
-      <div className="pp2-tile-lbl">{label}{info && <InfoTip k={info} />}</div>
+    <RestTip className="pp2-tile" tip={tip}>
+      <div className="pp2-tile-lbl">{label}</div>
       <div className="pp2-tile-mid">{icon}<b className="pp2-tile-big" style={color ? { color } : undefined}>{big}</b></div>
       <div className="pp2-tile-sub">{sub}</div>
-    </div>
+    </RestTip>
   );
 }
 
 function StatusTile({ kind, v }: { kind: Exclude<StatusKind, 'kraft'>; v: number }) {
   const Ico = kind === 'frische' ? FreshnessIcon : kind === 'form' ? FormIcon : kind === 'fitness' ? FitnessIcon : MoraleIcon;
   const label = kind === 'frische' ? 'Frische' : kind === 'form' ? 'Form' : kind === 'fitness' ? 'Fitness' : 'Moral';
-  return <Tile label={label} info={kind} icon={<Ico value={v} size={26} />} big={v} sub={statusWord(kind, statusLevel(kind, v))} />;
+  return <Tile label={label} tip={PROFILE_TIP[kind]} icon={<Ico value={v} size={26} />} big={v} sub={statusWord(kind, statusLevel(kind, v))} />;
 }
 
 function availability(p: Player): { big: string; sub: string; bad: boolean } {
@@ -46,58 +58,112 @@ function availability(p: Player): { big: string; sub: string; bad: boolean } {
   return { big: '', sub: AVAIL_DE[p.availability], bad: false };
 }
 
+function sourceNote(v: CharacterView): string {
+  if (v.source === 'Trainerteam') return 'Trainerteam · genau';
+  const k = knowWord(v.knowledge);
+  if (v.accuracy === 'genau') return `Scouts · genau (${k})`;
+  if (v.accuracy === 'grob') return `Scouts · grobe Einschätzung (${k})`;
+  return `Scouts · ${k}`;
+}
+
+/** Führung, Lauffreudigkeit, Aggressivität (Attribute, Spanne aus game/knowledge.ts) als Stufen-Eintrag. */
+function attrEntry(label: string, s: Span, unknown: boolean): Pick<CharacterEntry, 'label' | 'level' | 'levelHi' | 'word'> {
+  if (unknown) return { label, level: null, word: 'unbekannt' };
+  const lo = levelOf(s.lo) as CharacterLevel, hi = levelOf(s.hi) as CharacterLevel;
+  if (lo === hi) return { label, level: lo, word: LEVEL_WORDS[lo - 1] };
+  return { label, level: lo, levelHi: hi, word: `${LEVEL_WORDS[lo - 1]} bis ${LEVEL_WORDS[hi - 1]}` };
+}
+
+/** Fortschritt in der Landessprache in Worten (ohne Prozent). */
+const learnWord = (x: number) => (x < 0.35 ? 'erste Brocken' : x < 0.7 ? 'Grundkenntnisse' : 'fast fließend');
+
 export default function GeneralTab({ p }: { p: Player }) {
-  const g = useClubProfile()?.game;
+  const api = useClubProfile();
+  const g = api?.game;
+  const [, bump] = useState(0);
   // Hallenruf (game/indoorRecords.ts): nur wer in der Halle getroffen oder gewonnen hat.
   const hr = g ? hallRecOf(g, p.id) : undefined;
-  const hall = g && hr && (hr.g > 0 || hr.w > 0) ? { r: hr, ruf: hallRuf(hr), at: hallSpecialistAt(g) } : null;
-  const pe = personaOf(p);
-  const home = g ? homeRegionOf(g, p) : '';
-  const homeClub = pe.homeClubId && g ? (g.clubs[pe.homeClubId]?.name ?? g.simClubs?.[pe.homeClubId]?.name) : undefined;
+  const hall = g && hr && (hr.g > 0 || hr.w > 0) ? { r: hr, ruf: hallRuf(hr) } : null;
   const expS = attrSpan(p, 'experience'); // fremde Spieler: Spanne (game/knowledge.ts)
   const exp = expS.mid;
-  // Erfahrung dieser Saison je Quelle und Wettbewerbe der Laufbahn (engine/experience.ts) –
-  // nur, wenn die Erfahrung genau bekannt ist (Wissenssystem).
-  const xpKnown = expS.lo === expS.hi;
-  const xpSeason = seasonExperience(p);
-  const xpSum = xpSeason.reduce((s, [, v]) => s + v, 0);
-  const xpComps = experienceComps(p);
-  const dec = (v: number) => v.toFixed(1).replace('.', ',');
-  const sat = Math.round(p.contract.satisfaction ?? 60);
   const av = availability(p);
+  // Persönlichkeit: fünf Charakterwerte + Führung, Lauffreudigkeit, Aggressivität.
+  const v = characterViewOf(g, p);
+  const unknown = v.accuracy === 'unbekannt';
+  const pers: { key: keyof typeof PERSONALITY_TIP; e: Pick<CharacterEntry, 'label' | 'level' | 'levelHi' | 'word'> }[] = [
+    ...v.entries.map((e) => ({ key: e.key, e })),
+    { key: 'leadership' as const, e: attrEntry('Führungsqualitäten', attrSpan(p, 'leadership'), unknown) },
+    { key: 'workRate' as const, e: attrEntry('Lauffreudigkeit', attrSpan(p, 'workRate'), unknown) },
+    { key: 'aggression' as const, e: attrEntry('Aggressivität', attrSpan(p, 'aggression'), unknown) },
+  ];
+  const own = !!g && p.clubId === g.managedClubId;
+  const mentor = p.mentorId ? g?.players[p.mentorId] : undefined;
+  const lang = languageStatus(g, p);
+  const book = () => { if (g && bookLanguageCourse(g, p)) { bump((n) => n + 1); api?.onChange?.(); } };
+
+  const rows: ReactNode[] = [
+    <Row key="lang" label="Gesprochene Sprachen" tip={lang.learning
+      ? { title: PROFILE_TIP.sprachen.title, text: `${lang.learning}: ${learnWord(lang.progress)}${lang.course ? `, im Sprachkurs seit ${utcDate(lang.course)}` : ''}. ${PROFILE_TIP.sprachen.text}` }
+      : PROFILE_TIP.sprachen}>
+      <span className="pp2-ellip">{[lang.mother, ...lang.learned].join(', ')}
+        {lang.learning && <span className="dim">&nbsp;· lernt {lang.learning}{lang.course ? ' im Kurs' : ''}</span>}</span>
+      {own && canBookCourse(g, p) && (
+        <button type="button" className="b3 b3-s pp2-rowbtn" onClick={book} title={`Kostet einmalig ${fmtPrice(LANG_COURSE_COST)}`}>Sprachkurs</button>
+      )}
+    </Row>,
+    <Row key="phase" label="Karrierephase" tip={PROFILE_TIP.karrierephase}>{PHASE_LABEL[careerPhase(p)]}</Row>,
+    // Merkmale (engine/playerTraits.ts): fremde Spieler erst, wenn das Scouting ihn etwas kennt; Erklärung je Merkmal nach 1 s.
+    <Row key="traits" label="Merkmale">{unknown ? <span className="dim">unbekannt</span> : <TraitChips list={traitsOf(p)} />}</Row>,
+  ];
+  if (own && p.age <= MENTOR_MAX_AGE && p.age >= MENTOR_MIN_YOUNG) rows.push(
+    <Row key="mentor" label="Mentor" tip={PROFILE_TIP.mentor}>
+      <span className="pp2-ellip">{mentor ? mentor.fullName : <span className="dim">keiner</span>}</span>
+      <button type="button" className="b3 b3-s pp2-rowbtn" onClick={() => openMentorPicker(p.id)}>{mentor ? 'Ändern' : 'Zuweisen'}</button>
+    </Row>,
+  );
+  rows.push(<Row key="disc" label="Disziplin" tip={PROFILE_TIP.disziplin}>{disciplineText(p)}</Row>);
+  if (p.intl?.caps) rows.push(<Row key="intl" label="Länderspiele" tip={PROFILE_TIP.laenderspiele}>{p.intl.caps} · {p.intl.goals} Tore{p.intl.tourn?.length ? <span className="dim"> · {p.intl.tourn.map((x) => `${x.t} (${x.res})`).join(', ')}</span> : null}</Row>);
+  if (hall) rows.push(<Row key="hall" label="Halle" tip={PROFILE_TIP.halle}>{isHallSpecialist(g!, p.id) ? <b>Hallenspezialist · </b> : null}{hall.r.g} Tore in {hall.r.t} Turnieren<span className="dim">&nbsp;· Hallenruf {hall.ruf}</span></Row>);
+  while (rows.length < ROWS) rows.push(<div key={`leer${rows.length}`} className="pp-line pp2-row pp2-row-empty"><span className="pp-line-lbl">&nbsp;</span><span /></div>);
+
   return (
     <div className="pp2-general">
-      <Section title="Spielerdaten">
-        <div className="pp-list">
-          <Row label="Name">{p.fullName}</Row>
-          <Row label="Nationalität"><NatLink nat={p.nationality} name={nationName(p.nationality)} /></Row>
-          {p.intl?.caps ? <Row label="Länderspiele">{p.intl.caps} · {p.intl.goals} Tore{p.intl.tourn?.length ? <span className="dim"> · {p.intl.tourn.map((x) => `${x.t} (${x.res})`).join(', ')}</span> : null}</Row> : null}
-          {hall ? <Row label="Halle">{isHallSpecialist(g!, p.id) ? <b>Hallenspezialist · </b> : null}{hall.r.g} Tore in {hall.r.t} Turnieren{hall.r.w ? ` · ${hall.r.w} Turniersieg${hall.r.w === 1 ? '' : 'e'}` : ''}<span className="dim"> · Hallenruf {hall.ruf}</span></Row> : null}
-          <Row label="Sprache">{languageOf(p)}</Row>
-          <Row label="Heimat">{home || '—'}{homeClub && <span className="dim"> · Jugend bei {homeClub}</span>}</Row>
-          <Row label="Position">{POS_DE[p.naturalPosition] ?? p.naturalPosition}{p.secondaryPositions.length > 0 && <span className="dim"> · auch {p.secondaryPositions.join(', ')}</span>}</Row>
-          <Row label="Karrierephase">{PHASE_LABEL[careerPhase(p)]}</Row>
-          {xpKnown && <Row label="Erfahrung">{xpSum >= 0.05 ? <>+{dec(xpSum)} in dieser Saison<span className="dim"> · {xpSeason.slice(0, 2).map(([k, v]) => `${k} ${dec(v)}`).join(', ')}</span></> : `nächster Punkt zu ${Math.round(((p.development as { expProg?: number }).expProg ?? 0) * 100)} % erreicht`}{xpComps.length > 1 ? <span className="dim"> · {xpComps.length} Wettbewerbe</span> : null}</Row>}
-        </div>
-      </Section>
+      <div className="pp2-gen-top">
+        <Section title="Spielerdaten">
+          <div className="pp-list pp2-gen-list">{rows.slice(0, Math.max(ROWS, rows.length))}</div>
+        </Section>
+        <Section title="Persönlichkeit" right={sourceNote(v)}>
+          <div className="chs-list">
+            {pers.map(({ key, e }) => (
+              <RestTip key={key} className="chs-row" tip={{ title: e.label, text: PERSONALITY_TIP[key] }}>
+                <span className="chs-lbl">{e.label}</span>
+                <CharacterScale e={e} />
+                <span className={`chs-word${e.level == null ? ' none' : ''}`}>{e.word}</span>
+              </RestTip>
+            ))}
+          </div>
+        </Section>
+      </div>
 
       <div className="pp2-tiles">
+        {/* Reihenfolge Wunsch Pascal 12/2026: oben Körper und Laufbahn (fünftes Feld noch offen), unten Zustand.
+            Zufriedenheit mit dem Vertrag steht im Reiter Vertrag. */}
         <Tile label="Alter" big={p.age} sub={utcDate(p.dateOfBirth)} />
-        <Tile label="Gewicht" big={p.weight} sub="kg" />
         <Tile label="Größe" big={p.height} sub="cm" />
-        <StatusTile kind="fitness" v={fitness100(p)} />
-        <StatusTile kind="frische" v={freshness100(p)} />
-        <Tile label="Erfahrung" info="erfahrung" big={<EstValue s={expS} color={false} />} color={vColor(exp)} sub={<span className="pp2-mini"><span style={{ width: `${exp}%` }} /></span>} />
-        <StatusTile kind="moral" v={playerMorale100(p)} />
-        <StatusTile kind="form" v={form100(p)} />
-        <Tile label="Zufriedenheit" info="zufriedenheit" big={sat} color={condColor(sat)} sub="mit dem Vertrag" />
+        <Tile label="Gewicht" big={p.weight} sub="kg" />
+        <Tile label="Erfahrung" tip={PROFILE_TIP.erfahrung} big={<EstValue s={expS} color={false} />} color={vColor(exp)} sub={<span className="pp2-mini"><span style={{ width: `${exp}%` }} /></span>} />
+        <div className="pp2-tile pp2-tile-empty" aria-hidden="true" />
         <Tile label="Status" icon={<span className={`pp2-avail${av.bad ? ' bad' : ''}`}><Icon name="medCross" size={26} /></span>}
           big={av.big} sub={av.sub} color={av.bad ? 'var(--neg)' : undefined} />
+        <StatusTile kind="fitness" v={fitness100(p)} />
+        <StatusTile kind="frische" v={freshness100(p)} />
+        <StatusTile kind="moral" v={playerMorale100(p)} />
+        <StatusTile kind="form" v={form100(p)} />
       </div>
     </div>
   );
 }
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return <div className="pp-line pp2-row"><span className="pp-line-lbl">{label}</span><span>{children}</span></div>;
+function Row({ label, tip, children }: { label: string; tip?: RestTipContent; children: ReactNode }) {
+  return <RestTip className="pp-line pp2-row" tip={tip}><span className="pp-line-lbl">{label}</span><span>{children}</span></RestTip>;
 }
