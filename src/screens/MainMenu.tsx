@@ -66,13 +66,13 @@ export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
           <span className="t">Ein Verein. Fünf Jahrzehnte.</span>
         </div>
         <nav className="st-menu" aria-label="Hauptmenü">
-          <button className="st-btn primary" onClick={() => setView('new')}>Neues Spiel</button>
-          <button className="st-btn" onClick={() => { refreshSaves(); setView('load'); }}>
+          <button className="st-btn primary" data-tone="new" onClick={() => setView('new')}>Neues Spiel</button>
+          <button className="st-btn" data-tone="load" onClick={() => { refreshSaves(); setView('load'); }}>
             Spiel laden{saves.filter((x) => !x.slot.startsWith('vorlage-')).length > 0 && <span className="cnt">{saves.filter((x) => !x.slot.startsWith('vorlage-')).length}</span>}
           </button>
-          <button className="st-btn" onClick={() => setView('settings')}>Einstellungen</button>
-          <button className="st-btn" onClick={() => setView('datasets')}>Datensätze &amp; Editor</button>
-          <button className="st-btn" onClick={quit}>Beenden</button>
+          <button className="st-btn" data-tone="settings" onClick={() => setView('settings')}>Einstellungen</button>
+          <button className="st-btn" data-tone="data" onClick={() => setView('datasets')}>Datensätze &amp; Editor</button>
+          <button className="st-btn" data-tone="quit" onClick={quit}>Beenden</button>
         </nav>
         {!storageAvailable() && <div className="st-note">Speichern/Laden ist in dieser Umgebung nicht verfügbar (localStorage gesperrt).</div>}
         <div className="st-version">
