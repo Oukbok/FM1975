@@ -233,9 +233,9 @@ function passed(T: TeamState, m: MPlayer, ok: boolean): void {
 }
 
 /** Foul in aussichtsreicher Lage: Karte, dann Elfmeter oder Freistoß. */
-function attackFoul(sim: MatchSim, T: TeamState, O: TeamState, fouler: MPlayer, victim: MPlayer | undefined, sev: number, inBoxP: number, notbremse = false): void {
+function attackFoul(sim: MatchSim, T: TeamState, O: TeamState, fouler: MPlayer, victim: MPlayer | undefined, sev: number, inBoxP: number, notbremse = false, detail?: 'tackle'): void {
   O.stats.fouls++;
-  sim.emit('foul', { side: O.side, player: fouler.id, other: victim?.id, zone: 'att' });
+  sim.emit('foul', { side: O.side, player: fouler.id, other: victim?.id, zone: 'att', detail });
   // Elfmeter je Spiel: Bundesliga 1963–2021 im Schnitt ~0,28, 2018/19 0,30, 2019/20 0,24
   const pen = sim.rng() < inBoxP * (sim.year < 1995 ? 1.6 : sim.year < 2010 ? 1.4 : 1.2);
   card(sim, O, fouler, sev, notbremseCard(sim, notbremse, pen));
@@ -422,10 +422,13 @@ function dribbling(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO:
   const won = rng() < p;
   countDuel(won ? dr : def, won ? def : dr, won ? T.stats : O.stats, won ? O.stats : T.stats);
   if (!won && forcesShot(sim, dr)) return void shot(sim, T, O, { build: 'dribbling', type: 'normal', shooter: dr, q: 0.6, other: def.id });
+  // Misslungenes Tackling (Spielerwerte 2.0, 12/2026): der Verteidiger kommt an den Mann statt an den Ball – Foul,
+  // obwohl er das Duell nicht verloren hat. Dafür foult der geschlagene Verteidiger seltener (0,2 → 0,13), Fouls je Spiel bleiben gleich.
+  if (!won && rng() < foulP(def, O, 0.07, dr)) return attackFoul(sim, T, O, def, dr, 1.4, wide ? 0.07 : 0.12, false, 'tackle');
   if (!won) { def.tackles++; def.impact += 0.04; return fail(sim, T, O, 'tackle', dr, def, told(sim) ? whyDribble(dr, def, false) : undefined); }
   const why = told(sim) ? whyDribble(dr, def, true) : undefined;
   dr.dribblesOk = (dr.dribblesOk ?? 0) + 1; T.stats.dribblesOk = (T.stats.dribblesOk ?? 0) + 1;
-  if (rng() < foulP(def, O, 0.2, dr)) return attackFoul(sim, T, O, def, dr, 1.5, wide ? 0.09 : 0.15);
+  if (rng() < foulP(def, O, 0.13, dr)) return attackFoul(sim, T, O, def, dr, 1.5, wide ? 0.09 : 0.15);
   const r = rng();
   const di = dr.ins; // „Schüsse“: bricht seltener ab bzw. spielt öfter weiter; „Fernschüsse“: zieht öfter aus der Distanz ab
   if (r > (di ? 1 - 0.2 * layF(dr) : 0.8)) return fail(sim, T, O, 'recycle', dr, undefined);
