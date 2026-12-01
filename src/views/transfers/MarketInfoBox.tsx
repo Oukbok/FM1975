@@ -47,8 +47,8 @@ function Head({ g, b }: { g: Game; b: Box }) {
       <div className="mib-portrait">
         <div className="mib-crest">
           {club ? <ClubCrest club={club} size={116} /> : (
-            <svg viewBox="0 0 20 23" width={116} height={134} aria-hidden="true" className="mib-crest-none">
-              <path d="M10 1L19 4v7c0 6-4 9.5-9 11C5 20.5 1 17 1 11V4z" />
+            <svg viewBox="2 1 20 22" width={116} height={134} aria-hidden="true" className="mib-crest-none">
+              <path d="M3 2H21V10C21 16 17 20 12 22C7 20 3 16 3 10Z" />
             </svg>
           )}
         </div>

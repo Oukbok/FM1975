@@ -28,6 +28,11 @@
 .hm-silber .hm-icon circle { fill: var(--hon-silber-1); }
 .hm-gold .hm-icon circle { fill: var(--hon-gold-1); }
 .hm-off .hm-icon circle { fill: var(--hon-off-2); }
+/* Neue Symbole (12/2026): einfarbig über currentColor */
+.hm-bronze .hm-icon2 { color: var(--hon-bronze-1); }
+.hm-silber .hm-icon2 { color: var(--hon-silber-1); }
+.hm-gold .hm-icon2 { color: var(--hon-gold-1); }
+.hm-off .hm-icon2 { color: var(--hon-off-2); }
 
 .hb { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; cursor: help; outline: none; border-radius: 10px; }
 .hb:focus-visible { box-shadow: var(--focus-ring, 0 0 0 2px var(--text-3)); }

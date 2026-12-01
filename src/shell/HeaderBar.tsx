@@ -139,12 +139,7 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
         ) : mustRead ? (
           <button className="hd-continue mail" onClick={onReadMail} title="Bitte überprüfe deine Nachrichten – eine Entscheidung ist offen.">
             <span className="hd-continue-ico" aria-hidden="true">
-              <svg viewBox="0 0 48 48" width="44" height="44">
-                <rect x="5" y="11" width="38" height="27" rx="3" fill="#fff" fillOpacity="0.95" />
-                <path d="M6 13 L24 27 L42 13" fill="none" stroke="var(--neg)" strokeWidth="3" strokeLinejoin="round" />
-                <circle cx="39" cy="12" r="6.5" fill="#fff" />
-                <circle cx="39" cy="12" r="4.5" fill="var(--neg)" />
-              </svg>
+              <Icon name="mail" size={44} />
             </span>
             <span className="hd-continue-txt"><span className="hd-continue-lbl long">Nachrichten</span></span>
           </button>

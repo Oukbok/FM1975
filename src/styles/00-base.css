@@ -67,6 +67,7 @@
   /* Farben nach Bedeutung (neuer Symbolsatz 12/2026); --icon-club = Vereinsfarbe, auf dunklem Grund aufgehellt */
   --icon-club: var(--club-accent-dark, #e0646f);
   --icon-green: #2f9e5e; --icon-blue: #3f7fc4; --icon-red: #d23a3f; --icon-grey: #8d97a4;
+  --icon-yellow: #e8b730; --icon-gold: #d9a21b; --icon-brown: #9c6b3f;
 
   /* --- Qualitätsskala (monochrom) für Attribute/Stärke: hell = gut, dunkel = schwach.
      Keine Ampelfarben für Werte – Farbe ist Hervorhebungen und echten Signalen vorbehalten. --- */

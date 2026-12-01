@@ -165,7 +165,10 @@
 .hd-continue-lbl { white-space: nowrap; }
 .hd-continue-lbl.long, .hd-continue.pm-next .hd-continue-lbl { font-size: 18px; letter-spacing: 0.3px; }
 /* Wichtige Nachricht offen: roter Brief, Knopf führt zum Newscenter. */
-.hd-continue.mail { background: var(--neg); color: #fff; animation: hd-mail-pulse 2.4s ease-in-out infinite; }
+.hd-continue.mail { background: var(--neg); color: #fff; animation: hd-mail-pulse 2.4s ease-in-out infinite;
+  /* Symbol „Nachricht offen“ auf rotem Grund: Umschlag in Schriftfarbe, Punkt gelb statt rot */
+  --icon-base: currentColor; --icon-red: var(--card-yellow); }
 .hd-continue.mail:hover { background: color-mix(in srgb, var(--neg) 85%, #fff); }
 @keyframes hd-mail-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--neg) 55%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
+.hd-continue.mail .hd-continue-ico svg.game-icon { width: 44px; height: 44px; }
 @media (prefers-reduced-motion: reduce) { .hd-continue.mail { animation: none; } }

@@ -8,7 +8,8 @@
 // Die eigentlichen SVG-Formen leben zentral in ./iconPaths.ts (Single Source),
 // damit sie identisch auch als images/icons/*.svg vorliegen.
 // =============================================================================
-import { ICON_MARKUP, IconName } from './iconPaths';
+import { useId } from 'react';
+import { ICON_MARKUP, IconName, uniqueSvgIds } from './iconPaths';
 
 export type { IconName };
 
@@ -25,8 +26,10 @@ export default function Icon({
   /** Optionaler Barrierefreiheits-Text. */
   title?: string;
 }) {
-  const inner = ICON_MARKUP[name as string];
-  if (!inner) return null;
+  const uid = useId().replace(/:/g, '');
+  const raw = ICON_MARKUP[name as string];
+  if (!raw) return null;
+  const inner = uniqueSvgIds(raw, `i${uid}-`);
   const dim = typeof size === 'number' ? `${size}px` : size;
   return (
     <svg

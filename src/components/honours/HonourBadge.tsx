@@ -3,41 +3,60 @@
 // Ring in Bronze/Silber/Gold, innen dunkelblaue Scheibe mit Symbol; nicht aktiv =
 // ausgegraut. Hover/Fokus/Tippen zeigt immer alle drei Stufen mit Voraussetzung
 // und Wirkung (useFloatTip aus components/status/StatusTip.tsx).
-// Symbole selbst gezeichnet (24er-Raster, nur Linien), keine Bilder nötig.
+// Symbole aus dem neuen Satz (12/2026), 24er-Raster, einfarbig.
 // =============================================================================
-import type { ReactNode } from 'react';
+import { useId } from 'react';
+import { uniqueSvgIds } from '../iconPaths';
 import { HONOUR_BY_ID, TIER_NAME, type HonourId } from '../../data/clubHonours';
 import type { ActiveHonour } from '../../game/clubHonours';
 import { useFloatTip } from '../status/StatusTip';
 
-const ICONS: Record<HonourId, ReactNode> = {
-  talentschmiede: <><path d="M12 21v-8" /><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6z" /><path d="M12 15c0-3-2.5-5-6-5 0 3 2.5 5 6 5z" /><path d="M7 21h10" /></>,
-  sprungbrett: <><path d="M3 18h9l3-3" /><path d="M5 18v3M10 18v3" /><path d="M16 11l3-6 2 1" /><circle cx="17.5" cy="3.5" r="1.2" /><path d="M14 13l2-2" /></>,
-  jugendhoheit: <><path d="M4 17l1.5-9 4 4L12 6l2.5 6 4-4L20 17z" /><path d="M4 20h16" /></>,
-  spitzenklub: <><path d="M3 20h18" /><path d="M9 20v-9h6v9" /><path d="M4 20v-5h5M15 15h5v5" /><path d="M12 4l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 6.1l2-.3z" /></>,
-  europa: <>{Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return <circle key={i} cx={12 + 7.5 * Math.cos(a)} cy={12 + 7.5 * Math.sin(a)} r="1.3" />; })}<circle cx="12" cy="12" r="2.6" /></>,
-  pokalschreck: <><path d="M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 3M17 6h2.5a2.5 2.5 0 0 1-2.5 3" /><path d="M12 13v4M8.5 20h7" /><path d="M13 5.5l-2 3h2l-1.5 2.5" /></>,
-  festung: <><path d="M4 21V9h3v2h2V9h6v2h2V9h3v12z" /><path d="M10 21v-4a2 2 0 0 1 4 0v4" /><path d="M4 9V5h3v4M17 9V5h3v4" /></>,
-  spektakel: <><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8" /><circle cx="12" cy="12" r="2.2" /></>,
-  bollwerk: <><path d="M12 3l7 3v5c0 5-3.2 8.5-7 10-3.8-1.5-7-5-7-10V6z" /><path d="M12 7v10M8 11h8" /></>,
-  fairplay: <><path d="M3 12l4-4 3 2 3-2 5 4" /><path d="M7 8l-2 6 4 3 2-1 2 1 2-1 2 1 3-4" /><path d="M11 16l-1-2M13.5 16.5l-1-2.5M16 15.5l-1-2" /></>,
-  truppe: <><circle cx="8" cy="8" r="2.4" /><circle cx="16" cy="8" r="2.4" /><circle cx="12" cy="6" r="2.4" /><path d="M3.5 19c.5-3.5 2.4-5.5 4.5-5.5s4 2 4 2 1.9-2 4-2 4 2 4.5 5.5" /></>,
-  treue: <><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /><path d="M9 10.5l2 2 4-4" /></>,
-  kasse: <><ellipse cx="12" cy="6" rx="7" ry="2.5" /><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6" /><path d="M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4" /><path d="M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4" /></>,
-  huette: <><path d="M3 9c3-2 6-3 9-3s6 1 9 3" /><path d="M3 9v8c3 2 6 3 9 3s6-1 9-3V9" /><path d="M6 12h2M10 12.5h2M14 12.5h2M18 12h0M7 15.5h2M11 16h2M15 15.5h2" /></>,
-  transfer: <><path d="M4 8h13l-3-3" /><path d="M20 16H7l3 3" /><circle cx="19" cy="8" r="1.4" /><circle cx="5" cy="16" r="1.4" /></>,
-  ruhe: <><path d="M12 3v15" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M9 6h6" /><circle cx="12" cy="4" r="1.3" /><path d="M5 11l-2-2M19 11l2-2" /></>,
+/** Symbole aus dem neuen Satz (12/2026, ChatGPT-Vorlagen), einfarbig über currentColor (Farbe je Stufe in 28-honours.css). */
+const ICONS: Record<HonourId, string> = {
+  talentschmiede:
+    '<path d="M11 13Q2 13 2 4Q11 4 11 13ZM13 10Q13 1.5 22 1.5Q22 10 13 10Z" fill="currentColor"/><path d="M12 9V21M7 21H17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  sprungbrett:
+    '<path d="M1.5 14H15V17H7V22H4V17H1.5Z" fill="currentColor"/><path d="M9 10L20.5 3M14 3H20.5V9.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  jugendhoheit:
+    '<path d="M3 2L8 5L12 1.5L16 5L21 2L19 9H5Z" fill="currentColor"/><path d="M18.5 16A6.5 6.5 0 1 1 5.5 16A6.5 6.5 0 1 1 18.5 16ZM12.000 13.000L14.853 15.073L13.763 18.427L10.237 18.427L9.147 15.073Z" fill="currentColor" fill-rule="evenodd"/>',
+  spitzenklub:
+    '<path d="M1.5 15H7V22H1.5ZM8.5 11H15.5V22H8.5ZM17 17H22.5V22H17Z" fill="currentColor"/><path d="M12.15,1.116 L13.202,3.323 Q13.352,3.639 13.699,3.685 L16.123,4.002 Q16.47,4.048 16.216,4.289 L14.441,5.97 Q14.187,6.211 14.251,6.555 L14.699,8.958 Q14.763,9.302 14.455,9.135 L12.308,7.967 Q12,7.8 11.692,7.967 L9.545,9.135 Q9.237,9.302 9.301,8.958 L9.749,6.555 Q9.813,6.211 9.559,5.97 L7.784,4.289 Q7.53,4.048 7.877,4.002 L10.301,3.685 Q10.648,3.639 10.798,3.323 L11.85,1.116 Q12,0.8 12.15,1.116 Z" fill="currentColor"/>',
+  europa:
+    '<path d="M22.25 12A1.75 1.75 0 1 1 18.75 12A1.75 1.75 0 1 1 22.25 12ZM19.760407640085653 18.010407640085653A1.75 1.75 0 1 1 16.260407640085653 18.010407640085653A1.75 1.75 0 1 1 19.760407640085653 18.010407640085653ZM13.75 20.5A1.75 1.75 0 1 1 10.25 20.5A1.75 1.75 0 1 1 13.75 20.5ZM7.739592359914346 18.010407640085653A1.75 1.75 0 1 1 4.239592359914346 18.010407640085653A1.75 1.75 0 1 1 7.739592359914346 18.010407640085653ZM5.25 12.000000000000002A1.75 1.75 0 1 1 1.75 12.000000000000002A1.75 1.75 0 1 1 5.25 12.000000000000002ZM7.739592359914345 5.989592359914346A1.75 1.75 0 1 1 4.239592359914345 5.989592359914346A1.75 1.75 0 1 1 7.739592359914345 5.989592359914346ZM13.749999999999998 3.5A1.75 1.75 0 1 1 10.249999999999998 3.5A1.75 1.75 0 1 1 13.749999999999998 3.5ZM19.760407640085653 5.989592359914345A1.75 1.75 0 1 1 16.260407640085653 5.989592359914345A1.75 1.75 0 1 1 19.760407640085653 5.989592359914345Z" fill="currentColor"/><circle cx="12" cy="12" r="4" fill="currentColor"/>',
+  pokalschreck:
+    '<path d="M2 4H18V8Q18 12 14 12H6Q2 12 2 8ZM4.5 6.5V8Q4.5 9.5 6 9.5H14Q15.5 9.5 15.5 8V6.5Z" fill="currentColor" fill-rule="evenodd"/><path d="M5 2H15V9Q15 13 11.5 14.5V19H14V22H5V19H8.5V14.5Q5 13 5 9Z" fill="currentColor"/><path d="M19 8H23L20.5 13H23L15 22L17.5 15H14.5Z" fill="currentColor"/>',
+  festung:
+    '<path d="M3 2H7V6H10V2H14V6H17V2H21V10H19.5V22H4.5V10H3ZM9 22H15V16Q15 13 12 13Q9 13 9 16Z" fill="currentColor" fill-rule="evenodd"/>',
+  spektakel:
+    '<path d="M12.161,6.366 L13.485,9.369 Q13.646,9.735 14.044,9.775 L17.308,10.106 Q17.706,10.146 17.408,10.413 L14.961,12.598 Q14.663,12.865 14.748,13.256 L15.442,16.463 Q15.527,16.854 15.181,16.653 L12.346,15.001 Q12,14.8 11.654,15.001 L8.819,16.653 Q8.473,16.854 8.558,16.463 L9.252,13.256 Q9.337,12.865 9.039,12.598 L6.592,10.413 Q6.294,10.146 6.692,10.106 L9.956,9.775 Q10.354,9.735 10.515,9.369 L11.839,6.366 Q12,6 12.161,6.366 Z" fill="currentColor"/><path d="M12 2V4M12 20V22M2 12H4M20 12H22M4 4L5.5 5.5M18.5 18.5L20 20M20 4L18.5 5.5M5.5 18.5L4 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  bollwerk:
+    '<path d="M3 2H21V10Q21 17.5 12 22.5Q3 17.5 3 10ZM5.5 7V9H11V7ZM13 7V9H18.5V7ZM6 11V13H8V11ZM10 11V13H17.5V11ZM8 15V17H13V15ZM15 15V17H16.5V15Z" fill="currentColor" fill-rule="evenodd"/>',
+  fairplay:
+    '<path d="M1.5 8L5 5L8.5 7L4 14L1.5 12ZM19 5L22.5 8V12L20 14L15.5 7Z" fill="currentColor"/><path d="M6.5 14L10 8L13 7L17 10L15 13L12 11L9.5 13Q8 14 7 12L5.5 14L11 19Q12 20 13 19L18.5 14L17.5 12L15.5 15L12 12.5L10.5 14L13.5 16L12 17.5Z" fill="currentColor"/>',
+  truppe:
+    '<path d="M8.5 8A3.5 3.5 0 1 1 1.5 8A3.5 3.5 0 1 1 8.5 8ZM22.5 8A3.5 3.5 0 1 1 15.5 8A3.5 3.5 0 1 1 22.5 8ZM1.5 19V16Q1.5 12 5 12H6.5V19ZM17.5 12H19Q22.5 12 22.5 16V19H17.5Z" fill="currentColor"/><path d="M16 6A4 4 0 1 1 8 6A4 4 0 1 1 16 6ZM8 21V15Q8 11 12 11Q16 11 16 15V21Z" fill="currentColor"/>',
+  treue:
+    '<path d="M12 22C9.8 20 1.5 14.3 1.5 8Q1.5 2.5 6.8 2.5Q10 2.5 12 5.3Q14 2.5 17.2 2.5Q22.5 2.5 22.5 8C22.5 14.3 14.2 20 12 22Z" fill="currentColor"/>',
+  kasse:
+    '<path d="M2 5Q7 2 12 5V7Q7 10 2 7ZM2 10Q7 13 12 10V12.5H10V15Q5 15 2 13ZM2 16Q5 18 10 17V20Q5 21 2 19Z" fill="currentColor"/><path d="M14 13V9Q14 6 17.5 6Q21 6 21 9V13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 12H21Q22.5 12 22.5 13.5V20.5Q22.5 22 21 22H13.5Q12 22 12 20.5V13.5Q12 12 13.5 12ZM16 15V19H18.5V15Z" fill="currentColor" fill-rule="evenodd"/>',
+  huette:
+    '<path d="M2 8Q12 1 22 8V11Q12 16 2 11ZM5 9Q12 12 19 9Q12 5 5 9Z" fill="currentColor" fill-rule="evenodd"/><path d="M7.75 16A1.75 1.75 0 1 1 4.25 16A1.75 1.75 0 1 1 7.75 16ZM13.75 17A1.75 1.75 0 1 1 10.25 17A1.75 1.75 0 1 1 13.75 17ZM19.75 16A1.75 1.75 0 1 1 16.25 16A1.75 1.75 0 1 1 19.75 16Z" fill="currentColor"/><path d="M3 21H21" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  transfer:
+    '<path d="M3 5H20M16.5 2L20 5L16.5 8M21 19H4M7.5 16L4 19L7.5 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12ZM11 9.5H13V14.5H11Z" fill="currentColor" fill-rule="evenodd"/>',
+  ruhe:
+    '<path d="M4 2.75H20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 22L2.5 15Q1.5 13 3.5 12.5Q4.5 12 5.5 13.5L7 15V8Q7 6 8.5 6Q10 6 10 8V12H11.5V7Q11.5 5.5 13 5.5Q14.5 5.5 14.5 7V12H16V8Q16 6.5 17.5 6.5Q19 6.5 19 8V13.5H20.5V11Q20.5 9.5 22 10Q22.5 10 22.5 11.5V16Q22.5 20 19 22Z" fill="currentColor"/>',
 };
 
 /** Medaille (SVG). `tier` = null → nicht aktiv (grau). */
 export function HonourMedal({ id, tier, size = 64, dim }: { id: HonourId; tier: 0 | 1 | 2 | null; size?: number; /** Stufe nicht erreicht: blass in Stufenfarbe */ dim?: boolean }) {
+  const uid = useId().replace(/:/g, '');
   const cls = tier == null ? 'off' : ['bronze', 'silber', 'gold'][tier];
   return (
     <svg className={`hm hm-${cls}${dim ? ' hm-dim' : ''}`} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <circle cx="32" cy="32" r="30" className="hm-ring" />
       <circle cx="32" cy="32" r="30" className="hm-shine" />
       <circle cx="32" cy="32" r="23.5" className="hm-disc" />
-      <g transform="translate(17 17) scale(1.25)" className="hm-icon">{ICONS[id]}</g>
+      <g transform="translate(17 17) scale(1.25)" className="hm-icon2" dangerouslySetInnerHTML={{ __html: uniqueSvgIds(ICONS[id], `hm${uid}-`) }} />
     </svg>
   );
 }
