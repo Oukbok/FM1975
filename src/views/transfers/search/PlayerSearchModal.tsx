@@ -175,7 +175,7 @@ export function PlayerSearchModal({ g, initial, onSearch, onClose }: {
                 </Select>
                 <Num label="Vertrautheit min." v={c.famMin} min={0} max={100} onChange={(v) => set('famMin', v)} />
               </div>
-              <div className="ps-hint">Positionsvertrautheit 0–100: ab 90 natürlich, ab 75 gut, ab 50 ausreichend.</div>
+              <div className="ps-hint">Positionsvertrautheit 0–100: ab 90 natürlich, ab 75 gut, ab 60 solide, ab 40 Notlösung.</div>
             </section>
           </div>
 

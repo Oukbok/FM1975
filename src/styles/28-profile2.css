@@ -114,6 +114,7 @@
 .pp2-spot.psk-natural .pp2-dot { background: var(--fam-1); border-color: var(--fam-1); }
 .pp2-spot.psk-good .pp2-dot { background: var(--fam-2); border-color: var(--fam-2); }
 .pp2-spot.psk-ok .pp2-dot { background: var(--fam-3); border-color: var(--fam-3); }
+.pp2-spot.psk-emergency .pp2-dot { border-color: var(--text-4); }
 .pp2-spot.faint .pp2-dot { transform: scale(0.64); opacity: 0.6; }
 .pp2-spot.on .pp2-dot { transform: none; opacity: 1; box-shadow: 0 0 0 2px var(--accent); }
 .pp2-dot-train { position: absolute; right: -4px; top: -4px; width: 6px; height: 6px; border-radius: 50%; background: var(--pos-key); }

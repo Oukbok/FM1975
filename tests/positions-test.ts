@@ -7,7 +7,7 @@ import { createNewGame } from '../src/game/newGame';
 import { leagueClubs } from '../src/game/season';
 import { aiPositionPlans, migratePositionSkills, monthlyPositions, tierCounts } from '../src/game/positionsGame';
 import {
-  addPositionMinutes, decayPositions, floorOf, IDLE_DAYS, peakOf, setTrainingPosition, skillOf, TRAIN_CAP, trainPositionDays,
+  addPositionMinutes, decayPositions, versatilityOf, floorOf, IDLE_DAYS, peakOf, setTrainingPosition, skillOf, TRAIN_CAP, trainPositionDays,
 } from '../src/engine/positionSkill';
 import {
   famFactor, mirrorPosition, normalizePosition, positionSuitability, roleOf, setEraYear, sideOf,
@@ -37,13 +37,17 @@ const all = Object.values(g.players);
 // 1) Erzeugung: alle Spieler, Stammposition 100, realistische Verteilung
 ok(all.every((p) => p.positionSkill && skillOf(p, p.naturalPosition) === 100), 'Spieler ohne Vertrautheit / Stamm ≠ 100');
 const field = all.filter((p) => p.naturalPosition !== 'TW');
-const sum = { natural: 0, good: 0, ok: 0, none: 0 };
+const sum = { natural: 0, good: 0, ok: 0, emergency: 0, none: 0 };
 for (const p of field) { const c = tierCounts(p); for (const k of Object.keys(sum) as (keyof typeof sum)[]) sum[k] += c[k]; }
 const avg = (k: keyof typeof sum) => sum[k] / field.length;
-console.log(`Feldspieler ${field.length}: Ø natürlich ${avg('natural').toFixed(2)}, gut ${avg('good').toFixed(2)}, ausreichend ${avg('ok').toFixed(2)}, ungeeignet ${avg('none').toFixed(2)}`);
+const good = avg('natural') + avg('good'), solid = good + avg('ok');
+console.log(`Feldspieler ${field.length}: Ø natürlich ${avg('natural').toFixed(2)}, gut ${avg('good').toFixed(2)}, solide ${avg('ok').toFixed(2)}, Notlösung ${avg('emergency').toFixed(2)}, ungeeignet ${avg('none').toFixed(2)} · ≥ gut ${good.toFixed(2)} · ≥ solide ${solid.toFixed(2)}`);
+const byType: Record<string, number[]> = {};
+for (const p of field) { const c = tierCounts(p); (byType[versatilityOf(p)] ??= []).push(c.natural + c.good + c.ok); }
+console.log('≥ solide je Typ: ' + Object.entries(byType).map(([t, xs]) => `${t} ${(xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(2)} (${Math.round(xs.length / field.length * 100)} %)`).join(' · '));
 ok(avg('natural') >= 1 && avg('natural') < 1.15, 'meist genau eine natürliche Position');
-ok(avg('good') >= 0.9 && avg('good') <= 2.0, '1–2 gute Positionen im Schnitt');
-ok(avg('ok') >= 1.5 && avg('ok') <= 4, 'einige ausreichende Positionen');
+ok(good >= 1.8 && good <= 2.4, 'im Schnitt ≈ 2 Positionen mindestens gut');
+ok(solid >= 3.1 && solid <= 4, 'im Schnitt ≈ 3,5 Positionen mindestens solide');
 ok(field.every((p) => skillOf(p, 'TW') < 10), 'Feldspieler als Torwart nicht ungeeignet');
 ok(all.filter((p) => p.naturalPosition === 'TW').every((p) => ALL_POSITIONS.every((q) => q === 'TW' || skillOf(p, q) < 50)), 'Torwart auf dem Feld zu gut');
 ok(field.every((p) => p.secondaryPositions.every((q) => skillOf(p, q) >= 75)), 'Nebenpositionen ≠ Stufe gut');
@@ -78,7 +82,9 @@ ok(p1.secondaryPositions.includes(target), 'Nebenpositionen nicht nachgeführt')
 
 // 3b) Lerntempo (Wunsch Pascal): ähnliche Position schneller, ab 80 deutlich langsamer, Training < Spiele
 {
-  const mk = (nat: Position, pos: Position, v: number) => ({ id: `lt-${nat}-${pos}-${v}`, naturalPosition: nat, preferredFoot: 'right', age: 27, secondaryPositions: [],
+  // Vielseitigkeit „Normal“ (Allrounder/Spezialisten lernen ±30 % – eigener Test unten).
+  const normalId = (base: string) => { let i = 0; while (versatilityOf({ id: `${base}-${i}`, naturalPosition: 'ZM' }) !== 'normal') i++; return `${base}-${i}`; };
+  const mk = (nat: Position, pos: Position, v: number) => ({ id: normalId(`lt-${nat}-${pos}-${v}`), naturalPosition: nat, preferredFoot: 'right', age: 27, secondaryPositions: [],
     positionSkill: { v: { [nat]: 100, [pos]: v }, t0: 0 } }) as unknown as Player;
   const games = (q: Player, pos: Position, n: number) => { for (let i = 0; i < n; i++) addPositionMinutes(q, pos, 90, '1976-03-01'); return skillOf(q, pos); };
   const sim = games(mk('RV', 'RM', 20), 'RM', 30) - 20, far = games(mk('MS', 'ZM', 20), 'ZM', 30) - 20;
@@ -88,6 +94,10 @@ ok(p1.secondaryPositions.includes(target), 'Nebenpositionen nicht nachgeführt')
   console.log(`Lerntempo je Saison: ähnlich +${sim.toFixed(1)}, fremd +${far.toFixed(1)}, ab 80 +${high.toFixed(1)}, nur Training +${tr.toFixed(1)}`);
   ok(far > 30 && far < 45, `Einsätze fremde Position: ${far}`);
   ok(sim > far * 1.1 && sim < far * 1.45, `ähnliche Position nicht etwas schneller: ${sim} vs ${far}`);
+  const typeId = (t: string) => { let i = 0; while (versatilityOf({ id: `vt-${i}`, naturalPosition: 'ZM' }) !== t) i++; return `vt-${i}`; };
+  const learnOf = (t: string) => { const q = { ...mk('MS', 'ZM', 20), id: typeId(t) } as Player; return games(q, 'ZM', 20) - 20; };
+  const all3 = learnOf('allrounder'), spec = learnOf('spezialist'), norm = learnOf('normal');
+  ok(all3 > norm * 1.2 && spec < norm * 0.8, `Vielseitigkeit wirkt nicht aufs Lerntempo: ${all3} / ${norm} / ${spec}`);
   ok(high < far * 0.45, `ab 80 nicht deutlich langsamer: ${high}`);
   ok(tr > 8 && tr < far * 0.6, `Training allein: ${tr}`);
 }
@@ -141,7 +151,7 @@ monthlyPositions(g, '1975-08-01'); monthlyPositions(g, '1975-09-01');
 ok(skillOf(tp, tpos) > tpv, 'KI-Training ohne Fortschritt');
 
 // 7) Wirkung: Faktor und Engine
-ok(famFactor(100) === 1 && famFactor(75) > famFactor(50) && famFactor(0) <= 0.3001, 'Vertrautheitsfaktor falsch');
+ok(famFactor(100) === 1 && famFactor(75) > famFactor(50) && famFactor(0) <= 0.4001 && Math.abs(famFactor(75) - 0.95) < 0.001, 'Vertrautheitsfaktor falsch');
 const clubs = leagueClubs(g);
 const [h, a] = [clubs[0], clubs[1]];
 // Verbuchung: Einsatzminuten erhöhen die Vertrautheit bzw. setzen den letzten Einsatz

@@ -120,7 +120,7 @@ export function matches(g: Game, p: Player, c: SearchCriteria, today = g.calenda
     if (!c.origins.some((o) => keys.includes(o))) return false;
   }
   for (const a of c.attrs) if ((p.attributes[a.k] ?? 0) < a.min) return false;
-  if (c.famPos && Math.round(familiarity(p, c.famPos) * 100) < c.famMin) return false;
+  if (c.famPos && Math.round(p.positionSkill?.v[c.famPos] ?? familiarity(p, c.famPos) * 100) < c.famMin) return false;
   const v = p.contract.transferValue, w = p.contract.weeklyWage;
   if (v < c.valueMin || (c.valueMax > 0 && v > c.valueMax)) return false;
   if (w < c.wageMin || (c.wageMax > 0 && w > c.wageMax)) return false;

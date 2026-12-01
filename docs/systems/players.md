@@ -78,9 +78,25 @@ Anzeige: `RatingResult.gains` / `RatingLogEntry.gains` → Bühne der Bewertungs
 | Verdeckte Werte | `game/hiddenTraits.ts` (Verletzungsanfälligkeit, Tempo, Frühreife, Langlebigkeit) | bleiben; Merkmale sind sichtbar und haben eigene Texte. |
 | Spielertyp | `engine/playerType.ts` (Profil) und `LEGEND_TYPES` (Datensatz-Starspieler, Erzeugung) | `LEGEND_TYPES` steuert nur die Erzeugung; angezeigt wird immer `playerTypeOf`. |
 
+## Teil 3 – Positionen: fünf Stufen, milde Kurve, Vielseitigkeit (umgesetzt)
+
+| Stufe | Vertrautheit | Faktor (`famFactor`) | Anzeige |
+|---|---|---|---|
+| Natürlich | 90–100 | 1,00 | `--fam-1` |
+| Gut | 75–89 | 0,95–0,99 | `--fam-2` |
+| Solide | 60–74 | 0,90–0,94 | `--fam-3` |
+| Notlösung | 40–59 | 0,78–0,89 | neutral, Rand `--text-4` |
+| Ungeeignet | < 40 | 0,40–0,77 | neutral |
+
+- Stufen: `engine/positionSkill.ts` `SkillTier` (`'natural' | 'good' | 'ok' | 'emergency' | 'none'`), `TIER_MIN`, `TIER_DE`, `SKILL_TIERS`. Die Kurve: `engine/positions.ts` `FAM_POINTS` (stückweise linear).
+- **Vielseitigkeit** `versatilityOf(p)` fest aus der ID (nicht gespeichert): Spezialist 20 %, Normal 60 %, Allrounder 20 %, Torhüter immer Normal. Steuert in `generatePositionSkill` die Stufe je Kandidaten-Rang (Tabelle `plan`) und in `similarityRate` das Lerntempo (Allrounder × 1,3, Spezialist × 0,7). Sichtbar wird der Typ mit den Merkmalen (Teil 4).
+- Ergebnis (`tests/positions-test.ts`, neue Welt 1975): Ø 2,1 Positionen mindestens gut, 3,55 mindestens solide (Spezialist 1,9 · Normal 3,5 · Allrounder 5,8).
+- Alte Spielstände: Vertrautheiten bleiben, nur die Kurve ist milder – vorhandene Nebenpositionen werden sofort brauchbarer. Neue Spieler (Jugend, Weltspieler) bekommen die neue Erzeugung.
+- Folgen: `benchPick` `MIN_FAM` 0,9 (= solide); Positionsetiketten zeigen Einblendung ab „solide“ (`fallbackPositions`); Spielersuche „Vertrautheit min.“ vergleicht jetzt die Vertrautheit selbst statt des Faktors.
+
 ## Offen (nächste Teile)
 
 - **2c:** drei Stufen je Position (Kern ×3, Wichtig ×1,5, Ergänzend ×0,5); Skala-Streckung (Werte × 0,8 um 50, `DUEL_K` 21 → 16,8, Stärke × 1,25) nur nach Pascals Entscheidung.
-- **3:** fünf Positionsstufen, mildere Vertrautheitskurve, Spezialist/Allrounder.
+- **3 (Rest):** Profilkopf mit allen Positionen ab „solide“ (wartet, bis der Profilkopf-Umbau des anderen Threads durch ist).
 - **4:** Persönlichkeit nur mit Grund, Vorbild optional, „Mentor zuweisen“, Jugendtrainer, 22 Merkmale (u. a. Edeljoker, Vorzeigeprofi), Tooltip nach 1 s.
 - **5:** 12 neue Rollen, Textmodus mindestens 10 Varianten je Szene, Foul nach misslungenem Tackling im Dribbling.

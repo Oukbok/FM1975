@@ -14,7 +14,7 @@ export interface FamView {
   unsure: boolean;
   /** sicherer Anteil in % (Untergrenze gegen Obergrenze) für den weißen Rest */
   sure: number;
-  /** „Gut“ bzw. „Ausreichend bis gut“ */
+  /** „Gut“ bzw. „Solide bis gut“ */
   label: string;
 }
 

@@ -82,6 +82,7 @@ button.pc-ibtn::after { content: ''; position: absolute; inset: -4px; }
 .pc-t-natural { background: var(--green); border-color: var(--green); color: var(--navy-ink); }
 .pc-t-good { background: color-mix(in srgb, var(--green) 55%, var(--elevated)); border-color: color-mix(in srgb, var(--green) 65%, var(--elevated)); color: var(--text); }
 .pc-t-ok { background: color-mix(in srgb, var(--green) 22%, var(--elevated)); border-color: color-mix(in srgb, var(--green) 35%, var(--elevated)); color: var(--text); }
+.pc-t-emergency { border-color: var(--text-4); }
 .pc-t-none { color: var(--text-3); }
 
 /* Fähigkeiten: drei Spalten wie im Profil */

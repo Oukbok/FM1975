@@ -40,6 +40,7 @@
 .psk-chip.psk-ok, .psk-sw.psk-ok { background: var(--fam-3); border-color: var(--fam-3); }
 .psk-chip.psk-natural .psk-chip-code, .psk-chip.psk-good .psk-chip-code { color: var(--text); }
 .psk-chip.psk-natural .psk-chip-bar > span, .psk-chip.psk-good .psk-chip-bar > span { background: rgba(var(--ink-rgb), 0.85); }
+.psk-chip.psk-emergency, .psk-sw.psk-emergency { border-color: var(--text-4); }
 .psk-chip.psk-none .psk-chip-code { color: var(--text-3); }
 .psk-chip.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .psk-chip-train {
@@ -60,6 +61,7 @@
 .psk-tag.psk-natural { background: var(--fam-1); border-color: var(--fam-1); }
 .psk-tag.psk-good { background: var(--fam-2); border-color: var(--fam-2); }
 .psk-tag.psk-ok { background: var(--fam-3); border-color: var(--fam-3); }
+.psk-tag.psk-emergency { border-color: var(--text-4); color: var(--text-2); }
 .psk-tag.psk-none { color: var(--text-3); }
 .psk-fam { margin-top: 8px; }
 .psk-fam-head { display: flex; align-items: baseline; gap: 8px; font-size: 12px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.6px; }

@@ -1448,13 +1448,13 @@ Der Faktor kommt aus der **Positionsvertrautheit** des Spielers (0–100, siehe 
 
 | Vertrautheit | Faktor |
 |-----------|--------|
-| ≥ 95 (natürlich) | 1.00 |
-| 90 | 0.97 |
-| 75 (gut) | 0.89 |
-| 60 | 0.80 |
-| 50 (ausreichend) | 0.73 |
-| 30 | 0.60 |
-| 0 (z. B. Feldspieler im Tor) | 0.30 |
+| ≥ 90 (natürlich) | 1.00 |
+| 75 (gut) | 0.95 |
+| 60 (solide) | 0.90 |
+| 40 (Notlösung) | 0.78 |
+| 0 (z. B. Feldspieler im Tor) | 0.40 |
+
+Dazwischen steigt der Faktor gleichmäßig. Die Kurve ist bewusst mild: Die Attribute bilden schon ab, ob jemand zur Position passt (ein Innenverteidiger als DM verliert über sein schwächeres Passspiel). Die Vertrautheit zählt nur noch, ob er die Laufwege kennt.
 
 Das Ergebnis wird auf 1–99 begrenzt. Deshalb kann ein Weltklasse-Stürmer als Innenverteidiger trotzdem nur eine mittelmäßige Eignung haben – ihm fehlt die Vertrautheit **und** die passenden Attribute.`,
   },
@@ -1467,14 +1467,15 @@ Das Ergebnis wird auf 1–99 begrenzt. Deshalb kann ein Weltklasse-Stürmer als 
 Jeder Spieler hat für **jede** Position einen eigenen Vertrautheitswert. Im Spielerprofil siehst du oben auf dem kleinen Spielfeld je Position einen Punkt mit „Kürzel|Eignung“ – je grüner der Punkt, desto vertrauter:
 
 - **Natürlich** (≥ 90, kräftiges Grün) – hier spielt er wie zu Hause.
-- **Gut** (75–89, mittleres Grün) – solide einsetzbar, zählt als Nebenposition.
-- **Ausreichend** (50–74, schwaches Grün) – geht, kostet aber spürbar Leistung.
-- **Ungeeignet** (< 50, neutral) – Notlösung.
+- **Gut** (75–89, mittleres Grün) – kostet kaum etwas (1–5 %), zählt als Nebenposition.
+- **Solide** (60–74, schwaches Grün) – gut brauchbar, kostet 6–10 %.
+- **Notlösung** (40–59, grauer Rand) – geht für ein Spiel, kostet 11–22 %.
+- **Ungeeignet** (< 40, neutral) – nur im Notfall.
 
 Vorausgewählt ist die Position, auf der er am stärksten ist. Klickst du eine andere an, siehst du ihre Eignung und die dafür wichtigen Attribute: **dunkelgrün** = Schlüsselattribut, **hellgrün** = ebenfalls wichtig. Unter jeder Position zeigt ein Balken den Fortschritt; eine dezente Marke steht beim bisherigen Höchstwert.
 
 ### Ausgangslage
-Die meisten Spieler haben eine natürliche Position, ein bis zwei gute und einige ausreichende (verwandte Rollen wie IV–LIB, ZM–DM/OM, MS–HS, RV–RM–RA liegen nahe beieinander; passende Attribute helfen). Rechts und links sind getrennte Positionen: Ein rechtsfüßiger Rechtsverteidiger ist links meist nur „ausreichend“, als RM oft „gut“, als LM kaum zu gebrauchen. Beidfüßige wechseln die Seite leichter. Torhüter sind auf dem Feld kaum zu gebrauchen und umgekehrt.
+Im Schnitt hat ein Spieler eine natürliche Position, eine gute und zwei solide – zusammen etwa dreieinhalb brauchbare. Wie vielseitig er ist, liegt ihm im Blut: **Spezialisten** (etwa jeder Fünfte) kennen kaum etwas außer ihrer Stammposition und lernen neue Positionen 30 % langsamer; **Allrounder** (ebenfalls etwa jeder Fünfte) können fünf, sechs Positionen solide und lernen 30 % schneller. Welche Positionen es sind, entscheiden verwandte Rollen (IV–LIB, ZM–DM/OM, MS–HS, RV–RM–RA liegen nahe beieinander) und passende Attribute. Rechts und links sind getrennte Positionen: Ein rechtsfüßiger Rechtsverteidiger ist links meist nur „solide“, als RM oft „gut“, als LM kaum zu gebrauchen. Beidfüßige wechseln die Seite leichter. Torhüter sind auf dem Feld kaum zu gebrauchen und umgekehrt.
 
 ### Wachstum
 Umschulen braucht Zeit: Als Faustregel bringt **eine Saison Stammplatz auf der neuen Position mit Positionstraining etwa +50 Punkte** (Spieler um die 27).
@@ -1488,7 +1489,7 @@ Umschulen braucht Zeit: Als Faustregel bringt **eine Saison Stammplatz auf der n
 Wer eine Position über ein Jahr nicht mehr spielt, verlernt sie langsam – nicht jeden Monat, sondern zufällig verzögert und umso langsamer, je näher der Wert an der Untergrenze liegt. Er fällt **nie unter 50 % seines Höchstwerts**. Die Stammposition und die gerade trainierte Position bauen nicht ab.
 
 ### Positionsetiketten in den Listen
-Die Kürzel in Kader, Aufstellung, Transfermarkt usw. sind nach Mannschaftsteil gefärbt: **Torwart türkis**, **Abwehr grün** (LIB, IV, RV, LV), **Mittelfeld blau** (DM, ZM, RM, LM, OM), **Angriff rot** (RA, LA, HS, MS). Ein Spieler zeigt jede Position, auf der seine Vertrautheit mindestens **80** beträgt – die Stammposition immer. Vorne steht die Position, auf der er am **stärksten** ist (Positionseignung wie oben im Spielerprofil); bei Gleichstand die, auf der er in den **letzten 20 Spielen** am häufigsten stand. Kann er mehr als zwei Positionen, steht hinter den ersten beiden ein **„+“** – fährst du darüber (oder tippst darauf), siehst du alle mit Stufe und Eignung, dazu die Positionen, die noch unter 80 liegen (ab 50). Auf dem Spielfeld der Aufstellung steht weiter nur die Position des Platzes, in derselben Farbe.
+Die Kürzel in Kader, Aufstellung, Transfermarkt usw. sind nach Mannschaftsteil gefärbt: **Torwart türkis**, **Abwehr grün** (LIB, IV, RV, LV), **Mittelfeld blau** (DM, ZM, RM, LM, OM), **Angriff rot** (RA, LA, HS, MS). Ein Spieler zeigt jede Position, auf der seine Vertrautheit mindestens **80** beträgt – die Stammposition immer. Vorne steht die Position, auf der er am **stärksten** ist (Positionseignung wie oben im Spielerprofil); bei Gleichstand die, auf der er in den **letzten 20 Spielen** am häufigsten stand. Kann er mehr als zwei Positionen, steht hinter den ersten beiden ein **„+“** – fährst du darüber (oder tippst darauf), siehst du alle mit Stufe und Eignung, dazu die Positionen, die noch unter 80 liegen (ab 60, „solide“). Auf dem Spielfeld der Aufstellung steht weiter nur die Position des Platzes, in derselben Farbe.
 
 ### Wirkung
 Die Vertrautheit ist der Vertrautheits-Faktor der **Positionseignung** (siehe dort) und wirkt damit überall: Match-Engine, Aufstellungs-KI, Eignungsfarben in der Aufstellung und Einwechslungen. Alle Vereine nutzen das System: Die KI stellt Spieler auch auf guten Nebenpositionen auf und lässt zu Saisonbeginn je Verein höchstens einen jungen Spieler eine Position lernen, auf der die Formation dünn besetzt ist.
