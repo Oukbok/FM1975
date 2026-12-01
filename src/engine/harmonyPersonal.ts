@@ -93,7 +93,7 @@ export const languageOfNat = (nat: string): string => languageOf({ nationality: 
  */
 export function speaks(p: Player, land: string, years: number): number {
   const own = languageOf(p);
-  if (own === land) return 1;
+  if (own === land || p.languages?.includes(land)) return 1;
   const adapt = p.development?.adaptability ?? 50;
   // Sprachtalent (engine/playerTraits.ts): lernt die Landessprache in der Hälfte der Zeit.
   const need = clamp(LANGUAGE_YEARS * (1.5 - adapt / 100), 0.8, 3) * (hasTrait(p, 'sprachtalent') ? 0.5 : 1);

@@ -661,6 +661,10 @@ export interface Player {
   history?: PlayerHistory;
   /** Versprechen beim Wechsel (game/promises.ts). */
   promises?: PlayerPromise[];
+  /** Gelernte Fremdsprachen (game/languages.ts); fehlt = nur die Muttersprache. */
+  languages?: string[];
+  /** Laufender Sprachkurs seit (ISO, game/languages.ts); fehlt = keiner. */
+  langCourse?: string;
   /** Rolle im Kader mit Messung und Zufriedenheit (nur eigener Verein, game/squadRolesGame.ts). */
   role?: import('../engine/squadRoles').PlayerRole;
   /** Weiterverkaufsbeteiligung des abgebenden Vereins (Anteil 0–0,3). */

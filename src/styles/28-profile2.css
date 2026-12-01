@@ -64,8 +64,14 @@
 .pp2-crest { opacity: 0.92; }
 .pp2-face > svg, .pp2-face > img { display: block; }
 .pp2-facts { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.pp2-keyrow { display: flex; align-items: flex-end; gap: 22px; padding-bottom: 6px; border-bottom: 1px solid var(--border-soft); }
-.pp2-kv { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+/* Beschriftungen auf einer Linie, Werte senkrecht mittig zur großen Stärkezahl (Wunsch Pascal 12/2026) */
+.pp2-keyrow {
+  display: grid; grid-auto-flow: column; grid-auto-columns: max-content; grid-template-rows: auto auto;
+  column-gap: 22px; row-gap: 2px; padding-bottom: 6px; border-bottom: 1px solid var(--border-soft);
+}
+.pp2-kv { display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; }
+.pp2-kv > span { align-self: end; }
+.pp2-kv > b { align-self: center; }
 .pp2-kv > span { font-size: 10.5px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.8px; }
 .pp2-kv > b { font-size: 16px; font-weight: 600; color: var(--text); white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; }
 .pp2-kv > b.pp2-big { font-family: var(--font-display); font-size: 30px; line-height: 1; font-weight: 600; }
@@ -80,9 +86,19 @@
   width: 100%; padding: 2px 0; font-family: var(--font-display); font-size: 14px; font-weight: 500; letter-spacing: 0.6px;
   background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 4px; color: var(--text-2); cursor: pointer;
 }
-.pp2-poscell:hover { border-color: var(--text-3); }
-.pp2-poscell.on { border-color: var(--accent); color: var(--accent); }
-.pp2-posval { background: rgba(var(--ink-rgb), 0.03); border-radius: 4px; padding: 2px 0 !important; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+.pp2-posval { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 4px; padding: 2px 0 !important; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--text-2); cursor: pointer; }
+/* Hintergrund = Vertrautheitsstufe (28-positions.css: --fam-1 natürlich … --fam-3 solide); kein anderer Hintergrund beim Hovern. */
+.pp2-poscell.psk-natural, .pp2-posval.psk-natural { background: var(--fam-1); border-color: var(--fam-1); color: var(--fam-on); }
+.pp2-poscell.psk-good, .pp2-posval.psk-good { background: var(--fam-2); border-color: var(--fam-2); color: var(--fam-on); }
+.pp2-poscell.psk-ok, .pp2-posval.psk-ok { background: var(--fam-3); border-color: var(--fam-3); color: var(--text); }
+.pp2-poscell.psk-emergency, .pp2-posval.psk-emergency { border-color: var(--text-4); }
+.pp2-poscell:hover, .pp2-poscell:focus, .pp2-poscell:active { background: var(--panel-2); color: var(--text-2); box-shadow: none; }
+.pp2-poscell.psk-natural:hover, .pp2-poscell.psk-natural:focus, .pp2-poscell.psk-natural:active { background: var(--fam-1); color: var(--fam-on); }
+.pp2-poscell.psk-good:hover, .pp2-poscell.psk-good:focus, .pp2-poscell.psk-good:active { background: var(--fam-2); color: var(--fam-on); }
+.pp2-poscell.psk-ok:hover, .pp2-poscell.psk-ok:focus, .pp2-poscell.psk-ok:active { background: var(--fam-3); color: var(--text); }
+/* Gewählte Position: Rahmen in der Akzentfarbe um Kürzel und Zahl */
+.pp2-poscell.on, .pp2-posval.on { box-shadow: 0 0 0 2px var(--accent); }
+.pp2-poscell.on:hover, .pp2-poscell.on:focus, .pp2-poscell.on:active { box-shadow: 0 0 0 2px var(--accent); }
 .pp2-fl { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: baseline; gap: 8px; font-size: 14px; padding: 1px 0; }
 .pp2-fl > span { color: var(--text-3); display: inline-flex; align-items: center; }
 .pp2-fl > b { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -94,8 +110,10 @@
 .pp2-pitchbox { min-width: 0; }
 .pp2-pitch {
   position: relative; width: 190px; height: 240px;
-  background: rgba(var(--ink-rgb), 0.02); border: 1px solid var(--border-soft); border-radius: 4px;
+  background: repeating-linear-gradient(180deg, var(--pp-pitch-a) 0 12.5%, var(--pp-pitch-b) 12.5% 25%);
+  border: 1px solid var(--pp-pitch-a); border-radius: 4px;
 }
+.pp2-pitch .psk-lines * { stroke: var(--pp-pitch-line); }
 /* Punkt = Ankerpunkt: Knopf fest um den Punkt zentriert, Beschriftung schwebt darunter
    (verschiebt nichts), kein Drück-Versatz – Klick trifft sofort. */
 .pp2-spot {
@@ -117,14 +135,19 @@
 .pp2-spot.psk-emergency .pp2-dot { border-color: var(--text-4); }
 .pp2-spot.faint .pp2-dot { transform: scale(0.64); opacity: 0.6; }
 .pp2-spot.on .pp2-dot { transform: none; opacity: 1; box-shadow: 0 0 0 2px var(--accent); }
+/* Auf grünem Feld: Punkte mit hellem Rand, ungeeignet/Notlösung blass */
+.pp2-pitch .pp2-dot { border-color: var(--pp-pitch-line); background: var(--pp-pitch-lbl); }
+.pp2-pitch .pp2-spot.psk-natural .pp2-dot { background: var(--fam-1); border-color: var(--pp-pitch-text); }
+.pp2-pitch .pp2-spot.psk-good .pp2-dot { background: var(--fam-2); border-color: var(--pp-pitch-text); }
+.pp2-pitch .pp2-spot.psk-ok .pp2-dot { background: var(--fam-3); border-color: var(--pp-pitch-text); }
 .pp2-dot-train { position: absolute; right: -4px; top: -4px; width: 6px; height: 6px; border-radius: 50%; background: var(--pos-key); }
 .pp2-spot-lbl {
-  position: absolute; left: 50%; top: 21px; transform: translateX(-50%); pointer-events: none;
-  font-size: 11.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums;
+  position: absolute; left: 50%; top: 19px; transform: translateX(-50%); pointer-events: none;
+  font-size: 11.5px; font-weight: 600; color: var(--pp-pitch-text); white-space: nowrap; font-variant-numeric: tabular-nums;
+  background: var(--pp-pitch-lbl); border-radius: 3px; padding: 0 3px;
 }
-.pp2-spot-lbl em { font-style: normal; color: var(--text-4); margin: 0 1px; }
-.pp2-spot.on .pp2-spot-lbl { color: var(--accent); }
-.pp2-spot:hover .pp2-spot-lbl { color: var(--text); }
+.pp2-spot-lbl em { font-style: normal; color: var(--pp-pitch-line); margin: 0 1px; }
+.pp2-spot.on .pp2-spot-lbl { box-shadow: 0 0 0 1.5px var(--accent); }
 .pp2-legend { margin-top: 6px; font-size: 10.5px; gap: 8px; flex-wrap: wrap; }
 
 .pp2-topinfo { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -218,6 +241,25 @@
 
 /* Reiter „Allgemein“ */
 .pp2-general { display: flex; flex-direction: column; gap: 16px; }
+/* Oben: Spielerdaten (halbe Breite, acht Zeilen) | Persönlichkeit */
+.pp2-gen-top { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.pp2-gen-list .pp-line, .pp2-gen-top .chs-row { height: 30px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; align-items: center; }
+.pp2-gen-top .chs-row:last-child { border-bottom: 1px solid var(--border-soft); }
+.pp2-row-empty { border-bottom-style: dashed; }
+.pp2-gen-list .pp-line-lbl { flex: none; white-space: nowrap; }
+.pp2-gen-list .pp-line > span:last-child {
+  min-width: 0; display: flex; justify-content: flex-start; align-items: center; gap: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* rechtsbündig, aber bei Platzmangel wird das Ende gekürzt (nicht der Anfang) */
+.pp2-gen-list .pp-line > span:last-child::before { content: ''; margin-left: auto; }
+.pp2-gen-list .pp-line > span:last-child > .dim { overflow: hidden; text-overflow: ellipsis; }
+.pp2-gen-list .trait-chips { flex-wrap: nowrap; overflow: hidden; justify-content: flex-start; min-width: 0; }
+.pp2-ellip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp2-gen-list .pp2-rowbtn { flex: none; }
+.pp2-gen-top .chs-lbl { display: block; overflow: hidden; text-overflow: ellipsis; }
+.pp2-gen-top .chs-row { grid-template-columns: minmax(0, 1fr) auto 6.8em; gap: 10px; }
+.pp2-rowbtn { min-height: 22px; height: 22px; padding: 0 9px; font-size: 12px; margin-left: 8px; }
 .pp2-row > span:last-child { color: var(--text); font-weight: 600; text-align: right; }
 .pp2-row .dim { color: var(--text-3); font-weight: 500; }
 .pp2-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
@@ -237,10 +279,7 @@
 .pp2-hidden .pp-bar-row { grid-template-columns: 170px 1fr auto; }
 .pp2-hidden .hid-word { text-align: right; }
 
-/* Reiter „Charakter“ (CharacterTab.tsx) + Skala aus Quadraten (CharacterScale.tsx) */
-.pp2-char { display: flex; flex-direction: column; }
-.pp2-char .chs-more { margin-top: 6px; border-top: 1px solid var(--border-soft); }
-.pp2-char .chs-more .pp-line { padding: 4px 0; }
+/* Persönlichkeit (Reiter Allgemein, GeneralTab.tsx) + Skala aus Quadraten (CharacterScale.tsx) */
 /* Merkmale (components/player/TraitChips.tsx): eckige Textmarken, neutral */
 .trait-chips { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .trait-chip {
@@ -250,7 +289,7 @@
 .trait-chip:hover, .trait-chip:focus { border-color: var(--text-3); outline: none; }
 .chs-list { display: flex; flex-direction: column; }
 .chs-row {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto 12.8em; align-items: center; gap: 14px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 10.5em; align-items: center; gap: 12px;
   padding: 4px 0; border-bottom: 1px solid var(--border-soft);
 }
 .chs-row:last-child { border-bottom: none; }
@@ -473,4 +512,3 @@
 .mentor-learns em.up { color: var(--pos); }
 .mentor-learns em.down { color: var(--neg); }
 .mentor-err { margin-right: auto; }
-.pp2-char .mentor-open { min-height: 24px; height: 24px; padding: 0 10px; font-size: 12.5px; margin-left: 8px; }

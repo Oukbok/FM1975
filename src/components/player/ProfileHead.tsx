@@ -14,7 +14,10 @@ import { personaOf, personaTitle } from '../../engine/persona';
 import { ovSpan, personaKnown, suitSpan } from '../../game/knowledge';
 import { EstValue } from '../EstValue';
 import { POSITION_NAMES_DE } from '../../engine/positions';
-import { InfoTip } from '../../ui/InfoTip';
+import { RestTip } from '../../ui/RestTip';
+import { PROFILE_TIP } from '../../data/profileTips';
+import { famSpan } from '../../game/knowledge';
+import { famView } from './famView';
 import { playerTypeLabel } from './shared';
 import { nationName } from './profileData';
 import { worldClubInfo } from '../../game/worldPool';
@@ -55,32 +58,33 @@ export default function ProfileHead({ p, club, tag, best, sel, onSelect }: {
         </div>
         <div className="pp2-facts">
           <div className="pp2-keyrow">
-            <div className="pp2-kv"><span>Stärke<InfoTip k="staerke" /></span><b className="pp2-big"><EstValue s={ovSpan(p)} color={false} /></b></div>
-            <div className="pp2-kv"><span>Potenzial<InfoTip k="potenzial" /></span><b><ScoutStarBar p={p} g={g} size={22} /></b></div>
+            <RestTip className="pp2-kv" tip={PROFILE_TIP.staerke}><span>Stärke</span><b className="pp2-big"><EstValue s={ovSpan(p)} color={false} /></b></RestTip>
+            <RestTip className="pp2-kv" tip={PROFILE_TIP.potenzial}><span>Potenzial</span><b><ScoutStarBar p={p} g={g} size={22} /></b></RestTip>
             <div className="pp2-kv"><span>Alter</span><b>{p.age} Jahre</b></div>
             <div className="pp2-kv"><span>Nation</span><b><NatLink nat={p.nationality} name={nationName(p.nationality)} /></b></div>
           </div>
           <table className="pp2-postable">
             <tbody>
+              {/* Position und Eignung im Hintergrund der Vertrautheitsstufe (Wunsch Pascal: natürlich = dunkelgrün), kein Hover-Wechsel. */}
               <tr>
                 <th>Position</th>
                 {best.map((b) => (
-                  <td key={b.pos}><button type="button" className={`pp2-poscell${b.pos === sel ? ' on' : ''}`} onClick={() => onSelect(b.pos)}
+                  <td key={b.pos}><button type="button" className={`pp2-poscell psk-${famView(famSpan(p, b.pos)).tier}${b.pos === sel ? ' on' : ''}`} onClick={() => onSelect(b.pos)}
                     aria-label={POSITION_NAMES_DE[b.pos]}>{b.pos}</button></td>
                 ))}
               </tr>
               <tr>
                 <th>Eignung</th>
-                {best.map((b) => <td key={b.pos} className="pp2-posval"><EstValue s={suitSpan(p, b.pos)} /></td>)}
+                {best.map((b) => <td key={b.pos} className={`pp2-posval psk-${famView(famSpan(p, b.pos)).tier}${b.pos === sel ? ' on' : ''}`} onClick={() => onSelect(b.pos)}><EstValue s={suitSpan(p, b.pos)} color={false} /></td>)}
               </tr>
             </tbody>
           </table>
           <div className="pp2-fl"><span>Fuß</span><b>{foot.strong}{foot.weak && <em> · {foot.weak}</em>}</b></div>
           <div className="pp2-fl"><span>Spielertyp</span><b>{playerTypeLabel(p, g ? Number(g.calendar.currentDate.slice(0, 4)) : undefined, known)}</b></div>
-          <div className="pp2-fl"><span>Charakter<InfoTip k="persoenlichkeit" /></span><b className={known ? '' : 'dim'}>{character}</b></div>
+          <RestTip className="pp2-fl" tip={PROFILE_TIP.charakter}><span>Charakter</span><b className={known ? '' : 'dim'}>{character}</b></RestTip>
           {p.teamBoost && (
-            <div className="pp2-fl"><span>Teambonus<InfoTip k="teambonus" /></span>
-              <b><span className="tb-medal"><LeaderShield tier={p.teamBoost} /></span>Führungsspieler {BOOST_DE[p.teamBoost]} · +{String(BOOST_PCT[p.teamBoost] * 100).replace('.', ',')} %</b></div>
+            <RestTip className="pp2-fl" tip={PROFILE_TIP.teambonus}><span>Teambonus</span>
+              <b><span className="tb-medal"><LeaderShield tier={p.teamBoost} /></span>Führungsspieler {BOOST_DE[p.teamBoost]} · +{String(BOOST_PCT[p.teamBoost] * 100).replace('.', ',')} %</b></RestTip>
           )}
         </div>
       </div>
