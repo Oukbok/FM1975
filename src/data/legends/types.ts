@@ -16,19 +16,19 @@ export type LegendType =
   | 'dribbler' | 'torjaeger' | 'wandspieler' | 'sprinter' | 'kuenstler' | 'reflex' | 'mitspielend';
 
 export const LEGEND_TYPES: { id: LegendType; label: string; attrs: AttributeKey[] }[] = [
-  { id: 'libero', label: 'Libero / Abwehrstratege', attrs: ['passing', 'vision', 'composure', 'positioning', 'ballControl', 'decisions'] },
+  { id: 'libero', label: 'Libero / Abwehrstratege', attrs: ['passing', 'vision', 'composure', 'positioning', 'interceptions', 'decisions'] },
   { id: 'vorstopper', label: 'Abwehrchef / Manndecker', attrs: ['tackling', 'marking', 'heading', 'strength', 'positioning', 'interceptions'] },
   { id: 'aussen', label: 'Offensiver Außenverteidiger', attrs: ['crossing', 'stamina', 'speed', 'acceleration', 'tackling', 'workRate'] },
   { id: 'abraeumer', label: 'Abräumer', attrs: ['tackling', 'interceptions', 'workRate', 'stamina', 'positioning', 'aggression'] },
-  { id: 'regisseur', label: 'Regisseur', attrs: ['passing', 'longPassing', 'vision', 'technique', 'ballControl', 'composure'] },
+  { id: 'regisseur', label: 'Regisseur', attrs: ['passing', 'longPassing', 'vision', 'technique', 'firstTouch', 'composure'] },
   { id: 'antreiber', label: 'Antreiber (Box-to-Box)', attrs: ['stamina', 'workRate', 'passing', 'shotPower', 'tackling', 'leadership'] },
-  { id: 'dribbler', label: 'Dribbler / Flügelspieler', attrs: ['dribbling', 'agility', 'acceleration', 'flair', 'ballControl', 'balance'] },
-  { id: 'torjaeger', label: 'Torjäger', attrs: ['shooting', 'positioning', 'composure', 'firstTouch', 'acceleration', 'decisions'] },
+  { id: 'dribbler', label: 'Dribbler / Flügelspieler', attrs: ['dribbling', 'agility', 'acceleration', 'flair', 'firstTouch', 'balance'] },
+  { id: 'torjaeger', label: 'Torjäger', attrs: ['shooting', 'offTheBall', 'composure', 'firstTouch', 'acceleration', 'decisions'] },
   { id: 'wandspieler', label: 'Wandspieler / Kopfballstürmer', attrs: ['heading', 'strength', 'jumping', 'shooting', 'balance', 'firstTouch'] },
   { id: 'sprinter', label: 'Schneller Stürmer', attrs: ['speed', 'acceleration', 'shooting', 'dribbling', 'agility', 'shotPower'] },
   { id: 'kuenstler', label: 'Ballkünstler / Allrounder', attrs: ['technique', 'dribbling', 'vision', 'flair', 'shooting', 'passing'] },
   { id: 'reflex', label: 'Torwart (Reflexe)', attrs: ['reflexes', 'handling', 'oneOnOnes', 'agility', 'concentration', 'communication'] },
-  { id: 'mitspielend', label: 'Torwart (mitspielend)', attrs: ['reflexes', 'kicking', 'oneOnOnes', 'passing', 'aerialReach', 'composure'] },
+  { id: 'mitspielend', label: 'Torwart (mitspielend)', attrs: ['reflexes', 'kicking', 'oneOnOnes', 'passing', 'rushingOut', 'composure'] },
 ];
 
 /**

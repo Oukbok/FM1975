@@ -18,8 +18,8 @@ import type { Player, PlayerAttributes } from '../../types';
 import { vColor } from '../../ui/format';
 
 const COLS: [keyof PlayerAttributes, string, string][] = [
-  ['technique', 'Tec', 'Technik'], ['firstTouch', 'Ann', 'Ballannahme'], ['ballControl', 'Bal', 'Ballkontrolle'],
-  ['dribbling', 'Dri', 'Dribbling'], ['agility', 'Wen', 'Wendigkeit'], ['acceleration', 'Ant', 'Antritt'], ['shooting', 'Sch', 'Schuss'],
+  ['technique', 'Tec', 'Technik'], ['firstTouch', 'Ann', 'Ballannahme'],
+  ['dribbling', 'Dri', 'Dribbling'], ['agility', 'Bew', 'Beweglichkeit'], ['acceleration', 'Ant', 'Antritt'], ['shooting', 'Sch', 'Schuss'],
 ];
 
 export function IndoorSquadPick({ g, cands, sel, onChange, drill = 0 }: { g: Game; cands: Player[]; sel: Player[]; onChange: (ids: string[]) => void; drill?: number }) {

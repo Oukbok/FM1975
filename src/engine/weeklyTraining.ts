@@ -101,8 +101,8 @@ export const TRAINING_BLOCKS: TrainingBlock[] = [
     category: 'technique',
     intensity: 'medium',
     load: 3,
-    attributes: { technique: 1.0, firstTouch: 0.8, ballControl: 0.8, dribbling: 0.4 },
-    description: 'Ballführung, Annahme und Ballkontrolle unter Druck.',
+    attributes: { technique: 1.0, firstTouch: 1.0, dribbling: 0.6 },
+    description: 'Ballführung und Annahme unter Druck.',
   },
   {
     id: 'dribbling',
@@ -111,7 +111,7 @@ export const TRAINING_BLOCKS: TrainingBlock[] = [
     category: 'technique',
     intensity: 'medium',
     load: 3,
-    attributes: { dribbling: 1.0, ballControl: 0.6, flair: 0.5, agility: 0.3 },
+    attributes: { dribbling: 1.0, firstTouch: 0.4, flair: 0.5, agility: 0.3 },
     description: 'Eins-gegen-eins, Finten und enge Ballführung.',
   },
   {
@@ -141,8 +141,8 @@ export const TRAINING_BLOCKS: TrainingBlock[] = [
     category: 'shooting',
     intensity: 'medium',
     load: 3.5,
-    attributes: { shooting: 1.0, shotPower: 0.7, longShots: 0.5, composure: 0.3 },
-    description: 'Torschüsse aus allen Lagen, Abschlussstärke und Kaltschnäuzigkeit.',
+    attributes: { shooting: 1.0, shotPower: 0.7, longShots: 0.5, composure: 0.3, offTheBall: 0.3 },
+    description: 'Torschüsse aus allen Lagen, Laufwege in den Strafraum, Abschlussstärke und Kaltschnäuzigkeit.',
   },
   {
     id: 'kopfball',
@@ -162,7 +162,7 @@ export const TRAINING_BLOCKS: TrainingBlock[] = [
     intensity: 'high',
     load: 5,
     attributes: { tackling: 1.0, marking: 0.8, interceptions: 0.7, positioning: 0.4, aggression: 0.3 },
-    description: 'Tackling, Manndeckung und Abfangen — die Kunst des Verteidigens.',
+    description: 'Tackling, Deckung und Spielgespür — die Kunst des Verteidigens.',
   },
   {
     id: 'taktik',
@@ -183,7 +183,7 @@ export const TRAINING_BLOCKS: TrainingBlock[] = [
     load: 5,
     attributes: {
       teamwork: 0.7, decisions: 0.6, positioning: 0.5, passing: 0.4,
-      composure: 0.4, workRate: 0.3, ballControl: 0.3,
+      composure: 0.4, workRate: 0.3, firstTouch: 0.3, offTheBall: 0.3, interceptions: 0.3,
     },
     description: 'Trainingsspiele unter Wettkampfbedingungen — bringt vieles gleichzeitig.',
   },
@@ -196,9 +196,9 @@ export const TRAINING_BLOCKS: TrainingBlock[] = [
     load: 3.5,
     attributes: {
       reflexes: 1.0, handling: 0.8, oneOnOnes: 0.6, aerialReach: 0.5,
-      kicking: 0.4, communication: 0.3,
+      kicking: 0.4, communication: 0.3, rushingOut: 0.4,
     },
-    description: 'Reflexe, Fangsicherheit und Strafraumbeherrschung für Torhüter.',
+    description: 'Reflexe, Fangsicherheit, hohe Bälle und Ablaufen für Torhüter.',
   },
   {
     id: 'standards',
@@ -243,7 +243,7 @@ export const TRAINING_BLOCKS: TrainingBlock[] = [
     category: 'technique',
     intensity: 'medium',
     load: 3,
-    attributes: { technique: 0.4, firstTouch: 0.4, ballControl: 0.4, dribbling: 0.3, agility: 0.3, acceleration: 0.2 },
+    attributes: { technique: 0.4, firstTouch: 0.6, dribbling: 0.4, agility: 0.3, acceleration: 0.2 },
     description: 'Fünf gegen fünf mit Bande auf engem Raum: etwas Technik, Ballannahme, Wendigkeit und Antritt. '
       + 'Nov.–Jan. volle Wirkung und Hallenform fürs nächste Turnier (je Einheit der letzten 14 Tage +0,5 Hallenstärke, höchstens +2); sonst halber Lerneffekt.',
   },

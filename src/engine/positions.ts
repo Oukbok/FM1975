@@ -26,20 +26,24 @@ export type PositionWeights = Partial<Record<AttributeKey, number>>;
  * Spieler-Attribute (0–100). Absolute Summen sind egal — es zählt das
  * Verhältnis der Gewichte zueinander.
  */
+// Spielerwerte 2.0 (12/2026): Führung, Lauffreudigkeit und Aggressivität sind Persönlichkeit und
+// zählen nicht mehr in die Positionsstärke (sie wirken weiter im Spiel); Ballkontrolle ist in
+// Ballannahme/Dribbling aufgegangen; Stürmer werden über Laufwege statt Stellungsspiel bewertet,
+// Torhüter zusätzlich über Ablaufen. Abfangen heißt jetzt Spielgespür (Schlüssel `interceptions`).
 const FULLBACK: PositionWeights = {
   tackling: 2.0, speed: 2.0, stamina: 2.0, marking: 1.8,
-  crossing: 1.5, positioning: 1.5, workRate: 1.5, interceptions: 1.5,
+  crossing: 1.5, positioning: 1.5, interceptions: 1.5,
   acceleration: 1.5, passing: 1.2,
 };
 const WINGER: PositionWeights = {
   speed: 2.4, dribbling: 2.2, crossing: 2.0, acceleration: 2.0,
   technique: 1.6, agility: 1.5, stamina: 1.4, flair: 1.4,
-  firstTouch: 1.2, passing: 1.2,
+  firstTouch: 1.2, passing: 1.2, offTheBall: 1.2,
 };
 const WIDE_MID: PositionWeights = {
-  crossing: 2.2, stamina: 2.0, workRate: 1.8, speed: 1.8,
+  crossing: 2.2, stamina: 2.0, speed: 1.8,
   passing: 1.6, dribbling: 1.5, acceleration: 1.4, technique: 1.3,
-  teamwork: 1.2, tackling: 1.0, decisions: 1.0,
+  teamwork: 1.2, tackling: 1.0, decisions: 1.0, offTheBall: 0.8,
 };
 
 export const POSITION_WEIGHTS: Record<Position, PositionWeights> = {
@@ -47,19 +51,19 @@ export const POSITION_WEIGHTS: Record<Position, PositionWeights> = {
   TW: {
     reflexes: 3.0, handling: 2.5, oneOnOnes: 2.0, aerialReach: 1.5,
     positioning: 1.5, kicking: 1.0, communication: 1.0, concentration: 1.0,
-    agility: 1.0, composure: 0.8,
+    agility: 1.0, composure: 0.8, rushingOut: 0.8,
   },
   // Libero (freier Mann hinter der Kette – Spieleröffnung + Absicherung)
   LIB: {
     positioning: 2.5, interceptions: 2.2, marking: 1.8, tackling: 1.8,
     passing: 1.8, vision: 1.6, composure: 1.5, decisions: 1.5,
-    heading: 1.2, technique: 1.2, leadership: 1.0, strength: 1.0,
+    heading: 1.2, technique: 1.2, strength: 1.0,
   },
   // Innenverteidiger (in Libero-Systemen als Vorstopper/Manndecker)
   IV: {
     marking: 2.8, tackling: 2.8, heading: 2.2, strength: 2.0,
     positioning: 2.0, interceptions: 2.0, jumping: 1.5, concentration: 1.2,
-    aggression: 1.0, composure: 1.0,
+    composure: 1.0,
   },
   // Rechter / Linker Verteidiger (gleiche Gewichte; Seite über Fuß + Vertrautheit)
   RV: FULLBACK,
@@ -67,13 +71,13 @@ export const POSITION_WEIGHTS: Record<Position, PositionWeights> = {
   // Defensives Mittelfeld
   DM: {
     tackling: 2.2, interceptions: 2.2, positioning: 2.0, passing: 2.0,
-    stamina: 1.8, workRate: 1.8, marking: 1.6, decisions: 1.5,
+    stamina: 1.8, marking: 1.6, decisions: 1.5,
     vision: 1.4, strength: 1.2,
   },
   // Zentrales Mittelfeld
   ZM: {
     passing: 2.5, vision: 2.2, technique: 2.0, stamina: 1.8,
-    ballControl: 1.8, decisions: 1.6, workRate: 1.5, longPassing: 1.5,
+    firstTouch: 1.8, decisions: 1.6, longPassing: 1.5,
     composure: 1.3, teamwork: 1.3,
   },
   // Rechter / Linker Mittelfeldspieler: Flanken, Laufarbeit, auch nach hinten arbeiten
@@ -82,8 +86,8 @@ export const POSITION_WEIGHTS: Record<Position, PositionWeights> = {
   // Offensives Mittelfeld / Spielmacher
   OM: {
     technique: 2.2, vision: 2.2, passing: 2.0, dribbling: 1.8,
-    ballControl: 1.8, flair: 1.6, firstTouch: 1.5, longShots: 1.4,
-    composure: 1.4, decisions: 1.3,
+    flair: 1.6, firstTouch: 2.2, longShots: 1.4,
+    composure: 1.4, decisions: 1.3, offTheBall: 1.1,
   },
   // Rechtsaußen / Linksaußen
   RA: WINGER,
@@ -91,13 +95,13 @@ export const POSITION_WEIGHTS: Record<Position, PositionWeights> = {
   // Mittelstürmer / Zielspieler
   MS: {
     shooting: 2.8, heading: 2.0, shotPower: 1.8, composure: 1.8,
-    positioning: 1.8, strength: 1.6, firstTouch: 1.6, jumping: 1.4,
+    offTheBall: 1.8, strength: 1.6, firstTouch: 1.6, jumping: 1.4,
     dribbling: 1.2, technique: 1.2,
   },
   // Hängende Spitze / zweiter Stürmer
   HS: {
     shooting: 2.0, dribbling: 2.0, technique: 2.0, firstTouch: 1.8,
-    ballControl: 1.6, composure: 1.6, flair: 1.6, vision: 1.5,
+    offTheBall: 1.6, composure: 1.6, flair: 1.6, vision: 1.5,
     passing: 1.4, longShots: 1.4,
   },
 };
@@ -175,14 +179,15 @@ export function familiarity(player: Player, pos: Position): number {
 type EraMod = [number, Partial<Record<Position, Partial<Record<AttributeKey, number>>>>];
 const ERA_MODS: EraMod[] = [
   // Rückpassregel 1992: Torhüter müssen mitspielen.
-  [1992, { TW: { kicking: 1.8, communication: 1.2, composure: 1.2 }, LIB: { passing: 1.2, speed: 1.0 } }],
+  [1992, { TW: { kicking: 1.8, communication: 1.2, composure: 1.2, rushingOut: 1.5 }, LIB: { passing: 1.2, speed: 1.0 } }],
   // Viererkette verdrängt Libero und Manndeckung.
   [1995, { LIB: { speed: 1.2, acceleration: 1.0, marking: 0.8 }, IV: { speed: 1.0, passing: 0.8, marking: 0.85 }, RV: { crossing: 1.3, stamina: 1.2 }, LV: { crossing: 1.3, stamina: 1.2 } }],
   // Pressing-Zeit: Laufbereitschaft und Antritt überall wichtiger.
   [2005, {
-    DM: { stamina: 1.2, workRate: 1.3 }, RA: { workRate: 1.0, acceleration: 1.2 }, LA: { workRate: 1.0, acceleration: 1.2 },
-    RM: { workRate: 1.2, stamina: 1.1 }, LM: { workRate: 1.2, stamina: 1.1 },
-    MS: { workRate: 0.8, speed: 1.0 }, RV: { stamina: 1.2 }, LV: { stamina: 1.2 },
+    // (Lauffreudigkeit zählt seit 12/2026 als Persönlichkeit nicht mehr in die Stärke – Ausdauer dafür stärker.)
+    DM: { stamina: 1.35 }, RA: { stamina: 1.3, acceleration: 1.2 }, LA: { stamina: 1.3, acceleration: 1.2 },
+    RM: { stamina: 1.25 }, LM: { stamina: 1.25 },
+    MS: { speed: 1.0, offTheBall: 1.1 }, RV: { stamina: 1.2 }, LV: { stamina: 1.2 },
   }],
   // Spielaufbau von hinten, Datenzeitalter.
   [2015, {

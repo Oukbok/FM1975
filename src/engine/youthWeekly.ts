@@ -115,10 +115,10 @@ export function developYouthWeekly(
 
 function developmentAttrsFor(pos: Position): AttributeKey[] {
   const common: AttributeKey[] = ['stamina', 'speed', 'strength', 'technique', 'firstTouch', 'passing', 'decisions', 'composure', 'concentration', 'workRate'];
-  if (pos === 'TW') return ['reflexes', 'handling', 'positioning', 'oneOnOnes', 'aerialReach', 'communication', 'kicking', 'concentration', 'agility', 'composure'];
+  if (pos === 'TW') return ['reflexes', 'handling', 'positioning', 'oneOnOnes', 'aerialReach', 'communication', 'kicking', 'concentration', 'agility', 'composure', 'rushingOut'];
   if (['LIB', 'IV', 'RV', 'LV'].includes(pos)) return [...common, 'tackling', 'marking', 'positioning', 'heading', 'interceptions'];
-  if (['DM', 'ZM', 'RM', 'LM', 'OM'].includes(pos)) return [...common, 'vision', 'ballControl', 'longPassing', 'dribbling', 'positioning'];
-  return [...common, 'shooting', 'dribbling', 'ballControl', 'heading', 'shotPower', 'longShots'];
+  if (['DM', 'ZM', 'RM', 'LM', 'OM'].includes(pos)) return [...common, 'vision', 'teamwork', 'longPassing', 'dribbling', 'interceptions'];
+  return [...common, 'shooting', 'dribbling', 'offTheBall', 'heading', 'shotPower', 'longShots'];
 }
 
 /**

@@ -42,9 +42,11 @@ const ALL_KEYS: AttributeKey[] = [
   'experience', 'vision', 'composure', 'concentration', 'decisions', 'leadership', 'workRate', 'aggression',
   'teamwork', 'flair', 'reflexes', 'handling', 'kicking', 'aerialReach', 'oneOnOnes', 'communication',
   'penalties', 'freeKicks', 'corners',
+  // Spielerwerte 2.0 (12/2026)
+  'offTheBall', 'rushingOut',
 ];
-const GK_ONLY: AttributeKey[] = ['reflexes', 'handling', 'kicking', 'aerialReach', 'oneOnOnes', 'communication'];
-const OUTFIELD_ATTACK: AttributeKey[] = ['shooting', 'dribbling', 'longShots', 'crossing', 'shotPower', 'flair'];
+const GK_ONLY: AttributeKey[] = ['reflexes', 'handling', 'kicking', 'aerialReach', 'oneOnOnes', 'communication', 'rushingOut'];
+const OUTFIELD_ATTACK: AttributeKey[] = ['shooting', 'dribbling', 'longShots', 'crossing', 'shotPower', 'flair', 'offTheBall'];
 
 const clamp = (v: number, lo = 1, hi = 99) => Math.max(lo, Math.min(hi, Math.round(v)));
 

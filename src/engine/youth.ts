@@ -73,6 +73,8 @@ function makeYouthAttributes(rand: () => number, base: number, pos: Position): P
     kicking: g ? v() : ri(18, 38), aerialReach: g ? v() : ri(4, 18),
     oneOnOnes: g ? v() : ri(4, 18), communication: g ? v() : ri(16, 40),
     penalties: v(), freeKicks: v(), corners: v(),
+    // Spielerwerte 2.0 (12/2026): am Ende, damit die Zufallsfolge der übrigen Werte gleich bleibt.
+    offTheBall: g ? ri(8, 26) : v(), rushingOut: g ? v() : ri(4, 18),
   };
 }
 
@@ -80,7 +82,7 @@ function computeOverall(a: PlayerAttributes, pos: Position): number {
   let keys: AttributeKey[];
   if (pos === 'TW') keys = ['reflexes', 'handling', 'positioning', 'oneOnOnes', 'aerialReach', 'communication'];
   else if (['LIB', 'IV', 'RV', 'LV'].includes(pos)) keys = ['tackling', 'marking', 'positioning', 'strength', 'heading', 'interceptions'];
-  else if (['DM', 'ZM', 'RM', 'LM', 'OM'].includes(pos)) keys = ['passing', 'vision', 'technique', 'stamina', 'ballControl', 'decisions'];
+  else if (['DM', 'ZM', 'RM', 'LM', 'OM'].includes(pos)) keys = ['passing', 'vision', 'technique', 'stamina', 'firstTouch', 'decisions'];
   else keys = ['shooting', 'dribbling', 'speed', 'composure', 'firstTouch', 'heading'];
   const sum = keys.reduce((s, k) => s + (a[k] as number), 0);
   return Math.round(sum / keys.length);

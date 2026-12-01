@@ -12,14 +12,16 @@ export const ATTR_DE: Record<AttrKey, string> = PROFILE_ATTR_DE;
 
 /** Kategorien nach Spielsituation; Fitness steht als Zustandswert im Kopf. */
 export const GROUPS: { title: string; short: string; keys: AttrKey[] }[] = [
-  { title: 'Ballbehandlung', short: 'Ball', keys: ['ballControl', 'crossing', 'dribbling', 'firstTouch', 'longPassing', 'passing', 'technique'] },
+  // Spielerwerte 2.0 (12/2026): Ballkontrolle aufgelöst; Führung, Lauffreudigkeit, Aggressivität im Charakter-Reiter,
+  // Erfahrung im Reiter Allgemein; neu Laufwege (Mental) und Ablaufen (Torwart).
+  { title: 'Ballbehandlung', short: 'Ball', keys: ['crossing', 'dribbling', 'firstTouch', 'longPassing', 'passing', 'technique'] },
   { title: 'Abschluss', short: 'Abschluss', keys: ['heading', 'longShots', 'shooting', 'shotPower'] },
-  { title: 'Defensive', short: 'Defensive', keys: ['interceptions', 'marking', 'positioning', 'tackling'] },
+  { title: 'Defensive', short: 'Defensive', keys: ['marking', 'positioning', 'tackling'] },
   { title: 'Standards', short: 'Standards', keys: ['corners', 'freeKicks', 'penalties'] },
-  { title: 'Mental', short: 'Mental', keys: ['aggression', 'composure', 'concentration', 'decisions', 'experience', 'flair', 'leadership', 'teamwork', 'vision', 'workRate'] },
+  { title: 'Mental', short: 'Mental', keys: ['composure', 'concentration', 'decisions', 'flair', 'interceptions', 'offTheBall', 'teamwork', 'vision'] },
   { title: 'Physis', short: 'Physis', keys: ['acceleration', 'agility', 'balance', 'jumping', 'speed', 'stamina', 'strength'] },
 ];
-export const GK_GROUP = { title: 'Torwart', short: 'Torwart', keys: ['aerialReach', 'communication', 'handling', 'kicking', 'oneOnOnes', 'reflexes'] as AttrKey[] };
+export const GK_GROUP = { title: 'Torwart', short: 'Torwart', keys: ['aerialReach', 'communication', 'handling', 'kicking', 'oneOnOnes', 'reflexes', 'rushingOut'] as AttrKey[] };
 
 export const groupsFor = (p: Player, pos: Position = p.naturalPosition) =>
   (p.naturalPosition === 'TW' || pos === 'TW' ? [GK_GROUP, ...GROUPS] : GROUPS);
@@ -34,8 +36,8 @@ export function keyAttributes(pos: Position): AttrKey[] {
 
 /** Kurzbeschriftungen fürs Profil-Netz (lange Namen gekürzt). */
 export const ATTR_SHORT: Partial<Record<AttrKey, string>> = {
-  aerialReach: 'Strafraum', oneOnOnes: '1 gegen 1', communication: 'Kommunikation', leadership: 'Führung',
-  concentration: 'Konzentration', interceptions: 'Abfangen', positioning: 'Stellungsspiel',
+  aerialReach: 'Hohe Bälle', oneOnOnes: '1 gegen 1', communication: 'Kommunikation', leadership: 'Führung',
+  concentration: 'Konzentration', interceptions: 'Spielgespür', positioning: 'Stellungsspiel', rushingOut: 'Ablaufen',
 };
 
 /** Stärken = beste, Schwächen = schwächste der für die Position wichtigen Attribute. */

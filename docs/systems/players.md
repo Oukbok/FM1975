@@ -25,17 +25,17 @@ Dauerhafte Beschreibung des Systems „Spielerwerte 2.0“ (Wunsch Pascal 01.12.
 
 **Paradewerte** (`engine/attrCaps.ts` `paradeAttrsOf`, Feld `Player.paradeAttrs`): 0–2 je Spieler (10 % keiner, 60 % einer, 30 % zwei), beim ersten Gebrauch fest aus der ID und den höchsten unter den fünf wichtigsten Werten der Stammposition. Nur Paradewerte erreichen 99 und wachsen bevorzugt (× 1,8). Im Profil **nicht** markiert. Datensatz-Starspieler: Feld `parade` (Editor › Ausnahmetalente, Profilnamen oder Schlüssel, `data/attrNames.ts` `attrKeyOf`).
 
-**Deckel** (`attrCap`): übrige Werte höchstens Potenzial + 4 und 95; Werte ohne Bedeutung für die Position wachsen nebenbei (`naturalDrift`) höchstens bis 90. Professionalität (Stufen wie im Charakter-Reiter, `profTier`):
+**Deckel** (`attrCap`): übrige Werte höchstens Potenzial + 4 und 95; Werte ohne Bedeutung für die Position wachsen nebenbei (`naturalDrift`) höchstens bis 90. Professionalität (dieselben Stufen wie im Charakter-Reiter, `profTier` = `levelOf` aus `data/characterWords.ts`):
 
 | Professionalität | höchster Einzelwert | Stärke-Wand (darüber 20 % Tempo) |
 |---|---|---|
-| sehr niedrig | 88 | 80 |
-| niedrig | 91 | 84 |
-| mittel | 94 | 88 |
-| hoch | 97 | 91 |
+| sehr niedrig | 88 | 82 |
+| niedrig | 91 | 86 |
+| mittel | 95 (Paradewert 99) | 89 |
+| hoch | 99 | 92 |
 | sehr hoch | 99 | keine |
 
-Straßenfußballer: Paradewert in Dribbling oder Genius (flair) mindestens bis 97. Die Stärke-Wand sitzt in `eliteBrake` (`profOverallFactor`). Bestehende Werte werden nie gesenkt.
+Paradewerte erreichen ab „mittel“ die 99. Straßenfußballer (darunter): Paradewert in Dribbling oder Kreativität (flair) mindestens bis 97. Die Stärke-Wand sitzt in `eliteBrake` (`profOverallFactor`). Bestehende Werte werden nie gesenkt.
 
 **Punktkosten** (`pointCost`): bis 74 → 1, 75–84 → 1,5, 85–89 → 2,5, 90–94 → 4, ab 95 → 7. Die Wahl teilt durch die Kosten; hohe Werte werden seltener gewählt.
 
@@ -47,7 +47,26 @@ Straßenfußballer: Paradewert in Dribbling oder Genius (flair) mindestens bis 9
 
 Anzeige: `RatingResult.gains` / `RatingLogEntry.gains` → Bühne der Bewertungsrunde (`screens/rating/RatingBoard.tsx`, `.rb2-gains`) und Profil › Statistiken › Bewertungen (`DevelopmentParts.tsx`), Texte `components/player/gainText.ts`.
 
-**Messung:** `NINES=1 node scripts/sim.mjs 20` druckt je Saison die 99er je Stärke-Band (`tests/simNines.ts`). Ergebnis 20 Saisons ab 1975: Stärke 85+ mit mindestens einer 99 vorher 64–100 %, jetzt 6–14 %, mit zwei 99ern vorher 64–100 %, jetzt 0 %; alle Spieler vorher ≈ 24–29 %, jetzt < 1 %; Ø Liga, Top 10 und Zahl der 85er unverändert. Ziel laut Konzept: 85+ höchstens 15 % mit einer 99, höchstens 3 % mit zwei.
+**Messung:** `NINES=1 node scripts/sim.mjs 20` druckt je Saison die 99er je Stärke-Band (`tests/simNines.ts`). Ergebnis 20 Saisons ab 1975 (Stand Teil 2b, Paradewerte ab Professionalität „mittel“ bis 99): Stärke 85+ mit mindestens einer 99 vorher 64–100 %, jetzt 0–11 % (je Saison 0–1 Spieler in der 1. Liga), mit zwei 99ern vorher 64–100 %, jetzt 0 %; alle Spieler vorher ≈ 24–29 %, jetzt ≤ 0,5 %; Ø Liga (≈ 71–73), Top 10 (≈ 87–89) und Zahl der 85er (9–22) unverändert. Ziel laut Konzept: 85+ höchstens 15 % mit einer 99, höchstens 3 % mit zwei.
+
+## Teil 2b – Werteset (umgesetzt)
+
+| Wert | Schlüssel | Regel |
+|---|---|---|
+| **Laufwege** (neu) | `offTheBall` | Freilaufen, Start in den Rücken der Abwehr, Strafraumbesetzung. Engine: Timing gegen die Abseitslinie (`timingSkill`) und Freilaufen im Strafraum (`boxSkill`), jeweils `offTheBall − 8` statt Entscheidungen (Laufwege liegen bei Angreifern als Positionswert ~8 über den Entscheidungen; so bleibt die Torzahl gleich). Ticker `b_steilpass_offball`, `b_konter_offball`. Gewicht: MS 1,8 (statt Stellungsspiel), HS 1,6 (statt Ballkontrolle), RA/LA 1,2, OM 1,1, RM/LM 0,8. |
+| **Ablaufen** (neu, TW) | `rushingOut` | Steilpässe vor dem Stürmer erreichen. Engine: Eins gegen Eins 15 %. Ticker `o_saved_rushout`. Gewicht TW 0,8, ab 1992 × 1,5. Rolle „Mitspielender Torwart“ und Typ „Mitspielender Torwart“ lesen es. |
+| **Spielgespür** | `interceptions` (Schlüssel bleibt) | früher „Abfangen“; das Spiel lesen. Steht im Profil unter Mental. |
+| Ballkontrolle | `ballControl` (Schlüssel bleibt, ohne Wirkung) | aufgelöst: Engine liest Ballannahme, Gewichte → Ballannahme (ZM, OM) bzw. Laufwege (HS); Migration: je ein Drittel in Ballannahme und Dribbling. Nicht mehr angezeigt. |
+| Führungsqualitäten, Lauffreudigkeit, Aggressivität | `leadership`, `workRate`, `aggression` | Persönlichkeit: nicht mehr in den Positionsgewichten, im Profil im Reiter Charakter (fünf Stufen), Wirkung im Spiel unverändert. |
+| Erfahrung, Fitness | `experience`, `fitness` | keine Fähigkeiten mehr in der Liste (Erfahrung im Reiter Allgemein, Fitness im Kopf). |
+
+**Einheitliche Namen** (`types/index.ts` `ATTRIBUTE_LABELS_DE` = Profil `data/attrNames.ts`): Kraft, Beweglichkeit, Abschluss, Fernschuss, Lange Bälle, Deckung, Spielgespür, Übersicht (vision), Kreativität (flair), Ruhe, Entscheidungen, Lauffreudigkeit, Spieleröffnung (kicking), Hohe Bälle (aerialReach), Kommunikation, Ecken, Laufwege, Ablaufen. Alte Namen versteht `attrKeyOf` weiter (Datensätze).
+
+**Migration** `game/valueSet2Migration.ts` (`migrateValueSet2`, aus `loadMigrations.ts`, idempotent über `offTheBall`): Laufwege = Stellungsspiel (MS) bzw. 0,4 Abschluss + 0,3 Entscheidungen + 0,3 Antritt, bei Positionen mit Laufwege-Gewicht zu 60 % zum Schnitt der übrigen Positionswerte gezogen; Ablaufen TW = 0,5 Eins-gegen-Eins + 0,3 Antritt + 0,2 Entscheidungen (ebenso gezogen), Feldspieler 5–19; danach `refreshOverall`. Messung: Stärke Ø −0,2 bis −0,3, fast alle ±1.
+
+**Erzeugung:** `offTheBall`/`rushingOut` am Ende der Erzeugung (Zufallsfolge der übrigen Werte gleich): `engine/youth.ts`, `data/generate.ts`, `engine/playerFactory.ts` (`ALL_KEYS`, `GK_ONLY`).
+
+**Balance:** `SAVE=public/saves/test-3-jahre.txt node scripts/matchbench.mjs 300` (neu: fester Spielstand statt neuer Welt) vorher/nachher gleich (Tore je Epoche ±0,1, Favoritenquote gleich).
 
 ## Doppelte Systeme (Prüfung 12/2026)
 
@@ -61,7 +80,7 @@ Anzeige: `RatingResult.gains` / `RatingLogEntry.gains` → Bühne der Bewertungs
 
 ## Offen (nächste Teile)
 
-- **2b:** Werteset 37 (Spielgespür, Laufwege, Ablaufen neu; Abfangen, Ballkontrolle, Fitness/Erfahrung als Fähigkeit raus; Führung/Lauffreude/Aggressivität in die Persönlichkeit; Schusskraft bleibt), drei Stufen je Position (Kern ×3, Wichtig ×1,5, Ergänzend ×0,5), Skala-Streckung (Werte × 0,8 um 50, `DUEL_K` 21 → 16,8, Stärke × 1,25) mit Migration.
+- **2c:** drei Stufen je Position (Kern ×3, Wichtig ×1,5, Ergänzend ×0,5); Skala-Streckung (Werte × 0,8 um 50, `DUEL_K` 21 → 16,8, Stärke × 1,25) nur nach Pascals Entscheidung.
 - **3:** fünf Positionsstufen, mildere Vertrautheitskurve, Spezialist/Allrounder.
 - **4:** Persönlichkeit nur mit Grund, Vorbild optional, „Mentor zuweisen“, Jugendtrainer, 22 Merkmale (u. a. Edeljoker, Vorzeigeprofi), Tooltip nach 1 s.
 - **5:** 12 neue Rollen, Textmodus mindestens 10 Varianten je Szene, Foul nach misslungenem Tackling im Dribbling.

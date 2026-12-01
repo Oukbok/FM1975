@@ -93,7 +93,7 @@ const heightBonus = (m: MPlayer) => 50 + ((m.p.height || 182) - 182) * 2.2;
 // --- Ballführung & Zweikampf --------------------------------------------------
 const raw_dribbleSkill = (m: MPlayer) => {
   const a = A(m);
-  return (a.dribbling * 0.3 + a.ballControl * 0.14 + a.technique * 0.08 + a.agility * 0.12 + a.balance * 0.12 + a.acceleration * 0.14 + a.flair * 0.1) * phys(m);
+  return (a.dribbling * 0.3 + a.firstTouch * 0.14 + a.technique * 0.08 + a.agility * 0.12 + a.balance * 0.12 + a.acceleration * 0.14 + a.flair * 0.1) * phys(m);
 };
 const raw_tackleSkill = (m: MPlayer) => {
   const a = A(m);
@@ -102,7 +102,7 @@ const raw_tackleSkill = (m: MPlayer) => {
 /** Körperliches Duell um einen freien Ball (Hintergrund-Zweikämpfe). */
 const raw_duelSkill = (m: MPlayer) => {
   const a = A(m);
-  return (a.strength * 0.3 + a.balance * 0.2 + a.ballControl * 0.15 + a.tackling * 0.15 + a.aggression * 0.1 + a.workRate * 0.1) * phys(m);
+  return (a.strength * 0.3 + a.balance * 0.2 + a.firstTouch * 0.15 + a.tackling * 0.15 + a.aggression * 0.1 + a.workRate * 0.1) * phys(m);
 };
 // --- Luft ---------------------------------------------------------------------
 const raw_aerialSkill = (m: MPlayer) => {
@@ -122,7 +122,7 @@ const raw_crossSkill = (m: MPlayer) => {
   const a = A(m);
   return (a.crossing * 0.65 + a.technique * 0.15 + a.vision * 0.1 + a.decisions * 0.1) * phys(m) * footM(m, 'cross');
 };
-/** Antizipation des Abfangenden (kein eigenes Attribut: Abfangen, Stellungsspiel, Konzentration, Entscheidungen). */
+/** Antizipation des Abfangenden: Spielgespür (`interceptions`), Stellungsspiel, Konzentration, Entscheidungen. */
 const raw_interceptSkill = (m: MPlayer) => {
   const a = A(m);
   return (a.interceptions * 0.4 + a.positioning * 0.3 + a.concentration * 0.15 + a.decisions * 0.15) * phys(m);
@@ -134,11 +134,18 @@ const raw_paceSkill = (m: MPlayer) => {
 };
 /** Laufduell des Verteidigers: Tempo plus Stellungsspiel (wer richtig steht, muss weniger laufen). */
 const raw_recoverSkill = (m: MPlayer) => raw_paceSkill(m) * 0.7 + A(m).positioning * 0.3 * phys(m);
-/** Timing des Läufers gegen die Abseitslinie. */
+/** Timing des Läufers gegen die Abseitslinie: vor allem Laufwege (Spielerwerte 2.0). */
 const raw_timingSkill = (m: MPlayer) => {
   const a = A(m);
-  return (a.decisions * 0.4 + a.concentration * 0.25 + a.vision * 0.15 + a.composure * 0.1 + (a.experience ?? 50) * 0.1) * m.cond * (m.day ?? 1);
+  return (lw(a) * 0.3 + a.decisions * 0.2 + a.concentration * 0.2 + a.vision * 0.1 + a.composure * 0.1 + (a.experience ?? 50) * 0.1) * m.cond * (m.day ?? 1);
 };
+/**
+ * Laufwege; Altbestand ohne Wert (vor der Migration): Entscheidungen. Laufwege sind für Angreifer ein
+ * Positionswert und liegen daher im Schnitt ~8 Punkte über ihren Entscheidungen (die sie hier ersetzen) –
+ * der Abzug hält die Torzahl gleich (Messung matchbench, neue Welt und SAVE=…).
+ */
+const LW_OFFSET = 8;
+const lw = (a: Player['attributes']) => (a.offTheBall != null ? a.offTheBall - LW_OFFSET : a.decisions);
 
 // --- Abschluss ------------------------------------------------------------------
 export type ShotKind = 'foot' | 'header' | 'long' | 'penalty' | 'freekick';
@@ -156,10 +163,10 @@ export function finishSkill(m: MPlayer, kind: ShotKind, pressure = 0): number {
   const foot = kind === 'header' || kind === 'penalty' ? 1 : footM(m, 'shot');
   return v * foot * (m.cond * (m.day ?? 1) * fatigueFactor(m.energy, 'finish')) * nerveF(m, pressure);
 }
-/** Wer sich im Strafraum freiläuft und den Ball verarbeitet (flache Hereingabe, Abpraller). */
+/** Wer sich im Strafraum freiläuft und den Ball verarbeitet (flache Hereingabe, Abpraller): Laufwege zuerst. */
 const raw_boxSkill = (m: MPlayer) => {
   const a = A(m);
-  return (a.firstTouch * 0.25 + a.decisions * 0.2 + a.acceleration * 0.2 + a.composure * 0.15 + a.shooting * 0.2) * phys(m);
+  return (lw(a) * 0.25 + a.firstTouch * 0.2 + a.acceleration * 0.15 + a.composure * 0.15 + a.shooting * 0.15 + a.decisions * 0.1) * phys(m);
 };
 /** Blocken eines Schusses. */
 const raw_blockSkill = (m: MPlayer) => {
@@ -176,7 +183,8 @@ export function keeperValue(m: MPlayer | undefined, s: KeeperSituation, pressure
   const a = A(m);
   const f = m.cond * (m.day ?? 1) * fatigueFactor(m.energy, 'keeper') * nerveF(m, pressure);
   switch (s) {
-    case 'oneOnOne': return (a.oneOnOnes * 0.45 + a.reflexes * 0.25 + a.positioning * 0.2 + a.composure * 0.1) * f;
+    // Ablaufen (Spielerwerte 2.0): wer früh herauskommt, verkürzt den Winkel.
+    case 'oneOnOne': return (a.oneOnOnes * 0.4 + a.reflexes * 0.2 + (a.rushingOut ?? a.oneOnOnes) * 0.15 + a.positioning * 0.15 + a.composure * 0.1) * f;
     case 'air': return (a.aerialReach * 0.45 + a.handling * 0.2 + a.jumping * 0.15 + a.communication * 0.2) * f;
     case 'long': return (a.positioning * 0.35 + a.reflexes * 0.35 + a.handling * 0.3) * f;
     case 'penalty': return (a.reflexes * 0.5 + a.agility * 0.2 + a.composure * 0.3) * f;

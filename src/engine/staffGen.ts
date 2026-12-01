@@ -59,7 +59,7 @@ export function playerAffinity(p: Player, loyal = 50, family = 50, ambition = 50
   const lead = (p.attributes.leadership as number) ?? 50;
   return {
     taktik: f(avgAttr(p, ['decisions', 'positioning', 'vision', 'teamwork'])),
-    technik: f(gk ? 45 : avgAttr(p, ['technique', 'passing', 'ballControl', 'firstTouch'])),
+    technik: f(gk ? 45 : avgAttr(p, ['technique', 'passing', 'dribbling', 'firstTouch'])),
     fitness: f(avgAttr(p, ['stamina', 'workRate', 'strength', 'acceleration']) - 6),
     torwart: gk ? f(avgAttr(p, ['reflexes', 'handling', 'oneOnOnes', 'aerialReach']) + 8) : 0.25,
     fuehrung: f(lead * 0.7 + ((p.attributes.composure as number) ?? 50) * 0.3),

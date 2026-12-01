@@ -32,7 +32,7 @@ const TYPES: Record<PosRole, TypeDef[]> = {
   TW: [
     { label: 'Strafraumbeherrscher', keys: ['aerialReach', 'communication', 'handling'], minH: 188 },
     { label: 'Reflexkünstler', keys: ['reflexes', 'agility', 'oneOnOnes'] },
-    { label: 'Mitspielender Torwart', keys: ['kicking', 'passing', 'composure'], from: 1992 },
+    { label: 'Mitspielender Torwart', keys: ['rushingOut', 'kicking', 'composure'], from: 1992 },
     { label: 'Sicherer Rückhalt', keys: ['handling', 'concentration', 'positioning'] },
   ],
   LIB: [
@@ -77,10 +77,10 @@ const TYPES: Record<PosRole, TypeDef[]> = {
     { label: 'Flügelflitzer', keys: ['speed', 'acceleration', 'dribbling'] },
     { label: 'Dribbelkünstler', keys: ['dribbling', 'flair', 'agility'], maxH: 182 },
     { label: 'Flankengeber', keys: ['crossing', 'technique', 'stamina'] },
-    { label: 'Torjäger von außen', keys: ['shooting', 'composure', 'acceleration'] },
+    { label: 'Torjäger von außen', keys: ['shooting', 'offTheBall', 'acceleration'] },
   ],
   HS: [
-    { label: 'Schlitzohr', keys: ['flair', 'technique', 'composure'] },
+    { label: 'Schlitzohr', keys: ['flair', 'offTheBall', 'technique'] },
     { label: 'Wusler', keys: ['agility', 'dribbling', 'acceleration'], maxH: 176 },
     { label: 'Vorbereiter', keys: ['vision', 'passing', 'firstTouch'] },
   ],
@@ -88,7 +88,7 @@ const TYPES: Record<PosRole, TypeDef[]> = {
     { label: 'Kopfballungeheuer', keys: ['heading', 'jumping', 'strength'], minH: 186, minFirst: 60 },
     { label: 'Brecher', keys: ['strength', 'heading', 'balance'], minH: 185 },
     { label: 'Wandspieler', keys: ['strength', 'firstTouch', 'passing'], minH: 182 },
-    { label: 'Knipser', keys: ['shooting', 'composure', 'firstTouch'] },
+    { label: 'Knipser', keys: ['shooting', 'offTheBall', 'composure'] },
     { label: 'Konterstürmer', keys: ['speed', 'acceleration', 'shooting'] },
     { label: 'Wusler', keys: ['agility', 'dribbling', 'acceleration'], maxH: 176 },
   ],

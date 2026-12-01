@@ -15,14 +15,14 @@ import { DashBox, KV, Meter } from '../../ui/DashPage';
 import { useState } from 'react';
 
 export const YOUTH_ATTR_GROUPS: { title: string; keys: (keyof Player['attributes'])[] }[] = [
-  { title: 'Technisch', keys: ['technique', 'firstTouch', 'shooting', 'shotPower', 'longShots', 'passing', 'longPassing', 'crossing', 'dribbling', 'ballControl', 'heading'] },
+  { title: 'Technisch', keys: ['technique', 'firstTouch', 'shooting', 'shotPower', 'longShots', 'passing', 'longPassing', 'crossing', 'dribbling', 'heading'] },
   { title: 'Defensiv', keys: ['tackling', 'marking', 'positioning', 'interceptions'] },
   { title: 'Physisch', keys: ['stamina', 'speed', 'acceleration', 'strength', 'jumping', 'agility', 'balance'] },
-  { title: 'Mental', keys: ['vision', 'composure', 'concentration', 'decisions', 'workRate', 'teamwork', 'flair'] },
+  { title: 'Mental', keys: ['vision', 'composure', 'concentration', 'decisions', 'offTheBall', 'teamwork', 'flair'] },
 ];
 
 export const YOUTH_GK_GROUP: { title: string; keys: (keyof Player['attributes'])[] } =
-  { title: 'Torwart', keys: ['reflexes', 'handling', 'kicking', 'aerialReach', 'oneOnOnes', 'communication'] };
+  { title: 'Torwart', keys: ['reflexes', 'handling', 'kicking', 'aerialReach', 'oneOnOnes', 'communication', 'rushingOut'] };
 
 export function YouthModal({ g, player, club, onClose, onChange, foreign = false }: {
   g: Game; player: Player; club: Club; onClose: () => void; onChange: () => void;

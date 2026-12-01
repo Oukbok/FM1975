@@ -28,7 +28,7 @@ export interface TeamTraits {
   aggr: number;
   /** Führung: Kapitän auf dem Platz, sonst bester Führungsspieler − 8. */
   lead: number;
-  /** Pressingresistenz von Abwehr und Mittelfeld: Ballkontrolle, Ballannahme, Nervenstärke, Erfahrung. */
+  /** Pressingresistenz von Abwehr und Mittelfeld: Ballannahme, Technik, Ruhe, Erfahrung. */
   resist: number;
   /** Tempo der Offensive (Angreifer + offensive Außen) bzw. der Abwehr. */
   paceAtt: number;
@@ -70,7 +70,7 @@ export function computeTraits(pitch: MPlayer[], captainId: string | null): TeamT
     lead: cap ? A(cap).leadership ?? 60 : Math.max(...field.map((m) => A(m).leadership ?? 50)) - 8,
     resist: avg(bk.map((m) => {
       const a = A(m);
-      return a.ballControl * 0.35 + a.firstTouch * 0.2 + a.composure * 0.25 + (a.experience ?? 50) * 0.2;
+      return a.firstTouch * 0.45 + a.technique * 0.1 + a.composure * 0.25 + (a.experience ?? 50) * 0.2;
     }), 60),
     paceAtt: avg((att.length ? att : field).map(paceSkill), 60),
     paceDef: avg((def.length ? def : field).map(paceSkill), 60),
@@ -87,7 +87,7 @@ export const teamworkBias = (t: TeamTraits): number => (t.teamwork - N.teamwork)
 
 /**
  * Fehler im Aufbau von `own` unter dem Pressing von `press` (Faktor auf die Fehlerquote):
- * Pressingresistenz (Ballkontrolle/Annahme/Nerven/Erfahrung), Konzentration (spät doppelt),
+ * Pressingresistenz (Annahme/Technik/Ruhe/Erfahrung), Konzentration (spät doppelt),
  * Kommandos des Torwarts und Führung gegen Laufbereitschaft und Aggressivität des Pressenden.
  */
 export function errorTraitF(own: TeamTraits, press: TeamTraits, minute: number): number {
@@ -189,7 +189,7 @@ export function paceDribBias(dr: MPlayer, def: MPlayer, wide: boolean): number {
 export type Why =
   | 'pace' | 'line' | 'pos' | 'drib' | 'agil' | 'flair' | 'strength' | 'balance' | 'tackle' | 'marking'
   | 'header' | 'jump' | 'height' | 'antic' | 'vision' | 'teamwork' | 'touch' | 'cross'
-  | 'conc' | 'tired' | 'nerves' | 'cool' | 'power' | 'reflex' | 'k1v1' | 'handling' | 'kicking' | 'comm';
+  | 'conc' | 'tired' | 'nerves' | 'cool' | 'power' | 'reflex' | 'k1v1' | 'handling' | 'kicking' | 'comm' | 'offball' | 'rushout';
 
 /** Ein Vergleich: Schlüssel, Wert des Gewinners, Wert des Verlierers, Gewicht. */
 export type WhyPart = [Why, number, number, number];
@@ -215,7 +215,8 @@ const H = (m: MPlayer) => 50 + ((m.p.height || 182) - 182) * 2.2;
 /** Laufduell: Tempo, hohe Linie oder Stellungsspiel des Verteidigers. */
 export function whyRace(win: MPlayer, lose: MPlayer, runnerWon: boolean, line: number): Why | undefined {
   if (runnerWon) {
-    const w = whyOf(win, lose, [['pace', paceSkill(win), paceSkill(lose), 1]], 4);
+    // Laufwege (Spielerwerte 2.0): der richtige Moment zum Start gegen die Aufmerksamkeit des Verteidigers.
+    const w = whyOf(win, lose, [['pace', paceSkill(win), paceSkill(lose), 1], ['offball', A(win).offTheBall ?? 50, A(lose).concentration, 0.55]], 4);
     return w === 'pace' && line > 0.1 ? 'line' : w;
   }
   return whyOf(win, lose, [['pace', paceSkill(win), paceSkill(lose), 1], ['pos', A(win).positioning, A(lose).decisions, 0.5]], 4);
@@ -246,7 +247,7 @@ export function whyAerial(win: MPlayer, lose: MPlayer): Why | undefined {
   ], 7);
 }
 
-/** Abgefangener Pass: Antizipation (Abfangen/Stellungsspiel) gegen Passspiel/Übersicht. */
+/** Abgefangener Pass: Antizipation (Spielgespür/Stellungsspiel) gegen Passspiel/Übersicht. */
 export function whyIntercept(icp: MPlayer, passer: MPlayer): Why | undefined {
   return whyOf(icp, passer, [['antic', (A(icp).interceptions + A(icp).positioning) / 2, (A(passer).passing + A(passer).vision) / 2, 0.6]], 7);
 }
@@ -269,6 +270,7 @@ export function whyFinish(shooter: MPlayer, keeper: MPlayer | undefined, kind: '
   }
   if (saved && keeper && keeper.group === 'GK') {
     const k = A(keeper);
+    if (kind === 'oneOnOne' && (k.rushingOut ?? 0) >= 82 && (k.rushingOut ?? 0) > k.oneOnOnes) return 'rushout';
     if (kind === 'oneOnOne' && k.oneOnOnes >= 80) return 'k1v1';
     if (xg >= 0.15 && k.reflexes >= 80) return 'reflex';
     return undefined;

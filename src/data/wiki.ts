@@ -1264,7 +1264,7 @@ Bei einer Aufwertung zeigt die Bühne zusätzlich, **welche Werte** gestiegen si
 Damit eine 99 etwas Besonderes bleibt, gelten bei Aufwertungen drei Grenzen:
 - **Paradewerte:** Jeder Spieler hat null bis zwei Werte, in denen er herausragen kann – meist seine besten Kernwerte (z. B. Kopfball beim Abwehrturm). Nur sie können 99 erreichen und wachsen bevorzugt. Das Profil markiert sie nicht; man erkennt sie mit der Zeit an den Werten.
 - **Übrige Werte** wachsen höchstens bis etwa vier Punkte über sein Potenzial, nie über 95. Werte ohne Bedeutung für seine Position steigen nebenbei höchstens bis 90.
-- **Professionalität:** Ohne sie kein Weltstar. Höchster Einzelwert je Stufe: sehr niedrig 88 · niedrig 91 · mittel 94 · hoch 97 · sehr hoch 99. Über einer Stärke von 80 / 84 / 88 / 91 (sehr hoch: keine Grenze) kommt nur noch ein Fünftel der Entwicklung an. Ausnahme Straßenfußballer: Ein Paradewert in Dribbling oder Genius darf auch mit geringerer Professionalität bis 97 steigen.
+- **Professionalität:** Ohne sie kein Weltstar. Höchster Einzelwert je Stufe: sehr niedrig 88 · niedrig 91 · mittel 95 · hoch und sehr hoch 99; ein Paradewert erreicht ab mittlerer Professionalität die 99. Über einer Stärke von 82 / 86 / 89 / 92 (sehr hoch: keine Grenze) kommt nur noch ein Fünftel der Entwicklung an. Ausnahme Straßenfußballer: Ein Paradewert in Dribbling oder Kreativität darf auch mit geringerer Professionalität bis 97 steigen.
 - **Hohe Werte kosten mehr:** Ein Punkt über 90 wird viel seltener vergeben als einer bei 70 – die Entwicklung verteilt sich breiter.
 
 Bestehende Werte sinken durch diese Grenzen nie; sie bremsen nur weiteres Wachstum.
@@ -1380,17 +1380,19 @@ Jede Position bewertet bestimmte Attribute stärker als andere. Diese Gewichte (
 ### Wichtigste Attribute je Position
 | Position | Top-Attribute (Gewicht) |
 |----------|--------------------------|
-| Torwart (TW) | Reflexe 3.0, Fangsicherheit 2.5, 1-gegen-1 2.0, Luftherrschaft 1.5 |
-| Libero (LIB) | Stellungsspiel 2.5, Abfangen 2.2, Manndeckung/Zweikampf 1.8, Passspiel 1.8 |
-| Innenverteidiger (IV) | Manndeckung 2.8, Zweikampf 2.8, Kopfball 2.2, Kraft 2.0 |
-| Rechter/Linker Verteidiger (RV/LV) | Zweikampf 2.0, Tempo 2.0, Ausdauer 2.0, Manndeckung 1.8 |
-| Defensives MF (DM) | Zweikampf 2.2, Abfangen 2.2, Stellungsspiel 2.0, Passspiel 2.0 |
-| Zentrales MF (ZM) | Passspiel 2.5, Übersicht 2.2, Technik 2.0, Ausdauer 1.8 |
-| Rechter/Linker Mittelfeldspieler (RM/LM) | Flanken 2.2, Ausdauer 2.0, Laufbereitschaft 1.8, Tempo 1.8, Passspiel 1.6 |
-| Offensives MF (OM) | Technik 2.2, Übersicht 2.2, Passspiel 2.0, Dribbling 1.8 |
-| Rechtsaußen/Linksaußen (RA/LA) | Tempo 2.4, Dribbling 2.2, Flanken 2.0, Antritt 2.0 |
-| Mittelstürmer (MS) | Abschluss 2.8, Kopfball 2.0, Schusskraft 1.8, Nervenstärke 1.8 |
-| Hängende Spitze (HS) | Abschluss 2.0, Dribbling 2.0, Technik 2.0, erster Kontakt 1.8 |
+| Torwart (TW) | Reflexe 3.0, Fangsicherheit 2.5, Eins-gegen-Eins 2.0, Hohe Bälle 1.5, Ablaufen 0.8 (ab 1992 1.2) |
+| Libero (LIB) | Stellungsspiel 2.5, Spielgespür 2.2, Deckung/Tackling 1.8, Passspiel 1.8 |
+| Innenverteidiger (IV) | Deckung 2.8, Tackling 2.8, Kopfball 2.2, Kraft 2.0 |
+| Rechter/Linker Verteidiger (RV/LV) | Tackling 2.0, Schnelligkeit 2.0, Ausdauer 2.0, Deckung 1.8 |
+| Defensives MF (DM) | Tackling 2.2, Spielgespür 2.2, Stellungsspiel 2.0, Passspiel 2.0 |
+| Zentrales MF (ZM) | Passspiel 2.5, Übersicht 2.2, Technik 2.0, Ausdauer 1.8, Ballannahme 1.8 |
+| Rechter/Linker Mittelfeldspieler (RM/LM) | Flanken 2.2, Ausdauer 2.0, Schnelligkeit 1.8, Passspiel 1.6 |
+| Offensives MF (OM) | Technik 2.2, Übersicht 2.2, Ballannahme 2.2, Passspiel 2.0, Dribbling 1.8, Laufwege 1.1 |
+| Rechtsaußen/Linksaußen (RA/LA) | Schnelligkeit 2.4, Dribbling 2.2, Flanken 2.0, Antritt 2.0, Laufwege 1.2 |
+| Mittelstürmer (MS) | Abschluss 2.8, Kopfball 2.0, Schusskraft 1.8, Ruhe 1.8, Laufwege 1.8 |
+| Hängende Spitze (HS) | Abschluss 2.0, Dribbling 2.0, Technik 2.0, Ballannahme 1.8, Laufwege 1.6 |
+
+Führungsqualitäten, Lauffreudigkeit und Aggressivität zählen seit 12/2026 als **Persönlichkeit** nicht mehr in die Eignung (sie stehen im Reiter Charakter und wirken weiter im Spiel: Kapitän, Pressing, Zweikampfhärte, Karten).
 
 Rechte und linke Positionen haben dieselben Gewichte; die Seite entscheidet die **Vertrautheit**. Der **starke Fuß** zählt nicht in die Eignung, sondern nur im Spiel bei Pässen, Flanken und Schüssen (siehe *Positionen & Seiten*).
 
@@ -1795,12 +1797,12 @@ Laufbereitschaft folgt der Spalte „Duelle“, die Konzentration der Abwehr sin
 
 ## Jede Aktion ist ein Duell
 Ein Angriff besteht aus mehreren Schritten, und jeder Schritt wird zwischen **zwei konkreten Spielern** mit den passenden Attributen entschieden:
-- **Pass:** Passspiel, Technik, Übersicht, Entscheidungen gegen Abfangen, Stellungsspiel, Konzentration des Verteidigers.
-- **Zweikampf / Dribbling:** Dribbling, Ballkontrolle, Beweglichkeit, Balance, Antritt, Kreativität gegen Tackling, Stärke, Aggressivität, Antritt, Manndeckung, Stellungsspiel.
-- **Flanke:** Erst muss der Außenspieler gegen seinen Gegenspieler zur Flanke kommen, dann zählt sein Wert **Flanken**. Hohe Bälle: **Kopfballduell** (Kopfball, Sprungkraft, Stärke, **Körpergröße**), der Torwart kann mit **Strafraumbeherrschung** abfangen. Flache Bälle: Duell um den Ball im Rückraum.
+- **Pass:** Passspiel, Technik, Übersicht, Entscheidungen gegen Spielgespür, Stellungsspiel, Konzentration des Verteidigers.
+- **Zweikampf / Dribbling:** Dribbling, Ballannahme, Beweglichkeit, Balance, Antritt, Kreativität gegen Tackling, Stärke, Aggressivität, Antritt, Manndeckung, Stellungsspiel.
+- **Flanke:** Erst muss der Außenspieler gegen seinen Gegenspieler zur Flanke kommen, dann zählt sein Wert **Flanken**. Hohe Bälle: **Kopfballduell** (Kopfball, Sprungkraft, Kraft, **Körpergröße**), der Torwart kann mit **Hohe Bälle** abfangen. Flache Bälle: Duell um den Ball im Rückraum.
 - **Steilpass & Konter:** Pass in die Tiefe, dann das **Timing** des Läufers gegen die Abseitslinie, danach das **Laufduell** (Schnelligkeit, Antritt gegen Tempo und Stellungsspiel des Verteidigers).
 - **Langer Ball:** Weiter Pass, Kopfballduell des Zielspielers, Ablage auf den zweiten Mann.
-- **Abschluss:** Abschluss, Schusskraft, Ruhe, Technik (Distanzschuss: Fernschüsse; Kopfball: Kopfball) gegen den Torwart in genau dieser Situation – Reflexe und Stellungsspiel, **Eins gegen eins** bei Großchancen, Strafraumbeherrschung bei Kopfbällen. Verteidiger können Schüsse blocken.
+- **Abschluss:** Abschluss, Schusskraft, Ruhe, Technik (Distanzschuss: Fernschuss; Kopfball: Kopfball) gegen den Torwart in genau dieser Situation – Reflexe und Stellungsspiel, **Eins gegen eins** bei Großchancen, Strafraumbeherrschung bei Kopfbällen. Verteidiger können Schüsse blocken.
 - **Standards:** Der Eckenschütze (Wert **Ecken**) bzw. Freistoßschütze bestimmt die Qualität der Hereingabe; bei Ecken rücken die Innenverteidiger mit auf. Direkte Freistöße und Elfmeter: Schütze gegen Torwart.
 - **Fouls & Karten:** Ein geschlagener Verteidiger foult umso eher, je aggressiver und schlechter im Tackling er ist und je härter die Taktik; Karten hängen an Aggressivität und Disziplin (Ruhe, Konzentration) – **Erfahrung** hilft in hitzigen Phasen.
 - **Erfahrung:** spiegelt die Laufbahn und sinkt nie. Sie wächst mit jedem Pflichtspiel (je Einsatzminuten; je wichtiger der Wettbewerb, desto mehr: Pokal und Gipfelpokal etwas, **Europapokal, Relegation, Transatlantik-Pokal/Klub-Weltturnier deutlich mehr**; Spieler bis 21 schneller, ab 32 etwas langsamer, je erfahrener, desto langsamer), mit **Länderspielen** (WM/EM-Spiele zählen mehr) und mit **Titeln** (Meisterschaft und Europapokalsieg am meisten, Stammspieler mehr als Ergänzungsspieler). **Vielfalt zählt:** Der erste Einsatz in einem neuen Wettbewerb (Pokal, Europapokal, Länderspiel, WM/EM, Relegation, Gipfelpokal, Transatlantik-Pokal) gibt einen einmaligen Schub, und wer schon in vielen verschiedenen Wettbewerben gespielt hat, nimmt aus jedem Spiel etwas mehr mit. Ein Stammspieler mit vielen Spielen kommt etwa mit 30–33 auf 90, Nationalspieler mit Europapokal und Turnieren schon mit 28–30, Reservisten fast nie. Im Profil (Reiter Allgemein) steht, woher die Erfahrung dieser Saison kommt, im Bewertungsprotokoll der Fortschritt seit der letzten Bewertung. Erfahrene Spieler schwanken weniger in der Tagesform (**Konstanz**) und spielen in wichtigen Spielen (Derby, Pokal, Europapokal, enge Schlussphase) etwas stärker – bis etwa 1,5 %, unerfahrene entsprechend schwächer.
@@ -1814,12 +1816,14 @@ Kein Wert ist Dekoration. Neben den Duellen oben wirken die Attribute so:
 - **Laufbereitschaft (Mannschaft):** mehr Spieler gehen mit nach vorn, das Pressing erzwingt mehr Fehler, und nach einem Ballverlust eilen alle zurück – der Gegner kontert seltener.
 - **Teamwork:** Kombinationen, Steil- und Konterpässe kommen öfter an (abgestimmte Laufwege); die Abseitsfalle schnappt nur bei einer eingespielten Kette zu.
 - **Konzentration:** weniger Patzer im Aufbau – besonders in der Schlussphase, wenn unkonzentrierte Abwehrreihen nachlassen.
-- **Ballkontrolle, Ballannahme, Ruhe und Erfahrung** von Abwehr und Mittelfeld: Pressingresistenz – wer sie hat, verliert unter Druck seltener den Ball. Die **Ballannahme** des Empfängers hilft auch bei jedem Pass in den Strafraum und beim Mitnehmen im Lauf.
+- **Ballannahme, Technik, Ruhe und Erfahrung** von Abwehr und Mittelfeld: Pressingresistenz – wer sie hat, verliert unter Druck seltener den Ball. Die **Ballannahme** des Empfängers hilft auch bei jedem Pass in den Strafraum und beim Mitnehmen im Lauf.
 - **Aggressivität:** mehr Fouls und Karten, aber auch ein wuchtigeres Pressing – ein Abwägen.
 - **Führung:** Ein Kapitän mit Führungsqualität hebt die Elf leicht an (bis etwa 3 %), nimmt ihr in heiklen Momenten den Druck und sorgt für weniger Fehler.
-- **Übersicht:** der eine Pass, der eine Großchance öffnet. **Flair:** der Kreative sucht nach dem Dribbling öfter selbst den Abschluss.
+- **Übersicht:** der eine Pass, der eine Großchance öffnet. **Kreativität:** der Kreative sucht nach dem Dribbling öfter selbst den Abschluss.
+- **Laufwege:** wer im richtigen Moment startet, schlägt die Abseitsfalle und läuft sich im Strafraum frei. **Spielgespür:** das Spiel lesen – Pässe abfangen, Abpraller erahnen.
+- **Ablaufen (Torwart):** kommt bei Steilpässen früh heraus und verkürzt den Winkel im Eins gegen Eins.
 - **Deckung:** Zuordnung im Strafraum bei Flanken und Ecken. **Kommandos des Torwarts:** die Abwehr steht bei hohen Bällen besser, es gibt weniger Fehler.
-- **Fangsicherheit:** ein Torwart, der den Ball festhält, lässt kaum Nachschüsse zu. **Abschlag:** schneller Abwurf/Abschlag nach Paraden und gefangenen Flanken leitet Konter ein; jeder fünfte lange Ball kommt direkt vom Torwart.
+- **Fangsicherheit:** ein Torwart, der den Ball festhält, lässt kaum Nachschüsse zu. **Spieleröffnung:** schneller Abwurf/Abschlag nach Paraden und gefangenen Flanken leitet Konter ein; jeder fünfte lange Ball kommt direkt vom Torwart.
 - **Freistöße/Ecken/Elfmeter, Schusskraft, Weitschuss:** Qualität der Standards und der Fernschüsse.
 
 Alle diese Wirkungen sind auf typische Ligawerte ausgerichtet: Eine durchschnittliche Mannschaft spielt wie bisher, Stärken und Schwächen verschieben das Spiel. Der **Kommentar** erzählt, welches Attribut eine Szene entschieden hat („… läuft ihm einfach davon“, „steigt am höchsten“, „eiskalt“, „Glanzparade“).
@@ -4885,7 +4889,7 @@ Gespielt wird wie bei den deutschen Turnieren (sechs bzw. acht Teams, zwei Grupp
 ## Modus
 Sechs Teams je Turnier (zwei Dreiergruppen, Halbfinale, Spiel um Platz 3, Finale); Hallenfinale mit zwei Vierergruppen über zwei Tage.
 Fünf Feldspieler plus Torwart, Rundumbande, Gruppenspiele 12 Minuten, K.-o.-Spiele 2 × 10 Minuten, Neunmeterschießen bei Remis,
-Zwei-Minuten-Strafen. Die Hallenstärke zählt Technik, Ballkontrolle, Antritt und Wendigkeit stärker als Kopfball und Härte; Außenseiter gewinnen öfter als draußen.
+Zwei-Minuten-Strafen. Die Hallenstärke zählt Technik, Ballannahme, Antritt und Beweglichkeit stärker als Kopfball und Härte; Außenseiter gewinnen öfter als draußen.
 
 ## Hallenfinal-Wertung
 Unter **Statistiken › Halle** zeigt die Box **Hallenfinal-Wertung** alle Teams mit ihren Punkten aus den Qualifikationsturnieren: Turniere, Spiele, Punkte, Tore und der **Schnitt (Ø Punkte je Spiel)**, nach dem wie in der Wirklichkeit sortiert wird (dann Tordifferenz je Spiel, dann Tore). Eine Linie trennt die **8 Hallenfinal-Plätze**; startberechtigt sind nur Vereine der beiden oberen Ligen (Gäste aus dem Ausland und Amateure stehen grau darunter). Steht das Feld, siehst du **dabei**, **Nachrücker**, **verzichtet** (Spitzenvereine sagen manchmal ab) und **verhindert** (Pflichtspiel an den Hallenfinal-Tagen); nach dem Hallenfinale die Endplatzierung. Vor dem ersten Turnier stehen alle gemeldeten Teams bei 0. In Wintern ohne Hallenfinale (vor 1988, 2002–2004) zählt die **Hallen-Wertung** nach Turniersiegen, dann Punkten. Über die kleine Auswahl rechts oben siehst du die Endwertung früherer Winter.
@@ -4896,7 +4900,7 @@ Unter **Statistiken › Halle** zeigt die Box **Hallenfinal-Wertung** alle Teams
 Jeder Spieler, der mit einem Erstliga- oder Zweitligakader in der Halle steht, sammelt über die Winter einen **Hallenruf**: **+1 je Hallentor, +3 je Turniersieg, +5 zusätzlich je Hallenfinal-Sieg**. Die Torschützen deiner Spiele im Textmodus zählen wie gespielt; alle übrigen Tore werden nach Torgefahr in der Halle (Hallenwert, Schuss, Dribbling) auf die Feldspieler verteilt – auch bei den Turnieren, die im Hintergrund laufen. Wer zu den rund **15 besten aktiven Hallenspielern** gehört und selbst für die Halle taugt (**Hallenwert höchstens 2 unter der Stärke draußen**, Torhüter immer), gilt als **Hallenspezialist** – ein technisch schwacher Verteidiger wird es also nicht allein über die Turniersiege seiner Mannschaft – die Schwelle hängt also von der Epoche ab: In den frühen Wintern bis 1987 (wenige Turniere, kein Hallenfinale) reicht ein Ruf von etwa 6 bis 30, in der Hallenfinal-Zeit 1988–2001 braucht es meist 35 bis 60, ohne Hallenfinale ab 2002 wieder etwas weniger. Nach dem letzten Hallenwinter 2004 bleibt die Schwelle stehen, die Spezialisten werden nach und nach weniger. Die aktuelle Schwelle steht in der Fußnote der Hallenkönige. Hallenspezialisten tragen ein kleines Etikett in der Hallenkader-Auswahl, im Hallenkader der Gegner und im Spielerprofil (Karriere › Auszeichnungen, dort auch Tore, Turniere und Siege). Unter **Statistiken › Halle** schaltest du die Box **Hallenfinal-Siegerliste** auf **Hallenkönige** um: die ewige Bestenliste mit Toren, Turnieren, Siegen, Hallenfinal-Siegen und Ruf (Klick auf Tore/Siege/Ruf sortiert). Spieler im Ruhestand bleiben grau in der Liste. Ältere Spielstände beginnen mit einer leeren Liste.
 
 ## Hallentraining
-Von 1976 bis 2004 gibt es im Trainingsplan (Reiter **Technik**) den Baustein **Hallentraining** (mittel, Belastung 3): Fünf gegen fünf mit Bande fördert leicht **Technik, Ballannahme, Ballkontrolle, Dribbling, Wendigkeit und Antritt** – die Werte, die in der Halle zählen, aber schwächer als die Technikschulung. Volle Wirkung nur **November bis Januar**; außerhalb davon wirkt er nur halb. Dazu **Hallenform**: Jede Einheit in den 14 Tagen vor einem Hallenturnier gibt deinem Verein **+0,5 Hallenstärke, höchstens +2** (≈ 5 % mehr Torerwartung, etwa so viel wie die Stammfünf durchspielen zu lassen). Die Startseite der Hallen-Show zeigt den Bonus neben der Hallenstärke. Nach 2004 ersetzt der Trainerstab den Baustein durch die Technikschulung. KI-Vereine trainieren nicht gezielt für die Halle.
+Von 1976 bis 2004 gibt es im Trainingsplan (Reiter **Technik**) den Baustein **Hallentraining** (mittel, Belastung 3): Fünf gegen fünf mit Bande fördert leicht **Technik, Ballannahme, Dribbling, Beweglichkeit und Antritt** – die Werte, die in der Halle zählen, aber schwächer als die Technikschulung. Volle Wirkung nur **November bis Januar**; außerhalb davon wirkt er nur halb. Dazu **Hallenform**: Jede Einheit in den 14 Tagen vor einem Hallenturnier gibt deinem Verein **+0,5 Hallenstärke, höchstens +2** (≈ 5 % mehr Torerwartung, etwa so viel wie die Stammfünf durchspielen zu lassen). Die Startseite der Hallen-Show zeigt den Bonus neben der Hallenstärke. Nach 2004 ersetzt der Trainerstab den Baustein durch die Technikschulung. KI-Vereine trainieren nicht gezielt für die Halle.
 
 ## Deine Entscheidung
 Einladungen kommen Anfang November als Nachricht und stehen unter **Statistiken › Halle**: **Zusage** oder **Absage**. Wer mitfährt, legst du erst am Turniertag auf der Startseite der Hallen-Show fest (ein Torwart, fünf bis sieben Feldspieler; Vorlagen Stammkräfte/Gemischt/Nachwuchs). Ist die Hallen-Show ausgeschaltet oder triffst du keine Wahl, stellt der Trainer eine gemischte Auswahl auf.

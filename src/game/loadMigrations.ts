@@ -70,6 +70,7 @@ import { bindAiJudgement } from './aiJudgement';
 import { migrateContracts2 } from './contractClausesGame';
 import { migratePositionSkills } from './positionsGame';
 import { migratePositions2 } from './positions2Migration';
+import { migrateValueSet2 } from './valueSet2Migration';
 import { migrateDressingRoom } from './dressingRoomGame';
 import { migrateCohesion } from './cohesionGame';
 import { migrateHarmony } from './harmonyGame';
@@ -139,6 +140,8 @@ export function prepareLoadedGame(g: Game): void {
   applyLeagueBalance(g); // Talent-Salz, Jugendpotenzial, Weltklasse-Bremse des Spielstands (sonst erst im ersten processDay)
   // Positionen 2.0: alte Kürzel VS/AV/FL → IV, RV/LV, RA/LA (vor allem, was Positionen bewertet).
   try { migratePositions2(g); } catch (err) { console.error('Positionen-2.0-Umrechnung fehlgeschlagen:', err); }
+  // Spielerwerte 2.0: Laufwege, Ablaufen, Ballkontrolle aufgelöst (game/valueSet2Migration.ts).
+  try { migrateValueSet2(g); } catch (err) { console.error('Werteset-2.0-Umrechnung fehlgeschlagen:', err); }
   for (const p of Object.values(g.players)) {
     if (p.isYouth) continue;
     if (p.development.basePotential == null) { ensureDevFields(p); refreshOverall(p); updateScoutEstimate(p, 0.3, p.clubId === g.managedClubId); }

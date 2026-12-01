@@ -128,13 +128,13 @@ export const EFFECT_GROUPS: { key: string; label: string; attrs: AttributeKey[] 
   { key: 'ausdauer', label: 'Ausdauer', attrs: ['stamina', 'fitness', 'workRate'] },
   { key: 'tempo', label: 'Schnelligkeit', attrs: ['speed', 'acceleration', 'agility', 'balance'] },
   { key: 'kraft', label: 'Kraft', attrs: ['strength', 'jumping', 'aggression'] },
-  { key: 'technik', label: 'Technik', attrs: ['technique', 'firstTouch', 'ballControl', 'dribbling', 'flair'] },
+  { key: 'technik', label: 'Technik', attrs: ['technique', 'firstTouch', 'dribbling', 'flair'] },
   { key: 'pass', label: 'Passspiel', attrs: ['passing', 'longPassing', 'vision', 'crossing'] },
-  { key: 'abschluss', label: 'Abschluss', attrs: ['shooting', 'shotPower', 'longShots', 'heading'] },
+  { key: 'abschluss', label: 'Abschluss', attrs: ['shooting', 'shotPower', 'longShots', 'heading', 'offTheBall'] },
   { key: 'defensive', label: 'Defensive', attrs: ['tackling', 'marking', 'interceptions', 'positioning'] },
   { key: 'kopf', label: 'Spielverständnis', attrs: ['decisions', 'concentration', 'teamwork', 'composure', 'leadership'] },
   { key: 'standards', label: 'Standards', attrs: ['freeKicks', 'corners', 'penalties'] },
-  { key: 'torwart', label: 'Torwart', attrs: ['reflexes', 'handling', 'oneOnOnes', 'aerialReach', 'kicking', 'communication'] },
+  { key: 'torwart', label: 'Torwart', attrs: ['reflexes', 'handling', 'oneOnOnes', 'aerialReach', 'kicking', 'communication', 'rushingOut'] },
 ];
 const GROUP_OF: Partial<Record<AttributeKey, string>> = {};
 for (const g of EFFECT_GROUPS) for (const a of g.attrs) GROUP_OF[a] = g.key;

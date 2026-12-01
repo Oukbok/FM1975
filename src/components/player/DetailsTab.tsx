@@ -102,7 +102,7 @@ export default function DetailsTab({ p, onChange }: { p: Player; onChange: () =>
         <Section title="Belastung">
           <StatusLine kind="frische" value={freshness100(p)} />
           <StatusLine kind="fitness" value={fitness100(p)} />
-          <Bar label="Robustheit" value={attrSpan(p, 'strength').mid} text={spanText(attrSpan(p, 'strength'))} />
+          <Bar label="Kraft" value={attrSpan(p, 'strength').mid} text={spanText(attrSpan(p, 'strength'))} />
           <div className="pp2-hidden"><HiddenLine g={g} p={p} trait="verletzung" /></div>
         </Section>
       </div>
