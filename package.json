@@ -16,6 +16,7 @@
     "test:negotiation": "node scripts/run-ts.mjs tests/negotiation-test.ts",
     "test:loans": "node scripts/run-ts.mjs tests/loans-test.ts",
     "test:saves": "node scripts/build.mjs && node tests/save-idb.mjs",
+    "test:stalechunks": "node scripts/build.mjs && node tests/stale-chunks.mjs && node tests/poisoned-chunk.mjs",
     "test:desktop": "node tests/desktop-test.mjs",
     "test:images": "node tests/image-assets-check.mjs",
     "test:editor": "node scripts/build.mjs && node tests/editor-ui.mjs && node tests/editor-qol.mjs && node tests/dataset-lib.mjs",

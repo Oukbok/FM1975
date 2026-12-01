@@ -63,6 +63,8 @@
 [data-fs] .btn-continue.fixed { font-size: 17.6px; }
 [data-fs] .next-ev-hint { font-size: 15px; }
 [data-fs] .save-toast { font-size: 17.6px; }
+[data-fs] .load-error { font-size: 17.6px; }
+[data-fs] .crash-screen pre { font-size: 17.6px; }
 [data-fs] .nav-badge { font-size: 14px; }
 
 /* 02-startmenu.css */
@@ -1659,6 +1661,7 @@
 [data-fs] .tax-ph-name { font-size: 32px; }
 [data-fs] .tax-tab { font-size: 17.6px; }
 [data-fs] .tax-sec { font-size: 21px; }
+[data-fs] .tax-roles:is([data-n="5"], [data-n="6"]) .tax-role-b { font-size: .9em; }
 [data-fs] .tax-hm-top > b { font-size: 17.6px; }
 [data-fs] .tax-hm-why { font-size: 17.6px; }
 [data-fs] .tax-hm-bar { font-size: 17.6px; }
@@ -1809,6 +1812,8 @@
 [data-fs] .rb2-verdict { font-size: 20px; }
 [data-fs] .rb2-reasons li { font-size: 17.6px !important; }
 [data-fs] .rb2-reasons li.note { font-size: 17.6px !important; }
+[data-fs] .rb2-gain { font-size: 17.6px; }
+[data-fs] .rb2-gain-why { font-size: 17.6px; }
 [data-fs] .rb2-sum-title { font-size: 34px; }
 [data-fs] .rb2-sum-lines { font-size: 19px; }
 [data-fs] .rb2-sum-prev { font-size: 17.6px; }
@@ -1901,7 +1906,7 @@
 [data-fs] .pp2-kv > b { font-size: 17.6px; }
 [data-fs] .pp2-kv > b.pp2-big { font-size: 30px; }
 [data-fs] .pp2-nat { font-size: 15px; }
-[data-fs] .pp2-postable th { font-size: 17.6px; }
+[data-fs] .pp2-posth { font-size: 17.6px; }
 [data-fs] .pp2-poscell { font-size: 17.6px; }
 [data-fs] .pp2-posval { font-size: 17.6px; }
 [data-fs] .pp2-fl { font-size: 17.6px; }
@@ -1923,9 +1928,11 @@
 [data-fs] .pp2-tabs .tab { font-size: 17.6px; }
 [data-fs] .pp2-tabs.many .tab { font-size: 17.6px; }
 [data-fs] .pp2-tabbody .pp-stat-num { font-size: 20px; }
+[data-fs] .pp2-rowbtn { font-size: 17.6px; }
 [data-fs] .pp2-tile-lbl { font-size: 15px; }
 [data-fs] .pp2-tile-big { font-size: 32px; }
 [data-fs] .pp2-tile-sub { font-size: 17.6px; }
+[data-fs] .trait-chip { font-size: 17.6px; }
 [data-fs] .chs-lbl { font-size: 17.6px; }
 [data-fs] .chs-word { font-size: 17.6px; }
 [data-fs] .chs-hint { font-size: 17.6px; }
@@ -1966,6 +1973,10 @@
 [data-fs] .rl-spark-empty { font-size: 17.6px; }
 [data-fs] .rl-badge { font-size: 17.6px; }
 [data-fs] .rl-badge > b { font-size: 15px; }
+[data-fs] .mentor-row { font-size: 17.6px; }
+[data-fs] .mentor-headrow { font-size: 17.6px; }
+[data-fs] .mentor-learns em { font-size: 17.6px; }
+[data-fs] .pp3-date { font-size: 17.6px; }
 
 /* 28-playercard.css */
 [data-fs] .pc-card { font-size: 17.6px; }

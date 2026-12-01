@@ -18,6 +18,7 @@ import { installEllipsisTitles } from './ui/ellipsisTitle';
 import { installStableTables } from './ui/stableTables';
 import { preloadUiTextures } from './ui/imagePreload';
 import { setCompetitionDate } from './data/competitions/overrides';
+import { isChunkLoadError, reloadAfterChunkError, takePendingLoad } from './ui/chunkReload';
 
 // Code-Splitting (scripts/build.mjs): Das Hauptmenü startet ohne die Spiel-Shell, ohne
 // Laden-Nachrüstungen und ohne den Spielaufbau. Diese Stücke werden geladen, sobald sie
@@ -88,18 +89,36 @@ export default function App() {
   }, [rerender]);
 
   // --- Spiel laden ---
+  // Scheitert das Laden, erscheint eine Meldung (vorher brach es still ab). Fehlen Programmteile,
+  // weil inzwischen eine neue Fassung veröffentlicht wurde, lädt die Seite neu und lädt dann weiter.
+  const [loadErr, setLoadErr] = useState<string | null>(null);
   const doLoad = useCallback(async (slot: string) => {
-    const s = await loadGame<Game>(slot);
-    if (!s) return;
-    (await loadMigrations()).prepareLoadedGame(s.game);
-    // Spieltempo aus den Einstellungen (nicht das im Spielstand gespeicherte).
-    s.game.calendar.speedMs = loadSettings().speedMs;
-    await (await loadWarm()).warmGameImages(s.game).catch(() => {});
-    gameRef.current = s.game;
-    setCurrentSlot(slot);
-    setInGame(true);
-    rerender();
+    setLoadErr(null);
+    try {
+      const s = await loadGame<Game>(slot);
+      if (!s) throw new Error('Der Spielstand wurde nicht gefunden.');
+      (await loadMigrations()).prepareLoadedGame(s.game);
+      // Spieltempo aus den Einstellungen (nicht das im Spielstand gespeicherte).
+      s.game.calendar.speedMs = loadSettings().speedMs;
+      await (await loadWarm()).warmGameImages(s.game).catch(() => {});
+      gameRef.current = s.game;
+      setCurrentSlot(slot);
+      setInGame(true);
+      rerender();
+    } catch (e) {
+      if (isChunkLoadError(e) && reloadAfterChunkError(e, slot)) return;
+      console.error('Laden fehlgeschlagen', e);
+      setLoadErr(isChunkLoadError(e)
+        ? 'Es gibt eine neue Fassung des Spiels. Bitte die Seite neu laden (Strg+F5) und den Spielstand erneut laden.'
+        : `Der Spielstand konnte nicht geladen werden: ${e instanceof Error ? e.message : String(e)}`);
+    }
   }, [rerender]);
+  // Nach dem Neuladen wegen neuer Fassung: begonnenes Laden fortsetzen.
+  useEffect(() => {
+    if (!storeReady) return;
+    const slot = takePendingLoad();
+    if (slot) void doLoad(slot);
+  }, [storeReady, doLoad]);
 
   // --- Spiel verlassen (zurück ins Menü) ---
   const exitToMenu = useCallback(() => {
@@ -153,6 +172,12 @@ export default function App() {
   return (
     <DisplayFrame resolution={settings.resolution} uiScale={settings.uiScale}>
       {content}
+      {loadErr && (
+        <div className="load-error" role="alert">
+          <span>{loadErr}</span>
+          <button className="btn-sm" onClick={() => setLoadErr(null)}>OK</button>
+        </div>
+      )}
     </DisplayFrame>
   );
 }
