@@ -4,7 +4,7 @@
 // (components/country/CountryProfileContext.tsx) – überall, auch in Links/Knöpfen/klickbaren Zeilen;
 // `noLink` schaltet das ab (z. B. Kopf des Länderprofils selbst).
 // =============================================================================
-import { countryInfo, countryOfNat, type Canton } from '../../data/countryFlags';
+import { countryInfo, countryOfNat, type Canton, type FlagMark } from '../../data/countryFlags';
 import { useFloatTip } from '../status/StatusTip';
 
 /** Staatswappen der DDR, vereinfacht (Flagge ab 1959): Hammer und Zirkel im goldenen Ährenkranz,
@@ -30,17 +30,43 @@ function GdrEmblem() {
   );
 }
 
-/** Fünfzackiger Stern um (cx|cy) mit Außenradius r. */
-function starPath(cx: number, cy: number, r: number): string {
+/** Stern um (cx|cy) mit Außenradius r: `n` Zacken (Standard 5), Innenradius `inner`·r, Drehung in Grad
+ *  (0 = Spitze nach oben); `pentagram` = verflochtener Stern aus fünf Linien (Marokko). */
+function starPath(cx: number, cy: number, r: number, n = 5, inner = 0.4, rot = 0, pentagram = false): string {
   const pts: string[] = [];
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.4 : r;
-    pts.push(`${(cx + Math.cos(a) * rr).toFixed(2)} ${(cy + Math.sin(a) * rr).toFixed(2)}`);
+  const at = (a: number, rr: number) => `${(cx + Math.cos(a) * rr).toFixed(2)} ${(cy + Math.sin(a) * rr).toFixed(2)}`;
+  const a0 = -Math.PI / 2 + (rot * Math.PI) / 180;
+  if (pentagram) {
+    for (let i = 0; i < 5; i++) pts.push(at(a0 + (i * 4 * Math.PI) / 5, r));
+    return `M${pts.join('L')}Z`;
   }
+  for (let i = 0; i < n * 2; i++) pts.push(at(a0 + (i * Math.PI) / n, i % 2 ? r * inner : r));
   return `M${pts.join('L')}Z`;
 }
 
-/** Feld oben links über den Streifen (USA, Chile, Liberia, Uruguay, Griechenland). */
+/** Zeichen einer Flagge (Stern, Kreis, Rechteck, Pfad) im 30×20-Raster. */
+function MarkPart({ m }: { m: FlagMark }) {
+  switch (m.t) {
+    case 'star':
+      return <path d={starPath(m.x, m.y, m.r, m.n, m.inner, m.rot, m.pentagram)} fill={m.fill ?? 'none'} stroke={m.stroke} strokeWidth={m.sw} strokeLinejoin="round" />;
+    case 'circle':
+      return <circle cx={m.x} cy={m.y} r={m.r} fill={m.fill ?? 'none'} stroke={m.stroke} strokeWidth={m.sw} />;
+    case 'rect':
+      return <rect x={m.x} y={m.y} width={m.w} height={m.h} fill={m.fill} transform={m.rot ? `rotate(${m.rot} ${m.x + m.w / 2} ${m.y + m.h / 2})` : undefined} />;
+    default:
+      return <path d={m.d} fill={m.fill ?? 'none'} stroke={m.stroke} strokeWidth={m.sw} transform={m.rot ? `rotate(${m.rot} 15 10)` : undefined} />;
+  }
+}
+
+/** Anteile → Positionen (Streifen mit Gewichten `w`, sonst gleich breit). */
+function bands(n: number, w: number[] | undefined, len: number): { at: number; size: number }[] {
+  const ws = w && w.length === n ? w : Array(n).fill(1);
+  const sum = ws.reduce((a, b) => a + b, 0);
+  let acc = 0;
+  return ws.map((x) => { const at = (acc / sum) * len; acc += x; return { at, size: (x / sum) * len }; });
+}
+
+/** Feld oben links über den Streifen (USA, Chile, Liberia, Uruguay, Griechenland, Togo). */
 function CantonPart({ k, stripes, w, h }: { k: Canton; stripes: number; w: number; h: number }) {
   const cw = w * k.w, ch = (h / stripes) * k.rows, cx = cw / 2, cy = ch / 2, m = Math.min(cw, ch);
   const fg = k.fg ?? '#eef0f2';
@@ -50,6 +76,7 @@ function CantonPart({ k, stripes, w, h }: { k: Canton; stripes: number; w: numbe
       {k.mark === 'star' && <path d={starPath(cx, cy, m * 0.32)} fill={fg} />}
       {k.mark === 'sun' && <circle cx={cx} cy={cy} r={m * 0.26} fill={fg} />}
       {k.mark === 'cross' && <><rect x={cx - m * 0.1} y={0} width={m * 0.2} height={ch} fill={fg} /><rect x={0} y={cy - m * 0.1} width={cw} height={m * 0.2} fill={fg} /></>}
+      {k.mark === 'dots' && Array.from({ length: 20 }, (_, i) => <circle key={i} cx={(cw / 6) * ((i % 5) + 1) + (Math.floor(i / 5) % 2 ? cw / 12 : 0) - cw / 24} cy={(ch / 5) * (Math.floor(i / 5) + 1) - ch / 10} r={0.32} fill={fg} />)}
     </g>
   );
 }
@@ -60,10 +87,10 @@ export function CountryFlag({ country, height = 16, noLink = false }: { country:
   let body: JSX.Element;
   switch (f.kind) {
     case 'h':
-      body = <>{f.c.map((c, i) => <rect key={i} x={0} y={(h / f.c.length) * i} width={w} height={h / f.c.length + 0.2} fill={c} />)}{f.emblem === 'gdr' && <GdrEmblem />}{f.canton && <CantonPart k={f.canton} stripes={f.c.length} w={w} h={h} />}</>;
+      body = <>{bands(f.c.length, f.w, h).map((b, i) => <rect key={i} x={0} y={b.at} width={w} height={b.size + 0.2} fill={f.c[i]} />)}{f.emblem === 'gdr' && <GdrEmblem />}{f.canton && <CantonPart k={f.canton} stripes={f.c.length} w={w} h={h} />}</>;
       break;
     case 'v':
-      body = <>{f.c.map((c, i) => <rect key={i} x={(w / f.c.length) * i} y={0} width={w / f.c.length + 0.2} height={h} fill={c} />)}</>;
+      body = <>{bands(f.c.length, f.w, w).map((b, i) => <rect key={i} x={b.at} y={0} width={b.size + 0.2} height={h} fill={f.c[i]} />)}</>;
       break;
     case 'nordic':
       body = <><rect width={w} height={h} fill={f.bg} /><rect x={9} y={0} width={4} height={h} fill={f.cross} /><rect x={0} y={8} width={w} height={4} fill={f.cross} />{f.inner && <><rect x={10} y={0} width={2} height={h} fill={f.inner} /><rect x={0} y={9} width={w} height={2} fill={f.inner} /></>}</>;
@@ -79,12 +106,10 @@ export function CountryFlag({ country, height = 16, noLink = false }: { country:
       body = <><rect width={w} height={h} fill={f.bg} /><path d="M15 2.2 27.4 10 15 17.8 2.6 10Z" fill={f.fg} /><circle cx={15} cy={10} r={4.6} fill={f.globe} />
         {f.band && <path d="M10.6 9.1 Q15 7.9 19.5 10.6" fill="none" stroke={f.band} strokeWidth={0.9} />}</>;
       break;
-    case 'crescent':
-      body = <><rect width={w} height={h} fill={f.bg} /><circle cx={12} cy={10} r={5.2} fill={f.fg} /><circle cx={13.6} cy={10} r={4.2} fill={f.bg} /><circle cx={19} cy={10} r={1.6} fill={f.fg} /></>;
-      break;
     default:
-      body = <><rect width={w} height={h} fill={f.bg} />{f.dot && (f.center ? <circle cx={15} cy={10} r={5} fill={f.dot} /> : <circle cx={7} cy={6} r={2.4} fill={f.dot} />)}</>;
+      body = <rect width={w} height={h} fill={f.bg} />;
   }
+  if (f.marks) body = <>{body}{f.marks.map((m, i) => <MarkPart key={i} m={m} />)}</>;
   return (
     <svg className="cflag" data-country={noLink ? undefined : country} width={height * 1.5} height={height} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={countryInfo(country).name}>
       <g opacity={0.88}>{body}</g>
