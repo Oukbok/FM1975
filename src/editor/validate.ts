@@ -1,6 +1,7 @@
 // =============================================================================
 // Prüfungen des Editors (zusätzlich zu validateDataset aus dem Spiel).
 // =============================================================================
+import { attrKeyOf } from '../data/attrNames';
 import { Dataset, validateDataset } from '../data/dataset/schema';
 import { isFaceGroup } from '../data/faceGroups';
 import { LEGEND_TYPES } from '../data/legends/types';
@@ -176,6 +177,8 @@ export function checkDataset(d: Dataset): Issue[] {
     }
     if (!ALL_POSITIONS.includes(l.pos)) err(A, `${nm}: unbekannte Position „${l.pos}“.`, l.id);
     for (const p of l.pos2 ?? []) if (!ALL_POSITIONS.includes(p)) err(A, `${nm}: unbekannte Nebenposition „${p}“.`, l.id);
+    for (const a of l.parade ?? []) if (!attrKeyOf(a)) warn(A, `${nm}: unbekannter Paradewert „${a}“.`, l.id);
+    if ((l.parade ?? []).length > 2) warn(A, `${nm}: höchstens zwei Paradewerte.`, l.id);
     if (!LEGEND_TYPES.some((t) => t.id === l.type)) err(A, `${nm}: unbekannter Spielertyp „${l.type}“.`, l.id);
     if (l.stars != null && !(l.stars >= 1 && l.stars <= 5 && Number.isInteger(l.stars * 2))) err(A, `${nm}: Sterne ${l.stars} – erlaubt 1 bis 5 in halben Schritten.`, l.id);
     if (!(l.potential >= 50 && l.potential <= 99)) err(A, `${nm}: Potenzial ${l.potential} muss zwischen 50 und 99 liegen.`, l.id);

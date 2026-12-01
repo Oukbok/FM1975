@@ -21,6 +21,8 @@ import { hashStr, mulberry32 } from './leagues';
 import { applyProGem } from './gems';
 import { Player, Club, AttributeKey, potentialToStars, clampStars } from '../types';
 import { weightsFor, positionSuitability } from './positions';
+import { mergeGains, pickGrowthKey, type AttrGain } from './attrGrowth';
+import { attrCap, profOverallFactor } from './attrCaps';
 import { updateScoutEstimate } from './scouting';
 import { ageCeiling, declineShiftOf, maturityGrowth, POT_CAP, tempoFactor, unfoldedPotential, youngTop } from './talent';
 import { addDevPoints, decompose, DevLog, logPart, newDevLog, RatingReason } from './devLog';
@@ -48,6 +50,8 @@ export interface RatingResult {
   generic?: boolean;
   /** Teambonus neu/aufgewertet/verloren (engine/teamBoost.ts). */
   boost?: BoostChange;
+  /** Wobei er besser geworden ist (Werte mit Grund, engine/attrGrowth.ts). */
+  gains?: AttrGain[];
 }
 
 export type RatingType = 'small' | 'medium' | 'large';
@@ -291,8 +295,10 @@ export function eliteBrake(p: Player, training = 1): number {
   const wall = Math.pow(0.55, Math.max(0, p.overall - Math.max(88, truePotential(p) - 3)))
     // Junge Spieler: kurz vor der Höchststärke ihres Alters (engine/talent.ts youngTop) wird es zäh.
     * Math.pow(0.5, Math.max(0, p.overall - (youngTop(p.age) - 2)));
-  if (over <= 0) return wall;
-  return Math.max(0.2, 1 - over * 0.15) * wall;
+  // Professionalität deckelt die Spitze (engine/attrCaps.ts): ohne sie kein Weltstar.
+  const prof = profOverallFactor(p);
+  if (over <= 0) return wall * prof;
+  return Math.max(0.2, 1 - over * 0.15) * wall * prof;
 }
 
 /**
@@ -413,12 +419,18 @@ export function weeklyDevelopment(
 const PAYOUT_SHARE: Record<RatingType, number> = { small: 0.5, medium: 0.7, large: 1 };
 const MAX_STEP: Record<RatingType, number> = { small: 2, medium: 3, large: 6 };
 
-/** Verteilt eine OVR-Änderung auf die Attribute (positionsgewichtet, Abbau zuerst physisch). */
-export function applyOverallChange(p: Player, change: number): void {
-  if (change === 0) return;
+/**
+ * Verteilt eine OVR-Änderung auf die Attribute. Aufwertung nach Gründen (engine/attrGrowth.ts:
+ * Training, Spiele auf Positionen, Alter, kleiner Rest) mit Deckeln und Punktkosten
+ * (engine/attrCaps.ts); Abbau nach Alterskurve, zuerst physisch. Gibt die Zuwächse zurück.
+ */
+export function applyOverallChange(p: Player, change: number): AttrGain[] {
+  const gains: AttrGain[] = [];
+  if (change === 0) return gains;
   const w = weightsFor(p.naturalPosition) as Partial<Record<AttributeKey, number>>;
   const keys = Object.keys(w) as AttributeKey[];
   const target = p.overall + change;
+  const pot = truePotential(p);
   // Schrittweise Punkte vergeben, bis die Positionsstärke das Ziel erreicht.
   let guard = 0;
   while (guard++ < 120) {
@@ -426,15 +438,10 @@ export function applyOverallChange(p: Player, change: number): void {
     if ((change > 0 && cur >= target) || (change < 0 && cur <= target)) break;
     let k: AttributeKey;
     if (change > 0) {
-      // Training-Akkumulator (eigener Verein) gibt Schwerpunkt vor, sonst nach Gewicht.
-      const acc = p.development.attributeProgress ?? {};
-      // Ausgereizte Werte (99) wachsen nicht weiter – sonst bliebe der Spieler stecken.
-      // Alterskurve je Wert (engine/attributeAging.ts): jung v. a. Tempo/Kraft, später Kopf.
-      const weighted = keys.filter((key) => (p.attributes[key] ?? 0) < 99 && growthMul(key, p.age) > 0)
-        .map((key) => ({ key, s: (w[key] ?? 1) * growthMul(key, p.age) * (1 + (acc[key] ?? 0)) * (0.6 + Math.random()) }));
-      if (!weighted.length) break;
-      weighted.sort((a, b) => b.s - a.s);
-      k = weighted[0].key;
+      const pick = pickGrowthKey(p, keys, w, pot, Math.random, gains);
+      if (!pick) break;
+      k = pick.k;
+      gains.push({ k, d: 1, why: pick.why, pos: pick.pos });
     } else {
       // Abbau nach Alterskurve: ab Ende 20 vor allem Tempo und Kraft, Kopf und Erfahrung kaum/nie.
       const pool = keys.filter((key) => (p.attributes[key] ?? 0) > 5).map((key) => ({ key, s: (w[key] ?? 1) * declineMul(key, p.age) })).filter((x) => x.s > 0);
@@ -445,9 +452,14 @@ export function applyOverallChange(p: Player, change: number): void {
       if (!pool.length) break;
     }
     (p.attributes as any)[k] = clamp((p.attributes[k] ?? 50) + (change > 0 ? 1 : -1), 1, 99);
-    // Mental-Werte altern kaum, Erfahrung steigt mit Spielen weiter.
+  }
+  // Trainingsschwerpunkt: der Akkumulator wirkt nach, ältere Schwerpunkte verblassen.
+  if (change > 0 && p.development.attributeProgress) {
+    const acc = p.development.attributeProgress;
+    for (const k of Object.keys(acc) as AttributeKey[]) acc[k] = Math.round((acc[k] ?? 0) * 5) / 10;
   }
   refreshOverall(p);
+  return mergeGains(gains);
 }
 
 /** Gesamtstärke und Positionswerte aus den Attributen neu berechnen. */
@@ -460,7 +472,7 @@ export function refreshOverall(p: Player): void {
   p.positionRatings = ratings as Player['positionRatings'];
 }
 
-function applyRatingToPlayer(p: Player, type: RatingType, dateISO: string): { change: number; tag?: RatingResult['tag']; info: PayoutInfo } {
+function applyRatingToPlayer(p: Player, type: RatingType, dateISO: string): { change: number; tag?: RatingResult['tag']; info: PayoutInfo; gains: AttrGain[] } {
   ensureDevFields(p);
   const d = p.development;
   let tag: RatingResult['tag'];
@@ -534,19 +546,22 @@ function applyRatingToPlayer(p: Player, type: RatingType, dateISO: string): { ch
     for (const sp of p.secondaryPositions ?? []) for (const [k, v] of Object.entries(weightsFor(sp))) if ((v ?? 0) > 0) weighted.add(k);
     const drive = clamp(((d.professionalism ?? 50) + (p.attributes.workRate ?? 50)) / 200, 0, 1);
     naturalDrift(p, weighted, share, drive);
-    matureShift(p, Object.keys(w) as AttributeKey[], w, share, () => positionSuitability(p, p.naturalPosition));
+    matureShift(p, Object.keys(w) as AttributeKey[], w, share, () => positionSuitability(p, p.naturalPosition), Math.random, (k) => attrCap(p, k, truePotential(p)));
   }
+  let gains: AttrGain[] = [];
   if (change !== 0) {
-    applyOverallChange(p, change);
+    gains = applyOverallChange(p, change);
     d.lastRatingChange = change;
     d.abilityHistory.push({ date: dateISO, ability: p.overall });
     if (d.abilityHistory.length > 40) d.abilityHistory.splice(0, d.abilityHistory.length - 40);
   } else {
     d.lastRatingChange = 0;
   }
+  // Einsätze je Position zählen jeweils bis zur nächsten Bewertung (Grund „Spiele“).
+  delete d.posMinutes;
   if (tag === 'Knick' && change >= 0) tag = undefined;
   if (tag === 'Durchbruch' && change < 3) tag = undefined;
-  return { change, tag, info: { change, pts, rest: d.devPoints, capped, cap, close, tag } };
+  return { change, tag, gains, info: { change, pts, rest: d.devPoints, capped, cap, close, tag } };
 }
 
 /** Rest nach der Auszahlung als neues Protokoll; gleiche Richtung → Ursachen anteilig übernehmen. */
@@ -595,11 +610,12 @@ export function runRatingCeremony(
         playerId: p.id, playerName: p.fullName, clubId: managedClubId, clubShort: managed?.shortName ?? '—',
         position: p.naturalPosition, age: p.age, oldOverall: old, newOverall: p.overall, change, isUserClub: true, tag,
         reasons: boost ? [{ k: 'teambonus', v: 0, text: boostText(boost) }, ...why.reasons] : why.reasons, generic: why.generic || undefined, boost: boost ?? undefined,
+        gains: r.gains.length ? r.gains : undefined,
       });
       const log = d.ratingLog ?? (d.ratingLog = []);
       const exp = Math.round(p.attributes.experience ?? 0);
       const expWhy = experienceReason(p, log[log.length - 1]?.exp, exp);
-      log.push({ date: dateISO, label, old, new: p.overall, change: p.overall - old, reasons: expWhy ? [...why.reasons, expWhy] : why.reasons, generic: why.generic || undefined, tag, exp });
+      log.push({ date: dateISO, label, old, new: p.overall, change: p.overall - old, reasons: expWhy ? [...why.reasons, expWhy] : why.reasons, generic: why.generic || undefined, tag, exp, gains: r.gains.length ? r.gains : undefined });
       if (log.length > 9) log.splice(0, log.length - 9);
       // Neue Aufzeichnung: der Rest der Punkte ist der Übertrag – anteilig mit seinen Ursachen.
       d.devLog = carryLog(d.devLog, r.info.pts, d.devPoints ?? 0);

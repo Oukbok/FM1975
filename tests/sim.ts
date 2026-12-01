@@ -4,6 +4,7 @@
 // Ausgabe je Saison: Liga-Durchschnitt, Top-Spieler, Altersstruktur, Meister,
 // Kontostand des eigenen Vereins, Verletzte. Bricht bei Fehlern/NaN ab.
 // =============================================================================
+import { ninesLine } from './simNines';
 import { structureProblems, structureLine } from './simStructure';
 import { awardsOf } from '../src/game/seasonAwardsGame';
 import { AWARD_CATS } from '../src/engine/seasonAwards';
@@ -451,6 +452,7 @@ for (let s = 0; s < seasons; s++) {
   if (process.env.LEGENDS) legTrack(g);
   if (process.env.HALL) hallTrack(g);
   if (process.env.DEV) devTrack(g);
+  if (process.env.NINES) console.log(ninesLine(g, leaguePlayers(g)));
   if (process.env.EXP) expTrack(g); // EXP=1: Erfahrung je Alter/Laufbahn (tests/simExperience.ts)
   const promSt = promSeasonEnd(g), promSeason = g.season;
   const tS = performance.now();

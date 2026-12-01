@@ -89,6 +89,11 @@ export interface LegendDef {
   stars?: number;
   /** Körpergröße in cm (optional). */
   height?: number;
+  /**
+   * Paradewerte (Wunsch Pascal 12/2026): bis zu zwei Fähigkeiten, die 99 erreichen dürfen
+   * (Schlüssel oder Name wie im Profil, z. B. „Kopfball“). Leer = automatisch (engine/attrCaps.ts).
+   */
+  parade?: string[];
   /** Jugendverein (Vereins-ID des Datensatzes). Leer = zufällig im Land, gewichtet nach Jugendarbeit. */
   club?: string;
   /**

@@ -487,6 +487,8 @@ export interface PlayerDevelopment {
    * Der sichtbare Attributwert bleibt bis dahin unverändert.
    */
   attributeProgress?: Partial<Record<AttributeKey, number>>;
+  /** Einsatzminuten je Position seit der letzten Bewertung (Aufwertung nach Gründen, engine/attrGrowth.ts). */
+  posMinutes?: Partial<Record<Position, number>>;
   /**
    * Versteckter OVR-Akkumulator. Jeder sichtbare Attribut-Zuwachs speist diesen
    * Wert (~0.34 je Attribut-Punkt); erreicht er 1.0, steigt der sichtbare OVR
@@ -612,6 +614,12 @@ export interface Player {
   contract: Contract;
   /** Entwicklungsdaten. */
   development: PlayerDevelopment;
+  /**
+   * Paradewerte (0–2): nur diese Werte können 99 erreichen (engine/attrCaps.ts). Fehlt das Feld,
+   * wird es beim ersten Gebrauch aus ID und besten Kernwerten festgelegt; Datensatz-Starspieler
+   * können es vorgeben. Im Profil nicht markiert (Wunsch Pascal).
+   */
+  paradeAttrs?: AttributeKey[];
 
   /**
    * Potenzial-Sterne (1.0–5.0 in 0.25-Schritten).
