@@ -94,6 +94,7 @@ function NeedsBox({ g }: { g: Game }) {
 }
 
 // --- TRANSFERMARKT ----------------------------------------------------------
+const MARKET_PAGE = 60;
 export function TransfersView({ g, onDone }: { g: Game; onDone: () => void }) {
   const [grp, setGrp] = useSubTab<string>('transfers.markt', 'all');
   const { open, modal } = usePlayerModal(g);
@@ -101,13 +102,18 @@ export function TransfersView({ g, onDone }: { g: Game; onDone: () => void }) {
   const [search, setSearch] = useState<SearchCriteria | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [bilanz, setBilanz] = useState(false);
-  // Reihenfolge (und damit die ersten 60) nach der Schätzung deines Stabs, nie nach wahren Werten.
+  // Reihenfolge (und damit die Seiten) nach der Schätzung deines Stabs, nie nach wahren Werten.
   const all = search ? runSearch(g, search) : getAvailablePlayers(g.players, g.managedClubId).map((p) => [p, ovSpan(p, g).mid] as const).sort((a, b) => b[1] - a[1]).map(([p]) => p);
   const [mf, setMf] = useState<MarketFilter>(EMPTY_FILTER);
-  // Filter-Popup (Wunsch Pascal): nach dem Wissen des Stabs, vor dem Kürzen auf 60 Zeilen
+  // Filter-Popup (Wunsch Pascal): nach dem Wissen des Stabs, vor dem Aufteilen in Seiten
   const grpRows = rowsFor(g, all.filter((p) => grp === 'all' || groupOf(p) === grp));
   const info = marketInfoRows(g, grpRows);
-  const list = grpRows.filter((r) => passes(mf, r, info.get(r.id), homeNat(g))).slice(0, search ? 200 : 60);
+  const matches = grpRows.filter((r) => passes(mf, r, info.get(r.id), homeNat(g)));
+  // Blättern (Wunsch Pascal 12/2026): je Seite MARKET_PAGE Spieler, Knöpfe rechts in der Leiste wie im Spielerpool.
+  const [page, setPage] = useState(0);
+  const pages = Math.max(1, Math.ceil(matches.length / MARKET_PAGE));
+  const pg = Math.min(page, pages - 1);
+  const list = matches.slice(pg * MARKET_PAGE, pg * MARKET_PAGE + MARKET_PAGE);
   // Spielerinfo-Box (Wunsch Pascal „#8“): gewählte Zeile, beim Öffnen der erste Spieler (MarketTable).
   const [selId, setSelId] = useState<string | null>(null);
   const selRow = list.find((r) => r.id === selId) ?? list[0];
@@ -119,18 +125,21 @@ export function TransfersView({ g, onDone }: { g: Game; onDone: () => void }) {
     ...GROUPS.map((k) => ({ id: k, label: GROUP_DE[k], count: all.filter((p) => groupOf(p) === k).length }))];
 
   return (
-    <SubTabsPage tabs={tabs} active={grp} onSelect={setGrp}
+    <SubTabsPage tabs={tabs} active={grp} onSelect={(k) => { setGrp(k); setPage(0); }}
       extra={<>
-        <FilterButton f={mf} onChange={setMf} valueSteps={VALUE_STEPS} />
+        <FilterButton f={mf} onChange={(x) => { setMf(x); setPage(0); }} valueSteps={VALUE_STEPS} />
         <span className="sub3-right">
+          <button className="dchip b3-s" disabled={pg === 0} onClick={() => setPage(pg - 1)} aria-label="Vorige Seite">‹</button>
+          <span className="muted sub3-page-n">Seite {pg + 1} / {pages}</span>
+          <button className="dchip b3-s" disabled={pg >= pages - 1} onClick={() => setPage(pg + 1)} aria-label="Nächste Seite">›</button>
           <button className={`dchip b3-s ${search ? 'on' : ''}`} onClick={() => setSearchOpen(true)}>Spieler suchen{search ? ` · ${activeCount(search)}` : ''}</button>
-          {search && <button className="dchip b3-s" onClick={() => setSearch(null)} title="Wieder alle abgabebereiten Spieler zeigen">Suche aufheben</button>}
+          {search && <button className="dchip b3-s" onClick={() => { setSearch(null); setPage(0); }} title="Wieder alle abgabebereiten Spieler zeigen">Suche aufheben</button>}
           <button className="dchip b3-s" onClick={() => setBilanz(true)}>Transferbilanz</button>
         </span>
       </>}>
     <DashPage className="mk-split">
       <DashBox bare title={search ? 'Suchergebnis' : 'Transfermarkt'} span={1} rows={2} flush className="mk-box-wide">
-        {list.length ? <MarketTable g={g} rows={list} info={info} onOpen={open} selectedId={selRow?.id ?? null} onSelect={setSelId} filtered={!!search || grp !== 'all' || filterCount(mf) > 0}
+        {list.length ? <MarketTable g={g} rows={list} info={info} count={matches.length} onOpen={open} selectedId={selRow?.id ?? null} onSelect={setSelId} filtered={!!search || grp !== 'all' || filterCount(mf) > 0}
               bulk={(ids, clear) => <ScoutBulkButton g={g} ids={ids} clear={clear} />}
           extra={<>
             {/* Transferbudget/Gehaltsspielraum stehen im Bereichskopf (shell/areaFacts.ts) */}
@@ -146,7 +155,7 @@ export function TransfersView({ g, onDone }: { g: Game; onDone: () => void }) {
 
       {modal}
       {talk.modal}
-      {searchOpen && <PlayerSearchModal g={g} initial={search} onClose={() => setSearchOpen(false)} onSearch={(c) => { setSearch(c); setGrp('all'); setSearchOpen(false); }} />}
+      {searchOpen && <PlayerSearchModal g={g} initial={search} onClose={() => setSearchOpen(false)} onSearch={(c) => { setSearch(c); setGrp('all'); setPage(0); setSearchOpen(false); }} />}
       {bilanz && <TransferWindowModal g={g} onClose={() => setBilanz(false)} />}
     </DashPage>
     </SubTabsPage>

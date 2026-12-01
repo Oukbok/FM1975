@@ -203,7 +203,7 @@ export function MarketTable({ g, rows, onOpen, action, compact = false, extra, i
             <th className="ctr pl-w-nat">Nat.</th>
             <th className="pl-w-club">Verein</th>
             <th className="pl-w-pos" data-pri={3}>Pos.</th>
-            {th('ability', 'Stärke', 'num pl-w-ov', undefined, 'faehigkeitSterne')}
+            {th('ability', 'Stärke', 'ctr pl-w-ov', undefined, 'faehigkeitSterne')}
             {th('potential', <Short s="Pot.">Potenzial</Short>, 'pl-w-pot', undefined, 'potenzial')}
             {th('value', <Short s="Wert">Marktwert</Short>, 'pl-w-money', undefined, 'marktwert')}
             {!compact && th('wage', <Short s="Gehalt">{wageHead()}</Short>, 'pl-w-money', 4)}
@@ -228,7 +228,7 @@ export function MarketTable({ g, rows, onOpen, action, compact = false, extra, i
                   <td className="ctr"><span className="mk-nat"><NatFlagTip nat={r.nat} height={64 / 3} /></span></td>
                   <td className="pl-c-club"><ClubCell id={r.clubId} club={c} sub={leagueLabel(r)} /></td>
                   <td className="nowrap pl-c-pos"><PosCell r={r} /></td>
-                  <td className="num nowrap mk-num"><StrengthValue e={m.est} /></td>
+                  <td className="ctr nowrap mk-num"><StrengthValue e={m.est} /></td>
                   <td className="nowrap"><StarRating lo={m.potential.lo} hi={m.potential.hi} size={88 / 3} label="Potenzial" note="Mögliche Höchststärke." /></td>
                   <td className="nowrap"><Money box={moneyBox} b s={fmtPriceRange(m.value[0], m.value[1])} /></td>
                   {!compact && <td className="nowrap"><Money box={moneyBox} s={fmtWageRange(m.wage[0], m.wage[1])} /></td>}
