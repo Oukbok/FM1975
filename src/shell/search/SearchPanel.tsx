@@ -78,7 +78,7 @@ export function SearchPanel({ g, setScreen, onClose }: { g: Game; setScreen: (s:
           recentEntries.length ? <>
             <div className="srch-gh"><span>Zuletzt gesucht</span><button type="button" className="srch-gh-btn" onMouseDown={(e) => e.preventDefault()} onClick={() => { clearRecent(saveTag(g)); setRecent([]); }}>Leeren</button></div>
             {recentEntries.map((e) => { n++; const i = n; return <SearchRow key={`${e.kind}|${e.id}`} g={g} e={e} active={i === cur} onPick={pick} onHover={() => setAct(i)} />; })}
-          </> : <div className="srch-empty">Suche nach Spielern, Vereinen, Trainern, Ligen, Ländern, Seiten oder Wiki-Artikeln. Tipp: Strg+K oder / öffnet die Suche von überall.</div>
+          </> : <div className="srch-empty">Suche nach Spielern, Vereinen, Trainern, Ligen, Ländern, Seiten oder Wiki-Artikeln. Tipp: / öffnet die Suche von überall.</div>
         ) : res.total === 0 ? (
           <div className="srch-empty">Keine Treffer für „{q.trim()}“.</div>
         ) : <>

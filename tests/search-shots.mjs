@@ -1,4 +1,4 @@
-// Screenshots + Ablauf der Suche in der Kopfleiste (Wunsch Pascal): geschlossen, Strg+K, mehrere
+// Screenshots + Ablauf der Suche in der Kopfleiste (Wunsch Pascal): geschlossen, Klick, mehrere
 // Suchbegriffe, Tastatur (↓/Enter öffnet Profil, Esc), „/“ + Seite, „Alle Ergebnisse“ mit Reitern,
 // Zuletzt gesucht; misst die Rechenzeit je Tastendruck im Browser und prüft Überlauf/Radien.
 //   npm run build && node tests/search-shots.mjs [ordner]   (VIEWS=1920x1080,1366x768  SAVE=…  TEMPLATE="Test 60 Jahre")
@@ -57,8 +57,8 @@ for (const [vw, vh] of views) {
   console.log(`${tag}: Wappen x=${cx?.crest.toFixed(1)}, Suche x=${cx?.btn.toFixed(1)}`);
   if (!cx || Math.abs(cx.crest - cx.btn) > 1) errors.push(`${tag}: Suche nicht auf Linie mit dem Wappen (${JSON.stringify(cx)})`);
 
-  // Strg+K öffnet, Eingabe hat Fokus
-  await page.keyboard.press('Control+k');
+  // Klick auf die Lupe öffnet, Eingabe hat Fokus
+  await page.click('.srch-btn');
   await page.waitForSelector('.srch-input', { timeout: 5000 });
   await page.waitForTimeout(400);
   await shot('02_leer');
@@ -116,7 +116,7 @@ for (const [vw, vh] of views) {
   if (!cx2 || Math.abs(cx2.btn - cx.btn) > 0.5) errors.push(`${tag}: Suche springt beim Seitenwechsel (${cx.btn} → ${cx2?.btn})`);
 
   // Zuletzt gesucht + Teilwort/Akzente + Alle Ergebnisse
-  await page.keyboard.press('Control+k'); await page.waitForSelector('.srch-input'); await page.waitForTimeout(300);
+  await page.click('.srch-btn'); await page.waitForSelector('.srch-input'); await page.waitForTimeout(300);
   await shot('09_zuletzt');
   if (!(await page.locator('.srch-pop .srch-gh:has-text("Zuletzt")').count())) errors.push(`${tag}: „Zuletzt gesucht“ fehlt`);
   await typeSlow('son');
@@ -151,7 +151,7 @@ for (const [vw, vh] of views) {
   await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
   if (await page.locator('.srch-root').count()) errors.push(`${tag}: Esc schließt die Suche nicht`);
   // Wettbewerb + Land
-  await page.keyboard.press('Control+k'); await page.waitForSelector('.srch-input');
+  await page.click('.srch-btn'); await page.waitForSelector('.srch-input');
   await typeSlow('england');
   await shot('14_england');
   await page.locator('.srch-pop .srch-row[data-kind="comp"]').first().click().catch(() => errors.push(`${tag}: kein Wettbewerb zu „england“`));
@@ -161,7 +161,7 @@ for (const [vw, vh] of views) {
   if (!/England/.test(sel)) errors.push(`${tag}: Liga aus der Suche zeigt nicht England (${sel})`);
 
   // Pokal eines anderen Landes → Statistiken › Nationale Pokale mit diesem Land
-  await page.keyboard.press('Control+k'); await page.waitForSelector('.srch-input');
+  await page.click('.srch-btn'); await page.waitForSelector('.srch-input');
   await typeSlow('pokal england');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(1000);
