@@ -1391,7 +1391,7 @@ Oben im Profil stehen die **sechs Positionen mit der besten Eignung**; ein Klick
     body: `## Spielerprofil
 Ein Klick auf einen Spieler öffnet sein Profil. Es ist in vier Bereiche geteilt:
 
-- **Oben links:** Rückennummer, Name und Verein, daneben Stärke, Potenzial (nur als Spanne deiner Scouts), Nation, die **sechs besten Positionen** mit ihrer Eignung, starker Fuß, Spielertyp und Charakter (nur, wenn ihr ihn schon kennt).
+- **Oben links:** Rückennummer, Name und Verein. **Hinter dem Namen** stehen Symbole für besondere Zustände – Führungsspieler (Teambonus), Kapitän, Jugendspieler (auch: zu den Profis abgestellt oder im Profitraining), Nationalspieler, Verletzung, Sperre, Transferliste, Leihe, Leihliste und ein Vertrag, der in den nächsten sechs Monaten ausläuft; Zeigen oder Antippen erklärt das Symbol. Daneben Stärke, Potenzial (nur als Spanne deiner Scouts), Nation, die **sechs besten Positionen** mit ihrer Eignung, starker Fuß, Spielertyp und Charakter (nur, wenn ihr ihn schon kennt).
 - **Oben rechts:** kleines Spielfeld mit allen Positionen (Farbe = Vertrautheit), Saisonbilanz aller Pflichtspiele und Vertragsstatus. Für eigene Spieler startest du hier das **Positionstraining**.
 - **Unten links – Fähigkeiten:** alle Attribute nach Gruppen, immer sichtbar. Blauer Strich = wichtig für die gewählte Position. Ein **grüner Pfeil** (bzw. roter nach unten) zeigt eine Veränderung seit der vorletzten Bewertungsrunde. Das **Hütchen** markiert, was dein Wochentraining gerade am stärksten fördert (nur eigener Kader). „Trainingsfortschritt zeigen“ schreibt hinter jeden Wert, wie viel er sich seit Beginn der Aufzeichnung verändert hat.
 - **Unten rechts – Reiter:**
@@ -3541,7 +3541,7 @@ Alle Amtszeiten mit Bilanz und Turnieren stehen in Privat › Karriere › Natio
     title: 'Länderprofil',
     keywords: ['land', 'länder', 'länderprofil', 'flagge', 'ligaruf', 'fünfjahreswertung', 'startplätze', 'nationalkader', 'ligensystem', 'meister', 'pokalsieger', 'rekordmeister'],
     body: `## Wo
-Ein Klick auf eine **Flagge** öffnet das Profil des Landes – in Tabellen, Spielerprofilen, Bestenlisten, Nationalteams, Ligensystem und überall sonst. Flaggen in Knöpfen oder klickbaren Zeilen behalten ihre eigene Aktion. Wie Vereins- und Spielerprofile stapeln sich die Fenster: das zuletzt geöffnete liegt oben, „Zurück“ führt zum vorher geöffneten Land.
+Ein Klick auf eine **Flagge** öffnet das Profil des Landes – in Tabellen, Spielerprofilen, Bestenlisten, Nationalteams, Ligensystem und überall sonst. Das gilt auch für Flaggen in Vereins- und Spielernamen, Knöpfen und klickbaren Zeilen: der Klick auf die Flagge öffnet das Land, ein Klick daneben weiter die Zeile. Nur in Auswahllisten (z. B. Land wählen) wählt die Flagge wie bisher aus. Wie Vereins- und Spielerprofile stapeln sich die Fenster: das zuletzt geöffnete liegt oben, „Zurück“ führt zum vorher geöffneten Land.
 
 ## Reiter
 - **Übersicht:** Steckbrief (Kontinent, Bestehen, Vorgänger und Nachfolger, wie das Land im Spiel läuft), **Ligaruf international** (0–100 mit Veränderung zur Vorsaison, Rang in der Fünfjahreswertung, Startplätze im Europapokal), **Weltrangliste** (Platz, Punkte, Veränderung seit der letzten Ausgabe, Ausschnitt der Liste rund um das Land und Verlauf des Rangs über die Jahre), Meister und Pokalsieger, die stärksten Vereine und die besten Spieler des Landes nach Nationalität.

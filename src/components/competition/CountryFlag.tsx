@@ -1,10 +1,10 @@
 // =============================================================================
 // <CountryFlag>: vereinfachte, gedämpfte Landesflagge (SVG, 3:2) aus data/countryFlags.ts
 // Jede Flagge trägt `data-country` und öffnet im Spiel per Klick das Länderprofil
-// (components/country/CountryProfileContext.tsx) – außer in Knöpfen/klickbaren Zeilen;
+// (components/country/CountryProfileContext.tsx) – überall, auch in Links/Knöpfen/klickbaren Zeilen;
 // `noLink` schaltet das ab (z. B. Kopf des Länderprofils selbst).
 // =============================================================================
-import { countryInfo, countryOfNat } from '../../data/countryFlags';
+import { countryInfo, countryOfNat, type Canton } from '../../data/countryFlags';
 import { useFloatTip } from '../status/StatusTip';
 
 /** Staatswappen der DDR, vereinfacht (Flagge ab 1959): Hammer und Zirkel im goldenen Ährenkranz,
@@ -30,13 +30,37 @@ function GdrEmblem() {
   );
 }
 
+/** Fünfzackiger Stern um (cx|cy) mit Außenradius r. */
+function starPath(cx: number, cy: number, r: number): string {
+  const pts: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.4 : r;
+    pts.push(`${(cx + Math.cos(a) * rr).toFixed(2)} ${(cy + Math.sin(a) * rr).toFixed(2)}`);
+  }
+  return `M${pts.join('L')}Z`;
+}
+
+/** Feld oben links über den Streifen (USA, Chile, Liberia, Uruguay, Griechenland). */
+function CantonPart({ k, stripes, w, h }: { k: Canton; stripes: number; w: number; h: number }) {
+  const cw = w * k.w, ch = (h / stripes) * k.rows, cx = cw / 2, cy = ch / 2, m = Math.min(cw, ch);
+  const fg = k.fg ?? '#eef0f2';
+  return (
+    <g>
+      <rect x={0} y={0} width={cw} height={ch} fill={k.bg} />
+      {k.mark === 'star' && <path d={starPath(cx, cy, m * 0.32)} fill={fg} />}
+      {k.mark === 'sun' && <circle cx={cx} cy={cy} r={m * 0.26} fill={fg} />}
+      {k.mark === 'cross' && <><rect x={cx - m * 0.1} y={0} width={m * 0.2} height={ch} fill={fg} /><rect x={0} y={cy - m * 0.1} width={cw} height={m * 0.2} fill={fg} /></>}
+    </g>
+  );
+}
+
 export function CountryFlag({ country, height = 16, noLink = false }: { country: string; height?: number; noLink?: boolean }) {
   const f = countryInfo(country).flag;
   const w = 30, h = 20;
   let body: JSX.Element;
   switch (f.kind) {
     case 'h':
-      body = <>{f.c.map((c, i) => <rect key={i} x={0} y={(h / f.c.length) * i} width={w} height={h / f.c.length + 0.2} fill={c} />)}{f.emblem === 'gdr' && <GdrEmblem />}</>;
+      body = <>{f.c.map((c, i) => <rect key={i} x={0} y={(h / f.c.length) * i} width={w} height={h / f.c.length + 0.2} fill={c} />)}{f.emblem === 'gdr' && <GdrEmblem />}{f.canton && <CantonPart k={f.canton} stripes={f.c.length} w={w} h={h} />}</>;
       break;
     case 'v':
       body = <>{f.c.map((c, i) => <rect key={i} x={(w / f.c.length) * i} y={0} width={w / f.c.length + 0.2} height={h} fill={c} />)}</>;
@@ -49,6 +73,11 @@ export function CountryFlag({ country, height = 16, noLink = false }: { country:
       break;
     case 'saltire':
       body = <><rect width={w} height={h} fill={f.bg} /><path d={`M0 0L${w} ${h}M${w} 0L0 ${h}`} stroke={f.cross} strokeWidth={3.2} /></>;
+      break;
+    case 'diamond':
+      // Brasilien: gelbe Raute auf Grün, darin die blaue Himmelskugel mit hellem Band
+      body = <><rect width={w} height={h} fill={f.bg} /><path d="M15 2.2 27.4 10 15 17.8 2.6 10Z" fill={f.fg} /><circle cx={15} cy={10} r={4.6} fill={f.globe} />
+        {f.band && <path d="M10.6 9.1 Q15 7.9 19.5 10.6" fill="none" stroke={f.band} strokeWidth={0.9} />}</>;
       break;
     case 'crescent':
       body = <><rect width={w} height={h} fill={f.bg} /><circle cx={12} cy={10} r={5.2} fill={f.fg} /><circle cx={13.6} cy={10} r={4.2} fill={f.bg} /><circle cx={19} cy={10} r={1.6} fill={f.fg} /></>;
