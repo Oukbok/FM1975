@@ -13,7 +13,7 @@
 //      drei Tage in die neue Saison laufen.
 //   npm run test:savecompat            (alle Stände)
 //   ONLY=ddr-1980 npm run test:savecompat   (Teilname der Datei)
-//   FULL=0 …  ohne Saisonwechsel · DAYS=… andere Tageszahl
+//   FULL=0 …  ohne Saisonwechsel · DAYS=… andere Tageszahl · SAVEDIR=public/saves die Vorlagen
 // Neue Formatänderung → Stand hier einfrieren (siehe CLAUDE.md „Spielstandformat ändern“).
 // =============================================================================
 import { readFileSync } from 'node:fs';
@@ -49,7 +49,8 @@ const FIXED_NOW = RealDate.UTC(2026, 0, 1);
 let seed = 1975;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
-const DIR = 'tests/fixtures/saves';
+// SAVEDIR=public/saves: dieselben Prüfungen für die Vorlagen im Spiel (nach dem Neu-Erzeugen).
+const DIR = process.env.SAVEDIR ?? 'tests/fixtures/saves';
 const DAYS = Math.max(1, Number(process.env.DAYS) || 14);
 const FULL = process.env.FULL !== '0';
 const ONLY = process.env.ONLY ?? '';
@@ -242,7 +243,7 @@ function checkNames(g: Game): void {
 
 function run(fx: Fixture): void {
   cur = fx.file;
-  console.log(`\n== ${fx.file} (${fx.season}, ${fx.club}; ${fx.source})`);
+  console.log(`\n== ${fx.file} (${fx.season}, ${fx.club ?? (fx as { clubName?: string }).clubName}; ${fx.source ?? (fx as { name?: string }).name})`);
   const t0 = performance.now();
   let g: Game;
   try { g = readFixture(fx.file); } catch (e) { ok(false, `Lesen: ${(e as Error).message}`); return; }
