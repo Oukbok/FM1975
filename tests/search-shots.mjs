@@ -41,18 +41,38 @@ for (const [vw, vh] of views) {
   // Kopfleiste: nichts abgeschnitten/überlappt (Navigation, Suche, Verein)
   const hdr = await page.evaluate(() => {
     const r = (s) => document.querySelector(s)?.getBoundingClientRect();
-    // Suche sitzt im Bereichskopf links neben dem Datum: Abstand zum letzten Reiter/Kennzahl davor
+    // Suche sitzt im Bereichskopf unter dem Vereinswappen: Abstand zum letzten Reiter/Kennzahl davor
     const nav = document.querySelector('.hd-nav'); const btn = r('.srch-btn'); const last = [...document.querySelectorAll('.ah-left .tn-sub-item, .ah-left .ah-fact')].pop()?.getBoundingClientRect();
     return { navOverflow: nav ? nav.scrollWidth > nav.clientWidth + 1 : false, gap: btn && last ? btn.left - last.right : null };
   });
   if (hdr.navOverflow) errors.push(`${tag}: Hauptnavigation läuft über (Suche nimmt zu viel Platz)`);
   if (hdr.gap != null && hdr.gap < 4) errors.push(`${tag}: Suche überlappt die Reiter im Bereichskopf (${hdr.gap}px)`);
+  // Wunsch Pascal: Suche linksbündig auf Linie mit dem Vereinswappen der Kopfleiste (±1 px), auf jeder Seite gleich
+  const crestX = () => page.evaluate(() => {
+    const c = document.querySelector('.hd-bar .hd-club > :first-child')?.getBoundingClientRect();
+    const b = document.querySelector('.ah-right .srch-btn')?.getBoundingClientRect();
+    return c && b ? { crest: c.left, btn: b.left } : null;
+  });
+  const cx = await crestX();
+  console.log(`${tag}: Wappen x=${cx?.crest.toFixed(1)}, Suche x=${cx?.btn.toFixed(1)}`);
+  if (!cx || Math.abs(cx.crest - cx.btn) > 1) errors.push(`${tag}: Suche nicht auf Linie mit dem Wappen (${JSON.stringify(cx)})`);
 
   // Strg+K öffnet, Eingabe hat Fokus
   await page.keyboard.press('Control+k');
   await page.waitForSelector('.srch-input', { timeout: 5000 });
   await page.waitForTimeout(400);
   await shot('02_leer');
+  // Offenes Feld + Vorschau wachsen nach rechts: links == Wappen, rechts vor dem Datum, keine Reiter überdeckt
+  const fld = await page.evaluate(() => {
+    const r = (s) => document.querySelector(s)?.getBoundingClientRect();
+    const root = r('.srch-root'), pop = r('.srch-pop'), date = r('.tn-date'), crest = r('.hd-bar .hd-club > :first-child');
+    const last = [...document.querySelectorAll('.ah-left .tn-sub-item, .ah-left .ah-fact')].pop()?.getBoundingClientRect();
+    return { left: root?.left, right: Math.max(root?.right ?? 0, pop?.right ?? 0), w: root?.width, date: date?.left, crest: crest?.left, last: last?.right };
+  });
+  console.log(`${tag}: offenes Feld ${fld.left?.toFixed(1)}–${fld.right?.toFixed(1)} (${fld.w?.toFixed(0)} px), Datum ab ${fld.date?.toFixed(1)}, letzter Reiter bis ${fld.last?.toFixed(1)}`);
+  if (fld.left == null || Math.abs(fld.left - fld.crest) > 1) errors.push(`${tag}: offenes Feld nicht am Wappen (${fld.left} vs. ${fld.crest})`);
+  if (fld.right > fld.date - 4) errors.push(`${tag}: offenes Feld überlappt das Datum (${fld.right} > ${fld.date})`);
+  if (fld.last != null && fld.left < fld.last + 4) errors.push(`${tag}: offenes Feld überdeckt die Reiter`);
   const typeMs = [];
   const typeSlow = async (s) => {
     for (const ch of s) {
@@ -92,6 +112,8 @@ for (const [vw, vh] of views) {
   const onTickets = await page.locator('.tn-sub-item[aria-current="page"]:has-text("Kartenverkauf")').count();
   if (!onTickets) errors.push(`${tag}: Enter auf Seite Kartenverkauf öffnet die Seite nicht`);
   await shot('08_kartenverkauf');
+  const cx2 = await crestX();
+  if (!cx2 || Math.abs(cx2.btn - cx.btn) > 0.5) errors.push(`${tag}: Suche springt beim Seitenwechsel (${cx.btn} → ${cx2?.btn})`);
 
   // Zuletzt gesucht + Teilwort/Akzente + Alle Ergebnisse
   await page.keyboard.press('Control+k'); await page.waitForSelector('.srch-input'); await page.waitForTimeout(300);

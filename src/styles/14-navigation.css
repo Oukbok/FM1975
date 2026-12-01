@@ -82,6 +82,12 @@
 .ah-right { display: inline-flex; align-items: center; margin-left: 22px; }
 .ah-right .srch-btn { height: 34px; width: 168px; padding: 0 10px; gap: 8px; }
 .ah-right .srch-btn-lbl { min-width: 0; flex: 1 1 auto; }
+/* Suche linksbündig unter dem Vereinswappen der Kopfleiste (Wunsch Pascal): AreaHead misst die
+   Wappenkante und setzt die Breite von `.ah-right`; Suche links, Datum rechts, das offene Feld
+   wächst nach rechts bis vor das Datum (`--srch-w`). Abstand zu den Reitern über `.ah-left`. */
+.ah-right.at-crest { flex: 0 0 auto; margin-left: 0; justify-content: space-between; box-sizing: border-box; }
+.tn-sub:has(> .ah-right.at-crest) > .ah-left { margin-right: 16px; }
+.ah-right.at-crest .srch-root, .ah-right.at-crest .srch-loading { left: 0; right: auto; width: var(--srch-w); }
 .ah-name {
   font-family: var(--font-display); font-size: 27px; font-weight: 700; line-height: 1;
   letter-spacing: 1.2px; text-transform: uppercase; margin-right: 22px;

@@ -18,7 +18,7 @@
 }
 .srch-wrap.open .srch-btn { visibility: hidden; }
 
-/* Offenes Feld: liegt rechtsbündig über dem Knopf und reicht nach links über die Navigation. */
+/* Offenes Feld (Standard): rechtsbündig über dem Knopf; im Bereichskopf linksbündig unter dem Wappen (14-navigation.css .at-crest). */
 /* Feld 38 px in der 56 px hohen Leiste: oben und unten bleibt dunkelblauer Rand (Wunsch Pascal). */
 .srch-root { position: absolute; right: 0; top: calc(50% - 19px); width: 600px; z-index: 70; }
 .srch-field {

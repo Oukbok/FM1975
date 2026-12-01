@@ -5,8 +5,10 @@
 // kleinem Eckenradius, keine Pille), rechts bis zu zwei Kennzahlen (shell/areaFacts.ts)
 // und das Datum. Nichts bricht um: reicht die Breite nicht, entfällt zuerst die zweite,
 // dann die erste Kennzahl, zuletzt rücken die Reiter enger (`data-fit="tight"`).
-// Rechts fest (Wunsch Pascal: nichts springt): Suche (shell/search/HeaderSearch.tsx) links neben
-// dem Datum, beide mit fester Breite außerhalb des eingepassten Teils `.ah-left`.
+// Rechts fest (Wunsch Pascal: nichts springt): `.ah-right` = Suche (shell/search/HeaderSearch.tsx) + Datum,
+// außerhalb des eingepassten Teils `.ah-left`. Die Suche steht linksbündig genau unter dem Vereinswappen
+// der Kopfleiste (Wunsch Pascal 1.12.): `.ah-right` beginnt an dessen gemessener x-Position, das
+// offene Feld wächst nach rechts bis vor das Datum (`--srch-w`).
 // CSS: 14-navigation.css (Aufbau), 31-dossier.css (Farben), 33-compact.css (kleine Flächen).
 // =============================================================================
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -28,8 +30,25 @@ export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, m
   // Einpassen (nur `.ah-left`, Suche + Datum stehen fest): `n` = gezeigte Kennzahlen, −1 = keine und Reiter enger. Neu gemessen, sobald sich
   // Bereich, Werte, Datum, Fenstergröße oder die geladenen Schriften ändern.
   const row = useRef<HTMLDivElement>(null);
+  const right = useRef<HTMLSpanElement>(null);
   const [bump, setBump] = useState(0);
-  const sig = `${cat.key}|${facts.map((f) => f.label + f.value + (f.suffix ?? '')).join('|')}|${dateLabel ?? ''}|${bump}`;
+  // Linke Kante des Vereinswappens (bzw. der Flagge) in der Kopfleiste → Breite von `.ah-right`.
+  const [anchor, setAnchor] = useState<{ w: number; field: number } | null>(null);
+  const measureAnchor = () => {
+    const box = right.current?.parentElement;
+    const mark = document.querySelector('.hd-bar .hd-club > :first-child');
+    const date = right.current?.querySelector<HTMLElement>('.tn-date');
+    if (!box || !mark || !date) { if (anchor) setAnchor(null); return; }
+    // Die Oberfläche ist skaliert (Bildschirm-px ≠ CSS-px): Abstand in Bildschirm-px messen, in CSS-px umrechnen.
+    const r = box.getBoundingClientRect();
+    const scale = box.offsetWidth ? r.width / box.offsetWidth : 1;
+    const end = r.right - parseFloat(getComputedStyle(box).paddingRight) * scale;
+    const w = Math.round(((end - mark.getBoundingClientRect().left) / scale) * 4) / 4;
+    const field = w - date.offsetWidth - 14;
+    if (w > 0 && (!anchor || anchor.w !== w || anchor.field !== field)) setAnchor({ w, field });
+  };
+  useLayoutEffect(measureAnchor);
+  const sig = `${cat.key}|${anchor?.w ?? ''}|${facts.map((f) => f.label + f.value + (f.suffix ?? '')).join('|')}|${dateLabel ?? ''}|${bump}`;
   const [fit, setFit] = useState({ sig, n: facts.length });
   const n = fit.sig === sig ? fit.n : facts.length;
   useLayoutEffect(() => {
@@ -43,7 +62,11 @@ export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, m
     window.addEventListener('resize', again);
     let alive = true;
     document.fonts?.ready.then(() => { if (alive) again(); }).catch(() => {});
-    return () => { alive = false; window.removeEventListener('resize', again); };
+    // Kopfleiste ändert ihre Breite (z. B. Kontostand): Wappen neu messen.
+    const hd = document.querySelector('.hd-bar .hd-right');
+    const ro = hd && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(again) : null;
+    if (hd) ro?.observe(hd);
+    return () => { alive = false; ro?.disconnect(); window.removeEventListener('resize', again); };
   }, []);
 
   return (
@@ -77,8 +100,9 @@ export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, m
           </span>
         ))}
        </div>
-        {/* Suche + Datum mit fester Breite: springen nie, egal welche Kennzahlen gerade passen */}
-        <span className="ah-right">
+        {/* Suche (unter dem Wappen) + Datum mit fester Breite: springen nie, egal welche Kennzahlen gerade passen */}
+        <span className={`ah-right${anchor ? ' at-crest' : ''}`} ref={right}
+          style={anchor ? { width: anchor.w, ['--srch-w' as string]: `${anchor.field}px` } : undefined}>
           <HeaderSearch g={g} setScreen={setScreen} />
           <span className="tn-date">{dateLabel ?? ''}</span>
         </span>

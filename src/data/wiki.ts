@@ -73,7 +73,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     title: 'Suche',
     keywords: ['suchen', 'suchfeld', 'lupe', 'strg k', 'finden', 'spieler finden', 'verein finden', 'zuletzt gesucht'],
     body: `## Alles finden
-Das Feld **Suchen** im dunkelblauen Bereichskopf links neben dem Datum (oder **Strg+K** bzw. **/** von überall) öffnet die Suche. Es steht auf jeder Seite an derselben Stelle. Schon beim Tippen erscheint eine Vorschau, geordnet nach Gruppen:
+Das Feld **Suchen** im dunkelblauen Bereichskopf unter dem Vereinswappen (oder **Strg+K** bzw. **/** von überall) öffnet die Suche. Es steht auf jeder Seite an derselben Stelle. Schon beim Tippen erscheint eine Vorschau, geordnet nach Gruppen:
 - **Spieler** – dein Kader, deine Jugend, alle Spieler anderer Vereine im In- und Ausland,
 - **Vereine** aller Länder, **Trainer & Mitarbeiter** (dein Stab, Arbeitsmarkt, Cheftrainer),
 - **Ligen & Wettbewerbe** (alle Ligen und Pokale jedes Landes, Europapokale),
