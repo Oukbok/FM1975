@@ -8,6 +8,7 @@
 import { PROMISES, PromiseType } from '../../engine/transferMarket';
 import { interestText } from '../../engine/playerWishes';
 import { PlayerPersona, TRAITS, TRAIT_LABEL, traitBand } from '../../engine/persona';
+import { LevelBoxes, SignBoxes } from '../../ui/StepBoxes';
 
 /** Ampel mit drei Lichtern (rot, gelb, grün) plus Text. */
 export function InterestLight({ score, knowledge }: { score: number; knowledge: number }) {
@@ -36,7 +37,7 @@ export function ReasonList({ reasons, knowledge, max = 6 }: { reasons: { label: 
           <li key={r.label} className={r.value >= 0 ? 'pro' : 'con'}>
             <span className="wish-sign">{r.value >= 0 ? '+' : '−'}</span>
             <span className="grow">{r.label}</span>
-            {knowledge >= 0.6 && <span className="wish-weight">{strong ? 'stark' : Math.abs(r.value) >= 4 ? 'spürbar' : 'leicht'}</span>}
+            {knowledge >= 0.6 && <SignBoxes value={Math.sign(r.value || 1) * (Math.abs(r.value) >= 4 ? 2 : 1)} title={strong ? 'stark' : Math.abs(r.value) >= 4 ? 'spürbar' : 'leicht'} />}
           </li>
         );
       })}
@@ -52,7 +53,7 @@ export function importanceText(w: number): string {
 /** Drei Punkte für die Wichtigkeit (gefüllt nach Gewicht). */
 export function ImportanceDots({ weight, known }: { weight: number; known: boolean }) {
   const n = !known ? 0 : weight >= 8 ? 3 : weight >= 5 ? 2 : 1;
-  return <span className="wish-dots" title={known ? importanceText(weight) : 'unbekannt'}>{[0, 1, 2].map((i) => <i key={i} className={i < n ? 'on' : ''} />)}</span>;
+  return <LevelBoxes className="wish-dots" level={known ? n : null} of={3} tone="heat" size="s" title={known ? importanceText(weight) : 'unbekannt'} />;
 }
 
 /** Wunsch-Versprechen als Liste. */

@@ -10,6 +10,7 @@ import { MAX_LEVEL } from '../../engine/infrastructure';
 import { Game } from '../../game/state';
 import { DashBox, DashPage, KV, Kpi } from '../../ui/DashPage';
 import { fmtDM, fmtDMfull } from '../../ui/format';
+import { SignBoxes } from '../../ui/StepBoxes';
 
 // =============================================================================
 // MARKETING — Werbe-Regler je Kanal, epochenabhängig (Block p11)
@@ -112,7 +113,7 @@ export function MarketingView({ g, onChange }: { g: Game; onChange: () => void }
 
       <DashBox title="Zugkraft & Empfehlung" info="werbewirkung" icon="trendUp">
         <div className="dmkt-pull" title={mv.pull.why}>
-          <span>Zugkraft des Vereins</span><b className={mv.pull.factor >= 1.07 ? 'up' : mv.pull.factor <= 0.93 ? 'down' : ''}>{mv.pull.word} · ×{mv.pull.factor.toFixed(2).replace('.', ',')}</b>
+          <span>Zugkraft des Vereins</span><b className={mv.pull.factor >= 1.07 ? 'up' : mv.pull.factor <= 0.93 ? 'down' : ''}><SignBoxes value={mv.pull.factor >= 1.2 ? 2 : mv.pull.factor >= 1.07 ? 1 : mv.pull.factor > 0.93 ? 0 : mv.pull.factor > 0.82 ? -1 : -2} title={mv.pull.word} /> {mv.pull.word} · ×{mv.pull.factor.toFixed(2).replace('.', ',')}</b>
           <i>{mv.pull.why}</i>
         </div>
         <div className="dnote mt8 dmkt-advice">

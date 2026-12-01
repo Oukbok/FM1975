@@ -8,6 +8,7 @@ import { CountryFlag } from '../../components/competition/CountryFlag';
 import { leagueRepRows, investorRows, MONEY_LABEL, type LeagueRepRow } from '../../game/leagueRepTable';
 import type { Game } from '../../game/state';
 import { DashBox, DashPage, Empty } from '../../ui/DashPage';
+import { LevelBoxes } from '../../ui/StepBoxes';
 
 function Delta({ v, title }: { v: number | null; title: string }) {
   if (v == null) return <span className="lrp-d" title={title}>–</span>;
@@ -31,7 +32,7 @@ function Row({ r, i }: { r: LeagueRepRow; i: number }) {
       <Delta v={r.d1} title="Veränderung zur Vorsaison" />
       <Delta v={r.d5} title="Trend: Veränderung über fünf Saisons" />
       <span className={`lrp-money m${r.money}`} title="Kaufkraft der Vereine (Ablösen, Gehälter) im Weltvergleich">
-        <span className="lrp-steps">{[1, 2, 3, 4, 5].map((k) => <i key={k} className={k <= r.money ? 'on' : ''} />)}</span>
+        <LevelBoxes className="lrp-steps" level={r.money} size="s" label={MONEY_LABEL[r.money]} />
         <small>{MONEY_LABEL[r.money]}</small>
       </span>
     </div>

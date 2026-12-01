@@ -30,6 +30,8 @@ import { playablePositions } from '../../ui/positionBadges';
 import { fmtPriceFullRange, fmtWageFullRange } from '../../ui/format';
 import { InfoTip } from '../../ui/InfoTip';
 import { clubObj } from './pool/poolParts';
+import { CharacterScale } from '../../components/player/CharacterScale';
+import type { CharacterLevel } from '../../game/characterView';
 
 /** Positionen als eckige Marken: volle Spieler wie PosBadge (bis zwei), sonst die Hauptposition. */
 function PosMarks({ p, pos }: { p?: Player; pos: string }) {
@@ -72,6 +74,7 @@ function Tile({ t }: { t: InfoTile }) {
   return (
     <span {...tip.handlers} tabIndex={0} className={`mib-tile ${t.tone}`} aria-label={`${t.label}: ${t.word}`}>
       <span className="mib-tile-l">{tileLabel(t.label)}</span>
+      <CharacterScale e={{ level: (t.lv ?? null) as CharacterLevel | null, levelHi: t.hi as CharacterLevel | undefined, word: t.word }} />
       <b className="mib-tile-w">{t.word}</b>
       {tip.layer}
     </span>

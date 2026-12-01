@@ -29,9 +29,7 @@
 .wish-more { font-style: italic; color: var(--text-3); }
 
 /* Wichtigkeit */
-.wish-dots { display: inline-flex; gap: 3px; }
-.wish-dots i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--text-3); display: block; }
-.wish-dots i.on { background: var(--accent); border-color: var(--accent); }
+
 
 /* Charakterzüge */
 .wish-traits { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }

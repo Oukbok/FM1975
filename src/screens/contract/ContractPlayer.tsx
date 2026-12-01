@@ -19,6 +19,10 @@ import { PermitRow } from '../negotiation/PermitRow';
 import { Balance, type LeverItem, Row } from '../negotiation/NegParts';
 import { valueSpan, wageSpan } from '../../game/knownMoney';
 import { priceSpanText, wageSpanText } from '../../components/EstMoney';
+import { LevelBoxes } from '../../ui/StepBoxes';
+
+/** Fünf Stufen der Charakterzüge (engine/persona traitBand) als Kästchen. */
+const TRAIT_LEVEL: Record<string, number> = { 'sehr niedrig': 1, niedrig: 2, mittel: 3, hoch: 4, 'sehr hoch': 5 };
 
 export function ContractPlayer({ g, p, knowledge, levers, compact }: { g: Game; p: Player; knowledge: number; levers: LeverItem[]; compact?: boolean }) {
   const club = g.clubs[p.clubId];
@@ -54,7 +58,7 @@ export function ContractPlayer({ g, p, knowledge, levers, compact }: { g: Game; 
         <Row k="Typ">{knowledge >= KNOW.persona ? personaTitle(pe) : 'noch unbekannt'}</Row>
         <Row k="Karriere">{PHASE_LABEL[careerPhase(p)].split(' – ')[0]}</Row>
         <PermitRow g={g} p={p} />
-        {traits.map(([t, b]) => <Row key={t} k={TRAIT_LABEL[t]}>{b.text}</Row>)}
+        {traits.map(([t, b]) => <Row key={t} k={TRAIT_LABEL[t]}><span className="vt-trait"><LevelBoxes level={TRAIT_LEVEL[b.text] ?? null} tone="plain" size="s" />{b.text}</span></Row>)}
         {/* Wünsche (Wunsch Pascal 12/2026: früher Reiter im Spielerprofil) – lassen sich als Zusagen anbieten. */}
         <h4 className="vt-h">Wünsche</h4>
         <WishList wishes={wishes} known={own || knowledge >= KNOW.wishes} max={compact ? 3 : 4} />

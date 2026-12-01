@@ -5,6 +5,7 @@
 // =============================================================================
 import { type ReactNode, useEffect, useRef } from 'react';
 import Icon from '../../components/Icon';
+import { LevelBoxes, SignBoxes } from '../../ui/StepBoxes';
 
 // ---------------------------------------------------------------- Kräfteverhältnis
 export interface LeverItem { text: string; side: 1 | -1; w: number }
@@ -30,7 +31,7 @@ export function Balance({ levers, me, them, max = 6 }: { levers: LeverItem[]; me
           <li key={l.text} className={l.side > 0 ? 'plus' : 'minus'}>
             <span className="vt-lever-sign" aria-hidden="true">{l.side > 0 ? '+' : '−'}</span>
             <span className="vt-lever-t">{l.text}</span>
-            <span className="vt-lever-w" aria-label={l.w >= 3 ? 'wiegt schwer' : l.w === 2 ? 'spürbar' : 'leicht'}>{[0, 1, 2].map((i) => <i key={i} className={i < l.w ? 'on' : ''} />)}</span>
+            <SignBoxes className="vt-lever-w" value={l.side * (l.w >= 2 ? 2 : 1)} label={l.w >= 3 ? 'wiegt schwer' : l.w === 2 ? 'spürbar' : 'leicht'} />
           </li>
         ))}
         {!list.length && <li className="none">Keine besonderen Hebel auf einer Seite.</li>}
@@ -120,7 +121,7 @@ export function LockButton({ locked, onToggle, disabled }: { locked: boolean; on
 export function Dots({ n, known = true }: { n: number; known?: boolean }) {
   const v = known ? Math.max(0, Math.min(3, n)) : 0;
   const word = !known ? 'noch unbekannt' : v >= 3 ? 'sehr wichtig' : v === 2 ? 'wichtig' : v === 1 ? 'nebensächlich' : 'egal';
-  return <span className="vt-dots" aria-label={word} title={word}>{[0, 1, 2].map((i) => <i key={i} className={i < v ? 'on' : ''} />)}</span>;
+  return <LevelBoxes className="vt-dots" level={known ? v : null} of={3} tone="heat" size="s" label={word} title={word} />;
 }
 
 // ---------------------------------------------------------------- Regler
