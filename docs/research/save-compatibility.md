@@ -15,6 +15,8 @@ Die Dateien sind byte-gleiche Kopien (Format `LZ1:` + lz-string, wie die Vorlage
 | `ddr-1980_2026-11-20_ead6e41.txt` | aktuelle Vorlage | 1980/81 | Start in der DDR |
 | `england3-1995_2026-11-20_ead6e41.txt` | aktuelle Vorlage | 1995/96 | Heimatland England, 3. Ebene |
 | `liga1-2025_2026-11-20_ead6e41.txt` | aktuelle Vorlage | 2025/26 | späteste Epoche |
+| `liga1-2025_2026-12-01_3747c57.txt` | aktuelle Vorlage (1.12.) | 2025/26 | nach Welt-Ökonomie, Starspieler 3, Rollen, Trainingslager, Mehrheitseigner; mit Saisonwechsel |
+| `england-1992_2026-12-01_3747c57.txt` | aktuelle Vorlage (1.12.) | 1992/93 | Heimatland England 1. Ebene (Arbeitserlaubnis, Übersee-Ligen, Investoren) |
 
 **Größe 22,3 MB** (Ziel unter ~25 MB). Ganz `public/saves/` umfasst 94 MB mit 21 Dateien. Die Frankfurt-Reihe „Test 10–60 Jahre“ ist allein 4–11 MB je Datei groß. Deshalb habe ich ausgewählt:
 - vier Formate aus der Historie, in der jeweils frühesten Fassung,

@@ -73,5 +73,24 @@
     "gameDate": "1977-12-10",
     "club": "Essen Rot (ess)",
     "why": "erstes Format mit Harmonie (Club.harmony: Paare, Ereignisse) und Einzelanweisungen; 2. Liga Nord, frühe Epoche"
+  },
+  {
+    "file": "liga1-2025_2026-12-01_3747c57.txt",
+    "source": "public/saves/liga1-2025.txt @ 3747c57",
+    "savedAt": "2026-12-01",
+    "season": "2025/26",
+    "gameDate": "2025-12-10",
+    "club": "Wolfsburg (h_wob)",
+    "fullSeason": true,
+    "why": "Stand nach Welt-Ökonomie (Investoren, Ligaansehen, KI-Fehler, Start 2026), Starspieler 3, Rollen/Teamstimmung, Trainingslager, Mehrheitseigner, Spielerpool-Suche; Saisonwechsel 2025→2026"
+  },
+  {
+    "file": "england-1992_2026-12-01_3747c57.txt",
+    "source": "public/saves/england-1992.txt @ 3747c57",
+    "savedAt": "2026-12-01",
+    "season": "1992/93",
+    "gameDate": "1992-12-10",
+    "club": "Sheffield Blau-Weiß",
+    "why": "aktuelles Format mit Heimatland England (Arbeitserlaubnis, Übersee-Ligen, Investoren), Premier-League-Gründung"
   }
 ]
