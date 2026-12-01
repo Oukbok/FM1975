@@ -12,7 +12,7 @@
 //   (Sterne: StarRating, Wissensbalken: KnowledgeBar aus components/StarRating.tsx,
 //    Nation: NatFlagTip – nur Flagge, Name beim Zeigen)
 //   usePlayerListKeys  Klick wählt, Pfeil hoch/runter wechselt, erster Eintrag beim Öffnen gewählt
-// Maße = Mockup × 4/3 (Spiel für 2560 CSS-px gebaut, 1920 = 0,75): Zeile 74,67 px, Gesicht
+// Maße = Mockup × 4/3 × --pl-scale (Spiel für 2560 CSS-px gebaut, 1920 = 0,75; Skala 28-playerlist.css): Zeile 74,67 px, Gesicht
 // 45,33 px (= 34 auf dem Bildschirm), Wappen 34,67 (= 26); feste Spaltenbreiten `.pl-w-*`.
 // =============================================================================
 import { useEffect, type ReactNode, type RefObject } from 'react';

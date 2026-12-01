@@ -61,28 +61,30 @@ export function sortRows(rows: PoolRow[], info: Map<string, MarketInfo>, s: Mark
 const helpText = (k: InfoKey): string => { const e = INFO_TEXTS[k] as { title: string; text: unknown }; return typeof e.text === 'string' ? `${e.title}: ${e.text}` : e.title; };
 /** Betrag in fester Spaltenbreite (Mockup 124 px, Text 18 px): passt er nicht (Spannen, „Mio.“),
  *  wird nur dieser Betrag so weit kleiner, dass er ganz zu sehen ist – statt „…“. Gemessen mit
- *  der Spielschrift (Canvas), zwischengespeichert je Text; reine Anzeige. */
-const MONEY_W = 165.33; // Spaltenbreite in CSS-px bei voller Fläche (1920×1080); kleinere Flächen: gemessen
+ *  der Spielschrift (Canvas), zwischengespeichert je Text; reine Anzeige. Spaltenbreite,
+ *  Innenabstand und Grundschrift kommen gemessen aus der Tabelle (`--pl-scale`, 28-playerlist.css). */
+interface MoneyBox { w: number; pad: number; fs: number }
+const MONEY_BOX: MoneyBox = { w: 165.33 * 0.8333, pad: 10.67 * 0.8333, fs: 24 * 0.8333 }; // vor dem ersten Messen (1920×1080)
 /** Kleinste Schrift (= 11 px auf dem Bildschirm bei 1366×768); passt es dann nicht, bricht der Betrag um. */
 const MONEY_MIN = 17.6;
 const fitCache = new Map<string, number>();
 let fitCtx: CanvasRenderingContext2D | null | undefined;
-function moneySize(s: string, bold: boolean, colW: number): number {
-  const room = colW - 2 * (colW < 160 ? 9 : 10.67) - 3; // 3 px Reserve: Spielschrift mit tabellarischen Ziffern ist etwas breiter als im Canvas
-  const key = `${bold ? 1 : 0}${Math.round(room)}|${s}`;
+function moneySize(s: string, bold: boolean, box: MoneyBox): number {
+  const room = box.w - 2 * box.pad - 3; // 3 px Reserve: Spielschrift mit tabellarischen Ziffern ist etwas breiter als im Canvas
+  const key = `${bold ? 1 : 0}${Math.round(room)}|${box.fs}|${s}`;
   const hit = fitCache.get(key);
   if (hit) return hit;
   if (fitCtx === undefined) fitCtx = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
-  if (!fitCtx) return 24;
-  fitCtx.font = `${bold ? 700 : 400} 24px Archivo, sans-serif`;
+  if (!fitCtx) return box.fs;
+  fitCtx.font = `${bold ? 700 : 400} ${box.fs}px Archivo, sans-serif`;
   const w = fitCtx.measureText(s).width;
-  const size = w <= room ? 24 : Math.floor((24 * room / w) * 10) / 10; // unter MONEY_MIN: zwei Zeilen (Money)
-  if (document.fonts?.check?.('700 24px Archivo')) fitCache.set(key, size);
+  const size = w <= room ? box.fs : Math.floor((box.fs * room / w) * 10) / 10; // unter MONEY_MIN: zwei Zeilen (Money)
+  if (document.fonts?.check?.(`700 ${box.fs}px Archivo`)) fitCache.set(key, size);
   return size;
 }
-function Money({ s, b = false, w }: { s: string; b?: boolean; w: number }) {
-  const f = moneySize(s, b, w);
-  const style = f < 24 ? { fontSize: `${Math.max(MONEY_MIN, f)}px` } : undefined;
+function Money({ s, b = false, box }: { s: string; b?: boolean; box: MoneyBox }) {
+  const f = moneySize(s, b, box);
+  const style = f < box.fs ? { fontSize: `${Math.max(MONEY_MIN, f)}px` } : undefined;
   const cls = `pl-money${f < MONEY_MIN ? ' wrap' : ''}`;
   return b ? <b className={cls} style={style}>{s}</b> : <span className={cls} style={style}>{s}</span>;
 }
@@ -126,12 +128,16 @@ export function MarketTable({ g, rows, onOpen, action, compact = false, extra, i
   const ms = useMultiSelect(ids);
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   usePlayerListKeys(ids, selectedId, onSelect, bodyRef);
-  // Breite der Geldspalten (CSS-px): auf kleinen Flächen sind die Spalten anteilig schmaler (28-playerlist.css)
-  const [moneyW, setMoneyW] = useState(MONEY_W);
+  // Geldspalten (CSS-px): Breite, Innenabstand, Grundschrift gemessen – hängen an --pl-scale und
+  // sind auf kleinen Flächen anteilig schmaler (28-playerlist.css)
+  const [moneyBox, setMoneyBox] = useState(MONEY_BOX);
   useLayoutEffect(() => {
     const th = bodyRef.current?.closest('table')?.querySelector<HTMLElement>('th.pl-w-money');
-    const w = th?.offsetWidth;
-    if (w && Math.abs(w - moneyW) > 1) setMoneyW(w);
+    const td = bodyRef.current?.querySelector<HTMLElement>('td.mk-num'); // nicht das Kästchen (Innenabstand 0)
+    if (!th || !td) return;
+    const cs = getComputedStyle(td);
+    const next = { w: th.offsetWidth, pad: parseFloat(cs.paddingLeft) || 0, fs: Math.round(parseFloat(cs.fontSize) * 100) / 100 };
+    if (next.w && (Math.abs(next.w - moneyBox.w) > 1 || Math.abs(next.pad - moneyBox.pad) > 0.5 || next.fs !== moneyBox.fs)) setMoneyBox(next);
   });
 
   // Spalten-Wichtigkeit (data-pri, ui/stableTables.ts): höchste Zahl fällt auf kleiner Fläche zuerst weg.
@@ -194,8 +200,8 @@ export function MarketTable({ g, rows, onOpen, action, compact = false, extra, i
                   <td className="nowrap pl-c-pos"><PosCell r={r} /></td>
                   <td className="num nowrap mk-num"><StrengthValue e={m.est} /></td>
                   <td className="nowrap"><StarRating lo={m.potential.lo} hi={m.potential.hi} size={88 / 3} label="Potenzial" note="Mögliche Höchststärke." /></td>
-                  <td className="nowrap"><Money w={moneyW} b s={fmtPriceRange(m.value[0], m.value[1])} /></td>
-                  {!compact && <td className="nowrap"><Money w={moneyW} s={fmtWageRange(m.wage[0], m.wage[1])} /></td>}
+                  <td className="nowrap"><Money box={moneyBox} b s={fmtPriceRange(m.value[0], m.value[1])} /></td>
+                  {!compact && <td className="nowrap"><Money box={moneyBox} s={fmtWageRange(m.wage[0], m.wage[1])} /></td>}
                   <td className="ctr nowrap"><RecCircle rec={m.rec} /></td>
                   <td className="ctr mk-c-know"><KnowledgeBar k={m.k} word={knowWord(m.k)} /></td>
                   {action && <td className="num nowrap" onClick={(e) => e.stopPropagation()}>{action(r)}</td>}
