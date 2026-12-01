@@ -3,7 +3,9 @@
 //   oben links  Nummer + Name, Verein, Wappen mit Gesicht, Steckbrief (player/ProfileHead)
 //   oben rechts Positionsfeld, Saisonbilanz, Vertragsstatus (player/ProfileTop)
 //   unten links Fähigkeiten – immer sichtbar (player/SkillsPanel)
-//   unten rechts Reiter: [Zusatz] · Allgemein · Charakter · Details · Statistiken · Stationen · Vertrag · Wünsche · Bericht,
+//   unten rechts Reiter: [Zusatz] · Allgemein · Details · Statistik · Entwicklung · Stationen · Vertrag · Kaderstatus (Reiter Wünsche/Bericht entfernt, Wunsch Pascal 12/2026:
+//               die Wünsche stehen am Verhandlungstisch, der Scoutbericht öffnet über die Aktionsleiste),
+//               ein Klick auf eine Fähigkeit links zeigt sie im Reiter Entwicklung,
 //               darunter die Aktionsleiste (player/ActionBar: Bericht, Gespräch, Vertrag, Transferliste …)
 //   Knöpfe oben rechts: vorheriger/nächster Spieler im Kader (wenn `squad` übergeben), Schließen.
 //   Die Teile liegen in src/components/player/, CSS in styles/28-profile2.css.
@@ -19,25 +21,25 @@ import { bestPositions } from './player/profileData';
 import GeneralTab from './player/GeneralTab';
 import DetailsTab from './player/DetailsTab';
 import StatsTab from './player/StatsTab';
+import DevTab from './player/DevTab';
 import ContractTab, { Negotiation } from './player/ContractTab';
 import ReportTab from './player/ReportTab';
 import CareerTab from './player/CareerTab';
-import WishesTab from './player/WishesTab';
 import RoleTab from './player/RoleTab';
 import ActionBar from './player/ActionBar';
 import { useClubProfile } from './club/ClubLink';
-import { shownPlayer } from '../game/knowledge';
+import { isEstimated, shownPlayer } from '../game/knowledge';
 import { useCloseOnAction } from '../ui/closeProfiles';
 
-export type Tab = 'extra' | 'general' | 'details' | 'stats' | 'career' | 'contract' | 'role' | 'wishes' | 'report'
+export type Tab = 'extra' | 'general' | 'details' | 'stats' | 'dev' | 'career' | 'contract' | 'role' | 'wishes' | 'report'
   // frühere Reiter (Aufrufer/alte Links) – werden abgebildet
   | 'character' | 'overview' | 'attributes' | 'matches' | 'season' | 'development' | 'medical';
 const TABS: [Tab, string][] = [
-  ['general', 'Allgemein'], ['details', 'Details'], ['stats', 'Statistiken'], ['career', 'Stationen'],
-  ['contract', 'Vertrag'], ['role', 'Kaderstatus'], ['wishes', 'Wünsche'], ['report', 'Bericht'],
+  ['general', 'Allgemein'], ['details', 'Details'], ['stats', 'Statistik'], ['dev', 'Entwicklung'], ['career', 'Stationen'],
+  ['contract', 'Vertrag'], ['role', 'Kaderstatus'],
 ];
 const OLD_TAB: Partial<Record<Tab, Tab>> = {
-  overview: 'general', attributes: 'general', character: 'general', matches: 'stats', season: 'stats', development: 'stats', medical: 'details',
+  overview: 'general', attributes: 'general', character: 'general', matches: 'stats', season: 'stats', development: 'dev', wishes: 'contract', medical: 'details',
 };
 const mapTab = (t: Tab): Tab => OLD_TAB[t] ?? t;
 
@@ -71,6 +73,9 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
   const [pick, setPick] = useState<{ id: string; pos: Position } | null>(null);
   const sel: Position = pick && pick.id === p.id ? pick.pos : (best[0]?.pos ?? p.naturalPosition);
   const setSel = (pos: Position) => setPick({ id: p.id, pos });
+  // Anzeige im Diagramm (Reiter Entwicklung); ein Klick auf eine Fähigkeit links wählt sie.
+  const [devView, setDevView] = useState('zustand');
+  const pickAttr = (k: string) => { setDevView(`attr:${k}`); setTab('dev'); };
 
   // Blättern im Kader – nicht bei Zusatz-Reiter (gehört genau zu diesem Spieler)
   const list = !extraTab && squad ? squad.filter(Boolean) : [];
@@ -131,7 +136,7 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
         <div className="pp2-grid">
           <ProfileHead p={v} club={club} tag={tag} best={best} sel={sel} onSelect={setSel} />
           <ProfileTop p={v} sel={sel} best={best.map((b) => b.pos)} onSelect={setSel} />
-          <SkillsPanel p={v} pos={sel} onPos={setSel} />
+          <SkillsPanel p={v} pos={sel} onPos={setSel} attr={active === 'dev' && devView.startsWith('attr:') ? devView.slice(5) : undefined} onAttr={isEstimated(v) ? undefined : pickAttr} />
           <div className="pp2-right">
             <nav className={`tabs pp-tabs pp2-tabs${tabs.length > 7 ? ' many' : ''}`}>
               {tabs.map(([t, l]) => <button key={t} className={`tab ${active === t ? 'active' : ''}`} onClick={() => setTab(t)}>{l}</button>)}
@@ -141,10 +146,10 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
               {active === 'general' && <GeneralTab p={v} />}
               {active === 'details' && <DetailsTab p={v} onChange={changed} />}
               {active === 'stats' && <StatsTab p={v} />}
+              {active === 'dev' && <DevTab p={v} view={devView} onView={setDevView} />}
               {active === 'career' && <CareerTab p={p} club={club} season={season} />}
               {active === 'contract' && <ContractTab p={p} squad={squad} today={today} negotiation={negotiation} />}
               {active === 'role' && <RoleTab p={p} />}
-              {active === 'wishes' && <WishesTab p={p} />}
               {active === 'report' && <ReportTab p={v} squad={squad} />}
             </div>
             <ActionBar p={p} onTab={setTab} onChange={changed} />

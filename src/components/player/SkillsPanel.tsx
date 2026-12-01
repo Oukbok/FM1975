@@ -28,7 +28,13 @@ function columns(p: Player, pos: Position) {
     : [[G.Ballbehandlung, G.Abschluss, G.Defensive, G.Standards], [G.Mental, G.Physis]];
 }
 
-export default function SkillsPanel({ p, pos, onPos }: { p: Player; pos: Position; onPos: (pos: Position) => void }) {
+export default function SkillsPanel({ p, pos, onPos, attr, onAttr }: {
+  p: Player; pos: Position; onPos: (pos: Position) => void;
+  /** Im Reiter Entwicklung gezeigte Fähigkeit (Zeile umrandet). */
+  attr?: string;
+  /** Klick auf eine Fähigkeit: im Reiter Entwicklung zeigen (fehlt bei fremden Spielern). */
+  onAttr?: (k: AttrKey) => void;
+}) {
   const [progress, setProgress] = useState(false);
   const tiers = attrTiers(pos);
   // Fremde Spieler (Sicht aus game/knowledge.ts): Spannen, keine Verläufe (die verrieten wahre Werte).
@@ -59,7 +65,8 @@ export default function SkillsPanel({ p, pos, onPos }: { p: Player; pos: Positio
                 <div key={grp.title} className="pp2-sgroup">
                   <div className="pp2-sgt">{grp.title}</div>
                   {keys.map((k) => <SkillRow key={k} k={k} v={attrSpan(p, k)} tier={tiers.get(k)}
-                    trend={ch.recent[k]} prog={showProg ? (ch.since[k] ?? 0) : undefined} />)}
+                    trend={ch.recent[k]} prog={showProg ? (ch.since[k] ?? 0) : undefined}
+                    on={attr === k} onClick={onAttr ? () => onAttr(k) : undefined} />)}
                 </div>
               );
             })}
@@ -85,12 +92,14 @@ export default function SkillsPanel({ p, pos, onPos }: { p: Player; pos: Positio
   );
 }
 
-function SkillRow({ k, v, tier, trend, prog }: {
-  k: AttrKey; v: Span; tier?: 'core' | 'use'; trend?: number; prog?: number;
+function SkillRow({ k, v, tier, trend, prog, on, onClick }: {
+  k: AttrKey; v: Span; tier?: 'core' | 'use'; trend?: number; prog?: number; on?: boolean; onClick?: () => void;
 }) {
   return (
-    // Erklärung nach 1 s Stillstand über der Zeile (Wunsch Pascal 12/2026, statt „i“).
-    <RestTip className={`pp2-srow pp-tier-${tier ?? 'none'}`} tip={{ title: ATTR_DE[k], text: ATTR_TIP[k] }}>
+    // Erklärung nach 1 s Stillstand über der Zeile (Wunsch Pascal 12/2026, statt „i“);
+    // Klick zeigt den Verlauf im Reiter Entwicklung.
+    <RestTip className={`pp2-srow pp-tier-${tier ?? 'none'}${onClick ? ' click' : ''}${on ? ' on' : ''}`} onClick={onClick}
+      tip={{ title: ATTR_DE[k], text: onClick ? <>{ATTR_TIP[k]}<br /><span className="dim">Klick: Verlauf im Reiter Entwicklung.</span></> : ATTR_TIP[k] }}>
       <span className="pp-attr-lbl">{ATTR_DE[k]}</span>
       <span className="pp2-smark">
         {prog === undefined && trend !== undefined && trend !== 0 && (

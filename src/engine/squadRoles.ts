@@ -397,6 +397,12 @@ export function minutesHunger(p: Pick<Player, 'role' | 'naturalPosition'>, year:
 }
 
 /** Zufriedenheit in Worten. */
+/** Anteil als Bereich statt fester Zahl (Wunsch Pascal 12/2026), z. B. 0,8 → „70–90 %“. */
+export function shareRange(x: number): string {
+  const c = Math.round(Math.max(0, Math.min(1, x)) * 20) * 5;
+  return `${Math.max(0, c - 10)}–${Math.min(100, c + 10)} %`;
+}
+
 export function satWord(v: number): string {
   return v >= 75 ? 'sehr zufrieden' : v >= 60 ? 'zufrieden' : v >= 45 ? 'geht so' : v >= 30 ? 'unzufrieden' : 'verärgert';
 }

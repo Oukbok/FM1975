@@ -1,15 +1,11 @@
-// Reiter „Statistiken“ (Vorbild EA Fussball Manager): Spielerentwicklung als Liniendiagramm,
-// Vereinsspiele (Saison und Karriere nebeneinander, Serien aus der Spielliste), darunter
-// Potenzial und Bewertungen mit Gründen sowie die letzten Spiele.
+// Reiter „Statistik“ (Vorbild EA Fussball Manager): Vereinsspiele (Saison und Karriere
+// nebeneinander, Serien aus der Spielliste) und die letzten Spiele. Diagramm, Attribut-
+// Veränderungen und Bewertungen stehen im Reiter Entwicklung (DevTab.tsx).
 import type { MatchLogEntry, Player, PlayerStats } from '../../types';
 import type { Game } from '../../game/state';
 import { useClubProfile } from '../club/ClubLink';
-import { InfoTip } from '../../ui/InfoTip';
-import DevChart from './DevChart';
 import RecentMatches from './MatchesTab';
-import { AttributeChanges, PotentialBox, RatingHistory } from './DevelopmentParts';
 import { Section } from './shared';
-import { isEstimated } from '../../game/knowledge';
 
 type Row = [string, (s: PlayerStats) => string | number];
 const avg = (s: PlayerStats) => (s.averageRating > 0 ? s.averageRating.toFixed(2) : '–');
@@ -73,12 +69,8 @@ export default function StatsTab({ p }: { p: Player }) {
   const g = useClubProfile()?.game;
   const s = p.seasonStats, c = p.careerStats;
   const st = streaks(g, p);
-  const est = isEstimated(p); // fremder Spieler: keine Verläufe wahrer Werte
   return (
     <div className="pp3-stats">
-      <Section title={<>Spielerentwicklung<InfoTip k="spielerentwicklung" /></>}>
-        {est ? <div className="pp-note">Den Verlauf von Stärke und Werten kennt nur, wer den Spieler täglich sieht – bei fremden Spielern gibt es nur die Schätzung deines Stabs.</div> : <DevChart p={p} g={g} />}
-      </Section>
       <Section title="Vereinsspiele">
         <div className="pp3-two">
           <Grid rows={LEFT} s={s} c={c} />
@@ -92,11 +84,6 @@ export default function StatsTab({ p }: { p: Player }) {
           </div>
         </div>
       </Section>
-      <div className="pp3-two">
-        <PotentialBox p={p} />
-        {!est && <Section title="Bewertungen und Gründe"><RatingHistory p={p} /></Section>}
-      </div>
-      {!est && <Section title="Attribut-Veränderungen"><AttributeChanges p={p} /></Section>}
       <RecentMatches p={p} />
     </div>
   );

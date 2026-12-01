@@ -160,7 +160,6 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
     items.push(mine && !p.isYouth
       ? { label: 'Vertrag verlängern', icon: 'contracts', run: () => { openContractScreen({ kind: 'renew', pid: p.id }); close(); } }
       : { label: 'Vertrag & Marktwert', icon: 'contracts', run: show('contract') });
-    items.push({ label: 'Wünsche', icon: 'watchlist', run: show('wishes') });
     items.push({ label: 'Medizin', icon: 'facilities', run: show('medical') });
     if (mine && !p.isYouth) {
       items.push({
