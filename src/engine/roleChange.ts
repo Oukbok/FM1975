@@ -81,7 +81,10 @@ export function judgeReason(k: RoleReasonKey, dir: RoleDir, f: RoleFacts): Reaso
   const out = (truth: number, fact: string): ReasonJudgement => ({ truth: clamp(truth, 0, 1), fact, word: word(truth) });
   switch (k) {
     case 'leistung': {
-      if (f.rated < 4) return out(0.5, 'Noch zu wenige Noten – schwer zu belegen.');
+      // Ohne Spiele lässt sich Leistung nicht belegen – auch eine Hochstufung „für Leistung“
+      // nimmt ihm niemand ab, der noch kein einziges Spiel gemacht hat (Wunsch Pascal 12/2026).
+      if (f.rated === 0) return out(dir === 'up' ? 0.05 : 0.2, 'Er hat in dieser Saison noch kein einziges benotetes Spiel gemacht.');
+      if (f.rated < 4) return out(dir === 'up' ? 0.3 : 0.4, `Erst ${f.rated} benotete${f.rated === 1 ? 's' : ''} Spiel${f.rated === 1 ? '' : 'e'} – kaum zu belegen.`);
       const d = f.teamRating ? f.rating - f.teamRating : f.rating - 3.4; // positiv = schlechter als die Mannschaft
       const n = `Note ${grade(f.rating)}${f.teamRating ? ` (Mannschaft ${grade(f.teamRating)})` : ''}`;
       return dir === 'down' ? out(0.5 + d * 1.4, `${n}.`) : out(0.5 - d * 1.4, `${n}.`);
@@ -169,7 +172,9 @@ export function roleChangeChance(x: Omit<RoleChangeIn, 'h'>): { chance: number; 
     const real = roleIdx(x.to) <= roleIdx(x.base) + 1;
     c = real ? 0.85 : clamp(x.trust / 100, 0.2, 0.9) - 0.1 * (steps - 1);
     if (!real) why.push(`${roleLabel(x.to)} liegt über seiner Lage im Kader – er muss dir glauben`);
-    if (x.reason !== 'vertrauen') { c += (t - 0.5) * 0.4; if (t >= 0.7) why.push('Begründung passt'); else if (t < 0.4) why.push('Begründung wirkt vorgeschoben'); }
+    // Auch beim Hochstufen prüft er die Begründung: Eine unpassende macht ihn skeptisch
+    // (Wunsch Pascal 12/2026 – vorher nahm er fast alles an).
+    if (x.reason !== 'vertrauen') { c += t >= 0.5 ? (t - 0.5) * 0.4 : (t - 0.5) * 1.1; if (t >= 0.7) why.push('Begründung passt'); else if (t < 0.4) why.push('Begründung wirkt vorgeschoben – er wird skeptisch'); }
     else c += (x.trust - 60) / 300;
   } else {
     c = 0.38 + x.pe.loyalitaet / 260 + (x.professionalism - 50) / 220 - ego - 0.12 * (steps - 1);
@@ -196,15 +201,16 @@ export function roleChangeReaction(x: RoleChangeIn): RoleChangeOut {
   const dir: RoleDir = roleIdx(x.to) > roleIdx(x.from) ? 'up' : 'down';
   const steps = Math.abs(roleIdx(x.to) - roleIdx(x.from));
   const { chance, why } = roleChangeChance(x);
-  const success = x.h < chance;
   const t = x.judge.truth;
   // Durchschaut: falsche Begründung (vor allem beim Zurückstufen) – Ehrgeizige und Erfahrene merken es eher.
+  // Hochstufen: wer die Begründung durchschaut, glaubt auch der neuen Rolle nicht.
   const caught = x.reason !== 'vertrauen' && t < 0.4 && x.h * 0.7 + (1 - t) * 0.5 > 0.6;
+  const success = x.h < chance && !(dir === 'up' && caught);
   const w = clamp(x.wear, 0.3, 1);
   let sat = 0, morale = 0, contract = 0, trust = 0, wantsOut = false;
   if (dir === 'up') {
-    sat = success ? 12 + 4 * steps : 5;
-    morale = (success ? 5 + steps : 2) * w;
+    sat = success ? 12 + 4 * steps : caught ? 2 : 5;
+    morale = (success ? 5 + steps : caught ? 0 : 2) * w;
     contract = success ? 2 : 0;
     if (caught) trust -= 1;
   } else {
@@ -220,7 +226,8 @@ export function roleChangeReaction(x: RoleChangeIn): RoleChangeOut {
   }
   const quote = dir === 'up'
     ? (success ? pick(['Danke, Trainer. Ich werde es dir zurückzahlen.', 'Das wollte ich hören. Ich bin bereit.', 'Endlich. Ich lasse dich nicht hängen.'], x.h)
-      : caught ? pick(['Schöne Worte. Ich glaube es, wenn ich auf dem Platz stehe.', 'Das sagst du doch nur, damit ich ruhig bin.'], x.h)
+      : caught ? (x.reason === 'leistung' ? pick(['Welche Leistung? Ich habe doch kaum gespielt.', 'Leistung? Du hast mich doch noch gar nicht spielen sehen.'], x.h)
+        : pick(['Schöne Worte. Ich glaube es, wenn ich auf dem Platz stehe.', 'Das sagst du doch nur, damit ich ruhig bin.', 'Klingt nett, aber das passt nicht zu dem, was ich sehe.'], x.h))
         : pick(['Mal sehen, ob das diesmal stimmt.', 'Das habe ich schon öfter gehört.'], x.h))
     : success
       ? (t >= 0.7 ? pick(['Ich verstehe es. Ich arbeite mich zurück.', 'Ehrlich ist mir lieber. Ich zeige es im Training.', 'Ist hart, aber du hast recht.'], x.h)
@@ -229,7 +236,7 @@ export function roleChangeReaction(x: RoleChangeIn): RoleChangeOut {
         : wantsOut ? pick(['Dann muss ich mir wohl einen neuen Verein suchen.', 'So nicht. Mein Berater wird sich melden.'], x.h)
           : pick(['Das ist nicht fair.', 'Damit bin ich nicht einverstanden.', 'Ich hätte mehr erwartet.'], x.h);
   const text = dir === 'up'
-    ? (success ? `Er nimmt die neue Rolle (${roleLabel(x.to)}) begeistert an.` : 'Er freut sich, glaubt dir aber nur halb.')
+    ? (success ? `Er nimmt die neue Rolle (${roleLabel(x.to)}) begeistert an.` : caught ? 'Die Begründung nimmt er dir nicht ab – er bleibt skeptisch, ob die Rolle ernst gemeint ist.' : 'Er freut sich, glaubt dir aber nur halb.')
     : success ? `Er nimmt die neue Rolle (${roleLabel(x.to)}) hin.` : caught ? 'Er durchschaut die Begründung und ist verärgert.' : 'Er ist mit der neuen Rolle nicht einverstanden.';
   return { dir, success, chance, caught, sat: Math.round(sat), morale, contract, trust, wantsOut, why, quote, text };
 }

@@ -230,6 +230,24 @@ export function rolesDaily(g: Game, today: string): void {
   if (md === '06-29') settleRoles(g, club, squad, today);
 }
 
+/**
+ * Gehaltsneid 0..1 (Wunsch Pascal 12/2026): Gehalt gegen den Kader-Trend für seine Stärke
+ * (log. Gehalt ~ Stärke, kleinste Quadrate über den Profikader). Ab 15 % unter dem Trend
+ * beginnt der Neid, bei 45 % darunter ganz. Junge bis 21 vergleichen kaum.
+ */
+export function wageEnvyOf(p: Player, squad: Player[]): number {
+  const w = p.contract?.weeklyWage ?? 0;
+  if (w <= 0 || p.age <= 21) return 0;
+  const pts = squad.filter((x) => (x.contract?.weeklyWage ?? 0) > 0 && x.age > 18).map((x) => [x.overall, Math.log(x.contract.weeklyWage)] as const);
+  if (pts.length < 8) return 0;
+  const mx = pts.reduce((s, q) => s + q[0], 0) / pts.length, my = pts.reduce((s, q) => s + q[1], 0) / pts.length;
+  const sxx = pts.reduce((s, q) => s + (q[0] - mx) ** 2, 0);
+  const b = sxx > 0 ? pts.reduce((s, q) => s + (q[0] - mx) * (q[1] - my), 0) / sxx : 0;
+  const fair = Math.exp(my + b * (p.overall - mx));
+  const below = 1 - w / fair;
+  return clamp((below - 0.15) / 0.3, 0, 1);
+}
+
 /** Zufriedenheit mit der Rolle (Zielwert, Gründe) für Anzeige und Wochenlauf. */
 export function roleSatOf(g: Game, p: Player, club = g.clubs[g.managedClubId]) {
   const r = p.role;
@@ -240,6 +258,7 @@ export function roleSatOf(g: Game, p: Player, club = g.clubs[g.managedClubId]) {
   const t = roleSatTarget({
     role: r.r, share, rating: p.seasonStats.ratedMatches ? p.seasonStats.averageRating : 0, rated: p.seasonStats.ratedMatches,
     base, promised: isRolePromise(r.src), pe: { ehrgeiz: pe.ehrgeiz, loyalitaet: pe.loyalitaet }, age: p.age, year: roleYear(g), gk: p.naturalPosition === 'TW',
+    wageEnvy: club ? wageEnvyOf(p, squadOf(g, club)) : 0, geld: pe.geld,
   });
   return { ...t, share, base };
 }

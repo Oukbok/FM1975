@@ -310,6 +310,10 @@ export interface RoleSatIn {
   year?: number;
   /** Torhüter (Ersatztorwart ohne Minuten-Erwartung, `roleNeed`). */
   gk?: boolean;
+  /** Gehalt im Vergleich (Wunsch Pascal 12/2026): 0 = fair … 1 = mehrere Schwächere verdienen klar mehr. */
+  wageEnvy?: number;
+  /** Geldgier 0–100 (Persona), verstärkt den Gehaltsneid. */
+  geld?: number;
 }
 
 /** Zielwert der Zufriedenheit mit der Rolle (0–100) mit Gründen. */
@@ -346,6 +350,24 @@ export function roleSatTarget(x: RoleSatIn): { value: number; why: RoleFactor[];
     const loy = (x.pe.loyalitaet - 50) * 0.08;
     if (Math.abs(loy) >= 0.5) { adj += loy; why.push({ label: loy > 0 ? 'Loyal zum Verein' : 'Wenig Bindung an den Verein', value: Math.round(loy) }); }
   } else if (x.promised && ratio >= 1) { adj += 3; why.push({ label: 'Zusage wird eingehalten', value: 3 }); }
+  // Weitere Ursachen (Wunsch Pascal 12/2026: etwas häufiger unzufrieden, aber realistisch):
+  // • Rolle unter seiner Lage im Kader – wer sich für stärker hält als seine Rolle, murrt auch bei
+  //   ordentlicher Spielzeit, je ehrgeiziger, desto mehr (nur Feldrollen bis Stammspieler).
+  //   Gemessen an der Spielzeit, die seine vermeintliche Rolle bringen würde: Wer sie trotzdem bekommt, schweigt.
+  const under = roleIdx(x.base) - roleIdx(x.role);
+  const baseNeed = roleNeed(x.base, x.year ?? 2000, x.gk);
+  const short = baseNeed > 0 ? clamp((0.9 - x.share.minShare / baseNeed) / 0.5, 0, 1) : 0;
+  if (under > 0 && short > 0 && !x.gk && x.role !== 'prospect') {
+    // „Mehr als vereinbart“ beeindruckt ihn dann nicht – er misst sich an der größeren Rolle.
+    if (v > 66) { const cut = (v - 66) * short; v -= cut; why[0].value = Math.round(v - 62); }
+    const d = Math.min(22, under * (5 + Math.max(0, x.pe.ehrgeiz - 35) / 5)) * short;
+    if (d >= 0.5) { adj -= d; why.push({ label: `Hält sich für mehr als ${ROLE_DEF[x.role].label}`, value: -Math.round(d) }); }
+  }
+  // • Gehalt im Vergleich: Schwächere Mitspieler verdienen klar mehr – Geldgierige zählen nach.
+  if ((x.wageEnvy ?? 0) > 0.05) {
+    const d = Math.min(16, x.wageEnvy! * (5 + (x.geld ?? 50) / 9));
+    if (d >= 0.5) { adj -= d; why.push({ label: 'Schwächere Mitspieler verdienen mehr als er', value: -Math.round(d) }); }
+  }
   why.sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
   return { value: Math.round(clamp(v + adj, 5, 95)), why, ratio };
 }

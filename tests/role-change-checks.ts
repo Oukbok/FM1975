@@ -38,6 +38,10 @@ export function roleChangeChecks(g: Game, own: () => Player[], expect: (c: unkno
   const up = rate(judgeReason('konkurrenz', 'up', facts), undefined, { from: 'rotation', to: 'key', reason: 'konkurrenz' });
   const farUp = rate(judgeReason('vertrauen', 'up', facts), undefined, { from: 'backup', to: 'star', base: 'backup', reason: 'vertrauen', trust: 30 });
   expect(up.ok > 0.8 && farUp.ok < 0.4, `Größere Rolle: realistisch ${up.ok}, Luftschloss ${farUp.ok}`);
+  // Hochstufen mit unpassender Begründung: ohne ein einziges Spiel „für Leistung“ → skeptisch.
+  const noGames = rate(judgeReason('leistung', 'up', { ...facts, rated: 0, rating: 0 }), undefined, { from: 'rotation', to: 'key', reason: 'leistung' });
+  console.log(`Hochstufen „Leistung“ ohne Spiel: glaubt ${Math.round(noGames.ok * 100)} %, durchschaut ${Math.round(noGames.caught * 100)} % (passende Begründung ${Math.round(up.ok * 100)} %)`);
+  expect(noGames.ok < 0.5 && noGames.caught > 0.3 && up.ok > noGames.ok + 0.35, `Hochstufen mit unpassender Begründung nicht skeptisch (${noGames.ok}/${noGames.caught})`);
 
   // ------------------------------------------------------------ 2) Spielablauf
   const ps = own().filter((p) => p.role && p.naturalPosition !== 'TW');

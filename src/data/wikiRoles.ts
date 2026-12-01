@@ -46,6 +46,10 @@ Die Zufriedenheit folgt jeden Montag ihrem Zielwert:
 - **Leistung:** Wer selbst schwach spielt, sieht es ein; wer gute Noten hat und trotzdem draußen sitzt, versteht es nicht.
 - **Konkurrenz:** Sieht er, dass andere stärker sind, murrt er weniger – bei einer Zusage nur wenig.
 - **Charakter:** Ehrgeizige nehmen es sich zu Herzen, Loyale halten mehr aus.
+- **Rolle unter seiner Lage:** Hält er sich (nach Stärke im Kader) für mehr als seine Rolle und bekommt nicht die Spielzeit der größeren Rolle, murrt er auch bei „Minuten wie vereinbart“ – Ehrgeizige deutlich.
+- **Gehalt im Vergleich:** Verdient er klar weniger, als der Kader für seine Stärke zahlt (ab etwa 15 % unter dem Schnitt), sinkt die Zufriedenheit – Geldgierige zählen genau nach, Junge bis 21 kaum.
+
+In einem normalen Kader sind so im Schnitt **zwei bis vier Spieler** unzufrieden – ein Gespräch, mehr Einsätze oder ein besserer Vertrag helfen.
 
 **Folgen:** Die Zufriedenheit mit der Rolle ist ein Faktor der **Moral** (Kabine) und zieht die **Vertragszufriedenheit** langsam mit – das bestimmt, wie gern er verlängert und ob er Angebote anderer Vereine anhört. Lange verärgert und ehrgeizig: Er meldet einen **Wechselwunsch**.
 
@@ -57,7 +61,7 @@ Die Rolle legst du am **Verhandlungstisch** fest; danach änderst du sie im **Sp
 ### Begründungen
 | Begründung | Größere Rolle | Kleinere Rolle | Er prüft … |
 | --- | --- | --- | --- |
-| **Leistung** | starke Leistungen | Leistungen reichen nicht | seine Note gegen den Schnitt der Mannschaft |
+| **Leistung** | starke Leistungen | Leistungen reichen nicht | seine Note gegen den Schnitt der Mannschaft (ohne ein einziges Spiel: stimmt nicht) |
 | **Konkurrenz** | Platz frei geworden | andere sind stärker | wie viele auf seiner Position klar stärker sind |
 | **Taktische Gründe** | passt ins System | anderer Spielertyp gesucht | ob er in deiner besten Elf steht |
 | **Entwicklung** | stark entwickelt | soll in Ruhe reifen | Stärke-Zuwachs der letzten Monate bzw. sein Alter (bis 21) |
@@ -69,7 +73,7 @@ Die Rolle legst du am **Verhandlungstisch** fest; danach änderst du sie im **Sp
 Vor dem Gespräch zeigt dein Trainerteam je Begründung, ob sie **stimmt / teils / nicht stimmt** und wie er es wohl aufnimmt.
 
 ### Wie er reagiert
-- **Größere Rolle:** Er freut sich. Liegt sie weit über seiner Lage im Kader, glaubt er es nur bei hoher Glaubwürdigkeit; eine passende Begründung hilft. Wird er über Stärkere auf seiner Position gehoben, murren diese.
+- **Größere Rolle:** Er freut sich. Liegt sie weit über seiner Lage im Kader, glaubt er es nur bei hoher Glaubwürdigkeit; eine passende Begründung hilft. Eine **unpassende** Begründung macht ihn auch hier skeptisch („Leistung“, obwohl er noch kein Spiel gemacht hat): Er durchschaut sie meist und glaubt der neuen Rolle nicht. Wird er über Stärkere auf seiner Position gehoben, murren diese.
 - **Kleinere Rolle:** Ob er sie hinnimmt, hängt vor allem davon ab, ob die **Begründung stimmt**, dann vom **Charakter** (loyal und professionell: eher; ehrgeizig und im Rampenlicht: kaum), wie viele Stufen es nach unten geht und ob er seinen Stammplatz verliert. Eine Begründung, die nicht stimmt, **durchschaut** er oft: Glaubwürdigkeit −2 und mehr Ärger. „Alter“ bei einem 25-Jährigen oder „Neuzugang“, wenn niemand kam, funktioniert nicht.
 - **Zusagen zurücknehmen** kostet Glaubwürdigkeit (im Gespräch zugesagt −3, im Vertrag vereinbart −5 und Vertragszufriedenheit). Wer seine Rolle schon in den letzten Wochen geändert bekam, reagiert gereizter.
 - **Folgen:** Zufriedenheit mit der Rolle, Moral, Vertragszufriedenheit; nimmt ein ehrgeiziger Spieler in den besten Jahren die Rückstufung aus einer echten Rolle nicht hin, meldet er einen **Wechselwunsch**.
