@@ -69,9 +69,14 @@ export function starCands(g: Game, year: number): StarCand[] {
   return out;
 }
 
-/** Gewicht eines Vereins für ein Jugend-Talent: Jugendqualität, Liga-Ebene, etwas Ruf/Stärke. */
-export function youthWeightOf(c: StarCand): number {
-  const lf = c.level <= 1 ? 1 : c.level === 2 ? 0.12 : 0.015;
+/**
+ * Gewicht eines Vereins für ein Jugend-Talent: Jugendqualität, Liga-Ebene, etwas Ruf/Stärke.
+ * Unter 2,5 Sternen (Potenzial < 71, Wunsch Pascal 12/2026: 1 ★ = Spieler der untersten Ligen)
+ * passt die Liga-Ebene zum Potenzial: 2 ★ eher 2./3. Liga, 1 ★ die unterste Ebene.
+ */
+export function youthWeightOf(c: StarCand, pot = 99): number {
+  const want = pot >= 71 ? 0 : pot >= 66 ? 2.5 : pot >= 61 ? 3.2 : 4.2;
+  const lf = want ? Math.exp(-Math.abs(c.level - want) * 1.3) : c.level <= 1 ? 1 : c.level === 2 ? 0.12 : 0.015;
   return Math.pow(0.15 + c.q, 2.5) * (c.own ? Math.max(lf, 0.4) : lf) * (0.7 + 0.3 * clamp((c.s - 60) / 25, 0, 1));
 }
 

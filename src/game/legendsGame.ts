@@ -200,7 +200,7 @@ function spawnOne(rd: Round, def: LegendDef): string | null {
     return to ? putPro(rd, def, to, r, 'Ausland') : '~';
   }
   if (age <= 18) {
-    const c = fixed ?? pickW(home, (x) => spreadW(rd, x, youthWeightOf(x)), r);
+    const c = fixed ?? pickW(home, (x) => spreadW(rd, x, youthWeightOf(x, defPotential(def))), r);
     if (!c) return null;
     rd.per.set(c.id, (rd.per.get(c.id) ?? 0) + 1);
     return placeYouth(g, def, c, date, rd.s, r) || null;

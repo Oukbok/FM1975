@@ -92,7 +92,7 @@ if (errs.length) fail('Editor-Prüfung: ' + errs.map((e) => e.text).join(' | '))
   const counts = [], pos = new Map<string, number>(), land = new Map<string, number>();
   for (let y = 1975; y < 2075; y++) {
     const n = genCount(salt, y); counts.push(n);
-    for (let i = 0; i < n; i++) { const d = genDef(salt, y, i); pos.set(grp(d.pos), (pos.get(grp(d.pos)) ?? 0) + 1); land.set(d.country, (land.get(d.country) ?? 0) + 1); const [lo, hi] = starPotRange(d.stars!); if (isCentury(d) || d.gamePot! > 95 || d.gamePot! < 79 || d.gamePot! < lo || d.gamePot! > hi || (i < extraCount(salt, y) && (d.gamePot! < 85 || d.gamePot! > 92))) fail(`zufälliger Star ${d.id} Potenzial ${d.gamePot} (${d.stars} Sterne)`); }
+    for (let i = 0; i < n; i++) { const d = genDef(salt, y, i); pos.set(grp(d.pos), (pos.get(grp(d.pos)) ?? 0) + 1); land.set(d.country, (land.get(d.country) ?? 0) + 1); const [lo, hi] = starPotRange(d.stars!); if (isCentury(d) || d.gamePot! > 95 || d.gamePot! < starPotRange(2.5)[0] || d.gamePot! < lo || d.gamePot! > hi || (i < extraCount(salt, y) && (d.gamePot! < 85 || d.gamePot! > 92))) fail(`zufälliger Star ${d.id} Potenzial ${d.gamePot} (${d.stars} Sterne)`); }
   }
   // Liste + zufällige = STARS_TARGET + Überraschungen je Geburtsjahrgang; mehr Listeneinträge → weniger zufällige, nie negativ.
   for (let y = 1975; y < 2075; y++) { const L = listPerBirthYear(y - 15), n = genCount(salt, y), want = Math.max(0, STARS_TARGET + extraCount(salt, y) - L); if (n !== want) fail(`Zahl ${y}: ${n} bei ${L} Listeneinträgen (erwartet ${want})`); }
@@ -102,6 +102,9 @@ if (errs.length) fail('Editor-Prüfung: ' + errs.map((e) => e.text).join(' | '))
     if (Math.min(...cs) < 96 || Math.max(...cs) > 99) fail(`Jahrhunderttalente zufällig ${Math.min(...cs)}–${Math.max(...cs)}`);
     const r5 = starPotRange(5), r45 = starPotRange(4.5), r4 = starPotRange(4);
     if (r5[0] !== 96 || r45[0] !== 90 || r45[1] !== 95 || r4[0] !== 85 || r4[1] !== 89) fail(`Sterne-Spannen ${JSON.stringify([r4, r45, r5])}`);
+    // Unter 4 Sternen (12/2026) nach Liga-Ebenen: lückenlos absteigend bis 0,5 ★ (Amateure), 1 ★ = unterste Ebene.
+    const low = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4].map(starPotRange);
+    if (low.some((r, i) => i && r[0] !== low[i - 1][1] + 1) || starPotRange(1)[1] > 60 || starPotRange(3.5)[0] < 80 || starPotRange(0.5)[0] < 45) fail(`Sterne-Spannen unter 4 ★ ${JSON.stringify(low)}`);
     const cent = BUILTIN_LEGENDS.filter((l) => l.stars === 5).map(defPotential);
     if (cent.some((p) => p < 96 || p > 99)) fail(`Jahrhunderttalente der Liste ${cent.join(',')}`);
   }

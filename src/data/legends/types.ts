@@ -82,7 +82,7 @@ export interface LegendDef {
   /** Höchstpotenzial (Datensatz-Skala, 50–99); liegt in der Bezugsspanne der Sterne (`STAR_REF`), Spielwert `legendGamePot`. */
   potential: number;
   /**
-   * Sternebewertung des Starspielers (Wunsch Pascal 11/2026): 1–5 in halben Schritten, legt das
+   * Sternebewertung des Starspielers (Wunsch Pascal 11/2026): 0,5–5 in halben Schritten, legt das
    * Potenzial zum Karrierestart fest (Spanne `STAR_POT`, 5 = Jahrhunderttalent). Fehlt = aus dem
    * Potenzial abgeleitet (`starsOf`). Nur im Editor sichtbar, im Spiel nie.
    */
@@ -142,11 +142,14 @@ export const isCentury = (d: LegendDef): boolean => d.century ?? (d.stars != nul
 
 /**
  * Sterne → Potenzial-Spanne auf der Spielskala (Wunsch Pascal 30.11.2026: 5 Sterne = Jahrhunderttalent
- * 96–100, 4,5 Sterne 90–95, 4 Sterne 85–89, darunter in Zweierschritten). Die Spielskala endet bei 99
+ * 96–100, 4,5 Sterne 90–95, 4 Sterne 85–89; 12/2026: darunter nach Liga-Ebenen bis 0,5 ★ 50–54). Die Spielskala endet bei 99
  * (Attribute, `truePotential`, Weltjugend-Speicher) – 5 Sterne ergeben deshalb 96–99.
  */
 export const STAR_POT: Record<string, [number, number]> = {
-  '1': [72, 74], '1.5': [75, 76], '2': [77, 78], '2.5': [79, 80], '3': [81, 82], '3.5': [83, 84], '4': [85, 89], '4.5': [90, 95], '5': [96, 99],
+  // Unter 4 Sternen (Wunsch Pascal 12/2026) nach den Stärkebereichen der Ligen (docs/research/legends.md,
+  // „Sterne → Potenzial → typische Liga“): 3,5 ★ gute Erstligaspieler … 1 ★ unterste Ebene, 0,5 ★ Amateure.
+  '0.5': [50, 54], '1': [55, 60], '1.5': [61, 65], '2': [66, 70], '2.5': [71, 74], '3': [75, 79], '3.5': [80, 84],
+  '4': [85, 89], '4.5': [90, 95], '5': [96, 99],
 };
 /**
  * Bezugsspanne des Felds `potential` je Sterne (alte Spielskala bis 29.11.2026, `dataToGamePot`):
@@ -154,11 +157,11 @@ export const STAR_POT: Record<string, [number, number]> = {
  * Eintrags in dieser Spanne verhältnisgleich in die neue Spanne `STAR_POT` (Reihenfolge bleibt).
  */
 export const STAR_REF: Record<string, [number, number]> = {
-  '1': [75, 77], '1.5': [78, 79], '2': [80, 81], '2.5': [82, 83], '3': [84, 85], '3.5': [86, 87], '4': [88, 90], '4.5': [91, 94], '5': [93, 96],
+  '0.5': [72, 74], '1': [75, 77], '1.5': [78, 79], '2': [80, 81], '2.5': [82, 83], '3': [84, 85], '3.5': [86, 87], '4': [88, 90], '4.5': [91, 94], '5': [93, 96],
 };
-export const STAR_STEPS = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
-/** Sterne auf halbe Schritte 1–5 runden. */
-export const clampLegendStars = (s: number): number => Math.max(1, Math.min(5, Math.round((Number.isFinite(s) ? s : 3) * 2) / 2));
+export const STAR_STEPS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+/** Sterne auf halbe Schritte 0,5–5 runden. */
+export const clampLegendStars = (s: number): number => Math.max(0.5, Math.min(5, Math.round((Number.isFinite(s) ? s : 3) * 2) / 2));
 /** Spanne der Spielskala zu einer Sternezahl. */
 export const starPotRange = (s: number): [number, number] => STAR_POT[String(clampLegendStars(s))];
 /** Bezugsspanne des Felds `potential` (alte Spielskala) zu einer Sternezahl. */
@@ -174,7 +177,7 @@ export const GAME_POT_MAX = 99;
 export function starsForGamePot(g: number, century = false): number {
   if (century) return 5;
   for (let i = STAR_STEPS.length - 2; i >= 0; i--) if (g >= STAR_POT[String(STAR_STEPS[i])][0]) return STAR_STEPS[i];
-  return 1;
+  return STAR_STEPS[0];
 }
 
 /** Sterne eines Eintrags: eigenes Feld oder abgeleitet (zufällige: neue Spielskala, Liste: Feld `potential`). */

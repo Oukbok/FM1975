@@ -368,3 +368,51 @@ nur ihr Star-Anteil.
 93. Keine Inflation in der Breite: ≥ 85 weltweit −9 % (weniger 3–3,5-Sterne-Stars über 85), ≥ 90 im Schnitt 6,3 statt 4,9;
 in 7 von 50 Saisons stehen 10–12 Spieler ≥ 90 (1980er-Generation, Mitte der 2010er, dort auch Nicht-Stars in England) –
 EA hatte 2018 15. Jahrhunderttalente bleiben selten (9 in 50 Jahren, unverändert). Spielstand unverändert groß.
+
+## Starspieler 4 (12/2026): Sterne unter 4 nach Liga-Ebenen (Wunsch Pascal)
+
+„Spieler unter 4 Sternen sollen deutlich niedrigeres Potenzial haben können; 1 ★ = Spieler für die untersten Ligen.“
+4–5 ★ bleiben (85–89, 90–95, 96–99). Neu: halbe Sterne ab **0,5 ★**; die Spannen darunter liegen auf den
+gemessenen Stärkebereichen der Ligen.
+
+**Messung** (Vorlagen `public/saves`, Stand 1.12.2026; „XI“ = Ø der elf stärksten Profis je Verein,
+Spieler = die 18 stärksten je Verein; Messtreiber außerhalb des Repos, liest die Vorlagen direkt):
+
+| Ebene | Vorlage | XI Ø (Spanne) | Spieler P10 / P50 / P90 / max |
+| --- | --- | --- | --- |
+| 1. Liga | Spanien 2005 | 78,5 (68–84) | 67 / 76 / 84 / 90 |
+| 1. Liga | Italien 1985 | 77,5 (72–84) | 66 / 75 / 83 / 90 |
+| 1. Liga | England 1992 | 77,5 (70–84) | 66 / 75 / 83 / 87 |
+| 1. Liga | Deutschland 2025 | 77,2 (70–85) | 67 / 74 / 84 / 89 |
+| 1. Liga | Frankreich 2000 | 76,1 (68–83) | 65 / 73 / 83 / 90 |
+| 1. Liga | DDR-Oberliga 1980 | 72,8 (66–79) | 62 / 70 / 78 / 86 |
+| 2. Liga | Deutschland 1977 | 68,8 (63–75) | 58 / 66 / 74 / 80 |
+| 2. Liga | Niederlande 2020 | 67,3 (64–72) | 57 / 64 / 72 / 77 |
+| 3. Liga | Deutschland 2010 | 65,3 (62–68) | 56 / 62 / 70 / 81 |
+| 3. Ebene | Regionalliga 2004 | 64,5 (62–68) | 55 / 61 / 69 / 72 |
+| 3. Ebene | England 1995 | 62,8 (59–66) | 53 / 59 / 68 / 72 |
+| 3. Ebene | Regionalliga 1995 | 60,4 (57–65) | 51 / 57 / 65 / 69 |
+| 4. Liga | Regionalliga 2015 | 55,7 (52–61) | 45 / 53 / 60 / 65 |
+| 5. Ebene | Oberliga (nur Sim-Stärke) | ≈ 50 (geschätzt: Sim-Stärke 44–48 + ≈ 8–10 Abstand Sim ↔ XI) | – |
+
+**Sterne → Potenzial → typische Liga** (`STAR_POT` in `src/data/legends/types.ts`; Potenzial = Höchststärke der Karriere):
+
+| Sterne | Potenzial | typische Liga |
+| --- | --- | --- |
+| 5 ★ | 96–99 | Jahrhunderttalent, Weltspitze |
+| 4,5 ★ | 90–95 | Weltklasse (über dem Maximum jeder Liga) |
+| 4 ★ | 85–89 | Spitzenspieler einer großen 1. Liga |
+| 3,5 ★ | 80–84 | gute Erstligaspieler (P90 einer großen 1. Liga) |
+| 3 ★ | 75–79 | Stammspieler einer 1. Liga (P50 der großen Ligen) |
+| 2,5 ★ | 71–74 | schwächere 1. Liga, Spitze der 2. Liga |
+| 2 ★ | 66–70 | 2. und 3. Liga |
+| 1,5 ★ | 61–65 | 3. und 4. Liga |
+| 1 ★ | 55–60 | unterste Profi-/Regionalebene (4. Liga) |
+| 0,5 ★ | 50–54 | Amateure (Oberliga und darunter) |
+
+Folgen: Die Liste behält ihre Sternezahlen (2,5 ★ 47, 3 ★ 180, 3,5 ★ 186 Einträge) – ihr Spielwert sinkt
+mit (vorher 2,5 ★ 79–80, 3 ★ 81–82, 3,5 ★ 83–84). Zufällige Lückenfüller verteilen sich wie die Liste
+(`LIST_SHARE` in `starGen.ts`, 2,5–4,5 ★). Unter 2,5 ★ (Potenzial < 71, nur eigene Einträge im Editor)
+wächst ein Starspieler eher bei Vereinen der passenden Ebene auf (`youthWeightOf` in `starPlace.ts`:
+2 ★ um die 2./3. Liga, 1,5 ★ um die 3., 1 ★ ab der 4. Ebene). 0,5 ★ hat im alten Feld `potential` die
+Bezugsspanne 72–74 (`STAR_REF`).

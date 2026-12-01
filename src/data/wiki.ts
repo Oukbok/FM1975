@@ -1136,7 +1136,22 @@ Im Datensatz stecken bekannte Starspieler der Fußballgeschichte – etwa zehn d
 - **Herkunft:** Mit 15 spielen sie in der Jugend eines Vereins ihres Heimatlandes – meist bei einem Verein der 1. Liga mit guter Jugendarbeit, selten in der 2. Liga, manchmal auch in deiner Akademie oder einem deiner Jugendcamps. Spieler aus Übersee wachsen in ihrer Heimat auf und wechseln im üblichen Alter nach Europa.
 - **Wege:** Große Vereine ihres Landes werben sie schon in der Jugend ab. International wechseln sie erst, wenn es erlaubt ist (Schutz Minderjähriger, im Ostblock erst nach der politischen Öffnung – vorher nur durch eine seltene Flucht – aus der DDR häufiger als aus den anderen Ländern, meist bei einer Reise ins Ausland, danach ein Jahr gesperrt). Danach sind sie ganz normale Spieler auf dem Weltmarkt: Du kannst sie überall kaufen, KI-Vereine ebenso, und Topvereine im Ausland holen sie aus deiner Liga.
 - **Entwicklung:** Ob aus ihnen Weltklasse wird, entscheiden Umfeld, Einsatzzeit und Verletzungen. Manche wachsen über sich hinaus, andere bleiben „nur“ gute Spieler.
-- Beim Spielstart kannst du sie abschalten (Option „Starspieler“). Im Datensatz-Editor (Starspieler) legst du beliebig viele eigene an – mit **Sternen** (1–5, legen das Potenzial zum Karrierestart fest: 4 Sterne = 85–89, 4,5 Sterne = 90–95, 5 Sterne = Jahrhunderttalent mit 96 und mehr), Erscheinungsjahr, **Startverein** (auch im Ausland; leer = nach den Regeln im Heimatland, die eingebaute Liste legt keinen fest) und Bedingungen (etwa „nur wenn das Ansehen des Vereins mindestens 80 ist“, sonst zufällig oder ein Jahr warten). Die Liste ist nach jeder Spalte sortierbar und lässt sich als Datei **exportieren und importieren** – wahlweise mit Spielerbildern –, so kann jeder eigene Starspieler-Datenbanken bauen und teilen. Eigene Starspieler sind **nicht begrenzt** – jeder erscheint mit seinen Sternen, auch hunderte in einem Jahrgang; stehen in einem Geburtsjahrgang mehr Starspieler in der Liste als üblich, entstehen entsprechend weniger zufällige.
+- Beim Spielstart kannst du sie abschalten (Option „Starspieler“). Im Datensatz-Editor (Starspieler) legst du beliebig viele eigene an – mit **Sternen** (0,5–5 in halben Schritten, legen das Potenzial zum Karrierestart fest – siehe Tabelle unten), Erscheinungsjahr, **Startverein** (auch im Ausland; leer = nach den Regeln im Heimatland, die eingebaute Liste legt keinen fest) und Bedingungen (etwa „nur wenn das Ansehen des Vereins mindestens 80 ist“, sonst zufällig oder ein Jahr warten). Die Liste ist nach jeder Spalte sortierbar und lässt sich als Datei **exportieren und importieren** – wahlweise mit Spielerbildern –, so kann jeder eigene Starspieler-Datenbanken bauen und teilen. Eigene Starspieler sind **nicht begrenzt** – jeder erscheint mit seinen Sternen, auch hunderte in einem Jahrgang; stehen in einem Geburtsjahrgang mehr Starspieler in der Liste als üblich, entstehen entsprechend weniger zufällige.
+
+| Sterne | Potenzial | typische Liga |
+| --- | --- | --- |
+| 5 ★ | 96–99 | Jahrhunderttalent, Weltspitze |
+| 4,5 ★ | 90–95 | Weltklasse |
+| 4 ★ | 85–89 | Spitzenspieler einer großen 1. Liga |
+| 3,5 ★ | 80–84 | gute Erstligaspieler (oberes Zehntel einer 1. Liga) |
+| 3 ★ | 75–79 | Stammspieler einer 1. Liga |
+| 2,5 ★ | 71–74 | schwächere 1. Liga, Spitze der 2. Liga |
+| 2 ★ | 66–70 | 2. und 3. Liga |
+| 1,5 ★ | 61–65 | 3. und 4. Liga |
+| 1 ★ | 55–60 | unterste Ebene (Regionalliga/4. Liga) |
+| 0,5 ★ | 50–54 | Amateure (Oberliga und darunter) |
+
+Grundlage: Stärke der Ligen in den Vorlagen (Ø der besten Elf: 1. Liga 77, 2. Liga 67–69, 3. Liga 60–65, 4. Liga 56). Unter 2,5 Sternen wachsen eigene Starspieler eher bei Vereinen der passenden Ebene auf.
 
 ## Was beeinflusst ein Attribut?
 Hinter jedem Attribut im Spielerprofil steht ein kleines **i**. Es zeigt, wo der Wert im Spiel direkt gerechnet wird (z. B. Kopfball: Kopfballduelle bei Flanken und Ecken, Kopfball-Abschluss), für welche Positionen er in die **Positionsstärke** eingeht (live aus der Epoche) und welche **Trainingsbausteine** ihn verbessern.
