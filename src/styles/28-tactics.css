@@ -221,6 +221,10 @@
 .tax-pi-sec + .tax-pi-sec > .tax-sec, .tax-roles + .tax-pi-sec > .tax-sec { border-top: 1px solid var(--border-soft); padding-top: 8px; }
 .tax-reset { font-family: var(--font-ui); text-transform: none; letter-spacing: 0; }
 .tax-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+/* Ab fünf Rollen (Außenbahn, IV, ZM seit 12/2026) drei Spalten – so bleibt es bei zwei Reihen */
+.tax-roles:is([data-n="5"], [data-n="6"]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tax-roles:is([data-n="5"], [data-n="6"]) .tax-role { padding-right: 4px; }
+.tax-roles:is([data-n="5"], [data-n="6"]) .tax-role-b { padding-left: 4px; font-size: .9em; letter-spacing: -0.2px; overflow-wrap: normal; }
 .tax-role { padding: 0 8px 0 0; gap: 2px; cursor: default; }
 .tax-role-b { flex: 1 1 auto; min-width: 0; align-self: stretch; padding: 2px 4px 2px 10px; background: none; border: none; border-radius: var(--tax-r); color: inherit; font: inherit; text-align: center; cursor: pointer; text-wrap: balance; }
 .tax-role-b:active { transform: none; }

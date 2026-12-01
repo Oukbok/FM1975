@@ -15,6 +15,7 @@ import { DUELS_MORE, withMore } from './duelsMore';
 import { Speaker, type TextCtx } from './grammar';
 import { LEXICON } from './lexicon';
 import { SITUATIONS } from './situations';
+import { ROLE_TEXT } from './roles';
 
 export type LineKind = 'normal' | 'chance' | 'goal' | 'card' | 'red' | 'phase' | 'you' | 'color' | 'save';
 
@@ -92,7 +93,7 @@ export class Narrator {
 
   constructor(private sim: MatchSim, public opts: NarratorOpts) {
     const seed = ((sim.seed ?? 0) ^ 0x5bd1e995) >>> 0;
-    this.sp = new Speaker({ ...LEXICON, ...CHANCES, ...SITUATIONS, ...AMBIENCE, ...withMore(DUELS, DUELS_MORE), ...ATTR_DUELS }, mulberry(seed));
+    this.sp = new Speaker({ ...LEXICON, ...CHANCES, ...SITUATIONS, ...AMBIENCE, ...withMore(DUELS, DUELS_MORE), ...ATTR_DUELS, ...ROLE_TEXT }, mulberry(seed));
     this.r = mulberry((seed + 0x9e3779b9) >>> 0);
   }
 
@@ -307,8 +308,23 @@ export class Narrator {
       return [this.line(ev, this.sp.say('stat_line', c), 'color')];
     }
     if (r < 0.22) return [this.line(ev, this.sp.say('color', c), 'color')];
+    if (r < 0.3) { const rl = this.roleLine(ev); if (rl) return [rl]; }
     if (r < 0.62) return [this.line(ev, this.sp.say(`flow_${ev.zone ?? 'mid'}`, c), 'normal')];
     return [];
+  }
+
+  /** Ruhige Phase: ein Spieler mit Spezialrolle zeigt seinen Stil (data/ticker/roles.ts). */
+  private roleLine(ev: SimEvent): Line | null {
+    const cands: { id: string; side: Side; role: string }[] = [];
+    for (const side of ['home', 'away'] as Side[]) {
+      for (const m of onPitch(this.sim.team(side))) if (m.role && ROLE_TEXT[`role_${m.role}`]) cands.push({ id: m.id, side, role: m.role });
+    }
+    if (!cands.length) return null;
+    const pick = this.pickOne(cands);
+    const opp = onPitch(this.sim.team(other(pick.side))).filter((m) => m.group !== 'GK');
+    const rev: SimEvent = { ...ev, side: pick.side, player: pick.id };
+    const c = this.ctx(rev, { p: this.name(pick.id), d: this.name(opp[Math.floor(this.rnd() * opp.length)]?.id) });
+    return this.line(rev, this.sp.say(`role_${pick.role}`, c), 'normal');
   }
 
   private chance(ev: SimEvent, next?: SimEvent): (Line | null)[] {

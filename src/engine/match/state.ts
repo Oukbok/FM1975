@@ -13,7 +13,7 @@ import { refreshSkills } from './skills';
 import { computeUnits, referenceWeights, tacticMods, type TacticMods, type TeamRefs, type Units } from './team';
 import { honourFx, staffStrength } from '../honourEffects';
 import { effectiveTactics } from '../tacticEra';
-import { autoRole, roleFitFactor, roleFor, roleRef, roleWeights, NEUTRAL_RU } from '../tacticRoles';
+import { autoRole, roleFitFactor, roleFor, roleRef, roleWeights, NEUTRAL_RU, THREE_BACK_PENALTY } from '../tacticRoles';
 import { setInstr } from './instr';
 import { FRICTION_PASS_BIAS, harmonyOf } from '../harmony';
 import { lineupLinks, type LineupLink } from '../lineupLinks';
@@ -108,18 +108,22 @@ export function initRefs(t: TeamState): void {
 function assignRoles(t: TeamState, tac: Tactics | undefined, bySlot: Record<string, string>): number {
   if (t.own && t.layout) for (const k in t.layout.map) bySlot[t.layout.map[k]] = k;
   let changed = false, sweep = 0;
+  // Dreier-/Fünferkette: mindestens drei Innenverteidiger/Libero (Schienenspieler, Halbverteidiger)
+  let cbs = 0;
+  for (const m of onPitch(t)) if (m.pos === 'IV' || m.pos === 'LIB') cbs++;
+  const three = cbs >= 3;
   for (const m of onPitch(t)) {
     const want = t.own ? tac?.roles?.[bySlot[m.id] ?? ''] ?? '' : '*';
-    const key = `${m.pos}|${want}`;
+    const key = `${m.pos}|${want}|${three ? 3 : 4}`;
     if (m.roleKey !== key) {
       const ref = roleRef(m.p, m.base);
-      const role = t.own ? roleFor(want || undefined, m.pos, t.year) : autoRole(m.p, m.pos, t.year, ref);
+      const role = t.own ? roleFor(want || undefined, m.pos, t.year) : autoRole(m.p, m.pos, t.year, ref, three);
       m.roleKey = key;
       m.role = role.id;
       m.rf = roleWeights(role);
       m.ru = role.ru ?? NEUTRAL_RU;
       m.rd = role.rd ?? 1;
-      m.rfit = roleFitFactor(m.p, role, ref);
+      m.rfit = roleFitFactor(m.p, role, ref) * (role.threeBack && !three ? THREE_BACK_PENALTY : 1);
       changed = true;
     }
     if (m.group === 'GK' && m.role === 'tw_mit') sweep = 0.12;
