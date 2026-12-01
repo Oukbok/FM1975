@@ -154,3 +154,66 @@ statt 40,7 Mio. €; Umsatz-Median 2025 194 statt 227 Mio. €. Lauf C (Start 20
    Zeichen. Gegenüber der Starspieler-Messung (≈ 25 Mio.) leicht gewachsen (Übersee-Ligen).
 8. **Kristallstern**: an Starspieler 29/50 (A), 27/50 (B), 11/30 (C), 11/25 (D) – nach der Starspieler-Messung 2 (22/50)
    wieder etwas häufiger.
+
+## Kontrolllauf 3 (1.12.2026, nach Transfermarkt/Spielerpool, Spielstart, Finanz-UI, Rollen, Trainingslager, Starspieler 3, Welt-Ökonomie)
+
+Sparsam: A3/B3 ab 1975 (30 Saisons), C3 ab 2010 (20), D3 ab 2025 (8); gleicher Messtreiber, Stand `main` 0ae0059 ohne
+Parallellast (Sekunden je Saison deshalb niedriger als oben). Keiner der 88 Saisonwechsel ist abgestürzt.
+
+**A3 1975 Mönchengladbach Seed 1975** (30 Saisons, Abstürze: 0)
+
+| Jahrzehnt | ≥85 Welt | ≥88 Welt Ø (max) | ≥90 Welt Ø (max) | ≥85/≥88/≥90 Spielerliga | Starspieler je Verein Ø (max) | ≥85 in einem Ligaverein (max) | Welt Top 10 Gehalt | Liga-Median Gehalt | Umsatz 1. Liga Median / Spitze | Liga im Minus | Punktabzüge | Unzufriedene eig. Kader | s je Saison (Wechsel) | Spielstand MB (gzip) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1970er | 72 | 18,5 (22) | 4,2 (7) | 14,8 / 3,5 / 1,0 | 3,2 (4) | 5 | 0,41 | 0,10 | 6 / 10 Mio. DM | 0,0 | 0 | 0,4 | 9,4 (0,8) |  |
+| 1980er | 80 | 18,7 (23) | 6,6 (10) | 10,7 / 3,3 / 1,5 | 7,4 (10) | 7 | 1,29 | 0,13 | 8 / 18 Mio. DM | 0,0 | 0 | 0,7 | 10,2 (1,0) | 1980: 13,3 (3,0), 1985: 17,7 (4,3) |
+| 1990er | 72 | 15,2 (28) | 6,2 (8) | 9,5 / 3,6 / 2,6 | 6,6 (8) | 11 | 4,46 | 0,48 | 25 / 72 Mio. DM | 0,2 | 0 | 0,4 | 12,1 (1,6) | 1990: 19,0 (4,7), 1995: 20,4 (5,1) |
+| 2000er | 108 | 22,3 (28) | 6,8 (9) | 17,0 / 5,2 / 3,0 | 6,2 (7) | 12 | 9,63 | 0,94 | 50 / 213 Mio. € | 0,0 | 0 | 0,5 | 12,9 (1,8) | 2000: 21,6 (5,6), 2005: 22,9 (6,0) |
+
+**B3 1975 München Seed 7** (30 Saisons, Abstürze: 0)
+
+| Jahrzehnt | ≥85 Welt | ≥88 Welt Ø (max) | ≥90 Welt Ø (max) | ≥85/≥88/≥90 Spielerliga | Starspieler je Verein Ø (max) | ≥85 in einem Ligaverein (max) | Welt Top 10 Gehalt | Liga-Median Gehalt | Umsatz 1. Liga Median / Spitze | Liga im Minus | Punktabzüge | Unzufriedene eig. Kader | s je Saison (Wechsel) | Spielstand MB (gzip) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1970er | 64 | 16,0 (19) | 4,0 (5) | 12,5 / 3,0 / 1,8 | 4,2 (6) | 4 | 0,39 | 0,09 | 6 / 12 Mio. DM | 0,0 | 0 | 0,2 | 9,2 (0,8) |  |
+| 1980er | 78 | 16,6 (20) | 4,1 (6) | 13,7 / 3,3 / 1,6 | 5,9 (8) | 11 | 1,15 | 0,13 | 8 / 26 Mio. DM | 0,1 | 0 | 1,6 | 10,2 (1,1) | 1980: 13,3 (3,0), 1985: 17,6 (4,2) |
+| 1990er | 82 | 19,8 (26) | 5,9 (8) | 12,7 / 2,8 / 1,1 | 6,9 (8) | 11 | 4,93 | 0,48 | 30 / 84 Mio. DM | 0,0 | 0 | 0,5 | 12,7 (1,7) | 1990: 19,1 (4,7), 1995: 20,7 (5,2) |
+| 2000er | 108 | 26,2 (28) | 4,3 (6) | 13,8 / 2,0 / 0,0 | 6,0 (6) | 9 | 9,05 | 0,97 | 54 / 225 Mio. € | 0,0 | 0 | 1,1 | 13,2 (1,8) | 2000: 22,1 (5,7), 2005: 23,2 (6,1) |
+
+**C3 2010 Frankfurt Seed 5** (20 Saisons, Abstürze: 0)
+
+| Jahrzehnt | ≥85 Welt | ≥88 Welt Ø (max) | ≥90 Welt Ø (max) | ≥85/≥88/≥90 Spielerliga | Starspieler je Verein Ø (max) | ≥85 in einem Ligaverein (max) | Welt Top 10 Gehalt | Liga-Median Gehalt | Umsatz 1. Liga Median / Spitze | Liga im Minus | Punktabzüge | Unzufriedene eig. Kader | s je Saison (Wechsel) | Spielstand MB (gzip) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2010er | 90 | 23,4 (44) | 6,8 (14) | 13,8 / 2,2 / 1,3 | 6,7 (8) | 9 | 17,92 | 2,25 | 161 / 441 Mio. € | 0,0 | 3 | 0,2 | 12,1 (1,4) | 2015: 15,6 (3,5) |
+| 2020er | 146 | 34,6 (40) | 6,0 (11) | 12,8 / 1,7 / 0,8 | 5,1 (7) | 9 | 30,62 | 4,10 | 291 / 878 Mio. € | 0,6 | 0 | 0,5 | 13,8 (1,9) | 2020: 20,8 (5,0), 2025: 22,4 (5,5) |
+| 2030er | 170 | 37,0 (37) | 8,0 (8) | 12,0 / 1,0 / 1,0 | 4,0 (4) | 5 | 43,28 | 5,22 | 354 / 1266 Mio. € | 1,0 | 0 | 0,8 | 13,7 (2,1) | 2030: 23,6 (5,9) |
+
+**D3 2025 Mönchengladbach Seed 3** (8 Saisons, Abstürze: 0)
+
+| Jahrzehnt | ≥85 Welt | ≥88 Welt Ø (max) | ≥90 Welt Ø (max) | ≥85/≥88/≥90 Spielerliga | Starspieler je Verein Ø (max) | ≥85 in einem Ligaverein (max) | Welt Top 10 Gehalt | Liga-Median Gehalt | Umsatz 1. Liga Median / Spitze | Liga im Minus | Punktabzüge | Unzufriedene eig. Kader | s je Saison (Wechsel) | Spielstand MB (gzip) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2020er | 98 | 33,0 (43) | 11,0 (16) | 14,0 / 2,0 / 1,0 | 5,0 (6) | 6 | 34,97 | 4,37 | 238 / 825 Mio. € | 0,0 | 0 | 0,3 | 11,9 (1,3) |  |
+| 2030er | 144 | 43,8 (53) | 8,5 (10) | 21,0 / 3,0 / 1,2 | 4,8 (6) | 8 | 40,34 | 5,20 | 283 / 1115 Mio. € | 0,8 | 0 | 0,3 | 12,6 (1,6) | 2030: 15,8 (3,6) |
+
+Stichjahre Welt Top 10 Gehalt (Mio., Ziel `gehaelter.md`): A3 1985 1,47 · 1990 2,10 · 1995 3,57 · 2000 12,98 · 2005 8,29;
+B3 1985 1,24 · 2000 11,74; C3 2015 15,3 · 2020 28,8 · 2025 31,1 · 2030 43,3; D3 2025 28,4 (Start) · 2030 37,2.
+
+**Behoben in diesem Durchgang:**
+1. Spitzengehalt 1975 402 statt ≤ 350–400 Tsd. DM (`test:finance`): Ursache Starspieler 3 – 5 ★ liegen jetzt bei 96–99 statt
+   93–97, Brückenhauer startet mit 96, die steile Gehaltskurve lief einfach weiter. Jetzt über Stärke 93 halbe Steigung
+   (`WAGE_TOP_KNEE` in engine/wageModel.ts) = Gehaltslage der alten Skala; 1975 361 Tsd. DM. Welt Top 10 unverändert im Ziel.
+2. Starspieler-Führung (legendsGame.ts) senkte die Stärke eines Jugend-Stars, ohne den Jugend-Marktwert zu begrenzen –
+   erst das Laden kürzte ihn (`test:savecompat`, Test 10 Jahre nach dem Saisonwechsel). Jetzt sofort begrenzt.
+3. Karriere-Bilanz: Meilenstein-Zettel wuchs bei 1366/1280 über den Seitenrand (Seiten-Check, schwer); jetzt feste Größe,
+   bei kleiner Auflösung zwei Meilensteine.
+4. Tests an neue Systeme angepasst (keine Spielfehler): Stadion (Richtpreis je Jahr seit den Spieltagspreisen),
+   Spielersuche (filtert nach Schätzung), DDR-Heimat (Weltjugend im Spielerpool, Weltfenster im Saisonwechsel).
+5. Wiki ohne „Erstligisten“, Knöpfe im Gesprächsbuch eckig.
+
+**Befunde (Balance, nicht geändert):**
+- Start 2025 (D3): ≥ 88 weltweit 33–44 (max 53) und ≥ 90 Ø 8–11 (max 16) – deutlich breiter als im Lauf D vorher (22–27 /
+  3–8); Ziel „90+ selten über zehn“ überschritten. Vermutlich Weltspitze beim späten Start (Welt-Ökonomie) + neue
+  Sterne-Spannen. Ab 1975 dagegen ruhiger als vorher (2000er ≥ 88 Ø 22–26).
+- Gehälter jetzt nah am Ziel: 2025 C3 31 Mio. € (vorher 37–43), Start 2025 28,4; 2030 37–43 Mio. €.
+- Unzufriedene im eigenen Kader nur noch Ø 0,2–1,6 (vorher 1–4) – Rollen nach Plan des Trainers wirken.
+- Liga im Minus selten (Ø ≤ 1), Punktabzug nur Gelsenkirchen 2011–13 (Altschulden), keine Pleite.
+- Laufzeit 11–13 s je Saison, Saisonwechsel 1–2 s; Spielstand nach 30 Jahren ≈ 23 Mio. Zeichen (6 MB gzip).
+- Kristallstern an Starspieler: 12/30 (A3), 13/30 (B3), 10/20 (C3), 1/8 (D3).
