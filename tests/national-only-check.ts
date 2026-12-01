@@ -9,7 +9,8 @@ import { createNewGame } from '../src/game/newGame';
 import { processDay, type DayUi } from '../src/game/day';
 import { startNextSeason } from '../src/game/season';
 import { activeJob, nationalJob } from '../src/game/national/nationalJob';
-import { isNationalOnly } from '../src/game/national/nationalOnly';
+import { isNationalOnly, nationalOnlyKeeps } from '../src/game/national/nationalOnly';
+import { buildDayEventsMap } from '../src/shell/CalendarStrip';
 import { prepareLoadedGame } from '../src/game/loadMigrations';
 import { loadGameSync as loadGame, saveGameSync as saveGame } from '../src/engine/save';
 import { CalendarEngine } from '../src/engine/calendar';
@@ -38,18 +39,29 @@ ok(isNationalOnly(g) && (g as any).simAutoManage === true, 'Spielstart: national
 ok(activeJob(g)?.nat === 'NED', `Amt: ${activeJob(g)?.nat}, Vertrag ${activeJob(g)?.untilKey}, Ziel „${activeJob(g)?.goal?.label}“`);
 ok(!g.budget?.pending, 'kein Saisonbudget-Fenster für den Platzhalter-Verein');
 ok(g.messages[0]?.from === 'Verband' && !g.messages.some((m) => m.from === 'Vereinsvorstand'), `Begrüßung vom Verband: „${g.messages[0]?.subject}“`);
+ok(g.messages.every((m) => nationalOnlyKeeps(g, m)), `Spielstart ohne Vereinsnachrichten (${g.messages.map((m) => m.from).join(', ')})`);
 
 // Saison durchspielen: jeder Tag muss weiterlaufen (processDay darf nie dauerhaft anhalten).
-let stuck = 0, days = 0;
+let stuck = 0, days = 0, clubMsgDays = 0, clubMsgEx = '';
+const clubMsgs = (x: Game) => x.messages.filter((m) => !nationalOnlyKeeps(x, m) || ['match', 'board', 'training', 'cup', 'contract'].includes(m.category) && m.from !== 'Verband');
 while (!CalendarEngine.isSeasonOver(g.calendar) && days < 420) {
   const d = g.calendar.currentDate;
   processDay(g, ui);
+  const cm = clubMsgs(g);
+  if (cm.length) { clubMsgDays++; clubMsgEx ||= `${cm[0].date} ${cm[0].from}: ${cm[0].subject}`; }
   if (g.calendar.currentDate === d) { if (++stuck > 3) break; } else stuck = 0;
   days++;
 }
 ok(CalendarEngine.isSeasonOver(g.calendar), `Saison 1 läuft durch: ${days} Tage, ${stuck > 3 ? 'HÄNGT am ' + g.calendar.currentDate : 'kein Halt'}`);
 const own = g.fixtures.filter((f) => f.involvesPlayerClub);
 ok(own.length > 0 && own.every((f) => f.status === 'finished'), `Spiele des Platzhalter-Vereins im Hintergrund gespielt (${own.filter((f) => f.status === 'finished').length}/${own.length})`);
+// Posteingang/Kalender ohne den Platzhalter-Verein (Wunsch Pascal 12/2026).
+const left = [...new Set(g.messages.map((m) => m.from))];
+ok(clubMsgDays === 0, `Posteingang ohne Vereinsnachrichten an allen Tagen (${clubMsgDays} Tage mit Vereinsnachricht${clubMsgEx ? ', z. B. ' + clubMsgEx : ''}); Absender: ${left.join(', ')}`);
+ok(g.messages.some((m) => m.from === 'Verband'), 'Verbandsnachrichten bleiben');
+const evs = [...buildDayEventsMap(g).values()].flat();
+const clubEv = evs.filter((e) => e.kind !== 'Länderspiel' || (e.screen && !['nationalteam', 'nationalteams'].includes(e.screen)));
+ok(clubEv.length === 0 && evs.length > 0, `Kalender nur Länderspiele: ${evs.length} Termine, davon Verein ${clubEv.length}${clubEv[0] ? ' (' + clubEv[0].line + ' → ' + clubEv[0].screen + ')' : ''}`);
 const rec = nationalJob(g)?.record.total;
 ok(rec && rec.p > 0, `Länderspiele verbucht: ${rec?.p} (${rec?.w}-${rec?.d}-${rec?.l}), Vertrauen ${nationalJob(g)?.trust}, Amt ${activeJob(g) ? 'läuft' : 'beendet: ' + nationalJob(g)?.ended?.reason}`);
 const nom = g.messages.filter((m) => m.eventRef?.type === 'nt_nominate');
@@ -76,6 +88,7 @@ const l = loadGame<Game>('no-test')!.game;
 prepareLoadedGame(l);
 ok(isNationalOnly(l) && (l as any).simAutoManage === true && nationalJob(l)?.nat === nationalJob(g)?.nat, `Laden: Modus und Amt (${nationalJob(l)?.nat}) bleiben`);
 for (let i = 0; i < 5; i++) processDay(l, ui);
+ok(clubMsgs(l).length === 0, `nach dem Laden keine Vereinsnachrichten (${clubMsgs(l).length})`);
 ok(l.calendar.currentDate > g.calendar.currentDate, `nach dem Laden läuft es weiter bis ${l.calendar.currentDate}`);
 
 // Reproduzierbar: zwei gleiche Spiele, 60 Tage

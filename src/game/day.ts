@@ -11,7 +11,8 @@ import { fixtureWatchDaily } from './fixtureWatch';
 import { weekdayIdx } from '../engine/trainingPlan';
 import { setEraYear } from '../engine/positions';
 import { monthlyEnvironmentUpdate } from './environmentGame';
-import { autoResolveEvents, monthlyEvents } from './eventsGame';
+import { autoResolveEvents, chooseEventOption, monthlyEvents } from './eventsGame';
+import { purgeClubMessages } from './national/nationalOnly';
 import { setInjuryRiskHook } from '../engine/injuryRisk';
 import { focusEffect } from '../engine/staffPeople';
 import { aiInjuryReductions, applyFocusLoad, currentFocus, devContextFor, monthlyTrainingReport, staffEffectsOf } from './staffGame';
@@ -393,6 +394,8 @@ export function processDay(g: Game, ui: DayUi): boolean {
   // Kristallstern (Fußballer des Jahres) am 20. Dezember: Gala über game.goldenBall.pending.
   if (goldenBallDaily(g, today)) stopForAction = true;
 
+  // Nur Nationaltrainer: Nachrichten des unsichtbaren Platzhalter-Vereins entfernen (offene mit Standardwahl).
+  purgeClubMessages(g, (m) => { chooseEventOption(g, m, m.eventRef?.defaultChoice ?? m.choices?.[0]?.id ?? '', true); });
   // Pause nur, wenn heute eine neue Entscheidung ansteht (Ereignis mit Auswahl).
   if (g.messages.some((m) => m.choices?.length && m.eventRef && !m.eventRef.resolved && m.date === today && !decisionsBefore.has(m.id))) {
     stopForAction = true;

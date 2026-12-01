@@ -6,6 +6,7 @@ import { campDates } from '../game/youthCamps';
 import { countryName } from '../game/worldPool';
 import { TOURNAMENTS } from '../data/nationalTeams';
 import { jobCalendar } from '../game/national/nationalJobView';
+import { isNationalOnly } from '../game/national/nationalOnly';
 import { type IconName } from '../components/Icon';
 import { ownCampDays, ownIndoorDays } from '../game/winterShared';
 import { ACTIVITY_DEFS, addDaysUTC } from '../data/activities';
@@ -254,9 +255,15 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
     consider({ date, icon: 'contracts', line: names.length === 1 ? `Vertragsende ${names[0]}` : `${names.length} Verträge enden`, accent: undefined, isMatch: false, prio: 28, screen: 'vertraege', kind: 'Verträge' });
   }
 
+  // Nur Nationaltrainer (Wunsch Pascal 12/2026): keine Termine des unsichtbaren Platzhalter-Vereins
+  // (Spiele, Auslosungen, Transfers, Verträge, Halle, Jugend …) und keine Sprünge auf seine Seiten.
+  if (isNationalOnly(g)) for (const [d, list] of byDate) { const keep = list.filter(nationalOnlyEvent); if (keep.length) byDate.set(d, keep); else byDate.delete(d); }
   for (const list of byDate.values()) list.sort((a, b) => b.prio - a.prio);
   return byDate;
 }
+
+/** Termin im Modus „nur Nationaltrainer“ sichtbar? Nur Länderspiele/Turniere (Seiten des Nationalteams). */
+export const nationalOnlyEvent = (e: StripEvent): boolean => e.kind === 'Länderspiel' && (!e.screen || e.screen === 'nationalteam' || e.screen === 'nationalteams');
 
 /** Baut eine pro Datum ein-eindeutige Event-Map (wichtigstes Event je Tag). */
 export function buildStripEventMap(g: Game): Map<string, StripEvent> {

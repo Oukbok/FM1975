@@ -11,6 +11,7 @@
 // (shell/usePopupQueue.ts). Spielstand: optionales `game.nationalOnly`; fehlt = mit Verein.
 // =============================================================================
 import type { Game } from '../state';
+import type { InboxMessage } from '../../types';
 import { makeMessage, pushMessage } from '../../engine/messages';
 import { addDaysISO } from '../../engine/trainingPlan';
 import { hashStr } from '../../engine/leagues';
@@ -30,7 +31,47 @@ export function startNationalOnly(g: Game): void {
 
 /** Nach dem Laden (game/loadMigrations.ts): der Platzhalter-Verein bleibt bei der KI. */
 export function ensureNationalOnly(g: Game): void {
-  if (isNationalOnly(g)) (g as G).simAutoManage = true;
+  if (isNationalOnly(g)) { (g as G).simAutoManage = true; purgeClubMessages(g); }
+}
+
+// -----------------------------------------------------------------------------
+// Posteingang ohne Verein (Wunsch Pascal 12/2026): keine Nachrichten des unsichtbaren Platzhalter-
+// Vereins – kein Spielbericht, Monatsabschluss, Trainingsbericht, Pokal-/Hallen-Einladung, kein
+// Kabinen-/Vertragsthema, keine Sprünge auf dessen Seiten. Bleiben: Verband und Nationalteam
+// (`nt_*`), Pressestelle und allgemeine Fußballnachrichten (Sportredaktion, Sportpresse,
+// Europapokal-Chronik …), sofern sie keinen Spieler/den Platzhalter-Verein betreffen.
+// -----------------------------------------------------------------------------
+/** Kategorien, die immer vom eigenen Verein handeln. */
+const CLUB_CATS = new Set<InboxMessage['category']>(['board', 'training', 'match', 'cup', 'injury', 'contract', 'milestone']);
+/** Absender aus dem Verein (auch „Name (Trainerstab)“). */
+const CLUB_FROM = /^(Co-Trainer|Verein|Vereinsvorstand|Vorstand|Präsident|Mannschaftsrat|Kapitän|Sportdirektor|Trainerstab|Finanzabteilung|Geschäftsstelle|Leiter Jugendakademie|Jugend(trainer|leiter|abteilung)|Mannschaftsarzt|Saison-Briefing|Scout|Chefscout|Stadion|Fan|Marketing|Sponsoring)|\(Trainerstab\)|Spielbericht/;
+
+/** Gehört die Nachricht ins Postfach des Nationaltrainers ohne Verein? */
+export function nationalOnlyKeeps(g: Game, m: InboxMessage): boolean {
+  if (m.from === 'Verband' || String(m.eventRef?.type ?? '').startsWith('nt_')) return true;
+  if (CLUB_CATS.has(m.category) || CLUB_FROM.test(m.from)) return false;
+  const club = g.clubs[g.managedClubId];
+  const rel = m.relatedId ?? m.eventRef?.playerId;
+  if (rel && (rel === g.managedClubId || g.players[rel]?.clubId === g.managedClubId || club?.youthPlayerIds?.includes(rel))) return false;
+  return true;
+}
+
+/**
+ * Vereinsnachrichten entfernen (Tagesende in day.ts, Anlegen, Laden). Offene Entscheidungen des
+ * Platzhalter-Vereins trifft vorher die Standardwahl (`resolve`, wie nach Ablauf der Frist) –
+ * so bleibt nichts hängen und nichts hält die Zeit an. Ohne `resolve` bleiben offene stehen.
+ */
+export function purgeClubMessages(g: Game, resolve?: (m: InboxMessage) => void): void {
+  if (!isNationalOnly(g)) return;
+  const keep: InboxMessage[] = [];
+  for (const m of g.messages) {
+    if (nationalOnlyKeeps(g, m)) { keep.push(m); continue; }
+    if (m.eventRef && !m.eventRef.resolved && m.choices?.length) {
+      if (!resolve) { keep.push(m); continue; }
+      resolve(m);
+    }
+  }
+  if (keep.length !== g.messages.length) g.messages = keep;
 }
 
 /** Begrüßung des Verbands statt des Vereinsvorstands (ersetzt die Vereinsnachricht). */
@@ -48,6 +89,7 @@ export function nationalWelcome(g: Game, nat: string): void {
     bodyText: `Sehr geehrte(r) ${name},\n\nherzlich willkommen als Nationaltrainer(in) ${land}! Du betreust ab sofort die Nationalmannschaft – ohne Verein, ganz auf das Nationalteam konzentriert.${goal}\n\nAlles zu Ziel, Vertrauen und Vertrag findest du unter Nationalteam. Beobachte Spieler im Spielerpool und über das Scouting; vor jedem Länderspielfenster nominierst du dein Aufgebot.\n\nSportliche Grüße\nDer Verband`,
     actionRequired: false,
   }));
+  purgeClubMessages(g);
 }
 
 /**
