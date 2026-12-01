@@ -97,6 +97,12 @@ export interface LegendDef {
   /** Jugendverein (Vereins-ID des Datensatzes). Leer = zufällig im Land, gewichtet nach Jugendarbeit. */
   club?: string;
   /**
+   * Im Startverein seit (JJJJ-MM-TT, Wunsch Pascal 12/2026): gilt für Starspieler, die schon zum
+   * Spielstart bei ihrem Verein spielen – Beginn der ersten Station in Spielerprofil › Historie
+   * (`Player.clubSince`). Leer = erzeugt aus Alter (game/careerSince.ts).
+   */
+  since?: string;
+  /**
    * Erscheinungsjahr (Wunsch Pascal, Editor): taucht am 1. Juli dieses Jahres auf – unter 18
    * als Jugendspieler, sonst als Profi. Leer = nach Alter und Land wie gewohnt.
    */

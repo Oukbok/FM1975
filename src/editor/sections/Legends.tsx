@@ -94,6 +94,7 @@ function LegendForm({ ds, l, onChange }: { ds: Dataset; l: LegendDef; onChange: 
         { key: 'spawnYear', label: 'Erscheinungsjahr', type: 'number', optional: true, hint: 'leer = nach Alter (Deutschland ab 15 in der Jugend, Ausland mit 18–27 als Profi); sonst am 1. Juli dieses Jahres – unter 18 in die Jugend, sonst als Profi' },
         { key: 'stars', label: 'Sterne', type: 'select', options: STAR_OPTS, hint: `Potenzial zum Karrierestart ${potText(l)}` },
         { key: 'club', label: 'Startverein', optional: true, listId: STAR_CLUB_LIST, hint: `${clubText(ds, l.club)}Vereins-ID aus der Liste (Heimatland zuerst, auch Auslandsvereine); leer = zufällig nach den Regeln (Jugend nach Ausbildungsqualität, Profis nach Ruf). Spieler aus Übersee wechseln im üblichen Alter dorthin.` },
+        { key: 'since', label: 'Im Startverein seit', optional: true, hint: 'JJJJ-MM-TT; nur für Spieler, die schon zum Spielstart bei ihrem Verein spielen – erscheint im Spielerprofil › Historie als Beginn der ersten Station. Leer = passend zum Alter erzeugt.' },
         { key: 'clubIf.minRep', label: 'nur wenn Ansehen ≥', type: 'number', optional: true, hint: 'Ansehen des Vereins 0–100 im Erscheinungsjahr' },
         { key: 'clubIf.maxRep', label: 'nur wenn Ansehen ≤', type: 'number', optional: true },
         { key: 'clubIf.tier1', label: 'nur in der obersten Liga', type: 'bool' },

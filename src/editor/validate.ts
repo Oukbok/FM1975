@@ -163,6 +163,10 @@ export function checkDataset(d: Dataset): Issue[] {
       const y = Number(l.birth.slice(0, 4));
       if (y < 1940 || y > 2085) warn(A, `${nm}: Geburtsjahr ${y} – vor 1941 Geborene erscheinen nicht (1975 älter als 34).`, l.id);
     }
+    if (l.since) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(l.since) || Number.isNaN(Date.parse(l.since))) err(A, `${nm}: „Im Startverein seit“ ${l.since} ist kein Datum (JJJJ-MM-TT).`, l.id);
+      else if (Number(l.since.slice(0, 4)) - Number(l.birth.slice(0, 4)) < 10) warn(A, `${nm}: „Im Startverein seit“ ${l.since} – da war er noch keine 10 Jahre alt.`, l.id);
+    }
     if (l.spawnYear != null) {
       const by = Number((l.birth ?? '0').slice(0, 4));
       if (!(l.spawnYear >= 1975 && l.spawnYear <= 2100)) err(A, `${nm}: Erscheinungsjahr ${l.spawnYear} muss zwischen 1975 und 2100 liegen.`, l.id);

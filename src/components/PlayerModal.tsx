@@ -3,7 +3,7 @@
 //   oben links  Nummer + Name, Verein, Wappen mit Gesicht, Steckbrief (player/ProfileHead)
 //   oben rechts Positionsfeld, Saisonbilanz, Vertragsstatus (player/ProfileTop)
 //   unten links Fähigkeiten – immer sichtbar (player/SkillsPanel)
-//   unten rechts Reiter: [Zusatz] · Allgemein · Details · Statistik · Entwicklung · Stationen · Vertrag · Kaderstatus (Reiter Wünsche/Bericht entfernt, Wunsch Pascal 12/2026:
+//   unten rechts Reiter: [Zusatz] · Allgemein · Details · Statistik · Entwicklung · Historie · Vertrag · Kaderstatus (Reiter Wünsche/Bericht entfernt, Wunsch Pascal 12/2026:
 //               die Wünsche stehen am Verhandlungstisch, der Scoutbericht öffnet über die Aktionsleiste),
 //               ein Klick auf eine Fähigkeit links zeigt sie im Reiter Entwicklung,
 //               darunter die Aktionsleiste (player/ActionBar: Bericht, Gespräch, Vertrag, Transferliste …)
@@ -35,7 +35,7 @@ export type Tab = 'extra' | 'general' | 'details' | 'stats' | 'dev' | 'career' |
   // frühere Reiter (Aufrufer/alte Links) – werden abgebildet
   | 'character' | 'overview' | 'attributes' | 'matches' | 'season' | 'development' | 'medical';
 const TABS: [Tab, string][] = [
-  ['general', 'Allgemein'], ['details', 'Details'], ['stats', 'Statistik'], ['dev', 'Entwicklung'], ['career', 'Stationen'],
+  ['general', 'Allgemein'], ['details', 'Details'], ['stats', 'Statistik'], ['dev', 'Entwicklung'], ['career', 'Historie'],
   ['contract', 'Vertrag'], ['role', 'Kaderstatus'],
 ];
 const OLD_TAB: Partial<Record<Tab, Tab>> = {
