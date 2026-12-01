@@ -219,7 +219,7 @@
 .tx-eff-v { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Textmodus-Popup */
-.live-modal { max-width: 940px; width: 100%; display: flex; flex-direction: column; max-height: 90vh; }
+.live-modal { max-width: 940px; width: 100%; display: flex; flex-direction: column; max-height: calc(90 * var(--vh, 1vh)); }
 .live-head {
   display: flex; align-items: center; justify-content: space-between;
   padding: 18px 22px; border-bottom: 1px solid var(--border); gap: 12px;

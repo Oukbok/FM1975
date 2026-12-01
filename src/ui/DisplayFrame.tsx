@@ -1,6 +1,6 @@
 import { DisplayMode } from '../engine/save';
 import { desktopApi } from '../engine/saveStore';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
 
 // =============================================================================
 // ANZEIGE / AUFLÖSUNG — Konstanten, Helfer & Rahmen
@@ -130,7 +130,7 @@ export function DisplayFrame({ resolution, uiScale, children }: {
           transform: `translate(-50%, -50%) scale(${fit})`,
         }}
       >
-        <div className="display-content" style={{ zoom: designZoom, height: '100%' }}>
+        <div className="display-content" style={frameVars(box, designZoom)}>
           {children}
         </div>
       </div>
@@ -155,6 +155,21 @@ export function autoCanvas(vp: { w: number; h: number }, designZoom: number): { 
   const scale = Math.min(vp.w / c.w, vp.h / c.h) * designZoom;
   if (!(scale < MIN_AUTO_SCALE) || vp.w <= 0 || vp.h <= 0) return c;
   return { w: Math.round(vp.w / MIN_AUTO_SCALE * designZoom), h: Math.round(vp.h / MIN_AUTO_SCALE * designZoom) };
+}
+
+/**
+ * Stil der gezoomten Spielfläche. `vh`/`vw` beziehen sich auf das Browserfenster, nicht auf die
+ * Fläche hinter Einpassen und Zoom – bei 3840 × 2160 war `100vh` (2160 CSS-px × 1,5) größer als
+ * die Fläche (1440 CSS-px) und `.display-inner` scrollte die Kopfleiste weg. Das CSS nutzt deshalb
+ * `calc(N * var(--vh, 1vh))`; hier steht 1 % der Fläche in CSS-Pixeln (Rückfall außerhalb = vh).
+ */
+export function frameVars(box: { w: number; h: number }, designZoom: number): CSSProperties {
+  return {
+    zoom: designZoom,
+    height: '100%',
+    ['--vh' as string]: `${box.h / designZoom / 100}px`,
+    ['--vw' as string]: `${box.w / designZoom / 100}px`,
+  };
 }
 
 /** Parst "BREITExHÖHE" zu Zahlen; null bei ungültigem Wert. */

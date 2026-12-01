@@ -22,6 +22,7 @@ export const KINDS = {
   overlap: { t: 'Boxen überlappen', hard: false },
   font: { t: 'Schrift < 11 px (effektiv)', hard: false },
   color: { t: 'Textfarbe ohne Token (berechnet)', hard: false },
+  blur: { t: 'Bild hochskaliert (unscharf)', hard: false },
   nav: { t: 'Seite/Fenster nicht erreichbar', hard: true },
   menu: { t: 'Menü passt nicht (Einträge verdeckt)', hard: true },
 };
@@ -92,6 +93,8 @@ export function pageChecks(o) {
   if (se && se.scrollHeight > se.clientHeight + 1) add('scroll', `Dokument ${se.scrollHeight} > ${se.clientHeight}`);
   if (inner && inner.scrollHeight > inner.clientHeight + 1) add('scroll', `Rahmen .display-inner ${inner.scrollHeight} > ${inner.clientHeight}`);
   if (inner && inner.scrollWidth > inner.clientWidth + 1) add('scroll', `Rahmen .display-inner waagerecht ${inner.scrollWidth} > ${inner.clientWidth}`);
+  // Spielfläche verschoben (3840 × 2160: 100vh im Zoom war größer als die Fläche → Kopfleiste weggescrollt)
+  if (inner && (inner.scrollTop > 0 || inner.scrollLeft > 0)) add('scroll', `Rahmen .display-inner verschoben ${inner.scrollLeft},${inner.scrollTop}`);
   const main = document.querySelector('.app-main');
   if (main && vis(main)) {
     const ov = cs(main).overflowY;
@@ -168,6 +171,19 @@ export function pageChecks(o) {
   for (const s of document.querySelectorAll('select')) if (vis(s)) add('select', path(s));
   for (const img of document.querySelectorAll('img')) {
     if (img.complete && img.naturalWidth === 0 && img.getAttribute('src') && vis(img)) add('net', `Bild lädt nicht: ${img.getAttribute('src').slice(0, 80)}`);
+  }
+  // Unscharf: Bild wird auf dem Bildschirm deutlich größer gezeigt, als es Pixel hat (je Quelle einmal,
+  // object-fit: cover zählt die kürzere Seite). Kleine Symbole unter 48 px zählen nicht.
+  const blurSeen = new Set();
+  for (const img of document.querySelectorAll('img')) {
+    if (!img.complete || !img.naturalWidth || !vis(img)) continue;
+    const r = img.getBoundingClientRect();
+    if (r.width < 48 && r.height < 48) continue;
+    const cover = cs(img).objectFit === 'cover';
+    const sx = r.width * devicePixelRatio / img.naturalWidth, sy = r.height * devicePixelRatio / img.naturalHeight;
+    const up = cover ? Math.max(sx, sy) : Math.min(sx, sy);
+    const src = (img.getAttribute('src') || '').replace(/^data:.{0,30}.*/, 'data:…').slice(0, 70);
+    if (up > (o.blurMax ?? 1.5) && !blurSeen.has(src) && blurSeen.size < 8) { blurSeen.add(src); add('blur', `${path(img)} ${src} ×${up.toFixed(1)} (${img.naturalWidth}×${img.naturalHeight} → ${Math.round(r.width)}×${Math.round(r.height)})`); }
   }
   return { out, eff };
 }

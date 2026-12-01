@@ -85,7 +85,7 @@
   background: rgba(var(--shade-rgb), 0.6);
 }
 .kt-modal {
-  width: min(1280px, 94vw); height: min(760px, 92vh); display: flex; flex-direction: column;
+  width: min(1280px, calc(94 * var(--vw, 1vw))); height: min(760px, calc(92 * var(--vh, 1vh))); display: flex; flex-direction: column;
   background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
 }
 .kt-modal-head { display: flex; align-items: center; gap: 18px; padding: 12px 18px; border-bottom: 1px solid var(--border); }
@@ -93,4 +93,4 @@
 .kt-modal-body { flex: 1 1 auto; min-height: 0; padding: 18px; }
 
 /* --- Vereinsprofil › Verein: Trikots wachsen mit der Box --- */
-.cmx-kit .kt-img, .cmx-kit .kt-img > canvas { width: min(170px, 9vw, 21vh) !important; height: min(170px, 9vw, 21vh) !important; }
+.cmx-kit .kt-img, .cmx-kit .kt-img > canvas { width: min(170px, calc(9 * var(--vw, 1vw)), calc(21 * var(--vh, 1vh))) !important; height: min(170px, calc(9 * var(--vw, 1vw)), calc(21 * var(--vh, 1vh))) !important; }

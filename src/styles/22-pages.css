@@ -164,7 +164,7 @@
 .dbox .cal-days input { flex: 1; }
 
 /* Alle Seiten: Höhe fest auf den Bildschirm – der Inhalt scrollt in den Boxen, nie die Seite. */
-.app-shell.shell-dashlike { height: 100vh; overflow: hidden; }
+.app-shell.shell-dashlike { height: calc(100 * var(--vh, 1vh)); overflow: hidden; }
 .shell-dashlike .app-main { min-height: 0; }
 
 /* Aufstellung */

@@ -61,7 +61,7 @@
 
 /* --- Leistungsbewertungs-Zeremonie ---------------------------------------- */
 .rc-panel {
-  width: min(560px, 94vw); max-height: 86vh;
+  width: min(560px, calc(94 * var(--vw, 1vw))); max-height: calc(86 * var(--vh, 1vh));
   background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
   padding: 22px 22px 18px; display: flex; flex-direction: column;
   box-shadow: 0 24px 60px rgba(var(--shade-rgb), .55);

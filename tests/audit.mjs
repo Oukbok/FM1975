@@ -1,10 +1,11 @@
 // Seiten-Check (Wunsch Pascal: „jede Seite ansehen und auf alle Fehler prüfen“, Prüfliste
 // docs/checklist.md, Punkte A). Öffnet in mehreren Spielständen jede Seite aus MENU_STRUCTURE
-// samt drittem Menü und die wichtigsten Fenster bei 1920×1080, 1366×768 und 1280×800
-// (Steam Deck), prüft sie automatisch (tests/audit-checks.mjs), legt Screenshots nach
+// samt drittem Menü und die wichtigsten Fenster bei den Prüfgrößen 3840×2160, 2560×1440,
+// 1920×1080 und 1366×768 (`VIEWS=…`, z. B. zusätzlich 1280x800 = Steam Deck), prüft sie automatisch (tests/audit-checks.mjs), legt Screenshots nach
 // test-output/audit/<auflösung>/<stand>/ und schreibt den Bericht docs/research/audit-report.md.
 //   npm run test:audit
 //   SAVES=neu,liga1-2025 VIEWS=1366x768 ONLY=Kader SHOTS=0 POPUPS=0 node tests/audit.mjs
+//   VIEWS=3840x2160,2560x1440 … (Liste „BREITExHÖHE“, Standard = PRUEFGROESSEN)
 //   REPORT=pfad.md (Standard docs/research/audit-report.md, REPORT=0 = keiner)
 // Stände: neu = neues Spiel 1975; Dateinamen aus public/saves/ (ohne .txt); sim20 = 20 Saisons
 // (`DUMP=… node scripts/sim.mjs 20`, wird bei Bedarf erzeugt). Schwere Funde → Exit 1.
@@ -19,7 +20,9 @@ import { writeReport } from './audit-report.mjs';
 const OUT = process.env.AUDIT_OUT || 'test-output/audit';
 const SIM20 = 'test-output/audit-saves/sim-20.txt';
 const SAVES = (process.env.SAVES || 'neu,sim20,liga1-2025,england-1992,ddr-1980').split(',');
-const VIEWS = (process.env.VIEWS || '1920x1080,1366x768,1280x800').split(',').map((v) => { const [w, h] = v.split('x').map(Number); return { w, h, tag: v }; });
+/** Prüfgrößen des Projekts (docs/arbeitsregeln.md); andere über VIEWS=…. */
+const PRUEFGROESSEN = '3840x2160,2560x1440,1920x1080,1366x768';
+const VIEWS = (process.env.VIEWS || PRUEFGROESSEN).split(',').map((v) => { const [w, h] = v.split('x').map(Number); return { w, h, tag: v }; });
 const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null;
 const SHOTS = process.env.SHOTS !== '0';
 const POPUPS = process.env.POPUPS !== '0';

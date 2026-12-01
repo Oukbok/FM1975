@@ -2,13 +2,13 @@
    STARTMENÜ
    ============================================================================= */
 .menu-bg {
-  min-height: 100vh;
+  min-height: calc(100 * var(--vh, 1vh));
   display: flex;
   align-items: center;
   justify-content: center;
   /* Vertikales Padding skaliert mit der Höhe; bei sehr niedrigen Viewports darf
      der Inhalt scrollen statt beschnitten zu werden. */
-  padding: clamp(16px, 4vh, 48px) 24px;
+  padding: clamp(16px, calc(4 * var(--vh, 1vh)), 48px) 24px;
   overflow-y: auto;
   /* Design 3 (Dark UI) als Startbildschirm-Hintergrund. Das Logo ist NICHT
      eingebrannt, sondern liegt separat im DOM (siehe .menu-logo) — dadurch kann
@@ -28,7 +28,7 @@
   align-items: center;
   /* Fester Abstand zwischen Logo-Block und Menü — beide sind eigene
      Flex-Kinder und können sich dadurch niemals überlappen. */
-  gap: clamp(20px, 5vh, 40px);
+  gap: clamp(20px, calc(5 * var(--vh, 1vh)), 40px);
 }
 .menu-hero {
   text-align: center;
@@ -39,8 +39,8 @@
    Bildschirmen schrumpft das Logo, sodass immer Platz fürs Menü bleibt. */
 .menu-logo {
   display: block;
-  width: min(440px, 82vw);
-  max-height: 32vh;
+  width: min(440px, calc(82 * var(--vw, 1vw)));
+  max-height: calc(32 * var(--vh, 1vh));
   height: auto;
   margin: 0 auto;
   object-fit: contain;
@@ -247,7 +247,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 100vh;
+  min-height: calc(100 * var(--vh, 1vh));
   overflow: hidden;
   background: #120d12;
   color: var(--st-ink);
