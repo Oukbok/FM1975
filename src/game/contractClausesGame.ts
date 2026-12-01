@@ -39,7 +39,7 @@ function state(g: Game): Contracts2State {
 /** Kurzfassung eines Pakets für Verlauf und Nachrichten. */
 export function termsSummary(t: ContractTerms): string {
   const parts = [...(t.kind === 'youth' ? ['Jugendvertrag'] : []), `Gehalt ${fmtWage(t.wage)}`, `${t.years} Jahr${t.years > 1 ? 'e' : ''}`];
-  if (t.role && t.kind !== 'youth') parts.push(`Rolle ${ROLE_DEF[t.role].label}`);
+  if (t.role && t.kind !== 'youth') parts.push(`Kaderstatus ${ROLE_DEF[t.role].label}`);
   if (t.signing) parts.push(`Handgeld ${fmtPriceAuto(t.signing)}`);
   if (t.appearance) parts.push(`Einsatzprämie ${fmtPriceAuto(t.appearance)}`);
   if (t.goal) parts.push(`Torprämie ${fmtPriceAuto(t.goal)}`);

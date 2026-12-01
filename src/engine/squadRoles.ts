@@ -252,9 +252,9 @@ export function roleDemand(x: RoleDemandIn): RoleDemand {
   if (want === roleIdx('prospect') && x.age > PROSPECT_MAX_AGE) want = roleIdx('sub');
   // Was er hinnimmt.
   let min = want - 1;
-  if (pe.ehrgeiz >= 75 && x.age >= 22 && x.age <= 30) { min = want; reasons.push('Besteht auf seiner Rolle – darunter unterschreibt er nur für viel Geld.'); }
-  if (pe.geld >= 72) { min = want - 2; reasons.push('Geld ist ihm wichtiger als die Rolle.'); }
-  if (x.age >= 32) { min--; reasons.push('Im Herbst der Karriere – nimmt eine kleinere Rolle hin.'); }
+  if (pe.ehrgeiz >= 75 && x.age >= 22 && x.age <= 30) { min = want; reasons.push('Besteht auf seinem Kaderstatus – darunter unterschreibt er nur für viel Geld.'); }
+  if (pe.geld >= 72) { min = want - 2; reasons.push('Geld ist ihm wichtiger als der Kaderstatus.'); }
+  if (x.age >= 32) { min--; reasons.push('Im Herbst der Karriere – nimmt einen niedrigeren Kaderstatus hin.'); }
   if (x.age <= 19) { min = Math.min(min, roleIdx('prospect')); reasons.push('Junges Talent – will Chancen, keine Garantie.'); }
   min = clamp(min, 0, want);
   let minR = roleAt(min);
@@ -334,7 +334,7 @@ export function roleSatTarget(x: RoleSatIn): { value: number; why: RoleFactor[];
   // Ersatzspieler (meist außerhalb des Spieltagskaders) erwarten wenig: ohne Einsatz „geht so“, unzufrieden erst mit Ehrgeiz.
   if (v < 62 && roleIdx(x.role) <= roleIdx('sub')) v = 62 - (62 - v) * (x.role === 'sub' ? 0.8 : x.role === 'prospect' ? (x.age <= 20 ? 0.45 : 0.65) : x.age <= 20 ? 0.28 : 0.36);
   const playLabel = ratio >= 1.5 && roleIdx(x.role) <= roleIdx('rotation') ? 'Spielt deutlich mehr als vereinbart'
-    : ratio >= 1 ? 'Spielzeit wie vereinbart' : ratio >= ROLE_TOLERANCE ? 'Knapp unter der Erwartung, im Rahmen' : ratio >= 0.5 ? 'Spielt zu selten für seine Rolle' : x.share.apps ? 'Kaum Einsätze' : 'Noch kein Einsatz';
+    : ratio >= 1 ? 'Spielzeit wie vereinbart' : ratio >= ROLE_TOLERANCE ? 'Knapp unter der Erwartung, im Rahmen' : ratio >= 0.5 ? 'Spielt zu selten für seinen Kaderstatus' : x.share.apps ? 'Kaum Einsätze' : 'Noch kein Einsatz';
   why.push({ label: playLabel, value: Math.round(v - 62) });
   const amb = 0.7 + x.pe.ehrgeiz / 170;
   let adj = 0;

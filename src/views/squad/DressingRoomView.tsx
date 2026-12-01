@@ -75,7 +75,7 @@ export function DressingRoomView({ g, onChange }: { g: Game; onChange: () => voi
         <button className={`dchip ${sort === 'moral' ? 'on' : ''}`} onClick={() => setSort('moral')}>Moral</button>
       </span>}>
         <table className="dtable kb-table rl-sm">
-          <thead><tr><th>Pos</th><th data-flex>Spieler</th><th>Rolle</th><th className="num"><Short s="Einfl.">Einfluss</Short></th><th className="num">Moral</th></tr></thead>
+          <thead><tr><th>Pos</th><th data-flex>Spieler</th><th>Hierarchie</th><th className="num"><Short s="Einfl.">Einfluss</Short></th><th className="num">Moral</th></tr></thead>
           <tbody>
             {list.map((o) => {
               const p = g.players[o.id];

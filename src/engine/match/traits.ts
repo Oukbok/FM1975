@@ -44,7 +44,7 @@ const N = NEUTRAL_TRAITS;
  * Typische Einzelwerte der Beteiligten (gleiche Messung): Ballannahme/Nervenstärke der Angreifer,
  * Deckung der Abwehr, Übersicht/Flair im Mittelfeld, Abschlag/Fangsicherheit des Torwarts, Freistoßwert.
  */
-export const REF = { touch: 75, composure: 76, marking: 75, vision: 76, flair: 71, kicking: 75, handling: 77, fkFin: 77 };
+export const REF = { touch: 75, composure: 76, marking: 75, vision: 76, flair: 71, kicking: 75, handling: 77, fkFin: 77, power: 72 };
 
 const avg = (xs: number[], d: number) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : d);
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);

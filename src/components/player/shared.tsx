@@ -2,6 +2,8 @@
 import { Player, PlayerAttributes, Position, PlayerMorale, PlayerAvailability, InjuryType, InjurySeverity } from '../../types';
 import { vColor, vBar, condColor, condBar } from '../../ui/format';
 import { POSITION_WEIGHTS, weightsFor, positionSuitability } from '../../engine/positions';
+import { NEUTRAL_TYPE, playerTypeOf } from '../../engine/playerType';
+import { roleOf } from '../../engine/positions';
 
 export type AttrKey = keyof PlayerAttributes;
 
@@ -97,12 +99,8 @@ export const POS_DE: Record<string, string> = {
   // alte Kürzel (Archive vor Positionen 2.0)
   VS: 'Innenverteidiger', AV: 'Außenverteidiger', FL: 'Flügel',
 };
-export const PLAYER_TYPE: Record<string, string> = {
-  TW: 'Torhüter', LIB: 'Ausputzer', IV: 'Abwehrturm', RV: 'Außenverteidiger', LV: 'Außenverteidiger',
-  DM: 'Abräumer', ZM: 'Spielmacher', RM: 'Flankengeber', LM: 'Flankengeber', OM: 'Zehner',
-  RA: 'Flügelflitzer', LA: 'Flügelflitzer', MS: 'Strafraumstürmer', HS: 'Hängende Spitze',
-  VS: 'Abwehrturm', AV: 'Außenverteidiger', FL: 'Flügelflitzer',
-};
+/** Spielertyp aus Werten und Körpergröße (engine/playerType.ts); `year` = Spieljahr. */
+export const playerTypeLabel = (p: Player, year?: number, known = true) => (known ? playerTypeOf(p, year) : NEUTRAL_TYPE[roleOf(p.naturalPosition)]);
 export const MORALE_DE: Record<PlayerMorale, string> = {
   very_low: 'Sehr niedrig', low: 'Niedrig', okay: 'Neutral', good: 'Gut', excellent: 'Ausgezeichnet',
 };

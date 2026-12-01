@@ -24,12 +24,12 @@ const RESULT = ['entschuldigt', 'erfüllt', 'Zusage verfehlt', 'verfehlt'];
 
 export default function RoleTab({ p }: { p: Player }) {
   const g = useClubProfile()?.game;
-  if (!g) return <div className="pp-grid"><Section title="Rolle" icon={<Icon name="squad" size={15} />}><div className="dnote">Nur im laufenden Spiel verfügbar.</div></Section></div>;
+  if (!g) return <div className="pp-grid"><Section title="Kaderstatus" icon={<Icon name="squad" size={15} />}><div className="dnote">Nur im laufenden Spiel verfügbar.</div></Section></div>;
   const own = g.clubs[g.managedClubId];
   const mine = p.clubId === own.id && !p.isYouth;
   if (!mine) return <ForeignRole p={p} />;
   const r = p.role;
-  if (!r) return <div className="pp-grid"><Section title="Rolle" icon={<Icon name="squad" size={15} />}><div className="dnote">Die Rolle wird mit dem nächsten Spieltag festgelegt.</div></Section></div>;
+  if (!r) return <div className="pp-grid"><Section title="Kaderstatus" icon={<Icon name="squad" size={15} />}><div className="dnote">Der Kaderstatus wird mit dem nächsten Spieltag festgelegt.</div></Section></div>;
   const def = ROLE_DEF[r.r];
   const sat = roleSatOf(g, p, own)!;
   const s = sat.share;
@@ -43,7 +43,7 @@ export default function RoleTab({ p }: { p: Player }) {
   const toneColor = tone === 'good' ? 'var(--green)' : tone === 'ok' ? 'var(--yellow)' : tone === 'warn' ? 'var(--orange)' : 'var(--red)';
     return (
     <div className="pp-grid pp-grid-role">
-      <Section title={<>Rolle im Kader<InfoTip k="rollen" /></>} icon={<Icon name="squad" size={15} />} right={r.src === 'auto' ? 'zugeteilt' : r.src === 'set' ? 'festgelegt' : 'Zusage'}>
+      <Section title={<>Kaderstatus<InfoTip k="rollen" /></>} icon={<Icon name="squad" size={15} />} right={r.src === 'auto' ? 'zugeteilt' : r.src === 'set' ? 'festgelegt' : 'Zusage'}>
         <div className="rl-role-name">{def.label}</div>
         <div className="dnote">{def.desc}</div>
         <div className="pp-list mt8">
@@ -61,7 +61,7 @@ export default function RoleTab({ p }: { p: Player }) {
         </div>
       </Section>
 
-      <Section title="Zufriedenheit mit der Rolle" icon={<Icon name="contracts" size={15} />} right={satWord(r.sat)}>
+      <Section title="Zufriedenheit mit dem Kaderstatus" icon={<Icon name="contracts" size={15} />} right={satWord(r.sat)}>
         <div className="rl-meter" aria-label={`Zufriedenheit ${r.sat} von 100`}>
           <span style={{ width: `${r.sat}%`, background: toneColor }} />
         </div>
@@ -82,7 +82,7 @@ export default function RoleTab({ p }: { p: Player }) {
         <ul className="rl-why">
           {sat.why.slice(0, 5).map((f) => <li key={f.label}><span>{f.label}</span><b className={f.value > 0 ? 'up' : f.value < 0 ? 'down' : ''}>{f.value > 0 ? `+${f.value}` : f.value === 0 ? '±0' : f.value}</b></li>)}
         </ul>
-        {r.out === g.season && <div className="wish-block mt8">Will wegen seiner Rolle wechseln – Gespräch suchen oder mehr Einsätze geben.</div>}
+        {r.out === g.season && <div className="wish-block mt8">Will wegen seines Kaderstatus wechseln – Gespräch suchen oder mehr Einsätze geben.</div>}
       </Section>
 
       <Section title="Verlauf" icon={<Icon name="stats" size={15} />}>
@@ -91,7 +91,7 @@ export default function RoleTab({ p }: { p: Player }) {
         <div className="pp-section-title mt14">Frühere Saisons</div>
         {r.h?.length ? (
           <table className="dtable rl-hist">
-            <thead><tr><th>Saison</th><th>Rolle</th><th className="num">Minuten</th><th className="num">Startelf</th><th className="num">Zufr.</th><th>Bilanz</th></tr></thead>
+            <thead><tr><th>Saison</th><th>Kaderstatus</th><th className="num">Minuten</th><th className="num">Startelf</th><th className="num">Zufr.</th><th>Bilanz</th></tr></thead>
             <tbody>{[...r.h].reverse().map((h) => (
               <tr key={h[0]}><td>{h[0]}/{String((h[0] + 1) % 100).padStart(2, '0')}</td><td>{ROLE_DEF[ROLE_ORDER[h[1]]].label}</td><td className="num">{h[2]} %</td><td className="num">{h[3]} %</td><td className="num">{h[4]}</td>
                 <td className={h[5] === 1 ? 'pos' : h[5] >= 2 ? 'neg' : 'muted'}>{RESULT[h[5]]}</td></tr>
@@ -124,13 +124,13 @@ function ForeignRole({ p }: { p: Player }) {
   const d = roleDemandFor(g, p, own);
   return (
     <div className="pp-grid pp-grid-role">
-      <Section title={<>Rolle bei {own.shortName ?? own.name}<InfoTip k="rolleVerhandlung" /></>} icon={<Icon name="squad" size={15} />} right={known ? 'Einschätzung des Stabs' : 'kaum bekannt'}>
+      <Section title={<>Kaderstatus bei {own.shortName ?? own.name}<InfoTip k="rolleVerhandlung" /></>} icon={<Icon name="squad" size={15} />} right={known ? 'Einschätzung des Stabs' : 'kaum bekannt'}>
         <div className="pp-list">
           <Line label="Lage in deinem Kader" value={roleLabel(d.base)} strong />
           <Line label="Er würde fordern" value={known ? roleLabel(d.want) : 'unbekannt'} />
           <Line label="Nimmt mindestens hin" value={known ? roleLabel(d.min) : 'unbekannt'} />
         </div>
-        <div className="dnote mt8">Die Rolle ist Teil der Vertragsverhandlung: Eine größere Rolle spart Gehalt, eine kleinere kostet Aufschlag.</div>
+        <div className="dnote mt8">Der Kaderstatus ist Teil der Vertragsverhandlung: Ein höherer Status spart Gehalt, ein niedrigerer kostet Aufschlag.</div>
       </Section>
       <Section title="Warum" icon={<Icon name="watchlist" size={15} />}>
         {known ? <ul className="pp-bullets">{d.reasons.map((x) => <li key={x}>{x}</li>)}</ul>

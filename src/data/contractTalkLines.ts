@@ -109,7 +109,7 @@ export const CONTRACT_GRAMMAR: Grammar = {
   focus_release: ['„Ich brauche eine Ausstiegsklausel.“', '„Ohne Ausstiegsklausel unterschreibe ich nicht.“', '?agent {Agent}: „Die Ausstiegsklausel ist zu hoch.“'],
   focus_option: ['„Eine Option für den Verein kommt nicht in Frage.“', '„Über die Option reden wir noch.“'],
   focus_relegation: ['„Weniger Gehalt beim Abstieg? Das gefällt mir nicht.“', '„Die Abstiegsklausel muss raus.“'],
-  focus_promises: ['„Ich will eine klare Zusage, welche Rolle ich spiele.“', '„Mir geht es um meine Rolle in der Mannschaft.“'],
+  focus_promises: ['„Ich will eine klare Zusage, ob ich Stammspieler bin.“', '„Mir geht es um meinen Platz in der Mannschaft.“'],
   focus_agent: ['?agent {Agent}: „Und wo bleibe ich?“', '?agent {Agent}: „Meine Provision ist nicht verhandelbar.“', '?agent {Agent} räuspert sich: „Meine Arbeit will auch bezahlt werden.“'],
   focus_loyalty: ['„Wer bleibt, soll am Ende belohnt werden.“', '„Eine Treueprämie wäre ein Zeichen.“'],
   focus_success: ['„Wenn wir international spielen, will ich mehr verdienen.“', '„Eine Erfolgsklausel gehört dazu.“'],

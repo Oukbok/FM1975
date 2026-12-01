@@ -757,7 +757,7 @@ Am **ersten Trainingstag jeder Saison** (vor dem ersten Ligaspiel, nach dem Sais
 Was gerade nicht passt, ist ausgegraut – mit Grund. Bei Saisonzielen steht, wie kühn das Ziel gemessen am Saisonziel des Vorstands ist (ehrgeizig, gewagt, tollkühn).
 
 ## Reaktion der Spieler
-Jeder Spieler reagiert nach **Persönlichkeit, Rolle und deiner Glaubwürdigkeit**: Ehrgeizige und Spieler im Rampenlicht mögen große Ziele – glauben sie aber nur, wenn sie realistisch sind oder du glaubwürdig bist; Profis werden bei Luftschlössern skeptisch. Stammspieler mögen keine Rotation, Ergänzungsspieler schon. Junge freuen sich über die Jugend, Routiniers über die Zusage an die Erfahrenen. Profis mögen Disziplin und Leistungsprinzip, Heimatverbundene und Loyale lehnen den Börsengang ab. Mehr als drei Versprechen wirken wie leeres Gerede. Die Reaktion wirkt **sofort** auf die Moral (bis ±6), die Teamstimmung folgt dem Schnitt. Öffentliche Ziele heben kurz die Fanstimmung.
+Jeder Spieler reagiert nach **Persönlichkeit, Kaderstatus und deiner Glaubwürdigkeit**: Ehrgeizige und Spieler im Rampenlicht mögen große Ziele – glauben sie aber nur, wenn sie realistisch sind oder du glaubwürdig bist; Profis werden bei Luftschlössern skeptisch. Stammspieler mögen keine Rotation, Ergänzungsspieler schon. Junge freuen sich über die Jugend, Routiniers über die Zusage an die Erfahrenen. Profis mögen Disziplin und Leistungsprinzip, Heimatverbundene und Loyale lehnen den Börsengang ab. Mehr als drei Versprechen wirken wie leeres Gerede. Die Reaktion wirkt **sofort** auf die Moral (bis ±6), die Teamstimmung folgt dem Schnitt. Öffentliche Ziele heben kurz die Fanstimmung.
 
 ## Prüfung und Folgen
 Pokal-/Europapokal-Aus, zu viele Verstöße (Frische, Leistung, Platzverweise) brechen ein Versprechen sofort (montags geprüft). Am 2. Januar kommt ein Zwischenstand, beim Saisonwechsel die Bilanz.
@@ -781,7 +781,7 @@ Unter **Kader › Kabine** siehst du, wie deine Mannschaft innen funktioniert: w
 
 ## Moral (0–100)
 Jeder Spieler deines Vereins hat eine Moral von 0 bis 100. Sie folgt täglich langsam einem **Zielwert** (etwa 8 % des Abstands pro Tag). Was passiert, wirkt aber **sofort** (siehe „Sofortige Sprünge“). Der Zielwert ist die Summe sichtbarer Faktoren – beim Spieler im Fokus steht unter „Warum diese Moral?“ jeder einzelne mit + oder −:
-- **Spielzeit gemessen an der Rolle:** Wer sich als Stammkraft sieht (Top 11 im Kader) und draußen sitzt, verliert deutlich – Ehrgeizige mehr. Ergänzungsspieler und Talente sind geduldiger. In Sommer- und Winterpause zählt die Spielzeit nicht.
+- **Spielzeit gemessen am Kaderstatus:** Wer sich als Stammkraft sieht (Top 11 im Kader) und draußen sitzt, verliert deutlich – Ehrgeizige mehr. Ergänzungsspieler und Talente sind geduldiger. In Sommer- und Winterpause zählt die Spielzeit nicht.
 - **Teamstimmung**, **eigene Form**, **Vertrag und Zufriedenheit** (siehe Kabinenfrieden).
 - **Gehalt deutlich unter Gleichwertigen** (Spieler mit ähnlicher Stärke verdienen viel mehr) – Geldbewusste stört das mehr.
 - **Sprachbarriere**, **Konflikte**, **gebrochene Versprechen**, **verweigerter Wechsel**, **Transferliste**, **außen vor**.
@@ -1376,7 +1376,7 @@ Jede Position bewertet bestimmte Attribute stärker als andere. Diese Gewichte (
 | Mittelstürmer (MS) | Abschluss 2.8, Kopfball 2.0, Schusskraft 1.8, Nervenstärke 1.8 |
 | Hängende Spitze (HS) | Abschluss 2.0, Dribbling 2.0, Technik 2.0, erster Kontakt 1.8 |
 
-Rechte und linke Positionen haben dieselben Gewichte; die Seite entscheiden **Vertrautheit** und **starker Fuß** (siehe *Positionen & Seiten*).
+Rechte und linke Positionen haben dieselben Gewichte; die Seite entscheidet die **Vertrautheit**. Der **starke Fuß** zählt nicht in die Eignung, sondern nur im Spiel bei Pässen, Flanken und Schüssen (siehe *Positionen & Seiten*).
 
 Ein Mittelstürmer mit starkem Abschluss erreicht also eine deutlich höhere Eignung als einer mit gleichem Gesamtwert, dessen Stärken aber in der Defensive liegen.
 
@@ -1391,9 +1391,9 @@ Oben im Profil stehen die **sechs Positionen mit der besten Eignung**; ein Klick
     body: `## Spielerprofil
 Ein Klick auf einen Spieler öffnet sein Profil. Es ist in vier Bereiche geteilt:
 
-- **Oben links:** Rückennummer, Name und Verein. **Hinter dem Namen** stehen Symbole für besondere Zustände – Führungsspieler (Teambonus), Kapitän, Jugendspieler (auch: zu den Profis abgestellt oder im Profitraining), Nationalspieler, Verletzung, Sperre, Transferliste, Leihe, Leihliste und ein Vertrag, der in den nächsten sechs Monaten ausläuft; Zeigen oder Antippen erklärt das Symbol. Daneben Stärke, Potenzial (nur als Spanne deiner Scouts), Nation, die **sechs besten Positionen** mit ihrer Eignung, starker Fuß, Spielertyp und Charakter (nur, wenn ihr ihn schon kennt).
+- **Oben links:** Rückennummer, Name und Verein. **Hinter dem Namen** stehen Symbole für besondere Zustände – Führungsspieler (Teambonus), Kapitän, Jugendspieler (auch: zu den Profis abgestellt oder im Profitraining), Nationalspieler, Verletzung, Sperre, Transferliste, Leihe, Leihliste und ein Vertrag, der in den nächsten sechs Monaten ausläuft; Zeigen oder Antippen erklärt das Symbol. Daneben Stärke, Potenzial (nur als Spanne deiner Scouts), Nation, die **sechs besten Positionen** mit ihrer Eignung, starker Fuß, Spielertyp und Charakter (nur, wenn ihr ihn schon kennt). Der **Spielertyp** (z. B. Abwehrturm, Knipser, Spielmacher) richtet sich nach den Werten, die über dem für seine Stärke und Position Üblichen liegen, und nach dem Körper: Abwehrturm erst ab 1,85 m, Kopfballungeheuer ab 1,86 m, Wusler höchstens 1,76 m. Ragt nichts heraus, steht die Position (z. B. „Innenverteidiger“); bei fremden Spielern erst, wenn ihr sie kennt.
 - **Oben rechts:** kleines Spielfeld mit allen Positionen (Farbe = Vertrautheit), Saisonbilanz aller Pflichtspiele und Vertragsstatus. Für eigene Spieler startest du hier das **Positionstraining**.
-- **Unten links – Fähigkeiten:** alle Attribute nach Gruppen, immer sichtbar. Dunkelgrün = sehr wichtig, hellgrün = wichtig für die gewählte Position. Ein **grüner Pfeil** (bzw. roter nach unten) zeigt eine Veränderung seit der vorletzten Bewertungsrunde. Das **Hütchen** markiert, was dein Wochentraining gerade am stärksten fördert (nur eigener Kader). „Trainingsfortschritt zeigen“ schreibt hinter jeden Wert, wie viel er sich seit Beginn der Aufzeichnung verändert hat.
+- **Unten links – Fähigkeiten:** alle Attribute nach Gruppen, immer sichtbar. Dunkelgrün = sehr wichtig, hellgrün = wichtig für die gewählte Position, grau = ohne Einfluss auf sie. Ein **grüner Pfeil** (bzw. roter nach unten) zeigt eine Veränderung seit der vorletzten Bewertungsrunde. Das **Hütchen** markiert, was dein Wochentraining gerade am stärksten fördert (nur eigener Kader). „Trainingsfortschritt zeigen“ schreibt hinter jeden Wert, wie viel er sich seit Beginn der Aufzeichnung verändert hat.
 - **Unten rechts – Reiter:**
   - **Allgemein:** Spielerdaten, Alter, Größe, Gewicht, Fitness, Frische, Erfahrung, Moral, Form, Zufriedenheit, Verfügbarkeit.
   - **Charakter:** Professionalität, Ehrgeiz, Anpassungsfähigkeit, Konstanz und Nervenstärke in fünf Stufen (eigene Spieler genau, fremde je nach Kenntnis: unbekannt, grob oder genau; mehr im Artikel „Charakter, verdeckte Werte & Attribut-Wirkung“), dazu Disziplin und Führung.
@@ -1420,11 +1420,11 @@ Für jeden Spieler auf jedem Slot zeigt das Feld eine **Eignungszahl** mit Farbc
 - **rot** < 60 (unterer Bereich) – ungeeignet
 
 ### Formel
-\`Eignung = gewichteter Attribut-Mittelwert × Vertrautheits-Faktor × Fuß-Faktor\`
+\`Eignung = gewichteter Attribut-Mittelwert × Vertrautheits-Faktor\`
 
 1. **Gewichteter Mittelwert:** Alle für die Position relevanten Attribute (siehe Positions-Gewichtungen) werden mit ihrem Gewicht multipliziert und gemittelt.
 2. **Vertrautheits-Faktor:** Wie gut kennt der Spieler die Position?
-3. **Fuß-Faktor:** Auf der Seite seines schwachen Fußes verliert ein Spieler 4 % (Verteidiger, Mittelfeld außen). Flügelstürmer auf der „falschen“ Seite verlieren bis 1994 4 %, bis 2004 2 %, danach nichts – inverse Flügel, die nach innen ziehen, sind dann normal. Beidfüßige verlieren nie etwas.
+3. **Fuß:** zählt nicht in die Eignung. Im Spiel wirkt er bei jeder Aktion mit dem Ball: Wer auf der Seite seines schwachen Fußes flankt, muss den Ball öfter mit dem schwachen Fuß spielen und flankt ungenauer; ein inverser Flügel zieht dagegen nach innen und schießt mit dem starken Fuß. Beidfüßige verlieren nie etwas.
 
 Der Faktor kommt aus der **Positionsvertrautheit** des Spielers (0–100, siehe Artikel *Positionsvertrautheit*):
 
@@ -1462,7 +1462,7 @@ Die meisten Spieler haben eine natürliche Position, ein bis zwei gute und einig
 Umschulen braucht Zeit: Als Faustregel bringt **eine Saison Stammplatz auf der neuen Position mit Positionstraining etwa +50 Punkte** (Spieler um die 27).
 - **Spielen:** Jeder Einsatz auf einer Position steigert die Vertrautheit gleichmäßig – rund **+40 in einer Saison** mit 30 vollen Spielen. Kurzeinsätze zählen anteilig.
 - **Positionstraining:** Im Spielerprofil wählst du für einen eigenen Spieler **eine** Zielposition („Position trainieren“). Er lernt dann an jedem Trainingstag dazu – bessere Trainingsanlagen helfen –, aber deutlich langsamer als im Spiel: etwa **+15 je Saison**. Training allein bringt ihn höchstens auf **85**; den letzten Schliff holt er sich nur in Spielen. Erreicht er eine neue Stufe, meldet sich der Trainerstab.
-- **Ähnliche Positionen** lernt er schneller: Ist die neue Rolle der Stammposition verwandt (ZM → OM, RV → RM, IV → DM), schafft er mit Spielen und Training eher **+60 bis +65** je Saison; bei ganz fremden Rollen (IV → RA) eher +45 bis +50. Die Seite des starken Fußes zählt mit.
+- **Ähnliche Positionen** lernt er schneller: Ist die neue Rolle der Stammposition verwandt (ZM → OM, RV → RM, IV → DM), schafft er mit Spielen und Training eher **+60 bis +65** je Saison; bei ganz fremden Rollen (IV → RA) eher +45 bis +50. Ein Seitenwechsel (z. B. RV → LV) geht etwas langsamer, weil die Laufwege anders sind.
 - **Ab 80 geht es deutlich langsamer:** Die letzten Punkte bis zur natürlichen Position kosten etwa noch einmal eine Saison Stammplatz (80 → ≈ 95).
 - **Alter:** Junge Spieler lernen schneller (mit 19 etwa +65 je Saison), ab Anfang 30 deutlich langsamer (mit 34 etwa +30).
 
@@ -1502,7 +1502,7 @@ Positionen sind **seitengenau** wie in modernen Manager-Spielen:
 Den **Vorstopper** gibt es nicht mehr als eigene Position: Er ist die Rolle des Innenverteidigers vor dem Libero und braucht dieselben Stärken (Manndeckung, Zweikampf, Kopfball). Offensive Außenverteidiger (Schienenspieler in der Fünferkette) sind RV/LV mit etwas höherer Lage auf dem Feld.
 
 ### Seite und starker Fuß
-Die meisten Linksverteidiger und Linksaußen sind Linksfüßer, auf rechts dominieren Rechtsfüßer. Wer auf der Seite seines schwachen Fußes spielt, verliert etwas Eignung (siehe *Positionseignung*), und seine Vertrautheit dort ist meist geringer. Beidfüßige sind auf beiden Seiten einsetzbar – ein großer Vorteil.
+Die meisten Linksverteidiger und Linksaußen sind Linksfüßer, auf rechts dominieren Rechtsfüßer. Wer auf der Seite seines schwachen Fußes spielt, behält seine Eignung, flankt und schießt im Spiel aber öfter mit dem schwachen Fuß und damit ungenauer. Beidfüßige haben diesen Nachteil nie – ein großer Vorteil.
 
 ### Aufstellung
 Im Raster heißen die Felder nach ihrer Lage: links LV/LM/LA, rechts RV/RM/RA. Setzt du einen Spieler frei, gilt die Position des nächstgelegenen Rasterpunkts.
@@ -3365,12 +3365,12 @@ Dein **Gehalt** richtet sich nach Größe des Vereins und deinem Ruf (Fußballge
     title: 'Führungsspieler mit Teambonus',
     keywords: ['teambonus', 'führungsspieler', 'anführer', 'leader', 'bronze', 'silber', 'gold', 'führungsstärke', 'erfahrung', 'mitreißen'],
     body: `## Was ist das?
-Ganz wenige Spieler mit **überragender Führungsstärke und viel Erfahrung** reißen die ganze Mannschaft mit. Sie tragen einen **Teambonus** in drei Stufen:
+Ganz wenige Spieler mit **überragender Führungsstärke und viel Erfahrung** reißen ihren Mannschaftsteil mit. Sie tragen einen **Teambonus** in drei Stufen:
 - **Bronze:** +0,5 %
 - **Silber:** +1 %
 - **Gold:** +2 %
 
-Der Bonus wirkt auf Angriff, Spielkontrolle und Abwehr deiner Mannschaft, **solange der Spieler auf dem Platz steht** (wird er ausgewechselt oder fliegt vom Platz, ist er weg). Mehrere Führungsspieler addieren sich, zusammen höchstens **+3 %**.
+Der Bonus wirkt **nur auf den Mannschaftsteil, in dem er spielt**: Torwart und Abwehrspieler stärken die Abwehr, Mittelfeldspieler die Spielkontrolle, Stürmer den Angriff – **solange er auf dem Platz steht** (wird er ausgewechselt oder fliegt vom Platz, ist er weg). Mehrere Führungsspieler im selben Mannschaftsteil addieren sich, je Teil höchstens **+3 %**.
 
 ## Woran erkennt man ihn?
 Hinter dem **Namen** jedes Führungsspielers steht ein kleines **Wappenschild mit Winkeln** – überall, wo der Name eines Spielers mit vollem Datensatz erscheint (eigene und fremde Spieler): Kaderlisten, Aufstellung (Feld, Bank, Kaderliste), Textmodus und Wechsel-Bildschirm, Spieler-Infokarte, Transfermarkt, Spielerpool und Beobachtung, Kabine, Vereins- und Länderprofil, Gegner-Seite und Vorschau „Nächstes Spiel“.

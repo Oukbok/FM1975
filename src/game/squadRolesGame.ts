@@ -277,12 +277,12 @@ function weeklyRoles(g: Game, club: Club, squad: Player[], today: string): void 
     const pe = personaOf(p);
     if (r.sat < 25 && t.share.avail >= 12 && r.out !== g.season && pe.ehrgeiz >= 55 && pe.loyalitaet < 60 && p.age >= 20 && p.age <= 33) {
       r.out = g.season;
-      moraleJolt(g, p, -5, `Unzufrieden mit der Rolle (${roleLabel(r.r)})`, today);
+      moraleJolt(g, p, -5, `Unzufrieden mit dem Kaderstatus (${roleLabel(r.r)})`, today);
       pushMessage(g.messages, makeMessage({
         date: today, category: 'contract', from: p.fullName, relatedId: p.id,
-        subject: `${p.lastName} ist mit seiner Rolle unzufrieden`,
+        subject: `${p.lastName} ist mit seinem Kaderstatus unzufrieden`,
         shortText: `Er spielt ${pct(t.share.minShare)} der möglichen Minuten – als ${roleLabel(r.r)} erwartet er ${pct(roleNeed(r.r, roleYear(g)))}.`,
-        bodyText: `${p.fullName}: „Als ${roleLabel(r.r)} habe ich mehr erwartet. Ich spiele ${pct(t.share.minShare)} der Minuten, die ich hätte spielen können. So kann es nicht weitergehen.“\n\nEr denkt über einen Wechsel nach: Seine Vertragszufriedenheit sinkt, Angebote anderer Vereine wird er sich anhören, und über eine Verlängerung redet er ungern. Ein Gespräch über seine Rolle (Kader › Kader, Spielergespräch) oder mehr Einsätze helfen.`,
+        bodyText: `${p.fullName}: „Als ${roleLabel(r.r)} habe ich mehr erwartet. Ich spiele ${pct(t.share.minShare)} der Minuten, die ich hätte spielen können. So kann es nicht weitergehen.“\n\nEr denkt über einen Wechsel nach: Seine Vertragszufriedenheit sinkt, Angebote anderer Vereine wird er sich anhören, und über eine Verlängerung redet er ungern. Ein Gespräch über seinen Kaderstatus (Kader › Kader, Spielergespräch) oder mehr Einsätze helfen.`,
       }));
     }
   }
@@ -299,7 +299,7 @@ function midSeasonReminders(g: Game, squad: Player[], today: string): void {
     p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) - 4, 0, 100);
     pushMessage(g.messages, makeMessage({
       date: today, category: 'contract', from: p.fullName, relatedId: p.id,
-      subject: `${p.lastName} erinnert an die zugesagte Rolle`,
+      subject: `${p.lastName} erinnert an den zugesagten Kaderstatus`,
       shortText: `Zugesagt: ${roleLabel(r.r)} (${pct(need)} der Minuten). Bisher: ${pct(s.minShare)}.`,
       bodyText: `„Du hast mir zugesagt, dass ich ${roleLabel(r.r)} bin. Bisher habe ich ${pct(s.minShare)} der möglichen Minuten gespielt.“ Bis zum Saisonende braucht er mindestens ${pct(need * 0.85)} – sonst gilt die Zusage als gebrochen.`,
     }));
@@ -336,7 +336,7 @@ function settleRoles(g: Game, club: Club, squad: Player[], today: string): void 
       date: today, category: 'contract', from: p.fullName, relatedId: p.id,
       subject: `Zusage nicht gehalten: ${p.lastName} als ${roleLabel(r.r)}`,
       shortText: `${pct(s.minShare)} der möglichen Minuten statt mindestens ${pct(roleNeed(r.r, roleYear(g)) * 0.85)}.`,
-      bodyText: `${p.fullName}: „Ich sollte ${roleLabel(r.r)} sein. Gespielt habe ich ${pct(s.minShare)} der Minuten, die möglich waren.“\n\nSeine Zufriedenheit und Moral sinken${out ? ', er will den Verein verlassen' : ''}. Deine Glaubwürdigkeit sinkt auf ${g.promiseTrust}. Die Rolle bleibt für die neue Saison vereinbart – oder du sprichst mit ihm darüber.`,
+      bodyText: `${p.fullName}: „Ich sollte ${roleLabel(r.r)} sein. Gespielt habe ich ${pct(s.minShare)} der Minuten, die möglich waren.“\n\nSeine Zufriedenheit und Moral sinken${out ? ', er will den Verein verlassen' : ''}. Deine Glaubwürdigkeit sinkt auf ${g.promiseTrust}. Der Kaderstatus bleibt für die neue Saison vereinbart – oder du sprichst mit ihm darüber.`,
     }));
   }
   if (broken >= 2) for (const p of squad) if (p.role && isRolePromise(p.role.src)) p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) - 2, 0, 100);
@@ -351,7 +351,7 @@ export function roleMoraleOf(p: Player): { sat: number; label: string } | null {
   if (!r || r.season === undefined) return null;
   const s = roleShare(r.c);
   if (s.avail < 4) return null;
-  return { sat: r.sat, label: `Rolle als ${roleLabel(r.r)}` };
+  return { sat: r.sat, label: `Kaderstatus ${roleLabel(r.r)}` };
 }
 
 /**

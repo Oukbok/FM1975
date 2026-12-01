@@ -6,6 +6,8 @@
 // gut drei von vier Fällen – deutlich, aber mit Zufall.
 // =============================================================================
 import type { MPlayer } from './types';
+import type { Player, Position } from '../../types';
+import { sideOf } from '../positions';
 import { cachedSuitability } from './team';
 import { fatigueFactor } from './fatigue';
 
@@ -65,6 +67,27 @@ export function nerveF(m: MPlayer, pressure: number): number {
 }
 
 const A = (m: MPlayer) => m.p.attributes;
+
+/**
+ * Starker/schwacher Fuß (Wunsch Pascal 12/2026: nur hier, nicht in der Positionsstärke).
+ * Erwarteter Faktor für Pässe, Flanken und Schüsse: Anteil der Aktionen mit dem schwachen Fuß
+ * × Abzug {@link WEAK_FOOT}. Außen auf der Seite des starken Fußes flankt er fast immer mit dem
+ * starken Fuß, auf der Gegenseite oft mit dem schwachen; beim Schuss zieht der inverse Flügel nach
+ * innen auf den starken Fuß. Beidfüßige verlieren nie etwas. Kein Zufall (Abläufe bleiben gleich).
+ */
+export const WEAK_FOOT = 0.12;
+export function footF(p: Pick<Player, 'preferredFoot'>, pos: Position, kind: 'pass' | 'cross' | 'shot'): number {
+  const f = p.preferredFoot;
+  if (!f || f === 'both') return 1;
+  const side = sideOf(pos);
+  const strong = f === 'right' ? 'R' : 'L';
+  let weak: number;
+  if (kind === 'pass') weak = 0.22;
+  else if (kind === 'cross') weak = side === 'C' ? 0.3 : side === strong ? 0.1 : 0.6;
+  else weak = side === 'C' ? 0.3 : side === strong ? 0.35 : 0.2;
+  return 1 - weak * WEAK_FOOT;
+}
+const footM = (m: MPlayer, kind: 'pass' | 'cross' | 'shot') => footF(m.p, m.pos, kind);
 const heightBonus = (m: MPlayer) => 50 + ((m.p.height || 182) - 182) * 2.2;
 
 // --- Ballführung & Zweikampf --------------------------------------------------
@@ -89,15 +112,15 @@ const raw_aerialSkill = (m: MPlayer) => {
 // --- Pass ---------------------------------------------------------------------
 const raw_passSkill = (m: MPlayer) => {
   const a = A(m);
-  return (a.passing * 0.45 + a.technique * 0.15 + a.vision * 0.2 + a.decisions * 0.2) * phys(m);
+  return (a.passing * 0.45 + a.technique * 0.15 + a.vision * 0.2 + a.decisions * 0.2) * phys(m) * footM(m, 'pass');
 };
 const raw_longPassSkill = (m: MPlayer) => {
   const a = A(m);
-  return (a.longPassing * 0.55 + a.vision * 0.2 + a.technique * 0.15 + a.decisions * 0.1) * phys(m);
+  return (a.longPassing * 0.55 + a.vision * 0.2 + a.technique * 0.15 + a.decisions * 0.1) * phys(m) * footM(m, 'pass');
 };
 const raw_crossSkill = (m: MPlayer) => {
   const a = A(m);
-  return (a.crossing * 0.65 + a.technique * 0.15 + a.vision * 0.1 + a.decisions * 0.1) * phys(m);
+  return (a.crossing * 0.65 + a.technique * 0.15 + a.vision * 0.1 + a.decisions * 0.1) * phys(m) * footM(m, 'cross');
 };
 /** Antizipation des Abfangenden (kein eigenes Attribut: Abfangen, Stellungsspiel, Konzentration, Entscheidungen). */
 const raw_interceptSkill = (m: MPlayer) => {
@@ -129,7 +152,9 @@ export function finishSkill(m: MPlayer, kind: ShotKind, pressure = 0): number {
     case 'freekick': v = (a.freeKicks ?? 50) * 0.7 + a.shotPower * 0.15 + a.technique * 0.15; break;
     default: v = a.shooting * 0.45 + a.shotPower * 0.12 + a.composure * 0.23 + a.technique * 0.12 + a.firstTouch * 0.08;
   }
-  return v * (m.cond * (m.day ?? 1) * fatigueFactor(m.energy, 'finish')) * nerveF(m, pressure);
+  // Kopfball und Elfmeter (der Schütze wählt seinen Fuß) ohne Fuß-Abzug.
+  const foot = kind === 'header' || kind === 'penalty' ? 1 : footM(m, 'shot');
+  return v * foot * (m.cond * (m.day ?? 1) * fatigueFactor(m.energy, 'finish')) * nerveF(m, pressure);
 }
 /** Wer sich im Strafraum freiläuft und den Ball verarbeitet (flache Hereingabe, Abpraller). */
 const raw_boxSkill = (m: MPlayer) => {

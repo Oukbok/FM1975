@@ -7,7 +7,7 @@ import SuspensionCard from '../../../components/status/SuspensionCard';
 import { useEffect, useRef, useState } from 'react';
 import PlayerAvatar from '../../../components/PlayerAvatar';
 import { FitnessIcon, FormIcon, FreshnessIcon, MoraleIcon, fitness100, form100, freshness100, statusLevel, statusWord } from '../../../components/status';
-import { PLAYER_TYPE, footLabel } from '../../../components/player/shared';
+import { playerTypeLabel, footLabel } from '../../../components/player/shared';
 import { personaOf, personaTitle } from '../../../engine/persona';
 import { ScoutStarBar } from '../../shared';
 import { Club, Player } from '../../../types';
@@ -64,7 +64,7 @@ export function TalkLeft({ p, club, phase, anim }: { p: Player; club?: Club; pha
           <Row k="Position" v={<PosBadge p={p} />} />
           <Row k="Stärke" v={<b style={{ color: vColor(p.overall) }}>{p.overall}</b>} />
           <Row k="Fuß" v={footLabel(p)} />
-          <Row k="Spielertyp" v={PLAYER_TYPE[p.naturalPosition] ?? '–'} />
+          <Row k="Spielertyp" v={playerTypeLabel(p)} />
           <Row k="Alter" v={p.age} />
           <Row k={<>Charakter<InfoTip k="charakter" /></>} v={personaTitle(personaOf(p))} />
         </div>

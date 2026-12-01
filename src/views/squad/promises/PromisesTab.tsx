@@ -36,7 +36,7 @@ export function PromisesTab({ g, onChange }: { g: Game; onChange: () => void }) 
       {roleLines.length || other.length ? <>
         {roleLines.map(({ p, st }) => <PromiseLine key={`r${p.id}`} label={p.fullName} st={st!} />)}
         {other.map(({ p, x }) => <PromiseLine key={`p${p.id}${x.type}`} label={p.fullName} st={{ s: 'open', text: `${PROMISES[x.type].label}: ${PROMISES[x.type].check}` }} />)}
-      </> : <div className="dnote">Keine offenen Zusagen. Rollen vereinbarst du am Verhandlungstisch oder im Spielergespräch; vom Trainer zugeteilte Rollen sind keine Zusage.</div>}
+      </> : <div className="dnote">Keine offenen Zusagen. Den Kaderstatus vereinbarst du am Verhandlungstisch oder im Spielergespräch; ein vom Trainer zugeteilter Status ist keine Zusage.</div>}
       {past.map((s) => (
         <div key={s.season}>
           <div className="dsec">Saison {s.season}: {s.picks.filter((p) => p.r === 'kept').length} gehalten, {s.picks.filter((p) => p.r === 'broken').length} gebrochen</div>

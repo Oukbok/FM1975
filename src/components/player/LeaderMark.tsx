@@ -16,7 +16,7 @@ const pct = (v: number) => `${String(Math.round(v * 1000) / 10).replace('.', ','
 
 /** Erklärsatz zum Zeichen (Tooltip, Wiki-Abgleich). */
 export function leaderText(t: TeamBoost): string {
-  return `Führungsspieler ${BOOST_DE[t]}: reißt die Mannschaft mit (+${pct(BOOST_PCT[t])} auf dem Platz, Teambonus zusammen höchstens +${pct(TEAM_BOOST_CAP)})`;
+  return `Führungsspieler ${BOOST_DE[t]}: reißt seinen Mannschaftsteil mit (+${pct(BOOST_PCT[t])} für Abwehr, Mittelfeld oder Angriff, je nachdem wo er spielt; je Teil höchstens +${pct(TEAM_BOOST_CAP)})`;
 }
 
 const CHEVRONS: Record<TeamBoost, number[]> = { bronze: [6.6], silver: [5.2, 8.2], gold: [3.9, 6.6, 9.3] };

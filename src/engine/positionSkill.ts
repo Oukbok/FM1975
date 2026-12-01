@@ -62,26 +62,23 @@ const ROLE_REL: Record<PosRole, Partial<Record<PosRole, number>>> = {
 };
 
 /**
- * Seitenfaktor für den Wechsel von `nat` nach `pos` (Positionen 2.0):
- * gleiche Seite oder zentral 1; zentral → außen auf der Seite des schwachen Fußes 0,82;
- * Seitenwechsel 0,6 – beidfüßig oder mit dem starken Fuß auf der neuen Seite 0,85.
+ * Seitenfaktor für den Wechsel von `nat` nach `pos`: gleiche Seite oder zentral 1, Seitenwechsel 0,85
+ * (andere Laufwege). Der starke Fuß zählt hier nicht mehr (Wunsch Pascal 12/2026) – er wirkt nur
+ * noch in der Match-Engine bei Pässen, Flanken und Schüssen (`match/skills.ts` `footF`).
  */
-export function sideFactor(foot: Player['preferredFoot'] | undefined, nat: Position, pos: Position): number {
+export function sideFactor(nat: Position, pos: Position): number {
   const sp = sideOf(pos);
   if (sp === 'C') return 1;
-  const fs = foot === 'right' ? 'R' : foot === 'left' ? 'L' : null;
   const sn = sideOf(nat);
-  if (sn === 'C') return !fs || fs === sp ? 1 : 0.82;
-  if (sn === sp) return 1;
-  return !fs || fs === sp ? 0.85 : 0.6;
+  return sn === 'C' || sn === sp ? 1 : 0.85;
 }
 
-/** Verwandtschaft zweier Positionen für einen Spieler (0–1), inkl. Seite und starkem Fuß. */
-export function positionRelation(p: Pick<Player, 'preferredFoot'>, nat: Position, pos: Position): number {
+/** Verwandtschaft zweier Positionen (0–1), inkl. Seitenwechsel. `p` bleibt für spätere Spielereigenschaften. */
+export function positionRelation(_p: Pick<Player, 'preferredFoot'>, nat: Position, pos: Position): number {
   if (nat === pos) return 1;
   const rn = roleOf(nat), rp = roleOf(pos);
   const base = rn === rp ? 1 : (ROLE_REL[rn][rp] ?? 0.1);
-  return base * sideFactor(p.preferredFoot, nat, pos);
+  return base * sideFactor(nat, pos);
 }
 
 /**

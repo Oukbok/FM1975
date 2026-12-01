@@ -35,7 +35,7 @@ export type Tab = 'extra' | 'general' | 'character' | 'details' | 'stats' | 'car
   | 'overview' | 'attributes' | 'matches' | 'season' | 'development' | 'medical';
 const TABS: [Tab, string][] = [
   ['general', 'Allgemein'], ['character', 'Charakter'], ['details', 'Details'], ['stats', 'Statistiken'], ['career', 'Stationen'],
-  ['contract', 'Vertrag'], ['role', 'Rolle'], ['wishes', 'Wünsche'], ['report', 'Bericht'],
+  ['contract', 'Vertrag'], ['role', 'Kaderstatus'], ['wishes', 'Wünsche'], ['report', 'Bericht'],
 ];
 const OLD_TAB: Partial<Record<Tab, Tab>> = {
   overview: 'general', attributes: 'general', matches: 'stats', season: 'stats', development: 'stats', medical: 'details',

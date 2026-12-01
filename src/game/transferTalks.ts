@@ -517,7 +517,7 @@ function completeTalk(g: Game, t: TransferTalk): string {
   else if (terms.role) setRole(g, p, terms.role, 'neg', today);
   repairSquadLists(g);
   t.phase = 'done';
-  const youthNote = terms.youth ? ` Er bekommt einen Jugendvertrag und spielt in deiner ${p.age >= 18 ? 'A' : 'B'}-Jugend.` : terms.role ? ` Rolle: ${roleLabel(terms.role)}.` : '';
+  const youthNote = terms.youth ? ` Er bekommt einen Jugendvertrag und spielt in deiner ${p.age >= 18 ? 'A' : 'B'}-Jugend.` : terms.role ? ` Kaderstatus: ${roleLabel(terms.role)}.` : '';
   const text0 = pkg?.loan ? `${p.fullName} kommt für eine Saison auf Leihbasis von ${seller.name} (Leihgebühr ${fmtPrice(fee)}, Kaufoption ${fmtPrice(pkg.optionFee ?? 0)}).`
     : `${p.fullName} wechselt ${fee ? `für ${fmtPrice(fee)} ` : 'ablösefrei '}von ${seller.name} zu dir${swap ? ` – ${swap.fullName} geht im Tausch` : ''}.`;
   const text = text0 + youthNote;

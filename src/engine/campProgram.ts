@@ -9,7 +9,7 @@
 // =============================================================================
 import type { AttributeKey, Player } from '../types';
 import { refreshOverall } from './development';
-import { familiarity, footFactor, rawSuitability } from './positions';
+import { familiarity, rawSuitability } from './positions';
 import type { CampFocus, FocusDef } from './trainingCamp';
 import { ageFactor } from './weeklyTraining';
 
@@ -159,7 +159,7 @@ export function drillChance(p: Player, days: number, luck = 1): number {
 }
 
 /** Stärke auf der eigenen Position ungerundet (wie positionSuitability ohne Rundung). */
-const rawStrength = (p: Player) => rawSuitability(p, p.naturalPosition) * familiarity(p, p.naturalPosition) * footFactor(p, p.naturalPosition);
+const rawStrength = (p: Player) => rawSuitability(p, p.naturalPosition) * familiarity(p, p.naturalPosition);
 
 /**
  * Wendet die Taktik-Inhalte auf einen Spieler an: Akkumulator-Schub auf die Attribute

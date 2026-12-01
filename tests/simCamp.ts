@@ -14,7 +14,7 @@ import { bookCamp, campWindow, ownBooking, quoteCamp } from '../src/game/trainin
 import { campState } from '../src/game/winterShared';
 import { CalendarEngine } from '../src/engine/calendar';
 import { leagueClubs } from '../src/game/season';
-import { familiarity, footFactor, rawSuitability } from '../src/engine/positions';
+import { familiarity, rawSuitability } from '../src/engine/positions';
 
 export type CampMode = 'drills' | 'plain';
 export const campModeFromEnv = (v?: string): CampMode | null => (v === 'drills' || v === 'plain' ? v : v ? 'drills' : null);
@@ -32,7 +32,7 @@ const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.le
 interface Snap { ovr: number; attrs: number; dev: number; age: number; room: number }
 const attrSum = (p: Player) => Object.entries(p.attributes).reduce((s, [k, v]) => (k === 'fitness' ? s : s + (v ?? 0)), 0);
 /** Stärke ungerundet (wie positionSuitability, ohne Rundung), damit einzelne +1 messbar sind. */
-const rawOvr = (p: Player) => rawSuitability(p, p.naturalPosition) * familiarity(p, p.naturalPosition) * footFactor(p, p.naturalPosition);
+const rawOvr = (p: Player) => rawSuitability(p, p.naturalPosition) * familiarity(p, p.naturalPosition);
 const snapOf = (p: Player): Snap => ({ ovr: rawOvr(p), attrs: attrSum(p), dev: p.development.devPoints ?? 0, age: p.age, room: p.development.potentialAbility - p.development.currentAbility });
 
 /** Laufende Zähler (je Saison zurückgesetzt) und Gesamtsummen. */
