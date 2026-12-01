@@ -44,6 +44,8 @@ export interface RatingLogEntry {
   tag?: string;
   /** Erfahrung zum Zeitpunkt der Bewertung (Fortschritt seit der letzten im Protokoll). */
   exp?: number;
+  /** Wobei er besser geworden ist (Werte mit Grund, engine/attrGrowth.ts). */
+  gains?: import('./attrGrowth').AttrGain[];
 }
 
 export function newDevLog(start: number, partial: boolean): DevLog {

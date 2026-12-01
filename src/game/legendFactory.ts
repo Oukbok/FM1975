@@ -7,6 +7,7 @@
 // über die normalen Systeme (engine/development.ts, engine/youth.ts).
 // Ablauf/Zeitpunkt/Verein: game/legendsGame.ts.
 // =============================================================================
+import { attrKeyOf } from '../data/attrNames';
 import type { AttributeKey, Player, Position } from '../types';
 import { natAt } from '../data/nationEras';
 import { clampStars, potentialToStars } from '../types';
@@ -148,6 +149,9 @@ function applyIdentity(p: Player, def: LegendDef, date: string): void {
   if (def.height) { p.height = def.height; p.weight = Math.round(def.height - 105 + (def.pos === 'TW' ? 4 : 0)); }
   p.preferredFoot = def.foot;
   p.naturalPosition = def.pos;
+  // Paradewerte aus dem Datensatz (engine/attrCaps.ts); leer = automatisch beim ersten Gebrauch.
+  const parade = (def.parade ?? []).map(attrKeyOf).filter((k): k is AttributeKey => !!k).slice(0, 2);
+  if (parade.length) p.paradeAttrs = [...new Set(parade)];
   p.secondaryPositions = (def.pos2 ?? []).filter((x) => x !== def.pos) as Position[];
   delete p.positionSkill;
   ensurePositionSkill(p, date);

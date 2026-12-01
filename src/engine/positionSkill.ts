@@ -16,6 +16,7 @@
 // =============================================================================
 import type { Player, Position, PositionSkill } from '../types';
 import { ALL_POSITIONS } from '../types';
+import { notePosMinutes } from './attrGrowth';
 import { bumpSkillRev, rawSuitability, roleOf, sideOf, type PosRole } from './positions';
 
 export type SkillTier = 'natural' | 'good' | 'ok' | 'none';
@@ -185,6 +186,7 @@ export function similarityRate(p: Player, pos: Position): number {
 /** Einsatzminuten auf einer Position verbuchen (Match-Engine). */
 export function addPositionMinutes(p: Player, pos: Position, minutes: number, today: string): void {
   if (minutes <= 0) return;
+  notePosMinutes(p, pos, minutes);
   const ps = ensurePositionSkill(p, today);
   (ps.used ??= {})[pos] = dayNum(today);
   const v = ps.v[pos] ?? 0;

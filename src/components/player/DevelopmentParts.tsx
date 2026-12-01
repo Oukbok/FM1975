@@ -1,4 +1,5 @@
 // Bausteine „Entwicklung“ im Reiter Statistiken: Potenzial, Attribut-Veränderungen, Bewertungen mit Gründen
+import { gainGroups } from './gainText';
 import { Player, starsToPotential } from '../../types';
 import { isEstimated, ovSpan, spanText } from '../../game/knowledge';
 import { potentialSpan } from '../../game/knowledge';
@@ -57,6 +58,9 @@ export function RatingHistory({ p }: { p: Player }) {
           <ul className="pp-rating-why">
             {e.reasons.map((x, i) => (
               <li key={x.k + i} className={x.v > 0 ? 'plus' : x.v < 0 ? 'minus' : 'note'}><span>{x.v > 0 ? '+' : x.v < 0 ? '−' : '·'}</span> {x.text}</li>
+            ))}
+            {gainGroups(e.gains).map((g) => (
+              <li key={'g' + g.why} className="note"><span>·</span> {g.why}: {g.items}</li>
             ))}
           </ul>
         </div>

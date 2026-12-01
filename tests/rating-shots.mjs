@@ -88,6 +88,7 @@ await page.click('.rt-root button:has-text("Pause")'); await page.waitForTimeout
 await page.click('.rt-root button:has-text("Fortsetzen")');
 await page.click('.rt-root button:has-text("Bis zum Ende springen")'); await page.waitForTimeout(900); await shot('07_bilanz');
 await page.locator('.rb2-table tr.rt-lrow').nth(2).click(); await page.waitForTimeout(700); await shot('08_rueckblick');
+await page.locator('.rb2-table tr.rt-lrow.done.up').first().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(700); await shot('08b_rueckblick_auf');
 await page.keyboard.press('Escape'); await page.waitForTimeout(600);
 // Spielerprofil › Entwicklung
 for (let k = 0; k < 4 && await page.locator('.modal-overlay').count(); k++) { await page.locator('.modal-overlay .modal-close, .modal-overlay button:has-text("Schließen")').first().click().catch(() => {}); await page.waitForTimeout(300); }

@@ -1,4 +1,5 @@
 // Gemeinsame Bausteine des Spielerprofils (Beschriftungen, Kategorien, Mini-Komponenten).
+import { PROFILE_ATTR_DE } from '../../data/attrNames';
 import { Player, PlayerAttributes, Position, PlayerMorale, PlayerAvailability, InjuryType, InjurySeverity } from '../../types';
 import { vColor, vBar, condColor, condBar } from '../../ui/format';
 import { POSITION_WEIGHTS, weightsFor, positionSuitability } from '../../engine/positions';
@@ -7,19 +8,7 @@ import { roleOf } from '../../engine/positions';
 
 export type AttrKey = keyof PlayerAttributes;
 
-export const ATTR_DE: Record<AttrKey, string> = {
-  fitness: 'Fitness', stamina: 'Ausdauer', speed: 'Schnelligkeit', acceleration: 'Antritt',
-  strength: 'Robustheit', jumping: 'Sprungkraft', agility: 'Beweglichkeit', balance: 'Balance',
-  technique: 'Technik', firstTouch: 'Ballannahme', shooting: 'Torriecher', shotPower: 'Schusskraft',
-  longShots: 'Fernschüsse', passing: 'Passspiel', longPassing: 'Lange Pässe', crossing: 'Flanken',
-  dribbling: 'Dribbling', ballControl: 'Ballkontrolle', heading: 'Kopfball', tackling: 'Tackling',
-  marking: 'Manndeckung', positioning: 'Stellungsspiel', interceptions: 'Abfangen', experience: 'Erfahrung',
-  vision: 'Kreativität', composure: 'Ruhe', concentration: 'Konzentration', decisions: 'Entscheidungen',
-  leadership: 'Führungsqualitäten', workRate: 'Lauffreudigkeit', aggression: 'Aggressivität', teamwork: 'Teamwork',
-  flair: 'Genius', reflexes: 'Reflexe', handling: 'Fangsicherheit', kicking: 'Abschlag',
-  aerialReach: 'Strafraumbeherrschung', oneOnOnes: 'Eins-gegen-Eins', communication: 'Kommunikation',
-  penalties: 'Elfmeter', freeKicks: 'Freistöße', corners: 'Ecken',
-};
+export const ATTR_DE: Record<AttrKey, string> = PROFILE_ATTR_DE;
 
 /** Kategorien nach Spielsituation; Fitness steht als Zustandswert im Kopf. */
 export const GROUPS: { title: string; short: string; keys: AttrKey[] }[] = [

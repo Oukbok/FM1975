@@ -58,6 +58,11 @@
 .rb2-reasons { margin-top: 8px !important; padding-top: 8px !important; gap: 3px !important; }
 .rb2-reasons li { font-size: 17px !important; grid-template-columns: 78px minmax(0, 1fr) !important; gap: 8px !important; }
 .rb2-reasons li.note { font-size: 15px !important; }
+/* Wobei besser geworden (Aufwertung nach Gründen, engine/attrGrowth.ts) */
+.rb2-gains { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-soft); display: grid; gap: 3px; animation: ms-in 0.35s ease-out 0.3s both; }
+.rb2-gain { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 15px; line-height: 1.3; color: var(--text); }
+.rb2-gain > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rb2-gain-why { font-size: 12.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-3); }
 
 /* Abschluss */
 .rb2-summary { align-items: flex-start !important; gap: 12px !important; width: 100% !important; }

@@ -86,6 +86,7 @@ function LegendForm({ ds, l, onChange }: { ds: Dataset; l: LegendDef; onChange: 
         { key: 'foot', label: 'Starker Fuß', type: 'select', options: [{ value: 'right', label: 'rechts' }, { value: 'left', label: 'links' }, { value: 'both', label: 'beidfüßig' }] },
         { key: 'type', label: 'Spielertyp', type: 'select', options: LEGEND_TYPES.map((t) => ({ value: t.id, label: t.label })) },
         num('height', 'Größe (cm)'),
+        { key: 'parade', label: 'Paradewerte', type: 'list', hint: 'bis zu zwei Fähigkeiten, die 99 erreichen dürfen, Komma-getrennt wie im Profil (z. B. Kopfball, Dribbling); leer = automatisch aus seinen besten Kernwerten. Im Spiel nicht markiert.' },
         { key: 'face', label: 'Ethnie (verdeckt)', type: 'select', options: FACE_OPTIONS, optional: true, emptyLabel: 'automatisch', hint: 'bestimmt nur das Gesicht, nie sichtbar; leer = typisch fürs Land' },
       ]} />
       <div className="ed-sec">Erscheinen</div>

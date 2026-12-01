@@ -5,6 +5,7 @@
 //   unten       Überblick – Tabelle aller Spieler mit Grund 1 / Grund 2
 // Rahmen + Steuerung in RatingShow.tsx, Stil in 28-ratings.css (.rb2-*).
 // =============================================================================
+import { gainGroups } from '../../components/player/gainText';
 import { BOOST_DE } from '../../engine/teamBoost';
 import { useEffect, useRef, useState } from 'react';
 import PlayerAvatar from '../../components/PlayerAvatar';
@@ -125,13 +126,20 @@ export function StageCard({ row, club, phase, reduced, countMs }: {
         {phase === 'call' && <div className="rt-wait"><span /><span /><span /></div>}
         {holding && (d !== 0 || !!row.r.boost) && (
           <ul className="rt-reasons rb2-reasons">
-            {row.reasons.slice(0, 5).map((x, i) => (
+            {row.reasons.slice(0, row.r.gains?.length ? 3 : 5).map((x, i) => (
               <li key={x.k + i} className={x.v > 0 ? 'plus' : x.v < 0 ? 'minus' : 'note'} style={{ animationDelay: `${0.1 + i * 0.1}s` }}>
                 <span className="rt-sign"><Steps x={x} n={steps.get(x)} size={14} /></span>
                 <span>{x.text}</span>
               </li>
             ))}
           </ul>
+        )}
+        {holding && d > 0 && !!row.r.gains?.length && (
+          <div className="rb2-gains">
+            {gainGroups(row.r.gains).slice(0, 3).map((g) => (
+              <div key={g.why} className="rb2-gain"><span className="rb2-gain-why">{g.why}</span><span>{g.items}</span></div>
+            ))}
+          </div>
         )}
       </div>
     </div>

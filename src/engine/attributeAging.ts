@@ -81,7 +81,8 @@ export function naturalDrift(p: Player, weighted: Set<string>, scale: number, dr
     const v = a[k] ?? 50;
     const up = growthMul(k, age) * (age <= 30 ? 1 : 0.4) * (0.75 + drive * 0.5) * (v >= 85 ? 0.4 : 1);
     const down = age >= 28 ? declineMul(k, age) * Math.max(0, age - 27) * 0.18 * (1.15 - drive * 0.3) : 0;
-    if (rnd() < 0.09 * up * scale && v < 99) a[k] = v + 1;
+    // Für die Position unwichtige Werte wachsen nebenbei höchstens bis 90 (99er nur als Paradewert, engine/attrCaps.ts).
+    if (rnd() < 0.09 * up * scale && v < 90) a[k] = v + 1;
     else if (down > 0 && rnd() < 0.09 * down * scale && v > 5) a[k] = v - 1;
   }
 }
@@ -100,7 +101,7 @@ export function bornWorkRate(current: number, quality: number, noise: number): n
  * Stärke. Je Bewertungsrunde einige Tauschschritte zwischen gewichteten Werten; ein
  * Schritt gilt nur, wenn die Positionsstärke gleich bleibt (`strengthOf`).
  */
-export function matureShift(p: Player, keys: AttributeKey[], w: Partial<Record<AttributeKey, number>>, scale: number, strengthOf: () => number, rnd: () => number = Math.random): void {
+export function matureShift(p: Player, keys: AttributeKey[], w: Partial<Record<AttributeKey, number>>, scale: number, strengthOf: () => number, rnd: () => number = Math.random, capOf: (k: AttributeKey) => number = () => 97): void {
   const age = p.age;
   if (age < 25) return;
   const steps = Math.round((age <= 27 ? 1 : age <= 30 ? 2 : 3) * scale * (0.5 + rnd()));
@@ -113,7 +114,7 @@ export function matureShift(p: Player, keys: AttributeKey[], w: Partial<Record<A
   };
   for (let i = 0; i < steps; i++) {
     const body = keys.filter((k) => { const g = groupOf(k); return (g === 'tempo' || g === 'kraft') && (a[k] ?? 0) > 5; }).map((k) => ({ k, s: (w[k] ?? 1) * declineMul(k, age) }));
-    const mind = keys.filter((k) => groupOf(k) === 'kopf' && (a[k] ?? 0) < 97).map((k) => ({ k, s: (w[k] ?? 1) * growthMul(k, age) }));
+    const mind = keys.filter((k) => groupOf(k) === 'kopf' && (a[k] ?? 0) < Math.min(97, capOf(k))).map((k) => ({ k, s: (w[k] ?? 1) * growthMul(k, age) }));
     if (!body.length || !mind.length) return;
     const down = pick(body), up = pick(mind);
     if (!down || !up) return;

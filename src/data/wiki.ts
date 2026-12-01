@@ -1253,6 +1253,22 @@ Für deinen Kader schreibt das Spiel jede Woche mit, **welche Ursache wie viele 
 - **Einmaliges:** Trainingslager, Hallenturniere, Extraschichten, ein geplatztes Juwel, Durchbruch, Spätzünder, Leistungsknick.
 - **Hinweise:** knappe Entscheidung, Grenze des Potenzials oder Decke des Trainerteams, Höchstwert der Runde, weitere Fortschritte oder fortgesetzter Abbau.
 
+### Wobei er besser geworden ist
+Bei einer Aufwertung zeigt die Bühne zusätzlich, **welche Werte** gestiegen sind und **warum**. Jeder Punkt geht an einen Wert, der für seine Stammposition zählt; welcher es wird, entscheiden nachvollziehbare Gründe:
+- **Trainingsschwerpunkt:** Werte, die das Wochentraining zuletzt gefördert hat (ältere Schwerpunkte verblassen von Runde zu Runde).
+- **Einsätze als …:** Werte, die auf den Positionen wichtig sind, auf denen er seit der letzten Runde gespielt hat. Ein Innenverteidiger, der oft als Sechser aufläuft, verbessert eher sein Passspiel.
+- **Alter:** Junge Spieler legen vor allem bei Tempo und Kraft zu, ältere bei Spielintelligenz (siehe oben).
+- **allgemeine Entwicklung:** ein kleiner Rest, gleichmäßig über die Werte der Position.
+
+### Paradewerte und Grenzen
+Damit eine 99 etwas Besonderes bleibt, gelten bei Aufwertungen drei Grenzen:
+- **Paradewerte:** Jeder Spieler hat null bis zwei Werte, in denen er herausragen kann – meist seine besten Kernwerte (z. B. Kopfball beim Abwehrturm). Nur sie können 99 erreichen und wachsen bevorzugt. Das Profil markiert sie nicht; man erkennt sie mit der Zeit an den Werten.
+- **Übrige Werte** wachsen höchstens bis etwa vier Punkte über sein Potenzial, nie über 95. Werte ohne Bedeutung für seine Position steigen nebenbei höchstens bis 90.
+- **Professionalität:** Ohne sie kein Weltstar. Höchster Einzelwert je Stufe: sehr niedrig 88 · niedrig 91 · mittel 94 · hoch 97 · sehr hoch 99. Über einer Stärke von 80 / 84 / 88 / 91 (sehr hoch: keine Grenze) kommt nur noch ein Fünftel der Entwicklung an. Ausnahme Straßenfußballer: Ein Paradewert in Dribbling oder Genius darf auch mit geringerer Professionalität bis 97 steigen.
+- **Hohe Werte kosten mehr:** Ein Punkt über 90 wird viel seltener vergeben als einer bei 70 – die Entwicklung verteilt sich breiter.
+
+Bestehende Werte sinken durch diese Grenzen nie; sie bremsen nur weiteres Wachstum.
+
 Die Begründungen der letzten Runden stehen auch im **Spielerprofil › Statistiken** („Bewertungen und Gründe“). Für Spieler aus älteren Spielständen oder Neuzugänge, deren Punkte noch aus der Zeit vor der Aufzeichnung stammen, steht eine allgemeine Begründung.
 
 ## Liga-Ticker nach den Bewertungen
