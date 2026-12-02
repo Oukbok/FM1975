@@ -6,7 +6,7 @@
                   .sel3 (Auswahlliste, ui/Select.tsx).
    Altklassen werden hier auf dasselbe Aussehen gebracht (.dchip, .chip,
    .seg-group/.seg-btn, .lu-seg, .ng-seg, .lp-seg, .sv-seg, .mr-lu-toggle,
-   .ms-chip, .tm-chip, .cp-map-tab, .lp-countries, .btn-sm …).
+   .ms-chip, .tm-chip, .cp-map-tab, .lp-countries …).
    Farben NUR über Tokens (00-base.css: --btn-*, --sel-*, --focus-ring,
    --pop-*), damit Themes sie austauschen können. Auswahl = ruhige helle
    Fläche, nicht Bernstein.
@@ -49,13 +49,8 @@
 .b3-n { color: var(--text-3); font-weight: 600; font-size: 0.9em; }
 .on > .b3-n, .active > .b3-n { color: inherit; opacity: 0.75; }
 
-/* Kleine Aktionsknöpfe (btn-sm) – größer und ruhiger, nicht mehr fummelig */
-.btn-sm { min-height: 34px; padding: 0 14px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: var(--btn-radius); }
-.btn-ghost { background: var(--btn-bg); border-color: var(--btn-border); color: var(--btn-text); }
-.btn-ghost:hover:not(:disabled) { background: var(--btn-bg-hover); border-color: var(--btn-border-hover); color: var(--btn-text-hover); }
-
 /* Gewählt-Zustand allgemeiner Knöpfe: ruhig statt Bernstein */
-button.active:not(.tab):not(.btn-primary):not(.hd-nav-item):not(.tn-sub-item) {
+button.active:not(.tab):not(.b3-primary):not(.hd-nav-item):not(.tn-sub-item) {
   background: var(--btn-on-bg); border-color: var(--btn-on-border); color: var(--btn-on-text);
 }
 
@@ -104,7 +99,7 @@ button.active:not(.tab):not(.btn-primary):not(.hd-nav-item):not(.tn-sub-item) {
 .rb2-seg .seg-btn.active .rb2-trend { color: inherit; }
 
 /* ---- Fokus (Tastatur) -------------------------------------------------------- */
-.b3:focus-visible, .dchip:focus-visible, .chip:focus-visible, .sel3:focus-visible, .btn-sm:focus-visible,
+.b3:focus-visible, .dchip:focus-visible, .chip:focus-visible, .sel3:focus-visible,
 .seg3 > button:focus-visible, .seg-group > button:focus-visible, .lu-seg > button:focus-visible,
 .ng-seg > button:focus-visible, .lp-seg > button:focus-visible, .sv-seg > button:focus-visible {
   outline: 2px solid var(--focus-ring); outline-offset: 2px;
@@ -240,7 +235,7 @@ button.sel3.sel3.sel3-l { height: var(--btn-h-l); min-height: var(--btn-h-l); fo
    runder Knopf und Start der Shows (Auslosung, Bewertung), Vorschau „Nächstes Spiel“, Hauptknöpfe. */
 button.hd-continue:hover:not(:disabled):not(.mail), button.dr-close:hover:not(:disabled),
 button.pm-go-btn.primary:hover:not(:disabled), button.b3.b3-primary:hover:not(:disabled),
-button.btn-primary:hover:not(:disabled), button.ix-btn.primary:hover:not(:disabled),
+button.ix-btn.primary:hover:not(:disabled),
 button.ng-btn.primary:hover:not(:disabled) {
   background: var(--go-hover); border-color: var(--go-hover); color: var(--go-hover-ink); filter: none;
 }

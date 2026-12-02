@@ -40,10 +40,10 @@ export function WealthView({ g, onChange }: { g: Game; onChange: () => void }) {
         <KV k={`Aktienfonds (Vorjahr ${stockYear(year - 1) >= 0 ? '+' : ''}${pctTxt(stockYear(year - 1))})`} v={fmtDM(st.stocks)} />
         <div className="pv-toggle-row"><span>Betrag</span><Seg size="s" value={amt0} options={STEPS.map((v, i) => ({ v: i, label: fmtDM(v) }))} onChange={(v) => setAmt(Number(v))} /></div>
         <div className="dbtnrow mt8 pv-wrap">
-          <button type="button" className="btn btn-sm" onClick={() => act(moveMoney(g, 'money', 'savings', amt))}>Aufs Sparbuch</button>
-          <button type="button" className="btn btn-sm" onClick={() => act(moveMoney(g, 'money', 'stocks', amt))}>In den Fonds</button>
-          <button type="button" className="btn btn-sm btn-ghost" onClick={() => act(moveMoney(g, 'savings', 'money', amt))}>Sparbuch abheben</button>
-          <button type="button" className="btn btn-sm btn-ghost" onClick={() => act(moveMoney(g, 'stocks', 'money', amt))}>Fonds verkaufen</button>
+          <button type="button" className="b3 b3-s" onClick={() => act(moveMoney(g, 'money', 'savings', amt))}>Aufs Sparbuch</button>
+          <button type="button" className="b3 b3-s" onClick={() => act(moveMoney(g, 'money', 'stocks', amt))}>In den Fonds</button>
+          <button type="button" className="b3 b3-s" onClick={() => act(moveMoney(g, 'savings', 'money', amt))}>Sparbuch abheben</button>
+          <button type="button" className="b3 b3-s" onClick={() => act(moveMoney(g, 'stocks', 'money', amt))}>Fonds verkaufen</button>
         </div>
         <Feedback text={fb} />
         <div className="dnote">Der Fonds folgt den großen Börsen – Boom und Crash wie in der echten Zeit. Ist das Konto leer, wird erst das Sparbuch, dann der Fonds aufgelöst.</div>
@@ -64,7 +64,7 @@ export function WealthView({ g, onChange }: { g: Game; onChange: () => void }) {
       <DashBox title="Verein unterstützen">
         <div className="dnote">Privatgeld als Zuschuss an den Verein – keine Rückzahlung, keine Anteile. Der Vorstand rechnet es dir an (Vertrauen bis +8).</div>
         <div className="dbtnrow mt8">
-          <button type="button" className="btn btn-sm btn-primary" disabled={st.money < amt} onClick={() => act(donateToClub(g, amt))}>{fmtDM(amt)} überweisen</button>
+          <button type="button" className="b3 b3-s b3-primary" disabled={st.money < amt} onClick={() => act(donateToClub(g, amt))}>{fmtDM(amt)} überweisen</button>
         </div>
         <KV k="Bisher gegeben" v={st.donated ? fmtDM(st.donated) : '–'} />
       </DashBox>
@@ -81,7 +81,7 @@ export function WealthView({ g, onChange }: { g: Game; onChange: () => void }) {
                   <td className="rl-num">{h.price ? fmtDM(homePrice(h.lvl, year)) : 'Miete'}</td>
                   <td className="rl-num">{fmtDM(Math.round(h.monthly * cpi(year)))}</td>
                   <td className="pv-acts">{st.home === h.lvl ? <span className="pv-sub">dein Zuhause</span>
-                    : <button type="button" className="btn btn-sm" disabled={cost > st.money} onClick={() => act(buyHome(g, h.lvl))}>{h.lvl === 0 ? 'Zur Miete ziehen' : cost > 0 ? `Kaufen (${fmtDM(cost)})` : 'Umziehen'}</button>}</td>
+                    : <button type="button" className="b3 b3-s" disabled={cost > st.money} onClick={() => act(buyHome(g, h.lvl))}>{h.lvl === 0 ? 'Zur Miete ziehen' : cost > 0 ? `Kaufen (${fmtDM(cost)})` : 'Umziehen'}</button>}</td>
                 </tr>
               );
             })}
@@ -98,7 +98,7 @@ export function WealthView({ g, onChange }: { g: Game; onChange: () => void }) {
                 <tr key={car.lvl} className={st.car === car.lvl ? 'pv-cur' : ''}>
                   <td className="rl-main">{car.label}<div className="pv-sub">{car.price ? `${fmtDM(carPrice(car.lvl, year))} · ` : ''}{fmtDM(Math.round(car.monthly * cpi(year)))}/Mon.</div></td>
                   <td className="pv-acts">{st.car === car.lvl ? <span className="pv-sub">fährst du</span>
-                    : <button type="button" className="btn btn-sm" disabled={cost > st.money} onClick={() => act(buyCar(g, car.lvl))}>{cost > 0 ? fmtDM(cost) : 'Tauschen'}</button>}</td>
+                    : <button type="button" className="b3 b3-s" disabled={cost > st.money} onClick={() => act(buyCar(g, car.lvl))}>{cost > 0 ? fmtDM(cost) : 'Tauschen'}</button>}</td>
                 </tr>
               );
             })}

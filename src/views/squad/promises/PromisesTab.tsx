@@ -30,7 +30,7 @@ export function PromisesTab({ g, onChange }: { g: Game; onChange: () => void }) 
       </> : <div className="dnote">Beim ersten Training dieser Saison hast du nichts versprochen.</div>)
         : !played ? <>
           <div className="dnote">Das erste Training steht an – du hast der Mannschaft noch nichts mit auf den Weg gegeben.</div>
-          <button className="btn btn-sm btn-primary mt8" onClick={() => setOpen(true)}>Ansprache zum ersten Training</button>
+          <button className="b3 b3-s b3-primary mt8" onClick={() => setOpen(true)}>Ansprache zum ersten Training</button>
         </> : <div className="dnote">Versprechen gibst du beim ersten Training jeder Saison ab.</div>}
       <div className="dsec">Zusagen an einzelne Spieler<InfoTip k="rollenZusage" /></div>
       {roleLines.length || other.length ? <>

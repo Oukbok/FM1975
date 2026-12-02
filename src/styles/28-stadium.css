@@ -177,7 +177,7 @@
 .sv-kpis .sv-kpi-comfort:hover { background: var(--panel); }
 .sv-kpis .sv-kpi-comfort b small { font-size: 13px; font-weight: 500; color: var(--text-3); }
 .sv-kpis .sv-kpi-comfort b.neg { color: var(--neg); }
-.sv-bar .btn.on { background: var(--btn-on-bg); border-color: var(--btn-on-border); color: var(--btn-on-text); }
+.sv-bar .b3.on { background: var(--btn-on-bg); border-color: var(--btn-on-border); color: var(--btn-on-text); }
 .bc-kpis b.rb-cost { font-size: 16px; white-space: nowrap; }
 .bc-kpis > div > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 

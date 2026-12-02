@@ -76,7 +76,7 @@ export function PlanDates({ g, season, window: w, start, days, onStart, onDays, 
           <div className="cp-cal-title">{monthName(months[0])} <span>–</span> {monthName(months[1])}</div>
           <button type="button" className="cp-nav-btn" aria-label="Nächster Monat" disabled={addMonth(m0, 1) >= maxM} onClick={() => showRange(addMonth(m0, 1))}><i className="cp-chev r" /></button>
           {start && !months.includes(monthOf(start)) && (
-            <button type="button" className="btn btn-ghost btn-sm cp-cal-jump" onClick={() => showRange(monthOf(start))}>Zum Lagerzeitraum</button>
+            <button type="button" className="b3 b3-s cp-cal-jump" onClick={() => showRange(monthOf(start))}>Zum Lagerzeitraum</button>
           )}
         </div>
         <div className="cp-months">

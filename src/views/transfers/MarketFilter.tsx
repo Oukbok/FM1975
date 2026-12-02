@@ -145,7 +145,7 @@ export function FilterButton({ f, onChange, pool = false, countries = [], valueS
               options={[{ v: '', label: 'Alle' }, { v: 'listed', label: 'Transferliste' }, { v: 'unhappy', label: 'Wechselwillig' }]} /></label>}
           </div>
           <div className="mk-filter-foot">
-            <button type="button" className="btn btn-primary" onClick={apply}>Anwenden</button>
+            <button type="button" className="b3 b3-primary" onClick={apply}>Anwenden</button>
           </div>
         </div>,
         document.body,

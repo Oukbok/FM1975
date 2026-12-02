@@ -5,7 +5,7 @@
 .gp-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 4px; }
 .gp-body .dmeter, .gd .dmeter { grid-template-columns: 130px 1fr 74px; font-size: 15px; padding: 4px 0; }
 .gp-body .dkv, .gd .dkv { font-size: 15px; padding: 5px 2px; }
-.gp-body .btn-sm, .gd .btn-sm { align-self: flex-start; font-size: 13px; }
+.gp-body .b3-s, .gd .b3-s { align-self: flex-start; font-size: 13px; }
 .gp-sec { display: flex; align-items: center; gap: 7px; margin-top: 10px; padding-bottom: 4px; border-bottom: 1px solid var(--border);
   font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.5px; font-size: 15px; color: var(--text-3); }
 .gp-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; border: none; border-radius: var(--radius-sm); background: transparent;
@@ -43,4 +43,4 @@
 .gpl-name:disabled { cursor: default; }
 .gpl-name small { color: var(--text-3); font-size: 13px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gpl-price { flex: none; min-width: 84px; text-align: right; font-size: 14px; font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.gpl-row .btn-sm { flex: none; align-self: center; }
+.gpl-row .b3-s { flex: none; align-self: center; }

@@ -28,7 +28,7 @@ export function CampShowcase({ d, l, locked, year, month, home, homeName, onPick
       <section className="cs-show empty">
         <div className="cs-empty">
           <span>Noch kein Ziel gewählt.</span>
-          <button type="button" className="btn btn-ghost" onClick={onPickDest}>Ziel auf der Karte wählen</button>
+          <button type="button" className="b3" onClick={onPickDest}>Ziel auf der Karte wählen</button>
         </div>
       </section>
     );

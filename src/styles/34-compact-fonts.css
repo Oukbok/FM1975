@@ -19,7 +19,6 @@
 [data-fs] .cal-sheet-ev-txt { font-size: 14px; }
 [data-fs] button { font-size: 17.6px; }
 [data-fs] .btn-continue { font-size: 17.6px; }
-[data-fs] .btn-sm { font-size: 17.6px; }
 [data-fs] .card-title { font-size: 17.6px; }
 [data-fs] .card-title .ico { font-size: 17.6px; }
 [data-fs] .section-title { font-size: 20px; }
@@ -685,8 +684,8 @@
 [data-fs] .gd .dmeter { font-size: 17.6px; }
 [data-fs] .gp-body .dkv,
 [data-fs] .gd .dkv { font-size: 17.6px; }
-[data-fs] .gp-body .btn-sm,
-[data-fs] .gd .btn-sm { font-size: 17.6px; }
+[data-fs] .gp-body .b3-s,
+[data-fs] .gd .b3-s { font-size: 17.6px; }
 [data-fs] .gp-sec { font-size: 17.6px; }
 [data-fs] .gp-row { font-size: 17.6px; }
 [data-fs] .gp-row small { font-size: 17.6px; }
@@ -1321,7 +1320,6 @@
 
 /* 28-training3.css */
 [data-fs] .tr3-lbl { font-size: 17.6px; }
-[data-fs] .tr3-btn { font-size: 17.6px; }
 [data-fs] .tr3-sec { font-size: 17.6px; }
 [data-fs] .tr3-ftab { font-size: 17.6px; }
 [data-fs] .tr3-ftab-d { font-size: 15.5px; }
@@ -2777,7 +2775,6 @@
 [data-fs] .dchip.b3-s { font-size: 17.6px; }
 [data-fs] .b3-l { font-size: 17.6px; }
 [data-fs] .b3-n { font-size: 0.9em; }
-[data-fs] .btn-sm { font-size: 17.6px; }
 [data-fs] .seg3 > button,
 [data-fs] .seg-group > .seg-btn,
 [data-fs] .seg-group > button,

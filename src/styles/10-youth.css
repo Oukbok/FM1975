@@ -25,7 +25,7 @@
   flex-wrap: wrap;
   align-items: center;
 }
-.youth-class-tabs .btn-sm:disabled {
+.youth-class-tabs .b3-s:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }

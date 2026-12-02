@@ -24,7 +24,7 @@ export function DatasetScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="menu-panel wide">
-      <div className="row"><h2 style={{ margin: 0 }}>Datensätze</h2><button className="btn-sm" onClick={onBack}>← Zurück</button></div>
+      <div className="row"><h2 style={{ margin: 0 }}>Datensätze</h2><button className="b3 b3-s" onClick={onBack}>← Zurück</button></div>
       <div className="card mt16">
         <div className="card-title"><span className="ico"><Icon name="contracts" /></span> Was ist ein Datensatz?</div>
         <div className="dim mini" style={{ lineHeight: 1.6 }}>
@@ -50,9 +50,9 @@ export function DatasetScreen({ onBack }: { onBack: () => void }) {
               <div className="dim2 mini">{[d.author, d.updated, `${d.clubs} Vereine`].filter(Boolean).join(' · ')}</div>
               {d.description && <div className="dim mini">{d.description}</div>}
             </div>
-            {d.id !== active && <button className="btn-sm" onClick={() => { setActiveDatasetChoice(d.id); setMsg({ text: `„${d.name}“ ist jetzt für neue Spiele aktiv.` }); setTick((t) => t + 1); }}>Verwenden</button>}
-            <button className="btn-sm" onClick={() => downloadDataset(d.id === BUILTIN_ID ? builtinDataset() : cachedDataset(d.id)!)}>Exportieren</button>
-            {!d.builtin && <button className="btn-sm" onClick={async () => { await removeDataset(d.id); setMsg({ text: `„${d.name}“ gelöscht.` }); setTick((t) => t + 1); }}>Löschen</button>}
+            {d.id !== active && <button className="b3 b3-s" onClick={() => { setActiveDatasetChoice(d.id); setMsg({ text: `„${d.name}“ ist jetzt für neue Spiele aktiv.` }); setTick((t) => t + 1); }}>Verwenden</button>}
+            <button className="b3 b3-s" onClick={() => downloadDataset(d.id === BUILTIN_ID ? builtinDataset() : cachedDataset(d.id)!)}>Exportieren</button>
+            {!d.builtin && <button className="b3 b3-s" onClick={async () => { await removeDataset(d.id); setMsg({ text: `„${d.name}“ gelöscht.` }); setTick((t) => t + 1); }}>Löschen</button>}
           </div>
         ))}
       </div>

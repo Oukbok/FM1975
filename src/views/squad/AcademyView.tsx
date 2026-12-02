@@ -86,14 +86,14 @@ export function AcademyView({ g, onChange }: { g: Game; onChange: () => void }) 
         <div className="ac-act">
           {key === 'coaches' && (
             <span className="ac-count" title={`Für volle Betreuung nötig: ${coachesNeeded(year)}`}>
-              <button className="btn-sm" disabled={inv.coachCount <= 2} onClick={() => act(() => setCoachCount(club, inv.coachCount - 1, year))}>−</button>
+              <button className="b3 b3-s" disabled={inv.coachCount <= 2} onClick={() => act(() => setCoachCount(club, inv.coachCount - 1, year))}>−</button>
               <b>{inv.coachCount}</b>
-              <button className="btn-sm" disabled={inv.coachCount >= coachCountMax(year)} onClick={() => act(() => setCoachCount(club, inv.coachCount + 1, year))}>+</button>
+              <button className="b3 b3-s" disabled={inv.coachCount >= coachCountMax(year)} onClick={() => act(() => setCoachCount(club, inv.coachCount + 1, year))}>+</button>
             </span>
           )}
-          {next && <button className="btn-sm btn-primary" disabled={!q.ok} onClick={() => act(() => startUpgrade(g, club, key, today))}>Ausbauen</button>}
+          {next && <button className="b3 b3-s b3-primary" disabled={!q.ok} onClick={() => act(() => startUpgrade(g, club, key, today))}>Ausbauen</button>}
           {(pending || lvl > (key === 'coaches' ? 1 : 0)) && key !== 'pitches' && (
-            <button className="btn-sm btn-ghost" onClick={() => act(() => downgrade(club, key, year))}>{pending ? 'Abbrechen' : 'Zurück'}</button>
+            <button className="b3 b3-s" onClick={() => act(() => downgrade(club, key, year))}>{pending ? 'Abbrechen' : 'Zurück'}</button>
           )}
         </div>
       </div>

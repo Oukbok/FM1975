@@ -175,7 +175,7 @@ export default function App() {
       {loadErr && (
         <div className="load-error" role="alert">
           <span>{loadErr}</span>
-          <button className="btn-sm" onClick={() => setLoadErr(null)}>OK</button>
+          <button className="b3 b3-s" onClick={() => setLoadErr(null)}>OK</button>
         </div>
       )}
     </DisplayFrame>

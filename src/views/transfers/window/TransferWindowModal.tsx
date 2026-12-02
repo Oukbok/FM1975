@@ -68,7 +68,7 @@ export function TransferWindowModal({ g, initialKey, auto, settings, onSettings,
       <div className="modal-overlay" onClick={close}>
         <div className="tw-panel tw-panel-empty" onClick={(e) => e.stopPropagation()}>
           <div className="tw-empty">Noch keine Wechsel protokolliert. Die Transferbilanz füllt sich mit dem nächsten Transferfenster.</div>
-          <div className="tw-foot"><span className="tw-sp" /><button className="btn btn-primary" onClick={close}>Schließen</button></div>
+          <div className="tw-foot"><span className="tw-sp" /><button className="b3 b3-primary" onClick={close}>Schließen</button></div>
         </div>
       </div>
     );
@@ -149,8 +149,8 @@ export function TransferWindowModal({ g, initialKey, auto, settings, onSettings,
             </label>
           )}
           {page === 'top'
-            ? <><button className="btn btn-ghost" onClick={close}>Schließen</button><button className="btn btn-primary" onClick={() => setPage('bilanz')}>OK</button></>
-            : <button className="btn btn-primary" onClick={close}>Schließen</button>}
+            ? <><button className="b3" onClick={close}>Schließen</button><button className="b3 b3-primary" onClick={() => setPage('bilanz')}>OK</button></>
+            : <button className="b3 b3-primary" onClick={close}>Schließen</button>}
         </div>
       </div>
       {p && (
