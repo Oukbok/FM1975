@@ -68,8 +68,7 @@ export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
         <nav className="st-menu" aria-label="Hauptmenü">
           <button className="st-btn primary" data-tone="new" onClick={() => setView('new')}>Neues Spiel</button>
           <button className="st-btn" data-tone="load" onClick={() => { refreshSaves(); setView('load'); }}>
-            Spiel laden{saves.filter((x) => !x.slot.startsWith('vorlage-')).length > 0 && <span className="cnt">{saves.filter((x) => !x.slot.startsWith('vorlage-')).length}</span>}
-          </button>
+Spiel laden</button>
           <button className="st-btn" data-tone="settings" onClick={() => setView('settings')}>Einstellungen</button>
           <button className="st-btn" data-tone="data" onClick={() => setView('datasets')}>Datensätze &amp; Editor</button>
           <button className="st-btn" data-tone="quit" onClick={quit}>Beenden</button>
