@@ -71,7 +71,7 @@ async function shootProfile(tag) {
     console.log(`${tag} / ${tabs[i]}: ${rep.length ? rep.join('; ') : 'ok'}`);
   }
 }
-const closeProfile = async () => { await page.locator('.cmx-modal > .mx-head > .modal-close').click(); await page.waitForTimeout(250); };
+const closeProfile = async () => { await page.locator('.cmx-modal .cmx-close').click(); await page.waitForTimeout(250); };
 
 // 1) Gegner aus der Tabelle
 await page.locator('.hd-nav-item:has-text("Statistiken")').click();
@@ -121,7 +121,7 @@ await page.locator('.cmx-tabs .tab').nth(1).click();
   if (nums.some((t) => !/^[1-9][0-9]?$/.test(t.trim())) || new Set(nums).size !== nums.length) errors.push(`Gegner: Rückennummern fehlen/doppelt (${nums.join(',')})`);
   else console.log(`Gegner / Kader: ${nums.length} Rückennummern eindeutig (${nums.join(' ')})`);
 }
-await page.locator('.cmx-modal .dtable tbody tr').first().click();
+await page.locator('.cmx-modal .dtable tbody tr').first().dblclick();
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${outDir}/${prefix}_gegner_5_Spielerprofil.png` });
 await page.locator('.pp2-club .club-link').click();
@@ -165,7 +165,7 @@ if (process.env.SAVE) {
       await page.waitForTimeout(300);
       await page.screenshot({ path: `${outDir}/${prefix}_ausland_${i}_${name}.png` });
     }
-    const kpis = await page.locator('.cmx-head .mx-kpis').innerText();
+    const kpis = await page.locator('.cmx-head .cmx-keys').innerText();
     console.log(`Auslandsverein Kopf: ${kpis.replace(/\s+/g, ' ')}`);
     if (/–\s*Ansehen/.test(kpis)) errors.push('Auslandsverein: kein Ansehen im Kopf');
     await page.locator('.cmx-tabs .tab', { hasText: 'Transfers' }).first().click();

@@ -1,0 +1,92 @@
+/* =============================================================================
+   Vereins- und Länderprofil im Aufbau des Spielerprofils (Wunsch Pascal 12/2026)
+   components/ClubModal.tsx + components/country/CountryModal.tsx (.cmx-modal):
+   getönter Kopf wie .pp2-id, Kennzahlen wie .pp2-kv, Reiter wie .pp2-tabs,
+   Boxen ohne Kartenrahmen mit schmalem dunkelblauem Gruppenkopf wie .pp2-sgt,
+   kompakte Zeilen wie im Reiter „Allgemein“. Liegt hinter 31-dossier.css (überschreibt
+   dessen 44-px-Boxköpfe nur in diesen beiden Fenstern).
+   ============================================================================= */
+.modal.cmx-modal { position: relative; }
+/* 3-px-Linie in der Vereinsfarbe oben wie im Spielerprofil (Land: dunkelblau) */
+.cmx-modal::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+  background: var(--club, var(--navy)); opacity: 0.85; z-index: 1;
+}
+
+/* ---- Kopf ---- */
+.cmx-modal > .cmx-head {
+  position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 22px;
+  margin: 18px 28px 0; padding: 12px 200px 12px 16px; border-radius: var(--r-m);
+  background: rgba(var(--pp-club-rgb, var(--ink-rgb)), var(--pp-head-tint));
+  color: var(--text);
+}
+.cmx-modal > .cnx-head { background: rgba(var(--ink-rgb), 0.04); }
+.cmx-head .cmx-id { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.modal .cmx-head .cmx-name {
+  margin: -4px 0 -2px; font-family: var(--font-display); font-size: 34px; font-weight: 600; line-height: 1.3;
+  letter-spacing: 0.3px; color: var(--text); text-transform: none;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cmx-head .cmx-land {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 500; color: var(--text-2); letter-spacing: 0.4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cmx-head .hon-strip { margin-top: 2px; }
+.cmx-head .cmx-keys { margin-left: auto; border-bottom: none; padding-bottom: 0; column-gap: 34px; }
+.cmx-head .cmx-keys .pp2-kv > span { display: inline-flex; align-items: center; gap: 4px; }
+.cmx-head .cmx-keys .pp2-kv > b.pp2-big { font-size: 34px; }
+.cmx-modal > .cmx-actions { top: 26px; right: 40px; }
+.cmx-modal .cmx-back {
+  position: static; display: inline-flex; align-items: center; gap: 6px; height: 34px;
+  padding: 0 12px; border-radius: var(--r-l); border: 1px solid var(--border); background: var(--panel-2);
+  color: var(--text-2); font-size: var(--fs-s); font-weight: 700; cursor: pointer;
+}
+.cmx-modal .cmx-back:hover { color: var(--text); border-color: var(--text-3); }
+
+/* ---- Reiter ---- */
+.cmx-modal > .cmx-tabs.pp2-tabs { margin: 12px 28px 0; padding: 0; }
+
+/* ---- Inhalt: Boxen flach auf dem Papier, Abstände wie im Spielerprofil ---- */
+.cmx-modal > .cmx-body { padding: 14px 28px 18px; gap: 18px 34px; }
+.cmx-modal > .cmx-body .dbox {
+  background: none; border: none; box-shadow: none; border-radius: 0;
+  backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0;
+}
+.cmx-modal > .cmx-body .dbox > .dxh {
+  height: auto; min-height: 28px; margin: 0 0 6px; padding: 3px 8px; gap: 8px;
+  border-radius: var(--r-s);
+}
+.cmx-modal > .cmx-body .dbox > .dxh .dxh-title {
+  font-family: var(--font-display); font-size: var(--fs-m); font-weight: 500; letter-spacing: 1px;
+}
+.cmx-modal > .cmx-body .dbox > .dxh .dxh-right { font-size: var(--fs-s); font-weight: 600; letter-spacing: 0.3px; }
+.cmx-modal > .cmx-body .dbox > .dxh :is(button, .b3, .dchip, .sel3, .sel3-btn, .dselect, input, select) { max-height: 24px; }
+.cmx-modal > .cmx-body .dbox > .dxh :is(button, .b3, .dchip):not(.itip):not(.info-tip) { height: 24px; font-size: var(--fs-s); }
+.cmx-modal > .cmx-body .dbox-body { font-size: 15px; }
+.cmx-modal > .cmx-body .dbox-body.flush { margin: 0; }
+.cmx-modal .dkv { padding: 5px 2px; font-size: 15px; align-items: center; }
+.cmx-modal .dkv-v { font-weight: 600; }
+.cmx-modal .dmeter { padding: 4px 0; font-size: 15px; grid-template-columns: 150px minmax(0, 1fr) minmax(56px, max-content); }
+.cmx-modal .dmeter-track { height: 6px; }
+.cmx-modal .dmeter-val { font-weight: 700; }
+.cmx-modal .dsec { font-size: var(--fs-xs); margin: 10px 0 4px; }
+.cmx-modal .dnote { font-size: var(--fs-s); line-height: 1.4; }
+.cmx-modal .cmx-coach-name { font-size: var(--fs-xl); margin-bottom: 4px; }
+.cmx-modal .cmx-cmp-row { font-size: 14px; padding: 3px 0; }
+.cmx-modal .cmx-cmp-track { height: 6px; }
+.cmx-modal .cmx-title-n { font-size: var(--fs-xl); }
+
+/* Listen und Tabellen kompakter (Zeilenmaß wie im Spielerprofil) */
+.cmx-modal .mk.pl { --pl-scale: 0.62; }
+.cmx-modal .dlist-row { padding: 5px 2px; font-size: 15px; }
+.cmx-modal .dlist-row .meta { font-size: var(--fs-s); }
+.cmx-modal > .cmx-body .dbox > .dxh .rseg .seg3 { min-height: 24px; height: 24px; padding: 1px; }
+.cmx-modal > .cmx-body .dbox > .dxh .rseg .seg3 button { height: 20px; min-height: 0; }
+.cmx-modal .dkpis { gap: 8px; margin-bottom: 8px; }
+.cmx-modal .dkpi { padding: 8px 6px; }
+.cmx-modal .dkpi-val { font-family: var(--font-display); font-size: 30px; font-weight: 500; color: var(--text); }
+.cmx-modal .dkpi-lbl { font-size: var(--fs-xs); color: var(--text-3); }
+.cmx-modal .dtable { font-size: 15px; }
+.cmx-modal .dtable td { padding-top: 5px; padding-bottom: 5px; }
+.cmx-modal .dtable.cnx-table td { padding-top: 4px; padding-bottom: 4px; }
