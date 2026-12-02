@@ -1,14 +1,14 @@
 // =============================================================================
 // SPIELERSUCHE (Transfermarkt › „Spieler suchen“): Suchvorgaben und Filter über
 // alle Spieler der Vereine mit vollem Kader. Verdeckte Werte nur über die
-// Einschätzung der Scouts (Potenzial = Scout-Spanne `scoutRange`), Attribute wie
+// Einschätzung deines Stabs (Potenzial = bekannte Spanne aus game/knowledge.ts, „ab“ = sicher), Attribute wie
 // im Spielerprofil. Epochen: Ausstiegsklausel ab 1996, Rückkaufoption ab 2005,
 // ablösefrei bei Vertragsende ab Bosman (1996). Oberfläche views/transfers/search/.
 // =============================================================================
 import { bosmanActive } from '../engine/contractTalks';
-import { shownPlayer } from './knowledge';
+import { knowledgeView, shownPlayer, starSpan } from './knowledge';
+import { knowCtx, type KnowCtx } from './playerPool';
 import { familiarity, positionSuitability, sideOf } from '../engine/positions';
-import { scoutRange } from '../engine/scouting';
 import { POSITION_GROUPS, type AttributeKey, type Player, type Position, type PositionGroup } from '../types';
 import { homeRegionOf, wishesFor } from './playerWishesGame';
 import type { Game } from './state';
@@ -98,7 +98,7 @@ function posMatch(p: Player, c: SearchCriteria): boolean {
 }
 
 /** Einzelprüfung (ohne „realistisch“, das ist teurer). */
-export function matches(g: Game, p: Player, c: SearchCriteria, today = g.calendar.currentDate): boolean {
+export function matches(g: Game, p: Player, c: SearchCriteria, today = g.calendar.currentDate, ctx?: KnowCtx): boolean {
   if (c.name && !p.fullName.toLowerCase().includes(c.name.trim().toLowerCase())) return false;
   if (c.nat === 'GER' && (p.nationality || 'GER') !== 'GER') return false;
   if (c.nat === 'foreign' && (p.nationality || 'GER') === 'GER') return false;
@@ -106,8 +106,11 @@ export function matches(g: Game, p: Player, c: SearchCriteria, today = g.calenda
   if (p.age < c.ageMin || p.age > c.ageMax) return false;
   if (p.overall < c.ovMin || p.overall > c.ovMax) return false;
   if (c.potMin > 0 || c.potMax < 5) {
-    const [a, b] = scoutRange(p);
-    if (b < c.potMin || a > c.potMax) return false;
+    // Bekannte Spanne (game/knowledge.ts), nicht die Scout-Spanne des fremden Vereins. „ab“ zählt
+    // nur sicher (Wunsch Pascal): die untere Grenze muss den Mindestwert erreichen.
+    const e = knowledgeView(g, p, ctx);
+    const a = e ? starSpan(e)[0] : 0;
+    if (a < c.potMin || a > c.potMax) return false;
   }
   if ((p.form ?? 50) < c.formMin) return false;
   if ((p.attributes.experience ?? 0) < c.expMin) return false;
@@ -153,8 +156,9 @@ export function runSearch(g: Game, c: SearchCriteria, limit = 200): Player[] {
   // Gesucht, gefiltert und sortiert wird nach der Schätzung deines Stabs (game/knowledge.ts
   // `shownPlayer`, Mitte der Spannen) – nie nach den wahren Werten fremder Spieler.
   const pool = searchPool(g).map((p) => [p, shownPlayer(g, p)] as const).sort((a, b) => b[1].overall - a[1].overall);
+  const ctx = knowCtx(g);
   for (const [p, seen] of pool) {
-    if (!matches(g, seen, c)) continue;
+    if (!matches(g, seen, c, g.calendar.currentDate, ctx)) continue;
     if (c.realistic && !wouldJoin(g, p)) continue;
     out.push(p);
     if (out.length >= limit) break;
