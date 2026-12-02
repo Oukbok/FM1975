@@ -70,3 +70,8 @@
 .ms-agg { margin-top: 4px; font-size: var(--fs-xl); color: var(--text-2); letter-spacing: .5px; text-align: center; white-space: nowrap; }
 .ms-agg b { color: var(--text); font-family: var(--font-display); font-weight: 600; }
 .ms-agg .ms-agg-note { color: var(--text-3); margin-left: 8px; }
+
+/* Ligaphase (Wunsch Pascal 12/2026): ohne grauen Kasten wie eine Ligatabelle, Legende der Farbmarken darunter. */
+.gt-root.wide .gt-group { background: transparent; border: none; border-radius: 0; }
+.gt-root.wide .gt-legend { order: 2; padding-top: 8px; border-top: 1px solid var(--border-soft); font-size: var(--fs-m); }
+.gt-root.wide .gt-leg .gt-key { width: 3px; }
