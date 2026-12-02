@@ -43,6 +43,10 @@
 .mk table.pl-table tbody tr:last-child td { border-bottom: 1.33px solid var(--border-soft); }
 .mk .pl-table th.pl-w-check { width: calc(45.33px * var(--s)) !important; }
 .mk .pl-table th.pl-w-player { width: auto !important; }
+/* Wunsch Pascal 12/2026: Spielerspalte nicht mehr der ganze Rest. Passt die Tabelle damit
+   (ui/stableTables.ts setzt dann `data-bal`), hat sie eine feste Breite (langer Name + Unterzeile)
+   und der Browser verteilt den freien Platz anteilig auf alle Spalten (table-layout: fixed). */
+.mk .pl-table[data-bal] th.pl-w-player { width: calc(400px * var(--s)) !important; }
 .mk .pl-table th.pl-w-age { width: calc(88px * var(--s)) !important; }
 .mk .pl-table th.pl-w-nat { width: calc(72px * var(--s)) !important; }
 .mk .pl-table th.pl-w-club { width: calc(298.67px * var(--s)) !important; }
