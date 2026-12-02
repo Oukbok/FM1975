@@ -81,39 +81,38 @@
   font-style: normal; font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.6px; color: var(--text-2);
   border: 1px solid var(--border); border-radius: var(--r-s); padding: 1px 5px; margin-right: 7px; line-height: 1.3;
 }
+/* Position/Stärke (Wunsch Pascal 12/2026): Beschriftungen bündig mit Fuß/Spielertyp/Charakter, schlanke Felder,
+   gewählte Position mit dunkelblauem Rahmen (--navy wie Menü). */
 .pp2-postable {
-  display: grid; grid-template-columns: 84px repeat(var(--pp2-n, 5), minmax(0, 1fr)); grid-template-rows: auto auto;
-  column-gap: 3px; row-gap: 4px; align-items: stretch;
+  display: grid; grid-template-columns: 84px repeat(var(--pp2-n, 5), minmax(0, 58px)); grid-template-rows: auto auto;
+  column-gap: 8px; row-gap: 4px; align-items: stretch; padding: 4px 0 6px;
 }
-.pp2-posth {
-  display: flex; align-items: center; padding-left: 10px; font-size: var(--fs-s); font-weight: 500; color: var(--text-3);
-  text-transform: uppercase; letter-spacing: 0.6px; border-bottom: 1px solid var(--border-soft);
-}
-.pp2-posth:first-child { border-top: 1px solid var(--border-soft); }
+.pp2-posth { display: flex; align-items: center; font-size: var(--fs-m); font-weight: 400; color: var(--text-3); }
 .pp2-posval { display: flex; align-items: center; justify-content: center; }
 .pp2-poscell {
-  width: 100%; padding: 2px 0; font-family: var(--font-display); font-size: var(--fs-m); font-weight: 500; letter-spacing: 0.6px;
-  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: var(--r-m); color: var(--text-2); cursor: pointer;
+  width: 100%; height: 22px; padding: 0; font-family: var(--font-display); font-size: var(--fs-m); font-weight: 500; letter-spacing: 0.8px;
+  background: none; border: none; border-bottom: 3px solid var(--border-soft); border-radius: 0; color: var(--text-2); cursor: pointer;
 }
-.pp2-posval { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: var(--r-m); padding: 7px 0; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--text-2); cursor: pointer; }
-/* Hintergrund = Vertrautheitsstufe (28-positions.css: --fam-1 natürlich … --fam-3 solide); kein anderer Hintergrund beim Hovern. */
-.pp2-poscell.psk-natural, .pp2-posval.psk-natural { background: var(--fam-1); border-color: var(--fam-1); color: var(--fam-on); }
-.pp2-poscell.psk-good, .pp2-posval.psk-good { background: var(--fam-2); border-color: var(--fam-2); color: var(--fam-on); }
-.pp2-poscell.psk-ok, .pp2-posval.psk-ok { background: var(--fam-3); border-color: var(--fam-3); color: var(--text); }
-.pp2-poscell.psk-emergency, .pp2-posval.psk-emergency { border-color: var(--text-4); }
-.pp2-poscell:hover, .pp2-poscell:focus, .pp2-poscell:active { background: var(--panel-2); color: var(--text-2); box-shadow: none; }
-.pp2-poscell.psk-natural:hover, .pp2-poscell.psk-natural:focus, .pp2-poscell.psk-natural:active { background: var(--fam-1); color: var(--fam-on); }
-.pp2-poscell.psk-good:hover, .pp2-poscell.psk-good:focus, .pp2-poscell.psk-good:active { background: var(--fam-2); color: var(--fam-on); }
-.pp2-poscell.psk-ok:hover, .pp2-poscell.psk-ok:focus, .pp2-poscell.psk-ok:active { background: var(--fam-3); color: var(--text); }
-/* Gewählte Position: Rahmen in der Akzentfarbe um Kürzel und Zahl */
-.pp2-postable .pp2-poscell.on, .pp2-postable .pp2-posval.on { box-shadow: 0 0 0 1px var(--text); }
-.pp2-postable .pp2-poscell.on:hover, .pp2-postable .pp2-poscell.on:focus, .pp2-postable .pp2-poscell.on:active { box-shadow: 0 0 0 1px var(--text); }
-/* Auswahl ändert die Schriftfarbe nicht (übersteuert .pp2-poscell.on aus 29-buttons.css) */
-.pp2-postable .pp2-poscell.on { color: var(--text-2); border-color: var(--border-soft); }
-.pp2-postable .pp2-poscell.on.psk-natural { color: var(--fam-on); border-color: var(--fam-1); }
-.pp2-postable .pp2-poscell.on.psk-good { color: var(--fam-on); border-color: var(--fam-2); }
-.pp2-postable .pp2-poscell.on.psk-ok { color: var(--text); border-color: var(--fam-3); }
-.pp2-postable .pp2-poscell.on.psk-emergency { border-color: var(--text-4); }
+.pp2-posval {
+  height: 30px; background: var(--panel-2); border: 1px solid transparent; border-radius: var(--r-s);
+  font-family: var(--font-display); font-weight: 600; font-size: var(--fs-xl); font-variant-numeric: tabular-nums; color: var(--text-2); cursor: pointer;
+}
+/* Vertrautheitsstufe (28-positions.css: --fam-1 natürlich … --fam-3 solide): Strich unter dem Kürzel, Fläche hinter der Zahl */
+.pp2-poscell.psk-natural { border-bottom-color: var(--fam-1); color: var(--text); }
+.pp2-poscell.psk-good { border-bottom-color: var(--fam-2); color: var(--text); }
+.pp2-poscell.psk-ok { border-bottom-color: var(--fam-3); color: var(--text); }
+.pp2-poscell.psk-emergency { border-bottom-color: var(--text-4); }
+.pp2-posval.psk-natural { background: var(--fam-1); color: var(--fam-on); }
+.pp2-posval.psk-good { background: var(--fam-2); color: var(--fam-on); }
+.pp2-posval.psk-ok { background: var(--fam-3); color: var(--text); }
+.pp2-poscell:hover, .pp2-poscell:focus, .pp2-poscell:active { background: none; box-shadow: none; }
+/* Gewählte Position: dunkelblauer Rahmen um die Zahl, Kürzel fett */
+.pp2-postable .pp2-posval.on { box-shadow: 0 0 0 2px var(--navy); }
+.pp2-postable .pp2-poscell.on, .pp2-postable .pp2-poscell.on:hover, .pp2-postable .pp2-poscell.on:focus { color: var(--navy); font-weight: 700; box-shadow: none; border-color: var(--border-soft); }
+.pp2-postable .pp2-poscell.on.psk-natural { border-bottom-color: var(--fam-1); }
+.pp2-postable .pp2-poscell.on.psk-good { border-bottom-color: var(--fam-2); }
+.pp2-postable .pp2-poscell.on.psk-ok { border-bottom-color: var(--fam-3); }
+.pp2-postable .pp2-poscell.on.psk-emergency { border-bottom-color: var(--text-4); }
 .pp2-fl { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: baseline; gap: 8px; font-size: var(--fs-m); padding: 1px 0; }
 .pp2-fl > span { color: var(--text-3); display: inline-flex; align-items: center; }
 .pp2-fl > b { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
