@@ -5,7 +5,7 @@
 // Bankspieler auf einen Slot = Wechsel. Klick ohne Ziehen wählt aus.
 // =============================================================================
 import { LeaderName } from '../../../components/player/LeaderMark';
-import { useMemo, type PointerEvent as RPE } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react';
 import type { DndState } from '../useDnd';
 import FaceThumb from '../../../components/FaceThumb';
 import { positionSuitability, suitabilityColor } from '../../../engine/positions';
@@ -22,17 +22,28 @@ import { draftPlayers, draftStrength, type Draft } from './draft';
 import { posGroupClass } from '../../../ui/positionBadges';
 import Select from '../../../ui/Select';
 
-export function SystemPitch({ sim, side, d, sel, drag, down, onPick, onFormation }: {
+/** Formationswahl (rechts in „System & Aufstellung“, wie im Menü). */
+export function FormationPick({ sim, d, onFormation }: { sim: MatchSim; d: Draft; onFormation: (id: string) => void }) {
+  const formations = FORMATIONS.filter((f) => !f.libero || sim.year < 2000 || f.id === d.formation);
+  return (
+    <span className="tm-sys-head">
+      <Select className="lu-formation" value={d.formation} onChange={(v) => onFormation(v)} aria-label="Formation">
+        {formations.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+      </Select>
+    </span>
+  );
+}
+
+export function SystemPitch({ sim, side, d, sel, drag, down, onPick }: {
   sim: MatchSim; side: Side; d: Draft; sel: string | null;
   /** Gemeinsames Ziehen des Wechsel-Bildschirms (useDnd in ChangesScreen). */
   drag: DndState; down: (e: RPE, key: string) => void;
-  onPick: (key: string) => void; onFormation: (id: string) => void;
+  onPick: (key: string) => void;
 }) {
   const t = sim.team(side);
   const { benchList } = draftPlayers(sim, side, d);
   const nowOn = new Set(onPitch(t).map((m) => m.id));
   const fieldKeys = new Set(d.slots.map((s) => d.map[s.id] ?? `slot:${s.id}`));
-  const formations = FORMATIONS.filter((f) => !f.libero || sim.year < 2000 || f.id === d.formation);
 
   const card = (m: MPlayer, pos: Position, small: boolean, key: string) => {
     const st = small ? m.p.overall : draftStrength(sim, side, d, m.id);
@@ -58,20 +69,26 @@ export function SystemPitch({ sim, side, d, sel, drag, down, onPick, onFormation
   const fieldFit = useMemo(() => dragged ? fitByPosition(dragged.p, d.slots.map((s) => s.position)) : null, [dragged, d.slots]);
   const benchFit = useMemo(() => srcPos ? fitByPlayer(benchList, srcPos) : null, [srcPos, benchList.map((m) => m.id).join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Breites Feld wie Aufstellung › Aufstellung (PitchBoard `wide`): Seitenverhältnis messen.
+  const pitchRef = useRef<HTMLDivElement>(null);
+  const [stretch, setStretch] = useState(1);
+  useLayoutEffect(() => {
+    const el = pitchRef.current;
+    if (!el) return;
+    const measure = () => { const w = el.clientWidth, h = el.clientHeight; if (w > 50 && h > 50) setStretch(Math.max(1, Math.min(1.6, (w / h) / (72 / 109)))); };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
     <div className="tm-sys">
-      <div className="tm-sys-head">
-        <span className="tm-sec">Spielsystem</span>
-        <Select value={d.formation} onChange={(v) => onFormation(v)} aria-label="Formation">
-          {formations.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
-        </Select>
-      </div>
       {/* Wunsch Pascal: gleicher Aufbau wie Aufstellung › Aufstellung – Feld mit Karten, Ersatzbank darunter. */}
       <div className="lu-board tm-sys-board">
         <div className="lu-pitch-area">
-          <div className="lu-pitch">
+          <div className="lu-pitch wide" ref={pitchRef}>
             <div className="lu-field" data-dnd="pitch">
-              <PitchSVG />
+              <PitchSVG stretch={stretch} />
               {d.slots.map((s) => {
                 const id = d.map[s.id];
                 const m = id ? t.players.find((x) => x.id === id) : undefined;

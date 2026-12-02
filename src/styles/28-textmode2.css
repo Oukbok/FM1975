@@ -279,7 +279,7 @@
 .tm-sys { position: relative; display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; user-select: none; touch-action: none; }
 .tm-sys-head { display: flex; justify-content: space-between; align-items: center; }
 .tm-sys-board { flex: 1; min-height: 0; }
-.tm-sys-board .lu-pitch-area { padding-top: 34px; }
+.tm-sys-board .lu-pitch-area { padding-top: 0; }
 .tm-sys-board .lu-bench { flex: none; }
 .tm-sys-slot.sel .lu-card, .tm-sys-b.sel .lu-card { outline: 2px solid var(--accent); outline-offset: 1px; }
 .tm-sys-slot .lu-card.rein .lu-card-name, .tm-sys-b .lu-card.rein .lu-card-name { color: var(--green); }
@@ -342,3 +342,14 @@
 .tm-lt-row.dragging, .tm-cs-row.dragging, .tm-sys-slot.dragging { opacity: 0.45; }
 .tm-dnd-ghost { position: fixed; z-index: 10000; transform: translate(-50%, -50%); pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 10px; border-radius: var(--r-m); background: var(--panel); border: 1px solid var(--accent); box-shadow: 0 8px 24px rgba(var(--shade-rgb), 0.45); color: var(--text); font: 600 15px var(--font-ui); }
 .ms-wx { display: inline-flex; align-items: center; gap: 8px; }
+/* Reiter „Aufstellung“ im Spiel = Aufbau Aufstellung › Aufstellung (DashPage, drei Spalten; Wunsch Pascal 12/2026) */
+.tm-cs-body:has(> .tm-lu) { padding: 0; }
+.dpage.tm-lu { height: 100%; padding: 28px 0; row-gap: 26px; }
+.tm-lu .tm-sys { height: 100%; }
+.tm-lu .lu-opts .tm-sys-head .sel3 { width: 100%; }
+.tm-lu-kv { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-l); color: var(--text-2); }
+.tm-lu-kv b { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 600; color: var(--text); }
+.tm-lu-kv .sel3 { width: 220px; }
+.tm-lu-note { margin-top: 10px; font-size: var(--fs-m); color: var(--text-3); }
+.tm-lu .tm-cs-auto { justify-self: auto; }
+.tm-lu .tm-cs-left-n { font-family: var(--font-display); font-size: var(--fs-xl); color: var(--text); }

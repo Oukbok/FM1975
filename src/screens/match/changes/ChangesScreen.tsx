@@ -13,7 +13,9 @@ import { MENTALITY_LABEL, type Mentality } from '../../../engine/match/types';
 import { InfoTip } from '../../../ui/InfoTip';
 import { applyDraft, changeFormation, draftDiff, draftTeamStrength, initialDraft, moveSlot, positionAt, swap, type Draft } from './draft';
 import { PlayerTable } from './PlayerTable';
-import { SystemPitch } from './SystemPitch';
+import { FormationPick, SystemPitch } from './SystemPitch';
+import { DashBox, DashPage } from '../../../ui/DashPage';
+import { getFormation } from '../../../data/formations';
 import { HalftimeTalk, PlayerTalks } from './TalkTabs';
 import { TacticPane } from './MatchTactics';
 import Select from '../../../ui/Select';
@@ -106,43 +108,52 @@ export function ChangesScreen({ sim, side, reason, halftime, initialTab, initial
       </div>
 
       <div className="tm-cs-body">
+        {/* Wunsch Pascal: bis auf die Farben genau wie Aufstellung › Aufstellung – Kader | Aufstellung |
+            rechte Spalte (System & Aufstellung, Taktik, Wechsel & Hinweise). */}
         {tab === 'aufstellung' && (
-          <div className="tm-cs-grid">
-            <div className="tm-cs-left">
-              <div className="tm-cs-lhead">
-                <span className="tm-sec">Spielerliste</span>
-                <span>Mannschaftsstärke: <b>{draftTeamStrength(sim, side, d)}</b> <InfoTip k="mannschaftsstaerke" /></span>
-                <label className="tm-cs-ment">Ausrichtung <Select value={d.mentality} onChange={(v) => upd((x) => { x.mentality = Number(v) as Mentality; })} aria-label="Ausrichtung">
-                  {([-2, -1, 0, 1, 2] as Mentality[]).map((m) => <option key={m} value={m}>{MENTALITY_LABEL[m]}</option>)}
-                </Select></label>
-              </div>
+          <DashPage className="lu-page tm-lu">
+            <DashBox title="Kader" rows={2} flush right={`${t.players.length} Spieler`}>
               <PlayerTable sim={sim} side={side} d={d} sel={sel} drag={drag} down={down} onPick={pick} onPlayer={onPlayer} />
-              <div className="tm-cs-lfoot">
-                <span className="tm-cs-left-n">Verbleibende Wechsel: <b>{Math.max(0, left)}</b></span>
-                <button type="button" className={`ms-btn ${pane === 'taktik' ? 'on' : ''}`} onClick={() => setPane(pane === 'taktik' ? 'system' : 'taktik')}>
-                  <Icon name="tactics" size={22} /> {pane === 'taktik' ? 'Spielsystem zeigen' : 'Taktik öffnen'}
-                </button>
-                <button type="button" className="ms-btn ghost" onClick={() => { setD(initialDraft(sim, side)); setSel(null); setMsg(null); }}>Zurücksetzen</button>
-                <div className="tm-cs-auto">
-                  <span className="tm-sec">Auswechslungen</span>
-                  <label className="tm-radio"><input type="radio" checked={!autoSubs} onChange={() => onAutoSubs(false)} /> Manuell</label>
-                  <label className="tm-radio"><input type="radio" checked={autoSubs} onChange={() => onAutoSubs(true)} /> Co-Trainer wechselt automatisch</label>
-                </div>
-              </div>
-              {(msg || gkWarn || sel) && (
-                <div className={`tm-cs-msg ${msg || gkWarn ? 'warn' : ''}`}>
-                  {msg ?? (gkWarn ? 'Im Tor steht kein Torwart.' : 'Jetzt den Spieler wählen, mit dem getauscht wird – oder einfach ziehen.')}
-                </div>
-              )}
-            </div>
-            <div className="tm-cs-right">
+            </DashBox>
+            <DashBox title={pane === 'taktik' ? 'Taktik' : 'Aufstellung'} rows={2} className="lu-box" right={getFormation(d.formation).label}>
               {pane === 'system'
-                ? <SystemPitch sim={sim} side={side} d={d} sel={sel} drag={drag} down={down} onPick={pick}
-                    onFormation={(id) => upd((x) => { changeFormation(sim, side, x, id); })} />
+                ? <SystemPitch sim={sim} side={side} d={d} sel={sel} drag={drag} down={down} onPick={pick} />
                 : <TacticPane sim={sim} side={side} d={d} onMentality={(m) => upd((x) => { x.mentality = m; })}
                     onTactic={(p) => upd((x) => { x.tactics = { ...x.tactics, ...p }; })} />}
+            </DashBox>
+            <div className="lu-right">
+              <DashBox title="System & Aufstellung" info="formation" className="lu-opt-box">
+                <div className="lu-opts">
+                  <FormationPick sim={sim} d={d} onFormation={(id) => upd((x) => { changeFormation(sim, side, x, id); })} />
+                  <div className="lu-opt-row">
+                    <button type="button" className={`dchip ${pane === 'taktik' ? 'on' : ''}`} onClick={() => setPane(pane === 'taktik' ? 'system' : 'taktik')}>
+                      {pane === 'taktik' ? 'Spielsystem zeigen' : 'Taktik öffnen'}
+                    </button>
+                    <button type="button" className="dchip" onClick={() => { setD(initialDraft(sim, side)); setSel(null); setMsg(null); }}>Zurücksetzen</button>
+                  </div>
+                </div>
+              </DashBox>
+              <DashBox title="Taktik" right={MENTALITY_LABEL[d.mentality]}>
+                <div className="tm-lu-kv"><span>Mannschaftsstärke <InfoTip k="mannschaftsstaerke" /></span><b>{draftTeamStrength(sim, side, d)}</b></div>
+                <label className="tm-lu-kv tm-cs-ment"><span>Ausrichtung</span><Select value={d.mentality} onChange={(v) => upd((x) => { x.mentality = Number(v) as Mentality; })} aria-label="Ausrichtung">
+                  {([-2, -1, 0, 1, 2] as Mentality[]).map((m) => <option key={m} value={m}>{MENTALITY_LABEL[m]}</option>)}
+                </Select></label>
+                <div className="tm-lu-note">Anweisungen, Rollen und Einzelanweisungen änderst du über „Taktik öffnen“ – sie gelten nur in diesem Spiel.</div>
+              </DashBox>
+              <DashBox title="Wechsel & Hinweise" right={<span>Verbleibende Wechsel: <b className="tm-cs-left-n">{Math.max(0, left)}</b></span>}>
+                <div className="tm-lu-kv"><span>Auswechslungen</span>
+                  <span className="tm-cs-auto">
+                    <label className="tm-radio"><input type="radio" checked={!autoSubs} onChange={() => onAutoSubs(false)} /> Manuell</label>
+                    <label className="tm-radio"><input type="radio" checked={autoSubs} onChange={() => onAutoSubs(true)} /> Co-Trainer</label>
+                  </span>
+                </div>
+                <div className="dsec">Hinweise</div>
+                <div className={`tm-cs-msg ${msg || gkWarn ? 'warn' : ''}`}>
+                  {msg ?? (gkWarn ? 'Im Tor steht kein Torwart.' : sel ? 'Jetzt den Spieler wählen, mit dem getauscht wird – oder einfach ziehen.' : ins.length ? `${ins.length} Wechsel geplant.` : 'Klick wählt einen Spieler, ein zweiter Klick tauscht. Ziehen geht in der Liste, auf dem Feld und auf der Bank.')}
+                </div>
+              </DashBox>
             </div>
-          </div>
+          </DashPage>
         )}
         {tab === 'ansprache' && <HalftimeTalk sim={sim} side={side} d={d} onChange={(v) => upd((x) => { x.talk = v; })} />}
         {tab === 'gespraeche' && <PlayerTalks sim={sim} side={side} d={d} onChange={(id, k) => upd((x) => { if (k) x.talks[id] = k; else delete x.talks[id]; })} />}
