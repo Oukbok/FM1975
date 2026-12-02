@@ -13,7 +13,7 @@
 .cmp-page > .yc-fest-l { grid-column: 2 / 3 !important; grid-row: 2 / 4 !important; }
 .cmp-page > .yc-fest-r { grid-column: 3 / 4 !important; grid-row: 2 / 4 !important; }
 .yc-fest-box .dbox-body { overflow-y: auto; }
-.yc-fest-banner { padding: 14px 16px; border: 1px solid var(--border-soft); border-radius: 6px; margin-bottom: 14px; }
+.yc-fest-banner { padding: 14px 16px; border: 1px solid var(--border-soft); border-radius: var(--r-m); margin-bottom: 14px; }
 .yc-fest-title { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .04em; font-size: 15px; color: var(--text-2); margin-bottom: 6px; }
 .yc-fest-banner .dnote { line-height: 1.45; font-size: 14px; }
 .yc-fest-row { display: grid; grid-template-columns: 130px minmax(0, 1fr) 70px; gap: 10px; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--border-soft); }

@@ -40,14 +40,14 @@ button.bnd-tab:hover { filter: brightness(1.08); text-decoration: underline; tex
 .bnd-sheet .bnd-kpis span { font-size: 1.25cqh; }
 .bnd-sheet .bnd-kv { height: var(--ln); padding: 0 0 0.45cqh; border-bottom: 0; align-items: flex-end; font-size: 1.85cqh; line-height: 1; }
 .bnd-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-.bnd-kpis > div { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border: 1px solid var(--bnd-rule); border-radius: 4px; background: var(--bnd-kpi); }
+.bnd-kpis > div { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border: 1px solid var(--bnd-rule); border-radius: var(--r-m); background: var(--bnd-kpi); }
 .bnd-kpis b { font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1.1; color: var(--bnd-ink); }
 .bnd-kpis span { font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--bnd-ink-2); }
 .bnd-kv { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--bnd-rule); font-size: 15px; }
 .bnd-kv > span { color: var(--bnd-ink-2); display: flex; align-items: center; gap: 4px; min-width: 0; }
 .bnd-kv > b { font-weight: 700; color: var(--bnd-ink); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bnd-rep > i { align-self: flex-end; margin-bottom: 0.35cqh; }
-.bnd-rep > i { flex: 1; height: 6px; border-radius: 3px; background: var(--bnd-rule); overflow: hidden; }
+.bnd-rep > i { flex: 1; height: 6px; border-radius: var(--r-s); background: var(--bnd-rule); overflow: hidden; }
 .bnd-rep > i > em { display: block; height: 100%; background: var(--bnd-ink); }
 
 /* Polaroid mit Wappen */
@@ -103,7 +103,7 @@ button.bnd-tab:hover { filter: brightness(1.08); text-decoration: underline; tex
 .bnd-paper-h { font-family: var(--np-serif, Georgia, serif); font-size: 19px; font-weight: 700; line-height: 1.15; color: var(--bnd-ink); }
 .bnd-paper-t { font-family: var(--np-serif, Georgia, serif); font-size: 14px; line-height: 1.3; color: var(--bnd-ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .bnd-paper-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; margin-top: 2px; }
-.bnd-paper-cols i { display: block; height: 3px; border-radius: 1px; background: var(--bnd-rule); }
+.bnd-paper-cols i { display: block; height: 3px; border-radius: var(--r-s); background: var(--bnd-rule); }
 
 /* Meilensteine (oranger Zettel) */
 .bnd-miles { left: 75.4%; top: 72%; width: 11.6%; aspect-ratio: 700 / 714; min-height: 0; --img: var(--bnd-orange); transform: rotate(1.5deg); padding: 1.6% 1.1% 1%; overflow: clip; overflow-clip-margin: 10px; }

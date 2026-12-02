@@ -112,7 +112,7 @@
   --glass: 1; --glass-filter: none; --card-filter: none;
   --photo-veil: linear-gradient(transparent, transparent); --photo-veil-zentrale: var(--photo-veil);
   --photo-filter: none; --photo-filter-zentrale: none;
-  --radius: 6px; --radius-sm: 4px;
+  --radius: var(--r-m); --radius-sm: var(--r-m);
   --shadow: 0 2px 8px rgba(20, 28, 40, 0.12);
   --shadow-lg: 0 14px 40px rgba(20, 28, 40, 0.24);
 
@@ -152,7 +152,7 @@ body { background: var(--paper-page); }
 .hd-nav-item.active { color: var(--accent-ink); }
 .hd-nav-item.active::before {
   content: ''; position: absolute; z-index: -1; left: 4px; right: 4px; top: 26%; bottom: 26%;
-  background: var(--accent); border-radius: 4px;
+  background: var(--accent); border-radius: var(--r-m);
 }
 .hd-nav-item.active::after { background: var(--accent); left: 4px; right: 4px; }
 .hd-club-name { color: var(--navy-ink); }
@@ -165,7 +165,7 @@ body { background: var(--paper-page); }
 .hd-gear:hover { background: rgba(255, 255, 255, 0.14); }
 .hd-gear svg { color: var(--navy-ink); }
 .hd-bar .save-toast { color: var(--navy-ink); }
-.hd-continue { border-radius: 6px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset; }
+.hd-continue { border-radius: var(--r-m); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset; }
 
 /* ---- Bereichskopf (shell/AreaHead.tsx): dunkelblaue Leiste unter der Kopfleiste ---------
    Aktive Unterseite = helles Rechteck mit dunkler Schrift (kleiner Eckenradius, keine Pille),

@@ -10,7 +10,7 @@
 .bf-overlay { z-index: 1100; }
 .bf-modal { max-width: 1500px; }
 .bf-head { gap: 18px; padding: 20px 30px 16px; }
-.bf-head-ico { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--border); flex: 0 0 auto; }
+.bf-head-ico { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: var(--r-l); background: var(--panel-2); border: 1px solid var(--border); flex: 0 0 auto; }
 .bf-head-id { min-width: 0; padding-right: 40px; }
 .bf-head-id h2 { font-size: 30px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bf-head .mx-sub { color: var(--accent); }
@@ -18,7 +18,7 @@
 .bf-tabs { padding: 0 28px; margin: 0; flex: 0 0 auto; gap: 2px; }
 .bf-tabs .tab { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 15px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; padding: 12px 18px; }
 .bf-tabs .tab.active { color: var(--text); border-bottom-color: var(--accent); }
-.bf-count { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); color: var(--text-2); font-family: var(--font-ui); font-size: 12px; font-weight: 800; letter-spacing: 0; }
+.bf-count { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 6px; border-radius: var(--r-l); background: var(--panel-2); border: 1px solid var(--border); color: var(--text-2); font-family: var(--font-ui); font-size: 12px; font-weight: 800; letter-spacing: 0; }
 .tab.active .bf-count { color: var(--accent); border-color: var(--accent); }
 
 .bf-body { padding: 22px 30px 24px; font-size: 16px; line-height: 1.5; color: var(--text); }
@@ -97,7 +97,7 @@
 .bf-change .game-icon { flex: 0 0 auto; margin-top: 2px; }
 .bf-change b { font-size: 16px; color: var(--text); }
 .bf-change p { margin: 2px 0 0; color: var(--text-2); font-size: 15px; }
-.bf-where { display: inline-block; margin-top: 5px; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-3); font-size: 12px; font-weight: 700; }
+.bf-where { display: inline-block; margin-top: 5px; padding: 1px 9px; border-radius: var(--r-l); border: 1px solid var(--border); color: var(--text-3); font-size: 12px; font-weight: 700; }
 
 /* ---------- Archiv (Zentrale › Briefing) ---------- */
 .bf-arch-list { display: flex; flex-direction: column; gap: 4px; }
@@ -106,7 +106,7 @@
 .bf-arch-item.sel { background: var(--panel-2); border-color: var(--border-soft); border-left-color: var(--accent); color: var(--text); }
 .bf-arch-season { font-family: var(--font-display); font-size: 17px; letter-spacing: 1px; color: var(--text); }
 .bf-arch-head { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bf-arch-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 1px 8px; }
+.bf-arch-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent); border: 1px solid var(--accent); border-radius: var(--r-l); padding: 1px 8px; }
 .bf-arch-title { font-family: var(--font-display); font-size: 17px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-2); margin-bottom: 10px; }
 .bf-arch-changes { display: flex; flex-direction: column; }
 .bf-arch-change { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--border-soft); font-size: 14px; }

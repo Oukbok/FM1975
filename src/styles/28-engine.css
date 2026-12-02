@@ -2,6 +2,6 @@
 .mr-lu-st { display: flex; flex-wrap: wrap; gap: 0 14px; padding: 0 0 5px 44px; font-size: 12.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .mr-lu-st span { white-space: nowrap; }
 .mr-lu-st b { color: var(--text-2); font-weight: 600; margin-left: 3px; }
-.mr-lu-toggle { display: inline-flex; gap: 0; margin: 0 0 8px; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+.mr-lu-toggle { display: inline-flex; gap: 0; margin: 0 0 8px; border: 1px solid var(--border); border-radius: var(--r-m); overflow: hidden; }
 .mr-lu-toggle button { background: transparent; border: 0; color: var(--text-3); font-family: var(--font-display); text-transform: uppercase; letter-spacing: .04em; font-size: 12px; padding: 4px 12px; cursor: pointer; }
 .mr-lu-toggle button.on { background: var(--accent); color: var(--bg); }

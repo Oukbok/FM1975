@@ -44,7 +44,7 @@
 .dr-groups { display: flex; flex-direction: column; min-height: 0; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--border); overflow: hidden; }
 .dr-ggrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; overflow-y: auto; min-height: 0; }
 .dr-ggrid.many { grid-template-columns: 1fr 1fr 1fr; }
-.dr-gcard { border: 1px solid var(--border-soft); border-radius: 6px; background: var(--bg-2); padding: 4px 8px 6px; }
+.dr-gcard { border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--bg-2); padding: 4px 8px 6px; }
 .dr-gcard.mine { border-color: var(--accent); }
 .dr-gcard.fresh { background: var(--panel-2); }
 .dr-gname { font-family: var(--font-display); font-size: 16px; letter-spacing: 1px; color: var(--text-3); text-transform: uppercase; }

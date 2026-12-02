@@ -7,7 +7,7 @@
   color: var(--text-3); transition: color 0.15s;
 }
 .dashx-foot-link:hover, .dashx-foot-link:focus-visible { color: var(--text); background: none; border: 0; }
-.dashx-foot-link:focus-visible { outline: 1px solid var(--border); outline-offset: 3px; border-radius: 3px; }
+.dashx-foot-link:focus-visible { outline: 1px solid var(--border); outline-offset: 3px; border-radius: var(--r-s); }
 
 .chm-modal .mx-head { color: var(--text-3); }
 .chm-modal .mx-head h2 { color: var(--text); font-family: var(--font-display); font-weight: 500; font-size: 24px; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -18,8 +18,8 @@
 
 /* Links: Suche, Sprung, Jahrzehnte, Bereiche */
 .chm-nav { display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: auto; }
-.chm-search { width: 100%; box-sizing: border-box; border-radius: 6px; font-size: 13px; }
-.chm-nowbtn { margin-top: 6px; border-radius: 6px; font-family: var(--font-display); font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; font-size: 12px; }
+.chm-search { width: 100%; box-sizing: border-box; border-radius: var(--r-m); font-size: 13px; }
+.chm-nowbtn { margin-top: 6px; border-radius: var(--r-m); font-family: var(--font-display); font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; font-size: 12px; }
 .chm-dec {
   display: flex; justify-content: space-between; align-items: center;
   background: transparent; border: 0; border-left: 2px solid transparent; border-radius: 0;
@@ -55,7 +55,7 @@
 .chm-type svg { opacity: 0.7; filter: grayscale(1); }
 .chm-state {
   font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
-  border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; color: var(--text-3);
+  border: 1px solid var(--border); border-radius: var(--r-m); padding: 1px 6px; color: var(--text-3);
 }
 .chm-state.current { border-color: var(--accent); color: var(--accent); }
 .chm-state.past { color: var(--text-2); }
@@ -79,7 +79,7 @@
 /* Rechtsklick-Menü für Spieler (components/playerMenu/PlayerContextMenu.tsx) */
 .pcm-layer { position: fixed; inset: 0; z-index: 2000; }
 .pcm {
-  position: fixed; display: flex; flex-direction: column; padding: 6px 0; border-radius: 6px;
+  position: fixed; display: flex; flex-direction: column; padding: 6px 0; border-radius: var(--r-m);
   background: var(--panel-2, var(--panel)); border: 1px solid var(--border); box-shadow: 0 14px 40px rgba(var(--shade-rgb), 0.5);
   font-family: var(--font-ui); color: var(--text); animation: ms-in 0.12s ease-out;
 }
@@ -101,7 +101,7 @@
 .pcm-subs { display: flex; flex-direction: column; padding: 2px 0 4px; background: rgba(var(--ink-rgb), .03); border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
 .pcm-subitem { padding: 7px 14px 7px 40px; font-size: 14px; }
 /* Jugendspieler bei den Profis (game/youthCall.ts): Marke in Kader/Aufstellung. */
-.ycall-tag { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--border); background: rgba(var(--ink-rgb), .05); color: var(--text-2); font-size: 12px; font-weight: 600; white-space: nowrap; vertical-align: middle; }
+.ycall-tag { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 1px 6px; border-radius: var(--r-s); border: 1px solid var(--border); background: rgba(var(--ink-rgb), .05); color: var(--text-2); font-size: 12px; font-weight: 600; white-space: nowrap; vertical-align: middle; }
 .ycall-tag svg { color: var(--accent); }
 .ycall-tag.short { padding: 1px 4px; }
 .pcm-note { padding: 8px 14px 4px; color: var(--neg); font-size: 13px; }

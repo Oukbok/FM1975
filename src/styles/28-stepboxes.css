@@ -1,9 +1,9 @@
 /* Kästchen-Skalen (ui/StepBoxes.tsx, Wunsch Pascal 12/2026): Vorbild „Persönlichkeit“ im Spielerprofil. */
 .stepbox { display: inline-flex; gap: 3px; flex: none; vertical-align: middle; --sb-c: var(--text-4); --sb-size: 12px; }
-.stepbox i { display: block; width: var(--sb-size); height: var(--sb-size); border-radius: 2px; border: 1px solid var(--border); background: transparent; box-sizing: border-box; }
+.stepbox i { display: block; width: var(--sb-size); height: var(--sb-size); border-radius: var(--r-s); border: 1px solid var(--border); background: transparent; box-sizing: border-box; }
 .stepbox.sb-s { --sb-size: 9px; gap: 2px; }
 .stepbox.sb-xs { --sb-size: 6px; gap: 2px; }
-.stepbox.sb-xs i { border-radius: 1px; }
+.stepbox.sb-xs i { border-radius: var(--r-s); }
 .stepbox i.on { background: var(--sb-c); border-color: var(--sb-c); }
 .stepbox.unknown i { border-style: dashed; border-color: var(--text-4); }
 .stepbox[data-tone="1"] { --sb-c: var(--st-1); }

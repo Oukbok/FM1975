@@ -24,7 +24,7 @@
 .mk.pl .mk-only-wrap { gap: 13.33px; font-size: 18.67px; color: var(--text); }
 .mk.pl .mk-extra { font-size: 18.67px; color: var(--text); }
 .mk.pl .mk-kv { gap: 8px; }
-.mk.pl .mk-need { font-size: 17.33px; padding: 4px 9.33px; border: 1.33px solid var(--border); border-radius: 4px; background: var(--pop-bg, transparent); color: var(--text); line-height: 1.2; }
+.mk.pl .mk-need { font-size: 17.33px; padding: 4px 9.33px; border: 1.33px solid var(--border); border-radius: var(--r-m); background: var(--pop-bg, transparent); color: var(--text); line-height: 1.2; }
 .mk.pl .mk-need.short { color: var(--neg); border-color: currentColor; }
 
 /* ---- Tabelle: feste Spalten, Zellen 0 8px (×4/3), alles × --pl-scale ---- */

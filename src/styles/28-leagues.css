@@ -25,7 +25,7 @@
 .cmp-ties { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
 .cmp-tie {
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
-  padding: 6px 10px; border: 1px solid var(--border-soft); border-radius: 6px; background: var(--panel); font-size: 15px;
+  padding: 6px 10px; border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--panel); font-size: 15px;
 }
 .cmp-tie.mine { box-shadow: inset 3px 0 0 var(--accent); }
 .cmp-tie.clickable { cursor: pointer; }
@@ -48,7 +48,7 @@
 }
 .rb-col.on .rb-head { color: var(--accent); border-color: var(--accent); }
 .rb-ties { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-around; gap: 3px; }
-.rb-tie { border: 1px solid var(--border-soft); border-radius: 4px; background: var(--panel); padding: 2px 7px; font-size: 13px; line-height: 18px; }
+.rb-tie { border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--panel); padding: 2px 7px; font-size: 13px; line-height: 18px; }
 .rb-tie.mine { box-shadow: inset 3px 0 0 var(--accent); }
 .rb-tie.clickable { cursor: pointer; }
 .rb-tie.clickable:hover { border-color: var(--border); }
@@ -155,9 +155,9 @@
 .md-home .cmp-team, .md-away .cmp-team { min-width: 0; max-width: 100%; }
 .md-row .cmp-team-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .md-score { display: flex; flex-direction: column; align-items: stretch; text-align: center; }
-.md-score b { background: var(--navy); color: var(--navy-ink); font-family: var(--font-display); font-size: 17px; line-height: 26px; border-radius: 3px 3px 0 0; }
-.md-score small { background: rgba(var(--ink-rgb), 0.38); color: var(--navy-ink); font-size: 12px; line-height: 17px; border-radius: 0 0 3px 3px; }
-.md-score b:only-child { border-radius: 3px; }
+.md-score b { background: var(--navy); color: var(--navy-ink); font-family: var(--font-display); font-size: 17px; line-height: 26px; border-radius: var(--r-s) var(--r-s) 0 0; }
+.md-score small { background: rgba(var(--ink-rgb), 0.38); color: var(--navy-ink); font-size: 12px; line-height: 17px; border-radius: 0 0 var(--r-s) var(--r-s); }
+.md-score b:only-child { border-radius: var(--r-s); }
 .ind-team { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 
 /* ---- Relegation/Play-offs unter der Ligatabelle (views/stats/competition/RelegationStrip.tsx) ---- */
@@ -170,7 +170,7 @@
 .rgx-note { color: var(--text-3); font-size: 13px; padding-left: 12px; }
 .rgx-tie { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; }
 .rgx-stage { font-size: 12px; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; }
-.rgx-leg { display: grid; grid-template-columns: 52px minmax(0, 1fr) 118px minmax(0, 1fr); align-items: center; gap: 8px; padding: 3px 6px; border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 13.5px; text-align: left; border-radius: 4px; }
+.rgx-leg { display: grid; grid-template-columns: 52px minmax(0, 1fr) 118px minmax(0, 1fr); align-items: center; gap: 8px; padding: 3px 6px; border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 13.5px; text-align: left; border-radius: var(--r-m); }
 .rgx-leg.link { cursor: pointer; }
 .rgx-leg.link:hover { background: var(--panel-2); }
 .rgx-leg:disabled { opacity: 1; cursor: default; }

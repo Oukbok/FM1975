@@ -19,9 +19,9 @@
 .ce-tab-l { display: inline-flex; align-items: center; gap: 8px; }
 .ce-tab-l .kt-img, .ce-tab-l svg, .ce-tab-l img { flex: 0 0 auto; }
 .modal-xl.ce-modal .ce-body.ce-body-kit { overflow: hidden; display: block; padding: 18px 24px; }
-.ce-modal .ce-crest-preview { border-radius: 6px; }
+.ce-modal .ce-crest-preview { border-radius: var(--r-m); }
 .ce-crest-kits { display: flex; gap: 28px; padding: 6px 0; }
-.ce-crest-kits .kt-img { background: var(--kt-stage); border-radius: 6px; padding: 8px; box-sizing: content-box; }
+.ce-crest-kits .kt-img { background: var(--kt-stage); border-radius: var(--r-m); padding: 8px; box-sizing: content-box; }
 .ce-foot-note { margin-right: auto; font-size: 12.5px; color: var(--text-3); }
 .ce-modal .ce-saved { margin-right: 14px; }
 
@@ -33,7 +33,7 @@
 .kt-col { display: flex; flex-direction: column; gap: 9px; min-width: 0; min-height: 0; }
 .kt-stage {
   flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center;
-  background: var(--kt-stage); border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+  background: var(--kt-stage); border: 1px solid var(--border); border-radius: var(--r-m); overflow: hidden;
 }
 .kt-actions { display: flex; gap: 8px; flex: 0 0 auto; }
 .kt-actions .b3 { flex: 1 1 0; }
@@ -50,7 +50,7 @@
 .kt-colors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; }
 .kt-colors .kt-field { grid-template-columns: minmax(0, 1fr); gap: 3px; }
 .kt-color {
-  width: 100%; height: 30px; padding: 2px; border-radius: 4px; cursor: pointer;
+  width: 100%; height: 30px; padding: 2px; border-radius: var(--r-m); cursor: pointer;
   border: 1px solid var(--border); background: var(--panel-2);
 }
 .kt-switches { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
@@ -68,7 +68,7 @@
 .kt-tpls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; min-height: 0; }
 .kt-tpl {
   aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; padding: 3px; cursor: pointer;
-  background: var(--kt-stage); border: 1px solid var(--border); border-radius: 4px; min-width: 0;
+  background: var(--kt-stage); border: 1px solid var(--border); border-radius: var(--r-m); min-width: 0;
 }
 .kt-tpl:hover { border-color: var(--text-3); }
 .kt-tpl.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
@@ -79,14 +79,14 @@
 
 /* --- Fenster im Datensatz-Editor (feste Größe) --- */
 .kt-edkit { background: none; border: none; cursor: pointer; padding: 0; color: inherit; }
-.kt-edkit .kt-img { background: var(--kt-stage); border-radius: 6px; }
+.kt-edkit .kt-img { background: var(--kt-stage); border-radius: var(--r-m); }
 .kt-modal-back {
   position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
   background: rgba(var(--shade-rgb), 0.6);
 }
 .kt-modal {
   width: min(1280px, calc(94 * var(--vw, 1vw))); height: min(760px, calc(92 * var(--vh, 1vh))); display: flex; flex-direction: column;
-  background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-l); overflow: hidden;
 }
 .kt-modal-head { display: flex; align-items: center; gap: 18px; padding: 12px 18px; border-bottom: 1px solid var(--border); }
 .kt-modal-head b { margin-right: auto; font-size: 16px; color: var(--text); }

@@ -157,7 +157,7 @@
 .rb-col { min-width: 190px; }
 .rb-head { font-size: 13px; padding: 0 2px 8px; margin-bottom: 8px; }
 .rb-ties { gap: 10px; }
-.rb-tie { padding: 6px 12px; font-size: 18px; line-height: 30px; border-radius: 6px; }
+.rb-tie { padding: 6px 12px; font-size: 18px; line-height: 30px; border-radius: var(--r-m); }
 .rb-tie.mine { box-shadow: inset 4px 0 0 var(--accent); }
 .rb-team { gap: 10px; color: var(--text-2); }
 .rb-team .cmp-team { gap: 10px; }
@@ -185,7 +185,7 @@
 .lu-sec-xi .lu-sec-head td { box-shadow: inset 3px 0 0 var(--row-xi-edge); }
 .lu-sec-bench .lu-sec-head td { box-shadow: inset 3px 0 0 var(--row-bench-edge); }
 .sq-legend { display: inline-flex; align-items: center; gap: 12px; color: var(--text-3); font-size: 13px; }
-.sq-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.sq-legend i { display: inline-block; width: 12px; height: 12px; border-radius: var(--r-s); margin-right: 5px; vertical-align: -1px; }
 .sq-legend .xi { background: var(--row-xi-edge); } .sq-legend .bench { background: var(--row-bench-edge); }
 
 /* Feste Spalten (Wunsch Pascal): ui/stableTables.ts misst jede Tabelle beim ersten Zeigen und schreibt die

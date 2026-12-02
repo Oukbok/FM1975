@@ -48,7 +48,7 @@
   font-weight: 800;
   color: var(--bg, #12151b);
   background: var(--accent, #F1A037);
-  border-radius: var(--radius-sm, 8px);
+  border-radius: var(--radius-sm, var(--r-l));
 }
 .youth-class-name {
   font-size: 15px;
@@ -79,7 +79,7 @@
 }
 .youth-attr-row .attr-bar {
   height: 8px;
-  border-radius: 5px;
+  border-radius: var(--r-m);
   background: var(--panel-2);
   overflow: hidden;
 }

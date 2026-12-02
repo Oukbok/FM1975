@@ -59,7 +59,7 @@
 
 .np-rubric { font-size: 12.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); display: flex; gap: 8px; align-items: center; }
 .np-rubric { color: var(--text); }
-.np-rubric::before { content: ''; width: 4px; height: 12px; background: var(--accent); border-radius: 1px; }
+.np-rubric::before { content: ''; width: 4px; height: 12px; background: var(--accent); border-radius: var(--r-s); }
 .np-text { margin: 0; font-size: 15.5px; line-height: 1.45; color: var(--text-2); hyphens: auto; }
 .np-dek { font-size: 14.5px; color: var(--text-3); margin: 2px 0 6px; font-weight: 600; }
 .rumor { font-style: italic; }
@@ -69,13 +69,13 @@
 /* ---------------------------------------------------------------- Spalten */
 
 /* Bilder */
-.np-face { display: inline-block; cursor: pointer; border-radius: 8px; line-height: 0; position: relative; }
+.np-face { display: inline-block; cursor: pointer; border-radius: var(--r-l); line-height: 0; position: relative; }
 .np-face:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
 .np-face:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .np-coach { cursor: default; }
 .np-coach:hover { outline: 0; }
 .np-face-cap { display: block; font-size: 12px; color: var(--text-3); line-height: 1.2; text-align: center; margin-top: 3px; }
-.np-crestimg { display: inline-flex; align-items: center; justify-content: center; background: var(--bg-2); border: 1px solid var(--border-soft); border-radius: 8px; }
+.np-crestimg { display: inline-flex; align-items: center; justify-content: center; background: var(--bg-2); border: 1px solid var(--border-soft); border-radius: var(--r-l); }
 .np-crest { display: inline-flex; line-height: 0; }
 .np-dot { display: inline-block; border-radius: 50%; }
 
@@ -110,7 +110,7 @@
 .np-art-res, .np-art-who { margin-top: 16px; max-width: 640px; }
 .np-art-who { max-width: none; }
 .np-art-chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.np-who { display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; border: 1px solid var(--border-soft); border-radius: 6px; cursor: pointer; background: var(--bg-2); }
+.np-who { display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; border: 1px solid var(--border-soft); border-radius: var(--r-m); cursor: pointer; background: var(--bg-2); }
 .np-who:hover { border-color: var(--border); }
 .np-who > span:last-child { display: flex; flex-direction: column; font-size: 15px; color: var(--text); line-height: 1.25; }
 .np-who small { font-size: 12.5px; color: var(--text-3); }
@@ -118,6 +118,6 @@
 
 /* Eigenes Spielerfoto aus dem Datensatz (Editor › Spielerfotos): Hochformat 4:5, Kopf oben im Bild;
    bis 1985 (np-e1) im Druck der Zeit schwarzweiß. */
-.np-photo { overflow: hidden; border: 1px solid rgba(var(--ink-rgb), 0.25); border-radius: 2px; background: var(--bg-2); }
+.np-photo { overflow: hidden; border: 1px solid rgba(var(--ink-rgb), 0.25); border-radius: var(--r-s); background: var(--bg-2); }
 .np-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 .np-e1 .np-photo img { filter: grayscale(1) contrast(1.05); }

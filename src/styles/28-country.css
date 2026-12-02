@@ -17,7 +17,7 @@
 .dr-ov-sub .cflag-nat, .dr-opp-row .cflag-nat { vertical-align: -2px; margin-right: 2px; }
 
 .cnx-head .cnx-flag { display: inline-flex; flex: none; }
-.cnx-head .cnx-flag .cflag { border-radius: 3px; }
+.cnx-head .cnx-flag .cflag { border-radius: var(--r-s); }
 .cnx-sub2 { font-size: 13px; opacity: 0.75; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .cnx-body > .dbox { min-height: 0; }
@@ -51,8 +51,8 @@
 .cnx-dec { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; height: 92px; }
 .cnx-dec-col { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 0; font-size: 12.5px; color: var(--text-3); }
 .cnx-dec-col b { color: var(--text-2); font-weight: 600; font-size: 13px; }
-.cnx-dec-bar { flex: 1; width: 60%; min-height: 0; display: flex; align-items: flex-end; border-radius: 3px; background: rgba(var(--ink-rgb), 0.06); overflow: hidden; }
-.cnx-dec-bar i { display: block; width: 100%; border-radius: 3px 3px 0 0; background: var(--text-3); }
+.cnx-dec-bar { flex: 1; width: 60%; min-height: 0; display: flex; align-items: flex-end; border-radius: var(--r-s); background: rgba(var(--ink-rgb), 0.06); overflow: hidden; }
+.cnx-dec-bar i { display: block; width: 100%; border-radius: var(--r-s) var(--r-s) 0 0; background: var(--text-3); }
 .cnx-dec-col.now { color: var(--text); }
 .cnx-dec-col.now b { color: var(--text); }
 .cnx-dec-col.now .cnx-dec-bar i { background: var(--club-accent, var(--accent)); }
@@ -86,7 +86,7 @@
 .cflag-edge { stroke: var(--flag-edge); stroke-width: 1; }
 /* Übersicht › Ligaruf: Fünfjahreswertung kompakt (Punkte je Saison, Startplätze der Folgesaison, game/coefficients.ts) */
 .cnx-coef-seasons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 2px 0 4px; }
-.cnx-coef-seasons span { display: flex; flex-direction: column; align-items: center; padding: 3px 0; border: 1px solid var(--border-soft); border-radius: 3px; }
+.cnx-coef-seasons span { display: flex; flex-direction: column; align-items: center; padding: 3px 0; border: 1px solid var(--border-soft); border-radius: var(--r-s); }
 .cnx-coef-seasons small { font-size: 11.5px; color: var(--text-4); font-variant-numeric: tabular-nums; }
 .cnx-coef-seasons b { font-size: 14px; font-variant-numeric: tabular-nums; }
 .cnx-slots { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; color: var(--text-2); }

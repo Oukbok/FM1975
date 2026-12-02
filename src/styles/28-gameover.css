@@ -40,7 +40,7 @@
 .go-stat-s { font-size: 18px; line-height: 26px; color: var(--text-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 
 .go-titles { display: flex; flex-wrap: nowrap; align-items: center; column-gap: 12px; overflow: hidden; }
-.go-chip { flex: none; height: 46px; padding: 0 22px; display: inline-flex; align-items: center; font-size: 19px; font-weight: 700; color: var(--accent-ink); background: var(--gold); border-radius: 23px; white-space: nowrap; }
+.go-chip { flex: none; height: 46px; padding: 0 22px; display: inline-flex; align-items: center; font-size: 19px; font-weight: 700; color: var(--accent-ink); background: var(--gold); border-radius: var(--r-l); white-space: nowrap; }
 .go-none { font-size: 22px; color: var(--text-3); font-style: italic; }
 
 .go-foot { display: grid; grid-template-columns: minmax(0, 1fr) 470px 300px; column-gap: 18px; align-items: end; border-top: 1px solid var(--border-soft); }
