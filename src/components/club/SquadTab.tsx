@@ -1,7 +1,10 @@
-// Reiter „Kader“: Kadertabelle (Klick = Spielerprofil, Verhandeln) | Kaderstruktur | Vertragslage
-import { SortTh as Th, type SortState } from '../../ui/SortTh';
+// Reiter „Kader“: Kadertabelle wie im Transfermarkt (Klick wählt, Doppelklick = Spielerprofil,
+// „Verhandeln“ für den gewählten Spieler in der Kopfzeile) | Kaderstruktur | Vertragslage
+import { PlayerTable, type PlCol } from '../playerList/PlayerTable';
+import { PlayerCell } from '../playerList/PlayerListCells';
+import { NatFlagTip } from '../competition/CountryFlag';
+import { POSITION_NAMES_DE } from '../../engine/positions';
 import { LeaderName } from '../player/LeaderMark';
-import Short from '../../ui/Short';
 import { useState } from 'react';
 import { activeTalks, talkBlocker } from '../../game/transferTalks';
 import { Player } from '../../types';
@@ -16,15 +19,11 @@ import { valueSpan } from '../../game/knownMoney';
 import { knowCtx } from '../../game/playerPool';
 import { EstMoney } from '../EstMoney';
 
-type Sort = 'nr' | 'name' | 'pos' | 'ovr' | 'pot' | 'age' | 'val' | 'ctr';
 const GROUP_ORDER = ['GK', 'DEF', 'MID', 'ATT'];
 const IDEAL: Record<string, number> = { GK: 2, DEF: 6, MID: 6, ATT: 4 };
 
 export default function SquadTab({ g, d, openPlayer, onTalk, talkErr }: ClubTabProps & { onTalk: (id: string) => void; talkErr: string | null }) {
-  const [sort, setSortKey] = useState<Sort>('pos');
-  const [desc, setDesc] = useState(false);
-  // Wunsch Pascal: jede Spalte sortierbar, zweiter Klick dreht die Reihenfolge um.
-  const setSort = (k: Sort) => { if (k === sort) setDesc((x) => !x); else { setSortKey(k); setDesc(false); } };
+  const [sel, setSel] = useState<string | null>(null);
   const [grp, setGrp] = useState('all');
   const today = g.calendar.currentDate;
   // Fremde Vereine: Schätzung (game/knowledge.ts) – sortiert/gemittelt nach der Mitte der Spanne.
@@ -41,22 +40,27 @@ export default function SquadTab({ g, d, openPlayer, onTalk, talkErr }: ClubTabP
   }
   const mid = new Map(all.map((p) => [p.id, scoutMid(p, g)]));
   const potOf = (p: Player) => mid.get(p.id) ?? scoutMid(p, g);
-  const base = (a: Player, b: Player) => {
-    switch (sort) {
-      case 'nr': return (a.shirtNumber || 999) - (b.shirtNumber || 999);
-      case 'name': return a.lastName.localeCompare(b.lastName, 'de') || a.fullName.localeCompare(b.fullName, 'de');
-      case 'pos': return GROUP_ORDER.indexOf(groupOf(a)) - GROUP_ORDER.indexOf(groupOf(b)) || b.overall - a.overall;
-      case 'pot': return potOf(b) - potOf(a) || b.overall - a.overall;
-      case 'age': return a.age - b.age;
-      case 'val': return (val.get(b.id)?.mid ?? 0) - (val.get(a.id)?.mid ?? 0);
-      case 'ctr': return a.contract.expiryDate.localeCompare(b.contract.expiryDate);
-      default: return b.overall - a.overall;
-    }
-  };
-  const cmp = (a: Player, b: Player) => (desc ? -base(a, b) : base(a, b));
-  const list = all.filter((p) => grp === 'all' || groupOf(p) === grp).sort(cmp);
-  const ss: SortState<Sort> = { sort, desc, onSort: setSort };
+  // Grundreihenfolge: Mannschaftsteil, darin Stärke; Spaltenköpfe sortieren um (Paket 5, Vorbild Transfermarkt).
+  const list = all.filter((p) => grp === 'all' || groupOf(p) === grp)
+    .sort((a, b) => GROUP_ORDER.indexOf(groupOf(a)) - GROUP_ORDER.indexOf(groupOf(b)) || b.overall - a.overall);
+  const club = d.crestClub;
+  const cols: PlCol<Player>[] = [
+    { k: 'nr', head: 'Nr.', w: 'pl-w-nr', cls: 'ctr mk-num', sort: (p) => p.shirtNumber || 999, cell: (p) => <span className="muted">{p.shirtNumber || ''}</span> },
+    { k: 'name', head: 'Spieler', w: 'pl-w-player', sort: (p) => `${p.lastName} ${p.fullName}`,
+      cell: (p) => <PlayerCell r={{ id: p.id, name: p.fullName, pos: p.naturalPosition, age: p.age, player: p }} club={club}
+        sub={<>{POSITION_NAMES_DE[p.naturalPosition] ?? p.naturalPosition}{p.transferListed && <> · <span className="pl-squadrole xi">Transferliste</span></>}</>} /> },
+    { k: 'age', head: 'Alter', w: 'pl-w-age', cls: 'ctr mk-num', sort: (p) => p.age, cell: (p) => p.age },
+    { k: 'nat', head: 'Nat.', w: 'pl-w-nat', cls: 'ctr', cell: (p) => <span className="mk-nat"><NatFlagTip nat={p.nationality} height={64 / 3} /></span> },
+    { k: 'pos', head: 'Pos.', w: 'pl-w-pos', cls: 'nowrap pl-c-pos', cell: (p) => <PosBadge p={p} count /> },
+    { k: 'ovr', head: 'Stärke', w: 'pl-w-ov', cls: 'ctr mk-num nowrap', sort: (p) => ovSpan(p).mid, desc: true, cell: (p) => <b className="mk-ov"><EstValue s={ovSpan(p)} /></b> },
+    { k: 'pot', head: 'Potenzial', w: 'pl-w-pot', cls: 'nowrap', sort: potOf, desc: true, cell: (p) => <ScoutStarBar p={p} /> },
+    { k: 'val', head: 'Marktwert', w: 'pl-w-money', cls: 'nowrap', sort: (p) => val.get(p.id)?.mid ?? 0, desc: true, cell: (p) => <b className="pl-money"><EstMoney s={val.get(p.id) ?? valueSpan(g, p, kctx)} kind="price" /></b> },
+    { k: 'ctr', head: 'Vertrag', w: 'pl-w-rest', cls: 'ctr mk-num nowrap', sort: (p) => p.contract.expiryDate, help: 'Restlaufzeit in Monaten',
+      cell: (p) => <span className="muted">{monthsUntil(today, p.contract.expiryDate)} M.</span> },
+  ];
   const running = new Set(activeTalks(g).map((t) => t.playerId));
+  const selP = list.find((p) => p.id === sel);
+  const selBlock = selP && !running.has(selP.id) ? talkBlocker(g, selP) : null;
   const expiring = all.filter((p) => monthsUntil(today, p.contract.expiryDate) <= 12).sort((a, b) => b.overall - a.overall);
   const unhappy = all.filter((p) => p.transferListed || p.contract.satisfaction < 60).sort((a, b) => b.overall - a.overall);
 
@@ -64,40 +68,12 @@ export default function SquadTab({ g, d, openPlayer, onTalk, talkErr }: ClubTabP
     <>
       <DashBox title={`Kader (${all.length})`} icon="squad" span={2} rows={2} flush
         right={<span className="dbtnrow">
+          {!d.isPlayerClub && selP && <button className={`dchip ${selBlock ? '' : 'on'}`} title={selBlock ?? 'Transferverhandlung starten'} aria-disabled={!!selBlock || undefined}
+            onClick={() => { if (!selBlock) onTalk(selP.id); }}>{running.has(selP.id) ? `${selP.lastName}: fortsetzen` : `Mit ${selP.lastName} verhandeln`}</button>}
           <button className={`dchip ${grp === 'all' ? 'on' : ''}`} onClick={() => setGrp('all')}>Alle</button>
           {GROUP_ORDER.map((k) => <button key={k} className={`dchip ${grp === k ? 'on' : ''}`} onClick={() => setGrp(k)}>{GROUP_DE[k]}</button>)}
         </span>}>
-        <table className="dtable rl-players">
-          <thead><tr>
-            <Th s={ss} k="nr" cls="ctr" pri={2}>#</Th><Th s={ss} k="name" flex>Name</Th><Th s={ss} k="pos" cls="ctr">Pos</Th><Th s={ss} k="age" cls="num">Alter</Th>
-            <Th s={ss} k="ovr" cls="num">Stärke</Th><Th s={ss} k="pot"><Short s="Pot.">Potenzial</Short></Th><Th s={ss} k="val" cls="num"><Short s="Wert">Marktwert</Short></Th><Th s={ss} k="ctr" cls="num" pri={3}>Vertrag</Th>
-            {!d.isPlayerClub && <th />}
-          </tr></thead>
-          <tbody>
-            {list.map((p) => {
-              const block = running.has(p.id) ? null : talkBlocker(g, p);
-              return (
-                <tr key={p.id} data-pid={p.id} className="clickable" onClick={() => openPlayer(p.id)}>
-                  <td className="ctr muted">{p.shirtNumber || ''}</td>
-                  <td className="nowrap rl-name"><LeaderName p={p}>{p.fullName}</LeaderName>{p.transferListed && <span className="cmx-tag">Transferliste</span>}</td>
-                  <td className="ctr"><PosBadge p={p} /></td>
-                  <td className="num">{p.age}</td>
-                  <td className="num"><b><EstValue s={ovSpan(p)} /></b></td>
-                  <td className="nowrap"><ScoutStarBar p={p} /></td>
-                  <td className="num nowrap"><EstMoney s={val.get(p.id) ?? valueSpan(g, p, kctx)} kind="price" /></td>
-                  <td className="num muted">{monthsUntil(today, p.contract.expiryDate)} M.</td>
-                  {!d.isPlayerClub && (
-                    <td className="num" onClick={(e) => e.stopPropagation()}>
-                      <button className={`dchip ${block ? '' : 'on'}`} title={block ?? 'Transferverhandlung starten'} aria-disabled={!!block || undefined} onClick={() => { if (!block) onTalk(p.id); }}>
-                        {running.has(p.id) ? 'Fortsetzen' : 'Verhandeln'}
-                      </button>
-                    </td>
-                  )}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <PlayerTable rows={list} rowId={(p) => p.id} cols={cols} selectedId={sel} onSelect={setSel} onOpen={openPlayer} />
       </DashBox>
 
       <DashBox title="Kaderstruktur" icon="dashKader">
