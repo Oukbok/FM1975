@@ -2,7 +2,7 @@ import SuspensionCard from '../../components/status/SuspensionCard';
 import { RoleBadge } from '../../components/player/RoleBadge';
 import { YouthCallTag } from '../../components/player/YouthCallTag';
 import { youthCallLeft } from '../../game/youthCall';
-import { LeaderName, LeaderLegend } from '../../components/player/LeaderMark';
+import { LeaderLegend } from '../../components/player/LeaderMark';
 
 import { autoFillLineup } from '../../engine/lineupAI';
 import { promiseLineupPrefs } from '../../game/seasonPromisesGame';
@@ -13,10 +13,12 @@ import { Player } from '../../types';
 import { DashBox, DashPage, KV, Kpi, Meter } from '../../ui/DashPage';
 import { fmtDM, vColor, fmtWage, wageUnit } from '../../ui/format';
 import { PlayerFitness, PlayerForm, PlayerFreshness, PlayerMorale, MORALE_100, playerMorale100 } from '../../components/status';
-import { InfoTip } from '../../ui/InfoTip';
 import { GROUP_DE, ScoutStarBar, avg, groupOf, scoutMid } from '../shared';
-import FaceThumb from '../../components/FaceThumb';
-import { PlayerInfoButton } from '../../components/playerCard/PlayerCardFloat';
+import { PlayerTable, type PlCol } from '../../components/playerList/PlayerTable';
+import { PlayerCell } from '../../components/playerList/PlayerListCells';
+import { NatFlagTip } from '../../components/competition/CountryFlag';
+import { POSITION_NAMES_DE } from '../../engine/positions';
+import { INFO_TEXTS, type InfoKey } from '../../data/infoTexts';
 import { useState } from 'react';
 import { SubTabsPage, useSubTab } from '../../ui/SubTabs';
 import { demandFor, offerContract } from '../../game/contracts';
@@ -24,7 +26,6 @@ import Icon from '../../components/Icon';
 import { PlayerTalkModal } from './talk/PlayerTalkModal';
 import PosBadge from '../../components/PosBadge';
 import Select from '../../ui/Select';
-import { SortTh as Th, type SortState } from '../../ui/SortTh';
 import { playablePositions } from '../../ui/positionBadges';
 import Short from '../../ui/Short';
 import { setShirtNumber } from '../../game/squads';
@@ -33,26 +34,20 @@ import { RegistrationBox } from './RegistrationBox';
 // =============================================================================
 // KADER — sortierbare Kadertabelle, Kaderstruktur, Registrierung (mit Ausfällen/Frische)
 // =============================================================================
-export type SquadSort = 'shirt' | 'name' | 'pos' | 'ovr' | 'pot' | 'form' | 'fri' | 'fit' | 'mor' | 'role' | 'age' | 'apps' | 'goals' | 'status';
 
 const GROUP_ORDER = ['GK', 'DEF', 'MID', 'ATT'];
 /** Reihenfolge beim Sortieren nach Position (stärkste Position je Spieler, Wunsch Pascal). */
 const POS_SORT = ['TW', 'LIB', 'IV', 'LV', 'RV', 'DM', 'ZM', 'LM', 'RM', 'OM', 'LA', 'RA', 'HS', 'MS'];
-/** Spalten, die beim ersten Klick aufsteigend sortieren (sonst höchster Wert zuerst). */
-const ASC_FIRST: SquadSort[] = ['shirt', 'name', 'pos', 'age', 'status'];
 const bestPos = (p: Player) => { const i = POS_SORT.indexOf(playablePositions(p)[0]?.pos ?? p.naturalPosition); return i < 0 ? 99 : i; };
 /** Status: verletzt (nach Ausfalltagen), gesperrt, fit. */
+/** Erklärung am Spaltenkopf (Tooltip statt i-Knopf, wie im Transfermarkt). */
+const helpOf = (k: InfoKey): string => { const e = INFO_TEXTS[k] as { title: string; text: unknown }; return typeof e.text === 'string' ? `${e.title}: ${e.text}` : e.title; };
 const statusRank = (p: Player) => (p.availability === 'injured' ? 1000 - (p.injury?.daysRemaining ?? 0) : p.suspensionMatches > 0 ? 2000 - p.suspensionMatches : 3000);
 
 export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
   const [sel, setSel] = useState<string | null>(null);
   const [talk, setTalk] = useState<string | null>(null);
   const [, setTick] = useState(0);
-  const [sortBy, setSortRaw] = useState<SquadSort>('pos');
-  const [desc, setDesc] = useState(false);
-  // Erneuter Klick auf dieselbe Spalte dreht die Richtung um (Wunsch Pascal).
-  const setSortBy = (k: SquadSort) => { if (k === sortBy) setDesc((d) => !d); else { setSortRaw(k); setDesc(!ASC_FIRST.includes(k)); } };
-  const ss: SortState<SquadSort> = { sort: sortBy, desc, onSort: setSortBy };
   const [grp, setGrp] = useSubTab<string>('kader.uebersicht', 'all');
   const club = g.clubs[g.managedClubId];
   const all = club.playerIds.map((id) => g.players[id]).filter(Boolean);
@@ -61,31 +56,41 @@ export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
     : autoFillLineup(club, g.players, club.tactics, eraRules(Number(g.calendar.currentDate.slice(0, 4))).benchSize, promiseLineupPrefs(g));
   const xiIds = new Set(Object.values(lu.lineupMap ?? {}));
   const benchIds = new Set((lu.substitutes ?? []).filter((id) => !xiIds.has(id)));
-  const roleCls = (id: string) => (xiIds.has(id) ? 'sq-xi' : benchIds.has(id) ? 'sq-bench' : '');
-  // Aufsteigender Vergleich; bei Gleichstand immer Stärke absteigend, dann Name.
-  const base = (a: Player, b: Player): number => {
-    switch (sortBy) {
-      case 'shirt': return (a.shirtNumber ?? 999) - (b.shirtNumber ?? 999);
-      case 'name': return a.lastName.localeCompare(b.lastName, 'de') || a.fullName.localeCompare(b.fullName, 'de');
-      case 'pos': return bestPos(a) - bestPos(b);
-      case 'pot': return scoutMid(a) - scoutMid(b);
-      case 'form': return a.form - b.form;
-      case 'fri': return (a.frische ?? 100) - (b.frische ?? 100);
-      case 'fit': return a.attributes.fitness - b.attributes.fitness;
-      case 'mor': return playerMorale100(a) - playerMorale100(b);
-      case 'role': return (a.role?.sat ?? 60) - (b.role?.sat ?? 60);
-      case 'age': return a.age - b.age;
-      case 'apps': return a.seasonStats.appearances - b.seasonStats.appearances;
-      case 'goals': return a.seasonStats.goals - b.seasonStats.goals;
-      case 'status': return statusRank(a) - statusRank(b);
-      default: return a.overall - b.overall;
-    }
-  };
-  const cmp = (a: Player, b: Player): number => {
-    const c = base(a, b);
-    return (desc ? -c : c) || (b.overall - a.overall) || a.fullName.localeCompare(b.fullName, 'de');
-  };
-  const squad = all.filter((p) => grp === 'all' || groupOf(p) === grp).sort(cmp);
+  const squadRole = (id: string) => (xiIds.has(id) ? 'Startelf' : benchIds.has(id) ? 'Bank' : null);
+  const today = g.calendar.currentDate;
+  // Spalten nach dem Transfermarkt-Vorbild (Paket 5): keine Zeilentönung (Startelf/Bank in der
+  // Unterzeile), Rückennummer als Zahl (Klick öffnet die Auswahl), Status nur bei Ausfall.
+  const cols: PlCol<Player>[] = [
+    { k: 'shirt', head: 'Nr.', w: 'pl-w-nr', cls: 'ctr', sort: (x) => x.shirtNumber ?? 999, stop: true, help: 'Rückennummer – Klick auf die Zahl vergibt sie neu',
+      cell: (pl) => <Select size="s" className="pl-shirt" width="100%" popWidth={230} listHeight={420} value={pl.shirtNumber} title="Rückennummer vergeben"
+        onChange={(v) => { setShirtNumber(club, g.players, pl.id, Number(v)); onChange?.(); setTick((t) => t + 1); }}
+        options={Array.from({ length: 99 }, (_, i) => {
+          const n = i + 1; const who = all.find((x) => x.shirtNumber === n && x.id !== pl.id);
+          return { value: n, text: String(n), label: who ? `${n} · ${who.lastName} (Tausch)` : String(n) };
+        })} /> },
+    { k: 'name', head: 'Spieler', w: 'pl-w-player', sort: (x) => `${x.lastName} ${x.fullName}`,
+      cell: (pl) => { const r = squadRole(pl.id); return <PlayerCell r={{ id: pl.id, name: pl.fullName, pos: pl.naturalPosition, age: pl.age, player: pl }} club={club} tag={<YouthCallTag p={pl} short />}
+        sub={<>{POSITION_NAMES_DE[pl.naturalPosition] ?? pl.naturalPosition}{r && <> · <span className={`pl-squadrole ${r === 'Startelf' ? 'xi' : 'bench'}`}>{r}</span></>}</>} />; } },
+    { k: 'age', head: 'Alter', w: 'pl-w-age', cls: 'ctr mk-num', sort: (x) => x.age, cell: (pl) => pl.age },
+    { k: 'nat', head: 'Nat.', w: 'pl-w-nat', cls: 'ctr', cell: (pl) => <span className="mk-nat"><NatFlagTip nat={pl.nationality} height={64 / 3} /></span> },
+    { k: 'pos', head: 'Pos.', w: 'pl-w-pos', cls: 'nowrap pl-c-pos', sort: bestPos, cell: (pl) => <PosBadge p={pl} count /> },
+    { k: 'ovr', head: 'Stärke', w: 'pl-w-ov', cls: 'ctr mk-num', sort: (x) => x.overall, desc: true, cell: (pl) => <b className="mk-ov" style={{ color: vColor(pl.overall) }}>{pl.overall}</b> },
+    { k: 'pot', head: <Short s="Pot.">Potenzial</Short>, w: 'pl-w-pot', cls: 'nowrap', sort: scoutMid, desc: true, help: helpOf('potenzial'), cell: (pl) => <ScoutStarBar p={pl} /> },
+    { k: 'form', head: 'Form', w: 'pl-w-icon', cls: 'ctr', sort: (x) => x.form, desc: true, cell: (pl) => <PlayerForm p={pl} /> },
+    { k: 'fri', head: <Short s="Fr.">Frische</Short>, w: 'pl-w-icon', cls: 'ctr', sort: (x) => x.frische ?? 100, desc: true, help: helpOf('frische'), cell: (pl) => <PlayerFreshness p={pl} /> },
+    { k: 'fit', head: <Short s="Fit.">Fitness</Short>, w: 'pl-w-icon', cls: 'ctr', sort: (x) => x.attributes.fitness, desc: true, help: helpOf('fitness'), cell: (pl) => <PlayerFitness p={pl} /> },
+    { k: 'mor', head: 'Moral', w: 'pl-w-icon', cls: 'ctr', sort: playerMorale100, desc: true, cell: (pl) => <PlayerMorale p={pl} /> },
+    { k: 'role', head: <Short s="Status">Kaderstatus</Short>, w: 'pl-w-role', cls: 'nowrap', sort: (x) => x.role?.sat ?? 60, desc: true, help: helpOf('rollen'), cell: (pl) => <RoleBadge p={pl} /> },
+    { k: 'apps', head: 'Sp.', w: 'pl-w-int', cls: 'ctr mk-num', sort: (x) => x.seasonStats.appearances, desc: true, help: 'Pflichtspiele der Saison', cell: (pl) => pl.seasonStats.appearances },
+    { k: 'goals', head: 'Tore', w: 'pl-w-int', cls: 'ctr mk-num', sort: (x) => x.seasonStats.goals, desc: true, cell: (pl) => pl.seasonStats.goals },
+    { k: 'status', head: 'Ausfall', w: 'pl-w-status', cls: 'nowrap', sort: statusRank, help: 'Verletzung, Sperre oder Abstellung aus der Jugend',
+      cell: (pl) => pl.availability === 'injured' ? <span className="neg">verletzt ({pl.injury?.daysRemaining} T.)</span>
+        : pl.suspensionMatches > 0 ? <SuspensionCard p={pl} count />
+        : pl.youthCall ? <span className="muted" title="Aus der Jugend abgestellt">Jugend · {youthCallLeft(pl, today)}</span> : null },
+    { k: 'talk', head: '', w: 'pl-w-talk', cls: 'ctr', stop: true,
+      cell: (pl) => !pl.isYouth && <button className="ptk-open" title="Gespräch führen" aria-label={`Gespräch mit ${pl.lastName} führen`}
+        onClick={() => setTalk(pl.id)}><Icon name="talk" size={18} /></button> },
+  ];
   const p = sel ? g.players[sel] : null;
 
   const wages = all.reduce((s, x) => s + x.contract.weeklyWage, 0);
@@ -97,51 +102,11 @@ export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
   return (
     <SubTabsPage tabs={tabs} active={grp} onSelect={setGrp}>
     <DashPage>
-      <DashBox title={grp === 'all' ? `Kader (${all.length})` : `${GROUP_DE[grp]} (${squad.length})`} span={2} rows={2} flush
-        right={<span className="dbtnrow">
-          <span className="sq-legend"><span><i className="xi" />Startelf</span><span><i className="bench" />Bank</span></span>
-        </span>}>
-        <table className="dtable rl-players">
-          <thead><tr>
-            <Th s={ss} k="shirt" cls="rl-rank sq-shirt-h">#</Th><Th s={ss} k="name" flex>Name</Th><Th s={ss} k="pos" cls="ctr">Pos</Th><Th s={ss} k="age" cls="num">Alter</Th>
-            <Th s={ss} k="ovr" cls="num">Stärke</Th><Th s={ss} k="pot"><Short s="Pot.">Potenzial</Short><InfoTip k="potenzial" /></Th><Th s={ss} k="form" cls="ctr">Form</Th>
-            <Th s={ss} k="fri" cls="ctr"><Short s="Fr.">Frische</Short><InfoTip k="frische" /></Th><Th s={ss} k="fit" cls="ctr"><Short s="Fit.">Fitness</Short><InfoTip k="fitness" /></Th><Th s={ss} k="mor" cls="ctr">Moral</Th><Th s={ss} k="role" cls="sq-role-h"><Short s="Status">Kaderstatus</Short><InfoTip k="rollen" /></Th>
-            <Th s={ss} k="apps" cls="num" pri={3}>Sp.</Th><Th s={ss} k="goals" cls="num" pri={3}>Tore</Th><Th s={ss} k="status">Status</Th><th className="ctr" aria-label="Gespräch" />
-          </tr></thead>
-          <tbody>
-            {squad.map((pl) => {
-              return (
-                <tr key={pl.id} data-pid={pl.id} className={`clickable ${roleCls(pl.id)}`} onClick={() => setSel(pl.id)}>
-                  <td className="rl-rank sq-shirt" onClick={(e) => e.stopPropagation()}>
-                    <Select size="s" width={68} popWidth={230} listHeight={420} value={pl.shirtNumber} title="Rückennummer vergeben"
-                      onChange={(v) => { setShirtNumber(club, g.players, pl.id, Number(v)); onChange?.(); setTick((t) => t + 1); }}
-                      options={Array.from({ length: 99 }, (_, i) => {
-                        const n = i + 1; const who = all.find((x) => x.shirtNumber === n && x.id !== pl.id);
-                        return { value: n, text: String(n), label: who ? `${n} · ${who.lastName} (Tausch)` : String(n) };
-                      })} />
-                  </td>
-                  <td className="nowrap rl-name"><span className="tm-name"><FaceThumb p={pl} club={club} size={26} /><PlayerInfoButton p={pl} /><LeaderName p={pl} className="mk-pname">{pl.fullName}</LeaderName><YouthCallTag p={pl} short /></span></td>
-                  <td className="ctr"><PosBadge p={pl} /></td>
-                  <td className="num">{pl.age}</td>
-                  <td className="num mk-num"><b className="mk-ov" style={{ color: vColor(pl.overall) }}>{pl.overall}</b></td>
-                  <td className="nowrap"><ScoutStarBar p={pl} /></td>
-                  <td className="ctr"><PlayerForm p={pl} /></td>
-                  <td className="ctr"><PlayerFreshness p={pl} /></td>
-                  <td className="ctr"><PlayerFitness p={pl} /></td>
-                  <td className="ctr"><PlayerMorale p={pl} /></td>
-                  <td className="nowrap"><RoleBadge p={pl} /></td>
-                  <td className="num">{pl.seasonStats.appearances}</td>
-                  <td className="num">{pl.seasonStats.goals}</td>
-                  <td className={`nowrap ${pl.availability === 'injured' ? 'red' : pl.suspensionMatches > 0 ? 'orange-text' : 'muted'}`}>
-                    {pl.availability === 'injured' ? `verletzt (${pl.injury?.daysRemaining} T.)` : pl.suspensionMatches > 0 ? <SuspensionCard p={pl} count /> : pl.youthCall ? <span title="Aus der Jugend abgestellt">Jugend · {youthCallLeft(pl, g.calendar.currentDate)}</span> : 'fit'}
-                  </td>
-                  <td className="ctr">{!pl.isYouth && <button className="ptk-open" title="Gespräch führen" aria-label={`Gespräch mit ${pl.lastName} führen`}
-                    onClick={(e) => { e.stopPropagation(); setTalk(pl.id); }}><Icon name="talk" size={18} /></button>}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      <DashBox title={grp === 'all' ? `Kader (${all.length})` : `${GROUP_DE[grp]} (${all.filter((x) => groupOf(x) === grp).length})`} span={2} rows={2} flush
+>
+        <PlayerTable rows={all.filter((x) => grp === 'all' || groupOf(x) === grp)} rowId={(x) => x.id} cols={cols}
+          initialSort={{ k: 'pos', dir: 1 }} tie={(a, b) => (b.overall - a.overall) || a.fullName.localeCompare(b.fullName, 'de')}
+          onOpen={setSel} className="sq-pl" />
       </DashBox>
 
       <DashBox title="Kaderstruktur" info="kaderbedarf" icon="dashKader">

@@ -1075,6 +1075,7 @@
 [data-fs] .mk .pl-table .pb-more-n { font-size: calc(14.67px * var(--s)); }
 [data-fs] .pl-money { font-size: inherit; }
 [data-fs] .mk .pl-table .mk-rec-c { font-size: calc(16px * var(--s)); }
+[data-fs] .mk .pl-table .sel3.pl-shirt { font-size: calc(24px * var(--s)); }
 
 /* 28-marketinfo.css */
 [data-fs] .mib-status { font-size: 17.6px; }
