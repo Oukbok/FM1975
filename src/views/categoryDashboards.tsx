@@ -19,6 +19,7 @@ import { smoothArea, smoothPath, type Pt } from '../ui/smoothPath';
 import { bestEleven } from '../game/knownMoney';
 import { EstAvg, EstValue } from '../components/EstValue';
 import { ovSpan, shownPlayer } from '../game/knowledge';
+import { LevelBoxes } from '../ui/StepBoxes';
 
 // =============================================================================
 // KATEGORIE-ÜBERSICHTEN (Verein; Spieltag nur noch als Altbestand)
@@ -160,7 +161,7 @@ export function VereinDashboard({ g, onGoto, onChange }: { g: Game; onGoto: (s: 
         {facs.slice(0, 8).map((f) => (
           <div key={f.key} className="dlist-row">
             <span className="grow">{f.name}</span>
-            <span className="dpips">{Array.from({ length: MAX_LEVEL }, (_, i) => <i key={i} className={i < (infra[f.key] ?? 0) ? 'on' : ''} />)}</span>
+            <LevelBoxes level={infra[f.key] ?? 0} of={MAX_LEVEL} size="s" title={`Stufe ${infra[f.key] ?? 0} von ${MAX_LEVEL}`} />
           </div>
         ))}
       </DashBox>
