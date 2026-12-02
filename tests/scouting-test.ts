@@ -76,7 +76,7 @@ if (process.env.PRICES) {
   expect(later < now * 0.4 && later >= 0, `Kauf altert nicht: ${now} → ${later}`);
   console.log(`1975 Karteikarten: ${fmt(paid)} DM, Bekanntheit 2. Liga ${k0.toFixed(3)} → ${k1.toFixed(3)}, Wirkung nach 3 Jahren ${(later / now * 100).toFixed(0)} %`);
   // alte Spielstände ohne Felder laden
-  const old = load('public/saves/test-3-jahre.txt');
+  const old = load('public/saves/test-10-jahre.txt');
   expect(!old.youthCamps || Array.isArray(old.youthCamps.camps), 'Altstand: Camps kaputt');
   expect(softProfile(old).length === 0, 'Altstand: Software ohne Kauf');
   meanK(old, (r) => r.kind === 'world');
@@ -86,7 +86,7 @@ if (process.env.PRICES) {
 
 // --- 2025: Abo, Kündigen, Auslandsscout, Camp --------------------------------
 {
-  const g = load('public/saves/liga1-2025.txt');
+  const g = load('public/saves/test-50-jahre.txt');
   const today = g.calendar.currentDate;
   console.log(`Vorlage ${g.season}, ${today}, ${g.clubs[g.managedClubId].name}`);
   expect(buyProduct(g, 'cd', 'west'), '2025: CD-ROM gibt es nicht mehr');

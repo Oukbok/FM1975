@@ -5,7 +5,7 @@
 // „nicht verhandelbar“, Abschluss mit Stempel (Einigung) und ein gescheitertes Gespräch.
 // Prüft feste Größen (Spalten/Karten ändern sich beim Bedienen nicht), Überläufe und JS-Fehler.
 //   npm run build && node tests/negotiation-shots.mjs [ordner]
-//   VIEW=1366x768 für kleine Bildschirme, ONLY=renew|transfer|staff|sponsor, SAVE=… (Standard: Vorlage „Test 3 Jahre“).
+//   VIEW=1366x768 für kleine Bildschirme, ONLY=renew|transfer|staff|sponsor, SAVE=… (Standard: Vorlage „Test 10 Jahre“).
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
@@ -40,7 +40,7 @@ const errors = [];
 const tag = String(vw);
 
 async function open() {
-  const raw = withRoom(await readFile(process.env.SAVE || 'public/saves/test-3-jahre.txt', 'utf8'));
+  const raw = withRoom(await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8'));
   const page = await browser.newPage({ viewport: { width: vw, height: vh } });
   page.on('pageerror', (e) => errors.push(`JS-Fehler: ${e.message}`));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());

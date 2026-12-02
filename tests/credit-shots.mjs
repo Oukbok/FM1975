@@ -1,7 +1,7 @@
 // Screenshots Finanzen › Bilanz (gestapelte Balken, Hover, Scrollen) und Finanzen › Kredite
 // (Bonität mit Lizenz, ein Antrag mit Laufzeit-Regler, laufende Kredite, Fans, Anteile & Börse),
 // Konto als Ziel des Menüpunkts Finanzen, Spielerprofil → Gespräch/Verhandlungstisch – Wunsch Pascal.
-//   npm run build && SAVE=public/saves/test-20-jahre.txt node tests/credit-shots.mjs [ordner] [präfix]   (VIEW=1366x768 nur eine Größe)
+//   npm run build && SAVE=public/saves/test-25-jahre.txt node tests/credit-shots.mjs [ordner] [präfix]   (VIEW=1366x768 nur eine Größe)
 // Prüft: JS-Fehler, Seiten-Scroll, waagerechtes Scrollen der Bilanz, Tooltip, Box-Überlauf (Text breiter als Box).
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -19,7 +19,7 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404).end(); }
 }).listen(0);
 
-const raw = await readFile(process.env.SAVE || 'public/saves/test-20-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-25-jahre.txt', 'utf8');
 const browser = await chromium.launch();
 const errors = [];
 const VIEWS = process.env.VIEW ? [process.env.VIEW.split('x').map(Number)] : [[1920, 1080], [1366, 768]];

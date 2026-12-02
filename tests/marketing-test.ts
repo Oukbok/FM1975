@@ -107,7 +107,7 @@ function run(path: string, label: string): void {
   }
   ok(marketingMonthlyBase({}) === 0, `${label}: keine Regler, keine Kosten`);
 }
-run('public/saves/test-3-jahre.txt', 'Vorlage 1978');
+run('public/saves/test-10-jahre.txt', 'Vorlage 1978');
 if (process.env.SAVE) for (const p of process.env.SAVE.split(',')) run(p, p.split('/').pop()!);
 
 console.log(fails ? `\n${fails} FEHLER` : '\nAlle Werbe-Prüfungen bestanden.');

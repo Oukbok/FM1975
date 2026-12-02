@@ -1,6 +1,6 @@
 // Screenshots Verein › Erfolge (Vereinspokale + Ruhmeshalle) und Vereinsprofil › Erfolge.
 //   npm run build && node tests/trophies-shots.mjs [ordner] [präfix]
-//   Standard-Spielstand: Vorlage „Test 3 Jahre“; späterer mit SAVE=… (z. B. aus
+//   Standard-Spielstand: Vorlage „Test 10 Jahre“; späterer mit SAVE=… (z. B. aus
 //   `CLUB=muc DUMP=… node scripts/sim.mjs 20`). VIEW=1366x768 für kleine Bildschirme.
 //   PROFILE=<Vereinsname> öffnet zusätzlich das Profil dieses Vereins (Standard: Spitzenreiter-Profil über die Tabelle).
 import { createServer } from 'node:http';
@@ -25,7 +25,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
-const raw = await readFile(process.env.SAVE || 'public/saves/test-3-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
 await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
 await page.reload();
 await page.click('text=Spiel laden');

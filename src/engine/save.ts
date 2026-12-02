@@ -459,7 +459,7 @@ export function onSettingsSaved(f: (s: AppSettings) => void): () => void {
 // -----------------------------------------------------------------------------
 // Vorlagen: mitgelieferte Spielstände (public/saves/index.json + Dateien im
 // Speicherformat „LZ1:…“), für alle Spieler ladbar. Erzeugt mit
-// `node scripts/make-test-save.mjs`. Beim Laden wird die Vorlage in einen
+// `node scripts/make-test-saves.mjs` (nur zum Testen). Beim Laden wird die Vorlage in einen
 // eigenen Slot kopiert und dann wie ein normaler Spielstand geöffnet.
 // -----------------------------------------------------------------------------
 export interface BuiltinSave { file: string; name: string; clubName: string; season: string; gameDate: string; note?: string }

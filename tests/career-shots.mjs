@@ -1,6 +1,6 @@
 // Screenshots der Managerkarriere: Privat › Karriere (Reiter Bilanz/Saisons/Trainer & Spieler),
 // Druck-Nachricht des Vorstands im Newscenter, Verein › Verein, eigenes Vereinsprofil (Manager & Trainer).
-//   npm run build && node scripts/run-ts.mjs tests/career-prep.ts public/saves/test-3-jahre.txt <stand.txt>
+//   npm run build && node scripts/run-ts.mjs tests/career-prep.ts public/saves/test-10-jahre.txt <stand.txt>
 //   SAVE=<stand.txt> node tests/career-shots.mjs [ordner] [präfix]      (1920×1080 und 1366×768)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -17,7 +17,7 @@ const server = createServer(async (req, res) => {
   try { res.writeHead(200, { 'Content-Type': TYPES[extname(path)] || 'application/octet-stream' }).end(await readFile(join('dist', path))); }
   catch { res.writeHead(404).end(); }
 }).listen(0);
-const raw = await readFile(process.env.SAVE || 'public/saves/test-3-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
 const browser = await chromium.launch();
 const errors = [];
 

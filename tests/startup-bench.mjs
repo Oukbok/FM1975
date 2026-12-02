@@ -1,5 +1,5 @@
 // Ladezeit-Messung (Code-Splitting): Zeit bis zum Hauptmenü und bis zum laufenden Spiel
-// (Vorlage „Test 3 Jahre“), dazu übertragene JS-Bytes beim Start.
+// (Vorlage „Test 10 Jahre“), dazu übertragene JS-Bytes beim Start.
 //   npm run build && node tests/startup-bench.mjs [läufe=5]
 //   THROTTLE=4 → CPU-Drosselung (schwacher Rechner), Standard 1
 //   WAIT=2500 → so lange im Hauptmenü warten, bevor geladen wird (Vorladen im Leerlauf), Standard 0
@@ -19,7 +19,7 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404).end(); }
 }).listen(0);
 const url = `http://127.0.0.1:${server.address().port}/`;
-const raw = await readFile('public/saves/test-3-jahre.txt', 'utf8');
+const raw = await readFile('public/saves/test-10-jahre.txt', 'utf8');
 
 const browser = await chromium.launch();
 const menu = [], game = [], jsBytes = [];

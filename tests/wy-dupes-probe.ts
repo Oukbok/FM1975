@@ -2,7 +2,7 @@
 // jede Nummer n (ID `wy<n>`) höchstens einmal in `c` + `k`, nie ≥ `next`, nicht zugleich als volle Jugend
 // `<verein>_y_wy<n>` (n dezimal, game/youthCarry.ts) bzw. Weltspieler; Weltspieler-IDs (`wp…`) eindeutig. Lädt Spielstände und spielt `DAYS` Tage
 // (Standard 0) bzw. `SEASONS` Saisonwechsel weiter.
-//   node scripts/run-ts.mjs tests/wy-dupes-probe.ts public/saves/liga1-2025.txt [...]
+//   node scripts/run-ts.mjs tests/wy-dupes-probe.ts public/saves/test-50-jahre.txt [...]
 import { readFileSync } from 'node:fs';
 import { decompressFromUTF16 } from 'lz-string';
 import { prepareLoadedGame } from '../src/game/loadMigrations';

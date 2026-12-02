@@ -3,7 +3,7 @@
 // Entwicklung mit den Gründen. Spult per Zeitlauf bis zur nächsten Bewertungsrunde
 // (Herbst 3.11., Winter 2.1., Saisonende −14 Tage).
 //   npm run build && node tests/rating-shots.mjs [ausgabeordner] [präfix]
-//   SAVE=… (Standard: public/saves/test-3-jahre.txt, Stand 10.12.1978 → Winter-Bewertung 2.1.1979)
+//   SAVE=… (Standard: public/saves/test-10-jahre.txt, Stand 10.12.1978 → Winter-Bewertung 2.1.1979)
 //   SPEED=schnell|normal|langsam
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -13,7 +13,7 @@ import { closeBriefing } from './newgame-flow.mjs';
 
 const outDir = process.argv[2] || 'test-output/rating';
 const prefix = process.argv[3] || 'rt';
-const savePath = process.env.SAVE || 'public/saves/test-3-jahre.txt';
+const savePath = process.env.SAVE || 'public/saves/test-10-jahre.txt';
 await mkdir(outDir, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain' };
 const server = createServer(async (req, res) => {

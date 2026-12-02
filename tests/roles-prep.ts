@@ -1,4 +1,4 @@
-// Spielstand für die Screenshots „Rollen im Kader“ (aus der Vorlage „Test 3 Jahre“):
+// Spielstand für die Screenshots „Rollen im Kader“ (aus der Vorlage „Test 10 Jahre“):
 // ~10 Wochen weiterspielen (Messung/Verlauf), eine Zusage, ein Spielergespräch eines
 // Transfers mit einem 17-Jährigen (Wahl Jugend-/Profivertrag), Verein schon einig.
 //   node scripts/run-ts.mjs tests/roles-prep.ts <ein.txt> <aus.txt>   → schreibt <aus.txt>.json mit IDs

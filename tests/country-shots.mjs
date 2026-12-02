@@ -4,7 +4,7 @@
 // Länderprofil, Bilder `…_hover_*.png`), Einzug der Platzzahl neben der Markierung, Achsenzahlen ohne
 // Überlappung (Wunsch Pascal).
 //   npm run build && node tests/country-shots.mjs [ordner] [präfix]
-//   SAVE=… (Standard public/saves/test-20-jahre.txt), VIEW=1366x768 für nur eine Größe,
+//   SAVE=… (Standard public/saves/test-25-jahre.txt), VIEW=1366x768 für nur eine Größe,
 //   LAND=England,Brasilien für eigene Länder (Flaggen-Schlüssel aus data/countryFlags.ts).
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -13,7 +13,7 @@ import { serveDist, loadSave, closeAll } from './popup-probe.mjs';
 const outDir = process.argv[2] || 'test-output/country';
 const prefix = process.argv[3] || 'land';
 await mkdir(outDir, { recursive: true });
-const SAVE = process.env.SAVE || 'public/saves/test-20-jahre.txt';
+const SAVE = process.env.SAVE || 'public/saves/test-25-jahre.txt';
 const VIEWS = process.env.VIEW ? [process.env.VIEW] : ['1920x1080', '1366x768'];
 const LANDS = process.env.LAND ? process.env.LAND.split(',') : ['Deutschland', 'England', 'DDR', 'Brasilien', 'Sowjetunion'];
 const TABS = ['Übersicht', 'Länderspiele', 'Nationalkader', 'Ligen', 'Ligensystem'];

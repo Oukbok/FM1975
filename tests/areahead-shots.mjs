@@ -29,7 +29,7 @@ const server = createServer(async (req, res) => {
 const url = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch();
 const errors = [];
-const raw = await readFile(process.env.SAVE || 'public/saves/test-3-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
 
 for (const [W, H] of VIEWS) {
   const page = await browser.newPage({ viewport: { width: W, height: H } });

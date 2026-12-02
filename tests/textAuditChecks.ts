@@ -149,8 +149,8 @@ function checkLine(ch: Checker, s: Sample, t: string): void {
     if ((r.from != null && y < r.from) || (r.to != null && y > r.to)) { const mm = r.re.exec(t); if (mm) add(ch, s, 'Epoche', `${r.label}: „${mm[0]}“`); }
   }
   if (!s.ctx.points3 && s.src !== 'brief' && (m = /\b(?:[Ee]in(?:en)?|[Dd]en|[Dd]er|[Dd]em|zum|wichtigen|vollen) Dreier\b|mehr als drei Punkte|um drei Punkte|Drei-Punkte/ /* „Dreier“ allein ist oft ein Spielername */.exec(t))) add(ch, s, 'Epoche', `Drei-Punkte-Regel: „${m[0]}“`);
-  // Währung
-  if (s.src !== 'brief') {
+  // Währung (Briefing-Zusammenfassung „Das Wichtigste“ darf den kommenden Euro ankündigen, game/briefingChanges.ts)
+  if (s.src !== 'brief' && !/^Das Wichtigste:/.test(s.text)) {
     if (s.ctx.home === 'ger') {
       if (y < 2002 && (m = /€|\bEuro\b|\bEUR\b/.exec(t))) add(ch, s, 'Währung', m[0]);
       if (y > 2001 && (m = /\d\s*(Mio\.|Tsd\.|Mrd\.)?\s*DM\b|D-Mark/.exec(t))) add(ch, s, 'Währung', m[0]);

@@ -8,7 +8,7 @@ import { serveDist, loadSave, closeAll } from './popup-probe.mjs';
 const outDir = process.argv[2] || 'test-output/loans';
 await mkdir(outDir, { recursive: true });
 const { server, url } = serveDist();
-const SAVE = process.env.SAVE || 'public/saves/test-3-jahre.txt';
+const SAVE = process.env.SAVE || 'public/saves/test-10-jahre.txt';
 const [W, H] = (process.env.VIEW || '1920x1080').split('x').map(Number);
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: W, height: H } });

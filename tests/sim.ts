@@ -41,6 +41,7 @@ import { speedNote, speedSeason, speedSummary } from './simSpeed';
 import { gbSummary, gbTrack, seasonAwardsTrack } from './simAwards';
 import { hallSummary, hallTrack } from './simHall';
 import { legacyFx, legacyPoints } from '../src/engine/clubLegacy';
+import { managerDaily, managerInit, managerReport } from './simManager';
 import { campAfter, campBefore, campInit, campModeFromEnv, campSeasonReport, campSeasonStart, campSummary } from './simCamp';
 
 const seasons = Number(process.argv[2] ?? 3);
@@ -60,6 +61,9 @@ const g: Game = createNewGame({
 (g as any).simAutoManage = true; // eigener Verein wird wie ein KI-Verein gepflegt
 // HUMAN=1: Managerkarriere wie ein Mensch (Cheftrainer besetzen, Vorstandsdruck gegen den Trainer, game/careerGame.ts).
 if (process.env.HUMAN) { (g as any).simCareer = true; if (process.env.HUMAN === 'accept') (g as any).simCareerAccept = true; }
+// MANAGER=1: Test-Vorlagen – Trainerteam bleibt `g.staff` und ein Manager-Autopilot pflegt es wie ein Mensch (tests/simManager.ts).
+const managerMode = !!process.env.MANAGER;
+if (managerMode) managerInit(g);
 // HIST=aus|mittel|stark: Entwicklung der anderen Vereine (game/historicSteer.ts), Bericht tests/simHistory.ts.
 const histMode = histModeFromEnv(process.env.HIST);
 if (histMode) g.historyMode = histMode;
@@ -436,6 +440,7 @@ for (let s = 0; s < seasons; s++) {
     campBefore(g);
     promBefore(g);
     budgetCheck(g);
+    if (managerMode) managerDaily(g);
     if (process.env.SPEED) { const t0 = performance.now(); processDay(g, HEADLESS_UI); speedNote(performance.now() - t0); }
     else processDay(g, HEADLESS_UI);
     campAfter(g);
@@ -444,6 +449,7 @@ for (let s = 0; s < seasons; s++) {
     if (++guard > 1000) throw new Error('Saison endet nicht');
   }
   report(g);
+  if (managerMode) console.log(managerReport(g));
   if (process.env.AI) aiReport(g);
   if (process.env.KABINE) kabineReport(g);
   if (histMode) histTrack(g);
@@ -470,7 +476,7 @@ for (let s = 0; s < seasons; s++) {
   if (process.env.STAFF) staffReport(g);
   // SAVESIZE=25: Größe des Spielstands je Teil alle 25 Saisons (Wachstum über Jahrzehnte).
   if (Number(process.env.SAVESIZE) > 1 && (s + 1) % Number(process.env.SAVESIZE) === 0) { console.log(`SAVESIZE nach ${s + 1} Saisons (${g.season})`); saveSize(g); }
-  // DUMPS=10:datei,20:datei: nach so vielen Saisons bis zum 10.12. weiterspielen und eine Vorlage ablegen (scripts/make-test-save.mjs).
+  // DUMPS=10:datei,20:datei: nach so vielen Saisons bis zum 10.12. weiterspielen und eine Vorlage ablegen (scripts/make-test-saves.mjs).
   const dumpAt = (process.env.DUMPS ?? '').split(',').filter(Boolean).map((x) => x.split(':')).find(([n]) => Number(n) === s + 1);
   if (dumpAt) {
     const until = `${seasonStartYear(g.season)}-12-10`;
@@ -478,6 +484,7 @@ for (let s = 0; s < seasons; s++) {
     while (g.calendar.currentDate < until && !CalendarEngine.isSeasonOver(g.calendar) && gd++ < 400) {
       const t = g.clubs[g.managedClubId]?.tactics;
       if (t && t.startingXI?.length) { t.startingXI = []; t.lineupMap = undefined; }
+      if (managerMode) managerDaily(g);
       processDay(g, HEADLESS_UI);
     }
     await writeTemplate(g, dumpAt[1]);
@@ -511,6 +518,12 @@ async function writeTemplate(game: Game, file: string): Promise<void> {
   const { writeFileSync } = await import('node:fs');
   const copy = JSON.parse(JSON.stringify(game));
   delete copy.simAutoManage; // Vorlage: eigener Verein wieder als Spieler
+  delete copy.simOwnStaff; delete copy.simCareer; delete copy.simCareerAccept;
+  if (managerMode) {
+    // Wie ein Mensch zum Saisonstart: Angebote für ohnehin freie Werbeflächen (so ist auch die Sponsor-Verhandlung erreichbar).
+    const { offerFreeSlots } = await import('../src/game/sponsorGame');
+    offerFreeSlots(copy);
+  }
   renameManager(copy);
   const my = copy.clubs[copy.managedClubId];
   const meta = { slot: 'sim', name: 'Simulation', managerName: TEMPLATE_MANAGER, clubName: my.name, clubId: my.id, season: copy.season, gameDate: copy.calendar.currentDate, savedAt: new Date().toISOString(), version: (await import('../src/engine/save')).SAVE_VERSION };
