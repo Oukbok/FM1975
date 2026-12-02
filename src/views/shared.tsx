@@ -91,7 +91,7 @@ export function ScoutStars({ p, g }: { p: Player; g?: Game | null }) {
   // Wunsch Pascal: Potenzial überall als Sterne (gelb = sicher, weiß = möglich), nicht als Text.
   const ctxGame = useClubProfile()?.game;
   const [lo, hi] = potentialSpan(g ?? ctxGame, p);
-  return <span className="dscout"><StarRating lo={lo} hi={hi} size={15} label="Potenzial" note="Einschätzung deiner Scouts." /></span>;
+  return <span className="dscout"><StarRating lo={lo} hi={hi} size={15} label="Potenzial" /></span>;
 }
 
 /**
@@ -102,7 +102,7 @@ export function ScoutStars({ p, g }: { p: Player; g?: Game | null }) {
 export function ScoutStarBar({ p, g, size = 20 }: { p: Player; g?: Game | null; size?: number }) {
   const ctxGame = useClubProfile()?.game;
   const [lo, hi] = potentialSpan(g ?? ctxGame, p);
-  return <StarRating lo={lo} hi={hi} size={size} label="Potenzial" note="Einschätzung deiner Scouts." />;
+  return <StarRating lo={lo} hi={hi} size={size} label="Potenzial" />;
 }
 
 /** Kleinbeträge mit zwei Nachkommastellen (z. B. Netto pro Besucher), DM bzw. EUR ab 2002. */

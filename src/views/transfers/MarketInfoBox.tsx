@@ -154,7 +154,7 @@ export function MarketInfoBox({ g, id, row, info, onChange }: { g: Game; id: str
       </div>
       <div className="mib-keys">
         <div className="mib-key"><span>Stärke<InfoTip k="staerke" /></span><b className="mib-key-v">{exact ? b.strength.mid : `${b.strength.lo}–${b.strength.hi}`}</b></div>
-        <div className="mib-key"><span>Potenzial<InfoTip k="potenzial" /></span><StarRating lo={b.potential.lo} hi={b.potential.hi} size={30} label="Potenzial" note="Mögliche Höchststärke." /></div>
+        <div className="mib-key"><span>Potenzial<InfoTip k="potenzial" /></span><StarRating lo={b.potential.lo} hi={b.potential.hi} size={30} label="Potenzial" /></div>
       </div>
       {b.tiles.length > 0 && (
         <section className="mib-sec">

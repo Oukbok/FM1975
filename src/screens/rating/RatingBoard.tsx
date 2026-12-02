@@ -239,7 +239,7 @@ export function Overview({ rows, shown, current, picked, onPick }: {
                   <td><PosBadge pos={row.r.position} /></td>
                   <td className="rb2-c-name"><b>{row.last}</b>, {row.first}</td>
                   <td className="num">{row.r.age}</td>
-                  <td className="rl-dim">{row.p ? <StarRating lo={scoutRange(row.p)[0]} hi={scoutRange(row.p)[1]} size={15} label="Potenzial" note="Einschätzung deiner Scouts." /> : '–'}</td>
+                  <td className="rl-dim">{row.p ? <StarRating lo={scoutRange(row.p)[0]} hi={scoutRange(row.p)[1]} size={15} label="Potenzial" /> : '–'}</td>
                   <td className="num">{row.r.oldOverall}</td>
                   <td className={`num rl-main rb2-c-new ${done ? cls(row.delta) : ''}`}>{done ? row.r.newOverall : '·'}</td>
                   {/* Gründe nur bei veränderter Stärke (Wunsch Pascal) */}

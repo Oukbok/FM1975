@@ -25,7 +25,7 @@ export function OvEst({ e }: { e: Estimate }) {
 
 export function StarEst({ e }: { e: Estimate }) {
   const [lo, hi] = starSpan(e);
-  return <span className="dscout"><StarRating lo={lo} hi={hi} size={15} label="Potenzial" note="Einschätzung deiner Scouts." /></span>;
+  return <span className="dscout"><StarRating lo={lo} hi={hi} size={15} label="Potenzial" /></span>;
 }
 
 /** Geschätzter Marktwert (Spanne um den wahren Wert, game/knownMoney.ts – wie Profil und Transfermarkt). */

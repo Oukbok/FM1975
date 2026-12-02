@@ -106,7 +106,7 @@ export function YouthCampsView({ g, onChange = () => {} }: { g: Game; onChange?:
                     <td className="nowrap">{s.name}{c.level ? '' : ' (im Bau)'}</td>
                     <td className="ctr"><PosBadge pos={k.pos} /></td>
                     <td className="num">{kidAge(k, today)}</td>
-                    <td><StarRating lo={k.st[0]} hi={k.st[1]} size={18} label="Potenzial" note="Einschätzung der Trainer im Camp." /></td>
+                    <td><StarRating lo={k.st[0]} hi={k.st[1]} size={18} label="Potenzial" /></td>
                     <td className="nowrap">{ready ? 'jetzt möglich' : `ab ${joinAge(s, today)} · Sommer ${k.born + joinAge(s, today)}`}</td>
                     <td className="num"><button className="b3 b3-s" disabled={!ready} onClick={() => refresh(takeKid(g, s.id, k.id), `${k.name} wechselt in deine Jugend.`)}>Übernehmen</button></td>
                   </tr>
