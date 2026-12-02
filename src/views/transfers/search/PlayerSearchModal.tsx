@@ -188,11 +188,11 @@ export function PlayerSearchModal({ g, initial, onSearch, onClose }: {
                   <option value="">{saved.length ? 'Gespeicherte Suche laden …' : 'Keine gespeicherten Suchen'}</option>
                   {saved.map((s) => <option key={s.name} value={s.name}>{s.name}</option>)}
                 </Select>
-                <button className="btn btn-sm btn-ghost" disabled={!pick} onClick={doDelete}>Löschen</button>
+                <button className="b3 b3-s" disabled={!pick} onClick={doDelete}>Löschen</button>
               </div>
               <div className="ps-save-row">
                 <input type="text" value={saveName} placeholder="Name der Suche" onChange={(e) => setSaveName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') doSave(); }} />
-                <button className="btn btn-sm" disabled={!saveName.trim()} onClick={doSave}>Speichern</button>
+                <button className="b3 b3-s" disabled={!saveName.trim()} onClick={doSave}>Speichern</button>
               </div>
             </section>
             <section className="ps-sec">
@@ -238,9 +238,9 @@ export function PlayerSearchModal({ g, initial, onSearch, onClose }: {
         <div className="ps-foot">
           <span className="ps-count">{count} Spieler passen{c.realistic ? ' (vor „realistisch“)' : ''}</span>
           <span className="tw-sp" />
-          <button className="btn btn-ghost" onClick={() => { setC(defaultCriteria()); setPick(''); }}>Zurücksetzen</button>
-          <button className="btn" onClick={onClose}>Abbrechen</button>
-          <button className="btn btn-primary" onClick={() => onSearch(c)}>Suchen</button>
+          <button className="b3" onClick={() => { setC(defaultCriteria()); setPick(''); }}>Zurücksetzen</button>
+          <button className="b3" onClick={onClose}>Abbrechen</button>
+          <button className="b3 b3-primary" onClick={() => onSearch(c)}>Suchen</button>
         </div>
       </div>
     </div>

@@ -310,8 +310,8 @@ body { background: var(--paper-page); }
 .dz-rphoto { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; margin: 4px 0 12px; filter: grayscale(1) contrast(1.05); border: 1px solid var(--border-soft); }
 
 /* ---- Knöpfe: wichtige Knöpfe in Vereinsfarbe ---------------------------------- */
-.b3-primary, .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.b3-primary:hover, .btn-primary:hover { background: var(--accent-dim); border-color: var(--accent-dim); color: var(--accent-ink); }
+.b3-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.b3-primary:hover { background: var(--accent-dim); border-color: var(--accent-dim); color: var(--accent-ink); }
 
 /* ---- Fenster ----------------------------------------------------------------- */
 .modal { background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow-lg); }

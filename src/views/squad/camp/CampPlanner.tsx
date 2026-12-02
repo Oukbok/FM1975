@@ -197,14 +197,14 @@ export function CampPlanner({ g, season, onClose, onBooked }: {
             : open ? (
               <span className="cp-foot-msg open">
                 <span className="cp-foot-k">Noch offen</span>{open.todo}
-                {open.step !== step && <button type="button" className="btn btn-ghost btn-sm cp-foot-jump" onClick={() => setStep(open.step)}>Zu Schritt {open.step + 1}: {STEPS[open.step]}</button>}
+                {open.step !== step && <button type="button" className="b3 b3-s cp-foot-jump" onClick={() => setStep(open.step)}>Zu Schritt {open.step + 1}: {STEPS[open.step]}</button>}
               </span>
             ) : (
               <span className="cp-foot-msg ready"><span className="cp-foot-k">Bereit</span>{quote ? `${fmtDM(quote.cost)} werden bei der Buchung abgebucht.` : ''}</span>
             )}
-          {step > 0 && <button className="btn btn-ghost" onClick={() => setStep(step - 1)}>Zurück</button>}
-          {step < LAST && <button className="btn btn-ghost" onClick={() => setStep(step + 1)}>Weiter</button>}
-          <button className="btn btn-primary cp-book" disabled={!canBook} onClick={doBook} title={open ? `Noch offen: ${open.todo}` : quoteErr}>Trainingslager buchen</button>
+          {step > 0 && <button className="b3" onClick={() => setStep(step - 1)}>Zurück</button>}
+          {step < LAST && <button className="b3" onClick={() => setStep(step + 1)}>Weiter</button>}
+          <button className="b3 b3-primary cp-book" disabled={!canBook} onClick={doBook} title={open ? `Noch offen: ${open.todo}` : quoteErr}>Trainingslager buchen</button>
         </footer>
       </div>
     </div>

@@ -23,12 +23,12 @@
 .fac-locked:hover { border-color: var(--border); }
 
 /* Gefahren-/Entlassen-Button */
-.btn-danger {
+.b3.b3-danger {
   background: rgba(var(--red-rgb), 0.12);
   border-color: rgba(var(--red-rgb), 0.5);
   color: var(--red);
 }
-.btn-danger:hover { background: rgba(var(--red-rgb), 0.2); border-color: var(--red); }
+.b3.b3-danger:hover:not(:disabled) { background: rgba(var(--red-rgb), 0.2); border-color: var(--red); color: var(--red); }
 
 /* ---- Mitarbeiter ---------------------------------------------------------- */
 .staff-fx-grid {

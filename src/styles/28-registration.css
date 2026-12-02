@@ -68,4 +68,4 @@
 .rgm-rtext p { margin: 0 0 8px; }
 .rgm-foot { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-top: 1px solid var(--border-soft); background: var(--panel); }
 .rgm-note { font-size: 14px; color: var(--text-2); }
-.rgm-foot .btn { min-width: 130px; }
+.rgm-foot .b3 { min-width: 130px; }

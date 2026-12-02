@@ -86,9 +86,9 @@ export function GalaShow({ g, y, onClose }: { g: Game; y: GBYear; onClose: () =>
             ? (ownHit >= 0 ? `Aus deinem Kader: ${y.top[ownHit].n} auf Platz ${ownHit + 1}.` : 'Diesmal ist niemand aus deinem Kader unter den besten zehn.')
             : 'Klick oder Leertaste – weiter'}
         </span>
-        {step < LAST && <button className="btn btn-ghost" onClick={() => setStep(LAST)}>Überspringen</button>}
-        {step >= LAST && w1 && profile?.canOpen(w1.p) && <button className="btn btn-ghost" onClick={() => profile.open(w1.p)}>Profil des Siegers</button>}
-        <button className="btn btn-primary" onClick={step >= LAST ? onClose : advance}>{step >= LAST ? 'Weiter' : 'Nächster Platz'}</button>
+        {step < LAST && <button className="b3" onClick={() => setStep(LAST)}>Überspringen</button>}
+        {step >= LAST && w1 && profile?.canOpen(w1.p) && <button className="b3" onClick={() => profile.open(w1.p)}>Profil des Siegers</button>}
+        <button className="b3 b3-primary" onClick={step >= LAST ? onClose : advance}>{step >= LAST ? 'Weiter' : 'Nächster Platz'}</button>
       </footer>
     </div>
   );

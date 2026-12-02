@@ -11,7 +11,7 @@ export function LoadGameScreen({ saves, onBack, onLoad, onDelete }: {
   const own = saves.filter((s) => !s.slot.startsWith('vorlage-'));
   return (
     <div className="menu-panel wide">
-      <div className="row"><h2 style={{ margin: 0 }}>Spiel laden</h2><button className="btn-sm" onClick={onBack}>← Zurück</button></div>
+      <div className="row"><h2 style={{ margin: 0 }}>Spiel laden</h2><button className="b3 b3-s" onClick={onBack}>← Zurück</button></div>
       {own.length === 0 ? (
         <div className="card mt16 dim" style={{ textAlign: 'center', padding: 30 }}>Keine eigenen Speicherstände vorhanden.</div>
       ) : (
@@ -23,8 +23,8 @@ export function LoadGameScreen({ saves, onBack, onLoad, onDelete }: {
                 <div className="dim mini">Manager: {s.managerName} · Spieldatum: {CalendarEngine.formatDate(s.gameDate)}</div>
                 <div className="dim2 mini">Gespeichert: {new Date(s.savedAt).toLocaleString('de-DE')}</div>
               </div>
-              <button className="btn-sm btn-primary" onClick={() => onLoad(s.slot)}>Laden</button>
-              <button className="btn-sm danger" onClick={() => { if (confirm(`Speicherstand "${s.clubName}" löschen?`)) onDelete(s.slot); }}>Löschen</button>
+              <button className="b3 b3-s b3-primary" onClick={() => onLoad(s.slot)}>Laden</button>
+              <button className="b3 b3-s b3-danger" onClick={() => { if (confirm(`Speicherstand "${s.clubName}" löschen?`)) onDelete(s.slot); }}>Löschen</button>
             </div>
           ))}
         </div>
@@ -56,7 +56,7 @@ export function BuiltinSaveList({ onLoad }: { onLoad: (slot: string) => void }) 
               <div style={{ fontWeight: 800 }}>{b.name} <span className="dim2 mini">· {b.clubName} · {b.season}</span></div>
               <div className="dim mini">Spieldatum: {CalendarEngine.formatDate(b.gameDate)}{b.note ? ` · ${b.note}` : ''}</div>
             </div>
-            <button className="btn-sm btn-primary" disabled={busy !== null} onClick={() => load(b)}>{busy === b.file ? 'Lädt …' : 'Laden'}</button>
+            <button className="b3 b3-s b3-primary" disabled={busy !== null} onClick={() => load(b)}>{busy === b.file ? 'Lädt …' : 'Laden'}</button>
           </div>
         ))}
       </div>

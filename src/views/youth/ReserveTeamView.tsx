@@ -37,7 +37,7 @@ export function ReserveTeamView({ g, onChange, onGoto }: { g: Game; onChange?: (
       <DashPage rows={1}>
         <DashBox title="2. Mannschaft" span={3}>
           <Empty icon="youth">Dein Verein hat noch keine zweite Mannschaft. Lege sie in der Akademie an (Baustein „Zweite Mannschaft“): Sie spielt in der Ligapyramide – bis 1994 höchstens in der Amateur-Oberliga, danach bis zur Regionalliga, ab 2008 bis zur 3. Liga, nie in der Liga der ersten Mannschaft.
-            <div className="mt8"><button className="btn btn-primary" onClick={() => onGoto?.('akademie')}>Zur Akademie</button></div></Empty>
+            <div className="mt8"><button className="b3 b3-primary" onClick={() => onGoto?.('akademie')}>Zur Akademie</button></div></Empty>
         </DashBox>
       </DashPage>
     );

@@ -42,7 +42,7 @@
   --pp-head-tint: 0.06;   /* Deckkraft der Vereinsfarbe hinter dem Kopf im Spielerprofil */
   --accent-glow: rgba(var(--accent-rgb), 0.25);
   --accent-soft: rgba(var(--accent-rgb), 0.10);
-  /* Hauptknopf (Weiter, .btn-primary, .b3-primary, „Simulieren“) – eigene Tokens, damit ein
+  /* Hauptknopf (Weiter, .b3-primary, „Simulieren“) – eigene Tokens, damit ein
      Theme den Akzent zurücknehmen und nur den Hauptknopf farbig lassen kann. */
   --primary: var(--accent);
   --primary-2: var(--accent-dim);
@@ -717,15 +717,6 @@ button.active {
   color: var(--accent);
 }
 
-.btn-primary {
-  background: linear-gradient(135deg, var(--primary), var(--primary-2));
-  border: none;
-  color: var(--primary-ink);
-  font-weight: 800;
-  box-shadow: 0 4px 18px var(--primary-glow);
-}
-.btn-primary:hover { background: linear-gradient(135deg, var(--primary-hover), var(--primary-2)); box-shadow: 0 6px 24px var(--primary-glow); }
-
 .btn-continue {
   display: inline-flex;
   align-items: center;
@@ -740,8 +731,6 @@ button.active {
 }
 .btn-continue.paused:hover { box-shadow: 0 6px 24px var(--accent-glow); }
 
-.btn-ghost { background: transparent; border-color: var(--border); }
-.btn-sm { padding: 5px 11px; font-size: 12px; }
 
 /* ---------------------------------------------------------------------------
    Cards & Panels

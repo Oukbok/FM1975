@@ -74,7 +74,7 @@ for (const file of saves) {
     // Automatisch auswählen + Melden
     await page.locator('.rgm-foot button:has-text("Automatisch auswählen")').click();
     await page.waitForTimeout(200);
-    const save = page.locator('.rgm-foot .btn-primary');
+    const save = page.locator('.rgm-foot .b3-primary');
     if (await save.isEnabled()) { await save.click(); await page.waitForTimeout(300); }
     await page.screenshot({ path: `${outDir}/${tag}_${w}_popup_gemeldet.png` });
     await page.locator('.rgm-foot button:has-text("Schließen")').click();

@@ -73,7 +73,7 @@ export function YouthModal({ g, player, club, onClose, onChange, foreign = false
           <KV k="Mindestalter für Wechsel" v={`${minYouthMoveAge(year)} Jahre`} />
           <div className="dnote mt8">Vereine geben ihre größten Talente ungern frei, und nicht jeder Jugendliche will umziehen. Pro Saison hast du einen Versuch.</div>
           {msg && <div className="dnote mt8" style={{ color: 'var(--accent)' }}>{msg}</div>}
-          <button className="btn btn-primary mt8" disabled={approachedThisSeason(g, p.id)} onClick={() => { setMsg(approachForeignYouth(g, p.id)); onChange(); }}>
+          <button className="b3 b3-primary mt8" disabled={approachedThisSeason(g, p.id)} onClick={() => { setMsg(approachForeignYouth(g, p.id)); onChange(); }}>
             {approachedThisSeason(g, p.id) ? 'Diese Saison schon angesprochen' : 'Talent ansprechen'}
           </button>
         </DashBox>
@@ -84,13 +84,13 @@ export function YouthModal({ g, player, club, onClose, onChange, foreign = false
             ? 'Der Profikader ist voll (max. 26 Spieler). Gib zuerst einen Spieler ab.'
             : 'Übernimmt das Talent in die A-Mannschaft. Die Scout-Einschätzung bleibt eine Spanne.'}</div>
           {msg && <div className="dnote mt8" style={{ color: 'var(--accent)' }}>{msg}</div>}
-          <button className="btn btn-primary mt8" disabled={squadFull} onClick={doPromote}>In den Profikader hochziehen</button>
+          <button className="b3 b3-primary mt8" disabled={squadFull} onClick={doPromote}>In den Profikader hochziehen</button>
           {protectionAvailable(year) && (
             <>
               <div className="dsec">Fördervertrag</div>
               <KV k="Status" v={protectedNow(p) ? `geschützt bis ${p.development.protectedUntil! + 1}` : 'ungeschützt'} color={protectedNow(p) ? 'var(--green)' : undefined} />
               <KV k="Kosten / Jahr" v={fmtPrice(protectionCost(p))} />
-              <button className="btn mt8" disabled={protectedNow(p)} onClick={() => { setMsg(protectOwnYouth(g, p.id)); onChange(); }}>Fördervertrag anbieten</button>
+              <button className="b3 mt8" disabled={protectedNow(p)} onClick={() => { setMsg(protectOwnYouth(g, p.id)); onChange(); }}>Fördervertrag anbieten</button>
             </>
           )}
         </DashBox>

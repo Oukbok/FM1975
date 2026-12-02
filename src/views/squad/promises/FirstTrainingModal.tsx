@@ -93,8 +93,8 @@ export function FirstTrainingModal({ g, onClose }: { g: Game; onClose: () => voi
         <div className="mx-foot ft-foot">
           <span className="ft-count"><b>{picks.length}</b> / {MAX_SEASON_PROMISES} Versprechen</span>
           <span className="ft-foot-note">Geprüft wird über die Saison und am Saisonende. Gehalten stärkt deine Glaubwürdigkeit, gebrochen kostet Moral, Vertrauen – und bei Saisonzielen auch Vorstand und Fans.</span>
-          <button className="btn btn-ghost" onClick={() => finish([])}>Ohne Versprechen</button>
-          <button className="btn btn-primary ft-go" disabled={!picks.length} onClick={() => finish(picks)}>Ansprache halten</button>
+          <button className="b3" onClick={() => finish([])}>Ohne Versprechen</button>
+          <button className="b3 b3-primary ft-go" disabled={!picks.length} onClick={() => finish(picks)}>Ansprache halten</button>
         </div>
       </div>
     </div>

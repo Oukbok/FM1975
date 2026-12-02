@@ -118,9 +118,9 @@ export function RegistrationModal({ g, comp, onClose, onChange }: { g: Game; com
         <div className="rgm-foot">
           <span className="rgm-note">{note ?? open.text}</span>
           <span className="rgm-sp" />
-          {!whole && <button className="btn btn-ghost" disabled={!open.open} onClick={() => { setDraft(compSuggest(g, comp)); setNote('Vorschlag des Trainerteams übernommen.'); }}>Automatisch auswählen</button>}
-          <button className="btn btn-ghost" onClick={onClose}>Schließen</button>
-          <button className="btn btn-primary" disabled={!dirty || !chk.ok} onClick={save}>{compConfirmed(g, comp) ? 'Speichern' : 'Melden'}</button>
+          {!whole && <button className="b3" disabled={!open.open} onClick={() => { setDraft(compSuggest(g, comp)); setNote('Vorschlag des Trainerteams übernommen.'); }}>Automatisch auswählen</button>}
+          <button className="b3" onClick={onClose}>Schließen</button>
+          <button className="b3 b3-primary" disabled={!dirty || !chk.ok} onClick={save}>{compConfirmed(g, comp) ? 'Speichern' : 'Melden'}</button>
         </div>
       </div>
     </div>,

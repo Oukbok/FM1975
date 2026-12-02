@@ -117,7 +117,7 @@ export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, on
         </div>
         <div className="ms-top-r">
           <ShoutChip sim={sim} side={side} onClick={() => setRtab('taktik')} />
-          <button type="button" className="btn-primary tm-change-btn" onClick={() => openChanges()} disabled={state.ended || sim.phase === 'shootout'}>
+          <button type="button" className="b3 b3-primary tm-change-btn" onClick={() => openChanges()} disabled={state.ended || sim.phase === 'shootout'}>
             <Icon name="swap" size={22} /> Wechsel / Taktik
           </button>
         </div>
@@ -150,7 +150,7 @@ export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, on
           {state.ended ? (
             <div className="tm-actions tm-end-bar">
               <span className={`tm-end-verdict ${verdictOf(sim, side, outcome).tone}`}>{verdictOf(sim, side, outcome).text}</span>
-              <button type="button" className="btn-primary tm-end-btn ms-continue" onClick={onFinish}>Weiter</button>
+              <button type="button" className="b3 b3-primary tm-end-btn ms-continue" onClick={onFinish}>Weiter</button>
             </div>
           ) : (
           <div className="tm-actions">

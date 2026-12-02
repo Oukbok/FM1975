@@ -21,7 +21,7 @@ export class CrashScreen extends Component<{ children: ReactNode }, { err: Error
         <p>Bitte diese Meldung weitergeben (Screenshot genügt) und die Seite neu laden. Gespeicherte Spielstände bleiben erhalten.</p>
         <pre>{text}</pre>
         <div className="crash-actions">
-          <button className="btn-primary" onClick={() => location.reload()}>Neu laden</button>
+          <button className="b3 b3-primary" onClick={() => location.reload()}>Neu laden</button>
           <button onClick={() => navigator.clipboard?.writeText(text).catch(() => {})}>Meldung kopieren</button>
         </div>
       </div>

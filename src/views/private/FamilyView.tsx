@@ -33,8 +33,8 @@ function KidRow({ g, k, act }: { g: Game; k: Person; act: (t: string) => void })
       <td><Bar v={k.bond ?? 0} /></td>
       <td className="car-cut">{pl ? <><PlayerLink id={pl.id} mark={false}>{PATH_DE.spieler}</PlayerLink><div className="pv-sub"><ClubLink id={pl.clubId}>{clubName}</ClubLink> · Stärke {pl.overall}</div></> : PATH_DE[k.path ?? 'offen']}</td>
       <td className="pv-acts">
-        {canYouth && <button type="button" className="btn btn-sm" onClick={() => act(joinYouth(g, st, k))}>In die Jugend</button>}
-        <button type="button" className="btn btn-sm btn-ghost" onClick={() => act(gift(g, k.id))}>Geschenk</button>
+        {canYouth && <button type="button" className="b3 b3-s" onClick={() => act(joinYouth(g, st, k))}>In die Jugend</button>}
+        <button type="button" className="b3 b3-s" onClick={() => act(gift(g, k.id))}>Geschenk</button>
       </td>
     </tr>
   );
@@ -78,11 +78,11 @@ export function FamilyView({ g, onChange }: { g: Game; onChange: () => void }) {
             </div>
             {st.expecting && <div className="dnote">Nachwuchs kommt ab {CalendarEngine.formatDate(st.expecting)}.</div>}
             <div className="dbtnrow mt8">
-              <button type="button" className="btn btn-sm" onClick={() => act(gift(g, partner.id))}>Geschenk</button>
-              {canPropose(st) && <button type="button" className="btn btn-sm btn-primary" onClick={() => act(propose(g))}>Heiratsantrag</button>}
+              <button type="button" className="b3 b3-s" onClick={() => act(gift(g, partner.id))}>Geschenk</button>
+              {canPropose(st) && <button type="button" className="b3 b3-s b3-primary" onClick={() => act(propose(g))}>Heiratsantrag</button>}
               {confirm === 'sep'
-                ? <button type="button" className="btn btn-sm btn-ghost" onClick={() => { setConfirm(''); act(endRelationship(g)); }}>Wirklich trennen</button>
-                : <button type="button" className="btn btn-sm btn-ghost" onClick={() => setConfirm('sep')}>Trennen</button>}
+                ? <button type="button" className="b3 b3-s" onClick={() => { setConfirm(''); act(endRelationship(g)); }}>Wirklich trennen</button>
+                : <button type="button" className="b3 b3-s" onClick={() => setConfirm('sep')}>Trennen</button>}
             </div>
             <div className="dnote">Beziehung wächst mit Zeit für den Partner (Freizeit) und Urlauben, sie sinkt, wenn nur der Verein zählt. {!st.married && st.rel < 65 ? 'Ab 65 kannst du einen Antrag machen.' : ''}</div>
           </>
@@ -115,8 +115,8 @@ export function FamilyView({ g, onChange }: { g: Game; onChange: () => void }) {
               <div key={h.id} className="pv-heir">
                 <span className="pv-heir-n">{fullName(h)}<span className="pv-sub">{ageOf(g, h)} · {PATH_DE[h.path ?? 'offen']} · Eignung {Math.round(heirScore(h))}</span></span>
                 {confirm === h.id
-                  ? <button type="button" className="btn btn-sm btn-primary" onClick={() => { setConfirm(''); act(handOver(g, h.id)); }}>Bestätigen</button>
-                  : <button type="button" className="btn btn-sm" onClick={() => setConfirm(h.id)}>Verein übergeben</button>}
+                  ? <button type="button" className="b3 b3-s b3-primary" onClick={() => { setConfirm(''); act(handOver(g, h.id)); }}>Bestätigen</button>
+                  : <button type="button" className="b3 b3-s" onClick={() => setConfirm(h.id)}>Verein übergeben</button>}
               </div>
             ))}
           </div>
@@ -124,8 +124,8 @@ export function FamilyView({ g, onChange }: { g: Game; onChange: () => void }) {
           <div className="pv-heir">
             <span className="pv-heir-n">Nachfolger von außen<span className="pv-sub">Dein Assistent – mit ihm beginnt eine neue Familie.</span></span>
             {confirm === 'ext'
-              ? <button type="button" className="btn btn-sm btn-primary" onClick={() => { setConfirm(''); act(handOver(g, 'extern')); }}>Bestätigen</button>
-              : <button type="button" className="btn btn-sm" onClick={() => setConfirm('ext')}>Übergeben</button>}
+              ? <button type="button" className="b3 b3-s b3-primary" onClick={() => { setConfirm(''); act(handOver(g, 'extern')); }}>Bestätigen</button>
+              : <button type="button" className="b3 b3-s" onClick={() => setConfirm('ext')}>Übergeben</button>}
           </div>
         ) : <Empty icon="whistle">Ab {HEIR_MIN_AGE} kann ein Kind übernehmen. Dann spielst du mit {kids[0] ? kids[0].first : 'ihm oder ihr'} weiter – eine neue Generation am selben Verein.</Empty>}
         <div className="dnote">Bei der Übergabe wechselst du die Person: Name, Alter, Privatleben und Familie sind dann die deines Nachfolgers. Die Hälfte des Vermögens geht mit, das Haus bleibt bei den Eltern. Spielt das Kind noch, endet seine Spielerkarriere.</div>

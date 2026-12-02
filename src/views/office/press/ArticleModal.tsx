@@ -62,7 +62,7 @@ export function ArticleModal({ api, s, ed, onClose, onGoto }: { api: PressApi; s
             {s.targets.length > 0 && (
               <div className="np-art-actions">
                 {s.targets.map((t, i) => (
-                  <button key={i} className={`btn ${i === 0 ? 'btn-primary' : 'btn-ghost'}`}
+                  <button key={i} className={`b3 ${i === 0 ? 'btn-primary' : 'btn-ghost'}`}
                     onClick={() => { if (t.kind === 'match') api.onWatch(t.id); else { onClose(); onGoto(t.screen); } }}>
                     {t.label}
                   </button>

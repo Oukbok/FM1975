@@ -227,7 +227,7 @@ else {
   console.log(`Sortierung Stärke: ${ovr.map(Number).every((v, i, a) => i === 0 || a[i - 1] >= v) ? 'ok' : 'FEHLER'}`);
   await shot('6b_sortiert', 'modal');
   console.log(`Fuß vor dem Buchen: ${(await page.locator('.cp-foot-msg').innerText()).replace(/\n/g, ' ')}`);
-  const book = page.locator('.cp-foot .btn-primary');
+  const book = page.locator('.cp-foot .b3-primary');
   if (await book.isEnabled()) { await book.click(); await shot('7_gebucht'); }
   else console.log('Buchen nicht möglich:', await page.locator('.cp-foot-msg').innerText());
 }

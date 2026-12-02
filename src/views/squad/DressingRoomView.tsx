@@ -109,7 +109,7 @@ export function DressingRoomView({ g, onChange }: { g: Game; onChange: () => voi
               <div className="dnote">{m.bodyText}</div>
               <div className="dnote">Entscheide bis {fmtDay(m.eventRef!.deadline)}, sonst gilt „{m.choices?.find((c) => c.id === m.eventRef!.defaultChoice)?.label}“.</div>
               <div className="dbtnrow mt8">
-                {m.choices?.map((c) => <button key={c.id} className="btn btn-sm btn-ghost" title={c.hint} onClick={() => { chooseEventOption(g, m, c.id); m.read = true; onChange(); }}>{c.label}</button>)}
+                {m.choices?.map((c) => <button key={c.id} className="b3 b3-s" title={c.hint} onClick={() => { chooseEventOption(g, m, c.id); m.read = true; onChange(); }}>{c.label}</button>)}
               </div>
             </div>
           )) : <div className="dnote">Keine offenen Vorfälle. Streit, Forderungen oder Grüppchen kommen selten – du erfährst davon im Postfach und hier.</div>}

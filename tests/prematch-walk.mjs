@@ -37,7 +37,7 @@ export async function walkToPrematch(page, label, maxSec = 150, abort = async (m
     }
     if (await visible('.gb-root')) {
       saw('Kristallstern');
-      if (!(await tryClick('.gb-root footer button:has-text("Überspringen")', 1000))) await tryClick('.gb-root .btn-primary');
+      if (!(await tryClick('.gb-root footer button:has-text("Überspringen")', 1000))) await tryClick('.gb-root .b3-primary');
       await page.waitForTimeout(400); continue;
     }
     if (await visible('.ix-root')) {
@@ -45,7 +45,7 @@ export async function walkToPrematch(page, label, maxSec = 150, abort = async (m
       if (!(await tryClick('.ix-root .ix-btn:has-text("Schließen")', 1000))) await tryClick('.ix-root .ix-btn:has-text("Alles simulieren"):not([disabled])', 1000);
       await page.waitForTimeout(600); continue;
     }
-    if (await visible('.aw-modal')) { saw('Die Besten der Saison'); await tryClick('.aw-modal .aw-foot .btn-primary'); await page.waitForTimeout(300); continue; }
+    if (await visible('.aw-modal')) { saw('Die Besten der Saison'); await tryClick('.aw-modal .aw-foot .b3-primary'); await page.waitForTimeout(300); continue; }
     if (await visible('.tw-panel')) { saw('Transferbilanz'); await tryClick('.tw-foot button:has-text("Schließen")'); await page.waitForTimeout(300); continue; }
     if (await visible('.cr-root')) { saw('Trainingslager-Bilanz'); await page.locator('.cr-root').click({ position: { x: 20, y: 20 } }).catch(() => {}); await page.waitForTimeout(400); continue; }
     if (await visible('.mr-modal')) { saw('Spielbericht'); await tryClick('.mr-modal .modal-close'); await page.waitForTimeout(300); continue; }

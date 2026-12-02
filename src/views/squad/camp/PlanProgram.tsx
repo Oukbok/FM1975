@@ -51,7 +51,7 @@ export function PlanProgram({ program, setProgram, tests, setTests, travelers, d
       </div>
       <div className="pp-presets" role="group" aria-label="Vorlagen">
         {CAMP_FOCUS_ORDER.map((f) => (
-          <button key={f} type="button" className={`btn btn-ghost btn-sm pp-preset ${isPreset(f) ? 'on' : ''}`} aria-pressed={isPreset(f)}
+          <button key={f} type="button" className={`b3 b3-s pp-preset ${isPreset(f) ? 'on' : ''}`} aria-pressed={isPreset(f)}
             onClick={() => { setFocusArea(null); setProgram({ ...presetProgram(f), drills: [] }); }}>{CAMP_FOCUS[f].label}</button>
         ))}
       </div>

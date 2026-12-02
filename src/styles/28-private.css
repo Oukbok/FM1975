@@ -48,7 +48,7 @@
 .pv-kids th:nth-child(2), .pv-kids th:nth-child(4), .pv-kids th:nth-child(5) { width: 11%; }
 .pv-kids th:nth-child(3) { width: 13%; }
 .pv-acts { text-align: right; white-space: nowrap; }
-.pv-acts .btn + .btn { margin-left: 6px; }
+.pv-acts .b3 + .b3 { margin-left: 6px; }
 .pv-heirs { display: flex; flex-direction: column; }
 .pv-heir { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border-soft); }
 .pv-heir-n { font-weight: 600; }

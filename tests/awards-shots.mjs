@@ -48,7 +48,7 @@ for (const [vw, vh] of [[1920, 1080], [1366, 768]]) {
       for (let s = 0; s <= 4; s++) {
         await page.waitForTimeout(s === 0 ? 2000 : 1100);
         await page.screenshot({ path: `${pre}_gala_${s}.png` });
-        if (s < 4) await page.locator('.gb-foot .btn-primary').click();
+        if (s < 4) await page.locator('.gb-foot .b3-primary').click();
       }
       await over('.gb-root', 'Gala');
       // Trophäe: Foto des Kristallsterns geladen (sonst Rückfall auf die Zeichnung)?
@@ -66,7 +66,7 @@ for (const [vw, vh] of [[1920, 1080], [1366, 768]]) {
         await page.keyboard.press('Escape');
         await page.waitForTimeout(400);
       }
-      await page.locator('.gb-foot .btn-primary').click();
+      await page.locator('.gb-foot .b3-primary').click();
       await page.waitForTimeout(300);
       if (await page.locator('.gb-root').count()) errors.push(`${name}: Gala schließt nicht`);
       // Seite Statistiken › Auszeichnungen: Kristallstern oben, Wahl einer Auslandsliga, Pfeile.

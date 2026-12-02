@@ -31,7 +31,7 @@ function TalkBox({ p, neg }: { p: Player; neg: Negotiation }) {
       </div>
       {dem.open || running ? (
         <div className="talk-form">
-          <button className="btn btn-primary talk-send" onClick={() => openContractScreen({ kind: 'renew', pid: p.id })}>
+          <button className="b3 b3-primary talk-send" onClick={() => openContractScreen({ kind: 'renew', pid: p.id })}>
             {running ? 'Verhandlung fortsetzen' : 'Zum Verhandlungstisch'}
           </button>
         </div>

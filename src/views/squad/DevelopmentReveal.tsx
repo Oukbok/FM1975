@@ -179,9 +179,9 @@ export function RatingCeremony({ results, type, anlass, onClose }: {
         <div className="rc-controls">
           {!done ? (
             <>
-              <button className="btn-sm rc-btn" onClick={() => step(1)}>x1</button>
-              <button className="btn-sm rc-btn" onClick={() => step(2)}>x2</button>
-              <button className="btn-sm btn-ghost" onClick={skip}>Überspringen</button>
+              <button className="b3 b3-s rc-btn" onClick={() => step(1)}>x1</button>
+              <button className="b3 b3-s rc-btn" onClick={() => step(2)}>x2</button>
+              <button className="b3 b3-s" onClick={skip}>Überspringen</button>
             </>
           ) : (
             <button className="btn-continue paused" onClick={onClose}>Fertig</button>

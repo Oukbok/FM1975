@@ -37,7 +37,7 @@ function BookingCard({ g, s, b, onCancel, onPlan, blocked }: {
         <div className="cp-card-empty">{past ? 'In diesem Fenster gab es kein Lager.' : `Noch kein Lager geplant. Fenster ${fmtDay(w.from)} – ${fmtDay(w.to)}.`}</div>
         {!past && (
           <div className="dbtnrow mt8">
-            <button className="btn btn-ghost cp-card-plan" data-season={s} disabled={!!blocked} title={blocked ?? undefined} onClick={() => onPlan(s)}>
+            <button className="b3 cp-card-plan" data-season={s} disabled={!!blocked} title={blocked ?? undefined} onClick={() => onPlan(s)}>
               {s === 'summer' ? 'Sommerlager planen' : 'Winterlager planen'}
             </button>
           </div>
@@ -70,7 +70,7 @@ function BookingCard({ g, s, b, onCancel, onPlan, blocked }: {
       </div>
       {b.done && b.result ? <KV k="Ergebnis" v={`${b.result.score} von 100`} strong />
         : o ? <><div className="cp-sec">Erwartete Wirkung</div><EffectBars bars={bars} /></> : null}
-      {state === 'geplant' && <div className="dbtnrow mt8"><button className="btn btn-sm btn-ghost" onClick={() => onCancel(b.id)}>Stornieren (50 % zurück)</button></div>}
+      {state === 'geplant' && <div className="dbtnrow mt8"><button className="b3 b3-s" onClick={() => onCancel(b.id)}>Stornieren (50 % zurück)</button></div>}
     </div>
   );
 }
@@ -102,7 +102,7 @@ export function TrainingCampView({ g, onChange }: { g: Game; onChange: () => voi
 
       <DashBox title="Planen" icon="weather" info="trainingslager">
         <div className="cp-plan-box">
-          <button className="btn btn-primary cp-plan-btn" disabled={!open.length} onClick={() => { setMsg(null); setPlanner(open[0]); }}>
+          <button className="b3 b3-primary cp-plan-btn" disabled={!open.length} onClick={() => { setMsg(null); setPlanner(open[0]); }}>
             {open[0] === 'winter' ? 'Winterlager planen' : open[0] === 'summer' ? 'Sommerlager planen' : 'Trainingslager planen'}
           </button>
           <div className="cp-plan-note">
