@@ -121,10 +121,13 @@
 .pp2-fl b.dim { color: var(--text-3); font-weight: 500; }
 
 /* ---- Feld, Bilanz, Vertrag (oben rechts) ---- */
-.pp2-topright { min-width: 0; display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 24px; padding-top: 30px; }
-.pp2-pitchbox { min-width: 0; }
+/* Feld groß (Wunsch Pascal 12/2026): oben fast bis zur Kante, unten bis zur Unterkante des getönten Kopfs links;
+   Breite folgt der Höhe (Seitenverhältnis 190 : 240), die Tabellen rechts geben die Breite ab. */
+.pp2-topright { min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: stretch; margin-top: -10px; }
+.pp2-topinfo { padding-top: 40px; }
+.pp2-pitchbox { min-width: 0; position: relative; height: 100%; aspect-ratio: 190 / 240; }
 .pp2-pitch {
-  position: relative; width: 190px; height: 240px;
+  position: absolute; inset: 0; width: auto; height: auto;
   background: repeating-linear-gradient(180deg, var(--pp-pitch-a) 0 12.5%, var(--pp-pitch-b) 12.5% 25%);
   border: 1px solid var(--pp-pitch-a); border-radius: 4px;
 }
