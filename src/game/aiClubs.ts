@@ -25,7 +25,8 @@ import { clubWageLevel, economyScale } from '../engine/economy';
 import { AI_MAX_DEMAND, aiWageRoom } from '../engine/wageModel';
 import { bookTransfer, WAGE_OVERHEAD } from '../engine/finances';
 import { recordTransfer } from '../engine/history';
-import { makeMessage, pushMessage } from '../engine/messages';
+import { makeMessage } from '../engine/messages';
+import { pushWire } from './newsWire';
 import { createPlayer } from '../engine/playerFactory';
 import { refreshOverall } from '../engine/development';
 import { capBase, frenzy, sellerPosition, softCap } from '../engine/transferMarket';
@@ -415,9 +416,9 @@ export function reportDeal(ctx: RoundCtx, line: string, fee: number, name: strin
   const m = market(ctx.g);
   m.news.push(line);
   if (m.news.length > 60) m.news.shift();
-  // Spitzentransfers sofort melden.
+  // Spitzentransfers: nur für die Zeitung, nicht im Posteingang (game/newsWire.ts, Paket 8).
   if (fee >= 0.45 * capBase(ctx.year, 'germany')) {
-    pushMessage(ctx.g.messages, makeMessage({
+    pushWire(ctx.g, makeMessage({
       date: ctx.today, category: 'transfer', from: 'Sportpresse', relatedId: pid,
       subject: `Spitzentransfer: ${name} wechselt zu ${buyer.name}`,
       shortText: `${fmtPrice(fee)} Ablöse – ${buyer.shortName} verstärkt die ${GROUP_LABEL[group]}.`,

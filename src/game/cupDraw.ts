@@ -14,7 +14,8 @@ import { runDraw } from '../engine/cupDrawRules';
 import { roundWinners } from '../engine/cup';
 import { CalendarEngine } from '../engine/calendar';
 import { makeMessage, pushMessage } from '../engine/messages';
-import type { CupState, CupTie, GameCalendar } from '../types';
+import { pushWire } from './newsWire';
+import type { CupState, CupTie, GameCalendar, InboxMessage } from '../types';
 import type { DrawComp, DrawRecord } from '../types/draw';
 import { hashSeed, homeCountryKey, type Game } from './state';
 import { drawMessageV2, performDrawV2 } from './euroDraw';
@@ -125,7 +126,7 @@ export function performDraw(g: Game, comp: DrawComp, cup: CupState, ri: number, 
   return rec;
 }
 
-/** Nachricht zur Ziehung (Landespokal immer, Europapokal nur mit eigenem Verein). */
+/** Nachricht zur Ziehung (mit eigenem Verein im Posteingang, Landespokal sonst nur in der Zeitung). */
 export function drawMessage(g: Game, comp: DrawComp, cup: CupState, rec: DrawRecord): void {
   if (comp !== 'cup' && isV2(cup)) { drawMessageV2(g, comp, cup, rec); return; }
   const mid = g.managedClubId;
@@ -137,7 +138,9 @@ export function drawMessage(g: Game, comp: DrawComp, cup: CupState, rec: DrawRec
   const heim = my?.homeClubId === mid;
   const opp = my ? name(heim ? my.awayClubId : my.homeClubId) : '';
   const list = round.ties.map((t) => `• ${name(t.homeClubId)} – ${name(t.awayClubId)}`).join('\n');
-  pushMessage(g.messages, makeMessage({
+  // Ohne eigenen Verein (schon ausgeschieden): nur noch in der Zeitung (game/newsWire.ts, Paket 8)
+  const post = (m: InboxMessage) => (my ? pushMessage(g.messages, m) : pushWire(g, m));
+  post(makeMessage({
     date: rec.date, category: 'cup', from: comp === 'cup' ? 'Landespokal-Kommission' : 'Europapokal-Kommission',
     subject: `Auslosung ${round.name} — ${compName} ${cup.season}`,
     shortText: my ? `Dein Los: ${opp} (${heim ? 'Heimspiel' : 'Auswärtsspiel'})` : `${round.name} ausgelost.`,

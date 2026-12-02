@@ -22,7 +22,7 @@
 // Alte Spielstände ohne `game.relegation`: die laufende Saison ohne Relegation,
 // ab der nächsten Saison aktiv (keine Migration nötig).
 // =============================================================================
-import type { Match } from '../types';
+import type { InboxMessage, Match } from '../types';
 import type { Game } from './state';
 import { hashSeed, homeCountryOf } from './state';
 import { relegationFormats, type RelBracket, type RelFormat } from '../data/relegationRules';
@@ -38,6 +38,7 @@ import { CalendarEngine } from '../engine/calendar';
 import { MatchEngine, type KoRule } from '../engine/match';
 import { flushDivision, hashStr, mulberry32, simMatchGoals, type LeagueDivision } from '../engine/leagues';
 import { makeMessage, pushMessage } from '../engine/messages';
+import { pushWire } from './newsWire';
 import { bookCupHomeMatch } from '../engine/finances';
 import { applyMatchEffects } from '../engine/form';
 import { economyScale, yearOf } from '../engine/economy';
@@ -233,7 +234,8 @@ export function relegationHomeDaily(g: Game, today: string): void {
     const a = slotId(rec.def.m[0].a, rec.def, rec), b = slotId(rec.def.m[0].b, rec.def, rec);
     return `${relTitle(g, rec)}: ${rec.ent.map((id) => drawClubName(g, id)).join(', ')} – erstes Spiel ${drawClubName(g, a)} gegen ${drawClubName(g, b)} am ${CalendarEngine.formatDate(first.legs[0].d)}.`;
   });
-  pushMessage(g.messages, makeMessage({
+  // Übersicht aller Ligen: nur Zeitung; die eigene Relegation meldet der Vorstand unten (Paket 8)
+  pushWire(g, makeMessage({
     date: today, category: 'media', from: 'Sportredaktion',
     subject: `Relegation ${g.season}: Die Paarungen stehen`,
     shortText: `${fresh.length === 1 ? 'Ein Duell entscheidet' : `${fresh.length} Duelle entscheiden`} über Auf- und Abstieg.`,
@@ -333,7 +335,9 @@ function finishRec(g: Game, rec: RelHomeRec, today: string): void {
     : winUpper ? `${drawClubName(g, rec.w)} bleibt in der ${leagueName(cc, rec.lv)}.`
       : `${drawClubName(g, rec.w)} steigt in die ${leagueName(cc, rec.lv)} auf${upEnt ? `, ${drawClubName(g, upEnt)} steigt ab` : ''}.`;
   const mine = rec.ent.includes(mid);
-  pushMessage(g.messages, makeMessage({
+  // Fremde Relegationen nur in der Zeitung (Paket 8)
+  const post = (m: InboxMessage) => (mine ? pushMessage(g.messages, m) : pushWire(g, m));
+  post(makeMessage({
     date: today, category: mine ? 'board' : 'media', from: mine ? 'Vorstand' : 'Sportredaktion',
     relatedId: rec.mt?.[last.legs[last.legs.length - 1].id!]?.id,
     subject: mine ? (rec.w === mid ? `${relTitle(g, rec)}: Geschafft!` : `${relTitle(g, rec)}: Verloren`) : `${relTitle(g, rec)}: ${text}`,

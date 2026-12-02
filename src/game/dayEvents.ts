@@ -19,6 +19,7 @@ import { drawEuroRound, simulateEuroTie } from '../engine/euro';
 import { book, bookCupHomeMatch, bookCupPrize } from '../engine/finances';
 import { applyMatchEffects } from '../engine/form';
 import { makeMessage, pushMessage } from '../engine/messages';
+import { pushWire } from './newsWire';
 import { aiWindowClose } from './aiClubs';
 import { cupNextDrawMessage, cupResultMessage, euroDrawMessage, euroResultMessage, euroWinnerChronicle } from './competitions';
 import { emitMatchMessage, simulateMatchday } from './seasonMatchday';
@@ -259,7 +260,7 @@ export function processDayEvents(g: Game, ui: DayUi, todaysEvents: CalendarEvent
             cup.winnerClubId = round.ties[0]?.winnerClubId ?? null;
             // Dezente Chronik-Notiz, sofern nicht der Spielerverein Sieger ist.
             if (cup.winnerClubId && cup.winnerClubId !== mid) {
-              pushMessage(g.messages, euroWinnerChronicle(comp, cup, g.clubs, g.euroClubs ?? {}, today));
+              pushWire(g, euroWinnerChronicle(comp, cup, g.clubs, g.euroClubs ?? {}, today)); // nur Zeitung (Paket 8)
             }
           }
         }
