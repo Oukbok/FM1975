@@ -14,7 +14,7 @@
   display: flex; align-items: stretch; overflow: hidden;
   background: linear-gradient(180deg, rgba(var(--panel-rgb), calc(0.92 * var(--glass))), rgba(var(--bg-rgb), calc(0.94 * var(--glass))));
   backdrop-filter: var(--glass-filter); -webkit-backdrop-filter: var(--glass-filter);
-  border: 1px solid var(--border-soft); border-radius: 6px;
+  border: 1px solid var(--border-soft); border-radius: var(--r-m);
 }
 .sub3-tabs .tab {
   font-family: var(--font-display); font-weight: 500; font-size: 15px; letter-spacing: 1.2px; text-transform: uppercase;
@@ -24,7 +24,7 @@
 .sub3-tabs .tab:disabled:hover { color: var(--text-4); }
 .sub3-n {
   font-family: var(--font-ui); font-size: 12px; letter-spacing: 0; min-width: 20px; padding: 1px 6px; text-align: center;
-  border-radius: 4px; border: 1px solid var(--border); color: var(--text-2);
+  border-radius: var(--r-m); border: 1px solid var(--border); color: var(--text-2);
 }
 .sub3-tabs .tab.active .sub3-n { border-color: var(--accent); color: var(--accent); }
 /* Aktionen der Seite rechts in der Leiste (statt in einem eigenen Box-Kopf, siehe DashBox `bare`) */

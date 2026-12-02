@@ -6,7 +6,7 @@
 
 /* Leiste (96px): Spalten 1fr | VS | 1fr, damit das VS exakt in der Leistenmitte steht. */
 .opx-strip { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 36px;
-  height: 96px; padding: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  height: 96px; padding: 0; background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-m); overflow: hidden; }
 .opx-strip.opx-strip-empty { display: flex; gap: 28px; padding-right: 28px; }
 .opx-strip-r { padding-right: 28px; } /* nur innen: die Leiste selbst bleibt symmetrisch */
 .opx-strip-l, .opx-strip-r { display: flex; align-items: center; gap: 28px; min-width: 0; align-self: stretch; }
@@ -35,11 +35,11 @@
 .opx-where { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 22px; font-size: 15px; color: var(--text-2); padding-bottom: 6px; border-bottom: 1px solid var(--border-soft); }
 .opx-where span { display: inline-flex; align-items: center; gap: 8px; }
 .opx-where em { flex-basis: 100%; text-align: center; font-style: normal; color: var(--text-3); }
-.opx-h2h { display: flex; height: 34px; border-radius: 4px; overflow: hidden; font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+.opx-h2h { display: flex; height: 34px; border-radius: var(--r-m); overflow: hidden; font-family: var(--font-display); font-size: 20px; font-weight: 600; }
 .opx-h2h span { display: flex; align-items: center; justify-content: center; flex-basis: 0; color: #fff; }
 .opx-h2h .w { background: var(--pos); } .opx-h2h .d { background: rgba(var(--ink-rgb), .12); color: var(--text); } .opx-h2h .l { background: var(--neg); }
 .opx-last { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.opx-last-c { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; border: 1px solid var(--border-soft); border-radius: 5px; font-size: 13.5px; color: var(--text-3); }
+.opx-last-c { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; border: 1px solid var(--border-soft); border-radius: var(--r-m); font-size: 13.5px; color: var(--text-3); }
 .opx-last-c .dres { min-width: 46px; font-size: 16px; }
 
 /* Box Gegner-Analyse */
@@ -55,18 +55,18 @@
 .opx-radar .lab { font-family: var(--font-display); font-size: 12px; font-weight: 600; letter-spacing: .05em; fill: var(--text); }
 .opx-radar .val { font-family: var(--font-display); font-size: 19px; font-weight: 600; }
 .opx-radar .val .us { fill: var(--club-accent, var(--accent)); } .opx-radar .val .them { fill: var(--navy, var(--text)); } .opx-radar .val .bar { fill: var(--text-3); }
-.opx-legend { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border: 1px solid var(--border-soft); border-radius: 5px; background: var(--panel); font-size: 13.5px; color: var(--text-2); }
+.opx-legend { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--panel); font-size: 13.5px; color: var(--text-2); }
 .opx-legend span { display: inline-flex; align-items: center; gap: 8px; }
-.opx-legend i { width: 18px; height: 10px; border-radius: 2px; }
+.opx-legend i { width: 18px; height: 10px; border-radius: var(--r-s); }
 .opx-legend .us i { background: var(--club-accent, var(--accent)); } .opx-legend .them i { background: var(--navy, var(--text)); }
 .opx-danger { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.opx-dcard { display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--border-soft); border-radius: 5px; min-width: 0; }
+.opx-dcard { display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--border-soft); border-radius: var(--r-m); min-width: 0; }
 .opx-dcard-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .opx-dcard-t b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 .opx-dcard-top { display: flex; align-items: center; gap: 6px; }
 .opx-dcard-ov { font-size: 13px; color: var(--text-3); }
 .opx-dcard-ov b { display: inline; font-family: var(--font-display); font-size: 17px; color: var(--text); }
-.opx-hurt { display: inline-flex; align-items: center; gap: 3px; padding: 0 5px; border: 1px solid var(--neg); border-radius: 3px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--neg); }
+.opx-hurt { display: inline-flex; align-items: center; gap: 3px; padding: 0 5px; border: 1px solid var(--neg); border-radius: var(--r-s); font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--neg); }
 
 /* Box So spielt der Gegner */
 .opx-plays .dbox-body { display: flex; flex-direction: column; overflow: hidden; }

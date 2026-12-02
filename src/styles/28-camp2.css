@@ -6,7 +6,7 @@
 .cp-prog { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(400px, 0.78fr) minmax(0, 1fr); gap: 28px; }
 
 /* --- Karte Trainingsschwerpunkt --- */
-.pp-card { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; border: 1px solid var(--border-soft); border-radius: 8px; background: var(--panel); }
+.pp-card { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; border: 1px solid var(--border-soft); border-radius: var(--r-l); background: var(--panel); }
 .pp-head { display: flex; flex-direction: column; gap: 2px; }
 .pp-k { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
 .pp-title { font-family: var(--font-display); font-weight: 500; font-size: 22px; letter-spacing: 0.5px; color: var(--text); text-transform: uppercase; }
@@ -15,19 +15,19 @@
 .pp-sec { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--border-soft); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
 .pp-sec-v { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--text-2); }
 .pp-rows { display: flex; flex-direction: column; }
-.pp-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) 22px 62px 128px; align-items: center; gap: 10px; padding: 3px 4px; border-radius: 4px; }
+.pp-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) 22px 62px 128px; align-items: center; gap: 10px; padding: 3px 4px; border-radius: var(--r-m); }
 .pp-row.focus { background: var(--panel-hover); }
 .pp-ico { color: var(--text-3); }
 .pp-row.focus .pp-ico { color: var(--text-2); }
 .pp-label { font-size: 15px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pp-val { font-family: var(--font-display); font-size: 17px; text-align: right; color: var(--text); }
-.pp-step { display: inline-flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+.pp-step { display: inline-flex; border: 1px solid var(--border); border-radius: var(--r-m); overflow: hidden; }
 .pp-step button { display: flex; align-items: center; justify-content: center; width: 30px; height: 24px; padding: 0; border: 0; background: var(--panel-2); color: var(--text); font-family: var(--font-ui); font-weight: 600; font-size: 17px; line-height: 1; text-transform: none; cursor: pointer; }
 .pp-step button + button { border-left: 1px solid var(--border); }
 .pp-step button:hover:not(:disabled) { background: var(--panel-hover); }
 .pp-step button:disabled { color: var(--text-4); cursor: default; }
 .pp-bar { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
-.pp-bar i { height: 10px; border-radius: 2px; background: var(--bar-track); }
+.pp-bar i { height: 10px; border-radius: var(--r-s); background: var(--bar-track); }
 .pp-bar i.on { background: var(--bar-fill-hi); }
 .pp-bar i:nth-child(3) { box-shadow: 2px 0 0 -1px var(--text-4); }
 .pp-left { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 4px 0; font-size: 15px; color: var(--text-2); }
@@ -48,7 +48,7 @@
 
 /* --- Ort groß --- */
 .cs-show { width: 100%; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.cs-show.empty { align-items: center; justify-content: center; border: 1px dashed var(--border); border-radius: 8px; }
+.cs-show.empty { align-items: center; justify-content: center; border: 1px dashed var(--border); border-radius: var(--r-l); }
 .cs-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--text-3); }
 .cs-title { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
 .cs-title h3 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 26px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text); }

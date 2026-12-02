@@ -25,7 +25,7 @@
 .pm-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; min-height: 0; }
 .pm-card {
   display: grid; grid-template-rows: minmax(300px, 1fr) auto auto auto auto; min-height: 0;
-  background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-l); overflow: hidden;
 }
 .pm-side { display: grid; grid-template-rows: minmax(0, 1fr) auto 470px; gap: 12px; min-height: 0; }
 
@@ -63,8 +63,8 @@
   font-family: var(--font-display); font-weight: 600; font-size: 25px; text-transform: uppercase; letter-spacing: 0.6px;
   box-shadow: inset 0 -3px 0 var(--club, var(--text-3));
 }
-.pm-bar-side.home { justify-content: flex-end; border-radius: 6px 0 0 6px; }
-.pm-bar-side.away { justify-content: flex-start; border-radius: 0 6px 6px 0; }
+.pm-bar-side.home { justify-content: flex-end; border-radius: var(--r-m) 0 0 var(--r-m); }
+.pm-bar-side.away { justify-content: flex-start; border-radius: 0 var(--r-m) var(--r-m) 0; }
 .pm-bar-side.mine .pm-bar-name { color: var(--accent); }
 .pm-bar-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pm-bar-pos { color: var(--text-3); font-weight: 500; }
@@ -81,7 +81,7 @@
 .pm-quick-l { color: var(--text-2); font-size: 19px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .pm-quick-warn { margin-left: 8px; color: var(--neg); font-size: 15px; font-weight: 600; }
 .pm-select {
-  min-width: 440px; height: 46px; padding: 0 14px; border-radius: 6px; font-size: 18.5px;
+  min-width: 440px; height: 46px; padding: 0 14px; border-radius: var(--r-m); font-size: 18.5px;
   background: var(--bg-2); color: var(--text); border: 1px solid var(--border);
 }
 
@@ -108,16 +108,16 @@
 .pm-fc { text-align: center; color: var(--text-2); font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.8px; font-size: 18px; display: inline-flex; justify-content: center; align-items: center; gap: 6px; }
 .pm-rank {
   display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 6px;
-  border: 1px solid var(--border); border-radius: 4px; color: var(--text-2); font-size: 16px; font-weight: 700;
+  border: 1px solid var(--border); border-radius: var(--r-m); color: var(--text-2); font-size: 16px; font-weight: 700;
 }
 .pm-rank.empty { visibility: hidden; }
 .pm-split { grid-column: 1 / -1; display: flex; gap: 4px; height: 5px; }
-.pm-split span { display: block; height: 100%; border-radius: 2px; background: var(--bar-fill); opacity: 0.55; }
+.pm-split span { display: block; height: 100%; border-radius: var(--r-s); background: var(--bar-fill); opacity: 0.55; }
 .pm-split span.hi { background: var(--bar-fill-hi); opacity: 0.9; }
 .pm-form { display: inline-flex; gap: 4px; }
 .pm-form-x {
   width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 4px; font-size: 16px; font-weight: 700; border: 1px solid var(--border); color: var(--text-2);
+  border-radius: var(--r-m); font-size: 16px; font-weight: 700; border: 1px solid var(--border); color: var(--text-2);
 }
 .pm-form-x.W { border-color: color-mix(in srgb, var(--pos) 60%, transparent); color: var(--pos); }
 .pm-form-x.L { border-color: color-mix(in srgb, var(--neg) 60%, transparent); color: var(--neg); }
@@ -135,7 +135,7 @@
 .pm-h2h-none { margin: 8px 0 0; font-size: 16px; }
 
 /* --- Rechte Seite --- */
-.pm-pics { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0; min-height: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.pm-pics { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0; min-height: 0; border: 1px solid var(--border); border-radius: var(--r-l); overflow: hidden; }
 .pm-map, .pm-city { position: relative; min-height: 0; overflow: hidden; }
 .pm-map svg, .pm-city svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .pm-city { border-left: 1px solid var(--border); }
@@ -181,7 +181,7 @@
 .pm-info-col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 .pm-kv { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border-soft); font-size: 19px; color: var(--text-2); }
 .pm-kv b { color: var(--text); font-family: var(--font-display); font-weight: 500; font-size: 25px; }
-.pm-meter { height: 4px; margin-top: 8px; border-radius: 2px; background: var(--bar-track); overflow: hidden; }
+.pm-meter { height: 4px; margin-top: 8px; border-radius: var(--r-s); background: var(--bar-track); overflow: hidden; }
 .pm-meter span { display: block; height: 100%; background: var(--bar-fill-hi); }
 .pm-weather { display: flex; gap: 14px; align-items: flex-start; }
 .pm-wx { width: 64px; height: 64px; flex: 0 0 auto; }
@@ -198,7 +198,7 @@
 .pm-go { display: flex; gap: 14px; }
 .pm-go-btn {
   display: inline-flex; align-items: center; gap: 14px; height: 72px; padding: 0 38px;
-  border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+  border-radius: var(--r-l); border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
   font-family: var(--font-display); font-weight: 600; font-size: 25px; letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer;
 }
 .pm-go-btn:hover { background: var(--panel-hover); border-color: var(--text-4); }

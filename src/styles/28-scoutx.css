@@ -52,7 +52,7 @@
 .ycm-site.later .ycm-label { fill: var(--text-3); }
 .ycm-site.sel .ycm-label { font-weight: 600; }
 .ycm-legend { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 16px; font-size: 12.5px; color: var(--text-2);
-  background: color-mix(in srgb, var(--panel) 85%, transparent); border: 1px solid var(--border-soft); border-radius: 4px; padding: 4px 10px; }
+  background: color-mix(in srgb, var(--panel) 85%, transparent); border: 1px solid var(--border-soft); border-radius: var(--r-m); padding: 4px 10px; }
 .ycm-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .ycm-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .ycm-legend i.own { background: var(--accent); }
@@ -61,7 +61,7 @@
 .ycm-legend i.home { background: var(--text); }
 
 .ycx-levels { display: grid; gap: 8px; }
-.ycx-level { border: 1px solid var(--border-soft); border-radius: 6px; padding: 8px 10px; }
+.ycx-level { border: 1px solid var(--border-soft); border-radius: var(--r-m); padding: 8px 10px; }
 .ycx-level.have { border-color: var(--border); background: color-mix(in srgb, var(--panel-2) 60%, transparent); }
 .ycx-lv-head { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
 .ycx-lv-head .muted { font-size: 13px; white-space: nowrap; }
@@ -80,18 +80,18 @@
 .seg3.wkp > button.on .wkp-c { color: inherit; opacity: 0.85; }
 .wkp-fc { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--border-soft); border-radius: var(--btn-radius); }
 .wkp-fc b { color: var(--text); }
-.wkp-bar { display: flex; height: 8px; margin-top: 6px; border-radius: 2px; overflow: hidden; background: var(--bar-track); }
+.wkp-bar { display: flex; height: 8px; margin-top: 6px; border-radius: var(--r-s); overflow: hidden; background: var(--bar-track); }
 .wkp-bar i { display: block; height: 100%; }
 .wkp-bar .kn { background: var(--text-4); }
 .wkp-bar .se { background: var(--bar-fill-hi); }
 
 /* Scout schicken mit Dauer (components/scouting/ScoutOrder.tsx) */
 .sco-overlay { z-index: 2100; }
-.sco-panel { width: 560px; max-width: 100%; display: grid; grid-template-rows: 52px auto auto; background: var(--bg-2); border: 1px solid var(--border); border-radius: 6px; box-shadow: var(--shadow-lg); overflow: hidden; color: var(--text); }
+.sco-panel { width: 560px; max-width: 100%; display: grid; grid-template-rows: 52px auto auto; background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--r-m); box-shadow: var(--shadow-lg); overflow: hidden; color: var(--text); }
 .sco-head { display: flex; align-items: center; gap: 12px; padding: 0 16px; background: var(--navy); color: var(--navy-ink); }
 .sco-title { font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
 .sco-sp { flex: 1; }
-.sco-x { background: none; border: 1px solid currentColor; color: inherit; border-radius: 4px; width: 32px; height: 32px; font-size: 20px; line-height: 1; cursor: pointer; }
+.sco-x { background: none; border: 1px solid currentColor; color: inherit; border-radius: var(--r-m); width: 32px; height: 32px; font-size: 20px; line-height: 1; cursor: pointer; }
 .sco-body { padding: 14px 16px 6px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .sco-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .sco-who b { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

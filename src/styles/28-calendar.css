@@ -46,7 +46,7 @@
   display: flex; flex-direction: column;
   padding: 12px 10px 10px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-l);
   background: rgba(var(--panel-rgb), 0.94);
   box-shadow: 0 10px 30px rgba(var(--shade-rgb), 0.35);
   text-align: center;
@@ -57,13 +57,13 @@
 .co-card.is-past { opacity: 0.55; }
 .co-today-frame {
   position: absolute; left: -4px; top: 12px; bottom: 12px; width: calc(var(--co-w) + 8px); z-index: 2;
-  border: 1px solid var(--accent); border-radius: 10px;
+  border: 1px solid var(--accent); border-radius: var(--r-l);
   box-shadow: inset 0 3px 0 var(--accent);
   pointer-events: none;
 }
 .co-today-frame span {
   position: absolute; left: 50%; top: -9px; transform: translateX(-50%);
-  padding: 0 8px; background: var(--accent); color: var(--accent-ink); border-radius: 4px;
+  padding: 0 8px; background: var(--accent); color: var(--accent-ink); border-radius: var(--r-m);
   font-family: var(--font-display); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; line-height: 18px;
 }
 

@@ -30,7 +30,7 @@
 .pp-portrait {
   position: relative;
   width: 210px; height: 242px;
-  border-radius: 8px;
+  border-radius: var(--r-l);
   overflow: hidden;
   background: linear-gradient(180deg, var(--panel-2), var(--bg-2));
   border: 1px solid var(--border);
@@ -39,7 +39,7 @@
 .pp-portrait > svg, .pp-portrait > img { display: block; }
 .pp-portrait-crest {
   position: absolute; left: 8px; top: 8px;
-  background: rgba(var(--bg-rgb), 0.6); border-radius: 6px; padding: 3px;
+  background: rgba(var(--bg-rgb), 0.6); border-radius: var(--r-m); padding: 3px;
 }
 .pp-id { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 .pp-club { font-size: 12px; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; display: flex; gap: 14px; }
@@ -51,7 +51,7 @@
 .pp-avail-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
 .pp-avail-dot.bad { background: var(--red); }
 .pp-status-bad { color: var(--red); font-weight: 700; }
-.pp-tag { margin-left: 6px; padding: 1px 7px; border: 1px solid var(--border); border-radius: 4px; font-size: 11px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.5px; }
+.pp-tag { margin-left: 6px; padding: 1px 7px; border: 1px solid var(--border); border-radius: var(--r-m); font-size: 11px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.5px; }
 .pp-facts { display: flex; flex-wrap: wrap; align-items: flex-end; margin-top: 18px; }
 .pp-fact { padding: 0 20px; border-left: 1px solid var(--border); }
 .pp-fact:first-child { padding-left: 0; border-left: none; }
@@ -95,17 +95,17 @@
 .pp-line-lbl { font-size: 13px; color: var(--text-3); }
 .pp-bar-row { display: grid; grid-template-columns: 150px 1fr 32px; align-items: center; gap: 12px; padding: 3px 0; transition: opacity 0.15s; }
 .pp-bar-lbl { font-size: 13.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pp-bar-track { height: 4px; border-radius: 2px; background: var(--bar-track); overflow: hidden; }
-.pp-bar-fill { height: 100%; border-radius: 2px; transition: width 0.2s, background 0.15s; }
+.pp-bar-track { height: 4px; border-radius: var(--r-s); background: var(--bar-track); overflow: hidden; }
+.pp-bar-fill { height: 100%; border-radius: var(--r-s); transition: width 0.2s, background 0.15s; }
 .pp-bar-val { font-size: 14px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 /* Wichtigkeit für die gewählte Position */
 .pp-tier-dim { opacity: 0.45; }
 .pp-key-hint { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-3); }
-.pp-key-hint::before { content: ''; width: 3px; height: 10px; border-radius: 1px; background: var(--accent); }
+.pp-key-hint::before { content: ''; width: 3px; height: 10px; border-radius: var(--r-s); background: var(--accent); }
 .pp-cond .pp-bar-row { grid-template-columns: 130px 1fr 30px; }
 .pp-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
 .pp-stat {
-  background: rgba(var(--ink-rgb), 0.025); border: 1px solid var(--border-soft); border-radius: 6px;
+  background: rgba(var(--ink-rgb), 0.025); border: 1px solid var(--border-soft); border-radius: var(--r-m);
   padding: 10px 6px; text-align: center;
 }
 .pp-stat-num { font-family: var(--font-display); font-size: 24px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.1; }
@@ -130,13 +130,13 @@
 .pp-pitch {
   position: relative; width: 100%; height: 300px;
   background: rgba(var(--ink-rgb), 0.02);
-  border: 1px solid var(--border-soft); border-radius: 6px;
+  border: 1px solid var(--border-soft); border-radius: var(--r-m);
 }
 .pp-pitch-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pp-pitch-badge {
   position: absolute; transform: translate(-50%, -50%);
   display: flex; flex-direction: column; align-items: center;
-  background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 3px 8px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-l); padding: 3px 8px;
 }
 .pp-pitch-badge.natural { border-color: var(--accent); }
 .pp-pitch-pos { font-size: 11px; font-weight: 800; color: var(--text-2); }
@@ -157,7 +157,7 @@
 .pp-posbar { display: flex; flex-wrap: wrap; gap: 6px; }
 .pp-posbtn {
   display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 8px; align-items: baseline;
-  min-width: 74px; padding: 6px 10px 5px; border-radius: 5px; cursor: pointer; text-align: left;
+  min-width: 74px; padding: 6px 10px 5px; border-radius: var(--r-m); cursor: pointer; text-align: left;
   background: transparent; border: 1px solid var(--border); color: var(--text-2); font-family: inherit;
   transition: border-color 0.12s, background 0.12s;
 }
@@ -173,7 +173,7 @@
 .pp-pos-suit b { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--text); margin-left: 6px; letter-spacing: 0; }
 .pp-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 11.5px; color: var(--text-3); margin-top: 6px; }
 .pp-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.pp-legend i { width: 14px; height: 4px; border-radius: 2px; }
+.pp-legend i { width: 14px; height: 4px; border-radius: var(--r-s); }
 .pp-lg-core { background: var(--accent); }
 .pp-lg-use { background: var(--bar-fill-hi); }
 .pp-lg-dim { background: var(--bar-fill-hi); opacity: 0.45; }
@@ -186,8 +186,8 @@
 .pp-chart { width: 100%; height: auto; display: block; }
 .pp-chart-axis { fill: var(--text-3); font-size: 11px; }
 .pp-stars { font-size: 24px; margin-bottom: 8px; }
-.pp-growth-track { height: 10px; border-radius: 5px; background: rgba(var(--ink-rgb), 0.06); overflow: hidden; }
-.pp-growth-fill { height: 100%; background: var(--bar-fill-hi); border-radius: 5px; }
+.pp-growth-track { height: 10px; border-radius: var(--r-m); background: rgba(var(--ink-rgb), 0.06); overflow: hidden; }
+.pp-growth-fill { height: 100%; background: var(--bar-fill-hi); border-radius: var(--r-m); }
 .pp-phase { font-size: 22px; font-weight: 600; font-family: var(--font-display); }
 
 /* Statistik */

@@ -2,7 +2,7 @@
    Wappenschild mit 1/2/3 Winkeln in Bronze/Silber/Gold, 0,8 em, auf der Grundlinie.
    Das Zeichen schrumpft nie; bei Platzmangel wird nur der Name gekürzt (.ldm-wrap). */
 .ldm { display: inline-flex; flex: none; align-items: flex-end; margin-left: 0.3em; height: 0.84em; line-height: 0;
-  vertical-align: baseline; cursor: help; border-radius: 2px; text-decoration: none; }
+  vertical-align: baseline; cursor: help; border-radius: var(--r-s); text-decoration: none; }
 .ldm:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
 .ldm-svg { display: block; width: 0.72em; height: 0.84em; flex: none; overflow: visible; }
 .ldm-shield { stroke-width: 2.2; stroke-linejoin: round; }

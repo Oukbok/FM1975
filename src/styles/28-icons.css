@@ -6,7 +6,7 @@
 .st-icon {
   display: inline-flex; align-items: center; gap: 5px;
   vertical-align: middle; line-height: 1; cursor: default;
-  border-radius: 3px; outline: none;
+  border-radius: var(--r-s); outline: none;
 }
 .st-icon svg { display: block; flex: none; }
 .st-icon:focus-visible { box-shadow: 0 0 0 2px var(--border); }
@@ -35,7 +35,7 @@
 .itip-pop {
   position: fixed; z-index: 10000;
   background: var(--elevated); color: var(--text-2);
-  border: 1px solid var(--border); border-radius: 6px;
+  border: 1px solid var(--border); border-radius: var(--r-m);
   box-shadow: var(--shadow);
   padding: 10px 12px 11px;
   font-family: var(--font-ui, 'Archivo', system-ui, sans-serif);
@@ -89,7 +89,7 @@
 .st-tip {
   position: fixed; z-index: 10001; transform-origin: top left; pointer-events: none;
   display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-  background: var(--elevated); border: 1px solid var(--border); border-radius: 5px;
+  background: var(--elevated); border: 1px solid var(--border); border-radius: var(--r-m);
   box-shadow: var(--shadow); padding: 5px 9px;
   font-family: var(--font-ui, 'Archivo', system-ui, sans-serif); font-size: 12.5px; line-height: 1.2;
   font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--text-2);

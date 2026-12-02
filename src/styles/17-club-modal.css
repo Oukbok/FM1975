@@ -2,7 +2,7 @@
    Vereinsprofil (components/ClubModal.tsx + components/club/)
    ============================================================================= */
 /* Klickbare Vereinsnamen/-wappen überall im Spiel (<ClubLink>) */
-.club-link { cursor: pointer; transition: color 0.12s ease; border-radius: 4px; }
+.club-link { cursor: pointer; transition: color 0.12s ease; border-radius: var(--r-m); }
 .club-link:hover, .club-link:hover span, .club-link:hover b { color: var(--accent); }
 .club-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cup-team-link { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
@@ -18,12 +18,12 @@
 .cmx-id h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cmx-land { display: flex; align-items: center; gap: 8px; }
 .cmx-mine {
-  margin-left: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--accent);
+  margin-left: 12px; padding: 2px 10px; border-radius: var(--r-l); border: 1px solid var(--accent);
   color: var(--accent); font-size: 13px; font-weight: 800; vertical-align: middle; letter-spacing: 0.4px;
 }
 .cmx-back {
   position: absolute; top: 14px; right: 64px; display: inline-flex; align-items: center; gap: 6px;
-  padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); background: transparent;
+  padding: 4px 12px; border-radius: var(--r-l); border: 1px solid var(--border); background: transparent;
   color: var(--text-2); font-size: 13px; font-weight: 700; cursor: pointer;
 }
 .cmx-back:hover { color: var(--accent); border-color: var(--accent); }
@@ -52,15 +52,15 @@
 .cmx-cmp-v { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-2); }
 .cmx-cmp-v.r { text-align: right; }
 .cmx-cmp-v.hi { color: var(--accent); }
-.cmx-cmp-track { height: 9px; border-radius: 5px; background: rgba(var(--ink-rgb), 0.07); overflow: hidden; display: flex; }
+.cmx-cmp-track { height: 9px; border-radius: var(--r-m); background: rgba(var(--ink-rgb), 0.07); overflow: hidden; display: flex; }
 .cmx-cmp-track.l { justify-content: flex-end; }
-.cmx-cmp-fill { display: block; height: 100%; border-radius: 5px; background: var(--text-3); }
+.cmx-cmp-fill { display: block; height: 100%; border-radius: var(--r-m); background: var(--text-3); }
 .cmx-cmp-fill.hi { background: var(--accent); }
 .cmx-verdict { color: var(--text-2); }
 
 /* Kader */
 .cmx-tag {
-  margin-left: 8px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border);
+  margin-left: 8px; padding: 1px 7px; border-radius: var(--r-l); border: 1px solid var(--border);
   font-size: 11px; font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.4px;
 }
 
@@ -91,7 +91,7 @@
 .cmx-title-n { font-family: var(--font-display); font-size: 22px; color: var(--accent); min-width: 40px; }
 .cmx-title-seasons { display: block; }
 /* Spielernamen (components/playerMenu/PlayerLink.tsx): Name bleibt, ruhige Unterstreichung */
-.player-link { cursor: pointer; border-radius: 3px; }
+.player-link { cursor: pointer; border-radius: var(--r-s); }
 .player-link:hover { text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.45); text-underline-offset: 3px; }
 .player-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* Wappen/Vereinsnamen mit data-club öffnen per Klick das Vereinsprofil (ClubProfileContext) */

@@ -17,7 +17,7 @@
 .ce-crest-preview {
   flex: 0 0 auto; width: 108px; height: 108px;
   display: flex; align-items: center; justify-content: center;
-  background: rgba(var(--ink-rgb), 0.03); border: 1px solid var(--border); border-radius: 12px;
+  background: rgba(var(--ink-rgb), 0.03); border: 1px solid var(--border); border-radius: var(--r-l);
 }
 .ce-crest-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .ce-hint { font-size: 12px; color: var(--text-3); margin: 2px 0 0; }
@@ -25,7 +25,7 @@
 .ce-kits { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .ce-kit {
   display: flex; flex-direction: column; gap: 12px;
-  background: rgba(var(--ink-rgb), 0.03); border: 1px solid var(--border); border-radius: 12px;
+  background: rgba(var(--ink-rgb), 0.03); border: 1px solid var(--border); border-radius: var(--r-l);
   padding: 14px;
 }
 .ce-kit-preview { display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -34,11 +34,11 @@
 .ce-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ce-field-lbl { font-size: 13px; font-weight: 600; color: var(--text-2); }
 .ce-color {
-  width: 46px; height: 30px; padding: 2px; border-radius: 7px;
+  width: 46px; height: 30px; padding: 2px; border-radius: var(--r-l);
   border: 1px solid var(--border); background: var(--panel-2); cursor: pointer;
 }
 .ce-select {
-  min-width: 130px; padding: 6px 10px; border-radius: 7px;
+  min-width: 130px; padding: 6px 10px; border-radius: var(--r-l);
   border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
   font-size: 13px; font-weight: 600;
 }
@@ -48,7 +48,7 @@
 /* Umschalter Design / Bild pro Trikot */
 .ce-kit-modes { display: flex; gap: 6px; }
 .ce-mode {
-  flex: 1; padding: 6px 8px; border-radius: 7px; cursor: pointer;
+  flex: 1; padding: 6px 8px; border-radius: var(--r-l); cursor: pointer;
   border: 1px solid var(--border); background: var(--panel-2); color: var(--text-2);
   font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px;
 }
@@ -82,7 +82,7 @@
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-top: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--r-l);
 }
 .dashx-foot-l, .dashx-foot-c, .dashx-foot-r { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
 .dashx-foot-l { flex: 1 1 0; text-align: left; color: var(--text-3); }

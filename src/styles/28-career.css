@@ -18,7 +18,7 @@
 .car-dot.on { fill: var(--accent); stroke: var(--accent); }
 .car-tip {
   position: absolute; pointer-events: none; padding: 6px 10px; min-width: 120px;
-  background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--r-m);
   font-size: 13px; color: var(--text-2); line-height: 1.35;
 }
 .car-tip b { color: var(--text); font-family: var(--font-display); font-weight: 500; }

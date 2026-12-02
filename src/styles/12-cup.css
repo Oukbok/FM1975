@@ -105,11 +105,11 @@
 .chronicle-season { font-size: 12px; color: var(--text-2); }
 .chronicle-tag {
   font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
-  border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px;
+  border: 1px solid var(--border); border-radius: var(--r-l); padding: 2px 8px;
 }
 .chronicle-badge {
   font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
-  border-radius: 999px; padding: 2px 8px; margin-left: auto;
+  border-radius: var(--r-l); padding: 2px 8px; margin-left: auto;
 }
 .chronicle-badge.now { background: var(--accent); color: var(--accent-ink); }
 .chronicle-badge.done { background: rgba(var(--green-rgb), 0.14); color: var(--green); }

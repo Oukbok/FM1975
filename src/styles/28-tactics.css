@@ -12,7 +12,7 @@
    Kleine Bildschirme: Block [data-ui] am Ende (33-compact.css hebt die Schrift an).
    ========================================================================== */
 .tax-page {
-  --tax-r: 5px; --tax-gap: 16px; --tax-on-bg: var(--navy); --tax-on-ink: var(--navy-ink);
+  --tax-r: var(--r-m); --tax-gap: 16px; --tax-on-bg: var(--navy); --tax-on-ink: var(--navy-ink);
   flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0 2.5% 30px; font-family: var(--font-ui);
 }
 
@@ -79,7 +79,7 @@
 .tax-opt.on { background: var(--tax-on-bg); border-color: var(--tax-on-bg); color: var(--tax-on-ink); font-weight: 700; cursor: default; }
 .tax-opt.locked { opacity: .42; border-style: dashed; cursor: not-allowed; }
 /* Vorgabe der Rolle: kleine Ecke oben rechts */
-.tax-opt.preset::after { content: ''; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 2px; background: var(--tac-player); }
+.tax-opt.preset::after { content: ''; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: var(--r-s); background: var(--tac-player); }
 /* Einblendung mit Umbruch (StatusTip ist einzeilig) */
 .st-tip.tax-tip { flex-direction: column; align-items: flex-start; gap: 4px; width: 330px; white-space: normal; padding: 9px 12px; font-size: 14px; line-height: 1.35; }
 .st-tip.tax-tip > b { font-size: 14.5px; }
@@ -104,7 +104,7 @@
 .tax-focus-none { min-height: 46px; display: flex; align-items: center; font-size: 15px; color: var(--text-3); }
 .tax-fo { display: flex; align-items: center; gap: 9px; min-width: 0; width: 100%; }
 .tax-fo > b { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 16px; font-weight: 700; text-align: left; }
-.tax-fo-ov { flex: none; min-width: 30px; padding: 1px 5px; border-radius: 4px; background: var(--tax-on-bg, var(--navy)); color: var(--tax-on-ink, var(--navy-ink)); font-size: 14px; font-weight: 800; text-align: center; }
+.tax-fo-ov { flex: none; min-width: 30px; padding: 1px 5px; border-radius: var(--r-m); background: var(--tax-on-bg, var(--navy)); color: var(--tax-on-ink, var(--navy-ink)); font-size: 14px; font-weight: 800; text-align: center; }
 .tax-fo > .fthumb { flex: none; }
 
 /* ---- Links unten: Aufstellung in Zahlen (nur so hoch wie der Inhalt) -------------- */
@@ -122,8 +122,8 @@
 .tax-tile-t { font-size: 13px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--text-3); white-space: nowrap; line-height: 1.1; }
 .tax-tile-v { font-family: var(--font-display); font-size: 32px; font-weight: 600; color: var(--text); line-height: 1; white-space: nowrap; }
 .tax-tile-s { font-size: 13px; color: var(--text-3); line-height: 1.1; white-space: nowrap; }
-.tax-tile-bar { display: block; width: 62%; height: 5px; border-radius: 3px; background: var(--bar-track); overflow: hidden; }
-.tax-tile-bar > i { display: block; height: 100%; border-radius: 3px; background: var(--navy); }
+.tax-tile-bar { display: block; width: 62%; height: 5px; border-radius: var(--r-s); background: var(--bar-track); overflow: hidden; }
+.tax-tile-bar > i { display: block; height: 100%; border-radius: var(--r-s); background: var(--navy); }
 .tax-tiles.tactic .tax-tile-bar > i { background: var(--accent); }
 
 /* ---- Mitte: Spielfeld ------------------------------------------------------------- */
@@ -169,7 +169,7 @@
   color: var(--tac-team); -webkit-text-stroke: 4px rgba(var(--board-shade-rgb), .78); paint-order: stroke fill;
 }
 .tax-htag {
-  display: inline-block; padding: 3px 9px; border-radius: 4px; border: 1.5px solid transparent; white-space: nowrap;
+  display: inline-block; padding: 3px 9px; border-radius: var(--r-m); border: 1.5px solid transparent; white-space: nowrap;
   font-size: 15px; font-weight: 700; line-height: 1.15; background: var(--hm-gut); color: var(--hm-ink);
 }
 .tax-over > .tax-htag { position: absolute; transform: translate(-50%, -50%); border-color: var(--tac-team); box-shadow: 0 2px 5px rgba(var(--shade-rgb), .4); }
@@ -190,7 +190,7 @@
 .tax-legend-r { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; line-height: 1.15; white-space: nowrap; }
 .tax-legend-r.none { opacity: .85; font-weight: 500; }
 .tax-sign { flex: none; overflow: visible; }
-.tax-chip { flex: none; width: 13px; height: 13px; border-radius: 3px; border: 1px solid rgba(var(--chalk-rgb), .6); }
+.tax-chip { flex: none; width: 13px; height: 13px; border-radius: var(--r-s); border: 1px solid rgba(var(--chalk-rgb), .6); }
 .tax-chip.t { background: var(--tac-team); }
 .tax-chip.p { background: var(--tac-player); }
 
@@ -243,8 +243,8 @@
 .tax-hm-why { font-size: 15px; line-height: 1.35; color: var(--text-2); }
 .tax-hm-bars { display: flex; flex-direction: column; gap: 5px; }
 .tax-hm-bar { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 14px; color: var(--text-3); line-height: 1.1; }
-.tax-hm-bar > i { display: block; height: 5px; border-radius: 3px; background: var(--bar-track); overflow: hidden; }
-.tax-hm-bar > i > b { display: block; height: 100%; border-radius: 3px; }
+.tax-hm-bar > i { display: block; height: 5px; border-radius: var(--r-s); background: var(--bar-track); overflow: hidden; }
+.tax-hm-bar > i > b { display: block; height: 100%; border-radius: var(--r-s); }
 .tax-hm-bar b.hi { background: var(--pos); }
 .tax-hm-bar b.mid { background: var(--bar-fill); }
 .tax-hm-bar b.lo { background: var(--neg); }
@@ -301,7 +301,7 @@
 
 /* ---- Wechsel-Bildschirm des Textmodus: Taktik nur für dieses Spiel (screens/match/changes/MatchTactics.tsx) ---- */
 /* dunkle Bühne: gewählte Box wie die übrigen Knöpfe dort (--btn-on-*) */
-.tax-match { --tax-r: 5px; --tax-on-bg: var(--btn-on-bg); --tax-on-ink: var(--btn-on-text); gap: 10px; font-family: var(--font-ui); }
+.tax-match { --tax-r: var(--r-m); --tax-on-bg: var(--btn-on-bg); --tax-on-ink: var(--btn-on-text); gap: 10px; font-family: var(--font-ui); }
 .tax-match > .tax-tabs { flex: none; }
 .tax-match-body { display: flex; flex-direction: column; gap: 9px; }
 .tax-match .tax-focus-sel.sel3 { flex: none; }

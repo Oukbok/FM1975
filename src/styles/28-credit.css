@@ -44,7 +44,7 @@
 .kra-plan { flex: 1 1 auto; min-height: 96px; display: flex; flex-direction: column; gap: 4px; }
 .kra-plan-h { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; }
 .kra-plan-key { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; text-transform: none; letter-spacing: 0; }
-.kra-plan-key i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-left: 8px; }
+.kra-plan-key i { display: inline-block; width: 11px; height: 11px; border-radius: var(--r-s); margin-left: 8px; }
 .kra-plan-key i.t { background: var(--navy); }
 .kra-plan-key i.z { background: var(--red); }
 .kra-plan-key i.r { height: 0; border-top: 2px solid var(--text-2); border-radius: 0; }
