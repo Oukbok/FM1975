@@ -215,10 +215,11 @@
 .dz-nm-teams { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 700; line-height: 1.15; color: var(--text-hi); }
 .dz-nm-teams .me { color: var(--text-hi); }
 .dz-nm-date { font-size: 15px; color: var(--text-2); margin-top: 3px; }
-.dz-nm-cmp { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 16px; align-items: center; border-top: 1px solid var(--border-soft); padding-top: 7px; font-size: 15px; }
-.dz-nm-cmp > :nth-child(3n + 2), .dz-nm-cmp > :nth-child(3n) { justify-self: end; }
-.dz-form { display: inline-flex; gap: 3px; }
-.dz-fr { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: var(--r-s); font-size: var(--fs-xs); font-style: normal; font-weight: 700; color: var(--text-hi); background: rgba(var(--ink-rgb), 0.1); }
+.dz-nm-cmp { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border-soft); padding-top: 8px; font-size: 15px; }
+.dz-nm-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; }
+.dz-nm-club { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--text); }
+.dz-form { display: inline-flex; gap: 4px; flex: 0 0 auto; }
+.dz-fr { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r-s); font-size: 13px; font-style: normal; font-weight: 700; color: var(--text-hi); background: rgba(var(--ink-rgb), 0.1); }
 .dz-fr-W { background: var(--green); color: var(--elevated); }
 .dz-fr-L { background: var(--red); color: var(--elevated); }
 .dz-bp { display: grid; grid-template-columns: 14px 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--border-soft); }
