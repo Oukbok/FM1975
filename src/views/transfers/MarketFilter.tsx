@@ -48,7 +48,8 @@ export function passes(f: MarketFilter, r: PoolRow, m: MarketInfo | undefined, h
   if (f.grp && POSITION_GROUPS[r.pos] !== f.grp) return false;
   if (m) {
     if (f.ovMin && m.est.ovHi < f.ovMin) return false;
-    if (f.stMin && m.potential.hi < f.stMin) return false;
+    // „Potenzial ab“ (Wunsch Pascal): nur Spieler, die sicher so viele Sterne haben – untere Grenze der Spanne.
+    if (f.stMin && m.potential.lo < f.stMin) return false;
     if (f.valueMax && m.value[0] > f.valueMax) return false;
     if (f.know === 1 && m.k < 0.2) return false;
     if (f.know === 2 && m.k < 0.45) return false;

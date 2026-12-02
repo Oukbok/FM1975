@@ -13,7 +13,8 @@
 //   + direkte Duelle der letzten drei Jahre (je Spiel +0,07, höchstens +0,3),
 //   + Scouting-Abteilung (Qualität der Scouts), + laufende Verhandlung (+0,15, je
 //     Gesprächsrunde mit dem Spieler +0,1, höchstens +0,2 dazu).
-//   Jugendliche: nur knapp die Hälfte. Scouting-Berichte heben den Wert (game/
+//   Junge Spieler (bis 21): je nach Alter 30–70 % davon, mehr mit Profieinsätzen/Länderspielen/
+//   Stammplatz (game/youngKnowledge.ts). Scouting-Berichte heben den Wert (game/
 //   scoutingGame.ts) und veralten mit 0,12 je Jahr.
 //   + Software & Abos (game/scoutSoftware.ts, je Region/Ligaebene/Jugend) und
 //     Länderwissen der Scouts im Ausland (game/scoutAbroad.ts): zusammen als
@@ -42,6 +43,7 @@ import { areaMap } from './scoutAbroad';
 import { regionOfCountry } from '../data/scoutingProducts';
 import { homeCountryKey } from './state';
 import { fameIndex, intlKnowledge, presenceOf, type FameIndex } from './fameIndex';
+import { YOUNG_MAX_AGE, youngFactor } from './youngKnowledge';
 
 export type PoolKind = 'pro' | 'youth' | 'world';
 export interface PoolRow {
@@ -187,10 +189,14 @@ export function knowledge(ctx: KnowCtx, r: PoolRow): number {
   k += Math.min(0.3, m * 0.07);
   if (r.nat === ctx.home && !domestic) k += 0.04;
   k += ctx.scout * 1.2;
-  if (r.youth) k *= 0.45;
-  // Software/Abos und Scouts im Ausland: Anteil der Lücke bis „genau bekannt“.
+  // Junge Spieler (bis 21, Jugend): nur ein Teil der öffentlichen Bekanntheit – bekannt wird man
+  // erst durch Profieinsätze, Länderspiele oder einen Stammplatz (game/youngKnowledge.ts).
+  const yf = youngFactor(ctx, r);
+  k *= yf;
+  // Software/Abos und Scouts im Ausland: Anteil der Lücke bis „genau bekannt“ (Länderwissen der
+  // Scouts erfasst unbewährte Talente nur halb – die muss man gezielt beobachten lassen).
   const sb = ctx.soft.length ? softBoostFor(ctx.soft, domestic ? 'heimat' : regionOfCountry(r.country, ctx.homeKey), r.level, r.youth) : 0;
-  const ab = ctx.areas.get(r.country) ?? 0;
+  const ab = (ctx.areas.get(r.country) ?? 0) * (yf < 1 ? 0.5 + 0.5 * yf : 1);
   if (sb > 0 || ab > 0) k += (1 - (1 - sb) * (1 - ab)) * (1 - k);
   const talk = ctx.talks.get(r.id);
   if (talk != null) k += 0.15 + Math.min(0.2, talk * 0.1);
@@ -253,10 +259,13 @@ export function estimate(r: PoolRow, k: number): Estimate {
   // Potenzial bleibt auch bei bekannten Spielern eine Einschätzung: volle Kader nutzen die
   // Scout-Spanne des Spiels (engine/scouting.ts), sonst mindestens ±0,25 Sterne.
   // Eigener Kader (k = 1): dieselbe Spanne wie überall sonst (Trainerteam + Jahre im Verein, game/potentialKnowledge.ts).
+  // Junge fremde Spieler (bis 21, Jugend): nie die Spanne ihres Vereins – deren Akademie kennt das
+  // Talent (engine/youthWeekly.ts), dein Stab nicht. Schätzung wie bei Weltspielern (game/youngKnowledge.ts).
+  const young = k < 0.999 && (r.youth || r.age <= YOUNG_MAX_AGE);
   if (r.player && k >= 0.999) {
     const [a, b] = scoutRange(r.player);
     stLo = a; stHi = b; stMid = (a + b) / 2;
-  } else if (r.player && k < 0.999) {
+  } else if (r.player && !young) {
     const [a, b] = scoutRange(r.player);
     if (k >= 0.75 && b - a > 0.5) { stMid = q2((a + b) / 2); stLo = clamp(stMid - 0.25, 0.5, 5); stHi = clamp(stMid + 0.25, 0.5, 5); }
     else { stLo = a; stHi = b; stMid = q2((a + b) / 2); }
