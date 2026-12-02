@@ -128,9 +128,9 @@ if (want('kader')) try {
 if (want('kader')) try {
   await nav('Kader', 'Kader');
   await page.locator('.dtable tbody tr').nth(4).click(); await page.waitForTimeout(300);
-  await page.locator('.pp3-actwrap').nth(3).hover(); await page.waitForTimeout(150);
+  await page.locator('.pp3-act2').nth(2).hover(); await page.waitForTimeout(150);
   await page.screenshot({ path: `${outDir}/aktionen_tooltip.png` });
-  await page.locator('.pp3-act').nth(1).click(); await page.waitForTimeout(500);
+  await page.locator('.pp3-act2:has-text("Spielergespräch")').click(); await page.waitForTimeout(500);
   await page.screenshot({ path: `${outDir}/aktionen_gespraech.png` });
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
   await close();

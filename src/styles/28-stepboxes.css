@@ -5,6 +5,7 @@
 .stepbox.sb-xs { --sb-size: 6px; gap: 2px; }
 .stepbox.sb-xs i { border-radius: var(--r-s); }
 .stepbox i.on { background: var(--sb-c); border-color: var(--sb-c); }
+.stepbox i.pend { border-style: dashed; border-color: var(--text-3); }
 .stepbox.unknown i { border-style: dashed; border-color: var(--text-4); }
 .stepbox[data-tone="1"] { --sb-c: var(--st-1); }
 .stepbox[data-tone="2"] { --sb-c: var(--st-2); }

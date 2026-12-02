@@ -4,6 +4,7 @@
 // =============================================================================
 import { CAMP_DESTINATIONS, CAMP_TRANSPORT_LABEL, CampDestination } from '../../data/campDestinations';
 import { campWeather } from '../../engine/trainingCamp';
+import { LevelBoxes } from '../../ui/StepBoxes';
 
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const pct = (v: number) => `${Math.round(v * 100)} %`;
@@ -14,9 +15,7 @@ const level = (v: number) => (v >= 0.67 ? 'hoch' : v >= 0.34 ? 'mittel' : 'gerin
 /** Stufenanzeige 0–n (Komfort, Ruhe, Ablenkung). */
 export function Pips({ value, max = 4, warn = false, title }: { value: number; max?: number; warn?: boolean; title?: string }) {
   return (
-    <span className={`camp-pips ${warn ? 'warn' : ''}`} title={title}>
-      {Array.from({ length: max }, (_, i) => <i key={i} className={i < value ? 'on' : ''} />)}
-    </span>
+    <LevelBoxes level={value} of={max} tone={warn ? 'heat' : 'quality'} size="s" title={title} />
   );
 }
 

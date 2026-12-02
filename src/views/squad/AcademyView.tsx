@@ -22,6 +22,7 @@ import { attraction } from '../../engine/youthAcademy';
 import PosBadge from '../../components/PosBadge';
 import { originClubOf } from '../../engine/persona';
 import { squadOf } from '../shared';
+import { LevelBoxes } from '../../ui/StepBoxes';
 
 const MILESTONES: { year: number; text: string }[] = [
   { year: 1985, text: 'Partnerschulen, nationales Sichtungsnetz, Kunstrasen & Halle' },
@@ -36,9 +37,7 @@ const MILESTONES: { year: number; text: string }[] = [
 
 function Pips({ n, max, pending }: { n: number; max: number; pending?: number }) {
   return (
-    <span className="dpips" title={`Stufe ${n} von ${max}`}>
-      {Array.from({ length: max }, (_, i) => <i key={i} className={i < n ? 'on' : pending != null && i < pending ? 'ac-pend' : ''} />)}
-    </span>
+    <LevelBoxes level={n} of={max} pending={pending} size="s" title={`Stufe ${n} von ${max}`} />
   );
 }
 

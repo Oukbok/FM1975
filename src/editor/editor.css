@@ -92,7 +92,8 @@
 }
 .ed-in:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
 .ed-in.num { text-align: right; }
-select.ed-in { cursor: pointer; }
+/* Auswahllisten: ui/Select.tsx (nie natives <select>), im Editor so flach wie die Eingabefelder */
+button.sel3.sel3.ed-sel { width: 100%; height: 30px; min-height: 30px; padding: 0 6px 0 8px; font-size: 13px; font-weight: 500; border-color: var(--border-soft); background: var(--bg-2); }
 textarea.ed-in { resize: vertical; line-height: 1.4; }
 .ed-list { min-height: 34px; height: 34px; }
 .ed-long { min-height: 34px; height: 34px; }
@@ -232,7 +233,7 @@ textarea.ed-in { resize: vertical; line-height: 1.4; }
   display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: var(--radius-sm);
   background: var(--accent-soft); border: 1px solid var(--accent-dim); flex-wrap: wrap;
 }
-.ed-bulk .ed-in { width: auto; min-width: 140px; }
+.ed-bulk .ed-in, .ed-bulk button.sel3.sel3.ed-sel { width: auto; min-width: 140px; }
 .ed-bulk .ed-bulk-val { width: 180px; }
 .ed-note { font-size: 12px; color: var(--text-2); padding: 4px 10px; border-left: 3px solid var(--accent-dim); cursor: pointer; }
 .ed-th-act { text-align: right; }
@@ -396,7 +397,7 @@ button.ed-issue:hover .ed-issue-go { color: var(--accent); }
 .ed-comp-seg.on { background: var(--accent); border-color: var(--accent); color: #110d0f; opacity: 1; z-index: 1; }
 .ed-comp-ticks { position: relative; height: 14px; font-size: 11px; color: var(--text-3); }
 .ed-comp-ticks span { position: absolute; transform: translateX(-50%); }
-.ed-comp-pick { width: auto; min-width: 380px; flex: 0 1 auto; }
+.ed-comp-pick, button.sel3.sel3.ed-sel.ed-comp-pick { width: auto; min-width: 380px; flex: 0 1 auto; }
 .ed-comp-acts { padding: 8px 10px; background: var(--bg-2); border-radius: var(--radius-sm); }
 .ed-comp-yr { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-2); }
 .ed-comp-yr .ed-in { width: 80px; }
@@ -420,7 +421,7 @@ button.ed-issue:hover .ed-issue-go { color: var(--accent); }
 .ed-comp-trophy-ctl { flex: 1; display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
 .ed-comp-slots { width: auto; }
 .ed-comp-slots .ed-in { width: 90px; }
-.ed-comp-stages .ed-in { min-width: 140px; }
+.ed-comp-stages .ed-in, .ed-comp-stages button.sel3.sel3.ed-sel { min-width: 140px; }
 .ed-comp-stages td { vertical-align: middle; }
 @media (max-width: 1100px) { .ed-comp { flex-direction: column; } .ed-comp-list { width: 100%; max-height: 260px; } }
 

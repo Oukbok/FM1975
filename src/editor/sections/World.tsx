@@ -8,6 +8,7 @@ import { WORLD_COUNTRIES, seasonLabelOf } from '../../data/world/countries';
 import type { RealClub, SeasonRow } from '../../data/world/types';
 import type { Club } from '../../types';
 import { Col, Explain, TableEditor } from '../TableEditor';
+import Select from '../../ui/Select';
 
 // =============================================================================
 // WELTDATEN (Wunsch Pascal): jedes Land – auch Deutschland – mit Vereinen und
@@ -100,13 +101,13 @@ function SeasonEditor({ entry, partner, year, onChange }: { entry: Entry; partne
       </div>
       <div className="ed-row">
         <label className="ed-field"><span className="ed-label">Pokalsieger</span>
-          <select className="ed-in" value={row.cup ?? ''} onChange={(e) => { if (e.target.value) row.cup = e.target.value; else delete row.cup; onChange(); }}>
+          <Select className="ed-sel" value={row.cup ?? ''} onChange={(v) => { if (v) row.cup = v; else delete row.cup; onChange(); }}>
             <option value="">–</option>{opts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select></label>
+          </Select></label>
         <label className="ed-field"><span className="ed-label">Pokalfinalist</span>
-          <select className="ed-in" value={row.cupFinalist ?? ''} onChange={(e) => { if (e.target.value) row.cupFinalist = e.target.value; else delete row.cupFinalist; onChange(); }}>
+          <Select className="ed-sel" value={row.cupFinalist ?? ''} onChange={(v) => { if (v) row.cupFinalist = v; else delete row.cupFinalist; onChange(); }}>
             <option value="">–</option>{opts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select></label>
+          </Select></label>
         <button className="ed-btn" onClick={() => { delete entry.seasons[year]; onChange(); }}>Saison entfernen</button>
       </div>
       <div className="ed-sec">Europapokal-Teilnehmer {seasonLabelOf(year)}</div>
@@ -194,9 +195,9 @@ export function WorldSection({ ds, onChange }: { ds: Dataset; onChange: () => vo
                 <>
                   <div className="ed-row">
                     <span className="ed-label">Saison</span>
-                    <select className="ed-in" data-act="wd-year" value={year} onChange={(e) => setYear(Number(e.target.value))}>
+                    <Select className="ed-sel" data-act="wd-year" value={year} onChange={(v) => setYear(Number(v))}>
                       {YEARS.map((y) => <option key={y} value={y}>{seasonLabelOf(y)}{entry.seasons[y] ? ' · Daten' : ''}</option>)}
-                    </select>
+                    </Select>
                   </div>
                   <SeasonEditor entry={entry} partner={wd[cc === 'ger' ? 'gdr' : cc === 'gdr' ? 'ger' : ''] } year={year} onChange={onChange} />
                 </>

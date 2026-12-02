@@ -60,7 +60,7 @@ await page.locator('.sub3-tabs button:has-text("Ausgeliehen"), .sub3 button:has-
 await page.waitForTimeout(300);
 await page.locator('.app-main .player-link').nth(2).click().catch(() => {});
 await page.waitForTimeout(600);
-await page.locator('.pp3-act[aria-label*="Leihe"]').first().hover().catch(() => {});
+await page.locator('.pp3-act2:has-text("Leihe")').first().hover().catch(() => {});
 await page.waitForTimeout(300);
 await shot('8-profil');
 console.log(errors.length ? `JS-Fehler:\n${errors.join('\n')}` : 'keine JS-Fehler');

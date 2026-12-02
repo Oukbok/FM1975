@@ -13,6 +13,7 @@ import { TrophyArt } from '../../../views/club/trophies/TrophyArt';
 import { photoToDataUrl } from '../../store';
 import { EuroFormatEditor, SlotsEditor } from './EuroParts';
 import { seasonLabel } from './model';
+import Select from '../../../ui/Select';
 
 type SetFn = <K extends keyof CompPeriod>(k: K, v: CompPeriod[K] | undefined) => void;
 const yn = (b: boolean | undefined) => (b ? 'ja' : 'nein');
@@ -20,9 +21,9 @@ const yn = (b: boolean | undefined) => (b ? 'ja' : 'nein');
 function Tri({ label, value, std, onSet, hint }: { label: string; value: boolean | undefined; std: boolean | undefined; onSet: (v: boolean | undefined) => void; hint?: string }) {
   return (
     <label className="ed-field"><span className="ed-label">{label}</span>
-      <select className="ed-in" value={value === undefined ? '' : value ? 'y' : 'n'} onChange={(e) => onSet(e.target.value === '' ? undefined : e.target.value === 'y')}>
+      <Select className="ed-sel" value={value === undefined ? '' : value ? 'y' : 'n'} onChange={(v) => onSet(v === '' ? undefined : v === 'y')}>
         <option value="">Standard ({yn(std)})</option><option value="y">ja</option><option value="n">nein</option>
-      </select>
+      </Select>
       {hint && <span className="ed-hint">{hint}</span>}
     </label>
   );
@@ -32,10 +33,10 @@ function Pick<T extends string>({ label, value, std, opts, onSet, hint }: { labe
   const lab = (v: T | undefined) => opts.find((o) => o[0] === v)?.[1] ?? '–';
   return (
     <label className="ed-field"><span className="ed-label">{label}</span>
-      <select className="ed-in" value={value ?? ''} onChange={(e) => onSet((e.target.value || undefined) as T | undefined)}>
+      <Select className="ed-sel" value={value ?? ''} onChange={(v) => onSet((v || undefined) as T | undefined)}>
         <option value="">Standard ({lab(std)})</option>
         {opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-      </select>
+      </Select>
       {hint && <span className="ed-hint">{hint}</span>}
     </label>
   );

@@ -14,10 +14,6 @@
 .camp-table .camp-lsub { font-size: var(--fs-s); }
 .camp-table tr.camp-row-sel td { background: var(--accent-soft); }
 .camp-table tr.camp-row-sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
-.camp-pips { display: inline-flex; gap: 3px; vertical-align: middle; }
-.camp-pips i { width: 8px; height: 8px; border-radius: var(--r-s); background: var(--border); }
-.camp-pips i.on { background: var(--text-2); }
-.camp-pips.warn i.on { background: var(--orange); }
 .camp-focustext { margin: 6px 0 4px; min-height: 42px; }
 .camp-trade { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .camp-trade span { font-size: var(--fs-s); font-weight: 700; padding: 2px 8px; border-radius: var(--r-l); border: 1px solid var(--border); }
@@ -27,8 +23,6 @@
 .dlist-row .grow.camp-wrap { white-space: normal; font-size: var(--fs-m); }
 .camp-table th.camp-cmp, .camp-table td.camp-cmp { border-left: 1px solid var(--border-soft); }
 .camp-table .camp-lsub.warn { color: var(--orange); }
-.camp-pips i { background: var(--panel-hover); }
-.camp-pips i.on { background: var(--text); }
 .camp-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .camp-cell { display: flex; flex-direction: column; gap: 2px; padding: 6px 9px; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); background: var(--bg-2); min-width: 0; }
 .camp-cell span { font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

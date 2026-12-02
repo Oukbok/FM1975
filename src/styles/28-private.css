@@ -24,9 +24,6 @@
 .pv-step-btn { width: 28px; height: 28px; border-radius: var(--r-m); border: 1px solid var(--border-soft); background: var(--panel-2); color: var(--text); font-size: var(--fs-xl); line-height: 1; cursor: pointer; }
 .pv-step-btn:hover:not(:disabled) { background: var(--panel-hover); }
 .pv-step-btn:disabled { opacity: 0.35; cursor: default; }
-.pv-dots { display: inline-flex; gap: 4px; }
-.pv-dots i { width: 12px; height: 12px; border-radius: var(--r-s); background: var(--bar-track); }
-.pv-dots i.on { background: var(--accent); }
 .pv-deltas { margin-top: 6px; font-size: var(--fs-s); color: var(--text-2); }
 
 /* Auswahl-Listen (Hobby, Weiterbildung) */

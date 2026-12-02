@@ -3,12 +3,13 @@
 import { useState, type ReactNode } from 'react';
 import type { Game } from '../../game/state';
 import { ageOf, type Person } from '../../game/private/privateState';
+import { LevelBoxes } from '../../ui/StepBoxes';
 
 export function Steps({ value, max = 5, onChange, label }: { value: number; max?: number; onChange: (v: number) => void; label: string }) {
   return (
     <span className="pv-steps" role="group" aria-label={label}>
       <button type="button" className="pv-step-btn" disabled={value <= 0} onClick={() => onChange(value - 1)} aria-label={`${label} weniger`}>−</button>
-      <span className="pv-dots" aria-hidden>{Array.from({ length: max }, (_, i) => <i key={i} className={i < value ? 'on' : ''} />)}</span>
+      <LevelBoxes level={value} of={max} tone="plain" label={`${label}: ${value} von ${max}`} />
       <button type="button" className="pv-step-btn" disabled={value >= max} onClick={() => onChange(value + 1)} aria-label={`${label} mehr`}>+</button>
     </span>
   );

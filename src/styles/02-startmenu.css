@@ -255,6 +255,7 @@
   --st-btn-quit-a: #ef4a62; --st-btn-quit-b: #c8202a;
   --st-btn-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   --st-btn-edge: rgba(255, 255, 255, 0.22);
+  --st-btn-hover-veil: rgba(255, 255, 255, 0.12);
   position: relative;
   width: 100%;
   height: 100%;
@@ -348,13 +349,13 @@
   background: rgba(var(--st-panel), 0.55);
   box-shadow: inset 0 0 0 1px rgba(251, 243, 230, 0.35);
   backdrop-filter: blur(6px);
-  transition: background 0.15s, box-shadow 0.15s, filter 0.15s;
+  transition: background 0.15s, box-shadow 0.15s;
 }
 .st-btn:hover:not(:disabled) { background: rgba(var(--st-panel), 0.8); box-shadow: inset 0 0 0 1px var(--st-accent); } /* kein Verschieben beim Hover (Wunsch Pascal) */
 .st-btn:focus-visible { outline: 2px solid var(--st-accent); outline-offset: 2px; }
 .st-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .st-btn.primary { background: var(--st-primary); color: var(--st-on); box-shadow: none; }
-.st-btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--st-primary); }
+.st-btn.primary:hover:not(:disabled) { background: var(--st-primary); box-shadow: inset 0 0 0 999px var(--st-btn-hover-veil); }
 /* Farbige Menüknöpfe: je Knopf ein Verlauf aus der Blenden-Palette (Tokens oben in .st-start). */
 .st-btn[data-tone] {
   color: var(--st-on);
@@ -363,7 +364,8 @@
   text-shadow: var(--st-btn-text-shadow);
   backdrop-filter: none;
 }
-.st-btn[data-tone]:hover:not(:disabled) { background: linear-gradient(135deg, var(--st-tone-a), var(--st-tone-b)); filter: brightness(1.1); box-shadow: inset 0 0 0 1px var(--st-btn-edge); }
+/* Hover ohne filter: filter rastert die Schrift neu und lässt sie wackeln (Wunsch Pascal 2.12.2026). */
+.st-btn[data-tone]:hover:not(:disabled) { background: linear-gradient(135deg, var(--st-tone-a), var(--st-tone-b)); box-shadow: inset 0 0 0 1px var(--st-btn-edge), inset 0 0 0 999px var(--st-btn-hover-veil); }
 .st-btn[data-tone]:focus-visible { outline-color: var(--st-ink); }
 .st-btn[data-tone="new"] { --st-tone-a: var(--st-btn-new-a); --st-tone-b: var(--st-btn-new-b); }
 .st-btn[data-tone="load"] { --st-tone-a: var(--st-btn-load-a); --st-tone-b: var(--st-btn-load-b); }

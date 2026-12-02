@@ -14,6 +14,7 @@ import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import Icon from '../components/Icon';
 import { rowKey } from './nav';
 import { applyCsv, downloadText, fromCell, toCsv } from './csv';
+import Select from '../ui/Select';
 
 /** Datalist mit allen Vereins-IDs (gerendert in EditorApp). */
 export const CLUB_IDS_LIST = 'ed-club-ids';
@@ -104,10 +105,10 @@ export function Cell({ row, col, onChange }: { row: Record<string, unknown>; col
   }
   if (t === 'select') {
     return (
-      <select className="ed-in" value={v == null ? '' : String(v)} onChange={(e) => set(e.target.value === '' && col.optional ? undefined : e.target.value)}>
+      <Select className="ed-sel" value={v == null ? '' : String(v)} onChange={(v) => set(v === '' && col.optional ? undefined : v)}>
         {col.optional && <option value="">{col.emptyLabel ?? '–'}</option>}
         {col.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
+      </Select>
     );
   }
   if (t === 'number') {
@@ -281,16 +282,16 @@ export function TableEditor<T extends object>({
       {sel.length > 0 && (
         <div className="ed-bulk" data-act="bulk-bar">
           <b>{sel.length} markiert</b>
-          <select className="ed-in" value={bulkCol} onChange={(e) => { setBulkCol(e.target.value); setBulkVal(''); }}>
+          <Select className="ed-sel" value={bulkCol} onChange={(v) => { setBulkCol(v); setBulkVal(''); }}>
             {cols.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
-          </select>
+          </Select>
           {bulkDef?.type === 'select' ? (
-            <select className="ed-in" value={bulkVal} onChange={(e) => setBulkVal(e.target.value)}>
+            <Select className="ed-sel" value={bulkVal} onChange={(v) => setBulkVal(v)}>
               <option value="">{bulkDef.optional ? '– (leer)' : 'wählen …'}</option>
               {bulkDef.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
+            </Select>
           ) : bulkDef?.type === 'bool' ? (
-            <select className="ed-in" value={bulkVal} onChange={(e) => setBulkVal(e.target.value)}><option value="ja">ja</option><option value="">nein</option></select>
+            <Select className="ed-sel" value={bulkVal} onChange={(v) => setBulkVal(v)}><option value="ja">ja</option><option value="">nein</option></Select>
           ) : (
             <input className="ed-in ed-bulk-val" value={bulkVal} placeholder={bulkDef?.type === 'number' ? 'Wert, +5, -3, *1,1' : 'Wert'} onChange={(e) => setBulkVal(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') bulkSet(); }} />
           )}

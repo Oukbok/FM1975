@@ -6,7 +6,7 @@
 //   unten rechts Reiter: [Zusatz] · Allgemein · Details · Statistik · Entwicklung · Historie · Vertrag · Kaderstatus (Reiter Wünsche/Bericht entfernt, Wunsch Pascal 12/2026:
 //               die Wünsche stehen am Verhandlungstisch, der Scoutbericht öffnet über die Aktionsleiste),
 //               ein Klick auf eine Fähigkeit links zeigt sie im Reiter Entwicklung,
-//               darunter die Aktionsleiste (player/ActionBar: Bericht, Gespräch, Vertrag, Transferliste …)
+//               darunter die Aktionsleiste (player/ActionBar: Gespräch, Vertrag, Transferliste, Leihe, Verein)
 //   Knöpfe oben rechts: vorheriger/nächster Spieler im Kader (wenn `squad` übergeben), Schließen.
 //   Die Teile liegen in src/components/player/, CSS in styles/28-profile2.css.
 // =============================================================================
@@ -155,7 +155,7 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
               {active === 'role' && <RoleTab p={p} />}
               {active === 'report' && <ReportTab p={v} squad={squad} />}
             </div>
-            <ActionBar p={p} onTab={setTab} onChange={changed} />
+            <ActionBar p={p} onChange={changed} />
           </div>
         </div>
       </div>
