@@ -158,7 +158,7 @@ export default function YouthTab({ g, d, onChange, onTalk, talkErr }: ClubTabPro
                   <td className="num nowrap mk-num">{!x.known ? <span className="cmx-unk" title="Unbekannt – ein Scout schafft Klarheit">?</span>
                     : e.exact || own ? <b className="mk-ov" style={{ color: vColor(own ? r.ov : e.ov) }}>{own ? r.ov : e.ov}</b>
                       : <b className="mk-ov" style={{ color: vColor(e.ov) }} title={`Geschätzt ${e.ovLo}–${e.ovHi}`}>{e.ovLo}–{e.ovHi}</b>}</td>
-                  <td>{x.known ? <StarRating lo={x.stLo} hi={x.stHi} label="Potenzial" note="Mögliche Höchststärke." />
+                  <td>{x.known ? <StarRating lo={x.stLo} hi={x.stHi} label="Potenzial" />
                     : <span className="cmx-unk" title="Unbekannt – ein Scout schafft Klarheit">?</span>}</td>
                   {!own && <td className="ctr"><KnowledgeBar k={e.k} word={knowWord(e.k)} /></td>}
                   {!own && (

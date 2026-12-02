@@ -248,7 +248,7 @@ export function ClubTalk({ g, talk: t, onClose, onChange, onNext, steps }: {
           </div>
           <div className="vt-kpis">
             <div><b>{est && !est.exact ? `${est.ovLo}–${est.ovHi}` : p.overall}</b><span>Stärke</span></div>
-            <div><b>{est ? <StarRating lo={starSpan(est)[0]} hi={starSpan(est)[1]} size={22} label="Potenzial" note="Einschätzung deiner Scouts." /> : '–'}</b><span>Potenzial</span></div>
+            <div><b>{est ? <StarRating lo={starSpan(est)[0]} hi={starSpan(est)[1]} size={22} label="Potenzial" /> : '–'}</b><span>Potenzial</span></div>
             <div><b>{priceSpanText(valueSpan(g, p))}</b><span>Marktwert</span></div>
           </div>
           <Row k="Vertrag bis">{utcDate(p.contract.expiryDate)}</Row>

@@ -49,7 +49,7 @@ export const fmtDate = (iso?: string) => (iso ? `${iso.slice(8, 10)}.${iso.slice
 /** Potenzial-Spanne der Scouts als Sterne (Vorgabe StarRating statt Textsternen). */
 export function PotStars({ r, size = 15 }: { r: TLRow; size?: number }) {
   if (!r.pot) return <>–</>;
-  return <StarRating lo={r.pot[0]} hi={r.pot[1]} size={size} label="Potenzial" note="Einschätzung deiner Scouts." />;
+  return <StarRating lo={r.pot[0]} hi={r.pot[1]} size={size} label="Potenzial" />;
 }
 
 
