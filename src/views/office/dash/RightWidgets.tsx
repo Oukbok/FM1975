@@ -17,6 +17,7 @@ import { Crest, clubShort } from '../press/parts';
 import { ownGames } from './data';
 import { TeamWidget, Widget } from './LeftWidgets';
 import { cupName } from '../../../data/competitions/overrides';
+import { recentForm } from '../../../game/clubProfile';
 
 type Go = (s: Screen) => void;
 const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
@@ -24,16 +25,8 @@ const COMP_LABEL = (k: 'Liga' | 'Pokal' | 'Europa') => (k === 'Pokal' ? cupName(
 
 // ------------------------------------------------------------- Nächstes Spiel
 type Res = 'W' | 'D' | 'L';
-function formOf(g: Game, clubId: string, n = 5): Res[] {
-  const out: { d: string; r: Res }[] = [];
-  for (const m of g.fixtures) {
-    if (!m.result || (m.homeClubId !== clubId && m.awayClubId !== clubId)) continue;
-    const home = m.homeClubId === clubId;
-    const f = home ? m.result.homeGoals : m.result.awayGoals, a = home ? m.result.awayGoals : m.result.homeGoals;
-    out.push({ d: m.date, r: f > a ? 'W' : f < a ? 'L' : 'D' });
-  }
-  return out.sort((x, y) => x.d.localeCompare(y.d)).slice(-n).map((x) => x.r);
-}
+// Form aus allen Wettbewerben – dieselbe Quelle wie Vereinsprofil und „Nächstes Spiel“ (game/clubProfile.ts).
+const formOf = (g: Game, clubId: string): Res[] => recentForm(g, clubId);
 function Form({ list }: { list: Res[] }) {
   if (!list.length) return <span className="dz-dim">–</span>;
   return <span className="dz-form">{list.map((r, i) => <i key={i} className={`dz-fr dz-fr-${r}`} title={{ W: 'Sieg', D: 'Remis', L: 'Niederlage' }[r]}>{{ W: 'S', D: 'U', L: 'N' }[r]}</i>)}</span>;

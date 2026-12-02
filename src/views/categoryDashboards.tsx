@@ -1,4 +1,5 @@
 import ClubCrest from '../components/ClubCrest';
+import { recentForm } from '../game/clubProfile';
 import { ClubLink } from '../components/club/ClubLink';
 
 import { STAFF_BY_ID, staffMonthlyTotal } from '../data/staff';
@@ -72,7 +73,7 @@ export function SpieltagDashboard({ g, onGoto, onWatch }: {
               <Kpi value={<EstAvg e={bestEleven(g, oppSquad)} color={false} />} label="Ø Stärke Elf" sub={`wir: ${bestEleven(g, mySquad).avg}`} />
               <Kpi value={oppRow ? `${oppRow.goalsFor}:${oppRow.goalsAgainst}` : '–'} label="Tore" />
             </div>
-            {oppRow && <KV k="Form" v={<FormDots form={oppRow.form} />} />}
+            {(() => { const f = recentForm(g, opp.id); return f.length > 0 && <KV k="Form" v={<FormDots form={f} />} />; })()}
             <div className="dsec">Gefährlichste Spieler</div>
             {oppSquad.map((p) => shownPlayer(g, p)).sort((a, b) => b.overall - a.overall).slice(0, 3).map((p) => <PlayerRow key={p.id} p={p} value={<EstValue s={ovSpan(p)} color={false} />} />)}
           </>
