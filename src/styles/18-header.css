@@ -29,7 +29,7 @@
 .hd-logo-year { font-family: var(--font-logo); font-size: 46px; font-weight: 900; letter-spacing: 0.5px; color: var(--text); line-height: 1; }
 .hd-logo-div { width: 2px; height: 50px; border-radius: var(--r-s); background: linear-gradient(180deg, transparent, var(--accent), transparent); opacity: 0.75; }
 .hd-logo-title { display: flex; flex-direction: column; line-height: 1.1; }
-.hd-logo-title span { font-family: var(--font-logo); font-size: 17.5px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; }
+.hd-logo-title span { font-family: var(--font-logo); font-size: var(--fs-xl); font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; }
 .hd-logo-title span:first-child { color: var(--accent); }
 .hd-logo-title span:last-child { color: var(--text-2); }
 .hd-logo-year { text-transform: uppercase; white-space: nowrap; } /* Text „Legacy FC“, Großschrift nur per CSS */
@@ -44,7 +44,7 @@
   border: none;
   background: transparent;
   color: var(--text-3);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: 700;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -89,13 +89,13 @@
 }
 .hd-balance-ico { display: inline-flex; align-items: center; color: var(--text-2); flex: 0 0 auto; }
 .hd-balance-ico svg { width: 24px; height: 24px; }
-.hd-balance-lbl { font-size: 16px; color: var(--text-2); }
-.hd-balance-val { font-size: 18px; font-weight: 800; color: var(--accent); }
+.hd-balance-lbl { font-size: var(--fs-l); color: var(--text-2); }
+.hd-balance-val { font-size: var(--fs-xl); font-weight: 800; color: var(--accent); }
 /* Feste Breite (Wunsch Pascal): reicht für „-999.999.999 Lire“, darüber zeigt fmtBalance „… Mrd.“ –
    der Kasten springt nie, wenn sich der Betrag ändert. */
 .hd-balance-val { display: inline-block; width: 9.6em; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hd-club { display: inline-flex; align-items: center; gap: 10px; }
-.hd-club-name { font-size: 16px; font-weight: 700; color: var(--text); max-width: 172px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hd-club-name { font-size: var(--fs-l); font-weight: 700; color: var(--text); max-width: 172px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* WEITER-Button: 1/4 hoeher + 1/2 breiter als zuvor (per Padding + fixe
    Icon-Box, damit die Masse in allen Zustaenden identisch bleiben).
    Aktiv-Zustand (.running) = passendes Beige bei GLEICHEN Massen.
@@ -152,7 +152,7 @@
 .hd-right > .hd-continue { width: 265px; justify-content: center; padding-left: 16px; padding-right: 22px; }
 .hd-right > .hd-continue .hd-continue-txt { width: auto; min-width: 96px; }
 .hd-continue-lbl { white-space: nowrap; }
-.hd-continue-lbl.long, .hd-continue.pm-next .hd-continue-lbl { font-size: 18px; letter-spacing: 0.3px; }
+.hd-continue-lbl.long, .hd-continue.pm-next .hd-continue-lbl { font-size: var(--fs-xl); letter-spacing: 0.3px; }
 /* Wichtige Nachricht offen: roter Brief, Knopf führt zum Newscenter. */
 .hd-continue.mail { background: var(--neg); color: #fff; animation: hd-mail-pulse 2.4s ease-in-out infinite;
   /* Symbol „Nachricht offen“ auf rotem Grund: Umschlag in Schriftfarbe, Punkt gelb statt rot */

@@ -37,7 +37,7 @@
   padding: 4px 0; border-top: 2.5px solid var(--print); border-bottom: 1px solid var(--print); margin-bottom: 6px;
 }
 .nz-t {
-  margin: 0; font-size: 14px; line-height: 1.45; color: var(--print-2); hyphens: auto; text-align: justify;
+  margin: 0; font-size: var(--fs-m); line-height: 1.45; color: var(--print-2); hyphens: auto; text-align: justify;
   display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;
 }
 .nz-t + .nz-t { margin-top: 4px; }
@@ -141,7 +141,7 @@
 .nz-srow-name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nz-srow.sc .nz-srow-name { font: 700 13.5px/1.2 var(--np-text); }
 .nz-srow .nz-small { line-height: 1.25; }
-.nz-sd { text-align: right; font-size: 11px; color: var(--print-2); white-space: nowrap; }
+.nz-sd { text-align: right; font-size: var(--fs-xs); color: var(--print-2); white-space: nowrap; }
 .nz-side .player-link:hover { text-decoration: underline; }
 
 /* Seitenleiste Top Talente */

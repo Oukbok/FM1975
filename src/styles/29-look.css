@@ -19,7 +19,7 @@ body { font-variant-numeric: tabular-nums; }
 /* Kennzahl-Kacheln: weiß statt Bernstein, flacher Rahmen */
 .dkpi { border-radius: var(--r-m); background: rgba(var(--ink-rgb), 0.025); border: 1px solid var(--border-soft); }
 .dkpi-val { color: var(--text); font-family: var(--font-display); font-weight: 500; letter-spacing: 0.3px; }
-.dkpi-lbl { color: var(--text-3); font-weight: 600; font-size: 11.5px; letter-spacing: 0.8px; }
+.dkpi-lbl { color: var(--text-3); font-weight: 600; font-size: var(--fs-xs); letter-spacing: 0.8px; }
 
 /* Zeilen / Listen */
 .dkv-k { color: var(--text-3); }
@@ -66,7 +66,7 @@ tr.me:hover { background: rgba(var(--ink-rgb), 0.06); }
 .pb-more { color: var(--text-2); font-weight: 700; font-size: 15px; line-height: 1; padding: 0 2px; }
 /* „+N“ (PosBadge `count`, Spielerlisten): grauer Chip in Etikettengröße */
 .posb.posb-n { width: auto; }
-.pb-more-n { display: inline-flex; align-items: center; height: 20px; padding: 0 4px; border-radius: var(--r-s); box-sizing: border-box; font-size: 11px; font-weight: 700; color: var(--text-3); background: rgba(var(--ink-rgb), 0.06); border: 1px solid rgba(var(--ink-rgb), 0.22); }
+.pb-more-n { display: inline-flex; align-items: center; height: 20px; padding: 0 4px; border-radius: var(--r-s); box-sizing: border-box; font-size: var(--fs-xs); font-weight: 700; color: var(--text-3); background: rgba(var(--ink-rgb), 0.06); border: 1px solid rgba(var(--ink-rgb), 0.22); }
 td.ctr > .posb { justify-content: flex-start; }
 /* Angehobene Schrift (1366×768, data-fs): Etiketten werden breiter – feste Breite für „2 + +“
    mitwachsen lassen, sonst schneidet die Zelle das „+“ ab. */
@@ -85,16 +85,16 @@ td.ctr > .posb { justify-content: flex-start; }
 .lu-pos.dim[class*='pg-'] { opacity: 0.7; }
 /* Einblendung: alle einsetzbaren Positionen mit Stufe */
 .st-tip.pb-tip { flex-direction: column; align-items: stretch; gap: 4px; padding: 7px 10px; }
-.pb-tip-head { color: var(--text-3); font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; }
+.pb-tip-head { color: var(--text-3); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.6px; }
 .pb-tip-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 90px; align-items: center; gap: 8px; }
 .pb-tip-bar { height: 7px; background: rgba(var(--ink-rgb), 0.08); border-radius: var(--r-s); overflow: hidden; }
 .pb-tip-bar > i { display: block; height: 100%; }
 .pb-tip-name { color: var(--text); }
-.pb-tip-tier { color: var(--text-3); font-size: 11.5px; }
+.pb-tip-tier { color: var(--text-3); font-size: var(--fs-xs); }
 .pb-tip-tier.t-natural { color: var(--fam-1); }
 .pb-tip-val { text-align: right; font-weight: 600; }
-.pb-tip-games { color: var(--text-3); font-size: 11.5px; text-align: right; }
-.pb-tip-note { color: var(--text-3); font-size: 11.5px; }
+.pb-tip-games { color: var(--text-3); font-size: var(--fs-xs); text-align: right; }
+.pb-tip-note { color: var(--text-3); font-size: var(--fs-xs); }
 
 /* Potenzial-Spanne / Sterne: neutral (kein Gelb) */
 .dscout, .stars { color: var(--text-2); }
@@ -110,7 +110,7 @@ td.ctr > .posb { justify-content: flex-start; }
 
 
 /* Formleiste S/U/N: kleiner, gedämpft */
-.dform i { width: 18px; height: 18px; border-radius: var(--r-s); font-size: 10.5px; font-weight: 700; color: var(--bg); }
+.dform i { width: 18px; height: 18px; border-radius: var(--r-s); font-size: var(--fs-xs); font-weight: 700; color: var(--bg); }
 .dform i.dform-D { background: var(--text-4); color: var(--text); }
 .form-pill { border-radius: var(--r-s); color: var(--bg); }
 

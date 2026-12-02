@@ -7,11 +7,11 @@
   border-color: rgba(var(--accent-rgb), 0.28);
 }
 .youth-hero-title {
-  font-size: 22px;
+  font-size: var(--fs-2xl);
   font-weight: 800;
   letter-spacing: 0.2px;
 }
-.youth-hero-sub { font-size: 13px; margin-top: 2px; }
+.youth-hero-sub { font-size: var(--fs-s); margin-top: 2px; }
 .youth-hero-pills {
   display: flex;
   gap: 8px;
@@ -71,7 +71,7 @@
 }
 .youth-attr-label {
   flex: 0 0 108px;
-  font-size: 12px;
+  font-size: var(--fs-s);
   color: var(--text-2);
   white-space: nowrap;
   overflow: hidden;

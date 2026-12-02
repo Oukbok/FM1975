@@ -81,7 +81,7 @@
 .pm-quick-l { color: var(--text-2); font-size: 19px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .pm-quick-warn { margin-left: 8px; color: var(--neg); font-size: 15px; font-weight: 600; }
 .pm-select {
-  min-width: 440px; height: 46px; padding: 0 14px; border-radius: var(--r-m); font-size: 18.5px;
+  min-width: 440px; height: 46px; padding: 0 14px; border-radius: var(--r-m); font-size: var(--fs-xl);
   background: var(--bg-2); color: var(--text); border: 1px solid var(--border);
 }
 
@@ -89,10 +89,10 @@
 .pm-sec { padding: 10px 28px 6px; min-width: 0; }
 .pm-h {
   margin: 0 0 6px; padding-bottom: 5px; border-bottom: 1px solid var(--border-soft);
-  font-family: var(--font-display); font-weight: 600; font-size: 18px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-3);
+  font-family: var(--font-display); font-weight: 600; font-size: var(--fs-xl); letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-3);
   display: flex; align-items: center; gap: 8px;
 }
-.pm-h-note { margin-left: auto; font-family: var(--font-ui); text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 15.5px; color: var(--text-4); }
+.pm-h-note { margin-left: auto; font-family: var(--font-ui); text-transform: none; letter-spacing: 0; font-weight: 500; font-size: var(--fs-l); color: var(--text-4); }
 
 /* Fakten: links Wert | Mitte Begriff | rechts Wert, darunter Verhältnisbalken */
 .pm-frow {
@@ -105,10 +105,10 @@
 .pm-fl b, .pm-fr b { font-family: var(--font-display); font-weight: 500; font-size: 25px; }
 .pm-coach { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pm-fr.pm-coach { text-align: right; }
-.pm-fc { text-align: center; color: var(--text-2); font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.8px; font-size: 18px; display: inline-flex; justify-content: center; align-items: center; gap: 6px; }
+.pm-fc { text-align: center; color: var(--text-2); font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.8px; font-size: var(--fs-xl); display: inline-flex; justify-content: center; align-items: center; gap: 6px; }
 .pm-rank {
   display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 6px;
-  border: 1px solid var(--border); border-radius: var(--r-m); color: var(--text-2); font-size: 16px; font-weight: 700;
+  border: 1px solid var(--border); border-radius: var(--r-m); color: var(--text-2); font-size: var(--fs-l); font-weight: 700;
 }
 .pm-rank.empty { visibility: hidden; }
 .pm-split { grid-column: 1 / -1; display: flex; gap: 4px; height: 5px; }
@@ -117,7 +117,7 @@
 .pm-form { display: inline-flex; gap: 4px; }
 .pm-form-x {
   width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
-  border-radius: var(--r-m); font-size: 16px; font-weight: 700; border: 1px solid var(--border); color: var(--text-2);
+  border-radius: var(--r-m); font-size: var(--fs-l); font-weight: 700; border: 1px solid var(--border); color: var(--text-2);
 }
 .pm-form-x.W { border-color: color-mix(in srgb, var(--pos) 60%, transparent); color: var(--pos); }
 .pm-form-x.L { border-color: color-mix(in srgb, var(--neg) 60%, transparent); color: var(--neg); }
@@ -129,10 +129,10 @@
 .pm-hist { min-height: 0; }
 .pm-h2h-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
 .pm-h2h { width: 100%; border-collapse: collapse; font-size: 19px; }
-.pm-h2h th { color: var(--text-3); font-weight: 600; font-size: 16px; text-align: center; padding: 5px 4px; border-bottom: 1px solid var(--border); }
+.pm-h2h th { color: var(--text-3); font-weight: 600; font-size: var(--fs-l); text-align: center; padding: 5px 4px; border-bottom: 1px solid var(--border); }
 .pm-h2h td { text-align: center; padding: 6px 4px; border-bottom: 1px solid var(--border-soft); }
 .pm-h2h td:first-child, .pm-h2h th:first-child { text-align: left; }
-.pm-h2h-none { margin: 8px 0 0; font-size: 16px; }
+.pm-h2h-none { margin: 8px 0 0; font-size: var(--fs-l); }
 
 /* --- Rechte Seite --- */
 .pm-pics { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0; min-height: 0; border: 1px solid var(--border); border-radius: var(--r-l); overflow: hidden; }
@@ -194,7 +194,7 @@
 
 /* --- Fuß --- */
 .pm-foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.pm-hide { font-size: 18px; font-weight: 500; }
+.pm-hide { font-size: var(--fs-xl); font-weight: 500; }
 .pm-go { display: flex; gap: 14px; }
 .pm-go-btn {
   display: inline-flex; align-items: center; gap: 14px; height: 72px; padding: 0 38px;

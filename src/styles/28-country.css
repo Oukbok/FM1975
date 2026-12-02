@@ -18,12 +18,12 @@
 
 .cnx-head .cnx-flag { display: inline-flex; flex: none; }
 .cnx-head .cnx-flag .cflag { border-radius: var(--r-s); }
-.cnx-sub2 { font-size: 13px; opacity: 0.75; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cnx-sub2 { font-size: var(--fs-s); opacity: 0.75; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .cnx-body > .dbox { min-height: 0; }
 .cnx-list { display: flex; flex-direction: column; overflow-y: auto; min-height: 0; flex: 1; }
 .cnx-scroll { height: 100%; min-height: 0; overflow-y: auto; }
-.cnx-caption { font-size: 12.5px; color: var(--text-3); padding: 8px 14px 4px; text-transform: uppercase; letter-spacing: 0.6px; }
+.cnx-caption { font-size: var(--fs-s); color: var(--text-3); padding: 8px 14px 4px; text-transform: uppercase; letter-spacing: 0.6px; }
 
 /* Vereinszeilen (Beste Vereine) */
 .cnx-crow { display: flex; align-items: center; gap: 10px; padding: 6px 2px; border-bottom: 1px solid var(--border-soft); font-size: 15px; }
@@ -32,32 +32,32 @@
 .cnx-crow.me { box-shadow: inset 4px 0 0 var(--club-accent, var(--accent)); }
 
 /* Spielerzeilen (Beste Spieler, Nationalkader) */
-.cnx-prow { display: flex; align-items: center; gap: 8px; padding: 5px 2px; border-bottom: 1px solid var(--border-soft); font-size: 14.5px; min-height: 36px; }
+.cnx-prow { display: flex; align-items: center; gap: 8px; padding: 5px 2px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-m); min-height: 36px; }
 .cnx-prow .rl-rank { width: 20px; flex: none; }
 .cnx-prow .fthumb-pad { width: 22px; flex: none; }
 .cnx-pname { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .cnx-pos { width: 44px; flex: none; display: inline-flex; }
-.cnx-age { width: 44px; flex: none; color: var(--text-3); font-size: 13px; }
-.cnx-club { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--text-2); font-size: 13.5px; }
-.cnx-caps { width: 92px; flex: none; text-align: right; color: var(--text-2); font-size: 13px; }
-.cnx-num { width: 42px; flex: none; text-align: right; color: var(--text-2); font-size: 13.5px; font-variant-numeric: tabular-nums; }
-.cnx-prow.head .cnx-num { font-weight: 700; color: var(--text-3); font-size: 12.5px; }
+.cnx-age { width: 44px; flex: none; color: var(--text-3); font-size: var(--fs-s); }
+.cnx-club { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--text-2); font-size: var(--fs-m); }
+.cnx-caps { width: 92px; flex: none; text-align: right; color: var(--text-2); font-size: var(--fs-s); }
+.cnx-num { width: 42px; flex: none; text-align: right; color: var(--text-2); font-size: var(--fs-m); font-variant-numeric: tabular-nums; }
+.cnx-prow.head .cnx-num { font-weight: 700; color: var(--text-3); font-size: var(--fs-s); }
 .cnx-ov { width: 54px; flex: none; text-align: right; font-family: var(--font-ui); font-weight: 700; }
 .cnx-prow:not(.caps) .cnx-age { display: none; }
-.cnx-prow.head { min-height: 0; padding: 0 2px 6px; font-size: 12.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.4px; }
-.cnx-prow.head .cnx-pname, .cnx-prow.head .cnx-club, .cnx-prow.head .cnx-ov, .cnx-prow.head .cnx-age, .cnx-prow.head .cnx-caps { font-weight: 700; color: var(--text-3); font-size: 12.5px; }
+.cnx-prow.head { min-height: 0; padding: 0 2px 6px; font-size: var(--fs-s); font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.4px; }
+.cnx-prow.head .cnx-pname, .cnx-prow.head .cnx-club, .cnx-prow.head .cnx-ov, .cnx-prow.head .cnx-age, .cnx-prow.head .cnx-caps { font-weight: 700; color: var(--text-3); font-size: var(--fs-s); }
 
 /* Stärke je Jahrzehnt: kleine Säulen */
 .cnx-dec { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; height: 92px; }
-.cnx-dec-col { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 0; font-size: 12.5px; color: var(--text-3); }
-.cnx-dec-col b { color: var(--text-2); font-weight: 600; font-size: 13px; }
+.cnx-dec-col { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 0; font-size: var(--fs-s); color: var(--text-3); }
+.cnx-dec-col b { color: var(--text-2); font-weight: 600; font-size: var(--fs-s); }
 .cnx-dec-bar { flex: 1; width: 60%; min-height: 0; display: flex; align-items: flex-end; border-radius: var(--r-s); background: rgba(var(--ink-rgb), 0.06); overflow: hidden; }
 .cnx-dec-bar i { display: block; width: 100%; border-radius: var(--r-s) var(--r-s) 0 0; background: var(--text-3); }
 .cnx-dec-col.now { color: var(--text); }
 .cnx-dec-col.now b { color: var(--text); }
 .cnx-dec-col.now .cnx-dec-bar i { background: var(--club-accent, var(--accent)); }
 
-.cnx-delta { font-size: 12px; color: var(--text-3); }
+.cnx-delta { font-size: var(--fs-s); color: var(--text-3); }
 .cnx-delta.up { color: var(--pos); }
 .cnx-delta.down { color: var(--neg); }
 
@@ -66,7 +66,7 @@
 .cnx-table th.num, .cnx-table td.num { text-align: right; }
 .cnx-table td.cnx-team { max-width: 0; width: 100%; overflow: hidden; }
 .cnx-table tr.me td { font-weight: 600; }
-.cnx-holders td { font-size: 14px; }
+.cnx-holders td { font-size: var(--fs-m); }
 .cnx-holders td.cnx-team { width: 50%; }
 .cnx-holders .cnx-season { white-space: nowrap; color: var(--text-2); width: 88px; min-width: 88px; overflow: visible; text-overflow: clip; }
 .cnx-table th { overflow: visible; text-overflow: clip; white-space: nowrap; }
@@ -87,11 +87,11 @@
 /* Übersicht › Ligaruf: Fünfjahreswertung kompakt (Punkte je Saison, Startplätze der Folgesaison, game/coefficients.ts) */
 .cnx-coef-seasons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 2px 0 4px; }
 .cnx-coef-seasons span { display: flex; flex-direction: column; align-items: center; padding: 3px 0; border: 1px solid var(--border-soft); border-radius: var(--r-s); }
-.cnx-coef-seasons small { font-size: 11.5px; color: var(--text-4); font-variant-numeric: tabular-nums; }
-.cnx-coef-seasons b { font-size: 14px; font-variant-numeric: tabular-nums; }
-.cnx-slots { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; color: var(--text-2); }
+.cnx-coef-seasons small { font-size: var(--fs-xs); color: var(--text-4); font-variant-numeric: tabular-nums; }
+.cnx-coef-seasons b { font-size: var(--fs-m); font-variant-numeric: tabular-nums; }
+.cnx-slots { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--fs-m); color: var(--text-2); }
 .cnx-slots span { display: inline-flex; align-items: baseline; gap: 5px; }
-.cnx-slots b { font-size: 16px; color: var(--text); }
+.cnx-slots b { font-size: var(--fs-l); color: var(--text); }
 .cnx-slots span.none { opacity: 0.5; }
 .cnx-slots .cnx-coef-go { margin-left: auto; }
-.cnx-slots em { flex-basis: 100%; font-style: normal; font-size: 12.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-4); }
+.cnx-slots em { flex-basis: 100%; font-style: normal; font-size: var(--fs-s); letter-spacing: 1px; text-transform: uppercase; color: var(--text-4); }

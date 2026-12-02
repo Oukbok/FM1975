@@ -11,12 +11,12 @@
 .reveal-close {
   position: absolute; top: 18px; right: 22px; z-index: 3;
   background: var(--panel); color: var(--text-2); border: 1px solid var(--panel-2);
-  width: 40px; height: 40px; border-radius: var(--r-l); font-size: 18px; cursor: pointer;
+  width: 40px; height: 40px; border-radius: var(--r-l); font-size: var(--fs-xl); cursor: pointer;
 }
 .reveal-close:hover { color: var(--text); border-color: var(--accent); }
 .reveal-progress {
   position: absolute; top: 26px; left: 50%; transform: translateX(-50%);
-  color: var(--text-3); font-size: 13px; letter-spacing: .5px; text-transform: uppercase;
+  color: var(--text-3); font-size: var(--fs-s); letter-spacing: .5px; text-transform: uppercase;
 }
 .reveal-card {
   width: min(440px, calc(92 * var(--vw, 1vw)));
@@ -31,7 +31,7 @@
 @keyframes reveal-pop { 0% { transform: scale(.9); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
 .reveal-avatar { width: 84px; height: 84px; }
 .reveal-name { font-size: 20px; font-weight: 800; }
-.reveal-pos { font-size: 12px; color: var(--text-3); text-transform: uppercase; letter-spacing: .5px; }
+.reveal-pos { font-size: var(--fs-s); color: var(--text-3); text-transform: uppercase; letter-spacing: .5px; }
 
 /* Trommelwirbel-Animation */
 .reveal-roll { padding: 22px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
@@ -58,7 +58,7 @@
 
 .reveal-result { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
 .reveal-badge {
-  font-size: 14px; font-weight: 900; letter-spacing: 1px; padding: 5px 16px; border-radius: var(--r-l);
+  font-size: var(--fs-m); font-weight: 900; letter-spacing: 1px; padding: 5px 16px; border-radius: var(--r-l);
 }
 .reveal-badge.dir-up { background: rgba(var(--green-rgb), .16); color: var(--green); }
 .reveal-badge.dir-down { background: rgba(var(--red-rgb), .16); color: var(--red); }
@@ -67,20 +67,20 @@
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   background: var(--bg-2); border-radius: var(--r-l); padding: 12px 24px; width: 100%;
 }
-.ro-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--text-3); }
+.ro-lbl { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .6px; color: var(--text-3); }
 .ro-vals { font-size: 34px; font-weight: 900; display: flex; align-items: center; gap: 12px; }
 .ro-arrow { color: var(--text-3); font-size: 24px; }
 .reveal-attrs { width: 100%; display: flex; flex-direction: column; gap: 5px; }
 .ra-row {
   display: flex; justify-content: space-between; align-items: center;
-  background: var(--bg-2); border-radius: var(--r-l); padding: 7px 12px; font-size: 13px;
+  background: var(--bg-2); border-radius: var(--r-l); padding: 7px 12px; font-size: var(--fs-s);
 }
 .ra-row .ra-name { color: var(--text-2); }
 .ra-row.up .ra-vals { color: var(--green); font-weight: 700; }
 .ra-row.down .ra-vals { color: var(--red); font-weight: 700; }
-.ra-arrow { font-size: 11px; }
+.ra-arrow { font-size: var(--fs-xs); }
 .reveal-reason {
-  font-size: 14px; font-style: italic; color: var(--text); line-height: 1.5;
+  font-size: var(--fs-m); font-style: italic; color: var(--text); line-height: 1.5;
   padding: 4px 6px;
 }
 .reveal-reason.life-event { color: var(--yellow); }

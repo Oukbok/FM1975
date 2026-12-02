@@ -29,7 +29,7 @@
   font-family: var(--font-display); font-weight: 500; font-size: 30px;
   letter-spacing: 1.2px; text-transform: uppercase; color: var(--text);
 }
-.co-hint { font-size: 13px; letter-spacing: 0.6px; color: var(--text-3); }
+.co-hint { font-size: var(--fs-s); letter-spacing: 0.6px; color: var(--text-3); }
 
 /* Streifen: Breite = 11 Karten. Karten liegen absolut und gleiten per transform;
    die Maske blendet die äußeren Tage aus (auch die zwölfte/dreizehnte Karte, die
@@ -64,35 +64,35 @@
 .co-today-frame span {
   position: absolute; left: 50%; top: -9px; transform: translateX(-50%);
   padding: 0 8px; background: var(--accent); color: var(--accent-ink); border-radius: var(--r-m);
-  font-family: var(--font-display); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; line-height: 18px;
+  font-family: var(--font-display); font-size: var(--fs-xs); letter-spacing: 1.2px; text-transform: uppercase; line-height: 18px;
 }
 
 .co-head { display: flex; flex-direction: column; align-items: center; line-height: 1; gap: 3px; }
-.co-wd { font-family: var(--font-display); font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-3); }
+.co-wd { font-family: var(--font-display); font-size: var(--fs-s); letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-3); }
 .co-day { font-family: var(--font-display); font-weight: 500; font-size: 34px; color: var(--text); }
-.co-mon { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
+.co-mon { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
 .co-card.is-today .co-day { color: var(--accent); }
 
 .co-body { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding-top: 8px; border-top: 1px solid var(--border-soft); margin-top: 10px; }
 .co-match, .co-ev { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; width: 100%; }
 .co-crest { display: inline-flex; height: 52px; align-items: center; }
 .co-opp {
-  font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.15;
+  font-size: var(--fs-s); font-weight: 700; color: var(--text); line-height: 1.15;
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.co-sub { display: flex; gap: 6px; align-items: baseline; font-size: 11px; color: var(--text-2); }
-.co-res { font-family: var(--font-display); font-size: 14px; color: var(--text); }
+.co-sub { display: flex; gap: 6px; align-items: baseline; font-size: var(--fs-xs); color: var(--text-2); }
+.co-res { font-family: var(--font-display); font-size: var(--fs-m); color: var(--text); }
 .co-comp {
-  font-size: 10.5px; letter-spacing: 0.4px; color: var(--text-3); line-height: 1.2;
+  font-size: var(--fs-xs); letter-spacing: 0.4px; color: var(--text-3); line-height: 1.2;
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .co-ev-ico { display: inline-flex; color: var(--text-2); opacity: 0.85; }
 .co-ev-lbl {
-  font-size: 12.5px; font-weight: 600; color: var(--text-2); line-height: 1.2;
+  font-size: var(--fs-s); font-weight: 600; color: var(--text-2); line-height: 1.2;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .co-more { display: flex; flex-direction: column; gap: 3px; padding-top: 6px; border-top: 1px solid var(--border-soft); }
-.co-more-row { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--text-3); min-width: 0; }
+.co-more-row { display: flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: var(--text-3); min-width: 0; }
 .co-more-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .co-more-row .game-icon { flex: 0 0 auto; opacity: 0.7; }
 

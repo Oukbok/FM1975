@@ -4,15 +4,15 @@
    ========================================================================= */
 .lu-page { user-select: none; }
 .lu-page.lu-dragging, .lu-page.lu-dragging * { cursor: grabbing !important; }
-.lu-mlabel { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .6px; font-size: 14px; color: var(--text-3); margin: 12px 0 6px; }
+.lu-mlabel { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .6px; font-size: var(--fs-m); color: var(--text-3); margin: 12px 0 6px; }
 .lu-mlabel:first-child { margin-top: 0; }
 .lu-num { font-variant-numeric: tabular-nums; }
 .lu-strong { font-weight: 800; }
 .lu-cap {
   display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 6px;
-  border-radius: var(--r-m); background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 800; vertical-align: 1px;
+  border-radius: var(--r-m); background: var(--accent); color: var(--accent-ink); font-size: var(--fs-s); font-weight: 800; vertical-align: 1px;
 }
-.lu-flag { margin-left: 8px; font-size: 13px; font-weight: 700; }
+.lu-flag { margin-left: 8px; font-size: var(--fs-s); font-weight: 700; }
 .lu-flag.red { color: var(--red); }
 .lu-warn-n { color: var(--orange); }
 
@@ -81,8 +81,8 @@
 .lu-row td.lu-c-pos { text-align: left; padding-left: 15px; }
 .lu-row td.lu-c-name { text-align: left; }
 .lu-row td:last-child { padding-right: 15px; }
-.lu-row-empty td { padding: 8px 15px; color: var(--text-3); font-size: 14px; border-bottom: 1px solid var(--border-soft); }
-.lu-pos { font-weight: 800; font-size: 13px; letter-spacing: .4px; }
+.lu-row-empty td { padding: 8px 15px; color: var(--text-3); font-size: var(--fs-m); border-bottom: 1px solid var(--border-soft); }
+.lu-pos { font-weight: 800; font-size: var(--fs-s); letter-spacing: .4px; }
 .lu-pos.dim { color: var(--text-3); font-weight: 600; }
 .lu-name { font-weight: 600; }
 .lu-c-num { font-variant-numeric: tabular-nums; }
@@ -116,13 +116,13 @@
 :is(.lu-slot, .lu-bslot).fit .lu-card { border-color: var(--fit); box-shadow: 0 0 0 1.5px var(--fit), 0 0 12px 1px color-mix(in srgb, var(--fit) 55%, transparent); transition: box-shadow .12s; }
 .lu-fit-badge {
   position: absolute; top: -8px; right: -8px; z-index: 1; min-width: 22px; padding: 0 4px; border-radius: var(--r-l); text-align: center;
-  font-size: 11px; font-weight: 800; line-height: 16px; font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xs); font-weight: 800; line-height: 16px; font-variant-numeric: tabular-nums;
   background: var(--fit); color: var(--accent-ink); box-shadow: 0 1px 3px rgba(var(--shade-rgb), .4); pointer-events: none;
 }
 .lu-bslot > .lu-fit-badge { top: -7px; right: -3px; min-width: 20px; font-size: 10px; line-height: 14px; }
 .lu-live-pos {
   position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%); white-space: nowrap;
-  font-size: 12px; font-weight: 700; color: var(--accent); background: var(--bg); padding: 1px 6px; border-radius: var(--r-m);
+  font-size: var(--fs-s); font-weight: 700; color: var(--accent); background: var(--bg); padding: 1px 6px; border-radius: var(--r-m);
 }
 .lu-card {
   background: rgba(var(--bg-rgb), .86); border: 1px solid rgba(var(--ink-rgb), .10);
@@ -130,7 +130,7 @@
 }
 .lu-card.out { opacity: .55; }
 .lu-card.empty { border-style: dashed; background: rgba(var(--bg-rgb), .45); }
-.lu-card-top { display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 1.1; }
+.lu-card-top { display: flex; align-items: center; gap: 4px; font-size: var(--fs-s); line-height: 1.1; }
 .lu-card-top .lu-cap { width: 15px; height: 15px; font-size: 10px; margin-left: 2px; }
 .lu-card-pos { font-weight: 800; letter-spacing: .4px; color: var(--text-2); }
 .lu-card-suit { margin-left: auto; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); min-width: 26px; padding: 1px 4px; border-radius: var(--r-m); text-align: center; }
@@ -150,7 +150,7 @@
 .lu-bslot { position: relative; min-width: 0; cursor: grab; touch-action: none; }
 .lu-bslot.over .lu-card { outline: 2px solid var(--accent); outline-offset: 1px; }
 .lu-card.sm { padding: 3px 6px 4px; }
-.lu-card.sm .lu-card-name { font-size: 13px; }
+.lu-card.sm .lu-card-name { font-size: var(--fs-s); }
 .lu-card.sm.empty { height: 100%; min-height: 50px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
 .lu-ghost {
   position: fixed; z-index: 9999; pointer-events: none; white-space: nowrap; padding: 6px 10px 6px 12px; border-radius: var(--r-m);
@@ -167,7 +167,7 @@
 .lu-reserve { display: flex; flex-direction: column; min-width: 0; }
 .lu-reserve-box {
   flex: 1 1 auto; min-height: 50px; display: flex; align-items: center; justify-content: center; text-align: center;
-  border: 1px dashed var(--border); border-radius: var(--r-m); color: var(--text-4); font-size: 13px; background: rgba(var(--bg-rgb), .25);
+  border: 1px dashed var(--border); border-radius: var(--r-m); color: var(--text-4); font-size: var(--fs-s); background: rgba(var(--bg-rgb), .25);
 }
 .lu-zone-note { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 600 13px var(--font-ui); text-transform: none; letter-spacing: 0; }
 .lu-zone-note.neg { color: var(--neg); }
@@ -195,13 +195,13 @@
 .lu-tsum { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .lu-tsum > div { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 .lu-tsum .lu-mlabel { margin: 0; }
-.lu-tsum b { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--text); }
+.lu-tsum b { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 600; color: var(--text); }
 .lu-instr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
 .lu-instr .dkv { font-size: 15px; padding: 5px 2px; }
 .lu-meters { margin: 8px 0 4px; }
 .lu-meters .dmeter { font-size: 15px; padding: 4px 0; grid-template-columns: 180px 1fr 60px; }
 .lu-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
-.lu-role { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--text-3); }
+.lu-role { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-m); color: var(--text-3); }
 .lu-role .sel3 { width: 100%; }
 .lu-hints { list-style: none; margin: 0; padding: 0; font-size: 15px; }
 .lu-hints li { position: relative; padding: 5px 0 5px 16px; border-bottom: 1px solid var(--border-soft); color: var(--text-2); }
@@ -227,9 +227,9 @@
 .live-team { display: flex; align-items: center; gap: 8px; font-weight: 700; flex: 1; }
 .live-team:last-child { justify-content: flex-end; }
 .live-score { text-align: center; }
-.live-min { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.live-min { font-size: var(--fs-s); color: var(--text-3); margin-top: 2px; }
 .live-log { padding: 14px 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 7px; }
-.live-line { display: flex; gap: 10px; font-size: 14px; line-height: 1.4; animation: fadeIn .25s ease; }
+.live-line { display: flex; gap: 10px; font-size: var(--fs-m); line-height: 1.4; animation: fadeIn .25s ease; }
 .live-line-min { color: var(--accent); font-weight: 700; min-width: 30px; }
 .live-line.goal { color: var(--green); font-weight: 700; }
 .live-line.chance { color: var(--yellow); }
@@ -254,10 +254,10 @@
 /* Unterboxen pro Chance/Tor */
 .live-group { border: 1px solid var(--border); background: rgba(var(--ink-rgb), 0.03); border-radius: var(--r-l); padding: 8px 11px 10px; animation: fadeIn .25s ease; }
 .live-group.goal { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.08); }
-.live-group-min { display: inline-block; font-size: 11px; font-weight: 800; color: var(--text-2); background: rgba(var(--ink-rgb), 0.08); border-radius: var(--r-m); padding: 2px 7px; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.live-group-min { display: inline-block; font-size: var(--fs-xs); font-weight: 800; color: var(--text-2); background: rgba(var(--ink-rgb), 0.08); border-radius: var(--r-m); padding: 2px 7px; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
 .live-group.goal .live-group-min { color: var(--accent-ink); background: var(--accent); }
 .live-group-body { display: flex; flex-direction: column; gap: 3px; }
-.live-gline { font-size: 14px; line-height: 1.45; color: var(--text); }
+.live-gline { font-size: var(--fs-m); line-height: 1.45; color: var(--text); }
 .live-gline.chance { color: var(--yellow); }
 .live-gline.goal { font-weight: 800; color: var(--text-hi); }
 
@@ -271,14 +271,14 @@
 }
 .live-box { background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-l); padding: 12px 14px; }
 .live-box-head {
-  display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800;
+  display: flex; align-items: center; gap: 7px; font-size: var(--fs-s); font-weight: 800;
   text-transform: uppercase; letter-spacing: .6px; color: var(--accent); margin-bottom: 9px;
 }
 .live-box-head .game-icon { color: var(--accent); }
-.live-info-row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 3px 0; }
+.live-info-row { display: flex; justify-content: space-between; gap: 10px; font-size: var(--fs-s); padding: 3px 0; }
 .live-info-row .dim { color: var(--text-3); }
 
-.live-squad { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.live-squad { width: 100%; border-collapse: collapse; font-size: var(--fs-s); }
 .live-squad td { padding: 3px 4px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .live-squad tr:last-child td { border-bottom: none; }
 .ls-num { color: var(--text-3); font-variant-numeric: tabular-nums; width: 22px; text-align: right; }
@@ -309,18 +309,18 @@
 .lu-saved-head h2 { margin: 0; font-size: 24px; }
 .lu-saved-new { display: flex; gap: 10px; margin-top: 14px; }
 .lu-saved-in { flex: 1; height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r-m); background: var(--panel-2); color: var(--text); font: inherit; font-size: 15px; }
-.lu-saved-msg { min-height: 22px; margin: 8px 0 4px; font-size: 13px; color: var(--text-2); }
+.lu-saved-msg { min-height: 22px; margin: 8px 0 4px; font-size: var(--fs-s); color: var(--text-2); }
 .lu-saved-list { flex: 1; min-height: 0; overflow-y: auto; border-top: 1px solid var(--border-soft); }
 .lu-saved-row { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--border-soft); }
 .lu-saved-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.lu-saved-main b { font-size: 16px; }
-.lu-saved-sub { font-size: 13px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lu-saved-main b { font-size: var(--fs-l); }
+.lu-saved-sub { font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lu-saved-acts { display: flex; gap: 6px; flex: none; }
-.lu-saved-foot { padding-top: 10px; font-size: 13px; color: var(--text-3); }
+.lu-saved-foot { padding-top: 10px; font-size: var(--fs-s); color: var(--text-3); }
 
 /* --- Kaderliste im Stil der Spielertabellen (Transfermarkt/Spielerpool, Wunsch Pascal):
    Positions-Etikett wie dort, Spaltenköpfe, Namen und Zahlen in derselben Schrift und Stärke --- */
-.lu-table { font-size: 16px; }
+.lu-table { font-size: var(--fs-l); }
 .lu-table thead th { font: 700 12.5px var(--font-ui); letter-spacing: .5px; }
 .lu-table .lu-name { font-weight: 600; color: var(--text); }
 .lu-table .lu-strong { font-weight: 700; }
@@ -332,18 +332,18 @@
 
 /* Kapitän & Standards: Reihenfolgen (lineup/TakerOrders.tsx) */
 .lu-takers { grid-template-columns: 1fr 1fr; gap: 6px 12px; }
-.lu-taker { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--text-3); }
+.lu-taker { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 3px; font-size: var(--fs-s); color: var(--text-3); }
 .lu-taker-box { display: flex; align-items: center; gap: 4px 10px; flex-wrap: nowrap; overflow: hidden; height: 38px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r-m); background: var(--panel-2); }
 .lu-taker:hover .lu-taker-box, .lu-taker:focus-visible .lu-taker-box { border-color: var(--border-strong); }
-.lu-taker-n { white-space: nowrap; font-size: 14px; color: var(--text-2); }
+.lu-taker-n { white-space: nowrap; font-size: var(--fs-m); color: var(--text-2); }
 .lu-taker-n.on { color: var(--text); font-weight: 700; }
 .lu-taker-n.out { color: var(--text-3); text-decoration: line-through; }
 .lu-taker-n.auto, .lu-taker-n.more { color: var(--text-3); }
 .lu-takpop { width: 520px; height: 520px; display: flex; flex-direction: column; padding: 20px 22px; }
-.lu-takpop-note { margin: 10px 0 12px; font-size: 14px; color: var(--text-2); line-height: 1.45; }
+.lu-takpop-note { margin: 10px 0 12px; font-size: var(--fs-m); color: var(--text-2); line-height: 1.45; }
 .lu-takpop-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 .lu-takpop-row { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px; }
-.lu-takpop-i { font-size: 16px; color: var(--text-2); }
+.lu-takpop-i { font-size: var(--fs-l); color: var(--text-2); }
 .lu-takpop-mv { display: flex; gap: 4px; }
 .lu-takpop-foot { display: flex; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
 .lu-takpop-sp { flex: 1; }

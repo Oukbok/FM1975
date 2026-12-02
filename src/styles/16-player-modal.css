@@ -23,11 +23,11 @@
   border: 1px solid var(--border-soft);
 }
 .pm-head-id { min-width: 0; }
-.pm-head-club { font-size: 12px; color: var(--text-3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.pm-head-club { font-size: var(--fs-s); color: var(--text-3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
 .pm-head-name-row { display: flex; align-items: baseline; gap: 10px; margin: 2px 0; }
 .pm-head-no { font-size: 19px; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
 .pm-head-name { font-size: 24px; font-weight: 900; letter-spacing: -0.5px; margin: 0; }
-.pm-head-sub { font-size: 13px; color: var(--text-2); }
+.pm-head-sub { font-size: var(--fs-s); color: var(--text-2); }
 .pm-head-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 
 .pm-head-postable {
@@ -40,7 +40,7 @@
 }
 .pm-pt-row {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  font-size: 12px; padding: 3px 0; color: var(--text-2);
+  font-size: var(--fs-s); padding: 3px 0; color: var(--text-2);
 }
 .pm-pt-row em { color: var(--text-3); font-style: normal; }
 .pm-pt-head { color: var(--text-3); font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: 0.8px; border-bottom: 1px solid var(--border-soft); padding-bottom: 4px; margin-bottom: 2px; }
@@ -56,7 +56,7 @@
 .pm-col { min-width: 0; }
 .pm-col-title {
   display: flex; align-items: center; gap: 7px;
-  font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px;
+  font-size: var(--fs-s); font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px;
   color: var(--accent); margin-bottom: 8px;
 }
 .pm-col-title .game-icon { color: var(--accent); }
@@ -69,8 +69,8 @@
   display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px;
 }
 .pm-skill-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; }
-.pm-skill-lbl { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pm-skill-val { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+.pm-skill-lbl { font-size: var(--fs-s); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-skill-val { font-size: var(--fs-s); font-weight: 800; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
 
 /* Positions-Feld (Mitte) */
 .pm-pitch {
@@ -96,9 +96,9 @@
 }
 .pm-pitch-badge.natural { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 2px 8px rgba(var(--accent-rgb), 0.3); }
 .pm-pitch-pos { font-size: 10px; font-weight: 800; color: var(--text-2); letter-spacing: 0.4px; }
-.pm-pitch-val { font-size: 13px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.pm-pitch-val { font-size: var(--fs-s); font-weight: 900; font-variant-numeric: tabular-nums; }
 .pm-pitch-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; }
-.pm-pitch-leg { font-size: 11px; color: var(--text-3); }
+.pm-pitch-leg { font-size: var(--fs-xs); color: var(--text-3); }
 .pm-pitch-leg b { color: var(--text-2); }
 
 /* Ligabilanz / Vertrag (rechts) */
@@ -120,7 +120,7 @@
 
 .pm-general { display: flex; flex-direction: column; gap: 16px; }
 .pm-gen-block {}
-.pm-gen-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--accent); margin-bottom: 8px; }
+.pm-gen-title { font-size: var(--fs-s); font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--accent); margin-bottom: 8px; }
 .pm-tiles { display: flex; flex-wrap: wrap; gap: 10px; }
 .pm-tile {
   flex: 1 1 120px;
@@ -132,7 +132,7 @@
   text-align: center;
 }
 .pm-tile-num { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
-.pm-tile-lbl { font-size: 11px; color: var(--text-2); font-weight: 700; margin-top: 5px; }
+.pm-tile-lbl { font-size: var(--fs-xs); color: var(--text-2); font-weight: 700; margin-top: 5px; }
 .pm-tile-sub { font-size: 10px; color: var(--text-3); margin-top: 2px; }
 
 .pm-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }

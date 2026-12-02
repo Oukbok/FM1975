@@ -3,7 +3,7 @@
    ============================================================================= */
 .dashx-foot-link {
   all: unset; cursor: pointer;
-  font-family: var(--font-display); font-size: 12px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase;
+  font-family: var(--font-display); font-size: var(--fs-s); font-weight: 500; letter-spacing: 1px; text-transform: uppercase;
   color: var(--text-3); transition: color 0.15s;
 }
 .dashx-foot-link:hover, .dashx-foot-link:focus-visible { color: var(--text); background: none; border: 0; }
@@ -18,16 +18,16 @@
 
 /* Links: Suche, Sprung, Jahrzehnte, Bereiche */
 .chm-nav { display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: auto; }
-.chm-search { width: 100%; box-sizing: border-box; border-radius: var(--r-m); font-size: 13px; }
-.chm-nowbtn { margin-top: 6px; border-radius: var(--r-m); font-family: var(--font-display); font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; font-size: 12px; }
+.chm-search { width: 100%; box-sizing: border-box; border-radius: var(--r-m); font-size: var(--fs-s); }
+.chm-nowbtn { margin-top: 6px; border-radius: var(--r-m); font-family: var(--font-display); font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; font-size: var(--fs-s); }
 .chm-dec {
   display: flex; justify-content: space-between; align-items: center;
   background: transparent; border: 0; border-left: 2px solid transparent; border-radius: 0;
-  padding: 5px 8px; color: var(--text-2); font-family: var(--font-display); font-weight: 500; font-size: 14px; letter-spacing: 0.5px;
+  padding: 5px 8px; color: var(--text-2); font-family: var(--font-display); font-weight: 500; font-size: var(--fs-m); letter-spacing: 0.5px;
 }
 .chm-dec:hover:not(:disabled) { background: var(--panel-2); color: var(--text); border-color: var(--border); }
 .chm-dec.now { border-left-color: var(--accent); color: var(--text); }
-.chm-n { color: var(--text-4); font-family: var(--font-ui); font-size: 12px; }
+.chm-n { color: var(--text-4); font-family: var(--font-ui); font-size: var(--fs-s); }
 .chm-types { display: flex; flex-wrap: wrap; gap: 5px; }
 
 /* Mitte: Zeitleiste */
@@ -35,7 +35,7 @@
 .chm-sec { margin-bottom: 8px; }
 .chm-dechead {
   position: sticky; top: 0; z-index: 1; background: var(--panel);
-  font-family: var(--font-display); font-weight: 500; font-size: 18px; letter-spacing: 1px; color: var(--text-2);
+  font-family: var(--font-display); font-weight: 500; font-size: var(--fs-xl); letter-spacing: 1px; color: var(--text-2);
   padding: 4px 0 6px; border-bottom: 1px solid var(--border); margin-bottom: 2px;
 }
 .chm-row {
@@ -45,16 +45,16 @@
 .chm-row.future { opacity: 0.6; }
 .chm-row.current { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); padding-left: 10px; }
 .chm-when { display: flex; flex-direction: column; }
-.chm-year { font-family: var(--font-display); font-weight: 500; font-size: 18px; color: var(--text); line-height: 1.1; }
-.chm-season { font-size: 12px; color: var(--text-3); }
-.chm-title { font-weight: 700; font-size: 14.5px; color: var(--text); margin-bottom: 3px; }
-.chm-fict { margin-left: 8px; font-weight: 500; font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.4px; }
-.chm-desc { font-size: 13px; color: var(--text-2); line-height: 1.5; }
+.chm-year { font-family: var(--font-display); font-weight: 500; font-size: var(--fs-xl); color: var(--text); line-height: 1.1; }
+.chm-season { font-size: var(--fs-s); color: var(--text-3); }
+.chm-title { font-weight: 700; font-size: var(--fs-m); color: var(--text); margin-bottom: 3px; }
+.chm-fict { margin-left: 8px; font-weight: 500; font-size: var(--fs-xs); color: var(--text-3); text-transform: uppercase; letter-spacing: 0.4px; }
+.chm-desc { font-size: var(--fs-s); color: var(--text-2); line-height: 1.5; }
 .chm-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.chm-type { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-3); }
+.chm-type { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-s); color: var(--text-3); }
 .chm-type svg { opacity: 0.7; filter: grayscale(1); }
 .chm-state {
-  font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
   border: 1px solid var(--border); border-radius: var(--r-m); padding: 1px 6px; color: var(--text-3);
 }
 .chm-state.current { border-color: var(--accent); color: var(--accent); }
@@ -62,15 +62,15 @@
 .chm-now { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; }
 .chm-now::before, .chm-now::after { content: ""; flex: 1; height: 1px; background: var(--accent); opacity: 0.6; }
 .chm-now::before { flex: 0 0 18px; }
-.chm-now-lbl { font-family: var(--font-display); font-weight: 500; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); }
+.chm-now-lbl { font-family: var(--font-display); font-weight: 500; font-size: var(--fs-s); letter-spacing: 1px; text-transform: uppercase; color: var(--accent); }
 .chm-empty { padding: 20px 4px; }
 
 /* Rechts: Saison, Ausblick, Bereiche, Meister */
 .chm-side { min-height: 0; overflow: auto; padding-left: 18px; border-left: 1px solid var(--border-soft); }
-.chm-cur { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; font-size: 13px; }
+.chm-cur { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; font-size: var(--fs-s); }
 .chm-champs .dkv { padding: 3px 0; }
-.chm-side .dmeter { grid-template-columns: 110px 1fr 44px; font-size: 13px; padding: 4px 0; gap: 10px; }
-.chm-side .dkv { font-size: 13px; }
+.chm-side .dmeter { grid-template-columns: 110px 1fr 44px; font-size: var(--fs-s); padding: 4px 0; gap: 10px; }
+.chm-side .dkv { font-size: var(--fs-s); }
 
 /* Spielerprofil eines Jugendspielers: erster Reiter „Akademie“/„Scouting“ (views/squad/YouthModal.tsx). */
 .pp-extra { height: 100%; }
@@ -85,10 +85,10 @@
 }
 .pcm-head { display: flex; align-items: center; gap: 8px; padding: 6px 12px 8px; border-bottom: 1px solid var(--border-soft); margin-bottom: 4px; }
 .pcm-name { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-.pcm-sub { color: var(--text-3); font-size: 13px; white-space: nowrap; }
+.pcm-sub { color: var(--text-3); font-size: var(--fs-s); white-space: nowrap; }
 .pcm-item {
   display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 14px; border: none; background: transparent;
-  color: var(--text); font: inherit; font-size: 14.5px; text-align: left; cursor: pointer;
+  color: var(--text); font: inherit; font-size: var(--fs-m); text-align: left; cursor: pointer;
 }
 .pcm-item svg { color: var(--text-3); }
 .pcm-item:hover, .pcm-item:focus-visible { background: var(--rl-me-bg, rgba(var(--ink-rgb), .05)); box-shadow: inset 3px 0 0 var(--accent); outline: none; }
@@ -99,17 +99,17 @@
 .pcm-item.has-sub.open .pcm-caret { transform: rotate(180deg); }
 .pcm-item.open { background: rgba(var(--ink-rgb), .04); }
 .pcm-subs { display: flex; flex-direction: column; padding: 2px 0 4px; background: rgba(var(--ink-rgb), .03); border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
-.pcm-subitem { padding: 7px 14px 7px 40px; font-size: 14px; }
+.pcm-subitem { padding: 7px 14px 7px 40px; font-size: var(--fs-m); }
 /* Jugendspieler bei den Profis (game/youthCall.ts): Marke in Kader/Aufstellung. */
-.ycall-tag { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 1px 6px; border-radius: var(--r-s); border: 1px solid var(--border); background: rgba(var(--ink-rgb), .05); color: var(--text-2); font-size: 12px; font-weight: 600; white-space: nowrap; vertical-align: middle; }
+.ycall-tag { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 1px 6px; border-radius: var(--r-s); border: 1px solid var(--border); background: rgba(var(--ink-rgb), .05); color: var(--text-2); font-size: var(--fs-s); font-weight: 600; white-space: nowrap; vertical-align: middle; }
 .ycall-tag svg { color: var(--accent); }
 .ycall-tag.short { padding: 1px 4px; }
-.pcm-note { padding: 8px 14px 4px; color: var(--neg); font-size: 13px; }
+.pcm-note { padding: 8px 14px 4px; color: var(--neg); font-size: var(--fs-s); }
 
 /* Wiki-Kapitel „Chronik der Epochen“ (views/stats/ChronicleView.tsx, gleiche Zeilen wie das Fenster). */
 .chw-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .chw .chm-sec { margin-bottom: 10px; }
-.chw-rel { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 6px; font-size: 13px; }
+.chw-rel { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 6px; font-size: var(--fs-s); }
 .chw-rel-lbl { color: var(--text-3); }
 .chw-link { background: none; border: none; padding: 0; color: var(--text-2); font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
 .chw-link:hover { color: var(--text); text-decoration-color: var(--accent); }

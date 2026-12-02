@@ -13,11 +13,11 @@
 .bud-left .bud-adv-who { align-self: start; }
 .bud-left .bud-adv-text { max-height: none; height: 100%; min-height: 0; overflow-y: auto; }
 .bud-sec {
-  margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.6px;
+  margin: 4px 0 0; font-size: var(--fs-s); font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.6px;
   display: flex; align-items: center; gap: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--border-soft);
 }
 .bud-foot { align-items: center; }
-.bud-foot-note { flex: 1 1 auto; color: var(--text-3); font-size: 14px; }
+.bud-foot-note { flex: 1 1 auto; color: var(--text-3); font-size: var(--fs-m); }
 
 /* Saisonziele */
 .bud-goals { display: flex; flex-direction: column; gap: 6px; }
@@ -30,8 +30,8 @@
 .bud-adv { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; }
 .bud-adv-who { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 104px; text-align: center; }
 .bud-adv-face svg { border: 1px solid var(--border); }
-.bud-adv-id { display: flex; flex-direction: column; font-size: 13px; line-height: 1.25; }
-.bud-adv-id b { color: var(--text); font-size: 14px; }
+.bud-adv-id { display: flex; flex-direction: column; font-size: var(--fs-s); line-height: 1.25; }
+.bud-adv-id b { color: var(--text); font-size: var(--fs-m); }
 .bud-adv-id span { color: var(--text-3); }
 .bud-adv-text { font-size: 15px; line-height: 1.5; color: var(--text-2); max-height: 380px; overflow: auto; padding-right: 4px; }
 .bud-adv-text p { margin: 0 0 7px; }
@@ -48,12 +48,12 @@
 .bud-react-track { height: 8px; border-radius: var(--r-m); background: var(--bar-track); overflow: hidden; }
 .bud-react-track > span { display: block; height: 100%; border-radius: var(--r-m); transition: width 0.25s ease, background 0.25s ease; }
 .bud-react-v { color: var(--text); text-align: right; }
-.bud-board { display: flex; justify-content: space-between; color: var(--text-3); font-size: 14px; margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--border-soft); }
+.bud-board { display: flex; justify-content: space-between; color: var(--text-3); font-size: var(--fs-m); margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--border-soft); }
 .bud-board b { color: var(--text-2); font-weight: 600; }
 
 /* Einnahmen-Tabelle */
 .bud-inc, .bud-soll { width: 100%; border-collapse: collapse; font-size: 15px; }
-.bud-inc th, .bud-soll th { text-align: left; color: var(--text-3); font-weight: 600; font-size: 13px; padding: 3px 6px; border-bottom: 1px solid var(--border); }
+.bud-inc th, .bud-soll th { text-align: left; color: var(--text-3); font-weight: 600; font-size: var(--fs-s); padding: 3px 6px; border-bottom: 1px solid var(--border); }
 .bud-inc td, .bud-soll td { padding: 3px 6px; border-bottom: 1px solid var(--border-soft); color: var(--text); }
 .bud-inc .num, .bud-soll .num { text-align: right; white-space: nowrap; }
 .bud-inc .dim, .bud-soll .dim { color: var(--text-3); }
@@ -75,7 +75,7 @@
 .bud-stack { display: flex; flex-direction: column; gap: 4px; }
 .bud-stack-bar { display: flex; height: 14px; border-radius: var(--r-m); overflow: hidden; background: var(--bar-track); gap: 1px; }
 .bud-stack-bar > span { display: block; height: 100%; transition: width 0.25s ease; }
-.bud-stack-lbl { font-size: 14px; color: var(--text-2); }
+.bud-stack-lbl { font-size: var(--fs-m); color: var(--text-2); }
 .bud-stack-lbl .dim { color: var(--text-4); }
 
 /* Säulen */
@@ -85,7 +85,7 @@
   padding: 0 4px 0 78px; border-bottom: 1px solid var(--border);
 }
 .bud-grid { position: absolute; left: 78px; right: 0; border-top: 1px dashed var(--border-soft); pointer-events: none; }
-.bud-grid i { position: absolute; left: -78px; top: -8px; width: 72px; white-space: nowrap; text-align: right; font-style: normal; font-size: 11px; color: var(--text-4); }
+.bud-grid i { position: absolute; left: -78px; top: -8px; width: 72px; white-space: nowrap; text-align: right; font-style: normal; font-size: var(--fs-xs); color: var(--text-4); }
 .bud-col { position: relative; height: 100%; background: none; border: none; padding: 0; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; }
 .bud-col-bar { width: 72%; border-radius: var(--r-s) var(--r-s) 0 0; transition: height 0.25s ease; min-height: 2px; }
 .bud-col-bound {
@@ -98,27 +98,27 @@
 .bud-colf { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
 .bud-colf-name {
   background: none; border: none; cursor: pointer; padding: 1px 2px; font-family: var(--font-display); text-transform: uppercase;
-  letter-spacing: 0.4px; font-size: 13px; color: var(--text-3); border-bottom: 2px solid transparent;
+  letter-spacing: 0.4px; font-size: var(--fs-s); color: var(--text-3); border-bottom: 2px solid transparent;
 }
 .bud-colf.sel .bud-colf-name { color: var(--text); border-bottom-color: var(--accent); }
-.bud-colf-val { font-size: 14px; color: var(--text); white-space: nowrap; }
+.bud-colf-val { font-size: var(--fs-m); color: var(--text); white-space: nowrap; }
 .bud-colf-val.neg { color: var(--neg); }
 .bud-colf-steps { display: flex; gap: 6px; min-height: 22px; align-items: center; }
-.bud-colf-fixed { font-size: 12px; color: var(--text-4); }
+.bud-colf-fixed { font-size: var(--fs-s); color: var(--text-4); }
 .bud-reset { white-space: nowrap; }
 .bud-step {
   width: 20px; height: 20px; padding: 0; line-height: 18px; border-radius: var(--r-m); cursor: pointer;
-  border: 1px solid var(--border); background: var(--panel-2); color: var(--text-2); font-size: 14px;
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--text-2); font-size: var(--fs-m);
 }
 .bud-step:hover { border-color: var(--accent); color: var(--text); }
 
 /* Bearbeiten des gewählten Postens */
 .bud-edit { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: var(--r-m); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
 .bud-edit-head { display: flex; justify-content: space-between; align-items: baseline; }
-.bud-edit-head b { font-family: var(--font-display); font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; font-size: 16px; }
+.bud-edit-head b { font-family: var(--font-display); font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; font-size: var(--fs-l); }
 .bud-edit-head span { font-family: var(--font-display); font-size: 20px; font-weight: 500; }
 .bud-range { width: 100%; accent-color: var(--accent); }
-.bud-tip { margin: 0; color: var(--text-2); font-size: 14.5px; line-height: 1.45; }
+.bud-tip { margin: 0; color: var(--text-2); font-size: var(--fs-m); line-height: 1.45; }
 
 /* Seite Finanzen › Budget */
 .bud-page-top { display: flex; flex-direction: column; gap: 10px; }
@@ -133,21 +133,21 @@
 .bsr-row, .bsr-axis { display: grid; grid-template-columns: 104px minmax(0, 1fr) 124px; gap: 12px; align-items: center; }
 .bsr-row { flex: 1 1 0; min-height: 30px; border-bottom: 1px solid var(--border-soft); }
 .bsr-row:last-child { border-bottom: none; }
-.bsr-name { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.4px; font-size: 14px; color: var(--text-2); white-space: nowrap; overflow: hidden; }
+.bsr-name { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.4px; font-size: var(--fs-m); color: var(--text-2); white-space: nowrap; overflow: hidden; }
 .bsr-track { position: relative; height: 18px; background: var(--bar-track); border-radius: var(--r-s); }
 .bsr-grid { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 1px dashed var(--border-soft); }
 .bsr-bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--r-s); min-width: 2px; transition: width 0.25s ease; }
 .bsr-bound { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--r-s); pointer-events: none; background: repeating-linear-gradient(135deg, rgba(var(--bg-rgb), 0.42) 0 3px, transparent 3px 7px); }
 .bsr-min { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--text-2); }
 .bsr-val { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; white-space: nowrap; min-width: 0; }
-.bsr-val b { font-size: 14.5px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.bsr-val b { font-size: var(--fs-m); font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
 .bsr-val b.neg { color: var(--neg); }
-.bsr-val small { font-size: 12px; color: var(--text-3); }
+.bsr-val small { font-size: var(--fs-s); color: var(--text-3); }
 .bsr-ticks { position: relative; height: 16px; }
-.bsr-ticks i { position: absolute; top: 0; transform: translateX(-50%); font-style: normal; font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
+.bsr-ticks i { position: absolute; top: 0; transform: translateX(-50%); font-style: normal; font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; }
 .bsr-ticks i.first { transform: none; }
 .bsr-ticks i.last { transform: translateX(-100%); }
-.bsr-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; padding-top: 6px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-3); white-space: nowrap; }
+.bsr-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; padding-top: 6px; border-top: 1px solid var(--border); font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; }
 .bsr-key { display: inline-flex; align-items: center; gap: 6px; }
 .bsr-key i { display: inline-block; width: 14px; height: 10px; border-radius: var(--r-s); margin-left: 8px; }
 .bsr-key i:first-child { margin-left: 0; }
@@ -155,7 +155,7 @@
 .bsr-key-min { width: 0 !important; height: 12px !important; border-left: 2px dashed var(--text-2); border-radius: 0 !important; }
 .bsr-avail b { color: var(--text); }
 [data-ui] .bsr-row, [data-ui] .bsr-axis { grid-template-columns: 84px minmax(0, 1fr) 112px; gap: 8px; }
-[data-ui] .bsr-name { font-size: 13px; }
-[data-ui] .bsr-val b { font-size: 13.5px; }
-[data-ui] .bsr-val small { font-size: 11px; }
-[data-ui] .bsr-foot { font-size: 12px; }
+[data-ui] .bsr-name { font-size: var(--fs-s); }
+[data-ui] .bsr-val b { font-size: var(--fs-m); }
+[data-ui] .bsr-val small { font-size: var(--fs-xs); }
+[data-ui] .bsr-foot { font-size: var(--fs-s); }

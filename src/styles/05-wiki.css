@@ -13,12 +13,12 @@
 .wk-cat-head {
   display: flex; align-items: center; gap: 10px; width: 100%;
   padding: 10px 6px; background: none; border: 0; cursor: pointer;
-  font: inherit; font-size: 16px; font-weight: 700; color: var(--text-2); text-align: left;
+  font: inherit; font-size: var(--fs-l); font-weight: 700; color: var(--text-2); text-align: left;
 }
 .wk-cat-head:hover { color: var(--text); background: rgba(var(--accent-rgb), 0.05); }
 .wk-cat.cur > .wk-cat-head { color: var(--text); }
 .wk-cat-title { flex: 1 1 auto; min-width: 0; }
-.wk-cat-n { flex: 0 0 auto; font-size: 14px; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.wk-cat-n { flex: 0 0 auto; font-size: var(--fs-m); font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .wk-chev {
   flex: 0 0 auto; width: 7px; height: 7px; margin: 0 3px 0 1px;
   border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
@@ -29,7 +29,7 @@
 .wk-art {
   display: block; width: 100%; padding: 7px 8px 7px 26px;
   background: none; border: 0; border-left: 3px solid transparent; cursor: pointer;
-  font: inherit; font-size: 15.5px; line-height: 1.35; color: var(--text-2); text-align: left;
+  font: inherit; font-size: var(--fs-l); line-height: 1.35; color: var(--text-2); text-align: left;
 }
 .wk-art:hover { color: var(--text); background: rgba(var(--accent-rgb), 0.05); }
 .wk-art.sel { color: var(--text); font-weight: 700; background: rgba(var(--accent-rgb), 0.09); border-left-color: var(--accent); }
