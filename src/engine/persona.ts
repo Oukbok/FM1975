@@ -117,17 +117,28 @@ const ARCHETYPE: Record<PersonaTrait, string> = {
   abenteuer: 'Weltenbummler', rampenlicht: 'Rampensau', familie: 'Familienmensch',
 };
 
-/** Kurzbeschreibung aus den beiden stärksten Zügen, z. B. „Ehrgeiziger Karrierist“. */
-export function personaTitle(pe: PlayerPersona): string {
+/** Die prägenden Züge (0–2, stärkster zuerst): ab 58 zählt ein Zug; zwei widersprüchliche
+ *  (Abenteuer + Heimat/Familie) werden nicht zusammen genannt. Leer = ausgeglichener Typ. */
+export function personaTopTraits(pe: PlayerPersona): PersonaTrait[] {
   const ranked = TRAITS.map((t) => [t, pe[t]] as [PersonaTrait, number]).sort((a, b) => b[1] - a[1]);
   const [first, second] = ranked;
-  if (first[1] < 58) return 'Ausgeglichener Typ';
+  if (first[1] < 58) return [];
+  const clash = (a: PersonaTrait, b: PersonaTrait) => [a, b].includes('abenteuer') && ([a, b].includes('heimat') || [a, b].includes('familie'));
+  return second[1] >= 58 && !clash(first[0], second[0]) ? [first[0], second[0]] : [first[0]];
+}
+
+/** Kurzbeschreibung aus den beiden stärksten Zügen, z. B. „Ehrgeiziger Karrierist“ (Fließtext; im Profilkopf
+ *  stehen stattdessen Marken, personaTopTraits). „die Rampensau“ ist weiblich → „Geschäftstüchtige Rampensau“. */
+export function personaTitle(pe: PlayerPersona): string {
+  const top = personaTopTraits(pe);
+  if (!top.length) return 'Ausgeglichener Typ';
   const adj: Record<PersonaTrait, string> = {
     ehrgeiz: 'Ehrgeiziger', loyalitaet: 'Treuer', geld: 'Geschäftstüchtiger', heimat: 'Bodenständiger',
     abenteuer: 'Neugieriger', rampenlicht: 'Extrovertierter', familie: 'Häuslicher',
   };
-  const clash = (a: PersonaTrait, b: PersonaTrait) => [a, b].includes('abenteuer') && ([a, b].includes('heimat') || [a, b].includes('familie'));
-  return second[1] >= 58 && !clash(first[0], second[0]) ? `${adj[second[0]]} ${ARCHETYPE[first[0]]}` : ARCHETYPE[first[0]];
+  if (top.length < 2) return ARCHETYPE[top[0]];
+  const a = adj[top[1]];
+  return `${top[0] === 'rampenlicht' ? a.slice(0, -1) : a} ${ARCHETYPE[top[0]]}`;
 }
 
 /** Grobe Einstufung für die Anzeige, abhängig vom Wissen (0..1). */

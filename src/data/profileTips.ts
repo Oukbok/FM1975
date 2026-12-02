@@ -75,7 +75,7 @@ export const PERSONALITY_TIP = {
 export const PROFILE_TIP = {
   staerke: { title: 'Stärke', text: 'Gesamtwert auf seiner Stammposition aus den dafür wichtigen Fähigkeiten. Auf fremden Positionen ist er schwächer. Bei fremden Spielern schätzt dein Stab eine Spanne.' },
   potenzial: { title: 'Potenzial', text: 'Wie gut er einmal werden kann, als Sterne. Deine Scouts schätzen es; je besser sie ihn kennen, desto enger die Spanne.' },
-  charakter: { title: 'Charakter', text: 'Sein Typ aus der verdeckten Persönlichkeit. Bestimmt, was er sich wünscht und wohin er wechseln möchte.' },
+  charakter: { title: 'Charakter', text: 'Seine prägenden Antriebe aus der verdeckten Persönlichkeit, der stärkste zuerst. Bestimmen, was er sich wünscht und wohin er wechseln möchte. Ausgeglichen heißt: kein Antrieb sticht heraus.' },
   teambonus: { title: 'Teambonus', text: 'Ein seltener Führungsspieler reißt seinen Mannschaftsteil mit, solange er auf dem Platz steht.' },
   marktwert: { title: 'Marktwert', text: 'Was der Spieler auf dem Transfermarkt etwa wert ist. Richtet sich nach Stärke, Alter, Potenzial und Vertrag.' },
   erfahrung: { title: 'Erfahrung', text: 'Wächst mit jedem Pflichtspiel, wichtige Wettbewerbe zählen mehr. Macht ihn beständiger und hilft in großen Spielen.' },

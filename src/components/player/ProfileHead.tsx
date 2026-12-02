@@ -10,7 +10,7 @@ import PlayerAvatar from '../PlayerAvatar';
 import ClubCrest from '../ClubCrest';
 import { ClubLink, useClubProfile } from '../club/ClubLink';
 import { ScoutStarBar } from '../../views/shared';
-import { personaOf, personaTitle } from '../../engine/persona';
+import { personaOf, personaTopTraits, TRAIT_LABEL } from '../../engine/persona';
 import { ovSpan, personaKnown, suitSpan } from '../../game/knowledge';
 import { EstValue } from '../EstValue';
 import { POSITION_NAMES_DE } from '../../engine/positions';
@@ -42,7 +42,13 @@ export default function ProfileHead({ p, club, tag, best, sel, onSelect }: {
   const mine = !!g && p.clubId === g.managedClubId;
   // Wie der Reiter „Charakter“: ist der Spieler dort mindestens grob bekannt, kennt man auch seinen Typ.
   const known = mine || personaKnown(g, p);
-  const character = g ? (known ? personaTitle(personaOf(p)) : 'noch unbekannt') : '—';
+  // Charakter als Marken (Wunsch Pascal 12/2026, orange): die prägenden Antriebe, stärkster zuerst.
+  const charTraits = g && known ? personaTopTraits(personaOf(p)) : null;
+  const character = charTraits
+    ? <span className="char-chips">{charTraits.length
+      ? charTraits.map((t) => <span key={t} className="char-chip">{TRAIT_LABEL[t]}</span>)
+      : <span className="char-chip neutral">Ausgeglichen</span>}</span>
+    : g ? 'noch unbekannt' : '—';
   const foot = footText(p);
   // Vier beste Positionen, fünfter Platz = gewählte Position, falls sie nicht darunter ist.
   const top = best.slice(0, HEAD_TOP);
@@ -69,21 +75,31 @@ export default function ProfileHead({ p, club, tag, best, sel, onSelect }: {
             <div className="pp2-kv"><span>Alter</span><b>{p.age} Jahre</b></div>
             <div className="pp2-kv"><span>Nation</span><b><NatLink nat={p.nationality} name={nationName(p.nationality)} /></b></div>
           </div>
-          {/* Position und Stärke im Hintergrund der Vertrautheitsstufe (Wunsch Pascal: natürlich = dunkelgrün), kein Hover-Wechsel.
-              Fünf gleich breite Plätze, links beginnend: die vier besten Positionen, der fünfte bleibt frei für die
-              gewählte Position, wenn sie nicht dazugehört (Stärke + Eignung als Farbe, Wunsch Pascal 12/2026). */}
+          {/* Positionen mit Eignungsbalken (Wunsch Pascal 12/2026): Kürzel und Stärke nebeneinander, darunter ein Balken
+              in der Farbe der Vertrautheit (natürlich = dunkelgrün), Länge = Stärke auf der Position. Fünf Plätze, links
+              beginnend: die vier besten Positionen, der fünfte bleibt frei für die gewählte Position, wenn sie nicht dazugehört.
+              Gewählte Position dunkelblau. Bei fremden Spielern Spanne (heller Teil des Balkens = Unsicherheit). */}
           <div className="pp2-postable">
             <span className="pp2-posth">Position</span>
-            {slots.map((b, i) => (
-              <button key={b.pos} type="button" style={{ gridColumn: i + 2 }} className={`pp2-poscell psk-${famView(famSpan(p, b.pos)).tier}${b.pos === sel ? ' on' : ''}${i === HEAD_TOP ? ' extra' : ''}`} onClick={() => onSelect(b.pos)}
-                aria-label={POSITION_NAMES_DE[b.pos]} title={POSITION_NAMES_DE[b.pos]}>{b.pos}</button>
-            ))}
-            <span className="pp2-posth" style={{ gridRow: 2 }}>Stärke</span>
-            {slots.map((b, i) => <span key={b.pos} style={{ gridRow: 2, gridColumn: i + 2 }} className={`pp2-posval psk-${famView(famSpan(p, b.pos)).tier}${b.pos === sel ? ' on' : ''}${i === HEAD_TOP ? ' extra' : ''}`} onClick={() => onSelect(b.pos)}><EstValue s={suitSpan(p, b.pos)} color={false} /></span>)}
+            {slots.map((b, i) => {
+              const s = suitSpan(p, b.pos);
+              return (
+                <button key={b.pos} type="button" style={{ gridColumn: i + 2 }}
+                  className={`pp2-poscell psk-${famView(famSpan(p, b.pos)).tier}${b.pos === sel ? ' on' : ''}${i === HEAD_TOP ? ' extra' : ''}`}
+                  onClick={() => onSelect(b.pos)} aria-label={POSITION_NAMES_DE[b.pos]} title={POSITION_NAMES_DE[b.pos]}>
+                  <span className="pp2-pos-code">{b.pos}</span>
+                  <b className="pp2-pos-val"><EstValue s={s} color={false} /></b>
+                  <i className="pp2-pos-bar">
+                    {!s.exact && <em className="pp2-pos-rng" style={{ width: `${Math.max(0, Math.min(100, s.hi))}%` }} />}
+                    <em className="pp2-pos-fill" style={{ width: `${Math.max(0, Math.min(100, s.exact ? s.mid : s.lo))}%` }} />
+                  </i>
+                </button>
+              );
+            })}
           </div>
           <div className="pp2-fl"><span>Fuß</span><b>{foot.strong}{foot.weak && <em> · {foot.weak}</em>}</b></div>
           <div className="pp2-fl"><span>Spielertyp</span><b>{playerTypeLabel(p, g ? Number(g.calendar.currentDate.slice(0, 4)) : undefined, known)}</b></div>
-          <RestTip className="pp2-fl" tip={PROFILE_TIP.charakter}><span>Charakter</span><b className={known ? '' : 'dim'}>{character}</b></RestTip>
+          <RestTip className="pp2-fl" tip={PROFILE_TIP.charakter}><span>Charakter</span><b className={charTraits ? 'pp2-fl-chips' : 'dim'}>{character}</b></RestTip>
           {p.teamBoost && (
             <RestTip className="pp2-fl" tip={PROFILE_TIP.teambonus}><span>Teambonus</span>
               <b><span className="tb-medal"><LeaderShield tier={p.teamBoost} /></span>Führungsspieler {BOOST_DE[p.teamBoost]} · +{String(BOOST_PCT[p.teamBoost] * 100).replace('.', ',')} %</b></RestTip>
