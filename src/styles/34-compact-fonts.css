@@ -67,8 +67,7 @@
 [data-fs] .st-logo .y { font-size: 132px; }
 [data-fs] .st-logo .n { font-size: 21px; }
 [data-fs] .st-logo .t { font-size: 19px; }
-[data-fs] .st-btn { font-size: 19px; }
-[data-fs] .st-btn .cnt { font-size: var(--fs-s); }
+[data-fs] .st-btn { font-size: 28px; }
 [data-fs] .st-version { font-size: var(--fs-s); }
 [data-fs] .st-note { font-size: var(--fs-s); }
 
