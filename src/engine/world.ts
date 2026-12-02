@@ -24,6 +24,8 @@ import { WorldSeasonRecord, WorldState, WORLD_DEEP_KEEP, WORLD_TABLES_KEEP } fro
 import { clamp, gauss, hash, poisson, rng } from './worldRandom';
 import { applySplits, countryLevel, ensureCountryPool, fillCountry, makeCountry, softClubStrength, targetStrength } from './worldCountries';
 import { euroParticipants, pushCoef, seasonEuroPoints } from './worldEuro';
+import { seedCoefficients } from './coefSeed';
+import { seasonCoefPoints } from './coefPoints';
 import { HOME_TITLE_KEY, recordEuroTitles } from './leagueRepTitles';
 import { noteDeepPlaces, notePlaces } from './worldPlaces';
 import { cupField, enforceWorldReserves } from './worldReserves';
@@ -65,6 +67,9 @@ export function initWorld(euroClubs: Record<string, EuroClub>, year = 1975, opts
   }
   // Start in einem späteren Jahr / mit Weltdaten / anderem Heimatland (engine/worldData.ts).
   if (opts?.overlay) opts.overlay(w, euroClubs, year, r);
+  // Ohne Overlay (Start 1975 in Deutschland, Vorschau): echte Fünfjahreswertung der Vorsaisons;
+  // mit Overlay setzt sie engine/worldData.ts vor der Wahl der Starter.
+  else seedCoefficients(w, year, 'Deutschland');
   return w;
 }
 
@@ -159,13 +164,15 @@ export function advanceWorldSeason(
   const rec: WorldSeasonRecord = { season, champions: {}, cupWinners: {} };
 
   // 1) Koeffizienten aus dem abgelaufenen Europapokal
+  // Punkte nach dem UEFA-Modell der Epoche (engine/coefPoints.ts); `pts` (alte Erfolgsformel) nur für die Vereinsgröße unten.
   const pts = seasonEuroPoints(cups);
+  const cpts = seasonCoefPoints(cups);
   const byCountry: Record<string, { p: number; n: number }> = {};
   const add = (country: string, id: string) => {
     const e = (byCountry[country] ??= { p: 0, n: 0 });
-    e.p += pts[id]; e.n++;
+    e.p += cpts[id]; e.n++;
   };
-  for (const id of Object.keys(pts)) {
+  for (const id of Object.keys(cpts)) {
     if (isGerman(id)) add(HOME_KEY, id);
     else if (euroClubs[id]) add(euroClubs[id].country, id);
   }

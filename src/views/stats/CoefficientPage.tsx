@@ -20,7 +20,7 @@ import type { Game } from '../../game/state';
 import { DashBox, DashPage, Empty } from '../../ui/DashPage';
 
 /** Punkte mit zwei Nachkommastellen („12,50“); null → „–“. */
-const f2 = (v: number | null | undefined) => (v == null ? '–' : v.toFixed(2).replace('.', ','));
+const f3 = (v: number | null | undefined) => (v == null ? '–' : v.toFixed(3).replace('.', ','));
 const STATE_DE = { in: 'dabei', out: 'ausgeschieden', won: 'Sieger' } as const;
 type Sort = 'total' | 'live';
 
@@ -49,7 +49,7 @@ export function CoefficientPage({ g }: { g: Game }) {
     <span className="cfx-own">
       <CountryFlag country={own.key} height={14} />
       <b>{own.name}: {own.rank}.</b>
-      <span>{f2(own.total)} Punkte · Startplätze {b.next}: {comps.map((c) => own.slots[c.id]).join('/')}</span>
+      <span>{f3(own.total)} Punkte · Startplätze {b.next}: {comps.map((c) => own.slots[c.id]).join('/')}</span>
     </span>
   ) : undefined;
 
@@ -93,16 +93,16 @@ export function CoefficientPage({ g }: { g: Game }) {
                       <span className="cfx-club"><ClubLink id={c.id}>{c.name}</ClubLink></span>
                       <span className="cfx-dim">{c.comps.map((k) => comps.find((x) => x.id === k)?.short ?? compShort(k, seasonStartYear(breakdown.season))).join(' + ')}</span>
                       {breakdown.live && <span className={`cfx-st ${c.state ?? ''}`}>{c.state ? STATE_DE[c.state] : ''}</span>}
-                      <b className="cfx-n">{f2(c.pts)}</b>
+                      <b className="cfx-n">{f3(c.pts)}</b>
                     </div>
                   ))}
                 </div>
                 <div className="cfx-psum">
-                  <span>{f2(breakdown.sum)} Punkte ÷ {breakdown.clubs.length} Starter</span>
-                  <b>= {f2(breakdown.avg)}</b>
+                  <span>{f3(breakdown.sum)} Punkte ÷ {breakdown.clubs.length} Starter</span>
+                  <b>= {f3(breakdown.avg)}</b>
                 </div>
                 <div className="cfx-pnote">1 Punkt je Teilnahme, 2 je gewonnene Runde und für den Titel, in Gruppen 1 je Sieg und ½ je Remis.{breakdown.live ? ' Stand heute – die Saison läuft noch.' : ''}</div>
-              </> : <div className="cfx-pnote">Für diese Saison kennt das Spiel nur den Wert des Landes ({f2(openRow.seasons[open.col])}), keine Punkte je Verein.</div>}
+              </> : <div className="cfx-pnote">Für diese Saison kennt das Spiel nur den Wert des Landes ({f3(openRow.seasons[open.col])}), keine Punkte je Verein.</div>}
             </aside>
           )}
         </div>
@@ -133,12 +133,12 @@ function Row({ r, b, grid, comps, cells, open, onOpen }: {
         const on = open?.key === r.key && open.col === i;
         const cls = `cfx-n cfx-season ${i === b.live ? 'cfx-live' : ''} ${can ? 'can' : ''} ${on ? 'on' : ''}`;
         return can
-          ? <button key={i} type="button" className={cls} onClick={() => onOpen(i)} title={`Punkte je Verein ${b.seasons[i]}`}>{f2(v)}</button>
-          : <span key={i} className={cls}>{f2(v)}</span>;
+          ? <button key={i} type="button" className={cls} onClick={() => onOpen(i)} title={`Punkte je Verein ${b.seasons[i]}`}>{f3(v)}</button>
+          : <span key={i} className={cls}>{f3(v)}</span>;
       })}
-      <span className="cfx-n cfx-sum">{f2(r.total)}</span>
-      <span className="cfx-n cfx-dim">{f2(r.teamPts)}</span>
-      <span className="cfx-n cfx-dim">{r.gap == null ? '' : f2(r.gap)}</span>
+      <span className="cfx-n cfx-sum">{f3(r.total)}</span>
+      <span className="cfx-n cfx-dim">{f3(r.teamPts)}</span>
+      <span className="cfx-n cfx-dim">{r.gap == null ? '' : f3(r.gap)}</span>
       {comps.map((c) => <span key={c.id} className={`cfx-c cfx-slot ${r.slots[c.id] ? '' : 'none'} ${r.fixed ? 'fixed' : ''}`}
         title={r.fixed ? 'Steht fest (Platz nach der letzten abgeschlossenen Saison)' : 'Prognose nach heutigem Platz'}>{r.slots[c.id] || '–'}</span>)}
     </div>
@@ -158,7 +158,7 @@ function Legend({ b, comps }: { b: CoefBoard; comps: { id: CoefComp; name: strin
         <span className="cfx-keys">{comps.map((c) => <span key={c.id}><b>{c.short}</b> {c.name}</span>)}</span>
       </div>
       <div className="cfx-note">
-        Punkte je Saison = Durchschnitt aller Starter des Landes · Wertung = Summe der fünf Spalten, die laufende Saison zählt live mit ·
+        Punkte je Saison = Durchschnitt aller Starter des Landes (Sieg 2, Remis 1, Bonus für erreichte Runden) · Wertung = Summe der fünf Spalten, die laufende Saison zählt live mit ·
         Startplätze deines Landes stehen fest (Platz nach {b.lastDone}), die übrigen sind eine Prognose – beim Saisonwechsel wird neu gereiht ·
         einer der Plätze im Wettbewerb „{b.comps.find((c) => c.id === b.cupTo)?.name}“ geht an den Landespokalsieger
       </div>

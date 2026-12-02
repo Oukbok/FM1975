@@ -1,4 +1,4 @@
-// Länderprofil › Übersicht: Steckbrief · Ligaruf international · Weltrangliste |
+// Länderprofil › Übersicht: Steckbrief · Fünfjahreswertung (mit Ligaruf) · Weltrangliste |
 // Meister & Pokal · Beste Vereine · Beste Spieler
 import { useMemo } from 'react';
 import {
@@ -42,19 +42,19 @@ export default function OverviewTab({ g, c, pyramid, onGoto }: CountryTabProps) 
         <KV k="Ligen im Spiel" v={facts.ligen} />
       </DashBox>
 
-      {c.kind === 'continent' ? <CtCupBox g={g} c={c} pyramid={pyramid} /> : <DashBox title="Ligaruf international" info="ligaruf" right={rep?.rank ? `Rang ${rep.rank}` : undefined}>
+      {c.kind === 'continent' ? <CtCupBox g={g} c={c} pyramid={pyramid} /> : <DashBox title="Fünfjahreswertung" info="fuenfjahreswertung" right={rep?.rank ? `Rang ${rep.rank}` : undefined}>
         {rep ? <>
-          <Meter label={rep.live ? `Ligaruf (${rep.mode})` : 'Richtwert'} value={rep.rep} color={vColor(rep.rep)}
-            text={<>{rep.rep.toFixed(0)}{rep.delta != null && <small className={`cnx-delta ${Math.abs(rep.delta) < 0.5 ? '' : rep.delta > 0 ? 'up' : 'down'}`}> {sign(rep.delta)} zur Vorsaison</small>}</>} />
-          {rep.live && <KV k="Historisch um diese Zeit" v={rep.hist.toFixed(0)} />}
-          {!rep.live && <div className="dnote">{c.kind === 'home' ? 'Dein Heimatland wird nicht gesteuert – seine Stärke kommt aus den echten Kadern.' : c.kind === 'ddr' ? 'Die DDR läuft mit deinem Spielstand; ihr Ruf ist nur ein Richtwert.' : 'Dieser Spielstand stammt aus einer Version ohne Ligaruf – angezeigt wird der historische Richtwert.'}</div>}
-          <KV k="Fünfjahreswertung" info="fuenfjahreswertung" v={rep.rank ? `${rep.rank}. von ${rep.of}${rep.coef != null ? ` · ${fmtCoef(rep.coef)} Punkte` : ''}` : 'keine Daten'} strong />
-          {rep.rank != null && <div className="cnx-coef-seasons" title="Punkte der letzten fünf Saisons">
-            {rep.seasonLabels.map((l, i) => <span key={l}><small>{l.slice(2)}</small><b>{fmtCoef(rep.seasons[i] ?? null)}</b></span>)}
+          <KV k="Platz" v={rep.rank ? `${rep.rank}. von ${rep.of}${rep.coef != null ? ` · ${fmtCoef(rep.coef)} Punkte` : ''}` : 'keine Daten'} strong />
+          {rep.rank != null && <div className="cnx-coef-seasons" title="Punkte der letzten fünf Saisons, die laufende live">
+            {rep.seasonLabels.map((l, i) => <span key={l}><small>{l.slice(2)}{i === rep.liveCol ? ' live' : ''}</small><b>{fmtCoef(rep.seasons[i] ?? null)}</b></span>)}
           </div>}
           {rep.slots.length ? <div className="cnx-slots"><em>Startplätze {rep.next}</em>{rep.slots.map((s) => <span key={s.label} className={s.n ? '' : 'none'}><b>{s.n}</b>{s.label}</span>)}
             {onGoto && <button type="button" className="b3 b3-s cnx-coef-go" title="Statistiken › International › Fünfjahreswertung" onClick={() => { presetSubTab('intl-tab', 'coef'); onGoto('international'); }}>Ganze Wertung</button>}</div>
             : <div className="dnote">Keine Daten – das Land steht nicht in der Wertung.</div>}
+          <Meter label={rep.live ? `Ligaruf (${rep.mode})` : 'Ligaruf (Richtwert)'} value={rep.rep} color={vColor(rep.rep)}
+            text={<>{rep.rep.toFixed(0)}{rep.delta != null && <small className={`cnx-delta ${Math.abs(rep.delta) < 0.5 ? '' : rep.delta > 0 ? 'up' : 'down'}`}> {sign(rep.delta)} zur Vorsaison</small>}</>} />
+          {rep.live && <KV k="Historisch um diese Zeit" v={rep.hist.toFixed(0)} />}
+          {!rep.live && <div className="dnote">{c.kind === 'home' ? 'Dein Heimatland wird nicht gesteuert – seine Stärke kommt aus den echten Kadern.' : c.kind === 'ddr' ? 'Die DDR läuft mit deinem Spielstand; ihr Ruf ist nur ein Richtwert.' : 'Dieser Spielstand stammt aus einer Version ohne Ligaruf – angezeigt wird der historische Richtwert.'}</div>}
         </> : <Empty icon="international">{c.kind === 'none' ? 'Keine Liga im Spiel – deshalb kein Ligaruf und keine Fünfjahreswertung.' : `${c.name} besteht in dieser Saison nicht – kein Ligaruf, keine Fünfjahreswertung.`}</Empty>}
       </DashBox>}
 

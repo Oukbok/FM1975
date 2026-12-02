@@ -3,7 +3,8 @@ import Icon from '../../components/Icon';
 import Select from '../../ui/Select';
 import { LeaguePyramid } from '../../components/competition/LeaguePyramid';
 import { CountryCups } from '../../components/competition/CountryCups';
-import { coefRowOf, coefTable } from '../../game/coefficients';
+import { coefRowOf } from '../../game/coefficients';
+import { coefBoard } from '../../game/coefBoard';
 import { countryCups, pickCountryKey } from '../../game/countryCups';
 import { pyramidFromGame, type PyramidSide } from '../../game/leaguePyramid';
 import { defaultPick, leaguePeriods, withPeriod, type PyrPick } from '../../game/leaguePeriods';
@@ -89,7 +90,7 @@ function SystemTab({ g, onCoef }: { g: Game; onCoef?: () => void }) {
   const live = !period || period.current;
   const cupSeason = live ? g.season : seasonLabelOf(period.to);
   const cups = useMemo(() => countryCups(g, pick.side, pick.country, cupSeason, live), [g, pick, cupSeason, live, today]); // eslint-disable-line react-hooks/exhaustive-deps
-  const coef = useMemo(() => coefTable(g), [g, g.season]); // eslint-disable-line react-hooks/exhaustive-deps
+  const coef = useMemo(() => coefBoard(g), [g, g.season]); // eslint-disable-line react-hooks/exhaustive-deps
   const row = coefRowOf(coef, pickCountryKey(g, pick.side, pick.country));
   return (
     <DashPage>
