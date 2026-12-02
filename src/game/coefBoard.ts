@@ -1,5 +1,5 @@
 // =============================================================================
-// FÜNFJAHRESWERTUNG MIT LAUFENDER SAISON (Statistiken › International › Fünfjahreswertung,
+// FÜNFJAHRESWERTUNG MIT LAUFENDER SAISON (Wettbewerbe › International › Fünfjahreswertung,
 // Wunsch Pascal: Detailtiefe zwischen 5-jahres-wertung.de und kicker) – nur Anzeige, keine
 // zweite Rechnung des Spiels:
 //   • abgeschlossene Saisons = `WorldCountry.coef`/`germanCoef` über game/coefficients.ts,

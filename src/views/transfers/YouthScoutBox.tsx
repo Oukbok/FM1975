@@ -26,7 +26,7 @@ export function YouthScoutBox({ g, onChange }: { g: Game; onChange: () => void }
           <span className="grow">
             <b>{y.fullName}</b> <span className="muted">· {y.naturalPosition} · {y.age} J. · <ClubLink id={y.clubId}>{g.clubs[y.clubId]?.shortName}</ClubLink></span>
           </span>
-          <span className="meta"><StarRating lo={scoutRange(y)[0]} hi={scoutRange(y)[1]} size={15} label="Potenzial" note="Einschätzung deiner Scouts." /></span>
+          <span className="meta"><StarRating lo={scoutRange(y)[0]} hi={scoutRange(y)[1]} size={15} label="Potenzial" /></span>
           {approachedThisSeason(g, y.id) && <span className="meta">angesprochen</span>}
           {y.age < minAge && <span className="meta">zu jung</span>}
         </div>

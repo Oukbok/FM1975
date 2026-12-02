@@ -1,5 +1,5 @@
 // =============================================================================
-// LIGENSTRUKTUR DER TOP-5-LÄNDER bis zur 4. Ebene (Wunsch Pascal, Statistiken › Ligensystem)
+// LIGENSTRUKTUR DER TOP-5-LÄNDER bis zur 4. Ebene (Wunsch Pascal, Wettbewerbe › Ligensystem)
 // -----------------------------------------------------------------------------
 // Je Land Epochen ab Saison-Startjahr (`from`, 1975 = 1975/76); eine Epoche gilt, bis die
 // nächste beginnt, die letzte wird fortgeschrieben. Je Epoche Ebene 1–4 mit Ligenname,

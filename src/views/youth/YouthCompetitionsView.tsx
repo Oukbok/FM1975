@@ -1,5 +1,5 @@
 // =============================================================================
-// JUGEND › JUGENDWETTBEWERBE — gleicher Aufbau wie Statistiken › Liga/Pokal
+// JUGEND › JUGENDWETTBEWERBE — gleicher Aufbau wie Wettbewerbe › Liga/Pokal
 // -----------------------------------------------------------------------------
 // Links groß: Tabelle (Verbandsliga/Regionalliga/Staffel), Gruppenübersicht oder
 // Endrunde (Turnierbaum ↔ Runden); rechts oben die Bestenlisten, rechts unten

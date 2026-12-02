@@ -2,7 +2,7 @@
 // Bausteine der Weltrangliste (Wunsch Pascal): Veränderung ±, Zeile, Ausschnitt um
 // eine Nation, Verlauf des Rangs (kleines Liniendiagramm, Platz 1 oben).
 // Genutzt im Länderprofil (components/country/OverviewTab.tsx) und unter
-// Statistiken › Nationalteams › Weltrangliste (WorldRankingView.tsx).
+// Wettbewerbe › Nationalteams › Weltrangliste (WorldRankingView.tsx).
 // Daten: game/national/ranking.ts.
 // =============================================================================
 import { useLayoutEffect, useRef, useState } from 'react';

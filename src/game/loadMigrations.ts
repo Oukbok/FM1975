@@ -133,6 +133,7 @@ export function prepareLoadedGame(g: Game): void {
   migrateLeagueNames(g, COUNTRY_BY_CC[g.homeCountry ?? 'ger']?.name ?? '');
   migrateTownRenames(g); // ersetzte Orte (zu nah an echten Vereinen)
   migrateNeutralNames(g); // Verbände/Wettbewerbe neutral (data/neutralNames.ts)
+  migrateMenuPaths(g); // Menü „Statistiken“ heißt „Wettbewerbe“ (12/2026): Verweise in gespeicherten Nachrichten
   // Positionsbewertung auf das Spieljahr einstellen; ältere Spielstände auf Entwicklung 2.0 heben.
   setEraYear(Number(g.calendar.currentDate.slice(0, 4)));
   setFormationYear(Number(g.calendar.currentDate.slice(0, 4)));
@@ -472,5 +473,16 @@ export function fixStaleContracts(g: Game): void {
   for (const c of Object.values(g.clubs)) for (const id of c.playerIds) {
     const p = g.players[id];
     if (p && p.contract.expiryDate < today) p.contract.expiryDate = `${endYear + 1}-06-30`;
+  }
+}
+
+/** Menü „Statistiken“ → „Wettbewerbe“ (Wunsch Pascal 12/2026): Pfadangaben „Statistiken › …“ in
+ *  gespeicherten Nachrichten umschreiben. Idempotent (der neue Name enthält den alten nicht). */
+export function migrateMenuPaths(g: Game): void {
+  for (const m of (g.messages ?? []) as unknown as Record<string, unknown>[]) {
+    for (const k of ['subject', 'shortText', 'bodyText']) {
+      const v = m[k];
+      if (typeof v === 'string' && v.includes('Statistiken ›')) m[k] = v.split('Statistiken ›').join('Wettbewerbe ›');
+    }
   }
 }

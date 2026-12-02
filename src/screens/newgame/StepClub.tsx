@@ -32,8 +32,8 @@ function ClubDetail({ c, leagueName }: { c: ClubPreview; leagueName: string }) {
       <div className="ng-detail-grid">
         <div className="ng-stat"><span>Liga</span><b>{leagueName}</b></div>
         <div className="ng-stat"><span>Kaderstärke</span><b>{c.rank}. von {c.size}</b></div>
-        <div className="ng-stat"><span>Ansehen</span><StarRating lo={repStars(c.reputation)} hi={repStars(c.reputation)} size={18} label="Ansehen" note="Bekanntheit und Größe des Vereins." /></div>
-        <div className="ng-stat"><span>Finanzkraft</span><StarRating lo={c.finance} hi={c.finance} size={18} label="Finanzkraft" note="Im Vergleich mit allen Vereinen des Landes." /></div>
+        <div className="ng-stat"><span>Ansehen</span><StarRating lo={repStars(c.reputation)} hi={repStars(c.reputation)} size={18} label="Ansehen" /></div>
+        <div className="ng-stat"><span>Finanzkraft</span><StarRating lo={c.finance} hi={c.finance} size={18} label="Finanzkraft" /></div>
       </div>
       <div className="ng-meter"><i style={{ width: `${pct}%` }} /></div>
       <div className="ng-kv"><span>Stadion</span><b>{c.stadium}</b></div>
@@ -147,7 +147,7 @@ function NationalOnlyInfo() {
       <div className="ng-natonly-tiles">
         {tiles.map(([t, x], i) => <div key={t} className="ng-natonly-tile" style={{ ['--i' as string]: i }}><b>{t}</b><small>{x}</small></div>)}
       </div>
-      <p className="ng-note ng-push">Der Vereinsfußball deines Landes läuft ohne dich weiter: Ligen, Pokale und Transfers siehst du unter Statistiken. Die Nation wählst du im nächsten Schritt.</p>
+      <p className="ng-note ng-push">Der Vereinsfußball deines Landes läuft ohne dich weiter: Ligen, Pokale und Transfers siehst du unter Wettbewerbe. Die Nation wählst du im nächsten Schritt.</p>
     </section>
   );
 }

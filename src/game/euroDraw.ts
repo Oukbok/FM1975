@@ -205,7 +205,7 @@ export function drawMessageV2(g: Game, comp: EuroCompId, cup: CupState, rec: Dra
   pushMessage(g.messages, makeMessage({
     date: rec.date, category: 'cup', from: 'Europapokal-Kommission',
     subject: `Auslosung ${round.name} — ${name} ${cup.season}`, shortText: short,
-    bodyText: `${body}\n\nDie Ziehung (${rec.venue}) kannst du unter Statistiken › International noch einmal ansehen.`,
+    bodyText: `${body}\n\nDie Ziehung (${rec.venue}) kannst du unter Wettbewerbe › International noch einmal ansehen.`,
     actionRequired: false,
   }));
 }

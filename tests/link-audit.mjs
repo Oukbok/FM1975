@@ -135,10 +135,10 @@ async function popup(label, main, sub, linkSel, modalSel, tabSel) {
 // Erster Durchlauf sammelt Vereinsnamen, zweiter meldet.
 await sweep(1);
 await sweep(2);
-await popup('Vereinsprofil', 'Statistiken', 'Liga', '.app-main .club-link', '.cmx-modal', '.cmx-modal .cmx-tabs .tab');
-await popup('Vereinsprofil Ausland', 'Statistiken', 'International', '.app-main .club-link >> nth=-1', '.cmx-modal', '.cmx-modal .cmx-tabs .tab');
+await popup('Vereinsprofil', 'Wettbewerbe', 'Liga', '.app-main .club-link', '.cmx-modal', '.cmx-modal .cmx-tabs .tab');
+await popup('Vereinsprofil Ausland', 'Wettbewerbe', 'International', '.app-main .club-link >> nth=-1', '.cmx-modal', '.cmx-modal .cmx-tabs .tab');
 await popup('Spielerprofil', 'Kader', 'Kader', '.app-main tbody tr[data-pid]', '.modal', '.modal .pp-tabs .tab, .modal [role="tab"]');
-await popup('Länderprofil', 'Statistiken', 'Nationalteams', '.app-main .cflag[data-country]', '.cnx-modal', '.cnx-modal .cmx-tabs .tab');
+await popup('Länderprofil', 'Wettbewerbe', 'Nationalteams', '.app-main .cflag[data-country]', '.cnx-modal', '.cnx-modal .cmx-tabs .tab');
 
 const lines = [];
 for (const [k, v] of findings) { lines.push(`## ${k}`); v.forEach((x) => lines.push(`  ${x}`)); }

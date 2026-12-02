@@ -1,5 +1,5 @@
 // =============================================================================
-// Bausteine der Länderwahl (Statistiken › Liga/Pokal): Länderauswahl mit Flagge,
+// Bausteine der Länderwahl (Wettbewerbe › Liga/Pokal): Länderauswahl mit Flagge,
 // Teilnehmerliste (Hintergrund-Saison läuft noch) und Siegerliste nicht simulierter Pokale.
 // Daten: game/competitionCountry.ts
 // =============================================================================
@@ -10,7 +10,7 @@ import type { Game } from '../../../game/state';
 import Select from '../../../ui/Select';
 import { TeamName } from './parts';
 
-/** Länderwahl: alle Länder alphabetisch in einer Liste (Wunsch Pascal, wie Statistiken › Ligensystem);
+/** Länderwahl: alle Länder alphabetisch in einer Liste (Wunsch Pascal, wie Wettbewerbe › Ligensystem);
  *  vorgewählt ist das Heimatland, nicht mehr bestehende Ligen mit „(Archiv)“. */
 export function CountrySelect({ countries, value, onChange, mineCc }: { countries: StatsCountry[]; value: string; onChange: (cc: string) => void; mineCc?: string }) {
   return (

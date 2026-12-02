@@ -60,7 +60,7 @@ for (const [w, h] of (process.env.VIEW ? [process.env.VIEW.split("x").map(Number
     const blocked = await page.locator('text=Altes Jobangebot').count();
     if (blocked) { await page.locator('text=Altes Jobangebot').first().click(); await page.waitForTimeout(300); await shot('nachricht_altangebot'); }
     await nav('Verein', 'Verein'); await shot('verein');
-    await nav('Statistiken', 'Liga');
+    await nav('Wettbewerbe', 'Liga');
     await page.locator('.dtable tbody tr.me .club-link, .dtable tbody tr.mine .club-link').first().click({ timeout: 4000 }).catch(() => {});
     await page.waitForTimeout(600);
     await shot('profil_eigen');

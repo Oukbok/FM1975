@@ -1,5 +1,5 @@
 // =============================================================================
-// Statistiken › Auszeichnungen, oben: Kristallstern des Jahres (Wunsch Pascal:
+// Wettbewerbe › Auszeichnungen, oben: Kristallstern des Jahres (Wunsch Pascal:
 // standardmäßig oben zu sehen). Plätze 1–3 als Karten im Stil der Besten der
 // Saison, darunter die Plätze 4–10 und „Gala ansehen“. Links im Kopf die Trophäe (Foto, Rückfall Zeichnung). Daten: game.goldenBall
 // (game/goldenBallGame.ts), CSS 28-awards.css (.aw-*, .gbt-*).

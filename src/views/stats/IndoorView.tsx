@@ -59,7 +59,7 @@ export function IndoorView({ g, onChange }: { g: Game; onChange: () => void }) {
   const abroadN = cur?.abroad?.length ?? abroadFor(wy).length;
   const ownPhaseStatus = phase === 'none'
     ? (homeCountryOf(g) !== 'ger'
-      ? (abroadN ? 'Hallenturniere in deinem Heimatland und bei den Nachbarn: Einladungsturniere ohne Endrunde (Statistiken › Halle, Turniere im Ausland).' : 'In diesem Winter gibt es keine Hallenturniere mit Profis.')
+      ? (abroadN ? 'Hallenturniere in deinem Heimatland und bei den Nachbarn: Einladungsturniere ohne Endrunde (Wettbewerbe › Halle, Turniere im Ausland).' : 'In diesem Winter gibt es keine Hallenturniere mit Profis.')
       : wy > INDOOR_LAST_WINTER ? `Seit ${INDOOR_LAST_WINTER + 1} keine Hallenturniere mehr in Deutschland${abroadN ? ' – im Ausland laufen noch einzelne Turniere' : ''}` : 'Noch keine Hallensaison')
     : phase === 'masters' && mastersScoring() === 'place'
       ? 'Hallenpokal: Qualifikationsturniere, Wertung nach Platzierungspunkten (Einstellung), die Besten spielen das Hallenfinale.'

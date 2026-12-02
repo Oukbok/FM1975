@@ -1,6 +1,6 @@
 /* =============================================================================
    DIE BESTEN DER SAISON (.aw-*) – Popup views/stats/awards/AwardsModal.tsx,
-   Seite Statistiken › Auszeichnungen (AwardsView.tsx), Bausteine AwardParts.tsx.
+   Seite Wettbewerbe › Auszeichnungen (AwardsView.tsx), Bausteine AwardParts.tsx.
    Ruhig und festlich: neutrale Karten, Bernstein nur für eigene Spieler und Hauptknopf.
    ============================================================================= */
 
@@ -79,7 +79,7 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
   .aw-card, .aw-honour { animation: none; }
 }
 
-/* Seite Statistiken › Auszeichnungen */
+/* Seite Wettbewerbe › Auszeichnungen */
 .aw-page-top { display: flex; flex-direction: column; gap: 12px; }
 .aw-grid.compact { gap: 12px; }
 .aw-card.compact { padding: 12px 14px 8px; gap: 8px; }
@@ -243,7 +243,7 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
 @media (prefers-reduced-motion: reduce) { .tos-chip { animation: none; } }
 
 /* =============================================================================
-   Lesbarkeit + Gesichter (Rückmeldung Pascal): Seite Statistiken › Auszeichnungen
+   Lesbarkeit + Gesichter (Rückmeldung Pascal): Seite Wettbewerbe › Auszeichnungen
    und Popup – größere Nebentexte, Gesicht in den Listen, Markierung eigener Spieler
    mit festem Abstand (der Strich liegt nie über der Platzziffer). Boxen bleiben gleich groß.
    ============================================================================= */

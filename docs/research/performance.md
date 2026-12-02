@@ -113,7 +113,7 @@ Gesichter liegen als 512 × 600 WebP unter `images/faces/`, wurden aber auch als
 - **Vorladen**: `preloadFace(…, small)` und `preloadImage(…, { small })` mit eigener Liste `LRU_SMALL_MAX` 240; `warmGameImages`/`warmSquadFaces` laden Kader + Jugend als Miniaturen (Zentrale „Unsere Besten“, Kader-Listen). Newscenter und Profil-Blättern laden weiter Originale.
 - Unverändert groß: Auszeichnungen-Köpfe (`AwardFace`, Box ≈ 55 px, Größe über CSS) – ließen sich später auch umstellen.
 
-Messung `npm run build && node tests/face-thumb-probe.mjs` (`DIST=…` vorher, `RUNS=3`, `SHOTS=…`): Vorlage „Test 3 Jahre“, 1920 × 1080, frischer Kontext; Zentrale → Kader › Kader → Statistiken › Liga → Transfers › Transfermarkt; Bildspeicher über Chromium-Speicherabzug (Tracing „memory-infra“: `discardable` + `cc/image_memory` + Skia). Median aus 3 Läufen:
+Messung `npm run build && node tests/face-thumb-probe.mjs` (`DIST=…` vorher, `RUNS=3`, `SHOTS=…`): Vorlage „Test 3 Jahre“, 1920 × 1080, frischer Kontext; Zentrale → Kader › Kader → Wettbewerbe › Liga → Transfers › Transfermarkt; Bildspeicher über Chromium-Speicherabzug (Tracing „memory-infra“: `discardable` + `cc/image_memory` + Skia). Median aus 3 Läufen:
 
 | | vorher | nachher |
 |---|---|---|
@@ -122,7 +122,7 @@ Messung `npm run build && node tests/face-thumb-probe.mjs` (`DIST=…` vorher, `
 | davon `discardable` / `cc/image_memory` | 448 / 213 MB | 196 / 89 MB |
 | Gesichtsdateien geladen (149 Stück) | 5,9 MB | 1,0 MB (148 Miniaturen) |
 | Gesichter fertig ab Klick: Kader (25) | 169–241 ms | 187–208 ms |
-| Statistiken › Liga (70 sichtbare) | 387–772 ms | 490–559 ms |
+| Wettbewerbe › Liga (70 sichtbare) | 387–772 ms | 490–559 ms |
 | Transfermarkt (19 sichtbare) | 641–1141 ms | 698–801 ms |
 
 Die Ladezeiten hängen vor allem an der Rechenzeit der Seiten und schwanken unter Last stark (mehrere Läufe, Spannweite der Mediane); die Bilder selbst sind in beiden Fällen im ersten oder zweiten Bild der Seite fertig. Deutlich ist der Speicher: ≈ −190 MB schon nach dem Laden (Kadergesichter werden als Miniaturen vorgewärmt) und ≈ −375 MB nach vier Listen-Seiten. `image-load-probe`: Kader/Zentrale weiter 0 ms Verzögerung, geladene Bilddaten im Lauf 6,1 → 4,5 MB. Paket: `dist` +7,6 MB (1215 Miniaturen; `dist/assets` 67 → 75 MB, Gesichter-Originale 48 MB). Screenshots vorher/nachher `node tests/facethumb-shots.mjs [ordner]` (`DIST=…`, `SCALE=2`, `SWEEP=1` prüft auf allen Unterseiten: Miniatur nie > 64 px, kein Original ≤ 64 px).

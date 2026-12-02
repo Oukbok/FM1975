@@ -1,4 +1,4 @@
-// Screenshots der Winter-Seiten (Statistiken › Halle, Training › Trainingslager, Kalender)
+// Screenshots der Winter-Seiten (Wettbewerbe › Halle, Training › Trainingslager, Kalender)
 // und Prüfung auf waagerechten Überlauf / Seiten-Scroll.
 //   npm run build && node tests/winter-shots.mjs [ausgabeordner]
 //   Mitten in der Hallenrunde 1990/91:
@@ -71,7 +71,7 @@ async function go(cat, sub, file) {
   console.log(`${sub}: ${rep.length ? rep.join('; ') : 'ok'}`);
 }
 
-await go('Statistiken', 'Halle', '1_halle');
+await go('Wettbewerbe', 'Halle', '1_halle');
 // Ein gespieltes Turnier auswählen (Detailbox) und offene Einladung zusagen.
 const played = page.locator('.app-main .dlist-row.clickable:has-text("Sieger")').first();
 if (await played.count()) { await played.click(); await page.waitForTimeout(300); await page.screenshot({ path: `${outDir}/${prefix}_2_halle_turnier.png` }); }

@@ -12,7 +12,7 @@ import { SuperCupView } from './SuperCupView';
 //                 (competition/CompetitionPage.tsx, game/competitionView.ts),
 //   Gipfelpokal = nationaler Gipfelpokal bzw. in seiner Epoche der Auftaktpokal (Ligapokal mit
 //                 sechs Teams) des Heimatlandes, Regeln, Siegerliste, andere Länder (SuperCupView).
-// Der Europäische Gipfelpokal steht unter Statistiken › International.
+// Der Europäische Gipfelpokal steht unter Wettbewerbe › International.
 // Sprungziel 'supercup' (Kalender, Nachrichten) landet hier im Reiter Gipfelpokal
 // (shell/useScreenHistory.ts → presetSubTab('cup-tab', 'gipfel')).
 // =============================================================================

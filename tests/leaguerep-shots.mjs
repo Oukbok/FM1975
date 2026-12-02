@@ -1,5 +1,5 @@
-// Screenshots Statistiken › Ligensystem › Ligaansehen (Wunsch Pascal 11/2026): Tabelle aller Ligen mit
-// Ansehen/Vorsaison/Trend/Kaufkraft + Box Investoren; dazu Statistiken › Liga einer Übersee-Liga.
+// Screenshots Wettbewerbe › Ligensystem › Ligaansehen (Wunsch Pascal 11/2026): Tabelle aller Ligen mit
+// Ansehen/Vorsaison/Trend/Kaufkraft + Box Investoren; dazu Wettbewerbe › Liga einer Übersee-Liga.
 //   node scripts/run-ts.mjs tests/leaguerep-prep.ts test-output/leaguerep/stand.txt
 //   npm run build && SAVE=test-output/leaguerep/stand.txt node tests/leaguerep-shots.mjs [ordner] [präfix]
 //   VIEW=1366x768 für kleine Bildschirme. Prüft Überlauf in den Zeilen, abgeschnittene Spalten, Scrollen, JS-Fehler.
@@ -48,7 +48,7 @@ if (process.env.SAVE) {
   await startNewGame(page);
 }
 
-await page.locator('.hd-nav-item:has-text("Statistiken")').first().click();
+await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click();
 await page.locator('.tn-sub-item:has-text("Ligensystem")').first().click();
 await page.waitForTimeout(600);
 await page.locator('.app-main .sub3-tabs .tab:has-text("Ligaansehen")').first().click();
@@ -72,7 +72,7 @@ if (r.pills) errors.push(`${r.pills} Elemente mit Pillen-Radius`);
 if (r.scroll) errors.push('Seite scrollt');
 await page.screenshot({ path: `${outDir}/${tag}_ansehen.png` });
 console.log('Bild', `${outDir}/${tag}_ansehen.png`);
-// Übersee-Liga unter Statistiken › Liga (Länderwahl).
+// Übersee-Liga unter Wettbewerbe › Liga (Länderwahl).
 await page.locator('.tn-sub-item:has-text("Liga")').first().click();
 await page.waitForTimeout(800);
 const csel = page.locator('.cmp-select .sel3').nth(0);

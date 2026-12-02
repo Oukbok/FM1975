@@ -1,4 +1,4 @@
-/* Statistiken › Ligensystem › Ligaansehen (views/stats/LeagueRepPage.tsx): Tabelle aller Ligen + Investoren.
+/* Wettbewerbe › Ligensystem › Ligaansehen (views/stats/LeagueRepPage.tsx): Tabelle aller Ligen + Investoren.
    Kopf der Boxen = DashBox (dunkelblau), Zeilen wie „Ligen der Welt“; kleine Radien, keine Pillen. */
 .lrp-box .dbox-body, .lrp-inv .dbox-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .lrp-wrap { height: 100%; min-height: 0; display: flex; flex-direction: column; }

@@ -50,7 +50,7 @@ export function ContractPlayer({ g, p, knowledge, levers, compact }: { g: Game; 
         </div>
         <div className="vt-kpis">
           <div><b>{est && !est.exact ? `${est.ovLo}–${est.ovHi}` : p.overall}</b><span>Stärke</span></div>
-          <div><b>{(() => { const [lo, hi] = est ? starSpan(est) : scoutRange(p); return <StarRating lo={lo} hi={hi} size={22} label="Potenzial" note="Einschätzung deiner Scouts." />; })()}</b><span>Potenzial</span></div>
+          <div><b>{(() => { const [lo, hi] = est ? starSpan(est) : scoutRange(p); return <StarRating lo={lo} hi={hi} size={22} label="Potenzial" />; })()}</b><span>Potenzial</span></div>
           <div><b>{priceSpanText(valueSpan(g, p))}</b><span>Marktwert</span></div>
         </div>
         <h4 className="vt-h">Kräfteverhältnis</h4>

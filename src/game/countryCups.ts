@@ -1,5 +1,5 @@
 // =============================================================================
-// POKALE DES LANDES (Statistiken › Ligensystem, Spalte neben der Pyramide)
+// POKALE DES LANDES (Wettbewerbe › Ligensystem, Spalte neben der Pyramide)
 // -----------------------------------------------------------------------------
 // Nur gelesen, nichts gespeichert: Landespokal (Heimat: `g.cup`, Ausland: laufender
 // Landespokal der Welt `world.live.cups` aus game/worldCups.ts), Gipfelpokal bzw.

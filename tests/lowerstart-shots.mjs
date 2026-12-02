@@ -1,5 +1,5 @@
 // Screenshots „Start in einer unteren Liga“ (Wunsch Pascal): Ligenwahl 1995 mit Regionalligen,
-// Vereinswahl Regionalliga, Spiel in der Regionalliga (Zentrale, Tabelle, Statistiken › Liga),
+// Vereinswahl Regionalliga, Spiel in der Regionalliga (Zentrale, Tabelle, Wettbewerbe › Liga),
 // 3. Liga 2010 und Karrieremodus mit Länderspalte.
 //   node tests/lowerstart-shots.mjs [ausgabeordner]
 import { createServer } from 'node:http';
@@ -39,7 +39,7 @@ for (const r of runs) {
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${out}/${r.tag}_7_spiel.png` });
   if (!r.career) {
-    await page.click('.hd-nav-item:has-text("Statistiken"), .tn-cat:has-text("Statistiken")').catch(() => {});
+    await page.click('.hd-nav-item:has-text("Wettbewerbe"), .tn-cat:has-text("Statistiken")').catch(() => {});
     await page.click('.tn-sub-item:has-text("Liga")').catch(() => {});
     await page.waitForTimeout(700);
     await page.screenshot({ path: `${out}/${r.tag}_8_statistik_liga.png` });

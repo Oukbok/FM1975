@@ -136,7 +136,7 @@ function indoorChanges(y: number, first: boolean): GameChange[] {
   const prev = first ? 'none' : indoorPhase(y);
   if (now === prev) return [];
   const t = INDOOR_TEXT[now];
-  return [{ kind: 'halle', icon: 'trophy', source: 'Hallenfußball', where: 'Statistiken › Halle', ...t }];
+  return [{ kind: 'halle', icon: 'trophy', source: 'Hallenfußball', where: 'Wettbewerbe › Halle', ...t }];
 }
 
 /** Was eine neue Stufe eines Nachwuchs-Bausteins bringt (Klartext für „Neu im Spiel“). */
@@ -287,7 +287,7 @@ export function gameChangesFor(y: number, opts: { first?: boolean; tier?: number
   }
   for (const r of LEAGUE_REFORMS) {
     if (seasonStartYear(r.effectiveSeason) !== y) continue;
-    out.push({ kind: 'liga', icon: 'dashTabelle', source: 'Ligareform', where: 'Statistiken › Liga', title: r.title, text: `${r.description} ${r.qualificationRule}`.trim(), major: true });
+    out.push({ kind: 'liga', icon: 'dashTabelle', source: 'Ligareform', where: 'Wettbewerbe › Liga', title: r.title, text: `${r.description} ${r.qualificationRule}`.trim(), major: true });
   }
   for (const s of SPECIAL_RULE_CHANGES) if (s.startYear === y) out.push({ kind: 'regel', icon: 'whistle', source: 'Reglement', title: s.title, text: s.text, major: true });
   out.push(...currencyChanges(y, first));

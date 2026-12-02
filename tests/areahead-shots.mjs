@@ -17,7 +17,7 @@ const VIEWS = (process.env.VIEWS || '1920x1080,1366x768').split(',').map((v) => 
 const PAGES = (process.env.PAGES || [
   'Transfermarkt:Transfermarkt', 'Transfermarkt:Spielerpool', 'Transfermarkt:Scouting', 'Transfermarkt:Verhandlungen', 'Kader:Kader', 'Kader:Verträge', 'Jugend:Jugend',
   'Training:Training', 'Training:Trainingsplan', 'Finanzen:Konto', 'Finanzen:Bilanz', 'Verein:Verein', 'Verein:Stadion',
-  'Statistiken:Liga', 'Statistiken:Nationale Pokale', 'Privat:Karriere', 'Zentrale:Zentrale', 'Aufstellung:Aufstellung',
+  'Wettbewerbe:Liga', 'Wettbewerbe:Nationale Pokale', 'Privat:Karriere', 'Zentrale:Zentrale', 'Aufstellung:Aufstellung',
 ].join(',')).split(',').map((x) => x.split(':'));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain', '.woff2': 'font/woff2' };
 const server = createServer(async (req, res) => {

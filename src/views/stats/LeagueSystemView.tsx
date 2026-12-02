@@ -20,11 +20,11 @@ import { LeagueRepPage } from './LeagueRepPage';
 // STATISTIKEN › LIGENSYSTEM — drittes Menü (Wunsch Pascal: Platz für die Pokale des Landes):
 //   Ligensystem       = Abschlusstabelle | Pyramide (je Liga Trophäe + Auf/Ab/Aufstiegsrunde) |
 //                       Pokale des Landes mit Platz in der Fünfjahreswertung (CountryCups; „Ganze
-//                       Wertung“ → Statistiken › International › Fünfjahreswertung),
+//                       Wertung“ → Wettbewerbe › International › Fünfjahreswertung),
 //   Ligen der Welt    = höchste Liga jedes anderen Landes (WorldLeaguesPage),
 //   Ligaansehen       = Ansehen/Trend/Kaufkraft aller Ligen + Investoren (LeagueRepPage).
 // Zeiträume (Wunsch Pascal): im Box-Kopf Pfeil | Zeitraum | Pfeil wie die Saisonwahl unter
-// Statistiken › Liga – Abschnitte gleicher Ligastruktur bis zur laufenden Saison (game/leaguePeriods.ts),
+// Wettbewerbe › Liga – Abschnitte gleicher Ligastruktur bis zur laufenden Saison (game/leaguePeriods.ts),
 // frühere mit Abschlusstabelle der letzten Saison (game/leaguePeriodTable.ts); archivierte Ligen
 // (DDR, aufgelöste Staaten) zeigen ihren letzten Stand mit Stempel „Archiviert“.
 // Daten: game/leaguePyramid.ts · Darstellung: components/competition/LeaguePyramid.tsx
@@ -35,7 +35,7 @@ export function LeagueSystemView({ g, onGoto }: { g: Game; onChange?: () => void
   const [tabState, setTab] = useSubTab<LsTab>('ls-tab', 'system');
   const tab: LsTab = tabState === 'world' || tabState === 'rep' ? tabState : 'system';
   const tabs = [{ id: 'system' as const, label: 'Ligensystem' }, { id: 'world' as const, label: 'Ligen der Welt' }, { id: 'rep' as const, label: 'Ligaansehen' }];
-  // Die Fünfjahreswertung steht unter Statistiken › International (Wunsch Pascal).
+  // Die Fünfjahreswertung steht unter Wettbewerbe › International (Wunsch Pascal).
   const onCoef = onGoto ? () => { presetSubTab('intl-tab', 'coef'); onGoto('international'); } : undefined;
   return (
     <SubTabsPage tabs={tabs} active={tab} onSelect={setTab}>

@@ -6,6 +6,7 @@ import { createNewGame } from '../src/game/newGame';
 import { processDay, type DayUi } from '../src/game/day';
 import { findOwnMatchDue, quickSimOwnMatch } from '../src/game/ownMatch';
 import { nationalState } from '../src/game/national/nationalGame';
+import { tournamentEditions } from '../src/game/national/tournamentArchive';
 import { allStrengths } from '../src/game/national/pool';
 import { buildTournament } from '../src/game/national/tournament';
 import { intlValueFactor } from '../src/engine/clubEconomy';
@@ -61,6 +62,11 @@ ok(ger.length >= 18, `GER-Nationalspieler: ${ger.slice(0, 5).map((p) => `${p.ful
 if (until >= '1976-06-21') {
   const em = st.archive.find((a) => a.kind === 'EM' && a.year === 1976);
   ok(em, `EM 1976: ${em ? `${em.winner} vor ${em.runnerUp}, GER ${em.home}` : 'fehlt'}`);
+  // Wettbewerbe › Europameisterschaft: Turnier schlank archiviert, Ausgaben vor dem Start aus der Geschichte.
+  const past = st.past?.find((p) => p.kind === 'EM' && p.year === 1976);
+  ok(past && past.matches.length >= 3 && past.winner === em?.winner && past.matches.every((m) => !m.scorers), `EM 1976 im Archiv: ${past ? `${past.matches.length} Spiele, Torjäger ${past.top[0]?.[0] ?? '–'}` : 'fehlt'}`);
+  const eds = tournamentEditions(g, 'EM');
+  ok(eds.some((e) => e.year === 1976 && e.source === 'past' && e.t) && eds.some((e) => e.year === 1972 && e.source === 'history' && e.winner === 'GER'), `EM-Ausgaben: ${eds.map((e) => `${e.year}/${e.source}`).join(' ')}`);
   const tp = capped.find((p) => p.intl?.tourn?.length);
   ok(tp && intlValueFactor(tp, 1976) > 1, `Turnierteilnehmer mit Marktwert-Faktor ${tp ? intlValueFactor(tp, 1976).toFixed(2) : '-'}`);
   ok(!Object.values(g.players).some((p) => p.availability === 'international' && !st.away[p.id]), 'alle Abgestellten zurück');

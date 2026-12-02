@@ -1,5 +1,5 @@
 // Länderprofil › Ligen: Tabellen der 1. und 2. Liga (laufend bzw. letzte Saison) |
-// Meister & Pokalsieger je Saison · Rekordmeister + Sprung zu Statistiken › Liga.
+// Meister & Pokalsieger je Saison · Rekordmeister + Sprung zu Wettbewerbe › Liga.
 // Daten: game/countryProfile.ts (countryLeagues → game/competitionCountry.ts countrySnapshot).
 import { useMemo } from 'react';
 import { leagueLabel, leagueName } from '../../data/leagueNames';
@@ -51,8 +51,8 @@ export default function LeaguesTab({ g, c, pyramid, onGoto }: CountryTabProps) {
         {record.length ? record.map((r) => <KV key={r.clubId} k={<TeamName g={g} id={r.clubId} season={g.season} size={16} />} v={`${r.champ}× Meister${r.cup ? ` · ${r.cup}× Pokal` : ''}`} />)
           : <div className="dnote">Keine Daten.</div>}
         <div className="dnote mt8">Bekannte Saisons: Weltdaten vor deinem Start (grau) und alle seitdem.</div>
-        {!!lg?.moreGroups.length && <div className="dnote mt8">Die {leagueName(c.cc, 2)} spielt in Staffeln – {lg.moreGroups.join(', ')} unter Statistiken › Liga.</div>}
-        {lg && onGoto && <button type="button" className="b3 b3-s cnx-goto" onClick={open}>Statistiken › Liga öffnen</button>}
+        {!!lg?.moreGroups.length && <div className="dnote mt8">Die {leagueName(c.cc, 2)} spielt in Staffeln – {lg.moreGroups.join(', ')} unter Wettbewerbe › Liga.</div>}
+        {lg && onGoto && <button type="button" className="b3 b3-s cnx-goto" onClick={open}>Wettbewerbe › Liga öffnen</button>}
       </DashBox>
     </>
   );

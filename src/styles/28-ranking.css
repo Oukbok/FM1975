@@ -1,6 +1,6 @@
 /* =============================================================================
    WELTRANGLISTE (Wunsch Pascal): Box im Länderprofil (components/country/WorldRankBox.tsx)
-   und Statistiken › Nationalteams › Weltrangliste (views/stats/national/).
+   und Wettbewerbe › Nationalteams › Weltrangliste (views/stats/national/).
    Nur Tokens; eigene Nation mit Akzent-Kante wie .nt-prow.me. Alle Zeilen mit Einzug links,
    damit die Platzzahl nicht an der Kante klebt (Wunsch Pascal).
    ============================================================================= */
@@ -44,7 +44,7 @@
 .wr-spark-wrap .lc-tip .wr-tip-d.down { color: var(--neg); }
 .wr-foot { margin-top: auto; padding-top: 4px; font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
 
-/* Volle Liste (Statistiken › Nationalteams › Weltrangliste) */
+/* Volle Liste (Wettbewerbe › Nationalteams › Weltrangliste) */
 .wr-table { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .wr-tbody { overflow-y: auto; min-height: 0; flex: 1; }
 .wr-trow { display: grid; grid-template-columns: 44px 44px minmax(0, 1fr) 200px 70px 64px; gap: 10px; align-items: center; padding: 6px 4px 6px 14px; border-bottom: 1px solid var(--border-soft); font-size: 15px; }

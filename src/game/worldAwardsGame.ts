@@ -1,7 +1,7 @@
 // =============================================================================
 // DIE BESTEN DER SAISON IM AUSLAND + Kandidaten für den Kristallstern
 // -----------------------------------------------------------------------------
-// Wunsch Pascal: auf Statistiken › Auszeichnungen jede Liga wählen können und
+// Wunsch Pascal: auf Wettbewerbe › Auszeichnungen jede Liga wählen können und
 // beim Kristallstern echte Konkurrenz aus dem Ausland. Die 1. Ligen im Ausland
 // spielen ohne Spielereignisse (game/worldLeagues.ts); Tore/Vorlagen/Zu-null je
 // Spieler kommen aus game/worldScorers.ts `leanLines`, die Note schätzt

@@ -1,5 +1,5 @@
 // =============================================================================
-// Statistiken › Ligensystem › Ligaansehen (Wunsch Pascal 11/2026): Ansehen aller höchsten Ligen
+// Wettbewerbe › Ligensystem › Ligaansehen (Wunsch Pascal 11/2026): Ansehen aller höchsten Ligen
 // der Welt (Europa + Übersee + Heimatland) mit Veränderung zur Vorsaison und über fünf Saisons,
 // Kaufkraft als Stufe; daneben die aktiven Investoren. Daten game/leagueRepTable.ts.
 // =============================================================================

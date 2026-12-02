@@ -61,7 +61,7 @@ for (const [year, name, n] of [[2012, 'Gipfelpokal', 1], [1999, 'Auftaktpokal', 
     ok(u.winner, `${year}: Europäischer Gipfelpokal am ${u.matches[0].date}: ${u.matches[0].hg}:${u.matches[0].ag}`);
   }
   if (process.env.DUMP && year === 2012) {
-    // Spielstand für Screenshots (Statistiken › Supercup, Karriere › Saisons).
+    // Spielstand für Screenshots (Wettbewerbe › Supercup, Karriere › Saisons).
     const { compressToUTF16 } = await import('lz-string');
     const { writeFileSync } = await import('node:fs');
     for (let k = 0; k < 10 && findOwnMatchDue(g); k++) { quickSimOwnMatch(g, findOwnMatchDue(g)!); processDay(g, ui); }

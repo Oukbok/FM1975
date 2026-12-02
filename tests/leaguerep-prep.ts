@@ -1,4 +1,4 @@
-// Spielstand für Screenshots Statistiken › Ligensystem › Ligaansehen (tests/leaguerep-shots.mjs):
+// Spielstand für Screenshots Wettbewerbe › Ligensystem › Ligaansehen (tests/leaguerep-shots.mjs):
 //   node scripts/run-ts.mjs tests/leaguerep-prep.ts [datei] [startjahr] [bis]
 // Neues Spiel (Historisch) im Startjahr, Saisons ohne UI bis zum Datum `bis` (Standard 2022 → 2023-09-10:
 // Saisonwechsel 2023/24 mit Staatsfonds in Saudi-Arabien).

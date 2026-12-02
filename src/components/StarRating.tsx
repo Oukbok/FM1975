@@ -3,7 +3,7 @@
 // je Stern in Vierteln gefüllt: links unten, links oben, rechts unten, rechts oben. Sicherer Teil (bis `lo`)
 // gelb, geschätzter Teil (`lo` bis `hi`) hellgelb, Rest leer (nur grauer Umriss). Farben wie im
 // Transfermarkt-Mockup (Wunsch Pascal 30.11.): Tokens `--star-*` in 00-base.css / 31-dossier.css. Hover/Fokus/Tippen zeigt
-// die Spanne in Worten (status/StatusTip.tsx `useFloatTip`).
+// nur „Potenzial: x–y Sterne“ (Wunsch Pascal 12/2026: kein Erklärsatz) (status/StatusTip.tsx `useFloatTip`).
 // =============================================================================
 import { useId } from 'react';
 import { useFloatTip } from './status/StatusTip';
@@ -28,13 +28,11 @@ function sector(x: number, f0: number, f1: number): string {
 const fmt = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',');
 export const starText = (lo: number, hi: number) => (lo === hi ? `${fmt(lo)} Sterne` : `${fmt(lo)}–${fmt(hi)} Sterne`);
 
-export function StarRating({ lo, hi, size = 22, label, note, plain }: {
+export function StarRating({ lo, hi, size = 22, label, plain }: {
   /** sicher (gelb) bis lo, geschätzt (weiß) bis hi – je in Vierteln 0..5 */
   lo: number; hi: number; size?: number;
   /** Titel im Hover, z. B. „Potenzial“ */
   label: string;
-  /** Erklärsatz im Hover */
-  note?: string;
   /** Ohne Hover/Fokus – für Sterne innerhalb eines Knopfes (Listenzeile). */
   plain?: boolean;
 }) {
@@ -44,7 +42,6 @@ export function StarRating({ lo, hi, size = 22, label, note, plain }: {
   const tip = useFloatTip(() => (
     <>
       <b>{label}: </b><span className="st-tip-val">{starText(a, b)}</span>
-      <div className="mk-tip-note">{a === b ? 'Sicher eingeschätzt.' : `Sicher sind ${fmt(a)} Sterne (gelb), bis ${fmt(b)} sind möglich (weiß).`}{note ? ` ${note}` : ''}</div>
     </>
   ), `${a}|${b}`);
   const gap = 2;

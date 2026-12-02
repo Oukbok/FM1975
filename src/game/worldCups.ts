@@ -9,7 +9,7 @@
 // aus der Vereinsstärke (`worldMatchGoals`), gespeichert werden nur die Teilnehmer
 // und eine Zeichenkette mit den Ergebnissen (`LeanCup`). Auslosung und Termine
 // ergeben sich fest aus Land, Saison und Runde – daraus baut `leanCupRounds` alle
-// Runden für die Anzeige (Statistiken › Pokal, Länderwahl).
+// Runden für die Anzeige (Wettbewerbe › Pokal, Länderwahl).
 // Am Saisonende liefert der Pokal den Pokalsieger an die Welt (engine/world.ts
 // `FixedCountryResult.cup`) und bleibt in der Historie (`WorldSeasonRecord.cups`).
 // =============================================================================

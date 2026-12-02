@@ -175,10 +175,10 @@ async function session(saveName, view) {
     };
     const click = (sel) => async () => { const l = page.locator(sel).first(); if (!(await l.count())) return false; await l.click(); return true; };
     await popup('Spielerprofil', 'Kader', 'Kader', click('.app-main tbody tr[data-pid]'), '.modal', '.modal .pp-tabs .tab, .modal [role="tab"]');
-    await popup('Vereinsprofil', 'Statistiken', 'Liga', click('.app-main .club-link >> nth=3'), '.cmx-modal', '.cmx-modal .cmx-tabs .tab');
+    await popup('Vereinsprofil', 'Wettbewerbe', 'Liga', click('.app-main .club-link >> nth=3'), '.cmx-modal', '.cmx-modal .cmx-tabs .tab');
     // Ohne Europapokal-Teilnehmer auf der Seite (z. B. DDR-Stand) gibt es keinen Auslöser – kein Fehler.
-    await popup('Vereinsprofil Ausland', 'Statistiken', 'International', async () => (await click('.app-main .club-link >> nth=-1')()) || 'skip', '.cmx-modal', null);
-    await popup('Länderprofil', 'Statistiken', 'Nationalteams', click('.app-main .cflag[data-country]'), '.cnx-modal', '.cnx-modal .cmx-tabs .tab');
+    await popup('Vereinsprofil Ausland', 'Wettbewerbe', 'International', async () => (await click('.app-main .club-link >> nth=-1')()) || 'skip', '.cmx-modal', null);
+    await popup('Länderprofil', 'Wettbewerbe', 'Nationalteams', click('.app-main .cflag[data-country]'), '.cnx-modal', '.cnx-modal .cmx-tabs .tab');
     await popup('Spieler-Infokarte', 'Aufstellung', 'Aufstellung', async () => {
       const b = page.locator('.lu-row .pc-ibtn').nth(3);
       if (!(await b.count())) return false;

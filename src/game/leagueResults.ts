@@ -1,5 +1,5 @@
 // =============================================================================
-// ERGEBNISSE JE SPIELTAG (Wunsch Pascal: Statistiken › Liga für jede Saison mit
+// ERGEBNISSE JE SPIELTAG (Wunsch Pascal: Wettbewerbe › Liga für jede Saison mit
 // Gesamt/Heim/Auswärts/Form, Spieltage durchschalten, Box „Begegnungen“)
 // -----------------------------------------------------------------------------
 // Laufende Saison: direkt aus den Spielplänen (`g.fixtures` = Liga mit vollen Kadern,

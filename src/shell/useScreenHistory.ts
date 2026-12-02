@@ -1,7 +1,7 @@
 // Seitenwahl des laufenden Spiels mit Verlauf „Zurück“/„Vorwärts“ (je bis zu 20 Seiten,
 // geleert, sobald ein neuer Tag beginnt) und Tastatur Alt+← / Alt+→ (nicht in Eingabefeldern).
 // 'chronicle' ist kein Menüpunkt, sondern öffnet das große Chronik-Fenster; 'supercup' springt
-// nach Statistiken › Nationale Pokale › Gipfelpokal. Entfernte Seiten (Kategorie-Übersichten
+// nach Wettbewerbe › Nationale Pokale › Gipfelpokal. Entfernte Seiten (Kategorie-Übersichten
 // Kader/Jugend/Transfers/Finanzen/Statistiken, Seite Privat – Wunsch Pascal) führen auf ihren Nachfolger.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Screen } from './navigation';
@@ -26,7 +26,7 @@ export function useScreenHistory(currentDate: string) {
 
   const setScreen = useCallback((to: Screen) => {
     if (to === 'chronicle') { setChronicleOpen(true); return; }
-    // 'supercup' ist kein Menüpunkt mehr: Statistiken › Nationale Pokale › Gipfelpokal.
+    // 'supercup' ist kein Menüpunkt mehr: Wettbewerbe › Nationale Pokale › Gipfelpokal.
     let s = liveScreen(to);
     if (s === 'supercup') { presetSubTab('cup-tab', 'gipfel'); s = 'cup'; }
     const cur = screenRef.current;

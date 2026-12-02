@@ -67,6 +67,8 @@ function page({ screen, g, rerender, setScreen, onWatch, onReplayDraw, onOpenEdi
     case 'presse': return <P.PressView g={g} onWatch={onWatch} onGoto={setScreen} />;
     case 'vertraege': return <P.ContractsView g={g} onChange={ch} />;
     case 'nationalteams': return <P.NationalView g={g} onGoto={setScreen} />;
+    case 'weltmeisterschaft': return <P.WorldCupView g={g} />;
+    case 'europameisterschaft': return <P.EuroChampView g={g} />;
     case 'meldung': return <P.RegistrationView g={g} onChange={ch} />;
     case 'reserve': return <P.ReserveTeamView g={g} onChange={ch} onGoto={setScreen} />;
     case 'beobachtung': return <P.BeobachtungView g={g} onChange={ch} />;

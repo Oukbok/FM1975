@@ -3,7 +3,7 @@
 // -----------------------------------------------------------------------------
 // Baut die Ligapyramide für West (BRD), DDR und das Ausland – einmal vor dem
 // Spielstart aus den Stammdaten (Assistent „Neues Spiel“) und einmal aus einem
-// laufenden Spielstand (Statistiken › Ligensystem). Die Zonen (Meister/Europa,
+// laufenden Spielstand (Wettbewerbe › Ligensystem). Die Zonen (Meister/Europa,
 // Aufstieg, Aufstiegschance, Abstieg) folgen denselben Regeln wie der Saison-
 // wechsel: data/reforms.ts (normalTransition: P = Staffeln ≥ 3 ? Staffeln : 3),
 // game/clubPool.ts (unterste West-Liga ↔ Pool: 1 Staffel 3, 2 Staffeln je 4,
@@ -65,7 +65,7 @@ export interface PyrDivision {
 /** Vereinszahl einer Division: Vereinsliste bzw. Sollgröße eines früheren Zeitraums. */
 export const pyrSize = (d: PyrDivision | undefined): number => (d ? d.clubs.length || d.size || 0 : 0);
 
-/** Abschlusstabelle einer Liga eines früheren Zeitraums (Statistiken › Ligensystem); `clubs` fehlt = nicht im Spielstand. */
+/** Abschlusstabelle einer Liga eines früheren Zeitraums (Wettbewerbe › Ligensystem); `clubs` fehlt = nicht im Spielstand. */
 export interface PyrFinal { caption: string; clubs?: (PyrClub & { pts?: number })[]; hint?: string }
 
 export interface PyrSystem {
@@ -88,7 +88,7 @@ export interface PyramidData {
   west: PyrSystem;
   ddr: PyrSystem;
   abroad: PyrSystem[];
-  /** `on` = Reform des gewählten Zeitraums (Statistiken › Ligensystem). */
+  /** `on` = Reform des gewählten Zeitraums (Wettbewerbe › Ligensystem). */
   reforms: { season: string; title: string; past: boolean; on?: boolean }[];
 }
 
@@ -185,7 +185,7 @@ export function reformList(season: string): PyramidData['reforms'] {
 function abroadSystems(countries: { name: string; tiers: string[][]; groups?: number[]; active: boolean; pool?: string[]; deep?: WorldCountry['deep'] }[], clubs: Record<string, { id: string; name: string; shortName: string; city: string; colors: { primary: string; secondary: string }; strength: number }>, ordered: boolean, year: number): PyrSystem[] {
   const gone = countries.filter((c) => !c.active).map((c): PyrSystem => ({
     side: 'abroad', key: c.name, title: c.name, levels: [], available: false, archive: true,
-    note: `Die Ligen von ${COUNTRY_BY_KEY[c.name]?.name ?? c.name} gibt es in dieser Saison nicht mehr – Tabellen früherer Saisons unter Statistiken › Liga.`,
+    note: `Die Ligen von ${COUNTRY_BY_KEY[c.name]?.name ?? c.name} gibt es in dieser Saison nicht mehr – Tabellen früherer Saisons unter Wettbewerbe › Liga.`,
   }));
   const pyr = (ids: string[]) => ids.map((id) => clubs[id]).filter(Boolean).map((e) => ({ id: e.id, name: e.name, shortName: e.shortName, city: e.city, colors: e.colors, strength: e.strength, dotOnly: true }));
   return [...gone, ...countries.filter((c) => c.active).map((c) => {

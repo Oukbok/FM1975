@@ -313,7 +313,7 @@ export const TIMELINE: TimelineEvent[] = [
       + 'elf Wochen lange Winterpause zu überbrücken. Über 18 Qualifikationsturniere (Wertung nach '
       + 'Durchschnittspunkten) geht es zur Endrunde im Januar 1988 in der Frankfurter Festhalle. '
       + 'Hallenturniere mit Vereinen der 1. Liga gab es schon seit den 70ern – nun mit Hallenfinale. '
-      + 'Einladungen und Ergebnisse unter „Statistiken › Halle“.',
+      + 'Einladungen und Ergebnisse unter „Wettbewerbe › Halle“.',
   },
   {
     id: 'indoor-shrink-1997',

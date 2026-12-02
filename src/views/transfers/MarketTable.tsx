@@ -229,7 +229,7 @@ export function MarketTable({ g, rows, onOpen, action, compact = false, extra, i
                   <td className="pl-c-club"><ClubCell id={r.clubId} club={c} sub={leagueLabel(r)} /></td>
                   <td className="nowrap pl-c-pos"><PosCell r={r} /></td>
                   <td className="ctr nowrap mk-num"><StrengthValue e={m.est} /></td>
-                  <td className="nowrap"><StarRating lo={m.potential.lo} hi={m.potential.hi} size={88 / 3} label="Potenzial" note="Mögliche Höchststärke." /></td>
+                  <td className="nowrap"><StarRating lo={m.potential.lo} hi={m.potential.hi} size={88 / 3} label="Potenzial" /></td>
                   <td className="nowrap"><Money box={moneyBox} b s={fmtPriceRange(m.value[0], m.value[1])} /></td>
                   {!compact && <td className="nowrap"><Money box={moneyBox} s={fmtWageRange(m.wage[0], m.wage[1])} /></td>}
                   <td className="ctr nowrap"><RecCircle rec={m.rec} /></td>

@@ -90,7 +90,7 @@ function BestWidget({ g, onGoto }: { g: Game; onGoto: Go }) {
           <FaceThumb p={p} club={club} size={34} />
           <span className="dz-bp-name"><PlayerLink id={p.id}>{p.fullName}</PlayerLink><PosBadge p={p} single compact /></span>
           <span className="dz-bp-val">
-            {byNote ? <><b>{fmtN(p.seasonStats.averageRating)}</b><small>{p.seasonStats.goals} T · {p.seasonStats.assists} V</small></>
+            {byNote ? <b>{fmtN(p.seasonStats.averageRating)}</b>
               : <><b>{p.overall}</b><small>Stärke</small></>}
           </span>
         </div>

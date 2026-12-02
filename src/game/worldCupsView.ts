@@ -1,5 +1,5 @@
 // =============================================================================
-// Statistiken › International › Welt – Anzeigedaten (nur gelesen, nichts gespeichert):
+// Wettbewerbe › International › Welt – Anzeigedaten (nur gelesen, nichts gespeichert):
 // Weltpokal / Klub-WM / Interkontinentalpokal (game/intercontinental.ts) und die
 // Kontinentalpokale der anderen Kontinente (game/continents.ts) im Format der
 // Wettbewerbsseiten (`RoundLite` für RoundsBracket, `GroupTable` für GroupTables).
