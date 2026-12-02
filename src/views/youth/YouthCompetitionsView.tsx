@@ -118,7 +118,7 @@ export function YouthCompetitionsView({ g }: { g: Game }) {
 
   return (
     <SubTabsPage tabs={tabs} active={curSection} onSelect={(sec) => setKey(sectionKey(g, season, sec))}>
-    <DashPage className="cmp-page">
+    <DashPage className={`cmp-page${snap?.fest ? '' : ' cmp-tabbed'}`}>
       <DashBox title={snap ? snap.label : 'Wettbewerb'} icon={snap?.kind === 'cup' ? 'trophy' : 'dashTabelle'} span={2} rows={2} right={header} className="cmp-main yc-main">
         {!snap ? <Empty icon="stats">Für diese Auswahl liegen keine Daten vor.</Empty>
           : snap.fest ? <FestDates g={g} snap={snap} />
@@ -127,7 +127,7 @@ export function YouthCompetitionsView({ g }: { g: Game }) {
           : <CupRounds g={g} snap={snap} />}
       </DashBox>
       {snap?.fest ? <FestSide g={g} snap={snap} />
-        : <StatsBox key={`st-${season}-${effKey}`} g={g} snap={snap} playerCard={(pid, close) => youthPlayerCard(g, snap, pid, close)} />}
+        : <StatsBox key={`st-${season}-${effKey}`} g={g} snap={snap} tabbed playerCard={(pid, close) => youthPlayerCard(g, snap, pid, close)} />}
       <YouthInfoBox g={g} snap={snap} />
     </DashPage>
     </SubTabsPage>

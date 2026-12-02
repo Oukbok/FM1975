@@ -1,8 +1,7 @@
 // =============================================================================
 // KADER › SPIELERMELDUNG (Wunsch Pascal, #35): Regeln der Saison (je Heimatland),
-// Kaderauflagen der Liga, Ausländer im Kader, Meldelisten je Wettbewerb – dieselbe
-// Logik und dieselben Daten wie die Box „Registrierung“ in Kader › Kader (Popup
-// RegistrationModal). Logik: game/registrationComps.ts, Regeln: data/registrationRules.ts
+// Kaderauflagen der Liga, Ausländer im Kader, Meldelisten je Spieler (RegistrationLists) –
+// dieselbe Logik wie die Box „Registrierung“ in Kader › Kader (Popup RegistrationModal). Logik: game/registrationComps.ts, Regeln: data/registrationRules.ts
 // + data/registrationAbroad.ts.
 // =============================================================================
 import { EURO_RULES, domesticRuleRows, euroRulesFor } from '../../data/registrationRules';
@@ -15,7 +14,7 @@ import { DashBox, DashPage, Empty, KV, Kpi } from '../../ui/DashPage';
 import { NatFlag } from '../../components/competition/CountryFlag';
 import { PlayerLink } from '../../components/playerMenu/PlayerLink';
 import { seasonLabelOf } from '../../data/world/countries';
-import { RegistrationBox } from './RegistrationBox';
+import { RegistrationLists } from './RegistrationLists';
 
 const GROUP_ORDER: Record<string, number> = { TW: 0, LIB: 1, IV: 1, RV: 1, LV: 1, DM: 2, ZM: 2, RM: 2, LM: 2, OM: 2, RA: 3, LA: 3, HS: 3, MS: 3 };
 
@@ -83,7 +82,7 @@ export function RegistrationView({ g, onChange }: { g: Game; onChange?: () => vo
         <div className="dnote">Überzählige Ausländer ersetzt der Co-Trainer beim Anpfiff durch den passendsten Einheimischen.</div>
       </DashBox>
 
-      <DashBox title="Ausländer im Kader" right={`${foreigners.length}`} info={dr.workPermit ? 'arbeitserlaubnis' : undefined}>
+      <DashBox title="Ausländer im Kader" rows={2} right={`${foreigners.length}`} info={dr.workPermit ? 'arbeitserlaubnis' : undefined}>
         {foreigners.length ? (
           <div className="reg-flist">
             {foreigners.map((p) => { const s = foreignStatus(p, year); return (
@@ -97,7 +96,8 @@ export function RegistrationView({ g, onChange }: { g: Game; onChange?: () => vo
         ) : <Empty icon="squad">Nur einheimische Spieler im Kader.</Empty>}
       </DashBox>
 
-      <RegistrationBox g={g} onChange={onChange} />
+      {/* Meldelisten je Spieler (Paket 3): die Box „Registrierung“ steht schon in Kader › Kader. */}
+      <RegistrationLists g={g} squad={squad} onChange={onChange} />
     </DashPage>
   );
 }

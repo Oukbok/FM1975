@@ -70,7 +70,7 @@ function JobsTab({ g, onChange }: { g: Game; onChange: () => void }) {
               <button className="dchip" onClick={() => cancel(j.id)} title="Reisekosten werden nicht erstattet">Abbrechen</button>
             </div>
           );
-        }) : <Empty icon="watchlist">Kein Scout unterwegs. Im Spielerpool wählst du einen Spieler und schickst über den Steckbrief oder per Rechtsklick einen Scout los – du wählst, wie genau (50–100 %), die Prognose zeigt Dauer und Kosten. Mit Strg/Umschalt oder den Häkchen auch mehrere auf einmal – ein Scout übernimmt sie nacheinander.</Empty>}
+        }) : <Empty icon="watchlist" action={{ label: 'Spieler suchen', screen: 'spielerpool' }}>Kein Scout unterwegs. Im Spielerpool wählst du einen Spieler und schickst über den Steckbrief oder per Rechtsklick einen Scout los – du wählst, wie genau (50–100 %), die Prognose zeigt Dauer und Kosten. Mit Strg/Umschalt oder den Häkchen auch mehrere auf einmal – ein Scout übernimmt sie nacheinander.</Empty>}
         {(s.queue ?? []).map((q, i) => {
           const r = byId.get(q.id);
           return (

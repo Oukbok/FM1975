@@ -8,6 +8,7 @@ import type { Game } from '../../../game/state';
 import { DashBox, DashPage, KV } from '../../../ui/DashPage';
 import { fmtCompactDM, fmtFullDM } from '../../../ui/format';
 import { LedgerChart } from './LedgerChart';
+import { forecastSeason, INCOME_AREAS, sumIncome } from '../../../game/budgetForecast';
 import { ledgerSeasons, type LedgerPart, type LedgerSeason } from './ledgerModel';
 
 function Legend({ parts }: { parts: LedgerPart[] }) {
@@ -38,11 +39,28 @@ function SeasonBox({ s }: { s: LedgerSeason }) {
   );
 }
 
-function DecadeBox({ list }: { list: LedgerSeason[] }) {
+/** Erste Saison (Paket 3: keine leere Box): Hochrechnung der laufenden Saison wie in Finanzen › Budget. */
+function ForecastBox({ g }: { g: Game }) {
+  const f = forecastSeason(g);
+  const inc = sumIncome(f.income);
+  const out = f.personnel + f.operations + f.youthRunning;
+  const res = inc - out;
+  return (
+    <DashBox title={`Hochrechnung ${g.season}`} info="bilanzJahre" right={<span title="Ohne Transfers und Investitionen. Die erste Saisonbilanz entsteht am Saisonende, dann stehen hier die Kennzahlen über die Jahre.">bis Saisonende</span>}>
+      <KV k="Erwartetes Ergebnis" v={(res >= 0 ? '+' : '−') + fmtCompactDM(Math.abs(res))} color={res >= 0 ? 'var(--green)' : 'var(--red)'} strong />
+      <div className="dsec">Einnahmen · {fmtCompactDM(inc)}</div>
+      {INCOME_AREAS.filter((a) => f.income[a.key] > 0).map((a) => <KV key={a.key} k={a.label} v={fmtCompactDM(f.income[a.key])} />)}
+      <div className="dsec">Feste Kosten · {fmtCompactDM(out)}</div>
+      <KV k="Personal" v={fmtCompactDM(f.personnel)} />
+      <KV k="Betrieb" v={fmtCompactDM(f.operations)} />
+      {f.youthRunning > 0 && <KV k="Nachwuchs" v={fmtCompactDM(f.youthRunning)} />}
+    </DashBox>
+  );
+}
+
+function DecadeBox({ g, list }: { g: Game; list: LedgerSeason[] }) {
   const done = list.filter((s) => !s.live).slice(-10);
-  if (!done.length) {
-    return <DashBox title="Zehn Jahre" info="bilanzJahre"><div className="dnote">Die erste Saisonbilanz entsteht am Saisonende.</div></DashBox>;
-  }
+  if (!done.length) return <ForecastBox g={g} />;
   const sum = done.reduce((a, s) => a + s.result, 0);
   const avgIn = done.reduce((a, s) => a + s.totalIn - (s.income.find((p) => p.cat.fin)?.value ?? 0), 0) / done.length;
   const best = done.reduce((a, s) => (s.result > a.result ? s : a));
@@ -77,7 +95,7 @@ export function LedgerView({ g }: { g: Game }) {
         <div className="dnote bil-note">Zehn Saisons im Blick, ältere durch Scrollen nach links. Fahre über einen Balken für Details, klicke eine Saison für die Aufstellung rechts. Schraffiert: Kreditauszahlung und Tilgung – sie bewegen das Konto, aber nicht das Ergebnis.</div>
       </DashBox>
       <SeasonBox s={cur} />
-      <DecadeBox list={list} />
+      <DecadeBox g={g} list={list} />
     </DashPage>
   );
 }

@@ -69,3 +69,8 @@
 .rgm-foot { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-top: 1px solid var(--border-soft); background: var(--panel); }
 .rgm-note { font-size: var(--fs-m); color: var(--text-2); }
 .rgm-foot .b3 { min-width: 130px; }
+
+/* Kader › Spielermeldung: Box „Meldelisten“ (views/squad/RegistrationLists.tsx) */
+.rgl-head { display: inline-flex; gap: 8px; align-items: center; }
+.rgl-table td.rgl-cell { color: var(--text-4); font-size: var(--fs-s); }
+.rgl-table td.rgl-cell.on { color: var(--text-2); font-weight: 600; }

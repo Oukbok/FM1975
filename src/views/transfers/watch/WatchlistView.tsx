@@ -82,7 +82,7 @@ export function BeobachtungView({ g, onChange = () => {} }: { g: Game; onChange?
                 </span>
               )} />
           ) : (
-            <Empty icon="watchlist">
+            <Empty icon="watchlist" action={active.id === DEFAULT_LIST_ID ? { label: 'Spieler suchen', screen: 'spielerpool' } : undefined}>
               {active.id === DEFAULT_LIST_ID
                 ? 'Noch niemand auf der Liste. „Beobachten“ in der Spielerinfo (Transfermarkt, Spielerpool) oder im Rechtsklick-Menü setzt einen Spieler hierher.'
                 : 'Diese Liste ist leer. Verschiebe Spieler aus einer anderen Liste hierher.'}
