@@ -2,5 +2,5 @@
    ruhiges Symbol, ein Satz (gut lesbar, nicht über die ganze Boxbreite), optional ein Knopf. */
 .dempty .dempty-txt { max-width: 52ch; line-height: 1.45; }
 .dempty .dempty-act { margin-top: 4px; }
-.dempty.dempty-s { min-height: 72px; gap: 8px; font-size: 14px; padding: 8px; }
+.dempty.dempty-s { min-height: 72px; gap: 8px; font-size: var(--fs-m); padding: 8px; }
 .dempty.dempty-s svg { width: 26px; height: 26px; }

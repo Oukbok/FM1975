@@ -194,13 +194,13 @@
 .cmp-page.cmp-tabbed.cmp-mdpage > .cmp-infobox { grid-column: 3 !important; grid-row: 4 !important; }
 .cmp-board .dbox-body { display: flex; flex-direction: column; gap: 8px; overflow: hidden; scroll-snap-type: none; }
 .cmp-board .cmp-board-tabs { flex: none; }
-.cmp-board .cmp-board-title { flex: none; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-3); }
+.cmp-board .cmp-board-title { flex: none; font-size: var(--fs-s); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-3); }
 .cmp-board .cmp-board-body { flex: 1; min-height: 0; overflow-y: auto; scroll-snap-type: y mandatory; }
 
 /* Ligaphase/Gruppen eines Pokals: Tabellen + Begegnungen in einer Box, Aufteilung wie Liga | Begegnungen. */
 .cmp-cupsplit { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 23.5fr); column-gap: 24px; }
 .cmp-cupsplit.solo { grid-template-columns: minmax(0, 1fr); }
 .cmp-cupday { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--border-soft); padding-left: 16px; }
-.cmp-cupday-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border-soft); font-family: var(--font-display); font-size: 15px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-2); }
+.cmp-cupday-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border-soft); font-family: var(--font-display); font-size: var(--fs-l); text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-2); }
 .cmp-cupday-head b { font-weight: 600; }
 .cmp-cupday .md-row.clickable { cursor: pointer; }

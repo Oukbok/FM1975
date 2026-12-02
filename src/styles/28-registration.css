@@ -72,5 +72,5 @@
 
 /* Kader › Spielermeldung: Box „Meldelisten“ (views/squad/RegistrationLists.tsx) */
 .rgl-head { display: inline-flex; gap: 8px; align-items: center; }
-.rgl-table td.rgl-cell { color: var(--text-4); font-size: 13px; }
+.rgl-table td.rgl-cell { color: var(--text-4); font-size: var(--fs-s); }
 .rgl-table td.rgl-cell.on { color: var(--text-2); font-weight: 600; }
