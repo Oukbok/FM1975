@@ -87,7 +87,7 @@ for (const view of VIEWS) {
       await page.screenshot({ path: `${outDir}/${prefix}_${W}_${land}_${TABS.indexOf(t) + 1}.png` });
       if (t === 'Übersicht' && land === LANDS[0]) await sparkChecks(page, `${view} ${land}`, `${outDir}/${prefix}_${W}_hover_${land}`);
     }
-    await page.locator('.cnx-modal .modal-close').click();
+    await page.locator('.cnx-modal .cmx-close').click();
     await page.waitForTimeout(200);
   }
   await page.close();

@@ -10,8 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { countryAlive, countryFacts, countryRef, countryRep, nationInfo } from '../../game/countryProfile';
 import { pyramidFromGame } from '../../game/leaguePyramid';
 import type { Game } from '../../game/state';
-import { Kpi } from '../../ui/DashPage';
-import { vColor } from '../../ui/format';
+import { InfoTip } from '../../ui/InfoTip';
 import { CountryFlag } from '../competition/CountryFlag';
 import Icon from '../Icon';
 import LeaguesTab from './LeaguesTab';
@@ -58,22 +57,25 @@ export function CountryModal({ g, countryKey, zIndex, onClose, onBack, onGoto }:
   return (
     <div ref={root} className="modal-overlay cmx-overlay cnx-overlay" onClick={onClose} style={zIndex ? { zIndex } : undefined}>
       <div className="modal modal-xl cmx-modal cnx-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="mx-head cmx-head cnx-head">
-          {onBack && <button className="cmx-back" onClick={onBack} title="Zurück zum vorherigen Land"><Icon name="swap" size={16} /> Zurück</button>}
+        {/* Kopf wie im Spielerprofil und Vereinsprofil (Wunsch Pascal 12/2026), ohne Etikett „Heimatland“. */}
+        <div className="cmx-head cnx-head">
           <span className="cnx-flag"><CountryFlag country={c.key} height={56} noLink /></span>
           <div className="cmx-id">
-            <div className="mx-sub">{sub}</div>
-            <h2>{c.name}{c.kind === 'home' && <span className="cmx-mine">Heimatland</span>}</h2>
+            <h2 className="cmx-name">{c.name}</h2>
+            {sub && <div className="cmx-land">{sub}</div>}
           </div>
-          <div className="mx-kpis">
-            <Kpi value={rep ? rep.rep.toFixed(0) : '–'} label="Ligaruf" info="ligaruf" />
-            <Kpi value={rep?.rank ? `${rep.rank}.` : '–'} label="Fünfjahreswertung" />
-            <Kpi value={nat?.strength != null ? Math.round(nat.strength) : '–'} label="Nationalteam" color={nat?.strength != null ? vColor(nat.strength) : undefined} />
+          <div className="pp2-keyrow cmx-keys">
+            <div className="pp2-kv"><span>Ligaruf<InfoTip k="ligaruf" /></span><b className="pp2-big">{rep ? rep.rep.toFixed(0) : '–'}</b></div>
+            <div className="pp2-kv"><span>Fünfjahreswertung</span><b className="pp2-big">{rep?.rank ? `${rep.rank}.` : '–'}</b></div>
+            <div className="pp2-kv"><span>Nationalteam</span><b className="pp2-big">{nat?.strength != null ? Math.round(nat.strength) : '–'}</b></div>
           </div>
-          <button className="modal-close" onClick={onClose}>×</button>
+        </div>
+        <div className="pp2-actions cmx-actions">
+          {onBack && <button type="button" className="cmx-back" onClick={onBack} title="Zurück zum vorherigen Land"><Icon name="swap" size={16} /> Zurück</button>}
+          <button type="button" className="pp2-round pp2-close cmx-close" onClick={onClose} title="Schließen"><Icon name="close" size={18} /></button>
         </div>
 
-        <nav className="tabs pp-tabs cmx-tabs">
+        <nav className="tabs pp-tabs pp2-tabs cmx-tabs">
           {TABS.map(([t, l]) => <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>{l}</button>)}
         </nav>
 

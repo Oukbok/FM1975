@@ -11,8 +11,8 @@ import { buildClubProfile } from '../game/clubProfile';
 import { Game, homeCountryKey } from '../game/state';
 import { startTalk } from '../game/transferTalks';
 import { materializeWorldPlayer } from '../game/worldPool';
-import { Kpi } from '../ui/DashPage';
-import { vColor, fmtRep } from '../ui/format';
+import { fmtRep } from '../ui/format';
+import { clubAccent } from '../ui/clubAccent';
 import { openContractScreen } from '../screens/contract/contractOpen';
 import ClubCrest from './ClubCrest';
 import Icon from './Icon';
@@ -63,29 +63,35 @@ export default function ClubModal({ g, clubId, nonce, onChange, onClose, onBack,
     setTalkErr(null); onChange(); openContractScreen({ kind: 'transfer', talkId: r.id });
   };
   const props = { g, d, openPlayer: setSelPlayer };
+  const accent = clubAccent(d.colors);
   // Landesflagge im Kopf (Klick öffnet das Länderprofil): Ausland aus dem Profil, DDR-Vereine bis zur Einheit, sonst Heimatland.
   const flagKey = d.foreign?.countryKey ?? (isDdrClub(g, clubId) && g.calendar.currentDate < '1990-10-03' ? 'DDR' : homeCountryKey(g));
 
   return (
     <div className="modal-overlay cmx-overlay" onClick={onClose} style={zIndex ? { zIndex } : undefined}>
-      <div className="modal modal-xl cmx-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="mx-head cmx-head" style={{ ['--club' as string]: d.colors.primary }}>
-          {onBack && <button className="cmx-back" onClick={onBack} title="Zurück zum vorherigen Verein"><Icon name="swap" size={16} /> Zurück</button>}
+      <div className="modal modal-xl cmx-modal" data-mine={d.isPlayerClub ? '' : undefined} onClick={(e) => e.stopPropagation()}
+        style={{ ['--club' as string]: d.colors.primary, ['--pp-club' as string]: accent.accent, ['--pp-club-rgb' as string]: accent.rgb }}>
+        {/* Kopf wie im Spielerprofil (Wunsch Pascal 12/2026): dezent in der Vereinsfarbe getönt,
+            Name groß in Antonio, Kennzahlen als Beschriftung über dem Wert; kein Etikett „dein Verein“. */}
+        <div className="cmx-head">
           <ClubCrest club={d.crestClub} size={84} />
           <div className="cmx-id">
-            <div className="mx-sub cmx-land"><CountryFlag country={flagKey} height={14} />{[d.city, d.founded ? `gegründet ${d.founded}` : null, d.divisionLabel].filter(Boolean).join(' · ')}</div>
-            <h2>{d.name}{d.isPlayerClub && <span className="cmx-mine">dein Verein</span>}</h2>
+            <h2 className="cmx-name">{d.name}</h2>
+            <div className="cmx-land"><CountryFlag country={flagKey} height={14} />{[d.city, d.founded ? `gegründet ${d.founded}` : null, d.divisionLabel].filter(Boolean).join(' · ')}</div>
             <HonourStrip g={g} clubId={clubId} />
           </div>
-          <div className="mx-kpis">
-            <Kpi value={d.tablePosition != null ? `${d.tablePosition}.` : '–'} label="Platz" />
-            <Kpi value={<EstAvg e={d.eleven} fallback={d.strength} />} label="Ø Stärke (Elf)" />
-            <Kpi value={fmtRep(d.reputation)} label="Ansehen" />
+          <div className="pp2-keyrow cmx-keys">
+            <div className="pp2-kv"><span>Platz</span><b className="pp2-big">{d.tablePosition != null ? `${d.tablePosition}.` : '–'}</b></div>
+            <div className="pp2-kv"><span>Ø Stärke (Elf)</span><b className="pp2-big"><EstAvg e={d.eleven} fallback={d.strength} /></b></div>
+            <div className="pp2-kv"><span>Ansehen</span><b className="pp2-big">{fmtRep(d.reputation)}</b></div>
           </div>
-          <button className="modal-close" onClick={onClose}>×</button>
+        </div>
+        <div className="pp2-actions cmx-actions">
+          {onBack && <button type="button" className="cmx-back" onClick={onBack} title="Zurück zum vorherigen Verein"><Icon name="swap" size={16} /> Zurück</button>}
+          <button type="button" className="pp2-round pp2-close cmx-close" onClick={onClose} title="Schließen"><Icon name="close" size={18} /></button>
         </div>
 
-        <nav className="tabs pp-tabs cmx-tabs">
+        <nav className="tabs pp-tabs pp2-tabs cmx-tabs">
           {TABS.map(([t, l]) => <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>{l}</button>)}
         </nav>
 

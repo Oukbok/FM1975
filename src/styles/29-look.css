@@ -120,8 +120,7 @@ td.ctr > .posb { justify-content: flex-start; }
 /* ---- Popups ---------------------------------------------------------------- */
 .mx-head h2 { font-weight: 600; }
 .modal-close { border-radius: var(--r-m); }
-/* Vereinsprofil-Kopf: Vereinsfarbe nur als feine Linie */
-.cmx-head::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--club, var(--border)); opacity: 0.85; }
+/* Vereinsprofil: Vereinsfarbe als feine Linie oben am Fenster (31-profiles.css) */
 
 /* ---- Zentrale (nur Farben/Schrift – Layout, Boxenhöhen und Footer unverändert) ---- */
 .dxf-balance-val { color: var(--text); font-family: var(--font-display); font-weight: 500; letter-spacing: 0.3px; }

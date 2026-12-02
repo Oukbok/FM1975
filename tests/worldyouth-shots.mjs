@@ -75,7 +75,7 @@ const n = await links.count();
 for (let i = 0; i < n; i++) {
   await links.nth(i).click();
   await page.waitForTimeout(500);
-  if (!(await page.locator('.cmx-mine').count())) break;
+  if (!(await page.locator('.cmx-modal[data-mine]').count())) break;
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
 }
 await page.locator('.cmx-tabs button:has-text("Jugend")').click();
