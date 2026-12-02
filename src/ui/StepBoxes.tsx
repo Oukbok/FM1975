@@ -18,15 +18,17 @@ function toneOf(level: number, of: number, tone: 'quality' | 'heat'): number {
   return of === 5 ? level : Math.round(1 + ((level - 1) * 4) / Math.max(1, of - 1));
 }
 
-export function LevelBoxes({ level, of = 5, tone = 'quality', size = 'm', label, title, className }: {
+export function LevelBoxes({ level, of = 5, tone = 'quality', size = 'm', label, title, className, pending }: {
   level: number | null; of?: number; tone?: 'quality' | 'heat' | 'plain'; size?: Size; label?: string; title?: string; className?: string;
+  /** Im Bau bis zu dieser Stufe: Kästchen gestrichelt (Akademie, Gelände). */
+  pending?: number;
 }) {
   const lv = level == null ? null : Math.max(0, Math.min(of, Math.round(level)));
   const t = lv == null || tone === 'plain' ? 0 : toneOf(lv, of, tone);
   return (
     <span className={`stepbox sb-${size}${tone === 'plain' ? ' sb-plain' : ''}${lv == null ? ' unknown' : ''}${className ? ` ${className}` : ''}`} data-tone={t || undefined}
       role="img" aria-label={label ?? title} title={title}>
-      {Array.from({ length: of }, (_, i) => <i key={i} className={lv != null && i < lv ? 'on' : undefined} />)}
+      {Array.from({ length: of }, (_, i) => <i key={i} className={lv != null && i < lv ? 'on' : pending != null && i < pending ? 'pend' : undefined} />)}
     </span>
   );
 }

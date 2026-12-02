@@ -36,7 +36,7 @@ await page.click('.tn-sub-item:has-text("Freizeit")');
 await page.click('.pv-plan-row >> nth=0 >> .pv-step-btn >> nth=1');
 await page.click('.pv-choice:has-text("Golf")');
 await page.waitForTimeout(300);
-const plan = await page.locator('.pv-plan-row >> nth=0 >> .pv-dots i.on').count();
+const plan = await page.locator('.pv-plan-row >> nth=0 >> .stepbox i.on').count();
 console.log(`Erholung nach Klick: ${plan} Punkte; Golf gewählt: ${await page.locator('.pv-choice.on:has-text("Golf")').count()}`);
 // Story im Posteingang
 await page.click('.hd-nav-item:has-text("Zentrale")');
