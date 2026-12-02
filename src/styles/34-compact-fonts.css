@@ -17,21 +17,6 @@
 [data-fs] .cal-sheet-day { font-size: 23px; }
 [data-fs] .cal-sheet-wd { font-size: 13px; }
 [data-fs] .cal-sheet-ev-txt { font-size: 14px; }
-@media (max-width: 1340px) {
-  [data-fs] .cal-sheet-day { font-size: 24px; }
-}
-@media (max-width: 1180px) {
-  [data-fs] .cal-sheet-day { font-size: 22px; }
-  [data-fs] .cal-sheet-ev-txt { font-size: 14px; }
-}
-@media (max-width: 1040px) {
-  [data-fs] .cal-sheet-day { font-size: 20px; }
-  [data-fs] .cal-sheet-head { font-size: 13px; }
-  [data-fs] .cal-sheet-ev-txt { font-size: 13px; }
-}
-@media (max-width: 900px) {
-  [data-fs] .cal-sheet-day { font-size: 19px; }
-}
 [data-fs] button { font-size: 17.6px; }
 [data-fs] .btn-continue { font-size: 17.6px; }
 [data-fs] .btn-sm { font-size: 17.6px; }
@@ -250,10 +235,6 @@
 [data-fs] .cal-wd { font-size: 15px; }
 [data-fs] .cal-dom { font-size: 20px; }
 [data-fs] .cal-cell-ev-txt { font-size: 15.5px; }
-@media (max-width: 720px) {
-  [data-fs] .cal-dom { font-size: 17.6px; }
-  [data-fs] .cal-cell-ev-txt { font-size: 14px; }
-}
 [data-fs] .micro { font-size: 14.5px; }
 [data-fs] .seg-btn { font-size: 17.6px; }
 
@@ -264,9 +245,6 @@
 [data-fs] .ah-fact { font-size: 17.6px; }
 [data-fs] .ah-fact b { font-size: 17.6px; }
 [data-fs] .tn-date { font-size: 17.6px; }
-@media (max-width: 720px) {
-  [data-fs] .tn-main-item { font-size: 15px; }
-}
 
 /* 15-header-menu.css */
 [data-fs] .menu-dd-item { font-size: 17.6px; }
@@ -1018,9 +996,6 @@
 [data-fs] .sub3-tabs .tab { font-size: 17.6px; }
 [data-fs] .sub3-n { font-size: 17.6px; }
 [data-fs] .sub3-page-n { font-size: 17.6px; }
-@media (max-width: 1500px) {
-  [data-fs] .sub3-tabs .tab { font-size: 17.6px; }
-}
 
 /* 28-pool.css */
 [data-fs] .pool-filter > label { font-size: 17.6px; }
@@ -1920,7 +1895,6 @@
 [data-fs] .pp2-posline { font-size: 17.6px; }
 [data-fs] .pp2-posline > b { font-size: 17.6px; }
 [data-fs] .modal .pp2-h { font-size: 22px; }
-[data-fs] .pp2-forpos { font-size: 17.6px; }
 [data-fs] .pp2-select { font-size: 17.6px; }
 [data-fs] .pp2-sgt { font-size: 15.5px; }
 [data-fs] .pp2-prog { font-size: 17.6px; }
@@ -2201,11 +2175,6 @@
 [data-fs] .aw-pick-div { font-size: 17.6px; }
 [data-fs] .aw-pick .dselect { font-size: 17.6px; }
 [data-fs] .aw-years td .muted { font-size: 17.6px; }
-@media (max-width: 1500px) {
-  [data-fs] .aw-name,
-  [data-fs] button.aw-name { font-size: 21px; }
-  [data-fs] .aw-kpi b { font-size: 21px; }
-}
 [data-fs] .gb-kicker { font-size: 18px; }
 [data-fs] .gb-title { font-size: 56px; }
 [data-fs] .gb-sub { font-size: 18px; }
@@ -2223,24 +2192,12 @@
 [data-fs] .gb-est { font-size: 17.6px; }
 [data-fs] .gb-list h3 { font-size: 17.6px; }
 [data-fs] .gb-foot-note { font-size: 17.6px; }
-@media (max-height: 820px) {
-  [data-fs] .gb-title { font-size: 42px; }
-  [data-fs] .gb-pod-name { font-size: 22px; }
-  [data-fs] .gb-pod.p1 .gb-pod-name { font-size: 26px; }
-  [data-fs] .gb-why { font-size: 17.6px; }
-  [data-fs] .gb-kpi b { font-size: 18px; }
-}
 [data-fs] .gbt-sub { font-size: 17.6px; }
 [data-fs] .tos-chip-n { font-size: 17.6px; }
 [data-fs] .tos-chip-g { font-size: 17.6px; }
 [data-fs] .tos-list li { font-size: 17.6px; }
 [data-fs] .tos-list-n { font-size: 17.6px; }
 [data-fs] .tos-list-c { font-size: 17.6px; }
-@media (max-width: 1500px) {
-  [data-fs] .tos-chip-n { font-size: 17.6px; }
-  [data-fs] .tos-chip-g { font-size: 15px; }
-  [data-fs] .tos-list li { font-size: 17.6px; }
-}
 [data-fs] .aw-page .gbt-sub { font-size: 17.6px; }
 [data-fs] .aw-page .aw-cat { font-size: 17.6px; }
 [data-fs] .aw-page .aw-tag { font-size: 17.6px; }
@@ -2338,10 +2295,6 @@
 [data-fs] .tro-fk { font-size: 17.6px; }
 [data-fs] .tro-fv { font-size: 17.6px; }
 [data-fs] .tro-note { font-size: 17.6px; }
-@media (max-width: 1500px) {
-  [data-fs] .tro-season { font-size: 26px; }
-  [data-fs] .tro-fv { font-size: 17.6px; }
-}
 
 /* 28-merch.css */
 [data-fs] .mc-tag { font-size: 17.6px; }

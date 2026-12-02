@@ -101,14 +101,6 @@
   .tro-head, .tro-pedestal, .tro-facts { animation: none; }
 }
 
-/* Kleinere Bildschirme: Eckdaten unter die Trophäe */
-@media (max-width: 1500px) {
-  .tro-show { grid-template-columns: minmax(0, 1.2fr) minmax(190px, 0.8fr); padding: 16px 20px; }
-  .tro-season { font-size: 26px; }
-  .tro-fv { font-size: 15px; }
-  .tro-cat { padding: 8px 14px 9px; }
-}
-
 /* Seite Verein › Erfolge (unter dem dritten Menü): Kategorie-Leiste über der Liste in der linken
    Spalte, Vitrine rechts über die volle Höhe – beide Boxen beginnen auf Höhe der übrigen Seiten. */
 .tro-cab-page .tro-cats { grid-column: 1; grid-row: 1; padding: 0 4px; overflow: hidden; }

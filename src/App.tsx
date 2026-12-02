@@ -170,7 +170,7 @@ export default function App() {
   );
 
   return (
-    <DisplayFrame resolution={settings.resolution} uiScale={settings.uiScale}>
+    <DisplayFrame resolution={settings.resolution} uiScale={settings.uiScale} fontLift={!!settings.fontLift}>
       {content}
       {loadErr && (
         <div className="load-error" role="alert">

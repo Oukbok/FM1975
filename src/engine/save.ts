@@ -339,6 +339,8 @@ export interface AppSettings {
   displayMode: DisplayMode;
   /** UI-Skalierung in Prozent (80–150), Default 100. */
   uiScale: number;
+  /** Kleine Bildschirme: Schrift vergrößern (ändert die Proportionen gegenüber 4K; Standard aus). */
+  fontLift?: boolean;
   /** Textmodus: Lesetempo des Tickers. */
   matchTextSpeed?: 'langsam' | 'normal' | 'schnell' | 'rasant';
   /** Textmodus: Spannungsmoment bei Großchancen (Text löst sich erst spät auf). */

@@ -103,6 +103,3 @@
 /* --- Termine (rechte Spalte) ------------------------------------------------ */
 .calm-next .rl-row { grid-template-columns: 92px minmax(0, 1fr); }
 
-@media (max-width: 1500px) {
-  .calm-list .calm-row { grid-template-columns: 84px 100px minmax(0, 1fr) minmax(0, 0.7fr) 54px; }
-}

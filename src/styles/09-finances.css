@@ -42,10 +42,6 @@
 
 .fin-chart-card { padding: 14px 16px 8px; }
 .fin-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-@media (max-width: 780px) {
-  .fin-hero { grid-template-columns: 1fr; }
-  .fin-cols { grid-template-columns: 1fr; }
-}
 
 .fin-bar-row { display: grid; grid-template-columns: 150px 1fr auto; align-items: center; gap: 10px; padding: 5px 0; }
 .fin-bar-label { font-size: 13px; display: flex; align-items: center; gap: 6px; }

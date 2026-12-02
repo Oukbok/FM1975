@@ -142,17 +142,6 @@
 /* Kein Hover-Effekt am Zahnrad (bewusst entfernt). */
 .hd-gear svg { width: 24px; height: 24px; }
 
-@media (max-width: 1080px) {
-  .hd-balance-lbl { display: none; }
-}
-@media (max-width: 860px) {
-  .hd-logo-title { display: none; }
-  .hd-club-name { display: none; }
-}
-@media (max-width: 780px) {
-  .hd-bar { gap: 12px; }
-  .hd-nav { display: none; }
-}
 
 /* Kontostand: grün bei Guthaben, rot im Minus (Wunsch Pascal) */
 .hd-balance-val.pos { color: var(--pos, var(--green)); }

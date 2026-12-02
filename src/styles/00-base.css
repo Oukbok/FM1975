@@ -585,8 +585,6 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.2px; }
   text-overflow: ellipsis;
 }
 .cal-next-empty { font-size: 10px; font-weight: 600; color: var(--text-3); opacity: 0.7; }
-@media (max-width: 1180px) { .cal-next { min-width: 100px; max-width: 140px; padding: 4px 8px; } }
-@media (max-width: 1040px) { .cal-next { display: none; } }
 .cal-sheet {
   position: relative;
   display: flex;
@@ -687,32 +685,6 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.2px; }
 /* Responsive Leiter: Kacheln schrumpfen, damit Wappen links + Buttons rechts
    auf schmaleren Viewports weiterhin in eine Zeile passen. Auf breiten/4K-Screens
    ist der Balken ohnehin auf --bar-max (1360px) zentriert → 100px-Kacheln passen. */
-@media (max-width: 1340px) {
-  .cal-sheet { width: 88px; flex-basis: 88px; }
-  .cal-sheet-day { font-size: 24px; }
-  .top-nav { top: 60px; }
-}
-@media (max-width: 1180px) {
-  .cal-strip { gap: 6px; }
-  .cal-sheet { width: 72px; flex-basis: 72px; }
-  .cal-sheet-day { font-size: 22px; }
-  .cal-sheet-ev-txt { font-size: 10px; }
-  .top-nav { top: 60px; }
-}
-@media (max-width: 1040px) {
-  .cal-sheet { width: 58px; flex-basis: 58px; }
-  .cal-sheet-day { font-size: 20px; }
-  .cal-sheet-head { font-size: 9px; letter-spacing: 0.8px; }
-  .cal-sheet-ev-txt { font-size: 9px; }
-  .cal-sheet-ico { width: 12px; height: 12px; }
-  .cal-sheet-ev { min-height: 26px; padding: 0 3px; }
-  .top-nav { top: 60px; }
-}
-@media (max-width: 900px) {
-  .cal-sheet { width: 52px; flex-basis: 52px; }
-  .cal-sheet-day { font-size: 19px; }
-  .top-nav { top: 60px; }
-}
 
 /* ---------------------------------------------------------------------------
    Buttons
@@ -806,8 +778,6 @@ button.active {
   grid-template-columns: repeat(3, 1fr);
   gap: 14px;
 }
-@media (max-width: 980px) { .dash-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 640px) { .dash-grid { grid-template-columns: 1fr; } }
 
 .section-title { font-size: 20px; font-weight: 800; margin-bottom: 14px; letter-spacing: -0.4px; }
 .section-title .accent { color: var(--accent); }

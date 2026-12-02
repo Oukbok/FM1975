@@ -230,6 +230,17 @@ export function SettingsScreen({ settings, onBack, onSave }: {
         <div className="row-between dim micro" style={{ marginTop: 2 }}>
           <span>80%</span><span>100%</span><span>150%</span>
         </div>
+        <p className="dim mini" style={{ margin: '10px 0 0' }}>
+          Das Spiel ist für 4K gestaltet und wird auf jedem Bildschirm 1:1 verkleinert – alles behält dieselben Proportionen.
+          Wirkt es auf einem kleinen Bildschirm zu klein, hilft eine höhere UI-Skalierung (mehr Platz je Element, weniger Inhalt je Seite).
+        </p>
+        <div className="toggle-row mt16">
+          <label className="toggle-item">
+            <input type="checkbox" checked={!!s.fontLift} onChange={(e) => setS({ ...s, fontLift: e.target.checked })} />
+            <span className={`toggle ${s.fontLift ? 'on' : ''}`}></span>
+            Schrift auf kleinen Bildschirmen vergrößern (Laptop, Steam Deck – Spalten werden dann enger)
+          </label>
+        </div>
       </div>
 
       {/* --- Textmodus --- */}

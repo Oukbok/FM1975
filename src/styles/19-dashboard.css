@@ -41,27 +41,6 @@
 .dashx-kader { grid-area: kader; }
 .dashx-termine { grid-area: termine; }
 
-@media (max-width: 1200px) {
-  .dashx {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      "verein    tabelle"
-      "naechstes finanzen"
-      "kader     termine";
-  }
-}
-@media (max-width: 760px) {
-  .dashx {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "verein"
-      "tabelle"
-      "naechstes"
-      "finanzen"
-      "kader"
-      "termine";
-  }
-}
 
 /* --- Kategorie-Dashboards: Boxen an GLEICHEN Positionen/Groessen wie die 6
    Zentrale-Boxen, mit FIXER Groesse (kein inhaltsgetriebenes Schrumpfen). ---
@@ -90,12 +69,6 @@
 .dashx-cat > .card { display: flex; flex-direction: column; min-width: 0; padding: 7px 15px; }
 /* Gleiche Schrift wie die Zentrale-Boxen (--font-ui). */
 .shell-dashlike .dashx-cat { font-family: var(--font-ui); }
-@media (max-width: 1200px) {
-  .dashx-cat { grid-template-columns: 1fr 1fr; }
-}
-@media (max-width: 760px) {
-  .dashx-cat { grid-template-columns: 1fr; grid-template-rows: auto; row-gap: 14px; padding: 8px 0; }
-}
 
 /* --- Karten-Kopfzeile --- */
 .dxh { display: flex; align-items: center; gap: 9px; padding-bottom: 9px; margin-bottom: 12px; border-bottom: 1px solid var(--border-soft); }

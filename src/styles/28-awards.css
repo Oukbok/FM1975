@@ -97,10 +97,6 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
 .aw-years td.aw-best { font-weight: 600; }
 .aw-years td .muted { font-size: 13px; }
 
-@media (max-width: 1500px) {
-  .aw-name, button.aw-name { font-size: 21px; }
-  .aw-kpi b { font-size: 21px; }
-}
 
 /* =============================================================================
    GALA KRISTALLSTERN (.gb-*) – screens/gala/GalaShow.tsx + GalaParts.tsx
@@ -183,16 +179,6 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
 @media (prefers-reduced-motion: reduce) {
   .gb-kicker, .gb-title, .gb-sub, .gb-intro p, .gb-trophy, .gb-pod-in, .gb-list { animation: none; }
 }
-@media (max-height: 820px) {
-  .gb-title { font-size: 42px; }
-  .gb-pod { height: 330px; padding: 12px 14px 10px; }
-  .gb-pod.p1 { height: 380px; }
-  .gb-pod.p2 { height: 355px; }
-  .gb-pod-in { gap: 5px; }
-  .gb-pod-name { font-size: 22px; } .gb-pod.p1 .gb-pod-name { font-size: 26px; }
-  .gb-why { font-size: 13px; }
-  .gb-kpi b { font-size: 18px; }
-}
 
 /* Seite: Kristallstern oben (GoldenBallTop.tsx) + Wahl Wertung/Saison mit Pfeilen */
 .aw-pick .b3-icon { width: 32px; padding: 0; }
@@ -255,12 +241,6 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
 .tos-list li.mine { box-shadow: inset 3px 0 0 var(--accent); padding-left: 6px; }
 .tos-list li.mine .tos-list-n { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .tos-chip { animation: none; } }
-@media (max-width: 1500px) {
-  .tos-chip { min-width: 54px; max-width: 92px; padding: 1px 5px; }
-  .tos-chip-n { max-width: 82px; font-size: 12px; }
-  .tos-chip-g { font-size: 11px; }
-  .tos-list li { font-size: 13px; padding: 2px 0; }
-}
 
 /* =============================================================================
    Lesbarkeit + Gesichter (Rückmeldung Pascal): Seite Statistiken › Auszeichnungen

@@ -171,15 +171,6 @@
 .cal-cell.cal-acc-gold .cal-cell-ico { color: var(--gold); }
 .cal-cell.cal-acc-gold .cal-cell-ev-txt { color: var(--gold); }
 
-/* Responsive: auf schmaleren Breiten kompakter, aber lesbar */
-@media (max-width: 720px) {
-  .cal-grid { gap: 5px; }
-  .cal-cell { min-height: 64px; padding: 5px 6px; }
-  .cal-dom { font-size: 16px; }
-  .cal-cell-ev-txt { font-size: 10px; }
-  .cal-cell-ico { width: 13px; height: 13px; }
-}
-
 .cal-legend { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 .cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .lg { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid var(--border); }
