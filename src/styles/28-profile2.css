@@ -205,14 +205,13 @@
 .pp2-skill-cols.three .pp2-srow { grid-template-columns: minmax(0, 1fr) 30px 28px; }
 .pp2-skill-col { min-width: 0; }
 .pp2-sgroup { margin-bottom: 4px; }
-/* Gruppenkopf als dunkelblaues Band wie die Boxköpfe, rechts der Gruppendurchschnitt (Wunsch Pascal 12/2026, Mockup 1) */
+/* Gruppenkopf als dunkelblaues Band wie die Boxköpfe (Wunsch Pascal 12/2026, Mockup 1; ohne Durchschnitt) */
 .pp2-sgt {
   display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
   font-family: var(--font-display); font-size: var(--fs-m); font-weight: 500; color: var(--navy-ink); text-transform: uppercase; letter-spacing: 1px;
   background: var(--navy); border-radius: var(--r-s); padding: 3px 8px; margin: 6px 0 2px;
 }
 .pp2-sgroup:first-child .pp2-sgt { margin-top: 0; }
-.pp2-sgt-avg { font-family: var(--font-ui); font-size: var(--fs-s); font-weight: 700; letter-spacing: 0; color: var(--navy-ink-2); text-transform: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pp2-srow {
   display: grid; grid-template-columns: minmax(0, 1fr) 38px 30px; align-items: center; gap: 6px;
   padding: var(--sk-pad, 1px) 0; border-bottom: 1px solid var(--border-soft);
@@ -402,23 +401,30 @@
 .pp3-hon .dim { color: var(--text-4); font-size: var(--fs-s); text-align: right; }
 
 /* Aktionsleiste */
-.pp3-actbar { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding-top: 10px; margin-top: 8px; border-top: 1px solid var(--border-soft); }
-.pp3-actwrap { position: relative; display: inline-flex; }
-.pp3-actwrap.gap { margin-left: 14px; }
-.pp3-act { width: 40px; height: 40px; }
-.pp3-act .game-icon { width: 20px; height: 20px; }
-.pp3-act:disabled { opacity: 0.35; cursor: default; }
-.pp3-act:disabled:hover { border-color: var(--border); color: var(--text-2); }
-.pp3-act.on { border-color: var(--accent); color: var(--accent); }
-.pp3-acttip {
-  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 5;
-  white-space: nowrap; font-size: var(--fs-s); color: var(--text); background: var(--elevated);
-  border: 1px solid var(--border); border-radius: var(--r-m); padding: 4px 8px; box-shadow: var(--shadow);
-  opacity: 0; pointer-events: none; transition: opacity 0.1s;
+.pp3-actbar {
+  position: relative; flex: 0 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+  padding-top: 8px; margin: 8px 6px var(--pp-foot-h) 0; border-top: 1px solid var(--border-soft);
 }
-.pp3-actwrap:first-child .pp3-acttip { left: 0; transform: none; }
-.pp3-actwrap:hover .pp3-acttip, .pp3-actwrap:focus-within .pp3-acttip { opacity: 1; }
-.pp3-actnote { font-size: var(--fs-s); color: var(--text-3); margin-left: 8px; }
+/* Unterkante der Knöpfe = Trennlinie über der Legende links (Wunsch Pascal 12/2026) */
+.pp2 { --pp-foot-h: 26px; }
+.pp2-skills-foot { height: var(--pp-foot-h); box-sizing: border-box; }
+/* Zweizeilige Aktionsknöpfe (Wunsch Pascal 12/2026, Mockup 10): Symbol, Titel, kurze Erklärung */
+.pp3-act2 {
+  min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; align-items: center;
+  text-align: left; padding: 6px 9px; background: var(--btn-bg); border: 1px solid var(--border); border-radius: var(--r-m);
+  font: inherit; color: var(--text); cursor: pointer;
+}
+.pp3-act2 .game-icon { grid-row: span 2; width: 18px; height: 18px; }
+.pp3-act2 b { font-size: var(--fs-s); font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp3-act2 small { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp3-act2:hover:not(:disabled) { background: var(--btn-bg-hover); border-color: var(--text-4); }
+.pp3-act2:disabled { opacity: 0.45; cursor: default; }
+.pp3-act2.on { border-color: var(--accent); }
+.pp3-actnote {
+  position: absolute; left: 0; bottom: calc(100% + 6px); max-width: 100%; z-index: 5;
+  font-size: var(--fs-s); color: var(--text); background: var(--elevated); border: 1px solid var(--border);
+  border-radius: var(--r-m); padding: 4px 8px; box-shadow: var(--shadow); pointer-events: none;
+}
 .pp3-clubcell { display: inline-flex; align-items: center; gap: 6px; }
 .pp2-row .cflag-nat { margin-right: 8px; }
 
