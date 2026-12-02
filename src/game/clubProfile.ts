@@ -236,14 +236,57 @@ function matchLines(g: Game, clubId: string, year: number): ClubMatchLine[] {
   ];
   for (const [comp, cup] of cups) {
     for (const rd of cup?.rounds ?? []) {
+      // Gruppen/Ligaphase (Europapokal 2.0) – auch vor `drawn` der K.-o.-Runde vorhanden.
+      for (const gr of rd.groups ?? []) for (const m of gr.matches) {
+        if (m.home !== clubId && m.away !== clubId) continue;
+        push(m.date, m.home, m.away, m.hg, m.ag, comp);
+      }
       if (!rd.drawn) continue;
       for (const t of rd.ties) {
         if (t.homeClubId !== clubId && t.awayClubId !== clubId) continue;
-        push(t.date, t.homeClubId, t.awayClubId, t.played ? t.homeGoals : null, t.played ? t.awayGoals : null, comp);
+        // Hin- und Rückspiel (Europapokal 2.0) als eigene Spiele, sonst die Begegnung selbst.
+        if (t.legs?.length) for (const l of t.legs) push(l.date, l.home, l.away, l.played ? l.homeGoals : null, l.played ? l.awayGoals : null, comp);
+        else push(t.date, t.homeClubId, t.awayClubId, t.played ? t.homeGoals : null, t.played ? t.awayGoals : null, comp);
       }
     }
   }
   return lines;
+}
+
+// Auslandsvereine mit vollem Kader (Europapokal-/Weltpokal-Gegner, `w_…`/`euroClubs`) bleiben Auslandsvereine:
+// Land, Liga und Tabellenplatz aus der Welt, nicht aus der Heimat (Wunsch Pascal).
+function foreignOf(g: Game, clubId: string, inHomeTable: boolean): ForeignInfo | undefined {
+  const full = g.clubs[clubId];
+  const foreignFull = !!full && (clubId.startsWith('w_') || !!g.euroClubs?.[clubId]) && !inHomeTable;
+  return full && !foreignFull ? undefined : foreignInfo(g, clubId);
+}
+
+/** Laufende Auslandsliga (game/worldLeagues.ts) als Spielzeilen. */
+function foreignLines(g: Game, clubId: string, year: number, live: ForeignLive | null): ClubMatchLine[] {
+  return (live?.games ?? []).map((x) => {
+    const home = x.home === clubId, oppId = home ? x.away : x.home;
+    const done = x.hg != null && x.ag != null;
+    const gf = home ? x.hg : x.ag, ga = home ? x.ag : x.hg;
+    return {
+      date: x.date, oppId, opponent: clubView(g, oppId, year).name, homeAway: home ? 'H' : 'A', comp: 'Liga',
+      score: done ? `${gf}:${ga}` : null, result: done ? (gf! > ga! ? 'W' : gf! < ga! ? 'L' : 'D') : undefined, upcoming: !done,
+    } as ClubMatchLine;
+  });
+}
+
+/** Form = letzte n Ergebnisse aus allen Wettbewerben (Liga, Landespokal, Europapokal, Auslandsliga),
+ *  älteste zuerst. Gemeinsame Quelle für Vereinsprofil, Zentrale und „Nächstes Spiel“. */
+function formFromLines(lines: ClubMatchLine[], n = 5): ('W' | 'D' | 'L')[] {
+  return lines.filter((m) => !m.upcoming && m.result).sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, n).map((m) => m.result!).reverse();
+}
+
+export function recentForm(g: Game, clubId: string, n = 5): ('W' | 'D' | 'L')[] {
+  const year = seasonStartYear(g.season);
+  const lines = matchLines(g, clubId, year);
+  const fi = foreignOf(g, clubId, !!findRow(g, clubId));
+  if (fi) lines.push(...foreignLines(g, clubId, year, foreignLive(g, clubId, fi.countryKey)));
+  return formFromLines(lines, n);
 }
 
 // Baut die vollständigen Anzeigedaten eines Vereins für das Vereinsprofil.
@@ -258,10 +301,7 @@ export function buildClubProfile(g: Game, clubId: string): ClubProfileData {
   const worldSq = full ? [] : worldSquadPreview(g, clubId).map((p) => shownPlayer(g, p)).sort((a, b) => b.overall - a.overall);
   const squad = full ? squadOfClub(g, full) : worldSq;
   const info = full ? undefined : worldClubInfo(g, clubId);
-  // Auslandsvereine mit vollem Kader (Europapokal-/Weltpokal-Gegner, `w_…`/`euroClubs`) bleiben Auslandsvereine:
-  // Land, Liga und Tabellenplatz aus der Welt, nicht aus der Heimat (Wunsch Pascal).
-  const foreignFull = !!full && (clubId.startsWith('w_') || !!g.euroClubs?.[clubId]) && !found;
-  const foreign = full && !foreignFull ? undefined : foreignInfo(g, clubId);
+  const foreign = foreignOf(g, clubId, !!found);
   const mine = squadOfClub(g, g.clubs[g.managedClubId]);
   // Wunsch Pascal: Ø der stärksten Elf (nicht aller Spieler), fremde nach Schätzung.
   const eleven = squad.length ? bestEleven(g, squad) : null;
@@ -269,15 +309,7 @@ export function buildClubProfile(g: Game, clubId: string): ClubProfileData {
   const lines = matchLines(g, clubId, year);
   // Auslandsverein: laufende Liga Spieltag für Spieltag (game/worldLeagues.ts) wie die deutschen Ligen.
   const live: ForeignLive | null = foreign ? foreignLive(g, clubId, foreign.countryKey) : null;
-  for (const x of live?.games ?? []) {
-    const home = x.home === clubId, oppId = home ? x.away : x.home;
-    const done = x.hg != null && x.ag != null;
-    const gf = home ? x.hg : x.ag, ga = home ? x.ag : x.hg;
-    lines.push({
-      date: x.date, oppId, opponent: clubView(g, oppId, year).name, homeAway: home ? 'H' : 'A', comp: 'Liga',
-      score: done ? `${gf}:${ga}` : null, result: done ? (gf! > ga! ? 'W' : gf! < ga! ? 'L' : 'D') : undefined, upcoming: !done,
-    });
-  }
+  lines.push(...foreignLines(g, clubId, year, live));
   const finished = lines.filter((m) => !m.upcoming).sort((a, b) => b.date.localeCompare(a.date));
   const upcoming = lines.filter((m) => m.upcoming).sort((a, b) => a.date.localeCompare(b.date));
   const vsOwn = (m: ClubMatchLine) => m.oppId === g.managedClubId;
@@ -324,7 +356,7 @@ export function buildClubProfile(g: Game, clubId: string): ClubProfileData {
     points: row?.points ?? live?.points,
     played: row?.played ?? live?.played,
     goals: row ? `${row.goalsFor}:${row.goalsAgainst}` : live?.goals,
-    form: row?.form ?? live?.form,
+    form: formFromLines(lines),
     isPlayerClub: clubId === g.managedClubId,
     fullClub: full,
     squad,

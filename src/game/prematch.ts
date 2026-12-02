@@ -83,7 +83,7 @@ function sideOf(g: Game, id: string, ranks: Map<string, number>, rankOf: number)
   const prof = buildClubProfile(g, id);
   let strength = clubStrengthFor(g, id);
   try { if (club) strength = calculateTeamStrength(club, g.players).overall; } catch { /* Anzeige */ }
-  const form = prof.lastMatches.filter((m) => m.result).slice(0, 5).map((m) => m.result!).reverse();
+  const form = prof.form ?? [];
   const ct = ctClub(id);
   const city = club?.city ?? euro?.city ?? ct?.club.city ?? prof.city ?? '';
   const country = euro?.country ?? ct?.country.key;

@@ -1767,7 +1767,7 @@ Ein guter Schütze verbessert die jeweilige Situation – ein guter Elfmetersch�
 Erreicht der Vorlauf einen Tag mit einem Spiel deines Vereins (Liga, Pokal, Europapokal), hält er an und zeigt die Vorschau **Nächstes Spiel**:
 - **Bühne:** beide Wappen, Tabellenplätze, Stadion und Datum.
 - **Schnelle Aufstellung:** deine Aufstellung übernehmen, den Co-Trainer die beste Elf nach Eignung aufstellen lassen (Taktik bleibt) oder zur Aufstellung wechseln.
-- **Fakten:** Mannschaftsstärke der voraussichtlichen Elf (mit Rang in deiner Liga), Saison bisher (S-U-N, Punkte), Form der letzten fünf Pflichtspiele und das Hinspiel – im Europapokal-Rückspiel mit Hinspielergebnis und Auswärtstorregel.
+- **Fakten:** Mannschaftsstärke der voraussichtlichen Elf (mit Rang in deiner Liga), Saison bisher (S-U-N, Punkte), Form der letzten fünf Pflichtspiele (aus allen Wettbewerben – Liga, Pokal, Europapokal, bei Auslandsvereinen ihre Liga; dieselbe Form wie im Vereinsprofil und in der Zentrale) und das Hinspiel – im Europapokal-Rückspiel mit Hinspielergebnis und Auswärtstorregel.
 - **Historische Daten:** direkter Vergleich der letzten zehn Saisons (Ligaspiele; im Pokal mit Pokalspielen, im Europapokal die Europapokalspiele), H = im Stadion des heutigen Heimvereins, A = beim heutigen Gast.
 - **Karte und Distanz:** beide Orte und die Luftlinie; dazu ein gezeichnetes Stadtbild und ein kurzer Text **Über die Stadt** des Gegners.
 - **Zuschauer:** Kapazität und erwartete Zuschauer – gleiche Rechnung wie am Spieltag (Nachfrage, Gegner, Derby, Monat, Wetter), nur ohne Zufall.
