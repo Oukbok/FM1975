@@ -484,6 +484,8 @@ Zum Saisonende stellt die Redaktion für deine Liga und jede 1. Liga im Ausland 
     body: `## Eine Seite für jeden Wettbewerb
 Unter **Statistiken › Liga, Pokal und International** siehst du jeden Wettbewerb im gleichen Aufbau: links groß die **Tabelle** (umschaltbar Gesamt / Heim / Auswärts / Form) bzw. beim Pokal der **Turnierbaum** oder die **Rundenliste** mit Rundenwahl, rechts die **Statistik** und darunter Saisonbilanz bzw. „Dein Weg“. Oben wählst du **Land**, **Saison** und **Wettbewerb**: alle Ligen aller Ebenen, Landespokal und Europapokale; DDR und Auslandsligen über die Länderwahl.
 
+**Saisonstart:** Solange die laufende Saison noch keine Einträge hat, zeigt die Statistik rechts die **Vorsaison** desselben Wettbewerbs (im Kopf als „Vorsaison“ markiert). Ab dem ersten Spiel mit Toren oder Karten erscheint die laufende Saison.
+
 ## Länder wählen
 Ganz links im Kopf wählst du das **Land** (Auswahl merkt sich bis zum Neuladen); Saison-Pfeile und Wettbewerbe richten sich danach. Oben steht dein Heimatland, darunter alle anderen Länder alphabetisch – auch die DDR. Ligen, die es nicht mehr gibt (DDR nach 1991, Sowjetunion, Jugoslawien, Tschechoslowakei nach den Teilungen), tragen den Zusatz **(Archiv)**:
 - **Heimatland:** wie oben – laufende Saison, Archiv, Historie; bei späterem Startjahr zusätzlich die Saisons davor aus den Weltdaten (nur Reihenfolge der Abschlusstabelle).

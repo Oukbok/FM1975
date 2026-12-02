@@ -106,6 +106,7 @@ import './28-scoutx.css'; // Scouting 2.0: Software & Abos, Scouts im Ausland, J
 import './28-search.css'; // Suche in der Kopfleiste (shell/search/)
 import './28-gameover.css'; // Spielende nach dem Abstieg aus der untersten Liga (screens/GameOverScreen.tsx)
 import './28-lazy.css';
+import './28-empty.css'; // einheitlicher leerer Zustand (ui/DashPage.tsx Empty)
 import './29-look.css'; // ruhige Gesamtoptik
 import './29-buttons.css'; // Knopf-System + Auswahlliste (Tokens --btn-*/--sel-*)
 import './30-theme.css'; // Grundlage: Look „Ruhig Flutlicht“ (nur Tokens)

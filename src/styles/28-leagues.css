@@ -183,3 +183,14 @@
 }
 .cmp-fullname b { font-weight: 700; color: var(--text); }
 .cmp-fullname > span::before { content: '·'; margin-right: 8px; color: var(--text-4); }
+
+/* Eine Box „Bestenlisten“ mit Reitern statt sechs Einzelboxen (Paket 3, views/stats/competition/StatsBox.tsx `tabbed`). */
+.cmp-page.cmp-tabbed > .cmp-board { grid-column: 2 / 4 !important; grid-row: 1 / 4 !important; --stat-rows: 12; }
+.cmp-page.cmp-tabbed.cmp-mdpage > .cmp-mdbox { grid-row: 1 / -1 !important; }
+.cmp-page.cmp-tabbed.cmp-mdpage > .cmp-board { grid-column: 3 !important; grid-row: 1 / -1 !important; --stat-rows: 16; }
+.cmp-page.cmp-tabbed.cmp-mdpage:has(> .cmp-infobox) > .cmp-board { grid-row: 1 / 4 !important; --stat-rows: 11; }
+.cmp-page.cmp-tabbed.cmp-mdpage > .cmp-infobox { grid-column: 3 !important; grid-row: 4 !important; }
+.cmp-board .dbox-body { display: flex; flex-direction: column; gap: 8px; overflow: hidden; scroll-snap-type: none; }
+.cmp-board .cmp-board-tabs { flex: none; }
+.cmp-board .cmp-board-title { flex: none; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-3); }
+.cmp-board .cmp-board-body { flex: 1; min-height: 0; overflow-y: auto; scroll-snap-type: y mandatory; }

@@ -11,7 +11,6 @@ import { creditRating } from '../../../engine/credit';
 import { yearOf } from '../../../engine/economy';
 import { DashBox, DashPage, Empty, KV, Meter } from '../../../ui/DashPage';
 import { fmtCompactDM, fmtFullDM, fmtRep } from '../../../ui/format';
-import { CorporateBox } from '../businessBoxes';
 import { debtSummary } from '../../../game/clubBusiness';
 import { ApplyBox } from './ApplyBox';
 
@@ -50,10 +49,12 @@ function LoansListBox({ g, onChange }: { g: Game; onChange: () => void }) {
   const total = loans.reduce((a, l) => a + l.remaining, 0);
   const monthly = loans.reduce((a, l) => a + l.monthlyRate, 0);
   return (
-    <DashBox title="Laufende Kredite" info="kredite" right={loans.length ? `${loans.length}` : undefined}>
+    // Zwei Reihen hoch (Paket 3): „Rechtsform & Anteile“ steht nur noch unter Verein › Verein.
+    <DashBox title="Laufende Kredite" info="kredite" rows={2} right={loans.length ? `${loans.length}` : undefined}>
+      <KV k="Kontostand" v={fmtFullDM(g.clubs[g.managedClubId].finances.balance)} />
+      <KV k="Restschuld gesamt" v={fmtFullDM(total)} strong />
+      <KV k="Zahlungen je Monat" v={fmtFullDM(monthly)} color={monthly ? 'var(--red)' : undefined} />
       {loans.length ? <>
-        <KV k="Restschuld gesamt" v={fmtFullDM(total)} strong />
-        <KV k="Zahlungen je Monat" v={fmtFullDM(monthly)} color="var(--red)" />
         {loans.map((l) => {
           const q = payoffQuote(g, l.id);
           const left = Math.max(0, l.months - l.paidMonths);
@@ -74,7 +75,7 @@ function LoansListBox({ g, onChange }: { g: Game; onChange: () => void }) {
             </div>
           );
         })}
-      </> : <Empty icon="finances">Keine Kredite. Neue Kredite beantragst du in der Mitte, Stadionausbauten lassen sich auch direkt unter „Stadion“ finanzieren.</Empty>}
+      </> : <Empty icon="finances" action={{ label: 'Zum Stadion', screen: 'stadium' }}>Keine Kredite. Neue Kredite beantragst du in der Mitte, Stadionausbauten lassen sich auch direkt unter „Stadion“ finanzieren.</Empty>}
     </DashBox>
   );
 }
@@ -122,7 +123,6 @@ export function CreditView({ g, onChange }: { g: Game; onChange: () => void }) {
       <ApplyBox g={g} onChange={onChange} />
       <LoansListBox g={g} onChange={onChange} />
       <FansBox g={g} onChange={onChange} />
-      <CorporateBox g={g} onChange={onChange} />
     </DashPage>
   );
 }

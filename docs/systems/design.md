@@ -28,3 +28,8 @@ Gestufte Angaben als Kästchen wie „Persönlichkeit“ im Spielerprofil: `ui/S
 - `LevelBoxes` – n von 5 (oder 3); `tone="quality"` rot → dunkelgrün (`--st-1…5`), `tone="heat"` gelb → rot für Wichtigkeit/Intensität (3 Kästchen).
 - `SignBoxes` – −2 … +2: Mitte grau, links zwei rote, rechts zwei grüne.
 - Größen `m` (Profil), `s` (Listen, Verhandlung, Wünsche), `xs` (Kacheln). Eingesetzt: Verhandlungstisch (Hebel, Wichtigkeit), Wünsche, Gründe, Ligen-Ansehen (Kaufkraft), Spielerpool (Bekanntheit), Trainingsplan (Intensität), Marketing (Zugkraft), Gelände (Ausbaustufe).
+
+## Leere Zustände und volle Seiten (Paket 3, 12/2026)
+- Ein leerer Zustand ist immer `Empty` aus `ui/DashPage.tsx`: ruhiges Symbol, **ein Satz**, optional ein Knopf zur nächsten sinnvollen Handlung (`action={{ label: 'Spieler suchen', screen: 'spielerpool' }}` oder `onClick`). Seitenwechsel aus Bausteinen über `ui/screenOpener.ts` (`openScreen`, GameShell meldet an). `compact` für kleine Boxen. Keine eigenen `xyz-empty`-Klassen und keine reinen Textzeilen „Noch keine Einträge.“ oben links mehr; CSS `styles/28-empty.css`.
+- Keine doppelten Boxen auf zwei Seiten: „Registrierung“ nur in Kader › Kader (Spielermeldung zeigt stattdessen die Meldelisten je Spieler, `views/squad/RegistrationLists.tsx`), „Rechtsform & Anteile“ nur in Verein › Verein, Trainingslager nur auf der eigenen Seite (Training-Übersicht zeigt den Saisonplan).
+- Leere Statistik-Boxen zum Saisonstart zeigen die Vorsaison desselben Wettbewerbs (`CompetitionPage` → `StatsBox prevOf`). Finanzen › Bilanz zeigt bis zur ersten Saisonbilanz die Hochrechnung (`forecastSeason`).

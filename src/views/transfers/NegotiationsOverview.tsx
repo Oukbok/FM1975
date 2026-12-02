@@ -90,7 +90,7 @@ export function RunningTalksBox({ g, onOpen, onChange }: { g: Game; onOpen: (t: 
           </tbody>
         </table>
       ) : offers.length || done.length ? <div className="dnote ioff-none">Keine eigenen Gespräche. Verhandeln kannst du im Transfermarkt, im Spielerpool und in der Beobachtung.</div>
-        : <Empty icon="negotiations">Keine laufenden Gespräche. Verhandeln kannst du im Transfermarkt, im Spielerpool und in der Beobachtung – oder per Rechtsklick auf einen Spieler. Angebote anderer Vereine für deine Spieler erscheinen ebenfalls hier.</Empty>}
+        : <Empty icon="negotiations" action={{ label: 'Zum Transfermarkt', screen: 'transfers' }}>Keine laufenden Gespräche. Verhandeln kannst du im Transfermarkt, im Spielerpool und in der Beobachtung – oder per Rechtsklick auf einen Spieler. Angebote anderer Vereine für deine Spieler erscheinen ebenfalls hier.</Empty>}
     </DashBox>
   );
 }
@@ -182,7 +182,7 @@ export function LoansBox({ g }: { g: Game }) {
             })}
           </tbody>
         </table>
-      ) : <Empty icon="transfers">Keine Leihspieler. Ausleihen („Leihe anfragen“) und Verleihen („Zur Leihe anbieten“) geht über Spielerprofil, Rechtsklick und Transfermarkt › Leihen.</Empty>}
+      ) : <Empty icon="transfers" action={{ label: 'Zu den Leihen', screen: 'leihen' }}>Keine Leihspieler. Ausleihen („Leihe anfragen“) und Verleihen („Zur Leihe anbieten“) geht über Spielerprofil, Rechtsklick und Transfermarkt › Leihen.</Empty>}
     </DashBox>
   );
 }

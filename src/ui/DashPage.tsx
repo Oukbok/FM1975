@@ -9,6 +9,8 @@ import { type ReactNode } from 'react';
 import Icon, { type IconName } from '../components/Icon';
 import { InfoTip } from './InfoTip';
 import type { InfoKey } from '../data/infoTexts';
+import type { Screen } from '../shell/navigation';
+import { openScreen } from './screenOpener';
 
 export function DashPage({ children, rows = 2, className = '' }: { children: ReactNode; rows?: 1 | 2; className?: string }) {
   return <div className={`dpage dpage-r${rows} ${className}`}>{children}</div>;
@@ -91,12 +93,21 @@ export function BoxLink({ children }: { children: ReactNode }) {
   return <div className="dbox-link">{children} →</div>;
 }
 
-/** Leerer Zustand innerhalb einer Box. */
-export function Empty({ children, icon = 'info' as IconName }: { children: ReactNode; icon?: IconName }) {
+/** Nächste sinnvolle Handlung im leeren Zustand: Seite öffnen (`screen`) oder eigene Aktion (`onClick`). */
+export interface EmptyAction { label: string; screen?: Screen; onClick?: () => void }
+
+/** Leerer Zustand innerhalb einer Box – überall gleich (Paket 3, 12/2026): ruhiges Symbol,
+ *  ein Satz, optional ein Knopf zur nächsten Handlung („Spieler suchen“, „Lager planen“).
+ *  `compact`: für kleine Boxen/Listenbereiche (kleineres Symbol, weniger Mindesthöhe). */
+export function Empty({ children, icon = 'info' as IconName, action, compact = false, className = '' }: {
+  children: ReactNode; icon?: IconName; action?: EmptyAction; compact?: boolean; className?: string;
+}) {
+  const go = action ? () => { if (action.onClick) action.onClick(); else if (action.screen) openScreen(action.screen); } : undefined;
   return (
-    <div className="dempty">
-      <Icon name={icon} size={28} />
-      <div>{children}</div>
+    <div className={`dempty${compact ? ' dempty-s' : ''}${className ? ` ${className}` : ''}`}>
+      <Icon name={icon} size={compact ? 22 : 28} />
+      <div className="dempty-txt">{children}</div>
+      {action && go && <button type="button" className="b3 b3-s dempty-act" onClick={go}>{action.label}</button>}
     </div>
   );
 }

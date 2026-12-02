@@ -17,7 +17,7 @@ import { computeMonthly } from '../../../engine/finances';
 import { slotMarketValue, slotOpen, tvPresence } from '../../../engine/sponsorship';
 import type { Screen } from '../../../shell/navigation';
 import type { SponsorDeal, SponsorDealOffer, SponsorSlotId } from '../../../types/sponsor';
-import { DashBox, DashPage, KV, Meter } from '../../../ui/DashPage';
+import { DashBox, DashPage, Empty, KV, Meter } from '../../../ui/DashPage';
 import { fmtDM } from '../../../ui/format';
 import Seg from '../../../ui/Seg';
 import { OfferTable } from './OfferTable';
@@ -115,10 +115,7 @@ export function MainTab({ ctx, ui, onTab, onGoto }: { ctx: SpCtx; ui: SponsorUi;
           <div className="sp3-hp-scroll">
             {shown.length ? <OfferTable ctx={ctx} ui={ui} offers={shown} preview={pinned} showSlot={filter === 'alle'}
               onPreview={(o, pin) => { if (pin && o) setPinned(o.id); else setHover(o); }} />
-              : <div className="sp3-hp-empty">
-                <b>{filter === 'alle' ? 'Keine offenen Angebote für das Trikot.' : `Kein Angebot für „${SLOT_BY_ID[filter].name}“.`}</b>
-                <span className="dnote">Interessenten melden sich zum Saisonwechsel, im Lauf der Saison für freie Flächen und im Januar für auslaufende Verträge.</span>
-              </div>}
+              : <Empty icon="sponsoring">{filter === 'alle' ? 'Keine offenen Angebote für das Trikot.' : `Kein Angebot für „${SLOT_BY_ID[filter].name}“.`} Interessenten melden sich zum Saisonwechsel, im Lauf der Saison für freie Flächen und im Januar für auslaufende Verträge.</Empty>}
           </div>
         </div>
       </DashBox>
