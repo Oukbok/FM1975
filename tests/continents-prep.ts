@@ -1,7 +1,7 @@
 // Spielstände für Screenshots Weltpokal/Klub-WM (tests/continents-shots.mjs):
 //   node scripts/run-ts.mjs tests/continents-prep.ts [ordner]
 //   <ordner>/wp-1985.txt  = 1985, du bist Landesmeister-Sieger, Spieltag des Weltpokals in Tokio (Vorschau)
-//   <ordner>/cwc-2009.txt = 2009, Klub-WM (7 Teams) ausgespielt (Statistiken › International › Welt)
+//   <ordner>/cwc-2009.txt = 2009, Klub-WM (7 Teams) ausgespielt (Wettbewerbe › International › Welt)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { compressToUTF16 } from 'lz-string';
 import { createNewGame } from '../src/game/newGame';

@@ -53,7 +53,7 @@ const go = async (cat, sub) => {
 // 1) Seiten ohne Streifen
 await go('Zentrale'); await shot('01_zentrale');
 await go('Kader'); await shot('02_kader');
-await go('Statistiken', 'Liga'); await shot('03_tabelle');
+await go('Wettbewerbe', 'Liga'); await shot('03_tabelle');
 await go('Verein', 'Stadion'); await shot('04_stadion');
 if (await page.locator('.kbstrip').count()) errors.push('Kalenderstreifen noch sichtbar');
 

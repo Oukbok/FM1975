@@ -14,7 +14,7 @@
 //   (`intlValueFactor`, genutzt in engine/clubEconomy.ts `marketValueFor`).
 //   Weltmeister/Europameister: Form und Moral hoch, dafür später im Training.
 // • Nachrichten nur für den eigenen Verein (Abstellungen, Nominierung, Turnier).
-// Seite: views/stats/NationalView.tsx (Statistiken › Nationalteams).
+// Seite: views/stats/NationalView.tsx (Wettbewerbe › Nationalteams).
 // =============================================================================
 import { intlExperience } from '../../engine/experience';
 import type { Player } from '../../types';
@@ -39,6 +39,7 @@ import { jobSquadFor } from './nationalPick';
 import { rankingDaily } from './ranking';
 import { recordTournament, recordWindowMatches } from './intlRecord';
 import { natTournamentName } from '../../data/competitions/overrides';
+import { archiveTournament, type PastTournament } from './tournamentArchive';
 
 export interface IntlWindow { from: string; dates: string[]; matches: NtMatch[]; label: string; squads: Record<string, string[]>; done?: boolean }
 export interface TournamentRecord { kind: TournamentKind; year: number; place: string; winner: string; runnerUp: string; home: string; topScorer?: [string, string, number] }
@@ -50,6 +51,8 @@ export interface NationalState {
   archive: TournamentRecord[];
   /** Abgestellte volle Spieler: ID → bis (einschließlich). */
   away: Record<string, string>;
+  /** Beendete Turniere, schlank (optional, tournamentArchive.ts – Wettbewerbe › WM/EM). */
+  past?: PastTournament[];
 }
 type G = Game & { national?: NationalState };
 
@@ -170,7 +173,7 @@ function startWindow(g: Game, st: NationalState, w: IntlWindow): void {
     pushMessage(g.messages, makeMessage({
       date: g.calendar.currentDate, category: 'general', from: 'Verband', subject: `Länderspiele: ${own.length} Spieler abgestellt`,
       shortText: own.map((c) => c.name).join(', '),
-      bodyText: `Zu den Länderspielen am ${w.dates.map(fmtD).join(' und ')} (${w.label}) sind abgestellt:\n${own.map((c) => `• ${c.name} (${natName(c.nat)})`).join('\n')}\n\nSie fehlen dir bis einschließlich ${fmtD(until)} und kommen weniger frisch zurück. Überblick: Statistiken › Nationalteams.`,
+      bodyText: `Zu den Länderspielen am ${w.dates.map(fmtD).join(' und ')} (${w.label}) sind abgestellt:\n${own.map((c) => `• ${c.name} (${natName(c.nat)})`).join('\n')}\n\nSie fehlen dir bis einschließlich ${fmtD(until)} und kommen weniger frisch zurück. Überblick: Wettbewerbe › Nationalteams.`,
     }));
   }
 }
@@ -262,6 +265,7 @@ function maybeBuildTournament(g: Game, st: NationalState, today: string): void {
       for (const c of s) t.names[c.id] = [c.name, c.pos, c.ov, c.clubId];
     }
     for (const m of t.matches) m.scorers = [...pickScorers(sq.get(m.a) ?? [], m.a, m.ga, r), ...pickScorers(sq.get(m.b) ?? [], m.b, m.gb, r)];
+    if (st.tourn?.done) archiveTournament(st, st.tourn); // ältere Spielstände: letztes Turnier vor dem Überschreiben sichern
     st.tourn = t;
     const camp = addDaysISO(def.start, -7);
     for (const [n, s] of sq) for (const c of s) if (c.full) st.away[c.id] = `${camp}|${t.out[n]}`;
@@ -271,7 +275,7 @@ function maybeBuildTournament(g: Game, st: NationalState, today: string): void {
     pushMessage(g.messages, makeMessage({
       date: today, category: 'media', from: 'Pressestelle', subject: `${name} ${def.year} ${t.place}: die Aufgebote stehen`,
       shortText: own.length ? `${own.length} Spieler von dir fahren hin.` : t.teams.includes(home) ? `${natName(home)} ist dabei.` : `${natName(home)} hat sich nicht qualifiziert.`,
-      bodyText: `Vom ${fmtD(def.start)} bis ${fmtD(def.end)}${def.year} spielen ${t.teams.length} Mannschaften ${t.place}.\n${t.teams.includes(home) ? `${natName(home)} ist qualifiziert.` : `${natName(home)} hat die Qualifikation verpasst.`}\n${own.length ? `\nAus deinem Kader nominiert:\n${own.map((c) => `• ${c.name} (${natName(c.nat)})`).join('\n')}\n\nSie reisen eine Woche vor dem Anpfiff ins Quartier und fehlen dir, bis ihre Mannschaft ausscheidet – mit einem starken Turnier steigt ihr Marktwert.` : ''}\nSpielplan und Ergebnisse: Statistiken › Nationalteams.`,
+      bodyText: `Vom ${fmtD(def.start)} bis ${fmtD(def.end)}${def.year} spielen ${t.teams.length} Mannschaften ${t.place}.\n${t.teams.includes(home) ? `${natName(home)} ist qualifiziert.` : `${natName(home)} hat die Qualifikation verpasst.`}\n${own.length ? `\nAus deinem Kader nominiert:\n${own.map((c) => `• ${c.name} (${natName(c.nat)})`).join('\n')}\n\nSie reisen eine Woche vor dem Anpfiff ins Quartier und fehlen dir, bis ihre Mannschaft ausscheidet – mit einem starken Turnier steigt ihr Marktwert.` : ''}\nSpielplan und Ergebnisse: Wettbewerbe › ${def.kind === 'WM' ? 'Weltmeisterschaft' : 'Europameisterschaft'}.`,
     }));
     return;
   }
@@ -327,6 +331,7 @@ function tournamentDaily(g: Game, st: NationalState, today: string): void {
     kind: t.kind, year: t.year, place: t.place, winner: t.winner, runnerUp: t.runnerUp, home: t.result[home] ?? 'nicht qualifiziert',
     topScorer: top ? [t.names[top[0]]?.[0] ?? '', Object.entries(sq).find(([, ids]) => ids.includes(top[0]))?.[0] ?? '', top[1]] : undefined,
   });
+  archiveTournament(st, t);
   t.done = true;
   nationalVacancies(g, t, today); // Verbände suchen Nachfolger → evtl. Angebot an dich
 }

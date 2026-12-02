@@ -1,8 +1,8 @@
 // =============================================================================
 // GIPFELPOKALE (Wunsch Pascal, #46) – zwei Ansichten derselben Daten:
-//   scope 'home' = Statistiken › Nationale Pokale › Gipfelpokal: Gipfel- bzw. Auftaktpokal des
+//   scope 'home' = Wettbewerbe › Nationale Pokale › Gipfelpokal: Gipfel- bzw. Auftaktpokal des
 //                  Heimatlandes in der laufenden Saison, Regeln der Epoche, Siegerliste, andere Länder;
-//   scope 'euro' = Statistiken › International › Europäischer Gipfelpokal: Spiel der Saison,
+//   scope 'euro' = Wettbewerbe › International › Europäischer Gipfelpokal: Spiel der Saison,
 //                  Regeln, alle bisherigen Sieger (gewählte Saison hervorgehoben).
 // Logik: game/superCupGame.ts, Stammdaten: data/superCups.ts.
 // =============================================================================

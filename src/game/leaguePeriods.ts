@@ -1,5 +1,5 @@
 // =============================================================================
-// ZEITRÄUME DES LIGENSYSTEMS (Statistiken › Ligensystem, Wunsch Pascal)
+// ZEITRÄUME DES LIGENSYSTEMS (Wettbewerbe › Ligensystem, Wunsch Pascal)
 // -----------------------------------------------------------------------------
 // Je Land die Abschnitte, in denen die Ligastruktur gleich war („1975/76 – 1980/81“,
 // „2012/13 – heute“), und die Pyramide eines früheren Abschnitts. Keine zweite Wahrheit:

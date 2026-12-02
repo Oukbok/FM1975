@@ -63,7 +63,7 @@ export interface TrophyFact { k: string; v: string; club?: string }
 const POOL_TIERS = new Set([9, 109]);
 const isHistoric = (s: string) => seasonStartYear(s) < 1975 && !!historicDivisions(s).length;
 
-/** Form der Trophäe eines Titels (Vitrine, Statistiken › Ligensystem › Pokale des Landes). */
+/** Form der Trophäe eines Titels (Vitrine, Wettbewerbe › Ligensystem › Pokale des Landes). */
 export function shapeOf(kind: TitleKind, year: number): TrophyShape {
   switch (kind) {
     case 'meister': return 'schale';
@@ -80,7 +80,7 @@ export function shapeOf(kind: TitleKind, year: number): TrophyShape {
   }
 }
 /**
- * Trophäe einer Liga (Statistiken › Ligensystem, Spielplan „Wettbewerbe dieser Saison“, Vitrine):
+ * Trophäe einer Liga (Wettbewerbe › Ligensystem, Spielplan „Wettbewerbe dieser Saison“, Vitrine):
  * höchste Ebene = Meisterschale, DDR-Oberliga = DDR-Meisterpokal, darunter Staffelmeister-Teller;
  * Unterbau/Pool = keine. Eine Stelle für alle Anzeigen – neue Fotos (data/trophyImages.ts) erscheinen überall.
  */

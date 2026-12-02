@@ -1,5 +1,5 @@
 // =============================================================================
-// LÄNDERWAHL der Wettbewerbs-Seiten (Statistiken › Liga / Pokal; Wunsch Pascal)
+// LÄNDERWAHL der Wettbewerbs-Seiten (Wettbewerbe › Liga / Pokal; Wunsch Pascal)
 // -----------------------------------------------------------------------------
 // Legt eine Länderebene über game/competitionView.ts:
 //  - Heimatland: wie bisher (Historie, Archiv, laufend) + Weltdaten-Saisons vor dem Startjahr.
@@ -279,7 +279,7 @@ function cupCounts(list: { winner: string | null }[]) {
   return [...m.entries()].map(([clubId, value]) => ({ clubId, value })).sort((a, b) => b.value - a.value).slice(0, 10);
 }
 
-/** Stand aller Auslandsligen (1. Liga) für die Übersicht unter Statistiken › Ligensystem. */
+/** Stand aller Auslandsligen (1. Liga) für die Übersicht unter Wettbewerbe › Ligensystem. */
 export interface WorldLeagueRow { cc: string; key: string; name: string; league: string; md: number; total: number; /** Staffeln der 2. Ebene (mehr als 1 = mehrgleisig, alle simuliert). */ groups: number; leader?: string; rep?: { rep: number; hist: number; delta: number | null } }
 export function worldLeagueOverview(g: Game): WorldLeagueRow[] {
   const out: WorldLeagueRow[] = [];

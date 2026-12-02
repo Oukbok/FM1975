@@ -31,8 +31,8 @@ for (const view of VIEWS) {
   // Offene Vorschau „Nächstes Spiel“ (Spielstand am Spieltag) mit Escape schließen.
   for (let k = 0; k < 3 && await page.locator('.pm-root').count(); k++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
 
-  // 1) Echte Flagge: Statistiken › Nationalteams › Weltrangliste → dritte Flagge.
-  await page.locator('.hd-nav-item:has-text("Statistiken")').first().click();
+  // 1) Echte Flagge: Wettbewerbe › Nationalteams › Weltrangliste → dritte Flagge.
+  await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click();
   await page.locator('.tn-sub-item:has-text("Nationalteams")').first().click();
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${outDir}/${prefix}_${W}_nationalteams.png` });

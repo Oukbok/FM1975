@@ -8,7 +8,7 @@
 // Rang `accessSlots` (data/euroFormats.ts). Startplätze gelten für die FOLGESAISON:
 // so rechnet der Saisonwechsel (engine/euro.ts: Rang und Plätze mit Jahr + 1). Für dein
 // Land stehen sie damit fest; die übrigen Länder werden beim Saisonwechsel mit den
-// Punkten der laufenden Saison neu gereiht. Genutzt in Statistiken › Ligensystem
+// Punkten der laufenden Saison neu gereiht. Genutzt in Wettbewerbe › Ligensystem
 // (Reiter Fünfjahreswertung, Pokale des Landes) und im Länderprofil (Übersicht).
 // =============================================================================
 import { COUNTRY_BY_CC, COUNTRY_BY_KEY, seasonLabelOf } from '../data/world/countries';

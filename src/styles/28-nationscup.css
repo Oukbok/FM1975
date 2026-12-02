@@ -1,0 +1,30 @@
+/* =============================================================================
+   Wettbewerbe › Weltmeisterschaft / Europameisterschaft
+   (views/stats/national/NationsCupView.tsx). Links groß das Turnier (nt-tourn aus
+   28-national.css), rechts Steckbrief + Siegerliste; Boxen fest, Inhalt scrollt.
+   ========================================================================== */
+.ncx-main .dbox-body { display: flex; flex-direction: column; overflow: hidden; }
+.ncx-main .dxh-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ncx-side .dbox-body { overflow-y: auto; }
+.ncx-scorer { display: grid; grid-template-columns: 22px minmax(0, 1fr) 28px; gap: 8px; align-items: center; padding: 5px 2px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-m); }
+.ncx-scorer b { text-align: right; }
+.ncx-winners .ncx-wrow { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--border-soft); color: inherit; font: inherit; text-align: left; cursor: pointer;
+  display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr); }
+.ncx-winners .nt-club { max-width: none; text-align: right; }
+.ncx-winners .ncx-wrow:hover { background: var(--rl-hover); }
+.ncx-winners .ncx-wrow.on { box-shadow: inset 4px 0 0 var(--accent); }
+.ncx-winners .ncx-wrow.pre { color: var(--text-3); }
+.ncx-winners .ncx-wrow .nt-pname { display: flex; align-items: center; gap: 7px; }
+.ncx-titles .ncx-trow { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1.1fr); gap: 12px; }
+.ncx-titles .nt-pname { display: flex; align-items: center; gap: 7px; }
+.ncx-titles .nt-club { max-width: none; }
+.ncx-tn { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-l); text-align: right; }
+.ncx-wrow.mine .nt-pname, .ncx-trow.mine .nt-pname { color: var(--club-accent, var(--accent)); font-weight: 600; }
+.ncx-final { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 48px 16px; }
+.ncx-final-k { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); font-size: var(--fs-l); }
+.ncx-final-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 22px; align-items: center; width: 100%; max-width: 760px; }
+.ncx-final-team { display: flex; align-items: center; gap: 10px; font-size: var(--fs-2xl); font-weight: 600; white-space: nowrap; overflow: hidden; }
+.ncx-final-team.r { justify-content: flex-end; }
+.ncx-final-score.vs { color: var(--text-3); font-family: var(--font-ui); font-size: var(--fs-l); font-weight: 400; }
+.ncx-final-score { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-4xl); color: var(--text); white-space: nowrap; }
+.ncx-final .dnote { max-width: 620px; text-align: center; }

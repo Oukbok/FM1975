@@ -1,7 +1,7 @@
-// Screenshots Statistiken › Ligensystem mit Zeiträumen (Wunsch Pascal): aktueller Zeitraum, erster
+// Screenshots Wettbewerbe › Ligensystem mit Zeiträumen (Wunsch Pascal): aktueller Zeitraum, erster
 // Zeitraum (1975er), archivierte Liga (DDR, aufgelöste Staaten) mit Stempel „Archiviert“; Pokale des
 // Landes neben der Pyramide (Trophäe + Auf/Ab je Liga), Reiter Ligen der Welt (die Fünfjahreswertung
-// steht unter Statistiken › International – Screenshots dort: INTL=1 node tests/statsland-shots.mjs).
+// steht unter Wettbewerbe › International – Screenshots dort: INTL=1 node tests/statsland-shots.mjs).
 //   npm run build && SAVE=public/saves/test-50-jahre.txt node tests/leaguehist-shots.mjs [ordner] [präfix]
 //   VIEW=1366x768 für kleine Bildschirme. Prüft Kopf-Überlauf, feste Boxgröße und JS-Fehler.
 import { createServer } from 'node:http';
@@ -82,7 +82,7 @@ if (process.env.SAVE) {
   await startNewGame(page);
 }
 
-await page.locator('.hd-nav-item:has-text("Statistiken")').first().click();
+await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click();
 await page.locator('.tn-sub-item:has-text("Ligensystem")').first().click();
 await page.waitForTimeout(800);
 const periodSel = () => page.locator('.lp-period-nav .sel3').first();

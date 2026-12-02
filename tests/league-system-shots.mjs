@@ -1,4 +1,4 @@
-// Screenshots Statistiken › Ligensystem (Pyramide + „Ligen der Welt“) und Länderwahl.
+// Screenshots Wettbewerbe › Ligensystem (Pyramide + „Ligen der Welt“) und Länderwahl.
 //   npm run build && SAVE=public/saves/test-10-jahre.txt node tests/league-system-shots.mjs [ordner] [präfix]
 //   LAND=England,Spanien,Italien,Frankreich,DDR – zusätzlich gewählte Länder; VIEW=1366x768.
 // Prüft: Länderliste alphabetisch ohne Gruppen, Heimatland vorgewählt, Seite scrollt nicht.
@@ -47,7 +47,7 @@ if (process.env.SAVE) {
 }
 
 async function go(label) {
-  await page.locator('.hd-nav-item:has-text("Statistiken")').first().click();
+  await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click();
   await page.locator(`.tn-sub-item:has-text("${label}")`).first().click();
   await page.waitForTimeout(500);
 }
@@ -68,19 +68,19 @@ await shot('heim');
 for (const land of (process.env.LAND || 'England,Spanien,Italien,Frankreich,DDR').split(',')) {
   try { await pickOption(page, lpSel, { label: land }); await shot(`land_${land}`); } catch (e) { errors.push(String(e)); }
 }
-// Klick auf eine Zeile „Ligen der Welt“ öffnet Statistiken › Liga
+// Klick auf eine Zeile „Ligen der Welt“ öffnet Wettbewerbe › Liga
 const row = page.locator('.lsv-list .lsv-row').first();
 if (await row.count()) {
   const name = (await row.locator('.lsv-name').textContent())?.trim();
   await row.click();
   await page.waitForTimeout(600);
   const now = (await page.locator('.cmp-select .sel3').nth(0).textContent())?.trim();
-  console.log(`Klick „${name}“ → Statistiken › Liga mit Land „${now}“`);
+  console.log(`Klick „${name}“ → Wettbewerbe › Liga mit Land „${now}“`);
   if (!now?.startsWith(name ?? '§')) errors.push(`Klick auf ${name} öffnet ${now}`);
   await shot('klick_liga');
 }
 
-// --- Statistiken › Liga: Länderwahl ---------------------------------------------------------
+// --- Wettbewerbe › Liga: Länderwahl ---------------------------------------------------------
 await go('Liga');
 const cSel = page.locator('.cmp-select .sel3').nth(0);
 console.log('Liga vorgewählt:', (await cSel.textContent())?.trim());

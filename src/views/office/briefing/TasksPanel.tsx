@@ -10,8 +10,8 @@ import { MENU_STRUCTURE, Screen } from '../../../shell/navigation';
 
 /** „Kader › Verträge“ → Screen (null, wenn es die Seite nicht gibt). */
 /** Frühere Beschriftungen (Menü-Umbau, Wunsch Pascal) – ältere Spielstände speichern Briefing-Pfade. */
-const OLD_CAT: Record<string, string> = { Transfers: 'Transfermarkt' };
-const OLD_SUB: Record<string, string> = { 'Kader › Übersicht': 'Kader', 'Jugend › Mannschaften': 'Jugend', 'Statistiken › Statistiken': 'Liga', 'Privat › Privat': 'Karriere', 'Transfermarkt › Transfers': 'Transfermarkt' };
+const OLD_CAT: Record<string, string> = { Transfers: 'Transfermarkt', Statistiken: 'Wettbewerbe' };
+const OLD_SUB: Record<string, string> = { 'Kader › Übersicht': 'Kader', 'Jugend › Mannschaften': 'Jugend', 'Wettbewerbe › Statistiken': 'Liga', 'Privat › Privat': 'Karriere', 'Transfermarkt › Transfers': 'Transfermarkt' };
 
 export function screenOfWhere(where?: string): Screen | null {
   if (!where) return null;

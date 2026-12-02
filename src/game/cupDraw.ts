@@ -147,7 +147,7 @@ export function drawMessage(g: Game, comp: DrawComp, cup: CupState, rec: DrawRec
     bodyText: `${cap(roundArticle(round.name))} im ${compName} ${cup.season} ist ausgelost (${rec.venue}).\n\n`
       + (my ? `Deine Begegnung: ${heim ? 'Heimspiel gegen' : 'Auswärts bei'} ${opp} (${CalendarEngine.formatDate(round.date)}).\n\n`
         : comp === 'cup' ? 'Dein Verein ist nicht mehr im Wettbewerb.\n\n' : '')
-      + `Alle Paarungen:\n${list}\n\nDie Ziehung kannst du unter Statistiken jederzeit noch einmal ansehen.`,
+      + `Alle Paarungen:\n${list}\n\nDie Ziehung kannst du unter Wettbewerbe jederzeit noch einmal ansehen.`,
     actionRequired: false,
   }));
 }

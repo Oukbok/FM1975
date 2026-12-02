@@ -49,7 +49,7 @@ export default function OverviewTab({ g, c, pyramid, onGoto }: CountryTabProps) 
             {rep.seasonLabels.map((l, i) => <span key={l}><small>{l.slice(2)}{i === rep.liveCol ? ' live' : ''}</small><b>{fmtCoef(rep.seasons[i] ?? null)}</b></span>)}
           </div>}
           {rep.slots.length ? <div className="cnx-slots"><em>Startplätze {rep.next}</em>{rep.slots.map((s) => <span key={s.label} className={s.n ? '' : 'none'}><b>{s.n}</b>{s.label}</span>)}
-            {onGoto && <button type="button" className="b3 b3-s cnx-coef-go" title="Statistiken › International › Fünfjahreswertung" onClick={() => { presetSubTab('intl-tab', 'coef'); onGoto('international'); }}>Ganze Wertung</button>}</div>
+            {onGoto && <button type="button" className="b3 b3-s cnx-coef-go" title="Wettbewerbe › International › Fünfjahreswertung" onClick={() => { presetSubTab('intl-tab', 'coef'); onGoto('international'); }}>Ganze Wertung</button>}</div>
             : <div className="dnote">Keine Daten – das Land steht nicht in der Wertung.</div>}
           <Meter label={rep.live ? `Ligaruf (${rep.mode})` : 'Ligaruf (Richtwert)'} value={rep.rep} color={vColor(rep.rep)}
             text={<>{rep.rep.toFixed(0)}{rep.delta != null && <small className={`cnx-delta ${Math.abs(rep.delta) < 0.5 ? '' : rep.delta > 0 ? 'up' : 'down'}`}> {sign(rep.delta)} zur Vorsaison</small>}</>} />

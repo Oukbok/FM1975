@@ -1,4 +1,4 @@
-// Screenshots der Ehrungen: Popup „Die Besten der Saison“, Seite Statistiken › Auszeichnungen
+// Screenshots der Ehrungen: Popup „Die Besten der Saison“, Seite Wettbewerbe › Auszeichnungen
 // und die Gala zum Kristallstern (alle Schritte), je 1920×1080 und 1366×768.
 //   npm run build && node tests/awards-shots.mjs [ordner]
 // Spielstände (SAVES=name:pfad,…; Name mit „gala“ = Gala, sonst Saisonehrung), z. B.:
@@ -69,8 +69,8 @@ for (const [vw, vh] of [[1920, 1080], [1366, 768]]) {
       await page.locator('.gb-foot .b3-primary').click();
       await page.waitForTimeout(300);
       if (await page.locator('.gb-root').count()) errors.push(`${name}: Gala schließt nicht`);
-      // Seite Statistiken › Auszeichnungen: Kristallstern oben, Wahl einer Auslandsliga, Pfeile.
-      await page.locator('.hd-nav-item:has-text("Statistiken")').first().click().catch(() => {});
+      // Seite Wettbewerbe › Auszeichnungen: Kristallstern oben, Wahl einer Auslandsliga, Pfeile.
+      await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click().catch(() => {});
       await page.waitForTimeout(400);
       await page.locator('.tn-sub-item:has-text("Auszeichnungen")').first().click().catch(() => {});
       await page.waitForTimeout(900);

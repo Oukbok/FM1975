@@ -1,7 +1,7 @@
 // =============================================================================
 // Hallenturniere: Flagge vor Vereinen aus einem anderen Land als dem Heimatland
 // (Auslandsgäste deutscher Turniere, Teilnehmer der Turniere im Ausland). Genutzt in der
-// Hallen-Show (screens/indoor/) und in Statistiken › Halle. CSS `.ix-flag` in 28-indoor.css.
+// Hallen-Show (screens/indoor/) und in Wettbewerbe › Halle. CSS `.ix-flag` in 28-indoor.css.
 // =============================================================================
 import { CountryFlag } from '../../components/competition/CountryFlag';
 import { foreignCountry } from '../../game/competitionView';

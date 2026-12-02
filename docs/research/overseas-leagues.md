@@ -2,7 +2,7 @@
 
 Code: `game/overseasLeagues.ts`, `game/worldInvestors.ts`, Daten `data/worldInvestors.ts`,
 `data/world/continents/overseasClubs.ts`, Ansehen `data/leagueReputation.ts`,
-Anzeige `views/stats/LeagueRepPage.tsx` (Statistiken › Ligensystem › Ligaansehen).
+Anzeige `views/stats/LeagueRepPage.tsx` (Wettbewerbe › Ligensystem › Ligaansehen).
 
 ## Auswahl der Länder (und warum)
 

@@ -101,7 +101,7 @@ export function WelcomeNation({ d, game }: { d: NewGameDraft; game: Game }) {
           <div className="ng-status-head"><span>Nächster Termin</span><b>{next ? fmtDate(next.date) : '–'}</b></div>
           <p>{next ? next.line.replace(/^Nationalteam: /, '') : 'Der Verband meldet sich mit den nächsten Länderspielen.'}</p>
         </div>
-        <p className="ng-note ng-hint ng-push">Ohne Verein siehst du Nationalteam, Spielerpool, Statistiken und Privat – der Vereinsfußball läuft ohne dich weiter.</p>
+        <p className="ng-note ng-hint ng-push">Ohne Verein siehst du Nationalteam, Spielerpool, Wettbewerbe und Privat – der Vereinsfußball läuft ohne dich weiter.</p>
       </section>
     </div>
   );

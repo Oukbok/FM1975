@@ -199,9 +199,9 @@ for (const [y, divId, full] of [[1991, 'tier3-nordost', false], [1995, 'tier3-we
   const seasons = countrySeasons(g, en), cur = seasons.find((x) => x.season === g.season)!;
   const snap = countrySnapshot(g, en, g.season, cur.source, 'r1')!;
   ok(pickSeason(seasons, g.season) === g.season && snap.table!.length === eng.ids.length && !snap.placingsOnly && snap.table![0].clubId === t[0].clubId && snap.zones!.includes('zone-eu') && snap.zones!.at(-1) === 'zone-rel',
-    'Statistiken › Liga: laufende englische Tabelle mit Punkten und Zonen');
+    'Wettbewerbe › Liga: laufende englische Tabelle mit Punkten und Zonen');
   const md = countryMatchdays(g, en, g.season, 'r1')!;
-  ok(md.res.length === eng.md * Math.floor(eng.ids.length / 2) && md.ptsWin === 3, 'Statistiken › Liga: Ergebnisse je Spieltag für Heim/Auswärts/Form');
+  ok(md.res.length === eng.md * Math.floor(eng.ids.length / 2) && md.ptsWin === 3, 'Wettbewerbe › Liga: Ergebnisse je Spieltag für Heim/Auswärts/Form');
   // Torschützen aus dem Spielerpool: Summe passt zu den Toren, die Liste wächst nur (frühere Tore bleiben beim selben Schützen)
   {
     const all = leanScorers(g, eng, g.season, 9999);
@@ -213,11 +213,11 @@ for (const [y, divId, full] of [[1991, 'tier3-nordost', false], [1995, 'tier3-we
     const early = { ...eng, r: eng.r.slice(0, Math.floor(eng.ids.length / 2) * 2 * 5) };
     const e5 = new Map(leanScorers(g, early, g.season, 9999).map((r) => [r.pid, r.value]));
     ok([...e5].every(([pid, v]) => (all.find((r) => r.pid === pid)?.value ?? 0) >= v), 'Torschützen: Stand nach 5 Spieltagen ist im heutigen Stand enthalten');
-    ok(snap.stats!.goals.length === 10 && snap.stats!.goals[0].pid === all[0].pid, 'Statistiken › Liga: Torschützenliste der Auslandsliga');
+    ok(snap.stats!.goals.length === 10 && snap.stats!.goals[0].pid === all[0].pid, 'Wettbewerbe › Liga: Torschützenliste der Auslandsliga');
     const st = snap.stats!;
     ok(st.assists.length === 10 && st.scorer.length === 10 && st.yellow.length === 10 && st.clean.length > 3 && st.clean.every((r) => r.pos === 'TW')
       && st.scorer[0].value >= st.goals[0].value && st.goals.every((r) => !!r.face && !!r.born) && !snap.scorers,
-      `Statistiken › Liga: alle sechs Wertungen wie bei der Heimatliga (Vorlagen ${st.assists[0].value}, Gelb ${st.yellow[0].value}, Rot ${st.red.length}, Zu null ${st.clean[0].value})`);
+      `Wettbewerbe › Liga: alle sechs Wertungen wie bei der Heimatliga (Vorlagen ${st.assists[0].value}, Gelb ${st.yellow[0].value}, Rot ${st.red.length}, Zu null ${st.clean[0].value})`);
   }
   // Landespokal mit echten Runden
   {
@@ -236,7 +236,7 @@ for (const [y, divId, full] of [[1991, 'tier3-nordost', false], [1995, 'tier3-we
     ok(!!r1 && [...r1.ties.flatMap((x) => [x.home, x.away]), ...r1.byes].every((id) => next.has(id)) && (r1.ties.length & (r1.ties.length - 1)) === 0 && r1.byes.length === 0, '2. Runde: nur Sieger und Freilose, Feld ist eine Zweierpotenz');
     ok(JSON.stringify(leanCupRounds('England', g.season, cup)) === JSON.stringify(rounds), 'Pokal: Auslosung ist fest (zweimal gelesen = gleich)');
     const cs = countrySnapshot(g, en, g.season, cur.source, 'xcup')!;
-    ok(cs.kind === 'cup' && cs.rounds!.length === n && cs.rounds![0].ties.length === r0.ties.length && !cs.winners && cs.rounds!.at(-1)!.name === 'Finale' && !cs.rounds!.at(-1)!.drawn, 'Statistiken › Pokal: englischer Pokal mit Runden (Finale noch offen)');
+    ok(cs.kind === 'cup' && cs.rounds!.length === n && cs.rounds![0].ties.length === r0.ties.length && !cs.winners && cs.rounds!.at(-1)!.name === 'Finale' && !cs.rounds!.at(-1)!.drawn, 'Wettbewerbe › Pokal: englischer Pokal mit Runden (Finale noch offen)');
     {
       // Elfmeterschießen: über alle Länder muss der Sieger mehr Treffer haben (2–5), Verlängerung = ein Tor Unterschied.
       let pens = 0, aet = 0, bad = 0;

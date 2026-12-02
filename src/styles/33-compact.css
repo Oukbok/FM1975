@@ -110,7 +110,7 @@
 .dkv-v > .itip:last-child::after { right: 0; }
 /* Mitarbeiter-Profil: Gründe für/gegen einen Wechsel nur im großen Layout (Platz für den Verhandeln-Knopf) */
 [data-ui] .sf-reasons { display: none; }
-/* Ligensystem mit Pokal-Spalte (Statistiken › Ligensystem): Pyramide und Pokale passen ohne Bildlauf */
+/* Ligensystem mit Pokal-Spalte (Wettbewerbe › Ligensystem): Pyramide und Pokale passen ohne Bildlauf */
 [data-ui] .lp-main.has-aside { grid-template-columns: 340px minmax(0, 1fr) 330px; gap: 14px; }
 [data-ui] .lp-level { padding: 7px 0; }
 [data-ui] .lp-levels { padding: 4px 0; }

@@ -23,7 +23,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - Kader, Meldung & Rollen: Erstes Training/Versprechen, Rückennummern, Spielermeldung/Ausländerregeln/Arbeitserlaubnis, Rollen & Jugend-/Profivertrag → `docs/systems/squad.md`
 - Transfermarkt, Scouting & Leihen: Spielertabelle/Spielerinfo-Box/Beobachtung, Transferbilanz, Spielerpool/Weltspieler, Scouting 2.0, Leihen → `docs/systems/transfers.md`
 - Jugend & zweite Mannschaft: Weltjugend, Jugendspieler bei den Profis/Mittraining, zweite Mannschaft & Amateurligen → `docs/systems/youth.md`
-- Nationalmannschaften: Aufgelöste Staaten, Weltrangliste, Nationaltrainer → `docs/systems/national.md`
+- Nationalmannschaften: Aufgelöste Staaten, Weltrangliste, Nationaltrainer, Seiten Weltmeisterschaft/Europameisterschaft → `docs/systems/national.md`
 - Verhandlungstisch: Verein, Spieler, Mitarbeiter, Sponsor → `docs/systems/negotiation.md`
 - Finanzen: Werbung, Catering, Fanartikel, Kartenverkauf, Kredite/Bilanz/Börse, Saisonbudget, Geld-Regeln/Gehälter → `docs/systems/finance.md`
 - Presse, Fotos, Vorschau & Spielbericht: Presse, eigene Spielerfotos, Vorschau „Nächstes Spiel“, Spielbericht → `docs/systems/media.md`
@@ -32,7 +32,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - Spielerentwicklung: Bewertungsrunden, Teambonus, Harmonie, Erfahrung, Alterskurven, Charakter, verdeckte Werte → `docs/systems/development.md`
 - Ehrungen & Erfolge: Die Besten der Saison, Kristallstern, weitere Auszeichnungen, Vitrine, Vereinsauszeichnungen → `docs/systems/awards.md`
 - Privatleben, Karriere & Amtszeit: Privatleben, Managerkarriere/Manager-KI, Abstieg aus der untersten Liga → `docs/systems/career.md`
-- Wettbewerbe & Statistiken: Supercups, Kontinente/Weltpokal, Statistiken-Menü, Ligen & Pokale, Ligensystem, Europapokal 2.0, Spielplan/Winterpause, Relegation → `docs/systems/competitions.md`
+- Wettbewerbe & Statistiken: Supercups, Kontinente/Weltpokal, Menü Wettbewerbe (früher „Statistiken“), Ligen & Pokale, Ligensystem, Europapokal 2.0, Spielplan/Winterpause, Relegation → `docs/systems/competitions.md`
 - Welt, Startjahr & Auslandsligen: Realismus, Übersee/Investoren, KI-Fehler, Weltdaten/Heimatland, Start untere Liga/DDR, Auslandsligen, tiefere Ligen, Ligennamen → `docs/systems/world.md`
 - Engine & Stammdaten: src/engine (Match-Engine, Energie, Finanzen …), src/data (Reformen, Regionen …) → `docs/systems/engine.md`
 - Seiten & Bildschirme: src/views, src/screens (Spielstart, Textmodus), Zentrale, Chronik → `docs/systems/screens.md`

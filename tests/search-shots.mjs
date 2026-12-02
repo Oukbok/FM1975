@@ -160,7 +160,7 @@ for (const [vw, vh] of views) {
   const sel = await page.locator('.cmp-select .sel3').first().innerText().catch(() => '');
   if (!/England/.test(sel)) errors.push(`${tag}: Liga aus der Suche zeigt nicht England (${sel})`);
 
-  // Pokal eines anderen Landes → Statistiken › Nationale Pokale mit diesem Land
+  // Pokal eines anderen Landes → Wettbewerbe › Nationale Pokale mit diesem Land
   await page.click('.srch-btn'); await page.waitForSelector('.srch-input');
   await typeSlow('pokal england');
   await page.keyboard.press('Enter');

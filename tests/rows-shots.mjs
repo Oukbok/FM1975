@@ -52,21 +52,21 @@ const PAGES = [
   ['Transfers', null, 'transfers'], ['Transfermarkt', 'Transfermarkt', 'transfermarkt'], ['Transfermarkt', 'Beobachtung', 'beobachtung'],
   ['Transfermarkt', 'Spielerpool', 'spielerpool'],
   ['Verein', 'Erfolge', 'erfolge'], ['Verein', 'Mitarbeiter', 'mitarbeiter'],
-  ['Statistiken', null, 'statistiken'], ['Statistiken', 'Liga', 'liga'], ['Statistiken', 'Pokal', 'pokal'],
-  ['Statistiken', 'International', 'international'], ['Statistiken', 'Halle', 'halle'],
+  ['Wettbewerbe', null, 'statistiken'], ['Wettbewerbe', 'Liga', 'liga'], ['Wettbewerbe', 'Pokal', 'pokal'],
+  ['Wettbewerbe', 'International', 'international'], ['Wettbewerbe', 'Halle', 'halle'],
 ];
 for (const [m, s, n] of PAGES) {
   try { await nav(m, s); await shot(n); } catch (e) { errors.push(`${n}: ${e.message.split('\n')[0]}`); }
 }
 // Pokal: Rundenansicht
 try {
-  await nav('Statistiken', 'Pokal');
+  await nav('Wettbewerbe', 'Pokal');
   const b = page.locator('.cmp-main .cmp-chips button:has-text("Runden")');
   if (await b.count()) { await b.first().click(); await shot('pokal_runden'); }
 } catch (e) { errors.push('pokal_runden: ' + e.message.split('\n')[0]); }
 // Vereinsprofil (Kader + Historie) aus der Tabelle
 try {
-  await nav('Statistiken', 'Liga');
+  await nav('Wettbewerbe', 'Liga');
   await page.locator('.dtable tbody tr.clickable, .dtable tbody tr .club-link').nth(2).click();
   await page.waitForTimeout(500);
   if (await page.locator('.cmx-modal').count()) {

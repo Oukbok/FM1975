@@ -235,7 +235,7 @@ export function awardGoldenBall(g: Game, year: number, date: string, popup = tru
       '',
       ...res.top.map((e, i) => `${i + 1}. ${e.n} (${e.cn}, ${e.nat})`),
       ...(mine.length ? ['', `Aus deinem Kader unter den Besten: ${mine.map((x) => `${x.e.n} (Platz ${x.i + 1})`).join(', ')}.`] : []),
-      '', `Regel des Jahres: ${res.rule}. Alle Sieger findest du unter Statistiken › Auszeichnungen.`,
+      '', `Regel des Jahres: ${res.rule}. Alle Sieger findest du unter Wettbewerbe › Auszeichnungen.`,
     ].join('\n'),
   }));
   return res;

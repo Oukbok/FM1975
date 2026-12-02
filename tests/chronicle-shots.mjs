@@ -49,7 +49,7 @@ await page.keyboard.press('Escape');
 await page.waitForTimeout(200);
 if (await page.locator('.chm-modal').count()) errors.push('Escape schließt das Popup nicht');
 // Kategorie-Übersicht Statistiken: Box „Chronik“ öffnet das Popup
-await page.locator('.hd-nav-item:has-text("Statistiken")').first().click();
+await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click();
 await page.waitForTimeout(300);
 await page.locator('.dbox:has-text("Chronik")').last().click().catch(() => {});
 await page.waitForTimeout(300);

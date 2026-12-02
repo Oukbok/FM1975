@@ -145,7 +145,7 @@ export function ownDropZones(g: Game, n: number): number {
   return info.lowest ? Math.min(info.spots, Math.max(0, n - 1)) : 0;
 }
 
-/** Statistiken › Liga, laufende Saison der eigenen Liga: Zonen mit den Abstiegsplätzen in den Unterbau ({} = Standardzonen). */
+/** Wettbewerbe › Liga, laufende Saison der eigenen Liga: Zonen mit den Abstiegsplätzen in den Unterbau ({} = Standardzonen). */
 export function ownLeagueZones(g: Game, n: number): { zones?: string[] } {
   const k = ownDropZones(g, n);
   if (!k) return {};
@@ -172,7 +172,7 @@ export function relegationStartNotice(g: Game): void {
     date: g.calendar.currentDate, category: 'board', from: 'Vorstand',
     subject: 'Unterste Liga: Abstieg bedeutet das Ende deiner Amtszeit',
     shortText: 'Die Abstiegsplätze sind in der Tabelle rot markiert.',
-    bodyText: `${warn}\n\nDie Abstiegsplätze sind in der Tabelle rot markiert (Statistiken › Liga).`,
+    bodyText: `${warn}\n\nDie Abstiegsplätze sind in der Tabelle rot markiert (Wettbewerbe › Liga).`,
   }));
 }
 

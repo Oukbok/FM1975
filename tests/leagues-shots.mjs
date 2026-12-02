@@ -1,4 +1,4 @@
-// Screenshots der Wettbewerbs-Seiten (Statistiken › Liga / Pokal / International):
+// Screenshots der Wettbewerbs-Seiten (Wettbewerbe › Liga / Pokal / International):
 // Liga 1975/76, Formtabelle, Saisonwahl 1968/69 (Historie), DDR-Oberliga, 2. Liga,
 // Landespokal als Baum und Rundenliste, Europapokal, Historie-Pokal 1969/70.
 //   npm run build && node tests/leagues-shots.mjs [ordner]
@@ -50,7 +50,7 @@ if (process.env.SAVE) {
 }
 
 async function go(label) {
-  await page.locator('.hd-nav-item:has-text("Statistiken")').first().click();
+  await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click();
   await page.locator(`.tn-sub-item:has-text("${label}")`).first().click();
   await page.waitForTimeout(400);
 }

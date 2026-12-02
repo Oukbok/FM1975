@@ -1,5 +1,5 @@
 // =============================================================================
-// HALLE – Box „Masters-Siegerliste | Hallenkönige“ (Statistiken › Halle).
+// HALLE – Box „Masters-Siegerliste | Hallenkönige“ (Wettbewerbe › Halle).
 // Auswahl im Box-Kopf: Masters-Sieger in deinem Spiel oder die ewige Bestenliste
 // der Hallenspieler (Hallenruf = Tore + 3 je Turniersieg + 5 je Masters-Sieg,
 // game/indoorRecords.ts; Schwelle Hallenspezialist je Epoche über `hallSpecialistAt`). Spaltenköpfe sortieren nach Ruf, Toren oder Turniersiegen.

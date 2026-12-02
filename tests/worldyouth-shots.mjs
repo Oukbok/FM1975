@@ -69,7 +69,7 @@ await page.keyboard.press('Escape');
 await page.waitForTimeout(300);
 
 // 3. Verein der eigenen Liga › Jugend: Dauer wählen + Prognose
-await nav('Statistiken');
+await nav('Wettbewerbe');
 const links = page.locator('.app-main .club-link');
 const n = await links.count();
 for (let i = 0; i < n; i++) {

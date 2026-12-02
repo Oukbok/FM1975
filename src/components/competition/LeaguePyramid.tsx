@@ -5,7 +5,7 @@
 // bestehende Ligen mit „(Archiv)“). Ebenen ohne simulierte Vereine (bis Ebene 4,
 // data/leagueTiers.ts) als gestrichelte Strukturkästen. Daten aus game/leaguePyramid.ts
 // (vor dem Start aus den Stammdaten, im Spiel aus dem Spielstand). Genutzt im
-// Assistenten „Neues Spiel“, unter Statistiken › Ligensystem und im Länderprofil.
+// Assistenten „Neues Spiel“, unter Wettbewerbe › Ligensystem und im Länderprofil.
 // =============================================================================
 import { useMemo, useState, type ReactNode } from 'react';
 import ClubCrest from '../ClubCrest';
@@ -58,7 +58,7 @@ function Moves({ d, rel }: { d: PyrDivision; rel?: PyrRel }) {
  * bei „abroad“ der Länder-Schlüssel.
  */
 /**
- * Statistiken › Ligensystem (Zeiträume, Wunsch Pascal): `pick`/`onPick` = Länderwahl vom Aufrufer gesteuert
+ * Wettbewerbe › Ligensystem (Zeiträume, Wunsch Pascal): `pick`/`onPick` = Länderwahl vom Aufrufer gesteuert
  * (Zeitraum-Wahl im Box-Kopf), `final` = Abschlusstabelle einer Liga im früheren Zeitraum,
  * `onReform` = Klick auf eine Ligareform wählt ihren Zeitraum.
  */
@@ -69,7 +69,7 @@ export interface PyramidCtl {
   onReform?: (season: string) => void;
 }
 
-export function LeaguePyramid({ data, mineId, className = '', lock, ctl, aside }: { data: PyramidData; mineId?: string; className?: string; lock?: { side: PyramidSide; country?: string }; ctl?: PyramidCtl; /** dritte Spalte rechts (Statistiken › Ligensystem: Pokale des Landes) */ aside?: ReactNode }) {
+export function LeaguePyramid({ data, mineId, className = '', lock, ctl, aside }: { data: PyramidData; mineId?: string; className?: string; lock?: { side: PyramidSide; country?: string }; ctl?: PyramidCtl; /** dritte Spalte rechts (Wettbewerbe › Ligensystem: Pokale des Landes) */ aside?: ReactNode }) {
   // Dein Verein in der DDR (DDR-Start, game/ddrHome.ts) → DDR-Pyramide vorgewählt.
   const mineInDdr = !!mineId && !!data.ddr.available && data.ddr.levels.flat().some((d) => d.clubs.some((c) => c.id === mineId));
   const [sideState, setSide] = useState<PyramidSide>(lock?.side ?? (mineInDdr ? 'ddr' : 'west'));

@@ -78,7 +78,7 @@ async function check(name, root) {
 const sizeOf = async (sel) => page.locator(sel).boundingBox();
 
 // 1) Vereinsprofil eines Gegners › Verein
-await page.locator('.hd-nav-item:has-text("Statistiken")').click(); await page.waitForTimeout(250);
+await page.locator('.hd-nav-item:has-text("Wettbewerbe")').click(); await page.waitForTimeout(250);
 await page.locator('.tn-sub-item:has-text("Liga")').first().click(); await page.waitForTimeout(300);
 await page.locator('.cmp-table tbody tr:not(.me) .club-link').first().click();
 await page.waitForSelector('.cmx-modal');

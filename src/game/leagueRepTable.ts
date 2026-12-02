@@ -1,5 +1,5 @@
 // =============================================================================
-// ANSEHEN ALLER LIGEN (Wunsch Pascal 11/2026: Statistiken › Ligensystem › Ligaansehen)
+// ANSEHEN ALLER LIGEN (Wunsch Pascal 11/2026: Wettbewerbe › Ligensystem › Ligaansehen)
 // -----------------------------------------------------------------------------
 // Eine Zeile je höchster Liga (Europa, Übersee, Heimatland): Ansehen 0–100 aus `WorldCountry.rep`
 // (engine/leagueRep.ts bzw. game/overseasLeagues.ts), ohne Option „Entwicklung der Ligen“ bzw. für das

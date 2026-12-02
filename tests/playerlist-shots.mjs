@@ -45,7 +45,7 @@ const CASES = {
   jugend: async () => { await nav('Jugend', 'Jugend'); await shot('jugend'); },
   leihen: async () => { await nav('Transfermarkt', 'Leihen'); await shot('leihen'); },
   verein: async () => {
-    await nav('Statistiken', 'Liga');
+    await nav('Wettbewerbe', 'Liga');
     await page.locator('.app-main .club-link').nth(2).click();
     await page.waitForSelector('.cmx-modal', { timeout: 5000 });
     await page.locator('.cmx-modal button:has-text("Kader"), .cmx-modal [role="tab"]:has-text("Kader")').first().click({ timeout: 2000 }).catch(() => {});

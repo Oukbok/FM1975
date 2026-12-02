@@ -1,5 +1,5 @@
-// Screenshots Länderwahl (Statistiken › Liga/Nationale Pokale), Masters-Wertung (Statistiken › Halle)
-// und Statistiken › International (je Europapokal ein Reiter, Europäischer Gipfelpokal, Welt,
+// Screenshots Länderwahl (Wettbewerbe › Liga/Nationale Pokale), Masters-Wertung (Wettbewerbe › Halle)
+// und Wettbewerbe › International (je Europapokal ein Reiter, Europäischer Gipfelpokal, Welt,
 // Fünfjahreswertung mit Seitenpanel je Verein und Sortierung; Wunsch Pascal).
 //   npm run build && SAVE=… node tests/statsland-shots.mjs [ordner] [präfix]
 //   VIEW=1366x768 für kleine Bildschirme; HALLE=1 nur die Hallen-Seite; LIGA=1 nur die Ligen;
@@ -74,7 +74,7 @@ if (process.env.SAVE) {
 }
 
 async function go(label) {
-  await page.locator('.hd-nav-item:has-text("Statistiken")').first().click();
+  await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click();
   await page.locator(`.tn-sub-item:has-text("${label}")`).first().click();
   await page.waitForTimeout(500);
 }
@@ -159,8 +159,8 @@ if (!process.env.HALLE && !process.env.INTL) {
     }
     await pickOption(page, compSel(), comps[0].value);
   }
-  // Vorauswahl von außen bei offener Seite: Länderprofil › Ligen › „Statistiken › Liga öffnen“
-  // muss das Land auch dann übernehmen, wenn Statistiken › Liga schon angezeigt wird.
+  // Vorauswahl von außen bei offener Seite: Länderprofil › Ligen › „Wettbewerbe › Liga öffnen“
+  // muss das Land auch dann übernehmen, wenn Wettbewerbe › Liga schon angezeigt wird.
   await go('Liga');
   await pickOption(page, countrySel(), countries[0]);
   for (const [land, cc] of [['England', 'eng'], ['Spanien', 'esp']]) {
@@ -176,7 +176,7 @@ if (!process.env.HALLE && !process.env.INTL) {
     if (!await page.waitForSelector('.cnx-modal', { timeout: 5000 }).then(() => true).catch(() => false)) { errors.push(`${land}: Länderprofil öffnet nicht`); continue; }
     await page.locator('.cnx-modal .tab:has-text("Ligen")').first().click();
     const goBtn = page.locator('.cnx-modal .cnx-goto');
-    if (!await goBtn.count()) { errors.push(`${land}: Knopf „Statistiken › Liga öffnen“ fehlt`); await page.keyboard.press('Escape'); continue; }
+    if (!await goBtn.count()) { errors.push(`${land}: Knopf „Wettbewerbe › Liga öffnen“ fehlt`); await page.keyboard.press('Escape'); continue; }
     await goBtn.click();
     await page.waitForTimeout(500);
     if (await page.locator('.cnx-modal').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); }
@@ -200,7 +200,7 @@ if (!process.env.LIGA && !process.env.INTL) {
   }
 }
 
-// Statistiken › Nationale Pokale (Landespokal | Gipfelpokal) und International (je Europapokal ein
+// Wettbewerbe › Nationale Pokale (Landespokal | Gipfelpokal) und International (je Europapokal ein
 // Reiter, Europäischer Gipfelpokal, Welt, Fünfjahreswertung).
 async function intlShots() {
   const tab = (label) => page.locator(`.app-main .sub3-tabs .tab:has-text("${label}")`).first();

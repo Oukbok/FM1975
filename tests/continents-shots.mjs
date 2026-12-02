@@ -1,6 +1,6 @@
 // Screenshots Weltpokal/Klub-WM und andere Kontinente (Wunsch Pascal):
 //   node scripts/run-ts.mjs tests/continents-prep.ts test-output/continents && npm run build && node tests/continents-shots.mjs [ordner]
-//   1) Statistiken › International › Welt (Klub-WM 2009/10 mit deinem Verein, Weltpokal, Südamerika-Pokal)
+//   1) Wettbewerbe › International › Welt (Klub-WM 2009/10 mit deinem Verein, Weltpokal, Südamerika-Pokal)
 //   2) Länderprofil Brasilien (Übersicht + Ligen)
 //   3) Vorschau „Nächstes Spiel“ Weltpokal 1985 gegen den Sieger Südamerikas
 //   VIEW=1366x768 für eine andere Größe. Prüft JS-Fehler und Boxen, die aus der Seite ragen.
@@ -28,10 +28,10 @@ async function overflow(name) {
   for (const b of bad) errors.push(`${name}: Box „${b}“ ragt aus der Seite`);
 }
 
-// 1) Statistiken › International › Welt
+// 1) Wettbewerbe › International › Welt
 await loadSave(page, url(), `${outDir}/cwc-2009.txt`);
 await closeAll(page);
-await page.locator('.hd-nav-item:has-text("Statistiken")').first().click();
+await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click();
 await page.locator('.tn-sub-item:has-text("International")').first().click();
 await page.waitForTimeout(500);
 await page.locator('.sub3-tabs .tab:has-text("Welt")').first().click();

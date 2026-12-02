@@ -1,4 +1,4 @@
-/* Jugend › Jugendwettbewerbe (Aufbau wie Statistiken › Liga/Pokal, siehe 28-leagues.css) */
+/* Jugend › Jugendwettbewerbe (Aufbau wie Wettbewerbe › Liga/Pokal, siehe 28-leagues.css) */
 .cmp-select .yc-comp-select { max-width: 330px; }
 .yc-groups .gt-root { min-height: 100%; }
 .yc-groups .gt-grid { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); overflow: visible; }

@@ -1,4 +1,4 @@
-// Screenshots der Relegation (Statistiken › Liga mit Zone + Ergebnissen, Ausland, Ligensystem, Kalender).
+// Screenshots der Relegation (Wettbewerbe › Liga mit Zone + Ergebnissen, Ausland, Ligensystem, Kalender).
 //   node scripts/run-ts.mjs tests/relegation2-prep.ts test-output/relegation2
 //   npm run build && SAVE=test-output/relegation2/rel-nach.txt node tests/relegation2-shots.mjs [ordner]
 //   VIEW=1366x768 für kleine Bildschirme. Vorschau „Nächstes Spiel“: SAVE=…/rel-vor.txt MAX=1 node tests/prematch-shots.mjs …
@@ -53,7 +53,7 @@ const shot = async (n) => {
   return info;
 };
 async function go(label) {
-  await page.locator('.hd-nav-item:has-text("Statistiken")').first().click();
+  await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click();
   await page.locator(`.tn-sub-item:has-text("${label}")`).first().click();
   await page.waitForTimeout(600);
 }

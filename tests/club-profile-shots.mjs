@@ -74,7 +74,7 @@ async function shootProfile(tag) {
 const closeProfile = async () => { await page.locator('.cmx-modal .cmx-close').click(); await page.waitForTimeout(250); };
 
 // 1) Gegner aus der Tabelle
-await page.locator('.hd-nav-item:has-text("Statistiken")').click();
+await page.locator('.hd-nav-item:has-text("Wettbewerbe")').click();
 await page.waitForTimeout(250);
 await page.locator('.tn-sub-item:has-text("Liga")').first().click();
 await page.waitForTimeout(300);
@@ -204,7 +204,7 @@ if (scoutedName) {
   console.log(`Transfers › Scouting: ${scoutedName} ${seen ? 'gefunden' : 'FEHLT'}`);
   if (!seen) errors.push(`Transfers › Scouting: ${scoutedName} fehlt`);
   await page.screenshot({ path: `${outDir}/${prefix}_scouting_jugend.png` });
-  await page.locator('.hd-nav-item:has-text("Statistiken")').click();
+  await page.locator('.hd-nav-item:has-text("Wettbewerbe")').click();
   await page.waitForTimeout(250);
   await page.locator('.tn-sub-item:has-text("Liga")').first().click();
   await page.waitForTimeout(300);

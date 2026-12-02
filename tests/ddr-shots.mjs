@@ -1,5 +1,5 @@
 // Screenshots DDR als Heimatland (game/ddrHome.ts): Assistent mit DDR (Spielwelt, Land/Liga/Verein, Ligensystem,
-// Willkommen) und ein Spiel in der DDR-Oberliga (Zentrale, Statistiken › Liga, Ligensystem, Finanzen, Transfers).
+// Willkommen) und ein Spiel in der DDR-Oberliga (Zentrale, Wettbewerbe › Liga, Ligensystem, Finanzen, Transfers).
 // Voraussetzung: npm run build.   node tests/ddr-shots.mjs [ordner]   (VIEW=1366x768, YEAR=1982, LEAGUE=DDR-Liga)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -35,8 +35,8 @@ const menu = async (cat, sub, n) => {
   await page.waitForTimeout(700);
   await shot(n);
 };
-await menu('Statistiken', 'Liga', 'b2_liga');
-await menu('Statistiken', 'Ligensystem', 'b3_ligensystem');
+await menu('Wettbewerbe', 'Liga', 'b2_liga');
+await menu('Wettbewerbe', 'Ligensystem', 'b3_ligensystem');
 await menu('Finanzen', null, 'b4_finanzen');
 await menu('Transfers', null, 'b5_transfers');
 await browser.close();

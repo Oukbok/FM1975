@@ -1,7 +1,7 @@
 // =============================================================================
 // Screenshots Europapokal 2.0 (1920×1080):
 //   MODE=draw   SAVE=… node tests/euro2-shots.mjs [ordner] [präfix]   Gruppenauslosung (Regeln, Ziehung, Gruppe, alle Gruppen)
-//   MODE=groups SAVE=… node tests/euro2-shots.mjs [ordner] [präfix]   Statistiken › International: Gruppen, Baum, Runden
+//   MODE=groups SAVE=… node tests/euro2-shots.mjs [ordner] [präfix]   Wettbewerbe › International: Gruppen, Baum, Runden
 //   MODE=match  SAVE=… node tests/euro2-shots.mjs [ordner] [präfix]   Textmodus im Rückspiel mit Gesamtstand
 // Spielstände: DUMP=… UNTIL=… node scripts/sim.mjs n (z. B. CLUB=muc DUMP=…/save2005.txt UNTIL=2005-08-25 … 30).
 // =============================================================================
@@ -84,7 +84,7 @@ if (mode === 'draw') {
 }
 
 if (mode === 'groups') {
-  await page.click('.hd-nav-item:has-text("Statistiken")');
+  await page.click('.hd-nav-item:has-text("Wettbewerbe")');
   await page.waitForTimeout(300);
   await page.click('.tn-sub-item:has-text("International")').catch(() => {});
   await page.waitForTimeout(700);

@@ -1,7 +1,7 @@
 // =============================================================================
 // WEITERE AUSZEICHNUNGEN — Goldener Schuh, Trainer des Jahres, Elf der Saison
 // -----------------------------------------------------------------------------
-// Wunsch Pascal: mehr Ehrungen auf Statistiken › Auszeichnungen (Wahl oben).
+// Wunsch Pascal: mehr Ehrungen auf Wettbewerbe › Auszeichnungen (Wahl oben).
 //   • Trainer des Jahres (Heimatland, Liga des eigenen Vereins) + Elf der Saison
 //     der eigenen Liga: `homeExtraAwards` ganz am Anfang von startNextSeason
 //     (Endtabelle, Pokal- und Europapokalsieger stehen fest, KI-Trainer noch im Amt).
@@ -138,7 +138,7 @@ function awardCoach(g: Game, date: string): CoachSeason | null {
       '',
       ...res.top.map((e, i) => `${i + 1}. ${e.n} (${e.cn}) – Platz ${e.rk}, erwartet Platz ${e.ex}`),
       ...(mineAt >= 0 ? ['', mineAt === 0 ? 'Glückwunsch: Die Ehrung geht an deinen Verein.' : `Dein Verein ist mit Platz ${mineAt + 1} vertreten.`] : []),
-      '', 'Alle Jahrgänge findest du unter Statistiken › Auszeichnungen.',
+      '', 'Alle Jahrgänge findest du unter Wettbewerbe › Auszeichnungen.',
     ].join('\n'),
   }));
   return res;

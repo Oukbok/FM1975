@@ -74,8 +74,8 @@ for (const save of SAVES) {
   for (const vp of [{ width: 1920, height: 1080 }, { width: 1366, height: 768 }]) {
     const tag = `${tagS}_${vp.width}`;
     const page = await setup(vp, save);
-    // Vereinsprofil eines fremden Vereins (Statistiken › Liga)
-    await goto(page, 'Statistiken', 'Liga');
+    // Vereinsprofil eines fremden Vereins (Wettbewerbe › Liga)
+    await goto(page, 'Wettbewerbe', 'Liga');
     await page.locator('.cmp-table tbody tr:not(.me) .club-link').nth(3).click();
     await page.waitForTimeout(700);
     await page.locator('.cmx-tabs .tab').nth(1).click();

@@ -1,5 +1,5 @@
 // Screenshots Jugend › 2. Mannschaft (Liga, Tabelle mit Zonen, Hinweis „Aufstieg gesperrt“, Kader) und
-// Statistiken › Ligensystem/Liga mit den zweiten Mannschaften.
+// Wettbewerbe › Ligensystem/Liga mit den zweiten Mannschaften.
 //   node tests/reserve-shots.mjs [ordner] [präfix]   (SAVE=… z. B. aus tests/reserve-prep.ts; VIEW=1366x768)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -50,10 +50,10 @@ await go('Jugend', '2. Mannschaft');
 await shot('1_uebersicht');
 const kader = page.locator('.sub3-tabs [role=tab]:has-text("Kader")').first();
 if (await kader.count()) { await kader.click(); await shot('2_kader'); }
-await go('Statistiken', 'Ligensystem');
+await go('Wettbewerbe', 'Ligensystem');
 await shot('3_ligensystem');
-// Amateurligen mit den KI-Amateuren (game/amateurLeagues.ts) unter Statistiken › Liga.
-await go('Statistiken', 'Liga');
+// Amateurligen mit den KI-Amateuren (game/amateurLeagues.ts) unter Wettbewerbe › Liga.
+await go('Wettbewerbe', 'Liga');
 const comp = page.locator('.cmp-select .sel3').nth(1);
 const am = (await optionsOf(page, comp)).map((o) => o.value).filter((v) => v.startsWith('am:'));
 if (am.length) { await pickOption(page, comp, am[Math.min(3, am.length - 1)]); await shot('4_amateurliga'); }

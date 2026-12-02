@@ -183,7 +183,7 @@ ok(!Object.keys(g10.clubs).some((id) => id.startsWith('amr-')) && rulesOk(g10), 
   ok(resIn >= 25 && tv.every((t) => t.md >= 15), `${resIn} zweite Mannschaften spielen Tabelle (Spieltag ${tv[0]?.md})`);
   const opts = competitionOptions(h, h.season).filter((o) => o.key.startsWith('am:'));
   const snap = buildSnapshot(h, h.season, opts[0]?.key ?? '');
-  ok(opts.length === tv.length && !!snap?.table?.length && snap.table[0].p > 0, `Statistiken › Liga: ${opts.length} Amateurligen mit Tabelle`);
+  ok(opts.length === tv.length && !!snap?.table?.length && snap.table[0].p > 0, `Wettbewerbe › Liga: ${opts.length} Amateurligen mit Tabelle`);
   const pool9 = new Set(Object.values(h.simClubs).filter((x) => x.tier === 9 && !x.id.startsWith('res-')).map((x) => x.id));
   startNextSeason(h);
   const fin = (h as any).amateurLeagues?.final;
@@ -216,7 +216,7 @@ ok(!Object.keys(g10.clubs).some((id) => id.startsWith('amr-')) && rulesOk(g10), 
   amateurLeagues(d75);
   const nol = amateurTablesView(d75).find((t) => t.key === 'ddr-nol');
   ok(ddrRes(d75, 102).length === 0 && !!nol && nol.rows.length === 14, `1976: Nachwuchsoberliga mit ${nol?.rows.length} Mannschaften, DDR-Liga ohne zweite Mannschaften`);
-  ok(competitionOptions(d75, d75.season).some((o) => o.key === 'am:ddr-nol' && o.section === 'DDR'), 'Nachwuchsoberliga unter Statistiken › Liga (DDR)');
+  ok(competitionOptions(d75, d75.season).some((o) => o.key === 'am:ddr-nol' && o.section === 'DDR'), 'Nachwuchsoberliga unter Wettbewerbe › Liga (DDR)');
   ok(!Object.keys(d75.clubs).some((id) => id.startsWith('amr-ddr')), 'DDR-Reserven nie im DFB-Pokal');
   const d85 = make(1985);
   const li = d85.leagues.otherDivisions.find((d) => d.tier === 102)!;

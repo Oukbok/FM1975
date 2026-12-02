@@ -50,14 +50,14 @@ const PAGES = [
   ['Kader', 'Kader', 'kader'], ['Kader', 'Kabine', 'kabine'], ['Training', 'Trainingsplan', 'training'],
   ['Transfermarkt', 'Transfermarkt', 'transfermarkt'], ['Finanzen', 'Bilanz', 'bilanz'], ['Finanzen', 'Fanartikel', 'fanartikel'],
   ['Verein', 'Vereinsgelände', 'gelaende'], ['Verein', 'Stadion', 'stadion'], ['Verein', 'Kartenverkauf', 'karten'],
-  ['Statistiken', 'Liga', 'liga'], ['Statistiken', 'Pokal', 'pokal'],
+  ['Wettbewerbe', 'Liga', 'liga'], ['Wettbewerbe', 'Pokal', 'pokal'],
 ];
 for (const [m, s, n] of PAGES) {
   try { await nav(m, s); await shot(n); } catch (e) { errors.push(`${n}: ${e.message.split('\n')[0]}`); }
 }
-// Auswahlliste (ui/Select) geöffnet: Statistiken › Liga, Saison
+// Auswahlliste (ui/Select) geöffnet: Wettbewerbe › Liga, Saison
 try {
-  await nav('Statistiken', 'Liga');
+  await nav('Wettbewerbe', 'Liga');
   await page.locator('.cmp-select .sel3').nth(2).click(); await shot('liga_auswahl_offen');
   await page.keyboard.press('Escape');
 } catch (e) { errors.push('liga_auswahl: ' + e.message.split('\n')[0]); }

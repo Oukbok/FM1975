@@ -59,13 +59,13 @@ export function countryRef(g: Game, key: string): CountryRef {
   let kind: CountryKind = 'none';
   if (def?.cc === home) kind = 'home';
   else if (def?.cc === 'gdr' && home === 'ger') kind = 'ddr';
-  // Übersee-Ligen (game/overseasLeagues.ts) behalten das Kontinent-Profil (Meister, Kontinentalpokal); die Liga steht unter Statistiken › Liga.
+  // Übersee-Ligen (game/overseasLeagues.ts) behalten das Kontinent-Profil (Meister, Kontinentalpokal); die Liga steht unter Wettbewerbe › Liga.
   else if (CT_BY_KEY[key]) kind = 'continent';
   else if (g.world?.countries[key]) kind = 'world';
   return { key, name: def?.name ?? info.name, code: info.code, cc: def?.cc, def, nation, kind };
 }
 
-/** Eintrag der Länderwahl unter Statistiken › Liga (für Tabellen und den Sprung dorthin). */
+/** Eintrag der Länderwahl unter Wettbewerbe › Liga (für Tabellen und den Sprung dorthin). */
 export function statsCountryOf(g: Game, ref: CountryRef): StatsCountry | null {
   if (ref.kind === 'none') return null;
   return statsCountries(g).find((c) => (ref.kind === 'world' ? c.worldKey === ref.key : c.cc === ref.cc)) ?? null;
@@ -138,7 +138,7 @@ export function countryRep(g: Game, ref: CountryRef): CountryRep | null {
   const w = g.world;
   const info = ref.kind === 'world' ? leagueRepInfo(g, ref.key, y) : null;
   const hist = repTargetAt(ref.key, y);
-  // Fünfjahreswertung aus derselben Quelle wie die Tabelle Statistiken › International › Fünfjahreswertung
+  // Fünfjahreswertung aus derselben Quelle wie die Tabelle Wettbewerbe › International › Fünfjahreswertung
   // (game/coefBoard.ts: vier abgeschlossene Saisons + laufende Saison live, Platz nach diesem Fenster).
   const t = w ? coefBoard(g) : null;
   const row = t ? coefRowOf(t, ref.kind === 'home' ? (t.rows.find((r) => r.home)?.key ?? ref.key) : ref.key) : null;

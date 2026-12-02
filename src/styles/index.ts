@@ -42,14 +42,15 @@ import './28-market.css'; // Transfermarkt › Transfermarkt (Spielertabelle)
 import './28-playerlist.css'; // Spielerlisten nach dem Design-Vorbild (components/playerList/)
 import './28-marketinfo.css'; // Transfermarkt › Spielerinfo-Box rechts neben der Tabelle
 import './28-watchlists.css'; // Transfermarkt › Beobachtung (eigene Listen)
-import './28-national.css'; // Statistiken › Nationalteams
-import './28-ranking.css'; // Weltrangliste (Länderprofil + Statistiken › Nationalteams)
+import './28-national.css'; // Wettbewerbe › Nationalteams
+import './28-nationscup.css'; // Wettbewerbe › Weltmeisterschaft / Europameisterschaft
+import './28-ranking.css'; // Weltrangliste (Länderprofil + Wettbewerbe › Nationalteams)
 import './28-private.css'; // Privat (Familie, Freizeit, Vermögen)
 import './28-briefing2.css'; // Zentrale › Briefing (Archiv im Zeitungslayout)
 import './28-sponsor.css';
 import './28-positions.css';
 import './28-leagues.css';
-import './28-worldcups.css'; // Statistiken › International › Welt
+import './28-worldcups.css'; // Wettbewerbe › International › Welt
 import './28-calendar.css';
 import './28-calpage.css'; // Kalenderseite (Zentrale › Kalender): Heute, Kürzel, ruhige Flächen
 import './28-dressing-room.css';
@@ -91,7 +92,7 @@ import './28-tickets.css';
 import './28-budget.css';
 import './28-pyramid.css';
 import './28-leaguerep.css';
-import './28-coef.css'; // Statistiken › International › Fünfjahreswertung
+import './28-coef.css'; // Wettbewerbe › International › Fünfjahreswertung
 import './28-country.css'; // Länderprofil (components/country/)
 import './28-natjob.css'; // Nationaltrainer: Seite, Widgets, Kopfleisten-Umschalter, Assistent
 import './28-faces.css';

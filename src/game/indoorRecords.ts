@@ -4,7 +4,7 @@
 // Hallenruf: Wer in Hallenturnieren trifft und Turniere gewinnt, sammelt über die
 // Winter einen Ruf (Tore + 3 je Turniersieg + 5 je Masters-Sieg). Ab der Schwelle
 // `hallSpecialistAt` gilt er als „Hallenspezialist“ (Etikett in Hallenkader-Auswahl,
-// Spielerprofil, Bestenliste „Hallenkönige“ unter Statistiken › Halle). Die Schwelle
+// Spielerprofil, Bestenliste „Hallenkönige“ unter Wettbewerbe › Halle). Die Schwelle
 // hängt von der Epoche ab (Wunsch Pascal): Ruf des HALL_SPEC_TARGET-besten aktiven
 // Hallenspielers, begrenzt durch eine Kurve je Winter (`hallSpecialistBounds`) –
 // so gibt es je Saison etwa gleich viele Spezialisten, früh (wenige Turniere, kein

@@ -223,7 +223,7 @@ export function startNextSeason(g: Game): void {
   recordSeasonEnd(g, oldSeason, [...current, ...(ddrSep ? [pdEntry] : []), ...(isReunify ? [] : ddrDivs.map((d) => ({ id: d.id, tier: d.tier, group: d.group, name: d.name, orderedIds: finalOrder(g, d.id) })))]);
   // Liga-Archiv: Tabellen, Pokalrunden, Bestenlisten (game/leagueArchive.ts).
   archiveSeasonEnd(g, oldSeason);
-  // Ergebnisse je Spieltag aller Ligen (Statistiken › Liga: Spieltage, Heim/Auswärts/Form) – game/leagueResults.ts.
+  // Ergebnisse je Spieltag aller Ligen (Wettbewerbe › Liga: Spieltage, Heim/Auswärts/Form) – game/leagueResults.ts.
   storeSeasonResults(g, oldSeason);
   // Höchste Amateurligen: Endstand vor dem Pool-Tausch (Meister haben Vorrang, game/amateurLeagues.ts).
   closeAmateurLeagues(g, ownAmateurTable(g));

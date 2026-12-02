@@ -108,7 +108,7 @@ export const SEASONS_1975: SeasonBriefingEntry[] = [
         topic: 'medien',
         title: 'Budenzauber im Winter',
         text: 'In der Winterpause laden Veranstalter Profimannschaften zu Hallenturnieren ein – vor vollen Rängen und mit Bande statt Seitenaus.',
-        inGame: 'Einladungen zu Hallenturnieren unter Statistiken › Halle',
+        inGame: 'Einladungen zu Hallenturnieren unter Wettbewerbe › Halle',
       },
     ],
     society: [
@@ -560,7 +560,7 @@ export const SEASONS_1975: SeasonBriefingEntry[] = [
         topic: 'liga',
         title: 'Elf Wochen Winterpause',
         text: 'Ab 1986/87 ruht die 1. Liga rund elf Wochen. Hallenturniere und Trainingslager füllen die Lücke.',
-        inGame: 'Hallenturniere und Winterlager unter Statistiken › Halle bzw. Training › Trainingslager',
+        inGame: 'Hallenturniere und Winterlager unter Wettbewerbe › Halle bzw. Training › Trainingslager',
       },
       {
         topic: 'medien',

@@ -1,0 +1,128 @@
+// =============================================================================
+// WETTBEWERBE › WELTMEISTERSCHAFT / EUROPAMEISTERSCHAFT (Wunsch Pascal 12/2026).
+// Links groß die gewählte Ausgabe (Gruppen + K.-o. über TournamentBox; Ausgaben vor
+// dem Spielstart nur mit Endspiel), rechts oben Turnier-Steckbrief mit Torjägern,
+// rechts unten Siegerliste bzw. Titel je Nation. Daten: game/national/tournamentArchive.ts.
+// Name im Kopf folgt dem Datensatz (natTournamentName), das Menü sagt immer WM/EM aus.
+// =============================================================================
+import { Fragment, useMemo, useState } from 'react';
+import type { Game } from '../../../game/state';
+import type { TournamentKind } from '../../../data/nationalTeams';
+import { modeText, titleCounts, tournamentEditions, type Edition } from '../../../game/national/tournamentArchive';
+import { natName } from '../../../game/national/nationalGame';
+import { activeJob } from '../../../game/national/nationalJob';
+import { homeNat } from '../../../game/registrationGame';
+import { DashBox, DashPage, Empty, KV } from '../../../ui/DashPage';
+import Select from '../../../ui/Select';
+import Icon from '../../../components/Icon';
+import { NatFlag } from '../../../components/competition/CountryFlag';
+import { TournamentBox } from '../NationalView';
+
+const fmtD = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
+const Flags = ({ hosts }: { hosts: string[] }) => <>{hosts.map((h) => <NatFlag key={h} nat={h} />)}</>;
+const optLabel = (e: Edition) => `${e.year}${e.source === 'plan' ? ' (geplant)' : e.source === 'live' ? ' (läuft)' : ''}`;
+
+export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
+  const today = g.calendar.currentDate;
+  const eds = useMemo(() => tournamentEditions(g, kind), [g, kind, today]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Vorauswahl: laufendes Turnier, sonst das letzte mit Ergebnis.
+  const def = eds.find((e) => e.source === 'live') ?? eds.find((e) => e.source !== 'plan') ?? eds[0];
+  const [sel, setSel] = useState<number | null>(null);
+  const e = eds.find((x) => x.year === sel) ?? def;
+  const idx = e ? eds.indexOf(e) : -1;
+  const home = homeNat(g);
+  const job = activeJob(g);
+  const [list, setList] = useState<'sieger' | 'titel'>('sieger');
+  const titles = useMemo(() => titleCounts(eds), [eds]);
+  const label = kind === 'WM' ? 'Weltmeisterschaft' : 'Europameisterschaft';
+
+  const header = (
+    <span className="cmp-select">
+      {/* Liste neueste zuerst: „vorherige Ausgabe“ = weiter hinten */}
+      <button className="b3 b3-icon" disabled={idx < 0 || idx >= eds.length - 1} onClick={() => setSel(eds[idx + 1].year)} title="Vorheriges Turnier" aria-label="Vorheriges Turnier"><Icon name="navPrev" size={18} /></button>
+      <Select className="dselect ncx-year" width={150} popWidth={200} value={String(e?.year ?? '')} onChange={(v) => setSel(Number(v))} title="Turnier">
+        {eds.length ? eds.map((x) => <option key={x.year} value={String(x.year)}>{optLabel(x)}</option>) : <option value="">–</option>}
+      </Select>
+      <button className="b3 b3-icon" disabled={idx <= 0} onClick={() => setSel(eds[idx - 1].year)} title="Nächstes Turnier" aria-label="Nächstes Turnier"><Icon name="navNext" size={18} /></button>
+    </span>
+  );
+
+  return (
+    <DashPage className="ncx-page">
+      <DashBox span={2} rows={2} className="ncx-main" right={header} info="nationalteams"
+        title={e ? <span className="kv-flag">{e.name} {e.year}{e.place ? ` ${e.place}` : ''}<Flags hosts={e.hosts} /></span> : label}>
+        {!e ? <Empty icon="trophy">Noch kein Turnier bekannt.</Empty>
+          : e.t ? <TournamentBox t={e.t} today={today} home={home} mine={job?.nat} />
+            : e.source === 'plan' ? <Empty icon="schedule">Anpfiff am {fmtD(e.start!)} – Teilnehmer, Aufgebote und Spielplan stehen 25 Tage vor dem Anpfiff fest.</Empty>
+              : <FinalOnly e={e} />}
+      </DashBox>
+
+      <DashBox title="Turnier" className="ncx-side" right={e?.source === 'live' ? 'läuft' : undefined}>
+        {e && <>
+          <KV k="Gastgeber" v={e.hosts.length ? <span className="kv-flag">{e.hosts.map((h, i) => <Fragment key={h}>{i ? ', ' : ''}{natName(h)} <NatFlag nat={h} /></Fragment>)}</span> : e.place.replace(/^in /, '')} />
+          {e.start && e.end && <KV k="Termine" v={`${fmtD(e.start)} – ${fmtD(e.end)}`} />}
+          {modeText(e) && <KV k="Modus" v={modeText(e)} />}
+          {e.winner && <KV k={kind === 'WM' ? 'Weltmeister' : 'Europameister'} v={<span className="kv-flag"><NatFlag nat={e.winner} /> {natName(e.winner)}</span>} strong />}
+          {e.runnerUp && <KV k="Finalist" v={<span className="kv-flag"><NatFlag nat={e.runnerUp} /> {natName(e.runnerUp)}</span>} />}
+          {e.score && <KV k="Finale" v={e.score} />}
+          {e.home && <KV k={natName(home)} v={e.home} />}
+          {e.top.length > 0 && <>
+            <div className="dsec">{e.source === 'live' ? 'Torjäger bisher' : 'Torjäger'}</div>
+            {e.top.slice(0, 5).map(([n, nat, k], i) => (
+              <div key={n + i} className="ncx-scorer"><NatFlag nat={nat} /><span className="nt-pname">{n}</span><b>{k}</b></div>
+            ))}
+          </>}
+          {e.source === 'history' && <div className="dnote mt8">Vor deinem Spielstart: nur das Endspiel ist bekannt.</div>}
+          {e.source === 'record' && <div className="dnote mt8">Aus einem älteren Spielstand: nur das Ergebnis ist gespeichert.</div>}
+        </>}
+      </DashBox>
+
+      <DashBox title={list === 'sieger' ? 'Siegerliste' : 'Titel je Land'} className="ncx-side" right={<span className="nt-tabs">{([['sieger', 'Sieger'], ['titel', 'Titel']] as const).map(([k, l]) => (
+        <button key={k} type="button" className={`dchip ${list === k ? 'on' : ''}`} onClick={() => setList(k)}>{l}</button>))}</span>}>
+        {list === 'sieger' ? (
+          <div className="nt-list ncx-winners">
+            {eds.filter((x) => x.source !== 'plan').map((x) => (
+              <button key={x.year} type="button" className={`nt-arow ncx-wrow ${x.year === e?.year ? 'on' : ''} ${x.source === 'history' ? 'pre' : ''} ${x.winner === home ? 'mine' : ''}`}
+                onClick={() => setSel(x.year)} title={x.source === 'history' ? 'Vor deinem Spielstart (echte Geschichte)' : undefined}>
+                <span className="nt-date">{x.year}</span>
+                <span className="nt-pname">{x.winner ? <><NatFlag nat={x.winner} /> {natName(x.winner)}</> : x.source === 'live' ? 'läuft' : '–'}</span>
+                <span className="nt-club">{x.runnerUp ? <>vor {natName(x.runnerUp)}</> : ''}</span>
+              </button>
+            ))}
+          </div>
+        ) : titles.length ? (
+          <div className="nt-list ncx-titles">
+            {titles.filter((r) => r.titles > 0).map((r) => (
+              <div key={r.nat} className={`nt-arow ncx-trow ${r.nat === home ? 'mine' : ''}`}>
+                <span className="nt-pname"><NatFlag nat={r.nat} /> {natName(r.nat)}</span>
+                <b className="ncx-tn">{r.titles}</b>
+                <span className="nt-club" title={r.years.join(', ')}>{r.years.slice().sort((a, b) => a - b).join(', ')}</span>
+              </div>
+            ))}
+          </div>
+        ) : <Empty icon="trophy">Noch kein Sieger.</Empty>}
+      </DashBox>
+    </DashPage>
+  );
+}
+
+/** Ausgabe ohne Spielplan (vor dem Spielstart oder aus älterem Spielstand): nur das Endspiel. */
+function FinalOnly({ e }: { e: Edition }) {
+  if (!e.winner) return <Empty icon="trophy">Für dieses Turnier ist kein Ergebnis hinterlegt.</Empty>;
+  return (
+    <div className="ncx-final">
+      <div className="ncx-final-k">Finale</div>
+      <div className="ncx-final-row">
+        <span className="ncx-final-team r">{natName(e.winner)} <NatFlag nat={e.winner} height={28} /></span>
+        {e.score ? <span className="ncx-final-score">{e.score}</span> : <span className="ncx-final-score vs">vor</span>}
+        <span className="ncx-final-team">{e.runnerUp && <><NatFlag nat={e.runnerUp} height={28} /> {natName(e.runnerUp)}</>}</span>
+      </div>
+      <div className="dnote">{e.source === 'history'
+        ? 'Dieses Turnier fand vor deinem Spielstart statt. Gruppen und Spielplan liegen nicht vor.'
+        : 'Gruppen und Spielplan dieses Turniers sind in deinem Spielstand nicht gespeichert (älterer Stand) – neue Turniere bleiben vollständig erhalten.'}</div>
+    </div>
+  );
+}
+
+export const WorldCupView = ({ g }: { g: Game }) => <NationsCupView g={g} kind="WM" />;
+export const EuroChampView = ({ g }: { g: Game }) => <NationsCupView g={g} kind="EM" />;
