@@ -20,6 +20,7 @@ Wunsch Pascal 11/2026 (freigegebenes Mockup Transfermarkt/Spielerpool): **künft
 - `PosCell` = `PosBadge count`: höchstens 2 Etiketten, weitere als grauer Chip „+N“ (Einblendung zeigt alle Positionen mit Stärke).
 - `StrengthValue` (Zahl sicher / Spanne geschätzt, fett), `StarRating` (Sterne mit Spanne), `RecCircle` (Note im Kreis, Text beim Zeigen), `KnowledgeBar` (senkrechter Wissensbalken), Nation nur als Flagge `NatFlagTip` (Name beim Zeigen). Werte fremder Spieler nur aus dem Wissenssystem (`marketInfoRows`, `knownMoney`).
 - Bedienung: Klick wählt (Spielerinfo-Box), Doppelklick öffnet das Profil, Pfeil hoch/runter (`usePlayerListKeys`), Strg/Umschalt = Mehrfachauswahl (`useMultiSelect`, `data-pid` am `tr` für das Rechtsklick-Menü, `bulk` z. B. „n scouten“), Spaltenköpfe sortieren.
+- **Eigene Spielerlisten** (Paket 5, 12/2026): `components/playerList/PlayerTable.tsx` – dieselbe Tabelle (`.mk.pl.own`) mit beschriebenen Spalten (`PlCol`: Kopf, Breitenklasse `.pl-w-*`, Zelle, Sortierwert). Keine getönten Zeilen (Startelf/Bank als Wort in der Unterzeile), Rückennummer als Zahl (`Select` mit Klasse `pl-shirt`, Rahmen erst beim Zeigen), Status nur bei Ausfall. Zusatzbreiten `pl-w-nr`, `pl-w-icon`, `pl-w-role`, `pl-w-int`, `pl-w-status`, `pl-w-talk`. Eingesetzt: Kader › Kader. Screenshots `node tests/playerlist-shots.mjs [ordner]` (`ONLY=kader,aufstellung,…`).
 
 ## Kästchen-Skalen (Wunsch Pascal 12/2026)
 Gestufte Angaben als Kästchen wie „Persönlichkeit“ im Spielerprofil: `ui/StepBoxes.tsx` (CSS `28-stepboxes.css`).
