@@ -15,6 +15,7 @@ import { LeftColumn } from './dash/LeftWidgets';
 import { Newscenter } from './dash/Newscenter';
 import { RightColumn } from './dash/RightWidgets';
 import { NationalLeftColumn, NationalRightColumn } from '../national/NationalWidgets';
+import { modalHost } from '../../ui/modalHost';
 
 export function Dashboard({ g, onGoto, onWatch, onChange, national = false }: {
   g: Game;
@@ -40,7 +41,7 @@ export function Dashboard({ g, onGoto, onWatch, onChange, national = false }: {
       </div>
       {p && createPortal(
         <PlayerModal player={p} club={g.clubs[p.clubId]} squad={g.clubs[p.clubId]?.playerIds.map((id) => g.players[id]).filter(Boolean)}
-          today={today} season={g.season} onClose={() => setPlayerId(null)} />, document.body)}
+          today={today} season={g.season} onClose={() => setPlayerId(null)} />, modalHost())}
     </div>
   );
 }
