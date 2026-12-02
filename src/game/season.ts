@@ -85,7 +85,7 @@ import { ddrEuroQualifiers, ddrRenameClubs, ddrReunifyHome, isDdrClub, isDdrHome
 import { DDR_POOL_TIER } from '../data/history/historicClubs';
 
 // Spieltag, Sim-Ligen, Spielbericht (game/seasonMatchday.ts) und Meilensteine (game/seasonTimeline.ts).
-export { advanceDivisionsTo, emitMatchMessage, leagueClubs, simulateMatchday } from './seasonMatchday';
+export { advanceDivisionsTo, leagueClubs, simulateMatchday } from './seasonMatchday';
 export { applyTimelineEffect, fireTimelineForSeason } from './seasonTimeline';
 import { fireTimelineForSeason } from './seasonTimeline';
 

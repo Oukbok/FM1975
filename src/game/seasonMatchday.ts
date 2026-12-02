@@ -10,8 +10,7 @@ import { SideResult, applyMatchEffects } from '../engine/form';
 import { calculateTable } from '../engine/league';
 import { advanceDivision } from '../engine/leagues';
 import { MatchEngine } from '../engine/match';
-import { makeMessage, pushMessage } from '../engine/messages';
-import { Club, Match } from '../types';
+import { Club } from '../types';
 import { Game } from './state';
 
 // -----------------------------------------------------------------------------
@@ -72,20 +71,3 @@ export function leagueClubs(game: Game): Club[] {
   return Object.values(game.clubs).filter((c) => !c.guest && !c.id.startsWith('am') && !isForeignId(c.id));
 }
 
-/** Erzeugt eine Spielbericht-Nachricht für das Spiel des Nutzers. */
-export function emitMatchMessage(game: Game, m: Match): void {
-  if (!m.result) return;
-  const h = game.clubs[m.homeClubId]; const a = game.clubs[m.awayClubId];
-  const myHome = m.homeClubId === game.managedClubId;
-  const myGoals = myHome ? m.result.homeGoals : m.result.awayGoals;
-  const oppGoals = myHome ? m.result.awayGoals : m.result.homeGoals;
-  const outcome = myGoals > oppGoals ? 'Sieg' : myGoals < oppGoals ? 'Niederlage' : 'Unentschieden';
-  const opp = myHome ? a : h;
-  pushMessage(game.messages, makeMessage({
-    date: m.date, category: 'match', from: 'Spielbericht',
-    subject: `${m.matchday}. Spieltag: ${h.shortName} ${m.result.homeGoals}:${m.result.awayGoals} ${a.shortName}`,
-    shortText: `${outcome} ${myGoals}:${oppGoals} gegen ${opp.shortName}.`,
-    bodyText: `Am ${m.matchday}. Spieltag ${myHome ? `empfing ${h.name} ${a.name}` : `gastierte ${a.name} bei ${h.name}`}.\n\nEndstand: ${h.name} ${m.result.homeGoals}:${m.result.awayGoals} ${a.name} – ${outcome === 'Niederlage' ? 'eine' : 'ein'} ${outcome} aus deiner Sicht.\n\nBallbesitz: ${m.result.homePossession} % : ${100 - m.result.homePossession} %\nSchüsse: ${m.result.homeShots} : ${m.result.awayShots}\nZuschauer: ${m.result.attendance.toLocaleString('de-DE')}\n\nDen ausführlichen Spielbericht öffnest du über den Spielplan.`,
-    relatedId: m.id,
-  }));
-}
