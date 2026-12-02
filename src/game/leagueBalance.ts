@@ -12,7 +12,8 @@
 //   Weltklasse-Bremse der Entwicklung anteilig (zu viele → früher, zu wenige →
 //   später). Ohne Rücksprung auf 0 im Korridor, damit nichts aufschaukelt.
 // =============================================================================
-import { makeMessage, pushMessage } from '../engine/messages';
+import { makeMessage } from '../engine/messages';
+import { pushWire } from './newsWire';
 import { setYouthPotentialShift, setYouthSalt } from '../engine/youth';
 import { setEliteShift } from '../engine/development';
 import { setTalentSupply } from '../engine/talent';
@@ -56,7 +57,8 @@ export function ratingTicker(g: Game, before: Map<string, number>, label: string
   const down = [...rows].sort((a, b) => a.d - b.d).slice(0, 4).filter((r) => r.d < 0);
   const line = (r: typeof rows[number]) => `${r.d > 0 ? '+' : ''}${r.d}  ${r.name} (${r.club}, ${r.pos}, ${r.age} J.) → ${r.now}`;
   const young = up.filter((r) => r.age <= 21 && r.d >= 3);
-  pushMessage(g.messages, makeMessage({
+  // Stimmungsmeldung ohne Handlungsbedarf: nur Zeitung (Paket 8)
+  pushWire(g, makeMessage({
     date: today, category: 'media', from: 'Liga-Ticker',
     subject: `${label}: Gewinner und Verlierer der Liga`,
     shortText: young.length ? `Aufgepasst: ${young[0].name} (${young[0].club}) macht einen großen Sprung.` : `Größter Sprung: ${up[0].name} (${up[0].club}).`,

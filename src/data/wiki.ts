@@ -867,6 +867,7 @@ Die **Zentrale** ist deine Startseite. Oben bleibt das Hauptmenü; den Kalender 
 - **Zurück / Vorwärts:** Die beiden Pfeile ganz links im Bereichskopf (unter dem Hauptmenü) bringen dich zur vorherigen Seite bzw. nach einem Zurück wieder vorwärts (je bis zu 20 Schritte, auch mit Alt+← / Alt+→). Sobald Zeit vergeht, beginnt der Verlauf neu.
 - **Links** stehen kleine Übersichten: Ausschnitt der **Ligatabelle** um deinen Verein, **Liste der Spiele** (die letzten zwei Ergebnisse, die nächsten drei Termine; L = Liga, P = Pokal, E = Europapokal), **Budget** der laufenden Saison, **Managerstatus** (Saisonziel, Vertrauen des Vorstands, Fanstimmung, Mediendruck, Leitbild), **Sperren und Verletzungen**, **Teamstatus** (Stärke der Startelf, Fitness, Frische, Form, Moral) und deine **Taktik** in Kurzform. Ein Klick auf ein Kästchen öffnet die passende Seite. Die Spalte lässt sich scrollen.
 - **In der Mitte** liegt das **Newscenter**: links deine Nachrichten (gruppiert nach Heute, Gestern, Diese Woche, Älter; ungelesene fett), rechts die gewählte Nachricht mit Datum, Text, Entscheidungsknöpfen und Sprungzielen. Unten rechts stehen die Gesichter aller beteiligten Spieler (verknüpfte und alle eigenen Spieler, die im Text genannt sind, bis zu vier) mit Position, Alter, Stärke und Moral – ein Klick öffnet das Profil. Nach einer Entscheidung siehst du darunter, wie sich die Moral jedes Beteiligten verändert hat und wie er reagiert: Wer viel Ehrgeiz und Ego hat oder jung ist, reagiert heftig („ist erleichtert und freut sich riesig“, +5), ältere und gelassene Spieler kaum („lässt es ziemlich kalt“, +1). Die Liste zeigt immer nur ganze Zeilen; beim Scrollen rasten die Zeilen ein. Oben filterst du mit großen Knöpfen: **Alle**, **Ungelesen**, **Entscheidungen** (alles, was noch eine Antwort von dir braucht), **Spiele** (Liga und Pokal), **Transfers** (mit Verträgen) und **Verein** (Vorstand, Presse, Training, Medizin, Allgemeines); jede einzelne Kategorie wählst du über die Liste **Kategorie**. In der Liste steht die Kategorie als ruhige Textspalte, Nachrichten mit offener Entscheidung tragen das Etikett **Entscheidung**.
+- **Was im Newscenter landet:** nur, was deinen Verein betrifft oder eine Entscheidung braucht. Meldungen aus dem übrigen Fußball – Spitzentransfers und Trainerwechsel anderer Vereine, Europapokalsieger, Relegation fremder Ligen, Pokal-Auslosungen nach deinem Aus, Gewinner und Verlierer der Bewertungsrunde – stehen nur noch in der **Zeitung** (Zentrale › Presse). Den Trainingsbericht gibt es alle drei Monate, den Monatsabschluss nur, wenn das Konto spürbar geschrumpft ist, mehrere Verlängerungswünsche von Sponsoren kommen in einer Nachricht.
 - **Offene Entscheidung:** Solange eine Nachricht eine Entscheidung verlangt, wird oben rechts aus „Weiter“ der rote Brief **Nachrichten**. Ein Klick darauf öffnet die Zentrale und wählt die offene Entscheidung direkt aus. Hast du ein Fenster wie Auslosung, Bewertungsrunde, Saison-Briefing oder Die Besten der Saison gesehen, gilt die passende Nachricht danach schon als gelesen. Solche Fenster kommen immer einzeln nacheinander (zuerst Spielbericht, Bewertung, Briefing und Budget, dann Auslosung, Trainingslager-Bilanz, Transferbilanz, Erstes Training, Kristallstern, Die Besten der Saison, zuletzt die Vorschau „Nächstes Spiel“); solange eines offen ist, steht die Zeit.
 - **Rechts oben** die **Übersicht** aller Wettbewerbe der Saison (Deutschland, DDR, international, Auslandsligen der Vorsaison). Ein Klick öffnet Statistiken › Liga, Pokal oder International mit genau diesem Wettbewerb. Dein Verein ist hervorgehoben.
 - **Rechts unten** erfährst du, was die Fans über deinen Verein lesen – im Medium der Zeit: bis Mai 1980 das **Stadionheft**, ab Juni 1980 der **Videotext** der öffentlich-rechtlichen Sender, ab 1999 der **SMS-Dienst** aufs Handy, ab Juli 2008 die **Fan-App**. Die Meldungen und Gerüchte stammen aus der Sportzeitung (Zentrale › Presse); ein Klick öffnet den Artikel.`,
@@ -2000,7 +2001,7 @@ Tor, Innenverteidigung, Außenverteidigung, Mittelfeld, Flügel, Sturm. Die Form
 3. **Kauf bei einem unterklassigen Verein** (jünger, etwas schwächer, günstiger).
 4. **Kauf im Ausland** – in den 70ern selten, ab den 2000ern häufig.
 
-Spitzentransfers meldet die Sportpresse sofort; die übrigen Wechsel stehen in der Nachricht zum Fensterschluss.
+Spitzentransfers anderer Vereine stehen in der Zeitung (Zentrale › Presse); die übrigen Wechsel stehen in der Nachricht zum Fensterschluss.
 
 ### Mengen
 Höchstens fünf Zugänge im Sommer, zwei im Winter, sieben pro Saison. Im Schnitt sind es drei bis fünf Zugänge je Verein und Saison (Jugend eingerechnet) – wie in der 1. Liga.
@@ -2355,7 +2356,7 @@ Nicht nur die Vereine deiner Liga: **Jeder Verein** – 2. Liga, DDR-Ligen, Regi
   {
     id: 'training-philosophy',
     category: 'training',
-    title: 'Trainingsphilosophie, Förderspieler & Monatsbericht',
+    title: 'Trainingsphilosophie, Förderspieler & Trainingsbericht',
     keywords: ['philosophie', 'schwerpunkt', 'belastung', 'schonung', 'förderspieler', 'trainingsbericht', 'phase', 'vorbereitung', 'rückrunde'],
     body: `## Vier Phasen, eine Entscheidung je Phase
 Statt jede Woche alles neu zu planen, legst du für **Vorbereitung, Hinrunde, Winter und Rückrunde** je einen Schwerpunkt fest (Training → Trainingsplan):
@@ -2368,8 +2369,8 @@ Statt jede Woche alles neu zu planen, legst du für **Vorbereitung, Hinrunde, Wi
 ## Förderspieler
 Bis zu **drei Spieler** bekommen besondere Aufmerksamkeit: +25 % Entwicklungstempo (+15 %, wenn das Trainerteam überlastet ist). Der Rest des Kaders bekommt dafür etwas weniger (−3 %).
 
-## Trainingsbericht zum Monatsanfang
-Der Trainerstab meldet, wer auffällig zulegt, wer trotz Luft nach oben stagniert, wer Spielpraxis braucht und wie es den Förderspielern geht. Er weist auf einen zu großen Kader und veraltete Methoden hin. Die Einschätzung ist umso genauer, je besser dein Co- oder Cheftrainer ist.`,
+## Trainingsbericht alle drei Monate
+Am 1. Oktober, 1. Januar und 1. April meldet der Trainerstab für die zurückliegenden Monate, wer auffällig zulegt, wer trotz Luft nach oben stagniert, wer Spielpraxis braucht und wie es den Förderspielern geht. Er weist auf einen zu großen Kader und veraltete Methoden hin. Die Einschätzung ist umso genauer, je besser dein Co- oder Cheftrainer ist.`,
   },
   {
     id: 'finance-overview',
@@ -2513,7 +2514,7 @@ Entsprechend zahlen unterklassige Vereine weniger: Das Marktgehalt gilt für die
 Spielerkäufe werden als Ausgabe gebucht (Ablöse verringert Kontostand und Transferbudget).
 
 ## Warnungen
-Die Seite warnt automatisch bei: Konto im Minus, negativer Saisonend-Prognose, Gehaltssumme über Gehaltsbudget und negativem festen Monatssaldo. Zum Monatsabschluss erhältst du zusätzlich eine **Finanz-Nachricht** ("Monatsabschluss"), bei Minus eine Vorstandswarnung.`,
+Die Seite warnt automatisch bei: Konto im Minus, negativer Saisonend-Prognose, Gehaltssumme über Gehaltsbudget und negativem festen Monatssaldo. Eine **Finanz-Nachricht** („Monatsabschluss“) kommt nur noch, wenn ein Monat ein spürbares Minus gebracht hat (mindestens ein Zehntel des Kontostands); bei Minus auf dem Konto warnt zusätzlich der Vorstand. Alle Monate stehen unter Finanzen › Konto.`,
   },
   {
     id: 'finance-budget',

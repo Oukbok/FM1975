@@ -63,6 +63,8 @@ export interface Game {
   realism?: import('./realism').Realism;
   injuriesEnabled: boolean;
   messages: InboxMessage[];
+  /** Meldungen nur für die Zeitung, nicht im Posteingang (game/newsWire.ts); fehlt = leer. */
+  newsWire?: InboxMessage[];
   /** Wochen-Trainingsplan des Manager-Vereins (7 Tage × 3 Slots). */
   trainingPlan: WeeklyTrainingPlan;
   /** Landespokal-Wettbewerb (parallel zur 1. Liga). */

@@ -290,6 +290,8 @@ function renewalOffers(g: Game, c: Club, today: string): void {
   const year = yearOf(today);
   const tier = clubTierNow(g, c);
   const k = com(c);
+  // Paket 8: alle Verlängerungswünsche eines Tages in EINER Nachricht statt je Partner eine
+  const asks: { partner: string; text: string }[] = [];
   for (const d of k.deals ?? []) {
     if (d.yearsLeft !== 1 || (k.dealOffers ?? []).some((o) => o.renewal && o.partner === d.partner)) continue;
     if (industryBan(d.industry, d.slot, year + 1)) continue;
@@ -304,7 +306,12 @@ function renewalOffers(g: Game, c: Club, today: string): void {
       clauses: d.clauses.filter((x) => x.kind !== 'option').map((x) => (x.kind === 'image' ? { kind: 'image' as const, level: industryImage(d.industry, year, d.country) } : { ...x })).filter((x) => x.kind !== 'image' || x.level > 0),
       interest: 0.75, rounds: 0, until: `${year}-05-31`, renewal: true,
     });
-    msg(g, today, `${d.partner} möchte verlängern`, `Der Vertrag mit ${d.partner} (${def.name}) läuft im Sommer aus. Der Partner bietet ${formatMoney(value * economyScale(year), year, true)} pro Jahr für ${years === 1 ? 'eine weitere Saison' : `${years} weitere Saisons`}. Du kannst annehmen, nachverhandeln – oder den Markt testen.`, true);
+    asks.push({ partner: d.partner, text: `${d.partner} (${def.name}): ${formatMoney(value * economyScale(year), year, true)} pro Jahr für ${years === 1 ? 'eine weitere Saison' : `${years} weitere Saisons`}.` });
+  }
+  if (asks.length === 1) {
+    msg(g, today, `${asks[0].partner} möchte verlängern`, `Der Vertrag läuft im Sommer aus. Angebot: ${asks[0].text} Du kannst annehmen, nachverhandeln – oder den Markt testen.`, true);
+  } else if (asks.length > 1) {
+    msg(g, today, `${asks.length} Partner möchten verlängern`, `Diese Verträge laufen im Sommer aus, die Partner bieten eine Verlängerung an:\n${asks.map((a) => `• ${a.text}`).join('\n')}\n\nDu kannst annehmen, nachverhandeln – oder den Markt testen (Finanzen › Sponsoring).`, true);
   }
 }
 

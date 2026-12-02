@@ -19,6 +19,7 @@ import { book, bookCupHomeMatch } from '../engine/finances';
 import { applyMatchEffects } from '../engine/form';
 import { MatchEngine, type KoRule } from '../engine/match';
 import { makeMessage, pushMessage } from '../engine/messages';
+import { pushWire } from './newsWire';
 import type { CupState, CupTie, Match, MatchResult } from '../types';
 import type { CupLeg, GroupMatch } from '../types/euro2';
 import { ensureDrawn } from './cupDraw';
@@ -244,7 +245,7 @@ export function euroMatchdayV2(g: Game, comp: EuroCompId, cup: CupState, ri: num
     const w = cup.winnerClubId;
     const name = euroCompName(comp, cupStartYear(cup));
     if (w && w !== g.managedClubId) {
-      pushMessage(g.messages, makeMessage({
+      pushWire(g, makeMessage({ // fremder Sieger: nur Zeitung (game/newsWire.ts, Paket 8)
         date: today, category: 'media', from: 'Europapokal-Chronik', subject: `${name} ${cup.season}: ${nameOf(g, w)}`,
         shortText: `${nameOf(g, w)} gewinnt den Wettbewerb ${name}.`,
         bodyText: `Das Finale (${name} ${cup.season}) ist entschieden. ${nameOf(g, w)} sichert sich den Titel.`, actionRequired: false,

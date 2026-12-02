@@ -33,7 +33,16 @@ export function monthlyFinanceClose(g: Game, today: string, curMonth: string): v
     bookDebtInterest(club, today, isMine);
     if (isMine) {
       const net = m.net;
-      pushMessage(g.messages, makeMessage({
+      // Paket 8 (Wunsch Pascal: weniger Routine-Nachrichten): Monatsabschluss nur noch, wenn das Konto
+      // seit dem letzten Abschluss spürbar geschrumpft ist (um mindestens ein Zehntel, alle Buchungen des
+      // Monats samt Spieltagen und Transfers) – sonst steht alles unter Finanzen › Konto. Die festen
+      // Monatsposten allein sind fast immer ein Minus und taugen deshalb nicht als Anlass.
+      // Bei negativem Kontostand meldet sich die Finanzabteilung ohnehin gesondert (unten).
+      const hist = club.finances.balanceHistory ?? [];
+      const prev = hist.length >= 2 ? hist[hist.length - 2].balance : undefined;
+      const bal = club.finances.balance;
+      const notable = prev != null && prev > 0 && bal >= 0 && bal <= prev * 0.9;
+      if (notable) pushMessage(g.messages, makeMessage({
         date: today, category: 'board', from: 'Finanzabteilung',
         subject: `Monatsabschluss – Kontostand ${fmtDM(club.finances.balance)}`,
         shortText: `${net >= 0 ? 'Überschuss' : 'Fehlbetrag'}: ${fmtDM(Math.abs(net))} im Monat.`,

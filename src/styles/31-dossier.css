@@ -236,10 +236,10 @@ body { background: var(--paper-page); }
 .dz-wgo, .dz-w:hover .dz-wgo { color: var(--navy-ink); }
 .dz-wh .itip, .dz-wh .info-tip { color: var(--navy-ink-2); }
 .dz-w:hover, .dz-w:focus-visible { border-color: var(--navy); }
-/* rechte Spalte wie im Mockup mit Kopf in Vereinsfarbe */
-.dz-right .dz-wh, .dz-right .dz-fn-head { background: var(--accent); }
-.dz-right .dz-wt, .dz-right .dz-fn-title { color: var(--accent-ink); }
-.dz-right .dz-wr, .dz-right .dz-fn-sub { color: var(--accent-ink); opacity: 0.8; }
+/* rechte Spalte: Köpfe dunkelblau wie links (Wunsch Pascal 2.12.2026 – Vereinsfarbe nur als Akzent, nicht als Boxkopf) */
+.dz-right .dz-fn-head { background: var(--navy); }
+.dz-right .dz-fn-title { color: var(--navy-ink); }
+.dz-right .dz-fn-sub { color: var(--navy-ink-2); }
 .dz-ov:hover { border-color: var(--border); }
 .dz-ov-item.mine { color: var(--text-hi); box-shadow: inset 3px 0 0 var(--accent); background: var(--rl-me-bg); }
 .dz-kv-sum > b, .dz-big, .dz-main { font-family: var(--font-display); font-weight: 700; }

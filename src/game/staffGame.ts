@@ -100,11 +100,17 @@ export function setFoerder(g: Game, ids: string[]): void {
 }
 
 // -----------------------------------------------------------------------------
-// Monatsbericht des Trainerstabs (1. des Monats)
+// Bericht des Trainerstabs – seit Paket 8 (Wunsch Pascal: weniger Routine-Nachrichten) nur noch
+// alle drei Monate (1. Oktober, Januar, April; Juli = Saisonbeginn ohne Bericht). Die Fortschritte
+// zählen über das ganze Quartal, weil die Basis nur an Berichtstagen neu gesetzt wird.
 // -----------------------------------------------------------------------------
+const REPORT_MONTHS = new Set(['01', '04', '10']);
+
 export function monthlyTrainingReport(g: Game, today: string): void {
   const club = g.clubs[g.managedClubId];
   if (!club) return;
+  // Kein Bericht in diesem Monat: Basis nur beim allerersten Mal setzen (sonst zählt das Quartal)
+  if (!REPORT_MONTHS.has(today.slice(5, 7)) && g.devReportSnapshot && Object.keys(g.devReportSnapshot).length) return;
   const staff = ensureStaff(g);
   const year = yearOf(today);
   const players = club.playerIds.map((id) => g.players[id]).filter(Boolean) as Player[];
@@ -116,7 +122,7 @@ export function monthlyTrainingReport(g: Game, today: string): void {
     return { p, d: now < before - 0.01 ? now : now - before };
   });
   g.devReportSnapshot = Object.fromEntries(players.map((p) => [p.id, p.development.devPoints ?? 0]));
-  if (!Object.keys(snap).length) return; // erster Monat: nur Basis setzen
+  if (!Object.keys(snap).length || !REPORT_MONTHS.has(today.slice(5, 7))) return; // erster Monat: nur Basis setzen
 
   const head = staff.find((m) => m.roleId === 'cotrainer') ?? staff.find((m) => m.roleId === 'cheftrainer');
   const q = head ? effectiveQuality(head, year) : 6;
@@ -153,7 +159,7 @@ export function monthlyTrainingReport(g: Game, today: string): void {
   pushMessage(g.messages, makeMessage({
     date: today, category: 'training', from: head ? `${head.name} (Trainerstab)` : 'Trainerstab',
     subject: `Trainingsbericht ${today.slice(5, 7)}/${today.slice(0, 4)}`,
-    shortText: up.length ? `Stark: ${up.map((x) => x.p.lastName).join(', ')}` : 'Ruhiger Monat im Training.',
+    shortText: up.length ? `Stark: ${up.map((x) => x.p.lastName).join(', ')}` : 'Ruhige Wochen im Training.',
     bodyText: lines.join('\n'),
   }));
 }

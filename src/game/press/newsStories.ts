@@ -12,6 +12,7 @@ import type { CupState, Match } from '../../types';
 import type { PressCtx } from './context';
 import { count, durationText, plural, posName, story } from './context';
 import { tableAt } from './matchStories';
+import { pressSourceMessages } from '../newsWire';
 import { issueNumber } from './calendar';
 import type { PressResult, PressStory } from './types';
 import { cupName } from '../../data/competitions/overrides';
@@ -282,7 +283,7 @@ function pressLines(lines: string[]): string[] {
 
 export function messageStories(c: PressCtx): { stories: PressStory[]; briefs: PressStory[] } {
   const stories: PressStory[] = [], briefs: PressStory[] = [];
-  for (const m of c.g.messages) {
+  for (const m of pressSourceMessages(c.g)) {
     if (!c.inWindow(m.date) || SKIP_FROM.test(m.from) || m.actionRequired) continue;
     const youth = YOUTH.test(m.subject);
     if (!PRESS_FROM.test(m.from) && !(youth && m.category !== 'training')) continue;

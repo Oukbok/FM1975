@@ -17,7 +17,8 @@ import { Club, ClubCoach, CoachHistoryEntry } from '../types';
 import { coachTactics, COACH_PHILOSOPHY_LABEL, COACH_STYLE_LABEL, expectedRanks, makeCoach, pressureTarget, squadLevel11 } from '../engine/aiManager';
 import { isLeagueClub } from '../engine/clubEconomy';
 import { CalendarEngine } from '../engine/calendar';
-import { makeMessage, pushMessage } from '../engine/messages';
+import { makeMessage } from '../engine/messages';
+import { pushWire } from './newsWire';
 import { Game, bumpMorale } from './state';
 import { recordNow } from './coachRecord';
 import { afterCoachChange, internalSuccessor } from './staffAi';
@@ -137,7 +138,8 @@ export function weeklyCoachPressure(g: Game, today: string, sackedThisSeason: ()
     install(g, club, succ, today, true);
     afterCoachChange(g, club, today, rng); // Stab: neuer Trainer bringt evtl. seinen Co-Trainer mit (game/staffAi.ts)
     onSack();
-    pushMessage(g.messages, makeMessage({
+    // Fremde Trainerwechsel: nur Zeitung (game/newsWire.ts, Paket 8)
+    pushWire(g, makeMessage({
       date: today, category: 'media', from: 'Sportredaktion',
       subject: `${club.name} entlässt Trainer ${old.name}`,
       shortText: `Nachfolger: ${succ.name}. ${club.shortName} steht auf Platz ${row.position}.`,
@@ -208,7 +210,7 @@ export function coachSeasonReview(g: Game, date: string, rng: () => number = Mat
     lines.push(`${club.name}: neuer Trainer ${succ.name}`);
   }
   if (lines.length) {
-    pushMessage(g.messages, makeMessage({
+    pushWire(g, makeMessage({
       date, category: 'media', from: 'Sportredaktion',
       subject: `Trainerkarussell: ${vacant.length} Wechsel zum Saisonende`,
       shortText: lines[0],
