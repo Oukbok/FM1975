@@ -13,8 +13,8 @@ const G = Object.fromEntries(GROUPS.map((g) => [g.title, g])) as Record<string, 
 /** Gruppen auf drei Spalten verteilt (Torwart: Torwartgruppe vorn) – alles ohne Scrollen. */
 function columns(p: Player) {
   return p.naturalPosition === 'TW'
-    ? [[GK_GROUP, G.Ballbehandlung], [G.Mental, G.Standards], [G.Physis, G.Defensive, G.Abschluss]]
-    : [[G.Ballbehandlung, G.Abschluss], [G.Defensive, G.Standards, G.Physis], [G.Mental]];
+    ? [[GK_GROUP, G.Ballbehandlung], [G.Mental, G.Standards], [G.Physis, G.Defensive, G.Offensive]]
+    : [[G.Ballbehandlung, G.Offensive], [G.Defensive, G.Standards, G.Physis], [G.Mental]];
 }
 
 export function CardAttributes({ p }: { p: Player }) {

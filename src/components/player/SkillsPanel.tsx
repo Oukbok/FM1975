@@ -21,8 +21,8 @@ function columns(p: Player, pos: Position) {
   const gk = p.naturalPosition === 'TW' || pos === 'TW';
   // Torwart: sieben Gruppen → drei Spalten, damit alles ohne Scrollen sichtbar bleibt
   return gk
-    ? [[GK_GROUP, G.Ballbehandlung, G.Standards], [G.Mental, G.Abschluss], [G.Physis, G.Defensive]]
-    : [[G.Ballbehandlung, G.Abschluss, G.Defensive, G.Standards], [G.Mental, G.Physis]];
+    ? [[GK_GROUP, G.Ballbehandlung, G.Standards], [G.Mental, G.Offensive], [G.Physis, G.Defensive]]
+    : [[G.Ballbehandlung, G.Offensive, G.Defensive, G.Standards], [G.Mental, G.Physis]];
 }
 
 export default function SkillsPanel({ p, pos, attr, onAttr }: {

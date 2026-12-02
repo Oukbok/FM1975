@@ -198,14 +198,15 @@
 .pp2-skill-cols.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; }
 .pp2-skill-cols.three .pp2-srow { grid-template-columns: minmax(0, 1fr) 30px 28px; }
 .pp2-skill-col { min-width: 0; }
-.pp2-sgroup { margin-bottom: 4px; }
+.pp2-sgroup { margin: 0; }
+/* Abstand einer halben Zeile zwischen den Kategorien (Wunsch Pascal 12/2026); wächst/schrumpft mit useFitRows */
+.pp2-sgroup + .pp2-sgroup { margin-top: calc((var(--sk-lh, 18px) + 2 * var(--sk-pad, 1px) + 1px) / 2); }
 /* Gruppenkopf als dunkelblaues Band wie die Boxköpfe (Wunsch Pascal 12/2026, Mockup 1; ohne Durchschnitt) */
 .pp2-sgt {
   display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
   font-family: var(--font-display); font-size: var(--fs-m); font-weight: 500; color: var(--navy-ink); text-transform: uppercase; letter-spacing: 1px;
-  background: var(--navy); border-radius: var(--r-s); padding: 3px 8px; margin: 6px 0 2px;
+  background: var(--navy); border-radius: var(--r-s); padding: 3px 8px; margin: 0 0 2px;
 }
-.pp2-sgroup:first-child .pp2-sgt { margin-top: 0; }
 .pp2-srow {
   display: grid; grid-template-columns: minmax(0, 1fr) 38px 30px; align-items: center; gap: 6px;
   padding: var(--sk-pad, 1px) 0; border-bottom: 1px solid var(--border-soft);
