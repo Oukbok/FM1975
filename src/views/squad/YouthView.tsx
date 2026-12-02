@@ -1,5 +1,8 @@
 import { scoutRange } from '../../engine/scouting';
-import { SortTh as Th, type SortState } from '../../ui/SortTh';
+import { PlayerTable, type PlCol } from '../../components/playerList/PlayerTable';
+import { PlayerCell } from '../../components/playerList/PlayerListCells';
+import { NatFlagTip } from '../../components/competition/CountryFlag';
+import { POSITION_NAMES_DE } from '../../engine/positions';
 import { Game } from '../../game/state';
 import { ALL_POSITIONS, Player, YOUTH_AGE_CLASS_LABEL, YOUTH_AGE_CLASS_ORDER, YOUTH_AGE_CLASS_RANGE, YouthAgeClass, youthAgeClass } from '../../types';
 import { StarRating } from '../../components/StarRating';
@@ -23,46 +26,41 @@ import { yearOf } from '../../engine/economy';
 // =============================================================================
 // JUGEND (Jugendakademie) — Talentliste + Detail mit verstecktem Potenzial
 // =============================================================================
-export type YouthSort = 'pot' | 'ovr' | 'age' | 'cls' | 'name' | 'pos' | 'speed' | 'technique' | 'passing' | 'tackling' | 'shooting';
+type AttrKey = 'speed' | 'technique' | 'passing' | 'tackling' | 'shooting';
 
 /** Rendert die Scouting-Einschätzung als GOLDENE Sterne-Spanne (min–max). */
 export function ScoutRange({ p }: { p: Player }) {
   const [min, max] = scoutRange(p);
   // Vektor-Sterne wie in allen Spielertabellen: alle gleich breit, Viertel wie eine Uhr gefüllt (Wunsch Pascal).
-  return <StarRating lo={min} hi={max} size={17} label="Potenzial" note="Einschätzung der Scouts – die Spanne wird mit dem Alter enger." />;
+  return <StarRating lo={min} hi={max} size={20} label="Potenzial" note="Einschätzung der Scouts – die Spanne wird mit dem Alter enger." />;
 }
 
 export function YouthView({ g, onChange }: { g: Game; onChange: () => void }) {
   const [sel, setSel] = useState<string | null>(null);
-  const [sortBy, setSortByRaw] = useState<YouthSort>('pot');
-  // Zweiter Klick auf dieselbe Spalte dreht die Richtung (Wunsch Pascal: alle Spalten sortierbar).
-  const [desc, setDesc] = useState(true);
-  const setSortBy = (k: YouthSort) => {
-    if (k === sortBy) setDesc((d) => !d);
-    else { setSortByRaw(k); setDesc(k !== 'name' && k !== 'pos' && k !== 'age' && k !== 'cls'); }
-  };
   const [classFilter, setClassFilter] = useSubTab<YouthAgeClass | 'ALL'>('jugend.mannschaften', 'A');
   const club = g.clubs[g.managedClubId];
   const inv = youthInvestOf(club, yearOf(g.calendar.currentDate));
 
   const posIdx = (x: Player) => ALL_POSITIONS.indexOf(x.naturalPosition);
   const clsIdx = (x: Player) => YOUTH_AGE_CLASS_ORDER.indexOf(youthAgeClass(x.age) ?? 'G');
-  const keyOf = (x: Player): number | string => {
-    switch (sortBy) {
-      case 'ovr': return x.overall;
-      case 'age': return x.age;
-      case 'cls': return clsIdx(x);
-      case 'name': return `${x.lastName ?? ''} ${x.fullName}`;
-      case 'pos': return posIdx(x);
-      case 'speed': case 'technique': case 'passing': case 'tackling': case 'shooting': return x.attributes[sortBy];
-      default: return scoutRange(x)[1] * 1000 + x.overall;
-    }
-  };
-  const sortFn = (a: Player, b: Player) => {
-    const ka = keyOf(a), kb = keyOf(b);
-    const c = typeof ka === 'string' ? ka.localeCompare(kb as string, 'de') : ka - (kb as number);
-    return (desc ? -c : c) || b.overall - a.overall;
-  };
+  const potKey = (x: Player) => scoutRange(x)[1] * 1000 + x.overall;
+  const today = g.calendar.currentDate;
+  const attr = (k: AttrKey, head: string): PlCol<Player> => ({ k, head, w: 'pl-w-attr', cls: 'ctr mk-num', sort: (x) => x.attributes[k], desc: true,
+    cell: (pl) => <span style={{ color: vColor(pl.attributes[k]) }}>{pl.attributes[k]}</span> });
+  // Spalten nach dem Transfermarkt-Vorbild (Paket 5): Werte ausgeschrieben statt TMP/TEC/PAS/ZWK/TOR,
+  // Altersklasse in der Unterzeile, Abstellung/Profitraining als Zeichen hinter dem Namen.
+  const cols: PlCol<Player>[] = [
+    { k: 'name', head: 'Spieler', w: 'pl-w-player', sort: (x) => `${x.lastName ?? ''} ${x.fullName}`,
+      cell: (pl) => <PlayerCell r={{ id: pl.id, name: pl.fullName, pos: pl.naturalPosition, age: pl.age, player: pl }} club={club}
+        tag={<><YouthCallTag p={pl} today={today} /><ProTrainingTag g={g} p={pl} /></>}
+        sub={`${POSITION_NAMES_DE[pl.naturalPosition] ?? pl.naturalPosition} · ${YOUTH_AGE_CLASS_LABEL[youthAgeClass(pl.age) ?? 'A']}`} /> },
+    { k: 'age', head: 'Alter', w: 'pl-w-age', cls: 'ctr mk-num', sort: (x) => x.age * 10 + clsIdx(x), cell: (pl) => pl.age },
+    { k: 'nat', head: 'Nat.', w: 'pl-w-nat', cls: 'ctr', cell: (pl) => <span className="mk-nat"><NatFlagTip nat={pl.nationality} height={64 / 3} /></span> },
+    { k: 'pos', head: 'Pos.', w: 'pl-w-pos', cls: 'nowrap pl-c-pos', sort: posIdx, cell: (pl) => <PosBadge p={pl} count /> },
+    { k: 'ovr', head: 'Stärke', w: 'pl-w-ov', cls: 'ctr mk-num', sort: (x) => x.overall, desc: true, cell: (pl) => <b className="mk-ov" style={{ color: vColor(pl.overall) }}>{pl.overall}</b> },
+    { k: 'pot', head: 'Potenzial', w: 'pl-w-pot', cls: 'nowrap', sort: potKey, desc: true, help: 'Potenzial laut Scouting', cell: (pl) => <ScoutRange p={pl} /> },
+    attr('speed', 'Tempo'), attr('technique', 'Technik'), attr('passing', 'Passspiel'), attr('tackling', 'Zweikampf'), attr('shooting', 'Torschuss'),
+  ];
 
   // Dazu die gerade bei den Profis abgestellten (game/youthCall.ts) – ihr Platz bleibt.
   const youth = [...club.youthPlayerIds
@@ -75,15 +73,12 @@ export function YouthView({ g, onChange }: { g: Game; onChange: () => void }) {
     const cls = youthAgeClass(pl.age);
     if (cls) byClass[cls].push(pl);
   }
-  for (const cls of YOUTH_AGE_CLASS_ORDER) byClass[cls].sort(sortFn);
+  for (const cls of YOUTH_AGE_CLASS_ORDER) byClass[cls].sort((a, b) => potKey(b) - potKey(a));
 
   const p = sel ? g.youthPlayers[sel] ?? g.players[sel] ?? null : null;
 
-  const rows = sortBy === 'cls' || classFilter !== 'ALL'
-    ? YOUTH_AGE_CLASS_ORDER.filter((cls) => classFilter === 'ALL' || classFilter === cls).flatMap((cls) => byClass[cls])
-    : [...youth].sort(sortFn);
-  if (sortBy === 'cls' && !desc) rows.reverse();
-  const ss: SortState<YouthSort> = { sort: sortBy, desc, onSort: setSortBy };
+  // Grundreihenfolge: Altersklasse A → Bambini, darin Potenzial (Spaltenköpfe sortieren um)
+  const rows = [...YOUTH_AGE_CLASS_ORDER].reverse().filter((cls) => classFilter === 'ALL' || classFilter === cls).flatMap((cls) => byClass[cls]);
   const top = [...youth].sort((a, b) => (scoutRange(b)[1] - scoutRange(a)[1]) || b.overall - a.overall).slice(0, 5);
   const ready = youth.filter((x) => youthAgeClass(x.age) === 'A').sort((a, b) => b.overall - a.overall).slice(0, 4);
   const teams = teamStandings(g);
@@ -113,31 +108,7 @@ export function YouthView({ g, onChange }: { g: Game; onChange: () => void }) {
         {rows.length === 0 ? (
           <Empty icon="youth">{youth.length === 0 ? 'Aktuell keine Talente in der Akademie. Der nächste Bambini-Jahrgang trifft zum 1. Juli ein.' : 'In dieser Altersklasse gibt es derzeit keine Talente.'}</Empty>
         ) : (
-          <table className="dtable rl-players yv-table">
-            <thead><tr>
-              <Th s={ss} k="cls" cls="rl-rank">Kl.</Th><Th s={ss} k="name">Name</Th><Th s={ss} k="pos" cls="ctr">Pos</Th><Th s={ss} k="age" cls="num">Alter</Th>
-              <Th s={ss} k="ovr" cls="num">Stärke</Th><Th s={ss} k="pot" title="Potenzial laut Scouting">Potenzial</Th>
-              <Th s={ss} k="speed" cls="num" title="Tempo">TMP</Th><Th s={ss} k="technique" cls="num" title="Technik">TEC</Th><Th s={ss} k="passing" cls="num" title="Passspiel">PAS</Th>
-              <Th s={ss} k="tackling" cls="num" title="Zweikampf">ZWK</Th><Th s={ss} k="shooting" cls="num" title="Torschuss">TOR</Th>
-            </tr></thead>
-            <tbody>
-              {rows.map((pl) => (
-                <tr key={pl.id} data-pid={pl.id} className="clickable" onClick={() => setSel(pl.id)}>
-                  <td className="rl-rank">{youthAgeClass(pl.age)}</td>
-                  <td className="nowrap rl-name">{pl.fullName}<YouthCallTag p={pl} today={g.calendar.currentDate} /><ProTrainingTag g={g} p={pl} /></td>
-                  <td className="ctr"><PosBadge p={pl} /></td>
-                  <td className="num">{pl.age}</td>
-                  <td className="num"><b style={{ color: vColor(pl.overall) }}>{pl.overall}</b></td>
-                  <td><ScoutRange p={pl} /></td>
-                  <td className="num" style={{ color: vColor(pl.attributes.speed) }}>{pl.attributes.speed}</td>
-                  <td className="num" style={{ color: vColor(pl.attributes.technique) }}>{pl.attributes.technique}</td>
-                  <td className="num" style={{ color: vColor(pl.attributes.passing) }}>{pl.attributes.passing}</td>
-                  <td className="num" style={{ color: vColor(pl.attributes.tackling) }}>{pl.attributes.tackling}</td>
-                  <td className="num" style={{ color: vColor(pl.attributes.shooting) }}>{pl.attributes.shooting}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <PlayerTable rows={rows} rowId={(x) => x.id} cols={cols} onOpen={setSel} />
         )}
       </DashBox>
 
