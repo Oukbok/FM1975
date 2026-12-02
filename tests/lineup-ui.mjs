@@ -50,7 +50,7 @@ async function goto(page, sub) {
   await page.locator(`.tn-sub-item:has-text("${sub}")`).click();
   await page.waitForTimeout(400);
 }
-const center = async (loc) => { const b = await loc.boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+const center = async (loc) => { await loc.scrollIntoViewIfNeeded().catch(() => {}); const b = await loc.boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
 async function fieldPoint(page, px, py) {
   const b = await page.locator('.lu-field').boundingBox();
   return { x: b.x + (b.width * px) / 100, y: b.y + (b.height * py) / 100 };
@@ -216,7 +216,7 @@ const slotPos = (page, id) => slot(page, id).locator('.lu-card-pos').innerText()
   // Erkennbare Aufstellung für das nächste Spiel: Reservespieler auf s10, frei als RA rechts vorne
   const res3 = page.locator('tbody[data-lu-drop="reserve"] tr.lu-row:not(.out)').first();
   const res3Pid = await res3.getAttribute('data-pid');
-  const res3Name = (await res3.locator('.lu-name').innerText()).split(' ').pop();
+  const res3Name = (await res3.locator('.pl-pname').innerText()).split(' ').pop();
   await drag(page, await center(res3), await center(slot(page, 's10')));
   await drag(page, await center(slot(page, 's10')), await fieldPoint(page, 80, 30));
   check(await slotPid(page, 's10') === res3Pid && await slotPos(page, 's10') === 'RA', `Testaufstellung: ${res3Name} als RA`);

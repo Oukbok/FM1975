@@ -1074,6 +1074,12 @@
 [data-fs] .pl-money { font-size: inherit; }
 [data-fs] .mk .pl-table .mk-rec-c { font-size: calc(16px * var(--s)); }
 [data-fs] .mk .pl-table .sel3.pl-shirt { font-size: calc(24px * var(--s)); }
+[data-fs] .lu-pl table.pl-table tr.lu-sec-head td,
+[data-fs] .lu-pl table.pl-table tr.lu-row-empty td { font-size: calc(17.33px * var(--s)); }
+[data-fs] .lu-pl .pl-name .lu-flag.neg { font-size: calc(17.33px * var(--s)); }
+[data-fs] .lu-pl .lu-suit { font-size: calc(22px * var(--s)); }
+[data-fs] .mk.own .pl-table td.ln-cond { font-size: calc(20px * var(--s)); }
+[data-fs] .kb-pl .kb-council { font-size: .75em; }
 
 /* 28-marketinfo.css */
 [data-fs] .mib-status { font-size: var(--fs-m); }
@@ -2113,8 +2119,9 @@
 [data-fs] .tm-cs-lhead b { font-size: var(--fs-2xl); }
 [data-fs] .tm-cs-lhead .sel3,
 [data-fs] .tm-sys-head .sel3 { font-size: 17.6px; }
-[data-fs] .tm-cs-row { font-size: var(--fs-l); }
-[data-fs] .tm-cs-row.head { font-size: var(--fs-s); }
+[data-fs] .tm-pl .tm-bench-word { font-size: calc(17.33px * var(--s)); }
+[data-fs] .tm-pl .ms-grade { font-size: calc(20px * var(--s)); }
+[data-fs] .tm-pl table.pl-table tr.tm-sec-row td { font-size: calc(17.33px * var(--s)); }
 [data-fs] .tm-pot .dscout { font-size: var(--fs-m); }
 [data-fs] .tm-cs-lfoot { font-size: 17.6px; }
 [data-fs] .tm-cs-left-n b { font-size: var(--fs-2xl); }
