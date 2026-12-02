@@ -3364,7 +3364,7 @@ Suchen kannst du benennen und speichern; sie liegen im Browser und gelten für a
     title: 'Spielerwünsche: Persönlichkeit, Wunschverein, Gehalt',
     keywords: ['persönlichkeit', 'charakter', 'wünsche', 'ehrgeiz', 'loyalität', 'geld', 'heimat', 'abenteuer', 'rampenlicht', 'familie', 'karrierephase', 'berater', 'provision', 'handgeld', 'verzicht', 'rivale', 'wunschverein', 'interesse'],
     body: `## Persönlichkeit
-Jeder Spieler hat sieben verdeckte Charakterzüge (0–100): **Ehrgeiz**, **Loyalität**, **Geld** (Geldgier), **Heimatverbundenheit**, **Abenteuerlust**, **Rampenlicht** und **Familie** (wiegt mit dem Alter schwerer). Dazu kommen **Heimat** (Region seines Herkunftsvereins), **Jugendverein** und die **Karrierephase**:
+Jeder Spieler hat sieben verdeckte Charakterzüge (0–100): **Ehrgeiz**, **Loyalität**, **Geld** (Geldgier), **Heimatverbundenheit**, **Abenteuerlust**, **Rampenlicht** und **Familie** (wiegt mit dem Alter schwerer). Im Spielerprofil stehen unter **Charakter** die prägenden Züge (ab einem deutlichen Wert, höchstens zwei, der stärkste zuerst) als orange Marken; sticht keiner heraus, steht dort **Ausgeglichen**. Dazu kommen **Heimat** (Region seines Herkunftsvereins), **Jugendverein** und die **Karrierephase**:
 
 | Phase | Alter | Was zählt |
 | --- | --- | --- |
