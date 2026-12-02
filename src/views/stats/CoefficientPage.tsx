@@ -10,7 +10,7 @@
 // Daten nur aus dem Spiel: game/coefBoard.ts (liest game/coefficients.ts + engine/worldEuro.ts).
 // =============================================================================
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { CountryFlag } from '../../components/competition/CountryFlag';
+import { CountryFlag, CountryName } from '../../components/competition/CountryFlag';
 import Icon from '../../components/Icon';
 import { ClubLink } from '../../components/club/ClubLink';
 import { seasonStartYear } from '../../data/timeline';
@@ -48,7 +48,7 @@ export function CoefficientPage({ g }: { g: Game }) {
   const right = own ? (
     <span className="cfx-own">
       <CountryFlag country={own.key} height={14} />
-      <b>{own.name}: {own.rank}.</b>
+      <b><CountryName country={own.key}>{own.name}</CountryName>: {own.rank}.</b>
       <span>{f3(own.total)} Punkte · Startplätze {b.next}: {comps.map((c) => own.slots[c.id]).join('/')}</span>
     </span>
   ) : undefined;

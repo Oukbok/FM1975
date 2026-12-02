@@ -6,6 +6,8 @@ import { economyScale, yearOf } from '../../engine/economy';
 import { campOutlook, campYear } from '../../engine/trainingCamp';
 import { campGroup } from '../../game/campResult';
 import { Game } from '../../game/state';
+import { LinkedText } from '../../ui/LinkedText';
+import { CountryName } from '../../components/competition/CountryFlag';
 import { campFocusLabel, campObligation, campWindow, cancelCamp, ownBooking } from '../../game/trainingCampGame';
 import { CampBooking, CampSeason, campState, daysBetween } from '../../game/winterShared';
 import { DashBox, DashPage, KV } from '../../ui/DashPage';
@@ -118,12 +120,12 @@ export function TrainingCampView({ g, onChange }: { g: Game; onChange: () => voi
         </div>
         <div className="dsec">Wo die Liga hinfährt ({aiSeason === 'summer' ? 'Sommer' : 'Winter'})</div>
         {aiCount.size ? [...aiCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, n]) => (
-          <div key={id} className="dlist-row"><span className="grow">{campDestination(id)?.name ?? id}</span><b>{n}</b></div>
+          <div key={id} className="dlist-row"><span className="grow"><CountryName country={campDestination(id)?.name}>{campDestination(id)?.name ?? id}</CountryName></span><b>{n}</b></div>
         )) : <div className="dnote">Die anderen Vereine planen noch.</div>}
         {/* Überschrift nur, wenn noch etwas kommt (sonst leerer Abschnitt, test:audit) */}
         {campMilestones().some((m) => m.year > year) && <div className="dsec">Demnächst neu</div>}
         {campMilestones().filter((m) => m.year > year).slice(0, 3).map((m, i) => (
-          <div key={i} className="dlist-row win-locked"><span className="meta" style={{ minWidth: 40 }}>{m.year}</span><span className="grow">{m.text}</span></div>
+          <div key={i} className="dlist-row win-locked"><span className="meta" style={{ minWidth: 40 }}>{m.year}</span><span className="grow"><LinkedText g={g} text={m.text} /></span></div>
         ))}
       </DashBox>
 

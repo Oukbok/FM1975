@@ -3,7 +3,7 @@
 // (data/countryFlags.ts) und meldet Textstellen, die weder Link noch klickbare Zeile sind:
 //   - Vereinsname ohne <ClubLink>/data-club (Text gleich einem bekannten Vereinsnamen),
 //   - Wappen mit Name daneben, dessen Name nicht klickbar ist,
-//   - Ländername ohne Flagge mit data-country in derselben Zeile.
+//   - Ländername, der nicht selbst in einem [data-country] steht (Name klickbar wie die Flagge).
 //   npm run build && node tests/link-audit.mjs [ordner]   (SAVE=…, Standard Vorlage Test 20 Jahre)
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -22,6 +22,8 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(`JS-Fehler: ${e.message}`));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 await loadSave(page, url(), SAVE);
+// Vorlage kann vor einem Spieltag stehen: Vorschau „Nächstes Spiel“ schließen.
+for (let k = 0; k < 3 && await page.locator('.pm-root').count(); k++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
 await closeAll(page);
 
 const names = new Set();
@@ -29,10 +31,11 @@ const findings = new Map();
 
 async function audit(where) {
   const r = await page.evaluate(({ countries, known }) => {
-    const CLICK = '.club-link, .player-link, .txt-link, button, a, [role="button"], [role="tab"], [role="option"], .clickable, [data-club], input, label, select, .sel3';
+    const CLICK = '.club-link, .player-link, .txt-link, button, a, [role="button"], [role="tab"], [role="option"], .clickable, [data-club], [data-nolink], input, label, select, .sel3';
     const mods = [...document.querySelectorAll('.modal')].filter((m) => m.getBoundingClientRect().width > 0);
     const root = mods[mods.length - 1] ?? document.querySelector('.app-main') ?? document.body;
     const vis = (el) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
+    const AMBIG = ['Halle', 'Derby'];
     const found = new Set();
     const out = [];
     for (const l of root.querySelectorAll('.club-link')) { const t = l.textContent.trim(); if (t && t.length < 40) found.add(t); }
@@ -46,7 +49,10 @@ async function audit(where) {
       if (!el || !vis(el) || el.closest('svg, .cflag, .dbox-head, h1, h2, h3, .mx-sub, .itip-pop')) continue;
       if (el.closest(CLICK)) continue;
       const desc = (k) => `${k}: „${t}“ in <${el.tagName.toLowerCase()} class="${el.className}"> (${(rowOf(el)?.className || '').toString().slice(0, 60)})`;
-      if (knownSet.has(t)) out.push(desc('Verein'));
+      // „Halle“ ist auch Hallenfußball, „Derby“ auch das Ortsderby – dort kein Vereinsname.
+      // Spielernamen, die zufällig wie ein Verein heißen („Owain Barrow“), sind keine Vereinsnamen.
+      if (AMBIG.includes(t) || el.closest('[data-pid], .player-link, .pl-pname, .rl-name, .lu-card-name, .kp-leg-mem')) { /* kein Vereinsname */ }
+      else if (knownSet.has(t)) out.push(desc('Verein'));
       else {
         // Vereinsname mitten im Text („· von Bochum ·“): ganze Wörter, mindestens 6 Zeichen.
         const hit = [...knownSet].find((k) => k.length >= 6 && new RegExp(`(^|[\\s·(,])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[\\s·),:])`).test(t));
@@ -54,8 +60,8 @@ async function audit(where) {
       }
       const c = countries.find((x) => t === x || t.startsWith(x + ' ') || t.endsWith(' ' + x) || t.includes(' ' + x + ' ') || t.startsWith(x + ',') || t.includes('· ' + x));
       if (c) {
-        const row = rowOf(el);
-        if (!row?.querySelector('[data-country]') && !el.closest('[data-country]')) out.push(desc(`Land ${c}`));
+        // Wunsch Pascal 12/2026: der Ländername selbst ist klickbar (nicht nur die Flagge daneben).
+        if (!el.closest('[data-country]')) out.push(desc(`Land ${c}`));
       }
     }
     // Wappen mit Namen daneben: Name sollte klickbar sein.

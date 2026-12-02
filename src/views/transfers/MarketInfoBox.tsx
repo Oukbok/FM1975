@@ -21,7 +21,7 @@ import PlayerAvatar from '../../components/PlayerAvatar';
 import ClubCrest from '../../components/ClubCrest';
 import { ClubLink } from '../../components/club/ClubLink';
 import { PosTag } from '../../components/PosBadge';
-import { NatFlagTip } from '../../components/competition/CountryFlag';
+import { NatFlagTip, CountryName } from '../../components/competition/CountryFlag';
 import { StarRating } from '../../components/StarRating';
 import { useFloatTip } from '../../components/status/StatusTip';
 import Icon from '../../components/Icon';
@@ -59,7 +59,7 @@ function Head({ g, b }: { g: Game; b: Box }) {
       <div className="mib-id">
         <div className="mib-marks"><PosMarks p={b.player} pos={b.row.pos} />{b.status.map((s) => <span key={s} className="mib-status">{s}</span>)}</div>
         <div className="mib-namebox"><h3 className={`mib-name${b.name.length > 18 ? ' xlong' : b.name.length > 13 ? ' long' : ''}`} title={b.name}>{b.name}</h3></div>
-        <div className="mib-line"><NatFlagTip nat={b.nat} /><span>{b.age} Jahre · {land}</span></div>
+        <div className="mib-line"><NatFlagTip nat={b.nat} /><span>{b.age} Jahre · <CountryName country={key}>{land}</CountryName></span></div>
         <div className="mib-line mib-club">
           {club ? <ClubLink id={club.id}><span className="mib-club-in"><ClubCrest club={club} size={20} /><span>{club.name}</span></span></ClubLink>
             : <span className="mib-free">vereinslos</span>}

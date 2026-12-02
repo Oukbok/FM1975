@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ClubLink } from '../../components/club/ClubLink';
 import { formatMoney, yearOf } from '../../engine/economy';
 import { FACILITIES, FACILITY_BY_KEY, facilityAvailable } from '../../engine/infrastructure';
 import { GROUNDS_BY_KEY, GROUNDS_MODULES } from '../../data/groundsCatalog';
@@ -56,7 +57,7 @@ export function FacilitiesView({ g, onChange, onGoto }: { g: Game; onChange: () 
 
   return (
     <DashPage>
-      <DashBox title={`Vereinsgelände ${club.name}`} icon="facilities" span={2} rows={2} flush
+      <DashBox title={<>Vereinsgelände <ClubLink id={club.id}>{club.name}</ClubLink></>} icon="facilities" span={2} rows={2} flush
         right={`Kontostand ${fmtDM(club.finances.balance)} · Fläche ${used}/${gr.area}`}>
         <div className="gr-wrap" onClick={(e) => { if ((e.target as Element).tagName === 'svg') setSel(null); }}>
           <GroundsScene club={club} year={year} month={month} unlocked={unlocked} selected={sel} hover={hover}

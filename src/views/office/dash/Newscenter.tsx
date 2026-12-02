@@ -118,7 +118,7 @@ export function Newscenter({ g, onGoto, onWatch, onChange, openPlayer }: {
                 lastGroup = grp;
                 return (
                   <tr key={m.id} id={`dz-msg-${m.id}`} className={`dz-msg ${m.read ? '' : 'unread'} ${sel?.id === m.id ? 'me' : ''} ${head ? 'grp-start' : ''}`}
-                    data-player={msgPlayer(g, m) ? '1' : '0'} onClick={() => open(m)}>
+                    data-player={msgPlayer(g, m) ? '1' : '0'} data-nolink onClick={() => open(m)}>
                     <td className="dz-ncol-grp">{head ? grp : ''}</td>
                     <td className="dz-nsubj">{needsDecision(m) && <i className="dz-act lead" title="Entscheidung nötig">Entscheidung</i>}<span>{m.subject}</span></td>
                     <td className="dz-ncol-date">{dmy(m.date)}</td>
@@ -188,7 +188,7 @@ function Reader({ g, m, onGoto, onWatch, onChange, openPlayer }: {
     <article className="dz-read" key={m.id}>
       <div className="dz-rdate"><span>{wd(m.date)}</span> {dmy(m.date)}</div>
       <h3 className="dz-rsubj"><LinkedText g={g} text={m.subject} people={people} /></h3>
-      <div className="dz-rmeta">Von {m.from} · {CATEGORY_META[m.category]?.label}{m.actionRequired && !m.eventRef?.resolved && !m.resultText ? ' · Entscheidung nötig' : ''}</div>
+      <div className="dz-rmeta">Von <LinkedText g={g} text={m.from} /> · {CATEGORY_META[m.category]?.label}{m.actionRequired && !m.eventRef?.resolved && !m.resultText ? ' · Entscheidung nötig' : ''}</div>
       <div className="dz-rtext">
         {m.shortText && m.shortText !== m.bodyText && <p className="dz-rlead"><LinkedText g={g} text={m.shortText} people={people} /></p>}
         {photo && <img className={`dz-rphoto${own ? ' own' : ''}`} src={photo} alt={own ? (g.players[own.pid] ?? g.youthPlayers[own.pid])?.fullName ?? '' : ''} decoding="async" draggable={false} />}

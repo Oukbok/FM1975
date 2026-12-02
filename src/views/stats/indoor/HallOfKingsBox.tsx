@@ -49,7 +49,7 @@ function MastersList({ g, st }: { g: Game; st: IndoorState }) {
         <div key={h.year} className="dlist-row">
           <span className="meta" style={{ minWidth: 40 }}>{h.year}</span>
           <span className="grow"><b><ClubLink id={h.mastersWinner!}>{indoorShort(g, h.mastersWinner!)}</ClubLink></b> <span className="muted">{h.mastersScore} {h.mastersRunnerUp ? <ClubLink id={h.mastersRunnerUp}>{indoorShort(g, h.mastersRunnerUp)}</ClubLink> : ''}</span></span>
-          <span className="meta">{h.city}</span>
+          <span className="meta" data-nolink>{h.city}</span>
         </div>
       ))}
       {!list.length && <div className="dnote">Noch keine Endrunde in deinem Spiel – das Hallenfinale gibt es von {MASTERS_FIRST_WINTER} bis {MASTERS_LAST_WINTER}.</div>}

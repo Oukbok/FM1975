@@ -4,7 +4,7 @@
 // =============================================================================
 import { useMemo, useState } from 'react';
 import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
-import { LandFlag } from '../../../components/competition/CountryFlag';
+import { LandFlag, CountryName } from '../../../components/competition/CountryFlag';
 import { REGION_LABEL, regionOfCountry } from '../../../data/scoutingProducts';
 import { CalendarEngine } from '../../../engine/calendar';
 import {
@@ -53,7 +53,7 @@ export function AbroadTab({ g, onChange }: { g: Game; onChange: () => void }) {
         {jobs.length ? jobs.map((j) => (
           <div key={j.country} className="dlist-row pool-jobrow">
             <LandFlag country={j.country} />
-            <span className="grow"><b>{countryName(j.country)}</b><span className="muted"> · {j.staffName} · {Math.round(j.days / 7)} Wochen · {fmtPrice(j.cost)}</span></span>
+            <span className="grow"><b><CountryName country={j.country}>{countryName(j.country)}</CountryName></b><span className="muted"> · {j.staffName} · {Math.round(j.days / 7)} Wochen · {fmtPrice(j.cost)}</span></span>
             <span className="pool-jobmeter"><span className="dmeter-track"><span className="dmeter-fill" style={{ width: `${Math.round(abroadProgress(g, j) * 100)}%`, background: 'var(--bar-fill-hi)' }} /></span>
               <span className="muted">zurück {CalendarEngine.formatDate(CalendarEngine.addDays(j.start, j.days))}</span></span>
             <button className="b3 b3-s" title="Reisegeld wird nicht erstattet; das bisher Gesehene bleibt." onClick={() => { cancelAbroad(g, j.country); refresh(null, `Reise nach ${countryName(j.country)} abgebrochen.`); }}>Zurückholen</button>
@@ -63,7 +63,7 @@ export function AbroadTab({ g, onChange }: { g: Game; onChange: () => void }) {
         {log.slice(0, 6).map((l) => (
           <div key={`${l.country}-${l.end}`} className="dlist-row scx-row">
             <LandFlag country={l.country} />
-            <span className="grow"><b>{countryName(l.country)}</b><span className="muted"> · {l.staffName} · {CalendarEngine.formatDate(l.end)} · </span>
+            <span className="grow"><b><CountryName country={l.country}>{countryName(l.country)}</CountryName></b><span className="muted"> · {l.staffName} · {CalendarEngine.formatDate(l.end)} · </span>
               {l.finds.slice(0, 5).map((id, i) => { const r = byId.get(id); return r ? <span key={id}>{i ? ', ' : ''}<PlayerLink id={id}>{r.name}</PlayerLink></span> : null; })}
             </span>
           </div>
@@ -101,7 +101,7 @@ export function AbroadTab({ g, onChange }: { g: Game; onChange: () => void }) {
             <tbody>
               {known.map(({ c, k, last }) => (
                 <tr key={c}>
-                  <td className="nowrap"><span className="scx-land"><LandFlag country={c} /> {countryName(c)}</span></td>
+                  <td className="nowrap"><span className="scx-land"><LandFlag country={c} /> <CountryName country={c}>{countryName(c)}</CountryName></span></td>
                   <td>{REGION_LABEL[regionOfCountry(c, homeKey)]}</td>
                   <td><span className="scx-bar"><span className="dmeter-track"><span className="dmeter-fill" style={{ width: `${Math.round(Math.min(1, k / 0.45) * 100)}%`, background: 'var(--bar-fill-hi)' }} /></span><span className="scx-bar-n">{pct(k)}</span></span></td>
                   <td className="num muted">{last ? CalendarEngine.formatDate(last.end) : 'unterwegs'}</td>

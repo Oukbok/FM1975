@@ -67,7 +67,7 @@ function ReserveOverview({ g, ch }: { g: Game; ch: () => void }) {
 
   return (
     <DashPage className="res-page">
-      <DashBox title="2. Mannschaft" info="zweitemannschaft" right={resName}>
+      <DashBox title="2. Mannschaft" info="zweitemannschaft" right={<span data-nolink>{resName}</span>}>
         <KV k="Liga" v={<>{v.league}{v.tier ? ` · Ebene ${v.tier}` : ' · Amateurliga'} <InfoTip k="reserveLiga" /></>} strong />
         <KV k="Tabellenplatz" v={own?.p ? `${v.pos}. von ${v.rows.length}` : '–'} />
         <KV k="Bilanz" v={own ? `${own.w} S · ${own.d} U · ${own.l} N · ${own.gf}:${own.ga}` : '–'} />

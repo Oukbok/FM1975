@@ -13,7 +13,7 @@ import { activeJob } from '../../../game/national/nationalJob';
 import { rankHistory, rankingOf, rankingRows, worldRank, type RankRow } from '../../../game/national/ranking';
 import { homeNat } from '../../../game/registrationGame';
 import { DashBox, DashPage, Empty } from '../../../ui/DashPage';
-import { NatFlag } from '../../../components/competition/CountryFlag';
+import { NatFlag, NatName } from '../../../components/competition/CountryFlag';
 import { RankDelta, RankSpark, editionLabel } from './rankingParts';
 
 const CONFS: (Conf | 'all')[] = ['all', 'UEFA', 'CONMEBOL', 'CONCACAF', 'CAF', 'AFC', 'OFC'];
@@ -26,7 +26,7 @@ function TableRow({ r, me, mine, pos }: { r: RankRow; me: boolean; mine: boolean
     <div className={`wr-trow ${me ? 'me' : ''}`}>
       <span className="rl-rank">{r.rank}</span>
       <RankDelta d={r.delta} />
-      <span className="wr-name"><NatFlag nat={r.code} /> {natName(r.code)}{mine && <i className="ntj-tag">Dein Team</i>}</span>
+      <span className="wr-name"><NatFlag nat={r.code} /> <NatName nat={r.code}>{natName(r.code)}</NatName>{mine && <i className="ntj-tag">Dein Team</i>}</span>
       <span className="wr-conf">{confLabel(r.conf)}{pos !== r.rank ? ` · ${pos}.` : ''}</span>
       <b className="wr-pts">{r.pts}</b>
       <span className={`wr-dp ${r.dPts && r.dPts > 0 ? 'up' : r.dPts && r.dPts < 0 ? 'down' : ''}`}>{ptsDelta(r.dPts)}</span>
@@ -61,7 +61,7 @@ export default function WorldRankingView({ g }: { g: Game }) {
         <div className="wr-foot">Ausgabe {ed ? editionLabel(ed) : '–'} · {rows.length} Nationen · ± = Plätze bzw. Punkte seit der Ausgabe davor{conf !== 'all' ? ' · hinter dem Kontinent: Platz im Kontinent' : ''}</div>
       </DashBox>
 
-      <DashBox title={natName(me)} right={<NatFlag nat={me} height={18} />}>
+      <DashBox title={<NatName nat={me}>{natName(me)}</NatName>} right={<NatFlag nat={me} height={18} />}>
         {wr ? <div className="wr-box">
           <div className="wr-kpis">
             <div><b>{wr.rank}.</b><span>von {wr.of}</span></div>
@@ -76,9 +76,9 @@ export default function WorldRankingView({ g }: { g: Game }) {
       <DashBox title="Bewegung" right={ed ? editionLabel(ed) : undefined}>
         {ups.length || downs.length ? <div className="wr-moves">
           <div className="dsec">Nach vorn</div>
-          {ups.length ? ups.map((r) => <div key={r.code} className="wr-row"><span className="rl-rank">{r.rank}</span><NatFlag nat={r.code} /><span className="wr-name">{natName(r.code)}</span><RankDelta d={r.delta} /></div>) : <div className="dnote">keine</div>}
+          {ups.length ? ups.map((r) => <div key={r.code} className="wr-row"><span className="rl-rank">{r.rank}</span><NatFlag nat={r.code} /><span className="wr-name"><NatName nat={r.code}>{natName(r.code)}</NatName></span><RankDelta d={r.delta} /></div>) : <div className="dnote">keine</div>}
           <div className="dsec">Zurückgefallen</div>
-          {downs.length ? downs.map((r) => <div key={r.code} className="wr-row"><span className="rl-rank">{r.rank}</span><NatFlag nat={r.code} /><span className="wr-name">{natName(r.code)}</span><RankDelta d={r.delta} /></div>) : <div className="dnote">keine</div>}
+          {downs.length ? downs.map((r) => <div key={r.code} className="wr-row"><span className="rl-rank">{r.rank}</span><NatFlag nat={r.code} /><span className="wr-name"><NatName nat={r.code}>{natName(r.code)}</NatName></span><RankDelta d={r.delta} /></div>) : <div className="dnote">keine</div>}
         </div> : <Empty icon="international">Seit der Ausgabe davor keine Veränderung – Länderspiele verschieben die Liste erst nach ihrem Spieltag.</Empty>}
       </DashBox>
     </DashPage>

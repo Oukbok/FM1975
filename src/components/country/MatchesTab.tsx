@@ -1,5 +1,6 @@
 // Länderprofil › Länderspiele: Bilanz & Termine · Länderspiele (Liste) | Turnier · WM & EM im Spiel
 // Daten: game/national/ (nationalGame.ts nationMatches/upcoming, tournament.ts).
+import { LinkedText } from '../../ui/LinkedText';
 import { activeJob } from '../../game/national/nationalJob';
 import { Fragment } from 'react';
 import { nationMatches, nationalSeason, natName, upcoming } from '../../game/national/nationalGame';
@@ -7,7 +8,7 @@ import { nationInfo } from '../../game/countryProfile';
 import { worldRank } from '../../game/national/ranking';
 import { DashBox, Empty, KV } from '../../ui/DashPage';
 import { MatchLine, TournamentBox } from '../../views/stats/NationalView';
-import { NatFlag } from '../competition/CountryFlag';
+import { NatFlag, NatName } from '../competition/CountryFlag';
 import type { CountryTabProps } from './parts';
 
 const fmtD = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
@@ -42,7 +43,7 @@ export default function MatchesTab({ g, c }: CountryTabProps) {
         <KV k="Gespeicherte Spiele" v={games.length ? `${all.w} S · ${all.d} U · ${all.l} N · ${all.gf}:${all.ga}` : '–'} />
         {!nat.exists && <div className="dnote">{c.name} besteht in dieser Saison nicht – die Spieler laufen für den Nachfolger auf.</div>}
         <div className="dsec">Nächste Termine (Länderspielkalender)</div>
-        {next.length ? next.map((x) => <div key={x.date + x.text} className="nt-next"><span>{fmtD(x.date)}</span>{x.text}{x.hosts?.map((h) => <Fragment key={h}> <NatFlag nat={h} /></Fragment>)}</div>) : <div className="dnote">Keine Termine.</div>}
+        {next.length ? next.map((x) => <div key={x.date + x.text} className="nt-next"><span>{fmtD(x.date)}</span><LinkedText g={g} text={x.text} />{x.hosts?.map((h) => <Fragment key={h}> <NatFlag nat={h} /></Fragment>)}</div>) : <div className="dnote">Keine Termine.</div>}
       </DashBox>
 
       <DashBox title="Länderspiele" span={2} right={games.length ? `${games.length}` : undefined}>
@@ -62,8 +63,8 @@ export default function MatchesTab({ g, c }: CountryTabProps) {
             {archive.map((a) => (
               <div key={a.kind + a.year} className={`nt-arow ${a.winner === code || a.runnerUp === code ? 'me' : ''}`}>
                 <span className="nt-date">{a.kind} {a.year}</span>
-                <span className="nt-pname"><NatFlag nat={a.winner} /> {natName(a.winner)}</span>
-                <span className="nt-club">{a.winner === code ? 'Titel' : a.runnerUp === code ? 'Finale' : `vor ${natName(a.runnerUp)}`}</span>
+                <span className="nt-pname"><NatFlag nat={a.winner} /> <NatName nat={a.winner}>{natName(a.winner)}</NatName></span>
+                <span className="nt-club">{a.winner === code ? 'Titel' : a.runnerUp === code ? 'Finale' : <>vor <NatName nat={a.runnerUp}>{natName(a.runnerUp)}</NatName></>}</span>
               </div>
             ))}
           </div>
