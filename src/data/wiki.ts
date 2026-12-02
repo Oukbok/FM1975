@@ -95,7 +95,7 @@ Das Feld **Suchen** im dunkelblauen Bereichskopf unter dem Vereinswappen (oder *
     title: 'Spielüberblick',
     keywords: ['bundesliga', '1975', 'saison', 'punkte', 'weiter', 'epoche', 'chronik', 'menü', 'reiter', 'drittes menü'],
     body: `## Legacy FC
-Deutsche Retro-Fußballmanager-Simulation (bis 12/2026 „1975 – A Football Manager“). Der Spielstand startet in der **Saison 1975/76** (18 Vereine, 34 Spieltage) im Libero-Zeitalter und lässt sich über Jahrzehnte fortführen — Saison für Saison. Startdatum: **1. Juli 1975** (UTC).
+Deutsche Retro-Fußballmanager-Simulation. Der Spielstand startet in der **Saison 1975/76** (18 Vereine, 34 Spieltage) im Libero-Zeitalter und lässt sich über Jahrzehnte fortführen — Saison für Saison. Startdatum: **1. Juli 1975** (UTC).
 
 ## Zeitfortschritt
 - Der Kalender läuft tageweise. Mit dem **Weiter**-Button oben rechts (oder der **Leertaste**) startest/stoppst du den Auto-Advance.

@@ -90,6 +90,8 @@
   --card-yellow: #f2c81e;   /* Gelbe Karte (Symbol der Sperre) */
   --card-red: #d8262f;      /* Rote Karte */
   --orange: #d98a5b;
+  /* Bandenwerbung (28-sponsor.css): Hinweis „frei“ auf leerer Bande */
+  --board-free-text: rgba(238, 241, 245, 0.7); --board-free-text-wood: #2a2f37; --board-free-text-led: #6c7685;
   /* Taktiktafel (28-tactics.css): Tafelgrün, Kreide, Schatten */
   --board-a: #1d3a2d; --board-b: #1a3529; --chalk-rgb: 235, 242, 238; --board-shade-rgb: 6, 16, 11;
   /* Taktik-Seite, Zeichensprache (Wunsch Pascal): Weiß = Mannschaft, Orange = gewählter Spieler,

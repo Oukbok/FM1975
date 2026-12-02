@@ -69,7 +69,7 @@ export function ContractsView({ g, onChange }: { g: Game; onChange?: () => void 
         <Meter label="Budget ausgeschöpft" value={wages} max={Math.max(1, club.finances.wageBudget)}
           text={`${Math.round((wages / Math.max(1, club.finances.wageBudget)) * 100)} %`} color={wages > club.finances.wageBudget ? 'var(--red)' : undefined} />
         <div className="dsec">Topverdiener</div>
-        {byWage.slice(0, 3).map((x) => <PlayerRow key={x.id} p={x} value={fmtWage(x.contract.weeklyWage)} color="var(--text-1)" onClick={() => setSel(x.id)} />)}
+        {byWage.slice(0, 3).map((x) => <PlayerRow key={x.id} p={x} value={fmtWage(x.contract.weeklyWage)} color="var(--text)" onClick={() => setSel(x.id)} />)}
       </DashBox>
 
       <DashBox title="Handlungsbedarf" info="zufriedenheit" icon="negotiations" right={`Ø Zufriedenheit ${avgSat}`}>

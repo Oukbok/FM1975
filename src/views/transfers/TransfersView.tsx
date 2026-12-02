@@ -240,7 +240,7 @@ function NegotiationsLedger({ g, onChange }: { g: Game; onChange: () => void }) 
         </div>
         <KV k="Saldo" v={fmtDM(earned - spent)} strong color={earned - spent >= 0 ? 'var(--green)' : 'var(--red)'} />
         <KV k="Eigene Spieler auf der Transferliste" v={ownListed.length} />
-        {ownListed.slice(0, 3).map((p) => <PlayerRow key={p.id} p={p} value={fmtPrice(p.contract.transferValue)} color="var(--text-1)" onClick={() => open(p.id)} />)}
+        {ownListed.slice(0, 3).map((p) => <PlayerRow key={p.id} p={p} value={fmtPrice(p.contract.transferValue)} color="var(--text)" onClick={() => open(p.id)} />)}
       </DashBox>
 
       <DashBox title="Wechsel des Vereins" icon="transfers" right={`${moves.length}`}>

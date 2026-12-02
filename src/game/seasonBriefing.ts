@@ -246,7 +246,8 @@ function briefingMessage(b: SeasonBriefing, date: string) {
     date, category: 'milestone', from: 'Saison-Briefing',
     subject: `Saison-Briefing ${b.season}: ${b.headline}`,
     shortText: b.first ? `So anders ist der Fußball ${b.season}.` : `Was ist neu? ${nOf(b.inGame.length, 'Änderung', 'Änderungen')} im Spiel.`,
-    bodyText: `${b.title}\n\n${lines.join('\n')}`,
+    // Kein Titel vorweg: der Leser zeigt shortText schon als Vorspann (sonst steht der Satz doppelt).
+    bodyText: lines.join('\n'),
   });
 }
 

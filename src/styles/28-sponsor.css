@@ -235,7 +235,7 @@ button.sp3-inc-row:hover { background: var(--panel-hover); }
 .sp3-board-logo { width: 94%; height: 80%; }
 .sp3-board.on { outline: 2px solid var(--accent); outline-offset: -2px; z-index: 1; }
 .sp3-board.free { background: #3a404a; }
-.sp3-board-free { font-size: 13px; color: rgba(238, 241, 245, 0.7); text-align: center; padding: 0 8px; font-style: italic; }
+.sp3-board-free { font-size: 13px; color: var(--board-free-text); text-align: center; padding: 0 8px; font-style: italic; }
 /* Holz: Bretterfugen, Maserung, Schrauben */
 .sp3-board.holz::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -247,7 +247,7 @@ button.sp3-inc-row:hover { background: var(--panel-hover); }
 }
 .sp3-board.holz .sp3-board-logo { filter: saturate(0.85) contrast(0.95); }
 .sp3-board.holz.free { background: #d9dde3; }
-.sp3-board.holz .sp3-board-free { color: #2a2f37; font-family: var(--font-display); }
+.sp3-board.holz .sp3-board-free { color: var(--board-free-text-wood); font-family: var(--font-display); }
 /* Druck: glänzende Fläche, Alu-Rahmen */
 .sp3-board.druck::after, .sp3-board.prisma::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -269,7 +269,7 @@ button.sp3-inc-row:hover { background: var(--panel-hover); }
   background: radial-gradient(circle, transparent 0.9px, rgba(var(--shade-rgb), 0.45) 1.3px) 0 0 / 3px 3px;
 }
 .sp3-board.led.free { background: #0b0d11; }
-.sp3-board.led .sp3-board-free { color: #6c7685; font-style: normal; letter-spacing: 1px; text-transform: uppercase; font-size: 12px; }
+.sp3-board.led .sp3-board-free { color: var(--board-free-text-led); font-style: normal; letter-spacing: 1px; text-transform: uppercase; font-size: 12px; }
 @keyframes sp3-led { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .sp3-board-face { animation: none !important; } }
 
