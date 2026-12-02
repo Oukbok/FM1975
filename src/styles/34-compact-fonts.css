@@ -1887,9 +1887,9 @@
 [data-fs] .pp2-kv > b { font-size: var(--fs-l); }
 [data-fs] .pp2-kv > b.pp2-big { font-size: 30px; }
 [data-fs] .pp2-nat { font-size: var(--fs-xs); }
-[data-fs] .pp2-posth { font-size: var(--fs-s); }
+[data-fs] .pp2-posth { font-size: var(--fs-m); }
 [data-fs] .pp2-poscell { font-size: var(--fs-m); }
-[data-fs] .pp2-posval { font-size: 17.6px; }
+[data-fs] .pp2-posval { font-size: var(--fs-xl); }
 [data-fs] .pp2-fl { font-size: var(--fs-m); }
 [data-fs] .pp2-spot-lbl { font-size: var(--fs-xs); }
 [data-fs] .pp2-legend { font-size: var(--fs-xs); }
@@ -1903,7 +1903,6 @@
 [data-fs] .modal .pp2-h { font-size: var(--fs-2xl); }
 [data-fs] .pp2-select { font-size: var(--fs-s); }
 [data-fs] .pp2-sgt { font-size: var(--fs-m); }
-[data-fs] .pp2-sgt-avg { font-size: var(--fs-s); }
 [data-fs] .pp2-prog { font-size: var(--fs-s); }
 [data-fs] .pp2-check { font-size: var(--fs-s); }
 [data-fs] .pp2-tabs .tab { font-size: var(--fs-m); }
@@ -1930,7 +1929,8 @@
 [data-fs] .pp3-honsum span { font-size: var(--fs-s); }
 [data-fs] .pp3-hon { font-size: var(--fs-m); }
 [data-fs] .pp3-hon .dim { font-size: var(--fs-s); }
-[data-fs] .pp3-acttip { font-size: var(--fs-s); }
+[data-fs] .pp3-act2 b { font-size: var(--fs-s); }
+[data-fs] .pp3-act2 small { font-size: var(--fs-xs); }
 [data-fs] .pp3-actnote { font-size: var(--fs-s); }
 [data-fs] .pp3-tip-age { font-size: var(--fs-xs); }
 [data-fs] .pp3-away-lbl { font-size: var(--fs-xs); }
@@ -2144,6 +2144,10 @@
 [data-fs] .tm-slider { font-size: var(--fs-l); }
 [data-fs] .tm-slider em { font-size: var(--fs-m); }
 [data-fs] .tm-dnd-ghost { font-size: 17.6px; }
+[data-fs] .tm-lu-kv { font-size: var(--fs-l); }
+[data-fs] .tm-lu-kv b { font-size: var(--fs-2xl); }
+[data-fs] .tm-lu-note { font-size: var(--fs-m); }
+[data-fs] .tm-lu .tm-cs-left-n { font-size: var(--fs-xl); }
 
 /* 28-report.css */
 [data-fs] .mr2-top .ms-top-l { font-size: var(--fs-xl); }

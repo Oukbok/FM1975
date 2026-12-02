@@ -177,7 +177,7 @@ if (!sawHalf && (await confirmStop()) !== 'halbzeit') {
   await pickOption(page, page.locator('.tm-sys-head .sel3'), { index: 1 });
   await page.waitForTimeout(200);
   await page.screenshot({ path: `${outDir}/12_formation.png` });
-  await page.click('.tm-cs-lfoot >> text=Taktik öffnen');
+  await page.click('.tm-lu .lu-opts >> text=Taktik öffnen');
   await page.waitForTimeout(200);
   await page.screenshot({ path: `${outDir}/13_spieltaktik.png` });
   // Taktik im Spiel mit den Bausteinen der Taktik-Seite: Wahl-Boxen, Gegenspieler im Fokus, Einzelanweisungen

@@ -92,7 +92,7 @@ await page.click('.tm-rpanel .tm-tabs >> text=Team');
 await page.click('.tm-change-btn');
 await page.waitForTimeout(500);
 await shot('04_wechsel');
-await page.click('.tm-cs-lfoot >> text=Taktik öffnen');
+await page.click('.tm-lu .lu-opts >> text=Taktik öffnen');
 await shot('05_spieltaktik');
 await page.click('.tax-match .tax-tab >> text=Einzelne Spieler').catch(() => {});
 await shot('05b_spieltaktik_spieler');
