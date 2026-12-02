@@ -11,6 +11,11 @@
 .cflag-link { display: inline-flex; align-items: center; gap: 7px; }
 .cflag-live .cflag-link[data-country] { cursor: pointer; }
 .cflag-live .cflag-link[data-country]:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Ländername als Link (CountryName): wie Vereinsnamen – Zeiger und Akzentfarbe beim Zeigen. */
+.cflag-live .country-link[data-country] { cursor: pointer; transition: color 0.12s ease; }
+.cflag-live .country-link[data-country]:hover { color: var(--club-accent, var(--accent)); }
+.cflag-live :is([role="option"], [role="tab"], [data-nocountry], label, .sel3-pop) .country-link[data-country] { cursor: inherit; }
+.cflag-live :is([role="option"], [role="tab"], [data-nocountry], label, .sel3-pop) .country-link[data-country]:hover { color: inherit; }
 /* Flagge + Text in einer Zeile (KV-Werte, Länderlisten). */
 .kv-flag { display: inline-flex; align-items: center; gap: 7px; }
 /* Flagge statt Ländername unter dem Vereinsnamen der Auslosung („Flagge · Stärke 79“). */

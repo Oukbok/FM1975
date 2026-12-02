@@ -3,8 +3,10 @@
 // der Welt (Europa + Übersee + Heimatland) mit Veränderung zur Vorsaison und über fünf Saisons,
 // Kaufkraft als Stufe; daneben die aktiven Investoren. Daten game/leagueRepTable.ts.
 // =============================================================================
-import { useMemo } from 'react';
-import { CountryFlag } from '../../components/competition/CountryFlag';
+import { LinkedText } from '../../ui/LinkedText';
+import { ClubLink } from '../../components/club/ClubLink';
+import { Fragment, useMemo } from 'react';
+import { CountryFlag, CountryName } from '../../components/competition/CountryFlag';
 import { leagueRepRows, investorRows, MONEY_LABEL, type LeagueRepRow } from '../../game/leagueRepTable';
 import type { Game } from '../../game/state';
 import { DashBox, DashPage, Empty } from '../../ui/DashPage';
@@ -23,7 +25,7 @@ function Row({ r, i }: { r: LeagueRepRow; i: number }) {
       <span className="lrp-pos">{i + 1}</span>
       <span className="lrp-league">
         <CountryFlag country={r.key} height={14} />
-        <span className="lrp-names"><b>{r.league}</b><small>{r.land}{r.home ? ' · Heimatland' : r.overseas ? ' · Übersee' : ''}</small></span>
+        <span className="lrp-names"><b>{r.league}</b><small><CountryName country={r.key}>{r.land}</CountryName>{r.home ? ' · Heimatland' : r.overseas ? ' · Übersee' : ''}</small></span>
       </span>
       <span className="lrp-rep" title={`Ansehen ${r.rep.toFixed(1)} von 100`}>
         <span className="lrp-bar"><i style={{ width: `${Math.max(2, Math.min(100, r.rep))}%` }} /></span>
@@ -65,8 +67,8 @@ export function LeagueRepPage({ g }: { g: Game }) {
         {inv.length ? <ul className="lrp-invlist">
           {inv.map((x) => (
             <li key={x.id}>
-              <b>{x.clubs.join(', ')}</b>
-              <span>{x.label}</span>
+              <b>{x.clubIds.map((id, k) => <Fragment key={id}>{k ? ', ' : ''}<ClubLink id={id}>{x.clubs[k]}</ClubLink></Fragment>)}</b>
+              <span>{x.clubIds.length === 1 && x.label.endsWith(x.clubs[0]) ? <>{x.label.slice(0, -x.clubs[0].length)}<ClubLink id={x.clubIds[0]}>{x.clubs[0]}</ClubLink></> : <span data-nolink><LinkedText g={g} text={x.label} /></span>}</span>
               <small>seit {x.since} · {sizeText(x.mult)}</small>
             </li>
           ))}

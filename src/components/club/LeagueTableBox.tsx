@@ -1,5 +1,6 @@
 // Box „Tabelle“ im Vereinsprofil eines Auslandsvereins (Wunsch Pascal: statt der Trainer-Box, deren
 // Trainer im Ausland unbekannt ist): laufende Tabelle seiner Liga, der Verein hervorgehoben.
+import { LinkedText } from '../../ui/LinkedText';
 import { useEffect, useRef } from 'react';
 import { DashBox, Empty } from '../../ui/DashPage';
 import { TeamName } from '../../views/stats/competition/parts';
@@ -19,7 +20,7 @@ export function LeagueTableBox({ g, d }: { g: Game; d: ClubProfileData }) {
     <DashBox title="Tabelle" icon="dashTabelle" right={d.tablePosition != null ? `${d.tablePosition}. von ${d.tableSize}` : undefined}>
       {!rows.length ? <Empty icon="dashTabelle">Der Verein spielt in dieser Saison in keiner simulierten Liga.</Empty> : (
         <div className="cmx-lt-wrap">
-          <div className="cmx-lt-cap">{d.divisionLabel}{started ? '' : ' · noch kein Spieltag'}</div>
+          <div className="cmx-lt-cap"><LinkedText g={g} text={d.divisionLabel} />{started ? '' : ' · noch kein Spieltag'}</div>
           <div className="cmx-lt" ref={ref}>
           <div className="cmx-lt-row head"><span>Pl.</span><span>Verein</span><span>Sp.</span><span>Tore</span><span>Pkt.</span></div>
           {rows.map((r, i) => (

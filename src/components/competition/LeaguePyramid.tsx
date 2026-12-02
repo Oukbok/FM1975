@@ -10,7 +10,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import ClubCrest from '../ClubCrest';
 import { ClubLink } from '../club/ClubLink';
-import { CountryFlag } from './CountryFlag';
+import { CountryFlag, CountryName } from './CountryFlag';
 import { countryInfo } from '../../data/countryFlags';
 import Select from '../../ui/Select';
 import { type PyrDivision, type PyrFinal, type PyrSystem, type PyramidData, type PyramidSide, pyrSize, pyrZone } from '../../game/leaguePyramid';
@@ -104,6 +104,8 @@ export function LeaguePyramid({ data, mineId, className = '', lock, ctl, aside }
   const selRel = sel ? relOf(sel) : undefined;
   const zoneAt = (d: PyrDivision, pos: number) => (selRel?.pos.includes(pos) ? 'zone-rg' : pyrZone(d, pos));
   const cName = side === 'abroad' ? countryInfo(sys?.key ?? '').name : side === 'ddr' ? 'DDR' : isGer ? 'Deutschland (West)' : data.west.title;
+  const cKey = side === 'abroad' ? sys?.key ?? '' : side === 'ddr' ? 'DDR' : homeFlag;
+  const cLink = <CountryName country={cKey}>{cName}</CountryName>;
   // Alle Länder alphabetisch in EINER Liste (Wunsch Pascal), Heimatland eingereiht; „(Archiv)“ = Liga besteht nicht mehr.
   const opts = [
     { value: 'west', name: data.west.title, flag: homeFlag, archive: false },
@@ -118,7 +120,7 @@ export function LeaguePyramid({ data, mineId, className = '', lock, ctl, aside }
     <div className={`lp ${className}`}>
       <div className="lp-bar">
         {/* Länderwahl als Auswahlliste (Wunsch Pascal): alle Länder alphabetisch */}
-        {lock ? <span className="lp-lock"><CountryFlag country={side === 'abroad' ? sys?.key ?? '' : side === 'ddr' ? 'DDR' : homeFlag} height={16} noLink />{cName}</span> : <Select className="lp-country-sel" width={260} popWidth={300} listHeight={460} value={side === 'abroad' ? `a:${sys?.key ?? ''}` : side}
+        {lock ? <span className="lp-lock"><CountryFlag country={side === 'abroad' ? sys?.key ?? '' : side === 'ddr' ? 'DDR' : homeFlag} height={16} noLink />{cLink}</span> : <Select className="lp-country-sel" width={260} popWidth={300} listHeight={460} value={side === 'abroad' ? `a:${sys?.key ?? ''}` : side}
           onChange={(v) => (v.startsWith('a:') ? pick('abroad', v.slice(2)) : pick(v as PyramidSide))}
           options={opts} />}
         <span className={`lp-season ${sys?.past ? 'past' : ''}`}>{sys?.past ? `Stand: Saison ${sys.stand ?? ''}` : `Saison ${data.season}`}</span>
@@ -129,7 +131,7 @@ export function LeaguePyramid({ data, mineId, className = '', lock, ctl, aside }
           {sel?.struct ? <>
             <div className="lp-list-head">
               <div className="lp-list-title">{sel.name}</div>
-              <div className="lp-list-sub"><CountryFlag country={side === 'abroad' ? sys?.key ?? '' : side === 'ddr' ? 'DDR' : homeFlag} height={12} />{cName} · {sel.level}. Ebene</div>
+              <div className="lp-list-sub"><CountryFlag country={side === 'abroad' ? sys?.key ?? '' : side === 'ddr' ? 'DDR' : homeFlag} height={12} />{cLink} · {sel.level}. Ebene</div>
               <div className="lp-list-note">Nur Struktur – nicht simuliert</div>
             </div>
             <div className="lp-empty">{sel.struct}. Diese Ebene läuft im Spiel nicht mit: Vereine von hier tauchen erst auf, wenn sie in eine simulierte Liga aufsteigen.</div>
@@ -137,7 +139,7 @@ export function LeaguePyramid({ data, mineId, className = '', lock, ctl, aside }
             : sel ? <>
             <div className="lp-list-head">
               <div className="lp-list-title">{sel.name}</div>
-              <div className="lp-list-sub"><CountryFlag country={side === 'abroad' ? sys?.key ?? '' : side === 'ddr' ? 'DDR' : homeFlag} height={12} />{cName} · {sel.clubs.length} Vereine</div>
+              <div className="lp-list-sub"><CountryFlag country={side === 'abroad' ? sys?.key ?? '' : side === 'ddr' ? 'DDR' : homeFlag} height={12} />{cLink} · {sel.clubs.length} Vereine</div>
               <div className="lp-list-note">{sel.order === 'table' ? 'Aktuelle Tabelle' : sel.order === 'pool' ? 'Nach Stärke – kein Spielbetrieb im Spiel' : 'Prognose nach Stärke'}</div>
             </div>
             <div className="rl rl-sm lp-rows">
@@ -227,7 +229,7 @@ function PastList({ sel, final, cName, flag, mineId }: { sel: PyrDivision; final
   return <>
     <div className="lp-list-head">
       <div className="lp-list-title">{sel.name}</div>
-      <div className="lp-list-sub"><CountryFlag country={flag} height={12} />{cName} · {pyrSize(sel)} Vereine</div>
+      <div className="lp-list-sub"><CountryFlag country={flag} height={12} /><CountryName country={flag}>{cName}</CountryName> · {pyrSize(sel)} Vereine</div>
       <div className="lp-list-note">{final?.caption ?? 'Abschlusstabelle'}</div>
     </div>
     {clubs?.length ? <>

@@ -3,7 +3,7 @@ import { yearOf } from '../../engine/economy';
 import { Game } from '../../game/state';
 import { DashBox, KV } from '../../ui/DashPage';
 import { ClubLink } from '../../components/club/ClubLink';
-import { CountryFlag } from '../../components/competition/CountryFlag';
+import { CountryFlag, CountryName } from '../../components/competition/CountryFlag';
 
 // =============================================================================
 // Europa im Hintergrund: Fünfjahreswertung und Meister der Auslandsligen.
@@ -12,7 +12,7 @@ const LABEL: Record<string, string> = { Oesterreich: 'Österreich', Daenemark: '
 const label = (c: string) => LABEL[c] ?? c;
 const fmtCoef = (v: number) => v.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 /** Ländername mit klickbarer Flagge davor (öffnet das Länderprofil). */
-const land = (c: string, prefix = '') => <span className="kv-flag">{prefix}<CountryFlag country={c} height={12} />{label(c)}</span>;
+const land = (c: string, prefix = '') => <span className="kv-flag">{prefix}<CountryFlag country={c} height={12} /><CountryName country={c}>{label(c)}</CountryName></span>;
 
 export function EuropeBox({ g, germans, teamName }: { g: Game; germans: string[]; teamName: (id: string) => string }) {
   const w = g.world;

@@ -5,6 +5,7 @@
 // Übersicht | Weltrangliste (national/WorldRankingView.tsx, Daten ranking.ts).
 // Logik: game/national/ (nationalGame.ts, pool.ts, tournament.ts, ranking.ts).
 // =============================================================================
+import { LinkedText } from '../../ui/LinkedText';
 import { Fragment, useState } from 'react';
 import { SubTabsPage, useSubTab } from '../../ui/SubTabs';
 import { worldRank } from '../../game/national/ranking';
@@ -18,7 +19,7 @@ import { clubNameOf } from '../../game/careerState';
 import { worldClubInfo } from '../../game/worldPool';
 import { DashBox, DashPage, Empty, KV } from '../../ui/DashPage';
 import { vColor } from '../../ui/format';
-import { NatFlag } from '../../components/competition/CountryFlag';
+import { NatFlag, NatName } from '../../components/competition/CountryFlag';
 import { PlayerLink } from '../../components/playerMenu/PlayerLink';
 import { ClubLink } from '../../components/club/ClubLink';
 import PosBadge from '../../components/PosBadge';
@@ -38,9 +39,9 @@ export function MatchLine({ m, today, label }: { m: NtMatch; today: string; labe
   return (
     <div className="nt-mrow">
       <span className="nt-date">{m.date.slice(8, 10)}.{m.date.slice(5, 7)}.</span>
-      <span className="nt-team r">{natName(m.a)} <NatFlag nat={m.a} /></span>
+      <span className="nt-team r"><NatName nat={m.a}>{natName(m.a)}</NatName> <NatFlag nat={m.a} /></span>
       <Score m={m} today={today} />
-      <span className="nt-team"><NatFlag nat={m.b} /> {natName(m.b)}{m.pw && m.date <= today ? ` (${natName(m.pw)})` : ''}</span>
+      <span className="nt-team"><NatFlag nat={m.b} /> <NatName nat={m.b}>{natName(m.b)}</NatName>{m.pw && m.date <= today ? ` (${natName(m.pw)})` : ''}</span>
       {label && <span className="nt-lab">{label}</span>}
     </div>
   );
@@ -62,7 +63,7 @@ export function TournamentBox({ t, today, home, mine }: { t: Tournament; today: 
             <div className="dsec">Gruppe {gr.name}</div>
             {groupTable(t, gr, today).map((r, i) => (
               <div key={r.c} className={`nt-grow ${r.c === home || r.c === mine ? 'me' : ''}`}>
-                <span className="rl-rank">{i + 1}</span><NatFlag nat={r.c} /><span className="nt-gname">{natName(r.c)}{r.c === mine && <i className="ntj-tag">Dein Team</i>}</span>
+                <span className="rl-rank">{i + 1}</span><NatFlag nat={r.c} /><span className="nt-gname"><NatName nat={r.c}>{natName(r.c)}</NatName>{r.c === mine && <i className="ntj-tag">Dein Team</i>}</span>
                 <span>{r.p}</span><span>{r.gf}:{r.ga}</span><b>{r.pts}</b>
               </div>
             ))}
@@ -77,7 +78,7 @@ export function TournamentBox({ t, today, home, mine }: { t: Tournament; today: 
           </div>
         ))}
         {pending && <div className="dnote">{STAGE_LABEL[pending]} ab {fmtD(t.matches.find((m) => m.stage === pending)!.date)} – Paarungen nach Abschluss der Runde davor.</div>}
-        {today > t.end && <div className="nt-champ"><NatFlag nat={t.winner} height={20} /> {t.result[t.winner]}: <b>{natName(t.winner)}</b></div>}
+        {today > t.end && <div className="nt-champ"><NatFlag nat={t.winner} height={20} /> {t.result[t.winner]}: <b><NatName nat={t.winner}>{natName(t.winner)}</NatName></b></div>}
       </div>
     </div>
   );
@@ -117,14 +118,14 @@ function NationalOverview({ g, onGoto }: { g: Game; onGoto?: (s: Screen) => void
 
   return (
     <DashPage className="nt-page">
-      <DashBox title={`Nationalmannschaft ${natName(home)}`} info="nationalteams" right={<>{job?.nat === home && <i className="ntj-tag">Dein Team</i>} <NatFlag nat={home} height={18} /></>}>
+      <DashBox title={<>Nationalmannschaft <NatName nat={home}>{natName(home)}</NatName></>} info="nationalteams" right={<>{job?.nat === home && <i className="ntj-tag">Dein Team</i>} <NatFlag nat={home} height={18} /></>}>
         <KV k="Stärke" v={<b style={{ color: vColor(strength.get(home) ?? 0) }}>{Math.round(strength.get(home) ?? 0)}</b>} strong />
         <KV k="Weltrangliste" info="weltrangliste" v={wr ? `${wr.rank}. von ${wr.of} · ${wr.pts} Punkte` : '–'} />
         <KV k="Trainer" v={job?.nat === home ? 'du' : coach} />
         {job && onGoto && <div className="ntj-actions"><button type="button" className="b3 b3-s b3-primary" onClick={() => onGoto('nationalteam')}>Dein Nationalteam: {natName(job.nat)}</button></div>}
         <KV k="Saisonbilanz" v={season.length ? `${rec.w} S · ${rec.d} U · ${rec.l} N` : 'noch kein Länderspiel'} />
         <div className="dsec">Nächste Termine</div>
-        {next.length ? next.map((x) => <div key={x.date + x.text} className="nt-next"><span>{fmtD(x.date)}</span>{x.text}{x.hosts?.map((h) => <Fragment key={h}> <NatFlag nat={h} /></Fragment>)}</div>) : <div className="dnote">Keine Termine.</div>}
+        {next.length ? next.map((x) => <div key={x.date + x.text} className="nt-next"><span>{fmtD(x.date)}</span><LinkedText g={g} text={x.text} />{x.hosts?.map((h) => <Fragment key={h}> <NatFlag nat={h} /></Fragment>)}</div>) : <div className="dnote">Keine Termine.</div>}
       </DashBox>
 
       <DashBox title={t && !t.done ? `Aufgebot ${t.kind} ${t.year}` : 'Aufgebot'} right={`${squad.length}`}>
@@ -160,7 +161,7 @@ function NationalOverview({ g, onGoto }: { g: Game; onGoto?: (s: Screen) => void
         ) : <Empty icon="international">Noch kein Nationalspieler in deinem Kader.</Empty>}
       </DashBox>
 
-      <DashBox title={t ? <span className="kv-flag">{tName(t)} {t.place}{t.hosts.map((h) => <NatFlag key={h} nat={h} />)}</span> : 'Turnier'} span={2}>
+      <DashBox title={t ? <span className="kv-flag">{tName(t)} <LinkedText g={g} text={t.place} />{t.hosts.map((h) => <NatFlag key={h} nat={h} />)}</span> : 'Turnier'} span={2}>
         {t ? <TournamentBox t={t} today={today} home={home} mine={job?.nat} />
           : <Empty icon="trophy">{next.find((x) => /meisterschaft/.test(x.text))?.text ?? 'Kein Turnier angesetzt.'} – Aufgebote und Spielplan 25 Tage vor dem Anpfiff.</Empty>}
       </DashBox>
@@ -174,8 +175,8 @@ function NationalOverview({ g, onGoto }: { g: Game; onGoto?: (s: Screen) => void
             {[...st.archive].reverse().map((a) => (
               <div key={a.kind + a.year} className="nt-arow">
                 <span className="nt-date">{a.kind} {a.year}</span>
-                <span className="nt-pname"><NatFlag nat={a.winner} /> {natName(a.winner)}</span>
-                <span className="nt-club">vor <NatFlag nat={a.runnerUp} /> {natName(a.runnerUp)} · {natName(home)}: {a.home}</span>
+                <span className="nt-pname"><NatFlag nat={a.winner} /> <NatName nat={a.winner}>{natName(a.winner)}</NatName></span>
+                <span className="nt-club">vor <NatFlag nat={a.runnerUp} /> <NatName nat={a.runnerUp}>{natName(a.runnerUp)}</NatName> · <NatName nat={home}>{natName(home)}</NatName>: {a.home}</span>
               </div>
             ))}
           </div>

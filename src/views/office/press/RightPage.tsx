@@ -4,6 +4,8 @@
 // im Ausland, Tabelle und Torjäger der eigenen Liga (mit Liganamen), Seitenleiste
 // wechselnd belegt (SideBoxes.tsx).
 // =============================================================================
+import { CountryName } from '../../../components/competition/CountryFlag';
+import { LinkedText } from '../../../ui/LinkedText';
 import { ClubLink } from '../../../components/club/ClubLink';
 import type { PressEdition, PressTableRow } from '../../../game/press/types';
 import type { Cuts } from './Newspaper';
@@ -57,7 +59,7 @@ export function RightPage({ api, ed, cut }: { api: PressApi; ed: PressEdition; c
     left -= res.length;
     return { ...c, results: res };
   }).filter((c) => c.results.length);
-  const league = ed.league ? <span className="nz-sec-sub"> · {ed.league}</span> : null;
+  const league = ed.league ? <span className="nz-sec-sub"> · <LinkedText g={api.g} text={ed.league} /></span> : null;
 
   return (
     <div className="nz-page nz-r">
@@ -65,10 +67,10 @@ export function RightPage({ api, ed, cut }: { api: PressApi; ed: PressEdition; c
         {intl && (
           <section className="nz-intl">
             <div className="nz-sec">International</div>
-            <div className="nz-kick">{intl.kicker}</div>
+            <div className="nz-kick"><LinkedText g={api.g} text={intl.kicker} /></div>
             <h2 className="nz-h2">{intl.headline}</h2>
             <div className="nz-cols2">
-              {intl.body.slice(0, paras).map((p, i) => <p key={i} className="nz-t">{p}</p>)}
+              {intl.body.slice(0, paras).map((p, i) => <p key={i} className="nz-t"><LinkedText g={api.g} text={p} /></p>)}
               {cups.map((c) => (
                 <div key={`${c.comp}|${c.round}`} className="nz-cup">
                   <div className="nz-kick">{c.comp} · {c.round}</div>
@@ -84,7 +86,7 @@ export function RightPage({ api, ed, cut }: { api: PressApi; ed: PressEdition; c
             <table className="nz-tb nz-lead-tb"><tbody>
               {intl.leaders.slice(0, leadersMax).map((l) => (
                 <tr key={l.country}>
-                  <td className="land">{l.country}</td>
+                  <td className="land"><CountryName country={l.country} /></td>
                   <td className="club"><ClubLink id={l.first}><span>{clubShort(g, l.first)}</span></ClubLink></td>
                   <td className="p">{l.firstPts ?? ''}</td>
                   <td className="club muted">{l.second ? <ClubLink id={l.second}><span>{clubShort(g, l.second)}</span></ClubLink> : ''}</td>

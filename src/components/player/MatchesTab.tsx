@@ -1,4 +1,6 @@
 // Letzte Pflichtspiele mit Note (Reiter Statistiken; Spielliste nur für den eigenen Verein, engine/history.ts).
+import { useClubProfile } from '../club/ClubLink';
+import { ClubByName } from '../../ui/LinkedText';
 import { Player } from '../../types';
 import { utcDate, Section } from './shared';
 
@@ -7,6 +9,7 @@ export const noteColor = (r: number) => (r <= 2 ? 'var(--pos)' : r <= 4 ? 'var(-
 
 export default function RecentMatches({ p }: { p: Player }) {
   const list = p.history?.matches ?? [];
+  const g = useClubProfile()?.game;
   const recent = [...list].reverse().slice(0, 15);
   return (
     <Section title="Letzte Spiele" right={list.length ? `${list.length} erfasst` : undefined}>
@@ -20,7 +23,7 @@ export default function RecentMatches({ p }: { p: Player }) {
               <tr key={i}>
                 <td>{utcDate(m.date)}</td>
                 <td>{m.competition === 'Europapokal' ? 'Europa' : m.competition}</td>
-                <td>{m.opponent} <span className="dim">({m.home ? 'H' : 'A'})</span></td>
+                <td>{g ? <ClubByName g={g} name={m.opponent} /> : m.opponent} <span className="dim">({m.home ? 'H' : 'A'})</span></td>
                 <td>{m.score}</td>
                 <td>{m.minutes}</td>
                 <td>{m.goals || ''}</td>

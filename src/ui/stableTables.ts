@@ -23,6 +23,10 @@
 // 3) Führungsspieler-Zeichen hinter Namen (components/player/LeaderMark.tsx) zählen beim
 //    Messen nicht mit (`data-measure` blendet `.ldm` kurz aus, styles/28-leadermark.css):
 //    das Zeichen verbreitert nie eine Spalte – ist kein Platz, wird der Name gekürzt.
+// 4) Spielertabellen (`table.pl-table`, Wunsch Pascal 12/2026): die Spielerspalte nimmt nicht
+//    mehr den ganzen Rest. Passt die Tabelle mit fester Spielerspalte (`data-bal`, Breite in
+//    28-playerlist.css), verteilt der Browser den freien Platz anteilig auf alle Spalten; sonst
+//    (enge Tabellen) bleibt die Spielerspalte beim Rest.
 // =============================================================================
 let installed = false;
 
@@ -87,14 +91,22 @@ function stale(t: HTMLTableElement): boolean {
   if (!t.dataset.cols || Number(t.dataset.cols) === n) return false;
   for (const c of headCells(t)) c.style.width = '';
   delete t.dataset.drop; spans(t);
-  delete t.dataset.fixed; delete t.dataset.fit; delete t.dataset.fitDone; delete t.dataset.cols;
+  delete t.dataset.bal; delete t.dataset.fixed; delete t.dataset.fit; delete t.dataset.fitDone; delete t.dataset.cols;
   return true;
+}
+
+/** Stufe 4): feste Spielerspalte nur, wenn die Tabelle damit in ihre Box passt. */
+function balance(t: HTMLTableElement, cells: HTMLTableCellElement[]): void {
+  if (!t.classList.contains('pl-table')) return;
+  t.dataset.bal = '1';
+  if (tooWide(t, roomFor(t), cells)) delete t.dataset.bal;
 }
 
 function lock(t: HTMLTableElement): void {
   if (t.dataset.fixed || !t.isConnected || t.offsetWidth === 0) return;
   const cells = headCells(t);
   if (cells.length < 2) return;
+  balance(t, cells);
   t.dataset.measure = '1';
   try { measureLock(t, cells); } finally { delete t.dataset.measure; }
 }

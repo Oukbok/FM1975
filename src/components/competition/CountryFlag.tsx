@@ -4,7 +4,8 @@
 // (components/country/CountryProfileContext.tsx) – überall, auch in Links/Knöpfen/klickbaren Zeilen;
 // `noLink` schaltet das ab (z. B. Kopf des Länderprofils selbst).
 // =============================================================================
-import { countryInfo, countryOfNat, type Canton, type FlagMark } from '../../data/countryFlags';
+import { COUNTRY_INFO, countryInfo, countryOfNat, type Canton, type FlagMark } from '../../data/countryFlags';
+import type { ReactNode } from 'react';
 import { useFloatTip } from '../status/StatusTip';
 
 /** Staatswappen der DDR, vereinfacht (Flagge ab 1959): Hammer und Zirkel im goldenen Ährenkranz,
@@ -152,4 +153,28 @@ export function NatLink({ nat, name, height = 16 }: { nat: string; name: string;
   const key = countryOfNat(nat || 'GER');
   if (!key) return <>{name}</>;
   return <span className="cflag-link" data-country={key} title={`Länderprofil ${countryInfo(key).name}`}><CountryFlag country={key} height={height} noLink />{name}</span>;
+}
+
+/** Länderschlüssel zu einem angezeigten Namen („Deutschland (West)“ → Deutschland); null = kein Land. */
+export function countryKeyOf(name: string | null | undefined): string | null {
+  const n = name?.trim();
+  if (!n) return null;
+  if (COUNTRY_INFO[n]) return n;
+  if (!byName) { byName = {}; for (const [k, v] of Object.entries(COUNTRY_INFO)) if (!byName[v.name]) byName[v.name] = k; }
+  const base = n.replace(/\s*\((West|Ost)\)$/, '');
+  return byName[n] ?? (COUNTRY_INFO[base] ? base : byName[base] ?? null);
+}
+let byName: Record<string, string> | null = null;
+
+/** Ländername als Link zum Länderprofil (Wunsch Pascal 12/2026: überall auf Ländernamen klicken).
+ *  Klick über `data-country` (CountryProfileContext); unbekanntes Land = einfacher Text. */
+export function CountryName({ country, children, className = '' }: { country: string | null | undefined; children?: ReactNode; className?: string }) {
+  const key = countryKeyOf(country);
+  if (!key) return <>{children ?? country}</>;
+  return <span className={`country-link ${className}`} data-country={key}>{children ?? countryInfo(key).name}</span>;
+}
+
+/** Name zu einem Nationalitätskürzel (GER, ENG …) als Link zum Länderprofil. */
+export function NatName({ nat, children, className = '' }: { nat: string | null | undefined; children: ReactNode; className?: string }) {
+  return <CountryName country={nat ? countryOfNat(nat) : null} className={className}>{children}</CountryName>;
 }

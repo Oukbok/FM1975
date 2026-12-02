@@ -1,4 +1,5 @@
 // Reiter „Historie“: Platzierungsverlauf · Titel | Direkter Vergleich · Rekordspieler · Rekordtransfers
+import { LinkedText } from '../../ui/LinkedText';
 import { SeasonPlacement, TITLE_DE, TitleKind, h2hOf, seasonsOf, titlesOf } from '../../game/clubRecords';
 import { foreignTitles } from '../../game/foreignClub';
 import { worldTransferRecords } from '../../game/worldTransfers';
@@ -87,12 +88,12 @@ export default function HistoryTab({ g, d, openPlayer }: ClubTabProps) {
         {byKind.length ? byKind.map(({ k, label, seasons: ss }) => (
           <div key={k} className="cmx-title">
             <span className="cmx-title-n">{ss.length}×</span>
-            <span className="grow"><b>{label}</b><span className="dnote cmx-title-seasons">{ss.join(', ')}</span></span>
+            <span className="grow"><b><LinkedText g={g} text={label} /></b><span className="dnote cmx-title-seasons">{ss.join(', ')}</span></span>
           </div>
         )) : <div className="dnote">{d.foreign ? 'Noch kein Titel.' : 'Seit Spielbeginn noch kein Titel.'}</div>}
         {past.length > 0 && <>
           <div className="dsec">{d.foreign ? 'Bilanz' : 'Bilanz seit Spielbeginn'}</div>
-          {best && <KV k="Beste Platzierung" v={`${best.pos}. · ${best.league} (${best.season})`} />}
+          {best && <KV k="Beste Platzierung" v={<>{best.pos}. · <LinkedText g={g} text={best.league} /> ({best.season})</>} />}
           <KV k="Aufstiege · Abstiege" v={`${ups} · ${downs}`} />
         </>}
       </DashBox>

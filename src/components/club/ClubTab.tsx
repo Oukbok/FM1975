@@ -60,7 +60,7 @@ export default function ClubTab({ g, d, openPlayer }: ClubTabProps) {
   return (
     <>
       <DashBox title="Stadion" icon="stadium">
-        <div className="cmx-stadium-name">{st.name}</div>
+        <div className="cmx-stadium-name" data-nolink>{st.name}</div>
         <div className="dkpis">
           <Kpi value={fmtNum(st.capacity)} label="Plätze" />
           <Kpi value={`${Math.round((st.averageAttendanceRate || 0) * 100)} %`} label="Auslastung" />

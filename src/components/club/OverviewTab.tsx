@@ -1,4 +1,6 @@
 // Reiter „Übersicht“: Profil · Duell mit deinem Verein · Trainer | Kurzbewertung · Stärkste Spieler · Form & Spiele
+import { LinkedText } from '../../ui/LinkedText';
+import { ClubLink } from './ClubLink';
 import { h2hOf, titlesOf } from '../../game/clubRecords';
 import { ovSpan } from '../../game/knowledge';
 import { EstValue } from '../EstValue';
@@ -27,14 +29,14 @@ export default function OverviewTab({ g, d, openPlayer }: ClubTabProps) {
   return (
     <>
       <DashBox title="Vereinsprofil" icon="dashVerein">
-        <KV k="Stadt" v={d.city || '–'} />
+        <KV k="Stadt" v={<span data-nolink>{d.city || '–'}</span>} />
         <KV k="Gegründet" v={d.founded ?? 'unbekannt'} />
-        <KV k="Liga" v={d.divisionLabel ?? '–'} />
+        <KV k="Liga" v={d.divisionLabel ? <LinkedText g={g} text={d.divisionLabel} /> : '–'} />
         <KV k="Tabellenplatz" v={d.tablePosition != null ? `${d.tablePosition}. von ${d.tableSize}` : '–'} strong />
         {d.points != null && <KV k="Punkte · Tore" v={`${d.points} · ${d.goals}`} />}
         {d.form && d.form.length > 0 && <KV k="Form" v={<FormDots form={d.form} />} />}
         {d.reputation != null && <Meter label="Ansehen" value={d.reputation} text={fmtRep(d.reputation)} color={vColor(d.reputation)} />}
-        {d.fullClub && <KV k="Stadion" v={d.fullClub.stadium.name} />}
+        {d.fullClub && <KV k="Stadion" v={<span data-nolink>{d.fullClub.stadium.name}</span>} />}
         {d.foreign && <>
           <KV k="Land" v={<span className="kv-flag cflag-link" data-country={d.foreign.countryKey}><CountryFlag country={d.foreign.countryKey} height={14} noLink />{d.foreign.country}</span>} />
           {d.tablePosition == null && <KV k="Platz Vorsaison" v={d.foreign.lastPos ? `${d.foreign.lastPos}.` : '–'} />}
@@ -52,7 +54,7 @@ export default function OverviewTab({ g, d, openPlayer }: ClubTabProps) {
         </DashBox>
       ) : (
         <DashBox title={`Duell mit ${own?.shortName ?? 'dir'}`} icon="dashBall" right={h2h.length ? `${h2h.length} Spiele` : undefined}>
-          <div className="dsec">Kräftevergleich ({d.shortName} · {own?.shortName})</div>
+          <div className="dsec">Kräftevergleich (<ClubLink id={d.clubId}>{d.shortName}</ClubLink> · <ClubLink id={own?.id}>{own?.shortName}</ClubLink>)</div>
           <KV k="Tabellenplatz" v={`${d.tablePosition != null ? d.tablePosition + '.' : '–'} · ${ownRow ? ownRow.position + '.' : '–'}`} />
           <KV k="Ø Stärke beste Elf" v={<><EstAvg e={d.eleven} fallback={d.strength} color={false} /> · {bestEleven(g, squadOf(g)).avg}</>} />
           <div className="dsec">Duelle (aus deiner Sicht)</div>
@@ -74,7 +76,7 @@ export default function OverviewTab({ g, d, openPlayer }: ClubTabProps) {
           </>
         ) : d.units.length ? (
           <>
-            <UnitCompare d={d} ownName={own?.shortName ?? 'Du'} />
+            <UnitCompare d={d} ownName={own?.shortName ?? 'Du'} ownId={own?.id} />
             <div className="dnote mt8 cmx-verdict">{verdict(d)}</div>
           </>
         ) : (

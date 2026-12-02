@@ -32,7 +32,7 @@ type AttrKey = 'speed' | 'technique' | 'passing' | 'tackling' | 'shooting';
 export function ScoutRange({ p }: { p: Player }) {
   const [min, max] = scoutRange(p);
   // Vektor-Sterne wie in allen Spielertabellen: alle gleich breit, Viertel wie eine Uhr gefüllt (Wunsch Pascal).
-  return <StarRating lo={min} hi={max} size={20} label="Potenzial" note="Einschätzung der Scouts – die Spanne wird mit dem Alter enger." />;
+  return <StarRating lo={min} hi={max} size={20} label="Potenzial" />;
 }
 
 export function YouthView({ g, onChange }: { g: Game; onChange: () => void }) {

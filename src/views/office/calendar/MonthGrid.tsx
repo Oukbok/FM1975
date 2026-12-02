@@ -51,7 +51,7 @@ export function MonthGrid({ cells, today, dayEvents, planMode, stateOf, onDay }:
             !list.length && st.blockedReason ? st.blockedReason : '']
             .filter(Boolean).join('\n') + (planMode ? (st.selectable ? '\nAls Starttag wählen' : '') : jumpable ? '\nKlicken zum Öffnen' : '');
           return (
-            <div key={iso} className={cls.join(' ')} onClick={() => onDay(iso)} title={title}>
+            <div key={iso} className={cls.join(' ')} data-nolink onClick={() => onDay(iso)} title={title}>
               <span className="cal-top">
                 <span className="cal-dom">{Number(iso.slice(8, 10))}</span>
                 {isToday && <span className="cal-today-tag">Heute</span>}

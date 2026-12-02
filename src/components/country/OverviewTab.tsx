@@ -1,6 +1,7 @@
 // Länderprofil › Übersicht: Steckbrief · Fünfjahreswertung (mit Ligaruf) · Weltrangliste |
 // Meister & Pokal · Beste Vereine · Beste Spieler
-import { useMemo } from 'react';
+import { CountryName } from '../competition/CountryFlag';
+import { Fragment, useMemo } from 'react';
 import {
   bestClubs, bestPlayers, countryFacts, countryHolders, countryLeagues, countryRep, countrySystem, titleCounts,
 } from '../../game/countryProfile';
@@ -33,12 +34,12 @@ export default function OverviewTab({ g, c, pyramid, onGoto }: CountryTabProps) 
   return (
     <>
       <DashBox title="Steckbrief" info="laenderprofil">
-        <KV k="Land" v={c.name} strong />
+        <KV k="Land" v={<span data-nolink>{c.name}</span>} strong />
         <KV k="Kürzel" v={c.code} />
         <KV k="Kontinent" v={facts.conf ?? 'keine Daten'} />
         <KV k="Bestehen" v={facts.exists} />
-        {facts.predecessor && <KV k="Vorgänger" v={facts.predecessor} />}
-        {facts.successors?.length ? <KV k="Nachfolger" v={facts.successors.join(', ')} /> : null}
+        {facts.predecessor && <KV k="Vorgänger" v={<CountryName country={facts.predecessor}>{facts.predecessor}</CountryName>} />}
+        {facts.successors?.length ? <KV k="Nachfolger" v={facts.successors.map((n, i) => <Fragment key={n}>{i ? ', ' : ''}<CountryName country={n}>{n}</CountryName></Fragment>)} /> : null}
         <KV k="Ligen im Spiel" v={facts.ligen} />
       </DashBox>
 

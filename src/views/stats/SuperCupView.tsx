@@ -15,7 +15,7 @@ import { SUPER_CUPS, SUPER_PRIZE, superEra, uefaSuperName, type SuperEra } from 
 import { COUNTRY_BY_KEY } from '../../data/world/countries';
 import { DashBox, DashPage, Empty, KV } from '../../ui/DashPage';
 import { ClubLink } from '../../components/club/ClubLink';
-import { CountryFlag } from '../../components/competition/CountryFlag';
+import { CountryFlag, CountryName } from '../../components/competition/CountryFlag';
 import { fmtPrice } from '../../ui/format';
 import { euroCompName } from '../../data/euroFormats';
 
@@ -137,7 +137,7 @@ function HomeSuperView({ g }: { g: Game }) {
         ) : <div className="dnote">Kein Gipfelpokal in dieser Saison.{next ? ` Ab ${next.from}: ${next.name}.` : ''}</div>}
       </DashBox>
 
-      <DashBox title={<span className="kv-flag">Sieger <CountryFlag country={homeKey} height={12} />{cname(homeKey)}</span>}>
+      <DashBox title={<span className="kv-flag">Sieger <CountryFlag country={homeKey} height={12} /><CountryName country={homeKey}>{cname(homeKey)}</CountryName></span>}>
         {winners.length ? (
           <div className="nt-list">
             {winners.map((a) => (
@@ -156,7 +156,7 @@ function HomeSuperView({ g }: { g: Game }) {
           <div className="nt-list">
             {others.map((a) => (
               <div key={a.country} className="nt-arow">
-                <span className="nt-date kv-flag"><CountryFlag country={a.country} height={12} />{cname(a.country)}</span>
+                <span className="nt-date kv-flag"><CountryFlag country={a.country} height={12} /><CountryName country={a.country}>{cname(a.country)}</CountryName></span>
                 <span className="nt-pname"><ClubLink id={a.winner}>{compClubName(g, a.winner, a.season)}</ClubLink>{a.shared ? ' (geteilt)' : ''}</span>
                 <span className="nt-club">{a.score} gegen <ClubLink id={a.runnerUp}>{compClubName(g, a.runnerUp, a.season)}</ClubLink></span>
               </div>

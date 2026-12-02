@@ -342,13 +342,13 @@ export function investorHomeMoney(g: Game, year: number, date: string): void {
 }
 
 /** Anzeige (Wiki/Statistik): aktive Investoren im Jahr mit Vereinsnamen (größte zuerst). */
-export function activeInvestors(g: Game, year: number): { id: string; label: string; clubs: string[]; since: number; mult: number }[] {
+export function activeInvestors(g: Game, year: number): { id: string; label: string; clubs: string[]; clubIds: string[]; since: number; mult: number }[] {
   const st = investState(g);
   if (!st) return [];
-  const out = ALL_INVESTORS.flatMap((d) => { const p = st.a[d.id]; return p && activeAt(p, year) ? [{ id: d.id, label: d.label, clubs: p.c.map((id) => nameOf(g, id)), since: p.y, mult: d.mult }] : []; });
+  const out = ALL_INVESTORS.flatMap((d) => { const p = st.a[d.id]; return p && activeAt(p, year) ? [{ id: d.id, label: d.label, clubs: p.c.map((id) => nameOf(g, id)), clubIds: p.c, since: p.y, mult: d.mult }] : []; });
   for (const n of st.gn ?? []) {
     if (!activeAt(n, year)) continue;
-    out.push({ id: `g${n.y}-${n.c}`, label: `${GEN_KINDS[n.k]?.label ?? 'Ein Investor übernimmt'} ${nameOf(g, n.c)}`, clubs: [nameOf(g, n.c)], since: n.y, mult: n.m / 100 });
+    out.push({ id: `g${n.y}-${n.c}`, label: `${GEN_KINDS[n.k]?.label ?? 'Ein Investor übernimmt'} ${nameOf(g, n.c)}`, clubs: [nameOf(g, n.c)], clubIds: [n.c], since: n.y, mult: n.m / 100 });
   }
   return out.sort((a, b) => b.mult - a.mult || b.since - a.since);
 }
