@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Dataset } from '../../data/dataset/schema';
 import { Explain } from '../TableEditor';
+import Select from '../../ui/Select';
 
 // =============================================================================
 // Namen › Vornamen je Jahrgang: je Herkunft Stufen „ab Geburtsjahr: Namen“.
@@ -29,9 +30,9 @@ export function NameErasEditor({ ds, onChange }: P) {
     <>
       <Explain>Vornamen ändern sich mit der Zeit: Ein 1975 aufgestellter Kader besteht aus Jahrgängen der 1940er/50er (Klaus, Horst), die Jugend von 2025 aus Jahrgängen um 2008 (Ben, Finn). Je Herkunft eine Zeile pro Stufe: <code>abGeburtsjahr: Name, Name, …</code> – die erste Stufe gilt auch für alle älteren Jahrgänge (<code>0:</code>). Leer = für diese Herkunft gilt nur die normale Vornamen-Liste.</Explain>
       <div className="ed-row">
-        <select className="ed-in" value={id} onChange={(e) => setId(e.target.value)}>
+        <Select className="ed-sel" value={id} onChange={(v) => setId(v)}>
           {origins.map((x) => <option key={x.id} value={x.id}>{x.id} ({x.nationality}){x.firstByEra?.length ? ` · ${x.firstByEra.length} Stufen` : ''}</option>)}
-        </select>
+        </Select>
       </div>
       {o && <textarea key={o.id} className="ed-in ed-code" rows={18} defaultValue={fmt(o.firstByEra)}
         placeholder={'0: Klaus, Horst, Manfred\n1970: Christian, Sven, Oliver\n2000: Leon, Finn, Luca'}

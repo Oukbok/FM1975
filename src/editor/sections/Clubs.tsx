@@ -9,6 +9,7 @@ import { Col, Explain, TableEditor } from '../TableEditor';
 import { WORLD_COUNTRIES, seasonLabelOf } from '../../data/world/countries';
 import type { RealClub } from '../../data/world/types';
 import { Target, useNavTarget } from '../nav';
+import Select from '../../ui/Select';
 
 // =============================================================================
 // VEREINE (Wunsch Pascal): Land → Liga → Vereine, damit jeder Verein der Welt
@@ -261,18 +262,18 @@ export function ClubsSection({ ds, onChange }: { ds: Dataset; onChange: () => vo
     <div className="ed-section">
       <div className="ed-row ed-club-pick">
         <label className="ed-field"><span className="ed-label">Land</span>
-          <select className="ed-in" data-act="club-country" value={cc} onChange={(e) => pickCountry(e.target.value)}>
+          <Select className="ed-sel" data-act="club-country" value={cc} onChange={(v) => pickCountry(v)}>
             {countries.map((c) => <option key={c.cc} value={c.cc}>{c.name}{wd[c.cc] ? ` (${wd[c.cc].clubs.length})` : ''}</option>)}
-          </select></label>
+          </Select></label>
         <label className="ed-field"><span className="ed-label">Liga</span>
-          <select className="ed-in" data-act="club-league" value={lg ?? ''} onChange={(e) => { setLeague(e.target.value as League); setSel(0); }}>
+          <Select className="ed-sel" data-act="club-league" value={lg ?? ''} onChange={(v) => { setLeague(v as League); setSel(0); }}>
             {leagues.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
-          </select></label>
+          </Select></label>
         {entry && lg && !lg.startsWith('start:') && lg !== 'all' && (
           <label className="ed-field"><span className="ed-label">Saison</span>
-            <select className="ed-in" data-act="club-year" value={yr} onChange={(e) => { setYear(Number(e.target.value)); setSel(0); }}>
+            <Select className="ed-sel" data-act="club-year" value={yr} onChange={(v) => { setYear(Number(v)); setSel(0); }}>
               {years.map((y) => <option key={y} value={y}>{seasonLabelOf(y)}</option>)}
-            </select></label>
+            </Select></label>
         )}
       </div>
       <Explain>{info}</Explain>

@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
+import { pickOption } from './select3.mjs';
 
 const outDir = process.argv[2] || 'test-output/editor-qol';
 await mkdir(outDir, { recursive: true });
@@ -95,7 +96,7 @@ await page.screenshot({ path: `${outDir}/search-results.png` });
 await page.press('[data-act="global-search"]', 'Enter');
 await page.waitForTimeout(600);
 if (await activeSec() !== 'clubs') fail(`Suche „${wid}“ landet in ${await activeSec()}`);
-const ccSel = await page.locator('[data-act="club-country"]').inputValue().catch(() => '');
+const ccSel = await page.locator('[data-act="club-country"]').getAttribute('data-value').catch(() => '');
 if (ccSel !== 'eng') fail(`Suche: Land ${ccSel} statt eng`);
 if (!(await page.locator(`.ed-content tr[data-rowid="${wid}"].sel`).count())) fail('Suche: Auslandsverein nicht ausgewählt');
 
@@ -125,7 +126,7 @@ await rows().nth(0).locator('.ed-row-act input[type=checkbox]').click();
 await rows().nth(2).locator('.ed-row-act input[type=checkbox]').click({ modifiers: ['Shift'] });
 const marked = await page.locator('.ed-content tr.marked').count();
 if (marked !== 3) fail(`Umschalt-Klick markiert ${marked} statt 3 Zeilen`);
-await page.selectOption('.ed-bulk select', 'base');
+await pickOption(page, page.locator('.ed-bulk .sel3').first(), 'base');
 await page.fill('.ed-bulk-val', '+5');
 await page.click('[data-act="bulk-set"]');
 await page.waitForTimeout(150);
@@ -168,8 +169,8 @@ else {
   const nameCell = (id) => page.locator(`.ed-content tr[data-rowid="${id}"] td`).nth(2).locator('input');
   const worldName = (id) => page.locator(`.ed-content tr[data-rowid="${id}"] td`).nth(1).locator('input');
   await nav('clubs');
-  await page.selectOption('[data-act="club-country"]', 'ger');
-  await page.selectOption('[data-act="club-league"]', 'start:tier1');
+  await pickOption(page, page.locator('[data-act="club-country"]'), 'ger');
+  await pickOption(page, page.locator('[data-act="club-league"]'), 'start:tier1');
   await page.waitForTimeout(200);
   await nameCell('mgl').fill('Gladbach Neuname');
   await page.waitForTimeout(400);
@@ -182,23 +183,23 @@ else {
   if (t !== 'Gladbach Neuname') fail(`Vereins-ID-Liste zeigt nach Umbenennung „${t}“`);
   // Weltdaten (Ligen je Saison) → Startverein und Auswahl
   await nav('clubs');
-  await page.selectOption('[data-act="club-country"]', 'ger');
-  await page.selectOption('[data-act="club-league"]', 'season:t1');
-  await page.selectOption('[data-act="club-year"]', '2000');
+  await pickOption(page, page.locator('[data-act="club-country"]'), 'ger');
+  await pickOption(page, page.locator('[data-act="club-league"]'), 'season:t1');
+  await pickOption(page, page.locator('[data-act="club-year"]'), '2000');
   await page.waitForTimeout(200);
   if (!(await worldName('fra').count())) fail('Weltdaten 2000: Verein fra nicht in der 1. Liga');
   else {
     await worldName('fra').fill('Frankfurt Neuname');
     await page.waitForTimeout(400);
-    await page.selectOption('[data-act="club-league"]', 'start:tier1');
+    await pickOption(page, page.locator('[data-act="club-league"]'), 'start:tier1');
     await page.waitForTimeout(200);
     const v = await nameCell('fra').inputValue().catch(() => '');
     if (v !== 'Frankfurt Neuname') fail(`Startverein nach Umbenennung in den Weltdaten: „${v}“`);
     // Änderung am Startverein (anderes Feld) dreht den neuen Namen nicht zurück
     await page.locator('.ed-content tr[data-rowid="fra"] td').nth(4).locator('input').fill('Frankfurt');
     await page.waitForTimeout(300);
-    await page.selectOption('[data-act="club-league"]', 'season:t1');
-    await page.selectOption('[data-act="club-year"]', '2000');
+    await pickOption(page, page.locator('[data-act="club-league"]'), 'season:t1');
+    await pickOption(page, page.locator('[data-act="club-year"]'), '2000');
     await page.waitForTimeout(200);
     const w = await worldName('fra').inputValue().catch(() => '');
     if (w !== 'Frankfurt Neuname') fail(`Weltdaten-Name nach Änderung am Startverein zurückgedreht: „${w}“`);

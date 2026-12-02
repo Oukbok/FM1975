@@ -5,6 +5,7 @@ import { EuroClub } from '../../data/europe';
 import { CountrySeed } from '../../data/worldSeed';
 import { JsonBlock } from '../JsonBlock';
 import { Col, Explain, SortTh, TableEditor, useSort } from '../TableEditor';
+import Select from '../../ui/Select';
 
 // =============================================================================
 // EUROPA: Länder der Hintergrund-Simulation, Trends, Teilungen, Sperren,
@@ -119,10 +120,10 @@ function GermanStarters({ ds, onChange }: { ds: Dataset; onChange: () => void })
             <span className="ed-label">{s.label}</span>
             <div className="ed-row">
               {Array.from({ length: s.n }, (_, i) => (
-                <select key={i} className="ed-in" value={fsg[s.key][i] ?? ''} onChange={(e) => { fsg[s.key][i] = e.target.value; fsg[s.key] = fsg[s.key].filter(Boolean); onChange(); }}>
+                <Select key={i} className="ed-sel" value={fsg[s.key][i] ?? ''} onChange={(v) => { fsg[s.key][i] = v; fsg[s.key] = fsg[s.key].filter(Boolean); onChange(); }}>
                   <option value="">–</option>
                   {opts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </select>
+                </Select>
               ))}
             </div>
           </div>
