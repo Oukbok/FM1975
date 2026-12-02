@@ -251,6 +251,7 @@
   --st-btn-ink-hover: #ffffff;
   --st-btn-rule: rgba(255, 255, 255, 0.22);
   --st-btn-quit-hover: #ff7c86;
+  --st-btn-new-hover: #b8e59a; /* sanftes Grün für „Neues Spiel“ beim Hover */
   position: relative;
   width: 100%;
   height: 100%;
@@ -351,7 +352,7 @@
 .st-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .st-btn:active:not(:disabled) { transform: none; } /* Klick bewegt nichts (globale 1-px-Regel button:active aus, Wunsch Pascal) */
 .st-btn[data-tone="new"] { color: var(--st-btn-ink-hover); }
-.st-btn[data-tone="new"]:hover:not(:disabled) { color: var(--st-accent); } /* „Neues Spiel“ ist schon weiß, Hover daher farbig */
+.st-btn[data-tone="new"]:hover:not(:disabled) { color: var(--st-btn-new-hover); } /* „Neues Spiel“ ist schon weiß, Hover daher sanft grün (Wunsch Pascal) */
 .st-btn[data-tone="quit"] { color: var(--st-accent); }
 .st-btn[data-tone="quit"]:hover:not(:disabled) { color: var(--st-btn-quit-hover); }
 /* Versionsnummer + Build-Kennung (engine/appVersion.ts); Desktop: Knopf zum Spielstand-Ordner */
