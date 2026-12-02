@@ -1,20 +1,24 @@
 import PlayerModal from '../../components/PlayerModal';
-import { LeaderName } from '../../components/player/LeaderMark';
+import { PlayerTable, type PlCol } from '../../components/playerList/PlayerTable';
+import { PlayerCell } from '../../components/playerList/PlayerListCells';
+import type { Player } from '../../types';
+import { INFO_TEXTS, type InfoKey } from '../../data/infoTexts';
 import { CalendarEngine } from '../../engine/calendar';
 import { Game } from '../../game/state';
 import { DashBox, DashPage, Empty, KV, Kpi, Meter } from '../../ui/DashPage';
-import { vColor, fmtPrice, fmtWage, wageHead, wageUnit } from '../../ui/format';
+import { vColor, fmtDateShort, fmtPrice, fmtWage, wageHead, wageUnit } from '../../ui/format';
 import { PlayerRow, monthsUntil } from '../shared';
 import { useState } from 'react';
 import { openContractScreen } from '../../screens/contract/contractOpen';
 import { demandFor, offerContract } from '../../game/contracts';
 import { bosmanActive } from '../../engine/contractTalks';
-import { InfoTip } from '../../ui/InfoTip';
 import PosBadge from '../../components/PosBadge';
 
 // =============================================================================
 // VERTRÄGE — Vertragsliste, auslaufende Verträge, Gehaltsstruktur, Zufriedenheit
 // =============================================================================
+const helpOf = (k: InfoKey): string => { const e = INFO_TEXTS[k] as { title: string; text: unknown }; return typeof e.text === 'string' ? `${e.title}: ${e.text}` : e.title; };
+
 export function ContractsView({ g, onChange }: { g: Game; onChange?: () => void }) {
   const [sel, setSel] = useState<string | null>(null);
   const club = g.clubs[g.managedClubId];
@@ -28,36 +32,27 @@ export function ContractsView({ g, onChange }: { g: Game; onChange?: () => void 
   const unhappy = [...squad].sort((a, b) => a.contract.satisfaction - b.contract.satisfaction).slice(0, 5);
   const avgSat = squad.length ? Math.round(squad.reduce((s, p) => s + p.contract.satisfaction, 0) / squad.length) : 0;
   const p = sel ? g.players[sel] : null;
+  // Spalten nach dem Transfermarkt-Vorbild (Paket 5); Erklärungen als Tooltip am Spaltenkopf.
+  const cols: PlCol<Player>[] = [
+    { k: 'name', head: 'Spieler', w: 'pl-w-player', sort: (x) => x.lastName, cell: (pl) => <PlayerCell r={{ id: pl.id, name: pl.fullName, pos: pl.naturalPosition, age: pl.age, player: pl }} club={club} /> },
+    { k: 'age', head: 'Alter', w: 'pl-w-age', cls: 'ctr mk-num', sort: (x) => x.age, cell: (pl) => pl.age },
+    { k: 'pos', head: 'Pos.', w: 'pl-w-pos', cls: 'nowrap pl-c-pos', cell: (pl) => <PosBadge p={pl} count /> },
+    { k: 'ovr', head: 'Stärke', w: 'pl-w-ov', cls: 'ctr mk-num', sort: (x) => x.overall, desc: true, cell: (pl) => <b className="mk-ov" style={{ color: vColor(pl.overall) }}>{pl.overall}</b> },
+    { k: 'wage', head: wageHead(), w: 'pl-w-money', cls: 'nowrap mk-num', sort: (x) => x.contract.weeklyWage, desc: true, cell: (pl) => <span className="pl-money">{fmtWage(pl.contract.weeklyWage, { unit: false })}</span> },
+    { k: 'until', head: 'Vertrag bis', w: 'pl-w-date', cls: 'ctr mk-num nowrap', sort: (x) => x.contract.expiryDate, cell: (pl) => fmtDateShort(pl.contract.expiryDate).dmy },
+    { k: 'rest', head: 'Rest', w: 'pl-w-rest', cls: 'ctr mk-num nowrap', sort: (x) => x.contract.expiryDate, help: helpOf('bosman'),
+      cell: (pl) => { const m = monthsUntil(today, pl.contract.expiryDate); return <b className={m <= 6 ? 'neg' : m <= 12 ? 'warn' : ''}>{m} M.</b>; } },
+    { k: 'value', head: 'Marktwert', w: 'pl-w-money', cls: 'nowrap mk-num', sort: (x) => x.contract.transferValue, desc: true, help: helpOf('marktwert'), cell: (pl) => <b className="pl-money">{fmtPrice(pl.contract.transferValue)}</b> },
+    { k: 'clause', head: 'Klausel', w: 'pl-w-money', cls: 'nowrap mk-num', sort: (x) => x.contract.releaseClause ?? 0, desc: true, help: helpOf('ausstiegsklausel'),
+      cell: (pl) => <span className="pl-money muted">{pl.contract.releaseClause ? fmtPrice(pl.contract.releaseClause) : '–'}</span> },
+    { k: 'sat', head: 'Zufr.', w: 'pl-w-rest', cls: 'ctr mk-num', sort: (x) => x.contract.satisfaction, desc: true, help: helpOf('zufriedenheit'),
+      cell: (pl) => <span style={{ color: vColor(pl.contract.satisfaction) }}>{Math.round(pl.contract.satisfaction)}</span> },
+  ];
 
   return (
     <DashPage>
       <DashBox title="Laufende Verträge" info="restlaufzeit" icon="contracts" span={2} rows={2} flush right={`${squad.length} Spieler`}>
-        <table className="dtable rl-players">
-          <thead><tr>
-            <th>Spieler</th><th className="ctr">Pos</th><th className="num">Alter</th><th className="num">Stärke</th>
-            <th className="num">{wageHead()}</th><th className="num">Vertrag bis</th><th className="num">Rest<InfoTip k="bosman" /></th>
-            <th className="num">Marktwert<InfoTip k="marktwert" /></th><th className="num">Klausel<InfoTip k="ausstiegsklausel" /></th><th className="num">Zufr.<InfoTip k="zufriedenheit" /></th>
-          </tr></thead>
-          <tbody>
-            {squad.map((pl) => {
-              const m = monthsUntil(today, pl.contract.expiryDate);
-              return (
-                <tr key={pl.id} data-pid={pl.id} className="clickable" onClick={() => setSel(pl.id)}>
-                  <td className="nowrap rl-name"><LeaderName p={pl}>{pl.fullName}</LeaderName></td>
-                  <td className="ctr"><PosBadge p={pl} /></td>
-                  <td className="num">{pl.age}</td>
-                  <td className="num" style={{ color: vColor(pl.overall), fontWeight: 800 }}>{pl.overall}</td>
-                  <td className="num">{fmtWage(pl.contract.weeklyWage, { unit: false })}</td>
-                  <td className="num nowrap">{CalendarEngine.formatDate(pl.contract.expiryDate)}</td>
-                  <td className="num" style={{ color: m <= 6 ? 'var(--red)' : m <= 12 ? 'var(--yellow)' : undefined, fontWeight: 700 }}>{m} M.</td>
-                  <td className="num">{fmtPrice(pl.contract.transferValue)}</td>
-                  <td className="num muted">{pl.contract.releaseClause ? fmtPrice(pl.contract.releaseClause) : '–'}</td>
-                  <td className="num" style={{ color: vColor(pl.contract.satisfaction) }}>{Math.round(pl.contract.satisfaction)}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <PlayerTable rows={squad} rowId={(x) => x.id} cols={cols} onOpen={setSel} />
       </DashBox>
 
       <DashBox title="Gehaltsstruktur" info="gehaltsbudget" icon="finances">
