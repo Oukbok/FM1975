@@ -53,18 +53,17 @@ function NextMatchWidget({ g, onGoto }: { g: Game; onGoto: Go }) {
               <div className="dz-dim">{next.home ? 'Heimspiel' : 'Auswärtsspiel'}</div>
             </div>
           </div>
+          {/* Form je Verein in einer Zeile (Wunsch Pascal, Vorschlag 1): Name links, Form rechts; in der Liga mit Tabellenplatz. */}
           <div className="dz-nm-cmp">
-            <span />
-            <span className="dz-th">Wir</span>
-            <span className="dz-th">Gegner</span>
-            {next.comp === 'Liga' && <>
-              <span className="dz-dim">Tabelle</span>
-              <b>{pos(me) ? `${pos(me)}.` : '–'}</b>
-              <b>{pos(next.opp) ? `${pos(next.opp)}.` : '–'}</b>
-            </>}
-            <span className="dz-dim">Form</span>
-            <Form list={formOf(g, me)} />
-            <Form list={formOf(g, next.opp)} />
+            {[me, next.opp].map((id) => (
+              <div key={id} className="dz-nm-row" onClick={stop}>
+                <span className="dz-nm-club">
+                  {id === me ? <span className="me">{clubShort(g, id)}</span> : <ClubLink id={id}>{clubShort(g, id)}</ClubLink>}
+                  {next.comp === 'Liga' && pos(id) ? <span className="dz-dim"> · {pos(id)}.</span> : null}
+                </span>
+                <Form list={formOf(g, id)} />
+              </div>
+            ))}
           </div>
         </>
       )}
