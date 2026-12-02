@@ -23,12 +23,12 @@
 .sub3-tabs .tab:disabled { color: var(--text-4); cursor: default; opacity: .6; }
 .sub3-tabs .tab:disabled:hover { color: var(--text-4); }
 .sub3-n {
-  font-family: var(--font-ui); font-size: 12px; letter-spacing: 0; min-width: 20px; padding: 1px 6px; text-align: center;
+  font-family: var(--font-ui); font-size: var(--fs-s); letter-spacing: 0; min-width: 20px; padding: 1px 6px; text-align: center;
   border-radius: var(--r-m); border: 1px solid var(--border); color: var(--text-2);
 }
 .sub3-tabs .tab.active .sub3-n { border-color: var(--accent); color: var(--accent); }
 /* Aktionen der Seite rechts in der Leiste (statt in einem eigenen Box-Kopf, siehe DashBox `bare`) */
-.sub3-page-n { font-size: 14px; white-space: nowrap; }
+.sub3-page-n { font-size: var(--fs-m); white-space: nowrap; }
 .sub3-right > .itip { margin: 0 6px 0 0; }
 .sub3-right { margin-left: auto; align-self: center; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; }
 

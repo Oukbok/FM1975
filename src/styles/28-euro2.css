@@ -7,9 +7,9 @@
 /* Turnierbaum (Statistiken) */
 .rb-head-sub { margin-left: 6px; font-size: 10px; color: var(--text-4); letter-spacing: .5px; }
 .rb-gs { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
-.rb-lg { min-width: 10px; text-align: right; font-size: 11px; color: var(--text-4); font-weight: 400; }
+.rb-lg { min-width: 10px; text-align: right; font-size: var(--fs-xs); color: var(--text-4); font-weight: 400; }
 .rb-tie.legs .rb-g { min-width: 16px; padding-left: 4px; border-left: 1px solid var(--border-soft); }
-.rb-legs-txt { font-size: 11px; color: var(--text-3); white-space: nowrap; }
+.rb-legs-txt { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; }
 
 /* Gruppen */
 .cmp-groups { display: flex; flex-direction: column; }
@@ -33,12 +33,12 @@
 /* Spieltage einer Gruppen-/Ligarunde */
 .cmp-mds { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 12px 18px; }
 .cmp-md { display: flex; flex-direction: column; gap: 4px; }
-.cmp-md-head { font-family: var(--font-display); font-size: 14px; text-transform: uppercase; letter-spacing: .5px; color: var(--text-3); padding-bottom: 2px; border-bottom: 1px solid var(--border-soft); }
-.cmp-md .cmp-tie { font-size: 14px; padding: 2px 8px; }
-.cmp-grp { display: inline-block; min-width: 18px; color: var(--text-4); font-size: 12px; }
+.cmp-md-head { font-family: var(--font-display); font-size: var(--fs-m); text-transform: uppercase; letter-spacing: .5px; color: var(--text-3); padding-bottom: 2px; border-bottom: 1px solid var(--border-soft); }
+.cmp-md .cmp-tie { font-size: var(--fs-m); padding: 2px 8px; }
+.cmp-grp { display: inline-block; min-width: 18px; color: var(--text-4); font-size: var(--fs-s); }
 
 /* Turnierbaum der Show: Hin-/Rückspiel */
-.cb-legs { display: inline-flex; gap: 6px; margin-right: 8px; color: var(--text-4); font-size: 13px; font-weight: 400; }
+.cb-legs { display: inline-flex; gap: 6px; margin-right: 8px; color: var(--text-4); font-size: var(--fs-s); font-weight: 400; }
 
 /* Gruppenauslosung in der Show */
 .dr-groups { display: flex; flex-direction: column; min-height: 0; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--border); overflow: hidden; }
@@ -47,7 +47,7 @@
 .dr-gcard { border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--bg-2); padding: 4px 8px 6px; }
 .dr-gcard.mine { border-color: var(--accent); }
 .dr-gcard.fresh { background: var(--panel-2); }
-.dr-gname { font-family: var(--font-display); font-size: 16px; letter-spacing: 1px; color: var(--text-3); text-transform: uppercase; }
+.dr-gname { font-family: var(--font-display); font-size: var(--fs-l); letter-spacing: 1px; color: var(--text-3); text-transform: uppercase; }
 .dr-gslot { display: flex; align-items: center; gap: 8px; height: 30px; font-size: 17px; min-width: 0; }
 .dr-gslot > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dr-gslot.empty { color: var(--text-4); }
@@ -67,6 +67,6 @@
 .dr-opp-row > span:last-child { margin-left: auto; color: var(--text-3); font-size: 15px; }
 
 /* Textmodus: Gesamtstand im Rückspiel */
-.ms-agg { margin-top: 4px; font-size: 18px; color: var(--text-2); letter-spacing: .5px; text-align: center; white-space: nowrap; }
+.ms-agg { margin-top: 4px; font-size: var(--fs-xl); color: var(--text-2); letter-spacing: .5px; text-align: center; white-space: nowrap; }
 .ms-agg b { color: var(--text); font-family: var(--font-display); font-weight: 600; }
 .ms-agg .ms-agg-note { color: var(--text-3); margin-left: 8px; }

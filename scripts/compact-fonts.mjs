@@ -100,8 +100,8 @@ function fontSizes(body, full = false) {
     let val = d.slice(k + 1).trim();
     const imp = /!important\s*$/.test(val) ? ' !important' : '';
     val = val.replace(/!important\s*$/, '').trim();
-    // Schriftgrößen in eigenen Variablen (--rl-fs, --btn-font, --font-size-base …)
-    if (/^--[\w-]*(-fs|font-size|-font)$/.test(prop) && /^\d+(\.\d+)?px$/.test(val)) out.push(`${prop}: ${liftValue(val)}${imp}`);
+    // Schriftgrößen in eigenen Variablen (--rl-fs, --btn-font, --font-size-base, Skala --fs-* …)
+    if ((/^--[\w-]*(-fs|font-size|-font)$/.test(prop) || /^--fs-[\w-]+$/.test(prop)) && /^\d+(\.\d+)?px$/.test(val)) out.push(`${prop}: ${liftValue(val)}${imp}`);
     else if (prop === 'font-size' && full && /^\d+(\.\d+)?px$/.test(val)) out.push(`font-size: ${Math.max(MAIN, parseFloat(val))}px${imp}`);
     else if (prop === 'font-size') out.push(`font-size: ${/^\d+(\.\d+)?px$/.test(val) ? liftValue(val) : val}${imp}`);
     else if (prop === 'font') {

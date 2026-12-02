@@ -72,7 +72,7 @@
 .ng-h-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
 .ng-h-row .ng-h { margin: 0; }
 .ng-h-side { font-size: 15px; color: var(--text-3); white-space: nowrap; }
-.ng-note { margin: 12px 0 0; font-size: 15.5px; line-height: 1.45; color: var(--text-3); }
+.ng-note { margin: 12px 0 0; font-size: var(--fs-l); line-height: 1.45; color: var(--text-3); }
 .ng-push { margin-top: auto; padding-top: 14px; }
 .ng-tag { display: inline-block; align-self: flex-start; padding: 3px 10px; border-radius: var(--r-s); background: rgba(var(--ink-rgb), 0.1); font: 500 13.5px var(--font-display); letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-2); }
 
@@ -85,13 +85,13 @@
 }
 .ng-btn:hover:not(:disabled) { border-color: rgba(var(--ink-rgb), 0.5); background: rgba(var(--ink-rgb), 0.06); }
 .ng-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-.ng-btn.big { height: 62px; min-width: 240px; font-size: 22px; letter-spacing: 2px; }
+.ng-btn.big { height: 62px; min-width: 240px; font-size: var(--fs-2xl); letter-spacing: 2px; }
 .ng-btn.square { width: 48px; padding: 0; font-size: 26px; }
 .ng-btn.grow { flex: 1 1 auto; }
 .ng-btn.primary { background: var(--ng-primary); border-color: var(--ng-primary); color: var(--ng-primary-ink); font-weight: 600; }
 
 /* --- Eingaben --- */
-.ng-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: 14.5px; font-weight: 600; letter-spacing: 0.4px; color: var(--text-3); }
+.ng-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: var(--fs-m); font-weight: 600; letter-spacing: 0.4px; color: var(--text-3); }
 .ng-input {
   height: 56px; padding: 0 16px; border: 1px solid rgba(var(--ink-rgb), 0.2); border-radius: var(--ng-r);
   background: rgba(var(--bg-rgb), 0.55); color: var(--text-hi); font: 600 21px var(--font-ui); outline: none;
@@ -109,7 +109,7 @@
 .ng-root .ng-seg { display: flex; width: 100%; }
 .ng-root .ng-seg > button { flex: 1 1 0; min-width: 0; min-height: 46px; font-size: 17px; }
 .ng-root .ng-seg.small { width: auto; }
-.ng-root .ng-seg.small > button { flex: none; min-height: 34px; font-size: 14.5px; padding: 0 12px; }
+.ng-root .ng-seg.small > button { flex: none; min-height: 34px; font-size: var(--fs-m); padding: 0 12px; }
 
 /* Schalter-Kachel (eckiger Schalter) */
 .ng-toggles { display: flex; flex-direction: column; gap: 10px; }

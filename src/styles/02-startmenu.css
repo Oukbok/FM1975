@@ -49,7 +49,7 @@
   -webkit-user-drag: none;
 }
 .menu-hero h1 {
-  font-size: 40px;
+  font-size: var(--fs-4xl);
   font-weight: 900;
   letter-spacing: -1.5px;
   line-height: 1.05;
@@ -57,7 +57,7 @@
 .menu-hero h1 .accent { color: var(--accent); }
 .menu-hero p {
   color: var(--text-2);
-  font-size: 13px;
+  font-size: var(--fs-s);
   margin-top: 6px;
 }
 .menu-hero h1.menu-year {
@@ -69,7 +69,7 @@
 }
 .menu-hero p.menu-slogan {
   color: var(--text);
-  font-size: 22px;
+  font-size: var(--fs-2xl);
   font-weight: 700;
   letter-spacing: 0.5px;
   margin-top: 2px;
@@ -80,7 +80,7 @@
   padding: 4px 12px;
   border: 1px solid var(--border);
   border-radius: var(--r-l);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--accent);
   background: var(--accent-soft);
@@ -129,7 +129,7 @@
 .menu-btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
 .menu-btn.danger { color: var(--red); }
 .menu-btn.danger:hover:not(:disabled) { border-color: var(--red); }
-.mi { font-size: 18px; width: 22px; text-align: center; }
+.mi { font-size: var(--fs-xl); width: 22px; text-align: center; }
 
 /* ---------------------------------------------------------------------------
    Set-C UI-Icons (<Icon/>). Skalieren über die font-size des Elternelements
@@ -142,7 +142,7 @@
 .nav-item .nav-ico .game-icon { vertical-align: -0.15em; }
 .menu-tag {
   margin-left: auto;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-3);
   font-weight: 600;
 }
@@ -156,7 +156,7 @@
 .form-grid .full { grid-column: 1 / -1; }
 .field-label {
   display: block;
-  font-size: 12px;
+  font-size: var(--fs-s);
   font-weight: 700;
   color: var(--text-2);
   margin-bottom: 6px;
@@ -168,7 +168,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--fs-m);
   font-family: inherit;
 }
 .field-input:focus { outline: none; border-color: var(--accent); }
@@ -179,7 +179,7 @@
   border: 1px solid var(--border);
   border-radius: var(--r-l);
   color: var(--text-2);
-  font-size: 13px;
+  font-size: var(--fs-s);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -204,7 +204,7 @@
   align-items: center;
   gap: 10px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--fs-s);
   font-weight: 600;
   color: var(--text-2);
 }
@@ -368,9 +368,9 @@
 .st-btn[data-tone="settings"] { --st-tone-a: var(--st-btn-set-a); --st-tone-b: var(--st-btn-set-b); }
 .st-btn[data-tone="data"] { --st-tone-a: var(--st-btn-data-a); --st-tone-b: var(--st-btn-data-b); }
 .st-btn[data-tone="quit"] { --st-tone-a: var(--st-btn-quit-a); --st-tone-b: var(--st-btn-quit-b); }
-.st-btn .cnt { font-family: var(--font-ui); font-size: 13px; font-weight: 700; opacity: 0.75; }
+.st-btn .cnt { font-family: var(--font-ui); font-size: var(--fs-s); font-weight: 700; opacity: 0.75; }
 /* Versionsnummer + Build-Kennung (engine/appVersion.ts); Desktop: Knopf zum Spielstand-Ordner */
-.st-version { position: absolute; left: 56px; bottom: 10px; display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; color: var(--st-muted); }
+.st-version { position: absolute; left: 56px; bottom: 10px; display: flex; align-items: center; gap: 12px; font-size: var(--fs-s); font-weight: 600; letter-spacing: 0.5px; color: var(--st-muted); }
 .st-version button { font: inherit; color: var(--st-muted); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
 .st-version button:hover { color: var(--st-accent); }
 /* Unterseiten (Laden, Einstellungen, Datensätze) liegen mittig über dem Bild. */
@@ -388,4 +388,4 @@
   backdrop-filter: blur(3px);
 }
 .st-sub > * { width: 100%; max-width: 720px; margin: auto 0; }
-.st-note { position: absolute; left: 56px; bottom: 96px; font-size: 13px; color: #ffb4a6; text-shadow: 0 2px 8px rgba(var(--shade-rgb), 0.7); }
+.st-note { position: absolute; left: 56px; bottom: 96px; font-size: var(--fs-s); color: #ffb4a6; text-shadow: 0 2px 8px rgba(var(--shade-rgb), 0.7); }

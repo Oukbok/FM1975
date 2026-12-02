@@ -11,10 +11,10 @@
 .wr-kpis b, .wr-kpis .wr-d.wide { font-family: var(--font-display); font-size: 26px; font-weight: 600; line-height: 1.1; color: var(--text); }
 .wr-kpis .wr-d.wide.up { color: var(--pos); }
 .wr-kpis .wr-d.wide.down { color: var(--neg); }
-.wr-kpis span:not(.wr-d) { font-size: 12.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.wr-kpis span:not(.wr-d) { font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
 .wr-list { display: flex; flex-direction: column; min-height: 0; }
-.wr-row { display: grid; grid-template-columns: 26px 24px minmax(0, 1fr) 52px 40px; gap: 8px; align-items: center; padding: 4px 2px 4px 12px; border-bottom: 1px solid var(--border-soft); font-size: 14px; }
+.wr-row { display: grid; grid-template-columns: 26px 24px minmax(0, 1fr) 52px 40px; gap: 8px; align-items: center; padding: 4px 2px 4px 12px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-m); }
 .wr-row .cflag { justify-self: center; }
 .wr-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 7px; min-width: 0; }
 .wr-pts { text-align: right; font-weight: 600; color: var(--text); }
@@ -23,7 +23,7 @@
 .wr-moves .wr-row { grid-template-columns: 26px 24px minmax(0, 1fr) 40px; }
 
 /* Veränderung in Plätzen / Punkten */
-.wr-d, .wr-dp { font-size: 12.5px; color: var(--text-3); text-align: right; white-space: nowrap; }
+.wr-d, .wr-dp { font-size: var(--fs-s); color: var(--text-3); text-align: right; white-space: nowrap; }
 .wr-d.up, .wr-dp.up { color: var(--pos); }
 .wr-d.down, .wr-dp.down { color: var(--neg); }
 .wr-d.wide { text-align: left; }
@@ -32,7 +32,7 @@
 .wr-spark-wrap { position: relative; flex: 1 1 0; min-height: 64px; }
 .wr-spark { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .wr-spark .wr-grid { stroke: var(--border-soft); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.wr-spark .wr-ax { fill: var(--text-3); font-size: 13px; font-family: var(--font-ui); }
+.wr-spark .wr-ax { fill: var(--text-3); font-size: var(--fs-s); font-family: var(--font-ui); }
 .wr-spark .wr-line { fill: none; stroke: var(--text-2); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .wr-spark .wr-dot { fill: var(--text-2); }
 .wr-spark .wr-now { fill: var(--club-accent, var(--accent)); }
@@ -42,14 +42,14 @@
 .wr-spark .wr-dot.on { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
 .wr-spark-wrap .lc-tip .wr-tip-d.up { color: var(--pos); }
 .wr-spark-wrap .lc-tip .wr-tip-d.down { color: var(--neg); }
-.wr-foot { margin-top: auto; padding-top: 4px; font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+.wr-foot { margin-top: auto; padding-top: 4px; font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
 
 /* Volle Liste (Statistiken › Nationalteams › Weltrangliste) */
 .wr-table { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .wr-tbody { overflow-y: auto; min-height: 0; flex: 1; }
 .wr-trow { display: grid; grid-template-columns: 44px 44px minmax(0, 1fr) 200px 70px 64px; gap: 10px; align-items: center; padding: 6px 4px 6px 14px; border-bottom: 1px solid var(--border-soft); font-size: 15px; }
-.wr-trow .wr-d, .wr-trow .wr-dp { font-size: 13.5px; }
-.wr-thead { font-size: 12px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; padding-top: 0; flex: none; }
+.wr-trow .wr-d, .wr-trow .wr-dp { font-size: var(--fs-m); }
+.wr-thead { font-size: var(--fs-s); color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; padding-top: 0; flex: none; }
 .wr-thead span:nth-child(2), .wr-thead span:nth-child(5), .wr-thead span:nth-child(6) { text-align: right; }
-.wr-conf { color: var(--text-3); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wr-conf { color: var(--text-3); font-size: var(--fs-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wr-page .nt-tabs { flex-wrap: nowrap; }

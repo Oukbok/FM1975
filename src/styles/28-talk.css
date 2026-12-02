@@ -33,7 +33,7 @@
 .ptk-spine { background: linear-gradient(90deg, var(--panel), var(--bg), var(--panel)); border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
 
 /* --- linke Seite --------------------------------------------------------- */
-.ptk-name { display: flex; align-items: baseline; gap: 12px; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 40px; line-height: 1.3; color: var(--text); text-transform: none; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ptk-name { display: flex; align-items: baseline; gap: 12px; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-4xl); line-height: 1.3; color: var(--text); text-transform: none; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ptk-no { color: var(--text); font-variant-numeric: tabular-nums; }
 .ptk-bar { width: 3px; height: 30px; background: var(--text-3); align-self: center; transform: skewX(-12deg); }
 .ptk-club { margin: 2px 0 0 4px; font-family: var(--font-display); font-size: 21px; color: var(--text-3); letter-spacing: 0.4px; }
@@ -42,11 +42,11 @@
 .ptk-face { display: flex; align-items: flex-end; justify-content: center; height: 172px; overflow: hidden; }
 .ptk-facts { min-width: 0; overflow: hidden; }
 .ptk-face svg { max-width: 100%; height: auto; }
-.ptk-facts-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 6px; font-size: 16px; color: var(--text-2); }
+.ptk-facts-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 6px; font-size: var(--fs-l); color: var(--text-2); }
 .ptk-nat { font-family: var(--font-display); letter-spacing: 0.8px; color: var(--text); }
 .ptk-pot { color: var(--text-2); white-space: nowrap; }
 
-.ptk-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 30px; border-bottom: 1px solid var(--border-soft); font-size: 16px; }
+.ptk-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 30px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-l); }
 .ptk-row:last-child { border-bottom: 0; }
 .ptk-k { color: var(--text-2); white-space: nowrap; display: inline-flex; align-items: center; }
 .ptk-v { color: var(--text); display: inline-flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -56,7 +56,7 @@
 .ptk-h3 { font-family: var(--font-display); font-size: 21px; font-weight: 500; letter-spacing: 0.5px; color: var(--text); padding-bottom: 4px; border-bottom: 1px solid var(--border); margin-bottom: 2px; }
 .ptk-perf-list .ptk-row { min-height: 28px; }
 .ptk-state { display: flex; flex-direction: column; align-items: center; padding-top: 38px; gap: 8px; text-align: center; }
-.ptk-h4 { display: inline-flex; align-items: center; font-family: var(--font-display); font-size: 14px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
+.ptk-h4 { display: inline-flex; align-items: center; font-family: var(--font-display); font-size: var(--fs-m); letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
 .ptk-status { display: flex; align-items: center; justify-content: center; height: 52px; }
 .ptk-status.ok { color: var(--text); }
 .ptk-status.warn { color: var(--yellow); }
@@ -105,11 +105,11 @@
 .ptk-round:hover { color: var(--text); border-color: var(--text-4); background: var(--panel-hover); }
 .ptk-round:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ptk-book .ptk-round.modal-close { position: static; font-size: 0; }
-.ptk-title { margin: 30px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--border); font-family: var(--font-display); font-weight: 600; font-size: 40px; letter-spacing: 0.3px; text-transform: none; color: var(--text); }
+.ptk-title { margin: 30px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--border); font-family: var(--font-display); font-weight: 600; font-size: var(--fs-4xl); letter-spacing: 0.3px; text-transform: none; color: var(--text); }
 .ptk-lead { margin: 22px 0 18px; font-size: 19px; color: var(--text); }
 
 .ptk-topics { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
-.ptk-topics-h { display: flex; justify-content: space-between; padding: 0 2px 6px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-3); }
+.ptk-topics-h { display: flex; justify-content: space-between; padding: 0 2px 6px; border-bottom: 1px solid var(--border); font-size: var(--fs-s); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-3); }
 .ptk-topic { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 40px; padding: 0 10px 0 12px; border: 0; border-bottom: 1px solid var(--border-soft); background: transparent; color: var(--text); font: inherit; font-size: 17px; text-align: left; cursor: pointer; }
 .ptk-topic:hover:not(:disabled) { background: var(--panel-hover); }
 .ptk-topic.on { background: var(--accent-soft); }
@@ -117,17 +117,17 @@
 .ptk-topic.on .ptk-say { color: var(--accent); }
 .ptk-topic:disabled { cursor: default; color: var(--text-4); }
 .ptk-say { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ptk-hint { flex: 0 0 auto; font-size: 14px; color: var(--text-3); }
+.ptk-hint { flex: 0 0 auto; font-size: var(--fs-m); color: var(--text-3); }
 .ptk-hint.dim { color: var(--text-4); }
 .ptk-ruled { flex: 0 0 40px; border-bottom: 1px solid var(--border-soft); }
 .ptk-topic.ptk-back .ptk-say { color: var(--text-3); font-size: 15px; }
 .ptk-note { margin-top: 10px; font-size: 15px; line-height: 1.45; color: var(--text-3); min-height: 22px; }
 
 .ptk-answer { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-top: 22px; display: flex; flex-direction: column; gap: 16px; }
-.ptk-said, .ptk-reply { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; align-items: baseline; font-size: 18px; color: var(--text-2); }
-.ptk-who { font-family: var(--font-display); font-size: 14px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
+.ptk-said, .ptk-reply { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; align-items: baseline; font-size: var(--fs-xl); color: var(--text-2); }
+.ptk-who { font-family: var(--font-display); font-size: var(--fs-m); letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
 .ptk-reply blockquote { margin: 0; font-size: 23px; line-height: 1.4; color: var(--text); font-style: italic; animation: ptk-fade 0.5s ease-out both; }
-.ptk-gesture { margin-left: 122px; font-size: 16px; color: var(--text-3); animation: ptk-fade 0.5s 0.25s ease-out both; }
+.ptk-gesture { margin-left: 122px; font-size: var(--fs-l); color: var(--text-3); animation: ptk-fade 0.5s 0.25s ease-out both; }
 .ptk-effects { display: flex; flex-wrap: wrap; gap: 8px; margin-left: 122px; animation: ptk-fade 0.5s 0.4s ease-out both; }
 .ptk-eff { padding: 4px 10px; border: 1px solid var(--border); border-radius: var(--r-m); font-size: 15px; color: var(--text-2); }
 .ptk-eff.up { color: var(--pos); }
@@ -135,9 +135,9 @@
 .ptk-answer .ptk-note { margin-left: 122px; }
 @keyframes ptk-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-.ptk-week { display: flex; align-items: center; margin-top: 14px; font-size: 16px; color: var(--text-2); }
+.ptk-week { display: flex; align-items: center; margin-top: 14px; font-size: var(--fs-l); color: var(--text-2); }
 .ptk-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
-.ptk-act { display: flex; align-items: center; gap: 14px; height: 46px; padding: 0 14px 0 6px; border: 1px solid var(--border); border-radius: var(--btn-radius); background: var(--panel-2); color: var(--text); font-family: var(--font-display); font-size: 18px; letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer; text-align: left; }
+.ptk-act { display: flex; align-items: center; gap: 14px; height: 46px; padding: 0 14px 0 6px; border: 1px solid var(--border); border-radius: var(--btn-radius); background: var(--panel-2); color: var(--text); font-family: var(--font-display); font-size: var(--fs-xl); letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer; text-align: left; }
 .ptk-act:hover:not(:disabled) { background: var(--panel-hover); border-color: var(--text-4); }
 .ptk-act-ico { width: 34px; height: 34px; border-radius: var(--btn-radius); display: inline-flex; align-items: center; justify-content: center; background: var(--elevated); color: var(--text-2); }
 .ptk-act.main:not(:disabled) { border-color: var(--accent-dim); }

@@ -9,16 +9,16 @@
 .td-day { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; border: 1px solid var(--border-soft); border-radius: var(--r-m); }
 .td-day.today { border-color: var(--accent); }
 .td-day.match { background: var(--bg-2); }
-.td-day-name { font-size: 11px; color: var(--text-3); text-transform: uppercase; }
+.td-day-name { font-size: var(--fs-xs); color: var(--text-3); text-transform: uppercase; }
 .td-blk { display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: var(--r-m); box-shadow: inset 0 2px 0 var(--trk); background: color-mix(in srgb, var(--trk) 12%, var(--panel-2)); color: color-mix(in srgb, var(--trk) 70%, #ffffff); }
 .td-blk.trk-fit { background: color-mix(in srgb, var(--trk) 7%, var(--panel-2)); }
 .td-empty { width: 30px; height: 30px; border: 1px dashed var(--border); border-radius: var(--r-m); }
 
 /* ---- Auswahlliste im Trainingsplan (Trainerteam/Mitarbeiter: 28-staff.css) ---- */
-.tt-select { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-m); padding: 3px 6px; font: inherit; font-size: 13px; }
+.tt-select { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-m); padding: 3px 6px; font: inherit; font-size: var(--fs-s); }
 /* Tabelle der Top-Transfers (views/transfers/window/TopTransfersPage.tsx) – Klasse stammt vom früheren Trainerteam-Arbeitsmarkt */
-.tt-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.tt-table th { text-align: left; font-weight: 500; color: var(--text-3); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; padding: 4px 6px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--panel); }
+.tt-table { width: 100%; border-collapse: collapse; font-size: var(--fs-s); }
+.tt-table th { text-align: left; font-weight: 500; color: var(--text-3); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .04em; padding: 4px 6px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--panel); }
 .tt-table td { padding: 5px 6px; border-bottom: 1px solid var(--border-soft); white-space: nowrap; }
 .tt-table tr { cursor: pointer; }
 .tt-table tbody tr:hover { background: var(--panel-hover); }

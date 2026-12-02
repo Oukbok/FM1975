@@ -11,10 +11,10 @@
   background: rgba(var(--ink-rgb), 0.025); border: 1px solid var(--border-soft); border-radius: var(--r-m);
   transition: background 0.12s, border-color 0.12s;
 }
-.cal-wd { font-size: 14px; font-weight: 600; letter-spacing: 1.2px; color: var(--text-3); padding: 6px 0; }
+.cal-wd { font-size: var(--fs-m); font-weight: 600; letter-spacing: 1.2px; color: var(--text-3); padding: 6px 0; }
 .cal-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 30px; }
 .cal-grid-fill .cal-dom {
-  font-family: var(--font-display); font-size: 22px; font-weight: 500; letter-spacing: 0.3px;
+  font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 500; letter-spacing: 0.3px;
   color: var(--text-2); line-height: 1;
 }
 .cal-grid-fill .cal-free .cal-dom { color: var(--text-2); }   /* keine Grün-Zahlen mehr */
@@ -33,7 +33,7 @@
   border-radius: var(--r-m); background: var(--today-bg); color: var(--today-text); font-weight: 600;
 }
 .cal-today-tag {
-  font-family: var(--font-display); font-size: 14px; font-weight: 500; letter-spacing: 1.2px;
+  font-family: var(--font-display); font-size: var(--fs-m); font-weight: 500; letter-spacing: 1.2px;
   text-transform: uppercase; color: var(--text);
 }
 
@@ -43,10 +43,10 @@
   padding: 2px 0 2px 9px; box-shadow: inset 3px 0 0 var(--cal-k, var(--cal-info));
 }
 .cal-code {
-  font-size: 12.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); line-height: 1.2;
+  font-size: var(--fs-s); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); line-height: 1.2;
 }
 .cal-ev-txt {
-  font-size: 16.5px; font-weight: 600; line-height: 1.2; color: var(--text);
+  font-size: var(--fs-l); font-weight: 600; line-height: 1.2; color: var(--text);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-width: 0;
 }
 .cal-k-liga { --cal-k: var(--cal-liga); }
@@ -54,7 +54,7 @@
 .cal-k-euro { --cal-k: var(--cal-euro); }
 .cal-k-winter { --cal-k: var(--cal-winter); }
 .cal-k-other { --cal-k: var(--cal-liga); }
-.cal-k-info .cal-ev-txt, .cal-k-plan .cal-ev-txt { color: var(--text-2); font-weight: 500; font-size: 15.5px; }
+.cal-k-info .cal-ev-txt, .cal-k-plan .cal-ev-txt { color: var(--text-2); font-weight: 500; font-size: var(--fs-l); }
 
 /* Klickbar / Planung – ruhig, ohne Bernstein-Schein */
 .cal-grid-fill .cal-jumpable:hover, .cal-grid-fill .cal-selectable:hover {
@@ -75,7 +75,7 @@
 .lg2-prev { width: 18px; height: 18px; border-radius: var(--r-s); box-shadow: none; background: var(--sel-bg); border: 1px solid var(--sel-border); }
 .lg2-today {
   width: auto; min-width: 26px; height: 22px; padding: 0 4px; border-radius: var(--r-m); box-shadow: none;
-  background: var(--today-bg); color: var(--today-text); font-family: var(--font-display); font-size: 13px; font-weight: 600;
+  background: var(--today-bg); color: var(--today-text); font-family: var(--font-display); font-size: var(--fs-s); font-weight: 600;
   display: inline-flex; align-items: center; justify-content: center;
 }
 
@@ -88,12 +88,12 @@
    Wahl Raster/Liste im Box-Kopf, Liste scrollt intern (feste Box-Größe). */
 .calm-note { margin-bottom: 6px; }
 .calm-sep { display: inline-block; width: 1px; height: 22px; background: var(--border-soft); margin: 0 4px; vertical-align: middle; }
-.calm-more { font-size: 13px; font-weight: 600; color: var(--text-3); margin-left: auto; }
+.calm-more { font-size: var(--fs-s); font-weight: 600; color: var(--text-3); margin-left: auto; }
 .calm-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -15px; }
 .calm-list .calm-row { grid-template-columns: 92px 120px minmax(0, 1fr) minmax(0, 0.9fr) 64px; }
 .calm-date { white-space: nowrap; }
 .calm-wd { display: inline-block; min-width: 24px; font-weight: 500; }
-.calm-kind { font-size: 12.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 9px; box-shadow: inset 3px 0 0 var(--cal-k, var(--cal-info)); }
+.calm-kind { font-size: var(--fs-s); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 9px; box-shadow: inset 3px 0 0 var(--cal-k, var(--cal-info)); }
 .calm-comp { font-size: 15px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .calm-nocrest { display: inline-block; width: 26px; height: 26px; flex: 0 0 auto; }
 .calm-row.calm-past { opacity: 0.55; }

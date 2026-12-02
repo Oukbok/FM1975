@@ -28,7 +28,7 @@
   gap: 8px;
   margin-bottom: 2px;
 }
-.msg-from { font-weight: 800; font-size: 13px; }
+.msg-from { font-weight: 800; font-size: var(--fs-s); }
 .msg-cat {
   font-size: 10px;
   padding: 1px 7px;
@@ -37,8 +37,8 @@
   color: var(--accent);
   font-weight: 700;
 }
-.msg-date { margin-left: auto; font-size: 11px; color: var(--text-3); }
-.msg-subject { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
+.msg-date { margin-left: auto; font-size: var(--fs-xs); color: var(--text-3); }
+.msg-subject { font-weight: 700; font-size: var(--fs-s); margin-bottom: 2px; }
 .msg-item.unread .msg-subject { color: var(--accent); }
 .unread-dot {
   display: inline-block;
@@ -48,7 +48,7 @@
   margin-right: 5px;
 }
 .msg-preview {
-  font-size: 12px;
+  font-size: var(--fs-s);
   color: var(--text-2);
   overflow: hidden;
   text-overflow: ellipsis;

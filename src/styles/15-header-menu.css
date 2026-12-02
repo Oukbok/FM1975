@@ -47,7 +47,7 @@
   border-radius: var(--r-l);
   background: transparent;
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--fs-s);
   font-weight: 600;
   text-align: left;
   cursor: pointer;
@@ -69,12 +69,12 @@
   box-shadow: 0 24px 60px rgba(var(--shade-rgb), .55);
 }
 .rc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.rc-head .reveal-close { position: static; width: 34px; height: 34px; font-size: 16px; }
+.rc-head .reveal-close { position: static; width: 34px; height: 34px; font-size: var(--fs-l); }
 .rc-progress {
   display: flex; align-items: center; justify-content: space-between;
   margin: 10px 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
 }
-.rc-summary { display: flex; gap: 12px; font-weight: 700; font-size: 13px; }
+.rc-summary { display: flex; gap: 12px; font-weight: 700; font-size: var(--fs-s); }
 .rc-list {
   flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
   padding-right: 4px; min-height: 120px;
@@ -96,7 +96,7 @@
 .rc-ovr { display: flex; align-items: center; gap: 8px; font-size: 15px; flex-shrink: 0; }
 .rc-old { color: var(--text-2); }
 .rc-arrow { color: var(--text-3); }
-.rc-delta { font-size: 12px; font-weight: 700; min-width: 40px; text-align: right; }
+.rc-delta { font-size: var(--fs-s); font-weight: 700; min-width: 40px; text-align: right; }
 .rc-delta.up { color: var(--green); }
 .rc-delta.down { color: var(--red); }
 .rc-delta.flat { color: var(--text-3); }

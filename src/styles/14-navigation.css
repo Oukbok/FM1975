@@ -39,7 +39,7 @@
   border-radius: var(--r-l);
   background: transparent;
   color: var(--text-3);
-  font-size: 14px;
+  font-size: var(--fs-m);
   font-weight: 800;
   letter-spacing: 0.7px;
   text-transform: uppercase;
@@ -104,7 +104,7 @@
   border-radius: var(--btn-radius);
   background: transparent;
   color: var(--text-2);
-  font-size: 16.5px;
+  font-size: var(--fs-l);
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -119,8 +119,8 @@
 .tn-sub-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .ah-fill { flex: 1 1 0; min-width: 16px; }
 /* Kennzahlen des Bereichs: Beschriftung klein und gedämpft, Wert hell und fett */
-.ah-fact { display: inline-flex; align-items: baseline; gap: 7px; margin-left: 26px; font-size: 14px; font-weight: 500; }
-.ah-fact b { font-size: 16.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ah-fact { display: inline-flex; align-items: baseline; gap: 7px; margin-left: 26px; font-size: var(--fs-m); font-weight: 500; }
+.ah-fact b { font-size: var(--fs-l); font-weight: 700; font-variant-numeric: tabular-nums; }
 .ah-fact .itip { align-self: center; margin-left: 0; top: 0; }
 /* Ausführliches Datum, zentriert unter dem WEITER-Knopf (rechts); feste Breite reicht für das
    längste Datum („Donnerstag, 30. September 2027“). */
