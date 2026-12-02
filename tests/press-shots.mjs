@@ -1,6 +1,6 @@
 // Screenshots der Presse (Zentrale › Presse, Entwurf 01, Roboto Serif): Zeitungsseite, Artikel, Spielerprofil
 // aus einem Gesicht, ältere Ausgabe – mit Prüfung auf Seiten-Scroll/Überlauf.
-//   npm run build && SAVE=public/saves/test-3-jahre.txt node tests/press-shots.mjs [ordner] [präfix]   (W=1366 H=768 für klein)
+//   npm run build && SAVE=public/saves/test-10-jahre.txt node tests/press-shots.mjs [ordner] [präfix]   (W=1366 H=768 für klein)
 //   später Spielstand: HUMAN=1 DUMP=… UNTIL=2005-11-07 node scripts/sim.mjs 30
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';

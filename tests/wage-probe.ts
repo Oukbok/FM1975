@@ -1,5 +1,5 @@
 // Gehalts-Messung an einem Spielstand (siehe tests/simWages.ts):
-//   node scripts/run-ts.mjs tests/wage-probe.ts public/saves/liga1-2025.txt [weitere …]
+//   node scripts/run-ts.mjs tests/wage-probe.ts public/saves/test-50-jahre.txt [weitere …]
 import { readFileSync } from 'node:fs';
 import { decompressFromUTF16 } from 'lz-string';
 import { prepareLoadedGame } from '../src/game/loadMigrations';

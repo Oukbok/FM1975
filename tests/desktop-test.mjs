@@ -210,7 +210,7 @@ check(!!saved?.meta?.gameDate && !!saved?.game && saved.meta.slot === slot, `Dat
 check(existsSync(join(savesDir, `${slot}.fm1975save.bak`)) && existsSync(join(savesDir, `${slot}.meta.json`)), 'Sicherung (.bak) und Meta-Datei vorhanden');
 const dSaved = await gameDate(page);
 // Alte Stände für den Umzug hinterlegen: einer in localStorage, einer in IndexedDB.
-const tpl = readFileSync('public/saves/test-3-jahre.txt', 'utf8');
+const tpl = readFileSync('public/saves/test-10-jahre.txt', 'utf8');
 await page.evaluate(async ({ tpl, idbJson }) => {
   localStorage.setItem('fm1980_save_altls', tpl);
   localStorage.setItem('fm1980_saves_index', JSON.stringify(['altls']));

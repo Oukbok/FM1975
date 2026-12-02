@@ -18,7 +18,7 @@ import {
 } from '../engine/staffPeople';
 import { skillsFromQuality } from '../engine/staffGen';
 import { staffLevel } from '../engine/staffSkills';
-import { aiStaffExtras, staffMovedTo, staffWorldSeason } from './staffWorld';
+import { aiRunsOwnStaff, aiStaffExtras, staffMovedTo, staffWorldSeason } from './staffWorld';
 import { eraWeight, staffedClubs, staffIndex, STAFF_W } from './staffAi';
 import { isLeagueClub } from '../engine/clubEconomy';
 import { ownStaffSeason } from './trainerTeam';
@@ -60,7 +60,7 @@ export function devContextFor(g: Game, date: string): (club: Club) => ClubDevCon
   const crowd = youthCrowdFactor(g); // Jugendspieler im Profitraining (game/youthProTraining.ts)
   // Niveau der Trainerteams aller Vereine für diese Woche hinterlegen (Decke/Lerntempo je Spieler).
   bindCoaching(g);
-  const sim = !!(g as Game & { simAutoManage?: boolean }).simAutoManage;
+  const sim = aiRunsOwnStaff(g);
   return (club) => {
     if (club.id !== g.managedClubId || sim) {
       // KI-Vereine: Vereinsgröße und (halb) das eigene Trainerteam vom Arbeitsmarkt (game/staffWorld.ts).
@@ -274,7 +274,7 @@ export function staffStrengthFor(members: StaffMember[], year: number): { covera
 /** Abdeckung/Faktor eines Vereins: eigener Verein aus deinem Stab, KI-Vereine aus ihren Leuten im Pool. */
 export function staffStrengthOf(g: Game, clubId = g.managedClubId): { coverage: number; factor: number } {
   const year = yearOf(g.calendar.currentDate);
-  const sim = !!(g as Game & { simAutoManage?: boolean }).simAutoManage;
+  const sim = aiRunsOwnStaff(g);
   if (clubId === g.managedClubId && !sim) return staffStrengthFor(g.staff ?? [], year);
   return staffStrengthFor((g.staffWorld?.people ?? []).filter((m) => m.clubId === clubId), year);
 }
@@ -288,7 +288,7 @@ export function expectedStaffFactor(rep: number, year: number): number {
 /** Täglich/beim Laden: Faktoren aller Vereine mit Stab für die Match-Engine setzen. */
 export function bindStaffFactor(g: Game): void {
   const year = yearOf(g.calendar.currentDate);
-  const sim = !!(g as Game & { simAutoManage?: boolean }).simAutoManage;
+  const sim = aiRunsOwnStaff(g);
   const t: Record<string, number> = {};
   if (g.staffWorld?.ai) {
     const idx = staffIndex(g);

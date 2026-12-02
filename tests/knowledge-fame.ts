@@ -15,7 +15,7 @@ function load(f: string): Game {
   prepareLoadedGame(g);
   return g;
 }
-const files = process.argv.slice(2).length ? process.argv.slice(2) : ['neu-1975', 'public/saves/test-3-jahre.txt', 'public/saves/test-10-jahre.txt', 'public/saves/test-20-jahre.txt', 'public/saves/test-30-jahre.txt', 'public/saves/test-50-jahre.txt'];
+const files = process.argv.slice(2).length ? process.argv.slice(2) : ['neu-1975', 'public/saves/test-10-jahre.txt', 'public/saves/test-10-jahre.txt', 'public/saves/test-25-jahre.txt', 'public/saves/test-25-jahre.txt', 'public/saves/test-50-jahre.txt'];
 const stat = (ks: number[]) => {
   const s = [...ks].sort((a, b) => a - b);
   const q = (x: number) => s[Math.min(s.length - 1, Math.floor(x * s.length))] ?? 0;

@@ -1,6 +1,6 @@
 // Screenshots der Vorschau „Nächstes Spiel“ (screens/prematch/) bei 1920×1080 und 1366×768.
 //   npm run build && node tests/prematch-shots.mjs [ordner] [präfix]
-//   Standard: Vorlage „Test 3 Jahre“ (Liga heim/auswärts, Pokal, Europapokal 1978/79); SAVE=… für spätere Epochen.
+//   Standard: Vorlage „Test 10 Jahre“ (Liga heim/auswärts, Pokal, Europapokal 1978/79); SAVE=… für spätere Epochen.
 //   MAX=… = höchstens so viele eigene Spiele durchlaufen (Standard 14).
 // Prüft: kein Überlauf/Scrollen im Fenster, Knöpfe sichtbar, Simulieren startet den Spielbericht, JS-Fehler.
 import { createServer } from 'node:http';
@@ -26,7 +26,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
-const raw = await readFile(process.env.SAVE || 'public/saves/test-3-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
 await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
 await page.reload();
 await page.click('text=Spiel laden');

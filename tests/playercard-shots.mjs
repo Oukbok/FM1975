@@ -2,14 +2,14 @@
 //   Hover auf den Info-Knopf in der Kaderliste der Aufstellung (Torwart + Feldspieler),
 //   2 s Hover auf eine Karte auf dem Feld und der Bank, Ziehen öffnet nie, Kader › Übersicht.
 //   Prüft: Karte ganz im Bildschirm, so groß wie der Inhalt (keine abgeschnittenen Werte), Schrift wie die Seite (nur UI-Skalierung), Köpfe auf dem Feld ohne Spalt zur Box, keine JS-Fehler. 1920×1080, 1366×768 und 1280×800.
-//   npm run build && node tests/playercard-shots.mjs [ordner]   (SAVE=… Standard public/saves/ddr-1980.txt)
+//   npm run build && node tests/playercard-shots.mjs [ordner]   (SAVE=… Standard tests/fixtures/saves/ddr-1980_2026-11-20_ead6e41.txt)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
 
 const outDir = process.argv[2] || 'test-output/playercard';
-const SAVE = process.env.SAVE || 'public/saves/ddr-1980.txt';
+const SAVE = process.env.SAVE || 'tests/fixtures/saves/ddr-1980_2026-11-20_ead6e41.txt';
 await mkdir(outDir, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 const server = createServer(async (req, res) => {

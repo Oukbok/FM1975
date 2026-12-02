@@ -4,7 +4,7 @@
 //    fremde Spieler unverändert.
 // 2) Zugehörigkeit: Zugang = 0 Saisons, Winterzugang zählt erst ab der nächsten Saison, Jugendjahre zählen mit.
 // 3) Spielablauf: neues Spiel, Zugang in den eigenen Kader, Saisonwechsel (echt) → schmaler; danach künstlich 1/2/3 Jahre.
-// 4) Alter Spielstand (public/saves/liga1-2025.txt): langjährige Spieler genau, fremde Spannen unverändert.
+// 4) Alter Spielstand (public/saves/test-50-jahre.txt): langjährige Spieler genau, fremde Spannen unverändert.
 // 5) Nur Anzeige: 30 Tage mit und ohne Einschätzung des eigenen Kaders → identischer Spielverlauf.
 // `SEASON=0` überspringt den echten Saisonwechsel, `SAVE=…` anderer Spielstand.
 import { readFileSync } from 'node:fs';
@@ -144,7 +144,7 @@ check(fullSeasonsSince(undefined, 1990) === 0, 'ohne Datum 0');
 // ---------------------------------------------------------------------------
 // 4) Alter Spielstand
 // ---------------------------------------------------------------------------
-const SAVE = process.env.SAVE ?? 'public/saves/liga1-2025.txt';
+const SAVE = process.env.SAVE ?? 'public/saves/test-50-jahre.txt';
 {
   const g = loadSave(SAVE);
   const before = new Map<string, string>();

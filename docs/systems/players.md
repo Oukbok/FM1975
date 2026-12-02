@@ -66,7 +66,7 @@ Anzeige: `RatingResult.gains` / `RatingLogEntry.gains` → Bühne der Bewertungs
 
 **Erzeugung:** `offTheBall`/`rushingOut` am Ende der Erzeugung (Zufallsfolge der übrigen Werte gleich): `engine/youth.ts`, `data/generate.ts`, `engine/playerFactory.ts` (`ALL_KEYS`, `GK_ONLY`).
 
-**Balance:** `SAVE=public/saves/test-3-jahre.txt node scripts/matchbench.mjs 300` (neu: fester Spielstand statt neuer Welt) vorher/nachher gleich (Tore je Epoche ±0,1, Favoritenquote gleich).
+**Balance:** `SAVE=public/saves/test-10-jahre.txt node scripts/matchbench.mjs 300` (neu: fester Spielstand statt neuer Welt) vorher/nachher gleich (Tore je Epoche ±0,1, Favoritenquote gleich).
 
 ## Doppelte Systeme (Prüfung 12/2026)
 

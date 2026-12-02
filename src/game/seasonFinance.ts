@@ -23,6 +23,8 @@ import { seatingNewSeason } from './seatingGame';
 import { sponsorSeasonClose } from './sponsorGame';
 import { closeBudgetPlan } from './budgetPlan';
 import { aiStaffAnnual } from './staffAi';
+import { aiRunsOwnStaff } from './staffWorld';
+import { memberMonthlySalary } from '../engine/staffPeople';
 
 /** Leistungswert 0..1 der Vorsaison je Verein (für die TV-Verteilung). */
 export type PerfMap = Record<string, number>;
@@ -105,7 +107,7 @@ export function openFinancialSeason(g: Game, newSeason: string, date: string, pr
   const news = runAiEconomy({
     clubs: g.clubs, players: g.players, managedClubId: g.managedClubId, season: newSeason, date, year,
     rng: Math.random, autoManageMine: !!(g as any).simAutoManage, skipInvest: true, tier,
-    staffAnnual: aiStaffAnnual(g, year), // Stab als fester Posten im Personalrahmen (game/staffAi.ts)
+    staffAnnual: withOwnStaff(g, aiStaffAnnual(g, year), year), // Stab als fester Posten im Personalrahmen (game/staffAi.ts)
     room: (c, p) => aiForeignRoom(g, c, p), // Ausländerregel der KI (game/aiForeign.ts)
   });
   if (news.length) {
@@ -173,4 +175,12 @@ export function bookEuroStartFees(g: Game, date: string): void {
       book(c.finances, date, fee, 'prize_money', `${euroCompLabel(comp)} - Startgeld`, c.id === g.managedClubId);
     }
   }
+}
+
+/** Test-Vorlagen (`simOwnStaff`): Der Autopilot plant den eigenen Haushalt mit deinem Trainerteam (`g.staff`). */
+function withOwnStaff(g: Game, annual: Record<string, number>, year: number): Record<string, number> {
+  if (!(g as Game & { simAutoManage?: boolean }).simAutoManage || aiRunsOwnStaff(g)) return annual;
+  const scale = economyScale(year);
+  annual[g.managedClubId] = 12 * (g.staff ?? []).reduce((a, m) => a + memberMonthlySalary(m, scale), 0);
+  return annual;
 }

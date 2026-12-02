@@ -1,7 +1,7 @@
 // Screenshots KI-Angebot für einen eigenen Spieler: Nachricht im Newscenter (Wahlknöpfe
 // sichtbar?), Knopf „Angebot verhandeln“ → Transfers › Verhandlungen (Abschnitt
 // „Angebote für deine Spieler“), dazu eine fremde Transfermeldung ohne „Verhandlungen“.
-//   npm run build && node scripts/run-ts.mjs tests/aioffer-prep.ts public/saves/test-20-jahre.txt <stand.txt>
+//   npm run build && node scripts/run-ts.mjs tests/aioffer-prep.ts public/saves/test-25-jahre.txt <stand.txt>
 //   SAVE=<stand.txt> node tests/aioffer-shots.mjs [ordner]
 // 1920×1080 + 1366×768; meldet JS-Fehler und fehlende/verdeckte Wahlknöpfe.
 import { createServer } from 'node:http';
@@ -19,7 +19,7 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404).end(); }
 }).listen(0);
 
-const raw = await readFile(process.env.SAVE || 'public/saves/test-20-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-25-jahre.txt', 'utf8');
 const browser = await chromium.launch();
 const errors = [];
 

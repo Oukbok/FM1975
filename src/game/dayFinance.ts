@@ -13,11 +13,11 @@ import { book, bookMonthly } from '../engine/finances';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { Game, bumpMorale } from './state';
 import { bookAiStaffPayroll, staffedClubs, staffIndex } from './staffAi';
+import { aiRunsOwnStaff } from './staffWorld';
 import { fmtDM } from '../ui/format';
 
 /** MONATSABSCHLUSS (am 1.): Buchungen aller Vereine, dann Mitarbeiter & Werbung (nur eigener Verein). */
 export function monthlyFinanceClose(g: Game, today: string, curMonth: string): void {
-  const sim = !!(g as Game & { simAutoManage?: boolean }).simAutoManage;
   const staffIdx = staffIndex(g);
   const staffed = new Set(staffedClubs(g).map((c) => c.id));
   for (const club of Object.values(g.clubs)) {
@@ -88,7 +88,7 @@ export function monthlyFinanceClose(g: Game, today: string, curMonth: string): v
     const staffCost = g.staff
       ? g.staff.reduce((a, m) => a + memberMonthlySalary(m, scale), 0)
       : staffMonthlyTotal(g.hiredStaff ?? [], scale);
-    if (staffCost > 0 && mine && !sim) {
+    if (staffCost > 0 && mine && !aiRunsOwnStaff(g)) {
       book(mine.finances, today, -staffCost, 'staff_wages', 'Gehälter Mitarbeiterstab (Monat)', true);
     }
     // 2) Werbung: Kosten, Wirkung nachziehen, Marke aufbauen (game/marketingGame.ts).

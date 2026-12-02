@@ -1,7 +1,7 @@
 // Screenshots und Prüfungen der Taktik-Seite (Aufstellung › Taktik; Aufbau nach Pascals Vorlage:
 // links Mannschaft, Mitte Spielfeld mit Einzeichnungen, rechts gewählter Spieler).
 //   node tests/tactics-shots.mjs [ordner]
-//   VIEW=1366x768 · SAVE=public/saves/test-3-jahre.txt (sonst neues Spiel 1975) · FORMS=4-3-3,4-4-2,3-5-2 (Formationen,
+//   VIEW=1366x768 · SAVE=public/saves/test-10-jahre.txt (sonst neues Spiel 1975) · FORMS=4-3-3,4-4-2,3-5-2 (Formationen,
 //   werden unter Aufstellung gewählt) · QUICK=1 (nur die Grundzustände)
 // Prüft je Zustand: Seite scrollt nicht, keine Box läuft über, Beschriftungen liegen nicht unter Karten/Legenden,
 // keine abgeschnittenen Texte in den Wahl-Boxen und Kacheln, keine Formationswahl auf der Seite.

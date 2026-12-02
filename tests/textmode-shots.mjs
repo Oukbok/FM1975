@@ -1,7 +1,7 @@
 // Screenshots des Textmodus (Ereignisliste, Chancen-Meter, Reiter, Wechsel-Bildschirm,
 // Halbzeit, Schlussphase ~80. Min. mit Energie-Spalte) aus einem Spielstand; prüft waagerechte Überläufe bei 1920×1080 und 1366×768.
 //   npm run build && node tests/textmode-shots.mjs [ausgabeordner] [präfix]
-//   SAVE=… (Standard: public/saves/test-3-jahre.txt, Vorlage „Test 3 Jahre“)
+//   SAVE=… (Standard: public/saves/test-10-jahre.txt, Vorlage „Test 10 Jahre“)
 //   späte Epoche: CLUB=fra DUMP=<pfad> UNTIL=2012-09-01 node scripts/sim.mjs 37 → SAVE=<pfad>
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -11,7 +11,7 @@ import { closeBriefing } from './newgame-flow.mjs';
 
 const outDir = process.argv[2] || 'test-output/textmode';
 const prefix = process.argv[3] || 'tm';
-const savePath = process.env.SAVE || 'public/saves/test-3-jahre.txt';
+const savePath = process.env.SAVE || 'public/saves/test-10-jahre.txt';
 await mkdir(outDir, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain' };
 const server = createServer(async (req, res) => {

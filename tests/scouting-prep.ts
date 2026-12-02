@@ -12,7 +12,7 @@ import { buildCamp, campAt, youthCampsDaily } from '../src/game/youthCamps';
 import type { Game } from '../src/game/state';
 
 const file = process.argv[2] ?? 'test-output/scouting/stand.txt';
-const txt = readFileSync('public/saves/liga1-2025.txt', 'utf8');
+const txt = readFileSync('public/saves/test-50-jahre.txt', 'utf8');
 const save = JSON.parse(txt.startsWith('LZ1:') ? decompressFromUTF16(txt.slice(4))! : txt) as { meta: Record<string, unknown>; game: Game };
 const g = save.game;
 prepareLoadedGame(g);

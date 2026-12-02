@@ -1,5 +1,5 @@
 // Screenshots Kalender Dezember/Januar (Winterpause + Hallenturniere), 1920×1080.
-//   npm run build && node tests/winter-indoor-shots.mjs [ordner] [präfix]   (SAVE=…, Standard Vorlage „Test 3 Jahre“)
+//   npm run build && node tests/winter-indoor-shots.mjs [ordner] [präfix]   (SAVE=…, Standard Vorlage „Test 10 Jahre“)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
@@ -17,7 +17,7 @@ const server = createServer(async (req, res) => {
 }).listen(0);
 const browser = await chromium.launch();
 const errors = [];
-const raw = await readFile(process.env.SAVE || 'public/saves/test-3-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
 const [w, h] = (process.env.VIEW || '1920x1080').split('x').map(Number);
 const page = await browser.newPage({ viewport: { width: w, height: h } });
 page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));

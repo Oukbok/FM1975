@@ -43,7 +43,7 @@ function load(f: string): Game {
   return g;
 }
 
-const saves = process.env.SAVE ? [process.env.SAVE] : ['public/saves/test-3-jahre.txt', 'public/saves/liga1-2025.txt'];
+const saves = process.env.SAVE ? [process.env.SAVE] : ['public/saves/test-10-jahre.txt', 'public/saves/test-50-jahre.txt', 'tests/fixtures/saves/liga1-2025_2026-12-01_3747c57.txt'];
 for (const f of saves) {
   const g = load(f);
   console.log(`\n== ${f} (${g.calendar.currentDate})`);
@@ -97,7 +97,8 @@ for (const f of saves) {
   const hadScouting = !!g.scouting;
   const ctxRows = poolRows(g).rows.filter((r) => r.clubId !== g.managedClubId && !r.youth && !g.scouting?.reports[r.id]);
   const low = ctxRows.filter((r) => knowledgeOf(g, r.id) < 0.3).slice(0, 30);
-  ok(low.length > 0, 'kein wenig bekannter fremder Spieler gefunden');
+  // Großer Verein mit voller Scouting-/Datenabteilung (Vorlage 50 Jahre) kennt jeden: dann prüft der eingefrorene Stand diesen Teil.
+  if (!f.includes('test-50-jahre')) ok(low.length > 0, 'kein wenig bekannter fremder Spieler gefunden');
   let narrower = 0;
   for (const r of low) {
     const before = knowledgeView(g, r.id)!;

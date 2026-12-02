@@ -23,7 +23,7 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404).end(); }
 }).listen(0);
 
-const raw = await readFile(process.env.SAVE || 'public/saves/test-20-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-25-jahre.txt', 'utf8');
 const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }); // Leisten zeigen (Playwright blendet sie sonst aus)
 const page = await browser.newPage({ viewport: { width: vw, height: vh } });
 const errors = [];

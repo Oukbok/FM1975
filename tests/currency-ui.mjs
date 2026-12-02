@@ -2,7 +2,7 @@
 // stehen. Lädt Vorlagen aus public/saves (Standard England 1992 und Italien 1985), öffnet
 // jede Seite des Menüs samt drittem Menü, dazu das Briefing-Fenster (ohne Zeitgeschichte),
 // und sucht im sichtbaren Text nach Beträgen in D-Mark/Euro bzw. den Wörtern D-Mark/Euro.
-//   npm run build && node tests/currency-ui.mjs        (SAVES=england-1992,italien-1985)
+//   npm run build && node tests/currency-ui.mjs        (SAVES=england-1992,italien-1985 – eingefrorene Stände aus tests/fixtures/saves)
 // Erwartete Einheit je Vorlage in UNIT; mindestens 20 Seiten müssen sie zeigen. Exit 1 bei Funden.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -30,7 +30,8 @@ for (const save of SAVES) {
   page.on('pageerror', (e) => errors.push(`${save}: JS-Fehler: ${e.message}`));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await page.goto(url);
-  const raw = await readFile(`public/saves/${save}.txt`, 'utf8');
+  const fx = (await import('node:fs')).readdirSync('tests/fixtures/saves').filter((f) => f.startsWith(save + '_')).sort().pop();
+  const raw = await readFile(`tests/fixtures/saves/${fx}`, 'utf8');
   await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
   await page.goto(url);
   await page.click('text=Spiel laden');

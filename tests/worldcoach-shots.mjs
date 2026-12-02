@@ -1,7 +1,7 @@
 // Screenshots: Cheftrainer eines Auslandsgegners (game/worldCoaches.ts) – Vorschau „Nächstes Spiel“,
 // Aufstellung › Gegner („So spielt der Gegner – Trainer“), Textmodus („Trainer: …“), Vereinsprofil
 // (Übersicht + Reiter Verein mit Trainer & Stab). Läuft bis zum nächsten eigenen Europapokalspiel.
-//   npm run build && SAVE=public/saves/test-3-jahre.txt node tests/worldcoach-shots.mjs [ordner] [präfix]
+//   npm run build && SAVE=public/saves/test-10-jahre.txt node tests/worldcoach-shots.mjs [ordner] [präfix]
 // Prüft: Textmodus und Gegner-Seite zeigen einen Trainernamen (nicht „–“), JS-Fehler.
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -26,7 +26,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
-const raw = await readFile(process.env.SAVE || 'public/saves/test-3-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
 await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
 await page.reload();
 await page.click('text=Spiel laden');

@@ -22,11 +22,11 @@ import { coachRepLevel } from '../engine/staffGen';
 import { roleFit, staffLevelExact } from '../engine/staffSkills';
 import type { StaffMember } from '../engine/staffPeople';
 import { ensureStaff } from './staffGame';
-import { clubStaffTarget } from './staffWorld';
+import { aiRunsOwnStaff, clubStaffTarget } from './staffWorld';
 import type { Game } from './state';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-const isSim = (g: Game) => !!(g as Game & { simAutoManage?: boolean }).simAutoManage;
+const isSim = (g: Game) => aiRunsOwnStaff(g);
 
 /** Trainerteam des eigenen Vereins (Niveau, Besetzung, Trainingsqualität). */
 export function ownCoaching(g: Game): CoachingTeam {

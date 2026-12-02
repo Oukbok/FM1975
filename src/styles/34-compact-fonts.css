@@ -1034,6 +1034,7 @@
 [data-fs] .rgm-msg { font-size: var(--fs-m); }
 [data-fs] .rgm-rtext { font-size: var(--fs-m); }
 [data-fs] .rgm-note { font-size: var(--fs-m); }
+[data-fs] .rgl-table td.rgl-cell { font-size: var(--fs-s); }
 
 /* 28-estimate.css */
 [data-fs] .pp2-kv > b.pp2-big.est-rng,
@@ -1195,7 +1196,6 @@
 [data-fs] .sp3-ocl { font-size: var(--fs-m); }
 [data-fs] .sp3-scard-best { font-size: var(--fs-m); }
 [data-fs] .sp3-scard-desc { font-size: var(--fs-m); }
-[data-fs] .sp3-hp-empty { font-size: var(--fs-l); }
 [data-fs] .sp3-orow-name b { font-size: var(--fs-l); }
 [data-fs] .sp3-orow-name span { font-size: var(--fs-s); }
 [data-fs] .sp3-freenote { font-size: var(--fs-m); }
@@ -1262,6 +1262,8 @@
 [data-fs] .rgx-stage { font-size: var(--fs-s); }
 [data-fs] .rgx-leg { font-size: var(--fs-m); }
 [data-fs] .cmp-fullname { font-size: 17.6px; }
+[data-fs] .cmp-board .cmp-board-title { font-size: var(--fs-s); }
+[data-fs] .cmp-cupday-head { font-size: var(--fs-l); }
 
 /* 28-worldcups.css */
 [data-fs] .wcx-team { font-size: var(--fs-m); }
@@ -2754,6 +2756,9 @@
 
 /* 28-lazy.css */
 [data-fs] .lazy-note { font-size: 17.6px; }
+
+/* 28-empty.css */
+[data-fs] .dempty.dempty-s { font-size: var(--fs-m); }
 
 /* 29-look.css */
 [data-fs] .dkpi-lbl { font-size: var(--fs-xs); }

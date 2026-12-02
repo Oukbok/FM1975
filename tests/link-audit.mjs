@@ -11,7 +11,7 @@ import { serveDist, loadSave, closeAll } from './popup-probe.mjs';
 
 const outDir = process.argv[2] || 'test-output/links';
 await mkdir(outDir, { recursive: true });
-const SAVE = process.env.SAVE || 'public/saves/test-20-jahre.txt';
+const SAVE = process.env.SAVE || 'public/saves/test-25-jahre.txt';
 const flagsSrc = await readFile('src/data/countryFlags.ts', 'utf8');
 const COUNTRIES = [...flagsSrc.matchAll(/\bname: '([^']+)'/g)].map((m) => m[1]);
 

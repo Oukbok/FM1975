@@ -100,7 +100,7 @@ const load = (path: string): Game => {
   const txt = readFileSync(path, 'utf8');
   return (JSON.parse(txt.startsWith('LZ1:') ? decompressFromUTF16(txt.slice(4))! : txt) as { game: Game }).game;
 };
-for (const file of ['public/saves/test-20-jahre.txt', 'public/saves/england-1992.txt']) {
+for (const file of ['public/saves/test-25-jahre.txt', 'tests/fixtures/saves/england-1992_2026-12-01_3747c57.txt']) {
   const g = load(file);
   delete g.faceNameV;
   const names = () => JSON.stringify([Object.values(g.players).map((p) => p.fullName), Object.values(g.youthPlayers ?? {}).map((p) => p.fullName), (g.worldPool?.p ?? []).map((w) => `${w[2]} ${w[3]}`)]);
@@ -121,7 +121,7 @@ for (const file of ['public/saves/test-20-jahre.txt', 'public/saves/england-1992
 
 // 5) Ethnie aus dem Datensatz überschreibt das Gesicht.
 {
-  const g = load('public/saves/test-20-jahre.txt');
+  const g = load('public/saves/test-25-jahre.txt');
   const p = Object.values(g.players).find((x) => x.face === 'mitteleuropa' && Object.values(g.players).filter((y) => y.fullName === x.fullName).length === 1)!;
   const ds = builtinDataset();
   ds.playerPhotos = [{ id: 'foto1', name: p.fullName, photos: [], face: 'ostasien' }];

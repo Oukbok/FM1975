@@ -35,7 +35,11 @@
     "extraResources": [
       {
         "from": "../dist",
-        "to": "dist"
+        "to": "dist",
+        "filter": [
+          "**/*",
+          "!saves/**"
+        ]
       }
     ],
     "win": {

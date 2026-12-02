@@ -75,9 +75,19 @@ export function clubStaffTarget(c: Club): number {
   return clamp(3 + (c.reputation ?? 60) * 0.13, 5, 17);
 }
 
+/**
+ * Führt die KI den Stab des eigenen Vereins? Nur in Simulationen (`simAutoManage`) – außer mit
+ * `simOwnStaff` (Test-Vorlagen, tests/simManager.ts): Dann ist dein Trainerteam wie im Spiel
+ * `g.staff` und ein Manager-Autopilot stellt ein, verlängert und ersetzt wie ein Mensch.
+ */
+export function aiRunsOwnStaff(g: Game): boolean {
+  const x = g as Game & { simAutoManage?: boolean; simOwnStaff?: boolean };
+  return !!x.simAutoManage && !x.simOwnStaff;
+}
+
 /** KI-Vereine mit vollem Kader im Heimatland (in Simulationen auch der eigene, den dann die KI führt). */
 export function aiClubs(g: Game): Club[] {
-  const sim = !!(g as Game & { simAutoManage?: boolean }).simAutoManage;
+  const sim = aiRunsOwnStaff(g);
   return Object.values(g.clubs).filter((c) => isLeagueClub(c) && (sim || c.id !== g.managedClubId));
 }
 
