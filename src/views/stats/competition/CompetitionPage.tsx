@@ -146,8 +146,9 @@ export function CompetitionPage({ g, start, onWatch, onReplayDraw, season: seaso
   const prevSnap = useMemo(() => {
     if (!prevSeason) return null;
     const ps = countrySnapshot(g, country, prevSeason.season, prevSeason.source, effKey);
-    return ps && !statsEmpty(ps) ? ps : null;
-  }, [g, country, prevSeason?.season, prevSeason?.source, effKey]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Nur mit denselben Wertungen (Wunsch Pascal): Spielerwerte nur durch Spielerwerte ersetzen.
+    return ps && !statsEmpty(ps) && !!ps.stats === !!snap?.stats ? ps : null;
+  }, [g, country, prevSeason?.season, prevSeason?.source, effKey, !!snap?.stats]); // eslint-disable-line react-hooks/exhaustive-deps
   const step = (d: number) => { const n = seasons[sIdx + d]; if (n) setSeason(n.season); };
   const sections = [...new Set(opts.map((o) => o.section))];
   // Eigene aktive Liga / eigener Europapokal dezent hinterlegt (Wunsch Pascal).
@@ -220,7 +221,9 @@ export function CompetitionPage({ g, start, onWatch, onReplayDraw, season: seaso
   );
   const withMd = isLeague && !!snap?.table?.length && (mdGames.length > 0 || country.mode !== 'world');
   const euro = ['ec', 'cwc', 'uefa'].includes(effKey);
-  const statTabs = !!(globalThis as { __fmStatTabs?: boolean }).__fmStatTabs; // VORSCHAU (Paket 3): Bestenlisten mit Reitern
+  // Eine Box „Bestenlisten“ mit Reitern statt sechs Einzelboxen (Wunsch Pascal, Paket 3); Pokale ohne
+  // „Begegnungen“ bekommen dafür die breite Hauptbox (CSS .cmp-tabbed in 28-leagues.css).
+  const statTabs = true;
   return (
     <TeamFlagCtx.Provider value={euro}>
     <DashPage className={`cmp-page${withMd ? ' cmp-mdpage' : ''}${statTabs ? ' cmp-tabbed' : ''}`}>
