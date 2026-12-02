@@ -104,8 +104,8 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  // Als Portal in document.body (Jugend, Presse, Bestenlisten) liegt das Fenster außerhalb
-  // des DisplayFrame: dann dessen Skalierung nachbilden, damit es genauso aussieht wie im Spiel.
+  // Fenster-Portale gehen in den DisplayFrame (ui/modalHost.ts). Liegt das Fenster doch außerhalb
+  // (kein DisplayFrame): dann dessen Skalierung nachbilden, damit es genauso aussieht wie im Spiel.
   const ref = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState<number | undefined>(undefined);
   useLayoutEffect(() => {

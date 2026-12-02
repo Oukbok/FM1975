@@ -13,6 +13,7 @@ import { minYouthMoveAge, protectionAvailable, protectionCost, youthCompensation
 import { approachForeignYouth, approachedThisSeason, protectOwnYouth } from '../../game/youthMarket';
 import { DashBox, KV, Meter } from '../../ui/DashPage';
 import { useState } from 'react';
+import { modalHost } from '../../ui/modalHost';
 
 export const YOUTH_ATTR_GROUPS: { title: string; keys: (keyof Player['attributes'])[] }[] = [
   { title: 'Technisch', keys: ['technique', 'firstTouch', 'shooting', 'shotPower', 'longShots', 'passing', 'longPassing', 'crossing', 'dribbling', 'heading'] },
@@ -102,6 +103,6 @@ export function YouthModal({ g, player, club, onClose, onChange, foreign = false
     <PlayerModal player={p} club={club} squad={squad} today={g.calendar.currentDate} season={g.season} onClose={onClose}
       tag={cls ? YOUTH_AGE_CLASS_LABEL[cls] : 'Jugend'}
       extraTab={{ label: foreign ? 'Scouting' : 'Akademie', content: academy }} />,
-    document.body,
+    modalHost(),
   );
 }

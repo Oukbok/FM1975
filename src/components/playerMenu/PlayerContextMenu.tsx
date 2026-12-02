@@ -33,6 +33,7 @@ import { MentorHost, openMentorPicker } from '../player/MentorModal';
 import { MENTOR_MAX_AGE, MENTOR_MIN_YOUNG } from '../../engine/characterGrowth';
 import { YOUTH_CALL_MODES, callUpYouth, endYouthCall, youthCallBlocker, youthCallLeft, youthCallMinAge } from '../../game/youthCall';
 import { PRO_TRAINING_WEEKS, endProTraining, proTrainingBlocker, proTrainingLeft, startProTraining } from '../../game/youthProTraining';
+import { modalHost } from '../../ui/modalHost';
 
 interface MenuState { pid: string; x: number; y: number; /** Mehrfachauswahl (ui/useMultiSelect.ts) */ group?: string[] }
 interface Item { label: string; icon: IconName; run: () => void; sep?: boolean; danger?: boolean; /** Gesperrt mit Grund (Tooltip). */ block?: string | null; /** Untermenü (klappt unter dem Punkt auf). */ sub?: Item[]; open?: boolean }
@@ -357,7 +358,7 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
       {pp && createPortal(
         <PlayerModal key={`${pp.id}-${profile!.tab}`} player={pp} club={g.clubs[pp.clubId]} squad={squad}
           today={g.calendar.currentDate} season={g.season} initialTab={profile!.tab} zIndex={profile!.z} onClose={() => setProfile(null)} />,
-        document.body,
+        modalHost(),
       )}
     </PlayerProfileCtx.Provider>
   );

@@ -15,6 +15,7 @@ import { TeamName } from './parts';
 import FaceThumb from '../../../components/FaceThumb';
 import { HISTORIC_SEASONS, historicFinal } from '../../../data/history/seasons';
 import { usePlayerProfile } from '../../../components/playerMenu/PlayerLink';
+import { modalHost } from '../../../ui/modalHost';
 
 const CAT_TITLE: Record<StatCat, string> = {
   goals: 'Torschützen', assists: 'Vorlagengeber', scorer: 'Scorer (Tore + Vorlagen)', yellow: 'Gelbe Karten',
@@ -64,7 +65,7 @@ export function StatsBox({ g, snap, playerCard, noScorer, prevOf, tabbed }: {
   const modal = card ? createPortal(card, document.body) : p ? createPortal(
     <PlayerModal player={p} club={g.clubs[p.clubId]} squad={g.clubs[p.clubId]?.playerIds.map((id) => g.players[id]).filter(Boolean)}
       today={g.calendar.currentDate} season={g.season} onClose={() => setSel(null)} />,
-    document.body,
+    modalHost(),
   ) : null;
 
   // Einzelboxen oder eine Box mit Reitern (gleiche Inhalte: Kopf rechts + Liste der gewählten Kategorie).

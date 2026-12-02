@@ -9,6 +9,7 @@ import { DashBox, DashPage } from '../../ui/DashPage';
 import { ArticleModal } from './press/ArticleModal';
 import { Newspaper } from './press/Newspaper';
 import type { PressApi } from './press/parts';
+import { modalHost } from '../../ui/modalHost';
 
 // =============================================================================
 // PRESSE — Sportzeitung des Spiels (Zentrale › Presse)
@@ -48,10 +49,10 @@ export function PressView({ g, onWatch, onGoto }: { g: Game; onWatch: (matchId: 
       <DashBox title={idx === 0 ? `Neueste Ausgabe · ${dm(date)}` : `Ausgabe vom ${dm(date)}`} info="presse" span={3} rows={2} right={nav} flush className="np-box">
         <Newspaper key={date} api={api} ed={ed} />
         {story && createPortal(
-          <ArticleModal api={api} s={story} ed={ed} onClose={() => setStoryId(null)} onGoto={onGoto} />, document.body)}
+          <ArticleModal api={api} s={story} ed={ed} onClose={() => setStoryId(null)} onGoto={onGoto} />, modalHost())}
         {p && createPortal(
           <PlayerModal player={p} club={g.clubs[p.clubId]} squad={g.clubs[p.clubId]?.playerIds.map((id) => g.players[id]).filter(Boolean)}
-            today={today} season={g.season} onClose={() => setPlayerId(null)} />, document.body)}
+            today={today} season={g.season} onClose={() => setPlayerId(null)} />, modalHost())}
       </DashBox>
     </DashPage>
     </SubTabsPage>
