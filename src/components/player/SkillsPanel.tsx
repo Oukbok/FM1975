@@ -16,6 +16,13 @@ import { attrChanges } from './profileData';
 
 const G = Object.fromEntries(GROUPS.map((g) => [g.title, g])) as Record<string, (typeof GROUPS)[number]>;
 
+/** Durchschnitt einer Gruppe (Kopf, Wunsch Pascal 12/2026); geschätzte Werte als Spanne. */
+function avgText(spans: Span[]): string {
+  const avg = (f: (s: Span) => number) => Math.round(spans.reduce((a, s) => a + f(s), 0) / spans.length);
+  const lo = avg((s) => s.lo), hi = avg((s) => s.hi);
+  return lo === hi ? String(lo) : `${lo}–${hi}`;
+}
+
 /** Gruppen auf Spalten verteilt (Torwart: Torwartgruppe vorn). */
 function columns(p: Player, pos: Position) {
   const gk = p.naturalPosition === 'TW' || pos === 'TW';
@@ -56,7 +63,7 @@ export default function SkillsPanel({ p, pos, attr, onAttr }: {
               if (!keys.length) return null;
               return (
                 <div key={grp.title} className="pp2-sgroup">
-                  <div className="pp2-sgt">{grp.title}</div>
+                  <div className="pp2-sgt"><span>{grp.title}</span><span className="pp2-sgt-avg">Ø {avgText(keys.map((k) => attrSpan(p, k)))}</span></div>
                   {keys.map((k) => <SkillRow key={k} k={k} v={attrSpan(p, k)} tier={tiers.get(k)}
                     trend={ch.recent[k]} prog={showProg ? (ch.since[k] ?? 0) : undefined}
                     on={attr === k} onClick={onAttr ? () => onAttr(k) : undefined} />)}

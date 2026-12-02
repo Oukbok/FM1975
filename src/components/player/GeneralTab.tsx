@@ -10,7 +10,7 @@ import type { Player } from '../../types';
 import { useClubProfile } from '../club/ClubLink';
 import { hallRecOf, hallRuf, isHallSpecialist } from '../../game/indoorRecords';
 import { careerPhase, PHASE_LABEL } from '../../engine/persona';
-import { vColor, fmtPrice } from '../../ui/format';
+import { fmtPrice } from '../../ui/format';
 import { RestTip, type RestTipContent } from '../../ui/RestTip';
 import { PERSONALITY_TIP, PROFILE_TIP } from '../../data/profileTips';
 import Icon from '../Icon';
@@ -151,7 +151,7 @@ export default function GeneralTab({ p }: { p: Player }) {
         <Tile label="Alter" big={p.age} sub={utcDate(p.dateOfBirth)} />
         <Tile label="Größe" big={p.height} sub="cm" />
         <Tile label="Gewicht" big={p.weight} sub="kg" />
-        <Tile label="Erfahrung" tip={PROFILE_TIP.erfahrung} big={<EstValue s={expS} color={false} />} color={vColor(exp)} sub={<span className="pp2-mini"><span style={{ width: `${exp}%` }} /></span>} />
+        <Tile label="Erfahrung" tip={PROFILE_TIP.erfahrung} big={<EstValue s={expS} color={false} />} sub={<span className="pp2-mini"><span style={{ width: `${exp}%` }} /></span>} />
         <Tile label="Spiele" tip={PROFILE_TIP.spiele} big={p.careerStats?.appearances ?? 0} sub={`${p.careerStats?.goals ?? 0} Tore`} />
         <Tile label="Status" icon={<span className={`pp2-avail${av.bad ? ' bad' : ''}`}><Icon name="medCross" size={26} /></span>}
           big={av.big} sub={av.sub} color={av.bad ? 'var(--neg)' : undefined} />
