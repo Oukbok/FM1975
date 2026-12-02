@@ -21,7 +21,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { drawRound, roundWinners } from '../engine/cup';
 import type { CupState, CupTie, GameCalendar, Match } from '../types';
 import type { CupLeg } from '../types/euro2';
-import { cupNextDrawMessage, cupResultMessage } from './competitions';
+import { cupNextDrawMessage } from './competitions';
 import { hasScheduledDraw } from './cupDraw';
 import { hashSeed, type Game } from './state';
 import { noteCupAppearances, ownAmrId, ownReserveCupMessage, withOwnReserveCup } from './reserveCup';
@@ -127,17 +127,7 @@ export function cupMatchdayV2(g: Game, ri: number, slot: number, today: string):
       tie.match = match;
       for (const id2 of [home, away]) if (g.clubs[id2]) applyMatchEffects(g.clubs[id2], g.players, 'D');
       if (amr) ownReserveCupMessage(g, cup, tie, round.name, match, fresh, tie.legs[1].date);
-      if (tie.involvesPlayerClub) {
-        own = match.id;
-        const opp = g.clubs[home === mid ? away : home]?.name ?? '';
-        pushMessage(g.messages, makeMessage({
-          date, category: 'cup', from: 'Spielbericht Pokal', relatedId: match.id,
-          subject: `Pokal: ${g.clubs[home]?.name} ${o.result.homeGoals}:${o.result.awayGoals} n.V. ${g.clubs[away]?.name}`,
-          shortText: `Unentschieden – Wiederholungsspiel am ${CalendarEngine.formatDate(tie.legs[1].date)}.`,
-          bodyText: `${round.name}, ${cupName()} ${cup.season}: Auch nach Verlängerung steht es ${o.result.homeGoals}:${o.result.awayGoals}.\n\n`
-            + `Nach den Regeln dieser Zeit gibt es kein Elfmeterschießen: Das Spiel wird am ${CalendarEngine.formatDate(tie.legs[1].date)} wiederholt – mit getauschtem Heimrecht ${home === mid ? 'bei' : 'gegen'} ${opp}.`,
-        }));
-      }
+      if (tie.involvesPlayerClub) own = match.id;
       continue;
     }
     // Entschieden (erstes Spiel oder Wiederholung).
@@ -156,10 +146,7 @@ export function cupMatchdayV2(g: Game, ri: number, slot: number, today: string):
     if (g.clubs[winner]) bookCupPrize(g.clubs[winner], prize, round.name, date, winner === mid);
     applyMatchEffects(g.clubs[home], g.players, homeWins ? 'W' : 'L');
     applyMatchEffects(g.clubs[away], g.players, homeWins ? 'L' : 'W');
-    if (tie.involvesPlayerClub) {
-      own = match.id;
-      pushMessage(g.messages, cupResultMessage(cup, g.clubs, mid, tie, ri, Math.round(prize * scale)));
-    }
+    if (tie.involvesPlayerClub) own = match.id;
     if (amr) ownReserveCupMessage(g, cup, tie, round.name, match, fresh);
   }
   if (round.ties.every((t) => t.played)) {

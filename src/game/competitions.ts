@@ -1,12 +1,10 @@
 import { euroCompLabel } from '../data/euroFormats';
 import { EURO_FOREIGN_COUNT, EuroClub, EuroCompId } from '../data/europe';
 import { CalendarEngine } from '../engine/calendar';
-import { decisionBadge } from '../engine/cup';
 import { createEuroCup } from '../engine/euro';
 import { cupWinnersCupActive } from '../data/history';
 import { makeMessage } from '../engine/messages';
-import { fmtDMfull } from '../ui/format';
-import { Club, CupState, CupTie, GameCalendar, InboxMessage, Match } from '../types';
+import { Club, CupState, GameCalendar, InboxMessage, Match } from '../types';
 import { hashSeed } from './state';
 import { scheduleDraws } from './cupDraw';
 import { enableCupReplays } from './cupReplay';
@@ -177,42 +175,6 @@ export function euroDrawMessage(
   });
 }
 
-/** Baut die Ergebnis-Nachricht der eigenen Europapokal-Begegnung. */
-export function euroResultMessage(
-  comp: EuroCompId, cup: CupState, clubs: Record<string, Club>,
-  euroClubs: Record<string, EuroClub>, managedClubId: string,
-  tie: CupTie, roundIndex: number, prize: number,
-): InboxMessage {
-  const round = cup.rounds[roundIndex];
-  const name = (id: string) => clubs[id]?.name ?? euroClubs[id]?.name ?? id;
-  const myHome = tie.homeClubId === managedClubId;
-  const opp = myHome ? name(tie.awayClubId) : name(tie.homeClubId);
-  const advanced = tie.winnerClubId === managedClubId;
-  const isFinal = roundIndex === cup.rounds.length - 1;
-  const badge = decisionBadge(tie);
-  const scoreLine = `${tie.homeGoals}:${tie.awayGoals}${badge ? ' ' + badge : ''}${tie.penalties ? ` (Elfmeter ${tie.penalties.home}:${tie.penalties.away})` : ''}`;
-  const hName = name(tie.homeClubId); const aName = name(tie.awayClubId);
-  const compName = euroCompLabel(comp);
-  let subject: string; let shortText: string; let body: string;
-  if (isFinal && advanced) {
-    subject = `Europapokalsieger! ${compName} ${cup.season}`;
-    shortText = `Ihr habt den ${compName} gewonnen!`;
-    body = `Sensation! Im Finale des ${compGen(compName)} ${cup.season} setzte sich dein Verein mit ${scoreLine} gegen ${opp} durch.\n\nEin historischer Triumph in Europa! Prämie: ${fmtDMfull(Math.round(prize))}.`;
-  } else if (advanced) {
-    subject = `Europapokal: Weiter! ${hName} ${scoreLine} ${aName}`;
-    shortText = `${round.name} gewonnen — weiter in Europa.`;
-    body = `${round.name}, ${compName} ${cup.season}:\n\n${hName} ${scoreLine} ${aName}\n\nDein Verein steht in der nächsten Runde! Prämie für diese Runde: ${fmtDMfull(Math.round(prize))}.`;
-  } else {
-    subject = `Europapokal-Aus: ${hName} ${scoreLine} ${aName}`;
-    shortText = `${round.name} verloren — in Europa ausgeschieden.`;
-    body = `${round.name}, ${compName} ${cup.season}:\n\n${hName} ${scoreLine} ${aName}\n\nDein Verein ist gegen ${opp} ausgeschieden. Der Europapokal-Traum ist für diese Saison beendet.`;
-  }
-  return makeMessage({
-    date: tie.date, category: 'cup', from: 'Spielbericht Europapokal',
-    subject, shortText, bodyText: body, relatedId: tie.match?.id,
-  });
-}
-
 /** Dezente Chronik-Notiz zum Europapokalsieger (auch wenn nicht der Spieler). */
 export function euroWinnerChronicle(
   comp: EuroCompId, cup: CupState, clubs: Record<string, Club>,
@@ -285,33 +247,3 @@ export function cupNextDrawMessage(cup: CupState, clubs: Record<string, Club>, m
   });
 }
 
-/** Baut die Ergebnis-Nachricht der eigenen Pokalbegegnung (Weiterkommen/Aus/Sieg). */
-export function cupResultMessage(cup: CupState, clubs: Record<string, Club>, managedClubId: string, tie: CupTie, roundIndex: number, prize: number): InboxMessage {
-  const round = cup.rounds[roundIndex];
-  const name = (id: string) => clubs[id]?.name ?? id;
-  const myHome = tie.homeClubId === managedClubId;
-  const opp = myHome ? name(tie.awayClubId) : name(tie.homeClubId);
-  const advanced = tie.winnerClubId === managedClubId;
-  const isFinal = roundIndex === cup.rounds.length - 1;
-  const badge = decisionBadge(tie);
-  const scoreLine = `${tie.homeGoals}:${tie.awayGoals}${badge ? ' ' + badge : ''}${tie.penalties ? ` (Elfmeter ${tie.penalties.home}:${tie.penalties.away})` : ''}`;
-  const hName = name(tie.homeClubId); const aName = name(tie.awayClubId);
-  let subject: string; let shortText: string; let body: string;
-  if (isFinal && advanced) {
-    subject = `Landespokalsieger ${cup.season}!`;
-    shortText = 'Ihr habt den Landespokal gewonnen!';
-    body = `Sensation! Im Finale des Landespokals ${cup.season} setzte sich dein Verein mit ${scoreLine} gegen ${opp} durch.\n\nDer Landespokal steht in der Vitrine – ein historischer Triumph! Prämie: ${fmtDMfull(Math.round(prize))}.`;
-  } else if (advanced) {
-    subject = `Pokal: Weiter! ${hName} ${scoreLine} ${aName}`;
-    shortText = `${round.name} gewonnen — weiter im Pokal.`;
-    body = `${round.name}, Landespokal ${cup.season}:\n\n${hName} ${scoreLine} ${aName}\n\nDein Verein steht in der nächsten Runde! Prämie für diese Runde: ${fmtDMfull(Math.round(prize))}.`;
-  } else {
-    subject = `Pokal-Aus: ${hName} ${scoreLine} ${aName}`;
-    shortText = `${round.name} verloren — im Pokal ausgeschieden.`;
-    body = `${round.name}, Landespokal ${cup.season}:\n\n${hName} ${scoreLine} ${aName}\n\nDein Verein ist gegen ${opp} ausgeschieden. Der Pokaltraum ist für diese Saison beendet.`;
-  }
-  return makeMessage({
-    date: tie.date, category: 'cup', from: 'Spielbericht Pokal',
-    subject, shortText, bodyText: body, relatedId: tie.match?.id,
-  });
-}

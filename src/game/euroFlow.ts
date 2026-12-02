@@ -10,7 +10,6 @@
 import { nOf } from '../engine/textNum';
 import { euroCompName, euroFormat, groupBonusEur } from '../data/euroFormats';
 import type { EuroCompId } from '../data/europe';
-import { CalendarEngine } from '../engine/calendar';
 import { withEuroSink } from '../engine/compStats';
 import { DM_PER_EUR, economyScale, euroMoneyFactor, yearOf } from '../engine/economy';
 import { groupDone, groupStandings } from '../engine/euroGroups';
@@ -21,7 +20,7 @@ import { MatchEngine, type KoRule } from '../engine/match';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { pushWire } from './newsWire';
 import type { CupState, CupTie, Match, MatchResult } from '../types';
-import type { CupLeg, GroupMatch } from '../types/euro2';
+import type { CupLeg } from '../types/euro2';
 import { ensureDrawn } from './cupDraw';
 import { autoPair } from './euroDraw';
 import { cupStartYear, EURO_COMPS } from './euroSetup';
@@ -135,7 +134,7 @@ function koSlot(g: Game, comp: EuroCompId, cup: CupState, ri: number, slot: numb
           `${euroCompName(comp, cupStartYear(cup))} – Prämie (${round.name})`, w === mid);
       }
     }
-    if (leg.home === mid || leg.away === mid) { own = id; pushMessage(g.messages, legMessage(g, comp, cup, ri, tie, slot)); }
+    if (leg.home === mid || leg.away === mid) own = id;
   }
   return own;
 }
@@ -153,7 +152,7 @@ function groupSlot(g: Game, comp: EuroCompId, cup: CupState, ri: number, md: num
       const p = playOne(g, cup, m.home, m.away, m.date, m.id, md + 1, null);
       m.hg = p.hg; m.ag = p.ag; m.match = p.match;
       afterMatch(g, comp, m.home, m.away, m.date, p, true);
-      if (m.home === mid || m.away === mid) { own = m.id; pushMessage(g.messages, groupMessage(g, comp, cup, ri, m)); }
+      if (m.home === mid || m.away === mid) own = m.id;
     }
   }
   return own;
@@ -253,52 +252,6 @@ export function euroMatchdayV2(g: Game, comp: EuroCompId, cup: CupState, ri: num
     }
   }
   return own;
-}
-
-// -----------------------------------------------------------------------------
-// Nachrichten
-// -----------------------------------------------------------------------------
-function badge(l: CupLeg): string {
-  return l.decision === 'penalties' && l.penalties ? ` n.V., ${l.penalties.home}:${l.penalties.away} i.E.` : l.decision === 'aet' ? ' n.V.' : '';
-}
-
-function legMessage(g: Game, comp: EuroCompId, cup: CupState, ri: number, tie: CupTie, slot: number) {
-  const mid = g.managedClubId;
-  const round = cup.rounds[ri];
-  const leg = tie.legs![slot];
-  const name = euroCompName(comp, cupStartYear(cup));
-  const line = `${nameOf(g, leg.home)} ${leg.homeGoals}:${leg.awayGoals}${badge(leg)} ${nameOf(g, leg.away)}`;
-  const isFinal = ri === cup.rounds.length - 1;
-  if (!tie.played) {
-    const back = tie.legs![1];
-    return makeMessage({
-      date: leg.date, category: 'cup', from: 'Spielbericht Europapokal', relatedId: leg.match?.id,
-      subject: `${name}, Hinspiel: ${line}`, shortText: `Rückspiel am ${CalendarEngine.formatDate(back.date)}.`,
-      bodyText: `${round.name}, Hinspiel:\n\n${line}\n\nDas Rückspiel folgt am ${CalendarEngine.formatDate(back.date)} ${back.home === mid ? 'im eigenen Stadion' : 'auswärts'}.`
-        + (euroFormat(comp, cupStartYear(cup))?.awayGoals ? ' Bei Gleichstand nach beiden Spielen zählen Auswärtstore doppelt.' : ''),
-    });
-  }
-  const won = tie.winnerClubId === mid;
-  const agg = tie.legs!.length === 2
-    ? `\n\nGesamt: ${nameOf(g, tie.homeClubId)} ${tie.homeGoals}:${tie.awayGoals} ${nameOf(g, tie.awayClubId)}${tie.awayGoalsWin ? ' – entschieden durch die Auswärtstorregel' : ''}.` : '';
-  return makeMessage({
-    date: leg.date, category: 'cup', from: 'Spielbericht Europapokal', relatedId: leg.match?.id,
-    subject: isFinal && won ? `Europapokalsieger! ${name} ${cup.season}` : `${name}: ${won ? 'Weiter!' : 'Aus.'} ${line}`,
-    shortText: isFinal && won ? `Ihr habt den Wettbewerb ${name} gewonnen!` : won ? `${round.name} überstanden.` : `In der Runde ${round.name} ausgeschieden.`,
-    bodyText: `${round.name}${tie.legs!.length === 2 ? ', Rückspiel' : ''}:\n\n${line}${agg}\n\n`
-      + (isFinal && won ? 'Ein historischer Triumph in Europa!' : won ? 'Dein Verein steht in der nächsten Runde.' : 'Der Europapokal ist für diese Saison beendet.'),
-  });
-}
-
-function groupMessage(g: Game, comp: EuroCompId, cup: CupState, ri: number, m: GroupMatch) {
-  const round = cup.rounds[ri];
-  const name = euroCompName(comp, cupStartYear(cup));
-  const line = `${nameOf(g, m.home)} ${m.hg}:${m.ag} ${nameOf(g, m.away)}`;
-  return makeMessage({
-    date: m.date, category: 'cup', from: 'Spielbericht Europapokal', relatedId: m.id,
-    subject: `${name}, ${m.md + 1}. Spieltag: ${line}`, shortText: `${round.name}, ${m.md + 1}. Spieltag.`,
-    bodyText: `${round.name}, ${m.md + 1}. Spieltag:\n\n${line}\n\nDie Tabelle findest du unter Statistiken › International.`,
-  });
 }
 
 /** Alle Spiele eines neuen Wettbewerbs gespielt? (Test/Diagnose) */

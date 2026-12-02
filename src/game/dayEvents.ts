@@ -21,8 +21,8 @@ import { applyMatchEffects } from '../engine/form';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { pushWire } from './newsWire';
 import { aiWindowClose } from './aiClubs';
-import { cupNextDrawMessage, cupResultMessage, euroDrawMessage, euroResultMessage, euroWinnerChronicle } from './competitions';
-import { emitMatchMessage, simulateMatchday } from './seasonMatchday';
+import { cupNextDrawMessage, euroDrawMessage, euroWinnerChronicle } from './competitions';
+import { simulateMatchday } from './seasonMatchday';
 import { Game } from './state';
 import { ratingTicker, snapshotLeague } from './leagueBalance';
 import { ensureDrawn, hasScheduledDraw } from './cupDraw';
@@ -51,7 +51,6 @@ export function processDayEvents(g: Game, ui: DayUi, todaysEvents: CalendarEvent
             const playerMatch = g.fixtures.find((m) => m.matchday === md && m.involvesPlayerClub && m.status === 'scheduled' && m.date <= today);
             simulateMatchday(g, md, today);
             if (playerMatch && playerMatch.result) {
-              emitMatchMessage(g, playerMatch);
               ui.onOwnMatch(playerMatch.id); // Textmodus öffnen
               stopForAction = true;
             }
@@ -173,10 +172,9 @@ export function processDayEvents(g: Game, ui: DayUi, todaysEvents: CalendarEvent
               applyMatchEffects(away, g.players, homeWon ? 'L' : 'W');
             }
           }
-          // Eigene Begegnung: Ergebnis-Nachricht + Textmodus zum Nachverfolgen.
+          // Eigene Begegnung: Textmodus zum Nachverfolgen (keine Spielbericht-Nachricht, Wunsch Pascal 12/2026).
           const myTie = round.ties.find((t) => t.involvesPlayerClub);
           if (myTie && myTie.match) {
-            pushMessage(g.messages, cupResultMessage(cup, g.clubs, mid, myTie, ri, Math.round(prize * economyScale(yearOf(today)))));
             ui.onOwnMatch(myTie.match.id);
             stopForAction = true;
           }
@@ -242,12 +240,9 @@ export function processDayEvents(g: Game, ui: DayUi, todaysEvents: CalendarEvent
               );
             }
           }
-          // Eigene Begegnung: Ergebnis-Nachricht + Textmodus zum Nachverfolgen.
+          // Eigene Begegnung: Textmodus zum Nachverfolgen (keine Spielbericht-Nachricht).
           const myTie = round.ties.find((t) => t.involvesPlayerClub);
-          if (myTie && myTie.played) {
-            pushMessage(g.messages, euroResultMessage(comp, cup, g.clubs, g.euroClubs ?? {}, mid, myTie, ri, Math.round(prize * economyScale(yearOf(today)) * euroMoneyFactor(comp, yearOf(today)))));
-            if (myTie.match) { ui.onOwnMatch(myTie.match.id); stopForAction = true; }
-          }
+          if (myTie && myTie.played && myTie.match) { ui.onOwnMatch(myTie.match.id); stopForAction = true; }
           // Nächste Runde auslosen (bzw. Sieger küren) und Nachricht erzeugen.
           if (ri < cup.rounds.length - 1) {
             cup.currentRoundIndex = ri + 1;
