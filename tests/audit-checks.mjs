@@ -29,6 +29,35 @@ export const KINDS = {
 
 /** Läuft im Browser. `o.minFont` = kleinste erlaubte Schrift in Bildschirm-Pixeln. */
 export function pageChecks(o) {
+  /** Farbe stammt aus einem Token, das erst im Bereich des Elements gesetzt wird (dunkle Profilköpfe,
+   *  Zeitung `--print`, Taktiktafel …)? Prüft alle irgendwo deklarierten Custom Properties im Geltungsbereich von el. */
+  // innen definiert: page.evaluate überträgt nur diese Funktion
+  function scopedToken(el, c) {
+    if (!window.__auditTokNames) {
+      const names = new Set();
+      for (const sh of document.styleSheets) {
+        let rules; try { rules = sh.cssRules; } catch { continue; }
+        const walk = (list) => { for (const r of list) { if (r.style) for (const p of r.style) if (p.startsWith('--')) names.add(p); if (r.cssRules) walk(r.cssRules); } };
+        walk(rules);
+      }
+      window.__auditTokNames = [...names];
+    }
+    const probe = document.createElement('span');
+    el.appendChild(probe);
+    let hit = false;
+    const scope = getComputedStyle(el);
+    for (const n of window.__auditTokNames) {
+      // nur echte Farbwerte: ungültiges var() fiele auf die geerbte Farbe zurück und träfe immer
+      const v = scope.getPropertyValue(n).trim();
+      if (!v || !CSS.supports('color', v)) continue;
+      probe.style.color = '';
+      probe.style.color = `var(${n})`;
+      if (getComputedStyle(probe).color === c) { hit = true; break; }
+    }
+    probe.remove();
+    return hit;
+  }
+
   const out = [];
   const add = (k, d) => out.push({ k, d: String(d).replace(/\s+/g, ' ').slice(0, 160) });
   const cls = (el) => {
@@ -79,7 +108,7 @@ export function pageChecks(o) {
     if (px < o.minFont - 0.05) { nSmall++; const k = cls(el); smallBy.set(k, Math.min(smallBy.get(k) ?? 99, px)); }
     if (tokenColors.size) {
       const c = cs(el).color;
-      if (/^rgba?\(/.test(c) && !tokenColors.has(c) && !/^rgba\(\d+, \d+, \d+, 0\)$/.test(c)) colorBy.set(cls(el) + ' ' + c, (colorBy.get(cls(el) + ' ' + c) ?? 0) + 1);
+      if (/^rgba?\(/.test(c) && !tokenColors.has(c) && !/^rgba\(\d+, \d+, \d+, 0\)$/.test(c) && !scopedToken(el, c)) colorBy.set(cls(el) + ' ' + c, (colorBy.get(cls(el) + ' ' + c) ?? 0) + 1);
     }
   }
   if (nSmall && o.minFont) {

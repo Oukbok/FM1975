@@ -73,8 +73,11 @@ export const POS_NAME: Record<string, string> = {
   DM: 'Sechser', ZM: 'Mittelfeldspieler', RM: 'Mittelfeldspieler', LM: 'Mittelfeldspieler', OM: 'Spielmacher',
   RA: 'Flügelstürmer', LA: 'Flügelstürmer', HS: 'Stürmer', MS: 'Mittelstürmer',
 };
-/** Positionswort; „Sechser“ ist erst ab Mitte der 90er gebräuchlich. */
-export const posName = (p: Player, year = 2000) => (p.naturalPosition === 'DM' && year < 1995 ? 'Mittelfeldspieler' : POS_NAME[p.naturalPosition] ?? 'Spieler');
+/** Positionswort; „Sechser“ ist erst ab Mitte der 90er gebräuchlich, „Libero“ nach 2001 aus der Mode
+ *  (alte Liberos heißen dann Innenverteidiger, wie die Textprüfung verlangt). */
+export const posName = (p: Player, year = 2000) => (p.naturalPosition === 'DM' && year < 1995 ? 'Mittelfeldspieler'
+  : p.naturalPosition === 'LIB' && year > 2001 ? 'Innenverteidiger'
+  : POS_NAME[p.naturalPosition] ?? 'Spieler');
 
 /** Tage → „drei Wochen“, „zwei Monate“ … (Akkusativ; `dat` = Dativ: „mit zwölf Tagen“, „mit einem Monat“). */
 export function durationText(days: number, dat = false): string {

@@ -42,7 +42,7 @@ export const ERA_RULES: EraRule[] = [
   { re: /Kontinental-Liga/, from: 2009, skip: ['brief'], label: 'Kontinental-Liga' },
   { re: /Europa-Trophäe/, from: 2021, skip: ['brief'], label: 'Europa-Trophäe' },
   { re: /Europa-Pokal(?!-Platz)/, to: 2009, skip: ['brief'], label: 'Europa-Pokal' },
-  { re: /\bLibero/, to: 2001, skip: ['brief'], label: 'Libero' },
+  { re: /\bLibero(?! [A-ZÄÖÜ][a-zäöüß])/, to: 2001, skip: ['brief'], label: 'Libero' }, // „Libero Siviero“ = italienischer Vorname
   { re: /Manndeck/, to: 2005, skip: ['brief'], label: 'Manndeckung' },
   { re: /Viererkette/, from: 1990, skip: ['brief'], label: 'Viererkette' },
   { re: /Gegenpressing|Umschaltmoment|Umschaltspiel/, from: 2005, skip: ['brief'], label: 'Gegenpressing' },
@@ -136,7 +136,7 @@ function checkLine(ch: Checker, s: Sample, t: string): void {
   if ((m = new RegExp(`[${W}]{2}[,;][${W}]|[a-zäöüß]{3}[.!?][A-ZÄÖÜ][a-zäöü]`, 'u').exec(t))) add(ch, s, 'Leerzeichen', m[0]);
   if ((m = /(?<![\d%]) [,.!?;:](?=\s|$)/.exec(t))) add(ch, s, 'Leerzeichen', JSON.stringify(m[0]));
   if ((m = /[,;:]{2}|(?<!\.)\.\.(?!\.)|[!?]\.|(?<![A-Z][a-z]{0,3}|\d|\b(bzw|usw|ca|inkl|evtl|vgl|Mio|Tsd|Mrd|Std|Nr|Abs|Jh))\.,|,\.|\(\s*\)|\( | \)/.exec(t))) add(ch, s, 'Satzzeichen', m[0]);
-  if (s.src !== 'brief' && (m = /\b(von|für|gegen|mit|bei|nach) [.,!?:;–]/.exec(t))) add(ch, s, 'leerer Slot', m[0]);
+  if (s.src !== 'brief' && (m = /\b(von|für|gegen|mit|bei|nach) (?:[.,!?:;]|–(?! \p{Ll}| [A-ZÄÖÜ][a-zäöüß]+ ist))/u.exec(t))) add(ch, s, 'leerer Slot', m[0]);
   for (const w of t.match(new RegExp(`[${W}]+`, 'gu')) ?? []) {
     if (!/(?:^(Ae|Oe|Ue)|[bcdfghjklmnprstvwxz](ae|oe|ue))/.test(w)) continue;
     if (UMLAUT_OK.has(w.toLowerCase()) || ch.names.has(w) || /uell|^(aero|poet)|League|[^\x00-\x7FÄÖÜäöüß]/i.test(w)) continue;
@@ -148,7 +148,7 @@ function checkLine(ch: Checker, s: Sample, t: string): void {
     if (r.skip?.includes(s.src) || s.src === 'brief' || /^Saison-Briefing|^Was ist neu|^Vorschau: Das ändert sich/.test(s.text)) continue;
     if ((r.from != null && y < r.from) || (r.to != null && y > r.to)) { const mm = r.re.exec(t); if (mm) add(ch, s, 'Epoche', `${r.label}: „${mm[0]}“`); }
   }
-  if (!s.ctx.points3 && s.src !== 'brief' && (m = /\bDreier\b|mehr als drei Punkte|um drei Punkte|Drei-Punkte/.exec(t))) add(ch, s, 'Epoche', `Drei-Punkte-Regel: „${m[0]}“`);
+  if (!s.ctx.points3 && s.src !== 'brief' && (m = /\b(?:[Ee]in(?:en)?|[Dd]en|[Dd]er|[Dd]em|zum|wichtigen|vollen) Dreier\b|mehr als drei Punkte|um drei Punkte|Drei-Punkte/ /* „Dreier“ allein ist oft ein Spielername */.exec(t))) add(ch, s, 'Epoche', `Drei-Punkte-Regel: „${m[0]}“`);
   // Währung
   if (s.src !== 'brief') {
     if (s.ctx.home === 'ger') {
