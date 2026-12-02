@@ -4,6 +4,7 @@
 // idempotent. Genutzt von App.tsx (Laden) und tests/season-test.ts.
 // =============================================================================
 import { retireLibero } from './liberoEra';
+import { refreshMarketValues } from '../engine/clubEconomy';
 import { bindMarketing } from './marketingGame';
 import { applyHomeModules } from './ddrHome';
 import { bindRegistration } from './registrationGame';
@@ -108,6 +109,19 @@ import { migrateTacticInstr } from './tacticInstrMigration';
 import { setCompetitionDate } from '../data/competitions/overrides';
 
 /** Bereitet einen gerade gelesenen Spielstand zum Weiterspielen vor (verändert `g`). */
+/**
+ * Marktwerte des modernen Markts (12/2026, engine/transferMarket.ts `valueSpread`/`valueCeiling`): Stände ab 1990
+ * einmal neu bewerten, sonst zeigen volle Spieler bis zum nächsten Saisonstart die alten, gestauchten Werte.
+ * Vor 1990 rechnet die Formel unverändert, dort nur das Kennzeichen setzen. Idempotent über `g.mvSpread`.
+ */
+export function migrateMarketSpread(g: Game): void {
+  if (g.mvSpread) return;
+  const d = g.calendar.currentDate;
+  const season = Number(d.slice(0, 4)) - (Number(d.slice(5, 7)) < 7 ? 1 : 0);
+  if (season > 1990) refreshMarketValues(g.players, season);
+  g.mvSpread = 1;
+}
+
 export function prepareLoadedGame(g: Game): void {
   // Modul-Zustand des vorigen Spiels verwerfen; die Nachrüstungen/bind-Funktionen unten setzen die Werte dieses Spielstands.
   resetModuleState();
@@ -139,6 +153,7 @@ export function prepareLoadedGame(g: Game): void {
   setFormationYear(Number(g.calendar.currentDate.slice(0, 4)));
   setTransferDate(g.calendar.currentDate);
   applyLeagueBalance(g); // Talent-Salz, Jugendpotenzial, Weltklasse-Bremse des Spielstands (sonst erst im ersten processDay)
+  migrateMarketSpread(g);
   // Positionen 2.0: alte Kürzel VS/AV/FL → IV, RV/LV, RA/LA (vor allem, was Positionen bewertet).
   try { migratePositions2(g); } catch (err) { console.error('Positionen-2.0-Umrechnung fehlgeschlagen:', err); }
   // Spielerwerte 2.0: Laufwege, Ablaufen, Ballkontrolle aufgelöst (game/valueSet2Migration.ts).

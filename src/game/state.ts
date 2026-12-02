@@ -43,6 +43,8 @@ export function migrateCommerce(club: Club, isManaged: boolean): ClubCommerce {
 // direkt JSON-serialisierbar (Speichern/Laden).
 // -----------------------------------------------------------------------------
 export interface Game {
+  /** Marktwerte nach der Spreizung des modernen Markts neu bewertet (engine/transferMarket.ts `valueSpread`, 12/2026). */
+  mvSpread?: 1;
   clubs: Record<string, Club>;
   players: Record<string, Player>;
   /** Jugendspieler aller Vereine (getrennt vom Profikader gehalten). */
