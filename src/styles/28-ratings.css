@@ -170,6 +170,7 @@
 .rt-sign { font-weight: 800; text-align: center; color: var(--text-3); }
 .rt-reasons li.plus .rt-sign { color: var(--pos); }
 .rt-reasons li.minus .rt-sign { color: var(--neg); }
+.rt-reasons li.brake .rt-sign, .rt-reasons li.brake .rb2-trend { color: var(--text-3); }
 
 /* Kompakte Liste (Einstellung „Kompakte Liste“): Hauptgründe unter dem Namen */
 .rc-why { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -188,5 +189,7 @@
 .pp-rating-why li > span { display: inline-block; width: 12px; font-weight: 800; color: var(--text-3); }
 .pp-rating-why li.plus > span { color: var(--pos); }
 .pp-rating-why li.minus > span { color: var(--neg); }
+/* Bremsen (engine/ratingReasons.ts isBrake): verlangsamen nur das Wachstum – grau, kein Minus. */
+.pp-rating-why li.brake > span { color: var(--text-3); font-weight: 600; }
 .pp-rating-why li.note { color: var(--text-3); }
 .rb2-reasons .rt-sign { display: flex; justify-content: flex-end; align-items: center; }

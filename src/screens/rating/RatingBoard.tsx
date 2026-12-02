@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 import PlayerAvatar from '../../components/PlayerAvatar';
 import { scoutRange } from '../../engine/scouting';
 import type { RatingReason } from '../../engine/devLog';
+import { isBrake } from '../../engine/ratingReasons';
 import type { Club } from '../../types';
 import { reasonSteps, type ShowRow } from './ratingScript';
 import type { RatingPhase } from './useRatingPlayer';
@@ -128,7 +129,7 @@ export function StageCard({ row, club, phase, reduced, countMs }: {
         {holding && (d !== 0 || !!row.r.boost) && (
           <ul className="rt-reasons rb2-reasons">
             {row.reasons.slice(0, row.r.gains?.length ? 3 : 5).map((x, i) => (
-              <li key={x.k + i} className={x.v > 0 ? 'plus' : x.v < 0 ? 'minus' : 'note'} style={{ animationDelay: `${0.1 + i * 0.1}s` }}>
+              <li key={x.k + i} className={isBrake(x) ? 'minus brake' : x.v > 0 ? 'plus' : x.v < 0 ? 'minus' : 'note'} style={{ animationDelay: `${0.1 + i * 0.1}s` }}>
                 <span className="rt-sign"><Steps x={x} n={steps.get(x)} size={14} /></span>
                 <span>{x.text}</span>
               </li>
