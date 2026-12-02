@@ -107,8 +107,8 @@ export function PlayerSearchModal({ g, initial, onSearch, onClose }: {
               <Row label="Alter"><Pair a={<Num label="Alter min." v={c.ageMin} min={15} max={45} onChange={(v) => set('ageMin', v)} />} b={<Num label="Alter max." v={c.ageMax} min={15} max={45} onChange={(v) => set('ageMax', v)} />} /></Row>
               <Row label="Stärke"><Pair a={<Num label="Stärke min." v={c.ovMin} min={0} max={99} onChange={(v) => set('ovMin', v)} />} b={<Num label="Stärke max." v={c.ovMax} min={0} max={99} onChange={(v) => set('ovMax', v)} />} /></Row>
               <Row label="Potenzial" info="potenzial">
-                <Pair a={<Select value={c.potMin} onChange={(v) => set('potMin', Number(v))}>{STARS.map((s) => <option key={s} value={s}>{s ? `${s.toLocaleString('de-DE')} ★` : 'alle'}</option>)}</Select>}
-                  b={<Select value={c.potMax} onChange={(v) => set('potMax', Number(v))}>{STARS.filter((s) => s > 0).map((s) => <option key={s} value={s}>{s.toLocaleString('de-DE')} ★</option>)}</Select>} />
+                <Pair a={<Select value={c.potMin} onChange={(v) => set('potMin', Number(v))}>{STARS.map((s) => <option key={s} value={s}>{s ? `${s.toLocaleString('de-DE')} ${s === 1 ? 'Stern' : 'Sterne'}` : 'alle'}</option>)}</Select>}
+                  b={<Select value={c.potMax} onChange={(v) => set('potMax', Number(v))}>{STARS.filter((s) => s > 0).map((s) => <option key={s} value={s}>{s.toLocaleString('de-DE')} {s === 1 ? 'Stern' : 'Sterne'}</option>)}</Select>} />
               </Row>
               <Row label="Form ab"><Num label="Form min." v={c.formMin} min={0} max={100} onChange={(v) => set('formMin', v)} /></Row>
               <Row label="Erfahrung ab"><Num label="Erfahrung min." v={c.expMin} min={0} max={99} onChange={(v) => set('expMin', v)} /></Row>

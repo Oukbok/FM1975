@@ -10,6 +10,7 @@ import type { Game } from '../../../game/state';
 import type { TLRow } from '../../../game/transferLogView';
 import type { Player } from '../../../types';
 import { fmtPrice } from '../../../ui/format';
+import { StarRating } from '../../../components/StarRating';
 
 /** Wappen eines beliebigen Vereins (Liga, Unterklasse, Ausland); unbekannt = neutraler Punkt. */
 export function AnyCrest({ g, id, size }: { g: Game; id?: string; size: number }) {
@@ -45,12 +46,12 @@ export function feeText(r: TLRow): string {
 
 export const fmtDate = (iso?: string) => (iso ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}` : '–');
 
-/** Potenzial-Spanne der Scouts als „3–4 ★“. */
-export function potText(r: TLRow): string {
-  if (!r.pot) return '–';
-  const f = (x: number) => x.toLocaleString('de-DE', { maximumFractionDigits: 2 });
-  return r.pot[0] === r.pot[1] ? `${f(r.pot[0])} ★` : `${f(r.pot[0])}–${f(r.pot[1])} ★`;
+/** Potenzial-Spanne der Scouts als Sterne (Vorgabe StarRating statt Textsternen). */
+export function PotStars({ r, size = 15 }: { r: TLRow; size?: number }) {
+  if (!r.pot) return <>–</>;
+  return <StarRating lo={r.pot[0]} hi={r.pot[1]} size={size} label="Potenzial" note="Einschätzung deiner Scouts." />;
 }
+
 
 /** Spielername, klickbar, wenn er noch im Spiel ist. */
 export function PlayerName({ row, onOpen, cls = '' }: { row: TLRow; onOpen: (id: string) => void; cls?: string }) {

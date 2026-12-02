@@ -11,7 +11,7 @@ import type { Position } from '../../../types';
 import { vColor } from '../../../ui/format';
 import { InfoTip } from '../../../ui/InfoTip';
 import type { InfoKey } from '../../../data/infoTexts';
-import { AnyCrest, Face, feeText, fmtDate, potText } from './parts';
+import { AnyCrest, Face, feeText, fmtDate, PotStars } from './parts';
 import PosBadge from '../../../components/PosBadge';
 import { NatFlag } from '../../../components/competition/CountryFlag';
 
@@ -41,7 +41,7 @@ export function WindowSide({ g, league, label, top, onOpen }: { g: Game; league:
           </div>
           <div className={`tw-totw-name ${top.player ? 'clickable' : ''}`} onClick={() => top.player && onOpen(top.e.p)}>{top.e.n}</div>
           <div className="tw-kv"><span>Nationalität</span><b><NatFlag nat={top.e.nat} height={16} /></b></div>
-          <div className="tw-kv"><span>Potenzial</span><b>{potText(top)}</b></div>
+          <div className="tw-kv"><span>Potenzial</span><b><PotStars r={top} /></b></div>
           <div className="tw-kv"><span>Position</span><b className="tw-posrow">{positionsOf(top, g).map((x) => <PosBadge key={x.pos} pos={x.pos} />)}</b></div>
           <div className="tw-kv"><span>Stärke</span><b className="tw-posrow">{positionsOf(top, g).map((x) => <span key={x.pos} className="tw-posv" style={{ color: vColor(x.v) }}>{x.t}</span>)}</b></div>
           <div className="tw-kv"><span>Alter</span><b>{top.e.age}</b></div>

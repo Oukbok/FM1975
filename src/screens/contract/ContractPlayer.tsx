@@ -6,8 +6,8 @@ import ClubCrest from '../../components/ClubCrest';
 import PlayerAvatar from '../../components/PlayerAvatar';
 import PosBadge from '../../components/PosBadge';
 import { careerPhase, PHASE_LABEL, personaOf, personaTitle, TRAIT_LABEL, TRAITS, traitBand } from '../../engine/persona';
-import { scoutRangeText } from '../../engine/scouting';
-import { KNOW, knowledgeView, potentialText } from '../../game/knowledge';
+import { scoutRange } from '../../engine/scouting';
+import { KNOW, knowledgeView, starSpan } from '../../game/knowledge';
 import type { Game } from '../../game/state';
 import type { Player } from '../../types';
 import { fmtPrice, fmtWage } from '../../ui/format';
@@ -20,6 +20,7 @@ import { Balance, type LeverItem, Row } from '../negotiation/NegParts';
 import { valueSpan, wageSpan } from '../../game/knownMoney';
 import { priceSpanText, wageSpanText } from '../../components/EstMoney';
 import { LevelBoxes } from '../../ui/StepBoxes';
+import { StarRating } from '../../components/StarRating';
 
 /** Fünf Stufen der Charakterzüge (engine/persona traitBand) als Kästchen. */
 const TRAIT_LEVEL: Record<string, number> = { 'sehr niedrig': 1, niedrig: 2, mittel: 3, hoch: 4, 'sehr hoch': 5 };
@@ -49,7 +50,7 @@ export function ContractPlayer({ g, p, knowledge, levers, compact }: { g: Game; 
         </div>
         <div className="vt-kpis">
           <div><b>{est && !est.exact ? `${est.ovLo}–${est.ovHi}` : p.overall}</b><span>Stärke</span></div>
-          <div><b>{est ? potentialText(est) : scoutRangeText(p)}</b><span>Potenzial</span></div>
+          <div><b>{(() => { const [lo, hi] = est ? starSpan(est) : scoutRange(p); return <StarRating lo={lo} hi={hi} size={22} label="Potenzial" note="Einschätzung deiner Scouts." />; })()}</b><span>Potenzial</span></div>
           <div><b>{priceSpanText(valueSpan(g, p))}</b><span>Marktwert</span></div>
         </div>
         <h4 className="vt-h">Kräfteverhältnis</h4>

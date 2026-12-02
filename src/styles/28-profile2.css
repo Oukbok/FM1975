@@ -209,7 +209,7 @@
 .pp2-sgt {
   display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
   font-family: var(--font-display); font-size: var(--fs-m); font-weight: 500; color: var(--navy-ink); text-transform: uppercase; letter-spacing: 1px;
-  background: var(--navy); border-radius: 3px; padding: 3px 8px; margin: 6px 0 2px;
+  background: var(--navy); border-radius: var(--r-s); padding: 3px 8px; margin: 6px 0 2px;
 }
 .pp2-sgroup:first-child .pp2-sgt { margin-top: 0; }
 .pp2-sgt-avg { font-family: var(--font-ui); font-size: var(--fs-s); font-weight: 700; letter-spacing: 0; color: var(--navy-ink-2); text-transform: none; font-variant-numeric: tabular-nums; white-space: nowrap; }

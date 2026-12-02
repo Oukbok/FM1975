@@ -9,12 +9,13 @@ import { gainGroups } from '../../components/player/gainText';
 import { BOOST_DE } from '../../engine/teamBoost';
 import { useEffect, useRef, useState } from 'react';
 import PlayerAvatar from '../../components/PlayerAvatar';
-import { scoutRangeText } from '../../engine/scouting';
+import { scoutRange } from '../../engine/scouting';
 import type { RatingReason } from '../../engine/devLog';
 import type { Club } from '../../types';
 import { reasonSteps, type ShowRow } from './ratingScript';
 import type { RatingPhase } from './useRatingPlayer';
 import PosBadge from '../../components/PosBadge';
+import { StarRating } from '../../components/StarRating';
 
 export const sgn = (d: number) => (d > 0 ? `+${d}` : d < 0 ? `−${-d}` : '±0');
 export const cls = (d: number) => (d > 0 ? 'up' : d < 0 ? 'down' : 'flat');
@@ -237,7 +238,7 @@ export function Overview({ rows, shown, current, picked, onPick }: {
                   <td><PosBadge pos={row.r.position} /></td>
                   <td className="rb2-c-name"><b>{row.last}</b>, {row.first}</td>
                   <td className="num">{row.r.age}</td>
-                  <td className="rl-dim">{row.p ? scoutRangeText(row.p) : '–'}</td>
+                  <td className="rl-dim">{row.p ? <StarRating lo={scoutRange(row.p)[0]} hi={scoutRange(row.p)[1]} size={15} label="Potenzial" note="Einschätzung deiner Scouts." /> : '–'}</td>
                   <td className="num">{row.r.oldOverall}</td>
                   <td className={`num rl-main rb2-c-new ${done ? cls(row.delta) : ''}`}>{done ? row.r.newOverall : '·'}</td>
                   {/* Gründe nur bei veränderter Stärke (Wunsch Pascal) */}

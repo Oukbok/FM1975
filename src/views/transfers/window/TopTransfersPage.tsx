@@ -11,7 +11,7 @@ import { mastheadFor } from '../../../game/press/calendar';
 import type { Game } from '../../../game/state';
 import type { TLRow, TTFacts, TTSection } from '../../../game/transferLogView';
 import { fmtPrice, vColor } from '../../../ui/format';
-import { AnyCrest, ClubCell, Face, feeText, fmtDate, PlayerName, potText } from './parts';
+import { AnyCrest, ClubCell, Face, feeText, fmtDate, PlayerName, PotStars } from './parts';
 import PosBadge from '../../../components/PosBadge';
 
 const eraClass = (year: number) => (year < 1986 ? 'np-e1' : year < 1998 ? 'np-e2' : year < 2012 ? 'np-e3' : 'np-e4');
@@ -30,7 +30,7 @@ function Podium({ g, r, n, onOpen }: { g: Game; r: TLRow; n: number; onOpen: (id
       <div className="tt-pod-kv"><span>Position</span><b><PosBadge pos={r.e.pos} /></b></div>
       <div className="tt-pod-kv"><span>Alter</span><b>{r.e.age}</b></div>
       <div className="tt-pod-kv"><span>Stärke</span><b style={{ color: vColor(r.e.ov) }}>{r.e.ov}</b></div>
-      <div className="tt-pod-kv"><span>Potenzial</span><b>{potText(r)}</b></div>
+      <div className="tt-pod-kv"><span>Potenzial</span><b><PotStars r={r} /></b></div>
       <div className="tt-pod-kv"><span>Ablöse</span><b>{feeText(r)}</b></div>
     </div>
   );
