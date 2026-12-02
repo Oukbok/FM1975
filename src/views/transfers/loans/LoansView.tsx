@@ -4,7 +4,7 @@
 // Drei Reiter:
 //   • Ausgeliehen – deine Leihspieler (Einsätze, Minuten, Tore, Stärke seit Beginn,
 //     Bedingungen), laufende Leihgespräche, Leihkandidaten anderer Vereine mit
-//     „Leihe anfragen“, Regeln der Saison.
+//     „Leihe anfragen“ (Knopf in der Kopfzeile für den gewählten Spieler), Regeln der Saison.
 //   • Verliehen – deine verliehenen Spieler mit Entwicklung beim Leihverein,
 //     Einsatzgarantie, Kaufoption/Kaufpflicht und Rückruf; die Leihliste und
 //     Vorschläge aus deinem Kader („Zur Leihe anbieten“).
@@ -28,20 +28,32 @@ import type { Game } from '../../../game/state';
 import { openContractScreen } from '../../../screens/contract/contractOpen';
 import type { Player } from '../../../types';
 import { DashBox, DashPage, Empty } from '../../../ui/DashPage';
-import { fmtPrice, fmtWage } from '../../../ui/format';
+import { fmtPrice, fmtWage, wageHead } from '../../../ui/format';
 import { InfoTip } from '../../../ui/InfoTip';
 import { SubTabsPage, useSubTab } from '../../../ui/SubTabs';
 import { IncomingOffersList, useOfferAnswers } from '../IncomingOffers';
 import { ClubName, windowInfo } from '../NegotiationsOverview';
-import FaceThumb from '../../../components/FaceThumb';
-import { PlayerInfoButton } from '../../../components/playerCard/PlayerCardFloat';
-import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
+import { PlayerLink, usePlayerProfile } from '../../../components/playerMenu/PlayerLink';
+import { PlayerTable, type PlCol } from '../../../components/playerList/PlayerTable';
+import { ClubCell, PlayerCell } from '../../../components/playerList/PlayerListCells';
+import { NatFlagTip } from '../../../components/competition/CountryFlag';
 import { wageSpan } from '../../../game/knownMoney';
 import { EstMoney } from '../../../components/EstMoney';
 
-/** Gesicht + Name (Klick öffnet das Profil). */
-function PlayerCell({ g, p }: { g: Game; p: Player }) {
-  return <span className="tm-name"><FaceThumb p={p} club={g.clubs[p.clubId]} size={26} /><PlayerInfoButton p={p} /><PlayerLink id={p.id}>{p.fullName}</PlayerLink></span>;
+/** Verein in der Tabelle: Wappen + Name (auch Auslandsvereine). */
+function LoanClub({ g, id }: { g: Game; id?: string }) {
+  const c = id ? g.clubs[id] : undefined;
+  return c ? <ClubCell id={c.id} club={c} /> : <ClubName g={g} id={id} />;
+}
+const who = (p: Player) => ({ id: p.id, name: p.fullName, pos: p.naturalPosition, age: p.age, player: p });
+/** Gemeinsame Spalten (Paket 5, Vorbild Transfermarkt): Spieler · Alter · Nat. · Pos. */
+function baseCols(g: Game): PlCol<Player>[] {
+  return [
+    { k: 'name', head: 'Spieler', w: 'pl-w-player', sort: (p) => p.lastName, cell: (p) => <PlayerCell r={who(p)} club={g.clubs[p.clubId]} /> },
+    { k: 'age', head: 'Alter', w: 'pl-w-age', cls: 'ctr mk-num', sort: (p) => p.age, cell: (p) => p.age },
+    { k: 'nat', head: 'Nat.', w: 'pl-w-nat', cls: 'ctr', cell: (p) => <span className="mk-nat"><NatFlagTip nat={p.nationality} height={64 / 3} /></span> },
+    { k: 'pos', head: 'Pos.', w: 'pl-w-pos', cls: 'nowrap pl-c-pos', cell: (p) => <PosBadge p={p} count /> },
+  ];
 }
 
 type Tab = 'aus' | 'ver' | 'angebote';
@@ -73,42 +85,31 @@ function Guarantee({ p }: { p: Player }) {
   return <span className={st.apps >= d.minApps ? 'pos' : ''}>{st.apps}/{d.minApps}</span>;
 }
 
-function LoanTable({ g, list, out, onChange }: { g: Game; list: Player[]; out: boolean; onChange: () => void }) {
-  const [msg, setMsg] = useState<string | null>(null);
-  return (
-    <>
-      <table className="dtable rl-players">
-        <thead><tr>
-          <th>Spieler</th><th className="ctr">Pos</th><th className="num">Alter</th><th>{out ? 'Leihverein' : 'Stammverein'}</th><th className="num">Bis</th>
-          <th className="num">Spiele</th><th className="num">Min.</th><th className="num">Tore</th><th className="num">Stärke</th><th className="num">Garantie</th><th>Bedingungen</th>{out && <th />}
-        </tr></thead>
-        <tbody>
-          {list.map((p) => {
-            const st = loanStats(p);
-            return (
-              <tr key={p.id} data-pid={p.id}>
-                <td className="nowrap rl-name"><PlayerCell g={g} p={p} /></td>
-                <td className="ctr"><PosBadge p={p} compact /></td>
-                <td className="num">{p.age}</td>
-                <td className="nowrap"><ClubName g={g} id={out ? p.clubId : p.loan!.fromClubId} /></td>
-                <td className="num muted nowrap">{date(p.loan!.until)}</td>
-                <td className="num">{st.apps}{st.starts ? <span className="muted"> ({st.starts})</span> : null}</td>
-                <td className="num">{st.minutes.toLocaleString('de-DE')}</td>
-                <td className="num">{st.goals}</td>
-                <td className="num nowrap"><Delta p={p} /></td>
-                <td className="num"><Guarantee p={p} /></td>
-                <td className="muted ln-cond">{condText(p)}</td>
-                {out && <td className="nowrap">{p.loan?.deal?.recall
-                  ? <button type="button" className="b3 b3-s" disabled={!canRecall(g, p)} title={canRecall(g, p) ? 'Rückrufklausel ziehen' : 'Zurückholen geht nur im Januar'}
-                    onClick={() => { setMsg(recallLoan(g, p.id)); onChange(); }}>Zurückholen</button> : null}</td>}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      {msg && <div className="dnote ln-msg">{msg}</div>}
-    </>
-  );
+/** Leihspieler (ausgeliehen) bzw. verliehene Spieler. Zurückholen steht in der Kopfzeile der Box
+ *  für den gewählten Spieler (Paket 5: keine Knöpfe in Tabellenzeilen). */
+function LoanTable({ g, list, out, sel, onSelect }: { g: Game; list: Player[]; out: boolean; sel: string | null; onSelect: (id: string) => void }) {
+  const open = usePlayerProfile();
+  const cols: PlCol<Player>[] = [
+    ...baseCols(g),
+    { k: 'club', head: out ? 'Leihverein' : 'Stammverein', w: 'pl-w-club', cls: 'pl-c-club', cell: (p) => <LoanClub g={g} id={out ? p.clubId : p.loan!.fromClubId} /> },
+    { k: 'until', head: 'Bis', w: 'pl-w-date', cls: 'ctr mk-num', sort: (p) => p.loan!.until, cell: (p) => <span className="muted">{date(p.loan!.until)}</span> },
+    { k: 'apps', head: 'Spiele', w: 'pl-w-int', cls: 'ctr mk-num', sort: (p) => loanStats(p).apps, desc: true, help: 'Einsätze (in Klammern: von Beginn an)',
+      cell: (p) => { const st = loanStats(p); return <>{st.apps}{st.starts ? <span className="muted"> ({st.starts})</span> : null}</>; } },
+    { k: 'min', head: 'Min.', w: 'pl-w-int', cls: 'ctr mk-num', sort: (p) => loanStats(p).minutes, desc: true, cell: (p) => loanStats(p).minutes.toLocaleString('de-DE') },
+    { k: 'goals', head: 'Tore', w: 'pl-w-int', cls: 'ctr mk-num', sort: (p) => loanStats(p).goals, desc: true, cell: (p) => loanStats(p).goals },
+    { k: 'ov', head: 'Stärke', w: 'pl-w-ovd', cls: 'ctr mk-num nowrap', sort: (p) => p.overall, desc: true, help: 'Stärke heute (in Klammern: seit Beginn der Leihe)', cell: (p) => <Delta p={p} /> },
+    { k: 'gar', head: 'Garantie', w: 'pl-w-int', cls: 'ctr mk-num', help: 'Einsatzgarantie: Spiele bisher / zugesagt', cell: (p) => <Guarantee p={p} /> },
+    { k: 'cond', head: 'Bedingungen', w: 'pl-w-player', cls: 'ln-cond', cell: (p) => <span className="muted">{condText(p)}</span> },
+  ];
+  return <PlayerTable rows={list} rowId={(p) => p.id} cols={cols} selectedId={sel} onSelect={onSelect} onOpen={(id) => open?.open(id)} />;
+}
+
+/** Knopf „Zurückholen“ für den gewählten verliehenen Spieler (Kopfzeile der Box). */
+function RecallButton({ g, p, onDone }: { g: Game; p?: Player; onDone: (msg: string) => void }) {
+  if (!p?.loan?.deal?.recall) return null;
+  const ok = canRecall(g, p);
+  return <button type="button" className="b3 b3-s" disabled={!ok} title={ok ? 'Rückrufklausel ziehen' : 'Zurückholen geht nur im Januar'}
+    onClick={() => onDone(recallLoan(g, p.id))}>{p.lastName} zurückholen</button>;
 }
 
 function RulesBox({ g }: { g: Game }) {
@@ -147,6 +148,18 @@ function AusgeliehenTab({ g, onChange }: { g: Game; onChange: () => void }) {
   const [note, setNote] = useState<string | null>(null);
   const mine = own.playerIds.map((id) => g.players[id]).filter(Boolean);
   const cands = candidatesFor(g);
+  const [selIn, setSelIn] = useState<string | null>(null);
+  const [selC, setSelC] = useState<string | null>(null);
+  const open = usePlayerProfile();
+  const candCols: PlCol<Player>[] = [
+    ...baseCols(g),
+    { k: 'club', head: 'Verein', w: 'pl-w-club', cls: 'pl-c-club', cell: (p) => <LoanClub g={g} id={p.clubId} /> },
+    { k: 'ov', head: 'Stärke', w: 'pl-w-ov', cls: 'ctr mk-num nowrap', sort: (p) => ovSpan(p, g).mid, desc: true, cell: (p) => <b className="mk-ov"><EstValue s={ovSpan(p, g)} /></b> },
+    { k: 'role', head: 'Bei dir', w: 'pl-w-text', help: 'Erwartete Rolle in deinem Kader', cell: (p) => ROLE_DE[expectedRole(shownPlayer(g, p), mine)] },
+    { k: 'wage', head: wageHead(), w: 'pl-w-money', cls: 'nowrap', cell: (p) => <EstMoney s={wageSpan(g, p)} kind="wage" /> },
+  ];
+  const selCand = cands.find((p) => p.id === selC);
+  const selBlock = selCand ? loanTalkBlocker(g, selCand) : null;
   const ask = (p: Player) => {
     const r = startLoanTalk(g, p.id);
     if (typeof r === 'string') { setNote(r); return; }
@@ -155,33 +168,17 @@ function AusgeliehenTab({ g, onChange }: { g: Game; onChange: () => void }) {
   return (
     <DashPage>
       <DashBox title="Deine Leihspieler" info="leihspieler" span={2} flush right={`${inn.length} ausgeliehen`}>
-        {inn.length ? <LoanTable g={g} list={inn} out={false} onChange={onChange} />
+        {inn.length ? <LoanTable g={g} list={inn} out={false} sel={selIn} onSelect={setSelIn} />
           : <Empty icon="swap">Du hast keinen Spieler ausgeliehen. Unten findest du Kandidaten; jeden anderen Spieler fragst du über Spielerprofil oder Rechtsklick an („Leihe anfragen“).</Empty>}
       </DashBox>
       <RulesBox g={g} />
-      <DashBox title="Leihkandidaten" info="leihen" span={2} flush right={`${cands.length} Spieler`}>
+      <DashBox title="Leihkandidaten" info="leihen" span={2} flush right={<span className="dbtnrow">
+        <span>{cands.length} Spieler</span>
+        {selCand && <button type="button" className="b3 b3-s b3-primary" disabled={!!selBlock} title={selBlock ?? 'Verhandlungstisch öffnen'} onClick={() => ask(selCand)}>Leihe für {selCand.lastName} anfragen</button>}
+      </span>}>
         {note && <div className="dnote ln-msg bad">{note}</div>}
         {cands.length ? (
-          <table className="dtable rl-players">
-            <thead><tr><th>Spieler</th><th className="ctr">Pos</th><th className="num">Alter</th><th>Verein</th><th className="num">Stärke</th><th>Bei dir</th><th className="num">Gehalt</th><th /></tr></thead>
-            <tbody>
-              {cands.map((p) => {
-                const block = loanTalkBlocker(g, p);
-                return (
-                  <tr key={p.id} data-pid={p.id}>
-                    <td className="nowrap rl-name"><PlayerCell g={g} p={p} /></td>
-                    <td className="ctr"><PosBadge p={p} compact /></td>
-                    <td className="num">{p.age}</td>
-                    <td className="nowrap"><ClubName g={g} id={p.clubId} /></td>
-                    <td className="num"><b><EstValue s={ovSpan(p, g)} color={false} /></b></td>
-                    <td className="nowrap">{ROLE_DE[expectedRole(shownPlayer(g, p), mine)]}</td>
-                    <td className="num nowrap muted"><EstMoney s={wageSpan(g, p)} kind="wage" /></td>
-                    <td className="nowrap"><button type="button" className="b3 b3-s" disabled={!!block} title={block ?? 'Verhandlungstisch öffnen'} onClick={() => ask(p)}>Leihe anfragen</button></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <PlayerTable rows={cands} rowId={(p) => p.id} cols={candCols} selectedId={selC} onSelect={setSelC} onOpen={(id) => open?.open(id)} />
         ) : <Empty icon="watchlist">Gerade bietet sich kein junger Spieler an, der bei dir spielen würde.</Empty>}
       </DashBox>
       <DashBox title="Leihgespräche" right={`${talks.length} laufend`}>
@@ -205,10 +202,16 @@ function VerliehenTab({ g, onChange }: { g: Game; onChange: () => void }) {
   const listed = squad.filter((p) => p.loanListed);
   const sugg = loanCandidates(g, own, g.calendar.currentDate).filter((p) => !p.loanListed);
   const toggle = (p: Player) => { toggleLoanListed(g, p.id); onChange(); };
+  const [selOut, setSelOut] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
   return (
     <DashPage>
-      <DashBox title="Verliehene Spieler" info="leihspieler" span={3} flush right={`${out.length} verliehen`}>
-        {out.length ? <LoanTable g={g} list={out} out onChange={onChange} />
+      <DashBox title="Verliehene Spieler" info="leihspieler" span={3} flush right={<span className="dbtnrow">
+        <span>{out.length} verliehen</span>
+        <RecallButton g={g} p={out.find((p) => p.id === selOut)} onDone={(m) => { setMsg(m); onChange(); }} />
+      </span>}>
+        {msg && <div className="dnote ln-msg">{msg}</div>}
+        {out.length ? <LoanTable g={g} list={out} out sel={selOut} onSelect={setSelOut} />
           : <Empty icon="swap">Kein Spieler ist verliehen. Setze junge Ergänzungsspieler auf die Leihliste – im Transferfenster melden sich Vereine, bei denen sie spielen würden.</Empty>}
       </DashBox>
       <DashBox title="Zur Leihe angeboten" info="leihangebote" span={2} right={`${listed.length} Spieler`}>
