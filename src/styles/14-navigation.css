@@ -134,13 +134,6 @@
 .tn-sub[data-fit="tight"] .ah-name { margin-right: 12px; letter-spacing: 0.6px; }
 .tn-sub[data-fit="tight"] .tn-hist { margin-right: 10px; }
 
-@media (max-width: 720px) {
-  .top-nav { top: 0; }
-  .tn-main-item { padding: 8px 12px; font-size: 11px; letter-spacing: 0.4px; }
-  .tn-main-item .tn-label { display: none; }
-  .tn-main-item.active .tn-label { display: inline; }
-  .tn-ico { width: 22px; height: 22px; }
-}
 
 /* Zurück/Vorwärts ganz links im Bereichskopf (shell/AreaHead.tsx): zwei gleich große Symbolknöpfe */
 .tn-hist { display: inline-flex; gap: 6px; flex: 0 0 auto; margin-right: 20px; }

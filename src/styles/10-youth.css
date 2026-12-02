@@ -63,9 +63,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px 18px;
 }
-@media (max-width: 640px) {
-  .youth-attr-grid { grid-template-columns: 1fr; }
-}
 .youth-attr-row {
   display: flex;
   align-items: center;

@@ -359,11 +359,6 @@ body { background: var(--paper-page); }
   --today-bg: #ffffff; --today-text: #10141a;
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.45); --shadow-lg: 0 18px 55px rgba(0, 0, 0, 0.6);
 }
-@media (max-width: 1500px) {
-  .dz-news > .inbox-filter { padding: 0 10px; gap: 6px; }
-  .dz-news > .inbox-filter .seg3 > * { padding: 0 5px; }
-  .dz-news > .inbox-filter .inbox-cat { width: 96px; flex-basis: 96px; }
-}
 
 /* ---- Presse: Zeitung auf dem Doppelseiten-Bild ------------------------------- */
 .np-box { background: var(--panel); }

@@ -96,6 +96,3 @@
 /* --- Utility --- */
 .mb12 { margin-bottom: 12px; }
 
-@media (max-width: 760px) {
-  .form-grid { grid-template-columns: 1fr; }
-}

@@ -144,10 +144,3 @@
 .pm-empty { text-align: center; padding: 40px 20px; color: var(--text-2); }
 .pm-empty .game-icon { color: var(--text-3); }
 
-/* Schmale Ansicht: Spalten stapeln */
-@media (max-width: 860px) {
-  .pm-cols { grid-template-columns: 1fr; }
-  .pm-skill-list { grid-template-columns: 1fr 1fr; }
-  .pm-head-postable { min-width: 100%; }
-}
-

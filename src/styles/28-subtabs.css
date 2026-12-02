@@ -41,9 +41,6 @@
   column-gap: 2.632%;
 }
 
-@media (max-width: 1500px) {
-  .sub3-tabs .tab { padding: 0 16px; font-size: 14px; letter-spacing: 1px; }
-}
 
 /* Wettbewerbsseite unter einer Leiste (Jugend › Jugendwettbewerbe): gleiche
    Aufteilung wie .dpage.cmp-page (46/23,5/23,5), aber in fr – bündig mit der Leiste. */
