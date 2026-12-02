@@ -121,7 +121,7 @@ await page.locator('.cmx-tabs .tab').nth(1).click();
   if (nums.some((t) => !/^[1-9][0-9]?$/.test(t.trim())) || new Set(nums).size !== nums.length) errors.push(`Gegner: Rückennummern fehlen/doppelt (${nums.join(',')})`);
   else console.log(`Gegner / Kader: ${nums.length} Rückennummern eindeutig (${nums.join(' ')})`);
 }
-await page.locator('.cmx-modal .dtable tbody tr').first().click();
+await page.locator('.cmx-modal .dtable tbody tr').first().dblclick();
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${outDir}/${prefix}_gegner_5_Spielerprofil.png` });
 await page.locator('.pp2-club .club-link').click();
