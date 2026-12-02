@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
-import { pickOption } from './select3.mjs';
+import { pickOption, optionsOf } from './select3.mjs';
 
 const outDir = process.argv[2] || 'test-output/editor';
 await mkdir(outDir, { recursive: true });
@@ -94,7 +94,7 @@ const lall = await page.locator('.ed-table tbody tr').count();
 if (lall < 600) fail(`Legenden: nur ${lall} Einträge nach „Alle zeigen“`);
 await page.locator('.ed-table thead th', { hasText: 'Sterne' }).click();
 await page.waitForTimeout(200);
-const firstStar = await page.locator('.ed-table tbody tr').first().locator('td').nth(5).locator('select').inputValue();
+const firstStar = await page.locator('.ed-table tbody tr').first().locator('td').nth(5).locator('.sel3').getAttribute('data-value');
 if (firstStar !== '2.5' && firstStar !== '1' && firstStar !== '1.5' && firstStar !== '2') fail(`Legenden: Sortierung nach Sternen beginnt mit ${firstStar}`);
 await page.locator('.ed-table thead th', { hasText: 'Sterne' }).click();
 await page.locator('.ed-table thead th', { hasText: 'Sterne' }).click();
@@ -171,39 +171,39 @@ const nPer = await page.locator('.ed-comp-seg').count();
 if (nPer < 6) fail(`Wettbewerbe: nur ${nPer} Standard-Perioden für den Landesmeister-Wettbewerb`);
 await page.screenshot({ path: `${outDir}/competitions.png` });
 // Periode 1975–1990 (Pokal der Landesmeister, K.-o.) über die Auswahl wählen.
-const opt = await page.locator('.ed-comp-pick option').evaluateAll((els) => els.findIndex((o) => o.textContent.startsWith('1975/76')));
+const opt = (await optionsOf(page, page.locator('.ed-comp-pick'))).findIndex((o) => o.label.startsWith('1975/76'));
 if (opt < 0) fail('Wettbewerbe: keine Periode ab 1975/76');
-await page.locator('.ed-comp-pick').selectOption({ index: Math.max(0, opt) });
+await pickOption(page, page.locator('.ed-comp-pick'), { index: Math.max(0, opt) });
 await page.locator('.ed-comp-form [data-field="name"]').fill('Meistercup');
 await page.locator('.ed-comp-form [data-field="name"]').press('Enter');
 await page.waitForTimeout(150);
-await page.locator('[data-part="trophy"] select').selectOption('welt');
+await pickOption(page, page.locator('[data-part="trophy"] .sel3').first(), 'welt');
 await page.click('[data-act="slots-edit"]');
 await page.locator('.ed-comp-slots tbody tr').first().locator('input').nth(1).fill('2');
 await page.locator('.ed-comp-slots tbody tr').first().locator('input').nth(1).press('Tab');
-await page.locator('.ed-comp-stages tr[data-stage="hf"] select').selectOption('1');
+await pickOption(page, page.locator('.ed-comp-stages tr[data-stage="hf"] .sel3'), '1');
 await page.waitForTimeout(150);
 await page.screenshot({ path: `${outDir}/competitions-edited.png` });
 // Teilen ab 1985, dann den Beginn der zweiten Hälfte auf 1986 verschieben.
 await page.locator('.ed-comp-acts label:has-text("teilen ab") input').fill('1985');
 await page.click('[data-act="split-period"]');
 await page.waitForTimeout(150);
-let lab = await page.locator('.ed-comp-pick').evaluate((s) => s.options[s.selectedIndex].textContent);
+let lab = (await page.locator('.ed-comp-pick .sel3-val').textContent()) ?? '';
 if (!lab.startsWith('1985/86')) fail(`Wettbewerbe: nach dem Teilen gewählt ${lab}`);
 await page.locator('.ed-comp-acts label:has-text("von") input').fill('1986');
 await page.locator('.ed-comp-acts label:has-text("von") input').press('Enter');
 await page.waitForTimeout(150);
-lab = await page.locator('.ed-comp-pick').evaluate((s) => s.options[s.selectedIndex].textContent);
+lab = (await page.locator('.ed-comp-pick .sel3-val').textContent()) ?? '';
 if (!lab.startsWith('1986/87') || !lab.includes('Meistercup')) fail(`Wettbewerbe: Grenze nicht verschoben (${lab})`);
 await page.screenshot({ path: `${outDir}/competitions-split.png` });
 // Gipfelpokal England: Modus Hin/Rück; Landespokal: Wiederholungen aus.
 await page.locator('.ed-comp-list input').fill('Gipfelpokal');
 await page.locator('.ed-comp-item:has-text("England")').click();
-await page.locator('.ed-comp-pick').selectOption({ index: await page.locator('.ed-comp-pick option').evaluateAll((els) => Math.max(0, els.findIndex((o) => o.textContent.startsWith('1975/76')))) });
-await page.locator('[data-part="super"] .ed-field:has-text("Modus") select').selectOption('legs2');
+await pickOption(page, page.locator('.ed-comp-pick'), { index: Math.max(0, (await optionsOf(page, page.locator('.ed-comp-pick'))).findIndex((o) => o.label.startsWith('1975/76'))) });
+await pickOption(page, page.locator('[data-part="super"] .ed-field:has-text("Modus") .sel3'), 'legs2');
 await page.locator('.ed-comp-list input').fill('');
 await page.locator('.ed-comp-item[data-rowid="cup"]').click();
-await page.locator('[data-part="cup"] .ed-field:has-text("in den Runden") select').selectOption('n');
+await pickOption(page, page.locator('[data-part="cup"] .ed-field:has-text("in den Runden") .sel3'), 'n');
 await page.screenshot({ path: `${outDir}/competitions-cup.png` });
 // Eigenes Trophäenbild (Landespokal)
 {

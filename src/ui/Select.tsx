@@ -104,6 +104,8 @@ export default function Select({
   align?: 'left' | 'right';
   'aria-label'?: string;
   'data-role'?: string;
+  /** Kennung für Oberflächentests (Editor: data-act). */
+  'data-act'?: string;
   id?: string;
 }) {
   const opts = useMemo(() => options ?? optionsFromChildren(children), [options, children]);
@@ -255,6 +257,7 @@ export default function Select({
         title={title}
         data-value={cur ? String(cur.value) : ''}
         data-role={rest['data-role']}
+        data-act={rest['data-act']}
         aria-label={rest['aria-label']}
         aria-haspopup="listbox"
         aria-expanded={open}

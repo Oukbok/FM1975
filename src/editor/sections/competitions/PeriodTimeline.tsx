@@ -7,6 +7,7 @@ import { useState } from 'react';
 import type { CompPeriod } from '../../../data/competitions/overrides';
 import { COMP_FIRST, OPEN_END } from '../../../data/competitions/registry';
 import { hasValues, periodLabel, seasonLabel } from './model';
+import Select from '../../../ui/Select';
 
 const VIEW_END = 2035;
 
@@ -51,9 +52,9 @@ export function PeriodTimeline({ periods, names, held, sel, onSel, onSplit, onMe
       </div>
       <div className="ed-row ed-comp-nav">
         <button className="ed-btn" data-act="prev-period" disabled={sel <= 0} onClick={() => onSel(sel - 1)} title="Vorige Periode">‹</button>
-        <select className="ed-in ed-comp-pick" value={sel} onChange={(e) => onSel(Number(e.target.value))}>
+        <Select className="ed-sel ed-comp-pick" value={sel} onChange={(v) => onSel(Number(v))}>
           {periods.map((x, i) => <option key={i} value={i}>{periodLabel(x)} · {names[i]}{hasValues(x) ? ' (geändert)' : ''}</option>)}
-        </select>
+        </Select>
         <button className="ed-btn" data-act="next-period" disabled={sel >= periods.length - 1} onClick={() => onSel(sel + 1)} title="Nächste Periode">›</button>
         <span className="ed-hint">Periode {sel + 1} von {periods.length}</span>
       </div>

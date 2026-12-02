@@ -6,6 +6,7 @@
 // =============================================================================
 import type { CompPeriod } from '../../../data/competitions/overrides';
 import type { EuroFormat } from '../../../data/euroFormats';
+import Select from '../../../ui/Select';
 
 const TIEBREAK: Record<EuroFormat['tiebreak'], string> = { overall: 'Tordifferenz, Tore, Auswärtstore', h2h: 'direkter Vergleich, dann Tordifferenz', league: 'Ligaphase: Tordifferenz, Tore, Auswärtstore, Siege' };
 const KIND: Record<string, string> = { ko: 'K.-o.', groups: 'Gruppen', league: 'Ligaphase' };
@@ -77,13 +78,13 @@ export function EuroFormatEditor({ p, base, onSet }: {
       <div className="ed-comp-box-head"><b>Format</b><span className="ed-badge good">Regeln und Runden wirksam</span></div>
       <div className="ed-comp-grid">
         <label className="ed-field"><span className="ed-label">Auswärtstorregel</span>
-          <select className="ed-in" value={p.awayGoals === undefined ? '' : p.awayGoals ? 'y' : 'n'} onChange={(e) => onSet('awayGoals', e.target.value === '' ? undefined : e.target.value === 'y')}>
+          <Select className="ed-sel" value={p.awayGoals === undefined ? '' : p.awayGoals ? 'y' : 'n'} onChange={(v) => onSet('awayGoals', v === '' ? undefined : v === 'y')}>
             <option value="">Standard ({base.awayGoals ? 'ja' : 'nein'})</option><option value="y">ja</option><option value="n">nein</option>
-          </select></label>
+          </Select></label>
         <label className="ed-field"><span className="ed-label">Punkte je Sieg (Gruppen/Liga)</span>
-          <select className="ed-in" value={p.winPts ?? ''} onChange={(e) => onSet('winPts', e.target.value ? Number(e.target.value) as 2 | 3 : undefined)}>
+          <Select className="ed-sel" value={p.winPts ?? ''} onChange={(v) => onSet('winPts', v ? Number(v) as 2 | 3 : undefined)}>
             <option value="">Standard ({base.winPts})</option><option value="2">2</option><option value="3">3</option>
-          </select></label>
+          </Select></label>
       </div>
       <table className="ed-table ed-comp-stages">
         <thead><tr><th>Runde</th><th>Name</th><th>Art</th><th>Spiele</th><th>Termine (nur Anzeige)</th></tr></thead>
@@ -94,9 +95,9 @@ export function EuroFormatEditor({ p, base, onSet }: {
               <td><input className="ed-in" defaultValue={names[s.key] ?? ''} placeholder={s.name} onBlur={(e) => setName(s.key, e.target.value, s.name)} /></td>
               <td>{KIND[s.kind]}</td>
               <td>{s.kind === 'ko'
-                ? <select className="ed-in" value={legs[s.key] ?? ''} onChange={(e) => setLegs(s.key, e.target.value)}>
+                ? <Select className="ed-sel" value={legs[s.key] ?? ''} onChange={(v) => setLegs(s.key, v)}>
                   <option value="">Standard ({s.legs === 2 ? 'Hin/Rück' : 'ein Spiel'})</option><option value="1">ein Spiel</option><option value="2">Hin- und Rückspiel</option>
-                </select>
+                </Select>
                 : <span className="ed-hint">{s.kind === 'groups' ? `${s.groups} × ${s.size}, ${s.rr === 2 ? 'Hin/Rück' : 'einfach'}` : `${s.matches} Spiele, ${s.pots} Töpfe`}</span>}</td>
               <td className="ed-hint">{s.dates.map(md).join(', ')}</td>
             </tr>
