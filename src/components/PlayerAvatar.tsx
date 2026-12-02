@@ -543,7 +543,7 @@ function DrawnAvatar({ player, club, size = 'medium', className }: Props) {
       viewBox="0 0 100 115"
       className={className}
       data-pid={player.id || undefined}
-      style={{ display: 'block', borderRadius: size === 'small' ? 8 : 12 }}
+      style={{ display: 'block', borderRadius: 'var(--r-l)' }}
       role="img"
       aria-label={`Avatar ${player.fullName}`}
     >

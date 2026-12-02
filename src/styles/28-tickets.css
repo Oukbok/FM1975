@@ -22,7 +22,7 @@
 .tk-stand.on { stroke: var(--accent); stroke-width: 2; }
 .tk-hatch-bg { fill: var(--q-4); }
 .tk-hatch-ln { stroke: var(--bg); stroke-width: 2; }
-.tk-tip { position: absolute; z-index: 6; transform: translate(12px, -110%); pointer-events: none; white-space: nowrap; padding: 6px 10px; border-radius: 6px;
+.tk-tip { position: absolute; z-index: 6; transform: translate(12px, -110%); pointer-events: none; white-space: nowrap; padding: 6px 10px; border-radius: var(--r-m);
   background: var(--elevated); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 13px; color: var(--text-2); }
 .tk-tip b { color: var(--text); font-weight: 600; }
 .tk-tip span { color: var(--text-3); }
@@ -50,7 +50,7 @@
 .tk-sname { font-weight: 600; color: var(--text); white-space: nowrap; }
 .tk-ssub { font-size: 12px; color: var(--text-3); white-space: nowrap; }
 .tk-step { display: inline-flex; align-items: center; gap: 6px; position: relative; }
-.tk-step button { width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--border); background: transparent; color: var(--text-2); font-size: 14px; line-height: 1; cursor: pointer; padding: 0; }
+.tk-step button { width: 22px; height: 22px; border-radius: var(--r-m); border: 1px solid var(--border); background: transparent; color: var(--text-2); font-size: 14px; line-height: 1; cursor: pointer; padding: 0; }
 .tk-step button:hover { border-color: var(--text-3); color: var(--text); }
 .tk-step b { min-width: 62px; text-align: center; font-weight: 600; color: var(--text); }
 .tk-step.own b { color: var(--accent); }
@@ -70,7 +70,7 @@
 .tk-gtab td:first-child { text-align: left; }
 .tk-gtab .r { text-align: right; }
 .tk-opp { display: inline-flex; align-items: center; gap: 8px; }
-.tk-cat { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--border); background: transparent;
+.tk-cat { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: var(--r-m); border: 1px solid var(--border); background: transparent;
   font-family: var(--font-ui); font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
 button.tk-cat { cursor: pointer; }
 button.tk-cat:hover { border-color: var(--text-3); color: var(--text); }
@@ -81,7 +81,7 @@ button.tk-cat:hover { border-color: var(--text-3); color: var(--text); }
 .tk-detail-h { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; font-size: 13.5px; color: var(--text-3); }
 .tk-detail-h b { color: var(--text); font-weight: 600; font-size: 14.5px; }
 .tk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.tk-chip { display: inline-flex; gap: 7px; align-items: baseline; padding: 3px 9px; border-radius: 4px; border: 1px solid var(--border-soft); font-size: 13px; color: var(--text); }
+.tk-chip { display: inline-flex; gap: 7px; align-items: baseline; padding: 3px 9px; border-radius: var(--r-m); border: 1px solid var(--border-soft); font-size: 13px; color: var(--text); }
 .tk-chip-k { color: var(--text-3); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
 .tk-chip-ist { color: var(--text-3); }
 .tk-chip-ist b { color: var(--text); font-weight: 600; }
@@ -96,11 +96,11 @@ button.tk-cat:hover { border-color: var(--text-3); color: var(--text); }
 .tk-mini { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 13.5px; }
 .tk-mini.off { opacity: 0.4; }
 .tk-mini b { min-width: 46px; text-align: center; color: var(--text); font-weight: 600; }
-.tk-mini button { width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--border); background: transparent; color: var(--text-2); cursor: pointer; padding: 0; line-height: 1; }
+.tk-mini button { width: 22px; height: 22px; border-radius: var(--r-m); border: 1px solid var(--border); background: transparent; color: var(--text-2); cursor: pointer; padding: 0; line-height: 1; }
 .tk-mini button:disabled { opacity: 0.35; cursor: not-allowed; }
 .tk-sec { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--border-soft); font-size: 11.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-3); }
 .tk-rec { display: flex; flex-direction: column; gap: 5px; }
-.tk-rec-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--bar-track); gap: 2px; }
+.tk-rec-bar { display: flex; height: 8px; border-radius: var(--r-m); overflow: hidden; background: var(--bar-track); gap: 2px; }
 .tk-rec-bar .hit { background: var(--bar-fill-hi); }
 .tk-rec-bar .lo, .tk-rec-bar .hi { background: var(--text-4); }
 .tk-rec-txt { font-size: 13.5px; color: var(--text-2); }

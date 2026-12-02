@@ -132,7 +132,7 @@ button.active:not(.tab):not(.btn-primary):not(.hd-nav-item):not(.tn-sub-item) {
 
 .sel3-pop {
   position: fixed; z-index: 10050; transform-origin: top left; box-sizing: border-box;
-  background: var(--pop-bg); border: 1px solid var(--pop-border); border-radius: 8px;
+  background: var(--pop-bg); border: 1px solid var(--pop-border); border-radius: var(--r-l);
   box-shadow: 0 14px 40px rgba(var(--shade-rgb), 0.55); padding: 4px;
   font-family: var(--font-ui); color: var(--text);
 }
@@ -140,7 +140,7 @@ button.active:not(.tab):not(.btn-primary):not(.hd-nav-item):not(.tn-sub-item) {
 .sel3-list { overflow-y: auto; overscroll-behavior: contain; }
 .sel3-opt {
   display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 10px 0 12px;
-  border-radius: 5px; font-size: 15.5px; font-weight: 500; color: var(--text-2); cursor: pointer;
+  border-radius: var(--r-m); font-size: 15.5px; font-weight: 500; color: var(--text-2); cursor: pointer;
   user-select: none;
 }
 .sel3-opt-lbl { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -190,7 +190,7 @@ button.sel3.sel3.sel3-l { height: var(--btn-h-l); min-height: var(--btn-h-l); fo
 /* „Entscheidung nötig“: ruhiges Textetikett statt orangenem Punkt */
 .dz-act {
   display: inline-flex; align-items: center; height: 22px; margin-left: 10px; padding: 0 8px;
-  border-radius: 4px; border: 1px solid var(--sel-border); color: var(--text);
+  border-radius: var(--r-m); border: 1px solid var(--sel-border); color: var(--text);
   font-style: normal; font-size: 12.5px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase;
   vertical-align: middle; width: auto; background: transparent;
 }

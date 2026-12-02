@@ -9,7 +9,7 @@
 .mk-extra { margin-left: auto; display: flex; align-items: center; gap: 22px; min-width: 0; }
 .mk-kv { display: inline-flex; align-items: center; gap: 6px; }
 .mk-kv b { color: var(--text); font-weight: 700; }
-.mk-need { padding: 1px 7px; border: 1px solid var(--border); border-radius: 4px; font-size: 13px; color: var(--text-2); }
+.mk-need { padding: 1px 7px; border: 1px solid var(--border); border-radius: var(--r-m); font-size: 13px; color: var(--text-2); }
 .mk-need.short { color: var(--neg); border-color: currentColor; }
 .mk-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .mk-err { padding: 6px 18px; color: var(--red); font-weight: 700; }
@@ -20,7 +20,7 @@
 .mk-table th.mk-sort.on { color: var(--text); }
 .mk-sort-dir { margin-left: 4px; font-size: 9px; }
 .mk-c-check { width: 34px; }
-.mk-box { display: inline-block; width: 18px; height: 18px; border: 1.5px solid rgba(var(--ink-rgb), 0.4); border-radius: 3px; vertical-align: middle; position: relative; }
+.mk-box { display: inline-block; width: 18px; height: 18px; border: 1.5px solid rgba(var(--ink-rgb), 0.4); border-radius: var(--r-s); vertical-align: middle; position: relative; }
 .mk-box.on { background: var(--club-accent, var(--accent)); border-color: var(--club-accent, var(--accent)); }
 .mk-box.on::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--club-accent-ink, var(--bg)); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .mk-pname { font-weight: 600; }
@@ -34,7 +34,7 @@
 
 /* Sterne: Vektor, je Stern in Vierteln gefüllt */
 .mk-stars { display: inline-flex; align-items: center; outline: none; cursor: default; }
-.mk-stars:focus-visible { box-shadow: var(--focus-ring); border-radius: 3px; }
+.mk-stars:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--r-s); }
 .mk-stars svg { display: block; overflow: visible; }
 .mk-star-bg { fill: var(--star-empty); }
 .mk-star-est { fill: var(--star-est); }
@@ -56,7 +56,7 @@
 .mk-rec.t0 .mk-rec-c { color: var(--text-3); }
 
 /* Kenntnisse: senkrechter Balken, füllt sich von unten, rot → grün */
-.mk-know { position: relative; display: inline-block; width: 10px; height: 28px; border-radius: 3px; background: rgba(var(--ink-rgb), 0.08); border: 1px solid rgba(var(--ink-rgb), 0.18); overflow: hidden; vertical-align: middle; outline: none; }
+.mk-know { position: relative; display: inline-block; width: 10px; height: 28px; border-radius: var(--r-s); background: rgba(var(--ink-rgb), 0.08); border: 1px solid rgba(var(--ink-rgb), 0.18); overflow: hidden; vertical-align: middle; outline: none; }
 .mk-know:focus-visible { box-shadow: var(--focus-ring); }
 .mk-know-fill { position: absolute; left: 0; right: 0; bottom: 0; }
 .mk-know-fill.lv1 { background: var(--st-1); }
@@ -77,7 +77,7 @@
 .mk-filter {
   position: fixed; z-index: 3000; transform-origin: top left; box-sizing: border-box;
   display: flex; flex-direction: column; overflow: hidden;
-  background: var(--pop-bg, var(--panel)); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+  background: var(--pop-bg, var(--panel)); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-l);
   box-shadow: 0 12px 32px rgba(var(--shade-rgb), 0.35);
 }
 .mk-filter-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border-soft); }

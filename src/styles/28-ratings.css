@@ -11,7 +11,7 @@
   width: min(1640px, 94%); height: 92%;
   display: grid; grid-template-rows: auto minmax(0, 46fr) minmax(0, 54fr) auto; gap: 14px;
   padding: 18px 24px 16px; background: var(--panel); border: 1px solid var(--border);
-  border-radius: 8px; box-shadow: 0 30px 80px rgba(var(--shade-rgb), 0.55); color: var(--text);
+  border-radius: var(--r-l); box-shadow: 0 30px 80px rgba(var(--shade-rgb), 0.55); color: var(--text);
 }
 .rb2-panel svg.game-icon { width: auto; height: auto; }
 .rb2-titlebar { display: flex; align-items: center; gap: 18px; padding-bottom: 10px; border-bottom: 1px solid var(--border-soft); }
@@ -23,7 +23,7 @@
 .rb2-upper { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 18px; min-height: 0; }
 .rb2-stage {
   position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 0; overflow: hidden;
-  padding: 18px 24px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel);
+  padding: 18px 24px; border: 1px solid var(--border); border-radius: var(--r-m); background: var(--panel);
 }
 .rb2-line {
   margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border-soft); font-size: 18px; font-weight: 600; color: var(--text-2);
@@ -33,7 +33,7 @@
 
 /* Spieler auf der Bühne */
 .rb2-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 26px; align-items: start; animation: ms-in 0.4s ease-out both; min-height: 0; }
-.rb2-face { display: inline-flex; padding: 8px; border-radius: 6px; background: var(--bg-2); border: 1px solid var(--border-soft); }
+.rb2-face { display: inline-flex; padding: 8px; border-radius: var(--r-m); background: var(--bg-2); border: 1px solid var(--border-soft); }
 .rb2-face-empty { width: 150px; height: 150px; }
 .rb2-info { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .rb2-kicker { display: flex; align-items: center; gap: 10px; color: var(--text-2); font-size: 17px; }
@@ -48,7 +48,7 @@
 .rb2-arrow.on { color: var(--text-2); }
 .rb2-arrow.on.up { color: var(--pos); transform: rotate(-14deg); }
 .rb2-arrow.on.down { color: var(--neg); transform: rotate(14deg); }
-.rb2-delta { font-size: 26px; font-weight: 600; padding: 1px 12px; border-radius: 4px; border: 1px solid var(--border); animation: ms-in 0.35s ease-out; }
+.rb2-delta { font-size: 26px; font-weight: 600; padding: 1px 12px; border-radius: var(--r-m); border: 1px solid var(--border); animation: ms-in 0.35s ease-out; }
 .rb2-delta.up { color: var(--pos); border-color: var(--pos); }
 .rb2-delta.down { color: var(--neg); border-color: var(--neg); }
 .rb2-delta.flat { color: var(--text-3); }
@@ -102,7 +102,7 @@
 }
 .rb2-top-row:hover { background: var(--rl-hover, rgba(var(--ink-rgb), .03)); }
 .rb2-top-rank { font-family: var(--font-display); font-size: 34px; font-weight: 600; color: var(--text-3); text-align: center; }
-.rb2-top-face { display: inline-flex; border-radius: 4px; overflow: hidden; }
+.rb2-top-face { display: inline-flex; border-radius: var(--r-m); overflow: hidden; }
 .rb2-top-txt { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .rb2-top-name { font-family: var(--font-display); font-size: 24px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rb2-top-sub { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--text-2); font-size: 14px; }

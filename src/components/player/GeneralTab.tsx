@@ -129,9 +129,6 @@ export default function GeneralTab({ p }: { p: Player }) {
   return (
     <div className="pp2-general">
       <div className="pp2-gen-top">
-        <Section title="Spielerdaten">
-          <div className="pp-list pp2-gen-list">{rows.slice(0, Math.max(ROWS, rows.length))}</div>
-        </Section>
         <Section title="Persönlichkeit" right={sourceNote(v)}>
           <div className="chs-list">
             {pers.map(({ key, e }) => (
@@ -143,16 +140,19 @@ export default function GeneralTab({ p }: { p: Player }) {
             ))}
           </div>
         </Section>
+        <Section title="Spielerdaten">
+          <div className="pp-list pp2-gen-list">{rows.slice(0, Math.max(ROWS, rows.length))}</div>
+        </Section>
       </div>
 
       <div className="pp2-tiles">
-        {/* Reihenfolge Wunsch Pascal 12/2026: oben Körper und Laufbahn (fünftes Feld noch offen), unten Zustand.
+        {/* Reihenfolge Wunsch Pascal 12/2026: oben Körper und Laufbahn (Spiele = alle Profispiele der Karriere), unten Zustand.
             Zufriedenheit mit dem Vertrag steht im Reiter Vertrag. */}
         <Tile label="Alter" big={p.age} sub={utcDate(p.dateOfBirth)} />
         <Tile label="Größe" big={p.height} sub="cm" />
         <Tile label="Gewicht" big={p.weight} sub="kg" />
         <Tile label="Erfahrung" tip={PROFILE_TIP.erfahrung} big={<EstValue s={expS} color={false} />} color={vColor(exp)} sub={<span className="pp2-mini"><span style={{ width: `${exp}%` }} /></span>} />
-        <div className="pp2-tile pp2-tile-empty" aria-hidden="true" />
+        <Tile label="Spiele" tip={PROFILE_TIP.spiele} big={p.careerStats?.appearances ?? 0} sub={`${p.careerStats?.goals ?? 0} Tore`} />
         <Tile label="Status" icon={<span className={`pp2-avail${av.bad ? ' bad' : ''}`}><Icon name="medCross" size={26} /></span>}
           big={av.big} sub={av.sub} color={av.bad ? 'var(--neg)' : undefined} />
         <StatusTile kind="fitness" v={fitness100(p)} />

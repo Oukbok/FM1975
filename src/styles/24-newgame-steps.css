@@ -200,7 +200,7 @@
 .ng-stat { display: flex; flex-direction: column; gap: 3px; padding: 10px 14px; background: rgba(var(--bg-rgb), 0.35); border-radius: var(--ng-r); min-width: 0; }
 .ng-stat > span { font: 500 13px var(--font-display); letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-3); }
 .ng-stat > b { font: 600 22px var(--font-display); color: var(--text-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ng-meter { height: 4px; background: rgba(var(--ink-rgb), 0.1); border-radius: 1px; overflow: hidden; margin: 2px 0 10px; }
+.ng-meter { height: 4px; background: rgba(var(--ink-rgb), 0.1); border-radius: var(--r-s); overflow: hidden; margin: 2px 0 10px; }
 .ng-meter > i { display: block; height: 100%; background: var(--ng-accent); }
 .ng-kv { display: flex; justify-content: space-between; gap: 18px; padding: 8px 0; border-bottom: 1px solid rgba(var(--ink-rgb), 0.07); font-size: 15.5px; color: var(--text-3); }
 .ng-kv b { color: var(--text); font-weight: 600; text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -282,7 +282,7 @@
 .ng-wh-crest { display: inline-flex; margin-top: 40px; animation: ng-float 6s 0.8s ease-in-out infinite;
   filter: drop-shadow(0 0 26px color-mix(in srgb, var(--club) 55%, transparent)) drop-shadow(0 14px 22px rgba(var(--bg-rgb), 0.6)); }
 @keyframes ng-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-.ng-wh-flag .cflag { border-radius: 3px; }
+.ng-wh-flag .cflag { border-radius: var(--r-s); }
 .ng-wh-kits { display: flex; justify-content: center; gap: 30px; }
 .ng-wh-kits > div { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 13.5px; color: var(--text-3); }
 .ng-wh-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }

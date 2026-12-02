@@ -36,10 +36,12 @@ export interface PlayerLike {
 
 /** Spieler: Gesicht · Info-Knopf · Name (fett) · darunter die Hauptposition ausgeschrieben.
  *  `resolve` öffnet die Infokarte für Spieler ohne volles Objekt (Weltspieler, erst beim Klick). */
-export function PlayerCell({ r, club, resolve, sub }: {
+export function PlayerCell({ r, club, resolve, sub, tag }: {
   r: PlayerLike; club?: Club; resolve?: () => Player | undefined;
   /** Unterzeile statt der Position (z. B. „Leihe bis Juni“) */
   sub?: ReactNode;
+  /** Zeichen hinter dem Namen (Kapitän, Jugend-Abstellung) */
+  tag?: ReactNode;
 }) {
   const who = r.player ?? { id: r.id, face: r.face, dateOfBirth: `${r.born ?? 1950}-07-01`, age: r.age, fullName: r.name };
   return (
@@ -48,7 +50,7 @@ export function PlayerCell({ r, club, resolve, sub }: {
       <span className="pl-who">
         <span className="pl-name">
           {r.player ? <PlayerInfoButton p={r.player} /> : resolve ? <PlayerInfoButtonLazy name={r.name} resolve={resolve} /> : null}
-          <LeaderName p={r.player} className="pl-pname">{r.name}</LeaderName>
+          <LeaderName p={r.player} className="pl-pname">{r.name}</LeaderName>{tag}
         </span>
         <span className="pl-sub">{sub ?? POSITION_NAMES_DE[r.pos] ?? r.pos}</span>
       </span>

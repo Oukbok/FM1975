@@ -11,7 +11,7 @@
   width: min(100%, 1480px);
   height: min(100%, 880px);
   padding: 14px;
-  border-radius: 8px;
+  border-radius: var(--r-l);
   background: var(--bg-2);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-lg);
@@ -25,11 +25,11 @@
   padding: 30px 36px 26px;
   background: var(--panel);
   border: 1px solid var(--border-soft);
-  border-radius: 4px;
+  border-radius: var(--r-m);
   overflow: hidden;
 }
-.ptk-left { border-radius: 4px 0 0 4px; box-shadow: inset -14px 0 22px -16px rgba(var(--shade-rgb), 0.7); }
-.ptk-right { border-radius: 0 4px 4px 0; box-shadow: inset 14px 0 22px -16px rgba(var(--shade-rgb), 0.7); }
+.ptk-left { border-radius: var(--r-m) 0 0 var(--r-m); box-shadow: inset -14px 0 22px -16px rgba(var(--shade-rgb), 0.7); }
+.ptk-right { border-radius: 0 var(--r-m) var(--r-m) 0; box-shadow: inset 14px 0 22px -16px rgba(var(--shade-rgb), 0.7); }
 .ptk-spine { background: linear-gradient(90deg, var(--panel), var(--bg), var(--panel)); border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
 
 /* --- linke Seite --------------------------------------------------------- */
@@ -72,7 +72,7 @@
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.ptk-scene { flex: 1 1 auto; min-height: 90px; margin-top: 14px; display: flex; align-items: flex-end; border-radius: 4px; overflow: hidden; border: 1px solid var(--border-soft); }
+.ptk-scene { flex: 1 1 auto; min-height: 90px; margin-top: 14px; display: flex; align-items: flex-end; border-radius: var(--r-m); overflow: hidden; border: 1px solid var(--border-soft); }
 .ptk-sc { width: 100%; height: 100%; display: block; }
 .ptk-sc { --ptk-skin: #b9a597; --ptk-hair: #2e2a28; } /* Hauttöne wie die Spielergesichter (Zeichnung) */
 .ptk-sky-a { stop-color: var(--panel); }
@@ -113,7 +113,7 @@
 .ptk-topic { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 40px; padding: 0 10px 0 12px; border: 0; border-bottom: 1px solid var(--border-soft); background: transparent; color: var(--text); font: inherit; font-size: 17px; text-align: left; cursor: pointer; }
 .ptk-topic:hover:not(:disabled) { background: var(--panel-hover); }
 .ptk-topic.on { background: var(--accent-soft); }
-.ptk-topic.on::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--accent); }
+.ptk-topic.on::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: var(--r-s); background: var(--accent); }
 .ptk-topic.on .ptk-say { color: var(--accent); }
 .ptk-topic:disabled { cursor: default; color: var(--text-4); }
 .ptk-say { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -129,7 +129,7 @@
 .ptk-reply blockquote { margin: 0; font-size: 23px; line-height: 1.4; color: var(--text); font-style: italic; animation: ptk-fade 0.5s ease-out both; }
 .ptk-gesture { margin-left: 122px; font-size: 16px; color: var(--text-3); animation: ptk-fade 0.5s 0.25s ease-out both; }
 .ptk-effects { display: flex; flex-wrap: wrap; gap: 8px; margin-left: 122px; animation: ptk-fade 0.5s 0.4s ease-out both; }
-.ptk-eff { padding: 4px 10px; border: 1px solid var(--border); border-radius: 4px; font-size: 15px; color: var(--text-2); }
+.ptk-eff { padding: 4px 10px; border: 1px solid var(--border); border-radius: var(--r-m); font-size: 15px; color: var(--text-2); }
 .ptk-eff.up { color: var(--pos); }
 .ptk-eff.down { color: var(--neg); }
 .ptk-answer .ptk-note { margin-left: 122px; }
@@ -146,5 +146,5 @@
 .ptk-act:disabled .ptk-act-ico { color: var(--text-4); }
 
 /* Knopf „Gespräch“ in Listen (Kader › Kader) */
-.ptk-open { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 26px; padding: 0; border: 1px solid var(--border-soft); border-radius: 4px; background: transparent; cursor: pointer; opacity: 0.75; }
+.ptk-open { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 26px; padding: 0; border: 1px solid var(--border-soft); border-radius: var(--r-m); background: transparent; cursor: pointer; opacity: 0.75; }
 .ptk-open:hover { opacity: 1; border-color: var(--border); background: var(--panel-hover); }

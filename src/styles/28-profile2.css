@@ -33,7 +33,7 @@
 /* ---- Steckbrief (oben links) ---- */
 .pp2-id { min-width: 0; display: flex; flex-direction: column; }
 /* Kopf dezent in der Vereinsfarbe des Spielers getönt (Wunsch Pascal 12/2026; --pp-club* setzt PlayerModal). */
-.pp2-id { background: rgba(var(--pp-club-rgb, var(--accent-rgb)), var(--pp-head-tint)); border-radius: 6px; margin: -10px -12px 0; padding: 10px 12px 6px; }
+.pp2-id { background: rgba(var(--pp-club-rgb, var(--accent-rgb)), var(--pp-head-tint)); border-radius: var(--r-m); margin: -10px -12px 0; padding: 10px 12px 6px; }
 .modal .pp2-name {
   /* Zeilenhöhe 1,3: bei knapper Zeile schneidet overflow die Unterlängen ab (y sah aus wie v). */
   font-family: var(--font-display); font-size: 34px; font-weight: 600; line-height: 1.3; margin: -4px 0 -4px;
@@ -48,7 +48,7 @@
 .pmk-row:empty { display: none; }
 .pp2-name .pmk-row .ldm { margin-left: 0; font-size: 1em; height: 1em; }
 .pmk-row .ldm-svg { width: 0.86em; height: 1em; }
-.pmk { display: inline-flex; align-items: center; cursor: help; border-radius: 3px; --icon-base: var(--text-2); --icon-accent: var(--panel); }
+.pmk { display: inline-flex; align-items: center; cursor: help; border-radius: var(--r-s); --icon-base: var(--text-2); --icon-accent: var(--panel); }
 .pmk:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pmk-neg { --icon-accent: var(--neg); }
 .pmk-warn { --icon-accent: var(--warn); }
@@ -79,7 +79,7 @@
 .pp2-kv > b.pp2-big { font-family: var(--font-display); font-size: 30px; line-height: 1; font-weight: 600; }
 .pp2-nat {
   font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: var(--text-2);
-  border: 1px solid var(--border); border-radius: 3px; padding: 1px 5px; margin-right: 7px; line-height: 1.3;
+  border: 1px solid var(--border); border-radius: var(--r-s); padding: 1px 5px; margin-right: 7px; line-height: 1.3;
 }
 .pp2-postable {
   display: grid; grid-template-columns: 84px repeat(var(--pp2-n, 5), minmax(0, 1fr)); grid-template-rows: auto auto;
@@ -93,9 +93,9 @@
 .pp2-posval { display: flex; align-items: center; justify-content: center; }
 .pp2-poscell {
   width: 100%; padding: 2px 0; font-family: var(--font-display); font-size: 14px; font-weight: 500; letter-spacing: 0.6px;
-  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 4px; color: var(--text-2); cursor: pointer;
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: var(--r-m); color: var(--text-2); cursor: pointer;
 }
-.pp2-posval { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 4px; padding: 7px 0; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--text-2); cursor: pointer; }
+.pp2-posval { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: var(--r-m); padding: 7px 0; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--text-2); cursor: pointer; }
 /* Hintergrund = Vertrautheitsstufe (28-positions.css: --fam-1 natürlich … --fam-3 solide); kein anderer Hintergrund beim Hovern. */
 .pp2-poscell.psk-natural, .pp2-posval.psk-natural { background: var(--fam-1); border-color: var(--fam-1); color: var(--fam-on); }
 .pp2-poscell.psk-good, .pp2-posval.psk-good { background: var(--fam-2); border-color: var(--fam-2); color: var(--fam-on); }
@@ -121,12 +121,15 @@
 .pp2-fl b.dim { color: var(--text-3); font-weight: 500; }
 
 /* ---- Feld, Bilanz, Vertrag (oben rechts) ---- */
-.pp2-topright { min-width: 0; display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 24px; padding-top: 30px; }
-.pp2-pitchbox { min-width: 0; }
+/* Feld groß (Wunsch Pascal 12/2026): oben fast bis zur Kante, unten bis zur Unterkante des getönten Kopfs links;
+   Breite folgt der Höhe (Seitenverhältnis 190 : 240), die Tabellen rechts geben die Breite ab. */
+.pp2-topright { min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: stretch; margin-top: -10px; }
+.pp2-topinfo { padding-top: 40px; }
+.pp2-pitchbox { min-width: 0; position: relative; height: 100%; aspect-ratio: 190 / 240; }
 .pp2-pitch {
-  position: relative; width: 190px; height: 240px;
+  position: absolute; inset: 0; width: auto; height: auto;
   background: repeating-linear-gradient(180deg, var(--pp-pitch-a) 0 12.5%, var(--pp-pitch-b) 12.5% 25%);
-  border: 1px solid var(--pp-pitch-a); border-radius: 4px;
+  border: 1px solid var(--pp-pitch-a); border-radius: var(--r-m);
 }
 .pp2-pitch .psk-lines * { stroke: var(--pp-pitch-line); }
 /* Punkt = Ankerpunkt: Knopf fest um den Punkt zentriert, Beschriftung schwebt darunter
@@ -159,7 +162,7 @@
 .pp2-spot-lbl {
   position: absolute; left: 50%; top: 21px; transform: translateX(-50%); pointer-events: none;
   font-size: 11.5px; font-weight: 600; color: var(--pp-pitch-text); white-space: nowrap; font-variant-numeric: tabular-nums;
-  background: var(--pp-pitch-lbl); border-radius: 3px; padding: 0 3px;
+  background: var(--pp-pitch-lbl); border-radius: var(--r-s); padding: 0 3px;
 }
 .pp2-spot-lbl em { font-style: normal; color: var(--pp-pitch-line); margin: 0 1px; }
 .pp2-spot.on .pp2-spot-lbl { box-shadow: 0 0 0 1px var(--text); }
@@ -194,7 +197,7 @@
 .modal .pp2-h { font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: 0.4px; margin: 0; color: var(--text); }
 .pp2-seg { display: flex; gap: 6px; }
 .pp2-select {
-  background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 4px;
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-m);
   padding: 4px 8px; font: inherit; font-size: 13px;
 }
 .pp2-skill-cols { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; padding-right: 4px; align-content: start; }
@@ -279,14 +282,14 @@
 .pp2-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .pp2-tile {
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px 9px;
-  background: rgba(var(--ink-rgb), 0.025); border: 1px solid var(--border-soft); border-radius: 6px; min-width: 0;
+  background: rgba(var(--ink-rgb), 0.025); border: 1px solid var(--border-soft); border-radius: var(--r-m); min-width: 0;
 }
 .pp2-tile-empty { background: none; border-style: dashed; }
 .pp2-tile-lbl { font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px; display: inline-flex; align-items: center; }
 .pp2-tile-mid { display: flex; align-items: center; gap: 8px; min-height: 38px; }
 .pp2-tile-big { font-family: var(--font-display); font-size: 32px; font-weight: 500; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
 .pp2-tile-sub { font-size: 12.5px; color: var(--text-2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.pp2-mini { display: block; width: 70px; height: 4px; border-radius: 2px; background: var(--bar-track); overflow: hidden; margin: 5px auto 3px; }
+.pp2-mini { display: block; width: 70px; height: 4px; border-radius: var(--r-s); background: var(--bar-track); overflow: hidden; margin: 5px auto 3px; }
 .pp2-mini > span { display: block; height: 100%; background: var(--bar-fill-hi); }
 .pp2-avail { color: var(--st-5); display: inline-flex; }
 .pp2-avail.bad { color: var(--neg); }
@@ -298,7 +301,7 @@
 /* Merkmale (components/player/TraitChips.tsx): eckige Textmarken in Lila (Wunsch Pascal 12/2026) */
 .trait-chips { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .trait-chip {
-  display: inline-block; padding: 1px 8px 2px; border-radius: 4px; border: 1px solid var(--trait-bg);
+  display: inline-block; padding: 1px 8px 2px; border-radius: var(--r-m); border: 1px solid var(--trait-bg);
   background: var(--trait-bg); color: var(--trait-text); font-weight: 600; font-size: 12.5px; cursor: default;
 }
 .trait-chip:hover, .trait-chip:focus { outline: none; }
@@ -314,7 +317,7 @@
 .chs-word.none { color: var(--text-4); font-weight: 500; font-style: italic; }
 .chs-hint { margin: 4px 0 0; font-size: 12.5px; color: var(--text-3); line-height: 1.45; }
 .chs { display: inline-flex; gap: 3px; --chs-c: var(--text-4); }
-.chs i { display: block; width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--border); background: transparent; box-sizing: border-box; }
+.chs i { display: block; width: 12px; height: 12px; border-radius: var(--r-s); border: 1px solid var(--border); background: transparent; box-sizing: border-box; }
 .chs i.on { background: var(--chs-c); border-color: var(--chs-c); }
 .chs i.maybe { border-color: var(--chs-c); background: repeating-linear-gradient(135deg, var(--chs-c) 0 2px, transparent 2px 4px); }
 .chs.unknown i { border-style: dashed; border-color: var(--text-4); }
@@ -352,12 +355,12 @@
 .pp3-dot { position: absolute; width: 8px; height: 8px; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--panel); pointer-events: none; }
 .pp3-tip {
   position: absolute; top: 4px; transform: translateX(12px); min-width: 150px; pointer-events: none; z-index: 2;
-  background: var(--elevated); border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; box-shadow: var(--shadow);
+  background: var(--elevated); border: 1px solid var(--border); border-radius: var(--r-m); padding: 7px 10px; box-shadow: var(--shadow);
 }
 .pp3-tip.left { transform: translateX(calc(-100% - 12px)); }
 .pp3-tip-d { font-size: 11.5px; color: var(--text-3); margin-bottom: 4px; white-space: nowrap; }
 .pp3-tip-row { display: grid; grid-template-columns: 10px 1fr auto auto; align-items: center; gap: 7px; font-size: 13px; color: var(--text-2); white-space: nowrap; }
-.pp3-tip-row i, .pp3-chk i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; }
+.pp3-tip-row i, .pp3-chk i { display: inline-block; width: 10px; height: 3px; border-radius: var(--r-s); }
 .pp3-tip-row b { color: var(--text); font-weight: 600; text-align: right; }
 .pp3-tip-row em { font-style: normal; color: var(--text-4); font-size: 11.5px; }
 .pp3-chart-head { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 6px; }
@@ -382,7 +385,7 @@
 
 /* Auszeichnungen */
 .pp3-honsum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
-.pp3-honsum > div { display: flex; align-items: baseline; gap: 8px; padding: 7px 10px; background: rgba(var(--ink-rgb), 0.025); border: 1px solid var(--border-soft); border-radius: 6px; }
+.pp3-honsum > div { display: flex; align-items: baseline; gap: 8px; padding: 7px 10px; background: rgba(var(--ink-rgb), 0.025); border: 1px solid var(--border-soft); border-radius: var(--r-m); }
 .pp3-honsum b { font-family: var(--font-display); font-size: 22px; font-weight: 500; color: var(--text); line-height: 1; }
 .pp3-honsum span { font-size: 12.5px; color: var(--text-3); }
 .pp3-honsum > .pp3-hon-ks { align-items: center; }
@@ -406,7 +409,7 @@
 .pp3-acttip {
   position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 5;
   white-space: nowrap; font-size: 12.5px; color: var(--text); background: var(--elevated);
-  border: 1px solid var(--border); border-radius: 5px; padding: 4px 8px; box-shadow: var(--shadow);
+  border: 1px solid var(--border); border-radius: var(--r-m); padding: 4px 8px; box-shadow: var(--shadow);
   opacity: 0; pointer-events: none; transition: opacity 0.1s;
 }
 .pp3-actwrap:first-child .pp3-acttip { left: 0; transform: none; }
@@ -429,7 +432,7 @@
 .pp3-away-lbl {
   position: absolute; top: 4px; left: 6px; display: inline-flex; align-items: center; gap: 4px; pointer-events: auto;
   font-size: 11px; font-weight: 600; letter-spacing: 0.3px; color: var(--text-3); white-space: nowrap;
-  background: var(--panel); border: 1px solid var(--border-soft); border-radius: 4px; padding: 1px 4px 1px 6px;
+  background: var(--panel); border: 1px solid var(--border-soft); border-radius: var(--r-m); padding: 1px 4px 1px 6px;
 }
 .pp3-ev {
   position: absolute; z-index: 3; width: 20px; height: 20px; margin: 0; padding: 0; transform: translate(-50%, -50%);
@@ -447,7 +450,7 @@
 .pp3-ev:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pp3-evcard {
   position: fixed; z-index: 10000; width: 380px; transform-origin: top left; pointer-events: none;
-  background: var(--elevated); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; box-shadow: var(--shadow);
+  background: var(--elevated); border: 1px solid var(--border); border-radius: var(--r-m); padding: 8px 10px; box-shadow: var(--shadow);
 }
 .pp3-evcard.pinned { pointer-events: auto; }
 .pp3-evcard-head { display: flex; align-items: baseline; gap: 8px; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--border-soft); font-size: 13px; color: var(--text-2); }
@@ -484,11 +487,11 @@
 .pp2-tabbody .pp-grid-role { grid-template-columns: 1fr 1fr; }
 .pp2-tabbody .pp-grid-role > :last-child:nth-child(3) { grid-column: 1 / -1; }
 .rl-role-name { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: var(--navy); margin: 2px 0 4px; }
-.rl-meter { position: relative; height: 14px; border-radius: 3px; background: rgba(var(--ink-rgb), 0.08); overflow: hidden; }
-.rl-meter > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.rl-meter { position: relative; height: 14px; border-radius: var(--r-s); background: rgba(var(--ink-rgb), 0.08); overflow: hidden; }
+.rl-meter > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--r-s); }
 .rl-meter-cap { margin-top: 6px; font-size: 14px; color: var(--text-3); }
-.rl-play { position: relative; height: 18px; border-radius: 3px; background: rgba(var(--ink-rgb), 0.08); }
-.rl-play-bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--navy); }
+.rl-play { position: relative; height: 18px; border-radius: var(--r-s); background: rgba(var(--ink-rgb), 0.08); }
+.rl-play-bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--r-s); background: var(--navy); }
 .rl-play-need, .rl-play-tol { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--text); }
 .rl-play-tol { background: var(--text-3); width: 1px; }
 .rl-why { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -496,7 +499,7 @@
 .rl-why b { font-variant-numeric: tabular-nums; }
 .rl-why b.up { color: var(--green); }
 .rl-why b.down { color: var(--red); }
-.rl-spark { width: 100%; height: 70px; display: block; background: rgba(var(--ink-rgb), 0.03); border-radius: 3px; }
+.rl-spark { width: 100%; height: 70px; display: block; background: rgba(var(--ink-rgb), 0.03); border-radius: var(--r-s); }
 .rl-spark-line { fill: none; stroke: var(--navy); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .rl-spark-mid { stroke: var(--border); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
 .rl-spark-empty { font-size: 14px; color: var(--text-3); padding: 12px 0; }
@@ -504,11 +507,11 @@
 .rl-hist td.neg { color: var(--red); }
 /* ---- Rollen-Zeichen in Tabellen (components/player/RoleBadge.tsx) ---- */
 .rl-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text-2); white-space: nowrap; }
-.rl-badge > i { width: 10px; height: 10px; border-radius: 2px; background: var(--green); flex: none; }
+.rl-badge > i { width: 10px; height: 10px; border-radius: var(--r-s); background: var(--green); flex: none; }
 .rl-badge.ok > i { background: var(--yellow); }
 .rl-badge.warn > i { background: var(--orange); }
 .rl-badge.bad > i { background: var(--red); }
-.rl-badge > b { font-size: 11px; font-weight: 700; color: var(--navy); border: 1px solid var(--navy); border-radius: 2px; padding: 0 3px; line-height: 14px; }
+.rl-badge > b { font-size: 11px; font-weight: 700; color: var(--navy); border: 1px solid var(--navy); border-radius: var(--r-s); padding: 0 3px; line-height: 14px; }
 
 /* Fenster „Mentor zuweisen“ (components/player/MentorModal.tsx) – feste Größe, Liste scrollt intern */
 .modal.mentor-modal { width: 1000px; max-width: 94vw; height: 560px; max-height: 88vh; display: flex; flex-direction: column; }
@@ -521,7 +524,7 @@
 .mentor-headrow { font-size: 12.5px; font-weight: 700; color: var(--text-3); border-bottom-color: var(--border); }
 .mentor-name { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mentor-fit { position: relative; display: flex; align-items: center; gap: 8px; }
-.mentor-track { display: block; width: 70px; height: 5px; border-radius: 3px; background: var(--bar-track); overflow: hidden; }
+.mentor-track { display: block; width: 70px; height: 5px; border-radius: var(--r-s); background: var(--bar-track); overflow: hidden; }
 .mentor-track i { display: block; height: 100%; background: var(--bar-fill); }
 .mentor-fit b { font-weight: 700; color: var(--text); }
 .mentor-learns { display: flex; flex-wrap: nowrap; gap: 10px; overflow: hidden; white-space: nowrap; }
@@ -532,14 +535,14 @@
 
 /* Fähigkeit anklicken → Verlauf im Reiter Entwicklung (Wunsch Pascal 12/2026); Auswahl dünn schwarz wie bei den Positionen */
 .pp2-srow.click { cursor: default; } /* normaler Pfeil (Wunsch Pascal), Klick wählt trotzdem */
-.pp2-srow.on { box-shadow: 0 0 0 1px var(--text); border-radius: 3px; position: relative; z-index: 1; }
+.pp2-srow.on { box-shadow: 0 0 0 1px var(--text); border-radius: var(--r-s); position: relative; z-index: 1; }
 
 /* Reiter Entwicklung: Attribut-Veränderungen seit … */
 .pp3-since { display: flex; flex-direction: column; gap: 8px; }
 .pp3-since-head { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 .pp3-date {
   position: relative; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; cursor: pointer;
-  border: 1px solid var(--border); border-radius: 4px; background: var(--panel); color: var(--text-3); font: 500 13px var(--font-ui);
+  border: 1px solid var(--border); border-radius: var(--r-m); background: var(--panel); color: var(--text-3); font: 500 13px var(--font-ui);
 }
 .pp3-date:hover { color: var(--text); }
 .pp3-date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }

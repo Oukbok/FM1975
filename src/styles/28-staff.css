@@ -18,20 +18,20 @@
 
 /* ---- Stärke 1–99 ------------------------------------------------------------ */
 .sf-lvl {
-  display: inline-grid; place-items: center; flex: 0 0 auto; min-width: 48px; height: 34px; padding: 0 6px; border-radius: 4px;
+  display: inline-grid; place-items: center; flex: 0 0 auto; min-width: 48px; height: 34px; padding: 0 6px; border-radius: var(--r-m);
   font-family: var(--font-ui); font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums;
   background: rgba(var(--ink-rgb), .08); color: var(--text);
 }
 .sf-lvl.dim { background: none; border: 1px dashed var(--border); color: var(--text-4); font-weight: 600; }
-.sf-lvl.big { min-width: 92px; height: 78px; border-radius: 6px; font-family: var(--font-display); font-size: 50px; font-weight: 600; }
-.sf-bar { position: relative; display: block; flex: 1 1 auto; min-width: 40px; height: 8px; border-radius: 4px; background: rgba(var(--ink-rgb), .09); overflow: hidden; }
-.sf-bar-fill { display: block; height: 100%; border-radius: 4px; }
+.sf-lvl.big { min-width: 92px; height: 78px; border-radius: var(--r-m); font-family: var(--font-display); font-size: 50px; font-weight: 600; }
+.sf-bar { position: relative; display: block; flex: 1 1 auto; min-width: 40px; height: 8px; border-radius: var(--r-m); background: rgba(var(--ink-rgb), .09); overflow: hidden; }
+.sf-bar-fill { display: block; height: 100%; border-radius: var(--r-m); }
 .sf-bar-mark { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--text-2); }
 
 /* ---- Stellenplan ------------------------------------------------------------ */
 .sf-slots, .sf-fx { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .sf-kpis { flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.sf-kpi { display: flex; flex-direction: column; min-width: 0; padding: 9px 13px 8px; border: 1px solid var(--border-soft); border-radius: 7px; background: rgba(var(--ink-rgb), .03); }
+.sf-kpi { display: flex; flex-direction: column; min-width: 0; padding: 9px 13px 8px; border: 1px solid var(--border-soft); border-radius: var(--r-l); background: rgba(var(--ink-rgb), .03); }
 .sf-kpi span { font-size: 15.5px; color: var(--text-3); }
 .sf-kpi b { font-family: var(--font-display); font-size: 32px; font-weight: 600; line-height: 1.15; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sf-kpi i { font-style: normal; font-size: 14.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -138,7 +138,7 @@
 .sf-skill-l { position: relative; padding-left: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sf-skill-l i { font-style: normal; font-size: 14px; color: var(--text-3); }
 .sf-skill.key .sf-skill-l, .sf-skill.key2 .sf-skill-l { color: var(--text); font-weight: 600; }
-.sf-skill.key .sf-skill-l::before, .sf-skill.key2 .sf-skill-l::before { content: ''; position: absolute; left: 0; top: 3px; bottom: 3px; width: 4px; border-radius: 2px; background: var(--pos-key); }
+.sf-skill.key .sf-skill-l::before, .sf-skill.key2 .sf-skill-l::before { content: ''; position: absolute; left: 0; top: 3px; bottom: 3px; width: 4px; border-radius: var(--r-s); background: var(--pos-key); }
 .sf-skill.key2 .sf-skill-l::before { width: 2px; left: 1px; background: var(--pos-key-2, var(--pos-key)); }
 .sf-skill > b { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
 .sf-skills-note { grid-column: 1 / -1; margin-top: 8px; font-size: 14.5px; color: var(--text-3); }

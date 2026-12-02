@@ -10,7 +10,7 @@
 
 /* Leiste */
 .fxp-strip { grid-column: 1 / -1; display: flex; align-items: center; gap: 30px; height: 96px; padding-right: 30px;
-  background: var(--panel); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-m); overflow: hidden; }
 .fxp-photo { position: relative; flex: 0 0 260px; align-self: stretch; overflow: hidden; background: var(--navy);
   -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent); mask-image: linear-gradient(90deg, #000 62%, transparent); }
 .fxp-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; filter: grayscale(1) contrast(1.05); }
@@ -26,8 +26,8 @@
 .fxp-team { display: inline-flex; align-items: center; gap: 22px; min-width: 0; }
 .fxp-team b { font-family: var(--font-display); font-size: 36px; font-weight: 600; text-transform: uppercase; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fxp-nocrest { width: 66px; height: 66px; }
-.fxp-score { flex: 0 0 auto; padding: 8px 18px; border-radius: 4px; background: rgba(var(--ink-rgb), .07); font-family: var(--font-display); font-size: 28px; font-weight: 600; color: var(--text-2); }
-.fxp-go { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px; border-radius: 4px; cursor: pointer;
+.fxp-score { flex: 0 0 auto; padding: 8px 18px; border-radius: var(--r-m); background: rgba(var(--ink-rgb), .07); font-family: var(--font-display); font-size: 28px; font-weight: 600; color: var(--text-2); }
+.fxp-go { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px; border-radius: var(--r-m); cursor: pointer;
   background: transparent; border: 2px solid var(--club-accent, var(--accent)); color: var(--club-accent, var(--accent));
   font-family: var(--font-display); font-size: 19px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; }
 .fxp-go:hover { background: rgba(var(--club-accent-rgb, var(--ink-rgb)), .08); }
@@ -50,7 +50,7 @@
 .fxp-table td:nth-child(6) { width: 112px; } /* Knopf „Bericht“ ohne Kürzung (test:audit) */
 .fxp-where { width: 70px; color: var(--text-2); }
 .fxp-opp { display: inline-flex; align-items: center; gap: 12px; font-weight: 600; }
-.fxp-res { display: inline-block; min-width: 46px; padding: 2px 6px; border-radius: 4px; text-align: center; font-weight: 800; background: rgba(var(--ink-rgb), .05); color: var(--text-2); }
+.fxp-res { display: inline-block; min-width: 46px; padding: 2px 6px; border-radius: var(--r-m); text-align: center; font-weight: 800; background: rgba(var(--ink-rgb), .05); color: var(--text-2); }
 .fxp-res.r-W { color: var(--pos); background: color-mix(in srgb, var(--pos) 14%, transparent); }
 .fxp-res.r-L { color: var(--neg); background: color-mix(in srgb, var(--neg) 14%, transparent); }
 .fxp-res.r-D { color: var(--text); }
@@ -62,10 +62,10 @@
 /* Saisonbilanz */
 .fxp-bil .dbox-body { display: flex; flex-direction: column; gap: 4px; }
 .fxp-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-.fxp-kpis > div { display: flex; flex-direction: column; align-items: center; padding: 10px 4px 8px; border-radius: 4px; background: rgba(var(--ink-rgb), .06); }
+.fxp-kpis > div { display: flex; flex-direction: column; align-items: center; padding: 10px 4px 8px; border-radius: var(--r-m); background: rgba(var(--ink-rgb), .06); }
 .fxp-kpis b { font-family: var(--font-display); font-size: 34px; font-weight: 600; line-height: 1.05; color: var(--text); }
 .fxp-kpis span { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
-.fxp-wdl { display: flex; height: 30px; margin-bottom: 8px; border-radius: 3px; overflow: hidden; }
+.fxp-wdl { display: flex; height: 30px; margin-bottom: 8px; border-radius: var(--r-s); overflow: hidden; }
 .fxp-wdl span { display: flex; align-items: center; justify-content: center; min-width: 52px; font-size: 14px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--navy-ink); white-space: nowrap; }
 .fxp-wdl .w { background: var(--pos); }
 .fxp-wdl .d { background: rgba(var(--ink-rgb), .38); }
@@ -84,7 +84,7 @@
 .fxp-cname { font-family: var(--font-display); font-size: 19px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fxp-cstat { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14.5px; }
 .fxp-cstat b { font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fxp-pill { flex: 0 0 auto; padding: 1px 7px; border-radius: 3px; font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; border: 1px solid currentColor; }
+.fxp-pill { flex: 0 0 auto; padding: 1px 7px; border-radius: var(--r-s); font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; border: 1px solid currentColor; }
 .fxp-pill.s-live { color: var(--club-accent, var(--accent)); }
 .fxp-pill.s-won { color: var(--pos); background: color-mix(in srgb, var(--pos) 12%, transparent); }
 .fxp-pill.s-out { color: var(--text-3); }
@@ -94,7 +94,7 @@
 .fxp-steps i.done { background: var(--pos); border-color: var(--pos); }
 .fxp-steps i.now { border: 2.5px solid var(--club-accent, var(--accent)); }
 .fxp-steps i.lost { background: var(--neg); border-color: var(--neg); }
-.fxp-prog { position: relative; height: 16px; border-radius: 3px; background: rgba(var(--ink-rgb), .08); overflow: hidden; }
+.fxp-prog { position: relative; height: 16px; border-radius: var(--r-s); background: rgba(var(--ink-rgb), .08); overflow: hidden; }
 .fxp-prog i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(var(--club-accent-rgb, var(--ink-rgb)), .35); }
 .fxp-prog span { position: relative; display: block; padding-left: 6px; font-size: 11.5px; font-weight: 700; line-height: 16px; color: var(--text-2); }
 .fxp-cside { display: flex; flex-direction: column; gap: 6px; min-width: 0; }

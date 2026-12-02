@@ -27,18 +27,18 @@
 .bil-tip { position: absolute; z-index: 3; pointer-events: none; min-width: 210px; max-width: 250px; padding: 8px 11px; border-radius: var(--btn-radius); background: var(--elevated); border: 1px solid var(--border); box-shadow: var(--shadow); }
 .bil-tip-h { color: var(--text-3); font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
 .bil-tip-cat { display: flex; align-items: center; gap: 7px; margin-top: 4px; color: var(--text); font-size: 14px; }
-.bil-tip-cat i { flex: none; width: 11px; height: 11px; border-radius: 2px; }
+.bil-tip-cat i { flex: none; width: 11px; height: 11px; border-radius: var(--r-s); }
 .bil-tip-v { margin-top: 2px; color: var(--text); font-family: var(--font-display); font-size: 19px; font-weight: 600; }
 .bil-tip-s { color: var(--text-3); font-size: 12.5px; }
 .bil-note { flex: none; margin-top: 8px; font-size: 13.5px; }
 .bil-key { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
-.bil-key i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-left: 8px; }
+.bil-key i { display: inline-block; width: 12px; height: 12px; border-radius: var(--r-s); margin-left: 8px; }
 .bil-key i.in { background: var(--bil-in-2); }
 .bil-key i.out { background: var(--bil-out-2); }
 .bil-key i.fin, .bil-legend i.fin { background: repeating-linear-gradient(45deg, var(--bil-in-8) 0 3px, var(--bil-hatch) 3px 5px) !important; }
 .bil-legend { display: flex; flex-direction: column; gap: 3px; }
 .bil-leg-row { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 8px; font-size: 14.5px; }
-.bil-leg-row i { width: 12px; height: 12px; border-radius: 2px; }
+.bil-leg-row i { width: 12px; height: 12px; border-radius: var(--r-s); }
 .bil-leg-row.zero { opacity: 0.45; }
 .bil-leg-l { color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bil-leg-v { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }

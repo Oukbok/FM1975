@@ -5,7 +5,7 @@
    ============================================================================= */
 
 /* --- Kopfleiste: Umschalter (nicht gewählt = ausgegraut, Hover in Farbe) --- */
-.hd-switch { display: inline-flex; align-items: center; gap: 10px; padding: 4px 8px; margin: 0 -8px; border: 0; border-radius: 6px; background: transparent; font: inherit; color: inherit; cursor: pointer; transition: filter 0.18s, opacity 0.18s, background 0.18s; }
+.hd-switch { display: inline-flex; align-items: center; gap: 10px; padding: 4px 8px; margin: 0 -8px; border: 0; border-radius: var(--r-m); background: transparent; font: inherit; color: inherit; cursor: pointer; transition: filter 0.18s, opacity 0.18s, background 0.18s; }
 .hd-switch.off { filter: grayscale(1); opacity: 0.5; }
 .hd-switch.off:hover, .hd-switch.off:focus-visible { filter: none; opacity: 1; background: rgba(var(--ink-rgb), 0.06); }
 .hd-bar .hd-right button.hd-switch, .hd-bar .hd-right button.hd-switch:hover, .hd-bar .hd-right button.hd-switch:focus, .hd-bar .hd-right button.hd-switch:active { background: transparent; box-shadow: none; transform: none; border: 0; color: inherit; }
@@ -19,7 +19,7 @@
 .hd-bar:has(.hd-switch) .hd-nav { gap: 3px; }
 
 /* --- Etikett „Dein Team“ --- */
-.ntj-tag { display: inline-block; margin-left: 8px; padding: 1px 6px; border: 1px solid var(--accent); border-radius: 4px; font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--accent); vertical-align: 1px; }
+.ntj-tag { display: inline-block; margin-left: 8px; padding: 1px 6px; border: 1px solid var(--accent); border-radius: var(--r-m); font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--accent); vertical-align: 1px; }
 
 /* --- Seite Nationalteam --- */
 .ntj-page { position: relative; }
@@ -53,7 +53,7 @@
 .ntj-table th { position: sticky; top: 0; z-index: 1; background: var(--panel); }
 .ntj-table tr.ntj-in td { background: rgba(var(--ink-rgb), 0.035); }
 .ntj-name { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
-.ntj-check { width: 22px; height: 22px; border-radius: 4px; border: 2px solid var(--text-4); background: transparent; cursor: pointer; padding: 0; position: relative; }
+.ntj-check { width: 22px; height: 22px; border-radius: var(--r-m); border: 2px solid var(--text-4); background: transparent; cursor: pointer; padding: 0; position: relative; }
 .ntj-check.on { border-color: var(--accent); background: var(--accent); }
 .ntj-check.on::after { content: ''; position: absolute; left: 6px; top: 2px; width: 6px; height: 11px; border: solid var(--club-accent-ink, var(--text-hi)); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 .ntj-check.xi { border-radius: 50%; }
@@ -64,7 +64,7 @@
 
 /* Rücktritt: Bestätigung fester Größe */
 .ntj-confirm-back { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(var(--shade-rgb), 0.45); }
-.ntj-confirm { width: 560px; height: 250px; display: flex; flex-direction: column; gap: 14px; padding: 24px 28px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 18px 50px rgba(var(--shade-rgb), 0.45); }
+.ntj-confirm { width: 560px; height: 250px; display: flex; flex-direction: column; gap: 14px; padding: 24px 28px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-l); box-shadow: 0 18px 50px rgba(var(--shade-rgb), 0.45); }
 .ntj-confirm h3 { margin: 0; font: 500 24px var(--font-display); text-transform: uppercase; letter-spacing: 1px; color: var(--text); }
 .ntj-confirm p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--text-2); }
 .ntj-confirm-btns { margin-top: auto; display: flex; justify-content: flex-end; gap: 12px; }
@@ -81,7 +81,7 @@
 /* --- Assistent: Nationalmannschaft (StepMode) --- */
 .ng-nat { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; min-height: 0; }
 .ng-natstep { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; }
-.ng-natlist { min-height: 0; overflow-y: auto; border: 1px solid var(--border-soft); border-radius: 6px; }
+.ng-natlist { min-height: 0; overflow-y: auto; border: 1px solid var(--border-soft); border-radius: var(--r-m); }
 .ng-natside { display: flex; flex-direction: column; gap: 12px; align-self: start; }
 .ng-natrow { width: 100%; display: grid; grid-template-columns: 26px minmax(0, 1fr) 90px 170px 34px; gap: 10px; align-items: center; padding: 6px 10px; border: 0; border-bottom: 1px solid var(--border-soft); background: transparent; color: var(--text); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
 .ng-natrow:disabled { cursor: default; }

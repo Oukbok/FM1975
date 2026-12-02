@@ -73,7 +73,7 @@
 }
 .ed-tab:hover { color: var(--text); background: transparent; }
 .ed-tab.on { color: var(--accent); border-bottom-color: var(--accent); }
-.ed-badge { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 10px; background: var(--panel-2); color: var(--text-2); font-size: 11px; text-align: center; }
+.ed-badge { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: var(--r-l); background: var(--panel-2); color: var(--text-2); font-size: 11px; text-align: center; }
 .ed-badge.bad { background: var(--red); color: #fff; }
 .ed-badge.good { background: var(--panel-2); color: var(--green); }
 
@@ -87,7 +87,7 @@
 .ed-btn.on:hover { filter: brightness(1.08); background: var(--accent); }
 .ed-btn.on svg { filter: brightness(0); }
 .ed-in {
-  width: 100%; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border-soft); background: var(--bg-2);
+  width: 100%; padding: 5px 8px; border-radius: var(--r-m); border: 1px solid var(--border-soft); background: var(--bg-2);
   color: var(--text); font: inherit; font-size: 13px;
 }
 .ed-in:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
@@ -99,9 +99,9 @@ textarea.ed-in { resize: vertical; line-height: 1.4; }
 .ed-list:focus, .ed-long:focus { height: 110px; }
 .ed-code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
 .ed-color { display: flex; gap: 6px; align-items: center; }
-.ed-color input[type='color'] { width: 30px; height: 28px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: none; cursor: pointer; flex-shrink: 0; }
+.ed-color input[type='color'] { width: 30px; height: 28px; padding: 0; border: 1px solid var(--border); border-radius: var(--r-m); background: none; cursor: pointer; flex-shrink: 0; }
 .ed-mini {
-  width: 22px; height: 22px; border: 1px solid var(--border-soft); border-radius: 5px; background: var(--panel-2);
+  width: 22px; height: 22px; border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--panel-2);
   color: var(--text-2); font-size: 10px; cursor: pointer; line-height: 1;
 }
 .ed-mini:hover { color: var(--accent); border-color: var(--accent-dim); }
@@ -153,7 +153,7 @@ textarea.ed-in { resize: vertical; line-height: 1.4; }
 
 /* --- Prüfergebnis --- */
 .ed-issues { display: flex; flex-direction: column; gap: 4px; }
-.ed-issue { display: flex; gap: 12px; padding: 7px 12px; background: var(--panel); border-radius: 6px; border-left: 3px solid var(--yellow); font-size: 13px; }
+.ed-issue { display: flex; gap: 12px; padding: 7px 12px; background: var(--panel); border-radius: var(--r-m); border-left: 3px solid var(--yellow); font-size: 13px; }
 .ed-issue.error { border-left-color: var(--red); }
 .ed-issue-lvl { width: 60px; font-weight: 700; color: var(--yellow); }
 .ed-issue.error .ed-issue-lvl { color: var(--red); }
@@ -173,7 +173,7 @@ textarea.ed-in { resize: vertical; line-height: 1.4; }
 
 /* Weltdaten (sections/World.tsx) */
 .ed-wd-countries { width: 230px; flex: none; display: flex; flex-direction: column; gap: 2px; max-height: 74vh; overflow: auto; }
-.ed-wd-country { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; text-align: left; padding: 6px 8px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--text-2); cursor: pointer; font: inherit; }
+.ed-wd-country { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; text-align: left; padding: 6px 8px; border: 1px solid transparent; border-radius: var(--r-m); background: transparent; color: var(--text-2); cursor: pointer; font: inherit; }
 .ed-wd-country:hover { background: var(--panel-2); color: var(--text); }
 .ed-wd-country.on { border-color: var(--accent); color: var(--text); }
 .ed-wd-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -187,7 +187,7 @@ textarea.ed-in { resize: vertical; line-height: 1.4; }
 
 /* Vereine › Wappen über die Jahre (sections/CrestEras.tsx) */
 .ed-crests { display: flex; flex-direction: column; gap: 6px; max-height: 330px; overflow: auto; }
-.ed-crest-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px 10px; align-items: center; padding: 6px 8px; border: 1px solid var(--border-soft); border-radius: 6px; }
+.ed-crest-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px 10px; align-items: center; padding: 6px 8px; border: 1px solid var(--border-soft); border-radius: var(--r-m); }
 .ed-crest-when { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ed-crest-when label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
 .ed-crest-year { width: 76px; }
@@ -217,12 +217,12 @@ textarea.ed-in { resize: vertical; line-height: 1.4; }
 }
 .ed-search-hit {
   display: grid; grid-template-columns: 130px 1fr; grid-template-rows: auto auto; gap: 1px 10px; text-align: left;
-  padding: 6px 8px; border: 0; border-radius: 5px; background: transparent; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; flex-shrink: 0;
+  padding: 6px 8px; border: 0; border-radius: var(--r-m); background: transparent; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; flex-shrink: 0;
 }
 .ed-search-hit.on { background: var(--panel-hover); }
 .ed-search-sec { grid-row: span 2; color: var(--text-3); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; padding-top: 2px; }
 .ed-search-val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ed-search-val mark { background: var(--accent-soft); color: var(--accent); border-radius: 2px; }
+.ed-search-val mark { background: var(--accent-soft); color: var(--accent); border-radius: var(--r-s); }
 .ed-search-path { font-size: 11px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ed-search-empty { padding: 10px; }
 .ed-btn:disabled { opacity: 0.45; cursor: default; }
@@ -272,18 +272,18 @@ button.ed-issue:hover .ed-issue-go { color: var(--accent); }
 .ed-era-row.on { color: var(--text); }
 
 /* --- Spielerfotos (PhotoGallery.tsx, sections/Photos.tsx) --- */
-.ed-photo-rights { font-size: 12.5px; color: var(--text-2); padding: 6px 10px; border-left: 3px solid var(--accent-dim); background: var(--panel-2); border-radius: 0 6px 6px 0; }
+.ed-photo-rights { font-size: 12.5px; color: var(--text-2); padding: 6px 10px; border-left: 3px solid var(--accent-dim); background: var(--panel-2); border-radius: 0 var(--r-m) var(--r-m) 0; }
 .ed-photos { display: flex; flex-direction: column; gap: 8px; }
 .ed-photo-bar { display: flex; gap: 10px; align-items: center; }
 .ed-photo-bar .ed-btn { white-space: nowrap; flex: none; }
 .ed-photo-list { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow: auto; }
-.ed-photo { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 8px; border: 1px solid var(--border-soft); border-radius: 6px; background: var(--bg-2); }
-.ed-photo img { width: 96px; height: 120px; object-fit: cover; object-position: 50% 22%; border-radius: 4px; border: 1px solid var(--border-soft); }
+.ed-photo { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 8px; border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--bg-2); }
+.ed-photo img { width: 96px; height: 120px; object-fit: cover; object-position: 50% 22%; border-radius: var(--r-m); border: 1px solid var(--border-soft); }
 .ed-photo-meta { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ed-photo-head { display: flex; gap: 8px; align-items: center; }
 .ed-photo-head .ed-label { flex: 1; }
 .ed-pose-chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.ed-pose { padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border-soft); background: var(--panel-2); color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer; }
+.ed-pose { padding: 3px 8px; border-radius: var(--r-m); border: 1px solid var(--border-soft); background: var(--panel-2); color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer; }
 .ed-pose:hover { border-color: var(--accent-dim); color: var(--text); }
 .ed-pose.on { border-color: var(--accent); background: var(--accent-soft); color: var(--text); font-weight: 700; }
 .ed-side.ed-photo-side { width: 470px; }
@@ -292,7 +292,7 @@ button.ed-issue:hover .ed-issue-go { color: var(--accent); }
 /* --- Spielerbild (Porträt, editor/PortraitEditor.tsx): Rahmen im Kopf-Format 512:600 --- */
 .ed-portrait { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
 .ed-portrait-frame {
-  position: relative; flex: none; overflow: hidden; border-radius: 6px; touch-action: none;
+  position: relative; flex: none; overflow: hidden; border-radius: var(--r-m); touch-action: none;
   border: 1px dashed var(--border); background: var(--bg-2);
 }
 .ed-portrait-frame.over { border-color: var(--accent); background: var(--accent-soft); }
@@ -317,9 +317,9 @@ button.ed-issue:hover .ed-issue-go { color: var(--accent); }
 
 /* --- Startseite „Datensätze“ (editor/sections/Home.tsx) --- */
 .ed-home { position: relative; }
-.ed-home.drop { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 6px; }
+.ed-home.drop { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: var(--r-m); }
 .ed-home-top { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; }
-.ed-card { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); min-height: 150px; }
+.ed-card { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--r-l); background: var(--panel); min-height: 150px; }
 .ed-card-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-3); }
 .ed-card-name { font-size: 20px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ed-card-name .ed-hint { font-size: 12px; font-weight: 500; }
@@ -335,7 +335,7 @@ button.ed-issue:hover .ed-issue-go { color: var(--accent); }
 .ed-home-bar .ed-sec { margin: 0 6px 0 0; }
 .ed-import-err {
   position: relative; display: flex; flex-direction: column; gap: 3px; padding: 10px 40px 10px 12px; border: 1px solid var(--red);
-  border-radius: 6px; background: var(--panel); color: var(--red); font-size: 13px; max-height: 140px; overflow: auto;
+  border-radius: var(--r-m); background: var(--panel); color: var(--red); font-size: 13px; max-height: 140px; overflow: auto;
 }
 .ed-import-err span { color: var(--text-2); }
 .ed-import-err .ed-mini { position: absolute; top: 8px; right: 8px; }
@@ -347,18 +347,18 @@ button.ed-issue:hover .ed-issue-go { color: var(--accent); }
 .ed-lib-state .ed-badge + .ed-badge { margin-left: 4px; }
 .ed-lib-acts { text-align: right; white-space: nowrap; }
 .ed-mini-btn {
-  height: 26px; padding: 0 9px; margin-left: 4px; border: 1px solid var(--border-soft); border-radius: 5px; background: var(--panel-2);
+  height: 26px; padding: 0 9px; margin-left: 4px; border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--panel-2);
   color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer;
 }
 .ed-mini-btn:hover { color: var(--text); border-color: var(--accent-dim); }
 .ed-mini-btn.danger:hover { color: var(--red); border-color: var(--red); }
 .ed-drop-hint {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
-  background: rgba(var(--bg-rgb), 0.82); color: var(--accent); font-size: 18px; font-weight: 700; border-radius: 6px;
+  background: rgba(var(--bg-rgb), 0.82); color: var(--accent); font-size: 18px; font-weight: 700; border-radius: var(--r-m);
 }
 /* Dialog: feste Größe (Wunsch Pascal) */
 .ed-dlg-back { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(var(--deep-rgb), 0.55); }
-.ed-dlg { width: 480px; height: 250px; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-2); box-shadow: 0 12px 40px rgba(var(--shade-rgb), 0.5); }
+.ed-dlg { width: 480px; height: 250px; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--r-l); background: var(--bg-2); box-shadow: 0 12px 40px rgba(var(--shade-rgb), 0.5); }
 .ed-dlg-title { padding: 14px 18px 8px; font-weight: 700; font-size: 16px; color: var(--text); }
 .ed-dlg-body { flex: 1; min-height: 0; overflow: auto; padding: 4px 18px; color: var(--text-2); line-height: 1.5; }
 .ed-dlg-body p { margin: 0; }
@@ -386,7 +386,7 @@ button.ed-issue:hover .ed-issue-go { color: var(--accent); }
 .ed-comp-tl { display: flex; flex-direction: column; gap: 6px; }
 .ed-comp-bar { position: relative; height: 40px; background: var(--bg-2); border: 1px solid var(--border-soft); border-radius: var(--radius-sm); overflow: hidden; }
 .ed-comp-seg {
-  position: absolute; top: 3px; bottom: 3px; border: 1px solid var(--border); border-radius: 5px; background: var(--panel-2);
+  position: absolute; top: 3px; bottom: 3px; border: 1px solid var(--border); border-radius: var(--r-m); background: var(--panel-2);
   color: var(--text-2); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; padding: 0 5px; overflow: hidden; min-width: 4px;
 }
 .ed-comp-seg span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

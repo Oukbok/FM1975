@@ -18,7 +18,7 @@
 .tro-cats {
   grid-column: 1 / -1; display: flex; align-items: stretch; gap: 2px; padding: 0 8px;
   background: linear-gradient(180deg, rgba(var(--panel-rgb), calc(0.9 * var(--glass))), rgba(var(--bg-rgb), calc(0.92 * var(--glass))));
-  border: 1px solid var(--border-soft); border-radius: 6px;
+  border: 1px solid var(--border-soft); border-radius: var(--r-m);
 }
 .tro-cab-modal .tro-cats { background: transparent; border: 0; border-bottom: 1px solid var(--border-soft); border-radius: 0; padding: 0; }
 .tro-cat {
@@ -31,7 +31,7 @@
 .tro-cat.active { color: var(--accent); border-bottom-color: var(--accent); }
 .tro-cat.none { color: var(--text-4); }
 .tro-cat-n {
-  min-width: 22px; padding: 1px 6px; border: 1px solid var(--border); border-radius: 4px;
+  min-width: 22px; padding: 1px 6px; border: 1px solid var(--border); border-radius: var(--r-m);
   font-family: var(--font-ui); font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--text-3); text-align: center;
 }
 .tro-cat.active .tro-cat-n { color: var(--accent); border-color: var(--accent); }
@@ -52,7 +52,7 @@
 .tro-t { color: var(--text); }
 .tro-sub { color: var(--text-3); font-size: 0.85em; }
 .tro-hist {
-  margin-left: 10px; padding: 1px 6px; border: 1px solid var(--border); border-radius: 4px;
+  margin-left: 10px; padding: 1px 6px; border: 1px solid var(--border); border-radius: var(--r-m);
   font-size: 11px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; color: var(--text-3); vertical-align: 2px;
 }
 .tro-none { padding: 22px 18px; color: var(--text-3); font-size: 15px; line-height: 1.5; }

@@ -11,7 +11,7 @@
 .mk.side tr.sel td:first-child { box-shadow: inset 4px 0 0 var(--club-accent, var(--accent)); }
 .mk.side .mk-rec { justify-content: center; }
 .cflag-tip { display: inline-flex; outline: none; cursor: default; }
-.cflag-tip:focus-visible { box-shadow: var(--focus-ring); border-radius: 2px; }
+.cflag-tip:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--r-s); }
 
 .mib { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px 22px 10px; color: var(--text); font-family: var(--font-ui); }
 .mib-empty { align-items: center; justify-content: center; color: var(--text-3); }
@@ -27,7 +27,7 @@
 .mib-marks { display: flex; flex-wrap: nowrap; align-items: center; gap: 5px; height: 30px; overflow: hidden; }
 /* Feste Zeilenhöhen und Markenbreiten (Wunsch Pascal): beim Durchschalten verrutscht nichts */
 .mib-marks .pos-badge { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 40px; height: 26px; }
-.mib-status { display: inline-flex; align-items: center; box-sizing: border-box; height: 28px; padding: 0 8px; border-radius: 3px; font-size: 14.5px; font-weight: 700; white-space: nowrap; color: var(--navy); background: rgba(var(--ink-rgb), 0.06); border: 1px solid rgba(var(--ink-rgb), 0.14); }
+.mib-status { display: inline-flex; align-items: center; box-sizing: border-box; height: 28px; padding: 0 8px; border-radius: var(--r-s); font-size: 14.5px; font-weight: 700; white-space: nowrap; color: var(--navy); background: rgba(var(--ink-rgb), 0.06); border: 1px solid rgba(var(--ink-rgb), 0.14); }
 .mib-name { margin: 0; font-family: var(--font-display); font-size: var(--mib-name, 42px); font-weight: 600; line-height: 1.1; letter-spacing: 0.3px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; min-width: 0; max-width: 100%; }
 /* Feste Höhe für den längsten Namen in voller Größe; kürzere/kleinere Namen sitzen unten, Marken darüber bleiben stehen */
 .mib-namebox { flex: none; height: var(--mib-name-h, 56px); display: flex; align-items: flex-end; min-width: 0; }
@@ -40,7 +40,7 @@
 .mib-free { color: var(--text-3); font-style: italic; font-weight: 500; }
 
 /* Empfehlung als Band in der Farbe der Stufe (wie der Kreis in der Tabelle) */
-.mib-rec { flex: none; display: flex; align-items: center; gap: 16px; padding: 9px 18px; border-radius: 6px; color: var(--navy-ink);
+.mib-rec { flex: none; display: flex; align-items: center; gap: 16px; padding: 9px 18px; border-radius: var(--r-m); color: var(--navy-ink);
   --mi-tone: var(--text-3); background: color-mix(in srgb, var(--mi-tone) 78%, var(--q-1)); }
 .mib-rec.t5 { --mi-tone: var(--st-5); }
 .mib-rec.t4 { --mi-tone: var(--st-5); }
@@ -53,7 +53,7 @@
 .mib-rec-txt span { font-size: 15.5px; opacity: 0.88; }
 
 .mib-keys { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.mib-key { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 10px 6px; background: var(--paper-sheet); border: 1px solid var(--border-soft); border-radius: 6px; }
+.mib-key { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 10px 6px; background: var(--paper-sheet); border: 1px solid var(--border-soft); border-radius: var(--r-m); }
 .mib-key > span { display: inline-flex; align-items: center; font-size: 15px; font-weight: 700; color: var(--text-3); }
 .mib-key-v { font-family: var(--font-display); font-size: var(--mib-big, 42px); font-weight: 600; line-height: 1.05; color: var(--text); }
 
@@ -62,7 +62,7 @@
 
 /* Charakter: 4 × 2 Kacheln, grün/gelb/rot/grau nach Stufe (Ausnahme vom monochromen Prinzip wie im Profil) */
 .mib-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
-.mib-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 6px 4px; border-radius: 5px; text-align: center; outline: none; cursor: default;
+.mib-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 6px 4px; border-radius: var(--r-m); text-align: center; outline: none; cursor: default;
   --mi-c: var(--text-3); background: color-mix(in srgb, var(--mi-c) 14%, transparent); }
 .mib-tile:focus-visible { box-shadow: var(--focus-ring); }
 .mib-tile.good { --mi-c: var(--st-5); }
@@ -90,14 +90,14 @@
 
 /* Knöpfe: eckig (kleiner Radius), nie Kapseln */
 .mib-row { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.mib-small { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--btn-h-m); padding: 0 10px; border-radius: 4px; cursor: pointer;
+.mib-small { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--btn-h-m); padding: 0 10px; border-radius: var(--r-m); cursor: pointer;
   font-family: var(--font-ui); font-size: 16.5px; font-weight: 700; white-space: nowrap;
   background: var(--btn-bg); color: var(--btn-text); border: 1px solid var(--btn-border); }
 .mib-small:hover:not(:disabled) { background: var(--btn-bg-hover); border-color: var(--btn-border-hover); }
 .mib-small.on { background: var(--panel-2); color: var(--text-3); border-color: var(--border-soft); font-weight: 600; }
 .mib-small:disabled { cursor: default; color: var(--btn-off-text); opacity: var(--btn-off-opacity); }
 .mib-small.on:disabled { opacity: 1; }
-.mib-deal { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; height: 66px; padding: 0 8px; border-radius: 4px; cursor: pointer; border: 1px solid transparent; font-family: var(--font-ui); }
+.mib-deal { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; height: 66px; padding: 0 8px; border-radius: var(--r-m); cursor: pointer; border: 1px solid transparent; font-family: var(--font-ui); }
 .mib-deal-t { font-size: 18px; font-weight: 700; white-space: nowrap; }
 .mib-deal-s { max-width: 100%; font-size: 14.5px; font-weight: 500; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mib-deal.primary { background: var(--btn-on-bg); color: var(--btn-on-text); border-color: var(--btn-on-border); }

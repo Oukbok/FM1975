@@ -7,7 +7,7 @@
 .modal.mr-modal.mr2 {
   zoom: 1; width: 96%; height: 95%;
   display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 14px;
-  padding: 16px 30px 22px; border-radius: 10px;
+  padding: 16px 30px 22px; border-radius: var(--r-l);
   background: var(--bg); color: var(--text); font-family: var(--font-ui);
 }
 .mr2 svg.game-icon { width: auto; height: auto; }
@@ -26,7 +26,7 @@
 .mr2-motm-h { font-family: var(--font-display); font-size: 15px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-3); }
 .mr2-motm-p { display: inline-flex; align-items: center; gap: 12px; font-size: 19px; }
 .mr2-motm-p b { font-weight: 600; color: var(--text); }
-.mr2-motm-p em { font-style: normal; color: var(--text-2); font-size: 16px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; }
+.mr2-motm-p em { font-style: normal; color: var(--text-2); font-size: 16px; padding: 2px 8px; border: 1px solid var(--border); border-radius: var(--r-m); }
 
 /* Unterer Teil: Ticker | Statistik/Aufstellungen */
 .mr2-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; min-height: 0; }

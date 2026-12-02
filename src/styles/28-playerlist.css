@@ -24,7 +24,7 @@
 .mk.pl .mk-only-wrap { gap: 13.33px; font-size: 18.67px; color: var(--text); }
 .mk.pl .mk-extra { font-size: 18.67px; color: var(--text); }
 .mk.pl .mk-kv { gap: 8px; }
-.mk.pl .mk-need { font-size: 17.33px; padding: 4px 9.33px; border: 1.33px solid var(--border); border-radius: 4px; background: var(--pop-bg, transparent); color: var(--text); line-height: 1.2; }
+.mk.pl .mk-need { font-size: 17.33px; padding: 4px 9.33px; border: 1.33px solid var(--border); border-radius: var(--r-m); background: var(--pop-bg, transparent); color: var(--text); line-height: 1.2; }
 .mk.pl .mk-need.short { color: var(--neg); border-color: currentColor; }
 
 /* ---- Tabelle: feste Spalten, Zellen 0 8px (×4/3), alles × --pl-scale ---- */
@@ -148,3 +148,27 @@ span.pl-money { font-weight: 400; }
 [data-fs] .mk.pl .pl-table .pl-sub { font-size: max(17.6px, calc(17.33px * var(--s))); }
 [data-fs] .mk.pl .pl-table .pos-badge, [data-fs] .mk.pl .pl-table .pb-more-n { font-size: max(17.6px, calc(14.67px * var(--s))); }
 [data-fs] .mk.pl .pl-table .mk-rec-c { font-size: max(17.6px, calc(16px * var(--s))); }
+
+/* ---- Eigene Spielerlisten (components/playerList/PlayerTable.tsx, Paket 5): gleiche Tabelle,
+   zusätzliche Spalten für Rückennummer, Zustandssymbole, Kaderstatus, kleine Zahlen, Ausfall ---- */
+.mk.pl.own { --pl-scale: 0.75; }
+.mk .pl-table th.pl-w-nr { width: calc(72px * var(--s)) !important; }
+.mk .pl-table th.pl-w-icon { width: calc(112px * var(--s)) !important; }
+.mk .pl-table th.pl-w-role { width: calc(170px * var(--s)) !important; }
+.mk .pl-table th.pl-w-int { width: calc(72px * var(--s)) !important; }
+.mk .pl-table th.pl-w-status { width: calc(170px * var(--s)) !important; }
+.mk .pl-table th.pl-w-talk { width: calc(76px * var(--s)) !important; }
+.mk .pl-table th.pl-w-text { width: calc(180px * var(--s)) !important; }
+.mk .pl-table th.pl-w-act2 { width: calc(220px * var(--s)) !important; }
+.mk.own .pl-table tr.pl-empty td { color: var(--text-3); text-align: center; }
+.mk.own .pl-table tbody tr.clickable:hover td { background: rgba(var(--ink-rgb), 0.04); }
+.mk.own .pl-table td .neg { color: var(--neg); }
+/* Startelf/Bank als Wort in der Unterzeile statt getönter Zeilen */
+.pl-squadrole.xi { color: var(--text-2); font-weight: 600; }
+.pl-squadrole.bench { color: var(--text-2); }
+/* Rückennummer: sieht aus wie die Zahl der Zeile, Rahmen/Pfeil erst beim Zeigen (Klick vergibt neu) */
+.mk .pl-table .sel3.pl-shirt { height: calc(40px * var(--s)); min-height: 0; padding: 0 calc(4px * var(--s)); justify-content: center; border-color: transparent; background: transparent;
+  font-family: var(--font-ui); font-size: calc(24px * var(--s)); font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.mk .pl-table .sel3.pl-shirt .sel3-val { flex: 0 1 auto; text-align: center; }
+.mk .pl-table .sel3.pl-shirt .sel3-chev { display: none; }
+.mk .pl-table tr:hover .sel3.pl-shirt, .mk .pl-table .sel3.pl-shirt.open { border-color: var(--border); background: var(--btn-bg); }

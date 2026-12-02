@@ -324,8 +324,13 @@
   --glass-filter: none;
   --card-filter: blur(10px);
   color-scheme: dark;
-  --radius: 14px;
-  --radius-sm: 9px;
+  /* Eckenradien (Paket 4, 12/2026): nur diese drei Stufen, keine Pillen/Kapseln.
+     Kreise bleiben 50 %. --radius/--radius-sm/--btn-radius zeigen auf diese Stufen. */
+  --r-s: 3px;
+  --r-m: 5px;
+  --r-l: 8px;
+  --radius: var(--r-l);
+  --radius-sm: var(--r-l);
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 18px 55px rgba(0, 0, 0, 0.6);
 
@@ -335,7 +340,7 @@
   --btn-h-s: 32px;
   --btn-h-m: 40px;
   --btn-h-l: 48px;
-  --btn-radius: 6px;
+  --btn-radius: var(--r-m);
   --btn-font: 15px;
   --btn-bg: rgba(255, 255, 255, 0.045);
   --btn-bg-hover: rgba(255, 255, 255, 0.09);
@@ -434,7 +439,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=date]),
    weiß auf dunklen Bühnen). Lage außerhalb des Inhalts: 32-scroll.css. */
 ::-webkit-scrollbar { width: var(--sb-w); height: var(--sb-w); }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(var(--ink-rgb), var(--sb-alpha)); border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: rgba(var(--ink-rgb), var(--sb-alpha)); border-radius: var(--r-m); }
 ::-webkit-scrollbar-thumb:hover { background: rgba(var(--ink-rgb), var(--sb-alpha-hover)); }
 @supports not selector(::-webkit-scrollbar) {
   * { scrollbar-width: thin; scrollbar-color: rgba(var(--ink-rgb), var(--sb-alpha)) transparent; }
@@ -596,7 +601,7 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.2px; }
   min-width: 0;
   flex: 0 1 100px;
   padding: 0 0 7px;
-  border-radius: 9px;
+  border-radius: var(--r-l);
   overflow: hidden;
   background: var(--panel);
   border: 1px solid var(--border-soft);
@@ -727,7 +732,7 @@ button.active {
   gap: 10px;
   font-size: 15px;
   padding: 11px 26px;
-  border-radius: 12px;
+  border-radius: var(--r-l);
 }
 .btn-continue.paused {
   background: linear-gradient(135deg, var(--primary), var(--primary-2));
@@ -854,7 +859,7 @@ button.active {
   gap: 3px;
   min-width: 74px;
   padding: 7px 12px 5px;
-  border-radius: 10px;
+  border-radius: var(--r-l);
   border: none;
   background: transparent;
   color: var(--text-3);
@@ -873,7 +878,7 @@ button.active {
   transform: translateX(-50%);
   width: 26px;
   height: 3px;
-  border-radius: 3px;
+  border-radius: var(--r-s);
   background: var(--accent);
   /* KEIN Glow (box-shadow) – bewusst entfernt, siehe Header-Design-Regel */
 }
@@ -904,7 +909,7 @@ tr.me:hover { background: rgba(var(--accent-rgb), 0.16); }
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: 7px;
+  border-radius: var(--r-l);
   font-weight: 800;
   font-size: 12px;
   background: var(--panel-2);
@@ -945,8 +950,8 @@ tr.me:hover { background: rgba(var(--accent-rgb), 0.16); }
 
 .attr-bar-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
 .attr-bar-row .lbl { flex: 0 0 118px; font-size: 12px; color: var(--text-2); }
-.attr-bar-track { flex: 1; height: 8px; border-radius: 5px; background: var(--panel-2); overflow: hidden; }
-.attr-bar-fill { height: 100%; border-radius: 5px; transition: width 0.5s ease; }
+.attr-bar-track { flex: 1; height: 8px; border-radius: var(--r-m); background: var(--panel-2); overflow: hidden; }
+.attr-bar-fill { height: 100%; border-radius: var(--r-m); transition: width 0.5s ease; }
 .attr-bar-row .attr-num { flex: 0 0 28px; text-align: right; font-size: 12px; }
 
 /* Sterne */
@@ -971,7 +976,7 @@ tr.me:hover { background: rgba(var(--accent-rgb), 0.16); }
   align-items: center;
   gap: 5px;
   padding: 3px 9px;
-  border-radius: 20px;
+  border-radius: var(--r-l);
   font-size: 11px;
   font-weight: 700;
   background: var(--panel-2);
@@ -981,7 +986,7 @@ tr.me:hover { background: rgba(var(--accent-rgb), 0.16); }
 .pill.away { color: var(--accent); border-color: rgba(var(--accent-rgb), 0.4); }
 
 .crest {
-  border-radius: 8px;
+  border-radius: var(--r-l);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1035,7 +1040,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
 .modal {
   background: linear-gradient(180deg, var(--panel), var(--bg-2));
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: var(--r-l);
   box-shadow: var(--shadow-lg);
   width: 100%;
   max-width: 900px;
