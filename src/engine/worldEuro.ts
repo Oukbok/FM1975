@@ -6,9 +6,11 @@ import { CupState } from '../types';
 import { accessSlots, euroFormat } from '../data/euroFormats';
 import { WorldCountry, WorldState } from './worldTypes';
 import { countryLevel } from './worldCountries';
+import { truncCoef } from './coefPoints';
 
 // -----------------------------------------------------------------------------
-// Koeffizienten aus den Europapokal-Ergebnissen
+// Erfolgspunkte je Verein (alte Spiel-Formel) – nur noch Marke/Sponsoren/Vereinsgröße.
+// Die Fünfjahreswertung rechnet nach dem UEFA-Modell: engine/coefPoints.ts `seasonCoefPoints`.
 // -----------------------------------------------------------------------------
 export function seasonEuroPoints(cups: Record<EuroCompId, CupState | null> | undefined): Record<string, number> {
   const pts: Record<string, number> = {};
@@ -34,8 +36,9 @@ export function seasonEuroPoints(cups: Record<EuroCompId, CupState | null> | und
   return pts;
 }
 
+/** Saisonwert anhängen – wie die UEFA auf drei Stellen abgeschnitten; höchstens fünf Saisons. */
 export function pushCoef(arr: number[], v: number): void {
-  arr.push(Math.round(v * 100) / 100);
+  arr.push(truncCoef(v));
   while (arr.length > 5) arr.shift();
 }
 export const coefSum = (arr: number[]) => arr.reduce((a, b) => a + b, 0);

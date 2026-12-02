@@ -49,7 +49,7 @@ export const INFO_TEXTS = {
   },
   fuenfjahreswertung: {
     title: 'Fünfjahreswertung',
-    text: 'Die Länderwertung des Europapokals: Je Saison bekommt ein Land den Durchschnitt der Punkte seiner Starter (1 je Teilnahme, 2 je gewonnene Runde und für den Titel, in Gruppen 1 je Sieg und ½ je Remis). Die Summe der letzten fünf Saisons ergibt den Rang, der Rang die Startplätze der nächsten Saison in jedem Wettbewerb. Für dein Land stehen sie damit fest; die anderen Länder werden beim Saisonwechsel mit der laufenden Saison neu gereiht. Die ganze Tabelle (Statistiken › International › Fünfjahreswertung) zählt die laufende Saison live mit; ein Klick auf Saisonpunkte zeigt die Punkte je Verein.',
+    text: 'Die Länderwertung des Europapokals: Je Saison bekommt ein Land den Durchschnitt der Punkte seiner Starter – wie beim historischen Vorbild: 2 je Sieg, 1 je Remis, dazu Bonuspunkte für erreichte Runden und Gruppenphasen nach den Regeln der Epoche. Beim Spielstart stehen die echten Werte der fünf Vorsaisons. Die Summe der letzten fünf Saisons ergibt den Rang, der Rang die Startplätze der nächsten Saison in jedem Wettbewerb. Für dein Land stehen sie damit fest; die anderen Länder werden beim Saisonwechsel mit der laufenden Saison neu gereiht. Die ganze Tabelle (Statistiken › International › Fünfjahreswertung) zählt die laufende Saison live mit; ein Klick auf Saisonpunkte zeigt die Punkte je Verein.',
     wiki: 'league-system',
   },
   laenderprofil: {

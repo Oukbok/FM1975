@@ -4,7 +4,7 @@
 // zweite Rechnung des Spiels:
 //   • abgeschlossene Saisons = `WorldCountry.coef`/`germanCoef` über game/coefficients.ts,
 //   • laufende Saison „live“ = dieselbe Formel wie der Saisonwechsel (engine/worldEuro.ts
-//     `seasonEuroPoints` auf `g.euroCups`, Ø je Starter des Landes, Heimatland wie
+//     `seasonCoefPoints` (engine/coefPoints.ts, UEFA-Modell) auf `g.euroCups`, Ø je Starter des Landes, Heimatland wie
 //     `advanceWorldSeason`: voller Verein oder deutscher Sim-Verein),
 //   • Fenster wie 5-jahres-wertung.de: vier abgeschlossene + laufende Saison; „Platz“ = Reihung
 //     nach diesem Fenster, „Vorjahr“ = amtliche Reihung nach der letzten abgeschlossenen Saison
@@ -19,7 +19,8 @@
 import { accessSlots, euroCompName } from '../data/euroFormats';
 import type { EuroCompId } from '../data/europe';
 import { seasonStartYear } from '../data/timeline';
-import { isForeignId, seasonEuroPoints } from '../engine/world';
+import { isForeignId } from '../engine/world';
+import { coefClubPoints, seasonCoefPoints, truncCoef, type CoefCupIn, type CoefMatch, type CoefRoundIn } from '../engine/coefPoints';
 import type { CupState } from '../types';
 import { coefTable, type CoefComp, type CoefTable } from './coefficients';
 import { compClubName } from './competitionView';
@@ -27,7 +28,7 @@ import { archivedSeason, type ArchCup } from './leagueArchive';
 import type { Game } from './state';
 
 const COMPS: CoefComp[] = ['ec', 'cwc', 'uefa'];
-const round2 = (v: number) => Math.round(v * 100) / 100;
+const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
 export type ClubState = 'in' | 'out' | 'won';
 export interface CoefClub { id: string; name: string; comps: CoefComp[]; pts: number; state?: ClubState }
@@ -98,7 +99,7 @@ function liveClubs(g: Game, homeKey: string): Map<string, CoefClub[]> {
   const out = new Map<string, CoefClub[]>();
   const cups = g.euroCups;
   if (!cups) return out;
-  const pts = seasonEuroPoints(cups as Record<EuroCompId, CupState | null>);
+  const pts = seasonCoefPoints(cups as Record<EuroCompId, CupState | null>);
   const seen = new Map<string, CoefClub>();
   for (const comp of COMPS) {
     const cup = cups[comp];
@@ -122,24 +123,35 @@ function liveClubs(g: Game, homeKey: string): Map<string, CoefClub[]> {
   return out;
 }
 
-/** Abgeschlossene Saison aus dem Liga-Archiv nachgerechnet (gleiche Punkte wie seasonEuroPoints). */
+/** Abgeschlossene Saison aus dem Liga-Archiv nachgerechnet (gleiche Punkte wie seasonCoefPoints). */
 function archivedClubs(g: Game, season: string, homeKey: string): Map<string, CoefClub[]> | null {
   const a = archivedSeason(g, season);
   if (!a || !COMPS.some((c) => a.cups[c])) return null;
-  const pts: Record<string, number> = {};
+  const year = seasonStartYear(season);
   const comps: Record<string, CoefComp[]> = {};
-  const add = (id: string, v: number) => { pts[id] = (pts[id] ?? 0) + v; };
+  const input: CoefCupIn[] = [];
   for (const comp of COMPS) {
     const cup: ArchCup | undefined = a.cups[comp];
     if (!cup) continue;
     const ids = new Set<string>();
-    for (const r of cup.rounds) {
-      for (const t of r.t) { ids.add(t[0]); ids.add(t[1]); if (t[5]) add(t[5], 2); }
-      for (const gr of r.g ?? []) for (const row of gr.r) { ids.add(row[0]); add(row[0], row[2] + row[3] * 0.5); }
-    }
-    for (const id of ids) { add(id, 1); (comps[id] ??= []).push(comp); }
-    if (cup.winner) add(cup.winner, 2);
+    const rounds: CoefRoundIn[] = cup.rounds.map((r) => {
+      const matches: CoefMatch[] = [];
+      r.t.forEach((t, i) => {
+        const l = r.l?.[i];
+        if (l && l[2] !== 2) { matches.push([t[0], t[1], l[0], l[1]], [t[0], t[1], t[2] - l[0], t[3] - l[1]]); }
+        else matches.push([t[0], t[1], t[2], t[3]]);
+      });
+      const clubs = r.g?.length ? r.g.flatMap((gr) => gr.r.map((row) => row[0])) : r.t.flatMap((t) => [t[0], t[1]]);
+      for (const id of clubs) ids.add(id);
+      return {
+        name: r.n, clubs, matches, league: r.k === 'l',
+        groups: r.g?.map((gr) => ({ order: gr.r.map((row) => row[0]), wd: Object.fromEntries(gr.r.map((row) => [row[0], [row[2], row[3]] as [number, number]])) })),
+      };
+    });
+    for (const id of ids) (comps[id] ??= []).push(comp);
+    input.push({ comp, year, rounds, participants: [] });
   }
+  const pts = coefClubPoints(input);
   const out = new Map<string, CoefClub[]>();
   for (const id of Object.keys(comps)) {
     const land = countryOfClub(g, id, homeKey);
@@ -151,7 +163,7 @@ function archivedClubs(g: Game, season: string, homeKey: string): Map<string, Co
   return out;
 }
 
-const avgOf = (list: CoefClub[] | undefined) => (list?.length ? round2(list.reduce((s, c) => s + c.pts, 0) / list.length) : 0);
+const avgOf = (list: CoefClub[] | undefined) => (list?.length ? truncCoef(list.reduce((s, c) => s + c.pts, 0) / list.length) : 0);
 
 /** Fünfjahreswertung mit laufender Saison; null = keine Hintergrund-Welt. */
 export function coefBoard(g: Game): CoefBoard | null {
@@ -169,9 +181,9 @@ export function coefBoard(g: Game): CoefBoard | null {
     for (const c of clubs ?? []) for (const k of c.comps) byComp[k]++;
     return {
       key: r.key, name: r.name, home: r.home, prev: r.seasons.some((v) => v != null) ? r.rank : null, official: r.rank,
-      seasons: cols, total: round2(cols.reduce<number>((s, v) => s + (v ?? 0), 0)),
+      seasons: cols, total: round3(cols.reduce<number>((s, v) => s + (v ?? 0), 0)),
       teams: hasLive ? { total: clubs?.length ?? 0, alive: (clubs ?? []).filter((c) => c.state !== 'out').length, byComp } : null,
-      teamPts: hasLive ? round2((clubs ?? []).reduce((s, c) => s + c.pts, 0)) : null,
+      teamPts: hasLive ? round3((clubs ?? []).reduce((s, c) => s + c.pts, 0)) : null,
       fixedSlots: r.home ? r.slots : null,
     };
   });
@@ -181,7 +193,7 @@ export function coefBoard(g: Game): CoefBoard | null {
     const s = accessSlots(nextY, i + 1);
     return {
       key: r.key, name: r.name, home: r.home, rank: i + 1, prev: r.prev, seasons: r.seasons, total: r.total,
-      teams: r.teams, teamPts: r.teamPts, gap: i ? round2(base[i - 1].total - r.total) : null,
+      teams: r.teams, teamPts: r.teamPts, gap: i ? round3(base[i - 1].total - r.total) : null,
       slots: r.fixedSlots ?? { ec: s.ec, cwc: s.cwc, uefa: s.uefa }, fixed: !!r.fixedSlots, band: 0,
     };
   });
@@ -211,9 +223,9 @@ export function coefBreakdown(g: Game, b: CoefBoard, key: string, col: number): 
   const isLive = col === b.live;
   const clubs = isLive ? liveClubs(g, homeKey).get(key) : archivedClubs(g, season, homeKey)?.get(key);
   if (!clubs?.length) return null;
-  const sum = round2(clubs.reduce((s, c) => s + c.pts, 0));
-  const avg = round2(sum / clubs.length);
-  if (!isLive && (row.seasons[col] == null || Math.abs(avg - row.seasons[col]!) > 0.011)) return null;
+  const sum = round3(clubs.reduce((s, c) => s + c.pts, 0));
+  const avg = truncCoef(sum / clubs.length);
+  if (!isLive && (row.seasons[col] == null || Math.abs(avg - row.seasons[col]!) > 0.0015)) return null;
   return { season, live: isLive, clubs: [...clubs].sort((x, y) => y.pts - x.pts || x.name.localeCompare(y.name)), sum, avg };
 }
 
@@ -234,8 +246,8 @@ export function breakdownCells(g: Game, b: CoefBoard): Set<string> {
     for (const row of b.rows) {
       const clubs = map.get(row.key);
       if (!clubs?.length) continue;
-      const avg = round2(clubs.reduce((s, c) => s + c.pts, 0) / clubs.length);
-      if (col === b.live || (row.seasons[col] != null && Math.abs(avg - row.seasons[col]!) <= 0.011)) out.add(`${row.key}|${col}`);
+      const avg = truncCoef(clubs.reduce((s, c) => s + c.pts, 0) / clubs.length);
+      if (col === b.live || (row.seasons[col] != null && Math.abs(avg - row.seasons[col]!) <= 0.0015)) out.add(`${row.key}|${col}`);
     }
   });
   return out;

@@ -44,7 +44,7 @@ export interface CoefTable {
 }
 
 const N = 5;
-const round2 = (v: number) => Math.round(v * 100) / 100;
+const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
 /** Fünfjahreswertung der laufenden Saison; null = keine Hintergrund-Welt. */
 export function coefTable(g: Game): CoefTable | null {
@@ -62,12 +62,12 @@ export function coefTable(g: Game): CoefTable | null {
   const homeKey = COUNTRY_BY_CC[homeCountryOf(g)]?.key ?? 'Deutschland';
   const ordered: Omit<CoefRow, 'rank' | 'slots'>[] = list.map((c) => ({
     key: c.name, name: COUNTRY_BY_KEY[c.name]?.name ?? c.name,
-    home: false, seasons: cols(c.coef), total: round2(coefSum(c.coef)),
+    home: false, seasons: cols(c.coef), total: round3(coefSum(c.coef)),
   }));
   // Heimatland an seinem Rang wie im Saisonwechsel (germanRank; ohne Wertung Rang 2).
   ordered.splice(Math.min(de - 1, ordered.length), 0, {
     key: homeKey, name: COUNTRY_BY_CC[homeCountryOf(g)]?.name ?? homeKey, home: true,
-    seasons: cols(w.germanCoef), total: round2(coefSum(w.germanCoef)),
+    seasons: cols(w.germanCoef), total: round3(coefSum(w.germanCoef)),
   });
   const rows: CoefRow[] = ordered.map((r, i) => {
     const s = accessSlots(next, i + 1);

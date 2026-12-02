@@ -19,7 +19,8 @@ import { seasonLabelOf } from '../data/world/countries';
 import { NATION_BY_CODE, confLabel, confOf, nationExists, type NationDef } from '../data/nationalTeams';
 import { repTargetAt } from '../data/leagueReputation';
 import { seasonStartYear } from '../data/timeline';
-import { coefRowOf, coefTable } from './coefficients';
+import { coefRowOf } from './coefficients';
+import { coefBoard } from './coefBoard';
 import { leagueArchive } from './leagueArchive';
 import { leagueRepInfo, leagueRepLabel } from './leagueRepGame';
 import { homeCountryOf, type Game } from './state';
@@ -126,6 +127,8 @@ export interface CountryRep {
   /** Punkte der letzten fünf Saisons (älteste zuerst) und deren Saisons. */
   seasons: (number | null)[];
   seasonLabels: string[];
+  /** Spalte der laufenden Saison (live) in `seasons`; -1 = keine. */
+  liveCol: number;
   next: string;
 }
 
@@ -135,14 +138,15 @@ export function countryRep(g: Game, ref: CountryRef): CountryRep | null {
   const w = g.world;
   const info = ref.kind === 'world' ? leagueRepInfo(g, ref.key, y) : null;
   const hist = repTargetAt(ref.key, y);
-  // Fünfjahreswertung aus derselben Quelle wie Statistiken › Ligensystem (game/coefficients.ts).
-  const t = w ? coefTable(g) : null;
+  // Fünfjahreswertung aus derselben Quelle wie die Tabelle Statistiken › International › Fünfjahreswertung
+  // (game/coefBoard.ts: vier abgeschlossene Saisons + laufende Saison live, Platz nach diesem Fenster).
+  const t = w ? coefBoard(g) : null;
   const row = t ? coefRowOf(t, ref.kind === 'home' ? (t.rows.find((r) => r.home)?.key ?? ref.key) : ref.key) : null;
   const rank = row?.rank ?? null, of = t?.rows.length ?? 0, coef = row?.total ?? null;
   const slots: CountryRep['slots'] = row && t ? t.comps.map((c) => ({ label: c.name, n: row.slots[c.id] })) : [];
   return {
     rep: info?.rep ?? hist, hist, delta: info?.delta ?? null, live: !!info,
-    mode: leagueRepLabel(g.leagueRepMode), rank, of, coef: coef == null ? null : Math.round(coef * 10) / 10, slots,
+    mode: leagueRepLabel(g.leagueRepMode), rank, of, coef, slots, liveCol: t?.live ?? -1,
     seasons: row?.seasons ?? [], seasonLabels: t?.seasons ?? [], next: t?.next ?? g.season,
   };
 }

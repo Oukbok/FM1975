@@ -11,6 +11,7 @@
 //     Länder mit Daten die echten Teilnehmer (`euro`).
 // Ohne Daten, Start 1975 und Deutschland bleibt alles wie bisher (overlay entfällt).
 // =============================================================================
+import { seedCoefficients } from './coefSeed';
 import type { EuroClub, EuroCompId } from '../data/europe';
 import { COUNTRY_SPLITS } from '../data/worldSeed';
 import { CLUB_SEEDS, SECOND_LIGA_NORD_SEEDS, SECOND_LIGA_SUED_SEEDS } from '../data/generate';
@@ -157,7 +158,8 @@ export function worldOverlay(opts: OverlayOpts) {
       for (const e of Object.values(euroClubs)) if (e.country === key) delete euroClubs[e.id];
       germanyAbroad(w, euroClubs, year, r);
     }
-    // 4) Starter der Startsaison
+    // 4) Echte Fünfjahreswertung der fünf Vorsaisons (engine/coefSeed.ts), dann die Starter der Startsaison
+    seedCoefficients(w, year, COUNTRY_BY_CC[opts.home]?.key ?? 'Deutschland');
     const part = euroParticipants(w, euroClubs, year);
     for (const def of WORLD_COUNTRIES) {
       if (def.cc === opts.home) continue;
