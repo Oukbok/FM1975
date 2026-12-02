@@ -14,8 +14,9 @@ import { fmtPrice, vColor } from '../../../ui/format';
 import { moneyOfRow } from '../../../game/knownMoney';
 import { priceSpanText } from '../../../components/EstMoney';
 import { LevelBoxes } from '../../../ui/StepBoxes';
+import { StarRating } from '../../../components/StarRating';
+import { starSpan } from '../../../game/knowledge';
 
-const f1 = (x: number) => x.toLocaleString('de-DE', { minimumFractionDigits: x % 1 ? 1 : 0, maximumFractionDigits: 2 });
 
 export function OvEst({ e }: { e: Estimate }) {
   if (e.exact) return <b style={{ color: vColor(e.ov) }}>{e.ov}</b>;
@@ -23,7 +24,8 @@ export function OvEst({ e }: { e: Estimate }) {
 }
 
 export function StarEst({ e }: { e: Estimate }) {
-  return <span className="dscout">{e.stLo === e.stHi ? `${f1(e.st)} ★` : `${f1(e.stLo)}–${f1(e.stHi)} ★`}</span>;
+  const [lo, hi] = starSpan(e);
+  return <span className="dscout"><StarRating lo={lo} hi={hi} size={15} label="Potenzial" note="Einschätzung deiner Scouts." /></span>;
 }
 
 /** Geschätzter Marktwert (Spanne um den wahren Wert, game/knownMoney.ts – wie Profil und Transfermarkt). */

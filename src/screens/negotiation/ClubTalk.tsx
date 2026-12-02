@@ -17,7 +17,7 @@ import { utcDate } from '../../components/player/shared';
 import { CalendarEngine } from '../../engine/calendar';
 import { type ClubClause, clauseMet } from '../../engine/clubNegotiation';
 import { CLAUSE_FROM, type ClubPackage, packageParts, packageValue } from '../../engine/transferMarket';
-import { knowledgeView, potentialText, KNOW } from '../../game/knowledge';
+import { knowledgeView, starSpan, KNOW } from '../../game/knowledge';
 import type { Game } from '../../game/state';
 import {
   cancelTalk, clubOffer, inTransferWindow, scoutKnowledge, sellerLevers, sellerOf, sellerStance, swapValueFor, type TransferTalk,
@@ -33,6 +33,7 @@ import { PermitRow } from './PermitRow';
 import { type TermRow, TermsTable } from './TermsTable';
 import { valueSpan } from '../../game/knownMoney';
 import { priceSpanText } from '../../components/EstMoney';
+import { StarRating } from '../../components/StarRating';
 
 const r5k = (x: number) => Math.max(5000, Math.round(x / 5000) * 5000);
 const pct = (x: number) => `${Math.round(x * 100)} %`;
@@ -247,7 +248,7 @@ export function ClubTalk({ g, talk: t, onClose, onChange, onNext, steps }: {
           </div>
           <div className="vt-kpis">
             <div><b>{est && !est.exact ? `${est.ovLo}–${est.ovHi}` : p.overall}</b><span>Stärke</span></div>
-            <div><b>{est ? potentialText(est) : '–'}</b><span>Potenzial</span></div>
+            <div><b>{est ? <StarRating lo={starSpan(est)[0]} hi={starSpan(est)[1]} size={22} label="Potenzial" note="Einschätzung deiner Scouts." /> : '–'}</b><span>Potenzial</span></div>
             <div><b>{priceSpanText(valueSpan(g, p))}</b><span>Marktwert</span></div>
           </div>
           <Row k="Vertrag bis">{utcDate(p.contract.expiryDate)}</Row>
