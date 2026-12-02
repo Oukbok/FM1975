@@ -15,7 +15,8 @@ import { homeNat } from '../../../game/registrationGame';
 import { DashBox, DashPage, Empty, KV } from '../../../ui/DashPage';
 import Select from '../../../ui/Select';
 import Icon from '../../../components/Icon';
-import { NatFlag } from '../../../components/competition/CountryFlag';
+import { NatFlag, NatName } from '../../../components/competition/CountryFlag';
+import { LinkedText } from '../../../ui/LinkedText';
 import { TournamentBox } from '../NationalView';
 
 const fmtD = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
@@ -50,7 +51,7 @@ export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
   return (
     <DashPage className="ncx-page">
       <DashBox span={2} rows={2} className="ncx-main" right={header} info="nationalteams"
-        title={e ? <span className="kv-flag">{e.name} {e.year}{e.place ? ` ${e.place}` : ''}<Flags hosts={e.hosts} /></span> : label}>
+        title={e ? <span className="kv-flag">{e.name} {e.year}{e.place ? <> <LinkedText g={g} text={e.place} /></> : ''}<Flags hosts={e.hosts} /></span> : label}>
         {!e ? <Empty icon="trophy">Noch kein Turnier bekannt.</Empty>
           : e.t ? <TournamentBox t={e.t} today={today} home={home} mine={job?.nat} />
             : e.source === 'plan' ? <Empty icon="schedule">Anpfiff am {fmtD(e.start!)} – Teilnehmer, Aufgebote und Spielplan stehen 25 Tage vor dem Anpfiff fest.</Empty>
@@ -59,13 +60,13 @@ export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
 
       <DashBox title="Turnier" className="ncx-side" right={e?.source === 'live' ? 'läuft' : undefined}>
         {e && <>
-          <KV k="Gastgeber" v={e.hosts.length ? <span className="kv-flag">{e.hosts.map((h, i) => <Fragment key={h}>{i ? ', ' : ''}{natName(h)} <NatFlag nat={h} /></Fragment>)}</span> : e.place.replace(/^in /, '')} />
+          <KV k="Gastgeber" v={e.hosts.length ? <span className="kv-flag">{e.hosts.map((h, i) => <Fragment key={h}>{i ? ', ' : ''}<NatName nat={h}>{natName(h)}</NatName> <NatFlag nat={h} /></Fragment>)}</span> : e.place.replace(/^in /, '')} />
           {e.start && e.end && <KV k="Termine" v={`${fmtD(e.start)} – ${fmtD(e.end)}`} />}
           {modeText(e) && <KV k="Modus" v={modeText(e)} />}
-          {e.winner && <KV k={kind === 'WM' ? 'Weltmeister' : 'Europameister'} v={<span className="kv-flag"><NatFlag nat={e.winner} /> {natName(e.winner)}</span>} strong />}
-          {e.runnerUp && <KV k="Finalist" v={<span className="kv-flag"><NatFlag nat={e.runnerUp} /> {natName(e.runnerUp)}</span>} />}
+          {e.winner && <KV k={kind === 'WM' ? 'Weltmeister' : 'Europameister'} v={<span className="kv-flag"><NatFlag nat={e.winner} /> <NatName nat={e.winner}>{natName(e.winner)}</NatName></span>} strong />}
+          {e.runnerUp && <KV k="Finalist" v={<span className="kv-flag"><NatFlag nat={e.runnerUp} /> <NatName nat={e.runnerUp}>{natName(e.runnerUp)}</NatName></span>} />}
           {e.score && <KV k="Finale" v={e.score} />}
-          {e.home && <KV k={natName(home)} v={e.home} />}
+          {e.home && <KV k={<NatName nat={home}>{natName(home)}</NatName>} v={e.home} />}
           {e.top.length > 0 && <>
             <div className="dsec">{e.source === 'live' ? 'Torjäger bisher' : 'Torjäger'}</div>
             {e.top.slice(0, 5).map(([n, nat, k], i) => (
@@ -113,9 +114,9 @@ function FinalOnly({ e }: { e: Edition }) {
     <div className="ncx-final">
       <div className="ncx-final-k">Finale</div>
       <div className="ncx-final-row">
-        <span className="ncx-final-team r">{natName(e.winner)} <NatFlag nat={e.winner} height={28} /></span>
+        <span className="ncx-final-team r"><NatName nat={e.winner}>{natName(e.winner)}</NatName> <NatFlag nat={e.winner} height={28} /></span>
         {e.score ? <span className="ncx-final-score">{e.score}</span> : <span className="ncx-final-score vs">vor</span>}
-        <span className="ncx-final-team">{e.runnerUp && <><NatFlag nat={e.runnerUp} height={28} /> {natName(e.runnerUp)}</>}</span>
+        <span className="ncx-final-team">{e.runnerUp && <><NatFlag nat={e.runnerUp} height={28} /> <NatName nat={e.runnerUp}>{natName(e.runnerUp)}</NatName></>}</span>
       </div>
       <div className="dnote">{e.source === 'history'
         ? 'Dieses Turnier fand vor deinem Spielstart statt. Gruppen und Spielplan liegen nicht vor.'
