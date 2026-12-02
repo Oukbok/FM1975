@@ -1077,7 +1077,7 @@ Jeder Baustein hat ein Symbol, eine Intensität (Striche oben rechts), eine Bela
 | Hallentraining | 1976–2004 | Hallenfußball im Winter: leicht Technik/Ballgefühl/Wendigkeit, Nov.–Jan. volle Wirkung und Hallenform fürs nächste Turnier (Artikel „Hallenfußball & Hallenfinale“) |
 
 ### Wochenwirkung
-- **Schwerpunkte:** Balken je Bereich (Ausdauer, Schnelligkeit, Kraft, Technik, Passspiel, Abschluss, Defensive, Spielverständnis, Standards, Torwart). Sie lenken, **welche** Attribute bei den nächsten Bewertungen wachsen.
+- **Schwerpunkte:** Balken je Bereich (Ausdauer, Schnelligkeit, Kraft, Technik, Passspiel, Offensive, Defensive, Spielverständnis, Standards, Torwart). Sie lenken, **welche** Attribute bei den nächsten Bewertungen wachsen.
 - **Fitness je Tag:** Grund-Regeneration 10 minus Belastung.
 - **Verletzungsrisiko:** Tage mit mehr als 6 Belastungspunkten bergen ein kleines Risiko für Zerrungen; müde Spieler (Fitness < 50) doppelt so stark. Fitness- und Medizinwissen im Trainerteam senkt es um bis zu 30 %.
 - **Entwicklung:** Der Trainingsumfang verändert das Entwicklungstempo leicht (etwa −6 % bei fast keinem Training bis +5 % bei vollem Programm; Überlastung kostet wieder).

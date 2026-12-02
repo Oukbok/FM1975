@@ -130,7 +130,7 @@ export const EFFECT_GROUPS: { key: string; label: string; attrs: AttributeKey[] 
   { key: 'kraft', label: 'Kraft', attrs: ['strength', 'jumping', 'aggression'] },
   { key: 'technik', label: 'Technik', attrs: ['technique', 'firstTouch', 'dribbling', 'flair'] },
   { key: 'pass', label: 'Passspiel', attrs: ['passing', 'longPassing', 'vision', 'crossing'] },
-  { key: 'abschluss', label: 'Abschluss', attrs: ['shooting', 'shotPower', 'longShots', 'heading', 'offTheBall'] },
+  { key: 'abschluss', label: 'Offensive', attrs: ['shooting', 'shotPower', 'longShots', 'heading', 'offTheBall'] },
   { key: 'defensive', label: 'Defensive', attrs: ['tackling', 'marking', 'interceptions', 'positioning'] },
   { key: 'kopf', label: 'Spielverständnis', attrs: ['decisions', 'concentration', 'teamwork', 'composure', 'leadership'] },
   { key: 'standards', label: 'Standards', attrs: ['freeKicks', 'corners', 'penalties'] },

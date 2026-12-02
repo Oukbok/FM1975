@@ -15,7 +15,7 @@ export const GROUPS: { title: string; short: string; keys: AttrKey[] }[] = [
   // Spielerwerte 2.0 (12/2026): Ballkontrolle aufgelöst; Führung, Lauffreudigkeit, Aggressivität im Charakter-Reiter,
   // Erfahrung im Reiter Allgemein; neu Laufwege (Mental) und Ablaufen (Torwart).
   { title: 'Ballbehandlung', short: 'Ball', keys: ['crossing', 'dribbling', 'firstTouch', 'longPassing', 'passing', 'technique'] },
-  { title: 'Abschluss', short: 'Abschluss', keys: ['heading', 'longShots', 'shooting', 'shotPower'] },
+  { title: 'Offensive', short: 'Offensive', keys: ['heading', 'longShots', 'shooting', 'shotPower'] },
   { title: 'Defensive', short: 'Defensive', keys: ['marking', 'positioning', 'tackling'] },
   { title: 'Standards', short: 'Standards', keys: ['corners', 'freeKicks', 'penalties'] },
   { title: 'Mental', short: 'Mental', keys: ['composure', 'concentration', 'decisions', 'flair', 'interceptions', 'offTheBall', 'teamwork', 'vision'] },
