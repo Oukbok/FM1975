@@ -244,16 +244,24 @@
 .tm-cs-lhead { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; font-size: 17px; color: var(--text-2); }
 .tm-cs-lhead b { color: var(--text); font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 600; }
 .tm-cs-lhead .sel3, .tm-sys-head .sel3 { font: inherit; font-size: 17px; padding: 6px 12px; border-radius: var(--r-m); border: 1px solid var(--border); background: var(--panel-2); color: var(--text); min-width: 220px; }
-.tm-cs-table { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: var(--r-m); background: var(--panel); border: 1px solid var(--border); }
-.tm-cs-row { display: grid; grid-template-columns: 40px 54px 54px minmax(0, 1fr) 54px 46px 40px 64px 42px 46px 112px; gap: 8px; align-items: center; padding: 4px 14px; font-size: var(--fs-l); border-bottom: 1px solid var(--border-soft); cursor: pointer; }
-.tm-cs-row > span:nth-child(n+5) { text-align: center; }
-.tm-cs-row.head { cursor: default; font-size: var(--fs-s); font-weight: 700; color: var(--text-3); text-transform: uppercase; padding-top: 8px; padding-bottom: 8px; }
-.tm-cs-row:not(.head):hover { background: var(--panel-hover); }
-.tm-cs-row.bench { background: var(--bg-2); }
-.tm-cs-row.sel { background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent); }
+/* Spielerliste im Wechsel-Bildschirm = Spielertabelle wie im Transfermarkt (.mk.pl.own, 28-playerlist.css;
+   Paket 5). Hier nur Rahmen, Zustände (Auswahl, rein/raus, Ziehen) und der Zwischenkopf „Ersatzbank“. */
+.tm-cs-table { flex: 1; min-height: 0; border-radius: var(--r-m); background: var(--panel); border: 1px solid var(--border); overflow: hidden; }
+.tm-cs-list { min-height: 0; flex: 1; }
+.tm-pl table.pl-table tr.tm-cs-row td { background: none; }
+.tm-pl table.pl-table tr.tm-cs-row:hover td { background: var(--panel-hover); }
+.tm-pl table.pl-table tr.tm-cs-row.sel td { background: var(--accent-soft); }
+.tm-pl table.pl-table tr.tm-cs-row.sel td:first-child { box-shadow: inset calc(5.33px * var(--s)) 0 0 var(--accent); }
+.tm-pl table.pl-table tr.tm-cs-row td.tm-c-pos { padding-left: calc(16px * var(--s)); }
+.tm-pl table.pl-table thead th.pl-w-slot { padding-left: calc(16px * var(--s)); }
+.tm-pl .tm-bench-word { color: var(--text-3); font-size: calc(17.33px * var(--s)); }
+.tm-pl .tm-name { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--text); cursor: pointer; overflow: hidden; text-overflow: ellipsis; }
+.tm-pl .tm-name:hover { text-decoration: underline; }
+.tm-pl .tm-nr { font-weight: 700; color: var(--text-2); margin-right: calc(8px * var(--s)); }
+.tm-pl .ms-grade { display: inline-block; min-width: 2.4em; font-size: calc(20px * var(--s)); }
+.tm-pl table.pl-table tr.tm-sec-row td { height: calc(48px * var(--s)); padding: 0 calc(16px * var(--s)); font-family: var(--font-ui); font-size: calc(17.33px * var(--s)); font-weight: 700; letter-spacing: calc(0.8px * var(--s)); text-transform: uppercase; color: var(--text-3); }
 .tm-cs-row.raus .tm-name { color: var(--red); }
 .tm-cs-row.rein .tm-name { color: var(--green); }
-.tm-cs-list { overflow-y: auto; min-height: 0; flex: 1; }
 .tm-pot .dscout { font-size: var(--fs-m); color: var(--text-2); white-space: nowrap; }
 .tm-cs-lfoot { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); gap: 14px; align-items: center; font-size: 17px; }
 .tm-cs-left-n b { font-family: var(--font-display); font-size: var(--fs-2xl); }
@@ -328,8 +336,9 @@
 .tm-talk-stats > .tm-sec { padding: 0 22px; }
 .tm-cs-ment { display: inline-flex; align-items: center; gap: 10px; color: var(--text-3); }
 /* Ziehen & Ablegen im Textmodus (useDnd) */
-.tm-lt-row.dnd, .tm-cs-row:not(.head) { cursor: grab; touch-action: none; user-select: none; }
-.tm-lt-row.over, .tm-cs-row.over { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.tm-lt-row.dnd, .tm-cs-row { cursor: grab; touch-action: none; user-select: none; }
+.tm-lt-row.over { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.tm-pl table.pl-table tr.tm-cs-row.over td { background: var(--accent-soft); box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent); }
 .tm-lt-row.dragging, .tm-cs-row.dragging, .tm-sys-slot.dragging { opacity: 0.45; }
 .tm-dnd-ghost { position: fixed; z-index: 10000; transform: translate(-50%, -50%); pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 10px; border-radius: var(--r-m); background: var(--panel); border: 1px solid var(--accent); box-shadow: 0 8px 24px rgba(var(--shade-rgb), 0.45); color: var(--text); font: 600 15px var(--font-ui); }
 .ms-wx { display: inline-flex; align-items: center; gap: 8px; }

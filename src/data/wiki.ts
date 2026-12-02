@@ -541,9 +541,9 @@ Unter **Namen › Vornamen je Jahrgang** legst du je Herkunft fest, welche Vorna
     title: 'Kader-Tabelle',
     keywords: ['kader', 'tabelle', 'spalten', 'ovr', 'sterne', 'form', 'fitness', 'sortieren'],
     body: `## Kader als Tabelle
-Der Kader-Bildschirm zeigt die Mannschaft als **übersichtliche Tabelle** (kein Spielerbild/Avatar), damit du alle wichtigen Werte auf einen Blick vergleichen kannst.
+Der Kader-Bildschirm zeigt die Mannschaft als **Tabelle wie im Transfermarkt**: Gesicht, Name und darunter die Stammposition, dazu Nation, Positionen, Stärke, Potenzial, Zustand (Form, Frische, Fitness, Moral), Kaderstatus, Spiele und Tore. Jede Spaltenüberschrift sortiert, ein zweiter Klick dreht die Reihenfolge um.
 
-**Farben:** Spieler der aktuellen **Startelf** sind grün hinterlegt, die **Ersatzbank** blau, alle übrigen (nicht im Spieltagskader) ohne Farbe – genauso in der Aufstellung.
+**Spieltagskader:** Unter dem Namen steht „Startelf“ oder „Bank“, wenn der Spieler im aktuellen Spieltagskader steht. **Rückennummer:** Ein Klick auf die Zahl ganz links vergibt sie neu (bei einer belegten Nummer tauschen die beiden Spieler). **Ausfall** zeigt nur Verletzungen, Sperren und Abstellungen aus der Jugend.
 
 ## Rechtsklick auf Spieler
 Ein **Rechtsklick** auf einen Spieler – in Listen, Tabellen oder auf sein Gesicht – öffnet ein Menü mit den passenden Aktionen: Spielerprofil, Entwicklung, Vertrag, Medizin, bei eigenen Spielern **Transferliste** und **Zur Aufstellung**, bei fremden Spielern **Transferverhandlung**, dazu der Verein. Auf Touch-Geräten öffnet ein **langer Druck** dasselbe Menü.
@@ -1297,7 +1297,7 @@ Für dich heißt das: Ein 85er ist ein echter Unterschiedsspieler – teuer, beg
     body: `## Aufstellung & Formationen
 Unter **Aufstellung › Aufstellung** stellst du deine Mannschaft – aufgebaut wie in modernen Fußballmanagern:
 
-- **Links – Kaderliste:** drei Abschnitte *Startelf*, *Ersatzbank* und *Reserve* mit Position, Rückennummer, Eignung, Frische, Form, Moral, Durchschnittsnote und Stärke. Ein Klick auf eine Spaltenüberschrift sortiert innerhalb der Abschnitte.
+- **Links – Kaderliste:** drei Abschnitte *Startelf*, *Ersatzbank* und *Reserve*, aufgebaut wie die Tabelle im Transfermarkt: Position, Gesicht und Name (darunter Rückennummer und Stammposition), Eignung, Frische, Fitness, Moral, Durchschnittsnote und Stärke. Ein Klick auf eine Spaltenüberschrift sortiert innerhalb der Abschnitte; die Liste scrollt in ihrer Box.
 - **Mitte – Spielfeld:** maßstabsgetreu nach Regeln des Weltverbands (105 × 68 m) mit Spielerkarten auf den Positionen: Position, Eignung, Name und Frischebalken; der farbige Rand zeigt, wie gut der Spieler auf diese Position passt. Darunter die **Ersatzbank** mit so vielen Plätzen, wie die Epoche erlaubt (bis 1994 fünf, ab 1995 sieben, ab 2020 neun).
 - **Rechts:** Mentalität und Teamanweisungen im Überblick, Ø Stärke, Ø Eignung und **vertraute Positionen** (wie viele Spieler auf Stamm- oder Nebenposition stehen), darunter Kapitän, Standardschützen und **Hinweise** (Spieler außerhalb seiner Position, Verletzte/Gesperrte, müde Spieler, unausgewogene Formation, fehlender Ersatztorwart).
 

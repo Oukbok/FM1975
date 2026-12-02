@@ -3,16 +3,15 @@
 // und Sortierung je Abschnitt. Zeilen sind Ziehquelle und Ablageziel.
 // =============================================================================
 import { YouthCallTag } from '../player/YouthCallTag';
-import { LeaderName } from '../player/LeaderMark';
 import SuspensionCard from '../status/SuspensionCard';
 import FaceThumb from '../FaceThumb';
-import { PlayerInfoButton } from '../playerCard/PlayerCardFloat';
+import { PlayerCell } from '../playerList/PlayerListCells';
+import { vColor } from '../../ui/format';
 import { useState, type PointerEvent as RPE, type ReactNode } from 'react';
 import type { Player, Position } from '../../types';
-import { positionSuitability, suitabilityColor } from '../../engine/positions';
+import { POSITION_NAMES_DE, positionSuitability, suitabilityColor } from '../../engine/positions';
 import { PlayerFitness, PlayerFreshness, PlayerMorale, MORALE_100, playerMorale100, fitness100 } from '../status';
 import { PosTag } from '../PosBadge';
-import Short from '../../ui/Short';
 
 export interface ListRow { p: Player; pos: Position | null; slotId?: string; benchIndex?: number }
 
@@ -41,21 +40,19 @@ function sortVal(r: ListRow, k: SortKey, idx: number): number | string {
   }
 }
 
-// Kopfzeile ohne Info-Symbole (Wunsch Pascal: sie überschnitten sich mit den Spaltennamen); Erklärung per title.
-// Kurzform + Wichtigkeit je Spalte für kleine Flächen (ui/stableTables.ts, Regel docs/research/table-rules.md).
-const COLS: [SortKey, string, string, { short?: string; pri?: number }?][] = [
-  ['pos', 'Pos', 'Position in der Aufstellung bzw. Stammposition'],
-  ['nr', 'Nr', 'Rückennummer', { pri: 2 }],
-  ['name', 'Name', 'Name'],
-  ['eig', 'Eig', 'Eignung auf der Position (Reserve: Stammposition)'],
-  ['fr', 'Frische', 'Frische (Zustand)', { short: 'Fr.' }],
-  ['fit', 'Fitness', 'Fitness (Grundkondition)', { short: 'Fit.' }],
-  ['moral', 'Moral', 'Moral', { short: 'Mor.' }],
-  ['note', 'Ø Note', 'Durchschnittsnote der Saison', { short: 'Note', pri: 3 }],
-  ['st', 'Stärke', 'Gesamtstärke', { short: 'St.' }],
+// Spalten nach dem Transfermarkt-Vorbild (Paket 5, Wunsch Pascal 12/2026): Spieler mit Gesicht,
+// Name und darunter Rückennummer + Stammposition; Erklärung der Spaltenköpfe per title.
+// Sortierung nach Nr./Name über die Spielerspalte (Klick sortiert nach Name).
+const COLS: [SortKey, string, string, string, string?][] = [
+  ['pos', 'Pos.', 'Position in der Aufstellung bzw. Stammposition', 'pl-w-slot'],
+  ['name', 'Spieler', 'Name (darunter Rückennummer und Stammposition)', 'pl-w-player'],
+  ['eig', 'Eig.', 'Eignung auf der Position (Reserve: Stammposition)', 'pl-w-suit', 'ctr'],
+  ['fr', 'Frische', 'Frische (Zustand)', 'pl-w-icon-s', 'ctr'],
+  ['fit', 'Fitness', 'Fitness (Grundkondition)', 'pl-w-icon-s', 'ctr'],
+  ['moral', 'Moral', 'Moral', 'pl-w-icon-s', 'ctr'],
+  ['note', 'Note', 'Durchschnittsnote der Saison', 'pl-w-note', 'ctr'],
+  ['st', 'Stärke', 'Gesamtstärke', 'pl-w-ov', 'ctr'],
 ];
-/** Mindestbreite der Namensspalte (CSS-px): darunter schaltet die Tabelle auf Kurzköpfe bzw. lässt Spalten weg. */
-const NAME_MIN = 170;
 
 /** Abschnitt eines Ablageziels: Startelf (Slots/xi), Bank oder Reserve. */
 const drop2kind = (k: string | null) => !k ? null : k.startsWith('slot:') || k === 'xi' ? 'xi' : k.startsWith('bench:') ? 'bench' : k === 'reserve' ? 'reserve' : null;
@@ -76,26 +73,23 @@ export default function SquadList({ xi, free = [], slotOrder = [], bench, reserv
     const p = r.p;
     const suit = rowSuit(r);
     const drop = r.slotId ? `slot:${r.slotId}` : r.benchIndex != null ? `bench:${r.benchIndex}` : 'reserve';
+    const flag = p.injury || p.availability === 'injured' ? <span className="lu-flag neg">verletzt</span>
+      : p.suspensionMatches > 0 ? <SuspensionCard p={p} size={18} /> : null;
     return (
       <tr key={p.id} className={`lu-row ${hover === drop && drop !== 'reserve' && !full ? 'over' : ''} ${dragId === p.id ? 'dragging' : ''} ${isOut(p) ? 'out' : ''}`}
         data-lu-drop={drop} data-pid={p.id} onPointerDown={(e) => onDown(e, p)}>
         <td className="lu-c-pos"><PosTag pos={r.pos ?? p.naturalPosition} className={r.pos ? undefined : 'lu-pos-dim'} /></td>
-        <td className="lu-c-num lu-c-nr">{p.shirtNumber ?? ''}</td>
-        <td className="lu-c-name">
-          <FaceThumb p={p} size={24} className="lu-face" />
-          <PlayerInfoButton p={p} />
-          <LeaderName p={p} className="lu-name">{p.fullName}</LeaderName>
-          {captainId === p.id && <span className="lu-cap" title="Kapitän">K</span>}
-          <YouthCallTag p={p} short />
-          {p.injury || p.availability === 'injured' ? <span className="lu-flag red">verletzt</span>
-            : p.suspensionMatches > 0 ? <SuspensionCard p={p} size={20} /> : null}
+        <td className="pl-c-player">
+          <PlayerCell r={{ id: p.id, name: p.fullName, pos: p.naturalPosition, age: p.age, player: p }}
+            sub={<>{p.shirtNumber ? <span className="lu-nr">{p.shirtNumber}</span> : null}{POSITION_NAMES_DE[p.naturalPosition] ?? p.naturalPosition}</>}
+            tag={<>{captainId === p.id && <span className="lu-cap" title="Kapitän">K</span>}<YouthCallTag p={p} short />{flag}</>} />
         </td>
-        <td className="lu-c-num"><span className="lu-suit" style={{ borderColor: suitabilityColor(suit) }}>{suit}</span></td>
-        <td className="lu-c-st"><PlayerFreshness p={p} /></td>
-        <td className="lu-c-st"><PlayerFitness p={p} /></td>
-        <td className="lu-c-st"><PlayerMorale p={p} /></td>
-        <td className="lu-c-num">{fmtNote(p)}</td>
-        <td className="lu-c-num lu-strong">{p.overall}</td>
+        <td className="ctr"><span className="lu-suit" style={{ borderColor: suitabilityColor(suit) }}>{suit}</span></td>
+        <td className="ctr"><PlayerFreshness p={p} /></td>
+        <td className="ctr"><PlayerFitness p={p} /></td>
+        <td className="ctr"><PlayerMorale p={p} /></td>
+        <td className="ctr mk-num">{fmtNote(p)}</td>
+        <td className="ctr mk-num"><b className="mk-ov" style={{ color: vColor(p.overall) }}>{p.overall}</b></td>
       </tr>
     );
   };
@@ -105,11 +99,8 @@ export default function SquadList({ xi, free = [], slotOrder = [], bench, reserv
     return (
       <tr key={`free-${f.slotId}`} className={`lu-row lu-row-free ${hover === drop && !full ? 'over' : ''}`} data-lu-drop={drop}>
         <td className="lu-c-pos"><PosTag pos={f.pos} /></td>
-        <td className="lu-c-num lu-c-nr" />
-        <td className="lu-c-name"><FaceThumb size={24} className="lu-face" /><span className="lu-name lu-free">frei</span></td>
-        <td className="lu-c-num"><span className="lu-suit lu-ghost">00</span></td>
-        <td className="lu-c-st" /><td className="lu-c-st" /><td className="lu-c-st" />
-        <td className="lu-c-num" /><td className="lu-c-num" />
+        <td className="pl-c-player"><span className="pl-player"><span className="pl-face"><FaceThumb size={136 / 3} /></span><span className="pl-who"><span className="pl-name lu-free">frei</span></span></span></td>
+        <td /><td /><td /><td /><td /><td />
       </tr>
     );
   };
@@ -133,12 +124,13 @@ export default function SquadList({ xi, free = [], slotOrder = [], bench, reserv
   );
 
   return (
-    <div className="lu-list">
-      <table className="lu-table fit-cols">
+    <div className="mk pl own lu-pl">
+      <div className="mk-scroll lu-list">
+      <table className="dtable mk-table pl-table">
         <thead>
-          <tr>{COLS.map(([k, label, title, o]) => (
-            <th key={k} title={title} className={`${sort === k ? 'on' : ''} lu-h-${k}`} data-pri={o?.pri} data-min={k === 'name' ? NAME_MIN : undefined} onClick={() => setSort(k)}>
-              {o?.short ? <Short s={o.short} title={title}>{label}</Short> : label}
+          <tr>{COLS.map(([k, label, title, w, cls]) => (
+            <th key={k} title={title} className={`mk-sort ${w} ${cls ?? ''} ${sort === k ? 'on' : ''}`} data-flex={k === 'name' ? '' : undefined} onClick={() => setSort(k)}>
+              {label}{sort === k ? <span className="mk-sort-dir">▼</span> : null}
             </th>
           ))}</tr>
         </thead>
@@ -146,6 +138,7 @@ export default function SquadList({ xi, free = [], slotOrder = [], bench, reserv
         {section('Ersatzbank', `${bench.length}/${benchSize}`, 'bench:end', sorted(bench), 'Spieler hierher ziehen')}
         {section('Reserve', `${reserve.length}`, 'reserve', sorted(reserve), 'Keine weiteren Spieler')}
       </table>
+      </div>
     </div>
   );
 }
