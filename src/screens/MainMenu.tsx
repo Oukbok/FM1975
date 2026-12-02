@@ -66,7 +66,7 @@ export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
           <span className="t">Ein Verein. Fünf Jahrzehnte.</span>
         </div>
         <nav className="st-menu" aria-label="Hauptmenü">
-          <button className="st-btn primary" data-tone="new" onClick={() => setView('new')}>Neues Spiel</button>
+          <button className="st-btn" data-tone="new" onClick={() => setView('new')}>Neues Spiel</button>
           <button className="st-btn" data-tone="load" onClick={() => { refreshSaves(); setView('load'); }}>
 Spiel laden</button>
           <button className="st-btn" data-tone="settings" onClick={() => setView('settings')}>Einstellungen</button>

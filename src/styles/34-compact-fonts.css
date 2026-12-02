@@ -67,7 +67,9 @@
 [data-fs] .st-logo .y { font-size: 132px; }
 [data-fs] .st-logo .n { font-size: 21px; }
 [data-fs] .st-logo .t { font-size: 19px; }
-[data-fs] .st-btn { font-size: 28px; }
+[data-fs] .st-btn { font-size: 32px; }
+[data-fs] .st-btn::before { font-size: 17.6px; }
+[data-fs] .st-btn::after { font-size: 30px; }
 [data-fs] .st-version { font-size: var(--fs-s); }
 [data-fs] .st-note { font-size: var(--fs-s); }
 
@@ -1039,7 +1041,7 @@
 /* 28-estimate.css */
 [data-fs] .pp2-kv > b.pp2-big.est-rng,
 [data-fs] .pp2-kv > b.pp2-big .est-rng { font-size: 26px; }
-[data-fs] .pp2-posval .est-rng { font-size: var(--fs-s); }
+[data-fs] .pp2-pos-val .est-rng { font-size: var(--fs-s); }
 [data-fs] .pp2-estnote { font-size: var(--fs-s); }
 [data-fs] .pc-attrs.est .pc-arow > b { font-size: var(--fs-m); }
 [data-fs] .pc-k > b.pc-ovr .est-rng { font-size: var(--fs-3xl); }
@@ -1520,6 +1522,7 @@
 [data-fs] .dr-opp-row { font-size: 19px; }
 [data-fs] .dr-opp-row > span:last-child { font-size: 17.6px; }
 [data-fs] .ms-agg { font-size: var(--fs-xl); }
+[data-fs] .gt-root.wide .gt-legend { font-size: var(--fs-m); }
 
 /* 28-status2.css */
 [data-fs] .st-tip-note { font-size: var(--fs-xs); }
@@ -1888,8 +1891,9 @@
 [data-fs] .pp2-kv > b.pp2-big { font-size: 30px; }
 [data-fs] .pp2-nat { font-size: var(--fs-xs); }
 [data-fs] .pp2-posth { font-size: var(--fs-m); }
-[data-fs] .pp2-poscell { font-size: var(--fs-m); }
-[data-fs] .pp2-posval { font-size: var(--fs-xl); }
+[data-fs] .pp2-pos-code { font-size: 17.6px; }
+[data-fs] .pp2-pos-val { font-size: var(--fs-xl); }
+[data-fs] .pp2-pos-val .est-rng { font-size: var(--fs-s); }
 [data-fs] .pp2-fl { font-size: var(--fs-m); }
 [data-fs] .pp2-spot-lbl { font-size: var(--fs-xs); }
 [data-fs] .pp2-legend { font-size: var(--fs-xs); }
@@ -1913,6 +1917,7 @@
 [data-fs] .pp2-tile-big { font-size: 32px; }
 [data-fs] .pp2-tile-sub { font-size: var(--fs-s); }
 [data-fs] .trait-chip { font-size: var(--fs-s); }
+[data-fs] .char-chip { font-size: var(--fs-s); }
 [data-fs] .chs-lbl { font-size: var(--fs-m); }
 [data-fs] .chs-word { font-size: var(--fs-m); }
 [data-fs] .chs-hint { font-size: var(--fs-s); }
