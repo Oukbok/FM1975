@@ -1,5 +1,5 @@
 // =============================================================================
-// Relegation/Play-offs unter der Ligatabelle (Statistiken › Liga): Format der Saison,
+// Relegation/Play-offs unter der Ligatabelle (Wettbewerbe › Liga): Format der Saison,
 // Paarungen mit Hin-/Rückspiel und Sieger – Heimatland und Auslandsligen
 // (Daten game/relegationView.ts `relSnapshotInfo`).
 // =============================================================================

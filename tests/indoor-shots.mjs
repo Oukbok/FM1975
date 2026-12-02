@@ -1,7 +1,7 @@
 // Screenshots der Hallen-Show (screens/indoor/) bei 1920×1080 und 1366×768:
 // Startseite, Nächstes Spiel mit Entscheidung, kurzer Textmodus (laufend + Abpfiff),
 // Übersicht nach fremden Spielen, Siegerehrung; dazu Klick auf einen Teilnehmer
-// (Hallenkader + Kaderwahl), danach Statistiken › Halle (Masters-Wertung, Hallenkönige, Turniere im Ausland).
+// (Hallenkader + Kaderwahl), danach Wettbewerbe › Halle (Masters-Wertung, Hallenkönige, Turniere im Ausland).
 // Show mit Auslandsturnier: SAVE aus tests/indoor-abroad-prep.ts, `ABROAD=wien` wählt das Turnier in der Statistik.
 // Prüft feste Größe der Mittelkarte, waagerechten Überlauf und JS-Fehler.
 //   npm run build
@@ -130,7 +130,7 @@ async function run(width, height) {
     // Am selben Wochenende kann ein zweites Turnier folgen (eigene Show).
     console.log(`[${tag}] weitere Show folgt: ${await page.locator('.ix-title').innerText()}`);
   }
-  // Statistiken › Halle zeigt das Ergebnis, die Masters-Wertung und die Hallenkönige.
+  // Wettbewerbe › Halle zeigt das Ergebnis, die Masters-Wertung und die Hallenkönige.
   for (let k = 0; k < 6 && (await page.locator('.ix-root').count()); k++) {
     await page.click('.ix-root button:has-text("Alles simulieren")').catch(() => {});
     await page.waitForTimeout(800);
@@ -139,7 +139,7 @@ async function run(width, height) {
   }
   const pause = page.locator('.hd-continue:has-text("Pause")');
   if (await pause.count()) await pause.click().catch(() => {});
-  await page.locator('.hd-nav-item:has-text("Statistiken")').click();
+  await page.locator('.hd-nav-item:has-text("Wettbewerbe")').click();
   await page.waitForTimeout(250);
   await page.locator('.tn-sub-item:has-text("Halle")').first().click();
   await page.waitForTimeout(500);

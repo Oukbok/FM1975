@@ -322,7 +322,7 @@
 .gt-num { text-align: right; }
 .gt-pts { font-weight: 700; }
 
-/* Wiederholungs-Knopf in Statistiken › Pokal / International */
+/* Wiederholungs-Knopf in Wettbewerbe › Pokal / International */
 .cup-draw-replay { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; }
 .cup-draw-replay svg.game-icon { width: auto; height: auto; }
 

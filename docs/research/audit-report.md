@@ -137,7 +137,7 @@ Die offenen Punkte aus Teil 1, geprüft bei 1366×768 (angehobene Schrift) und 1
 | Positionsetiketten (1366) | 11,5 bzw. 10,5 CSS-px → ≈ 9 px auf dem Bildschirm | behoben: Regeln für `.pos-badge` werden auf die Lesegrenze 17,6 CSS-px = 11 px gehoben (`scripts/compact-fonts.mjs` `FULL_LIFT`), Etikett 24/22 px hoch; Breiten „2 Etiketten + +“ unverändert passend, Spalte der Kaderliste in der Aufstellung 64 px |
 | Presse › Ergebnisse | Vereinsnamen fast alle gekürzt („Münche…“), Wappen gequetscht („BKÖ“) | behoben bis auf die längsten bei 1366 (Mönchengladbach, Berlin Köpenick, Hamburg Braun – Tooltip): Ergebnisspalte 352 bzw. 345 px, Ergebnis-Spalte schmaler, Wappen nie gequetscht, bei 1366 16 px; Zahl der Artikel je Ausgabe unverändert (`28-press.css`) |
 | Bestenlisten (Statistiken, Jugendwettbewerbe) | Spalte Verein fest schmaler als Name („FC Wolfsburg-…“, „Mönchenglad…“) | behoben: Name/Verein über alle Zeilen ausgerichtet (subgrid) und nach Inhalt verteilt; bei 1366 bleiben einzelne sehr lange Namen gekürzt (`28-rows.css`) |
-| Statistiken › International › Ligaphase (1366) | 36er-Tabelle in zwei Hälften: Vereine nur als „N…“, „L…“ | behoben: bei angehobener Schrift eine Spalte über die ganze Breite, Box scrollt senkrecht (`28-euro2.css`) |
+| Wettbewerbe › International › Ligaphase (1366) | 36er-Tabelle in zwei Hälften: Vereine nur als „N…“, „L…“ | behoben: bei angehobener Schrift eine Spalte über die ganze Breite, Box scrollt senkrecht (`28-euro2.css`) |
 | Jugendwettbewerbe › Gruppen | Kopf „Gruppe Gruppe A“ | behoben (`GroupTables.tsx`) |
 
 Offen aus diesem Durchgang:
@@ -160,7 +160,7 @@ Durchgesehen: alle Seiten im Stand „Deutschland 2025 · 1. Liga“ bei 1920×1
 | Fanartikel | Jeder Bild-Slot lud ein nicht vorhandenes Bild (404 + Konsolenfehler) | behoben: nur freigeschaltete Bilder laden (`MERCH_PHOTOS`) |
 | Jugend/Kader-Übersicht | Potenzial als „4.25–4.25“ (Punkt, gleiche Spanne) | behoben: Sterne wie überall (`ScoutStars`) |
 | Privat › Karriere (Startjahr 2025) | „Im Amt seit 01.07.1975 · 50,5 Jahre“, 26 Saisons, fremde Meistertitel 2008/09 als eigene Bilanz | behoben: erste Station und Managerbilanz ab Startjahr (`game/careerState.ts`, alte Stände werden beim Laden zurechtgerückt) |
-| Statistiken › International (Start 2025) | Fünfjahreswertung als Liste aus lauter „0.0“ (Punkt statt Komma) | behoben: Hinweis statt Nullliste, Komma |
+| Wettbewerbe › International (Start 2025) | Fünfjahreswertung als Liste aus lauter „0.0“ (Punkt statt Komma) | behoben: Hinweis statt Nullliste, Komma |
 | Trainingslager / Akademie | Abschnittsköpfe „Demnächst neu“/„Meilensteine“ ohne Inhalt | behoben: Kopf nur mit Inhalt |
 | Aufstellung › Spielplan | Knopf „Bericht“ abgeschnitten („Beri…“) | behoben (Spalte breiter) |
 | Verein › Erfolge | Saison „2008/…“ abgeschnitten | behoben |

@@ -4,7 +4,7 @@
 //   SHOTS=ordner  vergrößerte Screenshots je Seite (Ausschnitt mit Gesichtern, 2×),
 //   JSON=1  Rohdaten.
 // Ablauf je Lauf in frischem Browser-Kontext (leerer Cache, lokaler Server wie die Desktop-Fassung):
-// Spielstand laden → Zentrale → Kader › Kader → Statistiken › Liga → Transfers › Transfermarkt →
+// Spielstand laden → Zentrale → Kader › Kader → Wettbewerbe › Liga → Transfers › Transfermarkt →
 // Jugend › Jugendkader (falls da). Je Seite: Zeit vom Klick, bis jedes sichtbare Gesicht im Hauptbereich
 // geladen UND dekodiert ist (`.pa-photo.loaded`, img.complete) – ab Klick und ab dem ersten Bild mit
 // Gesichts-Boxen (= reine Bildzeit ohne Rechenzeit der Seite) –, Zahl der Gesichter (davon Miniaturen).
@@ -32,7 +32,7 @@ const browser = await chromium.launch({ args: ['--enable-precise-memory-info'] }
 const PAGES = [
   { key: 'zentrale', main: 'Zentrale', wait: '.dz' },
   { key: 'kader', main: 'Kader', box: '.dbox.clickable', wait: '.sq-legend' },
-  { key: 'statistik', main: 'Statistiken', sub: 'Liga', wait: '.cmp-pname, .fthumb' },
+  { key: 'statistik', main: 'Wettbewerbe', sub: 'Liga', wait: '.cmp-pname, .fthumb' },
   { key: 'transfermarkt', main: 'Transfers', sub: 'Transfermarkt', wait: '.pl-player' },
 ];
 

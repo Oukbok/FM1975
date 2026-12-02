@@ -61,7 +61,7 @@ await shot('ruhmeshalle');
 await page.locator('.tro-tabs .tab:has-text("Vereinspokale")').click();
 
 // Vereinsprofil eines anderen Vereins (Rekordmeister aus der Ruhmeshalle bzw. Tabellenführer)
-await page.locator('.hd-nav-item:has-text("Statistiken")').first().click();
+await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click();
 await page.waitForTimeout(250);
 await page.locator('.tn-sub-item:has-text("Liga")').first().click();
 await page.waitForTimeout(500);
@@ -72,7 +72,7 @@ if (await link.count()) {
   await page.locator('.cmx-tabs .tab:has-text("Erfolge")').click();
   await page.waitForSelector('.cmx-modal .tro-cab');
   await shot('profil');
-} else errors.push('Kein Vereinslink auf Statistiken › Liga gefunden');
+} else errors.push('Kein Vereinslink auf Wettbewerbe › Liga gefunden');
 
 await browser.close(); server.close();
 console.log(errors.length ? errors.join('\n') : 'OK – keine Fehler');

@@ -145,7 +145,7 @@ export function seasonTasks(g: Game, sit?: BriefingSituation, changes: GameChang
   // --- Unterste Liga: Abstieg = Ende der Amtszeit (game/relegationGame.ts) -----
   const warn = relegationWarning(g);
   if (warn) {
-    add({ id: 'abstieg-amtszeit', level: 'wichtig', icon: 'stats', where: 'Statistiken › Liga',
+    add({ id: 'abstieg-amtszeit', level: 'wichtig', icon: 'stats', where: 'Wettbewerbe › Liga',
       title: 'Abstieg bedeutet das Ende deiner Amtszeit', text: warn });
   }
 

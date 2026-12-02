@@ -27,7 +27,7 @@ export const SEASONS_2000: SeasonBriefingEntry[] = [
       { topic: 'geld', title: 'Mediengruppe zahlt Milliarden', text: 'Eine Münchner Mediengruppe hat die Liga-Rechte bis 2004 für rund drei Milliarden DM gekauft. Ihr Privatsender zeigt die Zusammenfassungen in einer großen Samstagsshow, ihr Bezahlsender die Live-Spiele.' },
       { topic: 'geld', title: 'Stadionnamen zu verkaufen', text: 'Namensrechte werden zur neuen Einnahmequelle: Im Sommer 2001 trägt das Hamburger Stadion erstmals den Namen eines Internetdienstes.', inGame: 'Ab sofort kannst du die Namensrechte an deinem Stadion verkaufen.' },
       { topic: 'liga', title: 'Regionalliga nur noch zweigleisig', text: 'Die dritte Liga schrumpft von vier auf zwei Regionalliga-Staffeln (Nord und Süd).' },
-      { topic: 'liga', title: 'Letztes Hallenfinale', text: 'Im Januar 2001 steigt in Dortmund die letzte Endrunde des Hallenpokals.', inGame: 'Letzter Winter mit Hallentour und Hallenfinale (Statistiken › Halle).' },
+      { topic: 'liga', title: 'Letztes Hallenfinale', text: 'Im Januar 2001 steigt in Dortmund die letzte Endrunde des Hallenpokals.', inGame: 'Letzter Winter mit Hallentour und Hallenfinale (Wettbewerbe › Halle).' },
     ],
     society: [
       { topic: 'politik', title: 'Der Euro als Buchgeld', text: 'Überwiesen wird schon in Euro, bezahlt noch in D-Mark. Viele Geschäfte zeichnen ihre Preise bereits doppelt aus.' },

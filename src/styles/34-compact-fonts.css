@@ -1120,6 +1120,14 @@
 [data-fs] .nt-grow { font-size: var(--fs-s); }
 [data-fs] .nt-champ { font-size: var(--fs-l); }
 
+/* 28-nationscup.css */
+[data-fs] .ncx-scorer { font-size: var(--fs-m); }
+[data-fs] .ncx-tn { font-size: var(--fs-l); }
+[data-fs] .ncx-final-k { font-size: var(--fs-l); }
+[data-fs] .ncx-final-team { font-size: var(--fs-2xl); }
+[data-fs] .ncx-final-score.vs { font-size: var(--fs-l); }
+[data-fs] .ncx-final-score { font-size: var(--fs-4xl); }
+
 /* 28-ranking.css */
 [data-fs] .wr-kpis b,
 [data-fs] .wr-kpis .wr-d.wide { font-size: 26px; }

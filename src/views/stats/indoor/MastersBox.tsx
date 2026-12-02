@@ -1,5 +1,5 @@
 // =============================================================================
-// HALLE – Box „Masters-Wertung“ (Statistiken › Halle): Punkte der Teams für das
+// HALLE – Box „Masters-Wertung“ (Wettbewerbe › Halle): Punkte der Teams für das
 // Hallen-Masters, Trennlinie nach den Masters-Plätzen, Status je Verein, Vorjahre.
 // Logik: game/indoorMasters.ts
 // =============================================================================

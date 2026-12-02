@@ -1,6 +1,6 @@
 // Teil von tests/world-deep-test.ts: Start in der 3./4. Ebene eines anderen Heimatlandes (England 1995,
 // Spanien 2010), eine Saison + Saisonwechsel + Speichern/Laden; Auslandsligen der 3./4. Ebene Spieltag für
-// Spieltag (Heimat Deutschland) inkl. Statistiken › Liga, Pyramide und Vereinsprofil.
+// Spieltag (Heimat Deutschland) inkl. Wettbewerbe › Liga, Pyramide und Vereinsprofil.
 import { createNewGame } from '../src/game/newGame';
 import { processDay, type DayUi } from '../src/game/day';
 import { findOwnMatchDue, quickSimOwnMatch } from '../src/game/ownMatch';
@@ -76,10 +76,10 @@ export async function runStartChecks(): Promise<number> {
     ok(g.leagues.otherDivisions.some((d) => d.tier === 1) && g.leagues.otherDivisions.some((d) => d.tier === 2), `${tag}: 1./2. Ebene simuliert (${tierSizes(g)})`);
     const own = g.clubs[g.managedClubId];
     ok(own.stadium.capacity <= 15000 && own.reputation <= 55, `${tag}: kleines Stadion ${own.stadium.capacity}, Ruf ${own.reputation}`);
-    // Statistiken › Liga: Heimatland mit Ebenen 3/4
+    // Wettbewerbe › Liga: Heimatland mit Ebenen 3/4
     const home = statsCountries(g).find((c) => c.mode === 'home')!;
     const opts = countryOptions(g, home, g.season, 'live');
-    ok(opts.some((o) => o.section === `${tier}. Ebene`), `${tag}: Statistiken › Liga Gruppe „${tier}. Ebene“ (${opts.filter((o) => o.kind === 'league').map((o) => o.label).join(', ')})`);
+    ok(opts.some((o) => o.section === `${tier}. Ebene`), `${tag}: Wettbewerbe › Liga Gruppe „${tier}. Ebene“ (${opts.filter((o) => o.kind === 'league').map((o) => o.label).join(', ')})`);
     const pyr = pyramidFromGame(g);
     ok(pyr.west.levels.filter((lv) => !lv[0]?.pool && !lv[0]?.struct).length >= 4 || tier === 3 && cc !== 'eng', `${tag}: Pyramide mit echten Ligen bis Ebene 4 (${pyr.west.levels.map((lv) => lv.map((d) => d.name + (d.struct ? '*' : '')).join('+')).join(' | ')})`);
     if (!full) continue;
@@ -136,7 +136,7 @@ export async function runStartChecks(): Promise<number> {
     const c = statsCountries(g).find((x) => x.worldKey === 'England')!;
     const opts = countryOptions(g, c, g.season, 'roster');
     const o3 = opts.find((o) => o.section === '3. Ebene');
-    ok(!!o3 && opts.some((o) => o.section === '4. Ebene'), `Statistiken › Liga England: ${opts.filter((o) => o.kind === 'league').map((o) => `${o.label} (${o.section})`).join(', ')}`);
+    ok(!!o3 && opts.some((o) => o.section === '4. Ebene'), `Wettbewerbe › Liga England: ${opts.filter((o) => o.kind === 'league').map((o) => `${o.label} (${o.section})`).join(', ')}`);
     const snap = o3 ? countrySnapshot(g, c, g.season, 'roster', o3.key) : null;
     ok(!!snap?.table?.length && snap.table[0].p > 0, `Tabelle 3. Ebene: ${snap?.label} ${snap?.table?.length} Vereine, Spitze ${snap?.table?.[0]?.pts} Punkte`);
     const pyr = pyramidFromGame(g).abroad.find((s) => s.key === 'England')!;

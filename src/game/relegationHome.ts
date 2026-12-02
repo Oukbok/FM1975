@@ -239,7 +239,7 @@ export function relegationHomeDaily(g: Game, today: string): void {
     date: today, category: 'media', from: 'Sportredaktion',
     subject: `Relegation ${g.season}: Die Paarungen stehen`,
     shortText: `${fresh.length === 1 ? 'Ein Duell entscheidet' : `${fresh.length} Duelle entscheiden`} über Auf- und Abstieg.`,
-    bodyText: `${lines.join('\n')}\n\nDie Termine stehen im Kalender, die Ergebnisse unter Statistiken › Liga.`,
+    bodyText: `${lines.join('\n')}\n\nDie Termine stehen im Kalender, die Ergebnisse unter Wettbewerbe › Liga.`,
   }));
   const own = fresh.find((r) => r.ent.includes(mid));
   if (own) {

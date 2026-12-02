@@ -96,7 +96,7 @@ export function GroupsOverview({ rec, clubs }: { rec: DrawRecord; clubs: (id: st
     <div className="dr-wide-body">
       <div className="dr-ov-head">
         <span>{league ? `Ligaphase · ${rec.balls.length} Vereine in ${rec.pots.length} Töpfen` : `${cards.length} Gruppen`}</span>
-        <span className="dr-dim">{league ? 'Gegner je Verein: im Vereinsprofil und unter Statistiken › International' : 'Erster Spieltag'} · {new Date(rec.matchDate + 'T00:00:00Z').toLocaleDateString('de-DE', { timeZone: 'UTC' })}</span>
+        <span className="dr-dim">{league ? 'Gegner je Verein: im Vereinsprofil und unter Wettbewerbe › International' : 'Erster Spieltag'} · {new Date(rec.matchDate + 'T00:00:00Z').toLocaleDateString('de-DE', { timeZone: 'UTC' })}</span>
       </div>
       <div className={`dr-ov-groups ${cards.length === 6 || cards.length > 8 ? 'g6' : ''} ${cards.length > 8 || league ? 'dense' : ''}`}>
         {cards.map((c) => (

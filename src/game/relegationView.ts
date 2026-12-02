@@ -1,5 +1,5 @@
 // =============================================================================
-// RELEGATION – ANZEIGEDATEN (Statistiken › Liga, Ligensystem, i-Hilfe)
+// RELEGATION – ANZEIGEDATEN (Wettbewerbe › Liga, Ligensystem, i-Hilfe)
 // -----------------------------------------------------------------------------
 // Tabellenzonen der Relegationsplätze (`relZonePositions`, eigene Farbe `zone-rg`),
 // Ergebnisse je Liga (`relViewFor`: laufende Saison/Archiv im Heimatland, Welt-
@@ -137,7 +137,7 @@ export function pyrRelInfo(cc: string, year: number, level: number, groupIdx: nu
   return { marks, pos: relZonePositions(cc, `${year}/${String(year + 1).slice(2)}`, level, groupIdx, n), kind: kind || 'Relegation' };
 }
 
-/** Statistiken › Liga: Relegationsplätze und -ergebnisse zur gezeigten Liga (null = keine Liga mit Relegation). */
+/** Wettbewerbe › Liga: Relegationsplätze und -ergebnisse zur gezeigten Liga (null = keine Liga mit Relegation). */
 export interface RelSnapInfo { pos: number[]; blocks: RelBlockView[]; hint: string }
 export function relSnapshotInfo(
   g: Game, c: { cc: string; mode: string; worldKey?: string }, season: string, leanIdx: number,

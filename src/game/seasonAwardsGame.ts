@@ -166,7 +166,7 @@ function awardsText(g: Game, s: AwardSeason): string {
   if (s.rookie) lines.push(`Newcomer der Saison: ${s.rookie.n} (${s.rookie.cn}, ${s.rookie.a} Jahre).`);
   const mine = ownHonours(g, s);
   if (mine.length) lines.push('', `Aus deinem Kader geehrt: ${mine.map((m) => `${m.e.n} (${m.label})`).join(', ')}.`);
-  lines.push('', 'Alle Jahrgänge findest du unter Statistiken › Auszeichnungen.');
+  lines.push('', 'Alle Jahrgänge findest du unter Wettbewerbe › Auszeichnungen.');
   return lines.join('\n');
 }
 

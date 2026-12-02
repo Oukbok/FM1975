@@ -147,7 +147,7 @@ function NationalOnlyInfo() {
       <div className="ng-natonly-tiles">
         {tiles.map(([t, x], i) => <div key={t} className="ng-natonly-tile" style={{ ['--i' as string]: i }}><b>{t}</b><small>{x}</small></div>)}
       </div>
-      <p className="ng-note ng-push">Der Vereinsfußball deines Landes läuft ohne dich weiter: Ligen, Pokale und Transfers siehst du unter Statistiken. Die Nation wählst du im nächsten Schritt.</p>
+      <p className="ng-note ng-push">Der Vereinsfußball deines Landes läuft ohne dich weiter: Ligen, Pokale und Transfers siehst du unter Wettbewerbe. Die Nation wählst du im nächsten Schritt.</p>
     </section>
   );
 }

@@ -1,6 +1,6 @@
 // =============================================================================
 // HALLE – Ansicht „Turniere im Ausland“ der Box Masters-Siegerliste | Hallenkönige
-// (Statistiken › Halle): Turnierwahl (nach Land, mit Flagge), dann Sieger/Zweiter je
+// (Wettbewerbe › Halle): Turnierwahl (nach Land, mit Flagge), dann Sieger/Zweiter je
 // Winter aus dem Archiv (`IndoorHistoryEntry.abroad`) plus laufender Winter, dein Platz.
 // Stammdaten data/indoorAbroad.ts, Spielablauf game/indoorAbroad.ts.
 // =============================================================================

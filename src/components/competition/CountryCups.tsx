@@ -1,5 +1,5 @@
 // =============================================================================
-// <CountryCups>: Spalte „Pokale des Landes“ neben der Pyramide (Statistiken › Ligensystem).
+// <CountryCups>: Spalte „Pokale des Landes“ neben der Pyramide (Wettbewerbe › Ligensystem).
 // Je Pokal Trophäe (Foto oder Zeichnung über <TrophyImage>), Name, Format kurz, Stand und
 // Sieger; darunter der Platz des Landes in der Fünfjahreswertung mit den Startplätzen der
 // Folgesaison. Daten: game/countryCups.ts, game/coefficients.ts.

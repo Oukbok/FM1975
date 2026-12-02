@@ -1,9 +1,9 @@
 // =============================================================================
-// ABSCHLUSSTABELLE EINES FRÜHEREN ZEITRAUMS (Statistiken › Ligensystem, Wunsch Pascal)
+// ABSCHLUSSTABELLE EINES FRÜHEREN ZEITRAUMS (Wettbewerbe › Ligensystem, Wunsch Pascal)
 // -----------------------------------------------------------------------------
 // Linke Liste der Ligapyramide in einem früheren Zeitraum bzw. beim letzten Stand einer
 // archivierten Liga: Abschlusstabelle der letzten Saison des Zeitraums – aus denselben Quellen
-// wie Statistiken › Liga (game/competitionCountry.ts: Liga-Archiv, Welt-Historie, Weltdaten vor
+// wie Wettbewerbe › Liga (game/competitionCountry.ts: Liga-Archiv, Welt-Historie, Weltdaten vor
 // dem Startjahr). Die Liga wird über ihren Namen gefunden (gleiche Namen wie in der Pyramide,
 // data/leagueNames.ts), die 1. Ebene notfalls über die Ebene. Fehlt die Saison im Spielstand
 // (Archiv begrenzt, vor dem Spielbeginn), liefert sie einen Hinweis statt einer Tabelle.

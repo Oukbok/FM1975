@@ -1,5 +1,5 @@
 // =============================================================================
-// WETTBEWERBS-SEITE (Statistiken › Liga / Pokal / International)
+// WETTBEWERBS-SEITE (Wettbewerbe › Liga / Pokal / International)
 // -----------------------------------------------------------------------------
 // Einheitliches Layout: links groß Tabelle bzw. Turnierbaum/Runden, rechts oben die
 // Statistik (Bestenlisten), rechts unten Saisonbilanz/Dein Weg. Oben im Kopf der
@@ -44,7 +44,7 @@ function statsEmpty(snap: CompSnapshot | null): boolean {
   return !any(snap.stats) && !any(snap.clubStats) && !snap.scorers?.some((r) => r.value > 0) && !snap.topScorer;
 }
 
-/** Vorauswahl für Statistiken › Liga (Länderprofil, „Ligen der Welt“); wird einmal verbraucht –
+/** Vorauswahl für Wettbewerbe › Liga (Länderprofil, „Ligen der Welt“); wird einmal verbraucht –
  *  beim nächsten Öffnen der Seite oder sofort, wenn die Seite schon offen ist. */
 type Preset = { season: string; key: string; cc?: string; start?: CompStart };
 let pendingPreset: Preset | null = null;
@@ -81,7 +81,7 @@ function keyFor(g: Game, c: StatsCountry, opts: CompOption[], start: CompStart, 
 
 export function CompetitionPage({ g, start, onWatch, onReplayDraw, season: seasonCtl, onSeason, lockKey }: {
   g: Game; start: CompStart; onWatch?: (matchId: string) => void; onReplayDraw?: (comp: 'cup' | EuroCompId, roundIndex: number) => void;
-  /** Statistiken › International (Wunsch Pascal: ein Reiter je Europapokal): Saison vom Aufrufer
+  /** Wettbewerbe › International (Wunsch Pascal: ein Reiter je Europapokal): Saison vom Aufrufer
    *  gesteuert und Wettbewerb fest – die Wettbewerbswahl im Kopf entfällt. */
   season?: string; onSeason?: (s: string) => void; lockKey?: string;
 }) {

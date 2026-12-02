@@ -1,5 +1,5 @@
 // =============================================================================
-// <RoundsBracket>: Turnierbaum als Spalten je Runde (Statistiken › Liga/Pokal/International)
+// <RoundsBracket>: Turnierbaum als Spalten je Runde (Wettbewerbe › Liga/Pokal/International)
 // -----------------------------------------------------------------------------
 // Jede Runde eine Spalte, Begegnungen gleichmäßig verteilt (spätere Runden mittig).
 // Keine Verbindungslinien: im K.-o.-System dieser Zeit wurde jede Runde neu

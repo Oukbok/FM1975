@@ -34,12 +34,12 @@ export const INFO_TEXTS = {
   },
   simtiefe: {
     title: 'Ligen der Welt',
-    text: 'Deine Liga läuft mit vollen Kadern, Minute für Minute. Alle anderen Länder spielen ihre 1. und 2. Liga Spieltag für Spieltag: Hin- und Rückrunde, Ergebnis je Spiel aus Vereinsstärke und Heimvorteil, Tabelle nach der Punkteregel des Landes, Auf- und Abstieg, Europapokal-Plätze nach der Fünfjahreswertung. Tabellen, Spieltage und Begegnungen findest du unter Statistiken › Liga. Eine Wahl der Simulationstiefe je Land gibt es nicht mehr – jede Liga wird gleich gründlich gespielt.',
+    text: 'Deine Liga läuft mit vollen Kadern, Minute für Minute. Alle anderen Länder spielen ihre 1. und 2. Liga Spieltag für Spieltag: Hin- und Rückrunde, Ergebnis je Spiel aus Vereinsstärke und Heimvorteil, Tabelle nach der Punkteregel des Landes, Auf- und Abstieg, Europapokal-Plätze nach der Fünfjahreswertung. Tabellen, Spieltage und Begegnungen findest du unter Wettbewerbe › Liga. Eine Wahl der Simulationstiefe je Land gibt es nicht mehr – jede Liga wird gleich gründlich gespielt.',
     wiki: 'world-start',
   },
   ligenDerWelt: {
     title: 'Ligen der Welt',
-    text: 'Stand der höchsten Liga jedes anderen Landes. Spieltag = gespielte von allen Spieltagen der Saison, Tabellenführer = aktueller Erster. „2. Liga n Staffeln“ heißt: die zweite Liga des Landes spielt in mehreren Staffeln, jede als eigene Liga. Ligaruf (0–100) ± Vorsaison zeigt, wie stark die Liga gerade ist – je höher, desto stärker die Vereine und desto mehr Europapokal-Plätze. Ein Klick auf eine Zeile öffnet Tabelle und Begegnungen unter Statistiken › Liga.',
+    text: 'Stand der höchsten Liga jedes anderen Landes. Spieltag = gespielte von allen Spieltagen der Saison, Tabellenführer = aktueller Erster. „2. Liga n Staffeln“ heißt: die zweite Liga des Landes spielt in mehreren Staffeln, jede als eigene Liga. Ligaruf (0–100) ± Vorsaison zeigt, wie stark die Liga gerade ist – je höher, desto stärker die Vereine und desto mehr Europapokal-Plätze. Ein Klick auf eine Zeile öffnet Tabelle und Begegnungen unter Wettbewerbe › Liga.',
     wiki: 'league-reputation',
   },
   ligenstruktur: {
@@ -49,7 +49,7 @@ export const INFO_TEXTS = {
   },
   fuenfjahreswertung: {
     title: 'Fünfjahreswertung',
-    text: 'Die Länderwertung des Europapokals: Je Saison bekommt ein Land den Durchschnitt der Punkte seiner Starter – wie beim historischen Vorbild: 2 je Sieg, 1 je Remis, dazu Bonuspunkte für erreichte Runden und Gruppenphasen nach den Regeln der Epoche. Beim Spielstart stehen die echten Werte der fünf Vorsaisons. Die Summe der letzten fünf Saisons ergibt den Rang, der Rang die Startplätze der nächsten Saison in jedem Wettbewerb. Für dein Land stehen sie damit fest; die anderen Länder werden beim Saisonwechsel mit der laufenden Saison neu gereiht. Die ganze Tabelle (Statistiken › International › Fünfjahreswertung) zählt die laufende Saison live mit; ein Klick auf Saisonpunkte zeigt die Punkte je Verein.',
+    text: 'Die Länderwertung des Europapokals: Je Saison bekommt ein Land den Durchschnitt der Punkte seiner Starter – wie beim historischen Vorbild: 2 je Sieg, 1 je Remis, dazu Bonuspunkte für erreichte Runden und Gruppenphasen nach den Regeln der Epoche. Beim Spielstart stehen die echten Werte der fünf Vorsaisons. Die Summe der letzten fünf Saisons ergibt den Rang, der Rang die Startplätze der nächsten Saison in jedem Wettbewerb. Für dein Land stehen sie damit fest; die anderen Länder werden beim Saisonwechsel mit der laufenden Saison neu gereiht. Die ganze Tabelle (Wettbewerbe › International › Fünfjahreswertung) zählt die laufende Saison live mit; ein Klick auf Saisonpunkte zeigt die Punkte je Verein.',
     wiki: 'league-system',
   },
   laenderprofil: {
@@ -619,7 +619,7 @@ export const INFO_TEXTS = {
   },
   reserveLiga: {
     title: 'Liga der zweiten Mannschaft',
-    text: 'Zweite Mannschaften dürfen nie in die 2. Liga und nie in die Liga der ersten Mannschaft oder darüber: bis 1994 höchstens Amateur-Oberliga, dann Regionalliga, ab 2008 auch 3. Liga. Steigt die erste Mannschaft in ihre Liga ab, muss die zweite eine Liga tiefer (Zwangsabstieg). Grün = Aufstieg, rot = Abstieg. Die Amateurligen aller Regionen mit den übrigen zweiten Mannschaften stehen unter Statistiken › Liga. Im Landespokal (bis 2007/08) spielt deine zweite Mannschaft mit ihrem Kader – wer dort spielt, ist im Pokal an die Amateure gebunden.',
+    text: 'Zweite Mannschaften dürfen nie in die 2. Liga und nie in die Liga der ersten Mannschaft oder darüber: bis 1994 höchstens Amateur-Oberliga, dann Regionalliga, ab 2008 auch 3. Liga. Steigt die erste Mannschaft in ihre Liga ab, muss die zweite eine Liga tiefer (Zwangsabstieg). Grün = Aufstieg, rot = Abstieg. Die Amateurligen aller Regionen mit den übrigen zweiten Mannschaften stehen unter Wettbewerbe › Liga. Im Landespokal (bis 2007/08) spielt deine zweite Mannschaft mit ihrem Kader – wer dort spielt, ist im Pokal an die Amateure gebunden.',
     wiki: 'reserve-teams',
   },
   spielermeldung: {

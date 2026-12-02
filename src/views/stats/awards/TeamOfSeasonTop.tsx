@@ -1,5 +1,5 @@
 // =============================================================================
-// Statistiken › Auszeichnungen, oben: Elf der Saison einer Liga – liegendes
+// Wettbewerbe › Auszeichnungen, oben: Elf der Saison einer Liga – liegendes
 // Spielfeld (components/lineup/PitchSVG, um 90° gedreht) mit Namen und Note,
 // rechts die Liste. Daten: game.extraAwards.xi/xiw (game/teamOfSeasonGame.ts),
 // CSS 28-awards.css (.tos-*).

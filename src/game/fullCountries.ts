@@ -7,7 +7,7 @@
 // Spielstand und denselben Regeln für jedes Land. Diese Datei räumt nur noch ältere
 // Spielstände auf: Divisionen und Sim-Vereine der früheren „Spiel für Spiel“-Länder
 // werden entfernt; die Abschlusstabellen vergangener Saisons bleiben im Liga-Archiv
-// (Schlüssel `x-<land>-<liga>`) und werden unter Statistiken › Liga weiter gezeigt.
+// (Schlüssel `x-<land>-<liga>`) und werden unter Wettbewerbe › Liga weiter gezeigt.
 // =============================================================================
 import type { Game } from './state';
 

@@ -1,5 +1,5 @@
 // =============================================================================
-// Anzeige der tieferen Auslandsligen (Ebene 3/4, engine/worldDeep.ts) für Statistiken › Liga
+// Anzeige der tieferen Auslandsligen (Ebene 3/4, engine/worldDeep.ts) für Wettbewerbe › Liga
 // (game/competitionCountry.ts): Wettbewerbswahl je Staffel, Ligen der Welt-Historie, Tabellenzonen.
 // Nur gelesen, nichts gespeichert.
 // =============================================================================

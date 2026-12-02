@@ -1,5 +1,5 @@
 // =============================================================================
-// DIE BESTEN DER SAISON — gemeinsame Bausteine (Popup + Seite Statistiken › Auszeichnungen)
+// DIE BESTEN DER SAISON — gemeinsame Bausteine (Popup + Seite Wettbewerbe › Auszeichnungen)
 // Karte je Mannschaftsteil (Gesicht, Wappen, Name, Kennzahlen, Begründung, Plätze 2/3),
 // Ehrenzeile (Spieler der Saison / Newcomer). CSS 28-awards.css (.aw-*).
 // =============================================================================

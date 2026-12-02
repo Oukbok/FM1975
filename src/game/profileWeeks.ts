@@ -1,5 +1,5 @@
 // =============================================================================
-// WOCHENVERLAUF FÜRS SPIELERPROFIL (Reiter Statistiken › Spielerentwicklung)
+// WOCHENVERLAUF FÜRS SPIELERPROFIL (Reiter Wettbewerbe › Spielerentwicklung)
 // -----------------------------------------------------------------------------
 // Sonntags (game/day.ts, nach der Wochen-Entwicklung) hält das Spiel für jeden
 // Spieler des eigenen Kaders einen kleinen Messpunkt fest: Stärke, Form, Frische,

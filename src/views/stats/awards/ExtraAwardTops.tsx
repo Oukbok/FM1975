@@ -1,5 +1,5 @@
 // =============================================================================
-// Statistiken › Auszeichnungen, oben: Goldener Schuh und Trainer des Jahres
+// Wettbewerbe › Auszeichnungen, oben: Goldener Schuh und Trainer des Jahres
 // (Wahl oben in AwardsView.tsx). Daten: game.extraAwards (game/extraAwardsGame.ts),
 // CSS 28-awards.css (.gs-*, .tdj-*).
 // =============================================================================

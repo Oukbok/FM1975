@@ -1,5 +1,5 @@
 // Screenshots des Neues-Spiel-Assistenten (1920×1080: 1. Liga, 1366×768: 2. Liga Süd, 1280×720: Karrieremodus)
-// und der Seite Statistiken › Ligensystem.
+// und der Seite Wettbewerbe › Ligensystem.
 //   node tests/newgame-shots.mjs [ausgabeordner]
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -27,8 +27,8 @@ for (const [w, h, league, clubIndex, career] of runs) {
   await startNewGame(page, { league, clubIndex, career, shots: (n) => page.screenshot({ path: `${out}/${w}x${h}_${n}.png` }) });
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${out}/${w}x${h}_7_spiel.png` });
-  // Statistiken › Ligensystem
-  await page.click('.hd-nav-item:has-text("Statistiken"), .tn-cat:has-text("Statistiken")').catch(() => {});
+  // Wettbewerbe › Ligensystem
+  await page.click('.hd-nav-item:has-text("Wettbewerbe"), .tn-cat:has-text("Statistiken")').catch(() => {});
   await page.click('.tn-sub-item:has-text("Ligensystem")').catch(() => {});
   await page.waitForSelector('.lp-levels', { timeout: 5000 }).catch(() => {});
   await page.screenshot({ path: `${out}/${w}x${h}_8_ligensystem.png` });

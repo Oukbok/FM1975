@@ -6,7 +6,7 @@
 // • Aufbau beim Saisonwechsel (`setupIntercontinental` aus setupSuperCups): Europas
 //   Teilnehmer aus der abgelaufenen Saison (Landesmeister-/Meisterliga-Sieger,
 //   Finalist, frühere Sieger), die übrigen Kontinente aus game/continents.ts.
-// • Ohne deinen Verein: sofort schlank ausgespielt → Archiv (Statistiken ›
+// • Ohne deinen Verein: sofort schlank ausgespielt → Archiv (Wettbewerbe ›
 //   International › Welt). Mit deinem Verein: Termine im Kalender als Ereignis
 //   'super_cup' mit `matchId` „ic_…“ – damit laufen Vorschau, Textmodus, Spielbericht
 //   und Kalender über den bestehenden Supercup-Weg (findOwnMatchDue, ownFixtureOn,
@@ -288,7 +288,7 @@ export function setupIntercontinental(g: Game, s: IcSeeds): void {
     pushMessage(g.messages, makeMessage({
       date: g.calendar.currentDate, category: 'cup', from: 'Weltverband', subject: `${name} ${g.season}: Du bist dabei`,
       shortText: `${IC_STAGE_DE[first.st]} am ${CalendarEngine.formatDate(first.date)}`,
-      bodyText: `${b.note ? `${b.note}.\n\n` : ''}${s.ec === mid || s.ecRu === mid ? 'Als Europapokalsieger' : 'Als einer der besten Vereine Europas (Rangliste der letzten Jahre)'} spielst du ${plan.key === 'wp' ? 'den' : plan.key === 'icup' ? 'den' : 'die'} ${name} ${g.season}. Teilnehmer: ${ev.teams.map((id) => drawClubName(g, id)).join(', ')}.\n\nDie Termine stehen im Kalender – Statistiken › International › Welt zeigt Modus und Turnierbaum.`,
+      bodyText: `${b.note ? `${b.note}.\n\n` : ''}${s.ec === mid || s.ecRu === mid ? 'Als Europapokalsieger' : 'Als einer der besten Vereine Europas (Rangliste der letzten Jahre)'} spielst du ${plan.key === 'wp' ? 'den' : plan.key === 'icup' ? 'den' : 'die'} ${name} ${g.season}. Teilnehmer: ${ev.teams.map((id) => drawClubName(g, id)).join(', ')}.\n\nDie Termine stehen im Kalender – Wettbewerbe › International › Welt zeigt Modus und Turnierbaum.`,
     }));
   }
   g.calendar.events.sort((a, b) => a.date.localeCompare(b.date));

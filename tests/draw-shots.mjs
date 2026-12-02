@@ -107,9 +107,9 @@ for (let i = 0; i < 6 && await page.locator('.dr-root').isVisible().catch(() => 
   await page.keyboard.press('Escape'); await page.waitForTimeout(300); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
 }
 
-// Wiederholung aus Statistiken › Pokal / International
+// Wiederholung aus Wettbewerbe › Pokal / International
 const isEuro = /Landesmeister|Pokalsieger|Europa-Pokal/.test(await page.locator('body').innerText().catch(() => ''));
-await page.click('.hd-nav-item:has-text("Statistiken")');
+await page.click('.hd-nav-item:has-text("Wettbewerbe")');
 await page.waitForTimeout(300);
 await page.click(`.tn-sub-item:has-text("${isEuro ? 'International' : 'Pokal'}")`).catch(() => {});
 await page.waitForTimeout(400);

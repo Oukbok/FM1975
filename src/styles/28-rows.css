@@ -95,7 +95,7 @@
 .cmp-md.rl { gap: 0; }
 .cmp-md.rl .cmp-md-head { padding: 6px var(--rl-px) 6px; }
 
-/* ---- Bestenlisten (Statistiken › Liga/Pokal, Jugendwettbewerbe): .rl-sm-Maße ---- */
+/* ---- Bestenlisten (Wettbewerbe › Liga/Pokal, Jugendwettbewerbe): .rl-sm-Maße ---- */
 .cmp-statlist .cmp-stat, .cmp-statbox .cmp-stat {
   grid-template-columns: 30px minmax(0, 1.25fr) minmax(0, 1fr) 34px; gap: 10px;
   min-height: 38px; padding: 6px 10px; font-size: var(--fs-l); border-bottom: 1px solid var(--border-soft);
@@ -152,7 +152,7 @@
 .tt-table tbody tr:hover { background: var(--rl-hover); }
 .tt-table tr.sel { background: var(--rl-me-bg); box-shadow: inset 4px 0 0 var(--accent); }
 
-/* ---- Turnierbaum (Statistiken › Pokal/International): Maße der Paarungsliste ---- */
+/* ---- Turnierbaum (Wettbewerbe › Pokal/International): Maße der Paarungsliste ---- */
 .rb { gap: 16px; }
 .rb-col { min-width: 190px; }
 .rb-head { font-size: var(--fs-s); padding: 0 2px 8px; margin-bottom: 8px; }

@@ -66,7 +66,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   useEffect(() => setScreenOpener(setScreen), []); // eslint-disable-line react-hooks/exhaustive-deps
   // Häufigkeit der Zufallsereignisse (Einstellung) – hier statt in App.tsx, damit das Hauptmenü ohne Spiel-Code startet.
   useEffect(() => { setEventFrequency(settings.eventFrequency); }, [settings.eventFrequency]);
-  // Masters-Qualifikation (Einstellung): sofort setzen, damit Statistiken › Halle und das Masters-Feld dieselbe Wertung nutzen.
+  // Masters-Qualifikation (Einstellung): sofort setzen, damit Wettbewerbe › Halle und das Masters-Feld dieselbe Wertung nutzen.
   setMastersScoring(settings.indoorScoring);
   // Nachgeladene Seiten/Fenster im Leerlauf vorladen (shell/lazyParts.ts).
   useEffect(() => { preloadEarlyParts(); return preloadShellParts(); }, []);

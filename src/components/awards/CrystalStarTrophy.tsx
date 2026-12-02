@@ -3,7 +3,7 @@
 // `images/trophies/player-of-the-year.webp` (`PLAYER_OF_THE_YEAR_PHOTO`, Kristallstern auf
 // schwarzem Sockel); lädt es nicht, bleibt die gezeichnete Trophäe `CrystalStarArt` (eigene
 // Zeichnung, kein Markenlogo). Eingesetzt in der Gala (screens/gala/), im Kopf von
-// Statistiken › Auszeichnungen (GoldenBallTop.tsx) und im Spielerprofil (Karriere › Auszeichnungen).
+// Wettbewerbe › Auszeichnungen (GoldenBallTop.tsx) und im Spielerprofil (Karriere › Auszeichnungen).
 // Größe: `size` = Breite, Höhe = 1,25 × Breite (Foto quadratnah 1000 × 1100, mittig eingepasst).
 // =============================================================================
 import { useState } from 'react';

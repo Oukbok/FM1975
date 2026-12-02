@@ -103,10 +103,10 @@ const lz = (g: Game) => compressToUTF16(JSON.stringify(g)).length;
     console.log(`     Europa gewinnt ${a}–${b}: ${eu} von ${l.length} (Südamerika ${l.filter((x) => x.winner.includes('_ct_') && CT_COUNTRIES.find((c) => x.winner.includes(`_${c.cc}_`))?.conf[0][1] === 'sa').length})`);
   }
   // Anzeige
-  ok(worldCompSeasons(g, 'cwc').length >= 20 && worldCompSnapshot(g, 'cwc', '2023/24')?.rounds.length === 5, `Statistiken › Welt: Klub-Weltturnier mit Saisons und Turnierbaum (2023/24: Play-off bis Finale: ${worldCompSnapshot(g, 'cwc', '2023/24')?.rounds.map((r) => r.name).join(', ')})`);
-  ok(worldCompSnapshot(g, 'wp', '1990/91')?.title.startsWith('Transatlantik-Pokal'), 'Statistiken › Welt: ältere Saison ohne Einzelspiele (nur Sieger/Finale)');
-  ok(worldCompSnapshot(g, 'sa', '2030')?.rounds.length === 4, 'Statistiken › Welt: Südamerika-Pokal 2030 mit vier Runden');
-  ok(worldCompSnapshot(g, 'cwc', '2025/26')?.groups?.length === 8, 'Statistiken › Welt: Gruppen des großen Klub-Weltturniers');
+  ok(worldCompSeasons(g, 'cwc').length >= 20 && worldCompSnapshot(g, 'cwc', '2023/24')?.rounds.length === 5, `Wettbewerbe › Welt: Klub-Weltturnier mit Saisons und Turnierbaum (2023/24: Play-off bis Finale: ${worldCompSnapshot(g, 'cwc', '2023/24')?.rounds.map((r) => r.name).join(', ')})`);
+  ok(worldCompSnapshot(g, 'wp', '1990/91')?.title.startsWith('Transatlantik-Pokal'), 'Wettbewerbe › Welt: ältere Saison ohne Einzelspiele (nur Sieger/Finale)');
+  ok(worldCompSnapshot(g, 'sa', '2030')?.rounds.length === 4, 'Wettbewerbe › Welt: Südamerika-Pokal 2030 mit vier Runden');
+  ok(worldCompSnapshot(g, 'cwc', '2025/26')?.groups?.length === 8, 'Wettbewerbe › Welt: Gruppen des großen Klub-Weltturniers');
   ok(worldCompWinners(g, 'sa').some((w) => w.pre) && worldCompWinners(g, 'sa').some((w) => !w.pre), 'Siegerliste Südamerika: echte Sieger vor dem Start + gespielte');
   const prof = continentProfile(g, 'Brasilien');
   ok(prof && prof.seasons.length > 40 && prof.clubs.length >= 8, `Länderprofil Brasilien: ${prof?.seasons.length} Meister, ${prof?.clubs.length} Vereine, ${prof?.cupWins.length} Kontinentaltitel`);

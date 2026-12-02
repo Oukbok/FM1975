@@ -1,7 +1,7 @@
 /* =============================================================================
    ÜBERSICHT LIGENSYSTEM (components/competition/LeaguePyramid.tsx)
    Links Vereinsliste der gewählten Liga mit Zonen, rechts die Pyramide als
-   klickbare Kästen. Im Assistenten „Neues Spiel“ und unter Statistiken › Ligensystem.
+   klickbare Kästen. Im Assistenten „Neues Spiel“ und unter Wettbewerbe › Ligensystem.
    ============================================================================= */
 .lp { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
 .lp-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -87,12 +87,12 @@
 .lp-reform b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .lp-reform.past { opacity: 0.5; }
 
-/* Statistiken › Ligensystem: Box füllt die Seite */
+/* Wettbewerbe › Ligensystem: Box füllt die Seite */
 .lp-box-page .dbox-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 /* Seite: Saison steht schon im Box-Kopf */
 .lp-box-page .lp-season { display: none; }
 .lp-opt { display: inline-flex; align-items: center; gap: 8px; }
-/* Statistiken › Ligensystem: „Ligen der Welt“ als Tabelle Land | Liga | Spieltag | Tabellenführer | Ligaruf */
+/* Wettbewerbe › Ligensystem: „Ligen der Welt“ als Tabelle Land | Liga | Spieltag | Tabellenführer | Ligaruf */
 .lsv-wrap { height: 100%; min-height: 0; display: flex; flex-direction: column; }
 .lsv-list { overflow-y: auto; min-height: 0; flex: 1; }
 .lsv-row {
@@ -120,7 +120,7 @@
 .lsv-rep small.down { color: var(--neg); }
 .lsv-foot { flex: none; padding: 8px 14px; border-top: 1px solid var(--border-soft); font-size: var(--fs-s); color: var(--text-3); }
 
-/* Zeiträume (Statistiken › Ligensystem, game/leaguePeriods.ts): Wahl im Box-Kopf wie unter Statistiken › Liga */
+/* Zeiträume (Wettbewerbe › Ligensystem, game/leaguePeriods.ts): Wahl im Box-Kopf wie unter Wettbewerbe › Liga */
 .lp-period-nav .lp-period { font-variant-numeric: tabular-nums; }
 .lp-box-page .lp-season.past { display: inline; font-size: var(--fs-m); letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
 .lp-reform.on { opacity: 1; border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 -2px 0 var(--accent); }
@@ -154,7 +154,7 @@ button.lp-reform:hover { border-color: var(--text-4); opacity: 1; }
 
 /* =============================================================================
    Kästen mit Trophäe + Auf-/Abstiegsmarken, Spalte „Pokale des Landes“, Reiter
-   Fünfjahreswertung und Ligen der Welt (Wunsch Pascal, Statistiken › Ligensystem)
+   Fünfjahreswertung und Ligen der Welt (Wunsch Pascal, Wettbewerbe › Ligensystem)
    ============================================================================= */
 .lp-main.has-aside { grid-template-columns: 400px minmax(0, 1fr) 380px; }
 .lp-box-head { display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 0; max-width: 100%; }
@@ -216,7 +216,7 @@ button.lp-reform:hover { border-color: var(--text-4); opacity: 1; }
 .lp-slot.none { opacity: 0.5; }
 .lp-coef-note { font-size: var(--fs-m); color: var(--text-3); line-height: 1.4; }
 
-/* Fünfjahreswertung: jetzt Statistiken › International (28-coef.css) */
+/* Fünfjahreswertung: jetzt Wettbewerbe › International (28-coef.css) */
 
 /* Reiter Ligen der Welt über die volle Breite */
 .lsv-box .lsv-row { grid-template-columns: 220px 260px 110px minmax(0, 1fr); }

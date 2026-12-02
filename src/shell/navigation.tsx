@@ -2,10 +2,10 @@ import type { IconName } from '../components/Icon';
 
 export type Screen = 'dashboard' | 'table' | 'fixtures' | 'squad' | 'lineup' | 'training' | 'transfers' | 'finances' | 'youth' | 'facilities' | 'cup' | 'chronicle' | 'wiki' | 'staff' | 'marketing' | 'calendar'
   // Kategorie-Dashboards (Übersichtsseiten je Hauptkategorie)
-  // (Kader/Transfers/Statistiken/Jugend/Privat ohne eigene Übersicht, Wunsch Pascal: Klick öffnet direkt die erste Unterseite)
+  // (Kader/Transfers/Wettbewerbe/Jugend/Privat ohne eigene Übersicht, Wunsch Pascal: Klick öffnet direkt die erste Unterseite)
   | 'cat-spieltag' | 'cat-verein'
   // Neue Einzelseiten
-  | 'tactics' | 'stadium' | 'presse' | 'vertraege' | 'meldung' | 'reserve' | 'beobachtung' | 'spielerpool' | 'scouting' | 'verhandlungen' | 'leihen' | 'sponsoring' | 'fans' | 'international' | 'nationalteams' | 'supercup' | 'vorstand' | 'ruhmeshalle' | 'akademie'
+  | 'tactics' | 'stadium' | 'presse' | 'vertraege' | 'meldung' | 'reserve' | 'beobachtung' | 'spielerpool' | 'scouting' | 'verhandlungen' | 'leihen' | 'sponsoring' | 'fans' | 'international' | 'nationalteams' | 'weltmeisterschaft' | 'europameisterschaft' | 'supercup' | 'vorstand' | 'ruhmeshalle' | 'akademie'
   // Winter: Hallenfußball + Trainingslager
   | 'halle' | 'trainingslager'
   // Saison-Briefing (Archiv)
@@ -14,7 +14,7 @@ export type Screen = 'dashboard' | 'table' | 'fixtures' | 'squad' | 'lineup' | '
   | 'kabine'
   // Training (Kategorie) + Jugend (Kategorie)
   | 'cat-training' | 'trainerteam' | 'jugendwettbewerbe' | 'jugendcamps'
-  // Die Besten der Saison (Statistiken › Auszeichnungen)
+  // Die Besten der Saison (Wettbewerbe › Auszeichnungen)
   | 'auszeichnungen'
   // Fanartikel (Finanzen › Fanartikel)
   | 'fanartikel'
@@ -24,7 +24,7 @@ export type Screen = 'dashboard' | 'table' | 'fixtures' | 'squad' | 'lineup' | '
   | 'budget'
   // Bilanz über die Jahre + Kredite & Kapital (Finanzen › Bilanz / Kredite)
   | 'bilanz' | 'kredite'
-  // Übersicht Ligensystem (Statistiken › Ligensystem)
+  // Übersicht Ligensystem (Wettbewerbe › Ligensystem)
   | 'ligensystem'
   // Managerkarriere (Privat › Karriere)
   | 'karriere'
@@ -108,7 +108,8 @@ export const MENU_STRUCTURE: MainCat[] = [
     { screen: 'fans', label: 'Fans', icon: 'fans' },
     { screen: 'ruhmeshalle', label: 'Erfolge', icon: 'trophy' },
   ] },
-  { key: 'statistiken', label: 'Statistiken', icon: 'stats', dash: 'table', subs: [
+  // Wettbewerbe (Wunsch Pascal 12/2026, früher „Statistiken“; Schlüssel bleibt 'statistiken').
+  { key: 'statistiken', label: 'Wettbewerbe', icon: 'stats', dash: 'table', subs: [
     { screen: 'table', label: 'Liga', icon: 'stats' },
     { screen: 'ligensystem', label: 'Ligensystem', icon: 'stats' },
     // Nationale Pokale (Wunsch Pascal): drittes Menü Landespokal | Gipfelpokal; 'supercup' ist nur
@@ -116,6 +117,8 @@ export const MENU_STRUCTURE: MainCat[] = [
     { screen: 'cup', label: 'Nationale Pokale', icon: 'trophy', tight: true },
     { screen: 'international', label: 'International', icon: 'international' },
     { screen: 'nationalteams', label: 'Nationalteams', icon: 'international' },
+    { screen: 'weltmeisterschaft', label: 'Weltmeisterschaft', icon: 'trophy' },
+    { screen: 'europameisterschaft', label: 'Europameisterschaft', icon: 'trophy' },
     { screen: 'halle', label: 'Halle', icon: 'trophy' },
     { screen: 'auszeichnungen', label: 'Auszeichnungen', icon: 'trophy' },
   ] },
@@ -144,8 +147,10 @@ export const NATIONAL_MENU: MainCat[] = [
     { screen: 'spielerpool', label: 'Spielerpool', icon: 'international' },
     { screen: 'scouting', label: 'Scouting', icon: 'trVideo' },
   ] },
-  { key: 'nt-stats', label: 'Statistiken', icon: 'stats', dash: 'nationalteams', subs: [
+  { key: 'nt-stats', label: 'Wettbewerbe', icon: 'stats', dash: 'nationalteams', subs: [
     { screen: 'nationalteams', label: 'Nationalteams', icon: 'international' },
+    { screen: 'weltmeisterschaft', label: 'Weltmeisterschaft', icon: 'trophy' },
+    { screen: 'europameisterschaft', label: 'Europameisterschaft', icon: 'trophy' },
     { screen: 'table', label: 'Liga', icon: 'stats' },
     { screen: 'ligensystem', label: 'Ligensystem', icon: 'stats' },
     { screen: 'international', label: 'International', icon: 'international' },

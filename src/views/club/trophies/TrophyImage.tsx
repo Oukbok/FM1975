@@ -2,7 +2,7 @@
 // <TrophyImage>: eine Trophäe als Bild – Foto `images/trophies/<form>.webp`, sobald die Form in
 // data/trophyImages.ts freigeschaltet ist, sonst (und bei Ladefehlern) die Zeichnung TrophyArt.
 // Einzige Stelle für Foto-oder-Zeichnung: Vitrine, Spielplan („Wettbewerbe dieser Saison“),
-// Statistiken › Ligensystem (Liga-Kästen, Pokale des Landes). Neue Fotos erscheinen damit überall.
+// Wettbewerbe › Ligensystem (Liga-Kästen, Pokale des Landes). Neue Fotos erscheinen damit überall.
 // =============================================================================
 import { useEffect, useState } from 'react';
 import { trophyPhoto } from '../../../data/trophyImages';

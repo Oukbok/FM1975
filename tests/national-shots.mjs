@@ -1,7 +1,7 @@
 // Screenshots Nationaltrainer (Wunsch Pascal): Assistent mit „Zusätzlich Nationaltrainer“,
 // Kopfleiste (Land ausgegraut / Hover / aktiv), beide Sichten (Verein, Nationalteam), Seite
 // Nationalteam (Übersicht, Aufgebot mit Vorschlag, Spiele & Turniere, Rücktritt-Dialog),
-// Statistiken › Nationalteams. Prüft: Seite scrollt nicht, Boxen laufen nicht über, JS-Fehler.
+// Wettbewerbe › Nationalteams. Prüft: Seite scrollt nicht, Boxen laufen nicht über, JS-Fehler.
 //   npm run build && node scripts/run-ts.mjs tests/national-prep.ts test-output/national/nt-sep.txt
 //   node tests/national-shots.mjs [ordner]   (VIEW=1366x768 für eine Größe, SAVE=…)
 import { mkdir } from 'node:fs/promises';
@@ -65,7 +65,7 @@ for (const view of VIEWS) {
   await closeAll(page);
   await shot(page, `${W}_verein_zentrale`);
   await page.screenshot({ path: `${out}/${W}_kopf_verein.png`, clip: { x: 0, y: 0, width: W, height: 110 } });
-  await cat(page, 'Statistiken'); await sub(page, 'Nationalteams');
+  await cat(page, 'Wettbewerbe'); await sub(page, 'Nationalteams');
   await shot(page, `${W}_verein_nationalteams`);
   await page.locator('.hd-nat').click();
   await page.waitForTimeout(400);
@@ -90,7 +90,7 @@ for (const view of VIEWS) {
   await page.locator('.ntj-confirm button:has-text("Abbrechen")').click();
   await cat(page, 'Zentrale');
   await shot(page, `${W}_nt_zentrale`);
-  await cat(page, 'Statistiken');
+  await cat(page, 'Wettbewerbe');
   await shot(page, `${W}_nt_statistiken`);
   await cat(page, 'Beobachten');
   await shot(page, `${W}_nt_spielerpool`);

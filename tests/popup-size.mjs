@@ -57,10 +57,10 @@ for (const view of VIEWS) {
     ['profil', '.pp2', async () => { await nav('Kader', 'Kader'); await page.locator('.app-main tbody tr[data-pid]').nth(3).click(); await page.waitForSelector('.pp2', { timeout: 5000 }); }],
     ['profil-fremd', '.pp2', async () => { await nav('Transfermarkt', 'Transfermarkt'); await page.locator('.app-main tr[data-pid], .app-main .rl-row[data-pid]').nth(2).click(); }],
     ['kontextmenue', '.pcm', async () => { await nav('Kader', 'Kader'); await page.locator('.app-main tbody tr[data-pid]').nth(3).click({ button: 'right' }); }, { max: 0 }],
-    ['verein', '.cmx-modal', async () => { await nav('Statistiken', 'Liga'); await page.locator('.app-main .club-link').nth(2).click(); }],
+    ['verein', '.cmx-modal', async () => { await nav('Wettbewerbe', 'Liga'); await page.locator('.app-main .club-link').nth(2).click(); }],
     // Länderprofil (components/country/): Flagge in der Rangliste der Nationalteams.
     ['land', '.cnx-modal', async () => {
-      await nav('Statistiken', 'Nationalteams');
+      await nav('Wettbewerbe', 'Nationalteams');
       await click('.app-main .dchip:has-text("Rangliste")');
       await page.locator('.app-main .nt-prow .cflag[data-country]').nth(4).click({ timeout: 3000 });
     }],
@@ -114,8 +114,8 @@ for (const view of VIEWS) {
     ['budget', '.bud-modal', async () => { await nav('Finanzen', 'Budget'); await click('.dchip:has-text("Budget anpassen")'); }],
     ['briefing', '.si-window', async () => { await nav('Zentrale', 'Briefing'); await click('.bf2-link:has-text("Ganzes Briefing")'); }],
     ['chronik', '.chm-modal', async () => { await closeAll(page); await click('.dashx-foot-link'); }],
-    ['gala', '.gb-root', async () => { await nav('Statistiken', 'Auszeichnungen'); await page.locator('.app-main button.rl-row[title*="Gala"]').first().click(); }, { max: 0 }],
-    ['auslosung', '.dr-root', async () => { await nav('Statistiken', 'Pokal'); await click('.app-main .cmp-chips button:has-text("Runden")').catch(() => {}); await page.waitForTimeout(300); await click('.app-main .dchip:has-text("Auslosung")'); await page.waitForTimeout(600); }],
+    ['gala', '.gb-root', async () => { await nav('Wettbewerbe', 'Auszeichnungen'); await page.locator('.app-main button.rl-row[title*="Gala"]').first().click(); }, { max: 0 }],
+    ['auslosung', '.dr-root', async () => { await nav('Wettbewerbe', 'Pokal'); await click('.app-main .cmp-chips button:has-text("Runden")').catch(() => {}); await page.waitForTimeout(300); await click('.app-main .dchip:has-text("Auslosung")'); await page.waitForTimeout(600); }],
     ['trainingslager', '.cp-modal', async () => { await nav('Training', 'Trainingslager'); await click('.cp-plan-btn'); }],
     ['sponsor-karte', '.sp3-card', async () => { await nav('Finanzen', 'Sponsoring'); await page.locator('.app-main [data-sp^="deal:"], .app-main [data-sp^="offer:"], .app-main [data-sp^="st:"]').first().click(); }],
     // Sponsor am Verhandlungstisch (screens/negotiation/SponsorTalk.tsx): Knopf „Verhandeln“ an einem Angebot.
@@ -236,7 +236,7 @@ for (const view of VIEWS) {
   ];
 
   // Seiten-Boxen: Chips/Reiter in DashBoxen dürfen die Box nicht wachsen lassen.
-  const PAGES = [['Kader', 'Kader'], ['Kader', 'Kabine'], ['Finanzen', 'Budget'], ['Finanzen', 'Sponsoring'], ['Statistiken', 'Liga'], ['Statistiken', 'Pokal'],
+  const PAGES = [['Kader', 'Kader'], ['Kader', 'Kabine'], ['Finanzen', 'Budget'], ['Finanzen', 'Sponsoring'], ['Wettbewerbe', 'Liga'], ['Wettbewerbe', 'Pokal'],
     ['Transfermarkt', 'Transfermarkt'], ['Training', 'Trainingsplan'], ['Jugend', 'Jugendwettbewerbe'], ['Verein', 'Kartenverkauf'], ['Finanzen', 'Fanartikel'], ['Verein', 'Erfolge'], ['Training', 'Trainerteam'], ['Verein', 'Mitarbeiter'], ['Aufstellung', 'Taktik']];
   if (!ONLY || ONLY.includes('seiten')) for (const [m, s] of PAGES) {
     const issues = [];

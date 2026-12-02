@@ -3,7 +3,7 @@
 //   DIST=…  anderer Build (z. B. vorher), SAVE=… Spielstand, SCALE=2 Pixeldichte (Retina)
 //   SWEEP=1  zusätzlich jede Unterseite öffnen und melden: Miniatur breiter als 64 px angezeigt
 //            (zu unscharf) bzw. Original-Gesicht ≤ 64 px (Miniatur wäre möglich).
-// Je Seite (Zentrale „Unsere Besten“, Kader › Kader, Statistiken › Liga Bestenlisten, Transfermarkt):
+// Je Seite (Zentrale „Unsere Besten“, Kader › Kader, Wettbewerbe › Liga Bestenlisten, Transfermarkt):
 // Ausschnitt mit den Köpfen in SCALE-facher Auflösung, dazu `<seite>-rects.json` = Lage/Größe jeder
 // Gesichts-Box (vorher/nachher müssen gleich sein).
 import { createServer } from 'node:http';
@@ -74,7 +74,7 @@ await shot('zentrale', '.dbox:has(.fthumb)');
 await page.locator('.hd-nav-item:has-text("Kader")').first().click(); await page.waitForTimeout(300);
 await page.locator('.dbox.clickable').first().click(); await page.waitForSelector('.sq-legend');
 await shot('kader', null);
-await page.locator('.hd-nav-item:has-text("Statistiken")').first().click(); await page.waitForTimeout(300);
+await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click(); await page.waitForTimeout(300);
 await sub('Liga').click(); await page.waitForSelector('.cmp-pname', { timeout: 15000 }).catch(() => {});
 await shot('statistik', '.dbox:has(.cmp-pname)');
 await page.locator('.hd-nav-item:has-text("Transfermarkt")').first().click(); await page.waitForTimeout(300);

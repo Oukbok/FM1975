@@ -1,7 +1,7 @@
 // =============================================================================
-// Statistiken › Ligensystem › Ligen der Welt: höchste Liga jedes anderen Landes mit Spieltag,
+// Wettbewerbe › Ligensystem › Ligen der Welt: höchste Liga jedes anderen Landes mit Spieltag,
 // Tabellenführer und Ligaruf ± Vorsaison (Wunsch Pascal: verständlich statt bloßer Zeilen);
-// ein Klick öffnet die Liga unter Statistiken › Liga. Daten game/competitionCountry.ts.
+// ein Klick öffnet die Liga unter Wettbewerbe › Liga. Daten game/competitionCountry.ts.
 // =============================================================================
 import { useMemo } from 'react';
 import { leagueName } from '../../data/leagueNames';
@@ -30,7 +30,7 @@ export function WorldLeaguesPage({ g, onGoto }: { g: Game; onGoto?: (screen: 'ta
           </div>
           <div className="lsv-list">
             {rows.map((r) => (
-              <button key={r.cc} type="button" className={`lsv-row ${withRep ? 'rep' : ''}`} data-cc={r.cc} title={`${r.name}: Tabelle und Begegnungen unter Statistiken › Liga öffnen`}
+              <button key={r.cc} type="button" className={`lsv-row ${withRep ? 'rep' : ''}`} data-cc={r.cc} title={`${r.name}: Tabelle und Begegnungen unter Wettbewerbe › Liga öffnen`}
                 onClick={() => { presetCompetition(g.season, `w:${r.key}`); onGoto?.('table'); }}>
                 <span className="lsv-land"><CountryFlag country={r.key} height={14} /><span className="lsv-name">{r.name}</span></span>
                 <span className="lsv-league" title={r.groups > 1 ? `2. Ebene in ${r.groups} Staffeln – jede Staffel wird Spieltag für Spieltag simuliert` : undefined}>{r.league}{r.groups > 1 && <small className="lsv-groups">{leagueName(r.cc, 2)} {r.groups} Staffeln</small>}</span>
@@ -44,7 +44,7 @@ export function WorldLeaguesPage({ g, onGoto }: { g: Game; onGoto?: (screen: 'ta
               </button>
             ))}
           </div>
-          <div className="lsv-foot">{withRep ? 'Nach Ligaruf sortiert.' : 'Alphabetisch.'} Klick auf ein Land öffnet die Tabelle unter Statistiken › Liga.</div>
+          <div className="lsv-foot">{withRep ? 'Nach Ligaruf sortiert.' : 'Alphabetisch.'} Klick auf ein Land öffnet die Tabelle unter Wettbewerbe › Liga.</div>
         </div> : <Empty icon="stats">Keine Auslandsligen in diesem Spielstand.</Empty>}
       </DashBox>
     </DashPage>

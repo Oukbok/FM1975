@@ -61,7 +61,7 @@ await page.locator('.lu-row[data-pid]').nth(2).click({ button: 'right' }); await
 await shot('aufstellung_rechtsklick');
 await page.mouse.click(5, 5);
 // fremder Spieler: Vereinsprofil → Kader
-await nav('Statistiken', 'Liga');
+await nav('Wettbewerbe', 'Liga');
 await page.locator('.dtable tbody tr .club-link').nth(1).click(); await page.waitForTimeout(500);
 const tab = page.locator('.cmx-tabs .tab:has-text("Kader"), .tabs .tab:has-text("Kader")').first();
 if (await tab.count()) { await tab.click(); await page.waitForTimeout(400); }

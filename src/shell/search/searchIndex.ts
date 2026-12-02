@@ -26,12 +26,12 @@ import { haysOf, keysOf, type SearchEntry } from './searchCore';
 
 /** Reiter des dritten Menüs, die man direkt suchen kann (Seite + Reiter). */
 const EXTRA_PAGES: { label: string; area: string; screen: string; tab: [string, string]; also?: string }[] = [
-  { label: 'Fünfjahreswertung', area: 'Statistiken › International', screen: 'international', tab: ['intl-tab', 'coef'], also: 'Koeffizient Europaverband' },
-  { label: 'Welt (Transatlantik-Pokal, Klub-Weltturnier)', area: 'Statistiken › International', screen: 'international', tab: ['intl-tab', 'welt'] },
-  { label: 'Ligen der Welt', area: 'Statistiken › Ligensystem', screen: 'ligensystem', tab: ['ls-tab', 'world'], also: 'Ligaruf' },
-  { label: 'Ligaansehen', area: 'Statistiken › Ligensystem', screen: 'ligensystem', tab: ['ls-tab', 'rep'], also: 'Investoren Kaufkraft' },
-  { label: 'Weltrangliste', area: 'Statistiken › Nationalteams', screen: 'nationalteams', tab: ['nationalteams', 'ranking'], also: 'Elo' },
-  { label: 'Gipfelpokal', area: 'Statistiken › Nationale Pokale', screen: 'cup', tab: ['cup-tab', 'gipfel'], also: 'Auftaktpokal' },
+  { label: 'Fünfjahreswertung', area: 'Wettbewerbe › International', screen: 'international', tab: ['intl-tab', 'coef'], also: 'Koeffizient Europaverband' },
+  { label: 'Welt (Transatlantik-Pokal, Klub-Weltturnier)', area: 'Wettbewerbe › International', screen: 'international', tab: ['intl-tab', 'welt'] },
+  { label: 'Ligen der Welt', area: 'Wettbewerbe › Ligensystem', screen: 'ligensystem', tab: ['ls-tab', 'world'], also: 'Ligaruf' },
+  { label: 'Ligaansehen', area: 'Wettbewerbe › Ligensystem', screen: 'ligensystem', tab: ['ls-tab', 'rep'], also: 'Investoren Kaufkraft' },
+  { label: 'Weltrangliste', area: 'Wettbewerbe › Nationalteams', screen: 'nationalteams', tab: ['nationalteams', 'ranking'], also: 'Elo' },
+  { label: 'Gipfelpokal', area: 'Wettbewerbe › Nationale Pokale', screen: 'cup', tab: ['cup-tab', 'gipfel'], also: 'Auftaktpokal' },
 ];
 
 /** Name eines Vereins (voll, simuliert, Ausland). */

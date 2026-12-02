@@ -59,7 +59,7 @@ await page.click('.ng-foot button:has-text("Karriere starten")');
 await closeBriefing(page);
 await page.waitForTimeout(800);
 await shot('7_zentrale');
-await page.click('.hd-nav-item:has-text("Statistiken"), .tn-cat:has-text("Statistiken")').catch(() => {});
+await page.click('.hd-nav-item:has-text("Wettbewerbe"), .tn-cat:has-text("Statistiken")').catch(() => {});
 await page.waitForTimeout(500);
 await shot('8_statistiken');
 await page.click('.tn-sub-item:has-text("Ligensystem")').catch(() => {});

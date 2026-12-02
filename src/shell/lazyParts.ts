@@ -70,6 +70,8 @@ export const ContractsView = lz(() => import('../views/squad/ContractsView'), 'C
 export const ReserveTeamView = lz(() => import('../views/youth/ReserveTeamView'), 'ReserveTeamView');
 export const YouthCampsView = lz(() => import('../views/youth/YouthCampsView'), 'YouthCampsView');
 export const NationalView = lz(() => import('../views/stats/NationalView'), 'NationalView');
+export const WorldCupView = lz(() => import('../views/stats/national/NationsCupView'), 'WorldCupView');
+export const EuroChampView = lz(() => import('../views/stats/national/NationsCupView'), 'EuroChampView');
 export const NationalTeamView = lz(() => import('../views/national/NationalTeamView'), 'NationalTeamView');
 export const FamilyView = lz(() => import('../views/private/FamilyView'), 'FamilyView');
 export const LeisureView = lz(() => import('../views/private/LeisureView'), 'LeisureView');

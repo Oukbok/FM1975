@@ -211,8 +211,8 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
   if (nat?.season === g.season) for (const w of nat.windows) for (const d of w.dates) consider({ date: d, icon: 'international', line: `Länderspiele (${w.label})`, accent: undefined, isMatch: false, prio: 24, screen: 'nationalteams', kind: 'Länderspiel' });
   for (const t of TOURNAMENTS) {
     if (t.start.slice(0, 4) !== String(y0 + 1) && t.start.slice(0, 4) !== String(y0)) continue;
-    consider({ date: t.start, icon: 'international', line: `${t.kind === 'WM' ? 'Weltmeisterschaft' : 'Europameisterschaft'}: Anpfiff`, accent: undefined, isMatch: false, prio: 24, screen: 'nationalteams', kind: 'Länderspiel' });
-    consider({ date: t.end, icon: 'international', line: `${t.kind}-Finale`, accent: undefined, isMatch: false, prio: 24, screen: 'nationalteams', kind: 'Länderspiel' });
+    consider({ date: t.start, icon: 'international', line: `${t.kind === 'WM' ? 'Weltmeisterschaft' : 'Europameisterschaft'}: Anpfiff`, accent: undefined, isMatch: false, prio: 24, screen: t.kind === 'WM' ? 'weltmeisterschaft' : 'europameisterschaft', kind: 'Länderspiel' });
+    consider({ date: t.end, icon: 'international', line: `${t.kind}-Finale`, accent: undefined, isMatch: false, prio: 24, screen: t.kind === 'WM' ? 'weltmeisterschaft' : 'europameisterschaft', kind: 'Länderspiel' });
   }
 
   // Quelle N2 — Nationaltrainer: Nominierungstermine und Spiele deiner Nation (game/national/nationalJobView.ts).
@@ -263,7 +263,7 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
 }
 
 /** Termin im Modus „nur Nationaltrainer“ sichtbar? Nur Länderspiele/Turniere (Seiten des Nationalteams). */
-export const nationalOnlyEvent = (e: StripEvent): boolean => e.kind === 'Länderspiel' && (!e.screen || e.screen === 'nationalteam' || e.screen === 'nationalteams');
+export const nationalOnlyEvent = (e: StripEvent): boolean => e.kind === 'Länderspiel' && (!e.screen || e.screen === 'nationalteam' || e.screen === 'nationalteams' || e.screen === 'weltmeisterschaft' || e.screen === 'europameisterschaft');
 
 /** Baut eine pro Datum ein-eindeutige Event-Map (wichtigstes Event je Tag). */
 export function buildStripEventMap(g: Game): Map<string, StripEvent> {
