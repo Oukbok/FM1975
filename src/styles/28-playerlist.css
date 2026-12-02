@@ -172,3 +172,46 @@ span.pl-money { font-weight: 400; }
 .mk .pl-table .sel3.pl-shirt .sel3-val { flex: 0 1 auto; text-align: center; }
 .mk .pl-table .sel3.pl-shirt .sel3-chev { display: none; }
 .mk .pl-table tr:hover .sel3.pl-shirt, .mk .pl-table .sel3.pl-shirt.open { border-color: var(--border); background: var(--btn-bg); }
+
+/* ---- Aufstellung › Kaderliste (components/lineup/SquadList.tsx, Paket 5): gleiche Tabelle in der
+   schmalen Box, Abschnitte Startelf/Ersatzbank/Reserve als Zwischenköpfe, Zeilen sind Ziehquelle
+   und Ablageziel (data-lu-drop). Keine getönten Abschnitte mehr. ---- */
+.mk .pl-table th.pl-w-slot { width: calc(96px * var(--s)) !important; }
+.mk .pl-table th.pl-w-suit { width: calc(80px * var(--s)) !important; }
+.mk .pl-table th.pl-w-icon-s { width: calc(104px * var(--s)) !important; }
+.mk .pl-table th.pl-w-note { width: calc(80px * var(--s)) !important; }
+.lu-pl .lu-list { height: auto; flex: 1 1 auto; }
+.lu-pl table.pl-table tr.lu-row td { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: clip; background: none; }
+.lu-pl table.pl-table tr.lu-row td.ctr { text-align: center; }
+.lu-pl table.pl-table tr.lu-row td.lu-c-pos { padding-left: calc(16px * var(--s)); }
+.lu-pl table.pl-table thead th.pl-w-slot { padding-left: calc(16px * var(--s)); }
+.lu-pl table.pl-table tr.lu-row { cursor: grab; }
+.lu-pl table.pl-table tr.lu-row:hover td { background: rgba(var(--ink-rgb), 0.04); }
+.lu-pl table.pl-table tr.lu-row.over td { background: var(--accent-soft); }
+.lu-pl table.pl-table tr.lu-row.dragging td { opacity: .45; }
+.lu-pl table.pl-table tr.lu-row.out .pl-pname { color: var(--text-3); }
+.lu-pl table.pl-table tr.lu-row-free.over td { background: var(--sel-bg); }
+.lu-pl table.pl-table tr.lu-row-free .pl-face { opacity: .5; }
+.lu-pl .lu-free { color: var(--text-4); font-style: italic; font-weight: 400; }
+.lu-pl table.pl-table tr.lu-sec-head td, .lu-pl table.pl-table tr.lu-row-empty td {
+  height: calc(48px * var(--s)); padding: 0 calc(16px * var(--s)); box-shadow: none; background: none;
+  font-family: var(--font-ui); font-size: calc(17.33px * var(--s)); font-weight: 700; letter-spacing: calc(0.8px * var(--s)); text-transform: uppercase; color: var(--text-2);
+}
+.lu-pl table.pl-table tr.lu-row-empty td { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--text-3); }
+.lu-pl .lu-sec.over .lu-sec-head td { color: var(--accent); }
+.lu-pl .lu-sec.full .lu-sec-head td { color: var(--neg); }
+.lu-pl .lu-nr { font-weight: 700; color: var(--text-2); margin-right: calc(8px * var(--s)); }
+.lu-pl .pl-name .lu-cap { margin-left: 0; }
+.lu-pl .pl-name .lu-flag.neg { color: var(--neg); font-size: calc(17.33px * var(--s)); font-weight: 600; }
+.lu-pl .lu-suit { font-family: var(--font-ui); font-size: calc(22px * var(--s)); font-weight: 600; }
+.lu-pl table.pl-table thead th { letter-spacing: calc(0.5px * var(--s)); }
+.mk .pl-table th.pl-w-attr { width: calc(140px * var(--s)) !important; }
+.mk .pl-table th.pl-w-date { width: calc(150px * var(--s)) !important; }
+.mk .pl-table th.pl-w-ovd { width: calc(130px * var(--s)) !important; }
+.mk.own .pl-table td.ln-cond { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: calc(20px * var(--s)); }
+.mk.own .pl-table td .warn { color: var(--yellow); }
+.tm-pl table.pl-table thead th { letter-spacing: calc(0.5px * var(--s)); }
+.mk .pl-table th.pl-w-rest { width: calc(124px * var(--s)) !important; }
+.mk .pl-table th.pl-w-inf { width: calc(160px * var(--s)) !important; }
+.kb-pl .kb-council { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; padding: 0 .3em; border: 1px solid var(--border); border-radius: var(--r-s); font-size: .75em; font-weight: 700; color: var(--text-2); }
+.kb-pl .pl-table .kb-mini { width: calc(56px * var(--s)); }

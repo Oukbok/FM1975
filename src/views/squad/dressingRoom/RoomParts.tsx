@@ -120,7 +120,7 @@ export function PlayerFocus({ g, a, pid, onChange }: { g: Game; a: DRAnalysis; p
       </div>
       <div className="dsec">Einzelgespräch<InfoTip k="gespraeche" /></div>
       <div className="dbtnrow">
-        <button className="btn btn-sm btn-ghost kb-talk-open" onClick={() => setTalk(true)}><Icon name="talk" size={18} /> Gespräch führen</button>
+        <button className="b3 b3-s kb-talk-open" onClick={() => setTalk(true)}><Icon name="talk" size={18} /> Gespräch führen</button>
         <span className="dnote">{ts.nextOn ? `Wieder ab ${fmtDay(ts.nextOn)}. ` : ''}Diese Woche noch {wk.left} von {wk.limit} Treffen.</span>
       </div>
       <div className="dnote">
@@ -129,8 +129,8 @@ export function PlayerFocus({ g, a, pid, onChange }: { g: Game; a: DRAnalysis; p
       </div>
       {talk && <PlayerTalkModal g={g} pid={pid} onClose={() => { setTalk(false); onChange(); }} onChange={onChange} />}
       <div className="dbtnrow mt8">
-        {!cap && <button className="btn btn-sm btn-ghost" onClick={() => act(() => appointCaptain(g, pid))}>Zum Kapitän ernennen</button>}
-        {!cap && <button className="btn btn-sm btn-ghost" onClick={() => act(() => toggleCouncil(g, pid))}>{inCouncil ? 'Aus dem Mannschaftsrat nehmen' : 'In den Mannschaftsrat berufen'}</button>}
+        {!cap && <button className="b3 b3-s" onClick={() => act(() => appointCaptain(g, pid))}>Zum Kapitän ernennen</button>}
+        {!cap && <button className="b3 b3-s" onClick={() => act(() => toggleCouncil(g, pid))}>{inCouncil ? 'Aus dem Mannschaftsrat nehmen' : 'In den Mannschaftsrat berufen'}</button>}
       </div>
       {msg && msg.pid === pid && <div className="kb-result">{msg.text}</div>}
       <div className="kb-cols">
@@ -192,8 +192,8 @@ export function TeamActions({ g, onChange }: { g: Game; onChange: () => void }) 
     <div>
       <div className="dsec">Mannschaftssitzung</div>
       <div className="dbtnrow">
-        <button className="btn btn-sm btn-ghost" disabled={!!ms.nextOn} onClick={() => act(() => teamMeeting(g, 'aufbauen'))} title="Hilft vor allem bei gedrückter Stimmung, wenn die Führungsspieler mitziehen.">Aufbauen</button>
-        <button className="btn btn-sm btn-ghost" disabled={!!ms.nextOn} onClick={() => act(() => teamMeeting(g, 'klartext'))} title="Wirkt in der Krise bei professionellen Mannschaften – nach Siegen kommt er schlecht an.">Klartext</button>
+        <button className="b3 b3-s" disabled={!!ms.nextOn} onClick={() => act(() => teamMeeting(g, 'aufbauen'))} title="Hilft vor allem bei gedrückter Stimmung, wenn die Führungsspieler mitziehen.">Aufbauen</button>
+        <button className="b3 b3-s" disabled={!!ms.nextOn} onClick={() => act(() => teamMeeting(g, 'klartext'))} title="Wirkt in der Krise bei professionellen Mannschaften – nach Siegen kommt er schlecht an.">Klartext</button>
       </div>
       <div className="dnote">{ms.nextOn ? `Wieder möglich ab ${fmtDay(ms.nextOn)}. ` : ''}{ms.wear < 1 ? `Wirkung zurzeit ${Math.round(ms.wear * 100)} % – zu viele Sitzungen nutzen sich ab.` : 'Sparsam einsetzen – jede weitere Sitzung wirkt schwächer.'}</div>
       <div className="dsec">Teamevent</div>
@@ -203,7 +203,7 @@ export function TeamActions({ g, onChange }: { g: Game; onChange: () => void }) 
           <div key={d.kind} className="dlist-row">
             <span className="grow" title={d.text}>{d.label}</span>
             <span className="meta">{fmtPrice(d.cost)}</span>
-            <button className="btn btn-sm btn-ghost" disabled={!!es.nextOn || club.finances.balance < cost} onClick={() => act(() => teamEvent(g, d.kind))}>Ausrichten</button>
+            <button className="b3 b3-s" disabled={!!es.nextOn || club.finances.balance < cost} onClick={() => act(() => teamEvent(g, d.kind))}>Ausrichten</button>
           </div>
         );
       })}

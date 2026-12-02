@@ -42,7 +42,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
   await page.click('.card:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
   await page.waitForTimeout(1500);
   for (let i = 0; i < 3 && await page.locator('.bf-continue').count(); i++) { await page.locator('.bf-continue').click(); await page.waitForTimeout(200); }
-  for (const sel of ['.bud-modal .btn-primary', '.modal .btn-primary:has-text("Übernehmen")']) {
+  for (const sel of ['.bud-modal .b3-primary', '.modal .b3-primary:has-text("Übernehmen")']) {
     if (await page.locator(sel).count()) { await page.locator(sel).first().click().catch(() => {}); await page.waitForTimeout(200); }
   }
   const nav = async (main, sub) => {

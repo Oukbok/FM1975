@@ -1,11 +1,11 @@
 import Icon from '../../components/Icon';
 import { campDestination } from '../../data/campDestinations';
 import { economyScale, yearOf } from '../../engine/economy';
-import { FOCUS_LABEL, memberMonthlySalary, phaseOf, PHASE_LABEL } from '../../engine/staffPeople';
+import { FOCUS_LABEL, memberMonthlySalary, phaseOf, PHASE_LABEL, type SeasonPhase } from '../../engine/staffPeople';
 import { DAY_SHORT, EFFECT_GROUPS, SLOT_KEYS, mondayOf } from '../../engine/trainingPlan';
 import { BLOCKS_BY_ID } from '../../engine/weeklyTraining';
 import { Game } from '../../game/state';
-import { ensureStaff } from '../../game/staffGame';
+import { ensureStaff, MAX_FOERDER } from '../../game/staffGame';
 import { ensureStaffWorld, staffMarket } from '../../game/staffWorld';
 import { coachingOutlook } from '../../game/coachingGame';
 import { demandOf, roleLabel } from '../../game/trainerTeam';
@@ -21,8 +21,9 @@ import { fitLevel, Level, LevelBar, topSkillsText } from '../staff/staffUi';
 import { blockKind } from './plan/model';
 
 // =============================================================================
-// TRAINING — Kategorie-Übersicht (Woche, Wirkung, Belastung, Team, Markt, Lager)
+// TRAINING — Kategorie-Übersicht (Woche, Wirkung, Belastung, Team, Markt, Saisonplan)
 // =============================================================================
+const PHASES: SeasonPhase[] = ['vorbereitung', 'hinrunde', 'winter', 'rueckrunde'];
 export function TrainingDashboard({ g, onGoto }: { g: Game; onGoto: (s: Screen) => void }) {
   const year = yearOf(g.calendar.currentDate);
   const scale = economyScale(year);
@@ -94,10 +95,14 @@ export function TrainingDashboard({ g, onGoto }: { g: Game; onGoto: (s: Screen) 
         ))}
       </DashBox>
 
-      <DashBox title="Trainingslager" icon="weather" onClick={() => onGoto('trainingslager')}>
-        {camps.length ? camps.map((b) => (
-          <div key={b.id} className="dlist-row"><span className="grow"><b>{campDestination(b.destId)?.name ?? b.destId}</b> <span className="muted">· {b.season === 'summer' ? 'Sommer' : 'Winter'}</span></span><span className="meta">{fmtDateShort(b.start).dmy}–{fmtDateShort(b.end).dmy}</span></div>
-        )) : <Empty icon="weather">Kein Trainingslager gebucht.</Empty>}
+      {/* Saisonplan statt Trainingslager (Paket 3: das Lager hat eine eigene Seite, keine doppelte Box). */}
+      <DashBox title="Saisonplan" icon="calendar" info="philosophie" onClick={() => onGoto('training')} right={PHASE_LABEL[phase].split(' ')[0]}>
+        {PHASES.map((ph) => (
+          <KV key={ph} k={PHASE_LABEL[ph]} v={FOCUS_LABEL[g.trainingFocus?.[ph] ?? 'balance']} strong={ph === phase} />
+        ))}
+        <KV k="Förderspieler" info="foerderspieler" v={`${(g.foerderSpieler ?? []).length} / ${MAX_FOERDER}`} />
+        {camps[0] && <KV k="Nächstes Trainingslager" v={`${fmtDateShort(camps[0].start).dmy} · ${campDestination(camps[0].destId)?.name ?? camps[0].destId}`} />}
+        <div className="dnote mt8">Philosophie je Phase und Förderspieler stellst du im Trainingsplan ein (Reiter Langfristig und Spieler).</div>
       </DashBox>
     </DashPage>
   );

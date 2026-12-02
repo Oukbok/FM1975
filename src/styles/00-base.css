@@ -42,7 +42,7 @@
   --pp-head-tint: 0.06;   /* Deckkraft der Vereinsfarbe hinter dem Kopf im Spielerprofil */
   --accent-glow: rgba(var(--accent-rgb), 0.25);
   --accent-soft: rgba(var(--accent-rgb), 0.10);
-  /* Hauptknopf (Weiter, .btn-primary, .b3-primary, „Simulieren“) – eigene Tokens, damit ein
+  /* Hauptknopf (Weiter, .b3-primary, „Simulieren“) – eigene Tokens, damit ein
      Theme den Akzent zurücknehmen und nur den Hauptknopf farbig lassen kann. */
   --primary: var(--accent);
   --primary-2: var(--accent-dim);
@@ -329,6 +329,17 @@
   --r-s: 3px;
   --r-m: 5px;
   --r-l: 8px;
+  /* Schriftgrößen-Skala (Paket 4, 12/2026; CSS-px im 2560er-Design, Vorbild „Nächstes Spiel“).
+     Neue Regeln nehmen eine Stufe statt einer festen px-Zahl. Werte bis ±0,5 px wurden
+     umgestellt; 15/17/19/20 px … stehen noch fest und kommen in einer Sichtprüfung dran. */
+  --fs-xs: 11px;
+  --fs-s: 12.5px;
+  --fs-m: 14px;
+  --fs-l: 16px;
+  --fs-xl: 18px;
+  --fs-2xl: 22px;
+  --fs-3xl: 28px;
+  --fs-4xl: 40px;
   --radius: var(--r-l);
   --radius-sm: var(--r-l);
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
@@ -539,7 +550,7 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.2px; }
 
 .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .brand-name { font-size: 17px; font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.brand-sub { font-size: 11px; color: var(--text-3); font-weight: 600; letter-spacing: 0.6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-sub { font-size: var(--fs-xs); color: var(--text-3); font-weight: 600; letter-spacing: 0.6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand > div { min-width: 0; }
 
 .date-center { text-align: center; }
@@ -581,7 +592,7 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.2px; }
 .cal-next-body { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .cal-next-ico { width: 16px; height: 16px; flex: 0 0 auto; opacity: 0.9; }
 .cal-next-info { display: flex; flex-direction: column; min-width: 0; }
-.cal-next-date { font-size: 13px; font-weight: 800; color: var(--text); line-height: 1.1; }
+.cal-next-date { font-size: var(--fs-s); font-weight: 800; color: var(--text); line-height: 1.1; }
 .cal-next-txt {
   font-size: 10px;
   font-weight: 700;
@@ -704,7 +715,7 @@ button {
   padding: 8px 15px;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--fs-s);
   font-weight: 600;
   transition: background 0.15s, border-color 0.15s, transform 0.08s, box-shadow 0.15s;
 }
@@ -716,15 +727,6 @@ button.active {
   border-color: var(--accent);
   color: var(--accent);
 }
-
-.btn-primary {
-  background: linear-gradient(135deg, var(--primary), var(--primary-2));
-  border: none;
-  color: var(--primary-ink);
-  font-weight: 800;
-  box-shadow: 0 4px 18px var(--primary-glow);
-}
-.btn-primary:hover { background: linear-gradient(135deg, var(--primary-hover), var(--primary-2)); box-shadow: 0 6px 24px var(--primary-glow); }
 
 .btn-continue {
   display: inline-flex;
@@ -740,8 +742,6 @@ button.active {
 }
 .btn-continue.paused:hover { box-shadow: 0 6px 24px var(--accent-glow); }
 
-.btn-ghost { background: transparent; border-color: var(--border); }
-.btn-sm { padding: 5px 11px; font-size: 12px; }
 
 /* ---------------------------------------------------------------------------
    Cards & Panels
@@ -770,14 +770,14 @@ button.active {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--fs-s);
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--text-2);
   margin-bottom: 12px;
 }
-.card-title .ico { color: var(--accent); font-size: 14px; }
+.card-title .ico { color: var(--accent); font-size: var(--fs-m); }
 
 .grid { display: grid; gap: 14px; }
 .dash-grid {
@@ -863,7 +863,7 @@ button.active {
   border: none;
   background: transparent;
   color: var(--text-3);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   position: relative;
 }
@@ -886,12 +886,12 @@ button.active {
 /* ---------------------------------------------------------------------------
    Tabellen
    --------------------------------------------------------------------------- */
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+table { width: 100%; border-collapse: collapse; font-size: var(--fs-s); }
 th, td { text-align: left; padding: 9px 10px; }
 th {
   color: var(--text-3);
   text-transform: uppercase;
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.7px;
   font-weight: 700;
   border-bottom: 1px solid var(--border);
@@ -949,13 +949,13 @@ tr.me:hover { background: rgba(var(--accent-rgb), 0.16); }
 .v-vlo { color: var(--red); }
 
 .attr-bar-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
-.attr-bar-row .lbl { flex: 0 0 118px; font-size: 12px; color: var(--text-2); }
+.attr-bar-row .lbl { flex: 0 0 118px; font-size: var(--fs-s); color: var(--text-2); }
 .attr-bar-track { flex: 1; height: 8px; border-radius: var(--r-m); background: var(--panel-2); overflow: hidden; }
 .attr-bar-fill { height: 100%; border-radius: var(--r-m); transition: width 0.5s ease; }
-.attr-bar-row .attr-num { flex: 0 0 28px; text-align: right; font-size: 12px; }
+.attr-bar-row .attr-num { flex: 0 0 28px; text-align: right; font-size: var(--fs-s); }
 
 /* Sterne */
-.stars { color: var(--gold); letter-spacing: 1px; white-space: nowrap; font-size: 14px; }
+.stars { color: var(--gold); letter-spacing: 1px; white-space: nowrap; font-size: var(--fs-m); }
 
 /* ---------------------------------------------------------------------------
    Helfer
@@ -967,8 +967,8 @@ tr.me:hover { background: rgba(var(--accent-rgb), 0.16); }
 .green { color: var(--green); }
 .red { color: var(--red); }
 .accent-text { color: var(--accent); }
-.big-num { font-size: 40px; font-weight: 900; line-height: 1; letter-spacing: -1px; }
-.mini { font-size: 11px; }
+.big-num { font-size: var(--fs-4xl); font-weight: 900; line-height: 1; letter-spacing: -1px; }
+.mini { font-size: var(--fs-xs); }
 .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; } .mt16 { margin-top: 16px; }
 
 .pill {
@@ -977,7 +977,7 @@ tr.me:hover { background: rgba(var(--accent-rgb), 0.16); }
   gap: 5px;
   padding: 3px 9px;
   border-radius: var(--r-l);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   background: var(--panel-2);
   border: 1px solid var(--border);
@@ -1005,7 +1005,7 @@ input, select {
   border: 1px solid var(--border);
   padding: 8px 10px;
   border-radius: var(--radius-sm);
-  font-size: 13px;
+  font-size: var(--fs-s);
 }
 input:focus, select:focus { outline: none; border-color: var(--accent); }
 input[type="range"] { padding: 0; accent-color: var(--accent); }
@@ -1015,7 +1015,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
 .ticker-item {
   padding: 9px 0;
   border-bottom: 1px solid var(--border-soft);
-  font-size: 13px;
+  font-size: var(--fs-s);
   color: var(--text);
   line-height: 1.4;
 }
@@ -1059,13 +1059,13 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
 .modal-close {
   width: 34px; height: 34px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  font-size: 18px; padding: 0; line-height: 1;
+  font-size: var(--fs-xl); padding: 0; line-height: 1;
 }
 
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
 .tab {
   background: transparent; border: none; border-radius: 0;
-  padding: 10px 16px; color: var(--text-3); font-weight: 700; font-size: 13px;
+  padding: 10px 16px; color: var(--text-3); font-weight: 700; font-size: var(--fs-s);
   border-bottom: 2px solid transparent;
 }
 .tab:hover { color: var(--text-2); background: transparent; }

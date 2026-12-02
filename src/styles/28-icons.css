@@ -39,17 +39,17 @@
   box-shadow: var(--shadow);
   padding: 10px 12px 11px;
   font-family: var(--font-ui, 'Archivo', system-ui, sans-serif);
-  font-size: 12.5px; line-height: 1.45; font-weight: 400;
+  font-size: var(--fs-s); line-height: 1.45; font-weight: 400;
   text-transform: none; letter-spacing: 0; text-align: left; white-space: normal;
   pointer-events: auto;
 }
 .itip-title {
-  color: var(--text); font-weight: 600; font-size: 12.5px; margin-bottom: 4px;
+  color: var(--text); font-weight: 600; font-size: var(--fs-s); margin-bottom: 4px;
 }
 .itip-text { color: var(--text-2); }
 .itip-wiki {
   margin-top: 8px; padding: 0; border: 0; background: none; cursor: pointer;
-  color: var(--text-3); font: inherit; font-size: 11.5px; text-decoration: underline;
+  color: var(--text-3); font: inherit; font-size: var(--fs-xs); text-decoration: underline;
   text-underline-offset: 2px;
 }
 .itip-wiki:hover, .itip-wiki:focus-visible { color: var(--text); outline: none; }
@@ -73,7 +73,7 @@
 
 /* --- Spielerprofil: Zustandszeilen im Raster der Balken -------------------- */
 .st-line .st-line-mid { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.st-line .st-line-word { font-size: 13px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-line .st-line-word { font-size: var(--fs-s); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .st-line .pp-bar-val { color: var(--text); }
 .pp-bar-lbl .itip, .pp-section-title .itip { margin-left: 5px; }
 
@@ -91,7 +91,7 @@
   display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
   background: var(--elevated); border: 1px solid var(--border); border-radius: var(--r-m);
   box-shadow: var(--shadow); padding: 5px 9px;
-  font-family: var(--font-ui, 'Archivo', system-ui, sans-serif); font-size: 12.5px; line-height: 1.2;
+  font-family: var(--font-ui, 'Archivo', system-ui, sans-serif); font-size: var(--fs-s); line-height: 1.2;
   font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--text-2);
 }
 .st-tip b { color: var(--text); font-weight: 600; }

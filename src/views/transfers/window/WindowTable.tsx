@@ -7,7 +7,7 @@ import { type TLFilter, type TLRow, type TLSortKey } from '../../../game/transfe
 import type { PositionGroup } from '../../../types';
 import { fmtPrice, vColor } from '../../../ui/format';
 import { InfoTip } from '../../../ui/InfoTip';
-import { ClubCell, feeText, fmtDate, potText, PlayerName } from './parts';
+import { ClubCell, feeText, fmtDate, PotStars, PlayerName } from './parts';
 import PosBadge from '../../../components/PosBadge';
 
 const COLS: { k: TLSortKey; label: string; cls?: string }[] = [
@@ -35,7 +35,7 @@ export function WindowTable({ g, rows, sort, onSort, onOpen }: {
             <td className="nowrap rl-name"><PlayerName row={r} onOpen={onOpen} /></td>
             <td className="ctr"><PosBadge pos={r.e.pos} /></td>
             <td className="num"><b style={{ color: vColor(r.e.ov) }}>{r.e.ov}</b></td>
-            <td className="nowrap tw-pot">{potText(r)}</td>
+            <td className="nowrap tw-pot"><PotStars r={r} /></td>
             <td className="num">{r.e.age}</td>
             <td className="nowrap"><ClubCell g={g} id={r.fromId} name={r.fromName} /></td>
             <td className="nowrap"><ClubCell g={g} id={r.toId} name={r.toName} /></td>

@@ -116,8 +116,8 @@ export function BudgetModal({ g, auto = false, onClose }: {
             {auto ? 'Schließt du das Fenster, gilt der Vorschlag deines Beraters. ' : ''}
             Anpassen kannst du die Budgets jederzeit unter Finanzen › Budget. Einnahmen gesamt {fmtDM(sumIncome(p.income))} · {Math.round(((s.wages > p.fixed.personnel ? s.wages : p.fixed.personnel) / rev) * 100)} % für Personal.
           </span>
-          <button className="btn btn-ghost bud-reset" disabled={!changed} onClick={() => setS({ ...p.advice })}>Vorschlag des Beraters</button>
-          <button className="btn btn-primary bud-confirm" onClick={confirm}>Budget bestätigen</button>
+          <button className="b3 bud-reset" disabled={!changed} onClick={() => setS({ ...p.advice })}>Vorschlag des Beraters</button>
+          <button className="b3 b3-primary bud-confirm" onClick={confirm}>Budget bestätigen</button>
         </div>
       </div>
     </div>

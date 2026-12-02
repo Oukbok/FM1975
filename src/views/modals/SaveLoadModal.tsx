@@ -37,14 +37,14 @@ export function SaveLoadModal({ mode, currentSlot, onClose, onSave, onLoad }: {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" style={{ maxWidth: 620, width: '100%' }} onClick={(e) => e.stopPropagation()}>
         <div className="row"><h2 style={{ margin: 0 }}>{mode === 'save' ? 'Spiel speichern' : 'Spiel laden'}</h2>
-          <button className="btn-sm" onClick={onClose}>Schließen</button></div>
+          <button className="b3 b3-s" onClick={onClose}>Schließen</button></div>
 
         {mode === 'save' && (
           <div className="card mt16">
             <div className="card-title"><span className="ico"><Icon name="save" /></span> Neuer Spielstand</div>
             <input className="mt8" style={{ width: '100%' }} placeholder="Name des Spielstands (optional)"
               value={name} onChange={(e) => setName(e.target.value)} />
-            <button className="btn-sm btn-primary mt12" onClick={() => onSave(nextFreeSlot(), name)}>Neu speichern</button>
+            <button className="b3 b3-s b3-primary mt12" onClick={() => onSave(nextFreeSlot(), name)}>Neu speichern</button>
           </div>
         )}
 
@@ -59,11 +59,11 @@ export function SaveLoadModal({ mode, currentSlot, onClose, onSave, onLoad }: {
                 <div className="dim2 mini">Spieldatum: {CalendarEngine.formatDate(s.gameDate)} · Gespeichert: {new Date(s.savedAt).toLocaleString('de-DE')}</div>
               </div>
               {mode === 'save' ? (
-                <button className="btn-sm" onClick={() => { if (confirm(`Speicherstand "${s.name || s.clubName}" überschreiben?`)) onSave(s.slot, name || s.name); }}>Überschreiben</button>
+                <button className="b3 b3-s" onClick={() => { if (confirm(`Speicherstand "${s.name || s.clubName}" überschreiben?`)) onSave(s.slot, name || s.name); }}>Überschreiben</button>
               ) : (
-                <button className="btn-sm btn-primary" onClick={() => onLoad(s.slot)}>Laden</button>
+                <button className="b3 b3-s b3-primary" onClick={() => onLoad(s.slot)}>Laden</button>
               )}
-              <button className="btn-sm danger" onClick={() => del(s.slot, s.name || s.clubName)}>Löschen</button>
+              <button className="b3 b3-s b3-danger" onClick={() => del(s.slot, s.name || s.clubName)}>Löschen</button>
             </div>
           ))}
         </div>

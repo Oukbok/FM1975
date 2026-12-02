@@ -15,11 +15,11 @@
 /* Überschriften auf Papier */
 .bnd-h { margin: 0 0 10px; font-family: var(--font-display); font-size: 30px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--bnd-ink); display: flex; align-items: center; gap: 6px; }
 .bnd-h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 21px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--bnd-ink); }
-.bnd-h3 small { font-family: var(--font-ui); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--bnd-ink-2); }
+.bnd-h3 small { font-family: var(--font-ui); font-size: var(--fs-m); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--bnd-ink-2); }
 .bnd-h3b { margin-top: 8px; }
 .bnd-h3-range { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.bnd-empty { font-size: 14px; color: var(--bnd-ink-2); line-height: 1.4; }
-.bnd-sec { margin: 8px 0 2px; font-family: var(--font-display); font-size: 14px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--bnd-ink-3); }
+.bnd-empty { font-size: var(--fs-m); color: var(--bnd-ink-2); line-height: 1.4; }
+.bnd-sec { margin: 8px 0 2px; font-family: var(--font-display); font-size: var(--fs-m); letter-spacing: 0.8px; text-transform: uppercase; color: var(--bnd-ink-3); }
 
 /* Mappenreiter */
 .bnd-tab { display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; writing-mode: vertical-rl; transform: rotate(180deg);
@@ -42,7 +42,7 @@ button.bnd-tab:hover { filter: brightness(1.08); text-decoration: underline; tex
 .bnd-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
 .bnd-kpis > div { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border: 1px solid var(--bnd-rule); border-radius: var(--r-m); background: var(--bnd-kpi); }
 .bnd-kpis b { font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1.1; color: var(--bnd-ink); }
-.bnd-kpis span { font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--bnd-ink-2); }
+.bnd-kpis span { font-size: var(--fs-s); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--bnd-ink-2); }
 .bnd-kv { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--bnd-rule); font-size: 15px; }
 .bnd-kv > span { color: var(--bnd-ink-2); display: flex; align-items: center; gap: 4px; min-width: 0; }
 .bnd-kv > b { font-weight: 700; color: var(--bnd-ink); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -53,7 +53,7 @@ button.bnd-tab:hover { filter: brightness(1.08); text-decoration: underline; tex
 /* Polaroid mit Wappen */
 .bnd-polaroid { left: 37.8%; top: 3.5%; width: 9.8%; aspect-ratio: 440 / 481; margin: 0; --img: var(--bnd-polaroid); transform: rotate(4deg); }
 .bnd-pol-img { position: absolute; left: 8%; right: 8%; top: 6.5%; height: 67%; display: flex; align-items: center; justify-content: center; }
-.bnd-polaroid figcaption { position: absolute; left: 6%; right: 6%; bottom: 6%; text-align: center; font-size: 13px; font-weight: 700; color: var(--bnd-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bnd-polaroid figcaption { position: absolute; left: 6%; right: 6%; bottom: 6%; text-align: center; font-size: var(--fs-s); font-weight: 700; color: var(--bnd-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Links unten: Blatt „Je Wettbewerb“ */
 .bnd-comp { left: 10.5%; top: 54.5%; width: 33%; aspect-ratio: 1200 / 770; --img: var(--bnd-blatt); transform: rotate(-0.6deg); padding: 0 3.4cqw; container-type: size; }
@@ -67,7 +67,7 @@ button.bnd-tab:hover { filter: brightness(1.08); text-decoration: underline; tex
 .bnd-comp .bnd-scribbles { padding-top: 6.65cqh; }
 .bnd-comp .bnd-scribble { height: 6.65cqh; margin: 0; display: flex; align-items: flex-end; padding-bottom: 0.9cqh; font-size: 3.9cqh; line-height: 1; transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bnd-table { width: 100%; border-collapse: collapse; font-size: 17px; }
-.bnd-table th { font-size: 13px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--bnd-ink-3); text-align: right; padding: 2px 6px; }
+.bnd-table th { font-size: var(--fs-s); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--bnd-ink-3); text-align: right; padding: 2px 6px; }
 .bnd-table td { padding: 6px 6px; text-align: right; border-bottom: 1px solid var(--bnd-rule); }
 .bnd-table th:first-child, .bnd-table td:first-child { text-align: left; }
 .bnd-table tr.tot td { border-bottom: 0; border-top: 2px solid var(--bnd-ink-2); font-weight: 700; }
@@ -80,7 +80,7 @@ button.bnd-tab:hover { filter: brightness(1.08); text-decoration: underline; tex
 .bnd-chart { left: 54%; top: 5%; width: 39%; height: 43%; display: flex; flex-direction: column; }
 .bnd-chart .car-chart { flex: 1; min-height: 0; }
 .bnd-chart .car-grid { stroke: var(--bnd-rule); }
-.bnd-chart .car-tick { fill: var(--bnd-ink-2); font-size: 13px; }
+.bnd-chart .car-tick { fill: var(--bnd-ink-2); font-size: var(--fs-s); }
 .bnd-chart .car-line { stroke: var(--bnd-chart); stroke-width: 3; }
 .bnd-chart .car-area-top { stop-color: var(--bnd-chart); stop-opacity: 0.22; }
 .bnd-chart .car-area-bottom { stop-color: var(--bnd-chart); stop-opacity: 0.04; }
@@ -95,13 +95,13 @@ button.bnd-tab:hover { filter: brightness(1.08); text-decoration: underline; tex
 /* Kleiner Zettel: nächster Meilenstein */
 .bnd-mini { left: 39%; top: 29%; width: 7.6%; aspect-ratio: 380 / 377; --img: var(--bnd-klein); transform: rotate(-4deg); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1%; }
 .bnd-mini b { font-family: var(--font-display); font-size: 30px; line-height: 1; color: var(--bnd-ink); }
-.bnd-mini span { font-size: 12px; line-height: 1.25; color: var(--bnd-ink-2); }
+.bnd-mini span { font-size: var(--fs-s); line-height: 1.25; color: var(--bnd-ink-2); }
 
 /* Zeitungsausschnitt */
 .bnd-paper { left: 75.6%; top: 48%; width: 18%; aspect-ratio: 800 / 533; --img: var(--bnd-zeitung); transform: rotate(-2deg); padding: 2.2% 1.8% 1.4%; display: flex; flex-direction: column; gap: 3px; overflow: clip; overflow-clip-margin: 10px; }
-.bnd-paper-mast { font-family: var(--np-serif, Georgia, serif); font-size: 22px; font-weight: 700; border-bottom: 1px solid var(--bnd-ink-2); color: var(--bnd-ink); }
+.bnd-paper-mast { font-family: var(--np-serif, Georgia, serif); font-size: var(--fs-2xl); font-weight: 700; border-bottom: 1px solid var(--bnd-ink-2); color: var(--bnd-ink); }
 .bnd-paper-h { font-family: var(--np-serif, Georgia, serif); font-size: 19px; font-weight: 700; line-height: 1.15; color: var(--bnd-ink); }
-.bnd-paper-t { font-family: var(--np-serif, Georgia, serif); font-size: 14px; line-height: 1.3; color: var(--bnd-ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.bnd-paper-t { font-family: var(--np-serif, Georgia, serif); font-size: var(--fs-m); line-height: 1.3; color: var(--bnd-ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .bnd-paper-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; margin-top: 2px; }
 .bnd-paper-cols i { display: block; height: 3px; border-radius: var(--r-s); background: var(--bnd-rule); }
 
@@ -110,13 +110,13 @@ button.bnd-tab:hover { filter: brightness(1.08); text-decoration: underline; tex
 .bnd-miles .bnd-h3 { font-size: 17px; margin-bottom: 3px; }
 /* Kleine Auflösung: nur zwei Meilensteine, damit der Zettel nichts abschneidet (Seiten-Check 1366×768). */
 [data-ui] .bnd-miles .bnd-mile:nth-of-type(n+3) { display: none; }
-.bnd-mile { display: flex; gap: 6px; align-items: baseline; padding: 2px 0; border-bottom: 1px solid var(--bnd-rule); font-size: 13px; line-height: 1.2; color: var(--bnd-ink); }
-.bnd-mile b { font-family: var(--font-display); font-size: 16px; min-width: 42px; }
+.bnd-mile { display: flex; gap: 6px; align-items: baseline; padding: 2px 0; border-bottom: 1px solid var(--bnd-rule); font-size: var(--fs-s); line-height: 1.2; color: var(--bnd-ink); }
+.bnd-mile b { font-family: var(--font-display); font-size: var(--fs-l); min-width: 42px; }
 .bnd-mile small { color: var(--bnd-ink-2); }
 
 /* Lieblings- und Angstgegner (gelber Zettel) */
 .bnd-opps { left: 85.8%; top: 69%; width: 11.4%; aspect-ratio: 700 / 709; --img: var(--bnd-gelb); transform: rotate(-1.5deg); padding: 1.6% 1% 1%; overflow: clip; overflow-clip-margin: 10px; }
-.bnd-opps .bnd-h3 { font-size: 16px; margin-bottom: 2px; }
-.bnd-opp { display: flex; align-items: center; gap: 5px; padding: 3px 0; font-size: 13px; }
+.bnd-opps .bnd-h3 { font-size: var(--fs-l); margin-bottom: 2px; }
+.bnd-opp { display: flex; align-items: center; gap: 5px; padding: 3px 0; font-size: var(--fs-s); }
 .bnd-opp-n { font-weight: 700; color: var(--bnd-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 92px; display: inline-block; vertical-align: bottom; }
 .bnd-opp-r { margin-left: auto; color: var(--bnd-ink-2); white-space: nowrap; }

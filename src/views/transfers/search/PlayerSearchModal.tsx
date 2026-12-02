@@ -107,8 +107,8 @@ export function PlayerSearchModal({ g, initial, onSearch, onClose }: {
               <Row label="Alter"><Pair a={<Num label="Alter min." v={c.ageMin} min={15} max={45} onChange={(v) => set('ageMin', v)} />} b={<Num label="Alter max." v={c.ageMax} min={15} max={45} onChange={(v) => set('ageMax', v)} />} /></Row>
               <Row label="Stärke"><Pair a={<Num label="Stärke min." v={c.ovMin} min={0} max={99} onChange={(v) => set('ovMin', v)} />} b={<Num label="Stärke max." v={c.ovMax} min={0} max={99} onChange={(v) => set('ovMax', v)} />} /></Row>
               <Row label="Potenzial" info="potenzial">
-                <Pair a={<Select value={c.potMin} onChange={(v) => set('potMin', Number(v))}>{STARS.map((s) => <option key={s} value={s}>{s ? `${s.toLocaleString('de-DE')} ★` : 'alle'}</option>)}</Select>}
-                  b={<Select value={c.potMax} onChange={(v) => set('potMax', Number(v))}>{STARS.filter((s) => s > 0).map((s) => <option key={s} value={s}>{s.toLocaleString('de-DE')} ★</option>)}</Select>} />
+                <Pair a={<Select value={c.potMin} onChange={(v) => set('potMin', Number(v))}>{STARS.map((s) => <option key={s} value={s}>{s ? `${s.toLocaleString('de-DE')} ${s === 1 ? 'Stern' : 'Sterne'}` : 'alle'}</option>)}</Select>}
+                  b={<Select value={c.potMax} onChange={(v) => set('potMax', Number(v))}>{STARS.filter((s) => s > 0).map((s) => <option key={s} value={s}>{s.toLocaleString('de-DE')} {s === 1 ? 'Stern' : 'Sterne'}</option>)}</Select>} />
               </Row>
               <Row label="Form ab"><Num label="Form min." v={c.formMin} min={0} max={100} onChange={(v) => set('formMin', v)} /></Row>
               <Row label="Erfahrung ab"><Num label="Erfahrung min." v={c.expMin} min={0} max={99} onChange={(v) => set('expMin', v)} /></Row>
@@ -188,11 +188,11 @@ export function PlayerSearchModal({ g, initial, onSearch, onClose }: {
                   <option value="">{saved.length ? 'Gespeicherte Suche laden …' : 'Keine gespeicherten Suchen'}</option>
                   {saved.map((s) => <option key={s.name} value={s.name}>{s.name}</option>)}
                 </Select>
-                <button className="btn btn-sm btn-ghost" disabled={!pick} onClick={doDelete}>Löschen</button>
+                <button className="b3 b3-s" disabled={!pick} onClick={doDelete}>Löschen</button>
               </div>
               <div className="ps-save-row">
                 <input type="text" value={saveName} placeholder="Name der Suche" onChange={(e) => setSaveName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') doSave(); }} />
-                <button className="btn btn-sm" disabled={!saveName.trim()} onClick={doSave}>Speichern</button>
+                <button className="b3 b3-s" disabled={!saveName.trim()} onClick={doSave}>Speichern</button>
               </div>
             </section>
             <section className="ps-sec">
@@ -238,9 +238,9 @@ export function PlayerSearchModal({ g, initial, onSearch, onClose }: {
         <div className="ps-foot">
           <span className="ps-count">{count} Spieler passen{c.realistic ? ' (vor „realistisch“)' : ''}</span>
           <span className="tw-sp" />
-          <button className="btn btn-ghost" onClick={() => { setC(defaultCriteria()); setPick(''); }}>Zurücksetzen</button>
-          <button className="btn" onClick={onClose}>Abbrechen</button>
-          <button className="btn btn-primary" onClick={() => onSearch(c)}>Suchen</button>
+          <button className="b3" onClick={() => { setC(defaultCriteria()); setPick(''); }}>Zurücksetzen</button>
+          <button className="b3" onClick={onClose}>Abbrechen</button>
+          <button className="b3 b3-primary" onClick={() => onSearch(c)}>Suchen</button>
         </div>
       </div>
     </div>

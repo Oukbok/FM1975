@@ -8,12 +8,12 @@
 /* --- Karte Trainingsschwerpunkt --- */
 .pp-card { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; border: 1px solid var(--border-soft); border-radius: var(--r-l); background: var(--panel); }
 .pp-head { display: flex; flex-direction: column; gap: 2px; }
-.pp-k { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
-.pp-title { font-family: var(--font-display); font-weight: 500; font-size: 22px; letter-spacing: 0.5px; color: var(--text); text-transform: uppercase; }
+.pp-k { font-size: var(--fs-s); letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
+.pp-title { font-family: var(--font-display); font-weight: 500; font-size: var(--fs-2xl); letter-spacing: 0.5px; color: var(--text); text-transform: uppercase; }
 .pp-presets { display: flex; flex-wrap: wrap; gap: 5px; }
 .pp-preset.on { border-color: var(--accent); color: var(--text); }
-.pp-sec { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--border-soft); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
-.pp-sec-v { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--text-2); }
+.pp-sec { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-s); letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
+.pp-sec-v { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: var(--fs-s); color: var(--text-2); }
 .pp-rows { display: flex; flex-direction: column; }
 .pp-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) 22px 62px 128px; align-items: center; gap: 10px; padding: 3px 4px; border-radius: var(--r-m); }
 .pp-row.focus { background: var(--panel-hover); }
@@ -33,15 +33,15 @@
 .pp-left { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 4px 0; font-size: 15px; color: var(--text-2); }
 .pp-left b { font-family: var(--font-display); font-size: 20px; font-weight: 500; color: var(--text); }
 .pp-left.open b { color: var(--accent); }
-.pp-area-text { min-height: 36px; padding: 0 4px; font-size: 13px; line-height: 1.45; color: var(--text-3); }
+.pp-area-text { min-height: 36px; padding: 0 4px; font-size: var(--fs-s); line-height: 1.45; color: var(--text-3); }
 .pp-drills { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; }
-.pp-drill { display: flex; align-items: center; gap: 8px; padding: 2px 2px; font-size: 14px; color: var(--text-2); cursor: pointer; }
+.pp-drill { display: flex; align-items: center; gap: 8px; padding: 2px 2px; font-size: var(--fs-m); color: var(--text-2); cursor: pointer; }
 .pp-drill input { accent-color: var(--accent); }
 .pp-drill em { font-style: normal; color: var(--text-3); }
 .pp-drill.on { color: var(--text); }
 .pp-drill.off { color: var(--text-4); cursor: default; }
 .pp-drill.off em { color: var(--text-4); }
-.pp-hint { font-size: 12.5px; line-height: 1.45; color: var(--text-3); }
+.pp-hint { font-size: var(--fs-s); line-height: 1.45; color: var(--text-3); }
 .pp-tests { margin-top: 2px; min-width: 0; flex-direction: row; align-items: center; gap: 16px; }
 .pp-tests span { white-space: nowrap; }
 .pp-tests input[type=range] { flex: 1 1 auto; }
@@ -49,10 +49,9 @@
 /* --- Ort groß --- */
 .cs-show { width: 100%; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .cs-show.empty { align-items: center; justify-content: center; border: 1px dashed var(--border); border-radius: var(--r-l); }
-.cs-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--text-3); }
 .cs-title { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
 .cs-title h3 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 26px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text); }
-.cs-title span { font-size: 14px; color: var(--text-2); }
+.cs-title span { font-size: var(--fs-m); color: var(--text-2); }
 .cs-title .cs-locked { color: var(--orange); }
 .cs-stage { position: relative; flex: 1 1 auto; min-height: 0; container-type: size; }
 .cs-photo { position: absolute; left: 0; top: 0; width: 74%; aspect-ratio: 16 / 10; max-height: 62%; padding: 7px; background: var(--paper-border); box-shadow: 0 10px 28px rgba(var(--shade-rgb), 0.5); }
@@ -67,9 +66,9 @@
 .cs-paper .cs-tape { left: 12%; transform: rotate(-18deg); }
 .cs-facts { position: absolute; right: 0; top: calc(min(62cqh, 46.25cqw) + 22px); width: 46%; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; }
 .cs-facts div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.cs-facts dt { font-size: 12px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
+.cs-facts dt { font-size: var(--fs-s); letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
 .cs-facts dd { margin: 0; font-family: var(--font-display); font-size: 20px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cs-facts dd small { display: block; font-family: var(--font-ui); font-size: 12.5px; font-weight: 400; color: var(--text-3); }
+.cs-facts dd small { display: block; font-family: var(--font-ui); font-size: var(--fs-s); font-weight: 400; color: var(--text-3); }
 
 /* Länderkarte (Polaroid) */
 .pin-sea { fill: var(--paper-sea); }
@@ -92,8 +91,8 @@
 .sk-pitch.turf rect { fill: var(--paper-turf); }
 .sk-line { fill: none; stroke: var(--paper-road); stroke-width: 1; }
 .sk-building rect { fill: var(--paper-2); stroke: var(--paper-ink-2); stroke-width: 1; }
-.sk-building text { font-family: var(--font-ui); font-size: 10.5px; fill: var(--paper-ink); }
-.sk-note { font-family: var(--font-ui); font-size: 11px; fill: var(--paper-ink-2); }
+.sk-building text { font-family: var(--font-ui); font-size: var(--fs-xs); fill: var(--paper-ink); }
+.sk-note { font-family: var(--font-ui); font-size: var(--fs-xs); fill: var(--paper-ink-2); }
 
 /* Landschaft (CampScenery) */
 .ls-sky-0 { stop-color: var(--ls-sky-0); }

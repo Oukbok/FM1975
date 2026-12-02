@@ -43,12 +43,12 @@
    scrollt dann seitlich. */
 .rb:has(.cflag) .rb-col { min-width: 228px; }
 .rb-head {
-  font-size: 12px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .6px;
+  font-size: var(--fs-s); font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .6px;
   padding: 0 2px 6px; border-bottom: 1px solid var(--border-soft); margin-bottom: 6px;
 }
 .rb-col.on .rb-head { color: var(--accent); border-color: var(--accent); }
 .rb-ties { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-around; gap: 3px; }
-.rb-tie { border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--panel); padding: 2px 7px; font-size: 13px; line-height: 18px; }
+.rb-tie { border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--panel); padding: 2px 7px; font-size: var(--fs-s); line-height: 18px; }
 .rb-tie.mine { box-shadow: inset 3px 0 0 var(--accent); }
 .rb-tie.clickable { cursor: pointer; }
 .rb-tie.clickable:hover { border-color: var(--border); }
@@ -57,12 +57,12 @@
 .rb-team .cmp-team img, .rb-team .cmp-team svg { flex: 0 0 auto; }
 .rb-team.won { color: var(--text); font-weight: 700; }
 .rb-g { font-variant-numeric: tabular-nums; min-width: 14px; text-align: right; }
-.rb-note { font-size: 11px; color: var(--text-3); white-space: nowrap; font-weight: 400; }
+.rb-note { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; font-weight: 400; }
 .rb-txt { text-align: right; }
 .rb-pending { color: var(--text-4); text-align: center; }
-.rb-score-txt { font-size: 12px; color: var(--text-2); text-align: center; }
+.rb-score-txt { font-size: var(--fs-s); color: var(--text-2); text-align: center; }
 .rb-open { color: var(--text-4); }
-.rb-dec { font-size: 11px; color: var(--text-3); }
+.rb-dec { font-size: var(--fs-xs); color: var(--text-3); }
 
 /* Statistik */
 .cmp-stats .dbox-body { display: flex; flex-direction: column; }
@@ -79,9 +79,9 @@
 .cmp-rank { color: var(--text-3); text-align: right; }
 .cmp-pname { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text); }
 .cmp-pos { font-size: 10px; padding: 0 4px; }
-.cmp-pclub { min-width: 0; font-size: 13px; color: var(--text-3); }
+.cmp-pclub { min-width: 0; font-size: var(--fs-s); color: var(--text-3); }
 .cmp-val { font-family: var(--font-display); font-weight: 500; font-size: 17px; text-align: right; color: var(--text); }
-.cmp-apps { font-size: 12px; color: var(--text-4); text-align: right; }
+.cmp-apps { font-size: var(--fs-s); color: var(--text-4); text-align: right; }
 .cmp-topscorer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 0 10px; border-bottom: 1px solid var(--border-soft); margin-bottom: 8px; }
 .cmp-ts-clubs { display: inline-flex; gap: 10px; flex: 1 1 auto; }
 .cmp-prize .dkv { padding: 2px 0; }
@@ -99,17 +99,17 @@
 .cmp-statbox .dxh-title { font-size: 15px; }
 .cmp-statbox .dbox-body { overflow-y: auto; padding-top: 0; }
 /* Links 9 px Innenabstand in jeder Zeile: der 4-px-Strich eigener Spieler (.me) liegt nie über der Platzziffer. */
-.cmp-statbox .cmp-stat { grid-template-columns: 24px minmax(0, 1.2fr) minmax(0, 1fr) 28px; gap: 6px; padding: 3px 2px 3px 9px; font-size: 13.5px; }
+.cmp-statbox .cmp-stat { grid-template-columns: 24px minmax(0, 1.2fr) minmax(0, 1fr) 28px; gap: 6px; padding: 3px 2px 3px 9px; font-size: var(--fs-m); }
 .cmp-statbox .cmp-stat.club { grid-template-columns: 26px minmax(0, 1fr) 34px; }
 /* Zeilen mit Saison statt Rang (Pokalsieger je Saison) */
 .cmp-statbox .cmp-stat.club.cmp-yr { grid-template-columns: 46px minmax(0, 1fr) 8px; }
 .cmp-statbox .cmp-stat.cmp-yr .cmp-rank { text-align: left; }
 .cmp-statbox .cmp-val { font-size: 15px; }
-.cmp-statbox .cmp-pclub { font-size: 12px; }
+.cmp-statbox .cmp-pclub { font-size: var(--fs-s); }
 
 /* Länderwahl (game/competitionCountry.ts, competition/CountryParts.tsx) */
 .cmp-cflag { display: inline-flex; margin-right: 8px; vertical-align: -2px; }
-.cmp-caption { flex: 0 0 auto; margin: 0 0 8px; font-size: 14px; color: var(--text-3); text-transform: uppercase; letter-spacing: .5px; font-family: var(--font-display); }
+.cmp-caption { flex: 0 0 auto; margin: 0 0 8px; font-size: var(--fs-m); color: var(--text-3); text-transform: uppercase; letter-spacing: .5px; font-family: var(--font-display); }
 .cmp-roster { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
 .cmp-roster .rl-row { min-height: 40px; display: flex; align-items: center; border-bottom: 1px solid var(--border-soft); }
 .cmp-table tr.cmp-cur td { background: rgba(var(--ink-rgb), 0.06); }
@@ -143,10 +143,10 @@
 .cmp-toolbar { display: flex; align-items: center; gap: 12px; }
 .cmp-mdnav { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
 .cmp-mdlabel { min-width: 104px; text-align: center; font-family: var(--font-display); font-size: 15px; color: var(--text); }
-.cmp-mdnone { margin-left: auto; font-size: 13px; color: var(--text-3); }
+.cmp-mdnone { margin-left: auto; font-size: var(--fs-s); color: var(--text-3); }
 .cmp-mdbox .dbox-body { overflow-y: auto; padding-top: 4px; }
 .md-day + .md-day { margin-top: 10px; }
-.md-date { font-size: 12px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-3); padding: 4px 0; }
+.md-date { font-size: var(--fs-s); letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-3); padding: 4px 0; }
 .md-row { display: grid; grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 44px; border-bottom: 1px solid var(--border-soft); }
 .md-row.me .cmp-team-name { color: var(--club-accent, var(--accent)); font-weight: 700; }
 .md-home { display: flex; justify-content: flex-end; min-width: 0; }
@@ -156,21 +156,21 @@
 .md-row .cmp-team-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .md-score { display: flex; flex-direction: column; align-items: stretch; text-align: center; }
 .md-score b { background: var(--navy); color: var(--navy-ink); font-family: var(--font-display); font-size: 17px; line-height: 26px; border-radius: var(--r-s) var(--r-s) 0 0; }
-.md-score small { background: rgba(var(--ink-rgb), 0.38); color: var(--navy-ink); font-size: 12px; line-height: 17px; border-radius: 0 0 var(--r-s) var(--r-s); }
+.md-score small { background: rgba(var(--ink-rgb), 0.38); color: var(--navy-ink); font-size: var(--fs-s); line-height: 17px; border-radius: 0 0 var(--r-s) var(--r-s); }
 .md-score b:only-child { border-radius: var(--r-s); }
 .ind-team { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 
 /* ---- Relegation/Play-offs unter der Ligatabelle (views/stats/competition/RelegationStrip.tsx) ---- */
 .rgx { display: flex; flex-direction: column; gap: 10px; padding: 12px 4px 6px; border-top: 1px solid var(--border-soft); margin-top: 6px; }
 .rgx-block { display: flex; flex-direction: column; gap: 4px; }
-.rgx-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--text-2); }
+.rgx-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--fs-m); color: var(--text-2); }
 .rgx-head > b { color: var(--text); box-shadow: inset 3px 0 0 var(--yellow); padding-left: 9px; }
-.rgx-sub { color: var(--text-3); font-size: 13px; }
-.rgx-win { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--text-2); font-size: 13.5px; }
-.rgx-note { color: var(--text-3); font-size: 13px; padding-left: 12px; }
+.rgx-sub { color: var(--text-3); font-size: var(--fs-s); }
+.rgx-win { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--text-2); font-size: var(--fs-m); }
+.rgx-note { color: var(--text-3); font-size: var(--fs-s); padding-left: 12px; }
 .rgx-tie { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; }
-.rgx-stage { font-size: 12px; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; }
-.rgx-leg { display: grid; grid-template-columns: 52px minmax(0, 1fr) 118px minmax(0, 1fr); align-items: center; gap: 8px; padding: 3px 6px; border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 13.5px; text-align: left; border-radius: var(--r-m); }
+.rgx-stage { font-size: var(--fs-s); color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; }
+.rgx-leg { display: grid; grid-template-columns: 52px minmax(0, 1fr) 118px minmax(0, 1fr); align-items: center; gap: 8px; padding: 3px 6px; border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: var(--fs-m); text-align: left; border-radius: var(--r-m); }
 .rgx-leg.link { cursor: pointer; }
 .rgx-leg.link:hover { background: var(--panel-2); }
 .rgx-leg:disabled { opacity: 1; cursor: default; }
@@ -183,3 +183,24 @@
 }
 .cmp-fullname b { font-weight: 700; color: var(--text); }
 .cmp-fullname > span::before { content: '·'; margin-right: 8px; color: var(--text-4); }
+
+/* Eine Box „Bestenlisten“ mit Reitern statt sechs Einzelboxen (Paket 3, views/stats/competition/StatsBox.tsx `tabbed`). */
+.cmp-page.cmp-tabbed:not(.cmp-mdpage) > .cmp-main { grid-column: 1 / 3 !important; } /* Pokal ohne „Begegnungen“: breiter (Wunsch Pascal) */
+.cmp-page.cmp-tabbed:not(.cmp-mdpage) > .cmp-board { grid-column: 3 !important; grid-row: 1 / 4 !important; --stat-rows: 11; }
+.cmp-page.cmp-tabbed:not(.cmp-mdpage) > .dbox:last-child:not(.cmp-statbox):not(.cmp-main) { grid-column: 3 !important; grid-row: 4 !important; }
+.cmp-page.cmp-tabbed.cmp-mdpage > .cmp-mdbox { grid-row: 1 / -1 !important; }
+.cmp-page.cmp-tabbed.cmp-mdpage > .cmp-board { grid-column: 3 !important; grid-row: 1 / -1 !important; --stat-rows: 16; }
+.cmp-page.cmp-tabbed.cmp-mdpage:has(> .cmp-infobox) > .cmp-board { grid-row: 1 / 4 !important; --stat-rows: 11; }
+.cmp-page.cmp-tabbed.cmp-mdpage > .cmp-infobox { grid-column: 3 !important; grid-row: 4 !important; }
+.cmp-board .dbox-body { display: flex; flex-direction: column; gap: 8px; overflow: hidden; scroll-snap-type: none; }
+.cmp-board .cmp-board-tabs { flex: none; }
+.cmp-board .cmp-board-title { flex: none; font-size: var(--fs-s); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-3); }
+.cmp-board .cmp-board-body { flex: 1; min-height: 0; overflow-y: auto; scroll-snap-type: y mandatory; }
+
+/* Ligaphase/Gruppen eines Pokals: Tabellen + Begegnungen in einer Box, Aufteilung wie Liga | Begegnungen. */
+.cmp-cupsplit { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 23.5fr); column-gap: 24px; }
+.cmp-cupsplit.solo { grid-template-columns: minmax(0, 1fr); }
+.cmp-cupday { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--border-soft); padding-left: 16px; }
+.cmp-cupday-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border-soft); font-family: var(--font-display); font-size: var(--fs-l); text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-2); }
+.cmp-cupday-head b { font-weight: 600; }
+.cmp-cupday .md-row.clickable { cursor: pointer; }

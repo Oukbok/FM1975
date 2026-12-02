@@ -105,7 +105,7 @@ function OverviewBox({ g, shop, onChange }: Props) {
         <div className="mc-refill">
           <span className="dkv-k">Alle Artikel auffüllen auf</span>
           <Stepper value={weeks} onChange={setWeeks} step={1} min={2} max={16} label="Wochen Vorrat" fmt={(v) => `${v} Wochen`} />
-          <button className="btn btn-sm" disabled={!plan.length} onClick={() => { setNote(orderAllWeeks(g, weeks).text); onChange(); }}>
+          <button className="b3 b3-s" disabled={!plan.length} onClick={() => { setNote(orderAllWeeks(g, weeks).text); onChange(); }}>
             {plan.length ? `Bestellen · ${fmtDM(planCost)}` : 'Vorrat reicht'}
           </button>
         </div>
@@ -155,12 +155,12 @@ function ItemBox({ g, club, shop, year, sel, onChange }: Props & { sel: MerchIte
         </div>
         <KV k={`Mengenrabatt ${volumeDiscount(q) ? `${Math.round(volumeDiscount(q) * 100)} %` : ''}`} v={fmtDMfull(orderCost(d, q, year))} />
         <div className="dbtnrow mt8">
-          <button className="btn btn-primary btn-sm" disabled={q <= 0} onClick={() => { setNote(orderMerch(g, sel, q).text); setQty(null); onChange(); }}>Artikel kaufen</button>
-          <button className="btn btn-ghost btn-sm" disabled={!(st.stale > 0)} onClick={() => { setNote(disposeMerch(g, sel).text); onChange(); }}>Ladenhüter entsorgen</button>
+          <button className="b3 b3-primary b3-s" disabled={q <= 0} onClick={() => { setNote(orderMerch(g, sel, q).text); setQty(null); onChange(); }}>Artikel kaufen</button>
+          <button className="b3 b3-s" disabled={!(st.stale > 0)} onClick={() => { setNote(disposeMerch(g, sel).text); onChange(); }}>Ladenhüter entsorgen</button>
         </div>
       </>}
       {st && !avail && (st.stock + st.stale) > 0 && (
-        <button className="btn btn-sm mt8" onClick={() => { setNote(disposeMerch(g, sel).text); onChange(); }}>Restbestand an Restpostenhändler ({Math.round(DISPOSE_RATE * 100)} %)</button>
+        <button className="b3 b3-s mt8" onClick={() => { setNote(disposeMerch(g, sel).text); onChange(); }}>Restbestand an Restpostenhändler ({Math.round(DISPOSE_RATE * 100)} %)</button>
       )}
       {note && <div className="dnote mt8">{note}</div>}
     </DashBox>

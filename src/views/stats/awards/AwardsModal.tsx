@@ -43,8 +43,8 @@ export function AwardsModal({ g, s, onClose, onArchive }: { g: Game; s: AwardSea
           <span className="aw-foot-note">
             {mine.length ? `Aus deinem Kader geehrt: ${mine.map((m) => m.e.n).join(', ')}` : 'Diesmal ist niemand aus deinem Kader unter den Besten.'}
           </span>
-          {onArchive && <button className="btn btn-ghost" onClick={onArchive}>Alle Jahrgänge</button>}
-          <button className="btn btn-primary" onClick={onClose}>Weiter</button>
+          {onArchive && <button className="b3" onClick={onArchive}>Alle Jahrgänge</button>}
+          <button className="b3 b3-primary" onClick={onClose}>Weiter</button>
         </div>
       </div>
     </div>

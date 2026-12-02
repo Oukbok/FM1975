@@ -14,7 +14,7 @@ export function SettingsScreen({ settings, onBack, onSave }: {
   const save = () => { onSave(s); onBack(); };
   return (
     <div className="menu-panel wide">
-      <div className="row"><h2 style={{ margin: 0 }}>Einstellungen</h2><button className="btn-sm" onClick={onBack}>← Zurück</button></div>
+      <div className="row"><h2 style={{ margin: 0 }}>Einstellungen</h2><button className="b3 b3-s" onClick={onBack}>← Zurück</button></div>
       <div className="card mt16">
         <label className="dim mini" style={{ display: 'block' }}>Standard-Spieltempo: <b className="accent-text">{s.speedMs} ms/Tag</b></label>
         <input type="range" min={300} max={1600} step={100} value={s.speedMs} onChange={(e) => setS({ ...s, speedMs: +e.target.value })} style={{ width: '100%' }} />
@@ -32,7 +32,7 @@ export function SettingsScreen({ settings, onBack, onSave }: {
           {s.soundEnabled && (
             <label className="dim mini" style={{ display: 'block', paddingLeft: 4 }}>
               Lautstärke: <b className="accent-text">{s.clickVolume ?? 60}%</b>
-              <button type="button" className="btn-sm" style={{ marginLeft: 10 }} onClick={() => previewClick(s.clickVolume ?? 60)}>Probe</button>
+              <button type="button" className="b3 b3-s" style={{ marginLeft: 10 }} onClick={() => previewClick(s.clickVolume ?? 60)}>Probe</button>
               <input type="range" min={5} max={100} step={5} value={s.clickVolume ?? 60}
                 onChange={(e) => setS({ ...s, clickVolume: +e.target.value })}
                 onPointerUp={(e) => previewClick(+(e.target as HTMLInputElement).value)} style={{ width: '100%' }} />
@@ -79,7 +79,7 @@ export function SettingsScreen({ settings, onBack, onSave }: {
       <div className="card mt16">
         <h3 style={{ margin: '0 0 4px' }}>Spielbericht nach dem Simulieren</h3>
         <p className="dim mini" style={{ margin: '0 0 14px' }}>
-          Ob nach „Simulieren“ der Spielbericht als Fenster erscheint. Das Ergebnis steht immer im Newscenter, der Bericht bleibt unter Aufstellung › Spielplan abrufbar.
+          Ob nach „Simulieren“ der Spielbericht als Fenster erscheint. Der Bericht bleibt immer unter Aufstellung › Spielplan abrufbar, das Ergebnis steht auch in der Zeitung.
         </p>
         <div className="seg-group">
           {([['immer', 'Immer'], ['pokal', 'Nur Pokal & Europapokal'], ['nie', 'Nie']] as const).map(([v, l]) => (
@@ -277,7 +277,7 @@ export function SettingsScreen({ settings, onBack, onSave }: {
         </div>
       </div>
 
-      <button className="btn-primary mt16" style={{ alignSelf: 'center', padding: '11px 34px' }} onClick={save}>Speichern</button>
+      <button className="b3 b3-primary mt16" style={{ alignSelf: 'center', padding: '11px 34px' }} onClick={save}>Speichern</button>
     </div>
   );
 }

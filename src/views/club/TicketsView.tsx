@@ -42,7 +42,7 @@ export function TicketsView({ g, onChange, onGoto }: { g: Game; onChange: () => 
       <DashPage>
         <DashBox title="Kartenverkauf" icon="ticket" span={3} rows={2}>
           <Empty icon="stadium">Der laufende Stadionausbau muss erst fertig werden. Danach teilst du hier die Preise je Tribüne ein.
-            {' '}<button className="btn btn-sm" onClick={() => onGoto?.('stadium')}>Zum Stadion</button></Empty>
+            {' '}<button className="b3 b3-s" onClick={() => onGoto?.('stadium')}>Zum Stadion</button></Empty>
         </DashBox>
       </DashPage>
     );

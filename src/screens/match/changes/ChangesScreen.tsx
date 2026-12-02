@@ -153,7 +153,7 @@ export function ChangesScreen({ sim, side, reason, halftime, initialTab, initial
       <div className="tm-cs-foot">
         <span className="tm-dim">{ins.length ? `${ins.length} Wechsel geplant. ` : ''}Änderungen gelten erst mit „Bestätigen“.</span>
         <button type="button" className="ms-btn ghost" onClick={onCancel}>Abbrechen</button>
-        <button type="button" className="btn-primary tm-cs-ok" onClick={() => onConfirm(() => applyDraft(sim, side, d))}>
+        <button type="button" className="b3 b3-primary tm-cs-ok" onClick={() => onConfirm(() => applyDraft(sim, side, d))}>
           <Icon name="play" size={22} /> Bestätigen
         </button>
       </div>

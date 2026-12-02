@@ -19,7 +19,7 @@
 /* ---- Kopf (liegt im oberen Seitenrand wie das dritte Menü: 8 + 42 + 14 = 64 px) ---- */
 .tax-head { position: relative; z-index: 6; flex: none; height: 42px; margin: 8px 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .tax-head-l { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; }
-.tax-head-k, .tax-head-s { font-size: 14px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); }
+.tax-head-k, .tax-head-s { font-size: var(--fs-m); font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); }
 .tax-head-v { font-family: var(--font-display); font-size: 24px; letter-spacing: .6px; text-transform: uppercase; color: var(--text); }
 .tax-head-s { margin-left: 26px; }
 .tax-sl { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -33,12 +33,12 @@
   display: flex; flex-direction: column; gap: 10px; padding: 16px 18px;
   background: var(--pop-bg); border: 1px solid var(--pop-border); border-radius: var(--radius); box-shadow: var(--shadow);
 }
-.tax-pop-h { flex: none; font-family: var(--font-display); font-size: 22px; letter-spacing: .6px; text-transform: uppercase; color: var(--text); }
+.tax-pop-h { flex: none; font-family: var(--font-display); font-size: var(--fs-2xl); letter-spacing: .6px; text-transform: uppercase; color: var(--text); }
 .tax-pop-new { flex: none; display: flex; gap: 8px; }
-.tax-pop-new input { flex: 1 1 auto; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--btn-border); border-radius: var(--tax-r); background: var(--elevated); color: var(--text); font: inherit; font-size: 16px; }
+.tax-pop-new input { flex: 1 1 auto; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--btn-border); border-radius: var(--tax-r); background: var(--elevated); color: var(--text); font: inherit; font-size: var(--fs-l); }
 .tax-pop-new input:focus { outline: none; border-color: var(--focus-ring); }
-.tax-pop-hint { flex: none; height: 62px; overflow: hidden; font-size: 14.5px; line-height: 1.35; color: var(--text-3); }
-.tax-pop-sec { flex: none; display: flex; justify-content: space-between; padding: 6px 0 2px; font-size: 13.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); border-bottom: 1px solid var(--border-soft); }
+.tax-pop-hint { flex: none; height: 62px; overflow: hidden; font-size: var(--fs-m); line-height: 1.35; color: var(--text-3); }
+.tax-pop-sec { flex: none; display: flex; justify-content: space-between; padding: 6px 0 2px; font-size: var(--fs-m); font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); border-bottom: 1px solid var(--border-soft); }
 .tax-pop-sec > span { font-weight: 600; letter-spacing: 0; text-transform: none; }
 .tax-pop-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
 .tax-pop-item { flex: none; display: flex; gap: 4px; }
@@ -49,8 +49,8 @@
 .tax-pop-list > .tax-pop-pick { flex: none; }
 .tax-pop-pick:hover, .tax-pop-pick:focus-visible { background: var(--pop-hover); border-color: var(--border-soft); outline: none; }
 .tax-pop-pick.cur { border-color: var(--border); }
-.tax-pop-pick > b { font-size: 16.5px; font-weight: 700; }
-.tax-pop-pick > span { font-size: 14px; line-height: 1.3; color: var(--text-3); }
+.tax-pop-pick > b { font-size: var(--fs-l); font-weight: 700; }
+.tax-pop-pick > span { font-size: var(--fs-m); line-height: 1.3; color: var(--text-3); }
 .tax-pop-del { flex: none; width: 40px; padding: 0; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid transparent; border-radius: var(--tax-r); color: var(--text-3); }
 .tax-pop-del:hover, .tax-pop-del:focus-visible { color: var(--neg); border-color: var(--border-soft); background: var(--pop-hover); outline: none; }
 .tax-pop-empty { padding: 10px; font-size: 15px; color: var(--text-3); }
@@ -63,13 +63,13 @@
 
 /* ---- Wahl-Boxen (gemeinsam: Mannschaft, Spieler, Fokus, Wechsel-Bildschirm) ---- */
 .tax-row { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.tax-row-l { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: var(--text); line-height: 1.15; white-space: nowrap; }
+.tax-row-l { display: flex; align-items: center; gap: 8px; font-size: var(--fs-m); font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: var(--text); line-height: 1.15; white-space: nowrap; }
 .tax-row-pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px; }
 .tax-opts { display: grid; gap: 5px; }
 .tax-opt {
   position: relative; box-sizing: border-box; min-width: 0; min-height: 40px; padding: 2px 4px; display: flex; align-items: center; justify-content: center;
   background: var(--btn-bg); border: 1px solid var(--btn-border); border-radius: var(--tax-r); color: var(--btn-text);
-  font-family: var(--font-ui); font-size: 16px; font-weight: 500; line-height: 1.05; letter-spacing: -0.1px; text-align: center; cursor: pointer;
+  font-family: var(--font-ui); font-size: var(--fs-l); font-weight: 500; line-height: 1.05; letter-spacing: -0.1px; text-align: center; cursor: pointer;
   transition: background .12s, border-color .12s;
 }
 .tax-opt:active { transform: none; }
@@ -81,8 +81,8 @@
 /* Vorgabe der Rolle: kleine Ecke oben rechts */
 .tax-opt.preset::after { content: ''; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: var(--r-s); background: var(--tac-player); }
 /* Einblendung mit Umbruch (StatusTip ist einzeilig) */
-.st-tip.tax-tip { flex-direction: column; align-items: flex-start; gap: 4px; width: 330px; white-space: normal; padding: 9px 12px; font-size: 14px; line-height: 1.35; }
-.st-tip.tax-tip > b { font-size: 14.5px; }
+.st-tip.tax-tip { flex-direction: column; align-items: flex-start; gap: 4px; width: 330px; white-space: normal; padding: 9px 12px; font-size: var(--fs-m); line-height: 1.35; }
+.st-tip.tax-tip > b { font-size: var(--fs-m); }
 .tax-tip-note { color: var(--text-3); }
 .tax-tip-lock { color: var(--neg); font-weight: 600; }
 
@@ -103,13 +103,13 @@
 .tax-focus-sel.sel3 { width: 100%; height: 46px; min-height: 46px; border-radius: var(--tax-r); }
 .tax-focus-none { min-height: 46px; display: flex; align-items: center; font-size: 15px; color: var(--text-3); }
 .tax-fo { display: flex; align-items: center; gap: 9px; min-width: 0; width: 100%; }
-.tax-fo > b { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 16px; font-weight: 700; text-align: left; }
-.tax-fo-ov { flex: none; min-width: 30px; padding: 1px 5px; border-radius: var(--r-m); background: var(--tax-on-bg, var(--navy)); color: var(--tax-on-ink, var(--navy-ink)); font-size: 14px; font-weight: 800; text-align: center; }
+.tax-fo > b { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-l); font-weight: 700; text-align: left; }
+.tax-fo-ov { flex: none; min-width: 30px; padding: 1px 5px; border-radius: var(--r-m); background: var(--tax-on-bg, var(--navy)); color: var(--tax-on-ink, var(--navy-ink)); font-size: var(--fs-m); font-weight: 800; text-align: center; }
 .tax-fo > .fthumb { flex: none; }
 
 /* ---- Links unten: Aufstellung in Zahlen (nur so hoch wie der Inhalt) -------------- */
 .tax-facts { flex: none; display: flex; flex-direction: column; gap: 9px; padding-top: 14px; }
-.tax-facts-sec { display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; line-height: 1; }
+.tax-facts-sec { display: flex; align-items: center; gap: 12px; font-size: var(--fs-m); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; line-height: 1; }
 .tax-facts-sec::before, .tax-facts-sec::after { content: ''; flex: 1 1 0; height: 1px; background: var(--border); }
 .tax-facts-sec.lineup { color: var(--navy); }
 .tax-facts-sec.tactic { color: var(--accent); }
@@ -119,9 +119,9 @@
   background: var(--elevated); border: 1px solid var(--border-soft); border-radius: var(--radius); text-align: center;
 }
 .tax-tile[tabindex]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
-.tax-tile-t { font-size: 13px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--text-3); white-space: nowrap; line-height: 1.1; }
+.tax-tile-t { font-size: var(--fs-s); font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--text-3); white-space: nowrap; line-height: 1.1; }
 .tax-tile-v { font-family: var(--font-display); font-size: 32px; font-weight: 600; color: var(--text); line-height: 1; white-space: nowrap; }
-.tax-tile-s { font-size: 13px; color: var(--text-3); line-height: 1.1; white-space: nowrap; }
+.tax-tile-s { font-size: var(--fs-s); color: var(--text-3); line-height: 1.1; white-space: nowrap; }
 .tax-tile-bar { display: block; width: 62%; height: 5px; border-radius: var(--r-s); background: var(--bar-track); overflow: hidden; }
 .tax-tile-bar > i { display: block; height: 100%; border-radius: var(--r-s); background: var(--navy); }
 .tax-tiles.tactic .tax-tile-bar > i { background: var(--accent); }
@@ -165,7 +165,7 @@
 /* Ebene über Karten und Linien: Beschriftungen und Harmonie-Stufen */
 .tax-over { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .tax-lbl {
-  position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 17.6px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; line-height: 1;
+  position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: var(--fs-xl); font-weight: 700; letter-spacing: .7px; text-transform: uppercase; line-height: 1;
   color: var(--tac-team); -webkit-text-stroke: 4px rgba(var(--board-shade-rgb), .78); paint-order: stroke fill;
 }
 .tax-htag {
@@ -207,7 +207,7 @@
 .tax-tabs { flex: none; display: grid; grid-template-columns: 1fr 1fr; }
 .tax-tab {
   height: 40px; padding: 0; background: none; border: none; border-bottom: 2px solid var(--border-soft); border-radius: 0;
-  font-family: var(--font-ui); font-size: 15.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); cursor: pointer;
+  font-family: var(--font-ui); font-size: var(--fs-l); font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); cursor: pointer;
 }
 .tax-tab:active { transform: none; }
 .tax-tab:hover { color: var(--text); }
@@ -242,7 +242,7 @@
 .tax-hm-top > .tax-htag { flex: none; }
 .tax-hm-why { font-size: 15px; line-height: 1.35; color: var(--text-2); }
 .tax-hm-bars { display: flex; flex-direction: column; gap: 5px; }
-.tax-hm-bar { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 14px; color: var(--text-3); line-height: 1.1; }
+.tax-hm-bar { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 10px; font-size: var(--fs-m); color: var(--text-3); line-height: 1.1; }
 .tax-hm-bar > i { display: block; height: 5px; border-radius: var(--r-s); background: var(--bar-track); overflow: hidden; }
 .tax-hm-bar > i > b { display: block; height: 100%; border-radius: var(--r-s); }
 .tax-hm-bar b.hi { background: var(--pos); }
@@ -250,17 +250,17 @@
 .tax-hm-bar b.lo { background: var(--neg); }
 /* Fünf und mehr Nachbarn (bei kleinen Bildschirmen ab vier): Balken nebeneinander, ihre Namen einmal über der Liste – damit alles ohne Scrollen passt */
 .tax-hm-cols { display: none; }
-.tax-hm.dense .tax-hm-cols, [data-ui] .tax-hm.mid .tax-hm-cols { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 0 13px; font-size: 14px; color: var(--text-3); line-height: 1.1; }
+.tax-hm.dense .tax-hm-cols, [data-ui] .tax-hm.mid .tax-hm-cols { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 0 13px; font-size: var(--fs-m); color: var(--text-3); line-height: 1.1; }
 .tax-hm.dense .tax-hm-list, [data-ui] .tax-hm.mid .tax-hm-list { gap: 6px; }
 .tax-hm.dense .tax-hm-card, [data-ui] .tax-hm.mid .tax-hm-card { gap: 5px; padding: 7px 12px 9px; }
 .tax-hm.dense .tax-hm-bars, [data-ui] .tax-hm.mid .tax-hm-bars { flex-direction: row; gap: 14px; }
 .tax-hm.dense .tax-hm-bar, [data-ui] .tax-hm.mid .tax-hm-bar { flex: 1 1 0; grid-template-columns: minmax(0, 1fr); }
 .tax-hm.dense .tax-hm-bar > span, [data-ui] .tax-hm.mid .tax-hm-bar > span { display: none; }
 .tax-hm.dense .tax-hm-why, [data-ui] .tax-hm.mid .tax-hm-why { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.tax-hm-note { flex: none; padding-top: 9px; border-top: 1px solid var(--border-soft); font-size: 14.5px; line-height: 1.4; color: var(--text-3); }
+.tax-hm-note { flex: none; padding-top: 9px; border-top: 1px solid var(--border-soft); font-size: var(--fs-m); line-height: 1.4; color: var(--text-3); }
 .tax-hm-eff { font-weight: 700; color: var(--text-2); border-bottom: 1px dotted var(--text-3); cursor: help; }
 .tax-hm-note .itip::after { display: none; }
-.tax-hm-none { padding: 14px 2px; font-size: 15.5px; line-height: 1.4; color: var(--text-3); }
+.tax-hm-none { padding: 14px 2px; font-size: var(--fs-l); line-height: 1.4; color: var(--text-3); }
 
 /* ---- Kleine Bildschirme (1366 × 768, Steam Deck): engere Spalten und Abstände, kleinere Karten ---- */
 [data-ui] .tax-page { --tax-gap: 12px; padding-bottom: 22px; }

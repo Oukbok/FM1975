@@ -75,13 +75,13 @@ export function SponsorCard({ g, t, onClose, onOpen, onTalk, onTalkNaming, onAct
     return (
       <Frame logo={<SponsorLogo name={d.partner} industry={d.industry} year={Number(d.since.slice(0, 4))} />} kicker={def.name} title={d.partner} sub={meta(d)} onClose={onClose}
         actions={<>
-          {canOpt && <button className="btn btn-primary" onClick={() => done(exerciseOption(g, d.id), false)}>Option ziehen</button>}
-          {renew && <button className="btn" onClick={() => onOpen({ kind: 'offer', id: renew.id })}>Verlängerungsangebot</button>}
+          {canOpt && <button className="b3 b3-primary" onClick={() => done(exerciseOption(g, d.id), false)}>Option ziehen</button>}
+          {renew && <button className="b3" onClick={() => onOpen({ kind: 'offer', id: renew.id })}>Verlängerungsangebot</button>}
           {confirm
             ? <><span className="sp3-confirm">Ablöse {fmtDM(cost)} zahlen?</span>
-              <button className="btn btn-danger" onClick={() => done(terminateDeal(g, d.id))}>Ja, auflösen</button>
-              <button className="btn" onClick={() => setConfirm(false)}>Nein</button></>
-            : <button className="btn" onClick={() => setConfirm(true)}>Vertrag auflösen</button>}
+              <button className="b3 b3-danger" onClick={() => done(terminateDeal(g, d.id))}>Ja, auflösen</button>
+              <button className="b3" onClick={() => setConfirm(false)}>Nein</button></>
+            : <button className="b3" onClick={() => setConfirm(true)}>Vertrag auflösen</button>}
         </>}>
         {err && <div className="sp-warn">{err}</div>}
         <div className="sp3-card-grid">
@@ -119,9 +119,9 @@ export function SponsorCard({ g, t, onClose, onOpen, onTalk, onTalkNaming, onAct
     return (
       <Frame logo={<SponsorLogo name={o.partner} industry={o.industry} year={year} />} kicker={`${o.renewal ? 'Verlängerung' : 'Angebot'} · ${def.name}`} title={o.partner} sub={meta(o)} onClose={onClose}
         actions={<>
-          <button className="btn btn-primary" onClick={() => done(signSponsorOffer(g, o.id))}>Annehmen</button>
-          <button className="btn" onClick={() => { onTalk(o.id); onClose(); }}>Verhandeln</button>
-          <button className="btn" onClick={() => { rejectSponsorOffer(g, o.id); done(null); }}>Ablehnen</button>
+          <button className="b3 b3-primary" onClick={() => done(signSponsorOffer(g, o.id))}>Annehmen</button>
+          <button className="b3" onClick={() => { onTalk(o.id); onClose(); }}>Verhandeln</button>
+          <button className="b3" onClick={() => { rejectSponsorOffer(g, o.id); done(null); }}>Ablehnen</button>
         </>}>
         {err && <div className="sp-warn">{err}</div>}
         <div className="sp3-card-grid">
@@ -179,10 +179,10 @@ export function SponsorCard({ g, t, onClose, onOpen, onTalk, onTalkNaming, onAct
         <Frame logo={<SponsorLogo name={o.sponsor} industry={namingIndustry(o.sponsor)} year={year} />} kicker={renewal ? 'Namensrechte · Verlängerung' : 'Namensrechte · Angebot'} title={o.sponsor} sub={`Neuer Name: ${o.arenaName}`} onClose={onClose}
           actions={confirm
             ? <><span className="sp3-confirm">{renewal ? 'Verlängern?' : 'Stadion umbenennen?'}</span>
-              <button className="btn btn-primary" onClick={() => { onNaming(t.kind === 'namingOffer' ? t.idx : 0); setConfirm(false); }}>Ja, unterschreiben</button>
-              <button className="btn" onClick={() => setConfirm(false)}>Nein</button></>
-            : <><button className="btn btn-primary" onClick={() => setConfirm(true)}>Namensrechte verkaufen</button>
-              <button className="btn" onClick={() => { onTalkNaming(o.sponsor); onClose(); }}>Verhandeln</button></>}>
+              <button className="b3 b3-primary" onClick={() => { onNaming(t.kind === 'namingOffer' ? t.idx : 0); setConfirm(false); }}>Ja, unterschreiben</button>
+              <button className="b3" onClick={() => setConfirm(false)}>Nein</button></>
+            : <><button className="b3 b3-primary" onClick={() => setConfirm(true)}>Namensrechte verkaufen</button>
+              <button className="b3" onClick={() => { onTalkNaming(o.sponsor); onClose(); }}>Verhandeln</button></>}>
           <KV k="Jahreswert" v={fmtDM(namingAnnualNominal(o, club, year))} strong />
           <KV k="Laufzeit" v={`${o.fromYear} bis 30.06.${o.untilYear}`} />
           <KV k="Stadion heißt dann" v={o.arenaName} />
@@ -236,8 +236,8 @@ function StandCard({ g, id, onClose, onAct, onGoto }: { g: Game; id: StandId; on
       sub={cur ? (cur.kind === 'legend' ? `benannt nach Vereinslegende · seit ${fmtD(cur.since)}` : `Namensrechte ${cur.sponsor} · bis 30.06.${cur.untilYear}`) : st.name}
       onClose={onClose}
       actions={<>
-        {cur && <button className="btn" onClick={() => { resetStandName(g, id); act(null); }}>Wieder „{st.name}“</button>}
-        <button className="btn" onClick={() => { onGoto('kartenverkauf'); onClose(); }}>Zum Kartenverkauf</button>
+        {cur && <button className="b3" onClick={() => { resetStandName(g, id); act(null); }}>Wieder „{st.name}“</button>}
+        <button className="b3" onClick={() => { onGoto('kartenverkauf'); onClose(); }}>Zum Kartenverkauf</button>
       </>}>
       {cur?.kind === 'sponsor' && <KV k="Jahreswert" v={fmtDM(standAnnualNominal(cur, club, year))} strong />}
       <div className="dsec">Nach einer Vereinslegende benennen</div>

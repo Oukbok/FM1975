@@ -36,7 +36,7 @@ await page.locator('.tn-sub-item:has-text("Akademie")').click();
 await page.waitForTimeout(400);
 await page.screenshot({ path: `${outDir}/${tag}_1_akademie.png` });
 // Ersten möglichen Ausbau beauftragen und Etat erhöhen.
-const up = page.locator('.ac-act .btn-primary:enabled').first();
+const up = page.locator('.ac-act .b3-primary:enabled').first();
 if (await up.count()) await up.click();
 const range = page.locator('.ac-range');
 if (await range.count()) await range.evaluate((el) => { const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(el, '90000'); el.dispatchEvent(new Event('input', { bubbles: true })); });

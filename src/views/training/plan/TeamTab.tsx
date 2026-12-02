@@ -139,8 +139,8 @@ export function TeamTab({ g, refresh, onTab }: { g: Game; refresh: () => void; o
             <div className="tr3-hint">Baustein aus den Reitern rechts in ein Feld ziehen · Felder untereinander tauschen · zurück nach rechts ziehen, Doppel- oder Rechtsklick leert ein Feld · Klick wählt einen Baustein, Klick ins Feld setzt ihn.</div>
           </div>
           <div className="tr3-under-r">
-            <button className="tr3-btn" onClick={() => onTab('long')}><Icon name="kalender" size={18} />Langfristig planen</button>
-            <button className="tr3-btn" onClick={clearWeek}><Icon name="trFree" size={18} />Woche leeren</button>
+            <button className="b3" onClick={() => onTab('long')}><Icon name="kalender" size={18} />Langfristig planen</button>
+            <button className="b3" onClick={clearWeek}><Icon name="trFree" size={18} />Woche leeren</button>
           </div>
         </div>
       </DashBox>

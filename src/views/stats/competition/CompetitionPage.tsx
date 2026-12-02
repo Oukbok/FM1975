@@ -9,7 +9,7 @@
 // =============================================================================
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { EuroCompId } from '../../../data/europe';
-import { competitionOptions, type CompOption } from '../../../game/competitionView';
+import { competitionOptions, type CompOption, type CompSnapshot } from '../../../game/competitionView';
 import {
   countryMatchdays, countryOfKey, countryOptions, countrySeasons, countrySnapshot, pickSeason, seasonSuffix, statsCountries, homeStatsCountry, type StatsCountry,
 } from '../../../game/competitionCountry';
@@ -35,6 +35,14 @@ import { relSnapshotInfo } from '../../../game/relegationView';
 import { leanIdxOf } from '../../../game/competitionCountry';
 
 export type CompStart = 'league' | 'cup' | 'euro';
+
+/** Hat ein Stand noch keine Bestenlisten-Einträge (Spieler- oder Vereinswerte, Torschützen)? */
+function statsEmpty(snap: CompSnapshot | null): boolean {
+  if (!snap) return true;
+  // Zum Saisonstart stehen oft schon Zeilen mit 0 drin (z. B. 0 Siege) – zählt als leer.
+  const any = (o?: Partial<Record<string, { value: number }[]>> | null) => !!o && Object.values(o).some((l) => !!l?.some((r) => r.value > 0));
+  return !any(snap.stats) && !any(snap.clubStats) && !snap.scorers?.some((r) => r.value > 0) && !snap.topScorer;
+}
 
 /** Vorauswahl für Statistiken › Liga (Länderprofil, „Ligen der Welt“); wird einmal verbraucht –
  *  beim nächsten Öffnen der Seite oder sofort, wenn die Seite schon offen ist. */
@@ -132,6 +140,15 @@ export function CompetitionPage({ g, start, onWatch, onReplayDraw, season: seaso
   const effKey = lockKey ?? (cur ? key : (opts.find((o) => o.kind === wantKind && o.section !== 'Europa')?.key ?? opts[0]?.key ?? ''));
   const snap = countrySnapshot(g, country, season, src, effKey);
   const sIdx = seasons.findIndex((s) => s.season === season);
+  // Laufende Saison noch ohne Einträge (Saisonstart): die Bestenlisten zeigen die Vorsaison
+  // desselben Wettbewerbs statt sechs leerer Boxen (Paket 3, 12/2026).
+  const prevSeason = src === 'live' && statsEmpty(snap) ? seasons[sIdx - 1] : undefined;
+  const prevSnap = useMemo(() => {
+    if (!prevSeason) return null;
+    const ps = countrySnapshot(g, country, prevSeason.season, prevSeason.source, effKey);
+    // Nur mit denselben Wertungen (Wunsch Pascal): Spielerwerte nur durch Spielerwerte ersetzen.
+    return ps && !statsEmpty(ps) && !!ps.stats === !!snap?.stats ? ps : null;
+  }, [g, country, prevSeason?.season, prevSeason?.source, effKey, !!snap?.stats]); // eslint-disable-line react-hooks/exhaustive-deps
   const step = (d: number) => { const n = seasons[sIdx + d]; if (n) setSeason(n.season); };
   const sections = [...new Set(opts.map((o) => o.section))];
   // Eigene aktive Liga / eigener Europapokal dezent hinterlegt (Wunsch Pascal).
@@ -204,16 +221,19 @@ export function CompetitionPage({ g, start, onWatch, onReplayDraw, season: seaso
   );
   const withMd = isLeague && !!snap?.table?.length && (mdGames.length > 0 || country.mode !== 'world');
   const euro = ['ec', 'cwc', 'uefa'].includes(effKey);
+  // Eine Box „Bestenlisten“ mit Reitern statt sechs Einzelboxen (Wunsch Pascal, Paket 3); Pokale ohne
+  // „Begegnungen“ bekommen dafür die breite Hauptbox (CSS .cmp-tabbed in 28-leagues.css).
+  const statTabs = true;
   return (
     <TeamFlagCtx.Provider value={euro}>
-    <DashPage className={`cmp-page${withMd ? ' cmp-mdpage' : ''}`}>
+    <DashPage className={`cmp-page${withMd ? ' cmp-mdpage' : ''}${statTabs ? ' cmp-tabbed' : ''}`}>
       <DashBox title={snap ? snap.label : 'Wettbewerb'} icon={snap?.kind === 'cup' ? 'trophy' : 'dashTabelle'} span={2} rows={2} right={header} className="cmp-main" info={start === 'euro' ? undefined : 'ligaLand'}>
         {fullName}
         {main}
       </DashBox>
       {withMd && <MatchdayBox g={g} season={season} games={mdGames} md={md} maxMd={maxMd} onMd={onMd}
         none={mdGames.length ? undefined : 'Für diese Saison liegen keine Einzelergebnisse vor.'} />}
-      <StatsBox key={`st-${country.cc}-${season}-${effKey}`} g={g} snap={snap} noScorer={withMd && !!lean} />
+      <StatsBox key={`st-${country.cc}-${season}-${effKey}`} g={g} snap={prevSnap ?? snap} prevOf={prevSnap ? season : undefined} tabbed={statTabs} noScorer={withMd && !!lean} />
       {withMd ? (lean && !snap?.stats ? <InfoBox g={g} snap={snap} cell /> : null) : snap && src === 'live' && ['ec', 'cwc', 'uefa'].includes(snap.key) && !snap.rounds?.some((r) => r.ties.some((t) => t.mine) || r.groups?.some((gr) => gr.rows.some((x) => x.id === g.managedClubId)))
         ? <EuropeBox g={g} germans={(g.euroCups?.[snap.key as EuroCompId]?.participantIds ?? []).filter((id) => !g.euroClubs?.[id])} teamName={(id) => compClubName(g, id, season)} />
         : <InfoBox g={g} snap={snap} />}

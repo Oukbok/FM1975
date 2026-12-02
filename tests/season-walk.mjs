@@ -115,7 +115,7 @@ for (let step = 0; step < 4000; step++) {
       // kürzester Weg: „Überspringen“ (zum Sieger), dann „Weiter“
       const sk = page.locator('.gb-root footer button:has-text("Überspringen")');
       if (await sk.isVisible().catch(() => false)) { await note('Kristallstern'); await shotOnce('Kristallstern'); await sk.click(); tap('Kristallstern'); await page.waitForTimeout(500); }
-      if (await has('.gb-root')) { const b = page.locator('.gb-root .btn-primary').first(); await b.click().catch(() => {}); tap('Kristallstern'); await page.waitForTimeout(400); }
+      if (await has('.gb-root')) { const b = page.locator('.gb-root .b3-primary').first(); await b.click().catch(() => {}); tap('Kristallstern'); await page.waitForTimeout(400); }
       continue;
     }
     if (await has('.ix-root')) {
@@ -131,7 +131,7 @@ for (let step = 0; step < 4000; step++) {
       }
       continue;
     }
-    if (await has('.aw-modal')) { await act('Die Besten der Saison', '.aw-modal', '.aw-modal .aw-foot .btn-primary'); continue; }
+    if (await has('.aw-modal')) { await act('Die Besten der Saison', '.aw-modal', '.aw-modal .aw-foot .b3-primary'); continue; }
     if (await has('.tw-panel')) { await act('Transferbilanz', '.tw-panel', '.tw-foot button:has-text("Schließen")'); continue; }
     if (await has('.cr-root')) { await note('Trainingslager-Bilanz'); await shotOnce('Trainingslager-Bilanz'); for (let k = 0; k < 4 && await has('.cr-root'); k++) { await page.locator('.cr-root').click({ position: { x: 20, y: 20 } }); tap('Trainingslager-Bilanz'); await page.waitForTimeout(500); } continue; }
     if (await has('.pm-root')) { await act('Vorschau Nächstes Spiel', '.pm-root', '.pm-go-btn:has-text("Simulieren")', { wait: 700 }); continue; }

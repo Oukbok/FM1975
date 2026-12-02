@@ -9,7 +9,7 @@
 .mk-extra { margin-left: auto; display: flex; align-items: center; gap: 22px; min-width: 0; }
 .mk-kv { display: inline-flex; align-items: center; gap: 6px; }
 .mk-kv b { color: var(--text); font-weight: 700; }
-.mk-need { padding: 1px 7px; border: 1px solid var(--border); border-radius: var(--r-m); font-size: 13px; color: var(--text-2); }
+.mk-need { padding: 1px 7px; border: 1px solid var(--border); border-radius: var(--r-m); font-size: var(--fs-s); color: var(--text-2); }
 .mk-need.short { color: var(--neg); border-color: currentColor; }
 .mk-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .mk-err { padding: 6px 18px; color: var(--red); font-weight: 700; }
@@ -25,7 +25,7 @@
 .mk-box.on::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--club-accent-ink, var(--bg)); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .mk-pname { font-weight: 600; }
 .mk-nat, .mk-club { display: inline-flex; align-items: center; gap: 8px; }
-.mk-nat > span:last-child { font-size: 14px; color: var(--text-2); }
+.mk-nat > span:last-child { font-size: var(--fs-m); color: var(--text-2); }
 .mk-club > span { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
 /* Wappen + Name mittig in der Zeile: overflow:hidden verschiebt sonst die Grundlinie (Text sitzt höher als die Nachbarspalten) */
 .mk-club, .mk-nat { vertical-align: middle; }
@@ -42,12 +42,12 @@
 .mk-star-line { fill: none; stroke: var(--star-sure-line, var(--star-line)); stroke-width: 1.4; stroke-linejoin: round; }
 .mk-star-line.est { stroke: var(--star-est-line, var(--star-line)); }
 .mk-star-line.empty { stroke: var(--star-empty-line); }
-.mk-tip-note { margin-top: 4px; max-width: 300px; white-space: normal; color: var(--text-2); font-size: 13px; line-height: 1.35; }
+.mk-tip-note { margin-top: 4px; max-width: 300px; white-space: normal; color: var(--text-2); font-size: var(--fs-s); line-height: 1.35; }
 
 /* Empfehlung: Kreis mit Note + Text */
 .mk-rec { display: inline-flex; align-items: center; gap: 8px; max-width: 240px; }
-.mk-rec-c { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--text-4); display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--text); }
-.mk-rec-t { overflow: hidden; text-overflow: ellipsis; font-size: 14px; color: var(--text-2); }
+.mk-rec-c { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--text-4); display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: var(--fs-m); font-weight: 600; color: var(--text); }
+.mk-rec-t { overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-m); color: var(--text-2); }
 .mk-rec.t5 .mk-rec-c { border-color: var(--st-5); }
 .mk-rec.t4 .mk-rec-c { border-color: var(--st-4); }
 .mk-rec.t3 .mk-rec-c { border-color: var(--st-3); }
@@ -81,7 +81,7 @@
   box-shadow: 0 12px 32px rgba(var(--shade-rgb), 0.35);
 }
 .mk-filter-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border-soft); }
-.mk-filter-head b { font-family: var(--font-display); font-size: 18px; letter-spacing: 1px; text-transform: uppercase; }
+.mk-filter-head b { font-family: var(--font-display); font-size: var(--fs-xl); letter-spacing: 1px; text-transform: uppercase; }
 .mk-filter-body { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; }
 .mk-filter-body > label { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; color: var(--text-2); }
 .mk-filter-foot { flex: none; display: flex; justify-content: flex-end; padding: 10px 16px; border-top: 1px solid var(--border-soft); }

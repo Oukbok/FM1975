@@ -22,7 +22,7 @@
   flex-shrink: 0;
 }
 .fac-name {
-  font-size: 16px;
+  font-size: var(--fs-l);
   font-weight: 800;
   color: var(--text);
 }

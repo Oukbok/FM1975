@@ -4,6 +4,7 @@
 // als Polaroid und die Skizze der Anlage; dazu Entfernung (Luftlinie von der eigenen
 // Stadt) und voraussichtliche Temperatur im Monat (Klimatabelle in data/campDestinations.ts).
 // =============================================================================
+import { Empty } from '../../../ui/DashPage';
 import { CAMP_CLIMATE, CAMP_TRANSPORT_LABEL, CampDestination } from '../../../data/campDestinations';
 import { CampLodging, LODGING_KIND_LABEL } from '../../../data/campLodgings';
 import { distanceKm } from '../../../data/prematch/cityGeo';
@@ -26,10 +27,7 @@ export function CampShowcase({ d, l, locked, year, month, home, homeName, onPick
   if (!d) {
     return (
       <section className="cs-show empty">
-        <div className="cs-empty">
-          <span>Noch kein Ziel gewählt.</span>
-          <button type="button" className="btn btn-ghost" onClick={onPickDest}>Ziel auf der Karte wählen</button>
-        </div>
+        <Empty icon="weather" action={{ label: 'Ziel auf der Karte wählen', onClick: onPickDest }}>Noch kein Ziel gewählt.</Empty>
       </section>
     );
   }

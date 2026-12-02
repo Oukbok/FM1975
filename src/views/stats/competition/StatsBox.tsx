@@ -3,13 +3,14 @@
 // Gelbe, Rote (inkl. Gelb-Rot) und Weiße Weste – oder Vereinswerte, wenn eine Liga
 // vereinsweise simuliert wird. Raster: `.cmp-page` in 28-leagues.css.
 // =============================================================================
-import { useState, type ReactNode } from 'react';
+import { Children, useState, type ReactElement, type ReactNode } from 'react';
+import Seg from '../../../ui/Seg';
 import { createPortal } from 'react-dom';
 import PlayerModal from '../../../components/PlayerModal';
 import type { ClubStatCat, CompSnapshot } from '../../../game/competitionView';
 import type { StatCat } from '../../../game/leagueArchive';
 import type { Game } from '../../../game/state';
-import { DashBox } from '../../../ui/DashPage';
+import { DashBox, Empty } from '../../../ui/DashPage';
 import { TeamName } from './parts';
 import FaceThumb from '../../../components/FaceThumb';
 import { HISTORIC_SEASONS, historicFinal } from '../../../data/history/seasons';
@@ -25,14 +26,25 @@ const CATS: StatCat[] = ['goals', 'assists', 'scorer', 'yellow', 'red', 'clean']
 const BOX_TITLE: Record<StatCat, string> = { goals: 'Torschützen', assists: 'Vorlagen', scorer: 'Scorer', yellow: 'Gelbe Karten', red: 'Rote Karten', clean: 'Weiße Weste' };
 const CLUB_CATS: ClubStatCat[] = ['gf', 'ga', 'w', 'cs', 'ti'];
 
-export function StatsBox({ g, snap, playerCard, noScorer }: {
+/** Kurze Reiter-Namen der Box „Bestenlisten“ (Schlüssel = Box-Schlüssel unten). */
+const TAB_SHORT: Record<string, string> = {
+  goals: 'Tore', assists: 'Vorlagen', scorer: 'Scorer', yellow: 'Gelb', red: 'Rot', clean: 'Zu null',
+  scorers: 'Tore', gf: 'Angriff', ga: 'Abwehr', w: 'Siege', cs: 'Zu null', ti: 'Titel', cw: 'Pokale', king: 'Torjäger',
+};
+
+export function StatsBox({ g, snap, playerCard, noScorer, prevOf, tabbed }: {
   g: Game; snap: CompSnapshot | null;
+  /** Gesetzt (laufende Saison), wenn `snap` die Vorsaison zeigt, weil die laufende noch leer ist. */
+  prevOf?: string;
+  /** Eine Box „Bestenlisten“ mit Reitern statt einzelner Boxen je Kategorie. */
+  tabbed?: boolean;
   /** Ohne die Box „Torschützenkönig“ (Auslandsligen ohne Einzelstatistik: dort steht die Saisonbilanz). */
   noScorer?: boolean;
   /** Optional (Jugend): eigene kleine Karte statt Spielerprofil; null = normales Profil (falls vorhanden). */
   playerCard?: (pid: string, close: () => void) => ReactNode | null;
 }) {
   const [sel, setSel] = useState<string | null>(null);
+  const [tab, setTab] = useState<string>('');
   // Weltspieler (Auslandsligen): Vorschau-Profil über die Profil-API wie im Spielerpool.
   const profile = usePlayerProfile();
   const card = sel && playerCard ? playerCard(sel, () => setSel(null)) : null;
@@ -45,6 +57,9 @@ export function StatsBox({ g, snap, playerCard, noScorer }: {
   const clubCats = clubStats?.cw ? CLUB_CATS.map((c) => (c === 'cs' ? 'cw' : c)) : CLUB_CATS;
   const scorerSlot: ClubStatCat = clubStats?.cw ? 'ti' : 'cs';
   const empty = snap?.source === 'live' ? 'Noch keine Einträge.' : 'Keine Einträge.';
+  // Vorsaison statt leerer Boxen: Saison im Kopf jeder Box als „1974/75 · Vorsaison“.
+  const seasonTag = prevOf && snap ? `${snap.season} · Vorsaison` : snap?.season;
+  const prevTitle = prevOf ? `Die Saison ${prevOf} hat noch keine Einträge – gezeigt wird die Vorsaison.` : undefined;
   // Über ein Portal: die Box (Glas-Effekt) würde ein festes Popup sonst auf ihre Größe beschneiden.
   const modal = card ? createPortal(card, document.body) : p ? createPortal(
     <PlayerModal player={p} club={g.clubs[p.clubId]} squad={g.clubs[p.clubId]?.playerIds.map((id) => g.players[id]).filter(Boolean)}
@@ -52,13 +67,34 @@ export function StatsBox({ g, snap, playerCard, noScorer }: {
     document.body,
   ) : null;
 
-  if (stats) {
+  // Einzelboxen oder eine Box mit Reitern (gleiche Inhalte: Kopf rechts + Liste der gewählten Kategorie).
+  const show = (frag: ReactElement): ReactNode => {
+    if (!tabbed) return <>{frag}{modal}</>;
+    const items = Children.toArray((frag.props as { children?: ReactNode }).children) as ReactElement<{ title: ReactNode; right?: ReactNode; children?: ReactNode }>[];
+    const keyOf = (el: ReactElement) => String(el.key ?? '').replace(/^.*\$/, '');
+    const cur = items.find((el) => keyOf(el) === tab) ?? items[0];
+    if (!cur) return modal;
+    const label = (k: string) => (k === 'king' ? (snap?.finals ? 'Sieger' : snap?.kind === 'cup' ? 'Endspiele' : 'Torjäger') : TAB_SHORT[k] ?? k);
     return (
+      <>
+        <DashBox title="Bestenlisten" right={cur.props.right} className="cmp-statbox cmp-board">
+          <Seg<string> size="s" fill className="cmp-board-tabs" value={keyOf(cur)} onChange={setTab} aria-label="Bestenliste wählen"
+            options={items.map((el) => ({ v: keyOf(el), label: label(keyOf(el)), title: typeof el.props.title === 'string' ? el.props.title : undefined }))} />
+          <div className="cmp-board-title">{cur.props.title}</div>
+          <div className="cmp-board-body">{cur.props.children}</div>
+        </DashBox>
+        {modal}
+      </>
+    );
+  };
+
+  if (stats) {
+    return show((
       <>
         {CATS.map((cat) => {
           const list = stats[cat] ?? [];
           return (
-            <DashBox key={cat} title={<span title={CAT_TITLE[cat]}>{BOX_TITLE[cat]}</span>} right={cat === 'goals' ? snap?.season : undefined} className={`cmp-statbox cmp-st-${cat}`}>
+            <DashBox key={cat} title={<span title={CAT_TITLE[cat]}>{BOX_TITLE[cat]}</span>} right={cat === 'goals' || prevOf ? <span title={prevTitle}>{cat === 'goals' ? seasonTag : 'Vorsaison'}</span> : undefined} className={`cmp-statbox cmp-st-${cat}`}>
               {list.length ? (
                 <div className="cmp-statlist">
                   {list.map((r, i) => {
@@ -77,25 +113,26 @@ export function StatsBox({ g, snap, playerCard, noScorer }: {
                     );
                   })}
                 </div>
-              ) : <div className="dnote">{empty}</div>}
-              {cat === 'goals' && modal}
+              ) : <Empty compact icon="stats">{empty}</Empty>}
             </DashBox>
           );
         })}
       </>
-    );
+    ));
   }
 
   // Ohne Einzelstatistik: Vereinswerte (+ Torschützenkönig bzw. Endspiele aus der Historie)
-  return (
+  return show((
     <>
       {clubCats.map((cc) => {
         const list = clubStats?.[cc] ?? [];
+        // Reiter-Box: leere Vereinswerte (z. B. Zu-null-Spiele vor Spielbeginn) gar nicht erst als Reiter.
+        if (tabbed && !list.length && !(cc === scorerSlot && snap?.scorers?.length)) return null;
         // Auslandsliga: Torschützen aus dem Spielerpool statt „Spiele ohne Gegentor“ (Pokal: statt Meistertitel).
         if (cc === scorerSlot && snap?.scorers) {
           const sc = snap.scorers;
           return (
-            <DashBox key="scorers" title="Torschützen" right={snap.season} className="cmp-statbox cmp-st-goals">
+            <DashBox key="scorers" title="Torschützen" right={<span title={prevTitle}>{seasonTag}</span>} className="cmp-statbox cmp-st-goals">
               {sc.length ? (
                 <div className="cmp-statlist">
                   {sc.map((r, i) => (
@@ -107,12 +144,12 @@ export function StatsBox({ g, snap, playerCard, noScorer }: {
                     </div>
                   ))}
                 </div>
-              ) : <div className="dnote">{empty}</div>}
+              ) : <Empty compact icon="stats">{empty}</Empty>}
             </DashBox>
           );
         }
         return (
-          <DashBox key={cc} title={<span title={CLUB_TITLE[cc]}>{CLUB_TITLE[cc]}</span>} className="cmp-statbox">
+          <DashBox key={cc} title={<span title={CLUB_TITLE[cc]}>{CLUB_TITLE[cc]}</span>} right={prevOf ? <span title={prevTitle}>Vorsaison</span> : undefined} className="cmp-statbox">
             {list.length ? (
               <div className="cmp-statlist">
                 {list.map((r, i) => (
@@ -123,11 +160,11 @@ export function StatsBox({ g, snap, playerCard, noScorer }: {
                   </div>
                 ))}
               </div>
-            ) : <div className="dnote">Keine Vereinswerte.</div>}
+            ) : <Empty compact icon="stats">Keine Vereinswerte.</Empty>}
           </DashBox>
         );
       })}
-      {!noScorer && <DashBox title={snap?.finals ? 'Pokalsieger' : snap?.kind === 'cup' && snap.source === 'history' ? 'Endspiele' : 'Torschützenkönig'} right={snap?.finals ? undefined : snap?.season} className="cmp-statbox">
+      {!noScorer && <DashBox key="king" title={snap?.finals ? 'Pokalsieger' : snap?.kind === 'cup' && snap.source === 'history' ? 'Endspiele' : 'Torschützenkönig'} right={snap?.finals ? undefined : seasonTag} className="cmp-statbox">
         {snap?.finals ? (
           snap.finals.some((f) => f.winner) ? (
             <div className="cmp-statlist">
@@ -158,5 +195,5 @@ export function StatsBox({ g, snap, playerCard, noScorer }: {
         ) : <div className="dnote">Keine Einzelstatistik für diesen Wettbewerb.</div>}
       </DashBox>}
     </>
-  );
+  ));
 }

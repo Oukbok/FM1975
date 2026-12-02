@@ -17,6 +17,7 @@ import { startNextSeason } from '../game/season';
 import { Game } from '../game/state';
 import { setEventFrequency } from '../engine/randomEvents';
 import { setWikiOpener } from '../ui/InfoTip';
+import { setScreenOpener } from '../ui/screenOpener';
 import { applyClubAccent } from '../ui/clubAccent';
 import { setCrestDate } from '../data/dataset/apply';
 import { setPortraitGame } from '../game/playerPortraits';
@@ -61,6 +62,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   // i-Hilfen: „Mehr im Wiki“ öffnet den Artikel (ui/InfoTip.tsx)
   const [wikiArticle, setWikiArticle] = useState<{ id: string; n: number } | null>(null);
   useEffect(() => setWikiOpener((id) => { setWikiArticle((w) => ({ id, n: (w?.n ?? 0) + 1 })); setScreen('wiki'); }), []);
+  // Knöpfe in leeren Zuständen (ui/DashPage.tsx `Empty` mit `action`) wechseln die Seite.
+  useEffect(() => setScreenOpener(setScreen), []); // eslint-disable-line react-hooks/exhaustive-deps
   // Häufigkeit der Zufallsereignisse (Einstellung) – hier statt in App.tsx, damit das Hauptmenü ohne Spiel-Code startet.
   useEffect(() => { setEventFrequency(settings.eventFrequency); }, [settings.eventFrequency]);
   // Masters-Qualifikation (Einstellung): sofort setzen, damit Statistiken › Halle und das Masters-Feld dieselbe Wertung nutzen.

@@ -19,12 +19,12 @@
 .cmx-land { display: flex; align-items: center; gap: 8px; }
 .cmx-mine {
   margin-left: 12px; padding: 2px 10px; border-radius: var(--r-l); border: 1px solid var(--accent);
-  color: var(--accent); font-size: 13px; font-weight: 800; vertical-align: middle; letter-spacing: 0.4px;
+  color: var(--accent); font-size: var(--fs-s); font-weight: 800; vertical-align: middle; letter-spacing: 0.4px;
 }
 .cmx-back {
   position: absolute; top: 14px; right: 64px; display: inline-flex; align-items: center; gap: 6px;
   padding: 4px 12px; border-radius: var(--r-l); border: 1px solid var(--border); background: transparent;
-  color: var(--text-2); font-size: 13px; font-weight: 700; cursor: pointer;
+  color: var(--text-2); font-size: var(--fs-s); font-weight: 700; cursor: pointer;
 }
 .cmx-back:hover { color: var(--accent); border-color: var(--accent); }
 .cmx-tabs { padding: 0 28px; margin: 0; flex: 0 0 auto; }
@@ -32,23 +32,23 @@
 
 /* Spielzeilen */
 .cmx-match { gap: 8px; }
-.cmx-date { min-width: 92px; font-size: 14px; }
+.cmx-date { min-width: 92px; font-size: var(--fs-m); }
 .cmx-comp {
-  flex: 0 0 auto; min-width: 54px; font-size: 11px; font-weight: 800; text-transform: uppercase;
+  flex: 0 0 auto; min-width: 54px; font-size: var(--fs-xs); font-weight: 800; text-transform: uppercase;
   letter-spacing: 0.5px; color: var(--text-3); text-align: center;
 }
 .cmx-opp { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Trainer */
-.cmx-coach-name { font-family: var(--font-display); font-size: 22px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px; }
+.cmx-coach-name { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px; }
 
 /* Mannschaftsteil-Vergleich (Spiegelbalken) */
 .cmx-cmp { display: flex; flex-direction: column; gap: 4px; }
 .cmx-cmp-row { display: grid; grid-template-columns: 40px 1fr 104px 1fr 40px; align-items: center; gap: 8px; padding: 5px 0; font-size: 15px; }
 .cmx-cmp-head { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 2px; }
-.cmx-cmp-name { font-size: 12px; font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmx-cmp-name { font-size: var(--fs-s); font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cmx-cmp-name.r { text-align: right; }
-.cmx-cmp-lbl { text-align: center; color: var(--text-2); font-size: 14px; white-space: nowrap; }
+.cmx-cmp-lbl { text-align: center; color: var(--text-2); font-size: var(--fs-m); white-space: nowrap; }
 .cmx-cmp-v { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-2); }
 .cmx-cmp-v.r { text-align: right; }
 .cmx-cmp-v.hi { color: var(--accent); }
@@ -61,34 +61,34 @@
 /* Kader */
 .cmx-tag {
   margin-left: 8px; padding: 1px 7px; border-radius: var(--r-l); border: 1px solid var(--border);
-  font-size: 11px; font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.4px;
+  font-size: var(--fs-xs); font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.4px;
 }
 
 /* Verein */
 .cmx-stadium-name { font-family: var(--font-display); font-size: 20px; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 10px; }
 .cmx-kits { height: 100%; display: flex; align-items: center; justify-content: space-evenly; gap: 12px; }
 .cmx-kit { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.cmx-kit-lbl { font-size: 12px; font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; }
+.cmx-kit-lbl { font-size: var(--fs-s); font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; }
 
 /* Historie */
 .cmx-chart-wrap { height: calc(100% - 6px); min-height: 160px; display: flex; flex-direction: column; }
 .cmx-chart { width: 100%; flex: 1 1 auto; min-height: 0; }
 .cmx-band { fill: rgba(var(--ink-rgb), 0.025); }
 .cmx-band.alt { fill: rgba(var(--ink-rgb), 0.055); }
-.cmx-axis { fill: var(--text-3); font-size: 12px; font-weight: 700; font-family: var(--font-ui); }
-.cmx-val { fill: var(--text-2); font-size: 11px; font-weight: 700; font-family: var(--font-ui); }
+.cmx-axis { fill: var(--text-3); font-size: var(--fs-s); font-weight: 700; font-family: var(--font-ui); }
+.cmx-val { fill: var(--text-2); font-size: var(--fs-xs); font-weight: 700; font-family: var(--font-ui); }
 .cmx-sep { stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .cmx-guide { stroke: rgba(var(--ink-rgb), 0.25); stroke-width: 1; }
 .cmx-hit { fill: transparent; cursor: default; }
 .cmx-tip rect { fill: var(--navy); }
-.cmx-tip-a { fill: var(--navy-ink); font-size: 12px; font-weight: 700; font-family: var(--font-ui); }
-.cmx-tip-b { fill: var(--navy-ink); font-size: 12.5px; font-family: var(--font-ui); }
+.cmx-tip-a { fill: var(--navy-ink); font-size: var(--fs-s); font-weight: 700; font-family: var(--font-ui); }
+.cmx-tip-b { fill: var(--navy-ink); font-size: var(--fs-s); font-family: var(--font-ui); }
 .cmx-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .cmx-dot { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
 .cmx-dot.top { fill: var(--gold); }
 .cmx-dot.live { fill: var(--panel); stroke: var(--accent); stroke-width: 2; }
 .cmx-title { display: flex; align-items: flex-start; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border-soft); }
-.cmx-title-n { font-family: var(--font-display); font-size: 22px; color: var(--accent); min-width: 40px; }
+.cmx-title-n { font-family: var(--font-display); font-size: var(--fs-2xl); color: var(--accent); min-width: 40px; }
 .cmx-title-seasons { display: block; }
 /* Spielernamen (components/playerMenu/PlayerLink.tsx): Name bleibt, ruhige Unterstreichung */
 .player-link { cursor: pointer; border-radius: var(--r-s); }
@@ -104,7 +104,7 @@
 /* Reiter „Transfers“: Saisonleiste über vier Boxen (2 × 2) */
 .cmx-body.cmx-trgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 44px repeat(2, minmax(0, 1fr)); }
 .ctr-bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
-.ctr-sum { margin-left: auto; font-size: 14px; color: var(--text-2); }
+.ctr-sum { margin-left: auto; font-size: var(--fs-m); color: var(--text-2); }
 .ctr-sum b { color: var(--text); font-weight: 700; }
 .ctr-sum b.pos { color: var(--pos); }
 .ctr-sum b.neg { color: var(--neg); }
@@ -140,11 +140,11 @@
 
 /* Box „Tabelle“ eines Auslandsvereins (components/club/LeagueTableBox.tsx) */
 .cmx-lt-wrap { height: 100%; display: flex; flex-direction: column; min-height: 0; }
-.cmx-lt { flex: 1 1 0; min-height: 0; overflow-y: auto; font-size: 14px; position: relative; }
-.cmx-lt-cap { font-size: 12px; color: var(--text-3); margin-bottom: 4px; }
+.cmx-lt { flex: 1 1 0; min-height: 0; overflow-y: auto; font-size: var(--fs-m); position: relative; }
+.cmx-lt-cap { font-size: var(--fs-s); color: var(--text-3); margin-bottom: 4px; }
 .cmx-lt-row { display: grid; grid-template-columns: 32px 1fr 34px 54px 38px; align-items: center; gap: 6px; padding: 3px 6px; border-bottom: 1px solid var(--border-soft); font-variant-numeric: tabular-nums; }
 .cmx-lt-row > :not(.cmx-lt-team) { text-align: right; }
-.cmx-lt-row.head { position: sticky; top: 0; background: var(--panel); font-size: 11px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--text-3); }
+.cmx-lt-row.head { position: sticky; top: 0; background: var(--panel); font-size: var(--fs-xs); font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--text-3); }
 .cmx-lt-row.head > span:nth-child(2) { text-align: left; }
 .cmx-lt-row.me { background: var(--rl-me-bg); box-shadow: inset 3px 0 0 var(--accent); font-weight: 700; }
 .cmx-lt-team { min-width: 0; overflow: hidden; }

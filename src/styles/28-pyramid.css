@@ -27,21 +27,21 @@
 .lp-list-head { padding: 12px 14px 10px; border-bottom: 1px solid var(--border-soft); }
 .lp-list-title { font: 500 24px var(--font-display); letter-spacing: 1px; text-transform: uppercase; }
 .lp-list-sub { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--text-2); margin-top: 2px; }
-.lp-list-note { font-size: 12.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-4); margin-top: 6px; }
+.lp-list-note { font-size: var(--fs-s); letter-spacing: 1px; text-transform: uppercase; color: var(--text-4); margin-top: 6px; }
 .lp-rows { flex: 1; min-height: 0; overflow-y: auto; }
 .lp-rows .rl-row { grid-template-columns: 34px minmax(0, 1fr) 40px; }
 .lp-rows .rl-club, .lp-club { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
-.lp-rows .rl-num { color: var(--text-3); font-size: 14px; }
+.lp-rows .rl-num { color: var(--text-3); font-size: var(--fs-m); }
 .lp-dot { width: 14px; height: 14px; margin: 0 4px; flex: none; border-radius: 50%; box-shadow: 0 0 0 2px rgba(var(--ink-rgb), 0.1); }
-.lp-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 14px; border-top: 1px solid var(--border-soft); font-size: 13.5px; color: var(--text-3); }
+.lp-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 14px; border-top: 1px solid var(--border-soft); font-size: var(--fs-m); color: var(--text-3); }
 .lp-legend span { display: inline-flex; align-items: center; gap: 7px; }
 .lp-legend i { width: 4px; height: 14px; background: transparent !important; }
 .lp-legend i.zone-cl { box-shadow: inset 4px 0 0 var(--green) !important; }
 .lp-legend i.zone-po { box-shadow: inset 4px 0 0 color-mix(in srgb, var(--pos) 45%, transparent) !important; }
 .lp-legend i.zone-rel { box-shadow: inset 4px 0 0 var(--red) !important; }
 .lp-legend i.zone-rg { box-shadow: inset 4px 0 0 var(--yellow) !important; }
-.lp-empty { padding: 20px; color: var(--text-3); font-size: 16px; line-height: 1.45; }
-.lp-empty.big { margin: auto; max-width: 520px; text-align: center; font-size: 18px; }
+.lp-empty { padding: 20px; color: var(--text-3); font-size: var(--fs-l); line-height: 1.45; }
+.lp-empty.big { margin: auto; max-width: 520px; text-align: center; font-size: var(--fs-xl); }
 
 .lp-stage { min-height: 0; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
 .lp-levels { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0; padding: 10px 0; }
@@ -51,7 +51,7 @@
   background: linear-gradient(var(--border), transparent);
 }
 /* Beschriftung „Ebene n“ direkt links an den Kästen (Wunsch Pascal), nicht am Rand der Bühne */
-.lp-level-no { position: absolute; right: calc(100% + 16px); top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 12.5px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-4); }
+.lp-level-no { position: absolute; right: calc(100% + 16px); top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: var(--fs-s); letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-4); }
 .lp-boxes { position: relative; display: flex; justify-content: center; gap: 14px; flex-wrap: nowrap; }
 .lp-box {
   position: relative; width: 290px; display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center;
@@ -65,12 +65,12 @@
 .lp-boxes:has(> .lp-box:nth-child(5)) .lp-box { width: 160px; }
 .lp-boxes:has(> .lp-box:nth-child(4)) .lp-box * { white-space: normal; }
 .lp-boxes:has(> .lp-box:nth-child(4)) .lp-box b { font-size: 17px; letter-spacing: 0.5px; }
-.lp-boxes:has(> .lp-box:nth-child(4)) .lp-box small { font-size: 12.5px; }
+.lp-boxes:has(> .lp-box:nth-child(4)) .lp-box small { font-size: var(--fs-s); }
 .lp-box:hover { border-color: var(--text-4); transform: translateY(-1px); }
 .lp-box b { font: 500 24px var(--font-display); letter-spacing: 1px; text-transform: uppercase; }
-.lp-box small { font-size: 14px; color: var(--text-3); }
+.lp-box small { font-size: var(--fs-m); color: var(--text-3); }
 .lp-flow { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin-top: 4px; }
-.lp-flow em { font-style: normal; font-size: 14px; color: var(--text-3); }
+.lp-flow em { font-style: normal; font-size: var(--fs-m); color: var(--text-3); }
 .lp-box.on { border-color: var(--accent); background: rgba(var(--panel-rgb), 0.96); box-shadow: 0 0 0 1px var(--accent) inset; }
 .lp-box.mine::after { content: 'Dein Verein'; position: absolute; top: -9px; right: 10px; padding: 1px 6px; border-radius: var(--r-s); background: var(--accent); color: var(--accent-ink); font: 600 10.5px var(--font-ui); letter-spacing: 0.8px; text-transform: uppercase; }
 .lp-box.pool { border-style: dashed; background: rgba(var(--bg-rgb), 0.7); }
@@ -78,12 +78,12 @@
 /* Ebene ohne simulierte Vereine (data/leagueTiers.ts): nur Struktur */
 .lp-box.struct { border-style: dashed; background: transparent; padding: 10px 16px 9px; gap: 2px; }
 .lp-box.struct b { font-size: 19px; color: var(--text-2); }
-.lp-box.struct .lp-flow em { font-size: 12.5px; color: var(--text-4); text-transform: uppercase; letter-spacing: 1px; }
+.lp-box.struct .lp-flow em { font-size: var(--fs-s); color: var(--text-4); text-transform: uppercase; letter-spacing: 1px; }
 .lp-level.struct .lp-box { width: 400px; }
-.lp-note { margin: 0; font-size: 14.5px; color: var(--text-3); text-align: center; }
+.lp-note { margin: 0; font-size: var(--fs-m); color: var(--text-3); text-align: center; }
 .lp-reforms { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-top: 10px; border-top: 1px solid var(--border-soft); }
-.lp-reforms-lbl { font-size: 12.5px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-4); margin-right: 4px; }
-.lp-reform { display: inline-flex; gap: 8px; align-items: baseline; padding: 4px 9px; border: 1px solid var(--border-soft); border-radius: var(--r-m); font-size: 14px; color: var(--text-2); }
+.lp-reforms-lbl { font-size: var(--fs-s); letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-4); margin-right: 4px; }
+.lp-reform { display: inline-flex; gap: 8px; align-items: baseline; padding: 4px 9px; border: 1px solid var(--border-soft); border-radius: var(--r-m); font-size: var(--fs-m); color: var(--text-2); }
 .lp-reform b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .lp-reform.past { opacity: 0.5; }
 
@@ -98,7 +98,7 @@
 .lsv-row {
   display: grid; grid-template-columns: 128px 118px 62px minmax(0, 1fr); align-items: center; column-gap: 10px;
   padding: 0 14px; width: 100%; height: 40px; flex: 0 0 auto; background: none; border: 0; border-bottom: 1px solid var(--border-soft);
-  color: var(--text); font: inherit; font-size: 14.5px; text-align: left; cursor: pointer;
+  color: var(--text); font: inherit; font-size: var(--fs-m); text-align: left; cursor: pointer;
 }
 .lsv-row.rep { grid-template-columns: 124px 112px 60px minmax(0, 1fr) 62px; }
 .lsv-row:hover { background: var(--rl-hover); }
@@ -108,24 +108,24 @@
 .lsv-land { display: inline-flex; align-items: center; gap: 8px; }
 .lsv-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .lsv-league { color: var(--text-2); line-height: 1.15; }
-.lsv-groups { display: block; font-size: 11.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; }
+.lsv-groups { display: block; font-size: var(--fs-xs); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; }
 .lsv-md { text-align: right; font-variant-numeric: tabular-nums; }
-.lsv-md small { font-size: 12.5px; color: var(--text-3); }
+.lsv-md small { font-size: var(--fs-s); color: var(--text-3); }
 .lsv-lead { color: var(--text-2); }
 .lsv-rep { display: flex; align-items: baseline; justify-content: flex-end; gap: 5px; font-variant-numeric: tabular-nums; }
 .lsv-headrow .lsv-rep { display: block; text-align: right; }
 .lsv-rep b { font-weight: 700; color: var(--text); }
-.lsv-rep small { min-width: 22px; font-size: 12.5px; color: var(--text-3); }
+.lsv-rep small { min-width: 22px; font-size: var(--fs-s); color: var(--text-3); }
 .lsv-rep small.up { color: var(--pos); }
 .lsv-rep small.down { color: var(--neg); }
-.lsv-foot { flex: none; padding: 8px 14px; border-top: 1px solid var(--border-soft); font-size: 12.5px; color: var(--text-3); }
+.lsv-foot { flex: none; padding: 8px 14px; border-top: 1px solid var(--border-soft); font-size: var(--fs-s); color: var(--text-3); }
 
 /* Zeiträume (Statistiken › Ligensystem, game/leaguePeriods.ts): Wahl im Box-Kopf wie unter Statistiken › Liga */
 .lp-period-nav .lp-period { font-variant-numeric: tabular-nums; }
-.lp-box-page .lp-season.past { display: inline; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
+.lp-box-page .lp-season.past { display: inline; font-size: var(--fs-m); letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
 .lp-reform.on { opacity: 1; border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 -2px 0 var(--accent); }
 .lp-reform.on b { color: var(--accent); }
-button.lp-reform { font: inherit; font-size: 14px; background: none; cursor: pointer; }
+button.lp-reform { font: inherit; font-size: var(--fs-m); background: none; cursor: pointer; }
 button.lp-reform.on { background: var(--accent-soft); }
 button.lp-reform:hover { border-color: var(--text-4); opacity: 1; }
 /* Archivierte Liga (DDR ab 1991/92, aufgelöste Staaten): Zeile + Stempel „Archiviert“ (nur CSS, Papier-Look) */
@@ -178,8 +178,8 @@ button.lp-reform:hover { border-color: var(--text-4); opacity: 1; }
 .lp-mv.chance::before { width: 8px; height: 8px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--pos) 60%, transparent); }
 .lp-mv.rel::before { width: 7px; height: 7px; border: 0; transform: rotate(45deg); background: var(--yellow); }
 .lp-boxes:has(> .lp-box:nth-child(4)) .lp-moves { gap: 4px; }
-.lp-boxes:has(> .lp-box:nth-child(4)) .lp-mv { padding: 1px 5px; font-size: 12.5px; gap: 4px; }
-.lp-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 0; font-size: 13.5px; color: var(--text-3); }
+.lp-boxes:has(> .lp-box:nth-child(4)) .lp-mv { padding: 1px 5px; font-size: var(--fs-s); gap: 4px; }
+.lp-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 0; font-size: var(--fs-m); color: var(--text-3); }
 .lp-key span { display: inline-flex; align-items: center; gap: 7px; }
 .lp-key i { display: inline-block; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; }
 .lp-key i.up { border-bottom: 7px solid var(--green); }
@@ -197,24 +197,24 @@ button.lp-reform:hover { border-color: var(--text-4); opacity: 1; }
 .lp-cup-tro .tro-art, .lp-cup-tro .tro-wrap, .lp-cup-tro .tro-wrap svg { width: 100%; height: 100%; object-fit: contain; display: block; }
 .lp-cup-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .lp-cup-name { font: 500 19px var(--font-display); letter-spacing: 0.8px; text-transform: uppercase; color: var(--text); }
-.lp-cup-fmt { font-size: 14px; color: var(--text-2); }
+.lp-cup-fmt { font-size: var(--fs-m); color: var(--text-2); }
 .lp-cup-state { align-self: flex-start; padding: 1px 7px; border-radius: var(--r-s); background: var(--accent-soft); color: var(--text); font: 600 12.5px var(--font-ui); letter-spacing: 0.4px; }
 .lp-cup-holder { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; min-width: 0; }
-.lp-cup-holder small { font-size: 12.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-4); }
+.lp-cup-holder small { font-size: var(--fs-s); letter-spacing: 1px; text-transform: uppercase; color: var(--text-4); }
 .lp-cup-holder > *:not(small) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lp-cup-note { font-size: 13px; color: var(--text-3); }
+.lp-cup-note { font-size: var(--fs-s); color: var(--text-3); }
 .lp-coef { flex: none; padding: 12px 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
 .lp-coef-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; font: 500 17px var(--font-display); letter-spacing: 1px; text-transform: uppercase; }
 .lp-coef-go { flex: none; }
 .lp-coef-rank { display: flex; align-items: baseline; gap: 8px; font-size: 15px; color: var(--text-2); }
 .lp-coef-rank b { font: 500 30px var(--font-display); color: var(--text); }
 .lp-coef-rank span { margin-left: auto; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-.lp-coef-sub { font-size: 12.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-4); }
+.lp-coef-sub { font-size: var(--fs-s); letter-spacing: 1px; text-transform: uppercase; color: var(--text-4); }
 .lp-coef-slots { display: flex; flex-direction: column; gap: 4px; }
-.lp-slot { display: flex; align-items: baseline; gap: 10px; font-size: 14.5px; color: var(--text-2); }
+.lp-slot { display: flex; align-items: baseline; gap: 10px; font-size: var(--fs-m); color: var(--text-2); }
 .lp-slot b { min-width: 22px; text-align: right; font-size: 17px; color: var(--text); font-variant-numeric: tabular-nums; }
 .lp-slot.none { opacity: 0.5; }
-.lp-coef-note { font-size: 14px; color: var(--text-3); line-height: 1.4; }
+.lp-coef-note { font-size: var(--fs-m); color: var(--text-3); line-height: 1.4; }
 
 /* Fünfjahreswertung: jetzt Statistiken › International (28-coef.css) */
 

@@ -6,12 +6,12 @@
 .pp2-skill-cols.est.three .pp2-srow { grid-template-columns: minmax(0, 1fr) 14px 46px; }
 .pp2-skill-cols.est .pp2-sval { font-size: 13.5px; }
 .pp2-kv > b.pp2-big.est-rng, .pp2-kv > b.pp2-big .est-rng { font-size: 26px; }
-.pp2-posval .est-rng { font-size: 12.5px; }
-.pp2-estnote { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+.pp2-posval .est-rng { font-size: var(--fs-s); }
+.pp2-estnote { font-size: var(--fs-s); color: var(--text-3); margin-top: 4px; }
 /* Infokarte: Spannen etwas kleiner, Spalten passen ohne Umbruch. */
-.pc-attrs.est .pc-arow > b { font-size: 14.5px; }
-.pc-k > b.pc-ovr .est-rng { font-size: 28px; }
-.pc-pval .est-rng { font-size: 13px; }
+.pc-attrs.est .pc-arow > b { font-size: var(--fs-m); }
+.pc-k > b.pc-ovr .est-rng { font-size: var(--fs-3xl); }
+.pc-pval .est-rng { font-size: var(--fs-s); }
 .pc-attrs.est .pc-arow { grid-template-columns: minmax(0, 1fr) 52px; gap: 6px; }
 /* Balken mit Spanne (Reiter Details: Robustheit) – Wertespalte breiter. */
 .pp-bar-row:has(.est-rng) { grid-template-columns: 150px 1fr 50px; }

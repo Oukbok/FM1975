@@ -94,7 +94,7 @@ export function BriefingModal({ b, g, onClose, onGoto, initialTab = 'overview', 
   return (
     <div className={`si-root si-motif-${era.motif}`} role="dialog" aria-label={`Saison-Briefing ${b.season}`}>
       {phase !== 'content' && <SeasonIntro b={b} club={club} era={era} leaving={phase === 'outro'} />}
-      {phase === 'intro' && <div className="si-next"><button type="button" className="btn-primary bf-continue" onClick={skip}>Los geht’s</button></div>}
+      {phase === 'intro' && <div className="si-next"><button type="button" className="b3 b3-primary bf-continue" onClick={skip}>Los geht’s</button></div>}
       {phase !== 'intro' && (
         <div className={`si-window bf-modal ${intro ? 'from-intro' : ''}`}>
           <header className="si-head">
@@ -145,7 +145,7 @@ export function BriefingModal({ b, g, onClose, onGoto, initialTab = 'overview', 
           <footer className="si-foot">
             <span className="bf-foot-hint">Alle Briefings findest du unter Zentrale › Briefing. Die Zeit steht, solange dieses Fenster offen ist.</span>
             {next && <button className="ms-btn ghost" onClick={() => setTab(next.key)}>{next.label} ›</button>}
-            <button className="btn-primary bf-continue" onClick={onClose}>{auto ? (b.first ? 'Los geht’s' : 'Saison starten') : 'Schließen'}</button>
+            <button className="b3 b3-primary bf-continue" onClick={onClose}>{auto ? (b.first ? 'Los geht’s' : 'Saison starten') : 'Schließen'}</button>
           </footer>
         </div>
       )}

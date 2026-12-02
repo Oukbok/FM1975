@@ -79,9 +79,14 @@ export function CupRounds({ g, snap, onWatch, onReplayDraw }: {
         )}
       </div>
       {view === 'groups' && gr ? (
-        <div className="cmp-scroll cmp-groups">
-          <GroupTables groups={gr.groups ?? []} club={club} zones={gr.zones ?? []} highlightId={g.managedClubId}
-            wide={gr.kind === 'league'} extraAdvance={gr.extraAdvance ? new Set(gr.extraAdvance) : undefined} />
+        // Ligaphase/Gruppen wie eine Liga (Wunsch Pascal): links die Tabellen, rechts die Begegnungen
+        // eines Spieltags – beides in derselben breiten Box, damit sich beim Wechsel zur K.-o.-Runde nichts verschiebt.
+        <div className={`cmp-cupsplit${gr.matches?.length ? '' : ' solo'}`}>
+          <div className="cmp-scroll cmp-groups">
+            <GroupTables groups={gr.groups ?? []} club={club} zones={gr.zones ?? []} highlightId={g.managedClubId}
+              wide={gr.kind === 'league'} extraAdvance={gr.extraAdvance ? new Set(gr.extraAdvance) : undefined} />
+          </div>
+          {!!gr.matches?.length && <GroupDay key={`${snap.key}-${snap.season}-${gr.index}`} g={g} snap={snap} round={gr} onWatch={snap.source === 'live' ? watch : undefined} />}
         </div>
       ) : view === 'tree' ? (
         <div className="cmp-scroll">
@@ -148,6 +153,44 @@ function GroupMatches({ g, snap, round, onWatch }: { g: Game; snap: CompSnapshot
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/** Rechte Hälfte der Gruppen-/Ligaphase: Begegnungen eines Spieltags mit Blättern (wie die Box „Begegnungen“ der Liga). */
+function GroupDay({ g, snap, round, onWatch }: { g: Game; snap: CompSnapshot; round: RoundLite; onWatch?: (t: { matchId?: string }) => void }) {
+  const ms = round.matches ?? [];
+  const mds = [...new Set(ms.map((m) => m.md))].sort((a, b) => a - b);
+  const open = mds.find((md) => ms.some((m) => m.md === md && m.hg == null));
+  const [md, setMd] = useState(open ?? mds[mds.length - 1] ?? 0);
+  const i = Math.max(0, mds.indexOf(md));
+  const day = ms.filter((m) => m.md === md).sort((a, b) => a.date.localeCompare(b.date) || (a.group ?? '').localeCompare(b.group ?? ''));
+  const dates = [...new Set(day.map((m) => m.date))];
+  const league = round.kind === 'league';
+  return (
+    <div className="cmp-cupday">
+      <div className="cmp-cupday-head">
+        <b>Begegnungen · {md + 1}. Spieltag</b>
+        <span className="dbtnrow">
+          <button className="b3 b3-s b3-icon" disabled={i <= 0} onClick={() => setMd(mds[i - 1])} aria-label="Vorheriger Spieltag" title="Vorheriger Spieltag"><Icon name="navPrev" size={16} /></button>
+          <button className="b3 b3-s b3-icon" disabled={i >= mds.length - 1} onClick={() => setMd(mds[i + 1])} aria-label="Nächster Spieltag" title="Nächster Spieltag"><Icon name="navNext" size={16} /></button>
+        </span>
+      </div>
+      <div className="md-list cmp-scroll">
+        {dates.map((d) => (
+          <div key={d} className="md-day">
+            <div className="md-date">{CalendarEngine.formatDate(d)}</div>
+            {day.filter((m) => m.date === d).map((m) => (
+              <div key={m.id} className={`md-row ${m.mine ? 'me' : ''} ${m.matchId && onWatch ? 'clickable' : ''}`} onClick={() => onWatch?.(m)}
+                title={!league && m.group ? `Gruppe ${m.group}` : undefined}>
+                <span className="md-home"><TeamName g={g} id={m.home} season={snap.season} size={22} /></span>
+                <span className="md-score"><b>{m.hg == null ? '–:–' : `${m.hg}:${m.ag}`}</b></span>
+                <span className="md-away"><TeamName g={g} id={m.away} season={snap.season} size={22} /></span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

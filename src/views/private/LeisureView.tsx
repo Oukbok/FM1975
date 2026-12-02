@@ -86,8 +86,8 @@ export function LeisureView({ g, onChange }: { g: Game; onChange: () => void }) 
       <DashBox title="Urlaub">
         {onVac ? <div className="pv-vac">{st.vacation!.label} bis {CalendarEngine.formatDate(st.vacation!.to)}</div> : null}
         <div className="dbtnrow">
-          <button type="button" className="btn btn-sm" disabled={!wk.off || onVac} onClick={() => { setFb(vacation(g, 'kurz')); onChange(); }}>Kurzurlaub · {fmtDM(vacationCost(g, 'kurz'))}</button>
-          <button type="button" className="btn btn-sm" disabled={!wk.off || onVac} onClick={() => { setFb(vacation(g, 'lang')); onChange(); }}>Familienurlaub · {fmtDM(vacationCost(g, 'lang'))}</button>
+          <button type="button" className="b3 b3-s" disabled={!wk.off || onVac} onClick={() => { setFb(vacation(g, 'kurz')); onChange(); }}>Kurzurlaub · {fmtDM(vacationCost(g, 'kurz'))}</button>
+          <button type="button" className="b3 b3-s" disabled={!wk.off || onVac} onClick={() => { setFb(vacation(g, 'lang')); onChange(); }}>Familienurlaub · {fmtDM(vacationCost(g, 'lang'))}</button>
         </div>
         <Feedback text={fb} />
         <div className="dnote">{wk.off ? 'Jetzt ist Pause – ideal zum Durchatmen.' : 'Urlaub geht nur in der Sommer- oder Winterpause (Wochen ohne Pflichtspiel).'} Kurzurlaub: eine Woche, Energie +10. Familienurlaub: zwei Wochen, Energie +20, Beziehung und Kinder profitieren.</div>
