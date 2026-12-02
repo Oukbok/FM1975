@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react';
 import Icon from '../Icon';
 import { gainGroups } from './gainText';
+import { isBrake } from '../../engine/ratingReasons';
 import type { Player } from '../../types';
 import type { Game } from '../../game/state';
 import { utcDate, ATTR_DE, GK_GROUP, GROUPS, type AttrKey } from './shared';
@@ -103,7 +104,7 @@ export function RatingHistory({ p }: { p: Player }) {
           </div>
           <ul className="pp-rating-why">
             {e.reasons.map((x, i) => (
-              <li key={x.k + i} className={x.v > 0 ? 'plus' : x.v < 0 ? 'minus' : 'note'}><span>{x.v > 0 ? '+' : x.v < 0 ? '−' : '·'}</span> {x.text}</li>
+              <li key={x.k + i} className={isBrake(x) ? 'brake' : x.v > 0 ? 'plus' : x.v < 0 ? 'minus' : 'note'} title={isBrake(x) ? 'Bremse: verlangsamt das Wachstum, kein Abzug' : undefined}><span>{isBrake(x) ? '‖' : x.v > 0 ? '+' : x.v < 0 ? '−' : '·'}</span> {x.text}</li>
             ))}
             {gainGroups(e.gains).map((g) => (
               <li key={'g' + g.why} className="note"><span>·</span> {g.why}: {g.items}</li>

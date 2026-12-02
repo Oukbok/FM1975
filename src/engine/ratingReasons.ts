@@ -18,6 +18,15 @@ const SPEC: Record<string, string> = {
   mental: 'Mentaltrainer', allround: 'Spezialtrainer', jugend: 'Jugendtrainer',
 };
 
+/**
+ * Bremsen: Ursachen, die nur das Wachstum verlangsamen (Nähe zum Potenzial,
+ * Weltklasse, Reifegrad, Decke des Trainerteams) – kein Abzug von der Stärke.
+ * Anzeige grau mit eigenem Zeichen statt rotem Minus.
+ */
+const BRAKE_KEYS = new Set(['potenzial', 'feinschliff', 'weltklasse', 'reifegrad', 'trainerdecke']);
+export const isBrake = (r: Pick<RatingReason, 'k' | 'v'>): boolean => r.v < 0 && BRAKE_KEYS.has(r.k.split(':')[0]);
+const POT_MERGED = 'kurz vor seinem Potenzial: die letzten Punkte sind die schwersten und gelingen nur mit sehr gutem Training und viel Spielpraxis';
+
 const num = (n: number) => Math.round(n).toLocaleString('de-DE');
 
 /** Text einer Ursache je nach Richtung des Beitrags. */
@@ -125,9 +134,12 @@ export function explainRating(p: Player, log: DevLog | undefined, info: PayoutIn
     delete parts.alter; delete parts.abbau;
     parts[net >= 0 ? 'alter' : 'abbau'] = net;
   }
+  // Nähe zum Potenzial und Feinschliff sagen fast dasselbe: eine Zeile.
+  const potMerged = parts.potenzial != null && parts.feinschliff != null;
+  if (potMerged) { parts.potenzial += parts.feinschliff; delete parts.feinschliff; }
   const all: RatingReason[] = Object.entries(parts)
     .filter(([, v]) => Math.abs(v) >= 0.05)
-    .map(([k, v]) => ({ k, v, text: reasonText(k, v, p, log, year) }));
+    .map(([k, v]) => ({ k, v, text: k === 'potenzial' && potMerged ? POT_MERGED : reasonText(k, v, p, log, year) }));
   if (Math.abs(log.start) >= 0.3) all.push({ k: 'start', v: log.start, text: reasonText('start', log.start, p, log) });
   all.sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
   // Die gewichtigsten Ursachen; in Richtung des Ergebnisses zuerst.
@@ -135,5 +147,12 @@ export function explainRating(p: Player, log: DevLog | undefined, info: PayoutIn
   const top = all.slice(0, 5);
   const same = top.filter((r) => dir === 0 || Math.sign(r.v) === dir).slice(0, 4);
   const other = top.filter((r) => dir !== 0 && Math.sign(r.v) !== dir).slice(0, 2);
+  // ±0 trotz Wachstum: sagen, dass es noch kein ganzer Punkt war und der Rest bleibt.
+  if (info.change === 0 && info.pts > 0 && info.rest > 0 && info.rest < 0.8 && !info.capped) {
+    const braked = top.some(isBrake);
+    notes.push({ k: 'note_zero', v: 0, text: braked
+      ? 'Wachstum fast ganz gebremst: noch kein ganzer Punkt, der Rest zählt in der nächsten Runde'
+      : 'noch kein ganzer Punkt: der Rest zählt in der nächsten Runde' });
+  }
   return { reasons: [...same, ...other, ...notes], generic: false };
 }
