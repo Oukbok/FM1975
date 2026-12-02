@@ -332,6 +332,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   const leagueClubs = Object.values(g0.clubs).filter(isLeagueClub);
   const byRep = [...leagueClubs].sort((a, b) => b.reputation - a.reputation).map((c) => c.id);
   refreshMarketValues(g0.players, year);
+  g0.mvSpread = 1; // Marktwerte schon nach dem modernen Markt (loadMigrations.ts `migrateMarketSpread`)
   // Grundausstattung des Stabs: Cheftrainer, Co-Trainer nach Vereinsgröße, Masseur, Mannschaftsarzt (game/trainerTeam.ts).
   g0.staff = startingStaff(g0);
   g0.hiredStaff = g0.staff.map((m) => m.roleId);

@@ -62,15 +62,49 @@ export function frenzy(fee: number, cap: number, rnd: () => number): number {
 
 /** Rohwert (baseMarketValue) eines 25-jährigen Spielers mit Stärke 90 – Bezugspunkt der Kurve. */
 const ELITE_RAW = 1_000_000 * 4 * 1.15;
+/** Rohwert eines 25-jährigen Spielers mit Stärke 80 – Drehpunkt der Spreizung (bleibt in jeder Epoche gleich). */
+const PIVOT_RAW = 1_000_000 * 1.15;
 
 /**
- * Marktwert am deutschen Markt: proportional zur Kurve, sodass ein Spieler mit
- * Stärke 90 etwa die deutsche Spitzenablöse wert ist; darüber weich gedeckelt
- * (höchstens 1,3 × Kurve). Auslandsvereine rechnen mit der Weltkurve.
+ * Übergang zum modernen Markt 1990 → 2020 (0 … 1): Bosman, Fernsehgeld und die großen Ligen
+ * Englands/Spaniens haben die Spitze weit auseinandergezogen. Bis 1990 bleibt alles wie zuvor.
+ */
+export function modernMarket(year: number): number {
+  return clamp((year - 1990) / 30, 0, 1);
+}
+
+/**
+ * Spreizung der Marktwerte (Exponent auf den Rohwert um den Drehpunkt Stärke 80):
+ * bis 1990 1 (alle 5 Stärkepunkte doppelt so teuer), ab 2020 1,47 (alle ≈ 3,4 Punkte).
+ * Abgestimmt auf echte Marktwerte 2025 (docs/research/market-values-2025.md):
+ * Stärke 90 im besten Alter ≈ 130–150 Mio. €, 80 ≈ 20–25 Mio. €, 70 ≈ 2–3 Mio. €, 60 ≈ 0,3 Mio. €.
+ */
+export function valueSpread(year: number): number {
+  return 1 + 0.47 * modernMarket(year);
+}
+
+/**
+ * Obergrenze der Marktwerte (1975-Basis): bis 1990 das 1,3-Fache der deutschen Spitzenablöse,
+ * ab 2020 das 1,5-Fache der Weltspitzenablöse (2025: ≈ 200 Mio. € wie die höchsten echten
+ * Marktwerte), dazwischen gleitend (logarithmisch).
+ */
+export function valueCeiling(year: number, scope: FeeScope): number {
+  const old = capBase(year, scope) * (scope === 'germany' ? 1 : 0.8) * 1.3;
+  const modern = capBase(year, 'world') * 1.5;
+  const m = modernMarket(year);
+  return Math.max(old, Math.exp(Math.log(old) * (1 - m) + Math.log(modern) * m));
+}
+
+/**
+ * Marktwert: proportional zur Kurve, sodass ein Spieler mit Stärke 90 vor 1990 etwa die
+ * deutsche Spitzenablöse wert ist; im modernen Markt gespreizt (`valueSpread`) und weich
+ * bis `valueCeiling` gedeckelt. Auslandsvereine rechnen mit der Weltkurve.
  */
 export function cappedMarketValue(raw: number, year: number, scope: FeeScope = 'germany'): number {
   const cap = capBase(year, scope) * (scope === 'germany' ? 1 : 0.8);
-  const v = softCap(raw * (cap / ELITE_RAW), cap * 1.3);
+  const spread = valueSpread(year);
+  const r = spread === 1 ? raw : PIVOT_RAW * Math.pow(Math.max(1, raw) / PIVOT_RAW, spread);
+  const v = softCap(r * (cap / ELITE_RAW), valueCeiling(year, scope));
   return Math.max(2000, Math.round(v / 1000) * 1000);
 }
 

@@ -2650,7 +2650,7 @@ Große Vereine mit hoher Auslastung profitieren stärker vom **Eigenbetrieb** (v
 
 ## Preisschilder und Kontostand
 - **Gehälter, Marktwerte und das Transferbudget** sind Preisschilder in 1975-Werten und werden mit dem Spieljahr hochgerechnet angezeigt und gebucht. Der **Kontostand** ist nominal.
-- **Marktwerte** werden zu jeder Saison neu bewertet: Alle fünf Stärkepunkte verdoppelt sich der Wert, junge Spieler mit Luft nach oben sind teurer, ältere günstiger.
+- **Marktwerte** werden zu jeder Saison neu bewertet: Bis 1990 verdoppelt sich der Wert alle fünf Stärkepunkte; danach zieht der Markt die Spitze auseinander (Bosman, Fernsehgeld), ab 2020 verdoppelt er sich etwa alle dreieinhalb Punkte. Junge Spieler mit Luft nach oben sind teurer, ältere günstiger.
 - Das **Transferbudget** legt der Vorstand zu Saisonbeginn fest: je nach Vertrauen 40–90 % des Polsters über einer Reserve von einem Viertel des Jahresumsatzes.
 
 ## Schulden, Lizenz, Finanzielles Fairplay
@@ -3227,7 +3227,7 @@ Unter **Transfermarkt › Verhandlungen › Übersicht** stehen alle **laufenden
 ## Die Rekordkurve
 Ablösen folgen einer **Kurve der Spitzenablösen** je Jahr, recherchiert aus echten Rekordtransfers von 1975 bis heute (geglättet; ab 2027 fiktiv fortgeschrieben). Es gibt zwei Linien: **deutsche Vereine** (1976 etwa 1 Mio. DM, 2023 rund 95 Mio. €) und **international** (1975 etwa 3,6 Mio. €, 2017 Ausreißer 222 Mio. €).
 
-- **Marktwert:** Ein Spieler mit Stärke 90 ist etwa die deutsche Spitzenablöse wert; schwächere entsprechend weniger, Stärkere höchstens das 1,3-Fache.
+- **Marktwert:** Bis 1990 ist ein Spieler mit Stärke 90 etwa die deutsche Spitzenablöse wert; schwächere entsprechend weniger, Stärkere höchstens das 1,3-Fache. Ab 1990 wächst die Spitze schneller als die Breite: Heute ist ein Weltklassespieler um 130–200 Mio. € wert (höchstens etwa das 1,5-Fache der Weltrekordablöse), ein guter Erstligaspieler um 15–25 Mio. €, ein Zweitligaspieler um 1 Mio. €. Was ein Verein tatsächlich verlangt, bleibt an die Rekordablösen seines Marktes gebunden.
 - **Weiche Obergrenze:** Bis 70 % der Kurve wirkt sie nicht, darüber werden Forderungen gestaucht. Bei Spitzengeschäften kann ein **Bieterwettstreit** die Kurve übertreffen – in Simulationen liegt die Saisonspitze im Schnitt bei etwa 95 % der Kurve, in rund jeder vierten Saison darüber.
 - **Ausland:** Große Auslandsvereine bieten nach der internationalen Kurve – ein Star bringt dort deutlich mehr.
 
