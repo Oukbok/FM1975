@@ -349,7 +349,9 @@
 .st-btn:hover:not(:disabled) { color: var(--st-btn-ink-hover); background: none; box-shadow: inset 0 -1px 0 var(--st-btn-rule); }
 .st-btn:focus-visible { outline: 2px solid var(--st-accent); outline-offset: 2px; }
 .st-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.st-btn:active:not(:disabled) { transform: none; } /* Klick bewegt nichts (globale 1-px-Regel button:active aus, Wunsch Pascal) */
 .st-btn[data-tone="new"] { color: var(--st-btn-ink-hover); }
+.st-btn[data-tone="new"]:hover:not(:disabled) { color: var(--st-accent); } /* „Neues Spiel“ ist schon weiß, Hover daher farbig */
 .st-btn[data-tone="quit"] { color: var(--st-accent); }
 .st-btn[data-tone="quit"]:hover:not(:disabled) { color: var(--st-btn-quit-hover); }
 /* Versionsnummer + Build-Kennung (engine/appVersion.ts); Desktop: Knopf zum Spielstand-Ordner */
