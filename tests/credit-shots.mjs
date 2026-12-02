@@ -113,13 +113,13 @@ for (const [w, h] of VIEWS) {
     await nav('Kader', 'Kader');
     await page.locator('.dtable tbody tr').nth(2).click(); await page.waitForTimeout(500);
     if (!await page.locator('.pp-modal').count()) throw new Error('kein Profil offen');
-    await page.locator('.pp3-act[aria-label="Spielergespräch"]').click(); await page.waitForTimeout(700);
+    await page.locator('.pp3-act2:has-text("Spielergespräch")').click(); await page.waitForTimeout(700);
     if (!await page.locator('.ptk-book').isVisible().catch(() => false)) errors.push(`${w}: Spielergespräch öffnet nicht`);
     if (await page.locator('.pp-modal').count()) errors.push(`${w}: Profil bleibt beim Gespräch offen`);
     await shot('gespraech');
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     await page.locator('.dtable tbody tr').nth(2).click(); await page.waitForTimeout(500);
-    await page.locator('.pp3-act[aria-label^="Vertrag verlängern"]').click(); await page.waitForTimeout(900);
+    await page.locator('.pp3-act2:has-text("Vertrag verlängern")').click(); await page.waitForTimeout(900);
     if (!await page.locator('.vt-root').count()) errors.push(`${w}: Verhandlungstisch öffnet nicht`);
     if (await page.locator('.pp-modal').count()) errors.push(`${w}: Profil bleibt beim Verhandlungstisch offen`);
     await page.screenshot({ path: `${outDir}/${prefix}vertrag_${w}.png` });
