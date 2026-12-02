@@ -63,7 +63,6 @@ export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
         <div className="st-logo">
           <span className="y">Legacy<em>FC</em></span>
           <span className="n">Est. 1975</span>
-          <span className="t">Ein Verein. Fünf Jahrzehnte.</span>
         </div>
         <nav className="st-menu" aria-label="Hauptmenü">
           <button className="st-btn" data-tone="new" onClick={() => setView('new')}>Neues Spiel</button>
