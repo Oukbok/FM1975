@@ -990,7 +990,7 @@
 
 /* 28-subtabs.css */
 [data-fs] .sub3-tabs .tab { font-size: 17.6px; }
-[data-fs] .sub3-n { font-size: var(--fs-s); }
+[data-fs] .sub3-n { font-size: 17.6px; }
 [data-fs] .sub3-page-n { font-size: var(--fs-m); }
 
 /* 28-pool.css */
