@@ -15,7 +15,7 @@ import type { Club, Player } from '../../types';
 import type { Game } from '../../game/state';
 import PlayerAvatar from '../PlayerAvatar';
 import ClubCrest from '../ClubCrest';
-import { NatFlag } from '../competition/CountryFlag';
+import { NatFlag, NatName } from '../competition/CountryFlag';
 import { ScoutStarBar, squadOf } from '../../views/shared';
 import { fmtPrice, fmtWage, condColor } from '../../ui/format';
 import { worldClubInfo } from '../../game/worldPool';
@@ -80,7 +80,7 @@ export default function PlayerInfoCard({ p: real, g }: { p: Player; g?: Game }) 
           <div className="pc-k"><span>Stärke</span><b className="pc-ovr"><EstValue s={ovSpan(p)} /></b></div>
           <div className="pc-k"><span>Potenzial</span><ScoutStarBar p={p} g={g} size={19} /></div>
           <div className="pc-k"><span>Alter</span><b>{p.age} Jahre</b></div>
-          <div className="pc-k"><span>Nation</span><b className="pc-nat"><NatFlag nat={p.nationality} height={15} />{nationName(p.nationality)}</b></div>
+          <div className="pc-k"><span>Nation</span><b className="pc-nat"><NatFlag nat={p.nationality} height={15} /><NatName nat={p.nationality}>{nationName(p.nationality)}</NatName></b></div>
         </div>
       </section>
       <CardPositions p={p} best={best} />

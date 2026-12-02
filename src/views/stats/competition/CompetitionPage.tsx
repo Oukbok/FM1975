@@ -15,7 +15,7 @@ import {
 } from '../../../game/competitionCountry';
 import { useSubTab } from '../../../ui/SubTabs';
 import { Caption, CountrySelect, RosterList, WinnersList } from './CountryParts';
-import { CountryFlag } from '../../../components/competition/CountryFlag';
+import { CountryFlag, CountryName } from '../../../components/competition/CountryFlag';
 import { TeamFlagCtx } from './parts';
 import type { Game } from '../../../game/state';
 import { DashBox, DashPage, Empty } from '../../../ui/DashPage';
@@ -215,7 +215,7 @@ export function CompetitionPage({ g, start, onWatch, onReplayDraw, season: seaso
     <div className="cmp-fullname">
       {!euroMode && <CountryFlag country={country.flag} height={14} />}
       <b>{opts.find((o) => o.key === effKey)?.label ?? snap?.label ?? 'Wettbewerb'}</b>
-      <span>{euroMode ? 'Europa' : country.name}</span>
+      <span>{euroMode ? 'Europa' : <CountryName country={country.flag}>{country.name}</CountryName>}</span>
       <span>Saison {season}{seasonOpt ? seasonSuffix(seasonOpt) : ''}</span>
     </div>
   );

@@ -1,6 +1,6 @@
 // =============================================================================
 // Namensregister für verlinkten Fließtext (Wunsch Pascal: jede Erwähnung eines
-// Spielers oder Vereins ist ein Link). Ein Register je Spielstand und Tag:
+// Spielers, Vereins oder Landes ist ein Link). Ein Register je Spielstand und Tag:
 // volle Namen aller Spieler (Kader + Weltspieler), Name und Kurzname aller Vereine
 // (volle Kader, Sim-Ligen, Ausland). Doppelte Namen gelten als mehrdeutig und
 // werden nicht verlinkt. `linkParts` zerlegt einen Text in Text- und Link-Stücke –
@@ -9,8 +9,9 @@
 import type { Player } from '../types';
 import type { Game } from './state';
 import { WP_FIELD } from './worldPool';
+import { COUNTRY_INFO } from '../data/countryFlags';
 
-export type NameRef = { kind: 'player' | 'club'; id: string };
+export type NameRef = { kind: 'player' | 'club' | 'country'; id: string };
 type Index = { day: string; map: Map<string, NameRef | null> };
 const CACHE = new WeakMap<Game, Index>();
 
@@ -40,6 +41,8 @@ export function nameIndex(g: Game): Map<string, NameRef | null> {
     if (old && old.kind === 'player' && !old.id.startsWith('wp')) continue;
     add(map, k, { kind: 'player', id: String(w[WP_FIELD.id]) });
   }
+  // Länder (Wunsch Pascal 12/2026: Ländernamen öffnen das Länderprofil) – nur wo kein Verein/Spieler so heißt.
+  for (const [key, info] of Object.entries(COUNTRY_INFO)) if (!map.has(info.name)) map.set(info.name, { kind: 'country', id: key });
   CACHE.set(g, { day, map });
   return map;
 }
@@ -68,7 +71,17 @@ export function linkParts(g: Game, text: string, extra?: Map<string, NameRef>): 
       const ref = extra?.get(key) ?? map.get(key);
       if (ref) { found = { j, ref }; break; }
     }
-    if (!found) continue;
+    if (!found) {
+      // „(Duisburg)“: Klammer-Wort ohne eigenen Eintrag (anders als „Berlin (Ost)“) – Name in der Klammer.
+      const w = text.slice(words[i].s, words[i].e);
+      const inner = w.startsWith('(') ? w.slice(1, -1) : '';
+      const ref = inner ? extra?.get(inner) ?? map.get(inner) : undefined;
+      if (!ref) continue;
+      out.push(text.slice(pos, words[i].s + 1));
+      out.push({ text: inner, ref });
+      pos = words[i].e - 1;
+      continue;
+    }
     if (words[i].s > pos) out.push(text.slice(pos, words[i].s));
     out.push({ text: text.slice(words[i].s, words[found.j].e), ref: found.ref });
     pos = words[found.j].e;

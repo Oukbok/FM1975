@@ -1,6 +1,7 @@
 // Nationalteam › Spiele & Turniere: Länderspiele unter dir | laufendes/letztes Turnier
 // (Bausteine MatchLine/TournamentBox aus views/stats/NationalView.tsx) |
 // Bilanz je Wettbewerb | Turniere und Qualifikationen deiner Amtszeit.
+import { LinkedText } from '../../ui/LinkedText';
 import type { Game } from '../../game/state';
 import { NatFlag } from '../../components/competition/CountryFlag';
 import { nationalJob, fmtDay } from '../../game/national/nationalJob';
@@ -23,7 +24,7 @@ export function NtMatchesTab({ g }: { g: Game }) {
         {games.length ? <div className="ntj-list">{games.map((m, i) => <MatchLine key={i} m={m} today={today} label={m.label} />)}</div>
           : <Empty icon="schedule">Noch kein Länderspiel unter dir.</Empty>}
       </DashBox>
-      <DashBox title={t ? <span className="kv-flag">{t.kind} {t.year} {t.place}{t.hosts.map((h) => <NatFlag key={h} nat={h} />)}</span> : 'Turnier'} span={2}>
+      <DashBox title={t ? <span className="kv-flag">{t.kind} {t.year} <LinkedText g={g} text={t.place} />{t.hosts.map((h) => <NatFlag key={h} nat={h} />)}</span> : 'Turnier'} span={2}>
         {t ? <TournamentBox t={t} today={today} home={job.nat} mine={job.nat} />
           : <Empty icon="trophy">{next ? `${next.text} – Gruppen und Spielplan 25 Tage vor dem Anpfiff.` : 'Kein Turnier angesetzt.'}</Empty>}
       </DashBox>

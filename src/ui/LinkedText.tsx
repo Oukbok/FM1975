@@ -1,10 +1,11 @@
-// Fließtext mit klickbaren Spieler- und Vereinsnamen (Wunsch Pascal; Register game/nameIndex.ts).
+// Fließtext mit klickbaren Spieler-, Vereins- und Ländernamen (Wunsch Pascal; Register game/nameIndex.ts).
 import { Fragment, useMemo } from 'react';
 import type { Game } from '../game/state';
 import type { Player } from '../types';
 import { lastNameRefs, linkParts, nameIndex } from '../game/nameIndex';
 import { PlayerLink } from '../components/playerMenu/PlayerLink';
 import { ClubLink } from '../components/club/ClubLink';
+import { CountryName } from '../components/competition/CountryFlag';
 
 export function LinkedText({ g, text, people }: { g: Game; text: string | undefined; people?: Pick<Player, 'id' | 'lastName' | 'fullName'>[] }) {
   const parts = useMemo(() => linkParts(g, text ?? '', people?.length ? lastNameRefs(people) : undefined), [g, text, people, g.calendar.currentDate]);
@@ -12,7 +13,9 @@ export function LinkedText({ g, text, people }: { g: Game; text: string | undefi
     <>
       {parts.map((p, i) => typeof p === 'string'
         ? <Fragment key={i}>{p}</Fragment>
-        : p.ref.kind === 'player' ? <PlayerLink key={i} id={p.ref.id} className="txt-link" mark={false}>{p.text}</PlayerLink> : <ClubLink key={i} id={p.ref.id} className="txt-link">{p.text}</ClubLink>)}
+        : p.ref.kind === 'player' ? <PlayerLink key={i} id={p.ref.id} className="txt-link" mark={false}>{p.text}</PlayerLink>
+        : p.ref.kind === 'country' ? <CountryName key={i} country={p.ref.id} className="txt-link">{p.text}</CountryName>
+        : <ClubLink key={i} id={p.ref.id} className="txt-link">{p.text}</ClubLink>)}
     </>
   );
 }

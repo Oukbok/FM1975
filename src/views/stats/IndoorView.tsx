@@ -102,7 +102,7 @@ export function IndoorView({ g, onChange }: { g: Game; onChange: () => void }) {
         <div className="dnote" style={{ marginBottom: 8 }}>{ownPhaseStatus}</div>
         {phase === 'masters' && (
           <>
-            <KV k="Endrunde" v={`${mastersVenue(wy).hall}, ${mastersVenue(wy).city}`} />
+            <KV k="Endrunde" v={<span data-nolink>{`${mastersVenue(wy).hall}, ${mastersVenue(wy).city}`}</span>} />
             <KV k="Teilnehmer" v={`${MASTERS_TEAMS} Beste der Tour`} />
             <KV k="Antrittsgeld" v={mastersMoney(wy).start ? fmtDM(mastersMoney(wy).start) : 'keines'} />
             <KV k="Siegprämie" v={fmtDM(mastersMoney(wy).winner)} />
@@ -121,7 +121,7 @@ export function IndoorView({ g, onChange }: { g: Game; onChange: () => void }) {
       <DashBox title={!sel ? 'Turnier' : sel.kind === 'masters' || sel.kind === 'abroad' ? sel.name : `Turnier ${sel.city} ${fmtDay(sel.date)}`} icon="matchball">
         {!sel ? <Empty icon="matchball">Kein Turnier ausgewählt.</Empty> : !sel.done || !sel.result ? (
           <>
-            <div className="dnote">{fmtDay(sel.date)} · {sel.hall}, {sel.city}</div>
+            <div className="dnote" data-nolink>{fmtDay(sel.date)} · {sel.hall}, {sel.city}</div>
             <div className="dsec">Teilnehmer</div>
             {sel.clubIds.length ? sel.clubIds.map((id) => (
               <div key={id} className="dlist-row"><span className="grow ind-team"><IndoorFlag g={g} id={id} /><TeamName g={g} id={id} season={g.season} size={22} /></span>

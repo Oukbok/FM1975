@@ -6,6 +6,7 @@
 // =============================================================================
 import { isDdrClub } from '../game/ddrHome';
 import { CountryFlag } from './competition/CountryFlag';
+import { LinkedText } from '../ui/LinkedText';
 import { useEffect, useState } from 'react';
 import { buildClubProfile } from '../game/clubProfile';
 import { Game, homeCountryKey } from '../game/state';
@@ -77,7 +78,10 @@ export default function ClubModal({ g, clubId, nonce, onChange, onClose, onBack,
           <ClubCrest club={d.crestClub} size={84} />
           <div className="cmx-id">
             <h2 className="cmx-name">{d.name}</h2>
-            <div className="cmx-land"><CountryFlag country={flagKey} height={14} />{[d.city, d.founded ? `gegründet ${d.founded}` : null, d.divisionLabel].filter(Boolean).join(' · ')}</div>
+            <div className="cmx-land"><CountryFlag country={flagKey} height={14} />
+              {/* Stadt ist kein Vereinslink (der Verein ist dieses Profil); Liga mit klickbarem Land. */}
+              <span className="cmx-land-txt"><span data-nolink>{[d.city, d.founded ? `gegründet ${d.founded}` : null].filter(Boolean).join(' · ')}</span>
+              {d.divisionLabel && <>{d.city || d.founded ? ' · ' : ''}<LinkedText g={g} text={d.divisionLabel} /></>}</span></div>
             <HonourStrip g={g} clubId={clubId} />
           </div>
           <div className="pp2-keyrow cmx-keys">

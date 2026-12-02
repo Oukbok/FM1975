@@ -5,7 +5,7 @@
 // Stammdaten data/indoorAbroad.ts, Spielablauf game/indoorAbroad.ts.
 // =============================================================================
 import { ClubLink } from '../../../components/club/ClubLink';
-import { CountryFlag } from '../../../components/competition/CountryFlag';
+import { CountryFlag, CountryName } from '../../../components/competition/CountryFlag';
 import { ABROAD_BY_ID, ABROAD_TOURNAMENTS, abroadGroupName, abroadGroupOf } from '../../../data/indoorAbroad';
 import { indoorShort } from '../../../game/indoorGame';
 import { countryName } from '../../../game/worldPool';
@@ -54,7 +54,7 @@ export function AbroadList({ g, st, group, onGroup }: { g: Game; st: IndoorState
     <div className="hk-scroll">
       <div className="hk-pick"><AbroadPicker value={group} onChange={onGroup} /></div>
       <div className="dnote hk-abroad-note">
-        <CountryFlag country={d.country} height={11} /> {countryName(d.country)} · {venue} · im Spiel {d.from}–{d.until}
+        <CountryFlag country={d.country} height={11} /> <CountryName country={d.country}>{countryName(d.country)}</CountryName> · {venue} · im Spiel {d.from}–{d.until}
         {ABROAD_BY_ID[aid]?.series ? ' · Finale der Besten aus den Vorrunden' : ''}
       </div>
       {rows.length ? <div className="dsec">In deinem Spiel</div> : null}

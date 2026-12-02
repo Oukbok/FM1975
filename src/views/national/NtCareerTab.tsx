@@ -1,7 +1,7 @@
 // Privat › Karriere › Nationalteam: alle Amtszeiten als Nationaltrainer (laufend + frühere
 // aus `nationalJob.prev`), Bilanz, Turniere. Daten game/national/nationalJob.ts.
 import type { Game } from '../../game/state';
-import { NatFlag } from '../../components/competition/CountryFlag';
+import { NatFlag, NatName } from '../../components/competition/CountryFlag';
 import { fmtDay, nationalJob, type NationalJob } from '../../game/national/nationalJob';
 import { natName } from '../../game/national/nationalGame';
 import { recText } from '../../game/national/nationalJobView';
@@ -20,7 +20,7 @@ export function NtCareerTab({ g }: { g: Game }) {
       <DashBox title="Amtszeiten als Nationaltrainer" span={2} info="nationaltrainer">
         {jobs.length ? <div className="ntj-list">{[...jobs].reverse().map((j, i) => (
           <div key={i} className="ntj-hrow">
-            <span><NatFlag nat={j.nat} /> {natName(j.nat)}</span>
+            <span><NatFlag nat={j.nat} /> <NatName nat={j.nat}>{natName(j.nat)}</NatName></span>
             <span className="ntj-date">{fmtDay(j.since)} – {j.ended ? fmtDay(j.ended.date) : 'heute'}</span>
             <span>{j.record.total.p} Spiele · {recText(j.record.total)}</span>
             <span className="dim">{j.ended ? END[j.ended.reason] : `Vertrag bis ${j.untilKey}`}</span>

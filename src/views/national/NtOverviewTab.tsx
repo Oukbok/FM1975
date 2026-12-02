@@ -4,7 +4,7 @@ import { worldRank } from '../../game/national/ranking';
 import { useState } from 'react';
 import type { Game } from '../../game/state';
 import type { Screen } from '../../shell/navigation';
-import { NatFlag } from '../../components/competition/CountryFlag';
+import { NatFlag, NatName } from '../../components/competition/CountryFlag';
 import { PlayerLink } from '../../components/playerMenu/PlayerLink';
 import PosBadge from '../../components/PosBadge';
 import Icon from '../../components/Icon';
@@ -36,7 +36,7 @@ export function NtOverviewTab({ g, onChange, onTab, onGoto }: { g: Game; onChang
 
   return (
     <DashPage className="ntj-ov">
-      <DashBox title={<span className="kv-flag"><NatFlag nat={job.nat} height={16} /> {natName(job.nat)}</span>} info="nationaltrainer" right={active ? 'Dein Team' : 'Amtszeit beendet'}>
+      <DashBox title={<span className="kv-flag"><NatFlag nat={job.nat} height={16} /> <NatName nat={job.nat}>{natName(job.nat)}</NatName></span>} info="nationaltrainer" right={active ? 'Dein Team' : 'Amtszeit beendet'}>
         <KV k="Nationaltrainer seit" v={fmtDay(job.since)} />
         <KV k="Vertrag" v={active ? (def ? `bis ${tLong(def)}` : job.untilKey) : `beendet ${fmtDay(job.ended!.date)}`} />
         <KV k="Ziel" info="ntZiel" v={job.goal ? `${job.goal.label}` : '–'} strong />

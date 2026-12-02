@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { ClubLink } from '../../components/club/ClubLink';
 import { Game } from '../../game/state';
 import { ClubByName } from '../../ui/LinkedText';
 import { PlayerLink } from '../../components/playerMenu/PlayerLink';
@@ -76,9 +77,9 @@ export function HallOfFameView({ g }: { g: Game }) {
           const p = titleLeaders(g, 'pokal')[0];
           const d = titleLeaders(g, 'ddr')[0];
           return <>
-            {m && <KV k="Rekordmeister (seit 1963/64)" v={`${compClubName(g, m.id, g.season)} (${m.n})`} />}
-            {p && <KV k="Rekord-Pokalsieger" v={`${compClubName(g, p.id, g.season)} (${p.n})`} />}
-            {d && <KV k="DDR-Rekordmeister" v={`${compClubName(g, d.id, g.season)} (${d.n})`} />}
+            {m && <KV k="Rekordmeister (seit 1963/64)" v={<><ClubLink id={m.id}>{compClubName(g, m.id, g.season)}</ClubLink> ({m.n})</>} />}
+            {p && <KV k="Rekord-Pokalsieger" v={<><ClubLink id={p.id}>{compClubName(g, p.id, g.season)}</ClubLink> ({p.n})</>} />}
+            {d && <KV k="DDR-Rekordmeister" v={<><ClubLink id={d.id}>{compClubName(g, d.id, g.season)}</ClubLink> ({d.n})</>} />}
           </>;
         })()}
         {topScorer ? <KV k="Meiste Tore" v={`${topScorer.name} (${topScorer.goals})`} /> : null}

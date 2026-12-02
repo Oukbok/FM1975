@@ -7,6 +7,7 @@
 // Raster. Schlagzeilen öffnen den Artikel, Gesichter das Spielerprofil,
 // Wappen/Vereinsnamen das Vereinsprofil, Ergebnisse den Spielbericht.
 // =============================================================================
+import { LinkedText } from '../../../ui/LinkedText';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ClubLink } from '../../../components/club/ClubLink';
 import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
@@ -36,8 +37,8 @@ export function openStory(api: PressApi, id: string) {
   } as const;
 }
 
-function Kicker({ s }: { s: PressStory }) {
-  return <div className={`nz-kick ${s.own ? 'own' : ''}`}>{s.rubric}{s.rumor && <span className="nz-tag">Gerücht</span>}</div>;
+function Kicker({ api, s }: { api: PressApi; s: PressStory }) {
+  return <div className={`nz-kick ${s.own ? 'own' : ''}`}><LinkedText g={api.g} text={s.rubric} />{s.rumor && <span className="nz-tag">Gerücht</span>}</div>;
 }
 
 /** Großes Foto des Aufmachers: eigenes Spielerfoto oder Pressefoto, sonst Gesicht/Wappen. */
@@ -63,11 +64,11 @@ function LeadPhoto({ api, s, small }: { api: PressApi; s: PressStory; small: boo
 function Lead({ api, s, paras, small }: { api: PressApi; s: PressStory; paras: number; small: boolean }) {
   return (
     <article className={`nz-lead ${s.own ? 'own' : ''}`}>
-      <Kicker s={s} />
+      <Kicker api={api} s={s} />
       <h2 className={`nz-h1 ${s.rumor ? 'rumor' : ''}`} {...openStory(api, s.id)}>{s.headline}</h2>
       <LeadPhoto api={api} s={s} small={small} />
       {s.body.slice(0, paras).map((p, i) => (
-        <p key={i} className="nz-t">{i === 0 && s.dek && <b>{s.dek}. </b>}{p}</p>
+        <p key={i} className="nz-t">{i === 0 && s.dek && <b><LinkedText g={api.g} text={s.dek} />. </b>}<LinkedText g={api.g} text={p} /></p>
       ))}
     </article>
   );
@@ -78,11 +79,11 @@ export function Brief({ api, s, lines = 4 }: { api: PressApi; s: PressStory; lin
   const face = s.image?.kind === 'player' || s.image?.kind === 'coach';
   return (
     <article className={`nz-brief ${s.own ? 'own' : ''}`}>
-      <Kicker s={s} />
+      <Kicker api={api} s={s} />
       <h3 className={`nz-h3 ${s.rumor ? 'rumor' : ''}`} {...openStory(api, s.id)}>{s.headline}</h3>
       <div className="nz-brief-body">
         {face && <span className="nz-brief-img"><StoryImage api={api} img={s.image} size={36} /></span>}
-        <p className="nz-t" style={{ WebkitLineClamp: lines }}>{s.body[0]}</p>
+        <p className="nz-t" style={{ WebkitLineClamp: lines }}><LinkedText g={api.g} text={s.body[0]} /></p>
       </div>
     </article>
   );

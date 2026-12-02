@@ -5,7 +5,7 @@
 // =============================================================================
 import type { Game } from '../../game/state';
 import type { Screen } from '../../shell/navigation';
-import { NatFlag } from '../../components/competition/CountryFlag';
+import { NatFlag, NatName } from '../../components/competition/CountryFlag';
 import PosBadge from '../../components/PosBadge';
 import { activeJob, defOfKey, tLong } from '../../game/national/nationalJob';
 import { nationalState, natName } from '../../game/national/nationalGame';
@@ -88,7 +88,7 @@ function GroupWidget({ g, onGoto }: { g: Game; onGoto: Go }) {
     return (
       <Widget title={`${t.kind} ${t.year} · Gruppe ${gr.name}`} to="nationalteam" onGoto={onGoto}>
         <div className="ntw-list">{groupTable(t, gr, today).map((r, i) => (
-          <div key={r.c} className={`ntw-row ${r.c === job.nat ? 'me' : ''}`}><span className="dz-dim">{i + 1}.</span><span className="ntw-txt"><NatFlag nat={r.c} /> {natName(r.c)}</span><b>{r.pts}</b></div>
+          <div key={r.c} className={`ntw-row ${r.c === job.nat ? 'me' : ''}`}><span className="dz-dim">{i + 1}.</span><span className="ntw-txt"><NatFlag nat={r.c} /> <NatName nat={r.c}>{natName(r.c)}</NatName></span><b>{r.pts}</b></div>
         ))}</div>
       </Widget>
     );
@@ -112,7 +112,7 @@ function RankWidget({ g, onGoto }: { g: Game; onGoto: Go }) {
   return (
     <Widget title="Weltrangliste" to="nationalteams" onGoto={onGoto} right={mine ? `Platz ${mine.rank}` : undefined}>
       {shown.length ? <div className="ntw-list">{shown.map((r) => (
-        <div key={r.code} className={`ntw-row ${r.code === job.nat ? 'me' : ''}`}><span className="dz-dim">{r.rank}.</span><span className="ntw-txt"><NatFlag nat={r.code} /> {natName(r.code)}</span><b>{r.pts}</b></div>
+        <div key={r.code} className={`ntw-row ${r.code === job.nat ? 'me' : ''}`}><span className="dz-dim">{r.rank}.</span><span className="ntw-txt"><NatFlag nat={r.code} /> <NatName nat={r.code}>{natName(r.code)}</NatName></span><b>{r.pts}</b></div>
       ))}</div> : <div className="dz-empty">Noch keine Weltrangliste.</div>}
     </Widget>
   );

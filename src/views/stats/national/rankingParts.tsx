@@ -8,7 +8,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { RankRow } from '../../../game/national/ranking';
 import { natName } from '../../../game/national/nationalGame';
-import { NatFlag } from '../../../components/competition/CountryFlag';
+import { NatFlag, NatName } from '../../../components/competition/CountryFlag';
 import { nearestIndex } from '../../../ui/LineChart';
 
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -29,7 +29,7 @@ export function RankLine({ r, me, mine }: { r: RankRow; me?: boolean; mine?: boo
     <div className={`wr-row ${me ? 'me' : ''}`}>
       <span className="rl-rank">{r.rank}</span>
       <NatFlag nat={r.code} />
-      <span className="wr-name">{natName(r.code)}{mine && <i className="ntj-tag">Dein Team</i>}</span>
+      <span className="wr-name"><NatName nat={r.code}>{natName(r.code)}</NatName>{mine && <i className="ntj-tag">Dein Team</i>}</span>
       <b className="wr-pts">{r.pts}</b>
       <RankDelta d={r.delta} />
     </div>

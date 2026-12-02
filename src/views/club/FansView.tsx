@@ -83,7 +83,7 @@ export function FansView({ g }: { g: Game }) {
         <div className="dnote">{PHILOSOPHY_INFO[env.philosophy]}</div>
         <KV k="Tradition" info="tradition" v={env.tradition} />
         <div className="dsec">Rivalen</div>
-        {env.rivals.length ? env.rivals.map((id) => <KV key={id} k={<ClubLink id={id}>{g.clubs[id]?.name ?? g.simClubs?.[id]?.name ?? id}</ClubLink>} v="Derby" />) : <div className="dnote">Kein Derbygegner in der Liga.</div>}
+        {env.rivals.length ? env.rivals.map((id) => <KV key={id} k={<ClubLink id={id}>{g.clubs[id]?.name ?? g.simClubs?.[id]?.name ?? id}</ClubLink>} v={<span data-nolink>Derby</span>} />) : <div className="dnote">Kein Derbygegner in der Liga.</div>}
         <div className="dsec">Fankultur</div>
         <div className="dnote">{era.text}</div>
         {away.length > 0 && <div className="dnote mt8">{away.length} Auswärtsfahrten in dieser Saison.</div>}

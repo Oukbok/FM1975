@@ -3,6 +3,7 @@
 //   Weltkarte der Standorte | Standort mit Stufen, Kosten, Regeln | Talente in
 //   den Camps mit „Übernehmen“. Logik game/youthCamps.ts, Daten data/youthCampSites.ts.
 // =============================================================================
+import { CountryName } from '../../components/competition/CountryFlag';
 import { useState } from 'react';
 import PosBadge from '../../components/PosBadge';
 import { NatFlag } from '../../components/competition/CountryFlag';
@@ -51,7 +52,7 @@ export function YouthCampsView({ g, onChange = () => {} }: { g: Game; onChange?:
         <CampWorldMap sites={mapSites} selected={site.id} onSelect={(id) => { setSel(id); setMsg(null); setConfirmClose(false); }} homeGeo={homeGeo} />
       </DashBox>
 
-      <DashBox title={site.name} rows={2} right={site.continent}>
+      <DashBox title={<CountryName country={site.name}>{site.name}</CountryName>} rows={2} right={site.continent}>
         <div className="dnote">{site.note}</div>
         <div className="mt8">
           <KV k="Möglich ab" v={siteFrom(site)} />

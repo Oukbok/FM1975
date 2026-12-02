@@ -20,7 +20,7 @@ export function GoldenBallTop({ g, y, onGala }: { g: Game; y: GBYear; onGala: ()
     <div className="aw-page-top">
       <div className="gbt-sub">
         <CrystalStarTrophy size={30} className="gbt-trophy" title={`Kristallstern ${y.year}`} />
-        <span>{y.title} {y.year} · Gala in {y.venue}</span>
+        <span>{y.title} {y.year} · Gala in <span data-nolink>{y.venue}</span></span>
         <span className="gbt-rule">{y.rule}</span>
         <button type="button" className="b3 b3-s" onClick={onGala}>Gala ansehen</button>
       </div>

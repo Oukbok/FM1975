@@ -4,6 +4,8 @@
 // Kasten ist der Hauptkasten, der zweite füllt den Platz darunter und fällt bei
 // Platzmangel zuerst weg (Kürzungsstufe `cut`).
 // =============================================================================
+import { CountryName } from '../../../components/competition/CountryFlag';
+import { LinkedText } from '../../../ui/LinkedText';
 import { ClubLink } from '../../../components/club/ClubLink';
 import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
 import { StarRating } from '../../../components/StarRating';
@@ -42,7 +44,7 @@ function Row({ api, kind, r }: { api: PressApi; kind: PressSideBox['kind']; r: P
         {r.clubId ? <Crest g={g} id={r.clubId} size={16} /> : <span />}
         <div className="nz-srow-main">
           <span className="nz-srow-name"><PlayerLink id={r.id} mark={false}>{r.name}</PlayerLink></span>
-          <span className="nz-small">{r.clubId ? <ClubLink id={r.clubId}><span>{clubShort(g, r.clubId)}</span></ClubLink> : null}{r.sub ? ` · ${r.sub}` : ''}</span>
+          <span className="nz-small">{r.clubId ? <ClubLink id={r.clubId}><span>{clubShort(g, r.clubId)}</span></ClubLink> : null}{r.sub ? <> · <LinkedText g={g} text={r.sub} /></> : ''}</span>
         </div>
         <b>{r.value}</b>
       </div>
@@ -51,7 +53,7 @@ function Row({ api, kind, r }: { api: PressApi; kind: PressSideBox['kind']; r: P
   return (
     <div className={`nz-srow rk ${r.own ? 'me' : ''}`}>
       <span className="n">{r.rank}.</span>
-      <span className="nz-srow-name">{r.name}</span>
+      <span className="nz-srow-name"><CountryName country={r.name}>{r.name}</CountryName></span>
       <Delta d={r.delta} />
       <b>{r.value}</b>
     </div>
@@ -62,7 +64,7 @@ function Row({ api, kind, r }: { api: PressApi; kind: PressSideBox['kind']; r: P
 export function SideBox({ api, box, max, wide = false }: { api: PressApi; box: PressSideBox; max: number; wide?: boolean }) {
   return (
     <section className={`nz-sbox${wide ? ' wide' : ''}`}>
-      <div className="nz-sec">{box.title}{box.league ? <span className="nz-sec-sub"> · {box.league}</span> : null}</div>
+      <div className="nz-sec">{box.title}{box.league ? <span className="nz-sec-sub"> · <LinkedText g={api.g} text={box.league} /></span> : null}</div>
       {/* breit: spaltenweise (1–5 links, 6–10 rechts) */}
       <div className="nz-sbox-rows" style={wide ? { gridTemplateRows: `repeat(${Math.ceil(Math.min(max, box.kind === 'talents' ? box.talents?.length ?? 0 : box.rows.length) / 2)}, auto)` } : undefined}>
         {box.kind === 'talents'

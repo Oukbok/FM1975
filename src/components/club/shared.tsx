@@ -115,12 +115,12 @@ export function CoachBox({ g, d, rows }: { g: Game; d: ClubProfileData; rows?: 1
 }
 
 /** Mannschaftsteil-Vergleich als Spiegelbalken: dieser Verein links, dein Verein rechts. */
-export function UnitCompare({ d, ownName }: { d: ClubProfileData; ownName: string }) {
+export function UnitCompare({ d, ownName, ownId }: { d: ClubProfileData; ownName: string; ownId?: string }) {
   const w = (v: number) => `${Math.max(4, Math.min(100, ((v - 30) / 65) * 100))}%`;
   return (
     <div className="cmx-cmp">
       <div className="cmx-cmp-head">
-        <span className="cmx-cmp-name">{d.shortName}</span><span className="cmx-cmp-name r">{ownName} (du)</span>
+        <span className="cmx-cmp-name"><ClubLink id={d.clubId}>{d.shortName}</ClubLink></span><span className="cmx-cmp-name r"><ClubLink id={ownId}>{ownName}</ClubLink> (du)</span>
       </div>
       {d.units.map((u) => {
         const better = u.theirs > u.ours ? 'them' : u.ours > u.theirs ? 'us' : '';
