@@ -63,9 +63,9 @@ export const MENU_STRUCTURE: MainCat[] = [
   ] },
   { key: 'kader', label: 'Kader', icon: 'squad', dash: 'squad', subs: [
     { screen: 'squad', label: 'Kader', icon: 'squad' },
+    { screen: 'kabine', label: 'Kabine', icon: 'squad' },
     { screen: 'vertraege', label: 'Verträge', icon: 'contracts' },
     { screen: 'meldung', label: 'Spielermeldung', icon: 'contracts' },
-    { screen: 'kabine', label: 'Kabine', icon: 'squad' },
   ] },
   { key: 'training', label: 'Training', icon: 'training', dash: 'cat-training', subs: [
     { screen: 'cat-training', label: 'Training', icon: 'training' },
