@@ -2886,6 +2886,7 @@
 [data-fs][data-ui] .hd-nav-item { font-size: var(--fs-l); }
 [data-fs][data-ui="narrow"] .hd-nav-item { font-size: 17.6px; }
 [data-fs][data-ui] .ah-name { font-size: 25px; }
+[data-fs][data-ui] .tn-sub-item { font-size: var(--fs-m); }
 [data-fs][data-ui="narrow"] .ah-name { font-size: 24px; }
 [data-fs][data-ui] .sf-kpi b { font-size: 26px; }
 [data-fs][data-ui] .sf-kpi span,

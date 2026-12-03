@@ -22,8 +22,8 @@ Endung `.fm1975save`.
 ## Schriften
 Alle Schriften liegen im Spiel (`fonts/`), nichts kommt von Google Fonts – nötig für Steam/offline und den
 Flugmodus des Steam Decks. `src/styles/00-base.css` bindet `fonts/fonts.css` ein, esbuild kopiert die Dateien
-mit Hash im Namen nach `dist/fonts/`, `scripts/build.mjs` lädt die Grundschnitte (Archivo 400/600/700, Antonio
-600/700, Latin) in `index.html` vor. Familien: Antonio 500–700, Archivo 400–800, Roboto Serif variabel
+mit Hash im Namen nach `dist/fonts/`, `scripts/build.mjs` lädt die Grundschnitte (Archivo 400/600/700, Sofia Sans Semi Condensed
+700/800, Latin) in `index.html` vor. Familien: Sofia Sans Semi Condensed 500–700 (Dateien 600–800), Archivo 400–800, Roboto Serif variabel
 (aufrecht + kursiv, alle Achsen – Briefing/Top-Transfers/Presse nutzen `font-stretch`); nur Latin + Latin-Ext
 (`unicode-range`, Latin-Ext lädt erst bei Bedarf). ≈ 2,7 MB, davon 2,4 MB Roboto Serif (Zeitungsschriften
 werden nur auf diesen Seiten geladen). Lizenz: SIL Open Font License 1.1 – Weitergabe mit einem verkauften Spiel erlaubt,

@@ -25,7 +25,7 @@ const server = createServer(async (req, res) => {
   if (p.endsWith('/')) p += 'index.html';
   try { res.writeHead(200, { 'Content-Type': TYPES[extname(p)] || 'application/octet-stream' }).end(await readFile(join('dist', p))); } catch { res.writeHead(404).end(); }
 }).listen(0);
-// FONTS=1: Schriften wirklich laden (Antonio/Archivo), sonst wie alle Oberflächentests ohne Netz
+// FONTS=1: Schriften wirklich laden (Sofia Sans/Archivo), sonst wie alle Oberflächentests ohne Netz
 const FONTS = !!process.env.FONTS;
 const proxy = FONTS && process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1,localhost' } : undefined;
 const browser = await chromium.launch(proxy ? { proxy } : {});

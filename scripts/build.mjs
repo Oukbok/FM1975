@@ -31,7 +31,7 @@ writeFileSync(`${out}/version.json`, JSON.stringify({ version, build: buildId })
 // Schriften liegen im Spiel (fonts/, eingebunden über styles/00-base.css → fonts/fonts.css): esbuild
 // kopiert die woff2-Dateien beim Bündeln nach dist/fonts/ (Name mit Hash) und setzt die Adressen im CSS.
 // Vorgeladen werden die Grundschnitte, die jede Seite braucht (Latin; Latin-Ext/Zeitung erst bei Bedarf).
-const PRELOAD_FONTS = ['archivo-latin-400-normal', 'archivo-latin-600-normal', 'archivo-latin-700-normal', 'antonio-latin-600-normal', 'antonio-latin-700-normal'];
+const PRELOAD_FONTS = ['archivo-latin-400-normal', 'archivo-latin-600-normal', 'archivo-latin-700-normal', 'sofia-sans-semi-condensed-latin-700-normal', 'sofia-sans-semi-condensed-latin-800-normal'];
 const writeIndex = (fontFiles = []) => writeFileSync(`${out}/index.html`, `<!DOCTYPE html>
 <html lang="de">
   <head>
