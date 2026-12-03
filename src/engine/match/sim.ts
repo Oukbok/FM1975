@@ -95,6 +95,39 @@ function bgPick(ms: MPlayer[], r: number): MPlayer {
   return ms[ms.length - 1];
 }
 
+/**
+ * Schongang (12/2026, Wunsch Pascal): Wer mit drei oder mehr Toren führt, nimmt Tempo raus – Kräfte sparen,
+ * Ball laufen lassen, Spieler schonen. Angriffsrate −15 % je Tor über zwei Vorsprung, höchstens −45 %.
+ */
+export const EASE_STEP = 0.15, EASE_FLOOR = 0.55;
+export const easeOff = (lead: number): number => (lead >= 3 ? Math.max(EASE_FLOOR, 1 - EASE_STEP * (lead - 2)) : 1);
+
+/**
+ * Sahnetag des Außenseiters (12/2026, Wunsch Pascal: „Außenseiter sollen wie im Pokal hin und wieder eine
+ * Mini-Chance haben“). Ab UPSET_MIN_GAP Stärkeunterschied hat der Schwächere mit kleiner Wahrscheinlichkeit
+ * seinen Tag (Kampf, Euphorie) und der Favorit unterschätzt ihn: der Unterschied schrumpft für dieses Spiel
+ * um 90–130 % (je zur Hälfte hoch und runter; Chance 21 % bei 15 Punkten Unterschied, fällt auf 8 % ab 37). Eigener Zufall aus dem Startwert – die übrige Zufallsfolge
+ * bleibt gleich. Gemessen (tests/gapbench.ts): Unterschied 20 ≈ 6 % Niederlagen des Favoriten, 35–45 ≈ 1–3 % (echte Pokalspiele
+ * Erstligist gegen Unterklassige ≈ 10 %, Spitzenklub gegen Amateure ≈ 2–3 %).
+ */
+export const UPSET_MIN_GAP = 15;
+export const upsetChance = (gap: number): number => (gap < UPSET_MIN_GAP ? 0 : Math.max(0.08, Math.min(0.25, 0.3 - gap * 0.006)));
+/** Stärkeunterschied vor dem Sahnetag (letztes erzeugtes Spiel, nur für Messungen tests/gapbench.ts). */
+export const START_GAP = { v: 0 };
+function underdogDay(H: TeamState, A: TeamState, seed: number): Side | null {
+  const avg = (t: TeamState) => onPitch(t).reduce((x, m) => x + rating(m), 0) / 11;
+  const h = avg(H), a = avg(A), gap = Math.abs(h - a);
+  START_GAP.v = gap;
+  const r = mulberry32((seed ^ 0x5bd1e995) >>> 0);
+  if (r() >= upsetChance(gap)) return null;
+  const close = (0.9 + r() * 0.4) * gap / 2;
+  const [U, F, us, fs] = h < a ? [H, A, h, a] : [A, H, a, h];
+  for (const m of U.players) m.cond *= 1 + close / Math.max(1, us);
+  for (const m of F.players) m.cond *= 1 - close / Math.max(1, fs);
+  U.dirty = true; F.dirty = true; refreshSkills();
+  return U.side;
+}
+
 export class MatchSim {
   readonly home: TeamState;
   readonly away: TeamState;
@@ -119,6 +152,8 @@ export class MatchSim {
   readonly added = [0, 0, 0, 0, 0];
   readonly events: SimEvent[] = [];
   readonly momentum: number[] = [];
+  /** Außenseiter mit Sahnetag (underdogDay), sonst null. */
+  upset: Side | null = null;
   mom = 0;
   /** Bedrohung der Minute (für Druckphasen). */
   pulse = 0;
@@ -158,6 +193,7 @@ export class MatchSim {
     const reg = { year: opts.year, euro: opts.competition === 'Europapokal', league: opts.competition === 'Liga' || opts.competition === 'Pokal', cup: opts.competition === 'Pokal' };
     this.home = this.makeTeam('home', homeClub, humanSides.has('home'), humanClubs.has(homeClub.id), { ...reg, vs: awayClub.id });
     this.away = this.makeTeam('away', awayClub, humanSides.has('away'), humanClubs.has(awayClub.id), { ...reg, vs: homeClub.id });
+    this.upset = underdogDay(this.home, this.away, this.seed);
     aiFocus(this, this.home, this.away); aiFocus(this, this.away, this.home); this.relink(); // Fokus der KI-Trainer, Manndecker (instr.ts)
   }
 
@@ -400,8 +436,8 @@ export class MatchSim {
     // Laufbereitschaft (× Energie): mehr Spieler gehen mit nach vorn (engine/match/traits.ts)
     // Unentschieden in der Schlussphase: beide gehen weniger Risiko (Remis 1985–94: 29 %, sonst 24–26 %)
     const level = this.minute > 60 && this.effDiff('home') === 0 ? (this.year >= 1985 && this.year < 1995 ? 0.7 : 0.9) : 1;
-    const rateH = pace * H.mods.rate * (0.75 + 0.5 * ph) * late * level * workRateF(H.tr);
-    const rateA = pace * A.mods.rate * (0.75 + 0.5 * (1 - ph)) * late * level * workRateF(A.tr);
+    const rateH = pace * H.mods.rate * (0.75 + 0.5 * ph) * late * level * workRateF(H.tr) * easeOff(this.effDiff('home'));
+    const rateA = pace * A.mods.rate * (0.75 + 0.5 * (1 - ph)) * late * level * workRateF(A.tr) * easeOff(this.effDiff('away'));
     const first: Side = this.rng() < 0.5 ? 'home' : 'away';
     for (const s of [first, other(first)]) {
       const t = this.team(s);
