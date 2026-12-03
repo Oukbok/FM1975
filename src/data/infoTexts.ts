@@ -217,6 +217,16 @@ export const INFO_TEXTS = {
     text: 'Wie hart die Woche ist – gemessen an der Fitness-Bilanz je Trainingstag (Grund-Erholung 10 minus Belastung). Ab „Sehr hart“ sinkt die Fitness, Verletzungen werden wahrscheinlicher und Überlastung bremst die Entwicklung.',
     wiki: 'training-fitness',
   },
+  trainingBelastung: {
+    title: 'Belastung je Tag',
+    text: 'Summe der Belastung aller Einheiten eines Tages. Auslaufen und freie Felder belasten nicht, der Spieltag zählt voll. Mehrere harte Tage hintereinander oder ein harter Tag direkt vor dem Spiel kosten Frische.',
+    wiki: 'training-fitness',
+  },
+  trainingBedienung: {
+    title: 'Bedienung',
+    text: 'Baustein aus der Liste rechts in ein Feld ziehen. Felder untereinander tauschen, zurück nach rechts ziehen, Doppel- oder Rechtsklick leert ein Feld. Klick wählt einen Baustein, Klick ins Feld setzt ihn.',
+    wiki: 'training-planner',
+  },
   trainingsgruppen: {
     title: 'Trainingsgruppen',
     text: 'Dein Kader nach dem, wie er gerade trainiert: Torhüter, Förderspieler, Positionstraining, Angeschlagene (Fitness unter 50) und Verletzte. Alle außer den Verletzten folgen dem Wochenplan; die Gruppen ergeben sich von selbst.',

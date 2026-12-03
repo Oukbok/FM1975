@@ -1,5 +1,5 @@
 // =============================================================================
-// Ziehen per Zeiger im Ringbuch: Baustein aus den Reitern ins Feld, Felder tauschen,
+// Ziehen per Zeiger im Wochenraster: Baustein aus den Reitern ins Feld, Felder tauschen,
 // zurück in die Reiter = leeren. Klick wählt einen Baustein, Klick ins Feld setzt ihn.
 // =============================================================================
 import { useRef, useState, type PointerEvent as RPE } from 'react';
