@@ -1,4 +1,4 @@
-// Screenshots Wettbewerbe › Ligensystem › Ligaansehen (Wunsch Pascal 11/2026): Tabelle aller Ligen mit
+// Screenshots Wettbewerbe › Liga › Ligaansehen (früher unter Ligensystem) (Wunsch Pascal 11/2026): Tabelle aller Ligen mit
 // Ansehen/Vorsaison/Trend/Kaufkraft + Box Investoren; dazu Wettbewerbe › Liga einer Übersee-Liga.
 //   node scripts/run-ts.mjs tests/leaguerep-prep.ts test-output/leaguerep/stand.txt
 //   npm run build && SAVE=test-output/leaguerep/stand.txt node tests/leaguerep-shots.mjs [ordner] [präfix]
@@ -49,7 +49,7 @@ if (process.env.SAVE) {
 }
 
 await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click();
-await page.locator('.tn-sub-item:has-text("Ligensystem")').first().click();
+await page.locator('.tn-sub-item:has-text("Liga")').first().click();
 await page.waitForTimeout(600);
 await page.locator('.app-main .sub3-tabs .tab:has-text("Ligaansehen")').first().click();
 await page.waitForTimeout(800);

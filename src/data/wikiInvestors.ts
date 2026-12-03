@@ -10,7 +10,7 @@ export const INVESTORS_WIKI: WikiArticle = {
   title: 'Übersee-Ligen, Investoren & Kaufkraft',
   keywords: ['investor', 'investoren', 'staatsfonds', 'milliardär', 'kaufkraft', 'übersee', 'brasilien', 'argentinien', 'mexiko', 'usa', 'japan', 'china', 'saudi-arabien', 'ligaansehen', 'ansehen', 'stars', 'starspieler', 'gehalt'],
   body: `## Große Ligen außerhalb Europas
-Neben Europa laufen sieben große Ligen mit echten Kadern, Spieltagen, Pokal und Statistik: **Brasilien, Argentinien, Mexiko, USA, Japan, China und Saudi-Arabien**. Ihre Meister spielen im Kontinentalpokal und damit um den Transatlantik-Pokal bzw. das Klub-Weltturnier. Spielen kannst du dort nicht, aber du siehst sie unter Wettbewerbe › Liga (Länderwahl) und Wettbewerbe › Ligensystem.
+Neben Europa laufen sieben große Ligen mit echten Kadern, Spieltagen, Pokal und Statistik: **Brasilien, Argentinien, Mexiko, USA, Japan, China und Saudi-Arabien**. Ihre Meister spielen im Kontinentalpokal und damit um den Transatlantik-Pokal bzw. das Klub-Weltturnier. Spielen kannst du dort nicht, aber du siehst sie unter Wettbewerbe › Liga (Länderwahl) und im Länderprofil (Klick auf die Flagge, Reiter Ligensystem).
 
 Sie werden zu ihrer Zeit wichtig:
 - **Südamerika** ist sportlich von Anfang an stark (Transatlantik-Pokal), zahlt aber wenig – die Besten wechseln mit der Zeit nach Europa.
@@ -55,7 +55,7 @@ Staatliche Ligaprogramme bleiben meist im eigenen Land. Investoren, die vor dein
 Ein Investor macht den Verein über zwei, drei Jahre stärker – je mehr frisches Geld, desto mehr; KI-Vereine deiner Liga bekommen Geld vor ihrem Haushalt.
 
 ## Wo du es siehst
-Wettbewerbe › Ligensystem › **Ligaansehen**: alle Ligen nach Ansehen mit Vorsaison, Trend über fünf Jahre und Kaufkraft, daneben die aktiven Investoren. Neue Investoren meldet die Fußball-Chronik in den Nachrichten.`,
+Wettbewerbe › Liga › **Ligaansehen**: alle Ligen nach Ansehen mit Vorsaison, Trend über fünf Jahre und Kaufkraft, daneben die aktiven Investoren. Neue Investoren meldet die Fußball-Chronik in den Nachrichten.`,
 };
 
 /** Wiki-Artikel „Fehler der KI-Vereine“ (Wunsch Pascal 11/2026; game/aiJudgement.ts). */

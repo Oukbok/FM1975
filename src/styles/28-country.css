@@ -100,3 +100,7 @@
 .cnx-slots span.none { opacity: 0.5; }
 .cnx-slots .cnx-coef-go { margin-left: auto; }
 .cnx-slots em { flex-basis: 100%; font-style: normal; font-size: var(--fs-s); letter-spacing: 1px; text-transform: uppercase; color: var(--text-4); }
+/* Länderprofil › Ligensystem (einziger Ort des Ligensystems, Wunsch Pascal 12/2026): das Fenster
+   ist wie jedes .modal-xl um 1,3 vergrößert; der Inhalt der Box nimmt das zurück und zeigt die
+   Pyramide so groß und vollständig wie früher die eigene Seite unter Wettbewerbe. */
+.cnx-pyr > .dbox-body { zoom: 0.8; }

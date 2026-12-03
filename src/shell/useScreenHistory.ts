@@ -29,6 +29,8 @@ export function useScreenHistory(currentDate: string) {
     // 'supercup' ist kein Menüpunkt mehr: Wettbewerbe › Nationale Pokale › Gipfelpokal.
     let s = liveScreen(to);
     if (s === 'supercup') { presetSubTab('cup-tab', 'gipfel'); s = 'cup'; }
+    // 'ligensystem' ist kein Menüpunkt mehr (Ligensystem nur im Länderprofil): Wettbewerbe › Liga.
+    if (s === 'ligensystem') s = 'table';
     const cur = screenRef.current;
     if (s !== cur) setHist((h) => ({ back: [...h.back, cur].slice(-20), fwd: [] }));
     screenRef.current = s;

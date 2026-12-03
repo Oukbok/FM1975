@@ -1,6 +1,6 @@
-// Screenshots Wettbewerbe › Ligensystem mit Zeiträumen (Wunsch Pascal): aktueller Zeitraum, erster
+// Screenshots Länderprofil › Ligensystem mit Zeiträumen (früher Wettbewerbe › Ligensystem) (Wunsch Pascal): aktueller Zeitraum, erster
 // Zeitraum (1975er), archivierte Liga (DDR, aufgelöste Staaten) mit Stempel „Archiviert“; Pokale des
-// Landes neben der Pyramide (Trophäe + Auf/Ab je Liga), Reiter Ligen der Welt (die Fünfjahreswertung
+// Landes neben der Pyramide (Trophäe + Auf/Ab je Liga), Wettbewerbe › Liga › Ligen der Welt/Ligaansehen (die Fünfjahreswertung
 // steht unter Wettbewerbe › International – Screenshots dort: INTL=1 node tests/statsland-shots.mjs).
 //   npm run build && SAVE=public/saves/test-50-jahre.txt node tests/leaguehist-shots.mjs [ordner] [präfix]
 //   VIEW=1366x768 für kleine Bildschirme. Prüft Kopf-Überlauf, feste Boxgröße und JS-Fehler.
@@ -34,7 +34,7 @@ let baseSize = '';
 const shot = async (n) => {
   await page.waitForTimeout(700);
   const { over, size, scroll, boxOut, markOut, cupsOut, cupsN, tro } = await page.evaluate(() => {
-    const box = document.querySelector('.lp-box-page');
+    const box = document.querySelector('.cnx-modal .lp-box-page') ?? document.querySelector('.lp-box-page');
     const h = box?.querySelector('.dxh');
     const r = h?.getBoundingClientRect();
     const b = box?.getBoundingClientRect();
@@ -42,6 +42,8 @@ const shot = async (n) => {
     const stage = box?.querySelector('.lp-stage')?.getBoundingClientRect();
     const boxOut = stage ? [...box.querySelectorAll('.lp-box')].filter((x) => { const q = x.getBoundingClientRect(); return q.left < stage.left - 1 || q.right > stage.right + 1; }).length : 0;
     const markOut = [...(box?.querySelectorAll('.lp-box') ?? [])].filter((x) => { const q = x.getBoundingClientRect(); return [...x.querySelectorAll('.lp-mv, .lp-box-head')].some((m) => { const z = m.getBoundingClientRect(); return z.left < q.left - 1 || z.right > q.right + 1; }); }).length;
+    const lv = box?.querySelector('.lp-levels');
+    window.__lvOver = lv ? lv.scrollHeight - lv.clientHeight : 0;
     const cups = box?.querySelector('.lp-cups')?.getBoundingClientRect();
     const cupsOut = cups && b ? cups.bottom > b.bottom + 1 || cups.right > b.right + 1 : false;
     return {
@@ -55,7 +57,8 @@ const shot = async (n) => {
   if (markOut) errors.push(`${n}: ${markOut} Kästen mit überlaufenden Marken`);
   if (cupsOut) errors.push(`${n}: Pokal-Spalte ragt aus der Box`);
   if (!tro) errors.push(`${n}: keine Trophäe in den Liga-Kästen`);
-  console.log(`${n}: ${cupsN} Pokale, ${tro} Trophäen`);
+  const lvOver = await page.evaluate(() => window.__lvOver);
+  console.log(`${n}: ${cupsN} Pokale, ${tro} Trophäen, Pyramide ${lvOver > 1 ? `${lvOver} px Bildlauf` : 'passt'}`);
   if (over > 1) errors.push(`${n}: Kopfleiste läuft ${Math.round(over)} px über`);
   baseSize ||= size; if (size !== baseSize) errors.push(`${n}: Box ${size} statt ${baseSize}`);
   if (scroll) errors.push(`${n}: Seite scrollt`);
@@ -82,11 +85,23 @@ if (process.env.SAVE) {
   await startNewGame(page);
 }
 
+for (let k = 0; k < 4 && await page.locator('.pm-root').first().isVisible().catch(() => false); k++) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
+// Ligensystem steht nur noch im Länderprofil (Wunsch Pascal 12/2026): Flagge anklicken → Reiter Ligensystem.
 await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click();
-await page.locator('.tn-sub-item:has-text("Ligensystem")').first().click();
+await page.locator('.tn-sub-item:has-text("Liga")').first().click();
 await page.waitForTimeout(800);
+if (await page.locator('.tn-sub-item:has-text("Ligensystem")').count()) errors.push('Menüpunkt Ligensystem noch da');
+const openCountry = async (key) => {
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  await page.evaluate((k) => { const el = document.createElement('span'); el.setAttribute('data-country', k); el.id = 'lh-probe'; el.textContent = k; document.querySelector('.app-main')?.appendChild(el); }, key);
+  await page.locator('#lh-probe').click();
+  await page.evaluate(() => document.getElementById('lh-probe')?.remove());
+  await page.waitForTimeout(500);
+  await page.locator('.cnx-modal .cmx-tabs .tab:has-text("Ligensystem")').click();
+  await page.waitForTimeout(600);
+};
 const periodSel = () => page.locator('.lp-period-nav .sel3').first();
-const countrySel = () => page.locator('.lp-country-sel').first();
+await openCountry('Deutschland');
 const periods = await optionsOf(page, periodSel());
 console.log('Zeiträume Heimat:', periods.map((p) => p.label).join(' · '));
 await shot('heim_aktuell');
@@ -97,24 +112,22 @@ if (await page.locator('.lp-period-nav button[aria-label="Späterer Zeitraum"]')
   await shot('heim_zweiter');
 }
 await periodSel().click(); await page.waitForTimeout(200); await shot('heim_liste'); await page.keyboard.press('Escape');
-const countries = await optionsOf(page, countrySel());
-console.log('Länder:', countries.map((c) => c.label).join(' · '));
-for (const [v, n] of [['ddr', 'ddr'], ['a:Sowjetunion', 'urs'], ['a:Tschechoslowakei', 'tch'], ['a:England', 'eng']]) {
-  if (!countries.some((c) => c.value === v)) continue;
-  await pickOption(page, countrySel(), v);
+for (const [k, n] of [['DDR', 'ddr'], ['Sowjetunion', 'urs'], ['Tschechoslowakei', 'tch'], ['England', 'eng']]) {
+  await openCountry(k);
+  if (!await page.locator('.cnx-modal .lp-period-nav').count()) { console.log(`${n}: kein Ligensystem`); continue; }
   const ps = await optionsOf(page, periodSel());
   console.log(`Zeiträume ${n}:`, ps.map((p) => p.label).join(' · '), '| Stempel:', await page.locator('.lp-stamp').count());
   await shot(n);
   if (n === 'eng' && ps.length > 2) { await pickOption(page, periodSel(), { index: 0 }); await shot('eng_erster'); }
 }
-// Reiter Ligen der Welt (drittes Menü).
+await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+// Wettbewerbe › Liga: Reiter Ligen der Welt und Ligaansehen (drittes Menü).
 const tabShot = async (label, n, sel) => {
   await page.locator(`.app-main .sub3-tabs .tab:has-text("${label}")`).first().click();
   await page.waitForTimeout(700);
   const r = await page.evaluate((s) => {
     const rows = document.querySelectorAll(s).length;
-    const bad = [...document.querySelectorAll('.app-main .dbox')].filter((b) => b.scrollHeight > b.clientHeight + 2 && !b.querySelector('.lsv-list')).length;
-    return { rows, bad, scroll: document.scrollingElement.scrollHeight > window.innerHeight + 2, me: 0 };
+    return { rows, scroll: document.scrollingElement.scrollHeight > window.innerHeight + 2 };
   }, sel);
   if (!r.rows) errors.push(`${n}: keine Zeilen`);
   if (r.scroll) errors.push(`${n}: Seite scrollt`);
@@ -123,7 +136,11 @@ const tabShot = async (label, n, sel) => {
   console.log('Bild', `${outDir}/${tag}_${n}.png`);
 };
 await tabShot('Ligen der Welt', 'welt', '.lsv-list .lsv-row');
-await page.locator('.app-main .sub3-tabs .tab:has-text("Ligensystem")').first().click();
+await tabShot('Ligaansehen', 'ansehen', '.app-main .dbox');
+// Klick auf eine Liga der Welt springt in den Reiter Liga.
+await page.locator('.app-main .sub3-tabs .tab:has-text("Ligen der Welt")').first().click(); await page.waitForTimeout(500);
+await page.locator('.lsv-list .lsv-row').first().click(); await page.waitForTimeout(800);
+await page.screenshot({ path: `${outDir}/${tag}_welt_klick.png` });
 console.log(errors.length ? errors.join('\n') : 'Keine Fehler.');
 await browser.close();
 server.close();

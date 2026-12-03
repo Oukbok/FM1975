@@ -24,7 +24,8 @@ export type Screen = 'dashboard' | 'table' | 'fixtures' | 'squad' | 'lineup' | '
   | 'budget'
   // Bilanz über die Jahre + Kredite & Kapital (Finanzen › Bilanz / Kredite)
   | 'bilanz' | 'kredite'
-  // Übersicht Ligensystem (Wettbewerbe › Ligensystem)
+  // Früher Wettbewerbe › Ligensystem; nur noch Sprungziel → Wettbewerbe › Liga (useScreenHistory.ts).
+  // Das Ligensystem steht im Länderprofil (Wunsch Pascal 12/2026).
   | 'ligensystem'
   // Managerkarriere (Privat › Karriere)
   | 'karriere'
@@ -111,7 +112,6 @@ export const MENU_STRUCTURE: MainCat[] = [
   // Wettbewerbe (Wunsch Pascal 12/2026, früher „Statistiken“; Schlüssel bleibt 'statistiken').
   { key: 'statistiken', label: 'Wettbewerbe', icon: 'stats', dash: 'table', subs: [
     { screen: 'table', label: 'Liga', icon: 'stats' },
-    { screen: 'ligensystem', label: 'Ligensystem', icon: 'stats' },
     // Nationale Pokale (Wunsch Pascal): drittes Menü Landespokal | Gipfelpokal; 'supercup' ist nur
     // noch Sprungziel (→ Reiter Gipfelpokal, shell/useScreenHistory.ts).
     { screen: 'cup', label: 'Nationale Pokale', icon: 'trophy', tight: true },
@@ -152,7 +152,6 @@ export const NATIONAL_MENU: MainCat[] = [
     { screen: 'weltmeisterschaft', label: 'Weltmeisterschaft', icon: 'trophy' },
     { screen: 'europameisterschaft', label: 'Europameisterschaft', icon: 'trophy' },
     { screen: 'table', label: 'Liga', icon: 'stats' },
-    { screen: 'ligensystem', label: 'Ligensystem', icon: 'stats' },
     { screen: 'international', label: 'International', icon: 'international' },
     { screen: 'auszeichnungen', label: 'Auszeichnungen', icon: 'trophy' },
   ] },

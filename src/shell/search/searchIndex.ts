@@ -28,8 +28,8 @@ import { haysOf, keysOf, type SearchEntry } from './searchCore';
 const EXTRA_PAGES: { label: string; area: string; screen: string; tab: [string, string]; also?: string }[] = [
   { label: 'Fünfjahreswertung', area: 'Wettbewerbe › International', screen: 'international', tab: ['intl-tab', 'coef'], also: 'Koeffizient Europaverband' },
   { label: 'Welt (Transatlantik-Pokal, Klub-Weltturnier)', area: 'Wettbewerbe › International', screen: 'international', tab: ['intl-tab', 'welt'] },
-  { label: 'Ligen der Welt', area: 'Wettbewerbe › Ligensystem', screen: 'ligensystem', tab: ['ls-tab', 'world'], also: 'Ligaruf' },
-  { label: 'Ligaansehen', area: 'Wettbewerbe › Ligensystem', screen: 'ligensystem', tab: ['ls-tab', 'rep'], also: 'Investoren Kaufkraft' },
+  { label: 'Ligen der Welt', area: 'Wettbewerbe › Liga', screen: 'table', tab: ['table-tab', 'world'], also: 'Ligaruf' },
+  { label: 'Ligaansehen', area: 'Wettbewerbe › Liga', screen: 'table', tab: ['table-tab', 'rep'], also: 'Investoren Kaufkraft' },
   { label: 'Weltrangliste', area: 'Wettbewerbe › Nationalteams', screen: 'nationalteams', tab: ['nationalteams', 'ranking'], also: 'Elo' },
   { label: 'Gipfelpokal', area: 'Wettbewerbe › Nationale Pokale', screen: 'cup', tab: ['cup-tab', 'gipfel'], also: 'Auftaktpokal' },
 ];
