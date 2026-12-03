@@ -1818,7 +1818,7 @@ Ein Klick auf das Lauf-Symbol in der Bank schickt einen Ersatzspieler zum Aufwä
 Angezeigt wird nur, was es damals schon gab: Schüsse, Ecken, Fouls, Karten und Abseits immer; **Schüsse aufs Tor** ab 1985, **Ballbesitz** ab 1992, **Zweikampfquote** ab 1998, **Pässe, Passquote und Laufleistung** ab 2003, **Großchancen** ab 2013, **Expected Goals** ab 2016. Auch der Kommentar verändert sich: Libero und Bananenflanke in den Siebzigern, Gegenpressing und Halbräume heute, Videobeweis ab 2017.
 
 ## Abwechslung im Text
-Der Kommentar wird aus einer Grammatik mit vielen ineinander verschachtelten Bausteinen gebaut (\`data/ticker/\`). Ein Gedächtnis verhindert, dass dieselbe Formulierung kurz hintereinander auftaucht; Wetter, Derby, Pokal, Spielstand und Epoche verändern die Wortwahl.`,
+Der Kommentar wird aus einer Grammatik mit vielen ineinander verschachtelten Bausteinen gebaut (\`data/ticker/\`). Ein Gedächtnis verhindert, dass dieselbe Formulierung kurz hintereinander auftaucht; Wetter, Derby, Pokal, Spielstand und Epoche verändern die Wortwahl. Hinweise auf einen Regelwechsel (Rückpassregel, Bosman-Urteil, Auswärtstore …) erscheinen nur in den ersten rund zehn Jahren danach als Neuigkeit – später ist die Regel selbstverständlich und wird nicht mehr erwähnt bzw. neutral beschrieben.`,
   },
   PLAYER_INSTR_WIKI,
   OPP_FOCUS_WIKI,

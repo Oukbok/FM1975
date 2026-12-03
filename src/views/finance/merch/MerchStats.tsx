@@ -1,5 +1,6 @@
 // Fanartikel › Statistiken: Verkäufe je Artikel, Umsatzentwicklung, Trikots (bzw. Poster) je Spieler.
 import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
+import { isRuleNews } from '../../../data/ruleNews';
 import { useState } from 'react';
 import RangeSeg, { effectiveRange, seasonSpan, seasonsInRange, useChartRange, type ChartRange } from '../../../ui/RangeSeg';
 import type { Club, Player } from '../../../types';
@@ -113,7 +114,7 @@ function PlayerBox({ g, club, shop, year, focus, setFocus }: Props & { focus: Fo
           </tbody>
         </table>
       </>}
-      <div className="dnote mt8">{flock ? 'Seit 1995/96 tragen Fan-Trikots Namen und feste Rückennummern – gut sechs von zehn werden beflockt.' : 'Trikots mit Spielernamen gibt es erst ab 1995/96 – bis dahin zeigt sich die Beliebtheit an Postern und Autogrammkarten.'}</div>
+      <div className="dnote mt8">{flock ? `${isRuleNews(FLOCK_YEAR, year) ? 'Seit 1995/96 tragen Fan-Trikots' : 'Fan-Trikots tragen'} Namen und feste Rückennummern – gut sechs von zehn werden beflockt.` : 'Trikots mit Spielernamen gibt es erst ab 1995/96 – bis dahin zeigt sich die Beliebtheit an Postern und Autogrammkarten.'}</div>
     </DashBox>
   );
 }

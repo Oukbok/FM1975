@@ -17,6 +17,7 @@
 //      (≤ 6 Monate) ohne Vereinsgespräch einen Vorvertrag unterschreiben.
 // =============================================================================
 import { setRole } from './squadRolesGame';
+import { isRuleNews } from '../data/ruleNews';
 import { signAsYouth } from './youthContract';
 import { roleLabel } from '../engine/squadRoles';
 import { ddrTransferBlocker } from './ddrHome';
@@ -256,7 +257,7 @@ export function startTalk(g: Game, playerId: string, opts: { preContract?: boole
     pRound: 0, pPatience: 100, log: [],
   };
   if (freeAgent) {
-    t.log.push({ date: today, who: 'info', text: `Sein Vertrag bei ${seller.name} endet im Sommer. Nach dem Bosman-Urteil kann er ablösefrei einen Vorvertrag unterschreiben.` });
+    t.log.push({ date: today, who: 'info', text: `Sein Vertrag bei ${seller.name} endet im Sommer. ${isRuleNews(1996, Number(today.slice(0, 4))) ? 'Nach dem Bosman-Urteil kann er' : 'Er kann'} ablösefrei einen Vorvertrag unterschreiben.` });
   } else {
     t.log.push({ date: today, who: 'info', text: `Dein Sportdirektor schätzt die Forderung von ${seller.name} auf ${fmtPrice(t.estimate[0])} bis ${fmtPrice(t.estimate[1])}.` });
     if (pos.untouchable) t.log.push({ date: today, who: 'verein', text: `${p.lastName} ist für uns eigentlich unverkäuflich. Wenn, dann nur für sehr viel Geld.` });

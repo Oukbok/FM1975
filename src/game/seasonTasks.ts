@@ -10,6 +10,7 @@
 // verschwinden beim nächsten Öffnen. Epochen-Tipps: data/briefings/eraTips.ts.
 // =============================================================================
 import { playerLevel } from './state';
+import { isRuleNews } from '../data/ruleNews';
 import { POSITION_GROUPS, Player, PositionGroup } from '../types';
 import { bosmanActive, seasonEndYear } from '../engine/contractTalks';
 import { destinationsFor } from '../engine/trainingCamp';
@@ -123,7 +124,7 @@ export function seasonTasks(g: Game, sit?: BriefingSituation, changes: GameChang
     add({ id: 'contracts', level: bosman ? 'dringend' : 'wichtig', icon: 'contracts', where: 'Kader › Verträge',
       title: running.length === 1 ? `Vertrag von ${nameOf(running[0])} läuft aus` : `${running.length} Stammspieler-Verträge laufen aus`,
       text: `${listNames(running)} – Vertrag endet zum Saisonende. `
-        + (bosman ? 'Seit Bosman gehen sie dann ablösefrei: verlängern oder rechtzeitig verkaufen.'
+        + (bosman ? `${isRuleNews(1996, endYear) ? 'Seit Bosman gehen sie dann' : 'Dann gehen sie'} ablösefrei: verlängern oder rechtzeitig verkaufen.`
           : 'Ablöse bekommst du auch danach, aber unzufriedene Spieler drängen weg – entscheide früh.') });
   }
 

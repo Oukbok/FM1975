@@ -41,7 +41,7 @@ export const LEXICON: Grammar = {
     '@-1984 Im Radio würde man jetzt sagen: Ein Spiel mit offenem Visier.',
     '@-1989 Ein Spiel wie aus dem Bilderbuch der alten Schule: Manndeckung und lange Bälle.',
     '@-1991 Der Libero schaltet sich immer wieder mit ein.',
-    '@1992- Seit der Rückpassregel muss jeder Torwart auch mitspielen können.',
+    '@1992-2001 Seit der Rückpassregel muss jeder Torwart auch mitspielen können.',
     '@1995-2005 Viererkette und Raumdeckung – das neue Zauberwort an der Seitenlinie.',
     '@2008- Gegenpressing, wie es im Lehrbuch steht.',
     '@2012- Viel Bewegung zwischen den Linien, die Halbräume sind besetzt.',
