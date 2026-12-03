@@ -33,6 +33,7 @@ function page({ screen, g, rerender, setScreen, onWatch, onReplayDraw, onOpenEdi
     case 'dashboard': return <Dashboard g={g} national={view === 'national'} onGoto={setScreen} onWatch={onWatch} onChange={ch} onOpenEditor={onOpenEditor} />;
     case 'nationalteam': return <P.NationalTeamView g={g} onChange={ch} onGoto={setScreen} />;
     case 'table': return <P.TableView g={g} />;
+    case 'ligensystem': return <P.TableView g={g} />; // altes Sprungziel, siehe useScreenHistory.ts
     case 'fixtures': return <P.FixturesView g={g} onWatch={onWatch} onGoto={setScreen} />;
     case 'squad': return <P.SquadView g={g} onChange={ch} />;
     case 'lineup': return <P.LineupView g={g as never} onChange={ch} onGoto={setScreen} />;
@@ -84,7 +85,6 @@ function page({ screen, g, rerender, setScreen, onWatch, onReplayDraw, onOpenEdi
     case 'international': return <P.InternationalView g={g} onWatch={onWatch} onReplayDraw={onReplayDraw} />;
     case 'halle': return <P.IndoorView g={g} onChange={ch} />;
     case 'auszeichnungen': return <P.AwardsView g={g} />;
-    case 'ligensystem': return <P.LeagueSystemView g={g} onChange={ch} onGoto={setScreen} />;
     case 'trainingslager': return <P.TrainingCampView g={g} onChange={ch} />;
     case 'kabine': return <P.DressingRoomView g={g} onChange={ch} />;
     case 'trainerteam': return <P.TrainerTeamView g={g} onChange={ch} />;

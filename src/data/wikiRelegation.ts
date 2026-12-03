@@ -55,7 +55,7 @@ In vielen Ländern und Epochen entscheiden **Entscheidungsspiele** über Auf- un
 
 ### Wo du es siehst
 - **Wettbewerbe › Liga:** Relegationsplätze haben eine eigene, gelbe Farbe; unter der Tabelle stehen Format, Paarungen, Ergebnisse und Sieger (Klick auf ein Spiel deines Landes öffnet den Spielbericht) – auch für frühere Saisons und für Auslandsligen.
-- **Wettbewerbe › Ligensystem:** Marke am Liga-Kasten (z. B. „Relegation“, „Play-offs“), der Zeiger zeigt das Format, etwa „16. gegen 3. der 2. Liga (Hin/Rück)“.
+- **Länderprofil › Ligensystem:** Marke am Liga-Kasten (z. B. „Relegation“, „Play-offs“), der Zeiger zeigt das Format, etwa „16. gegen 3. der 2. Liga (Hin/Rück)“.
 - **Nachrichten:** Paarungen nach dem letzten Spieltag, Ergebnis jeder Relegation.
 
 ### Formate je Land

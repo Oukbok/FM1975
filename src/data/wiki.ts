@@ -404,7 +404,7 @@ Die einmalig vergrößerte 1. Liga (und die vergrößerte 2. Liga) werden **ab d
 ## Start in der DDR
 Bei einem Startjahr von 1975 bis 1990 kannst du im Assistenten unter **Verein** auch die **DDR** als Land wählen – und dort einen Verein der **DDR-Oberliga** oder der **DDR-Liga**.
 
-- **Deine Liga** bekommt volle Kader, die andere DDR-Liga und die **1. Liga mit ihrem Unterbau laufen simuliert** im Hintergrund mit (zu sehen unter Wettbewerbe › Liga bzw. Ligensystem, die DDR ist dort vorgewählt).
+- **Deine Liga** bekommt volle Kader, die andere DDR-Liga und die **1. Liga mit ihrem Unterbau laufen simuliert** im Hintergrund mit (zu sehen unter Wettbewerbe › Liga, die Pyramide im Länderprofil der DDR).
 - **DDR-Liga:** Historisch spielte sie in mehreren Staffeln; das Spiel führt **eine Staffel mit den 16 stärksten Vereinen** der Vorsaison. Die zwei Besten steigen auf, die zwei Letzten der Oberliga ab, die Letzten der DDR-Liga tauschen mit den Bezirksligen – dein Verein steigt nie in die Bezirksliga ab.
 - **Regeln:** 2 Punkte je Sieg, Geld in **Mark der DDR** (ab der Währungsunion am 1. Juli 1990 D-Mark), im Kader nur Spieler aus der DDR. Vor dem **Mauerfall (9. November 1989)** kannst du keine Spieler aus dem Westen oder dem Ausland verpflichten, Auslandsvereine bieten nicht für deine Spieler, und es gibt keine Hallenturniere im Westen. Danach ist der Markt offen.
 - **Pokal:** Du spielst den **FDGB-Pokal** mit den Vereinen deiner Liga und Amateurmannschaften aus der DDR.
@@ -975,9 +975,9 @@ Beim Start erscheint ein Menü mit:
     title: 'Übersicht Ligensystem',
     keywords: ['ligensystem', 'pyramide', 'fünfjahreswertung', 'koeffizient', 'startplätze', 'relegation', 'aufstiegsrunde', 'pokale', 'trophäe', 'landespokal', 'gipfelpokal', 'ebene', 'aufstieg', 'abstieg', 'amateurligen', 'pool', 'ddr', 'ausland', 'ligareform', 'unterbau', 'archiv', 'archiviert', 'zeitraum', 'zeiträume', 'abschlusstabelle', 'sowjetunion', 'jugoslawien', 'tschechoslowakei', 'staffeln', 'ligen der welt'],
     body: `## Übersicht Ligensystem
-Unter **Wettbewerbe › Ligensystem** (und im Assistenten „Neues Spiel“) siehst du die Ligapyramide der laufenden Saison als klickbare Kästen. Oben wählst du das Land: **alle Länder alphabetisch in einer Liste**, vorgewählt ist dein Heimatland. Ligen, die es in der Saison nicht mehr gibt (DDR nach der Wiedervereinigung, aufgelöste Staaten), stehen mit **„(Archiv)“** dahinter (siehe „Archivierte Ligen“) – ihre alten Tabellen findest du unter Wettbewerbe › Liga, wo die Länderwahl genauso aufgebaut ist.
+Das Ligensystem eines Landes siehst du über seine **Flagge**: Ein Klick auf eine Flagge oder einen Ländernamen öffnet das Länderprofil, dort zeigt der Reiter **Ligensystem** die Ligapyramide der laufenden Saison als klickbare Kästen (im Assistenten „Neues Spiel“ steht sie beim gewählten Land). Ligen, die es nicht mehr gibt (DDR nach der Wiedervereinigung, aufgelöste Staaten), zeigen ihren letzten Stand (siehe „Archivierte Ligen“) – ihre alten Tabellen findest du unter Wettbewerbe › Liga.
 
-Die Seite hat zwei Reiter: **Ligensystem** und **Ligen der Welt**. Die Fünfjahreswertung steht unter **Wettbewerbe › International › Fünfjahreswertung**.
+**Ligen der Welt** und **Ligaansehen** stehen als Reiter unter **Wettbewerbe › Liga**, die Fünfjahreswertung unter **Wettbewerbe › International › Fünfjahreswertung**.
 
 - **Kasten:** Trophäe der Liga (Meisterschale der 1. Ebene, Meisterteller einer Staffel darunter, DDR-Meisterpokal), Name, Zahl der Vereine, Meister-/Europapokalplätze und Auf- und Abstieg als Marken: **„3 Auf“** = direkte Aufsteiger, **„Aufstiegsrunde“** = die Staffelmeister (ab 2012/13 auch der Zweite der Regionalliga Südwest) spielen in gelosten Duellen weniger Plätze aus, **„+1 bester Zweiter“** = der stärkste Zweite aller Staffeln steigt mit auf (2. Liga Nord/Süd bis 1980/81), **„3 Ab“** = Absteiger, **„Relegation“/„Play-offs“** (gelbe Raute) = Entscheidungsspiele um einen Platz nach den Regeln des Landes und der Saison (Zeiger auf die Marke zeigt das Format, Artikel „Relegation & Play-offs“). Die Zahlen kommen aus derselben Rechnung wie der Saisonwechsel. „Dein Verein“ markiert deine Liga.
 - **Pokale des Landes (rechts):** Landespokal (in der DDR FDGB-Pokal), Gipfelpokal bzw. Auftaktpokal und in Deutschland der Junioren-Pokal – je mit Trophäe, Format, Stand der Saison und Sieger (sonst dem letzten bekannten). Darunter der Platz des Landes in der Fünfjahreswertung mit seinen Startplätzen der nächsten Saison; „Ganze Wertung“ springt nach Wettbewerbe › International › Fünfjahreswertung. Trophäenfotos erscheinen automatisch, sobald es für eine Trophäe ein Foto gibt – sonst die gezeichnete Trophäe.
@@ -992,7 +992,7 @@ Oben rechts im Kopf der Box wählst du – wie die Saison unter Wettbewerbe › 
 - **Laufender Zeitraum:** wie bisher die Pyramide der laufenden Saison mit der aktuellen Tabelle.
 
 ### Archivierte Ligen
-Ligen, die es nicht mehr gibt – die **DDR** ab 1991/92 sowie **Sowjetunion**, **Jugoslawien** (beide ab 1992/93) und **Tschechoslowakei** (ab 1993/94) –, bleiben in der Länderwahl. Sie zeigen immer ihren **letzten Stand** mit dem roten Stempel **„Archiviert“** und der Zeile „Diese Liga existiert seit … nicht mehr“; frühere Zeiträume dieser Ligen kannst du weiter durchblättern.
+Ligen, die es nicht mehr gibt – die **DDR** ab 1991/92 sowie **Sowjetunion**, **Jugoslawien** (beide ab 1992/93) und **Tschechoslowakei** (ab 1993/94) –, behalten ihr Ligensystem im Länderprofil. Sie zeigen immer ihren **letzten Stand** mit dem roten Stempel **„Archiviert“** und der Zeile „Diese Liga existiert seit … nicht mehr“; frühere Zeiträume dieser Ligen kannst du weiter durchblättern.
 
 ### Fünfjahreswertung
 Die ganze Wertung steht unter **Wettbewerbe › International › Fünfjahreswertung** (letzter Reiter): eine Tabelle aller Länder, sortierbar nach **Gesamt** oder der **laufenden Saison** (Klick auf den Spaltenkopf).
@@ -1035,7 +1035,7 @@ Weltdaten gibt es für alle Länder, die im Europapokal spielten (40 Länder ein
 ### Simulationstiefe
 - **Deine Liga:** volle Kader, jedes Spiel mit der Match-Engine.
 - **Übrige Ligen deines Landes und die DDR:** Spielplan und Tabelle Spieltag für Spieltag, Ergebnis aus der Vereinsstärke.
-- **Alle anderen Länder:** 1. und 2. Liga ebenfalls **Spieltag für Spieltag** – Hin- und Rückrunde, Ergebnis aus Vereinsstärke und Heimvorteil, Punkteregel des Landes, Auf- und Abstieg; zu sehen unter **Wettbewerbe › Liga** (Länderwahl) und als Überblick unter **Wettbewerbe › Ligensystem** („Ligen der Welt“). Die Endtabelle bestimmt Meister und Europapokal-Starter des Landes. Dazu kommt in jedem Land der **Landespokal mit echten Runden** (alle Erst- und Zweitligisten, jede Runde neu gelost) und die **Einzelwertungen** (Torschützen, Vorlagen, Scorer, Karten, Weiße Weste) je Liga und Pokal aus dem Spielerpool. In den stärksten Ländern laufen auch die **3. und 4. Liga** Spieltag für Spieltag mit (ohne Kader und Einzelwertungen, Artikel „Ligareformen im Ausland“). Eine Wahl je Land („Spiel für Spiel“ oder „Hintergrund“) gibt es nicht mehr: jede Liga wird gleich gespielt, das kostet kaum Rechenzeit und wenig Speicher. Ältere Spielstände werden beim Laden umgestellt; die laufende Auslandssaison wird dabei einmal neu ausgespielt.
+- **Alle anderen Länder:** 1. und 2. Liga ebenfalls **Spieltag für Spieltag** – Hin- und Rückrunde, Ergebnis aus Vereinsstärke und Heimvorteil, Punkteregel des Landes, Auf- und Abstieg; zu sehen unter **Wettbewerbe › Liga** (Länderwahl) und als Überblick unter **Wettbewerbe › Liga › Ligen der Welt**. Die Endtabelle bestimmt Meister und Europapokal-Starter des Landes. Dazu kommt in jedem Land der **Landespokal mit echten Runden** (alle Erst- und Zweitligisten, jede Runde neu gelost) und die **Einzelwertungen** (Torschützen, Vorlagen, Scorer, Karten, Weiße Weste) je Liga und Pokal aus dem Spielerpool. In den stärksten Ländern laufen auch die **3. und 4. Liga** Spieltag für Spieltag mit (ohne Kader und Einzelwertungen, Artikel „Ligareformen im Ausland“). Eine Wahl je Land („Spiel für Spiel“ oder „Hintergrund“) gibt es nicht mehr: jede Liga wird gleich gespielt, das kostet kaum Rechenzeit und wenig Speicher. Ältere Spielstände werden beim Laden umgestellt; die laufende Auslandssaison wird dabei einmal neu ausgespielt.
 
 ### Editor
 Im Datensatz-Editor (Bereich **Weltdaten**) sind alle Länder – auch Deutschland – bearbeitbar: Vereine (Name, Kürzel, Stadt, Farben) und je Saison 1./2. Liga in Tabellenreihenfolge, Pokalsieger und Europapokal-Teilnehmer. Geänderte deutsche Namen gelten auch für die Startvereine von 1975.`,
@@ -2159,7 +2159,7 @@ Die Wahl steht nach dem Start fest. Spielstände aus älteren Versionen laufen o
 Das Land, in dem du spielst, wird nie verändert: Seine Vereine haben volle Kader, ihre Stärke kommt aus den Spielern. Es zählt aber in der Fünfjahreswertung mit und kann so andere Länder verdrängen. Spielst du in einem anderen Land, läuft Deutschland im Hintergrund mit eigenem Ligaruf.
 
 ### Wo du ihn siehst
-Unter **Wettbewerbe › Ligensystem** zeigt die Tabelle „Ligen der Welt“ je Land die höchste Liga, den Spieltag (gespielt/gesamt), den Tabellenführer und den Ligaruf mit der Veränderung zur Vorsaison; der Hinweis daneben nennt den historischen Wert der Zeit. Ein Klick auf ein Land öffnet dessen Tabelle unter Wettbewerbe › Liga.
+Unter **Wettbewerbe › Liga** zeigt der Reiter „Ligen der Welt“ je Land die höchste Liga, den Spieltag (gespielt/gesamt), den Tabellenführer und den Ligaruf mit der Veränderung zur Vorsaison; der Hinweis daneben nennt den historischen Wert der Zeit. Ein Klick auf ein Land öffnet dessen Tabelle unter Wettbewerbe › Liga.
 
 ### Grundlage
 Die historische Kurve ist aus der Fünfjahreswertung je Jahrzehnt abgeleitet (z. B. 1975–79 Westdeutschland vor England und Belgien, 1991–95 Italien klar vorn, 1996–2000 Spanien vor Italien, 2004–08 England knapp vor Spanien, 2020–24 England vor Italien und Spanien) – grob übersetzt, keine Messwerte.`,
@@ -3643,7 +3643,7 @@ Ein Klick auf eine **Flagge** oder einen **Ländernamen** (Weltrangliste, Nation
 - **Länderspiele:** Bilanz der Saison mit Platz in der Weltrangliste, nächste Termine, alle gespeicherten Länderspiele, das laufende Turnier mit Gruppe und K.-o.-Runden sowie die WM- und EM-Sieger seit deinem Start.
 - **Nationalkader:** das aktuelle Aufgebot (vor der ersten Berufung der Saison: wen der Nationaltrainer heute berufen würde) mit Gesicht, Position, Alter, Verein, Länderspielen und Stärke, Kennzahlen des Kaders und die nächsten Kandidaten.
 - **Ligen:** Tabellen der 1. und 2. Liga (laufend oder letzte gespeicherte Saison), Meister und Pokalsieger je Saison – vor deinem Start aus den Weltdaten – und die Rekordmeister. Der Knopf öffnet das Land unter **Wettbewerbe › Liga**.
-- **Ligensystem:** die Pyramide des Landes mit allen Ebenen und Zonen.
+- **Ligensystem:** die Pyramide des Landes mit allen Ebenen und Zonen, Zeiträumen gleicher Struktur, den Pokalen des Landes und seinem Platz in der Fünfjahreswertung. Nur hier ist das Ligensystem zu sehen.
 
 ## Heimatland und DDR
 Für dein Heimatland und – mit Heimat Deutschland – die DDR zeigt das Profil dieselben Reiter aus den vollen Daten. Der Ligaruf des Heimatlandes ist nur ein Richtwert: Es wird nie gesteuert, seine Stärke kommt aus den echten Kadern.

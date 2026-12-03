@@ -90,7 +90,6 @@ export const CupView = lz(() => import('../views/stats/CupView'), 'CupView');
 export const InternationalView = lz(() => import('../views/stats/InternationalView'), 'InternationalView');
 export const IndoorView = lz(() => import('../views/stats/IndoorView'), 'IndoorView');
 export const AwardsView = lz(() => import('../views/stats/awards/AwardsView'), 'AwardsView');
-export const LeagueSystemView = lz(() => import('../views/stats/LeagueSystemView'), 'LeagueSystemView');
 export const WikiView = lz(() => import('../views/wiki/WikiView'), 'WikiView');
 export const CalendarView = lz(() => import('../views/office/CalendarView'), 'CalendarView');
 export const CareerView = lz(() => import('../views/office/CareerView'), 'CareerView');
