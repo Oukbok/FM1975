@@ -1,0 +1,36 @@
+# PR-Prüfung: Typprüfung + Build für jeden Pull Request (und von Hand).
+# Ersetzt als Prüfung die Cloudflare-Vorschau-Builds der PR-Zweige (in Cloudflare abgeschaltet,
+# Cloudflare baut nur main). Läuft nur, wenn sich Code ändert – reine Doku-PRs bleiben ohne Lauf.
+name: PR-Prüfung
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+
+# Neuer Push auf denselben PR bricht den laufenden Lauf ab.
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Typprüfung und Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typprüfung
+        run: npm run check
+      - name: Build
+        run: npm run build

@@ -70,11 +70,15 @@ jobs:
         continue-on-error: ${{ runner.os == 'Windows' }}
       # Windows: Installer als eigenes Artefakt (das, was man normalerweise herunterlädt), daneben
       # portable .exe + ZIP. Linux: AppImage. GitHub liefert jedes Artefakt als ZIP aus.
+      # Artefaktnamen dürfen kein „/“ enthalten (Zweige wie claude/…, Start von Hand).
+      - name: Name für Artefakte
+        shell: bash
+        run: echo "REF_SAFE=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_ENV"
       - name: Artefakt Windows-Installer
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
-          name: LegacyFC-Windows-Installer-${{ github.ref_name }}-${{ github.run_number }}
+          name: LegacyFC-Windows-Installer-${{ env.REF_SAFE }}-${{ github.run_number }}
           if-no-files-found: error
           retention-days: ${{ startsWith(github.ref, 'refs/tags/') && 90 || 14 }}
           compression-level: 0
@@ -83,7 +87,7 @@ jobs:
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
-          name: LegacyFC-Windows-Portable-${{ github.ref_name }}-${{ github.run_number }}
+          name: LegacyFC-Windows-Portable-${{ env.REF_SAFE }}-${{ github.run_number }}
           if-no-files-found: error
           retention-days: ${{ startsWith(github.ref, 'refs/tags/') && 90 || 14 }}
           compression-level: 0
@@ -94,7 +98,7 @@ jobs:
         if: runner.os == 'Linux'
         uses: actions/upload-artifact@v4
         with:
-          name: LegacyFC-Linux-${{ github.ref_name }}-${{ github.run_number }}
+          name: LegacyFC-Linux-${{ env.REF_SAFE }}-${{ github.run_number }}
           if-no-files-found: error
           retention-days: ${{ startsWith(github.ref, 'refs/tags/') && 90 || 14 }}
           compression-level: 0

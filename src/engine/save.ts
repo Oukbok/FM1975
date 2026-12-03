@@ -8,7 +8,7 @@
 // damit der Lade-Screen eine Vorschau anzeigen kann.
 // =============================================================================
 
-import { type SaveBackend, idbAvailable, idbBackend, pickSaveBackend } from './saveStore';
+import { type SaveBackend, desktopApi, idbAvailable, idbBackend, pickSaveBackend } from './saveStore';
 import { compressToUTF16, decompressFromUTF16 } from 'lz-string';
 
 /** Format-Version des Speicherstands (für spätere Migrationen). */
@@ -464,8 +464,11 @@ export function onSettingsSaved(f: (s: AppSettings) => void): () => void {
 // -----------------------------------------------------------------------------
 export interface BuiltinSave { file: string; name: string; clubName: string; season: string; gameDate: string; note?: string }
 
-/** Liste der Vorlagen (leer, wenn nicht vorhanden oder offline). */
+/** Liste der Vorlagen (leer, wenn nicht vorhanden oder offline). Die Desktop-Fassung liefert die
+ *  Test-Vorlagen nicht mit (desktop/package.json filtert `saves/`) – dort gar nicht erst fragen, sonst
+ *  meldet die Konsole einen 404 (bricht `npm run test:desktop` ab). */
 export async function fetchBuiltinSaves(): Promise<BuiltinSave[]> {
+  if (desktopApi()) return [];
   try {
     const r = await fetch('saves/index.json', { cache: 'no-cache' });
     if (!r.ok) return [];
