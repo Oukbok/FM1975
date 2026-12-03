@@ -25,7 +25,6 @@
 .tm-bar-team { display: flex; align-items: center; gap: 10px; padding: 0 22px; font-family: var(--font-display); font-size: 27px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; min-width: 0; border-bottom: 3px solid var(--text-4); }
 .tm-bar-team.home { justify-content: flex-end; }
 .tm-bar-team.mine { border-bottom-color: var(--accent); }
-.tm-bar-team.mine .tm-bar-name { color: var(--accent); }
 .tm-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tm-rank { color: var(--text-3); font-size: var(--fs-2xl); }
 .tm-bar-score { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 170px; padding: 0 18px; background: var(--panel-2); border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
@@ -54,27 +53,23 @@
 .tm-clock-txt b { font-family: var(--font-display); font-size: 25px; font-weight: 600; }
 .tm-clock-txt span { font-size: var(--fs-s); color: var(--text-3); text-transform: uppercase; letter-spacing: 0.6px; }
 
-/* Chancen-Meter */
+/* Chancen-Spielfeld (DangerMeter.tsx, Wunsch Pascal: TV-Perspektive, Grün/Gelb/Rot ohne Vereinsfarben) */
 .tm-meter { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.tm-meter-cells { display: flex; align-items: center; gap: 4px; }
-.tm-cell { width: 34px; height: 18px; border-radius: var(--r-s); background: var(--bar-track); box-shadow: inset 0 0 0 1px var(--border); transition: background-color 0.45s ease, box-shadow 0.45s ease; }
-.tm-cell.d0 { width: 22px; }
-.tm-cell.d0.lit { background: var(--text-4); }
-.tm-cell.d1.lit { background: var(--danger-1); box-shadow: none; }
-.tm-cell.d2.lit { background: var(--danger-2); box-shadow: none; }
-.tm-cell.d3.lit { background: var(--danger-3); box-shadow: none; }
-.tm-chev { width: 28px; text-align: center; font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 600; color: var(--text-4); transition: color 0.3s; }
-.tm-meter.lvl-3 .tm-chev.on { color: var(--danger-3); }
-.tm-meter.lvl-2 .tm-chev.on { color: var(--danger-2); }
-.tm-meter.lvl-1 .tm-chev.on { color: var(--danger-1); }
+.tm-pitch { width: 396px; height: 84px; perspective: 360px; display: flex; align-items: flex-end; justify-content: center; }
+.tm-pitch svg { display: block; width: 396px; height: 96px; overflow: visible; transform: rotateX(34deg); transform-origin: 50% 100%; }
+.tm-pg.a { fill: var(--pitch-grass-a); }
+.tm-pg.b { fill: var(--pitch-grass-b); }
+.tm-pz { fill-opacity: 0; transition: fill-opacity 0.45s ease; }
+.tm-pz.z1 { fill: var(--chance-1); }
+.tm-pz.z2 { fill: var(--chance-2); }
+.tm-pz.z3 { fill: var(--chance-3); }
+.tm-pz.lit { fill-opacity: 0.42; }
+.tm-pz.lit.cur { fill-opacity: 0.8; }
+.tm-pl { fill: none; stroke: var(--pitch-line); stroke-width: 1.8; }
+.tm-pspot { fill: var(--pitch-line); }
+.tm-pgoal { fill: none; stroke: var(--pitch-line); stroke-width: 1.5; transition: fill 0.3s, stroke 0.3s; }
+.tm-pgoal.on { fill: var(--chance-3); stroke: var(--chance-3); }
 .tm-meter-word { font-size: var(--fs-m); color: var(--text-3); min-height: 18px; white-space: nowrap; }
-/* Vereinsfarben (teamColors.ts): Heim links, Gast rechts; Stufe = Zahl der Felder + Deckkraft */
-.tm-meter.club .tm-cell.h.lit { background: var(--mc-home); }
-.tm-meter.club .tm-cell.a.lit { background: var(--mc-away); }
-.tm-meter.club .tm-cell.d1.lit { opacity: 0.7; }
-.tm-meter.club .tm-cell.d2.lit { opacity: 0.85; }
-.tm-meter.club.home .tm-chev.on { color: var(--mc-home); }
-.tm-meter.club.away .tm-chev.on { color: var(--mc-away); }
 .tm-meter.lvl-3 .tm-meter-word { color: var(--text); font-weight: 600; }
 
 /* Zeitleiste */
@@ -169,6 +164,8 @@
 .tm-tag { display: inline-flex; align-items: center; gap: 2px; font-size: var(--fs-s); font-weight: 600; padding: 0 6px; border-radius: var(--r-m); border: 1px solid var(--border); color: var(--text-2); white-space: nowrap; }
 .tm-tag.rein { border-color: var(--green); color: var(--green); }
 .tm-tag.raus { border-color: var(--red); color: var(--red); }
+/* Tor-Symbol hinter dem Namen ohne Kasten (Wunsch Pascal 12/2026) */
+.tm-tag.goal { border: none; padding: 0 2px; }
 .tm-status { display: inline-flex; gap: 4px; justify-content: center; align-items: center; }
 .tm-warm { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 32px; border-radius: var(--r-m); border: 1px solid var(--border); background: var(--panel-2); cursor: pointer; opacity: 0.55; }
 .tm-warm:hover:not(:disabled) { opacity: 1; border-color: var(--text-3); }
@@ -325,7 +322,7 @@
 .tm-chip:disabled { opacity: .4; cursor: not-allowed; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tm-cell, .tm-chev, .tm-tl-fill, .tm-tl-ball, .tm-clock-fg, .tm-ref-bar i { transition: none; }
+  .tm-pz, .tm-pgoal, .tm-tl-fill, .tm-tl-ball, .tm-clock-fg, .tm-ref-bar i { transition: none; }
   .tm-tk-row.fresh, .tm-tk-susp, .tm-tk-susp.rolling, .tm-cs, .tm-bar-score.tense > div { animation: none; }
 }
 .tm-talk-stats { flex: 1; min-height: 0; overflow-y: auto; border-radius: var(--r-m); background: var(--panel); border: 1px solid var(--border); padding-top: 10px; }
