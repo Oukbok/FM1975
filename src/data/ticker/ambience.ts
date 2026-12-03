@@ -36,7 +36,7 @@ export const AMBIENCE: Grammar = {
     '?derby Die Stimmung ist aufgeheizt, jeder Zweikampf wird bejubelt.', 'Der Trainer von {t} gestikuliert an der Seitenlinie.',
     'Auf der Bank von {o} wird diskutiert.', '{p} bindet sich die Schuhe neu.', 'Ein Balljunge ist schnell und bringt den Ball zurück.',
     '@-1989 Bratwurstduft zieht über die Stehplätze.', '@-1994 Ein Fotograf hinter dem Tor wechselt den Film.', '@2005- Die Ersatzspieler machen sich am Rand warm.',
-    '@2005- Die Werbebanden blinken – das Geschäft läuft mit.', '@1990-2004 Die Prismenbanden drehen sich – das Geschäft läuft mit.', '#zeitgeist#', 'Der Schiedsrichter lässt viel laufen.', 'Der Schiedsrichter pfeift kleinlich heute.',
+    '@2005- Die Werbebanden blinken – das Geschäft läuft mit.', '@1990-2004 Die Prismenbanden drehen sich – das Geschäft läuft mit.', '#zeitgeist#', 'Der Schiedsrichter lässt viel laufen.', 'Der Schiedsrichter pfeift heute kleinlich.',
     '?eigen Deine Elf hat gerade das Heft in der Hand.', '?gegner Deine Mannschaft läuft gerade hinterher.',
   ],
   stat_line: [
@@ -49,6 +49,6 @@ export const AMBIENCE: Grammar = {
     'Ein Zuschauer rennt aufs Feld und wird von den Ordnern abgeführt.', '@-1995 Ein Linienrichter muss seine Fahne reparieren lassen.',
     '?schnee Ein Schneeball fliegt Richtung Eckfahne. Die Fans haben Langeweile.', 'Ein Flitzer! Das Publikum feiert ihn mehr als den Fußball.',
     'Der Kapitän von {t} bespricht etwas mit dem Schiedsrichter.', 'Kurze Unterbrechung – {p} hat einen Schuh verloren.',
-    '@-1990 Stadionsprecher: „Der Fahrer des grünen Kombis bitte zum Ausgang!“', '@2000- Kurze Pause – ein Tor-Netz hat ein Loch und wird geflickt.',
+    '@-1990 Stadionsprecher: „Der Fahrer des grünen Kombis bitte zum Ausgang!“', '@2000- Kurze Pause – ein Tornetz hat ein Loch und wird geflickt.',
   ],
 };

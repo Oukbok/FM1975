@@ -43,7 +43,7 @@ export const INDOOR_MORE: Grammar = {
     '{team} hat die zwei Minuten überstanden.', 'Wieder fünf gegen fünf.', 'Die Strafbank ist leer, {team} wieder komplett.', 'Gleichzahl auf dem Feld.',
   ],
   half: [
-    'Pause in der {hall} – {score}.', 'Die erste Hälfte ist vorbei. {score}.', 'Kurze Pause, es steht {score}.', 'Halbzeitpfiff bei {score}.',
+    'Pause in der {hall} – {score}.', 'Die erste Hälfte ist vorbei. {score}.', 'Kurze Pause, es steht {score}.', 'Halbzeitpfiff beim Stand von {score}.',
     'Seitenwechsel – {score}.', '{score} zur Halbzeit.', 'Zehn Minuten sind gespielt, {score}.', 'Halbzeit in {city}: {score}.',
   ],
   second: [

@@ -52,7 +52,7 @@ export const ROLE_TEXT: Grammar = {
     '{p} geht kompromisslos dazwischen, {d} liegt am Boden – Ball gewonnen.',
     '{p} nimmt den Ball nicht an, er drischt ihn sofort nach vorn.',
     'Sicherheit vor Schönheit: {p} schlägt den Ball ins Seitenaus.',
-    '{p} steigt hoch und köpft weg, das war seiner.',
+    '{p} steigt hoch und köpft weg, der Ball gehört ihm.',
     '{tn} hat den Ball – {p} spielt ihn lang und hoch, ohne hinzusehen.',
     '{p} rammt sich in den Zweikampf, {d} prallt ab.',
     'Abschlag, {p} köpft zurück. Ein Duell nach seinem Geschmack.',
@@ -91,7 +91,7 @@ export const ROLE_TEXT: Grammar = {
     '{p} bietet sich zwischen den Ketten an, {tn} sucht ihn.',
     '{p} ist nach vorn gestartet, im Mittelfeld fehlt er jetzt.',
     '{d} verfolgt {p} bis tief in die eigene Hälfte.',
-    'Kurzer Doppelpass mit {p} im Halbraum, das war schnell.',
+    'Kurzer Doppelpass mit {p} im Halbraum, das geht schnell.',
   ],
   role_am_def: [
     '{p} arbeitet nach hinten und doppelt mit seinem Außenverteidiger.',
