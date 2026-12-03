@@ -99,7 +99,7 @@ async function launch(label) {
   });
   const page = await app.firstWindow();
   page.on('pageerror', (e) => errors.push(`${label} JS: ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(`${label} Konsole: ${m.text()}`); });
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(`${label} Konsole: ${m.text()}${m.location()?.url ? ` (${m.location().url})` : ''}`); });
   page.on('requestfailed', (r) => errors.push(`${label} Anfrage fehlgeschlagen: ${r.url()}`));
   page.on('request', (r) => { if (!/^(app|data|blob):/.test(r.url())) errors.push(`${label} Anfrage nach außen: ${r.url()}`); });
   await page.waitForSelector('.st-menu', { timeout: 30000 });
