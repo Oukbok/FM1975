@@ -153,11 +153,10 @@
 .tt-table tr.sel { background: var(--rl-me-bg); }
 
 /* ---- Turnierbaum (Wettbewerbe › Pokal/International): Maße der Paarungsliste ---- */
-.rb { gap: 16px; }
+.rb { gap: 16px; --rb-slot: 84px; }
 .rb-col { min-width: 190px; }
 .rb-head { font-size: var(--fs-s); padding: 0 2px 8px; margin-bottom: 8px; }
-.rb-ties { gap: 10px; }
-.rb-tie { padding: 6px 12px; font-size: var(--fs-xl); line-height: 30px; border-radius: var(--r-m); }
+.rb-tie { padding: 6px 12px; font-size: var(--fs-xl); line-height: 30px; border-radius: var(--r-m); height: calc(2 * 30px + 14px); }
 .rb-tie.mine { background: var(--rl-me-bg); }
 .rb-team { gap: 10px; color: var(--text-2); }
 .rb-team .cmp-team { gap: 10px; }
@@ -167,7 +166,7 @@
 .rb-lg { font-size: var(--fs-m); min-width: 14px; }
 .rb-note, .rb-dec, .rb-legs-txt { font-size: var(--fs-s); }
 .rb-score-txt { font-size: 15px; }
-.rb-pending { line-height: 30px; }
+.rb-pending { line-height: 30px; font-size: var(--fs-m); }
 .cmp-dot-box { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 
 /* Vertikal zentriert: Inline-Bausteine (Zone, Verein mit Wappen, Formkästchen) nicht auf der

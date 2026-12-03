@@ -81,12 +81,14 @@ export function CupRounds({ g, snap, onWatch, onReplayDraw }: {
       {view === 'groups' && gr ? (
         // Ligaphase/Gruppen wie eine Liga (Wunsch Pascal): links die Tabellen, rechts die Begegnungen
         // eines Spieltags – beides in derselben breiten Box, damit sich beim Wechsel zur K.-o.-Runde nichts verschiebt.
-        <div className={`cmp-cupsplit${gr.matches?.length ? '' : ' solo'}`}>
+        // Die rechte Spalte steht immer (Wunsch Pascal 12/2026): vergangene Saisons zeigen den letzten Spieltag,
+        // ältere Archive ohne Einzelspiele einen Hinweis – sonst springt die Tabelle beim Blättern in die Breite.
+        <div className="cmp-cupsplit">
           <div className="cmp-scroll cmp-groups">
             <GroupTables groups={gr.groups ?? []} club={club} zones={gr.zones ?? []} highlightId={g.managedClubId}
               wide={gr.kind === 'league'} extraAdvance={gr.extraAdvance ? new Set(gr.extraAdvance) : undefined} />
           </div>
-          {!!gr.matches?.length && <GroupDay key={`${snap.key}-${snap.season}-${gr.index}`} g={g} snap={snap} round={gr} onWatch={snap.source === 'live' ? watch : undefined} />}
+          <GroupDay key={`${snap.key}-${snap.season}-${gr.index}`} g={g} snap={snap} round={gr} onWatch={snap.source === 'live' ? watch : undefined} />
         </div>
       ) : view === 'tree' ? (
         <div className="cmp-scroll">
@@ -170,13 +172,14 @@ function GroupDay({ g, snap, round, onWatch }: { g: Game; snap: CompSnapshot; ro
   return (
     <div className="cmp-cupday">
       <div className="cmp-cupday-head">
-        <b>Begegnungen · {md + 1}. Spieltag</b>
+        <b>{mds.length ? `Begegnungen · ${md + 1}. Spieltag` : 'Begegnungen'}</b>
         <span className="dbtnrow">
           <button className="b3 b3-s b3-icon" disabled={i <= 0} onClick={() => setMd(mds[i - 1])} aria-label="Vorheriger Spieltag" title="Vorheriger Spieltag"><Icon name="navPrev" size={16} /></button>
           <button className="b3 b3-s b3-icon" disabled={i >= mds.length - 1} onClick={() => setMd(mds[i + 1])} aria-label="Nächster Spieltag" title="Nächster Spieltag"><Icon name="navNext" size={16} /></button>
         </span>
       </div>
       <div className="md-list cmp-scroll">
+        {!mds.length && <div className="dnote">Für diese Saison sind nur die Abschlusstabellen gespeichert.</div>}
         {dates.map((d) => (
           <div key={d} className="md-day">
             <div className="md-date">{CalendarEngine.formatDate(d)}</div>

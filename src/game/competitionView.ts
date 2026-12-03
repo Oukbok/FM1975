@@ -296,6 +296,10 @@ function tiesOfArch(cup: ArchCup, mid: string, key: CupKey, season: string): Rou
       index: i, name: r.n, drawn: true, kind: r.k === 'l' ? 'league' : r.k === 'g' ? 'groups' : 'ko', zones: z.zones,
       legs: r.l ? 2 : undefined,
       groups: r.g?.map((gr) => ({ name: gr.n, rows: gr.r.map((x) => ({ id: x[0], played: x[1], won: x[2], drawn: x[3], lost: x[4], gf: x[5], ga: x[6], pts: x[7] })) })),
+      matches: r.m?.map((x, j) => ({
+        id: `${i}-m${j}`, md: x[0], date: r.d?.[x[1]] ?? '', group: r.g?.[x[2]]?.n ?? '', home: x[3], away: x[4], hg: x[5], ag: x[6],
+        mine: x[3] === mid || x[4] === mid,
+      })),
       ties: r.t.map((t, j) => {
         const l = r.l?.[j];
         return {
