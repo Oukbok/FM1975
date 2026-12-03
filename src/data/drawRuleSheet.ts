@@ -14,6 +14,7 @@
 // =============================================================================
 import type { DrawComp } from '../types/draw';
 import type { DrawRules } from './drawHistory';
+import { isRuleNews } from './ruleNews';
 import { cupReplay, euroCompName, euroFormat, type StageSpec } from './euroFormats';
 
 export interface RuleItem {
@@ -88,7 +89,7 @@ export function ruleSheet(inp: RuleSheetInput): RuleItem[] {
     out.push({ title: 'Hin- und Rückspiel', text: 'Das Gesamtergebnis aus beiden Spielen entscheidet. Das Heimrecht im Rückspiel hat der Gegner des Hinspiels.' });
     out.push(fmt.awayGoals
       ? { title: 'Auswärtstore', text: 'Bei gleichem Gesamtergebnis kommt weiter, wer mehr Tore auswärts erzielt hat – auch Tore in der Verlängerung des Rückspiels zählen.' }
-      : { title: 'Auswärtstore', text: 'Zählen nicht mehr doppelt (seit 2021/22 abgeschafft).' });
+      : { title: 'Auswärtstore', text: isRuleNews(2021, y) ? 'Zählen nicht mehr doppelt (seit 2021/22 abgeschafft).' : 'Zählen nicht doppelt.' });
     out.push({ title: 'Bei Gleichstand', text: `${fmt.awayGoals ? 'Auch nach Auswärtstoren gleich: ' : 'Gleiches Gesamtergebnis: '}Verlängerung im Rückspiel, danach Elfmeterschießen. Im Hinspiel gibt es keine Verlängerung.` });
   } else {
     out.push({ title: 'Ein Spiel', text: st.draw === 'fixed' ? 'Ein Spiel im Stadion des Gruppensiegers.' : roundIndex === fmt.stages.length - 1 ? 'Endspiel als ein Spiel auf neutralem Platz.' : 'Ein Spiel entscheidet.' });

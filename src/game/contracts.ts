@@ -13,6 +13,7 @@
 import { bookAiSigning } from './signingFees';
 import { wageLimitFactor } from './budgetPlan';
 import { marketWage } from '../engine/clubEconomy';
+import { isRuleNews } from '../data/ruleNews';
 import { bosmanActive, contractDemand, evaluateOffer, seasonEndYear } from '../engine/contractTalks';
 import { bookTransfer } from '../engine/finances';
 import { clubWageLevel, economyScale, yearOf } from '../engine/economy';
@@ -242,9 +243,9 @@ export function handleContractExpiry(g: Game, today: string): void {
     pushMessage(g.messages, makeMessage({
       date: today, category: 'contract', from: 'Sportdirektor',
       subject: `${left.length} Spieler mit Vertragsende verlassen uns`,
-      shortText: bosman ? 'Ablösefrei – nach dem Bosman-Urteil gibt es keine Entschädigung mehr.' : `Ablöse-Einnahmen: ${fmtPrice(income)}.`,
+      shortText: bosman ? (isRuleNews(1996, year) ? 'Ablösefrei – nach dem Bosman-Urteil gibt es keine Entschädigung mehr.' : 'Ablösefrei – nach Vertragsende gibt es keine Entschädigung.') : `Ablöse-Einnahmen: ${fmtPrice(income)}.`,
       bodyText: `Diese Spieler hatten keinen neuen Vertrag und sind gewechselt:\n\n${left.join('\n')}\n\n${bosman
-        ? 'Seit dem Bosman-Urteil wechseln Spieler nach Vertragsende ablösefrei. Wichtige Verträge solltest du früh verlängern.'
+        ? `${isRuleNews(1996, year) ? 'Seit dem Bosman-Urteil wechseln Spieler' : 'Spieler wechseln'} nach Vertragsende ablösefrei. Wichtige Verträge solltest du früh verlängern.`
         : year >= 1991
           ? 'Auch ohne Vertrag steht uns noch eine Ablöse zu – noch: Ein belgischer Profi klagt vor Gericht gegen diese Regel.'
           : 'Auch ohne Vertrag steht uns noch eine Ablöse zu – so will es das Transferrecht.'}`,

@@ -88,7 +88,8 @@ export function tacticEraNotes(year: number): { now: string[]; next: { year: num
   const now: string[] = [];
   if (year < 1990) now.push('Abseits schon bei gleicher Höhe – Steilpässe laufen öfter ins Abseits.');
   else if (year < 2005) now.push('Gleiche Höhe ist kein Abseits mehr (seit 1990).');
-  else now.push('Passives Abseits wird nicht mehr gepfiffen (seit 2005) – die Falle ist riskanter.');
+  else if (year < 2015) now.push('Passives Abseits wird nicht mehr gepfiffen (seit 2005) – die Falle ist riskanter.');
+  else now.push('Passives Abseits wird nicht gepfiffen – die Falle ist riskant.');
   if (year < 1992) now.push('Der Torwart darf Rückpässe aufnehmen.');
   else now.push('Rückpassregel: der Torwart muss mitspielen.');
   if (year < ZONE_FROM) now.push('Manndeckung mit Libero ist Standard.');
