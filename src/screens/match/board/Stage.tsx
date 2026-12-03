@@ -35,7 +35,7 @@ export function Stage({ g, sim, info, score, pens, clock, revealing, shownSeq, h
   const strength = (s: Side) => Math.round(onPitch(sim.team(s)).reduce((x, m) => x + rating(m), 0) / 11);
   const ht = sim.period >= 2 || sim.phase === 'halftime' ? sim.halftimeScore : null;
   const [label, sub] = splitLabel(info.label);
-  const colors = useMemo(() => stageColors(H, A), [H, A]);
+  const colors = useMemo(() => stageColors(H, A, 'light'), [H, A]);
   return (
     <div className="tm-stage">
       <div className="tm-comp"><div>{label}{sub && <span> · {sub}</span>}{pens && <b> · {pens[0]}:{pens[1]} i.E.</b>}</div>
