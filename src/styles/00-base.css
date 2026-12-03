@@ -36,7 +36,10 @@
      ui/clubAccent.ts): Rot für Flächen/Hauptknopf, aufgehellt für Schrift/Linien auf dunklem Grund. */
   --accent-fallback: #c8202a; --accent-fallback-ink: #ffffff; --accent-fallback-dark: #e0646f;
   /* Startbildschirm „Glanz“ (Mockup 6, 3.12.2026): Abdunkelung links, Flutlicht-Glühen warm/kühl. */
-  --st-shade-rgb: 6, 8, 12; --st-glow-rgb: 255, 244, 222; --st-glow-warm-rgb: 255, 222, 170; --st-glow-cool-rgb: 225, 235, 255;
+  /* Farben des Spielwappens (Fackel, 3.12.2026): Salbeigrün, Nachtblau, Creme – Startbildschirm. */
+  --logo-sage: #9cb685; --logo-sage-light: #bcd3a8; --logo-navy: #022142; --logo-navy-deep: #010f20; --logo-cream: #f5ecd9; --logo-cream-dim: #c9d2c2;
+  --logo-cream-rgb: 245, 236, 217;
+  --st-shade-rgb: 1, 15, 32; --st-glow-rgb: 255, 244, 222; --st-glow-warm-rgb: 255, 222, 170; --st-glow-cool-rgb: 225, 235, 255;
   --accent: var(--club-accent, #c8202a);
   --accent-dim: var(--club-accent-hover, #a81a23);
   --accent-ink: var(--club-accent-ink, #ffffff);   /* Text auf Akzentflächen */

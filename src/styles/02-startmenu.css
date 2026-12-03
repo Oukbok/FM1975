@@ -236,28 +236,28 @@
    STARTBILDSCHIRM „ABENDHIMMEL“: Tribünenfoto (1970er · 1990er · 2020er) als
    Vollbild, Logo im Himmel oben links, Menü als Leiste auf dem Rasen
    rechts unten (dunkelt die anderen Epochen ab und färbt das Bild um).
-   Akzent = Ersatz-Rot ohne Verein (Wunsch Pascal 1.12.2026, statt Bernstein): Fläche/Hauptknopf
-   --accent-fallback, Schrift und Linien auf dem dunklen Bild aufgehellt --accent-fallback-dark.
+   Farben = Spielwappen (Wunsch Pascal 3.12.2026): Akzent Salbeigrün, Abdunklung Nachtblau, Schrift Creme;
+   nur „Beenden“ bleibt rot (Signal).
    ============================================================================= */
 .st-start {
-  --st-accent: var(--accent-fallback-dark);
-  --st-primary: var(--accent-fallback);
-  --st-on: var(--accent-fallback-ink);
-  --st-ink: #fbf3e6;
-  --st-muted: #ecd9c4;
-  --st-panel: 20, 15, 18;
-  /* Menü als Textliste (Mockup 7): Schrift und Trennlinien; Rot = --st-accent. */
-  --st-btn-ink: rgba(251, 243, 230, 0.82);
-  --st-btn-ink-hover: #ffffff;
-  --st-btn-rule: rgba(255, 255, 255, 0.22);
+  --st-accent: var(--logo-sage-light);
+  --st-primary: var(--logo-sage);
+  --st-on: var(--logo-navy);
+  --st-ink: var(--logo-cream);
+  --st-muted: var(--logo-cream-dim);
+  /* Menü als Textliste: Schrift und Linien */
+  --st-btn-ink: rgba(var(--logo-cream-rgb), 0.82);
+  --st-btn-ink-hover: var(--logo-cream);
+  --st-btn-rule: rgba(var(--logo-cream-rgb), 0.2);
+  --st-btn-quit: var(--accent-fallback-dark);
   --st-btn-quit-hover: #ff7c86;
-  --st-btn-new-hover: #b8e59a; /* sanftes Grün für „Neues Spiel“ beim Hover */
+  --st-btn-new-hover: var(--logo-sage-light); /* „Neues Spiel“ ist schon hell, Hover daher Salbeigrün */
   position: relative;
   width: 100%;
   height: 100%;
   min-height: calc(100 * var(--vh, 1vh));
   overflow: hidden;
-  background: #120d12;
+  background: var(--logo-navy-deep);
   color: var(--st-ink);
   font-family: var(--font-ui);
 }
@@ -287,7 +287,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(var(--deep-rgb), 0.55) 0%, rgba(var(--deep-rgb), 0) 28%, rgba(var(--deep-rgb), 0) 72%, rgba(8, 10, 8, 0.78) 100%);
+  background: linear-gradient(180deg, rgba(var(--st-shade-rgb), 0.55) 0%, rgba(var(--st-shade-rgb), 0) 28%, rgba(var(--st-shade-rgb), 0) 72%, rgba(var(--st-shade-rgb), 0.8) 100%);
 }
 /* Wappen + Schriftzug oben links (Mockup 6, Wunsch Pascal 3.12.2026). */
 .st-crest {
@@ -381,7 +381,7 @@
 .st-btn:active:not(:disabled) { transform: none; } /* Klick bewegt nichts (globale 1-px-Regel button:active aus, Wunsch Pascal) */
 .st-btn[data-tone="new"] { color: var(--st-btn-ink-hover); }
 .st-btn[data-tone="new"]:hover:not(:disabled) { color: var(--st-btn-new-hover); } /* „Neues Spiel“ ist schon weiß, Hover daher sanft grün (Wunsch Pascal) */
-.st-btn[data-tone="quit"] { margin-top: 26px; color: var(--st-accent); }
+.st-btn[data-tone="quit"] { margin-top: 26px; color: var(--st-btn-quit); }
 .st-btn[data-tone="quit"]:hover:not(:disabled) { color: var(--st-btn-quit-hover); }
 
 /* Karte „Weiterspielen“ rechts unten: zuletzt gespeicherter Stand, Knopf lädt ihn direkt. */
@@ -436,6 +436,8 @@
 }
 .st-img { animation: st-zoom 60s ease-in-out infinite alternate; }
 .st-img img { filter: saturate(0.82) contrast(1.08) brightness(0.9); }
+/* Nachtblauer Farbschleier: färbt das Foto zum Wappen hin (Himmel/Schatten blau, Lichter bleiben warm). */
+.st-img::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--logo-navy); mix-blend-mode: soft-light; opacity: 0.55; }
 @keyframes st-zoom { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-50%, -50%) scale(1.06); } }
 .st-glow, .st-rays { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; }
 .st-glow i {
@@ -475,7 +477,7 @@
   animation: st-drift 28s ease-in-out infinite alternate;
 }
 @keyframes st-drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
-.st-vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 90% at 60% 45%, transparent 55%, rgba(var(--shade-rgb), 0.55) 100%); }
+.st-vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 90% at 60% 45%, transparent 55%, rgba(var(--st-shade-rgb), 0.6) 100%); }
 .st-grain {
   position: absolute;
   inset: 0;
@@ -504,7 +506,7 @@
   justify-content: center;
   padding: 40px 24px;
   overflow-y: auto;
-  background: rgba(8, 6, 10, 0.55);
+  background: rgba(var(--st-shade-rgb), 0.6);
   backdrop-filter: blur(3px);
 }
 .st-sub > * { width: 100%; max-width: 720px; margin: auto 0; }
