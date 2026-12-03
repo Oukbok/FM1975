@@ -22,6 +22,7 @@ import { PlayerInfoButton } from '../../../components/playerCard/PlayerCardFloat
 import type { Position } from '../../../types';
 import type { PointerEvent as RPE } from 'react';
 import type { DndState } from '../useDnd';
+import { fitProps, listFit } from '../../../components/lineup/FitGlow';
 
 export function PlayerTable({ sim, side, d, sel, drag, down, onPick, onPlayer }: {
   sim: MatchSim; side: Side; d: Draft; sel: string | null; drag: DndState; down: (e: RPE, key: string) => void;
@@ -31,6 +32,9 @@ export function PlayerTable({ sim, side, d, sel, drag, down, onPick, onPlayer }:
   const nowOn = new Set(onPitch(sim.team(side)).map((m) => m.id));
   const early = gradeEarly(sim);
   const t = sim.team(side);
+  // Vom Feld gezogen: Bankzeilen leuchten nach Eignung für dessen Position, wie die Bankkarten (FitGlow, Wunsch Pascal).
+  const dragged = drag?.key ? t.players.find((x) => x.id === drag.key) : undefined;
+  const srcPos = dragged ? d.slots.find((s) => d.map[s.id] === dragged.id)?.position : undefined;
   const row = (m: MPlayer, onField: boolean) => {
     const sid = playerSlot(d, m.id);
     const pos = sid ? d.slots.find((s) => s.id === sid)?.position ?? m.pos : null;
@@ -38,10 +42,12 @@ export function PlayerTable({ sim, side, d, sel, drag, down, onPick, onPlayer }:
     const st = onField ? draftStrength(sim, side, d, m.id) : Math.round(m.p.overall);
     const playing = nowOn.has(m.id) || m.minuteIn > 0;
     const slotPos = (onField && pos ? pos : m.p.naturalPosition) as Position;
-    const suit = positionSuitability(m.p, slotPos);
+    const glow = listFit(srcPos, m.p, onField);
+    const suit = glow ?? positionSuitability(m.p, slotPos);
+    const fp = fitProps(glow);
     return (
-      <tr key={m.id} className={`lu-row tm-cs-row ${onField ? 'field' : 'bench'} ${sel === m.id ? 'sel' : ''} ${tag ?? ''} ${drag?.over === m.id ? 'over' : ''} ${drag?.key === m.id ? 'dragging' : ''} ${m.injured ? 'out' : ''}`}
-        data-dnd={m.id} data-pid={m.id} onPointerDown={(e) => down(e, m.id)} tabIndex={0} onClick={() => onPick(m.id)} onKeyDown={(e) => { if (e.key === 'Enter') onPick(m.id); }}>
+      <tr key={m.id} className={`lu-row tm-cs-row ${onField ? 'field' : 'bench'} ${sel === m.id ? 'sel' : ''} ${tag ?? ''} ${drag?.over === m.id ? 'over' : ''} ${drag?.key === m.id ? 'dragging' : ''} ${m.injured ? 'out' : ''} ${fp.cls}`}
+        style={fp.style} data-dnd={m.id} data-pid={m.id} onPointerDown={(e) => down(e, m.id)} tabIndex={0} onClick={() => onPick(m.id)} onKeyDown={(e) => { if (e.key === 'Enter') onPick(m.id); }}>
         <td className="lu-c-pos"><PosTag pos={slotPos} className={onField ? undefined : 'lu-pos-dim'} /></td>
         <td className="pl-c-player">
           <span className="pl-player">

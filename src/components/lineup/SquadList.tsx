@@ -12,6 +12,7 @@ import type { Player, Position } from '../../types';
 import { POSITION_NAMES_DE, positionSuitability, suitabilityColor } from '../../engine/positions';
 import { PlayerFitness, PlayerFreshness, PlayerMorale, MORALE_100, playerMorale100, fitness100 } from '../status';
 import { PosTag } from '../PosBadge';
+import { fitProps, listFit } from './FitGlow';
 
 export interface ListRow { p: Player; pos: Position | null; slotId?: string; benchIndex?: number }
 
@@ -60,9 +61,11 @@ const drop2kind = (k: string | null) => !k ? null : k.startsWith('slot:') || k =
 /** Unbesetzter Platz der Startelf (bleibt in der Liste als leere Position stehen). */
 export interface FreeSlot { slotId: string; pos: Position }
 
-export default function SquadList({ xi, free = [], slotOrder = [], bench, reserve, benchSize, captainId, hover, dragId, full, onDown }: {
+export default function SquadList({ xi, free = [], slotOrder = [], bench, reserve, benchSize, captainId, hover, dragId, full, glowSrcPos, onDown }: {
   xi: ListRow[]; free?: FreeSlot[]; slotOrder?: string[]; bench: ListRow[]; reserve: ListRow[]; benchSize: number; captainId: string | null;
   hover: string | null; dragId: string | null; full: 'bench' | 'xi' | null;
+  /** Beim Ziehen vom Feld (FitGlow): Position des gezogenen Spielers; Bank/Reserve leuchten nach ihrer Eignung dafür. */
+  glowSrcPos?: Position | null;
   onDown: (e: RPE, p: Player) => void;
 }) {
   const [sort, setSort] = useState<SortKey>('pos');
@@ -71,20 +74,22 @@ export default function SquadList({ xi, free = [], slotOrder = [], bench, reserv
 
   const row = (r: ListRow) => {
     const p = r.p;
-    const suit = rowSuit(r);
+    const glow = listFit(glowSrcPos, p, !!r.slotId);
+    const suit = glow ?? rowSuit(r);
     const drop = r.slotId ? `slot:${r.slotId}` : r.benchIndex != null ? `bench:${r.benchIndex}` : 'reserve';
+    const fp = fitProps(glow);
     const flag = p.injury || p.availability === 'injured' ? <span className="lu-flag neg">verletzt</span>
       : p.suspensionMatches > 0 ? <SuspensionCard p={p} size={18} /> : null;
     return (
-      <tr key={p.id} className={`lu-row ${hover === drop && drop !== 'reserve' && !full ? 'over' : ''} ${dragId === p.id ? 'dragging' : ''} ${isOut(p) ? 'out' : ''}`}
-        data-lu-drop={drop} data-pid={p.id} onPointerDown={(e) => onDown(e, p)}>
+      <tr key={p.id} className={`lu-row ${hover === drop && drop !== 'reserve' && !full ? 'over' : ''} ${dragId === p.id ? 'dragging' : ''} ${isOut(p) ? 'out' : ''} ${fp.cls}`}
+        style={fp.style} data-lu-drop={drop} data-pid={p.id} onPointerDown={(e) => onDown(e, p)}>
         <td className="lu-c-pos"><PosTag pos={r.pos ?? p.naturalPosition} className={r.pos ? undefined : 'lu-pos-dim'} /></td>
         <td className="pl-c-player">
           <PlayerCell r={{ id: p.id, name: p.fullName, pos: p.naturalPosition, age: p.age, player: p }}
             sub={<>{p.shirtNumber ? <span className="lu-nr">{p.shirtNumber}</span> : null}{POSITION_NAMES_DE[p.naturalPosition] ?? p.naturalPosition}</>}
             tag={<>{captainId === p.id && <span className="lu-cap" title="Kapitän">K</span>}<YouthCallTag p={p} short />{flag}</>} />
         </td>
-        <td className="ctr"><span className="lu-suit" style={{ borderColor: suitabilityColor(suit) }}>{suit}</span></td>
+        <td className="ctr"><span className="lu-suit" style={{ borderColor: suitabilityColor(suit) }} title={glow != null && glowSrcPos ? `Eignung auf ${glowSrcPos}` : undefined}>{suit}</span></td>
         <td className="ctr"><PlayerFreshness p={p} /></td>
         <td className="ctr"><PlayerFitness p={p} /></td>
         <td className="ctr"><PlayerMorale p={p} /></td>

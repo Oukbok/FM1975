@@ -190,6 +190,7 @@ span.pl-money { font-weight: 400; }
 .lu-pl table.pl-table thead th.pl-w-slot { padding-left: calc(16px * var(--s)); }
 .lu-pl table.pl-table tr.lu-row { cursor: grab; }
 .lu-pl table.pl-table tr.lu-row:hover td { background: rgba(var(--ink-rgb), 0.04); }
+.lu-pl table.pl-table tr.lu-row.fit td { background: color-mix(in srgb, var(--fit) 13%, transparent); }
 .lu-pl table.pl-table tr.lu-row.over td { background: var(--accent-soft); }
 .lu-pl table.pl-table tr.lu-row.dragging td { opacity: .45; }
 .lu-pl table.pl-table tr.lu-row.out .pl-pname { color: var(--text-3); }
@@ -206,6 +207,8 @@ span.pl-money { font-weight: 400; }
 .lu-pl .lu-nr { font-weight: 700; color: var(--text-2); margin-right: calc(8px * var(--s)); }
 .lu-pl .pl-name .lu-cap { margin-left: 0; }
 .lu-pl .pl-name .lu-flag.neg { color: var(--neg); font-size: calc(17.33px * var(--s)); font-weight: 600; }
+/* Beim Ziehen (FitGlow, Wunsch Pascal): Zeile leicht in der Eignungsfarbe, die Eig.-Zahl leuchtet wie die Karten. */
+.lu-pl tr.lu-row.fit .lu-suit { border-color: var(--fit) !important; box-shadow: 0 0 0 1.5px var(--fit), 0 0 12px 1px color-mix(in srgb, var(--fit) 55%, transparent); border-radius: 4px; }
 .lu-pl .lu-suit { font-family: var(--font-ui); font-size: calc(22px * var(--s)); font-weight: 600; }
 .lu-pl table.pl-table thead th { letter-spacing: calc(0.5px * var(--s)); }
 .mk .pl-table th.pl-w-attr { width: calc(140px * var(--s)) !important; }
