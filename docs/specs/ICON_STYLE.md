@@ -33,9 +33,9 @@ den ruhigen Duotone-Look.
 
 ## 2. Das aktuelle Set (14 Icons)
 
-Alle Icons liegen doppelt vor: als Formdaten in `src/components/iconPaths.ts`
-(Single Source of Truth) und – daraus generiert – als Einzeldateien in
-`images/icons/`.
+Alle Icons liegen als Formdaten in `src/components/iconPaths.ts` (einzige Quelle).
+Die früheren Einzeldateien `images/icons/*.svg` wurden 12/2026 entfernt (vom Spiel nie geladen);
+die Spalte „Datei“ unten ist nur noch historisch.
 
 | Icon-Name (`IconName`) | Datei                       | Bedeutung / Verwendung            |
 |------------------------|-----------------------------|-----------------------------------|
@@ -54,8 +54,7 @@ Alle Icons liegen doppelt vor: als Formdaten in `src/components/iconPaths.ts`
 | `save`                 | `save.svg`                  | Speichern                         |
 | `matchball`            | `matchball.svg`             | Spiel / Spieltag / Anpfiff        |
 
-Die Referenzvorlage liegt unter
-`images/icons/_set-c-reference.png` (nicht löschen).
+Die frühere Referenzvorlage `images/icons/_set-c-reference.png` liegt nicht mehr im Repo.
 
 ---
 
@@ -88,23 +87,11 @@ import Icon from './components/Icon';
    `,
    ```
 
-2. **`.svg`-Datei erzeugen:** Im Projektordner ausführen:
-
-   ```bash
-   node scripts/gen-icons.mjs
-   ```
-
-   Das Skript liest `iconPaths.ts`, ersetzt die Farb-Platzhalter durch die
-   literalen Hex-Werte und schreibt `images/icons/<kebab-name>.svg`.
-   (Der Dateiname wird automatisch aus dem camelCase-Key abgeleitet, z. B.
-   `loadGame` → `load-game.svg`.)
-
-3. **Verwenden:** `<Icon name="myicon" />` – der Name ist dank
+2. **Verwenden:** `<Icon name="myicon" />` – der Name ist dank
    `IconName = keyof typeof RAW` typsicher.
 
 ### Checkliste vor dem Commit
 - [ ] Nur **eine** Farbfläche in Türkis (`%ACCENT%`), Rest Off-White (`%BASE%`).
 - [ ] `viewBox="0 0 24 24"`, optische Größe passt zu den bestehenden Icons.
 - [ ] Keine Outline/Glow/Schatten, weiche Rundungen.
-- [ ] `node scripts/gen-icons.mjs` ausgeführt, `.svg` liegt vor.
 - [ ] `npm run build` läuft fehlerfrei.
