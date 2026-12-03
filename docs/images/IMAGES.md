@@ -7,7 +7,7 @@ das Spiel läuft also auch ohne Bild. Ein Bild wird erst angezeigt, wenn es im j
 
 ## Stand und nächste Bilder (Stand 9. November 2026, Look „Akte 1975“)
 **Vorhanden:** Papiertextur, Aktenmappe (Newscenter), Zeitungs-Doppelseite (Presse), Ringbuch-Kalender, Einzelblatt, Pressefotos 1975 (Torjubel, Verletzung, Fans, Abpfiff, Kopfball, Stadion, Training, Auslosung, Vertrag, Vorstand, Zweikampf, Torschuss, Torwart),
-170 Spielergesichter Epoche 1970 (9 Gruppen, ohne Altersstufen und ohne Trikotmasken), Rasen für den Kartenverkauf, Startbildschirm-Tribüne.
+170 Spielergesichter Epoche 1970 (9 Gruppen, ohne Altersstufen und ohne Trikotmasken), Rasen für den Kartenverkauf, Startbildschirm-Tribüne, Spielwappen `start/legacy-fc-crest.webp` (Startbildschirm). Offen: neues Startbild (Prompts A–D in den Projektdateien `startscreen-glanz/hintergrund-prompts.md`), gleicher Dateiname `start-grandstand.webp`.
 
 **Als Nächstes (in dieser Reihenfolge):**
 1. **Pressefotos 1975** – alle 13 Motive vorhanden (Torjubel erscheint nur nach Siegen). Nächste Epoche: 1985, später 2000 und 2015.

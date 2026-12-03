@@ -15,7 +15,7 @@ Endung `.fm1975save`.
 | `desktop/preload.cjs` | Brücke zum Spiel (`window.fm1975Desktop`, Gegenstück `src/engine/saveStore.ts` `DesktopApi`) |
 | `desktop/saves.cjs` | Spielstände als Dateien (gzip, atomar, Sicherung) |
 | `desktop/sync-version.cjs` | übernimmt die Versionsnummer aus `package.json` |
-| `desktop/build/icon.png` | Programmsymbol 512 × 512 (Platzhalter aus dem Logo – vor Steam ersetzen) |
+| `desktop/build/icon.png`, `icon.ico` | Programmsymbol = Spielwappen (Fackel, Pascal 3.12.2026), PNG 1024 × 1024, ICO 16–256 px; Quelle `images/start/legacy-fc-crest.webp` |
 | `fonts/` | Schriften des Spiels (woff2 + `fonts.css` + Lizenzen) – gelten für Browser **und** Desktop |
 | `.github/workflows/desktop.yml` | baut Windows + Linux auf GitHub |
 
@@ -133,8 +133,7 @@ Spielstände liegen außerhalb des Programmordners und bleiben bei Updates und N
   1 GB / 200 Dateien.
 - **Steam Deck**: läuft mit dem Linux-Build bei 1280 × 800 (Test). Offen: Bedienung per Controller/Trackpad,
   Bildschirmtastatur für Namensfelder, „Deck Verified“-Prüfliste.
-- Programmsymbol ersetzen (`desktop/build/icon.png` ≥ 512 px, für Windows zusätzlich `build/icon.ico`),
-  Windows-Signatur (sonst SmartScreen-Warnung beim Installer außerhalb von Steam).
+- Windows-Signatur (sonst SmartScreen-Warnung beim Installer außerhalb von Steam).
 - Größe: `dist/saves` (Spielstand-Vorlagen für Tests, ≈ 96 MB) und `dist/assets/faces` (≈ 58 MB) machen den
   Großteil aus; vor Steam prüfen, welche Vorlagen ins Spiel gehören.
 - Rechte: Bilder (Wappen, Hintergründe, Gesichter) frei verwendbar, keine echten Namen (siehe CLAUDE.md);
