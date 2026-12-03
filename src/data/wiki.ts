@@ -1765,7 +1765,7 @@ Ein guter Schütze verbessert die jeweilige Situation – ein guter Elfmetersch�
     id: 'match',
     category: 'match',
     title: 'Nächstes Spiel, Textmodus und Simulation',
-    keywords: ['match', 'text', 'textmodus', 'live', 'kommentar', 'simulieren', 'schnell', 'wechsel', 'zuruf', 'halbzeit', 'ansprache', 'spannung', 'statistik', 'xg', 'nächstes spiel', 'vorschau', 'wetter', 'zuschauer', 'distanz', 'stadt', 'aufwärmen', 'co-trainer', 'schiedsrichter', 'formation', 'chancen-meter', 'wechsel-bildschirm'],
+    keywords: ['match', 'text', 'textmodus', 'live', 'kommentar', 'simulieren', 'schnell', 'wechsel', 'zuruf', 'halbzeit', 'ansprache', 'spannung', 'statistik', 'xg', 'nächstes spiel', 'vorschau', 'wetter', 'zuschauer', 'distanz', 'stadt', 'aufwärmen', 'co-trainer', 'schiedsrichter', 'formation', 'chancen-meter', 'chancen-spielfeld', 'wechsel-bildschirm'],
     body: `## Vor dem Anpfiff: „Nächstes Spiel“
 Erreicht der Vorlauf einen Tag mit einem Spiel deines Vereins (Liga, Pokal, Europapokal), hält er an und zeigt die Vorschau **Nächstes Spiel**:
 - **Bühne:** beide Wappen, Tabellenplätze, Stadion und Datum.
@@ -1790,7 +1790,7 @@ Den vollen Ticker behält der Spielstand für die **letzten zehn eigenen Spiele*
 
 ## Der Textmodus
 - **Kopf:** beide Wappen, Leiste „(Platz) Heim – Gast (Platz)“ mit Ergebnis und darunter dem Halbzeitstand, Trainer und **Mannschaftsstärke** beider Teams, die Spieluhr als Kreis.
-- **Chancen-Meter:** Zwischen den Teams zeigt ein Meter mit sieben Feldern, wer gerade angreift und wie gefährlich es wird – ein Feld Gelb (Aufbau), zwei Orange (gefährlich), drei Rot (Abschluss, Großchance), jeweils in Richtung der angreifenden Mannschaft. Danach gleitet es zur Mitte zurück.
+- **Chancen-Spielfeld:** Unter der Uhr zeigt ein kleines Spielfeld (schräg von der Tribüne gesehen), wer gerade angreift und wie gefährlich es wird. Die Heimmannschaft spielt nach rechts, die Gastmannschaft nach links. Jede Angriffshälfte hat drei Zonen, die sich Richtung Tor nacheinander füllen: Grün (Aufbau), Gelb (gefährlich), Rot im Strafraum (Großchance, das Tor leuchtet mit). Je weiter es zum Tor ausschlägt, desto größer die Chance. Danach leert sich das Feld wieder.
 - **Zeitleiste 0–90** (bzw. 120): Tore, Karten, Wechsel und Verletzungen beider Teams (oben Heim, unten Gast), Druckphasen als feine Balken und der Ball als Fortschritt.
 - **Ereignisliste:** Tabelle Min. | Erg. | Symbol | Wappen | Ereignis, neueste oben. Jede Szene ist ein Block – Aufbau, Verlauf und Abschluss stehen untereinander. Spielernamen erscheinen mit Position, deine in Bernstein, die des Gegners hellblau; ein Klick öffnet das Spielerprofil. Tore stehen fett mit „1:0 Name (n. Tor in dieser Saison)“. Reiter filtern: **Alles, Highlights, Tore, Wechsel, Karten**.
 - **Spannungsmoment:** Bei Großchancen, Elfmetern und direkten Freistößen flimmert im Block zuerst unleserlicher Text, der sich erst dann zu **TOR!**, **GEHALTEN!**, **DANEBEN!** oder **LATTE!** auflöst.

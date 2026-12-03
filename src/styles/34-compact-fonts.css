@@ -2101,7 +2101,6 @@
 [data-fs] .tm-scorers { font-size: 17.6px; }
 [data-fs] .tm-clock-txt b { font-size: 25px; }
 [data-fs] .tm-clock-txt span { font-size: var(--fs-s); }
-[data-fs] .tm-chev { font-size: var(--fs-2xl); }
 [data-fs] .tm-meter-word { font-size: var(--fs-m); }
 [data-fs] .tm-tl-tick em { font-size: var(--fs-s); }
 [data-fs] .tm-tabs button { font-size: var(--fs-xl); }

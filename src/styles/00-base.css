@@ -190,6 +190,10 @@
   --danger-1: #d7be5a;
   --danger-2: #e08a48;
   --danger-3: #e0545f;
+  /* Chancen-Spielfeld im Textmodus (Wunsch Pascal: Grün Aufbau → Gelb gefährlich → Rot Großchance, ohne Vereinsfarben) */
+  --chance-1: #6fd08f;
+  --chance-2: #e8c84a;
+  --chance-3: #e8505c;
   /* Trainingsbausteine je Gruppe (Training › Trainingsplan, views/training/plan/):
      ruhige, entsättigte Kennfarben – Fitness / Technik / Taktik / Sonstiges */
   --trc-fit: #c47883;
