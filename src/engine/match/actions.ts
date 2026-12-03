@@ -20,9 +20,13 @@ import type { BuildKind, ChanceKind, MPlayer, ShotOutcome } from './types';
 import { cardF, gkLongF } from './instr';
 
 /** Gesamtskala der Torgefahr (Kalibrierung über `node scripts/matchbench.mjs`). */
-const GOAL_SCALE = 0.82;
-/** Wie stark Schütze und Torwart durchschlagen (Exponenten auf das Verhältnis zu 62). */
-const FIN_EXP = 1.3, GK_EXP = 1.15;
+const GOAL_SCALE = 0.86;
+/**
+ * Wie stark Schütze und Torwart durchschlagen (Exponenten auf das Verhältnis zu 62). 12/2026 von 1,3/1,15
+ * auf 0,7/0,6 (Wunsch Pascal): Schütze und Torwart multiplizieren sich – ein Spitzenteam traf sonst weit
+ * über seinem xG (6,7 Tore aus 4,5 xG bei Stärkeunterschied 30). Echte Spitzenschützen liegen ≈ 10–20 % darüber.
+ */
+const FIN_EXP = 0.7, GK_EXP = 0.6;
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 

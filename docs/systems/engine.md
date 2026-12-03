@@ -11,3 +11,10 @@ Aus `CLAUDE.md` ausgelagert (12/2026), Inhalt unverändert. Inhalt: src/engine (
 - **Wer stellt sich dem Angreifer** (`match/attack.ts` `facingF`): Bei Kurzpass-Abschluss, Dribbling, Steilpass- und Konter-Laufduell wird der Verteidiger zuerst über einen Bewacher (Manndeckung, `markerOf`) gewählt, sonst gewichtet: Verteidiger × 2, direkter Gegenspieler auf seiner Seite (Rechtsaußen ↔ Linksverteidiger, zentral ↔ zentral) × 3, Gegenseite × 0,3. Ergebnis (`tests/guard-test.ts`): 88 % der Fouls in Angriffslage von Verteidigern, 71 % vom direkten Gegenspieler.
 - **Notbremse je Epoche** (`notbremseCard`): bis 1989 keine feste Strafe, 1990–2015 Rot (im Strafraum Elfmeter + Rot), ab 2016 im Strafraum zu 70 % nur Gelb. `actions.ts` `card(…, 'yellow')` erzwingt Gelb.
 - **Merkmale im Spiel**: `match/traitMods.ts` (siehe docs/systems/players.md › Teil 4a).
+
+### Favorit gegen Außenseiter (12/2026, Wunsch Pascal)
+- Anlass: Kantersiege wie 10:0 bei großem Stärkeunterschied (50-Jahre-Stand, Frankfurt Rot 96 gegen 60). Messung `node scripts/run-ts.mjs tests/gapbench.ts [n]` (`SAVE=…`, Standard 50-Jahre-Stand; Tabelle Stärkeunterschied → Siege/Remis/Tore/Schüsse/xG/Ballbesitz).
+- Abgeflacht: `skills.ts` `DUEL_K` 21 → 30 (jede Stufe eines Angriffs ist ein Duell, der Vorteil multipliziert sich), `actions.ts` `FIN_EXP`/`GK_EXP` 1,3/1,15 → 0,7/0,6 (Tore lagen weit über xG), `GOAL_SCALE` 0,82 → 0,86 (Epochen-Kalibrierung, `MODE=era` 4 Abweichungen).
+- Schongang `sim.ts` `easeOff`: ab drei Toren Führung Angriffsrate −15 % je Tor über zwei, höchstens −45 %.
+- Sahnetag des Außenseiters `sim.ts` `underdogDay`/`upsetChance`: ab 15 Punkten Mannschaftsstärke Chance 21 % (fällt auf 8 % ab 37), dann schrumpft der Unterschied um 90–130 % über `MPlayer.cond` beider Teams; eigener Zufall aus dem Startwert, `MatchSim.upset` = Seite des Außenseiters.
+- Ergebnis (50-Jahre-Stand): Unterschied 20 → 83 % Siege / 6 % Niederlagen, 3,4:0,8; 35 → 98 %, 5,4:0,4 (vorher 97 %/4,7:0,5 bzw. 100 %/9,9:0,2). `MODE=fav` Bester gegen Schwächster 1985 unverändert.
