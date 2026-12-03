@@ -6,7 +6,7 @@ import type { AppSettings } from '../../../engine/save';
 import { InfoTip } from '../../../ui/InfoTip';
 import { SPEEDS, type TextSpeed } from '../useTicker';
 
-const SPEED_LABEL: Record<TextSpeed, string> = { langsam: 'Langsam', normal: 'Normal', schnell: 'Schnell', rasant: 'Rasant' };
+export const SPEED_LABEL: Record<TextSpeed, string> = { langsam: 'Langsam', normal: 'Normal', schnell: 'Schnell', rasant: 'Rasant' };
 
 type BoolKey = 'matchAutoSubs' | 'matchStopSubs' | 'matchHalftimeTalk' | 'matchStopLate' | 'matchStopBehind' | 'matchSuspense';
 const OPTS: [BoolKey, string, boolean][] = [
@@ -46,6 +46,22 @@ export function OptionsBox({ settings, onSettings, speed, onSpeed }: {
           onChange={(e) => onSpeed(SPEEDS[Number(e.target.value)])} aria-label="Schnelligkeit des Tickers" />
         <b>{SPEED_LABEL[SPEEDS[idx]]}</b>
       </div>
+    </div>
+  );
+}
+
+/** Tempo-Knöpfe neben Pause/Vorspulen (Wunsch Pascal 12/2026): vier Stufen, je Stufe ein Dreieck mehr. */
+export function SpeedButtons({ speed, onSpeed }: { speed: TextSpeed; onSpeed: (s: TextSpeed) => void }) {
+  return (
+    <div className="tm-speedseg" role="radiogroup" aria-label="Tempo des Tickers">
+      {SPEEDS.map((s, i) => (
+        <button key={s} type="button" role="radio" aria-checked={speed === s} className={speed === s ? 'on' : ''}
+          title={`Tempo: ${SPEED_LABEL[s]}`} onClick={() => onSpeed(s)}>
+          <svg viewBox={`0 0 ${8 * (i + 1) + 2} 12`} width={8 * (i + 1) + 2} height={12} aria-hidden>
+            {Array.from({ length: i + 1 }, (_, k) => <polygon key={k} points={`${k * 8 + 1},1 ${k * 8 + 9},6 ${k * 8 + 1},11`} fill="currentColor" />)}
+          </svg>
+        </button>
+      ))}
     </div>
   );
 }

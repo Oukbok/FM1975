@@ -23,7 +23,7 @@ import { Stage } from './board/Stage';
 import { ShoutChip } from './board/ShoutTimer';
 import { TickerList } from './board/TickerList';
 import { LineupBoard } from './board/LineupBoard';
-import { OptionsBox, optOn } from './board/OptionsBox';
+import { OptionsBox, optOn, SpeedButtons } from './board/OptionsBox';
 import { RefereeBox, TablePanel } from './board/SidePanels';
 import { makeStopCheck, type StopOpts } from './board/stops';
 import { ChangesScreen, type ChangesTab } from './changes/ChangesScreen';
@@ -160,6 +160,7 @@ export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, on
               <button type="button" className="ms-btn" onClick={() => openChanges('aufstellung', 'taktik')} disabled={state.ended}>Taktik</button>
               <button type="button" className="ms-btn" onClick={() => setRtab('stats')}>Statistikzentrale</button>
               <button type="button" className={`ms-btn ${optsOpen ? 'on' : ''}`} onClick={() => setOptsOpen(!optsOpen)}>Einstellungen</button>
+              <SpeedButtons speed={speed} onSpeed={setSpeed} />
             </div>
             <div className="tm-round">
               <button type="button" className="tm-rbtn" onClick={() => setPaused(!state.paused)} disabled={state.ended}

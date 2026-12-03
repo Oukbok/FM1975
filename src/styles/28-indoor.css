@@ -235,8 +235,12 @@ tr.on .ix-pick-box { background: var(--accent); border-color: var(--accent); }
 .ix-stage .tm-clock-txt b { font-size: 20px; }
 /* Meter springt sofort auf die Stufe (eine Zeile = eine Szene), nur das Zurückfallen gleitet. */
 .ix-stage .tm-pz, .ix-stage .tm-pgoal { transition: none; }
-.ix-tl-bar { height: 52px; margin-top: 6px; }
-.ix-tl-bar .tm-tl-track { top: 20px; }
+.ix-tl-bar { display: block; height: 52px; margin: 6px 0 0; }
+.ix-tl-bar .tm-tl-track { top: 20px; height: 12px; transform: none; }
+.ix-tl-bar .tm-tl-tick { top: -4px; bottom: -4px; }
+.ix-tl-bar .tm-tl-mark { top: auto; transform: translateX(-50%); }
+.ix-tl-bar .tm-tl-mark.home { top: 0; }
+.ix-tl-bar .tm-tl-mark.away { bottom: 0; }
 @keyframes ix-pop { from { transform: scale(1.12); } to { transform: scale(1); } }
 .ix-ticker .tm-tk-line.ix-t-so-hit { color: var(--pos); }
 .ix-ticker .tm-tk-line.ix-t-so-miss { color: var(--neg); }

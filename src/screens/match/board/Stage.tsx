@@ -14,7 +14,6 @@ import type { Line } from '../../../data/ticker/narrator';
 import Icon from '../../../components/Icon';
 import { onPitch } from '../../../engine/match/state';
 import { rating } from '../../../engine/match/team';
-import { InfoTip } from '../../../ui/InfoTip';
 import { DangerMeter } from './DangerMeter';
 import { SHOUT_MINUTES, shoutLabel } from '../../../engine/match/shouts';
 import { stageColors } from './teamColors';
@@ -89,7 +88,7 @@ export function TeamInfo({ side, coach, strength, scorers }: { side: Side; coach
   return (
     <div className={`tm-tinfo ${side}`}>
       <div>Trainer: <b>{coach}</b></div>
-      <div>Mannschaftsstärke: <b>{strength}</b> <InfoTip k="mannschaftsstaerke" /></div>
+      <div>Mannschaftsstärke: <b>{strength}</b></div>
       <div className="tm-scorers">{scorers.map((x) => <span key={x.key}>{x.label}</span>)}</div>
     </div>
   );
@@ -159,36 +158,86 @@ function shoutSpans(evs: SimEvent[], shownSeq: number): Span[] {
   return out;
 }
 
+/** Symbole einer Spur so verteilen, dass sie sich nicht überdecken (Wunsch Pascal 12/2026):
+ *  dichte Gruppen werden um ihre Mitte aufgefächert, Abstand `gap` in % der Breite, Rand frei.
+ *  Ergebnis: Position in % je Marke (gleiche Reihenfolge wie `mins`). */
+export function spreadMarks(mins: number[], len: number, gap: number): number[] {
+  const order = mins.map((m, i) => ({ i, x: (Math.min(len, Math.max(0, m)) / len) * 100 })).sort((a, b) => a.x - b.x);
+  // Gruppen: [Start-Index, Anzahl, Mitte]; so lange zusammenlegen, bis sich keine mehr überlappen
+  let groups = order.map((o, k) => ({ from: k, n: 1, c: o.x }));
+  const left = (g: { n: number; c: number }) => g.c - ((g.n - 1) * gap) / 2;
+  for (let changed = true; changed;) {
+    changed = false;
+    const next: typeof groups = [];
+    for (const g of groups) {
+      const prev = next[next.length - 1];
+      if (prev && left(g) - (left(prev) + (prev.n - 1) * gap) < gap) {
+        const n = prev.n + g.n;
+        next[next.length - 1] = { from: prev.from, n, c: (prev.c * prev.n + g.c * g.n) / n };
+        changed = true;
+      } else next.push(g);
+    }
+    groups = next;
+  }
+  const out: number[] = new Array(mins.length);
+  for (const g of groups) {
+    const span = (g.n - 1) * gap;
+    const x0 = Math.min(100 - span, Math.max(0, g.c - span / 2));
+    for (let k = 0; k < g.n; k++) out[order[g.from + k].i] = x0 + k * gap;
+  }
+  return out;
+}
+
+/** Abstand der Symbole in % der Zeitleiste (Symbol 20 px + Luft bei ≈ 1300 px Breite). */
+const MARK_GAP = 1.9;
+
 /** Zeitleiste als reine Anzeige (Textmodus und Spielbericht).
+ *  Aufbau von oben (Wunsch Pascal 12/2026, nichts überlappt): Spur Heim-Ereignisse | Momentum mit
+ *  Zeitbalken in der Mitte | Spur Gast-Ereignisse | Minuten. Dichte Ereignisse fächern auf (spreadMarks).
  *  `colors` [Heim, Gast]: Momentum-Säulen in der Vereinsfarbe (teamColors.ts). */
 export function TimelineView({ len, now, momentum, marks, spans, colors }: { len: number; now: number; momentum: readonly number[]; marks: Mark[]; spans?: Span[]; colors?: [string, string] }) {
   const pct = (m: number) => `${(Math.min(len, Math.max(0, m)) / len) * 100}%`;
   const ticks = len === 120 ? [0, 15, 30, 45, 60, 75, 90, 105, 120] : [0, 15, 30, 45, 60, 75, 90];
+  const lane = (side: Side) => {
+    const ms = marks.filter((m) => m.side === side);
+    const xs = spreadMarks(ms.map((m) => m.min), len, MARK_GAP);
+    return (
+      <div className={`tm-tl-lane ${side}`}>
+        {ms.map((m, i) => (
+          <span key={m.seq} className={`tm-tl-mark k-${m.kind}`} style={{ left: `${xs[i]}%` }} title={`${m.min}. Minute`}>
+            {m.kind === 'goal' ? <Icon name="matchball" size={20} /> : m.kind === 'sub' ? <Icon name="swap" size={20} />
+              : m.kind === 'injury' ? <Icon name="injury" size={20} /> : <i className={`ms-card ${m.kind === 'card-y' ? 'y' : 'r'}`} />}
+          </span>
+        ))}
+      </div>
+    );
+  };
   return (
     <div className={`tm-tl ${colors ? 'club' : ''}`} title="Zeitleiste: oben Heim, unten Gast"
       style={colors ? { '--mc-home': colors[0], '--mc-away': colors[1] } as CSSProperties : undefined}>
-      <div className="tm-tl-mom">
-        {Array.from({ length: len }, (_, i) => {
-          const v = momentum[i];
-          if (v == null || Math.abs(v) < 0.02) return <span key={i} />;
-          return <span key={i}><i className={v > 0 ? 'up' : 'dn'} style={{ height: `${Math.min(100, Math.abs(v) * 160)}%` }} /></span>;
-        })}
+      {lane('home')}
+      <div className="tm-tl-mid">
+        <div className="tm-tl-mom">
+          {Array.from({ length: len }, (_, i) => {
+            const v = momentum[i];
+            if (v == null || Math.abs(v) < 0.02) return <span key={i} />;
+            return <span key={i}><i className={v > 0 ? 'up' : 'dn'} style={{ height: `${Math.min(100, Math.abs(v) * 160)}%` }} /></span>;
+          })}
+        </div>
+        <div className="tm-tl-track">
+          <div className="tm-tl-fill" style={{ width: pct(now) }} />
+          {spans?.map((sp) => (
+            <span key={sp.seq} className={`tm-tl-shout ${sp.side} ${now < sp.to ? 'live' : ''}`} title={`Zuruf „${sp.label}“: ${sp.from}.–${sp.to}. Min.`}
+              style={{ left: pct(sp.from), width: `calc(${pct(sp.to)} - ${pct(sp.from)})` }} />
+          ))}
+          {ticks.map((t) => <span key={t} className={`tm-tl-tick ${t === 0 ? 'edge start' : t === len ? 'edge end' : t === 45 || t === 90 ? 'half' : ''}`} style={{ left: pct(t) }} />)}
+          <span className="tm-tl-ball" style={{ left: pct(now) }}><Icon name="matchball" size={22} /></span>
+        </div>
       </div>
-      <div className="tm-tl-track">
-        <div className="tm-tl-fill" style={{ width: pct(now) }} />
-        {spans?.map((sp) => (
-          <span key={sp.seq} className={`tm-tl-shout ${sp.side} ${now < sp.to ? 'live' : ''}`} title={`Zuruf „${sp.label}“: ${sp.from}.–${sp.to}. Min.`}
-            style={{ left: pct(sp.from), width: `calc(${pct(sp.to)} - ${pct(sp.from)})` }} />
-        ))}
-        {ticks.map((t) => <span key={t} className={`tm-tl-tick ${t === 0 ? 'edge start' : t === len ? 'edge end' : t === 45 || t === 90 ? 'half' : ''}`} style={{ left: pct(t) }}><em>{t}</em></span>)}
-        <span className="tm-tl-ball" style={{ left: pct(now) }}><Icon name="matchball" size={22} /></span>
+      {lane('away')}
+      <div className="tm-tl-mins">
+        {ticks.map((t) => <em key={t} className={t === 0 ? 'start' : t === len ? 'end' : ''} style={{ left: pct(t) }}>{t}</em>)}
       </div>
-      {marks.map((m) => (
-        <span key={m.seq} className={`tm-tl-mark ${m.side} k-${m.kind}`} style={{ left: pct(m.min) }}>
-          {m.kind === 'goal' ? <Icon name="matchball" size={20} /> : m.kind === 'sub' ? <Icon name="swap" size={20} />
-            : m.kind === 'injury' ? <Icon name="injury" size={20} /> : <i className={`ms-card ${m.kind === 'card-y' ? 'y' : 'r'}`} />}
-        </span>
-      ))}
     </div>
   );
 }
