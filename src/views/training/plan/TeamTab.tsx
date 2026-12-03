@@ -1,12 +1,11 @@
 // =============================================================================
-// Training › Trainingsplan › Mannschaftstraining (Vorbild EA FM): links das
-// Ringbuch mit der Woche (Kacheln je Einheit, Spieltage als eigene Spalte), darunter
-// freie Felder + Intensität; rechts die Bausteine in Reitern (nach dem Fachgebiet,
-// das sie anleitet) und die Trainingsinfo (Zustand des Kaders, Wochenwirkung).
+// Training › Trainingsplan › Mannschaftstraining (Mockup 7, Wunsch Pascal 12/2026):
+// links das Wochenraster (Zeilen = Tageszeit, Spalten = Tage, Spieltag als Navy-Säule,
+// unten Belastung je Tag), darunter freie Felder + Intensität; rechts die Bausteine als
+// ruhige Liste in Reitern (nach dem Fachgebiet, das sie anleitet) und die Trainingsinfo.
 // Rechnung unverändert: engine/trainingPlan.ts, game/trainingWeek.ts.
 // =============================================================================
 import { useState } from 'react';
-import Icon from '../../../components/Icon';
 import { ClubLink } from '../../../components/club/ClubLink';
 import ClubCrest from '../../../components/ClubCrest';
 import { FitnessIcon, FormIcon, FreshnessIcon, MoraleIcon, fitness100, form100, freshness100, playerMorale100 } from '../../../components/status';
@@ -29,10 +28,18 @@ import { PaletteTile, PlanCell } from '../planParts';
 import { BlockKind, KIND_TABS, blockKind, leaderText } from './model';
 import { useBlockDrag } from './useBlockDrag';
 import type { PlanTab } from './model';
+import type { DaySlots } from '../../../types';
 import Select from '../../../ui/Select';
 
 const SLOT_SHORT: Record<SlotKey, string> = { slot1: 'Vormittag', slot2: 'Nachmittag', extra: 'Abend' };
 let lastKind: BlockKind = 'fit';
+
+/** Belastung eines Tages = Summe der positiven Bausteinlasten (Auslaufen zählt nicht). */
+const LOAD_MAX = 14;
+function dayLoad(d: DaySlots): number {
+  return SLOT_KEYS.reduce((s, k) => { const b = d[k] ? BLOCKS_BY_ID[d[k] as string] : undefined; return s + (b && b.load > 0 ? b.load : 0); }, 0);
+}
+const loadLabel = (l: number) => (l >= 9 ? 'hoch' : l >= 5 ? 'mittel' : l > 0 ? 'gering' : 'frei');
 
 /** Intensität der Woche aus der Fitness-Bilanz je Trainingstag. */
 function intensityOf(fitnessPerDay: number): { pct: number; label: string; hot: boolean } {
@@ -81,66 +88,78 @@ export function TeamTab({ g, refresh, onTab }: { g: Game; refresh: () => void; o
             {PLAN_TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.name} – {t.desc}</option>)}
           </Select>
         </span>}>
-        <div className="tr3-folder">
-          {[0, 1].map((o) => (
-            <button key={o} className={`tr3-ftab ${weekOff === o ? 'on' : ''}`} onClick={() => setWeekOff(o)}>
-              {o === 0 ? 'Diese Woche' : 'Nächste Woche'}
-              <span className="tr3-ftab-d">{fmtDateShort(addDaysISO(mondayOf(today), o * 7)).dmy.slice(0, 6)}–{fmtDateShort(addDaysISO(mondayOf(today), o * 7 + 6)).dmy.slice(0, 6)}</span>
-            </button>
-          ))}
-          <span className="tr3-folder-note">{pendingTpl ? `Ab Montag lädt der Trainerstab die Vorlage „${templateName(pendingTpl)}“.` : 'Der Wochenplan gilt jede Woche – Spiele sperren ihre Felder.'}</span>
-        </div>
-        <div className="tr3-binder">
-          <div className="tr3-rings" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <i key={i} />)}</div>
-          <div className="tr3-sheet">
-            {infos.map((inf, di) => {
-              const f = inf.fixture;
-              const isToday = inf.date === today;
-              const opp = f ? g.clubs[f.oppId] : undefined;
-              const oppName = f ? opp?.shortName ?? g.simClubs?.[f.oppId]?.shortName ?? '?' : '';
-              return (
-                <div key={di} className={`tr3-col ${f ? 'match' : ''} ${isToday ? 'today' : ''}`}>
-                  <div className="tr3-colhead">
-                    <span className="tr3-dname">{DAY_SHORT[di]}</span>
-                    <span className="tr3-ddate">{fmtDateShort(inf.date).dmy.slice(0, 6)}</span>
-                  </div>
-                  {f ? (
-                    <div className="tr3-matchcol" title={`${f.comp}: ${f.home ? 'gegen' : 'bei'} ${oppName}`}>
-                      <span className="tr3-mc-comp">{f.comp}</span>
-                      <Icon name="matchball" size={30} />
-                      {opp ? <ClubCrest club={opp} size={54} /> : <span className="tr3-mc-noc" />}
-                      <span className="tr3-mc-opp">{f.home ? 'gegen' : 'bei'}<b><ClubLink id={f.oppId}>{oppName}</ClubLink></b></span>
-                      <span className="tr3-mc-ha">{f.home ? 'Heimspiel' : 'Auswärts'}</span>
-                    </div>
-                  ) : SLOT_KEYS.map((sk) => {
-                    const lock = inf.locks[sk];
-                    const id = lock === 'regen' ? 'regeneration' : plan.days[di][sk];
-                    const key = `${di}:${sk}`;
-                    return (
-                      <PlanCell key={sk} day={di} slot={sk} label={SLOT_SHORT[sk]} block={id ? BLOCKS_BY_ID[id] ?? null : null}
-                        lock={lock} fixture={f} hover={!!dnd.drag?.active && dnd.drag.over === key}
-                        dragging={!!dnd.drag?.active && dnd.drag.from?.day === di && dnd.drag.from.slot === sk}
-                        onDown={(e) => dnd.begin(e, plan.days[di][sk], { day: di, slot: sk })}
-                        onClick={() => { if (dnd.selected !== undefined && !lock) { dnd.setCell(di, sk, dnd.selected); refresh(); } }}
-                        onClear={() => { dnd.setCell(di, sk, null); refresh(); }} />
-                    );
-                  })}
-                </div>
-              );
-            })}
+        <div className="tr3-top">
+          <div className="tr3-weekseg">
+            {[0, 1].map((o) => (
+              <button key={o} className={weekOff === o ? 'on' : ''} onClick={() => setWeekOff(o)}>
+                {o === 0 ? 'Diese Woche' : 'Nächste Woche'}
+                <small>{fmtDateShort(addDaysISO(mondayOf(today), o * 7)).dmy.slice(0, 6)}–{fmtDateShort(addDaysISO(mondayOf(today), o * 7 + 6)).dmy.slice(0, 6)}</small>
+              </button>
+            ))}
           </div>
+          <span className="tr3-legend">
+            {KIND_TABS.map((t) => <span key={t.id} className={`trk-${t.id}`}><i />{t.label}</span>)}
+          </span>
+          <span className="tr3-top-note">{pendingTpl ? `Ab Montag lädt der Trainerstab die Vorlage „${templateName(pendingTpl)}“.` : 'Der Wochenplan gilt jede Woche – Spiele sperren ihre Felder.'}</span>
+        </div>
+        <div className="tr3-grid">
+          <span className="tr3-corner" />
+          {infos.map((inf, di) => (
+            <div key={di} className={`tr3-dh ${inf.date === today ? 'today' : ''}`}>
+              <b>{DAY_SHORT[di]}</b><span>{fmtDateShort(inf.date).dmy.slice(0, 6)}</span>
+            </div>
+          ))}
+          {SLOT_KEYS.map((sk, si) => [
+            <span key={`rh-${sk}`} className="tr3-rh">{SLOT_SHORT[sk]}</span>,
+            ...infos.map((inf, di) => {
+              const f = inf.fixture;
+              if (f) {
+                if (si > 0) return null;
+                const opp = g.clubs[f.oppId];
+                const oppName = opp?.shortName ?? g.simClubs?.[f.oppId]?.shortName ?? '?';
+                return (
+                  <div key={`m-${di}`} className="tr3-matchcol" style={{ gridColumn: di + 2, gridRow: '2 / span 3' }} title={`${f.comp}: ${f.home ? 'gegen' : 'bei'} ${oppName}`}>
+                    <span className="tr3-mc-comp">{f.comp}</span>
+                    {opp ? <ClubCrest club={opp} size={92} /> : <span className="tr3-mc-noc" />}
+                    <span className="tr3-mc-pre">{f.home ? 'gegen' : 'bei'}</span>
+                    <b className="tr3-mc-opp"><ClubLink id={f.oppId}>{oppName}</ClubLink></b>
+                    <span className="tr3-mc-ha">{f.home ? 'Heimspiel' : 'Auswärts'}</span>
+                  </div>
+                );
+              }
+              const lock = inf.locks[sk];
+              const id = lock === 'regen' ? 'regeneration' : plan.days[di][sk];
+              const key = `${di}:${sk}`;
+              return (
+                <PlanCell key={key} day={di} slot={sk} block={id ? BLOCKS_BY_ID[id] ?? null : null}
+                  lock={lock} fixture={f} hover={!!dnd.drag?.active && dnd.drag.over === key}
+                  dragging={!!dnd.drag?.active && dnd.drag.from?.day === di && dnd.drag.from.slot === sk}
+                  onDown={(e) => dnd.begin(e, plan.days[di][sk], { day: di, slot: sk })}
+                  onClick={() => { if (dnd.selected !== undefined && !lock) { dnd.setCell(di, sk, dnd.selected); refresh(); } }}
+                  onClear={() => { dnd.setCell(di, sk, null); refresh(); }} />
+              );
+            }),
+          ])}
+          <span className="tr3-rh tr3-rh-load">Belastung<InfoTip k="trainingBelastung" /></span>
+          {infos.map((inf, di) => {
+            const l = dayLoad(days[di]);
+            return (
+              <div key={`l-${di}`} className={`tr3-load ${inf.fixture ? 'match' : ''}`}>
+                <span className="tr3-load-bar"><i style={{ height: `${inf.fixture ? 100 : Math.min(100, (l / LOAD_MAX) * 100)}%` }} /></span>
+                <em>{inf.fixture ? 'Spiel' : loadLabel(l)}</em>
+              </div>
+            );
+          })}
         </div>
         <div className="tr3-under">
-          <div className="tr3-under-l">
-            <div className="tr3-kv"><span>Freie Felder</span><b>{free}</b></div>
-            <div className="tr3-kv"><span>Intensität<InfoTip k="trainingIntensitaet" /></span>
-              <span className={`tr3-int ${int.hot ? 'hot' : ''}`}><i style={{ width: `${int.pct}%` }} /><em>{int.label}</em></span>
-            </div>
-            <div className="tr3-hint">Baustein aus den Reitern rechts in ein Feld ziehen · Felder untereinander tauschen · zurück nach rechts ziehen, Doppel- oder Rechtsklick leert ein Feld · Klick wählt einen Baustein, Klick ins Feld setzt ihn.</div>
+          <div className="tr3-kv"><span>Freie Felder</span><b>{free}</b></div>
+          <div className="tr3-kv"><span>Intensität<InfoTip k="trainingIntensitaet" /></span><b>{int.label}</b>
+            <span className={`tr3-int ${int.hot ? 'hot' : ''}`}><i style={{ width: `${int.pct}%` }} /></span>
           </div>
+          <span className="tr3-kv">Bedienung<InfoTip k="trainingBedienung" /></span>
           <div className="tr3-under-r">
-            <button className="b3" onClick={() => onTab('long')}><Icon name="kalender" size={18} />Langfristig planen</button>
-            <button className="b3" onClick={clearWeek}><Icon name="trFree" size={18} />Woche leeren</button>
+            <button className="b3 b3-s" onClick={() => onTab('long')}>Langfristig planen</button>
+            <button className="b3 b3-s" onClick={clearWeek}>Woche leeren</button>
           </div>
         </div>
       </DashBox>
@@ -159,7 +178,6 @@ export function TeamTab({ g, refresh, onTab }: { g: Game; refresh: () => void; o
           {kind === 'misc' && <PaletteTile b={null} selected={dnd.selected === null} onDown={(e) => dnd.begin(e, null)} />}
           {later.map((b) => (
             <div key={b.id} className={`tp-tile tr3-later trk-${kind}`} title={b.description}>
-              <span className="tp-tile-ico int-0"><Icon name={b.icon} size={28} /></span>
               <span className="tp-tile-txt"><span className="tp-tile-lbl">{b.name}</span><span className="tp-tile-sub">ab {b.unlockYear}</span></span>
             </div>
           ))}

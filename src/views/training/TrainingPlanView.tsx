@@ -1,6 +1,6 @@
 // =============================================================================
 // TRAINING › TRAININGSPLAN — vier Reiter nach Vorbild EA Fussball Manager:
-//   Mannschaftstraining – Ringbuch mit der Woche, Bausteine in Reitern, Trainingsinfo
+//   Mannschaftstraining – Wochenraster mit Belastung, Bausteinliste in Reitern, Trainingsinfo
 //   Individuelle Spieler – Trainingsziel (Zusatzposition), Fortschritt, Förderspieler
 //   Trainingsgruppen     – Kader nach Trainingsablauf, Leitung durch das Trainerteam
 //   Jugendspieler        – Jugend im Profitraining (dauerhaft/befristet), Lernreiz, Abzug

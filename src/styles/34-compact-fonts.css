@@ -1338,23 +1338,24 @@
 /* 28-training3.css */
 [data-fs] .tr3-lbl { font-size: var(--fs-s); }
 [data-fs] .tr3-sec { font-size: var(--fs-s); }
-[data-fs] .tr3-ftab { font-size: var(--fs-m); }
-[data-fs] .tr3-ftab-d { font-size: var(--fs-xs); }
-[data-fs] .tr3-folder-note { font-size: var(--fs-s); }
-[data-fs] .tr3-dname { font-size: 17.6px; }
-[data-fs] .tr3-ddate { font-size: var(--fs-s); }
-[data-fs] .tr3-mc-comp { font-size: var(--fs-xs); }
-[data-fs] .tr3-mc-opp { font-size: var(--fs-s); }
-[data-fs] .tr3-mc-opp b { font-size: var(--fs-m); }
-[data-fs] .tr3-mc-ha { font-size: var(--fs-xs); }
-[data-fs] .tp-cell-slot { font-size: 14px; }
-[data-fs] .tp-cell-name { font-size: var(--fs-m); }
+[data-fs] .tr3-weekseg button { font-size: var(--fs-l); }
+[data-fs] .tr3-weekseg small { font-size: var(--fs-s); }
+[data-fs] .tr3-legend { font-size: var(--fs-s); }
+[data-fs] .tr3-top-note { font-size: var(--fs-s); }
+[data-fs] .tr3-dh b { font-size: var(--fs-2xl); }
+[data-fs] .tr3-dh span { font-size: var(--fs-m); }
+[data-fs] .tr3-rh { font-size: var(--fs-l); }
+[data-fs] .tr3-mc-comp { font-size: var(--fs-l); }
+[data-fs] .tr3-mc-pre { font-size: var(--fs-m); }
+[data-fs] .tr3-mc-opp { font-size: var(--fs-3xl); }
+[data-fs] .tr3-mc-ha { font-size: var(--fs-s); }
+[data-fs] .tp-cell-name { font-size: var(--fs-l); }
+[data-fs] .tp-cell-meta { font-size: var(--fs-s); }
 [data-fs] .tp-cell-free { font-size: var(--fs-s); }
+[data-fs] .tr3-load em { font-size: var(--fs-s); }
 [data-fs] .tr3-kv { font-size: 17.6px; }
-[data-fs] .tr3-kv b { font-size: var(--fs-xl); }
-[data-fs] .tr3-int em { font-size: var(--fs-s); }
-[data-fs] .tr3-hint { font-size: var(--fs-s); }
-[data-fs] .tr3-ktab { font-size: var(--fs-m); }
+[data-fs] .tr3-kv b { font-size: var(--fs-2xl); }
+[data-fs] .tr3-ktab { font-size: var(--fs-l); }
 [data-fs] .tr3-setnote { font-size: var(--fs-s); }
 [data-fs] .tp-tile-lbl { font-size: 17.6px; }
 [data-fs] .tp-tile-sub { font-size: var(--fs-s); }
