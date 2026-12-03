@@ -5,8 +5,7 @@
 // Nutzung:  <Icon name="newGame" />           → Größe an font-size gekoppelt (1em)
 //           <Icon name="trophy" size={20} />  → feste Pixelgröße
 //           <Icon name="save" className="…" /> → zusätzliche CSS-Klasse
-// Die eigentlichen SVG-Formen leben zentral in ./iconPaths.ts (Single Source),
-// damit sie identisch auch als images/icons/*.svg vorliegen.
+// Die eigentlichen SVG-Formen leben zentral in ./iconPaths.ts (einzige Quelle).
 // =============================================================================
 import { useId } from 'react';
 import { ICON_MARKUP, IconName, uniqueSvgIds } from './iconPaths';

@@ -7,8 +7,7 @@
 // eingesetzt und beim Laden durch feste Hex-Werte ersetzt:
 //   Off-White  #f2eeea  (= Theme var(--text))
 //   Türkis     #f1a037  (= Theme var(--accent))
-// Dieselben Rohdaten erzeugen via scripts/gen-icons.mjs die einzelnen
-// images/icons/*.svg — Stil bleibt garantiert identisch.
+// Einzige Quelle der Symbole – es gibt keine SVG-Einzeldateien mehr (images/icons entfernt 12/2026).
 // Satz 3 ab 12/2026 (Wunsch Pascal: kräftige Verläufe wie eine Regenbogen-Blende, ohne Bezug zur
 // Vereinsfarbe; Prompt im Projektordner symbole/prompt-satz-3.md). Farbige Symbole bringen ihre
 // <linearGradient>-Verläufe fest mit (Palette Rot/Orange/Gelb/Grün/Blau/Violett, auf hellem und
