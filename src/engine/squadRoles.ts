@@ -178,7 +178,7 @@ export interface RolePerf {
   apps: number;
   /** Anteil der möglichen Minuten (0..1). */
   minShare: number;
-  /** Durchschnittsnote (1 sehr gut … 6), 0 = keine. */
+  /** Durchschnittsnote (0–10, höher = besser), 0 = keine. */
   rating: number;
   /** Bezeichnung der Saison/des Vereins für den Text, z. B. „letzte Saison“. */
   when: string;
@@ -230,10 +230,10 @@ export function roleDemand(x: RoleDemandIn): RoleDemand {
   // Leistung der letzten bzw. laufenden Saison.
   const pf = x.perf;
   if (pf && pf.games >= 8) {
-    if (pf.minShare >= 0.6 && pf.rating > 0 && pf.rating <= 2.9) {
+    if (pf.minShare >= 0.6 && pf.rating > 0 && pf.rating >= 6.0) {
       if (want < roleIdx('star') && s.better.length <= s.n) { want++; reasons.push(`${pf.when}: ${pf.apps} Einsätze, Note ${grade(pf.rating)} – mit diesem Selbstvertrauen will er mehr.`); }
       else reasons.push(`${pf.when}: ${pf.apps} Einsätze, Note ${grade(pf.rating)} – er weiß, was er kann.`);
-    } else if (pf.rating >= 3.9 || pf.minShare < 0.15) {
+    } else if ((pf.rating > 0 && pf.rating <= 4.4) || pf.minShare < 0.15) {
       reasons.push(`${pf.when}: ${pf.apps} Einsätze${pf.rating ? `, Note ${grade(pf.rating)}` : ''} – er weiß, dass er sich beweisen muss.`);
     }
   }
@@ -343,8 +343,8 @@ export function roleSatTarget(x: RoleSatIn): { value: number; why: RoleFactor[];
     if (Math.abs(deficit) >= 0.5) why.push({ label: x.pe.ehrgeiz >= 50 ? 'Ehrgeizig – nimmt es sich zu Herzen' : 'Gelassen – nimmt es hin', value: Math.round(-deficit) });
     adj -= deficit;
     // Leistung: Wer schwach spielt, sieht es eher ein; wer gut spielt, versteht es nicht.
-    if (x.rated >= 4 && x.rating >= 3.8) { const d = Math.min(8, (x.rating - 3.6) * 10); adj += d; why.push({ label: `Spielt selbst schwach (Note ${grade(x.rating)}) – sieht es ein`, value: Math.round(d) }); }
-    else if (x.rated >= 4 && x.rating > 0 && x.rating <= 2.8) { const d = Math.min(8, (3 - x.rating) * 12); adj -= d; why.push({ label: `Gute Noten (${grade(x.rating)}) – versteht nicht, warum er nicht mehr spielt`, value: -Math.round(d) }); }
+    if (x.rated >= 4 && x.rating > 0 && x.rating <= 4.5) { const d = Math.min(8, (4.85 - x.rating) * 6.25); adj += d; why.push({ label: `Spielt selbst schwach (Note ${grade(x.rating)}) – sieht es ein`, value: Math.round(d) }); }
+    else if (x.rated >= 4 && x.rating >= 6.1) { const d = Math.min(8, (x.rating - 5.8) * 7.5); adj -= d; why.push({ label: `Gute Noten (${grade(x.rating)}) – versteht nicht, warum er nicht mehr spielt`, value: -Math.round(d) }); }
     // Konkurrenz: Wer sieht, dass andere besser sind, murrt weniger – bei einer Zusage nur wenig.
     if (roleIdx(x.base) < roleIdx(x.role)) { const d = (62 - v - adj) * (x.promised ? 0.1 : 0.3); adj += d; if (d >= 0.5) why.push({ label: x.promised ? 'Weiß um die Konkurrenz, pocht aber auf die Zusage' : 'Sieht, dass andere auf seiner Position stärker sind', value: Math.round(d) }); }
     const loy = (x.pe.loyalitaet - 50) * 0.08;

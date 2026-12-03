@@ -48,6 +48,7 @@ import { setDisplayYear } from '../ui/format';
 import { ensureYouthTeams } from './youthTeams';
 import { migrateAiClubs } from './aiClubs';
 import { migrateFinanceLevel } from './financeMigration';
+import { migrateGrades10 } from './gradesMigration';
 import { migrateWinter } from './winterShared';
 import { migrateIndoorDates } from './indoorGame';
 import { migrateGrounds } from './groundsGame';
@@ -395,6 +396,7 @@ export function prepareLoadedGame(g: Game): void {
   try { migrateAiClubs(g); } catch (err) { console.error('Trainer-Nachrüstung fehlgeschlagen:', err); }
   // Finanzniveau (v11, Sammel-Update): alte Spielstände auf das realistische Niveau umrechnen.
   try { migrateFinanceLevel(g); } catch (err) { console.error('Finanz-Umstellung fehlgeschlagen:', err); }
+  try { migrateGrades10(g); } catch (err) { console.error('Noten-Umstellung (0–10) fehlgeschlagen:', err); } // Schulnoten → 0–10 (game/gradesMigration.ts)
   // Hallenfußball + Trainingslager (v11 Sammel-Update): optionale Felder nachrüsten.
   try { migrateWinter(g); } catch (err) { console.error('Winter-Nachrüstung fehlgeschlagen:', err); }
   // Hallentermine nur in der Winterpause (Wunsch Pascal): künftige Termine in Pflichtspielzeit verlegen/absagen.

@@ -13,7 +13,7 @@
 // ab 2016 wieder Paris. Der Name der Trophäe ist bewusst neutral („Kristallstern“).
 //
 // Wertung (Punkte, höher = besser) – Leistung des Kalenderjahres:
-//   Leistung   3,0 × (4,0 − Notenschnitt)
+//   Leistung   1,9 × (Notenschnitt − 4,2)   (Note 0–10)
 //   Klasse     0,08 × (Stärke − 70)                    (Weltklasse 90 → 1,6)
 //   Tore       je Position: Sturm 4,0 / Mittelfeld 3,0 / Abwehr 2,0 × (Tore + 0,5 × Vorlagen) je Spiel,
 //              über 0,7 je Spiel nur halb (Rekordquoten einzelner Ligen entscheiden die Wahl nicht allein)
@@ -81,7 +81,7 @@ const STAGE = 3.5;
 
 export function gbScore(c: GBCandidate): number {
   const per = (v: number) => v / Math.max(1, c.apps);
-  let s = 3.0 * (4.0 - c.avg) + 0.08 * (c.ovr - 70);
+  let s = 1.9 * (c.avg - 4.2) + 0.08 * (c.ovr - 70);
   const gw = c.group === 'ATT' ? 4.0 : c.group === 'MID' ? 3.0 : c.group === 'DEF' ? 2.0 : 0;
   s += gw * soften(per(c.goals + 0.5 * c.assists));
   if (c.group === 'GK' || c.group === 'DEF') s += 2.0 * per(c.clean);

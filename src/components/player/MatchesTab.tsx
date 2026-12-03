@@ -3,9 +3,10 @@ import { useClubProfile } from '../club/ClubLink';
 import { ClubByName } from '../../ui/LinkedText';
 import { Player } from '../../types';
 import { utcDate, Section } from './shared';
+import { gradeColor } from '../../engine/gradeScale';
 
-// Deutsche Noten: 1 = sehr gut … 6 = ungenügend
-export const noteColor = (r: number) => (r <= 2 ? 'var(--pos)' : r <= 4 ? 'var(--text)' : 'var(--neg)');
+// Noten 0–10: 10 = Weltklasse, 5 = Durchschnitt, 0 = Totalausfall (engine/gradeScale.ts)
+export const noteColor = gradeColor;
 
 export default function RecentMatches({ p }: { p: Player }) {
   const list = p.history?.matches ?? [];

@@ -11,6 +11,7 @@ import type { LineupEntry, MatchResultExt, TeamStats } from '../../../engine/mat
 import { foreignCountry } from '../../../game/competitionView';
 import { homeCountryKey, type Game } from '../../../game/state';
 import { shortNamer } from '../../../screens/match/names';
+import { gradeTone } from '../../../engine/gradeScale';
 
 export const WEATHER: Record<string, string> = {
   sonnig: 'Sonnig', bewoelkt: 'Bewölkt', regen: 'Regen', schnee: 'Schnee', hitze: 'Hitze', wind: 'Windig', nebel: 'Nebel',
@@ -83,7 +84,7 @@ export function LineupCol({ g, list, detail, av }: { g: Game; list: LineupEntry[
                 {e.card && <span className={`mr-card ${e.card === 'Gelb' ? 'y' : 'r'}`} />}
                 {!e.started && <span className="mr-in">{e.in}'</span>}
               </span>
-              <span className={`mr-grade ${e.grade <= 2 ? 'g-top' : e.grade <= 3 ? 'g-good' : e.grade <= 4 ? 'g-mid' : 'g-bad'}`}>{e.grade.toFixed(1).replace('.', ',')}</span>
+              <span className={`mr-grade ${gradeTone(e.grade)}`}>{e.grade.toFixed(1).replace('.', ',')}</span>
             </div>
             {detail && e.st && <PlayerLine st={e.st} keeper={e.pos === 'TW'} av={av} />}
           </div>

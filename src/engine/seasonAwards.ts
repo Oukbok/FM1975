@@ -7,7 +7,7 @@
 // Spielablauf/Archiv: game/seasonAwardsGame.ts. Oberfläche: views/stats/awards/.
 //
 // Formel (Wertungspunkte, höher = besser) – nur Ligaspiele:
-//   Leistung        3,0 × (4,0 − Notenschnitt)               (Note 2,5 → 4,5 Punkte)
+//   Leistung        1,9 × (Notenschnitt − 4,2)               (Note 0–10; 6,6 → 4,5 Punkte)
 //   Einsätze        1,0 × Einsätze / Spieltage
 //   Mannschaft      1,0 × (Mannschaften − Platz) / (Mannschaften − 1)   (Meister 1,0, Letzter 0)
 //   Torwart         3,0 × Zu-null-Quote + 1,5 × (1,6 − Gegentore je Spiel), 0 … 1,2
@@ -82,7 +82,7 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 export function awardScore(c: AwardCandidate, ctx: AwardContext): { score: number; parts: AwardPart[] } {
   const per = (v: number) => v / Math.max(1, c.apps);
   const parts: AwardPart[] = [
-    { k: 'Leistung', v: 3.0 * (4.0 - c.avg) },
+    { k: 'Leistung', v: 1.9 * (c.avg - 4.2) },
     { k: 'Einsätze', v: 1.0 * clamp(c.apps / Math.max(1, ctx.matchdays), 0, 1) },
     { k: 'Mannschaft', v: ctx.teams > 1 ? (ctx.teams - c.rank) / (ctx.teams - 1) : 0 },
   ];
@@ -113,7 +113,7 @@ export const WHY_BEST = 1, WHY_KING = 2, WHY_CHAMP = 4, WHY_DROP = 8;
 export function reasonFlags(c: AwardCandidate, all: AwardCandidate[], ctx: AwardContext, leagueTopScorer: number): number {
   const same = all.filter((x) => x.cat === c.cat);
   let f = 0;
-  if (c.cat === 'GK' ? same.every((x) => x.gaPerGame >= c.gaPerGame) : same.every((x) => x.avg >= c.avg)) f |= WHY_BEST;
+  if (c.cat === 'GK' ? same.every((x) => x.gaPerGame >= c.gaPerGame) : same.every((x) => x.avg <= c.avg)) f |= WHY_BEST;
   if (c.cat === 'ATT' && c.goals > 0 && c.goals >= leagueTopScorer) f |= WHY_KING;
   if (c.rank === 1) f |= WHY_CHAMP;
   else if (c.rank >= ctx.teams - 2 && ctx.teams > 6) f |= WHY_DROP;
@@ -157,7 +157,7 @@ export function computeAwards(cands: AwardCandidate[], ctx: AwardContext): Award
   const scored: ScoredCandidate[] = cands
     .filter((c) => c.apps >= needRookie && Number.isFinite(c.avg) && c.avg > 0)
     .map((c) => ({ ...c, ...awardScore(c, ctx) }));
-  const sortFn = (a: ScoredCandidate, b: ScoredCandidate) => b.score - a.score || a.avg - b.avg || b.apps - a.apps || a.pid.localeCompare(b.pid);
+  const sortFn = (a: ScoredCandidate, b: ScoredCandidate) => b.score - a.score || b.avg - a.avg || b.apps - a.apps || a.pid.localeCompare(b.pid);
   const eligible = scored.filter((c) => c.apps >= need);
   const cats = {} as Record<AwardCat, ScoredCandidate[]>;
   const stat = {} as Record<AwardCat, { mean: number; sd: number }>;
@@ -187,7 +187,7 @@ export function computeAwards(cands: AwardCandidate[], ctx: AwardContext): Award
 /** Prüft die Grundannahmen der Formel (für Tests): bessere Note → mehr Punkte. */
 export function awardFormulaText(): string[] {
   return [
-    'Leistung: 3 × (4,0 − Notenschnitt)',
+    'Leistung: 1,9 × (Notenschnitt − 4,2), Note 0–10',
     'Einsätze: Anteil der Spieltage (bis 1 Punkt)',
     'Mannschaftserfolg: Meister 1 Punkt, Letzter 0',
     'Torwart: Zu-null-Quote × 3 und wenige Gegentore',

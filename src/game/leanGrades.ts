@@ -20,7 +20,7 @@ export interface GradeSample { group: PositionGroup; avg: number; ovrDev: number
 export type GradeModel = Record<PositionGroup, [number, number, number, number, number]>;
 
 const GROUPS: PositionGroup[] = ['GK', 'DEF', 'MID', 'ATT'];
-const FALLBACK: [number, number, number, number, number] = [3.25, -0.035, 0.7, -0.8, 0.32];
+const FALLBACK: [number, number, number, number, number] = [5.4, 0.056, -1.12, 1.28, 0.51]; // Note 0–10
 
 /** Beitrag je Spiel nach Mannschaftsteil. */
 export function contribOf(group: PositionGroup, apps: number, goals: number, assists: number, clean: number): number {
@@ -61,7 +61,7 @@ export function fitGrades(samples: GradeSample[]): GradeModel {
     if (!b) { out[grp] = [...FALLBACK]; continue; }
     const res = s.map((x, k) => x.avg - (b[0] + b[1] * X[k][1] + b[2] * X[k][2] + b[3] * X[k][3]));
     const sd = Math.sqrt(res.reduce((t, r) => t + r * r, 0) / Math.max(1, s.length - 4));
-    out[grp] = [b[0], b[1], b[2], b[3], Math.max(0.15, Math.min(0.6, sd))];
+    out[grp] = [b[0], b[1], b[2], b[3], Math.max(0.24, Math.min(0.96, sd))];
   }
   return out;
 }
@@ -73,9 +73,9 @@ function gauss(key: string): number {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
-/** Geschätzte Note (1,0 … 5,5) eines Weltspielers. */
+/** Geschätzte Note (1,8 … 9,0 auf der Skala 0–10) eines Weltspielers. */
 export function estimateGrade(m: GradeModel | undefined, x: Omit<GradeSample, 'avg'>, key: string): number {
   const [a, b1, b2, b3, sd] = m?.[x.group] ?? FALLBACK;
   const v = a + b1 * x.ovrDev + b2 * x.rankShare + b3 * x.contrib + sd * gauss(key);
-  return Math.round(Math.max(1, Math.min(5.5, v)) * 100) / 100;
+  return Math.round(Math.max(1.8, Math.min(9, v)) * 100) / 100;
 }
