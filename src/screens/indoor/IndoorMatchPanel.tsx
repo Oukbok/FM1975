@@ -122,7 +122,7 @@ export function IndoorMatchPanel({ g, play, lines, minutesLabel, speed, onSpeed,
       </div>
 
       <div className="ms-panel tm-ticker ix-ticker">
-        <div className="tm-tk-head"><span>Min.</span><span>Erg.</span><span /><span /><span>Ereignis</span></div>
+        <div className="tm-tk-head"><span>Min.</span><span /><span /><span>Ereignis</span></div>
         <div className="tm-tk-body" ref={listRef} aria-live="polite">
           {vis.slice().reverse().map((l, i) => {
             const goal = l.ev.kind === 'goal';
@@ -131,7 +131,6 @@ export function IndoorMatchPanel({ g, play, lines, minutesLabel, speed, onSpeed,
             return (
               <div key={l.key} className={`tm-tk-row ${i === 0 ? 'fresh' : ''} ${goal ? 'goal' : ''} ${phase ? 'phase' : ''} ${!phase && mine === s ? 'own' : ''}`}>
                 <span className="tm-tk-min">{minOf(l)}</span>
-                <span className="tm-tk-score">{l.so ? `${l.so[0]}:${l.so[1]}` : `${l.score[0]}:${l.score[1]}`}</span>
                 <span className="tm-tk-ico">
                   {goal || l.tone === 'so-hit' ? <Icon name="matchball" size={24} /> : phase ? <Icon name="whistle" size={24} /> : null}
                 </span>

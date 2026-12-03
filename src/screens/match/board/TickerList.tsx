@@ -1,5 +1,5 @@
 // =============================================================================
-// Ereignisliste des Textmodus (Vorbild EA-Textmodus): Tabelle Min. | Erg. |
+// Ereignisliste des Textmodus (Vorbild EA-Textmodus): Tabelle Min. |
 // Symbol | Wappen | Ereignis. Jede Szene ist ein Block – Aufbau, Verlauf und
 // Abschluss untereinander –, neueste oben. Spielernamen mit Position, farbig
 // je Team; Tore fett mit Saisontor-Zähler. Reiter filtern die Liste.
@@ -121,7 +121,7 @@ export function TickerFeed({ src, history, current, revealing, mySide, onPlayer,
         ))}
         {head}
       </div>
-      <div className="tm-tk-head"><span>Min.</span><span>Erg.</span><span /><span /><span>Ereignis</span></div>
+      <div className="tm-tk-head"><span>Min.</span><span /><span /><span>Ereignis</span></div>
       <div className="tm-tk-body">
         {shown.map((b) => {
           const club = b.side ? src.club(b.side) : null;
@@ -132,7 +132,6 @@ export function TickerFeed({ src, history, current, revealing, mySide, onPlayer,
           return (
             <div key={b.key} className={`tm-tk-row ${b.key === newest ? 'fresh' : ''} ${goal ? 'goal' : ''} ${YOU.has(b.evk ?? '') ? 'you' : ''} ${PHASES.has(b.evk ?? '') ? 'phase' : ''} ${b.side === mySide ? 'own' : b.side ? 'opp' : ''}`}>
               <span className="tm-tk-min">{fmtMin(b.minute)}</span>
-              <span className="tm-tk-score">{b.score[0]}:{b.score[1]}</span>
               <span className="tm-tk-ico">
                 {goal ? <Icon name="matchball" size={24} /> : isCard(b) ? <i className={`ms-card ${red ? 'r' : 'y'}`} />
                   : b.evk === 'sub' ? <Icon name="swap" size={24} /> : b.evk === 'injury' ? <Icon name="injury" size={24} />
