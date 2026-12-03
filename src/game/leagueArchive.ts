@@ -36,7 +36,14 @@ export interface ArchRound {
   /** Gruppen/Ligaphase: 'g' bzw. 'l', Tabellen in Abschluss-Reihenfolge. */
   k?: 'g' | 'l';
   g?: { n: string; r: ArchGroupRow[] }[];
+  /** Gruppen/Ligaphase: Spiele des letzten Spieltags (ab 12/2026; fehlt bei älteren Ständen). Damit zeigt die
+   *  Seite Wettbewerbe auch für vergangene Saisons rechts neben der Tabelle die Begegnungen (Wunsch Pascal). */
+  m?: ArchGroupMatch[];
+  /** Spieltermine der Gruppenspiele (Index in ArchGroupMatch). */
+  d?: string[];
 }
+/** Gruppenspiel: [Spieltag 0-basiert, Termin-Index in `d`, Gruppen-Index in `g`, Heim, Gast, Tore H, Tore G] */
+export type ArchGroupMatch = [number, number, number, string, string, number, number];
 export interface ArchCup { rounds: ArchRound[]; winner: string | null }
 export type CupKey = 'cup' | 'ec' | 'cwc' | 'uefa';
 export type StatCat = 'goals' | 'assists' | 'scorer' | 'yellow' | 'red' | 'clean';
@@ -172,6 +179,14 @@ function packCup(cup: CupState | null | undefined): ArchCup | undefined {
       if (r.groups?.length) {
         out.k = r.kind === 'league' ? 'l' : 'g';
         out.g = r.groups.map((gr) => ({ n: gr.name, r: groupRows(gr, winPts) }));
+        // Nur der letzte gespielte Spieltag (Wunsch Pascal: vergangene Saisons zeigen ihn neben der Tabelle;
+        // alle Spiele wären ≈ 7 KB je Wettbewerb und Saison).
+        const played = r.groups.flatMap((gr, gi) => gr.matches.filter((x) => x.hg != null && x.ag != null).map((x) => ({ x, gi })));
+        const lastMd = played.reduce((a, p) => Math.max(a, p.x.md), -1);
+        const last = played.filter((p) => p.x.md === lastMd);
+        const dates = [...new Set(last.map((p) => p.x.date))].sort();
+        const m: ArchGroupMatch[] = last.map(({ x, gi }) => [x.md, dates.indexOf(x.date), gi, x.home, x.away, x.hg!, x.ag!]);
+        if (m.length) { out.m = m; out.d = dates; }
       }
       return out;
     }),

@@ -374,7 +374,6 @@ export function countrySnapshot(g: Game, c: StatsCountry, season: string, source
   if (!opt) return null;
   if (!isOwnKey(key)) {
     const s = buildSnapshot(g, season, key);
-    if (s && c.mode === 'div' && s.kind === 'league') s.caption = s.source === 'live' ? undefined : `Abschlusstabelle ${season}`;
     return s;
   }
   const y = seasonStartYear(season);
@@ -480,8 +479,8 @@ export function countrySnapshot(g: Game, c: StatsCountry, season: string, source
       ...base, source: lean.live ? 'live' : 'archive', tier: tierN,
       table: rows.map((r) => ({ clubId: r.clubId, pos: r.pos, p: r.p, w: r.w, d: r.d, l: r.l, gf: r.gf, ga: r.ga, pts: r.pts, form: r.form })),
       zones: !lean.md ? [] : tierN >= 3 ? deepZones(g, wk, season, tierN, rows.length, nGroups) : leanZones(g, wk, season, tier2, rows.length, nGroups),
-      // Laufende Saison ohne Zeile über der Tabelle (Wunsch Pascal) – Land und Spieltag stehen schon in Kopf und Spieltag-Wahl.
-      caption: !lean.live ? `Abschlusstabelle ${season}` : undefined,
+      // Keine Zeile über der Tabelle (Wunsch Pascal) – Land, Saison und Spieltag stehen schon in Kopf und Spieltag-Wahl;
+      // auch nicht in abgeschlossenen Saisons, sonst rutscht die Tabelle beim Blättern um eine Zeile (12/2026).
       clubStats: lean.md ? { gf: top((r) => r.gf), ga: top((r) => r.ga, true), w: top((r) => r.w), cs: top((r) => r.cs), ti: titleList(g, wk) } : { ti: titleList(g, wk) },
       facts: [
         ...(lean.live ? [{ k: 'Spieltag', text: `${lean.md} von ${lean.total}` }] : []),
@@ -526,7 +525,7 @@ export function countrySnapshot(g: Game, c: StatsCountry, season: string, source
     if (s?.table?.length) {
       const games = s.table.reduce((a, r) => a + r.p, 0) / 2, goals = s.table.reduce((a, r) => a + r.gf, 0);
       return {
-        ...s, key, label: opt.label, tier: key === 'w2' ? 2 : 1, caption: `Abschlusstabelle ${season}`,
+        ...s, key, label: opt.label, tier: key === 'w2' ? 2 : 1,
         clubStats: { ...s.clubStats, ti: titleList(g, wk) },
         zones: leanZones(g, wk, season, key === 'w2', s.table.length),
         facts: [
