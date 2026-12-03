@@ -435,7 +435,7 @@ Unter **Wettbewerbe › Auszeichnungen** wählst du oben, was du sehen willst: s
 
 ## So wird gewertet
 Es zählen nur **Ligaspiele**. Wertbar ist, wer mindestens **die Hälfte der Spieltage** gespielt hat (Newcomer: 40 %). Jeder bekommt Wertungspunkte:
-- **Leistung:** 3 × (4,0 − Notenschnitt) – der wichtigste Baustein.
+- **Leistung:** 1,9 × (Notenschnitt − 4,2) – der wichtigste Baustein (Note 0–10).
 - **Einsätze:** Anteil der Spieltage, bis 1 Punkt.
 - **Mannschaftserfolg:** Meister 1 Punkt, Tabellenletzter 0 – nur leicht gewichtet.
 - **Torwart:** Spiele zu null (× 3 je Spiel) und wenige Gegentore der Mannschaft.
@@ -453,7 +453,7 @@ Die Trophäe ist ein **Kristallstern auf schwarzem Sockel** – du siehst sie be
 Am **20. Dezember** hält der Zeitlauf an: Bei einer **Gala** (bis 2009 und ab 2016 in Paris, 2010–2015 in Zürich) wird der beste Spieler des **Kalenderjahres** geehrt – erst Platz 3, dann Platz 2, dann der Sieger mit dem Kristallstern, danach die Plätze 4 bis 10.
 - **Wer ist wählbar?** Bis **1994** nur Spieler mit europäischer Staatsangehörigkeit bei europäischen Vereinen („Europas Fußballer des Jahres“), ab **1995** alle Spieler europäischer Vereine, ab **2007** Spieler aller Ligen weltweit („Weltfußballer des Jahres“) – im Spiel sind die europäischen Ligen simuliert.
 - **Kalenderjahr:** Rückrunde der abgelaufenen Saison (halb gewichtet) plus Hinrunde der laufenden Saison, alle Wettbewerbe. Mindestens 10 Spiele.
-- **Wertung:** 3 × (4,0 − Notenschnitt), Klasse (Stärke über 70), Tore und Vorlagen je Spiel (Sturm am stärksten gewichtet), Spiele zu null für Torwart und Abwehr, dazu **Titel**: Landesmeister-Cup 2 Punkte, Pokalsieger-Cup 1, Europa-Pokal 0,8, Meisterschaft 1, Pokal 0,5. Unter 20 Spielen gibt es anteilig weniger.
+- **Wertung:** 1,9 × (Notenschnitt − 4,2), Klasse (Stärke über 70), Tore und Vorlagen je Spiel (Sturm am stärksten gewichtet), Spiele zu null für Torwart und Abwehr, dazu **Titel**: Landesmeister-Cup 2 Punkte, Pokalsieger-Cup 1, Europa-Pokal 0,8, Meisterschaft 1, Pokal 0,5. Unter 20 Spielen gibt es anteilig weniger.
 - **Auslandsstars:** Alle Spieler der 1. Ligen im Ausland sind dabei. Tore, Vorlagen und Spiele zu null stammen aus ihrer Liga (bisherige Spiele, aufs Kalenderjahr hochgerechnet), die Note wird nach dem Maßstab der voll simulierten Spieler geschätzt (mit Formschwankung). Wer in einer schwächeren Liga spielt, wird abgewertet – Tore gegen schwache Abwehrreihen zählen weniger. Europapokal-Tore kommen dazu.
 - **Folgen:** Preisträger aus deinem Kader bekommen einen Moral-Schub (Sieger am meisten), ein Sieger hebt zudem das Ansehen deines Vereins leicht.
 - **Bühne:** Meisterschaft und Pokal zählen nach der Stärke der Liga – ein Titel in einer der stärksten Ligen bringt die vollen Punkte, in einer schwachen Liga deutlich weniger. Die Stärke eines Auslandsspielers wird dabei am Schnitt deiner Liga gemessen, nicht an seiner eigenen Liga: Wer in einer schwachen Liga herausragt, ist deshalb noch kein Weltstar.
@@ -634,7 +634,7 @@ Form wirkt bewusst **gering**: Sie geht als Faktor in die Tagesstärke ein – F
 ## Wie ändert sich Form?
 Nach jedem Spiel wird die Form der eingesetzten Spieler neu berechnet aus:
 - **Ergebnis-Anteil:** Sieg +5, Unentschieden +1, Niederlage −5.
-- **Leistungs-Anteil:** individuelle Spielnote (0–10). Note 6 ist neutral; jede Note darüber hebt, jede darunter senkt die Form (Faktor ~2,2).
+- **Leistungs-Anteil:** die Spielnote aus der Match-Engine (0–10). Note 5,4 ist neutral; jede Note darüber hebt, jede darunter senkt die Form (Faktor 2,4). Kurzeinsätze zählen das Ergebnis anteilig.
 - **Zufalls-Rauschen:** kleine Streuung, damit es lebendig bleibt.
 - **Rückkehr zur Mitte:** die Form driftet je Update ~5 % Richtung 50 – Ausschläge sind also flüchtig.
 
@@ -756,7 +756,7 @@ Am **ersten Trainingstag jeder Saison** (vor dem ersten Ligaspiel, nach dem Sais
 
 ## Die Versprechen (alle messbar)
 **Saisonziele:** Meister (Platz 1; nur höchste Spielklasse) · Pokalsieg · Europapokalsieg (nur als Teilnehmer; mit dem Ausscheiden gebrochen) · Aufstieg (nicht in der höchsten Klasse) · Nicht absteigen · Saisonziel erreichen bzw. übertreffen (Platz aus dem Saisonziel des Vorstands) · Nächstes Jahr international (Startplatz über Liga oder Pokal).
-**Team:** Wer nicht fit ist, spielt nicht (höchstens 3 Startelf-Einsätze mit Frische unter 55) · Wer schlecht spielt, ist draußen (Note 5,0 oder schlechter → nächstes Ligaspiel nicht in der Startelf, 2 Ausnahmen) · Viel rotieren (im Schnitt mindestens 2 neue Spieler je Ligaspiel) · Disziplin (höchstens 2 Platzverweise und nicht mehr Gelbe als der Ligaschnitt) · Tolle Stimmung (Teamstimmung mindestens 60 am Saisonende) · Auf die Jugend setzen (mindestens 12 % der Startelf-Einsätze für Spieler bis 21) · Keine alten Spieler, nur gute (Leistungsträger ab 31 in mindestens 40 % der Ligaspiele in der Startelf).
+**Team:** Wer nicht fit ist, spielt nicht (höchstens 3 Startelf-Einsätze mit Frische unter 55) · Wer schlecht spielt, ist draußen (Note 3,0 oder schlechter → nächstes Ligaspiel nicht in der Startelf, 2 Ausnahmen) · Viel rotieren (im Schnitt mindestens 2 neue Spieler je Ligaspiel) · Disziplin (höchstens 2 Platzverweise und nicht mehr Gelbe als der Ligaschnitt) · Tolle Stimmung (Teamstimmung mindestens 60 am Saisonende) · Auf die Jugend setzen (mindestens 12 % der Startelf-Einsätze für Spieler bis 21) · Keine alten Spieler, nur gute (Leistungsträger ab 31 in mindestens 40 % der Ligaspiele in der Startelf).
 **Infrastruktur:** Stadionausbau (mehr Plätze oder neu begonnener Umbau) · Börsengang (Anteilsverkauf an einen Investor; erst nach der Ausgliederung ab 1998) · Ich bleibe treu · Scouting verbessern · Trainingsanlagen ausbauen · Nachwuchsarbeit ausbauen.
 Was gerade nicht passt, ist ausgegraut – mit Grund. Bei Saisonzielen steht, wie kühn das Ziel gemessen am Saisonziel des Vorstands ist (ehrgeizig, gewagt, tollkühn).
 
@@ -770,7 +770,7 @@ Pokal-/Europapokal-Aus, zu viele Verstöße (Frische, Leistung, Platzverweise) b
 Die **Glaubwürdigkeit** ist dieselbe wie bei Versprechen in Transferverhandlungen.
 
 ## Der Co-Trainer kennt deine Versprechen
-Lässt du automatisch aufstellen (Aufstellung › Auto, Vorschau „Co-Trainer stellt die beste Elf auf“), hält sich der Co-Trainer an offene Team-Versprechen, solange eine Elf mit Torwart übrig bleibt: Wer bei „Wer nicht fit ist, spielt nicht“ knapp an der Frische-Grenze ist (unter 58) oder bei „Wer schlecht spielt, ist draußen“ im letzten Ligaspiel Note 5 hatte, bleibt draußen; bei „Rotation“ setzen die zwei müdesten Feldspieler des letzten Ligaspiels aus; bei „Jugend“ bekommen Spieler bis 21 deutlich Vorrang, solange der Anteil unter dem Ziel liegt; bei „Keine alten Spieler“ bekommen deine Routiniers einen kleinen Vorrang. Eine fest gespeicherte Aufstellung ändert er nicht – die verantwortest du selbst.
+Lässt du automatisch aufstellen (Aufstellung › Auto, Vorschau „Co-Trainer stellt die beste Elf auf“), hält sich der Co-Trainer an offene Team-Versprechen, solange eine Elf mit Torwart übrig bleibt: Wer bei „Wer nicht fit ist, spielt nicht“ knapp an der Frische-Grenze ist (unter 58) oder bei „Wer schlecht spielt, ist draußen“ im letzten Ligaspiel Note 3,0 oder schlechter hatte, bleibt draußen; bei „Rotation“ setzen die zwei müdesten Feldspieler des letzten Ligaspiels aus; bei „Jugend“ bekommen Spieler bis 21 deutlich Vorrang, solange der Anteil unter dem Ziel liegt; bei „Keine alten Spieler“ bekommen deine Routiniers einen kleinen Vorrang. Eine fest gespeicherte Aufstellung ändert er nicht – die verantwortest du selbst.
 
 ## Wie oft halten Versprechen? (Langzeit-Messung)
 30 Saisons mit einem Spitzenverein und einem Abstiegskandidaten, Aufstellung durch den Co-Trainer, ein realistisches Saisonziel plus Team-Versprechen: Realistische Ziele (Realismus ab 0,6 – etwa „Nächstes Jahr international“ beim Favoriten, „Nicht absteigen“) halten in rund **75–100 %** der Saisons, das Vorstandsziel „Meisterschaft“ selbst mit dem stärksten Kader nur etwa jede dritte Saison oder seltener – deshalb gilt es als ehrgeizig. Team-Versprechen halten mit dem Co-Trainer meist: Frische und Rotation praktisch immer, Leistung und Routiniers in 80–100 %, Disziplin (mit etwas weniger harter Gangart) in 83–93 %. Ohne Rücksicht des Co-Trainers waren es bei Rotation 0 %, bei Disziplin 30 %. „Tolle Stimmung“ (60) liegt nahe am Durchschnitt am Saisonende – mal klappt es in drei von vier Saisons, mal nur in jeder zweiten; Teamevents und Gespräche helfen. „Jugend“ hängt davon ab, ob deine Talente mithalten können (mit dem Co-Trainer 33–58 %). Wer Wort hält, steigt schnell auf eine hohe Glaubwürdigkeit; wer reihenweise bricht, landet bei null.`,
@@ -800,7 +800,7 @@ Stufen: unter 24 sehr schlecht, ab 24 schlecht, ab 41 okay, ab 59 gut, ab 77 seh
 
 ## Sofortige Sprünge
 Ereignisse verändern die Moral sofort; danach gleitet sie wieder zum Zielwert zurück (nach einer Woche ist gut die Hälfte des Sprungs verflogen). Beim Spieler im Fokus stehen sie unter „Zuletzt passiert“, z. B. „+6 Siegtor beim 2:1 gegen …“.
-- **Spiele:** Sieg (+2 bis +5 je nach Höhe) bzw. Niederlage (−2 bis −5) für alle, **Tor** (+2, mehrere Tore mehr), **Siegtor** beim Sieg mit einem Tor Unterschied (+4), **Glanzleistung** (Note bis 1,6) bzw. **schwaches Spiel** (ab 5,0), **Platzverweis**. Wer sich als Stammkraft sieht und **nicht aufgestellt** wird, verliert sofort (−3 bis −5, Ehrgeizige mehr); **nur eingewechselt** ärgert Stammkräfte, Talente und Ergänzungsspieler freuen sich über die **Einwechslung**. Ein Spiel zählt höchstens ±10.
+- **Spiele:** Sieg (+2 bis +5 je nach Höhe) bzw. Niederlage (−2 bis −5) für alle, **Tor** (+2, mehrere Tore mehr), **Siegtor** beim Sieg mit einem Tor Unterschied (+4), **Glanzleistung** (Note ab 8,0) bzw. **schwaches Spiel** (bis 3,0), **Platzverweis**. Wer sich als Stammkraft sieht und **nicht aufgestellt** wird, verliert sofort (−3 bis −5, Ehrgeizige mehr); **nur eingewechselt** ärgert Stammkräfte, Talente und Ergänzungsspieler freuen sich über die **Einwechslung**. Ein Spiel zählt höchstens ±10.
 - **Pokal-Aus:** gegen Amateure ein Schock für alle (−5 sofort, dazu Teamstimmung und Zusammenhalt), sonst ein kleiner Dämpfer.
 - **Gespräche** (Lob, Kritik, Einsatzzusage, Beruhigen), **Kapitän/Mannschaftsrat**, **Antworten auf Kabinen-Vorfälle**, **Zusagen** gehalten oder gebrochen: Sprung sofort, dazu ein abklingender Faktor.
 - **Vertrag:** Verlängerung +6, abgelehntes Angebot −1, ein deutlich zu niedriges −4, abgebrochene Gespräche −7.
@@ -1361,6 +1361,7 @@ Alles lässt sich ziehen – Karten auf dem Feld (auch am Kopf über der Karte),
 - Eine **Karte auf eine andere Karte** ziehen tauscht die beiden Spieler.
 - Eine Karte auf die **Ersatzbank** ziehen: Der Platz in der Aufstellung wird **frei**, der Spieler setzt sich auf den nächsten freien Bankplatz. Ist die Bank voll, wird die Ablage abgewiesen (rot markiert) – lass ihn dann direkt auf einen Bankspieler fallen, die beiden tauschen.
 - Eine Karte in die **Reserve** ziehen (Feld neben der Bank oder Abschnitt in der Liste): Der Platz wird frei, der Spieler gehört nicht zum Spieltagskader.
+- **Eignung beim Ziehen:** Geeignete Spieler leuchten auf – **grün** ab Eignung 75, **orange** von 45 bis 74, jeweils mit der Zahl an der Karte. Feldkarten zeigen, wie gut der gezogene Spieler auf ihre Position passt; ziehst du einen Spieler vom Feld, leuchten Bank und Reserve danach, wie gut sie seine Position übernehmen können. In der Kaderliste links leuchten dabei Bank und Reserve genauso, die Spalte „Eig.“ zeigt solange ihre Eignung für diese Position. Ungeeignete Spieler (unter 45) leuchten nicht.
 - Freie Plätze bleiben als gestrichelte Karte „frei“ stehen und sind selbst Ablageziel. Hinweis „Aufstellung unvollständig“ rechts und in der Vorschau „Nächstes Spiel“.
 - **Escape** bricht das Ziehen ab, der Spieler bleibt, wo er war. Auf Touch-Geräten den Spieler kurz gedrückt halten, bis er sich anhebt, dann ziehen (ohne Halten scrollt die Liste). Ein langer Druck ohne Bewegung öffnet weiterhin das Spieler-Menü, ein Rechtsklick ebenso.
 - Ein einfacher Klick auf Karte oder Zeile öffnet das Spielerprofil.
@@ -1908,8 +1909,14 @@ Gezählt wird jede Aktion: Schüsse und Schüsse aufs Tor, Pässe (angekommen), 
 - **Fouls:** bis etwa 2010 35–40 je Spiel (damalige Zählweise), heute rund 21; Gelb je Foul entsprechend seltener.
 - **Karten, Wechsel, Videobeweis:** Gelb-Rot ab 1991/92, Gelbsperre ab 1979/80; **Notbremse** (Foul als letzter Mann): bis 1989 keine feste Strafe, die Karte richtet sich nach der Härte, ab 1990 Rot – im Strafraum also Elfmeter **und** Rot („Doppelbestrafung“), ab 2016/17 im Strafraum meist nur noch Gelb, wenn der Verteidiger den Ball spielen wollte; 2 Wechsel bis 1994, 3 ab 1995/96, 5 ab 2020/21; Videobeweis ab 2017/18. Regeln gelten ab dem **Saisonstart (1. Juli)**.
 
-## Noten
-Jeder Spieler bekommt eine Note von **1,0 bis 6,0** in halben Schritten – aus Toren, Vorlagen, Torvorbereitungen, Paraden, gewonnenen Zweikämpfen, Fehlern, Karten, Gegentoren und seiner Leistung auf der Position.
+## Noten (0–10)
+Jeder Spieler startet mit **5,0** und bekommt eine Note von **0 bis 10** (eine Nachkommastelle; **höher ist besser**, 10 = Weltklasse-Spiel, 5 = Durchschnitt, 0 = Totalausfall). Die Note ist ein laufendes Leistungskonto, das im Textmodus live mitläuft – auch wenn gerade niemand über den Spieler schreibt:
+- **Szenen:** Tore, Vorlagen, Schlüsselpässe, Paraden, gehaltene Elfmeter, vergebene Großchancen, Fehler vor Gegentoren, Karten, Eigentore.
+- **Stille Arbeit:** gewonnene und verlorene Zweikämpfe und Luftduelle, Ballgewinne und Blocks, Dribblings, Flanken, Pässe gegen die übliche Passquote der Zeit, Schüsse aufs und neben das Tor.
+- **Mannschaft** (anteilig nach Einsatzzeit): Spielstand, Torchancen für und gegen je Mannschaftsteil (Stürmer profitieren von eigenen, Abwehr und Torwart leiden unter gegnerischen Chancen), Gegentore und Spiele zu null für Torwart und Abwehr.
+- **Tagesform:** dieselbe Konstanz, die auch seine Zweikämpfe trägt, dazu ein kleiner Rest unsichtbarer Arbeit (Laufwege, Stellungsspiel) je Viertelstunde.
+
+Das Konto läuft über eine sanfte Kurve auf 0–10: in der Mitte zählt jede Aktion fast voll, zu den Rändern hin immer weniger. So liegen die meisten Noten zwischen 3,5 und 7, ein Tor bringt im Schnitt gut eine Note, ein Dreierpack fast 9 – **10 und 0 gibt es nur in absoluten Ausnahmespielen**. Kurzeinsätze bleiben nahe 5. Spieler des Spiels ist die beste Note. Die Note trägt Form, Kabine, Kaderstatus, Saisonversprechen und Auszeichnungen. Alte Spielstände werden beim Laden umgerechnet (Schulnote 1,0 → 9,0, 3,5 → 5,0, 6,0 → 1,0). Messung: \`node scripts/run-ts.mjs tests/gradeBench.ts\`.
 
 ## Kalibrierung
 \`node scripts/matchbench.mjs\` simuliert tausende Spiele je Epoche und vergleicht Ist mit Soll; \`MODE=attrs\` misst Attribute 60 gegen 85, \`MODE=tactics\` die Taktik-Wirkung.`,
@@ -3877,9 +3884,13 @@ Am **2. Januar** kündigt der Verband an, was ab der nächsten Saison gilt. Die 
     id: 'chronicle-hall-of-fame',
     category: 'chronicle',
     title: 'Ruhmeshalle & Spieler-Archiv',
-    keywords: ['ruhmeshalle', 'archiv', 'karriereende', 'rekorde', 'vereinslegende'],
+    keywords: ['ruhmeshalle', 'archiv', 'karriereende', 'rekorde', 'vereinslegende', 'ehemalige', 'profil'],
     body: `## Was nach dem Karriereende bleibt
-Beendet ein Spieler seine Karriere, wird er aus dem Spielstand entfernt. Bemerkenswerte Karrieren bleiben als **Eckdaten** im Archiv: Name, Position, Geburts- und Abschiedsjahr, Spitzenstärke, Einsätze, Tore und die letzten Stationen. So bleiben Spielstände auch nach 50 Jahren klein.
+Beendet ein Spieler seine Karriere, verlässt er den aktiven Spielbetrieb. Sein **Profil bleibt aber abrufbar**, wenn er bemerkenswert war: Wer in einer Ehrung oder Bestenliste steht (Kristallstern, Die Besten der Saison, Torjägerstern, Elf der Saison, Torjäger- und Scorerlisten) oder die Archiv-Regel unten erfüllt, wird mit dem Stand seines **letzten Tages als Spieler** eingefroren: Fähigkeiten, Positionen, Persönlichkeit, Statistik und der ganze **Entwicklungsverlauf** bleiben so, wie sie zuletzt waren. Ein Klick auf seinen Namen öffnet das Profil mit dem Hinweis **Karriereende**; statt Vertrag stehen dort der letzte Tag als Spieler und die Karrierebilanz. Wechselt ein Spieler ins Ausland, findet ihn jeder Link unter seiner neuen Kennung weiter (oder er erscheint mit dem Hinweis **Ins Ausland gewechselt**).
+
+Spieler, die schon vor dieser Regel aufgehört haben, sind trotzdem anklickbar: Dann zeigt ein kleines Fenster ihre **Eckdaten ohne Werte** (Nation, Position, Jahrgang, letzter Verein, Stationen, Spiele und Tore, soweit bekannt).
+
+Zusätzlich bleiben bemerkenswerte Karrieren als **Eckdaten** im Archiv: Name, Position, Geburts- und Abschiedsjahr, Spitzenstärke, Einsätze, Tore und die letzten Stationen.
 
 Archiviert werden:
 - alle Spieler, die zuletzt bei **deinem Verein** waren,

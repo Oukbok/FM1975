@@ -47,19 +47,24 @@
   padding: 0 2px 6px; border-bottom: 1px solid var(--border-soft); margin-bottom: 6px;
 }
 .rb-col.on .rb-head { color: var(--accent); border-color: var(--accent); }
-.rb-ties { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-around; gap: 3px; }
-.rb-tie { border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--panel); padding: 2px 7px; font-size: var(--fs-s); line-height: 18px; }
+.rb-ties { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr); min-height: calc(var(--rb-rows, 1) * var(--rb-slot, 48px)); }
+/* Fester Platz je Begegnung (Wunsch Pascal 12/2026): Kasten mittig im Platz, feste Höhe – beim Blättern der
+   Saisons springt nichts, nur eine andere Rundengröße ändert den Baum. */
+.rb-slot { display: flex; align-items: center; min-height: 0; }
+.rb-slot > .rb-tie { flex: 1 1 auto; min-width: 0; }
+.rb-tie { border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--panel); padding: 2px 7px; font-size: var(--fs-s); line-height: 18px; box-sizing: border-box; height: calc(2 * 18px + 6px); overflow: hidden; }
 .rb-tie.mine { background: var(--rl-me-bg); }
 .rb-tie.clickable { cursor: pointer; }
 .rb-tie.clickable:hover { border-color: var(--border); }
 .rb-team { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--text-3); min-width: 0; }
-.rb-team .cmp-team { overflow: hidden; flex: 1 1 auto; }
+.rb-team .cmp-team { overflow: hidden; flex: 1 1 auto; min-width: 0; }
+.rb-team .rb-note { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
 .rb-team .cmp-team img, .rb-team .cmp-team svg { flex: 0 0 auto; }
 .rb-team.won { color: var(--text); font-weight: 700; }
 .rb-g { font-variant-numeric: tabular-nums; min-width: 14px; text-align: right; }
 .rb-note { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; font-weight: 400; }
 .rb-txt { text-align: right; }
-.rb-pending { color: var(--text-4); text-align: center; }
+.rb-pending { color: var(--text-4); display: flex; align-items: center; justify-content: center; border-style: dashed; background: transparent; }
 .rb-score-txt { font-size: var(--fs-s); color: var(--text-2); text-align: center; }
 .rb-open { color: var(--text-4); }
 .rb-dec { font-size: var(--fs-xs); color: var(--text-3); }

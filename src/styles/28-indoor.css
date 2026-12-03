@@ -7,7 +7,7 @@
    (IndoorHall.tsx, Tokens --hall-* in 00-base.css) ist ein gerahmtes Bild bei
    „Nächstes Spiel“ und in der Siegerehrung; darin heller Text. Der kurze Textmodus
    nutzt die Textmodus-Klassen (tm, ms-panel) aus 28-textmode2.css – hier nur Abweichungen unter .ix-*,
-   der echte Textmodus (.ms-root) bleibt dunkel. Ausgelegt für 1920×1080.
+   der echte Textmodus (.ms-root) ist ebenfalls hell, mit blauen Boxköpfen nur unter .ms-root. Ausgelegt für 1920×1080.
    ============================================================================= */
 .ix-root {
   position: fixed; inset: 0; z-index: 905; overflow: hidden; overflow: clip;

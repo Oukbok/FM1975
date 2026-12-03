@@ -13,6 +13,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { refreshOverall } from '../engine/development';
 import { GEM_CHANCE_YOUNG_PRO, maybeMakeGem } from '../engine/gems';
 import { FIXED_SHIRTS_FROM, numberClub, shirtSeasonOf } from '../engine/shirtNumbers';
+import { freezeRetired } from './formerPlayers';
 import { aiForeignFull } from './aiForeign';
 
 const TEMPLATE: Position[] = ['TW', 'TW', 'LIB', 'IV', 'IV', 'RV', 'LV', 'DM', 'ZM', 'ZM', 'OM', 'RA', 'LA', 'MS', 'MS', 'HS', 'ZM', 'LV', 'IV', 'RM'];
@@ -200,6 +201,7 @@ export function manageSquads(game: Game, date: string, autoManageMine = false): 
         .sort((a, b) => (a.overall - a.age * 0.5) - (b.overall - b.age * 0.5))[0];
       if (!worst) break;
       club.playerIds = club.playerIds.filter((x) => x !== worst.id);
+      freezeRetired(game, worst, date); // Geehrte behalten ihr Profil (game/formerPlayers.ts)
       delete game.players[worst.id];
     }
 

@@ -31,6 +31,7 @@ import ActionBar from './player/ActionBar';
 import { useClubProfile } from './club/ClubLink';
 import { isEstimated, shownPlayer } from '../game/knowledge';
 import { useCloseOnAction } from '../ui/closeProfiles';
+import { isRetired } from '../game/formerProfile';
 
 export type Tab = 'extra' | 'general' | 'details' | 'stats' | 'dev' | 'career' | 'contract' | 'role' | 'wishes' | 'report'
   // frühere Reiter (Aufrufer/alte Links) – werden abgebildet
@@ -121,8 +122,11 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
 
   // Vereinsfarbe des Spielers (lesbar auf Papier) für Rückennummer und getönten Kopf (Wunsch Pascal 12/2026)
   const headAccent = clubAccent(club?.colors);
-  const tabs = extraTab ? [['extra', extraTab.label] as [Tab, string], ...TABS] : TABS;
-  const active = tab === 'extra' && !extraTab ? 'general' : tab;
+  // Nach dem Karriereende (game/formerPlayers.ts): Stand des letzten Spielertags, ohne Vertrag/Kaderstatus.
+  const retired = isRetired(p);
+  const base = retired ? TABS.filter(([t]) => t !== 'contract' && t !== 'role') : TABS;
+  const tabs = extraTab ? [['extra', extraTab.label] as [Tab, string], ...base] : base;
+  const active = (tab === 'extra' && !extraTab) || (retired && (tab === 'contract' || tab === 'role')) ? 'general' : tab;
 
   return (
     <div className="modal-overlay" onClick={onClose} ref={ref} style={zoom || zIndex ? { zoom, zIndex } : undefined}>
@@ -137,7 +141,7 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
         </div>
 
         <div className="pp2-grid">
-          <ProfileHead p={v} club={club} tag={tag} best={best} sel={sel} onSelect={setSel} />
+          <ProfileHead p={v} club={club} tag={retired ? (p.leftAbroad ? 'Ins Ausland gewechselt' : 'Karriereende') : tag} best={best} sel={sel} onSelect={setSel} />
           <ProfileTop p={v} sel={sel} best={best.map((b) => b.pos)} onSelect={setSel} />
           <SkillsPanel p={v} pos={sel} attr={active === 'dev' && devView.startsWith('attr:') ? devView.slice(5) : undefined} onAttr={isEstimated(v) ? undefined : pickAttr} />
           <div className="pp2-right">

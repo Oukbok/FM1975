@@ -138,8 +138,9 @@ export function playerTalk(sim: MatchSim, side: Side, id: string, kind: PlayerTa
   const a = m.p.attributes;
   const r = (sim.rng() - 0.5) * 0.006;
   let f = 1;
-  if (kind === 'loben') f = gradeNow <= 3 ? 1.015 : gradeNow <= 4 ? 1.005 : 0.995;
-  if (kind === 'fordern') f = gradeNow >= 4 ? 1.016 + (a.workRate ?? 50) / 10000 : gradeNow <= 2.5 ? 0.99 : 1.003;
+  // Live-Note 0–10 (höher = besser, engine/match/rating.ts)
+  if (kind === 'loben') f = gradeNow >= 5.8 ? 1.015 : gradeNow >= 4.2 ? 1.005 : 0.995;
+  if (kind === 'fordern') f = gradeNow <= 4.2 ? 1.016 + (a.workRate ?? 50) / 10000 : gradeNow >= 6.6 ? 0.99 : 1.003;
   if (kind === 'beruhigen') f = m.yellow > 0 || (a.composure ?? 50) < 50 || sim.pressureNow() > 0.6 ? 1.012 : 1.002;
   f += r;
   m.day = (m.day ?? 1) * f;

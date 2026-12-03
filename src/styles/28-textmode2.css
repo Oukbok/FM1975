@@ -331,6 +331,7 @@
 /* Ziehen & Ablegen im Textmodus (useDnd) */
 .tm-lt-row.dnd, .tm-cs-row { cursor: grab; touch-action: none; user-select: none; }
 .tm-lt-row.over { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.tm-pl table.pl-table tr.tm-cs-row.fit:not(.over):not(.sel) td { background: color-mix(in srgb, var(--fit) 13%, transparent); }
 .tm-pl table.pl-table tr.tm-cs-row.over td { background: var(--accent-soft); box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent); }
 .tm-lt-row.dragging, .tm-cs-row.dragging, .tm-sys-slot.dragging { opacity: 0.45; }
 .tm-dnd-ghost { position: fixed; z-index: 10000; transform: translate(-50%, -50%); pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 10px; border-radius: var(--r-m); background: var(--panel); border: 1px solid var(--accent); box-shadow: 0 8px 24px rgba(var(--shade-rgb), 0.45); color: var(--text); font: 600 15px var(--font-ui); }
@@ -346,3 +347,19 @@
 .tm-lu-note { margin-top: 10px; font-size: var(--fs-m); color: var(--text-3); }
 .tm-lu .tm-cs-auto { justify-self: auto; }
 .tm-lu .tm-cs-left-n { font-family: var(--font-display); font-size: var(--fs-xl); color: var(--text); }
+
+/* --- Heller Look „Blaue Boxköpfe“ (Wunsch Pascal 3.12.2026, Mockup 2) ---------------------------
+   Der Textmodus nutzt die hellen Werte der Spielseiten (aus der Dunkel-Liste in 31-dossier.css
+   genommen): Papiergrund, Papierkarten, dunkelblaue Kopfbalken wie .dbox > .dxh über Bühne,
+   Ereignisliste, Schiedsrichter und Team-Reitern. Gegnernamen im Ticker im kräftigen Blau. */
+.ms-root { background: var(--akte-paper) left top / 627px 627px repeat, var(--paper-page); }
+.tm-root { --tm-opp: var(--pos-key); }
+.ms-root .ms-panel, .ms-root .tm-stage { box-shadow: 0 1px 2px rgba(var(--shade-rgb), 0.08); }
+.ms-root .tm-comp { margin: -14px -26px 8px; padding: 9px 26px 7px; background: var(--navy); color: var(--navy-ink); border-radius: var(--r-l) var(--r-l) 0 0; }
+.ms-root .tm-comp .tm-agg { color: var(--navy-ink-2); }
+.ms-root .tm-ref .tm-box-head { height: 44px; padding-top: 0; padding-bottom: 0; background: var(--navy); color: var(--navy-ink); border-bottom: none; }
+.ms-root .tm-ref .tm-box-head :is(.itip, .info-tip, span) { color: var(--navy-ink-2); }
+.ms-root .tm-tabs { background: var(--navy); border-bottom: none; }
+.ms-root .tm-tabs button { color: var(--navy-ink-2); }
+.ms-root .tm-tabs button:hover { color: var(--navy-ink); }
+.ms-root .tm-tabs button.on { color: var(--navy-ink); border-bottom-color: var(--accent); }

@@ -83,7 +83,7 @@ export function leanCandidates(g: Game, key: string, d: LeanDiv, season: string,
     return {
       pid: l.w[W.id], name: `${l.w[W.first]} ${l.w[W.last]}`.trim(), clubId: l.clubId, clubName: g.euroClubs?.[l.clubId]?.name ?? l.clubId,
       pos, cat, age: y - l.w[W.born], apps: l.apps,
-      avg: Math.min(5.5, estimateGrade(model, { group: cat as PositionGroup, ovrDev: l.w[W.ov] - base, rankShare, contrib }, `${season}|${l.w[W.id]}`) + 0.03 * gap),
+      avg: Math.max(1.8, estimateGrade(model, { group: cat as PositionGroup, ovrDev: l.w[W.ov] - base, rankShare, contrib }, `${season}|${l.w[W.id]}`) - 0.048 * gap),
       goals: Math.round(l.goals * scale * norm), assists: Math.round(l.assists * scale * norm), clean: Math.round(l.clean * scale),
       gaPerGame: r && r.p ? r.ga / r.p : 1.4, rank: r?.pos ?? n,
     };

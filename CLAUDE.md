@@ -30,7 +30,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - Wissenssystem: Kenntnis/Spannen fremder Spieler, Potenzial-Kenntnis des eigenen Kaders → `docs/systems/knowledge.md`
 - Spielerwerte 2.0 (Umbau 12/2026): Paradewerte/Deckel, Aufwertung nach Gründen, Fuß nur im Spiel, Spielertyp, Kaderstatus, doppelte Systeme, offene Teile → `docs/systems/players.md`
 - Spielerentwicklung: Bewertungsrunden, Teambonus, Harmonie, Erfahrung, Alterskurven, Charakter, verdeckte Werte → `docs/systems/development.md`
-- Ehrungen & Erfolge: Die Besten der Saison, Kristallstern, weitere Auszeichnungen, Vitrine, Vereinsauszeichnungen → `docs/systems/awards.md`
+- Ehrungen & Erfolge: Die Besten der Saison, Kristallstern, weitere Auszeichnungen, Vitrine, Vereinsauszeichnungen, ehemalige Spieler (eingefrorene Profile nach dem Karriereende) → `docs/systems/awards.md`
 - Privatleben, Karriere & Amtszeit: Privatleben, Managerkarriere/Manager-KI, Abstieg aus der untersten Liga → `docs/systems/career.md`
 - Wettbewerbe & Statistiken: Supercups, Kontinente/Weltpokal, Menü Wettbewerbe (früher „Statistiken“), Ligen & Pokale, Ligensystem, Europapokal 2.0, Spielplan/Winterpause, Relegation → `docs/systems/competitions.md`
 - Welt, Startjahr & Auslandsligen: Realismus, Übersee/Investoren, KI-Fehler, Weltdaten/Heimatland, Start untere Liga/DDR, Auslandsligen, tiefere Ligen, Ligennamen → `docs/systems/world.md`

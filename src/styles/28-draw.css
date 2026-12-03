@@ -247,7 +247,7 @@
 .dr-ov-grid { flex: 1 1 auto; display: grid; grid-auto-flow: column; gap: 10px 28px; min-height: 0; padding-top: 14px; }
 .dr-ov-card {
   display: grid; grid-template-columns: 34px minmax(0, 1fr) 110px minmax(0, 1fr); align-items: center; gap: 14px;
-  padding: 0 20px 0 12px; min-height: 0; border: 1px solid var(--border-soft); border-radius: var(--radius); background: var(--bg-2);
+  padding: 0 20px 0 12px; min-height: 0; border: 1px solid var(--border-soft); border-radius: var(--radius); background: var(--panel);
 }
 .dr-ov-card.mine { border-color: var(--accent); background: var(--rl-me-bg); }
 .dr-ov-mid { text-align: center; }
@@ -279,7 +279,7 @@
 .cb-col:not(.last) .cb-slot.odd::before { content: ''; position: absolute; right: -13px; top: 0; bottom: 50%; border-right: 1px solid var(--text-4); }
 .cb-col:not(.first) .cb-tie::before { content: ''; position: absolute; left: -14px; width: 13px; top: 50%; border-top: 1px solid var(--text-4); }
 .cb-tie {
-  position: relative; width: 100%; border: 1px solid var(--border); border-radius: var(--r-m); background: var(--bg-2);
+  position: relative; width: 100%; border: 1px solid var(--border); border-radius: var(--r-m); background: var(--panel);
   display: flex; flex-direction: column;
 }
 .cb-tie.mine { border-color: var(--accent); }
@@ -293,7 +293,7 @@
 .cb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cb-goals { font-weight: 700; min-width: 16px; text-align: right; }
 .cb-goals sup { font-size: var(--fs-s); color: var(--text-3); margin-left: 2px; font-weight: 600; }
-.cb-badge { position: absolute; right: 34px; top: 50%; transform: translateY(-50%); font-size: var(--fs-s); color: var(--text-3); background: var(--bg-2); padding: 0 4px; }
+.cb-badge { position: absolute; right: 34px; top: 50%; transform: translateY(-50%); font-size: var(--fs-s); color: var(--text-3); background: var(--panel); padding: 0 4px; }
 .cb-root.dense .cb-row { height: 24px; font-size: 15px; }
 .cb-root.dense .cb-tie.empty { height: 51px; }
 
@@ -305,7 +305,8 @@
 .gt-key.move { background: var(--text-2); }
 .gt-key.out { background: var(--border); }
 .gt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; overflow-y: auto; min-height: 0; }
-.gt-group { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-2); }
+/* Keine grauen Tabellenkästen (Wunsch Pascal 12/2026): Gruppen, Paarungen und Turnierbaum auf hellem Boxgrund. */
+.gt-group { border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
 .gt-head, .gt-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) 34px 60px 40px; align-items: center; gap: 8px; padding: 6px 12px; }
 .gt-head { color: var(--text-3); font-size: var(--fs-s); text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border-soft); }
 .gt-head span:first-child { grid-column: span 2; font-family: var(--font-display); font-size: var(--fs-l); color: var(--text-2); }

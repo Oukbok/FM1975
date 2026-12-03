@@ -85,12 +85,12 @@ export function talkTopics(g: Game, pid: string): TalkTopic[] {
   const pledged = !!dr.pledges?.some((x) => x.pid === pid);
   const show: Record<TalkKind, boolean> = {
     training: form >= 45,
-    loben: (rating !== undefined && rating <= 2.6) || form >= 66,
+    loben: (rating !== undefined && rating >= 6.5) || form >= 66,
     fordern: true,
     pause: fri < 80 && p.availability !== 'injured',
     topform: !!ctx.matchSoon && p.availability !== 'injured' && p.suspensionMatches <= 0,
     ziele: p.age <= 30,
-    kritisieren: (rating !== undefined && rating >= 4.0) || form < 42,
+    kritisieren: (rating !== undefined && rating <= 4.2) || form < 42,
     einsatz: !pledged && !!o && (o.target < 65 || o.outsider) && p.availability !== 'injured',
     beruhigen: !!o && (o.target < 55 || o.outsider || score < 45 || o.moraleWhy.some((f) => f.label.startsWith('Konflikt'))),
     zukunft: (ctx.contractMonths ?? 24) <= 18 || (p.contract.satisfaction ?? 60) < 50,

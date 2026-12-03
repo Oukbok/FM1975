@@ -229,6 +229,8 @@ export interface AiEconomyContext {
   staffAnnual?: Record<string, number>;
   /** Ausländerregel der KI (game/aiForeign.ts): passt der Spieler in den Kader? Fehlt = frei. */
   room?: (c: Club, p: Player) => boolean;
+  /** Spieler verlässt das Spiel (ablösefrei/verkauft ins Ausland) – vor dem Entfernen (game/formerPlayers.ts). */
+  onLeave?: (p: Player) => void;
 }
 
 /**
@@ -279,6 +281,7 @@ function movePlayer(p: Player, from: Club | null, to: Club | null, feeNominal: n
     p.contract.satisfaction = 75;
     p.transferListed = false;
   } else {
+    ctx.onLeave?.(p);
     delete ctx.players[p.id];
   }
   recordTransfer(p, from?.name ?? abroad, to?.name ?? abroad, feeNominal, ctx.date);

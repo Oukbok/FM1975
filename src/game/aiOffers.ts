@@ -37,6 +37,7 @@ import { needBidders } from './aiClubs';
 import { Game } from './state';
 import { aiForeignRoom } from './aiForeign';
 import { leaguePower } from './worldInvestors';
+import { aliasPlayer } from './formerPlayers';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const OFFER_DAYS = new Set(['07-08', '07-22', '08-05', '08-19', '01-06', '01-20']);
@@ -218,7 +219,7 @@ export function sellAbroad(g: Game, p: Player, from: Club, toName: string, fee: 
   bookTransfer(from, fee, false, p.fullName, date, from.isPlayerControlled);
   recordTransfer(p, from.name, toName, Math.round(fee * economyScale(yearOf(date))), date);
   const nid = dest ? addSoldAbroad(g, p, dest.id) : null;
-  if (nid) renameStar(g, p.id, nid); else archiveRetired(g, p, date);
+  if (nid) { renameStar(g, p.id, nid); aliasPlayer(g, p.id, nid); } else archiveRetired(g, p, date);
   delete g.players[p.id];
 }
 

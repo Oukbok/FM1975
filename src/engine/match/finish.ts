@@ -9,7 +9,8 @@ import { logMatch, recordInjury } from '../history';
 import { addCompStats, compCodeOf } from '../compStats';
 import type { MatchSim } from './sim';
 import type { TeamState } from './state';
-import { rating, startEnergy } from './team';
+import { startEnergy } from './team';
+import { grade, GRADE_START } from './rating';
 import { noteMatchLoad } from '../form';
 import { addPositionMinutes } from '../positionSkill';
 import { addExperience, type XpComp } from '../experience';
@@ -31,31 +32,7 @@ export interface FinishOptions {
   xp?: XpComp;
 }
 
-/** Note (1.0 sehr gut … 6.0 ungenügend, halbe Schritte). */
-export function grade(sim: MatchSim, m: MPlayer): number {
-  const t = sim.team(m.side);
-  const o = sim.team(m.side === 'home' ? 'away' : 'home');
-  const diff = t.goals - o.goals;
-  const mins = minutesOf(sim, m);
-  let g = 3.6 - m.impact * 0.85 - (rating(m) - 66) / 30;
-  g += diff > 0 ? -0.25 : diff < 0 ? 0.25 : 0;
-  if (o.goals === 0 && (m.group === 'GK' || m.group === 'DEF')) g -= m.group === 'GK' ? 0.45 : 0.3;
-  if (m.group === 'GK') g += Math.max(0, o.goals - 1) * 0.2;
-  // Zweikampf/Pass-Anteil
-  g -= (m.tackles * 0.03);
-  // Kurzeinsätze ziehen Richtung 3.5
-  const w = clamp(mins / 60, 0.25, 1);
-  g = 3.5 + (g - 3.5) * w;
-  // Rauschen (deterministisch aus dem Spielverlauf)
-  g += (hash01(m.id + sim.events.length) - 0.5) * 0.6;
-  return clamp(Math.round(g * 2) / 2, 1, 6);
-}
-
-function hash01(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return ((h >>> 0) % 10000) / 10000;
-}
+export { grade } from './rating';
 
 export function minutesOf(sim: MatchSim, m: MPlayer): number {
   const end = sim.period >= 3 ? 120 : 90;
@@ -181,7 +158,6 @@ function distribute(sim: MatchSim, t: TeamState): void {
     const acc = clamp(teamAcc + (a.passing * 0.7 + a.vision * 0.15 + a.firstTouch * 0.15 - 62) / 100 * 0.4 + (m.group === 'DEF' ? 0.04 : m.group === 'ATT' ? -0.07 : 0), 0.4, 0.97);
     m.passes += n;
     m.passesOk += Math.round(n * acc);
-    m.impact += (m.duelsWon - m.duels / 2) * 0.03;
   }
   t.stats.distance = km;
 }
@@ -195,11 +171,13 @@ export function finishMatch(sim: MatchSim, opts: FinishOptions): MatchOutcome {
 
   const grades = new Map<string, number>();
   for (const t of [H, A]) for (const m of t.players) if (played(sim, m)) grades.set(m.id, grade(sim, m));
-  let motm: string | undefined; let best = 99;
+  // Spieler des Spiels: beste Note; bei Gleichstand der größere Szenenanteil, dann die Siegermannschaft.
+  let motm: string | undefined; let best = -99;
   for (const [id, g] of grades) {
     const m = (H.players.find((x) => x.id === id) ?? A.players.find((x) => x.id === id))!;
-    const score = g - m.impact * 0.05;
-    if (score < best) { best = score; motm = id; }
+    const t = sim.team(m.side), o = sim.team(m.side === 'home' ? 'away' : 'home');
+    const score = g + m.impact * 0.01 + (t.goals > o.goals ? 0.005 : 0);
+    if (score > best) { best = score; motm = id; }
   }
 
   const result: MatchResultExt = {
@@ -219,7 +197,7 @@ export function finishMatch(sim: MatchSim, opts: FinishOptions): MatchOutcome {
   const logged = opts.logClubIds ?? [];
   if (logged.includes(H.club.id) || logged.includes(A.club.id)) {
     const lineup = (t: TeamState): LineupEntry[] => t.players.filter((m) => played(sim, m)).map((m) => ({
-      id: m.id, pos: m.pos, in: m.minuteIn, out: m.minuteOut, started: m.started, grade: grades.get(m.id) ?? 3.5,
+      id: m.id, pos: m.pos, in: m.minuteIn, out: m.minuteOut, started: m.started, grade: grades.get(m.id) ?? GRADE_START,
       goals: m.goals, assists: m.assists,
       card: m.red ? 'Rot' : m.yellowRed ? 'Gelb-Rot' : m.yellow ? 'Gelb' : undefined,
       st: [m.shots, m.shotsOnTarget, m.passes, m.passesOk, m.duels, m.duelsWon, m.crosses ?? 0, m.crossesOk ?? 0,
@@ -282,7 +260,7 @@ function commit(sim: MatchSim, grades: Map<string, number>, opts: FinishOptions)
     for (const m of t.players) {
       if (!played(sim, m)) continue;
       const player = m.p;
-      const g = grades.get(m.id) ?? 3.5;
+      const g = grades.get(m.id) ?? GRADE_START;
       const mins = minutesOf(sim, m);
       for (const stats of [player.seasonStats, player.careerStats]) {
         stats.appearances++;
@@ -301,7 +279,7 @@ function commit(sim: MatchSim, grades: Map<string, number>, opts: FinishOptions)
         stats.averageRating = stats.ratedMatches > 0 ? stats.ratingSum / stats.ratedMatches : 0;
       }
       // Belastung für die Frische nach dem Spiel (engine/form.ts `applyMatchEffects`).
-      noteMatchLoad(player, mins, startEnergy(player) - m.energy);
+      noteMatchLoad(player, mins, startEnergy(player) - m.energy, g);
       // Positionsvertrautheit wächst mit Einsatzminuten auf der gespielten Position.
       if (date) addPositionMinutes(player, m.pos, mins, date);
       // Erfahrung wächst mit Pflichtspielen (engine/experience.ts).

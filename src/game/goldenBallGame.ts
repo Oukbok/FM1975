@@ -174,7 +174,7 @@ export function goldenBallCandidates(g: Game, year: number): GBCandidate[] {
       const grp = POSITION_GROUPS[pl.pos] ?? 'MID';
       const apps = 26 + (h % 9) + (liveStats[pl.id]?.[0] ?? 0);
       const ovr = Math.round(pl.q);
-      const avg = Math.min(4.2, Math.max(1.6, ga + gb * ovr + noise * 0.3));
+      const avg = Math.max(4.2, Math.min(8, ga + gb * ovr + noise * 0.48)); // Note 0–10
       const [ra, rb] = rate[grp] ?? [0, 0];
       const contrib = Math.max(0, ra + rb * ovr) * (1 + noise * 0.4) * apps;
       const goals = Math.round(contrib * 0.7) + (liveStats[pl.id]?.[1] ?? 0);

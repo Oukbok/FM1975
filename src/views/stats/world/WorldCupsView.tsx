@@ -67,9 +67,11 @@ export function WorldCupsView({ g, onWatch }: { g: Game; onWatch?: (matchId: str
         <DashBox title="Modus & Teilnehmer" className="wcx-side" right={snap?.live ? 'läuft' : undefined}>
           {snap ? <>
             <KV k="Modus" v={snap.mode} />
-            {snap.winner && <KV k="Sieger" v={<TeamName g={g} id={snap.winner} season={snap.nameSeason} size={18} />} strong />}
-            {snap.runnerUp && <KV k="Finalist" v={<TeamName g={g} id={snap.runnerUp} season={snap.nameSeason} size={18} />} />}
-            {snap.score && <KV k="Finale" v={snap.score} />}
+            {/* Feste Zeilen (Wunsch Pascal 12/2026): auch ohne Sieger (läuft noch, ausgefallen) stehen alle drei,
+                damit die Teilnehmerliste beim Blättern der Saisons nicht springt. */}
+            <KV k="Sieger" v={snap.winner ? <TeamName g={g} id={snap.winner} season={snap.nameSeason} size={18} /> : snap.live ? 'steht noch aus' : '–'} strong={!!snap.winner} />
+            <KV k="Finalist" v={snap.runnerUp ? <TeamName g={g} id={snap.runnerUp} season={snap.nameSeason} size={18} /> : '–'} />
+            <KV k="Finale" v={snap.score ?? '–'} />
             <div className="dsec">Teilnehmer ({snap.teams.length})</div>
             <div className="wcx-teams">
               {[...snap.teams].sort((a, b) => country(a).localeCompare(country(b))).map((id) => (

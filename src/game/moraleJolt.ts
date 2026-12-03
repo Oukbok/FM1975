@@ -108,8 +108,8 @@ export function matchJolts(g: Game, club: Club, squad: Player[], today: string):
           const decisive = res === 'W' && diff === 1;
           parts.push({ v: decisive ? 4 : 2 + Math.min(4, (e.goals - 1) * 2), label: decisive ? `Siegtor beim ${vs}` : e.goals > 1 ? `${e.goals} Tore beim ${vs}` : `Tor beim ${vs}`, w: 4 });
         }
-        if (e.rating > 0 && e.rating <= 1.6) parts.push({ v: 2, label: `Glanzleistung beim ${vs}`, w: 3 });
-        else if (e.rating >= 5) parts.push({ v: -2, label: `Schwaches Spiel beim ${vs}`, w: 2 });
+        if (e.rating >= 8) parts.push({ v: 2, label: `Glanzleistung beim ${vs}`, w: 3 });
+        else if (e.rating > 0 && e.rating <= 3) parts.push({ v: -2, label: `Schwaches Spiel beim ${vs}`, w: 2 });
         if (e.card === 'Rot' || e.card === 'Gelb-Rot') parts.push({ v: -2, label: `Platzverweis beim ${vs}`, w: 3 });
         if (e.minutes <= 30) {
           if (r <= 11 && p.age >= 21) parts.push({ v: -2 * amb, label: `Nur eingewechselt beim ${vs}`, w: 2 });

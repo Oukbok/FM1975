@@ -30,6 +30,7 @@ import { traitsOf } from '../../engine/playerTraits';
 import TraitChips from './TraitChips';
 import { MENTOR_MAX_AGE, MENTOR_MIN_YOUNG } from '../../engine/characterGrowth';
 import { openMentorPicker } from './MentorModal';
+import { isRetired } from '../../game/formerProfile';
 import { bookLanguageCourse, canBookCourse, languageStatus, LANG_COURSE_COST } from '../../game/languages';
 
 /** Zeilen der linken Tabelle = Anzahl der Persönlichkeitswerte (Wunsch Pascal). */
@@ -96,7 +97,9 @@ export default function GeneralTab({ p }: { p: Player }) {
     { key: 'workRate' as const, e: attrEntry('Lauffreudigkeit', attrSpan(p, 'workRate'), unknown) },
     { key: 'aggression' as const, e: attrEntry('Aggressivität', attrSpan(p, 'aggression'), unknown) },
   ];
-  const own = !!g && p.clubId === g.managedClubId;
+  // Nach dem Karriereende keine Kurse/Mentoren mehr (game/formerPlayers.ts)
+  const retired = isRetired(p);
+  const own = !!g && p.clubId === g.managedClubId && !retired;
   const mentor = p.mentorId ? g?.players[p.mentorId] : undefined;
   const lang = languageStatus(g, p);
   const book = () => { if (g && bookLanguageCourse(g, p)) { bump((n) => n + 1); api?.onChange?.(); } };
@@ -153,8 +156,9 @@ export default function GeneralTab({ p }: { p: Player }) {
         <Tile label="Gewicht" big={p.weight} sub="kg" />
         <Tile label="Erfahrung" tip={PROFILE_TIP.erfahrung} big={<EstValue s={expS} color={false} />} sub={<span className="pp2-mini"><span style={{ width: `${exp}%` }} /></span>} />
         <Tile label="Spiele" tip={PROFILE_TIP.spiele} big={p.careerStats?.appearances ?? 0} sub={`${p.careerStats?.goals ?? 0} Tore`} />
-        <Tile label="Status" icon={<span className={`pp2-avail${av.bad ? ' bad' : ''}`}><Icon name="medCross" size={26} /></span>}
-          big={av.big} sub={av.sub} color={av.bad ? 'var(--neg)' : undefined} />
+        {retired ? <Tile label="Status" big={p.leftAbroad ? 'Ausland' : 'Karriereende'} sub={utcDate(p.retiredOn)} />
+          : <Tile label="Status" icon={<span className={`pp2-avail${av.bad ? ' bad' : ''}`}><Icon name="medCross" size={26} /></span>}
+            big={av.big} sub={av.sub} color={av.bad ? 'var(--neg)' : undefined} />}
         <StatusTile kind="fitness" v={fitness100(p)} />
         <StatusTile kind="frische" v={freshness100(p)} />
         <StatusTile kind="moral" v={playerMorale100(p)} />

@@ -45,9 +45,9 @@ Nur in der Pause, wirkt die ganze zweite Hälfte (und eine Verlängerung) auf **
 - **Kabinenpredigt:** bei Rückstand +3,5 %, bei Unentschieden +1 %, bei Führung −2 %; dazu bekommt jeder Spieler 2 Punkte Energie zurück.
 
 ## Einzelgespräche
-Einmal je Halbzeit und Spieler; die Wirkung trifft seine **Tagesleistung** (Zufall ±0,3 %). Die Note ist die Live-Note (1 = sehr gut):
-- **Loben:** Note bis 3,0 +1,5 %, bis 4,0 +0,5 %, schlechter −0,5 %.
-- **Mehr fordern:** Note ab 4,0 +1,6 % plus bis zu +1 % nach Laufbereitschaft; Note bis 2,5 kränkt ihn (−1 %); dazwischen +0,3 %.
+Einmal je Halbzeit und Spieler; die Wirkung trifft seine **Tagesleistung** (Zufall ±0,3 %). Die Note ist die Live-Note (0–10, höher = besser):
+- **Loben:** Note ab 5,8 +1,5 %, ab 4,2 +0,5 %, schlechter −0,5 %.
+- **Mehr fordern:** Note bis 4,2 +1,6 % plus bis zu +1 % nach Laufbereitschaft; Note ab 6,6 kränkt ihn (−1 %); dazwischen +0,3 %.
 - **Beruhigen:** verwarnte oder nervenschwache Spieler (Nervenstärke unter 50) und alle in einer heißen Phase +1,2 %, sonst +0,2 %.
 
 ## Aufwärmen

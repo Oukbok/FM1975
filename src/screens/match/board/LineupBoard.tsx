@@ -25,9 +25,10 @@ import { applyDraft, initialDraft, swap } from '../changes/draft';
 import PlayerAvatar from '../../../components/PlayerAvatar';
 import { fitProps } from '../../../components/lineup/FitGlow';
 import { positionSuitability } from '../../../engine/positions';
+import { gradeTone } from '../../../engine/gradeScale';
 
 export const fmtGrade = (g: number) => g.toFixed(1).replace('.', ',');
-export const gradeCls = (g: number) => (g <= 2 ? 'g-top' : g <= 3 ? 'g-good' : g <= 4 ? 'g-mid' : 'g-bad');
+export const gradeCls = gradeTone;
 /** Noten erst, wenn es etwas zu bewerten gibt. */
 export const gradeEarly = (sim: MatchSim) => sim.period === 1 && sim.minute < 15;
 

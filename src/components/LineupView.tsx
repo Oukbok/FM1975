@@ -295,7 +295,8 @@ export default function LineupView({ g, onChange, onGoto }: { g: G; onChange: ()
     <DashPage className={`lu-page ${drag ? 'lu-dragging' : ''} ${drag?.active ? 'lu-drag-live' : ''}`}>
       <DashBox title="Kader" icon="squad" rows={2} flush right={`${squad.length} Spieler`}>
         <SquadList xi={xiRows} free={freeSlots} slotOrder={formation.slots.map((sl) => sl.id)} bench={benchRows} reserve={reserveRows} benchSize={benchSize} captainId={t.captainId}
-          hover={hover} dragId={drag?.active ? dragPid : null} full={drag?.full ?? null} onDown={(e, p) => onPlayerDown(e, p, 'list')} />
+          hover={hover} dragId={drag?.active ? dragPid : null} full={drag?.full ?? null}
+          glowSrcPos={drag?.active ? ghostPos : null} onDown={(e, p) => onPlayerDown(e, p, 'list')} />
       </DashBox>
 
       <DashBox title="Aufstellung" icon="lineup" rows={2} className="lu-box" right={getFormation(t.formation).label}>
