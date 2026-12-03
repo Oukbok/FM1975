@@ -87,6 +87,7 @@ import { DDR_POOL_TIER } from '../data/history/historicClubs';
 // Spieltag, Sim-Ligen, Spielbericht (game/seasonMatchday.ts) und Meilensteine (game/seasonTimeline.ts).
 export { advanceDivisionsTo, leagueClubs, simulateMatchday } from './seasonMatchday';
 export { applyTimelineEffect, fireTimelineForSeason } from './seasonTimeline';
+import { currentPlayerId, freezeRetired } from './formerPlayers';
 import { fireTimelineForSeason } from './seasonTimeline';
 
 /**
@@ -346,7 +347,9 @@ export function startNextSeason(g: Game): void {
     if (ddrClub) g.simClubs[c.id].ddr = true;
     squadToWorld(g, c, g.simClubs[c.id]); // Kader läuft als Weltspieler weiter (game/worldSquad.ts)
     youthToWorld(g, c); // Jugend wird Weltjugend (game/youthCarry.ts)
-    for (const pid of c.playerIds) delete g.players[pid];
+    // Wer nicht in die Welt mitzieht, hört auf: Profil einfrieren (game/formerPlayers.ts)
+    const inPool = new Set((g.worldPool?.p ?? []).filter((w) => w[1] === c.id).map((w) => w[0]));
+    for (const pid of c.playerIds) { const p = g.players[pid]; if (p && currentPlayerId(g, pid) === pid && !inPool.has(pid)) freezeRetired(g, p, g.calendar.currentDate); delete g.players[pid]; }
     for (const yid of (c.youthPlayerIds || [])) delete g.youthPlayers[yid];
     delete g.clubs[c.id];
   }

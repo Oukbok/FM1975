@@ -11,6 +11,7 @@ import { StatusLine, fitness100, freshness100 } from '../status';
 import { HiddenLine } from './HiddenLine';
 import { attrSpan, spanText } from '../../game/knowledge';
 import { AVAIL_DE, INJURY_SEV_DE, INJURY_TYPE_DE, Bar, Line, Section, utcDate } from './shared';
+import { isRetired } from '../../game/formerProfile';
 import Select from '../../ui/Select';
 
 /** Saison zu einem Datum (Juli–Juni), z. B. „1978/79“. */
@@ -26,7 +27,7 @@ function CoachOrders({ p, onChange }: { p: Player; onChange: () => void }) {
   const g = useClubProfile()?.game;
   const [, force] = useState(0);
   const today = g?.calendar.currentDate;
-  const mine = !!g && p.clubId === g.managedClubId && !p.isYouth;
+  const mine = !!g && p.clubId === g.managedClubId && !p.isYouth && !isRetired(p); // nach dem Karriereende nur ansehen
   if (!mine || !today) return null;
   const train = p.positionSkill?.train ?? null;
   const options = rankedPositions(p, positionSuitability).map((r) => r.pos).filter((pos) => pos !== p.naturalPosition);

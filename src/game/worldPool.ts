@@ -32,6 +32,7 @@ import { COUNTRY_BY_KEY } from '../data/world/countries';
 import type { Player, Position } from '../types';
 import type { Game } from './state';
 import { rememberWorldPlayers } from './worldAwardsStore';
+import { freezeWorldGone } from './formerPlayers';
 import { noteWorldRetirees } from './worldCoaches';
 import { FIXED_SHIRTS_FROM, numberSquad } from '../engine/shirtNumbers';
 import { worldSummerWindow, worldWinterWindow } from './worldTransfers';
@@ -238,6 +239,7 @@ function startTopCalibration(pool: WorldPool, year: number): void {
 
 /** Abgänge aus dem Pool: Namen der Geehrten im Archiv der Auslandsligen festhalten (game/worldAwardsStore.ts). */
 function noteGone(g: Game, gone: WP[]): void {
+  freezeWorldGone(g, gone, startYearOf(g)); // Geehrte bleiben mit Profil (game/formerPlayers.ts)
   if (gone.length) rememberWorldPlayers(g, gone.map((w) => [w[W.id], `${w[W.first]} ${w[W.last]}`.trim(), w[W.born], w[W.pos]]));
 }
 

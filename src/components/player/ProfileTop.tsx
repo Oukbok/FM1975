@@ -11,6 +11,7 @@ import PositionPitch from './PositionPitch';
 import { utcDate } from './shared';
 import { valueSpan, wageSpan } from '../../game/knownMoney';
 import { EstMoney } from '../EstMoney';
+import { isRetired } from '../../game/formerProfile';
 
 export default function ProfileTop({ p, sel, best, onSelect }: {
   p: Player; sel: Position; best: Position[]; onSelect: (pos: Position) => void;
@@ -31,7 +32,7 @@ export default function ProfileTop({ p, sel, best, onSelect }: {
       </div>
       <div className="pp2-topinfo">
         <div className="pp2-block">
-          <div className="pp2-bt">Saisonbilanz <span className="pp2-bt-sub">{s.appearances} Spiele · alle Wettbewerbe</span></div>
+          <div className="pp2-bt">{isRetired(p) ? 'Letzte Saison' : 'Saisonbilanz'} <span className="pp2-bt-sub">{s.appearances} Spiele · alle Wettbewerbe</span></div>
           <table className="pp2-bilanz">
             <thead><tr><th>Eins.</th><th>Tore</th><th>{p.naturalPosition === 'TW' ? 'Zu null' : 'Vorl.'}</th><th>Ø Note</th><th>Karten G/GR/R</th></tr></thead>
             <tbody><tr>
@@ -42,12 +43,22 @@ export default function ProfileTop({ p, sel, best, onSelect }: {
             </tr></tbody>
           </table>
         </div>
+        {isRetired(p) ? (
+          // Nach dem Karriereende: kein Vertrag mehr, sondern Abschied und Karrierebilanz (Wunsch Pascal 12/2026)
+          <div className="pp2-block">
+            <div className="pp2-bt">{p.leftAbroad ? 'Abgang ins Ausland' : 'Karriereende'}</div>
+            <div className="pp2-kvl"><span>{p.leftAbroad ? 'Letzter Tag im Land' : 'Letzter Tag als Spieler'}</span><b>{utcDate(p.retiredOn)}</b></div>
+            <div className="pp2-kvl"><span>Karriere</span><b>{p.careerStats?.appearances ?? 0} Spiele · {p.careerStats?.goals ?? 0} Tore</b></div>
+            <div className="pp2-kvl"><span>Alter beim Abgang</span><b>{p.age} Jahre</b></div>
+          </div>
+        ) : (
         <div className="pp2-block">
           <div className="pp2-bt">Vertragsstatus</div>
           <RestTip className="pp2-kvl" tip={PROFILE_TIP.marktwert}><span>Marktwert</span><b><EstMoney s={valueSpan(g, p)} kind="price" /></b></RestTip>
           <div className="pp2-kvl"><span>Gehalt</span><b><EstMoney s={wageSpan(g, p)} kind="wage" /></b></div>
           <div className="pp2-kvl"><span>Vertragsende</span><b>{utcDate(c.expiryDate)}</b></div>
         </div>
+        )}
       </div>
     </div>
   );

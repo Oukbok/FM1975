@@ -14,6 +14,8 @@ import { clubView } from '../../../game/clubProfile';
 import type { AwardEntry, AwardSeason } from '../../../game/seasonAwardsGame';
 import type { Game } from '../../../game/state';
 import { worldFacePerson } from '../../../game/worldPool';
+import { currentPlayerId } from '../../../game/formerPlayers';
+import { retiredPlayer } from '../../../game/formerProfile';
 import type { Club, Player } from '../../../types';
 import PosBadge from '../../../components/PosBadge';
 
@@ -21,7 +23,11 @@ export const fmtGrade = (v: number) => v.toFixed(2).replace('.', ',');
 
 /** Person fürs Gesicht: voller Spieler oder Weltspieler (Gesichtsgruppe + Geburtsjahr aus dem Pool). */
 export function awardPerson(g: Game, id: string): Player | undefined {
-  return g.players[id] ?? g.youthPlayers?.[id] ?? (worldFacePerson(g, id) as Player | undefined);
+  const cur = currentPlayerId(g, id); // Kennungswechsel (Verkauf ins Ausland)
+  return g.players[id] ?? g.youthPlayers?.[id] ?? (worldFacePerson(g, id) as Player | undefined)
+    ?? (cur !== id ? g.players[cur] ?? (worldFacePerson(g, cur) as Player | undefined) : undefined)
+    // nach dem Karriereende: eingefrorenes Profil (game/formerPlayers.ts)
+    ?? retiredPlayer(g, id);
 }
 
 /** Verein fürs Trikot der Zeichnung (voller Verein oder Auslandsverein). */
@@ -31,7 +37,7 @@ const faceClub = (g: Game, id?: string): Club | undefined => (id ? g.clubs[id] ?
 /** Gesicht des Spielers (voller Spieler oder Weltspieler); nur wer nirgends mehr steht, bekommt Initialen. */
 export function AwardFace({ g, e, size }: { g: Game; e: Pick<AwardEntry, 'p' | 'n'> & { c?: string }; size: number }) {
   const p = awardPerson(g, e.p);
-  const club = p && 'clubId' in p ? g.clubs[p.clubId] : faceClub(g, e.c);
+  const club = p && 'clubId' in p ? g.clubs[p.clubId] ?? faceClub(g, e.c) : faceClub(g, e.c);
   // Foto: ganzer freigestellter Kopf inkl. Hals in der Höhe der Box (kein Kreis, kein Beschnitt)
   if (p && hasFacePhoto(p)) return <span className="aw-face photo" style={{ width: size, height: size }} data-pid={e.p}><PlayerAvatar key={p.id} player={p} club={club} size={Math.round(size * 512 / 600)} /></span>;
   if (p) return <span className="aw-face" style={{ width: size, height: size }} data-pid={e.p}><PlayerAvatar key={p.id} player={p} club={club} size={size} /></span>;

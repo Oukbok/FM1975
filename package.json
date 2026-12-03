@@ -91,6 +91,7 @@
     "test:budget": "node scripts/run-ts.mjs tests/budget-test.ts",
     "test:faces": "node scripts/run-ts.mjs tests/faces-test.ts",
     "test:ethnicity": "node scripts/run-ts.mjs tests/ethnicity-test.ts",
+    "test:former": "node scripts/run-ts.mjs tests/former-players-test.ts",
     "test:season": "node scripts/run-ts.mjs tests/season-test.ts",
     "test:form": "node scripts/run-ts.mjs tests/form-test.ts",
     "test:savecompat": "node scripts/run-ts.mjs tests/savecompat-test.ts",

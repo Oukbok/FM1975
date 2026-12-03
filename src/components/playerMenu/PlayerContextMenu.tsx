@@ -12,6 +12,8 @@ import { PlayerProfileCtx, type PlayerProfileApi } from './PlayerLink';
 import { nextProfileZ } from '../../ui/stackZ';
 import { createPortal } from 'react-dom';
 import PlayerModal, { type Tab } from '../PlayerModal';
+import RetiredStubModal from '../player/RetiredStubModal';
+import { hasProfile, profileOf } from '../../game/formerProfile';
 import { useClubProfile } from '../club/ClubLink';
 import { openContractScreen } from '../../screens/contract/contractOpen';
 import { startTalk, talkBlocker } from '../../game/transferTalks';
@@ -303,12 +305,16 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
   });
   const top = fixTop ?? estTop;
 
-  const pp = profile ? playerOf(g, profile.pid) ?? worldPreviewPlayer(g, profile.pid) : undefined;
+  // Profil: aktiver Spieler, sonst ehemaliger (eingefroren bzw. nur Eckdaten, game/formerProfile.ts)
+  const prof = profile ? (playerOf(g, profile.pid) ? { p: playerOf(g, profile.pid) } : profileOf(g, profile.pid)) : undefined;
+  const pp = prof?.p;
+  const stub = prof?.stub;
   // Profil-API für <PlayerLink> (jeder Spielername öffnet das Profil)
   const profileApi = useMemo<PlayerProfileApi>(() => ({
-    open: (pid, tab = 'general') => { if (playerOf(g, pid) || worldPreviewPlayer(g, pid)) { setMenu(null); setProfile({ pid, tab, z: nextProfileZ() }); } },
-    // Auch Weltspieler (Ehrungen, Bestenlisten): Vorschau-Profil wie im Spielerpool.
-    canOpen: (pid) => !!pid && known(g, pid),
+    open: (pid, tab = 'general') => { if (playerOf(g, pid) || hasProfile(g, pid)) { setMenu(null); setProfile({ pid, tab, z: nextProfileZ() }); } },
+    // Auch Weltspieler (Ehrungen, Bestenlisten): Vorschau-Profil wie im Spielerpool; nach dem
+    // Karriereende das eingefrorene Profil bzw. die Eckdaten (Wunsch Pascal 12/2026).
+    canOpen: (pid) => !!pid && (known(g, pid) || hasProfile(g, pid)),
     boostOf: (pid) => playerOf(g, pid)?.teamBoost,
   }), [g]);
   const squad = pp ? (g.clubs[pp.clubId]?.playerIds ?? []).map((id) => g.players[id]).filter(Boolean) as Player[] : undefined;
@@ -360,6 +366,7 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
           today={g.calendar.currentDate} season={g.season} initialTab={profile!.tab} zIndex={profile!.z} onClose={() => setProfile(null)} />,
         modalHost(),
       )}
+      {stub && createPortal(<RetiredStubModal g={g} s={stub} zIndex={profile!.z} onClose={() => setProfile(null)} />, modalHost())}
     </PlayerProfileCtx.Provider>
   );
 }
