@@ -15,6 +15,7 @@ import { TeamName } from './parts';
 import FaceThumb from '../../../components/FaceThumb';
 import { HISTORIC_SEASONS, historicFinal } from '../../../data/history/seasons';
 import { usePlayerProfile } from '../../../components/playerMenu/PlayerLink';
+import { retiredPlayer } from '../../../game/formerProfile';
 import { modalHost } from '../../../ui/modalHost';
 
 const CAT_TITLE: Record<StatCat, string> = {
@@ -107,7 +108,7 @@ export function StatsBox({ g, snap, playerCard, noScorer, prevOf, tabbed }: {
                       <div key={r.pid} className={`cmp-stat ${clickable ? 'clickable' : ''} ${r.clubId === g.managedClubId ? 'me' : ''}`} data-pid={world ? r.pid : undefined}
                         onClick={() => { if (local) setSel(r.pid); else if (world) profile!.open(r.pid); }} title={clickable ? 'Spielerprofil öffnen' : undefined}>
                         <span className="cmp-rank">{rank}</span>
-                        <span className="cmp-pname"><FaceThumb p={g.players[r.pid] ?? g.youthPlayers[r.pid] ?? (r.face && r.born ? { id: r.pid, face: r.face, dateOfBirth: `${r.born}-07-01`, age: Number(g.calendar.currentDate.slice(0, 4)) - r.born, fullName: r.name } : undefined)} club={r.clubId ? g.clubs[r.clubId] : undefined} /><span className="cmp-pn">{r.name}</span></span>
+                        <span className="cmp-pname"><FaceThumb p={g.players[r.pid] ?? g.youthPlayers[r.pid] ?? retiredPlayer(g, r.pid) ?? (r.face && r.born ? { id: r.pid, face: r.face, dateOfBirth: `${r.born}-07-01`, age: Number(g.calendar.currentDate.slice(0, 4)) - r.born, fullName: r.name } : undefined)} club={r.clubId ? g.clubs[r.clubId] : undefined} /><span className="cmp-pn">{r.name}</span></span>
                         <span className="cmp-pclub">{r.clubId && <TeamName g={g} id={r.clubId} season={snap!.season} size={16} />}</span>
                         <span className="cmp-val" title={`${r.apps} Spiele`}>{r.value}</span>
                       </div>

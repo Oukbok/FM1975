@@ -3878,9 +3878,13 @@ Am **2. Januar** kündigt der Verband an, was ab der nächsten Saison gilt. Die 
     id: 'chronicle-hall-of-fame',
     category: 'chronicle',
     title: 'Ruhmeshalle & Spieler-Archiv',
-    keywords: ['ruhmeshalle', 'archiv', 'karriereende', 'rekorde', 'vereinslegende'],
+    keywords: ['ruhmeshalle', 'archiv', 'karriereende', 'rekorde', 'vereinslegende', 'ehemalige', 'profil'],
     body: `## Was nach dem Karriereende bleibt
-Beendet ein Spieler seine Karriere, wird er aus dem Spielstand entfernt. Bemerkenswerte Karrieren bleiben als **Eckdaten** im Archiv: Name, Position, Geburts- und Abschiedsjahr, Spitzenstärke, Einsätze, Tore und die letzten Stationen. So bleiben Spielstände auch nach 50 Jahren klein.
+Beendet ein Spieler seine Karriere, verlässt er den aktiven Spielbetrieb. Sein **Profil bleibt aber abrufbar**, wenn er bemerkenswert war: Wer in einer Ehrung oder Bestenliste steht (Kristallstern, Die Besten der Saison, Torjägerstern, Elf der Saison, Torjäger- und Scorerlisten) oder die Archiv-Regel unten erfüllt, wird mit dem Stand seines **letzten Tages als Spieler** eingefroren: Fähigkeiten, Positionen, Persönlichkeit, Statistik und der ganze **Entwicklungsverlauf** bleiben so, wie sie zuletzt waren. Ein Klick auf seinen Namen öffnet das Profil mit dem Hinweis **Karriereende**; statt Vertrag stehen dort der letzte Tag als Spieler und die Karrierebilanz. Wechselt ein Spieler ins Ausland, findet ihn jeder Link unter seiner neuen Kennung weiter (oder er erscheint mit dem Hinweis **Ins Ausland gewechselt**).
+
+Spieler, die schon vor dieser Regel aufgehört haben, sind trotzdem anklickbar: Dann zeigt ein kleines Fenster ihre **Eckdaten ohne Werte** (Nation, Position, Jahrgang, letzter Verein, Stationen, Spiele und Tore, soweit bekannt).
+
+Zusätzlich bleiben bemerkenswerte Karrieren als **Eckdaten** im Archiv: Name, Position, Geburts- und Abschiedsjahr, Spitzenstärke, Einsätze, Tore und die letzten Stationen.
 
 Archiviert werden:
 - alle Spieler, die zuletzt bei **deinem Verein** waren,

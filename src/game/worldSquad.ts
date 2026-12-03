@@ -27,6 +27,7 @@ import { assignShirtNumbers } from './squads';
 import { ensureSeating } from '../engine/seating';
 import { quotaPick } from '../engine/foreignQuota';
 import { renameStar } from './starIds';
+import { aliasPlayer, freezeRetired } from './formerPlayers';
 
 type WorldMark = Player & { world?: boolean };
 const startYearOf = (g: Game) => Number((g.season ?? '1975').slice(0, 4)) || Number(g.calendar.currentDate.slice(0, 4));
@@ -73,7 +74,14 @@ export function ensureGuestClub(g: Game, id: string): boolean {
 export function dropGuestClubs(g: Game): void {
   for (const c of Object.values(g.clubs)) {
     if (!c.guest) continue;
-    for (const pid of c.playerIds) if (g.players[pid]?.clubId === c.id) delete g.players[pid];
+    const inPool = new Set(prosOf(g, c.id).map((w) => w[W.id]));
+    for (const pid of c.playerIds) {
+      const p = g.players[pid];
+      if (p?.clubId !== c.id) continue;
+      // Hat der Weltpool ihn inzwischen verabschiedet (Karriereende), bleibt sein Profil eingefroren (game/formerPlayers.ts).
+      if (!inPool.has(pid) && !g.worldPool?.p.some((w) => w[W.id] === pid)) freezeRetired(g, p, g.calendar.currentDate);
+      delete g.players[pid];
+    }
     delete g.clubs[c.id];
   }
 }
@@ -134,6 +142,7 @@ export function squadToWorld(g: Game, club: Club, sim: SimClub): number {
   const add = (p: Player, youth: boolean) => {
     const id = isWorldId(p.id) && !have.has(p.id) ? p.id : `wp${(pool.next++).toString(36)}`;
     renameStar(g, p.id, id); // Starspieler behalten ihren Eintrag (game/starIds.ts)
+    aliasPlayer(g, p.id, id); // Ehrungen finden ihn unter der neuen Kennung (game/formerPlayers.ts)
     const born = Number(p.dateOfBirth.slice(0, 4)) || year - p.age;
     const ov = Math.round(p.overall);
     const pot = Math.max(ov, Math.round(p.development?.basePotential ?? p.overall));
