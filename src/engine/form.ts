@@ -32,11 +32,11 @@ export function selectStarters(club: Club, players: Record<string, Player>): Pla
 
 /**
  * Aktualisiert Form eines einzelnen Spielers anhand einer Einzelnote/Leistung.
- * @param rating Leistung 0–10 (6+ = gut). Ohne Note: neutrale Drift.
+ * @param rating Spielernote 0–10 (5 = Durchschnitt, engine/gradeScale.ts).
  */
 export function updatePlayerForm(player: Player, resultDelta: number, rating: number): void {
-  // Leistungsanteil: Note 6 ist neutral, jede Note darüber/darunter zählt.
-  const perf = (rating - 6) * 2.4;
+  // Leistungsanteil: um 5,4 neutral (hält das Formmittel wie vor der Notenskala 0–10), jede Note darüber/darunter zählt.
+  const perf = (rating - FORM_NEUTRAL_GRADE) * 2.4;
   const noise = (Math.random() - 0.5) * 4;
   let next = player.form + resultDelta + perf + noise;
   // Rückkehr zur Mitte (Formen sind flüchtig): eine Siegesserie trägt bis etwa 75–85,
@@ -60,10 +60,13 @@ export function applyMatchFatigue(player: Player, minutes: number): void {
  * verbraucht vom folgenden `applyMatchEffects` desselben Vereins. So verliert Frische, wer
  * wirklich gespielt hat – Einwechselspieler und früh Ausgewechselte weniger, Torhüter deutlich weniger.
  */
-let matchLoads = new WeakMap<Player, { mins: number; drop: number }>();
-export function noteMatchLoad(p: Player, mins: number, drop: number): void {
-  matchLoads.set(p, { mins, drop: Math.max(0, drop) });
+let matchLoads = new WeakMap<Player, { mins: number; drop: number; grade?: number }>();
+/** `grade`: Note 0–10 aus der Match-Engine (engine/match/rating.ts) – trägt die Form nach dem Spiel. */
+export function noteMatchLoad(p: Player, mins: number, drop: number, grade?: number): void {
+  matchLoads.set(p, { mins, drop: Math.max(0, drop), grade });
 }
+/** Note, bei der die Form nach dem Spiel weder steigt noch fällt. */
+export const FORM_NEUTRAL_GRADE = 5.4;
 /** Ausgangszustand (game/resetModuleState.ts). */
 export function resetMatchLoads(): void { matchLoads = new WeakMap(); }
 
@@ -152,13 +155,22 @@ export function applyMatchEffects(
   // Hat die Match-Engine die Belastung gemerkt, zählt sie (wer wie lange und wie müde gespielt hat).
   const measured = club.playerIds.some((id) => players[id] && matchLoads.has(players[id]));
 
-  for (const p of starters) {
-    // Individuelle Note 0–10: um 6 herum, beeinflusst von Overall & Ergebnis.
-    const base = 5.5 + (side === 'W' ? 0.8 : side === 'L' ? -0.8 : 0);
+  if (measured) {
+    // Wer gespielt hat, bekommt Form aus seiner echten Note (Match-Engine).
+    for (const id of club.playerIds) {
+      const p = players[id];
+      const ld = p && matchLoads.get(p);
+      if (!p || !ld) continue;
+      if (ld.grade != null) updatePlayerForm(p, resultDelta * Math.min(1, ld.mins / 60), ld.grade);
+      applyMatchFatigue(p, ld.mins);
+    }
+  } else for (const p of starters) {
+    // Ohne Match-Engine (Hintergrundspiele): geschätzte Note um 5 herum, beeinflusst vom Ergebnis.
+    const base = 5 + (side === 'W' ? 0.8 : side === 'L' ? -0.8 : 0);
     const rating = Math.max(1, Math.min(10, base + (Math.random() - 0.45) * 3));
     updatePlayerForm(p, resultDelta, rating);
     applyMatchFatigue(p, 90);
-    if (!measured) applyMatchFreshnessDrain(p, 90, effortF);
+    applyMatchFreshnessDrain(p, 90, effortF);
   }
 
   const played = new Set<string>();
@@ -179,7 +191,7 @@ export function applyMatchEffects(
   for (const id of club.playerIds) {
     const p = players[id];
     if (!p || p.availability !== 'available') continue;
-    if (!starterIds.has(p.id)) p.form = clamp100(p.form + (50 - p.form) * 0.08 + (Math.random() - 0.5) * 1.5);
+    if (!(measured ? played.has(p.id) : starterIds.has(p.id))) p.form = clamp100(p.form + (50 - p.form) * 0.08 + (Math.random() - 0.5) * 1.5);
     if (measured ? played.has(p.id) : starterIds.has(p.id)) continue;
     if (typeof p.frische !== 'number') p.frische = 100;
     p.frische = clamp100(p.frische - 2);

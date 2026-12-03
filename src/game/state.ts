@@ -159,6 +159,8 @@ export interface Game {
    * 2 = realistisch, Erstligist 1975 ≈ 4,5 Mio. DM). Umstellung: game/financeMigration.ts.
    */
   financeLevel?: number;
+  /** Notenskala der gespeicherten Spielernoten: 10 = 0–10 (seit 12/2026); fehlt = alte Schulnoten (game/gradesMigration.ts). */
+  gradeScale?: number;
   /** Saison-Briefings: Archiv (Saison + Ausgangslage) und offenes Popup (game/seasonBriefing.ts). */
   briefing?: import('./seasonBriefing').BriefingLog;
   /** Saisonbudget: Pläne je Saison (Prognose, Budgets, Bilanz) und offenes Popup (game/budgetPlan.ts). */

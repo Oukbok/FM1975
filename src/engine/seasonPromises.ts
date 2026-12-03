@@ -32,8 +32,8 @@ export const SP_LIMITS = {
   fitFresh: 55,
   /** Erlaubte Verstöße (Frische). */
   fitAllowed: 3,
-  /** Note ab der ein Spieler als „schlecht“ gilt (deutsches Notensystem). */
-  badGrade: 5,
+  /** Note, bis zu der ein Spieler als „schlecht“ gilt (Notenskala 0–10, höher = besser). */
+  badGrade: 3,
   /** Erlaubte Fälle „schlecht gespielt und trotzdem wieder in der Startelf“. */
   badAllowed: 2,
   /** Durchschnittliche neue Startelf-Spieler je Ligaspiel für „viel rotieren“. */

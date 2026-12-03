@@ -51,7 +51,7 @@ function streaks(g: Game | undefined, p: Player) {
     row: dates.length ? row : null,
     dry: list.length ? (gk ? tail((m) => conceded(m) === 0) : tail((m) => m.goals === 0)) : null,
     gk,
-    best: list.length ? Math.min(...list.map((m) => m.rating)) : null,
+    best: list.length ? Math.max(...list.map((m) => m.rating)) : null,
   };
 }
 
@@ -79,7 +79,7 @@ export default function StatsTab({ p }: { p: Player }) {
             <div className="pp3-serie">
               <span>Spiele in Folge</span><b>{st.row ?? '–'}</b>
               <span>{st.gk ? 'Ohne Gegentor in Folge' : 'Spiele ohne Tor in Folge'}</span><b>{st.dry ?? '–'}</b>
-              <span>Bestnote (Spielliste)</span><b>{st.best != null ? st.best.toFixed(1) : '–'}</b>
+              <span>Bestnote (Spielliste)</span><b>{st.best != null ? st.best.toFixed(1).replace('.', ',') : '–'}</b>
             </div>
           </div>
         </div>

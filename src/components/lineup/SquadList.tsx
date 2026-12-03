@@ -35,7 +35,7 @@ function sortVal(r: ListRow, k: SortKey, idx: number): number | string {
     case 'fr': return -(p.frische ?? 100);
     case 'fit': return -fitness100(p);
     case 'moral': return -playerMorale100(p);
-    case 'note': return p.seasonStats?.ratedMatches ? p.seasonStats.averageRating : 9;
+    case 'note': return p.seasonStats?.ratedMatches ? -p.seasonStats.averageRating : 1; // Note 0–10: beste zuerst
     case 'st': return -p.overall;
     default: return r.slotId || r.benchIndex != null ? idx : POS_ORDER.indexOf(p.naturalPosition) * 100 - p.overall / 100;
   }

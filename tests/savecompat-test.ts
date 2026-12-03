@@ -241,6 +241,14 @@ function checkNames(g: Game): void {
   ok(g.namesV === NEUTRAL_NAMES_V && !left.length, `Neutrale Namen Stufe ${g.namesV}${left.length ? ` – übrig: ${left.join(' | ')}` : ''}`);
 }
 
+/** Noten 0–10 (game/gradesMigration.ts): nach dem Laden umgerechnet, alle Schnitte im Bereich, Mittel nahe 5. */
+function checkGrades(g: Game): void {
+  const avgs = Object.values(g.players).map((p) => p.seasonStats?.ratedMatches ? p.seasonStats.averageRating : (p.careerStats?.ratedMatches ? p.careerStats.averageRating : -1)).filter((v) => v >= 0);
+  const bad = avgs.filter((v) => !(v >= 0 && v <= 10)).length;
+  const mean = avgs.length ? avgs.reduce((a, b) => a + b, 0) / avgs.length : 5;
+  ok(g.gradeScale === 10 && bad === 0 && mean > 3.8 && mean < 6.5, `Noten 0–10: Skala ${g.gradeScale}, ${avgs.length} Schnitte, Mittel ${mean.toFixed(2)}${bad ? `, ${bad} außerhalb` : ''}`);
+}
+
 function run(fx: Fixture): void {
   cur = fx.file;
   console.log(`\n== ${fx.file} (${fx.season}, ${fx.club ?? (fx as { clubName?: string }).clubName}; ${fx.source ?? (fx as { name?: string }).name})`);
@@ -254,6 +262,7 @@ function run(fx: Fixture): void {
   }
   checkInv(g, 'nach dem Laden');
   checkNames(g);
+  checkGrades(g);
   const start = g.calendar.currentDate;
   let errors = 0;
   const until = CalendarEngine.addDays(start, DAYS);

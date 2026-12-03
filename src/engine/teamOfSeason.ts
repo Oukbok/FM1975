@@ -40,7 +40,7 @@ export function pickTeamOfSeason(cands: AwardCandidate[], ctx: AwardContext, end
   const pool = cands
     .filter((c) => c.apps >= need && Number.isFinite(c.avg) && c.avg > 0)
     .map((c) => ({ c, score: awardScore(c, ctx).score }))
-    .sort((a, b) => b.score - a.score || a.c.avg - b.c.avg || a.c.pid.localeCompare(b.c.pid));
+    .sort((a, b) => b.score - a.score || b.c.avg - a.c.avg || a.c.pid.localeCompare(b.c.pid));
   const used = new Set<string>();
   const names = new Set<string>(); // Weltspieler können gleich heißen – keine zwei gleichen Namen in einer Elf
   const out = new Map<string, TosPick>();

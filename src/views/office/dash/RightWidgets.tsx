@@ -78,7 +78,7 @@ function BestWidget({ g, onGoto }: { g: Game; onGoto: Go }) {
   const rated = squad.filter((p) => (p.seasonStats?.ratedMatches ?? 0) >= 3);
   const byNote = rated.length >= 3;
   const top = byNote
-    ? [...rated].sort((a, b) => a.seasonStats.averageRating - b.seasonStats.averageRating).slice(0, 3)
+    ? [...rated].sort((a, b) => b.seasonStats.averageRating - a.seasonStats.averageRating).slice(0, 3)
     : [...squad].sort((a, b) => b.overall - a.overall).slice(0, 3);
   const scorer = [...squad].sort((a, b) => (b.seasonStats?.goals ?? 0) - (a.seasonStats?.goals ?? 0))[0];
   const fmtN = (v: number) => v.toFixed(2).replace('.', ',');

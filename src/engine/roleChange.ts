@@ -45,7 +45,7 @@ export const reasonsFor = (dir: RoleDir): RoleReasonDef[] => ROLE_REASONS.filter
 /** Fakten, an denen der Spieler die Begründung misst (game/roleChange.ts `roleFacts`). */
 export interface RoleFacts {
   age: number;
-  /** Durchschnittsnote der Saison (1 sehr gut … 6), 0 = keine; `rated` = benotete Spiele. */
+  /** Durchschnittsnote der Saison (0–10, höher = besser), 0 = keine; `rated` = benotete Spiele. */
   rating: number;
   rated: number;
   /** Notenschnitt der Mannschaft (0 = keiner). */
@@ -85,7 +85,7 @@ export function judgeReason(k: RoleReasonKey, dir: RoleDir, f: RoleFacts): Reaso
       // nimmt ihm niemand ab, der noch kein einziges Spiel gemacht hat (Wunsch Pascal 12/2026).
       if (f.rated === 0) return out(dir === 'up' ? 0.05 : 0.2, 'Er hat in dieser Saison noch kein einziges benotetes Spiel gemacht.');
       if (f.rated < 4) return out(dir === 'up' ? 0.3 : 0.4, `Erst ${f.rated} benotete${f.rated === 1 ? 's' : ''} Spiel${f.rated === 1 ? '' : 'e'} – kaum zu belegen.`);
-      const d = f.teamRating ? f.rating - f.teamRating : f.rating - 3.4; // positiv = schlechter als die Mannschaft
+      const d = ((f.teamRating || 5.15) - f.rating) / 1.6; // Note 0–10; positiv = schlechter als die Mannschaft
       const n = `Note ${grade(f.rating)}${f.teamRating ? ` (Mannschaft ${grade(f.teamRating)})` : ''}`;
       return dir === 'down' ? out(0.5 + d * 1.4, `${n}.`) : out(0.5 - d * 1.4, `${n}.`);
     }

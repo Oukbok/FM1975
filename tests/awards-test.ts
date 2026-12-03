@@ -22,13 +22,13 @@ const expect = (cond: unknown, msg: string) => { if (!cond) fail(msg); };
 
 // 1) Reine Formel
 const ctx = { matchdays: 34, teams: 18 };
-const base: AwardCandidate = { pid: 'a', name: 'A', clubId: 'x', clubName: 'X', pos: 'MS', cat: 'ATT', age: 25, apps: 30, avg: 3.0, goals: 15, assists: 4, clean: 8, gaPerGame: 1.2, rank: 5 };
-expect(awardScore({ ...base, avg: 2.5 }, ctx).score > awardScore(base, ctx).score, 'Bessere Note bringt nicht mehr Punkte');
+const base: AwardCandidate = { pid: 'a', name: 'A', clubId: 'x', clubName: 'X', pos: 'MS', cat: 'ATT', age: 25, apps: 30, avg: 5.8, goals: 15, assists: 4, clean: 8, gaPerGame: 1.2, rank: 5 };
+expect(awardScore({ ...base, avg: 6.6 }, ctx).score > awardScore(base, ctx).score, 'Bessere Note bringt nicht mehr Punkte');
 expect(awardScore({ ...base, goals: 25 }, ctx).score > awardScore(base, ctx).score, 'Mehr Tore bringen im Sturm nicht mehr Punkte');
 const gk: AwardCandidate = { ...base, cat: 'GK', pos: 'TW', goals: 0, assists: 0 };
 expect(awardScore({ ...gk, gaPerGame: 0.8 }, ctx).score > awardScore(gk, ctx).score, 'Weniger Gegentore bringen dem Torwart nichts');
 expect(awardScore({ ...gk, clean: 14 }, ctx).score > awardScore(gk, ctx).score, 'Zu-null-Spiele bringen dem Torwart nichts');
-const few = computeAwards([{ ...base, apps: minApps(ctx) - 1, avg: 1.0, goals: 30 }, base], ctx);
+const few = computeAwards([{ ...base, apps: minApps(ctx) - 1, avg: 9.0, goals: 30 }, base], ctx);
 expect(few.cats.ATT.length === 1 && few.cats.ATT[0].pid === 'a' && few.cats.ATT[0].apps === 30, 'Mindesteinsätze nicht beachtet');
 checkExtraFormulas();
 console.log(`Formel: Mindesteinsätze ${minApps(ctx)} von ${ctx.matchdays}, Beispiel Sturm ${awardScore(base, ctx).score} Punkte`);
@@ -72,7 +72,7 @@ for (let s = 0; s < seasons; s++) {
   // Torwart: Sieger mit Note/Gegentoren im besseren Drittel der Stammtorhüter.
   const gks = cands.filter((c) => c.cat === 'GK' && c.apps >= need);
   const w = aw!.cats.GK[0];
-  const better = gks.filter((c) => c.avg < w.g - 1e-9 && c.gaPerGame < w.ga - 1e-9).length;
+  const better = gks.filter((c) => c.avg > w.g + 1e-9 && c.gaPerGame < w.ga - 1e-9).length;
   gkCount++;
   if (better <= Math.max(1, Math.floor(gks.length / 3))) gkGood++;
   const best = aw!.best ? aw!.cats[aw!.best][0] : null;

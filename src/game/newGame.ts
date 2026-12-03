@@ -98,6 +98,7 @@ import { migrateHarmony } from './harmonyGame';
 import { refreshOwnEstimates } from './potentialKnowledge';
 import { ensureCountryPools } from '../engine/world';
 import { setCompetitionDate } from '../data/competitions/overrides';
+import { GRADE_SCALE } from './gradesMigration';
 
 export function createNewGame(opts: NewGameOptions): Game {
   // Modul-Zustand des vorigen Spiels verwerfen: ein zweites neues Spiel startet wie nach dem Neuladen.
@@ -298,6 +299,7 @@ export function createNewGame(opts: NewGameOptions): Game {
     simClubs,
     appliedReforms: legacy ? [] : reformsAppliedAt(year, home),
     financeLevel: FINANCE_LEVEL,
+    gradeScale: GRADE_SCALE,
     youthSalt,
     ids,
     ...(legacy ? {} : { startYear: year }),

@@ -230,7 +230,7 @@ function ownLeagueLineups(g: Game, me: string): Lineups {
     if (!lu) continue;
     out.ids.push(lu.filter((e) => e.started).map((e) => e.id));
     out.dates.push(m.date);
-    out.bad.push(new Set(lu.filter((e) => e.grade >= SP_LIMITS.badGrade).map((e) => e.id)));
+    out.bad.push(new Set(lu.filter((e) => e.grade <= SP_LIMITS.badGrade).map((e) => e.id)));
     out.cards.r += lu.filter((e) => e.card === 'Rot' || e.card === 'Gelb-Rot').length;
   }
   return out;

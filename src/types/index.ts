@@ -274,7 +274,7 @@ export interface PlayerStats {
   penaltiesSaved: number;
   /** Verschossene Elfmeter. */
   penaltiesMissed: number;
-  /** Durchschnittsnote (1.0 sehr gut ... 6.0 ungenügend, dt. Notensystem). */
+  /** Durchschnittsnote 0–10 (10 Weltklasse, 5 Durchschnitt, 0 Totalausfall; engine/gradeScale.ts). */
   averageRating: number;
   /** Summe aller Einzelnoten (zur Neuberechnung des Durchschnitts). */
   ratingSum: number;
@@ -299,7 +299,7 @@ export interface MatchLogEntry {
   minutes: number;
   goals: number;
   assists: number;
-  /** Note 1.0–6.0 */
+  /** Note 0–10 (höher = besser). */
   rating: number;
   card?: 'Gelb' | 'Gelb-Rot' | 'Rot';
   /** Gespielte Position (seit den farbigen Positionsetiketten; ältere Einträge ohne). */
