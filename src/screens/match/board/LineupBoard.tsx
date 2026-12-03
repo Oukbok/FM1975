@@ -142,7 +142,7 @@ function Row({ sim, m, name, early, dim, onPlayer, dnd, fit }: {
       <span className={`tm-pos ${posGroupClass(m.pos)}`}>{m.pos}</span>
       <span className="tm-namecell">
         <button type="button" className="tm-plink tm-name" onClick={() => onPlayer(m.id)}><LeaderName p={m.p}>{name}{cap ? ' (K)' : ''}</LeaderName></button>
-        {m.goals > 0 && <span className="tm-tag"><Icon name="matchball" size={16} />{m.goals > 1 ? m.goals : ''}</span>}
+        {m.goals > 0 && <span className="tm-tag goal"><Icon name="matchball" size={16} />{m.goals > 1 ? m.goals : ''}</span>}
         {!m.started && m.minuteIn > 0 && <span className="tm-tag">{m.minuteIn}.</span>}
         {dim && m.minuteOut != null && <span className="tm-tag">bis {m.minuteOut}.</span>}
       </span>

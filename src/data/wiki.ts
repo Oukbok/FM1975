@@ -1765,7 +1765,7 @@ Ein guter Schütze verbessert die jeweilige Situation – ein guter Elfmetersch�
     id: 'match',
     category: 'match',
     title: 'Nächstes Spiel, Textmodus und Simulation',
-    keywords: ['match', 'text', 'textmodus', 'live', 'kommentar', 'simulieren', 'schnell', 'wechsel', 'zuruf', 'halbzeit', 'ansprache', 'spannung', 'statistik', 'xg', 'nächstes spiel', 'vorschau', 'wetter', 'zuschauer', 'distanz', 'stadt', 'aufwärmen', 'co-trainer', 'schiedsrichter', 'formation', 'chancen-meter', 'wechsel-bildschirm'],
+    keywords: ['match', 'text', 'textmodus', 'live', 'kommentar', 'simulieren', 'schnell', 'wechsel', 'zuruf', 'halbzeit', 'ansprache', 'spannung', 'statistik', 'xg', 'nächstes spiel', 'vorschau', 'wetter', 'zuschauer', 'distanz', 'stadt', 'aufwärmen', 'co-trainer', 'schiedsrichter', 'formation', 'chancen-meter', 'chancen-spielfeld', 'wechsel-bildschirm'],
     body: `## Vor dem Anpfiff: „Nächstes Spiel“
 Erreicht der Vorlauf einen Tag mit einem Spiel deines Vereins (Liga, Pokal, Europapokal), hält er an und zeigt die Vorschau **Nächstes Spiel**:
 - **Bühne:** beide Wappen, Tabellenplätze, Stadion und Datum.
@@ -1790,7 +1790,7 @@ Den vollen Ticker behält der Spielstand für die **letzten zehn eigenen Spiele*
 
 ## Der Textmodus
 - **Kopf:** beide Wappen, Leiste „(Platz) Heim – Gast (Platz)“ mit Ergebnis und darunter dem Halbzeitstand, Trainer und **Mannschaftsstärke** beider Teams, die Spieluhr als Kreis.
-- **Chancen-Meter:** Zwischen den Teams zeigt ein Meter mit sieben Feldern, wer gerade angreift und wie gefährlich es wird – ein Feld Gelb (Aufbau), zwei Orange (gefährlich), drei Rot (Abschluss, Großchance), jeweils in Richtung der angreifenden Mannschaft. Danach gleitet es zur Mitte zurück.
+- **Chancen-Spielfeld:** Unter der Uhr zeigt ein kleines Spielfeld (schräg von der Tribüne gesehen), wer gerade angreift und wie gefährlich es wird. Die Heimmannschaft spielt nach rechts, die Gastmannschaft nach links. Jede Angriffshälfte hat drei Zonen, die sich Richtung Tor nacheinander füllen: Grün (Aufbau), Gelb (gefährlich), Rot im Strafraum (Großchance, das Tor leuchtet mit). Je weiter es zum Tor ausschlägt, desto größer die Chance. Danach leert sich das Feld wieder.
 - **Zeitleiste 0–90** (bzw. 120): Tore, Karten, Wechsel und Verletzungen beider Teams (oben Heim, unten Gast), Druckphasen als feine Balken und der Ball als Fortschritt.
 - **Ereignisliste:** Tabelle Min. | Erg. | Symbol | Wappen | Ereignis, neueste oben. Jede Szene ist ein Block – Aufbau, Verlauf und Abschluss stehen untereinander. Spielernamen erscheinen mit Position, deine in Bernstein, die des Gegners hellblau; ein Klick öffnet das Spielerprofil. Tore stehen fett mit „1:0 Name (n. Tor in dieser Saison)“. Reiter filtern: **Alles, Highlights, Tore, Wechsel, Karten**.
 - **Spannungsmoment:** Bei Großchancen, Elfmetern und direkten Freistößen flimmert im Block zuerst unleserlicher Text, der sich erst dann zu **TOR!**, **GEHALTEN!**, **DANEBEN!** oder **LATTE!** auflöst.
@@ -1861,7 +1861,14 @@ Ein Angriff besteht aus mehreren Schritten, und jeder Schritt wird zwischen **zw
 - **Fouls & Karten:** Ein geschlagener Verteidiger foult umso eher, je aggressiver und schlechter im Tackling er ist und je härter die Taktik. Auch wer ein Dribbling eigentlich stoppt, trifft manchmal den Mann statt den Ball – ein **misslungenes Tackling** ist ebenfalls ein Foul, im Strafraum ein Elfmeter; Karten hängen an Aggressivität und Disziplin (Ruhe, Konzentration) – **Erfahrung** hilft in hitzigen Phasen.
 - **Erfahrung:** spiegelt die Laufbahn und sinkt nie. Sie wächst mit jedem Pflichtspiel (je Einsatzminuten; je wichtiger der Wettbewerb, desto mehr: Pokal und Gipfelpokal etwas, **Europapokal, Relegation, Transatlantik-Pokal/Klub-Weltturnier deutlich mehr**; Spieler bis 21 schneller, ab 32 etwas langsamer, je erfahrener, desto langsamer), mit **Länderspielen** (WM/EM-Spiele zählen mehr) und mit **Titeln** (Meisterschaft und Europapokalsieg am meisten, Stammspieler mehr als Ergänzungsspieler). **Vielfalt zählt:** Der erste Einsatz in einem neuen Wettbewerb (Pokal, Europapokal, Länderspiel, WM/EM, Relegation, Gipfelpokal, Transatlantik-Pokal) gibt einen einmaligen Schub, und wer schon in vielen verschiedenen Wettbewerben gespielt hat, nimmt aus jedem Spiel etwas mehr mit. Ein Stammspieler mit vielen Spielen kommt etwa mit 30–33 auf 90, Nationalspieler mit Europapokal und Turnieren schon mit 28–30, Reservisten fast nie. Im Profil (Reiter Allgemein) steht, woher die Erfahrung dieser Saison kommt, im Bewertungsprotokoll der Fortschritt seit der letzten Bewertung. Erfahrene Spieler schwanken weniger in der Tagesform (**Konstanz**) und spielen in wichtigen Spielen (Derby, Pokal, Europapokal, enge Schlussphase) etwas stärker – bis etwa 1,5 %, unerfahrene entsprechend schwächer.
 
-Ein Duell 60 gegen 85 gewinnt der Bessere in gut drei von vier Fällen – deutlich, aber mit Zufall. Die Mannschaftsstärke (Angriff gegen Abwehr), der **Heimvorteil** und deine **Ausrichtung** verschieben alle Duelle ein wenig.
+Ein Duell 60 gegen 85 gewinnt der Bessere in gut zwei von drei Fällen – deutlich, aber mit Zufall. Die Mannschaftsstärke (Angriff gegen Abwehr), der **Heimvorteil** und deine **Ausrichtung** verschieben alle Duelle ein wenig.
+
+### Favorit gegen Außenseiter
+Ein Angriff besteht aus mehreren Duellen hintereinander, deshalb setzt sich die bessere Mannschaft klar durch – aber nicht grenzenlos:
+- **Abschluss:** Ein starker Schütze trifft gegen einen schwachen Torwart öfter, aber nur moderat über dem xG (Spitzenschützen etwa 10–20 %).
+- **Schongang:** Wer mit drei oder mehr Toren führt, nimmt Tempo raus und greift seltener an (je weiteres Tor 15 % weniger, höchstens 45 %).
+- **Sahnetag des Außenseiters:** Ab etwa 15 Punkten Unterschied in der Mannschaftsstärke hat der Schwächere manchmal seinen Tag, und der Favorit unterschätzt ihn: Für dieses Spiel schrumpft der Unterschied fast ganz. Das passiert in rund jedem fünften Spiel bei 15 Punkten Unterschied, bei sehr großem Unterschied in etwa jedem zwölften. Du siehst es an der Mannschaftsstärke im Textmodus.
+- Richtwerte (Mannschaftsstärke): 20 Punkte Unterschied – Favorit gewinnt etwa 83 %, verliert etwa 6 %, im Schnitt 3,4:0,8. 35 Punkte – etwa 98 % Siege, im Schnitt gut 5:0,4; ab und zu gelingt dem Außenseiter trotzdem die Pokalsensation.
 
 ### Was jedes Attribut im Spiel bewirkt
 Kein Wert ist Dekoration. Neben den Duellen oben wirken die Attribute so:

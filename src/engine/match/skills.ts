@@ -11,8 +11,12 @@ import { sideOf } from '../positions';
 import { cachedSuitability } from './team';
 import { fatigueFactor } from './fatigue';
 
-/** Breite der Duell-Kurve: Differenz / DUEL_K = Logit-Vorsprung. */
-export const DUEL_K = 21;
+/**
+ * Breite der Duell-Kurve: Differenz / DUEL_K = Logit-Vorsprung. 12/2026 von 21 auf 30 abgeflacht
+ * (Wunsch Pascal): Jede Stufe eines Angriffs ist ein eigenes Duell, der Vorteil multipliziert sich über
+ * die Kette – bei großen Stärkeunterschieden gab es sonst Kantersiege wie 10:0 (Messung tests/gapbench.ts).
+ */
+export const DUEL_K = 30;
 
 export const logistic = (x: number) => 1 / (1 + Math.exp(-x));
 
