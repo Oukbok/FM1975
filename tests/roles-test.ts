@@ -48,7 +48,7 @@ const midST = dem({ overall: 76, pos: 'IV' });
 expect(midST.want === 'key', `Innenverteidiger 76 (bester der Gruppe, knapp über der Elf) sollte Stammspieler fordern (${midST.want})`);
 expect(starST.want === 'star', `Stürmer 88 sollte Starspieler fordern (${starST.want})`);
 // Leistung: gute Saison → eine Stufe mehr.
-const perfST = dem({ overall: 72, pos: 'MS' }, { perf: { games: 30, apps: 28, minShare: 0.75, rating: 2.5, when: 'Letzte Saison' } });
+const perfST = dem({ overall: 72, pos: 'MS' }, { perf: { games: 30, apps: 28, minShare: 0.75, rating: 6.6, when: 'Letzte Saison' } });
 const ambST = dem({ overall: 77, pos: 'MS' }, { pe: { ...pe, ehrgeiz: 80 } });
 console.log(`Gute Saison: ${weakST.want} → ${perfST.want} | Ehrgeiz 80 (77 hinter a): ${ambST.want}`);
 expect(ROLE_DEF[perfST.want].need >= ROLE_DEF[weakST.want].need, 'Gute Leistung senkt die Forderung');
@@ -58,11 +58,11 @@ const pts = (r: RoleKey) => rolePoints(r, d0, 70);
 console.log(`Rollenpunkte (fordert ${d0.want}, min ${d0.min}): Star ${pts('star').toFixed(1)}, Stamm ${pts('key').toFixed(1)}, Rotation ${pts('rotation').toFixed(1)}, Ersatz ${pts('backup').toFixed(1)}`);
 expect(pts('star') > 0 && pts('key') === 0 && pts('rotation') < 0 && pts('backup') < pts('rotation') - 8, 'Rollenpunkte haben nicht die erwartete Ordnung');
 // Zufriedenheit: zu wenig Spielzeit → unzufrieden, Konkurrenz mildert (ohne Zusage), schwache Noten auch.
-const sat = (minShare: number, x: Partial<Parameters<typeof roleSatTarget>[0]> = {}) => roleSatTarget({ role: 'key', share: { avail: 20, games: 20, minShare, startShare: minShare, apps: 20 }, rating: 3.4, rated: 15, base: 'key', promised: false, pe: { ehrgeiz: 50, loyalitaet: 50 }, age: 26, ...x }).value;
-console.log(`Zufriedenheit Stammspieler: 70 % → ${sat(0.7)}, 50 % → ${sat(0.5)}, 20 % → ${sat(0.2)}; 20 % mit Konkurrenz → ${sat(0.2, { base: 'sub' })}, mit Zusage → ${sat(0.2, { base: 'sub', promised: true })}; Note 4,2 → ${sat(0.2, { rating: 4.2 })}`);
+const sat = (minShare: number, x: Partial<Parameters<typeof roleSatTarget>[0]> = {}) => roleSatTarget({ role: 'key', share: { avail: 20, games: 20, minShare, startShare: minShare, apps: 20 }, rating: 5.2, rated: 15, base: 'key', promised: false, pe: { ehrgeiz: 50, loyalitaet: 50 }, age: 26, ...x }).value;
+console.log(`Zufriedenheit Stammspieler: 70 % → ${sat(0.7)}, 50 % → ${sat(0.5)}, 20 % → ${sat(0.2)}; 20 % mit Konkurrenz → ${sat(0.2, { base: 'sub' })}, mit Zusage → ${sat(0.2, { base: 'sub', promised: true })}; Note 3,9 → ${sat(0.2, { rating: 3.9 })}`);
 expect(sat(0.7) > 65 && sat(0.5) < 60 && sat(0.2) < 35, 'Zufriedenheit folgt der Spielzeit nicht');
 expect(sat(0.2, { base: 'sub' }) > sat(0.2) && sat(0.2, { base: 'sub', promised: true }) < sat(0.2, { base: 'sub' }), 'Konkurrenz/Zusage wirken nicht');
-expect(sat(0.2, { rating: 4.2 }) > sat(0.2), 'Schwache Leistung macht nicht einsichtiger');
+expect(sat(0.2, { rating: 3.9 }) > sat(0.2), 'Schwache Leistung macht nicht einsichtiger');
 // Ersatzspieler (meist außerhalb des Spieltagskaders, Wunsch Pascal 11/2026) erwarten wenig: ganz ohne
 // Einsatz nicht zufrieden („geht so“), unzufrieden nur mit Ehrgeiz.
 const noAppsOf = (ehrgeiz: number) => roleSatTarget({ role: 'backup', share: { avail: 25, games: 25, minShare: 0, startShare: 0, apps: 0 }, rating: 0, rated: 0, base: 'backup', promised: false, pe: { ehrgeiz, loyalitaet: 50 }, age: 27 }).value;

@@ -192,7 +192,7 @@ let gA: Game;
   const cands = squad(g2, own2.id).filter((p) => p.age <= 24).slice(0, 6);
   for (const p of cands) {
     makeLoan(g2, p, own2, to2, '2012-07-10', { until: '2013-06-30', fee: 0, share: 1, optionFee: Math.round(p.contract.transferValue) });
-    p.seasonStats.starts = 30; p.seasonStats.appearances = 32; p.seasonStats.ratedMatches = 30; p.seasonStats.averageRating = 2.4;
+    p.seasonStats.starts = 30; p.seasonStats.appearances = 32; p.seasonStats.ratedMatches = 30; p.seasonStats.averageRating = 6.8;
   }
   g2.calendar.currentDate = '2013-06-29';
   loanLifeDaily(g2, '2013-06-29');

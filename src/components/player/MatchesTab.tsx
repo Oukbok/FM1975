@@ -30,7 +30,7 @@ export default function RecentMatches({ p }: { p: Player }) {
                 <td>{m.goals || ''}</td>
                 <td>{m.assists || ''}</td>
                 <td>{m.card ?? ''}</td>
-                <td style={{ color: noteColor(m.rating) }}>{m.rating.toFixed(1)}</td>
+                <td style={{ color: noteColor(m.rating) }}>{m.rating.toFixed(1).replace('.', ',')}</td>
               </tr>
             ))}
           </tbody>

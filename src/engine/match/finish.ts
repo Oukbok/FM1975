@@ -279,7 +279,7 @@ function commit(sim: MatchSim, grades: Map<string, number>, opts: FinishOptions)
         stats.averageRating = stats.ratedMatches > 0 ? stats.ratingSum / stats.ratedMatches : 0;
       }
       // Belastung für die Frische nach dem Spiel (engine/form.ts `applyMatchEffects`).
-      noteMatchLoad(player, mins, startEnergy(player) - m.energy);
+      noteMatchLoad(player, mins, startEnergy(player) - m.energy, g);
       // Positionsvertrautheit wächst mit Einsatzminuten auf der gespielten Position.
       if (date) addPositionMinutes(player, m.pos, mins, date);
       // Erfahrung wächst mit Pflichtspielen (engine/experience.ts).

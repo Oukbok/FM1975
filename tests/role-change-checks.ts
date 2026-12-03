@@ -13,8 +13,8 @@ import type { Player } from '../src/types';
 
 export function roleChangeChecks(g: Game, own: () => Player[], expect: (c: unknown, m: string) => void): void {
   // ------------------------------------------------------------ 1) Rechnung
-  const facts: RoleFacts = { age: 26, rating: 3.0, rated: 12, teamRating: 3.3, ratio: 1, better: 0, starters: 2, inPlan: true, growth: 0, newcomer: null, sinceInjury: null };
-  const jTrue = judgeReason('leistung', 'down', { ...facts, rating: 4.1 });
+  const facts: RoleFacts = { age: 26, rating: 5.8, rated: 12, teamRating: 5.3, ratio: 1, better: 0, starters: 2, inPlan: true, growth: 0, newcomer: null, sinceInjury: null };
+  const jTrue = judgeReason('leistung', 'down', { ...facts, rating: 4.0 });
   const jFalse = judgeReason('leistung', 'down', facts);
   const jAgeYoung = judgeReason('alter', 'down', facts);
   expect(jTrue.truth >= 0.7 && jFalse.truth < 0.4 && jAgeYoung.truth < 0.2, `Begründung falsch beurteilt (${jTrue.truth}/${jFalse.truth}/${jAgeYoung.truth})`);
