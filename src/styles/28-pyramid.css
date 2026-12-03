@@ -132,7 +132,7 @@ button.lp-reform:hover { border-color: var(--text-4); opacity: 1; }
 .lp-stage { position: relative; }
 .lp-archived {
   flex: none; padding: 10px 14px;
-  border: 1px solid rgba(var(--red-rgb), 0.45); border-left-width: 4px; border-radius: var(--r-m);
+  border: 1px solid rgba(var(--red-rgb), 0.45); border-radius: var(--r-m);
   background: rgba(var(--red-rgb), 0.06); color: var(--text-2); font-size: 15px; line-height: 1.4;
 }
 .lp-archived b { color: var(--red); font-weight: 700; }

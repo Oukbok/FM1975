@@ -83,12 +83,8 @@
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 10px 12px; border-radius: var(--r-l);
   background: var(--panel-2); border: 1px solid var(--border);
-  border-left: 3px solid var(--text-3);
   animation: rc-in .28s ease;
 }
-.rc-row.up { border-left-color: var(--green); }
-.rc-row.down { border-left-color: var(--red); }
-.rc-row.flat { border-left-color: var(--text-3); }
 .rc-row.newest { box-shadow: 0 0 0 1px var(--accent) inset; }
 @keyframes rc-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .rc-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }

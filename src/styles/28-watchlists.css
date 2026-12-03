@@ -9,8 +9,8 @@
 .dbox-body.flush > .wl-err { padding: 0 18px 8px; }
 
 .wl-lists { display: flex; flex-direction: column; }
-.wl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 46px; padding: 4px 6px 4px 10px; border-bottom: 1px solid var(--border-soft); border-left: 3px solid transparent; }
-.wl-row.on { border-left-color: var(--accent); background: rgba(var(--ink-rgb), 0.04); }
+.wl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 46px; padding: 4px 6px 4px 10px; border-bottom: 1px solid var(--border-soft); }
+.wl-row.on { background: rgba(var(--ink-rgb), 0.04); }
 .wl-row.edit { grid-template-columns: minmax(0, 1fr) auto auto; padding-right: 0; }
 .wl-name { all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: var(--fs-l); font-weight: 600; color: var(--text); }
 .wl-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

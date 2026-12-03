@@ -14,7 +14,6 @@
   align-items: flex-start;
 }
 .msg-item:hover { background: var(--panel-hover); border-color: var(--accent); }
-.msg-item.unread { border-left: 3px solid var(--accent); }
 .msg-ico {
   font-size: 20px;
   width: 26px;

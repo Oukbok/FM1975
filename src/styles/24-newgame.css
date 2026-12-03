@@ -136,7 +136,7 @@
 
 /* Auswahl-Karte: gemeinsamer Zustand „gewählt“ */
 .ng-root :is(.ng-bgcard, .ng-rcard, .ng-scopebtn, .ng-ctile, .ng-row, .ng-mode, .ng-offer, .ng-diff).on {
-  border-color: var(--ng-accent); background: var(--ng-sel-bg); box-shadow: inset 4px 0 0 var(--ng-accent);
+  border-color: var(--ng-accent); background: var(--ng-sel-bg);
 }
 
 /* Warten / Rad */

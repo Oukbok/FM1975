@@ -58,7 +58,7 @@
   min-height: 46px; padding: 4px 16px; cursor: pointer; box-sizing: border-box;
 }
 .srch-row:has(.srch-str) { grid-template-columns: 34px minmax(0, 1fr) auto auto; }
-.srch-row.on { background: rgba(var(--accent-rgb), 0.10); box-shadow: inset 3px 0 0 var(--accent); }
+.srch-row.on { background: rgba(var(--accent-rgb), 0.10); }
 .srch-lead { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 36px; overflow: hidden; }
 .srch-lead.face { align-items: flex-end; }
 .srch-lead.ico { color: var(--text-3); border: 1px solid var(--border-soft); border-radius: var(--r-m); width: 32px; height: 32px; background: var(--paper-card); }

@@ -47,7 +47,7 @@
 .tro-row:hover td { background: rgba(var(--ink-rgb), 0.035); }
 .tro-row:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
 .tro-row.sel td { background: rgba(var(--ink-rgb), 0.06); }
-.tro-row.sel td:first-child { box-shadow: inset 4px 0 0 var(--accent); color: var(--text); }
+.tro-row.sel td:first-child { color: var(--text); }
 .tro-row.sel .tro-t { color: var(--accent); }
 .tro-t { color: var(--text); }
 .tro-sub { color: var(--text-3); font-size: 0.85em; }

@@ -52,7 +52,7 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
 .aw-rest-name { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; font-size: 15px; }
 .aw-rest-club { color: var(--text-3); font-size: var(--fs-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
 .aw-rest-val { text-align: right; color: var(--text-2); }
-.aw-rest li.mine { box-shadow: inset 3px 0 0 var(--accent); padding-left: 6px; }
+.aw-rest li.mine { padding-left: 6px; background: var(--rl-me-bg); }
 .aw-rest li.mine .aw-rest-name { color: var(--accent); }
 
 /* Ehrenzeile: Spieler der Saison + Newcomer */
@@ -62,7 +62,7 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
   border: 1px solid var(--border-soft); border-radius: var(--r-l); background: var(--bg-2);
   animation: awIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--k, 0) * 110ms + 120ms);
 }
-.aw-honour.mine { box-shadow: inset 4px 0 0 var(--accent); }
+.aw-honour.mine { background: var(--rl-me-bg); }
 .aw-honour-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .aw-honour-title { font-family: var(--font-display); font-size: var(--fs-s); letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
 .aw-honour-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -169,7 +169,7 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
 .gb-archive .rl-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 12px; background: none; border: 0; border-bottom: 1px solid var(--border-soft); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .gb-archive .rl-rank { flex: 0 0 44px; }
 .gb-archive .rl-name { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gb-archive .rl-row.me { box-shadow: inset 4px 0 0 var(--accent); }
+.gb-archive .rl-row.me { background: var(--rl-me-bg); }
 .gb-archive .rl-row.me .rl-name { color: var(--accent); }
 .gb-archive .rl-row:hover { background: var(--panel-hover); }
 .aw-dsec { padding: 0 12px; margin-top: 14px; }
@@ -238,7 +238,7 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
 .tos-list-n { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; font-size: var(--fs-m); }
 .tos-list-c { color: var(--text-3); font-size: var(--fs-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tos-list-g { text-align: right; color: var(--text-2); }
-.tos-list li.mine { box-shadow: inset 3px 0 0 var(--accent); padding-left: 6px; }
+.tos-list li.mine { padding-left: 6px; background: var(--rl-me-bg); }
 .tos-list li.mine .tos-list-n { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .tos-chip { animation: none; } }
 
@@ -249,7 +249,7 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
    ============================================================================= */
 /* Plätze 2/3 bzw. 4–10, Elf-Liste: alle Zeilen mit demselben Innenabstand links → Strich und Ziffer getrennt */
 .aw-rest li, .aw-card.compact .aw-rest li { padding-left: 10px; padding-right: 4px; }
-.aw-rest li.mine, .aw-card.compact .aw-rest li.mine { padding-left: 10px; box-shadow: inset 3px 0 0 var(--accent); background: var(--rl-me-bg); }
+.aw-rest li.mine, .aw-card.compact .aw-rest li.mine { padding-left: 10px; background: var(--rl-me-bg); }
 .aw-rk { text-align: right; }
 .aw-rest-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .aw-rest-who > .fthumb, .tos-list-who > .fthumb, .gs-who > .fthumb, .gb-rest-name > .fthumb { margin: -4px 0; }

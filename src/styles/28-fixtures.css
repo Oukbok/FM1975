@@ -57,7 +57,7 @@
 .fxp-rep { height: 26px; min-width: 66px; padding: 0 10px; font-size: var(--fs-s); overflow: visible; }
 .fxp-table tr.fxp-next td { color: var(--club-accent, var(--accent)); }
 .fxp-table tr.fxp-next .fxp-opp { color: var(--club-accent, var(--accent)); font-weight: 700; }
-.fxp-table tbody tr.me { box-shadow: inset 4px 0 0 var(--club-accent, var(--accent)); }
+.fxp-table tbody tr.me { background: var(--rl-me-bg); }
 
 /* Saisonbilanz */
 .fxp-bil .dbox-body { display: flex; flex-direction: column; gap: 4px; }

@@ -42,13 +42,13 @@ button.cfx-season.cfx-live { padding: 3px 4px; }
 .cfx-slot.fixed { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
 
 /* Zonen: Gruppen gleicher Startplätze, vorn kräftiger (dezent, nur Tokens) */
-.cfx-row.cfx-z0 { background: rgba(var(--green-rgb), 0.13); box-shadow: inset 3px 0 0 rgba(var(--green-rgb), 0.85); }
-.cfx-row.cfx-z1 { background: rgba(var(--green-rgb), 0.09); box-shadow: inset 3px 0 0 rgba(var(--green-rgb), 0.65); }
-.cfx-row.cfx-z2 { background: rgba(var(--green-rgb), 0.065); box-shadow: inset 3px 0 0 rgba(var(--green-rgb), 0.5); }
-.cfx-row.cfx-z3 { background: rgba(var(--green-rgb), 0.045); box-shadow: inset 3px 0 0 rgba(var(--green-rgb), 0.38); }
-.cfx-row.cfx-z4 { background: rgba(var(--green-rgb), 0.03); box-shadow: inset 3px 0 0 rgba(var(--green-rgb), 0.28); }
-.cfx-row.cfx-z5 { background: rgba(var(--green-rgb), 0.018); box-shadow: inset 3px 0 0 rgba(var(--green-rgb), 0.2); }
-.cfx-row.me { background: var(--accent-soft); box-shadow: inset 5px 0 0 var(--club-accent, var(--accent)); }
+.cfx-row.cfx-z0 { background: rgba(var(--green-rgb), 0.13); }
+.cfx-row.cfx-z1 { background: rgba(var(--green-rgb), 0.09); }
+.cfx-row.cfx-z2 { background: rgba(var(--green-rgb), 0.065); }
+.cfx-row.cfx-z3 { background: rgba(var(--green-rgb), 0.045); }
+.cfx-row.cfx-z4 { background: rgba(var(--green-rgb), 0.03); }
+.cfx-row.cfx-z5 { background: rgba(var(--green-rgb), 0.018); }
+.cfx-row.me { background: var(--accent-soft); }
 .cfx-row.me .cfx-land { color: var(--club-accent, var(--accent)); }
 
 /* Fuß: Zonen-Legende, Kürzel, Regeln */
@@ -56,12 +56,12 @@ button.cfx-season.cfx-live { padding: 3px 4px; }
 .cfx-zones { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: var(--fs-s); color: var(--text-2); }
 .cfx-ftitle { font: 600 12px var(--font-ui); letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-3); margin-right: 2px; }
 .cfx-zone { display: inline-flex; gap: 6px; align-items: baseline; padding: 2px 8px; border-radius: var(--r-m); font-variant-numeric: tabular-nums; }
-.cfx-zone.cfx-z0 { background: rgba(var(--green-rgb), 0.13); box-shadow: inset 3px 0 0 rgba(var(--green-rgb), 0.85); }
-.cfx-zone.cfx-z1 { background: rgba(var(--green-rgb), 0.09); box-shadow: inset 3px 0 0 rgba(var(--green-rgb), 0.65); }
-.cfx-zone.cfx-z2 { background: rgba(var(--green-rgb), 0.065); box-shadow: inset 3px 0 0 rgba(var(--green-rgb), 0.5); }
-.cfx-zone.cfx-z3 { background: rgba(var(--green-rgb), 0.045); box-shadow: inset 3px 0 0 rgba(var(--green-rgb), 0.38); }
-.cfx-zone.cfx-z4 { background: rgba(var(--green-rgb), 0.03); box-shadow: inset 3px 0 0 rgba(var(--green-rgb), 0.28); }
-.cfx-zone.cfx-z5 { background: rgba(var(--green-rgb), 0.018); box-shadow: inset 3px 0 0 rgba(var(--green-rgb), 0.2); }
+.cfx-zone.cfx-z0 { background: rgba(var(--green-rgb), 0.13); }
+.cfx-zone.cfx-z1 { background: rgba(var(--green-rgb), 0.09); }
+.cfx-zone.cfx-z2 { background: rgba(var(--green-rgb), 0.065); }
+.cfx-zone.cfx-z3 { background: rgba(var(--green-rgb), 0.045); }
+.cfx-zone.cfx-z4 { background: rgba(var(--green-rgb), 0.03); }
+.cfx-zone.cfx-z5 { background: rgba(var(--green-rgb), 0.018); }
 .cfx-zone b { color: var(--text); }
 .cfx-keys { margin-left: auto; display: inline-flex; gap: 12px; color: var(--text-3); }
 .cfx-keys b { color: var(--text-2); }
@@ -82,7 +82,7 @@ button.cfx-season.cfx-live { padding: 3px 4px; }
 .cfx-panel:not(:has(.cfx-st)) .cfx-prow { grid-template-columns: minmax(0, 1fr) 90px 52px; }
 .cfx-prow > * { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cfx-phead { font: 600 12px var(--font-ui); color: var(--text-3); text-transform: uppercase; letter-spacing: 0.4px; flex: none; }
-.cfx-prow.me { background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--club-accent, var(--accent)); }
+.cfx-prow.me { background: var(--accent-soft); }
 .cfx-st { font-size: var(--fs-s); color: var(--text-3); }
 .cfx-st.in { color: var(--pos); }
 .cfx-st.won { color: var(--gold); font-weight: 700; }

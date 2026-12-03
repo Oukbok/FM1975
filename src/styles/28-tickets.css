@@ -39,7 +39,7 @@
 .tk-ptab th:last-child, .tk-ptab td:last-child { padding-right: 14px; }
 .tk-ptab tbody tr { cursor: pointer; }
 .tk-ptab tbody tr:hover { background: var(--rl-hover, rgba(var(--ink-rgb), 0.03)); }
-.tk-ptab tbody tr.sel { background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent); }
+.tk-ptab tbody tr.sel { background: var(--accent-soft); }
 .tk-ptab tbody tr.sel .tk-sname { color: var(--accent); }
 .tk-ptab tbody tr.none .tk-sname { color: var(--text-3); }
 .tk-ptab tr.tk-all { cursor: default; background: rgba(var(--ink-rgb), 0.02); }
@@ -64,7 +64,7 @@
 .tk-gtab thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); }
 .tk-gtab td { height: 40px; white-space: nowrap; }
 .tk-gtab tbody tr { cursor: pointer; }
-.tk-gtab tbody tr.sel { background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent); }
+.tk-gtab tbody tr.sel { background: var(--accent-soft); }
 .tk-gtab tbody tr.done td { color: var(--text-2); }
 .tk-gtab .c { text-align: center; }
 .tk-gtab td:first-child { text-align: left; }

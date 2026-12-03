@@ -30,7 +30,7 @@
 .pv-choices { display: flex; flex-direction: column; overflow-y: auto; min-height: 0; }
 .pv-choice, .pv-skill { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; padding: 8px 14px; border: 0; border-bottom: 1px solid var(--border-soft); background: transparent; color: var(--text); cursor: pointer; font: inherit; }
 .pv-choice:hover, .pv-skill:hover { background: var(--panel-hover); }
-.pv-choice.on, .pv-skill.on { box-shadow: inset 4px 0 0 var(--accent); background: var(--accent-soft); }
+.pv-choice.on, .pv-skill.on { background: var(--accent-soft); }
 .pv-choice-r { text-align: right; font-size: var(--fs-s); white-space: nowrap; }
 .pv-skill { padding: 8px 4px 8px 10px; }
 .pv-skill-v { display: grid; grid-template-columns: 90px 24px; gap: 8px; align-items: center; }

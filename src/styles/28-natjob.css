@@ -74,7 +74,7 @@
 .ntw-row { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 0 5px 10px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-m); }
 .ntw-row:last-child { border-bottom: 0; }
 .ntw-row.own .ntw-txt, .ntw-row.me .ntw-txt { font-weight: 700; color: var(--text); }
-.ntw-row.me { box-shadow: inset 3px 0 0 var(--accent); }
+.ntw-row.me { background: var(--rl-me-bg); }
 .ntw-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
 .ntw-ell { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom; }
 
@@ -89,4 +89,4 @@
 .ng-natrow small { color: var(--text-3); font-size: var(--fs-m); }
 .ng-natrow em { font-style: normal; font-weight: 700; text-align: right; color: var(--text-2); }
 .ng-natrow:not(:disabled):hover { background: rgba(var(--ink-rgb), 0.05); }
-.ng-natrow.on { background: color-mix(in srgb, var(--ng-accent) 12%, transparent); box-shadow: inset 3px 0 0 var(--ng-accent); }
+.ng-natrow.on { background: color-mix(in srgb, var(--ng-accent) 12%, transparent); }

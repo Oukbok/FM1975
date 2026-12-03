@@ -39,7 +39,7 @@
 .rl-dash { color: var(--text-3); text-align: center; }
 
 /* Eigener Verein / eigener Spieler */
-.rl-row.me, .rl-row.mine { background: var(--rl-me-bg); box-shadow: inset 4px 0 0 var(--accent); }
+.rl-row.me, .rl-row.mine { background: var(--rl-me-bg); }
 .rl-row.me .rl-name, .rl-row.mine .rl-name,
 .rl-row.me .rl-club > span, .rl-row .rl-club.me > span,
 .rl-row.me .cmp-team-name, .rl-row.mine .cmp-team-name { color: var(--accent); font-weight: 700; }
@@ -63,7 +63,7 @@
 .dtable td.rl-main.rl-pts, .rl-main.rl-pts { font-family: inherit; font-weight: 700; font-size: inherit; letter-spacing: normal; }
 .dtable td.rl-name { font-weight: 600; }
 .dtable .muted { color: var(--text-3); }
-.dtable tbody tr.me, .dtable tbody tr.mine { background: var(--rl-me-bg); box-shadow: inset 4px 0 0 var(--accent); }
+.dtable tbody tr.me, .dtable tbody tr.mine { background: var(--rl-me-bg); }
 .dtable tbody tr.me:hover { background: rgba(var(--ink-rgb), 0.06); }
 .dtable tbody tr.me .rl-name, .dtable tbody tr.me .cmp-team-name { color: var(--accent); font-weight: 700; }
 .dtable.rl-sm td { height: 38px; }
@@ -114,7 +114,7 @@
 .cmp-stat .cmp-pclub .cmp-team-name { color: var(--text-3); }
 .cmp-statlist .cmp-stat .cmp-val, .cmp-statbox .cmp-stat .cmp-val { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-xl); color: var(--text); }
 .cmp-stat.clickable:hover { background: var(--rl-hover); }
-.cmp-stat.me { background: var(--rl-me-bg); box-shadow: inset 4px 0 0 var(--accent); }
+.cmp-stat.me { background: var(--rl-me-bg); }
 .cmp-stat.me .cmp-pname, .cmp-stat.me .cmp-pname .cmp-team-name { color: var(--accent); font-weight: 700; }
 
 /* ---- Gruppen-/Ligaphasen-Tabellen (components/competition/GroupTables) ----- */
@@ -150,7 +150,7 @@
 .tt-table { font-size: 15px; }
 .tt-table td { padding: 7px 6px; }
 .tt-table tbody tr:hover { background: var(--rl-hover); }
-.tt-table tr.sel { background: var(--rl-me-bg); box-shadow: inset 4px 0 0 var(--accent); }
+.tt-table tr.sel { background: var(--rl-me-bg); }
 
 /* ---- Turnierbaum (Wettbewerbe › Pokal/International): Maße der Paarungsliste ---- */
 .rb { gap: 16px; }
@@ -158,7 +158,7 @@
 .rb-head { font-size: var(--fs-s); padding: 0 2px 8px; margin-bottom: 8px; }
 .rb-ties { gap: 10px; }
 .rb-tie { padding: 6px 12px; font-size: var(--fs-xl); line-height: 30px; border-radius: var(--r-m); }
-.rb-tie.mine { box-shadow: inset 4px 0 0 var(--accent); }
+.rb-tie.mine { background: var(--rl-me-bg); }
 .rb-team { gap: 10px; color: var(--text-2); }
 .rb-team .cmp-team { gap: 10px; }
 .rb-team.won { color: var(--text); font-weight: 600; }
@@ -182,8 +182,6 @@
 .lu-sec-bench .lu-row td, .dtable tbody tr.sq-bench td { background: var(--row-bench); }
 .lu-sec-xi .lu-row:hover td, .dtable tbody tr.sq-xi:hover td { background: color-mix(in srgb, var(--row-xi) 100%, rgba(var(--ink-rgb), .05)); }
 .lu-sec-bench .lu-row:hover td, .dtable tbody tr.sq-bench:hover td { background: color-mix(in srgb, var(--row-bench) 100%, rgba(var(--ink-rgb), .05)); }
-.lu-sec-xi .lu-sec-head td { box-shadow: inset 3px 0 0 var(--row-xi-edge); }
-.lu-sec-bench .lu-sec-head td { box-shadow: inset 3px 0 0 var(--row-bench-edge); }
 .sq-legend { display: inline-flex; align-items: center; gap: 12px; color: var(--text-3); font-size: var(--fs-s); }
 .sq-legend i { display: inline-block; width: 12px; height: 12px; border-radius: var(--r-s); margin-right: 5px; vertical-align: -1px; }
 .sq-legend .xi { background: var(--row-xi-edge); } .sq-legend .bench { background: var(--row-bench-edge); }

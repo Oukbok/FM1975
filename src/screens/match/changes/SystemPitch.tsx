@@ -8,7 +8,6 @@ import { LeaderName } from '../../../components/player/LeaderMark';
 import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react';
 import type { DndState } from '../useDnd';
 import FaceThumb from '../../../components/FaceThumb';
-import { positionSuitability, suitabilityColor } from '../../../engine/positions';
 import type { Position } from '../../../types';
 import PitchSVG from '../../../components/lineup/PitchSVG';
 import { benchCols } from '../../../components/lineup/PitchBoard';
@@ -49,7 +48,7 @@ export function SystemPitch({ sim, side, d, sel, drag, down, onPick }: {
     const st = small ? m.p.overall : draftStrength(sim, side, d, m.id);
     const tag = nowOn.has(m.id) ? (fieldKeys.has(key) ? '' : 'raus') : fieldKeys.has(key) ? 'rein' : '';
     return (
-      <div className={`lu-card ${small ? 'sm' : ''} ${tag}`} style={{ borderLeftColor: suitabilityColor(positionSuitability(m.p, pos)) }}>
+      <div className={`lu-card ${small ? 'sm' : ''} ${tag}`}>
         <div className="lu-card-top">
           <span className={`lu-card-pos ${posGroupClass(pos)}`}>{pos}</span>
           {t.captainId === m.id && <span className="lu-cap" title="Kapitän">K</span>}

@@ -76,6 +76,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - **Vorbild Schrift/Symbole (Wunsch Pascal):** Bildschirm „Nächstes Spiel“ (`screens/prematch/`, `28-prematch.css`) – Abschnittstitel Antonio groß in `--text-3`, Werte groß in Antonio weiß, Beschriftungen Archivo gut lesbar, wenige große ruhige Symbole (Wetter). Neue Seiten an diesen Größen orientieren.
 - **Feste Fenstergrößen (Wunsch Pascal):** Popups/Fenster/Boxen wachsen nie beim Interagieren (kein `height: auto` am Fenster; Inhalt scrollt intern; Platz für Etiketten/Hinweise vorhalten).
 - **Bildlaufleisten außerhalb des Inhalts** (`styles/32-scroll.css`; neuer Scroll-Bereich → Klasse in A/B/C eintragen, kein eigenes `::-webkit-scrollbar`). Details → `docs/systems/design.md`.
+- **Kein farbiger Rand links** an Boxen/Karten/Zeilen (Wunsch Pascal 12/2026, Ausnahmen → `docs/systems/design.md`).
 - Flächen neutral, Rahmen dezent (`--border`/`--border-soft`), Radien klein (4–8 px); keine Verläufe aus Vereinsfarben – Vereinsfarbe höchstens als 3-px-Linie (`--club`, siehe `.pp-header`/`.cmx-head`).
 - Text-Hierarchie über Tokens: `--text` Werte/Namen, `--text-2` Beschriftungen, `--text-3` Nebeninfo/Spaltenköpfe, `--text-4` gedimmt. Abschnittstitel klein, Großbuchstaben, `--text-3` (nicht Akzentfarbe).
 - Werte (Attribute, Stärke, Eignung) **monochrom** (`vColor`/`vBar`; Ausnahme: Positions-Einfärbung der Fähigkeiten, s. u.); Frische/Form/Moral/Fitness als Symbole aus `components/status/`; verdeckte Werte nie als Zahl. Details → `docs/systems/design.md`.

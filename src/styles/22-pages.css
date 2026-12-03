@@ -146,9 +146,9 @@
 .dempty svg { width: 34px; height: 34px; }
 
 /* Nachrichten */
-.dmsg { display: flex; gap: 10px; align-items: flex-start; padding: 9px 8px; border-bottom: 1px solid var(--border-soft); cursor: pointer; border-left: 3px solid transparent; }
+.dmsg { display: flex; gap: 10px; align-items: flex-start; padding: 9px 8px; border-bottom: 1px solid var(--border-soft); cursor: pointer; }
 .dmsg:hover { background: rgba(var(--accent-rgb), 0.05); }
-.dmsg.sel { background: rgba(var(--accent-rgb), 0.09); border-left-color: var(--accent); }
+.dmsg.sel { background: rgba(var(--accent-rgb), 0.09); }
 .dmsg-ico { color: var(--text-3); padding-top: 2px; }
 .dmsg.unread .dmsg-ico { color: var(--accent); }
 .dmsg-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
@@ -356,7 +356,7 @@
 .dmkt-cat-opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 5px 10px; border: 1px solid var(--border-soft); border-radius: var(--r-m); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .dmkt-cat-opt:not(:disabled):hover { border-color: var(--accent); }
 .dmkt-cat-opt:disabled { cursor: default; }
-.dmkt-cat-opt.on { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.dmkt-cat-opt.on { border-color: var(--accent); }
 .dmkt-cat-opt span b { display: block; font-size: var(--fs-m); }
 .dmkt-cat-opt span small { display: block; font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dmkt-cat-opt em { font-style: normal; font-weight: 700; font-size: var(--fs-m); text-align: right; white-space: nowrap; }

@@ -27,7 +27,7 @@
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
   padding: 6px 10px; border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--panel); font-size: 15px;
 }
-.cmp-tie.mine { box-shadow: inset 3px 0 0 var(--accent); }
+.cmp-tie.mine { background: var(--rl-me-bg); }
 .cmp-tie.clickable { cursor: pointer; }
 .cmp-tie.clickable:hover { border-color: var(--border); background: var(--panel-hover); }
 .cmp-side { min-width: 0; color: var(--text-2); }
@@ -49,7 +49,7 @@
 .rb-col.on .rb-head { color: var(--accent); border-color: var(--accent); }
 .rb-ties { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-around; gap: 3px; }
 .rb-tie { border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--panel); padding: 2px 7px; font-size: var(--fs-s); line-height: 18px; }
-.rb-tie.mine { box-shadow: inset 3px 0 0 var(--accent); }
+.rb-tie.mine { background: var(--rl-me-bg); }
 .rb-tie.clickable { cursor: pointer; }
 .rb-tie.clickable:hover { border-color: var(--border); }
 .rb-team { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--text-3); min-width: 0; }
@@ -75,7 +75,7 @@
 .cmp-stat.club { grid-template-columns: 40px minmax(0, 1fr) 48px; }
 .cmp-stat.clickable { cursor: pointer; }
 .cmp-stat.clickable:hover { background: var(--panel-hover); }
-.cmp-stat.me { box-shadow: inset 3px 0 0 var(--accent); }
+.cmp-stat.me { background: var(--rl-me-bg); }
 .cmp-rank { color: var(--text-3); text-align: right; }
 .cmp-pname { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text); }
 .cmp-pos { font-size: 10px; padding: 0 4px; }
@@ -113,7 +113,7 @@
 .cmp-roster { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
 .cmp-roster .rl-row { min-height: 40px; display: flex; align-items: center; border-bottom: 1px solid var(--border-soft); }
 .cmp-table tr.cmp-cur td { background: rgba(var(--ink-rgb), 0.06); }
-.cmp-table tr.cmp-cur td:first-child { box-shadow: inset 4px 0 0 var(--accent); color: var(--text); }
+.cmp-table tr.cmp-cur td:first-child { color: var(--text); }
 .cmp-empty-note { padding: 12px 0; }
 .cmp-main .dxh-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Bestenlisten: Miniatur-Kopf vor dem Namen (components/FaceThumb.tsx) */
@@ -164,7 +164,7 @@
 .rgx { display: flex; flex-direction: column; gap: 10px; padding: 12px 4px 6px; border-top: 1px solid var(--border-soft); margin-top: 6px; }
 .rgx-block { display: flex; flex-direction: column; gap: 4px; }
 .rgx-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--fs-m); color: var(--text-2); }
-.rgx-head > b { color: var(--text); box-shadow: inset 3px 0 0 var(--yellow); padding-left: 9px; }
+.rgx-head > b { color: var(--text); padding-left: 9px; }
 .rgx-sub { color: var(--text-3); font-size: var(--fs-s); }
 .rgx-win { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--text-2); font-size: var(--fs-m); }
 .rgx-note { color: var(--text-3); font-size: var(--fs-s); padding-left: 12px; }

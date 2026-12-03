@@ -155,7 +155,7 @@
 .lu-ghost {
   position: fixed; z-index: 9999; pointer-events: none; white-space: nowrap; padding: 6px 10px 6px 12px; border-radius: var(--r-m);
   display: flex; align-items: center; gap: 8px;
-  background: var(--elevated); border: 1px solid var(--accent); border-left-width: 3px; color: var(--text); font: 700 15px var(--font-ui); box-shadow: var(--shadow);
+  background: var(--elevated); border: 1px solid var(--accent); color: var(--text); font: 700 15px var(--font-ui); box-shadow: var(--shadow);
 }
 .lu-ghost-st { font: 600 15px var(--font-display); color: var(--text-2); }
 .lu-ghost-to { font: 600 12px var(--font-display); text-transform: uppercase; letter-spacing: .5px; color: var(--text-3); padding-left: 8px; border-left: 1px solid var(--border); }

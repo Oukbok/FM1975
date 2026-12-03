@@ -344,7 +344,7 @@
 .pp3-table td:first-child { color: var(--text-2); }
 .pp3-table .dim { color: var(--text-3); font-weight: 500; }
 .pp3-table tr.pp3-cur td { color: var(--text); }
-.pp3-table tr.pp3-cur td:first-child { box-shadow: inset 3px 0 0 var(--accent); padding-left: 10px; }
+.pp3-table tr.pp3-cur td:first-child { padding-left: 10px; }
 .pp3-spells td:first-child { white-space: nowrap; }
 
 /* Diagramm Spielerentwicklung */
@@ -532,7 +532,7 @@
   display: grid; grid-template-columns: minmax(150px, 1.2fr) 56px 44px 110px 130px minmax(230px, 1.8fr) 96px;
   align-items: center; gap: 10px; padding: 6px 8px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-m);
 }
-.mentor-row.on { box-shadow: inset 3px 0 0 var(--accent); background: var(--panel-2); }
+.mentor-row.on { background: var(--panel-2); }
 .mentor-headrow { font-size: var(--fs-s); font-weight: 700; color: var(--text-3); border-bottom-color: var(--border); }
 .mentor-name { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mentor-fit { position: relative; display: flex; align-items: center; gap: 8px; }

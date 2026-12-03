@@ -69,7 +69,6 @@
 
 /* Ausgewählte Zeile: Hintergrund + 4 px innen links */
 .mk.side .pl-table tr.sel td { background: var(--sel-bg); }
-.mk.side .pl-table tr.sel td:first-child { box-shadow: inset calc(5.33px * var(--s)) 0 0 var(--club-accent, var(--accent)); }
 
 /* Spieler- und Vereinszelle: Bild + zwei Zeilen; Überlänge endet mit „…“ */
 .pl-c-player, .pl-c-club { overflow: hidden; }

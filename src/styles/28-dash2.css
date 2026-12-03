@@ -52,7 +52,7 @@
   display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center;
   min-height: 34px; padding: 0 6px; margin: 0 -6px; border-top: 1px solid var(--border-soft);
 }
-.dz-tr.me { background: var(--rl-me-bg); box-shadow: inset 4px 0 0 var(--accent); }
+.dz-tr.me { background: var(--rl-me-bg); }
 .dz-tr.me .dz-cn { color: var(--accent); font-weight: 700; }
 .dz-tr.next { box-shadow: inset 0 1px 0 var(--border); }
 .dz-tr.clickable:hover { background: var(--rl-hover); }
@@ -184,7 +184,7 @@
   padding: 4px 8px; border-radius: var(--r-m); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .dz-ov-item:hover { background: var(--rl-hover); color: var(--text); }
-.dz-ov-item.mine { color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
+.dz-ov-item.mine { color: var(--accent); font-weight: 600; background: var(--rl-me-bg); }
 
 /* ---- Vereinsnachrichten im Medium der Epoche (rechts unten) ---------------- */
 .dz-fan { flex: 1 1 auto; min-height: 0; display: flex; align-items: stretch; justify-content: center; }
