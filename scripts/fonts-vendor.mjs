@@ -16,7 +16,9 @@ const OUT = 'fonts';
 const SUBSETS = /-(latin|latin-ext)-/;
 const FONTS = [
   // Titel, Menüs, Knöpfe, große Kennzahlen (--font-display)
-  { pkg: '@fontsource/antonio', ver: '5.3.0', css: ['500.css', '600.css', '700.css'], name: 'Antonio' },
+  // (Wunsch Pascal 12/2026 statt Antonio). Je einen Schnitt kräftiger als angefordert (shift −100: 600→500,
+  // 700→600, 800→700), damit Titel/Kennzahlen so kräftig wirken wie zuvor die schmale Antonio.
+  { pkg: '@fontsource/sofia-sans-semi-condensed', ver: '5.3.0', css: ['600.css', '700.css', '800.css'], name: 'Sofia Sans Semi Condensed', shift: -100 },
   // Text, Tabellen, Zahlen (--font-ui); 900 im CSS wird wie bisher aus 800 angenähert
   { pkg: '@fontsource/archivo', ver: '5.3.0', css: ['400.css', '500.css', '600.css', '700.css', '800.css'], name: 'Archivo' },
   // Zeitung (--np-serif): variabel mit allen Achsen – font-stretch: 70 % und optische Größe brauchen wdth/opsz
@@ -49,6 +51,7 @@ for (const f of FONTS) {
       bytes += statSync(join(OUT, src[1])).size;
       let body = m[2].replace(/src:[^;]+;/, `src: url(./${src[1]}) format('${src[2]}');`);
       if (f.family) body = body.replace(/font-family:[^;]+;/, `font-family: '${f.family}';`);
+      if (f.shift) body = body.replace(/font-weight:\s*(\d+);/, (_, w) => `font-weight: ${Number(w) + f.shift};`);
       rules.push(`/* ${m[1]} */\n@font-face {${body.replace(/\n\s*/g, '\n  ').replace(/\s+$/, '')}\n}`);
     }
   }
@@ -72,7 +75,7 @@ Quelle der Dateien: Fontsource-Pakete der npm-Registry (identisch mit Google Fon
 
 | Schrift | Verwendung | Schnitte | Paket | Lizenztext |
 |---|---|---|---|---|
-${licenses.map((l) => `| ${l.name} | ${{ Antonio: 'Titel, Menüs, Knöpfe, große Kennzahlen (`--font-display`)', Archivo: 'Text, Tabellen, Zahlen (`--font-ui`)', 'Roboto Serif': 'Zeitungen: Briefing, Top-Transfers, Presse (`--np-serif`)' }[l.name]} | ${l.css.map((c) => c.replace('.css', '')).join(', ')} | \`${l.pkg}@${l.ver}\` | [${l.lic}](${l.lic}) |`).join('\n')}
+${licenses.map((l) => `| ${l.name} | ${{ 'Sofia Sans Semi Condensed': 'Titel, Menüs, Knöpfe, große Kennzahlen (`--font-display`)', Archivo: 'Text, Tabellen, Zahlen (`--font-ui`)', 'Roboto Serif': 'Zeitungen: Briefing, Top-Transfers, Presse (`--np-serif`)' }[l.name]} | ${l.css.map((c) => c.replace('.css', '')).join(', ')}${l.shift ? ' (im CSS als ' + l.css.map((c) => Number(c.replace('.css', '')) + l.shift).join(', ') + ')' : ''} | \`${l.pkg}@${l.ver}\` | [${l.lic}](${l.lic}) |`).join('\n')}
 
 ${licenses.map((l) => `- ${l.name}: ${l.first}`).join('\n')}
 `);

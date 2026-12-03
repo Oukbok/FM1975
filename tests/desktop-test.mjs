@@ -143,8 +143,8 @@ check(info.version === version && resolve(info.savesDir) === resolve(savesDir), 
 check((await win(app, (w) => w.getTitle())).includes(`v${version}`), 'Fenstertitel mit Versionsnummer');
 check((await page.locator('.st-version').innerText()).includes(`v${version}`), `Hauptmenü zeigt „${(await page.locator('.st-version span').innerText()).trim()}“`);
 check(await app.evaluate(({ Menu }) => Menu.getApplicationMenu() === null) === (target.kind !== 'unverpackt'), 'Kein Menüband im Release');
-const fonts = await page.evaluate(() => Promise.all(['700 20px Antonio', '600 14px Archivo', '400 14px "Roboto Serif"', 'italic 400 14px "Roboto Serif"'].map((f) => document.fonts.load(f, 'Aäß').then((l) => l.length > 0 && l.every((x) => x.status === 'loaded'), () => false))));
-check(fonts.every(Boolean), 'Schriften lokal geladen (Antonio, Archivo, Roboto Serif)');
+const fonts = await page.evaluate(() => Promise.all(['700 20px "Sofia Sans Semi Condensed"', '600 14px Archivo', '400 14px "Roboto Serif"', 'italic 400 14px "Roboto Serif"'].map((f) => document.fonts.load(f, 'Aäß').then((l) => l.length > 0 && l.every((x) => x.status === 'loaded'), () => false))));
+check(fonts.every(Boolean), 'Schriften lokal geladen (Sofia Sans Semi Condensed, Archivo, Roboto Serif)');
 const fontSrc = await page.evaluate(() => [...document.styleSheets].flatMap((sh) => [...sh.cssRules]).filter((r) => r instanceof CSSFontFaceRule)
   .map((r) => new URL(/url\("?([^")]+)/.exec(r.style.getPropertyValue('src'))[1], r.parentStyleSheet.href).href));
 check(fontSrc.length >= 20 && fontSrc.every((n) => /^app:\/\/fm1975\/fonts\/[^/]+\.woff2$/.test(n)), `Schriften im Spiel: ${fontSrc.length} @font-face, alle aus app://fm1975/fonts/`);

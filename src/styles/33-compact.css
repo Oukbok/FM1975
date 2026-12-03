@@ -9,7 +9,7 @@
 
 /* ---- Kopfleiste: alle 10 Menüpunkte sichtbar ---------------------------------- */
 [data-ui] .hd-bar { gap: 18px; }
-[data-ui] .hd-nav-item { font-size: var(--fs-l); padding: 0 6px; letter-spacing: 0.4px; }
+[data-ui] .hd-nav-item { font-size: var(--fs-l); padding: 0 6px; letter-spacing: 0; } /* Sofia Sans ist breiter als Antonio: ohne Sperrung */
 [data-ui] .hd-logo { padding-right: 30px; }
 [data-ui] .hd-right { gap: 12px; }
 [data-ui] .hd-balance-lbl { display: none; }
@@ -17,19 +17,19 @@
 [data-ui] .hd-right > .hd-continue { width: 220px; }
 [data-ui] .hd-logo-title,
 [data-ui] .hd-logo-div { display: none; } /* 1366×768 mit langem Vereinsnamen: sonst „Privat“ verdeckt */
-[data-ui="narrow"] .hd-nav-item { font-size: 15px; padding: 0 5px; letter-spacing: 0.3px; }
+[data-ui="narrow"] .hd-nav-item { font-size: 15px; padding: 0 5px; letter-spacing: 0; }
 
 /* ---- Bereichskopf: Name + bis zu sieben Unterseiten + Kennzahlen + Datum in einer Zeile.
    Reicht es trotzdem nicht, lässt shell/AreaHead.tsx zuerst die Kennzahlen weg. */
-[data-ui] .ah-name { font-size: 25px; letter-spacing: 0.8px; margin-right: 16px; }
+[data-ui] .ah-name { font-size: 25px; letter-spacing: 0; margin-right: 16px; }
 [data-ui] .tn-hist { margin-right: 14px; }
-[data-ui] .tn-sub-item { padding: 0 10px; letter-spacing: 0.5px; }
+[data-ui] .tn-sub-item { font-size: var(--fs-m); padding: 0 8px; letter-spacing: 0; }
 [data-ui] .ah-tabs { gap: 2px; }
 [data-ui] .ah-fact { margin-left: 18px; gap: 6px; }
 [data-ui] .tn-date { margin-left: 12px; width: 302px; letter-spacing: 0; }
 [data-ui] .ah-right { margin-left: 14px; }
 [data-ui] .ah-right .srch-btn { width: 40px; padding: 0; justify-content: center; }
-[data-ui="narrow"] .tn-sub-item { padding: 0 8px; letter-spacing: 0.3px; }
+[data-ui="narrow"] .tn-sub-item { padding: 0 7px; letter-spacing: 0; }
 [data-ui="narrow"] .ah-name { font-size: 24px; margin-right: 12px; }
 
 /* ---- Tabellen: weniger Zellabstand, damit breite Spielertabellen ohne waagerechten

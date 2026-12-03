@@ -170,7 +170,7 @@ export function JerseySVG({
           stroke="#0a0e14"
           strokeWidth="2"
           style={{ paintOrder: 'stroke' }}
-          fontFamily="Antonio, Arial Narrow, sans-serif"
+          fontFamily="'Sofia Sans Semi Condensed', Arial Narrow, sans-serif"
         >
           {number}
         </text>

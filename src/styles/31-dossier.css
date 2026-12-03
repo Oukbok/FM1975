@@ -117,8 +117,8 @@
   --shadow-lg: 0 14px 40px rgba(20, 28, 40, 0.24);
 
   /* ---- Schriften (Wunsch Pascal: nicht mehr Oswald/Barlow) ------------------ */
-  --font-display: 'Antonio', 'Arial Narrow', system-ui, sans-serif;
-  --font-logo: 'Antonio', 'Arial Narrow', system-ui, sans-serif;
+  --font-display: 'Sofia Sans Semi Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-logo: 'Sofia Sans Semi Condensed', 'Arial Narrow', system-ui, sans-serif;
   --font-ui: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -147,7 +147,7 @@ body { background: var(--paper-page); }
 .hd-logo-year { color: var(--navy-ink); font-weight: 700; }
 .hd-logo-div { background: var(--navy-ink-2); opacity: 0.6; }
 .hd-logo-title span:first-child, .hd-logo-title span:last-child { color: var(--navy-ink); }
-.hd-nav-item { color: var(--navy-ink-2); font-size: 17px; font-weight: 700; padding: 0 7px; letter-spacing: 0.5px; isolation: isolate; } /* 10 Hauptpunkte inkl. Privat */
+.hd-nav-item { color: var(--navy-ink-2); font-size: 16px; font-weight: 700; padding: 0 7px; letter-spacing: 0; isolation: isolate; } /* 10 Hauptpunkte inkl. Privat */
 .hd-nav-item:hover { color: var(--navy-ink); }
 .hd-nav-item.active { color: var(--accent-ink); }
 .hd-nav-item.active::before {
@@ -222,7 +222,7 @@ body { background: var(--paper-page); }
 .dbox > .dxh .dxh-right { color: var(--navy-ink-2); }
 .dbox > .dxh .itip, .dbox > .dxh .info-tip { color: var(--navy-ink-2); }
 
-/* Überschriften in Antonio, Großbuchstaben */
+/* Überschriften in Sofia Sans, Großbuchstaben */
 .dxh-title, .page-head-title, .card-title, .mx-head h2, .modal h2, .modal-title, h1, h2 { font-weight: 700; }
 
 /* ---- Zentrale: Widgets links / Übersicht rechts ------------------------------ */

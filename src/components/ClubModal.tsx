@@ -73,7 +73,7 @@ export default function ClubModal({ g, clubId, nonce, onChange, onClose, onBack,
       <div className="modal modal-xl cmx-modal" data-mine={d.isPlayerClub ? '' : undefined} onClick={(e) => e.stopPropagation()}
         style={{ ['--club' as string]: d.colors.primary, ['--pp-club' as string]: accent.accent, ['--pp-club-rgb' as string]: accent.rgb }}>
         {/* Kopf wie im Spielerprofil (Wunsch Pascal 12/2026): dezent in der Vereinsfarbe getönt,
-            Name groß in Antonio, Kennzahlen als Beschriftung über dem Wert; kein Etikett „dein Verein“. */}
+            Name groß in Sofia Sans, Kennzahlen als Beschriftung über dem Wert; kein Etikett „dein Verein“. */}
         <div className="cmx-head">
           <ClubCrest club={d.crestClub} size={84} />
           <div className="cmx-id">

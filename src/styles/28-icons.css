@@ -54,7 +54,7 @@
 }
 .itip-wiki:hover, .itip-wiki:focus-visible { color: var(--text); outline: none; }
 
-/* In Box-Titeln (Antonio, Großbuchstaben) und Kennzahl-Beschriftungen */
+/* In Box-Titeln (Sofia Sans, Großbuchstaben) und Kennzahl-Beschriftungen */
 .dxh-title .itip { margin-left: 8px; top: -2px; }
 .dkpi-lbl .itip { width: 12px; height: 12px; font-size: 8.5px; margin-left: 4px; }
 

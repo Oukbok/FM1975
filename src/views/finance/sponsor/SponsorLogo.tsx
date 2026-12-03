@@ -81,8 +81,8 @@ const GLYPH: Record<SponsorIndustry, string> = {
 };
 
 const FONT: Record<LogoEra, string> = {
-  classic: '"Roboto Serif", Georgia, serif', // Zeitungsschrift des Spiels (Schriftregel: nur Antonio/Archivo/Roboto Serif)
-  bold: 'Antonio, "Arial Narrow", sans-serif',
+  classic: '"Roboto Serif", Georgia, serif', // Zeitungsschrift des Spiels (Schriftregel: nur Sofia Sans Semi Condensed/Archivo/Roboto Serif)
+  bold: '"Sofia Sans Semi Condensed", "Arial Narrow", sans-serif',
   flat: 'Archivo, "Helvetica Neue", Arial, sans-serif',
 };
 /** Breite je Zeichen relativ zur Schriftgröße (Schätzung für das Einpassen). */
