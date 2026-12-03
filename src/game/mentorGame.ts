@@ -95,7 +95,7 @@ export function youthCharacterRound(g: Game, today: string, label: string): void
   pushMessage(g.messages, makeMessage({
     date: today, category: 'training', from: 'Jugendabteilung',
     subject: `${label}: Charakter-Entwicklung in der Jugend`,
-    shortText: `${lines.length === 1 ? 'Ein Jugendspieler hat' : `${lines.length} Veränderungen bei Jugendspielern haben`} sich im Charakter entwickelt.`,
+    shortText: lines.length === 1 ? 'Ein Jugendspieler hat sich im Charakter entwickelt.' : `${lines.length} Veränderungen im Charakter bei Jugendspielern.`,
     bodyText: `Mentoren und Jugendtrainer prägen die jungen Spieler:\n\n${lines.join('\n')}`,
   }));
 }

@@ -63,7 +63,7 @@ export const CHANCES_MORE: Grammar = {
   ],
   o_goal_penalty: [
     '{p} verwandelt sicher! {score}.', 'Hoch in die Mitte! {k} ist längst unten. {score}.', 'Flach ins Eck, keine Chance für {k}. {score}!',
-    '{p} lässt sich nicht beirren – Tor. {score}.', 'Eiskalt verwandelt von {p}. {score}!', '{k} war dran, aber der Ball ist drin! {score}.',
+    '{p} lässt sich nicht beirren – Tor. {score}.', 'Eiskalt verwandelt von {p}. {score}!', '{k} hat noch die Finger dran, aber der Ball ist drin! {score}.',
   ],
   o_goal_own: [
     'Unglücklich! {p} lenkt den Ball über die eigene Linie. {score}.', 'Ein Eigentor von {p} – das tut weh. {score}.',
@@ -76,10 +76,10 @@ export const CHANCES_MORE: Grammar = {
     '{k} fliegt in die richtige Ecke – gehalten!', 'Was für eine Parade! {k} hält den Elfmeter von {p}!', '{p} schießt, {k} hält!',
     '{k} pariert! Der Elfmeter ist vergeben!',
   ],
-  o_wide: ['Der Ball rollt am Tor vorbei ins Aus.', 'Daneben gezielt – {p} hat zu viel gewollt.'],
+  o_wide: ['Der Ball rollt am Tor vorbei ins Aus.', 'Daneben gezielt – {p} will zu viel.'],
   o_over: ['{p} jagt den Ball in den Abendhimmel.'],
   o_post: [
-    'Der Pfosten! {p} trifft nur das Aluminium!', 'Klong! Der Ball prallt von der Latte zurück.', 'Ans Lattenkreuz! Das war Millimeterarbeit.',
+    'Der Pfosten! {p} trifft nur das Aluminium!', 'Klong! Der Ball prallt von der Latte zurück.', 'Ans Lattenkreuz! Es fehlen nur Millimeter.',
     'Pfosten, und von dort ins Feld zurück – {o} hat Glück!', 'Der Ball klatscht an den Außenpfosten.',
   ],
   o_blocked: ['{d} geht dazwischen und blockt den Schuss.', 'Abgeblockt! Ein Verteidiger von {o} steht im Weg.', '{d} lenkt den Ball zur Ecke ab.', 'Der Schuss prallt von {d} ab.'],
@@ -124,7 +124,7 @@ export const CHANCES_MORE: Grammar = {
     '{p} sprintet in den Pass von {a}, {d} hat das Nachsehen.', 'Ein Ball in den Lauf von {p}, {d} läuft nur hinterher.', '{a} schickt {p} steil, das Duell mit {d} ist schnell entschieden.',
   ],
   b_konter_lauf: [
-    'Gegenstoß! {p} lässt {d} im Sprint stehen.', 'Umschalten! {a} spielt sofort auf {p}, und der ist {d} davon.', '{p} nimmt den Ball mit und lässt {d} hinter sich – Konter!',
+    'Gegenstoß! {p} lässt {d} im Sprint stehen.', 'Umschalten! {a} spielt sofort auf {p}, und der läuft {d} davon.', '{p} nimmt den Ball mit und lässt {d} hinter sich – Konter!',
     'Konter über {p}! {d} kommt nicht mehr ran.', '{a} schlägt den Ball weit nach vorn, {p} gewinnt das Laufduell mit {d}.', 'Schnell umgeschaltet: {p} sprintet {d} davon.',
     '{p} hat freie Bahn, {d} ist zu weit weg.',
   ],

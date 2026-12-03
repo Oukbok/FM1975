@@ -151,7 +151,7 @@ export function monthlyTrainingReport(g: Game, today: string): void {
     // Wem kann das Trainerteam nichts mehr beibringen? (Niveau klar unter dem Spieler)
     const lvl = Math.round(team.level);
     const above = players.filter((p) => p.age <= 28 && p.naturalPosition !== 'TW' && p.overall >= lvl + 4).sort((a, b) => b.overall - a.overall).slice(0, 3);
-    if (above.length) lines.push('', `Über dem Niveau des Trainerteams (${lvl}): ${above.map((p) => p.fullName).join(', ')} – ihnen können wir nur noch wenig beibringen.`);
+    if (above.length) lines.push('', `Über dem Niveau des Trainerteams (${lvl}): ${above.map((p) => p.fullName).join(', ')} – ${above.length === 1 ? 'ihm' : 'ihnen'} können wir nur noch wenig beibringen.`);
   }
   if (outdated.length) lines.push('', `Veraltete Methoden: ${outdated.map((m) => m.name).join(', ')} – eine Fortbildung lohnt sich.`);
   if (!head) lines.push('', 'Ohne Co- oder Cheftrainer sind diese Eindrücke nur grob.');

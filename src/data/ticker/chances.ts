@@ -27,7 +27,7 @@ export const CHANCES: Grammar = {
     '{a} sieht die Lücke und spielt den Ball steil auf {p}!',
     'Tödlicher Pass von {a} in die Schnittstelle – {p} startet!',
     '{a} steckt durch, {p} ist auf und davon!',
-    'Herrlicher Steilpass von {a}, {o} hebt das Bein zum Abseits – aber {p} stand richtig!',
+    'Herrlicher Steilpass von {a}, {o} reklamiert Abseits – aber {p} steht richtig!',
     '{a} chippt den Ball über die Abwehr, {p} läuft ein.',
     'Ein Zuckerpass von {a}! {p} muss nur noch laufen.',
     '{a} mit dem Auge für den Mitspieler: Ball in den Lauf von {p}.',
@@ -169,7 +169,7 @@ export const CHANCES: Grammar = {
     'Was für ein Abschluss von {p}! {score}!',
   ],
   o_goal_header: [
-    '{p} köpft ein! {score}!', 'Unhaltbar platziert – Kopfballtor {p}! {score}.', 'Wuchtig ins Netz gewuchtet! {p} macht das {score}.',
+    '{p} köpft ein! {score}!', 'Unhaltbar platziert – Kopfballtor {p}! {score}.', 'Wuchtig ins Netz geköpft! {p} macht das {score}.',
     'Der Kopfball schlägt #ecke_tor# ein. {score}!', '{k} fliegt vergeblich – {p} trifft per Kopf. {score}!',
   ],
   o_goal_long: [
@@ -193,14 +193,14 @@ export const CHANCES: Grammar = {
     'Reflex von {k}! Der hält!', '{k} bleibt lange stehen und hat den Ball.', '{k} wirft sich in den Schuss.',
     'Klasse Parade von {k}!', '{k} faustet den Ball weg.', '{k} lenkt den Ball mit den Fingerspitzen um den Pfosten.',
   ],
-  o_saved_penalty: ['{k} hält den Elfmeter! Er hat die Ecke geahnt!', 'Gehalten! {k} pariert den Strafstoß!', '{k} ist der Held! Elfmeter gehalten!'],
+  o_saved_penalty: ['{k} hält den Elfmeter! Er ahnt die Ecke!', 'Gehalten! {k} pariert den Strafstoß!', '{k} ist der Held! Elfmeter gehalten!'],
   o_wide: [
     'Vorbei! Der Ball streicht #knapp# am Pfosten vorbei.', 'Daneben! {p} verzieht.', 'Am Tor vorbei – {p} schlägt die Hände vors Gesicht.',
     'Zu ungenau. Der Ball geht #klar# vorbei.', '{p} schiebt den Ball am langen Pfosten vorbei.', 'Knapp vorbei! {k} hätte keine Chance gehabt.', 'Der Schuss verfehlt das Tor.', 'Neben das Tor – Abstoß.',
   ],
   o_over: [
     'Drüber! {p} setzt den Ball über die Latte.', 'Zu hoch! Der Ball fliegt auf die Tribüne.', 'Über das Tor – {p} hat zu viel Rücklage.',
-    'Der Ball steigt und steigt … und landet hinter dem Tor.', 'Knapp drüber!', 'Über die Latte. {p} ärgert sich.', 'Weit drüber – das war nichts.', 'Der Ball zischt über das Gebälk.', '@-1995 Der Ball landet in der Kurve, ein Fan bringt ihn zurück.',
+    'Der Ball steigt und steigt … und landet hinter dem Tor.', 'Knapp drüber!', 'Über die Latte. {p} ärgert sich.', 'Weit drüber – völlig verzogen.', 'Der Ball zischt über das Gebälk.', '@-1995 Der Ball landet in der Kurve, ein Fan bringt ihn zurück.',
   ],
   o_post: [
     'Pfosten! Das Aluminium rettet für {o}!', 'Latte! Der Ball knallt ans Gebälk!', 'An den Innenpfosten – und wieder heraus!',
@@ -232,10 +232,10 @@ export const CHANCES: Grammar = {
   ],
   after_miss: [
     '#raunen#', '{p} kann es nicht glauben.', 'Das muss ein Tor sein!', 'Die Riesenchance ist vertan.', '{p} hadert mit sich.',
-    'Da war mehr drin.', '@2016- Die Torwahrscheinlichkeit lag bei {xgp} Prozent – Daten können so grausam sein.',
+    'Da ist mehr drin.', '@2016- Die Torwahrscheinlichkeit liegt bei {xgp} Prozent – Daten können so grausam sein.',
     '@2016- {xgp} Prozent Torwahrscheinlichkeit, sagt der Rechner. Heute nicht.', 'Das wird {p} heute Nacht noch beschäftigen.',
   ],
-  after_save: ['Was für ein Torwart!', '{k} ist heute ein Rückhalt.', 'Der Keeper hält {o} im Spiel.', 'Das war Weltklasse von {k}.', 'Applaus auch von den Gästefans.'],
+  after_save: ['Was für ein Torwart!', '{k} ist heute ein Rückhalt.', 'Der Keeper hält {o} im Spiel.', 'Das ist Weltklasse von {k}.', 'Applaus auch von den Gästefans.'],
 
   team_tempo: ['Jetzt mit Tempo:', 'Geduldig:', 'Ruhig im Aufbau:', 'Mit viel Ballbesitz:', 'Sauber herausgespielt:'],
 };

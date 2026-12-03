@@ -7,7 +7,7 @@ import type { Grammar } from './grammar';
 
 export const SITUATIONS_MORE: Grammar = {
   offside: [
-    'Die Fahne ist oben, {p} hatte sich zu früh davongemacht.', 'Abseits – {o} hat die Linie gut gehalten.',
+    'Die Fahne ist oben, {p} startet zu früh.', 'Abseits – {o} hat die Linie gut gehalten.',
   ],
   corner_cleared: [
     'Der Kopfball geht weit weg, {o} atmet durch.', 'Am kurzen Pfosten verlängert – ins Leere.', '{k} faustet die Ecke aus der Gefahrenzone.',
@@ -15,18 +15,18 @@ export const SITUATIONS_MORE: Grammar = {
 
   // --- Fouls & Karten --------------------------------------------------------
   foul_danger: [
-    '{p} rauscht {d} in die Beine, zwanzig Meter vor dem Tor. Freistoß in guter Position.', 'Gefährliche Freistoßposition: {p} hat {d} umgerissen.',
+    '{p} rauscht {d} in die Beine, zwanzig Meter vor dem Tor. Freistoß in guter Position.', 'Gefährliche Freistoßposition: {p} reißt {d} um.',
     '{d} zieht nach innen und wird von {p} gelegt. Das riecht nach Gefahr.', '{p} weiß sich nicht anders zu helfen – Foul an {d} am Strafraum.',
-    'Freistoß, halbrechts, knapp vor dem Sechzehner. {p} hatte {d} gehalten.',
+    'Freistoß halbrechts, knapp vor dem Sechzehner: {p} hält {d} fest.',
   ],
   // Misslungenes Tackling im Dribbling (engine/match/attack.ts `dribbling`): Fuß am Mann statt am Ball.
   foul_tackle: [
     '{p} grätscht nach dem Ball – und erwischt nur {d}. Foul.', '{p} kommt zu spät, der Ball ist weg, {d} liegt am Boden.',
     'Das Tackling von {p} geht daneben: Er trifft {d} am Knöchel.', '{p} spitzelt am Ball vorbei und an das Bein von {d}. Pfiff.',
     '{d} legt sich den Ball vor, {p} geht rein – und trifft nur den Mann.', 'Unglücklich getimt: {p} räumt {d} samt Ball ab. Freistoß.',
-    '{p} will den Ball spielen, doch {d} war schneller. Foul.', 'Aus vollem Lauf grätscht {p} – zu spät, {d} fliegt durch die Luft.',
+    '{p} will den Ball spielen, doch {d} ist schneller. Foul.', 'Aus vollem Lauf grätscht {p} – zu spät, {d} fliegt durch die Luft.',
     '{p} geht mit gestrecktem Bein in den Zweikampf, {d} hat den Ball schon weggespielt.', 'Der Versuch von {p}, den Ball zu erobern, endet an der Wade von {d}.',
-    '{p} rutscht in {d} hinein. Der Schiedsrichter hat sofort gepfiffen.', '@-1989 Eine Blutgrätsche von {p} gegen {d} – Freistoß.',
+    '{p} rutscht in {d} hinein. Der Schiedsrichter pfeift sofort.', '@-1989 Eine Blutgrätsche von {p} gegen {d} – Freistoß.',
   ],
   penalty_call: [
     '{d} geht im Strafraum zu Boden – und der Schiedsrichter pfeift! Elfmeter!', '{p} trifft nur den Mann, nicht den Ball. Strafstoß!',
@@ -38,7 +38,7 @@ export const SITUATIONS_MORE: Grammar = {
     'Ecken bisher: {corners}.', '@1992- Der Ballbesitz spricht für {t}: {poss} Prozent.', '@1998- Zweikampfquote {t}: {duels} Prozent.',
     '@2016- Die erwarteten Tore: {xg_h} zu {xg_a}.',
   ],
-  yellow: ['Das war taktisch, das gibt Gelb für {p}.'],
+  yellow: ['Ein taktisches Foul, das gibt Gelb für {p}.'],
   yellowRed: [
     '{p} kann sich die zweite Gelbe nicht verkneifen – Gelb-Rot!', 'Unnötig! {p} ist schon verwarnt und foult wieder. Gelb-Rot.',
     'Der Schiedsrichter greift zweimal in die Tasche: Gelb, dann Rot für {p}.', '{p} muss vorzeitig duschen – Gelb-Rot.',
@@ -55,7 +55,7 @@ export const SITUATIONS_MORE: Grammar = {
   ],
 
   // --- Verletzungen ---------------------------------------------------------
-  injury: ['{p} hat sich bei der Landung verletzt, er winkt sofort zur Bank.'],
+  injury: ['{p} verletzt sich bei der Landung und winkt sofort zur Bank.'],
   injury_on: [
     '{p} läuft sich an der Seitenlinie kurz ein und darf wieder mitmachen.', 'Ein Verband, ein paar Schritte – {p} ist zurück im Spiel.',
     'Glück gehabt: {p} kann weitermachen.', '{p} humpelt noch etwas, aber er spielt weiter.', 'Der Arzt gibt das Okay, {p} ist wieder dabei.',
@@ -73,15 +73,15 @@ export const SITUATIONS_MORE: Grammar = {
     '{d} klatscht {p} ab, der Wechsel ist vollzogen.', '{p} kommt neu ins Spiel und ersetzt {d}.',
   ],
   sub_reason_muede: [
-    '{d} konnte das Tempo zuletzt nicht mehr mitgehen.', '{d} hat alles gegeben, jetzt ist der Tank leer.', 'Bei {d} ging zuletzt nichts mehr.',
-    '{d} hat sich müde gelaufen.', '{d} hatte schon Krämpfe angedeutet.', '{d} schleppte sich zuletzt nur noch über den Platz.',
+    '{d} kann das Tempo nicht mehr mitgehen.', '{d} hat alles gegeben, jetzt ist der Tank leer.', 'Bei {d} geht nichts mehr.',
+    '{d} hat sich müde gelaufen.', 'Bei {d} deuten sich Krämpfe an.', '{d} schleppt sich nur noch über den Platz.',
   ],
   sub_reason_taktik: [
     '{tn} stellt personell um.', 'Ein neuer Plan für die nächsten Minuten.', 'Der Trainer will etwas verändern.', '{p} soll frischen Wind bringen.',
   ],
   sub_reason_verletzt: [
-    '{d} hatte sich zuvor verletzt.', 'Für {d} ging es nach dem Zusammenprall nicht weiter.', '{d} hat Schmerzen, er muss raus.',
-    '{d} wird an der Seitenlinie weiter behandelt.', 'Die Verletzung von {d} lässt keine andere Wahl.', 'Der Arzt hat {d} aus dem Spiel genommen.',
+    '{d} ist verletzt.', 'Für {d} geht es nach dem Zusammenprall nicht weiter.', '{d} hat Schmerzen, er muss raus.',
+    '{d} wird an der Seitenlinie weiter behandelt.', 'Die Verletzung von {d} lässt keine andere Wahl.', 'Der Arzt nimmt {d} aus dem Spiel.',
     '{d} hält sich beim Hinausgehen den Oberschenkel.', 'Ein erzwungener Wechsel: {d} ist angeschlagen.', '{d} humpelt zur Bank.',
   ],
   sub_reason_torwart: [
@@ -145,7 +145,7 @@ export const SITUATIONS_MORE: Grammar = {
   shout_stumpf: [
     'Kaum einer schaut noch zur Bank.', 'Die Spieler haben es schon so oft gehört, dass sie kaum reagieren.', 'Dein Zuruf verhallt.',
     'Nur ein müdes Kopfnicken vom Kapitän.', 'Die Mannschaft reagiert nicht mehr auf das ewig Gleiche.', 'Der Zuruf geht im Lärm unter.',
-    'Wenig Wirkung – die Spieler sind mit sich selbst beschäftigt.', 'Ein Achselzucken auf dem Platz. Das war einmal zu viel.',
+    'Wenig Wirkung – die Spieler sind mit sich selbst beschäftigt.', 'Ein Achselzucken auf dem Platz. Einmal zu oft gehört.',
   ],
   shout_normal: [
     'Die Spieler nehmen es zur Kenntnis.', 'Ein kurzes Nicken auf dem Platz.', 'Der Kapitän gibt die Anweisung weiter.',
@@ -154,19 +154,19 @@ export const SITUATIONS_MORE: Grammar = {
   ],
 
   talk_gut: [
-    'Die Kabinentür geht auf – deine Elf kommt mit breiter Brust heraus.', 'Die Spieler klatschen sich auf dem Weg zum Feld ab. Das war die richtige Ansprache.',
+    'Die Kabinentür geht auf – deine Elf kommt mit breiter Brust heraus.', 'Die Spieler klatschen sich auf dem Weg zum Feld ab. Das ist die richtige Ansprache.',
     'Man merkt sofort: Die Mannschaft ist heiß auf die zweite Hälfte.', 'Deine Worte haben gezündet, die Spieler wirken wie ausgewechselt.',
-    'Mit Wut im Bauch zurück aufs Feld – genau so wolltest du es.', 'Die Ansprache trifft den Nerv. Die Spieler wollen jetzt.',
+    'Mit Wut im Bauch zurück aufs Feld – genau so willst du es.', 'Die Ansprache trifft den Nerv. Die Spieler wollen jetzt.',
     'Konzentriert und entschlossen kommt deine Elf aus der Kabine.', 'Der Kapitän sammelt die Mannschaft noch einmal im Kreis. Die Botschaft ist angekommen.',
   ],
   talk_neutral: [
     'Die Spieler nehmen die Hinweise auf. Viel ändert sich nicht.', 'Eine ruhige Pause. Die Spieler kommen ohne große Regung zurück.',
-    'Die Ansprache war ordentlich, aber kein Weckruf.', 'Kurz besprochen, dann geht es weiter.', 'Die Mannschaft wirkt so wie vor der Pause.',
+    'Die Ansprache ist ordentlich, aber kein Weckruf.', 'Kurz besprochen, dann geht es weiter.', 'Die Mannschaft wirkt so wie vor der Pause.',
     'Ein paar taktische Hinweise, mehr nicht.', 'Die Spieler hören zu, die Gesichter bleiben unbewegt.', 'Sachlich, nüchtern – die Spieler wissen, was zu tun ist.',
   ],
   talk_schlecht: [
     'Einige Spieler schauen betreten zu Boden, als sie zurück aufs Feld gehen.', 'Die Ansprache verpufft – oder schlimmer: Sie verunsichert.',
-    'Die Stimmung ist frostig. Das war nicht der richtige Ton.', 'Die Spieler wirken gehemmt nach der Pause.', 'Ein Spieler schüttelt beim Hinausgehen den Kopf.',
+    'Die Stimmung ist frostig. Das ist nicht der richtige Ton.', 'Die Spieler wirken gehemmt nach der Pause.', 'Ein Spieler schüttelt beim Hinausgehen den Kopf.',
     'Die Kabine ist danach still. Zu still.', 'Die Worte kommen nicht an, die Mannschaft wirkt zerfahren.', 'Statt Feuer gibt es Frust – die Spieler hängen die Köpfe.',
   ],
 
@@ -178,17 +178,17 @@ export const SITUATIONS_MORE: Grammar = {
   ],
   var_abseits: [
     'Die Bilder zeigen es: Abseits! Der Treffer zählt nicht.', 'Kein Tor! Eine Schulter im Abseits.', 'Die kalibrierte Linie entscheidet: Abseits, kein Tor.',
-    'Bitter – {p} war mit der Fußspitze vorn. Aberkannt.', 'Abseits nach Videobeweis. Der Jubel war umsonst.', 'Zurückgenommen: {p} stand knapp im Abseits.',
+    'Bitter – {p} ist mit der Fußspitze vorn. Aberkannt.', 'Abseits nach Videobeweis. Der ganze Jubel umsonst.', 'Zurückgenommen: {p} steht knapp im Abseits.',
     'Die Linien auf dem Bildschirm sind eindeutig – Abseits.', 'Der Treffer wird annulliert, Abseits in der Entstehung.',
   ],
   var_foul: [
-    'Die Bilder zeigen ein Halten in der Entstehung – kein Tor.', 'Nach Ansicht der Bilder: Foul vorher, der Treffer zählt nicht.', 'Aberkannt – der Ball war vorher mit der Hand gespielt.',
+    'Die Bilder zeigen ein Halten in der Entstehung – kein Tor.', 'Nach Ansicht der Bilder: Foul vorher, der Treffer zählt nicht.', 'Aberkannt – Handspiel vor dem Treffer.',
     'Stürmerfoul vor dem Abschluss. Kein Tor.', 'Ein Schubser im Rücken des Verteidigers – das Tor wird zurückgenommen.', 'Der Schiedsrichter nimmt den Treffer zurück: Foulspiel.',
-    'Kein Tor! Der Torwart wurde behindert.', 'Die Zeitlupe überführt den Angreifer – Foul, kein Treffer.',
+    'Kein Tor! Der Torwart wird behindert.', 'Die Zeitlupe überführt den Angreifer – Foul, kein Treffer.',
   ],
   disallowed: [
-    'Der Treffer zählt nicht – der Schiedsrichter hat ein Handspiel gesehen.', 'Kein Tor! Der Torwart wurde angegangen.', 'Abseits! Der Jubel bleibt im Hals stecken.',
-    'Der Linienrichter hatte die Fahne oben. Kein Tor.', 'Zurückgepfiffen – Foul an {k}.', 'Kein Treffer: Der Ball war vorher im Aus.',
+    'Der Treffer zählt nicht – der Schiedsrichter erkennt auf Handspiel.', 'Kein Tor! Foul am Torwart.', 'Abseits! Der Jubel bleibt im Hals stecken.',
+    'Der Linienrichter hat die Fahne oben. Kein Tor.', 'Zurückgepfiffen – Foul an {k}.', 'Kein Treffer: Der Ball ist vorher schon im Aus.',
     'Der Schiedsrichter schüttelt den Kopf, der Treffer wird nicht anerkannt.',
   ],
 
@@ -255,7 +255,7 @@ export const SITUATIONS_MORE: Grammar = {
   so_kick: ['{p} läuft an …', 'Nächster Schütze: {p}.', '{p} schaut {k} in die Augen …', '{p} nimmt Anlauf …', 'Langer Anlauf von {p} …', '{p} wartet auf den Pfiff …'],
   so_goal: ['Eiskalt! ({sh}:{sa})', 'Ins Eck! ({sh}:{sa})', 'Unhaltbar! ({sh}:{sa})', 'Souverän! ({sh}:{sa})', 'Platziert – drin! ({sh}:{sa})', 'Halbhoch ins Netz! ({sh}:{sa})', 'Tor! ({sh}:{sa})'],
   so_saved: [
-    '{k} hat die Ecke geahnt! ({sh}:{sa})', 'Pariert! {k} ist der Held! ({sh}:{sa})', '{k} fliegt und hält! ({sh}:{sa})', 'Gehalten! ({sh}:{sa})',
+    '{k} ahnt die Ecke! ({sh}:{sa})', 'Pariert! {k} ist der Held! ({sh}:{sa})', '{k} fliegt und hält! ({sh}:{sa})', 'Gehalten! ({sh}:{sa})',
     '{k} lenkt den Ball um den Pfosten! ({sh}:{sa})', 'Abgewehrt von {k}! ({sh}:{sa})', '{k} bleibt stehen und fängt! ({sh}:{sa})', 'Mit dem Fuß pariert {k}! ({sh}:{sa})',
   ],
   so_miss: ['Daneben! ({sh}:{sa})', 'Latte! ({sh}:{sa})', 'Weit drüber! ({sh}:{sa})', 'Am Tor vorbei! ({sh}:{sa})', 'Verschossen! ({sh}:{sa})', 'An den Außenpfosten! ({sh}:{sa})', 'In den Himmel! ({sh}:{sa})'],

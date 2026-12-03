@@ -10,7 +10,7 @@ export const ATTR_DUELS_MORE: Grammar = {
   // --- Laufduelle ---------------------------------------------------------------
   b_steilpass_pace: [
     '{a} spielt in den Lauf, {p} explodiert förmlich – {d} ist chancenlos.', 'Ein Sprint, ein Ball, ein freier Weg: {p} lässt {d} hinter sich.',
-    '{p} ist schneller am Ball als {d}, obwohl der den kürzeren Weg hatte.', '{a} schickt {p}, und der zieht an {d} vorbei, als stünde der still.',
+    '{p} ist schneller am Ball als {d}, obwohl der den kürzeren Weg hat.', '{a} schickt {p}, und der zieht an {d} vorbei, als stünde der still.',
     'Antritt {p} – {d} schaut nur noch hinterher.', '{p} gewinnt das Rennen gegen {d} um zwei Meter.',
   ],
   b_steilpass_line: [
@@ -23,9 +23,9 @@ export const ATTR_DUELS_MORE: Grammar = {
     '{a} legt den Ball vor, {p} sprintet {d} davon.', 'Gegenstoß, und {p} hat die schnellsten Beine auf dem Platz.', '{p} legt sich den Ball weit vor – {d} sieht ihn nicht mehr.',
   ],
   b_konter_line: [
-    '{o} hatte alle Mann vorn – jetzt läuft {p} allein auf das Tor zu.', 'Nur noch {d} ist hinten, und den lässt {p} im Sprint stehen.',
+    '{o} hat alle Mann vorn – jetzt läuft {p} allein auf das Tor zu.', 'Nur noch {d} ist hinten, und den lässt {p} im Sprint stehen.',
     'Die Abwehrkette von {o} steht an der Mittellinie – {a} spielt steil, {p} ist durch!', '{a} erobert den Ball, ein Pass über die aufgerückte Abwehr, {p} rennt.',
-    'Konter in den Rücken der Abwehr: {p} gewinnt das Laufduell mit {d}.', 'Weit aufgerückt war {o} – {p} bestraft das mit einem Sprint an {d} vorbei.',
+    'Konter in den Rücken der Abwehr: {p} gewinnt das Laufduell mit {d}.', 'Weit aufgerückt steht {o} – {p} bestraft das mit einem Sprint an {d} vorbei.',
     'Der Raum hinter der Kette ist riesig, {p} läuft hinein, {d} hinterher.', '{o} wird ausgekontert: {a} auf {p}, und der ist weg.',
   ],
   b_konter_kicking: [
@@ -49,7 +49,7 @@ export const ATTR_DUELS_MORE: Grammar = {
     'Kein Durchkommen: {d} hat mehr Tempo als {p}.', '{d} macht die Meter gut und läuft {p} ab.', '{p} wird von {d} eingeholt und ist den Ball los.',
   ],
   fail_race_pos: [
-    '{d} hat den Weg abgeschnitten, bevor {p} ihn gehen konnte.', '{d} steht schon dort, wo {p} hinwill.', 'Kluges Verteidigen: {d} läuft nicht, er steht richtig.',
+    '{d} hat den Weg abgeschnitten, bevor {p} ihn gehen kann.', '{d} steht schon dort, wo {p} hinwill.', 'Kluges Verteidigen: {d} läuft nicht, er steht richtig.',
     '{d} erkennt den Laufweg von {p} früh und ist zuerst am Ball.', '{p} startet, aber {d} hat die Situation längst gelesen.', '{d} sichert hinten ab – {p} läuft ins Leere.',
     'Ruhig und abgeklärt nimmt {d} {p} den Ball ab.',
   ],
@@ -163,7 +163,7 @@ export const ATTR_DUELS_MORE: Grammar = {
   fail_tackle_pos: [
     '{d} steht genau richtig und nimmt {p} den Ball ab.', '{d} lenkt {p} an die Seitenlinie und erobert den Ball.', '{p} läuft {d} direkt in die Arme.',
     '{d} wartet, stellt den Weg zu, und {p} ist den Ball los.', 'Kluges Stellungsspiel: {d} muss nicht einmal grätschen.', '{d} drängt {p} ab, bis dem der Platz ausgeht.',
-    '{p} findet keinen Weg an {d} vorbei.', '{d} ist schon da, wo {p} hinwollte.',
+    '{p} findet keinen Weg an {d} vorbei.', '{d} ist schon da, wo {p} hinwill.',
   ],
   fail_tackle_marking: [
     '{d} lässt {p} keinen Meter Platz.', '{d} ist {p} so dicht auf den Fersen, dass er den Ball nicht kontrollieren kann.', '{d} hat {p} fest im Griff.',
