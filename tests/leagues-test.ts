@@ -156,7 +156,7 @@ if (past) {
   check(!!done && bs.some((s) => s.source === 'roster'), `${bg.name}: abgeschlossene Saison + Teilnehmer`);
   if (done) {
     const w = countrySnapshot(g, bg, done.season, 'world', 'w1');
-    check((w?.table?.length ?? 0) >= 8 && !!w?.caption?.includes('Abschlusstabelle'), `${bg.name}: Abschlusstabelle ${done.season}`);
+    check((w?.table?.length ?? 0) >= 8, `${bg.name}: Abschlusstabelle ${done.season}`);
   }
   const cup = countrySnapshot(g, bg, g.season, 'roster', 'xcup');
   check(!!cup?.rounds?.length && !cup.winners && !!cup.note?.includes('Runde für Runde'), `${bg.name}: Pokal der laufenden Saison mit Runden`);

@@ -87,17 +87,6 @@ export function InfoBox({ g, snap, cell }: {
     <DashBox title={mine.length || myGroups.length ? 'Dein Weg' : 'Saisonbilanz'} icon={mine.length || myGroups.length ? 'dashBall' : 'trophy'} right={snap.label}>
       {snap.winner ? <KV k="Sieger" v={T(snap.winner)} strong /> : <KV k="Sieger" v="steht noch aus" />}
       {snap.final && <KV k="Endspiel" v={<span className="cmp-inline">{T(snap.final.winner)} {snap.final.score} {T(snap.final.runnerUp)}</span>} />}
-      {nextMine && <>
-        <div className="dsec">Nächstes Spiel</div>
-        <KV k={`${nextMine.r.name}${nextMine.t.agg ? ((nextMine.t.legs?.length ?? 0) ? ' · Rückspiel' : ' · Hinspiel') : ''}`} v={nextLegDate ? CalendarEngine.formatDate(nextLegDate) : '–'} />
-        {nextMine.t.agg && (nextMine.t.legs?.length ?? 0) === 1 && <KV k="Hinspiel" v={`${nextMine.t.legs![0][nextMine.t.home === mid ? 0 : 1]}:${nextMine.t.legs![0][nextMine.t.home === mid ? 1 : 0]}`} />}
-        <KV k="Gegner" v={T(nextMine.t.home === mid ? nextMine.t.away : nextMine.t.home)} />
-      </>}
-      {nextGroup && <>
-        <div className="dsec">Nächstes Spiel</div>
-        <KV k={`${nextGroup.r.name}, ${nextGroup.m.md + 1}. Spieltag`} v={CalendarEngine.formatDate(nextGroup.m.date)} />
-        <KV k={nextGroup.m.home === mid ? 'Heim gegen' : 'Auswärts bei'} v={T(nextGroup.m.home === mid ? nextGroup.m.away : nextGroup.m.home)} />
-      </>}
       {myGroups.map(({ r, gr }) => {
         const pos = gr.rows.findIndex((x) => x.id === mid) + 1;
         const row = gr.rows[pos - 1];
@@ -114,6 +103,19 @@ export function InfoBox({ g, snap, cell }: {
           </div>
         );
       })}
+      {/* Nächstes Spiel nach der Liste „Gespielt“ (Wunsch Pascal 12/2026): so stehen Sieger, Platz und
+          gespielte Runden in jeder Saison an derselben Stelle – laufende und vergangene Saisons sehen gleich aus. */}
+      {nextMine && <>
+        <div className="dsec">Nächstes Spiel</div>
+        <KV k={`${nextMine.r.name}${nextMine.t.agg ? ((nextMine.t.legs?.length ?? 0) ? ' · Rückspiel' : ' · Hinspiel') : ''}`} v={nextLegDate ? CalendarEngine.formatDate(nextLegDate) : '–'} />
+        {nextMine.t.agg && (nextMine.t.legs?.length ?? 0) === 1 && <KV k="Hinspiel" v={`${nextMine.t.legs![0][nextMine.t.home === mid ? 0 : 1]}:${nextMine.t.legs![0][nextMine.t.home === mid ? 1 : 0]}`} />}
+        <KV k="Gegner" v={T(nextMine.t.home === mid ? nextMine.t.away : nextMine.t.home)} />
+      </>}
+      {nextGroup && <>
+        <div className="dsec">Nächstes Spiel</div>
+        <KV k={`${nextGroup.r.name}, ${nextGroup.m.md + 1}. Spieltag`} v={CalendarEngine.formatDate(nextGroup.m.date)} />
+        <KV k={nextGroup.m.home === mid ? 'Heim gegen' : 'Auswärts bei'} v={T(nextGroup.m.home === mid ? nextGroup.m.away : nextGroup.m.home)} />
+      </>}
       {bonus && <>
         <div className="dsec">Prämie je Gruppen-/Ligaspiel</div>
         <KV k="Sieg · Unentschieden" v={`${fmtDMfull(Math.round(bonus.win * DM_PER_EUR))} · ${fmtDMfull(Math.round(bonus.draw * DM_PER_EUR))}`} />

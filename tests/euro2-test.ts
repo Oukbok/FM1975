@@ -181,6 +181,9 @@ for (const Y of YEARS) {
   const euroBytes = JSON.stringify(arch.cups).length - JSON.stringify(arch.cups.cup ?? {}).length;
   check(euroBytes < 9000, `${Y}: Europapokal-Archiv ${euroBytes} Byte`);
   check(EURO_COMPS.every((c) => !g.euroCups?.[c] || (arch.stats[c]?.goals?.length ?? 0) >= 3), `${Y}: Bestenliste im Archiv`);
+  // Letzter Spieltag der Gruppen/Ligaphase im Archiv (Wunsch Pascal: vergangene Saisons zeigen ihn neben der Tabelle).
+  const grpRounds = Object.values(arch.cups).flatMap((c) => c?.rounds ?? []).filter((r) => r.g?.length);
+  check(grpRounds.every((r) => (r.m?.length ?? 0) > 0 && new Set(r.m!.map((x) => x[0])).size === 1 && r.m!.every((x) => r.d?.[x[1]])), `${Y}: letzter Gruppenspieltag im Archiv`);
   console.log(`${Y}/${String((Y + 1) % 100).padStart(2, '0')} (${Date.now() - t0} ms, Archiv Europa ${euroBytes} B, gesamt ${JSON.stringify(arch).length} B)\n  ` + line.join('\n  '));
 }
 
