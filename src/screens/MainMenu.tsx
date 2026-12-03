@@ -7,6 +7,7 @@ import { LoadGameScreen } from './LoadGameScreen';
 import { SettingsScreen } from './SettingsScreen';
 import { Suspense, useState } from 'react';
 import { lazyNamed } from '../ui/lazyNamed';
+import { CalendarEngine } from '../engine/calendar';
 
 // Assistent „Neues Spiel“ und Datensatz-Verwaltung werden erst beim Öffnen geladen (Code-Splitting).
 const newGameScreen = lazyNamed(() => import('./NewGameScreen'), 'NewGameScreen');
@@ -17,9 +18,19 @@ const DatasetScreen = lazyNamed(() => import('./DatasetScreen'), 'DatasetScreen'
 const loading = <div className="lazy-page" role="status"><span className="lazy-note">Lädt …</span></div>;
 
 // =============================================================================
-// STARTBILDSCHIRM (Menü) – Entwurf „Abendhimmel“: Tribünenfoto mit drei
-// Epochen, Logo im Himmel, Menüleiste auf dem Rasen.
+// STARTBILDSCHIRM (Menü) – „Glanz“ (Mockup 6, Wunsch Pascal 3.12.2026):
+// Tribünenfoto mit drei Epochen, links dunkel verlaufen; Wappen + Schriftzug,
+// Flutlicht glüht und flackert leicht, Dunst zieht, Bild zoomt langsam;
+// rechts die Karte „Weiterspielen“ mit dem zuletzt gespeicherten Stand.
 // =============================================================================
+
+/** Flutlichter im Tribünenbild (x/y in % des 16:9-Bildes, s = Größe). */
+const LAMPS: [number, number, number][] = [
+  [33.2, 27.2, 1], [34.5, 27.2, 1], [49.6, 27.2, 1], [50.4, 27.2, 1], [64.4, 27.2, 1], [65.7, 27.2, 1],
+  [76, 16.2, 1.3], [77.5, 16.2, 1.3], [79, 16.2, 1.3], [80.5, 16.2, 1.3],
+  [89.3, 16.2, 1.3], [90.8, 16.2, 1.3], [92.6, 16.2, 1.3], [94, 16.2, 1.3],
+  [0.6, 35, 0.8], [7.6, 35, 0.8], [17.2, 35, 0.8],
+];
 export type MenuView = 'main' | 'new' | 'load' | 'settings' | 'datasets';
 
 export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
@@ -44,6 +55,7 @@ export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
   }
 
   const desktop = desktopApi();
+  const last = saves[0]; // listSaves() ist nach Speicherzeit sortiert, neuester zuerst
   const quit = () => {
     if (desktop) { desktop.quit(); return; }
     // "Spiel verlassen": Tab/Fenster schließen; sonst Hinweis.
@@ -56,10 +68,20 @@ export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
     <div className="st-start">
       <div className="st-img">
         <img src="assets/start-grandstand.webp" alt="" draggable={false} />
+        <div className="st-rays" />
+        <div className="st-glow">
+          {LAMPS.map(([x, y, sz], i) => (
+            <i key={i} style={{ left: `${x}%`, top: `${y}%`, ['--s' as string]: sz, animationDelay: `${(i * 0.73) % 5}s` }} />
+          ))}
+        </div>
+        <div className="st-haze" />
       </div>
       <div className="st-scrim" />
+      <div className="st-vignette" />
+      <div className="st-grain" />
 
       {view === 'main' && <>
+        <img className="st-crest" src="assets/start/legacy-fc-crest.webp" alt="Legacy FC" draggable={false} />
         <div className="st-logo">
           <span className="y">Legacy<em>FC</em></span>
           <span className="n">Est. 1975</span>
@@ -72,6 +94,15 @@ Spiel laden</button>
           <button className="st-btn" data-tone="data" onClick={() => setView('datasets')}>Datensätze &amp; Editor</button>
           <button className="st-btn" data-tone="quit" onClick={quit}>Beenden</button>
         </nav>
+        {last && (
+          <div className="st-continue">
+            <div className="k">Zuletzt gespielt</div>
+            <div className="c">{last.clubName}</div>
+            <div className="d">Saison {last.season} · {CalendarEngine.formatDate(last.gameDate)}</div>
+            <div className="d">Manager: {last.managerName}</div>
+            <button className="go" onClick={() => onLoad(last.slot)}>Weiterspielen</button>
+          </div>
+        )}
         {!storageAvailable() && <div className="st-note">Speichern/Laden ist in dieser Umgebung nicht verfügbar (localStorage gesperrt).</div>}
         <div className="st-version">
           <span>{versionLabel()}</span>

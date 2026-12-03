@@ -66,6 +66,7 @@ function createWindow() {
     minWidth: Math.min(1280, area.width), minHeight: Math.min(720, area.height),
     useContentSize: true, show: false,
     backgroundColor: '#0b111a', title: TITLE,
+    icon: path.join(DIST, 'assets', 'start', 'favicon-256.png'), // Fenster-/Taskleistensymbol (Linux); Windows nimmt build/icon.ico
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, preload: path.join(__dirname, 'preload.cjs') },
   });

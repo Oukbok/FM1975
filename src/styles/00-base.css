@@ -35,6 +35,8 @@
   /* Ersatz-Akzent ohne Verein (Startbildschirm, Assistent „Neues Spiel“; gleich AKTE_DEFAULT_ACCENT in
      ui/clubAccent.ts): Rot für Flächen/Hauptknopf, aufgehellt für Schrift/Linien auf dunklem Grund. */
   --accent-fallback: #c8202a; --accent-fallback-ink: #ffffff; --accent-fallback-dark: #e0646f;
+  /* Startbildschirm „Glanz“ (Mockup 6, 3.12.2026): Abdunkelung links, Flutlicht-Glühen warm/kühl. */
+  --st-shade-rgb: 6, 8, 12; --st-glow-rgb: 255, 244, 222; --st-glow-warm-rgb: 255, 222, 170; --st-glow-cool-rgb: 225, 235, 255;
   --accent: var(--club-accent, #c8202a);
   --accent-dim: var(--club-accent-hover, #a81a23);
   --accent-ink: var(--club-accent-ink, #ffffff);   /* Text auf Akzentflächen */

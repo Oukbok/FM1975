@@ -38,6 +38,8 @@ const writeIndex = (fontFiles = []) => writeFileSync(`${out}/index.html`, `<!DOC
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Legacy FC</title>
+    <link rel="icon" type="image/png" href="assets/start/favicon-64.png" />
+    <link rel="apple-touch-icon" href="assets/start/favicon-256.png" />
 ${fontFiles.map((f) => `    <link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin />\n`).join('')}    <link rel="stylesheet" href="app.css" />
   </head>
   <body>
@@ -59,6 +61,7 @@ writeFileSync(`${out}/editor/index.html`, `<!DOCTYPE html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="../" />
     <title>Legacy FC – Datensatz-Editor</title>
+    <link rel="icon" type="image/png" href="../assets/start/favicon-64.png" />
     <link rel="stylesheet" href="editor/editor.css" />
   </head>
   <body>
