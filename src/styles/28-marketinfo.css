@@ -8,7 +8,6 @@
 
 /* Tabelle im Modus „side“: Platz geht an den Verein */
 .mk.side tr.sel td { background: var(--sel-bg); }
-.mk.side tr.sel td:first-child { box-shadow: inset 4px 0 0 var(--club-accent, var(--accent)); }
 .mk.side .mk-rec { justify-content: center; }
 .cflag-tip { display: inline-flex; outline: none; cursor: default; }
 .cflag-tip:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--r-s); }

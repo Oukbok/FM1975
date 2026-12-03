@@ -12,7 +12,6 @@
   display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr); }
 .ncx-winners .nt-club { max-width: none; text-align: right; }
 .ncx-winners .ncx-wrow:hover { background: var(--rl-hover); }
-.ncx-winners .ncx-wrow.on { box-shadow: inset 4px 0 0 var(--accent); }
 .ncx-winners .ncx-wrow.pre { color: var(--text-3); }
 .ncx-winners .ncx-wrow .nt-pname { display: flex; align-items: center; gap: 7px; }
 .ncx-titles .ncx-trow { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1.1fr); gap: 12px; }

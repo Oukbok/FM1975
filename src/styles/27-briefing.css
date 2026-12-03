@@ -39,7 +39,7 @@
 .bf-ov-side { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 16px 18px; }
 
 .bf-hl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.bf-hl-item { display: flex; gap: 16px; align-items: flex-start; padding: 14px 16px; background: var(--panel-2); border: 1px solid var(--border-soft); border-left: 3px solid var(--accent); border-radius: var(--radius-sm); }
+.bf-hl-item { display: flex; gap: 16px; align-items: flex-start; padding: 14px 16px; background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: var(--radius-sm); }
 .bf-hl-ico { flex: 0 0 auto; display: inline-flex; padding-top: 2px; }
 .bf-hl-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .bf-hl-title { font-size: 19px; font-weight: 800; color: var(--text); }
@@ -101,9 +101,9 @@
 
 /* ---------- Archiv (Zentrale › Briefing) ---------- */
 .bf-arch-list { display: flex; flex-direction: column; gap: 4px; }
-.bf-arch-item { display: grid; grid-template-columns: 82px 1fr auto; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; background: transparent; border: 1px solid transparent; border-left: 3px solid transparent; border-radius: var(--radius-sm); color: var(--text-2); text-align: left; cursor: pointer; font-size: 15px; }
+.bf-arch-item { display: grid; grid-template-columns: 82px 1fr auto; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); color: var(--text-2); text-align: left; cursor: pointer; font-size: 15px; }
 .bf-arch-item:hover { background: var(--panel-hover); }
-.bf-arch-item.sel { background: var(--panel-2); border-color: var(--border-soft); border-left-color: var(--accent); color: var(--text); }
+.bf-arch-item.sel { background: var(--panel-2); border-color: var(--border-soft); color: var(--text); }
 .bf-arch-season { font-family: var(--font-display); font-size: 17px; letter-spacing: 1px; color: var(--text); }
 .bf-arch-head { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bf-arch-tag { font-size: var(--fs-xs); font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent); border: 1px solid var(--accent); border-radius: var(--r-l); padding: 1px 8px; }

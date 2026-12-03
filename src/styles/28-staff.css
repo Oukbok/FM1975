@@ -36,8 +36,8 @@
 .sf-kpi b { font-family: var(--font-display); font-size: 32px; font-weight: 600; line-height: 1.15; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sf-kpi i { font-style: normal; font-size: var(--fs-m); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sf-kpi.neg b { color: var(--neg); }
-.sf-msg { flex: 0 0 auto; height: 52px; margin: 10px 0 6px; padding: 0 12px; display: flex; align-items: center; font-size: var(--fs-l); line-height: 1.25; color: var(--text-3); border-left: 3px solid var(--border); overflow: hidden; }
-.sf-msg.on { color: var(--text); border-left-color: var(--accent); background: rgba(var(--ink-rgb), .04); }
+.sf-msg { flex: 0 0 auto; height: 52px; margin: 10px 0 6px; padding: 0 12px; display: flex; align-items: center; font-size: var(--fs-l); line-height: 1.25; color: var(--text-3); overflow: hidden; }
+.sf-msg.on { color: var(--text); background: rgba(var(--ink-rgb), .04); }
 .sf-slotlist { flex: 1 1 auto; min-height: 0; overflow: auto; margin-right: -6px; padding-right: 6px; }
 .sf-group-h { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 2px; padding-bottom: 5px; border-bottom: 1px solid var(--border); font-family: var(--font-display); font-size: var(--fs-xl); letter-spacing: .6px; text-transform: uppercase; color: var(--text-3); }
 .sf-group:first-child .sf-group-h { margin-top: 2px; }
@@ -48,7 +48,7 @@
   font: inherit; color: inherit; text-align: left; cursor: pointer; text-transform: none; letter-spacing: 0;
 }
 .sf-slot:hover:not(.vacant) { background: rgba(var(--ink-rgb), .04); }
-.sf-slot.sel { background: rgba(var(--ink-rgb), .06); box-shadow: inset 4px 0 0 var(--accent); }
+.sf-slot.sel { background: rgba(var(--ink-rgb), .06); }
 .sf-slot.vacant { cursor: default; }
 .sf-slot-main { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .sf-slot-role { font-size: var(--fs-m); font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--text-3); }
@@ -92,7 +92,7 @@
 .sf-table td { height: 50px; padding: 4px 10px; border-bottom: 1px solid var(--border-soft); white-space: nowrap; vertical-align: middle; }
 .sf-table tbody tr { cursor: pointer; }
 .sf-table tbody tr:hover { background: rgba(var(--ink-rgb), .04); }
-.sf-table tbody tr.sel { background: rgba(var(--ink-rgb), .07); box-shadow: inset 4px 0 0 var(--accent); }
+.sf-table tbody tr.sel { background: rgba(var(--ink-rgb), .07); }
 .sf-table tbody tr.no td:not(:last-child) { opacity: .6; }
 .sf-table .c { text-align: center; } .sf-table .r { text-align: right; } .sf-table .dim { color: var(--text-3); }
 .sf-td-name b { display: block; font-size: var(--fs-xl); font-weight: 700; line-height: 1.15; }
@@ -113,7 +113,7 @@
 .sf-fact > span { color: var(--text-2); white-space: nowrap; }
 .sf-fact > b { font-weight: 600; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sf-fact.strong > b { font-weight: 800; }
-.sf-trait { flex: 0 0 auto; margin-top: 8px; padding: 6px 10px; border-left: 3px solid var(--pos-key, var(--text-2)); background: rgba(var(--ink-rgb), .04); font-size: var(--fs-m); line-height: 1.3; }
+.sf-trait { flex: 0 0 auto; margin-top: 8px; padding: 6px 10px; background: rgba(var(--ink-rgb), .04); font-size: var(--fs-m); line-height: 1.3; }
 .sf-trait b { display: block; font-size: var(--fs-l); }
 .sf-trait span { color: var(--text-2); }
 /* Gründe für/gegen einen Wechsel (game/staffPoach.ts poachView) */
@@ -144,7 +144,7 @@
 .sf-skills-note { grid-column: 1 / -1; margin-top: 8px; font-size: var(--fs-m); color: var(--text-3); }
 
 .sf-fit { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1.5fr) 64px 48px minmax(0, 1fr) 108px; align-items: center; column-gap: 10px; height: 40px; font-size: var(--fs-l); border-bottom: 1px solid var(--border-soft); }
-.sf-fit.cur { background: rgba(var(--ink-rgb), .05); box-shadow: inset 3px 0 0 var(--pos-key); }
+.sf-fit.cur { background: rgba(var(--ink-rgb), .05); }
 .sf-fit-l { padding-left: 8px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sf-fit-s { font-size: var(--fs-m); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sf-fit .b3 { width: 100%; padding-left: 4px; padding-right: 4px; }

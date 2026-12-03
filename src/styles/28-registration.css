@@ -4,10 +4,7 @@
    ============================================================================= */
 .rgb-box .dbox-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 .rgb-rows { display: flex; flex-direction: column; gap: 6px; }
-.rgb-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 88px auto; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid var(--border-soft); border-left: 4px solid var(--border); border-radius: var(--r-m); background: var(--bg-2); }
-.rgb-row.offen { border-left-color: var(--warn); }
-.rgb-row.fehler { border-left-color: var(--red); }
-.rgb-row.gemeldet { border-left-color: var(--green); }
+.rgb-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 88px auto; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--bg-2); }
 .rgb-main { display: flex; flex-direction: column; min-width: 0; }
 .rgb-name { font-weight: 800; font-size: 15px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rgb-sub { font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -62,8 +59,8 @@
 .rgm-cnt.info b { color: var(--text); }
 .rgm-cnt.bad b, .rgm-cnt.bad span { color: var(--red); }
 .rgm-cnt.soft b { color: var(--orange); }
-.rgm-msg { margin-top: 6px; font-size: var(--fs-m); line-height: 1.35; padding-left: 8px; border-left: 3px solid var(--warn); color: var(--text-2); }
-.rgm-msg.bad { border-left-color: var(--red); color: var(--red); }
+.rgm-msg { margin-top: 6px; font-size: var(--fs-m); line-height: 1.35; padding-left: 8px; color: var(--text-2); }
+.rgm-msg.bad { color: var(--red); }
 .rgm-rtext { overflow-y: auto; min-height: 0; font-size: var(--fs-m); line-height: 1.45; }
 .rgm-rtext p { margin: 0 0 8px; }
 .rgm-foot { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-top: 1px solid var(--border-soft); background: var(--panel); }

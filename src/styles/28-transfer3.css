@@ -97,7 +97,7 @@
 .tw-news { display: flex; flex-direction: column; }
 .tw-news-row { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border-soft); }
 .tw-news-row:last-child { border-bottom: none; }
-.tw-news-row.me { box-shadow: inset 3px 0 0 var(--accent); padding-left: 8px; }
+.tw-news-row.me { padding-left: 8px; background: var(--rl-me-bg); }
 .tw-news-crest { display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center; }
 .tw-news-text { font-size: var(--fs-l); line-height: 1.3; color: var(--text); }
 .tw-news-text.clickable { cursor: pointer; }
@@ -214,7 +214,7 @@
 .ioff { display: flex; flex-direction: column; }
 .ioff-row {
   display: grid; grid-template-columns: minmax(200px, 1fr) minmax(200px, 1.1fr) auto; align-items: center; gap: 14px;
-  padding: 8px 14px; border-bottom: 1px solid var(--border-soft); box-shadow: inset 4px 0 0 var(--accent);
+  padding: 8px 14px; border-bottom: 1px solid var(--border-soft);
 }
 .ioff-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .ioff-name { display: flex; flex-direction: column; min-width: 0; }
@@ -230,4 +230,4 @@
 .ioff-counter { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border-left: 1px solid var(--border-soft); border-right: 1px solid var(--border-soft); }
 .ioff-counter-l { font-size: var(--fs-s); color: var(--text-3); margin-right: 2px; white-space: nowrap; }
 .ioff-counter .b3 { padding: 0 8px; min-width: 0; }
-.ioff-done { margin: 8px 14px 0; padding: 8px 12px; border-left: 3px solid var(--sel-border); background: var(--btn-bg); color: var(--text); font-size: var(--fs-m); }
+.ioff-done { margin: 8px 14px 0; padding: 8px 12px; background: var(--btn-bg); color: var(--text); font-size: var(--fs-m); }

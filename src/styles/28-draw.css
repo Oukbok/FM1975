@@ -132,7 +132,7 @@
 }
 .dg-prow.fresh { animation: dg-fresh 2.2s ease-out; }
 .dg-prow.fresh .dg-side { animation: ms-in 0.45s ease-out; }
-.dg-prow.mine { box-shadow: inset 4px 0 0 var(--accent); background: rgba(var(--ink-rgb), 0.03); }
+.dg-prow.mine { background: rgba(var(--ink-rgb), 0.03); }
 .dg-pno { color: var(--text-4); font-size: 0.8em; font-weight: 700; padding-left: 8px; }
 .dg-dash { text-align: center; color: var(--text-3); font-weight: 700; }
 .dg-prow .club-link { display: flex; min-width: 0; }
@@ -159,7 +159,7 @@
 .dg-league { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .dg-lrow { display: grid; grid-template-columns: 400px minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 20px; padding: 5px 8px; border-bottom: 1px solid rgba(var(--ink-rgb), 0.05); font-size: 20px; }
 .dg-lrow.fresh { animation: dg-fresh 2.2s ease-out; }
-.dg-lrow.mine { box-shadow: inset 4px 0 0 var(--accent); }
+.dg-lrow.mine { background: var(--rl-me-bg); }
 .dg-lopp { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dg-lopp b { color: var(--text-3); font-weight: 600; margin-right: 8px; text-transform: uppercase; font-size: 15px; letter-spacing: 1px; }
 
@@ -203,7 +203,7 @@
 .dr-rule:nth-last-child(-n+3) { border-bottom: none; }
 .dr-rule-t { font-family: var(--font-display); font-size: 15px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text); }
 .dr-rule-x { font-size: var(--fs-l); color: var(--text-2); line-height: 1.35; margin-top: 1px; }
-.dr-rule-h { font-size: var(--fs-m); color: var(--text-3); line-height: 1.35; margin-top: 3px; padding-left: 10px; border-left: 2px solid var(--border); }
+.dr-rule-h { font-size: var(--fs-m); color: var(--text-3); line-height: 1.35; margin-top: 3px; padding-left: 10px; }
 .dr-intro-actions { display: flex; justify-content: center; align-items: center; gap: 18px; padding-top: 2px; }
 .dr-start { padding: 16px 44px; }
 
@@ -249,7 +249,7 @@
   display: grid; grid-template-columns: 34px minmax(0, 1fr) 110px minmax(0, 1fr); align-items: center; gap: 14px;
   padding: 0 20px 0 12px; min-height: 0; border: 1px solid var(--border-soft); border-radius: var(--radius); background: var(--bg-2);
 }
-.dr-ov-card.mine { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+.dr-ov-card.mine { border-color: var(--accent); background: var(--rl-me-bg); }
 .dr-ov-mid { text-align: center; }
 .dr-ov-mid .dr-pdash { font-size: 26px; }
 .dr-ov-club { display: flex; align-items: center; gap: 16px; min-width: 0; }

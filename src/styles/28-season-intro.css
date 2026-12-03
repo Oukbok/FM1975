@@ -143,9 +143,7 @@
 .si-more:hover { border-color: var(--accent); color: var(--text); }
 
 .si-tasks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.si-task { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border-soft); border-left: 3px solid var(--border); border-radius: var(--radius-sm); background: var(--panel-2); }
-.si-task.lv-dringend { border-left-color: var(--accent); }
-.si-task.lv-wichtig { border-left-color: var(--text-3); }
+.si-task { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); background: var(--panel-2); }
 .si-task-ico { flex: 0 0 auto; display: inline-flex; padding-top: 2px; }
 .si-task-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
 .si-task-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }

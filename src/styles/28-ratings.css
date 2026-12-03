@@ -132,7 +132,7 @@
 .rb2-table tr.open td { color: var(--text-3); }
 .rb2-table tr.done { cursor: pointer; }
 .rb2-table tr.done td { animation: ms-in 0.3s ease-out; }
-.rb2-table tr.cur { background: var(--rl-me-bg, rgba(var(--ink-rgb), .04)); box-shadow: inset 4px 0 0 var(--accent); }
+.rb2-table tr.cur { background: var(--rl-me-bg, rgba(var(--ink-rgb), .04)); }
 .rb2-table tr.cur .rb2-c-name b { color: var(--accent); }
 .rb2-c-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rb2-c-name b { font-weight: 600; }

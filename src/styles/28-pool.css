@@ -22,7 +22,6 @@
 .pool-jobmeter .muted { white-space: nowrap; font-size: var(--fs-m); }
 /* Mehrfachauswahl (Strg/Umschalt, ui/useMultiSelect.ts) */
 .dtable tr.msel td { background: var(--sel-bg); }
-.dtable tr.msel td:first-child { box-shadow: inset 4px 0 0 var(--club-accent, var(--accent)); }
 
 /* Kader › Spielermeldung (views/squad/RegistrationView.tsx) */
 .reg-rule { font-size: 15px; line-height: 1.4; color: var(--text); margin-bottom: 8px; }
@@ -59,5 +58,4 @@
 .res-sq-name { display: inline-flex; align-items: center; gap: 10px; }
 .res-tag { padding: 1px 6px; border: 1px solid var(--border); border-radius: var(--r-m); font-size: var(--fs-xs); font-weight: 700; color: var(--text-3); white-space: nowrap; }
 .res-from { color: var(--text-2); font-size: var(--fs-m); white-space: nowrap; }
-.dtable tbody tr.res-in td:first-child { box-shadow: inset 3px 0 0 var(--club-accent, var(--accent)); }
 .res-block { color: var(--text-2); font-weight: 600; }

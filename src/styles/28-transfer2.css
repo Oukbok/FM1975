@@ -14,7 +14,7 @@
 .wish-lamps i.on.yellow { background: var(--yellow); }
 .wish-lamps i.on.green { background: var(--green); }
 .wish-light-text { font-weight: 700; color: var(--text); font-size: var(--fs-m); }
-.wish-block { border-left: 3px solid var(--red); padding: 6px 10px; margin: 6px 0 10px; color: var(--text-2); font-size: var(--fs-s); background: var(--bg-2); }
+.wish-block { padding: 6px 10px; margin: 6px 0 10px; color: var(--text-2); font-size: var(--fs-s); background: var(--bg-2); }
 
 /* Gründe */
 .wish-reasons, .wish-list { list-style: none; margin: 0; padding: 0; }

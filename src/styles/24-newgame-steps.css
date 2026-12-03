@@ -100,7 +100,7 @@
 /* Regeln: immer 4 × 2 Plätze gleicher Höhe, leere Plätze gedimmt; jede Zeile mit fester Zeilenzahl. */
 .ng-rules { flex: 0 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; gap: 8px; }
 .ng-rule { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 9px 16px; border-left: 3px solid rgba(var(--ink-rgb), 0.18); background: rgba(var(--bg-rgb), 0.35); border-radius: 0 var(--ng-r) var(--ng-r) 0; overflow: hidden; }
-.ng-rule.empty { border-left-color: rgba(var(--ink-rgb), 0.06); background: rgba(var(--bg-rgb), 0.14); }
+.ng-rule.empty { background: rgba(var(--bg-rgb), 0.14); }
 .ng-rule span, .ng-rule b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ng-rule span { height: 1.3em; font: 500 13.5px/1.3 var(--font-display); letter-spacing: 1.8px; text-transform: uppercase; color: var(--text-3); }
 .ng-rule b { height: 1.15em; font: 600 27px/1.15 var(--font-display); letter-spacing: 0.5px; color: var(--text-hi); }
@@ -178,7 +178,6 @@
 .ng-row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ng-row-main b { font-size: var(--fs-xl); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ng-row-main small { font-size: var(--fs-m); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ng-club.on { box-shadow: inset 4px 0 0 var(--club, var(--ng-accent)); }
 .ng-offers { display: flex; flex-direction: column; gap: 12px; }
 .ng-offer {
   display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 18px; padding: 16px 20px; text-align: left; cursor: pointer;
@@ -296,12 +295,12 @@
 .ng-welcome .ng-kpi { border-top: 3px solid var(--club, var(--ng-cool)); }
 .ng-welcome .ng-kpi.k2 { border-top-color: var(--ng-accent); }
 .ng-welcome .ng-kpi.k3 { border-top-color: var(--ng-cool); }
-.ng-welcome .ng-best { padding: 12px 14px; border-radius: var(--ng-r); border-left: 3px solid var(--club, var(--ng-accent));
+.ng-welcome .ng-best { padding: 12px 14px; border-radius: var(--ng-r);
   background: linear-gradient(90deg, color-mix(in srgb, var(--club) 18%, transparent), transparent 75%); }
 .ng-welcome .ng-best-ovr { color: var(--ng-accent); }
 .ng-wl-pos { font: 600 14px var(--font-display); letter-spacing: 1px; color: var(--text-2); }
 .ng-wl-rank b { color: var(--ng-accent); }
-.ng-welcome .ng-status { padding-left: 14px; border-left: 3px solid var(--tone, var(--ng-off)); }
+.ng-welcome .ng-status { padding-left: 14px; }
 .ng-welcome .ng-status[data-tone="on"] { --tone: var(--ng-on); }
 .ng-welcome .ng-status[data-tone="warm"] { --tone: var(--ng-accent); }
 .ng-welcome .ng-status[data-tone="hot"] { --tone: var(--ng-hot); }

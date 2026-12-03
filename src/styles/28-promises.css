@@ -65,7 +65,7 @@
 }
 .ft-card:hover:not(:disabled) { border-color: var(--border); background: var(--panel-hover); }
 .ft-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.ft-card.on { border-color: var(--accent); background: var(--panel-2); box-shadow: inset 3px 0 0 var(--accent); }
+.ft-card.on { border-color: var(--accent); background: var(--panel-2); }
 .ft-card:disabled { cursor: default; }
 .ft-card:disabled:not(.blocked) { opacity: 0.55; }
 .ft-card.blocked .ft-card-label { color: var(--text-4); }

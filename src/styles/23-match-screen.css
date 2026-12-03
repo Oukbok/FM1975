@@ -85,7 +85,7 @@
 }
 .ms-row:not(:disabled) { cursor: pointer; }
 .ms-row:not(:disabled):hover { background: var(--panel-hover); }
-.ms-row.sel { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.ms-row.sel { background: var(--accent-soft); }
 .ms-row.dim { opacity: 0.45; }
 .ms-benchrow { grid-template-columns: 52px minmax(0, 1fr) 130px; }
 .ms-benchrow.pickable { cursor: pointer; }
@@ -117,10 +117,7 @@
   position: relative; display: flex; align-items: center; gap: 22px; min-height: 190px; padding: 26px 34px;
   border-radius: var(--radius); background: var(--panel); border: 1px solid var(--border); overflow: hidden;
 }
-.ms-now.own { box-shadow: inset 5px 0 0 var(--accent); }
-.ms-now.opp { box-shadow: inset 5px 0 0 var(--text-3); }
 .ms-now.k-goal { background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.16), var(--panel) 70%); }
-.ms-now.k-red { box-shadow: inset 5px 0 0 var(--red); }
 .ms-now-min { flex: 0 0 auto; min-width: 86px; font-size: 26px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
 .ms-now-txt { font-size: 33px; font-weight: 600; line-height: 1.32; animation: ms-in 0.35s ease-out; }
 .ms-now-txt.dim { color: var(--text-3); }

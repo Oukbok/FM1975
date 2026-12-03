@@ -8,7 +8,7 @@
   padding: 0 14px; height: 40px; flex: 0 0 auto; border-bottom: 1px solid var(--border-soft); color: var(--text); font-size: var(--fs-m);
 }
 .lrp-row > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lrp-row.mine { background: var(--rl-me-bg); box-shadow: inset 3px 0 0 var(--accent); }
+.lrp-row.mine { background: var(--rl-me-bg); }
 .lrp-head { height: 34px; flex: none; font: 600 12.5px var(--font-ui); color: var(--text-3); border-bottom: 1px solid var(--border); }
 .lrp-pos { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-3); }
 .lrp-league { display: inline-flex; align-items: center; gap: 9px; }

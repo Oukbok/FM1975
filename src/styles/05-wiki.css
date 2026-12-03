@@ -28,11 +28,11 @@
 .wk-arts { display: flex; flex-direction: column; padding: 0 0 8px; }
 .wk-art {
   display: block; width: 100%; padding: 7px 8px 7px 26px;
-  background: none; border: 0; border-left: 3px solid transparent; cursor: pointer;
+  background: none; border: 0; cursor: pointer;
   font: inherit; font-size: var(--fs-l); line-height: 1.35; color: var(--text-2); text-align: left;
 }
 .wk-art:hover { color: var(--text); background: rgba(var(--accent-rgb), 0.05); }
-.wk-art.sel { color: var(--text); font-weight: 700; background: rgba(var(--accent-rgb), 0.09); border-left-color: var(--accent); }
+.wk-art.sel { color: var(--text); font-weight: 700; background: rgba(var(--accent-rgb), 0.09); }
 .wk-art-sub { color: var(--text-3); font-weight: 400; }
 
 /* --- Artikel --------------------------------------------------------------- */

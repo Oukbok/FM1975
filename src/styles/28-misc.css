@@ -22,11 +22,11 @@
 .chm-nowbtn { margin-top: 6px; border-radius: var(--r-m); font-family: var(--font-display); font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; font-size: var(--fs-s); }
 .chm-dec {
   display: flex; justify-content: space-between; align-items: center;
-  background: transparent; border: 0; border-left: 2px solid transparent; border-radius: 0;
+  background: transparent; border: 0; border-radius: 0;
   padding: 5px 8px; color: var(--text-2); font-family: var(--font-display); font-weight: 500; font-size: var(--fs-m); letter-spacing: 0.5px;
 }
 .chm-dec:hover:not(:disabled) { background: var(--panel-2); color: var(--text); border-color: var(--border); }
-.chm-dec.now { border-left-color: var(--accent); color: var(--text); }
+.chm-dec.now { color: var(--text); }
 .chm-n { color: var(--text-4); font-family: var(--font-ui); font-size: var(--fs-s); }
 .chm-types { display: flex; flex-wrap: wrap; gap: 5px; }
 
@@ -43,7 +43,7 @@
   padding: 11px 4px; border-bottom: 1px solid var(--border-soft);
 }
 .chm-row.future { opacity: 0.6; }
-.chm-row.current { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); padding-left: 10px; }
+.chm-row.current { background: var(--accent-soft); padding-left: 10px; }
 .chm-when { display: flex; flex-direction: column; }
 .chm-year { font-family: var(--font-display); font-weight: 500; font-size: var(--fs-xl); color: var(--text); line-height: 1.1; }
 .chm-season { font-size: var(--fs-s); color: var(--text-3); }
@@ -91,7 +91,7 @@
   color: var(--text); font: inherit; font-size: var(--fs-m); text-align: left; cursor: pointer;
 }
 .pcm-item svg { color: var(--text-3); }
-.pcm-item:hover, .pcm-item:focus-visible { background: var(--rl-me-bg, rgba(var(--ink-rgb), .05)); box-shadow: inset 3px 0 0 var(--accent); outline: none; }
+.pcm-item:hover, .pcm-item:focus-visible { background: var(--rl-me-bg, rgba(var(--ink-rgb), .05)); outline: none; }
 .pcm-item:disabled, .pcm-item[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; background: none; box-shadow: none; }
 .pcm-item.sep { border-top: 1px solid var(--border-soft); margin-top: 4px; padding-top: 10px; }
 .pcm-group.sep { border-top: 1px solid var(--border-soft); margin-top: 4px; padding-top: 4px; }

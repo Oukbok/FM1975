@@ -15,7 +15,7 @@
 .wcx-bracket { flex: 0 0 auto; min-height: 220px; }
 .wcx-teams { display: grid; grid-template-columns: 1fr; gap: 2px; }
 .wcx-team { min-height: 28px; display: flex; align-items: center; padding-left: 9px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-m); }
-.wcx-team.me { box-shadow: inset 4px 0 0 var(--accent); }
+.wcx-team.me { background: var(--rl-me-bg); }
 .wcx-winners .nt-arow { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; }
 .wcx-winners .nt-club { white-space: nowrap; max-width: none; overflow: visible; font-size: var(--fs-s); color: var(--text-3); }
 .wcx-winners .wcx-pre { color: var(--text-3); }

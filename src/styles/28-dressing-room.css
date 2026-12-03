@@ -102,7 +102,7 @@
 .kb-talks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .kb-talk { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 4px; }
 .kb-talk small { font-size: var(--fs-xs); color: var(--text-3); text-transform: none; font-weight: 500; }
-.kb-result { margin-top: 8px; padding: 7px 10px; border-left: 3px solid var(--accent); background: var(--panel-2); font-size: var(--fs-m); color: var(--text); border-radius: var(--r-m); }
+.kb-result { margin-top: 8px; padding: 7px 10px; background: var(--panel-2); font-size: var(--fs-m); color: var(--text); border-radius: var(--r-m); }
 
 /* Vorfälle */
 .kb-incident { padding: 8px 0 10px; border-bottom: 1px solid var(--border-soft); }

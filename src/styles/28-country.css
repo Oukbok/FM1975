@@ -34,7 +34,7 @@
 .cnx-crow { display: flex; align-items: center; gap: 10px; padding: 6px 2px; border-bottom: 1px solid var(--border-soft); font-size: 15px; }
 .cnx-crow .cnx-cname { flex: 1; min-width: 0; overflow: hidden; }
 .cnx-crow.me, .nt-arow.me { padding-left: 10px; }
-.cnx-crow.me { box-shadow: inset 4px 0 0 var(--club-accent, var(--accent)); }
+.cnx-crow.me { background: var(--rl-me-bg); }
 
 /* Spielerzeilen (Beste Spieler, Nationalkader) */
 .cnx-prow { display: flex; align-items: center; gap: 8px; padding: 5px 2px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-m); min-height: 36px; }
@@ -82,7 +82,7 @@
 .cnx-holders tr.before td { color: var(--text-3); }
 .cnx-goto { margin-top: 12px; }
 
-.nt-arow.me { box-shadow: inset 4px 0 0 var(--club-accent, var(--accent)); }
+.nt-arow.me { background: var(--rl-me-bg); }
 
 /* Ligensystem: Pyramide füllt die ganze Box */
 .cnx-pyr .lp-lock { display: inline-flex; align-items: center; gap: 10px; font: 500 20px var(--font-display); letter-spacing: 1px; text-transform: uppercase; color: var(--text); }
