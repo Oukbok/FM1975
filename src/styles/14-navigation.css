@@ -145,3 +145,6 @@
 .tn-back:hover:not(:disabled) { color: var(--text); border-color: var(--btn-border-hover); background: var(--btn-bg-hover); }
 .tn-back:disabled { color: var(--text-4); border-color: var(--border-soft); background: transparent; cursor: default; opacity: 1; }
 .tn-back:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* Klick bewegt nichts (Wunsch Pascal): die globale 1-px-Regel button:active schob die Knöpfe aus dem
+   genau knopfhohen Kasten .ah-left (overflow: hidden) – der untere Rand verschwand. Gedrückt nur etwas dunkler. */
+.tn-back:active { transform: none; }
