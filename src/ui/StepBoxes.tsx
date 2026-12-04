@@ -4,7 +4,8 @@
 //      tone "quality": rot → orange → gelb → hellgrün → dunkelgrün (gut/schlecht, z. B. Persönlichkeit, Bekanntheit)
 //      tone "heat":    gelb → orange → rot (Wichtigkeit, Intensität – keine Wertung gut/schlecht)
 //      tone "plain":   eine ruhige Farbe (Ausprägung ohne Wertung, z. B. Charakterzüge am Verhandlungstisch)
-//  • SignBoxes  – Skala −2 … +2: Mitte grau (neutral), links zwei rote, rechts zwei grüne Kästchen.
+//  • SignBoxes  – Skala −2 … +2: Mitte grau (neutral), links zwei rote, rechts zwei grüne Kästchen;
+//      `mirror` dreht die Seiten (grün links, rot rechts) – Verhandlungstisch: Verein links, Gegenüber rechts.
 // Größen: "m" wie im Spielerprofil, "s" kleiner für Listen (Verhandlung, Wünsche).
 // CSS: styles/28-stepboxes.css
 // =============================================================================
@@ -34,8 +35,10 @@ export function LevelBoxes({ level, of = 5, tone = 'quality', size = 'm', label,
 }
 
 /** −2 … +2: Mitte immer grau gefüllt, je Stufe ein rotes (links) bzw. grünes (rechts) Kästchen dazu. */
-export function SignBoxes({ value, size = 's', label, title, className }: {
+export function SignBoxes({ value, size = 's', label, title, className, mirror }: {
   value: number; size?: Size; label?: string; title?: string; className?: string;
+  /** Grün links, rot rechts (Waage am Verhandlungstisch: links du, rechts das Gegenüber). */
+  mirror?: boolean;
 }) {
   const v = Math.max(-2, Math.min(2, Math.round(value)));
   const cls = (i: number) => {
@@ -48,7 +51,7 @@ export function SignBoxes({ value, size = 's', label, title, className }: {
   };
   return (
     <span className={`stepbox sb-sign sb-${size}${className ? ` ${className}` : ''}`} role="img" aria-label={label ?? title} title={title}>
-      {[0, 1, 2, 3, 4].map((i) => <i key={i} className={cls(i)} />)}
+      {(mirror ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4]).map((i) => <i key={i} className={cls(i)} />)}
     </span>
   );
 }
