@@ -9,7 +9,7 @@ import type { PrematchData, PrematchSide } from '../../game/prematch';
 import { stadiumPhoto } from '../../data/prematchImages';
 
 /** Tribünen-Silhouette mit Sitzreihen; Größe nach Kapazität. */
-function StadiumBackdrop({ year, capacity }: { year: number; capacity: number }) {
+export function StadiumBackdrop({ year, capacity }: { year: number; capacity: number }) {
   const big = Math.min(1, Math.max(0, (capacity - 15000) / 55000));
   const standTop = 150 - big * 46;
   const roof = year >= 1988;

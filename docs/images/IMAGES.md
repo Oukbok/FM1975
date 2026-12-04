@@ -153,7 +153,7 @@ Je mehr Personen eine Gruppe hat, desto seltener sehen zwei Spieler gleich aus (
 | `match/stadion-innen-<epoche>-{tag,nacht,regen,schnee}.webp` | Blick vom Spielfeldrand auf volle Tribüne | 1920×600 | Kopf des Textmodus und von „Nächstes Spiel“ |
 | `prematch/cities/<slug>.webp` | Stadtansicht (Skyline, blaue Stunde) je Vereinsstadt der 1./2. Liga der acht großen Länder + DDR-Oberliga | 1536×1024 | „Nächstes Spiel“ › Über die Stadt (20 vorhanden; Aufträge `scripts/prematch-photo-prompts.mjs`) |
 | `prematch/regions/<region>-NN.webp` | je Region zehn allgemeine Stadtmotive (15 Regionen, `data/prematchImages.ts` `PHOTO_REGIONS`) | 1536×1024 | „Über die Stadt“ für alle übrigen Städte |
-| `prematch/stadium/<epoche>-<typ>.webp` | leeres Stadion bei Flutlicht, Blick vom Mittelkreis, Typen small/track/football/arena, Epochen 1975–2025 | 1536×1024 | Bühne von „Nächstes Spiel“ (15 vorhanden) |
+| `prematch/stadium/<epoche>-<typ>.webp` | leeres Stadion bei Flutlicht, Blick vom Mittelkreis, Typen small/track/football/arena, Epochen 1975–2025 | 1536×1024 | Bühne von „Nächstes Spiel“ und Kopf des Spielberichts (15 vorhanden) |
 | `prematch/maps/<code>.webp` | Landeskarte im Reliefstil aus berechneter Vorlage | 1024×1536 / 1536×1024 / 1024² | Karte „Anreise“ (Deutschland vorhanden; Vorlagen `scripts/prematch-map-templates.mjs`) |
 | `prematch/backdrop.webp` | unscharfes Flutlicht-Stadion | 1536×1024 | Hintergrund von „Nächstes Spiel“ |
 | `weather/{sonne,wolken,regen,schnee,nebel,wind}.webp` | Wetterstimmung über einem Stadiondach | 600×400 | Wettervorhersage |
@@ -283,3 +283,6 @@ Unten im Bild Ruhe lassen (dort steht Text bzw. die Jahreszahl), Motiv eher oben
 | `newgame/realism-free.webp` | Leeres Spielfeld im Morgennebel, frisch gekreidete Linien | 900×1200 | Karte Frei |
 | `newgame/country-<code>.webp` | Stimmungsbild des Landes (Stadion/Stadtsilhouette, keine Wahrzeichen mit Schrift); Code aus `src/data/world/countries.ts`, zuerst `ger`, `eng`, `ita`, `esp`, `fra`, `ned`, `gdr` | 1600×900 (16:9, wird oben als Band 1:3 gezeigt, Motiv mittig) | Schritt Land, Kopf rechts |
 | `newgame/character-office.webp` | Trainerbüro/Kabinengang, dunkel, Platz in der Mitte frei (dort steht das Porträt) | 1200×1600 (3:4) | Schritt Charakter, hinter dem Porträt |
+
+### Spielbericht „Stadionfoto“ (12/2026)
+Keine eigenen Bilder: Kopf = `prematch/stadium/<epoche>-<typ>.webp` (Stadion des Heimvereins), Torkarten = Pressefotos `press/<epoche>/` nach Torart (Kopfball → `header`, Elfmeter → `goalkeeper`, Eigentor → `duel`, sonst `shot`/`goal-celebration`, 0:0 → `final-whistle`), schwarzweiß gezeigt, weil die Trikotfarben auf den Fotos fest sind. Mögliche Ergänzung später: eigene Motive für Freistoß, Eigentor, Konter (je Epoche 3:2, 1200×600).
