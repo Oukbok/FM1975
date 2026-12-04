@@ -130,7 +130,7 @@ for (const [vw, vh] of views) {
   await page.waitForTimeout(500);
   await shot('12_alle_spieler');
   // Wissenssystem: fremde Spieler zeigen eine Spanne (mind. eine Zeile mit „–“)
-  const strs = await page.locator('.srx-body .srch-str').allInnerTexts();
+  const strs = await page.locator('.srx-body .srch-ov').allInnerTexts();
   if (strs.length && !strs.some((t) => /\d+–\d+/.test(t))) errors.push(`${tag}: keine Stärke-Spanne bei fremden Spielern`);
   // Radien/Überlauf
   const lay = await page.evaluate(() => {

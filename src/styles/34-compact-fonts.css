@@ -2793,8 +2793,7 @@
 [data-fs] .srch-sub { font-size: var(--fs-m); }
 [data-fs] .srch-kind { font-size: var(--fs-s); }
 [data-fs] .srch-pos { font-size: var(--fs-s); }
-[data-fs] .srch-str { font-size: var(--fs-l); }
-[data-fs] .srch-str-l { font-size: var(--fs-s); }
+[data-fs] .srch-ov { font-size: var(--fs-l); }
 [data-fs] .srch-all { font-size: 17.6px; }
 [data-fs] .srx-title { font-size: 26px; }
 [data-fs] .srx-count { font-size: 17.6px; }

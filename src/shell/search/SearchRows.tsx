@@ -9,6 +9,9 @@ import { CountryFlag } from '../../components/competition/CountryFlag';
 import { clubView } from '../../game/clubProfile';
 import type { Game } from '../../game/state';
 import { ColorShield } from '../../views/stats/competition/parts';
+import { StrengthValue } from '../../components/playerList/PlayerListCells';
+import { knowledgeView } from '../../game/knowledge';
+import type { KnowCtx } from '../../game/playerPool';
 import type { SearchEntry, SearchKind } from './searchCore';
 import type { ReactNode } from 'react';
 
@@ -36,10 +39,19 @@ function Lead({ g, e }: { g: Game; e: SearchEntry }) {
   return <span className="srch-lead ico"><Icon name={(e.icon as IconName | undefined) ?? KIND_ICON[e.kind] ?? 'menu'} size={20} /></span>;
 }
 
-export function SearchRow({ g, e, active, onPick, onHover, extra }: {
+/** Stärke vor dem Positions-Chip: eigene Spieler genau, fremde als Spanne nach Kenntnis
+ *  (game/knowledge.ts, wie Transfermarkt/Spielerpool – nie der wahre Wert fremder Spieler). */
+function Strength({ g, id, ctx }: { g: Game; id: string; ctx: KnowCtx }) {
+  const est = knowledgeView(g, id, ctx);
+  return <span className="srch-ov" title="Stärke">{est ? <StrengthValue e={est} /> : '–'}</span>;
+}
+
+export function SearchRow({ g, e, active, onPick, onHover, extra, ctx }: {
   g: Game; e: SearchEntry; active?: boolean; onPick: (e: SearchEntry) => void; onHover?: () => void;
-  /** Zusatzspalte (Alle Ergebnisse: Stärke-Spanne aus dem Wissenssystem). */
+  /** Zusatzspalte vor der Art. */
   extra?: ReactNode;
+  /** Kenntnis-Kontext (knowCtx) – mit ihm zeigen Spielerzeilen die Stärke. */
+  ctx?: KnowCtx;
 }) {
   const mine = e.clubId === g.managedClubId && (e.kind === 'player' || e.kind === 'club');
   return (
@@ -56,6 +68,7 @@ export function SearchRow({ g, e, active, onPick, onHover, extra }: {
       </span>
       {extra}
       <span className="srch-kind">
+        {ctx && e.kind === 'player' && <Strength g={g} id={e.id} ctx={ctx} />}
         {e.pos && <span className="srch-pos">{e.pos}</span>}
         {e.age != null && <span className="srch-age">{e.age} J.</span>}
         <span className="srch-kind-t">{KIND_LABEL[e.kind]}</span>

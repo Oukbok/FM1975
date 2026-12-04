@@ -1,14 +1,13 @@
 // =============================================================================
 // SUCHE – „Alle Ergebnisse“: Fenster im Stil des Spiels (dunkelblauer Kopf, Papier),
 // Suchfeld zum Verfeinern, Reiter Alle | je Gruppe mit Anzahl. „Alle“ zeigt je
-// Gruppe bis zu 8 Treffer, ein Reiter bis zu 200. Spieler mit Stärke als Spanne aus
-// dem Wissenssystem (game/knowledge.ts – fremde Spieler nie mit wahrem Wert).
+// Gruppe bis zu 8 Treffer, ein Reiter bis zu 200. Spieler mit Stärke (fremde als Spanne aus
+// dem Wissenssystem, Zeile SearchRows.tsx) (game/knowledge.ts – fremde Spieler nie mit wahrem Wert)).
 // Portal in .display-content (die Kopfleiste hat einen eigenen Stapelkontext).
 // =============================================================================
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../../components/Icon';
-import { knowledgeView } from '../../game/knowledge';
 import { knowCtx } from '../../game/playerPool';
 import type { Game } from '../../game/state';
 import { KIND_ORDER, KIND_TITLE, runSearch, type SearchEntry, type SearchKind } from './searchCore';
@@ -35,14 +34,6 @@ export function SearchResultsModal({ g, entries, initial, onPick, onClose }: {
   const tab = tabSel !== 'all' && !res.groups.some((gr) => gr.kind === tabSel) ? 'all' : tabSel;
   const groups = [...res.groups].sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
   const shown = tab === 'all' ? res.groups : res.groups.filter((gr) => gr.kind === tab);
-
-  // Stärke: eigene genau, fremde als Spanne nach Kenntnis (nur für gezeigte Zeilen gerechnet).
-  const strength = (e: SearchEntry) => {
-    if (e.kind !== 'player') return null;
-    const est = knowledgeView(g, e.id, ctx);
-    const txt = !est ? '–' : est.exact ? String(est.ov) : `${est.ovLo}–${est.ovHi}`;
-    return <span className="srch-str" title="Stärke (Schätzung nach Kenntnis deines Stabs)"><span className="srch-str-l">Stärke</span>{txt}</span>;
-  };
 
   const host = document.querySelector('.display-content') ?? document.body;
   return createPortal(
@@ -76,7 +67,7 @@ export function SearchResultsModal({ g, entries, initial, onPick, onClose }: {
                   {tab === 'all' && gr.total > list.length && <button type="button" className="srch-gh-btn" onClick={() => setTab(gr.kind)}>Alle {gr.total} zeigen</button>}
                 </div>
                 <div className="srx-rows">
-                  {list.map((h) => <SearchRow key={`${h.e.kind}|${h.e.id}`} g={g} e={h.e} onPick={onPick} extra={strength(h.e)} />)}
+                  {list.map((h) => <SearchRow key={`${h.e.kind}|${h.e.id}`} g={g} e={h.e} onPick={onPick} ctx={ctx} />)}
                 </div>
                 {tab !== 'all' && gr.total > list.length && <div className="srx-more">Die besten {list.length} von {gr.total} – Suchbegriff genauer fassen, um weitere zu finden.</div>}
               </section>
