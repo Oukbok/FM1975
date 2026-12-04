@@ -53,6 +53,7 @@ import { applyTransferExtras, extrasLine } from './contractClausesGame';
 import { dropWorldPlayer, removeWorldEntry, worldClubs } from './worldPool';
 import { competitiveDays } from './winterShared';
 import { applyTalentHold, minorBlocker, sellerTalent } from './talentTransfer';
+import { announceRefusal, refusalFor } from './transferRefusal';
 
 /** Verkäufer: Verein mit vollem Kader oder (Weltspieler) ein schlanker Ersatz aus der Hintergrund-Welt. */
 const sellerCache = new Map<string, Club>();
@@ -245,7 +246,10 @@ export function startTalk(g: Game, playerId: string, opts: { preContract?: boole
     squad: isWorldPlayer(p) || (abroad && !g.clubs[seller.id]) ? worldSquad(g, seller.id) : seller.playerIds.map((id) => g.players[id]).filter(Boolean), competitor: competitor(g, own.id, seller.id),
   });
   const freeAgent = bosman && months <= 6 && opts.preContract !== false;
-  const hold = freeAgent ? null : applyTalentHold(g, p, seller, pos); // große Talente: Nein oder hoher Aufschlag
+  // Viel zu gut für deinen Verein: sofortige Absage statt Verhandlung (game/transferRefusal.ts).
+  const no = refusalFor(g, p, seller, { freeAgent });
+  if (no) { if (isWorldPlayer(p)) dropWorldPlayer(g, p.id); announceRefusal(no); return no.text; }
+  const hold =freeAgent ? null : applyTalentHold(g, p, seller, pos); // große Talente: Nein oder hoher Aufschlag
   if (hold) { if (isWorldPlayer(p)) dropWorldPlayer(g, p.id); return hold; }
   const t: TransferTalk = {
     id: `tt_${playerId}_${today}`, playerId, sellerId: seller.id, started: today, lastAction: today,

@@ -19,6 +19,8 @@ import { swapValueFor } from '../src/game/transferTalks';
 import { Game } from '../src/game/state';
 import { fmtPrice, fmtWage, setDisplayYear, setWagePeriod, wageFromDisplay, wageToDisplay } from '../src/ui/format';
 import { demandFor, offerContract } from '../src/game/contracts';
+import { refusalFor, setRefusalListener, type TransferRefusal } from '../src/game/transferRefusal';
+import { isLeagueClub } from '../src/engine/clubEconomy';
 
 let seed = 11;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -276,5 +278,30 @@ if (lp.loan || lp.clubId !== o7.id) fail('Kaufoption nicht gezogen');
   if (!txt.includes('Mehr fordern (+10 %)')) fail('Ergebnis benennt das Gegenangebot nicht: ' + txt);
   if (incomingOffers(g9).length) fail('aufgelöstes Angebot steht noch in der Liste');
   console.log('KI-Angebot:', o.msg.subject, '→', txt);
+}
+
+// 10) Absage: viel zu gute Spieler sagen einem kleinen Verein sofort ab (game/transferRefusal.ts)
+{
+  const gR = fresh();
+  gR.calendar.currentDate = '1975-07-10';
+  const league = Object.values(gR.clubs).filter(isLeagueClub).sort((a, b) => b.reputation - a.reputation);
+  const small = league[league.length - 1], big = league[0];
+  gR.managedClubId = small.id;
+  const star = Object.values(gR.players).filter((p) => p.clubId === big.id && !p.isYouth).sort((a, b) => b.overall - a.overall)[0];
+  let shown: TransferRefusal | null = null;
+  setRefusalListener((r) => { shown = r; });
+  const r = startTalk(gR, star.id);
+  setRefusalListener(null);
+  if (typeof r !== 'string' || !shown) fail(`${star.fullName} (${star.overall}) sagt ${small.name} (Ruf ${small.reputation}) nicht ab`);
+  const s = shown as TransferRefusal;
+  if (!s.quote || !s.reasons.length) fail('Absage ohne Satz oder Gründe');
+  if ((gR.transferTalks ?? []).some((t) => t.playerId === star.id)) fail('Absage hat trotzdem eine Verhandlung angelegt');
+  // Gleich starker oder schwächerer Spieler: keine Absage.
+  const peer = Object.values(gR.players).find((p) => p.clubId !== small.id && gR.clubs[p.clubId] && !p.isYouth && p.overall <= small.reputation);
+  if (peer && refusalFor(gR, peer, gR.clubs[peer.clubId])) fail('Absage trotz passendem Niveau');
+  // Spitzenverein fragt denselben Spieler an: keine Absage.
+  gR.managedClubId = league[1].id;
+  if (refusalFor(gR, star, big)) fail('Absage gegenüber einem Spitzenverein');
+  console.log(`Absage: ${s.name} an ${small.name} – „${s.quote}“ (${s.reasons.join(' / ')})`);
 }
 console.log('Transfer-Test bestanden.');
