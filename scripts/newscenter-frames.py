@@ -53,14 +53,19 @@ def load(path: Path) -> np.ndarray:
     a[T - 3:H - B + 3, L - 3:W - R + 3, 3] = 0
     ring = np.zeros(pink.shape, bool)
     ring[T - 10:H - B + 10, L - 10:W - R + 10] = True
-    tint = ring & (r - g > 12) & (b - g > 12)
+    tint = ring & (r > g) & (b > g)          # auch dunkles Lila (z. B. 10/0/11) am Saum
+    tint |= (a[..., 3] < 230) & (r - g > 8) & (b - g > 8)   # lila Kantenglättung am Außenrand
     a[tint, 0] = a[tint, 1]
     a[tint, 2] = a[tint, 1]
     return a
 
 
 def save(a: np.ndarray, name: str) -> None:
-    Image.fromarray(a, 'RGBA').save(OUT / name, quality=90, method=6)
+    # Durchsichtige Punkte ohne Farbe (sonst verschmiert verlustbehaftetes WebP das Magenta der
+    # Fläche in den Rand → lila Pixel), verlustfrei speichern
+    a = a.copy()
+    a[a[..., 3] == 0, :3] = 0
+    Image.fromarray(a, 'RGBA').save(OUT / name, lossless=True, method=6)
 
 
 def main(src: Path) -> None:

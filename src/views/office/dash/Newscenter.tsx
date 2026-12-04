@@ -88,10 +88,21 @@ export function Newscenter({ g, onGoto, onWatch, onChange, openPlayer }: {
       const cs = getComputedStyle(outer);
       const avail = outer.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       const head = inner.querySelector('thead')?.getBoundingClientRect().height ?? 0;
-      const row = inner.querySelector('tbody tr')?.getBoundingClientRect().height ?? 0;
+      const trs = inner.querySelectorAll('tbody tr');
+      const row = trs[1]?.getBoundingClientRect().height ?? trs[0]?.getBoundingClientRect().height ?? 0;
       const scale = outer.getBoundingClientRect().height / (outer.offsetHeight || 1); // UI-Skalierung herausrechnen
       if (!row || !avail) return;
-      const h = (head + Math.max(1, Math.floor((avail * scale - head) / row)) * row) / scale;
+      // Zeilen einzeln aufaddieren: Gruppenanfänge sind etwas höher (Trennlinie), sonst ragt unten
+      // eine halbe Zeile ins Bild (Wunsch Pascal 12/2026)
+      const max = avail * scale + 0.5;
+      let used = head, n = 0;
+      for (const tr of trs) {
+        const rh = tr.getBoundingClientRect().height;
+        if (used + rh > max) break;
+        used += rh; n++;
+      }
+      if (n === trs.length) used += Math.floor((max - used) / row) * row;
+      const h = Math.max(used, head + (trs[0]?.getBoundingClientRect().height ?? row)) / scale;
       setFitH((o) => (Math.abs(o - h) > 0.5 ? h : o));
       inner.style.scrollPaddingTop = `${head / scale}px`;
     };
