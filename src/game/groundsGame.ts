@@ -32,7 +32,9 @@ function seasonOf(date: string): string {
   return `${s}/${String((s + 1) % 100).padStart(2, '0')}`;
 }
 const tierOf = (g: Game) => playerLevel(g);
-const isMine = (g: Game, c: Club) => c.id === g.managedClubId && !(g as any).simAutoManage;
+/** Eigener Verein, dessen Gelände der Mensch baut – in Simulationen auch der Manager-Autopilot (`simManualBuild`, tests/simManager.ts). */
+const manualBuild = (g: Game) => !(g as any).simAutoManage || !!(g as { simManualBuild?: boolean }).simManualBuild;
+const isMine = (g: Game, c: Club) => c.id === g.managedClubId && manualBuild(g);
 
 function msg(g: Game, date: string, from: string, subject: string, body: string, short?: string) {
   pushMessage(g.messages, makeMessage({ date, category: 'board', from, subject, shortText: short ?? body.split('\n')[0].slice(0, 120), bodyText: body }));
@@ -89,7 +91,7 @@ export function groundsDaily(g: Game, today: string): void {
   }
   scanMatches(g, today, year);
   const mine = g.clubs[g.managedClubId];
-  if (mine?.grounds && !(g as any).simAutoManage) {
+  if (mine?.grounds && manualBuild(g)) {
     advanceProjects(g, mine, mine.grounds, today);
     advanceTalk(g, mine, mine.grounds, today);
     reportLog(g, mine.grounds, today);

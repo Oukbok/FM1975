@@ -220,6 +220,8 @@ export interface AiEconomyContext {
   rng: () => number;
   /** Eigenen Verein ebenfalls automatisch führen (nur Simulation/Tests). */
   autoManageMine?: boolean;
+  /** Stadion des eigenen Vereins baut der Manager selbst (Blöcke, game/stadiumGame.ts) – kein pauschaler Rangausbau. */
+  manualStadiumMine?: boolean;
   /** Überschüsse nicht pauschal investieren – das übernimmt die Kaderplanung (game/aiClubs.ts). */
   skipInvest?: boolean;
   /** Liga-Ebene der voll simulierten Liga (1 = 1. Liga), für Umsatz-Schätzungen. */
@@ -583,7 +585,7 @@ export function runAiEconomy(ctx: AiEconomyContext): string[] {
     // Ränge nur erweitern, wenn das Stadion (fast) voll ist – sonst wüchsen Zuschauerzahl
     // und Stadionumsatz allein durch den Ausbau.
     const util = (c.stadium.averageAttendanceRate ?? 0.5) * attendanceDemand(ctx.year);
-    const ranks = c.stadium.capacity < 75000 && util >= 0.85;
+    const ranks = c.stadium.capacity < 75000 && util >= 0.85 && !(ctx.manualStadiumMine && c.id === ctx.managedClubId);
     if (ranks) c.stadium.capacity = Math.round(c.stadium.capacity * 1.06 / 100) * 100;
     // Kein Bau möglich (Unterhalt zu hoch): Geld bleibt für Kader und Rücklagen.
     if (!blocked || ranks) book(c.finances, ctx.date, -spend, 'facilities', 'Ausbau Vereinsgelände und Stadion', false);
