@@ -46,7 +46,7 @@ Stil: helles Papier, gerade Draufsicht, keine Schrift/Logos. Einbindung über To
 
 **Seit 12/2026: Fotos je Jahrzehnt** (Prompt im Projektordner `bilder/`). Ablage `images/press/<epoche>/<datei>[_NN].webp` (1200×600), `images/news/<epoche>/<kategorie>[_NN].webp` (1200×600, Bild je Absender in der Zentrale, `data/newsPhotos.ts`), `images/briefing/topics/<epoche>/<thema>[_NN].webp` (1280×720, Ersatzbild je Briefing-Thema), `images/briefing/<jahr>-<titel>.webp`. Epochen 1975, 1980, 1990, 2000, 2010, 2020. Neue Motive: coach, press-conference, youth, trophy, referee.
 Neues Foto: Datei ablegen, dann `node scripts/photo-index.mjs` (erzeugt `src/data/photoIndex.ts`) – nur Eingetragenes wird geladen.
-Stand 04.12.2026: 1970er komplett (Presse, Nachrichten, Themen, Ereignisse), 1980er Presse und Nachrichten komplett, Themen teilweise.
+Stand 04.12.2026: alle Jahrzehnte 1970er–2020er komplett (je 198 Presse-, 143 Nachrichten-, 88 Themenbilder), alle 180 Briefing-Ereignisse und 10 Bilder „Neu im Spiel“.
 
 ## 1. Hintergründe & Rahmen (entfällt im Look „Akte“ bis auf die Bühnen)
 Die Seiten liegen jetzt auf Papier; diese Fotos werden nur noch für die dunklen Bühnen gebraucht (`bg/gala-buehne`). Die übrigen Zeilen bleiben als Archiv stehen.
