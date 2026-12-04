@@ -484,7 +484,7 @@ Zum Saisonende stellt die Redaktion für deine Liga und jede 1. Liga im Ausland 
     body: `## Eine Seite für jeden Wettbewerb
 Unter **Wettbewerbe › Liga, Pokal und International** siehst du jeden Wettbewerb im gleichen Aufbau: links groß die **Tabelle** (umschaltbar Gesamt / Heim / Auswärts / Form) bzw. beim Pokal der **Turnierbaum** oder die **Rundenliste** mit Rundenwahl, rechts die **Statistik** und darunter Saisonbilanz bzw. „Dein Weg“. Oben wählst du **Land**, **Saison** und **Wettbewerb**: alle Ligen aller Ebenen, Landespokal und Europapokale; DDR und Auslandsligen über die Länderwahl.
 
-Rechts stehen die **Bestenlisten** in einer Box mit Reitern. Bei Pokalen ist der Turnierbaum breiter; in einer **Ligaphase oder Gruppenphase** siehst du links die Tabellen und rechts die Begegnungen des gewählten Spieltags.
+Rechts oben stehen bei Ligen die **Reliefkarte des Landes** und die Box **Titelträger**: amtierender Meister und Pokalsieger (aus der Vorsaison), der Sieger des Supercups der Saison sowie Rekordmeister und Rekordpokalsieger bis zur Vorsaison. Darunter beginnen **Begegnungen** und **Bestenlisten** auf Höhe von Tabellenplatz 7; ihre Zeilen haben dieselbe Höhe wie die Tabellenzeilen und liegen mit ihnen auf einer Linie. Die **Bestenlisten** stehen in einer Box mit Reitern. Bei Pokalen ist der Turnierbaum breiter; in einer **Ligaphase oder Gruppenphase** siehst du links die Tabellen und rechts die Begegnungen des gewählten Spieltags.
 
 **Saisonstart:** Solange die laufende Saison noch keine Einträge hat, zeigt die Statistik rechts die **Vorsaison** desselben Wettbewerbs (im Kopf als „Vorsaison“ markiert). Ab dem ersten Spiel mit Toren oder Karten erscheint die laufende Saison.
 

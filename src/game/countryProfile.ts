@@ -25,7 +25,8 @@ import { leagueArchive } from './leagueArchive';
 import { leagueRepInfo, leagueRepLabel } from './leagueRepGame';
 import { homeCountryOf, type Game } from './state';
 import { countryOptions, countrySeasons, countrySnapshot, pickSeason, statsCountries, type StatsCountry } from './competitionCountry';
-import type { CompSnapshot } from './competitionView';
+import { compClubName, type CompSnapshot } from './competitionView';
+import type { ScArchive } from './superCupGame';
 import { candidatesByNation, allStrengths, nationFor, type Cand } from './national/pool';
 import { currentSquad, nationalState } from './national/nationalGame';
 import { worldEntry, WP_FIELD } from './worldPool';
@@ -224,7 +225,7 @@ export function nextCandidates(g: Game, ref: CountryRef, squad: NatPlayer[], n =
 // -----------------------------------------------------------------------------
 export interface Holder { season: string; champ?: string; cup?: string; before?: boolean }
 
-const mapId = (g: Game, id: string) => (g.clubs[id] || g.simClubs[id] ? id : `w_${id}`);
+const mapId = (g: Game, id: string) => (g.clubs[id] || g.simClubs[id] || id.startsWith('w_') ? id : `w_${id}`);
 
 /** Meister und Pokalsieger je Saison, neueste zuerst (Weltdaten vor dem Start, danach Archiv/Welt-Historie). */
 export function countryHolders(g: Game, ref: CountryRef): Holder[] {
@@ -300,4 +301,39 @@ export function countrySystem(ref: CountryRef, data: PyramidData): { side: 'west
 export function bestClubs(sys: PyrSystem | undefined, n = 8): PyrClub[] {
   const top = sys?.levels[0]?.flatMap((d) => (d.pool ? [] : d.clubs)) ?? [];
   return [...top].sort((a, b) => b.strength - a.strength).slice(0, n);
+}
+
+// -----------------------------------------------------------------------------
+// Titelträger (Wettbewerbe › Liga, Box „Titelträger“ über Begegnungen/Bestenlisten)
+// -----------------------------------------------------------------------------
+export interface TitleRow { label: string; clubId: string; season: string; note: string }
+
+/**
+ * Amtierende Titelträger eines Landes zur gezeigten Saison `season`: Meister und Pokalsieger der Vorsaison,
+ * Sieger des Supercups (Name der Epoche, gespielt zu Beginn der Saison), Rekordmeister und Rekordpokalsieger
+ * (gezählt bis zur Vorsaison). Datenquelle wie das Länderprofil (countryHolders) + Supercup-Archiv.
+ */
+export function titleHolders(g: Game, ref: CountryRef, season: string, superArchive: ScArchive[] = []): TitleRow[] {
+  const prev = countryHolders(g, ref).filter((h) => h.season < season);
+  const out: TitleRow[] = [];
+  const champ = prev.find((h) => h.champ);
+  if (champ) {
+    let streak = 0;
+    for (const h of prev.filter((x) => x.champ)) { if (h.champ !== champ.champ) break; streak++; }
+    const n = prev.filter((h) => h.champ === champ.champ).length;
+    out.push({ label: `Meister ${champ.season}`, clubId: champ.champ!, season: champ.season, note: streak > 1 ? `${streak}. Titel in Folge` : `${n}. Titel` });
+  }
+  const cup = prev.find((h) => h.cup);
+  if (cup) out.push({ label: `Pokalsieger ${cup.season}`, clubId: cup.cup!, season: cup.season, note: `${prev.filter((h) => h.cup === cup.cup).length}. Pokalsieg` });
+  const sc = superArchive.filter((a) => a.country === ref.key && a.season <= season).sort((a, b) => b.season.localeCompare(a.season))[0];
+  if (sc) {
+    const id = mapId(g, sc.winner);
+    out.push({ label: `${sc.name} ${seasonStartYear(sc.season)}`, clubId: id, season: sc.season, note: `gegen ${compClubName(g, mapId(g, sc.runnerUp), sc.season)}` });
+  }
+  const counts = titleCounts(prev);
+  const recC = counts.filter((c) => c.champ > 0)[0];
+  if (recC) out.push({ label: 'Rekordmeister', clubId: recC.clubId, season: prev[0].season, note: `${recC.champ} Titel` });
+  const recP = [...counts].filter((c) => c.cup > 0).sort((a, b) => b.cup - a.cup || b.champ - a.champ)[0];
+  if (recP) out.push({ label: 'Rekordpokalsieger', clubId: recP.clubId, season: prev[0].season, note: `${recP.cup} Titel` });
+  return out;
 }

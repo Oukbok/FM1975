@@ -1301,6 +1301,8 @@
 [data-fs] .cmp-fullname { font-size: 17.6px; }
 [data-fs] .cmp-board .cmp-board-title { font-size: var(--fs-s); }
 [data-fs] .cmp-cupday-head { font-size: var(--fs-l); }
+[data-fs] .cmp-title-k { font-size: var(--fs-s); }
+[data-fs] .cmp-title-n { font-size: var(--fs-m); }
 
 /* 28-worldcups.css */
 [data-fs] .wcx-team { font-size: var(--fs-m); }
