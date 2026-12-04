@@ -31,7 +31,7 @@ for (const [vw, vh] of views) {
   await page.reload();
   await page.click('text=Spiel laden');
   // TEMPLATE="Test 60 Jahre": Vorlage aus der Liste (große Stände passen nicht in den localStorage).
-  const loadBtn = process.env.TEMPLATE ? `.card:has-text("${process.env.TEMPLATE}") button:has-text("Laden")` : '.card:has(button:has-text("Löschen")) button:has-text("Laden")';
+  const loadBtn = process.env.TEMPLATE ? `.svb-row:has-text("${process.env.TEMPLATE}") button:has-text("Laden")` : '.svb-row:has(button:has-text("Löschen")) button:has-text("Laden")';
   await page.locator(loadBtn).first().click({ timeout: 60000 }).catch(async (e) => { await page.screenshot({ path: `${outDir}/${tag}_laden_fehler.png` }); throw e; });
   await page.waitForSelector('.hd-bar', { timeout: 180000 });
   await page.waitForTimeout(1800);

@@ -54,7 +54,7 @@ function automatedRun(): boolean {
 export function GameShell({ game, rerender, currentSlot, setCurrentSlot, settings, onExit, onLoad, onUpdateSettings }: {
   game: Game; rerender: () => void; currentSlot: string | null;
   setCurrentSlot: (s: string | null) => void; settings: AppSettings; onExit: () => void;
-  onLoad: (slot: string) => void; onUpdateSettings: (s: AppSettings) => void;
+  onLoad: (slot: string) => unknown; onUpdateSettings: (s: AppSettings) => void;
 }) {
   // Seitenwahl + Verlauf Zurück/Vorwärts (Alt+←/→), Chronik-Fenster (shell/useScreenHistory.ts).
   const nav = useScreenHistory(game.calendar.currentDate);

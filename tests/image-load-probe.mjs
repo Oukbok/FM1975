@@ -113,7 +113,7 @@ const cal = {};
   await page.waitForSelector('.st-start'); await page.waitForTimeout(500);
   cal.menu = await collectCss(page);
   await page.click('text=Spiel laden');
-  await page.click('.card:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+  await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
   await page.waitForSelector('.app-shell'); await page.waitForTimeout(1500); await closePopups(page);
   await page.locator('.hd-nav-item:has-text("Zentrale")').first().click(); await page.waitForSelector('.dz'); await page.waitForTimeout(800);
   cal.zentrale = await collectCss(page);
@@ -139,7 +139,7 @@ for (let run = 0; run < RUNS; run++) {
   await page.waitForTimeout(1500); // im Hauptmenü verweilen (Zeit für Vorladen)
   await page.click('text=Spiel laden');
   await page.evaluate((css) => { window.__p = window.__watch('.dz', css); }, cal.zentrale);
-  await page.click('.card:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+  await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
   r.zentrale1 = await page.evaluate(() => window.__p); log('zentrale1');
   await page.waitForTimeout(1500); await closePopups(page);
   // Kader › Kader (Liste mit 26-px-Gesichtern): Zeit ab Klick auf die Kader-Box.

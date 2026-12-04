@@ -2900,6 +2900,21 @@
 [data-fs] .cal-box .cal-grid-fill .cal-dom { font-size: 24px; }
 [data-fs] .cal-box .cal-ev-txt { font-size: 17.6px; }
 
+/* 31-saves.css */
+[data-fs] .svb-title { font-size: var(--fs-3xl); }
+[data-fs] .svb-count { font-size: var(--fs-m); }
+[data-fs] .svb-sec { font-size: var(--fs-xl); }
+[data-fs] .svb-sec-note { font-size: var(--fs-m); }
+[data-fs] .svb-name { font-size: var(--fs-2xl); }
+[data-fs] .svb-tag { font-size: var(--fs-xs); }
+[data-fs] .svb-meta { font-size: var(--fs-l); }
+[data-fs] .svb-date { font-size: var(--fs-l); }
+[data-fs] .svb-saved { font-size: var(--fs-m); }
+[data-fs] .svb-ask { font-size: var(--fs-m); }
+[data-fs] .svb-empty { font-size: var(--fs-l); }
+[data-fs] .svb-err { font-size: var(--fs-s); }
+[data-fs] .svb-input { font-size: var(--fs-l); }
+
 /* 31-profiles.css */
 [data-fs] .modal .cmx-head .cmx-name { font-size: 34px; }
 [data-fs] .cmx-head .cmx-land { font-size: var(--fs-xl); }

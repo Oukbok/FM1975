@@ -116,6 +116,7 @@ import './30-theme.css'; // Grundlage: Look „Ruhig Flutlicht“ (nur Tokens)
 import './28-kits.css'; // Trikots: KitImage + Trikot-Editor (.kt-*)
 import './31-dossier.css'; // Look „Akte 1975“ (Papier, Dunkelblau, Vereinsfarbe als Akzent)
 import './31-desk.css'; // Tischplatte: Holz als Seitenhintergrund, Boxen als Papier (ui/desk.ts)
+import './31-saves.css'; // Spielstände: gemeinsames Fenster Laden/Speichern (components/SaveBrowser.tsx)
 import './31-profiles.css'; // Vereins-/Länderprofil im Aufbau des Spielerprofils (.cmx-modal)
 import './32-scroll.css'; // Bildlaufleisten außerhalb des Inhalts (scrollbar-gutter + Rand)
 import './33-compact.css'; // kleine Flächen (Steam Deck, 1366×768) über [data-ui] am Spielrahmen

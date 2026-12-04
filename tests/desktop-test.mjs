@@ -234,9 +234,9 @@ const left = await page.evaluate(() => new Promise((res) => { const r = indexedD
 check(left.idb.length === 0 && !left.ls, 'Quellen nach dem Umzug geleert');
 await page.click('text=Spiel laden');
 await page.waitForTimeout(500);
-const rows = await page.locator('.card:has(button:has-text("Löschen"))').count();
+const rows = await page.locator('.svb-row:has(button:has-text("Löschen"))').count();
 check(rows === slots2.length, `Liste „Spiel laden“: ${rows} Stände`);
-await page.locator(`.card:has(button:has-text("Löschen")):has-text("${saved.meta.name}") button:has-text("Laden")`).first().click();
+await page.locator(`.svb-row:has(button:has-text("Löschen")):has-text("${saved.meta.name}") button:has-text("Laden")`).first().click();
 await page.waitForSelector('.hd-gear', { timeout: 30000 });
 await page.waitForTimeout(1200);
 for (let i = 0; i < 3 && await page.locator('.bf-continue').count(); i++) { await page.locator('.bf-continue').first().click().catch(() => {}); await page.waitForTimeout(200); }

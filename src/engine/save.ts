@@ -464,19 +464,54 @@ export function onSettingsSaved(f: (s: AppSettings) => void): () => void {
 // `node scripts/make-test-saves.mjs` (nur zum Testen). Beim Laden wird die Vorlage in einen
 // eigenen Slot kopiert und dann wie ein normaler Spielstand geöffnet.
 // -----------------------------------------------------------------------------
-export interface BuiltinSave { file: string; name: string; clubName: string; season: string; gameDate: string; note?: string }
+export interface BuiltinSave {
+  file: string; name: string; clubName: string; season: string; gameDate: string; note?: string;
+  /** Erzeugungstag der Vorlage (YYYY-MM-DD); ältere Kopien im Speicher gelten als veraltet. */
+  generated?: string;
+}
 
-/** Liste der Vorlagen (leer, wenn nicht vorhanden oder offline). Die Desktop-Fassung liefert die
- *  Test-Vorlagen nicht mit (desktop/package.json filtert `saves/`) – dort gar nicht erst fragen, sonst
- *  meldet die Konsole einen 404 (bricht `npm run test:desktop` ab). */
-export async function fetchBuiltinSaves(): Promise<BuiltinSave[]> {
+/** Slot-Präfix der Vorlagen-Kopien – keine eigenen Spielstände des Spielers. */
+export const BUILTIN_SLOT_PREFIX = 'vorlage-';
+export const isBuiltinSlot = (slot: string) => slot.startsWith(BUILTIN_SLOT_PREFIX);
+const builtinSlotOf = (b: BuiltinSave) => `${BUILTIN_SLOT_PREFIX}${b.file.replace(/\.[a-z]+$/i, '')}`;
+const generatedOf = (b: BuiltinSave) => b.generated ?? /\d{4}-\d{2}-\d{2}/.exec(b.note ?? '')?.[0];
+
+/** Vorlagen-Liste; `null`, wenn sie nicht abrufbar war (offline) – dann nichts aufräumen. Die
+ *  Desktop-Fassung liefert die Test-Vorlagen nicht mit (desktop/package.json filtert `saves/`) – dort
+ *  gar nicht erst fragen, sonst meldet die Konsole einen 404 (bricht `npm run test:desktop` ab). */
+async function fetchBuiltinIndex(): Promise<BuiltinSave[] | null> {
   if (desktopApi()) return [];
   try {
     const r = await fetch('saves/index.json', { cache: 'no-cache' });
-    if (!r.ok) return [];
+    if (!r.ok) return r.status === 404 ? [] : null;
     const list = await r.json();
-    return Array.isArray(list) ? list as BuiltinSave[] : [];
-  } catch { return []; }
+    return Array.isArray(list) ? list as BuiltinSave[] : null;
+  } catch { return null; }
+}
+
+/** Liste der Vorlagen (leer, wenn nicht vorhanden oder offline). */
+export async function fetchBuiltinSaves(): Promise<BuiltinSave[]> {
+  return (await fetchBuiltinIndex()) ?? [];
+}
+
+/**
+ * Entfernt veraltete Vorlagen-Kopien aus dem Speicher (Wunsch Pascal 12/2026: nur die drei aktuellen
+ * Test-Vorlagen, keine alten wie „Test 20/30/40 Jahre“): Kopien, deren Vorlage es nicht mehr gibt
+ * (Desktop: alle, dort gibt es keine Vorlagen), und Kopien, die vor der aktuellen Erzeugung der
+ * Vorlage entstanden sind. Läuft nach `initSaveStore`; liefert die entfernten Slots.
+ */
+export async function pruneBuiltinSlots(): Promise<string[]> {
+  const list = await fetchBuiltinIndex();
+  if (!list) return [];
+  const bySlot = new Map(list.map((b) => [builtinSlotOf(b), b]));
+  const gone: string[] = [];
+  for (const m of [...cache().values()]) {
+    if (!isBuiltinSlot(m.slot)) continue;
+    const b = bySlot.get(m.slot);
+    const gen = b && generatedOf(b);
+    if (!b || (gen && (m.savedAt ?? '').slice(0, 10) < gen)) { deleteSave(m.slot); gone.push(m.slot); }
+  }
+  return gone;
 }
 
 /** Kopiert eine Vorlage in einen Slot („vorlage-…“) und liefert den Slot-Schlüssel. */
@@ -487,7 +522,7 @@ export async function importBuiltinSave(b: BuiltinSave): Promise<string> {
   const json = raw.startsWith(LZ_MARKER) ? decompressFromUTF16(raw.slice(LZ_MARKER.length)) : raw;
   const payload = safeParse<SaveSlot<unknown>>(json);
   if (!payload?.game) throw new Error('Vorlage ist beschädigt');
-  const slot = `vorlage-${b.file.replace(/\.[a-z]+$/i, '')}`;
+  const slot = builtinSlotOf(b);
   payload.meta = { ...payload.meta, slot, name: b.name, clubName: b.clubName, season: b.season, gameDate: b.gameDate, savedAt: new Date().toISOString(), version: payload.meta?.version ?? SAVE_VERSION };
   if (backend) await backend.put(slot, payload.meta, JSON.stringify(payload));
   else {

@@ -28,7 +28,7 @@ const raw = await readFile(process.env.SAVE || 'test-output/relegation2/rel-nach
 await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
 await page.reload();
 await page.click('text=Spiel laden');
-await page.click('.card:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
 await page.waitForTimeout(1800);
 for (let k = 0; k < 8; k++) {
   if (await page.locator('.gb-root').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); continue; }
