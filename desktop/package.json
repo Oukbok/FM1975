@@ -30,7 +30,8 @@
     "files": [
       "main.cjs",
       "preload.cjs",
-      "saves.cjs"
+      "saves.cjs",
+      "userdir.cjs"
     ],
     "extraResources": [
       {

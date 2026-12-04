@@ -2,9 +2,12 @@
 
 Das Spiel läuft komplett ohne Server und ohne Netz. Die Hülle in `desktop/` verpackt den Build aus `dist/` mit
 Electron. Name im Fenster, Startmenü, „Programme“ und Programmdatei: **Legacy FC** (`productName`, bis 12/2026
-„1975 A Football Manager“). Der **Benutzerordner** (Spielstände, localStorage, IndexedDB) heißt absichtlich weiter
-`1975 A Football Manager`: `desktop/main.cjs` setzt `userData` fest auf diesen Namen (`USER_DIR`), sonst würde
-Electron ihn aus dem neuen `productName` ableiten und bestehende Spielstände nicht mehr finden. Ebenso bleiben
+„1975 A Football Manager“). Der **Benutzerordner** (Spielstände, localStorage, IndexedDB) heißt seit 12/2026
+ebenfalls `Legacy FC`. Beim ersten Start ohne diesen Ordner kopiert `desktop/userdir.cjs` (aus `main.cjs` vor
+`app.ready`) den alten Ordner `1975 A Football Manager` vollständig in `Legacy FC.umzug` und benennt ihn dann in
+einem Schritt um (ohne Chromium-Caches und Sperrdateien, mit Hinweisdatei `umgezogen-von.txt`). Der alte Ordner
+bleibt unverändert als Sicherung; scheitert die Kopie, läuft das Spiel mit dem alten Ordner weiter und versucht es
+beim nächsten Start erneut. Test ohne Electron: `npm run test:userdir`. Unverändert bleiben
 `appId` `de.fm1975.game` (Windows-Installer-Kennung/AppUserModelID – ein Wechsel würde neben der alten Fassung
 installieren statt sie zu aktualisieren), Protokoll `app://fm1975/` (Ursprung von localStorage/IndexedDB) und die
 Endung `.fm1975save`.
@@ -14,6 +17,7 @@ Endung `.fm1975save`.
 | `desktop/main.cjs` | Hauptprozess: Fenster, Protokoll `app://fm1975/`, Tasten, IPC, Inhaltsrichtlinie (CSP), sperrt alle Netz-Anfragen |
 | `desktop/preload.cjs` | Brücke zum Spiel (`window.fm1975Desktop`, Gegenstück `src/engine/saveStore.ts` `DesktopApi`) |
 | `desktop/saves.cjs` | Spielstände als Dateien (gzip, atomar, Sicherung) |
+| `desktop/userdir.cjs` | Benutzerordner `Legacy FC`, einmaliger Umzug aus `1975 A Football Manager` |
 | `desktop/sync-version.cjs` | übernimmt die Versionsnummer aus `package.json` |
 | `desktop/build/icon.png`, `icon.ico` | Programmsymbol = Spielwappen (Fackel, Pascal 3.12.2026), PNG 1024 × 1024, ICO 16–256 px; Quelle `images/start/legacy-fc-crest.webp` |
 | `fonts/` | Schriften des Spiels (woff2 + `fonts.css` + Lizenzen) – gelten für Browser **und** Desktop |
@@ -77,9 +81,9 @@ Windows zeigt „Der Computer wurde durch Windows geschützt“ (Programm nicht 
    `APP=<datei>` testet einen anderen Build (AppImage ohne FUSE: zusätzlich `APPIMAGE_EXTRACT_AND_RUN=1`).
 
 ## Wo liegen die Spielstände?
-Benutzerordner der App → Unterordner `saves` (im Hauptmenü unten links „Spielstand-Ordner öffnen“; Ordnername bleibt nach der Umbenennung in „Legacy FC“ unverändert):
-- Windows `%APPDATA%\1975 A Football Manager\saves`
-- Linux/Steam Deck `~/.config/1975 A Football Manager/saves`
+Benutzerordner der App → Unterordner `saves` (im Hauptmenü unten links „Spielstand-Ordner öffnen“; bis 12/2026 hieß der Ordner `1975 A Football Manager`, er wird beim ersten Start kopiert):
+- Windows `%APPDATA%\Legacy FC\saves`
+- Linux/Steam Deck `~/.config/Legacy FC/saves`
 
 | Datei | Inhalt |
 |---|---|
@@ -129,7 +133,7 @@ Spielstände liegen außerhalb des Programmordners und bleiben bei Updates und N
   nehmen, nicht Installer/AppImage. Startoption Windows `Legacy FC.exe`, Linux `legacy-fc`.
 - **Steam Cloud** (Auto-Cloud, ohne Code): Pfad `saves/` im Benutzerordner, Muster `*.fm1975save` (optional
   `*.meta.json`; `.bak`/`.tmp` nicht) – Windows-Wurzel `WinAppDataRoaming`, Linux `LinuxXdgConfigHome`,
-  Unterordner `1975 A Football Manager/saves`. Ein Stand nach 60 Jahren ≈ 5 MB komprimiert → Kontingent z. B.
+  Unterordner `Legacy FC/saves`. Ein Stand nach 60 Jahren ≈ 5 MB komprimiert → Kontingent z. B.
   1 GB / 200 Dateien.
 - **Steam Deck**: läuft mit dem Linux-Build bei 1280 × 800 (Test). Offen: Bedienung per Controller/Trackpad,
   Bildschirmtastatur für Namensfelder, „Deck Verified“-Prüfliste.

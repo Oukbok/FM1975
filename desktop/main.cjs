@@ -10,18 +10,17 @@ const { app, BrowserWindow, protocol, net, Menu, shell, ipcMain, dialog, screen,
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { createSaveFiles } = require('./saves.cjs');
+const { prepareUserDir } = require('./userdir.cjs');
 
 const ORIGIN = 'app://fm1975/';
 const TITLE = `Legacy FC · v${app.getVersion()}`;
 const DIST = app.isPackaged ? path.join(process.resourcesPath, 'dist') : path.join(__dirname, '..', 'dist');
 
-// Benutzerordner bleibt beim alten Namen (Spiel hieß bis 12/2026 „1975 A Football Manager“): Electron leitet ihn
-// sonst aus productName ab – mit „Legacy FC“ lägen Spielstände (saves/), localStorage und IndexedDB plötzlich
-// in einem neuen, leeren Ordner. Fester Name = bestehende Stände bleiben erhalten, Steam-Cloud-Pfad unverändert.
-const USER_DIR = '1975 A Football Manager';
-app.setPath('userData', path.join(app.getPath('appData'), USER_DIR));
+// Benutzerordner „Legacy FC“ (bis 12/2026 „1975 A Football Manager“): beim ersten Start wird der alte Ordner
+// mit Spielständen, localStorage und IndexedDB kopiert, der alte bleibt als Sicherung liegen (userdir.cjs).
 // Tests (tests/desktop-test.mjs) nutzen einen eigenen Benutzerordner und keine Rückfrage beim Beenden.
 if (process.env.FM1975_USER_DATA) app.setPath('userData', path.resolve(process.env.FM1975_USER_DATA));
+else app.setPath('userData', prepareUserDir(app.getPath('appData'), (m) => console.log(m)).dir);
 const TEST = process.env.FM1975_TEST === '1';
 
 protocol.registerSchemesAsPrivileged([

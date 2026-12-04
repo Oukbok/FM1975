@@ -1,6 +1,6 @@
 # Legacy FC (Repo fm1975) – Arbeitsanleitung für Claude
 
-Browser-Fußballmanager **„Legacy FC“** (bis 12/2026 „1975 – A Football Manager“; Repo, Ordner, package.json-`name`, Speicherschlüssel `fm1975*`/`fm1980_*`, Dateiendungen `.fm1975`/`.fm1975save` und Desktop-Benutzerordner `1975 A Football Manager` bleiben absichtlich – Spielstände; im Spiel keine echten Marken wie „Football Manager“/„FM“): Start 1975, Verein über Jahrzehnte mit sich ändernden Regeln führen.
+Browser-Fußballmanager **„Legacy FC“** (bis 12/2026 „1975 – A Football Manager“; Repo, Ordner, package.json-`name`, Speicherschlüssel `fm1975*`/`fm1980_*`, Dateiendungen `.fm1975`/`.fm1975save` bleiben absichtlich – Spielstände; Desktop-Benutzerordner seit 12/2026 `Legacy FC`, alter Ordner `1975 A Football Manager` wird beim ersten Start kopiert, `desktop/userdir.cjs`; im Spiel keine echten Marken wie „Football Manager“/„FM“): Start 1975, Verein über Jahrzehnte mit sich ändernden Regeln führen.
 React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Browser (Spielstände über einen Speicherort `SaveBackend` aus `engine/saveStore.ts`: Browser = IndexedDB `fm1975-saves`, Desktop-Fassung = Dateien im Benutzerordner, siehe „Desktop-Fassung“ – Umzug alter localStorage-Stände beim Start in `initSaveStore`, Tests spielen Stände weiter per localStorage ein; Rückfall localStorage; `saveGame`/`loadGame` sind async; Test `npm run test:saves`; Einstellungen in localStorage, eigene Wappen/Trikots in IndexedDB).
 
 ## Befehle
