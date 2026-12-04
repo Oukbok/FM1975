@@ -3,7 +3,9 @@
 // wird der sichtbare Bereich ermittelt und mittig in ein quadratisches Bild gesetzt (Cache nach src).
 import { useEffect, useState } from 'react';
 
-const OUT = 128;
+// Ausgabe in der vollen Auflösung des sichtbaren Bereichs (höchstens 512 px = 230-px-Wappen auf 4K). Früher fest 128 px:
+// große Wappen (Vorschau „Nächstes Spiel“ 230 px, auf 4K doppelt so viele Pixel) wurden unscharf hochgezogen.
+const OUT_MAX = 512;
 const cache = new Map<string, string>();
 const pending = new Map<string, Promise<string>>();
 
@@ -32,13 +34,17 @@ function trim(src: string): Promise<string> {
         const bw = r - l + 1, bh = b - t + 1;
         // Schon (fast) mittig und randlos: Original behalten.
         if (Math.abs(l - (cw - 1 - r)) <= 1 && Math.abs(t - (ch - 1 - b)) <= 1 && bw >= cw - 4 && bh >= ch - 4 && cw === ch) return resolve(src);
-        const o = document.createElement('canvas'); o.width = OUT; o.height = OUT;
+        // Rahmen aus der verkleinerten Analyse zurück auf Originalpixel und aus dem Original zuschneiden,
+        // in dessen voller Auflösung (höchstens OUT_MAX).
+        const sl = l / sc, st = t / sc, sw = bw / sc, sh = bh / sc;
+        const out = Math.max(1, Math.min(OUT_MAX, Math.round(Math.max(sw, sh))));
+        const o = document.createElement('canvas'); o.width = out; o.height = out;
         const ox = o.getContext('2d');
         if (!ox) return resolve(src);
-        const f = OUT / Math.max(bw, bh);
-        const dw = bw * f, dh = bh * f;
+        const f = out / Math.max(sw, sh);
+        const dw = sw * f, dh = sh * f;
         ox.imageSmoothingQuality = 'high';
-        ox.drawImage(c, l, t, bw, bh, (OUT - dw) / 2, (OUT - dh) / 2, dw, dh);
+        ox.drawImage(img, sl, st, sw, sh, (out - dw) / 2, (out - dh) / 2, dw, dh);
         resolve(o.toDataURL('image/png'));
       } catch { resolve(src); }   // z. B. fremde Herkunft ohne CORS
     };
