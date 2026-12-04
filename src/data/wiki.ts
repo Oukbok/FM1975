@@ -87,7 +87,7 @@ Das Feld **Suchen** im dunkelblauen Bereichskopf unter dem Vereinswappen (oder *
 ## Bedienung
 - **↑/↓** wählen, **Enter** öffnet (Spieler-, Vereins- oder Länderprofil, Seite, Liga, Wiki-Artikel), **Esc** schließt.
 - Bei leerem Feld stehen die zuletzt geöffneten Treffer da (je Spielstand gemerkt).
-- **Alle Ergebnisse zeigen** öffnet ein Fenster mit allen Treffern und einem Reiter je Gruppe. Spieler fremder Vereine stehen dort mit der **Stärke als Spanne** – so genau, wie dein Stab sie kennt (siehe „Spielerpool“).`,
+- **Alle Ergebnisse zeigen** öffnet ein Fenster mit allen Treffern und einem Reiter je Gruppe. Jede Spielerzeile (Vorschau und Fenster) zeigt vor der Position die **Stärke**: bei eigenen Spielern genau, bei fremden als Spanne – so genau, wie dein Stab sie kennt (siehe „Spielerpool“).`,
   },
   {
     id: 'core-overview',

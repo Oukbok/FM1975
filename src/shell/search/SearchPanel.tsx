@@ -7,6 +7,7 @@
 // =============================================================================
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
+import { knowCtx } from '../../game/playerPool';
 import type { Game } from '../../game/state';
 import type { Screen } from '../navigation';
 import { clearRecent, KIND_TITLE, loadRecent, pushRecent, runSearch, type RecentItem, type SearchEntry } from './searchCore';
@@ -28,6 +29,7 @@ export function SearchPanel({ g, setScreen, onClose }: { g: Game; setScreen: (s:
   const idx = useMemo(() => searchIndexFor(g), [g, g.calendar.currentDate]); // eslint-disable-line react-hooks/exhaustive-deps
   const res = useMemo(() => runSearch(idx.entries, q, 5), [idx, q]);
   const open = useSearchOpen(setScreen);
+  const ctx = useMemo(() => knowCtx(g), [g, g.calendar.currentDate]); // eslint-disable-line react-hooks/exhaustive-deps
   // Messwert für tests/search-shots.mjs (nur unter Playwright): Rechenzeit der letzten Suche + Bauzeit des Index.
   if (typeof navigator !== 'undefined' && navigator.webdriver) (window as unknown as { __fmSearch?: unknown }).__fmSearch = { ms: res.ms, build: idx.ms, n: idx.entries.length };
 
@@ -77,7 +79,7 @@ export function SearchPanel({ g, setScreen, onClose }: { g: Game; setScreen: (s:
         {!q.trim() ? (
           recentEntries.length ? <>
             <div className="srch-gh"><span>Zuletzt gesucht</span><button type="button" className="srch-gh-btn" onMouseDown={(e) => e.preventDefault()} onClick={() => { clearRecent(saveTag(g)); setRecent([]); }}>Leeren</button></div>
-            {recentEntries.map((e) => { n++; const i = n; return <SearchRow key={`${e.kind}|${e.id}`} g={g} e={e} active={i === cur} onPick={pick} onHover={() => setAct(i)} />; })}
+            {recentEntries.map((e) => { n++; const i = n; return <SearchRow key={`${e.kind}|${e.id}`} g={g} e={e} active={i === cur} onPick={pick} onHover={() => setAct(i)} ctx={ctx} />; })}
           </> : <div className="srch-empty">Suche nach Spielern, Vereinen, Trainern, Ligen, Ländern, Seiten oder Wiki-Artikeln. Tipp: / öffnet die Suche von überall.</div>
         ) : res.total === 0 ? (
           <div className="srch-empty">Keine Treffer für „{q.trim()}“.</div>
@@ -86,7 +88,7 @@ export function SearchPanel({ g, setScreen, onClose }: { g: Game; setScreen: (s:
             {res.groups.map((gr) => (
               <div key={gr.kind} className="srch-group">
                 <div className="srch-gh"><span>{KIND_TITLE[gr.kind]} ({gr.total})</span></div>
-                {gr.hits.map((h) => { n++; const i = n; return <SearchRow key={`${h.e.kind}|${h.e.id}`} g={g} e={h.e} active={i === cur} onPick={pick} onHover={() => setAct(i)} />; })}
+                {gr.hits.map((h) => { n++; const i = n; return <SearchRow key={`${h.e.kind}|${h.e.id}`} g={g} e={h.e} active={i === cur} onPick={pick} onHover={() => setAct(i)} ctx={ctx} />; })}
               </div>
             ))}
           </div>
