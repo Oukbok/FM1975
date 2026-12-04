@@ -19,7 +19,19 @@ export function money(v: number): string {
  * Freigeschaltete Bilder unter `images/merch/<name>.webp` (z. B. `trikot: true`). Nur
  * eingetragene Bilder werden geladen – sonst gäbe jeder Slot eine 404-Anfrage (test:audit).
  */
-const MERCH_PHOTOS: Record<string, true> = {};
+const MERCH_PHOTOS: Record<string, true> = {
+  accessoires: true,
+  ball: true,
+  bekleidung: true,
+  lager: true,
+  magazin: true,
+  musik: true,
+  poster: true,
+  schal: true,
+  trikot: true,
+  video: true,
+  wimpel: true,
+};
 
 /**
  * Bild-Slot: `images/merch/<name>.webp`; fehlt die Datei, bleibt eine ruhige
