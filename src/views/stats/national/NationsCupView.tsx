@@ -6,6 +6,7 @@
 // Name im Kopf folgt dem Datensatz (natTournamentName), das Menü sagt immer WM/EM aus.
 // Wettbewerbe › Kontinentalturniere: dieselbe Seite je Turnier, Auswahl über das dritte
 // Menü (Südamerika | Afrika | Asien | Nord-/Mittelamerika | Ozeanien | Kontinentalmeister).
+// Wettbewerbe › Weitere Turniere: Olympia, U20-/U17-WM, U21-EM, Golf-/Südostasien-/Ostasienturnier, Goldpokal.
 // =============================================================================
 import { Fragment, useMemo, useState } from 'react';
 import type { Game } from '../../../game/state';
@@ -152,6 +153,17 @@ export function ContinentalCupsView({ g }: { g: Game }) {
     { id: 'NL' as TournamentKind, label: 'Nationenliga' }, { id: 'NN' as TournamentKind, label: 'Nationenliga N/M' }];
   return (
     <SubTabsPage tabs={tabs} active={tab} onSelect={setTab}>
+      <NationsCupView key={tab} g={g} kind={tab} />
+    </SubTabsPage>
+  );
+}
+
+/** Wettbewerbe › Weitere Turniere (data/moreCups.ts): Olympia, Jugend-WM/-EM, Regionalturniere, Goldpokal. */
+const MORE_TABS: TournamentKind[] = ['OL', 'U20', 'U17', 'U21', 'GC', 'SE', 'EA', 'MU'];
+export function MoreCupsView({ g }: { g: Game }) {
+  const [tab, setTab] = useSubTab<TournamentKind>('nat-more', 'OL');
+  return (
+    <SubTabsPage tabs={MORE_TABS.map((k) => ({ id: k, label: KIND_SHORT[k] }))} active={tab} onSelect={setTab}>
       <NationsCupView key={tab} g={g} kind={tab} />
     </SubTabsPage>
   );

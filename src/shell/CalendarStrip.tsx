@@ -6,6 +6,7 @@ import { campDates } from '../game/youthCamps';
 import { countryName } from '../game/worldPool';
 import { TOURNAMENTS } from '../data/nationalTeams';
 import { KIND_NAME, KIND_SHORT } from '../data/continentalCups';
+import { MORE_KINDS } from '../data/moreCups';
 import { homeNat } from '../game/registrationGame';
 import { jobCalendar } from '../game/national/nationalJobView';
 import { isNationalOnly } from '../game/national/nationalOnly';
@@ -222,8 +223,8 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
   const home = homeNat(g);
   for (const t of nat?.cups ?? []) {
     if (!t.teams.includes(home) && !Object.values(t.squads).some((ids) => ids.some((id) => ownIds.has(id)))) continue;
-    consider({ date: t.start, icon: 'international', line: `${KIND_NAME[t.kind]}: Anpfiff`, accent: undefined, isMatch: false, prio: 23, screen: 'kontinentalturniere', kind: 'Länderspiel' });
-    consider({ date: t.end, icon: 'international', line: `${KIND_SHORT[t.kind]}: letzter Spieltag`, accent: undefined, isMatch: false, prio: 23, screen: 'kontinentalturniere', kind: 'Länderspiel' });
+    consider({ date: t.start, icon: 'international', line: `${KIND_NAME[t.kind]}: Anpfiff`, accent: undefined, isMatch: false, prio: 23, screen: MORE_KINDS.has(t.kind) ? 'weitereturniere' : 'kontinentalturniere', kind: 'Länderspiel' });
+    consider({ date: t.end, icon: 'international', line: `${KIND_SHORT[t.kind]}: letzter Spieltag`, accent: undefined, isMatch: false, prio: 23, screen: MORE_KINDS.has(t.kind) ? 'weitereturniere' : 'kontinentalturniere', kind: 'Länderspiel' });
   }
 
   // Quelle N2 — Nationaltrainer: Nominierungstermine und Spiele deiner Nation (game/national/nationalJobView.ts).
@@ -274,7 +275,7 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
 }
 
 /** Termin im Modus „nur Nationaltrainer“ sichtbar? Nur Länderspiele/Turniere (Seiten des Nationalteams). */
-export const nationalOnlyEvent = (e: StripEvent): boolean => e.kind === 'Länderspiel' && (!e.screen || e.screen === 'nationalteam' || e.screen === 'nationalteams' || e.screen === 'weltmeisterschaft' || e.screen === 'europameisterschaft' || e.screen === 'kontinentalturniere');
+export const nationalOnlyEvent = (e: StripEvent): boolean => e.kind === 'Länderspiel' && (!e.screen || e.screen === 'nationalteam' || e.screen === 'nationalteams' || e.screen === 'weltmeisterschaft' || e.screen === 'europameisterschaft' || e.screen === 'kontinentalturniere' || e.screen === 'weitereturniere');
 
 /** Baut eine pro Datum ein-eindeutige Event-Map (wichtigstes Event je Tag). */
 export function buildStripEventMap(g: Game): Map<string, StripEvent> {

@@ -5,7 +5,7 @@ export type Screen = 'dashboard' | 'table' | 'fixtures' | 'squad' | 'lineup' | '
   // (Kader/Transfers/Wettbewerbe/Jugend/Privat ohne eigene Übersicht, Wunsch Pascal: Klick öffnet direkt die erste Unterseite)
   | 'cat-spieltag' | 'cat-verein'
   // Neue Einzelseiten
-  | 'tactics' | 'stadium' | 'vertraege' | 'meldung' | 'reserve' | 'beobachtung' | 'spielerpool' | 'scouting' | 'verhandlungen' | 'leihen' | 'sponsoring' | 'fans' | 'international' | 'nationalteams' | 'weltmeisterschaft' | 'europameisterschaft' | 'kontinentalturniere' | 'supercup' | 'vorstand' | 'ruhmeshalle' | 'akademie'
+  | 'tactics' | 'stadium' | 'vertraege' | 'meldung' | 'reserve' | 'beobachtung' | 'spielerpool' | 'scouting' | 'verhandlungen' | 'leihen' | 'sponsoring' | 'fans' | 'international' | 'nationalteams' | 'weltmeisterschaft' | 'europameisterschaft' | 'kontinentalturniere' | 'weitereturniere' | 'supercup' | 'vorstand' | 'ruhmeshalle' | 'akademie'
   // Winter: Hallenfußball + Trainingslager
   | 'halle' | 'trainingslager'
   // Saison-Briefing (Archiv)
@@ -119,6 +119,7 @@ export const MENU_STRUCTURE: MainCat[] = [
     { screen: 'weltmeisterschaft', label: 'WM', icon: 'trophy' },
     { screen: 'europameisterschaft', label: 'EM', icon: 'trophy' },
     { screen: 'kontinentalturniere', label: 'Kontinentalturniere', icon: 'trophy' },
+    { screen: 'weitereturniere', label: 'Weitere Turniere', icon: 'trophy' },
     { screen: 'halle', label: 'Halle', icon: 'trophy' },
     { screen: 'auszeichnungen', label: 'Auszeichnungen', icon: 'trophy' },
   ] },
@@ -151,6 +152,7 @@ export const NATIONAL_MENU: MainCat[] = [
     { screen: 'weltmeisterschaft', label: 'WM', icon: 'trophy' },
     { screen: 'europameisterschaft', label: 'EM', icon: 'trophy' },
     { screen: 'kontinentalturniere', label: 'Kontinentalturniere', icon: 'trophy' },
+    { screen: 'weitereturniere', label: 'Weitere Turniere', icon: 'trophy' },
     { screen: 'table', label: 'Liga', icon: 'stats' },
     { screen: 'international', label: 'International', icon: 'international' },
     { screen: 'auszeichnungen', label: 'Auszeichnungen', icon: 'trophy' },

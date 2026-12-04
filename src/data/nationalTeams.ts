@@ -148,7 +148,9 @@ export const SUCCESSOR: Record<string, string> = { URS: 'RUS', YUG: 'SRB', TCH: 
 /** WM/EM und die Turniere aus data/continentalCups.ts (Südamerika, Afrika, Asien, Nord-/Mittelamerika,
  *  Ozeanien, Turnier der Kontinentalmeister, Duell der Kontinentalmeister, Endrunden der Nationenliga
  *  Europa `NL` und Nord-/Mittelamerika `NN`). */
-export type TournamentKind = 'WM' | 'EM' | 'SA' | 'AF' | 'AS' | 'NA' | 'OC' | 'KM' | 'FI' | 'NL' | 'NN';
+export type TournamentKind = 'WM' | 'EM' | 'SA' | 'AF' | 'AS' | 'NA' | 'OC' | 'KM' | 'FI' | 'NL' | 'NN'
+  // Weitere Turniere (data/moreCups.ts): Olympia, Goldpokal der Weltmeister, Golfpokal, Südost-/Ostasien, Jugend.
+  | 'OL' | 'MU' | 'GC' | 'SE' | 'EA' | 'U20' | 'U17' | 'U21';
 /** Format eines Turniers abseits der WM/EM-Standards (game/national/tournament.ts). */
 export interface CupFormat {
   /** Gruppen (0 = gleich K.-o.) und wie viele je Gruppe weiterkommen. */
@@ -179,6 +181,12 @@ export interface TournamentDef {
   spread?: boolean;
   /** Gastgeber muss sich qualifizieren (EM 1976: Ausrichter unter den vier Endrundenteilnehmern bestimmt). */
   hostQ?: boolean;
+  /** Feste Mitglieder (Golfpokal, Südost-/Ostasien, Goldpokal): Gastgeber + die Besten daraus. */
+  field?: string[];
+  /** Plätze je Verband inkl. Gastgeber (Olympia, Jugend-Weltmeisterschaften). */
+  quota?: Partial<Record<Conf, number>>;
+  /** Altersgrenze (höchstes Alter im Turnierjahr) und Zahl älterer Spieler im Aufgebot. */
+  age?: number; over?: number;
 }
 
 export const TOURNAMENTS: TournamentDef[] = [

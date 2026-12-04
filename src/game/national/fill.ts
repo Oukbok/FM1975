@@ -44,7 +44,8 @@ function fieldPos(u: number): Position {
 const ovAt = (peak: number, age: number) =>
   Math.round(age < 24 ? peak - (24 - age) * 1.6 : age > 30 ? peak - (age - 30) * 1.8 : peak);
 
-function nameOf(nat: string, id: string): string {
+/** Name eines erzeugten Spielers (fest je ID, Namenslisten der Nation). */
+export function fillName(nat: string, id: string): string {
   const key = NATION_NAMES[nat];
   const list = key ? nameListFor(key) : (() => { const o = originOfNat(nat); return o ? { first: o.first, last: o.last } : nameListFor(undefined); })();
   for (let k = 0; k < 6; k++) {
@@ -75,7 +76,7 @@ export function fillPool(nat: string, year: number): FillCand[] {
       const pos: Position = gk ? 'TW' : fieldPos(h01(`${id}|p`));
       const peak = base - 7.5 + h01(`${id}|s`) * 8;
       const age = year - born;
-      out.push({ id, name: nameOf(nat, id), nat, pos, ov: Math.max(20, Math.min(92, ovAt(peak, age))), age, clubId: HOME_LEAGUE, full: false, fill: true });
+      out.push({ id, name: fillName(nat, id), nat, pos, ov: Math.max(20, Math.min(92, ovAt(peak, age))), age, clubId: HOME_LEAGUE, full: false, fill: true });
     }
   }
   out.sort((a, b) => b.ov - a.ov);

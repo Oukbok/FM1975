@@ -10,6 +10,7 @@
 // =============================================================================
 import type { HistoricTournament } from './nationalHistory';
 import { CUPS } from './continentalCups';
+import { MORE_HISTORY } from './moreCups';
 import type { TournamentKind } from './nationalTeams';
 
 const ROWS: [TournamentKind, number, string, string, string?][] = [
@@ -53,6 +54,8 @@ const ROWS: [TournamentKind, number, string, string, string?][] = [
     .map(([y, w, r, s]) => ['KM', y, w, r, s] as [TournamentKind, number, string, string, string]),
   // Duell der Kontinentalmeister
   ['FI', 1985, 'FRA', 'URU', '2:0'], ['FI', 1993, 'ARG', 'DEN', '1:1 i.E.'], ['FI', 2022, 'ARG', 'ITA', '3:0'],
+  // Olympia, Goldpokal, Golfpokal, Südost-/Ostasien, Jugend (data/moreCups.ts)
+  ...MORE_HISTORY.map(([k, y, w, r]) => [k, y, w, r ?? ''] as [TournamentKind, number, string, string]),
 ];
 
 export const HISTORIC_CUPS: HistoricTournament[] = ROWS.map(([kind, year, winner, runnerUp, score]) => {

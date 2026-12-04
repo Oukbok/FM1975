@@ -80,15 +80,17 @@ export function qualify(def: TournamentDef, strength: Map<string, number>, year:
     .map((c) => ({ c, v: (strength.get(c) ?? 60) + noise(c) })).sort((a, b) => b.v - a.v);
   const hosts = def.hosts.filter((h) => strength.has(h));
   const need = def.teams - hosts.length;
+  // Feste Mitglieder (Golfpokal, Südost-/Ostasien, Goldpokal): Gastgeber + die Besten daraus.
+  if (def.field) return [...hosts, ...ranked.filter((x) => def.field!.includes(x.c)).map((x) => x.c)].slice(0, def.teams);
   const conf = KIND_CONF[def.kind];
-  if (conf && def.kind !== 'WM') {
+  if (conf && def.kind !== 'WM' && !def.quota) {
     // Kontinentalturnier: Gäste aus anderen Verbänden (Südamerika), dann die Besten des Verbandes.
     const guests = Array.isArray(def.invite) ? def.invite.filter((c) => strength.has(c) && !hosts.includes(c))
       : def.invite ? ranked.filter((x) => confOf(NATION_BY_CODE[x.c], year) === 'CONCACAF').slice(0, def.invite).map((x) => x.c) : [];
     const own = ranked.filter((x) => confOf(NATION_BY_CODE[x.c], year) === conf && !guests.includes(x.c)).map((x) => x.c);
     return [...hosts, ...guests, ...own].slice(0, def.teams);
   }
-  const quota = wmQuota(def.teams, def.year);
+  const quota = def.quota ?? wmQuota(def.teams, def.year);
   const picked: string[] = [];
   for (const [conf, q] of Object.entries(quota) as [Conf, number][]) {
     const hostIn = hosts.filter((h) => confOf(NATION_BY_CODE[h], year) === conf).length;

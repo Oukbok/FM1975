@@ -70,6 +70,7 @@ function page({ screen, g, rerender, setScreen, onWatch, onReplayDraw, onOpenEdi
     case 'weltmeisterschaft': return <P.WorldCupView g={g} />;
     case 'europameisterschaft': return <P.EuroChampView g={g} />;
     case 'kontinentalturniere': return <P.ContinentalCupsView g={g} />;
+    case 'weitereturniere': return <P.MoreCupsView g={g} />;
     case 'meldung': return <P.RegistrationView g={g} onChange={ch} />;
     case 'reserve': return <P.ReserveTeamView g={g} onChange={ch} onGoto={setScreen} />;
     case 'beobachtung': return <P.BeobachtungView g={g} onChange={ch} />;
