@@ -48,3 +48,7 @@ Grobe Stufen nach den Ligageschichten (RSSSF-Ligatabellen je Land, Wikipedia-Art
 | VAE | 10, 12 (1990), 14 (2013) |
 | Australien | ab 1977: 14, 16 (1997), 8 (2005), 10 (2011), 12 (2019) |
 | Neuseeland | 10, 12 (1981), 10 (1993), 8 (2004), 10 (2021) |
+
+## Paket 3: übrige Länder (147)
+
+Europa 18 (Slowenien, Bosnien, Nordmazedonien, Montenegro, Kosovo, Belarus, Moldau, Baltikum, Kaukasus, Kasachstan, Färöer, San Marino, Andorra, Gibraltar; Liechtenstein ohne eigene Liga), Amerika 35, Afrika 44, Asien 40, Ozeanien 10. Spielbetrieb ab Gründung der landesweiten Liga bzw. Unabhängigkeit (Nachfolgestaaten der UdSSR/Jugoslawiens ab 1992, Kosovo 2016, Palästina 2008, Indien 1996, Thailand 1996 …), Pausen bei Krieg (Libanon 1976–1989, Jemen 2015–2020). Ligastärke aus der Stärke der Nationalmannschaft je Stichjahr (Zuschlag `adj` für reiche Ligen wie Golfstaaten, Angola, Indien). Größenstufen grob nach RSSSF/Wikipedia, in den Dateien je Land.
