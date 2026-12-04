@@ -40,6 +40,7 @@ import { rankingDaily } from './ranking';
 import { recordTournament, recordWindowMatches } from './intlRecord';
 import { natTournamentName } from '../../data/competitions/overrides';
 import { archiveTournament, type PastTournament } from './tournamentArchive';
+import { fillById } from './fill';
 
 export interface IntlWindow { from: string; dates: string[]; matches: NtMatch[]; label: string; squads: Record<string, string[]>; done?: boolean }
 export interface TournamentRecord { kind: TournamentKind; year: number; place: string; winner: string; runnerUp: string; home: string; topScorer?: [string, string, number] }
@@ -424,7 +425,7 @@ export function currentSquad(g: Game, nat: string): { id: string; name: string; 
   if (!ids) ids = [...st.windows].reverse().find((w) => w.squads[nat]?.length && w.from <= today)?.squads[nat];
   const cand = candidatesByNation(g).get(nat) ?? [];
   const byId = new Map(cand.map((c) => [c.id, c]));
-  const list = ids ? ids.map((id) => byId.get(id) ?? (t?.names[id] ? { id, name: t.names[id][0], pos: t.names[id][1], ov: t.names[id][2], clubId: t.names[id][3], full: !!g.players[id] } : null)).filter(Boolean) as Cand[]
+  const list = ids ? ids.map((id) => byId.get(id) ?? (t?.names[id] ? { id, name: t.names[id][0], pos: t.names[id][1], ov: t.names[id][2], clubId: t.names[id][3], full: !!g.players[id] } : fillById(id, yearOf(today)))).filter(Boolean) as Cand[]
     : pickSquad(g, nat, today);
   return list.map((c) => ({ id: c.id, name: c.name, pos: c.pos, ov: c.ov, clubId: c.clubId, full: !!g.players[c.id] }));
 }

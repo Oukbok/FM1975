@@ -13,7 +13,7 @@ import type { Game } from '../state';
 import type { Position } from '../../types';
 import { squadSizeOf } from '../../data/nationalTeams';
 import { getFormation, typicalFormations } from '../../data/formations';
-import { candidatesByNation, nationStrength, pickSquad, startingXI, type Cand } from './pool';
+import { candidatesByNation, nationStrength, pickSquad, realDepth, startingXI, type Cand } from './pool';
 import { available, natName } from './nationalGame';
 import { activeJob, nextCycleDef, tKey, fmtDay, type NationalJob } from './nationalJob';
 import { makeMessage, pushMessage } from '../../engine/messages';
@@ -165,9 +165,10 @@ export function pickPreview(g: Game, date = g.calendar.currentDate): PickPreview
   const all = candidatesByNation(g, date).get(job.nat) ?? [];
   const by = new Map(all.map((c) => [c.id, c]));
   const squad = p.ids.map((id) => by.get(id)).filter((c): c is Cand => !!c);
-  const own = squadStrength(job.nat, squad, year, all.length, p.xi, p.formation);
-  const auto = nationStrength(job.nat, pickSquad(g, job.nat, date, p.size, available(g)), year, all.length);
-  return { squad, xi: own.xi, strength: own.strength, autoStrength: auto, misfit: own.misfit, depth: all.length };
+  const depth = realDepth(g, job.nat, date); // ohne erzeugte Spieler (fill.ts) – wie viel die Spielwelt über die Nation weiß
+  const own = squadStrength(job.nat, squad, year, depth, p.xi, p.formation);
+  const auto = nationStrength(job.nat, pickSquad(g, job.nat, date, p.size, available(g)), year, depth);
+  return { squad, xi: own.xi, strength: own.strength, autoStrength: auto, misfit: own.misfit, depth };
 }
 
 // -----------------------------------------------------------------------------
@@ -192,7 +193,7 @@ export function jobSquadFor(g: Game, nat: string, key: string, date: string, siz
     echo(g, job, squad, auto, p.label);
   } else if (p) formation = p.formation;
   if (p) p.used = true;
-  const s = squadStrength(nat, squad, year, all.length, xiIds, formation).strength;
+  const s = squadStrength(nat, squad, year, realDepth(g, nat, date), xiIds, formation).strength;
   if (key.startsWith('w:')) {
     const def = nextCycleDef(nat, date);
     const ck = def ? tKey(def) : '';

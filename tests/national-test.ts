@@ -7,7 +7,8 @@ import { processDay, type DayUi } from '../src/game/day';
 import { findOwnMatchDue, quickSimOwnMatch } from '../src/game/ownMatch';
 import { nationalState } from '../src/game/national/nationalGame';
 import { tournamentEditions } from '../src/game/national/tournamentArchive';
-import { allStrengths } from '../src/game/national/pool';
+import { allStrengths, candidatesByNation, pickSquad, realDepth } from '../src/game/national/pool';
+import { fillPool, isFillId } from '../src/game/national/fill';
 import { buildTournament } from '../src/game/national/tournament';
 import { intlValueFactor } from '../src/engine/clubEconomy';
 import { ownFixtures } from '../src/game/trainingWeek';
@@ -32,6 +33,22 @@ for (const teams of [4, 8, 16, 24, 32, 48]) {
   const n = new Set(t.teams).size;
   ok(n === teams && final.length === 1 && t.winner && t.result[t.winner] && t.matches.every((m) => m.date >= def.start && m.date <= def.end),
     `${def.kind} ${def.year}: ${n} Teams, ${t.matches.length} Spiele, Sieger ${t.winner}, Finale ${final[0]?.a}–${final[0]?.b} am ${final[0]?.date}`);
+}
+
+// Erzeugte Nationalspieler (fill.ts): Länder ohne Spieler in der Spielwelt bekommen ein volles Aufgebot.
+{
+  const d = g.calendar.currentDate, by = candidatesByNation(g, d);
+  for (const nat of ['BOL', 'KEN', 'THA', 'FIJ', 'HAI']) {
+    const sq = pickSquad(g, nat, d);
+    const gk = sq.filter((c) => c.pos === 'TW').length;
+    ok(sq.length === 22 && gk === 3 && sq.every((c) => isFillId(c.id) && c.clubId === '' && c.name.includes(' ')) && realDepth(g, nat, d) === 0,
+      `${nat}: Aufgebot ${sq.length} erzeugte Spieler (${gk} Torhüter), z. B. ${sq[0]?.name} ${sq[0]?.ov}, Stärke ${Math.round(allStrengths(g, d).get(nat) ?? 0)}`);
+  }
+  const ger = by.get('GER') ?? [];
+  ok(!ger.some((c) => c.fill), `Deutschland ohne erzeugte Spieler (${ger.length} Kandidaten)`);
+  const a = fillPool('BOL', 1980).find((c) => c.id === 'nf~BOL~1958~0'), b = fillPool('BOL', 1984).find((c) => c.id === 'nf~BOL~1958~0');
+  ok(!!a && !!b && a.name === b.name && b.age === a.age + 4, `derselbe erzeugte Spieler über die Jahre: ${a?.name} ${a?.age} → ${b?.age} Jahre (${a?.ov} → ${b?.ov})`);
+  ok(!(by.get('SMR')), 'San Marino 1975 noch nicht im Weltverband');
 }
 
 let awaySeen = 0, clash = 0;

@@ -5,6 +5,7 @@
 // Übersicht | Weltrangliste (national/WorldRankingView.tsx, Daten ranking.ts).
 // Logik: game/national/ (nationalGame.ts, pool.ts, tournament.ts, ranking.ts).
 // =============================================================================
+import { HOME_LEAGUE_TEXT } from '../../game/national/fill';
 import { LinkedText } from '../../ui/LinkedText';
 import { Fragment, useState } from 'react';
 import { SubTabsPage, useSubTab } from '../../ui/SubTabs';
@@ -134,7 +135,7 @@ function NationalOverview({ g, onGoto }: { g: Game; onGoto?: (s: Screen) => void
             <div key={c.id} className="nt-prow" data-pid={c.full ? c.id : undefined}>
               <PosBadge pos={c.pos as Position} />
               <span className="nt-pname">{c.full ? <PlayerLink id={c.id}>{c.name}</PlayerLink> : c.name}</span>
-              <span className="nt-club"><ClubLink id={c.clubId}>{cName(c.clubId)}</ClubLink></span>
+              <span className="nt-club">{c.clubId ? <ClubLink id={c.clubId}>{cName(c.clubId)}</ClubLink> : <span className="muted">{HOME_LEAGUE_TEXT}</span>}</span>
               <b style={{ color: vColor(c.ov) }}>{c.ov}</b>
             </div>
           ))}
