@@ -31,6 +31,12 @@
   /* Newscenter-Rahmen je Jahrzehnt: Bilder images/dossier/frames/ (scripts/newscenter-frames.py) */
   --nc-screen: #f7f6f2;        /* Bildschirmfläche: hell, gut lesbar (Wunsch Pascal) */
   --nc-screen-line: rgba(20, 28, 40, 0.14);
+  /* Farbstufen je Gerät (Wunsch Pascal 4.12.2026, ohne Pixel/Raster): Bildschirm + Schrift */
+  --nc-screen-1980: #e3e8dc; --nc-ink-1980: #121d16; --nc-ink2-1980: #2c3a31; --nc-ink3-1980: #536056;
+  --nc-screen-1990: #ecedea; --nc-ink-1990: #161a20; --nc-ink2-1990: #363c45; --nc-ink3-1990: #5b616a;
+  --nc-screen-2000: #edf1f6; --nc-ink-2000: #121a26; --nc-ink2-2000: #334155; --nc-ink3-2000: #5a6676;
+  --nc-screen-2010: #f5f6f7;
+  --nc-screen-2020: #fbfbfa;
   --akte-sheet: url('assets/dossier/sheet.webp');
   --akte-grain: none;
   --np-paper: url('assets/dossier/newspaper.webp');   /* Presse: Doppelseite */
@@ -350,6 +356,12 @@ body { background: var(--paper-page); }
   width: calc(var(--nc-w) + 12px); height: calc(var(--nc-h) + 12px);
 }
 .dz-news[data-frame]::after { inset: 0; z-index: 1; background: var(--nc-img) center / 100% 100% no-repeat; }
+/* Farbstufe je Epoche: Bildschirmton und Schrift (Röhre leicht grünlich, 90er grau, Laptop kühl) */
+.dz-news-slot[data-frame='1980'] > .dz-news { --nc-screen: var(--nc-screen-1980); --text: var(--nc-ink-1980); --text-hi: var(--nc-ink-1980); --text-2: var(--nc-ink2-1980); --text-3: var(--nc-ink3-1980); }
+.dz-news-slot[data-frame='1990'] > .dz-news { --nc-screen: var(--nc-screen-1990); --text: var(--nc-ink-1990); --text-hi: var(--nc-ink-1990); --text-2: var(--nc-ink2-1990); --text-3: var(--nc-ink3-1990); }
+.dz-news-slot[data-frame='2000'] > .dz-news { --nc-screen: var(--nc-screen-2000); --text: var(--nc-ink-2000); --text-hi: var(--nc-ink-2000); --text-2: var(--nc-ink2-2000); --text-3: var(--nc-ink3-2000); }
+.dz-news-slot[data-frame='2010'] > .dz-news { --nc-screen: var(--nc-screen-2010); }
+.dz-news-slot[data-frame='2020'] > .dz-news { --nc-screen: var(--nc-screen-2020); }
 .dz-news[data-frame] .dz-nlist, .dz-news[data-frame] .dz-read { border-top: 1px solid var(--nc-screen-line); }
 .dz-news[data-frame] .dz-read { border-left: 1px solid var(--nc-screen-line); }
 .dz-news[data-frame] .dz-ntable thead th { border-radius: 0; }
