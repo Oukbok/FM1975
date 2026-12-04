@@ -223,18 +223,6 @@ export const DIFFERENCES: DifferenceToToday[] = [
     then: 'Der Hallenpokal mit Qualifikationsturnieren und Endrunde im Januar ist ein offizieller Wettbewerb.',
     today: 'Nach der Endrunde 2001 wurde das Hallenfinale abgeschafft.',
   },
-  {
-    from: 1975, to: 1981, topic: 'liga',
-    title: 'Keine Frauen-Nationalelf',
-    then: 'Eine offizielle Frauen-Nationalmannschaft des Fußballbunds gibt es noch nicht.',
-    today: 'Die Nationalspielerinnen sind mehrfache Europameister und Weltmeister.',
-  },
-  {
-    from: 1975, to: 1989, topic: 'liga',
-    title: 'Keine Frauen-Liga',
-    then: 'Frauenfußball findet in regionalen Ligen statt, kaum beachtet.',
-    today: 'Seit 1990/91 gibt es die Frauen-Liga, heute mit Spielen in großen Stadien und im Fernsehen.',
-  },
   // --- Geld ---------------------------------------------------------------------
   {
     from: 1975, to: 1994, topic: 'geld',

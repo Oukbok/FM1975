@@ -14,6 +14,9 @@ import { ERA_TIPS, eraFor, eraTipsFor } from '../src/data/briefings/eraTips';
 import { seasonTasks } from '../src/game/seasonTasks';
 import { situationOf } from '../src/game/seasonBriefing';
 import { MENU_STRUCTURE } from '../src/shell/navigation';
+import { briefingArticles } from '../src/game/briefingArticle';
+import { storiesOf } from '../src/game/briefingStories';
+import { storyBody, storyKeys } from '../src/data/briefings/articles';
 
 let seed = 1975;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -159,4 +162,32 @@ expect(ids(seasonTasks(g, { ...sit, goal: 'Meisterschaft', rank: 9, of: 18 })).i
 const unlocks = seasonTasks(g, sit, gameChangesFor(1993));
 expect(unlocks.some((t) => t.id.startsWith('new-') && whereOk(t.where)), '1993/94: Neu im Umfeld nicht als Aufgabe');
 console.log(`Aufgaben ${g.season}: ${base.map((t) => `${t.level}:${t.title}`).join(' | ')}`);
+
+// Lange Artikel (Wunsch Pascal 12/2026): jedes Ereignis hat einen eigenen Text, jede Karte genug Inhalt,
+// kein verwaister Text, kein Frauenfußball (Pascal 12/2026, dauerhaft).
+const WOMEN = /Frauen-?(WM|EM|Liga|Nationalm|Nationalelf|fußball)|Frauenfußball|Weltmeisterinnen|Nationalspielerinnen/;
+const usedKeys = new Set<string>(); const shortList = new Set<string>();
+let arts = 0, chars = 0, shortest = Infinity, shortestId = '';
+for (let y = 1975; y <= 2034; y++) {
+  const season = `${y}/${String((y + 1) % 100).padStart(2, '0')}`;
+  for (const first of [false, true]) for (const tier of [1, 2, 3, 4]) {
+    const b = composeBriefing(season, { first, tier });
+    for (const s of storiesOf(b)) {
+      expect(storyBody(y, s.title), `${season}: kein ausführlicher Text für „${s.title}“`);
+      usedKeys.add(`${y}|${s.title}`);
+    }
+    for (const a of briefingArticles(b)) {
+      const text = [a.lead, ...a.paras.map((p) => `${p.head ?? ''} ${p.text}`)].join(' ');
+      expect(!WOMEN.test(text + a.title), `${season}: Frauenfußball im Artikel „${a.title}“`);
+      expect(!/undefined|NaN|\{|\}/.test(text), `${season}: Platzhalter im Artikel „${a.title}“`);
+      const own = a.paras.filter((p) => !p.head || !b.football.concat(b.society).some((x) => x.title === p.head)).map((p) => p.text).join(' ');
+      arts++; chars += own.length;
+      if (own.length < shortest) { shortest = own.length; shortestId = `${season} ${a.title}`; }
+      if (own.length < 400) shortList.add(`${a.title} (${own.length})`); expect(own.length >= 300, `${season}: Artikel „${a.title}“ zu kurz (${own.length} Zeichen)`);
+    }
+  }
+}
+if (shortList.size) console.log('Kurz:', [...shortList].join(' · '));
+for (const k of storyKeys()) expect(usedKeys.has(k), `Text ohne Ereignis: ${k}`);
+console.log(`Artikel: ${arts} geprüft, Eigentext im Schnitt ${Math.round(chars / arts)} Zeichen, kürzester ${shortest} (${shortestId})`);
 console.log('Briefing-Test OK');

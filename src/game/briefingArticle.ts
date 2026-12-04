@@ -2,9 +2,10 @@
 // BRIEFING-ARTIKEL — vollständiger Artikel zu einem Thema der Briefing-Seite
 // (Aufmacher, Nebenthemen, Karten „Neu im Spiel“), angezeigt im Popup
 // views/office/briefing/ArticleModal.tsx (Wunsch Pascal 12/2026).
-// Die redaktionellen Texte sind kurz (ein bis zwei Sätze). Der Artikel baut sie
-// aus vorhandenen Inhalten aus – nichts wird erfunden:
-//   • Einordnung je Thema (kurze, zeitlose Sätze, fest je Titel gewählt)
+// Die redaktionellen Kurztexte (ein bis zwei Sätze) werden zu einem langen Artikel:
+//   • eigener ausführlicher Text je Ereignis/Karte (data/briefings/articles/,
+//     Wunsch Pascal 12/2026 „deutlich länger“); fehlt er, eine Einordnung je Thema
+//     (kurze, zeitlose Sätze, fest je Titel gewählt)
 //   • weitere Meldungen derselben Saison zum selben Thema bzw. Ressort
 //   • „Damals & heute“ aus den Unterschieden zum heutigen Fußball
 //   • „Was es für dich bedeutet“ (inGame/where) und ein Epochen-Tipp zum Thema
@@ -14,6 +15,8 @@ import { briefingPhoto } from '../data/briefingImages';
 import type { GameChangeKind } from './briefingChanges';
 import { cardsOf, storiesOf, type Card, type Story } from './briefingStories';
 import { localEraTips, type SeasonBriefing } from './seasonBriefing';
+import { cardBody, storyBody, type BodyPara } from '../data/briefings/articles';
+import { localCurrencyText } from '../engine/moneyText';
 
 export interface ArticlePara { head?: string; text: string }
 export interface Article {
@@ -95,6 +98,29 @@ function splitLead(text: string): { lead: string; rest: string } {
   return { lead: text, rest: '' };
 }
 
+/** Ausführliche Absätze in der Heimatwährung; Absätze nur über D-Mark/Euro fallen im Ausland weg. */
+function bodyParas(body: BodyPara[] | undefined, year: number): ArticlePara[] {
+  return (body ?? []).flatMap((p) => {
+    const [head, raw] = typeof p === 'string' ? [undefined, p] : p;
+    const text = localCurrencyText(raw, year);
+    return text ? [{ head, text }] : [];
+  });
+}
+
+/** Sätze mit nachfolgendem Leerraum (Grenze nur nach einem Wort, nicht nach „1.“ oder „z.“). */
+const sentences = (t: string) => t.split(/(?<=[a-zäöüß)]{2}[.!?][“"]?\s+)(?=[A-ZÄÖÜ„"])/);
+
+/** Einstieg + ausführlicher Text; ohne eigenen Text die Einordnung je Thema. */
+function mainParas(rest: string, body: ArticlePara[], ctx: string): ArticlePara[] {
+  if (!body.length) return [{ text: [rest, ctx].filter(Boolean).join(' ') }];
+  // Sätze des Kurztexts, die der ausführliche Text ohnehin erzählt, nicht doppelt bringen.
+  const all = body.map((p) => p.text).join(' ');
+  const own = sentences(rest).filter((x) => { const n = words(x).size; return n < 3 || overlap(x, all) / n < 0.6; }).join('').trim();
+  if (own) return [{ text: own }, ...body];
+  const [first, ...more] = body;
+  return [{ text: first.text }, ...more];
+}
+
 /** Passende Unterschiede zu heute: gleiches Thema, bevorzugt mit Wortbezug; höchstens zwei. */
 function comparesFor(b: SeasonBriefing, topic: BriefingTopic, about: string, skip?: DifferenceToToday): Article['compare'] {
   const all = [...b.started, ...b.ended, ...b.lastSeason, ...b.differences.flatMap((g) => g.items)];
@@ -113,9 +139,11 @@ function tipFor(b: SeasonBriefing, topic: BriefingTopic, title: string): Article
 }
 
 /** Weitere Meldungen der Saison: gleiches Thema zuerst, dann gleiches Ressort; ohne die anderen Artikel der Seite. */
-function siblings(b: SeasonBriefing, self: string, topic: BriefingTopic, society: boolean, onPage: Set<string>): ArticlePara[] {
+function siblings(b: SeasonBriefing, self: string, topic: BriefingTopic, society: boolean, onPage: Set<string>, told = ''): ArticlePara[] {
   const items: BriefingItem[] = society ? b.society : b.football;
-  const rest = items.filter((x) => x.title !== self);
+  // Meldungen, die der ausführliche Text schon erzählt (z. B. „Erstes WM-Elfmeterschießen“ im Artikel zum WM-Finale), fallen weg.
+  const covered = (t: string) => { const n = words(t).size; return n > 0 && overlap(t, told) >= Math.max(1, Math.ceil(n / 2)); };
+  const rest = items.filter((x) => x.title !== self && !covered(x.title));
   const fresh = rest.filter((x) => !onPage.has(x.title));
   const pool = (fresh.length ? fresh : rest).sort((x, y) => Number(y.topic === topic) - Number(x.topic === topic));
   return pool.slice(0, 2).map((x) => ({ head: x.title, text: x.text + (x.inGame ? ` Im Spiel: ${x.inGame}.` : '') }));
@@ -126,7 +154,8 @@ function fromStory(b: SeasonBriefing, s: Story, i: number, onPage: Set<string>, 
   const society = s.kicker === 'Gesellschaft';
   const { lead, rest } = splitLead(s.text);
   const ctx = CONTEXT[s.topic][hash(s.title) % 2];
-  const paras: ArticlePara[] = [{ text: rest ? `${rest} ${ctx}` : ctx }, ...siblings(b, s.title, s.topic, society, onPage)];
+  const body = bodyParas(storyBody(b.startYear, s.title), b.startYear);
+  const paras: ArticlePara[] = [...mainParas(rest, body, ctx), ...siblings(b, s.title, s.topic, society, onPage, body.map((p) => p.text).join(' '))];
   return {
     id: `s${i}`, rubric: s.kicker, section: meta.label, icon: meta.icon, title: s.title, lead,
     photo: briefingPhoto(s.key, s.topic), caption: s.inGame ?? b.headline, dateLine, paras,
@@ -147,7 +176,7 @@ function fromCard(b: SeasonBriefing, c: Card, i: number, shown: Set<string>, dat
       .map((x) => ({ head: x.title, text: x.text }));
     return {
       ...base, lead, caption: ch.where ?? `Gilt ab der Saison ${b.season}`,
-      paras: [{ text: [rest, CONTEXT[topic][hash(ch.title) % 2]].filter(Boolean).join(' ') }, ...more],
+      paras: [...mainParas(rest, bodyParas(cardBody(ch.title, ch.text), b.startYear), CONTEXT[topic][hash(ch.title) % 2]), ...more],
       compare: comparesFor(b, topic, `${ch.title} ${ch.text}`),
       impact: { text: ch.where ? `Zu finden unter ${ch.where}.` : 'Gilt ab dieser Saison automatisch für alle Vereine.', where: ch.where, source: ch.source },
       tip: tipFor(b, topic, ch.title),
@@ -159,7 +188,7 @@ function fromCard(b: SeasonBriefing, c: Card, i: number, shown: Set<string>, dat
     const when = src.ended ? `Die alte Regelung galt ${d.from === d.to ? `in der Saison ${seasonOf(d.from)}` : `von ${seasonOf(d.from)} bis ${seasonOf(d.to)}`} – nun ist sie Geschichte.` : `So bleibt es bis zur Saison ${seasonOf(d.to)}. Erst danach gilt, was heute selbstverständlich ist.`;
     return {
       ...base, lead, caption: `${span(d)} · ${topicMeta(d.topic).label}`,
-      paras: [{ text: `${when} ${CONTEXT[d.topic][hash(d.title) % 2]}` },
+      paras: [...mainParas(when, bodyParas(cardBody(src.ended ? `Vorbei: ${d.title}` : d.title, d.then), b.startYear), CONTEXT[d.topic][hash(d.title) % 2]),
         ...[...b.started, ...b.ended].filter((x) => x !== d && !shown.has(x.title) && !shown.has(`Vorbei: ${x.title}`)).slice(0, 2)
           .map((x) => ({ head: b.ended.includes(x) ? `Ebenfalls vorbei: ${x.title}` : x.title, text: b.ended.includes(x) ? x.today : x.then }))],
       compare: [{ title: d.title, then: d.then, today: d.today, span: span(d) }, ...comparesFor(b, d.topic, `${d.title} ${d.then}`, d).slice(0, 1)],
@@ -170,7 +199,7 @@ function fromCard(b: SeasonBriefing, c: Card, i: number, shown: Set<string>, dat
   const { lead, rest } = splitLead(t.text);
   return {
     ...base, lead, caption: topicMeta(t.topic).label,
-    paras: [{ text: [rest, CONTEXT[t.topic][hash(t.title) % 2]].filter(Boolean).join(' ') },
+    paras: [...mainParas(rest, bodyParas(cardBody(t.title, t.text), b.startYear), CONTEXT[t.topic][hash(t.title) % 2]),
       ...localEraTips(b.startYear).filter((x) => x.title !== t.title && !shown.has(x.title))
         .sort((x, y) => Number(y.topic === t.topic) - Number(x.topic === t.topic)).slice(0, 2)
         .map((x) => ({ head: x.title, text: `${x.text} ${x.inGame}` }))],
@@ -180,6 +209,24 @@ function fromCard(b: SeasonBriefing, c: Card, i: number, shown: Set<string>, dat
   };
 }
 
+/**
+ * Sätze im Text, die Vorspann, „Was es für dich bedeutet“ oder den Epochen-Tipp nur wiederholen, fallen weg
+ * (die ausführlichen Texte erzählen manches nach, was Kurztext und Seitenleiste schon sagen).
+ */
+function dropRepeats(a: Article): Article {
+  const shown = [a.lead, a.impact?.text, a.tip?.inGame, a.tip?.text].filter(Boolean) as string[];
+  const repeats = (sentence: string) => {
+    const n = words(sentence).size;
+    return n >= 4 && shown.some((t) => overlap(sentence, t) / n >= 0.6);
+  };
+  const paras = a.paras.flatMap((p, i) => {
+    if (i > 0 && p.head && !p.text) return [];
+    const kept = sentences(p.text).filter((x) => !repeats(x)).join('').trim();
+    return kept ? [{ ...p, text: kept }] : [];
+  });
+  return { ...a, paras: paras.length ? paras : a.paras };
+}
+
 /** Alle Artikel der Briefing-Seite in Anzeigereihenfolge: Aufmacher, Nebenthemen, Karten „Neu im Spiel“. */
 export function briefingArticles(b: SeasonBriefing): Article[] {
   const st = storiesOf(b);
@@ -187,5 +234,5 @@ export function briefingArticles(b: SeasonBriefing): Article[] {
   const onPage = new Set(st.map((s) => s.title));
   const shown = new Set(cards.map((c) => c.title));
   const dateLine = `${MONTHS[6]} ${b.startYear}`;
-  return [...st.map((s, i) => fromStory(b, s, i, onPage, dateLine)), ...cards.map((c, i) => fromCard(b, c, i, shown, dateLine))];
+  return [...st.map((s, i) => fromStory(b, s, i, onPage, dateLine)), ...cards.map((c, i) => fromCard(b, c, i, shown, dateLine))].map(dropRepeats);
 }

@@ -78,9 +78,8 @@ export const SEASONS_2000: SeasonBriefingEntry[] = [
   // ---------------------------------------------------------------------------
   {
     season: '2003/04',
-    headline: 'Weltmeisterinnen und Sportwissenschaft',
+    headline: 'Athletiktrainer und Datenflut',
     football: [
-      { topic: 'liga', title: 'Frauen werden Weltmeister', text: 'Im Oktober 2003 gewinnt die Frauen-Nationalmannschaft in den USA erstmals die WM, per Golden Goal im Finale gegen Schweden.' },
       { topic: 'liga', title: 'Achtelfinale statt Zwischenrunde', text: 'In der Meisterliga folgt auf die Gruppenphase nun ein Achtelfinale mit Hin- und Rückspiel.' },
       { topic: 'taktik', title: 'Athletik und Medienprofis', text: 'Athletiktrainer, Leistungsdiagnostik und professionelle Medienabteilungen ziehen in die Vereine ein.', inGame: 'Neue Mitarbeiterrollen und ein Leistungszentrum auf dem Vereinsgelände werden verfügbar.' },
       { topic: 'medien', title: 'Mehr Zahlen im Fernsehen', text: 'Datenanbieter erfassen immer mehr: Passquoten und erste Laufwerte tauchen in Übertragungen auf.', inGame: 'Spielberichte zeigen jetzt Pässe und Laufdistanz.' },
@@ -154,7 +153,6 @@ export const SEASONS_2000: SeasonBriefingEntry[] = [
     season: '2007/08',
     headline: 'Das Smartphone kommt',
     football: [
-      { topic: 'liga', title: 'Wieder Weltmeisterinnen', text: 'Im September 2007 verteidigen die deutschen Frauen in China ihren WM-Titel – ohne ein einziges Gegentor im Turnier.' },
       { topic: 'medien', title: 'Der alte Bezahlsender ist zurück', text: 'Nach dem Fehlstart des Kabelsenders zeigt der alte Bezahlsender die Live-Spiele wieder, per Sublizenz.' },
       { topic: 'liga', title: 'Letzter Auftaktpokal', text: 'Im Juli 2007 wird der Auftaktpokal zum letzten Mal ausgespielt.' },
       { topic: 'liga', title: 'Kampf um die 3. Liga', text: 'Zur Saison 2008/09 kommt eine eingleisige 3. Liga. Die Regionalligisten spielen um die Startplätze.', inGame: 'In der Regionalliga zählt diese Saison doppelt: Die Besten jeder Staffel qualifizieren sich für die neue 3. Liga.' },
@@ -205,13 +203,12 @@ export const SEASONS_2000: SeasonBriefingEntry[] = [
   // ---------------------------------------------------------------------------
   {
     season: '2010/11',
-    headline: 'Fairplay-Regeln und Frauen-WM',
+    headline: 'Fairplay-Regeln und Winterlager am Golf',
     football: [
       { topic: 'geld', title: 'Finanzielles Fairplay', text: 'Der Europaverband beschließt 2010 das Finanzielle Fairplay: Wer europäisch spielen will, darf auf Dauer nicht mehr ausgeben, als er einnimmt.', inGame: 'Ab 2011/12 prüft das Spiel nach jeder Saison die Bilanz der letzten Jahre.' },
       { topic: 'liga', title: 'WM-Vergaben an Russland und Katar', text: 'Im Dezember 2010 vergibt der Weltverband die WM 2018 an Russland und die WM 2022 an Katar. Die Kritik reißt nicht ab.' },
       { topic: 'taktik', title: 'Winterlager in Katar', text: 'Im Januar 2011 schlägt München Rot sein Winterquartier erstmals in Doha auf: perfekte Plätze, gute Sponsorenkontakte.', inGame: 'Katar wird als Winterziel für Spitzenvereine buchbar (Training › Trainingslager).' },
       { topic: 'taktik', title: 'Ballbesitz als Maßstab', text: 'Spaniens Weltmeister und Barcelona machen Kurzpassspiel und sofortiges Pressing zum Vorbild für ganz Europa.' },
-      { topic: 'liga', title: 'Frauen-WM in Deutschland', text: 'Im Sommer 2011 richtet Deutschland die Frauen-WM aus; die Stadien sind gut gefüllt, die Quoten hoch.' },
       { topic: 'geld', title: 'Trikots weltweit online', text: 'Vereine verkaufen Fanartikel über eigene Onlineshops in alle Welt.', inGame: 'Ein internationaler Onlineshop ist baubar.' },
     ],
     society: [
@@ -284,7 +281,6 @@ export const SEASONS_2000: SeasonBriefingEntry[] = [
       { topic: 'regeln', title: 'Torlinientechnik beschlossen', text: 'Im Dezember 2014 stimmen die Vereine der 1. Liga für Torlinientechnik ab 2015/16.' },
       { topic: 'geld', title: 'Polizeikosten für Vereine', text: 'Bremen will Vereine an den Polizeikosten von Hochrisikospielen beteiligen; im April 2015 geht ein erster Bescheid von rund 425.000 Euro an den Ligaverband.', inGame: 'Ab 2015 können Polizeigebühren für Hochrisikospiele anfallen.' },
       { topic: 'geld', title: 'Milliarden aus England', text: 'Im Februar 2015 verkauft die englische 1. Liga ihre TV-Rechte ab 2016 für über fünf Milliarden Pfund. Der Druck auf die 1. Liga wächst.' },
-      { topic: 'liga', title: 'Frauen-WM in Kanada', text: 'Im Sommer 2015 spielen erstmals 24 Teams um den Titel der Frauen-WM.' },
     ],
     society: [
       { topic: 'alltag', title: 'Der Mindestlohn kommt', text: 'Seit dem 1. Januar 2015 gilt ein gesetzlicher Mindestlohn von 8,50 Euro pro Stunde.' },
@@ -356,7 +352,6 @@ export const SEASONS_2000: SeasonBriefingEntry[] = [
       { topic: 'liga', title: 'Nationenliga', text: 'Im September 2018 startet die Nationenliga und ersetzt viele Freundschaftsspiele.' },
       { topic: 'medien', title: 'Königsklasse im Pay-TV', text: 'Die Meisterliga läuft ab 2018/19 fast nur noch im Bezahlfernsehen und beim Streaming.' },
       { topic: 'regeln', title: 'VAR in Europa', text: 'Ab dem Achtelfinale 2018/19 setzt auch die Meisterliga den Video-Assistenten ein.' },
-      { topic: 'liga', title: 'Frauen-WM in Frankreich', text: 'Im Sommer 2019 erreicht die Frauen-WM in Frankreich Rekordquoten.' },
     ],
     society: [
       { topic: 'alltag', title: 'Hitze und Dürre', text: 'Der Sommer 2018 ist extrem heiß und trocken; Rasenplätze verbrennen, Landwirte klagen über Ernteausfälle.' },
@@ -427,7 +422,6 @@ export const SEASONS_2000: SeasonBriefingEntry[] = [
     football: [
       { topic: 'liga', title: 'WM im Winter', text: 'Vom 20. November bis 18. Dezember 2022 findet die WM in Katar statt. Die 1. Liga pausiert von Mitte November bis in den Januar.' },
       { topic: 'medien', title: 'Streit um die Binde', text: 'Der Weltverband droht mit Gelben Karten für eine bunte Kapitänsbinde gegen Diskriminierung; die deutsche Elf hält sich beim Mannschaftsfoto den Mund zu.' },
-      { topic: 'liga', title: 'Frauenfußball-Boom', text: 'Das EM-Finale der Frauen im Juli 2022 sehen in Deutschland fast 18 Millionen im Fernsehen; die Frauen-Liga meldet Zuschauerrekorde.' },
       { topic: 'geld', title: 'Investor abgelehnt', text: 'Im Mai 2023 verfehlt der Plan, einen Investor an den Medienerlösen der Liga zu beteiligen, die nötige Mehrheit.' },
       { topic: 'geld', title: 'Die Zinswende', text: 'Ab Juli 2022 erhöht die EZB die Zinsen in schnellen Schritten; Kredite werden deutlich teurer.', inGame: 'Kreditzinsen für Stadionprojekte steigen wieder.' },
     ],
@@ -447,7 +441,6 @@ export const SEASONS_2000: SeasonBriefingEntry[] = [
       { topic: 'medien', title: 'Tennisball-Proteste', text: 'Im Dezember 2023 stimmt die Liga einem Investorenmodell zu. Fans werfen Tennisbälle und Schokotaler, im Februar 2024 wird der Prozess gestoppt.' },
       { topic: 'geld', title: 'Rekordtransfer nach München', text: 'Im August 2023 wechselt Englands Kapitän für rund 100 Mio. Euro zu München Rot – Rekord in der 1. Liga.' },
       { topic: 'geld', title: 'Kaderkosten-Quote', text: 'Der Europaverband begrenzt die Ausgaben für Gehälter, Ablösen und Berater schrittweise: 90 Prozent der Einnahmen 2023, 80 Prozent 2024, 70 Prozent ab 2025.' },
-      { topic: 'liga', title: 'Frauen-WM in Australien und Neuseeland', text: 'Im Sommer 2023 spielen erstmals 32 Teams um den Titel der Frauen-WM.' },
     ],
     society: [
       { topic: 'alltag', title: 'Streit ums Heizungsgesetz', text: 'Seit Januar 2024 sollen neue Heizungen überwiegend mit erneuerbarer Energie laufen; der Streit darüber prägte den Sommer 2023.' },
@@ -483,7 +476,6 @@ export const SEASONS_2000: SeasonBriefingEntry[] = [
       { topic: 'regeln', title: 'Schiedsrichter erklären sich', text: 'Nach Überprüfungen am Monitor sagt der Schiedsrichter seine Entscheidung im Stadion durch.' },
       { topic: 'regeln', title: 'Acht Sekunden für den Torwart', text: 'Hält der Torwart den Ball länger als acht Sekunden, gibt es Eckstoß für den Gegner statt eines indirekten Freistoßes.' },
       { topic: 'geld', title: 'Neuer Medienvertrag', text: 'Bis 2028/29 erhält die Liga im Schnitt rund 1,12 Milliarden Euro pro Saison aus der nationalen Vermarktung.' },
-      { topic: 'liga', title: 'Frauen-Liga wächst', text: 'Die Frauen-Liga spielt erstmals mit 14 statt 12 Teams. Im Dezember 2025 erhält Deutschland die Frauen-EM 2029.' },
       { topic: 'liga', title: 'WM mit 48 Teams', text: 'Im Sommer 2026 spielen in den USA, Kanada und Mexiko erstmals 48 Nationen in 104 Spielen um den Titel.' },
     ],
     society: [
@@ -503,7 +495,6 @@ export const SEASONS_2000: SeasonBriefingEntry[] = [
       { topic: 'regeln', title: 'Mehr Arbeit für den VAR', text: 'Der Video-Assistent darf nun auch bei klar falscher Gelb-Roter Karte und bei Verwechslungen eingreifen.' },
       { topic: 'liga', title: 'Der Ligaverband heißt wie die Liga', text: 'Der Ligaverband tritt nur noch unter dem Namen seiner Liga auf; die Vereine haben das im März 2026 einstimmig beschlossen.' },
       { topic: 'regeln', title: 'Abschied vom „Kölner Keller“', text: 'Ab der Rückrunde testet der Video-Assistent auf dem Verbandscampus in Frankfurt; der Umzug aus Köln ist für Sommer 2027 geplant.' },
-      { topic: 'liga', title: 'Frauen-WM in Brasilien', text: 'Im Sommer 2027 findet die Frauen-WM erstmals in Südamerika statt.' },
     ],
     society: [
       { topic: 'alltag', title: 'Mindestlohn 14,60 Euro', text: 'Zum 1. Januar 2027 steigt der Mindestlohn wie beschlossen auf 14,60 Euro.' },
@@ -529,10 +520,9 @@ export const SEASONS_2000: SeasonBriefingEntry[] = [
   // ---------------------------------------------------------------------------
   {
     season: '2028/29',
-    headline: 'Olympia in L.A., Frauen-EM daheim',
+    headline: 'Olympischer Sommer in Los Angeles',
     football: [
-      { topic: 'liga', title: 'Olympia in Los Angeles', text: 'Im Sommer 2028 finden die Olympischen Spiele in Los Angeles statt, mit Fußballturnieren für Frauen und Männer.' },
-      { topic: 'liga', title: 'Frauen-EM in Deutschland', text: 'Im Sommer 2029 richtet Deutschland die Frauen-EM aus.' },
+      { topic: 'liga', title: 'Olympia in Los Angeles', text: 'Im Sommer 2028 finden die Olympischen Spiele in Los Angeles statt, mit dem olympischen Fußballturnier für U23-Auswahlen.' },
       { topic: 'geld', title: 'Letzte Saison des TV-Vertrags', text: 'Der laufende Medienvertrag endet mit dieser Saison. Spielwelt-Ausblick: Streamingdienste und Plattformen bieten um die nächste Rechteperiode mit.' },
     ],
     society: [
@@ -560,7 +550,6 @@ export const SEASONS_2000: SeasonBriefingEntry[] = [
     headline: 'Streit um Europas Spitze',
     football: [
       { topic: 'liga', title: 'Druck der Großklubs', text: 'Spielwelt-Ausblick: Europäische Großvereine drohen mit einer geschlossenen Liga; die Verbände suchen einen Kompromiss.', inGame: 'Die Chronik meldet den Streit; am Ende steht eine erweiterte Meisterliga.' },
-      { topic: 'liga', title: 'Frauen-WM in Nordamerika', text: 'Im Sommer 2031 soll die Frauen-WM mit 48 Teams in den USA, Mexiko, Costa Rica und Jamaika stattfinden; der Weltverband will sie im November 2026 formell vergeben.' },
       { topic: 'taktik', title: 'Nachwuchs im Wettbewerb', text: 'Spielwelt-Ausblick: Der Kampf um Talente beginnt immer früher; Vereine investieren in Scouting und Internate.' },
     ],
     society: [
@@ -575,7 +564,6 @@ export const SEASONS_2000: SeasonBriefingEntry[] = [
     football: [
       { topic: 'liga', title: 'EM 2032', text: 'Im Sommer 2032 richten Italien und die Türkei gemeinsam die EM aus.' },
       { topic: 'medien', title: 'Anstoßzeiten für die Welt', text: 'Spielwelt-Ausblick: Die Liga diskutiert, ob Spiele zu Zeiten angepfiffen werden sollen, die auch in Asien und Amerika gut passen.' },
-      { topic: 'liga', title: 'Frauenfußball als eigene Marke', text: 'Spielwelt-Ausblick: Die Frauen-Liga vermarktet sich zunehmend eigenständig und verhandelt eigene Medienverträge.' },
     ],
     society: [
       { topic: 'alltag', title: 'Wohnen in der Stadt', text: 'Bezahlbarer Wohnraum bleibt in Großstädten knapp; viele Fans pendeln weite Wege zum Stadion.' },
@@ -617,7 +605,6 @@ export const SEASONS_2000: SeasonBriefingEntry[] = [
     football: [
       { topic: 'geld', title: 'Gehaltsquote als Lizenzauflage', text: 'Seit 2025 dürfen Kaderkosten im Europapokal höchstens 70 Prozent der Einnahmen betragen. Spielwelt-Ausblick: Die Quote wird zur festen Lizenzauflage mit Transfersperren.', inGame: 'Ab 2034/35 ersetzt eine Gehaltsquote von 70 Prozent im Spiel das Finanzielle Fairplay.' },
       { topic: 'liga', title: 'WM in Saudi-Arabien', text: 'Die WM 2034 findet in Saudi-Arabien statt; der genaue Termin steht noch nicht fest.' },
-      { topic: 'liga', title: 'Frauen-WM 2035', text: 'Großbritannien ist einziger Bewerber für die Frauen-WM 2035; die formelle Vergabe ist für November 2026 geplant.' },
     ],
     society: [
       { topic: 'alltag', title: 'Neuwagen ohne Abgas?', text: 'Die EU-Flottenregeln zielen auf 2035 für emissionsfreie Neuwagen; wie streng sie bleiben, wird weiter diskutiert.' },
@@ -642,9 +629,6 @@ export const SEASONS_2000: SeasonBriefingEntry[] = [
 // Regeln 2026/27: https://www.bundesliga.com/de/bundesliga/news/regelanderungen-saison-2026-27-neue-regeln-38031
 // Neues 2026/27 (Name, Ball): https://www.bundesliga.com/en/bundesliga/news/what-s-new-2026-27-germany-s-top-flight-rules-match-ball-name-37628
 // Video Assist Center Frankfurt: https://www.dfb.de/news/ab-2027-video-assist-center-zieht-von-koeln-an-den-dfb-campus-nach-frankfurt
-// Frauen-Bundesliga 14 Teams: https://www.dfb.de/news/detail/google-pixel-frauen-bundesliga-ab-2526-mit-14-teams-262626
-// Frauen-EM 2029: https://dfb.de/news/dfb-to-host-uefa-womens-euro-2029
-// Frauen-WM 2031/2035: https://en.wikipedia.org/wiki/2031_FIFA_Women%27s_World_Cup
 // Neuer Wehrdienst 2026: https://www.bundesregierung.de/breg-de/aktuelles/antworten-zum-neuen-wehrdienst-2397476
 // Spielinterne Daten/Recherche: docs/research/football-history-design-data-1975-2030.md,
 //   data/timeline.ts, data/indoorHistory.ts, data/campDestinations.ts,
