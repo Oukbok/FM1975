@@ -146,8 +146,9 @@ export function baseStrength(n: NationDef, year: number): number {
 export const SUCCESSOR: Record<string, string> = { URS: 'RUS', YUG: 'SRB', TCH: 'CZE', GDR: 'GER', YAR: 'YEM', YMD: 'YEM', ANT: 'CUW' };
 
 /** WM/EM und die Turniere aus data/continentalCups.ts (Südamerika, Afrika, Asien, Nord-/Mittelamerika,
- *  Ozeanien, Turnier der Kontinentalmeister, Duell der Kontinentalmeister). */
-export type TournamentKind = 'WM' | 'EM' | 'SA' | 'AF' | 'AS' | 'NA' | 'OC' | 'KM' | 'FI';
+ *  Ozeanien, Turnier der Kontinentalmeister, Duell der Kontinentalmeister, Endrunden der Nationenliga
+ *  Europa `NL` und Nord-/Mittelamerika `NN`). */
+export type TournamentKind = 'WM' | 'EM' | 'SA' | 'AF' | 'AS' | 'NA' | 'OC' | 'KM' | 'FI' | 'NL' | 'NN';
 /** Format eines Turniers abseits der WM/EM-Standards (game/national/tournament.ts). */
 export interface CupFormat {
   /** Gruppen (0 = gleich K.-o.) und wie viele je Gruppe weiterkommen. */

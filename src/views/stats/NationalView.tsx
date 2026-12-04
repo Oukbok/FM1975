@@ -6,6 +6,7 @@
 // Logik: game/national/ (nationalGame.ts, pool.ts, tournament.ts, ranking.ts).
 // =============================================================================
 import { KIND_NAME, KIND_SHORT } from '../../data/continentalCups';
+import { QualificationBox, runningCampaignOf } from './national/QualificationBox';
 import type { TournamentKind } from '../../data/nationalTeams';
 import { HOME_LEAGUE_TEXT } from '../../game/national/fill';
 import { LinkedText } from '../../ui/LinkedText';
@@ -120,7 +121,10 @@ function NationalOverview({ g, onGoto }: { g: Game; onGoto?: (s: Screen) => void
   const inSquad = new Set(squad.map((c) => c.id));
   const mine = club.playerIds.map((id) => g.players[id]).filter((p) => p && (p.intl?.caps || awayIds.has(p.id) || inSquad.has(p.id)))
     .sort((a, b) => (b.intl?.caps ?? 0) - (a.intl?.caps ?? 0));
-  const t = relevantTournament(g, home);
+  const t0 = relevantTournament(g, home);
+  // Kein Turnier mit der eigenen Nation: laufende Qualifikation/Nationenliga zeigen.
+  const qual = t0 && t0.teams.includes(home) && today <= t0.end ? null : runningCampaignOf(g, home);
+  const t = qual ? null : t0;
   const [tab, setTab] = useState<'spiele' | 'sieger'>('spiele');
   const coach = home === 'GER' ? 'der Bundestrainer' : 'der Nationaltrainer';
   const cName = (id: string) => g.clubs[id]?.name ?? worldClubInfo(g, id)?.name ?? clubNameOf(g, id);
@@ -170,8 +174,9 @@ function NationalOverview({ g, onGoto }: { g: Game; onGoto?: (s: Screen) => void
         ) : <Empty icon="international">Noch kein Nationalspieler in deinem Kader.</Empty>}
       </DashBox>
 
-      <DashBox title={t ? <span className="kv-flag">{tName(t)} <LinkedText g={g} text={t.place} />{t.hosts.map((h) => <NatFlag key={h} nat={h} />)}</span> : 'Turnier'} span={2}>
+      <DashBox title={t ? <span className="kv-flag">{tName(t)} <LinkedText g={g} text={t.place} />{t.hosts.map((h) => <NatFlag key={h} nat={h} />)}</span> : qual ? (qual.mode === 'NL' ? `${KIND_NAME[qual.kind]} ${qual.year}/${String(qual.year + 1).slice(2)}` : `Qualifikation ${KIND_NAME[qual.kind]} ${qual.year}`) : 'Turnier'} span={2}>
         {t ? <TournamentBox t={t} today={today} home={home} mine={job?.nat} />
+          : qual ? <QualificationBox g={g} kind={qual.kind} year={qual.year} home={home} mine={job?.nat} only={home} />
           : <Empty icon="trophy">{next.find((x) => /meisterschaft/.test(x.text))?.text ?? 'Kein Turnier angesetzt.'} – Aufgebote und Spielplan 25 Tage vor dem Anpfiff.</Empty>}
       </DashBox>
 

@@ -71,7 +71,7 @@ export function eloK(kind: string): number {
   if (kind === 'EM') return 50;
   // Kontinentalturniere wie das Vorbild der Weltrangliste: K 50 (Kontinentalmeister 50, Ozeanien weniger).
   if (kind === 'SA' || kind === 'AF' || kind === 'AS' || kind === 'NA' || kind === 'KM' || kind === 'FI') return 50;
-  if (kind === 'OC') return 40;
+  if (kind === 'OC' || kind === 'NL' || kind === 'NN') return 40;
   if (/Qualifikation|Nationenliga|Nations League/.test(kind)) return 40;
   return 20;
 }

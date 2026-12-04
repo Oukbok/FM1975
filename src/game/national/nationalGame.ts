@@ -49,6 +49,7 @@ import { recordTournament, recordWindowMatches } from './intlRecord';
 import { natTournamentName } from '../../data/competitions/overrides';
 import { archiveTournament, type PastTournament } from './tournamentArchive';
 import { fillById } from './fill';
+import { campaignField, finishCampaigns, planCampaigns, playCampaignDate, type NlSeed, type QualCampaign } from './qualification';
 
 export interface IntlWindow { from: string; dates: string[]; matches: NtMatch[]; label: string; squads: Record<string, string[]>; done?: boolean }
 export interface TournamentRecord { kind: TournamentKind; year: number; place: string; winner: string; runnerUp: string; home: string; topScorer?: [string, string, number] }
@@ -64,6 +65,9 @@ export interface NationalState {
   past?: PastTournament[];
   /** Kontinentalturniere, die gerade laufen oder kürzlich endeten (optional, 12/2026). */
   cups?: Tournament[];
+  /** Qualifikationsgruppen und Nationenliga (optional, game/national/qualification.ts). */
+  quals?: QualCampaign[];
+  nlSeed?: NlSeed;
 }
 type G = Game & { national?: NationalState };
 
@@ -161,15 +165,20 @@ function startWindow(g: Game, st: NationalState, w: IntlWindow): void {
     w.squads[n] = sq.map((c) => c.id);
   }
   for (const date of w.dates) {
-    // Paarungen im Verband (Zufall je Termin).
+    // Erst Qualifikation/Nationenliga (qualification.ts), dann Freundschaftsspiele im Verband (Zufall je Termin).
+    const busy = new Set<string>();
+    for (const m of playCampaignDate(st, date, (c) => strength.get(c) ?? 60, r, busy)) {
+      m.scorers = [...pickScorers(squads.get(m.a) ?? [], m.a, m.ga, r), ...pickScorers(squads.get(m.b) ?? [], m.b, m.gb, r)];
+      w.matches.push(m);
+    }
     const byConf = new Map<string, string[]>();
-    for (const n of nats) { const c = confOf(NATION_BY_CODE[n], year); byConf.set(c, [...(byConf.get(c) ?? []), n]); }
+    for (const n of nats) { if (busy.has(n)) continue; const c = confOf(NATION_BY_CODE[n], year); byConf.set(c, [...(byConf.get(c) ?? []), n]); }
     for (const list of byConf.values()) {
       const l = [...list].sort(() => r() - 0.5);
       for (let i = 0; i + 1 < l.length; i += 2) {
         const a = l[i], b = l[i + 1];
         const res = simMatchGoals(strength.get(a)!, strength.get(b)!, r);
-        const m: NtMatch = { date, stage: w.label, a, b, ga: res.home, gb: res.away };
+        const m: NtMatch = { date, stage: 'Freundschaftsspiel', a, b, ga: res.home, gb: res.away };
         m.scorers = [...pickScorers(squads.get(a) ?? [], a, m.ga, r), ...pickScorers(squads.get(b) ?? [], b, m.gb, r)];
         w.matches.push(m);
       }
@@ -190,12 +199,12 @@ function startWindow(g: Game, st: NationalState, w: IntlWindow): void {
   }
 }
 
-/** Bilanz-Schlüssel eines Fensters: „Qualifikation EM 1976“ bzw. „Freundschaftsspiel 1975/76“. */
-function windowCompKey(g: Game, w: IntlWindow): string {
+/** Bilanz-Schlüssel eines Länderspiels: „Qualifikation EM 1976“ bzw. „Freundschaftsspiel 1975/76“. */
+function windowCompKey(g: Game, m: NtMatch): string {
   const job = activeJob(g);
-  const def = job ? nextCycleDef(job.nat, w.dates[0]) : null;
-  if (/Qualifikation/.test(w.label) && def) return `Qualifikation ${tKey(def)}`;
-  return `${w.label} ${g.season}`;
+  const def = job ? nextCycleDef(job.nat, m.date) : null;
+  if (/^(WM|EM)-Qualifikation/.test(m.stage) && def && m.stage.startsWith(def.kind)) return `Qualifikation ${tKey(def)}`;
+  return `${m.stage} ${g.season}`;
 }
 
 const fmtD = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.`;
@@ -260,7 +269,7 @@ function maybeBuildTournament(g: Game, st: NationalState, today: string): void {
     if (st.tourn && st.tourn.kind === def.kind && st.tourn.year === def.year) return;
     if (st.archive.some((a) => a.kind === def.kind && a.year === def.year)) return;
     if (st.tourn?.done) archiveTournament(st, st.tourn); // ältere Spielstände: letztes Turnier vor dem Überschreiben sichern
-    st.tourn = setupTournament(g, st, def, today, fixedTeamsFor(g, def));
+    st.tourn = setupTournament(g, st, def, today, fixedTeamsFor(g, def) ?? campaignField(st, def, today, () => allStrengths(g, today)) ?? undefined);
     return;
   }
 }
@@ -272,7 +281,8 @@ function maybeBuildCups(g: Game, st: NationalState, today: string): void {
   for (const def of [...cupsStartingIn(y, hostPick), ...cupsStartingIn(y + 1, hostPick)]) {
     if (today < addDaysISO(def.start, -25) || today > def.end) continue;
     if (cups.some((t) => t.kind === def.kind && t.year === def.year) || (st.past ?? []).some((p) => p.kind === def.kind && p.year === def.year)) continue;
-    cups.push(setupTournament(g, st, def, today, def.kind === 'KM' || def.kind === 'FI' ? championsField(g, st, def, today) : fixedTeamsFor(g, def)));
+    cups.push(setupTournament(g, st, def, today, def.kind === 'KM' || def.kind === 'FI' ? championsField(g, st, def, today)
+      : fixedTeamsFor(g, def) ?? campaignField(st, def, today, () => allStrengths(g, today)) ?? undefined));
   }
   // Beendete Turniere stehen im Archiv (`past`) – nach zwei Monaten aus `cups` nehmen.
   st.cups = cups.filter((t) => !t.done || t.end >= addDaysISO(today, -60));
@@ -358,7 +368,7 @@ export function outPhrase(res: string): string {
   return `scheidet im ${res} aus`;
 }
 /** Gewicht eines Turniers für Marktwert-Schub (WM/EM voll, Kontinent weniger). */
-const KIND_WEIGHT: Record<TournamentKind, number> = { WM: 1, EM: 1, SA: 0.75, AF: 0.6, AS: 0.55, NA: 0.5, OC: 0.35, KM: 0.5, FI: 0.3 };
+const KIND_WEIGHT: Record<TournamentKind, number> = { WM: 1, EM: 1, SA: 0.75, AF: 0.6, AS: 0.55, NA: 0.5, OC: 0.35, KM: 0.5, FI: 0.3, NL: 0.5, NN: 0.35 };
 
 function tournamentDaily(g: Game, st: NationalState, t: Tournament | null, today: string): void {
   if (!t || t.done) return;
@@ -422,6 +432,8 @@ export function nationalDaily(g: Game, today: string): void {
   const st = nationalSeason(g);
   jobDaily(g, st.windows, today); // Nationaltrainer: Nominierungstermine, Qualifikation
   nationalOnlyDaily(g, today); // nur Nationaltrainer: nach dem Amtsende ein neues Angebot (nationalOnly.ts)
+  planCampaigns(g, st, today, () => allStrengths(g, today), hostPick); // Qualifikationsgruppen/Nationenliga anlegen (qualification.ts)
+  finishCampaigns(st, today, () => allStrengths(g, today));
   maybeBuildTournament(g, st, today);
   maybeBuildCups(g, st, today);
   for (const w of st.windows) {
@@ -429,7 +441,7 @@ export function nationalDaily(g: Game, today: string): void {
     if (today === w.from && !w.matches.length) startWindow(g, st, w);
     for (const d of w.dates) if (d === addDaysISO(today, -1) && w.matches.length) {
       bookMatches(g, w.matches.filter((m) => m.date === d), w.squads, d);
-      for (const m of w.matches) if (m.date === d) bookOwnMatch(g, m, windowCompKey(g, w), /Qualifikation/.test(w.label));
+      for (const m of w.matches) if (m.date === d) bookOwnMatch(g, m, windowCompKey(g, m), /^(WM|EM)-Qualifikation/.test(m.stage));
     }
     if (today > w.dates[w.dates.length - 1]) w.done = true;
   }

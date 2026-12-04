@@ -27,3 +27,8 @@
 .ncx-final-score.vs { color: var(--text-3); font-family: var(--font-ui); font-size: var(--fs-l); font-weight: 400; }
 .ncx-final-score { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-4xl); color: var(--text); white-space: nowrap; }
 .ncx-final .dnote { max-width: 620px; text-align: center; }
+/* Qualifikation / Nationenliga (views/stats/national/QualificationBox.tsx) */
+.ncx-qual .ncx-qhead { grid-column: 1 / -1; margin-top: 6px; }
+.ncx-qual .ncx-in .rl-rank { color: var(--pos); font-weight: 600; }
+.ncx-qual .ncx-po .nt-gname { color: var(--text-2); }
+.ncx-view { display: inline-flex; gap: 4px; margin-right: 8px; }

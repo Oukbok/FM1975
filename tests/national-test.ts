@@ -95,6 +95,15 @@ if (until >= '1976-06-21') {
     ok(p && p.teams.length === n && p.winner && p.result[p.winner] && p.teams.every((c) => confOf(NATION_BY_CODE[c], year) === conf),
       `${kind} ${year}: ${p ? `${p.teams.length} Teams, ${p.matches.length} Spiele, Sieger ${p.winner} (${p.result[p.winner]}) vor ${p.runnerUp}` : 'fehlt'}`);
   }
+  // Qualifikationsgruppen (qualification.ts): EM 1976 aus der Gruppenphase, Gastgeber gesetzt.
+  const q = (st.quals ?? []).find((x) => x.key === 'EM 1976|UEFA');
+  const em76 = st.past?.find((p) => p.kind === 'EM' && p.year === 1976);
+  ok(q?.done && q.qualified?.length === 3 && em76 && q.qualified.every((c) => em76.teams.includes(c)) && q.fx.every((f) => f.ga != null),
+    `EM-Qualifikation 1976: ${q ? `${q.groups.length} Gruppen, ${q.fx.length} Spiele, qualifiziert ${q.qualified?.join(', ')} + Gastgeber` : 'fehlt'}`);
+  const qm = st.windows.flatMap((w) => w.matches).filter((m) => m.stage === 'EM-Qualifikation');
+  ok(qm.length > 0 && qm.every((m) => confOf(NATION_BY_CODE[m.a], 1975) === 'UEFA'), `EM-Qualifikationsspiele in den Fenstern: ${qm.length}, nur Europa`);
+  const af = (st.quals ?? []).find((x) => x.key.startsWith('AF 1978'));
+  ok(af && af.groups.length > 0, `Qualifikation Afrika 1978 läuft: ${af ? `${af.groups.length} Gruppen, ${af.fx.filter((f) => f.ga != null).length}/${af.fx.length} gespielt` : 'fehlt'}`);
   const sa = tournamentEditions(g, 'SA');
   ok(sa.some((e) => e.year === 1975 && e.source === 'past') && sa.some((e) => e.year === 1967 && e.source === 'history' && e.winner === 'URU'), `Südamerika-Ausgaben: ${sa.slice(0, 4).map((e) => `${e.year}/${e.source}`).join(' ')} …`);
   const bra = Object.values(g.players).filter((p) => p.nationality === 'BRA' && p.intl?.tourn?.some((x) => x.t === 'SA 1975'));

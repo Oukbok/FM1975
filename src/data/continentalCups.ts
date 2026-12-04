@@ -4,7 +4,8 @@
 //   SA Südamerikameisterschaft · AF Afrikameisterschaft · AS Asienmeisterschaft ·
 //   NA Nord- und Mittelamerikameisterschaft · OC Ozeanienmeisterschaft ·
 //   KM Turnier der Kontinentalmeister (1992–2017) · FI Duell der Kontinentalmeister
-//   (Europa- gegen Südamerikameister: 1985, 1993, 2022).
+//   (Europa- gegen Südamerikameister: 1985, 1993, 2022) · NL/NN Endrunde der Nationenliga
+//   (Europa ab 2018/19, Nord-/Mittelamerika ab 2019; Ligaphase: game/national/qualification.ts).
 // Gastgeber, Termine, Teilnehmerzahl und Format je Ausgabe wie historisch (Quelle:
 // Turnierlisten der Verbände, allgemein bekannt). Vereinfacht: Hin- und Rückspiele
 // der frühen Südamerika-/Nord-/Mittelamerika-/Ozeanien-Ausgaben als Spiele über den
@@ -16,22 +17,25 @@
 import type { Conf, CupFormat, TournamentDef, TournamentKind } from './nationalTeams';
 
 /** Verband, dessen Mitglieder ein Turnier spielen (KM/FI: Auswahl der Kontinentalmeister). */
-export const KIND_CONF: Partial<Record<TournamentKind, Conf>> = { EM: 'UEFA', SA: 'CONMEBOL', AF: 'CAF', AS: 'AFC', NA: 'CONCACAF', OC: 'OFC' };
+export const KIND_CONF: Partial<Record<TournamentKind, Conf>> = { EM: 'UEFA', SA: 'CONMEBOL', AF: 'CAF', AS: 'AFC', NA: 'CONCACAF', OC: 'OFC', NL: 'UEFA', NN: 'CONCACAF' };
 
 /** Angezeigter Name (Gattungsbegriffe, neutral). */
 export const KIND_NAME: Record<TournamentKind, string> = {
   WM: 'Weltmeisterschaft', EM: 'Europameisterschaft', SA: 'Südamerikameisterschaft', AF: 'Afrikameisterschaft',
   AS: 'Asienmeisterschaft', NA: 'Nord- und Mittelamerikameisterschaft', OC: 'Ozeanienmeisterschaft',
   KM: 'Turnier der Kontinentalmeister', FI: 'Duell der Kontinentalmeister',
+  NL: 'Nationenliga', NN: 'Nationenliga Nord- und Mittelamerika',
 };
 /** Kurzform für Listen/Kalender. */
 export const KIND_SHORT: Record<TournamentKind, string> = {
   WM: 'WM', EM: 'EM', SA: 'Südamerika', AF: 'Afrika', AS: 'Asien', NA: 'Nord-/Mittelamerika', OC: 'Ozeanien', KM: 'Kontinentalmeister', FI: 'Kontinentalduell',
+  NL: 'Nationenliga', NN: 'Nationenliga N/M',
 };
 /** Titel des Siegers (Ergebnis-Text, game/national/tournament.ts). */
 export const CHAMP_LABEL: Record<TournamentKind, string> = {
   WM: 'Weltmeister', EM: 'Europameister', SA: 'Südamerikameister', AF: 'Afrikameister', AS: 'Asienmeister',
   NA: 'Nord- und Mittelamerikameister', OC: 'Ozeanienmeister', KM: 'Sieger', FI: 'Sieger',
+  NL: 'Nationenliga-Sieger', NN: 'Nationenliga-Sieger',
 };
 export const isChampionResult = (res: string | undefined) => !!res && Object.values(CHAMP_LABEL).includes(res);
 
@@ -152,7 +156,22 @@ export const CUPS: TournamentDef[] = [
   C('FI', 1985, ['FRA'], 'in Paris', '1985-08-21', '1985-08-21', 2),
   C('FI', 1993, ['ARG'], 'in Mar del Plata', '1993-02-24', '1993-02-24', 2),
   C('FI', 2022, [], 'in London', '2022-06-01', '2022-06-01', 2),
+  // ---- Endrunden der Nationenliga (Jahr = Beginn der Ligaphase) ---------------
+  C('NL', 2018, ['POR'], 'in Portugal', '2019-06-05', '2019-06-09', 4),
+  C('NL', 2020, ['ITA'], 'in Italien', '2021-10-06', '2021-10-10', 4),
+  C('NL', 2022, ['NED'], 'in den Niederlanden', '2023-06-14', '2023-06-18', 4),
+  C('NL', 2024, ['GER'], 'in Deutschland', '2025-06-04', '2025-06-08', 4),
+  C('NN', 2019, ['USA'], 'in den USA', '2021-06-03', '2021-06-06', 4),
+  C('NN', 2022, ['USA'], 'in den USA', '2023-06-15', '2023-06-18', 4),
+  C('NN', 2023, ['USA'], 'in den USA', '2024-03-21', '2024-03-24', 4),
+  C('NN', 2024, ['USA'], 'in den USA', '2025-03-20', '2025-03-23', 4),
 ];
+
+/** Ligaphase der Nationenliga eines Jahrgangs (Herbst des Startjahres), sonst null. */
+export function nationsLeagueYear(kind: 'NL' | 'NN', year: number): boolean {
+  if (kind === 'NL') return year >= 2018 && year % 2 === 0;
+  return year === 2019 || year === 2022 || year === 2023 || (year >= 2024 && year % 2 === 0);
+}
 
 /** Letzte hinterlegte Ausgabe je Art (danach fortgeschrieben). */
 const LAST: Partial<Record<TournamentKind, number>> = {};
@@ -169,6 +188,9 @@ function projected(kind: TournamentKind, year: number, hostPick: (kind: Tourname
     case 'AS': return (year - 2027) % 4 === 0 ? C('AS', year, h(), '', `${year}-01-08`, `${year}-02-06`, 24) : null;
     case 'NA': return year % 2 === 1 ? C('NA', year, ['USA'], 'in den USA', `${year}-06-14`, `${year}-07-06`, 16) : null;
     case 'OC': return (year - 2024) % 4 === 0 ? C('OC', year, h(), '', `${year}-06-13`, `${year}-06-28`, 8) : null;
+    // Nationenliga: Endrunde im Folgejahr (Europa Juni, Nord-/Mittelamerika März), Jahr = Ligaphase.
+    case 'NL': return nationsLeagueYear('NL', year) ? C('NL', year, h(), '', `${year + 1}-06-09`, `${year + 1}-06-13`, 4) : null;
+    case 'NN': return nationsLeagueYear('NN', year) ? C('NN', year, ['USA'], 'in den USA', `${year + 1}-03-18`, `${year + 1}-03-21`, 4) : null;
     default: return null; // KM endete 2017, FI ohne festen Rhythmus
   }
 }
@@ -178,6 +200,11 @@ export function cupsStartingIn(year: number, hostPick: (kind: TournamentKind, ye
   const out = CUPS.filter((c) => parseInt(c.start.slice(0, 4), 10) === year);
   for (const kind of ['SA', 'AF', 'AS', 'NA', 'OC'] as TournamentKind[]) {
     const p = projected(kind, year, hostPick);
+    if (p) out.push(p);
+  }
+  // Nationenliga: Endrunde beginnt im Jahr nach der Ligaphase.
+  for (const kind of ['NL', 'NN'] as TournamentKind[]) {
+    const p = projected(kind, year - 1, hostPick);
     if (p) out.push(p);
   }
   return out.sort((a, b) => a.start.localeCompare(b.start));

@@ -20,7 +20,8 @@ import type { Game } from '../state';
 import { NATION_BY_CODE, confOf, nationExists, tournamentsOfYear, type TournamentDef, type TournamentKind } from '../../data/nationalTeams';
 import { allStrengths } from './pool';
 import { qualify, type NtMatch, type Tournament } from './tournament';
-import { hostPick, natName } from './nationalGame';
+import { hostPick, natName, nationalState } from './nationalGame';
+import { campaignField } from './qualification';
 import { addDaysISO } from '../../engine/trainingPlan';
 import { hashStr } from '../../engine/leagues';
 import { makeMessage, pushMessage } from '../../engine/messages';
@@ -258,7 +259,8 @@ export function decideQualification(g: Game, today: string): void {
   if (job.goal?.key !== key) job.goal = goalFor(g, job.nat, def, today);
   const map = new Map(allStrengths(g, today));
   map.set(job.nat, ownCampaignStrength(g, job, key, today) ?? map.get(job.nat) ?? 60);
-  const teams = qualify(def, map, yearOf(today));
+  // Echte Qualifikationsgruppen (qualification.ts), sonst Stärke + Zufall wie früher.
+  const teams = campaignField(nationalState(g), def, today, () => allStrengths(g, today)) ?? qualify(def, map, yearOf(today));
   job.qual = { key, teams, date: today };
   const goal = job.goal;
   const ok = teams.includes(job.nat);
