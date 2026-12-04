@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
-"""Newscenter-Rahmen je Jahrzehnt (Zentrale) aus Pascals Bildern zerlegen.
+"""Newscenter-Rahmen je Jahrzehnt (Zentrale) aus Pascals Bildern aufbereiten.
 
 Quelle: 1536×1024-PNGs mit Bildschirmfläche Magenta #FF00FF bei x 108–1428, y 72–912
-(Prompts im Projektordner newscenter-desk/). Wunsch Pascal: der Inhalt ist in jeder Epoche so
-groß wie in der Akte, deshalb wird das Gerät nicht als Ganzes skaliert, sondern als 9-Slice:
+(Prompts im Projektordner newscenter-desk/). Wunsch Pascal (4.12.2026): Gerät als ganzes Bild in
+Originalproportion, nichts gedehnt oder zusammengesetzt; der Inhalt sitzt dafür kleiner als in der
+Akte in der Bildschirmfläche. Das Skript macht die Fläche durchsichtig, entfernt den Magenta-Saum,
+schneidet auf das Gerät zu und gibt die CSS-Werte (Seitenverhältnis, Lage der Fläche in %) aus,
+die in styles/31-dossier.css (Abschnitt „Newscenter im Geräterahmen“) stehen müssen.
 
-  <jahr>-edge.webp   Ecken + kurze, gleichförmige Randstücke (CSS border-image, Ränder in
-                     Originalgröße, Mitte gedehnt bzw. bei Lüftungsschlitzen gekachelt)
-  <jahr>-cap-N.webp  Teile mit Merkmalen (Knöpfe, Fuß, Kamera …) in Originalgröße, im CSS
-                     links/rechts/mittig über den Rand gelegt, damit sie nie verzerren.
-
-Aufruf: python3 scripts/newscenter-frames.py <ordner-mit-pngs>   → images/dossier/frames/
-Die Lagen der Kappen stehen in CAPS; das CSS dazu in styles/31-dossier.css (Abschnitt
-„Newscenter im Geräterahmen“) muss zu dieser Tabelle passen.
+Aufruf: python3 scripts/newscenter-frames.py <ordner-mit-pngs>   → images/dossier/frames/<jahr>.webp
 """
 import sys
 from pathlib import Path
@@ -20,25 +16,12 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-L, T, R, B = 108, 72, 108, 112          # Rahmenbreiten (Bildpunkte = CSS-px bei 4K)
+L, T, R, B = 108, 72, 108, 112          # Lage der Bildschirmfläche im Quellbild
 W, H = 1536, 1024
 OUT = Path(__file__).resolve().parent.parent / 'images' / 'dossier' / 'frames'
 
-# Je Jahrzehnt: x-Start des gleichförmigen Randstücks oben/unten, dessen Breite,
-# und die Kappen (x0, x1, 'top'|'bottom', 'left'|'right'|'center').
-FRAMES = {
-    '1980': dict(top=600, bottom=720, chunk=64, caps=[(108, 690, 'bottom', 'left'), (880, 1428, 'bottom', 'right')]),
-    # Lüftungsschlitze oben: Stück = zwei Schlitz-Abstände (35 px), im CSS gekachelt
-    '1990': dict(top=300, bottom=200, chunk=35, caps=[(430, 1100, 'bottom', 'center')]),
-    '2000': dict(top=300, bottom=300, chunk=64, caps=[(108, 270, 'bottom', 'left'), (1266, 1428, 'bottom', 'right'),
-                                                     (630, 906, 'bottom', 'center'), (715, 820, 'top', 'center')]),
-    '2010': dict(top=300, bottom=300, chunk=64, caps=[(515, 1015, 'bottom', 'center'), (1380, 1428, 'bottom', 'right')]),
-    # 2020: ohne Kamera oben mittig und ohne Taste auf der Oberkante (wirkt sonst zu sehr wie ein
-    # bekanntes Markengerät, Wunsch Pascal) – erase = Bereiche, die durchsichtig werden
-    '2020': dict(top=300, bottom=300, chunk=64, caps=[], erase=[(100, 0, 260, 33)]),
-}
-SIDE_Y = 400  # y-Start des Randstücks links/rechts
-CORNER = 140  # Ecken-Kappe: Randbreite + 140 px in beide Richtungen
+# Je Jahrzehnt nur noch Löschbereiche (2020: Kamera/Taste weg, wirkt sonst wie ein Markengerät)
+FRAMES = {'1980': {}, '1990': {}, '2000': {}, '2010': {}, '2020': dict(erase=[(100, 0, 260, 33)])}
 
 
 def load(path: Path) -> np.ndarray:
@@ -70,28 +53,28 @@ def save(a: np.ndarray, name: str) -> None:
 
 def main(src: Path) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    for old in OUT.glob('*.webp'):
+        old.unlink()
+    css = []
     for year, f in FRAMES.items():
         a = load(src / f'{year}.png')
         for (x0, y0, x1, y1) in f.get('erase', []):
             a[y0:y1, x0:x1, 3] = 0
-        c, s = f['chunk'], 64
-        e = np.zeros((T + s + B, L + c + R, 4), np.uint8)
-        rows = [(0, T, 0, T), (T, T + s, SIDE_Y, SIDE_Y + s), (T + s, T + s + B, H - B, H)]
-        for (d0, d1, s0, s1) in rows:
-            e[d0:d1, :L] = a[s0:s1, :L]
-            e[d0:d1, L + c:] = a[s0:s1, W - R:]
-        e[:T, L:L + c] = a[:T, f['top']:f['top'] + c]
-        e[T + s:, L:L + c] = a[H - B:, f['bottom']:f['bottom'] + c]
-        save(e, f'{year}-edge.webp')
-        # Ecken samt Rundung (reicht weiter als die Randbreite) als eigene Kappen, sonst Naht
-        cw, ch = L + CORNER, CORNER
-        for name, (y0, y1, x0, x1) in {'tl': (0, T + ch, 0, cw), 'tr': (0, T + ch, W - cw, W),
-                                       'bl': (H - B - ch, H, 0, cw), 'br': (H - B - ch, H, W - cw, W)}.items():
-            save(np.ascontiguousarray(a[y0:y1, x0:x1]), f'{year}-corner-{name}.webp')
-        for i, (x0, x1, band, _anchor) in enumerate(f['caps'], 1):
-            y0, y1 = (0, T) if band == 'top' else (H - B, H)
-            save(np.ascontiguousarray(a[y0:y1, x0:x1]), f'{year}-cap-{i}.webp')
-        print(year, 'edge', e.shape[1], '×', e.shape[0], 'caps', len(f['caps']))
+        # auf das Gerät zuschneiden (ohne durchsichtigen Rand), damit es bündig in der Box steht
+        ys, xs = np.where(a[..., 3] > 10)
+        x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+        # Bildschirmfläche muss ganz drin bleiben
+        x0, y0 = min(x0, L), min(y0, T)
+        x1, y1 = max(x1, W - R), max(y1, H - B)
+        save(np.ascontiguousarray(a[y0:y1, x0:x1]), f'{year}.webp')
+        bw, bh = x1 - x0, y1 - y0
+        pct = lambda v: f'{v * 100:.3f}%'
+        sl, st = (L - x0) / bw, (T - y0) / bh           # Bildschirm links/oben
+        sw, sh = (W - R - L) / bw, (H - B - T) / bh     # Bildschirm Breite/Höhe
+        css.append(f".dz-news-slot[data-frame='{year}'] {{ --nc-img: url('assets/dossier/frames/{year}.webp'); --nc-ar: {bw} / {bh};\n"
+                   f"  --nc-l: {pct(sl)}; --nc-t: {pct(st)}; --nc-w: {pct(sw)}; --nc-h: {pct(sh)}; --nc-b: {pct(1 - st - sh)}; }}")
+        print(year, bw, '×', bh)
+    print('\n'.join(css))
 
 
 if __name__ == '__main__':
