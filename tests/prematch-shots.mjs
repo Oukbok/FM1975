@@ -30,7 +30,7 @@ const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt',
 await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
 await page.reload();
 await page.click('text=Spiel laden');
-await page.click('.card:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
 await page.waitForTimeout(1500);
 
 /** Überläufe im Fenster melden (Bereiche, die abgeschnitten werden oder scrollen müssten). */

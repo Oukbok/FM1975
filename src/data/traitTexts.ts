@@ -1,5 +1,5 @@
 // Namen und Erklärungen der Merkmale (engine/playerTraits.ts). Ohne Zahlen (Wunsch Pascal 12/2026):
-// der Tooltip erscheint nach einer Sekunde über dem Merkmal (components/player/TraitChips.tsx).
+// der Tooltip erscheint nach dem Ladekreis über dem Merkmal (components/player/TraitChips.tsx).
 import type { TraitKey } from '../engine/playerTraits';
 
 export const TRAIT_TEXT: Record<TraitKey, { label: string; text: string }> = {
@@ -12,7 +12,7 @@ export const TRAIT_TEXT: Record<TraitKey, { label: string; text: string }> = {
   karrierist: { label: 'Karrierist', text: 'Er will ganz nach oben. Er trainiert härter, wird auf der Bank schneller unzufrieden und schaut sich nach größeren Vereinen um.' },
   familienmensch: { label: 'Familienmensch', text: 'Die Familie geht vor. Weite Umzüge kommen kaum in Frage, dafür ist er ausgeglichen.' },
   grossesSpiel: { label: 'Großes-Spiel-Typ', text: 'Je größer die Bühne, desto besser. In Derbys, Endspielen und im Europapokal wächst er über sich hinaus.' },
-  trainingsweltmeister: { label: 'Trainingsweltmeister', text: 'Unter der Woche glänzt er und lernt schneller. Wenn es am Spieltag drauf ankommt, wird er nervös.' },
+  trainingsweltmeister: { label: 'Trainingsweltmeister', text: 'Unter der Woche glänzt er und lernt schneller. Wenn es am Spieltag darauf ankommt, wird er nervös.' },
   kaempfer: { label: 'Kämpfer', text: 'Er gibt nie auf. Liegt seine Mannschaft in der Schlussphase zurück, legt er noch einmal zu.' },
   schoenwetter: { label: 'Schönwetterfußballer', text: 'Bei Sonnenschein und Führung ein Genuss. Bei Regen, Schnee oder Rückstand taucht er ab.' },
   edeljoker: { label: 'Edeljoker', text: 'Von der Bank kommend sofort im Spiel und in den ersten Minuten besonders gefährlich. In der Startelf etwas schwächer, mit der Rolle auf der Bank zufrieden.' },

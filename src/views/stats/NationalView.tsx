@@ -17,7 +17,8 @@ import WorldRankingView from './national/WorldRankingView';
 import type { Game } from '../../game/state';
 import { currentSquad, nationMatches, nationalSeason, natName, relevantTournament, upcoming } from '../../game/national/nationalGame';
 import { allStrengths } from '../../game/national/pool';
-import { FINAL_GROUP, STAGE_LABEL, groupTable, isGroupStage, type NtMatch, type Tournament } from '../../game/national/tournament';
+import { STAGE_LABEL, groupTable, isGroupStage, isLaterGroup, type NtMatch, type Tournament } from '../../game/national/tournament';
+import { extraLabel } from '../../game/national/bracket';
 import { homeNat } from '../../game/registrationGame';
 import { clubNameOf } from '../../game/careerState';
 import { worldClubInfo } from '../../game/worldPool';
@@ -36,7 +37,7 @@ const tName = (t: { kind: TournamentKind; year: number }) => `${KIND_NAME[t.kind
 
 function Score({ m, today }: { m: NtMatch; today: string }) {
   if (m.date > today) return <span className="nt-score off">–:–</span>;
-  return <span className="nt-score">{m.ga}:{m.gb}{m.extra === 'nV' ? ' n.V.' : m.extra === 'iE' ? ' i.E.' : ''}</span>;
+  return <span className="nt-score">{m.ga}:{m.gb}{extraLabel(m.extra)}</span>;
 }
 
 export function MatchLine({ m, today, label }: { m: NtMatch; today: string; label?: string }) {
@@ -56,20 +57,21 @@ export function TournamentBox({ t, today, home, mine }: { t: Tournament; today: 
   const ko = t.matches.filter((m) => !isGroupStage(m.stage));
   // Eine K.-o.-Runde (oder die Finalrunde) erscheint erst, wenn die Runde davor komplett gespielt ist (keine Vorschau auf Weiterkommen).
   const order = ['G', ...new Set(ko.map((m) => m.stage))];
-  const isPre = (m: NtMatch) => isGroupStage(m.stage) && !m.stage.startsWith('FR');
-  const doneUpTo = (st: string) => t.matches.filter((m) => (st === 'G' ? isPre(m) : m.stage === st)).every((m) => m.date <= today);
+  const isPre = (m: NtMatch) => /^G\d/.test(m.stage);
+  // Erste K.-o.-Runde erst nach allen Gruppenspielen (auch Zwischen-/Finalrunde).
+  const doneUpTo = (st: string) => t.matches.filter((m) => (st === 'G' ? isGroupStage(m.stage) : m.stage === st)).every((m) => m.date <= today);
   const stages = order.slice(1).filter((_, i) => doneUpTo(order[i]));
   const pending = order.slice(1).find((st) => !stages.includes(st));
-  const preDone = doneUpTo('G');
-  const frFirst = t.matches.find((m) => m.stage.startsWith('FR'));
-  const groups = t.groups.filter((gr) => gr.name !== FINAL_GROUP || preDone);
+  const preDone = t.matches.filter(isPre).every((m) => m.date <= today);
+  const frFirst = t.matches.find((m) => /^(FR|ZR)\d/.test(m.stage));
+  const groups = t.groups.filter((gr) => !isLaterGroup(gr.name) || preDone);
   const single = t.groups.length === 1;
   return (
     <div className={`nt-tourn ${t.groups.length ? '' : 'ko-only'}`}>
       {groups.length > 0 && <div className="nt-groups">
         {groups.map((gr) => (
           <div key={gr.name} className="nt-group">
-            <div className="dsec">{gr.name === FINAL_GROUP ? 'Finalrunde' : single ? 'Tabelle' : `Gruppe ${gr.name}`}</div>
+            <div className="dsec">{isLaterGroup(gr.name) ? gr.name.replace(/ ([A-Z])$/, ', Gruppe $1') : single ? 'Tabelle' : `Gruppe ${gr.name}`}</div>
             {groupTable(t, gr, today).map((r, i) => (
               <div key={r.c} className={`nt-grow ${r.c === home || r.c === mine ? 'me' : ''}`}>
                 <span className="rl-rank">{i + 1}</span><NatFlag nat={r.c} /><span className="nt-gname"><NatName nat={r.c}>{natName(r.c)}</NatName>{r.c === mine && <i className="ntj-tag">Dein Team</i>}</span>
@@ -86,7 +88,7 @@ export function TournamentBox({ t, today, home, mine }: { t: Tournament; today: 
             {ko.filter((m) => m.stage === s).map((m, i) => <MatchLine key={i} m={m} today={today} />)}
           </div>
         ))}
-        {!preDone && frFirst && <div className="dnote">Finalrunde ab {fmtD(frFirst.date)} – Teilnehmer nach Abschluss der Vorrunde.</div>}
+        {!preDone && frFirst && <div className="dnote">{frFirst.stage.startsWith('ZR') ? 'Zwischenrunde' : 'Finalrunde'} ab {fmtD(frFirst.date)} – Teilnehmer nach Abschluss der Vorrunde.</div>}
         {pending && <div className="dnote">{STAGE_LABEL[pending]} ab {fmtD(t.matches.find((m) => m.stage === pending)!.date)} – Paarungen nach Abschluss der Runde davor.</div>}
         {today > t.end && <div className="nt-champ"><NatFlag nat={t.winner} height={20} /> {t.result[t.winner]}: <b><NatName nat={t.winner}>{natName(t.winner)}</NatName></b></div>}
       </div>

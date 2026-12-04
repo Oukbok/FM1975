@@ -2365,11 +2365,17 @@
 [data-fs] .bil-tip-cat { font-size: var(--fs-m); }
 [data-fs] .bil-tip-v { font-size: 19px; }
 [data-fs] .bil-tip-s { font-size: var(--fs-s); }
-[data-fs] .bil-note { font-size: var(--fs-m); }
+[data-fs] .bil-note { font-size: var(--fs-s); }
 [data-fs] .bil-key { font-size: var(--fs-s); }
 [data-fs] .bil-leg-row { font-size: var(--fs-m); }
 [data-fs][data-ui] .bil-leg-row { font-size: var(--fs-s); }
 [data-fs][data-ui] .bil-note { font-size: var(--fs-s); }
+[data-fs] .bkz-title { font-size: var(--fs-s); }
+[data-fs] .bkz-now { font-size: 17.6px; }
+[data-fs] .bkz-empty { font-size: var(--fs-s); }
+[data-fs] .bkz-val { font-size: var(--fs-xs); }
+[data-fs] .bkz-val .bkz-u { font-size: 14px; }
+[data-fs] .bkz-season { font-size: var(--fs-xs); }
 
 /* 28-credit.css */
 [data-fs] .kr-grade-tile { font-size: 38px; }
@@ -2755,6 +2761,19 @@
 [data-fs] .pctb-cell { font-size: var(--fs-m); }
 [data-fs] .pctb-subs { font-size: var(--fs-s); }
 
+/* 28-refusal.css */
+[data-fs] .rfx-title { font-size: var(--fs-2xl); }
+[data-fs] .rfx-kind { font-size: var(--fs-s); }
+[data-fs] .rfx-x { font-size: 20px; }
+[data-fs] .rfx-name { font-size: 26px; }
+[data-fs] .rfx-meta { font-size: var(--fs-m); }
+[data-fs] .rfx-stamp { font-size: var(--fs-l); }
+[data-fs] .rfx-quote blockquote { font-size: var(--fs-xl); }
+[data-fs] .rfx-quote figcaption { font-size: var(--fs-s); }
+[data-fs] .rfx-lbl { font-size: var(--fs-s); }
+[data-fs] .rfx-reasons li { font-size: var(--fs-m); }
+[data-fs] .rfx-hint { font-size: var(--fs-m); }
+
 /* 28-search.css */
 [data-fs] .srch-btn-lbl { font-size: var(--fs-l); }
 [data-fs] .srch-loading { font-size: 17.6px; }
@@ -2877,6 +2896,21 @@
 [data-fs] .cal-box .cal-legend { font-size: var(--fs-m); }
 [data-fs] .cal-box .cal-grid-fill .cal-dom { font-size: 24px; }
 [data-fs] .cal-box .cal-ev-txt { font-size: 17.6px; }
+
+/* 31-saves.css */
+[data-fs] .svb-title { font-size: var(--fs-3xl); }
+[data-fs] .svb-count { font-size: var(--fs-m); }
+[data-fs] .svb-sec { font-size: var(--fs-xl); }
+[data-fs] .svb-sec-note { font-size: var(--fs-m); }
+[data-fs] .svb-name { font-size: var(--fs-2xl); }
+[data-fs] .svb-tag { font-size: var(--fs-xs); }
+[data-fs] .svb-meta { font-size: var(--fs-l); }
+[data-fs] .svb-date { font-size: var(--fs-l); }
+[data-fs] .svb-saved { font-size: var(--fs-m); }
+[data-fs] .svb-ask { font-size: var(--fs-m); }
+[data-fs] .svb-empty { font-size: var(--fs-l); }
+[data-fs] .svb-err { font-size: var(--fs-s); }
+[data-fs] .svb-input { font-size: var(--fs-l); }
 
 /* 31-profiles.css */
 [data-fs] .modal .cmx-head .cmx-name { font-size: 34px; }

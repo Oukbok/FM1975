@@ -20,7 +20,7 @@ export interface MenuWindows {
   clubEditorOpen: boolean; closeClubEditor: () => void;
   currentSlot: string | null;
   doSave: (slot?: string, name?: string) => void;
-  onLoad: (slot: string) => void;
+  onLoad: (slot: string) => unknown;
   /** Verhandlungstisch (screens/contract/), liegt über allem. */
   contractReq: (ContractOpenReq & { n: number }) | null;
   closeContract: () => void;
@@ -41,7 +41,7 @@ export function PopupLayer({ g, settings, onSettings, rerender, q, f, due, calLi
       {w.saveLoadMode && (
         <SaveLoadModal mode={w.saveLoadMode} currentSlot={w.currentSlot} onClose={w.closeSaveLoad}
           onSave={(slot, name) => { w.doSave(slot, name); w.closeSaveLoad(); }}
-          onLoad={(slot) => { w.closeSaveLoad(); w.onLoad(slot); }} />
+          onLoad={async (slot) => { await w.onLoad(slot); w.closeSaveLoad(); }} />
       )}
       {w.clubEditorOpen && (
         <LazyWin>

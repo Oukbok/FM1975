@@ -15,7 +15,7 @@ import { ovSpan, personaKnown, suitSpan } from '../../game/knowledge';
 import { EstValue } from '../EstValue';
 import { POSITION_NAMES_DE } from '../../engine/positions';
 import { RestTip } from '../../ui/RestTip';
-import { PROFILE_TIP } from '../../data/profileTips';
+import { PROFILE_TIP, TRAIT_TIP } from '../../data/profileTips';
 import { famSpan } from '../../game/knowledge';
 import { famView } from './famView';
 import { playerTypeLabel } from './shared';
@@ -43,11 +43,12 @@ export default function ProfileHead({ p, club, tag, best, sel, onSelect }: {
   // Wie der Reiter „Charakter“: ist der Spieler dort mindestens grob bekannt, kennt man auch seinen Typ.
   const known = mine || personaKnown(g, p);
   // Charakter als Marken (Wunsch Pascal 12/2026, orange): die prägenden Antriebe, stärkster zuerst.
+  // Jede Marke hat ihre eigene Erklärung (TRAIT_TIP); die Zeile selbst erklärt „Charakter“ allgemein.
   const charTraits = g && known ? personaTopTraits(personaOf(p)) : null;
   const character = charTraits
     ? <span className="char-chips">{charTraits.length
-      ? charTraits.map((t) => <span key={t} className="char-chip">{TRAIT_LABEL[t]}</span>)
-      : <span className="char-chip neutral">Ausgeglichen</span>}</span>
+      ? charTraits.map((t) => <RestTip key={t} as="span" className="char-chip" tip={TRAIT_TIP[t]}>{TRAIT_LABEL[t]}</RestTip>)
+      : <RestTip as="span" className="char-chip neutral" tip={TRAIT_TIP.ausgeglichen}>Ausgeglichen</RestTip>}</span>
     : g ? 'noch unbekannt' : '—';
   const foot = footText(p);
   // Vier beste Positionen, fünfter Platz = gewählte Position, falls sie nicht darunter ist.

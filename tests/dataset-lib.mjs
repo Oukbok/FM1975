@@ -187,7 +187,7 @@ await step('Spielstand laden', async () => {
   await game.reload();
   await game.waitForTimeout(800);
   await game.click('text=Spiel laden');
-  await game.click('.card:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+  await game.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
   await game.waitForTimeout(1500);
   for (let i = 0; i < 3 && await game.locator('.bf-continue').count(); i++) { await game.locator('.bf-continue').click(); await game.waitForTimeout(200); }
   for (let i = 0; i < 4; i++) { await game.keyboard.press('Escape'); await game.waitForTimeout(150); }

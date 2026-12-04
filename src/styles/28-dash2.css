@@ -11,16 +11,21 @@
   padding: 64px 2.5%; font-family: var(--font-ui);
 }
 .dz-col { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
-/* Spalten scrollen nicht (Wunsch Pascal 12/2026): alle Boxen in voller Höhe, freier Platz verteilt sich
-   gleichmäßig auf die Boxen (Inhalt mittig), unten bündig mit dem Newscenter. Links darf nur
-   „Sperren und Verletzungen“ schrumpfen – sie zeigt dann so viele Zeilen, wie Platz ist (LeftWidgets.tsx). */
+/* Spalten scrollen nicht (Wunsch Pascal 12/2026). Rechts verteilt sich der freie Platz gleichmäßig auf die
+   Boxen (Inhalt mittig, unten bündig). Links ist jede Box nur so hoch wie ihr Inhalt (4.12.2026), der Rest geht in die
+   Abstände, sodass beide Spalten oben und unten bündig sind;
+   „Sperren und Verletzungen“ hat immer Platz für ABS_ROWS Zeilen (LeftWidgets.tsx), darüber „+ n weitere“. */
 .dz-left, .dz-right { overflow: hidden; }
 .dz-col > .dz-w { flex: 1 0 auto; display: flex; flex-direction: column; }
 .dz-col > .dz-w > .dz-wh { flex: 0 0 auto; }
 .dz-col > .dz-w > .dz-wb { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
-.dz-left > .dz-abs-w { flex: 1 1 auto; min-height: 0; }
-.dz-abs-w > .dz-wb { overflow: hidden; justify-content: flex-start; }
-.dz-abs-w .dz-empty { margin: auto 0; text-align: center; }
+.dz-left { justify-content: space-between; }   /* freier Platz in die Abstände: unten bündig mit rechts */
+.dz-left > .dz-w { flex: 0 0 auto; }
+.dz-left > .dz-w > .dz-wb { justify-content: flex-start; }
+.dz-abs-w > .dz-wb { position: relative; }
+.dz-abs .dz-pad { visibility: hidden; }
+.dz-abs .dz-more { display: flex; align-items: center; min-height: 34px; padding: 0 6px; margin: 0 -6px; border-top: 1px solid var(--border-soft); }
+.dz-abs-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0; }
 
 /* ---- Widget-Rahmen (links + Übersicht) ------------------------------------ */
 .dz-w, .dz-news {

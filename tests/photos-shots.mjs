@@ -38,7 +38,7 @@ await page.evaluate(async ({ save, ds }) => {
 await page.reload();
 await page.waitForTimeout(600);
 await page.click('text=Spiel laden');
-await page.click('.card:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
 await page.waitForTimeout(1500);
 for (let i = 0; i < 3 && await page.locator('.bf-continue').count(); i++) { await page.locator('.bf-continue').click(); await page.waitForTimeout(200); }
 for (let i = 0; i < 4; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(150); }

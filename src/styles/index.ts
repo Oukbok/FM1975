@@ -105,6 +105,7 @@ import './28-leadermark.css';
 import './28-negotiation.css'; // Verhandlungstisch: Spieler, Vereine, Mitarbeiter (screens/negotiation/)
 import './28-loans.css'; // Transfermarkt › Leihen
 import './28-scoutx.css'; // Scouting 2.0: Software & Abos, Scouts im Ausland, Jugendcamps
+import './28-refusal.css'; // Absage-Fenster: Spieler viel zu gut für den Verein
 import './28-search.css'; // Suche in der Kopfleiste (shell/search/)
 import './28-gameover.css'; // Spielende nach dem Abstieg aus der untersten Liga (screens/GameOverScreen.tsx)
 import './28-lazy.css';
@@ -115,6 +116,7 @@ import './30-theme.css'; // Grundlage: Look „Ruhig Flutlicht“ (nur Tokens)
 import './28-kits.css'; // Trikots: KitImage + Trikot-Editor (.kt-*)
 import './31-dossier.css'; // Look „Akte 1975“ (Papier, Dunkelblau, Vereinsfarbe als Akzent)
 import './31-desk.css'; // Tischplatte: Holz als Seitenhintergrund, Boxen als Papier (ui/desk.ts)
+import './31-saves.css'; // Spielstände: gemeinsames Fenster Laden/Speichern (components/SaveBrowser.tsx)
 import './31-profiles.css'; // Vereins-/Länderprofil im Aufbau des Spielerprofils (.cmx-modal)
 import './32-scroll.css'; // Bildlaufleisten außerhalb des Inhalts (scrollbar-gutter + Rand)
 import './33-compact.css'; // kleine Flächen (Steam Deck, 1366×768) über [data-ui] am Spielrahmen

@@ -177,10 +177,12 @@ export interface TournamentDef {
   invite?: string[] | number;
   /** Über Monate in Hin- und Rückspielen (keine Abstellung am Stück). */
   spread?: boolean;
+  /** Gastgeber muss sich qualifizieren (EM 1976: Ausrichter unter den vier Endrundenteilnehmern bestimmt). */
+  hostQ?: boolean;
 }
 
 export const TOURNAMENTS: TournamentDef[] = [
-  { kind: 'EM', year: 1976, hosts: ['YUG'], start: '1976-06-16', end: '1976-06-20', teams: 4, place: 'in Jugoslawien' },
+  { kind: 'EM', year: 1976, hosts: ['YUG'], start: '1976-06-16', end: '1976-06-20', teams: 4, place: 'in Jugoslawien', hostQ: true },
   { kind: 'WM', year: 1978, hosts: ['ARG'], start: '1978-06-01', end: '1978-06-25', teams: 16, place: 'in Argentinien' },
   { kind: 'EM', year: 1980, hosts: ['ITA'], start: '1980-06-11', end: '1980-06-22', teams: 8, place: 'in Italien' },
   { kind: 'WM', year: 1982, hosts: ['ESP'], start: '1982-06-13', end: '1982-07-11', teams: 24, place: 'in Spanien' },
@@ -224,10 +226,32 @@ export function tournamentsOfYear(year: number, hostPick: (kind: TournamentKind,
 export const squadSizeOf = (year: number) => (year < 2001 ? 22 : year < 2021 ? 23 : 26);
 
 /** Plätze je Verband bei der WM (Gastgeber zusätzlich, Rest = beste Übrige). */
-export function wmQuota(teams: number): Partial<Record<Conf, number>> {
-  if (teams <= 16) return { UEFA: 9, CONMEBOL: 3, CAF: 1, AFC: 1, CONCACAF: 1 };
-  if (teams <= 24) return { UEFA: 13, CONMEBOL: 4, CAF: 2, AFC: 2, CONCACAF: 2 };
-  if (teams <= 32) return { UEFA: 13, CONMEBOL: 5, CAF: 5, AFC: 4, CONCACAF: 3, OFC: 0 };
+/**
+ * WM-Plätze je Verband wie historisch (inklusive Gastgeber und – bis 2002 – Titelverteidiger;
+ * Plätze aus interkontinentalen Entscheidungsspielen dem Gewinner zugeschlagen, Ozeanien bis
+ * 2006 bei Asien). Fehlende Plätze (Fortschreibung) füllt `qualify` mit den Besten.
+ */
+const WM_QUOTA: Record<number, Partial<Record<Conf, number>>> = {
+  1978: { UEFA: 10, CONMEBOL: 3, CAF: 1, AFC: 1, CONCACAF: 1 },
+  1982: { UEFA: 14, CONMEBOL: 4, CAF: 2, AFC: 1, OFC: 1, CONCACAF: 2 },
+  1986: { UEFA: 14, CONMEBOL: 4, CAF: 2, AFC: 2, CONCACAF: 2 },
+  1990: { UEFA: 14, CONMEBOL: 4, CAF: 2, AFC: 2, CONCACAF: 2 },
+  1994: { UEFA: 13, CONMEBOL: 4, CAF: 3, AFC: 2, CONCACAF: 2 },
+  1998: { UEFA: 15, CONMEBOL: 5, CAF: 5, AFC: 4, CONCACAF: 3 },
+  2002: { UEFA: 15, CONMEBOL: 5, CAF: 5, AFC: 4, CONCACAF: 3 },
+  2006: { UEFA: 14, CONMEBOL: 4, CAF: 5, AFC: 5, CONCACAF: 4 },
+  2010: { UEFA: 13, CONMEBOL: 5, CAF: 6, AFC: 4, CONCACAF: 3, OFC: 1 },
+  2014: { UEFA: 13, CONMEBOL: 6, CAF: 5, AFC: 4, CONCACAF: 4 },
+  2018: { UEFA: 14, CONMEBOL: 5, CAF: 5, AFC: 5, CONCACAF: 3 },
+  2022: { UEFA: 13, CONMEBOL: 4, CAF: 5, AFC: 6, CONCACAF: 4 },
+  // 2026: dazu zwei Plätze aus dem interkontinentalen Entscheidungsturnier (füllt `qualify`).
+  2026: { UEFA: 16, CONMEBOL: 6, CAF: 9, AFC: 8, CONCACAF: 6, OFC: 1 },
+};
+export function wmQuota(teams: number, year?: number): Partial<Record<Conf, number>> {
+  if (year && WM_QUOTA[year]) return WM_QUOTA[year];
+  if (teams <= 16) return WM_QUOTA[1978];
+  if (teams <= 24) return WM_QUOTA[1994];
+  if (teams <= 32) return WM_QUOTA[2022];
   return { UEFA: 16, CONMEBOL: 6, CAF: 9, AFC: 8, CONCACAF: 3, OFC: 1 };
 }
 

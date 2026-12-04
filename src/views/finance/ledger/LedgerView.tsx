@@ -1,13 +1,15 @@
 // =============================================================================
-// Finanzen › Bilanz (Wunsch Pascal): links groß die gestapelten Balken je Saison
-// (zehn Jahre sichtbar, ältere per Scrollen, Details beim Darüberfahren), rechts
-// die gewählte Saison im Detail und die Kennzahlen der letzten zehn Jahre.
+// Finanzen › Bilanz (Wunsch Pascal): links die gestapelten Balken je Saison
+// (fünf Jahre sichtbar, ältere per Scrollen, Details beim Darüberfahren), in der Mitte
+// die Kennzahlen derselben Saisons (Ergebnis mit Vortrag, Kontostand, Kredite,
+// Gehaltsquote), rechts die gewählte Saison im Detail und die letzten zehn Jahre.
 // =============================================================================
 import { useMemo, useState } from 'react';
 import type { Game } from '../../../game/state';
 import { DashBox, DashPage, KV } from '../../../ui/DashPage';
 import { fmtCompactDM, fmtFullDM } from '../../../ui/format';
-import { LedgerChart } from './LedgerChart';
+import { LEDGER_VISIBLE, LedgerChart } from './LedgerChart';
+import { LedgerFigures } from './LedgerFigures';
 import { forecastSeason, INCOME_AREAS, sumIncome } from '../../../game/budgetForecast';
 import { ledgerSeasons, type LedgerPart, type LedgerSeason } from './ledgerModel';
 
@@ -84,15 +86,22 @@ function DecadeBox({ g, list }: { g: Game; list: LedgerSeason[] }) {
 
 export function LedgerView({ g }: { g: Game }) {
   const fin = g.clubs[g.managedClubId].finances;
-  const list = useMemo(() => ledgerSeasons(fin, g.season), [fin, g.season, g.calendar.currentDate]);
+  const loans = g.clubs[g.managedClubId].loans;
+  const list = useMemo(() => ledgerSeasons(fin, g.season, loans), [fin, loans, g.season, g.calendar.currentDate]);
   const [sel, setSel] = useState(g.season);
+  const [first, setFirst] = useState(Math.max(0, list.length - LEDGER_VISIBLE));
   const cur = list.find((s) => s.season === sel) ?? list[list.length - 1];
+  const win = list.slice(Math.min(first, Math.max(0, list.length - LEDGER_VISIBLE)), Math.min(first, Math.max(0, list.length - LEDGER_VISIBLE)) + LEDGER_VISIBLE);
   return (
     <DashPage className="bil-page">
-      <DashBox title="Einnahmen und Ausgaben je Saison" info="bilanz" span={2} rows={2} className="bil-main"
-        right={<span className="bil-key"><i className="in" />Einnahmen<i className="out" />Ausgaben<i className="fin" />Kredite</span>}>
-        <LedgerChart seasons={list} selected={cur.season} onSelect={setSel} />
-        <div className="dnote bil-note">Zehn Saisons im Blick, ältere durch Scrollen nach links. Fahre über einen Balken für Details, klicke eine Saison für die Aufstellung rechts. Schraffiert: Kreditauszahlung und Tilgung – sie bewegen das Konto, aber nicht das Ergebnis.</div>
+      <DashBox title="Einnahmen und Ausgaben" info="bilanz" rows={2} className="bil-main">
+        <div className="bil-key"><i className="in" />Einnahmen<i className="out" />Ausgaben<i className="fin" />Kredite</div>
+        <LedgerChart seasons={list} selected={cur.season} onSelect={setSel} onWindow={setFirst} />
+        <div className="dnote bil-note">Ältere Saisons durch Scrollen nach links. Klick auf eine Saison zeigt sie rechts im Detail. Schraffiert: Kreditauszahlung und Tilgung, ohne Wirkung aufs Ergebnis.</div>
+      </DashBox>
+      <DashBox title="Kennzahlen" info="bilanzKennzahlen" rows={2} className="bil-figs"
+        right={<span className="bil-key"><i className="carry" />Vortrag<i className="gain" />Gewinn<i className="loss" />Verlust</span>}>
+        <LedgerFigures seasons={win} selected={cur.season} onSelect={setSel} />
       </DashBox>
       <SeasonBox s={cur} />
       <DecadeBox g={g} list={list} />

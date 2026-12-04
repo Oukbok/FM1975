@@ -1,11 +1,11 @@
 // =============================================================================
 // ZENTRALE – linke Spalte: gestapelte Kurz-Widgets (Tabelle, Spiele, Managerstatus,
 // Sperren/Verletzungen; Teamstatus und Budgets stehen rechts, dash/RightWidgets.tsx). Jedes Widget führt
-// per Klick auf die passende Seite; Vereine/Spieler öffnen ihr Profil. Die Spalte scrollt nicht:
-// Sperren/Verletzungen zeigt so viele Zeilen, wie Platz ist (Rest als „+ n weitere“).
+// per Klick auf die passende Seite; Vereine/Spieler öffnen ihr Profil. Die Spalte scrollt nicht, jede Box
+// ist nur so hoch wie ihr Inhalt; Sperren/Verletzungen hat feste Höhe für ABS_ROWS Zeilen (Rest „+ n weitere“).
 // =============================================================================
 import SuspensionCard from '../../../components/status/SuspensionCard';
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ClubLink } from '../../../components/club/ClubLink';
 import { FitnessIcon, FormIcon, FreshnessIcon, MoraleIcon, statusLevel, statusWord, type StatusKind } from '../../../components/status';
 import type { InfoKey } from '../../../data/infoTexts';
@@ -123,50 +123,30 @@ function ManagerWidget({ g, onGoto }: { g: Game; onGoto: Go }) {
 }
 
 // ------------------------------------------------------------------- Sperren/Verletzungen
-/** Wie viele Zeilen passen in den Boxinhalt? Misst Kopfzeile, eine Zeile und die „weitere“-Zeile. */
-function useFitRows(total: number) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState(total);
-  useLayoutEffect(() => {
-    const body = ref.current?.closest('.dz-wb') as HTMLElement | null;
-    if (!body) return;
-    const measure = () => {
-      const row = ref.current?.querySelector('.dz-tr') as HTMLElement | null;
-      const head = ref.current?.querySelector('.dz-th') as HTMLElement | null;
-      if (!row) return;
-      const k = body.getBoundingClientRect().height / Math.max(1, body.clientHeight); // Skalierung (DisplayFrame)
-      const rowH = row.getBoundingClientRect().height / k;
-      const headH = (head?.getBoundingClientRect().height ?? 0) / k;
-      const avail = body.clientHeight - headH;
-      const all = Math.floor(avail / rowH);
-      setFit(all >= total ? total : Math.max(1, Math.floor((avail - rowH * 0.8) / rowH)));
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(body);
-    return () => ro.disconnect();
-  }, [total]);
-  return { ref, fit };
-}
+/** Feste Höhe der Box (Wunsch Pascal 4.12.2026): immer Platz für so viele Zeilen. Bei mehr Ausfällen
+ *  stehen ABS_ROWS − 1 Spieler da und die letzte Zeile sagt „+ n weitere“; leere Zeilen bleiben frei. */
+export const ABS_ROWS = 5;
 
 function AbsenceWidget({ g, onGoto, openPlayer }: { g: Game; onGoto: Go; openPlayer: (id: string) => void }) {
   const list = absences(g);
-  const { ref, fit } = useFitRows(list.length);
+  const shown = list.length > ABS_ROWS ? list.slice(0, ABS_ROWS - 1) : list;
+  const more = list.length - shown.length;
+  const pad = ABS_ROWS - shown.length - (more ? 1 : 0);
   return (
     <Widget title="Sperren und Verletzungen" to="squad" onGoto={onGoto} right={list.length ? `${list.length}` : undefined} className="dz-abs-w">
-      {list.length === 0 ? <div className="dz-empty">Alle Spieler einsatzbereit.</div> : (
-        <div className="dz-grid dz-abs" ref={ref}>
-          <span className="dz-th">Spieler</span><span className="dz-th" /><span className="dz-th dz-r">Dauer noch</span>
-          {list.slice(0, fit).map((a) => (
-            <div key={a.p.id + a.kind} className="dz-tr clickable" onClick={(e) => { e.stopPropagation(); openPlayer(a.p.id); }}>
-              <span className="dz-cn"><PosBadge p={a.p} single /> {a.p.lastName || a.p.fullName}</span>
-              {a.kind === 'injury' ? <span className={`dz-tag ${a.kind}`}>Verletzt</span> : <span className="dz-tagcard"><SuspensionCard p={a.p} size={20} /></span>}
-              <span className="dz-r">{a.text}</span>
-            </div>
-          ))}
-          {list.length > fit && <div className="dz-more">+ {list.length - fit} weitere</div>}
-        </div>
-      )}
+      <div className="dz-grid dz-abs" style={list.length ? undefined : { visibility: 'hidden' }} aria-hidden={list.length ? undefined : true}>
+        <span className="dz-th">Spieler</span><span className="dz-th" /><span className="dz-th dz-r">Dauer noch</span>
+        {shown.map((a) => (
+          <div key={a.p.id + a.kind} className="dz-tr clickable" onClick={(e) => { e.stopPropagation(); openPlayer(a.p.id); }}>
+            <span className="dz-cn"><PosBadge p={a.p} single /> {a.p.lastName || a.p.fullName}</span>
+            {a.kind === 'injury' ? <span className={`dz-tag ${a.kind}`}>Verletzt</span> : <span className="dz-tagcard"><SuspensionCard p={a.p} size={20} /></span>}
+            <span className="dz-r">{a.text}</span>
+          </div>
+        ))}
+        {more > 0 && <div className="dz-more">+ {more} weitere</div>}
+        {Array.from({ length: pad }, (_, i) => <div key={`pad${i}`} className="dz-tr dz-pad" aria-hidden="true"><span>&nbsp;</span></div>)}
+      </div>
+      {list.length === 0 && <div className="dz-empty dz-abs-empty">Alle Spieler einsatzbereit.</div>}
     </Widget>
   );
 }

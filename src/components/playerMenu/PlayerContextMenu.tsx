@@ -31,6 +31,7 @@ import Icon from '../Icon';
 import type { IconName } from '../iconPaths';
 import PosBadge from '../PosBadge';
 import { openScoutOrder, ScoutOrderHost } from '../scouting/ScoutOrder';
+import { RefusalHost } from '../transfer/RefusalPopup';
 import { MentorHost, openMentorPicker } from '../player/MentorModal';
 import { MENTOR_MAX_AGE, MENTOR_MIN_YOUNG } from '../../engine/characterGrowth';
 import { YOUTH_CALL_MODES, callUpYouth, endYouthCall, youthCallBlocker, youthCallLeft, youthCallMinAge } from '../../game/youthCall';
@@ -323,6 +324,7 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
     <PlayerProfileCtx.Provider value={profileApi}>
       {children}
       <ScoutOrderHost g={g} onChange={onChange} />
+      <RefusalHost />
       <MentorHost g={g} onChange={onChange} />
       {menu && (p || wp || group) && createPortal(
         <div className="pcm-layer" onMouseDown={close} onContextMenu={(e) => { e.preventDefault(); close(); }}>

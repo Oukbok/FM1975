@@ -484,7 +484,12 @@ export const INFO_TEXTS = {
   },
   bilanz: {
     title: 'Bilanz über die Jahre',
-    text: 'Je Saison links die Einnahmen, rechts die Ausgaben (rot), gestapelt nach Bereichen. Zehn Saisons passen in die Breite, ältere erreichst du durch Scrollen. Schraffiert sind Kreditauszahlung und Tilgung: Sie bewegen das Konto, zählen aber nicht zum Ergebnis. Beträge in der Währung ihrer Zeit, nicht inflationsbereinigt.',
+    text: 'Je Saison links die Einnahmen, rechts die Ausgaben (rot), gestapelt nach Bereichen. Fünf Saisons passen in die Breite, ältere erreichst du durch Scrollen. Schraffiert sind Kreditauszahlung und Tilgung: Sie bewegen das Konto, zählen aber nicht zum Ergebnis. Beträge in der Währung ihrer Zeit, nicht inflationsbereinigt.',
+    wiki: 'finance-credit',
+  },
+  bilanzKennzahlen: {
+    title: 'Kennzahlen',
+    text: 'Dieselben fünf Saisons wie die Grafik links (sie folgen dem Scrollen). Ergebnis mit Vortrag: grau die aufgelaufenen Ergebnisse der Vorjahre, grün der Gewinn, rot der Verlust der Saison. Kontostand am Saisonende. Kredite: offene Restschuld am Saisonende. Gehaltsquote: Gehälter von Spielern und Stab im Verhältnis zum Umsatz ohne Transfers, gestrichelt die Grenze von 70 %. Oben rechts in jeder Kachel der Wert der gewählten Saison.',
     wiki: 'finance-credit',
   },
   bilanzSaison: {

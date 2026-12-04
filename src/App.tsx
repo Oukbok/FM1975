@@ -3,7 +3,7 @@ import { BUILTIN_ID } from './data/dataset/builtin';
 import { cachedDataset, hydrateDatasets, onDatasetsChanged } from './data/dataset/storage';
 import { hydrateClubOverrides } from './data/clubOverrides';
 import { setCurrencyDate, yearOf } from './engine/economy';
-import { AppSettings, initSaveStore, loadGame, loadSettings, saveSettings } from './engine/save';
+import { AppSettings, initSaveStore, loadGame, loadSettings, pruneBuiltinSlots, saveSettings } from './engine/save';
 import { desktopApi } from './engine/saveStore';
 import { Game } from './game/state';
 import { MainMenu, preloadNewGameScreen } from './screens/MainMenu';
@@ -15,6 +15,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { lazyNamed } from './ui/lazyNamed';
 import { installClickSound } from './ui/clickSound';
 import { installEllipsisTitles } from './ui/ellipsisTitle';
+import { installTitleTips } from './ui/titleTips';
 import { installStableTables } from './ui/stableTables';
 import { preloadUiTextures } from './ui/imagePreload';
 import { applyDesk } from './ui/desk';
@@ -37,6 +38,7 @@ const loadWarm = () => import('./shell/warmImages');
 // =============================================================================
 installClickSound();
 installEllipsisTitles(); // gekürzte Texte zeigen beim Zeigen den vollen Text
+installTitleTips(); // alle title-Hover mit Ladekreis statt Browser-Tooltip (Wunsch Pascal 12/2026)
 installStableTables();
 
 export default function App() {
@@ -51,7 +53,7 @@ export default function App() {
   useEffect(() => {
     let alive = true;
     const t = setTimeout(() => { if (alive) setStoreReady(true); }, 4000);
-    initSaveStore().catch(() => {}).finally(() => { if (alive) { clearTimeout(t); setStoreReady(true); } });
+    initSaveStore().then(() => pruneBuiltinSlots()).catch(() => {}).finally(() => { if (alive) { clearTimeout(t); setStoreReady(true); } });
     return () => { alive = false; clearTimeout(t); };
   }, []);
   const [currentSlot, setCurrentSlot] = useState<string | null>(null);

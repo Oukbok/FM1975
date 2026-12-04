@@ -46,8 +46,8 @@ export const ASIA_LEAGUES: LeagueDef[] = [
   land('BRU', 'Brunei', 'as', [[1975, 8]], `${times('Bandar Seri Begawan', 6)}|Kuala Belait|Seria|Tutong|Bangar`),
   land('TLS', 'Osttimor', 'as', [[2015, 8]], `${times('Dili', 6)}|Baucau|Maliana|Suai|Lospalos|Liquiçá`, { league: since(2015), cal: CAL }),
   land('GUM', 'Guam', 'as', [[1996, 8]], `${times('Hagåtña', 2)}|Dededo|Tamuning|Yigo|Mangilao|Barrigada|Agana Heights|Sinajana|Santa Rita`, { league: since(1996) }),
-  land('UZB', 'Usbekistan', 'as', [[1992, 18], [2000, 16], [2013, 14]], `${times('Taschkent', 4)}|Samarkand|Namangan|Andijon|Fargʻona|Buxoro|Qarshi|Nukus|Termiz|Jizzax|Navoiy|Olmaliq|Guliston|Urganch|Qoʻqon|Margʻilon|Bekobod|Shahrisabz|Chirchiq|Angren|Denov|Kattaqoʻrgʻon`, { league: since(1992), cal: CAL, adj: 1 }),
-  land('TJK', 'Tadschikistan', 'as', [[1992, 12], [2000, 10]], `${times('Duschanbe', 3)}|${times('Chudschand', 2)}|Kulob|Qurghonteppa|Istaravschan|Isfara|Tursunzoda|Panjakent|Hisor|Vahdat|Konibodom|Kofarnihon|Nurek|Rasht|Danghara`, { league: since(1992), cal: CAL }),
-  land('TKM', 'Turkmenistan', 'as', [[1992, 10], [2000, 8]], `${times('Aşgabat', 4)}|Türkmenabat|Daşoguz|Mary|Balkanabat|Türkmenbaşy|Tejen|Serdar|Bayramaly|Gazojak|Magdanly|Baharly`, { league: since(1992), cal: CAL }),
-  land('KGZ', 'Kirgistan', 'as', [[1992, 10], [2000, 8]], `${times('Bischkek', 4)}|${times('Osch', 2)}|Dschalalabat|Karakol|Tokmok|Naryn|Talas|Kant|Kara-Balta`, { league: since(1992), cal: CAL }),
+  land('UZB', 'Usbekistan', 'as', [[1992, 18], [2000, 16], [2013, 14]], `${times('Taschkent', 4)}|Samarkand|Namangan|Andijon|Fargʻona|Buxoro|Qarshi|Nukus|Termiz|Jizzax|Navoiy|Olmaliq|Guliston|Urganch|Qoʻqon|Margʻilon|Bekobod|Shahrisabz|Chirchiq|Angren|Denov|Kattaqoʻrgʻon`, { league: since(1992), cal: CAL, adj: 1, prev: 'Sowjetunion' }),
+  land('TJK', 'Tadschikistan', 'as', [[1992, 12], [2000, 10]], `${times('Duschanbe', 3)}|${times('Chudschand', 2)}|Kulob|Qurghonteppa|Istaravschan|Isfara|Tursunzoda|Panjakent|Hisor|Vahdat|Konibodom|Kofarnihon|Nurek|Rasht|Danghara`, { league: since(1992), cal: CAL, prev: 'Sowjetunion' }),
+  land('TKM', 'Turkmenistan', 'as', [[1992, 10], [2000, 8]], `${times('Aşgabat', 4)}|Türkmenabat|Daşoguz|Mary|Balkanabat|Türkmenbaşy|Tejen|Serdar|Bayramaly|Gazojak|Magdanly|Baharly`, { league: since(1992), cal: CAL, prev: 'Sowjetunion' }),
+  land('KGZ', 'Kirgistan', 'as', [[1992, 10], [2000, 8]], `${times('Bischkek', 4)}|${times('Osch', 2)}|Dschalalabat|Karakol|Tokmok|Naryn|Talas|Kant|Kara-Balta`, { league: since(1992), cal: CAL, prev: 'Sowjetunion' }),
 ];

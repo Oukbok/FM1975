@@ -45,7 +45,7 @@ for (let run = 0; run < runs; run++) {
   await page.click('text=Spiel laden');
   if (throttle > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });
   const t0 = Date.now();
-  await page.click('.card:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+  await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
   await page.waitForSelector('.hd-bar', { state: 'visible', timeout: 120000 });
   loadMs.push(Date.now() - t0);
   // Fenster der Fensterkette (Briefing, Budget …) schließen, dann im Leerlauf vorladen lassen.

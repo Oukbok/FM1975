@@ -1,0 +1,25 @@
+/* Absage-Fenster: Spieler viel zu gut für den Verein (components/transfer/RefusalPopup.tsx).
+   Klein, Papier mit Navy-Kopf wie das Scout-Fenster; feste Größe (wächst nie). */
+.rfx-overlay { z-index: 2150; }
+.rfx-panel { width: 520px; height: 456px; max-width: 100%; display: grid; grid-template-rows: 52px minmax(0, 1fr) 58px; grid-template-columns: minmax(0, 1fr); background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--r-m); box-shadow: var(--shadow-lg); overflow: hidden; color: var(--text); }
+.rfx-head { display: flex; align-items: center; gap: 10px; padding: 0 16px; background: var(--navy); color: var(--navy-ink); }
+.rfx-title { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+.rfx-kind { font-family: var(--font-ui); font-size: var(--fs-s); opacity: 0.75; text-transform: uppercase; letter-spacing: 0.5px; }
+.rfx-sp { flex: 1; }
+.rfx-x { flex: none; padding: 0; display: grid; place-items: center; background: none; border: 1px solid currentColor; color: inherit; border-radius: var(--r-m); width: 32px; height: 32px; font-size: 20px; line-height: 1; cursor: pointer; }
+.rfx-body { padding: 14px 18px 4px; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: hidden; }
+.rfx-who { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; }
+.rfx-face { border-bottom: 1px solid var(--border-soft); }
+.rfx-id { display: flex; flex-direction: column; gap: 4px; min-width: 0; position: relative; }
+.rfx-name { font-family: var(--font-display); font-size: 26px; font-weight: 600; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rfx-meta { display: flex; align-items: center; gap: 6px; font-family: var(--font-ui); font-size: var(--fs-m); color: var(--text-2); white-space: nowrap; overflow: hidden; }
+.rfx-stamp { align-self: flex-start; margin-top: 4px; padding: 2px 8px; border: 2px solid var(--neg); border-radius: 3px; color: var(--neg); font-family: var(--font-display); font-size: var(--fs-l); font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; transform: rotate(-3deg); }
+.rfx-quote { margin: 0; padding: 10px 14px; border: 1px solid var(--border-soft); border-radius: var(--r-m); }
+.rfx-quote blockquote { margin: 0; font-family: var(--font-ui); font-size: var(--fs-xl); font-style: italic; line-height: 1.4; color: var(--text); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.rfx-quote figcaption { margin-top: 4px; font-family: var(--font-ui); font-size: var(--fs-s); color: var(--text-3); }
+.rfx-lbl { font-size: var(--fs-s); font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; }
+.rfx-reasons { margin: -4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.rfx-reasons li { min-height: 26px; display: flex; align-items: center; font-family: var(--font-ui); font-size: var(--fs-m); border-bottom: 1px solid var(--border-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rfx-reasons li:last-child { border-bottom: none; }
+.rfx-foot { display: flex; align-items: center; gap: 12px; padding: 0 16px; border-top: 1px solid var(--border-soft); }
+.rfx-hint { flex: 1; min-width: 0; font-size: var(--fs-m); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -1,5 +1,5 @@
 // Gestapelte Balken je Saison: links Einnahmen (Grün/Blau), rechts Ausgaben (Rot).
-// Zehn Saisons passen in die Breite, ältere erreicht man durch waagerechtes Scrollen;
+// Fünf Saisons passen in die Breite (Wunsch Pascal 12/2026, vorher zehn), ältere erreicht man durch waagerechtes Scrollen;
 // die Y-Achse bleibt stehen. Kreditauszahlung/Tilgung schraffiert (keine Ergebniswirkung).
 // Wunsch Pascal: Achse in geraden Schritten (ui/moneyAxis.ts), über jedem Balken die Summe
 // („875,3“, darunter „Mio“), Saison-Beschriftung oberhalb des Scrollbalkens.
@@ -8,7 +8,8 @@ import { fmtCompactDM, fmtFullDM } from '../../../ui/format';
 import { axisLabelWidth, barTopLabel, fmtAxisMoney, moneyAxis } from '../../../ui/moneyAxis';
 import type { LedgerPart, LedgerSeason } from './ledgerModel';
 
-const VISIBLE = 10;
+/** Sichtbare Saisons ohne Scrollen. */
+export const LEDGER_VISIBLE = 5;
 /** oben Platz für Zahl + Einheit über dem höchsten Balken, unten für Saison + „läuft“. */
 const PAD = { t: 34, b: 36 };
 const TICK_FS = 13;
@@ -30,7 +31,11 @@ function useBox<T extends HTMLElement>() {
   return [ref, size] as const;
 }
 
-export function LedgerChart({ seasons, selected, onSelect }: { seasons: LedgerSeason[]; selected: string; onSelect: (s: string) => void }) {
+export function LedgerChart({ seasons, selected, onSelect, onWindow }: {
+  seasons: LedgerSeason[]; selected: string; onSelect: (s: string) => void;
+  /** Meldet die erste sichtbare Saison (Index) beim Scrollen – die Kennzahlen folgen dem Ausschnitt. */
+  onWindow?: (first: number) => void;
+}) {
   const [wrap, { w, h }] = useBox<HTMLDivElement>();
   const scroll = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<Hover | null>(null);
@@ -47,7 +52,7 @@ export function LedgerChart({ seasons, selected, onSelect }: { seasons: LedgerSe
   const tickLabels = axis.ticks.map(fmtAxisMoney);
   const AXIS_W = axisLabelWidth(tickLabels, TICK_FS);
   const viewW = Math.max(200, w - AXIS_W);
-  const slot = viewW / VISIBLE;
+  const slot = viewW / LEDGER_VISIBLE;
   const n = seasons.length;
   const plotW = Math.max(viewW, n * slot);
   const ih = ch - PAD.t - PAD.b;
@@ -61,7 +66,12 @@ export function LedgerChart({ seasons, selected, onSelect }: { seasons: LedgerSe
   const gap = Math.max(4, Math.min(slot * 0.92 - 2 * bw, needC - bw));
 
   // Beim Öffnen ans Ende (neueste Saison rechts) scrollen.
-  useLayoutEffect(() => { const el = scroll.current; if (el) el.scrollLeft = el.scrollWidth; }, [n, Math.round(slot)]);
+  useLayoutEffect(() => {
+    const el = scroll.current;
+    if (!el) return;
+    el.scrollLeft = el.scrollWidth;
+    onWindow?.(Math.max(0, n - LEDGER_VISIBLE));
+  }, [n, Math.round(slot)]);
 
   const stack = (parts: LedgerPart[], x: number, si: number, side: 'in' | 'out') => {
     let acc = 0;
@@ -107,7 +117,7 @@ export function LedgerChart({ seasons, selected, onSelect }: { seasons: LedgerSe
       <svg className="bil-axis" width={AXIS_W} height={ch} aria-hidden="true">
         {ticks.map((t, i) => <text key={i} x={AXIS_W - 8} y={y(t) + 5} textAnchor="end" className="bil-tick">{tickLabels[i]}</text>)}
       </svg>
-      <div className="bil-scroll" ref={scroll} onScroll={() => setHover(null)}>
+      <div className="bil-scroll" ref={scroll} onScroll={(e) => { setHover(null); onWindow?.(Math.round(e.currentTarget.scrollLeft / slot)); }}>
         <svg width={plotW} height={ch} role="img" aria-label="Einnahmen und Ausgaben je Saison">
           <defs>
             {(['in', 'out'] as const).map((sd) => (
