@@ -56,10 +56,10 @@ export const DESIGN_ZOOM = 1.5;
 export const DESIGN_CANVAS = { w: 3840, h: 2160 };
 
 /**
- * Fläche und Maßstab für ein Fenster: Maßstab = wie das 4K-Canvas hineinpasst (× UI-Skalierung);
- * die Fläche füllt das Fenster ganz aus – bei anderem Seitenverhältnis (16:10, Browserleisten)
- * wird sie in der freien Richtung etwas größer statt schwarzer Ränder. Alles Gezeichnete hat
- * damit bei jeder Auflösung dieselbe Größe im Verhältnis zum Bildschirm.
+ * Fläche und Maßstab für eine Zielgröße: Maßstab = wie das 4K-Canvas hineinpasst (× UI-Skalierung),
+ * die Fläche hat genau das Seitenverhältnis der Zielgröße. Der Rahmen gibt als Zielgröße nie das
+ * Browserfenster, sondern das 16:9-Canvas bzw. die gewählte Auflösung – so bleiben die Proportionen
+ * fest (Wunsch Pascal 4.12.2026), das Fenster bekommt Ränder statt einer gestreckten Fläche.
  */
 export function frameFor(target: { w: number; h: number }, manual = 1): { box: { w: number; h: number }; scale: number } {
   const c = DESIGN_CANVAS;
@@ -69,9 +69,10 @@ export function frameFor(target: { w: number; h: number }, manual = 1): { box: {
 }
 
 /**
- * Rahmen um das gesamte Spiel. Modus „Automatisch“: das Fenster selbst ist die Zielgröße.
- * Feste Auflösung: die Zielgröße ist die gewählte Auflösung, die als Ganzes ins Fenster
- * eingepasst wird (Letterboxing, dunkler Hintergrund). Innen gilt immer dasselbe 4K-Design.
+ * Rahmen um das gesamte Spiel. Modus „Automatisch“: Zielgröße ist das 16:9-Canvas, feste
+ * Auflösung: die gewählte Auflösung. Die Zielgröße wird als Ganzes ins Fenster eingepasst
+ * (Letterboxing, dunkle Ränder) – das Bild skaliert mit dem Fenster nur gleichmäßig und
+ * verändert nie seine Proportionen. Innen gilt immer dasselbe 4K-Design.
  * UI-Skalierung > 100 % macht alles größer (die Fläche wird dafür kleiner, ab < 2400 bzw.
  * < 2100 CSS-px rücken Kopfleiste/Tabellen über `data-ui` enger zusammen).
  */
@@ -92,10 +93,12 @@ export function DisplayFrame({ resolution, uiScale, fontLift, children }: {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const target = parsed ?? vp;
+  // Feste Proportionen: nie das Fenster selbst als Zielgröße (sonst wächst die Fläche mit dem
+  // Seitenverhältnis des Fensters und wird z. B. in einem hohen Browserfenster gestreckt).
+  const target = parsed ?? DESIGN_CANVAS;
   const { box, scale } = frameFor(target, (uiScale || 100) / 100);
-  // Feste Auflösung: die Zielgröße als Ganzes ins Fenster einpassen.
-  const fit = parsed ? scale * Math.min(vp.w / parsed.w, vp.h / parsed.h) : scale;
+  // Die Zielgröße als Ganzes ins Fenster einpassen.
+  const fit = scale * Math.min(vp.w / target.w, vp.h / target.h);
 
   // Breite der Fläche in CSS-Pixeln (2560 = Design). Nur bei UI-Skalierung > 100 % kleiner.
   const cssW = box.w / DESIGN_ZOOM;

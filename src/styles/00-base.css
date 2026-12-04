@@ -24,6 +24,8 @@
   --face-bg-2: #0f141c;
   /* --- Hintergründe --- */
   --bg: #0c0f15;
+  /* Ränder um die Spielfläche, wenn das Fenster ein anderes Seitenverhältnis hat (DisplayFrame) */
+  --letterbox: #07090d;
   --bg-2: #13161c;
   --panel: #1a1d23;
   --panel-2: #22252b;
