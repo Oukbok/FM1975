@@ -250,21 +250,21 @@ await page.screenshot({ path: `${outDir}/21_zurueck.png` });
 // Nächstes Spiel schnell simulieren → Spielbericht
 await untilPrematch('Nächstes eigenes Spiel');
 await page.click('.pm-go-btn:has-text("Simulieren")');
-if (!(await page.waitForSelector('.mr-modal', { timeout: 10000 }).then(() => true).catch(() => false))) fail('Nach „Simulieren“ kein Spielbericht');
+if (!(await page.waitForSelector('.mrs', { timeout: 10000 }).then(() => true).catch(() => false))) fail('Nach „Simulieren“ kein Spielbericht');
 await page.waitForTimeout(600);
 await page.screenshot({ path: `${outDir}/22_bericht.png` });
-if (!(await visible('.mr2'))) fail('Spielbericht ohne Ticker (report/TickerReport.tsx)');
+if (!(await visible('.mrs-tags .on'))) fail('Spielbericht ohne Ticker (report/StadiumReport.tsx)');
 // Das im Textmodus verfolgte Spiel: Bericht aus Aufstellung › Spielplan mit den gezeigten Zeilen
-await tryClick('.mr-modal .modal-close');
+await tryClick('.mrs-close');
 await page.waitForTimeout(300);
 await page.locator('.hd-nav-item:has-text("Aufstellung")').click();
 await page.locator('.tn-sub-item:has-text("Spielplan")').click();
 await page.waitForTimeout(600);
 // Knopf „Bericht“ je beendetem Spiel (views/matchday/FixturesView.tsx, `.fxp-rep`; früher `.dchip`).
 await page.locator('.app-main .fxp-rep:has-text("Bericht")').first().click();
-await page.waitForSelector('.mr-modal', { timeout: 8000 }).catch(() => {});
+await page.waitForSelector('.mrs', { timeout: 8000 }).catch(() => {});
 await page.waitForTimeout(500);
-const pill = await page.locator('.mr2 .mr2-pill').innerText().catch(() => '');
+const pill = await page.locator('.mrs-tags .on').innerText().catch(() => '');
 if (!/textmodus/i.test(pill)) fail(`Bericht des Textmodus-Spiels ohne Ticker (${pill || 'altes Layout'})`);
 await page.screenshot({ path: `${outDir}/23_bericht_textmodus.png` });
 clearTimeout(watchdog);

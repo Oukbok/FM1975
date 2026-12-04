@@ -56,17 +56,17 @@ await page.waitForTimeout(500);
 // Bis zum eigenen Spiel (Vorschau „Nächstes Spiel“), simulieren, Spielbericht
 await walkToPrematch(page, 'Nächstes eigenes Spiel', 200);
 await page.click('.pm-go-btn:has-text("Simulieren")').catch(() => {});
-await page.waitForSelector('.mr-modal', { timeout: 15000 }).catch(() => {});
+await page.waitForSelector('.mrs', { timeout: 15000 }).catch(() => {});
 await page.waitForTimeout(800);
-if (await page.locator('.mr-modal').isVisible().catch(() => false)) {
+if (await page.locator('.mrs').isVisible().catch(() => false)) {
   await page.screenshot({ path: `${outDir}/03_bericht.png` });
-  // Neuer Bericht (report/TickerReport.tsx): Reiter rechts; altes Layout: Umschalter
-  if (await page.locator('.mr2').isVisible().catch(() => false)) {
-    await page.click('.mr2-side .tm-tabs button:has-text("Aufstellungen")').catch(() => {});
-    await page.click('.mr2 .tm-ticker .tm-tabs button:has-text("Highlights")').catch(() => {});
+  // Neuer Bericht (report/StadiumReport.tsx): Reiter rechts; altes Layout: Umschalter
+  if (await page.locator('.mrs-tags .on').isVisible().catch(() => false)) {
+    await page.click('.mrs-tabs button:has-text("Aufstellungen")').catch(() => {});
+    await page.click('.mrs .tm-ticker .tm-tabs button:has-text("Highlights")').catch(() => {});
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${outDir}/03b_bericht_aufstellung.png` });
-    await page.click('.mr2-side .tm-tabs button:has-text("Einzelwerte")').catch(() => {});
+    await page.click('.mrs-tabs button:has-text("Einzelwerte")').catch(() => {});
   } else await page.click('.mr-lu-toggle button:has-text("Einzelwerte")').catch(() => {});
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${outDir}/04_bericht_einzelwerte.png` });
