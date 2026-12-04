@@ -1886,9 +1886,9 @@
 [data-fs] .dz-fr { font-size: 17.6px; }
 [data-fs] .dz-bp-val b { font-size: 20px; }
 [data-fs] .dz-bp-val small { font-size: var(--fs-s); }
-[data-fs] .dz-zg-era { font-size: var(--fs-l); }
-[data-fs] .dz-zg-title { font-size: var(--fs-l); }
-[data-fs] .dz-zg-text { font-size: 17.6px; }
+[data-fs] .dz-bud-k > span { font-size: 17.6px; }
+[data-fs] .dz-bud-k > b { font-size: var(--fs-xl); }
+[data-fs] .dz-bud-k > b.dz-bud-big { font-size: var(--fs-2xl); }
 
 /* 28-profile2.css */
 [data-fs] .pp2-navpos { font-size: var(--fs-s); }

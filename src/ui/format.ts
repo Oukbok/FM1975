@@ -62,6 +62,10 @@ export function fmtWage(weeklyBase: number, opts: { unit?: boolean } = {}): stri
   const s = `${v.toLocaleString('de-DE')} ${unitNow()}`;
   return opts.unit === false ? s : `${s} / ${wageUnit()}`;
 }
+/** Wochengehalt (1975-Basis) kurz im gewählten Zeitraum, z. B. „2,57 Mio. € / J.“ (Zentrale › Gehaltsbudget). */
+export function fmtWageShort(weeklyBase: number): string {
+  return `${formatMoneyShort(weeklyBase * economyScale(_displayYear) * periodFactor(), _displayYear)} / ${_wagePeriod === 'woche' ? 'Wo.' : 'J.'}`;
+}
 /** Mitarbeitergehalt (nominal pro Monat, engine/staffPeople.ts) im gewählten Zeitraum, auf die Einserstelle. */
 export function fmtStaffWage(monthlyNominal: number, opts: { unit?: boolean } = {}): string {
   const v = Math.round((monthlyNominal * (_wagePeriod === 'woche' ? 12 / 52 : 12)) / currencyDiv());

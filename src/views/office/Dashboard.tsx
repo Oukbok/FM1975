@@ -1,8 +1,8 @@
 // =============================================================================
 // ZENTRALE (Zentrale › Zentrale) – Aufbau „Newscenter“:
-//   links  schmale Spalte mit Kurz-Widgets (dash/LeftWidgets.tsx, scrollt intern),
+//   links  schmale Spalte mit Kurz-Widgets (dash/LeftWidgets.tsx),
 //   Mitte  Newscenter: Nachrichtenliste + Lesebereich (dash/Newscenter.tsx),
-//   rechts Nächstes Spiel, Teamstatus, Unsere Besten, Zeitgeist (dash/RightWidgets.tsx).
+//   rechts Nächstes Spiel, Teamstatus, Unsere Besten, Transfer- und Gehaltsbudget (dash/RightWidgets.tsx).
 // Das Hauptmenü oben und die Kalender-Überblendung während des Zeitlaufs
 // (shell/CalendarOverlay.tsx) bleiben unverändert. CSS: styles/28-dash2.css.
 // =============================================================================

@@ -1,22 +1,21 @@
 // =============================================================================
-// ZENTRALE – linke Spalte: gestapelte Kurz-Widgets (Tabelle, Spiele, Budget,
-// Managerstatus, Sperren/Verletzungen, Taktik; Teamstatus steht rechts, dash/RightWidgets.tsx). Jedes Widget führt
-// per Klick auf die passende Seite; Vereine/Spieler öffnen ihr Profil.
+// ZENTRALE – linke Spalte: gestapelte Kurz-Widgets (Tabelle, Spiele, Managerstatus,
+// Sperren/Verletzungen; Teamstatus und Budgets stehen rechts, dash/RightWidgets.tsx). Jedes Widget führt
+// per Klick auf die passende Seite; Vereine/Spieler öffnen ihr Profil. Die Spalte scrollt nicht:
+// Sperren/Verletzungen zeigt so viele Zeilen, wie Platz ist (Rest als „+ n weitere“).
 // =============================================================================
 import SuspensionCard from '../../../components/status/SuspensionCard';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ClubLink } from '../../../components/club/ClubLink';
 import { FitnessIcon, FormIcon, FreshnessIcon, MoraleIcon, statusLevel, statusWord, type StatusKind } from '../../../components/status';
-import { STYLE_DE } from '../../../components/lineup/LineupSide';
-import { getFormation } from '../../../data/formations';
 import type { InfoKey } from '../../../data/infoTexts';
 import { divisionTitle } from '../../../engine/leagues';
 import type { Game } from '../../../game/state';
 import type { Screen } from '../../../shell/navigation';
-import { condBar, condColor, fmtDM, fmtPrice, vColor, zoneClass } from '../../../ui/format';
+import { condBar, condColor, vColor, zoneClass } from '../../../ui/format';
 import { InfoTip } from '../../../ui/InfoTip';
 import { Crest, clubShort } from '../press/parts';
-import { absences, budgetOf, ownGames, teamStatus } from './data';
+import { absences, ownGames, teamStatus } from './data';
 import PosBadge from '../../../components/PosBadge';
 
 type Go = (s: Screen) => void;
@@ -98,24 +97,6 @@ function GamesWidget({ g, onGoto }: { g: Game; onGoto: Go }) {
   );
 }
 
-// ------------------------------------------------------------------- Budget
-function BudgetWidget({ g, onGoto }: { g: Game; onGoto: Go }) {
-  const b = budgetOf(g);
-  const neg = (v: number) => fmtDM(v > 0 ? -v : 0);
-  const row = (k: ReactNode, v: string, cls = '') => <div className={`dz-kv ${cls}`}><span>{k}</span><b>{v}</b></div>;
-  return (
-    <Widget title="Budget" to="finances" onGoto={onGoto} right="Saison bisher">
-      {row('Einnahmen', fmtDM(b.income))}
-      {row('Gehälter', neg(b.wages))}
-      {row('Transfers', (b.transfers > 0 ? '+' : '') + fmtDM(b.transfers))}
-      {row('Bau & Unterhalt', neg(b.build))}
-      {row('Sonstiges', neg(b.other))}
-      {row(<>Kontostand<InfoTip k="kontostand" /></>, fmtDM(b.balance), `dz-kv-sum ${b.balance < 0 ? 'neg' : ''}`)}
-      {row(<>Transferbudget<InfoTip k="transferbudget" /></>, fmtPrice(b.transferBudget))}
-    </Widget>
-  );
-}
-
 // ------------------------------------------------------------------- Managerstatus
 function Bar({ label, v, info, invert }: { label: string; v: number; info?: InfoKey; invert?: boolean }) {
   const c = invert ? 100 - v : v;
@@ -142,21 +123,48 @@ function ManagerWidget({ g, onGoto }: { g: Game; onGoto: Go }) {
 }
 
 // ------------------------------------------------------------------- Sperren/Verletzungen
+/** Wie viele Zeilen passen in den Boxinhalt? Misst Kopfzeile, eine Zeile und die „weitere“-Zeile. */
+function useFitRows(total: number) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(total);
+  useLayoutEffect(() => {
+    const body = ref.current?.closest('.dz-wb') as HTMLElement | null;
+    if (!body) return;
+    const measure = () => {
+      const row = ref.current?.querySelector('.dz-tr') as HTMLElement | null;
+      const head = ref.current?.querySelector('.dz-th') as HTMLElement | null;
+      if (!row) return;
+      const k = body.getBoundingClientRect().height / Math.max(1, body.clientHeight); // Skalierung (DisplayFrame)
+      const rowH = row.getBoundingClientRect().height / k;
+      const headH = (head?.getBoundingClientRect().height ?? 0) / k;
+      const avail = body.clientHeight - headH;
+      const all = Math.floor(avail / rowH);
+      setFit(all >= total ? total : Math.max(1, Math.floor((avail - rowH * 0.8) / rowH)));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(body);
+    return () => ro.disconnect();
+  }, [total]);
+  return { ref, fit };
+}
+
 function AbsenceWidget({ g, onGoto, openPlayer }: { g: Game; onGoto: Go; openPlayer: (id: string) => void }) {
   const list = absences(g);
+  const { ref, fit } = useFitRows(list.length);
   return (
-    <Widget title="Sperren und Verletzungen" to="squad" onGoto={onGoto} right={list.length ? `${list.length}` : undefined}>
+    <Widget title="Sperren und Verletzungen" to="squad" onGoto={onGoto} right={list.length ? `${list.length}` : undefined} className="dz-abs-w">
       {list.length === 0 ? <div className="dz-empty">Alle Spieler einsatzbereit.</div> : (
-        <div className="dz-grid dz-abs">
+        <div className="dz-grid dz-abs" ref={ref}>
           <span className="dz-th">Spieler</span><span className="dz-th" /><span className="dz-th dz-r">Dauer noch</span>
-          {list.slice(0, 6).map((a) => (
+          {list.slice(0, fit).map((a) => (
             <div key={a.p.id + a.kind} className="dz-tr clickable" onClick={(e) => { e.stopPropagation(); openPlayer(a.p.id); }}>
               <span className="dz-cn"><PosBadge p={a.p} single /> {a.p.lastName || a.p.fullName}</span>
               {a.kind === 'injury' ? <span className={`dz-tag ${a.kind}`}>Verletzt</span> : <span className="dz-tagcard"><SuspensionCard p={a.p} size={20} /></span>}
               <span className="dz-r">{a.text}</span>
             </div>
           ))}
-          {list.length > 6 && <div className="dz-more">+ {list.length - 6} weitere</div>}
+          {list.length > fit && <div className="dz-more">+ {list.length - fit} weitere</div>}
         </div>
       )}
     </Widget>
@@ -188,35 +196,13 @@ export function TeamWidget({ g, onGoto }: { g: Game; onGoto: Go }) {
   );
 }
 
-// ------------------------------------------------------------------- Taktik
-function TacticWidget({ g, onGoto }: { g: Game; onGoto: Go }) {
-  const t = g.clubs[g.managedClubId].tactics;
-  const lvl = (v: number | undefined) => (v == null ? '–' : v < 34 ? 'niedrig' : v < 67 ? 'mittel' : 'hoch');
-  const rows: [string, string][] = [
-    ['Formation', getFormation(t.formation).label],
-    ['Mentalität', STYLE_DE[t.style] ?? t.style],
-    ['Pressing', lvl(t.pressing)],
-    ['Tempo', lvl(t.tempo)],
-    ['Abwehrlinie', lvl(t.defensiveLine)],
-    ['Abseitsfalle', t.offsideTrap ? 'an' : 'aus'],
-    ['Aufbau', t.buildup === 'long' ? 'lang' : t.buildup === 'mixed' ? 'gemischt' : 'kurz'],
-  ];
-  return (
-    <Widget title="Taktik" to="tactics" onGoto={onGoto}>
-      {rows.map(([k, v]) => <div key={k} className="dz-kv"><span>{k}</span><b>{v}</b></div>)}
-    </Widget>
-  );
-}
-
 export function LeftColumn({ g, onGoto, openPlayer }: { g: Game; onGoto: Go; openPlayer: (id: string) => void }) {
   return (
     <div className="dz-col dz-left">
       <TableWidget g={g} onGoto={onGoto} />
       <GamesWidget g={g} onGoto={onGoto} />
-      <BudgetWidget g={g} onGoto={onGoto} />
       <ManagerWidget g={g} onGoto={onGoto} />
       <AbsenceWidget g={g} onGoto={onGoto} openPlayer={openPlayer} />
-      <TacticWidget g={g} onGoto={onGoto} />
     </div>
   );
 }
