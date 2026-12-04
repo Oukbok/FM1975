@@ -286,14 +286,10 @@
 .ng-wh-kits > div { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: var(--fs-m); color: var(--text-3); }
 .ng-wh-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
 .ng-wh-facts > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 10px 12px; text-align: left;
-  background: rgba(var(--bg-rgb), 0.5); border-radius: var(--ng-r); border-top: 3px solid var(--club, var(--ng-cool)); }
-.ng-wh-facts > div:nth-child(2) { border-top-color: var(--ng-accent); }
-.ng-wh-facts > div:nth-child(3) { border-top-color: var(--club-2, var(--ng-cool)); }
+  background: rgba(var(--bg-rgb), 0.5); border-radius: var(--ng-r); }
 .ng-wh-facts span { font: 500 13px var(--font-display); letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ng-wh-facts b { font: 500 20px var(--font-display); letter-spacing: 0.5px; color: var(--text-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ng-wh-facts .goal b { color: var(--ng-accent); }
-.ng-welcome .ng-kpi { border-top: 3px solid var(--club, var(--ng-cool)); }
-.ng-welcome .ng-kpi.k2 { border-top-color: var(--ng-accent); }
 .ng-welcome .ng-kpi.k3 { border-top-color: var(--ng-cool); }
 .ng-welcome .ng-best { padding: 12px 14px; border-radius: var(--ng-r);
   background: linear-gradient(90deg, color-mix(in srgb, var(--club) 18%, transparent), transparent 75%); }

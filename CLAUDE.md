@@ -54,7 +54,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 
 ## Feste Vorgaben von Pascal
 - **Ordner und Dateinamen auf Englisch** (neue Ordner/Dateien nur englisch; IDs/Schlüssel in Code und Spielständen bleiben deutsch). Details → `docs/systems/rules.md`.
-- **Keine Emojis** in der UI – nur `<Icon>` (`src/components/iconPaths.ts`; neues Icon dort ergänzen).
+- **Keine Emojis** in der UI – nur `<Icon>` (`src/components/iconPaths.ts`; neues Icon dort ergänzen). **Symbole = schlichte Linien über `currentColor`** (Wahl Pascal 12/2026, Phosphor „regular“, MIT; `scripts/icons-phosphor.mjs`), keine bunten/Verlaufs-Symbole, keine Kästchen mit farbiger Oberkante.
 - **Schriften:** genau zwei – Sofia Sans Semi Condensed (`--font-display`, seit 12/2026 statt Antonio; Dateien je einen Schnitt kräftiger, siehe `scripts/fonts-vendor.mjs`: Titel, Menüs, Knöpfe, große Kennzahlen) und Archivo (`--font-ui`: Text, Tabellen), dazu Roboto Serif (`--np-serif`) für alle Zeitungen (Briefing, Top-Transfers, Presse); sonst keine Familie (kein Oswald/Barlow/Fraktur/Caslon); alle Schriften liegen lokal in `fonts/`, nie von Google Fonts o. ä. laden. Details → `docs/systems/rules.md`.
 - **Spielertabellen einheitlich** (Transfermarkt, Spielerpool, Beobachtung, Kader › Kader, Aufstellung › Kaderliste): Gesicht (`FaceThumb`) + Name 600, Positions-Etikett `PosBadge`/`PosTag` (Torwart **lila** `--pos-gk`), Stärke fett in `--font-ui` (`.mk-ov`), Potenzial als Sterne (`StarRating`, für eigene Listen `ScoutStarBar` in `views/shared.tsx`), Spaltenköpfe 12,5 px fett in `--font-ui`.
 - Eine Akzentfarbe je Style, Flächen neutral-kühl, kein Sepia/Braun-Schleier. Details → `docs/systems/rules.md`.

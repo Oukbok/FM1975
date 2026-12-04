@@ -59,7 +59,7 @@
   font-size: var(--fs-s); font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px;
   color: var(--accent); margin-bottom: 8px;
 }
-.pm-col-title .game-icon { color: var(--accent); }
+.pm-col-title .game-icon { color: var(--text-3); }
 .pm-col-sub { color: var(--text-3); font-weight: 600; letter-spacing: 0; text-transform: none; }
 
 /* Fähigkeiten (links) */

@@ -15,7 +15,7 @@
   width: 1640px; height: 990px; box-sizing: border-box;
   display: grid; grid-template-rows: 170px 260px 220px 64px 104px; row-gap: 18px;
   padding: 44px 64px 40px;
-  background: var(--panel); border: 1px solid var(--border); border-top: 6px solid var(--accent);
+  background: var(--panel); border: 1px solid var(--border);
   border-radius: var(--radius); box-shadow: 0 40px 110px rgba(var(--shade-rgb), 0.45);
 }
 .go-head { display: grid; align-content: start; row-gap: 8px; border-bottom: 1px solid var(--border-soft); }
