@@ -15,9 +15,10 @@ import { TeamName } from './parts';
 export function CountrySelect({ countries, value, onChange, mineCc }: { countries: StatsCountry[]; value: string; onChange: (cc: string) => void; mineCc?: string }) {
   return (
     <Select className="dselect cmp-country" width={168} popWidth={250} listHeight={420} value={value} onChange={onChange} title="Land" aria-label="Land"
-      options={countries.map((c) => {
+      options={countries.map((c, i) => {
         const text = `${c.name}${c.hint === 'Archiv' ? ' (Archiv)' : ''}`;
-        return { value: c.cc, text, mine: c.cc === mineCc, label: <><span className="cmp-cflag"><CountryFlag country={c.flag} height={13} /></span>{text}</> };
+        const group = c.region && c.region !== countries[i - 1]?.region ? c.region : undefined;
+        return { value: c.cc, text, group, mine: c.cc === mineCc, label: <><span className="cmp-cflag"><CountryFlag country={c.flag} height={13} /></span>{text}</> };
       })} />
   );
 }

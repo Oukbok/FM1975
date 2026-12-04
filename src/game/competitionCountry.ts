@@ -13,6 +13,7 @@
 // der 2. Ebene (engine/worldSecond.ts): r2/w2 = erste Staffel, r2:<n>/w2:<n> = Staffel n (n ≥ 2), d2:<n> Weltdaten.
 // =============================================================================
 import { LEAGUE_BY_KEY } from '../data/world/leagues';
+import { CT_BY_KEY, ctConfOf } from '../data/world/continents';
 import { leagueDownCount } from './overseasLeagues';
 import { COUNTRY_BY_CC, COUNTRY_BY_KEY, seasonLabelOf } from '../data/world/countries';
 import { worldSeason, worldYears } from '../data/world/index';
@@ -40,7 +41,7 @@ import { DEEP_NOTE, deepHistDiv, deepOptions, deepZones } from './worldDeepView'
 import { emptyLeanStats, leanCupStats, leanStats, unpackScorers, unpackStats, type LeanStats, type PackedStats } from './worldScorers';
 
 export type CountryMode = 'home' | 'div' | 'world';
-export interface StatsCountry { cc: string; name: string; flag: string; mode: CountryMode; worldKey?: string; hint: string }
+export interface StatsCountry { cc: string; name: string; flag: string; mode: CountryMode; worldKey?: string; hint: string; region?: string }
 export type CSource = Source | 'data' | 'world' | 'roster';
 export interface CSeasonOption { season: string; source: CSource }
 
@@ -80,8 +81,21 @@ export function statsCountries(g: Game): StatsCountry[] {
     if (cc === home || rest.some((x) => x.cc === cc)) continue;
     rest.push({ cc, name: nameOf(cc, c.name), flag: c.name, mode: 'world', worldKey: c.name, hint: c.active ? '' : 'Archiv' });
   }
-  rest.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  // Nach Kontinent (Verband im laufenden Jahr, z. B. Australien ab 2006 Asien), darin alphabetisch (Wunsch Pascal: ~200 Länder).
+  const year = Number(g.season.slice(0, 4));
+  for (const c of rest) c.region = regionOf(c.flag, year);
+  const ord = (r?: string) => REGIONS.indexOf(r ?? REGIONS[0]);
+  rest.sort((a, b) => ord(a.region) - ord(b.region) || a.name.localeCompare(b.name, 'de'));
   return rest;
+}
+
+const REGIONS = ['Europa', 'Südamerika', 'Nord- und Mittelamerika', 'Afrika', 'Asien', 'Ozeanien'];
+const CONF_REGION: Record<string, string> = { eu: 'Europa', sa: 'Südamerika', na: 'Nord- und Mittelamerika', af: 'Afrika', as: 'Asien', oc: 'Ozeanien' };
+/** Kontinent eines Landes (Länderschlüssel): 1. Ligen aller Länder, Kontinentaldaten, sonst Europa (Weltdaten). */
+function regionOf(key: string, year: number): string {
+  const ct = CT_BY_KEY[key];
+  const conf = ct ? ctConfOf(ct, year) : LEAGUE_BY_KEY[key]?.conf ?? 'eu';
+  return CONF_REGION[conf] ?? 'Europa';
 }
 
 /** Heimatland aus der Länderliste (Vorauswahl). */
