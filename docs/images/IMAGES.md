@@ -44,7 +44,9 @@ Stil: helles Papier, gerade Draufsicht, keine Schrift/Logos. Einbindung über To
 | `dossier/korn.png` | feines Druck-Korn, nahtlos | 512×512 | offen – über Kopfleiste/Balken |
 | `press/<epoche>/<datei>.webp` | Pressefoto (Epoche 1975 = Schwarzweiß der 70er), erfundene Spieler, keine Wappen | 1200×600 | `1975/goal-celebration`, `injury`, `fans`, `final-whistle`, `header`, `stadium`, `training`, `draw`, `contract`, `board`, `duel`, `shot`, `goalkeeper` **vorhanden** (alle 13; Dateiname je Motiv-ID in `PRESS_FILES`, data/pressPhotos.ts); weitere Fassungen je Motiv als `<datei>_01.webp` … und in `data/pressPhotos.ts` `PRESS_VARIANTS` eintragen (Abpfiff, Fans, Torschuss, Training, Verletzung und Vorstand je 10, Torwart 7, Torjubel 6, Kopfball 3 weitere vorhanden, wechseln je Nachricht; zu moderne Motive – heutiger Ball, Arena-Flutlicht, moderne Frisuren – nicht für 1975 nehmen); später je Epoche 1985/2000/2015 |
 
-Neues Pressefoto: Datei ablegen und Motiv in `PRESS_PHOTOS` (data/pressPhotos.ts) unter der Epoche eintragen.
+**Seit 12/2026: Fotos je Jahrzehnt** (Prompt im Projektordner `bilder/`). Ablage `images/press/<epoche>/<datei>[_NN].webp` (1200×600), `images/news/<epoche>/<kategorie>[_NN].webp` (1200×600, Bild je Absender in der Zentrale, `data/newsPhotos.ts`), `images/briefing/topics/<epoche>/<thema>[_NN].webp` (1280×720, Ersatzbild je Briefing-Thema), `images/briefing/<jahr>-<titel>.webp`. Epochen 1975, 1980, 1990, 2000, 2010, 2020. Neue Motive: coach, press-conference, youth, trophy, referee.
+Neues Foto: Datei ablegen, dann `node scripts/photo-index.mjs` (erzeugt `src/data/photoIndex.ts`) – nur Eingetragenes wird geladen.
+Stand 04.12.2026: 1970er komplett (Presse, Nachrichten, Themen, Ereignisse), 1980er Presse und Nachrichten komplett, Themen teilweise.
 
 ## 1. Hintergründe & Rahmen (entfällt im Look „Akte“ bis auf die Bühnen)
 Die Seiten liegen jetzt auf Papier; diese Fotos werden nur noch für die dunklen Bühnen gebraucht (`bg/gala-buehne`). Die übrigen Zeilen bleiben als Archiv stehen.

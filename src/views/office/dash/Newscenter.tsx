@@ -24,7 +24,8 @@ import { useClubProfile } from '../../../components/club/ClubLink';
 import { msgGroup, msgPlayer, msgPlayers, ownGames, type MsgGroup } from './data';
 import PosBadge from '../../../components/PosBadge';
 import { InboxFilterBar, matchesFilter, needsDecision, type InboxFilter } from '../inboxFilter';
-import { messagePoses, pressPhotoFor } from '../../../data/pressPhotos';
+import { hashStr, messagePoses, pressPhotoFor } from '../../../data/pressPhotos';
+import { newsPhotoFor } from '../../../data/newsPhotos';
 import { messagePlayerPhoto } from '../../../game/playerPhotos';
 
 
@@ -151,7 +152,16 @@ export function readerPhoto(g: Game, m: InboxMessage, game?: ReturnType<typeof o
   const res = game ?? (m.category === 'match' && m.relatedId ? ownGames(g).find((x) => x.matchId === m.relatedId) : undefined);
   const won = !!res && res.gf != null && res.ga != null && res.gf > res.ga;
   const own = messagePlayerPhoto(g, m, (keeper) => messagePoses(m, { won, keeper }));
-  return { own, photo: own?.src ?? pressPhotoFor(m, { won }) };
+  if (own) return { own, photo: own.src };
+  // Spielgeschehen, Verletzungen und Wechsel zeigen Pressefotos; alles andere das Bild des Absenders
+  // (Geschäftsstelle, Arzt, Scouting … – Gerät und Büro je Jahrzehnt), sonst Pressefoto, sonst Posteingang.
+  // Vorstand: Pressefoto und Vorstandszimmer wechseln sich ab.
+  const pressFirst = ['match', 'cup', 'injury', 'transfer', 'contract'].includes(m.category)
+    || (m.category === 'board' && hashStr(m.id) % 2 === 0);
+  const photo = pressFirst
+    ? pressPhotoFor(m, { won }) ?? newsPhotoFor(m)
+    : newsPhotoFor(m) ?? pressPhotoFor(m, { won }) ?? newsPhotoFor(m, { fallbackInbox: true });
+  return { own, photo };
 }
 
 /** Bilder einer Nachricht vorab laden und dekodieren (Foto + Gesichter), damit der Lesebereich ohne Nachladen wechselt. */

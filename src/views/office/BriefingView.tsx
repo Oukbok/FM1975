@@ -79,14 +79,14 @@ export function BriefingView({ g, onGoto, onOpen }: { g: Game; onGoto?: (s: Scre
               <h2><span className="bf2-slash">/</span> {hero.title}</h2>
               <p>{hero.text}</p>
               <figure>
-                <Photo src={briefingPhoto(hero.key)} icon={topicMeta(hero.topic).icon} label={hero.title} className="big" />
+                <Photo src={briefingPhoto(hero.key, hero.topic)} icon={topicMeta(hero.topic).icon} label={hero.title} className="big" />
                 <figcaption><Icon name={topicMeta(hero.topic).icon as IconName} size={16} /><b>{topicMeta(hero.topic).label}</b><span>{hero.inGame ?? shorten(hero.text, 90)}</span></figcaption>
               </figure>
             </article>
             <div className="bf2-side">
               {side.map((s) => (
                 <article key={s.key} className="bf2-feat">
-                  <Photo src={briefingPhoto(s.key)} icon={topicMeta(s.topic).icon} label={s.title} />
+                  <Photo src={briefingPhoto(s.key, s.topic)} icon={topicMeta(s.topic).icon} label={s.title} />
                   <div>
                     <h3><span className="bf2-slash">/</span> {s.title}</h3>
                     <div className="bf2-kick">{s.kicker} · {topicMeta(s.topic).label}</div>

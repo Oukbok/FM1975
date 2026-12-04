@@ -4,21 +4,25 @@
 // -----------------------------------------------------------------------------
 // Je Ereignis einer Saison ein Foto unter `images/briefing/<jahr>-<titel-slug>.webp`
 // (Schlüssel aus `briefingImageKey`), je Art von „Neu im Spiel“ eines unter
-// `images/briefing/new/<art>.webp`. Liegt ein Bild vor, hier den Schlüssel eintragen –
-// nur Eingetragenes wird geladen (keine 404-Anfragen); sonst zeichnet die Seite einen
-// ruhigen Ersatz mit Themen-Symbol. Vollständige Liste mit Motiven:
+// `images/briefing/new/<art>.webp`, dazu Themenbilder je Jahrzehnt als Ersatz.
+// Vorhandene Bilder stehen im erzeugten Verzeichnis data/photoIndex.ts
+// (`node scripts/photo-index.mjs`) – nur Eingetragenes wird geladen; ohne Bild zeichnet die
+// Seite einen ruhigen Ersatz mit Themen-Symbol. Vollständige Liste mit Motiven:
 // docs/images/briefing.md (erzeugt mit `node scripts/run-ts.mjs scripts/briefing-image-list.ts`).
 // Format: WebP 1280 × 720 px (16:9), keine echten Logos, Vereine, Personen oder Marken.
 // =============================================================================
 
-/** Vorhandene Ereignis-Fotos, Schlüssel = `briefingImageKey(jahr, titel)`. */
-export const BRIEFING_PHOTOS: Record<string, true> = {
-  // '2015-torlinientechnik': true,
-};
+import { PHOTO_INDEX } from './photoIndex';
+import { pickPhoto } from './pressPhotos';
 
-/** Vorhandene Fotos je Art von „Neu im Spiel“ (CHANGE_KIND_META in game/briefingChanges.ts). */
-export const BRIEFING_KIND_PHOTOS: Record<string, true> = {
-  // technik: true,
+const EVENT_PHOTOS = new Set(PHOTO_INDEX.briefing);
+const KIND_PHOTOS = new Set(PHOTO_INDEX.briefingNew);
+
+/** Themenbilder je Jahrzehnt (images/briefing/topics/<epoche>/<datei>[_NN].webp): Ersatz, wenn ein
+ *  Ereignis kein eigenes Foto hat. Schlüssel = Thema aus data/briefings (`BRIEFING_TOPICS`). */
+const TOPIC_FILES: Record<string, string> = {
+  regeln: 'rules', liga: 'league', geld: 'money', taktik: 'tactics',
+  medien: 'media', politik: 'politics', alltag: 'daily-life', kultur: 'culture',
 };
 
 /** Dateiname ohne Endung: „2015-torlinientechnik“. */
@@ -30,10 +34,13 @@ export function briefingImageKey(startYear: number, title: string): string {
   return `${startYear}-${slug}`;
 }
 
-export function briefingPhoto(key: string): string | null {
-  return BRIEFING_PHOTOS[key] ? `assets/briefing/${key}.webp` : null;
+/** Foto eines Ereignisses; ohne eigenes Foto ein Themenbild aus dem Jahrzehnt (fest je Ereignis). */
+export function briefingPhoto(key: string, topic?: string): string | null {
+  if (EVENT_PHOTOS.has(key)) return `assets/briefing/${key}.webp`;
+  const file = topic ? TOPIC_FILES[topic] : undefined;
+  return file ? pickPhoto('topics', 'briefing/topics', parseInt(key.slice(0, 4), 10), [file], key) : null;
 }
 
 export function briefingKindPhoto(kind: string): string | null {
-  return BRIEFING_KIND_PHOTOS[kind] ? `assets/briefing/new/${kind}.webp` : null;
+  return KIND_PHOTOS.has(kind) ? `assets/briefing/new/${kind}.webp` : null;
 }
