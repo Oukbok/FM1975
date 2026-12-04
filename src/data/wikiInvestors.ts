@@ -8,9 +8,16 @@ export const INVESTORS_WIKI: WikiArticle = {
   id: 'world-investors',
   category: 'leagues',
   title: 'Übersee-Ligen, Investoren & Kaufkraft',
-  keywords: ['investor', 'investoren', 'staatsfonds', 'milliardär', 'kaufkraft', 'übersee', 'brasilien', 'argentinien', 'mexiko', 'usa', 'japan', 'china', 'saudi-arabien', 'ligaansehen', 'ansehen', 'stars', 'starspieler', 'gehalt'],
+  keywords: ['investor', 'investoren', 'staatsfonds', 'milliardär', 'kaufkraft', 'übersee', 'brasilien', 'argentinien', 'mexiko', 'usa', 'japan', 'china', 'saudi-arabien', 'erste liga', 'alle länder', 'uruguay', 'kolumbien', 'chile', 'ägypten', 'marokko', 'nigeria', 'ghana', 'südkorea', 'iran', 'australien', 'ligaansehen', 'ansehen', 'stars', 'starspieler', 'gehalt'],
   body: `## Große Ligen außerhalb Europas
 Neben Europa laufen sieben große Ligen mit echten Kadern, Spieltagen, Pokal und Statistik: **Brasilien, Argentinien, Mexiko, USA, Japan, China und Saudi-Arabien**. Ihre Meister spielen im Kontinentalpokal und damit um den Transatlantik-Pokal bzw. das Klub-Weltturnier. Spielen kannst du dort nicht, aber du siehst sie unter Wettbewerbe › Liga (Länderwahl) und im Länderprofil (Klick auf die Flagge, Reiter Ligensystem).
+
+## Erste Ligen aller übrigen Länder
+Auch die übrigen Länder der Welt spielen ihre **1. Liga** im Hintergrund mit – Spieltag für Spieltag, mit Pokal, Statistik und echten Kadern. Bisher dabei: Uruguay, Kolumbien, Chile, Paraguay, Ecuador, Peru, Costa Rica, Ägypten, Marokko, Tunesien, Algerien, Nigeria, Ghana, Kamerun, Südafrika, DR Kongo, Elfenbeinküste, Südkorea (ab 1983), Iran, Katar, VAE, Australien (ab 1977) und Neuseeland; weitere Länder folgen. Vereinfacht:
+- **Nur die 1. Liga.** Wer absteigt, verschwindet in den Unterbau des Landes, die besten Vereine von dort steigen auf (1 Absteiger bis 10 Vereine, 2 bis 16, sonst 3). Südkorea und Australien kennen wie die USA keinen Abstieg.
+- **Ligagröße wie in echt:** Die Zahl der Vereine ändert sich mit den Reformen des Landes (z. B. Kolumbien 14 → 20, Ägypten 16 → 20 → 18). Ruht eine Liga (Iran 1979–1988), wechseln ihre Profis ins Ausland.
+- **Vereine:** Die bekannten Spitzenvereine sind dieselben wie im Kontinentalpokal; die übrigen tragen den Namen ihrer Stadt und ihre Farbe. Jeder Verein hat gute und schlechte Jahrzehnte, deshalb wechseln die Meister.
+- Diese Ligen zählen nicht zur Fünfjahreswertung und schicken niemanden in den Europapokal.
 
 Sie werden zu ihrer Zeit wichtig:
 - **Südamerika** ist sportlich von Anfang an stark (Transatlantik-Pokal), zahlt aber wenig – die Besten wechseln mit der Zeit nach Europa.

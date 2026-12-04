@@ -51,6 +51,8 @@ export interface WorldCountry {
    * Vereine = Kontinentalvereine `w_ct_…`; nicht in Fünfjahreswertung/Europapokal/Ligaruf-Reihung.
    */
   ovs?: string;
+  /** Erste Ligen aller Länder (data/world/leagues): Saison (Startjahr) der letzten Besetzung (Auf-/Abstieg nur einmal je Saison). */
+  lg?: number;
 }
 
 /** Eine tiefere Ebene eines Hintergrund-Landes: Staffeln hintereinander + Größen. */

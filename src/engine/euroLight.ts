@@ -22,6 +22,8 @@ import { POSITION_GROUPS } from '../types';
 import type { KoRule } from './match/sim';
 import { addExperience } from './experience';
 
+import { LEAGUE_ORIGIN_BY_KEY } from '../data/world/leagues';
+
 export const COUNTRY_ORIGIN: Record<string, string> = {
   England: 'eng', Italien: 'ita', Spanien: 'esp', Frankreich: 'fra', Schottland: 'sco', Niederlande: 'ned',
   Sowjetunion: 'rus', Portugal: 'por', Jugoslawien: 'yug', Griechenland: 'gre', Belgien: 'bel', Ungarn: 'hun',
@@ -30,6 +32,8 @@ export const COUNTRY_ORIGIN: Record<string, string> = {
   Slowakei: 'cze', Tschechien: 'cze', Norwegen: 'nor', Bulgarien: 'srb', Slowenien: 'cro', 'Bosnien-Herzegowina': 'srb',
   // Übersee-Ligen (game/overseasLeagues.ts)
   Brasilien: 'bra', Argentinien: 'arg', Mexiko: 'mex', USA: 'usa', Japan: 'jpn', China: 'chn', 'Saudi-Arabien': 'ksa',
+  // Erste Ligen aller übrigen Länder (data/world/leagues)
+  ...LEAGUE_ORIGIN_BY_KEY,
 };
 
 function rng(seed: number): () => number {

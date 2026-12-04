@@ -28,6 +28,7 @@
 //   Database (kassiesa.net/uefa/data, Länderwertungen je Jahr), rsssf.org/miscellaneous/ecfaq.html
 //   (Qualifikation und Startplätze nach Rang).
 // =============================================================================
+import { leagueDefRepRaw } from './world/leagues';
 
 export type RepCurve = [year: number, rep: number][];
 
@@ -116,7 +117,7 @@ export const expandRep = (rep: number): number =>
 /** Rohwert der Kurve (beste Liga der Zeit = 100); unbekanntes Land = 45. */
 export function repRawAt(key: string, year: number): number {
   const cv = LEAGUE_REP_CURVES[key];
-  if (!cv?.length) return 45;
+  if (!cv?.length) return leagueDefRepRaw(key, year) ?? 45; // erste Ligen aller Länder (data/world/leagues)
   if (year <= cv[0][0]) return cv[0][1];
   for (let i = 1; i < cv.length; i++) {
     const [y1, v1] = cv[i];
