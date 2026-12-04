@@ -58,7 +58,7 @@ export function candidatesByNation(g: Game, date = g.calendar.currentDate): Map<
   const eastMemo = new Map<string, boolean>();
   const eastClub = (id: string) => { let v = eastMemo.get(id); if (v === undefined) { v = isDdrClub(g, id); eastMemo.set(id, v); } return v; };
   for (const p of Object.values(g.players)) {
-    if (!p.clubId || !g.clubs[p.clubId] || p.age < 17 || p.age > 38) continue;
+    if (!p.clubId || (!g.clubs[p.clubId] && !p.loan) || p.age < 17 || p.age > 38) continue;
     const nat = east && p.nationality === 'GER' && (p.origin === 'ger_ost' || eastClub(p.clubId)) ? 'GDR' : nationFor(p.nationality, year);
     if (!nat) continue;
     add({ id: p.id, name: p.fullName, nat, pos: p.naturalPosition, ov: p.overall, age: p.age, clubId: p.clubId, full: true });

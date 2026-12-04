@@ -573,6 +573,8 @@ export function worldSquadPreview(g: Game, clubId: string, youth = false): Playe
     if (!p) { p = buildWorldPlayer(g, w); c.map.set(id, p); }
     out.push(p);
   }
+  // Leihspieler der Spielerliga bei diesem Verein (game/aiLoansWorld.ts): volle Spieler ohne Kader.
+  if (!youth && !g.clubs[clubId]) for (const p of Object.values(g.players)) if (p.loan && p.clubId === clubId) out.push(p);
   if (youth) {
     const country = worldClubInfo(g, clubId)?.country ?? 'Deutschland';
     for (const e of worldYouthOf(g, clubId)) {
