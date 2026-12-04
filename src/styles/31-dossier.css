@@ -316,7 +316,8 @@ body { background: var(--paper-page); }
 /* ---- Newscenter im Geräterahmen ab 1980 (views/office/dash/Newscenter.tsx `newsFrame`) ----------
    Wunsch Pascal 12/2026: bis 1979 Akte, dann je Jahrzehnt ein Gerät. Das Gerät ist ein ganzes Bild in
    Originalproportion (nichts gedehnt oder zusammengesetzt, 4.12.2026), so groß, wie die Mittelspalte
-   es zulässt, und mittig – damit gleich weit von den Nachbarspalten. Der Inhalt sitzt in der
+   es zulässt, und mittig – waagrecht gleich weit von den Nachbarspalten, senkrecht mittig zwischen
+   Oberkante der obersten und Unterkante der untersten Seitenbox (die rechte Spalte füllt die volle Höhe). Der Inhalt sitzt in der
    Bildschirmfläche, aufgeteilt wie in der Akte (Liste 42,7 %, Lesebereich 56,8 %), dafür kleiner.
    Bilder und Werte erzeugt scripts/newscenter-frames.py (Werte dort ausgegeben, hier eintragen):
    --nc-ar Seitenverhältnis, --nc-l/-t/-w/-h/-b Lage der Bildschirmfläche in % des Bildes. */
@@ -333,7 +334,7 @@ body { background: var(--paper-page); }
 .dz-news-slot[data-frame='2020'] { --nc-img: url('assets/dossier/frames/2020.webp'); --nc-ar: 1413 / 953;
   --nc-l: 3.326%; --nc-t: 4.302%; --nc-w: 93.418%; --nc-h: 88.143%; --nc-b: 7.555%; }
 .dz-news[data-frame] {
-  justify-self: center; align-self: start;   /* oben bündig mit den Nachbarboxen */
+  justify-self: center; align-self: center;   /* senkrecht mittig zwischen oberster und unterster Seitenbox (Wunsch Pascal 4.12.2026) */
   width: min(100cqw, calc(100cqh * var(--nc-ar)));
   height: min(100cqh, calc(100cqw / (var(--nc-ar))));
   min-height: 0; isolation: isolate;
