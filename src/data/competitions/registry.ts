@@ -19,6 +19,8 @@ import { compLabelBase, uylFormat } from '../youthCompetitions';
 import { COUNTRY_BY_CC, COUNTRY_BY_KEY } from '../world/countries';
 import { IC_FORMAT_DE, IC_NAMES, icPlansFor, type IcKey } from '../world/continents/intercontinental';
 import { compPeriod, type CompPeriod } from './overrides';
+import { KIND_NAME } from '../continentalCups';
+import type { TournamentKind } from '../nationalTeams';
 
 export const COMP_FIRST = 1960;
 export const COMP_LAST = 2100;
@@ -103,8 +105,7 @@ export function competitionDefs(): CompDef[] {
   }
   out.push({ id: 'halle', kind: 'halle', group: 'Halle & Jugend', label: 'Hallenfinale', edits: ['name', 'trophy'] });
   for (const y of YOUTH) out.push({ id: `youth:${y.key}`, kind: 'youth', group: 'Halle & Jugend', label: y.label, edits: ['name', 'trophy'] });
-  out.push({ id: 'nat:wm', kind: 'nat', group: 'Nationalteams', label: 'Weltmeisterschaft', edits: ['name'] });
-  out.push({ id: 'nat:em', kind: 'nat', group: 'Nationalteams', label: 'Europameisterschaft', edits: ['name'] });
+  for (const k of Object.keys(KIND_NAME) as TournamentKind[]) out.push({ id: `nat:${k.toLowerCase()}`, kind: 'nat', group: 'Nationalteams', label: KIND_NAME[k], edits: ['name'] });
   defs = out;
   return out;
 }
@@ -171,7 +172,7 @@ export function baseValues(def: CompDef, y: number): CompValues {
       const held = key === 'uyl' ? !!uylFormat(y) : key === 'ddr' ? y <= 1990 : true;
       return { held, name: compLabelBase(key, y), short: compLabelBase(key, y), trophy: key === 'uyl' ? 'uyl' : 'jugend', info: [] };
     }
-    case 'nat': return { held: true, name: def.id === 'nat:wm' ? 'Weltmeisterschaft' : 'Europameisterschaft', short: def.label, trophy: null, info: ['Jahr = Turnierjahr (Sommer).'] };
+    case 'nat': return { held: true, name: def.label, short: def.label, trophy: null, info: ['Jahr = Turnierjahr.'] };
   }
 }
 

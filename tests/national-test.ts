@@ -10,6 +10,7 @@ import { tournamentEditions } from '../src/game/national/tournamentArchive';
 import { allStrengths, candidatesByNation, pickSquad, realDepth } from '../src/game/national/pool';
 import { fillPool, isFillId } from '../src/game/national/fill';
 import { buildTournament } from '../src/game/national/tournament';
+import { NATION_BY_CODE, confOf } from '../src/data/nationalTeams';
 import { intlValueFactor } from '../src/engine/clubEconomy';
 import { ownFixtures } from '../src/game/trainingWeek';
 import { TOURNAMENTS } from '../src/data/nationalTeams';
@@ -87,6 +88,17 @@ if (until >= '1976-06-21') {
   const tp = capped.find((p) => p.intl?.tourn?.length);
   ok(tp && intlValueFactor(tp, 1976) > 1, `Turnierteilnehmer mit Marktwert-Faktor ${tp ? intlValueFactor(tp, 1976).toFixed(2) : '-'}`);
   ok(!Object.values(g.players).some((p) => p.availability === 'international' && !st.away[p.id]), 'alle Abgestellten zurück');
+  // Kontinentalturniere (data/continentalCups.ts) laufen neben WM/EM.
+  for (const [kind, year, n] of [['SA', 1975, 10], ['AF', 1976, 8], ['AS', 1976, 6]] as const) {
+    const p = st.past?.find((x) => x.kind === kind && x.year === year);
+    const conf = { SA: 'CONMEBOL', AF: 'CAF', AS: 'AFC' }[kind];
+    ok(p && p.teams.length === n && p.winner && p.result[p.winner] && p.teams.every((c) => confOf(NATION_BY_CODE[c], year) === conf),
+      `${kind} ${year}: ${p ? `${p.teams.length} Teams, ${p.matches.length} Spiele, Sieger ${p.winner} (${p.result[p.winner]}) vor ${p.runnerUp}` : 'fehlt'}`);
+  }
+  const sa = tournamentEditions(g, 'SA');
+  ok(sa.some((e) => e.year === 1975 && e.source === 'past') && sa.some((e) => e.year === 1967 && e.source === 'history' && e.winner === 'URU'), `Südamerika-Ausgaben: ${sa.slice(0, 4).map((e) => `${e.year}/${e.source}`).join(' ')} …`);
+  const bra = Object.values(g.players).filter((p) => p.nationality === 'BRA' && p.intl?.tourn?.some((x) => x.t === 'SA 1975'));
+  ok(bra.length > 0 || !Object.values(g.players).some((p) => p.nationality === 'BRA'), `Brasilianer mit Einsätzen in der Südamerikameisterschaft 1975: ${bra.length}`);
 }
 runJobChecks(ok, until >= '1976-06-21');
 runNationEraChecks(ok); // aufgelöste Staaten (legt eigene Spiele an – zuletzt)

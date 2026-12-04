@@ -4,10 +4,14 @@
 // dem Spielstart nur mit Endspiel), rechts oben Turnier-Steckbrief mit Torjägern,
 // rechts unten Siegerliste bzw. Titel je Nation. Daten: game/national/tournamentArchive.ts.
 // Name im Kopf folgt dem Datensatz (natTournamentName), das Menü sagt immer WM/EM aus.
+// Wettbewerbe › Kontinentalturniere: dieselbe Seite je Turnier, Auswahl über das dritte
+// Menü (Südamerika | Afrika | Asien | Nord-/Mittelamerika | Ozeanien | Kontinentalmeister).
 // =============================================================================
 import { Fragment, useMemo, useState } from 'react';
 import type { Game } from '../../../game/state';
-import type { TournamentKind } from '../../../data/nationalTeams';
+import { NATION_BY_CODE, confOf, type TournamentKind } from '../../../data/nationalTeams';
+import { CHAMP_LABEL, KIND_CONF, KIND_NAME, KIND_SHORT } from '../../../data/continentalCups';
+import { SubTabsPage, useSubTab } from '../../../ui/SubTabs';
 import { modeText, titleCounts, tournamentEditions, type Edition } from '../../../game/national/tournamentArchive';
 import { natName } from '../../../game/national/nationalGame';
 import { activeJob } from '../../../game/national/nationalJob';
@@ -35,7 +39,7 @@ export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
   const job = activeJob(g);
   const [list, setList] = useState<'sieger' | 'titel'>('sieger');
   const titles = useMemo(() => titleCounts(eds), [eds]);
-  const label = kind === 'WM' ? 'Weltmeisterschaft' : 'Europameisterschaft';
+  const label = KIND_NAME[kind];
 
   const header = (
     <span className="cmp-select">
@@ -63,8 +67,8 @@ export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
           <KV k="Gastgeber" v={e.hosts.length ? <span className="kv-flag">{e.hosts.map((h, i) => <Fragment key={h}>{i ? ', ' : ''}<NatName nat={h}>{natName(h)}</NatName> <NatFlag nat={h} /></Fragment>)}</span> : e.place.replace(/^in /, '')} />
           {e.start && e.end && <KV k="Termine" v={`${fmtD(e.start)} – ${fmtD(e.end)}`} />}
           {modeText(e) && <KV k="Modus" v={modeText(e)} />}
-          {e.winner && <KV k={kind === 'WM' ? 'Weltmeister' : 'Europameister'} v={<span className="kv-flag"><NatFlag nat={e.winner} /> <NatName nat={e.winner}>{natName(e.winner)}</NatName></span>} strong />}
-          {e.runnerUp && <KV k="Finalist" v={<span className="kv-flag"><NatFlag nat={e.runnerUp} /> <NatName nat={e.runnerUp}>{natName(e.runnerUp)}</NatName></span>} />}
+          {e.winner && <KV k={CHAMP_LABEL[kind]} v={<span className="kv-flag"><NatFlag nat={e.winner} /> <NatName nat={e.winner}>{natName(e.winner)}</NatName></span>} strong />}
+          {e.runnerUp && <KV k={e.t && !e.t.matches.some((m) => m.stage === 'F') ? 'Zweiter' : 'Finalist'} v={<span className="kv-flag"><NatFlag nat={e.runnerUp} /> <NatName nat={e.runnerUp}>{natName(e.runnerUp)}</NatName></span>} />}
           {e.score && <KV k="Finale" v={e.score} />}
           {e.home && <KV k={<NatName nat={home}>{natName(home)}</NatName>} v={e.home} />}
           {e.top.length > 0 && <>
@@ -127,3 +131,18 @@ function FinalOnly({ e }: { e: Edition }) {
 
 export const WorldCupView = ({ g }: { g: Game }) => <NationsCupView g={g} kind="WM" />;
 export const EuroChampView = ({ g }: { g: Game }) => <NationsCupView g={g} kind="EM" />;
+
+/** Wettbewerbe › Kontinentalturniere (drittes Menü je Turnier, Vorauswahl: Turnier des eigenen Kontinents). */
+const CUP_TABS: TournamentKind[] = ['SA', 'AF', 'AS', 'NA', 'OC', 'KM'];
+export function ContinentalCupsView({ g }: { g: Game }) {
+  const y = parseInt(g.calendar.currentDate.slice(0, 4), 10);
+  const homeConf = confOf(NATION_BY_CODE[homeNat(g)], y);
+  const own = CUP_TABS.find((k) => KIND_CONF[k] === homeConf) ?? 'SA';
+  const [tab, setTab] = useSubTab<TournamentKind>('nat-cups', own);
+  const tabs = [...CUP_TABS.map((k) => ({ id: k, label: KIND_SHORT[k] })), { id: 'FI' as TournamentKind, label: 'Duell' }];
+  return (
+    <SubTabsPage tabs={tabs} active={tab} onSelect={setTab}>
+      <NationsCupView key={tab} g={g} kind={tab} />
+    </SubTabsPage>
+  );
+}

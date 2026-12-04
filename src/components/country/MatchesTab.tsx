@@ -1,9 +1,10 @@
 // Länderprofil › Länderspiele: Bilanz & Termine · Länderspiele (Liste) | Turnier · WM & EM im Spiel
 // Daten: game/national/ (nationalGame.ts nationMatches/upcoming, tournament.ts).
+import { KIND_NAME, KIND_SHORT } from '../../data/continentalCups';
 import { LinkedText } from '../../ui/LinkedText';
 import { activeJob } from '../../game/national/nationalJob';
 import { Fragment } from 'react';
-import { nationMatches, nationalSeason, natName, upcoming } from '../../game/national/nationalGame';
+import { nationMatches, nationalSeason, natName, relevantTournament, upcoming } from '../../game/national/nationalGame';
 import { nationInfo } from '../../game/countryProfile';
 import { worldRank } from '../../game/national/ranking';
 import { DashBox, Empty, KV } from '../../ui/DashPage';
@@ -32,7 +33,7 @@ export default function MatchesTab({ g, c }: CountryTabProps) {
   }, { w: 0, d: 0, l: 0, gf: 0, ga: 0 });
   const s = bil(season), all = bil(games);
   const next = upcoming(g);
-  const t = st.tourn && today >= st.tourn.nominate ? st.tourn : null;
+  const t = relevantTournament(g, code);
   const inT = !!t && t.teams.includes(code);
   const archive = [...st.archive].reverse();
 
@@ -51,20 +52,20 @@ export default function MatchesTab({ g, c }: CountryTabProps) {
           : <Empty icon="schedule">Noch keine Länderspiele gespeichert – das Spiel kennt die Länderspiele der laufenden Saison und des Turniers.</Empty>}
       </DashBox>
 
-      <DashBox title={t ? `${t.kind === 'WM' ? 'Weltmeisterschaft' : 'Europameisterschaft'} ${t.year}` : 'Turnier'} span={2}
+      <DashBox title={t ? `${KIND_NAME[t.kind]} ${t.year}` : 'Turnier'} span={2}
         right={t ? (inT ? (today > t.end ? t.result[code] ?? 'Teilnehmer' : 'qualifiziert') : 'nicht dabei') : undefined}>
         {t && inT ? <TournamentBox t={t} today={today} home={code} mine={activeJob(g)?.nat} />
           : <Empty icon="trophy">{t ? `${c.name} ist bei diesem Turnier nicht dabei.` : `${next.find((x) => /meisterschaft/.test(x.text))?.text ?? 'Kein Turnier angesetzt'} – Aufgebote und Spielplan 25 Tage vor dem Anpfiff.`}</Empty>}
       </DashBox>
 
-      <DashBox title="WM & EM im Spiel" right={`${nat.titles.wm.length + nat.titles.em.length} Titel`}>
+      <DashBox title="Turniere im Spiel" right={`${nat.titles.wm.length + nat.titles.em.length} Titel`}>
         {archive.length ? (
           <div className="nt-list">
             {archive.map((a) => (
               <div key={a.kind + a.year} className={`nt-arow ${a.winner === code || a.runnerUp === code ? 'me' : ''}`}>
-                <span className="nt-date">{a.kind} {a.year}</span>
+                <span className="nt-date">{KIND_SHORT[a.kind]} {a.year}</span>
                 <span className="nt-pname"><NatFlag nat={a.winner} /> <NatName nat={a.winner}>{natName(a.winner)}</NatName></span>
-                <span className="nt-club">{a.winner === code ? 'Titel' : a.runnerUp === code ? 'Finale' : <>vor <NatName nat={a.runnerUp}>{natName(a.runnerUp)}</NatName></>}</span>
+                <span className="nt-club">{a.winner === code ? 'Titel' : a.runnerUp === code ? 'Zweiter' : <>vor <NatName nat={a.runnerUp}>{natName(a.runnerUp)}</NatName></>}</span>
               </div>
             ))}
           </div>

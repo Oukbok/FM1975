@@ -5,6 +5,8 @@
 // Übersicht | Weltrangliste (national/WorldRankingView.tsx, Daten ranking.ts).
 // Logik: game/national/ (nationalGame.ts, pool.ts, tournament.ts, ranking.ts).
 // =============================================================================
+import { KIND_NAME, KIND_SHORT } from '../../data/continentalCups';
+import type { TournamentKind } from '../../data/nationalTeams';
 import { HOME_LEAGUE_TEXT } from '../../game/national/fill';
 import { LinkedText } from '../../ui/LinkedText';
 import { Fragment, useState } from 'react';
@@ -12,9 +14,9 @@ import { SubTabsPage, useSubTab } from '../../ui/SubTabs';
 import { worldRank } from '../../game/national/ranking';
 import WorldRankingView from './national/WorldRankingView';
 import type { Game } from '../../game/state';
-import { currentSquad, nationMatches, nationalSeason, natName, upcoming } from '../../game/national/nationalGame';
+import { currentSquad, nationMatches, nationalSeason, natName, relevantTournament, upcoming } from '../../game/national/nationalGame';
 import { allStrengths } from '../../game/national/pool';
-import { STAGE_LABEL, groupTable, type NtMatch, type Tournament } from '../../game/national/tournament';
+import { FINAL_GROUP, STAGE_LABEL, groupTable, isGroupStage, type NtMatch, type Tournament } from '../../game/national/tournament';
 import { homeNat } from '../../game/registrationGame';
 import { clubNameOf } from '../../game/careerState';
 import { worldClubInfo } from '../../game/worldPool';
@@ -29,7 +31,7 @@ import type { Screen } from '../../shell/navigation';
 import { activeJob } from '../../game/national/nationalJob';
 
 const fmtD = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
-const tName = (t: { kind: string; year: number }) => `${t.kind === 'WM' ? 'Weltmeisterschaft' : 'Europameisterschaft'} ${t.year}`;
+const tName = (t: { kind: TournamentKind; year: number }) => `${KIND_NAME[t.kind]} ${t.year}`;
 
 function Score({ m, today }: { m: NtMatch; today: string }) {
   if (m.date > today) return <span className="nt-score off">–:–</span>;
@@ -50,18 +52,23 @@ export function MatchLine({ m, today, label }: { m: NtMatch; today: string; labe
 
 /** `mine` = Nation des Nationaltrainers (Etikett „Dein Team“). */
 export function TournamentBox({ t, today, home, mine }: { t: Tournament; today: string; home: string; mine?: string }) {
-  const ko = t.matches.filter((m) => !m.stage.startsWith('G'));
-  // Eine K.-o.-Runde erscheint erst, wenn die Runde davor komplett gespielt ist (keine Vorschau auf Weiterkommen).
+  const ko = t.matches.filter((m) => !isGroupStage(m.stage));
+  // Eine K.-o.-Runde (oder die Finalrunde) erscheint erst, wenn die Runde davor komplett gespielt ist (keine Vorschau auf Weiterkommen).
   const order = ['G', ...new Set(ko.map((m) => m.stage))];
-  const doneUpTo = (st: string) => t.matches.filter((m) => (st === 'G' ? m.stage.startsWith('G') : m.stage === st)).every((m) => m.date <= today);
+  const isPre = (m: NtMatch) => isGroupStage(m.stage) && !m.stage.startsWith('FR');
+  const doneUpTo = (st: string) => t.matches.filter((m) => (st === 'G' ? isPre(m) : m.stage === st)).every((m) => m.date <= today);
   const stages = order.slice(1).filter((_, i) => doneUpTo(order[i]));
   const pending = order.slice(1).find((st) => !stages.includes(st));
+  const preDone = doneUpTo('G');
+  const frFirst = t.matches.find((m) => m.stage.startsWith('FR'));
+  const groups = t.groups.filter((gr) => gr.name !== FINAL_GROUP || preDone);
+  const single = t.groups.length === 1;
   return (
     <div className={`nt-tourn ${t.groups.length ? '' : 'ko-only'}`}>
-      {t.groups.length > 0 && <div className="nt-groups">
-        {t.groups.map((gr) => (
+      {groups.length > 0 && <div className="nt-groups">
+        {groups.map((gr) => (
           <div key={gr.name} className="nt-group">
-            <div className="dsec">Gruppe {gr.name}</div>
+            <div className="dsec">{gr.name === FINAL_GROUP ? 'Finalrunde' : single ? 'Tabelle' : `Gruppe ${gr.name}`}</div>
             {groupTable(t, gr, today).map((r, i) => (
               <div key={r.c} className={`nt-grow ${r.c === home || r.c === mine ? 'me' : ''}`}>
                 <span className="rl-rank">{i + 1}</span><NatFlag nat={r.c} /><span className="nt-gname"><NatName nat={r.c}>{natName(r.c)}</NatName>{r.c === mine && <i className="ntj-tag">Dein Team</i>}</span>
@@ -78,6 +85,7 @@ export function TournamentBox({ t, today, home, mine }: { t: Tournament; today: 
             {ko.filter((m) => m.stage === s).map((m, i) => <MatchLine key={i} m={m} today={today} />)}
           </div>
         ))}
+        {!preDone && frFirst && <div className="dnote">Finalrunde ab {fmtD(frFirst.date)} – Teilnehmer nach Abschluss der Vorrunde.</div>}
         {pending && <div className="dnote">{STAGE_LABEL[pending]} ab {fmtD(t.matches.find((m) => m.stage === pending)!.date)} – Paarungen nach Abschluss der Runde davor.</div>}
         {today > t.end && <div className="nt-champ"><NatFlag nat={t.winner} height={20} /> {t.result[t.winner]}: <b><NatName nat={t.winner}>{natName(t.winner)}</NatName></b></div>}
       </div>
@@ -112,7 +120,7 @@ function NationalOverview({ g, onGoto }: { g: Game; onGoto?: (s: Screen) => void
   const inSquad = new Set(squad.map((c) => c.id));
   const mine = club.playerIds.map((id) => g.players[id]).filter((p) => p && (p.intl?.caps || awayIds.has(p.id) || inSquad.has(p.id)))
     .sort((a, b) => (b.intl?.caps ?? 0) - (a.intl?.caps ?? 0));
-  const t = st.tourn && today >= st.tourn.nominate ? st.tourn : null;
+  const t = relevantTournament(g, home);
   const [tab, setTab] = useState<'spiele' | 'sieger'>('spiele');
   const coach = home === 'GER' ? 'der Bundestrainer' : 'der Nationaltrainer';
   const cName = (id: string) => g.clubs[id]?.name ?? worldClubInfo(g, id)?.name ?? clubNameOf(g, id);
@@ -129,7 +137,7 @@ function NationalOverview({ g, onGoto }: { g: Game; onGoto?: (s: Screen) => void
         {next.length ? next.map((x) => <div key={x.date + x.text} className="nt-next"><span>{fmtD(x.date)}</span><LinkedText g={g} text={x.text} />{x.hosts?.map((h) => <Fragment key={h}> <NatFlag nat={h} /></Fragment>)}</div>) : <div className="dnote">Keine Termine.</div>}
       </DashBox>
 
-      <DashBox title={t && !t.done ? `Aufgebot ${t.kind} ${t.year}` : 'Aufgebot'} right={`${squad.length}`}>
+      <DashBox title={t && !t.done && t.squads[home] ? `Aufgebot ${KIND_SHORT[t.kind]} ${t.year}` : 'Aufgebot'} right={`${squad.length}`}>
         <div className="nt-list">
           {squad.map((c) => (
             <div key={c.id} className="nt-prow" data-pid={c.full ? c.id : undefined}>
@@ -175,7 +183,7 @@ function NationalOverview({ g, onGoto }: { g: Game; onGoto?: (s: Screen) => void
           <div className="nt-list">
             {[...st.archive].reverse().map((a) => (
               <div key={a.kind + a.year} className="nt-arow">
-                <span className="nt-date">{a.kind} {a.year}</span>
+                <span className="nt-date">{KIND_SHORT[a.kind]} {a.year}</span>
                 <span className="nt-pname"><NatFlag nat={a.winner} /> <NatName nat={a.winner}>{natName(a.winner)}</NatName></span>
                 <span className="nt-club">vor <NatFlag nat={a.runnerUp} /> <NatName nat={a.runnerUp}>{natName(a.runnerUp)}</NatName> · <NatName nat={home}>{natName(home)}</NatName>: {a.home}</span>
               </div>

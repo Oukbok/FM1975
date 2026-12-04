@@ -69,6 +69,9 @@ const r1 = (x: number) => Math.round(x * 10) / 10;
 export function eloK(kind: string): number {
   if (kind === 'WM') return 60;
   if (kind === 'EM') return 50;
+  // Kontinentalturniere wie das Vorbild der Weltrangliste: K 50 (Kontinentalmeister 50, Ozeanien weniger).
+  if (kind === 'SA' || kind === 'AF' || kind === 'AS' || kind === 'NA' || kind === 'KM' || kind === 'FI') return 50;
+  if (kind === 'OC') return 40;
   if (/Qualifikation|Nationenliga|Nations League/.test(kind)) return 40;
   return 20;
 }
@@ -203,13 +206,14 @@ function matchesBetween(st: NationalState, after: string, until: string): Booked
       out.push({ m, k: europeOnly ? eloK('Freundschaftsspiel') : eloK(m.stage), home: 1 });
     }
   }
-  const t = st.tourn;
-  if (t) {
+  for (const t of [st.tourn, ...(st.cups ?? [])]) if (t) {
     const host = new Set(t.hosts);
+    // Verteilte Turniere (Hin- und Rückspiele): Erstgenannter spielt zu Hause.
+    const spread = !!t.spread;
     for (const m of t.matches) {
       if (m.date <= after || m.date > until) continue;
       const ha = host.has(m.a), hb = host.has(m.b);
-      out.push({ m, k: eloK(t.kind), home: ha && !hb ? 1 : hb && !ha ? -1 : 0 });
+      out.push({ m, k: eloK(t.kind), home: spread ? 1 : ha && !hb ? 1 : hb && !ha ? -1 : 0 });
     }
   }
   return out.sort((a, b) => a.m.date.localeCompare(b.m.date));

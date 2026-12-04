@@ -28,6 +28,7 @@ import { CHOICE_HANDLERS } from '../eventsGame';
 import { createPick, ownCampaignStrength } from './nationalPick';
 import type { NjPick } from './nationalPick';
 import { natTournamentName } from '../../data/competitions/overrides';
+import { CHAMP_LABEL, isChampionResult } from '../../data/continentalCups';
 
 export type { NjPick } from './nationalPick';
 
@@ -135,7 +136,7 @@ export function lvlLabel(lvl: number, def: { teams: number; year: number }): str
 export function resultLvl(res: string | undefined): number {
   switch (res) {
     case 'Vorrunde': return 1; case 'Sechzehntelfinale': return 2; case 'Achtelfinale': return 3; case 'Viertelfinale': return 4;
-    case 'Halbfinale': return 5; case 'Finale': return 6; case 'Weltmeister': case 'Europameister': return 7; default: return 0;
+    case 'Halbfinale': case 'Finalrunde': return 5; case 'Finale': case 'Zweiter': return 6; default: return isChampionResult(res) ? 7 : 0;
   }
 }
 
@@ -310,7 +311,7 @@ function cycleEnd(g: Game, job: NationalJob, def: TournamentDef, lvl: number, re
     job.trust = clamp(job.trust + delta, 0, 100);
     const title = lvl === 7;
     const text = title ? `${natName(job.nat)} gewinnt die ${tLong(def)}!` : `${natName(job.nat)} scheidet ${res === 'Vorrunde' ? 'in der Vorrunde' : res === 'Finale' ? 'erst im Finale' : `im ${res}`} aus.`;
-    job.history.push({ key, date: today, what: 'tourn', goal: goal.label, result: title ? (def.kind === 'WM' ? 'Weltmeister' : 'Europameister') : res, delta, trust: job.trust, text });
+    job.history.push({ key, date: today, what: 'tourn', goal: goal.label, result: title ? CHAMP_LABEL[def.kind] : res, delta, trust: job.trust, text });
     pushMessage(g.messages, makeMessage({
       date: today, category: 'general', from: 'Verband', subject: `${tKey(def)}: ${success ? 'Ziel erreicht' : 'Ziel verfehlt'} (${title ? 'Titel' : res})`,
       shortText: `Ziel war: ${goal.label}. Vertrauen ${delta >= 0 ? '+' : ''}${delta}.`,

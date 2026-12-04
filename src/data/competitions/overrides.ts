@@ -13,6 +13,9 @@
 // Standard-Perioden und Bedeutung der Felder: data/competitions/registry.ts.
 // =============================================================================
 
+import { KIND_NAME } from '../continentalCups'; // nur Namen, keine weiteren Abhängigkeiten
+import type { TournamentKind } from '../nationalTeams';
+
 export type CompSuperFormat = 'final' | 'legs2' | 'four' | 'six';
 
 export interface CompPeriod {
@@ -148,5 +151,5 @@ export function compNameOr(id: string, startYear: number, fallback: string): str
 /** Landespokal (Heimatland): Name der Saison. */
 export const cupName = (startYear = compYear): string => compNameOr('cup', startYear, 'Landespokal');
 /** WM/EM der Nationalteams (Gattungsbegriffe, Wunsch Pascal: trotzdem umbenennbar). */
-export const natTournamentName = (kind: 'WM' | 'EM', year: number): string =>
-  compNameOr(kind === 'WM' ? 'nat:wm' : 'nat:em', year, kind === 'WM' ? 'Weltmeisterschaft' : 'Europameisterschaft');
+export const natTournamentName = (kind: TournamentKind, year: number): string =>
+  compNameOr(`nat:${kind.toLowerCase()}`, year, KIND_NAME[kind]);
