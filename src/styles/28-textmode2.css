@@ -372,3 +372,24 @@
 .ms-root .tm-tabs button { color: var(--navy-ink-2); }
 .ms-root .tm-tabs button:hover { color: var(--navy-ink); }
 .ms-root .tm-tabs button.on { color: var(--navy-ink); border-bottom-color: var(--accent); }
+
+/* --- Rechte Spalte als Raster 2 × 2 (Wunsch Pascal 4.12.2026, Mockup 4) ----------------------
+   Aufstellung mit Reitern | Statistik + Schiedsrichter / Tabelle live | Beste Noten.
+   Feste Zeilenhöhen: die Boxen wachsen nie, Inhalt scrollt intern. */
+.tm-quad { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: minmax(0, 2.3fr) minmax(0, 1fr); gap: 14px; }
+.tm-quad > .ms-panel { min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.tm-quad > .tm-rpanel { grid-column: 1; grid-row: 1; }
+.tm-qbody { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+.ms-root .tm-qbox > .tm-box-head { flex: 0 0 auto; height: 44px; padding-top: 0; padding-bottom: 0; background: var(--navy); color: var(--navy-ink); border-bottom: none; }
+.tm-quad .tm-tabs button { padding-left: 14px; padding-right: 14px; }
+.tm-ref-foot { flex: 0 0 auto; border-top: 1px solid var(--border-soft); padding-top: 10px; }
+.tm-ref-foot > .tm-sec { padding: 0 18px; font-size: var(--fs-m); }
+.tm-ref-foot .tm-ref-grid { padding-top: 6px; }
+.tm-best { display: flex; flex-direction: column; }
+.tm-best-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 0.9fr) 64px; gap: 10px; align-items: center; padding: 7px 18px; font-size: 17px; border-bottom: 1px solid var(--border-soft); }
+.tm-best-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-best-row.me .tm-best-name { color: var(--accent); }
+.tm-best-club { color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-best-row .ms-grade { justify-self: end; }
+.tm-quad .tm-lt-foot .tm-dim { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-best-row { padding-right: 22px; }

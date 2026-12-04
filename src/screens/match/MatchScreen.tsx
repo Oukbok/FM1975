@@ -1,8 +1,9 @@
 // =============================================================================
 // TEXTMODUS – eigene Oberfläche ohne Menü (Aufbau nach dem EA-Textmodus).
 // Links: Kopf-Bühne (Wappen, Ergebnis, Chancen-Meter, Uhr, Zeitleiste) und die
-// Ereignisliste mit Szenen-Blöcken. Rechts: Schiedsrichter, Reiter Team/Taktik/
-// Gegner/Live/Statistik/Tabelle, Knöpfe. Wechsel und Umstellungen laufen über
+// Ereignisliste mit Szenen-Blöcken. Rechts ein Raster 2 × 2 (Wunsch Pascal 12/2026,
+// Mockup 4): Aufstellung mit Reitern Team/Gegner/Taktik/Tabelle | Statistik mit
+// Schiedsrichter / Tabelle live (auch Ligaphase, Gruppe) | Beste Noten; darunter Knöpfe. Wechsel und Umstellungen laufen über
 // den eigenen Wechsel-Bildschirm (changes/ChangesScreen.tsx).
 // =============================================================================
 import { WeatherGlyph } from '../../components/WeatherGlyph';
@@ -25,14 +26,15 @@ import { TickerList } from './board/TickerList';
 import { LineupBoard } from './board/LineupBoard';
 import { OptionsBox, optOn, SpeedButtons } from './board/OptionsBox';
 import { RefereeBox, TablePanel } from './board/SidePanels';
+import { BestGrades, LiveTableView } from './board/InfoBoxes';
 import { makeStopCheck, type StopOpts } from './board/stops';
 import { ChangesScreen, type ChangesTab } from './changes/ChangesScreen';
 
 const WEATHER: Record<string, string> = {
   sonnig: 'Sonnig', bewoelkt: 'Bewölkt', regen: 'Regen', schnee: 'Schnee', hitze: 'Hitze', wind: 'Windig', nebel: 'Nebel',
 };
-type RTab = 'end' | 'team' | 'taktik' | 'gegner' | 'live' | 'stats' | 'tabelle';
-const RTABS: [RTab, string][] = [['end', 'Abpfiff'], ['team', 'Team'], ['taktik', 'Taktik'], ['gegner', 'Gegner'], ['live', 'Live'], ['stats', 'Statistik'], ['tabelle', 'Tabelle']];
+type RTab = 'end' | 'team' | 'taktik' | 'gegner' | 'tabelle';
+const RTABS: [RTab, string][] = [['end', 'Abpfiff'], ['team', 'Team'], ['gegner', 'Gegner'], ['taktik', 'Taktik'], ['tabelle', 'Tabelle']];
 
 export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, onFinish }: {
   g: Game; sim: MatchSim; info: OwnMatchInfo; settings: AppSettings;
@@ -130,21 +132,33 @@ export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, on
           <TickerList sim={sim} history={state.history} current={state.current} revealing={state.revealing} mySide={side} onPlayer={setProfile} />
         </div>
         <div className="tm-right">
-          <RefereeBox sim={sim} info={info} />
-          <div className="ms-panel tm-rpanel">
-            <div className="tm-tabs" role="tablist">
-              {RTABS.filter(([id]) => id !== 'end' || state.ended).map(([id, label]) => (
-                <button key={id} role="tab" aria-selected={rtab === id} className={rtab === id ? 'on' : ''} onClick={() => setRtab(id)}>{label}</button>
-              ))}
+          <div className="tm-quad">
+            <div className="ms-panel tm-rpanel">
+              <div className="tm-tabs" role="tablist">
+                {RTABS.filter(([id]) => id !== 'end' || state.ended).map(([id, label]) => (
+                  <button key={id} role="tab" aria-selected={rtab === id} className={rtab === id ? 'on' : ''} onClick={() => setRtab(id)}>{label}</button>
+                ))}
+              </div>
+              <div className="tm-rbody">
+                {rtab === 'end' && state.ended && <EndTab g={g} sim={sim} side={side} outcome={outcome} />}
+                {rtab === 'team' && <LineupBoard sim={sim} mySide={side} view={side} act={act} onPlayer={setProfile} />}
+                {rtab === 'gegner' && <LineupBoard sim={sim} mySide={side} view={opp} act={act} onPlayer={setProfile} />}
+                {rtab === 'taktik' && <div className="tm-pad"><TacticsPanel sim={sim} side={side} act={act} /></div>}
+                {rtab === 'tabelle' && <TablePanel g={g} sim={sim} info={info} live={false} />}
+              </div>
             </div>
-            <div className="tm-rbody">
-              {rtab === 'end' && state.ended && <EndTab g={g} sim={sim} side={side} outcome={outcome} />}
-              {rtab === 'team' && <LineupBoard sim={sim} mySide={side} view={side} act={act} onPlayer={setProfile} />}
-              {rtab === 'gegner' && <LineupBoard sim={sim} mySide={side} view={opp} act={act} onPlayer={setProfile} />}
-              {rtab === 'taktik' && <div className="tm-pad"><TacticsPanel sim={sim} side={side} act={act} /></div>}
-              {rtab === 'stats' && <div className="tm-pad"><StatsPanel sim={sim} /></div>}
-              {rtab === 'live' && <TablePanel g={g} sim={sim} info={info} live />}
-              {rtab === 'tabelle' && <TablePanel g={g} sim={sim} info={info} live={false} />}
+            <div className="ms-panel tm-qbox">
+              <div className="tm-box-head"><span>Statistik</span></div>
+              <div className="tm-pad"><StatsPanel sim={sim} /></div>
+              <RefereeBox sim={sim} info={info} bare />
+            </div>
+            <div className="ms-panel tm-qbox">
+              <div className="tm-box-head"><span>Tabelle live</span></div>
+              <div className="tm-qbody"><LiveTableView g={g} sim={sim} info={info} live window={5} /></div>
+            </div>
+            <div className="ms-panel tm-qbox">
+              <div className="tm-box-head"><span>Beste Noten</span></div>
+              <div className="tm-qbody"><BestGrades sim={sim} mySide={side} n={5} onPlayer={setProfile} /></div>
             </div>
           </div>
           {state.ended ? (
@@ -158,7 +172,6 @@ export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, on
               <button type="button" className="ms-btn" onClick={() => openChanges('gespraeche')} disabled={state.ended}>Individuelle Anweisungen</button>
               <button type="button" className="ms-btn" onClick={() => openChanges('aufstellung', 'system')} disabled={state.ended}>Aufstellung</button>
               <button type="button" className="ms-btn" onClick={() => openChanges('aufstellung', 'taktik')} disabled={state.ended}>Taktik</button>
-              <button type="button" className="ms-btn" onClick={() => setRtab('stats')}>Statistikzentrale</button>
               <button type="button" className={`ms-btn ${optsOpen ? 'on' : ''}`} onClick={() => setOptsOpen(!optsOpen)}>Einstellungen</button>
               <SpeedButtons speed={speed} onSpeed={setSpeed} />
             </div>

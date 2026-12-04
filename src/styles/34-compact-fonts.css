@@ -2168,6 +2168,8 @@
 [data-fs] .tm-lu-kv b { font-size: var(--fs-2xl); }
 [data-fs] .tm-lu-note { font-size: var(--fs-m); }
 [data-fs] .tm-lu .tm-cs-left-n { font-size: var(--fs-xl); }
+[data-fs] .tm-ref-foot > .tm-sec { font-size: var(--fs-m); }
+[data-fs] .tm-best-row { font-size: 17.6px; }
 
 /* 28-report.css */
 [data-fs] .mr2-top .ms-top-l { font-size: var(--fs-xl); }
