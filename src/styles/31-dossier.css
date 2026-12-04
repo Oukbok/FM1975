@@ -189,6 +189,7 @@ body { background: var(--paper-page); }
 .tn-date, .top-nav .tn-date { color: var(--navy-ink); }
 .top-nav .tn-back { color: var(--navy-ink-2); border-color: var(--navy-line); background: transparent; }
 .top-nav .tn-back:hover:not(:disabled) { color: var(--navy-ink); border-color: var(--navy-ink-2); background: var(--navy-line); }
+.top-nav .tn-back:active:not(:disabled) { background: rgba(var(--navy-ink-rgb), 0.06); }
 .top-nav .tn-back:disabled { color: rgba(var(--navy-ink-rgb), 0.32); border-color: var(--navy-line); background: transparent; }
 
 /* ---- Footer ------------------------------------------------------------------ */
