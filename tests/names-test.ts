@@ -194,7 +194,10 @@ ok(once.includes('Lippetal-Arena') && once.includes('Kesselberg Bräu') && once.
 // --- Logo-Register -----------------------------------------------------------------------------
 const slugs = ALL_SPONSOR_FIRMS.map((f) => sponsorLogoSlug(f.name));
 ok(new Set(slugs).size === slugs.length && slugs.every((s) => /^[a-z0-9-]+$/.test(s)), `Logo-Dateinamen eindeutig und sauber (${slugs.length})`);
-ok(Object.keys(SPONSOR_LOGOS).every((s) => slugs.includes(s)), 'Logo-Register enthält nur bekannte Firmen');
+// Bekannt = Sponsoring-2.0-Firmen und die Partner alter Spielstände (docs/images/sponsorlogos.md, eigener Abschnitt).
+const known = new Set([...slugs, ...[...SHIRT_SPONSOR_NAMES, ...BANDEN_PARTNER_NAMES].map(sponsorLogoSlug)]);
+const unknownLogos = Object.keys(SPONSOR_LOGOS).filter((s) => !known.has(s));
+ok(unknownLogos.length === 0, `Logo-Register enthält nur bekannte Firmen${unknownLogos.length ? ' – unbekannt: ' + unknownLogos.join(', ') : ''}`);
 
 console.log(fails ? `\n${fails} Fehler` : '\nAlle Prüfungen bestanden.');
 process.exit(fails ? 1 : 0);
