@@ -10,7 +10,8 @@ import { clubView } from '../../game/clubProfile';
 import type { Game } from '../../game/state';
 import { ColorShield } from '../../views/stats/competition/parts';
 import { StrengthValue } from '../../components/playerList/PlayerListCells';
-import { knowledgeView } from '../../game/knowledge';
+import { knowledgeView, potentialSpan, starSpan } from '../../game/knowledge';
+import { StarRating } from '../../components/StarRating';
 import type { KnowCtx } from '../../game/playerPool';
 import type { SearchEntry, SearchKind } from './searchCore';
 import type { ReactNode } from 'react';
@@ -43,7 +44,14 @@ function Lead({ g, e }: { g: Game; e: SearchEntry }) {
  *  (game/knowledge.ts, wie Transfermarkt/Spielerpool – nie der wahre Wert fremder Spieler). */
 function Strength({ g, id, ctx }: { g: Game; id: string; ctx: KnowCtx }) {
   const est = knowledgeView(g, id, ctx);
-  return <span className="srch-ov" title="Stärke">{est ? <StrengthValue e={est} /> : '–'}</span>;
+  // Potenzial als Sterne wie im Transfermarkt: eigene/vereinslose über potentialSpan (Kenntnis
+  // des eigenen Kaders), fremde aus derselben Schätzung wie die Stärke.
+  const p = g.players[id] ?? g.youthPlayers?.[id];
+  const span = p && (est?.exact || !p.clubId) ? potentialSpan(g, p) : est ? starSpan(est) : null;
+  return <>
+    <span className="srch-stars">{span && <StarRating lo={span[0]} hi={span[1]} size={15} label="Potenzial" />}</span>
+    <span className="srch-ov" title="Stärke">{est ? <StrengthValue e={est} /> : '–'}</span>
+  </>;
 }
 
 export function SearchRow({ g, e, active, onPick, onHover, extra, ctx }: {

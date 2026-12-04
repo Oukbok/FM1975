@@ -79,6 +79,7 @@
 .srch-age { font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
 .srch-ov { min-width: 52px; text-align: right; font-family: var(--font-ui); font-size: var(--fs-l); white-space: nowrap; }
 .srch-ov .mk-ov { font-weight: 800; }
+.srch-stars { display: inline-flex; align-items: center; min-width: 88px; justify-content: flex-end; }
 .srch-foot { padding: 10px 16px 12px; border-top: 1px solid var(--border-soft); background: var(--paper-card); }
 .srch-all { width: 100%; height: 38px; font-size: 15px; }
 
