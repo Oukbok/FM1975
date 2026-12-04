@@ -5476,6 +5476,8 @@ Bei der Rückkehr liegen **Berichte** über die drei größten Jugendtalente des
     body: `## Standorte
 Unter **Jugend › Jugendcamps** baust du Nachwuchs-Standorte in anderen Ländern – höchstens drei. Die ersten gehen ab 1990 (Brasilien, Türkei), Westafrika ab Mitte der 1990er, Japan, die USA und Südkorea später. Jedes Land hat eigene Kosten und eine eigene Talentdichte.
 
+Die **Weltkarte** zeigt alle Standorte in der flächentreuen Projektion Equal Earth: Afrika und Südamerika in echter Größe, Europa nicht aufgebläht. Ziehen verschiebt die Karte, das Mausrad oder **+**/**−** zoomen, **Zurücksetzen** holt die Ausgangsansicht zurück. Dieselbe Karte zeigt in der Vorschau „Nächstes Spiel“ den Ausschnitt um beide Orte, wenn du im Ausland spielst.
+
 ## Stufen
 - **Partnerschule** (ab 1990): Kooperation mit einer örtlichen Fußballschule, 1 Talent im Jahr, 4 Monate Aufbau.
 - **Eigenes Camp** (ab 1995): Platz, Internat, eigene Trainer, 2 Talente mit etwas mehr Potenzial, 8 Monate.
