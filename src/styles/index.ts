@@ -47,6 +47,7 @@ import './28-nationscup.css'; // Wettbewerbe › Weltmeisterschaft / Europameist
 import './28-ranking.css'; // Weltrangliste (Länderprofil + Wettbewerbe › Nationalteams)
 import './28-private.css'; // Privat (Familie, Freizeit, Vermögen)
 import './28-briefing2.css'; // Zentrale › Briefing (Archiv im Zeitungslayout)
+import './28-briefing-article.css'; // Zentrale › Briefing: Artikel im Popup
 import './28-sponsor.css';
 import './28-positions.css';
 import './28-leagues.css';

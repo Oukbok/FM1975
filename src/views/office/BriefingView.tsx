@@ -17,18 +17,9 @@ import Select from '../../ui/Select';
 import Icon, { type IconName } from '../../components/Icon';
 import type { Screen } from '../../shell/navigation';
 import { BriefingModal, BriefingTab } from './BriefingModal';
-import { Situation } from './briefing/BriefingParts';
-
-/** Foto oder ruhiger, gezeichneter Ersatz mit Themen-Symbol. */
-function Photo({ src, icon, label, className = '' }: { src: string | null; icon: string; label: string; className?: string }) {
-  const [bad, setBad] = useState(false);
-  return (
-    <div className={`bf2-photo ${className} ${src && !bad ? 'has' : 'ph'}`}>
-      {src && !bad ? <img src={src} alt={label} loading="lazy" onError={() => setBad(true)} />
-        : <span className="bf2-ph"><Icon name={icon as IconName} size={44} /></span>}
-    </div>
-  );
-}
+import { BriefingPhoto as Photo, Situation } from './briefing/BriefingParts';
+import { ArticleModal } from './briefing/ArticleModal';
+import { briefingArticles } from '../../game/briefingArticle';
 
 const decadeOf = (season: string) => Math.floor(parseInt(season.slice(0, 4), 10) / 10) * 10;
 
@@ -48,6 +39,10 @@ export function BriefingView({ g, onGoto, onOpen }: { g: Game; onGoto?: (s: Scre
   const st = b ? storiesOf(b) : [];
   const cards = b ? cardsOf(b) : [];
   const [hero, ...side] = st;
+  // Artikel-Popup (Wunsch Pascal): Reihenfolge = Aufmacher, Nebenthemen, Karten „Neu im Spiel“.
+  const articles = useMemo(() => (b ? briefingArticles(b) : []), [b]);
+  const [art, setArtRaw] = useState<number | null>(null);
+  const openArt = (i: number) => (e?: { stopPropagation: () => void }) => { e?.stopPropagation(); onOpen?.(); setArtRaw(i); };
 
   return (
     <DashPage className="bf2">
@@ -60,7 +55,7 @@ export function BriefingView({ g, onGoto, onOpen }: { g: Game; onGoto?: (s: Scre
         </div>
         <div className="bf2-arch-list">
           {list.map((r) => (
-            <button key={r.season} className={`bf2-arch-item ${r.season === rec?.season ? 'sel' : ''}`} onClick={() => setSel(r.season)}>
+            <button key={r.season} className={`bf2-arch-item ${r.season === rec?.season ? 'sel' : ''}`} onClick={() => { setSel(r.season); setArtRaw(null); }}>
               <b>{r.season}</b><span>{head(r)}</span>
             </button>
           ))}
@@ -75,7 +70,7 @@ export function BriefingView({ g, onGoto, onOpen }: { g: Game; onGoto?: (s: Scre
       <DashBox title={b ? `Archiv · Saison ${b.season}` : 'Briefing'} span={2} right={b ? b.headline : undefined} className="bf2-hero-box">
         {b && hero ? (
           <div className="bf2-hero">
-            <article className="bf2-lead">
+            <article className="bf2-lead bf2-click" onClick={openArt(0)} title="Ganzen Artikel lesen">
               <h2><span className="bf2-slash">/</span> {hero.title}</h2>
               <p>{hero.text}</p>
               <figure>
@@ -84,8 +79,8 @@ export function BriefingView({ g, onGoto, onOpen }: { g: Game; onGoto?: (s: Scre
               </figure>
             </article>
             <div className="bf2-side">
-              {side.map((s) => (
-                <article key={s.key} className="bf2-feat">
+              {side.map((s, i) => (
+                <article key={s.key} className="bf2-feat bf2-click" onClick={openArt(i + 1)} title="Ganzen Artikel lesen">
                   <Photo src={briefingPhoto(s.key, s.topic)} icon={topicMeta(s.topic).icon} label={s.title} />
                   <div>
                     <h3><span className="bf2-slash">/</span> {s.title}</h3>
@@ -108,7 +103,7 @@ export function BriefingView({ g, onGoto, onOpen }: { g: Game; onGoto?: (s: Scre
         {cards.length ? (
           <div className="bf2-cards">
             {cards.map((c, i) => (
-              <article key={i} className="bf2-card">
+              <article key={i} className="bf2-card bf2-click" onClick={openArt(st.length + i)} title="Ganzen Artikel lesen">
                 <Photo src={c.photo} icon={c.icon} label={c.title} />
                 <div className="bf2-card-h"><Icon name={c.icon as IconName} size={18} /><span><b>{c.title}</b><small>{c.label}</small></span></div>
                 <p>{c.text}</p>
@@ -118,6 +113,9 @@ export function BriefingView({ g, onGoto, onOpen }: { g: Game; onGoto?: (s: Scre
         ) : <Empty icon="unlock">Keine Änderungen im Spiel.</Empty>}
       </DashBox>
 
+      {b && art != null && articles[art] && (
+        <ArticleModal b={b} list={articles} index={art} onIndex={setArtRaw} onClose={() => setArtRaw(null)} onGoto={onGoto} />
+      )}
       {b && modal && <BriefingModal b={b} g={g} initialTab={modal} onClose={() => setModal(null)} onGoto={onGoto} />}
     </DashPage>
   );

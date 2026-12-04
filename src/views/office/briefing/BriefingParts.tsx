@@ -6,7 +6,19 @@ import { topicMeta } from '../../../data/briefings';
 import type { BriefingItem, DifferenceToToday } from '../../../data/briefings';
 import { formatMoneyShort } from '../../../engine/economy';
 import { CHANGE_KIND_META, GameChange, GameChangeKind } from '../../../game/briefingChanges';
+import Icon, { type IconName } from '../../../components/Icon';
 import type { BriefingHighlight, BriefingSituation, DifferenceGroup, SeasonBriefing } from '../../../game/seasonBriefing';
+
+/** Foto oder ruhiger, gezeichneter Ersatz mit Themen-Symbol (Briefing-Seite und Artikel). */
+export function BriefingPhoto({ src, icon, label, className = '' }: { src: string | null; icon: string; label: string; className?: string }) {
+  const [bad, setBad] = useState(false);
+  return (
+    <div className={`bf2-photo ${className} ${src && !bad ? 'has' : 'ph'}`}>
+      {src && !bad ? <img src={src} alt={label} loading="lazy" onError={() => setBad(true)} />
+        : <span className="bf2-ph"><Icon name={icon as IconName} size={44} /></span>}
+    </div>
+  );
+}
 
 /** Die 3–5 wichtigsten Punkte als Karten. */
 export function Highlights({ list, compact = false }: { list: BriefingHighlight[]; compact?: boolean }) {
