@@ -425,7 +425,6 @@
 [data-fs] .dtable thead th { font-size: var(--fs-s); }
 [data-fs] .dlist-row { font-size: var(--fs-l); }
 [data-fs] .dlist-row .meta { font-size: var(--fs-m); }
-[data-fs] .dlist-row.dl-fix .dchip { font-size: var(--fs-s); }
 [data-fs] .dempty { font-size: 17.6px; }
 [data-fs] .dnote { font-size: var(--fs-m); }
 [data-fs] .dchip { font-size: var(--fs-s); }
