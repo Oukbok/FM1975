@@ -28,12 +28,7 @@
      Liegt eine Datei vor, hier url('assets/dossier/<datei>') eintragen. */
   --akte-paper: url('assets/dossier/paper.webp');
   --akte-folder: url('assets/dossier/folder.webp');
-  /* Newscenter-Rahmen je Jahrzehnt (Variante A, Bilder 1536×1024, Bildschirm x 108–1428, y 72–912 durchsichtig) */
-  --nc-frame-1980: url('assets/dossier/frames/1980.webp');
-  --nc-frame-1990: url('assets/dossier/frames/1990.webp');
-  --nc-frame-2000: url('assets/dossier/frames/2000.webp');
-  --nc-frame-2010: url('assets/dossier/frames/2010.webp');
-  --nc-frame-2020: url('assets/dossier/frames/2020.webp');
+  /* Newscenter-Rahmen je Jahrzehnt: Bilder images/dossier/frames/ (scripts/newscenter-frames.py) */
   --nc-screen: #f7f6f2;        /* Bildschirmfläche: hell, gut lesbar (Wunsch Pascal) */
   --nc-screen-line: rgba(20, 28, 40, 0.14);
   --akte-sheet: url('assets/dossier/sheet.webp');
@@ -319,36 +314,61 @@ body { background: var(--paper-page); }
 .dz-rbody { color: var(--text-2); }
 .dz-rfoot, .dz-rdecide { border-top-color: rgba(20, 28, 40, 0.18); }
 /* ---- Newscenter im Geräterahmen ab 1980 (views/office/dash/Newscenter.tsx `newsFrame`) ----------
-   Wunsch Pascal 12/2026: bis 1979 Akte, dann je Jahrzehnt ein Gerät. Aufteilung wie in der Akte
-   (Kopf oben, Liste links, Nachricht rechts), nur auf der Bildschirmfläche des Bildes:
-   x 7,03–92,97 %, y 7,03–89,06 % (gleiche Stelle in allen Bildern). Unter dem Rahmen liegt die
-   helle Bildschirmfläche als zweite Hintergrundschicht (Position 50 % / 39,13 % = 108 bzw. 72 px Rand). */
-/* Zelle um das Newscenter: Größe als Container, damit der Rahmen sein Seitenverhältnis halten kann.
-   Das Bild ist 3 : 2; damit es auf 16:9-Bildschirmen (Zelle ≈ 1,2 : 1) nicht zu klein wird, darf es
-   zwischen 1,35 : 1 und 1,65 : 1 leicht gestaucht/gedehnt werden (höchstens ≈ 10 %), sonst bleibt Rand. */
-.dz-news-cell { min-width: 0; min-height: 0; display: grid; container-type: size; }
-.dz-news-cell > .dz-news { min-height: 0; }
+   Wunsch Pascal 12/2026: bis 1979 Akte, dann je Jahrzehnt ein Gerät; der Inhalt bleibt genau so
+   groß und so aufgeteilt wie in der Akte (gleiches Raster, oben). Das Gerät liegt außen herum und
+   ragt in die Lücken zu den Nachbarspalten und in den Seitenrand (oben 72, seitlich 108, unten 112 px).
+   Damit nichts verzerrt, ist jeder Rahmen zerlegt (scripts/newscenter-frames.py):
+   ::before = Ecken + gleichförmige Ränder als border-image (Mitte gedehnt, 1990 Lüftung gekachelt),
+   ::after  = Teile mit Knöpfen/Fuß/Kamera und die vier Ecken samt Rundung in Originalgröße.
+   Positionen der Kappen müssen zur Tabelle CAPS im Skript passen. */
 .dz-news[data-frame] {
-  place-self: center;
-  width: min(100cqw, 165cqh); height: min(100cqh, 74.07cqw);
-  grid-template-columns: 7.03% 37.5% 0.5% minmax(0, 1fr) 7.03%;
-  grid-template-rows: 7.03% 9.6% 0.3% minmax(0, 1fr) 10.94%;
-  background: linear-gradient(var(--nc-screen), var(--nc-screen)) 50% 39.13% / 86.2% 82.3% no-repeat;
+  background: linear-gradient(var(--nc-screen), var(--nc-screen)) 37.9% 46.8% / 95.2% 94.2% no-repeat;
   --sheet-bg: var(--nc-screen);
 }
-/* Rahmen liegt über dem Inhalt (durchsichtige Bildschirmfläche), damit nichts über den Gehäuserand ragt */
-.dz-news[data-frame]::after { content: ''; position: absolute; inset: 0; background: var(--nc-frame) center / 100% 100% no-repeat; pointer-events: none; z-index: 3; }
-.dz-news[data-frame='1980'] { --nc-frame: var(--nc-frame-1980); }
-.dz-news[data-frame='1990'] { --nc-frame: var(--nc-frame-1990); }
-.dz-news[data-frame='2000'] { --nc-frame: var(--nc-frame-2000); }
-.dz-news[data-frame='2010'] { --nc-frame: var(--nc-frame-2010); }
-.dz-news[data-frame='2020'] { --nc-frame: var(--nc-frame-2020); }
+.dz-news[data-frame]::before, .dz-news[data-frame]::after {
+  content: ''; position: absolute; pointer-events: none;
+  top: calc(2.93% - 72px); left: calc(2.04% - 108px); right: calc(3.2% - 108px); bottom: calc(3.3% - 112px);
+}
+.dz-news[data-frame]::before {
+  z-index: 3; border-style: solid; border-width: 72px 108px 112px 108px;
+  border-image-source: var(--nc-edge); border-image-slice: 72 108 112 108;
+  border-image-width: 72px 108px 112px 108px; border-image-repeat: var(--nc-edge-repeat, stretch);
+}
+.dz-news[data-frame]::after { z-index: 4; background-image: var(--nc-caps); background-position: var(--nc-caps-pos); background-repeat: no-repeat; }
+.dz-news[data-frame='1980'] {
+  --nc-edge: url('assets/dossier/frames/1980-edge.webp');
+  --nc-caps: url('assets/dossier/frames/1980-cap-1.webp'), url('assets/dossier/frames/1980-cap-2.webp'),
+    url('assets/dossier/frames/1980-corner-tl.webp'), url('assets/dossier/frames/1980-corner-tr.webp'), url('assets/dossier/frames/1980-corner-bl.webp'), url('assets/dossier/frames/1980-corner-br.webp');
+  --nc-caps-pos: left 108px bottom 0, right 108px bottom 0, left 0 top 0, right 0 top 0, left 0 bottom 0, right 0 bottom 0;
+}
+.dz-news[data-frame='1990'] {
+  --nc-edge: url('assets/dossier/frames/1990-edge.webp'); --nc-edge-repeat: round stretch;
+  --nc-caps: url('assets/dossier/frames/1990-cap-1.webp'),
+    url('assets/dossier/frames/1990-corner-tl.webp'), url('assets/dossier/frames/1990-corner-tr.webp'), url('assets/dossier/frames/1990-corner-bl.webp'), url('assets/dossier/frames/1990-corner-br.webp');
+  --nc-caps-pos: calc(50% - 3px) bottom, left 0 top 0, right 0 top 0, left 0 bottom 0, right 0 bottom 0;
+}
+.dz-news[data-frame='2000'] {
+  --nc-edge: url('assets/dossier/frames/2000-edge.webp');
+  --nc-caps: url('assets/dossier/frames/2000-cap-1.webp'), url('assets/dossier/frames/2000-cap-2.webp'), url('assets/dossier/frames/2000-cap-3.webp'), url('assets/dossier/frames/2000-cap-4.webp'),
+    url('assets/dossier/frames/2000-corner-tl.webp'), url('assets/dossier/frames/2000-corner-tr.webp'), url('assets/dossier/frames/2000-corner-bl.webp'), url('assets/dossier/frames/2000-corner-br.webp');
+  --nc-caps-pos: left 108px bottom 0, right 108px bottom 0, 50% bottom, 50% top, left 0 top 0, right 0 top 0, left 0 bottom 0, right 0 bottom 0;
+}
+.dz-news[data-frame='2010'] {
+  --nc-edge: url('assets/dossier/frames/2010-edge.webp');
+  --nc-caps: url('assets/dossier/frames/2010-cap-1.webp'), url('assets/dossier/frames/2010-cap-2.webp'),
+    url('assets/dossier/frames/2010-corner-tl.webp'), url('assets/dossier/frames/2010-corner-tr.webp'), url('assets/dossier/frames/2010-corner-bl.webp'), url('assets/dossier/frames/2010-corner-br.webp');
+  --nc-caps-pos: calc(50% - 3px) bottom, right 108px bottom 0, left 0 top 0, right 0 top 0, left 0 bottom 0, right 0 bottom 0;
+}
+.dz-news[data-frame='2020'] {
+  --nc-edge: url('assets/dossier/frames/2020-edge.webp');
+  --nc-caps: url('assets/dossier/frames/2020-cap-1.webp'), url('assets/dossier/frames/2020-cap-2.webp'),
+    url('assets/dossier/frames/2020-corner-tl.webp'), url('assets/dossier/frames/2020-corner-tr.webp'), url('assets/dossier/frames/2020-corner-bl.webp'), url('assets/dossier/frames/2020-corner-br.webp');
+  --nc-caps-pos: calc(50% + 12px) top, left 108px top 0, left 0 top 0, right 0 top 0, left 0 bottom 0, right 0 bottom 0;
+}
 .dz-news[data-frame] .dz-nlist, .dz-news[data-frame] .dz-read { border-top: 1px solid var(--nc-screen-line); }
 .dz-news[data-frame] .dz-read { border-left: 1px solid var(--nc-screen-line); }
 .dz-news[data-frame] .dz-ntable thead th { border-radius: 0; }
-/* Bildschirm ist schmaler als die Mappe: Zahlen an den Filtern weglassen (ungelesen steht im Kopf) */
-.dz-news[data-frame] > .inbox-filter { padding: 0 14px 0 12px; }
-.dz-news[data-frame] > .inbox-filter .b3-n { display: none; }
+.dz-news[data-frame] > .inbox-filter .b3-n { display: none; }   /* Filterleiste endet am Bildschirmrand; „ungelesen“ steht im Kopf */
 
 /* Pressefoto im Lesebereich (data/pressPhotos.ts; nur wenn ein Bild vorliegt) */
 .dz-rphoto { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; margin: 4px 0 12px; filter: grayscale(1) contrast(1.05); border: 1px solid var(--border-soft); }
