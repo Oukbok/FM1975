@@ -4,6 +4,7 @@
 import * as esbuild from 'esbuild';
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 
 const serve = process.argv.includes('--serve');
 const out = 'dist';
@@ -28,6 +29,20 @@ const NOT_SHIPPED = new Set([
 ]);
 cpSync('images', `${out}/assets`, { recursive: true, filter: (src) => !NOT_SHIPPED.has(src.replaceAll('\\', '/')) });
 writeFileSync(`${out}/version.json`, JSON.stringify({ version, build: buildId }) + '\n');
+// Bilder ohne Hash im Namen (assets/…) cacht der Browser bis zu 30 Tage (public/_headers). Wird ein Bild
+// unter gleichem Namen ersetzt, zeigte er sonst das alte Bild zum neuen CSS (12/2026: alter Laptop im
+// Newscenter, Holz unter dem Bildschirm). Deshalb bekommt jede Bildadresse im CSS „?v=<Inhaltshash>“.
+// Electron (app://) wertet nur den Pfad aus, die Abfrage stört dort nicht.
+function versionCssAssets() {
+  for (const f of readdirSync(out).filter((n) => n.endsWith('.css'))) {
+    const css = readFileSync(`${out}/${f}`, 'utf8');
+    const next = css.replace(/url\((["']?)(assets\/[^"')?#]+)\1\)/g, (m, q, p) => {
+      try { return `url(${q}${p}?v=${createHash('md5').update(readFileSync(`${out}/${p}`)).digest('hex').slice(0, 8)}${q})`; }
+      catch { return m; }
+    });
+    if (next !== css) writeFileSync(`${out}/${f}`, next);
+  }
+}
 // Schriften liegen im Spiel (fonts/, eingebunden über styles/00-base.css → fonts/fonts.css): esbuild
 // kopiert die woff2-Dateien beim Bündeln nach dist/fonts/ (Name mit Hash) und setzt die Adressen im CSS.
 // Vorgeladen werden die Grundschnitte, die jede Seite braucht (Latin; Latin-Ext/Zeitung erst bei Bedarf).
@@ -106,6 +121,7 @@ if (serve) {
   const pick = PRELOAD_FONTS.map((n) => fontOut.find(([, o]) => Object.keys(o.inputs).some((i) => i.endsWith(`/${n}.woff2`)))?.[0]);
   if (pick.some((f) => !f)) throw new Error(`Schrift zum Vorladen fehlt: ${PRELOAD_FONTS.filter((_, i) => !pick[i]).join(', ')}`);
   writeIndex(pick.map((f) => f.slice(out.length + 1)));
+  versionCssAssets();
   // Lizenztexte der Schriften (SIL OFL verlangt sie bei der Weitergabe) neben die Dateien.
   for (const f of readdirSync('fonts')) if (/^LICENSE/.test(f)) cpSync(`fonts/${f}`, `${out}/fonts/${f}`);
 }
