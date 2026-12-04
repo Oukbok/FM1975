@@ -26,4 +26,4 @@ Ergebnis 12/2026 (Seed 1975, 18 Erstligisten, Leihen je Saison in der Spielerlig
 - 1975–84: Ø 8 (0,45 je Verein), fast alle eine Klasse tiefer, Ausland 0–1; Welt-Leihen ≈ 250, 5 % über die Grenze.
 - 1995–2000: Ø 23 (1,3 je Verein), Ausland ≈ 30 %; Welt-Leihen ≈ 1 200–1 800, ≈ 20 % über die Grenze.
 - 2005–10: Ø 54 (3 je Verein), Klasse tiefer ≈ 38 %, noch tiefer ≈ 15 %, Ausland ≈ 37 %, eigene Liga ≈ 10 %; Welt-Leihen ≈ 1 400–2 300, ≈ 38 % über die Grenze.
-- Leihrunde und Sonntags-Einsätze kosten wenige Millisekunden (test:loans); die Spitzen über 0,8 s im Sim-Bericht gibt es gleich schon ohne die Änderung.
+- Leihrunde und Sonntags-Einsätze kosten wenige Millisekunden (test:loans); die Spitzen über 0,8 s im Sim-Bericht gibt es auch schon ohne die Änderung.
