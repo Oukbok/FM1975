@@ -40,13 +40,13 @@ async function check(name) {
     const root = document.querySelector('.pm-root');
     if (!root) return ['Fenster fehlt'];
     const rr = root.getBoundingClientRect();
-    for (const el of root.querySelectorAll('.pm-card, .pm-side, .pm-sec:not(.pm-about), .pm-frow, .pm-bar-side, .pm-go-btn, .pm-quick, .pm-info')) {
+    for (const el of root.querySelectorAll('.pmw, .pmw-main, .pmw-side, .pm-stage, .pm-card:not(.pm-hist), .pm-frow, .pm-strip, .pm-go-btn, .pmw-foot, .pm-info, .pm-map')) {
       const r = el.getBoundingClientRect();
       if (el.scrollHeight > el.clientHeight + 2) out.push(`${el.className.split(' ').join('.')}: senkrechter Überlauf ${el.scrollHeight - el.clientHeight}px`);
       if (el.scrollWidth > el.clientWidth + 2) out.push(`${el.className.split(' ').join('.')}: waagerechter Überlauf ${el.scrollWidth - el.clientWidth}px`);
       if (r.bottom > rr.bottom + 1 || r.right > rr.right + 1) out.push(`${el.className.split(' ')[0]} ragt aus dem Fenster`);
     }
-    const about = root.querySelector('.pm-about');
+    const about = root.querySelector('.pm-about-txt');
     if (about && about.scrollHeight > about.clientHeight + 2) out.push(`Hinweis: „Über die Stadt“ scrollt intern (${about.scrollHeight - about.clientHeight}px)`);
     return out;
   });
@@ -72,11 +72,11 @@ const t0 = Date.now();
 let lastProgress = t0, stuckShot = false;
 while (matches < MAX && Date.now() - t0 < 8 * 60_000) {
   if (await page.locator('.pm-root').isVisible().catch(() => false)) {
-    const comp = (await page.locator('.pm-comp').innerText()).trim();
-    const home = await page.locator('.pm-bar-side.home.mine').count();
-    const kind = (/^Pokal(?! der )/.test(comp) ? 'pokal' : /^Liga/.test(comp) ? 'liga' : 'europa') + (home ? '_heim' : '_auswaerts');
+    const comp = (await page.locator('.pmw-c').innerText()).trim();
+    const home = await page.locator('.pm-stage-in .pm-team.mine:first-child').count();
+    const kind = (/^Pokal(?! der )/i.test(comp) ? 'pokal' : /^Liga/i.test(comp) ? 'liga' : 'europa') + (home ? '_heim' : '_auswaerts');
     matches++; lastProgress = Date.now(); stuckShot = false;
-    console.log(`Spiel ${matches}: ${comp} · ${(await page.locator(".pm-bar").innerText()).replace(/\s+/g, " ")} → ${kind}`);
+    console.log(`Spiel ${matches}: ${comp} · ${(await page.locator(".pm-stage-in").innerText()).replace(/\s+/g, " ")} → ${kind}`);
     if (!seen.has(kind)) { seen.add(kind); await shoot(kind); }
     if (matches === 1) {
       // Schnelle Aufstellung, Schließen und Wiederöffnen über die Kopfleiste

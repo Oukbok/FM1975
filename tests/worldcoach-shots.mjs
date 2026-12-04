@@ -55,9 +55,9 @@ let found = false;
 const t0 = Date.now();
 for (let n = 0; n < MAX && Date.now() - t0 < 10 * 60_000;) {
   if (await page.locator('.pm-root').isVisible().catch(() => false)) {
-    const comp = (await page.locator('.pm-comp').innerText()).trim();
+    const comp = (await page.locator('.pmw-c').innerText()).trim();
     n++;
-    console.log(`Spiel ${n}: ${comp} · ${(await page.locator('.pm-bar').innerText()).replace(/\s+/g, ' ')}`);
+    console.log(`Spiel ${n}: ${comp} · ${(await page.locator('.pm-stage-in').innerText()).replace(/\s+/g, ' ')}`);
     if (!/^(Liga|Pokal(?! der ))/.test(comp)) { found = true; break; }
     await page.click('.pm-go-btn:has-text("Simulieren")');
     await page.waitForTimeout(900);
@@ -74,7 +74,7 @@ if (!found) { errors.push('kein Europapokalspiel erreicht'); await shot('debug')
 else {
   await page.waitForTimeout(500);
   await shot('1_vorschau');
-  const oppId = await page.locator('.pm-bar-side:not(.mine) [data-club]').first().getAttribute('data-club').catch(() => null);
+  const oppId = await page.locator('.pm-team:not(.mine) [data-club]').first().getAttribute('data-club').catch(() => null);
   console.log('Gegner-ID:', oppId);
   const coachRow = await page.locator('.pm-frow:has(.pm-fc:has-text("Trainer"))').innerText().catch(() => '');
   console.log('Vorschau Trainer:', coachRow.replace(/\s+/g, ' '));

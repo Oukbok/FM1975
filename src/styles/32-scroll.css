@@ -22,7 +22,7 @@
    `--sb-room` (geerbt): 0 = kein Rand daneben → Leiste bleibt fest reserviert wie C. */
 :is(
   .sb-out, .dbox-body, .ticker,
-  .dr-ggrid, .dr-ov-groups, .pm-about,
+  .dr-ggrid, .dr-ov-groups, .pm-about-txt,
   .pp2-skill-cols, .pp2-tabbody,
   .tr3-tablewrap, .tr3-tpls,
   .tm-pad, .tm-tk-body, .tm-lt-body, .tm-table, .tm-cs-list, .tm-tac, .tm-conf-list, .tm-qbody,
@@ -86,7 +86,7 @@
    Bereiche ihre Leiste ohnehin innen (`--sb-room: 0`) – dort entfällt nur der Streifen. */
 .dbox-body:has(:is(
   .sb-out, .dbox-body, .ticker,
-  .dr-ggrid, .dr-ov-groups, .pm-about,
+  .dr-ggrid, .dr-ov-groups, .pm-about-txt,
   .pp2-skill-cols, .pp2-tabbody,
   .tr3-tablewrap, .tr3-tpls,
   .tm-pad, .tm-tk-body, .tm-lt-body, .tm-table, .tm-cs-list, .tm-tac, .tm-conf-list, .tm-qbody,

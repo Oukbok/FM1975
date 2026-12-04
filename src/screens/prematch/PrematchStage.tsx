@@ -1,10 +1,12 @@
 // =============================================================================
-// Vorschau „Nächstes Spiel“ – Bühne: gezeichnetes Stadion (ruhig, Epoche nach Jahr:
-// Flutlichtmasten bis Ende der 90er, danach Dachkante mit Lichtband), beide Wappen groß,
-// darunter die Leiste „(Platz) HEIM – AUSWÄRTS (Platz)“ mit Vereinsfarbe nur als 3-px-Kante.
+// Vorschau „Nächstes Spiel“ – Bühne (Redesign 12/2026, Variante A): Stadionfoto der Epoche
+// (data/prematchImages.ts, je Stadiontyp; ohne Foto das gezeichnete Stadion), beide Wappen groß,
+// Mitte Anstoßzeit, darunter Namen + Tabellenplatz; unten Leiste mit Form beider Teams und
+// Stadionname, Vereinsfarbe nur als 3-px-Kante.
 // =============================================================================
 import ClubCrest from '../../components/ClubCrest';
-import type { PrematchSide } from '../../game/prematch';
+import type { PrematchData, PrematchSide } from '../../game/prematch';
+import { stadiumPhoto } from '../../data/prematchImages';
 
 /** Tribünen-Silhouette mit Sitzreihen; Größe nach Kapazität. */
 function StadiumBackdrop({ year, capacity }: { year: number; capacity: number }) {
@@ -67,24 +69,54 @@ function StadiumBackdrop({ year, capacity }: { year: number; capacity: number })
   );
 }
 
-export function PrematchStage({ home, away, year, capacity }: { home: PrematchSide; away: PrematchSide; year: number; capacity: number }) {
-  const label = (s: PrematchSide, left: boolean) => {
-    const pos = s.position != null ? `(${s.position})` : '';
-    return left ? <>{pos && <span className="pm-bar-pos">{pos}</span>}<span className="pm-bar-name" data-club={s.id}>{s.name}</span></>
-      : <><span className="pm-bar-name" data-club={s.id}>{s.name}</span>{pos && <span className="pm-bar-pos">{pos}</span>}</>;
-  };
+const FORM_DE = { W: 'S', D: 'U', L: 'N' } as const;
+const FORM_TIP = { W: 'Sieg', D: 'Unentschieden', L: 'Niederlage' } as const;
+
+export function FormChips({ s, right }: { s: PrematchSide; right?: boolean }) {
+  if (!s.form.length) return <span className="pm-form pm-form-none">Noch keine Spiele</span>;
+  const f = right ? [...s.form].reverse() : s.form;
   return (
-    <div className="pm-stage">
-      <StadiumBackdrop year={year} capacity={capacity} />
-      <div className="pm-crests">
-        <div className="pm-crest"><ClubCrest club={home.club} size={230} /></div>
-        <div className="pm-crest"><ClubCrest club={away.club} size={230} /></div>
-      </div>
-      <div className="pm-bar">
-        <div className={`pm-bar-side home ${home.mine ? 'mine' : ''}`} style={{ ['--club' as string]: home.club.colors.primary }}>{label(home, true)}</div>
-        <div className="pm-bar-mid">–</div>
-        <div className={`pm-bar-side away ${away.mine ? 'mine' : ''}`} style={{ ['--club' as string]: away.club.colors.primary }}>{label(away, false)}</div>
-      </div>
+    <span className="pm-form">
+      {f.map((x, i) => <span key={i} className={`pm-form-x ${x}`} title={FORM_TIP[x]}>{FORM_DE[x]}</span>)}
+    </span>
+  );
+}
+
+function Team({ s }: { s: PrematchSide }) {
+  const sub = s.position != null
+    ? `${s.position}. Platz${s.season ? ` · ${s.season.points} Punkte` : ''}`
+    : s.division ?? '';
+  return (
+    <div className={`pm-team ${s.mine ? 'mine' : ''}`}>
+      <div className="pm-crest"><ClubCrest club={s.club} size={220} /></div>
+      <div className="pm-team-n" data-club={s.id}>{s.name}</div>
+      <div className="pm-team-s">{sub}</div>
     </div>
+  );
+}
+
+export function PrematchStage({ d }: { d: PrematchData }) {
+  const photo = stadiumPhoto(d.stadiumKind, d.year);
+  return (
+    <section className="pm-stage pm-dark">
+      {photo
+        ? <div className="pm-stage-photo" style={{ backgroundImage: `url(${photo})` }} aria-hidden />
+        : <StadiumBackdrop year={d.year} capacity={d.capacity} />}
+      <div className="pm-stage-veil" aria-hidden />
+      <div className="pm-stage-in">
+        <Team s={d.home} />
+        <div className="pm-kick">
+          <span className="pm-kick-k">Anstoß</span>
+          <span className="pm-kick-t">{d.kickoff.time}</span>
+          <span className="pm-kick-s">{d.kickoff.flood ? 'Flutlichtspiel' : d.kickoff.weekday}</span>
+        </div>
+        <Team s={d.away} />
+      </div>
+      <div className="pm-strip">
+        <div className="pm-strip-side home" style={{ ['--club' as string]: d.home.club.colors.primary }}><FormChips s={d.home} /></div>
+        <div className="pm-strip-ven">{d.stadium || d.home.city}</div>
+        <div className="pm-strip-side away" style={{ ['--club' as string]: d.away.club.colors.primary }}><FormChips s={d.away} right /></div>
+      </div>
+    </section>
   );
 }
