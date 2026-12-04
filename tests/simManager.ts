@@ -25,8 +25,9 @@ import { ensureStaff } from '../src/game/staffGame';
 import { staffMarket } from '../src/game/staffWorld';
 import { canExtend, demandOf, dismiss, extendContract, offerContract, willMove } from '../src/game/trainerTeam';
 import type { Game } from '../src/game/state';
+import { managerBuildDaily, managerBuildReport } from './simManagerBuild';
 
-type G = Game & { simAutoManage?: boolean; simOwnStaff?: boolean; simCareer?: boolean };
+type G = Game & { simAutoManage?: boolean; simOwnStaff?: boolean; simCareer?: boolean; simManualBuild?: boolean };
 
 /** Stellen, die ein Mensch zusätzlich zur KI-Liste besetzt (Jugend, Scouting, Vermarktung). */
 const EXTRA_ROLES = ['cheftrainer', 'jugendtrainer', 'scout_1975', 'chefscout', 'intl_scout', 'nachwuchskoord', 'pressesprecher', 'marketingmanager'];
@@ -41,6 +42,7 @@ export function managerInit(g: Game): void {
   x.simAutoManage = true;
   x.simOwnStaff = true;
   x.simCareer = true;
+  x.simManualBuild = true; // Akademie, Camps, Stadion und Gelände baut der Manager selbst (tests/simManagerBuild.ts)
   ensureStaff(g);
 }
 
@@ -139,6 +141,7 @@ export function managerDaily(g: Game): void {
   if (md === '04-15') renew(g);
   if (md === '07-03') fill(g, true);
   else if (md.endsWith('-02')) fill(g, false);
+  managerBuildDaily(g);
 }
 
 /** Bericht je Saison (eine Zeile). */
@@ -149,5 +152,5 @@ export function managerReport(g: Game): string {
   const team = ownCoaching(g);
   const r = `   MANAGER Stab ${staff.length} (Ziel ${aiStaffTarget(g.clubs[g.managedClubId], year).toFixed(1)}) | Chef ${head ? `${head.name} ${head.age} J. Eignung ${fitOf(head).toFixed(1)}` : '—'} | Co ${team.assistants.length}/${team.need} Niveau ${team.level.toFixed(0)} | neu ${managerStats.hires} verlängert ${managerStats.extended} ersetzt ${managerStats.replaced} Ruhestand ${managerStats.letGo}`;
   managerStats.hires = managerStats.extended = managerStats.letGo = managerStats.replaced = 0;
-  return r;
+  return [r, managerBuildReport(g)].join(String.fromCharCode(10));
 }

@@ -107,7 +107,7 @@ export function openFinancialSeason(g: Game, newSeason: string, date: string, pr
   // KI-Haushalte (Überschüsse investieren, Schulden abbauen).
   const news = runAiEconomy({
     clubs: g.clubs, players: g.players, managedClubId: g.managedClubId, season: newSeason, date, year,
-    rng: Math.random, autoManageMine: !!(g as any).simAutoManage, skipInvest: true, tier,
+    rng: Math.random, autoManageMine: !!(g as any).simAutoManage, manualStadiumMine: !!(g as any).simManualBuild, skipInvest: true, tier,
     staffAnnual: withOwnStaff(g, aiStaffAnnual(g, year), year), // Stab als fester Posten im Personalrahmen (game/staffAi.ts)
     room: (c, p) => aiForeignRoom(g, c, p), // Ausländerregel der KI (game/aiForeign.ts)
     onLeave: (p) => freezeRetired(g, p, date, 'abroad'), // Geehrte behalten ihr Profil (game/formerPlayers.ts)

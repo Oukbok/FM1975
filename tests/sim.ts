@@ -544,7 +544,7 @@ async function writeTemplate(game: Game, file: string): Promise<void> {
   const { writeFileSync } = await import('node:fs');
   const copy = JSON.parse(JSON.stringify(game));
   delete copy.simAutoManage; // Vorlage: eigener Verein wieder als Spieler
-  delete copy.simOwnStaff; delete copy.simCareer; delete copy.simCareerAccept;
+  delete copy.simOwnStaff; delete copy.simCareer; delete copy.simCareerAccept; delete copy.simManualBuild;
   if (managerMode) {
     // Wie ein Mensch zum Saisonstart: Angebote für ohnehin freie Werbeflächen (so ist auch die Sponsor-Verhandlung erreichbar).
     const { offerFreeSlots } = await import('../src/game/sponsorGame');

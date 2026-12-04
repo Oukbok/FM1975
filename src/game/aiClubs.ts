@@ -188,7 +188,8 @@ function marketRound(g: Game, today: string, winter: boolean, rng: () => number)
     if (firstSummer) {
       philosophyYouth(g, club, a, today, m);
       // Nachwuchs-Investitionen nach Umsatz und Philosophie (game/youthInvest.ts).
-      aiYouthInvest(g, club, today, lastRevenue(club, year));
+      // Mit `simManualBuild` (Manager-Autopilot, tests/simManager.ts) baut der Manager die eigene Akademie selbst.
+      if (!(club.id === g.managedClubId && (g as { simManualBuild?: boolean }).simManualBuild)) aiYouthInvest(g, club, today, lastRevenue(club, year));
     }
     // Zu große Kader: Überzählige abgeben (unterklassig/Ausland).
     if (club.playerIds.length > BUY_SQUAD_MAX) sellSurplus(g, club, a, today, 1);
