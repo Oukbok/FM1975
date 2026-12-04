@@ -28,6 +28,7 @@ import { isEraNation, landNation, natAt } from '../data/nationEras';
 import { nameAndFace } from '../data/ethnicity';
 import { youthTeamSizes, youthTradition } from '../data/worldYouthRules';
 import { COUNTRY_BY_CC, COUNTRY_BY_KEY } from '../data/world/countries';
+import { LEAGUE_DEFS } from '../data/world/leagues';
 import type { Position } from '../types';
 import type { Game } from './state';
 import { foreignOrigin, homeOriginOf, worldValue, WP_FIELD as W, type WorldClubInfo, type WorldPool, type WP } from './worldPool';
@@ -242,14 +243,31 @@ function fillClub(ys: WorldYouth, club: WorldClubInfo, year: number, fresh: bool
  * ein Verein desselben Landes auf der untersten simulierten Ebene mit den wenigsten Spielern
  * (Wunsch Pascal: niemand wird gelöscht). Land unbekannt = keiner.
  */
+/** Alte und neue Ortsnamen gleichsetzen (Wilna = Vilnius, Alma-Ata = Almaty, Titograd = Podgorica …). */
+const CITY_ALIAS: Record<string, string> = { 'Wilna': 'Vilnius', 'Alma-Ata': 'Almaty', 'Titograd': 'Podgorica', 'Kosovska Mitrovica': 'Mitrovica', 'Priština': 'Pristina' };
+const cityKey = (c: string | undefined) => (c ? CITY_ALIAS[c] ?? c : '');
+
 export function fallbackClub(g: Game, clubs: Map<string, WorldClubInfo>, cid: string, load: (id: string) => number): WorldClubInfo | undefined {
   // Volle Kader des Heimatlandes (Aufsteiger in die Spielerliga ohne Übernahme seiner Weltspieler) zählen wie Heimat-Sim-Vereine.
   const full = !!g.clubs[cid] && !g.euroClubs?.[cid];
   const sim = g.simClubs?.[cid];
   const country = sim ? (sim.tier >= 100 ? undefined : 'Deutschland') : full ? 'Deutschland' : g.euroClubs?.[cid]?.country;
   if (!country) return undefined;
-  // Aufgelöster Staat (Sowjetunion, Jugoslawien, Tschechoslowakei): Vereine der Nachfolgestaaten.
-  const lands = new Set([country, ...(COUNTRY_BY_KEY[country]?.successors ?? []).map((cc) => COUNTRY_BY_CC[cc]?.key).filter((k): k is string => !!k)]);
+  // Aufgelöster Staat (Sowjetunion, Jugoslawien, Tschechoslowakei): Vereine der Nachfolgestaaten – aus den Weltdaten
+  // und den 1. Ligen aller Länder (data/world/leagues `prev`, z. B. Georgien, Belarus, Slowenien).
+  const heirs = (COUNTRY_BY_KEY[country]?.successors ?? []).map((cc) => COUNTRY_BY_CC[cc]?.key).filter((k): k is string => !!k);
+  if (COUNTRY_BY_KEY[country]?.to != null) for (const d of LEAGUE_DEFS) if (d.prev === country) heirs.push(d.key);
+  const lands = new Set([country, ...heirs]);
+  // Zuerst ein Verein derselben Stadt in einem Nachfolgestaat (Tiflis → Georgien, Kiew → Ukraine), höchste Ebene, stärkster.
+  if (heirs.length) {
+    const city = cityKey(g.euroClubs?.[cid]?.city);
+    let same: WorldClubInfo | undefined;
+    if (city) for (const c of clubs.values()) {
+      if (!heirs.includes(c.country) || cityKey(c.city) !== city) continue;
+      if (!same || c.level < same.level || (c.level === same.level && c.strength > same.strength)) same = c;
+    }
+    if (same) return same;
+  }
   let best: WorldClubInfo | undefined;
   for (const c of clubs.values()) {
     if (!lands.has(c.country) || (country === 'Deutschland' && !!g.simClubs?.[c.id] !== !!(sim || full))) continue;

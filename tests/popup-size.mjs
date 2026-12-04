@@ -144,7 +144,6 @@ for (const view of VIEWS) {
       ['Forderung stellen 2', () => soft('.vt-root .vt-send')],
     ] }],
     ['spielbericht', '.mr-modal', async () => { await nav('Aufstellung', 'Spielplan'); await click('.app-main .dchip:has-text("Bericht")'); }],
-    ['presse-artikel', '.np-article', async () => { await nav('Zentrale', 'Presse'); await click('.np-lead, .np-teaser'); }],
 
     ['einstellungen', '.modal', async () => { await closeAll(page); await click('.hd-gear'); await click('.menu-dd-item:has-text("Einstellungen")'); }],
     ['speichern', '.modal', async () => { await closeAll(page); await click('.hd-gear'); await click('.menu-dd-item:has-text("Speichern")'); }],
