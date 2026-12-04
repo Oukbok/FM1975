@@ -35,7 +35,10 @@
 /* --- Jugendcamps -------------------------------------------------------- */
 .dbox-body.flush:has(> .ycm) { overflow: hidden; scrollbar-gutter: auto; padding: 0; }
 .ycm { position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
-.ycm svg { display: block; }
+.ycm svg { display: block; cursor: grab; touch-action: none; user-select: none; }
+.ycm svg.drag { cursor: grabbing; }
+.ycm svg image { pointer-events: none; }
+.ycm-zoom { position: absolute; right: 12px; top: 10px; display: flex; gap: 6px; }
 .ycm-sea { fill: color-mix(in srgb, var(--pos-key) 14%, var(--bg)); }
 .ycm-land { fill: color-mix(in srgb, var(--text-3) 18%, var(--panel)); stroke: color-mix(in srgb, var(--text-3) 40%, var(--panel)); stroke-width: 0.8; stroke-linejoin: round; }
 .ycm-border { fill: none; stroke: color-mix(in srgb, var(--text-3) 35%, transparent); stroke-width: 0.6; stroke-dasharray: 3 2; }

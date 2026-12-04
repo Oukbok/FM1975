@@ -253,6 +253,14 @@ Werden beim Zusammenführen der Stränge ergänzt (Erstes Training, Trainingslag
 Keine Büroklammern (Wunsch Pascal). Lagen in % der Mappe in `src/styles/28-career-binder.css`.
 
 
+## Weltkarte im Reliefstil (Jugendcamps, Anreise bei Auslandsspielen, Wunsch Pascal 12/2026)
+Equal Earth (flächentreu), Vorlagen + Prompts: `node scripts/world-map-templates.mjs <countries-50m.json> <ordner>` (Natural Earth über `npm pack world-atlas@2.0.2`; schreibt `src/data/worldMapFrame.ts`). Stil wie die Länderkarten (`style-example-germany.png`). Ersatz ohne Bilder: Umrisse aus `data/campWorldMap.ts`.
+| Datei | Motiv | Größe | Einsatz |
+|---|---|---|---|
+| `world-map/world.webp` | ganze Welt im Reliefstil (ohne Antarktis), Weltfläche mittig, oben/unten Meer | 1536×1024 | Übersicht der Weltkarte (`components/WorldMapLayers.tsx`) |
+| `world-map/tile-r<Zeile>c<Spalte>.webp` (11 Kacheln, 4 × 3 ohne r2c0) | Ausschnitt der Weltkarte inkl. 96 px Überlappung, Farben wie `world.webp` | 1536×1024 | Nahansicht beim Zoomen, Anreise-Karte im Ausland |
+**Eingebaut 5.12.2026** (Übersicht + 11 Kacheln von Pascal). Einbau neuer Fassungen: `python3 scripts/world-map-import.py <bilderordner> <vorlagenordner>` (richtet jede Kachel an ihrer Vorlage aus, gleicht die Farben großflächig an die Übersicht an), danach `node scripts/photo-index.mjs`.
+
 ## Scouting 2.0 & Jugendcamps (Wunsch Pascal) – optional, noch nicht eingebunden
 Die Seiten kommen ohne Bilder aus (Karte gezeichnet). Wünsche für später:
 | Datei | Motiv | Größe | Einsatz |
