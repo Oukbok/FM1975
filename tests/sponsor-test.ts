@@ -6,7 +6,9 @@
 import { createNewGame } from '../src/game/newGame';
 import { Game } from '../src/game/state';
 import { Club } from '../src/types';
-import { SPONSOR_SLOTS, industryBan } from '../src/data/sponsorCatalog';
+import { SPONSOR_MARKETS, SPONSOR_SLOTS, industryBan, sponsorMarket, sponsorMarketOf } from '../src/data/sponsorCatalog';
+import { SPONSOR_FIRMS } from '../src/data/sponsorNames';
+import { composeHome } from '../src/game/worldCompose';
 import { brandFromReputation, ensureBrand } from '../src/engine/clubEconomy';
 import { economyScale } from '../src/engine/economy';
 import { computeMonthly } from '../src/engine/finances';
@@ -170,6 +172,40 @@ ok(Math.abs(brustMonth - legacy.sponsorship) / legacy.sponsorship < 0.05, `Monat
 const snap = JSON.stringify(oc.commerce);
 migrateSponsorship(old);
 ok(JSON.stringify(oc.commerce) === snap, 'Zweiter Aufruf ändert nichts (idempotent)');
+
+// --- 8) Landestypische Sponsoren der großen Ligaländer -----------------------------------
+const firmOf = new Map(Object.values(SPONSOR_FIRMS).flat().map((x) => [x.name, x]));
+for (const m of SPONSOR_MARKETS) {
+  let home = 0, total = 0, wrong = 0, banned = 0;
+  const inds = new Set<string>();
+  for (const y of [1976, 1985, 1995, 2005, 2015, 2024]) {
+    for (const rep of [55, 70, 90]) {
+      const c = fake(rep);
+      for (const sl of SPONSOR_SLOTS) {
+        const offers = makeOffers({ club: c, year: y, season: `${y}/${String(y + 1).slice(2)}`, tier: 1, deals: [], until: `${y + 1}-06-30`, market: m }, sl.id, 3, `m${m}`);
+        for (const o of offers) {
+          total++;
+          if (o.country === m) { home++; inds.add(o.industry); } else if (firmOf.get(o.partner)?.local) wrong++;
+          if (industryBan(o.industry, o.slot, y, m)) banned++;
+        }
+      }
+    }
+  }
+  ok(wrong === 0 && banned === 0, `${m}: keine fremden Lokalfirmen, keine verbotenen Branchen (${wrong}/${banned})`);
+  ok(home / total > 0.55 && inds.size >= 12, `${m}: ${Math.round(100 * home / total)} % heimische Sponsoren aus ${inds.size} Branchen (${total} Angebote)`);
+}
+ok(sponsorMarketOf('eng') === 'GB' && sponsorMarketOf('sco') === 'GB' && sponsorMarketOf('ger') === 'DE' && sponsorMarketOf('swe') === 'DE', 'Heimatmarkt: England/Schottland → GB, übrige Länder wie Deutschland');
+ok(!!industryBan('brauerei', 'banden', 1995, 'FR') && !industryBan('brauerei', 'banden', 1985, 'FR') && !industryBan('brauerei', 'brust', 1995, 'DE'), 'Frankreich: Bier im Sport ab 1991 verboten (Loi Évin)');
+ok(!industryBan('wetten', 'brust', 2008, 'GB') && !!industryBan('wetten', 'brust', 2022, 'ES') && !!industryBan('wetten', 'brust', 2020, 'IT') && !!industryBan('wetten', 'brust', 2012, 'PT'), 'Wettwerbung je Land: England frei, Spanien ab 2021 und Italien ab 2019 verboten, Portugal erst ab 2015');
+const itG = createNewGame({
+  managedClubId: composeHome('ita', 1990)?.tier1[3]?.id ?? 'x', country: 'ita', startYear: 1990,
+  manager: { name: 'Test', nationality: 'ITA', birthYear: 1950, style: 'balanced', background: 'newcomer' } as any,
+  difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300, legendMode: 'fictional',
+});
+ok(sponsorMarket() === 'IT', `Neues Spiel in Italien: Heimatmarkt ${sponsorMarket()}`);
+const itAi = Object.values(itG.clubs).filter((c) => c.id !== itG.managedClubId).flatMap((c) => c.commerce?.deals ?? []);
+const itHome = itAi.filter((d) => d.country === 'IT').length;
+ok(itAi.length > 20 && itHome / itAi.length > 0.6 && !itAi.some((d) => d.country === 'DE' && firmOf.get(d.partner)?.local), `Italienische Vereine werben mit italienischen Partnern (${itHome}/${itAi.length})`);
 
 if (fails) { console.log(`\n${fails} Prüfung(en) fehlgeschlagen.`); process.exit(1); }
 console.log('\nSponsoring-Test bestanden.');

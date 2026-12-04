@@ -123,7 +123,7 @@ export const SPONSOR_SLOTS: SponsorSlotDef[] = [
   {
     id: 'wetten', name: 'Wettpartner', short: 'Wetten', bucket: 'advertising', reach: 'national', years: [1, 3], bonuses: false,
     desc: 'Sportwetten-Anbieter. 2006 wurde Werbung privater Anbieter untersagt (ein Wettanbieter musste von den Trikots eines Topklubs), ab 2012 mit Lizenz wieder erlaubt, seit 2021 voll legal.',
-    unlock: 2005, count: (y, t) => (upTo(t, 3) && wettenAllowed(y) ? 1 : 0),
+    unlock: 2005, count: (y, t) => (upTo(t, 3) && wettenAllowed(y) ? 1 : 0), // Regeln je Heimatmarkt: wettenAllowed
     value: [[2005, 0.8], [2012, 1.2], [2021, 2], [2024, 2]],
     industries: ['wetten'],
     source: '[S3] Werbeverbot für private Wettanbieter 2006, Glücksspielstaatsvertrag 2008/2012/2021',
@@ -148,10 +148,48 @@ export const SPONSOR_SLOTS: SponsorSlotDef[] = [
 
 export const SLOT_BY_ID = Object.fromEntries(SPONSOR_SLOTS.map((s) => [s.id, s])) as Record<SponsorSlotId, SponsorSlotDef>;
 
-/** Private Sportwetten-Werbung erlaubt? 2005/06 ja, 2006/07–2011/12 untersagt, ab 2012/13 wieder (Lizenz). */
-export function wettenAllowed(year: number): boolean {
-  return year === 2005 || year >= 2012;
+// -----------------------------------------------------------------------------
+// Heimatmarkt: In welchem Land wird gerade vermarktet? (Wunsch Pascal 12/2026: Vereine außerhalb
+// Deutschlands bekommen landestypische Sponsoren.) Gesetzt beim Laden/Spielstart über
+// game/ddrHome.ts `applyHomeModules` aus `game.homeCountry`; Rückfall Deutschland.
+// Eigene Firmenlisten (data/sponsorFirmsAbroad.ts) gibt es für die großen Ligaländer; übrige
+// Länder vermarkten wie bisher mit dem deutschen Firmenpool.
+// -----------------------------------------------------------------------------
+const MARKET_OF_CC: Record<string, string> = {
+  ger: 'DE', gdr: 'DE', eng: 'GB', sco: 'GB', wal: 'GB', nir: 'GB',
+  ita: 'IT', esp: 'ES', fra: 'FR', ned: 'NL', por: 'PT', bel: 'BE',
+};
+/** Länder mit eigenem Firmenpool (Kürzel wie COUNTRIES). */
+export const SPONSOR_MARKETS = ['DE', 'GB', 'IT', 'ES', 'FR', 'NL', 'PT', 'BE'];
+/** Heimatmarkt eines Spielstands-Landes (Code aus data/world/countries.ts). */
+export function sponsorMarketOf(cc?: string): string { return MARKET_OF_CC[cc ?? 'ger'] ?? 'DE'; }
+let market = 'DE';
+export function setSponsorMarket(m: string): void { market = m || 'DE'; }
+export function sponsorMarket(): string { return market; }
+
+/**
+ * Private Sportwetten-Werbung erlaubt? (Saison-Startjahr, je Heimatmarkt)
+ * Deutschland: 2005/06 ja, 2006/07–2011/12 untersagt, ab 2012/13 wieder (Lizenz).
+ * England: immer (Glücksspielgesetz 2005). Italien: bis 2018 (Werbeverbot „Decreto Dignità“ 2018/19).
+ * Spanien: bis 2020 (Werbeverbot ab 2021/22). Frankreich: ab 2010 (Öffnung des Online-Markts).
+ * Portugal: ab 2015 (Online-Lizenzen). Belgien: bis 2024 (Werbeverbot 2025, vereinfacht).
+ * Niederlande: nur 2021–2024 (Online-Markt ab Oktober 2021, Sportsponsoring-Verbot ab Juli 2025).
+ */
+export function wettenAllowed(year: number, m = market): boolean {
+  switch (m) {
+    case 'GB': return true;
+    case 'IT': return year <= 2018;
+    case 'ES': return year <= 2020;
+    case 'FR': return year >= 2010;
+    case 'PT': return year >= 2015;
+    case 'BE': return year <= 2024;
+    case 'NL': return year >= 2021 && year <= 2024;
+    default: return year === 2005 || year >= 2012;
+  }
 }
+
+/** Frankreich: „Loi Évin“ (1991) verbietet Alkohol- und Tabakwerbung im Sport. */
+const evin = (y: number, m: string) => m === 'FR' && y >= 1991;
 
 /** Stützwerte → nominaler Wert (DM-Einheiten) im Jahr X; null vor der Freischaltung. */
 export function slotAnchorValue(def: SponsorSlotDef, year: number): number | null {
@@ -177,21 +215,25 @@ export interface IndustryDef {
   weight: (year: number) => number;
   /** Umstrittenheit 0–3 je Jahr (Fan-Protest, Image-Klausel). */
   image?: (year: number, country: string) => number;
-  /** Rechtliche Sperren je Fläche (Grund als Text) – null = erlaubt. */
-  banned?: (year: number, slot: SponsorSlotId) => string | null;
+  /** Rechtliche Sperren je Fläche und Heimatmarkt (Grund als Text) – null = erlaubt. */
+  banned?: (year: number, slot: SponsorSlotId, market: string) => string | null;
 }
 
 export const INDUSTRIES: IndustryDef[] = [
   { id: 'spirituosen', name: 'Spirituosen', from: 1975, weight: (y) => (y < 1985 ? 3 : y < 1995 ? 1.5 : 0.4),
     image: (y) => (y >= 1995 ? 1 : 0),
     // Annahme: Hochprozentiges ab 2000 nicht mehr auf dem Trikot (Selbstverpflichtung, heute verboten [S1]).
-    banned: (y, s) => (s !== 'banden' && y >= 2000 ? 'Werbung für Spirituosen ist im Sport nicht mehr erlaubt' : null) },
-  { id: 'brauerei', name: 'Brauerei', from: 1975, weight: (y) => (y < 1990 ? 2.5 : 1.5) },
+    // Spanien: Getränke über 20 % seit 1988 nicht mehr im Sport (Werbegesetz 1988); Frankreich: Loi Évin.
+    banned: (y, s, m) => (evin(y, m) ? 'Alkoholwerbung im Sport ist verboten (Loi Évin 1991)'
+      : m === 'ES' && y >= 1988 ? 'Werbung für Spirituosen ist im Sport verboten (Werbegesetz 1988)'
+        : s !== 'banden' && y >= 2000 ? 'Werbung für Spirituosen ist im Sport nicht mehr erlaubt' : null) },
+  { id: 'brauerei', name: 'Brauerei', from: 1975, weight: (y) => (y < 1990 ? 2.5 : 1.5),
+    banned: (y, _s, m) => (evin(y, m) ? 'Alkoholwerbung im Sport ist verboten (Loi Évin 1991)' : null) },
   { id: 'tabak', name: 'Tabak', from: 1975, to: 2006, weight: (y) => (y < 1990 ? 1.5 : 0.8),
     image: (y) => (y < 1990 ? 1 : 2),
     // Fernsehwerbung für Zigaretten seit 1.1.1975 verboten; Trikot daher unattraktiv (Annahme: nur Banden);
     // ab 2007 Sponsoringverbot (EU-Tabakwerberichtlinie, Umsetzung Ende 2006) [S7].
-    banned: (y, s) => (y >= 2007 ? 'Tabakwerbung und -sponsoring sind verboten (EU-Richtlinie 2003/33/EG)' : s !== 'banden' ? 'Tabakwerbung im Fernsehen ist seit 1975 verboten' : null) },
+    banned: (y, s, m) => (evin(y, m) ? 'Tabakwerbung im Sport ist verboten (Loi Évin 1991)' : y >= 2007 ? 'Tabakwerbung und -sponsoring sind verboten (EU-Richtlinie 2003/33/EG)' : s !== 'banden' ? 'Tabakwerbung im Fernsehen ist seit 1975 verboten' : null) },
   { id: 'versicherung', name: 'Versicherung', from: 1975, weight: () => 2 },
   { id: 'bank', name: 'Bank', from: 1975, weight: () => 1.8 },
   { id: 'auto', name: 'Automobil', from: 1975, weight: (y) => (y < 1985 ? 1.2 : 2.2) },
@@ -214,19 +256,19 @@ export const INDUSTRIES: IndustryDef[] = [
     image: (y, c) => (c === 'QA' || c === 'AE' || c === 'SA' ? (y >= 2020 ? 3 : 2) : 1) },
   { id: 'wetten', name: 'Sportwetten', from: 2005, weight: (y) => (y >= 2020 ? 2.5 : 1.5),
     image: (y) => (y >= 2020 ? 2 : 1),
-    banned: (y) => (wettenAllowed(y) ? null : 'Werbung privater Wettanbieter ist untersagt (2006–2012)') },
+    banned: (y, _s, m) => (wettenAllowed(y, m) ? null : m === 'DE' || !SPONSOR_MARKETS.includes(m) ? 'Werbung privater Wettanbieter ist untersagt (2006–2012)' : 'Werbung privater Wettanbieter ist in diesem Land nicht erlaubt') },
   { id: 'krypto', name: 'Krypto & Fan-Token', from: 2021, to: 2022, weight: () => 3, image: () => 1 },
 ];
 
 export const INDUSTRY_BY_ID = Object.fromEntries(INDUSTRIES.map((i) => [i.id, i])) as Record<SponsorIndustry, IndustryDef>;
 
 /** Darf eine Branche in diesem Jahr auf dieser Fläche werben? (null = ja, sonst Grund) */
-export function industryBan(ind: SponsorIndustry, slot: SponsorSlotId, year: number): string | null {
+export function industryBan(ind: SponsorIndustry, slot: SponsorSlotId, year: number, m = market): string | null {
   const d = INDUSTRY_BY_ID[ind];
   if (!d) return 'unbekannte Branche';
   if (year < d.from) return `${d.name}: erst ab ${d.from}`;
-  if (d.to != null && year > d.to) return d.banned?.(year, slot) ?? `${d.name}: nicht mehr am Markt`;
-  return d.banned?.(year, slot) ?? null;
+  if (d.to != null && year > d.to) return d.banned?.(year, slot, m) ?? `${d.name}: nicht mehr am Markt`;
+  return d.banned?.(year, slot, m) ?? null;
 }
 
 /** Image-Stufe eines Sponsors (0 = unbedenklich … 3 = massiver Protest). */
@@ -240,7 +282,7 @@ export function industryImage(ind: SponsorIndustry, year: number, country: strin
 export interface SponsorCountry {
   id: string;
   name: string;
-  /** Ab diesem Jahr treten Firmen aus dem Land als Sponsoren auf (bis `to`). */
+  /** Ab diesem Jahr treten Firmen aus dem Land im Ausland als Sponsoren auf (bis `to`; im eigenen Land immer). */
   from: number;
   to?: number;
   /** Branchen, in denen das Land typischerweise auftritt (leer = alle). */
@@ -261,6 +303,9 @@ export const COUNTRIES: SponsorCountry[] = [
   { id: 'KR', name: 'Südkorea', from: 1995, industries: ['elektronik', 'auto', 'tech', 'telekom'], camp: { destId: 'asien', window: 'summer', from: 2015 }, weight: 0.8 },
   { id: 'TR', name: 'Türkei', from: 2005, industries: ['airline', 'bank', 'handel', 'lebensmittel'], camp: { destId: 'tuerkei', window: 'winter', from: 2005 }, weight: 0.6 },
   { id: 'MT', name: 'Malta', from: 2005, industries: ['wetten', 'online'], weight: 1.2 },
+  { id: 'ES', name: 'Spanien', from: 1990, weight: 0.5 },
+  { id: 'PT', name: 'Portugal', from: 1990, weight: 0.3 },
+  { id: 'BE', name: 'Belgien', from: 1975, weight: 0.4 },
   { id: 'GB', name: 'Großbritannien', from: 1990, industries: ['wetten', 'versicherung', 'bank', 'tech'], weight: 0.6 },
   { id: 'RU', name: 'Russland', from: 2006, to: 2021, industries: ['energie'], weight: 0.5 },
   { id: 'AE', name: 'Vereinigte Arabische Emirate', from: 2004, industries: ['airline', 'staatsfonds', 'bau'], camp: { destId: 'dubai', window: 'winter', from: 2004 }, weight: 0.7 },

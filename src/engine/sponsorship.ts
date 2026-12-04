@@ -14,7 +14,7 @@
 // dem schneller wachsenden Werbemarkt – Verlängerungen bringen dann den Sprung.
 // =============================================================================
 import { adsDef } from './stadiumExtras';
-import { COUNTRY_BY_ID, INDUSTRY_BY_ID, LED_YEAR, SLOT_BY_ID, SPONSOR_SLOTS, SponsorSlotDef, industryBan, industryImage, slotAnchorValue, tvEra } from '../data/sponsorCatalog';
+import { COUNTRY_BY_ID, INDUSTRY_BY_ID, LED_YEAR, SLOT_BY_ID, SPONSOR_SLOTS, SponsorSlotDef, industryBan, industryImage, slotAnchorValue, sponsorMarket, tvEra } from '../data/sponsorCatalog';
 import { SPONSOR_FIRMS } from '../data/sponsorNames';
 import { campDestination } from '../data/campDestinations';
 import { Club, ClubBrand } from '../types';
@@ -139,6 +139,8 @@ export interface OfferContext {
   taken?: Set<string>;
   /** Gültig bis. */
   until: string;
+  /** Heimatmarkt (Kürzel wie COUNTRIES); fehlt = sponsorMarket() des Spielstands. */
+  market?: string;
 }
 
 function pickWeighted<T>(items: T[], w: (t: T) => number, rng: () => number): T | undefined {
@@ -170,7 +172,8 @@ export function makeOffers(ctx: OfferContext, slot: SponsorSlotId, n: number, ke
   const rng = mulberry32(hashStr(`${club.id}|${slot}|${ctx.season}|${key}`));
   const blocked = exclusiveIndustries(ctx.deals);
   const taken = new Set([...(ctx.taken ?? []), ...ctx.deals.map((d) => d.partner)]);
-  const industries = def.industries.filter((i) => !blocked.has(i) && !industryBan(i, slot, year));
+  const home = ctx.market ?? sponsorMarket();
+  const industries = def.industries.filter((i) => !blocked.has(i) && !industryBan(i, slot, year, home));
   const market = slotMarketValue(club, slot, year, tier);
   const scale = economyScale(year);
   const pull = sponsorPull(club, year, def.reach);
@@ -178,11 +181,12 @@ export function makeOffers(ctx: OfferContext, slot: SponsorSlotId, n: number, ke
   for (let k = 0; k < n * 3 && out.length < n; k++) {
     const ind = pickWeighted(industries, (i) => INDUSTRY_BY_ID[i].weight(year), rng);
     if (!ind) break;
-    // Ausländische Konzerne interessieren sich nur für Vereine mit Strahlkraft.
+    // Heimische Firmen immer; ausländische Konzerne nur für Vereine mit Strahlkraft (nie Firmen, die nur
+    // im eigenen Land werben – Sparkasse, Regionalbrauerei …).
     const firms = SPONSOR_FIRMS[ind].filter((f) => (f.from ?? 0) <= year && (f.to ?? 9999) >= year && !taken.has(f.name)
-      && (COUNTRY_BY_ID[f.country]?.from ?? 0) <= year && (COUNTRY_BY_ID[f.country]?.to ?? 9999) >= year
-      && (f.country === 'DE' || slot === 'ausruester' || pull >= 0.8 || def.reach === 'global'));
-    const firm = pickWeighted(firms, (f) => (f.country === 'DE' ? 2.5 : COUNTRY_BY_ID[f.country]?.weight ?? 0.5), rng);
+      && (f.country === home || (!f.local && (COUNTRY_BY_ID[f.country]?.from ?? 0) <= year && (COUNTRY_BY_ID[f.country]?.to ?? 9999) >= year
+        && (slot === 'ausruester' || pull >= 0.8 || def.reach === 'global'))));
+    const firm = pickWeighted(firms, (f) => (f.country === home ? 2.5 : COUNTRY_BY_ID[f.country]?.weight ?? 0.5), rng);
     if (!firm) continue;
     taken.add(firm.name);
     let value = market * (0.85 + rng() * 0.3);
@@ -196,7 +200,7 @@ export function makeOffers(ctx: OfferContext, slot: SponsorSlotId, n: number, ke
       clauses.push({ kind: 'camp', destId: country.camp.destId, window: country.camp.window });
       value *= 1.12;
     }
-    if ((slot === 'brust' || slot === 'premium') && firm.country === 'DE' && rng() < 0.2) {
+    if ((slot === 'brust' || slot === 'premium') && firm.country === home && rng() < 0.2) {
       clauses.push({ kind: 'friendly' });
       value *= 1.04;
     }
