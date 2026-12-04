@@ -6,7 +6,10 @@ verfremdeten Namen (Stadt + Farbe); die echten Vorbilder stehen ausschließlich 
 
 ## Leitidee (Frage Pascal: „effektiv, ohne dass man dort spielen kann“)
 
-- Keine Ligen, keine Spieltage, keine Kader außerhalb Europas. Je Land 4–12 Spitzenvereine
+- (Stand 12/2026: alle Länder haben inzwischen eine 1. Liga mit Spieltagen und Kadern, siehe
+  docs/research/world-leagues.md; die Kontinentalpokale nehmen ihre Teilnehmer aus diesen Tabellen,
+  Modus je Epoche siehe „Kontinentalpokale – Modus je Epoche“ unten.)
+- Ursprünglich: keine Ligen, keine Spieltage, keine Kader außerhalb Europas. Je Land 4–12 Spitzenvereine
   als Stammdaten (nicht im Spielstand), Stärke je Epoche als Stützwerte 1975/1990/2005/2025
   (dazwischen linear, einzelne Blütezeiten als Zusatzpunkte).
 - Saisonergebnis je Land = gewichtete Ziehung (Stärke + Saisonform ±2 fest aus Verein/Jahr +
@@ -125,9 +128,45 @@ Los Angeles Weiß-Gold → LA Galaxy · Washington Schwarz-Rot → D.C. United �
 
 - Südamerika/Afrika/Asien rechnen in Kalenderjahren: beim Saisonwechsel in y/y+1 laufen die
   Meisterschaft y−1 und der Kontinentalpokal y; der Sieger spielt im Dezember y den Weltpokal.
-- Keine Gruppenphasen in den Kontinentalpokalen, kein Spiel um Platz 5 bei der Klub-WM.
+- Kein Spiel um Platz 5 bei der Klub-WM.
+- Kontinentalpokale: keine Auswärtstorregel, Finale mit Hin- und Rückspiel nach Gesamtergebnis (Südamerika
+  bis 1987 eigentlich nach Punkten mit Entscheidungsspiel), Zonen-Qualifikationen als K.-o. nach Stärke,
+  Pokalsieger-Wettbewerbe (Copa CONMEBOL/Sudamericana, Pokal der Pokalsieger Afrikas/Asiens, Confederation
+  Cup, AFC Cup) fehlen.
 - Neutrale Plätze: die Match-Engine kennt keinen neutralen Platz – im eigenen Spiel bleibt ein
   Heimrecht (Weltpokal in Tokio: abwechselnd je Jahr), die Vorschau nennt den Austragungsort.
   Schnellsimulation neutraler Spiele ohne Heimvorteil.
 - Klub-WM 2025 im Juli der neuen Saison statt Juni/Juli über den Saisonwechsel.
 - Europas Teilnehmer der großen Klub-WM nach aktueller Stärke statt UEFA-Vierjahreswertung.
+
+## Kontinentalpokale – Modus je Epoche (12/2026, `data/world/continents/cupFormats.ts`)
+
+Quellen: Wikipedia (de/en) „Copa Libertadores“ (je Ausgabe), „CONCACAF Champions Cup/League“,
+„CAF Champions League“ / „African Cup of Champions Clubs“, „AFC Champions League (Elite)“ /
+„Asian Club Championship“, „OFC Champions League“.
+
+| Kontinent | Zeit | im Spiel |
+|---|---|---|
+| Südamerika | 1960–1987 | je Land 2 (Meister + Vize), 5 Gruppen à 4 aus je zwei Ländern (Hin/Rück), Sieger + Titelverteidiger in 2 Halbfinalgruppen à 3, Finale Hin/Rück (21 Teams) |
+| | 1988–1997 | 5 Gruppen à 4, die ersten drei + Titelverteidiger im Achtelfinale |
+| | 1998–1999 | dazu Mexiko 2 als Gast (Ausscheidung) |
+| | 2000–2004 | Brasilien/Argentinien 4, sonst 3, Mexiko 2; 8 Gruppen à 4 → Achtelfinale |
+| | 2005–2016 | Brasilien/Argentinien 5, sonst 3, Mexiko 3; erste Runde, 8 Gruppen |
+| | ab 2017 | Brasilien 7, Argentinien 6, sonst 4; drei Qualifikationsrunden, 8 Gruppen; ab 2019 Finale in einem Spiel |
+| Nord-/Mittelamerika | 1962–1997 | Meister aller Länder (Mexiko/Mittelamerika auch Vize), Zonenrunden → K.-o. ab Achtelfinale, Hin/Rück |
+| | 1998–2008 | 24 → Qualifikation → Viertelfinale (2001 ausgefallen) |
+| | 2009–2012 / 2013–2017 | 24 Teams: Vorrunde + 4 Gruppen à 4 / 8 Gruppen à 3 → Viertelfinale |
+| | 2018–2023 | 16 Teams K.-o. Hin/Rück |
+| | ab 2024 | 27 Teams (Mexiko/USA je 5), K.-o., Finale in einem Spiel |
+| Afrika | 1964–1996 | nur Meister, K.-o. Hin/Rück (Vorrunden bis Achtelfinale) |
+| | 1997–2000 | dazu Vize der 12 stärksten Länder, K.-o.-Runden, 2 Gruppen à 4, Gruppensieger im Finale |
+| | 2001–2016 | 2 Gruppen à 4, Halbfinale, Finale |
+| | ab 2017 | 4 Gruppen à 4, Viertelfinale; Finale 2020–2022 in einem Spiel |
+| Asien | 1967–1971 | Meisterturnier K.-o. |
+| | 1986–2002 | Meister; Qualifikation, Endrunde 2 Gruppen à 4 (West/Ost), Halbfinale/Finale ein Spiel |
+| | 2003–2008 | 7 Gruppen à 4, Sieger + Titelverteidiger im Viertelfinale |
+| | 2009–2023 | bis zu 4 je Land, 8 Gruppen (West/Ost), Achtelfinale ein Spiel; 2020–2022 10 Gruppen, K.-o. in einem Spiel |
+| | ab 2024 | Elite: 24 Teams, zwei Ligaphasen à 12 (8 Spiele), Achtelfinale Hin/Rück, Endrunde ein Spiel |
+| Ozeanien | 1987, 1999, 2001, ab 2005 | Turniere an einem Ort; 2007–2013 2 Gruppen + Finale Hin/Rück; ab 2014 Qualifikation + 4 Gruppen à 4 → Viertelfinale |
+
+Jahreszählung wie bisher: Asien ab 2024 = Ausgabe 2024/25 (Siegerliste in `index.ts`).

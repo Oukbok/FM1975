@@ -69,6 +69,23 @@ export interface CtCupEra {
   years?: number[];
   /** Jahre ohne Austragung. */
   skip?: number[];
+  // --- Modus je Epoche (data/world/continents/cupFormats.ts, game/continentalCup.ts) ---
+  /** Startplätze je Land: `d` Standard, `c` je Landeskürzel; fehlt = `CtCountry.slots` bzw. 1. */
+  slots?: { d: number; c?: Record<string, number> };
+  /** Gäste aus anderen Verbänden mit Startplätzen (Mexiko in Südamerika 1998–2016). */
+  guest?: Record<string, number>;
+  /** Gruppenphase: `n` Gruppen à `per`, die ersten `adv` weiter; `legs` 1 = einfache Runde; `games` = Spiele je Team (Ligaphase); `zones` = West/Ost getrennt; `pair` = je Gruppe zwei Länder; `neutral` = Turnier an einem Ort. */
+  grp?: { n: number; per: number; adv: number; legs?: 1 | 2; games?: number; zones?: boolean; pair?: boolean; neutral?: boolean };
+  /** Zweite Gruppenrunde (Halbfinalgruppen à `per`, Sieger ins Finale). */
+  grp2?: { n: number; per: number };
+  /** Titelverteidiger: im Feld (Standard) oder erst in der zweiten Gruppenrunde bzw. im K.-o. */
+  holder?: 'grp2' | 'ko';
+  /** Teams im K.-o.-Teil ohne Gruppenphase (Zweierpotenz); davor Qualifikation. */
+  ko?: number;
+  /** Abweichende Spielzahl je K.-o.-Runde nach Teams in der Runde (16 → 1 = Achtelfinale in einem Spiel). */
+  koLegs?: Record<number, 1 | 2>;
+  /** Modus in Worten (Anzeige). */
+  mode?: string;
 }
 
 export interface CtContinent {

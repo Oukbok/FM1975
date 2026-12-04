@@ -619,7 +619,7 @@ export const INFO_TEXTS = {
   },
   weltpokal: {
     title: 'Transatlantik-Pokal & Klub-Weltturnier',
-    text: 'Gewinnst du den Pokal der Landesmeister bzw. die Meisterliga, spielst du in der nächsten Saison gegen die besten Vereine der anderen Kontinente: bis 2004 im Transatlantik-Pokal gegen den Sieger Südamerikas (bis 1979 Hin- und Rückspiel, danach ein Spiel in Tokio), ab 2005 beim Klub-Weltturnier im Dezember, ab 2024 im Kontinentalsieger-Pokal (du steigst im Finale ein) und alle vier Jahre ab 2025 beim großen Klub-Weltturnier mit 32 Teams im Juli. Die anderen Kontinente laufen nur im Hintergrund: Meister und Kontinentalpokale werden je Saison ausgelost, nicht Spiel für Spiel gespielt.',
+    text: 'Gewinnst du den Pokal der Landesmeister bzw. die Meisterliga, spielst du in der nächsten Saison gegen die besten Vereine der anderen Kontinente: bis 2004 im Transatlantik-Pokal gegen den Sieger Südamerikas (bis 1979 Hin- und Rückspiel, danach ein Spiel in Tokio), ab 2005 beim Klub-Weltturnier im Dezember, ab 2024 im Kontinentalsieger-Pokal (du steigst im Finale ein) und alle vier Jahre ab 2025 beim großen Klub-Weltturnier mit 32 Teams im Juli. Die anderen Kontinente laufen im Hintergrund: Ihre Ligen spielen Spieltag für Spieltag, die Kontinentalpokale nehmen die Meister und Platzierten aus diesen Tabellen und laufen im Modus ihrer Epoche (Gruppen, K.-o.) – ausgerechnet nach Stärke, ohne Kader.',
     wiki: 'world-club-cups',
   },
   supercup: {

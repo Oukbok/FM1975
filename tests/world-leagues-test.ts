@@ -15,6 +15,7 @@ import { leagueDownCount } from '../src/game/overseasLeagues';
 import { repTargetAt } from '../src/data/leagueReputation';
 import { WP_FIELD as W } from '../src/game/worldPool';
 import { ORIGINS } from '../src/data/origins';
+import { continentsState, cupTeamIds, nationalChampion } from '../src/game/continents';
 
 const seasons = Number(process.argv[2] ?? 3);
 let seed = 1975;
@@ -94,6 +95,15 @@ for (let s = 0; s < seasons; s++) {
     if (calendarLeague(def.key, ry + 1) && (!live || live.y !== ry + 1 || live.md < live.n / 3)) fail(`${def.key}: laufendes Kalenderjahr ${ry + 1} fehlt (${live?.y}, Spieltag ${live?.md})`);
   }
   for (const k of ['Brasilien', 'Japan', 'USA']) { const d = rec.divs?.[k]?.[0]; console.log(`  ${k} im Archiv ${rec.season}: ${d?.y ?? 'August–Mai'}, laufend ${g.world!.live?.divs[`${k}|0`]?.y ?? '–'}`); }
+  // Kontinentalpokale aus den echten Tabellen (game/continents.ts): Meister = Tabellenerster, im Feld des Folgejahres.
+  for (const [key, cc, k] of [['Brasilien', 'bra', 'sa'], ['Bolivien', 'bol', 'sa'], ['Honduras', 'hon', 'na'], ['Senegal', 'sen', 'af'], ['Irak', 'irq', 'as']] as const) {
+    const top = rec.tables?.[key]?.[0];
+    if (!top) continue;
+    if (nationalChampion(g, cc, ry) !== top) fail(`${key}: Meister ${ry} ${nationalChampion(g, cc, ry)} statt Tabellenerster ${top}`);
+    const cup = continentsState(g)?.cups[ry + 1]?.[k];
+    if (cup && !cupTeamIds(cup).includes(top)) console.log(`  Hinweis: Meister ${key} nicht im Kontinentalpokal ${ry + 1} (Feld ${cup.t?.length})`);
+    if (cup) console.log(`  Kontinentalpokal ${k} ${ry + 1}: ${cup.t?.length} Teams, Meister ${key} ${cupTeamIds(cup).includes(top) ? 'dabei' : 'fehlt'}, Sieger ${g.euroClubs?.[cup.w]?.name ?? cup.w}`);
+  }
   prev = check(`Nach Saison ${s + 1}`, prev);
 }
 console.log(errors ? `\n${errors} Fehler` : '\nalles in Ordnung');

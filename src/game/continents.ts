@@ -2,13 +2,14 @@
 // KONTINENTE AUSSERHALB EUROPAS – leichte Hintergrund-Simulation (Wunsch Pascal).
 // -----------------------------------------------------------------------------
 // Ziel: Teilnehmer für Weltpokal/Klub-WM (game/intercontinental.ts) mit minimaler
-// Rechenzeit und minimalem Speicher – KEINE Ligen, KEINE Spieltage, keine Kader.
-//   • Saisonergebnis je Land = gewichtete Ziehung: Stärke je Epoche aus den Daten
-//     (data/world/continents/) + Saisonform (fest aus Verein/Jahr) + Zufall.
-//     Gespeichert nur die ersten vier als Index-Zeichenkette je Jahr.
-//   • Kontinentalpokal je Kontinent = schlanker K.-o.-Baum (8/16 Teams, Hin/Rück
-//     als Gesamtergebnis), historische Lenkung über die echten Sieger (Option
-//     „Historische Entwicklung der Vereine“: Aus/Historisch/Streng).
+// Rechenzeit und minimalem Speicher.
+//   • Saisonergebnis je Land = Endtabelle der Weltliga (game/overseasLeagues.ts, alle Länder
+//     außerhalb Europas mit 1. Liga); ohne Tabelle (Spielstart) gewichtete Ziehung nach Stärke.
+//     Gespeichert die ersten Plätze als Zeichenkette je Jahr (Kontinentalvereine als Index,
+//     Städtevereine als Kürzel).
+//   • Kontinentalpokal je Kontinent im Modus der Epoche (data/world/continents/cupFormats.ts,
+//     Ablauf game/continentalCup.ts: Qualifikation, Gruppen, K.-o.), historische Lenkung über
+//     die echten Sieger (Option „Historische Entwicklung der Vereine“: Aus/Historisch/Streng).
 // Zeitachse (Kalenderjahre wie in Südamerika/Afrika/Asien): beim Saisonwechsel in
 // die Saison y/y+1 wird die Meisterschaft des Jahres y−1 und der Kontinentalpokal
 // des Jahres y ausgespielt (dessen Sieger spielt im Dezember y den Weltpokal).
@@ -19,14 +20,15 @@ import type { Game } from './state';
 import { seasonStartYear } from '../data/timeline';
 import { hashStr, mulberry32 } from '../engine/leagues';
 import {
-  CONTINENTS, CONTINENT_KEYS, CT_BY_CC, CT_COUNTRIES, ctClub, ctClubActive, ctConfOf, ctId, ctLeagueActive, ctSlots, ctStrength, cupEraOf,
-  type ContinentKey, type CtCountry,
+  CONTINENTS, CONTINENT_KEYS, CT_BY_CC, CT_COUNTRIES, ctClub, ctClubActive, ctConfOf, ctLeagueActive, ctSlots, ctStrength, cupEraOf,
+  type ContinentKey, type CtClub, type CtCountry, type CtCupEra,
 } from '../data/world/continents';
 import { CT_STEER } from '../data/world/continents/intercontinental';
-import { overseasNational } from './overseasLeagues';
+import { AS_WEST } from '../data/world/continents/cupFormats';
+import { LEAGUE_BY_CC, LEAGUE_DEFS, leagueClubsOf, leagueCtCountry, leagueDefActive, type LeagueDef } from '../data/world/leagues';
+import { ctGoals, cupTeamIds, playContinentalCup, type CtCupRecord } from './continentalCup';
 
-/** Kontinentalpokal eines Jahres (Name aus data/world/continents `cupEraOf`). `sc` = Finale aus Sicht des Siegers, `t` = Teilnehmer in Baumreihenfolge, `r` = Runden „h.a.hg.ag[.e]“ (Indizes in t, e: 1 n. V., 2 i. E. Heim, 3 i. E. Gast). */
-export interface CtCupRecord { w: string; ru: string; sc: string; t?: string[]; r?: string[] }
+export { ctGoals, cupTeamIds, type CtCupRecord };
 export interface ContinentsState {
   v: 1;
   /** Zuletzt ausgespielter Kontinentalpokal (Jahr). */
@@ -38,7 +40,7 @@ export interface ContinentsState {
 type G = Game & { continents?: ContinentsState };
 
 /** Baum-Details nur für die letzten Jahre (danach Sieger/Finale). */
-const DETAIL_YEARS = 12;
+const DETAIL_YEARS = 8;
 
 export function continentsState(g: Game): ContinentsState | undefined { return (g as G).continents; }
 
@@ -67,31 +69,86 @@ export function continentalStrength(g: Game, id: string): number {
 // -----------------------------------------------------------------------------
 function gauss(r: () => number): number { return Math.sqrt(-2 * Math.log(Math.max(1e-9, r()))) * Math.cos(2 * Math.PI * r()); }
 
-function rankCountry(c: CtCountry, year: number): number[] {
-  const r = mulberry32(hashStr(`ctn|${c.cc}|${year}`));
-  return c.clubs
-    .map((cl, i) => ({ i, on: ctClubActive(cl, year), v: ctStrength(cl, year) + formOf(`w_ct_${c.cc}_${cl.key}`, year) + gauss(r) * 2.6 }))
+/** Länder außerhalb Europas mit Liga (Kontinentaldaten zuerst, dann data/world/leagues), je Land einmal. */
+interface CupLand { cc: string; key: string; ct?: CtCountry; def?: LeagueDef; country: CtCountry }
+let LANDS: CupLand[] | null = null;
+function lands(): CupLand[] {
+  if (LANDS) return LANDS;
+  const out: CupLand[] = CT_COUNTRIES.map((c) => ({ cc: c.cc, key: c.key, ct: c, def: LEAGUE_DEFS.find((d) => d.cc === c.cc), country: c }));
+  for (const d of LEAGUE_DEFS) {
+    if (d.conf === 'eu' || CT_BY_CC[d.cc]) continue;
+    const country = leagueCtCountry(d);
+    if (country) out.push({ cc: d.cc, key: d.key, def: d, country });
+  }
+  return (LANDS = out);
+}
+const landConf = (l: CupLand, year: number): ContinentKey => ctConfOf(l.country, year);
+const landActive = (l: CupLand, year: number): boolean => (l.ct ? ctLeagueActive(l.ct, year) : !!l.def && leagueDefActive(l.def, year));
+
+/** Vereine eines Landes für die Ziehung (ohne Tabelle). */
+const landClubs = (l: CupLand): CtClub[] => (l.def ? leagueClubsOf(l.def) : l.ct!.clubs);
+
+function rankLand(l: CupLand, year: number, n: number): string[] {
+  const r = mulberry32(hashStr(`ctn|${l.cc}|${year}`));
+  return landClubs(l)
+    .map((cl) => ({ id: `w_ct_${l.cc}_${cl.key}`, on: ctClubActive(cl, year) && ctStrength(cl, year) > 0, v: ctStrength(cl, year) + formOf(`w_ct_${l.cc}_${cl.key}`, year) + gauss(r) * 2.6 }))
     .filter((x) => x.on)
     .sort((a, b) => b.v - a.v)
-    .slice(0, 4)
-    .map((x) => x.i);
+    .slice(0, n)
+    .map((x) => x.id);
+}
+
+/** Städtevereine eines Landes (Index = Kürzel „s<n>“; Städte werden nur hinten angehängt). */
+const fillersOf = (cc: string): CtClub[] => {
+  const d = LEAGUE_BY_CC[cc];
+  return d ? leagueClubsOf(d).slice(CT_BY_CC[cc]?.clubs.length ?? 0) : [];
+};
+/** Kürzel in der Zeichenkette: Kontinentalverein = Index, Städteverein = „s“ + Index, sonst das Vereinskürzel. */
+function tokenOf(cc: string, id: string): string {
+  const ref = ctClub(id);
+  if (ref && ref.idx >= 0 && ref.cc === cc) return String(ref.idx);
+  const key = id.slice(`w_ct_${cc}_`.length);
+  const i = fillersOf(cc).findIndex((cl) => cl.key === key);
+  return i >= 0 ? `s${i}` : key;
+}
+function idOfToken(cc: string, tok: string): string | undefined {
+  if (/^\d+$/.test(tok)) { const c = CT_BY_CC[cc]?.clubs[Number(tok)]; return c ? `w_ct_${cc}_${c.key}` : undefined; }
+  if (/^s\d+$/.test(tok)) { const c = fillersOf(cc)[Number(tok.slice(1))]; return c ? `w_ct_${cc}_${c.key}` : undefined; }
+  return tok ? `w_ct_${cc}_${tok}` : undefined;
+}
+
+/** Plätze, die im Kontinentalpokal des Folgejahres zählen (mindestens vier, für die Anzeige). */
+function keepOf(l: CupLand, year: number): number {
+  const era = cupEraOf(landConf(l, year + 1), year + 1);
+  return Math.min(8, Math.max(4, (era ? slotsOf(era, l, year + 1) : 0) + 1));
 }
 
 function playNational(g: Game, st: ContinentsState, year: number): void {
   if (st.nat[year] != null) return;
   const parts: string[] = [];
-  // Übersee-Ligen mit Spieltagen (game/overseasLeagues.ts): Endtabelle der Saison year/year+1 statt Ziehung.
-  for (const c of CT_COUNTRIES) if (ctLeagueActive(c, year)) parts.push(`${c.cc}:${(overseasNational(g, c.cc, year) ?? rankCountry(c, year)).join('.')}`);
+  const label = `${year}/${String((year + 1) % 100).padStart(2, '0')}`;
+  const tables = g.world?.history.find((h) => h.season === label)?.tables;
+  for (const l of lands()) {
+    if (!landActive(l, year)) continue;
+    const n = keepOf(l, year);
+    // Weltliga mit Spieltagen (game/overseasLeagues.ts): Endtabelle der Saison year/year+1 (Kalenderjahr-Ligen: Jahr year).
+    const wc = g.world?.countries[l.key];
+    const table = wc?.ovs === l.cc ? tables?.[l.key] : undefined;
+    const ids = table?.length ? table.slice(0, n) : rankLand(l, year, n);
+    if (ids.length) parts.push(`${l.cc}:${ids.map((id) => tokenOf(l.cc, id)).join('.')}`);
+  }
   st.nat[year] = parts.join('|');
 }
 
-/** Platzierung (Vereins-IDs, bis zu vier) eines Landes im Jahr; leer = keine Liga/kein Datum. */
+/** Platzierung (Vereins-IDs, die ersten Plätze) eines Landes im Jahr; leer = keine Liga/kein Datum. */
 export function nationalRanking(g: Game, cc: string, year: number): string[] {
   const s = continentsState(g)?.nat[year];
   if (!s) return [];
-  const part = s.split('|').find((p) => p.startsWith(`${cc}:`));
-  if (!part) return [];
-  return part.slice(cc.length + 1).split('.').filter(Boolean).map((x) => ctId(cc, Number(x))).filter((x): x is string => !!x);
+  const head = `${cc}:`;
+  const at = s.startsWith(head) ? 0 : s.indexOf(`|${head}`) + 1;
+  if (at === 0 && !s.startsWith(head)) return [];
+  const end = s.indexOf('|', at);
+  return s.slice(at + cc.length + 1, end < 0 ? undefined : end).split('.').filter(Boolean).map((x) => idOfToken(cc, x)).filter((x): x is string => !!x);
 }
 export const nationalChampion = (g: Game, cc: string, year: number): string | undefined => nationalRanking(g, cc, year)[0];
 
@@ -101,91 +158,66 @@ export function nationalYears(g: Game): number[] {
 }
 
 // -----------------------------------------------------------------------------
-// Kontinentalpokal (schlanker K.-o.-Baum)
+// Kontinentalpokal (Modus je Epoche, game/continentalCup.ts)
 // -----------------------------------------------------------------------------
-const pois = (l: number, r: () => number) => { let k = 0, p = 1; const L = Math.exp(-l); do { k++; p *= r(); } while (p > L && k < 12); return k - 1; };
-/** Tore eines Spiels: Heimvorteil oder neutral (gleiches Poisson-Modell wie engine/world.ts `worldMatchGoals`). */
-export function ctGoals(a: number, b: number, r: () => number, neutral: boolean, k = 0.55): [number, number] {
-  // k = 0,55 wie `worldMatchGoals`; zwischen Kontinenten (Weltpokal/Klub-WM) steiler k = 0,7:
-  // Klassenunterschiede entscheiden klarer (Außenseiter-Siege gegen Europa blieben selten).
-  const d = (a - b) / 10;
-  const base = neutral ? [1.25, 1.25] : [1.4, 1.05];
-  return [pois(Math.min(4.5, Math.max(0.2, base[0] * Math.exp(d * k))), r), pois(Math.min(4, Math.max(0.15, base[1] * Math.exp(-d * k))), r)];
-}
-
 function steerBonus(g: Game): number { return CT_STEER[g.historyMode ?? 'off'] ?? 0; }
 
-function fieldFor(g: Game, st: ContinentsState, k: ContinentKey, year: number, size: number): string[] {
+/** Startplätze eines Landes in der Epoche (Südafrika erst nach der Isolation). */
+function slotsOf(era: CtCupEra, l: CupLand, year: number): number {
+  if (l.ct?.cupFrom && year < l.ct.cupFrom) return 0;
+  if (!era.slots) return l.ct ? ctSlots(l.ct, year) : 1;
+  return era.slots.c?.[l.cc] ?? era.slots.d;
+}
+
+const isActiveClub = (id: string, year: number): boolean => { const c = ctClub(id); return !!c && ctClubActive(c.club, year); };
+
+function fieldFor(g: Game, st: ContinentsState, k: ContinentKey, year: number, era: CtCupEra): { field: string[]; late?: string } {
   const steerId = CONTINENTS[k].winners[year];
+  const champs = new Set<string>();
   const ids: string[] = [];
-  const countries = CT_COUNTRIES.filter((c) => ctConfOf(c, year) === k && ctSlots(c, year) > 0);
-  for (const c of countries) ids.push(...nationalRanking(g, c.cc, year - 1).slice(0, ctSlots(c, year)));
-  const holder = st.cups[year - 1]?.[k]?.w;
-  if (holder && !ids.includes(holder) && ctClubActive(ctClub(holder)!.club, year)) ids.push(holder);
-  // Historische Lenkung: der echte Sieger des Jahres ist dabei (statt des schwächsten seines Landes bzw. Feldes).
-  if (steerBonus(g) > 0 && steerId && !ids.includes(steerId) && ctClub(steerId) && ctClubActive(ctClub(steerId)!.club, year)) {
+  for (const l of lands()) {
+    const own = landConf(l, year) === k;
+    const n = own ? slotsOf(era, l, year) : era.guest?.[l.cc] ?? 0;
+    if (n <= 0) continue;
+    const rk = nationalRanking(g, l.cc, year - 1).slice(0, n);
+    if (rk[0]) champs.add(rk[0]);
+    ids.push(...rk);
+  }
+  // Titelverteidiger: steigt später ein (Modus) oder bekommt einen Platz im Feld.
+  let holder = st.cups[year - 1]?.[k]?.w;
+  if (holder && !isActiveClub(holder, year)) holder = undefined;
+  const lateHolder = !!era.holder && !!holder;
+  if (lateHolder && ids.includes(holder!)) ids.splice(ids.indexOf(holder!), 1);
+  if (holder && !lateHolder && !ids.includes(holder)) ids.push(holder);
+  // Historische Lenkung: der echte Sieger des Jahres ist dabei (statt des schwächsten seines Landes).
+  if (steerBonus(g) > 0 && steerId && steerId !== holder && !ids.includes(steerId) && isActiveClub(steerId, year)) {
     const cc = ctClub(steerId)!.cc;
-    const same = ids.filter((id) => ctClub(id)?.cc === cc);
-    const out = (same.length ? same : ids).reduce<string | null>((m, id) => (!m || ctStrengthIn(g, id, year) < ctStrengthIn(g, m, year) ? id : m), null);
-    if (out && ids.length >= size) ids.splice(ids.indexOf(out), 1);
+    const same = ids.filter((id) => ctClub(id)?.cc === cc && !champs.has(id));
+    const out = same.reduce<string | null>((m, id) => (!m || ctStrengthIn(g, id, year) < ctStrengthIn(g, m, year) ? id : m), null);
+    if (out) ids.splice(ids.indexOf(out), 1);
     ids.push(steerId);
   }
-  // Je Land der Meister zuerst, dann nach Stärke auffüllen.
-  const champs = new Set(countries.map((c) => nationalRanking(g, c.cc, year - 1)[0]).filter(Boolean));
-  ids.sort((a, b) => Number(champs.has(b)) - Number(champs.has(a)) || ctStrengthIn(g, b, year) - ctStrengthIn(g, a, year));
-  return ids.slice(0, size);
+  // Meister zuerst, dann nach Stärke; Titelverteidiger und gelenkter Sieger immer im Feld.
+  const must = new Set([holder, steerId].filter((x): x is string => !!x));
+  ids.sort((a, b) => Number(must.has(b)) - Number(must.has(a)) || Number(champs.has(b)) - Number(champs.has(a)) || ctStrengthIn(g, b, year) - ctStrengthIn(g, a, year));
+  const size = era.size - (lateHolder ? 1 : 0);
+  return { field: ids.slice(0, size), late: lateHolder ? holder : undefined };
 }
 
 function playCup(g: Game, st: ContinentsState, k: ContinentKey, year: number): void {
   const era = cupEraOf(k, year);
   if (!era || st.cups[year]?.[k]) return;
-  const r = mulberry32(hashStr(`ctc|${k}|${year}`));
-  const field = fieldFor(g, st, k, year, era.size);
-  if (field.length < 2) return;
-  // Baum auf Zweierpotenz: die Stärksten haben Freilose (null), der Rest wird gelost.
-  let n = 1; while (n < field.length) n *= 2;
-  const byes = n - field.length;
-  const rest = field.slice(byes);
-  for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
-  const t = [...field.slice(0, byes), ...rest];
-  const slots: (number | null)[] = [];
-  for (let b = 0; b < byes; b++) slots.push(b, null);
-  for (let i = byes; i < t.length; i++) slots.push(i);
+  const { field, late } = fieldFor(g, st, k, year, era);
   const steer = CONTINENTS[k].winners[year];
   const bonus = steerBonus(g);
-  const str = (i: number) => ctStrengthIn(g, t[i], year) + (t[i] === steer ? bonus : 0);
-  const rounds: string[] = [];
-  let cur = slots;
-  let finalScore = '';
-  while (cur.length > 1) {
-    const next: (number | null)[] = [];
-    const ties: string[] = [];
-    const isFinal = cur.length === 2;
-    for (let i = 0; i < cur.length; i += 2) {
-      const a = cur[i], b = cur[i + 1];
-      if (a == null || b == null) { next.push(a ?? b); continue; }
-      let ga: number, gb: number, e = 0;
-      if (isFinal ? era.finalLegs === 2 : era.legs === 2) {
-        const [h1, a1] = ctGoals(str(b), str(a), r, false); // Hinspiel beim zweiten, Rückspiel beim ersten
-        const [h2, a2] = ctGoals(str(a), str(b), r, false);
-        ga = a1 + h2; gb = h1 + a2;
-      } else [ga, gb] = ctGoals(str(a), str(b), r, isFinal || era.legs === 1);
-      let win = ga > gb ? a : gb > ga ? b : -1;
-      if (win < 0) {
-        const pa = 0.5 + (str(a) - str(b)) / 60;
-        if (r() < 0.3) { e = 1; if (r() < pa) ga++; else gb++; win = ga > gb ? a : b; } else { win = r() < pa ? a : b; e = win === a ? 2 : 3; }
-      }
-      ties.push(`${a}.${b}.${ga}.${gb}${e ? `.${e}` : ''}`);
-      if (isFinal) finalScore = `${win === a ? `${ga}:${gb}` : `${gb}:${ga}`}${e === 1 ? ' n.V.' : e > 1 ? ' i.E.' : ''}`;
-      next.push(win);
-    }
-    rounds.push(ties.join(','));
-    cur = next;
-  }
-  const w = t[cur[0]!];
-  const last = rounds[rounds.length - 1].split('.').map(Number);
-  const ru = t[last[0] === cur[0] ? last[1] : last[0]];
-  (st.cups[year] ??= {})[k] = { w, ru, sc: finalScore, t, r: rounds };
+  const rec = playContinentalCup({
+    era, year, field, late,
+    str: (id) => ctStrengthIn(g, id, year) + (id === steer ? bonus : 0),
+    country: (id) => ctClub(id)?.cc ?? '',
+    zone: (id) => (AS_WEST.has(ctClub(id)?.cc ?? '') ? 0 : 1),
+    r: mulberry32(hashStr(`ctc|${k}|${year}`)),
+  });
+  if (rec) (st.cups[year] ??= {})[k] = rec;
 }
 
 /** Sieger des Kontinentalpokals (Spiel bzw. vor dem Spielstart die echten Sieger). */
@@ -219,10 +251,17 @@ function step(g: Game, st: ContinentsState, year: number): void {
 
 function prune(st: ContinentsState): void {
   // Ältere Meisterschaften: nur noch der Meister je Land.
-  for (const y of Object.keys(st.nat).map(Number)) if (y < st.y - 20 && st.nat[y].includes('.')) st.nat[y] = st.nat[y].split('|').map((p) => p.split('.')[0]).join('|');
+  // Ältere Meisterschaften: nach 3 Jahren nur noch die Länder der Kontinentaldaten (Länderprofil) mit
+  // den ersten vier, nach 20 Jahren nur deren Meister. Die übrigen Länder führt die Welt-Historie.
+  for (const y of Object.keys(st.nat).map(Number)) {
+    const keep = y < st.y - 20 ? 1 : y < st.y - 3 ? 4 : 0;
+    if (!keep) continue;
+    const parts = st.nat[y].split('|').filter((p) => CT_BY_CC[p.slice(0, p.indexOf(':'))]).map((p) => p.split('.').slice(0, keep).join('.'));
+    st.nat[y] = parts.join('|');
+  }
   for (const y of Object.keys(st.cups).map(Number)) {
     if (y > st.y - DETAIL_YEARS) continue;
-    for (const rec of Object.values(st.cups[y])) if (rec) { delete rec.t; delete rec.r; }
+    for (const rec of Object.values(st.cups[y])) if (rec) { delete rec.t; delete rec.r; delete rec.q; delete rec.g; delete rec.g2; }
   }
 }
 
