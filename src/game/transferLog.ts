@@ -261,3 +261,20 @@ export function migrateTransferLog(g: Game): void {
   migrateClubTransfers(g);
   bindTransferLog(g);
 }
+
+/**
+ * Alte Spielstände: Der Kalender meldete das Sommerfenster am 1.8., offen war es aber
+ * schon ab 1.7. (`inTransferWindow`). Noch nicht erreichte Öffnungen auf den 1.7. legen;
+ * liegt der 1.7. schon hinter dem Spielstand, bleibt der Termin (sonst fiele die Mail aus).
+ * Idempotent.
+ */
+export function migrateWindowOpenDate(g: Game): void {
+  const today = g.calendar?.currentDate;
+  if (!today) return;
+  for (const e of g.calendar.events ?? []) {
+    if (e.type !== 'transfer_window_open' || e.processed || e.date.slice(5) !== '08-01') continue;
+    const jul = `${e.date.slice(0, 4)}-07-01`;
+    if (jul >= today) e.date = jul;
+    if (e.description === 'Das Sommer-Transferfenster ist offen.') e.description = 'Das Sommer-Transferfenster ist bis zum 31. August offen.';
+  }
+}

@@ -81,7 +81,7 @@ import { migrateStaffPeople } from './staffWorld';
 import { migrateYouthComps } from './youthComps/daily';
 import { migrateHistoryMode } from './historicSteer';
 import { migrateLeagueRep } from './leagueRepGame';
-import { migrateTransferLog } from './transferLog';
+import { migrateTransferLog, migrateWindowOpenDate } from './transferLog';
 import { migrateCareer } from './careerGame';
 import { migrateShirtNumbers } from './shirtMigration';
 import { migrateFaceNames } from './faceNameMigration';
@@ -442,6 +442,7 @@ export function prepareLoadedGame(g: Game): void {
   try { migrateYouthComps(g); } catch (err) { console.error('Jugendwettbewerbe-Nachrüstung fehlgeschlagen:', err); }
   migrateHistoryMode(g);
   migrateLeagueRep(g);
+  migrateWindowOpenDate(g); // Sommerfenster-Mail am 1.7. statt 1.8. (12/2026)
   try { migrateTransferLog(g); } catch (err) { console.error('Transferprotokoll-Nachrüstung fehlgeschlagen:', err); }
   try { migrateYouthCamps(g); migrateScoutExtras(g); } catch (err) { console.error('Scouting/Jugendcamp-Nachrüstung fehlgeschlagen:', err); }
   try { migrateWatchLists(g); } catch (err) { console.error('Beobachtungslisten-Umstellung fehlgeschlagen:', err); } // eine Liste → Standardliste (game/watchlist.ts)
