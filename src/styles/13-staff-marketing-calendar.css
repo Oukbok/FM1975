@@ -224,11 +224,11 @@
 /* Rahmen: Automatisch (nur UI-Skalierung via zoom) */
 .display-content { width: 100%; }
 
-/* Rahmen: feste Auflösung — zentriertes Letterboxing/Pillarboxing */
+/* Rahmen: feste Proportionen — zentriertes Letterboxing/Pillarboxing (Ränder dunkel) */
 .display-outer {
   position: fixed;
   inset: 0;
-  background: var(--bg);
+  background: var(--letterbox);
   overflow: hidden;
   z-index: 0;
 }
