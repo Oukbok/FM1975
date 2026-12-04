@@ -3,7 +3,7 @@
 // Spannungsmoment. Gespeichert in den Einstellungen (AppSettings).
 // =============================================================================
 import type { AppSettings } from '../../../engine/save';
-import { InfoTip } from '../../../ui/InfoTip';
+import { RestTip, infoRest } from '../../../ui/RestTip';
 import { SPEEDS, type TextSpeed } from '../useTicker';
 
 export const SPEED_LABEL: Record<TextSpeed, string> = { langsam: 'Langsam', normal: 'Normal', schnell: 'Schnell', rasant: 'Rasant' };
@@ -30,7 +30,7 @@ export function OptionsBox({ settings, onSettings, speed, onSpeed }: {
   const idx = Math.max(0, SPEEDS.indexOf(speed));
   return (
     <div className="ms-panel tm-options">
-      <div className="tm-box-head"><span>Optionen <InfoTip k="textmodusOptionen" /></span></div>
+      <div className="tm-box-head"><RestTip as="span" tip={infoRest('textmodusOptionen')}>Optionen</RestTip></div>
       <div className="tm-opt-grid">
         {OPTS.map(([k, label]) => (
           <label key={k} className="tm-check">

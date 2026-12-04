@@ -10,11 +10,18 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { createPortal } from 'react-dom';
 import { placeNear, uiScale } from './floating';
 import { RING_DELAY_MS, RING_FILL_MS, cancelRest, claimHover, restAt } from './hoverRing';
+import { INFO_TEXTS, type InfoKey } from '../data/infoTexts';
 
 export const REST_DELAY_MS = RING_DELAY_MS + RING_FILL_MS;
 const W = 280;
 
 export interface RestTipContent { title: string; text: ReactNode }
+
+/** Erklärung aus data/infoTexts.ts für eine Beschriftung (statt eines „i“ daneben, Wunsch Pascal 12/2026). */
+export function infoRest(k: InfoKey): RestTipContent {
+  const e = INFO_TEXTS[k];
+  return { title: e.title, text: e.text };
+}
 
 export function RestTip({ tip, className, style, children, as = 'div', onClick }: {
   tip?: RestTipContent | null;

@@ -18,6 +18,7 @@ import { buildPrematch } from '../../game/prematch';
 import type { Game } from '../../game/state';
 import { fmtDateFull } from '../../ui/format';
 import { InfoTip } from '../../ui/InfoTip';
+import { RestTip, infoRest } from '../../ui/RestTip';
 import { CitySkyline } from './CitySkyline';
 import { cityPhoto } from '../../data/prematchImages';
 import { PrematchFacts, PrematchHistory } from './PrematchFacts';
@@ -129,7 +130,7 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
         </div>
 
         <footer className="pmw-foot">
-          <span className="pm-quick-l">Schnelle Aufstellung <InfoTip k="prematch_aufstellung" /></span>
+          <RestTip as="span" className="pm-quick-l" tip={infoRest('prematch_aufstellung')}>Schnelle Aufstellung</RestTip>
           <Select className="pm-select" size="l" value={quick} onChange={(raw) => {
             const v = raw as QuickLineup;
             if (v === 'goto') onLineup(); else setQuick(v);

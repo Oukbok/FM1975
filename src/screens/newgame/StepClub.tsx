@@ -6,7 +6,7 @@ import { ClubPreview, LeagueKey, SortKey, backgroundLevels, leaguePreview, leagu
 import { COUNTRY_BY_CC } from '../../data/world/countries';
 import { jobNationFor } from '../../game/national/jobNations';
 import { countryInfo } from '../../data/countryFlags';
-import { InfoTip } from '../../ui/InfoTip';
+import { RestTip, infoRest } from '../../ui/RestTip';
 import { clubBandVars, type CareerOffer, type NewGameDraft } from './draft';
 
 // Schritt 5: Verein — oben Art des Einstiegs (Verein wählen / Karriere von unten / nur Nationaltrainer) + „Zusätzlich Nationaltrainer“;
@@ -171,7 +171,7 @@ export function StepClub({ d, set, offers, chooseMode }: {
           <button type="button" role="switch" aria-checked={d.nationalOn} className={`ng-mode ng-natswitch ${d.nationalOn ? 'on' : ''}`}
             onClick={() => set({ nationalOn: !d.nationalOn, ...(!d.nationalOn ? { nationalTeam: jobNationFor(d.nationalTeam === 'GER' && own ? own : d.nationalTeam, d.startYear, 'GER') } : {}) })}>
             <span className="ng-switch" aria-hidden />
-            <span><b>Zusätzlich Nationaltrainer <InfoTip k="nationaltrainer" /></b><small>Neben dem Verein eine Nationalmannschaft betreuen – die Nation wählst du im nächsten Schritt.</small></span>
+            <span><b><RestTip as="span" tip={infoRest('nationaltrainer')}>Zusätzlich Nationaltrainer</RestTip></b><small>Neben dem Verein eine Nationalmannschaft betreuen – die Nation wählst du im nächsten Schritt.</small></span>
           </button>
         )}
       </div>
