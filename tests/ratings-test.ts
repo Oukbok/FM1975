@@ -5,7 +5,11 @@ import { createNewGame } from '../src/game/newGame';
 import { processDay, HEADLESS_UI } from '../src/game/day';
 import { CalendarEngine } from '../src/engine/calendar';
 import { decompose } from '../src/engine/devLog';
-import type { RatingResult } from '../src/engine/development';
+import { applyOverallChange, baseWeeklyRate, type RatingResult } from '../src/engine/development';
+import { naturalDrift } from '../src/engine/attributeAging';
+import { weightsFor } from '../src/engine/positions';
+import type { AttributeKey } from '../src/types';
+import { MAX_ARROWS, arrowsFor } from '../src/engine/ratingReasons';
 import type { Player } from '../src/types';
 
 let seed = 1978;
@@ -77,6 +81,77 @@ const generic2 = r2.filter((r) => r.generic).length;
 expect(generic2 <= 2, `${generic2} allgemeine Begründungen in der zweiten Runde`);
 const sample = r2.filter((r) => r.newOverall !== r.oldOverall).slice(0, 4);
 for (const r of sample) console.log(`  ${r.playerName} ${r.oldOverall}→${r.newOverall}: ${r.reasons!.map((x) => `${x.v > 0 ? '+' : x.v < 0 ? '−' : '·'} ${x.text}`).join(' | ')}`);
+
+// 3b) Stimmigkeit Pfeile ↔ Text ↔ Effekt (Wunsch Pascal 12/2026: keine Ausreißer).
+const TRAIN = /^(grundtraining|training|anlagen|trainer|besetzung|spezial|fokus|plan|foerder|individuell|talentfoerderer|trainerniveau|trainer_schub|lager|fleiss|mentor)/;
+let trainPos = 0, agePos = 0, allPos = 0;
+for (const { results } of ceremonies) for (const r of results) {
+  if (r.generic) continue;
+  const d = r.newOverall - r.oldOverall;
+  const w = r.reasons!.filter((x) => x.v !== 0 && x.k !== 'teambonus');
+  const sum = w.reduce((a, x) => a + (x.n ?? 0), 0);
+  expect(w.every((x) => x.n != null), `${r.playerName}: Grund ohne Pfeilzahl`);
+  expect(sum === d, `${r.playerName}: Pfeile ${sum} ≠ Veränderung ${d}`);
+  const sumS = Math.round(w.reduce((a, x) => a + (x.s ?? 0), 0) * 10) / 10;
+  expect(sumS === d, `${r.playerName}: Punkte ${sumS} ≠ Veränderung ${d} ${JSON.stringify(r.reasons)}`);
+  for (const x of w) expect(Math.abs((x.n ?? 0) - (x.s ?? 0)) < 1, `${r.playerName}: ${x.n} Pfeile zu ${x.s} Punkten „${x.text}“`);
+  for (const x of w) {
+    const n = x.n ?? 0;
+    expect(Math.abs(n) <= MAX_ARROWS, `${r.playerName}: ${n} Pfeile bei „${x.text}“`);
+    expect(n === 0 || Math.sign(n) === Math.sign(x.v), `${r.playerName}: Pfeile gegen die Richtung bei „${x.text}“`);
+    if (x.k === 'alter') {
+      expect(x.v < 0 || r.age <= 20, `${r.playerName} (${r.age}): Alter als Wachstumsgrund mit über 20 „${x.text}“`);
+      expect(!/leicht/.test(x.text) || Math.abs(n) <= 1, `${r.playerName}: „${x.text}“ mit ${n} Pfeilen`);
+    }
+    if (/^(alter|potenzial|feinschliff|reifegrad)$/.test(x.k)) {
+      const strong = /deutlich|stockt|beste|sehr weit/.test(x.text);
+      expect(strong === Math.abs(n) >= 2, `${r.playerName}: Textstufe passt nicht zu ${n} Pfeilen „${x.text}“`);
+    }
+    if (x.v > 0 && !x.k.startsWith('auszahlung')) {
+      allPos += x.v;
+      if (TRAIN.test(x.k)) trainPos += x.v;
+      if (x.k === 'alter') agePos += x.v;
+    }
+  }
+}
+console.log(`Anteil Training an den positiven Beiträgen: ${Math.round(trainPos / allPos * 100)} % (Alter ${Math.round(agePos / allPos * 100)} %)`);
+expect(trainPos / allPos >= 0.5, 'Training ist nicht der Hauptanteil der Entwicklung');
+// Alter: Jüngere wachsen nie langsamer als Ältere.
+for (let a = 17; a < 36; a++) expect(baseWeeklyRate(a, 0) >= baseWeeklyRate(a + 1, 0), `Alterskurve steigt von ${a} auf ${a + 1}`);
+// Pfeilverteilung: Summe trifft die Veränderung, Skala begrenzt, keine Richtung umgedreht.
+{
+  const a = arrowsFor([2.4, -3.1, 0.6], 1, 0); expect(a.n.reduce((x, y) => x + y, 0) + a.rest === 0, 'arrowsFor Summe');
+  const b = arrowsFor([9, 0.2], 1, 4); expect(b.n[0] === MAX_ARROWS && b.n[1] >= 0, 'arrowsFor Deckel');
+}
+for (const r of ceremonies[ceremonies.length - 1].results.filter((x) => x.newOverall !== x.oldOverall).slice(0, 8)) {
+  console.log(`  ${r.playerName} (${r.age}) ${r.oldOverall}→${r.newOverall}: ${r.reasons!.filter((x) => x.n).map((x) => `${x.n! > 0 ? '▲'.repeat(x.n!) : '▼'.repeat(-x.n!)} ${x.text}`).join(' | ')}`);
+}
+
+// 3c) Trainingsschwerpunkt → Werte (Wunsch Pascal): gezielt trainierte Werte wachsen klar häufiger.
+{
+  const base = own().filter((p) => p.age <= 24 && p.naturalPosition !== 'TW').sort((a, b) => a.overall - b.overall)[0];
+  expect(base, 'kein junger Feldspieler');
+  const w = weightsFor(base.naturalPosition) as Partial<Record<AttributeKey, number>>;
+  const posKeys = (Object.keys(w) as AttributeKey[]).filter((k) => (w[k] ?? 0) > 0 && (base.attributes[k] ?? 99) < 80);
+  const target = posKeys[posKeys.length - 1];
+  const foreign = (['longShots', 'finishing', 'heading', 'tackling', 'crossing'] as AttributeKey[]).find((k) => !(w[k] ?? 0) && (base.attributes[k] ?? 99) < 80);
+  let hitT = 0, hitU = 0, hitF = 0, hitF0 = 0;
+  for (let i = 0; i < 300; i++) {
+    for (const trained of [true, false]) {
+      const p: Player = JSON.parse(JSON.stringify(base));
+      p.development.attributeProgress = trained ? { [target]: 4, ...(foreign ? { [foreign]: 4 } : {}) } : {};
+      const before = p.attributes[target] ?? 0, fb = foreign ? p.attributes[foreign] ?? 0 : 0;
+      if (foreign) naturalDrift(p, new Set(posKeys), 1, 0.5, Math.random, trained ? (k) => (k === foreign ? 1 : 0) : undefined);
+      applyOverallChange(p, 2);
+      if (trained) { hitT += (p.attributes[target] ?? 0) - before; if (foreign) hitF += (p.attributes[foreign] ?? 0) - fb; }
+      else { hitU += (p.attributes[target] ?? 0) - before; if (foreign) hitF0 += (p.attributes[foreign] ?? 0) - fb; }
+    }
+  }
+  console.log(`Trainingsschwerpunkt ${target}: trainiert ${(hitT / 300).toFixed(2)} vs. ohne ${(hitU / 300).toFixed(2)} Punkte je +2-Aufwertung`
+    + (foreign ? ` | positionsfremd ${foreign}: ${(hitF / 300).toFixed(2)} vs. ${(hitF0 / 300).toFixed(2)}` : ''));
+  expect(hitT >= hitU * 1.8, 'Trainingsschwerpunkt wirkt zu schwach auf den gewählten Wert');
+  if (foreign) expect(hitF >= hitF0 * 2 && hitF > 0, 'positionsfremder trainierter Wert wächst nicht');
+}
 
 // 4) Profil: Protokoll je Bewertung am Spieler, neues Protokoll begonnen.
 for (const p of own()) {

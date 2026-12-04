@@ -19,6 +19,9 @@ import { attrCap, paradeAttrsOf, pointCost } from './attrCaps';
 export type GainWhy = 'training' | 'spiele' | 'alter' | 'rest';
 export interface AttrGain { k: AttributeKey; d: number; why: GainWhy; pos?: Position }
 
+/** Zug des Trainingsschwerpunkts bei der Wahl des Werts (1 + TRAIN_PULL × Anteil). */
+export const TRAIN_PULL = 2;
+
 /** Mindestminuten auf einer Position, damit sie als Grund zählt. */
 const MIN_MINUTES = 270;
 
@@ -27,7 +30,7 @@ interface Driver { train: number; play: number; playPos?: Position; age: number 
 /** Gründe für einen Wert: Anteile 0 … ~1 (Training/Spiele) bzw. Alterskurve. */
 function driversFor(p: Player, k: AttributeKey, accMax: number, play: [Position, number][]): Driver {
   const acc = p.development.attributeProgress ?? {};
-  const train = accMax > 0 ? (acc[k] ?? 0) / accMax : 0;
+  const train = accMax >= 0.5 ? (acc[k] ?? 0) / accMax : 0;
   let best = 0; let playPos: Position | undefined;
   let sum = 0;
   for (const [pos, share] of play) {
@@ -78,7 +81,8 @@ export function pickGrowthKey(p: Player, keys: AttributeKey[], w: Partial<Record
     const d = driversFor(p, k, accMax, play);
     if (d.age <= 0) continue;
     const room = Math.min(1, (cap - v) / 12);
-    const s = (w[k] ?? 1) * d.age * (1 + 0.6 * d.train) * (1 + 0.8 * d.play) * room * (0.6 + rnd()) / pointCost(v)
+    // Training zählt am stärksten (Wunsch Pascal: gezielt trainierte Werte wachsen sichtbar): bis 3-fach.
+    const s = (w[k] ?? 1) * d.age * (1 + TRAIN_PULL * d.train) * (1 + 0.8 * d.play) * room * (0.75 + 0.5 * rnd()) / pointCost(v)
       // Paradewerte: hier liegt sein Talent – sie wachsen bevorzugt und machen den Spielertyp sichtbar.
       * (parade.includes(k) ? 1.8 : 1)
       * Math.pow(0.55, taken.get(k) ?? 0);
