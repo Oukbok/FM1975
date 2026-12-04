@@ -26,7 +26,9 @@ import { isAiClub, monthsLeftOf, squadOf } from './aiClubs';
 import { noteSquad } from './aiSquadLog';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { repairSquadLists } from './squads';
-import { loanLimitBlocker, loanRulesNow, makeLoan } from './loanLife';
+import { loanCount, loanLimitBlocker, loanRulesNow, makeLoan } from './loanLife';
+import { lendToWorld, pickDest, worldLoanCtx, worldLoanMatchday, worldLoanName, worldLoansSeasonEnd, worldLoanTaker, type LoanDest } from './aiLoansWorld';
+import { sellAbroad } from './aiOffers';
 import { loanFrequency } from '../data/loanRules';
 import { Game } from './state';
 import { aiForeignRoom } from './aiForeign';
@@ -47,13 +49,19 @@ export function loanEra(year: number): number {
 export const borrowedBy = (g: Game, c: Club) => c.playerIds.filter((id) => g.players[id]?.loan).length;
 
 /** Junge Spieler, die beim Verein kaum spielen würden und sich entwickeln können. */
-export function loanCandidates(g: Game, club: Club, today: string): Player[] {
+export function loanCandidates(g: Game, club: Club, today: string, ai = false): Player[] {
   const squad = squadOf(g, club).filter((p) => !p.isYouth);
   const byOv = [...squad].sort((a, b) => b.overall - a.overall);
   const level = squadLevel11(squad);
-  return squad.filter((p) => p.age >= 18 && p.age <= 22 && !p.loan && !p.contract.preContractClubId && !p.injury
-    && byOv.indexOf(p) >= 15 && p.overall < level - 4 && monthsLeftOf(p, today) >= 14
-    && (p.development.potentialAbility - p.overall >= 6 || p.potentialStars >= 3));
+  // KI ab 1995: bis 23 Jahre; ab 2005 werden auch Ergänzungsspieler bis 26 ohne Stammplatz „geparkt“ (Rang ≥ 18).
+  const year = yearOf(today);
+  const maxAge = ai && year >= 1995 ? 23 : 22;
+  return squad.filter((p) => {
+    if (p.loan || p.contract.preContractClubId || p.injury || p.age < 18 || monthsLeftOf(p, today) < 14) return false;
+    const rank = byOv.indexOf(p);
+    if (p.age <= maxAge) return rank >= 15 && p.overall < level - 4 && (p.development.potentialAbility - p.overall >= 6 || p.potentialStars >= 3);
+    return ai && year >= 2005 && p.age <= 26 && rank >= 18 && p.overall < level - 3;
+  });
 }
 
 /** Kleinerer KI-Verein mit Bedarf auf der Position des Spielers. */
@@ -88,13 +96,34 @@ export function aiLoanRound(g: Game, today: string, rng: () => number = Math.ran
   const era = loanEra(year);
   let n = 0;
   const lenders = Object.values(g.clubs).filter((c) => isAiClub(g, c)).sort((a, b) => (b.reputation ?? 0) - (a.reputation ?? 0));
+  const wctx = worldLoanCtx(g, today);
+  const rules = loanRulesNow(g);
   for (const lender of lenders) {
     if (lender.playerIds.length <= 20) continue;
     let k = 0;
-    for (const p of loanCandidates(g, lender, today)) {
+    for (const p of loanCandidates(g, lender, today, true)) {
       if (k >= maxBorrowed(year) || lender.playerIds.length <= 20 || rng() > (year >= 2005 ? 0.6 : 0.45) * era) continue;
-      const to = loanTaker(g, p, lender);
-      if (!to || loanLimitBlocker(g, p, lender, to)) continue;
+      // Ziel nach Epoche (game/aiLoansWorld.ts): Spielerliga, eine/zwei Klassen tiefer oder Ausland.
+      const dest = pickDest(year, rng);
+      const to = dest === 'liga' ? loanTaker(g, p, lender) : null;
+      if (!to || loanLimitBlocker(g, p, lender, to)) {
+        if (rules.maxLoans != null && p.age > (rules.exemptAge ?? 99)) {
+          const c = loanCount(g, lender.id);
+          if (c.out + c.in >= rules.maxLoans) continue;
+        }
+        const w = worldLoanTaker(g, wctx, p, lender, dest === 'liga' ? pickDest(year, rng, true) as Exclude<LoanDest, 'liga'> : dest, rng);
+        if (!w) continue;
+        const wFee = year >= 1990 && rng() < 0.3 ? r5k(p.contract.transferValue * 0.05) : 0;
+        const wOpt = year >= CLAUSE_FROM.loanOption && rng() < 0.25 ? r5k(p.contract.transferValue * 1.1) : 0;
+        lendToWorld(g, p, lender, w, today, `${seasonEndYear(today)}-06-30`, { fee: wFee, optionFee: wOpt });
+        wctx.taken.set(w.id, (wctx.taken.get(w.id) ?? 0) + 1);
+        g.aiMarket?.news.push(`${lender.name} verleiht ${p.fullName} (${p.age}) an ${worldLoanName(g, w)}`);
+        noteSquad(g, 'loans');
+        noteSquad(g, g.simClubs?.[w.id] ? (g.simClubs[w.id].tier === wctx.level + 1 ? 'loansDown' : 'loansDeep') : 'loansAbroad');
+        if (wOpt) noteSquad(g, 'loanOptions');
+        k++; n++;
+        continue;
+      }
       const fee = year >= 1990 && rng() < 0.4 ? r5k(p.contract.transferValue * 0.08) : 0;
       const optionFee = year >= CLAUSE_FROM.loanOption && rng() < 0.35 ? r5k(p.contract.transferValue * 1.2) : 0;
       if (fee > Math.max(0, to.finances.transferBudget)) continue;
@@ -138,7 +167,10 @@ export function optionWanted(g: Game, p: Player, holder: Club, today: string, rn
 // Rückkehr
 // -----------------------------------------------------------------------------
 export function aiLoansSeasonEnd(g: Game, today: string, rng: () => number = Math.random): number {
-  let n = 0;
+  // Leihspieler bei Weltvereinen (2. Liga abwärts, Ausland): game/aiLoansWorld.ts.
+  const [wBack, wBought] = worldLoansSeasonEnd(g, today, sellAbroad, rng);
+  if (wBought) noteSquad(g, 'loanBuys', wBought);
+  let n = wBack + wBought;
   for (const p of Object.values(g.players)) {
     const loan = p.loan;
     if (!loan || loan.until > today) continue;
@@ -187,6 +219,7 @@ export function aiLoansSeasonEnd(g: Game, today: string, rng: () => number = Mat
 /** Täglicher Einstieg (game/day.ts). */
 export function aiLoansDaily(g: Game, today: string, rng: () => number = Math.random): void {
   aiLoanRound(g, today, rng);
+  worldLoanMatchday(g, today, rng); // sonntags: Spielpraxis der Leihspieler bei Weltvereinen
   // Der 30. Juni selbst wird nicht mehr als Spieltag verarbeitet (Saisonende) → am 29.6. abrechnen.
   if (today.slice(5) === '06-29') aiLoansSeasonEnd(g, `${today.slice(0, 4)}-06-30`, rng);
 }

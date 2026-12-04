@@ -12,6 +12,8 @@ import { expectedRole, loanStats, type LoanTerms } from '../src/engine/loanDeal'
 import { resolveLineup } from '../src/engine/match/team';
 import { loanCandidates } from '../src/game/aiLoans';
 import { aiLoansDaily } from '../src/game/aiLoans';
+import { lendToWorld, loanDestMix, worldLoanCtx, worldLoanMatchday, worldLoanTaker } from '../src/game/aiLoansWorld';
+import { worldSquadPreview } from '../src/game/worldPool';
 import { contractClausesDaily } from '../src/game/playerWishesGame';
 import { chooseEventOption } from '../src/game/eventsGame';
 import { answerIncoming, incomingOffers } from '../src/game/incomingOffers';
@@ -280,6 +282,40 @@ let gA: Game;
   g.calendar.currentDate = '2010-08-01';
   loanLifeDaily(g, '2010-08-01');
   ok(loanStats(old).apps >= 0, 'Alte Leihe ohne Bedingungen läuft weiter');
+}
+
+// 9) KI-Leihen in die Welt (2. Liga, tiefer, Ausland) ---------------------------
+{
+  const g = fresh(2010);
+  ok(loanDestMix(1980).ausland < 0.1 && loanDestMix(2010).ausland >= 0.25 && loanDestMix(2010).darunter > loanDestMix(2010).liga, 'Zielmix: vor 1990 kaum Ausland, ab 2005 gut ein Viertel, 2. Liga vor der eigenen Liga');
+  const t0 = performance.now();
+  g.calendar.currentDate = '2010-07-27';
+  const lent = aiLoansDaily(g, '2010-07-27'), ms = performance.now() - t0;
+  const out = Object.values(g.players).filter((x) => x.loan && !g.clubs[x.clubId]).length;
+  ok(ms < 300, `Leihrunde 27.7.2010: ${out} Leihen an Weltvereine in ${ms.toFixed(0)} ms (Spieltag < 0,8 s)`);
+  void lent;
+  const t1 = performance.now();
+  worldLoanMatchday(g, '2010-09-05');
+  ok(performance.now() - t1 < 50, `Sonntag mit Leihspielern bei Weltvereinen: ${(performance.now() - t1).toFixed(1)} ms`);
+  const ctx = worldLoanCtx(g, '2010-07-27');
+  ok(ctx.darunter.length > 0 && ctx.ausland.length > 0, `Weltvereine als Ziele: ${ctx.darunter.length} eine Klasse tiefer, ${ctx.tiefer.length} tiefer, ${ctx.ausland.length} Ausland`);
+  const lender = otherClubs(g)[0];
+  const p = squad(g, lender.id).sort((a, b) => a.overall - b.overall)[0];
+  let r = 37; const rr = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+  const dest = worldLoanTaker(g, ctx, p, lender, 'ausland', rr) ?? worldLoanTaker(g, ctx, p, lender, 'darunter', rr);
+  ok(!!dest && Math.abs(dest.strength - p.overall) <= 8, `Leihverein passend stark (${dest?.name}, Stärke ${dest?.strength?.toFixed?.(0)} für ${p.overall})`);
+  if (dest) {
+    const before = squad(g, lender.id).length;
+    lendToWorld(g, p, lender, dest, '2010-07-27', '2011-06-30', { optionFee: 0 });
+    ok(p.clubId === dest.id && p.loan?.fromClubId === lender.id && squad(g, lender.id).length === before - 1, 'Leihe vollzogen: beim Weltverein, aus dem Kader des Stammvereins');
+    ok(worldSquadPreview(g, dest.id).some((x) => x.id === p.id), 'Vereinsprofil des Weltvereins zeigt den Leihspieler');
+    for (let d = Date.UTC(2010, 7, 1); d <= Date.UTC(2011, 4, 31); d += 86400000) worldLoanMatchday(g, new Date(d).toISOString().slice(0, 10), rr);
+    ok((p.seasonStats.appearances ?? 0) >= 5, `Spielpraxis beim Leihverein: ${p.seasonStats.appearances} Einsätze, ${p.seasonStats.minutesPlayed} Minuten`);
+    g.calendar.currentDate = '2011-06-29';
+    aiLoansDaily(g, '2011-06-29', rr);
+    ok(!p.loan && p.clubId === lender.id && lender.playerIds.includes(p.id), 'Saisonende: zurück beim Stammverein');
+    ok(!!p.history?.stations?.some((s) => s.clubId === dest.id), 'Station beim Leihverein in der Historie');
+  }
 }
 
 if (fails) { console.error(`\n${fails} Prüfung(en) fehlgeschlagen.`); process.exit(1); }

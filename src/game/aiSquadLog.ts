@@ -24,6 +24,12 @@ export interface AiSquadLogEntry {
   paidLeaves: number;
   /** Neue Leihen (KI ↔ KI). */
   loans: number;
+  /** Davon an einen Verein eine Klasse tiefer im Heimatland (Weltverein, game/aiLoansWorld.ts). */
+  loansDown?: number;
+  /** Davon zwei und mehr Klassen tiefer. */
+  loansDeep?: number;
+  /** Davon ins Ausland. */
+  loansAbroad?: number;
   /** Davon mit Kaufoption. */
   loanOptions: number;
   /** Kaufoption gezogen. */
@@ -38,7 +44,7 @@ export type AiSquadKey = Exclude<keyof AiSquadLogEntry, 'season'>;
 const MAX = 80;
 
 function blank(season: string): AiSquadLogEntry {
-  return { season, early: 0, refused: 0, letGo: 0, bosmanSales: 0, pre: 0, freeLeaves: 0, paidLeaves: 0, loans: 0, loanOptions: 0, loanBuys: 0, loansFromYou: 0, jobOffers: 0 };
+  return { season, early: 0, refused: 0, letGo: 0, bosmanSales: 0, pre: 0, freeLeaves: 0, paidLeaves: 0, loans: 0, loansDown: 0, loansDeep: 0, loansAbroad: 0, loanOptions: 0, loanBuys: 0, loansFromYou: 0, jobOffers: 0 };
 }
 
 /** Zähler der laufenden Saison (legt sie bei Bedarf an). */
@@ -56,5 +62,5 @@ export function squadLogNow(g: Game, season = g.season): AiSquadLogEntry {
 
 export function noteSquad(g: Game, key: AiSquadKey, n = 1, season?: string): void {
   if (!g.season) return;
-  squadLogNow(g, season)[key] += n;
+  const e = squadLogNow(g, season); e[key] = (e[key] ?? 0) + n;
 }

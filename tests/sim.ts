@@ -5,6 +5,7 @@
 // Kontostand des eigenen Vereins, Verletzte. Bricht bei Fehlern/NaN ab.
 // =============================================================================
 import { ninesLine } from './simNines';
+import { worldClubs } from '../src/game/worldPool';
 import { structureProblems, structureLine } from './simStructure';
 import { awardsOf } from '../src/game/seasonAwardsGame';
 import { AWARD_CATS } from '../src/engine/seasonAwards';
@@ -253,6 +254,24 @@ function aiSnap(game: Game): AiSnap {
   for (const c of leagueClubs(game)) for (const id of c.playerIds) club.set(id, c.id);
   return { club, youth: new Set(Object.keys(game.youthPlayers)), clubs, date: game.calendar.currentDate };
 }
+/** Leihen der Weltvereine in der laufenden Saison (game/worldTransfers.ts): Anzahl und Anteil über die Landesgrenze. */
+function worldLoanStat(game: Game): string {
+  const st = game.worldTransfers;
+  const e = st?.s[game.season];
+  if (!st || !e?.r) return '0';
+  const land = new Map([...worldClubs(game).values()].map((c) => [c.id, c.country]));
+  let n = 0, cross = 0;
+  for (const row of e.r.split(';')) {
+    const f = row.split('|');
+    if (f[9] !== 'l') continue;
+    const a = land.get(st.c[parseInt(f[6], 36)]), b = land.get(st.c[parseInt(f[7], 36)]);
+    if (!a || !b) continue; // Leihen der Spielerliga ins Ausland stehen oben
+    n++;
+    if (a !== b) cross++;
+  }
+  return `${n} (Ausland ${Math.round(cross / Math.max(1, n) * 100)} %)`;
+}
+
 function aiReport(game: Game) {
   const now = aiSnap(game);
   if (aiPrev) {
@@ -289,7 +308,7 @@ function aiReport(game: Game) {
     console.log(`   KI Zugänge ${arrivals} (Ø ${(arrivals / n).toFixed(1)}/Verein, min ${counts[0] ?? 0} max ${counts[counts.length - 1] ?? 0}) | Wechsel Liga ${transfers} | unterklassig ${lower} | Ausland ${imports} | Jugend ${youth} | generiert ${generated} (${(generated / Math.max(1, arrivals) * 100).toFixed(0)} %) | sonst ${other} | Ausländer im Kader ${(foreign * 100).toFixed(0)} % | Trainerwechsel ${coach} (entlassen ${sacked})`);
     const L = game.aiSquadLog?.find((e) => e.season === game.season);
     if (L) {
-      console.log(`   KI-Verträge früh verlängert ${L.early} (abgelehnt ${L.refused}) | Altstars auslaufen ${L.letGo} | Bosman-Verkäufe ${L.bosmanSales} | Vorverträge ${L.pre} | Abgänge Vertragsende ablösefrei ${L.freeLeaves} / mit Ablöse ${L.paidLeaves} | Leihen ${L.loans} (mit Option ${L.loanOptions ?? 0}, gezogen ${L.loanBuys}, von dir ${L.loansFromYou})${process.env.HUMAN ? ` | Jobangebote an dich ${L.jobOffers}` : ''}`);
+      console.log(`   KI-Verträge früh verlängert ${L.early} (abgelehnt ${L.refused}) | Altstars auslaufen ${L.letGo} | Bosman-Verkäufe ${L.bosmanSales} | Vorverträge ${L.pre} | Abgänge Vertragsende ablösefrei ${L.freeLeaves} / mit Ablöse ${L.paidLeaves} | Leihen ${L.loans} (Liga ${L.loans - (L.loansDown ?? 0) - (L.loansDeep ?? 0) - (L.loansAbroad ?? 0)}, Klasse tiefer ${L.loansDown ?? 0}, noch tiefer ${L.loansDeep ?? 0}, Ausland ${L.loansAbroad ?? 0}; mit Option ${L.loanOptions ?? 0}, gezogen ${L.loanBuys}, von dir ${L.loansFromYou}) | Welt-Leihen ${worldLoanStat(game)}${process.env.HUMAN ? ` | Jobangebote an dich ${L.jobOffers}` : ''}`);
       const y = Number(game.season.slice(0, 4));
       const ep = y < 1985 ? '1975–84' : y < 1995 ? '1985–94' : y < 2005 ? '1995–2004' : y < 2015 ? '2005–14' : 'ab 2015';
       const e = (aiEpochs[ep] ??= { n: 0, free: 0, paid: 0, loans: 0, bosman: 0, early: 0, jobs: 0, pre: 0, opt: 0, buys: 0 });

@@ -22,6 +22,7 @@ import { quotaRoom } from '../engine/foreignQuota';
 import { eastClosed } from '../data/starRules';
 import { clubPower, leaguePower } from './worldInvestors';
 import { OVERSEAS_MARKET } from '../data/worldInvestors';
+import { loanFrequency } from '../data/loanRules';
 
 /** Felder des Weltspieler-Tupels (wie `WP_FIELD` in game/worldPool.ts – hier ohne Import, keine Zyklen). */
 const F = { id: 0, club: 1, first: 2, last: 3, nat: 4, born: 6, pos: 7, ov: 8, pot: 9, youth: 12, shirt: 13 } as const;
@@ -74,6 +75,18 @@ function log(g: Game, date: string, w: Tup, year: number, from: string, to: stri
   const name = `${w[F.first]} ${w[F.last]}`.trim().replace(/[|;]/g, ' ');
   const row = [b36(day), w[F.id], name, w[F.pos], b36(w[F.ov] as number), b36(year - (w[F.born] as number)), b36(idx(from)), b36(idx(to)), b36(fee / 1000), kind].join('|');
   e.r = e.r ? `${e.r};${row}` : row;
+}
+
+/**
+ * Leihe eines vollen Spielers der Spielerliga an einen Auslandsverein (game/aiLoansWorld.ts) im Protokoll des
+ * Weltvereins: `parentName` = Name des Stammvereins (kein Index auf eine ID, sonst stünde die Leihe doppelt in dessen Reiter).
+ */
+export function logWorldLoan(g: Game, date: string, p: Player, parentName: string, worldClubId: string, fee: number, kind: 'l' | 'b'): void {
+  const year = Number(date.slice(0, 4));
+  const born = Number(p.dateOfBirth?.slice(0, 4)) || year - p.age;
+  const w: Tup = [p.id, worldClubId, p.firstName, p.lastName, p.nationality, '', born, p.naturalPosition, Math.round(p.overall)];
+  if (kind === 'l') log(g, date, w, year, parentName, worldClubId, fee, 'l');
+  else log(g, date, w, year, worldClubId, parentName, 0, 'b');
 }
 
 function valueOf(w: Tup, year: number): number {
@@ -291,9 +304,12 @@ function runWindow(c: Ctx, scale: number): void {
       if (age >= 30 && age <= 33 && rank >= 13 && c.r() < 0.22 * scale) {
         const to = pick(clubsIn(c, club, club.strength - 15, club.strength - 4, 0.85), c.r);
         if (to) relocate(c, w, club, to, c.r() < 0.6 ? 0 : valueOf(w, c.year) * 0.4, '');
-      } else if (age >= 18 && age <= 21 && rank >= 15 && (w[F.ov] as number) < club.strength - 5 && c.r() < 0.16 * scale) {
-        const to = pick(clubsIn(c, club, club.strength - 18, club.strength - 6, 0.9), c.r);
+      } else if (age >= 18 && age <= (c.year >= 1995 ? 23 : 21) && rank >= 15 && (w[F.ov] as number) < club.strength - 5 && c.r() < 0.2 * scale * loanFrequency(c.year)) {
+        // Leihen je Epoche (data/loanRules.ts `loanFrequency`: 1975 selten → ab 2005 Alltag); ins Ausland erst ab den 90ern nennenswert.
+        const to = pick(clubsIn(c, club, club.strength - 18, club.strength - 6, c.year < 1990 ? 0.97 : c.year < 2005 ? 0.9 : 0.8), c.r);
         if (!to) return;
+        // Ohne schwächeren Verein im eigenen Land (kleine Ligen) meist keine Leihe statt sofort ins Ausland.
+        if (to.country !== club.country && c.r() < (c.year < 1990 ? 0.9 : c.year < 2005 ? 0.65 : 0.4)) return;
         if (!relocate(c, w, club, to, 0, 'l')) return;
         loans[id] = [club.id, scale < 1 ? c.year : c.year + 1];
       }
