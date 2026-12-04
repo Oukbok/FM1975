@@ -14,6 +14,7 @@
 //    4 je Sommer (1995–2004: 7, ab 2005: 10). Der Spieler läuft als Weltspieler weiter (aiOffers.ts `sellAbroad`).
 // =============================================================================
 import type { Club, Player } from '../types';
+import { FIXED_SHIRTS_FROM } from '../engine/shirtNumbers';
 import type { Game } from './state';
 import { homeCountryKey } from './state';
 import { GROUP_OF, type PosGroup } from '../engine/aiManager';
@@ -22,7 +23,7 @@ import { economyScale } from '../engine/economy';
 import { bookTransfer } from '../engine/finances';
 import { recordTransfer } from '../engine/history';
 import { closedForForeigners, eastClosed } from '../data/starRules';
-import { dropWorldPlayer, materializeWorldPlayer, removeWorldEntry, worldClubs, worldValue, WP_FIELD as W, type WP } from './worldPool';
+import { dropWorldPlayer, materializeWorldPlayer, numberWorldPool, removeWorldEntry, worldClubs, worldValue, WP_FIELD as W, type WP } from './worldPool';
 import { isDdrClub } from './ddrHome';
 import { willJoin } from './playerWishesGame';
 import { aiCanLose, aiForeignRoom } from './aiForeign';
@@ -72,7 +73,7 @@ export function buyWorldPlayer(g: Game, club: Club, group: PosGroup, want: { min
   const home = homeCountryKey(g);
   const land = g.ddrHome && isDdrClub(g, club.id) ? 'DDR' : home;
   const below = (g.leagues?.playerDivision?.tier ?? 1) + 1;
-  const cands: { id: string; s: number; from: string; fee: number }[] = [];
+  const cands: { id: string; s: number; from: string; fee: number; cid: string }[] = [];
   for (const w of poolByGroup(g, today).get(group) ?? []) {
     if (w[W.ov] < want.min || w[W.ov] > top) continue;
     const age = year - w[W.born];
@@ -82,7 +83,7 @@ export function buyWorldPlayer(g: Game, club: Club, group: PosGroup, want: { min
     if (lower ? !g.simClubs?.[c.id] || c.level !== below : g.simClubs?.[c.id] || c.country === home || eastClosed(c.country, land, year)) continue;
     const fee = r5k(worldValue(w, year) * (lower ? 0.85 + rng() * 0.3 : (1.05 + rng() * 0.35) * (c.strength >= w[W.ov] - 2 ? 1.2 : 1)));
     if (fee > club.finances.transferBudget) continue;
-    cands.push({ id: w[W.id], s: -Math.abs(w[W.ov] - want.ideal) * 2 + (quality ? Math.max(0, w[W.ov] - want.ideal) * 1.5 : 0) + Math.max(0, 25 - age) * (lower ? 0.6 : 0.4) + rng() * 5, from: c.name, fee });
+    cands.push({ id: w[W.id], s: -Math.abs(w[W.ov] - want.ideal) * 2 + (quality ? Math.max(0, w[W.ov] - want.ideal) * 1.5 : 0) + Math.max(0, 25 - age) * (lower ? 0.6 : 0.4) + rng() * 5, from: c.name, fee, cid: c.id });
   }
   cands.sort((a, b) => b.s - a.s);
   for (const c of cands.slice(0, 3)) {
@@ -93,6 +94,11 @@ export function buyWorldPlayer(g: Game, club: Club, group: PosGroup, want: { min
     const wage = join ? Math.round(join.wishes.demand.min) : 0;
     if (!join?.ok || (canPay && !canPay(p, wage))) { if (!had) dropWorldPlayer(g, c.id); continue; }
     removeWorldEntry(g, c.id);
+    // Klassische Nummern (vor festen Rückennummern): Der abgebende Verein vergibt 1–11 neu, sonst fehlte eine.
+    if (year < FIXED_SHIRTS_FROM) {
+      for (const w of pool.p) if (w[W.club] === c.cid) w[W.shirt] = undefined;
+      numberWorldPool(pool, year, c.cid);
+    }
     p.clubId = club.id;
     p.shirtNumber = 0;
     p.contract.weeklyWage = wage;
