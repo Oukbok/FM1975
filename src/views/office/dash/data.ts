@@ -5,7 +5,8 @@ import { messagePlayers } from '../../../game/messagePlayers';
 import { COUNTRY_BY_CC } from '../../../data/world/countries';
 import { homeCountryOf } from '../../../game/state';
 import { seasonLabel } from '../../../engine/calendar';
-import { totalIncome } from '../../../engine/finances';
+import { weeklyWageBill } from '../../../engine/finances';
+import { economyScale } from '../../../engine/economy';
 import { competitionOptions, type CompOption } from '../../../game/competitionView';
 import { inEuroCup } from '../../../game/euroFixture';
 import { buildEdition, pressIssues } from '../../../game/press/edition';
@@ -54,17 +55,25 @@ export function ownGames(g: Game): DashGame[] {
 }
 
 // ----------------------------------------------------------------- Budget
+/**
+ * Transfer- und Gehaltsbudget für die Zentrale. Anteil `used` (0…1+) = wie viel schon verbraucht ist:
+ * Transfers = Ausgaben der Saison gegen (Ausgaben + Restbudget), Gehälter = Grundgehälter gegen Gehaltsbudget.
+ */
 export function budgetOf(g: Game) {
-  const f = g.clubs[g.managedClubId].finances;
-  const e = f.expenses;
+  const club = g.clubs[g.managedClubId];
+  const f = club.finances;
+  const scale = economyScale(+g.calendar.currentDate.slice(0, 4));
+  const spent = Math.max(0, f.expenses.transferExpense ?? 0);
+  const spentBase = spent / scale;
+  const left = f.transferBudget;
+  const wages = weeklyWageBill(club, g.players);
   return {
-    income: totalIncome(f),
-    wages: e.wages + e.staffWages,
-    transfers: f.income.transferIncome - e.transferExpense,
-    build: e.stadiumMaintenance + e.facilities + e.trainingFacilities,
-    other: (e.operations ?? 0) + e.other,
-    balance: f.balance,
-    transferBudget: f.transferBudget,
+    transferLeft: left,
+    transferSpent: spent,
+    transferUsed: spentBase + Math.max(0, left) > 0 ? spentBase / (spentBase + Math.max(0, left)) : 0,
+    wageBudget: f.wageBudget,
+    wages,
+    wageUsed: f.wageBudget > 0 ? wages / f.wageBudget : wages > 0 ? 1 : 0,
   };
 }
 

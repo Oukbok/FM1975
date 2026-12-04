@@ -41,7 +41,7 @@
   .tt-tablewrap, .pv-tree, .pv-log, .cmp-scroll,
   .rb2-top-list, .rb2-scroll, .tax-pop-list, .sf-slotlist, .sf-fx
 ),
-.dz-zg > .dz-wb, .dg-lower .dr-intro, .vt-who > .vt-card-b, .rb2-stage .rt-intro, .ft-modal .ft-body {
+.dg-lower .dr-intro, .vt-who > .vt-card-b, .rb2-stage .rt-intro, .ft-modal .ft-body {
   scrollbar-gutter: stable;
   margin-right: calc(-1 * var(--sb-room, 1) * var(--sb-w));
 }
