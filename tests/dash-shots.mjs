@@ -93,7 +93,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
     if (widths.size > 1) errors.push(`${w} lesebreite: Lesebereich ändert die Breite (${[...widths].join('/')}px)`);
     if (!seen.has('shot-long')) errors.push(`${w} lesebreite: keine Nachricht mit Bildlaufleiste gefunden`);
   });
-  // Links Boxen nur so hoch wie ihr Inhalt, rechts unten bündig; Newscenter senkrecht mittig zwischen
+  // Links Boxen nur so hoch wie ihr Inhalt (Rest in den Abständen), beide Spalten oben und unten bündig; Newscenter senkrecht mittig zwischen
   // Oberkante der obersten und Unterkante der untersten Seitenbox; keine Box abgeschnitten (Wunsch Pascal 4.12.2026).
   await step('spalten', async () => {
     const r = await page.evaluate(() => {
@@ -107,13 +107,14 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
         const list = [...c.querySelectorAll(':scope > .dz-w')];
         const last = list[list.length - 1]?.getBoundingClientRect();
         const cut = list.filter((w) => w.scrollHeight - w.clientHeight > 1).map((w) => w.querySelector('.dz-wt')?.textContent);
-        return { name: c.className, over: last ? Math.round((last.bottom - col.bottom) / k) : 0, cut };
+        return { name: c.className, over: last ? Math.round((last.bottom - col.bottom) / k) : 0, gap: last ? Math.round((bot - last.bottom) / k) : 0, cut };
       });
       return { off: Math.round(((news.top + news.bottom) / 2 - (top + bot) / 2) / k), cols };
     });
     if (r.missing) { errors.push(`${w} spalten: Newscenter oder Boxen fehlen`); return; }
     if (Math.abs(r.off) > 2) errors.push(`${w} spalten: Newscenter nicht mittig zwischen den Seitenboxen (${r.off}px)`);
     for (const x of r.cols) {
+      if (x.gap > 2) errors.push(`${w} ${x.name}: unten nicht bündig (${x.gap}px)`);
       if (x.over > 1) errors.push(`${w} ${x.name}: ragt ${x.over}px über die Spalte`);
       if (x.cut.length) errors.push(`${w} ${x.name}: abgeschnitten: ${x.cut.join(', ')}`);
     }
