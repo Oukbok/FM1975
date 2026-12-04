@@ -165,7 +165,6 @@ span.pl-money { font-weight: 400; }
 .mk .pl-table th.pl-w-role { width: calc(170px * var(--s)) !important; }
 .mk .pl-table th.pl-w-int { width: calc(72px * var(--s)) !important; }
 .mk .pl-table th.pl-w-status { width: calc(170px * var(--s)) !important; }
-.mk .pl-table th.pl-w-talk { width: calc(76px * var(--s)) !important; }
 .mk .pl-table th.pl-w-text { width: calc(180px * var(--s)) !important; }
 .mk .pl-table th.pl-w-act2 { width: calc(220px * var(--s)) !important; }
 .mk.own .pl-table tr.pl-empty td { color: var(--text-3); text-align: center; }

@@ -64,7 +64,7 @@ for (const view of VIEWS) {
       await click('.app-main .dchip:has-text("Rangliste")');
       await page.locator('.app-main .nt-prow .cflag[data-country]').nth(4).click({ timeout: 3000 });
     }],
-    ['gespraech', '.ptk-book', async () => { await nav('Kader', 'Kader'); await page.locator('.app-main tbody tr .ptk-open').nth(2).click(); }],
+    ['gespraech', '.ptk-book', async () => { await nav('Kader', 'Kader'); await page.locator('.app-main tbody tr[data-pid]').nth(2).click(); await page.locator('.pp3-act2:has-text("Spielergespräch")').click(); }],
     // Verhandlungstisch (screens/negotiation/): Transfer – Vereinsgespräch; Regler/Umschalter + eine Runde.
     ['verhandlung', '.vt-root', async () => {
       await nav('Transfermarkt', 'Transfermarkt');
