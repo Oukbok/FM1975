@@ -19,6 +19,8 @@
 // =============================================================================
 import type { Game } from './state';
 import { CT_BY_CC, ctClubActive, ctLeagueActive, ctStrength, type CtClub, type CtCountry } from '../data/world/continents';
+import { LEAGUE_DEFS, activeLeagueClubs, leagueDefActive, leagueSizeAt, type LeagueDef } from '../data/world/leagues';
+import { hashStr } from '../engine/leagues';
 import { expandRep, repTargetAt } from '../data/leagueReputation';
 import { makeCountry, softClubStrength, legacyCountryLevel, REP_LEVEL_K, type WorldCountry } from '../engine/world';
 import { investorStrengthBonus, leagueProgram } from './worldInvestors';
@@ -75,14 +77,19 @@ function evacuate(g: Game, ids: Set<string>, year: number): void {
 
 /** Ein Übersee-Land auf das Jahr bringen (Vereine, Stärke, Ansehen; ruhende Liga). */
 function syncCountry(g: Game, c: WorldCountry, def: CtCountry, max: number, year: number, season: boolean): void {
-  const euro = g.euroClubs!, w = g.world!;
   const was = new Set(c.tiers[0]);
   if (!ctLeagueActive(def, year)) {
     if (c.active && was.size) evacuate(g, was, year);
     c.active = false; c.tiers = [[], []]; c.tier1 = 0;
     return;
   }
-  const clubs = leagueClubs(def, year, max);
+  applyClubs(g, c, def.cc, def.key, leagueClubs(def, year, max), year, season);
+}
+
+/** Vereine der Liga eintragen (Weltverein, Stärke, Größe), Land aktiv, Ansehen fortschreiben. */
+function applyClubs(g: Game, c: WorldCountry, cc: string, key: string, clubs: CtClub[], year: number, season: boolean): void {
+  const euro = g.euroClubs!, w = g.world!;
+  const def = { cc, key };
   const ids = clubs.map((cl) => idOf(def.cc, cl));
   // Aufgelöste Vereine bleiben als Eintrag (Name/Land für Historie und fallbackClub), ihr Kader geht an einen Ersatzverein des Landes.
   clubs.forEach((cl, i) => {
@@ -128,6 +135,67 @@ export function ensureOverseas(g: Game, year: number, season = false): void {
     } else if (!c.ovs) continue; // Name schon belegt (nie der Fall) – nichts überschreiben
     syncCountry(g, c, def, max, year, season);
   }
+  for (const def of LEAGUE_DEFS) syncLeague(g, def, year, season);
+}
+
+// -----------------------------------------------------------------------------
+// Erste Ligen aller übrigen Länder (data/world/leagues): wie oben, aber mit Auf- und Abstieg
+// zwischen den Vereinen des Landes (Kontinentalvereine + Städtevereine) statt „die Stärksten“.
+// -----------------------------------------------------------------------------
+/** Absteiger je Saison nach Ligagröße. */
+export const leagueDownCount = (n: number): number => (n <= 10 ? 1 : n <= 16 ? 2 : 3);
+
+/** Kleine feste Würze je Verein und Saison, damit nicht immer der Stärkste aufsteigt (±1,5). */
+const jitter = (id: string, year: number) => ((hashStr(`lg:${id}:${year}`) % 1000) / 1000 - 0.5) * 3;
+
+/**
+ * Teilnehmer der Saison: neu = die Stärksten; Saisonwechsel = Endtabelle ohne die Letzten,
+ * aufgefüllt mit den Stärksten außerhalb (die gerade Abgestiegenen nur, wenn sonst niemand da ist);
+ * sonst die bisherigen (aufgelöste raus, auf Sollgröße gebracht).
+ */
+function pickMembers(c: WorldCountry, def: LeagueDef, year: number, season: boolean): CtClub[] {
+  const act = activeLeagueClubs(def, year);
+  const byId = new Map(act.map((cl) => [idOf(def.cc, cl), cl]));
+  const size = Math.min(leagueSizeAt(def, year), act.length - (act.length % 2));
+  const score = (cl: CtClub) => ctStrength(cl, year) + jitter(idOf(def.cc, cl), year);
+  const best = (list: CtClub[]) => [...list].sort((a, b) => score(b) - score(a));
+  const cur = c.tiers[0].filter((id) => byId.has(id));
+  if (def.closed || !cur.length || c.lg == null) return best(act).slice(0, size);
+  let stay = cur;
+  const down = new Set<string>();
+  if (season && c.lg < year) {
+    const order = [...c.lastTable.filter((id) => cur.includes(id)), ...cur.filter((id) => !c.lastTable.includes(id))];
+    const k = Math.min(leagueDownCount(order.length), Math.max(0, act.length - order.length));
+    stay = order.slice(0, order.length - k);
+    order.slice(order.length - k).forEach((id) => down.add(id));
+  }
+  let keep = stay.map((id) => byId.get(id)!);
+  if (keep.length > size) keep = best(keep).slice(0, size);
+  const out = new Set(keep.map((cl) => idOf(def.cc, cl)));
+  const rest = best(act.filter((cl) => !out.has(idOf(def.cc, cl))));
+  const up = [...rest.filter((cl) => !down.has(idOf(def.cc, cl))), ...rest.filter((cl) => down.has(idOf(def.cc, cl)))];
+  return [...keep, ...up.slice(0, size - keep.length)];
+}
+
+function syncLeague(g: Game, def: LeagueDef, year: number, season: boolean): void {
+  const w = g.world!;
+  let c = w.countries[def.key];
+  if (!c) {
+    if (!leagueDefActive(def, year)) return; // Land entsteht erst mit seiner Liga
+    c = makeCountry({ name: def.key, origin: def.origin, base: 60, tier1: 0, tier2: 0, cities: [] });
+    c.ovs = def.cc;
+    w.countries[def.key] = c;
+  } else if (c.ovs !== def.cc) return; // Land der europäischen Weltdaten – nicht anfassen
+  if (!leagueDefActive(def, year)) {
+    if (c.active && c.tiers[0].length) evacuate(g, new Set(c.tiers[0]), year);
+    c.active = false; c.tiers = [[], []]; c.tier1 = 0;
+    delete c.lg;
+    return;
+  }
+  const clubs = pickMembers(c, def, year, season);
+  if (clubs.length < 4) return;
+  applyClubs(g, c, def.cc, def.key, clubs, year, season);
+  if (c.lg == null || season) c.lg = year;
 }
 
 /** Platzierung (Index in den Kontinentaldaten, die ersten vier) einer Übersee-Liga aus der Welt-Historie; null = keine. */
