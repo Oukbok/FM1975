@@ -153,6 +153,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   }, [running, processDay, rerender, g.calendar.speedMs]);
 
   const drawOpenRef = useRef(false);
+  const spaceDueRef = useRef<(() => void) | null>(null);
   const runningRef = useRef(running);
   runningRef.current = running;
   const jumpToDecision = () => { setScreen('dashboard'); setTimeout(() => window.dispatchEvent(new Event(JUMP_DECISION_EVENT)), 0); };
@@ -162,6 +163,9 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
         const tag = (e.target as HTMLElement)?.tagName;
         if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
         e.preventDefault();
+        // Eigenes Spiel heute fällig (Vorschau per Esc geschlossen oder abgeschaltet): Leertaste darf
+        // nicht „Weiter“ setzen – processGameDay hält am Spieltag sofort an, es passierte nichts.
+        if (!runningRef.current && spaceDueRef.current) { spaceDueRef.current(); return; }
         // Offene Entscheidung: Leertaste springt wie der rote Brief zur Nachricht (Wunsch Pascal).
         if (!runningRef.current && !automatedRun() && pendingDecisions(g.messages ?? []).length > 0) { jumpToDecision(); return; }
         setRunning((r) => (r ? false : automatedRun() || pendingDecisions(g.messages ?? []).length === 0));
@@ -190,6 +194,13 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   // Vorschau „Nächstes Spiel“ (screens/prematch/): ersetzt die zwei Knöpfe, solange sie eingeschaltet ist.
   const prematchOn = settings.prematchScreen !== false;
   const flags = chainFlags(q, due, prematchOn);
+  // Leertaste am Spieltag: geschlossene Vorschau wieder öffnen (die Vorschau selbst startet dann per
+  // Leertaste); ohne Vorschau gleich in der zuletzt gewählten Spielart anpfeifen. Offene Vorschau
+  // bzw. offene Pausen-Fenster behandeln die Taste selbst.
+  spaceDueRef.current = !due ? null
+    : flags.showPrematch || !flags.chainBase ? () => {}
+    : prematchOn ? () => q.setPrematchClosed(null)
+    : () => { if ((settings.lastMatchMode ?? 'text') === 'sim') quickSim(); else startText(); };
   // Wichtige Nachrichten (offene Entscheidungen): „Weiter“ gesperrt, Knopf verweist auf die Nachrichten.
   const mustRead = !running && !seasonOver && !automatedRun() && pendingDecisions(g.messages ?? []).length > 0;
 

@@ -7,7 +7,7 @@
 // Ein-/Ausschalten nur in den Einstellungen (AppSettings.prematchScreen) – kein Schalter im Bildschirm (Wunsch Pascal).
 // (dann wieder die zwei Knöpfe oben rechts); die gewählte Art merkt sich `lastMatchMode`.
 // =============================================================================
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
 import { autoFillLineup } from '../../engine/lineupAI';
 import { promiseLineupPrefs } from '../../game/seasonPromisesGame';
@@ -59,12 +59,23 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
     if (settings.lastMatchMode !== mode) onSettings({ ...settings, lastMatchMode: mode });
     onStart(mode);
   };
+  const startRef = useRef(start);
+  startRef.current = start;
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onClose(); } };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }
+      // Leertaste = „Weiter“: Anpfiff in der hervorgehobenen (zuletzt gewählten) Spielart.
+      if (e.code === 'Space' && !e.repeat) {
+        const t = e.target as HTMLElement | null;
+        if (t?.closest?.('input, textarea, select, [role="listbox"], [role="combobox"]')) return;
+        e.preventDefault();
+        startRef.current(primary);
+      }
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [onClose, primary]);
 
   const oppCity = d.about.city;
   const cityPic = cityPhoto(oppCity, d.opp.country);
