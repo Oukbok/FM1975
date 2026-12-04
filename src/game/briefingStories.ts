@@ -5,7 +5,7 @@
 // Auch für die Bilderliste docs/images/briefing.md (scripts/briefing-image-list.ts).
 // =============================================================================
 import { topicMeta, type BriefingItem } from '../data/briefings';
-import { briefingImageKey, briefingKindPhoto } from '../data/briefingImages';
+import { briefingCardPhoto, briefingImageKey, briefingKindPhoto } from '../data/briefingImages';
 import { CHANGE_KIND_META } from './briefingChanges';
 import { localEraTips, shorten, type SeasonBriefing } from './seasonBriefing';
 
@@ -38,11 +38,11 @@ export function cardsOf(b: SeasonBriefing): Card[] {
     // Unterschiede zu heute: Titel beschreibt den alten Zustand („Keine Gelbsperren“) – beim Ende als „Vorbei: …“.
     const start = b.started.includes(d);
     out.push({ icon: topicMeta(d.topic).icon, title: start ? d.title : `Vorbei: ${d.title}`, label: start ? 'Anders als heute' : 'Ab jetzt wie heute',
-      text: clip(start ? d.then : `Ab dieser Saison wie heute: ${d.today}`), photo: null });
+      text: clip(start ? d.then : `Ab dieser Saison wie heute: ${d.today}`), photo: briefingCardPhoto('diff', d.title, d.topic, b.startYear) });
   }
   for (const t of localEraTips(b.startYear)) {
     if (out.length >= 3) break;
-    out.push({ icon: topicMeta(t.topic).icon, title: t.title, label: 'Typisch für die Zeit', text: clip(t.inGame), photo: null });
+    out.push({ icon: topicMeta(t.topic).icon, title: t.title, label: 'Typisch für die Zeit', text: clip(t.inGame), photo: briefingCardPhoto('tips', t.title, t.topic, b.startYear) });
   }
   return out;
 }

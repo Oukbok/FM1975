@@ -3,7 +3,8 @@
 //   images/press/<epoche>/<datei>[_NN].webp      Pressefotos (Zeitung, Zentrale)
 //   images/news/<epoche>/<kategorie>[_NN].webp   Nachrichtenbilder je Absender (Zentrale)
 //   images/briefing/topics/<epoche>/<thema>[_NN].webp  Briefing-Themenbilder
-//   images/briefing/<jahr>-<titel>.webp, images/briefing/new/<art>.webp
+//   images/briefing/<jahr>-<titel>.webp, images/briefing/new/<art>.webp,
+//   images/briefing/diff/<titel>.webp (Anders als heute), images/briefing/tips/<titel>.webp (Epochen-Tipps)
 // Nur Eingetragenes wird geladen (keine 404-Anfragen).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,6 +36,8 @@ const index = {
   topics: variants(img('briefing', 'topics')),
   briefing: webps(img('briefing')).map((f) => f.slice(0, -5)),
   briefingNew: webps(img('briefing', 'new')).map((f) => f.slice(0, -5)),
+  briefingDiff: webps(img('briefing', 'diff')).map((f) => f.slice(0, -5)),
+  briefingTips: webps(img('briefing', 'tips')).map((f) => f.slice(0, -5)),
 };
 
 const ts = `// =============================================================================
@@ -45,9 +48,9 @@ const ts = `// =================================================================
 export type VariantIndex = Record<string, Record<string, number[]>>;
 
 export const PHOTO_INDEX: {
-  press: VariantIndex; news: VariantIndex; topics: VariantIndex; briefing: string[]; briefingNew: string[];
+  press: VariantIndex; news: VariantIndex; topics: VariantIndex; briefing: string[]; briefingNew: string[]; briefingDiff: string[]; briefingTips: string[];
 } = ${JSON.stringify(index)};
 `;
 fs.writeFileSync(path.join(ROOT, 'src', 'data', 'photoIndex.ts'), ts);
 const n = (v) => Object.values(v).reduce((s, e) => s + Object.values(e).reduce((t, a) => t + a.length, 0), 0);
-console.log(`photoIndex: press ${n(index.press)}, news ${n(index.news)}, topics ${n(index.topics)}, briefing ${index.briefing.length}, new ${index.briefingNew.length}`);
+console.log(`photoIndex: press ${n(index.press)}, news ${n(index.news)}, topics ${n(index.topics)}, briefing ${index.briefing.length}, new ${index.briefingNew.length}, diff ${index.briefingDiff.length}, tips ${index.briefingTips.length}`);
