@@ -22,8 +22,6 @@ import { INFO_TEXTS, type InfoKey } from '../../data/infoTexts';
 import { useState } from 'react';
 import { SubTabsPage, useSubTab } from '../../ui/SubTabs';
 import { demandFor, offerContract } from '../../game/contracts';
-import Icon from '../../components/Icon';
-import { PlayerTalkModal } from './talk/PlayerTalkModal';
 import PosBadge from '../../components/PosBadge';
 import Select from '../../ui/Select';
 import { playablePositions } from '../../ui/positionBadges';
@@ -46,7 +44,6 @@ const statusRank = (p: Player) => (p.availability === 'injured' ? 1000 - (p.inju
 
 export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
   const [sel, setSel] = useState<string | null>(null);
-  const [talk, setTalk] = useState<string | null>(null);
   const [, setTick] = useState(0);
   const [grp, setGrp] = useSubTab<string>('kader.uebersicht', 'all');
   const club = g.clubs[g.managedClubId];
@@ -87,9 +84,6 @@ export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
       cell: (pl) => pl.availability === 'injured' ? <span className="neg">verletzt ({pl.injury?.daysRemaining} T.)</span>
         : pl.suspensionMatches > 0 ? <SuspensionCard p={pl} count />
         : pl.youthCall ? <span className="muted" title="Aus der Jugend abgestellt">Jugend · {youthCallLeft(pl, today)}</span> : null },
-    { k: 'talk', head: '', w: 'pl-w-talk', cls: 'ctr', stop: true,
-      cell: (pl) => !pl.isYouth && <button className="ptk-open" title="Gespräch führen" aria-label={`Gespräch mit ${pl.lastName} führen`}
-        onClick={() => setTalk(pl.id)}><Icon name="talk" size={18} /></button> },
   ];
   const p = sel ? g.players[sel] : null;
 
@@ -126,7 +120,6 @@ export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
       {/* Registrierung je Wettbewerb (Wunsch Pascal) – ersetzt „Verfügbarkeit“, Ausfälle/Frische knapp darin. */}
       <RegistrationBox g={g} onChange={() => { onChange?.(); setTick((t) => t + 1); }} onPick={setSel} />
 
-      {talk && <PlayerTalkModal g={g} pid={talk} onClose={() => { setTalk(null); onChange?.(); }} onChange={onChange} />}
       {p && <PlayerModal player={p} club={club} squad={all} today={g.calendar.currentDate} season={g.season} onClose={() => setSel(null)}
         negotiation={{ demand: (x) => demandFor(g, x), offer: (x, w, y) => { const r = offerContract(g, x.id, w, y); onChange?.(); return r; } }} />}
     </DashPage>

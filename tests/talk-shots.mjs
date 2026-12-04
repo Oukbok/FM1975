@@ -65,13 +65,19 @@ async function check(page, name) {
   await page.screenshot({ path: `${outDir}/${name}.png` });
 }
 
+/** Gespräch über das Spielerprofil (Aktionsleiste „Spielergespräch“) öffnen. */
+async function openTalk(page, row) {
+  await row.click();
+  await page.locator('.pp3-act2:has-text("Spielergespräch")').click();
+}
+
 async function talkTo(page, sortHeader, row, name, topicIdx = 0) {
   await page.locator(`.dtable th:has-text("${sortHeader}")`).first().click();
   await page.waitForTimeout(200);
   const rows = page.locator('.dtable tbody tr');
   const n = await rows.count();
   const r = rows.nth(row < 0 ? n + row : row);
-  await r.locator('.ptk-open').click();
+  await openTalk(page, r);
   await page.waitForTimeout(400);
   await check(page, `${name}_vorher`);
   const topics = page.locator('.ptk-topic');
@@ -90,7 +96,7 @@ async function talkTo(page, sortHeader, row, name, topicIdx = 0) {
 async function roleChange(page, name, role, reason) {
   await page.locator('.dtable th:has-text("Stärke")').first().click();
   await page.waitForTimeout(200);
-  await page.locator('.dtable tbody tr').nth(3).locator('.ptk-open').click();
+  await openTalk(page, page.locator('.dtable tbody tr').nth(3));
   await page.waitForTimeout(400);
   await page.locator('.ptk-topic:has-text("über deine Rolle")').first().click();
   await page.waitForTimeout(200);
@@ -120,7 +126,7 @@ async function roleChange(page, name, role, reason) {
   await talkTo(page, 'Moral', -1, 'unzufrieden', 99); // niedrigste Moral → letztes Thema
   await talkTo(page, 'Stärke', 0, 'star', 1);          // Stärkster → zweites Thema (erstes = Rolle verändern)
   // Wochenlimit erreicht
-  await page.locator('.dtable tbody tr').nth(4).locator('.ptk-open').click();
+  await openTalk(page, page.locator('.dtable tbody tr').nth(4));
   await page.waitForTimeout(300);
   await check(page, 'limit');
   await page.locator('.ptk-round[aria-label="Nächster Spieler"]').click();
