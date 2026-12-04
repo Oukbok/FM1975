@@ -5,7 +5,7 @@ export type Screen = 'dashboard' | 'table' | 'fixtures' | 'squad' | 'lineup' | '
   // (Kader/Transfers/Wettbewerbe/Jugend/Privat ohne eigene Übersicht, Wunsch Pascal: Klick öffnet direkt die erste Unterseite)
   | 'cat-spieltag' | 'cat-verein'
   // Neue Einzelseiten
-  | 'tactics' | 'stadium' | 'presse' | 'vertraege' | 'meldung' | 'reserve' | 'beobachtung' | 'spielerpool' | 'scouting' | 'verhandlungen' | 'leihen' | 'sponsoring' | 'fans' | 'international' | 'nationalteams' | 'weltmeisterschaft' | 'europameisterschaft' | 'supercup' | 'vorstand' | 'ruhmeshalle' | 'akademie'
+  | 'tactics' | 'stadium' | 'presse' | 'vertraege' | 'meldung' | 'reserve' | 'beobachtung' | 'spielerpool' | 'scouting' | 'verhandlungen' | 'leihen' | 'sponsoring' | 'fans' | 'international' | 'nationalteams' | 'weltmeisterschaft' | 'europameisterschaft' | 'kontinentalturniere' | 'supercup' | 'vorstand' | 'ruhmeshalle' | 'akademie'
   // Winter: Hallenfußball + Trainingslager
   | 'halle' | 'trainingslager'
   // Saison-Briefing (Archiv)
@@ -117,8 +117,9 @@ export const MENU_STRUCTURE: MainCat[] = [
     { screen: 'cup', label: 'Nationale Pokale', icon: 'trophy', tight: true },
     { screen: 'international', label: 'International', icon: 'international' },
     { screen: 'nationalteams', label: 'Nationalteams', icon: 'international' },
-    { screen: 'weltmeisterschaft', label: 'Weltmeisterschaft', icon: 'trophy' },
-    { screen: 'europameisterschaft', label: 'Europameisterschaft', icon: 'trophy' },
+    { screen: 'weltmeisterschaft', label: 'WM', icon: 'trophy' },
+    { screen: 'europameisterschaft', label: 'EM', icon: 'trophy' },
+    { screen: 'kontinentalturniere', label: 'Kontinentalturniere', icon: 'trophy' },
     { screen: 'halle', label: 'Halle', icon: 'trophy' },
     { screen: 'auszeichnungen', label: 'Auszeichnungen', icon: 'trophy' },
   ] },
@@ -149,8 +150,9 @@ export const NATIONAL_MENU: MainCat[] = [
   ] },
   { key: 'nt-stats', label: 'Wettbewerbe', icon: 'stats', dash: 'nationalteams', subs: [
     { screen: 'nationalteams', label: 'Nationalteams', icon: 'international' },
-    { screen: 'weltmeisterschaft', label: 'Weltmeisterschaft', icon: 'trophy' },
-    { screen: 'europameisterschaft', label: 'Europameisterschaft', icon: 'trophy' },
+    { screen: 'weltmeisterschaft', label: 'WM', icon: 'trophy' },
+    { screen: 'europameisterschaft', label: 'EM', icon: 'trophy' },
+    { screen: 'kontinentalturniere', label: 'Kontinentalturniere', icon: 'trophy' },
     { screen: 'table', label: 'Liga', icon: 'stats' },
     { screen: 'international', label: 'International', icon: 'international' },
     { screen: 'auszeichnungen', label: 'Auszeichnungen', icon: 'trophy' },

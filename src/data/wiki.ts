@@ -3554,29 +3554,41 @@ Antrittsgeld und Siegprämie (Auftaktpokal und Europäischer Gipfelpokal höher)
     id: 'national-teams',
     category: 'squad',
     title: 'Nationalmannschaften, Länderspiele, WM und EM',
-    keywords: ['nationalmannschaft', 'länderspiel', 'länderspielpause', 'abstellung', 'wm', 'em', 'weltmeisterschaft', 'europameisterschaft', 'turnier', 'bundestrainer', 'marktwert', 'nationalspieler', 'qualifikation', 'nations league'],
+    keywords: ['nationalmannschaft', 'länderspiel', 'länderspielpause', 'abstellung', 'wm', 'em', 'weltmeisterschaft', 'europameisterschaft', 'turnier', 'bundestrainer', 'marktwert', 'nationalspieler', 'qualifikation', 'nationenliga', 'kontinentalturniere', 'südamerikameisterschaft', 'afrikameisterschaft', 'asienmeisterschaft', 'ozeanienmeisterschaft', 'heimische liga'],
     body: `## Wo
 **Wettbewerbe › Nationalteams** zeigt unter „Übersicht“ die Nationalmannschaft deines Landes (Stärke, Platz in der Weltrangliste, Termine), das aktuelle Aufgebot, deine Nationalspieler, das laufende bzw. letzte Turnier mit Gruppen und K.-o.-Runden sowie Länderspiele und Turniersieger (alle Turniere: eigene Seiten Weltmeisterschaft und Europameisterschaft, siehe unten); der Reiter **Weltrangliste** zeigt die ganze Liste (siehe „Weltrangliste der Nationalmannschaften“). Im Spielerprofil stehen Länderspiele und Tore.
 
 ## Wer spielt mit?
-Alle Nationen der Spielwelt spielen – auch die, deren Spieler du nie siehst. Aufgebote stellt der jeweilige Nationaltrainer aus den Spielern der Spielwelt zusammen: drei Torhüter, dann die Besten nach Stärke, mit einer leichten persönlichen Note; ab Mitte 30 wird es schwer. Verletzte fahren nicht mit. Die Deutschen der DDR-Vereine spielen bis zur Einheit (3. Oktober 1990) für die DDR, danach für Deutschland.
+Alle Mitglieder des Weltverbands spielen – rund 210 Nationen, jede mit Flagge und Stärke je Epoche, auch die, deren Spieler du nie siehst. Aufgebote stellt der jeweilige Nationaltrainer aus den Spielern der Spielwelt zusammen: drei Torhüter, dann die Besten nach Stärke, mit einer leichten persönlichen Note; ab Mitte 30 wird es schwer. Verletzte fahren nicht mit. Die Deutschen der DDR-Vereine spielen bis zur Einheit (3. Oktober 1990) für die DDR, danach für Deutschland.
 
 ## Staaten, die es nicht mehr gibt
 Ein Land gilt für Spieler, Trainer und Mitarbeiter nur, solange es besteht. Bis 1992 heißt die Nationalität **Tschechoslowakei**, bis 1991 **Sowjetunion** und **Jugoslawien** – auch wenn die Herkunft eines Spielers „Kroatien“ oder „Russland“ ist. Am **1. Januar nach dem Zerfall** (1992 Sowjetunion und Jugoslawien, 1993 Tschechoslowakei) wechseln alle aktiven Spieler zur Nachfolge-Nation: Tschechien oder Slowakei, Russland oder Ukraine, Serbien, Kroatien, Bosnien-Herzegowina, Slowenien oder Nordmazedonien. Wer wohin gehört, steht fest: zuerst nach der Herkunft, dann nach dem Nachnamen, sonst fest je Spieler nach der Größe der Länder – beim nächsten Laden kommt dasselbe heraus. Einheimische eines Vereins im Ausland tragen die Nation seines Landes (Verein in der Slowakei: Slowakei, in der Ukraine: Ukraine, in Bulgarien: Bulgarien). Flagge und Text im Spielerprofil, Listen, der Filter „Land“ und die Aufgebote der Nationalmannschaften richten sich danach. Ältere Spielstände werden beim Laden einmalig umgestellt.
+Hat ein Land nicht genug Spieler in der Spielwelt, füllt der Verband sein Aufgebot mit Spielern aus der eigenen Liga auf: Sie stehen mit **„Spielt in der heimischen Liga“** statt eines Vereins im Aufgebot, altern von Jahr zu Jahr mit und verschwinden, sobald genug echte Spieler dieses Landes da sind.
 Die **Stärke** einer Nation ist die Startelf aus ihrem Aufgebot. Spielt der Großteil ihrer Spieler außerhalb der Spielwelt (Südamerika, Afrika, Asien), zählt die Grundstärke des Landes mehr.
 
 ## Länderspielpausen
 - **Bis 1995** einzelne Mittwochs-Länderspiele im September, Oktober, November, März und April.
-- **Ab 1996** Doppel-Fenster (Samstag + Mittwoch) im September, Oktober, November und März – die Liga pausiert dann. Ab 2018 heißt der Herbst in geraden Jahren **Nationenliga**, sonst geht es um die Qualifikation für das nächste Turnier.
+- **Ab 1996** Doppel-Fenster (Samstag + Mittwoch) im September, Oktober, November und März – die Liga pausiert dann.
+In den Fenstern laufen zuerst die **Qualifikationsgruppen** und die **Nationenliga**; wer gerade kein solches Spiel hat, bestreitet ein Freundschaftsspiel.
+
+## Qualifikation
+Jedes Turnier mit Qualifikation (WM je Kontinent, EM, Afrika-, Asien- sowie Nord- und Mittelamerikameisterschaft) hat echte Gruppen mit Hin- und Rückspielen. Gastgeber sind gesetzt. Die Plätze verteilen sich nach der Tabelle: bei vielen Plätzen die Ersten und Zweiten (dazu die besten Zweiten bzw. Dritten nach Punkten je Spiel), sonst die Gruppensieger. Gibt es mehr Gruppen als Plätze, spielen die Gruppensieger am Ende **Entscheidungsspiele** mit Hin- und Rückspiel. Die Gruppengröße richtet sich nach den Terminen bis zum Stichtag (40 Tage vor dem Anpfiff); was bis dahin nicht gespielt ist, wird dann nachgeholt. Beginnt dein Spiel mitten in einer Qualifikation, sind die bisherigen Spieltage schon gespielt. Die Südamerikameisterschaft und die Ozeanienmeisterschaft spielen alle Mitglieder bzw. die Besten ohne Qualifikation.
+
+## Nationenliga
+Ab 2018 spielt Europa im Herbst gerader Jahre die **Nationenliga**: Ligen A bis D mit Vierergruppen (2018 kleiner), Hin und Rück. Die Gruppensieger der Liga A spielen im Folgejahr die Endrunde (Halbfinale, Finale), Gruppensieger steigen auf, Gruppenletzte ab. Nord- und Mittelamerika hat ab 2019 eine eigene Nationenliga (Ligen A bis C, Endrunde im Folgejahr).
 Das Spiel legt die Termine in Wochen ohne dein eigenes Pflichtspiel. Abgestellte Spieler fehlen dir vom Vortag (Doppel-Fenster: ab Montag) bis zum letzten Spiel, kommen weniger frisch zurück und können sich verletzen (selten).
 
 ## WM und EM
-Gastgeber, Termine und Teilnehmerzahl wie historisch: EM 1976 mit 4 Teams, 1980–1992 mit 8, 1996–2012 mit 16, ab 2016 mit 24; WM 1978 mit 16, 1982–1994 mit 24, 1998–2022 mit 32, ab 2026 mit 48 (die zweiten Finalrunden-Gruppen 1978/1982 sind als K.-o.-Runden vereinfacht). Die Teilnehmer ergeben sich aus der Stärke mit etwas Qualifikations-Glück, bei der WM mit Plätzen je Kontinent. Kader: 22 Spieler bis 2000, 23 bis 2020, 26 ab 2021. Die WM 2022 in Katar läuft im Winter – die Liga pausiert dafür.
+Gastgeber, Termine und Teilnehmerzahl wie historisch: EM 1976 mit 4 Teams, 1980–1992 mit 8, 1996–2012 mit 16, ab 2016 mit 24; WM 1978 mit 16, 1982–1994 mit 24, 1998–2022 mit 32, ab 2026 mit 48 (die zweiten Finalrunden-Gruppen 1978/1982 sind als K.-o.-Runden vereinfacht). Die Teilnehmer kommen aus der Qualifikation (siehe unten), bei der WM mit Plätzen je Kontinent. Kader: 22 Spieler bis 2000, 23 bis 2020, 26 ab 2021. Die WM 2022 in Katar läuft im Winter – die Liga pausiert dafür.
 **25 Tage vor dem Anpfiff** stehen die Aufgebote fest; eine Woche vorher reisen die Spieler ins Quartier und bleiben weg, bis ihre Mannschaft ausscheidet. Danach kommen sie weniger frisch zur Vorbereitung.
 
+## Kontinentalturniere
+Unter **Wettbewerbe › Kontinentalturniere** wählst du im Reiter das Turnier: **Südamerika** (Südamerikameisterschaft, bis 1983 über Monate verteilt mit Hin- und Rückspielen, ab 1993 mit Gästen aus Nord- und Mittelamerika oder Asien), **Afrika** (ab 1976, 8 bis 24 Teams), **Asien** (ab 1976), **Nord-/Mittelamerika** (ab 1977, bis 1989 als Liga, ab 1991 im Sommer der ungeraden Jahre), **Ozeanien** (ab 1980), **Kontinentalmeister** (Turnier der Kontinentalmeister 1992–2017 mit Gastgeber, Weltmeister und den Kontinentalmeistern), **Duell** (Europameister gegen Südamerikameister 1985, 1993 und 2022) sowie die **Nationenliga** Europas und Nord-/Mittelamerikas. Gastgeber, Termine, Teilnehmerzahl und Modus folgen der echten Geschichte; danach geht es im gewohnten Rhythmus weiter. Die Seite zeigt wie bei WM und EM Gruppen, K.-o.-Runden oder Finalrunden, den Steckbrief und die Siegerliste – vor deinem Spielstart die echten Sieger. Über den Schalter **Endrunde | Qualifikation** siehst du die Gruppen der Qualifikation.
+Spieler deines Vereins fahren auch zu diesen Turnieren und fehlen dir dann (über Monate verteilte Turniere ausgenommen). Ein Titel steigert den Marktwert etwas weniger als ein WM- oder EM-Titel.
+
 ## Seiten Weltmeisterschaft und Europameisterschaft
-Unter **Wettbewerbe › Weltmeisterschaft** und **Wettbewerbe › Europameisterschaft** hat jedes Turnier eine eigene Seite. Oben rechts wählst du die Ausgabe (Pfeile blättern, die Liste nennt das laufende Turnier und das nächste geplante). Links stehen Gruppen und K.-o.-Runden – Ergebnisse wie immer erst ab ihrem Spieltag –, rechts oben Gastgeber, Termine, Modus, Sieger, Endspiel, das Abschneiden deines Landes und die Torjäger, rechts unten die **Siegerliste** (Klick öffnet das Turnier) bzw. umgeschaltet die **Titel je Land**.
-- Turniere, die im Spiel gespielt wurden, bleiben mit Gruppen und Spielen gespeichert (die letzten 24).
+Unter **Wettbewerbe › WM** und **Wettbewerbe › EM** hat jedes Turnier eine eigene Seite. Oben rechts wählst du die Ausgabe (Pfeile blättern, die Liste nennt das laufende Turnier und das nächste geplante). Links stehen Gruppen und K.-o.-Runden – Ergebnisse wie immer erst ab ihrem Spieltag –, rechts oben Gastgeber, Termine, Modus, Sieger, Endspiel, das Abschneiden deines Landes und die Torjäger, rechts unten die **Siegerliste** (Klick öffnet das Turnier) bzw. umgeschaltet die **Titel je Land**.
+- Turniere, die im Spiel gespielt wurden, bleiben mit Gruppen und Spielen gespeichert (die letzten 16 je Turnier).
 - Turniere **vor deinem Spielstart** (WM ab 1930, EM ab 1960) zeigen nur das echte Endspiel – grau in der Siegerliste. Die BR Deutschland zählt dort als Deutschland.
 - Aus älteren Spielständen kennt das Spiel für frühere Turniere nur Sieger, Finalist und Torschützenkönig.
 
@@ -3598,7 +3610,7 @@ Zusätzlich zum Verein kannst du eine Nationalmannschaft betreuen – siehe „N
 
 ## Wie wird gerechnet?
 Wie bei der bekannten Elo-Weltrangliste des Fußballs: Jede Nation hat Punkte, jedes Länderspiel verschiebt sie. Wer gewinnt, bekommt Punkte vom Verlierer – umso mehr, je stärker der Gegner war, je wichtiger das Spiel und je deutlicher das Ergebnis.
-- **Gewicht:** WM-Endrunde 60, EM-Endrunde 50, Qualifikation und Nationenliga 40, Freundschaftsspiel 20.
+- **Gewicht:** WM-Endrunde 60, EM-Endrunde und Kontinentalturniere 50, Qualifikation, Nationenliga und Ozeanienmeisterschaft 40, Freundschaftsspiel 20.
 - **Deutlichkeit:** Sieg mit zwei Toren ×1,5, mit drei ×1,75, danach je Tor ein Achtel mehr.
 - **Heimvorteil:** die Heimmannschaft wird mit 100 Punkten mehr gerechnet – ein Heimsieg bringt deshalb weniger als ein Auswärtssieg. Bei WM und EM spielt nur der Gastgeber zu Hause.
 - **Elfmeterschießen** zählt als Unentschieden, ein Sieg nach Verlängerung als Sieg.

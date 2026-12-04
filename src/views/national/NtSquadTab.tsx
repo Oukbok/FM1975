@@ -2,6 +2,7 @@
 // Name, Position, Stärke, Alter, Verein, Form/Verletzung) mit Haken „Aufgebot“ und „Elf“ |
 // Dein Aufgebot (Stärke gegen Vorschlag des Co-Trainers, Bestätigen) | Startelf & Formation.
 // Logik game/national/nationalPick.ts.
+import { HOME_LEAGUE_TEXT } from '../../game/national/fill';
 import { useState } from 'react';
 import type { Game } from '../../game/state';
 import type { Position } from '../../types';
@@ -45,7 +46,7 @@ export function NtSquadTab({ g, onChange }: { g: Game; onChange: () => void }) {
           <div className="ntj-list">{last.map((c) => (
             <div key={c.id} className="ntj-prow" data-pid={c.full ? c.id : undefined}>
               <PosBadge pos={c.pos as Position} /><span className="ntj-pname">{c.full ? <PlayerLink id={c.id}>{c.name}</PlayerLink> : c.name}</span>
-              <span className="ntj-club"><ClubLink id={c.clubId}>{cName(c.clubId)}</ClubLink></span><b style={{ color: vColor(c.ov) }}>{c.ov}</b>
+              <span className="ntj-club">{c.clubId ? <ClubLink id={c.clubId}>{cName(c.clubId)}</ClubLink> : <span className="muted">{HOME_LEAGUE_TEXT}</span>}</span><b style={{ color: vColor(c.ov) }}>{c.ov}</b>
             </div>
           ))}</div>
         </DashBox>
@@ -79,7 +80,7 @@ export function NtSquadTab({ g, onChange }: { g: Game; onChange: () => void }) {
         <td className="ctr">{pl ? <PosBadge p={pl} /> : <PosBadge pos={c.pos} />}</td>
         <td className="num"><b className="mk-ov" style={{ color: vColor(c.ov) }}>{c.ov}</b></td>
         <td className="num">{c.age}</td>
-        <td className="ntj-club"><ClubLink id={c.clubId}>{cName(c.clubId)}</ClubLink></td>
+        <td className="ntj-club">{c.clubId ? <ClubLink id={c.clubId}>{cName(c.clubId)}</ClubLink> : <span className="muted">{HOME_LEAGUE_TEXT}</span>}</td>
         <td className="ctr">{hurt ? <span className="ntj-hurt" title={hurt.description}>verletzt {hurt.daysRemaining} T.</span> : pl ? <PlayerForm p={pl} size={18} /> : <span className="dim">–</span>}</td>
       </tr>
     );

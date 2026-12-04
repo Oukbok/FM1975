@@ -1,5 +1,6 @@
 // Gemeinsame Bausteine des Länderprofils (components/country/): Reiter-Props, kurze
 // Ligatabelle, Spielerzeile mit Gesicht/Position/Verein/Stärke.
+import { HOME_LEAGUE_TEXT } from '../../game/national/fill';
 import type { SeasonLine } from '../../game/nationSquadLines';
 import type { Game } from '../../game/state';
 import type { CompSnapshot } from '../../game/competitionView';
@@ -52,7 +53,7 @@ export function NatRow({ g, p, rank, caps = false, line }: { g: Game; p: NatPlay
       <span className="cnx-pname"><PlayerLink id={p.id}>{p.name}</PlayerLink></span>
       <span className="cnx-pos"><PosBadge pos={p.pos as Position} /></span>
       <span className="cnx-age">{p.age ? `${p.age} J.` : ''}</span>
-      <span className="cnx-club">{p.clubId ? <TeamName g={g} id={p.clubId} season={g.season} size={16} /> : <span className="muted">vereinslos</span>}</span>
+      <span className="cnx-club">{p.clubId ? <TeamName g={g} id={p.clubId} season={g.season} size={16} /> : <span className="muted">{(p as { fill?: boolean }).fill ? HOME_LEAGUE_TEXT : 'vereinslos'}</span>}</span>
       {caps && <>
         {/* Wunsch Pascal: statt „Spiele · Tore“ seit Spielbeginn die Saisonbilanz im Verein (game/nationSquadLines.ts) */}
         <span className="cnx-num" title={p.goals ? `${p.goals} Länderspieltore` : undefined}>{p.caps || '–'}</span>

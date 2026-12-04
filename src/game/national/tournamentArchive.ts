@@ -2,14 +2,17 @@
 // WM/EM-Archiv + Daten für Wettbewerbe › Weltmeisterschaft / Europameisterschaft
 // (Wunsch Pascal 12/2026). Ein beendetes Turnier wird schlank aufbewahrt
 // (`NationalState.past`, optional: Gruppen, Spiele ohne Torschützen, Ergebnisse,
-// Torjäger-Top 10; Aufgebote/Namen/Stärken fallen weg) – höchstens PAST_MAX Turniere.
+// Torjäger-Top 10; Aufgebote/Namen/Stärken fallen weg) – höchstens PAST_MAX Turniere je Art
+// (WM, EM und die Kontinentalturniere aus data/continentalCups.ts).
 // Ausgaben vor dem Spielstart kommen aus data/nationalHistory.ts (nur Endspiel),
 // ältere Spielstände ohne `past` zeigen ihre Turniere aus `archive` (nur Ergebnis).
 // =============================================================================
 import type { Game } from '../state';
 import { HISTORIC_TOURNAMENTS } from '../../data/nationalHistory';
+import { HISTORIC_CUPS } from '../../data/continentalHistory';
+import { CUPS, cupsStartingIn } from '../../data/continentalCups';
 import { tournamentsOfYear, type TournamentKind } from '../../data/nationalTeams';
-import type { NtGroup, NtMatch, Tournament } from './tournament';
+import { FINAL_GROUP, isGroupStage, type NtGroup, type NtMatch, type Tournament } from './tournament';
 import { hostPick, nationalState, type NationalState } from './nationalGame';
 import { natTournamentName } from '../../data/competitions/overrides';
 import { homeNat } from '../registrationGame';
@@ -24,7 +27,7 @@ export interface PastTournament {
   /** Torjäger: [Name, Nation, Tore], beste 10. */
   top: [string, string, number][];
 }
-const PAST_MAX = 24;
+const PAST_MAX = 16;
 
 /** Torjäger eines Turniers (nur Spiele bis `upTo`). */
 export function tournamentScorers(t: Tournament, upTo: string): [string, string, number][] {
@@ -43,7 +46,8 @@ export function archiveTournament(st: NationalState, t: Tournament): void {
     groups: t.groups, matches: t.matches.map(({ scorers: _s, ...m }) => m),
     winner: t.winner, runnerUp: t.runnerUp, result: t.result, top: tournamentScorers(t, t.end),
   });
-  if (past.length > PAST_MAX) past.splice(0, past.length - PAST_MAX);
+  const same = past.filter((p) => p.kind === t.kind);
+  if (same.length > PAST_MAX) { const drop = new Set(same.slice(0, same.length - PAST_MAX)); st.past = past.filter((p) => !drop.has(p)); }
 }
 
 /** Archiviertes Turnier in der Form, die TournamentBox erwartet. */
@@ -80,7 +84,9 @@ export function tournamentEditions(g: Game, kind: TournamentKind): Edition[] {
   const out = new Map<number, Edition>();
   const name = (y: number) => natTournamentName(kind, y);
   // Vor dem Start: echte Geschichte (wird von Spieldaten überschrieben).
-  for (const h of HISTORIC_TOURNAMENTS) if (h.kind === kind && h.year <= startYear) {
+  // (Ausgaben, die beim Spielstart noch laufen oder bevorstehen – z. B. Südamerika 1975 ab Mitte Juli –, spielt das Spiel selbst.)
+  const upcoming = (h: { kind: TournamentKind; year: number }) => (CUPS.find((c) => c.kind === h.kind && c.year === h.year)?.end ?? '') >= today;
+  for (const h of [...HISTORIC_TOURNAMENTS, ...HISTORIC_CUPS]) if (h.kind === kind && h.year <= startYear && !upcoming(h)) {
     out.set(h.year, { kind, year: h.year, name: name(h.year), place: h.place, hosts: h.hosts, teamCount: h.teams, source: 'history', winner: h.winner, runnerUp: h.runnerUp, score: h.score, top: [] });
   }
   for (const a of st.archive) if (a.kind === kind) {
@@ -90,8 +96,8 @@ export function tournamentEditions(g: Game, kind: TournamentKind): Edition[] {
     const t = pastAsTournament(p);
     out.set(p.year, { kind, year: p.year, name: name(p.year), place: p.place, hosts: p.hosts, start: p.start, end: p.end, teamCount: p.teams.length, source: 'past', t, winner: p.winner, runnerUp: p.runnerUp, score: finalScore(t), home: p.result[home] ?? 'nicht qualifiziert', top: p.top });
   }
-  const cur = st.tourn;
-  if (cur && cur.kind === kind && today >= cur.nominate) {
+  const cur = [st.tourn, ...(st.cups ?? [])].filter((x) => x && x.kind === kind && today >= x.nominate).pop();
+  if (cur) {
     const over = today > cur.end;
     out.set(cur.year, {
       kind, year: cur.year, name: name(cur.year), place: cur.place, hosts: cur.hosts, start: cur.start, end: cur.end, teamCount: cur.teams.length,
@@ -102,7 +108,7 @@ export function tournamentEditions(g: Game, kind: TournamentKind): Edition[] {
   // Nächste geplante Ausgabe (noch ohne Aufgebote).
   const y = parseInt(today.slice(0, 4), 10);
   for (let k = 0; k <= 4; k++) {
-    const def = tournamentsOfYear(y + k, hostPick).find((d) => d.kind === kind);
+    const def = kind === 'WM' || kind === 'EM' ? tournamentsOfYear(y + k, hostPick).find((d) => d.kind === kind) : cupsStartingIn(y + k, hostPick).find((d) => d.kind === kind);
     if (!def || def.end < today) continue;
     if (!out.has(def.year)) out.set(def.year, { kind, year: def.year, name: name(def.year), place: def.place || '', hosts: def.hosts, start: def.start, end: def.end, teamCount: def.teams, source: 'plan', top: [] });
     break;
@@ -126,9 +132,15 @@ export function modeText(e: Edition): string {
   const t = e.t;
   const n = t ? t.teams.length : e.teamCount;
   if (!t) return n ? `${n} Mannschaften` : '';
-  const ko = t.matches.filter((m) => !m.stage.startsWith('G'));
+  const ko = t.matches.filter((m) => !isGroupStage(m.stage));
   const first = ko[0]?.stage;
   const firstName: Record<string, string> = { R32: 'Sechzehntelfinale', R16: 'Achtelfinale', QF: 'Viertelfinale', SF: 'Halbfinale', F: 'Finale' };
-  if (!t.groups.length) return `${n} Mannschaften, K.-o. ab dem ${firstName[first] ?? 'Halbfinale'}`;
-  return `${n} Mannschaften, ${t.groups.length} Gruppen à ${t.groups[0].teams.length}, dann ${first ? (firstName[first] ?? first) : 'K.-o.'}`;
+  const twice = t.spread ? ', Hin- und Rückspiele' : '';
+  if (!t.groups.length) return `${n} Mannschaften, K.-o. ab dem ${firstName[first] ?? 'Halbfinale'}${twice}`;
+  const pre = t.groups.filter((gr) => gr.name !== FINAL_GROUP);
+  if (pre.length === 1 && !ko.length) return `${n} Mannschaften, jeder gegen jeden${twice}`;
+  const sizes = [...new Set(pre.map((gr) => gr.teams.length))].sort((a, b) => a - b).join(' bzw. ');
+  const byes = n - pre.reduce((a, gr) => a + gr.teams.length, 0);
+  const then = t.groups.some((gr) => gr.name === FINAL_GROUP) ? 'Finalrunde jeder gegen jeden' : first ? (firstName[first] ?? first) : 'K.-o.';
+  return `${n} Mannschaften, ${pre.length} Gruppen à ${sizes}${byes ? ` (${byes === 1 ? 'Titelverteidiger' : `${byes} Mannschaften`} gesetzt)` : ''}, dann ${then}${twice}`;
 }

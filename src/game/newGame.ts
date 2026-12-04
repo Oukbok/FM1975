@@ -90,6 +90,7 @@ import { ensureContinents } from './continents';
 import { ensureOverseas } from './overseasLeagues';
 import { investorSeason } from './worldInvestors';
 import { ensureRanking } from './national/ranking';
+import { startQualifications } from './national/nationalGame';
 import { startWorldPlaces } from './worldPlacesSeed';
 import { startShirtNumbers } from './shirtMigration';
 import { FACE_NAME_VERSION } from './faceNameMigration';
@@ -381,6 +382,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   g0.natV = NAT_VERSION; // neue Spiele erzeugen die Nationalitäten bereits zum Spieldatum (data/nationEras.ts)
   syncNationalities(g0);
   ensureRanking(g0); // Weltrangliste der Nationalmannschaften aus den historischen Stützwerten (game/national/ranking.ts)
+  startQualifications(g0); // laufende Qualifikationsgruppen gleich sichtbar (game/national/qualification.ts)
   ensureContinents(g0); // andere Kontinente: Meister + Kontinentalpokale im Hintergrund (game/continents.ts)
   ensureWorldHeads(g0, true); // Cheftrainer aller Vereine ohne vollen Kader (game/worldCoaches.ts)
   startWorldPlaces(g0); // Platzierungs-Historie der Auslandsvereine aus den Weltdaten vor dem Startjahr

@@ -13,8 +13,11 @@ import { NATION_BY_CODE, NATIONS, SUCCESSOR, baseStrength, nationExists, squadSi
 import { WP_FIELD as W } from '../worldPool';
 import { hashStr } from '../../engine/leagues';
 import { isDdrClub } from '../ddrHome';
+import { clearFillCache, fillFor } from './fill';
 
-export interface Cand { id: string; name: string; nat: string; pos: Position; ov: number; age: number; clubId: string; full: boolean }
+export interface Cand { id: string; name: string; nat: string; pos: Position; ov: number; age: number; clubId: string; full: boolean;
+  /** Erzeugter Nationalspieler aus der heimischen Liga (game/national/fill.ts, nicht im Spielstand). */
+  fill?: boolean }
 
 const yearOf = (iso: string) => parseInt(iso.slice(0, 4), 10);
 
@@ -32,7 +35,13 @@ function nationForCode(code: string, year: number): string | null {
   return null;
 }
 
-let cache: { key: string; by: Map<string, Cand[]> } | null = null;
+let cache: { key: string; by: Map<string, Cand[]>; real: Map<string, number> } | null = null;
+
+/** Zahl der echten Kandidaten (ohne erzeugte Spieler) je Nation am Tag. */
+export function realDepth(g: Game, nat: string, date = g.calendar.currentDate): number {
+  candidatesByNation(g, date);
+  return cache?.real.get(nat) ?? 0;
+}
 
 /** Alle Kandidaten je Nation (zwischengespeichert je Tag). */
 export function candidatesByNation(g: Game, date = g.calendar.currentDate): Map<string, Cand[]> {
@@ -62,8 +71,16 @@ export function candidatesByNation(g: Game, date = g.calendar.currentDate): Map<
     if (!nat) continue;
     add({ id: w[W.id], name: `${w[W.first]} ${w[W.last]}`, nat, pos: w[W.pos], ov: w[W.ov], age, clubId: w[W.club], full: false });
   }
+  // Länder mit zu wenigen Spielern in der Spielwelt: Nationalspieler aus der heimischen Liga erzeugen.
+  const real = new Map<string, number>();
+  for (const nat of activeNations(year)) {
+    const l = by.get(nat) ?? [];
+    real.set(nat, l.length);
+    const add2 = fillFor(nat, year, l.length, l.filter((c) => c.pos === 'TW').length);
+    if (add2.length) by.set(nat, [...l, ...add2]);
+  }
   for (const l of by.values()) l.sort((a, b) => b.ov - a.ov);
-  cache = { key, by };
+  cache = { key, by, real };
   return by;
 }
 
@@ -139,14 +156,14 @@ export function activeNations(year: number): string[] {
 /** Stärke aller Nationen (zwischengespeichert je Tag). */
 let rankCache: { key: string; v: Map<string, number> } | null = null;
 /** Zwischenspeicher leeren (game/resetModuleState.ts; die Schlüssel kennen den Spielstand nicht). */
-export function clearNationalCache(): void { cache = null; rankCache = null; tasteMemo = { year: -1, m: new Map() }; }
+export function clearNationalCache(): void { cache = null; rankCache = null; tasteMemo = { year: -1, m: new Map() }; clearFillCache(); }
 export function allStrengths(g: Game, date = g.calendar.currentDate): Map<string, number> {
   const key = `${date}|${Object.keys(g.players).length}`;
   if (rankCache?.key === key) return rankCache.v;
   const year = yearOf(date);
   const v = new Map<string, number>();
   const by = candidatesByNation(g, date);
-  for (const nat of activeNations(year)) v.set(nat, nationStrength(nat, pickSquad(g, nat, date), year, by.get(nat)?.length ?? 0));
+  for (const nat of activeNations(year)) v.set(nat, nationStrength(nat, pickSquad(g, nat, date), year, cache?.real.get(nat) ?? by.get(nat)?.length ?? 0));
   rankCache = { key, v };
   return v;
 }

@@ -4,10 +4,14 @@
 // dem Spielstart nur mit Endspiel), rechts oben Turnier-Steckbrief mit Torjägern,
 // rechts unten Siegerliste bzw. Titel je Nation. Daten: game/national/tournamentArchive.ts.
 // Name im Kopf folgt dem Datensatz (natTournamentName), das Menü sagt immer WM/EM aus.
+// Wettbewerbe › Kontinentalturniere: dieselbe Seite je Turnier, Auswahl über das dritte
+// Menü (Südamerika | Afrika | Asien | Nord-/Mittelamerika | Ozeanien | Kontinentalmeister).
 // =============================================================================
 import { Fragment, useMemo, useState } from 'react';
 import type { Game } from '../../../game/state';
-import type { TournamentKind } from '../../../data/nationalTeams';
+import { NATION_BY_CODE, confOf, type TournamentKind } from '../../../data/nationalTeams';
+import { CHAMP_LABEL, KIND_CONF, KIND_NAME, KIND_SHORT } from '../../../data/continentalCups';
+import { SubTabsPage, useSubTab } from '../../../ui/SubTabs';
 import { modeText, titleCounts, tournamentEditions, type Edition } from '../../../game/national/tournamentArchive';
 import { natName } from '../../../game/national/nationalGame';
 import { activeJob } from '../../../game/national/nationalJob';
@@ -18,6 +22,7 @@ import Icon from '../../../components/Icon';
 import { NatFlag, NatName } from '../../../components/competition/CountryFlag';
 import { LinkedText } from '../../../ui/LinkedText';
 import { TournamentBox } from '../NationalView';
+import { QualificationBox, hasQualification } from './QualificationBox';
 
 const fmtD = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
 const Flags = ({ hosts }: { hosts: string[] }) => <>{hosts.map((h) => <NatFlag key={h} nat={h} />)}</>;
@@ -26,19 +31,26 @@ const optLabel = (e: Edition) => `${e.year}${e.source === 'plan' ? ' (geplant)' 
 export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
   const today = g.calendar.currentDate;
   const eds = useMemo(() => tournamentEditions(g, kind), [g, kind, today]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Vorauswahl: laufendes Turnier, sonst das letzte mit Ergebnis.
-  const def = eds.find((e) => e.source === 'live') ?? eds.find((e) => e.source !== 'plan') ?? eds[0];
+  // Vorauswahl: laufendes Turnier, dann das nächste mit laufender Qualifikation, sonst das letzte mit Ergebnis.
+  const def = eds.find((e) => e.source === 'live') ?? eds.find((e) => e.source === 'plan' && hasQualification(g, kind, e.year)) ?? eds.find((e) => e.source !== 'plan') ?? eds[0];
   const [sel, setSel] = useState<number | null>(null);
   const e = eds.find((x) => x.year === sel) ?? def;
   const idx = e ? eds.indexOf(e) : -1;
   const home = homeNat(g);
   const job = activeJob(g);
   const [list, setList] = useState<'sieger' | 'titel'>('sieger');
+  // Endrunde oder Qualifikation/Ligaphase (falls im Spielstand vorhanden).
+  const [view, setView] = useState<'end' | 'qual'>('end');
+  const hasQ = !!e && hasQualification(g, kind, e.year);
+  const showQ = hasQ && (view === 'qual' || !e?.t);
+  const qName = kind === 'NL' || kind === 'NN' ? 'Ligaphase' : 'Qualifikation';
   const titles = useMemo(() => titleCounts(eds), [eds]);
-  const label = kind === 'WM' ? 'Weltmeisterschaft' : 'Europameisterschaft';
+  const label = KIND_NAME[kind];
 
   const header = (
     <span className="cmp-select">
+      {hasQ && e?.t && <span className="ncx-view">{([['end', 'Endrunde'], ['qual', qName]] as const).map(([k, l]) => (
+        <button key={k} type="button" className={`dchip ${(k === 'qual') === showQ ? 'on' : ''}`} onClick={() => setView(k)}>{l}</button>))}</span>}
       {/* Liste neueste zuerst: „vorherige Ausgabe“ = weiter hinten */}
       <button className="b3 b3-icon" disabled={idx < 0 || idx >= eds.length - 1} onClick={() => setSel(eds[idx + 1].year)} title="Vorheriges Turnier" aria-label="Vorheriges Turnier"><Icon name="navPrev" size={18} /></button>
       <Select className="dselect ncx-year" width={150} popWidth={200} value={String(e?.year ?? '')} onChange={(v) => setSel(Number(v))} title="Turnier">
@@ -52,7 +64,8 @@ export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
     <DashPage className="ncx-page">
       <DashBox span={2} rows={2} className="ncx-main" right={header} info="nationalteams"
         title={e ? <span className="kv-flag">{e.name} {e.year}{e.place ? <> <LinkedText g={g} text={e.place} /></> : ''}<Flags hosts={e.hosts} /></span> : label}>
-        {!e ? <Empty icon="trophy">Noch kein Turnier bekannt.</Empty>
+        {!e ? <Empty icon="trophy">{kind === 'NL' ? 'Die Nationenliga beginnt im Herbst 2018.' : kind === 'NN' ? 'Die Nationenliga Nord- und Mittelamerikas beginnt im Herbst 2019.' : 'Noch kein Turnier bekannt.'}</Empty>
+          : showQ ? <QualificationBox g={g} kind={kind} year={e.year} home={home} mine={job?.nat} />
           : e.t ? <TournamentBox t={e.t} today={today} home={home} mine={job?.nat} />
             : e.source === 'plan' ? <Empty icon="schedule">Anpfiff am {fmtD(e.start!)} – Teilnehmer, Aufgebote und Spielplan stehen 25 Tage vor dem Anpfiff fest.</Empty>
               : <FinalOnly e={e} />}
@@ -63,8 +76,8 @@ export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
           <KV k="Gastgeber" v={e.hosts.length ? <span className="kv-flag">{e.hosts.map((h, i) => <Fragment key={h}>{i ? ', ' : ''}<NatName nat={h}>{natName(h)}</NatName> <NatFlag nat={h} /></Fragment>)}</span> : e.place.replace(/^in /, '')} />
           {e.start && e.end && <KV k="Termine" v={`${fmtD(e.start)} – ${fmtD(e.end)}`} />}
           {modeText(e) && <KV k="Modus" v={modeText(e)} />}
-          {e.winner && <KV k={kind === 'WM' ? 'Weltmeister' : 'Europameister'} v={<span className="kv-flag"><NatFlag nat={e.winner} /> <NatName nat={e.winner}>{natName(e.winner)}</NatName></span>} strong />}
-          {e.runnerUp && <KV k="Finalist" v={<span className="kv-flag"><NatFlag nat={e.runnerUp} /> <NatName nat={e.runnerUp}>{natName(e.runnerUp)}</NatName></span>} />}
+          {e.winner && <KV k={CHAMP_LABEL[kind]} v={<span className="kv-flag"><NatFlag nat={e.winner} /> <NatName nat={e.winner}>{natName(e.winner)}</NatName></span>} strong />}
+          {e.runnerUp && <KV k={e.t && !e.t.matches.some((m) => m.stage === 'F') ? 'Zweiter' : 'Finalist'} v={<span className="kv-flag"><NatFlag nat={e.runnerUp} /> <NatName nat={e.runnerUp}>{natName(e.runnerUp)}</NatName></span>} />}
           {e.score && <KV k="Finale" v={e.score} />}
           {e.home && <KV k={<NatName nat={home}>{natName(home)}</NatName>} v={e.home} />}
           {e.top.length > 0 && <>
@@ -127,3 +140,19 @@ function FinalOnly({ e }: { e: Edition }) {
 
 export const WorldCupView = ({ g }: { g: Game }) => <NationsCupView g={g} kind="WM" />;
 export const EuroChampView = ({ g }: { g: Game }) => <NationsCupView g={g} kind="EM" />;
+
+/** Wettbewerbe › Kontinentalturniere (drittes Menü je Turnier, Vorauswahl: Turnier des eigenen Kontinents). */
+const CUP_TABS: TournamentKind[] = ['SA', 'AF', 'AS', 'NA', 'OC', 'KM'];
+export function ContinentalCupsView({ g }: { g: Game }) {
+  const y = parseInt(g.calendar.currentDate.slice(0, 4), 10);
+  const homeConf = confOf(NATION_BY_CODE[homeNat(g)], y);
+  const own = CUP_TABS.find((k) => KIND_CONF[k] === homeConf) ?? (homeConf === 'UEFA' && y >= 2018 ? 'NL' : 'SA');
+  const [tab, setTab] = useSubTab<TournamentKind>('nat-cups', own);
+  const tabs = [...CUP_TABS.map((k) => ({ id: k, label: KIND_SHORT[k] })), { id: 'FI' as TournamentKind, label: 'Duell' },
+    { id: 'NL' as TournamentKind, label: 'Nationenliga' }, { id: 'NN' as TournamentKind, label: 'Nationenliga N/M' }];
+  return (
+    <SubTabsPage tabs={tabs} active={tab} onSelect={setTab}>
+      <NationsCupView key={tab} g={g} kind={tab} />
+    </SubTabsPage>
+  );
+}

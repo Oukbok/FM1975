@@ -7,8 +7,10 @@ import { processDay, type DayUi } from '../src/game/day';
 import { findOwnMatchDue, quickSimOwnMatch } from '../src/game/ownMatch';
 import { nationalState } from '../src/game/national/nationalGame';
 import { tournamentEditions } from '../src/game/national/tournamentArchive';
-import { allStrengths } from '../src/game/national/pool';
+import { allStrengths, candidatesByNation, pickSquad, realDepth } from '../src/game/national/pool';
+import { fillPool, isFillId } from '../src/game/national/fill';
 import { buildTournament } from '../src/game/national/tournament';
+import { NATION_BY_CODE, confOf } from '../src/data/nationalTeams';
 import { intlValueFactor } from '../src/engine/clubEconomy';
 import { ownFixtures } from '../src/game/trainingWeek';
 import { TOURNAMENTS } from '../src/data/nationalTeams';
@@ -32,6 +34,22 @@ for (const teams of [4, 8, 16, 24, 32, 48]) {
   const n = new Set(t.teams).size;
   ok(n === teams && final.length === 1 && t.winner && t.result[t.winner] && t.matches.every((m) => m.date >= def.start && m.date <= def.end),
     `${def.kind} ${def.year}: ${n} Teams, ${t.matches.length} Spiele, Sieger ${t.winner}, Finale ${final[0]?.a}–${final[0]?.b} am ${final[0]?.date}`);
+}
+
+// Erzeugte Nationalspieler (fill.ts): Länder ohne Spieler in der Spielwelt bekommen ein volles Aufgebot.
+{
+  const d = g.calendar.currentDate, by = candidatesByNation(g, d);
+  for (const nat of ['BOL', 'KEN', 'THA', 'FIJ', 'HAI']) {
+    const sq = pickSquad(g, nat, d);
+    const gk = sq.filter((c) => c.pos === 'TW').length;
+    ok(sq.length === 22 && gk === 3 && sq.every((c) => isFillId(c.id) && c.clubId === '' && c.name.includes(' ')) && realDepth(g, nat, d) === 0,
+      `${nat}: Aufgebot ${sq.length} erzeugte Spieler (${gk} Torhüter), z. B. ${sq[0]?.name} ${sq[0]?.ov}, Stärke ${Math.round(allStrengths(g, d).get(nat) ?? 0)}`);
+  }
+  const ger = by.get('GER') ?? [];
+  ok(!ger.some((c) => c.fill), `Deutschland ohne erzeugte Spieler (${ger.length} Kandidaten)`);
+  const a = fillPool('BOL', 1980).find((c) => c.id === 'nf~BOL~1958~0'), b = fillPool('BOL', 1984).find((c) => c.id === 'nf~BOL~1958~0');
+  ok(!!a && !!b && a.name === b.name && b.age === a.age + 4, `derselbe erzeugte Spieler über die Jahre: ${a?.name} ${a?.age} → ${b?.age} Jahre (${a?.ov} → ${b?.ov})`);
+  ok(!(by.get('SMR')), 'San Marino 1975 noch nicht im Weltverband');
 }
 
 let awaySeen = 0, clash = 0;
@@ -70,6 +88,26 @@ if (until >= '1976-06-21') {
   const tp = capped.find((p) => p.intl?.tourn?.length);
   ok(tp && intlValueFactor(tp, 1976) > 1, `Turnierteilnehmer mit Marktwert-Faktor ${tp ? intlValueFactor(tp, 1976).toFixed(2) : '-'}`);
   ok(!Object.values(g.players).some((p) => p.availability === 'international' && !st.away[p.id]), 'alle Abgestellten zurück');
+  // Kontinentalturniere (data/continentalCups.ts) laufen neben WM/EM.
+  for (const [kind, year, n] of [['SA', 1975, 10], ['AF', 1976, 8], ['AS', 1976, 6]] as const) {
+    const p = st.past?.find((x) => x.kind === kind && x.year === year);
+    const conf = { SA: 'CONMEBOL', AF: 'CAF', AS: 'AFC' }[kind];
+    ok(p && p.teams.length === n && p.winner && p.result[p.winner] && p.teams.every((c) => confOf(NATION_BY_CODE[c], year) === conf),
+      `${kind} ${year}: ${p ? `${p.teams.length} Teams, ${p.matches.length} Spiele, Sieger ${p.winner} (${p.result[p.winner]}) vor ${p.runnerUp}` : 'fehlt'}`);
+  }
+  // Qualifikationsgruppen (qualification.ts): EM 1976 aus der Gruppenphase, Gastgeber gesetzt.
+  const q = (st.quals ?? []).find((x) => x.key === 'EM 1976|UEFA');
+  const em76 = st.past?.find((p) => p.kind === 'EM' && p.year === 1976);
+  ok(q?.done && q.qualified?.length === 3 && em76 && q.qualified.every((c) => em76.teams.includes(c)) && q.fx.every((f) => f.ga != null),
+    `EM-Qualifikation 1976: ${q ? `${q.groups.length} Gruppen, ${q.fx.length} Spiele, qualifiziert ${q.qualified?.join(', ')} + Gastgeber` : 'fehlt'}`);
+  const qm = st.windows.flatMap((w) => w.matches).filter((m) => m.stage === 'EM-Qualifikation');
+  ok(qm.length > 0 && qm.every((m) => confOf(NATION_BY_CODE[m.a], 1975) === 'UEFA'), `EM-Qualifikationsspiele in den Fenstern: ${qm.length}, nur Europa`);
+  const af = (st.quals ?? []).find((x) => x.key.startsWith('AF 1978'));
+  ok(af && af.groups.length > 0, `Qualifikation Afrika 1978 läuft: ${af ? `${af.groups.length} Gruppen, ${af.fx.filter((f) => f.ga != null).length}/${af.fx.length} gespielt` : 'fehlt'}`);
+  const sa = tournamentEditions(g, 'SA');
+  ok(sa.some((e) => e.year === 1975 && e.source === 'past') && sa.some((e) => e.year === 1967 && e.source === 'history' && e.winner === 'URU'), `Südamerika-Ausgaben: ${sa.slice(0, 4).map((e) => `${e.year}/${e.source}`).join(' ')} …`);
+  const bra = Object.values(g.players).filter((p) => p.nationality === 'BRA' && p.intl?.tourn?.some((x) => x.t === 'SA 1975'));
+  ok(bra.length > 0 || !Object.values(g.players).some((p) => p.nationality === 'BRA'), `Brasilianer mit Einsätzen in der Südamerikameisterschaft 1975: ${bra.length}`);
 }
 runJobChecks(ok, until >= '1976-06-21');
 runNationEraChecks(ok); // aufgelöste Staaten (legt eigene Spiele an – zuletzt)

@@ -145,7 +145,23 @@ export function baseStrength(n: NationDef, year: number): number {
 /** Nachfolger einer zerfallenen Nation (Spieler mit altem Kürzel spielen dort). */
 export const SUCCESSOR: Record<string, string> = { URS: 'RUS', YUG: 'SRB', TCH: 'CZE', GDR: 'GER', YAR: 'YEM', YMD: 'YEM', ANT: 'CUW' };
 
-export type TournamentKind = 'WM' | 'EM';
+/** WM/EM und die Turniere aus data/continentalCups.ts (Südamerika, Afrika, Asien, Nord-/Mittelamerika,
+ *  Ozeanien, Turnier der Kontinentalmeister, Duell der Kontinentalmeister, Endrunden der Nationenliga
+ *  Europa `NL` und Nord-/Mittelamerika `NN`). */
+export type TournamentKind = 'WM' | 'EM' | 'SA' | 'AF' | 'AS' | 'NA' | 'OC' | 'KM' | 'FI' | 'NL' | 'NN';
+/** Format eines Turniers abseits der WM/EM-Standards (game/national/tournament.ts). */
+export interface CupFormat {
+  /** Gruppen (0 = gleich K.-o.) und wie viele je Gruppe weiterkommen. */
+  groups: number; adv: number;
+  /** Beste Gruppen-(adv+1)-te, die zusätzlich weiterkommen. */
+  best?: number;
+  /** Gesetzt bis zur K.-o.-Runde (Titelverteidiger der Südamerikameisterschaft 1975–1987). */
+  bye?: string[];
+  /** Statt K.-o.: Finalrunde als Gruppe (jeder gegen jeden). */
+  final?: 'group';
+  /** Alle in einer Gruppe (Tabelle entscheidet), `double` = Hin- und Rückspiel. */
+  league?: boolean; double?: boolean;
+}
 export interface TournamentDef {
   kind: TournamentKind;
   year: number;
@@ -155,6 +171,12 @@ export interface TournamentDef {
   teams: number;
   /** Ort für Texte („in Argentinien“). */
   place: string;
+  /** Abweichendes Format (sonst aus der Teilnehmerzahl wie WM/EM). */
+  fmt?: CupFormat;
+  /** Eingeladene Gäste aus anderen Verbänden (Südamerikameisterschaft); Zahl = stärkste Nord-/Mittelamerikaner. */
+  invite?: string[] | number;
+  /** Über Monate in Hin- und Rückspielen (keine Abstellung am Stück). */
+  spread?: boolean;
 }
 
 export const TOURNAMENTS: TournamentDef[] = [

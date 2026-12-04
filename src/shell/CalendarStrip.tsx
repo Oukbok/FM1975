@@ -5,6 +5,8 @@ import { youthTripReturns } from '../game/youthScouting';
 import { campDates } from '../game/youthCamps';
 import { countryName } from '../game/worldPool';
 import { TOURNAMENTS } from '../data/nationalTeams';
+import { KIND_NAME, KIND_SHORT } from '../data/continentalCups';
+import { homeNat } from '../game/registrationGame';
 import { jobCalendar } from '../game/national/nationalJobView';
 import { isNationalOnly } from '../game/national/nationalOnly';
 import { type IconName } from '../components/Icon';
@@ -215,6 +217,15 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
     consider({ date: t.end, icon: 'international', line: `${t.kind}-Finale`, accent: undefined, isMatch: false, prio: 24, screen: t.kind === 'WM' ? 'weltmeisterschaft' : 'europameisterschaft', kind: 'Länderspiel' });
   }
 
+  // Kontinentalturniere (ab Nominierung, 25 Tage vor dem Anpfiff): nur mit eigener Nation oder eigenen Spielern.
+  const ownIds = new Set(g.clubs[g.managedClubId]?.playerIds ?? []);
+  const home = homeNat(g);
+  for (const t of nat?.cups ?? []) {
+    if (!t.teams.includes(home) && !Object.values(t.squads).some((ids) => ids.some((id) => ownIds.has(id)))) continue;
+    consider({ date: t.start, icon: 'international', line: `${KIND_NAME[t.kind]}: Anpfiff`, accent: undefined, isMatch: false, prio: 23, screen: 'kontinentalturniere', kind: 'Länderspiel' });
+    consider({ date: t.end, icon: 'international', line: `${KIND_SHORT[t.kind]}: letzter Spieltag`, accent: undefined, isMatch: false, prio: 23, screen: 'kontinentalturniere', kind: 'Länderspiel' });
+  }
+
   // Quelle N2 — Nationaltrainer: Nominierungstermine und Spiele deiner Nation (game/national/nationalJobView.ts).
   for (const e of jobCalendar(g)) consider({ date: e.date, icon: 'international', line: e.line, accent: undefined, isMatch: false, prio: e.own ? 29 : 27, screen: 'nationalteam', kind: 'Länderspiel' });
 
@@ -263,7 +274,7 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
 }
 
 /** Termin im Modus „nur Nationaltrainer“ sichtbar? Nur Länderspiele/Turniere (Seiten des Nationalteams). */
-export const nationalOnlyEvent = (e: StripEvent): boolean => e.kind === 'Länderspiel' && (!e.screen || e.screen === 'nationalteam' || e.screen === 'nationalteams' || e.screen === 'weltmeisterschaft' || e.screen === 'europameisterschaft');
+export const nationalOnlyEvent = (e: StripEvent): boolean => e.kind === 'Länderspiel' && (!e.screen || e.screen === 'nationalteam' || e.screen === 'nationalteams' || e.screen === 'weltmeisterschaft' || e.screen === 'europameisterschaft' || e.screen === 'kontinentalturniere');
 
 /** Baut eine pro Datum ein-eindeutige Event-Map (wichtigstes Event je Tag). */
 export function buildStripEventMap(g: Game): Map<string, StripEvent> {
