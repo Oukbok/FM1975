@@ -103,6 +103,7 @@
   --cal-liga: #5d6570; --cal-cup: #a9852f; --cal-euro: #2f5fb0; --cal-winter: #3d8f83; --cal-info: #9aa0a8;
   --rl-me-bg: rgba(var(--accent-rgb), 0.10);
   --rl-hover: rgba(20, 28, 40, 0.045);
+  --row-zebra: rgba(20, 28, 40, 0.03); /* jede zweite Zeile der Spielertabellen */
   --today-bg: var(--navy); --today-text: #ffffff;
 
   /* ---- Knöpfe: Papier-Knopf, gewählt = Vereinsfarbe ------------------------- */
@@ -413,7 +414,7 @@ body { background: var(--paper-page); }
   --red-rgb: 224, 100, 111; --green-rgb: 91, 191, 139; --yellow-rgb: 215, 180, 94;
   --pos-gk: #a583d9; --pos-def: #5aae6c; --pos-mid: #5d8fd8; --pos-att: #d7625f; --pos-mix: 72%;
   --pos-key: #5a9ef0; --pos-key-2: #9fc4f2; --attr-core: #5fd08f; --attr-use: #a6dcbc; --fam-1: #4aa877; --fam-2: #2e7352; --fam-3: #263f37;
-  --rl-me-bg: rgba(255, 255, 255, 0.04); --rl-hover: rgba(255, 255, 255, 0.03);
+  --rl-me-bg: rgba(255, 255, 255, 0.04); --rl-hover: rgba(255, 255, 255, 0.03); --row-zebra: rgba(255, 255, 255, 0.025);
   --btn-bg: rgba(255, 255, 255, 0.09); --btn-bg-hover: rgba(255, 255, 255, 0.17); --btn-bg-press: rgba(255, 255, 255, 0.24);
   --btn-border: rgba(255, 255, 255, 0.24); --btn-border-hover: #ffffff; --btn-text: #dfe4ea; --btn-text-hover: #ffffff;
   --btn-on-bg: #eef1f5; --btn-on-border: #ffffff; --btn-on-text: #10141a; --btn-off-text: #c9d0d8;
