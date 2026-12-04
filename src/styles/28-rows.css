@@ -212,3 +212,22 @@
 /* Jugend › Jugend: Namen nie gekürzt, Spaltenköpfe nie umbrochen (alle Spalten sortierbar) */
 .dtable.yv-table th { white-space: nowrap; }
 .dtable.yv-table td.rl-name { min-width: 200px; overflow: visible; }
+
+/* ---- Zeilentrennung für ALLE Tabellen und Listen (Wunsch Pascal 12/2026, „Variante 7“) ----------
+   Feine Linie (--border-soft, je Liste schon vorhanden) + jede zweite Zeile ein Hauch dunkler (--row-zebra).
+   Als Inset-Schatten und mit :where() ohne Gewicht: eigene Tönungen (Hover, Auswahl, eigener Verein,
+   Ziehen, Tabellenzonen) liegen unverändert darüber bzw. gewinnen. In Abschnitten (Startelf/Ersatzbank/
+   Reserve: tbody.lu-sec) zählt erst die Zeile nach dem Abschnittskopf. Editor-Tabellen bleiben ohne. */
+:where(table:not(.ed-table) > tbody:not(.lu-sec) > tr:not(.pl-empty):nth-child(even)) > td,
+:where(table > tbody.lu-sec > tr.lu-row:nth-child(odd)) > td,
+:where(.rl-row, .dlist-row, .dkv, .md-row, .gt-row, .cfx-row, .cfx-prow, .cnx-crow, .cnx-prow,
+  .nt-prow, .nt-arow, .nt-mrow, .nt-grow, .ntj-row, .ntj-prow, .ntj-hrow, .ntw-row, .ng-natrow,
+  .hon-row, .ctm-row, .cnw-row, .gpl-row, .bsr-row, .cp-hist-row, .rsm-row, .ncx-wrow, .ncx-scorer,
+  .cmp-topscorer, .cmx-lt-row, .lu-saved-row, .mr-lu-row, .bf-sit-row, .bf-diff-row, .dmsg, .dmkt, .dfac,
+  .kb-factor, .kb-incident, .car-rec, .dz-fn-item, .pm-frow, .vt-row, .ln-kv, .pc-fact,
+  .lrp-invlist li, .rfx-reasons li, .lu-hints li, .dz-tr, .res-row, .cmp-stat, .reg-era, .pv-plan-row, .pv-mrow,
+  .dmeter, .sp3-inc-row, .dmkt-fx-row, .dz-kv, .dz-st, .dz-bp):nth-child(even) {
+  box-shadow: inset 0 0 0 100vmax var(--row-zebra);
+}
+/* Dunkle Bühnen (Vorschau, Spielbericht, Startbildschirm …): heller Hauch statt dunkler. */
+:is(.menu-bg, .menu-panel, .ng-root, .dr-root, .gb-root, .rt-root, .rb2-overlay, .pm-root, .si-stage, .modal.mr2) { --row-zebra: rgba(255, 255, 255, 0.03); }

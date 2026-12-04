@@ -41,11 +41,7 @@
   border-bottom: 1.33px solid var(--border-soft); vertical-align: middle;
 }
 .mk table.pl-table tbody tr:last-child td { border-bottom: 1.33px solid var(--border-soft); }
-/* Trennung der Zeilen (Wunsch Pascal 12/2026, Variante 7): feine Linie + jede zweite Zeile ein Hauch dunkler.
-   Als Schatten statt Hintergrund und mit :where() ohne Gewicht, damit Hover/Auswahl/Ziehen-Tönungen darüber liegen.
-   In Abschnitten (Startelf/Ersatzbank/Reserve) zählt erst die Zeile nach dem Abschnittskopf. */
-:where(.mk table.pl-table tbody:not(.lu-sec) > tr:not(.pl-empty):nth-child(even)) > td,
-:where(.mk table.pl-table tbody.lu-sec > tr.lu-row:nth-child(odd)) > td { box-shadow: inset 0 0 0 100vmax var(--row-zebra); }
+/* Zeilentrennung (jede zweite Zeile ein Hauch dunkler): gemeinsam für alle Tabellen/Listen in 28-rows.css. */
 .mk .pl-table th.pl-w-check { width: calc(45.33px * var(--s)) !important; }
 .mk .pl-table th.pl-w-player { width: auto !important; }
 /* Wunsch Pascal 12/2026: Spielerspalte nicht mehr der ganze Rest. Passt die Tabelle damit
