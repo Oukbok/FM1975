@@ -2777,6 +2777,19 @@
 [data-fs] .pctb-cell { font-size: var(--fs-m); }
 [data-fs] .pctb-subs { font-size: var(--fs-s); }
 
+/* 28-refusal.css */
+[data-fs] .rfx-title { font-size: var(--fs-2xl); }
+[data-fs] .rfx-kind { font-size: var(--fs-s); }
+[data-fs] .rfx-x { font-size: 20px; }
+[data-fs] .rfx-name { font-size: 26px; }
+[data-fs] .rfx-meta { font-size: var(--fs-m); }
+[data-fs] .rfx-stamp { font-size: var(--fs-l); }
+[data-fs] .rfx-quote blockquote { font-size: var(--fs-xl); }
+[data-fs] .rfx-quote figcaption { font-size: var(--fs-s); }
+[data-fs] .rfx-lbl { font-size: var(--fs-s); }
+[data-fs] .rfx-reasons li { font-size: var(--fs-m); }
+[data-fs] .rfx-hint { font-size: var(--fs-m); }
+
 /* 28-search.css */
 [data-fs] .srch-btn-lbl { font-size: var(--fs-l); }
 [data-fs] .srch-loading { font-size: 17.6px; }

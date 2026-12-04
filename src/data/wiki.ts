@@ -3413,6 +3413,9 @@ Der Reiz eines Vereins setzt sich aus Punkten zusammen (50 = neutral):
 
 Die Interesse-Ampel: „Will unbedingt zu euch“, „offen“, „zögerlich“, „kein Interesse“. Ohne Interesse hilft höchstens sehr viel Geld – und nur bei Geldgierigen.
 
+## Sofortige Absage
+Ist ein Spieler **viel zu gut für deinen Verein** – seine Stärke liegt mindestens 8 Punkte über dem Ruf deines Vereins – und reizt ihn der Wechsel kaum, sagt er gleich ab, statt zu verhandeln. Ein kleines Fenster zeigt sein Gesicht, einen Satz von ihm oder seinem Berater und die Gründe (etwa: spielt mit seinem Verein im Europapokal, euer Verein ist zu klein, will in der Heimat bleiben). Je größer der Abstand, desto weniger genügt ein „zögerlich“. Die Schwelle entspricht der KI: Auch ein KI-Verein bekommt solche Spieler nie. Wächst der Ruf deines Vereins, öffnen sich diese Türen.
+
 ## Gehalt und Verzicht
 Grundlage ist das **Marktgehalt** (Stärke, Liga-Niveau), dazu Karrierephase, Geldgier und die Größe des Vereins (große Vereine zahlen mehr). Wer wechselt, will mindestens 6 % mehr als bisher. Reizt ihn der Verein, **verzichtet** er auf bis zu 30 %; reizt er ihn nicht, verlangt er bis zu 35 % **Aufschlag** – Geldgierige verzichten kaum.
 

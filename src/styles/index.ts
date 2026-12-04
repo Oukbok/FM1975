@@ -106,6 +106,7 @@ import './28-leadermark.css';
 import './28-negotiation.css'; // Verhandlungstisch: Spieler, Vereine, Mitarbeiter (screens/negotiation/)
 import './28-loans.css'; // Transfermarkt › Leihen
 import './28-scoutx.css'; // Scouting 2.0: Software & Abos, Scouts im Ausland, Jugendcamps
+import './28-refusal.css'; // Absage-Fenster: Spieler viel zu gut für den Verein
 import './28-search.css'; // Suche in der Kopfleiste (shell/search/)
 import './28-gameover.css'; // Spielende nach dem Abstieg aus der untersten Liga (screens/GameOverScreen.tsx)
 import './28-lazy.css';
