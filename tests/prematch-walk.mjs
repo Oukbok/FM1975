@@ -48,7 +48,7 @@ export async function walkToPrematch(page, label, maxSec = 150, abort = async (m
     if (await visible('.aw-modal')) { saw('Die Besten der Saison'); await tryClick('.aw-modal .aw-foot .b3-primary'); await page.waitForTimeout(300); continue; }
     if (await visible('.tw-panel')) { saw('Transferbilanz'); await tryClick('.tw-foot button:has-text("Schließen")'); await page.waitForTimeout(300); continue; }
     if (await visible('.cr-root')) { saw('Trainingslager-Bilanz'); await page.locator('.cr-root').click({ position: { x: 20, y: 20 } }).catch(() => {}); await page.waitForTimeout(400); continue; }
-    if (await visible('.mr-modal')) { saw('Spielbericht'); await tryClick('.mr-modal .modal-close'); await page.waitForTimeout(300); continue; }
+    if (await visible('.mrs')) { saw('Spielbericht'); await tryClick('.mrs-close'); await page.waitForTimeout(300); continue; }
     if (await visible('.reveal-overlay')) {
       saw('Bewertung (Liste)');
       await tryClick('.reveal-overlay button:has-text("Überspringen"), .reveal-overlay button:has-text("Alle")', 1000);

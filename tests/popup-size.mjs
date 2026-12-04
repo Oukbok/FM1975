@@ -143,7 +143,7 @@ for (const view of VIEWS) {
       ['Angebot übernehmen', () => soft('.vt-root button:has-text("Angebot übernehmen")')],
       ['Forderung stellen 2', () => soft('.vt-root .vt-send')],
     ] }],
-    ['spielbericht', '.mr-modal', async () => { await nav('Aufstellung', 'Spielplan'); await click('.app-main .dchip:has-text("Bericht")'); }],
+    ['spielbericht', '.mrs', async () => { await nav('Aufstellung', 'Spielplan'); await click('.app-main :is(.fxp-rep, .dchip):has-text("Bericht")'); }],
 
     ['einstellungen', '.stw', async () => { await closeAll(page); await click('.hd-gear'); await click('.menu-dd-item:has-text("Einstellungen")'); }],
     ['speichern', '.modal', async () => { await closeAll(page); await click('.hd-gear'); await click('.menu-dd-item:has-text("Speichern")'); }],
