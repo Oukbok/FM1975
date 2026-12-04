@@ -39,6 +39,8 @@ export interface LeagueDef {
    * Spieler seiner Vereine zum Verein derselben Stadt in diesem Land (game/worldYouth.ts `fallbackClub`).
    */
   prev?: string;
+  /** Erste Saison (Startjahr) mit Europapokal-Startplätzen (Aufnahme in den Europaverband); nur Länder Europas. */
+  euro?: number;
   /** Vereine der 1. Liga ab Saison (Startjahr), aufsteigend; ungerade Zahlen werden abgerundet. */
   size: [number, number][];
   /**

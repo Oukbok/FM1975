@@ -8,8 +8,9 @@
 // Nur Eingetragenes wird geladen (keine 404-Anfragen).
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const img = (...p) => path.join(ROOT, 'images', ...p);
 const webps = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.webp')).sort() : []);
 

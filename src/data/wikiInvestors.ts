@@ -19,7 +19,7 @@ Auch die übrigen Länder der Welt spielen ihre **1. Liga** im Hintergrund mit �
 - **Vereine:** Die bekannten Spitzenvereine sind dieselben wie im Kontinentalpokal; die übrigen tragen den Namen ihrer Stadt und ihre Farbe. Jeder Verein hat gute und schlechte Jahrzehnte, deshalb wechseln die Meister.
 - **Kalenderjahr:** Viele Länder spielen von Februar bis November (Brasilien, USA, China, Südkorea, große Teile Südamerikas und Afrikas, Japan ab 1993). Ihre Saison läuft über den europäischen Sommer weiter, gewechselt wird zwischen Anfang Dezember und Anfang Januar. Apertura und Clausura zählen vereinfacht als eine Saison mit einer Tabelle.
 - **Zerfall von Staaten:** Als Sowjetunion und Jugoslawien zerfallen, ziehen die Spieler eines Vereins zum Verein derselben Stadt im neuen Land – aus Minsk wird ein Verein der Liga von Belarus, aus Ljubljana einer der slowenischen Liga. Hat das neue Land noch keine Liga (Bosnien bis 1995), wechseln sie zu anderen Vereinen der Nachfolgestaaten.
-- Diese Ligen zählen nicht zur Fünfjahreswertung und schicken niemanden in den Europapokal.
+- **Europapokal:** Die neuen Länder Europas (Slowenien, Baltikum, Belarus, Kaukasus, Kasachstan, Färöer, San Marino, Andorra, Gibraltar …) zählen ab ihrer Aufnahme in den Europaverband zur Fünfjahreswertung und bekommen Startplätze. Ihre Vereine beginnen in der Qualifikation, die nicht ausgespielt wird: Ins Hauptfeld kommt nur, wer sie übersteht, und das gelingt starken Vereinen öfter. Die Ligen der anderen Kontinente zählen nicht zur Fünfjahreswertung.
 
 Sie werden zu ihrer Zeit wichtig:
 - **Südamerika** ist sportlich von Anfang an stark (Transatlantik-Pokal), zahlt aber wenig – die Besten wechseln mit der Zeit nach Europa.
