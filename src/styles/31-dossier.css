@@ -322,12 +322,15 @@ body { background: var(--paper-page); }
    ::after  = Teile mit Knöpfen/Fuß/Kamera und die vier Ecken samt Rundung in Originalgröße.
    Positionen der Kappen müssen zur Tabelle CAPS im Skript passen. */
 .dz-news[data-frame] {
-  background: linear-gradient(var(--nc-screen), var(--nc-screen)) 37.9% 46.8% / 95.2% 94.2% no-repeat;
+  /* Inhalt so groß wie in der Akte, aber waagerecht mittig (Akte: links 2,04 %, rechts 3,2 %),
+     damit das Gerät links und rechts gleich weit von den Nachbarspalten steht (Wunsch Pascal) */
+  grid-template-columns: 2.62% 40.46% 0.5% 53.8% minmax(0, 1fr);
+  background: linear-gradient(var(--nc-screen), var(--nc-screen)) 50% 46.8% / 95.2% 94.2% no-repeat;
   --sheet-bg: var(--nc-screen);
 }
 .dz-news[data-frame]::before, .dz-news[data-frame]::after {
   content: ''; position: absolute; pointer-events: none;
-  top: calc(2.93% - 72px); left: calc(2.04% - 108px); right: calc(3.2% - 108px); bottom: calc(3.3% - 112px);
+  top: calc(2.93% - 72px); left: calc(2.62% - 108px); right: calc(2.62% - 108px); bottom: calc(3.3% - 112px);
 }
 .dz-news[data-frame]::before {
   z-index: 3; border-style: solid; border-width: 72px 108px 112px 108px;
@@ -361,9 +364,8 @@ body { background: var(--paper-page); }
 }
 .dz-news[data-frame='2020'] {
   --nc-edge: url('assets/dossier/frames/2020-edge.webp');
-  --nc-caps: url('assets/dossier/frames/2020-cap-1.webp'), url('assets/dossier/frames/2020-cap-2.webp'),
-    url('assets/dossier/frames/2020-corner-tl.webp'), url('assets/dossier/frames/2020-corner-tr.webp'), url('assets/dossier/frames/2020-corner-bl.webp'), url('assets/dossier/frames/2020-corner-br.webp');
-  --nc-caps-pos: calc(50% + 12px) top, left 108px top 0, left 0 top 0, right 0 top 0, left 0 bottom 0, right 0 bottom 0;
+  --nc-caps: url('assets/dossier/frames/2020-corner-tl.webp'), url('assets/dossier/frames/2020-corner-tr.webp'), url('assets/dossier/frames/2020-corner-bl.webp'), url('assets/dossier/frames/2020-corner-br.webp');
+  --nc-caps-pos: left 0 top 0, right 0 top 0, left 0 bottom 0, right 0 bottom 0;
 }
 .dz-news[data-frame] .dz-nlist, .dz-news[data-frame] .dz-read { border-top: 1px solid var(--nc-screen-line); }
 .dz-news[data-frame] .dz-read { border-left: 1px solid var(--nc-screen-line); }
