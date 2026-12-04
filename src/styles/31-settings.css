@@ -1,0 +1,134 @@
+/* =============================================================================
+   EINSTELLUNGEN – Papierfenster mit Reitern (screens/SettingsScreen.tsx)
+   -----------------------------------------------------------------------------
+   Wunsch Pascal 12/2026: im Look der neuen Popups (Briefing, Vorschau „Nächstes
+   Spiel“, Spiel laden): Papier „Elfenbein“, dunkelblauer Kopf, Titel Sofia Sans,
+   Text Archivo. Feste Größe, der Inhalt eines Reiters scrollt intern.
+   Einstellungen als Zeilen: links Titel + Erklärung, rechts das Bedienelement.
+   Keine grauen Kästen, kein farbiger Rand links, Akzent nur für Auswahl.
+   ============================================================================= */
+
+.stw {
+  display: flex; flex-direction: column;
+  width: 1400px; max-width: calc(94 * var(--vw, 1vw)); height: 980px; max-height: calc(90 * var(--vh, 1vh));
+  box-sizing: border-box; overflow: hidden;
+  background: var(--desk-paper);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--desk-shadow);
+  color: var(--text); font-family: var(--font-ui);
+  text-align: left; cursor: default;
+  animation: modalIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.st-sub > .stw { max-width: calc(94 * var(--vw, 1vw)); flex: none; }
+.stw-overlay { display: flex; align-items: center; justify-content: center; }
+
+/* ---- Kopf ------------------------------------------------------------------- */
+.stw-head {
+  flex: none; display: flex; align-items: center; gap: 14px;
+  height: 64px; padding: 0 12px 0 28px; box-sizing: border-box;
+  background: var(--akte-grain), var(--navy); color: var(--navy-ink);
+}
+.stw-title {
+  margin: 0; flex: 1; font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--navy-ink); line-height: 1;
+}
+.stw-close {
+  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0;
+  background: transparent; border: 1px solid transparent; border-radius: var(--r-s); color: var(--navy-ink); cursor: pointer;
+}
+.stw-close:hover { background: rgba(var(--navy-ink-rgb), 0.12); }
+.stw-close svg.game-icon { width: 22px; height: 22px; }
+
+/* ---- Rumpf ------------------------------------------------------------------ */
+.stw-body { flex: 1 1 auto; min-height: 0; display: flex; }
+.stw-page { flex: 1 1 auto; min-width: 0; overflow-y: auto; padding: 24px 34px 28px; }
+
+/* Reiter senkrecht links (Variante A, Wunsch Pascal 12/2026) */
+.stw-tab {
+  display: flex; align-items: center; cursor: pointer;
+  background: transparent; border: 1px solid transparent; color: var(--text-2);
+  font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+}
+.stw-tab:hover { color: var(--text); background: rgba(var(--deep-rgb), 0.04); }
+.stw-tab.on, .stw-tab.on:hover { color: var(--accent); }
+.stw-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.stw-tabs {
+  flex: none; display: flex; flex-direction: column; gap: 4px; width: 280px; padding: 24px 16px; box-sizing: border-box;
+  border-right: 1px solid var(--border); background: rgba(var(--deep-rgb), 0.025);
+}
+.stw-tab { height: 56px; padding: 0 16px; border-radius: var(--r-m); }
+.stw-tab.on { background: var(--paper-sheet); border-color: var(--border); }
+
+
+/* ---- Abschnitte und Zeilen -------------------------------------------------- */
+.stw-grp { margin: 0 0 26px; }
+.stw-grp:last-child { margin-bottom: 0; }
+.stw-h {
+  margin: 0 0 6px; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 700;
+  letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-3);
+}
+.stw-list { display: flex; flex-direction: column; }
+.stw-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px;
+  min-height: 76px; padding: 12px 0; box-sizing: border-box;
+  border-bottom: 1px solid var(--border-soft);
+}
+.stw-list > .stw-row:last-child { border-bottom: 0; }
+.stw-row.sub { min-height: 60px; padding-left: 28px; }
+.stw-txt { min-width: 0; }
+.stw-t { font-size: var(--fs-xl); font-weight: 600; color: var(--text); }
+.stw-row.sub .stw-t { font-weight: 500; color: var(--text-2); }
+.stw-n { margin-top: 4px; font-size: var(--fs-l); line-height: 1.4; color: var(--text-3); }
+.stw-ctl { display: flex; justify-content: flex-end; align-items: center; min-width: 0; }
+.stw-row.off .stw-txt { opacity: 0.5; }
+
+/* Schalter */
+.stw-sw {
+  display: inline-flex; align-items: center; gap: 10px; padding: 0; cursor: pointer;
+  background: transparent; border: 0; color: var(--text-2); font: 600 var(--fs-l) var(--font-ui);
+}
+.stw-sw-k {
+  position: relative; width: 50px; height: 28px; flex: none; box-sizing: border-box;
+  border-radius: 14px; border: 1px solid var(--border-strong); background: var(--paper-sheet);
+  transition: background 0.15s, border-color 0.15s;
+}
+.stw-sw-k::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--text-3); transition: left 0.15s, background 0.15s;
+}
+.stw-sw.on .stw-sw-k { background: var(--accent); border-color: var(--accent); }
+.stw-sw.on .stw-sw-k::after { left: 25px; background: var(--paper-sheet); }
+.stw-sw-l { width: 34px; text-align: left; }
+.stw-sw.on .stw-sw-l { color: var(--text); }
+.stw-sw:disabled { cursor: not-allowed; opacity: 0.45; }
+.stw-sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+/* Segmente, Regler, Auswahl */
+.stw-seg { flex: none; }
+.stw-slider { display: flex; align-items: center; gap: 14px; }
+.stw-slider input[type="range"] { width: 230px; accent-color: var(--accent); cursor: pointer; }
+.stw-slider input[type="range"]:disabled { cursor: not-allowed; opacity: 0.45; }
+.stw-val { min-width: 96px; text-align: right; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; color: var(--text); white-space: nowrap; }
+.stw-vol { display: flex; align-items: center; gap: 14px; }
+.stw-select { width: 300px; }
+
+/* Tischplatte: sechs Hölzer nebeneinander */
+.stw-desk { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; padding: 10px 0 4px; }
+.stw-wood {
+  display: flex; flex-direction: column; gap: 6px; padding: 4px; cursor: pointer;
+  background: transparent; border: 2px solid transparent; border-radius: var(--r-m);
+  color: var(--text-2); font: 600 var(--fs-m) var(--font-ui); text-align: left;
+}
+.stw-wood img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--r-s); display: block; box-shadow: var(--desk-shadow-dark); }
+.stw-wood span { padding: 0 2px 2px; }
+.stw-wood:hover { border-color: var(--border); color: var(--text); }
+.stw-wood.on, .stw-wood.on:hover { border-color: var(--accent); color: var(--text); }
+
+/* ---- Fuß -------------------------------------------------------------------- */
+.stw-foot {
+  flex: none; display: flex; align-items: center; gap: 12px;
+  height: 76px; padding: 0 26px; box-sizing: border-box; border-top: 1px solid var(--border);
+}
+.stw-dirty { margin-left: auto; font-size: var(--fs-m); color: var(--text-3); }
+.stw-foot .b3-l { min-width: 150px; }
