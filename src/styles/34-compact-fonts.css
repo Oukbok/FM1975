@@ -1192,7 +1192,10 @@
 [data-fs] .bfa-fig figcaption { font-size: var(--fs-l); }
 [data-fs] .bfa-fig figcaption b { font-size: var(--fs-xl); }
 [data-fs] .bfa-text { font-size: 18px; }
-[data-fs] .bfa-p1::first-letter { font-size: 74px; }
+[data-fs] .bfa-p1::first-letter { font-size: 62px; }
+@supports (initial-letter: 2) {
+  [data-fs] .bfa-p1::first-letter { font-size: inherit; }
+}
 [data-fs] .bfa-para h4 { font-size: 25px; }
 [data-fs] .bfa-sec { font-size: var(--fs-l); }
 [data-fs] .bfa-cmp-h b { font-size: var(--fs-2xl); }

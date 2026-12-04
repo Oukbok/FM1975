@@ -57,7 +57,8 @@
 .bfa-text { column-count: 2; column-gap: 46px; column-rule: 1px solid var(--border-soft); font-size: 18px; line-height: 1.6; color: var(--text-2); }
 .bfa-text p { margin: 0 0 14px; }
 .bfa-p1 { color: var(--text); }
-.bfa-p1::first-letter { float: left; margin: 7px 6px 0 0; font-family: var(--font-display); font-size: 74px; line-height: 0.8; font-weight: 700; color: var(--text); }
+.bfa-p1::first-letter { float: left; margin: 5px 6px 0 0; font-family: var(--font-display); font-size: 62px; line-height: 0.78; font-weight: 700; color: var(--text); } /* Initiale genau zwei Zeilen hoch (Wunsch Pascal) */
+@supports (initial-letter: 2) { .bfa-p1::first-letter { float: none; initial-letter: 2; margin: 0 8px 0 0; font-size: inherit; line-height: inherit; } }
 .bfa-para { break-inside: avoid; }
 .bfa-para h4 { margin: 6px 0 6px; font-family: var(--font-display); font-size: 25px; line-height: 1.05; font-weight: 600; text-transform: uppercase; color: var(--text); }
 
