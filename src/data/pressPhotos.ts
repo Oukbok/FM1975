@@ -1,16 +1,18 @@
 // =============================================================================
-// Pressefotos im Lesebereich des Newscenters (Look „Akte“, Wunsch Pascal)
+// Pressefotos im Lesebereich des Newscenters und in der Zeitung (Look „Akte“, Wunsch Pascal)
 // -----------------------------------------------------------------------------
-// Liegt ein Foto unter `images/press/<epoche>/<datei>.webp` (Datei je Motiv: `PRESS_FILES`), hier eintragen –
-// erst dann wird es geladen (keine 404-Anfragen). Ohne Eintrag zeigt die Nachricht
-// kein Foto. Motive und Größen: docs/images/IMAGES.md, Abschnitt „Akte“.
-// Epoche = Jahr, ab dem die Fassung gilt (1975 = Schwarzweiß der 70er …).
+// Fotos liegen unter `images/press/<epoche>/<datei>[_NN].webp` (Datei je Motiv: `PRESS_FILES`).
+// Welche es gibt, steht im erzeugten Verzeichnis `data/photoIndex.ts` (`node scripts/photo-index.mjs`) –
+// nur Eingetragenes wird geladen. Epoche = Jahr, ab dem die Fassung gilt (1975, 1980, 1990 … 2020).
+// Motive und Bildvorgaben: docs/images/IMAGES.md, Prompt im Projektordner bilder/.
 // =============================================================================
 import type { InboxMessage } from '../types';
+import { PHOTO_INDEX } from './photoIndex';
 
 export type PressMotif =
   | 'zweikampf' | 'torschuss' | 'torjubel' | 'torwart' | 'kopfball' | 'abpfiff'
-  | 'fans' | 'stadion' | 'training' | 'vorstand' | 'auslosung' | 'vertrag' | 'verletzung';
+  | 'fans' | 'stadion' | 'training' | 'vorstand' | 'auslosung' | 'vertrag' | 'verletzung'
+  | 'trainer' | 'pressekonferenz' | 'nachwuchs' | 'pokal' | 'schiedsrichter';
 
 /** Dateiname je Motiv (Wunsch Pascal: Dateinamen englisch; die Motiv-IDs bleiben, sie stehen auch in
  *  Datensätzen als Pose eigener Spielerfotos). Fassungen heißen `<datei>_01.webp` … */
@@ -18,27 +20,31 @@ export const PRESS_FILES: Record<PressMotif, string> = {
   zweikampf: 'duel', torschuss: 'shot', torjubel: 'goal-celebration', torwart: 'goalkeeper', kopfball: 'header',
   abpfiff: 'final-whistle', fans: 'fans', stadion: 'stadium', training: 'training', vorstand: 'board',
   auslosung: 'draw', vertrag: 'contract', verletzung: 'injury',
+  trainer: 'coach', pressekonferenz: 'press-conference', nachwuchs: 'youth', pokal: 'trophy', schiedsrichter: 'referee',
 };
 
-/** Vorhandene Fotos je Epoche. Beispiel: `1975: ['zweikampf', 'torschuss', 'torwart', 'torjubel']`. */
-export const PRESS_PHOTOS: Record<number, PressMotif[]> = {
-  1975: ['zweikampf', 'torschuss', 'torwart', 'torjubel', 'verletzung', 'fans', 'abpfiff', 'kopfball', 'stadion', 'training', 'auslosung', 'vertrag', 'vorstand'],
-};
+export const hashStr = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
 
-/** Weitere Fassungen eines Motivs (Wunsch Pascal: nicht immer dasselbe Bild): „Epoche:Motiv“ → Anzahl
- *  zusätzlicher Dateien `<datei>_01.webp` … `<datei>_NN.webp` neben `<datei>.webp`; die Nachricht wählt
- *  fest aus ihrer ID. */
-export const PRESS_VARIANTS: Record<string, number> = {
-  '1975:abpfiff': 10,
-  '1975:fans': 10,
-  '1975:kopfball': 3,
-  '1975:torjubel': 6,
-  '1975:torschuss': 10,
-  '1975:torwart': 7,
-  '1975:training': 10,
-  '1975:verletzung': 10,
-  '1975:vorstand': 10,
-};
+/** Pfad eines Fotos aus einem Verzeichnis-Zweig (press, news, topics): jüngste Epoche ≤ Jahr, die eines
+ *  der gewünschten Motive hat; Motiv und Fassung fest aus `seed` (gleiche Nachricht = gleiches Bild). */
+export function pickPhoto(kind: 'press' | 'news' | 'topics', folder: string, year: number, wanted: string[], seed: string): string | null {
+  const idx = PHOTO_INDEX[kind];
+  const eras = Object.keys(idx).map(Number).filter((e) => e <= year).sort((a, b) => b - a);
+  for (const era of eras) {
+    const have = wanted.filter((w) => idx[era]?.[w]?.length);
+    if (!have.length) continue;
+    const file = have[hashStr(seed) % have.length];
+    const vs = idx[era][file];
+    const v = vs[hashStr(`v|${seed}`) % vs.length];
+    return `assets/${folder}/${era}/${file}${v ? `_${String(v).padStart(2, '0')}` : ''}.webp`;
+  }
+  return null;
+}
+
+/** Pressefoto zu Motiven (beste zuerst gleichrangig) oder null. */
+export function pressPhoto(year: number, motifs: PressMotif[], seed: string): string | null {
+  return pickPhoto('press', 'press', year, motifs.map((m) => PRESS_FILES[m]), seed);
+}
 
 const MOTIFS_BY_CATEGORY: Partial<Record<InboxMessage['category'], PressMotif[]>> = {
   match: ['zweikampf', 'torschuss', 'torjubel', 'torwart', 'kopfball', 'abpfiff', 'fans'],
@@ -48,7 +54,7 @@ const MOTIFS_BY_CATEGORY: Partial<Record<InboxMessage['category'], PressMotif[]>
   transfer: ['vertrag'],
   contract: ['vertrag'],
   injury: ['verletzung'],
-  media: ['fans', 'stadion'],
+  media: ['pressekonferenz', 'fans', 'stadion'],
 };
 
 /**
@@ -100,23 +106,18 @@ export function storyPoses(kind: string, opts?: { keeper?: boolean }): PhotoPose
   }
 }
 
-const hash = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
-
 /** Bildpfad für eine Nachricht oder null (kein passendes Foto vorhanden). `won` = eigenes Spiel gewonnen. */
 export function pressPhotoFor(m: InboxMessage, opts?: { won?: boolean }): string | null {
   const year = +m.date.slice(0, 4);
-  const eras = Object.keys(PRESS_PHOTOS).map(Number).filter((e) => e <= year).sort((a, b) => b - a);
+  const text = `${m.subject} ${m.shortText}`;
   let wanted = MOTIFS_BY_CATEGORY[m.category];
   if (m.category === 'cup' && !/Auslosung/i.test(m.subject)) wanted = ['stadion', 'fans', 'zweikampf'];
+  if ((m.category === 'match' || m.category === 'cup') && /Rote Karte|Platzverweis|Gelbsperre|gesperrt|Sperre|Schiedsrichter|Elfmeter/i.test(text)) wanted = ['schiedsrichter'];
+  if ((m.category === 'cup' || m.category === 'milestone') && /Meister|Pokalsieg|gewinnt den|Titel|Aufstieg/i.test(text)) wanted = ['pokal'];
+  if (m.category === 'training' && /Jugend|Talent|Nachwuchs|Amateur/i.test(text)) wanted = ['nachwuchs', 'training'];
+  if (/Trainer(wechsel)?\b.*(entlassen|neuer|vorgestellt|übernimmt)|neuer Trainer|Trainerwechsel/i.test(text)) wanted = ['trainer', 'pressekonferenz'];
   if (!wanted) return null;
   // Jubel nur nach einem Sieg des eigenen Vereins (Ergebnis unbekannt → kein Jubel).
   if (m.category === 'match' && !opts?.won) wanted = wanted.filter((x) => x !== 'torjubel');
-  for (const era of eras) {
-    const have = PRESS_PHOTOS[era].filter((x) => wanted!.includes(x));
-    if (!have.length) continue;
-    const motif = have[hash(m.id) % have.length];
-    const v = hash(`v|${m.id}|${m.date}`) % (1 + (PRESS_VARIANTS[`${era}:${motif}`] ?? 0));
-    return `assets/press/${era}/${PRESS_FILES[motif]}${v ? `_${String(v).padStart(2, '0')}` : ''}.webp`;
-  }
-  return null;
+  return pressPhoto(year, wanted, m.id + '|' + m.date);
 }

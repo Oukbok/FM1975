@@ -1,11 +1,11 @@
 # Bilder: Saison-Briefing (Zentrale › Briefing)
 
 Erzeugt mit `node scripts/run-ts.mjs scripts/briefing-image-list.ts`. Ablage `images/briefing/<datei>.webp`,
-danach den Schlüssel in `src/data/briefingImages.ts` (`BRIEFING_PHOTOS`) eintragen. Format WebP 1280 × 720 (16:9),
+danach `node scripts/photo-index.mjs` ausführen. Format WebP 1280 × 720 (16:9),
 Fotostil wie Pressefotos der jeweiligen Zeit (Farbe/Körnung passend zum Jahrzehnt), keine echten Logos, Vereine,
 Marken, Personen oder lesbaren Namen; Trikots in neutralen Farben. Das erste Bild je Saison ist der große Aufmacher.
 
-## Neu im Spiel (je Art ein Bild, `images/briefing/new/<art>.webp`, Schlüssel in `BRIEFING_KIND_PHOTOS`)
+## Neu im Spiel (je Art ein Bild, `images/briefing/new/<art>.webp`, danach `node scripts/photo-index.mjs`)
 
 | Datei | Art | Motiv |
 |---|---|---|

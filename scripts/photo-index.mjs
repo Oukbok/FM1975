@@ -1,0 +1,53 @@
+// Erzeugt src/data/photoIndex.ts aus den vorhandenen Fotos (Wunsch Pascal: viele Bilder je Jahrzehnt).
+// Aufruf nach dem Ablegen neuer Bilder: `node scripts/photo-index.mjs`
+//   images/press/<epoche>/<datei>[_NN].webp      Pressefotos (Zeitung, Zentrale)
+//   images/news/<epoche>/<kategorie>[_NN].webp   Nachrichtenbilder je Absender (Zentrale)
+//   images/briefing/topics/<epoche>/<thema>[_NN].webp  Briefing-Themenbilder
+//   images/briefing/<jahr>-<titel>.webp, images/briefing/new/<art>.webp
+// Nur Eingetragenes wird geladen (keine 404-Anfragen).
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const img = (...p) => path.join(ROOT, 'images', ...p);
+const webps = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.webp')).sort() : []);
+
+/** { epoche: { datei: [vorhandene Fassungen, 0 = ohne Nummer] } } */
+function variants(base) {
+  const out = {};
+  if (!fs.existsSync(base)) return out;
+  for (const era of fs.readdirSync(base).filter((d) => /^\d{4}$/.test(d)).sort()) {
+    const m = {};
+    for (const f of webps(path.join(base, era))) {
+      const x = f.match(/^([a-z-]+?)(?:_(\d{2}))?\.webp$/);
+      if (!x) continue;
+      (m[x[1]] ??= []).push(x[2] ? +x[2] : 0);
+    }
+    for (const k of Object.keys(m)) m[k].sort((a, b) => a - b);
+    if (Object.keys(m).length) out[era] = m;
+  }
+  return out;
+}
+
+const index = {
+  press: variants(img('press')),
+  news: variants(img('news')),
+  topics: variants(img('briefing', 'topics')),
+  briefing: webps(img('briefing')).map((f) => f.slice(0, -5)),
+  briefingNew: webps(img('briefing', 'new')).map((f) => f.slice(0, -5)),
+};
+
+const ts = `// =============================================================================
+// ERZEUGT von scripts/photo-index.mjs – nicht von Hand ändern.
+// Vorhandene Fotos je Epoche und Motiv (Zahlen = Fassungen, 0 = Datei ohne Nummer).
+// =============================================================================
+/* eslint-disable */
+export type VariantIndex = Record<string, Record<string, number[]>>;
+
+export const PHOTO_INDEX: {
+  press: VariantIndex; news: VariantIndex; topics: VariantIndex; briefing: string[]; briefingNew: string[];
+} = ${JSON.stringify(index)};
+`;
+fs.writeFileSync(path.join(ROOT, 'src', 'data', 'photoIndex.ts'), ts);
+const n = (v) => Object.values(v).reduce((s, e) => s + Object.values(e).reduce((t, a) => t + a.length, 0), 0);
+console.log(`photoIndex: press ${n(index.press)}, news ${n(index.news)}, topics ${n(index.topics)}, briefing ${index.briefing.length}, new ${index.briefingNew.length}`);
