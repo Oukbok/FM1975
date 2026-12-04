@@ -104,7 +104,7 @@ export function processDayEvents(g: Game, ui: DayUi, todaysEvents: CalendarEvent
         pushMessage(g.messages, makeMessage({
           date: today, category: 'transfer', from: 'Sportdirektor',
           subject: ev.title, shortText: 'Das Transferfenster ist geöffnet.',
-          bodyText: `${ev.title}. Du kannst jetzt auf dem Transfermarkt aktiv werden und Spieler verpflichten oder abgeben.`,
+          bodyText: `${ev.description} Du kannst jetzt auf dem Transfermarkt aktiv werden und Spieler verpflichten oder abgeben.`,
         }));
         break;
       case 'transfer_window_close': {

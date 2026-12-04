@@ -45,10 +45,11 @@ export function generateSeasonCalendar(
     });
   }
 
-  // Transferfenster
+  // Transferfenster: Sommer 1.7.–31.8., Winter 1.1.–31.1. – dieselben Tage wie die
+  // tatsächliche Sperre (game/transferTalks.ts `inTransferWindow`).
   events.push({
-    id: eid(), date: `${y0}-08-01`, type: 'transfer_window_open',
-    title: 'Transferfenster geöffnet', description: 'Das Sommer-Transferfenster ist offen.',
+    id: eid(), date: `${y0}-07-01`, type: 'transfer_window_open',
+    title: 'Transferfenster geöffnet', description: 'Das Sommer-Transferfenster ist bis zum 31. August offen.',
     processed: false, requiresAction: false,
   });
   events.push({
@@ -58,7 +59,7 @@ export function generateSeasonCalendar(
   });
   events.push({
     id: eid(), date: `${y1}-01-01`, type: 'transfer_window_open',
-    title: 'Winter-Transferfenster', description: 'Das Winter-Transferfenster ist offen.',
+    title: 'Winter-Transferfenster', description: 'Das Winter-Transferfenster ist bis zum 31. Januar offen.',
     processed: false, requiresAction: false,
   });
   events.push({
