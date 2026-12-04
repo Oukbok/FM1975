@@ -13,6 +13,8 @@
 .wcx-scroll { display: flex; flex-direction: column; gap: 14px; }
 .wcx-note { margin: 0; }
 .wcx-bracket { flex: 0 0 auto; min-height: 220px; }
+/* Gruppen nie zusammendrücken (Kontinentalpokale mit langer Qualifikation): der Bereich scrollt. */
+.wcx-scroll > .gt-root { flex: 0 0 auto; }
 .wcx-teams { display: grid; grid-template-columns: 1fr; gap: 2px; }
 .wcx-team { min-height: 28px; display: flex; align-items: center; padding-left: 9px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-m); }
 .wcx-team.me { background: var(--rl-me-bg); }

@@ -18,6 +18,7 @@ import { SOUTH_AMERICA } from './southAmerica';
 import { AFRICA, NORTH_AMERICA } from './americaAfrica';
 import { ASIA, OCEANIA } from './asiaOceania';
 import { OVERSEAS_EXTRA_CLUBS, OVERSEAS_EXTRA_GEO } from './overseasClubs';
+import { AF_CUPS, AS_CUPS, NA_CUPS, OC_CUPS, SA_CUPS } from './cupFormats';
 import { CT_ANCHOR_YEARS, type ContinentKey, type CtClub, type CtContinent, type CtCountry, type CtCupEra } from './types';
 
 export * from './types';
@@ -39,11 +40,7 @@ const seq = (from: number, ids: (string | null)[]): [number, string][] =>
 export const CONTINENTS: Record<ContinentKey, CtContinent> = {
   sa: {
     key: 'sa', name: 'Südamerika', short: 'Südamerika',
-    cups: [
-      { from: 1960, to: 1999, name: 'Südamerika-Pokal der Landesmeister', size: 16, legs: 2, finalLegs: 2 },
-      { from: 2000, to: 2018, name: 'Südamerika-Pokal der Landesmeister', size: 16, legs: 2, finalLegs: 2 },
-      { from: 2019, to: 9999, name: 'Südamerika-Pokal der Landesmeister', size: 16, legs: 2, finalLegs: 1 },
-    ],
+    cups: SA_CUPS,
     winners: w(seq(1960, [
       'uru_pen', 'uru_pen', 'bra_san', 'bra_san', 'arg_ind', 'arg_ind', 'uru_pen', 'arg_rac', 'arg_est', 'arg_est',
       'arg_est', 'uru_nac', 'arg_ind', 'arg_ind', 'arg_ind', 'arg_ind', 'bra_cru', 'arg_boc', 'arg_boc', 'par_oli',
@@ -56,10 +53,7 @@ export const CONTINENTS: Record<ContinentKey, CtContinent> = {
   },
   af: {
     key: 'af', name: 'Afrika', short: 'Afrika',
-    cups: [
-      { from: 1964, to: 1996, name: 'Afrika-Pokal der Landesmeister', size: 8, legs: 2, finalLegs: 2 },
-      { from: 1997, to: 9999, name: 'Afrikanische Meisterliga', size: 16, legs: 2, finalLegs: 2 },
-    ],
+    cups: AF_CUPS,
     winners: w(seq(1976, [
       'alg_mca', null, 'cmr_can', 'cmr_udo', 'cmr_can', 'alg_jsk', 'egy_ahl', 'gha_kot', 'egy_zam', 'mar_far',
       'egy_zam', 'egy_ahl', 'alg_ess', 'mar_raj', 'alg_jsk', 'tun_caf', 'mar_wyd', 'egy_zam', 'tun_est', 'rsa_orl',
@@ -70,11 +64,7 @@ export const CONTINENTS: Record<ContinentKey, CtContinent> = {
   },
   as: {
     key: 'as', name: 'Asien', short: 'Asien',
-    cups: [
-      { from: 1967, to: 1971, name: 'Asien-Pokal der Landesmeister', size: 8, legs: 1, finalLegs: 1 },
-      { from: 1986, to: 2002, name: 'Asien-Pokal der Landesmeister', size: 8, legs: 1, finalLegs: 1 },
-      { from: 2003, to: 9999, name: 'Asiatische Meisterliga', size: 16, legs: 2, finalLegs: 2 },
-    ],
+    cups: AS_CUPS,
     winners: w([
       [1989, 'qat_sad'], [1991, 'irn_est'], [1992, 'ksa_hil'], [1996, 'kor_seo'], [1997, 'kor_poh'], [1998, 'kor_poh'], [2000, 'ksa_hil'],
       [2001, 'kor_suw'], [2002, 'kor_suw'], [2003, 'uae_ain'], [2004, 'ksa_itt'], [2005, 'ksa_itt'], [2006, 'kor_jeo'], [2007, 'jpn_ura'],
@@ -85,7 +75,7 @@ export const CONTINENTS: Record<ContinentKey, CtContinent> = {
   },
   na: {
     key: 'na', name: 'Nord- und Mittelamerika', short: 'Nord-/Mittelamerika',
-    cups: [{ from: 1962, to: 9999, name: 'Pokal der Landesmeister Nord- und Mittelamerikas', size: 8, legs: 2, finalLegs: 2, skip: [2001] }],
+    cups: NA_CUPS,
     winners: w([
       [1977, 'mex_ame'], [1980, 'mex_unam'], [1982, 'mex_unam'], [1986, 'crc_ala'], [1987, 'mex_ame'], [1989, 'mex_unam'], [1990, 'mex_ame'],
       [1992, 'mex_ame'], [1993, 'crc_sap'], [1994, 'crc_car'], [1995, 'crc_sap'], [1996, 'mex_cru'], [1997, 'mex_cru'], [1998, 'usa_dcu'],
@@ -97,7 +87,7 @@ export const CONTINENTS: Record<ContinentKey, CtContinent> = {
   },
   oc: {
     key: 'oc', name: 'Ozeanien', short: 'Ozeanien',
-    cups: [{ from: 1987, to: 9999, name: 'Ozeanien-Meisterliga', size: 4, legs: 1, finalLegs: 1, skip: [1988, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 2000, 2002, 2003, 2004, 2020, 2021] }],
+    cups: OC_CUPS,
     winners: w([
       [1999, 'aus_smb'], [2005, 'aus_syd'], [2006, 'nzl_auc'], [2007, 'nzl_wai'], [2008, 'nzl_wai'], [2009, 'nzl_auc'], [2011, 'nzl_auc'],
       [2012, 'nzl_auc'], [2013, 'nzl_auc'], [2014, 'nzl_auc'], [2015, 'nzl_auc'], [2016, 'nzl_auc'], [2017, 'nzl_auc'], [2018, 'nzl_wel'],
@@ -122,7 +112,14 @@ const BY_ID = new Map<string, CtClubRef>();
 for (const c of CT_COUNTRIES) c.clubs.forEach((cl, idx) => BY_ID.set(`w_ct_${c.cc}_${cl.key}`, { id: `w_ct_${c.cc}_${cl.key}`, cc: c.cc, idx, club: cl, country: c }));
 
 export const isContinentalId = (id: string | null | undefined): boolean => !!id && id.startsWith('w_ct_');
-export const ctClub = (id: string): CtClubRef | undefined => BY_ID.get(id);
+let fallback: ((id: string) => CtClubRef | undefined) | null = null;
+/**
+ * Vereine der übrigen Ligen außerhalb Europas (data/world/leagues, Städtevereine `w_ct_<land>_t_<stadt>`):
+ * dort registriert, damit Namen/Stärke/Land auch für sie gelten (Kontinentalpokale aus den echten Tabellen).
+ * `idx` = −1 (nicht in den Kontinentaldaten).
+ */
+export function setCtClubFallback(fn: (id: string) => CtClubRef | undefined): void { fallback = fn; }
+export const ctClub = (id: string): CtClubRef | undefined => BY_ID.get(id) ?? (fallback && id.startsWith('w_ct_') ? fallback(id) : undefined);
 export const ctId = (cc: string, idx: number): string | undefined => {
   const c = CT_BY_CC[cc]?.clubs[idx];
   return c ? `w_ct_${cc}_${c.key}` : undefined;

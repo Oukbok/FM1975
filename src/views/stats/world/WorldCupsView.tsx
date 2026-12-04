@@ -56,7 +56,7 @@ export function WorldCupsView({ g, onWatch }: { g: Game; onWatch?: (matchId: str
             <div className="cmp-scroll wcx-scroll">
               {snap.note && <div className="dnote wcx-note">{snap.note}.</div>}
               {snap.groups && <GroupTables groups={snap.groups} club={club} highlightId={g.managedClubId}
-                zones={snap.groups[0]?.rows.length === 4 && snap.teams.length === 8 ? [{ from: 1, to: 1, label: 'Finale', kind: 'adv' }, { from: 2, to: 2, label: 'Spiel um Platz 3', kind: 'po' }] : [{ from: 1, to: 2, label: 'Achtelfinale', kind: 'adv' }]} />}
+                zones={snap.zones ?? (snap.groups[0]?.rows.length === 4 && snap.teams.length === 8 ? [{ from: 1, to: 1, label: 'Finale', kind: 'adv' }, { from: 2, to: 2, label: 'Spiel um Platz 3', kind: 'po' }] : [{ from: 1, to: 2, label: 'Achtelfinale', kind: 'adv' }])} />}
               {snap.rounds.length > 0 && <div className="wcx-bracket"><RoundsBracket rounds={snap.rounds}
                 renderTeam={(id) => (id ? <TeamName g={g} id={id} season={snap.nameSeason} size={18} /> : <span className="rb-open">offen</span>)}
                 onTie={onWatch ? (t) => t.matchId && onWatch(t.matchId) : undefined} /></div>}

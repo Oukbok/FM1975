@@ -3,7 +3,7 @@
 // Ablauf in game/overseasLeagues.ts). Neue Länder: Rahmendaten in einer Regionsdatei
 // eintragen und hier in `LEAGUE_DEFS` aufnehmen.
 // =============================================================================
-import { CT_BY_CC, ctClubActive, ctStrength, type CtClub, type CtCountry } from '../continents';
+import { CT_BY_CC, ctClubActive, ctStrength, setCtClubFallback, type ContinentKey, type CtClub, type CtClubRef, type CtCountry } from '../continents';
 import { CONTINENTAL_LEAGUES } from './continental';
 import { EUROPE_LEAGUES } from './europe';
 import { AMERICAS_LEAGUES } from './americas';
@@ -35,6 +35,32 @@ export function leagueClubsOf(def: LeagueDef): CtClub[] {
   }
   return out;
 }
+
+/** Land einer Liga als Kontinentaldaten-Land (für Länder ohne Kontinentalvereine nachgebildet; Kontinentalpokal, Anzeige). */
+const pseudo = new Map<string, CtCountry>();
+export function leagueCtCountry(def: LeagueDef): CtCountry | undefined {
+  if (CT_BY_CC[def.cc]) return CT_BY_CC[def.cc];
+  if (def.conf === 'eu') return undefined;
+  let c = pseudo.get(def.cc);
+  if (!c) {
+    c = { cc: def.cc, key: def.key, origin: def.origin, conf: [[0, def.conf as ContinentKey]], league: def.league, slots: [[0, 1]], geo: {}, center: [0, 0], clubs: leagueClubsOf(def) };
+    pseudo.set(def.cc, c);
+  }
+  return c;
+}
+// Städtevereine außerhalb Europas über `ctClub` erreichbar (Namen, Stärke, Land in Kontinentalpokal, Weltpokal, Anzeige).
+const refCache = new Map<string, CtClubRef | undefined>();
+setCtClubFallback((id) => {
+  if (refCache.has(id)) return refCache.get(id);
+  let out: CtClubRef | undefined;
+  const m = /^w_ct_([a-z0-9]+)_(t_[a-z0-9]+)$/.exec(id);
+  const def = m ? LEAGUE_BY_CC[m[1]] : undefined;
+  const country = def && leagueCtCountry(def);
+  const club = country && leagueClubsOf(def!).find((cl) => cl.key === m![2]);
+  if (club) out = { id, cc: def!.cc, idx: -1, club, country: country! };
+  refCache.set(id, out);
+  return out;
+});
 
 const inSpan = (spans: [number, number][] | undefined, y: number) => !spans || spans.some(([a, b]) => y >= a && y <= b);
 

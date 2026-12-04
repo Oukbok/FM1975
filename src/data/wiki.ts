@@ -3475,7 +3475,7 @@ Gegen Vereine ohne vollen Kader (Amateure im Pokal, Auslandsvereine) gibt es nur
     id: 'world-club-cups',
     category: 'cup',
     title: 'Transatlantik-Pokal, Klub-Weltturnier und die anderen Kontinente',
-    keywords: ['weltpokal', 'klub-wm', 'klub-weltmeisterschaft', 'interkontinentalpokal', 'tokio', 'südamerika', 'afrika', 'asien', 'kontinentalpokal', 'kontinente', 'welt'],
+    keywords: ['weltpokal', 'klub-wm', 'klub-weltmeisterschaft', 'interkontinentalpokal', 'tokio', 'südamerika', 'afrika', 'asien', 'kontinentalpokal', 'kontinente', 'welt', 'meisterliga', 'gruppenphase'],
     body: `## Wo
 **Wettbewerbe › International › Welt** zeigt Transatlantik-Pokal, Klub-Weltturnier und Kontinentalsieger-Pokal (Modus der Epoche, Gruppen, Turnierbaum, Siegerliste) sowie die Kontinentalpokale Südamerikas, Nord- und Mittelamerikas, Afrikas, Asiens und Ozeaniens. Ein Klick auf eine Flagge öffnet das **Länderprofil** – auch für Brasilien, Mexiko, Ägypten oder Japan: Meister je Saison, Vereine mit Stärke, Titel im Kontinentalpokal.
 
@@ -3490,8 +3490,17 @@ Gewinnst du den Pokal der Landesmeister bzw. die Meisterliga, bist du in der fol
 - **Kontinentalsieger-Pokal ab 2024 (Dezember):** die übrigen Kontinentalsieger spielen den Finalgegner aus, Europas Meister steigt im Finale ein.
 - **Großes Klub-Weltturnier ab 2025, alle vier Jahre:** 32 Teams (12 aus Europa) in acht Vierergruppen, Achtelfinale bis Finale. Im Spiel im **Juli vor dem Ligastart**, damit das Turnier nicht über den Saisonwechsel läuft.
 
-## Die anderen Kontinente (vereinfacht)
-Dort kannst du nicht spielen. Je Land laufen nur einige Spitzenvereine mit (Namen nach Stadt und Farbe), ihre Stärke folgt der Geschichte (z. B. Südamerika in den 1980ern auf Augenhöhe mit Europa, ab etwa 2005 dahinter). Statt Ligen mit Spieltagen wird je Saison nur das Ergebnis ausgelost – Stärke der Epoche + Saisonform + Zufall. Der Kontinentalpokal ist ein schlanker K.-o.-Baum (8 bzw. 16 Teams). Mit „Historische Entwicklung der Vereine“ (Historisch/Streng) haben die echten Sieger einen Vorteil. Das kostet kaum Rechenzeit und wenig Speicher.
+## Die anderen Kontinente
+Dort kannst du nicht spielen, aber jedes Land mit 1. Liga läuft Spieltag für Spieltag mit (Wettbewerbe › Liga). Die Kontinentalpokale nehmen ihre Teilnehmer aus den **echten Endtabellen** dieser Ligen – auch aus Bolivien, Honduras, Senegal oder dem Irak, nicht nur aus den großen Ländern. Wer Meister wird, spielt im nächsten Jahr mit.
+
+Modus und Startplätze folgen der Epoche, zum Beispiel:
+- **Südamerika:** bis 1987 je Land Meister und Vizemeister in fünf Vierergruppen (je zwei Länder), dann Halbfinalgruppen mit dem Titelverteidiger und ein Finale mit Hin- und Rückspiel; 1988–1999 Achtelfinale; ab 2000 mehr Plätze für Brasilien und Argentinien, Mexiko bis 2016 als Gast, acht Gruppen; ab 2019 Finale in einem Spiel.
+- **Nord- und Mittelamerika:** lange reines K.-o. mit Zonenrunden, 2009–2017 mit Gruppen, ab 2024 27 Teams und ein Endspiel.
+- **Afrika:** bis 1996 nur die Meister im K.-o., ab 1997 Meisterliga mit Gruppen, später auch die Vizemeister der stärksten Länder.
+- **Asien:** 1972–1985 kein Wettbewerb, danach Endrunden an einem Ort, ab 2003 Meisterliga mit Gruppen (West und Ost getrennt), ab 2024 Elite-Meisterliga mit zwei Ligaphasen zu zwölf Teams.
+- **Ozeanien:** einzelne Turniere, jährlich ab 2005; Australien spielt ab 2006 in Asien.
+
+Die Spiele selbst werden nur nach Stärke ausgerechnet (kein Kader, kein Spielbericht). Mit „Historische Entwicklung der Vereine“ (Historisch/Streng) haben die echten Sieger einen Vorteil. Gruppen und Turnierbaum stehen für die letzten acht Jahre, ältere Jahre nur mit Sieger und Finale.
 
 ## Gegner
 Spielst du gegen einen Verein eines anderen Kontinents, bekommt er für dieses Spiel einen vollen Kader – Namen und Gesichter passend zum Land, Stärke wie sein Verein. Nach der Saison wird der Kader wieder gelöscht.`,

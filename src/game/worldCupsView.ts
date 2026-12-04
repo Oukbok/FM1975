@@ -6,11 +6,11 @@
 // =============================================================================
 import type { Game } from './state';
 import type { RoundLite, TieLite } from './competitionView';
-import type { GroupTable } from '../components/competition/GroupTables';
+import type { GroupTable, GroupZone } from '../components/competition/GroupTables';
 import { seasonLabel } from '../engine/calendar';
-import { CONTINENTS, CONTINENT_KEYS, cupEraOf, type ContinentKey } from '../data/world/continents';
+import { CONTINENTS, CONTINENT_KEYS, cupEraOf, type ContinentKey, type CtCupEra } from '../data/world/continents';
 import { IC_FORMAT_DE, icName, icPlansFor, type IcFormat, type IcKey } from '../data/world/continents/intercontinental';
-import { continentalRecord, continentalWinners, continentsState } from './continents';
+import { continentalRecord, continentalWinners, continentsState, cupTeamIds, type CtCupRecord } from './continents';
 import { icStateOf, type IcArcMatch, type IcArchive, type IcEvent } from './intercontinental';
 import { groupTable, IC_STAGE_DE, type IcMatch, type IcStage } from './intercontinentalPlay';
 
@@ -29,6 +29,8 @@ const matchesKey = (k: WorldCompKey, ic: IcKey) => k === ic || (k === 'cwc' && i
 export interface WorldSnapshot {
   title: string; season: string; mode: string;
   rounds: RoundLite[]; groups?: GroupTable[];
+  /** Zonen der Gruppentabellen (Kontinentalpokale nach Modus); fehlt = Weltturnier-Standard. */
+  zones?: GroupZone[];
   winner?: string; runnerUp?: string; score?: string; note?: string;
   teams: string[]; live: boolean;
   /** Saison-Text für die Vereinsnamen (Kontinente: Kalenderjahr → Saison). */
@@ -111,6 +113,7 @@ export function worldCompSnapshot(g: Game, key: WorldCompKey, season: string): W
   const rec = continentalRecord(g, key, y);
   const era = cupEraOf(key, y);
   if (!rec || !era) return null;
+  if (rec.v === 2) return continentalSnapshot(rec, era, y, season, mid);
   const rounds: RoundLite[] = [];
   const t = rec.t ?? [];
   const names = (n: number) => (n === 2 ? 'Finale' : n === 4 ? 'Halbfinale' : n === 8 ? 'Viertelfinale' : n === 16 ? 'Achtelfinale' : `Runde der letzten ${n}`);
@@ -131,6 +134,49 @@ export function worldCompSnapshot(g: Game, key: WorldCompKey, season: string): W
     title: `${era.name} ${y}`, season, nameSeason: seasonLabel(y),
     mode: `${era.size} Teams im K.-o.-System${era.legs === 2 ? ', Hin- und Rückspiel' : ''}, Finale ${era.finalLegs === 2 ? 'mit Hin- und Rückspiel' : 'in einem Spiel'} (vereinfacht: Meister und Platzierte der Länder, keine Gruppenphase)`,
     rounds, winner: rec.w, runnerUp: rec.ru, score: rec.sc, teams: t, live: false,
+  };
+}
+
+const KO_NAME = (n: number) => (n === 2 ? 'Finale' : n === 4 ? 'Halbfinale' : n === 8 ? 'Viertelfinale' : n === 16 ? 'Achtelfinale' : n === 32 ? 'Sechzehntelfinale' : `Runde der letzten ${n}`);
+
+/** Kontinentalpokal im Modus der Epoche (game/continentalCup.ts): Qualifikation, Gruppen, K.-o. */
+function continentalSnapshot(rec: CtCupRecord, era: CtCupEra, y: number, season: string, mid: string): WorldSnapshot {
+  const t = cupTeamIds(rec);
+  const tieOf = (s: string, id: string, legs: number): TieLite => {
+    const [a, b, ga, gb, e = 0] = s.split('.').map(Number);
+    return { id, home: t[a], away: t[b], hg: ga, ag: gb, dec: dec(e), agg: legs === 2, mine: t[a] === mid || t[b] === mid,
+      winner: e === 2 ? t[a] : e === 3 ? t[b] : ga > gb ? t[a] : t[b] } as TieLite;
+  };
+  const rounds: RoundLite[] = [];
+  const q = rec.q ?? [];
+  q.forEach((r, i) => rounds.push({
+    index: rounds.length, name: q.length === 1 ? 'Qualifikation' : `${i + 1}. Qualifikationsrunde`, drawn: true, legs: era.legs,
+    ties: r.split(',').filter(Boolean).map((s, j) => tieOf(s, `${y}_q${i}_${j}`, era.legs)),
+  }));
+  (rec.r ?? []).forEach((r, i) => {
+    const ties = r.split(',').filter(Boolean);
+    const n = ties.length * 2;
+    const legs = era.koLegs?.[n] ?? (n === 2 ? era.finalLegs : era.legs);
+    rounds.push({ index: rounds.length, name: KO_NAME(n), drawn: true, legs, ties: ties.map((s, j) => tieOf(s, `${y}_${i}_${j}`, legs)) });
+  });
+  const table = (enc: string, name: string): GroupTable => ({
+    name,
+    rows: enc.split(';').filter(Boolean).map((row) => {
+      const [i, w, d, l, gf, ga] = row.split('.').map(Number);
+      return { id: t[i], played: w + d + l, won: w, drawn: d, lost: l, gf, ga, pts: w * (y >= 1995 ? 3 : 2) + d };
+    }),
+  });
+  const groups = [
+    ...(rec.g ?? []).map((x, i) => table(x, `Gruppe ${String.fromCharCode(65 + i)}`)),
+    ...(rec.g2 ?? []).map((x, i) => table(x, `Halbfinalgruppe ${i + 1}`)),
+  ];
+  const adv = era.grp?.adv ?? 1;
+  const next = era.grp2 ? 'Halbfinalgruppen bzw. Finale' : rounds.find((r) => !r.name.includes('Qualifikation'))?.name ?? 'weiter';
+  return {
+    title: `${era.name} ${y}`, season, nameSeason: seasonLabel(y),
+    mode: era.mode ?? `${era.size} Teams`,
+    rounds, groups: groups.length ? groups : undefined, zones: [{ from: 1, to: adv, label: next, kind: 'adv' }],
+    winner: rec.w, runnerUp: rec.ru, score: rec.sc, teams: t, live: false,
   };
 }
 

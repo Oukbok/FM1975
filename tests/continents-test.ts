@@ -19,7 +19,7 @@ import { startNextSeason } from '../src/game/season';
 import { saveGame, loadGame } from '../src/engine/save';
 import { prepareLoadedGame } from '../src/game/loadMigrations';
 import type { Game } from '../src/game/state';
-import { continentsState, ensureContinents, nationalChampion } from '../src/game/continents';
+import { continentsState, cupTeamIds, ensureContinents, nationalChampion } from '../src/game/continents';
 import { icState, icStateOf, setupIntercontinental } from '../src/game/intercontinental';
 import { icPlansFor } from '../src/data/world/continents/intercontinental';
 import { CONTINENTS, CT_COUNTRIES, isContinentalId } from '../src/data/world/continents';
@@ -81,7 +81,7 @@ const lz = (g: Game) => compressToUTF16(JSON.stringify(g)).length;
   const cupYears = (k: keyof typeof CONTINENTS) => Object.keys(st.cups).filter((y) => st.cups[+y][k]).length;
   ok(cupYears('sa') >= 55 && cupYears('af') >= 55, `Kontinentalpokale: SA ${cupYears('sa')}, AF ${cupYears('af')}, AS ${cupYears('as')}, NA ${cupYears('na')}, OC ${cupYears('oc')}`);
   ok(!st.cups[1980]?.as && st.cups[1990]?.as && !st.cups[1990]?.oc && st.cups[2010]?.oc, 'Asien 1972–1985 ohne Pokal, Ozeanien erst später');
-  ok(!st.cups[2010]?.oc?.t?.some((id) => id.includes('_aus_')) && st.cups[2010]?.as, 'Australien ab 2006 in Asien');
+  ok(!cupTeamIds(st.cups[2030]!.oc!).some((id) => id.includes('_aus_')) && cupTeamIds(st.cups[2030]!.as!).some((id) => id.includes('_aus_')), 'Australien ab 2006 in Asien');
   // Formate je Epoche im Archiv
   const arc = (y: number, key: string) => ic.archive.filter((a) => a.season.startsWith(`${y}/`) && a.key === key);
   const wp76 = arc(1976, 'wp')[0], wp85 = arc(1985, 'wp')[0];
@@ -105,7 +105,18 @@ const lz = (g: Game) => compressToUTF16(JSON.stringify(g)).length;
   // Anzeige
   ok(worldCompSeasons(g, 'cwc').length >= 20 && worldCompSnapshot(g, 'cwc', '2023/24')?.rounds.length === 5, `Wettbewerbe › Welt: Klub-Weltturnier mit Saisons und Turnierbaum (2023/24: Play-off bis Finale: ${worldCompSnapshot(g, 'cwc', '2023/24')?.rounds.map((r) => r.name).join(', ')})`);
   ok(worldCompSnapshot(g, 'wp', '1990/91')?.title.startsWith('Transatlantik-Pokal'), 'Wettbewerbe › Welt: ältere Saison ohne Einzelspiele (nur Sieger/Finale)');
-  ok(worldCompSnapshot(g, 'sa', '2030')?.rounds.length === 4, 'Wettbewerbe › Welt: Südamerika-Pokal 2030 mit vier Runden');
+  // Modus je Epoche (data/world/continents/cupFormats.ts): Gruppen, Qualifikation, K.-o.
+  const ko = (k: Parameters<typeof worldCompSnapshot>[1], y: string) => worldCompSnapshot(g, k, y)?.rounds.filter((r) => !r.name.includes('Qualifikation')).map((r) => r.name).join(', ');
+  const sa30 = worldCompSnapshot(g, 'sa', '2030');
+  ok(sa30?.groups?.length === 8 && ko('sa', '2030') === 'Achtelfinale, Viertelfinale, Halbfinale, Finale' && sa30.teams.length >= 40 && sa30.teams.some((id) => id.includes('_bol_')),
+    `Südamerika-Pokal 2030: ${sa30?.teams.length} Teams (mit Bolivien), ${sa30?.groups?.length} Gruppen, ${ko('sa', '2030')}`);
+  const af30 = worldCompSnapshot(g, 'af', '2030');
+  ok(af30?.groups?.length === 4 && af30.rounds.some((r) => r.name.includes('Qualifikation')) && af30.teams.length > 40, `Afrikanische Meisterliga 2030: ${af30?.teams.length} Teams, Qualifikation + ${af30?.groups?.length} Gruppen, ${ko('af', '2030')}`);
+  const as30 = worldCompSnapshot(g, 'as', '2030');
+  ok(as30?.groups?.length === 2 && as30.groups[0].rows.length === 12 && as30.groups[0].rows[0].played === 8, `Asien 2030: Ligaphase 2 × 12, 8 Spiele je Team, ${ko('as', '2030')}`);
+  ok(worldCompSnapshot(g, 'na', '2030')?.teams.some((id) => id.includes('_hon_')) && ko('na', '2030')?.startsWith('Achtelfinale'), `Nord-/Mittelamerika 2030: mit Honduras, ${ko('na', '2030')}`);
+  const sa30b = worldCompSnapshot(g, 'sa', '2030')!;
+  ok(sa30b.groups!.every((gr) => gr.rows.length === 4), 'Südamerika 2030: alle Gruppen mit vier Teams');
   ok(worldCompSnapshot(g, 'cwc', '2025/26')?.groups?.length === 8, 'Wettbewerbe › Welt: Gruppen des großen Klub-Weltturniers');
   ok(worldCompWinners(g, 'sa').some((w) => w.pre) && worldCompWinners(g, 'sa').some((w) => !w.pre), 'Siegerliste Südamerika: echte Sieger vor dem Start + gespielte');
   const prof = continentProfile(g, 'Brasilien');
@@ -114,6 +125,27 @@ const lz = (g: Game) => compressToUTF16(JSON.stringify(g)).length;
   const bytes = JSON.stringify(st).length + JSON.stringify(ic).length;
   console.log(`     Speicher nach ${per.length} Saisons: Kontinente ${JSON.stringify(st).length} B, Transatlantik-Pokal-Archiv ${JSON.stringify(ic).length} B (roh), komprimiert ${compressToUTF16(JSON.stringify({ st, ic })).length * 2} B`);
   ok(bytes < 120000, `Speicher roh ${bytes} B`);
+}
+
+// ---------------------------------------------------------------------------
+// 1b) Frühe Epochen des Modus (Südamerika mit Halbfinalgruppen, Afrika reines K.-o., Asien-Endrunde)
+// ---------------------------------------------------------------------------
+{
+  const g = make(1975);
+  (g as any).managedClubId = 'x_niemand';
+  for (let y = 1976; y <= 1990; y++) { g.season = `${y}/${String((y + 1) % 100).padStart(2, '0')}`; ensureContinents(g, y); }
+  const names = (k: Parameters<typeof worldCompSnapshot>[1], y: string) => worldCompSnapshot(g, k, y)?.rounds.map((r) => r.name).join(', ');
+  const sa = worldCompSnapshot(g, 'sa', '1984');
+  ok(sa?.groups?.length === 7 && sa.groups.filter((x) => x.name.startsWith('Halbfinalgruppe')).length === 2 && names('sa', '1984') === 'Finale' && sa.teams.length === 21,
+    `Südamerika 1984: ${sa?.teams.length} Teams, 5 Gruppen + 2 Halbfinalgruppen, ${names('sa', '1984')}`);
+  const sa2 = worldCompSnapshot(g, 'sa', '1989');
+  ok(sa2?.groups?.length === 5 && names('sa', '1989') === 'Achtelfinale, Viertelfinale, Halbfinale, Finale', `Südamerika 1989: 5 Gruppen, ${names('sa', '1989')}`);
+  const af = worldCompSnapshot(g, 'af', '1985');
+  ok(!af?.groups && af!.rounds.some((r) => r.name.includes('Qualifikation')) && names('af', '1985')!.endsWith('Achtelfinale, Viertelfinale, Halbfinale, Finale') && af!.teams.length > 30,
+    `Afrika 1985: ${af?.teams.length} Meister im K.-o. (${names('af', '1985')})`);
+  const as = worldCompSnapshot(g, 'as', '1990');
+  ok(as?.groups?.length === 2 && names('as', '1990')?.endsWith('Halbfinale, Finale'), `Asien 1990: Endrunde 2 Gruppen, ${names('as', '1990')}`);
+  ok(nationalChampion(g, 'bol', 1989) && nationalChampion(g, 'sen', 1989) && !nationalChampion(g, 'bol', 1980), 'Meister auch der Länder ohne Kontinentaldaten (Bolivien, Senegal; nach drei Jahren nur noch in der Welt-Historie)');
 }
 
 // ---------------------------------------------------------------------------
