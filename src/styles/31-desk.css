@@ -13,6 +13,10 @@
   --desk-base: #4a2a14;          /* unter dem Holzbild, bis es geladen ist */
   /* Papier der Boxen: Elfenbein (warm, nicht gelblich) */
   --desk-paper-tint: #fffaf0;    /* Farbe unter der Papiertextur (multiply) */
+  /* Schleier über der Textur (Wunsch Pascal 12/2026): Papier bleibt sichtbar, liegt aber so hell im
+     Hintergrund, dass feine Linien (--border-soft), Zebrastreifen und Tönungen nicht darin verschwinden. */
+  --desk-paper-wash: rgba(255, 252, 244, 0.45);
+  --desk-paper: linear-gradient(var(--desk-paper-wash), var(--desk-paper-wash)), var(--akte-paper) left top / 627px 627px repeat, var(--desk-paper-tint);
   --paper-card: #fcf8ee;
   --paper-sheet: #fffdf8;
   --panel: var(--paper-card);
@@ -41,8 +45,8 @@ body { background: var(--desk-base); }
 
 /* ---- Boxen: Papier, leicht getönt, liegt mit Schatten auf dem Holz ---------- */
 .card, .dbox, .dz-w {
-  background: var(--akte-paper) left top / 627px 627px repeat, var(--desk-paper-tint);
-  background-blend-mode: multiply;
+  background: var(--desk-paper);
+  background-blend-mode: normal, multiply;
   border-color: var(--border);
   box-shadow: var(--desk-shadow);
 }
