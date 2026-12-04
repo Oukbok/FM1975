@@ -10,7 +10,7 @@
 import type { Game } from '../state';
 import { HISTORIC_TOURNAMENTS } from '../../data/nationalHistory';
 import { HISTORIC_CUPS } from '../../data/continentalHistory';
-import { cupsStartingIn } from '../../data/continentalCups';
+import { CUPS, cupsStartingIn } from '../../data/continentalCups';
 import { tournamentsOfYear, type TournamentKind } from '../../data/nationalTeams';
 import { FINAL_GROUP, isGroupStage, type NtGroup, type NtMatch, type Tournament } from './tournament';
 import { hostPick, nationalState, type NationalState } from './nationalGame';
@@ -84,7 +84,9 @@ export function tournamentEditions(g: Game, kind: TournamentKind): Edition[] {
   const out = new Map<number, Edition>();
   const name = (y: number) => natTournamentName(kind, y);
   // Vor dem Start: echte Geschichte (wird von Spieldaten überschrieben).
-  for (const h of [...HISTORIC_TOURNAMENTS, ...HISTORIC_CUPS]) if (h.kind === kind && h.year <= startYear) {
+  // (Ausgaben, die beim Spielstart noch laufen oder bevorstehen – z. B. Südamerika 1975 ab Mitte Juli –, spielt das Spiel selbst.)
+  const upcoming = (h: { kind: TournamentKind; year: number }) => (CUPS.find((c) => c.kind === h.kind && c.year === h.year)?.end ?? '') >= today;
+  for (const h of [...HISTORIC_TOURNAMENTS, ...HISTORIC_CUPS]) if (h.kind === kind && h.year <= startYear && !upcoming(h)) {
     out.set(h.year, { kind, year: h.year, name: name(h.year), place: h.place, hosts: h.hosts, teamCount: h.teams, source: 'history', winner: h.winner, runnerUp: h.runnerUp, score: h.score, top: [] });
   }
   for (const a of st.archive) if (a.kind === kind) {

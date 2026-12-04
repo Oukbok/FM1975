@@ -141,6 +141,12 @@ export function hostPick(kind: TournamentKind, year: number): string {
   return list[hashStr(`${kind}${year}host`) % list.length];
 }
 
+/** Spielstart: Qualifikationsgruppen/Nationenliga, die schon laufen, sofort anlegen (bisherige Spieltage gespielt). */
+export function startQualifications(g: Game): void {
+  const today = g.calendar.currentDate;
+  planCampaigns(g, nationalState(g), today, () => allStrengths(g, today), hostPick);
+}
+
 /** Ausschluss für die Nominierung (true = nicht berufen): volle Spieler bei Verletzung/Sperre, Weltspieler nie ausgeschlossen. */
 export const available = (g: Game) => (c: Cand) => {
   if (!c.full) return false;
@@ -354,7 +360,7 @@ function setupTournament(g: Game, st: NationalState, def: TournamentDef, today: 
     pushMessage(g.messages, makeMessage({
       date: today, category: 'media', from: 'Pressestelle', subject: `${name} ${def.year} ${t.place}: die Aufgebote stehen`,
       shortText: own.length ? `${own.length} Spieler von dir fahren hin.` : homeIn ? `${natName(home)} ist dabei.` : homeLine || `${t.teams.length} Mannschaften spielen um den Titel.`,
-      bodyText: `Vom ${fmtD(def.start)}${def.start.slice(0, 4) !== def.end.slice(0, 4) ? def.start.slice(0, 4) : ''} bis ${fmtD(def.end)}${def.end.slice(0, 4)} spielen ${t.teams.length} Mannschaften ${t.place}.\n${homeLine}\n${own.length ? `\nAus deinem Kader nominiert:\n${own.map((c) => `• ${c.name} (${natName(c.nat)})`).join('\n')}\n\n${away}` : ''}\nSpielplan und Ergebnisse: Wettbewerbe › ${def.kind === 'WM' ? 'Weltmeisterschaft' : def.kind === 'EM' ? 'Europameisterschaft' : 'Kontinentalturniere'}.`,
+      bodyText: `Vom ${fmtD(def.start)}${def.start.slice(0, 4) !== def.end.slice(0, 4) ? def.start.slice(0, 4) : ''} bis ${fmtD(def.end)}${def.end.slice(0, 4)} spielen ${t.teams.length} Mannschaften ${t.place}.\n${homeLine}\n${own.length ? `\nAus deinem Kader nominiert:\n${own.map((c) => `• ${c.name} (${natName(c.nat)})`).join('\n')}\n\n${away}` : ''}\nSpielplan und Ergebnisse: Wettbewerbe › ${def.kind === 'WM' || def.kind === 'EM' ? def.kind : 'Kontinentalturniere'}.`,
     }));
     return t;
 }

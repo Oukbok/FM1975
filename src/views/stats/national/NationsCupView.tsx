@@ -31,8 +31,8 @@ const optLabel = (e: Edition) => `${e.year}${e.source === 'plan' ? ' (geplant)' 
 export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
   const today = g.calendar.currentDate;
   const eds = useMemo(() => tournamentEditions(g, kind), [g, kind, today]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Vorauswahl: laufendes Turnier, sonst das letzte mit Ergebnis.
-  const def = eds.find((e) => e.source === 'live') ?? eds.find((e) => e.source !== 'plan') ?? eds[0];
+  // Vorauswahl: laufendes Turnier, dann das nächste mit laufender Qualifikation, sonst das letzte mit Ergebnis.
+  const def = eds.find((e) => e.source === 'live') ?? eds.find((e) => e.source === 'plan' && hasQualification(g, kind, e.year)) ?? eds.find((e) => e.source !== 'plan') ?? eds[0];
   const [sel, setSel] = useState<number | null>(null);
   const e = eds.find((x) => x.year === sel) ?? def;
   const idx = e ? eds.indexOf(e) : -1;
@@ -64,7 +64,7 @@ export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
     <DashPage className="ncx-page">
       <DashBox span={2} rows={2} className="ncx-main" right={header} info="nationalteams"
         title={e ? <span className="kv-flag">{e.name} {e.year}{e.place ? <> <LinkedText g={g} text={e.place} /></> : ''}<Flags hosts={e.hosts} /></span> : label}>
-        {!e ? <Empty icon="trophy">Noch kein Turnier bekannt.</Empty>
+        {!e ? <Empty icon="trophy">{kind === 'NL' ? 'Die Nationenliga beginnt im Herbst 2018.' : kind === 'NN' ? 'Die Nationenliga Nord- und Mittelamerikas beginnt im Herbst 2019.' : 'Noch kein Turnier bekannt.'}</Empty>
           : showQ ? <QualificationBox g={g} kind={kind} year={e.year} home={home} mine={job?.nat} />
           : e.t ? <TournamentBox t={e.t} today={today} home={home} mine={job?.nat} />
             : e.source === 'plan' ? <Empty icon="schedule">Anpfiff am {fmtD(e.start!)} – Teilnehmer, Aufgebote und Spielplan stehen 25 Tage vor dem Anpfiff fest.</Empty>

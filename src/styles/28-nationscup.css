@@ -32,3 +32,4 @@
 .ncx-qual .ncx-in .rl-rank { color: var(--pos); font-weight: 600; }
 .ncx-qual .ncx-po .nt-gname { color: var(--text-2); }
 .ncx-view { display: inline-flex; gap: 4px; margin-right: 8px; }
+.ncx-qual { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }

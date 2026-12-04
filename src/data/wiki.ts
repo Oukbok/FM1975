@@ -3580,7 +3580,7 @@ Unter **Wettbewerbe › Kontinentalturniere** wählst du im Reiter das Turnier: 
 Spieler deines Vereins fahren auch zu diesen Turnieren und fehlen dir dann (über Monate verteilte Turniere ausgenommen). Ein Titel steigert den Marktwert etwas weniger als ein WM- oder EM-Titel.
 
 ## Seiten Weltmeisterschaft und Europameisterschaft
-Unter **Wettbewerbe › Weltmeisterschaft** und **Wettbewerbe › Europameisterschaft** hat jedes Turnier eine eigene Seite. Oben rechts wählst du die Ausgabe (Pfeile blättern, die Liste nennt das laufende Turnier und das nächste geplante). Links stehen Gruppen und K.-o.-Runden – Ergebnisse wie immer erst ab ihrem Spieltag –, rechts oben Gastgeber, Termine, Modus, Sieger, Endspiel, das Abschneiden deines Landes und die Torjäger, rechts unten die **Siegerliste** (Klick öffnet das Turnier) bzw. umgeschaltet die **Titel je Land**.
+Unter **Wettbewerbe › WM** und **Wettbewerbe › EM** hat jedes Turnier eine eigene Seite. Oben rechts wählst du die Ausgabe (Pfeile blättern, die Liste nennt das laufende Turnier und das nächste geplante). Links stehen Gruppen und K.-o.-Runden – Ergebnisse wie immer erst ab ihrem Spieltag –, rechts oben Gastgeber, Termine, Modus, Sieger, Endspiel, das Abschneiden deines Landes und die Torjäger, rechts unten die **Siegerliste** (Klick öffnet das Turnier) bzw. umgeschaltet die **Titel je Land**.
 - Turniere, die im Spiel gespielt wurden, bleiben mit Gruppen und Spielen gespeichert (die letzten 16 je Turnier).
 - Turniere **vor deinem Spielstart** (WM ab 1930, EM ab 1960) zeigen nur das echte Endspiel – grau in der Siegerliste. Die BR Deutschland zählt dort als Deutschland.
 - Aus älteren Spielständen kennt das Spiel für frühere Turniere nur Sieger, Finalist und Torschützenkönig.

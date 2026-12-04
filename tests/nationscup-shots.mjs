@@ -78,7 +78,7 @@ for (let k = 0; k < 4 && await page.locator('.pm-root, .bf-modal, .bud-modal').f
   if (await bf.isVisible().catch(() => false)) await bf.click({ timeout: 1000 }).catch(() => {});
 }
 await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click();
-await page.locator('.tn-sub-item:has-text("Weltmeisterschaft")').first().click();
+await page.locator('.tn-sub-item:has(span:text-is("WM"))').first().click();
 await page.waitForTimeout(800);
 await shot('1_wm');
 const yearSel = () => page.locator('.ncx-main .sel3').first();
@@ -88,9 +88,20 @@ const pre = years.find((y) => /^19[3-6]\d/.test(y));
 if (pre) { await pickOption(page, yearSel(), pre); await shot('2_wm_vorher'); }
 await page.locator('.ncx-side .dchip:has-text("Titel")').first().click();
 await shot('3_wm_titel');
-await page.locator('.tn-sub-item:has-text("Europameisterschaft")').first().click();
+await page.locator('.tn-sub-item:has(span:text-is("EM"))').first().click();
 await page.waitForTimeout(800);
 await shot('4_em');
+// Kontinentalturniere (drittes Menü je Turnier) und Qualifikation/Nationenliga.
+await page.locator('.tn-sub-item:has-text("Kontinentalturniere")').first().click();
+baseSize = ''; // Seite mit drittem Menü: eigene Boxgröße
+await page.waitForTimeout(800);
+for (const [i, t] of ['Südamerika', 'Afrika', 'Asien', 'Nord-/Mittelamerika', 'Ozeanien', 'Kontinentalmeister', 'Nationenliga'].entries()) {
+  await page.locator(`.sub3-tabs .tab:has-text("${t}")`).first().click();
+  await page.waitForTimeout(500);
+  await shot(`5${i}_kont_${t.replace(/\W+/g, '')}`);
+}
+const q = page.locator('.ncx-view .dchip:has-text("Qualifikation")').first();
+if (await q.isVisible().catch(() => false)) { await q.click(); await shot('6_qualifikation'); }
 const live = years.find((y) => /geplant/.test(y));
 if (live) console.log('geplant:', live);
 await browser.close(); server.close();

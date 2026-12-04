@@ -153,8 +153,8 @@ for (const sub of ['Nationale Pokale', 'International']) {
 await go('Liga');
 await pickOption(page, page.locator('.cmp-select .sel3').nth(0), 'eng').catch(() => {});
 await flip('Liga England');
-await go('Weltmeisterschaft'); await flip('Weltmeisterschaft');
-await go('Europameisterschaft'); await flip('Europameisterschaft');
+await go('WM'); await flip('Weltmeisterschaft');
+await go('EM'); await flip('Europameisterschaft');
 await go('Halle'); await flip('Halle');
 await go('Auszeichnungen'); await flip('Auszeichnungen');
 // Jugend › Jugendwettbewerbe
