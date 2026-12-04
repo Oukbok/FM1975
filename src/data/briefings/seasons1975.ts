@@ -387,11 +387,6 @@ export const SEASONS_1975: SeasonBriefingEntry[] = [
         title: 'Erstes WM-Elfmeterschießen',
         text: 'Das Halbfinale in Sevilla gegen Frankreich wird als erstes WM-Spiel im Elfmeterschießen entschieden. Deutschland gewinnt nach 3:3.',
       },
-      {
-        topic: 'liga',
-        title: 'Frauen-Nationalmannschaft',
-        text: 'Im November 1982 bestreitet die erste offizielle Frauen-Nationalmannschaft des Fußballbunds ihr erstes Länderspiel: 5:1 gegen die Schweiz in Koblenz.',
-      },
     ],
     society: [
       {
@@ -686,11 +681,6 @@ export const SEASONS_1975: SeasonBriefingEntry[] = [
     season: '1989/90',
     headline: 'Die Mauer fällt',
     football: [
-      {
-        topic: 'liga',
-        title: 'Frauen werden Europameister',
-        text: 'Im Juli 1989 gewinnen die Nationalspielerinnen in Osnabrück das EM-Finale 4:1 gegen Norwegen. Das Turnier läuft live im Fernsehen.',
-      },
       {
         topic: 'geld',
         title: 'Von Ost nach West',
