@@ -295,6 +295,10 @@ body { background: var(--paper-page); }
 .dz-ntable .dz-ncol-date { width: 120px; }
 .dz-ntable .dz-ncol-cat { width: 96px; }
 .dz-ntable thead th { background: var(--sheet-bg); color: var(--text-3); }
+/* Kopfzeile folgt der runden Blattecke im Bild (Wunsch Pascal: sonst ragt links über „Thema“ eine eckige Ecke heraus) */
+.dz-news .dz-ntable { border-collapse: separate; border-spacing: 0; }   /* Radius greift nur ohne collapse */
+.dz-ntable thead th:nth-child(2) { border-top-left-radius: 18px; }   /* 1. Spalte „Eingang“ ist in der Akte ausgeblendet */
+.dz-ntable thead th:last-child { border-top-right-radius: 18px; }
 .dz-ntable td { color: var(--text-2); border-bottom: 1px solid rgba(20, 28, 40, 0.09); }
 .dz-ntable tr.grp-start td { border-top: 1px solid rgba(20, 28, 40, 0.28); }
 .dz-msg.unread td { color: var(--text); }
