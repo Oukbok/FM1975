@@ -7,6 +7,8 @@ import { accessSlots, euroFormat } from '../data/euroFormats';
 import { WorldCountry, WorldState } from './worldTypes';
 import { countryLevel } from './worldCountries';
 import { truncCoef } from './coefPoints';
+import { LEAGUE_BY_KEY } from '../data/world/leagues';
+import { hashStr } from './leagues';
 
 // -----------------------------------------------------------------------------
 // Erfolgspunkte je Verein (alte Spiel-Formel) – nur noch Marke/Sponsoren/Vereinsgröße.
@@ -43,10 +45,19 @@ export function pushCoef(arr: number[], v: number): void {
 }
 export const coefSum = (arr: number[]) => arr.reduce((a, b) => a + b, 0);
 
+/**
+ * Länder Europas aus den 1. Ligen aller Länder (Slowenien, Baltikum, Färöer …, data/world/leagues `euro`):
+ * ab ihrer Aufnahme in den Europaverband in der Fünfjahreswertung und mit Startplätzen (Wunsch Pascal 12/2026).
+ */
+const euroLeague = (key: string, year: number): boolean => {
+  const d = LEAGUE_BY_KEY[key];
+  return !!d && d.conf === 'eu' && d.euro != null && year >= d.euro;
+};
+
 /** Rangliste der Länder nach 5-Jahres-Koeffizient (ohne Deutschland). */
 export function countryRanking(w: WorldState, year: number): WorldCountry[] {
   return Object.values(w.countries)
-    .filter((c) => c.active && !c.ovs && !EURO_EXCLUSIONS.some((e) => e.country === c.name && year >= e.from && year <= e.to))
+    .filter((c) => c.active && (!c.ovs || euroLeague(c.name, year)) && !EURO_EXCLUSIONS.some((e) => e.country === c.name && year >= e.from && year <= e.to))
     .sort((a, b) => coefSum(b.coef) - coefSum(a.coef) || countryLevel(b, year) - countryLevel(a, year));
 }
 
@@ -66,7 +77,10 @@ export function euroParticipants(w: WorldState, euroClubs: Record<string, EuroCl
   const rank = countryRanking(w, year);
   const out: Record<EuroCompId, string[]> = { ec: [], cwc: [], uefa: [] };
   const taken = new Set<string>();
-  const nextFromTable = (c: WorldCountry) => c.lastTable.find((id) => !taken.has(id) && euroClubs[id] && w.meta[id]);
+  // Neue Länder Europas (`euroLeague`): ihre Vereine starten in den Vorrunden, die das Spiel nicht ausspielt –
+  // ins Hauptfeld kommt nur, wer die Qualifikation übersteht (fest je Verein/Saison, Chance nach Stärke 5–60 %).
+  const qualifies = (c: WorldCountry, id: string) => !c.ovs || ((hashStr(`${id}|${year}|q`) % 1000) / 1000) < Math.min(0.6, Math.max(0.05, ((euroClubs[id]?.strength ?? 50) - 52) / 25));
+  const nextFromTable = (c: WorldCountry) => c.lastTable.find((id) => !taken.has(id) && euroClubs[id] && w.meta[id] && qualifies(c, id));
   // Kapazität je Wettbewerb = Feldgröße des Formats der Saison (data/euroFormats.ts); die
   // deutschen Starter kommen beim Aufbau dazu, überzählige Ausländer fallen dort weg.
   const cap = (comp: EuroCompId) => euroFormat(comp, year)?.field ?? (year < 1999 || comp !== 'cwc' ? EURO_FOREIGN_COUNT[comp] : 0);
@@ -78,7 +92,7 @@ export function euroParticipants(w: WorldState, euroClubs: Record<string, EuroCl
   for (let pass = 0; pass < 4 && out.ec.length < cap('ec'); pass++) {
     rank.forEach((c, i) => {
       if (out.ec.length >= cap('ec') || accessSlots(year, rankOf(i)).ec <= pass) return;
-      const id = pass === 0 && c.lastChampion && w.meta[c.lastChampion] && !taken.has(c.lastChampion) ? c.lastChampion : nextFromTable(c);
+      const id = pass === 0 && c.lastChampion && w.meta[c.lastChampion] && !taken.has(c.lastChampion) ? (qualifies(c, c.lastChampion) ? c.lastChampion : undefined) : nextFromTable(c);
       if (id) { out.ec.push(id); taken.add(id); }
     });
   }
@@ -90,6 +104,7 @@ export function euroParticipants(w: WorldState, euroClubs: Record<string, EuroCl
       for (const c of rank) {
         if (out.cwc.length >= cap('cwc')) break;
         let id = year <= 1998 && c.lastCupWinner && w.meta[c.lastCupWinner] && !taken.has(c.lastCupWinner) ? c.lastCupWinner : undefined;
+        if (id && !qualifies(c, id)) continue;
         if (!id) id = nextFromTable(c);
         if (id) { out.cwc.push(id); taken.add(id); }
       }
@@ -99,7 +114,7 @@ export function euroParticipants(w: WorldState, euroClubs: Record<string, EuroCl
   if (year >= 1999) {
     for (const c of rank) {
       if (out.uefa.length >= cap('uefa')) break;
-      if (c.lastCupWinner && w.meta[c.lastCupWinner] && !taken.has(c.lastCupWinner)) { out.uefa.push(c.lastCupWinner); taken.add(c.lastCupWinner); }
+      if (c.lastCupWinner && w.meta[c.lastCupWinner] && !taken.has(c.lastCupWinner) && qualifies(c, c.lastCupWinner)) { out.uefa.push(c.lastCupWinner); taken.add(c.lastCupWinner); }
     }
   }
   let round = 0;
