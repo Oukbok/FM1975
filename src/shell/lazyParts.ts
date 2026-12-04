@@ -95,7 +95,6 @@ export const WikiView = lz(() => import('../views/wiki/WikiView'), 'WikiView');
 export const CalendarView = lz(() => import('../views/office/CalendarView'), 'CalendarView');
 export const CareerView = lz(() => import('../views/office/CareerView'), 'CareerView');
 export const BriefingView = lz(() => import('../views/office/BriefingView'), 'BriefingView');
-export const PressView = lz(() => import('../views/office/PressView'), 'PressView');
 export const SpieltagDashboard = lz(() => import('../views/categoryDashboards'), 'SpieltagDashboard');
 export const OpponentView = lz(() => import('../views/matchday/OpponentView'), 'OpponentView');
 export const VereinDashboard = lz(() => import('../views/categoryDashboards'), 'VereinDashboard');

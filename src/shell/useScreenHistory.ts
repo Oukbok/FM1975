@@ -11,6 +11,8 @@ import { presetSubTab } from '../ui/SubTabs';
 const REMOVED: Record<string, Screen> = {
   'cat-kader': 'squad', 'cat-jugend': 'youth', 'cat-transfers': 'transfers', 'cat-statistiken': 'table', privat: 'karriere',
   'cat-finanzen': 'finances',
+  // Presse (Sportzeitung) entfernt, Wunsch Pascal 12/2026.
+  presse: 'dashboard',
 };
 /** Seite oder ihr Nachfolger, falls sie entfernt wurde. */
 export const liveScreen = (s: Screen | string): Screen => REMOVED[s] ?? (s as Screen);

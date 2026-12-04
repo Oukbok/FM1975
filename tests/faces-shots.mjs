@@ -1,5 +1,5 @@
 // Screenshots der Gesichtsbilder (PlayerAvatar mit Foto aus images/faces):
-// Spielerprofil, Zentrale (Newscenter), Presse, Budget-Berater (Mitarbeiter-Foto).
+// Spielerprofil, Zentrale (Newscenter), Budget-Berater (Mitarbeiter-Foto).
 //   npm run build && node tests/faces-shots.mjs [ordner]
 //   Standard-Spielstand: Vorlage „Test 10 Jahre“; anderer mit SAVE=…; VIEW=1366x768;
 //   ONLY=text nur Textmodus, TEXT=0 ohne Textmodus.
@@ -10,7 +10,6 @@ import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
-import { openPress } from './openPress.mjs';
 
 const outDir = process.argv[2] || 'test-output/faces';
 await mkdir(outDir, { recursive: true });
@@ -37,7 +36,7 @@ const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt',
 await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
 await page.reload();
 await page.click('text=Spiel laden');
-await page.click('.card:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
 await page.waitForTimeout(1500);
 for (let i = 0; i < 3 && await page.locator('.bf-continue').count(); i++) { await page.locator('.bf-continue').click(); await page.waitForTimeout(200); }
 
@@ -76,7 +75,6 @@ if (process.env.ONLY !== 'text') try {
 } catch (e) { errors.push('profil: ' + e.message.split('\n')[0]); }
 
 if (process.env.ONLY !== 'text') try { await nav('Zentrale', 'Zentrale'); await shoot('zentrale'); } catch (e) { errors.push('zentrale: ' + e.message.split('\n')[0]); }
-if (process.env.ONLY !== 'text') try { await openPress(page); await shoot('presse'); } catch (e) { errors.push('presse: ' + e.message.split('\n')[0]); }
 if (process.env.ONLY !== 'text') try { await nav('Finanzen', 'Budget'); await shoot('budget', '.bud-adv-face'); } catch (e) { errors.push('budget: ' + e.message.split('\n')[0]); }
 
 // Textmodus: bis zum nächsten eigenen Spiel weiterspielen, Wechsel-Bildschirm öffnen (Gesichter auf dem Feld).

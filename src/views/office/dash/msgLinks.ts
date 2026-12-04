@@ -82,7 +82,7 @@ export function msgLinks(g: Game, m: InboxMessage, faces: Player[]): MsgLink[] {
     }
     case 'media': {
       if (/Goldener|des Jahres|Besten der Saison|Elf der Saison/.test(m.subject)) return [{ label: 'Auszeichnungen', screen: 'auszeichnungen' }];
-      return [{ label: 'Presse', screen: 'presse' }];
+      return []; // Presse-Seite entfernt (Wunsch Pascal 12/2026)
     }
     case 'cup': {
       if (/Gipfelpokal|Auftaktpokal/.test(m.subject)) return [{ label: 'Gipfelpokal', screen: 'supercup' }];

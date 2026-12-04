@@ -1355,11 +1355,6 @@ export const INFO_TEXTS = {
     text: 'Oben die Führungsspieler, darunter Stützen und Mitläufer, unten wer außen vor ist – je Stufe links der Einflussreichste. Der Smiley zeigt die Moral, die Ziffer die Gruppe (Legende darunter), eine gestrichelte Linie einen Konflikt.',
     wiki: 'condition-kabine',
   },
-  presse: {
-    title: 'Presse',
-    text: 'Die Sportzeitung erscheint einmal pro Woche, sonntagabends nach allen Spielen. Links stehen Aufmacher, Ergebnisse und Kommentar, rechts International (Auslandsligen, Europapokal), Tabelle und Torjäger deiner Liga. Die Seitenleiste wechselt: Top Talente deiner Liga (Sterne = Einschätzung der Redaktion, so genau, wie du den Spieler kennst), Torjäger international und – wenn sich etwas getan hat – die Fünfjahreswertung nach einer Europapokalwoche oder die neue Weltrangliste. Schlagzeilen öffnen den Artikel, Gesichter das Spielerprofil, Wappen das Vereinsprofil.',
-    wiki: 'presse',
-  },
   // ---------------------------------------------------------------- Transferbilanz & Suche
   transferbilanz: {
     title: 'Transfer des Fensters',

@@ -1762,28 +1762,6 @@
 [data-fs] .np-who > span:last-child { font-size: 17.6px; }
 [data-fs] .np-who small { font-size: var(--fs-s); }
 
-/* 28-press2.css */
-[data-fs] .nz-kick { font-size: 14.5px; }
-[data-fs] .nz-sec { font-size: 17.6px; }
-[data-fs] .nz-t { font-size: var(--fs-m); }
-[data-fs] .nz-small { font-size: 15.5px; }
-[data-fs] .nz-h1 { font-size: 36px; }
-[data-fs] .nz-h2 { font-size: 24px; }
-[data-fs] .nz-h3 { font-size: 17.6px; }
-[data-fs] .nz-name { font-size: 64px; }
-[data-fs] .nz-cap { font-size: 15.5px; }
-[data-fs] .nz-empty { font-size: 17.6px; }
-[data-fs] .nz-more .nz-h3 { font-size: 17.6px; }
-[data-fs] .nz-sheet .np-res { font-size: 17.6px; }
-[data-fs] .nz-sheet .np-res-score { font-size: 17.6px; }
-[data-fs] .nz-sheet .np-res-score small { font-size: 14px; }
-[data-fs] .nz-tb { font-size: 17.6px; }
-[data-fs] .nz-scorer { font-size: 17.6px; }
-[data-fs] .nz-srow { font-size: 17.6px; }
-[data-fs] .nz-srow.sc .nz-srow-name { font-size: 17.6px; }
-[data-fs] .nz-sd { font-size: var(--fs-xs); }
-[data-fs] .nz-talent-name { font-size: 17.6px; }
-
 /* 28-rows.css */
 [data-fs] { --rl-fs: 18px; }
 [data-fs] .rl-row { font-size: var(--rl-fs); }
