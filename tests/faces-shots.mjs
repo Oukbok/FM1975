@@ -1,5 +1,5 @@
 // Screenshots der Gesichtsbilder (PlayerAvatar mit Foto aus images/faces):
-// Spielerprofil, Zentrale (Newscenter), Presse, Budget-Berater (Mitarbeiter-Foto).
+// Spielerprofil, Zentrale (Newscenter), Budget-Berater (Mitarbeiter-Foto).
 //   npm run build && node tests/faces-shots.mjs [ordner]
 //   Standard-Spielstand: Vorlage „Test 10 Jahre“; anderer mit SAVE=…; VIEW=1366x768;
 //   ONLY=text nur Textmodus, TEXT=0 ohne Textmodus.
@@ -75,7 +75,6 @@ if (process.env.ONLY !== 'text') try {
 } catch (e) { errors.push('profil: ' + e.message.split('\n')[0]); }
 
 if (process.env.ONLY !== 'text') try { await nav('Zentrale', 'Zentrale'); await shoot('zentrale'); } catch (e) { errors.push('zentrale: ' + e.message.split('\n')[0]); }
-if (process.env.ONLY !== 'text') try { await nav('Zentrale', 'Presse'); await shoot('presse'); } catch (e) { errors.push('presse: ' + e.message.split('\n')[0]); }
 if (process.env.ONLY !== 'text') try { await nav('Finanzen', 'Budget'); await shoot('budget', '.bud-adv-face'); } catch (e) { errors.push('budget: ' + e.message.split('\n')[0]); }
 
 // Textmodus: bis zum nächsten eigenen Spiel weiterspielen, Wechsel-Bildschirm öffnen (Gesichter auf dem Feld).

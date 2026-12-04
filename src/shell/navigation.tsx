@@ -5,7 +5,7 @@ export type Screen = 'dashboard' | 'table' | 'fixtures' | 'squad' | 'lineup' | '
   // (Kader/Transfers/Wettbewerbe/Jugend/Privat ohne eigene Übersicht, Wunsch Pascal: Klick öffnet direkt die erste Unterseite)
   | 'cat-spieltag' | 'cat-verein'
   // Neue Einzelseiten
-  | 'tactics' | 'stadium' | 'presse' | 'vertraege' | 'meldung' | 'reserve' | 'beobachtung' | 'spielerpool' | 'scouting' | 'verhandlungen' | 'leihen' | 'sponsoring' | 'fans' | 'international' | 'nationalteams' | 'weltmeisterschaft' | 'europameisterschaft' | 'kontinentalturniere' | 'supercup' | 'vorstand' | 'ruhmeshalle' | 'akademie'
+  | 'tactics' | 'stadium' | 'vertraege' | 'meldung' | 'reserve' | 'beobachtung' | 'spielerpool' | 'scouting' | 'verhandlungen' | 'leihen' | 'sponsoring' | 'fans' | 'international' | 'nationalteams' | 'weltmeisterschaft' | 'europameisterschaft' | 'kontinentalturniere' | 'supercup' | 'vorstand' | 'ruhmeshalle' | 'akademie'
   // Winter: Hallenfußball + Trainingslager
   | 'halle' | 'trainingslager'
   // Saison-Briefing (Archiv)
@@ -51,7 +51,6 @@ export interface MainCat { key: string; label: string; icon: IconName; dash: Scr
 export const MENU_STRUCTURE: MainCat[] = [
   { key: 'zentrale', label: 'Zentrale', icon: 'zentrale', dash: 'dashboard', subs: [
     { screen: 'dashboard', label: 'Zentrale', icon: 'zentrale' },
-    { screen: 'presse', label: 'Presse', icon: 'presse' },
     { screen: 'calendar', label: 'Kalender', icon: 'kalender' },
     { screen: 'briefing', label: 'Briefing', icon: 'briefing' },
   ] },
@@ -139,7 +138,6 @@ export const NATIONAL_MENU: MainCat[] = [
   { key: 'nt-zentrale', label: 'Zentrale', icon: 'zentrale', dash: 'dashboard', subs: [
     { screen: 'dashboard', label: 'Zentrale', icon: 'zentrale' },
     { screen: 'calendar', label: 'Kalender', icon: 'kalender' },
-    { screen: 'presse', label: 'Presse', icon: 'presse' },
   ] },
   { key: 'nt-team', label: 'Nationalteam', icon: 'international', dash: 'nationalteam', subs: [
     { screen: 'nationalteam', label: 'Nationalteam', icon: 'international' },

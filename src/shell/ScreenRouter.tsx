@@ -65,7 +65,6 @@ function page({ screen, g, rerender, setScreen, onWatch, onReplayDraw, onOpenEdi
     case 'cat-verein': return <P.VereinDashboard g={g} onGoto={setScreen} onChange={ch} />;
     case 'cat-training': return <P.TrainingDashboard g={g} onGoto={setScreen} />;
     // Einzelseiten
-    case 'presse': return <P.PressView g={g} onWatch={onWatch} onGoto={setScreen} />;
     case 'vertraege': return <P.ContractsView g={g} onChange={ch} />;
     case 'nationalteams': return <P.NationalView g={g} onGoto={setScreen} />;
     case 'weltmeisterschaft': return <P.WorldCupView g={g} />;
