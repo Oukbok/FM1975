@@ -29,6 +29,7 @@ import { isContinentalId } from '../data/world/continents';
 import { recordTicker, runNarrated } from './matchTicker';
 import type { Line } from '../data/ticker/narrator';
 import { canGuest, ensureGuestClub } from './worldSquad';
+import { settleConference } from './conference';
 
 export interface OwnMatchInfo {
   kind: 'liga' | 'pokal' | 'euro';
@@ -236,6 +237,7 @@ export function completeOwnMatch(g: Game, info: OwnMatchInfo, sim: MatchSim, wat
     applyInjuries: g.injuriesEnabled, watched, xp: info.xp,
   }));
   registerPreparedMatch(info.homeId, info.awayId, info.date, outcome);
+  settleConference(g, info);
   return outcome;
 }
 
