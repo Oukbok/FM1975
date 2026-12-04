@@ -1,0 +1,66 @@
+/* =============================================================================
+   TISCHPLATTE (Wunsch Pascal 12/2026) – ui/desk.ts
+   -----------------------------------------------------------------------------
+   Holz-Tischplatte als Seitenhintergrund, darauf die Boxen als maseriertes Papier
+   (Papier aus 31-dossier.css, per multiply leicht warm getönt – Stufe „Elfenbein“).
+   Holz wählbar unter Einstellungen › Anzeige (`data-desk` an <html>), Standard Nussbaum.
+   Bilder: images/dossier/wood/*.webp – absichtlich nicht in UI_TEXTURES (ui/imagePreload.ts),
+   damit nur das gewählte Holz geladen wird (applyDesk lädt es vor).
+   ============================================================================= */
+
+:root {
+  --desk-wood: url('assets/dossier/wood/walnut.webp');
+  --desk-base: #4a2a14;          /* unter dem Holzbild, bis es geladen ist */
+  /* Papier der Boxen: Elfenbein (warm, nicht gelblich) */
+  --desk-paper-tint: #fffaf0;    /* Farbe unter der Papiertextur (multiply) */
+  --paper-card: #fcf8ee;
+  --paper-sheet: #fffdf8;
+  --panel: var(--paper-card);
+  --panel-2: #f3eee2;
+  --panel-hover: #ede7d8;
+  --elevated: #fffdf8;
+  --border: #cdc3ad;
+  --border-soft: #e5ded0;
+  --border-strong: #ada28a;
+  --desk-shadow-dark: 0 1px 2px rgba(20, 28, 40, 0.08);
+  --desk-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(0, 0, 0, 0.38);
+}
+:root[data-desk="eiche"] { --desk-wood: url('assets/dossier/wood/oak.webp'); --desk-base: #6e4626; }
+:root[data-desk="mahagoni"] { --desk-wood: url('assets/dossier/wood/mahogany.webp'); --desk-base: #3e1a0e; }
+:root[data-desk="teak"] { --desk-wood: url('assets/dossier/wood/teak.webp'); --desk-base: #6e4320; }
+:root[data-desk="raeuchereiche"] { --desk-wood: url('assets/dossier/wood/smoked-oak.webp'); --desk-base: #2f1f14; }
+:root[data-desk="kirschbaum"] { --desk-wood: url('assets/dossier/wood/cherry.webp'); --desk-base: #7a4226; }
+
+/* ---- Seitenhintergrund: Holz statt Papier ---------------------------------- */
+body { background: var(--desk-base); }
+.app-shell::before,
+.shell-zentrale::before {
+  background: var(--desk-wood) center / cover no-repeat, var(--desk-base);
+  filter: none; opacity: 1;
+}
+
+/* ---- Boxen: Papier, leicht getönt, liegt mit Schatten auf dem Holz ---------- */
+.card, .dbox, .dz-w {
+  background: var(--akte-paper) left top / 627px 627px repeat, var(--desk-paper-tint);
+  background-blend-mode: multiply;
+  border-color: var(--border);
+  box-shadow: var(--desk-shadow);
+}
+/* Dunkle Bühnen, Startbildschirm und Assistent (31-dossier.css) behalten ihre dunklen Karten. */
+:is(.menu-bg, .menu-panel, .ng-root, .dr-root, .gb-root, .rt-root, .rb2-overlay, .pm-root, .si-stage, .modal.mr2) :is(.card, .dbox, .dz-w) {
+  background: var(--panel);
+  background-blend-mode: normal;
+  box-shadow: var(--desk-shadow-dark);
+}
+
+/* ---- Auswahl in den Einstellungen (screens/SettingsScreen.tsx) -------------- */
+.desk-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.desk-pick > button.desk-opt {
+  display: flex; flex-direction: column; gap: 4px; padding: 4px; cursor: pointer;
+  background: var(--panel-2); border: 2px solid var(--border-soft); border-radius: 6px;
+  color: var(--text-2); font: 600 var(--fs-s) var(--font-ui); text-align: left;
+}
+.desk-opt img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 3px; display: block; }
+.desk-opt span { padding: 0 2px 2px; }
+.desk-pick > button.desk-opt:hover, .desk-pick > button.desk-opt:focus { background: var(--panel-2); color: var(--text-2); border-color: var(--border-strong); }
+.desk-pick > button.desk-opt.desk-on { background: var(--panel-2); color: var(--text); border-color: var(--accent); }

@@ -37,6 +37,7 @@ Stil: helles Papier, gerade Draufsicht, keine Schrift/Logos. Einbindung über To
 | Datei | Motiv | Größe | Stand |
 |---|---|---|---|
 | `dossier/paper.webp` | Papiertextur, nahtlos kachelbar | 1254×1254 | **vorhanden** – Seitenhintergrund, Untermenü |
+| `dossier/wood/{walnut,oak,mahogany,teak,smoked-oak,cherry}.webp` | Holz-Tischplatte von oben, ruhige Maserung, ohne Fugen, gleichmäßiges Licht, nichts auf dem Tisch (Prompts: Projektordner `wood-desk/prompts-tischplatte.md`) | 1672×941 (besser 3840×2160) | **vorhanden** – Seitenhintergrund (`31-desk.css`, Auswahl Einstellungen › Anzeige; `-thumb.webp` 240×135 für die Auswahl). Wunsch: hochgerechnete 4K-Fassungen |
 | `dossier/folder.webp` | Aktenmappe mit zwei Blättern (links Liste, rechts Inhalt), transparent | 1327×1185 | **vorhanden** – Newscenter (Raster in % der Bildmaße, bei neuer Fassung Maße in `31-dossier.css` anpassen) |
 | `dossier/newspaper.webp` | Aufgeschlagene Zeitungs-Doppelseite, transparent, Falz bei 49,6 % | 1838×856 | **vorhanden** – Zentrale › Presse (Raster in % in `28-press.css`) |
 | `dossier/sheet.webp` | Einzelblatt mit Büttenrand, transparent, Rand ≥ 60 px | 1200×1600 | **vorhanden** – Neun-Teile-Rahmen für weitere Blätter |
