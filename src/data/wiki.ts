@@ -4135,7 +4135,9 @@ Nur für große Vereine der 1. Liga mit ausgegliederter Kapitalgesellschaft, ab 
 Auch die KI nutzt Kredite: Vereine mit tiefem Minus schulden einen Teil der Überziehung in einen Betriebsmittelkredit um (das Konto bleibt im Minus, der Sparzwang bleibt), ehrgeizige Vereine mit guter Bonität nehmen gelegentlich einen Transferkredit. Bei Überschuldung und Lizenz zählen diese Kredite voll.
 
 ## Finanzen › Bilanz
-Gestapelte Balken je Saison: links die Einnahmen, rechts die Ausgaben (rot). Zehn Saisons passen in die Breite, ältere erreichst du durch Scrollen nach links; beim Darüberfahren siehst du Bereich, Betrag und Anteil, ein Klick zeigt die Saison im Detail. Schraffiert sind Kreditauszahlung und Tilgung.`,
+Gestapelte Balken je Saison: links die Einnahmen, rechts die Ausgaben (rot). Fünf Saisons passen in die Breite, ältere erreichst du durch Scrollen nach links; beim Darüberfahren siehst du Bereich, Betrag und Anteil, ein Klick zeigt die Saison im Detail. Schraffiert sind Kreditauszahlung und Tilgung.
+
+Daneben stehen die **Kennzahlen** derselben fünf Saisons als kleine Balken: **Ergebnis mit Vortrag** (aufgelaufene Ergebnisse der Vorjahre, darauf Gewinn grün oder Verlust rot), **Kontostand** am Saisonende, **Kredite** (offene Restschuld) und **Gehaltsquote** (Gehälter im Verhältnis zum Umsatz, gestrichelt die Grenze von 70 %). Scrollst du die große Grafik, folgen die Kennzahlen.`,
   },
   {
     id: 'environment-overview',

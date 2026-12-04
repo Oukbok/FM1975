@@ -105,6 +105,8 @@ export function closeSeasonFinances(c: Club, season: string): SeasonFinanceRecor
     wageRatio: revenue > 0 ? (fin.expenses.wages + fin.expenses.staffWages) / revenue : 0,
   };
   if (fin.financing && (fin.financing.in || fin.financing.out)) rec.financing = { ...fin.financing };
+  const debt = (c.loans ?? []).reduce((a, l) => a + l.remaining, 0);
+  if (debt > 0) rec.debtEnd = Math.round(debt);
   fin.financing = undefined;
   (fin.seasonHistory ??= []).push(rec);
   if (fin.seasonHistory.length > 30) fin.seasonHistory.shift();

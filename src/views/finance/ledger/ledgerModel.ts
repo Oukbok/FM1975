@@ -3,7 +3,7 @@
 // Balken über die letzten Jahre. Daten = gespeicherte Saisonbilanzen
 // (`ClubFinances.seasonHistory`, bis 30 Saisons) + laufende Saison. Nur Anzeige.
 // =============================================================================
-import type { ClubFinances, SeasonFinanceRecord } from '../../../types';
+import type { ClubFinances, ClubLoan, SeasonFinanceRecord } from '../../../types';
 
 export interface LedgerCat { key: string; label: string; color: string; /** Finanzierung ohne Ergebniswirkung (schraffiert) */ fin?: boolean }
 
@@ -44,6 +44,20 @@ export interface LedgerSeason {
   /** Ergebnis der Saison (ohne Kreditauszahlung/Tilgung). */
   result: number;
   balanceEnd: number;
+  /** Summe der Ergebnisse aller früheren gespeicherten Saisons (Vortrag, Kennzahlen). */
+  carry: number;
+  /** Gehaltsquote (Spieler + Stab) am Umsatz ohne Transfers, 0–n. */
+  wageRatio: number;
+  /** Offene Restschuld der Kredite am Saisonende (laufende Saison: heute). */
+  debtEnd: number;
+  /** Kreditauszahlung/Tilgung der Saison (für die Rückrechnung der Restschuld). */
+  financing: { in: number; out: number };
+}
+
+function wageRatioOf(inc: Inc, exp: Exp): number {
+  const rev = inc.ticketSales + inc.tvMoney + inc.sponsorship + inc.merchandise + inc.prizeMoney + (inc.catering ?? 0)
+    + (inc.advertising ?? 0) + (inc.commercial ?? 0) + (inc.membership ?? 0) + (inc.matchday ?? 0) + inc.other;
+  return rev > 0 ? (exp.wages + exp.staffWages) / rev : 0;
 }
 
 function build(season: string, live: boolean, inc: Inc, exp: Exp, fin: { in: number; out: number } | undefined, balanceEnd: number): LedgerSeason {
@@ -53,13 +67,28 @@ function build(season: string, live: boolean, inc: Inc, exp: Exp, fin: { in: num
   return {
     season, live, income, expense, totalIn: sum(income), totalOut: sum(expense),
     result: sum(income, false) - sum(expense, false), balanceEnd,
+    carry: 0, wageRatio: wageRatioOf(inc, exp), debtEnd: 0, financing: { in: fin?.in ?? 0, out: fin?.out ?? 0 },
   };
 }
 
-/** Alle Saisons mit Bilanz (älteste zuerst) + laufende Saison. */
-export function ledgerSeasons(fin: ClubFinances, currentSeason: string): LedgerSeason[] {
+/**
+ * Alle Saisons mit Bilanz (älteste zuerst) + laufende Saison. Restschuld: gespeichert am
+ * Saisonende (`debtEnd`, ab 12/2026); ältere Saisons rückwärts aus heutiger Restschuld,
+ * Auszahlung und Tilgung geschätzt.
+ */
+export function ledgerSeasons(fin: ClubFinances, currentSeason: string, loans: ClubLoan[] = []): LedgerSeason[] {
   const hist: SeasonFinanceRecord[] = (fin.seasonHistory ?? []).filter((h) => h.season !== currentSeason);
-  const out = hist.map((h) => build(h.season, false, h.income, h.expenses, h.financing, h.balanceEnd));
+  const out = hist.map((h) => ({ ...build(h.season, false, h.income, h.expenses, h.financing, h.balanceEnd), wageRatio: h.wageRatio ?? 0 }));
   out.push(build(currentSeason, true, fin.income, fin.expenses, fin.financing, Math.round(fin.balance)));
+  let carry = 0;
+  for (const s of out) { s.carry = carry; carry += s.result; }
+  let debt = loans.reduce((a, l) => a + l.remaining, 0);
+  for (let i = out.length - 1; i >= 0; i--) {
+    const known = i < hist.length ? hist[i].debtEnd : undefined;
+    if (i === out.length - 1) out[i].debtEnd = Math.round(debt);
+    else out[i].debtEnd = Math.round(known ?? debt);
+    // Stand zu Saisonbeginn = Ende minus Auszahlung plus Tilgung.
+    debt = Math.max(0, out[i].debtEnd - out[i].financing.in + out[i].financing.out);
+  }
   return out;
 }

@@ -1168,6 +1168,8 @@ export interface SeasonFinanceRecord {
   wageRatio: number;
   /** Kreditauszahlungen / Tilgungen der Saison (optional, ab Kredite 2.0). */
   financing?: { in: number; out: number };
+  /** Offene Restschuld aller Kredite am Saisonende (optional, ab 12/2026; Finanzen › Bilanz › Kennzahlen). */
+  debtEnd?: number;
 }
 
 /** Marke eines Vereins: Bekanntheit regional, national, international (je 0–100). */
