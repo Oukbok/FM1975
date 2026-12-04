@@ -322,7 +322,8 @@ body { background: var(--paper-page); }
 /* ---- Newscenter im Geräterahmen ab 1980 (views/office/dash/Newscenter.tsx `newsFrame`) ----------
    Wunsch Pascal 12/2026: bis 1979 Akte, dann je Jahrzehnt ein Gerät. Das Gerät ist ein ganzes Bild in
    Originalproportion (nichts gedehnt oder zusammengesetzt, 4.12.2026), so groß, wie die Mittelspalte
-   es zulässt, und mittig – damit gleich weit von den Nachbarspalten. Der Inhalt sitzt in der
+   es zulässt, und mittig – waagrecht gleich weit von den Nachbarspalten, senkrecht mittig zwischen
+   Oberkante der obersten und Unterkante der untersten Seitenbox (die rechte Spalte füllt die volle Höhe). Der Inhalt sitzt in der
    Bildschirmfläche, aufgeteilt wie in der Akte (Liste 42,7 %, Lesebereich 56,8 %), dafür kleiner.
    Bilder und Werte erzeugt scripts/newscenter-frames.py (Werte dort ausgegeben, hier eintragen):
    --nc-ar Seitenverhältnis, --nc-l/-t/-w/-h/-b Lage der Bildschirmfläche in % des Bildes. */
@@ -332,14 +333,16 @@ body { background: var(--paper-page); }
   --nc-l: 4.420%; --nc-t: 5.683%; --nc-w: 91.160%; --nc-h: 83.749%; --nc-b: 10.568%; }
 .dz-news-slot[data-frame='1990'] { --nc-img: url('assets/dossier/frames/1990.webp'); --nc-ar: 1401 / 1006;
   --nc-l: 2.926%; --nc-t: 6.561%; --nc-w: 94.218%; --nc-h: 83.499%; --nc-b: 9.940%; }
-.dz-news-slot[data-frame='2000'] { --nc-img: url('assets/dossier/frames/2000.webp'); --nc-ar: 1486 / 974;
-  --nc-l: 5.585%; --nc-t: 4.209%; --nc-w: 88.829%; --nc-h: 86.242%; --nc-b: 9.548%; }
+/* 2000: überarbeiteter Laptop von Pascal (4.12.2026, Kamera im Rahmen, Unterteil weiter aufgeklappt), schon
+   durchsichtig geliefert; Werte direkt aus dem Bild gemessen, nicht über newscenter-frames.py */
+.dz-news-slot[data-frame='2000'] { --nc-img: url('assets/dossier/frames/2000.webp'); --nc-ar: 1511 / 1027;
+  --nc-l: 5.361%; --nc-t: 4.284%; --nc-w: 89.345%; --nc-h: 83.155%; --nc-b: 12.561%; }
 .dz-news-slot[data-frame='2010'] { --nc-img: url('assets/dossier/frames/2010.webp'); --nc-ar: 1381 / 957;
   --nc-l: 2.172%; --nc-t: 2.194%; --nc-w: 95.583%; --nc-h: 87.774%; --nc-b: 10.031%; }
 .dz-news-slot[data-frame='2020'] { --nc-img: url('assets/dossier/frames/2020.webp'); --nc-ar: 1413 / 953;
   --nc-l: 3.326%; --nc-t: 4.302%; --nc-w: 93.418%; --nc-h: 88.143%; --nc-b: 7.555%; }
 .dz-news[data-frame] {
-  justify-self: center; align-self: start;   /* oben bündig mit den Nachbarboxen */
+  justify-self: center; align-self: center;   /* senkrecht mittig zwischen oberster und unterster Seitenbox (Wunsch Pascal 4.12.2026) */
   width: min(100cqw, calc(100cqh * var(--nc-ar)));
   height: min(100cqh, calc(100cqw / (var(--nc-ar))));
   min-height: 0; isolation: isolate;
