@@ -10,7 +10,7 @@ import { WORLD_FRAME as WF } from '../data/worldMapFrame';
 
 let seaColor: string | null = null;
 let seaLoad: Promise<string | null> | null = null;
-/** Meeresfarbe des Übersichtsbilds (Ecke oben links), damit Flächen außerhalb des Bilds nahtlos anschließen. */
+/** Meeresfarbe des Übersichtsbilds (Mittel des linken und rechten Rands), damit Flächen außerhalb des Bilds nahtlos anschließen. */
 export function useWorldSea(): string | null {
   const [c, setC] = useState(seaColor);
   useEffect(() => {
@@ -20,11 +20,12 @@ export function useWorldSea(): string | null {
       const im = new Image();
       im.onload = () => {
         try {
-          const cv = document.createElement('canvas'); cv.width = 8; cv.height = 8;
+          const cv = document.createElement('canvas'); cv.width = 2; cv.height = 32;
           const cx = cv.getContext('2d');
           if (!cx) return res(null);
-          cx.drawImage(im, 4, 4, 8, 8, 0, 0, 8, 8);
-          const d = cx.getImageData(0, 0, 8, 8).data;
+          cx.drawImage(im, 0, 0, 8, im.height, 0, 0, 1, 32);                   // linker Bildrand
+          cx.drawImage(im, im.width - 8, 0, 8, im.height, 1, 0, 1, 32);      // rechter Bildrand
+          const d = cx.getImageData(0, 0, 2, 32).data;
           let r = 0, g = 0, b = 0;
           for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
           const n = d.length / 4;

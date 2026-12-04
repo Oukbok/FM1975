@@ -259,7 +259,7 @@ Equal Earth (flächentreu), Vorlagen + Prompts: `node scripts/world-map-template
 |---|---|---|---|
 | `world-map/world.webp` | ganze Welt im Reliefstil (ohne Antarktis), Weltfläche mittig, oben/unten Meer | 1536×1024 | Übersicht der Weltkarte (`components/WorldMapLayers.tsx`) |
 | `world-map/tile-r<Zeile>c<Spalte>.webp` (11 Kacheln, 4 × 3 ohne r2c0) | Ausschnitt der Weltkarte inkl. 96 px Überlappung, Farben wie `world.webp` | 1536×1024 | Nahansicht beim Zoomen, Anreise-Karte im Ausland |
-Neue Bilder danach `node scripts/photo-index.mjs`.
+**Eingebaut 5.12.2026** (Übersicht + 11 Kacheln von Pascal). Einbau neuer Fassungen: `python3 scripts/world-map-import.py <bilderordner> <vorlagenordner>` (richtet jede Kachel an ihrer Vorlage aus, gleicht die Farben großflächig an die Übersicht an), danach `node scripts/photo-index.mjs`.
 
 ## Scouting 2.0 & Jugendcamps (Wunsch Pascal) – optional, noch nicht eingebunden
 Die Seiten kommen ohne Bilder aus (Karte gezeichnet). Wünsche für später:

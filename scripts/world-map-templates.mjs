@@ -112,7 +112,7 @@ const inv = (X, Y) => { // Rahmen → lon/lat (Newton auf y, dann x)
   for (let i = 0; i < 12; i++) { const t2 = t * t, t6 = t2 * t2 * t2; t -= (t * (A1 + A2 * t2 + t6 * (A3 + A4 * t2)) - y) / (A1 + 3 * A2 * t2 + t6 * (7 * A3 + 9 * A4 * t2)); }
   const t2 = t * t, t6 = t2 * t2 * t2;
   const lon = (x * M * (A1 + 3 * A2 * t2 + t6 * (7 * A3 + 9 * A4 * t2)) / Math.cos(t)) * 180 / Math.PI;
-  return [lon, Math.asin(Math.sin(t) / M) * 180 / Math.PI];
+  return [lon, Math.asin(Math.max(-1, Math.min(1, Math.sin(t) / M))) * 180 / Math.PI]; // über dem Pol: ±90°
 };
 const HINT = {
   r0c0: 'Alaska with the Alaska Range and the Brooks Range, the Aleutian islands, the Yukon, the Coast Mountains of British Columbia, the Rocky Mountains, the Cascades and the Sierra Nevada, the Great Basin desert, the Pacific coast of the United States',
