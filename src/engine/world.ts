@@ -30,6 +30,7 @@ import { HOME_TITLE_KEY, recordEuroTitles } from './leagueRepTitles';
 import { noteDeepPlaces, notePlaces } from './worldPlaces';
 import { cupField, enforceWorldReserves } from './worldReserves';
 import { exchangeSecond, secondGroups } from './worldSecond';
+import { historicPromotion } from './worldHistoryPromo';
 import { deepGroupsOf, deepStrength, exchangeDeep, poolShift } from './worldDeep';
 
 // Aufgeteilt (Dateien < 600 Zeilen): Typen in worldTypes.ts, Länder/Vereine/Teilungen in
@@ -241,6 +242,8 @@ export function advanceWorldSeason(
     if (!t2.length) { enforceWorldReserves(c, endYear, (id) => euroClubs[id]?.strength ?? 0); continue; }
     const moved = exchangeSecond(w, euroClubs, c, t1, t2g, endYear, r, deepT[0]);
     if (c.deep?.length) exchangeDeep(w, euroClubs, c, deepT, moved.out, moved.inn, endYear, r);
+    // Aufsteiger in historischer Reihenfolge (Länder mit Weltdaten bis 2025/26, engine/worldHistoryPromo.ts).
+    historicPromotion(w, euroClubs, c, t1, endYear);
     // Zweite Mannschaften (B-Teams) nach den Regeln des Landes (engine/worldReserves.ts).
     enforceWorldReserves(c, endYear, (id) => euroClubs[id]?.strength ?? 0);
   }
