@@ -395,7 +395,7 @@ body { background: var(--paper-page); }
    für dunklen Grund aufgehellten Fassung --club-accent-dark (ui/clubAccent.ts).
    Die Hallen-Show (.ix-root, 28-indoor.css) und der Textmodus (.ms-root, 28-textmode2.css,
    Mockup 2 „Blaue Boxköpfe“, Wunsch Pascal 3.12.2026) sind hell wie die Spielseiten. */
-.menu-bg, .menu-panel, .ng-root, .dr-root, .gb-root, .rt-root, .rb2-overlay, .pm-root, .si-stage, .modal.mr2 {
+.menu-bg, .menu-panel, .ng-root, .dr-root, .gb-root, .rt-root, .rb2-overlay, .pm-dark, .si-stage, .modal.mr2 {
   color-scheme: dark;
   color: var(--text);
   --bg: #0c0f15; --bg-2: #13161c; --panel: #1a1d23; --panel-2: #22252b; --panel-hover: #292c32; --elevated: #2a2d33;

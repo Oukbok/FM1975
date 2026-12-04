@@ -2067,36 +2067,43 @@
 [data-fs] .ioff-done { font-size: var(--fs-m); }
 
 /* 28-prematch.css */
-[data-fs] .pm-title { font-size: 30px; }
-[data-fs] .pm-comp { font-size: 21px; }
-[data-fs] .pm-bar-side { font-size: 25px; }
-[data-fs] .pm-venue-name { font-size: 31px; }
-[data-fs] .pm-venue-date { font-size: 20px; }
-[data-fs] .pm-quick-l { font-size: 19px; }
-[data-fs] .pm-quick-warn { font-size: 17.6px; }
-[data-fs] .pm-select { font-size: var(--fs-xl); }
+[data-fs] .pmw-t { font-size: var(--fs-2xl); }
+[data-fs] .pmw-c { font-size: var(--fs-xl); }
+[data-fs] .pmw-d { font-size: var(--fs-xl); }
 [data-fs] .pm-h { font-size: var(--fs-xl); }
-[data-fs] .pm-h-note { font-size: var(--fs-l); }
-[data-fs] .pm-frow { font-size: 20px; }
+[data-fs] .pm-h-note { font-size: 17.6px; }
+[data-fs] .pm-team-n { font-size: 34px; }
+[data-fs] .pm-team-s { font-size: var(--fs-l); }
+[data-fs] .pm-kick-k { font-size: 17.6px; }
+[data-fs] .pm-kick-t { font-size: 92px; }
+[data-fs] .pm-kick-s { font-size: 18px; }
+[data-fs] .pm-strip-ven { font-size: var(--fs-2xl); }
+[data-fs] .pm-form-none { font-size: 17.6px; }
+[data-fs] .pm-form-x { font-size: 17.6px; }
 [data-fs] .pm-fl b,
-[data-fs] .pm-fr b { font-size: 25px; }
-[data-fs] .pm-fc { font-size: var(--fs-xl); }
-[data-fs] .pm-rank { font-size: var(--fs-l); }
-[data-fs] .pm-form-x { font-size: var(--fs-l); }
-[data-fs] .pm-leg { font-size: 19px; }
-[data-fs] .pm-h2h { font-size: 19px; }
-[data-fs] .pm-h2h th { font-size: var(--fs-l); }
-[data-fs] .pm-h2h-none { font-size: var(--fs-l); }
-[data-fs] .pm-pin-label { font-size: 19px; }
-[data-fs] .pm-dist { font-size: 19px; }
-[data-fs] .pm-kv { font-size: 19px; }
-[data-fs] .pm-kv b { font-size: 25px; }
-[data-fs] .pm-wx-l { font-size: 19px; }
+[data-fs] .pm-fr b { font-size: 24px; }
+[data-fs] .pm-fl small,
+[data-fs] .pm-fr small { font-size: 17.6px; }
+[data-fs] .pm-fc { font-size: 17.6px; }
+[data-fs] .pm-coach { font-size: 19px; }
+[data-fs] .pm-leg { font-size: 17.6px; }
+[data-fs] .pm-leg b { font-size: 17.6px; }
+[data-fs] .pm-tally b { font-size: 44px; }
+[data-fs] .pm-tally span { font-size: 17.6px; }
+[data-fs] .pm-h2h { font-size: 17.6px; }
+[data-fs] .pm-h2h th { font-size: 17.6px; }
+[data-fs] .pm-h2h-none { font-size: 17.6px; }
+[data-fs] .pm-dist { font-size: 17.6px; }
+[data-fs] .pm-dist b { font-size: 20px; }
+[data-fs] .pm-about-city { font-size: 24px; }
+[data-fs] .pm-about p { font-size: 17.6px; }
+[data-fs] .pm-kv { font-size: 17.6px; }
+[data-fs] .pm-kv b { font-size: 24px; }
+[data-fs] .pm-wx-l { font-size: 20px; }
 [data-fs] .pm-wx-n { font-size: 17.6px; }
-[data-fs] .pm-about-city { font-size: 25px; }
-[data-fs] .pm-about p { font-size: 19.5px; }
-[data-fs] .pm-hide { font-size: var(--fs-xl); }
-[data-fs] .pm-go-btn { font-size: 25px; }
+[data-fs] .pm-quick-l { font-size: 17.6px; }
+[data-fs] .pm-quick-warn { font-size: 17.6px; }
+[data-fs] .pm-go-btn { font-size: 22px; }
 
 /* 28-textmode2.css */
 [data-fs] .tm-change-btn { font-size: var(--fs-xl); }

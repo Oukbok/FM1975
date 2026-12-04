@@ -19,6 +19,8 @@ import type { Weather } from '../engine/match/sim';
 import { capsFor, demandFor, sellSeats } from '../engine/seating';
 import { seasonStartYear } from '../data/timeline';
 import type { Club } from '../types';
+import { extrasOf } from '../engine/stadiumExtras';
+import { mapCountryOf, stadiumKindOf, type StadiumKind } from '../data/prematchImages';
 import { buildClubProfile } from './clubProfile';
 import { h2hOf } from './clubRecords';
 import { clubStrengthFor } from './season';
@@ -65,14 +67,18 @@ export interface PrematchData {
   weatherLabel: string;
   weatherNote: string;
   distance: number | null;
-  /** Kartenausschnitt: beide Orte in Deutschland oder Europa. */
-  mapKind: 'de' | 'eu';
+  /** Kartenausschnitt: Landeskarte (Code aus data/world/countries.ts, z. B. 'ger'), wenn beide Orte im selben Land liegen, sonst 'eu' (Ausschnitt um beide Orte). */
+  mapKind: string;
   firstLeg?: { label: string; text: string };
   h2h: H2HRow[];
   /** Welche Spiele der direkte Vergleich zeigt (Anzeige). */
   h2hScope: string;
   about: { city: string; text: string; tags: string; generic: boolean };
   year: number;
+  /** Anstoßzeit (nur Anzeige, typische Zeit der Epoche) und ob unter Flutlicht. */
+  kickoff: { time: string; flood: boolean; weekday: string };
+  /** Stadiontyp für das Bühnenbild (data/prematchImages.ts). */
+  stadiumKind: StadiumKind;
 }
 
 const short = (c: Club) => c.shortName || c.name.slice(0, 3).toUpperCase();
@@ -194,6 +200,24 @@ const COUNTRY_DE: Record<string, string> = {
 };
 const countryDe = (c: string) => COUNTRY_DE[c] ?? c;
 
+const WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+
+/**
+ * Anstoßzeit zur Anzeige (keine Spielwirkung): typische Zeiten der Epoche – unter der Woche und
+ * im Europapokal abends, samstags 15:30, sonntags bis 1989 15:00, danach 17:30 (ab 2010 wieder 15:30).
+ */
+export function kickoffOf(date: string, kind: OwnMatchInfo['kind'], year: number): PrematchData['kickoff'] {
+  const dow = new Date(`${date.slice(0, 10)}T00:00:00Z`).getUTCDay();
+  const month = Number(date.slice(5, 7));
+  let time: string;
+  if (kind === 'euro' || (dow >= 1 && dow <= 5)) time = kind === 'euro' ? (year < 1990 ? '20:00' : year < 2005 ? '20:15' : '21:00') : (year < 1990 ? '19:30' : '20:00');
+  else if (dow === 6) time = '15:30';
+  else time = year < 1990 ? '15:00' : year < 2010 ? '17:30' : '15:30';
+  const hour = Number(time.slice(0, 2));
+  const winter = month >= 11 || month <= 2;
+  return { time, flood: hour >= 19 || (winter && hour >= 17), weekday: WEEKDAYS[dow] };
+}
+
 export function buildPrematch(g: Game, info: OwnMatchInfo): PrematchData {
   ensureClubs(g, info);
   const ranks = strengthRanks(g);
@@ -206,17 +230,22 @@ export function buildPrematch(g: Game, info: OwnMatchInfo): PrematchData {
   const capacity = homeClub?.stadium.capacity ?? 0;
   const expected = homeClub ? Math.min(capacity, expectedCrowd(homeClub, g.clubs[info.awayId], info, weather)) : 0;
   const distance = home.geo && away.geo ? distanceKm(home.geo, away.geo) : null;
-  const deOnly = isGermanCity(home.city) && isGermanCity(away.city) && !home.country && !away.country;
+  // Landeskarte, wenn beide Orte im selben Land liegen (Inlandsvereine ohne Länderschlüssel: deutsche Städte)
+  const landOf = (s: PrematchSide) => mapCountryOf(s.country ?? (isGermanCity(s.city) ? 'Deutschland' : undefined), info.date);
+  const hLand = landOf(home), aLand = landOf(away);
+  const mapKind = home.geo && away.geo && hLand && hLand === aLand ? hLand : 'eu';
   const stadium = info.venue ?? homeClub?.stadium.name ?? '';
   const oppStadium = g.clubs[opp.id]?.stadium.name ?? '';
   return {
     info, home, away, opp, stadium, capacity, expected, weather,
     weatherLabel: WEATHER_DE[weather].label, weatherNote: WEATHER_DE[weather].note,
-    distance, mapKind: deOnly ? 'de' : 'eu',
+    distance, mapKind,
     firstLeg: firstLegOf(g, info),
     h2h: h2hRows(g, info, opp.id),
     h2hScope: H2H_SCOPE[info.kind].label,
     about: cityAbout(opp.city, opp.country, oppStadium, distance, own.city),
     year: yearOf(info.date),
+    kickoff: kickoffOf(info.date, info.kind, yearOf(info.date)),
+    stadiumKind: stadiumKindOf(info.venue ? 0 : capacity, homeClub ? extrasOf(homeClub, yearOf(info.date)).track : false, yearOf(info.date)),
   };
 }

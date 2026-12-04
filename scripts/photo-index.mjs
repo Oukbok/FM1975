@@ -5,6 +5,8 @@
 //   images/briefing/topics/<epoche>/<thema>[_NN].webp  Briefing-Themenbilder
 //   images/briefing/<jahr>-<titel>.webp, images/briefing/new/<art>.webp,
 //   images/briefing/diff/<titel>.webp (Anders als heute), images/briefing/tips/<titel>.webp (Epochen-Tipps)
+//   images/prematch/stadium/<epoche>-<typ>.webp (Bühne „Nächstes Spiel“), images/prematch/maps/<land>.webp (Länderkarten),
+//   images/prematch/cities/<stadt-slug>.webp (Stadtbild „Über die Stadt“), images/prematch/regions/<region>-NN.webp (Regionsbilder für Städte ohne eigenes Bild)
 // Nur Eingetragenes wird geladen (keine 404-Anfragen).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,6 +41,10 @@ const index = {
   briefingNew: webps(img('briefing', 'new')).map((f) => f.slice(0, -5)),
   briefingDiff: webps(img('briefing', 'diff')).map((f) => f.slice(0, -5)),
   briefingTips: webps(img('briefing', 'tips')).map((f) => f.slice(0, -5)),
+  prematchStadium: webps(img('prematch', 'stadium')).map((f) => f.slice(0, -5)),
+  prematchMaps: webps(img('prematch', 'maps')).map((f) => f.slice(0, -5)),
+  prematchCities: webps(img('prematch', 'cities')).map((f) => f.slice(0, -5)),
+  prematchRegions: webps(img('prematch', 'regions')).map((f) => f.slice(0, -5)),
 };
 
 const ts = `// =============================================================================
@@ -50,8 +56,9 @@ export type VariantIndex = Record<string, Record<string, number[]>>;
 
 export const PHOTO_INDEX: {
   press: VariantIndex; news: VariantIndex; topics: VariantIndex; briefing: string[]; briefingNew: string[]; briefingDiff: string[]; briefingTips: string[];
+  prematchStadium: string[]; prematchMaps: string[]; prematchCities: string[]; prematchRegions: string[];
 } = ${JSON.stringify(index)};
 `;
 fs.writeFileSync(path.join(ROOT, 'src', 'data', 'photoIndex.ts'), ts);
 const n = (v) => Object.values(v).reduce((s, e) => s + Object.values(e).reduce((t, a) => t + a.length, 0), 0);
-console.log(`photoIndex: press ${n(index.press)}, news ${n(index.news)}, topics ${n(index.topics)}, briefing ${index.briefing.length}, new ${index.briefingNew.length}, diff ${index.briefingDiff.length}, tips ${index.briefingTips.length}`);
+console.log(`photoIndex: press ${n(index.press)}, news ${n(index.news)}, topics ${n(index.topics)}, briefing ${index.briefing.length}, new ${index.briefingNew.length}, diff ${index.briefingDiff.length}, tips ${index.briefingTips.length}, prematch ${index.prematchStadium.length}/${index.prematchMaps.length}/${index.prematchCities.length}`);

@@ -28,6 +28,8 @@
   --border-strong: #ada28a;
   --desk-shadow-dark: 0 1px 2px rgba(20, 28, 40, 0.08);
   --desk-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(0, 0, 0, 0.38);
+  /* Karte „Anreise“ der Vorschau „Nächstes Spiel“ (28-prematch.css), solange kein gezeichnetes Kartenbild vorliegt */
+  --map-sea: #c9d3d8; --map-land: #f4efe4; --map-coast: #8e9aa3; --map-border: #9c9381;
 }
 :root[data-desk="eiche"] { --desk-wood: url('assets/dossier/wood/oak.webp'); --desk-base: #6e4626; }
 :root[data-desk="mahagoni"] { --desk-wood: url('assets/dossier/wood/mahogany.webp'); --desk-base: #3e1a0e; }
@@ -51,7 +53,7 @@ body { background: var(--desk-base); }
   box-shadow: var(--desk-shadow);
 }
 /* Dunkle Bühnen, Startbildschirm und Assistent (31-dossier.css) behalten ihre dunklen Karten. */
-:is(.menu-bg, .menu-panel, .ng-root, .dr-root, .gb-root, .rt-root, .rb2-overlay, .pm-root, .si-stage, .modal.mr2) :is(.card, .dbox, .dz-w) {
+:is(.menu-bg, .menu-panel, .ng-root, .dr-root, .gb-root, .rt-root, .rb2-overlay, .pm-dark, .si-stage, .modal.mr2) :is(.card, .dbox, .dz-w) {
   background: var(--panel);
   background-blend-mode: normal;
   box-shadow: var(--desk-shadow-dark);
