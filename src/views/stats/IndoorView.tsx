@@ -77,7 +77,7 @@ export function IndoorView({ g, onChange }: { g: Game; onChange: () => void }) {
           const mine = t.own !== undefined;
           const editable = mine && !t.done && t.date > today;
           return (
-            <div key={t.id} className={`dlist-row clickable ${sel?.id === t.id ? 'win-sel' : ''}`} onClick={() => setSelId(t.id)}>
+            <div key={t.id} className={`dlist-row dl-fix clickable ${sel?.id === t.id ? 'win-sel' : ''}`} onClick={() => setSelId(t.id)}>
               <span className="meta" style={{ minWidth: 72 }}>{fmtDay(t.date)}{t.days > 1 ? ' +1' : ''}</span>
               <span className="grow">
                 {t.kind === 'abroad' && t.cc && t.cc !== homeKey && <span className="ix-flag"><CountryFlag country={t.cc} height={12} /></span>}
