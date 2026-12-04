@@ -77,7 +77,7 @@ export function eraRules(year: number): EraRules {
       passes: year >= 2003,
       distance: year >= 2003,
       bigChances: year >= 2013,
-      xg: year >= 2016,
+      xg: year >= 2020, // 1. Liga live ab 2019/20, breit ab 2020/21
     },
   };
 }
