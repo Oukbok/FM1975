@@ -41,6 +41,7 @@ import { resetPermitFacts } from './workPermitFacts';
 import { resetHonourEffects } from '../engine/honourEffects';
 import { resetLegacy } from '../engine/clubLegacy';
 import { resetReachMedian } from '../engine/sponsorship';
+import { setSponsorMarket } from '../data/sponsorCatalog';
 import { resetBrandRatioMedian } from '../engine/clubBrand';
 import { setHarmonyLand } from '../engine/harmony';
 import { resetClubHonoursState } from './clubHonours';
@@ -84,6 +85,7 @@ export function resetModuleState(): void {
   resetPermitFacts();          // Zwischenspeicher der Arbeitserlaubnis (game/workPermitFacts.ts)
   resetLegacy();               // Strahlkraft-Faktoren (engine/clubLegacy.ts)
   resetReachMedian();          // Reichweiten-Bezug des Sponsorings
+  setSponsorMarket('DE');      // Heimatmarkt der Sponsoren (applyHomeModules setzt ihn wieder)
   resetBrandRatioMedian();     // Marken-Bezug der Vermarktung
   resetHonourEffects();
   resetAiJudgement(); resetLineupJudge(); // Urteilsvermögen der KI (game/aiJudgement.ts, engine/aiJudgeFx.ts)        // Auszeichnungen/Werbung/Stab-Faktor

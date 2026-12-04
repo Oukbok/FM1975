@@ -18,6 +18,7 @@ import { COUNTRY_BY_CC, countryOrigin } from '../data/world/countries';
 import { realClub, realClubName } from '../data/world/index';
 import { setHomeNationKey, setHomeOrigin } from '../data/origins';
 import { setHomeCurrency } from '../engine/economy';
+import { setSponsorMarket, sponsorMarketOf } from '../data/sponsorCatalog';
 import { isForeignId } from '../engine/world';
 import type { SimClub } from '../engine/leagues';
 import { makeMessage, pushMessage } from '../engine/messages';
@@ -64,6 +65,7 @@ export function applyHomeModules(g: { ddrHome?: true; homeCountry?: string; mana
     setHomeCurrency(g.homeCountry, g.managedClubId ? g.clubs?.[g.managedClubId]?.city : undefined);
     setHomeOrigin(g.homeCountry && g.homeCountry !== 'ger' ? countryOrigin(g.homeCountry) : null);
   }
+  setSponsorMarket(sponsorMarketOf(g.ddrHome ? 'ger' : g.homeCountry)); // landestypische Sponsoren (data/sponsorFirmsAbroad.ts)
   setHomeNationKey(g.ddrHome ? null : COUNTRY_BY_CC[g.homeCountry ?? 'ger']?.key ?? null); // Nachfolgestaaten: Kürzel der Einheimischen (data/nationEras.ts)
   {
   }

@@ -4,8 +4,17 @@
 // Umbenennung alter Spielstände: data/sponsorRenames.ts). `from`/`to` = Jahre des Auftritts.
 // =============================================================================
 import type { SponsorIndustry } from '../types/sponsor';
+import { ABROAD_FIRMS } from './sponsorFirmsAbroad';
 
-export interface SponsorFirm { name: string; country: string; from?: number; to?: number }
+export interface SponsorFirm {
+  name: string;
+  /** Herkunftsland (Kürzel wie data/sponsorCatalog.ts COUNTRIES). */
+  country: string;
+  from?: number;
+  to?: number;
+  /** Wirbt nur im eigenen Land (Heimatmarkt, data/sponsorCatalog.ts `sponsorMarket`). */
+  local?: boolean;
+}
 
 const F = (name: string, country = 'DE', from?: number, to?: number): SponsorFirm => ({ name, country, from, to });
 
@@ -34,6 +43,15 @@ export const SPONSOR_FIRMS: Record<SponsorIndustry, SponsorFirm[]> = {
   krypto: [F('Coinkeller', 'US', 2021), F('BitArena', 'MT', 2021), F('Blockwerft', 'US', 2021), F('FanToken Hub', 'MT', 2021)],
 };
 
+// Deutsche Firmen mit Auftritten im Ausland (Konzerne); alle übrigen deutschen Firmen werben nur in
+// Deutschland (Sparkassen, Regionalbrauereien, Stadtwerke …). Spielt man in Deutschland, ändert das nichts.
+const DE_EXPORT = new Set(['Merlin Automobile', 'Kronwagen', 'Ruhrwagen', 'Hansa Elektro', 'Nordklang Phono', 'Greifen Chemie',
+  'Elbgummi Werke', 'Gepard Sport', 'Nordstern Sportswear', 'Herzog Sport', 'Rhein-Pharma', 'Medivalis', 'Paketblitz', 'Telenova',
+  'Datawerk', 'Möwe Charter', 'Domblick Versicherungen']);
+for (const list of Object.values(SPONSOR_FIRMS)) for (const f of list) if (f.country === 'DE' && !DE_EXPORT.has(f.name)) f.local = true;
+// Landestypische Firmen der großen Ligaländer und internationale Konzerne (data/sponsorFirmsAbroad.ts).
+for (const { industry, firm } of ABROAD_FIRMS) SPONSOR_FIRMS[industry].push(firm);
+
 /** Alle Firmen als flache Liste (Prüfungen, Bilderliste). */
-export const ALL_SPONSOR_FIRMS: { name: string; industry: SponsorIndustry; country: string; from?: number; to?: number }[] =
+export const ALL_SPONSOR_FIRMS: { name: string; industry: SponsorIndustry; country: string; from?: number; to?: number; local?: boolean }[] =
   (Object.keys(SPONSOR_FIRMS) as SponsorIndustry[]).flatMap((industry) => SPONSOR_FIRMS[industry].map((f) => ({ ...f, industry })));

@@ -1,17 +1,17 @@
 // =============================================================================
 // Sponsoring 2.0 — gemeinsame Anzeige-Bausteine (Seite + Verhandlung).
 // =============================================================================
-import { COUNTRY_BY_ID, INDUSTRY_BY_ID, SLOT_BY_ID } from '../../../data/sponsorCatalog';
+import { COUNTRY_BY_ID, INDUSTRY_BY_ID, SLOT_BY_ID, sponsorMarket } from '../../../data/sponsorCatalog';
 import { clauseLabel, clauseTone } from '../../../engine/sponsorship';
 import { economyScale } from '../../../engine/economy';
 import type { SponsorBonuses, SponsorClause, SponsorDeal, SponsorDealOffer } from '../../../types/sponsor';
 import { fmtDM } from '../../../ui/format';
 
-/** Branche · Herkunft. */
+/** Branche · Herkunft (Herkunft nur bei Firmen aus dem Ausland). */
 export function partnerMeta(x: SponsorDeal | SponsorDealOffer): string {
   const ind = INDUSTRY_BY_ID[x.industry]?.name ?? x.industry;
   const c = COUNTRY_BY_ID[x.country]?.name ?? x.country;
-  return x.country === 'DE' ? ind : `${ind} · ${c}`;
+  return x.country === sponsorMarket() ? ind : `${ind} · ${c}`;
 }
 
 export function slotName(x: { slot: SponsorDeal['slot'] }): string {

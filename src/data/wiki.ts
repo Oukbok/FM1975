@@ -2686,6 +2686,10 @@ Vier Reiter: **Hauptsponsor** (Einnahmen dieser Saison, Marke & Pflichten, die T
 ## Branchen im Wandel
 1970er Spirituosen und Brauereien, 1980er Unterhaltungselektronik, ab 1992 Telekommunikation, ab 1998 Energie und IT, ab 2000 Fluggesellschaften, ab 2011 Staatsfonds und Tourismus vom Golf, ab 2012 Wettanbieter, 2021/22 Krypto. **Regulierung:** Tabak nur auf Banden (Fernsehwerbung seit 1975 verboten), ab 2007 gar nicht mehr; Spirituosen ab 2000 nicht mehr auf dem Trikot; Wettanbieter 2006–2011 untersagt. Ein Verbot beendet laufende Verträge zur neuen Saison. Im März 2022 enden alle Verträge mit russischen Energiekonzernen.
 
+## Sponsoren im Ausland
+Spielst du in **England** (auch Schottland, Wales, Nordirland), **Italien, Spanien, Frankreich, den Niederlanden, Portugal oder Belgien**, kommen die meisten Angebote von Firmen aus deinem Land: Regionalbrauerei, Sparkasse, Supermarktkette, Versicherer, ab den 1990ern Mobilfunk, später Energie, Online-Handel und Fluggesellschaften – je Epoche wie in Deutschland. Dazu kommen internationale Konzerne (Japan, USA, Golfstaaten, Schweiz …), die in jedem Land werben, aber nur bei Vereinen mit Strahlkraft. Firmen, die nur im eigenen Land werben, findest du im Ausland nicht. In den übrigen Ländern vermarktest du wie in Deutschland.
+Die Regeln gelten je Land: **Frankreich** verbietet ab 1991 Alkohol- und Tabakwerbung im Sport ganz (Loi Évin), **Spanien** Spirituosen ab 1988. **Wettanbieter:** in England erlaubt, in Italien bis 2018, in Spanien bis 2020, in Frankreich ab 2010, in Portugal ab 2015, in Belgien bis 2024, in den Niederlanden nur 2021–2024.
+
 ## Klauseln
 - **Pflicht-Trainingslager / Pflicht-Sommerreise im Herkunftsland:** Katar (ab 2011, nur für Vereine, die Doha buchen dürfen), VAE, Türkei; China, Japan, Korea, USA mit Sommertour. Erinnerung sechs Wochen vorher; findet das Lager woanders statt, kostet es **25 % des Jahreswerts** Vertragsstrafe. Der Sponsor zahlt für die Klausel rund 12 % mehr.
 - **Freundschaftsspiel beim Sponsor:** einmal im Winter, Einnahme, Spieler etwas müde.
