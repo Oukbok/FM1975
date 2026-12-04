@@ -31,7 +31,8 @@ import { messagePlayerPhoto } from '../../../game/playerPhotos';
 
 /** Rahmen des Newscenters je Jahrzehnt (Wunsch Pascal 12/2026, Variante A): bis 1979 die Akte,
  *  dann Röhrengerät, grauer Monitor, Laptop, Flachbildschirm, Tablet. Bilder images/dossier/frames/,
- *  Bildschirmfläche und Raster in styles/31-dossier.css (`.dz-news[data-frame]`). */
+ *  Bilder ganz in Originalproportion; Lage der Bildschirmfläche und Raster in styles/31-dossier.css
+ *  (`.dz-news-slot[data-frame]`, Werte aus scripts/newscenter-frames.py). */
 export function newsFrame(iso: string): string | undefined {
   const y = +iso.slice(0, 4);
   return y < 1980 ? undefined : String(Math.min(2020, Math.floor(y / 10) * 10));
@@ -113,8 +114,10 @@ export function Newscenter({ g, onGoto, onWatch, onChange, openPlayer }: {
   }, [list.length > 0]);
 
   let lastGroup: MsgGroup | null = null;
+  const frame = newsFrame(today);
   return (
-    <section className="dz-news" data-frame={newsFrame(today)}>
+    <div className="dz-news-slot" data-frame={frame}>
+    <section className="dz-news" data-frame={frame}>
       <div className="dz-nh">
         <span className="dz-nh-title">Newscenter</span>
         <span className="dz-nh-count">{unread > 0 ? `${unread} ungelesen` : 'Alles gelesen'}</span>
@@ -157,6 +160,7 @@ export function Newscenter({ g, onGoto, onWatch, onChange, openPlayer }: {
         <span className="dz-dim">{list.length} von {msgs.length} Nachrichten · es bleiben die letzten 80 erhalten.</span>
       </div>
     </section>
+    </div>
   );
 }
 
