@@ -21,8 +21,15 @@ export interface LeagueDef {
   cc: string;
   /** Länder-/Flaggenschlüssel (data/countryFlags.ts, zugleich `WorldCountry.name`). */
   key: string;
-  /** Herkunft der Spielernamen (data/origins.ts). */
+  /**
+   * Herkunft der Spielernamen (data/origins.ts). `n_<cc>` = eigene Herkunft aus der Namensliste der Nation
+   * (data/worldNations.ts `NATION_NAMES`), angelegt in origins.ts dieses Ordners.
+   */
   origin: string;
+  /** Nationalitätskürzel (data/nationalTeams.ts), z. B. 'BOL'; fehlt = aus der Herkunft. */
+  nat?: string;
+  /** Zuschlag auf das Landesniveau aus der Stärke der Nationalmannschaft (reiche Ligen +, Exportländer −). */
+  adj?: number;
   /** Kontinent (Gruppierung in Listen, Kontinentalpokal). */
   conf: ContinentKey | 'eu';
   /** Spielbetrieb von–bis (Gründung, Krieg, Teilung); fehlt = Kontinentaldaten bzw. immer. */

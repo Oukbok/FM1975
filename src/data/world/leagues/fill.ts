@@ -10,6 +10,7 @@
 // =============================================================================
 import { CT_ANCHOR_YEARS, type CtClub, type CtCountry } from '../continents/types';
 import type { Anchor4, LeagueDef } from './types';
+import { NATION_BY_CODE, baseStrength } from '../../nationalTeams';
 
 /** Farbe [Name, Grundfarbe, Zweitfarbe]. */
 const PALETTE: [string, string, string][] = [
@@ -42,6 +43,9 @@ export function anchorAt(a: Anchor4, year: number): number {
 /** Landesniveau (Stärke des Spitzenvereins) – aus `level` oder dem Schnitt der Kontinentalvereine. */
 export function levelCurve(def: LeagueDef, ct: CtCountry | undefined): Anchor4 {
   if (def.level) return def.level;
+  // Ohne Kontinentalvereine: aus der Stärke der Nationalmannschaft (Insel 14 → 40, Bolivien 65 → 61, Senegal 82 → 68) + Zuschlag.
+  const nation = def.nat && !ct?.clubs.length ? NATION_BY_CODE[def.nat] : undefined;
+  if (nation) return CT_ANCHOR_YEARS.map((y) => Math.max(38, 38 + 0.42 * (baseStrength(nation, y) - 10) + (def.adj ?? 0))) as Anchor4;
   const out = [0, 0, 0, 0] as Anchor4;
   for (let i = 0; i < 4; i++) {
     const v = (ct?.clubs ?? []).map((cl) => cl.s[i]).filter((s) => s > 0);

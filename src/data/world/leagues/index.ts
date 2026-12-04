@@ -5,13 +5,20 @@
 // =============================================================================
 import { CT_BY_CC, ctClubActive, ctStrength, type CtClub, type CtCountry } from '../continents';
 import { CONTINENTAL_LEAGUES } from './continental';
+import { EUROPE_LEAGUES } from './europe';
+import { AMERICAS_LEAGUES } from './americas';
+import { AFRICA_LEAGUES } from './africa';
+import { ASIA_LEAGUES } from './asia';
+import { OCEANIA_LEAGUES } from './oceania';
+import { registerLeagueOrigins } from './origins';
 import { anchorAt, fillerClubs, levelCurve } from './fill';
 import type { Anchor4, LeagueDef } from './types';
 
 export * from './types';
 export { anchorAt, townSlug } from './fill';
 
-export const LEAGUE_DEFS: LeagueDef[] = [...CONTINENTAL_LEAGUES];
+export const LEAGUE_DEFS: LeagueDef[] = [...CONTINENTAL_LEAGUES, ...EUROPE_LEAGUES, ...AMERICAS_LEAGUES, ...AFRICA_LEAGUES, ...ASIA_LEAGUES, ...OCEANIA_LEAGUES];
+registerLeagueOrigins(LEAGUE_DEFS); // eigene Herkünfte `n_<cc>` (Namen + Nationalität der Spieler)
 export const LEAGUE_BY_CC: Record<string, LeagueDef> = Object.fromEntries(LEAGUE_DEFS.map((d) => [d.cc, d]));
 export const LEAGUE_BY_KEY: Record<string, LeagueDef> = Object.fromEntries(LEAGUE_DEFS.map((d) => [d.key, d]));
 /** Herkunft der Spielernamen je Länderschlüssel (engine/euroLight.ts `COUNTRY_ORIGIN`). */

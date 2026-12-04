@@ -4,6 +4,8 @@
 // Wird VOR dem Start eines neuen Spiels bzw. VOR dem Laden eines Spielstands
 // aufgerufen. Fehlende Teile fallen auf den eingebauten Datensatz zurück.
 // =============================================================================
+import { LEAGUE_DEFS } from '../world/leagues';
+import { registerLeagueOrigins } from '../world/leagues/origins';
 import { CLUB_SEEDS, SECOND_LIGA_NORD_SEEDS, SECOND_LIGA_SUED_SEEDS } from '../generate';
 import { DDR_LIGA_SEEDS, DDR_OBERLIGA_SEEDS } from '../ddr';
 import { CWC_CLUBS, EC_CLUBS, EURO_FIRST_SEASON_GERMAN, UEFA_CLUBS, EURO_FOREIGN_COUNT } from '../europe';
@@ -160,6 +162,7 @@ export function applyDataset(ds: Dataset | null): void {
     }
     ORIGINS[o.id] = copy;
   }
+  registerLeagueOrigins(LEAGUE_DEFS); // Spieler der ersten Ligen aller Länder (data/world/leagues/origins.ts)
   replaceArray(MIX, d.names?.mix, base.names.mix);
   BLOCKED_NAMES.clear();
   for (const n of d.names?.blocked ?? base.names.blocked) BLOCKED_NAMES.add(n);
