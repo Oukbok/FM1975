@@ -2387,11 +2387,17 @@
 [data-fs] .bil-tip-cat { font-size: var(--fs-m); }
 [data-fs] .bil-tip-v { font-size: 19px; }
 [data-fs] .bil-tip-s { font-size: var(--fs-s); }
-[data-fs] .bil-note { font-size: var(--fs-m); }
+[data-fs] .bil-note { font-size: var(--fs-s); }
 [data-fs] .bil-key { font-size: var(--fs-s); }
 [data-fs] .bil-leg-row { font-size: var(--fs-m); }
 [data-fs][data-ui] .bil-leg-row { font-size: var(--fs-s); }
 [data-fs][data-ui] .bil-note { font-size: var(--fs-s); }
+[data-fs] .bkz-title { font-size: var(--fs-s); }
+[data-fs] .bkz-now { font-size: 17.6px; }
+[data-fs] .bkz-empty { font-size: var(--fs-s); }
+[data-fs] .bkz-val { font-size: var(--fs-xs); }
+[data-fs] .bkz-val .bkz-u { font-size: 14px; }
+[data-fs] .bkz-season { font-size: var(--fs-xs); }
 
 /* 28-credit.css */
 [data-fs] .kr-grade-tile { font-size: 38px; }

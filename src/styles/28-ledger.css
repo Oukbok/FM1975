@@ -30,9 +30,13 @@
 .bil-tip-cat i { flex: none; width: 11px; height: 11px; border-radius: var(--r-s); }
 .bil-tip-v { margin-top: 2px; color: var(--text); font-family: var(--font-display); font-size: 19px; font-weight: 600; }
 .bil-tip-s { color: var(--text-3); font-size: var(--fs-s); }
-.bil-note { flex: none; margin-top: 8px; font-size: var(--fs-m); }
+.bil-note { flex: none; margin-top: 6px; font-size: var(--fs-s); }
 .bil-key { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-s); }
 .bil-key i { display: inline-block; width: 12px; height: 12px; border-radius: var(--r-s); margin-left: 8px; }
+.bil-main .bil-key { flex: none; display: flex; justify-content: flex-end; margin: 0 0 4px; color: var(--text-2); }
+.bil-key i.carry { background: var(--bil-kz-carry); }
+.bil-key i.gain { background: var(--bil-in-1); }
+.bil-key i.loss { background: var(--bil-out-2); }
 .bil-key i.in { background: var(--bil-in-2); }
 .bil-key i.out { background: var(--bil-out-2); }
 .bil-key i.fin, .bil-legend i.fin { background: repeating-linear-gradient(45deg, var(--bil-in-8) 0 3px, var(--bil-hatch) 3px 5px) !important; }
@@ -44,3 +48,34 @@
 .bil-leg-v { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
 [data-ui] .bil-leg-row { font-size: var(--fs-s); }
 [data-ui] .bil-note { font-size: var(--fs-s); }
+
+/* Kennzahlen (LedgerFigures.tsx): 2 × 2 Kacheln mit kleinen Balken je Saison. */
+.bil-figs .dbox-body { display: flex; flex-direction: column; overflow: hidden; }
+.bkz-grid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 18px; }
+.bkz-tile { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.bkz-head { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding-bottom: 3px; border-bottom: 1px solid var(--border-soft); }
+.bkz-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3); font-size: var(--fs-s); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+.bkz-now { flex: none; color: var(--text); font-family: var(--font-display); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bkz-plot { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.bkz-plot svg { display: block; }
+.bkz-base { stroke: var(--border-strong); stroke-width: 1; }
+.bkz-guide { stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 4 3; }
+.bkz-empty { display: flex; align-items: center; justify-content: center; text-align: center; color: var(--text-3); font-size: var(--fs-s); }
+.bkz-col { cursor: pointer; }
+.bkz-colbg { fill: transparent; }
+.bkz-col:hover .bkz-colbg { fill: rgba(var(--ink-rgb), 0.04); }
+.bkz-col.sel .bkz-colbg { fill: rgba(var(--ink-rgb), 0.08); stroke: var(--border); }
+.bkz-col.live .bkz-seg { opacity: 0.8; }
+.bkz-seg { stroke: rgba(var(--bg-rgb), 0.55); stroke-width: 1; }
+.bkz-seg.carry { fill: var(--bil-kz-carry); }
+.bkz-seg.gain { fill: var(--bil-in-1); }
+.bkz-seg.loss { fill: var(--bil-out-2); }
+.bkz-seg.bal { fill: var(--bil-kz-bal); }
+.bkz-seg.debt { fill: var(--bil-kz-debt); }
+.bkz-seg.wage { fill: var(--bil-kz-wage); }
+.bkz-seg.wage.hi { fill: var(--bil-kz-wage-hi); }
+.bkz-val { fill: var(--text); font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; }
+.bkz-val.neg { fill: var(--red); }
+.bkz-val .bkz-u { fill: var(--text-3); font-size: 10px; font-weight: 700; }
+.bkz-season { fill: var(--text-2); font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 700; }
+.bkz-col.sel .bkz-season { fill: var(--text); }
