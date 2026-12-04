@@ -10,7 +10,7 @@
 export type HallEra = '70er' | '80er' | '90er' | '2000er';
 
 export const INDOOR_HALL_PHOTOS: Partial<Record<HallEra, true>> = {
-  // '90er': true,
+  '70er': true, '80er': true, '90er': true, '2000er': true,
 };
 
 export function hallEra(year: number): HallEra {
