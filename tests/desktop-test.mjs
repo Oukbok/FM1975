@@ -194,10 +194,11 @@ async function saveViaMenu() {
   await page.waitForTimeout(200);
   await page.locator('.menu-dd-item', { hasText: 'Speichern' }).first().click();
   await page.waitForTimeout(600);
-  if (await page.locator('.modal').count()) {
-    const over = page.locator('button:has-text("Überschreiben")').first();
-    if (await over.count()) { page.once('dialog', (d) => d.accept()); await over.click(); } else await page.locator('button:has-text("Neu speichern")').first().click();
-  }
+  // Fenster „Spiel speichern“ (components/SaveBrowser.tsx): Überschreiben fragt in der Zeile nach („Ja“).
+  await page.locator('.svb').first().waitFor({ timeout: 5000 });
+  const over = page.locator('.svb-row button:has-text("Überschreiben")').first();
+  if (await over.count()) { await over.click(); await page.locator('.svb-row button:has-text("Ja")').first().click(); }
+  else await page.locator('.svb button:has-text("Neu speichern")').first().click();
   await page.waitForTimeout(2500);
 }
 await saveViaMenu();
