@@ -30,7 +30,7 @@ for (const [vw, vh] of [[1920, 1080], [1280, 800]]) {
   await page.reload();
   const load = async () => {
     await page.click('text=Spiel laden');
-    await page.click('.card:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+    await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
     await page.waitForSelector('.hd-continue');
     await page.waitForTimeout(800);
   };

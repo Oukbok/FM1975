@@ -34,7 +34,7 @@ await page.evaluate((r) => {
 }, raw);
 await page.reload();
 await page.click('text=Spiel laden');
-await page.click('.card:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
 await page.waitForTimeout(1500);
 for (let k = 0; k < 6 && await page.locator('.modal-overlay, .bm-root, .bud-root').count(); k++) {
   const x = page.locator('.modal-close, button:has-text("Schließen"), button:has-text("Bestätigen"), button:has-text("OK"), button:has-text("Weiter")').first();

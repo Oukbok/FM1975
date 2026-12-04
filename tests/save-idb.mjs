@@ -23,7 +23,7 @@ if (st.ls) fail('localStorage-Stand nicht umgezogen'); else console.log('OK   Um
 const metas = () => page.evaluate(() => new Promise((res) => { const r = indexedDB.open('fm1975-saves'); r.onsuccess = () => { const q = r.result.transaction('meta').objectStore('meta').getAll(); q.onsuccess = () => res(q.result.map((m) => m.slot + '|' + m.gameDate)); }; }));
 const m1 = await metas();
 if (!m1.includes(m1.find((x) => x.startsWith('sim|')))) fail(`Meta fehlt: ${m1}`);
-await page.click('text=Spiel laden'); await page.click('.card:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0'); await page.waitForTimeout(1500);
+await page.click('text=Spiel laden'); await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0'); await page.waitForTimeout(1500);
 for (let i = 0; i < 3 && await page.locator('.bf-continue').count(); i++) { await page.locator('.bf-continue').click(); await page.waitForTimeout(200); }
 for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(150); }
 const date0 = (m1.find((x) => x.startsWith('sim|')) ?? '').split('|')[1];
@@ -33,7 +33,7 @@ await page.locator('.hd-gear, button[aria-label*="Menü"], button[title*="Menü"
 await page.waitForTimeout(200);
 await page.locator('.menu-dd-item', { hasText: 'Speichern' }).first().click();
 await page.waitForTimeout(800);
-const saveUi = await page.locator('.modal').count();
+const saveUi = await page.locator('.svb').count();
 if (saveUi) { await page.locator('button:has-text("Neu speichern")').first().click(); await page.waitForTimeout(1500); }
 const m2 = await metas();
 if (m2.length < 2 && !saveUi) fail(`Speichern: ${m2}`); else console.log(`OK   gespeichert (${m2.join(', ')})`);

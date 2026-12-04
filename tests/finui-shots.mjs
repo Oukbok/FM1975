@@ -43,7 +43,7 @@ for (const [w, h] of VIEWS) {
     await page.waitForTimeout(2500);
     await page.click('text=Spiel laden');
     await page.waitForTimeout(1000);
-    await page.click('.card:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+    await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
     await page.waitForTimeout(2500);
   }
   for (let i = 0; i < 3 && await page.locator('.bf-continue').count(); i++) { await page.locator('.bf-continue').click(); await page.waitForTimeout(200); }

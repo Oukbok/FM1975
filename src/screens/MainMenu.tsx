@@ -1,4 +1,4 @@
-import { AppSettings, SaveMeta, deleteSave, listSaves, storageAvailable } from '../engine/save';
+import { AppSettings, SaveMeta, listSaves, storageAvailable } from '../engine/save';
 import { desktopApi } from '../engine/saveStore';
 import { versionLabel } from '../engine/appVersion';
 import { NewGameOptions } from '../types';
@@ -7,6 +7,7 @@ import { LoadGameScreen } from './LoadGameScreen';
 import { SettingsScreen } from './SettingsScreen';
 import { Suspense, useState } from 'react';
 import { lazyNamed } from '../ui/lazyNamed';
+import { useBusy } from '../ui/useBusy';
 import { CalendarEngine } from '../engine/calendar';
 
 // Assistent „Neues Spiel“ und Datensatz-Verwaltung werden erst beim Öffnen geladen (Code-Splitting).
@@ -36,12 +37,14 @@ export type MenuView = 'main' | 'new' | 'load' | 'settings' | 'datasets';
 export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
   settings: AppSettings;
   onNewGame: (o: NewGameOptions, prebuilt?: Game) => void;
-  onLoad: (slot: string) => void;
+  onLoad: (slot: string) => unknown;
   onUpdateSettings: (s: AppSettings) => void;
 }) {
   const [view, setView] = useState<MenuView>('main');
   const [saves, setSaves] = useState<SaveMeta[]>(() => listSaves());
   const refreshSaves = () => setSaves(listSaves());
+  // Weiterspielen: bis das Spiel geladen ist gesperrt, mit Ladekreis (wie im Fenster Spiel laden).
+  const [busy, run] = useBusy();
 
   // Neues Spiel: eigener Vollbild-Assistent statt schmaler Menüspalte.
   if (view === 'new') {
@@ -100,7 +103,9 @@ Spiel laden</button>
             <div className="c">{last.clubName}</div>
             <div className="d">Saison {last.season} · {CalendarEngine.formatDate(last.gameDate)}</div>
             <div className="d">Manager: {last.managerName}</div>
-            <button className="go" onClick={() => onLoad(last.slot)}>Weiterspielen</button>
+            <button className="go" disabled={busy !== null} aria-busy={busy !== null} onClick={() => void run(last.slot, () => onLoad(last.slot))}>
+              {busy ? <><span className="ld-spin" aria-hidden /> Lädt …</> : 'Weiterspielen'}
+            </button>
           </div>
         )}
         {!storageAvailable() && <div className="st-note">Speichern/Laden ist in dieser Umgebung nicht verfügbar (localStorage gesperrt).</div>}
@@ -114,12 +119,7 @@ Spiel laden</button>
         <div className="st-sub" onClick={(e) => { if (e.target === e.currentTarget) setView('main'); }}>
           {view === 'datasets' && <Suspense fallback={loading}><DatasetScreen onBack={() => setView('main')} /></Suspense>}
           {view === 'load' && (
-            <LoadGameScreen
-              saves={saves}
-              onBack={() => setView('main')}
-              onLoad={onLoad}
-              onDelete={(slot) => { deleteSave(slot); refreshSaves(); }}
-            />
+            <LoadGameScreen onBack={() => { refreshSaves(); setView('main'); }} onLoad={onLoad} />
           )}
           {view === 'settings' && (
             <SettingsScreen settings={settings} onBack={() => setView('main')} onSave={onUpdateSettings} />

@@ -32,7 +32,7 @@ async function setup(vp, save) {
   await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
   await page.reload();
   await page.click('text=Spiel laden');
-  await page.click('.card:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+  await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
   await page.waitForTimeout(1800);
   for (let k = 0; k < 5; k++) {
     if (await page.locator('.pm-root').isVisible().catch(() => false)) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); continue; }

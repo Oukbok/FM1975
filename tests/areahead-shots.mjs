@@ -40,7 +40,7 @@ for (const [W, H] of VIEWS) {
   await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
   await page.goto(url);
   await page.click('text=Spiel laden');
-  await page.click('.card:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+  await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
   await page.waitForSelector(".hd-nav-item", { timeout: 20000 }).catch(async () => { await page.screenshot({ path: "/tmp/dbg.png" }); throw new Error("Spiel nicht geladen (/tmp/dbg.png)"); }); await page.waitForTimeout(1200);
   for (let i = 0; i < 4 && await page.locator('.bf-continue').count(); i++) { await page.locator('.bf-continue').click(); await page.waitForTimeout(250); }
   console.log(`\n===== ${W}×${H} (${DIST}) =====`);

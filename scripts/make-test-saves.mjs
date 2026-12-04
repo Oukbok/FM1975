@@ -19,7 +19,7 @@ execFileSync('node', ['scripts/sim.mjs', String(Math.max(...YEARS))], {
 const today = new Date().toISOString().slice(0, 10);
 const list = YEARS.map((n) => {
   const y0 = 1975 + n;
-  return { file: file(n), name: `Test ${n} Jahre`, clubName: 'Frankfurt Rot', season: `${y0}/${String((y0 + 1) % 100).padStart(2, '0')}`, gameDate: `${y0}-12-10`, note: `erzeugt ${today}` };
+  return { file: file(n), name: `Test ${n} Jahre`, clubName: 'Frankfurt Rot', season: `${y0}/${String((y0 + 1) % 100).padStart(2, '0')}`, gameDate: `${y0}-12-10`, generated: today, note: `erzeugt ${today}` };
 });
 writeFileSync('public/saves/index.json', JSON.stringify(list, null, 2) + '\n');
 console.log('Vorlagen geschrieben:', YEARS.map(file).join(', '));

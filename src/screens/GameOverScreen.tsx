@@ -11,6 +11,7 @@ import { listSaves } from '../engine/save';
 import type { Game } from '../game/state';
 import { fmtDateFull } from '../ui/format';
 import { nOf } from '../engine/textNum';
+import { useBusy } from '../ui/useBusy';
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -22,7 +23,8 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   );
 }
 
-export function GameOverScreen({ g, onExit, onLoad }: { g: Game; onExit: () => void; onLoad: (slot: string) => void }) {
+export function GameOverScreen({ g, onExit, onLoad }: { g: Game; onExit: () => void; onLoad: (slot: string) => unknown }) {
+  const [busy, run] = useBusy(); // Laden gesperrt, bis das Spiel geladen ist
   const o = g.over;
   if (!o) return null;
   const club = g.clubs[o.clubId];
@@ -67,7 +69,10 @@ export function GameOverScreen({ g, onExit, onLoad }: { g: Game; onExit: () => v
 
         <footer className="go-foot">
           <span className="go-hint">{last ? `Letzter Spielstand: ${last.name}` : 'Kein gespeicherter Spielstand vorhanden.'}</span>
-          <button type="button" className="go-btn" disabled={!last} onClick={() => last && onLoad(last.slot)}>Letzten Spielstand laden</button>
+          <button type="button" className="go-btn" disabled={!last || busy !== null} aria-busy={busy !== null}
+            onClick={() => { if (last) void run(last.slot, () => onLoad(last.slot)); }}>
+            {busy ? <><span className="ld-spin" aria-hidden /> Lädt …</> : 'Letzten Spielstand laden'}
+          </button>
           <button type="button" className="go-btn primary" onClick={onExit}>Hauptmenü</button>
         </footer>
       </div>
