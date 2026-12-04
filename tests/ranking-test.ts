@@ -128,7 +128,8 @@ const t10 = new Set(target95.slice(0, 10));
 const hit = order(R).slice(0, 10).filter((c) => t10.has(c)).length;
 ok(hit >= 6, `${hit} der 10 historisch Besten 1995 auch in den Top 10`);
 const vals = Object.values(R.pts);
-ok(vals.every((v) => Number.isFinite(v)) && Math.max(...vals) < 2400 && Math.min(...vals) > 1000, `Punkte im Rahmen ${Math.round(Math.min(...vals))}–${Math.round(Math.max(...vals))}`);
+ok(vals.every((v) => Number.isFinite(v)) && Math.max(...vals) < 2400 && Math.min(...vals) > 450, // seit 12/2026 alle Mitglieder des Weltverbands (Kleinstaaten ≈ 600–900)
+   `Punkte im Rahmen ${Math.round(Math.min(...vals))}–${Math.round(Math.max(...vals))}`);
 ok(R.pts.CRO && R.pts.UKR && !R.pts.URS && !R.pts.YUG && !R.pts.GDR, 'Nachfolgestaaten in der Liste, UdSSR/Jugoslawien/DDR nicht mehr');
 ok(R.hy === 1975 && (R.hist.GER?.length ?? 0) === 20, `Verlauf: ${R.hist.GER?.length} Jahreswerte ab ${R.hy}`);
 ok(R.hist.GDR?.filter((x) => x > 0).length === 15 && R.hist.GDR?.[16] === 0, 'DDR im Verlauf bis 1990');
@@ -136,7 +137,8 @@ ok(R.ed === '1995-06-01' && Object.keys(R.rk).length === Object.keys(R.pts).leng
 const moved = Object.keys(R.rk).filter((c) => R.pr[c] && R.pr[c] !== R.rk[c]).length;
 ok(moved > 0, `${moved} Nationen mit ± zur Ausgabe davor`);
 const size = JSON.stringify(R).length;
-ok(size < 12000, `Speicher der Rangliste ${(size / 1024).toFixed(1)} KB`);
+ok(size < 36000, // ≈ 230 Nationen statt 70
+   `Speicher der Rangliste ${(size / 1024).toFixed(1)} KB`);
 // Verbände bleiben im Rahmen (Drift): Schnitt je Verband nicht weit weg vom Richtwert.
 for (const conf of ['UEFA', 'CONMEBOL', 'CAF', 'AFC']) {
   const cs = Object.keys(R.pts).filter((c) => confOf(NATION_BY_CODE[c], 1995) === conf);

@@ -16,6 +16,7 @@
 //   1996 Doppel-Fenster (Sa + Mi) im Sep, Okt, Nov und Mär – die Liga pausiert dann
 //   meist (das Spiel wählt Wochen ohne eigenes Ligaspiel, sonst den Mittwoch).
 // =============================================================================
+import { WORLD_NATIONS } from './worldNations';
 
 /** Kontinentalverband (interner Schlüssel – angezeigt wird nur `confLabel`, nie das Kürzel). */
 export type Conf = 'UEFA' | 'CONMEBOL' | 'CAF' | 'AFC' | 'CONCACAF' | 'OFC';
@@ -38,6 +39,10 @@ export interface NationDef {
   confFrom?: [number, Conf];
   /** Gesperrt ab Jahr (Russland 2022). */
   bannedFrom?: number;
+  /** Verband je Zeitraum (ab Jahr), Vorrang vor `conf`/`confFrom` (Israel: Ozeanien 1985–1991, dann Europa). */
+  confSteps?: [number, Conf][];
+  /** Spielt die EM erst ab diesem Turnierjahr (Israel ab 1996). */
+  emFrom?: number;
 }
 
 export const NATIONS: NationDef[] = [
@@ -81,7 +86,7 @@ export const NATIONS: NationDef[] = [
   { code: 'GRE', conf: 'UEFA', base: [66, 66, 66, 74, 72, 70] },
   { code: 'TUR', conf: 'UEFA', base: [64, 66, 72, 76, 74, 78] },
   { code: 'ALB', conf: 'UEFA', base: [56, 58, 60, 62, 66, 66] },
-  { code: 'ISR', conf: 'UEFA', base: [62, 64, 66, 68, 64, 64] },
+  { code: 'ISR', conf: 'UEFA', base: [62, 64, 66, 68, 64, 64], confSteps: [[1985, 'OFC'], [1992, 'UEFA']], emFrom: 1996 },
   // Südamerika
   { code: 'BRA', conf: 'CONMEBOL', base: [86, 86, 87, 87, 84, 85] },
   { code: 'ARG', conf: 'CONMEBOL', base: [83, 85, 83, 84, 84, 86] },
@@ -116,6 +121,8 @@ export const NATIONS: NationDef[] = [
   { code: 'CHN', conf: 'AFC', base: [56, 60, 64, 68, 64, 62] },
   { code: 'AUS', conf: 'OFC', base: [62, 62, 70, 76, 74, 74], confFrom: [2006, 'AFC'] },
   { code: 'NZL', conf: 'OFC', base: [58, 60, 60, 62, 64, 64] },
+  // Alle übrigen Mitglieder des Weltverbands (data/worldNations.ts)
+  ...WORLD_NATIONS,
 ];
 
 export const NATION_BY_CODE: Record<string, NationDef> = Object.fromEntries(NATIONS.map((n) => [n.code, n]));
@@ -123,7 +130,10 @@ export const NATION_BY_CODE: Record<string, NationDef> = Object.fromEntries(NATI
 export function nationExists(n: NationDef, year: number): boolean {
   return (n.from == null || year >= n.from) && (n.to == null || year <= n.to);
 }
-export const confOf = (n: NationDef, year: number): Conf => (n.confFrom && year >= n.confFrom[0] ? n.confFrom[1] : n.conf);
+export const confOf = (n: NationDef, year: number): Conf => {
+  if (n.confSteps) { let c = n.conf; for (const [y, k] of n.confSteps) if (year >= y) c = k; return c; }
+  return n.confFrom && year >= n.confFrom[0] ? n.confFrom[1] : n.conf;
+};
 
 /** Grundstärke im Jahr (linear zwischen den Stützjahren). */
 export function baseStrength(n: NationDef, year: number): number {
@@ -133,7 +143,7 @@ export function baseStrength(n: NationDef, year: number): number {
 }
 
 /** Nachfolger einer zerfallenen Nation (Spieler mit altem Kürzel spielen dort). */
-export const SUCCESSOR: Record<string, string> = { URS: 'RUS', YUG: 'SRB', TCH: 'CZE', GDR: 'GER' };
+export const SUCCESSOR: Record<string, string> = { URS: 'RUS', YUG: 'SRB', TCH: 'CZE', GDR: 'GER', YAR: 'YEM', YMD: 'YEM', ANT: 'CUW' };
 
 export type TournamentKind = 'WM' | 'EM';
 export interface TournamentDef {
