@@ -8,7 +8,7 @@
 //   (data/indoorHistory.ts) · Nachwuchs-Bausteine + NLZ-Pflicht
 //   (engine/youthAcademy.ts) · Stadionumfeld + Lizenzauflagen
 //   (data/groundsCatalog.ts) · Einrichtungen (engine/infrastructure.ts) ·
-//   Währung DM → EUR (engine/economy.ts).
+//   Währung DM → EUR (engine/economy.ts) · Länderturniere (briefingNational.ts).
 // Diese Liste ersetzt die früheren Einzel-Nachrichten der Chronik zum
 // Saisonstart; die Vorschau am 2. Januar (game/ruleNotice.ts) bleibt.
 // =============================================================================
@@ -22,6 +22,7 @@ import { CURRENCIES } from '../data/currencies';
 import { LED_YEAR, SPONSOR_SLOTS } from '../data/sponsorCatalog';
 import { FACILITIES } from '../engine/infrastructure';
 import { YOUTH_BLOCKS, nlzDutyYear } from '../engine/youthAcademy';
+import { nationalChanges } from './briefingNational';
 
 export type GameChangeKind = 'regel' | 'liga' | 'wettbewerb' | 'geld' | 'technik' | 'training' | 'halle' | 'jugend' | 'umfeld' | 'einrichtung';
 
@@ -290,6 +291,7 @@ export function gameChangesFor(y: number, opts: { first?: boolean; tier?: number
     out.push({ kind: 'liga', icon: 'dashTabelle', source: 'Ligareform', where: 'Wettbewerbe › Liga', title: r.title, text: `${r.description} ${r.qualificationRule}`.trim(), major: true });
   }
   for (const s of SPECIAL_RULE_CHANGES) if (s.startYear === y) out.push({ kind: 'regel', icon: 'whistle', source: 'Reglement', title: s.title, text: s.text, major: true });
+  out.push(...nationalChanges(y, first));
   out.push(...currencyChanges(y, first));
   out.push(...indoorChanges(y, first));
   out.push(...campChanges(y, first));

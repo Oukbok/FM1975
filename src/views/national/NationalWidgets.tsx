@@ -11,7 +11,7 @@ import { activeJob, defOfKey, tLong } from '../../game/national/nationalJob';
 import { nationalState, natName } from '../../game/national/nationalGame';
 import { candidatesByNation } from '../../game/national/pool';
 import { rankingRows } from '../../game/national/ranking';
-import { groupTable } from '../../game/national/tournament';
+import { groupTable, isLaterGroup } from '../../game/national/tournament';
 import { ddmm, jobCalendar, recText } from '../../game/national/nationalJobView';
 import { condBar, condColor } from '../../ui/format';
 import { InfoTip } from '../../ui/InfoTip';
@@ -83,10 +83,12 @@ function GroupWidget({ g, onGoto }: { g: Game; onGoto: Go }) {
   const job = activeJob(g)!;
   const t = nationalState(g).tourn;
   const today = g.calendar.currentDate;
-  const gr = t && !t.done && today >= t.start ? t.groups.find((x) => x.teams.includes(job.nat)) : null;
+  const preDone = !!t && t.matches.filter((m) => /^G\d/.test(m.stage)).every((m) => m.date <= today);
+  // Nach der Vorrunde die Zwischen-/Finalrunden-Gruppe zeigen.
+  const gr = t && !t.done && today >= t.start ? [...t.groups].reverse().find((x) => x.teams.includes(job.nat) && (preDone || !isLaterGroup(x.name))) : null;
   if (gr && t) {
     return (
-      <Widget title={`${t.kind} ${t.year} · Gruppe ${gr.name}`} to="nationalteam" onGoto={onGoto}>
+      <Widget title={`${t.kind} ${t.year} · ${isLaterGroup(gr.name) ? gr.name : `Gruppe ${gr.name}`}`} to="nationalteam" onGoto={onGoto}>
         <div className="ntw-list">{groupTable(t, gr, today).map((r, i) => (
           <div key={r.c} className={`ntw-row ${r.c === job.nat ? 'me' : ''}`}><span className="dz-dim">{i + 1}.</span><span className="ntw-txt"><NatFlag nat={r.c} /> <NatName nat={r.c}>{natName(r.c)}</NatName></span><b>{r.pts}</b></div>
         ))}</div>
