@@ -24,7 +24,7 @@ import { RolesAndHints, TacticHead } from './lineup/LineupSide';
 import {
   assignToBench, assignToSlot, effectiveFormation, familiarityOf, lineupHints, moveSlot, placementFor, slotOf, syncLineup, toReserve,
 } from './lineup/lineupOps';
-import { InfoTip } from '../ui/InfoTip';
+import { RestTip, infoRest } from '../ui/RestTip';
 import { cohesionOf, validCohesion } from '../engine/cohesion';
 import { seasonYearOf } from '../engine/match/era';
 import { posGroupClass } from '../ui/positionBadges';
@@ -321,8 +321,8 @@ export default function LineupView({ g, onChange, onGoto }: { g: G; onChange: ()
             <button className="dchip" onClick={doAuto} title="Der Co-Trainer stellt die beste Elf auf">Auto</button>
             <button className="dchip" onClick={resetLayout} disabled={!(t.slotLayout && Object.keys(t.slotLayout).length > 0)} title="Eigene Positionen verwerfen, zurück zur Formation">Standard</button>
           </div>
-          <label className="lu-check" title="Gezogene Spieler rasten auf feste Positionsfelder ein">
-            <input type="checkbox" checked={snap} onChange={(e) => set({ snapToGrid: e.target.checked })} /> Fest einrasten<InfoTip k="festEinrasten" />
+          <label className="lu-check">
+            <input type="checkbox" checked={snap} onChange={(e) => set({ snapToGrid: e.target.checked })} /> <RestTip as="span" tip={infoRest('festEinrasten')}>Fest einrasten</RestTip>
           </label>
           </div>
         </DashBox>
