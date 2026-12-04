@@ -12,7 +12,8 @@ import { HISTORIC_TOURNAMENTS } from '../../data/nationalHistory';
 import { HISTORIC_CUPS } from '../../data/continentalHistory';
 import { CUPS, cupsStartingIn } from '../../data/continentalCups';
 import { tournamentsOfYear, type TournamentKind } from '../../data/nationalTeams';
-import { FINAL_GROUP, isGroupStage, type NtGroup, type NtMatch, type Tournament } from './tournament';
+import { FINAL_GROUP, isGroupStage, isLaterGroup, type NtGroup, type NtMatch, type Tournament } from './tournament';
+import { extraLabel, isSecondGroup, koRuleOf } from './bracket';
 import { hostPick, nationalState, type NationalState } from './nationalGame';
 import { natTournamentName } from '../../data/competitions/overrides';
 import { homeNat } from '../registrationGame';
@@ -72,7 +73,7 @@ const finalScore = (t: Tournament): string | undefined => {
   const f = t.matches.find((m) => m.stage === 'F');
   if (!f) return undefined;
   const w = f.ga > f.gb || f.pw === f.a ? [f.ga, f.gb] : [f.gb, f.ga];
-  return `${w[0]}:${w[1]}${f.extra === 'nV' ? ' n.V.' : f.extra === 'iE' ? ' i.E.' : ''}`;
+  return `${w[0]}:${w[1]}${extraLabel(f.extra)}`;
 };
 
 /** Alle Ausgaben eines Turniers, neueste zuerst (kommende nur die nächste). */
@@ -133,14 +134,18 @@ export function modeText(e: Edition): string {
   const n = t ? t.teams.length : e.teamCount;
   if (!t) return n ? `${n} Mannschaften` : '';
   const ko = t.matches.filter((m) => !isGroupStage(m.stage));
-  const first = ko[0]?.stage;
+  const first = ko.find((m) => m.stage !== 'P3')?.stage;
   const firstName: Record<string, string> = { R32: 'Sechzehntelfinale', R16: 'Achtelfinale', QF: 'Viertelfinale', SF: 'Halbfinale', F: 'Finale' };
-  const twice = t.spread ? ', Hin- und Rückspiele' : '';
-  if (!t.groups.length) return `${n} Mannschaften, K.-o. ab dem ${firstName[first] ?? 'Halbfinale'}${twice}`;
-  const pre = t.groups.filter((gr) => gr.name !== FINAL_GROUP);
+  const rule = koRuleOf({ kind: e.kind, year: e.year, teams: n }, 'SF');
+  const twice = (t.spread ? ', Hin- und Rückspiele' : '') + (ko.length ? (rule === 'gG' ? ', Golden Goal' : rule === 'sG' ? ', Silver Goal' : rule === 'iE' ? ', bei Gleichstand direkt Elfmeterschießen' : '') : '');
+  const p3 = t.matches.some((m) => m.stage === 'P3') ? ', Spiel um Platz 3' : '';
+  if (!t.groups.length) return `${n} Mannschaften, K.-o. ab dem ${firstName[first] ?? 'Halbfinale'}${p3}${twice}`;
+  const pre = t.groups.filter((gr) => !isLaterGroup(gr.name));
+  const zr = t.groups.filter((gr) => isSecondGroup(gr.name));
   if (pre.length === 1 && !ko.length) return `${n} Mannschaften, jeder gegen jeden${twice}`;
   const sizes = [...new Set(pre.map((gr) => gr.teams.length))].sort((a, b) => a - b).join(' bzw. ');
   const byes = n - pre.reduce((a, gr) => a + gr.teams.length, 0);
-  const then = t.groups.some((gr) => gr.name === FINAL_GROUP) ? 'Finalrunde jeder gegen jeden' : first ? (firstName[first] ?? first) : 'K.-o.';
-  return `${n} Mannschaften, ${pre.length} Gruppen à ${sizes}${byes ? ` (${byes === 1 ? 'Titelverteidiger' : `${byes} Mannschaften`} gesetzt)` : ''}, dann ${then}${twice}`;
+  const later = zr.length ? `Zwischenrunde in ${zr.length} Gruppen à ${zr[0].teams.length}, dann ` : '';
+  const then = later + (t.groups.some((gr) => gr.name === FINAL_GROUP) ? 'Finalrunde jeder gegen jeden' : first ? (firstName[first] ?? first) : 'K.-o.');
+  return `${n} Mannschaften, ${pre.length} Gruppen à ${sizes}${byes ? ` (${byes === 1 ? 'Titelverteidiger' : `${byes} Mannschaften`} gesetzt)` : ''}, dann ${then}${p3}${twice}`;
 }

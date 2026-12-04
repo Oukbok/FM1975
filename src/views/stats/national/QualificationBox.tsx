@@ -7,7 +7,7 @@
 import type { Game } from '../../../game/state';
 import type { TournamentKind } from '../../../data/nationalTeams';
 import { nationalState, natName } from '../../../game/national/nationalGame';
-import { PO_R, campaignsFor, qualRanking, qualTable, type QualCampaign } from '../../../game/national/qualification';
+import { PO_R, campaignsFor, directCount, qualRanking, qualTable, type QualCampaign } from '../../../game/national/qualification';
 import { NatFlag, NatName } from '../../../components/competition/CountryFlag';
 import { Empty } from '../../../ui/DashPage';
 
@@ -39,11 +39,11 @@ export function QualificationBox({ g, kind, year, home, mine, only }: { g: Game;
 function Campaign({ q, today, home, mine, multi, only }: { q: QualCampaign; today: string; home: string; mine?: string; multi: boolean; only?: string }) {
   const nl = q.mode === 'NL';
   // Plätze in der Qualifikation (Stand heute): die besten `spots` nach Platz und Punkten je Spiel.
-  const inNow = new Set(q.done && q.qualified ? q.qualified : nl ? [] : qualRanking(q, today).slice(0, q.groups.length <= q.spots ? q.spots : q.groups.length).map((x) => x.c));
+  const inNow = new Set(q.done && q.qualified ? q.qualified : nl ? [] : qualRanking(q, today).slice(0, directCount(q)).map((x) => x.c));
   const played = q.fx.filter((f) => f.d && f.d <= today && f.r < PO_R).length;
   const total = q.fx.filter((f) => f.r < PO_R).length;
   const po = q.fx.filter((f) => f.r >= PO_R && f.d && f.d <= today);
-  const head = `${multi ? `${CONF_NAME[q.conf] ?? q.conf} · ` : ''}${nl ? 'Ligaphase' : `${q.spots} ${q.spots === 1 ? 'Platz' : 'Plätze'}`} · ${played}/${total} Spiele${q.done ? ' · beendet' : ` · bis ${fmtD(q.until)}`}`;
+  const head = `${multi ? `${CONF_NAME[q.conf] ?? q.conf} · ` : ''}${nl ? 'Ligaphase' : `${q.spots} ${q.spots === 1 ? 'Platz' : 'Plätze'}`} · ${played}/${total} Spiele${q.auto?.length ? ` · ${natName(q.auto[0])} als Titelverteidiger gesetzt` : ''}${q.done ? ' · beendet' : ` · bis ${fmtD(q.until)}`}`;
   return (
     <>
       <div className="dsec ncx-qhead">{head}</div>

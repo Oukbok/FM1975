@@ -144,7 +144,7 @@ export function hostPick(kind: TournamentKind, year: number): string {
 /** Spielstart: Qualifikationsgruppen/Nationenliga, die schon laufen, sofort anlegen (bisherige Spieltage gespielt). */
 export function startQualifications(g: Game): void {
   const today = g.calendar.currentDate;
-  planCampaigns(g, nationalState(g), today, () => allStrengths(g, today), hostPick);
+  planCampaigns(g, nationalState(g), today, () => allStrengths(g, today), hostPick, (k, before) => lastChampion(g, nationalState(g), k, before));
 }
 
 /** Ausschluss für die Nominierung (true = nicht berufen): volle Spieler bei Verletzung/Sperre, Weltspieler nie ausgeschlossen. */
@@ -368,7 +368,8 @@ function setupTournament(g: Game, st: NationalState, def: TournamentDef, today: 
 /** Ausscheiden in Worten („scheidet im Viertelfinale aus“, „wird Zweiter“). */
 export function outPhrase(res: string): string {
   if (res === 'Vorrunde') return 'scheidet in der Vorrunde aus';
-  if (res === 'Zweiter') return 'wird Zweiter';
+  if (res === 'Zweiter' || res === 'Dritter' || res === 'Vierter') return `wird ${res}`;
+  if (res === 'Zwischenrunde') return 'scheidet in der Zwischenrunde aus';
   if (res === 'Finalrunde') return 'verpasst in der Finalrunde den Titel';
   if (res === 'Finale') return 'verliert das Finale';
   return `scheidet im ${res} aus`;
@@ -397,7 +398,7 @@ function tournamentDaily(g: Game, st: NationalState, t: Tournament | null, today
   const games = t.matches;
   recordTournament(g, t); // Pflichtländerspiele für die Arbeitserlaubnis (intlRecord.ts)
   const w = KIND_WEIGHT[t.kind] ?? 1;
-  const boostOf = (res: string) => w * (isChampionResult(res) ? 0.3 : res === 'Finale' || res === 'Zweiter' ? 0.2 : res === 'Halbfinale' || res === 'Finalrunde' ? 0.12 : res === 'Viertelfinale' ? 0.06 : 0.02);
+  const boostOf = (res: string) => w * (isChampionResult(res) ? 0.3 : res === 'Finale' || res === 'Zweiter' ? 0.2 : res === 'Halbfinale' || res === 'Finalrunde' || res === 'Dritter' || res === 'Vierter' ? 0.12 : res === 'Viertelfinale' || res === 'Zwischenrunde' ? 0.06 : 0.02);
   for (const [nat, ids] of Object.entries(sq)) {
     const res = t.result[nat] ?? 'Vorrunde';
     const ms = games.filter((m) => m.a === nat || m.b === nat);
@@ -438,7 +439,7 @@ export function nationalDaily(g: Game, today: string): void {
   const st = nationalSeason(g);
   jobDaily(g, st.windows, today); // Nationaltrainer: Nominierungstermine, Qualifikation
   nationalOnlyDaily(g, today); // nur Nationaltrainer: nach dem Amtsende ein neues Angebot (nationalOnly.ts)
-  planCampaigns(g, st, today, () => allStrengths(g, today), hostPick); // Qualifikationsgruppen/Nationenliga anlegen (qualification.ts)
+  planCampaigns(g, st, today, () => allStrengths(g, today), hostPick, (k, before) => lastChampion(g, nationalState(g), k, before)); // Qualifikationsgruppen/Nationenliga anlegen (qualification.ts)
   finishCampaigns(st, today, () => allStrengths(g, today));
   maybeBuildTournament(g, st, today);
   maybeBuildCups(g, st, today);

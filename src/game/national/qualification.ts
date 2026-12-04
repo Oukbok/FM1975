@@ -40,6 +40,12 @@ export interface QualCampaign {
   from: string; until: string;
   /** Q: Plätze für das Turnier. */
   spots: number;
+  /** Q, Europa: historischer Modus – direkt qualifiziert sind die ersten `top` jeder Gruppe und die
+   *  `best` besten Nächstplatzierten; die folgenden `po` Nächstplatzierten spielen Hin und Rück
+   *  um die übrigen Plätze (optional; ohne = Gruppensieger bzw. Beste nach Platz). */
+  top?: number; best?: number; po?: number;
+  /** Q: ohne Qualifikation dabei (Titelverteidiger: WM bis 2002, Afrika bis 2012), optional. */
+  auto?: string[];
   groups: QualGroup[];
   fx: QualFix[];
   done?: boolean;
@@ -115,6 +121,27 @@ function drawGroups(seeded: string[], nGroups: number, names: (i: number) => str
 /** Anzahl Gruppen für n Teams und `spots` Plätze bei `dates` Terminen:
  *  viele Plätze → Gruppen mit Erstem und Zweitem (n/spots ≤ 4), sonst je Platz eine Gruppe;
  *  zu große Gruppen → doppelt so viele Gruppen, die Sieger spielen Entscheidungsspiele. */
+/**
+ * Europa-Qualifikation wie historisch: Gruppen und wer direkt bzw. über Entscheidungsspiele
+ * weiterkommt (EM 1976: acht Gruppensieger im Viertelfinale, Hin und Rück, um vier Plätze).
+ * Plätze aus den Entscheidungsspielen der Nationenliga (EM 2021/2024) füllt das Turnier mit den Besten auf.
+ */
+const UEFA_PLAN: Record<string, { groups: number; top: number; best?: number; po?: number }> = {
+  'EM 1976': { groups: 8, top: 0, po: 8 }, 'EM 1980': { groups: 7, top: 1 }, 'EM 1984': { groups: 7, top: 1 }, 'EM 1988': { groups: 7, top: 1 },
+  'EM 1992': { groups: 7, top: 1 }, 'EM 1996': { groups: 8, top: 1, best: 6, po: 2 }, 'EM 2000': { groups: 9, top: 1, best: 1, po: 8 },
+  'EM 2004': { groups: 10, top: 1, po: 10 }, 'EM 2008': { groups: 7, top: 2 }, 'EM 2012': { groups: 9, top: 1, best: 1, po: 8 },
+  'EM 2016': { groups: 9, top: 2, best: 1, po: 8 }, 'EM 2021': { groups: 10, top: 2 }, 'EM 2024': { groups: 10, top: 2 },
+  'WM 1978': { groups: 9, top: 1 }, 'WM 1982': { groups: 7, top: 2 }, 'WM 1986': { groups: 7, top: 1, best: 6 }, 'WM 1990': { groups: 7, top: 1, best: 6 },
+  'WM 1994': { groups: 6, top: 2 }, 'WM 1998': { groups: 9, top: 1, best: 1, po: 8 }, 'WM 2002': { groups: 9, top: 1, best: 1, po: 8 },
+  'WM 2006': { groups: 8, top: 1, best: 2, po: 6 }, 'WM 2010': { groups: 9, top: 1, po: 8 }, 'WM 2014': { groups: 9, top: 1, po: 8 },
+  'WM 2018': { groups: 9, top: 1, po: 8 }, 'WM 2022': { groups: 10, top: 1, po: 6 }, 'WM 2026': { groups: 12, top: 1, po: 8 },
+};
+/** Direkt Qualifizierte nach Platz (Anzeige: Plätze markieren). */
+export function directCount(q: QualCampaign): number {
+  if (q.top != null) return q.top * q.groups.length + (q.best ?? 0);
+  return q.groups.length <= q.spots ? q.spots : q.groups.length;
+}
+
 function groupCount(n: number, spots: number, dates: number, single?: boolean): number {
   if (single || n <= 6) return 1;
   const ratio = n / spots;
@@ -160,7 +187,7 @@ export function qualRanking(q: QualCampaign, upTo = '9999'): { c: string; place:
 const stOf = (st: unknown) => st as QualState;
 
 /** Kampagnen anlegen, deren Vorlauf begonnen hat (täglich, billig). */
-export function planCampaigns(g: Game, st: unknown, today: string, strength: () => Map<string, number>, hostPick: (k: TournamentKind, y: number) => string): void {
+export function planCampaigns(g: Game, st: unknown, today: string, strength: () => Map<string, number>, hostPick: (k: TournamentKind, y: number) => string, holderOf?: (k: TournamentKind, before: string) => string): void {
   const S = stOf(st);
   const quals = (S.quals ??= []);
   const y = yearOf(today);
@@ -173,16 +200,21 @@ export function planCampaigns(g: Game, st: unknown, today: string, strength: () 
   let str: Map<string, number> | null = null;
   for (const def of defs) {
     const confs: [Conf, number][] = def.kind === 'WM'
-      ? (Object.entries(wmQuota(def.teams)) as [Conf, number][]).map(([c, n]) => [c, n - def.hosts.filter((h) => NATION_BY_CODE[h] && confOf(NATION_BY_CODE[h], def.year) === c).length])
-      : [[KIND_CONF[def.kind]!, def.teams - def.hosts.length]];
-    for (const [conf, spots] of confs) {
+      ? (Object.entries(wmQuota(def.teams, def.year)) as [Conf, number][]).map(([c, n]) => [c, n - def.hosts.filter((h) => NATION_BY_CODE[h] && confOf(NATION_BY_CODE[h], def.year) === c).length])
+      : [[KIND_CONF[def.kind]!, def.teams - (def.hostQ ? 0 : def.hosts.length)]];
+    for (const [conf, spots0] of confs) {
       const key = `${def.kind} ${def.year}|${conf}`;
-      if (have.has(key) || spots <= 0 || today >= addDaysISO(def.start, -40)) continue;
+      if (have.has(key) || spots0 <= 0 || today >= addDaysISO(def.start, -40)) continue;
       const prev = def.kind === 'WM' || def.kind === 'EM' ? null : prevEnd(def, hostPick);
       const { from, until } = windowOf(def, conf, prev);
       if (today < from || today >= until) continue;
+      // Titelverteidiger ohne Qualifikation (WM bis 2002, Afrikameisterschaft bis 2012).
+      const holder = holderOf && ((def.kind === 'WM' && def.year <= 2002) || (def.kind === 'AF' && def.year <= 2012)) ? holderOf(def.kind, def.start) : '';
+      const auto = holder && !def.hosts.includes(holder) && NATION_BY_CODE[holder] && confOf(NATION_BY_CODE[holder], def.year) === conf ? [holder] : [];
+      const spots = spots0 - auto.length;
+      if (spots <= 0) continue;
       str ??= strength();
-      const q = newCampaign(def, conf, spots, from, until, str);
+      const q = newCampaign(def, conf, spots, from, until, str, auto);
       if (!q) continue;
       quals.push(q); have.add(key);
       if (from < today) backfill(q, from, today, str);
@@ -209,16 +241,17 @@ function prevEnd(def: TournamentDef, hostPick: (k: TournamentKind, y: number) =>
   return null;
 }
 
-function newCampaign(def: TournamentDef, conf: Conf, spots: number, from: string, until: string, str: Map<string, number>): QualCampaign | null {
+function newCampaign(def: TournamentDef, conf: Conf, spots: number, from: string, until: string, str: Map<string, number>, auto: string[] = []): QualCampaign | null {
   const y = def.year;
-  const teams = activeNations(y).filter((c) => activeNations(yearOf(from)).includes(c) && confOf(NATION_BY_CODE[c], y) === conf && !def.hosts.includes(c))
+  const teams = activeNations(y).filter((c) => activeNations(yearOf(from)).includes(c) && confOf(NATION_BY_CODE[c], y) === conf && (def.hostQ || !def.hosts.includes(c)) && !auto.includes(c))
     .sort((a, b) => (str.get(b) ?? 0) - (str.get(a) ?? 0));
   if (teams.length <= spots) return null; // alle dabei – keine Qualifikation
   const dates = datesBetween(from, until);
   const r = mulberry32(hashStr(`${def.kind}${def.year}|${conf}|quali`));
-  const G = groupCount(teams.length, spots, dates, conf === 'CONMEBOL' && def.kind === 'WM' && y >= 1998);
+  const plan = conf === 'UEFA' ? UEFA_PLAN[`${def.kind} ${y}`] : undefined;
+  const G = plan && teams.length >= plan.groups * 3 ? plan.groups : groupCount(teams.length, spots, dates, conf === 'CONMEBOL' && def.kind === 'WM' && y >= 1998);
   const { groups, fx } = drawGroups(teams, G, (i) => String(i + 1), r, dates);
-  return { key: `${def.kind} ${def.year}|${conf}`, mode: 'Q', kind: def.kind, year: y, conf, label: qualLabel(def.kind), from, until, spots, groups, fx };
+  return { key: `${def.kind} ${def.year}|${conf}`, mode: 'Q', kind: def.kind, year: y, conf, label: qualLabel(def.kind), from, until, spots, groups, fx, ...(auto.length ? { auto } : {}), ...(plan && G === plan.groups ? { top: plan.top, best: plan.best, po: plan.po } : {}) };
 }
 
 /** Nationenliga: Ligen A–D (Europa) bzw. A–C (Nord-/Mittelamerika). */
@@ -309,14 +342,28 @@ export function finishCampaigns(st: unknown, today: string, strength: () => Map<
 function finalize(S: QualState, q: QualCampaign, str: () => Map<string, number>): void {
   q.done = true;
   if (q.mode === 'Q') {
-    if (q.groups.length <= q.spots) { q.qualified = qualRanking(q).slice(0, q.spots).map((x) => x.c); return; }
-    // Mehr Gruppen als Plätze: Gruppensieger spielen Entscheidungsspiele (Hin und Rück), bis die Plätze stehen.
-    let left = qualRanking(q).filter((x) => x.place === 0).map((x) => x.c);
+    const rank = qualRanking(q);
+    let direct: string[] = [];
+    let left: string[];
+    if (q.top != null) {
+      // Historischer Modus: Erste `top` je Gruppe + `best` beste Nächste direkt, die folgenden `po` in die Entscheidungsspiele.
+      const next = rank.filter((x) => x.place === q.top);
+      direct = [...rank.filter((x) => x.place < q.top!).map((x) => x.c), ...next.slice(0, q.best ?? 0).map((x) => x.c)];
+      left = next.slice(q.best ?? 0, (q.best ?? 0) + (q.po ?? 0)).map((x) => x.c);
+      const want = Math.max(0, q.spots - direct.length);
+      if (!left.length || want === 0) { q.qualified = direct.slice(0, q.spots); return; }
+      q.spots = direct.length + Math.min(want, Math.floor(left.length / 2));
+    } else {
+      if (q.groups.length <= q.spots) { q.qualified = rank.slice(0, q.spots).map((x) => x.c); return; }
+      // Mehr Gruppen als Plätze: Gruppensieger spielen Entscheidungsspiele (Hin und Rück), bis die Plätze stehen.
+      left = rank.filter((x) => x.place === 0).map((x) => x.c);
+    }
+    const target = q.spots - direct.length;
     const S0 = str();
     const r = mulberry32(hashStr(`${q.key}|po`));
     let lvl = 0;
-    while (left.length > q.spots) {
-      const pairs = Math.min(left.length - q.spots, Math.floor(left.length / 2));
+    while (left.length > target) {
+      const pairs = Math.min(left.length - target, Math.floor(left.length / 2));
       const keep = left.slice(0, left.length - 2 * pairs), play = left.slice(left.length - 2 * pairs);
       const next = [...keep];
       for (let i = 0; i < pairs; i++) {
@@ -329,7 +376,7 @@ function finalize(S: QualState, q: QualCampaign, str: () => Map<string, number>)
       }
       left = next; lvl++;
     }
-    q.qualified = left;
+    q.qualified = [...direct, ...left];
     return;
   }
   // Nationenliga: Sieger Liga A in die Endrunde; Auf-/Abstieg für die nächste Ausgabe.
@@ -365,8 +412,8 @@ export function campaignField(st: unknown, def: TournamentDef, today: string, st
   }
   if (kind === 'NL' || kind === 'NN') return qs[0].qualified ?? null;
   const str = strength();
-  const field = [...def.hosts.filter((h) => str.has(h))];
-  for (const q of qs) for (const c of q.qualified ?? []) if (!field.includes(c) && str.has(c)) field.push(c);
+  const field = def.hostQ ? [] : [...def.hosts.filter((h) => str.has(h))];
+  for (const q of qs) for (const c of [...(q.auto ?? []), ...(q.qualified ?? [])]) if (!field.includes(c) && str.has(c)) field.push(c);
   if (field.length > def.teams) return field.slice(0, def.teams);
   if (field.length < def.teams) for (const c of qualify(def, str, yearOf(today))) { if (field.length >= def.teams) break; if (!field.includes(c)) field.push(c); }
   return field;

@@ -36,14 +36,42 @@ for (const teams of [4, 8, 16, 24, 32, 48]) {
     `${def.kind} ${def.year}: ${n} Teams, ${t.matches.length} Spiele, Sieger ${t.winner}, Finale ${final[0]?.a}–${final[0]?.b} am ${final[0]?.date}`);
 }
 
+// Historische Modi (bracket.ts): Zwischenrunde 1978/1982, Spiel um Platz 3, Turnierbaum, Golden/Silver Goal.
+{
+  const T = (kind: string, year: number) => buildTournament(TOURNAMENTS.find((t) => t.kind === kind && t.year === year)!, str, year, '');
+  const w78 = T('WM', 1978), w82 = T('WM', 1982), w98 = T('WM', 1998), e84 = T('EM', 1984), e80 = T('EM', 1980);
+  const zr = (t: typeof w78) => t.groups.filter((gr) => gr.name.startsWith('Zwischenrunde'));
+  ok(zr(w78).length === 2 && zr(w78).every((gr) => gr.teams.length === 4) && !w78.matches.some((m) => m.stage === 'SF') && w78.matches.filter((m) => m.stage === 'P3').length === 1,
+    `WM 1978: Zwischenrunde 2 × 4, Sieger ins Finale, Zweite um Platz 3 (${zr(w78).map((gr) => gr.teams.join('/')).join(' · ')})`);
+  ok(zr(w82).length === 4 && zr(w82).every((gr) => gr.teams.length === 3) && w82.matches.filter((m) => m.stage === 'SF').length === 2 && w82.matches.some((m) => m.stage === 'P3'),
+    `WM 1982: Zwischenrunde 4 × 3, Halbfinale, Spiel um Platz 3`);
+  const r16 = w98.matches.filter((m) => m.stage === 'R16');
+  const grOf = (c: string) => w98.groups.findIndex((gr) => gr.teams.includes(c));
+  ok(r16.length === 8 && r16.every((m) => grOf(m.a) !== grOf(m.b) && Math.abs(grOf(m.a) - grOf(m.b)) === 1 && Math.min(grOf(m.a), grOf(m.b)) % 2 === 0),
+    `WM 1998: Achtelfinale nach Turnierbaum (Gruppen A–B, C–D …)`);
+  ok(!e84.matches.some((m) => m.stage === 'P3') && e80.matches.some((m) => m.stage === 'P3') && !e80.matches.some((m) => m.stage === 'SF'),
+    `EM 1980 mit Spiel um Platz 3 der Gruppenzweiten, EM 1984 ohne`);
+  const confs = w98.groups.map((gr) => gr.teams.map((c) => confOf(NATION_BY_CODE[c], 1998)));
+  ok(confs.every((cs) => cs.filter((c) => c === 'UEFA').length <= 2 && ['CONMEBOL', 'CAF', 'AFC', 'CONCACAF'].every((k) => cs.filter((c) => c === k).length <= 1)),
+    `WM 1998: Auslosung mit Töpfen, höchstens ein Team je Verband (Europa zwei) je Gruppe`);
+  let gg = 0, sg = 0, nv = 0;
+  for (let y = 0; y < 6; y++) for (const def of TOURNAMENTS.filter((t) => t.year === 1996 || t.year === 1998 || t.year === 2004 || t.year === 2006)) {
+    const t = buildTournament({ ...def, year: def.year }, new Map([...str].map(([c, v]) => [c, v + y * 0.01])), def.year, '');
+    for (const m of t.matches) { if (m.extra === 'gG') gg++; if (m.extra === 'sG') sg++; if (m.extra === 'nV' && (def.year === 1996 || def.year === 1998)) nv++; }
+  }
+  ok(nv === 0, `EM 1996/WM 1998 ohne normale Verlängerung (Golden Goal ${gg}, Silver Goal ${sg})`);
+}
+
 // Erzeugte Nationalspieler (fill.ts): Länder ohne Spieler in der Spielwelt bekommen ein volles Aufgebot.
 {
   const d = g.calendar.currentDate, by = candidatesByNation(g, d);
   for (const nat of ['BOL', 'KEN', 'THA', 'FIJ', 'HAI']) {
     const sq = pickSquad(g, nat, d);
     const gk = sq.filter((c) => c.pos === 'TW').length;
-    ok(sq.length === 22 && gk === 3 && sq.every((c) => isFillId(c.id) && c.clubId === '' && c.name.includes(' ')) && realDepth(g, nat, d) === 0,
-      `${nat}: Aufgebot ${sq.length} erzeugte Spieler (${gk} Torhüter), z. B. ${sq[0]?.name} ${sq[0]?.ov}, Stärke ${Math.round(allStrengths(g, d).get(nat) ?? 0)}`);
+    // Seit alle Länder eine erste Liga haben (#116), füllen erzeugte Spieler nur noch auf.
+    const fill = sq.filter((c) => isFillId(c.id));
+    ok(sq.length === 22 && gk === 3 && fill.every((c) => c.clubId === '' && c.name.includes(' ')) && (fill.length > 0 || realDepth(g, nat, d) >= 22),
+      `${nat}: Aufgebot ${sq.length} (${fill.length} erzeugt, ${gk} Torhüter), z. B. ${sq[0]?.name} ${sq[0]?.ov}, Stärke ${Math.round(allStrengths(g, d).get(nat) ?? 0)}`);
   }
   const ger = by.get('GER') ?? [];
   ok(!ger.some((c) => c.fill), `Deutschland ohne erzeugte Spieler (${ger.length} Kandidaten)`);
@@ -98,8 +126,8 @@ if (until >= '1976-06-21') {
   // Qualifikationsgruppen (qualification.ts): EM 1976 aus der Gruppenphase, Gastgeber gesetzt.
   const q = (st.quals ?? []).find((x) => x.key === 'EM 1976|UEFA');
   const em76 = st.past?.find((p) => p.kind === 'EM' && p.year === 1976);
-  ok(q?.done && q.qualified?.length === 3 && em76 && q.qualified.every((c) => em76.teams.includes(c)) && q.fx.every((f) => f.ga != null),
-    `EM-Qualifikation 1976: ${q ? `${q.groups.length} Gruppen, ${q.fx.length} Spiele, qualifiziert ${q.qualified?.join(', ')} + Gastgeber` : 'fehlt'}`);
+  ok(q?.done && q.groups.length === 8 && q.qualified?.length === 4 && em76 && q.qualified.every((c) => em76.teams.includes(c)) && q.fx.every((f) => f.ga != null) && q.fx.filter((f) => f.r >= 1000).length === 8,
+    `EM-Qualifikation 1976: ${q ? `${q.groups.length} Gruppen, Viertelfinale Hin und Rück, ${q.fx.length} Spiele, qualifiziert ${q.qualified?.join(', ')}` : 'fehlt'}`);
   const qm = st.windows.flatMap((w) => w.matches).filter((m) => m.stage === 'EM-Qualifikation');
   ok(qm.length > 0 && qm.every((m) => confOf(NATION_BY_CODE[m.a], 1975) === 'UEFA'), `EM-Qualifikationsspiele in den Fenstern: ${qm.length}, nur Europa`);
   const af = (st.quals ?? []).find((x) => x.key.startsWith('AF 1978'));

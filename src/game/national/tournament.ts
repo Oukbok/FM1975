@@ -7,7 +7,9 @@
 //   8 (EM 1984–92) zwei Gruppen, Halbfinale · 16 vier Gruppen, Viertelfinale ·
 //   24 sechs Gruppen + vier beste Dritte, Achtelfinale · 32 acht Gruppen,
 //   Achtelfinale · 48 zwölf Gruppen + acht beste Dritte, Sechzehntelfinale.
-// (Die zweiten Finalrunden-Gruppen der WM 1978/1982 sind vereinfacht als K.-o.)
+// WM 1978/1982 mit zweiter Gruppenphase (Zwischenrunde, Stufen ZR …), Turnierbaum
+// mit festen Plätzen (1A–2B …), Spiel um Platz 3, Golden/Silver Goal und die
+// Auslosung mit Töpfen: bracket.ts.
 // Kontinentalturniere (data/continentalCups.ts) bringen ihr Format mit (`fmt`):
 // ungleiche Gruppen, Freilose ins Halbfinale, beste Dritte, Finalrunde als Gruppe
 // (Stufen FR1 …) oder reine Liga (Spieltage G1 …, `double` = Hin und Rück).
@@ -16,11 +18,12 @@ import { NATION_BY_CODE, confOf, wmQuota, type Conf, type CupFormat, type Tourna
 import { CHAMP_LABEL, KIND_CONF } from '../../data/continentalCups';
 import { addDaysISO } from '../../engine/trainingPlan';
 import { hashStr, mulberry32, simMatchGoals } from '../../engine/leagues';
+import { SECOND_PREFIX, bracketSlots, fillSlots, hasThirdPlace, isSecondGroup, koRuleOf, secondRoundOf, type KoRule } from './bracket';
 
 export interface NtMatch {
   date: string; stage: string; a: string; b: string; ga: number; gb: number;
-  /** n.V. / i.E. (Sieger nach Elfmeterschießen in `pw`). */
-  extra?: 'nV' | 'iE'; pw?: string;
+  /** n.V. / i.E. / Golden Goal / Silver Goal (Sieger nach Elfmeterschießen in `pw`). */
+  extra?: 'nV' | 'iE' | 'gG' | 'sG'; pw?: string;
   /** Torschützen [Spieler-ID, Nation]. */
   scorers?: [string, string][];
 }
@@ -45,11 +48,13 @@ export interface Tournament {
   spread?: boolean;
 }
 
-const STAGES: Record<string, string> = { R32: 'Sechzehntelfinale', R16: 'Achtelfinale', QF: 'Viertelfinale', SF: 'Halbfinale', F: 'Finale' };
-for (let i = 1; i <= 12; i++) { STAGES[`G${i}`] = `${i}. Spieltag`; STAGES[`FR${i}`] = `Finalrunde, ${i}. Spieltag`; }
+const STAGES: Record<string, string> = { R32: 'Sechzehntelfinale', R16: 'Achtelfinale', QF: 'Viertelfinale', SF: 'Halbfinale', P3: 'Spiel um Platz 3', F: 'Finale' };
+for (let i = 1; i <= 12; i++) { STAGES[`G${i}`] = `${i}. Spieltag`; STAGES[`FR${i}`] = `Finalrunde, ${i}. Spieltag`; STAGES[`ZR${i}`] = `Zwischenrunde, ${i}. Spieltag`; }
 export const STAGE_LABEL: Record<string, string> = STAGES;
 /** Gruppen-/Ligaspiel (Vorrunde G…, Finalrunde FR…) statt K.-o. */
-export const isGroupStage = (stage: string) => /^(G|FR)\d/.test(stage);
+export const isGroupStage = (stage: string) => /^(G|FR|ZR)\d/.test(stage);
+/** Gruppe nach der Vorrunde (Finalrunde oder Zwischenrunde). */
+export const isLaterGroup = (name: string) => name === FINAL_GROUP || isSecondGroup(name);
 /** Name der Finalrunden-Gruppe (t.groups). */
 export const FINAL_GROUP = 'Finalrunde';
 
@@ -83,11 +88,11 @@ export function qualify(def: TournamentDef, strength: Map<string, number>, year:
     const own = ranked.filter((x) => confOf(NATION_BY_CODE[x.c], year) === conf && !guests.includes(x.c)).map((x) => x.c);
     return [...hosts, ...guests, ...own].slice(0, def.teams);
   }
-  const quota = wmQuota(def.teams);
+  const quota = wmQuota(def.teams, def.year);
   const picked: string[] = [];
   for (const [conf, q] of Object.entries(quota) as [Conf, number][]) {
     const hostIn = hosts.filter((h) => confOf(NATION_BY_CODE[h], year) === conf).length;
-    picked.push(...ranked.filter((x) => confOf(NATION_BY_CODE[x.c], year) === conf).slice(0, Math.max(0, q - (conf === 'CONCACAF' ? hostIn : 0))).map((x) => x.c));
+    picked.push(...ranked.filter((x) => confOf(NATION_BY_CODE[x.c], year) === conf).slice(0, Math.max(0, q - hostIn)).map((x) => x.c));
   }
   let list = picked;
   if (list.length > need) list = ranked.filter((x) => list.includes(x.c)).slice(0, need).map((x) => x.c);
@@ -95,13 +100,13 @@ export function qualify(def: TournamentDef, strength: Map<string, number>, year:
   return [...hosts, ...list];
 }
 
-function koWinner(a: string, b: string, sa: number, sb: number, r: () => number, m: NtMatch): string {
+function koWinner(a: string, b: string, sa: number, sb: number, r: () => number, m: NtMatch, rule: KoRule): string {
   if (m.ga !== m.gb) return m.ga > m.gb ? a : b;
-  // Verlängerung: etwa jede dritte bringt ein Tor.
-  if (r() < 0.33) {
+  // Verlängerung (auch mit Golden/Silver Goal): etwa jede dritte bringt ein Tor. Südamerika ab 1993: direkt Elfmeter.
+  if (rule !== 'iE' && r() < 0.33) {
     const pa = 0.5 + (sa - sb) / 60;
     if (r() < pa) m.ga++; else m.gb++;
-    m.extra = 'nV';
+    m.extra = rule;
     return m.ga > m.gb ? a : b;
   }
   m.extra = 'iE';
@@ -139,6 +144,45 @@ function standings(teams: string[], ms: NtMatch[], three: boolean, S: (c: string
   }).sort((x, y) => y.pts - x.pts || y.gd - x.gd || y.gf - x.gf || S(y.c) - S(x.c));
 }
 
+const letter = (gi: number) => String.fromCharCode(65 + gi);
+function shuffle<T>(list: T[], r: () => number): T[] {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/**
+ * Auslosung mit Töpfen wie bei den Verbänden: Topf 1 = Gastgeber (Gruppe A, B …) und die
+ * Gesetzten nach Stärke, die übrigen Töpfe nach Stärke, je Topf gelost. WM: höchstens eine
+ * Mannschaft je Verband in einer Gruppe (Europa höchstens zwei).
+ */
+function drawGroups(list: string[], nGroups: number, def: TournamentDef, host: Set<string>, S: (c: string) => number, r: () => number, year: number): NtGroup[] {
+  const groups: NtGroup[] = Array.from({ length: nGroups }, (_, i) => ({ name: letter(i), teams: [] }));
+  const seeded = [...list].sort((a, b) => (host.has(b) ? 1 : 0) - (host.has(a) ? 1 : 0) || S(b) - S(a));
+  const conf = (c: string) => confOf(NATION_BY_CODE[c], year);
+  const fits = (gr: NtGroup, c: string) => def.kind !== 'WM' || gr.teams.filter((x) => conf(x) === conf(c)).length < (conf(c) === 'UEFA' ? 2 : 1);
+  for (let pot = 0; pot * nGroups < seeded.length; pot++) {
+    const chunk = seeded.slice(pot * nGroups, (pot + 1) * nGroups);
+    for (const c of pot === 0 ? chunk : shuffle(chunk, r)) {
+      const open = groups.filter((gr) => gr.teams.length === pot);
+      const gr = open.find((x) => fits(x, c)) ?? open[0] ?? groups.reduce((m, x) => (x.teams.length < m.teams.length ? x : m));
+      gr.teams.push(c);
+    }
+  }
+  return groups;
+}
+
+/** Auslosung ohne festen Baum: zufällig, Paarungen aus derselben Gruppe werden getauscht. */
+function drawPairs(q: { c: string; g: number }[], r: () => number): string[] {
+  const l = shuffle(q, r);
+  for (let i = 0; i + 1 < l.length; i += 2) {
+    if (l[i].g < 0 || l[i].g !== l[i + 1].g) continue;
+    const j = l.findIndex((x, k) => k > i + 1 && x.g !== l[i].g && (k % 2 ? l[k - 1].g : l[k + 1]?.g) !== l[i + 1].g);
+    if (j > 0) [l[i + 1], l[j]] = [l[j], l[i + 1]];
+  }
+  return l.map((x) => x.c);
+}
+
 /** Turnier aufbauen und vollständig ausspielen. `fixedTeams` = Teilnehmer stehen schon fest
  *  (Nationaltrainer: Qualifikation wird ein paar Tage vor der Nominierung entschieden;
  *  Turnier der Kontinentalmeister: Titelträger). */
@@ -159,67 +203,77 @@ export function buildTournament(def: TournamentDef, strengthAll: Map<string, num
   };
   const days = Math.max(1, Math.round((Date.parse(def.end) - Date.parse(def.start)) / 864e5));
   // Kleines Feld mit weniger Teilnehmern als geplant (Kontinentalmeister): K.-o.-Format nach Feldgröße.
-  const fmt = teams.length === def.teams ? formatOf(def) : formatOf({ ...def, teams: teams.length, fmt: undefined });
+  const full = teams.length === def.teams;
+  const fmt = full ? formatOf(def) : formatOf({ ...def, teams: teams.length, fmt: undefined });
   const league = !!fmt.league;
   const byes = (fmt.bye ?? []).filter((c) => teams.includes(c));
   const nGroups = league ? 1 : fmt.groups;
-  const groups: NtGroup[] = [];
-  // Töpfe: nach Stärke, Gastgeber in Gruppe A.
-  const seeded = [...teams].sort((a, b) => (host.has(b) ? 1 : 0) - (host.has(a) ? 1 : 0) || S(b) - S(a));
-  const inGroups = seeded.filter((c) => !byes.includes(c));
-  for (let i = 0; i < nGroups; i++) groups.push({ name: String.fromCharCode(65 + i), teams: [] });
-  for (let pot = 0; nGroups && pot * nGroups < inGroups.length; pot++) {
-    const chunk = inGroups.slice(pot * nGroups, (pot + 1) * nGroups);
-    const order = pot === 0 ? chunk : [...chunk].sort(() => r() - 0.5);
-    order.forEach((c, i) => groups[i].teams.push(c));
-  }
+  const groups: NtGroup[] = nGroups ? drawGroups(teams.filter((c) => !byes.includes(c)), nGroups, def, host, S, r, year) : [];
   const matches: NtMatch[] = [];
   const result: Record<string, string> = {};
   const out: Record<string, string> = {};
   const lastGame = (c: string) => matches.filter((m) => m.a === c || m.b === c).map((m) => m.date).sort().pop() ?? def.start;
   const finalGroup = fmt.final === 'group';
-  const groupSpan = league ? days : Math.round(days * (finalGroup ? 0.5 : 0.42));
+  const second = nGroups && !finalGroup && !league && full ? secondRoundOf(def) : null;
+  const third = hasThirdPlace(def);
+  const groupSpan = league ? days : Math.round(days * (finalGroup ? 0.5 : second ? 0.36 : 0.42));
+  const roundsInto = (gs: NtGroup[], prefix: string, from: number, span: number, double?: boolean) => {
+    const per = gs.map((gr) => roundRobin(gr.teams, double));
+    const nRounds = Math.max(...per.map((x) => x.length));
+    per.forEach((rounds, gi) => rounds.forEach((rd, mi) => rd.forEach(([a, b], k) => {
+      const d = addDaysISO(def.start, Math.min(days, from + Math.round(mi / Math.max(1, nRounds) * span) + ((gi + k) % (league ? 2 : 4))));
+      matches.push(play(a, b, `${prefix}${mi + 1}`, d));
+    })));
+  };
   // Gruppenphase (bzw. ganze Liga)
   const ranks: Row[] = [];
   if (nGroups) {
-    const per = groups.map((gr) => roundRobin(gr.teams, fmt.double));
-    const nRounds = Math.max(...per.map((x) => x.length));
-    per.forEach((rounds, gi) => rounds.forEach((rd, mi) => rd.forEach(([a, b], k) => {
-      const d = addDaysISO(def.start, Math.min(days, Math.round(mi / Math.max(1, nRounds) * groupSpan) + ((gi + k) % (league ? 2 : 4))));
-      matches.push(play(a, b, `G${mi + 1}`, d));
-    })));
+    roundsInto(groups, 'G', 0, groupSpan, fmt.double);
     groups.forEach((gr, gi) => standings(gr.teams, matches.filter((m) => gr.teams.includes(m.a)), three, S).forEach((t, place) => ranks.push({ ...t, g: gi, place })));
   }
+  const placeOf = new Map(ranks.map((x) => [`${x.place + 1}${letter(x.g)}`, x.c]));
   const champ = CHAMP_LABEL[def.kind];
   const finishTable = (tab: Omit<Row, 'g' | 'place'>[], rest: string) => {
     tab.forEach((x, i) => { result[x.c] = i === 0 ? champ : i === 1 ? 'Zweiter' : rest; out[x.c] = lastGame(x.c); });
     return { winner: tab[0].c, runnerUp: tab[1]?.c ?? '' };
   };
+  const goneAfterGroups = (ko: string[]) => { for (const x of ranks) if (!ko.includes(x.c) && !result[x.c]) { result[x.c] = 'Vorrunde'; out[x.c] = lastGame(x.c); } };
   let winner = '', runnerUp = '';
   if (league) {
     ({ winner, runnerUp } = finishTable(standings(teams, matches, three, S), 'Vorrunde'));
   } else {
-    // Wer kommt weiter?
+    // Wer kommt weiter – und auf welchen Platz im Turnierbaum?
     let ko: string[];
-    if (!nGroups) ko = seeded;
-    else {
+    let koFrom = nGroups ? groupSpan + 3 : 0;
+    let thirdPair: [string, string] | null = null;
+    if (!nGroups) ko = drawPairs(teams.map((c) => ({ c, g: -1 })), r);
+    else if (second) {
+      // Zweite Gruppenphase (WM 1978/1982): Gruppen aus festen Vorrundenplätzen.
+      const zr = second.groups.map((slots, i) => ({ name: `${SECOND_PREFIX} ${letter(i)}`, teams: slots.map((s) => placeOf.get(s)!).filter(Boolean) }));
+      goneAfterGroups(zr.flatMap((gr) => gr.teams));
+      const zrSpan = Math.round((days - groupSpan) * (second.then === 'final' ? 0.6 : 0.45));
+      roundsInto(zr, 'ZR', groupSpan + 3, zrSpan);
+      groups.push(...zr);
+      const tabs = zr.map((gr) => standings(gr.teams, matches.filter((m) => m.stage.startsWith('ZR') && gr.teams.includes(m.a)), three, S));
+      for (const tab of tabs) tab.forEach((x, i) => { if (i >= (second.then === 'final' && third ? 2 : 1)) { result[x.c] = 'Zwischenrunde'; out[x.c] = lastGame(x.c); } });
+      ko = second.then === 'final' ? [tabs[0][0].c, tabs[1][0].c] : [tabs[0][0].c, tabs[2][0].c, tabs[1][0].c, tabs[3][0].c];
+      if (second.then === 'final' && third) thirdPair = [tabs[0][1].c, tabs[1][1].c];
+      koFrom = groupSpan + 4 + zrSpan;
+    } else {
       const direct = ranks.filter((x) => x.place < fmt.adv);
       const byeRows: Row[] = byes.map((c) => ({ c, g: -1, place: -1, pts: 99, gd: 0, gf: 0 }));
       const n0 = direct.length + byeRows.length;
       const nBest = fmt.best ?? (finalGroup ? 0 : ([2, 4, 8, 16, 32].find((n) => n >= n0) ?? 32) - n0);
       const best = ranks.filter((x) => x.place === fmt.adv).sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf).slice(0, nBest);
-      const q = [...byeRows, ...direct, ...best].sort((a, b) => a.place - b.place || b.pts - a.pts || b.gd - a.gd || b.gf - a.gf);
-      // Paarung: Bester gegen Schwächsten, möglichst nicht aus derselben Gruppe.
-      const left = [...q]; const order: typeof q = [];
-      while (left.length > 1) {
-        const a = left.shift()!;
-        let j = left.length - 1;
-        while (j > 0 && left[j].g === a.g) j--;
-        order.push(a, left.splice(j, 1)[0]);
+      const slots = finalGroup || !full ? null : bracketSlots(def, fmt);
+      const filled = slots && fillSlots(slots, placeOf, best.map((x) => ({ c: x.c, g: letter(x.g) })));
+      ko = finalGroup ? [...byeRows, ...direct, ...best].map((x) => x.c) : filled ?? drawPairs([...byeRows, ...direct, ...best], r);
+      goneAfterGroups(ko);
+      // Nur Gruppensieger ins Finale (EM 1980 …): die Zweiten spielen um Platz 3.
+      if (ko.length === 2 && third && nGroups === 2 && placeOf.get('2A') && placeOf.get('2B')) {
+        thirdPair = [placeOf.get('2A')!, placeOf.get('2B')!];
+        for (const c of thirdPair) delete result[c];
       }
-      order.push(...left);
-      ko = order.map((x) => x.c);
-      for (const x of ranks) if (!ko.includes(x.c)) { result[x.c] = 'Vorrunde'; out[x.c] = lastGame(x.c); }
     }
     if (finalGroup) {
       groups.push({ name: FINAL_GROUP, teams: ko });
@@ -233,23 +287,35 @@ export function buildTournament(def: TournamentDef, strengthAll: Map<string, num
     } else {
       const stagesFor = (n: number) => (['R32', 'R16', 'QF', 'SF', 'F'] as const).slice(5 - Math.log2(n));
       const stages = stagesFor(ko.length);
-      const koDays = days - groupSpan - 2;
+      const koDays = Math.max(1, days - koFrom);
+      const p3Date = days > 1 ? addDaysISO(def.end, -1) : def.end;
+      const playKo = (a: string, b: string, st: string, date: string) => {
+        const m = play(a, b, st, date);
+        const w = koWinner(a, b, S(a), S(b), r, m, koRuleOf(def, st));
+        matches.push(m);
+        return { w, l: w === a ? b : a };
+      };
       let round = ko;
       stages.forEach((st, si) => {
-        const base = nGroups ? groupSpan + 3 + Math.round((si / stages.length) * koDays) : Math.round((si / stages.length) * days);
+        const base = koFrom + Math.round((si / stages.length) * koDays);
         const next: string[] = [];
         for (let i = 0; i < round.length; i += 2) {
-          const date = st === 'F' ? def.end : addDaysISO(def.start, Math.max(0, Math.min(days - 1, base + ((i / 2) % 4))));
-          const m = play(round[i], round[i + 1], st, date);
-          const w = koWinner(round[i], round[i + 1], S(round[i]), S(round[i + 1]), r, m);
-          const l = w === round[i] ? round[i + 1] : round[i];
-          matches.push(m);
+          // Spiele einer Runde über bis zu vier Tage, aber immer vor der nächsten Runde.
+          const spreadDays = Math.max(1, Math.min(4, Math.floor(koDays / stages.length)));
+          const date = st === 'F' ? def.end : addDaysISO(def.start, Math.max(0, Math.min(days - 1, base + ((i / 2) % spreadDays))));
+          const { w, l } = playKo(round[i], round[i + 1], st, date);
           result[l] = STAGE_LABEL[st];
           out[l] = date;
           next.push(w);
         }
+        if (st === 'SF' && third) thirdPair = [round.find((c) => !next.includes(c) && round.indexOf(c) < 2)!, round.find((c) => !next.includes(c) && round.indexOf(c) >= 2)!];
         round = next;
       });
+      if (thirdPair && thirdPair[0] && thirdPair[1]) {
+        const { w, l } = playKo(thirdPair[0], thirdPair[1], 'P3', p3Date);
+        result[w] = 'Dritter'; result[l] = 'Vierter';
+        out[w] = out[l] = p3Date;
+      }
       winner = round[0];
       result[winner] = champ;
       out[winner] = def.end;
@@ -268,11 +334,11 @@ export function buildTournament(def: TournamentDef, strengthAll: Map<string, num
 /** Tabelle einer Gruppe bis zu einem Datum (für die Anzeige). */
 export function groupTable(t: Tournament, gr: NtGroup, upTo: string) {
   const three = t.year >= 1994;
-  const fr = gr.name === FINAL_GROUP;
+  const pre = gr.name === FINAL_GROUP ? 'FR' : isSecondGroup(gr.name) ? 'ZR' : 'G';
   return gr.teams.map((c) => {
     let p = 0, pts = 0, gf = 0, ga = 0;
     for (const m of t.matches) {
-      if (!isGroupStage(m.stage) || m.stage.startsWith('FR') !== fr || m.date > upTo) continue;
+      if (!isGroupStage(m.stage) || !m.stage.startsWith(pre) || m.date > upTo) continue;
       if (m.a === c) { p++; gf += m.ga; ga += m.gb; pts += m.ga > m.gb ? (three ? 3 : 2) : m.ga === m.gb ? 1 : 0; }
       if (m.b === c) { p++; gf += m.gb; ga += m.ga; pts += m.gb > m.ga ? (three ? 3 : 2) : m.ga === m.gb ? 1 : 0; }
     }
