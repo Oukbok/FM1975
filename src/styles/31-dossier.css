@@ -28,6 +28,14 @@
      Liegt eine Datei vor, hier url('assets/dossier/<datei>') eintragen. */
   --akte-paper: url('assets/dossier/paper.webp');
   --akte-folder: url('assets/dossier/folder.webp');
+  /* Newscenter-Rahmen je Jahrzehnt (Variante A, Bilder 1536×1024, Bildschirm x 108–1428, y 72–912 durchsichtig) */
+  --nc-frame-1980: url('assets/dossier/frames/1980.webp');
+  --nc-frame-1990: url('assets/dossier/frames/1990.webp');
+  --nc-frame-2000: url('assets/dossier/frames/2000.webp');
+  --nc-frame-2010: url('assets/dossier/frames/2010.webp');
+  --nc-frame-2020: url('assets/dossier/frames/2020.webp');
+  --nc-screen: #f7f6f2;        /* Bildschirmfläche: hell, gut lesbar (Wunsch Pascal) */
+  --nc-screen-line: rgba(20, 28, 40, 0.14);
   --akte-sheet: url('assets/dossier/sheet.webp');
   --akte-grain: none;
   --np-paper: url('assets/dossier/newspaper.webp');   /* Presse: Doppelseite */
@@ -310,6 +318,38 @@ body { background: var(--paper-page); }
 .dz-rlead { color: var(--text); }
 .dz-rbody { color: var(--text-2); }
 .dz-rfoot, .dz-rdecide { border-top-color: rgba(20, 28, 40, 0.18); }
+/* ---- Newscenter im Geräterahmen ab 1980 (views/office/dash/Newscenter.tsx `newsFrame`) ----------
+   Wunsch Pascal 12/2026: bis 1979 Akte, dann je Jahrzehnt ein Gerät. Aufteilung wie in der Akte
+   (Kopf oben, Liste links, Nachricht rechts), nur auf der Bildschirmfläche des Bildes:
+   x 7,03–92,97 %, y 7,03–89,06 % (gleiche Stelle in allen Bildern). Unter dem Rahmen liegt die
+   helle Bildschirmfläche als zweite Hintergrundschicht (Position 50 % / 39,13 % = 108 bzw. 72 px Rand). */
+/* Zelle um das Newscenter: Größe als Container, damit der Rahmen sein Seitenverhältnis halten kann.
+   Das Bild ist 3 : 2; damit es auf 16:9-Bildschirmen (Zelle ≈ 1,2 : 1) nicht zu klein wird, darf es
+   zwischen 1,35 : 1 und 1,65 : 1 leicht gestaucht/gedehnt werden (höchstens ≈ 10 %), sonst bleibt Rand. */
+.dz-news-cell { min-width: 0; min-height: 0; display: grid; container-type: size; }
+.dz-news-cell > .dz-news { min-height: 0; }
+.dz-news[data-frame] {
+  place-self: center;
+  width: min(100cqw, 165cqh); height: min(100cqh, 74.07cqw);
+  grid-template-columns: 7.03% 37.5% 0.5% minmax(0, 1fr) 7.03%;
+  grid-template-rows: 7.03% 9.6% 0.3% minmax(0, 1fr) 10.94%;
+  background: linear-gradient(var(--nc-screen), var(--nc-screen)) 50% 39.13% / 86.2% 82.3% no-repeat;
+  --sheet-bg: var(--nc-screen);
+}
+/* Rahmen liegt über dem Inhalt (durchsichtige Bildschirmfläche), damit nichts über den Gehäuserand ragt */
+.dz-news[data-frame]::after { content: ''; position: absolute; inset: 0; background: var(--nc-frame) center / 100% 100% no-repeat; pointer-events: none; z-index: 3; }
+.dz-news[data-frame='1980'] { --nc-frame: var(--nc-frame-1980); }
+.dz-news[data-frame='1990'] { --nc-frame: var(--nc-frame-1990); }
+.dz-news[data-frame='2000'] { --nc-frame: var(--nc-frame-2000); }
+.dz-news[data-frame='2010'] { --nc-frame: var(--nc-frame-2010); }
+.dz-news[data-frame='2020'] { --nc-frame: var(--nc-frame-2020); }
+.dz-news[data-frame] .dz-nlist, .dz-news[data-frame] .dz-read { border-top: 1px solid var(--nc-screen-line); }
+.dz-news[data-frame] .dz-read { border-left: 1px solid var(--nc-screen-line); }
+.dz-news[data-frame] .dz-ntable thead th { border-radius: 0; }
+/* Bildschirm ist schmaler als die Mappe: Zahlen an den Filtern weglassen (ungelesen steht im Kopf) */
+.dz-news[data-frame] > .inbox-filter { padding: 0 14px 0 12px; }
+.dz-news[data-frame] > .inbox-filter .b3-n { display: none; }
+
 /* Pressefoto im Lesebereich (data/pressPhotos.ts; nur wenn ein Bild vorliegt) */
 .dz-rphoto { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; margin: 4px 0 12px; filter: grayscale(1) contrast(1.05); border: 1px solid var(--border-soft); }
 

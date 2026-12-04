@@ -6,7 +6,7 @@ das Spiel läuft also auch ohne Bild. Ein Bild wird erst angezeigt, wenn es im j
 (z. B. `src/data/trophyImages.ts`) eingetragen ist.
 
 ## Stand und nächste Bilder (Stand 9. November 2026, Look „Akte 1975“)
-**Vorhanden:** Papiertextur, Aktenmappe (Newscenter), Zeitungs-Doppelseite (Presse), Ringbuch-Kalender, Einzelblatt, Pressefotos 1975 (Torjubel, Verletzung, Fans, Abpfiff, Kopfball, Stadion, Training, Auslosung, Vertrag, Vorstand, Zweikampf, Torschuss, Torwart),
+**Vorhanden:** Papiertextur, Aktenmappe (Newscenter), Newscenter-Rahmen je Jahrzehnt ab 1980 (`dossier/frames/1980…2020.webp`, Geräte 1536×1024 mit durchsichtiger Bildschirmfläche x 108–1428/y 72–912, Prompts im Projektordner `newscenter-desk/`), Zeitungs-Doppelseite (Presse), Ringbuch-Kalender, Einzelblatt, Pressefotos 1975 (Torjubel, Verletzung, Fans, Abpfiff, Kopfball, Stadion, Training, Auslosung, Vertrag, Vorstand, Zweikampf, Torschuss, Torwart),
 170 Spielergesichter Epoche 1970 (9 Gruppen, ohne Altersstufen und ohne Trikotmasken), Rasen für den Kartenverkauf, Startbildschirm-Tribüne, Spielwappen `start/legacy-fc-crest.webp` (Startbildschirm). Offen: neues Startbild (Prompts A–D in den Projektdateien `startscreen-glanz/hintergrund-prompts.md`), gleicher Dateiname `start-grandstand.webp`.
 
 **Als Nächstes (in dieser Reihenfolge):**
