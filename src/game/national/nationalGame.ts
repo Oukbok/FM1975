@@ -28,6 +28,8 @@ import { activeNations, allStrengths, candidatesByNation, pickSquad, startingXI,
 import { buildTournament, STAGE_LABEL, type NtMatch, type Tournament } from './tournament';
 import { CHAMP_LABEL, KIND_CONF, KIND_SHORT, cupsStartingIn, isChampionResult } from '../../data/continentalCups';
 import { HISTORIC_CUPS } from '../../data/continentalHistory';
+import { WORLD_KINDS, isYouthKind } from '../../data/moreCups';
+import { ageStrengths, pickAgeSquad } from './youthPool';
 import { HISTORIC_TOURNAMENTS } from '../../data/nationalHistory';
 import type { TournamentDef } from '../../data/nationalTeams';
 import { addDaysISO } from '../../engine/trainingPlan';
@@ -136,7 +138,7 @@ function nextTournamentKind(y0: number): TournamentKind | null {
 }
 
 export function hostPick(kind: TournamentKind, year: number): string {
-  const conf = kind === 'WM' ? null : KIND_CONF[kind] ?? 'UEFA';
+  const conf = WORLD_KINDS.includes(kind) || kind === 'MU' ? null : KIND_CONF[kind] ?? 'UEFA';
   const list = activeNations(year).filter((c) => !conf || confOf(NATION_BY_CODE[c], year) === conf);
   return list[hashStr(`${kind}${year}host`) % list.length];
 }
@@ -325,18 +327,20 @@ function championsField(g: Game, st: NationalState, def: TournamentDef, today: s
 /** Turnier aufbauen: Feld, Aufgebote, Torschützen, Abstellung, Nachricht. */
 function setupTournament(g: Game, st: NationalState, def: TournamentDef, today: string, fixed: string[] | undefined): Tournament {
     const y = yearOf(today);
-    const strength = new Map(allStrengths(g, today));
+    // Jugend- und Olympiaturniere (data/moreCups.ts): eigene Stärke und Jahrgangsaufgebote, keine Abstellung.
+    const youth = isYouthKind(def.kind);
+    const strength = new Map(youth ? ageStrengths(g, today, def) : allStrengths(g, today));
     const place = def.place || `in ${natName(def.hosts[0])}`;
     const size = squadSizeOf(def.year);
-    // Nationaltrainer: deine Nation spielt mit deinem Turnieraufgebot (nur wenn qualifiziert).
-    const job = activeJob(g);
+    // Nationaltrainer: deine Nation spielt mit deinem Turnieraufgebot (nur wenn qualifiziert, nur A-Team).
+    const job = youth ? null : activeJob(g);
     const ownSq = job && (fixed ?? []).includes(job.nat) ? jobSquadFor(g, job.nat, `t:${tKey(def)}`, today, size) : null;
     if (ownSq && job) strength.set(job.nat, ownSq.strength);
     const t = buildTournament(def, strength, y, place, fixed);
     const r = mulberry32(hashStr(`${def.kind}${def.year}|sc`));
     const sq = new Map<string, Cand[]>();
     for (const n of t.teams) {
-      const s = ownSq && n === job?.nat ? ownSq.squad : pickSquad(g, n, today, size, available(g));
+      const s = ownSq && n === job?.nat ? ownSq.squad : youth ? pickAgeSquad(g, n, today, def, available(g)) : pickSquad(g, n, today, size, available(g));
       sq.set(n, s);
       t.squads[n] = s.map((c) => c.id);
       for (const c of s) t.names[c.id] = [c.name, c.pos, c.ov, c.clubId];
@@ -344,7 +348,7 @@ function setupTournament(g: Game, st: NationalState, def: TournamentDef, today: 
     for (const m of t.matches) m.scorers = [...pickScorers(sq.get(m.a) ?? [], m.a, m.ga, r), ...pickScorers(sq.get(m.b) ?? [], m.b, m.gb, r)];
     // Verteilte Turniere (Hin- und Rückspiele über Monate): keine Abstellung am Stück.
     const camp = addDaysISO(def.start, -7);
-    if (!def.spread) for (const [n, s] of sq) for (const c of s) if (c.full) st.away[c.id] = `${camp}|${t.out[n]}`;
+    if (!def.spread && !youth) for (const [n, s] of sq) for (const c of s) if (c.full) st.away[c.id] = `${camp}|${t.out[n]}`;
     const home = homeNat(g);
     const own = [...sq.values()].flat().filter((c) => c.full && c.clubId === g.managedClubId);
     const big = def.kind === 'WM' || def.kind === 'EM';
@@ -354,7 +358,9 @@ function setupTournament(g: Game, st: NationalState, def: TournamentDef, today: 
     if (!big && !homeIn && !own.length) return t;
     const name = natTournamentName(def.kind, def.year);
     const homeLine = homeIn ? `${natName(home)} ist qualifiziert.` : homeCan ? `${natName(home)} hat die Qualifikation verpasst.` : '';
-    const away = def.spread
+    const away = youth
+      ? 'Für dieses Turnier werden die Spieler nicht abgestellt – sie bleiben dir erhalten.'
+      : def.spread
       ? 'Die Spiele sind über mehrere Monate verteilt und laufen neben der Saison – deine Spieler bleiben dir dabei erhalten.'
       : 'Sie reisen eine Woche vor dem Anpfiff ins Quartier und fehlen dir, bis ihre Mannschaft ausscheidet – mit einem starken Turnier steigt ihr Marktwert.';
     pushMessage(g.messages, makeMessage({
@@ -375,11 +381,11 @@ export function outPhrase(res: string): string {
   return `scheidet im ${res} aus`;
 }
 /** Gewicht eines Turniers für Marktwert-Schub (WM/EM voll, Kontinent weniger). */
-const KIND_WEIGHT: Record<TournamentKind, number> = { WM: 1, EM: 1, SA: 0.75, AF: 0.6, AS: 0.55, NA: 0.5, OC: 0.35, KM: 0.5, FI: 0.3, NL: 0.5, NN: 0.35 };
+const KIND_WEIGHT: Record<TournamentKind, number> = { WM: 1, EM: 1, SA: 0.75, AF: 0.6, AS: 0.55, NA: 0.5, OC: 0.35, KM: 0.5, FI: 0.3, NL: 0.5, NN: 0.35, OL: 0.4, MU: 0.4, GC: 0.3, SE: 0.25, EA: 0.3, U20: 0.25, U17: 0.15, U21: 0.3 };
 
 function tournamentDaily(g: Game, st: NationalState, t: Tournament | null, today: string): void {
   if (!t || t.done) return;
-  tournamentJobDay(g, t, today); // Nationaltrainer: eigene Spiele, Aus/Titel bewerten
+  if (!isYouthKind(t.kind)) tournamentJobDay(g, t, today); // Nationaltrainer (nur A-Team): eigene Spiele, Aus/Titel bewerten
   const home = homeNat(g);
   // Eigene Nation: Aus oder Titel melden.
   if (t.teams.includes(home) && t.out[home] === addDaysISO(today, -1)) {
@@ -387,16 +393,17 @@ function tournamentDaily(g: Game, st: NationalState, t: Tournament | null, today
     const title = isChampionResult(res);
     pushMessage(g.messages, makeMessage({
       date: today, category: 'media', from: 'Pressestelle', subject: title ? `${natName(home)} ist ${res}!` : `${KIND_SHORT[t.kind]} ${t.year}: Aus für ${natName(home)} (${res})`,
-      shortText: title ? 'Das ganze Land feiert.' : 'Die Nationalspieler kehren heim.',
-      bodyText: title ? `${natName(home)} gewinnt die ${natTournamentName(t.kind, t.year)} ${t.place}. Die Spieler kommen gefeiert zurück – die Begeisterung trägt durch die nächsten Wochen.` : `${natName(home)} ${outPhrase(res)}. Die Nationalspieler sind ab sofort zurück bei ihren Vereinen.`,
+      shortText: title ? 'Das ganze Land feiert.' : isYouthKind(t.kind) ? 'Die Auswahl reist heim.' : 'Die Nationalspieler kehren heim.',
+      bodyText: title ? `${natName(home)} gewinnt die ${natTournamentName(t.kind, t.year)} ${t.place}. Die Spieler kommen gefeiert zurück – die Begeisterung trägt durch die nächsten Wochen.` : `${natName(home)} ${outPhrase(res)}.${isYouthKind(t.kind) ? '' : ' Die Nationalspieler sind ab sofort zurück bei ihren Vereinen.'}`,
     }));
   }
   if (today <= t.end) return;
   // Turnier vorbei: Wirkungen buchen.
   const year = yearOf(t.end);
-  const sq: Record<string, string[]> = t.squads;
+  // Jugend-/Olympiaturnier: keine A-Länderspiele, kein Marktwert-Schub.
+  const sq: Record<string, string[]> = isYouthKind(t.kind) ? {} : t.squads;
   const games = t.matches;
-  recordTournament(g, t); // Pflichtländerspiele für die Arbeitserlaubnis (intlRecord.ts)
+  if (!isYouthKind(t.kind)) recordTournament(g, t); // Pflichtländerspiele für die Arbeitserlaubnis (intlRecord.ts)
   const w = KIND_WEIGHT[t.kind] ?? 1;
   const boostOf = (res: string) => w * (isChampionResult(res) ? 0.3 : res === 'Finale' || res === 'Zweiter' ? 0.2 : res === 'Halbfinale' || res === 'Finalrunde' || res === 'Dritter' || res === 'Vierter' ? 0.12 : res === 'Viertelfinale' || res === 'Zwischenrunde' ? 0.06 : 0.02);
   for (const [nat, ids] of Object.entries(sq)) {
@@ -425,7 +432,7 @@ function tournamentDaily(g: Game, st: NationalState, t: Tournament | null, today
   const top = [...scorers.entries()].sort((a, b) => b[1] - a[1])[0];
   st.archive.push({
     kind: t.kind, year: t.year, place: t.place, winner: t.winner, runnerUp: t.runnerUp, home: t.result[home] ?? 'nicht qualifiziert',
-    topScorer: top ? [t.names[top[0]]?.[0] ?? '', Object.entries(sq).find(([, ids]) => ids.includes(top[0]))?.[0] ?? '', top[1]] : undefined,
+    topScorer: top ? [t.names[top[0]]?.[0] ?? '', Object.entries(t.squads).find(([, ids]) => ids.includes(top[0]))?.[0] ?? '', top[1]] : undefined,
   });
   archiveTournament(st, t);
   t.done = true;

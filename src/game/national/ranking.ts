@@ -26,6 +26,7 @@
 // Spielstand: optionales `game.natRanking` (≈ 3–6 KB). Fehlt es (alter Spielstand),
 // legt `ensureRanking` es beim Laden aus den Richtwerten an.
 // =============================================================================
+import { isYouthKind } from '../../data/moreCups';
 import type { Game } from '../state';
 import { NATIONS, NATION_BY_CODE, baseStrength, nationExists, confOf, type Conf } from '../../data/nationalTeams';
 import { eloTarget } from '../../data/eloAnchors';
@@ -71,7 +72,8 @@ export function eloK(kind: string): number {
   if (kind === 'EM') return 50;
   // Kontinentalturniere wie das Vorbild der Weltrangliste: K 50 (Kontinentalmeister 50, Ozeanien weniger).
   if (kind === 'SA' || kind === 'AF' || kind === 'AS' || kind === 'NA' || kind === 'KM' || kind === 'FI') return 50;
-  if (kind === 'OC' || kind === 'NL' || kind === 'NN') return 40;
+  if (kind === 'MU') return 50;
+  if (kind === 'OC' || kind === 'NL' || kind === 'NN' || kind === 'GC' || kind === 'SE' || kind === 'EA') return 40;
   if (/Qualifikation|Nationenliga|Nations League/.test(kind)) return 40;
   return 20;
 }
@@ -206,7 +208,8 @@ function matchesBetween(st: NationalState, after: string, until: string): Booked
       out.push({ m, k: europeOnly ? eloK('Freundschaftsspiel') : eloK(m.stage), home: 1 });
     }
   }
-  for (const t of [st.tourn, ...(st.cups ?? [])]) if (t) {
+  // Jugend- und Olympiaturniere zählen nicht (keine A-Länderspiele).
+  for (const t of [st.tourn, ...(st.cups ?? [])]) if (t && !isYouthKind(t.kind)) {
     const host = new Set(t.hosts);
     // Verteilte Turniere (Hin- und Rückspiele): Erstgenannter spielt zu Hause.
     const spread = !!t.spread;

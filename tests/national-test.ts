@@ -15,6 +15,8 @@ import { intlValueFactor } from '../src/engine/clubEconomy';
 import { ownFixtures } from '../src/game/trainingWeek';
 import { TOURNAMENTS } from '../src/data/nationalTeams';
 import { runJobChecks } from './national-job-checks';
+import { MORE_CUPS } from '../src/data/moreCups';
+import { ageStrengths, pickAgeSquad } from '../src/game/national/youthPool';
 import { runNationEraChecks } from './nation-era-checks';
 
 let fails = 0;
@@ -34,6 +36,26 @@ for (const teams of [4, 8, 16, 24, 32, 48]) {
   const n = new Set(t.teams).size;
   ok(n === teams && final.length === 1 && t.winner && t.result[t.winner] && t.matches.every((m) => m.date >= def.start && m.date <= def.end),
     `${def.kind} ${def.year}: ${n} Teams, ${t.matches.length} Spiele, Sieger ${t.winner}, Finale ${final[0]?.a}–${final[0]?.b} am ${final[0]?.date}`);
+}
+
+// Weitere Turniere (data/moreCups.ts): Olympia, Goldpokal, Regional- und Jugendturniere mit festen Feldern/Quoten.
+for (const [kind, year] of [['OL', 1976], ['OL', 1992], ['MU', 1980], ['GC', 1976], ['GC', 2004], ['SE', 1996], ['EA', 2003], ['U20', 1997], ['U17', 2025], ['U21', 1978], ['U21', 2017]] as const) {
+  const def = MORE_CUPS.find((d) => d.kind === kind && d.year === year)!;
+  const S = def.age || kind === 'OL' ? ageStrengths(g, g.calendar.currentDate, def) : str;
+  const t = buildTournament(def, S, def.year, def.place);
+  const n = new Set(t.teams).size;
+  // Feste Felder: nur Länder, die es (im Startjahr der Prüfung) gibt.
+  const want = def.field ? Math.min(def.teams, def.field.filter((c) => S.has(c)).length) : def.teams;
+  ok(def && n === want && t.winner && (!def.field || t.teams.every((c) => def.field!.includes(c))) && def.hosts.every((h) => t.teams.includes(h)),
+    `${kind} ${year}: ${n}/${want} Teams, ${t.matches.length} Spiele, Sieger ${t.winner}`);
+}
+{
+  const def = MORE_CUPS.find((d) => d.kind === 'U20' && d.year === 1977)!;
+  for (const nat of ['GER', 'TUN', 'BRA']) {
+    const sq = pickAgeSquad(g, nat, g.calendar.currentDate, def);
+    ok(sq.length === 18 && sq.every((c) => c.age <= 20 && c.name) && sq.filter((c) => c.pos === 'TW').length >= 2,
+      `U20-Aufgebot ${nat}: ${sq.length} Spieler, Alter ${Math.min(...sq.map((c) => c.age))}–${Math.max(...sq.map((c) => c.age))}, echte ${sq.filter((c) => !c.fill).length}`);
+  }
 }
 
 // Historische Modi (bracket.ts): Zwischenrunde 1978/1982, Spiel um Platz 3, Turnierbaum, Golden/Silver Goal.
@@ -132,6 +154,8 @@ if (until >= '1976-06-21') {
   ok(qm.length > 0 && qm.every((m) => confOf(NATION_BY_CODE[m.a], 1975) === 'UEFA'), `EM-Qualifikationsspiele in den Fenstern: ${qm.length}, nur Europa`);
   const af = (st.quals ?? []).find((x) => x.key.startsWith('AF 1978'));
   ok(af && af.groups.length > 0, `Qualifikation Afrika 1978 läuft: ${af ? `${af.groups.length} Gruppen, ${af.fx.filter((f) => f.ga != null).length}/${af.fx.length} gespielt` : 'fehlt'}`);
+  const gc = st.past?.find((x) => x.kind === 'GC' && x.year === 1976);
+  ok(gc && gc.teams.length === 7 && gc.winner && !gc.groups.some((gr) => gr.teams.length !== 7), `Golfpokal 1976: ${gc ? `${gc.teams.length} Teams jeder gegen jeden, Sieger ${gc.winner}` : 'fehlt'}`);
   const sa = tournamentEditions(g, 'SA');
   ok(sa.some((e) => e.year === 1975 && e.source === 'past') && sa.some((e) => e.year === 1967 && e.source === 'history' && e.winner === 'URU'), `Südamerika-Ausgaben: ${sa.slice(0, 4).map((e) => `${e.year}/${e.source}`).join(' ')} …`);
   const bra = Object.values(g.players).filter((p) => p.nationality === 'BRA' && p.intl?.tourn?.some((x) => x.t === 'SA 1975'));

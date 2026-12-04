@@ -15,9 +15,10 @@
 // Teilnehmer: Gastgeber + Qualifikation (game/national/tournament.ts `qualify`).
 // =============================================================================
 import type { Conf, CupFormat, TournamentDef, TournamentKind } from './nationalTeams';
+import { MORE_CUPS, projectedMore } from './moreCups';
 
 /** Verband, dessen Mitglieder ein Turnier spielen (KM/FI: Auswahl der Kontinentalmeister). */
-export const KIND_CONF: Partial<Record<TournamentKind, Conf>> = { EM: 'UEFA', SA: 'CONMEBOL', AF: 'CAF', AS: 'AFC', NA: 'CONCACAF', OC: 'OFC', NL: 'UEFA', NN: 'CONCACAF' };
+export const KIND_CONF: Partial<Record<TournamentKind, Conf>> = { EM: 'UEFA', SA: 'CONMEBOL', AF: 'CAF', AS: 'AFC', NA: 'CONCACAF', OC: 'OFC', NL: 'UEFA', NN: 'CONCACAF', U21: 'UEFA', GC: 'AFC', SE: 'AFC', EA: 'AFC' };
 
 /** Angezeigter Name (Gattungsbegriffe, neutral). */
 export const KIND_NAME: Record<TournamentKind, string> = {
@@ -25,17 +26,22 @@ export const KIND_NAME: Record<TournamentKind, string> = {
   AS: 'Asienmeisterschaft', NA: 'Nord- und Mittelamerikameisterschaft', OC: 'Ozeanienmeisterschaft',
   KM: 'Turnier der Kontinentalmeister', FI: 'Duell der Kontinentalmeister',
   NL: 'Nationenliga', NN: 'Nationenliga Nord- und Mittelamerika',
+  OL: 'Olympisches Fußballturnier', MU: 'Goldpokal der Weltmeister', GC: 'Golfpokal', SE: 'Südostasienmeisterschaft', EA: 'Ostasienmeisterschaft',
+  U20: 'Junioren-Weltmeisterschaft', U17: 'U17-Weltmeisterschaft', U21: 'U21-Europameisterschaft',
 };
 /** Kurzform für Listen/Kalender. */
 export const KIND_SHORT: Record<TournamentKind, string> = {
   WM: 'WM', EM: 'EM', SA: 'Südamerika', AF: 'Afrika', AS: 'Asien', NA: 'Nord-/Mittelamerika', OC: 'Ozeanien', KM: 'Kontinentalmeister', FI: 'Kontinentalduell',
   NL: 'Nationenliga', NN: 'Nationenliga N/M',
+  OL: 'Olympia', MU: 'Goldpokal', GC: 'Golfpokal', SE: 'Südostasien', EA: 'Ostasien', U20: 'U20-WM', U17: 'U17-WM', U21: 'U21-EM',
 };
 /** Titel des Siegers (Ergebnis-Text, game/national/tournament.ts). */
 export const CHAMP_LABEL: Record<TournamentKind, string> = {
   WM: 'Weltmeister', EM: 'Europameister', SA: 'Südamerikameister', AF: 'Afrikameister', AS: 'Asienmeister',
   NA: 'Nord- und Mittelamerikameister', OC: 'Ozeanienmeister', KM: 'Sieger', FI: 'Sieger',
   NL: 'Nationenliga-Sieger', NN: 'Nationenliga-Sieger',
+  OL: 'Olympiasieger', MU: 'Sieger', GC: 'Golfpokalsieger', SE: 'Südostasienmeister', EA: 'Ostasienmeister',
+  U20: 'Junioren-Weltmeister', U17: 'U17-Weltmeister', U21: 'U21-Europameister',
 };
 export const isChampionResult = (res: string | undefined) => !!res && Object.values(CHAMP_LABEL).includes(res);
 
@@ -43,7 +49,7 @@ const C = (kind: TournamentKind, year: number, hosts: string[], place: string, s
   ({ kind, year, hosts, place, start, end, teams, ...more });
 const G = (groups: number, adv: number, more: Partial<CupFormat> = {}): CupFormat => ({ groups, adv, ...more });
 
-export const CUPS: TournamentDef[] = [
+const BASE_CUPS: TournamentDef[] = [
   // ---- Südamerikameisterschaft ------------------------------------------------
   C('SA', 1975, [], 'in Südamerika', '1975-07-17', '1975-10-28', 10, { fmt: G(3, 1, { bye: ['URU'] }), spread: true }),
   C('SA', 1979, [], 'in Südamerika', '1979-07-10', '1979-12-12', 10, { fmt: G(3, 1, { bye: ['PER'] }), spread: true }),
@@ -167,6 +173,8 @@ export const CUPS: TournamentDef[] = [
   C('NN', 2024, ['USA'], 'in den USA', '2025-03-20', '2025-03-23', 4),
 ];
 
+export const CUPS: TournamentDef[] = [...BASE_CUPS, ...MORE_CUPS];
+
 /** Ligaphase der Nationenliga eines Jahrgangs (Herbst des Startjahres), sonst null. */
 export function nationsLeagueYear(kind: 'NL' | 'NN', year: number): boolean {
   if (kind === 'NL') return year >= 2018 && year % 2 === 0;
@@ -191,14 +199,15 @@ function projected(kind: TournamentKind, year: number, hostPick: (kind: Tourname
     // Nationenliga: Endrunde im Folgejahr (Europa Juni, Nord-/Mittelamerika März), Jahr = Ligaphase.
     case 'NL': return nationsLeagueYear('NL', year) ? C('NL', year, h(), '', `${year + 1}-06-09`, `${year + 1}-06-13`, 4) : null;
     case 'NN': return nationsLeagueYear('NN', year) ? C('NN', year, ['USA'], 'in den USA', `${year + 1}-03-18`, `${year + 1}-03-21`, 4) : null;
-    default: return null; // KM endete 2017, FI ohne festen Rhythmus
+    case 'KM': case 'FI': case 'WM': case 'EM': return null; // KM endete 2017, FI ohne festen Rhythmus
+    default: return projectedMore(kind, year, last, h);
   }
 }
 
 /** Kontinentalturniere, deren Anpfiff im Kalenderjahr liegt (bekannte + fortgeschriebene). */
 export function cupsStartingIn(year: number, hostPick: (kind: TournamentKind, year: number) => string): TournamentDef[] {
   const out = CUPS.filter((c) => parseInt(c.start.slice(0, 4), 10) === year);
-  for (const kind of ['SA', 'AF', 'AS', 'NA', 'OC'] as TournamentKind[]) {
+  for (const kind of ['SA', 'AF', 'AS', 'NA', 'OC', 'OL', 'GC', 'SE', 'EA', 'U20', 'U17', 'U21'] as TournamentKind[]) {
     const p = projected(kind, year, hostPick);
     if (p) out.push(p);
   }

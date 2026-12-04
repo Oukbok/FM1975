@@ -10,7 +10,7 @@
 import type { GameChange } from './briefingChanges';
 
 type Row = { y: number; title: string; text: string; where: string; major?: boolean };
-const WM = 'Wettbewerbe › WM', EM = 'Wettbewerbe › EM', KT = 'Wettbewerbe › Kontinentalturniere';
+const WM = 'Wettbewerbe › WM', EM = 'Wettbewerbe › EM', KT = 'Wettbewerbe › Kontinentalturniere', WT = 'Wettbewerbe › Weitere Turniere';
 
 const ROWS: Row[] = [
   { y: 1979, where: EM, title: 'Europameisterschaft mit acht Mannschaften', text: 'Erstmals eine Endrunde mit acht Teams in zwei Vierergruppen, der Gastgeber ist gesetzt. Die Gruppensieger bestreiten das Finale, die Zweiten spielen um Platz 3.' },
@@ -32,6 +32,20 @@ const ROWS: Row[] = [
   { y: 2020, where: EM, title: 'Europameisterschaft quer durch Europa', text: 'Die EM wird in elf Ländern ausgetragen – kein Gastgeber ist gesetzt. Die ersten zwei jeder Qualifikationsgruppe sind dabei, die übrigen Plätze gehen an die besten Verfolger.' },
   { y: 2022, where: WM, title: 'Weltmeisterschaft im Winter', text: 'Die WM in Katar liegt im November und Dezember. Die Nationalspieler fehlen dafür mitten in der Hinrunde.' },
   { y: 2025, where: WM, major: true, title: 'Weltmeisterschaft mit 48 Mannschaften', text: 'Zwölf Vierergruppen, die beiden Ersten und die acht besten Dritten erreichen das Sechzehntelfinale. Gespielt wird in drei Ländern Nordamerikas.' },
+  // Weitere Turniere (data/moreCups.ts): Olympia, Jugend-WM/-EM, Regionalturniere, Goldpokal.
+  { y: 1976, where: WT, title: 'Neu: Junioren-Weltmeisterschaft', text: 'Im Sommer 1977 treffen sich erstmals 16 Auswahlteams unter 20 Jahren in Tunesien. Gespielt wird mit eigenen Jahrgangsaufgeboten, die Spieler bleiben ihren Vereinen erhalten.' },
+  { y: 1977, where: WT, title: 'Neu: U21-Europameisterschaft', text: 'Europas Auswahlteams unter 21 Jahren spielen einen eigenen Titel aus – acht Mannschaften, Viertelfinale bis Finale mit Hin- und Rückspielen.' },
+  { y: 1980, where: WT, title: 'Goldpokal der Weltmeister', text: 'Zum Jahreswechsel 1980/81 lädt Uruguay die bisherigen Weltmeister zu einem Turnier in Montevideo ein – zwei Dreiergruppen, die Sieger spielen das Finale.' },
+  { y: 1985, where: WT, title: 'Neu: U17-Weltmeisterschaft', text: 'Erstmals spielen 16 Auswahlteams unter 17 Jahren um einen Weltmeistertitel, das erste Turnier findet in China statt.' },
+  { y: 1991, where: WT, major: true, title: 'Olympisches Turnier nur noch für Spieler unter 23', text: 'Ab Barcelona 1992 schicken die Länder Auswahlteams unter 23 Jahren statt ihrer A-Mannschaften. Der Vorteil der Staatsamateure des Ostens ist damit vorbei.' },
+  { y: 1995, where: WT, title: 'Drei ältere Spieler bei Olympia erlaubt', text: 'Ab Atlanta 1996 darf jede Olympiaauswahl bis zu drei Spieler über 23 Jahren mitnehmen.' },
+  { y: 1996, where: WT, title: 'Neu: Südostasienmeisterschaft', text: 'Die Länder Südostasiens spielen ein eigenes Turnier, die erste Ausgabe findet in Singapur statt.' },
+  { y: 1996, where: WT, title: 'Junioren-Weltmeisterschaft mit 24 Mannschaften', text: 'Ab 1997 spielen sechs Gruppen, die beiden Ersten und die vier besten Dritten erreichen das Achtelfinale.' },
+  { y: 2003, where: WT, title: 'Neu: Ostasienmeisterschaft', text: 'Japan, Südkorea, China und ein vierter Teilnehmer spielen jeder gegen jeden um den Titel in Ostasien.' },
+  { y: 2004, where: WT, title: 'Golfpokal mit Gruppen und Halbfinale', text: 'Statt jeder gegen jeden spielen die acht Länder am Golf ab Ende 2004 zwei Vierergruppen, danach Halbfinale und Finale.' },
+  { y: 2007, where: WT, title: 'U17-Weltmeisterschaft mit 24 Mannschaften', text: 'Sechs Gruppen, die beiden Ersten und die vier besten Dritten erreichen das Achtelfinale.' },
+  { y: 2020, where: WT, title: 'U21-Europameisterschaft mit 16 Mannschaften', text: 'Vier Vierergruppen, danach Viertelfinale, Halbfinale und Finale.' },
+  { y: 2025, where: WT, title: 'U17-Weltmeisterschaft jedes Jahr mit 48 Mannschaften', text: 'Das Turnier wird jährlich ausgetragen, zunächst fest in Katar, mit zwölf Vierergruppen und einem Sechzehntelfinale.' },
 ];
 
 /** Moduswechsel der Länderturniere in der Saison mit Startjahr `y` (Spielbeginn: keine). */
