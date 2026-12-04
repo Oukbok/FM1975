@@ -339,6 +339,8 @@ export interface AppSettings {
   displayMode: DisplayMode;
   /** UI-Skalierung in Prozent (80–150), Default 100. */
   uiScale: number;
+  /** Tischplatte als Seitenhintergrund (ui/desk.ts `DESK_WOODS`, Standard 'nussbaum'). */
+  desk?: string;
   /** Kleine Bildschirme: Schrift vergrößern (ändert die Proportionen gegenüber 4K; Standard aus). */
   fontLift?: boolean;
   /** Textmodus: Lesetempo des Tickers. */

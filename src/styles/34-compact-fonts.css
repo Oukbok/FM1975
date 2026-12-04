@@ -1181,6 +1181,30 @@
 [data-fs] .bf2-card-h small { font-size: var(--fs-s); }
 [data-fs] .bf2-card p { font-size: var(--fs-m); }
 
+/* 28-briefing-article.css */
+[data-fs] .bfa-head-t { font-size: var(--fs-2xl); }
+[data-fs] .bfa-head-h { font-size: var(--fs-xl); }
+[data-fs] .bfa-count { font-size: var(--fs-l); }
+[data-fs] .bfa-kick { font-size: var(--fs-xl); }
+[data-fs] .bfa-date { font-size: var(--fs-l); }
+[data-fs] .bfa-title { font-size: 68px; }
+[data-fs] .bfa-lead { font-size: 22px; }
+[data-fs] .bfa-fig figcaption { font-size: var(--fs-l); }
+[data-fs] .bfa-fig figcaption b { font-size: var(--fs-xl); }
+[data-fs] .bfa-text { font-size: 18px; }
+[data-fs] .bfa-p1::first-letter { font-size: 74px; }
+[data-fs] .bfa-para h4 { font-size: 25px; }
+[data-fs] .bfa-sec { font-size: var(--fs-l); }
+[data-fs] .bfa-cmp-h b { font-size: var(--fs-2xl); }
+[data-fs] .bfa-cmp-h small { font-size: var(--fs-m); }
+[data-fs] .bfa-cmp-col span { font-size: var(--fs-m); }
+[data-fs] .bfa-cmp-col p { font-size: var(--fs-l); }
+[data-fs] .bfa-box p { font-size: var(--fs-l); }
+[data-fs] .bfa-tip-t { font-size: var(--fs-2xl); }
+[data-fs] .bfa-src { font-size: var(--fs-s); }
+[data-fs] .bfa-more-item small { font-size: var(--fs-s); }
+[data-fs] .bfa-more-item b { font-size: var(--fs-xl); }
+
 /* 28-sponsor.css */
 [data-fs] .sp-meta { font-size: var(--fs-s); }
 [data-fs] .sp-clauses { font-size: var(--fs-m); }
@@ -1886,9 +1910,9 @@
 [data-fs] .dz-fr { font-size: 17.6px; }
 [data-fs] .dz-bp-val b { font-size: 20px; }
 [data-fs] .dz-bp-val small { font-size: var(--fs-s); }
-[data-fs] .dz-zg-era { font-size: var(--fs-l); }
-[data-fs] .dz-zg-title { font-size: var(--fs-l); }
-[data-fs] .dz-zg-text { font-size: 17.6px; }
+[data-fs] .dz-bud-k > span { font-size: 17.6px; }
+[data-fs] .dz-bud-k > b { font-size: var(--fs-xl); }
+[data-fs] .dz-bud-k > b.dz-bud-big { font-size: var(--fs-2xl); }
 
 /* 28-profile2.css */
 [data-fs] .pp2-navpos { font-size: var(--fs-s); }

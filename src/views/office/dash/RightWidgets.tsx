@@ -1,14 +1,13 @@
 // =============================================================================
 // ZENTRALE – rechte Spalte (Wunsch Pascal, ersetzt Übersicht + Vereinsnachrichten):
-// Nächstes Spiel · Teamstatus · Unsere Besten · Zeitgeist (wechselt jedes Halbjahr).
-// Zeitgeist füllt den Rest der Spalte, damit sie bündig mit dem Newscenter endet.
+// Nächstes Spiel · Teamstatus · Unsere Besten · Transferbudget · Gehaltsbudget (dash/BudgetWidgets.tsx;
+// ersetzen seit 12/2026 den Zeitgeist). Freier Platz verteilt sich gleichmäßig auf die Boxen (28-dash2.css),
+// damit die Spalte bündig mit dem Newscenter endet.
 // =============================================================================
 import { ClubLink } from '../../../components/club/ClubLink';
 import FaceThumb from '../../../components/FaceThumb';
 import PosBadge from '../../../components/PosBadge';
 import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
-import { briefingFor } from '../../../data/briefings';
-import { eraFor } from '../../../data/briefings/eraTips';
 import type { Game } from '../../../game/state';
 import type { Screen } from '../../../shell/navigation';
 import { fmtDateFull } from '../../../ui/format';
@@ -16,6 +15,7 @@ import type { Player } from '../../../types';
 import { Crest, clubShort } from '../press/parts';
 import { ownGames } from './data';
 import { TeamWidget, Widget } from './LeftWidgets';
+import { TransferBudgetWidget, WageBudgetWidget } from './BudgetWidgets';
 import { cupName } from '../../../data/competitions/overrides';
 import { recentForm } from '../../../game/clubProfile';
 
@@ -102,41 +102,14 @@ function BestWidget({ g, onGoto }: { g: Game; onGoto: Go }) {
   );
 }
 
-// ------------------------------------------------------------- Zeitgeist
-/** Halbjahr der Saison: Juli–Dezember = 0, Januar–Juni = 1. */
-function halfOf(iso: string) { return +iso.slice(5, 7) >= 7 ? 0 : 1; }
-
-function ZeitgeistWidget({ g, onGoto }: { g: Game; onGoto: Go }) {
-  const today = g.calendar.currentDate;
-  const half = halfOf(today);
-  const year = +today.slice(0, 4);
-  const startYear = Number(g.season.slice(0, 4));
-  const items = briefingFor(g.season)?.society ?? [];
-  // je Halbjahr zwei andere Punkte des Saison-Briefings (Abschnitt Gesellschaft)
-  const pick = items.length ? [items[(half * 2) % items.length], items[(half * 2 + 1) % items.length]].filter((x, i, a) => a.indexOf(x) === i) : [];
-  const era = eraFor(startYear);
-  return (
-    <Widget title="Zeitgeist" to="briefing" onGoto={onGoto} right={`${half === 0 ? '2. Halbjahr' : '1. Halbjahr'} ${year}`} className="dz-zg">
-      <div className="dz-zg-era">{era.label}</div>
-      {pick.length === 0
-        ? <p className="dz-zg-text">{era.tips[0]?.text}</p>
-        : pick.map((it) => (
-          <div key={it.title} className="dz-zg-item">
-            <div className="dz-zg-title">{it.title}</div>
-            <p className="dz-zg-text">{it.text}</p>
-          </div>
-        ))}
-    </Widget>
-  );
-}
-
 export function RightColumn({ g, onGoto }: { g: Game; onGoto: Go }) {
   return (
     <div className="dz-col dz-right">
       <NextMatchWidget g={g} onGoto={onGoto} />
       <TeamWidget g={g} onGoto={onGoto} />
       <BestWidget g={g} onGoto={onGoto} />
-      <ZeitgeistWidget g={g} onGoto={onGoto} />
+      <TransferBudgetWidget g={g} onGoto={onGoto} />
+      <WageBudgetWidget g={g} onGoto={onGoto} />
     </div>
   );
 }

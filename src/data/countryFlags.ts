@@ -36,43 +36,9 @@ export interface Canton { bg: string; w: number; rows: number; mark?: 'star' | '
 export interface FlagEra { until: string; flag: FlagSpec }
 export interface CountryInfo { name: string; code: string; flag: FlagSpec; eras?: FlagEra[] }
 
-const R = '#c8323c', W = '#eef0f2', B = '#2c4f9e', G = '#2f8a4e', Y = '#e6bf3a', K = '#1d1f24';
-const NAVY = '#24407e', SKY = '#7fb4e0', ORANGE = '#e08a3c';
+import { R, W, B, G, Y, K, NAVY, SKY, ORANGE, star, circle, rect, path, line, crescent, unionJack, EAGLE, shield } from './flagParts';
+import { WORLD_COUNTRY_INFO } from './countryFlagsWorld';
 
-// ---- Bausteine -------------------------------------------------------------
-const star = (x: number, y: number, r: number, fill: string, more: Partial<Extract<FlagMark, { t: 'star' }>> = {}): FlagMark => ({ t: 'star', x, y, r, fill, ...more });
-const circle = (x: number, y: number, r: number, fill: string): FlagMark => ({ t: 'circle', x, y, r, fill });
-const rect = (x: number, y: number, w: number, h: number, fill: string): FlagMark => ({ t: 'rect', x, y, w, h, fill });
-const path = (d: string, fill: string): FlagMark => ({ t: 'path', d, fill });
-const line = (d: string, stroke: string, sw: number): FlagMark => ({ t: 'path', d, stroke, sw });
-
-/** Halbmond (Öffnung nach rechts) als Schnitt zweier Kreise: außen (cx1, r1), innen (cx2, r2). */
-function crescent(cx1: number, cy: number, r1: number, cx2: number, r2: number, fill: string): FlagMark {
-  const x = (r1 * r1 - r2 * r2 + cx2 * cx2 - cx1 * cx1) / (2 * (cx2 - cx1));
-  const dy = Math.sqrt(Math.max(0, r1 * r1 - (x - cx1) ** 2));
-  const f = (v: number) => v.toFixed(2);
-  const big1 = x > cx1 ? 1 : 0, big2 = x > cx2 ? 1 : 0;
-  return path(`M${f(x)} ${f(cy - dy)}A${r1} ${r1} 0 ${big1} 0 ${f(x)} ${f(cy + dy)}A${r2} ${r2} 0 ${big2} 1 ${f(x)} ${f(cy - dy)}Z`, fill);
-}
-
-/** Union Jack (vereinfacht) im Feld x0..x0+w, y0..y0+h (Australien, Neuseeland). */
-function unionJack(x0: number, y0: number, w: number, h: number): FlagMark[] {
-  const x1 = x0 + w, y1 = y0 + h, cx = x0 + w / 2, cy = y0 + h / 2, s = h / 10;
-  const diag = `M${x0} ${y0}L${x1} ${y1}M${x1} ${y0}L${x0} ${y1}`;
-  return [
-    rect(x0, y0, w, h, NAVY),
-    line(diag, W, s * 2), line(diag, R, s * 0.7),
-    rect(cx - s * 1.7, y0, s * 3.4, h, W), rect(x0, cy - s * 1.7, w, s * 3.4, W),
-    rect(cx - s, y0, s * 2, h, R), rect(x0, cy - s, w, s * 2, R),
-  ];
-}
-
-/** Doppelköpfiger Adler (Albanien, Montenegro), stark vereinfacht, um (15|10). */
-const EAGLE = 'M15 6.4L13.8 5L12.5 5.5L13.4 6.6L11 6.1L8.4 7.7L10.5 8.2L8.7 9.6L11 9.7L9.6 11.2L12 10.9L13 12.3L12.6 14.8L14.2 13.8L15 15.4L15.8 13.8L17.4 14.8L17 12.3L18 10.9L20.4 11.2L19 9.7L21.3 9.6L19.5 8.2L21.6 7.7L19 6.1L16.6 6.6L17.5 5.5L16.2 5Z';
-
-/** Kleines Wappenschild (oben gerade, unten rund) mit linker oberer Ecke (x|y), Breite w, Höhe h. */
-const shield = (x: number, y: number, w: number, h: number) =>
-  `M${x} ${y}H${x + w}V${y + h * 0.6}Q${x + w} ${y + h} ${x + w / 2} ${y + h}Q${x} ${y + h} ${x} ${y + h * 0.6}Z`;
 
 /** Schachbrett im kroatischen Wappen (5×5, oben links Rot). */
 function checker(x: number, y: number, cell: number): FlagMark[] {
@@ -263,6 +229,8 @@ export const COUNTRY_INFO: Record<string, CountryInfo> = {
   // Goldenes Andreaskreuz, oben/unten Grün, links/rechts Schwarz
   Jamaika: { name: 'Jamaika', code: 'JAM', flag: { kind: 'saltire', bg: G, cross: Y, marks: [path('M0 1.6L12.6 10L0 18.4Z', K), path('M30 1.6L17.4 10L30 18.4Z', K)] } },
 };
+// Alle übrigen Länder der Welt (Nationalmannschaften ohne eigene Liga im Spiel).
+for (const [k, v] of Object.entries(WORLD_COUNTRY_INFO)) if (!COUNTRY_INFO[k]) COUNTRY_INFO[k] = v;
 
 /** Datum, nach dem sich die Flaggen richten (ISO, UTC); ohne Datum gilt die heutige Flagge. */
 let flagDate: string | null = null;

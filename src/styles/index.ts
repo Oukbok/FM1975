@@ -47,6 +47,7 @@ import './28-nationscup.css'; // Wettbewerbe › Weltmeisterschaft / Europameist
 import './28-ranking.css'; // Weltrangliste (Länderprofil + Wettbewerbe › Nationalteams)
 import './28-private.css'; // Privat (Familie, Freizeit, Vermögen)
 import './28-briefing2.css'; // Zentrale › Briefing (Archiv im Zeitungslayout)
+import './28-briefing-article.css'; // Zentrale › Briefing: Artikel im Popup
 import './28-sponsor.css';
 import './28-positions.css';
 import './28-leagues.css';
@@ -114,6 +115,7 @@ import './29-buttons.css'; // Knopf-System + Auswahlliste (Tokens --btn-*/--sel-
 import './30-theme.css'; // Grundlage: Look „Ruhig Flutlicht“ (nur Tokens)
 import './28-kits.css'; // Trikots: KitImage + Trikot-Editor (.kt-*)
 import './31-dossier.css'; // Look „Akte 1975“ (Papier, Dunkelblau, Vereinsfarbe als Akzent)
+import './31-desk.css'; // Tischplatte: Holz als Seitenhintergrund, Boxen als Papier (ui/desk.ts)
 import './31-profiles.css'; // Vereins-/Länderprofil im Aufbau des Spielerprofils (.cmx-modal)
 import './32-scroll.css'; // Bildlaufleisten außerhalb des Inhalts (scrollbar-gutter + Rand)
 import './33-compact.css'; // kleine Flächen (Steam Deck, 1366×768) über [data-ui] am Spielrahmen

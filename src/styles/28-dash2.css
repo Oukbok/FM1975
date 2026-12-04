@@ -1,7 +1,6 @@
 /* =============================================================================
    ZENTRALE – Aufbau „Newscenter“ (src/views/office/Dashboard.tsx + dash/)
-   links schmale Widget-Spalte (scrollt intern) · Mitte Newscenter · rechts
-   Übersicht + Vereinsnachrichten im Medium der Epoche. Seite selbst scrollt nie.
+   links schmale Widget-Spalte · Mitte Newscenter · rechts Spiel, Team, Budgets. Seite selbst scrollt nie.
    ============================================================================= */
 /* Ränder wie die übrigen Seiten (.dpage, z. B. Kader/Presse): oben/unten 64px, seitlich
    2,5 % und zwischen den Spalten ebenfalls 2,5 % – Newscenter hat links und rechts
@@ -12,14 +11,16 @@
   padding: 64px 2.5%; font-family: var(--font-ui);
 }
 .dz-col { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
-/* Bildlaufleiste der linken Spalte liegt in der Lücke (negativer Rand), damit die
-   Kanten der Widgets bündig mit der Spalte abschließen und beide Lücken gleich sind. */
-.dz-left { overflow-y: auto; overflow-x: hidden; padding-right: 6px; margin-right: calc(-6px - var(--sb-w)); scrollbar-gutter: stable; }
-
-/* Leiste der linken Spalte liegt über dem Hintergrundbild: nur beim Darüberfahren zeigen,
-   sonst wirkt sie wie ein durchsichtiger Streifen/eine alte Box in der Lücke. */
-.dz-left::-webkit-scrollbar-thumb { background: transparent; }
-.dz-left:hover::-webkit-scrollbar-thumb { background: rgba(var(--ink-rgb), 0.22); }
+/* Spalten scrollen nicht (Wunsch Pascal 12/2026): alle Boxen in voller Höhe, freier Platz verteilt sich
+   gleichmäßig auf die Boxen (Inhalt mittig), unten bündig mit dem Newscenter. Links darf nur
+   „Sperren und Verletzungen“ schrumpfen – sie zeigt dann so viele Zeilen, wie Platz ist (LeftWidgets.tsx). */
+.dz-left, .dz-right { overflow: hidden; }
+.dz-col > .dz-w { flex: 1 0 auto; display: flex; flex-direction: column; }
+.dz-col > .dz-w > .dz-wh { flex: 0 0 auto; }
+.dz-col > .dz-w > .dz-wb { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.dz-left > .dz-abs-w { flex: 1 1 auto; min-height: 0; }
+.dz-abs-w > .dz-wb { overflow: hidden; justify-content: flex-start; }
+.dz-abs-w .dz-empty { margin: auto 0; text-align: center; }
 
 /* ---- Widget-Rahmen (links + Übersicht) ------------------------------------ */
 .dz-w, .dz-news {
@@ -203,12 +204,8 @@
 .dz-fn-text { font-size: var(--fs-l); line-height: 1.35; color: var(--text); }
 .dz-fn-tag { display: inline-block; margin-right: 8px; padding: 1px 6px; border: 1px solid var(--border); border-radius: var(--r-m); font-size: var(--fs-s); letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-3); vertical-align: 1px; }
 
-/* ---- Rechte Spalte (dash/RightWidgets.tsx): Nächstes Spiel · Teamstatus · Unsere Besten · Zeitgeist.
-   Zeitgeist füllt den Rest, damit die Spalte bündig mit dem Newscenter endet. ---- */
-.dz-right { overflow: hidden; }
-.dz-right > .dz-w { flex: 0 0 auto; }
-.dz-right > .dz-zg { flex: 1 1 auto; min-height: 90px; display: flex; flex-direction: column; }
-.dz-zg > .dz-wb { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+/* ---- Rechte Spalte (dash/RightWidgets.tsx): Nächstes Spiel · Teamstatus · Unsere Besten ·
+   Transferbudget · Gehaltsbudget. ---- */
 .dz-nm { display: flex; align-items: center; gap: 14px; padding: 4px 0 8px; }
 .dz-nm-crest { flex: 0 0 auto; display: inline-flex; }
 .dz-nm-main { min-width: 0; }
@@ -230,20 +227,12 @@
 .dz-bp-val b { font-family: var(--font-display); font-size: 20px; font-weight: 700; }
 .dz-bp-val small { font-size: var(--fs-s); color: var(--text-3); }
 .dz-best-scorer { padding-top: 6px; }
-.dz-zg-era { font-family: var(--font-display); font-size: var(--fs-l); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-3); margin-bottom: 6px; }
-.dz-zg-item + .dz-zg-item { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-soft); }
-.dz-zg-title { font-weight: 700; font-size: var(--fs-l); color: var(--text); }
-.dz-zg-text { margin: 3px 0 0; font-size: 15px; line-height: 1.45; color: var(--text-2); }
-
-/* Angehobene Schrift (1366×768, data-fs): Spalte rechts enger gesetzt, damit „Zeitgeist“ unter den
-   drei festen Widgets noch Inhalt zeigt (vorher nur der Kopf); Epochen-Zeile entfällt, weitere
-   Punkte per Bildlauf in der Box. */
-[data-fs] .dz-right { gap: 12px; }
-[data-fs] .dz-right > .dz-w { padding-bottom: 6px; }
-[data-fs] .dz-right .dz-wh { margin-bottom: 2px; }
-[data-fs] .dz-right .dz-nm { padding-bottom: 4px; }
-[data-fs] .dz-right .dz-st { padding: 1px 0; }
-[data-fs] .dz-right .dz-bp { padding: 2px 0; }
-[data-fs] .dz-right .dz-best-scorer { padding-top: 3px; }
-[data-fs] .dz-zg-era { display: none; }
-[data-fs] .dz-right > .dz-zg { min-height: 0; }
+/* Transfer- und Gehaltsbudget (dash/BudgetWidgets.tsx): verfügbar groß links, verbraucht rechts, Balken darunter. */
+.dz-bud-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: end; }
+.dz-bud-k { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dz-bud-k > span { font-size: 15px; color: var(--text-2); white-space: nowrap; }
+.dz-bud-k > b { line-height: 30px; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; color: var(--text); white-space: nowrap; }
+.dz-bud-k.dz-r { align-items: flex-end; }
+.dz-bud-k > b.dz-bud-big { font-size: var(--fs-2xl); font-weight: 700; color: var(--text-hi); }
+.dz-bud-k > b.neg { color: var(--red); }
+.dz-bud-bar { display: block; margin-top: 10px; height: 10px; }

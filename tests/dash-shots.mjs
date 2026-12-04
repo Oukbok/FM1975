@@ -93,16 +93,23 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
     if (widths.size > 1) errors.push(`${w} lesebreite: Lesebereich ändert die Breite (${[...widths].join('/')}px)`);
     if (!seen.has('shot-long')) errors.push(`${w} lesebreite: keine Nachricht mit Bildlaufleiste gefunden`);
   });
-  // Rechte Spalte: Nächstes Spiel, Teamstatus, Unsere Besten, Zeitgeist (bündig mit dem Newscenter?).
-  await step('rechts', async () => {
+  // Beide Seitenspalten bündig mit dem Newscenter, keine Box abgeschnitten (Wunsch Pascal 12/2026).
+  await step('spalten', async () => {
     const r = await page.evaluate(() => {
-      const col = document.querySelector('.dz-right')?.getBoundingClientRect();
       const news = document.querySelector('.dz-news')?.getBoundingClientRect();
-      const last = [...document.querySelectorAll('.dz-right > .dz-w')].pop()?.getBoundingClientRect();
-      return col && news && last ? { top: Math.round(col.top - news.top), bottom: Math.round(last.bottom - news.bottom) } : null;
+      return [...document.querySelectorAll('.dz-col')].map((c) => {
+        const col = c.getBoundingClientRect();
+        const ws = [...c.querySelectorAll(':scope > .dz-w')];
+        const last = ws[ws.length - 1]?.getBoundingClientRect();
+        const cut = ws.filter((w) => w.scrollHeight - w.clientHeight > 1).map((w) => w.querySelector('.dz-wt')?.textContent);
+        return news && last ? { name: c.className, top: Math.round(col.top - news.top), bottom: Math.round(last.bottom - news.bottom), cut } : null;
+      });
     });
-    if (!r) errors.push(`${w} rechts: Spalte fehlt`);
-    else if (Math.abs(r.top) > 2 || Math.abs(r.bottom) > 2) errors.push(`${w} rechts: nicht bündig mit dem Newscenter (oben ${r.top}px, unten ${r.bottom}px)`);
+    for (const x of r) {
+      if (!x) { errors.push(`${w} spalten: Spalte fehlt`); continue; }
+      if (Math.abs(x.top) > 2 || Math.abs(x.bottom) > 2) errors.push(`${w} ${x.name}: nicht bündig mit dem Newscenter (oben ${x.top}px, unten ${x.bottom}px)`);
+      if (x.cut.length) errors.push(`${w} ${x.name}: abgeschnitten: ${x.cut.join(', ')}`);
+    }
   });
   // Zeitlauf kurz an: Kalender-Überblendung erscheint über der Zentrale.
   await step('zeitlauf', async () => {

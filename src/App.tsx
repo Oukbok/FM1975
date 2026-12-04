@@ -17,6 +17,7 @@ import { installClickSound } from './ui/clickSound';
 import { installEllipsisTitles } from './ui/ellipsisTitle';
 import { installStableTables } from './ui/stableTables';
 import { preloadUiTextures } from './ui/imagePreload';
+import { applyDesk } from './ui/desk';
 import { setCompetitionDate } from './data/competitions/overrides';
 import { isChunkLoadError, reloadAfterChunkError, takePendingLoad } from './ui/chunkReload';
 
@@ -146,6 +147,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => { applyDesk(settings.desk); }, [settings.desk]); // Tischplatte (styles/31-desk.css)
   setWagePeriod(settings.wagePeriod); // Gehaltsanzeige pro Jahr/Woche (vor dem Rendern der Seiten)
   const content = !storeReady ? <div className="menu-bg" /> : (!inGame || !gameRef.current) ? (
     <MainMenu

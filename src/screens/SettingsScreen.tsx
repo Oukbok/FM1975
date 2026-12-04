@@ -3,6 +3,7 @@ import { RESOLUTION_GROUPS } from '../ui/DisplayFrame';
 import { useState } from 'react';
 import Select from '../ui/Select';
 import { previewClick } from '../ui/clickSound';
+import { DESK_DEFAULT, DESK_WOODS, deskThumb } from '../ui/desk';
 
 // -----------------------------------------------------------------------------
 // EINSTELLUNGEN
@@ -234,6 +235,16 @@ export function SettingsScreen({ settings, onBack, onSave }: {
           Das Spiel ist für 4K gestaltet und wird auf jedem Bildschirm 1:1 verkleinert – alles behält dieselben Proportionen.
           Wirkt es auf einem kleinen Bildschirm zu klein, hilft eine höhere UI-Skalierung (mehr Platz je Element, weniger Inhalt je Seite).
         </p>
+        <label className="dim mini mt16" style={{ display: 'block' }}>Tischplatte (Hintergrund hinter allen Seiten)</label>
+        <div className="desk-pick mt4">
+          {DESK_WOODS.map((w) => (
+            <button key={w.id} type="button" className={`desk-opt ${(s.desk ?? DESK_DEFAULT) === w.id ? 'desk-on' : ''}`} aria-pressed={(s.desk ?? DESK_DEFAULT) === w.id}
+              onClick={() => setS({ ...s, desk: w.id })}>
+              <img src={deskThumb(w.id)} alt="" draggable={false} />
+              <span>{w.label}</span>
+            </button>
+          ))}
+        </div>
         <div className="toggle-row mt16">
           <label className="toggle-item">
             <input type="checkbox" checked={!!s.fontLift} onChange={(e) => setS({ ...s, fontLift: e.target.checked })} />

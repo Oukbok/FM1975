@@ -51,6 +51,8 @@ export interface WorldCountry {
    * Vereine = Kontinentalvereine `w_ct_…`; nicht in Fünfjahreswertung/Europapokal/Ligaruf-Reihung.
    */
   ovs?: string;
+  /** Erste Ligen aller Länder (data/world/leagues): Saison (Startjahr) der letzten Besetzung (Auf-/Abstieg nur einmal je Saison). */
+  lg?: number;
 }
 
 /** Eine tiefere Ebene eines Hintergrund-Landes: Staffeln hintereinander + Größen. */
@@ -99,7 +101,11 @@ export interface WorldPackedStats {
  * (je Spiel zwei Zeichen Heim-/Gasttore, Basis 36, Spieltag für Spieltag in der Reihenfolge der
  * Paarungen). Spielplan und Termine ergeben sich daraus (kein gespeicherter Spielplan).
  */
-export interface LeanDiv { ids: string[]; r: string }
+export interface LeanDiv {
+  ids: string[]; r: string;
+  /** Saison im Kalenderjahr (Februar bis November dieses Jahres, data/world/leagues `cal`); fehlt = August bis Mai der Saison. */
+  y?: number;
+}
 /** Laufende Saison einer Auslandsliga: dazu gespielte Spieltage `md` von `n`. */
 export interface WorldLiveDiv extends LeanDiv { md: number; n: number }
 /**
@@ -132,6 +138,11 @@ export interface WorldState {
   history: WorldSeasonRecord[];
   /** Laufende Saison aller Auslandsligen, Spieltag für Spieltag (game/worldLeagues.ts). */
   live?: WorldLive;
+  /**
+   * Kalenderjahr-Ligen (game/worldLeagues.ts): zuletzt beendete Saison je Land, bis der Saisonwechsel im Sommer sie als
+   * Endtabelle an die Welt gibt. Fehlt = keine.
+   */
+  calDone?: Record<string, LeanDiv>;
   /** Endplätze aller Auslandsvereine über die ganze Geschichte (engine/worldPlaces.ts); fehlt = alter Spielstand vor der Nachrüstung. */
   places?: import('./worldPlaces').WorldPlaces;
   /** Titelanteile im Europapokal der letzten fünf Saisons je Land (engine/leagueRepTitles.ts); fehlt = noch keine gezählt. */
