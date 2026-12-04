@@ -31,7 +31,7 @@ export function Balance({ levers, me, them, max = 6 }: { levers: LeverItem[]; me
           <li key={l.text} className={l.side > 0 ? 'plus' : 'minus'}>
             <span className="vt-lever-sign" aria-hidden="true">{l.side > 0 ? '+' : '−'}</span>
             <span className="vt-lever-t">{l.text}</span>
-            <SignBoxes className="vt-lever-w" value={l.side * (l.w >= 2 ? 2 : 1)} label={l.w >= 3 ? 'wiegt schwer' : l.w === 2 ? 'spürbar' : 'leicht'} />
+            <SignBoxes className="vt-lever-w" mirror value={l.side * (l.w >= 2 ? 2 : 1)} label={l.w >= 3 ? 'wiegt schwer' : l.w === 2 ? 'spürbar' : 'leicht'} />
           </li>
         ))}
         {!list.length && <li className="none">Keine besonderen Hebel auf einer Seite.</li>}
