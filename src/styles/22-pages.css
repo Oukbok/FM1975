@@ -94,6 +94,11 @@
 .dlist-row .val { flex-shrink: 0; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dlist-row.clickable { cursor: pointer; }
 .dlist-row.clickable:hover { background: rgba(var(--accent-rgb), 0.05); }
+/* Listen mit Knöpfen in einzelnen Zeilen (z. B. Hallenwinter Zusage/Absage): feste Zeilenhöhe, Knöpfe kompakt,
+   damit Zeilen mit und ohne Knöpfe gleich hoch sind (Wunsch Pascal). */
+.dlist-row.dl-fix { height: 40px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; }
+.dlist-row.dl-fix .dbtnrow { flex-wrap: nowrap; gap: 6px; flex-shrink: 0; }
+.dlist-row.dl-fix .dchip { min-height: 0; height: 26px; padding: 0 10px; font-size: var(--fs-s); }
 
 .dempty { height: 100%; min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--text-3); text-align: center; font-size: 15px; padding: 10px; }
 .dempty .game-icon { color: var(--text-3); }
