@@ -39,7 +39,7 @@ export default function PitchBoard({ formation, map, players, captainId, bench, 
   const srcPos = glowP && dragSlot ? formation.slots.find((s) => s.id === dragSlot)?.position : undefined;
   const benchFit = useMemo(() => srcPos ? fitByPlayer(bench.map((p) => ({ id: p.id, p })), srcPos) : null, [srcPos, bench]);
   // Infokarte nach 2 s Hover über einen aufgestellten Spieler (Wunsch Pascal); beim Ziehen nie.
-  const hoverCard = useDelayedPlayerCard(2000, !!dragSlot || !!dragPid || lifted);
+  const hoverCard = useDelayedPlayerCard(!!dragSlot || !!dragPid || lifted);
   // Breites Feld: Seitenverhältnis der Box messen, das Spielfeld wird entsprechend breiter gezeichnet.
   const pitchRef = useRef<HTMLDivElement>(null);
   const [stretch, setStretch] = useState(1);

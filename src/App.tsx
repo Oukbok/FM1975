@@ -15,6 +15,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { lazyNamed } from './ui/lazyNamed';
 import { installClickSound } from './ui/clickSound';
 import { installEllipsisTitles } from './ui/ellipsisTitle';
+import { installTitleTips } from './ui/titleTips';
 import { installStableTables } from './ui/stableTables';
 import { preloadUiTextures } from './ui/imagePreload';
 import { applyDesk } from './ui/desk';
@@ -37,6 +38,7 @@ const loadWarm = () => import('./shell/warmImages');
 // =============================================================================
 installClickSound();
 installEllipsisTitles(); // gekürzte Texte zeigen beim Zeigen den vollen Text
+installTitleTips(); // alle title-Hover mit Ladekreis statt Browser-Tooltip (Wunsch Pascal 12/2026)
 installStableTables();
 
 export default function App() {

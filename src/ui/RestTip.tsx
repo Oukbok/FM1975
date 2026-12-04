@@ -1,16 +1,15 @@
 // =============================================================================
-// <RestTip> – Erklärung, wenn die Maus eine Sekunde ruhig über einem Element steht
+// <RestTip> – Erklärung nach dem Ladekreis, solange die Maus über einem Element ist
 // =============================================================================
-// Wunsch Pascal 12/2026 (Spielerprofil statt kleiner „i“): Ruht die Maus 0,5 s über
-// der Zeile, startet neben dem Zeiger ein Ladekreis (1 s, ui/hoverRing.ts), dann
-// erscheint die Erklärung – zusammen 1,5 s wie in Crusader Kings. Eine echte
-// Bewegung (ab 4 px) schließt sie und startet neu. Tastatur: Fokus zeigt sie nach
+// Wunsch Pascal 12/2026 (Spielerprofil statt kleiner „i“): Kommt die Maus auf die
+// Zeile, läuft der Ladekreis (ui/hoverRing.ts), dann erscheint die Erklärung und
+// bleibt, bis die Maus die Zeile verlässt. Tastatur: Fokus zeigt sie nach
 // derselben Zeit. Gleiches Aussehen wie die i-Hilfen (`.itip-pop`).
 // =============================================================================
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { placeNear, uiScale } from './floating';
-import { RING_DELAY_MS, RING_FILL_MS, cancelRest, restAt } from './hoverRing';
+import { RING_DELAY_MS, RING_FILL_MS, cancelRest, claimHover, restAt } from './hoverRing';
 
 export const REST_DELAY_MS = RING_DELAY_MS + RING_FILL_MS;
 const W = 280;
@@ -31,7 +30,6 @@ export function RestTip({ tip, className, style, children, as = 'div', onClick }
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ left: number; top: number; s: number } | null>(null);
   const me = useRef({}).current;
-  const openAt = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => () => { window.clearTimeout(timer.current); cancelRest(me); }, [me]);
   useLayoutEffect(() => {
     if (!open || !ref.current) return;
@@ -39,15 +37,13 @@ export function RestTip({ tip, className, style, children, as = 'div', onClick }
     const h = (pop.current?.offsetHeight ?? 80) * s;
     setPos({ ...placeNear(ref.current.getBoundingClientRect(), W * s, h, 8), s });
   }, [open]);
-  const hide = () => { window.clearTimeout(timer.current); cancelRest(me); openAt.current = null; setOpen(false); setPos(null); };
-  // Ruhe → Kreis → Erklärung; echte Bewegung schließt und startet neu.
+  const hide = () => { window.clearTimeout(timer.current); cancelRest(me); setOpen(false); setPos(null); };
+  // Kreis → Erklärung; sie bleibt offen, solange die Maus über der Fläche ist (Bewegung bricht nicht ab).
   const rest = (e: React.MouseEvent) => {
-    const x = e.clientX, y = e.clientY;
-    if (openAt.current) {
-      if (Math.hypot(x - openAt.current.x, y - openAt.current.y) < 4) return;
-      hide();
-    }
-    restAt(me, x, y, () => { openAt.current = { x, y }; setOpen(true); });
+    // Innere Erklärung (z. B. ein Merkmal in der Zeile „Charakter“) geht vor der äußeren.
+    if (!claimHover(e.nativeEvent)) { if (open) hide(); else cancelRest(me); return; }
+    if (open || e.buttons) return;
+    restAt(me, e.clientX, e.clientY, () => setOpen(true));
   };
   const focusRest = () => { hide(); timer.current = window.setTimeout(() => setOpen(true), REST_DELAY_MS); };
   const Tag = as as 'div';

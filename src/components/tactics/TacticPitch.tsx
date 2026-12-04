@@ -42,7 +42,7 @@ export function TacticPitch({ t, year, formation, players, phase, sel, onSelect,
   const [size, setSize] = useState<Size | null>(null);
   const [dims, setDims] = useState<Record<string, Dim>>({});
   const map = t.lineupMap ?? {};
-  const hoverCard = useDelayedPlayerCard(2000, false);
+  const hoverCard = useDelayedPlayerCard(false);
 
   // Feldgröße messen (Zeichnungen rechnen in Pixeln, damit Striche und Schrift nie verzerrt sind)
   useLayoutEffect(() => {

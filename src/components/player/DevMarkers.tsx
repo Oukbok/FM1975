@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { placeBeside, uiScale } from '../../ui/floating';
+import { cancelRest, claimHover, restAt } from '../../ui/hoverRing';
 import Icon from '../Icon';
 import { KIND_ICON, mainKind, signed, type DevEvent } from './devEvents';
 import { utcDate } from './shared';
@@ -31,6 +32,11 @@ export default function DevMarkers({ events, pos, onOpen }: Props) {
     return () => { window.removeEventListener('pointerdown', onDown, true); window.removeEventListener('keydown', onKey, true); };
   }, [pin, onOpen]);
   const set = (h: number | null, p = pin) => { setHover(h); onOpen?.((p ?? h) != null); };
+  // Hover mit Ladekreis (ui/hoverRing.ts, Wunsch Pascal 12/2026); Bewegung über dem Marker bricht nicht ab.
+  const ringIn = (e: React.PointerEvent<HTMLButtonElement>, n: number) => {
+    if (e.pointerType !== 'mouse' || e.buttons || hover === n || !claimHover(e.nativeEvent)) return;
+    restAt(e.currentTarget, e.clientX, e.clientY, () => set(n));
+  };
   return (
     <>
       {events.map((ev, n) => {
@@ -41,7 +47,8 @@ export default function DevMarkers({ events, pos, onOpen }: Props) {
           <button key={ev.d1} ref={(el) => { btns.current[n] = el; }} type="button" className={`pp3-ev ${dir}${open === n ? ' on' : ''}${kind === 'rating' ? ' rating' : ''}`}
             style={{ left: `${left}%`, top: `${top}%` }}
             aria-label={`${ev.delta > 0 ? 'Anstieg' : 'Rückgang'} ${signed(ev.delta)} bis ${utcDate(ev.d1)}`}
-            onPointerEnter={() => set(n)} onPointerLeave={() => set(null)}
+            onPointerEnter={(e) => ringIn(e, n)} onPointerMove={(e) => ringIn(e, n)}
+            onPointerLeave={(e) => { cancelRest(e.currentTarget); set(null); }}
             onClick={(e) => { e.stopPropagation(); const p = pin === n ? null : n; setPin(p); onOpen?.((p ?? hover) != null); }}>
             <Icon name={KIND_ICON[kind]} size={12} />
           </button>

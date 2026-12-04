@@ -12,7 +12,7 @@ import { INFO_TEXTS, type InfoKey } from '../data/infoTexts';
 import { placeNear, uiScale } from './floating';
 import { localMoneyText } from '../engine/moneyText';
 import { _displayYear } from './format';
-import { cancelRest, restAt } from './hoverRing';
+import { cancelRest, claimHover, restAt } from './hoverRing';
 
 let wikiOpener: ((articleId: string) => void) | null = null;
 /** Von GameShell gesetzt: öffnet das Wiki mit einem Artikel. Rückgabe = Abmelden. */
@@ -90,9 +90,9 @@ export function InfoTip({ k, title, text, wiki, className }: {
   }, [open, close]);
 
   if (!head && !body) return null;
-  // Hover: 0,5 s Ruhe, dann Ladekreis 1 s, dann Erklärung (ui/hoverRing.ts, Wunsch Pascal 12/2026).
+  // Hover: nach 0,5 s Ladekreis 1 s, dann Erklärung; Bewegung über dem „i“ bricht nicht ab (ui/hoverRing.ts, Wunsch Pascal 12/2026).
   // Klick und Fokus öffnen weiter sofort.
-  const hoverIn = (e: React.MouseEvent) => { if (pinned || open) { window.clearTimeout(timer.current); return; } restAt(btn, e.clientX, e.clientY, () => setOpen(true)); };
+  const hoverIn = (e: React.MouseEvent) => { if (!claimHover(e.nativeEvent)) return; if (pinned || open) { window.clearTimeout(timer.current); return; } restAt(btn, e.clientX, e.clientY, () => setOpen(true)); };
   const hoverOut = () => { cancelRest(btn); if (!pinned) later(() => setOpen(false), 160); };
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 

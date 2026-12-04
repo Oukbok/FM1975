@@ -99,7 +99,10 @@
 .st-tip-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 .itip-pop { transform-origin: top left; }
 
-/* Ladekreis vor Hover-Erklärungen (ui/hoverRing.ts, Wunsch Pascal 12/2026): 0,5 s Ruhe, dann füllt er sich in 1 s */
+/* title-Attribute als Erklärung mit Ladekreis (ui/titleTips.ts): so breit wie der Text, höchstens 280 px */
+.title-pop { width: max-content; pointer-events: none; }
+
+/* Ladekreis vor Hover-Erklärungen (ui/hoverRing.ts, Wunsch Pascal 12/2026): nach 0,5 s im Bereich füllt er sich in 1 s */
 .hover-ring {
   position: fixed; z-index: 100000; width: 22px; height: 22px; pointer-events: none;
   border-radius: 50%; background: var(--hover-ring-bg); padding: 2px; opacity: 0; transition: opacity 80ms;

@@ -71,9 +71,8 @@ function SpotMap({ x, onToggle }: { x: StadiumExtras; onToggle: (s: BoardSpot) =
         const on = x.spots.includes(s);
         const [cx, cy] = SPOT_POS[s];
         return (
-          <g key={s} className={`spot ${on ? 'on' : ''}`} role="button" tabIndex={0} aria-pressed={on} aria-label={SPOT_NAME[s]}
+          <g key={s} className={`spot ${on ? 'on' : ''}`} role="button" tabIndex={0} aria-pressed={on} aria-label={SPOT_NAME[s]} data-tip={SPOT_NAME[s]}
             onClick={() => onToggle(s)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(s); } }}>
-            <title>{SPOT_NAME[s]}</title>
             {s === 'center' ? <rect x={cx - 11} y={cy - 11} width="22" height="22" rx="3" /> : <rect x={cx - 13} y={cy - 9} width="26" height="18" rx="4" />}
             {SPOT_SHORT[s] && <text x={cx} y={cy + 4}>{SPOT_SHORT[s]}</text>}
           </g>
