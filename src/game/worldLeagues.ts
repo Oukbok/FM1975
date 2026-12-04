@@ -34,6 +34,10 @@ import { leanCupStats, leanStats, packScorers, packStats, type PackedStats } fro
 import { secondGroups } from '../engine/worldSecond';
 import { deepGroupsOf } from '../engine/worldDeep';
 import { worldRelDaily } from './relegationWorld';
+import { calendarLeague } from '../data/world/leagues';
+import { leagueCalendarRollover } from './overseasLeagues';
+import { ensureWorldPool } from './worldPool';
+import { ensureWorldHeads } from './worldCoaches';
 import type { RelRecord } from './relegationCore';
 
 /**
@@ -78,19 +82,35 @@ const dateCache = new Map<string, string[]>();
  * Ligen), rückt der frühere auf den Mittwoch davor.
  */
 export function leanDates(season: string, total: number): string[] {
-  const ck = `${season}|${total}`;
+  const y = seasonStartYear(season);
+  return spreadDates(`${season}|${total}`, Date.UTC(y, 7, 12), Date.UTC(y + 1, 4, 28), total);
+}
+/** Termine einer Saison im Kalenderjahr `year`: Mitte Februar bis Ende November, sonntags (wie `leanDates`). */
+export function calDates(year: number, total: number): string[] {
+  return spreadDates(`c${year}|${total}`, Date.UTC(year, 1, 12), Date.UTC(year, 10, 24), total);
+}
+/** Termine einer Liga: Kalenderjahr-Saison (`d.y`) oder August bis Mai der Saison. */
+export const divDates = (d: LeanDiv, season: string, total: number): string[] => (d.y != null ? calDates(d.y, total) : leanDates(season, total));
+
+function spreadDates(ck: string, t0: number, t1: number, total: number): string[] {
   const hit = dateCache.get(ck);
   if (hit) return hit;
-  const y = seasonStartYear(season);
-  const t0 = Date.UTC(y, 7, 12), t1 = Date.UTC(y + 1, 4, 28);
   const days = Math.round((t1 - t0) / DAY);
   const sunday = (t: number) => t + ((7 - new Date(t).getUTCDay()) % 7) * DAY;
   const raw = Array.from({ length: total }, (_, i) => sunday(t0 + Math.floor(((i + 1) / total) * days) * DAY));
   for (let i = 0; i < total - 1; i++) if (raw[i] === raw[i + 1]) raw[i] -= 4 * DAY;
   const out = raw.map((t) => new Date(t).toISOString().slice(0, 10));
-  if (dateCache.size > 40) dateCache.clear();
+  if (dateCache.size > 80) dateCache.clear();
   dateCache.set(ck, out);
   return out;
+}
+
+/**
+ * Tag des Saisonwechsels einer Kalenderjahr-Liga nach der Saison `year`: verteilt je Land auf den 5. Dezember bis
+ * 8. Januar (Rechenzeit: nicht alle Länder am selben Tag).
+ */
+export function calRollDate(key: string, year: number): string {
+  return new Date(Date.UTC(year, 11, 5) + (hashStr(`calroll:${key}`) % 35) * DAY).toISOString().slice(0, 10);
 }
 
 /** Welche Länder laufen über diese Simulation? Alle außer dem Heimatland und der DDR bei Heimat Deutschland (echte Divisionen). */
@@ -122,9 +142,20 @@ export function ensureWorldLive(g: Game): WorldLive | null {
     }
     return w.live;
   }
+  // Kalenderjahr-Ligen laufen über den Sommer weiter (vom Saisonwechsel übrig gelassen, `calendarCarry`).
+  const carry = w.live && w.live.season !== g.season ? w.live.divs : {};
   const live: WorldLive = { season: g.season, divs: {}, cups: cups() };
+  const year = seasonStartYear(g.season);
   for (const c of Object.values(w.countries)) {
     if (!c.active || !leanCountry(g, c.name)) continue;
+    if (c.ovs && calendarLeague(c.name, year)) {
+      const k = leanDivKey(c.name, 0);
+      const ids = c.tiers[0].filter((id) => g.euroClubs![id]);
+      // Übrig vom Saisonwechsel; sonst (neues Spiel, Wechsel zum Kalenderjahr) das laufende Jahr – bisherige Spieltage holt worldLiveDaily nach.
+      if (carry[k]?.y != null) live.divs[k] = carry[k];
+      else if (ids.length >= 4) live.divs[k] = { ids, md: 0, n: leanMatchdays(ids.length), r: '', y: Number(g.calendar.currentDate.slice(0, 4)) };
+      continue;
+    }
     [c.tiers[0] ?? [], ...secondGroups(c)].forEach((ids0, t) => {
       const ids = ids0.filter((id) => g.euroClubs![id]);
       if (ids.length < 4) return;
@@ -143,7 +174,7 @@ export function ensureWorldLive(g: Game): WorldLive | null {
 const G36 = (n: number) => Math.min(35, Math.max(0, n)).toString(36);
 function playMatchday(g: Game, key: string, d: WorldLiveDiv): void {
   const md = d.md + 1;
-  const rnd = mulberry32(hashStr(`wl:${key}:${g.season}:md${md}`));
+  const rnd = mulberry32(hashStr(d.y != null ? `wl:${key}:c${d.y}:md${md}` : `wl:${key}:${g.season}:md${md}`));
   let out = '';
   for (const [h, a] of leanPairs(d.ids.length, md)) {
     const [hg, ag] = worldMatchGoals(g.euroClubs![d.ids[h]]?.strength ?? 50, g.euroClubs![d.ids[a]]?.strength ?? 50, rnd);
@@ -158,19 +189,53 @@ export function worldLiveDaily(g: Game, today: string): void {
   if (!g.world) return;
   const live = ensureWorldLive(g);
   if (!live) return;
+  let rolled = false;
   for (const [key, d] of Object.entries(live.divs)) {
-    if (d.md >= d.n) continue;
-    const dates = leanDates(live.season, d.n);
-    while (d.md < d.n && dates[d.md] <= today) playMatchday(g, key, d);
+    if (d.md < d.n) {
+      const dates = divDates(d, live.season, d.n);
+      while (d.md < d.n && dates[d.md] <= today) playMatchday(g, key, d);
+    }
+    if (d.y != null && d.md >= d.n && today >= calRollDate(key, d.y)) { calendarRollover(g, live, key, d); rolled = true; }
   }
+  // Auf-/Absteiger einer Kalenderjahr-Liga: Kader sofort umziehen bzw. anlegen (Wechselfenster im Januar braucht sie).
+  if (rolled && g.worldPool) ensureWorldPool(g);
+  if (rolled) ensureWorldHeads(g); // Trainer: Aufsteiger bekommen einen, Absteiger geben ihn frei (wie beim Laden)
   if (live.cups) worldCupsDaily(g, live.season, live.cups, today);
   worldRelDaily(g, live); // Relegation/Play-offs nach dem letzten Spieltag (game/relegationWorld.ts)
+}
+
+/**
+ * Saisonwechsel einer Kalenderjahr-Liga (verteilt auf Dezember/Januar, `calRollDate`): Saison als beendet merken
+ * (`world.calDone`, Endtabelle für den Saisonwechsel im Sommer), Auf-/Abstieg und Stärke fürs neue Jahr
+ * (game/overseasLeagues.ts), neue Saison anlegen – außer das Land spielt ab der nächsten Saison wieder August bis Mai.
+ */
+function calendarRollover(g: Game, live: WorldLive, k: string, d: WorldLiveDiv): void {
+  const w = g.world!;
+  const key = k.split('|')[0];
+  const order = leanTable(d, key, live.season).map((r) => r.clubId);
+  (w.calDone ??= {})[key] = { ids: d.ids, r: d.r, y: d.y };
+  delete live.divs[k];
+  const next = d.y! + 1;
+  const c = w.countries[key];
+  if (!c?.active) return;
+  leagueCalendarRollover(g, key, next, order);
+  if (!calendarLeague(key, next)) return; // ab der nächsten Saison wieder August bis Mai: Pause bis zum Sommer
+  const ids = c.tiers[0].filter((id) => g.euroClubs![id]);
+  if (c.active && ids.length >= 4) live.divs[k] = { ids, md: 0, n: leanMatchdays(ids.length), r: '', y: next };
+}
+
+/** Nach dem Saisonwechsel im Sommer: nur die laufenden Kalenderjahr-Ligen bleiben (für `ensureWorldLive`). */
+export function calendarCarry(live: WorldLive | undefined): WorldLive | undefined {
+  if (!live) return undefined;
+  const divs = Object.fromEntries(Object.entries(live.divs).filter(([, d]) => d.y != null && d.md < d.n));
+  return Object.keys(divs).length ? { season: live.season, divs } : undefined;
 }
 
 /** Punkte je Sieg im Land in der Saison (data/world/countries.ts `points3From`). */
 export const leanWinPts = (key: string, season: string): number => {
   const c = COUNTRY_BY_KEY[key];
-  return c && seasonStartYear(season) >= c.points3From ? 3 : 2;
+  // Länder außerhalb der Weltdaten (erste Ligen aller Länder): 3 Punkte ab 1995 wie fast überall.
+  return seasonStartYear(season) >= (c ? c.points3From : 1995) ? 3 : 2;
 };
 
 /** Alle Spiele einer schlanken Liga: gespielte mit Ergebnis, kommende mit `null` (bis Spieltag `played`). */
@@ -178,7 +243,7 @@ export interface LeanGame { md: number; date: string; home: string; away: string
 export function leanGames(d: LeanDiv, season: string, played?: number): LeanGame[] {
   const n = d.ids.length, total = leanMatchdays(n), per = perDay(n);
   const done = Math.min(total, played ?? Math.floor(d.r.length / (2 * per || 1)));
-  const dates = leanDates(season, total);
+  const dates = divDates(d, season, total);
   const out: LeanGame[] = [];
   for (let md = 1; md <= total; md++) {
     const pairs = leanPairs(n, md);
@@ -197,7 +262,7 @@ export const leanResTuples = (games: LeanGame[]): ResTuple[] =>
 export interface LeanTableRow { clubId: string; pos: number; p: number; w: number; d: number; l: number; gf: number; ga: number; pts: number; cs: number; form: ('W' | 'D' | 'L')[] }
 /** Tabelle einer schlanken Liga (Punkte nach der Regel des Landes; Reihenfolge Punkte, Tordifferenz, Tore). */
 export function leanTable(d: LeanDiv, key: string, season: string): LeanTableRow[] {
-  const wp = leanWinPts(key, season);
+  const wp = leanWinPts(key, d.y != null ? String(d.y) : season);
   const rows = new Map<string, LeanTableRow>(d.ids.map((id) => [id, { clubId: id, pos: 0, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, cs: 0, form: [] }]));
   const put = (id: string, gf: number, ga: number) => {
     const r = rows.get(id)!;
@@ -244,8 +309,12 @@ export function worldLiveResults(g: Game): WorldLiveEnd {
   const deep: WorldLiveEnd['deep'] = {};
   const live = ensureWorldLive(g);
   if (!live) return { fixed, divs, cups: {}, scorers, pstats, deep, rel: {} };
-  for (const [k, d] of Object.entries(live.divs)) {
-    while (d.md < d.n) playMatchday(g, k, d);
+  // Kalenderjahr-Ligen: Endtabelle = zuletzt beendete Saison (`calDone`); die laufende spielt über den Sommer weiter.
+  const all: [string, LeanDiv & { md?: number; n?: number }][] = Object.entries(live.divs).filter(([, d]) => d.y == null);
+  for (const [key, d] of Object.entries(g.world!.calDone ?? {})) all.push([leanDivKey(key, 0), d]);
+  if (g.world!.calDone) delete g.world!.calDone;
+  for (const [k, d] of all) {
+    if (d.md != null) while (d.md < d.n!) playMatchday(g, k, d as WorldLiveDiv);
     const [key, t] = k.split('|');
     const order = leanTable(d, key, live.season).map((r) => r.clubId);
     const fx = (fixed[key] ??= { t1: [], t2: [] });
@@ -262,7 +331,7 @@ export function worldLiveResults(g: Game): WorldLiveEnd {
     if (idx === 0) fx.t1 = order; else (fx.t2g ??= [])[idx - 1] = order;
     const list = (divs[key] ??= [null, null]);
     while (list.length <= idx) list.push(null);
-    list[idx] = { ids: d.ids, r: d.r };
+    list[idx] = d.y != null ? { ids: d.ids, r: d.r, y: d.y } : { ids: d.ids, r: d.r };
     const st = leanStats(g, d, live.season, 10);
     if (st.goals.length) { scorers[k] = packScorers(st.goals); pstats[k] = packStats(st); }
   }

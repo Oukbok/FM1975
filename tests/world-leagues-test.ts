@@ -10,7 +10,7 @@ import { createNewGame } from '../src/game/newGame';
 import { processDay, HEADLESS_UI } from '../src/game/day';
 import { startNextSeason } from '../src/game/season';
 import { CalendarEngine } from '../src/engine/calendar';
-import { LEAGUE_DEFS, activeLeagueClubs, leagueClubsOf, leagueDefActive, leagueSizeAt } from '../src/data/world/leagues';
+import { LEAGUE_DEFS, activeLeagueClubs, calendarLeague, leagueClubsOf, leagueDefActive, leagueSizeAt } from '../src/data/world/leagues';
 import { leagueDownCount } from '../src/game/overseasLeagues';
 import { repTargetAt } from '../src/data/leagueReputation';
 import { WP_FIELD as W } from '../src/game/worldPool';
@@ -77,10 +77,23 @@ for (let s = 0; s < seasons; s++) {
   const t0 = performance.now();
   while (!CalendarEngine.isSeasonOver(g.calendar)) { processDay(g, HEADLESS_UI); if (++guard > 1000) throw new Error('Saison endet nicht'); }
   startNextSeason(g);
+  processDay(g, HEADLESS_UI); // neue Saison anlegen (laufende Kalenderjahr-Ligen übernehmen)
   console.log(`\nSaison ${s + 1}: ${((performance.now() - t0) / 1000).toFixed(1)} s`);
   // Ergebnisse der Ligen in der Historie
   const rec = g.world!.history.at(-1)!;
-  for (const def of LEAGUE_DEFS) if (g.world!.countries[def.key]?.active && rec.divs && !rec.divs[def.key]?.[0] && leagueDefActive(def, Number(rec.season.slice(0, 4)))) fail(`${def.key}: keine Spieltage in ${rec.season}`);
+  const ry = Number(rec.season.slice(0, 4));
+  for (const def of LEAGUE_DEFS) {
+    if (!g.world!.countries[def.key]?.active || !leagueDefActive(def, ry)) continue;
+    const d = rec.divs?.[def.key]?.[0];
+    if (!d) { fail(`${def.key}: keine Spieltage in ${rec.season}`); continue; }
+    // Kalenderjahr-Liga: im Archiv der Saison Y/Y+1 steht das Kalenderjahr Y; im Sommer läuft das neue Jahr weiter.
+    const cal = calendarLeague(def.key, ry);
+    if (cal !== (d.y != null)) fail(`${def.key} ${rec.season}: Kalenderjahr ${d.y ?? '–'} passt nicht (Kalender ${cal})`);
+    if (cal && d.y !== ry) fail(`${def.key} ${rec.season}: Archiv zeigt ${d.y}`);
+    const live = g.world!.live?.divs[`${def.key}|0`];
+    if (calendarLeague(def.key, ry + 1) && (!live || live.y !== ry + 1 || live.md < live.n / 3)) fail(`${def.key}: laufendes Kalenderjahr ${ry + 1} fehlt (${live?.y}, Spieltag ${live?.md})`);
+  }
+  for (const k of ['Brasilien', 'Japan', 'USA']) { const d = rec.divs?.[k]?.[0]; console.log(`  ${k} im Archiv ${rec.season}: ${d?.y ?? 'August–Mai'}, laufend ${g.world!.live?.divs[`${k}|0`]?.y ?? '–'}`); }
   prev = check(`Nach Saison ${s + 1}`, prev);
 }
 console.log(errors ? `\n${errors} Fehler` : '\nalles in Ordnung');

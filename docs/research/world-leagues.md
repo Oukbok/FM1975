@@ -14,7 +14,9 @@ Jedes Land außerhalb der europäischen Weltdaten läuft wie die Übersee-Ligen 
 ## Vereinfachungen
 
 - Apertura/Clausura und Meisterrunden/Play-offs: eine Tabelle über die ganze Saison; der Tabellenerste ist Meister.
-- Saisons im Kalenderjahr (Südamerika teils, Ostasien, Skandinavien-ähnlich): folgt in einem eigenen Schritt; bis dahin August bis Mai wie Europa.
+- Saisons im Kalenderjahr: Februar bis November, Saisonwechsel je Land zwischen 5. Dezember und 8. Januar (Rechenzeit verteilt). Im Archiv steht unter der Saison 1985/86 das Kalenderjahr 1985. Beim Wechsel August–Mai → Kalenderjahr wird das laufende Jahr ab Februar nachgespielt (Überlappung statt Lücke), beim Wechsel zurück pausiert die Liga bis zum Sommer.
+- Kalenderjahr laut Ligageschichte: Brasilien, USA (NASL/MLS), China, Südkorea, Kolumbien, Paraguay, Ecuador, Peru, Kamerun, Nigeria immer; Japan bis 1984 und ab 1993; Argentinien bis 1984 und ab 2021; Uruguay bis 2004 und ab 2016; Chile außer 2013–2017; Ghana bis 2006; Südafrika bis 1995; DR Kongo bis 2003; Elfenbeinküste bis 2009; Australien bis 1988 (danach Sommerliga Oktober–Mai); Neuseeland bis 2003.
+- Punkte: Länder ohne Weltdaten 3 Punkte je Sieg ab 1995.
 - Ligagrößen sind auf gerade Zahlen gerundet und auf wenige Stufen je Land zusammengefasst.
 
 ## Ligagrößen (Stand Paket 1, Kontinentalländer)

@@ -19,7 +19,7 @@
 // =============================================================================
 import type { Game } from './state';
 import { CT_BY_CC, ctClubActive, ctLeagueActive, ctStrength, type CtClub, type CtCountry } from '../data/world/continents';
-import { LEAGUE_DEFS, activeLeagueClubs, leagueDefActive, leagueSizeAt, type LeagueDef } from '../data/world/leagues';
+import { LEAGUE_BY_KEY, LEAGUE_DEFS, activeLeagueClubs, calendarLeague, leagueDefActive, leagueSizeAt, type LeagueDef } from '../data/world/leagues';
 import { hashStr } from '../engine/leagues';
 import { expandRep, repTargetAt } from '../data/leagueReputation';
 import { makeCountry, softClubStrength, legacyCountryLevel, REP_LEVEL_K, type WorldCountry } from '../engine/world';
@@ -138,6 +138,19 @@ export function ensureOverseas(g: Game, year: number, season = false): void {
   for (const def of LEAGUE_DEFS) syncLeague(g, def, year, season);
 }
 
+/**
+ * Saisonwechsel einer Kalenderjahr-Liga im Winter (game/worldLeagues.ts): Auf-/Abstieg nach der Endtabelle `table`,
+ * Stärke und Ansehen fürs Jahr `year`. Übersee-Ligen ohne Abstieg (Liste oben) nur Stärke/Vereine des Jahres.
+ */
+export function leagueCalendarRollover(g: Game, key: string, year: number, table: string[]): void {
+  if (!g.world || !g.euroClubs) return;
+  const def = LEAGUE_BY_KEY[key];
+  if (def) { syncLeague(g, def, year, true, table); return; }
+  const o = OVERSEAS.find((x) => CT_BY_CC[x.cc]?.key === key);
+  const c = g.world.countries[key];
+  if (o && c?.ovs) syncCountry(g, c, CT_BY_CC[o.cc], o.max, year, false);
+}
+
 // -----------------------------------------------------------------------------
 // Erste Ligen aller übrigen Länder (data/world/leagues): wie oben, aber mit Auf- und Abstieg
 // zwischen den Vereinen des Landes (Kontinentalvereine + Städtevereine) statt „die Stärksten“.
@@ -153,7 +166,7 @@ const jitter = (id: string, year: number) => ((hashStr(`lg:${id}:${year}`) % 100
  * aufgefüllt mit den Stärksten außerhalb (die gerade Abgestiegenen nur, wenn sonst niemand da ist);
  * sonst die bisherigen (aufgelöste raus, auf Sollgröße gebracht).
  */
-function pickMembers(c: WorldCountry, def: LeagueDef, year: number, season: boolean): CtClub[] {
+function pickMembers(c: WorldCountry, def: LeagueDef, year: number, season: boolean, table?: string[]): CtClub[] {
   const act = activeLeagueClubs(def, year);
   const byId = new Map(act.map((cl) => [idOf(def.cc, cl), cl]));
   const size = Math.min(leagueSizeAt(def, year), act.length - (act.length % 2));
@@ -164,7 +177,8 @@ function pickMembers(c: WorldCountry, def: LeagueDef, year: number, season: bool
   let stay = cur;
   const down = new Set<string>();
   if (season && c.lg < year) {
-    const order = [...c.lastTable.filter((id) => cur.includes(id)), ...cur.filter((id) => !c.lastTable.includes(id))];
+    const last = table ?? c.lastTable;
+    const order = [...last.filter((id) => cur.includes(id)), ...cur.filter((id) => !last.includes(id))];
     const k = Math.min(leagueDownCount(order.length), Math.max(0, act.length - order.length));
     stay = order.slice(0, order.length - k);
     order.slice(order.length - k).forEach((id) => down.add(id));
@@ -177,7 +191,7 @@ function pickMembers(c: WorldCountry, def: LeagueDef, year: number, season: bool
   return [...keep, ...up.slice(0, size - keep.length)];
 }
 
-function syncLeague(g: Game, def: LeagueDef, year: number, season: boolean): void {
+function syncLeague(g: Game, def: LeagueDef, year: number, season: boolean, table?: string[]): void {
   const w = g.world!;
   let c = w.countries[def.key];
   if (!c) {
@@ -192,7 +206,9 @@ function syncLeague(g: Game, def: LeagueDef, year: number, season: boolean): voi
     delete c.lg;
     return;
   }
-  const clubs = pickMembers(c, def, year, season);
+  // Kalenderjahr-Liga: Auf-/Abstieg beim eigenen Saisonwechsel im Winter (`table`), nicht im Sommer.
+  const exchange = season && (table != null || !calendarLeague(def.key, year - 1));
+  const clubs = pickMembers(c, def, year, exchange, table);
   if (clubs.length < 4) return;
   applyClubs(g, c, def.cc, def.key, clubs, year, season);
   if (c.lg == null || season) c.lg = year;

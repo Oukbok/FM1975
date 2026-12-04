@@ -12,6 +12,8 @@
 // Eigene Schlüssel: d1/d2/d2b/xcup (Weltdaten), w1/w2 (abgeschlossen), r1/r2 (laufend); mehrere Staffeln
 // der 2. Ebene (engine/worldSecond.ts): r2/w2 = erste Staffel, r2:<n>/w2:<n> = Staffel n (n ≥ 2), d2:<n> Weltdaten.
 // =============================================================================
+import { LEAGUE_BY_KEY } from '../data/world/leagues';
+import { leagueDownCount } from './overseasLeagues';
 import { COUNTRY_BY_CC, COUNTRY_BY_KEY, seasonLabelOf } from '../data/world/countries';
 import { worldSeason, worldYears } from '../data/world/index';
 import { rowGroups } from '../data/world/secondGroups';
@@ -320,7 +322,9 @@ function leanZones(g: Game, wk: string, season: string, tier2: boolean, n: numbe
   if (!w || !c) return zones;
   // Auf-/Absteiger zwischen 1. und 2. Liga zur Folgesaison (data/world/structure.ts), sonst wie bisher 3 bzw. 2.
   const st = worldStructureOfKey(wk, seasonStartYear(season) + 1);
-  const moves = !c.tiers[1]?.length ? 0 : st ? st.down : c.tier1 >= 16 ? 3 : 2;
+  // Erste Ligen aller Länder (data/world/leagues): Abstieg in den Unterbau nach Ligagröße, geschlossene Ligen ohne.
+  const lg = c.ovs ? LEAGUE_BY_KEY[wk] : undefined;
+  const moves = lg ? (lg.closed ? 0 : leagueDownCount(n)) : !c.tiers[1]?.length ? 0 : st ? st.down : c.tier1 >= 16 ? 3 : 2;
   if (tier2) {
     // Mehrere Staffeln: sicher je Staffel ⌊Aufsteiger / Staffeln⌋, ein weiterer Platz = Chance (bester der Runde).
     const up = st ? st.up : moves;
@@ -483,6 +487,8 @@ export function countrySnapshot(g: Game, c: StatsCountry, season: string, source
       // auch nicht in abgeschlossenen Saisons, sonst rutscht die Tabelle beim Blättern um eine Zeile (12/2026).
       clubStats: lean.md ? { gf: top((r) => r.gf), ga: top((r) => r.ga, true), w: top((r) => r.w), cs: top((r) => r.cs), ti: titleList(g, wk) } : { ti: titleList(g, wk) },
       facts: [
+        // Kalenderjahr-Ligen (Februar bis November): welches Jahr gerade läuft bzw. hier archiviert ist.
+        ...(lean.div.y != null ? [{ k: 'Saison', text: `Kalenderjahr ${lean.div.y}` }] : []),
         ...(lean.live ? [{ k: 'Spieltag', text: `${lean.md} von ${lean.total}` }] : []),
         ...(lean.md && rows[0] ? [{ k: lean.live ? 'Tabellenführer' : tier2 ? 'Erster' : 'Meister', id: rows[0].clubId }] : []),
         ...(!lean.live && !tier2 && rec?.cupWinners[wk] ? [{ k: 'Pokalsieger', id: rec.cupWinners[wk] }] : []),
