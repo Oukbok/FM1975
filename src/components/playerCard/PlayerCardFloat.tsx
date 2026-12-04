@@ -1,9 +1,10 @@
 // =============================================================================
 // Spieler-Infokarte als schwebendes Fenster (Wunsch Pascal, Vorbild EA Fussball Manager)
 //  - <PlayerInfoButton p={…} />: kleines i zwischen Gesicht und Name in Spielerlisten;
-//    Hover/Fokus öffnet die Karte sofort, Verlassen schließt sie, Tippen schaltet um.
-//  - useDelayedPlayerCard(ms, gesperrt): Hover mit Verzögerung (Aufstellung: Karten auf
-//    dem Feld und der Bank nach 2 s); Drücken/Ziehen schließt sofort und öffnet nie.
+//    Hover öffnet die Karte nach dem Ladekreis (ui/hoverRing.ts), Fokus sofort; Verlassen
+//    schließt sie, Tippen schaltet um.
+//  - useDelayedPlayerCard(gesperrt): Hover mit Ladekreis (Aufstellung: Karten auf dem Feld
+//    und der Bank); Drücken/Ziehen schließt sofort und öffnet nie.
 // Die Karte hängt per Portal an <body>, ist so groß wie ihr Inhalt, wächst mit der UI-Skalierung (ui/floating.ts),
 // liegt neben dem Auslöser und ragt nie aus dem Bildschirm (sonst kleiner skaliert).
 // Sie ist reine Anzeige (`pointer-events: none`), damit sie nie den Hover stört.
@@ -16,6 +17,7 @@ import Icon from '../Icon';
 import { useClubProfile } from '../club/ClubLink';
 import { fitScale, placeBeside } from '../../ui/floating';
 import PlayerInfoCard from './PlayerInfoCard';
+import { cancelRest, claimHover, restAt } from '../../ui/hoverRing';
 
 /** Schließt die gerade offene Karte (nur eine zur Zeit). */
 let closeActive: (() => void) | null = null;
@@ -70,14 +72,15 @@ export function PlayerCardPortal({ p, anchor, onClose }: { p: Player; anchor: HT
 export function PlayerInfoButton({ p, className }: { p: Player; className?: string }) {
   const btn = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => { cancelRest(btn); setOpen(false); }, []);
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
+  // Maustaste gedrückt = es wird gerade gezogen → nicht öffnen
+  const hoverIn = (e: React.MouseEvent) => { if (claimHover(e.nativeEvent) && !open && !e.buttons) restAt(btn, e.clientX, e.clientY, () => setOpen(true)); };
   return (
     <>
       <button ref={btn} type="button" className={`pc-ibtn${open ? ' open' : ''}${className ? ` ${className}` : ''}`}
         aria-label={`Infokarte ${p.fullName}`} aria-expanded={open}
-        // Maustaste gedrückt = es wird gerade gezogen → nicht öffnen
-        onMouseEnter={(e) => { if (!e.buttons) setOpen(true); }}
+        onMouseEnter={hoverIn} onMouseMove={hoverIn}
         onMouseLeave={close}
         onFocus={() => setOpen(true)} onBlur={close}
         // Kein Ziehen/Profil der Zeile auslösen; Tippen (Touch) schaltet die Karte um
@@ -97,14 +100,15 @@ export function PlayerInfoButton({ p, className }: { p: Player; className?: stri
 export function PlayerInfoButtonLazy({ resolve, name, className }: { resolve: () => Player | undefined; name: string; className?: string }) {
   const btn = useRef<HTMLButtonElement>(null);
   const [p, setP] = useState<Player | null>(null);
-  const close = useCallback(() => setP(null), []);
+  const close = useCallback(() => { cancelRest(btn); setP(null); }, []);
   const open = () => setP(resolve() ?? null);
+  const hoverIn = (e: React.MouseEvent) => { if (claimHover(e.nativeEvent) && !p && !e.buttons) restAt(btn, e.clientX, e.clientY, open); };
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
   return (
     <>
       <button ref={btn} type="button" className={`pc-ibtn${p ? ' open' : ''}${className ? ` ${className}` : ''}`}
         aria-label={`Infokarte ${name}`} aria-expanded={!!p}
-        onMouseEnter={(e) => { if (!e.buttons) open(); }} onMouseLeave={close}
+        onMouseEnter={hoverIn} onMouseMove={hoverIn} onMouseLeave={close}
         onFocus={open} onBlur={close} onPointerDown={stop} onMouseDown={stop}
         onClick={(e) => { e.stopPropagation(); e.preventDefault(); if (p) close(); else open(); }}>
         <Icon name="info" size={15} title="Infokarte" />
@@ -115,22 +119,25 @@ export function PlayerInfoButtonLazy({ resolve, name, className }: { resolve: ()
 }
 
 /**
- * Hover mit Verzögerung (Aufstellung: Spieler auf dem Feld/der Bank). `bind(p)` an das Element
+ * Hover mit Ladekreis (Aufstellung: Spieler auf dem Feld/der Bank). `bind(p)` an das Element
  * hängen; `blocked` (z. B. während des Ziehens) schließt sofort und verhindert das Öffnen.
  */
-export function useDelayedPlayerCard(ms: number, blocked: boolean): { bind: (p?: Player) => Record<string, unknown>; card: ReactNode } {
+export function useDelayedPlayerCard(blocked: boolean): { bind: (p?: Player) => Record<string, unknown>; card: ReactNode } {
   const [cur, setCur] = useState<{ p: Player; el: HTMLElement } | null>(null);
-  const timer = useRef<number | undefined>(undefined);
-  const cancel = useCallback(() => { window.clearTimeout(timer.current); setCur(null); }, []);
+  const owner = useRef<HTMLElement | null>(null);
+  const cancel = useCallback(() => { if (owner.current) cancelRest(owner.current); owner.current = null; setCur(null); }, []);
   useEffect(() => { if (blocked) cancel(); }, [blocked, cancel]);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => () => { if (owner.current) cancelRest(owner.current); }, []);
+  const hover = (p: Player) => (e: RPE<HTMLElement>) => {
+    if (blocked || e.pointerType !== 'mouse' || e.buttons || !claimHover(e.nativeEvent)) return;
+    const el = e.currentTarget;
+    if (cur?.el === el) return;
+    owner.current = el;
+    restAt(el, e.clientX, e.clientY, () => setCur({ p, el }));
+  };
   const bind = (p?: Player) => (!p ? {} : {
-    onPointerEnter: (e: RPE<HTMLElement>) => {
-      if (blocked || e.pointerType !== 'mouse' || e.buttons) return;
-      const el = e.currentTarget;
-      window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setCur({ p, el }), ms);
-    },
+    onPointerEnter: hover(p),
+    onPointerMove: hover(p),
     onPointerLeave: cancel,
     onPointerDownCapture: cancel,
   });

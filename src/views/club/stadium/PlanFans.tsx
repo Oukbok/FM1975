@@ -70,9 +70,8 @@ export function PlanFans({ g, year, onChange }: { g: Game; year: number; onChang
               const kind = fans.away === d.id ? 'away' : homes.includes(d.id) ? 'home' : '';
               const [lx, ly, lt] = LABEL[d.id];
               return (
-                <g key={d.id} className={`stand-pick ${kind}`} role="button" tabIndex={0} aria-pressed={!!kind} aria-label={`${d.name} · ${d.sub}`}
+                <g key={d.id} className={`stand-pick ${kind}`} role="button" tabIndex={0} aria-pressed={!!kind} aria-label={`${d.name} · ${d.sub}`} data-tip={`${d.name} · ${d.sub}`}
                   onClick={() => click(d.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); click(d.id); } }}>
-                  <title>{`${d.name} · ${d.sub}`}</title>
                   <path d={SHAPE[d.id]} />
                   <text x={lx} y={ly + 3.5}>{lt}</text>
                 </g>

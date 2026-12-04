@@ -1,7 +1,8 @@
 // =============================================================================
-// Sofort-Einblendung für Zustands-Symbole (ersetzt den trägen title-Tooltip)
+// Einblendung für Zustands-Symbole und kleine Marken (statt title-Tooltip)
 // =============================================================================
-// Maus: erscheint ohne Verzögerung beim Überfahren, verschwindet beim Verlassen.
+// Maus: erscheint nach dem Ladekreis (ui/hoverRing.ts, Wunsch Pascal 12/2026: alle
+// Hover laden mit Kreis) und bleibt, bis die Maus das Element verlässt.
 // Tastatur: bei Fokus. Touch: Tippen öffnet/schließt (die Zeile darunter
 // reagiert dann nicht). Liegt per Portal über allem und wächst mit der
 // UI-Skalierung (ui/floating.ts). Stil wie das InfoTip-Popover, nur kleiner.
@@ -9,6 +10,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { placeNear, uiScale } from '../../ui/floating';
+import { cancelRest, claimHover, restAt } from '../../ui/hoverRing';
 
 export function useStatusTip(title: string, detail: string, color: string, note?: string) {
   return useFloatTip(() => (
@@ -23,7 +25,7 @@ export function useStatusTip(title: string, detail: string, color: string, note?
 }
 
 /**
- * Allgemeine Sofort-Einblendung (gleiches Verhalten wie {@link useStatusTip}):
+ * Allgemeine Einblendung mit Ladekreis (gleiches Verhalten wie {@link useStatusTip}):
  * `render` liefert den Inhalt erst beim Öffnen, `dep` löst eine neue Lageberechnung aus.
  */
 export function useFloatTip(render: () => ReactNode, dep?: unknown, className = '') {
@@ -32,6 +34,8 @@ export function useFloatTip(render: () => ReactNode, dep?: unknown, className = 
   const touch = useRef(false);
   const [open, setOpen] = useState<false | 'hover' | 'pin'>(false);
   const [pos, setPos] = useState<{ left: number; top: number; s: number } | null>(null);
+  const me = useRef({}).current;
+  useEffect(() => () => cancelRest(me), [me]);
 
   useLayoutEffect(() => {
     if (!open || !anchor.current || !pop.current) { setPos(null); return; }
@@ -56,10 +60,16 @@ export function useFloatTip(render: () => ReactNode, dep?: unknown, className = 
     };
   }, [open]);
 
+  // Ladekreis, dann Einblendung; Bewegung über dem Element bricht nicht ab.
+  const hoverIn = (e: React.MouseEvent) => {
+    if (!claimHover(e.nativeEvent) || touch.current || open || e.buttons) return;
+    restAt(me, e.clientX, e.clientY, () => setOpen((o) => o || 'hover'));
+  };
   const handlers = {
     ref: anchor,
-    onMouseEnter: () => { if (!touch.current) setOpen((o) => o || 'hover'); },
-    onMouseLeave: () => setOpen((o) => (o === 'hover' ? false : o)),
+    onMouseEnter: hoverIn,
+    onMouseMove: hoverIn,
+    onMouseLeave: () => { cancelRest(me); setOpen((o) => (o === 'hover' ? false : o)); },
     onFocus: () => setOpen((o) => o || 'hover'),
     onBlur: () => setOpen(false),
     onPointerDown: (e: React.PointerEvent) => { touch.current = e.pointerType === 'touch' || e.pointerType === 'pen'; },
