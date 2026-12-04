@@ -29,7 +29,19 @@ export interface DevLog {
 }
 
 /** Eine Begründungszeile (Text ohne Vorzeichen; v = Beitrag in OVR-Punkten). */
-export interface RatingReason { k: string; v: number; text: string }
+export interface RatingReason {
+  k: string; v: number; text: string;
+  /**
+   * Pfeile = ganze Stärkepunkte dieses Grundes (mit Vorzeichen, engine/ratingReasons.ts).
+   * Summe aller n einer Bewertung = Veränderung. Fehlt bei alten Spielständen.
+   */
+  n?: number;
+  /**
+   * Stärkepunkte dieses Grundes mit einer Nachkommastelle (Beitrag × ausgezahlter Anteil).
+   * Summe aller s einer Bewertung = Veränderung. Fehlt bei alten Spielständen.
+   */
+  s?: number;
+}
 
 /** Bewertung im Spielerprofil (Reiter Entwicklung). */
 export interface RatingLogEntry {

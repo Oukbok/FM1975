@@ -26,6 +26,9 @@ export interface ShowRow {
 export function reasonSteps(row: Pick<ShowRow, 'delta' | 'reasons'>): Map<RatingReason, number> {
   const out = new Map<RatingReason, number>();
   const list = row.reasons.filter((x) => x.v !== 0);
+  // Neue Bewertungen bringen die Pfeile je Grund mit (engine/ratingReasons.ts `arrowsFor`): echtes Gewicht.
+  if (list.length && list.every((x) => x.n != null)) { for (const x of list) out.set(x, x.n!); return out; }
+  // Alte Spielstände: aus den Beiträgen geschätzt.
   const dir = Math.sign(row.delta);
   for (const x of list) out.set(x, 0);
   if (!dir || !list.length) return out;
@@ -46,6 +49,16 @@ export function reasonSteps(row: Pick<ShowRow, 'delta' | 'reasons'>): Map<Rating
   for (const [, i] of order) { if (left <= 0) break; base[i]++; left--; }
   same.forEach((x, i) => out.set(x, dir * base[i]));
   return out;
+}
+
+/**
+ * Stärkepunkte je Grund mit einer Nachkommastelle (Summe = Veränderung). Neue Bewertungen
+ * bringen sie mit (engine/ratingReasons.ts, Feld `s`); alte Spielstände: aus den Pfeilen.
+ */
+export function reasonPoints(row: Pick<ShowRow, 'delta' | 'reasons'>): Map<RatingReason, number> {
+  const list = row.reasons.filter((x) => x.v !== 0);
+  if (list.length && list.every((x) => x.s != null)) return new Map(list.map((x) => [x, x.s!]));
+  return reasonSteps(row);
 }
 
 export type Tone = 'neutral' | 'mine' | 'hot' | 'rule';

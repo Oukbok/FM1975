@@ -118,6 +118,14 @@ export function eraFactors(year: number): { growth: number; declineShift: number
   return { growth: 1.08, declineShift: 2.5 };
 }
 
+/**
+ * Wöchentliche Grundlage der Trainingsarbeit (Protokoll/Begründung): das Tempo eines
+ * 21-/22-Jährigen. Das Alter wirkt als Faktor darauf (baseWeeklyRate / TRAINING_BASE).
+ */
+export const TRAINING_BASE = 0.07;
+/** Trainingsfaktor in einer Woche mit Verletzung (Reha statt Mannschaftstraining). */
+export const INJURED_TRAINING = 0.35;
+
 /** Wöchentliche Basisrate (OVR-Punkte) nach Alter. Negativ = Abbau. */
 export function baseWeeklyRate(age: number, declineShift: number): number {
   const a = age - declineShift;
@@ -376,6 +384,8 @@ export function weeklyDevelopment(
         // Feinschliff: die letzten Punkte zum Potenzial nur unter guten Bedingungen.
         // Abstand inkl. der noch nicht ausgezahlten Punkte – sonst springt die nächste Bewertung über die Zone hinweg.
         ['feinschliff', finishFactor(reachablePotential(p) - (d.currentAbility ?? p.overall) - Math.max(0, d.devPoints ?? 0), training * pf, practiceFactor(p))],
+        // Verletzt: kein Mannschaftstraining, nur Reha – in dieser Woche kaum Fortschritt.
+        ['verletzt', p.injury ? INJURED_TRAINING : 1],
       ];
       pts = base * training * pf;
       for (const [, f] of factors) pts *= f;
@@ -398,17 +408,32 @@ export function weeklyDevelopment(
     }
     d.devPoints = (d.devPoints ?? 0) + pts;
     if (logging && d.devLog) {
-      // Grundtempo nach Alter (Epoche) + Verschiebung durch Langlebigkeit, dann die Faktoren.
       const base0 = baseWeeklyRate(p.age, era.declineShift);
-      logPart(p, base0 >= 0 ? 'alter' : 'abbau', base0);
-      logPart(p, 'langlebig', base - base0);
-      const parts = decompose(base, factors);
+      let head: number;
+      let parts: [string, number][];
+      if (base > 0) {
+        // Wachstum (Wunsch Pascal: der Hauptanteil kommt aus dem Training): Grundlage ist die
+        // wöchentliche Trainingsarbeit im Tempo eines 21-/22-Jährigen (TRAINING_BASE); das Alter
+        // ist ein Faktor darauf – Jüngere lernen schneller (+), ab 23 langsamer (−).
+        head = TRAINING_BASE;
+        logPart(p, 'grundtraining', TRAINING_BASE);
+        parts = decompose(TRAINING_BASE, [
+          ...(base0 > 0 ? [['alter', base0 / TRAINING_BASE], ['langlebig', base / base0]] as [string, number][] : [['langlebig', base / TRAINING_BASE] as [string, number]]),
+          ...factors,
+        ]);
+      } else {
+        // Abbau: Grundtempo nach Alter (Epoche) + Verschiebung durch Langlebigkeit, dann die Faktoren.
+        head = base;
+        logPart(p, base0 >= 0 ? 'alter' : 'abbau', base0);
+        logPart(p, 'langlebig', base - base0);
+        parts = decompose(base, factors);
+      }
       // Rundungsreste der Zerlegung dem größten Beitrag zuschlagen, damit die Summe exakt bleibt.
-      let sum = base;
+      let sum = head;
       for (const [, v] of parts) sum += v;
       const rest = pts - sum;
       if (parts.length) { let bi = 0; parts.forEach(([, v], i) => { if (Math.abs(v) > Math.abs(parts[bi][1])) bi = i; }); parts[bi][1] += rest; }
-      else logPart(p, base >= 0 ? 'alter' : 'abbau', rest);
+      else logPart(p, base > 0 ? 'grundtraining' : 'abbau', rest);
       for (const [k, v] of parts) logPart(p, k, v);
     }
   }
@@ -540,13 +565,16 @@ function applyRatingToPlayer(p: Player, type: RatingType, dateISO: string): { ch
   // Nicht ausgezahlte Reste begrenzen (keine endlose Ansammlung).
   d.devPoints = clamp(d.devPoints, -4, 4);
 
-  // Für die Position unwichtige Werte folgen dem Alter (ändert die Stärke nicht).
+  // Für die Position unwichtige Werte folgen dem Alter und dem Training (ändert die Stärke nicht).
+  let trainedDrift: AttributeKey[] = [];
   {
     const w = weightsFor(p.naturalPosition) as Partial<Record<AttributeKey, number>>;
     const weighted = new Set(Object.keys(w).filter((k) => (w[k as AttributeKey] ?? 0) > 0));
     for (const sp of p.secondaryPositions ?? []) for (const [k, v] of Object.entries(weightsFor(sp))) if ((v ?? 0) > 0) weighted.add(k);
     const drive = clamp(((d.professionalism ?? 50) + (p.attributes.workRate ?? 50)) / 200, 0, 1);
-    naturalDrift(p, weighted, share, drive);
+    const acc = d.attributeProgress ?? {};
+    const accMax = Math.max(0, ...Object.values(acc).map((x) => x ?? 0));
+    trainedDrift = naturalDrift(p, weighted, share, drive, Math.random, accMax >= 0.5 ? (k) => (acc[k] ?? 0) / accMax : undefined);
     matureShift(p, Object.keys(w) as AttributeKey[], w, share, () => positionSuitability(p, p.naturalPosition), Math.random, (k) => attrCap(p, k, truePotential(p)));
   }
   let gains: AttrGain[] = [];
@@ -558,6 +586,7 @@ function applyRatingToPlayer(p: Player, type: RatingType, dateISO: string): { ch
   } else {
     d.lastRatingChange = 0;
   }
+  if (trainedDrift.length) gains = mergeGains([...gains, ...trainedDrift.map((k) => ({ k, d: 1, why: 'training' as const }))]);
   // Einsätze je Position zählen jeweils bis zur nächsten Bewertung (Grund „Spiele“).
   delete d.posMinutes;
   if (tag === 'Knick' && change >= 0) tag = undefined;
