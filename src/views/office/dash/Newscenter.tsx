@@ -103,7 +103,6 @@ export function Newscenter({ g, onGoto, onWatch, onChange, openPlayer }: {
 
   let lastGroup: MsgGroup | null = null;
   return (
-    <div className="dz-news-cell">
     <section className="dz-news" data-frame={newsFrame(today)}>
       <div className="dz-nh">
         <span className="dz-nh-title">Newscenter</span>
@@ -147,7 +146,6 @@ export function Newscenter({ g, onGoto, onWatch, onChange, openPlayer }: {
         <span className="dz-dim">{list.length} von {msgs.length} Nachrichten · es bleiben die letzten 80 erhalten.</span>
       </div>
     </section>
-    </div>
   );
 }
 
