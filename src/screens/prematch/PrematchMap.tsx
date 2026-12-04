@@ -42,6 +42,61 @@ function worldView(a: LatLon, b: LatLon): [number, number, number, number] {
   return [(p.x + q.x) / 2 - w / 2, (p.y + q.y) / 2 - h / 2, w, h];
 }
 
+type Pin = { s: PrematchSide; p: { x: number; y: number } };
+type Box = { x0: number; x1: number; y0: number; y1: number };
+const SIDES = ['r', 'l', 'u', 'd'] as const;
+const SIDE_COST = { r: 0, l: 0.05, u: 0.2, d: 0.25 };
+const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+
+/** Pins mit Ortsnamen; die Seiten der Beschriftungen werden so gewählt, dass sich nichts überdeckt (Wunsch Pascal 12/2026). */
+function MapPins({ pts, view, u }: { pts: Pin[]; view: [number, number, number, number]; u: number }) {
+  const [vx, vy, vw, vh] = view;
+  const fs = 20 * u, gap = 14 * u;
+  const boxOf = ({ s, p }: Pin, side: typeof SIDES[number]): Box => {
+    const w = s.city.length * fs * 0.6 + 4 * u;
+    if (side === 'r') return { x0: p.x + gap, x1: p.x + gap + w, y0: p.y - fs * 0.62, y1: p.y + fs * 0.38 };
+    if (side === 'l') return { x0: p.x - gap - w, x1: p.x - gap, y0: p.y - fs * 0.62, y1: p.y + fs * 0.38 };
+    if (side === 'u') return { x0: p.x - w / 2, x1: p.x + w / 2, y0: p.y - gap - fs, y1: p.y - gap };
+    return { x0: p.x - w / 2, x1: p.x + w / 2, y0: p.y + gap, y1: p.y + gap + fs };
+  };
+  const pinBox = ({ p }: Pin): Box => ({ x0: p.x - 10 * u, x1: p.x + 10 * u, y0: p.y - 10 * u, y1: p.y + 10 * u });
+  const outside = (b: Box) => Math.max(0, vx - b.x0) + Math.max(0, b.x1 - vx - vw) + Math.max(0, vy - b.y0) + Math.max(0, b.y1 - vy - vh);
+  // alle Kombinationen (höchstens 4 × 4) bewerten: Überdeckung Schrift/Schrift und Schrift/Pin, Rand, Vorliebe rechts
+  let best: (typeof SIDES[number])[] = pts.map(() => 'r'), bestCost = Infinity;
+  const rec = (i: number, chosen: (typeof SIDES[number])[]) => {
+    if (i === pts.length) {
+      const bx = chosen.map((sd, k) => boxOf(pts[k], sd));
+      let c = chosen.reduce((a, sd) => a + SIDE_COST[sd], 0);
+      bx.forEach((b, k) => {
+        c += outside(b) / u;
+        pts.forEach((q, j) => { if (j !== k) c += (overlap(b, pinBox(q)) / (u * u)) * 0.5; });
+        for (let j = k + 1; j < bx.length; j++) c += overlap(b, bx[j]) / (u * u);
+      });
+      if (c < bestCost) { bestCost = c; best = [...chosen]; }
+      return;
+    }
+    for (const sd of SIDES) rec(i + 1, [...chosen, sd]);
+  };
+  rec(0, []);
+  return (
+    <>
+      {pts.map((pt, i) => {
+        const { s, p } = pt;
+        const b = boxOf(pt, best[i]);
+        const anchor = best[i] === 'r' ? 'start' : best[i] === 'l' ? 'end' : 'middle';
+        const x = best[i] === 'r' ? b.x0 : best[i] === 'l' ? b.x1 : p.x;
+        return (
+          <g key={s.id} className={`pm-pin ${s.mine ? 'mine' : ''}`}>
+            <circle cx={p.x} cy={p.y} r={9 * u} className="pm-pin-ring" strokeWidth={2.4 * u} />
+            <circle cx={p.x} cy={p.y} r={3.6 * u} className="pm-pin-dot" />
+            <text x={x} y={b.y1 - fs * 0.18} textAnchor={anchor} className="pm-pin-label" fontSize={fs} strokeWidth={4.5 * u}>{s.city}</text>
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
 export function PrematchMap({ d }: { d: PrematchData }) {
   if (!MAP_CALIBRATION[d.mapKind] && d.home.geo && d.away.geo) return <PrematchWorldMap d={d} />;
   const cal = calFor(d);
@@ -68,18 +123,7 @@ export function PrematchMap({ d }: { d: PrematchData }) {
         {pts.length === 2 && !same && (
           <line className="pm-route" x1={pts[0].p.x} y1={pts[0].p.y} x2={pts[1].p.x} y2={pts[1].p.y} strokeWidth={1.8 * u} strokeDasharray={`${5 * u} ${4 * u}`} />
         )}
-        {pts.map(({ s, p }, i) => {
-          const leftLabel = p.x > vx + vw * 0.62;
-          const dy = same ? (i === 0 ? -12 * u : 16 * u) : 6 * u;
-          return (
-            <g key={s.id} className={`pm-pin ${s.mine ? 'mine' : ''}`}>
-              <circle cx={p.x} cy={p.y} r={9 * u} className="pm-pin-ring" strokeWidth={2.4 * u} />
-              <circle cx={p.x} cy={p.y} r={3.6 * u} className="pm-pin-dot" />
-              <text x={leftLabel ? p.x - 14 * u : p.x + 14 * u} y={p.y + dy} textAnchor={leftLabel ? 'end' : 'start'}
-                className="pm-pin-label" fontSize={20 * u} strokeWidth={4.5 * u}>{s.city}</text>
-            </g>
-          );
-        })}
+        <MapPins pts={pts} view={[vx, vy, vw, vh]} u={u} />
       </svg>
       <div className="pm-dist">
         {d.distance != null ? <>Luftlinie <b>{fmtInt(Math.round(d.distance))} km</b></> : <>Distanz unbekannt</>}
@@ -102,18 +146,7 @@ function PrematchWorldMap({ d }: { d: PrematchData }) {
         <rect x={vx - vw} y={vy - vh} width={vw * 3} height={vh * 3} className="pm-sea" style={sea ? { fill: sea } : undefined} />
         <WorldMapLayers view={[vx - vw / 2, vy - vh / 2, vw * 2, vh * 2]} detail cls="pm" />
         {!same && <line className="pm-route" x1={pts[0].p.x} y1={pts[0].p.y} x2={pts[1].p.x} y2={pts[1].p.y} strokeWidth={1.8 * u} strokeDasharray={`${5 * u} ${4 * u}`} />}
-        {pts.map(({ s, p }, i) => {
-          const leftLabel = p.x > vx + vw * 0.62;
-          const dy = same ? (i === 0 ? -12 * u : 16 * u) : 6 * u;
-          return (
-            <g key={s.id} className={`pm-pin ${s.mine ? 'mine' : ''}`}>
-              <circle cx={p.x} cy={p.y} r={9 * u} className="pm-pin-ring" strokeWidth={2.4 * u} />
-              <circle cx={p.x} cy={p.y} r={3.6 * u} className="pm-pin-dot" />
-              <text x={leftLabel ? p.x - 14 * u : p.x + 14 * u} y={p.y + dy} textAnchor={leftLabel ? 'end' : 'start'}
-                className="pm-pin-label" fontSize={20 * u} strokeWidth={4.5 * u}>{s.city}</text>
-            </g>
-          );
-        })}
+        <MapPins pts={pts} view={[vx, vy, vw, vh]} u={u} />
       </svg>
       <div className="pm-dist">
         {d.distance != null ? <>Luftlinie <b>{fmtInt(Math.round(d.distance))} km</b></> : <>Distanz unbekannt</>}
