@@ -58,7 +58,7 @@ import { Game, bestOffer, hashSeed, homeCountryKey, homeCountryOf, migrateCommer
 import { countryPointSystem } from '../data/world/countries';
 import { homeExcluded } from './startYear';
 import { retireFullCountries } from './fullCountries';
-import { worldLiveResults } from './worldLeagues';
+import { calendarCarry, worldLiveResults } from './worldLeagues';
 import { withLeanMemo } from './worldScorers';
 import { updateWorldDepths } from '../engine/worldDeep';
 import { worldSeasonAwards } from './worldAwardsGame';
@@ -459,7 +459,7 @@ export function startNextSeason(g: Game): void {
     // Relegation/Play-offs der Auslandsligen: Plätze tauschen, Ergebnisse in die Historie (game/relegationWorld.ts).
     applyWorldRelegation(g.world, leanResults.rel);
     if (rec && rec.season === oldSeason && Object.keys(leanResults.rel).length) rec.rel = leanResults.rel;
-    g.world.live = undefined;
+    g.world.live = calendarCarry(g.world.live); // Kalenderjahr-Ligen spielen über den Sommer weiter
   }
   // Tiefere Ebenen der Auslandsligen nach Rang der Länderwertung (engine/worldDeep.ts; alte Spielstände bekommen sie hier).
   updateWorldDepths(g.world, euroClubs, nextStartYear);

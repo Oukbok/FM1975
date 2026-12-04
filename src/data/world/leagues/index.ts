@@ -57,3 +57,21 @@ export function leagueDefRepRaw(key: string, year: number): number | null {
   const lv = anchorAt(levelCurve(def, CT_BY_CC[def.cc]) as Anchor4, year);
   return Math.max(5, Math.min(80, 2.4 * (lv - 50) + 10));
 }
+
+/**
+ * Übersee-Ligen der Liste `OVERSEAS` (game/overseasLeagues.ts) mit Saison im Kalenderjahr: Brasilien, USA, Japan
+ * (1985–1992 Herbst bis Frühjahr), China, Argentinien bis 1984 und wieder ab 2021 (Metropolitano/Nacional bzw. Liga 2021–).
+ */
+const OVERSEAS_CAL: Record<string, [number, boolean][]> = {
+  Brasilien: [[1975, true]], USA: [[1975, true]], Japan: [[1975, true], [1985, false], [1993, true]], China: [[1975, true]],
+  Argentinien: [[1975, true], [1985, false], [2021, true]],
+};
+
+/** Spielt das Land (Länderschlüssel) in der Saison mit Startjahr `year` im Kalenderjahr? */
+export function calendarLeague(key: string, year: number): boolean {
+  const steps = LEAGUE_BY_KEY[key]?.cal ?? OVERSEAS_CAL[key];
+  if (!steps) return false;
+  let v = false;
+  for (const [y, on] of steps) if (year >= y) v = on;
+  return v;
+}

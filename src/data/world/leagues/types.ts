@@ -38,6 +38,11 @@ export interface LeagueDef {
   towns: string[];
   /** Geschlossene Liga ohne Auf-/Abstieg (Franchise): jede Saison die stärksten aktiven Vereine. */
   closed?: boolean;
+  /**
+   * Saison im Kalenderjahr (Februar bis November) ab Jahr: [ab Jahr, ja/nein], aufsteigend; fehlt = August bis Mai.
+   * Apertura/Clausura gelten vereinfacht als eine Saison.
+   */
+  cal?: [number, boolean][];
   /** Ligaansehen 1975/1990/2005/2025 (Rohwert wie data/leagueReputation.ts); fehlt = aus der Stärke. */
   rep?: Anchor4;
 }
