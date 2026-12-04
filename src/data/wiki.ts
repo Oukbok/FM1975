@@ -87,7 +87,7 @@ Das Feld **Suchen** im dunkelblauen Bereichskopf unter dem Vereinswappen (oder *
 ## Bedienung
 - **↑/↓** wählen, **Enter** öffnet (Spieler-, Vereins- oder Länderprofil, Seite, Liga, Wiki-Artikel), **Esc** schließt.
 - Bei leerem Feld stehen die zuletzt geöffneten Treffer da (je Spielstand gemerkt).
-- **Alle Ergebnisse zeigen** öffnet ein Fenster mit allen Treffern und einem Reiter je Gruppe. Jede Spielerzeile (Vorschau und Fenster) zeigt vor der Position die **Stärke**: bei eigenen Spielern genau, bei fremden als Spanne – so genau, wie dein Stab sie kennt (siehe „Spielerpool“).`,
+- **Alle Ergebnisse zeigen** öffnet ein Fenster mit allen Treffern und einem Reiter je Gruppe. Jede Spielerzeile (Vorschau und Fenster) zeigt vor der Position das **Potenzial** (Sterne) und die **Stärke**: bei eigenen Spielern genau, bei fremden als Spanne bzw. weiße Sterne – so genau, wie dein Stab sie kennt (siehe „Spielerpool“).`,
   },
   {
     id: 'core-overview',
@@ -99,6 +99,7 @@ Deutsche Retro-Fußballmanager-Simulation. Der Spielstand startet in der **Saiso
 
 ## Zeitfortschritt
 - Der Kalender läuft tageweise. Mit dem **Weiter**-Button oben rechts (oder der **Leertaste**) startest/stoppst du den Auto-Advance.
+- Am **Spieltag** führt die Leertaste zum Spiel: Hast du die Vorschau „Nächstes Spiel“ mit **Esc** geschlossen, öffnet die Leertaste sie wieder; in der Vorschau pfeift die Leertaste in der hervorgehobenen Spielart an (zuletzt gewählt: Simulieren oder Textmodus). Ist die Vorschau abgeschaltet, startet die Leertaste das Spiel gleich in der zuletzt gewählten Art.
 - Solange die Zeit läuft, erscheint in der Bildschirmmitte der **Kalenderstreifen** (siehe Artikel „Kalender & planbare Aktivitäten“); der Rest des Bildschirms ist dann unscharf und abgedunkelt, nur der **Pause**-Knopf bleibt bedienbar.
 - Der Button hat eine **feste Größe** und wechselt je nach Kontext die Beschriftung (Weiter / Pause / Simulieren / ▶ Neue Saison), ohne zu springen.
 - An wichtigen Ereignissen (**dein Spiel** – hier hält der Vorlauf unmittelbar vor dem Anpfiff an und öffnet das Match-Fenster im Vor-Anpfiff-Zustand –, **große Saison-Bewertung**, Saisonende) hält das Spiel automatisch an. Die Pause landet dabei **genau auf dem betreffenden Tag** (also z.B. **am Spieltag selbst**, nicht am Folgetag): Das angezeigte Datum in der Zentrale bleibt auf diesem Tag stehen, der Tageswechsel wird erst nachgeholt, sobald du den Vorlauf fortsetzt. Auch die drei Bewertungsrunden (Herbst, Winter, Saisonende) halten an und zeigen die Bewertungs-Show. Am Saisonende wird der **Weiter**-Button zu **„▶ Neue Saison"** und startet die Folgesaison samt fälliger Chronik-Meilensteine.
@@ -484,7 +485,7 @@ Zum Saisonende stellt die Redaktion für deine Liga und jede 1. Liga im Ausland 
     body: `## Eine Seite für jeden Wettbewerb
 Unter **Wettbewerbe › Liga, Pokal und International** siehst du jeden Wettbewerb im gleichen Aufbau: links groß die **Tabelle** (umschaltbar Gesamt / Heim / Auswärts / Form) bzw. beim Pokal der **Turnierbaum** oder die **Rundenliste** mit Rundenwahl, rechts die **Statistik** und darunter Saisonbilanz bzw. „Dein Weg“. Oben wählst du **Land**, **Saison** und **Wettbewerb**: alle Ligen aller Ebenen, Landespokal und Europapokale; DDR und Auslandsligen über die Länderwahl.
 
-Rechts stehen die **Bestenlisten** in einer Box mit Reitern. Bei Pokalen ist der Turnierbaum breiter; in einer **Ligaphase oder Gruppenphase** siehst du links die Tabellen und rechts die Begegnungen des gewählten Spieltags.
+Rechts oben stehen bei Ligen die **Reliefkarte des Landes** und die Box **Titelträger**: amtierender Meister und Pokalsieger (aus der Vorsaison), der Sieger des Supercups der Saison sowie Rekordmeister und Rekordpokalsieger bis zur Vorsaison. Darunter beginnen **Begegnungen** und **Bestenlisten** auf Höhe von Tabellenplatz 7; ihre Zeilen haben dieselbe Höhe wie die Tabellenzeilen und liegen mit ihnen auf einer Linie. Die **Bestenlisten** stehen in einer Box mit Reitern. Bei Pokalen ist der Turnierbaum breiter; in einer **Ligaphase oder Gruppenphase** siehst du links die Tabellen und rechts die Begegnungen des gewählten Spieltags.
 
 **Saisonstart:** Solange die laufende Saison noch keine Einträge hat, zeigt die Statistik rechts die **Vorsaison** desselben Wettbewerbs (im Kopf als „Vorsaison“ markiert). Ab dem ersten Spiel mit Toren oder Karten erscheint die laufende Saison.
 

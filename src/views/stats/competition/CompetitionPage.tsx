@@ -31,6 +31,7 @@ import Select from '../../../ui/Select';
 import { liveFixtures, resultsFor, winPoints, type TableMode } from '../../../game/leagueResults';
 import { MatchdayBox, fromTuple, type MdGame } from './MatchdayBox';
 import { RelegationStrip } from './RelegationStrip';
+import { TitleCrown, useCrownLayout } from './TitleCrown';
 import { relSnapshotInfo } from '../../../game/relegationView';
 import { leanIdxOf } from '../../../game/competitionCountry';
 
@@ -224,13 +225,19 @@ export function CompetitionPage({ g, start, onWatch, onReplayDraw, season: seaso
   // Eine Box „Bestenlisten“ mit Reitern statt sechs Einzelboxen (Wunsch Pascal, Paket 3); Pokale ohne
   // „Begegnungen“ bekommen dafür die breite Hauptbox (CSS .cmp-tabbed in 28-leagues.css).
   const statTabs = true;
+  // Karte + Titelträger über Begegnungen/Bestenlisten, rechte Boxen ab Tabellenplatz 7 auf dem Zeilenraster
+  // (Wunsch Pascal 12/2026, Mockup „2-zwei-boxen-7“) – nur Ligen mit Spieltagen und mindestens 10 Plätzen.
+  const crown = withMd && !euroMode && snap?.kind === 'league' && (snap.table?.length ?? 0) >= 10;
+  const pageRef = useRef<HTMLDivElement>(null);
+  useCrownLayout(pageRef, crown, `${country.cc}|${season}|${effKey}`);
   return (
     <TeamFlagCtx.Provider value={euro}>
-    <DashPage className={`cmp-page${withMd ? ' cmp-mdpage' : ''}${statTabs ? ' cmp-tabbed' : ''}`}>
+    <DashPage pageRef={pageRef} className={`cmp-page${withMd ? ' cmp-mdpage' : ''}${statTabs ? ' cmp-tabbed' : ''}${crown ? ' cmp-crowned' : ''}`}>
       <DashBox title={snap ? snap.label : 'Wettbewerb'} icon={snap?.kind === 'cup' ? 'trophy' : 'dashTabelle'} span={2} rows={2} right={header} className="cmp-main" info={start === 'euro' ? undefined : 'ligaLand'}>
         {fullName}
         {main}
       </DashBox>
+      {crown && <TitleCrown g={g} country={country} season={season} />}
       {withMd && <MatchdayBox g={g} season={season} games={mdGames} md={md} maxMd={maxMd} onMd={onMd}
         none={mdGames.length ? undefined : 'Für diese Saison liegen keine Einzelergebnisse vor.'} />}
       <StatsBox key={`st-${country.cc}-${season}-${effKey}`} g={g} snap={prevSnap ?? snap} prevOf={prevSnap ? season : undefined} tabbed={statTabs} noScorer={withMd && !!lean} />

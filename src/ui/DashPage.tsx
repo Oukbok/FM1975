@@ -5,15 +5,15 @@
 // Spalten/Reihen gehen (`span`, `rows`); der Inhalt einer Box scrollt intern,
 // die Seite selbst nie.
 // =============================================================================
-import { type ReactNode } from 'react';
+import { type ReactNode, type Ref } from 'react';
 import Icon, { type IconName } from '../components/Icon';
 import { InfoTip } from './InfoTip';
 import type { InfoKey } from '../data/infoTexts';
 import type { Screen } from '../shell/navigation';
 import { openScreen } from './screenOpener';
 
-export function DashPage({ children, rows = 2, className = '' }: { children: ReactNode; rows?: 1 | 2; className?: string }) {
-  return <div className={`dpage dpage-r${rows} ${className}`}>{children}</div>;
+export function DashPage({ children, rows = 2, className = '', pageRef }: { children: ReactNode; rows?: 1 | 2; className?: string; pageRef?: Ref<HTMLDivElement> }) {
+  return <div ref={pageRef} className={`dpage dpage-r${rows} ${className}`}>{children}</div>;
 }
 
 export function DashBox({
