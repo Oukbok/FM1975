@@ -34,6 +34,11 @@ export interface LeagueDef {
   conf: ContinentKey | 'eu';
   /** Spielbetrieb von–bis (Gründung, Krieg, Teilung); fehlt = Kontinentaldaten bzw. immer. */
   league?: [number, number][];
+  /**
+   * Aufgelöster Vorgängerstaat (Länderschlüssel der Weltdaten, z. B. 'Sowjetunion'): Beim Zerfall wechseln die
+   * Spieler seiner Vereine zum Verein derselben Stadt in diesem Land (game/worldYouth.ts `fallbackClub`).
+   */
+  prev?: string;
   /** Vereine der 1. Liga ab Saison (Startjahr), aufsteigend; ungerade Zahlen werden abgerundet. */
   size: [number, number][];
   /**
