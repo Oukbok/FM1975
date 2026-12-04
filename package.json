@@ -93,6 +93,7 @@
     "test:ethnicity": "node scripts/run-ts.mjs tests/ethnicity-test.ts",
     "test:former": "node scripts/run-ts.mjs tests/former-players-test.ts",
     "test:season": "node scripts/run-ts.mjs tests/season-test.ts",
+    "test:conference": "node scripts/run-ts.mjs tests/conference-test.ts",
     "test:form": "node scripts/run-ts.mjs tests/form-test.ts",
     "test:savecompat": "node scripts/run-ts.mjs tests/savecompat-test.ts",
     "test:languages": "node scripts/run-ts.mjs tests/languages-test.ts",

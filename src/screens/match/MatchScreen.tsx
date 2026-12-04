@@ -3,7 +3,8 @@
 // Links: Kopf-Bühne (Wappen, Ergebnis, Chancen-Meter, Uhr, Zeitleiste) und die
 // Ereignisliste mit Szenen-Blöcken. Rechts ein Raster 2 × 2 (Wunsch Pascal 12/2026,
 // Mockup 4): Aufstellung mit Reitern Team/Gegner/Taktik/Tabelle | Statistik mit
-// Schiedsrichter / Tabelle live (auch Ligaphase, Gruppe) | Beste Noten; darunter Knöpfe. Wechsel und Umstellungen laufen über
+// Schiedsrichter / Tabelle live (auch Ligaphase, Gruppe) | Konferenz (andere Spiele
+// des Spieltags, game/conference.ts); darunter Knöpfe. Wechsel und Umstellungen laufen über
 // den eigenen Wechsel-Bildschirm (changes/ChangesScreen.tsx).
 // =============================================================================
 import { WeatherGlyph } from '../../components/WeatherGlyph';
@@ -26,7 +27,8 @@ import { TickerList } from './board/TickerList';
 import { LineupBoard } from './board/LineupBoard';
 import { OptionsBox, optOn, SpeedButtons } from './board/OptionsBox';
 import { RefereeBox, TablePanel } from './board/SidePanels';
-import { BestGrades, LiveTableView } from './board/InfoBoxes';
+import { ConferenceView, LiveTableView } from './board/InfoBoxes';
+import { buildConference } from '../../game/conference';
 import { makeStopCheck, type StopOpts } from './board/stops';
 import { ChangesScreen, type ChangesTab } from './changes/ChangesScreen';
 
@@ -50,6 +52,8 @@ export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, on
   const nar = useMemo(() => new Narrator(sim, { mySide: side, suspense, markup: true }), [sim, side]);
   const [speed, setSpeed] = useState<TextSpeed>(settings.matchTextSpeed ?? 'normal');
   const [rtab, setRtab] = useState<RTab>('team');
+  // Andere Spiele des Spieltags, einmal beim Anpfiff durchgerechnet (Wunsch Pascal 4.12.2026)
+  const conf = useMemo(() => buildConference(g, info), [info.matchId]); // eslint-disable-line react-hooks/exhaustive-deps
   const [optsOpen, setOptsOpen] = useState(false);
   const [cs, setCs] = useState<{ tab?: ChangesTab; pane?: 'system' | 'taktik'; wasPaused: boolean } | null>(null);
   const [profile, setProfileRaw] = useState<string | null>(null);
@@ -154,11 +158,11 @@ export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, on
             </div>
             <div className="ms-panel tm-qbox">
               <div className="tm-box-head"><span>Tabelle live</span></div>
-              <div className="tm-qbody"><LiveTableView g={g} sim={sim} info={info} live window={5} /></div>
+              <div className="tm-qbody"><LiveTableView g={g} sim={sim} info={info} live window={5} conf={conf} /></div>
             </div>
             <div className="ms-panel tm-qbox">
-              <div className="tm-box-head"><span>Beste Noten</span></div>
-              <div className="tm-qbody"><BestGrades sim={sim} mySide={side} n={5} onPlayer={setProfile} /></div>
+              <div className="tm-box-head"><span>Konferenz</span></div>
+              <div className="tm-qbody"><ConferenceView g={g} sim={sim} info={info} conf={conf} /></div>
             </div>
           </div>
           {state.ended ? (

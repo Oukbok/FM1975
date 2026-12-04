@@ -393,3 +393,13 @@
 .tm-best-row .ms-grade { justify-self: end; }
 .tm-quad .tm-lt-foot .tm-dim { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tm-best-row { padding-right: 22px; }
+/* Konferenz: andere Spiele des Spieltags (Wunsch Pascal 4.12.2026) */
+.tm-conf { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tm-conf-list { flex: 1; min-height: 0; overflow-y: auto; }
+.tm-conf-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) 58px minmax(0, 1fr); gap: 10px; align-items: center; padding: 7px 18px; font-size: 17px; border-bottom: 1px solid var(--border-soft); }
+.tm-conf-min { color: var(--text-3); font-size: var(--fs-m); }
+.tm-conf-h, .tm-conf-a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-conf-h { text-align: right; }
+.tm-conf-s { text-align: center; font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+.tm-conf-row.new .tm-conf-s { color: var(--accent); }
+.tm-conf-last { flex: 0 0 auto; padding: 8px 18px; font-size: 15px; color: var(--text-3); border-top: 1px solid var(--border-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,8 +1,8 @@
 // =============================================================================
 // Rechte Spalte des Textmodus als Raster 2 × 2 (Wunsch Pascal 12/2026, Mockup 4):
-// Aufstellung | Statistik / Tabelle live | Beste Noten. Hier: Live-Tabelle (Liga
-// oder Ligaphase/Gruppe eines Pokals, aktueller Spielstand eingerechnet) und die
-// besten Noten beider Teams.
+// Aufstellung | Statistik / Tabelle live | Konferenz. Hier: Live-Tabelle (Liga oder
+// Ligaphase/Gruppe, eigener Stand und alle Konferenz-Spiele eingerechnet), Konferenz
+// (game/conference.ts) und die besten Noten beider Teams (derzeit nicht im Raster).
 // =============================================================================
 import ClubCrest from '../../../components/ClubCrest';
 import { euroFormat } from '../../../data/euroFormats';
@@ -16,6 +16,7 @@ import { cupStartYear, isV2 } from '../../../game/euroSetup';
 import type { OwnMatchInfo } from '../../../game/ownMatch';
 import type { Game } from '../../../game/state';
 import type { CupState } from '../../../types';
+import { confScore, type ConfGame } from '../../../game/conference';
 import { posGroupClass } from '../../../ui/positionBadges';
 import { fmtGrade, gradeCls, gradeEarly } from './LineupBoard';
 import { shortNamer } from '../names';
@@ -25,7 +26,7 @@ export interface LiveRow { id: string; before: number; played: number; gf: numbe
 export interface LiveTable { title: string; rows: LiveRow[] }
 
 /** Ligaphase oder Gruppe, in der dieses Spiel liegt (Europapokal oder nationaler Pokal mit Gruppen). */
-function findGroup(g: Game, info: OwnMatchInfo) {
+export function findGroup(g: Game, info: OwnMatchInfo) {
   const cups: [CupState, EuroCompId | null][] = [];
   if (info.kind === 'euro' && info.euroComp && isV2(g.euroCups?.[info.euroComp])) cups.push([g.euroCups![info.euroComp]!, info.euroComp]);
   if (isV2(g.cup)) cups.push([g.cup, null]);
@@ -38,8 +39,9 @@ function findGroup(g: Game, info: OwnMatchInfo) {
 }
 
 /** Tabelle vor dem Anpfiff bzw. live – Liga, Ligaphase oder Gruppe; sonst null (K.-o.-Spiel). */
-export function liveTable(g: Game, sim: MatchSim, info: OwnMatchInfo, live: boolean): LiveTable | null {
+export function liveTable(g: Game, sim: MatchSim, info: OwnMatchInfo, live: boolean, conf: ConfGame[] = []): LiveTable | null {
   const [hs, as] = sim.score();
+  const now = (c: ConfGame) => confScore(c, sim.period, sim.minute, sim.finished);
   const hId = sim.home.club.id, aId = sim.away.club.id;
   if (info.kind === 'liga') {
     const three = g.table.pointSystem === '3-point';
@@ -51,6 +53,7 @@ export function liveTable(g: Game, sim: MatchSim, info: OwnMatchInfo, live: bool
         r.played++; r.gf += f; r.ga += a; r.pts += f > a ? (three ? 3 : 2) : f === a ? 1 : 0;
       };
       add(hId, hs, as); add(aId, as, hs);
+      for (const c of conf) { const r = now(c); add(c.home, r.h, r.a); add(c.away, r.a, r.h); }
       rows.sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf);
     } else rows.sort((x, y) => x.before - y.before);
     return { title: 'Liga', rows };
@@ -62,15 +65,20 @@ export function liveTable(g: Game, sim: MatchSim, info: OwnMatchInfo, live: bool
   const str = (id: string) => teamStrength(g, id);
   const before = groupStandings(f.gr, winPts, tb, str);
   const pos = new Map(before.map((r, i) => [r.id, i + 1]));
-  const gr = live ? { ...f.gr, matches: f.gr.matches.map((m) => (m.id === info.matchId ? { ...m, hg: hs, ag: as } : m)) } : f.gr;
-  const now = live ? groupStandings(gr, winPts, tb, str) : before;
+  const cm = new Map(conf.map((c) => [c.id, now(c)]));
+  const gr = live ? { ...f.gr, matches: f.gr.matches.map((m) => {
+    if (m.id === info.matchId) return { ...m, hg: hs, ag: as };
+    const c = cm.get(m.id);
+    return c ? { ...m, hg: c.h, ag: c.a } : m;
+  }) } : f.gr;
+  const table = live ? groupStandings(gr, winPts, tb, str) : before;
   const title = f.round.kind === 'league' ? 'Ligaphase' : `Gruppe ${f.gr.name}`;
-  return { title, rows: now.map((r) => ({ id: r.id, before: pos.get(r.id) ?? 0, played: r.p, gf: r.gf, ga: r.ga, pts: r.pts })) };
+  return { title, rows: table.map((r) => ({ id: r.id, before: pos.get(r.id) ?? 0, played: r.p, gf: r.gf, ga: r.ga, pts: r.pts })) };
 }
 
 /** Tabelle als Zeilen; `window` = nur so viele Zeilen um den eigenen Verein. */
-export function LiveTableView({ g, sim, info, live, window }: { g: Game; sim: MatchSim; info: OwnMatchInfo; live: boolean; window?: number }) {
-  const t = liveTable(g, sim, info, live);
+export function LiveTableView({ g, sim, info, live, window, conf }: { g: Game; sim: MatchSim; info: OwnMatchInfo; live: boolean; window?: number; conf?: ConfGame[] }) {
+  const t = liveTable(g, sim, info, live, conf);
   if (!t) return <div className="tm-ev-empty">Keine Tabelle – dies ist ein K.-o.-Spiel ({info.competition}).</div>;
   const mine = g.managedClubId, opp = info.side === 'home' ? sim.away.club.id : sim.home.club.id;
   let from = 0, rows = t.rows;
@@ -121,6 +129,32 @@ export function BestGrades({ sim, mySide, n = 5, onPlayer }: { sim: MatchSim; my
           <span className={`ms-grade ${gradeCls(g)}`}>{fmtGrade(g)}</span>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Konferenz: die anderen Spiele desselben Spieltags mit Live-Stand, neue Tore kurz hervorgehoben. */
+export function ConferenceView({ g, sim, info, conf }: { g: Game; sim: MatchSim; info: OwnMatchInfo; conf: ConfGame[] }) {
+  if (!conf.length) return <div className="tm-ev-empty">Keine weiteren Spiele zur selben Zeit ({info.competition}).</div>;
+  const own = findGroup(g, info)?.gr.name;
+  const name = (id: string) => g.clubs[id]?.name ?? g.euroClubs?.[id]?.name ?? id;
+  const rows = conf.map((c) => ({ c, r: confScore(c, sim.period, sim.minute, sim.finished) }))
+    .sort((x, y) => Number(y.c.group === own) - Number(x.c.group === own));
+  const fresh = (m?: { period: number; minute: number }) => !!m && !sim.finished && m.period === Math.min(2, sim.period) && sim.minute - m.minute <= 2;
+  const latest = rows.filter((x) => x.r.last).sort((x, y) => (y.r.last!.period - x.r.last!.period) || (y.r.last!.minute - x.r.last!.minute))[0];
+  return (
+    <div className="tm-conf">
+      <div className="tm-conf-list">
+        {rows.map(({ c, r }) => (
+          <div key={c.id} className={`tm-conf-row ${fresh(r.last) ? 'new' : ''}`}>
+            <span className="tm-conf-min">{c.group && c.group !== own ? c.group : r.last ? `${r.last.minute}'` : ''}</span>
+            <span className="tm-conf-h">{name(c.home)}</span>
+            <b className="tm-conf-s">{r.h}:{r.a}</b>
+            <span className="tm-conf-a">{name(c.away)}</span>
+          </div>
+        ))}
+      </div>
+      {latest && <div className="tm-conf-last">{latest.r.last!.minute}. Minute: {latest.r.last!.h}:{latest.r.last!.a} in {name(latest.c.home)} – {name(latest.c.away)}</div>}
     </div>
   );
 }

@@ -175,14 +175,11 @@ export interface LightResult {
   red: [number, number];
 }
 
-/**
- * Hintergrundspiel inkl. Statistik. `ko`: K.-o.-Regel wie in der Match-Engine
- * (Rückspiel mit Gesamtstand/Auswärtstoren, Verlängerung, Elfmeterschießen).
- */
-export function lightMatch(
+/** Ergebnis eines Hintergrundspiels ohne Nebenwirkungen (gleiche Zufallsfolge wie `lightMatch`). */
+function lightCore(
   g: LightGame, cup: CupState, home: string, away: string, date: string, seedKey: string,
   ko?: (KoRule & { knockout: true }) | null,
-): LightResult {
+) {
   const year = Number(date.slice(0, 4));
   const r = rng(hashKey(`${cup.seed}:${seedKey}`));
   const hs = teamStrength(g, home), as = teamStrength(g, away);
@@ -211,6 +208,26 @@ export function lightMatch(
       penalties = { home: ph, away: pa };
     }
   }
+  return { hg, ag, decision, penalties, r, year, hs };
+}
+
+/** Nur das Endergebnis (Textmodus-Konferenz, game/conference.ts) – ändert nichts am Spielstand. */
+export function lightScore(
+  g: LightGame, cup: CupState, home: string, away: string, date: string, seedKey: string,
+): { hg: number; ag: number } {
+  const c = lightCore(g, cup, home, away, date, seedKey, null);
+  return { hg: c.hg, ag: c.ag };
+}
+
+/**
+ * Hintergrundspiel inkl. Statistik. `ko`: K.-o.-Regel wie in der Match-Engine
+ * (Rückspiel mit Gesamtstand/Auswärtstoren, Verlängerung, Elfmeterschießen).
+ */
+export function lightMatch(
+  g: LightGame, cup: CupState, home: string, away: string, date: string, seedKey: string,
+  ko?: (KoRule & { knockout: true }) | null,
+): LightResult {
+  const { hg, ag, decision, penalties, r, year, hs } = lightCore(g, cup, home, away, date, seedKey, ko);
 
   // --- Statistik ---
   const subs = year >= 2020 ? 4 : year >= 1995 ? 3 : 2;

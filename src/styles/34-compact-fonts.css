@@ -2170,6 +2170,10 @@
 [data-fs] .tm-lu .tm-cs-left-n { font-size: var(--fs-xl); }
 [data-fs] .tm-ref-foot > .tm-sec { font-size: var(--fs-m); }
 [data-fs] .tm-best-row { font-size: 17.6px; }
+[data-fs] .tm-conf-row { font-size: 17.6px; }
+[data-fs] .tm-conf-min { font-size: var(--fs-m); }
+[data-fs] .tm-conf-s { font-size: 20px; }
+[data-fs] .tm-conf-last { font-size: 17.6px; }
 
 /* 28-report.css */
 [data-fs] .mr2-top .ms-top-l { font-size: var(--fs-xl); }
