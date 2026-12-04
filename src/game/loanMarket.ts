@@ -21,7 +21,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { fmtPrice, fmtWage } from '../ui/format';
 import { isAiClub, squadOf } from './aiClubs';
 import { aiForeignRoom } from './aiForeign';
-import { borrowedBy, loanCandidates, MAX_BORROWED } from './aiLoans';
+import { borrowedBy, loanCandidates, maxBorrowed } from './aiLoans';
 import { noteSquad } from './aiSquadLog';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { inTransferWindow } from './transferTalks';
@@ -50,7 +50,7 @@ export function loanTakerFor(g: Game, p: Player, lender: Club, relaxed: boolean,
   const group = GROUP_OF[p.naturalPosition];
   const opts: { c: Club; s: number }[] = [];
   for (const c of Object.values(g.clubs)) {
-    if (c.id === lender.id || !isAiClub(g, c) || c.playerIds.length >= 26 || borrowedBy(g, c) >= MAX_BORROWED || !aiForeignRoom(g, c, p)) continue;
+    if (c.id === lender.id || !isAiClub(g, c) || c.playerIds.length >= 26 || borrowedBy(g, c) >= maxBorrowed(yearOf(g.calendar.currentDate)) || !aiForeignRoom(g, c, p)) continue;
     if ((c.reputation ?? 60) > (lender.reputation ?? 60) + (relaxed ? 12 : -4)) continue;
     const squad = squadOf(g, c);
     if (expectedRole(p, squad) === 'bench') continue;

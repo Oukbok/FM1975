@@ -258,6 +258,7 @@ function aiReport(game: Game) {
   if (aiPrev) {
     const prev = aiPrev;
     let transfers = 0, generated = 0, imports = 0, youth = 0, lower = 0, other = 0;
+    const lowerNames = new Set(Object.values(game.simClubs ?? {}).filter((c) => c.tier < 100).map((c) => c.name));
     const perClub = new Map<string, number>();
     for (const [id, cid] of now.club) {
       if (!prev.clubs.has(cid)) continue; // Aufsteiger mit neu aufgebautem Kader
@@ -269,7 +270,11 @@ function aiReport(game: Game) {
       else if (/_r\d{4}_/.test(id)) generated++;
       else if (/_t\d{4}_|_imp\d{4}_/.test(id)) imports++;
       else if (/_uk\d{4}_/.test(id)) lower++;
-      else other++;
+      else {
+        // Echte Weltspieler (game/starMarket.ts): Herkunft nach dem letzten Wechsel – Verein der Liga darunter oder Ausland.
+        const from = game.players[id]?.history?.transfers?.slice(-1)[0]?.fromClub;
+        if (from && lowerNames.has(from)) lower++; else if (from) imports++; else other++;
+      }
     }
     const arrivals = transfers + generated + imports + youth + lower + other;
     const n = [...now.clubs].filter((c) => prev.clubs.has(c)).length || 1;
@@ -279,7 +284,9 @@ function aiReport(game: Game) {
       if (h.to >= prev.date && h.to < now.date) { coach++; if (h.reason === 'entlassen') sacked++; }
     }
     const counts = [...perClub.values()].sort((a, b) => a - b);
-    console.log(`   KI Zugänge ${arrivals} (Ø ${(arrivals / n).toFixed(1)}/Verein, min ${counts[0] ?? 0} max ${counts[counts.length - 1] ?? 0}) | Wechsel Liga ${transfers} | unterklassig ${lower} | Ausland ${imports} | Jugend ${youth} | generiert ${generated} (${(generated / Math.max(1, arrivals) * 100).toFixed(0)} %) | sonst ${other} | Trainerwechsel ${coach} (entlassen ${sacked})`);
+    const lp = [...now.club.keys()].map((id) => game.players[id]).filter((p) => !!p);
+    const foreign = lp.filter((p) => p.nationality !== 'GER').length / Math.max(1, lp.length);
+    console.log(`   KI Zugänge ${arrivals} (Ø ${(arrivals / n).toFixed(1)}/Verein, min ${counts[0] ?? 0} max ${counts[counts.length - 1] ?? 0}) | Wechsel Liga ${transfers} | unterklassig ${lower} | Ausland ${imports} | Jugend ${youth} | generiert ${generated} (${(generated / Math.max(1, arrivals) * 100).toFixed(0)} %) | sonst ${other} | Ausländer im Kader ${(foreign * 100).toFixed(0)} % | Trainerwechsel ${coach} (entlassen ${sacked})`);
     const L = game.aiSquadLog?.find((e) => e.season === game.season);
     if (L) {
       console.log(`   KI-Verträge früh verlängert ${L.early} (abgelehnt ${L.refused}) | Altstars auslaufen ${L.letGo} | Bosman-Verkäufe ${L.bosmanSales} | Vorverträge ${L.pre} | Abgänge Vertragsende ablösefrei ${L.freeLeaves} / mit Ablöse ${L.paidLeaves} | Leihen ${L.loans} (mit Option ${L.loanOptions ?? 0}, gezogen ${L.loanBuys}, von dir ${L.loansFromYou})${process.env.HUMAN ? ` | Jobangebote an dich ${L.jobOffers}` : ''}`);

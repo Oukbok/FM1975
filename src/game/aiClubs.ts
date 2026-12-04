@@ -9,8 +9,8 @@
 //     Verkäuferposition, Rekordkurve; Spielerinteresse entscheidet mit),
 //   • im Ausland kaufen, wenn im Inland nichts passt,
 //   • Überzählige auf die Transferliste setzen bzw. abgeben.
-// Mengen orientieren sich an der Bundesliga: etwa 3–8 Zugänge je Verein und
-// Saison. Generierte Nachrücker (game/squads.ts) sind nur noch der Notnagel zum
+// Mengen je Epoche (`aiMarketEra`): bis 1995 etwa 5–6 Zugänge je Verein und
+// Saison, nach Bosman mehr und mehr aus dem Ausland. Generierte Nachrücker (game/squads.ts) sind nur noch der Notnagel zum
 // Ende des Sommerfensters. Der eigene Verein wird nie angefasst (nur in der
 // Simulation ohne Oberfläche, `simAutoManage`).
 // =============================================================================
@@ -66,9 +66,20 @@ export interface AiMarketState {
 
 const SUMMER_DAYS = new Set(['07-03', '07-10', '07-17', '07-24', '07-31', '08-07', '08-14', '08-21', '08-28']);
 const WINTER_DAYS = new Set(['01-08', '01-15', '01-22', '01-29']);
-const MAX_IN_SUMMER = 5;
-const MAX_IN_SEASON = 7;
-const MAX_IN_WINTER = 2;
+/**
+ * Wechselbereitschaft je Epoche (Wunsch Pascal 12/2026: „wie in echt“). Grobe Sollwerte für Zugänge je
+ * Erstligist und Saison (Kaderlisten): bis 1995 etwa 5–6, nach Bosman 7–8, ab 2005 8–10 (inkl. Leihen).
+ * `summer`/`season`/`winter` = Höchstzahl Käufe, `act` = Chance je Markttag, `pAbroad` = Anteil der
+ * Suche im Ausland (Ausländerregel der Saison begrenzt zusätzlich), `keep` = Kadergröße, ab der
+ * Ergänzungsspieler im Sommer abgegeben werden, `need` = Bedarf, ab dem im Sommer gekauft wird
+ * (nach Bosman niedriger: Vereine verstärken sich öfter und geben dafür Ergänzungsspieler ab).
+ */
+export function aiMarketEra(year: number): { summer: number; season: number; winter: number; act: number; pAbroad: number; keep: number; need: number } {
+  if (year < 1985) return { summer: 5, season: 7, winter: 2, act: 0.6, pAbroad: 0.15, keep: 25, need: 8 };
+  if (year < 1995) return { summer: 5, season: 7, winter: 2, act: 0.62, pAbroad: 0.25, keep: 25, need: 8 };
+  if (year < 2005) return { summer: 6, season: 8, winter: 2, act: 0.7, pAbroad: 0.5, keep: 25, need: 6 };
+  return { summer: 7, season: 10, winter: 3, act: 0.75, pAbroad: 0.55, keep: 25, need: 5 };
+}
 /** Größter Kader, mit dem noch eingekauft wird. */
 const BUY_SQUAD_MAX = 26;
 
@@ -168,6 +179,7 @@ function marketRound(g: Game, today: string, winter: boolean, rng: () => number)
     pool: clubs.filter((c) => c.playerIds.length > MIN_SQUAD - 1).flatMap((c) => squadOf(g, c)),
   };
   const firstSummer = !winter && today.slice(5) === '07-03';
+  const era = aiMarketEra(year);
   for (const club of shuffle(clubs, rng)) {
     const squad = squadOf(g, club);
     const a = assessSquad(squad, club.tactics?.formation, winter ? 60 : 9999);
@@ -181,15 +193,17 @@ function marketRound(g: Game, today: string, winter: boolean, rng: () => number)
     // Zu große Kader: Überzählige abgeben (unterklassig/Ausland).
     if (club.playerIds.length > BUY_SQUAD_MAX) sellSurplus(g, club, a, today, 1);
     else if (!winter && club.playerIds.length >= 24) releaseVeteran(g, club, squad, a, today);
+    // Sommer: Wer mehr Spieler hat, als er braucht, gibt einen Ergänzungsspieler ab (Platz für Zugänge).
+    if (!winter && club.playerIds.length > era.keep && rng() < 0.5) sellSurplus(g, club, a, today, 1);
     const got = m.arrivals[club.id] ?? 0;
     // Topvereine holen im Sommer gezielt Stars kleinerer Vereine (game/aiStarMarket.ts).
-    if (!winter && got < MAX_IN_SUMMER && poachStar(ctx, club, a)) { m.arrivals[club.id] = got + 1; continue; }
+    if (!winter && got < era.summer && poachStar(ctx, club, a)) { m.arrivals[club.id] = got + 1; continue; }
     // Zu dünner Kader: Breite hat Vorrang vor Grenzen und Zufall (sonst füllen generierte Nachrücker auf).
     const short = !winter && club.playerIds.length < MIN_SQUAD;
-    if (!short && (got >= MAX_IN_SEASON || (!winter && got >= MAX_IN_SUMMER) || (winter && got >= winterBase(m, club) + MAX_IN_WINTER))) continue;
+    if (!short && (got >= era.season || (!winter && got >= era.summer) || (winter && got >= winterBase(m, club) + era.winter))) continue;
     const need = a.order[0];
-    if (!need || need.score < (winter ? 14 : short ? 4 : 8)) continue;
-    if (!short && rng() > (winter ? 0.5 : 0.6)) continue; // nicht jeder Verein schlägt an jedem Markttag zu
+    if (!need || need.score < (winter ? 14 : short ? 4 : era.need)) continue;
+    if (!short && rng() > (winter ? 0.5 : era.act)) continue; // nicht jeder Verein schlägt an jedem Markttag zu
     if (actOnNeed(ctx, club, a, need)) m.arrivals[club.id] = got + 1;
   }
 }
@@ -221,7 +235,7 @@ function actOnNeed(ctx: RoundCtx, club: Club, a: SquadAssessment, need: GroupNee
   if (prospect && prospect.overall >= youthBar && (phil !== 'einkauf' || !canBuy)) return promote(ctx, club, prospect, need);
   if (canBuy) {
     // Herkunft des Zugangs: Ligakonkurrent, unterklassiger Verein oder Ausland (je nach Epoche).
-    const pAbroad = ctx.year < 1985 ? 0.15 : ctx.year < 1995 ? 0.25 : ctx.year < 2005 ? 0.38 : 0.45;
+    const pAbroad = aiMarketEra(ctx.year).pAbroad;
     const pLower = need.quality ? 0.12 : phil === 'jugend' ? 0.5 : 0.38;
     const r = ctx.rng();
     const order: ('liga' | 'unten' | 'ausland')[] = r < pAbroad ? ['ausland', 'liga', 'unten']
@@ -361,14 +375,13 @@ function buyExternal(ctx: RoundCtx, club: Club, need: GroupNeed, want: { min: nu
   const { g, rng, year, today } = ctx;
   const lower = kind === 'unten';
   if (!lower && ddrBorderClosed(g, today) && isDdrClub(g, club.id)) return false; // DDR-Start: vor dem Mauerfall keine Zugänge aus dem Ausland
-  // Im Ausland zuerst echte Weltspieler (game/starMarket.ts), sonst wie bisher ein erzeugter Zugang.
-  // Gehaltsspielraum wie bei jedem Kauf (`aiCanPay`): nur Weltspieler, deren Forderung der Verein trägt.
-  if (!lower) {
-    const real = buyWorldPlayer(g, club, need.group, want, need.quality, today, rng, (p, wage) => aiCanPay(g, club, wage, year, 0, p));
-    if (real) {
-      reportDeal(ctx, `${club.name} holt ${real.p.fullName} (${real.p.nationality}) von ${real.from} (${fmtPrice(real.fee)})`, real.fee, real.p.fullName, club, real.from, need, real.p.id);
-      return true;
-    }
+  // Zuerst echte Weltspieler (game/starMarket.ts): im Ausland bzw. bei den Vereinen der Liga darunter;
+  // sonst wie bisher ein erzeugter Zugang. Gehaltsspielraum wie bei jedem Kauf (`aiCanPay`).
+  const real = buyWorldPlayer(g, club, need.group, want, need.quality, today, rng, (p, wage) => aiCanPay(g, club, wage, year, 0, p), kind);
+  if (real) {
+    reportDeal(ctx, lower ? `${club.name} holt ${real.p.fullName} von ${real.from} (${fmtPrice(real.fee)})`
+      : `${club.name} holt ${real.p.fullName} (${real.p.nationality}) von ${real.from} (${fmtPrice(real.fee)})`, real.fee, real.p.fullName, club, real.from, need, real.p.id);
+    return true;
   }
   const from = lower ? lowerClubName(g, rng) : 'Ausland';
   if (!from) return false;
