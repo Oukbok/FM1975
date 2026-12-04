@@ -33,7 +33,9 @@ FRAMES = {
     '2000': dict(top=300, bottom=300, chunk=64, caps=[(108, 270, 'bottom', 'left'), (1266, 1428, 'bottom', 'right'),
                                                      (630, 906, 'bottom', 'center'), (715, 820, 'top', 'center')]),
     '2010': dict(top=300, bottom=300, chunk=64, caps=[(515, 1015, 'bottom', 'center'), (1380, 1428, 'bottom', 'right')]),
-    '2020': dict(top=300, bottom=300, chunk=64, caps=[(730, 830, 'top', 'center'), (108, 240, 'top', 'left')]),
+    # 2020: ohne Kamera oben mittig und ohne Taste auf der Oberkante (wirkt sonst zu sehr wie ein
+    # bekanntes Markengerät, Wunsch Pascal) – erase = Bereiche, die durchsichtig werden
+    '2020': dict(top=300, bottom=300, chunk=64, caps=[], erase=[(100, 0, 260, 33)]),
 }
 SIDE_Y = 400  # y-Start des Randstücks links/rechts
 CORNER = 140  # Ecken-Kappe: Randbreite + 140 px in beide Richtungen
@@ -46,6 +48,14 @@ def load(path: Path) -> np.ndarray:
     zone = np.zeros(pink.shape, bool)
     zone[T - 6:H - B + 6, L - 6:W - R + 6] = True
     a[pink & zone, 3] = 0                      # Bildschirmfläche durchsichtig
+    # Rand der Fläche: 3 px mehr durchsichtig (die helle Bildschirmfläche im CSS reicht darunter)
+    # und Magenta-Saum der Kanten entfärben, sonst bleibt eine rosa Linie / helle Punkte stehen
+    a[T - 3:H - B + 3, L - 3:W - R + 3, 3] = 0
+    ring = np.zeros(pink.shape, bool)
+    ring[T - 10:H - B + 10, L - 10:W - R + 10] = True
+    tint = ring & (r - g > 12) & (b - g > 12)
+    a[tint, 0] = a[tint, 1]
+    a[tint, 2] = a[tint, 1]
     return a
 
 
@@ -57,6 +67,8 @@ def main(src: Path) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for year, f in FRAMES.items():
         a = load(src / f'{year}.png')
+        for (x0, y0, x1, y1) in f.get('erase', []):
+            a[y0:y1, x0:x1, 3] = 0
         c, s = f['chunk'], 64
         e = np.zeros((T + s + B, L + c + R, 4), np.uint8)
         rows = [(0, T, 0, T), (T, T + s, SIDE_Y, SIDE_Y + s), (T + s, T + s + B, H - B, H)]
