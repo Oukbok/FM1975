@@ -104,6 +104,10 @@ interface Ctx {
   pw: Map<string, number>;
   /** Übersee-Länder (game/overseasLeagues.ts): kaufen im freien Markt nur im eigenen Land, Stars aus aller Welt nur über `overseasMarket`. */
   ovs: Set<string>;
+  /** Zwischenspeicher `clubsIn` je Land/Fenster (gilt für ein Fenster; Vereinsstärken ändern sich darin nicht). */
+  memo: Map<string, [ClubLite[], ClubLite[]]>;
+  /** Stärken der Profis je Verein absteigend (`atLeast`; `relocate` verwirft die Einträge beider Vereine). */
+  ovsOf: Map<string, number[]>;
 }
 const powerOf = (c: Ctx, id: string) => c.pw.get(id) ?? 0.6;
 
@@ -122,6 +126,7 @@ function relocate(c: Ctx, w: Tup, from: ClubLite, to: ClubLite, fee: number, kin
   const l = c.byClub.get(from.id); if (l) { const i = l.indexOf(w); if (i >= 0) l.splice(i, 1); }
   (c.byClub.get(to.id) ?? c.byClub.set(to.id, []).get(to.id)!).push(w);
   move(w, to.id);
+  c.ovsOf.delete(from.id); c.ovsOf.delete(to.id);
   c.moved.add(w[F.id] as string);
   log(c.g, c.date(), w, c.year, from.id, to.id, kind === '' ? fee : 0, kind);
   return true;
@@ -134,12 +139,21 @@ function pick<T>(xs: T[], r: () => number): T | undefined { return xs.length ? x
  * Spieler, der schon etwa so gut ist (Stärke ≥ ov − 3), macht den Verein deutlich weniger
  * wahrscheinlich – keine feste Grenze, aber Spitzenvereine sammeln nicht beliebig viele Stars.
  */
+/** Profis eines Vereins mit Stärke ≥ `min` (absteigend sortierte Stärken je Verein, zwischengespeichert bis zum nächsten Wechsel). */
+function atLeast(c: Ctx, clubId: string, min: number): number {
+  let ovs = c.ovsOf.get(clubId);
+  if (!ovs) { ovs = (c.byClub.get(clubId) ?? []).filter((t) => !t[F.youth]).map((t) => t[F.ov] as number).sort((a, b) => b - a); c.ovsOf.set(clubId, ovs); }
+  let a = 0, b = ovs.length;
+  while (a < b) { const m = (a + b) >> 1; if (ovs[m] >= min) a = m + 1; else b = m; }
+  return a;
+}
+
 function pickRoomy(c: Ctx, xs: ClubLite[], ov: number): ClubLite | undefined {
   if (!xs.length) return undefined;
   // Kaufkraft (Wunsch Pascal: das Ausland verhält sich nach Geld): reiche Vereine ziehen an; Platz für
   // Spieler dieser Klasse wächst mit der Kaufkraft (Gehaltsrahmen) – darüber wird der Verein kaum noch gewählt.
   const ws = xs.map((x) => {
-    const k = (c.byClub.get(x.id) ?? []).filter((t) => !t[F.youth] && (t[F.ov] as number) >= ov - 3).length;
+    const k = atLeast(c, x.id, ov - 3);
     const p = powerOf(c, x.id);
     const cap = Math.round(2 + 3 * Math.min(2, p));
     return Math.pow(p, 1.3) / Math.pow(1 + 0.6 * k, 2) * (k >= cap ? 0.08 : 1);
@@ -149,22 +163,37 @@ function pickRoomy(c: Ctx, xs: ClubLite[], ov: number): ClubLite | undefined {
   return xs[xs.length - 1];
 }
 
+/** Vereine mit lo ≤ Stärke ≤ hi als Ausschnitt der nach Stärke absteigend sortierten Liste (Binärsuche statt Filter über alle). */
+function band(c: Ctx, lo: number, hi: number): ClubLite[] {
+  const L = c.list;
+  const first = (pred: (x: ClubLite) => boolean) => { let a = 0, b = L.length; while (a < b) { const m = (a + b) >> 1; if (pred(L[m])) b = m; else a = m + 1; } return a; };
+  return L.slice(first((x) => x.strength <= hi), first((x) => x.strength < lo));
+}
+
 /**
  * Vereine im Stärkefenster (eigenes Land bevorzugt). `buyer` = `from` kauft (Kandidaten sind Verkäufer), sonst
  * sind die Kandidaten Ziele für einen Spieler von `from`. Übersee-Vereine bekommen im freien Markt nur Spieler
  * aus dem eigenen Land (ihre Stars aus aller Welt kommen über `overseasMarket`); verkaufen dürfen sie überallhin.
  */
 function clubsIn(c: Ctx, from: ClubLite, lo: number, hi: number, homeShare: number, buyer = false): ClubLite[] {
-  const foreignOvs = (x: ClubLite) => (buyer ? c.ovs.has(from.country) : c.ovs.has(x.country)) && x.country !== from.country;
-  const cands = c.list.filter((x) => x.id !== from.id && x.strength >= lo && x.strength <= hi && !closed(c, from, x) && !foreignOvs(x));
-  const home = cands.filter((x) => x.country === from.country);
+  // Je Land und Fenster einmal rechnen (hängt nur vom Land ab), danach nur `from` herausnehmen – gleiche Reihenfolge wie vorher.
+  const key = `${from.country}|${lo}|${hi}|${buyer ? 1 : 0}`;
+  let m = c.memo.get(key);
+  if (!m) {
+    const foreignOvs = (x: ClubLite) => (buyer ? c.ovs.has(from.country) : c.ovs.has(x.country)) && x.country !== from.country;
+    const all = band(c, lo, hi).filter((x) => !closed(c, from, x) && !foreignOvs(x));
+    m = [all, all.filter((x) => x.country === from.country)];
+    c.memo.set(key, m);
+  }
+  const cands = m[0].filter((x) => x.id !== from.id);
+  const home = m[1].filter((x) => x.id !== from.id);
   return home.length && c.r() < homeShare ? home : cands;
 }
 
 /** Wie `clubsIn`, dazu reiche Vereine (Kaufkraft ≥ 1,6, Investoren) bis 4 Punkte unter dem Fenster – Geld kauft Klasse. */
 function richIn(c: Ctx, from: ClubLite, lo: number, hi: number, homeShare: number): ClubLite[] {
   const base = clubsIn(c, from, lo, hi, homeShare);
-  const extra = c.list.filter((x) => x.id !== from.id && x.level === 1 && !c.ovs.has(x.country) && x.strength >= lo - 4 && x.strength < lo && powerOf(c, x.id) >= 1.6 && powerOf(c, x.id) > powerOf(c, from.id) && !closed(c, from, x));
+  const extra = band(c, lo - 4, lo - 1e-9).filter((x) => x.id !== from.id && x.level === 1 && !c.ovs.has(x.country) && powerOf(c, x.id) >= 1.6 && powerOf(c, x.id) > powerOf(c, from.id) && !closed(c, from, x));
   return extra.length ? [...base, ...extra] : base;
 }
 
@@ -278,7 +307,7 @@ function context(g: Game, pool: Tup[], clubs: Map<string, ClubLite>, year: numbe
   const pw = new Map<string, number>();
   for (const x of clubs.values()) pw.set(x.id, clubPower(g, x, year));
   const ovs = new Set(Object.values(g.world?.countries ?? {}).filter((x) => x.ovs).map((x) => x.name));
-  return { g, year, r, clubs, list: [...clubs.values()].sort((a, b) => b.strength - a.strength), byClub, date, moved: new Set(), pw, ovs };
+  return { g, year, r, clubs, list: [...clubs.values()].sort((a, b) => b.strength - a.strength), byClub, date, moved: new Set(), pw, ovs, memo: new Map(), ovsOf: new Map() };
 }
 
 /** Sommerfenster (aus `worldPoolSeason`, nach Entwicklung/Karriereende, vor dem Nachführen der Kader). */

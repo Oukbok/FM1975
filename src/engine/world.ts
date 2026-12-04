@@ -287,7 +287,13 @@ export function advanceWorldSeason(
   w.participants = participants;
   w.history.push(rec);
   if (w.history.length > 60) w.history.shift();
-  for (let i = 0; i < w.history.length - WORLD_DEEP_KEEP; i++) delete w.history[i].deep;
+  for (let i = 0; i < w.history.length - WORLD_DEEP_KEEP; i++) {
+    delete w.history[i].deep;
+    // Bestenlisten der schlanken 1.-Liga-Länder (`ovs`, ~170 Länder) nur WORLD_DEEP_KEEP Saisons (Spielstand-Größe);
+    // ältere Saisons rechnet die Anzeige aus den Ergebnissen nach (competitionCountry.ts archivedStats).
+    const ps = w.history[i].pstats;
+    if (ps) for (const k of Object.keys(ps)) if (w.countries[k.slice(0, k.lastIndexOf('|'))]?.ovs) delete ps[k];
+  }
   for (let i = 0; i < w.history.length - WORLD_TABLES_KEEP; i++) { delete w.history[i].tables; delete w.history[i].divs; delete w.history[i].cups; delete w.history[i].scorers; delete w.history[i].pstats; delete w.history[i].rel; }
   return { notes, participants };
 }

@@ -66,22 +66,40 @@ interface ClubDist { clubId: string; played: number; sorted: WP[]; gl: number[];
  * Spielerpool darf sich im Abschnitt nicht ändern. Schlüssel = Wettbewerb + Vereine + alle Ergebnisse.
  */
 let memo: Map<string, ClubDist[]> | null = null;
+/** Kader je Verein (Profis, Pool-Reihenfolge), einmal je Abschnitt statt je Liga durch den ganzen Pool. */
+let squadMemo: Map<string, WP[]> | null = null;
+let squadFirst: Map<string, number> | null = null;
 /** Zwischenspeicher leeren (game/resetModuleState.ts). */
-export function clearLeanMemo(): void { memo = null; }
+export function clearLeanMemo(): void { memo = null; squadMemo = null; squadFirst = null; }
 export function withLeanMemo<T>(fn: () => T): T {
   if (memo) return fn();
   memo = new Map();
-  try { return fn(); } finally { memo = null; }
+  try { return fn(); } finally { memo = null; squadMemo = null; squadFirst = null; }
 }
 
 function distribute(g: Game, clubIds: string[], list: ScoredGame[], tag: string): ClubDist[] {
   const pool = g.worldPool!.p;
-  const clubs = new Set(clubIds);
   const squads = new Map<string, WP[]>();
-  for (const w of pool) {
-    if (w[W.youth] || !clubs.has(w[W.club])) continue;
-    const l = squads.get(w[W.club]);
-    if (l) l.push(w); else squads.set(w[W.club], [w]);
+  if (memo) {
+    if (!squadMemo) {
+      squadMemo = new Map(); squadFirst = new Map();
+      pool.forEach((w, i) => {
+        if (w[W.youth]) return;
+        const l = squadMemo!.get(w[W.club]);
+        if (l) l.push(w); else { squadMemo!.set(w[W.club], [w]); squadFirst!.set(w[W.club], i); }
+      });
+    }
+    // Reihenfolge wie der Durchlauf über den Pool: Vereine in der Reihenfolge ihres ersten Spielers.
+    const ids = [...new Set(clubIds)].filter((id) => squadMemo!.has(id));
+    ids.sort((a, b) => squadFirst!.get(a)! - squadFirst!.get(b)!);
+    for (const id of ids) squads.set(id, squadMemo.get(id)!);
+  } else {
+    const clubs = new Set(clubIds);
+    for (const w of pool) {
+      if (w[W.youth] || !clubs.has(w[W.club])) continue;
+      const l = squads.get(w[W.club]);
+      if (l) l.push(w); else squads.set(w[W.club], [w]);
+    }
   }
   const goals = new Map<string, number>(), games = new Map<string, number>(), clean = new Map<string, number>();
   for (const x of list) {
