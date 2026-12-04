@@ -2020,13 +2020,20 @@ Tor, Innenverteidigung, Außenverteidigung, Mittelfeld, Flügel, Sturm. Die Form
 ### Wie der Bedarf gedeckt wird
 1. **Jugend**, wenn ein Talent ab 17 gut genug ist (Trainer mit Jugend-Philosophie sind großzügiger). Sie ziehen zum Saisonstart zusätzlich ihr bestes Talent hoch.
 2. **Kauf bei einem anderen KI-Verein:** Ablöse über die Verhandlungslogik des Transfermarkts (Marktwert, Rekordkurve, Vertragslaufzeit, Bedeutung im Kader). Wer sonst selbst eine Lücke hätte, gibt nur zur vollen Forderung ab. Der Spieler muss wollen (Vereinsgröße, Aussicht auf Spielzeit).
-3. **Kauf bei einem unterklassigen Verein** (jünger, etwas schwächer, günstiger).
-4. **Kauf im Ausland** – in den 70ern selten, ab den 2000ern häufig.
+3. **Kauf bei einem Verein der Liga darunter** (z. B. 2. Liga): jünger, etwas schwächer, günstiger. Gekauft wird ein echter Spieler dieser Vereine.
+4. **Kauf im Ausland** – in den 70ern selten, nach dem Bosman-Urteil etwa jeder zweite Versuch. Auch hier sind es echte Spieler ausländischer Vereine, begrenzt durch die Ausländerregel der Saison.
+
+Bei jedem Kauf muss der Spieler **selbst wollen** (Vereinsgröße, Liga, Aussicht auf Spielzeit, Heimat, Rivalität, Ehrgeiz), und seine Gehaltsforderung muss in den **Gehaltsrahmen** des Vereins passen. Die Ablöse kommt aus dem **Transferbudget** (Kontostand über der Reserve, gemessen am Umsatz). So stellt jeder Verein einen Kader zusammen, der zu seinen Mitteln und seinem Anspruch passt: Große Vereine holen Stars, kleine finden ihre Spieler eher bei Zweitligisten.
 
 Spitzentransfers anderer Vereine stehen in der Zeitung (Zentrale › Presse); die übrigen Wechsel stehen in der Nachricht zum Fensterschluss.
 
-### Mengen
-Höchstens fünf Zugänge im Sommer, zwei im Winter, sieben pro Saison. Im Schnitt sind es drei bis fünf Zugänge je Verein und Saison (Jugend eingerechnet) – wie in der 1. Liga.
+### Mengen je Epoche
+Wie viel gewechselt wird, hängt von der Zeit ab:
+- **Bis 1995:** höchstens fünf Zugänge im Sommer, zwei im Winter, sieben pro Saison. Ein Verein kauft nur bei klarem Bedarf.
+- **1995–2004 (nach Bosman):** bis zu sechs im Sommer und acht pro Saison. Die Vereine verstärken sich öfter und geben dafür Ergänzungsspieler ab.
+- **Ab 2005:** bis zu sieben im Sommer, drei im Winter und zehn pro Saison.
+
+Hat ein Verein im Sommer mehr als 25 Spieler, gibt er an Markttagen gern einen Ergänzungsspieler an einen kleineren Verein oder ins Ausland ab. Topvereine im Ausland kaufen Leistungsträger aus der Liga: bis 1995 höchstens vier je Sommer, danach sieben, ab 2005 zehn.
 
 ### Abgänge
 Überzählige einer Gruppe kommen auf die **Transferliste** (für dich und die Konkurrenz sichtbar). Ist der Kader zu groß, werden die schwächsten oder ältesten abgegeben; im Sommer verabschieden sich Routiniers über 32, die nicht mehr mithalten, zu unterklassigen Vereinen.
@@ -2070,7 +2077,7 @@ Ab 1995/96 verkaufen KI-Vereine Spieler, die nicht verlängern wollen, lieber im
 Ab Bosman unterschreiben auslaufende Spieler zwischen Mitte Januar und Mitte März einen **Vorvertrag** bei einem anderen KI-Verein und wechseln am 1. Juli ablösefrei. Dasselbe kann mit deinen Spielern passieren (siehe Verträge). In der Liga sind das in den ersten Bosman-Jahren etwa 6–7 pro Saison, ab 2005 rund 9 und heute etwa 11 – vor allem Spieler, die eine Verlängerung abgelehnt haben.
 
 ### Leihen
-Größere Vereine verleihen junge Ersatzspieler (18–22 Jahre, außerhalb der ersten 15) für eine Saison an kleinere Ligavereine mit Bedarf auf ihrer Position. Dort sammeln sie Spielpraxis – Einsatzminuten treiben die Entwicklung. In den 70ern war das selten, ab den 90ern üblich. Ab 2000 gibt es gelegentlich eine **Kaufoption**: Hat der Spieler beim Leihverein regelmäßig in der Startelf gestanden oder gute Noten bekommen und gibt die Kasse die Ablöse her, zieht der Leihverein sie zum Saisonende – das passiert bei gut einem Viertel der vereinbarten Optionen (bei Stammspielern meist, bei Ergänzungsspielern selten, bei kaum eingesetzten fast nie). Sonst kehrt der Spieler zum Stammverein zurück.
+Größere Vereine verleihen junge Ersatzspieler (18–22 Jahre, außerhalb der ersten 15) für eine Saison an kleinere Ligavereine mit Bedarf auf ihrer Position. Ein Verein nimmt höchstens zwei Leihspieler auf, ab 2005 drei. Dort sammeln sie Spielpraxis – Einsatzminuten treiben die Entwicklung. In den 70ern war das selten, ab den 90ern üblich. Ab 2000 gibt es gelegentlich eine **Kaufoption**: Hat der Spieler beim Leihverein regelmäßig in der Startelf gestanden oder gute Noten bekommen und gibt die Kasse die Ablöse her, zieht der Leihverein sie zum Saisonende – das passiert bei gut einem Viertel der vereinbarten Optionen (bei Stammspielern meist, bei Ergänzungsspielern selten, bei kaum eingesetzten fast nie). Sonst kehrt der Spieler zum Stammverein zurück.
 
 Auch bei dir fragen KI-Vereine an, ob sie einen deiner jungen Ergänzungsspieler ausleihen dürfen. Du entscheidest in den Nachrichten: ausleihen (ab 2000 wahlweise mit Kaufoption) oder ablehnen.
 

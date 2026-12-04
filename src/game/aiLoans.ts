@@ -36,6 +36,8 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 const LOAN_DAYS = new Set(['07-27', '08-17', '01-19']);
 /** Höchstens so viele Leihspieler je KI-Verein (zusätzlich die Grenzen aus data/loanRules.ts). */
 export const MAX_BORROWED = 2;
+/** Ab 2005 nehmen Vereine bis zu drei Leihspieler auf und verleihen bis zu drei je Markttag (Leihen werden üblich). */
+export const maxBorrowed = (year: number) => (year >= 2005 ? 3 : MAX_BORROWED);
 
 /** Wie häufig Leihen in der Epoche sind (0–1). */
 export function loanEra(year: number): number {
@@ -59,7 +61,7 @@ export function loanTaker(g: Game, p: Player, lender: Club): Club | null {
   const group = GROUP_OF[p.naturalPosition];
   let best: Club | null = null, bestS = 0;
   for (const c of Object.values(g.clubs)) {
-    if (c.id === lender.id || !isAiClub(g, c) || c.playerIds.length >= 25 || borrowedBy(g, c) >= MAX_BORROWED || !aiForeignRoom(g, c, p)) continue;
+    if (c.id === lender.id || !isAiClub(g, c) || c.playerIds.length >= 25 || borrowedBy(g, c) >= maxBorrowed(yearOf(g.calendar.currentDate)) || !aiForeignRoom(g, c, p)) continue;
     if ((c.reputation ?? 60) > (lender.reputation ?? 60) - 4) continue;
     const a = assessSquad(squadOf(g, c), c.tactics?.formation);
     const need = a.groups[group];
@@ -90,7 +92,7 @@ export function aiLoanRound(g: Game, today: string, rng: () => number = Math.ran
     if (lender.playerIds.length <= 20) continue;
     let k = 0;
     for (const p of loanCandidates(g, lender, today)) {
-      if (k >= 2 || lender.playerIds.length <= 20 || rng() > 0.45 * era) continue;
+      if (k >= maxBorrowed(year) || lender.playerIds.length <= 20 || rng() > (year >= 2005 ? 0.6 : 0.45) * era) continue;
       const to = loanTaker(g, p, lender);
       if (!to || loanLimitBlocker(g, p, lender, to)) continue;
       const fee = year >= 1990 && rng() < 0.4 ? r5k(p.contract.transferValue * 0.08) : 0;
