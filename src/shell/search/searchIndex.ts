@@ -24,8 +24,10 @@ import { countryName, worldClubs, WP_FIELD as W } from '../../game/worldPool';
 import { MENU_STRUCTURE, NATIONAL_MENU } from '../navigation';
 import { haysOf, keysOf, type SearchEntry } from './searchCore';
 
-/** Reiter des dritten Menüs, die man direkt suchen kann (Seite + Reiter). */
-const EXTRA_PAGES: { label: string; area: string; screen: string; tab: [string, string]; also?: string }[] = [
+/** Reiter des dritten Menüs, die man direkt suchen kann (Seite + Reiter), und Seiten ohne Menüpunkt. */
+const EXTRA_PAGES: { label: string; area: string; screen: string; tab?: [string, string]; also?: string }[] = [
+  // Presse ist kein Reiter der Zentrale mehr (Wunsch Pascal 12/2026); die Zeitung bleibt über Suche und Nachrichten erreichbar.
+  { label: 'Presse', area: 'Zentrale', screen: 'presse', also: 'Zeitung Sportzeitung Ausgabe' },
   { label: 'Fünfjahreswertung', area: 'Wettbewerbe › International', screen: 'international', tab: ['intl-tab', 'coef'], also: 'Koeffizient Europaverband' },
   { label: 'Welt (Transatlantik-Pokal, Klub-Weltturnier)', area: 'Wettbewerbe › International', screen: 'international', tab: ['intl-tab', 'welt'] },
   { label: 'Ligen der Welt', area: 'Wettbewerbe › Liga', screen: 'table', tab: ['table-tab', 'world'], also: 'Ligaruf' },
@@ -170,7 +172,7 @@ export function buildSearchIndex(g: Game, prof?: Record<string, number>): Search
     }
   }
   for (const x of EXTRA_PAGES) {
-    out.push({ kind: 'page', id: `${x.screen}#${x.tab[1]}`, name: x.label, sub: x.area, boost: 6, keys: keysOf(x.label, x.also), target: { t: 'page', screen: x.screen, tab: x.tab } });
+    out.push({ kind: 'page', id: x.tab ? `${x.screen}#${x.tab[1]}` : x.screen, name: x.label, sub: x.area, boost: 6, keys: keysOf(x.label, x.also), target: { t: 'page', screen: x.screen, tab: x.tab } });
   }
 
   lap('pages');

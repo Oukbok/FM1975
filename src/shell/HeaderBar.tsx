@@ -41,7 +41,8 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
   useEffect(() => { if (running) setMenuOpen(false); }, [running]);
   const pick = (fn: () => void) => () => { setMenuOpen(false); fn(); };
   // Aktive Hauptkategorie für die Navigation.
-  const navMatched = cats.find((c) => c.dash === screen || c.subs.some((s) => s.screen === screen));
+  // Presse hat keinen Reiter mehr (Wunsch Pascal 12/2026), gehört aber weiter zur Zentrale.
+  const navMatched = cats.find((c) => c.dash === screen || c.subs.some((s) => s.screen === screen)) ?? (screen === 'presse' ? cats[0] : undefined);
   // Abstieg aus der untersten Liga ohne neuen Verein: der Saisonwechsel führt zum Abschluss-Bildschirm (game/relegationGame.ts).
   const ends = seasonOver && g.career?.releg?.season === g.season && !g.career.pendingMove && !g.career.offers?.length;
   const hdrBtnLabel = seasonOver ? (ends ? 'Abschluss' : 'Neue Saison') : running ? 'Pause' : 'Weiter';

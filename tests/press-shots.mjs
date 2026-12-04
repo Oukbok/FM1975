@@ -1,4 +1,4 @@
-// Screenshots der Presse (Zentrale › Presse, Entwurf 01, Roboto Serif): Zeitungsseite, Artikel, Spielerprofil
+// Screenshots der Presse (über die Suche, kein Reiter mehr; Entwurf 01, Roboto Serif): Zeitungsseite, Artikel, Spielerprofil
 // aus einem Gesicht, ältere Ausgabe – mit Prüfung auf Seiten-Scroll/Überlauf.
 //   npm run build && SAVE=public/saves/test-10-jahre.txt node tests/press-shots.mjs [ordner] [präfix]   (W=1366 H=768 für klein)
 //   später Spielstand: HUMAN=1 DUMP=… UNTIL=2005-11-07 node scripts/sim.mjs 30
@@ -7,6 +7,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { startNewGame } from './newgame-flow.mjs';
+import { openPress } from './openPress.mjs';
 
 const outDir = process.argv[2] || 'test-output/presse';
 const prefix = process.argv[3] || (process.env.SAVE ? 'save' : 'neu');
@@ -66,11 +67,7 @@ async function shot(name) {
   });
   console.log(`${name}: ${rep.filter((x) => !x.startsWith('(')).length ? rep.join('; ') : `ok ${rep.join(' ')}`}`);
 }
-await page.locator('.tn-sub-item:has-text("Presse")').click().catch(async () => {
-  await page.locator('.hd-nav-item:has-text("Zentrale")').click();
-  await page.waitForTimeout(250);
-  await page.locator('.tn-sub-item:has-text("Presse")').click();
-});
+await openPress(page);
 await shot('1_zeitung');
 const body = page.locator('.np-box .dbox-body');
 await body.evaluate((el) => el.scrollTo(0, el.scrollHeight));

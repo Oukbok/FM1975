@@ -8,6 +8,7 @@ import { mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { serveDist, loadSave, probeWindow, closeAll, rectOf } from './popup-probe.mjs';
+import { openPress } from './openPress.mjs';
 
 const outDir = process.argv[2] || 'test-output/popups';
 await mkdir(outDir, { recursive: true });
@@ -144,7 +145,7 @@ for (const view of VIEWS) {
       ['Forderung stellen 2', () => soft('.vt-root .vt-send')],
     ] }],
     ['spielbericht', '.mr-modal', async () => { await nav('Aufstellung', 'Spielplan'); await click('.app-main .dchip:has-text("Bericht")'); }],
-    ['presse-artikel', '.np-article', async () => { await nav('Zentrale', 'Presse'); await click('.np-lead, .np-teaser'); }],
+    ['presse-artikel', '.np-article', async () => { await closeAll(page); await openPress(page); await click('.np-lead, .np-teaser'); }],
 
     ['einstellungen', '.modal', async () => { await closeAll(page); await click('.hd-gear'); await click('.menu-dd-item:has-text("Einstellungen")'); }],
     ['speichern', '.modal', async () => { await closeAll(page); await click('.hd-gear'); await click('.menu-dd-item:has-text("Speichern")'); }],

@@ -10,6 +10,7 @@ import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
+import { openPress } from './openPress.mjs';
 
 const outDir = process.argv[2] || 'test-output/faces';
 await mkdir(outDir, { recursive: true });
@@ -75,7 +76,7 @@ if (process.env.ONLY !== 'text') try {
 } catch (e) { errors.push('profil: ' + e.message.split('\n')[0]); }
 
 if (process.env.ONLY !== 'text') try { await nav('Zentrale', 'Zentrale'); await shoot('zentrale'); } catch (e) { errors.push('zentrale: ' + e.message.split('\n')[0]); }
-if (process.env.ONLY !== 'text') try { await nav('Zentrale', 'Presse'); await shoot('presse'); } catch (e) { errors.push('presse: ' + e.message.split('\n')[0]); }
+if (process.env.ONLY !== 'text') try { await openPress(page); await shoot('presse'); } catch (e) { errors.push('presse: ' + e.message.split('\n')[0]); }
 if (process.env.ONLY !== 'text') try { await nav('Finanzen', 'Budget'); await shoot('budget', '.bud-adv-face'); } catch (e) { errors.push('budget: ' + e.message.split('\n')[0]); }
 
 // Textmodus: bis zum nächsten eigenen Spiel weiterspielen, Wechsel-Bildschirm öffnen (Gesichter auf dem Feld).

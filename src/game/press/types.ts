@@ -1,5 +1,5 @@
 // =============================================================================
-// Presse: Typen der Zeitungsausgabe (Zentrale › Presse).
+// Presse: Typen der Zeitungsausgabe (Seite presse, kein Menüpunkt: Knopf „Presse“ an Mediennachrichten und Suche).
 // Ausgaben werden nicht gespeichert, sondern bei Bedarf aus dem Spielstand
 // rekonstruiert (Ergebnisse, Transfers, Trainerwechsel, Verletzungen, Nachrichten).
 // =============================================================================

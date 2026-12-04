@@ -12,7 +12,7 @@ import type { PressApi } from './press/parts';
 import { modalHost } from '../../ui/modalHost';
 
 // =============================================================================
-// PRESSE — Sportzeitung des Spiels (Zentrale › Presse)
+// PRESSE — Sportzeitung des Spiels (Seite presse, kein Menüpunkt: Knopf „Presse“ an Mediennachrichten und Suche)
 // Ausgaben montags + donnerstags und die aktuelle Ausgabe des Tages, jeweils aus
 // dem Spielstand rekonstruiert (game/press/). Schlagzeilen öffnen den Artikel,
 // Gesichter das Spielerprofil, Wappen/Vereinsnamen das Vereinsprofil.

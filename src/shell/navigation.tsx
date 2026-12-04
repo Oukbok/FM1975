@@ -51,7 +51,6 @@ export interface MainCat { key: string; label: string; icon: IconName; dash: Scr
 export const MENU_STRUCTURE: MainCat[] = [
   { key: 'zentrale', label: 'Zentrale', icon: 'zentrale', dash: 'dashboard', subs: [
     { screen: 'dashboard', label: 'Zentrale', icon: 'zentrale' },
-    { screen: 'presse', label: 'Presse', icon: 'presse' },
     { screen: 'calendar', label: 'Kalender', icon: 'kalender' },
     { screen: 'briefing', label: 'Briefing', icon: 'briefing' },
   ] },
@@ -139,7 +138,6 @@ export const NATIONAL_MENU: MainCat[] = [
   { key: 'nt-zentrale', label: 'Zentrale', icon: 'zentrale', dash: 'dashboard', subs: [
     { screen: 'dashboard', label: 'Zentrale', icon: 'zentrale' },
     { screen: 'calendar', label: 'Kalender', icon: 'kalender' },
-    { screen: 'presse', label: 'Presse', icon: 'presse' },
   ] },
   { key: 'nt-team', label: 'Nationalteam', icon: 'international', dash: 'nationalteam', subs: [
     { screen: 'nationalteam', label: 'Nationalteam', icon: 'international' },
