@@ -7,11 +7,9 @@ export function SettingsModal({ settings, onClose, onSave }: {
   settings: AppSettings; onClose: () => void; onSave: (s: AppSettings) => void;
 }) {
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      {/* Einstellungen sind länger als der Bildschirm: der Inhalt scrollt im Fenster. */}
-      <div className="modal modal-scroll" style={{ maxWidth: 640, width: '100%' }} onClick={(e) => e.stopPropagation()}>
-        <SettingsScreen settings={settings} onBack={onClose} onSave={onSave} />
-      </div>
+    <div className="modal-overlay stw-overlay" onClick={onClose}>
+      {/* Papierfenster mit Reitern, feste Größe (screens/SettingsScreen.tsx, CSS 31-settings.css). */}
+      <SettingsScreen settings={settings} onBack={onClose} onSave={onSave} />
     </div>
   );
 }

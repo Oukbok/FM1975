@@ -2919,6 +2919,15 @@
 [data-fs] .svb-err { font-size: var(--fs-s); }
 [data-fs] .svb-input { font-size: var(--fs-l); }
 
+/* 31-settings.css */
+[data-fs] .stw-title { font-size: var(--fs-3xl); }
+[data-fs] .stw-tab { font-size: var(--fs-2xl); }
+[data-fs] .stw-h { font-size: var(--fs-xl); }
+[data-fs] .stw-t { font-size: var(--fs-xl); }
+[data-fs] .stw-n { font-size: var(--fs-l); }
+[data-fs] .stw-val { font-size: var(--fs-xl); }
+[data-fs] .stw-dirty { font-size: var(--fs-m); }
+
 /* 31-profiles.css */
 [data-fs] .modal .cmx-head .cmx-name { font-size: 34px; }
 [data-fs] .cmx-head .cmx-land { font-size: var(--fs-xl); }

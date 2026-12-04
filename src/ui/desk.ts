@@ -1,7 +1,7 @@
 // =============================================================================
 // TISCHPLATTE (Wunsch Pascal 12/2026): Holz als Seitenhintergrund hinter allen Seiten,
 // darauf die Boxen als Papier (styles/31-desk.css). Sechs Hölzer, wählbar unter
-// Einstellungen › Anzeige; Standard Nussbaum. Bilder: images/dossier/wood/<datei>.webp
+// Einstellungen › Anzeige & Ton; Standard Nussbaum. Bilder: images/dossier/wood/<datei>.webp
 // (+ <datei>-thumb.webp für die Auswahl). Gesetzt wird `data-desk` an <html>.
 // =============================================================================
 import { preloadImage } from './imagePreload';

@@ -3,7 +3,7 @@
    -----------------------------------------------------------------------------
    Holz-Tischplatte als Seitenhintergrund, darauf die Boxen als maseriertes Papier
    (Papier aus 31-dossier.css, per multiply leicht warm getönt – Stufe „Elfenbein“).
-   Holz wählbar unter Einstellungen › Anzeige (`data-desk` an <html>), Standard Nussbaum.
+   Holz wählbar unter Einstellungen › Anzeige & Ton (`data-desk` an <html>), Standard Nussbaum.
    Bilder: images/dossier/wood/*.webp – absichtlich nicht in UI_TEXTURES (ui/imagePreload.ts),
    damit nur das gewählte Holz geladen wird (applyDesk lädt es vor).
    ============================================================================= */
