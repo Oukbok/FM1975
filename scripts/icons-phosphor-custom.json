@@ -1,0 +1,5 @@
+{
+"stadium": "<ellipse cx=\"128\" cy=\"108\" rx=\"52\" ry=\"18\" opacity=\"0.2\"/><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"128\" cy=\"108\" rx=\"96\" ry=\"40\"/><ellipse cx=\"128\" cy=\"108\" rx=\"52\" ry=\"18\"/><path d=\"M32 108v48c0 22 43 40 96 40s96-18 96-40v-48\"/><path d=\"M128 148v48\"/><path d=\"M64 140v44M192 140v44\"/></g>",
+"whistle": "<circle cx=\"100\" cy=\"152\" r=\"56\" opacity=\"0.2\"/><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"100\" cy=\"152\" r=\"56\"/><circle cx=\"100\" cy=\"152\" r=\"14\"/><path d=\"M100 96h128v48h-76\"/><path d=\"M60 64l12 16M100 48v24M140 64l-12 16\"/></g>",
+"goal": "<rect x=\"40\" y=\"64\" width=\"176\" height=\"128\" opacity=\"0.2\"/><g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M40 200V64h176v136M16 200h224\" stroke-width=\"16\"/><path d=\"M84 64v128M128 64v128M172 64v128M40 107h176M40 150h176\" stroke-width=\"8\"/></g>"
+}

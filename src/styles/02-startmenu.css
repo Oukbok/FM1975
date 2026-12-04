@@ -396,7 +396,6 @@
   background: rgba(var(--st-shade-rgb), 0.72);
   backdrop-filter: blur(10px);
   border: 1px solid var(--st-btn-rule);
-  border-top: 3px solid var(--st-primary);
   border-radius: var(--r-m);
   color: var(--st-ink);
 }
