@@ -159,6 +159,8 @@ export function famRule(id: string, pos: Position): { thr: number; scale: number
 
 export interface KnownPlayer {
   k: number;
+  /** Talent im eigenen Jugendcamp (Schätzung der Trainer vor Ort) */
+  camp?: true;
   ov: Span;
   attr(key: keyof PlayerAttributes): Span;
   /** Eignung für eine Position (Stammposition = Spanne der Stärke, wenn gleich). */
@@ -167,12 +169,41 @@ export interface KnownPlayer {
   fam(pos: Position): Span;
 }
 
+/**
+ * Talente in den eigenen Jugendcamps (Wunsch Pascal 12/2026: „es soll immer ein gewisser Gamble
+ * sein, was man bekommt“): bis zur Übernahme nie genau. Stärke ±3 bis ±5 (Breite 6–10 fest je
+ * Spieler), Einzelwerte breiter nach Klasse (sichtbar 10–14, mittel 14–18, verdeckt 18–24),
+ * Lage der Spanne fest je Spieler und Wert – der echte Wert liegt nicht immer in der Mitte.
+ * Die Vorschau aus game/youthCamps.ts `campKidPreview` meldet sich hier über `markCampGuess` an.
+ */
+const CAMP_GUESS = new WeakSet<Player>();
+export const markCampGuess = (p: Player): void => { CAMP_GUESS.add(p); };
+/** Camp-Talent (Vorschau oder seine Lese-Sicht)? Profil: kein Vertrag, keine Rückennummer. */
+export const isCampGuess = (p: Player): boolean => CAMP_GUESS.has(p) || SPANS.get(p)?.camp === true;
+const CAMP_ATTR_W: Record<string, [number, number]> = { sichtbar: [10, 14], mittel: [14, 18], verdeckt: [18, 24] };
+function campSpans(p: Player): KnownPlayer {
+  const id = `camp|${p.id}`;
+  const wide = (key: string, [a, b]: [number, number]) => a + Math.round(h01(`${id}|w|${key}`) * (b - a));
+  // k = 0,03 und Schwelle 0,97: Breite der Spanne = `scale` (playerPool `spanWidth`)
+  const around = (key: string, v: number, w: number, min = 1, max = 99) => spanAround(id, key, v, 0.03, w, min, max, 0.97);
+  const ovW = wide('ov', [6, 10]);
+  return {
+    k: 0.03, camp: true,
+    ov: around('ov', p.overall, ovW, 20, 99),
+    attr: (key) => around(`a|${key}`, p.attributes[key] ?? 0, wide(`a|${key}`, CAMP_ATTR_W[ATTR_CLASS[key] ?? 'mittel'])),
+    fam: (pos) => (pos === p.naturalPosition ? exactSpan(skillOf(p, pos)) : around(`f|${pos}`, skillOf(p, pos), wide(`f|${pos}`, [14, 18]), 0, 100)),
+    // Stammposition = Spanne der Stärke (wie bei fremden Spielern)
+    suit: (pos) => (pos === p.naturalPosition ? around('ov', p.overall, ovW, 20, 99) : around(`pos|${pos}`, positionSuitability(p, pos), wide(`pos|${pos}`, [8, 12]))),
+  };
+}
+
 const exactSpan = (v: number): Span => { const t = Math.round(v); return { lo: t, hi: t, mid: t, exact: true }; };
 const SPANS = new WeakMap<object, KnownPlayer>();
 const VIEWS = new WeakMap<Player, { key: string; view: Player }>();
 
 /** Spannen für einen fremden Spieler (null = eigener Spieler, ohne Spielstand oder genau bekannt). */
 export function knownSpans(g: Game | undefined | null, p: Player): KnownPlayer | null {
+  if (g && CAMP_GUESS.has(p)) return campSpans(p);
   if (!g || isOwn(g, p) || !p.clubId) return null;
   const v = knowledgeView(g, p);
   if (!v) return null;

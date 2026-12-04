@@ -10,6 +10,7 @@
 //   Knöpfe oben rechts: vorheriger/nächster Spieler im Kader (wenn `squad` übergeben), Schließen.
 //   Die Teile liegen in src/components/player/, CSS in styles/28-profile2.css.
 // =============================================================================
+import { isCampGuess } from '../game/knowledge';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Player, Club, Position } from '../types';
 import Icon from './Icon';
@@ -124,9 +125,10 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
   const headAccent = clubAccent(club?.colors);
   // Nach dem Karriereende (game/formerPlayers.ts): Stand des letzten Spielertags, ohne Vertrag/Kaderstatus.
   const retired = isRetired(p);
-  const base = retired ? TABS.filter(([t]) => t !== 'contract' && t !== 'role') : TABS;
+  const noContract = retired || isCampGuess(p); // Camp-Talent: noch kein Vertrag
+  const base = noContract ? TABS.filter(([t]) => t !== 'contract' && t !== 'role') : TABS;
   const tabs = extraTab ? [['extra', extraTab.label] as [Tab, string], ...base] : base;
-  const active = (tab === 'extra' && !extraTab) || (retired && (tab === 'contract' || tab === 'role')) ? 'general' : tab;
+  const active = (tab === 'extra' && !extraTab) || (noContract && (tab === 'contract' || tab === 'role')) ? 'general' : tab;
 
   return (
     <div className="modal-overlay" onClick={onClose} ref={ref} style={zoom || zIndex ? { zoom, zIndex } : undefined}>

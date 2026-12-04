@@ -5473,7 +5473,7 @@ Bei der Rückkehr liegen **Berichte** über die drei größten Jugendtalente des
     id: 'youth-camps',
     category: 'youth',
     title: 'Jugendcamps im Ausland',
-    keywords: ['jugendcamp', 'camp', 'akademie', 'partnerschule', 'ausland', 'ghana', 'brasilien', 'fifa', 'minderjährige', 'talente', 'partnerverein'],
+    keywords: ['jugendcamp', 'camp', 'akademie', 'partnerschule', 'ausland', 'ghana', 'brasilien', 'fifa', 'minderjährige', 'talente', 'partnerverein', 'übernehmen', 'spanne'],
     body: `## Standorte
 Unter **Jugend › Jugendcamps** baust du Nachwuchs-Standorte in anderen Ländern – höchstens drei. Die ersten gehen ab 1990 (Brasilien, Türkei), Westafrika ab Mitte der 1990er, Japan, die USA und Südkorea später. Jedes Land hat eigene Kosten und eine eigene Talentdichte.
 
@@ -5490,6 +5490,11 @@ Jeden **1. Juli** kommen neue Talente mit 14 bis 16 Jahren ins Camp – mit Name
 - bis 2000/01 ab **16 Jahren**,
 - seit 2001/02 schützt der Weltverband Minderjährige: internationale Wechsel erst ab **18** (Ausnahme: innerhalb der EU ab 16, z. B. Polen ab 2004, Kroatien ab 2013).
 Dann holst du sie mit **Übernehmen** in deine Jugend. Mit 20 verlassen sie das Camp. In der Spielermeldung zählen sie als Ausländer.
+
+Die Box **Talente in den Camps** ist eine Spielertabelle wie der Transfermarkt: Spaltenköpfe sortieren, ein Klick wählt einen Spieler (Pfeiltasten wechseln), ein Doppelklick oder der Rechtsklick öffnet sein Profil. Mit Strg oder Umschalt markierst du mehrere und übernimmst sie auf einmal.
+
+## Ein Glücksspiel
+Was die Trainer vor Ort sehen, bleibt eine Einschätzung, bis das Talent bei dir ist. Die **Stärke** steht als Spanne von etwa ±3 bis ±5 Punkten da, und der wahre Wert liegt nicht unbedingt in der Mitte. Die **einzelnen Fähigkeiten** sind noch ungenauer, verdeckte Werte wie Ausdauer oder Entscheidungen am meisten. Erst nach der Übernahme siehst du die genauen Zahlen.
 
 ## Andere Vereine
 Große Vereine (hohes Ansehen) haben ab 1995 mit wachsender Wahrscheinlichkeit eigene Camps oder Daten-Abos: Sie bekommen gelegentlich ein zusätzliches ausländisches Talent im Jahr.`,

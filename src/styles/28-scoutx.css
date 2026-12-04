@@ -127,3 +127,9 @@
 .pctb-subs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; font-size: var(--fs-s); color: var(--text-3); text-align: center; }
 .pctb-subs span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pctb-subs .cur { color: var(--text); font-weight: 700; }
+/* Talente in den Camps (views/youth/camps/CampTalentTable.tsx): Spielertabelle wie der Transfermarkt */
+.ycx-talents .pl-table th.ycx-w-join { width: calc(220px * var(--s)) !important; }
+.ycx-talents .pl-table th.pl-w-act { width: calc(170px * var(--s)) !important; }
+.ycx-talents .pl-table td .b3 { width: 100%; }
+[data-ui] .ycx-talents .pl-table th.ycx-w-join { width: 12% !important; }
+[data-ui] .ycx-talents .pl-table th.pl-w-act { width: 10% !important; }
