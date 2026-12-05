@@ -5,6 +5,7 @@ Wunsch Pascal 12/2026: Berater sind eigene Personen mit Charakter, Provision und
 ## Dateien
 - `src/data/agents.ts` – Arten (`anwalt`, `manager`, `berater`, `agentur`, `super`) mit Charakter-Spannen und Provisions-Faktor, Zielgröße des Pools je Jahr `agentTargets`, Epochen-Einfluss `agentEraPower`, Agenturnamen (frei erfunden), Wörter für Charakter/Verhältnis.
 - `src/game/agents.ts` – Pool `g.agents` (`AgentWorld`, optional im Spielstand), Zuordnung, Wirkung, Verhältnis.
+- `src/game/agentOffers.ts` – Angebote über das Newscenter, Heilen zerrütteter Verhältnisse. `src/game/agentTalk.ts` – „Berater wechseln“ im Spielergespräch. `src/components/player/AgentLine.tsx` – Zeile im Profil + Hover-Text.
 - Test `npm run test:agents` (`tests/agents-test.ts`).
 - Wiki-Artikel `agents` („Spielerberater“, Kategorie Kader), Querverweis in `transfers-wishes`.
 
@@ -26,16 +27,24 @@ Wunsch Pascal 12/2026: Berater sind eigene Personen mit Charakter, Provision und
 - Absage: `agentBlocks` = Verhältnis ≤ −60 und Einfluss ≥ 0,7 → `game/transferRefusal.ts` sagt sofort ab, erster Grund nennt den Berater, Fenster „Berater … am Telefon“.
 
 ## Verhältnis zu dir (−100 … +100, `noteAgent`)
-- Einigung bei Verlängerung/Wechsel: +6 mit voller Provision, sonst +3.
+- **Gebündelt je Manager** (Projektregel 12/2026, Vorbereitung Mehrspieler): `AgentWorld.desks[managerKey(g)]` = `AgentDesk` mit `rel`, `log` (je Berater die letzten 12 Ereignisse), `deals`, `offers` (laufendes Fenster), `switched`/`boost` (Beraterwechsel). Zugriff nur über `deskOf`/`relOf`/`dealsWith`; `managerKey` liefert heute `m0`. Teil-1-Stände mit `Agent.rel`/`log` zieht `migrateAgentDesk` (in `ensureAgents`, idempotent) um.
+- Einigung bei Verlängerung/Wechsel: +6 mit voller Provision, sonst +3; zählt als Deal (`noteDeal`).
 - Gescheiterte Gespräche: −5 (Beleidigung −9), beim Wechsel −4/−8.
-- Zufallsereignis „Berater fordert mehr Geld“ (engine/randomEvents.ts, Absender jetzt mit Namen/Agentur aus `game/eventsGame.ts`): erhöhen +8, Transferliste +2, ablehnen −6.
-- Die letzten 12 Ereignisse stehen in `Agent.log`.
+- Zufallsereignis „Berater fordert mehr Geld“ (engine/randomEvents.ts, Absender mit Namen/Agentur aus `game/eventsGame.ts`): erhöhen +8, Transferliste +2, ablehnen −6.
+- Abkühlen je Jahr × 0,85; zerrüttet heilt zusätzlich +2 je Monat bis 0 (`game/agentOffers.ts`, damit Superberater den Spielspaß nicht dauerhaft verderben – Wunsch Pascal).
+
+## Angebote (`game/agentOffers.ts`, täglich aus `game/day.ts`)
+- Ab 1988, geprüft montags und donnerstags. Zeiten `offerPhase`: Fenster (Juli, August, Januar), früh (Juni, ab 10.12., nur Einfluss ≥ 0,55), ab 1996 Februar–Mai Hinweise auf Klienten mit Vertragsende ≤ 6 Monate.
+- Chance je Prüftag `offerChance` = 0,09 × Epoche (0,5/0,85/1) × (1 + 0,15 je Deal, höchstens 6) × 0,75^Angebote im Fenster. Gemessen Sommer 2005: 2 Angebote.
+- Kandidaten: fremder Spieler eines deutschen Vereins, ≤ 32, mit Berater (Verhältnis > −40), Stärke ≥ schwächster Stammspieler seines Bereichs + 2, Ablöse ≤ 110 % Transferbudget (außer ablösefrei), Gehalt passt in den Rahmen; dann `wishesFor`: Reiz ≥ 52, keine Absage. Gewicht Einfluss × (1 + 0,6 je Deal) × Verhältnis × Abstand zum Stammspieler. Kein Spieler zweimal je Fenster.
+- Nachricht im Newscenter (`agent_offer`, Frist 7 Tage, Standard „Kein Interesse“), Zusage → `startTalk` (+10 Geduld, Verhältnis +2).
+- Nicht im Sim-Autopiloten (`simAutoManage`).
+
+## Berater wechseln (`game/agentTalk.ts`)
+- Thema im Spielergespräch (`views/squad/talk/PlayerTalkModal.tsx`, nach den Rollenthemen), nur eigener Spieler mit Berater und Anlass (Gier ≥ 60, Verhältnis ≤ −20 oder gescheiterte/gesperrte Verlängerung), einmal je 365 Tage.
+- Chance `switchChance` = 0,12 + (Gier − 45)/110 + (Professionalität − 50)/220 + (Loyalität − 50)/250 − (Geldgier − 50)/220 + (100 − Seriosität)/400 + (Glaubwürdigkeit − 60)/400 − Einfluss · 0,18, begrenzt 5–85 %.
+- Erfolg: neuer Berater (seriös, gutes Verhältnis zu dir, kein Superberater), alter −12, neuer +6, Sperre und gescheitertes Gespräch gelöscht, Bonus 120 Tage (`agentBoost` → `renewCtx`: Forderung × 0,96, Geduld +15). Misserfolg: Vertragszufriedenheit −5, alter Berater −8. Zählt als Einzelgespräch.
 
 ## Anzeige
-- Spielerprofil › Allgemein: Zeile „Berater“ (Name, Agentur, Verhältnis; Erklärung mit Art, Charakter, Einfluss) in `components/player/GeneralTab.tsx`, Text `PROFILE_TIP.berater`.
-- Verhandlungstisch: Sprecher mit Namen (`agentLabelOf` → Slots `{agent}`/`{Agent}` in `data/contractTalkLines.ts`), Kräfteverhältnis zeigt Berater mit Charakter und Verhältnis.
-
-## Offen (Teil 2, Designfragen an Pascal 12/2026)
-- Eigene Seite „Berater“ unter Transfers (alle Berater, Mandanten, Verhältnis).
-- Berater bieten bei gutem Verhältnis Spieler an (ab etwa 1990).
-- Ob ein zerrüttetes Verhältnis zu Superberatern hart sperrt oder nur verteuert (derzeit: sperrt ab −60).
+- Spielerprofil › Vertragsstatus: Zeile „Berater“ (`components/player/AgentLine.tsx`, Hover `agentTipText`: Art, Agentur, Charakterwörter, Einfluss, Verhältnis, gemeinsame Abschlüsse; Text `PROFILE_TIP.berater`). Wunsch Pascal: dezent, Eigenschaften beim Hovern, keine eigene Seite.
+- Verhandlungstisch (`screens/contract/ContractPlayer.tsx`): Zeile unter Position/Alter mit Art und Namen, gleicher Hover; Sprecher mit Namen (`agentLabelOf` → Slots `{agent}`/`{Agent}` in `data/contractTalkLines.ts`), Kräfteverhältnis zeigt Charakter und Verhältnis; Transfergespräch nennt Berater und Verhältnis im Verlauf.
