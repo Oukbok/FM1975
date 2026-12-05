@@ -582,6 +582,16 @@ export const INFO_TEXTS = {
     text: 'Die Beziehung wächst mit gemeinsamer Zeit und sinkt, wenn du nur im Büro bist. Unter 22 droht eine Krise. Mit Kinderwunsch und guter Beziehung kommt Nachwuchs. Eine Scheidung kostet die Hälfte des Vermögens.',
     wiki: 'private-life',
   },
+  vermaechtnis: {
+    title: 'Vermächtnis',
+    text: 'Was deine Amtszeit hinterlässt: Saisons im Amt, Erinnerungsstücke im Museum und Spieler im Sammelalbum. Bei der Übergabe wird der Wert festgehalten, und dein Nachfolger erbt daraus etwas Ansehen.',
+    wiki: 'generations',
+  },
+  nachfolge: {
+    title: 'Nachfolge',
+    text: 'Ab 60 kannst du den Verein übergeben: an deinen Co-Trainer, an eine Vereinslegende im passenden Alter oder ab 70 an jemanden von außen. Mit Privatleben kann auch ein erwachsenes Kind übernehmen. Du spielst dann als Nachfolger weiter.',
+    wiki: 'generations',
+  },
   privatnachfolge: {
     title: 'Nachfolge',
     text: 'Ab 18 kann ein Kind den Verein übernehmen. Du spielst dann mit ihm oder ihr weiter: eigenes Privatleben, neue Familie, die nächste Generation. Eignung hängt von Führungsstärke, Studium und Bindung ab und bestimmt das Startansehen.',

@@ -17,7 +17,7 @@ import { CALENDAR_ERAS } from './matchCalendarRules';
 import { LOAN_SOURCES } from './loanRules';
 import { SIDELINE_WIKI } from './wikiSideline';
 import { PRESSCONF_WIKI } from './wikiPressConf';
-import { ALBUM_WIKI, FAMILIES_WIKI, MUSEUM_WIKI } from './wikiLegacy';
+import { ALBUM_WIKI, FAMILIES_WIKI, GENERATIONS_WIKI, MUSEUM_WIKI } from './wikiLegacy';
 import { RELEGATION_WIKI } from './wikiRelegation';
 import { OPP_FOCUS_WIKI, PLAYER_INSTR_WIKI } from './wikiTacticInstr';
 import { HARMONY_WIKI } from './wikiHarmony';
@@ -1842,6 +1842,7 @@ Der Kommentar wird aus einer Grammatik mit vielen ineinander verschachtelten Bau
   FAMILIES_WIKI,
   ALBUM_WIKI,
   MUSEUM_WIKI,
+  GENERATIONS_WIKI,
   {
     id: 'match-engine',
     category: 'match',

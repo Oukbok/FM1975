@@ -1,7 +1,8 @@
 // =============================================================================
 // PRIVAT › KARRIERE — deine Managerbilanz über alle Jahrzehnte beim Verein (Ziel des
 //   Menüpunkts Privat). Reiter (drittes Menü, ui/SubTabs): Bilanz | Saisons | Trainer & Spieler |
-//   Nationalteam (nur als Nationaltrainer) | Lebenslauf (nur mit Privatleben, frühere Seite Privat).
+//   Nationalteam (nur als Nationaltrainer) | Lebenslauf (nur mit Privatleben, frühere Seite Privat) | Vermächtnis
+//   (Generationswechsel, game/legacy/generations.ts).
 //   Keine Jobangebote/Stationen mehr (Wunsch Pascal): Du bleibst Manager deines
 //   Vereins, Cheftrainer sind Angestellte. Daten: game/managerView.ts (nur lesen,
 //   gespeichert in game/managerLog.ts), Trainer game/headCoaches.ts.
@@ -19,10 +20,11 @@ import { NtCareerTab } from '../national/NtCareerTab';
 import { nationalJob } from '../../game/national/nationalJob';
 import { privOn } from '../../game/private/privateState';
 import { LifeTab } from '../private/LifeTab';
+import { LegacyTab } from './career/LegacyTab';
 
-type CarTab = 'bilanz' | 'saisons' | 'personen' | 'national' | 'leben';
+type CarTab = 'bilanz' | 'saisons' | 'personen' | 'national' | 'leben' | 'erbe';
 
-export function CareerView({ g }: { g: Game; onChange?: () => void }) {
+export function CareerView({ g, onChange }: { g: Game; onChange?: () => void }) {
   const [tab, setTab] = useSubTab<CarTab>('karriere', 'bilanz');
   const c = ensureCareer(g);
   const d = careerData(g);
@@ -35,6 +37,7 @@ export function CareerView({ g }: { g: Game; onChange?: () => void }) {
     { id: 'personen', label: 'Trainer & Spieler', count: headCoachRows(g).length || undefined },
     ...(nationalJob(g) ? [{ id: 'national' as const, label: 'Nationalteam' }] : []),
     ...(privOn(g) ? [{ id: 'leben' as const, label: 'Lebenslauf' }] : []),
+    { id: 'erbe', label: 'Vermächtnis' },
   ];
   // Gespeicherter Reiter, den es hier nicht gibt (z. B. Lebenslauf ohne Privatleben) → Bilanz.
   const cur: CarTab = tabs.some((t) => t.id === tab) ? tab : 'bilanz';
@@ -45,6 +48,7 @@ export function CareerView({ g }: { g: Game; onChange?: () => void }) {
       {cur === 'personen' && <PeopleTab g={g} d={d} />}
       {cur === 'national' && nationalJob(g) && <NtCareerTab g={g} />}
       {cur === 'leben' && privOn(g) && <LifeTab g={g} />}
+      {cur === 'erbe' && <LegacyTab g={g} onChange={onChange} />}
     </SubTabsPage>
   );
 }

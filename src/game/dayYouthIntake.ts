@@ -16,6 +16,7 @@ import { seasonLeagueBalance } from './leagueBalance';
 import { promoteEarlyTalents } from './talentGame';
 import { followUpSeasonEnd } from './youthFollowUp';
 import { familiesYearly } from './families';
+import { generationsYearly } from './legacy/generations';
 
 /** JÄHRLICHER NACHWUCHS-JAHRGANG: zum 1. Juli neue Talente in allen Akademien. */
 export function youthIntakeDaily(g: Game, today: string): void {
@@ -108,5 +109,7 @@ export function youthIntakeDaily(g: Game, today: string): void {
     }
     // Söhne von Vereinslegenden kommen in die Jugend (game/families.ts).
     familiesYearly(g, today);
+    // Ohne Privatleben: Vorstand fragt mit 68/78 nach einem Nachfolger.
+    try { generationsYearly(g, today); } catch (e) { console.warn('generationsYearly', e); }
   }
 }

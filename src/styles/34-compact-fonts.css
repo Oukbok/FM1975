@@ -2193,6 +2193,21 @@
 [data-fs] .pm-quick-warn { font-size: 17.6px; }
 [data-fs] .pm-go-btn { font-size: 22px; }
 
+/* 28-pressconf.css */
+[data-fs] .pcf-chip { font-size: 17.6px; }
+[data-fs] .pcf-num-l { font-size: 17.6px; }
+[data-fs] .pcf-num-n { font-size: 44px; }
+[data-fs] .pcf-who { font-size: 18px; }
+[data-fs] .pcf-text { font-size: 46px; }
+[data-fs] .pcf-head { font-size: 54px; }
+[data-fs] .pcf-react { font-size: 19px; }
+[data-fs] .pcf-tone { font-size: 17.6px; }
+[data-fs] .pcf-tone i { font-size: 17.6px; }
+[data-fs] .pcf-x { font-size: 24px; }
+[data-fs] .pcf-said .pcf-x { font-size: 21px; }
+[data-fs] .pcf-hint { font-size: 17.6px; }
+[data-fs] .pcf-keys { font-size: 17.6px; }
+
 /* 28-textmode2.css */
 [data-fs] .tm-change-btn { font-size: var(--fs-xl); }
 [data-fs] .tm-sec { font-size: 17.6px; }
@@ -2770,6 +2785,28 @@
 [data-fs] .hm-tip-tier b { font-size: var(--fs-s); }
 [data-fs] .hm-tip-tier em { font-size: var(--fs-s); }
 [data-fs] .hm-tip-foot { font-size: var(--fs-s); }
+
+/* 28-legacy.css */
+[data-fs] .alb-sum b { font-size: 30px; }
+[data-fs] .alb-sum span { font-size: var(--fs-s); }
+[data-fs] .alb-n { font-size: var(--fs-s); }
+[data-fs] .alb-g { font-size: var(--fs-s); }
+[data-fs] .alb-season { font-size: 34px; }
+[data-fs] .alb-count { font-size: var(--fs-s); }
+[data-fs] .alb-gl b { font-size: 17.6px; }
+[data-fs] .alb-gl span { font-size: var(--fs-s); }
+[data-fs] .alb-name { font-size: 17.6px; }
+[data-fs] .alb-meta { font-size: 15.5px; }
+[data-fs] .mus-stat b { font-size: 30px; }
+[data-fs] .mus-stat span { font-size: var(--fs-s); }
+[data-fs] .mus-label b { font-size: 17.6px; }
+[data-fs] .mus-season { font-size: var(--fs-s); }
+[data-fs] .mus-label p { font-size: 17.6px; }
+[data-fs] .mus-leg span { font-size: var(--fs-s); }
+[data-fs] .mus-leg em { font-size: var(--fs-s); }
+[data-fs] .mus-src-h { font-size: var(--fs-s); }
+[data-fs] .mus-src > div { font-size: 17.6px; }
+[data-fs] .leg-score { font-size: 48px; }
 
 /* 28-leadermark.css */
 [data-fs] .pp2-name .ldm,

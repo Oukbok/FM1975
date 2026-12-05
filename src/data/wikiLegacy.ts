@@ -3,7 +3,7 @@
 // Spielerfamilien (game/families.ts). Zahlen direkt aus dem Code.
 // =============================================================================
 import type { WikiArticle } from './wiki';
-import { LEGEND_APPS, LEGEND_APPS_STAR } from './legacyRules';
+import { LEGEND_APPS, LEGEND_APPS_STAR, LEGACY_REP_MAX, MIN_HANDOVER_AGE } from './legacyRules';
 
 export const FAMILIES_WIKI: WikiArticle = {
   id: 'player-families',
@@ -63,4 +63,24 @@ export const MUSEUM_WIKI: WikiArticle = {
 - Das Gebäude **Vereinsmuseum** baust du im Vereinsgelände (ab 2004). Jeder Wertpunkt steigert seine Einnahmen und seine Wirkung auf die Marke; mit **200 Wertpunkten** verdoppeln sie sich.
 - Vorher lagern die Stücke im Archiv. Wer früh sammelt, eröffnet das Museum mit voller Vitrine.
 - Links unten stehen deine Legenden und ob ein Sohn kommt (siehe **Spielerfamilien**).`,
+};
+
+export const GENERATIONS_WIKI: WikiArticle = {
+  id: 'generations',
+  category: 'core',
+  title: 'Generationswechsel und Vermächtnis',
+  keywords: ['generationswechsel', 'vermächtnis', 'nachfolger', 'nachfolge', 'übergabe', 'co-trainer', 'legende', 'ruhestand', 'erbe', 'generation'],
+  body: `Unter **Privat › Karriere › Vermächtnis** übergibst du deinen Verein an die nächste Generation und spielst mit dem Nachfolger weiter.
+
+## Wer übernehmen kann
+- **Dein Kind** (nur mit Privatleben) ab 18 – wie bisher, siehe **Privatleben und Generationen**.
+- **Dein Co-Trainer** (bis 65 Jahre), sobald du ${MIN_HANDOVER_AGE} bist. Er verlässt dafür das Trainerteam.
+- **Eine Vereinslegende** zwischen 35 und 62 Jahren, sobald du ${MIN_HANDOVER_AGE} bist. Legende heißt mindestens ${LEGEND_APPS} Pflichtspiele für deinen Verein.
+- **Jemand von außen**, den der Vorstand aussucht, sobald du 70 bist.
+- Ohne Privatleben fragt der Vorstand mit 68 und mit 78 nach deinen Plänen. Du wechselst dann nur Name, Alter und Werdegang des Managers.
+
+## Der Vermächtnis-Wert
+- Er zählt nur die laufende Amtszeit: jede Saison im Amt **3 Punkte**, jeder Wertpunkt eines Erinnerungsstücks im Museum **5 Punkte**, jeder Spieler, der unter dir ins Sammelalbum kam, **1 Punkt**.
+- Bei der Übergabe wird die Amtszeit mit ihrem Wert in die Liste der Generationen eingetragen.
+- Der Nachfolger erbt daraus Ansehen: je 60 Punkte +1, höchstens **+${LEGACY_REP_MAX}**.`,
 };
