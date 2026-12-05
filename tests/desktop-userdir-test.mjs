@@ -1,4 +1,4 @@
-// Umzug des Desktop-Benutzerordners „1975 A Football Manager“ → „Legacy FC“ (desktop/userdir.cjs), ohne Electron.
+// Umzug des Desktop-Benutzerordners „1975 A Football Manager“/„Legacy FC“ → „Pitchside“ (desktop/userdir.cjs), ohne Electron.
 // Aufruf: npm run test:userdir
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -57,6 +57,20 @@ const fresh = () => mkdtempSync(join(tmpdir(), 'userdir-'));
   mkdirSync(join(root, `${USER_DIR}.umzug`, 'halb'), { recursive: true });
   const r = prepareUserDir(root);
   check(r.migratedFrom && !existsSync(join(r.dir, 'halb')) && existsSync(join(r.dir, 'saves', 'a.fm1975save')), 'halbe Kopie verworfen, sauber neu kopiert');
+  rmSync(root, { recursive: true, force: true });
+}
+
+// 5) Ordner „Legacy FC“ (Name bis 6.12.2026) und der noch ältere liegen beide da → der jüngere wird kopiert.
+{
+  const root = fresh();
+  mkdirSync(join(root, '1975 A Football Manager', 'saves'), { recursive: true });
+  writeFileSync(join(root, '1975 A Football Manager', 'saves', 'a.fm1975save'), 'ALT');
+  mkdirSync(join(root, 'Legacy FC', 'saves'), { recursive: true });
+  writeFileSync(join(root, 'Legacy FC', 'saves', 'a.fm1975save'), 'LEGACY');
+  const r = prepareUserDir(root);
+  check(r.dir === join(root, USER_DIR) && r.migratedFrom === join(root, 'Legacy FC'), 'Umzug aus „Legacy FC“');
+  check(readFileSync(join(r.dir, 'saves', 'a.fm1975save'), 'utf8') === 'LEGACY', 'jüngster Stand übernommen');
+  check(readFileSync(join(root, 'Legacy FC', 'saves', 'a.fm1975save'), 'utf8') === 'LEGACY', '„Legacy FC“ bleibt als Sicherung');
   rmSync(root, { recursive: true, force: true });
 }
 

@@ -1,5 +1,5 @@
 // =============================================================================
-// Legacy FC — Epochen-/Timeline-System (Regel- & Feature-Chronik)
+// Pitchside — Epochen-/Timeline-System (Regel- & Feature-Chronik)
 // =============================================================================
 // Zentrale, LEICHT ERWEITERBARE Datenstruktur aller historischen Meilensteine
 // von 1975 bis in die 2030er. Jeder Eintrag wird ausgelöst, sobald die zugehörige

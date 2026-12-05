@@ -84,11 +84,8 @@ export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
       <div className="st-grain" />
 
       {view === 'main' && <>
-        <img className="st-crest" src="assets/start/legacy-fc-crest.webp" alt="Legacy FC" draggable={false} />
-        <div className="st-logo">
-          <span className="y">Legacy<em>FC</em></span>
-          <span className="n">Est. 1975</span>
-        </div>
+        {/* Spiellogo „Pitchside“ mit Nebel (Wunsch Pascal 6.12.2026), Bild enthält Taktiktafel + Schriftzug */}
+        <img className="st-brand" src="assets/start/pitchside-logo.webp" alt="Pitchside" draggable={false} />
         <nav className="st-menu" aria-label="Hauptmenü">
           <button className="st-btn" data-tone="new" onClick={() => setView('new')}>Neues Spiel</button>
           <button className="st-btn" data-tone="load" onClick={() => { refreshSaves(); setView('load'); }}>

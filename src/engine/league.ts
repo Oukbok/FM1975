@@ -1,5 +1,5 @@
 // =============================================================================
-// Legacy FC — Liga-Engine
+// Pitchside — Liga-Engine
 // Spielplan-Generierung (34 Spieltage) & Tabellenberechnung.
 // =============================================================================
 

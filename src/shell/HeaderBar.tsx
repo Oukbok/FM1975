@@ -48,11 +48,11 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
 
   return (
     <header className={`hd-bar ${screen === 'dashboard' ? 'hd-bar--zentrale' : ''}`}>
-      <div className="hd-logo">
-        {/* Spielname „Legacy FC“ (bis 12/2026 „1975 – A Football Manager“); „Est. 1975“ entfällt auf 1366×768 */}
-        <span className="hd-logo-year" aria-label="Legacy FC">Legacy<em>FC</em></span>
-        <span className="hd-logo-div" aria-hidden="true" />
-        <span className="hd-logo-title"><span>Est.</span><span>1975</span></span>
+      {/* Oben links das Wappen des eigenen Vereins statt eines Spielnamens (Wunsch Pascal 6.12.2026);
+          reiner Nationaltrainer: Flagge der Nation. Rechts steht dafür nur noch der Vereinsname. */}
+      <div className="hd-logo" title={natOnly !== undefined ? (natOnly ? `Nationalteam ${natName(natOnly)}` : 'Ohne Amt') : myClub?.name}>
+        {natOnly !== undefined ? (natOnly ? <NatFlag nat={natOnly} height={44} /> : null)
+          : myClub ? <ClubCrest club={myClub} size={76} /> : null}
       </div>
 
       <nav className="hd-nav">
@@ -86,7 +86,6 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
           </button>
         </> : (
           <div className="hd-club" title={myClub.name}>
-            <ClubCrest club={myClub} size={60} />
             <span className="hd-club-name">{myClub.name}</span>
           </div>
         )}

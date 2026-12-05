@@ -57,7 +57,7 @@ const tmp = mkdtempSync(join(tmpdir(), 'fm1975-desktop-'));
 // ---------------------------------------------------------------------------------------------
 function findApp() {
   if (process.env.APP) return { exe: resolve(process.env.APP), args: [], kind: 'APP' };
-  const packed = { linux: 'desktop/release/linux-unpacked/legacy-fc', win32: 'desktop/release/win-unpacked/Legacy FC.exe' }[process.platform];
+  const packed = { linux: 'desktop/release/linux-unpacked/pitchside', win32: 'desktop/release/win-unpacked/Pitchside.exe' }[process.platform];
   if (packed && existsSync(packed)) return { exe: resolve(packed), args: [], kind: 'Build' };
   try {
     const exe = createRequire(resolve('desktop/package.json'))('electron');
