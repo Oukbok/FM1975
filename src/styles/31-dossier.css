@@ -109,12 +109,14 @@
   --cal-tile: var(--navy); --cal-tile-past: #6b7380; --cal-tile-ink: #ffffff; --cal-tile-ink-2: rgba(255, 255, 255, 0.74);
   --cal-crest-bg: #ffffff;
 
-  /* ---- Knöpfe: Papier-Knopf, gewählt = Vereinsfarbe ------------------------- */
+  /* ---- Knöpfe: Papier-Knopf; gewählt = dunkelblau umrandet (seit 5.12.2026 nicht mehr rot gefüllt) */
   --btn-bg: #fbfaf7; --btn-bg-hover: #ffffff; --btn-bg-press: #ebe8e2;
   --btn-border: #bfb9ad; --btn-border-hover: var(--navy);
   --btn-text: #1f2733; --btn-text-hover: #0b1018;
-  --btn-on-bg: var(--accent); --btn-on-border: var(--accent); --btn-on-text: var(--accent-ink);
-  --btn-on-mark: transparent; --btn-on-shadow: 0 0 0 transparent;
+  --btn-on-bg: var(--elevated); --btn-on-border: var(--navy); --btn-on-text: var(--navy);
+  --btn-on-mark: transparent; --btn-on-shadow: inset 0 0 0 1px var(--navy);
+  /* Wahl-Elemente „Formular“ (Wunsch Pascal 5.12.2026): Kreis/Kästchen dunkelblau */
+  --opt-ring: rgba(27, 42, 68, 0.45); --opt-on: var(--navy); --opt-fill: var(--elevated); --opt-tick: #ffffff;
   --btn-off-opacity: 0.55; --btn-off-text: var(--text-3);
   --seg-bg: rgba(20, 28, 40, 0.06);
   --sel-bg: rgba(var(--accent-rgb), 0.13); --sel-border: var(--accent); --sel-text: var(--text);
@@ -293,7 +295,7 @@ body { background: var(--paper-page); }
 .dz-nh-act { margin-left: 0; flex-basis: 100%; }
 .dz-nh-act .b3 { height: 30px; font-size: var(--fs-m); padding: 0 10px; }
 .dz-news > .inbox-filter { grid-column: 4; grid-row: 2; align-self: center; padding: 0 16px; flex-wrap: nowrap; gap: 8px; min-width: 0; }
-.dz-news > .inbox-filter .seg3 { flex-wrap: nowrap; }
+.dz-news > .inbox-filter .seg3 { flex-wrap: nowrap; column-gap: 10px; }
 .dz-news > .inbox-filter .seg3 > * { padding: 0 6px; font-size: var(--fs-s); }
 .dz-news > .inbox-filter .b3-n { margin-left: 3px; }
 .dz-news > .inbox-filter { overflow: hidden; }
@@ -424,6 +426,9 @@ body { background: var(--paper-page); }
   --btn-bg: rgba(255, 255, 255, 0.09); --btn-bg-hover: rgba(255, 255, 255, 0.17); --btn-bg-press: rgba(255, 255, 255, 0.24);
   --btn-border: rgba(255, 255, 255, 0.24); --btn-border-hover: #ffffff; --btn-text: #dfe4ea; --btn-text-hover: #ffffff;
   --btn-on-bg: #eef1f5; --btn-on-border: #ffffff; --btn-on-text: #10141a; --btn-off-text: #c9d0d8;
+  --btn-on-shadow: 0 0 0 transparent;
+  --opt-text: var(--text-2); --opt-text-on: var(--text);
+  --opt-ring: rgba(255, 255, 255, 0.5); --opt-on: #eef1f5; --opt-fill: transparent; --opt-tick: #10141a;
   --seg-bg: rgba(0, 0, 0, 0.3);
   --sel-bg: rgba(255, 255, 255, 0.16); --sel-border: rgba(255, 255, 255, 0.62); --sel-text: #ffffff;
   --focus-ring: rgba(255, 255, 255, 0.85);
@@ -461,3 +466,9 @@ body { background: var(--paper-page); }
 
 /* Eigenes Spielerfoto aus dem Datensatz (game/playerPhotos.ts): Farben wie hochgeladen, Kopf im Bild. */
 .dz-rphoto.own { filter: none; object-position: 50% 22%; }
+
+/* Wahl-Elemente auf dunkelblauen Boxköpfen und Kopfleisten: hell umgekehrt (29-buttons.css) */
+.dxh, .sf-headr {
+  --opt-text: var(--navy-ink-2); --opt-text-on: var(--navy-ink);
+  --opt-ring: rgba(255, 255, 255, 0.55); --opt-on: #ffffff; --opt-fill: transparent; --opt-tick: var(--navy);
+}

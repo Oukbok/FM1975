@@ -131,8 +131,8 @@ export default function YouthTab({ g, d, onChange, onTalk, talkErr }: ClubTabPro
     <>
       <DashBox title={`Jugend (${rows.length})`} span={2} rows={2} flush info="clubJugend"
         right={<span className="dbtnrow">
-          <button className={`dchip ${cls === 'all' ? 'on' : ''}`} onClick={() => setCls('all')}>{CLS_LABEL.all}</button>
-          {classes.map((c) => <button key={c} className={`dchip ${cls === c ? 'on' : ''}`} onClick={() => setCls(c)}>{CLS_LABEL[c]}</button>)}
+          <button className={`rad ${cls === 'all' ? 'on' : ''}`} onClick={() => setCls('all')}>{CLS_LABEL.all}</button>
+          {classes.map((c) => <button key={c} className={`rad ${cls === c ? 'on' : ''}`} onClick={() => setCls(c)}>{CLS_LABEL[c]}</button>)}
         </span>}>
         <table className="dtable rl-players mk-table cmx-youth">
           <thead><tr>

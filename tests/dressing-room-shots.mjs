@@ -64,13 +64,13 @@ await page.locator('.kb-node').nth(8).click();
 await shot('2_spieler');
 const talk = page.locator('.kb-talk:not([disabled])').first();
 if (await talk.count()) { await talk.click(); await shot('3_gespraech'); }
-await page.locator('.dchip:has-text("Zusammenhalt")').click();
-await page.locator('.dchip:has-text("Vorfälle")').click();
+await page.locator('.rad:has-text("Zusammenhalt")').click();
+await page.locator('.rad:has-text("Vorfälle")').click();
 await shot('4_vorfaelle');
-await page.locator('.dchip:has-text("Verlauf")').click();
-await page.locator('.dchip:has-text("Moral")').first().click();
+await page.locator('.rad:has-text("Verlauf")').click();
+await page.locator('.rad:has-text("Moral")').first().click();
 await shot('5_verlauf');
-await page.locator('.dchip:has-text("Maßnahmen")').click();
+await page.locator('.rad:has-text("Maßnahmen")').click();
 const ev = page.locator('.dlist-row button:has-text("Ausrichten")').first();
 if (await ev.isEnabled().catch(() => false)) { await ev.click(); await shot('6_teamevent'); }
 console.log(errors.length ? errors.join('\n') : 'keine JS-Fehler');

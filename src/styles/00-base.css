@@ -391,6 +391,13 @@
   --btn-on-text: var(--sel-text);
   --btn-on-mark: var(--sel-mark);
   --btn-on-shadow: 0 0 0 transparent;   /* z. B. Schein um den gewählten Knopf */
+  /* Wahl-Elemente „Formular“ (29-buttons.css: .seg3/.rad = Kreis, .chk = Kästchen) */
+  --opt-text: var(--text-2);               /* Beschriftung, nicht gewählt */
+  --opt-text-on: var(--text);              /* Beschriftung gewählt / Maus darüber */
+  --opt-ring: rgba(255, 255, 255, 0.5);    /* leerer Kreis / leeres Kästchen */
+  --opt-on: #eef1f5;                       /* gewählter Kreis / gefülltes Kästchen */
+  --opt-fill: transparent;                 /* Innenfläche von Kreis/Kästchen */
+  --opt-tick: #10141a;                     /* Häkchen im gefüllten Kästchen */
   --seg-bg: rgba(var(--shade-rgb), 0.18);  /* Mulde der Segment-Gruppe */
   /* Gesperrte Knöpfe: klar erkennbar, aber lesbar (früher 0,42 → „Heute“ kaum lesbar) */
   --btn-off-opacity: 0.6;

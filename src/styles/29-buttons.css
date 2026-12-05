@@ -2,7 +2,8 @@
    KNOPF-SYSTEM „modern“ (Wunsch Pascal: kleine orangene Kästchen ersetzen)
    – lädt nach 29-look.css, gilt im ganzen Spiel.
    Neue Klassen:  .b3 (Knopf, Größen .b3-s / Standard / .b3-l, Zustand .on),
-                  .seg3 (Segment-Gruppe, Kinder <button class="on">),
+                  .seg3 (Entweder-oder, Kinder <button class="on">, Look „Formular“: Kreis),
+                  .rad / .chk (einzelne Entweder-oder-Option bzw. An-aus/Mehrfachauswahl: Kästchen),
                   .sel3 (Auswahlliste, ui/Select.tsx).
    Altklassen werden hier auf dasselbe Aussehen gebracht (.dchip, .chip,
    .seg-group/.seg-btn, .lu-seg, .ng-seg, .lp-seg, .sv-seg, .mr-lu-toggle,
@@ -50,58 +51,95 @@
 .on > .b3-n, .active > .b3-n { color: inherit; opacity: 0.75; }
 
 /* Gewählt-Zustand allgemeiner Knöpfe: ruhig statt Bernstein */
-button.active:not(.tab):not(.b3-primary):not(.hd-nav-item):not(.tn-sub-item) {
+button.active:not(.tab):not(.b3-primary):not(.hd-nav-item):not(.tn-sub-item):not(.seg-btn):not(.rad):not(.chk) {
   background: var(--btn-on-bg); border-color: var(--btn-on-border); color: var(--btn-on-text);
 }
 
 /* Reihen von Knöpfen */
 .dchips, .dbtnrow, .chip-row, .b3-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-/* ---- Segment-Gruppe -------------------------------------------------------- */
+/* ---- Wahl-Elemente „Formular“ (Wunsch Pascal 5.12.2026, Mockup 7) ----------------
+   Statt rot gefüllter Knöpfe: Entweder-oder = runder Kreis vor dem Text (Radio),
+   Mehrfachauswahl/An-Aus = eckiges Kästchen mit Häkchen (.chk). Kein Knopfrahmen,
+   gewählt = Kreis/Kästchen gefüllt + Text fett. Farben über --opt-* (00-base,
+   Papier-Fassung in 31-dossier, dunkle Bühnen/Boxköpfe hell umgekehrt).
+   Entweder-oder: .seg3 (ui/Seg.tsx) samt Altklassen, oder einzelne Knöpfe mit .rad. */
 .seg3, .seg-group, .lu-seg, .ng-seg, .lp-seg, .sv-seg, .mr-lu-toggle {
-  display: inline-flex; align-items: stretch; gap: 2px; padding: 3px;
+  display: inline-flex; align-items: center; flex-wrap: wrap; column-gap: 16px; row-gap: 4px; padding: 0;
   min-height: var(--btn-h-m); box-sizing: border-box;
-  border: 1px solid var(--btn-border); border-radius: calc(var(--btn-radius) + 2px);
-  background: var(--seg-bg); overflow: visible;
+  border: 0; border-radius: 0; background: transparent; overflow: visible; box-shadow: none;
 }
-.lu-seg { display: grid; }            /* Raster (gleich breite Felder) bleibt */
+.lu-seg { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; }
 .ng-seg, .lp-seg { display: flex; }
 .seg3 > button, .seg-group > .seg-btn, .seg-group > button, .lu-seg > button, .ng-seg > button,
-.lp-seg > button, .sv-seg > button, .mr-lu-toggle > button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: calc(var(--btn-h-m) - 8px); padding: 0 14px; margin: 0;
-  border: 0; border-radius: var(--btn-radius); background: transparent; color: var(--btn-text);
-  font-family: var(--font-ui); font-size: var(--btn-font); font-weight: 600; letter-spacing: 0.2px;
-  text-transform: none; white-space: nowrap; cursor: pointer; box-shadow: none;
-  transition: background 0.14s, color 0.14s;
+.lp-seg > button, .sv-seg > button, .mr-lu-toggle > button, .rad, .chk {
+  position: relative; display: inline-flex; align-items: center; justify-content: flex-start; gap: 0.45em;
+  min-height: calc(var(--btn-h-m) - 8px); padding: 0 2px; margin: 0;
+  border: 0; border-radius: var(--r-s); background: transparent; color: var(--opt-text);
+  font-family: var(--font-ui); font-size: var(--btn-font); font-weight: 600; letter-spacing: 0.1px;
+  text-transform: none; white-space: nowrap; cursor: pointer; box-shadow: none; filter: none;
+  transition: color 0.14s;
 }
+/* Kreis bzw. Kästchen */
+.seg3 > button::before, .seg-group > .seg-btn::before, .seg-group > button::before, .lu-seg > button::before,
+.ng-seg > button::before, .lp-seg > button::before, .sv-seg > button::before, .mr-lu-toggle > button::before,
+.rad::before, .chk::before {
+  content: ''; flex: 0 0 auto; width: 0.95em; height: 0.95em; box-sizing: border-box;
+  border: 1.5px solid var(--opt-ring); border-radius: 50%; background: var(--opt-fill);
+  transition: border-color 0.14s, border-width 0.1s, background-color 0.14s;
+}
+.chk::before { border-radius: var(--r-s); }
+/* Häkchen im Kästchen (Farbe über Token, Form als Maske) */
+.chk::after {
+  content: ''; position: absolute; left: 2px; top: 50%; width: 0.95em; height: 0.95em; margin-top: -0.475em;
+  background: var(--opt-tick); opacity: 0; pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.3l2.9 2.9 5.9-6.3' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 86% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.3l2.9 2.9 5.9-6.3' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 86% no-repeat;
+}
+/* Maus darüber */
 .seg3 > button:hover:not(:disabled), .seg-group > .seg-btn:hover:not(:disabled), .seg-group > button:hover:not(:disabled),
 .lu-seg > button:hover:not(:disabled), .ng-seg > button:hover:not(:disabled), .lp-seg > button:hover:not(:disabled),
-.sv-seg > button:hover:not(:disabled), .mr-lu-toggle > button:hover:not(:disabled) {
-  background: var(--btn-bg-hover); color: var(--btn-text-hover);
+.sv-seg > button:hover:not(:disabled), .mr-lu-toggle > button:hover:not(:disabled), .rad:hover:not(:disabled), .chk:hover:not(:disabled) {
+  background: transparent; color: var(--opt-text-on);
 }
+.seg3 > button:hover:not(:disabled)::before, .seg-group > .seg-btn:hover:not(:disabled)::before, .seg-group > button:hover:not(:disabled)::before,
+.lu-seg > button:hover:not(:disabled)::before, .ng-seg > button:hover:not(:disabled)::before, .lp-seg > button:hover:not(:disabled)::before,
+.sv-seg > button:hover:not(:disabled)::before, .mr-lu-toggle > button:hover:not(:disabled)::before, .rad:hover:not(:disabled)::before, .chk:hover:not(:disabled)::before {
+  border-color: var(--opt-on);
+}
+/* Gewählt */
 .seg3 > button.on, .seg3 > button.active, .seg-group > .seg-btn.active, .seg-group > button.active, .seg-group > button.on,
-.lu-seg > button.on, .ng-seg > button.on, .lp-seg > button.on, .sv-seg > button.on, .mr-lu-toggle > button.on {
-  background: var(--btn-on-bg); color: var(--btn-on-text); font-weight: 700;
-  box-shadow: inset 0 0 0 1px var(--btn-on-border), inset 0 -2px 0 var(--btn-on-mark), var(--btn-on-shadow);
-}
+.lu-seg > button.on, .ng-seg > button.on, .lp-seg > button.on, .sv-seg > button.on, .mr-lu-toggle > button.on,
+.rad.on, .rad.active, .chk.on, .chk.active,
 .seg3 > button.on:hover:not(:disabled), .seg-group > .seg-btn.active:hover:not(:disabled), .seg-group > button.active:hover:not(:disabled),
-.seg-group > button.on:hover:not(:disabled), .lu-seg > button.on:hover:not(:disabled), .sv-seg > button.on:hover:not(:disabled) {
-  background: var(--btn-on-bg); color: var(--btn-on-text);
+.lu-seg > button.on:hover:not(:disabled), .sv-seg > button.on:hover:not(:disabled), .rad.on:hover:not(:disabled), .chk.on:hover:not(:disabled) {
+  background: transparent; color: var(--opt-text-on); font-weight: 700; box-shadow: none; filter: none;
 }
-.seg3 > button:disabled, .seg-group > button:disabled, .lu-seg > button:disabled { opacity: var(--btn-off-opacity); color: var(--btn-off-text); cursor: not-allowed; }
-.seg3-s { min-height: var(--btn-h-s); padding: 2px; }
-.seg3-s > button { min-height: calc(var(--btn-h-s) - 6px); padding: 0 10px; font-size: var(--fs-m); }
-.seg3-l { min-height: var(--btn-h-l); }
-.seg3-l > button { min-height: calc(var(--btn-h-l) - 8px); padding: 0 20px; font-size: var(--fs-l); }
+.seg3 > button.on::before, .seg3 > button.active::before, .seg-group > .seg-btn.active::before, .seg-group > button.active::before,
+.seg-group > button.on::before, .lu-seg > button.on::before, .ng-seg > button.on::before, .lp-seg > button.on::before,
+.sv-seg > button.on::before, .mr-lu-toggle > button.on::before, .rad.on::before, .rad.active::before {
+  border: 0.3em solid var(--opt-on); background: var(--opt-fill);
+}
+.chk.on::before, .chk.active::before { border-color: var(--opt-on); background: var(--opt-on); }
+.chk.on::after, .chk.active::after { opacity: 1; }
+/* Gesperrt */
+.seg3 > button:disabled, .seg-group > button:disabled, .lu-seg > button:disabled, .ng-seg > button:disabled,
+.rad:disabled, .chk:disabled { opacity: var(--btn-off-opacity); color: var(--btn-off-text); cursor: not-allowed; }
+/* Größen */
+.seg3-s { min-height: var(--btn-h-s); column-gap: 14px; }
+.seg3-s > button, .rad.b3-s, .chk.b3-s { min-height: calc(var(--btn-h-s) - 6px); font-size: var(--fs-m); }
+.seg3-l { min-height: var(--btn-h-l); column-gap: 20px; }
+.seg3-l > button { min-height: calc(var(--btn-h-l) - 8px); font-size: var(--fs-l); }
 .seg3-fill { display: flex; width: 100%; }
-.seg3-fill > button { flex: 1 1 0; min-width: 0; }
+.seg3-fill > button { flex: 0 1 auto; min-width: 0; }
 .rb2-seg .seg-btn.active .rb2-trend { color: inherit; }
+/* Zähler in der Option („Alle 80“) */
+.seg3 > button .b3-n, .rad .b3-n, .chk .b3-n { font-weight: 600; }
 
 /* ---- Fokus (Tastatur) -------------------------------------------------------- */
 .b3:focus-visible, .dchip:focus-visible, .chip:focus-visible, .sel3:focus-visible,
 .seg3 > button:focus-visible, .seg-group > button:focus-visible, .lu-seg > button:focus-visible,
-.ng-seg > button:focus-visible, .lp-seg > button:focus-visible, .sv-seg > button:focus-visible {
+.ng-seg > button:focus-visible, .lp-seg > button:focus-visible, .sv-seg > button:focus-visible, .rad:focus-visible, .chk:focus-visible {
   outline: 2px solid var(--focus-ring); outline-offset: 2px;
 }
 

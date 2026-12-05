@@ -70,8 +70,8 @@ export default function SquadTab({ g, d, openPlayer, onTalk, talkErr }: ClubTabP
         right={<span className="dbtnrow">
           {!d.isPlayerClub && selP && <button className={`dchip ${selBlock ? '' : 'on'}`} title={selBlock ?? 'Transferverhandlung starten'} aria-disabled={!!selBlock || undefined}
             onClick={() => { if (!selBlock) onTalk(selP.id); }}>{running.has(selP.id) ? `${selP.lastName}: fortsetzen` : `Mit ${selP.lastName} verhandeln`}</button>}
-          <button className={`dchip ${grp === 'all' ? 'on' : ''}`} onClick={() => setGrp('all')}>Alle</button>
-          {GROUP_ORDER.map((k) => <button key={k} className={`dchip ${grp === k ? 'on' : ''}`} onClick={() => setGrp(k)}>{GROUP_DE[k]}</button>)}
+          <button className={`rad ${grp === 'all' ? 'on' : ''}`} onClick={() => setGrp('all')}>Alle</button>
+          {GROUP_ORDER.map((k) => <button key={k} className={`rad ${grp === k ? 'on' : ''}`} onClick={() => setGrp(k)}>{GROUP_DE[k]}</button>)}
         </span>}>
         <PlayerTable rows={list} rowId={(p) => p.id} cols={cols} selectedId={sel} onSelect={setSel} onOpen={openPlayer} />
       </DashBox>

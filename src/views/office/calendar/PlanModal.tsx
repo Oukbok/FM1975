@@ -183,8 +183,8 @@ function IndoorList({ g, list, today, onIndoor }: { g: Game; list: IndoorTournam
             <span className="cpl-inv-s">{t.done ? 'gespielt' : DEC_LABEL(t)}</span>
             {editable && (
               <span className="cpl-inv-b">
-                <button className={`b3 b3-s ${t.own && t.own !== 'decline' ? 'on' : ''}`} onClick={() => onIndoor(t.id, 'mix')}>Zusage</button>
-                <button className={`b3 b3-s ${t.own === 'decline' ? 'on' : ''}`} onClick={() => onIndoor(t.id, 'decline')}>Absage</button>
+                <button className={`rad b3-s ${t.own && t.own !== 'decline' ? 'on' : ''}`} onClick={() => onIndoor(t.id, 'mix')}>Zusage</button>
+                <button className={`rad b3-s ${t.own === 'decline' ? 'on' : ''}`} onClick={() => onIndoor(t.id, 'decline')}>Absage</button>
               </span>
             )}
           </div>

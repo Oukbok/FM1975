@@ -35,6 +35,9 @@
 .calx-month b { color: var(--text-4); font-weight: 700; }
 .calx-ctrl { margin-left: auto; display: inline-flex; gap: 0.31cqw; align-items: center; flex-wrap: nowrap; }
 .calx-ctrl .b3 { min-height: 0; height: max(24px, 1.93cqw); padding: 0 max(7px, 0.62cqw); font-size: max(12px, 0.92cqw); }
+.calx-ctrl .chk, .calx-ctrl .seg3 > button { min-height: 0; height: max(24px, 1.93cqw); font-size: max(12px, 0.92cqw); }
+.calx-ctrl .seg3 { min-height: 0; column-gap: max(10px, 0.8cqw); flex-wrap: nowrap; }
+.calx-ctrl .chk + .chk { margin-left: max(6px, 0.4cqw); }
 .calx-ctrl .b3-icon { width: max(24px, 1.93cqw); padding: 0; }
 .calm-sep { display: inline-block; width: 1px; height: 60%; min-height: 16px; background: var(--border); margin: 0 0.23cqw; vertical-align: middle; }
 

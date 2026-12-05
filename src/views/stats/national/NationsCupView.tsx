@@ -51,7 +51,7 @@ export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
   const header = (
     <span className="cmp-select">
       {hasQ && e?.t && <span className="ncx-view">{([['end', 'Endrunde'], ['qual', qName]] as const).map(([k, l]) => (
-        <button key={k} type="button" className={`dchip ${(k === 'qual') === showQ ? 'on' : ''}`} onClick={() => setView(k)}>{l}</button>))}</span>}
+        <button key={k} type="button" className={`rad ${(k === 'qual') === showQ ? 'on' : ''}`} onClick={() => setView(k)}>{l}</button>))}</span>}
       {/* Liste neueste zuerst: „vorherige Ausgabe“ = weiter hinten */}
       <button className="b3 b3-icon" disabled={idx < 0 || idx >= eds.length - 1} onClick={() => setSel(eds[idx + 1].year)} title="Vorheriges Turnier" aria-label="Vorheriges Turnier"><Icon name="navPrev" size={18} /></button>
       <Select className="dselect ncx-year" width={150} popWidth={200} value={String(e?.year ?? '')} onChange={(v) => setSel(Number(v))} title="Turnier">
@@ -93,7 +93,7 @@ export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
       </DashBox>
 
       <DashBox title={list === 'sieger' ? 'Siegerliste' : 'Titel je Land'} className="ncx-side" right={<span className="nt-tabs">{([['sieger', 'Sieger'], ['titel', 'Titel']] as const).map(([k, l]) => (
-        <button key={k} type="button" className={`dchip ${list === k ? 'on' : ''}`} onClick={() => setList(k)}>{l}</button>))}</span>}>
+        <button key={k} type="button" className={`rad ${list === k ? 'on' : ''}`} onClick={() => setList(k)}>{l}</button>))}</span>}>
         {list === 'sieger' ? (
           <div className="nt-list ncx-winners">
             {eds.filter((x) => x.source !== 'plan').map((x) => (

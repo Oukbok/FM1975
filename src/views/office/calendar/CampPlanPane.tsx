@@ -105,7 +105,7 @@ export function CampOptions({ s, today, dayInfo }: { s: CampPlanState; today: st
       <section className="cpl-sec">
         <h4>Schwerpunkt</h4>
         <div className="cpl-chips">
-          {CAMP_FOCUS_ORDER.map((f) => <button key={f} type="button" className={`b3 b3-s ${s.focus === f ? 'on' : ''}`} onClick={() => s.setFocus(f)}>{CAMP_FOCUS[f].label}</button>)}
+          {CAMP_FOCUS_ORDER.map((f) => <button key={f} type="button" className={`rad b3-s ${s.focus === f ? 'on' : ''}`} onClick={() => s.setFocus(f)}>{CAMP_FOCUS[f].label}</button>)}
         </div>
         <p className="cpl-note">{CAMP_FOCUS[s.focus].text}</p>
       </section>

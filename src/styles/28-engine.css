@@ -4,4 +4,3 @@
 .mr-lu-st b { color: var(--text-2); font-weight: 600; margin-left: 3px; }
 .mr-lu-toggle { display: inline-flex; gap: 0; margin: 0 0 8px; border: 1px solid var(--border); border-radius: var(--r-m); overflow: hidden; }
 .mr-lu-toggle button { background: transparent; border: 0; color: var(--text-3); font-family: var(--font-display); text-transform: uppercase; letter-spacing: .04em; font-size: var(--fs-s); padding: 4px 12px; cursor: pointer; }
-.mr-lu-toggle button.on { background: var(--accent); color: var(--bg); }

@@ -139,14 +139,14 @@ function ListsBox({ g, active, counts, onSelect, onChange }: {
               <input className="wl-in" autoFocus value={edit.name} maxLength={WATCH_NAME_MAX} aria-label="Neuer Name der Liste"
                 onChange={(e) => setEdit({ ...edit, name: e.target.value })}
                 onKeyDown={(e) => { if (e.key === 'Enter') rename(); if (e.key === 'Escape') { setEdit(null); setErr(null); } }} />
-              <button type="button" className="b3 b3-s on" onClick={rename}>Speichern</button>
+              <button type="button" className="b3 b3-s b3-primary" onClick={rename}>Speichern</button>
               <button type="button" className="b3 b3-s" onClick={() => { setEdit(null); setErr(null); }}>Abbrechen</button>
             </div>
           );
           if (edit?.kind === 'delete' && edit.id === l.id) return (
             <div key={l.id} className="wl-row edit ask">
               <span className="wl-ask">„{l.name}“ löschen?{n ? ` ${n} Spieler werden nicht mehr beobachtet.` : ''}</span>
-              <button type="button" className="b3 b3-s on" onClick={() => remove(l.id)}>Löschen</button>
+              <button type="button" className="b3 b3-s b3-primary" onClick={() => remove(l.id)}>Löschen</button>
               <button type="button" className="b3 b3-s" onClick={() => setEdit(null)}>Abbrechen</button>
             </div>
           );

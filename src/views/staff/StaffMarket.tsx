@@ -70,7 +70,7 @@ export function MarketFilters({ g, roles, f, set }: { g: Game; roles: string[]; 
           </optgroup>
         ))}
       </Select>
-      <button type="button" className={`b3 b3-s ${f.exPro ? 'on' : ''}`} onClick={() => set({ exPro: !f.exPro })}>Ex-Profis</button>
+      <button type="button" className={`chk b3-s ${f.exPro ? 'on' : ''}`} onClick={() => set({ exPro: !f.exPro })}>Ex-Profis</button>
     </div>
   );
 }

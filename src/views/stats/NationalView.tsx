@@ -183,7 +183,7 @@ function NationalOverview({ g, onGoto }: { g: Game; onGoto?: (s: Screen) => void
       </DashBox>
 
       <DashBox title="Länderspiele" right={<span className="nt-tabs">{([['spiele', 'Spiele'], ['sieger', 'Sieger']] as const).map(([k, l]) => (
-          <button key={k} className={`dchip ${tab === k ? 'on' : ''}`} onClick={() => setTab(k)}>{l}</button>))}</span>}>
+          <button key={k} className={`rad ${tab === k ? 'on' : ''}`} onClick={() => setTab(k)}>{l}</button>))}</span>}>
         {tab === 'spiele' && (games.length ? <div className="nt-list">{games.slice(0, 20).map((m, i) => <MatchLine key={i} m={m} today={today} label={m.label} />)}</div>
           : <Empty icon="schedule">Noch keine Länderspiele.</Empty>)}
         {tab === 'sieger' && (st.archive.length ? (

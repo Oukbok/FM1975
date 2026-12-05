@@ -37,7 +37,7 @@ export function RegistrationBox({ g, onChange, onPick }: { g: Game; onChange?: (
               </div>
               <span className={`rgb-st ${r.status}`}>{r.statusText}</span>
               <span className="rgb-dl" title="Meldefrist">{soon ? `Frist ${fmtDate(r.deadline)}` : r.max != null ? `${r.count}/${r.max}` : `${r.count} Sp.`}</span>
-              <button className={`dchip ${r.status !== 'gemeldet' ? 'on' : ''}`} onClick={() => setOpen(r.key)}>{r.status === 'offen' ? 'Melden' : 'Ansehen'}</button>
+              <button className={`b3 ${r.status !== 'gemeldet' ? 'b3-primary' : ''}`} onClick={() => setOpen(r.key)}>{r.status === 'offen' ? 'Melden' : 'Ansehen'}</button>
             </div>
           );
         })}

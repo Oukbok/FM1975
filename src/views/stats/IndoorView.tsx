@@ -87,8 +87,8 @@ export function IndoorView({ g, onChange }: { g: Game; onChange: () => void }) {
               {mine && <span className="mini nowrap">{ownLabel(t)}</span>}
               {editable && (
                 <span className="dbtnrow" onClick={(e) => e.stopPropagation()}>
-                  <button className={`dchip ${t.own && t.own !== 'decline' ? 'on' : ''}`} title="Den Hallenkader stellst du am Turniertag zusammen" onClick={() => decide(t, 'mix')}>Zusage</button>
-                  <button className={`dchip ${t.own === 'decline' ? 'on' : ''}`} onClick={() => decide(t, 'decline')}>Absage</button>
+                  <button className={`rad ${t.own && t.own !== 'decline' ? 'on' : ''}`} title="Den Hallenkader stellst du am Turniertag zusammen" onClick={() => decide(t, 'mix')}>Zusage</button>
+                  <button className={`rad ${t.own === 'decline' ? 'on' : ''}`} onClick={() => decide(t, 'decline')}>Absage</button>
                 </span>
               )}
               {t.done && t.result && <span className="meta">Sieger <b>{indoorShort(g, t.result.ranking[0])}</b>{t.result.ranking.includes(mid) ? ` · ihr: ${t.result.ranking.indexOf(mid) + 1}.` : ''}</span>}

@@ -51,7 +51,7 @@ export default function WorldRankingView({ g }: { g: Game }) {
   return (
     <DashPage className="wr-page">
       <DashBox title="Weltrangliste" info="weltrangliste" span={2} rows={2}
-        right={<span className="nt-tabs">{CONFS.map((c) => <button key={c} type="button" className={`dchip ${conf === c ? 'on' : ''}`} onClick={() => setConf(c)}>{SHORT[c]}</button>)}</span>}>
+        right={<span className="nt-tabs">{CONFS.map((c) => <button key={c} type="button" className={`rad ${conf === c ? 'on' : ''}`} onClick={() => setConf(c)}>{SHORT[c]}</button>)}</span>}>
         <div className="wr-table">
           <div className="wr-trow wr-thead"><span>Platz</span><span>±</span><span>Nation</span><span>Kontinent</span><span>Punkte</span><span>± Pkt.</span></div>
           <div className="wr-tbody">

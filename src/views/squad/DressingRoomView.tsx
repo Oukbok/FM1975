@@ -66,8 +66,8 @@ export function DressingRoomView({ g, onChange }: { g: Game; onChange: () => voi
   return (
     <DashPage className="kb-page">
       <DashBox title="Stimmung" icon="fans" right={<span className="dbtnrow">
-        <button className={`dchip ${why === 'stimmung' ? 'on' : ''}`} onClick={() => setWhy('stimmung')}>Stimmung</button>
-        <button className={`dchip ${why === 'zusammenhalt' ? 'on' : ''}`} onClick={() => setWhy('zusammenhalt')}>Zusammenhalt</button>
+        <button className={`rad ${why === 'stimmung' ? 'on' : ''}`} onClick={() => setWhy('stimmung')}>Stimmung</button>
+        <button className={`rad ${why === 'zusammenhalt' ? 'on' : ''}`} onClick={() => setWhy('zusammenhalt')}>Zusammenhalt</button>
       </span>}>
         <div className="dkpis kb-kpis">
           <Kpi value={<span style={{ color: condColor(mood) }}>{mood}</span>} label="Teamstimmung" info="teamstimmung" sub={moodLabel} />
@@ -86,17 +86,17 @@ export function DressingRoomView({ g, onChange }: { g: Game; onChange: () => voi
       </DashBox>
 
       <DashBox title="Spieler" icon="squad" flush right={<span className="dbtnrow">
-        <button className={`dchip ${sort === 'einfluss' ? 'on' : ''}`} onClick={() => setSort('einfluss')}>Einfluss</button>
-        <button className={`dchip ${sort === 'moral' ? 'on' : ''}`} onClick={() => setSort('moral')}>Moral</button>
+        <button className={`rad ${sort === 'einfluss' ? 'on' : ''}`} onClick={() => setSort('einfluss')}>Einfluss</button>
+        <button className={`rad ${sort === 'moral' ? 'on' : ''}`} onClick={() => setSort('moral')}>Moral</button>
       </span>}>
         <PlayerTable rows={list} rowId={(o) => o.id} cols={cols} selectedId={selected} onSelect={setSel} onOpen={(id) => profile?.open(id)} className="kb-pl" />
       </DashBox>
 
       <DashBox title={tab === 'massnahmen' ? 'Maßnahmen' : tab === 'vorfaelle' ? 'Vorfälle' : tab === 'versprechen' ? 'Versprechen' : 'Verlauf'} icon="staff" className="kb-tabsbox" right={<span className="dbtnrow">
-        <button className={`dchip ${tab === 'massnahmen' ? 'on' : ''}`} onClick={() => setTab('massnahmen')}>Maßnahmen</button>
-        <button className={`dchip ${tab === 'vorfaelle' ? 'on' : ''}`} onClick={() => setTab('vorfaelle')}>Vorfälle{open.length ? ` (${open.length})` : ''}</button>
-        <button className={`dchip ${tab === 'verlauf' ? 'on' : ''}`} onClick={() => setTab('verlauf')}>Verlauf</button>
-        <button className={`dchip ${tab === 'versprechen' ? 'on' : ''}`} onClick={() => setTab('versprechen')}>Versprechen</button>
+        <button className={`rad ${tab === 'massnahmen' ? 'on' : ''}`} onClick={() => setTab('massnahmen')}>Maßnahmen</button>
+        <button className={`rad ${tab === 'vorfaelle' ? 'on' : ''}`} onClick={() => setTab('vorfaelle')}>Vorfälle{open.length ? ` (${open.length})` : ''}</button>
+        <button className={`rad ${tab === 'verlauf' ? 'on' : ''}`} onClick={() => setTab('verlauf')}>Verlauf</button>
+        <button className={`rad ${tab === 'versprechen' ? 'on' : ''}`} onClick={() => setTab('versprechen')}>Versprechen</button>
       </span>}>
         {tab === 'versprechen' && <PromisesTab g={g} onChange={onChange} />}
         {tab === 'massnahmen' && <TeamActions g={g} onChange={onChange} />}
