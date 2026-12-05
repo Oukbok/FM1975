@@ -242,8 +242,9 @@ export function advanceWorldSeason(
     if (!t2.length) { enforceWorldReserves(c, endYear, (id) => euroClubs[id]?.strength ?? 0); continue; }
     const moved = exchangeSecond(w, euroClubs, c, t1, t2g, endYear, r, deepT[0]);
     if (c.deep?.length) exchangeDeep(w, euroClubs, c, deepT, moved.out, moved.inn, endYear, r);
-    // Aufsteiger in historischer Reihenfolge (Länder mit Weltdaten bis 2025/26, engine/worldHistoryPromo.ts).
-    historicPromotion(w, euroClubs, c, t1, endYear);
+    // Aufsteiger in historischer Reihenfolge (Länder mit Weltdaten bis 2025/26, engine/worldHistoryPromo.ts);
+    // die Staffelmeister der 2. Ebene steigen immer sportlich auf.
+    historicPromotion(w, euroClubs, c, t1, endYear, t2g.map((g) => g[0]).filter(Boolean));
     // Zweite Mannschaften (B-Teams) nach den Regeln des Landes (engine/worldReserves.ts).
     enforceWorldReserves(c, endYear, (id) => euroClubs[id]?.strength ?? 0);
   }

@@ -64,6 +64,16 @@ function stepOf(prev: SeasonRow, cur: SeasonRow): Step {
   return { up, down, down2 };
 }
 
+/**
+ * Saisonwechsel ohne Auf-/Abstieg, die es wirklich gab (Wunsch Pascal 12/2026: sonst steigt niemand auf).
+ * Die Tabellen vieler kleiner Länder sind „aus Wissen, ungeprüft“ (nur Meister/Europapokal geprüft) und
+ * führen in manchen Jahren dieselben Erstligisten wie im Vorjahr; ein solcher Wechsel ohne Größenänderung
+ * gilt deshalb als Datenlücke und bekommt den üblichen Auf-/Abstieg des Landes – außer hier:
+ * Nordirland bis 1994/95 geschlossene Liga, Niederlande 2020/21 (Abbruch 2019/20), Schottland 2003/04
+ * (Aufsteiger ohne zugelassenes Stadion).
+ */
+const REAL_ZERO = (cc: string, y: number) => (cc === 'nir' && y < 1995) || (cc === 'ned' && y === 2020) || (cc === 'sco' && y === 2003);
+
 let cacheVersion = -1;
 const cache = new Map<string, Map<number, WorldStructure> | null>();
 
@@ -72,19 +82,27 @@ function build(cc: string): Map<number, WorldStructure> | null {
   if (!years.length) return null;
   const out = new Map<number, WorldStructure>();
   let steady: Step | null = null;
+  const gaps: WorldStructure[] = [];
+  const typical = new Map<number, number>(); // Absteiger je ruhigem Wechsel → Häufigkeit
   for (const y of years) {
     const cur = worldSeason(cc, y)!, prev = worldSeason(cc, y - 1);
     const g = groupsOf(cur);
     const base = { year: y, t1: even(cur.t1.length), t2: g ? g.reduce((a, b) => a + b, 0) : null, groups: g };
     if (prev) {
       const st = stepOf(prev, cur);
-      out.set(y, { ...base, ...st, src: 'data' });
+      const row: WorldStructure = { ...base, ...st, src: 'data' };
+      out.set(y, row);
       const sameSize = even(prev.t1.length) === base.t1 && (groupsOf(prev)?.join() ?? '') === (g?.join() ?? '');
-      if (sameSize) steady = st;
+      const gap = sameSize && st.down === 0 && st.up === 0 && !REAL_ZERO(cc, y);
+      if (gap) gaps.push(row);
+      else if (sameSize) { steady = st; if (st.down > 0) typical.set(st.down, (typical.get(st.down) ?? 0) + 1); }
     } else {
       out.set(y, { ...base, up: -1, down: -1, down2: null, src: 'carry' });
     }
   }
+  // Datenlücke „gleiche Erstligisten wie im Vorjahr“: üblicher Auf-/Abstieg des Landes (mindestens 1).
+  const usual = [...typical.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? 2;
+  for (const row of gaps) { row.up = usual; row.down = usual; }
   // Erste Saison/Lücken ohne Vorsaison: Auf-/Abstieg wie im ersten ruhigen Wechsel.
   const first = [...out.values()].find((s) => s.src === 'data');
   const calm = steady ?? (first ? { up: first.up, down: first.down, down2: first.down2 } : { up: 2, down: 2, down2: null });
