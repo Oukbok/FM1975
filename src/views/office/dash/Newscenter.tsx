@@ -73,6 +73,14 @@ export function Newscenter({ g, onGoto, onWatch, onChange, openPlayer }: {
     return () => window.removeEventListener(JUMP_DECISION_EVENT, jump);
   }, [g]);
 
+  // Wunsch Pascal 12/2026: jede gewählte Nachricht gilt sofort als gelesen – auch die automatisch
+  // gewählte beim Öffnen der Zentrale oder nach Filterwechsel. Layout-Effekt: der Zähler
+  // „ungelesen“ stimmt schon im ersten sichtbaren Bild. „Als ungelesen“ bleibt bestehen,
+  // solange dieselbe Nachricht gewählt ist (Effekt hängt nur an der Auswahl).
+  useLayoutEffect(() => {
+    if (sel && !sel.read) { sel.read = true; onChange(); }
+  }, [sel?.id]);
+
   const open = (m: InboxMessage) => { setSelId(m.id); if (!m.read) { m.read = true; onChange(); } };
   const allRead = () => { msgs.forEach((m) => (m.read = true)); onChange(); };
   const markUnread = () => { if (sel && sel.read) { sel.read = false; onChange(); } };
