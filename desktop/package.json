@@ -1,9 +1,9 @@
 {
   "name": "fm1975-desktop",
-  "productName": "Legacy FC",
+  "productName": "Pitchside",
   "version": "0.1.0",
   "private": true,
-  "description": "Desktop-Version von Legacy FC",
+  "description": "Desktop-Version von Pitchside",
   "author": "Pascal Franke",
   "main": "main.cjs",
   "scripts": {
@@ -21,9 +21,9 @@
   },
   "build": {
     "appId": "de.fm1975.game",
-    "productName": "Legacy FC",
+    "productName": "Pitchside",
     "copyright": "Copyright © 2026 Pascal Franke",
-    "artifactName": "LegacyFC-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Pitchside-${version}-${os}-${arch}.${ext}",
     "directories": {
       "output": "release"
     },
@@ -53,21 +53,21 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "Legacy FC",
-      "uninstallDisplayName": "Legacy FC",
-      "artifactName": "LegacyFC-${version}-Setup.${ext}",
+      "shortcutName": "Pitchside",
+      "uninstallDisplayName": "Pitchside",
+      "artifactName": "Pitchside-${version}-Setup.${ext}",
       "deleteAppDataOnUninstall": false
     },
     "portable": {
-      "artifactName": "LegacyFC-${version}-portable.${ext}"
+      "artifactName": "Pitchside-${version}-portable.${ext}"
     },
     "linux": {
       "target": [
         "AppImage"
       ],
       "category": "Game",
-      "executableName": "legacy-fc",
-      "synopsis": "Fußballmanager ab 1975"
+      "executableName": "pitchside",
+      "synopsis": "Fußballmanager über Jahrzehnte"
     }
   }
 }

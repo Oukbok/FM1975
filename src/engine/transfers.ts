@@ -1,5 +1,5 @@
 // =============================================================================
-// Legacy FC — Transfer-Engine (vereinfacht)
+// Pitchside — Transfer-Engine (vereinfacht)
 // =============================================================================
 
 import { recordTransfer } from './history';

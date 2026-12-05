@@ -1,5 +1,5 @@
 // =============================================================================
-// Legacy FC — Monats-Kalender: planbare Aktivitäten
+// Pitchside — Monats-Kalender: planbare Aktivitäten
 // =============================================================================
 // Der Manager kann an FREIEN Tagen (kein Pflichtspiel, kein Spieltag, keine
 // Kollision mit anderen Planungen) Aktivitäten einplanen:

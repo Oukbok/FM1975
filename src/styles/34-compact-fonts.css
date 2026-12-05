@@ -64,8 +64,6 @@
 [data-fs] .field-input { font-size: var(--fs-m); }
 [data-fs] .chip { font-size: var(--fs-s); }
 [data-fs] .toggle-item { font-size: var(--fs-s); }
-[data-fs] .st-logo .y { font-size: 120px; }
-[data-fs] .st-logo .n { font-size: 22px; }
 [data-fs] .st-btn { font-size: 40px; }
 [data-fs] .st-continue .k { font-size: 17.6px; }
 [data-fs] .st-continue .c { font-size: 38px; }
@@ -297,8 +295,6 @@
 [data-fs] .cmx-lt-row.head { font-size: var(--fs-xs); }
 
 /* 18-header.css */
-[data-fs] .hd-logo-year { font-size: 46px; }
-[data-fs] .hd-logo-title span { font-size: var(--fs-xl); }
 [data-fs] .hd-nav-item { font-size: var(--fs-xl); }
 [data-fs] .hd-balance-lbl { font-size: var(--fs-l); }
 [data-fs] .hd-balance-val { font-size: var(--fs-xl); }

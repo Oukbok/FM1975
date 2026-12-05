@@ -5,8 +5,6 @@
    (kein Sepia-Schleier).
    Farben stehen als Tokens in 00-base.css (:root).
    ============================================================================= */
-.hd-logo-year { font-family: var(--font-logo); font-weight: 700; letter-spacing: 1px; }
-.hd-logo-title span { font-family: var(--font-display); font-weight: 600; letter-spacing: 4px; }
 .hd-nav-item,
 .tn-sub-item,
 .menu-dd-item,
