@@ -109,6 +109,9 @@ import { ensureCountryPools } from '../engine/world';
 import { migrateTacticsRefs } from './tacticsRefsMigration';
 import { migrateTacticInstr } from './tacticInstrMigration';
 import { setCompetitionDate } from '../data/competitions/overrides';
+import { migrateAlbum } from './legacy/album';
+import { migrateMemorabilia } from './legacy/museum';
+import { migrateFamilies } from './families';
 
 /** Bereitet einen gerade gelesenen Spielstand zum Weiterspielen vor (verändert `g`). */
 /**
@@ -484,6 +487,12 @@ export function prepareLoadedGame(g: Game): void {
   migrateTacticInstr(g); // Einzelanweisungen/Fokus: ungültige Angaben entfernen (engine/playerInstr.ts)
   // Potenzial-Einschätzung des eigenen Kaders nach Trainerteam + Jahren im Verein (idempotent, nur Anzeige).
   try { refreshOwnEstimates(g); } catch (err) { console.error('Potenzial-Einschätzung fehlgeschlagen:', err); }
+  // Sammelalbum für ältere Stände aus den Stationen nachbauen (idempotent, game/legacy/album.ts).
+  try { migrateAlbum(g); } catch (err) { console.error('Sammelalbum-Nachbau fehlgeschlagen:', err); }
+  // Erinnerungsstücke fürs Vereinsmuseum aus Titeln/Aufstiegen seit Spielstart nachtragen (idempotent, game/legacy/museum.ts).
+  try { migrateMemorabilia(g); } catch (err) { console.error('Museums-Nachtrag fehlgeschlagen:', err); }
+  // Familien der Legenden, die schon aufgehört haben (idempotent, game/families.ts).
+  try { migrateFamilies(g); } catch (err) { console.error('Familien-Nachtrag fehlgeschlagen:', err); }
 }
 
 /** Abgelaufene Verträge von Kaderspielern (sollte es nicht geben): bis zum Ende der nächsten Saison verlängern. */

@@ -23,3 +23,44 @@ export const FAMILIES_WIKI: WikiArticle = {
 - Das Talent erbt er nur ein wenig: Die Spitzenstärke des Vaters schiebt das Potenzial leicht nach oben, ein Versprechen ist das nicht.
 - Mit **15** schickt dir der Jugendleiter eine Einschätzung. Im Profil zeigt ein Haus-Zeichen hinter dem Namen, wessen Sohn er ist.`,
 };
+
+export const ALBUM_WIKI: WikiArticle = {
+  id: 'collector-album',
+  category: 'chronicle',
+  title: 'Sammelalbum',
+  keywords: ['album', 'sammelalbum', 'sammelbilder', 'bilder', 'glanzbild', 'sammlung', 'lücke', 'kader', 'erfolge'],
+  body: `Unter **Verein › Erfolge › Sammelalbum** bekommt jede Saison deines Vereins eine Albumseite.
+
+## Bilder
+- Jeder Spieler, der in der Saison zu deinem Kader gehörte, hat einen Platz auf der Seite. Der Kader wird jeden Montag notiert, auch Spieler, die mitten in der Saison kommen oder gehen.
+- Eingeklebt wird das Bild nach dem **ersten Pflichtspiel** für deinen Verein. Wer nie spielt, bleibt eine Lücke – der dritte Torwart braucht also einen Einsatz, damit die Seite komplett wird.
+- Das Bild zeigt den Spieler so, wie er damals aussah, im Stil seines Jahrzehnts. Wer insgesamt mindestens ${LEGEND_APPS} Pflichtspiele für dich bestritten hat, bekommt einen goldenen Rahmen.
+
+## Glanzbilder
+- **Meisterschaft**, **Landespokal**, **Aufstieg** (unterhalb der 1. Liga) und **Spieler der Saison** haben auf jeder Seite einen festen Platz. Nicht erreichte bleiben als leerer Rahmen stehen.
+- Dazu kommen Europapokal, Weltpokal und Supercups, die **beste Platzierung der Vereinsgeschichte** und der **Vereinsrekord für Saisontore** (ab 10 Toren, mehr als auf allen früheren Seiten).
+
+## Sammlung
+Links steht, wie viele Bilder eingeklebt sind, wie viele verschiedene Spieler seit Beginn für dich gespielt haben und wie viele Glanzbilder du hast. Ältere Spielstände bekommen ihre vergangenen Seiten beim Laden aus den Spielerstationen – Lücken kennen diese Seiten nicht.`,
+};
+
+export const MUSEUM_WIKI: WikiArticle = {
+  id: 'club-museum',
+  category: 'chronicle',
+  title: 'Museum: Erinnerungsstücke des Vereins',
+  keywords: ['museum', 'vereinsmuseum', 'erinnerungsstück', 'vitrine', 'meisterball', 'trikot', 'wimpel', 'schal', 'legende', 'sammlung'],
+  body: `Unter **Verein › Erfolge › Museum** sammelt dein Verein seit dem Spielstart Erinnerungsstücke.
+
+## Woher die Stücke kommen
+- **Meisterball** (Wert 5), **Endspielball** des Landespokals (3), **Finaltrikot** aus dem Europapokal (4–5), **Nachbildung** von Welt- und Kontinentalpokalen (4–5), **Wimpel** von Supercups (2), Jugend- und Hallentiteln (1).
+- **Aufstiegsschal** (2) nach jedem Aufstieg.
+- **Ehrenplakette** (2), wenn ein Spieler deines Vereins Spieler der Saison wird.
+- **Spielball des Rekordsiegs** (2): ein Sieg mit mindestens fünf Toren Unterschied, höher als alle bisherigen.
+- **Eintrittskarte** vom ersten Europapokalspiel (2).
+- **Trikot einer Vereinslegende** beim Abschied (2, mit 300 Pflichtspielen 3, mit Weltklasse 4) – Legende heißt mindestens ${LEGEND_APPS} Pflichtspiele für deinen Verein.
+
+## Was die Sammlung bringt
+- Das Gebäude **Vereinsmuseum** baust du im Vereinsgelände (ab 2004). Jeder Wertpunkt steigert seine Einnahmen und seine Wirkung auf die Marke; mit **200 Wertpunkten** verdoppeln sie sich.
+- Vorher lagern die Stücke im Archiv. Wer früh sammelt, eröffnet das Museum mit voller Vitrine.
+- Links unten stehen deine Legenden und ob ein Sohn kommt (siehe **Spielerfamilien**).`,
+};
