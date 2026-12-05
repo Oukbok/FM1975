@@ -3095,7 +3095,7 @@ Talente, die nach dem Aufrücken **20 Jahre** alt sind (die A-Jugend also beende
 - **Dein Verein:** Die Jugendverträge enden am **30. Juni** nach dem letzten A-Jugend-Jahr. Nur wer einen **Folgevertrag**
   (Profivertrag ab 1. Juli) unterschrieben hat, kommt in den Profikader – alle übrigen **verlassen den Verein** ablösefrei.
   Der Leiter der Jugendakademie erinnert dich zweimal mit einer Liste der Spieler ohne Folgevertrag: zu **Saisonbeginn** und
-  zum **Beginn der Rückrunde**. Über die Knöpfe „Vertrag anbieten“ in der Nachricht oder per Rechtsklick › „Profivertrag
+  zum **Beginn der Rückrunde** – ein reiner Hinweis, keine Entscheidung. Per Rechtsklick auf den Spieler › „Profivertrag
   anbieten“ verhandelst du am **Verhandlungstisch** wie bei einer Verlängerung; das Gehalt gilt ab dem 1. Juli, bis dahin
   spielt er weiter in der A-Jugend.
 - **Angebote anderer Vereine:** Ab der Rückrunde (bis Ende Mai) darf ein anderer Verein einem Talent ohne Folgevertrag einen
