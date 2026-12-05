@@ -82,14 +82,24 @@ def morph(A, B_, a0, b0):
     wb = cv2.remap(gb, xx + f[..., 0], yy + f[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     df = cv2.calcOpticalFlowFarneback(ga, wb, None, 0.5, 4, 31, 8, 7, 1.5, 0)        # Feinabgleich
     f = f + np.stack([cv2.GaussianBlur(df[..., i], (0, 0), 6) for i in range(2)], -1)
+    for _ in range(2):                                                                   # nachschärfen
+        wb = cv2.remap(gb, xx + f[..., 0], yy + f[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        df = cv2.calcOpticalFlowFarneback(ga, wb, None, 0.5, 4, 31, 8, 7, 1.5, 0)
+        f = f + np.stack([cv2.GaussianBlur(df[..., i], (0, 0), 6) for i in range(2)], -1)
     m = np.hypot(f[..., 0], f[..., 1])
     f *= np.minimum(1, MAXF / np.maximum(m, 1e-6))[..., None]
     t = (np.arange(B) + 0.5) / B
     al = (t * t * (3 - 2 * t))[None, :].astype(np.float32)        # weicher Verlauf 0 → 1
     wa = cv2.remap(A, xx + a0 - al * f[..., 0], yy - al * f[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
     wb = cv2.remap(B_, xx + b0 + (1 - al) * f[..., 0], yy + (1 - al) * f[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+    # Zwei Frequenzbänder: Farbe/Helligkeit über die ganze Zone, feine Linien (Küste, Grenzen, Relief) nur in der
+    # Mitte (~48 px) – so gibt es keinen Farbsprung und kaum Doppelkonturen, wo die Kacheln verschieden gemalt sind
     a3 = al[..., None]
-    return wa * (1 - a3) + wb * a3, float(np.percentile(m, 95))
+    tn = np.clip((t - 0.5) * (B / 48) + 0.5, 0, 1)
+    an = (tn * tn * (3 - 2 * tn))[None, :, None].astype(np.float32)
+    la, lb = cv2.GaussianBlur(wa, (0, 0), 6), cv2.GaussianBlur(wb, (0, 0), 6)
+    out = la * (1 - a3) + lb * a3 + (wa - la) * (1 - an) + (wb - lb) * an
+    return out, float(np.percentile(m, 95))
 
 # 1) Reihen: Kacheln nebeneinander, Spalten-Nähte überblenden
 W, H = FW + 2 * O, FH + 2 * O

@@ -9,6 +9,7 @@
 //   images/prematch/cities/<stadt-slug>.webp (Stadtbild „Über die Stadt“), images/prematch/regions/<region>-NN.webp (Regionsbilder für Städte ohne eigenes Bild)
 // Nur Eingetragenes wird geladen (keine 404-Anfragen).
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -48,6 +49,12 @@ const index = {
   worldMap: webps(img('world-map')).map((f) => f.slice(0, -5)),
 };
 
+function worldMapVersion() {
+  const h = crypto.createHash('sha1');
+  for (const f of webps(img('world-map'))) h.update(f).update(fs.readFileSync(img('world-map', f)));
+  return h.digest('hex').slice(0, 10);
+}
+
 const ts = `// =============================================================================
 // ERZEUGT von scripts/photo-index.mjs – nicht von Hand ändern.
 // Vorhandene Fotos je Epoche und Motiv (Zahlen = Fassungen, 0 = Datei ohne Nummer).
@@ -59,6 +66,10 @@ export const PHOTO_INDEX: {
   press: VariantIndex; news: VariantIndex; topics: VariantIndex; briefing: string[]; briefingNew: string[]; briefingDiff: string[]; briefingTips: string[];
   prematchStadium: string[]; prematchMaps: string[]; prematchCities: string[]; prematchRegions: string[]; worldMap: string[];
 } = ${JSON.stringify(index)};
+
+/** Inhaltsstand der Weltkarten-Bilder: hängt als ?v= an den Adressen, damit ersetzte Kacheln (gleicher Name)
+ *  nicht aus dem Browser-Cache kommen (/assets/* ist bis 30 Tage zwischengespeichert, public/_headers). */
+export const WORLD_MAP_VERSION = '${worldMapVersion()}';
 `;
 fs.writeFileSync(path.join(ROOT, 'src', 'data', 'photoIndex.ts'), ts);
 const n = (v) => Object.values(v).reduce((s, e) => s + Object.values(e).reduce((t, a) => t + a.length, 0), 0);
