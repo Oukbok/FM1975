@@ -69,9 +69,9 @@ async function run(w, h) {
   const scroll = await page.evaluate(() => { const m = document.querySelector('.app-main'); return m ? m.scrollHeight - m.clientHeight : 0; });
   if (scroll > 2) errors.push(`${w}: Seite Budget scrollt (${scroll}px)`);
   await shot('5_seite_spielstand');
-  await page.locator('.dchip:has-text("Vorjahre")').click();
+  await page.locator('.rad:has-text("Vorjahre")').click();
   await shot('6_vorjahre');
-  await page.locator('.dchip:has-text("Budget anpassen")').click();
+  await page.locator('button:has-text("Budget anpassen")').click();
   await page.locator('.bud-modal').waitFor({ state: 'visible', timeout: 4000 });
   await shot('7_fenster_spielstand');
   const over = await page.evaluate(() => { const b = document.querySelector('.bud-body'); return b ? b.scrollHeight - b.clientHeight : 0; });

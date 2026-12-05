@@ -112,7 +112,7 @@ for (const view of VIEWS) {
     ] }],
     ['spielersuche', '.ps-panel', async () => { await nav('Transfermarkt', 'Transfermarkt'); await click('.dchip:has-text("Spieler suchen")'); }],
     ['transferbilanz', '.tw-panel', async () => { await nav('Transfermarkt', 'Transfermarkt'); await click('.dchip:has-text("Transferbilanz")'); }],
-    ['budget', '.bud-modal', async () => { await nav('Finanzen', 'Budget'); await click('.dchip:has-text("Budget anpassen")'); }],
+    ['budget', '.bud-modal', async () => { await nav('Finanzen', 'Budget'); await click('button:has-text("Budget anpassen")'); }],
     ['briefing', '.si-window', async () => { await nav('Zentrale', 'Briefing'); await click('.bf2-link:has-text("Ganzes Briefing")'); }],
     ['chronik', '.chm-modal', async () => { await closeAll(page); await click('.dashx-foot-link'); }],
     ['gala', '.gb-root', async () => { await nav('Wettbewerbe', 'Auszeichnungen'); await page.locator('.app-main button.rl-row[title*="Gala"]').first().click(); }, { max: 0 }],

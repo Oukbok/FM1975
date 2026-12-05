@@ -216,10 +216,6 @@
 }
 .seg-btn:last-child { border-right: none; }
 .seg-btn:hover { background: var(--panel-hover); color: var(--text); }
-.seg-btn.active {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
 
 /* Rahmen: Automatisch (nur UI-Skalierung via zoom) */
 .display-content { width: 100%; }

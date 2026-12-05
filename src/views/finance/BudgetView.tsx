@@ -33,7 +33,7 @@ export function BudgetView({ g, onChange }: { g: Game; onChange: () => void }) {
   return (
     <DashPage>
       <DashBox title={`Saisonbudget ${p.season}`} info="budgetPosten" icon="finances" span={2}
-        right={<button className="dchip on" onClick={() => setOpen(true)}>Budget anpassen</button>}>
+        right={<button className="b3 b3-primary" onClick={() => setOpen(true)}>Budget anpassen</button>}>
         <div className="bud-page-top">
           <div className="dkpis">
             <Kpi value={fmtDM(club.finances.balance)} label="Kontostand" color={club.finances.balance < 0 ? 'var(--neg)' : undefined} />
@@ -71,8 +71,8 @@ export function BudgetView({ g, onChange }: { g: Game; onChange: () => void }) {
 
       <DashBox title={tab === 'split' ? 'Aufteilung' : 'Bilanz der Vorjahre'} icon="stats" className="bud-split-box"
         right={<span className="dbtnrow">
-          <button className={`dchip ${tab === 'split' ? 'on' : ''}`} onClick={() => setTab('split')}>Aufteilung</button>
-          <button className={`dchip ${tab === 'archive' ? 'on' : ''}`} onClick={() => setTab('archive')}>Vorjahre</button>
+          <button className={`rad ${tab === 'split' ? 'on' : ''}`} onClick={() => setTab('split')}>Aufteilung</button>
+          <button className={`rad ${tab === 'archive' ? 'on' : ''}`} onClick={() => setTab('archive')}>Vorjahre</button>
         </span>}>
         {tab === 'split' ? <BudgetSplitRows p={p} s={p.chosen} ist={ist} />
           : archive.length ? (

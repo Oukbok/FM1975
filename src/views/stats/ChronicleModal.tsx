@@ -72,8 +72,8 @@ export function ChronicleModal({ g, onClose }: { g: Game; onClose: () => void })
             })}
             <div className="dsec">Bereiche</div>
             <div className="chm-types">
-              <button className={`dchip ${type === 'all' ? 'on' : ''}`} onClick={() => setType('all')}>Alle</button>
-              {types.map((t) => <button key={t} className={`dchip ${type === t ? 'on' : ''}`} onClick={() => setType(t)}>{TIMELINE_TYPE_META[t].label}</button>)}
+              <button className={`rad ${type === 'all' ? 'on' : ''}`} onClick={() => setType('all')}>Alle</button>
+              {types.map((t) => <button key={t} className={`rad ${type === t ? 'on' : ''}`} onClick={() => setType(t)}>{TIMELINE_TYPE_META[t].label}</button>)}
             </div>
           </aside>
 

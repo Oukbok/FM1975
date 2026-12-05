@@ -181,7 +181,7 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
             </div>
             <button className="b3 b3-s" onClick={() => onGoto?.('kartenverkauf')}>Kartenverkauf</button>
             {editable && <button className={`b3 b3-s sv-rebuild ${rebuild ? 'on' : ''}`} onClick={() => { const o = !rebuild; close(); exitPlan(); setRebuild(o); }}>Neubau</button>}
-            <button className={`b3 b3-s sv-crowd ${crowd ? 'on' : ''}`} aria-pressed={crowd} onClick={toggleCrowd} title="Zuschauer im Stadion zeigen">Zuschauer</button>
+            <button className={`chk sv-crowd ${crowd ? 'on' : ''}`} aria-pressed={crowd} onClick={toggleCrowd} title="Zuschauer im Stadion zeigen">Zuschauer</button>
             <span className={`sv-hint ${notice ? 'acc' : ''}`}>{notice ?? (planOn ? (sel ? 'Weitere Blöcke anklicken und umplanen – gebaut wird erst mit „Bauen“.' : 'Planungsmodus: Blöcke anklicken und umplanen – die Szene zeigt das Ergebnis.')
               : vdef || rebuild ? 'Außerhalb klicken schließt das Fenster.' : 'Block oder Gebäude anklicken zum Ausbauen – das Kassenhäuschen öffnet den Kartenverkauf.')}</span>
           </div>

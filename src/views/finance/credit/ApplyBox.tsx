@@ -53,7 +53,7 @@ export function ApplyBox({ g, onChange }: { g: Game; onChange: () => void }) {
             onChange={(e) => { setShare(Number(e.target.value)); reset(); }} aria-label="Betrag" />
           <div className="kra-quick">
             {QUICK.map((q) => (
-              <button key={q} type="button" className={`b3 b3-s${share === q ? ' on' : ''}`} disabled={off} onClick={() => { setShare(q); reset(); }}>{q === 100 ? 'Höchstsumme' : `${q} %`}</button>
+              <button key={q} type="button" className={`rad b3-s${share === q ? ' on' : ''}`} disabled={off} onClick={() => { setShare(q); reset(); }}>{q === 100 ? 'Höchstsumme' : `${q} %`}</button>
             ))}
           </div>
         </div>

@@ -85,6 +85,7 @@
 .mk-filter-body { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; }
 .mk-filter-body > label { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; color: var(--text-2); }
 .mk-filter-foot { flex: none; display: flex; justify-content: flex-end; padding: 10px 16px; border-top: 1px solid var(--border-soft); }
+.mk-filter-body .seg3 { flex-wrap: nowrap; column-gap: 10px; }
 .mk-filter-pair { display: inline-flex; align-items: center; gap: 8px; }
 .mk-filter-in { width: 200px; }
 .mk-filter-check .toggle { position: relative; flex: none; cursor: pointer; }

@@ -25,12 +25,12 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
   const size0 = await box();
   const shot = async (n) => { await page.waitForTimeout(250); await page.screenshot({ path: `${outDir}/${prefix}_${w}_${n}.png` }); };
   await shot('raster');
-  await page.locator('.b3:has-text("Liste")').click();
+  await page.locator('.seg3 > button:has-text("Liste")').click();
   await page.waitForSelector('.calm-list, .calx-sheet .empty, .calx-sheet .dempty', { timeout: 3000 }).catch(() => {});
   if (await box() !== size0) errors.push(`${w}: Ringblock ändert die Größe Raster → Liste (${size0} → ${await box()})`);
   await shot('liste');
   for (let m = 1; m <= 2; m++) { await page.locator('button[aria-label="Folgemonat"]').click(); await shot(`liste_plus${m}`); }
-  await page.locator('.b3:has-text("Raster")').click();
+  await page.locator('.seg3 > button:has-text("Raster")').click();
   await shot('raster_plus2');
   // Freie Planung (rechts statt der Vorschlagskarten)
   await page.locator('.calx-ring .b3:has-text("Heute")').click();
@@ -38,7 +38,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
   await shot('planen');
   await page.locator('.calx-plan .b3:has-text("Abbrechen")').click();
   // Klick auf einen Termin → Seite
-  await page.locator('.b3:has-text("Liste")').click();
+  await page.locator('.seg3 > button:has-text("Liste")').click();
   const row = page.locator('.calm-row.clickable').first();
   if (await row.count()) {
     const label = (await row.innerText()).replace(/\s+/g, ' ').slice(0, 60);

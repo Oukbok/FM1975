@@ -38,6 +38,6 @@
 /* Zeitraum-Wahl ui/RangeSeg.tsx (1 J. / 3 J. / 5 J. / 10 J. / Max) im Box-Kopf – schmal */
 .rseg { display: inline-flex; flex: none; align-items: center; }
 .rseg .seg3-s > button { padding: 0 7px; font-size: var(--fs-s); }
-/* Im dunklen Box-Kopf: helle Mulde wie die übrigen Kopf-Knöpfe, Höhe innerhalb des 44-px-Kopfs */
-.dbox > .dxh .rseg .seg3 { background: var(--btn-bg); min-height: 32px; height: 32px; padding: 2px; }
+/* Im dunklen Box-Kopf: Höhe innerhalb des 44-px-Kopfs (Kreise hell, 31-dossier.css .dxh) */
+.dbox > .dxh .rseg .seg3 { min-height: 0; height: 32px; flex-wrap: nowrap; column-gap: 10px; }
 .dbox > .dxh .rseg .seg3 > button { height: 26px; min-height: 0; max-height: 26px; }

@@ -189,7 +189,6 @@
   font: 600 14px var(--font-display); text-transform: uppercase; letter-spacing: .5px; cursor: pointer;
 }
 .lu-seg button:last-child { border-right: 0; }
-.lu-seg button.on { background: var(--accent); color: var(--accent-ink); }
 .lu-desc { margin: 8px 0 6px; }
 /* Taktik-Zusammenfassung (nur Anzeige) mit Knopf „Taktik ändern“ */
 .lu-tsum { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

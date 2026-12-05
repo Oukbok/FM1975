@@ -160,7 +160,7 @@ export function SponsorCard({ g, t, onClose, onOpen, onTalk, onTalkNaming, onAct
             <SponsorLogo name={o.partner} industry={o.industry} year={year} variant="mark" className="sp3-mini-logo" />
             <button className="sp3-mini-name" onClick={() => onOpen({ kind: 'offer', id: o.id })}><b>{o.partner}</b><span>{meta(o)} · {yearsText(o.years)}</span></button>
             <b className="sp3-mini-val">{fmtDM(yearly(o.annualValue, year))}</b>
-            <button className="dchip on" onClick={() => done(signSponsorOffer(g, o.id))}>Annehmen</button>
+            <button className="b3 b3-primary" onClick={() => done(signSponsorOffer(g, o.id))}>Annehmen</button>
             <button className="dchip" onClick={() => { onTalk(o.id); onClose(); }}>Verhandeln</button>
           </div>
         )) : <div className="dnote">Im Moment kein Angebot. Interessenten melden sich zum Saisonwechsel und im Lauf der Saison.</div>)}
@@ -245,7 +245,7 @@ function StandCard({ g, id, onClose, onAct, onGoto }: { g: Game; id: StandId; on
         <div className="sp3-mini-row">
           <Select size="s" width={300} value={pick} placeholder="Legende wählen …" onChange={setPick}
             options={legends.map((l) => ({ value: l.id, label: `${l.name} · ${l.apps} Spiele`, disabled: usedLegend.has(l.id) }))} />
-          <button className="dchip on" disabled={!pick} onClick={() => act(nameStandAfterLegend(g, id, pick))}>Benennen</button>
+          <button className="b3 b3-primary" disabled={!pick} onClick={() => act(nameStandAfterLegend(g, id, pick))}>Benennen</button>
         </div>
       ) : <div className="dnote">Noch keine Vereinslegende ernannt – Kandidaten stehen unten.</div>}
       <div className="dnote">Bringt kein Geld, aber die Fans sind stolz darauf: Die Stimmung steigt sofort und bleibt dauerhaft etwas höher – das zieht Zuschauer und Mitglieder an.</div>

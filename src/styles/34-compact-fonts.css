@@ -1325,6 +1325,8 @@
 /* 28-calpage.css */
 [data-fs] .calx-month { font-size: max(20px, 2.46cqw); }
 [data-fs] .calx-ctrl .b3 { font-size: max(12px, 0.92cqw); }
+[data-fs] .calx-ctrl .chk,
+[data-fs] .calx-ctrl .seg3 > button { font-size: max(12px, 0.92cqw); }
 [data-fs] .calx-note { font-size: max(12px, 0.89cqw); }
 [data-fs] .calx-wd span { font-size: max(12px, 0.96cqw); }
 [data-fs] .calx-dn { font-size: max(13px, 1.5cqw); }
@@ -2887,8 +2889,12 @@
 [data-fs] .ng-seg > button,
 [data-fs] .lp-seg > button,
 [data-fs] .sv-seg > button,
-[data-fs] .mr-lu-toggle > button { font-size: var(--btn-font); }
-[data-fs] .seg3-s > button { font-size: var(--fs-m); }
+[data-fs] .mr-lu-toggle > button,
+[data-fs] .rad,
+[data-fs] .chk { font-size: var(--btn-font); }
+[data-fs] .seg3-s > button,
+[data-fs] .rad.b3-s,
+[data-fs] .chk.b3-s { font-size: var(--fs-m); }
 [data-fs] .seg3-l > button { font-size: var(--fs-l); }
 [data-fs] .sel3 { font-size: var(--btn-font); }
 [data-fs] .sel3-s { font-size: var(--fs-m); }

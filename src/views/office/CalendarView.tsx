@@ -7,6 +7,7 @@ import { buildDayEventsMap } from '../../shell/CalendarStrip';
 import { Screen } from '../../shell/navigation';
 import { DashPage, KV } from '../../ui/DashPage';
 import { InfoTip } from '../../ui/InfoTip';
+import Seg from '../../ui/Seg';
 import { fmtDM, fmtDay } from '../../ui/format';
 import { useState } from 'react';
 import Icon from '../../components/Icon';
@@ -218,11 +219,10 @@ export function CalendarView({ g, onChange, onGoto }: { g: Game; onChange: () =>
               <InfoTip k="spielplan" />
               <span className="calx-ctrl">
                 {CAL_GROUPS.map((x) => (
-                  <button key={x.key} className={`b3 cal-filter ${groups.has(x.key) ? 'on' : ''}`} aria-pressed={groups.has(x.key)} onClick={() => toggleGroup(x.key)}>{x.label}</button>
+                  <button key={x.key} className={`chk cal-filter ${groups.has(x.key) ? 'on' : ''}`} aria-pressed={groups.has(x.key)} onClick={() => toggleGroup(x.key)}>{x.label}</button>
                 ))}
                 <span className="calm-sep" aria-hidden="true" />
-                <button className={`b3 ${mode === 'raster' ? 'on' : ''}`} onClick={() => setMode('raster')}>Raster</button>
-                <button className={`b3 ${mode === 'liste' ? 'on' : ''}`} onClick={() => setMode('liste')}>Liste</button>
+                <Seg size="s" value={mode} onChange={setMode} aria-label="Ansicht" options={[{ v: 'raster', label: 'Raster' }, { v: 'liste', label: 'Liste' }]} />
                 <span className="calm-sep" aria-hidden="true" />
                 <button className="b3 b3-icon" onClick={prevMonth} title="Vormonat" aria-label="Vormonat"><Icon name="navPrev" size={16} /></button>
                 <button className="b3" onClick={() => { setViewY(todayY); setViewM(todayM); }} disabled={viewY === todayY && viewM === todayM}>Heute</button>
@@ -249,7 +249,7 @@ export function CalendarView({ g, onChange, onGoto }: { g: Game; onChange: () =>
         <div className="calx-plan">
           <div className="dbtnrow">
             {(['friendly', 'teambuilding'] as ActivityType[]).map((t) => (
-              <button key={t} className={`b3 ${planType === t ? 'on' : ''}`} onClick={() => { setPlanType(t); setSelStart(null); }}>
+              <button key={t} className={`rad ${planType === t ? 'on' : ''}`} onClick={() => { setPlanType(t); setSelStart(null); }}>
                 {ACTIVITY_DEFS[t].name}
               </button>
             ))}
