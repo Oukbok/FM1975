@@ -151,10 +151,10 @@ Je mehr Personen eine Gruppe hat, desto seltener sehen zwei Spieler gleich aus (
 | Datei | Motiv | Größe | Einsatz |
 |---|---|---|---|
 | `match/stadion-innen-<epoche>-{tag,nacht,regen,schnee}.webp` | Blick vom Spielfeldrand auf volle Tribüne | 1920×600 | Kopf des Textmodus und von „Nächstes Spiel“ |
-| `prematch/cities/<slug>.webp` | Stadtansicht (Skyline, blaue Stunde) je Vereinsstadt der 1./2. Liga der acht großen Länder + DDR-Oberliga | 1536×1024 | „Nächstes Spiel“ › Über die Stadt (20 vorhanden; Aufträge `scripts/prematch-photo-prompts.mjs`) |
+| `prematch/cities/<slug>.webp` | Stadtansicht (Skyline, blaue Stunde) je Vereinsstadt der 1./2. Liga der acht großen Länder + DDR-Oberliga | 1536×1024 | „Nächstes Spiel“ › Über die Stadt (alle 654 vorhanden, 12/2026; Aufträge `scripts/prematch-photo-prompts.mjs`) |
 | `prematch/regions/<region>-NN.webp` | je Region zehn allgemeine Stadtmotive (15 Regionen, `data/prematchImages.ts` `PHOTO_REGIONS`) | 1536×1024 | „Über die Stadt“ für alle übrigen Städte |
 | `prematch/stadium/<epoche>-<typ>.webp` | leeres Stadion bei Flutlicht, Blick vom Mittelkreis, Typen small/track/football/arena, Epochen 1975–2025 | 1536×1024 | Bühne von „Nächstes Spiel“ und Kopf des Spielberichts (15 vorhanden) |
-| `prematch/maps/<code>.webp` | Landeskarte im Reliefstil aus berechneter Vorlage | 1024×1536 / 1536×1024 / 1024² | Karte „Anreise“ (Deutschland vorhanden; Vorlagen `scripts/prematch-map-templates.mjs`) |
+| `prematch/maps/<code>.webp` | Landeskarte im Reliefstil aus berechneter Vorlage | 1024×1536 / 1536×1024 / 1024² | Karte „Anreise“ (alle 214 vorhanden, 12/2026, Einbau `scripts/country-map-import.py`; Vorlagen `scripts/prematch-map-templates.mjs`) |
 | `prematch/backdrop.webp` | unscharfes Flutlicht-Stadion | 1536×1024 | Hintergrund von „Nächstes Spiel“ |
 | `weather/{sonne,wolken,regen,schnee,nebel,wind}.webp` | Wetterstimmung über einem Stadiondach | 600×400 | Wettervorhersage |
 
