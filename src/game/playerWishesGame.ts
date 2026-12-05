@@ -14,6 +14,7 @@ import { bookTransfer } from '../engine/finances';
 import { book } from '../engine/finances';
 import { economyScale, yearOf } from '../engine/economy';
 import { findRivals, regionOf } from '../engine/environment';
+import { archFoes } from './rivalryGame';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { personaOf } from '../engine/persona';
 import { clubAppeal, ClubAppeal, promiseWeights, wageDemand, WageDemand, WishCtx, WishPromise } from '../engine/playerWishes';
@@ -43,6 +44,11 @@ export function rivalsOf(g: Game, clubId: string): string[] {
     r = club ? findRivals(club, Object.values(g.clubs).filter(isLeagueClub)).slice(0, 2) : [];
     c.map.set(clubId, r);
   }
+  // Erzfeinde aus der Spielgeschichte (game/rivalryGame.ts) gehen vor – in beide Richtungen.
+  const arch = archFoes(g);
+  if (!arch.length) return r;
+  if (clubId === g.managedClubId) return [...arch, ...r.filter((x) => !arch.includes(x))];
+  if (arch.includes(clubId)) return [g.managedClubId, ...r.filter((x) => x !== g.managedClubId)];
   return r;
 }
 

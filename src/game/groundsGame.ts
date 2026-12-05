@@ -21,6 +21,8 @@ import { economyScale, formatMoney, yearOf } from '../engine/economy';
 import { addBrand, ensureBrand, isLeagueClub, lastRevenue } from '../engine/clubEconomy';
 import { book } from '../engine/finances';
 import { sameRegion } from '../engine/environment';
+import { sceneRisk } from '../engine/fanScene';
+import { isRivalOfMine } from './rivalryGame';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { PLOT_BY_ID, PLOT_KINDS, canSite, cleanSites, isOwned, migratePlots, plotPrice, plotsOf } from '../engine/groundsPlots';
 
@@ -131,10 +133,10 @@ function scanMatches(g: Game, today: string, year: number): void {
     const away = g.clubs[m.awayClubId];
     const mine = isMine(g, home); // im automatisch geführten Simulationslauf nicht als eigener Verein melden
     const derby = !!away && (home.city === away.city || sameRegion(home.city ?? '', away.city ?? '')
-      || (mine && !!g.environment?.rivals.includes(away.id)));
+      || (mine && isRivalOfMine(g, away.id)));
     const mood = mine ? g.environment?.fanMood ?? 55 : 55;
     const scale = economyScale(year);
-    if (Math.random() < incidentRisk(gr, year, derby, mood)) {
+    if (Math.random() < incidentRisk(gr, year, derby, mood) * (mine ? sceneRisk(g.environment?.scene) : 1)) { // Fanszene: Hooligans, verärgerte Ultras, Familienblock (engine/fanScene.ts)
       const r = Math.random();
       const sev = r < 0.6 ? 1 : r < 0.9 ? 2 : 3;
       const fine = Math.round((FINE_BASE * sev * scale) / 1000) * 1000;

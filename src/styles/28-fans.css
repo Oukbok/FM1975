@@ -1,0 +1,29 @@
+/* =============================================================================
+   VEREIN › FANS › Rivalitäten / Fanszene (views/club/fans/). Listen im Stil
+   „Paarungen“ (28-rows.css); Balken monochrom über --bar-fill/--bar-track.
+   ============================================================================= */
+.fx-rivals .fx-riv-row { grid-template-columns: 28px minmax(0, 1fr) auto; }
+.fx-rivals .fx-riv-row.on { background: var(--rl-me-bg); }
+.fx-rivals .fx-riv-row.on .rl-name { color: var(--accent); }
+.fx-crest { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; }
+.fx-riv-main { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.fx-riv-lvl { color: var(--text-2); font-size: var(--fs-m); white-space: nowrap; }
+.fx-heat, .fx-share { display: block; height: 4px; border-radius: 2px; background: var(--bar-track, var(--border-soft)); overflow: hidden; }
+.fx-heat > span, .fx-share > span { display: block; height: 100%; background: var(--bar-fill-hi); }
+
+.fx-why { margin: 0 0 8px; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; color: var(--text-2); }
+.fx-why b { color: var(--text); font-weight: 600; }
+
+.fx-hist { display: flex; flex-direction: column; gap: 8px; min-height: 0; height: 100%; }
+.fx-hist-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: center; }
+.fx-hist-club { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
+.fx-hist-club b { display: block; font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--text); }
+.fx-hist .rl { overflow-y: auto; min-height: 0; }
+.fx-ev { grid-template-columns: 104px 150px minmax(0, 1fr); }
+.fx-ev-kind { color: var(--text-2); font-weight: 600; }
+
+.fx-groups .fx-group { grid-template-columns: minmax(0, 1.4fr) minmax(80px, 1fr) 54px 150px; }
+.fx-group-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fx-group-main .rl-dim { font-size: var(--fs-m); }
+.fx-mood { color: var(--text-2); text-align: right; }
+.fx-cares { color: var(--text-2); white-space: normal; text-align: right; }

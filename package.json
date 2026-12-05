@@ -51,6 +51,7 @@
     "test:winterbreak": "node scripts/run-ts.mjs tests/winterbreak-test.ts",
     "test:schedule": "node scripts/run-ts.mjs tests/schedule-test.ts",
     "test:grounds": "node scripts/run-ts.mjs tests/grounds-test.ts",
+    "test:fans": "node scripts/run-ts.mjs tests/fans-test.ts",
     "test:finance": "node scripts/run-ts.mjs tests/finance-test.ts",
     "test:finstart": "node scripts/run-ts.mjs tests/finstart-test.ts",
     "test:currency": "node scripts/run-ts.mjs tests/currency-test.ts",

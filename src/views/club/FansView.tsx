@@ -9,11 +9,33 @@ import { DashBox, DashPage, Empty, KV, Kpi, Meter } from '../../ui/DashPage';
 import { fmtDM, fmtDMfull, vColor, fmtRep } from '../../ui/format';
 import { FormDots, MatchRow, avg, ownLeagueMatches, resultFor, tableRow } from '../shared';
 import { FanCrowd } from './FanCrowd';
+import { SubTabsPage, useSubTab } from '../../ui/SubTabs';
+import { ensureFanState, rivalViews } from '../../game/rivalryGame';
+import { RivalryTab, rivalLabel } from './fans/RivalryTab';
+import { FanSceneTab } from './fans/FanSceneTab';
 
 // =============================================================================
 // FANS — Zuschauer, Stimmung (aus Ergebnissen), Mitglieder, Spieltagserlöse
 // =============================================================================
+type FansTab = 'overview' | 'rivals' | 'scene';
+
 export function FansView({ g }: { g: Game }) {
+  const [tab, setTab] = useSubTab<FansTab>('fans-tab', 'overview');
+  const env = ensureEnvironment(g);
+  ensureFanState(g, env);
+  const tabs = [
+    { id: 'overview' as FansTab, label: 'Überblick' },
+    { id: 'rivals' as FansTab, label: 'Rivalitäten', count: rivalViews(g).length },
+    { id: 'scene' as FansTab, label: 'Fanszene', count: env.scene?.groups.length },
+  ];
+  return (
+    <SubTabsPage tabs={tabs} active={tab} onSelect={setTab}>
+      {tab === 'rivals' ? <RivalryTab g={g} /> : tab === 'scene' ? <FanSceneTab g={g} /> : <FansOverview g={g} onTab={setTab} />}
+    </SubTabsPage>
+  );
+}
+
+function FansOverview({ g, onTab }: { g: Game; onTab: (t: FansTab) => void }) {
   const myClub = g.clubs[g.managedClubId];
   const st = myClub.stadium;
   const year = yearOf(g.calendar.currentDate);
@@ -38,6 +60,7 @@ export function FansView({ g }: { g: Game }) {
   const away = played.filter((m) => m.awayClubId === myClub.id);
   const avgAtt = home.length ? Math.round(avg(home.map((m) => m.result!.attendance))) : 0;
   const row = tableRow(g);
+  const rivals = rivalViews(g);
 
   return (
     <DashPage>
@@ -83,7 +106,8 @@ export function FansView({ g }: { g: Game }) {
         <div className="dnote">{PHILOSOPHY_INFO[env.philosophy]}</div>
         <KV k="Tradition" info="tradition" v={env.tradition} />
         <div className="dsec">Rivalen</div>
-        {env.rivals.length ? env.rivals.map((id) => <KV key={id} k={<ClubLink id={id}>{g.clubs[id]?.name ?? g.simClubs?.[id]?.name ?? id}</ClubLink>} v={<span data-nolink>Derby</span>} />) : <div className="dnote">Kein Derbygegner in der Liga.</div>}
+        {rivals.length ? rivals.slice(0, 4).map((r) => <KV key={r.clubId} k={<ClubLink id={r.clubId}>{r.name}</ClubLink>} v={<span data-nolink>{rivalLabel(r)}</span>} />) : <div className="dnote">Noch kein Rivale – Derbys, Finals und Wechsel schreiben die Geschichte.</div>}
+        {rivals.length > 4 && <button className="b3 b3-s mt8" onClick={() => onTab('rivals')}>Alle Rivalitäten</button>}
         <div className="dsec">Fankultur</div>
         <div className="dnote">{era.text}</div>
         {away.length > 0 && <div className="dnote mt8">{away.length} Auswärtsfahrten in dieser Saison.</div>}
