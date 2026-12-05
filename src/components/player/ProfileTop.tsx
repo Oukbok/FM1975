@@ -3,7 +3,7 @@
 // (Knopf „Position trainieren“ und die Zeile Vertrautheit/Eignung hier entfernt – die gewählte
 // Position steht im Kopf links auf dem fünften Platz, Wunsch Pascal 12/2026).
 import type { Player, Position } from '../../types';
-import { isEstimated, suitSpan } from '../../game/knowledge';
+import { isCampGuess, isEstimated, suitSpan } from '../../game/knowledge';
 import { useClubProfile } from '../club/ClubLink';
 import { RestTip } from '../../ui/RestTip';
 import { PROFILE_TIP } from '../../data/profileTips';
@@ -43,7 +43,15 @@ export default function ProfileTop({ p, sel, best, onSelect }: {
             </tr></tbody>
           </table>
         </div>
-        {isRetired(p) ? (
+        {isCampGuess(p) ? (
+          // Talent im eigenen Jugendcamp (views/youth/camps/CampTalentTable.tsx): noch kein Vertrag
+          <div className="pp2-block">
+            <div className="pp2-bt">Im Jugendcamp</div>
+            <div className="pp2-kvl"><span>Vertrag</span><b>erst nach der Übernahme</b></div>
+            <div className="pp2-kvl"><span>Ablöse</span><b>keine</b></div>
+            <div className="pp2-kvl"><span>Werte</span><b>Einschätzung der Trainer vor Ort</b></div>
+          </div>
+        ) : isRetired(p) ? (
           // Nach dem Karriereende: kein Vertrag mehr, sondern Abschied und Karrierebilanz (Wunsch Pascal 12/2026)
           <div className="pp2-block">
             <div className="pp2-bt">{p.leftAbroad ? 'Abgang ins Ausland' : 'Karriereende'}</div>

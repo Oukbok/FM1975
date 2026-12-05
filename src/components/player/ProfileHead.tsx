@@ -11,7 +11,7 @@ import ClubCrest from '../ClubCrest';
 import { ClubLink, useClubProfile } from '../club/ClubLink';
 import { ScoutStarBar } from '../../views/shared';
 import { personaOf, personaTopTraits, TRAIT_LABEL } from '../../engine/persona';
-import { ovSpan, personaKnown, suitSpan } from '../../game/knowledge';
+import { isCampGuess, ovSpan, personaKnown, suitSpan } from '../../game/knowledge';
 import { EstValue } from '../EstValue';
 import { POSITION_NAMES_DE } from '../../engine/positions';
 import { RestTip } from '../../ui/RestTip';
@@ -60,7 +60,7 @@ export default function ProfileHead({ p, club, tag, best, sel, onSelect }: {
         <h2 className="pp2-name"><span className="pp2-nametext">{p.shirtNumber ? <span className="pp2-no">{p.shirtNumber}.</span> : null}{p.fullName}</span><ProfileMarks p={p} club={club} g={g} /></h2>
         <div className="pp2-club">
           {club ? <ClubLink id={club.id}>{club.name}</ClubLink>
-            : p.clubId && g && worldClubInfo(g, p.clubId) ? <ClubLink id={p.clubId}>{worldClubInfo(g, p.clubId)!.name}</ClubLink> : 'Vereinslos'}
+            : p.clubId && g && worldClubInfo(g, p.clubId) ? <ClubLink id={p.clubId}>{worldClubInfo(g, p.clubId)!.name}</ClubLink> : isCampGuess(p) ? 'Jugendcamp' : 'Vereinslos'}
           {tag && <span className="pp-tag">{tag}</span>}
         </div>
       </div>
