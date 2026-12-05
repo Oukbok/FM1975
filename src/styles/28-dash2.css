@@ -147,7 +147,10 @@
 .ev-choices.ev-row .ev-choice-h { font-size: var(--fs-m); }
 .dz-rfoot { display: flex; align-items: flex-end; gap: 14px; padding-top: 10px; border-top: 1px solid var(--border-soft); min-height: 52px; }
 .dz-rlinks { display: flex; flex-wrap: wrap; gap: 8px; }
-.dz-rfaces { margin-left: auto; display: flex; align-items: flex-end; gap: 22px; }
+/* Ohne Sprungknöpfe keine leere Fußleiste. */
+.dz-rfoot:has(.dz-rlinks:empty) { display: none; }
+/* Gesichter hängen unten an der Nachricht (Wunsch Pascal): im Textscroller, umbrechend, nie über dem Text. */
+.dz-rfaces { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 18px 22px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-soft); }
 .dz-rface {
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   background: none; border: none; cursor: pointer; color: var(--text); padding: 0; font: inherit;

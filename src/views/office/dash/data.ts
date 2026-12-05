@@ -189,4 +189,4 @@ export function msgPlayer(g: Game, m: InboxMessage): Player | null {
 }
 
 /** Alle beteiligten Spieler (Gesichter im Leser) – Logik in game/messagePlayers.ts. */
-export const msgPlayers = (g: Game, m: InboxMessage): Player[] => messagePlayers(g, m);
+export const msgPlayers = (g: Game, m: InboxMessage, max?: number): Player[] => messagePlayers(g, m, max);
