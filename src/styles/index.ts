@@ -82,6 +82,7 @@ import './28-stepboxes.css';
 import './28-playercard.css'; // Spieler-Infokarte (components/playerCard/)
 import './28-transfer3.css';
 import './28-prematch.css';
+import './28-pressconf.css'; // Pressekonferenz (screens/pressConf/)
 import './28-textmode2.css';
 import './28-report.css'; // Spielbericht im Textmodus-Look (views/matchday/report/)
 import './28-awards.css';

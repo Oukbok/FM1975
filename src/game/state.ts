@@ -65,6 +65,8 @@ export interface Game {
   realism?: import('./realism').Realism;
   injuriesEnabled: boolean;
   messages: InboxMessage[];
+  /** Pressekonferenzen je Manager (game/pressConf/, Schlüssel `managerKey`): Verlauf gegen Wiederholung, offene Wetten, wartende Runde nach dem Spiel; fehlt = noch keine. */
+  pressConf?: Record<string, import('./pressConf/types').PressConfState>;
   /** Meldungen nur für die Zeitung, nicht im Posteingang (game/newsWire.ts); fehlt = leer. */
   newsWire?: InboxMessage[];
   /** Wochen-Trainingsplan des Manager-Vereins (7 Tage × 3 Slots). */

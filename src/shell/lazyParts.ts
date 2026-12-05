@@ -103,6 +103,7 @@ export const VereinDashboard = lz(() => import('../views/categoryDashboards'), '
 // --- Fenster & Shows ------------------------------------------------------
 export const MatchScreen = lz(() => import('../screens/match/MatchScreen'), 'MatchScreen');
 export const PrematchScreen = lz(() => import('../screens/prematch/PrematchScreen'), 'PrematchScreen');
+export const PressConfScreen = lz(() => import('../screens/pressConf/PressConfScreen'), 'PressConfScreen');
 export const ContractScreen = lz(() => import('../screens/contract/ContractScreen'), 'ContractScreen');
 export const GameOverScreen = lz(() => import('../screens/GameOverScreen'), 'GameOverScreen');
 export const MatchModal = lz(() => import('../views/matchday/MatchModal'), 'MatchModal');

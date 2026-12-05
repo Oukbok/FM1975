@@ -85,6 +85,7 @@
     "test:harmony": "node scripts/run-ts.mjs tests/harmony-test.ts",
     "test:sideline": "node scripts/run-ts.mjs tests/sideline-test.ts",
     "test:press": "node scripts/run-ts.mjs tests/press-test.ts",
+    "test:pressconf": "node scripts/run-ts.mjs tests/press-conf-test.ts",
     "test:ratings": "node scripts/run-ts.mjs tests/ratings-test.ts",
     "test:potknow": "node scripts/run-ts.mjs tests/potential-knowledge-test.ts",
     "test:knowledge": "node scripts/run-ts.mjs tests/knowledge-test.ts",
