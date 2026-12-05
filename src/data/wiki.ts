@@ -4665,7 +4665,7 @@ Unter den Werbereglern zeigt der Bereich drei zusätzliche Karten des Finanzsyst
     id: 'calendar-overview',
     category: 'calendar',
     title: 'Kalender & planbare Aktivitäten',
-    keywords: ['kalender', 'monat', 'aktivität', 'trainingslager', 'freundschaftsspiel', 'teambuilding', 'planen', 'freie tage', 'kollision', 'kalenderstreifen', 'zeitlauf', 'pause', 'termine', 'liste', 'raster', 'saisonende'],
+    keywords: ['kalender', 'monat', 'aktivität', 'trainingslager', 'freundschaftsspiel', 'teambuilding', 'planen', 'freie tage', 'kollision', 'kalenderstreifen', 'zeitlauf', 'pause', 'termine', 'liste', 'raster', 'saisonende', 'hallenturnier', 'trophäe', 'planen'],
     body: `## Kalenderstreifen während des Zeitlaufs
 Einen festen Kalenderstreifen oben auf den Seiten gibt es nicht mehr – die Seiten nutzen die volle Höhe. Sobald du
 **Weiter** drückst (oder die **Leertaste**), blendet sich in der Bildschirmmitte ein Streifen mit **11 Tagen** ein:
@@ -4703,24 +4703,28 @@ Spiele und Spielfeste deiner **Jugendmannschaften**, **Vertragsenden** im Kader 
 
 **Ein Klick** auf einen Tag oder Termin springt zur passenden Seite: Spielplan, Pokal, International, Transfermarkt,
 Kader (Bewertung), Trainingslager, Halle, Auszeichnungen, Budget, Jugendwettbewerbe, Verträge oder Briefing.
-## Vorschläge des Co-Trainers
-Rechts neben dem Kalender legt dir der Co-Trainer drei Karten hin, je mit Termin, Begründung, Kosten oder Erlös,
-Wirkung und Kontostand danach:
-- **Trainingslager** im nächsten offenen Fenster (Winterpause, sonst Sommervorbereitung): ein passendes Ziel – im Winter
-  bevorzugt im Süden, solange es höchstens 3 % deines Kontos kostet, sonst das günstigste Ziel. **Buchen** bucht es sofort
-  (7 Tage im Winter, 9 im Sommer, 2 Testspiele, alle Profis); **Anpassen** öffnet den Planer unter Training › Trainingslager.
-- **Teambuilding** ein bis drei Tage vor dem nächsten Spiel; nach drei Spielen ohne Sieg oder zwei Niederlagen sagt er es dazu.
-- **Freundschaftsspiel** am freien Tag mit dem größten Abstand zu den Pflichtspielen (nicht an Weihnachten, Silvester, Neujahr).
+## Planen: vier Boxen und das Planungsfenster
+Rechts neben dem Kalender liegen vier Boxen: **Trainingslager**, **Teambuilding**, **Freundschaftsspiel** und **Hallenturnier**.
+Jede zeigt, was schon geplant ist (mit **Stornieren**, beim Lager **Ansehen**), und öffnet mit **Planen** ein eigenes Fenster.
+Fertige Vorschläge gibt es nicht – Termin und Details legst du im Fenster selbst fest:
+- **Trainingslager:** links die Ziele mit Foto, Region, Klima und Temperatur im Monat, Anreise und Preis (ausgegraut, was dein
+  Ansehen noch nicht erlaubt), rechts das Zeitfenster (Winterpause oder Sommervorbereitung), der Starttag, die Dauer (5–14 Tage),
+  die Testspiele vor Ort (0–4) und der Schwerpunkt. Unten stehen Zeitraum, Preis und Kontostand danach; **Buchen** bucht sofort
+  (Standard-Unterkunft, alle Profis). Unterkunft, Programm und Reisegruppe stellst du im **großen Planer** unter Training › Trainingslager ein.
+- **Teambuilding** und **Freundschaftsspiel:** Bild, Beschreibung, Wirkung und Kosten bzw. Erlös; rechts ein Monatsblatt für den
+  Starttag (bis vier Monate voraus) und der Abstand zum letzten und nächsten Spiel.
+- **Hallenturnier:** die Einladungen des Winters mit Halle und Teilnehmern – **Zusage** oder **Absage** direkt im Fenster.
 
-**Einplanen** legt die Aktivität gleich an diesem Tag an. Ist schon etwas eingeplant, zeigt die Karte es mit **Stornieren**.
+Im Monatsblatt sind eigene Spiele dunkelblau, belegte Tage grau und nicht wählbar; dein Zeitraum ist hell markiert, rot bei einer Kollision.
 
-Mit **Selbst planen** wählst du Typ, Dauer und einen freien Starttag im Raster selbst; belegte Tage (Spiele, Halle,
-Trainingslager, andere Aktivitäten) lassen sich nicht wählen. Eine helle Markierung zeigt den gewählten Zeitraum, eine rote eine Kollision.
+## Trophäen im Kalender
+In den Spielkacheln steht unten rechts die Trophäe des Wettbewerbs als Miniatur: Meisterschale (bzw. Meisterteller in den
+unteren Ligen), Pokal, Henkelpokal, Pokal der Pokalsieger, Europa-Pokal oder die Weltkugel-Trophäe. Am Tag des
+**Kristallsterns** zeigt der Kalender den Kristallstern.
 
 ## Aktivitäten planen
-Oben wählst du den Typ, bei mehrtägigen Aktivitäten die Dauer, klickst einen **freien Starttag** und bestätigst
-mit **„Einplanen"**. Planung ist **nur an freien Tagen** möglich — der komplette Zeitraum darf mit **keinem
-Spiel und keiner anderen Aktivität** kollidieren.
+Planung ist **nur an freien Tagen** möglich — der komplette Zeitraum darf mit **keinem Spiel und keiner anderen Aktivität**
+kollidieren.
 
 | Aktivität | Dauer | Kosten (Basis) | Effekt | Erlös |
 |---|---|---|---|---|

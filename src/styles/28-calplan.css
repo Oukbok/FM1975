@@ -1,0 +1,108 @@
+/* =============================================================================
+   Kalender › Planungs-Popup (views/office/calendar/PlanModal.tsx, CampPlanPane.tsx, PlanDatePicker.tsx)
+   Feste Größe (Wunsch Pascal), links Bild/Zielliste, rechts Termin und Optionen, unten Zusammenfassung.
+   ============================================================================= */
+.modal.modal-xl.cpl-modal { max-width: 1320px; height: 86%; max-height: 92%; }
+.cpl-head h2 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--navy); }
+.cpl-body {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 28px;
+  overflow: hidden; padding: 18px 28px 16px;
+}
+.cpl-left, .cpl-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; }
+.cpl-right { overflow-y: auto; }
+.cpl-h, .cpl-sec h4 {
+  margin: 0; display: flex; align-items: baseline; gap: 10px;
+  font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3);
+}
+.cpl-sec h4 span { font-family: var(--font-ui); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-3); }
+.cpl-sec { display: flex; flex-direction: column; gap: 8px; }
+.cpl-inline { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+.cpl-inline h4 + .cpl-step { margin-right: 18px; }
+.cpl-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cpl-note { margin: 0; font-size: 14px; color: var(--text-2); line-height: 1.35; min-height: 2.7em; }
+
+/* Bild + Beschreibung (Teambuilding, Testspiel, Halle) */
+.cpl-hero { flex: 0 0 auto; aspect-ratio: 16 / 9; border-radius: var(--r-m); background: var(--panel-2) center / cover no-repeat; box-shadow: var(--desk-shadow); }
+.cpl-lead { margin: 0; font-size: 15.5px; line-height: 1.45; color: var(--text-2); }
+.cpl-kv { display: flex; flex-direction: column; }
+.cpl-kv > span { display: flex; justify-content: space-between; gap: 14px; padding: 6px 8px; border-top: 1px solid var(--border-soft); font-size: 15px; }
+.cpl-kv > span:nth-child(even) { background: var(--row-zebra); }
+.cpl-kv i { font-style: normal; color: var(--text-3); white-space: nowrap; }
+.cpl-kv b { font-weight: 600; color: var(--text); text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Plus/Minus */
+.cpl-step { display: inline-flex; align-items: center; gap: 8px; }
+.cpl-step b { min-width: 74px; text-align: center; font-family: var(--font-display); font-size: 19px; font-weight: 700; color: var(--text); }
+.cpl-step .b3 { font-size: 18px; font-weight: 700; }
+
+/* Zielliste (Trainingslager) */
+.cpl-dests { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.cpl-dest {
+  display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 12px; text-align: left;
+  padding: 6px 10px 6px 6px; border: 1px solid var(--border-soft); border-radius: var(--r-m); background: rgba(var(--ink-rgb), 0.02);
+  color: var(--text); font: inherit; cursor: pointer;
+}
+.cpl-dest:hover:not(:disabled) { border-color: var(--border-strong); background: rgba(var(--ink-rgb), 0.06); }
+.cpl-dest.on { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.1); box-shadow: inset 0 0 0 1px var(--accent); }
+.cpl-dest:disabled { cursor: default; opacity: 0.5; }
+.cpl-dph { width: 96px; height: 60px; border-radius: var(--r-s); background: var(--panel-2) center / cover no-repeat; }
+.cpl-dph-ic { display: flex; align-items: center; justify-content: center; color: var(--text-3); }
+.cpl-dest:disabled .cpl-dph { filter: grayscale(1); }
+.cpl-dtx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cpl-dtx b { font-family: var(--font-display); font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cpl-dtx i { font-style: normal; font-size: 13.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cpl-dcost { font-weight: 700; font-size: 15px; white-space: nowrap; }
+
+/* Hallen-Einladungen */
+.cpl-indoor { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.cpl-inv { display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 4px 12px; padding: 10px 8px; border-top: 1px solid var(--border-soft); }
+.cpl-inv:nth-child(even) { background: var(--row-zebra); }
+.cpl-inv-d { grid-row: span 2; display: flex; flex-direction: column; }
+.cpl-inv-d b { font-family: var(--font-display); font-size: 17px; font-weight: 700; }
+.cpl-inv-d i, .cpl-inv-t i { font-style: normal; font-size: 13.5px; color: var(--text-3); }
+.cpl-inv-t { display: flex; flex-direction: column; min-width: 0; }
+.cpl-inv-t b { font-size: 16px; }
+.cpl-inv-t i { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cpl-inv-s { font-size: 13px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
+.cpl-inv.open .cpl-inv-s { color: var(--accent); }
+.cpl-inv-b { grid-column: 2 / 4; display: flex; gap: 8px; justify-content: flex-end; }
+
+/* Fuß */
+.cpl-foot { align-items: center; }
+.cpl-sum { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cpl-sum b { font-size: 16px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cpl-sum i { font-style: normal; font-size: 14px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cpl-sum i.neg { color: var(--neg); }
+
+/* Monatsblatt zur Wahl des Starttags */
+.cpd { display: flex; flex-direction: column; gap: 6px; }
+.cpd-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cpd-hd b { font-family: var(--font-display); font-size: 20px; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.5px; }
+.cpd-wd, .cpd-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cpd-wd span { font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); padding-left: 6px; }
+.cpd-c {
+  position: relative; height: 54px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; min-width: 0;
+  padding: 4px 6px; border: 1px solid var(--border-soft); border-radius: var(--r-s); background: rgba(var(--ink-rgb), 0.02);
+  color: var(--text); font: inherit; text-align: left;
+}
+.cpd-out { border-color: transparent; background: transparent; }
+.cpd-c:disabled { opacity: 1; cursor: default; }
+.cpd-c.cpd-off { opacity: 0.35; }
+.cpd-n { font-family: var(--font-display); font-size: 16px; font-weight: 700; line-height: 1; }
+.cpd-t { max-width: 100%; font-size: 11px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cpd-pick { cursor: pointer; }
+.cpd-pick:hover { border-color: var(--border-strong); background: rgba(var(--ink-rgb), 0.08); }
+.cpd-off { opacity: 0.35; }
+.cpd-busy { background: rgba(var(--ink-rgb), 0.07); color: var(--text-3); }
+.cpd-match { background: var(--cal-tile); border-color: var(--cal-tile); color: var(--cal-tile-ink); }
+.cpd-match.cpd-off { background: var(--cal-tile-past); border-color: var(--cal-tile-past); }
+.cpd-today .cpd-n { text-decoration: underline; text-underline-offset: 3px; }
+.cpd-sel { background: rgba(var(--accent-rgb), 0.18); border-color: var(--accent); }
+.cpd-sel.cpd-first { box-shadow: inset 0 0 0 1px var(--accent); }
+.cpd-bad { background: rgba(var(--red-rgb), 0.16); border-color: rgba(var(--red-rgb), 0.6); }
+.cpd-legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-3); }
+.cpd-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.cpd-k { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+.cpd-k-match { background: var(--cal-tile); }
+.cpd-k-busy { background: rgba(var(--ink-rgb), 0.12); border: 1px solid var(--border-soft); }
+.cpd-k-sel { background: rgba(var(--accent-rgb), 0.3); border: 1px solid var(--accent); }

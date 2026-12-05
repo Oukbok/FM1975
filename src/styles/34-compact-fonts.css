@@ -1325,7 +1325,6 @@
 /* 28-calpage.css */
 [data-fs] .calx-month { font-size: max(20px, 2.46cqw); }
 [data-fs] .calx-ctrl .b3 { font-size: max(12px, 0.92cqw); }
-[data-fs] .calx-note { font-size: max(12px, 0.89cqw); }
 [data-fs] .calx-wd span { font-size: max(12px, 0.96cqw); }
 [data-fs] .calx-dn { font-size: max(13px, 1.5cqw); }
 [data-fs] .calx-todaytag { font-size: max(10px, 0.85cqw); }
@@ -1341,12 +1340,34 @@
 [data-fs] .calx-msg { font-size: 17.6px; }
 [data-fs] .calx-k { font-size: 17.6px; }
 [data-fs] .calx-ct { font-size: 24px; }
-[data-fs] .calx-when { font-size: 17.6px; }
 [data-fs] .calx-why { font-size: 17.6px; }
-[data-fs] .calx-facts > span { font-size: 17.6px; }
-[data-fs] .calx-money { font-size: 17.6px; }
-[data-fs] .calx-eff { font-size: 17.6px; }
-[data-fs] .calx-plan .cal-days { font-size: 17.6px; }
+[data-fs] .calx-srow { font-size: 17.6px; }
+[data-fs] .calx-none { font-size: 17.6px; }
+
+/* 28-calplan.css */
+[data-fs] .cpl-h,
+[data-fs] .cpl-sec h4 { font-size: 17.6px; }
+[data-fs] .cpl-sec h4 span { font-size: 17.6px; }
+[data-fs] .cpl-note { font-size: 17.6px; }
+[data-fs] .cpl-lead { font-size: 17.6px; }
+[data-fs] .cpl-kv > span { font-size: 17.6px; }
+[data-fs] .cpl-step b { font-size: 19px; }
+[data-fs] .cpl-step .b3 { font-size: 18px; }
+[data-fs] .cpl-dtx b { font-size: 18px; }
+[data-fs] .cpl-dtx i { font-size: 17.6px; }
+[data-fs] .cpl-dcost { font-size: 17.6px; }
+[data-fs] .cpl-inv-d b { font-size: 17.6px; }
+[data-fs] .cpl-inv-d i,
+[data-fs] .cpl-inv-t i { font-size: 17.6px; }
+[data-fs] .cpl-inv-t b { font-size: 17.6px; }
+[data-fs] .cpl-inv-s { font-size: 17.6px; }
+[data-fs] .cpl-sum b { font-size: 17.6px; }
+[data-fs] .cpl-sum i { font-size: 17.6px; }
+[data-fs] .cpd-hd b { font-size: 20px; }
+[data-fs] .cpd-wd span { font-size: 17.6px; }
+[data-fs] .cpd-n { font-size: 17.6px; }
+[data-fs] .cpd-t { font-size: 15px; }
+[data-fs] .cpd-legend { font-size: 17.6px; }
 
 /* 28-dressing-room.css */
 [data-fs] .kb-kpis .dkpi-val { font-size: var(--fs-3xl); }

@@ -1,11 +1,11 @@
-import { ACTIVITY_DEFS, ActivityType, activityCostBase, activityId, activityIncomeBase, addDaysUTC, daysInRange } from '../../data/activities';
+import { ACTIVITY_DEFS, activityCostBase, activityId, addDaysUTC, daysInRange } from '../../data/activities';
 import { economyScale, yearOf } from '../../engine/economy';
 import { book } from '../../engine/finances';
 import { makeMessage, pushMessage } from '../../engine/messages';
 import { Game } from '../../game/state';
 import { buildDayEventsMap } from '../../shell/CalendarStrip';
 import { Screen } from '../../shell/navigation';
-import { DashPage, KV } from '../../ui/DashPage';
+import { DashPage } from '../../ui/DashPage';
 import { InfoTip } from '../../ui/InfoTip';
 import { fmtDM, fmtDay } from '../../ui/format';
 import { useState } from 'react';
@@ -14,9 +14,15 @@ import { ownCampDays, ownIndoorDays } from '../../game/winterShared';
 import { CAL_GROUPS, calGroupOf, MONTH_LABELS, WD_LABELS, type CalGroup } from './calendar/calendarShared';
 import { MonthGrid } from './calendar/MonthGrid';
 import { MonthList } from './calendar/MonthList';
-import { PlanCards } from './calendar/PlanCards';
-import { type ActivitySuggestion, type CampSuggestion, activityPhoto, suggestActivities, suggestCamp } from './calendar/planSuggestions';
+import { type PlanKind, PlanBoxes } from './calendar/PlanBoxes';
+import { PlanModal } from './calendar/PlanModal';
+import type { CampPlan } from './calendar/CampPlanPane';
+import { activityPhoto, campBoxPhoto, campWindows } from './calendar/planInfo';
 import { bookCamp } from '../../game/trainingCampGame';
+import { allTournaments, setOwnIndoorDecision } from '../../game/indoorGame';
+import { type IndoorDecision, indoorState } from '../../game/winterShared';
+import { hallPhoto } from '../../data/indoorImages';
+import { INDOOR_LAST_WINTER, winterYearOf } from '../../data/indoorHistory';
 import { homeCountryOf } from '../../game/state';
 import { clubTier } from '../../engine/economy';
 import { leagueName } from '../../data/leagueNames';
@@ -26,7 +32,8 @@ import { leagueName } from '../../data/leagueNames';
 // (eigene Spiele als dunkelblaue Kacheln) oder Liste (alle Termine: Spiele, Auslosungen,
 // Trainingslager, Halle, Transferfenster/-bilanz, Bewertungen, Ehrungen, Budget,
 // Jugendwettbewerbe, Verträge; Quelle shell/CalendarStrip.tsx `buildDayEventsMap`,
-// Klick → Seite des Termins); rechts Vorschläge des Co-Trainers (calendar/PlanCards.tsx) und freie Planung.
+// Klick → Seite des Termins); rechts vier Boxen zum Planen (calendar/PlanBoxes.tsx), Details im Popup
+// (calendar/PlanModal.tsx): Trainingslager, Teambuilding, Freundschaftsspiel, Hallenturnier.
 // =============================================================================
 export { MONTH_LABELS, WD_LABELS };
 
@@ -41,13 +48,8 @@ export function CalendarView({ g, onChange, onGoto }: { g: Game; onChange: () =>
   const todayM = Number(today.slice(5, 7)) - 1;
   const [viewY, setViewY] = useState(todayY);
   const [viewM, setViewM] = useState(todayM);
-  const [planType, setPlanType] = useState<ActivityType>('friendly');
-  const [planDays, setPlanDays] = useState(5);
-  const [selStart, setSelStart] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
-  // Planungsmodus: nur wenn aktiv, wählt ein Klick im Kalender einen Starttag für
-  // eine Aktivität. Standardmäßig AUS → ein einfacher Klick springt zum Event.
-  const [planMode, setPlanMode] = useState(false);
+  const [openKind, setOpenKind] = useState<PlanKind | null>(null);
   const [mode, setModeRaw] = useState<CalMode>(readMode);
   const setMode = (m: CalMode) => { setModeRaw(m); try { localStorage.setItem(MODE_KEY, m); } catch { /* egal */ } };
 
@@ -77,51 +79,14 @@ export function CalendarView({ g, onChange, onGoto }: { g: Game; onChange: () =>
   for (const d of indoorDays.keys()) if (!blocked.has(d)) blocked.set(d, 'Hallenturnier');
   for (const d of campDays.keys()) if (!blocked.has(d)) blocked.set(d, 'Trainingslager');
 
-  const def = ACTIVITY_DEFS[planType];
-  const days = planType === 'friendly' ? 1 : Math.max(def.minDays, Math.min(def.maxDays, planDays));
   const scale = economyScale(yearOf(today));
-  const plannedCost = Math.round(activityCostBase(planType, days) * scale);
-  const plannedIncome = Math.round(activityIncomeBase(planType) * scale);
-
-  // Kandidaten-Tage der aktuellen Planung (für Vorschau-Markierung).
-  const previewDays = new Set<string>();
-  let previewValid = false;
-  let previewEnd = '';
-  if (selStart) {
-    previewEnd = addDaysUTC(selStart, days - 1);
-    const range = daysInRange(selStart, previewEnd);
-    previewValid = selStart >= today && range.every((d) => !blocked.has(d));
-    for (const d of range) previewDays.add(d);
-  }
-
-  const dayIsFree = (iso: string) => iso >= today && !blocked.has(iso);
-
   // Sprungziel eines Tages: das wichtigste Ereignis mit Ziel.
   const screenForDate = (iso: string): Screen | null => (dayEvents.get(iso) ?? []).find((e) => e.screen)?.screen ?? null;
-
-  const clickDay = (iso: string) => {
-    // Planungsmodus: Klick wählt einen freien Starttag für die Aktivität.
-    if (planMode) {
-      if (!dayIsFree(iso)) return;
-      setSelStart(iso);
-      setMsg(null);
-      return;
-    }
-    // Normalmodus: einfacher Klick springt zum jeweiligen Event des Tages.
-    const target = screenForDate(iso);
-    if (target) onGoto(target);
-  };
-
-  const startPlanning = () => { setPlanMode(true); setSelStart(null); setMsg(null); };
-  const cancelPlanning = () => { setPlanMode(false); setSelStart(null); setMsg(null); };
+  const clickDay = (iso: string) => { const target = screenForDate(iso); if (target) onGoto(target); };
 
   const flash = (t: string, ms = 4000) => { setMsg(t); setTimeout(() => setMsg((cur) => (cur === t ? null : cur)), ms); };
-  const confirmPlan = () => {
-    if (!selStart) { setMsg('Bitte zuerst einen freien Starttag im Kalender wählen.'); return; }
-    if (planActivity(planType, selStart, days)) setPlanMode(false);
-  };
-  /** Plant eine Aktivität (Kosten sofort gebucht); true bei Erfolg. */
-  const planActivity = (type: ActivityType, start: string, nDays: number): boolean => {
+  /** Plant eine Aktivität (Kosten sofort gebucht); Fehlertext oder null. */
+  const planActivity = (type: 'teambuilding' | 'friendly', start: string, nDays: number): string | null => {
     const def = ACTIVITY_DEFS[type];
     const cost = Math.round(activityCostBase(type, nDays) * scale);
     const selStart = start;
@@ -131,12 +96,10 @@ export function CalendarView({ g, onChange, onGoto }: { g: Game; onChange: () =>
     const end = addDaysUTC(selStart, days - 1);
     const range = daysInRange(selStart, end);
     if (selStart < today || !range.every((d) => !blocked.has(d))) {
-      setMsg('Der gewählte Zeitraum kollidiert mit einem Spiel oder einer anderen Planung.');
-      return false;
+      return 'Der gewählte Zeitraum kollidiert mit einem Spiel oder einer anderen Planung.';
     }
     if (club.finances.balance < plannedCost) {
-      setMsg('Kontostand zu niedrig für diese Aktivität.');
-      return false;
+      return 'Kontostand zu niedrig für diese Aktivität.';
     }
     const label = `${def.name} ${selStart.slice(8, 10)}.${selStart.slice(5, 7)}.`;
     if (plannedCost > 0) {
@@ -155,18 +118,18 @@ export function CalendarView({ g, onChange, onGoto }: { g: Game; onChange: () =>
         + (plannedCost > 0 ? `Kosten (sofort gebucht): ${fmtDM(plannedCost)}\n` : 'Kosten: keine\n')
         + `\nDie Wirkung auf den Kader (Fitness/Form/Moral) tritt am Ende des Zeitraums ein.`,
     }));
-    setSelStart(null);
     flash(`${def.name} am ${fmtDay(selStart)} eingeplant (${plannedCost > 0 ? fmtDM(plannedCost) : 'kostenlos'}).`);
     onChange();
-    return true;
+    return null;
   };
-  const planSuggestion = (s: ActivitySuggestion) => { planActivity(s.type, s.date, 1); };
-  const bookSuggestedCamp = (c: CampSuggestion) => {
-    const err = bookCamp(g, c.destId, c.season, c.start, c.days, 2);
-    if (err) { flash(err, 5000); return; }
+  const bookPlannedCamp = (c: CampPlan): string | null => {
+    const err = bookCamp(g, c.destId, c.season, c.start, c.days, c.tests, { focus: c.focus });
+    if (err) return err;
     flash(`Trainingslager ${c.name} gebucht (${fmtDM(c.cost)}).`);
     onChange();
+    return null;
   };
+  const decideIndoor = (tid: string, d: IndoorDecision) => { const t = setOwnIndoorDecision(g, tid, d); onChange(); return t; };
 
   const cancelActivity = (id: string) => {
     const list = g.activities ?? [];
@@ -202,11 +165,21 @@ export function CalendarView({ g, onChange, onGoto }: { g: Game; onChange: () =>
   const monthDays = cells.filter((c): c is string => !!c);
 
   const ligaLabel = leagueName(homeCountryOf(g), clubTier(club));
-  const campSugg = planMode ? null : suggestCamp(g);
-  // Vorgeschlagenes Lager hält seine Tage frei, damit kein Testspiel hineinfällt.
-  const blockedSugg = new Map(blocked);
-  if (campSugg && !campSugg.booked) for (const d of daysInRange(campSugg.start, campSugg.end)) if (!blockedSugg.has(d)) blockedSugg.set(d, 'Trainingslager');
-  const actSugg = planMode ? [] : suggestActivities(g, blockedSugg, dayEvents);
+  // Planung (rechte Spalte + Popup): Trainingslager-Fenster, Hallen-Einladungen, Tage im Popup-Kalender.
+  const camps = campWindows(g);
+  const ist = indoorState(g).current;
+  const indoor = ist?.season === g.season ? allTournaments(ist).filter((t) => t.own !== undefined).sort((x, y) => x.date.localeCompare(y.date)) : [];
+  const wy = winterYearOf(g.season);
+  const indoorNote = indoor.length ? '' : today.slice(5, 7) >= '07' && today.slice(5, 7) < '11' && (homeCountryOf(g) !== 'ger' || wy <= INDOOR_LAST_WINTER)
+    ? 'Die Einladungen kommen Anfang November.' : 'In diesem Winter keine Einladungen.';
+  const photos: Record<PlanKind, string | null> = {
+    camp: campBoxPhoto(camps.find((c) => c.booked) ?? camps[0]), teambuilding: activityPhoto(g, 'teambuilding'),
+    friendly: activityPhoto(g, 'friendly'), indoor: hallPhoto(wy),
+  };
+  const matchDays = [...dayEvents].flatMap(([d, list]) => { const m = list.find((e) => e.isMatch && e.clubId); return m ? [{ date: d, label: m.line.replace(/s*([HA])$/, '') }] : []; })
+    .sort((x, y) => x.date.localeCompare(y.date));
+  const matchOn = new Map(matchDays.map((m) => [m.date, m.label]));
+  const dayInfo = (iso: string) => ({ blocked: blocked.get(iso) ?? (matchOn.has(iso) ? 'Spiel' : undefined), match: matchOn.get(iso) });
 
   return (
     <DashPage rows={1} className="calx">
@@ -229,49 +202,23 @@ export function CalendarView({ g, onChange, onGoto }: { g: Game; onChange: () =>
                 <button className="b3 b3-icon" onClick={nextMonth} title="Folgemonat" aria-label="Folgemonat"><Icon name="navNext" size={16} /></button>
               </span>
             </div>
-            {planMode && <div className="calx-note">Klicke einen freien Tag als Starttag an.</div>}
-            {mode === 'liste' && !planMode ? (
+            {mode === 'liste' ? (
               <div className="calx-scroll"><MonthList g={g} days={monthDays} dayEvents={shownEvents} onGoto={onGoto} /></div>
             ) : (
-              <MonthGrid g={g} cells={cells} today={today} dayEvents={shownEvents} planMode={planMode} onDay={clickDay} ligaLabel={ligaLabel}
-                stateOf={(iso) => ({
-                  blockedReason: blocked.get(iso), free: dayIsFree(iso), selectable: planMode && dayIsFree(iso),
-                  preview: previewDays.has(iso) ? (previewValid ? 'ok' : 'bad') : undefined,
-                })} />
+              <MonthGrid g={g} cells={cells} today={today} dayEvents={shownEvents} planMode={false} onDay={clickDay} ligaLabel={ligaLabel}
+                stateOf={(iso) => ({ blockedReason: blocked.get(iso), free: iso >= today && !blocked.has(iso), selectable: false })} />
             )}
           </div>
         </div>
       </div>
 
-      <PlanCards today={today} photoOf={(t) => activityPhoto(g, t)} camp={campSugg} acts={actSugg} planned={upcoming} planMode={planMode} msg={msg}
-        onPlan={planSuggestion} onBookCamp={bookSuggestedCamp} onCancel={cancelActivity}
-        onCampPage={() => onGoto('trainingslager')} onSelf={startPlanning}>
-        <div className="calx-plan">
-          <div className="dbtnrow">
-            {(['friendly', 'teambuilding'] as ActivityType[]).map((t) => (
-              <button key={t} className={`b3 ${planType === t ? 'on' : ''}`} onClick={() => { setPlanType(t); setSelStart(null); }}>
-                {ACTIVITY_DEFS[t].name}
-              </button>
-            ))}
-          </div>
-          <div className="dnote">{def.desc}</div>
-          {planType !== 'friendly' && (
-            <label className="cal-days">
-              Dauer: <b>{days}</b> Tag(e)
-              <input type="range" min={def.minDays} max={def.maxDays} step={1} value={days}
-                onChange={(e) => setPlanDays(Number(e.target.value))} />
-            </label>
-          )}
-          <KV k="Kosten" v={plannedCost > 0 ? fmtDM(plannedCost) : 'keine'} />
-          {plannedIncome > 0 && <KV k="Erlös" v={`+${fmtDM(plannedIncome)}`} color="var(--pos)" />}
-          <KV k="Wirkung" v={[def.fitness ? `Fitness +${def.fitness}` : '', def.form ? `Form +${def.form}` : '', def.morale ? 'Moral besser' : ''].filter(Boolean).join(' · ') || '—'} />
-          <KV k="Zeitraum" v={selStart ? `${fmtDay(selStart)} – ${fmtDay(previewEnd)}${previewValid ? '' : ' (belegt)'}` : 'Starttag im Kalender wählen'} color={selStart && !previewValid ? 'var(--neg)' : undefined} />
-          <div className="calx-plan-btns">
-            <button className="b3" onClick={cancelPlanning}>Abbrechen</button>
-            <button className="b3 b3-primary" disabled={!selStart || !previewValid} onClick={confirmPlan}>Einplanen</button>
-          </div>
-        </div>
-      </PlanCards>
+      <PlanBoxes today={today} photos={photos} camps={camps} planned={upcoming} indoor={indoor} indoorNote={indoorNote} msg={msg}
+        onOpen={setOpenKind} onCancel={cancelActivity} onCampPage={() => onGoto('trainingslager')} />
+      {openKind && (
+        <PlanModal g={g} kind={openKind} photo={photos[openKind]} windows={camps} indoor={indoor} dayInfo={dayInfo} matchDays={matchDays}
+          onClose={() => setOpenKind(null)} onPlan={planActivity} onBookCamp={bookPlannedCamp} onIndoor={decideIndoor}
+          onCampPage={() => { setOpenKind(null); onGoto('trainingslager'); }} onIndoorPage={() => { setOpenKind(null); onGoto('halle'); }} />
+      )}
     </DashPage>
   );
 }
