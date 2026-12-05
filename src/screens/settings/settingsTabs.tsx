@@ -75,6 +75,9 @@ function ShowsTab({ s, set }: P) {
         <SetRow title="Spielbericht nach „Simulieren“" note="Bleibt immer unter Aufstellung › Spielplan abrufbar.">
           <Seg value={s.matchReport ?? 'immer'} options={[['immer', 'Immer'], ['pokal', 'Nur Pokale'], ['nie', 'Nie']]} onChange={(v) => set({ matchReport: v })} />
         </SetRow>
+        <SetRow title="Pressekonferenzen" note="Drei Fragen zu besonderen Anlässen (Derby, Endspiel, Serie …). Aus: keine Pressekonferenzen.">
+          <Seg value={s.pressConf ?? 'normal'} options={[['normal', 'Alle Anlässe'], ['gross', 'Nur große'], ['aus', 'Aus']]} onChange={(v) => set({ pressConf: v })} />
+        </SetRow>
         <SetRow title="Transferfenster-Rückblick" note="Top-Transfers und eigene Transferbilanz nach jedem Fensterschluss.">
           <Switch on={s.transferWindowShow !== false} onChange={(v) => set({ transferWindowShow: v })} />
         </SetRow>

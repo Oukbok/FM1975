@@ -1,0 +1,57 @@
+/* =============================================================================
+   PRESSEKONFERENZ (screens/pressConf/) – Variante 1 „Bühne“ (Wahl Pascal 5.12.2026)
+   Papierfenster wie die Vorschau (.pmw, Raster 1920 × 1080 mit zoom), oben großes
+   Pressefoto des Jahrzehnts mit Paarung (beide Wappen) und Frage als Bauchbinde,
+   darunter drei Antwortkarten. Keine Wirkungszahlen im Bildschirm.
+   ============================================================================= */
+.pcf-root { z-index: 885; }
+.pcf-stage {
+  position: relative; flex: none; height: 600px; overflow: hidden;
+  background: var(--bg) center 32% / cover no-repeat; color: var(--navy-ink);
+}
+.pcf-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(var(--deep-rgb), 0.15) 0%, rgba(var(--deep-rgb), 0.05) 40%, rgba(var(--deep-rgb), 0.9) 100%); }
+.pcf-chips { position: absolute; left: 40px; top: 28px; display: flex; gap: 10px; z-index: 2; }
+.pcf-chip {
+  display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: var(--r-s, 3px);
+  background: rgba(var(--deep-rgb), 0.82); color: var(--navy-ink);
+  font-family: var(--font-display); font-weight: 600; font-size: 17px; letter-spacing: 0.12em; text-transform: uppercase;
+}
+.pcf-dash { color: var(--navy-ink-2); letter-spacing: 0.04em; }
+.pcf-num { position: absolute; right: 40px; top: 30px; z-index: 2; text-align: right; }
+.pcf-num-l { font-family: var(--font-display); font-weight: 600; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--navy-ink-2); }
+.pcf-num-n { font-family: var(--font-display); font-weight: 700; font-size: 44px; line-height: 1; }
+.pcf-prog { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+.pcf-prog i { width: 34px; height: 5px; border-radius: 2px; background: rgba(var(--navy-ink-rgb), 0.25); }
+.pcf-prog i.done { background: var(--navy-ink); }
+.pcf-prog i.on { background: var(--club-accent-dark, var(--accent)); }
+.pcf-q { position: absolute; left: 40px; right: 40px; bottom: 34px; z-index: 2; display: flex; gap: 26px; align-items: flex-end; animation: pcfIn 0.35s ease-out; }
+.pcf-face { flex: none; width: 118px; height: 118px; border-radius: 50%; overflow: hidden; border: 3px solid var(--navy-ink); background: var(--face-bg-1); }
+.pcf-face .pa-wrap, .pcf-face > * { width: 100%; height: 100%; }
+.pcf-qt { min-width: 0; flex: 1; }
+.pcf-who { font-family: var(--font-display); font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--navy-ink-2); margin-bottom: 6px; }
+.pcf-who b { color: var(--navy-ink); }
+.pcf-text { font-family: var(--font-display); font-weight: 700; font-size: 46px; line-height: 1.06; max-width: 1360px; }
+.pcf-head { font-family: var(--np-serif); font-weight: 800; font-size: 54px; }
+.pcf-react { min-height: 26px; margin-top: 10px; font-size: 19px; font-style: italic; color: var(--navy-ink-2); }
+@keyframes pcfIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+.pcf-ans { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; padding: 28px 40px 0; }
+.pcf-card {
+  display: flex; flex-direction: column; align-items: stretch; gap: 12px; min-height: 0; height: 196px; padding: 20px 22px; text-align: left;
+  background: var(--paper-card); border: 1px solid var(--border); border-radius: var(--r-m); color: var(--text);
+  box-shadow: 0 1px 2px rgba(var(--deep-rgb), 0.08); cursor: pointer; font: inherit;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.2s ease;
+}
+button.pcf-card:hover:not(:disabled) { background: var(--paper-sheet); box-shadow: 0 0 0 2px var(--accent), 0 8px 22px rgba(var(--deep-rgb), 0.14); transform: translateY(-2px); }
+.pcf-card.on { background: var(--paper-sheet); box-shadow: 0 0 0 2px var(--accent), 0 8px 22px rgba(var(--deep-rgb), 0.14); }
+.pcf-card:disabled, .pcf-card.on:disabled { cursor: default; opacity: 1; color: var(--text); }
+.pcf-card.off:disabled { opacity: 0.45; }
+.pcf-tone { display: flex; align-items: center; gap: 10px; color: var(--text-3); font-family: var(--font-display); font-weight: 600; font-size: 16px; letter-spacing: 0.14em; text-transform: uppercase; }
+.pcf-tone i { margin-left: auto; font-style: normal; font-size: 15px; letter-spacing: 0; padding: 0 7px; border: 1px solid var(--border); border-radius: var(--r-s, 3px); color: var(--text-4); }
+.pcf-x { font-size: 24px; line-height: 1.3; font-weight: 500; }
+.pcf-said { cursor: default; }
+.pcf-said .pcf-x { font-family: var(--np-serif); font-style: italic; font-size: 21px; }
+.pcf-foot { flex: none; height: 84px; display: flex; align-items: center; gap: 18px; padding: 0 40px; }
+.pcf-hint { color: var(--text-3); font-size: 16px; }
+.pcf-keys { margin-left: auto; color: var(--text-4); font-size: 16px; }
+.pcf-go { margin-left: auto; }

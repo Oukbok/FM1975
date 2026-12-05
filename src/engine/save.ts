@@ -395,6 +395,8 @@ export interface AppSettings {
   transferWindowShow?: boolean;
   /** Vorschau „Nächstes Spiel“ vor jedem eigenen Spiel (screens/prematch/; Standard an). */
   prematchScreen?: boolean;
+  /** Pressekonferenzen (game/pressConf/): alle Anlässe (Standard), nur große Anlässe oder aus. */
+  pressConf?: 'normal' | 'gross' | 'aus';
   /** Spielbericht nach „Simulieren“: immer (Standard), nur Pokal/Europapokal oder nie (Ergebnis dann nur im Newscenter). */
   matchReport?: 'immer' | 'pokal' | 'nie';
   /** Zuletzt gewählte Spielart (Hauptknopf der Vorschau). */

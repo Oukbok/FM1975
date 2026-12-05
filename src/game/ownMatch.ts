@@ -30,6 +30,7 @@ import { recordTicker, runNarrated } from './matchTicker';
 import type { Line } from '../data/ticker/narrator';
 import { canGuest, ensureGuestClub } from './worldSquad';
 import { settleConference } from './conference';
+import { afterOwnMatch } from './pressConf/apply';
 
 export interface OwnMatchInfo {
   kind: 'liga' | 'pokal' | 'euro';
@@ -238,6 +239,7 @@ export function completeOwnMatch(g: Game, info: OwnMatchInfo, sim: MatchSim, wat
   }));
   registerPreparedMatch(info.homeId, info.awayId, info.date, outcome);
   settleConference(g, info);
+  afterOwnMatch(g, info, outcome); // Pressekonferenz: Ansagen einlösen, Runde danach vormerken
   return outcome;
 }
 

@@ -1,0 +1,31 @@
+// =============================================================================
+// Wiki-Artikel „Pressekonferenzen“ (game/pressConf/, Wunsch Pascal 12/2026).
+// Zahlen kommen direkt aus der Mechanik (Takt, Risiko-Faktoren).
+// =============================================================================
+import type { WikiArticle } from './wiki';
+import { MAJOR_GAP_DAYS, MINOR_GAP_DAYS, SEASON_MAJOR_CAP, SEASON_MINOR_CAP } from '../game/pressConf/build';
+import { RISK_MULT } from '../game/pressConf/apply';
+
+export const PRESSCONF_WIKI: WikiArticle = {
+  id: 'env-pressconf',
+  category: 'environment',
+  title: 'Pressekonferenzen',
+  keywords: ['pressekonferenz', 'presse', 'reporter', 'interview', 'kampfansage', 'schlagzeile', 'medien', 'mediendruck', 'co-trainer schicken', 'risiko'],
+  body: `Vor besonderen Spielen und nach besonderen Ergebnissen stellen dir die Reporter **drei kurze Fragen**. Du wählst je Frage eine von drei Antworten (Klick oder Tasten **1–3**). **Co-Trainer schicken** (oder **Esc**) überspringt die Runde: keine Wirkung, keine Schlagzeile, nur der Mediendruck steigt ein wenig.
+
+## Wann es eine Pressekonferenz gibt
+- **Große Anlässe:** Saisonstart, Derby gegen den Hauptrivalen oder einen Verein aus derselben Stadt, Spitzenspiel der ersten beiden, späte Pokal- und Europapokalrunden, Endspiel – und danach Titelgewinn, Pokal-Blamage, Derbysieg oder -niederlage.
+- **Kleine Anlässe:** Krise (mehrere Spiele ohne Sieg), Siegesserie, Abstiegsplatz, frühe Pokal- und Europapokalrunden, Kantersieg, Klatsche.
+- Gegen Wiederholung: kleine Anlässe frühestens **${MINOR_GAP_DAYS} Tage** nach der letzten Runde und höchstens **${SEASON_MINOR_CAP} je Saison**; große frühestens **${MAJOR_GAP_DAYS} Tage** danach und höchstens **${SEASON_MAJOR_CAP} je Saison** (Saisonstart, Endspiel, Titel und Blamage immer). Fragen, die du kürzlich gehört hast, kommen lange nicht wieder, und jede Frage und Antwort gibt es in mehreren Fassungen.
+- Die Fragen kommen aus der echten Lage: Torflaute deines Stürmers, Serie des Gegners, Tabellenplatz, verletzter Leistungsträger, Unruhe im Vorstand, dazu Themen der Zeit (Libero, Fernsehgeld, Videobeweis …).
+- Die Medien wandeln sich: bis 1989 Zeitung und Radio, bis 2009 das Fernsehen, danach Livestream und Netz. Das Foto stammt immer aus dem passenden Jahrzehnt.
+- In den **Einstellungen › Fenster & Shows** wählst du: alle Anlässe, nur große oder aus.
+
+## Sicher oder mutig
+Der Bildschirm zeigt bewusst keine Zahlen. Der **Ton** jeder Antwort verrät das Risiko:
+- **Sicher** (Ruhig, Bescheiden, Ausweichen, Mahnung, Für die Fans): eine kleine Wirkung sofort und ohne Risiko.
+- **Mittleres Risiko** (Selbstbewusst, Klartext, Rückendeckung für einen Spieler, Sticheleien gegen den Gegner): sofort nur ein kleiner Teil, der Rest wird nach dem nächsten eigenen Spiel abgerechnet (Faktor ${RISK_MULT[1]}).
+- **Hohes Risiko** (Kampfansage, Sieg versprechen): Faktor ${RISK_MULT[2]}.
+
+Abgerechnet wird **gegen die Erwartung**: Ein Sieg als Außenseiter oder eine knappe Niederlage gegen einen klaren Favoriten („Paroli geboten“) zahlt sich aus, eine Niederlage gegen einen Schwächeren kostet viel. Wer einen Sieg verspricht und nicht gewinnt, verliert immer. Hast du einen Spieler stark geredet, zählt, was er selbst zeigt (Tor oder gute Note). Gewinn und Verlust treffen Fans, Mannschaft, Vorstand und den Mediendruck; große Anlässe wirken stärker. Die Abrechnung kommt nach dem Spiel als Meldung der Presse ins Newscenter.`,
+};
