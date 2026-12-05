@@ -334,8 +334,8 @@ body { background: var(--paper-page); }
 .dz-news-slot[data-frame] { container-type: size; }
 /* 1980: kittgraues Büroterminal (Pascal 5.12.2026, Hintergrund Cyan statt durchsichtig geliefert, Quelle
    newscenter-desk/1980-terminal-quelle.png); Werte direkt aus dem Bild gemessen, nicht über newscenter-frames.py */
-.dz-news-slot[data-frame='1980'] { --nc-img: url('assets/dossier/frames/1980.webp'); --nc-ar: 1497 / 984;
-  --nc-l: 5.945%; --nc-t: 5.691%; --nc-w: 88.243%; --nc-h: 84.959%; --nc-b: 9.350%; }
+.dz-news-slot[data-frame='1980'] { --nc-img: url('assets/dossier/frames/1980.webp'); --nc-ar: 1496 / 984;
+  --nc-l: 5.882%; --nc-t: 5.691%; --nc-w: 88.302%; --nc-h: 84.959%; --nc-b: 9.350%; }
 .dz-news-slot[data-frame='1990'] { --nc-img: url('assets/dossier/frames/1990.webp'); --nc-ar: 1401 / 1006;
   --nc-l: 2.926%; --nc-t: 6.561%; --nc-w: 94.218%; --nc-h: 83.499%; --nc-b: 9.940%; }
 /* 2000: überarbeiteter Laptop von Pascal (4.12.2026, Kamera im Rahmen, Unterteil weiter aufgeklappt), schon
