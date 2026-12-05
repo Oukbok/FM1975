@@ -55,14 +55,15 @@ for (const view of VIEWS) {
   /** [kürzel, Rahmen, Öffnen, Optionen] */
   const CASES = [
     ['profil', '.pp2', async () => { await nav('Kader', 'Kader'); await page.locator('.app-main tbody tr[data-pid]').nth(3).click(); await page.waitForSelector('.pp2', { timeout: 5000 }); }],
-    ['profil-fremd', '.pp2', async () => { await nav('Transfermarkt', 'Transfermarkt'); await page.locator('.app-main tr[data-pid], .app-main .rl-row[data-pid]').nth(2).click(); }],
+    // Transfermarkt: Einfachklick wählt die Zeile (Infobox), Doppelklick öffnet das Profil.
+    ['profil-fremd', '.pp2', async () => { await nav('Transfermarkt', 'Transfermarkt'); await page.locator('.app-main tr[data-pid], .app-main .rl-row[data-pid]').nth(2).dblclick(); }],
     ['kontextmenue', '.pcm', async () => { await nav('Kader', 'Kader'); await page.locator('.app-main tbody tr[data-pid]').nth(3).click({ button: 'right' }); }, { max: 0 }],
     ['verein', '.cmx-modal', async () => { await nav('Wettbewerbe', 'Liga'); await page.locator('.app-main .club-link').nth(2).click(); }],
-    // Länderprofil (components/country/): Flagge in der Rangliste der Nationalteams.
+    // Länderprofil (components/country/): Ländername in der Weltrangliste der Nationalteams.
     ['land', '.cnx-modal', async () => {
       await nav('Wettbewerbe', 'Nationalteams');
-      await click('.app-main .dchip:has-text("Rangliste")');
-      await page.locator('.app-main .nt-prow .cflag[data-country]').nth(4).click({ timeout: 3000 });
+      await click('.app-main .tab:has-text("Weltrangliste")');
+      await page.locator('.app-main .country-link').nth(4).click({ timeout: 3000 });
     }],
     ['gespraech', '.ptk-book', async () => { await nav('Kader', 'Kader'); await page.locator('.app-main tbody tr[data-pid]').nth(2).click(); await page.locator('.pp3-act2:has-text("Spielergespräch")').click(); }],
     // Verhandlungstisch (screens/negotiation/): Transfer – Vereinsgespräch; Regler/Umschalter + eine Runde.
@@ -81,7 +82,7 @@ for (const view of VIEWS) {
     // sonst Rechtsklick im Transfermarkt. Umschalter (zusätzliche Zeilen) + eine Runde.
     ['leihtisch', '.vt-root', async () => {
       await nav('Transfermarkt', 'Leihen');
-      const btn = page.locator('.app-main button:has-text("Leihe anfragen"):not([disabled])');
+      const btn = page.locator('.app-main button:has-text("Leihe"):has-text("anfragen"):not([disabled])');
       if (await btn.count()) await btn.first().click();
       else {
         await nav('Transfermarkt', 'Transfermarkt');
@@ -146,7 +147,7 @@ for (const view of VIEWS) {
     ['spielbericht', '.mrs', async () => { await nav('Aufstellung', 'Spielplan'); await click('.app-main :is(.fxp-rep, .dchip):has-text("Bericht")'); }],
 
     ['einstellungen', '.stw', async () => { await closeAll(page); await click('.hd-gear'); await click('.menu-dd-item:has-text("Einstellungen")'); }],
-    ['speichern', '.modal', async () => { await closeAll(page); await click('.hd-gear'); await click('.menu-dd-item:has-text("Speichern")'); }],
+    ['speichern', '.svb', async () => { await closeAll(page); await click('.hd-gear'); await click('.menu-dd-item:has-text("Speichern")'); }],
     ['vereinseditor', '.ce-modal', async () => { await closeAll(page); await click('.hd-gear'); await click('.menu-dd-item:has-text("Editor")'); }],
     ['trainerteam', '.vt-root', async () => { await nav('Training', 'Trainerteam'); await page.locator('.sf-table tbody tr button:has-text("Verhandeln")').first().click({ timeout: 3000 }); await page.waitForSelector('.vt-root', { timeout: 4000 }); }, { steps: [
       ['Laufzeit', () => soft('.vt-root .vt-row[data-key="years"] .seg3 button:nth-child(3)')],
@@ -156,10 +157,16 @@ for (const view of VIEWS) {
     ] }],
     ['stadion-block', '.sv-pop', async () => {
       await nav('Verein', 'Stadion');
+      // Ein Block, der noch einen Rang bekommen kann („+ Rang“ ist an Blöcken mit größter Höhe gesperrt).
       const b = page.locator('.gr-svg g.gr-obj:not(.sv-venue)');
-      await b.nth((await b.count()) - 1).click({ force: true, timeout: 3000 });
+      const n = await b.count();
+      for (let i = n - 1; i >= 0; i--) {
+        await b.nth(i).click({ force: true, timeout: 3000 });
+        await page.waitForTimeout(150);
+        if (await page.locator('.sv-pop button[title="Rang aufstocken"]:not([disabled])').count() || i === 0) break;
+      }
     }, { steps: [
-      ['Rang aufstocken', () => page.locator('.sv-pop button[title="Rang aufstocken"]').first().click({ timeout: 1500 })],
+      ['Rang aufstocken', () => soft('.sv-pop button[title="Rang aufstocken"]')],
       ['volles Dach', () => page.locator('.sv-pop .bc-roofs button:has-text("volles Dach")').first().click({ timeout: 1500 })],
       ['Seite ganz', () => page.locator('.sv-pop .bc-scope button').nth(1).click({ timeout: 1500 })],
       ['Bauweise', () => page.locator('.sv-pop .bc-look button').last().click({ timeout: 1500 })],
@@ -169,7 +176,8 @@ for (const view of VIEWS) {
       await page.locator('.sv-bar .sv-plan-btn').click({ timeout: 3000 });
     }, { steps: [
       ['Block 1', () => page.locator('.gr-svg g[data-block="main_m"]').click({ force: true, timeout: 1500 })],
-      ['Rang aufstocken', () => page.locator('.sv-pop button[title="Rang aufstocken"]').first().click({ timeout: 1500 })],
+      // „+ Rang“ ist gesperrt, wenn der Block schon die größte Höhe hat (je nach Spielstand).
+      ['Rang aufstocken', () => soft('.sv-pop button[title="Rang aufstocken"]')],
       ['Block 2 Seite', async () => { await page.locator('.gr-svg g[data-block="north_w"]').click({ force: true, timeout: 1500 }); await page.locator('.sv-pop .bc-scope button').nth(1).click({ timeout: 1500 }); }],
       ['Kredit', () => page.locator('.spl .bc-fin button').nth(2).click({ timeout: 1500 })],
       ['Block entfernen', () => page.locator('.spl .spl-del').first().click({ timeout: 1500 })],

@@ -8,6 +8,7 @@
 import { bosmanActive } from '../engine/contractTalks';
 import { knowledgeView, shownPlayer, starSpan } from './knowledge';
 import { knowCtx, type KnowCtx } from './playerPool';
+import { readWorldPool } from './worldPool';
 import { familiarity, positionSuitability, sideOf } from '../engine/positions';
 import { POSITION_GROUPS, type AttributeKey, type Player, type Position, type PositionGroup } from '../types';
 import { homeRegionOf, wishesFor } from './playerWishesGame';
@@ -152,6 +153,9 @@ export function wouldJoin(g: Game, p: Player): boolean {
 
 /** Suche ausführen: Treffer nach Stärke, höchstens `limit`. */
 export function runSearch(g: Game, c: SearchCriteria, limit = 200): Player[] {
+  return readWorldPool(() => searchRun(g, c, limit));
+}
+function searchRun(g: Game, c: SearchCriteria, limit: number): Player[] {
   const out: Player[] = [];
   // Gesucht, gefiltert und sortiert wird nach der Schätzung deines Stabs (game/knowledge.ts
   // `shownPlayer`, Mitte der Spannen) – nie nach den wahren Werten fremder Spieler.
