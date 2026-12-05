@@ -132,6 +132,22 @@ export function ChangesBox({ row, holding }: { row: ShowRow | undefined; holding
   );
 }
 
+/** Die wichtigsten Gründe in Richtung des Ergebnisses (Wunsch Pascal: bei +2 nicht nur „+1,0 Alter“ –
+ *  darum bis zu zwei Gründe und der Rest als „weitere“, damit klar ist, dass es nicht die Summe ist). */
+function MainWhy({ row, n = 2 }: { row: ShowRow; n?: number }) {
+  const pts = reasonPoints(row);
+  const dir = Math.sign(row.delta);
+  const fit = pts.filter((p) => Math.sign(p.pts) === dir);
+  const shown = fit.slice(0, n);
+  const more = pts.length - shown.length;
+  return (
+    <>
+      {shown.map((p, i) => <span key={i} className="rv-why"><b className={p.pts > 0 ? 'up' : 'down'}>{fmtPts(p.pts)}</b> {reasonLabel(p.x).replace(/:.*$/, '')}</span>)}
+      {more > 0 && <span className="rv-why-more">+ {more} weitere</span>}
+    </>
+  );
+}
+
 /** Rechts oben am Ende: Bilanz der Runde. */
 export function SummaryBox({ rows, prevLine, onPick }: { rows: ShowRow[]; prevLine: string | null; onPick: (i: number) => void }) {
   const changed = rows.map((r, i) => ({ r, i })).filter(({ r }) => r.delta !== 0).sort((a, b) => b.r.delta - a.r.delta || a.r.last.localeCompare(b.r.last, 'de'));
@@ -151,14 +167,13 @@ export function SummaryBox({ rows, prevLine, onPick }: { rows: ShowRow[]; prevLi
         {prevLine && <div className="rv-sum-prev">{prevLine}</div>}
         {changed.length > 0 && (
           <div className="rv-sum-list">
-            <div className="rv-h">Alle Veränderungen</div>
+            <div className="rv-sum-head rv-h"><span>Alle Veränderungen</span><span>Wichtigste Gründe (Stärkepunkte)</span></div>
             {changed.map(({ r, i }) => {
-              const main = reasonPoints(r)[0];
               return (
                 <button key={r.r.playerId} type="button" className="rv-sum-row" onClick={() => onPick(i)}>
                   <Trend d={r.delta} /><PosBadge pos={r.r.position} />
                   <span className="rv-sum-name"><b>{r.last}</b>, {r.first}</span>
-                  <span className="rv-sum-why">{main ? <><b className={main.pts > 0 ? 'up' : 'down'}>{fmtPts(main.pts)}</b> {reasonLabel(main.x)}</> : null}</span>
+                  <span className="rv-sum-why"><MainWhy row={r} /></span>
                   <span className="rv-sum-v">{r.r.oldOverall} → <b className={cls(r.delta)}>{r.r.newOverall}</b></span>
                 </button>
               );
@@ -183,11 +198,10 @@ export function TopBox({ rows, club, onPick }: { rows: ShowRow[]; club: Club | u
       </span>}>
       {list.length === 0 ? <div className="rv-empty">{mode === 'up' ? 'Niemand wurde aufgewertet.' : 'Niemand wurde abgewertet.'}</div>
         : <div className="rv-top">{list.map(({ r, i }) => {
-          const main = reasonPoints(r)[0];
           return (
             <button key={r.r.playerId} type="button" className="rv-top-row" onClick={() => onPick(i)}>
               <span className="rv-top-face">{r.p && <PlayerAvatar player={r.p} club={club} size={40} />}</span>
-              <span className="rv-top-txt"><b>{r.first} {r.last}</b><span><PosBadge pos={r.r.position} /> {main ? <>{fmtPts(main.pts)} {reasonLabel(main.x)}</> : null}</span></span>
+              <span className="rv-top-txt"><b>{r.first} {r.last}</b><span><PosBadge pos={r.r.position} /> <MainWhy row={r} /></span></span>
               <span className="rv-top-val"><b className={cls(r.delta)}>{sgn(r.delta)}</b><span>{r.r.oldOverall} → {r.r.newOverall}</span></span>
             </button>
           );

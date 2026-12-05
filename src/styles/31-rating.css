@@ -193,3 +193,8 @@
 .rv-sum-why b.up, .rv-sum-v b.up { color: var(--pos); } .rv-sum-why b.down, .rv-sum-v b.down { color: var(--neg); }
 .rv-sum-v { text-align: right; color: var(--text-3); }
 .rv-sum-v b { font-weight: 700; }
+/* Wichtigste Gründe in einer Zeile (Bilanz, größte Sprünge) */
+.rv-sum-head { display: grid; grid-template-columns: 342px minmax(0, 1fr); gap: 10px; padding: 0 4px; }
+.rv-why + .rv-why::before { content: '·'; margin: 0 8px; color: var(--text-4); }
+.rv-why b.up { color: var(--pos); } .rv-why b.down { color: var(--neg); }
+.rv-why-more { margin-left: 10px; color: var(--text-4); }
