@@ -702,6 +702,8 @@ export interface Player {
   youthCall?: import('../game/youthCall').YouthCall;
   /** Folgevertrag (Profivertrag ab 1. Juli) eines Jugendspielers im letzten A-Jugend-Jahr (game/youthFollowUp.ts); fehlt = keiner. */
   followUp?: { wage: number; date: string };
+  /** Vater, wenn der Spieler Sohn einer Vereinslegende ist (game/families.ts); fehlt = keiner. */
+  father?: import('../game/families').FatherRef;
   /** Karriereende angekündigt am (ISO; eigener Verein, game/calendarPlans.ts `retireAnnounceMonthly`): Er hört im Sommer auf. */
   retireAnnounced?: string;
   /**

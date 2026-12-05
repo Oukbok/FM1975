@@ -43,6 +43,13 @@ export function profileMarks(p: Player, club: Club | undefined, g: Game | undefi
     }
   }
 
+  // Sohn einer Vereinslegende (game/families.ts).
+  if (p.father) {
+    const fc = g?.clubs[p.father.clubId]?.name;
+    out.push({ key: 'father', icon: 'home', tone: 'neutral', title: 'Sohn einer Vereinslegende',
+      text: `Sohn von ${p.father.name}, der ${p.father.apps} Pflichtspiele${fc ? ` für ${fc}` : ''} bestritt.` });
+  }
+
   const caps = p.intl?.caps ?? 0;
   if (caps > 0) {
     const year = today ? Number(today.slice(0, 4)) : NaN;

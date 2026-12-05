@@ -15,6 +15,7 @@ import { fillYouthTeams, youthChangeMessage, youthTeamsSeasonChange } from './yo
 import { seasonLeagueBalance } from './leagueBalance';
 import { promoteEarlyTalents } from './talentGame';
 import { followUpSeasonEnd } from './youthFollowUp';
+import { familiesYearly } from './families';
 
 /** JÄHRLICHER NACHWUCHS-JAHRGANG: zum 1. Juli neue Talente in allen Akademien. */
 export function youthIntakeDaily(g: Game, today: string): void {
@@ -105,5 +106,7 @@ export function youthIntakeDaily(g: Game, today: string): void {
         // Jahrgangswechsel läuft still (Nachricht im Posteingang, keine Pause).
       }
     }
+    // Söhne von Vereinslegenden kommen in die Jugend (game/families.ts).
+    familiesYearly(g, today);
   }
 }

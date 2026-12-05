@@ -9,6 +9,7 @@
 import { Player } from '../types';
 import { Game } from './state';
 import { freezeRetired } from './formerPlayers';
+import { noteLegendRetired } from './families';
 
 export interface ArchivedPlayer {
   id: string;
@@ -30,6 +31,8 @@ const MAX = 4000;
 export function archiveRetired(g: Game, p: Player, date: string): void {
   // Stand des letzten Spielertags fürs Profil einfrieren (game/formerPlayers.ts)
   freezeRetired(g, p, date);
+  // Vereinslegende: vielleicht kommt eines Tages der Sohn (game/families.ts).
+  noteLegendRetired(g, p, date);
   const peak = Math.max(p.overall, ...(p.development.abilityHistory ?? []).map((h) => h.ability));
   const apps = p.careerStats?.appearances ?? 0;
   const mine = p.clubId === g.managedClubId;
