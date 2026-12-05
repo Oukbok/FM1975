@@ -33,7 +33,7 @@
 .scx-land { display: inline-flex; align-items: center; gap: 8px; }
 
 /* --- Jugendcamps -------------------------------------------------------- */
-.dbox-body.flush:has(> .ycm) { overflow: hidden; scrollbar-gutter: auto; padding: 0; }
+.dbox-body.flush:has(> .ycm) { overflow: hidden; scrollbar-gutter: auto; padding: 0; margin-top: -10px; } /* = Abstand unter .dxh (31-dossier.css). Karte bündig unter dem Boxkopf, ohne hellen Streifen (Wunsch Pascal 12/2026) */
 .ycm { position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
 .ycm svg { display: block; cursor: grab; touch-action: none; user-select: none; }
 .ycm svg.drag { cursor: grabbing; }
