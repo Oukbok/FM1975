@@ -13,6 +13,7 @@ import * as P from './lazyParts';
 import type { Screen } from './navigation';
 import { ChainFlags, markShownRead, PopupQueue } from './usePopupQueue';
 import type { ContractOpenReq } from '../screens/contract/contractOpen';
+import type { PressConference } from '../game/pressConf';
 
 export interface MenuWindows {
   chronicleOpen: boolean; closeChronicle: () => void;
@@ -29,7 +30,7 @@ export interface MenuWindows {
 
 export function PopupLayer({ g, settings, onSettings, rerender, q, f, due, calLive, setRunning, quickSim, startText, finishText, setScreen, w }: {
   g: Game; settings: AppSettings; onSettings: (s: AppSettings) => void; rerender: () => void;
-  q: PopupQueue; f: ChainFlags; due: OwnMatchInfo | null; calLive: boolean; setRunning: (r: boolean) => void;
+  q: PopupQueue; f: ChainFlags & { pcConf?: PressConference | null; closePc?: () => void }; due: OwnMatchInfo | null; calLive: boolean; setRunning: (r: boolean) => void;
   quickSim: () => void; startText: () => void; finishText: () => void; setScreen: (s: Screen) => void; w: MenuWindows;
 }) {
   const myClub = g.clubs[g.managedClubId];
@@ -49,6 +50,11 @@ export function PopupLayer({ g, settings, onSettings, rerender, q, f, due, calLi
           <P.ClubEditorModal club={myClub} clubs={Object.values(g.clubs)} onClose={w.closeClubEditor}
             onSaved={(clubId, patch) => { if (clubId === g.managedClubId) Object.assign(myClub, patch); rerender(); w.doSave(); }} />
         </LazyWin>
+      )}
+
+      {/* Pressekonferenz (game/pressConf/): vor der Vorschau bzw. nach dem Spielbericht. */}
+      {f.pcConf && (
+        <LazyWin><P.PressConfScreen key={f.pcConf.id} g={g} c={f.pcConf} onClose={() => { f.closePc?.(); rerender(); }} /></LazyWin>
       )}
 
       {f.showPrematch && due && (
