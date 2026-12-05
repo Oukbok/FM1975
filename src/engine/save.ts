@@ -476,14 +476,15 @@ export const isBuiltinSlot = (slot: string) => slot.startsWith(BUILTIN_SLOT_PREF
 const builtinSlotOf = (b: BuiltinSave) => `${BUILTIN_SLOT_PREFIX}${b.file.replace(/\.[a-z]+$/i, '')}`;
 const generatedOf = (b: BuiltinSave) => b.generated ?? /\d{4}-\d{2}-\d{2}/.exec(b.note ?? '')?.[0];
 
-/** Vorlagen-Liste; `null`, wenn sie nicht abrufbar war (offline) – dann nichts aufräumen. Die
+/** Vorlagen-Liste; `null`, wenn sie nicht abrufbar war (offline oder 404: die Live-Fassung bei Cloudflare
+ *  lädt `saves/` nicht hoch, public/.assetsignore) – dann nichts aufräumen, eigene Kopien bleiben. Die
  *  Desktop-Fassung liefert die Test-Vorlagen nicht mit (desktop/package.json filtert `saves/`) – dort
  *  gar nicht erst fragen, sonst meldet die Konsole einen 404 (bricht `npm run test:desktop` ab). */
 async function fetchBuiltinIndex(): Promise<BuiltinSave[] | null> {
   if (desktopApi()) return [];
   try {
     const r = await fetch('saves/index.json', { cache: 'no-cache' });
-    if (!r.ok) return r.status === 404 ? [] : null;
+    if (!r.ok) return null;
     const list = await r.json();
     return Array.isArray(list) ? list as BuiltinSave[] : null;
   } catch { return null; }
