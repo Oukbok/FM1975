@@ -12,6 +12,7 @@ import { utcDate } from './shared';
 import { valueSpan, wageSpan } from '../../game/knownMoney';
 import { EstMoney } from '../EstMoney';
 import { isRetired } from '../../game/formerProfile';
+import AgentLine from './AgentLine';
 
 export default function ProfileTop({ p, sel, best, onSelect }: {
   p: Player; sel: Position; best: Position[]; onSelect: (pos: Position) => void;
@@ -65,6 +66,7 @@ export default function ProfileTop({ p, sel, best, onSelect }: {
           <RestTip className="pp2-kvl" tip={PROFILE_TIP.marktwert}><span>Marktwert</span><b><EstMoney s={valueSpan(g, p)} kind="price" /></b></RestTip>
           <div className="pp2-kvl"><span>Gehalt</span><b><EstMoney s={wageSpan(g, p)} kind="wage" /></b></div>
           <div className="pp2-kvl"><span>Vertragsende</span><b>{utcDate(c.expiryDate)}</b></div>
+          {g && <AgentLine g={g} p={p} />}
         </div>
         )}
       </div>

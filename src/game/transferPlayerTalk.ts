@@ -20,7 +20,7 @@ import { personaOf } from '../engine/persona';
 import { hash01, PlayerOffer } from '../engine/transferMarket';
 import { wageLimitFactor } from './budgetPlan';
 import { termsSummary } from './contractClausesGame';
-import { noteAgentOf } from './agents';
+import { agentFor, noteAgentOf, noteDeal } from './agents';
 import { agentLabelOf, floorLine, lineOf, NegResult, sanitizeTerms, youthTerms } from './contractTalk';
 import { transferCtx } from './contractView';
 import { Game } from './state';
@@ -109,7 +109,7 @@ export function transferPlayerOffer(g: Game, talkId: string, raw: ContractTerms,
     (t.pHist ??= []).push([worth, worth]);
     say(t, today, voice, lineOf(g, p, 'accept', seed, {}, ctx.agent) || `${p.lastName} sagt zu.`);
     const text = sealPlayerTerms(g, t, toPlayerOffer(terms));
-    if (ctx.agent) noteAgentOf(g, p, terms.agent >= ctx.agentFee ? 6 : 3, `Einigung über den Wechsel von ${p.fullName}`);
+    if (ctx.agent) { noteAgentOf(g, p, terms.agent >= ctx.agentFee ? 6 : 3, `Einigung über den Wechsel von ${p.fullName}`); noteDeal(g, agentFor(g, p)); }
     return { ok: true, done: true, text };
   }
   t.pPatience -= ans.patienceLoss;

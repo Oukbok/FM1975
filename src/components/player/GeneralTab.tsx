@@ -33,10 +33,6 @@ import TraitChips from './TraitChips';
 import { MENTOR_MAX_AGE, MENTOR_MIN_YOUNG } from '../../engine/characterGrowth';
 import { openMentorPicker } from './MentorModal';
 import { isRetired } from '../../game/formerProfile';
-import { agentFor, agentKindLabel, agentPower } from '../../game/agents';
-import { agentRelationWord, agentTraitWords } from '../../data/agents';
-import { yearOf } from '../../engine/economy';
-import type { Game } from '../../game/state';
 import { bookLanguageCourse, canBookCourse, languageStatus, LANG_COURSE_COST } from '../../game/languages';
 
 /** Zeilen der linken Tabelle = Anzahl der Persönlichkeitswerte (Wunsch Pascal). */
@@ -155,8 +151,6 @@ export default function GeneralTab({ p }: { p: Player }) {
       )}
     </Row>,
     <Row key="phase" label="Karrierephase" tip={PROFILE_TIP.karrierephase}>{PHASE_LABEL[careerPhase(p)]}</Row>,
-    // Berater als Person (game/agents.ts): Name, Agentur, Verhältnis zu dir.
-    ...(g && !retired ? [<AgentRow key="agent" g={g} p={p} />] : []),
     // Merkmale (engine/playerTraits.ts): fremde Spieler erst, wenn das Scouting ihn etwas kennt; Erklärung je Merkmal nach 1 s.
     <Row key="traits" label="Merkmale">{unknown ? <span className="dim">unbekannt</span> : <TraitChips list={traitsOf(p)} />}</Row>,
   ];
@@ -210,19 +204,6 @@ export default function GeneralTab({ p }: { p: Player }) {
     </div>
   );
 }
-
-function AgentRow({ g, p }: { g: Game; p: Player }) {
-  const a = agentFor(g, p);
-  const year = yearOf(g.calendar.currentDate);
-  if (!a) return <Row label="Berater" tip={PROFILE_TIP.berater}><span className="dim">verhandelt selbst</span></Row>;
-  const tip = { title: `${agentKindLabel(a)} ${a.name}`, text: `${a.agency ? `${a.agency}. ` : ''}${agentTraitWords(a).join(', ')[0].toUpperCase()}${agentTraitWords(a).join(', ').slice(1)}, Einfluss ${powerWord(agentPower(a, year))}. Euer Verhältnis: ${agentRelationWord(a.rel)}. ${PROFILE_TIP.berater.text}` };
-  return (
-    <Row label="Berater" tip={tip}>
-      <span className="pp2-ellip">{a.name}{a.agency && <span className="dim">&nbsp;· {a.agency}</span>}<span className="dim">&nbsp;· Verhältnis {agentRelationWord(a.rel)}</span></span>
-    </Row>
-  );
-}
-const powerWord = (x: number) => (x >= 0.8 ? 'sehr groß' : x >= 0.55 ? 'groß' : x >= 0.3 ? 'mittel' : 'gering');
 
 function Row({ label, tip, children }: { label: string; tip?: RestTipContent; children: ReactNode }) {
   return <RestTip className="pp-line pp2-row" tip={tip}><span className="pp-line-lbl">{label}</span><span>{children}</span></RestTip>;

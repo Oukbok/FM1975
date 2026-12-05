@@ -54,7 +54,7 @@ import { dropWorldPlayer, removeWorldEntry, worldClubs } from './worldPool';
 import { competitiveDays } from './winterShared';
 import { applyTalentHold, minorBlocker, sellerTalent } from './talentTransfer';
 import { announceRefusal, refusalFor } from './transferRefusal';
-import { agentTerms, bindAgent } from './agents';
+import { agentTerms, bindAgent, relOf } from './agents';
 import { agentRelationWord } from '../data/agents';
 
 /** Verkäufer: Verein mit vollem Kader oder (Weltspieler) ein schlanker Ersatz aus der Hintergrund-Welt. */
@@ -265,8 +265,9 @@ export function startTalk(g: Game, playerId: string, opts: { preContract?: boole
   // Berater als Person (game/agents.ts): Druck kostet Geduld, ein gutes Verhältnis gleicht das aus.
   const ag = bindAgent(g, p);
   if (ag) {
-    t.pPatience = Math.max(60, Math.min(100, 100 + agentTerms(ag, yearOf(today), true, 'transfer', 0).patience));
-    if (ag.rel <= -20 || ag.rel >= 20) t.log.push({ date: today, who: 'info', text: `${p.lastName} wird von ${ag.name}${ag.agency ? ` (${ag.agency})` : ''} vertreten – euer Verhältnis ist ${agentRelationWord(ag.rel)}.` });
+    t.pPatience = Math.max(60, Math.min(100, 100 + agentTerms(ag, yearOf(today), relOf(g, ag), 'transfer', 0).patience));
+    const rel = relOf(g, ag);
+    t.log.push({ date: today, who: 'info', text: `${p.lastName} wird von ${ag.name}${ag.agency ? ` (${ag.agency})` : ''} vertreten – euer Verhältnis ist ${agentRelationWord(rel)}.${rel <= -30 ? ' Das macht das Gespräch teurer.' : rel >= 30 ? ' Das hilft dir am Tisch.' : ''}` });
   }
   if (freeAgent) {
     t.log.push({ date: today, who: 'info', text: `Sein Vertrag bei ${seller.name} endet im Sommer. ${isRuleNews(1996, Number(today.slice(0, 4))) ? 'Nach dem Bosman-Urteil kann er' : 'Er kann'} ablösefrei einen Vorvertrag unterschreiben.` });

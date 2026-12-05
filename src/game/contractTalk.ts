@@ -22,7 +22,8 @@ import { book } from '../engine/finances';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { personaOf } from '../engine/persona';
 import { promiseWeights, signingWeeks } from '../engine/playerWishes';
-import { agentFor, agentRef, agentTerms, bindAgent, noteAgentOf } from './agents';
+import { agentBoost } from './agentTalk';
+import { agentFor, agentRef, agentTerms, bindAgent, noteAgentOf, noteDeal, relOf } from './agents';
 import { hash01, PROMISES, PromiseType } from '../engine/transferMarket';
 import { Player } from '../types';
 import { fmtPrice, fmtWage } from '../ui/format';
@@ -91,7 +92,9 @@ export function renewCtx(g: Game, p: Player): { ctx: NegCtx; legacy: ReturnType<
   const ag = agentFor(g, p);
   const agent = !!ag;
   const h = hash01(`${p.id}|neg|ask|${g.season}`);
-  const at = ag ? agentTerms(ag, year, true, 'renew', h) : null;
+  const at0 = ag ? agentTerms(ag, year, relOf(g, ag), 'renew', h) : null;
+  // Nach einem Beraterwechsel auf deinen Rat (game/agentTalk.ts): 120 Tage etwas leichter.
+  const at = at0 && agentBoost(g, p.id) ? { ...at0, askF: at0.askF * 0.96, patience: at0.patience + 15 } : at0;
   const fair = legacy.wage;
   const bosmanSoon = year >= 1996 && monthsLeft(today, p.contract.expiryDate) <= 12;
   // Handgeld je Epoche (engine/playerWishes.ts `signingWeeks`): kurz vor einem ablösefreien Abgang deutlich mehr.
@@ -174,7 +177,7 @@ export function openRenewal(g: Game, pid: string): NegState | string {
   const pe = personaOf(p!);
   // Bluff-Neigung aus Druck und Seriosität des Beraters (game/agents.ts); das Gespräch bindet den Spieler an ihn.
   const ag = bindAgent(g, p!);
-  const bluffP = ag ? agentTerms(ag, ctx.year, true, 'renew', 0).bluff + pe.geld / 500 : 0;
+  const bluffP = ag ? agentTerms(ag, ctx.year, relOf(g, ag), 'renew', 0).bluff + pe.geld / 500 : 0;
   const claim = rivals.length > 0 ? (ctx.agent || pe.rampenlicht >= 60) : ctx.agent && hash01(seed + 'bluff') < bluffP;
   if (claim) {
     pushLog(st, { d: today, who: ctx.agent ? 'berater' : 'spieler', text: lineOf(g, p!, 'bluff_claim', seed + 'c', {}, ctx.agent) });
@@ -265,7 +268,7 @@ export function submitRenewal(g: Game, pid: string, raw: ContractTerms, locks: C
     st.deal = t;
     (st.hist ??= []).push([worth, worth]);
     const text = applyRenewal(g, p, t, today);
-    if (ctx.agent) noteAgentOf(g, p, t.agent >= ctx.agentFee ? 6 : 3, `Vertrag von ${p.fullName} verlängert`);
+    if (ctx.agent) { noteAgentOf(g, p, t.agent >= ctx.agentFee ? 6 : 3, `Vertrag von ${p.fullName} verlängert`); noteDeal(g, agentFor(g, p)); }
     return { ok: true, done: true, text };
   }
   st.patience -= ans.patienceLoss;

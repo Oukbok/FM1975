@@ -3402,8 +3402,8 @@ KI-Vereine kaufen nur Spieler, die auch wollen. Deshalb sammeln sich die Stars b
     id: 'agents',
     category: 'squad',
     title: 'Spielerberater',
-    keywords: ['berater', 'spielerberater', 'anwalt', 'manager', 'agentur', 'superberater', 'provision', 'verhältnis', 'bosman', 'bluff'],
-    body: `Berater sind eigene Personen mit Namen, Charakter und Einfluss. Wer einen Spieler vertritt, steht im Spielerprofil unter **Allgemein › Berater**; am Verhandlungstisch spricht er mit Namen („sein Berater Krüger …“).
+    keywords: ['berater', 'spielerberater', 'anwalt', 'manager', 'agentur', 'superberater', 'provision', 'verhältnis', 'bosman', 'bluff', 'angebot', 'beraterwechsel'],
+    body: `Berater sind eigene Personen mit Namen, Charakter und Einfluss. Wer einen Spieler vertritt, steht im Spielerprofil unter **Vertragsstatus › Berater** – beim Verweilen mit der Maus erscheinen seine Eigenschaften. Am Verhandlungstisch steht er neben dem Spieler und spricht mit Namen („sein Berater Krüger …“).
 
 ## Berater über die Epochen
 | Zeit | Wer verhandelt | Einfluss |
@@ -3423,7 +3423,13 @@ Jeder Berater hat vier Eigenschaften: **Gier** (höhere Forderung und Provision)
 Das Verhältnis reicht von **zerrüttet** über **neutral** bis **sehr gut**. Es steigt, wenn ihr euch einigt (mehr, wenn du die volle Provision zahlst) oder du einer Gehaltsforderung nachgibst; es sinkt, wenn Gespräche scheitern oder du eine Forderung ablehnst. Ohne Kontakt kühlt es jedes Jahr etwas ab.
 - **Gutes Verhältnis:** etwas niedrigere Forderung und Provision, mehr Geduld.
 - **Schlechtes Verhältnis:** teurer und ungeduldiger.
-- **Zerrüttet mit einem mächtigen Berater:** Er bringt seine Spieler gar nicht erst zu dir – die Anfrage endet mit einer sofortigen Absage.`,
+- **Zerrüttet mit einem mächtigen Berater:** Er bringt seine Spieler gar nicht erst zu dir – die Anfrage endet mit einer sofortigen Absage. Zerrüttete Verhältnisse heilen aber jeden Monat ein Stück, niemand bleibt für immer gesperrt.
+
+## Berater bieten dir Spieler an
+Ab 1988 melden sich Berater über das Newscenter und bieten dir Klienten an – selten und nur, wenn es passt: Der Spieler ist besser als dein schwächster Stammspieler auf seiner Position, will zu deinem Verein, und Ablöse und Gehalt passen ungefähr ins Budget. Angebote kommen im Transferfenster; die großen Agenturen und Superberater melden sich schon einige Wochen vorher (Juni, ab 10. Dezember). Ab 1996 kommen auch Hinweise auf Klienten, deren Vertrag im Sommer ausläuft. Mit Beratern, mit denen du schon Abschlüsse hattest, passiert das öfter. Jedes Angebot macht weitere im selben Fenster etwas seltener. Sagst du zu, beginnt das normale Transfergespräch – mit etwas mehr Geduld, weil er auf dich zukam.
+
+## Berater wechseln
+Im Spielergespräch kannst du einem eigenen Spieler raten, sich einen anderen Berater zu suchen – das Thema erscheint, wenn sein Berater gierig ist, euer Verhältnis schlecht ist oder Vertragsgespräche gescheitert sind. Gierige Berater und Spieler mit gutem Charakter (professionell, loyal, wenig geldgierig) machen die Zustimmung wahrscheinlicher, mächtige Berater halten ihre Klienten fester. Klappt es, könnt ihr gescheiterte Vertragsgespräche sofort neu aufnehmen, und für 120 Tage laufen Verhandlungen mit ihm etwas leichter. Der alte Berater ist verärgert; lehnt der Spieler ab, erfährt der Berater trotzdem davon. Einmal je Jahr und Spieler.`,
   },
   {
     id: 'private-life',
