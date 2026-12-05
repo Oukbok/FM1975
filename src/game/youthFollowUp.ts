@@ -13,7 +13,8 @@
 //     Verlängerung (game/contractTalk.ts, `kind: 'renew'`); am Spieler `Player.followUp`
 //     (Gehalt, Datum), Laufzeit in `contract.expiryDate`. Am 1. Juli kommt er in den
 //     Profikader (`followUpSeasonEnd`, vor dem Jahrgangsabschluss in dayYouthIntake.ts).
-//   • Hinweise des Jugendleiters (Nachricht mit Knöpfen „Vertrag anbieten: …“): zu
+//   • Hinweise des Jugendleiters (reiner Hinweis, keine Entscheidung – Wunsch Pascal 12/2026;
+//     Spielernamen sind Links, Vertrag per Rechtsklick › „Profivertrag anbieten“): zu
 //     Saisonbeginn (2. Juli) und zum Beginn der Rückrunde (erster Spieltag der zweiten
 //     Saisonhälfte der eigenen Liga), je Saison einmal (`game.youthNotes`).
 //   • Ab der Rückrunde (bis Ende Mai) kann ein anderer Verein einem Talent ohne
@@ -93,8 +94,6 @@ function talentLine(g: Game, p: Player): string {
   return `• ${p.fullName} (${p.naturalPosition}, Stärke ${p.overall}${pot ? `, Potenzial ${pot}` : ''})`;
 }
 
-const renewChoice = (p: Player) => ({ id: `renew:${p.id}`, label: `Vertrag anbieten: ${p.fullName}`, hint: 'Verhandlungstisch – Profivertrag ab 1. Juli' });
-
 function sendNotice(g: Game, today: string, half: boolean): void {
   const list = withoutFollowUp(g).sort((a, b) => b.overall - a.overall);
   const done = lastYearYouth(g).filter((p) => p.followUp);
@@ -103,19 +102,15 @@ function sendNotice(g: Game, today: string, half: boolean): void {
   const y1 = seasonY0(today) + 1;
   const body = list.length
     ? `Die Verträge unseres letzten A-Jugend-Jahrgangs laufen am 30.06.${y1} aus. Ohne Folgevertrag verlassen uns diese Spieler zum 1. Juli ablösefrei:\n\n${list.map((p) => talentLine(g, p)).join('\n')}`
-      + `\n\n${half ? 'Ab jetzt dürfen andere Vereine ihnen Angebote machen – meist mit einem Vorvertrag zum 1. Juli. Wir bekämen dann nur eine Ausbildungsentschädigung.' : 'Ab der Rückrunde dürfen andere Vereine ihnen Angebote machen.'} Einen Profivertrag bietest du ihnen am Verhandlungstisch an (Knöpfe unten oder Rechtsklick › „Profivertrag anbieten“).`
+      + `\n\n${half ? 'Ab jetzt dürfen andere Vereine ihnen Angebote machen – meist mit einem Vorvertrag zum 1. Juli. Wir bekämen dann nur eine Ausbildungsentschädigung.' : 'Ab der Rückrunde dürfen andere Vereine ihnen Angebote machen.'} Einen Profivertrag bietest du ihnen am Verhandlungstisch an: Rechtsklick auf den Namen › „Profivertrag anbieten“.`
       + (done.length ? `\n\nFolgevertrag schon unterschrieben: ${done.map((p) => p.fullName).join(', ')}.` : '')
     : `Alle Spieler unseres letzten A-Jugend-Jahrgangs haben einen Folgevertrag: ${done.map((p) => p.fullName).join(', ')}.`;
   const m = makeMessage({
-    date: today, category: 'training', from: 'Leiter Jugendakademie', actionRequired: list.length > 0,
+    date: today, category: 'training', from: 'Leiter Jugendakademie',
     subject: list.length ? `${list.length} A-Jugendliche${list.length === 1 ? 'r' : ''} ohne Folgevertrag` : 'A-Jugend: alle mit Folgevertrag',
     shortText: list.length ? `Ihre Verträge enden am 30.06.${y1}${half ? ' – ab jetzt dürfen andere Vereine anfragen.' : '.'}` : 'Kein Handlungsbedarf.',
     bodyText: body,
   });
-  if (list.length) {
-    m.choices = [...list.slice(0, 8).map(renewChoice), { id: 'later', label: 'Später entscheiden', hint: 'Die Spieler bleiben bis zum 30.6. in der Jugend' }];
-    m.eventRef = { type: FOLLOW_NOTE, deadline: `${y1}-06-29`, defaultChoice: 'later' };
-  }
   pushMessage(g.messages, m);
 }
 
@@ -193,6 +188,18 @@ export function settleFollowUpMessages(g: Game, p: Player, today: string): void 
       m.choices = m.choices.filter((c) => c.id !== `renew:${p.id}`);
       if (!m.choices.some((c) => c.id.startsWith('renew:'))) { ref.resolved = 'vertrag'; m.actionRequired = false; m.resultText = 'Erledigt: Alle Spieler aus der Liste haben einen Folgevertrag.'; }
     }
+  }
+}
+
+/**
+ * Ältere Stände: Hinweis „… ohne Folgevertrag“ war eine Entscheidung mit Knöpfen (bis 12/2026).
+ * Jetzt nur Hinweis – Knöpfe, Frist und „Entscheidung nötig“ entfernen. Idempotent.
+ */
+export function migrateYouthFollowNotes(g: Game): void {
+  for (const m of g.messages) {
+    if (m.eventRef?.type !== FOLLOW_NOTE) continue;
+    delete m.eventRef; delete m.choices; m.actionRequired = false;
+    if (m.bodyText) m.bodyText = m.bodyText.replace(' an (Knöpfe unten oder Rechtsklick › „Profivertrag anbieten“)', ' an: Rechtsklick auf den Namen › „Profivertrag anbieten“');
   }
 }
 

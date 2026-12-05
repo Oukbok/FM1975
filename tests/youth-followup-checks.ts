@@ -8,7 +8,7 @@ import { CalendarEngine } from '../src/engine/calendar';
 import { prepareLoadedGame } from '../src/game/loadMigrations';
 import { chooseEventOption } from '../src/game/eventsGame';
 import { openRenewal, renewBlocker, submitRenewal, type NegState } from '../src/game/contractTalk';
-import { FOLLOW_NOTE, FOLLOW_OFFER, lastYearYouth, makeYouthOffer, offerChance, secondHalfStart, withoutFollowUp } from '../src/game/youthFollowUp';
+import { FOLLOW_NOTE, FOLLOW_OFFER, lastYearYouth, makeYouthOffer, migrateYouthFollowNotes, offerChance, secondHalfStart, withoutFollowUp } from '../src/game/youthFollowUp';
 import type { Game } from '../src/game/state';
 
 export function runYouthFollowUpChecks(): void {
@@ -28,8 +28,17 @@ export function runYouthFollowUpChecks(): void {
   const last = lastYearYouth(g).sort((a, b) => b.overall - a.overall);
   ok(last.length >= 3, `letzter A-Jugend-Jahrgang: ${last.length} Spieler`);
   ok(last.every((p) => p.contract.expiryDate === '1976-06-30'), 'Jugendverträge enden am 30.6.1976');
-  const note = g.messages.find((m) => m.eventRef?.type === FOLLOW_NOTE);
-  ok(note && note.choices!.filter((c) => c.id.startsWith('renew:')).length === Math.min(8, last.length), 'Hinweis zu Saisonbeginn mit „Vertrag anbieten“ je Spieler');
+  const isNote = (m: Game['messages'][number]) => m.from === 'Leiter Jugendakademie' && /ohne Folgevertrag$/.test(m.subject);
+  const note = g.messages.find(isNote);
+  ok(note && last.every((p) => note.bodyText.includes(p.fullName)), 'Hinweis zu Saisonbeginn nennt jeden Spieler');
+  ok(note && !note.choices && !note.eventRef && !note.actionRequired, 'Hinweis ist keine Entscheidung (keine Knöpfe, keine Frist)');
+  // Alter Stand: Hinweis noch als Entscheidung mit Knöpfen → beim Laden nur noch Hinweis
+  const old = { ...note!, id: 'alt', bodyText: 'x am Verhandlungstisch an (Knöpfe unten oder Rechtsklick › „Profivertrag anbieten“).', actionRequired: true,
+    choices: [{ id: `renew:${last[0].id}`, label: 'Vertrag anbieten' }, { id: 'later', label: 'Später entscheiden' }],
+    eventRef: { type: FOLLOW_NOTE, deadline: '1976-06-29', defaultChoice: 'later' } };
+  const mg = { messages: [old] } as unknown as Game;
+  migrateYouthFollowNotes(mg); migrateYouthFollowNotes(mg);
+  ok(!old.choices && !old.eventRef && !old.actionRequired && old.bodyText.endsWith('an: Rechtsklick auf den Namen › „Profivertrag anbieten“.'), 'alte Entscheidung wird beim Laden zum Hinweis');
   const exp = last.map((p) => offerChance(p) * 18);
   console.log(`erwartete Angebote je Saison (Rückrunde, 18 Montage): ${exp.reduce((a, b) => a + b, 0).toFixed(2)} für ${last.length} Spieler (bester ${exp[0].toFixed(2)})`);
   // Folgevertrag am Verhandlungstisch
@@ -40,7 +49,6 @@ export function runYouthFollowUpChecks(): void {
   for (let i = 0; i < 7 && typeof st !== 'string' && st.status === 'open'; i++) { submitRenewal(g, a.id, { ...(st as NegState).ask }); st = openRenewal(g, a.id); }
   ok(a.followUp && g.youthPlayers[a.id] && a.contract.expiryDate > '1976-06-30', `Folgevertrag: ${a.followUp?.wage} je Woche, bis ${a.contract.expiryDate}, bleibt bis 30.6. in der Jugend`);
   ok(!!renewBlocker(g, a), 'zweiter Folgevertrag gesperrt');
-  ok(!note!.choices!.some((x) => x.id === `renew:${a.id}`), 'Knopf in der Hinweis-Nachricht erledigt');
   const rt = JSON.parse(JSON.stringify(g)) as Game; prepareLoadedGame(rt);
   ok(rt.youthPlayers[a.id]?.followUp?.wage === a.followUp!.wage, 'Folgevertrag übersteht Speichern/Laden');
   // Rückrunde: zweiter Hinweis, Angebot eines anderen Vereins
@@ -48,7 +56,7 @@ export function runYouthFollowUpChecks(): void {
   ok(rr > '1975-11-01' && rr < '1976-03-01', `Rückrunde beginnt ${rr}`);
   until(g, rr);
   processDay(g, HEADLESS_UI);
-  ok(g.youthNotes?.includes('1975-R') && g.messages.some((m) => m.eventRef?.type === FOLLOW_NOTE && m.date >= rr), 'zweiter Hinweis zur Rückrunde');
+  ok(g.youthNotes?.includes('1975-R') && g.messages.some((m) => isNote(m) && m.date >= rr), 'zweiter Hinweis zur Rückrunde');
   ok(withoutFollowUp(g).some((p) => p.id === b.id), `${b.fullName} ohne Folgevertrag`);
   const to = Object.values(g.clubs).find((x) => x.id !== g.managedClubId && x.playerIds.length > 15 && !x.id.startsWith('am'))!;
   const offer = makeYouthOffer(g, b, to.id, g.calendar.currentDate);

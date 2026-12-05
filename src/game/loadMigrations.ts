@@ -87,6 +87,7 @@ import { migrateShirtNumbers } from './shirtMigration';
 import { migrateFaceNames } from './faceNameMigration';
 import { syncNationalities } from './nationSync';
 import { migrateYouthCamps } from './youthCamps';
+import { migrateYouthFollowNotes } from './youthFollowUp';
 import { migrateWatchLists } from './watchlist';
 import { migrateScoutExtras } from './scoutSoftware';
 import { bindHonours } from './clubHonours';
@@ -155,6 +156,7 @@ export function prepareLoadedGame(g: Game): void {
   setTransferDate(g.calendar.currentDate);
   applyLeagueBalance(g); // Talent-Salz, Jugendpotenzial, Weltklasse-Bremse des Spielstands (sonst erst im ersten processDay)
   migrateMarketSpread(g);
+  migrateYouthFollowNotes(g); // Folgevertrag-Hinweis der A-Jugend ist keine Entscheidung mehr (12/2026)
   // Positionen 2.0: alte Kürzel VS/AV/FL → IV, RV/LV, RA/LA (vor allem, was Positionen bewertet).
   try { migratePositions2(g); } catch (err) { console.error('Positionen-2.0-Umrechnung fehlgeschlagen:', err); }
   // Spielerwerte 2.0: Laufwege, Ablaufen, Ballkontrolle aufgelöst (game/valueSet2Migration.ts).
