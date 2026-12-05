@@ -1537,6 +1537,8 @@ export interface Club {
   coachHistory?: CoachHistoryEntry[];
   /** Stadionumfeld (Vereinsgelände 2.0, engine/grounds.ts). Optional → migrateGrounds. */
   grounds?: import('./grounds').ClubGrounds;
+  /** Erinnerungsstücke fürs Vereinsmuseum (game/legacy/museum.ts); fehlt = keine. */
+  memorabilia?: import('../game/legacy/museum').Memorabilia;
   /** Fanartikel des eigenen Vereins: Sortiment, Lager, Preise, Statistik (game/merchGame.ts). Fehlt bei KI-Vereinen. */
   merchShop?: import('./merch').MerchShop;
 }

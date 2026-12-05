@@ -23,6 +23,7 @@ import { makeName, ORIGINS } from '../data/origins';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { personaOf } from '../engine/persona';
 import { LEGEND_APPS, LEGEND_APPS_STAR } from '../data/legacyRules';
+import { addLegendShirt } from './legacy/museum';
 
 /** Letztes Alter, in dem der Sohn noch in die Jugend kommt. */
 const LATEST_JOIN = 15;
@@ -84,12 +85,14 @@ const NEAR: Partial<Record<Position, Position[]>> = {
  * Am Karriereende (game/archive.ts `archiveRetired`): Ist der Spieler eine Legende
  * des eigenen Vereins, wird festgelegt, ob ein Sohn nachkommt.
  */
-export function noteLegendRetired(g: Game, p: Player, date: string): void {
+export function noteLegendRetired(g: Game, p: Player, date: string, notify = true): void {
   const clubId = g.managedClubId;
   if (!clubId || p.isYouth) return;
   const apps = appsFor(p, clubId);
   const peak = Math.max(p.overall, ...(p.development?.abilityHistory ?? []).map((h) => h.ability));
   if (apps < LEGEND_APPS && !(apps >= LEGEND_APPS_STAR && peak >= 80)) return;
+  // Sein letztes Trikot kommt ins Vereinsmuseum (game/legacy/museum.ts).
+  addLegendShirt(g, clubId, p, apps, peak, date, g.season, notify);
   const st = familiesOf(g);
   if (st.kids.some((k) => k.f === p.id)) return;
   const r = mulberry32(hashSeed(`familie|${p.id}`));
@@ -100,7 +103,7 @@ export function noteLegendRetired(g: Game, p: Player, date: string): void {
   // Geburt: Vater 26–40 Jahre alt, nicht in der Zukunft über 3 Jahre hinaus.
   const born = Math.min(year + 3, fatherBorn + 26 + Math.floor(r() * 15));
   if (!yes || year - born > LATEST_JOIN) {
-    pushLegendMessage(g, p, apps, date, null);
+    if (notify) pushLegendMessage(g, p, apps, date, null);
     return;
   }
   const origin = ORIGINS[p.origin ?? ''] ?? ORIGINS.de ?? Object.values(ORIGINS)[0];
@@ -114,7 +117,7 @@ export function noteLegendRetired(g: Game, p: Player, date: string): void {
     ch: fatherCharacter(p),
   };
   st.kids.push(kid);
-  pushLegendMessage(g, p, apps, date, kid);
+  if (notify) pushLegendMessage(g, p, apps, date, kid);
 }
 
 function fatherCharacter(p: Player): number[] {
@@ -202,6 +205,21 @@ function joinKid(g: Game, k: FamilyKid, today: string, age: number): void {
     bodyText: `${p.fullName} (${age}) trägt ab heute unser Trikot – wie sein Vater ${k.fn}, der ${k.a} Pflichtspiele für ${club.name} bestritt. Er spielt ${p.naturalPosition} und hat den Fuß des Vaters.\n\nÜber das Talent sagt der Name nichts: Die Scouts sehen ihn vorerst bei ${(p.scoutedPotentialMin ?? 1).toFixed(1)} bis ${(p.scoutedPotentialMax ?? 5).toFixed(1)} Sternen. Schau im Bereich „Jugend“ vorbei.`,
     relatedId: p.id,
   }));
+}
+
+/**
+ * Ältere Spielstände (game/loadMigrations.ts): Legenden, die schon aufgehört haben
+ * (eingefrorene Profile, game/formerPlayers.ts), bekommen still ihre Familie und ihr
+ * Trikot im Museum. Idempotent: Entscheidung fest aus der ID, Doppelte werden erkannt.
+ */
+export function migrateFamilies(g: Game): void {
+  if ((g as G).families || !g.managedClubId || (g as { simAutoManage?: boolean }).simAutoManage) return;
+  const former = Object.values((g as { former?: { p?: Record<string, Player & { retiredOn?: string; leftAbroad?: boolean }> } }).former?.p ?? {});
+  familiesOf(g);
+  for (const p of former) {
+    if (!p.retiredOn || p.leftAbroad) continue;
+    noteLegendRetired(g, p, p.retiredOn, false);
+  }
 }
 
 /** Vater eines Spielers (Profil). */
