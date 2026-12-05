@@ -8,6 +8,7 @@ import type { Game } from '../../../game/state';
 import type { StripEvent } from '../../../shell/CalendarStrip';
 import { fmtDay } from '../../../ui/format';
 import { WD_LABELS } from './calendarShared';
+import { TrophyMini } from './TrophyMini';
 
 export interface DayState { blockedReason?: string; free: boolean; preview?: 'ok' | 'bad'; selectable: boolean }
 
@@ -43,14 +44,15 @@ function compParts(ev: StripEvent, ligaLabel: string): [string, string] {
 }
 
 /** Übrige Termine eines Tages als Wortzeilen: Jugendspiele zusammengefasst, „Spieltag N“ ohne Verein weg. */
-function otherLines(list: StripEvent[], hasMatch: boolean): { icon: StripEvent['icon']; text: string }[] {
-  const out: { icon: StripEvent['icon']; text: string }[] = [];
+type Line = { icon: StripEvent['icon']; text: string; trophy?: StripEvent['trophy'] };
+function otherLines(list: StripEvent[], hasMatch: boolean): Line[] {
+  const out: Line[] = [];
   const youth = list.filter(isYouthMatch).length;
   const fest = list.some((e) => e.kind === 'Jugend' && /Spielfest$/.test(e.line));
   for (const e of list) {
     if (e.kind === 'Jugend' && (isYouthMatch(e) || /Spielfest$/.test(e.line))) continue;
     if (hasMatch && e.kind === 'Liga' && !e.clubId && /^Spieltag \d+/.test(e.line)) continue;
-    out.push({ icon: e.icon, text: e.line });
+    out.push({ icon: e.icon, text: e.line, trophy: e.trophy });
   }
   if (youth || fest) {
     const t = youth ? `${youth} Jugendspiel${youth > 1 ? 'e' : ''}${fest ? ' + Spielfest' : ''}` : 'Spielfest der Jugend';
@@ -105,6 +107,7 @@ export function MonthGrid({ g, cells, today, dayEvents, planMode, stateOf, onDay
                 <span className="calx-mid">
                   {opp && <span className="calx-crest"><ClubCrest club={opp} size={40} /></span>}
                   <span className="calx-txt"><b>{match.line.replace(/\s*\([HA]\)$/, '')}</b>{sub && <span>{sub}</span>}</span>
+                  {match.trophy && <TrophyMini trophy={match.trophy} />}
                 </span>
                 <span className="calx-bot">
                   {sc ? <><span className="calx-score">{sc.score}</span><span className="calx-out-w">{OUT_WORD[sc.out]}</span></>
@@ -121,7 +124,9 @@ export function MonthGrid({ g, cells, today, dayEvents, planMode, stateOf, onDay
             <div key={iso} className={cls.join(' ')} data-nolink onClick={() => onDay(iso)} title={title}>
               {top}
               <span className="calx-lines">
-                {lines.slice(0, 3).map((l, k) => <span key={k} className="calx-line"><Icon name={l.icon} size={14} /><span>{l.text}</span></span>)}
+                {lines.slice(0, 3).map((l, k) => l.trophy
+                  ? <span key={k} className="calx-line calx-line-tro"><TrophyMini trophy={l.trophy} className="calx-tro-day" /><span>{l.text}</span></span>
+                  : <span key={k} className="calx-line"><Icon name={l.icon} size={14} /><span>{l.text}</span></span>)}
               </span>
             </div>
           );
