@@ -1,12 +1,13 @@
 // =============================================================================
 // WELTKARTE in Equal Earth (flächentreu, Šavrič/Patterson/Jenny 2018) – Wunsch Pascal 12/2026:
 // statt Mercator. Rahmen und Kacheln aus data/worldMapFrame.ts (scripts/world-map-templates.mjs),
-// Bilder images/world-map/ (Übersicht world.webp, Kacheln tile-rZcS.webp, im Reliefstil der Länderkarten).
+// Bilder images/world-map/ (Übersicht world.webp, Kacheln tile-rZcS.webp, im Reliefstil der Länderkarten),
+// Adressen mit ?v=Inhaltsstand (WORLD_MAP_VERSION aus scripts/photo-index.mjs), damit neue Kacheln sofort ankommen.
 // Ohne Bilder zeichnet die Karte die Umrisse aus data/campWorldMap.ts, umgerechnet in denselben Rahmen.
 // =============================================================================
 import { WORLD_FRAME as WF, WORLD_TILES } from './worldMapFrame';
 import { WORLD_BORDERS, WORLD_LAND } from './campWorldMap';
-import { PHOTO_INDEX } from './photoIndex';
+import { PHOTO_INDEX, WORLD_MAP_VERSION } from './photoIndex';
 
 const A1 = 1.340264, A2 = -0.081106, A3 = 0.000893, A4 = 0.003796, M = Math.sqrt(3) / 2;
 
@@ -23,13 +24,13 @@ export const WORLD_CONTENT = { x0: 0, x1: WF.width, y0: eeProject(WF.latN, 0).y,
 
 const has = (name: string) => (PHOTO_INDEX.worldMap ?? []).includes(name);
 /** Übersichtsbild (ganze Welt) oder null, solange es fehlt. */
-export function worldOverview(): string | null { return has('world') ? 'assets/world-map/world.webp' : null; }
+export function worldOverview(): string | null { return has('world') ? `assets/world-map/world.webp?v=${WORLD_MAP_VERSION}` : null; }
 /** Vorhandene Kachelbilder mit Lage im Rahmen (Bild inkl. Rand, Kern = sichtbarer Teil). */
 export function worldTiles(): { id: string; src: string; x: number; y: number; core: [number, number, number, number] }[] {
   return WORLD_TILES.filter((id) => has(`tile-${id}`)).map((id) => {
     const r = Number(id[1]), c = Number(id[3]);
     const cx = c * WF.coreW, cy = r * WF.coreH;
-    return { id, src: `assets/world-map/tile-${id}.webp`, x: cx - WF.margin, y: cy - WF.margin, core: [cx, cy, WF.coreW, WF.coreH] };
+    return { id, src: `assets/world-map/tile-${id}.webp?v=${WORLD_MAP_VERSION}`, x: cx - WF.margin, y: cy - WF.margin, core: [cx, cy, WF.coreW, WF.coreH] };
   });
 }
 
