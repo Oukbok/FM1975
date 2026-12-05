@@ -1,6 +1,7 @@
 // Reiter „Details“ (Vorbild EA Fussball Manager): Anweisungen ans Trainerteam (Positionstraining,
 // Schwerpunkt der Trainingswoche), Aufstellung (Rolle im Spieltagskader, Standards), Verfügbarkeit
 // und Belastung (frühere „Medizin“) sowie die Verletzungen als Tabelle Saison/Verletzung/Ausfallzeit.
+import { recurWord, treatmentOf } from '../../engine/injuries';
 import { useState } from 'react';
 import type { Player, Position } from '../../types';
 import { useClubProfile } from '../club/ClubLink';
@@ -82,6 +83,8 @@ function LineupInfo({ p }: { p: Player }) {
 export default function DetailsTab({ p, onChange }: { p: Player; onChange: () => void }) {
   const g = useClubProfile()?.game;
   const inj = p.injury;
+  // Diagnose aus dem Verletzungskatalog: Behandlung der Epoche (engine/injuries.ts).
+  const care = inj && g ? treatmentOf(inj, Number(g.calendar.currentDate.slice(0, 4))) : undefined;
   const hist = [...(p.history?.injuries ?? [])].reverse();
   const total = hist.reduce((a, h) => a + h.days, 0);
   return (
@@ -94,7 +97,9 @@ export default function DetailsTab({ p, onChange }: { p: Player; onChange: () =>
             <Line label="Status" value={AVAIL_DE[p.availability]} color={p.availability === 'available' ? undefined : 'var(--neg)'} strong />
             {inj && <>
               <Line label="Diagnose" value={`${inj.description || INJURY_TYPE_DE[inj.type]} (${INJURY_SEV_DE[inj.severity]})`} />
-              <Line label="Zurück voraussichtlich" value={`${utcDate(inj.expectedReturnDate)} · noch ${inj.daysRemaining} T.`} />
+              {care && <Line label="Behandlung" value={care.name} />}
+              <Line label="Zurück voraussichtlich" value={`${utcDate(inj.expectedReturnDate)} · noch ${inj.daysRemaining} T.${inj.early ? ' (früher zurückgeholt)' : ''}`} />
+              {inj.code && <Line label="Rückfallgefahr danach" value={recurWord(inj)} />}
             </>}
             <Line label="Sperre" value={p.suspensionMatches > 0 ? `${p.suspensionMatches} Spiel(e)` : 'keine'} color={p.suspensionMatches > 0 ? 'var(--neg)' : undefined} />
             <Line label="Gelbe Karten (Konto)" value={p.yellowCardCount} />
@@ -114,7 +119,7 @@ export default function DetailsTab({ p, onChange }: { p: Player; onChange: () =>
             {hist.slice(0, 12).map((h, i) => (
               <tr key={i}>
                 <td>{seasonOfDate(h.date)}</td>
-                <td>{h.description || INJURY_TYPE_DE[h.type]} <span className="dim">· {INJURY_SEV_DE[h.severity]}</span></td>
+                <td>{h.description || INJURY_TYPE_DE[h.type]} <span className="dim">· {h.recur ? 'Rückfall' : INJURY_SEV_DE[h.severity]}</span></td>
                 <td>{utcDate(h.date)}</td>
                 <td>{h.fromTraining ? 'Training' : 'Spiel'}</td>
                 <td className="num">{weeksText(h.days)}</td>

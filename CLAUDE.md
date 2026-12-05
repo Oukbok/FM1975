@@ -30,6 +30,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - Presse, Fotos, Vorschau & Spielbericht: Presse, eigene Spielerfotos, Vorschau „Nächstes Spiel“, Spielbericht → `docs/systems/media.md`
 - Wissenssystem: Kenntnis/Spannen fremder Spieler, Potenzial-Kenntnis des eigenen Kaders → `docs/systems/knowledge.md`
 - Spielerwerte 2.0 (Umbau 12/2026): Paradewerte/Deckel, Aufwertung nach Gründen, Fuß nur im Spiel, Spielertyp, Kaderstatus, doppelte Systeme, offene Teile → `docs/systems/players.md`
+- Verletzungen & Medizin: Katalog echter Diagnosen mit Quellen, Häufigkeit wie in den Studien, Behandlung je Epoche, Rückfälle, Arzt-Entscheidungen → `docs/systems/injuries.md`
 - Spielerentwicklung: Bewertungsrunden, Teambonus, Harmonie, Erfahrung, Alterskurven, Charakter, verdeckte Werte → `docs/systems/development.md`
 - Ehrungen & Erfolge: Die Besten der Saison, Kristallstern, weitere Auszeichnungen, Vitrine, Vereinsauszeichnungen, ehemalige Spieler (eingefrorene Profile nach dem Karriereende) → `docs/systems/awards.md`
 - Privatleben, Karriere & Amtszeit: Privatleben, Managerkarriere/Manager-KI, Abstieg aus der untersten Liga → `docs/systems/career.md`

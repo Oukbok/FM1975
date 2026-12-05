@@ -14,6 +14,7 @@
 // =============================================================================
 
 import { hasTrait, rehabStep } from './playerTraits';
+import { healInjury } from './injuries';
 import { Club, Player, AttributeKey, TrainingBlock, WeeklyTrainingPlan, DaySlots } from '../types';
 import { recoverFreshness } from './form';
 
@@ -417,10 +418,8 @@ export function applyDailyTraining(
       if (p.injury) {
         p.injury.daysRemaining -= rehabStep(p);
         if (p.injury.daysRemaining <= 0) {
-          p.injury = null;
-          p.availability = 'available';
+          healInjury(p);
           p.attributes.fitness = 70;
-          p.frische = 100;
         }
       }
       continue;

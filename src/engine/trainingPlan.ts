@@ -158,10 +158,15 @@ export interface WeekEffect {
 
 const LEARN: Record<TrainingBlock['intensity'], number> = { low: 0.7, medium: 1, high: 1.3 };
 
-/** Tägliches Verletzungsrisiko je Spieler aus der Tagesbelastung. */
+/**
+ * Faktor des täglichen Trainingsrisikos aus der Tagesbelastung (1 = normaler Tag mit
+ * Belastung 9). Die Grundhäufigkeit steht in engine/injuries.ts (`trainingRisk`,
+ * 4,1 Verletzungen je 1000 Trainingsstunden). Lockere Tage senken, harte heben das Risiko.
+ */
 export function dailyInjuryRisk(load: number, fitness: number, reduction: number): number {
-  if (load <= 6) return 0;
-  return 0.00011 * (load - 6) * (fitness < 50 ? 1.8 : 1) * (1 - clamp(reduction, 0, 0.6));
+  if (load <= 0) return 0;
+  const l = Math.max(0.3, Math.min(2.2, load / 9));
+  return Math.pow(l, 1.4) * (fitness < 50 ? 1.8 : 1) * (1 - clamp(reduction, 0, 0.6));
 }
 
 export function weekEffect(days: DaySlots[], infos: DayInfo[], factor: (b: TrainingBlock) => number = () => 1): WeekEffect {

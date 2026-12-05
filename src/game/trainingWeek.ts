@@ -8,6 +8,7 @@ import { Club, DaySlots } from '../types';
 import { yearOf } from '../engine/economy';
 import { applyDailyTraining, dayLoad } from '../engine/weeklyTraining';
 import { recordInjury } from '../engine/history';
+import { rollInjury, trainingRisk } from '../engine/injuries';
 import { makeMessage, pushMessage } from '../engine/messages';
 import {
   DayInfo, OwnFixture, addDaysISO, dailyInjuryRisk, effectiveDay, locksFor, mondayOf, sanitizePlan, weekEffect, WeekEffect, weekdayIdx,
@@ -71,27 +72,16 @@ export function ownTrainingDay(g: Game, club: Club, today: string): void {
   noteHallDrill(g, today, [day.slot1, day.slot2, day.extra].filter((id) => id === 'halle').length);
   if (!g.injuriesEnabled) return;
   const load = dayLoad(day);
-  if (load <= 6) return;
+  if (load <= 0) return;
   const red = trainingInjuryReduction(g) + staffEffectsOf(g).injuryReduction * 0.5;
   for (const id of club.playerIds) {
     const p = g.players[id];
     if (!p || p.injury) continue;
-    if (Math.random() >= dailyInjuryRisk(load, p.attributes.fitness, red) * (0.6 + (p.development.injuryProneness ?? 50) / 125)) continue;
-    const days = 3 + Math.floor(Math.random() * (load > 12 ? 18 : 9));
-    const inj = {
-      id: `inj-tp-${today}-${Math.floor(Math.random() * 1e6)}`, type: 'muscle' as const,
-      severity: (days > 10 ? 'moderate' : 'minor') as 'moderate' | 'minor',
-      description: days > 10 ? 'Muskelfaserriss im Training' : 'Zerrung im Training', startDate: today,
-      expectedReturnDate: addDaysISO(today, days), daysRemaining: days, totalDays: days, fromTraining: true,
-    };
+    // Diagnose aus dem Verletzungskatalog; gemeldet wird gesammelt (game/injuryDaily.ts).
+    if (Math.random() >= trainingRisk(p, dailyInjuryRisk(load, p.attributes.fitness, red))) continue;
+    const inj = rollInjury('training', today, p);
     p.injury = inj;
     p.availability = 'injured';
     recordInjury(p, inj);
-    pushMessage(g.messages, makeMessage({
-      date: today, category: 'injury', from: 'Mannschaftsarzt',
-      subject: `${p.fullName} verletzt sich im Training`, shortText: `Voraussichtlich ${days} Tage.`,
-      bodyText: `${p.fullName} hat sich bei einer intensiven Einheit verletzt (${inj.description}) und fällt etwa ${days} Tage aus. `
-        + `Viele harte Einheiten am Stück erhöhen das Risiko – Fitness- und Athletiktrainer senken es.`,
-    }));
   }
 }

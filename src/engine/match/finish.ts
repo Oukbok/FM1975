@@ -6,6 +6,8 @@ import { SEAT_SALES } from '../seating';
 import type { Injury, InjurySeverity, InjuryType, MatchEventType, Player } from '../../types';
 import { POSITION_GROUPS } from '../../types';
 import { logMatch, recordInjury } from '../history';
+import { buildInjury, rollInjury } from '../injuries';
+import { INJURY_BY_ID } from '../../data/injuryCatalog';
 import { addCompStats, compCodeOf } from '../compStats';
 import type { MatchSim } from './sim';
 import type { TeamState } from './state';
@@ -310,7 +312,9 @@ function commit(sim: MatchSim, grades: Map<string, number>, opts: FinishOptions)
     for (const [id, severity] of sim.injuries) {
       const p: Player | undefined = sim.players[id];
       if (!p || p.injury) continue;
-      const inj = createMatchInjury(severity, date);
+      const info = sim.injuryInfo.get(id);
+      const def = info ? INJURY_BY_ID[info.code] : undefined;
+      const inj = def ? buildInjury(def, { date, days: info!.days, fromTraining: false, player: p }) : createMatchInjury(severity, date, p);
       p.injury = inj;
       p.availability = 'injured';
       recordInjury(p, inj);
@@ -318,32 +322,9 @@ function commit(sim: MatchSim, grades: Map<string, number>, opts: FinishOptions)
   }
 }
 
-/** Erzeugt aus einer Spielverletzung ein vollständiges Injury-Objekt. */
-export function createMatchInjury(severity: InjurySeverity, startDate: string): Injury {
-  const typeBySeverity: Record<InjurySeverity, InjuryType[]> = {
-    minor: ['bruise', 'bruise', 'muscle'],
-    moderate: ['muscle', 'muscle', 'ligament', 'concussion'],
-    severe: ['ligament', 'bone'],
-    critical: ['bone'],
-  };
-  const daysBySeverity: Record<InjurySeverity, [number, number]> = {
-    minor: [3, 9], moderate: [12, 28], severe: [40, 90], critical: [100, 200],
-  };
-  const r = Math.random();
-  const types = typeBySeverity[severity];
-  const type = types[Math.floor(r * types.length)];
-  const [lo, hi] = daysBySeverity[severity];
-  const totalDays = Math.round(lo + Math.random() * (hi - lo));
-  const start = new Date(startDate);
-  const ret = new Date(start.getTime() + totalDays * 86_400_000);
-  const descByType: Record<InjuryType, string> = {
-    muscle: 'Muskelverletzung im Oberschenkel', ligament: 'Bänderriss', bone: 'Knochenbruch',
-    bruise: 'Prellung', concussion: 'Gehirnerschütterung', fatigue: 'Überlastung', illness: 'Krankheit',
-  };
-  return {
-    id: `inj-${startDate}-${Math.floor(Math.random() * 1e6)}`,
-    type, severity, description: descByType[type], startDate,
-    expectedReturnDate: ret.toISOString().slice(0, 10),
-    daysRemaining: totalDays, totalDays, fromTraining: false,
-  };
+/** Verletzung im Spiel zu einem Schweregrad (Diagnose aus dem Katalog, Ausfallzeit im passenden Bereich; Rückfallebene für Aufrufer ohne Engine-Diagnose). */
+export function createMatchInjury(severity: InjurySeverity, startDate: string, p?: Player): Injury {
+  let inj = rollInjury('match', startDate, p);
+  for (let i = 0; i < 40 && inj.severity !== severity; i++) inj = rollInjury('match', startDate, p);
+  return inj;
 }

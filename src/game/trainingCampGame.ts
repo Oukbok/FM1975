@@ -14,7 +14,7 @@ import { economyScale, yearOf } from '../engine/economy';
 import { book } from '../engine/finances';
 import { recordInjury } from '../engine/history';
 import { hashStr, mulberry32 } from '../engine/leagues';
-import { createMatchInjury } from '../engine/match/finish';
+import { rollInjury } from '../engine/injuries';
 import { makeMessage, pushMessage } from '../engine/messages';
 import {
   CAMP_ALTITUDE_DELAY, CAMP_FOCUS, CAMP_LEAD_DAYS, CAMP_MAX_DAYS, CAMP_MIN_DAYS, CAMP_REFUND, CAMP_SHORT_NOTICE_DAYS,
@@ -349,8 +349,7 @@ function finishCamp(g: Game, b: CampBooking, today: string): void {
       steadier++;
     }
     if (g.injuriesEnabled && rng() < o.injury) {
-      const inj = createMatchInjury(rng() < 0.75 ? 'minor' : 'moderate', today);
-      inj.fromTraining = true;
+      const inj = rollInjury('training', today, p, rng);
       inj.description = `${inj.description} (Trainingslager)`;
       p.injury = inj; p.availability = 'injured'; recordInjury(p, inj);
       injured.push(`${p.fullName} – ${inj.description}, ${inj.totalDays} Tage`);
