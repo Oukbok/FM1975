@@ -12,7 +12,7 @@ import { jobCalendar } from '../game/national/nationalJobView';
 import { isNationalOnly } from '../game/national/nationalOnly';
 import { type IconName } from '../components/Icon';
 import { ownCampDays, ownIndoorDays } from '../game/winterShared';
-import { ACTIVITY_DEFS, addDaysUTC } from '../data/activities';
+import { ACTIVITY_DEFS, type ActivityType, addDaysUTC, daysInRange } from '../data/activities';
 import { Game } from '../game/state';
 import type { Match, MessageCategory } from '../types';
 
@@ -178,20 +178,35 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
     }
   }
 
-  // Quelle B — geplante Aktivitäten: NUR Freundschaftsspiele (echte Spiele).
+  // Quelle B — geplante Termine aus Kalender › Planen (game/calendarPlans.ts): Spiele (Freundschafts-,
+  // Benefiz-, Abschiedsspiel) mit Gegnerwappen, dazu Teambuilding, Jugendsichtung, Sponsorentermin, Fanclubbesuche.
+  const PLAN_STRIP: Partial<Record<ActivityType, { icon: IconName; kind: string; match?: boolean }>> = {
+    friendly: { icon: 'matchball', kind: 'Testspiel', match: true },
+    benefit: { icon: 'matchball', kind: 'Benefizspiel', match: true },
+    farewell: { icon: 'matchball', kind: 'Abschiedsspiel', match: true },
+    teambuilding: { icon: 'squad', kind: 'Team' },
+    youthday: { icon: 'youth', kind: 'Jugend' },
+    sponsorday: { icon: 'sponsoring', kind: 'Sponsoren' },
+    fanvisit: { icon: 'fans', kind: 'Fans' },
+  };
   for (const act of g.activities ?? []) {
-    if (act.type !== 'friendly') continue;
-    consider({
-      date: act.startDate,
-      icon: 'matchball',
-      line: ACTIVITY_DEFS[act.type]?.name ?? act.label,
-      accent: undefined,
-      isMatch: true,
-      prio: 50,
-      comp: 'Testspiel',
-      screen: 'calendar',
-      kind: 'Testspiel',
-    });
+    const k = PLAN_STRIP[act.type];
+    if (!k) continue;
+    for (const date of daysInRange(act.startDate, act.endDate)) {
+      consider({
+        date,
+        icon: k.icon,
+        line: act.label || (ACTIVITY_DEFS[act.type]?.name ?? k.kind),
+        accent: undefined,
+        isMatch: !!k.match,
+        prio: k.match ? 50 : 24,
+        clubId: k.match ? act.plan?.oppId : undefined,
+        home: k.match ? act.plan?.home : undefined,
+        comp: k.match ? k.kind : undefined,
+        screen: 'calendar',
+        kind: k.kind,
+      });
+    }
   }
 
   // Quelle C — Winter: eigene Hallenturniere und Trainingslager (game/winterShared.ts).

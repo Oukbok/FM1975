@@ -23,7 +23,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { isForeignId } from '../engine/world';
 import { Club, Player } from '../types';
 import { fmtPrice, fmtWage } from '../ui/format';
-import { assignShirtNumbers, repairSquadLists, wageRatioOf } from './squads';
+import { assignShirtNumbers, repairSquadLists, retireAnnouncedPlayer, wageRatioOf } from './squads';
 import { shirtSeasonOf } from '../engine/shirtNumbers';
 import { freeAgentDestination, preferredClub } from './playerWishesGame';
 import { personaOf } from '../engine/persona';
@@ -191,6 +191,8 @@ export function handleContractExpiry(g: Game, today: string): void {
       if (!p || p.contract.expiryDate > today) continue;
       const stale = Number(p.contract.expiryDate.slice(0, 4)) < year; // in früherer Saison abgelaufen
       const r = hashRand(pid + year);
+      // Angekündigtes Karriereende (Kalender › Abschiedsspiel, game/calendarPlans.ts): Er hört auf.
+      if (club.id === g.managedClubId && p.retireAnnounced) { retireAnnouncedPlayer(g, club, p, today); continue; }
 
       // KI-Altstar ohne neuen Vertrag (game/aiContracts.ts): Wechsel zu einem Ligaverein,
       // der ihn noch will, sonst unterklassig bzw. Karriereende.

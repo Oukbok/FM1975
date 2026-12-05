@@ -25,7 +25,22 @@ const AI_SEASON_MIN = 17;
 /** Ziel-Durchschnittsstärke der 1. Liga (Anker gegen Inflation/Deflation). */
 const LEAGUE_TARGET = 72;
 
+/** Angekündigtes Karriereende (game/calendarPlans.ts): Spieler verlässt den Kader, Profil ins Archiv, Nachricht. */
+export function retireAnnouncedPlayer(game: Game, club: Club, p: Player, date: string): void {
+  club.playerIds = club.playerIds.filter((x) => x !== p.id);
+  archiveRetired(game, p, date);
+  staffFromRetired(game, p, date);
+  delete game.players[p.id];
+  pushMessage(game.messages, makeMessage({
+    date, category: 'contract', from: 'Sportdirektor',
+    subject: `${p.fullName} beendet seine Karriere`,
+    shortText: `Wie angekündigt hört ${p.fullName} mit ${p.age} Jahren auf.`,
+    bodyText: `${p.fullName} (${p.naturalPosition}, ${p.age} Jahre) hat seine Karriere wie angekündigt beendet. Danke für alles!`,
+  }));
+}
+
 function retireChance(p: Player): number {
+  if (p.retireAnnounced) return 1;
   if (p.age >= 36) return 1;
   if (p.age >= 35) return 0.75;
   if (p.age >= 33) return p.overall < 70 ? 0.6 : 0.3;

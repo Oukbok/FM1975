@@ -133,6 +133,7 @@ for (let step = 0; step < 4000; step++) {
     }
     if (await has('.aw-modal')) { await act('Die Besten der Saison', '.aw-modal', '.aw-modal .aw-foot .b3-primary'); continue; }
     if (await has('.tw-panel')) { await act('Transferbilanz', '.tw-panel', '.tw-foot button:has-text("Schließen")'); continue; }
+    if (await has('.cpl-result')) { await act('Termin-Ergebnis', '.cpl-result', '.cpl-result .cpl-foot .b3-primary'); continue; }
     if (await has('.cr-root')) { await note('Trainingslager-Bilanz'); await shotOnce('Trainingslager-Bilanz'); for (let k = 0; k < 4 && await has('.cr-root'); k++) { await page.locator('.cr-root').click({ position: { x: 20, y: 20 } }); tap('Trainingslager-Bilanz'); await page.waitForTimeout(500); } continue; }
     if (await has('.pm-root')) { await act('Vorschau Nächstes Spiel', '.pm-root', '.pm-go-btn:has-text("Simulieren")', { wait: 700 }); continue; }
     if (await has('.mrs')) { await act('Spielbericht', '.mrs', '.mrs-close'); continue; }

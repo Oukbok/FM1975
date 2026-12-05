@@ -1357,14 +1357,6 @@
 [data-fs] .cpl-kv > span { font-size: 17.6px; }
 [data-fs] .cpl-step b { font-size: 19px; }
 [data-fs] .cpl-step .b3 { font-size: 18px; }
-[data-fs] .cpl-dtx b { font-size: 18px; }
-[data-fs] .cpl-dtx i { font-size: 17.6px; }
-[data-fs] .cpl-dcost { font-size: 17.6px; }
-[data-fs] .cpl-inv-d b { font-size: 17.6px; }
-[data-fs] .cpl-inv-d i,
-[data-fs] .cpl-inv-t i { font-size: 17.6px; }
-[data-fs] .cpl-inv-t b { font-size: 17.6px; }
-[data-fs] .cpl-inv-s { font-size: 17.6px; }
 [data-fs] .cpl-sum b { font-size: 17.6px; }
 [data-fs] .cpl-sum i { font-size: 17.6px; }
 [data-fs] .cpd-hd b { font-size: 20px; }
@@ -1372,6 +1364,58 @@
 [data-fs] .cpd-n { font-size: 17.6px; }
 [data-fs] .cpd-t { font-size: 15px; }
 [data-fs] .cpd-legend { font-size: 17.6px; }
+[data-fs] .pl8-tph b { font-size: 21px; }
+[data-fs] .pl8-ts { font-size: 17.6px; }
+[data-fs] .pl8-tip { font-size: 17.6px; }
+[data-fs] .pl8-tip > b { font-size: 17.6px; }
+[data-fs] .pl8-k { font-size: 17.6px; }
+[data-fs] .pl8-ot b { font-size: 17.6px; }
+[data-fs] .pl8-ot b em { font-size: 15px; }
+[data-fs] .pl8-ot i,
+[data-fs] .pl8-od i { font-size: 17.6px; }
+[data-fs] .pl8-od b { font-size: 17.6px; }
+[data-fs] .pl8-os { font-size: 15.5px; }
+[data-fs] .pl8-sel b { font-size: 20px; }
+[data-fs] .pl8-sel span { font-size: 17.6px; }
+[data-fs] .pl8-pt b { font-size: 17.6px; }
+[data-fs] .pl8-pt i { font-size: 17.6px; }
+[data-fs] .pl8-pick em { font-size: 17.6px; }
+[data-fs] .pl8-steps > button { font-size: 17.6px; }
+[data-fs] .pl8-steps > button b { font-size: 17.6px; }
+[data-fs] .pl8-dc b { font-size: 17.6px; }
+[data-fs] .pl8-dc span { font-size: 17.6px; }
+[data-fs] .pl8-dc .pl8-dcp { font-size: 17.6px; }
+[data-fs] .pl8-dc i { font-size: 17.6px; }
+[data-fs] .pl8-plan > button { font-size: 17.6px; }
+[data-fs] .pl8-quote { font-size: 17.6px; }
+[data-fs] .pl8-goal b { font-size: 17.6px; }
+[data-fs] .pl8-goal span { font-size: 17.6px; }
+[data-fs] .pl8-goal i { font-size: 17.6px; }
+[data-fs] .pl8-idea { font-size: 17.6px; }
+[data-fs] .pl8-idea i { font-size: 17.6px; }
+[data-fs] .pl8-sat > span b { font-size: 18px; }
+[data-fs] .pl8-sat > span i { font-size: 17.6px; }
+[data-fs] .pl8-sat-s > span b { font-size: 17.6px; }
+[data-fs] .pl8-verdict p { font-size: 17.6px; }
+[data-fs] .pl8-grade { font-size: 17.6px; }
+[data-fs] .pl8-pr b { font-size: 17.6px; }
+[data-fs] .pl8-pr i { font-size: 17.6px; }
+[data-fs] .pl8-pr em { font-size: 17.6px; }
+[data-fs] .pl8-dl { font-size: 17.6px; }
+[data-fs] .pl8-adv p { font-size: 17.6px; }
+[data-fs] .pl8-adv p i { font-size: 17.6px; }
+[data-fs] .pl8-hero2 b { font-size: 30px; }
+[data-fs] .pl8-hero2 span { font-size: 17.6px; }
+[data-fs] .pl8-crit > span { font-size: 17.6px; }
+[data-fs] .pl8-crit em { font-size: 17.6px; }
+[data-fs] .pl8-guest b { font-size: 17.6px; }
+[data-fs] .pl8-guest i { font-size: 15.5px; }
+[data-fs] .pl8-spk i { font-size: 17.6px; }
+[data-fs] .pl8-spk b { font-size: 18px; }
+[data-fs] .pl8-sps i { font-size: 17.6px; }
+[data-fs] .pl8-sp p { font-size: 17.6px; }
+[data-fs] .pl8-fanq p { font-size: 17.6px; }
+[data-fs] .pl8-fanq p i { font-size: 17.6px; }
 
 /* 28-dressing-room.css */
 [data-fs] .kb-kpis .dkpi-val { font-size: var(--fs-3xl); }

@@ -200,6 +200,22 @@ function generateOffers(g: Game, c: Club, season: string, today: string, key: st
   return out;
 }
 
+/**
+ * Sponsorentermin (Kalender › Planen, game/calendarPlanFinish.ts): bis zu `max` neue Interessenten für freie Flächen,
+ * Wert um `boost` (Anteil) höher, gültig 75 Tage. Liefert die Partnernamen.
+ */
+export function sponsorDayOffers(g: Game, max: number, boost: number): string[] {
+  const c = g.clubs[g.managedClubId];
+  const today = g.calendar.currentDate;
+  const k = com(c);
+  const fresh = generateOffers(g, c, g.season, today, `day${today}`).slice(0, Math.max(0, max))
+    .map((o) => ({ ...o, annualValue: Math.round(o.annualValue * (1 + boost)), interest: Math.min(1, o.interest + 0.15), until: minDate(addDays(today, 75), seasonEnd(g.season)) }));
+  k.dealOffers = [...(k.dealOffers ?? []), ...fresh];
+  for (const o of fresh) log(c, today, `Sponsorentermin: ${o.partner} interessiert sich für „${SLOT_BY_ID[o.slot].name}“.`);
+  syncLegacy(c);
+  return fresh.map((o) => o.partner);
+}
+
 /** Angebote für alle freien Flächen des eigenen Vereins nachlegen (Tests/Screenshots). */
 export function offerFreeSlots(g: Game): number {
   const c = g.clubs[g.managedClubId];

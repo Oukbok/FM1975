@@ -15,6 +15,7 @@ import { Game, bumpMorale } from './state';
 import { bookAiStaffPayroll, staffedClubs, staffIndex } from './staffAi';
 import { aiRunsOwnStaff } from './staffWorld';
 import { fmtDM } from '../ui/format';
+import { finishPlan } from './calendarPlanFinish';
 
 /** MONATSABSCHLUSS (am 1.): Buchungen aller Vereine, dann Mitarbeiter & Werbung (nur eigener Verein). */
 export function monthlyFinanceClose(g: Game, today: string, curMonth: string): void {
@@ -101,12 +102,15 @@ export function monthlyFinanceClose(g: Game, today: string, curMonth: string): v
  * erreicht ist (Fitness/Form/Moral auf den Kader; Freundschaftsspiel-Erlös).
  * Kosten wurden bereits bei der Planung gebucht.
  */
-export function finishActivities(g: Game, today: string): void {
+export function finishActivities(g: Game, today: string): boolean {
+  let popup = false;
   if (Array.isArray(g.activities) && g.activities.length > 0) {
     const mine = g.clubs[g.managedClubId];
     for (const act of g.activities) {
       if (act.applied || act.endDate > today) continue;
       act.applied = true;
+      // Kalender › Planen mit Details (game/calendarPlanFinish.ts): eigene Wirkung, Nachricht bzw. Ergebnis-Fenster.
+      if (act.plan) { if (finishPlan(g, act, today)) popup = true; continue; }
       const def = ACTIVITY_DEFS[act.type];
       if (mine) {
         for (const pid of mine.playerIds) {
@@ -136,4 +140,5 @@ export function finishActivities(g: Game, today: string): void {
       }));
     }
   }
+  return popup;
 }

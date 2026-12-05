@@ -3,7 +3,7 @@
 // die feste Reihenfolge. Immer nur EIN Pausen-Fenster zur Zeit:
 //   Spielbericht/Textmodus/Bewertung/Briefing/Budget → Auslosung → Trainingslager
 //   → Hallenturnier → Transferbilanz → Erstes Training → Kristallstern
-//   → Die Besten der Saison → Vorschau „Nächstes Spiel“.
+//   → Die Besten der Saison → Kalender-Ergebnis (Teambuilding, Fanclubs) → Vorschau „Nächstes Spiel“.
 // Solange eines offen ist, steht die Zeit. Gezeichnet in shell/PopupLayer.tsx.
 // =============================================================================
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -13,6 +13,7 @@ import type { MatchSim } from '../engine/match/sim';
 import type { DayUi } from '../game/day';
 import type { OwnMatchInfo } from '../game/ownMatch';
 import { clearPendingAwards, pendingAwards } from '../game/seasonAwardsGame';
+import { closePlanResult, pendingPlanResult } from '../game/calendarPlanFinish';
 import { clearPendingGoldenBall, pendingGoldenBall } from '../game/goldenBallGame';
 import { pendingIndoorShow, playIndoorShowHeadless } from '../game/indoorGame';
 import { briefingLog, briefingOfRecord, clearPendingBriefing } from '../game/seasonBriefing';
@@ -86,6 +87,10 @@ export function usePopupQueue(g: Game, settings: AppSettings, rerender: () => vo
     if (awardsDue || galaDue) rerender();
   }, [settings.awardsShow, awardsDue, galaDue, g, rerender]);
   const showAwards = settings.awardsShow !== 'aus';
+  // Kalender › Planen: Ergebnis von Teambuilding/Fanclubbesuchen (game/calendarPlanFinish.ts) nach den Ehrungen.
+  const planDue = pendingPlanResult(g);
+  useEffect(() => { if (planDue) setRunning(false); }, [planDue]);
+  const closePlan = useCallback(() => { closePlanResult(g); rerender(); }, [g, rerender]);
   // Hallenturnier deines Vereins als Show (game/indoorGame.ts → screens/indoor/); Einstellung aus = Hintergrund.
   const indoorDue = pendingIndoorShow(g);
   const indoorOn = settings.indoorShow !== 'aus';
@@ -132,7 +137,7 @@ export function usePopupQueue(g: Game, settings: AppSettings, rerender: () => vo
     drawQueue, setDrawQueue, replayDraw, campQueue, setCampQueue, twKey, setTwKey,
     prematchClosed, setPrematchClosed, ratingCeremony, setRatingCeremony,
     pendingBriefing, closeBriefing, budgetDue, popupHold, awardsDue, closeAwards, galaDue, closeGala, showAwards,
-    indoorDue, indoorOn, promisesDue, dayUi,
+    indoorDue, indoorOn, promisesDue, dayUi, planDue, closePlan,
   };
 }
 export type PopupQueue = ReturnType<typeof usePopupQueue>;
@@ -150,8 +155,9 @@ export function chainFlags(q: PopupQueue, due: OwnMatchInfo | null, prematchOn: 
   const promisesOn = q.promisesDue && chainBase && !draws && !camps && !indoorBusy && !q.twKey;
   const galaOn = !!q.galaDue && q.showAwards && chainBase && !draws && !camps && !indoorBusy && !q.twKey && !q.promisesDue;
   const awardsOn = !!q.awardsDue && q.showAwards && !q.galaDue && chainBase && !draws && !camps && !indoorBusy && !q.twKey && !q.promisesDue;
+  const planOn = !!q.planDue && chainBase && !draws && !camps && !indoorBusy && !q.twKey && !q.promisesDue && !galaOn && !awardsOn;
   const showPrematch = !!due && prematchOn && q.prematchClosed !== due.matchId && chainBase
-    && !draws && !camps && !indoorBusy && !q.twKey && !promisesOn && !galaOn && !awardsOn;
-  return { chainBase, drawOn, campOn, indoorShowOn, twOn, promisesOn, galaOn, awardsOn, showPrematch };
+    && !draws && !camps && !indoorBusy && !q.twKey && !promisesOn && !galaOn && !awardsOn && !planOn;
+  return { chainBase, drawOn, campOn, indoorShowOn, twOn, promisesOn, galaOn, awardsOn, planOn, showPrematch };
 }
 export type ChainFlags = ReturnType<typeof chainFlags>;

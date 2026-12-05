@@ -7,6 +7,7 @@ import { compCup } from '../game/cupDraw';
 import type { Game } from '../game/state';
 import { SaveLoadModal, SettingsModal } from '../views/modals/SaveLoadModal';
 import { CalendarOverlay } from './CalendarOverlay';
+import { PlanResultModal } from '../views/office/calendar/PlanResultModal';
 import { LazyWin } from './LazyFallback';
 import * as P from './lazyParts';
 import type { Screen } from './navigation';
@@ -102,6 +103,7 @@ export function PopupLayer({ g, settings, onSettings, rerender, q, f, due, calLi
       {f.awardsOn && q.awardsDue && (
         <LazyWin><P.AwardsModal g={g} s={q.awardsDue} onClose={q.closeAwards} onArchive={() => { q.closeAwards(); setScreen('auszeichnungen'); }} /></LazyWin>
       )}
+      {f.planOn && q.planDue && <PlanResultModal key={q.planDue.id} g={g} r={q.planDue} onClose={q.closePlan} />}
 
       {q.liveMatchId && <LazyWin><P.MatchModal g={g} matchId={q.liveMatchId} onClose={() => { q.setLiveMatchId(null); rerender(); }} /></LazyWin>}
 
