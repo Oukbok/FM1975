@@ -3478,7 +3478,7 @@ Gegen Vereine ohne vollen Kader (Amateure im Pokal, Auslandsvereine) gibt es nur
     id: 'world-club-cups',
     category: 'cup',
     title: 'Transatlantik-Pokal, Klub-Weltturnier und die anderen Kontinente',
-    keywords: ['weltpokal', 'klub-wm', 'klub-weltmeisterschaft', 'interkontinentalpokal', 'tokio', 'südamerika', 'afrika', 'asien', 'kontinentalpokal', 'kontinente', 'welt', 'meisterliga', 'gruppenphase'],
+    keywords: ['weltpokal', 'klub-wm', 'klub-weltmeisterschaft', 'interkontinentalpokal', 'tokio', 'südamerika', 'afrika', 'asien', 'kontinentalpokal', 'kontinente', 'welt', 'meisterliga', 'gruppenphase', 'pokalsieger', 'südamerika-pokal', 'afrika-pokal', 'asien-pokal', 'mittelamerika-pokal'],
     body: `## Wo
 **Wettbewerbe › International › Welt** zeigt Transatlantik-Pokal, Klub-Weltturnier und Kontinentalsieger-Pokal (Modus der Epoche, Gruppen, Turnierbaum, Siegerliste) sowie die Kontinentalpokale Südamerikas, Nord- und Mittelamerikas, Afrikas, Asiens und Ozeaniens. Ein Klick auf eine Flagge öffnet das **Länderprofil** – auch für Brasilien, Mexiko, Ägypten oder Japan: Meister je Saison, Vereine mit Stärke, Titel im Kontinentalpokal.
 
@@ -3502,6 +3502,15 @@ Modus und Startplätze folgen der Epoche, zum Beispiel:
 - **Afrika:** bis 1996 nur die Meister im K.-o., ab 1997 Meisterliga mit Gruppen, später auch die Vizemeister der stärksten Länder.
 - **Asien:** 1972–1985 kein Wettbewerb, danach Endrunden an einem Ort, ab 2003 Meisterliga mit Gruppen (West und Ost getrennt), ab 2024 Elite-Meisterliga mit zwei Ligaphasen zu zwölf Teams.
 - **Ozeanien:** einzelne Turniere, jährlich ab 2005; Australien spielt ab 2006 in Asien.
+
+## Pokalsieger und weitere Kontinentalpokale
+Neben den Meisterpokalen laufen die zweiten Wettbewerbe der Kontinente, jeweils ab ihrem echten Einführungsjahr und im Modus der Epoche (Auswahl **Pokalsieger & weitere Pokale**). Weil die Ligen dort keinen Landespokal haben, gilt als **Pokalsieger** ein fest ausgeloster Verein unter den nächsten vier der Tabelle, die nicht im Meisterpokal stehen.
+- **Südamerika:** Pokal der Südamerika-Sieger 1988–1997 (alle früheren Sieger des Meisterpokals), Südamerikanischer Verbandspokal 1992–1999, die Einladungsturniere Pokal des Südens und Pokal des Nordens 1998–2001 und ab 2002 der **Südamerika-Pokal** – ab 2017 mit den Absteigern aus dem Pokal der Landesmeister, ab 2021 mit Gruppenphase.
+- **Afrika:** Afrika-Pokal der Pokalsieger 1975–2003, Afrikanischer Verbandspokal 1992–2003, ab 2004 beide zusammen als **Afrika-Pokal** (Pokalsieger, Ligadritte und Verlierer der Meisterliga-Qualifikation).
+- **Asien:** Asien-Pokal der Pokalsieger 1991–2002, Asien-Pokal 2004–2024 für die Länder ohne feste Meisterliga-Plätze, ab 2025 **Asiatische Meisterliga 2** auch mit Japan, Korea oder Saudi-Arabien.
+- **Nord- und Mittelamerika:** Pokal der Pokalsieger 1991 und 1993–1995 (die übrigen Ausgaben wurden nie zu Ende gespielt), Mittelamerika-Liga 2017–2022, ab 2023 **Mittelamerika-Pokal** mit vier Fünfergruppen.
+- **Ozeanien** hatte nie einen dauerhaften zweiten Wettbewerb.
+Titel dort zählt das Länderprofil (Kontinentalpokal, Titel der Vereine).
 
 Die Spiele selbst werden nur nach Stärke ausgerechnet (kein Kader, kein Spielbericht). Mit „Historische Entwicklung der Vereine“ (Historisch/Streng) haben die echten Sieger einen Vorteil. Gruppen und Turnierbaum stehen für die letzten acht Jahre, ältere Jahre nur mit Sieger und Finale.
 

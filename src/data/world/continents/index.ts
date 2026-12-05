@@ -22,6 +22,7 @@ import { AF_CUPS, AS_CUPS, NA_CUPS, OC_CUPS, SA_CUPS } from './cupFormats';
 import { CT_ANCHOR_YEARS, type ContinentKey, type CtClub, type CtContinent, type CtCountry, type CtCupEra } from './types';
 
 export * from './types';
+export { SECOND_CUPS, SECOND_CUP_BY_ID, secondCupEraOf, type CtSecondCup } from './secondCups';
 
 export const CT_COUNTRIES: CtCountry[] = [...SOUTH_AMERICA, ...NORTH_AMERICA, ...AFRICA, ...ASIA, ...OCEANIA];
 // Übersee-Ligen (game/overseasLeagues.ts): weitere Vereine HINTEN anhängen (Platzierungen als Index gespeichert).

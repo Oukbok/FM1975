@@ -1,6 +1,6 @@
 // Screenshots Weltpokal/Klub-WM und andere Kontinente (Wunsch Pascal):
 //   node scripts/run-ts.mjs tests/continents-prep.ts test-output/continents && npm run build && node tests/continents-shots.mjs [ordner]
-//   1) Wettbewerbe › International › Welt (Klub-WM 2009/10 mit deinem Verein, Weltpokal, Südamerika-Pokal)
+//   1) Wettbewerbe › International › Welt (Klub-WM 2009/10 mit deinem Verein, Weltpokal, Meisterpokale, weitere Kontinentalpokale)
 //   2) Länderprofil Brasilien (Übersicht + Ligen)
 //   3) Vorschau „Nächstes Spiel“ Weltpokal 1985 gegen den Sieger Südamerikas
 //   VIEW=1366x768 für eine andere Größe. Prüft JS-Fehler und Boxen, die aus der Seite ragen.
@@ -38,7 +38,7 @@ await page.locator('.sub3-tabs .tab:has-text("Welt")').first().click();
 await page.waitForTimeout(600);
 await page.screenshot({ path: `${outDir}/welt_${W}_klubwm.png` });
 await overflow('Klub-Weltturnier');
-for (const [label, file] of [['wp', 'weltpokal'], ['sa', 'suedamerika'], ['af', 'afrika']]) {
+for (const [label, file] of [['wp', 'weltpokal'], ['sa', 'suedamerika'], ['af', 'afrika'], ['sa_sp', 'suedamerika-pokal'], ['af_cp', 'afrika-pokal'], ['as_cp', 'asien-pokal']]) {
   await pickOption(page, page.locator('.wcx-comp').first(), label).catch((e) => errors.push(`Wettbewerb ${label}: ${e.message}`));
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${outDir}/welt_${W}_${file}.png` });
@@ -70,7 +70,7 @@ if (await page.locator('.pm-root').first().isVisible().catch(() => false)) {
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${outDir}/vorschau_${W}_weltpokal.png` });
   const txt = await page.locator('.pm-root').innerText();
-  if (!/Transatlantik-Pokal/.test(txt)) errors.push('Vorschau: „Transatlantik-Pokal“ fehlt');
+  if (!/Transatlantik-Pokal/i.test(txt)) errors.push('Vorschau: „Transatlantik-Pokal“ fehlt');
 } else errors.push('Vorschau Transatlantik-Pokal nicht erreicht');
 
 await browser.close();

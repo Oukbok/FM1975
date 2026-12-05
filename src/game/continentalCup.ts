@@ -225,3 +225,25 @@ function drawGroups(ids: number[], n: number, per: number, o: {
   }
   return groups;
 }
+
+/**
+ * Absteiger eines Meisterpokals in einen weiteren Kontinentalpokal desselben Jahres
+ * (data/world/continents/secondCups.ts `drop`): Gruppendritte (`g3`) und Verlierer der letzten
+ * Qualifikationsrunde (`q`). Nur für Sätze `v` 2 mit Details.
+ */
+export function cupDropouts(rec: CtCupRecord | undefined, drop: { g3?: boolean; q?: number } | undefined, str: (id: string) => number): string[] {
+  if (!rec || rec.v !== 2 || !drop) return [];
+  const t = cupTeamIds(rec);
+  const out: string[] = [];
+  if (drop.g3) for (const grp of rec.g ?? []) { const row = grp.split(';')[2]; if (row) out.push(t[Number(row.split('.')[0])]); }
+  if (drop.q && rec.q?.length) {
+    const losers: string[] = [];
+    for (const s of rec.q[rec.q.length - 1].split(',').filter(Boolean)) {
+      const [a, b, ga, gb, e = 0] = s.split('.').map(Number);
+      const win = e === 2 ? a : e === 3 ? b : ga > gb ? a : b;
+      losers.push(t[win === a ? b : a]);
+    }
+    out.push(...losers.filter(Boolean).sort((x, y) => str(y) - str(x)).slice(0, drop.q));
+  }
+  return out.filter(Boolean);
+}
