@@ -1323,18 +1323,30 @@
 [data-fs] .co-more-row { font-size: var(--fs-xs); }
 
 /* 28-calpage.css */
-[data-fs] .cal-wd { font-size: var(--fs-m); }
-[data-fs] .cal-grid-fill .cal-dom { font-size: var(--fs-2xl); }
-[data-fs] .cal-today-tag { font-size: var(--fs-m); }
-[data-fs] .cal-code { font-size: var(--fs-s); }
-[data-fs] .cal-ev-txt { font-size: var(--fs-l); }
-[data-fs] .cal-k-info .cal-ev-txt,
-[data-fs] .cal-k-plan .cal-ev-txt { font-size: var(--fs-l); }
-[data-fs] .cal-legend { font-size: 17.6px; }
-[data-fs] .lg2-today { font-size: var(--fs-s); }
-[data-fs] .calm-more { font-size: var(--fs-s); }
+[data-fs] .calx-month { font-size: max(20px, 2.46cqw); }
+[data-fs] .calx-ctrl .b3 { font-size: max(12px, 0.92cqw); }
+[data-fs] .calx-note { font-size: max(12px, 0.89cqw); }
+[data-fs] .calx-wd span { font-size: max(12px, 0.96cqw); }
+[data-fs] .calx-dn { font-size: max(13px, 1.5cqw); }
+[data-fs] .calx-todaytag { font-size: max(10px, 0.85cqw); }
+[data-fs] .calx-line { font-size: max(10px, 0.83cqw); }
+[data-fs] .calx-comp { font-size: max(9px, 0.73cqw); }
+[data-fs] .calx-txt b { font-size: max(11px, 1.12cqw); }
+[data-fs] .calx-txt span { font-size: max(9px, 0.77cqw); }
+[data-fs] .calx-score { font-size: max(14px, 1.93cqw); }
+[data-fs] .calx-out-w { font-size: max(9px, 0.73cqw); }
 [data-fs] .calm-kind { font-size: var(--fs-s); }
 [data-fs] .calm-comp { font-size: 17.6px; }
+[data-fs] .calx-head > span { font-size: 24px; }
+[data-fs] .calx-msg { font-size: 17.6px; }
+[data-fs] .calx-k { font-size: 17.6px; }
+[data-fs] .calx-ct { font-size: 24px; }
+[data-fs] .calx-when { font-size: 17.6px; }
+[data-fs] .calx-why { font-size: 17.6px; }
+[data-fs] .calx-facts > span { font-size: 17.6px; }
+[data-fs] .calx-money { font-size: 17.6px; }
+[data-fs] .calx-eff { font-size: 17.6px; }
+[data-fs] .calx-plan .cal-days { font-size: 17.6px; }
 
 /* 28-dressing-room.css */
 [data-fs] .kb-kpis .dkpi-val { font-size: var(--fs-3xl); }
@@ -2919,10 +2931,6 @@
 [data-fs] .dz-news > .inbox-filter .inbox-cat button { font-size: var(--fs-s); }
 [data-fs] .dz-rdate { font-size: var(--fs-3xl); }
 [data-fs] .dz-rsubj { font-size: 30px; }
-[data-fs] .cal-box .cal-wd { font-size: 17.6px; }
-[data-fs] .cal-box .cal-legend { font-size: var(--fs-m); }
-[data-fs] .cal-box .cal-grid-fill .cal-dom { font-size: 24px; }
-[data-fs] .cal-box .cal-ev-txt { font-size: 17.6px; }
 
 /* 31-saves.css */
 [data-fs] .svb-title { font-size: var(--fs-3xl); }

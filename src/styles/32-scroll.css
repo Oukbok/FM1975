@@ -69,7 +69,7 @@
 
 /* ---- C: Leiste fest reserviert (kein Rand daneben) -------------------------- */
 :is(
-  .sb-keep, .calm-scroll, .pp-ratings, .nt-list, .nt-groups, .nt-ko,
+  .sb-keep, .calx-scroll, .pp-ratings, .nt-list, .nt-groups, .nt-ko,
   .mk-scroll, .sf-table-wrap, .tk-prices, .tk-gscroll, .mst-scroll, .pv-choices,
   .dz-fn-list, .tm-pt-list, .tm-talk-stats, .ms-hist, .gs-table-wrap, .tw-tablewrap,
   .sel3-list, .modal-scroll
@@ -107,7 +107,7 @@
   .tr3-palette, .sv-pop, .gr-panel, .bc-scroll, .spl-scroll, .mk-filter-body, .pp-card,
   .cp-side, .tw-side, .live-log, .live-side, .ms-dialog, .mr-stats, .ce-body, .sp3-card-body,
   .si-body, .tw-box-b, .ps-body,
-  .sb-keep, .calm-scroll, .pp-ratings,
+  .sb-keep, .calx-scroll, .pp-ratings,
   .mk-scroll, .sf-table-wrap, .tk-prices, .tk-gscroll, .mst-scroll, .pv-choices,
   .dz-fn-list, .tm-pt-list, .tm-talk-stats, .ms-hist, .gs-table-wrap, .tw-tablewrap,
   .sel3-list, .modal-scroll

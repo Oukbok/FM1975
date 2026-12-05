@@ -1,13 +1,17 @@
-// Kalender › Monat als Raster (Optik Wunsch Pascal, CSS 28-calpage.css): Heute mit gefülltem
-// Datumsfeld + Etikett, vergangene Tage gedimmt, je Tag der wichtigste Termin als Zeile mit
-// Kürzel + feiner Farbkante je Art (+ Anzahl weiterer Termine), keine Mini-Symbole.
+// Kalender › Monat als Raster auf dem Ringblock (Wunsch Pascal 12/2026, CSS 28-calpage.css):
+// eigene Spiele als dunkelblaue Kacheln (Wettbewerb, Wappen, Gegner, Heim/Auswärts, Ergebnis aus
+// eigener Sicht mit Sieg/Remis/Niederlage, sonst „in N Tagen“), vergangene Tage ausgegraut, Heute
+// mit gefülltem Datumsfeld; übrige Termine als Wortzeilen („2 Jugendspiele“ statt „+2“).
+import ClubCrest from '../../../components/ClubCrest';
+import Icon from '../../../components/Icon';
+import type { Game } from '../../../game/state';
 import type { StripEvent } from '../../../shell/CalendarStrip';
 import { fmtDay } from '../../../ui/format';
 import { WD_LABELS } from './calendarShared';
 
 export interface DayState { blockedReason?: string; free: boolean; preview?: 'ok' | 'bad'; selectable: boolean }
 
-/** Farbkante (Klasse `cal-k-*`) + Kürzel eines Termins. */
+/** Farbkante (Klasse `cal-k-*`) + Kürzel eines Termins (Listenansicht). */
 export function eventKind(ev: StripEvent): { k: string; code: string } {
   switch (ev.kind) {
     case 'Liga': return { k: ev.isMatch ? 'liga' : 'info', code: 'Liga' };
@@ -20,61 +24,108 @@ export function eventKind(ev: StripEvent): { k: string; code: string } {
   }
 }
 
-export function MonthGrid({ cells, today, dayEvents, planMode, stateOf, onDay }: {
-  cells: (string | null)[]; today: string; dayEvents: Map<string, StripEvent[]>; planMode: boolean;
-  stateOf: (iso: string) => DayState; onDay: (iso: string) => void;
+/** Ergebnis aus eigener Sicht („2:1“ = wir 2) und Ausgang; `result` ist „Heim:Gast“. */
+export function ownScore(ev: StripEvent): { score: string; out: 'S' | 'U' | 'N' } | null {
+  const m = ev.result?.match(/^(\d+):(\d+)/);
+  if (!m) return null;
+  const [h, a] = [Number(m[1]), Number(m[2])];
+  const [us, them] = ev.home === false ? [a, h] : [h, a];
+  return { score: `${us}:${them}`, out: us > them ? 'S' : us === them ? 'U' : 'N' };
+}
+const OUT_WORD = { S: 'Sieg', U: 'Remis', N: 'Niederlage' } as const;
+const isYouthMatch = (e: StripEvent) => e.kind === 'Jugend' && /\([HA]\)$/.test(e.line);
+const daysUntil = (from: string, to: string) => Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86_400_000);
+
+/** Wettbewerb und Runde eines Spiels: „1. Liga“ + „13. Spieltag“. */
+function compParts(ev: StripEvent, ligaLabel: string): [string, string] {
+  const [c, ...rest] = (ev.comp ?? ev.kind ?? '').split(' · ');
+  return [c === 'Liga' ? ligaLabel : c, rest.join(' · ')];
+}
+
+/** Übrige Termine eines Tages als Wortzeilen: Jugendspiele zusammengefasst, „Spieltag N“ ohne Verein weg. */
+function otherLines(list: StripEvent[], hasMatch: boolean): { icon: StripEvent['icon']; text: string }[] {
+  const out: { icon: StripEvent['icon']; text: string }[] = [];
+  const youth = list.filter(isYouthMatch).length;
+  const fest = list.some((e) => e.kind === 'Jugend' && /Spielfest$/.test(e.line));
+  for (const e of list) {
+    if (e.kind === 'Jugend' && (isYouthMatch(e) || /Spielfest$/.test(e.line))) continue;
+    if (hasMatch && e.kind === 'Liga' && !e.clubId && /^Spieltag \d+/.test(e.line)) continue;
+    out.push({ icon: e.icon, text: e.line });
+  }
+  if (youth || fest) {
+    const t = youth ? `${youth} Jugendspiel${youth > 1 ? 'e' : ''}${fest ? ' + Spielfest' : ''}` : 'Spielfest der Jugend';
+    out.push({ icon: 'youth', text: t });
+  }
+  return out;
+}
+
+export function MonthGrid({ g, cells, today, dayEvents, planMode, stateOf, onDay, ligaLabel }: {
+  g: Game; cells: (string | null)[]; today: string; dayEvents: Map<string, StripEvent[]>; planMode: boolean;
+  stateOf: (iso: string) => DayState; onDay: (iso: string) => void; ligaLabel: string;
 }) {
+  const rows = Math.ceil(cells.length / 7);
   return (
     <>
-      <div className="cal-grid cal-head-row">
-        {WD_LABELS.map((w) => <div key={w} className="cal-wd">{w}</div>)}
-      </div>
-      <div className="cal-grid cal-grid-fill">
+      <div className="calx-wd">{WD_LABELS.map((w) => <span key={w}>{w}</span>)}</div>
+      <div className={`calx-grid calx-r${rows}`}>
         {cells.map((iso, i) => {
-          if (!iso) return <div key={`b${i}`} className="cal-cell cal-empty" />;
+          if (!iso) return <div key={`b${i}`} className="calx-c calx-out" />;
           const list = dayEvents.get(iso) ?? [];
-          const ev = list[0];
+          const match = list.find((e) => e.isMatch);
           const st = stateOf(iso);
           const isToday = iso === today;
-          const kind = ev ? eventKind(ev) : st.blockedReason ? { k: 'plan', code: '' } : null;
+          const past = iso < today;
           const jumpable = !planMode && !!list.find((e) => e.screen);
-          const cls = ['cal-cell'];
-          if (isToday) cls.push('cal-today');
-          if (iso < today) cls.push('cal-past');
-          if (st.blockedReason) cls.push('cal-blocked');
-          else if (st.free) cls.push('cal-free');
-          if (kind) cls.push(`cal-k-${kind.k}`);
-          if (st.preview) cls.push(st.preview === 'ok' ? 'cal-preview' : 'cal-preview-bad');
-          if (jumpable) cls.push('cal-jumpable');
-          if (planMode && st.selectable) cls.push('cal-selectable');
+          const cls = ['calx-c'];
+          if (match) cls.push('calx-tile');
+          if (isToday) cls.push('calx-today');
+          if (past) cls.push('calx-past');
+          if (st.preview) cls.push(st.preview === 'ok' ? 'calx-prev' : 'calx-prev-bad');
+          if (jumpable) cls.push('calx-jump');
+          if (planMode && st.selectable) cls.push('calx-sel');
           const title = [fmtDay(iso), ...list.map((e) => (e.comp ? `${e.comp}: ` : '') + e.line + (e.result ? ` ${e.result}` : '')),
             !list.length && st.blockedReason ? st.blockedReason : '']
             .filter(Boolean).join('\n') + (planMode ? (st.selectable ? '\nAls Starttag wählen' : '') : jumpable ? '\nKlicken zum Öffnen' : '');
+          const top = (
+            <span className="calx-top">
+              <span className="calx-dn">{Number(iso.slice(8, 10))}</span>
+              {isToday && <span className="calx-todaytag">Heute</span>}
+              {match && <span className="calx-comp">{compParts(match, ligaLabel)[0]}</span>}
+            </span>
+          );
+          if (match) {
+            const opp = match.clubId ? g.clubs[match.clubId] : undefined;
+            const [, round] = compParts(match, ligaLabel);
+            const sc = ownScore(match);
+            const n = daysUntil(today, iso);
+            const sub = [match.home == null ? '' : match.home ? 'Heimspiel' : 'Auswärts', round].filter(Boolean).join(' · ');
+            return (
+              <div key={iso} className={cls.join(' ')} data-nolink onClick={() => onDay(iso)} title={title}>
+                {top}
+                <span className="calx-mid">
+                  {opp && <span className="calx-crest"><ClubCrest club={opp} size={40} /></span>}
+                  <span className="calx-txt"><b>{match.line.replace(/\s*\([HA]\)$/, '')}</b>{sub && <span>{sub}</span>}</span>
+                </span>
+                <span className="calx-bot">
+                  {sc ? <><span className="calx-score">{sc.score}</span><span className="calx-out-w">{OUT_WORD[sc.out]}</span></>
+                    : !past ? <span className="calx-out-w">{n === 0 ? 'heute' : n === 1 ? 'morgen' : `in ${n} Tagen`}</span> : null}
+                </span>
+              </div>
+            );
+          }
+          const lines = otherLines(list, false);
+          // Eigene Planung (Teambuilding) zuerst; fremde Pflichtspieltage (Liga/Pokal ohne uns) zeigen keinen Text,
+          // Trainingslager und Halle stehen schon als Termin da.
+          if (st.blockedReason && !['Ligaspiel', 'Pokalspiel', 'Trainingslager', 'Hallenturnier', 'Freundschaftsspiel'].includes(st.blockedReason)) lines.unshift({ icon: 'talk', text: st.blockedReason });
           return (
             <div key={iso} className={cls.join(' ')} data-nolink onClick={() => onDay(iso)} title={title}>
-              <span className="cal-top">
-                <span className="cal-dom">{Number(iso.slice(8, 10))}</span>
-                {isToday && <span className="cal-today-tag">Heute</span>}
-                {list.length > 1 && <span className="calm-more">+{list.length - 1}</span>}
+              {top}
+              <span className="calx-lines">
+                {lines.slice(0, 3).map((l, k) => <span key={k} className="calx-line"><Icon name={l.icon} size={14} /><span>{l.text}</span></span>)}
               </span>
-              {(ev || st.blockedReason) && (
-                <span className="cal-ev">
-                  {kind?.code && <span className="cal-code">{kind.code}</span>}
-                  <span className="cal-ev-txt">{ev ? (ev.result ? `${ev.line} ${ev.result}` : ev.line) : st.blockedReason}</span>
-                </span>
-              )}
             </div>
           );
         })}
-      </div>
-      <div className="cal-legend">
-        <span><i className="lg2 lg2-today">10</i> Heute</span>
-        <span><i className="lg2 lg2-liga" /> Liga</span>
-        <span><i className="lg2 lg2-cup" /> Pokal</span>
-        <span><i className="lg2 lg2-euro" /> Europapokal</span>
-        <span><i className="lg2 lg2-winter" /> Halle / Lager</span>
-        <span><i className="lg2 lg2-past" /> vorbei</span>
-        {planMode && <span><i className="lg2 lg2-prev" /> Auswahl</span>}
       </div>
     </>
   );

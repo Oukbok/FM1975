@@ -5,7 +5,8 @@ import { makeMessage, pushMessage } from '../../engine/messages';
 import { Game } from '../../game/state';
 import { buildDayEventsMap } from '../../shell/CalendarStrip';
 import { Screen } from '../../shell/navigation';
-import { DashBox, DashPage, Empty, KV } from '../../ui/DashPage';
+import { DashPage, KV } from '../../ui/DashPage';
+import { InfoTip } from '../../ui/InfoTip';
 import { fmtDM, fmtDay } from '../../ui/format';
 import { useState } from 'react';
 import Icon from '../../components/Icon';
@@ -13,12 +14,19 @@ import { ownCampDays, ownIndoorDays } from '../../game/winterShared';
 import { CAL_GROUPS, calGroupOf, MONTH_LABELS, WD_LABELS, type CalGroup } from './calendar/calendarShared';
 import { MonthGrid } from './calendar/MonthGrid';
 import { MonthList } from './calendar/MonthList';
+import { PlanCards } from './calendar/PlanCards';
+import { type ActivitySuggestion, type CampSuggestion, activityPhoto, suggestActivities, suggestCamp } from './calendar/planSuggestions';
+import { bookCamp } from '../../game/trainingCampGame';
+import { homeCountryOf } from '../../game/state';
+import { clubTier } from '../../engine/economy';
+import { leagueName } from '../../data/leagueNames';
 
 // =============================================================================
-// KALENDER — Monat als Raster oder Liste (alle Termine: Spiele, Auslosungen,
+// KALENDER — Ringblock frei auf der Tischplatte (Wunsch Pascal 12/2026, Mockup „M“): Monat als Raster
+// (eigene Spiele als dunkelblaue Kacheln) oder Liste (alle Termine: Spiele, Auslosungen,
 // Trainingslager, Halle, Transferfenster/-bilanz, Bewertungen, Ehrungen, Budget,
 // Jugendwettbewerbe, Verträge; Quelle shell/CalendarStrip.tsx `buildDayEventsMap`,
-// Klick → Seite des Termins) + planbare Aktivitäten (Block p11).
+// Klick → Seite des Termins); rechts Vorschläge des Co-Trainers (calendar/PlanCards.tsx) und freie Planung.
 // =============================================================================
 export { MONTH_LABELS, WD_LABELS };
 
@@ -107,17 +115,28 @@ export function CalendarView({ g, onChange, onGoto }: { g: Game; onChange: () =>
   const startPlanning = () => { setPlanMode(true); setSelStart(null); setMsg(null); };
   const cancelPlanning = () => { setPlanMode(false); setSelStart(null); setMsg(null); };
 
+  const flash = (t: string, ms = 4000) => { setMsg(t); setTimeout(() => setMsg((cur) => (cur === t ? null : cur)), ms); };
   const confirmPlan = () => {
     if (!selStart) { setMsg('Bitte zuerst einen freien Starttag im Kalender wählen.'); return; }
+    if (planActivity(planType, selStart, days)) setPlanMode(false);
+  };
+  /** Plant eine Aktivität (Kosten sofort gebucht); true bei Erfolg. */
+  const planActivity = (type: ActivityType, start: string, nDays: number): boolean => {
+    const def = ACTIVITY_DEFS[type];
+    const cost = Math.round(activityCostBase(type, nDays) * scale);
+    const selStart = start;
+    const days = nDays;
+    const plannedCost = cost;
+    const planType = type;
     const end = addDaysUTC(selStart, days - 1);
     const range = daysInRange(selStart, end);
     if (selStart < today || !range.every((d) => !blocked.has(d))) {
       setMsg('Der gewählte Zeitraum kollidiert mit einem Spiel oder einer anderen Planung.');
-      return;
+      return false;
     }
     if (club.finances.balance < plannedCost) {
       setMsg('Kontostand zu niedrig für diese Aktivität.');
-      return;
+      return false;
     }
     const label = `${def.name} ${selStart.slice(8, 10)}.${selStart.slice(5, 7)}.`;
     if (plannedCost > 0) {
@@ -137,10 +156,16 @@ export function CalendarView({ g, onChange, onGoto }: { g: Game; onChange: () =>
         + `\nDie Wirkung auf den Kader (Fitness/Form/Moral) tritt am Ende des Zeitraums ein.`,
     }));
     setSelStart(null);
-    setPlanMode(false);
-    setMsg(`${def.name} geplant (${plannedCost > 0 ? fmtDM(plannedCost) : 'kostenlos'}).`);
+    flash(`${def.name} am ${fmtDay(selStart)} eingeplant (${plannedCost > 0 ? fmtDM(plannedCost) : 'kostenlos'}).`);
     onChange();
-    setTimeout(() => setMsg(null), 4000);
+    return true;
+  };
+  const planSuggestion = (s: ActivitySuggestion) => { planActivity(s.type, s.date, 1); };
+  const bookSuggestedCamp = (c: CampSuggestion) => {
+    const err = bookCamp(g, c.destId, c.season, c.start, c.days, 2);
+    if (err) { flash(err, 5000); return; }
+    flash(`Trainingslager ${c.name} gebucht (${fmtDM(c.cost)}).`);
+    onChange();
   };
 
   const cancelActivity = (id: string) => {
@@ -149,16 +174,14 @@ export function CalendarView({ g, onChange, onGoto }: { g: Game; onChange: () =>
     if (idx < 0) return;
     const act = list[idx];
     if (act.applied || act.startDate <= today) {
-      setMsg('Bereits laufende oder abgeschlossene Aktivitäten können nicht storniert werden.');
-      setTimeout(() => setMsg(null), 3500);
+      flash('Bereits laufende oder abgeschlossene Aktivitäten können nicht storniert werden.', 3500);
       return;
     }
     // Kosten erstatten (Planung rückgängig).
     if (act.cost > 0) book(club.finances, today, act.cost, 'other', `Storno ${ACTIVITY_DEFS[act.type].name}`, true);
     list.splice(idx, 1);
-    setMsg('Aktivität storniert, Kosten erstattet.');
+    flash(act.cost > 0 ? 'Aktivität storniert, Kosten erstattet.' : 'Aktivität storniert.', 3500);
     onChange();
-    setTimeout(() => setMsg(null), 3500);
   };
 
   // Monatsraster aufbauen (Mo=0).
@@ -176,110 +199,79 @@ export function CalendarView({ g, onChange, onGoto }: { g: Game; onChange: () =>
 
   const upcoming = (g.activities ?? []).filter((a) => a.endDate >= today).sort((a, b) => a.startDate.localeCompare(b.startDate));
 
-  // Nächste Termine aus derselben Quelle (ab heute, wichtigster je Tag zuerst).
-  const nextEvents = (() => {
-    const out: { key: string; date: string; line: string; screen?: Screen }[] = [];
-    for (const [date, list] of [...dayEvents].filter(([d]) => d >= today).sort((a, b) => a[0].localeCompare(b[0]))) {
-      for (const e of list) {
-        if (e.date === today && e.result) continue;
-        out.push({ key: `${date}|${e.line}`, date, line: e.line, screen: e.screen });
-        if (out.length >= 14) return out;
-      }
-    }
-    return out;
-  })();
   const monthDays = cells.filter((c): c is string => !!c);
 
+  const ligaLabel = leagueName(homeCountryOf(g), clubTier(club));
+  const campSugg = planMode ? null : suggestCamp(g);
+  // Vorgeschlagenes Lager hält seine Tage frei, damit kein Testspiel hineinfällt.
+  const blockedSugg = new Map(blocked);
+  if (campSugg && !campSugg.booked) for (const d of daysInRange(campSugg.start, campSugg.end)) if (!blockedSugg.has(d)) blockedSugg.set(d, 'Trainingslager');
+  const actSugg = planMode ? [] : suggestActivities(g, blockedSugg, dayEvents);
+
   return (
-    <DashPage>
-      <DashBox className="cal-box" title={`${MONTH_LABELS[viewM]} ${viewY}`} span={2} rows={2} info="spielplan"
-        right={<span className="dbtnrow">
-          {CAL_GROUPS.map((x) => (
-            <button key={x.key} className={`b3 cal-filter ${groups.has(x.key) ? 'on' : ''}`} aria-pressed={groups.has(x.key)} onClick={() => toggleGroup(x.key)}>{x.label}</button>
-          ))}
-          <span className="calm-sep" aria-hidden="true" />
-          <button className={`b3 ${mode === 'raster' ? 'on' : ''}`} onClick={() => setMode('raster')}>Raster</button>
-          <button className={`b3 ${mode === 'liste' ? 'on' : ''}`} onClick={() => setMode('liste')}>Liste</button>
-          <span className="calm-sep" aria-hidden="true" />
-          <button className="b3 b3-icon" onClick={prevMonth} title="Vormonat" aria-label="Vormonat"><Icon name="navPrev" size={18} /></button>
-          <button className="b3" onClick={() => { setViewY(todayY); setViewM(todayM); }} disabled={viewY === todayY && viewM === todayM}>Heute</button>
-          <button className="b3 b3-icon" onClick={nextMonth} title="Folgemonat" aria-label="Folgemonat"><Icon name="navNext" size={18} /></button>
-        </span>}>
-        <div className="dnote calm-note">
-          {planMode
-            ? 'Planungsmodus: Klicke einen freien Tag als Starttag der Aktivität an.'
-            : mode === 'liste' ? 'Alle Termine des Monats – klicke einen Termin, um zur passenden Seite zu springen.'
-              : 'Klicke auf einen Tag mit Termin, um direkt dorthin zu springen.'}
-        </div>
-        {mode === 'liste' && !planMode ? (
-          <div className="calm-scroll"><MonthList g={g} days={monthDays} dayEvents={shownEvents} onGoto={onGoto} /></div>
-        ) : (
-          <MonthGrid cells={cells} today={today} dayEvents={shownEvents} planMode={planMode} onDay={clickDay}
-            stateOf={(iso) => ({
-              blockedReason: blocked.get(iso), free: dayIsFree(iso), selectable: planMode && dayIsFree(iso),
-              preview: previewDays.has(iso) ? (previewValid ? 'ok' : 'bad') : undefined,
-            })} />
-        )}
-      </DashBox>
-
-      <DashBox title="Aktivität planen" right={`Konto ${fmtDM(club.finances.balance)}`}>
-        <div className="dbtnrow" style={{ marginBottom: 8 }}>
-          {(['friendly', 'teambuilding'] as ActivityType[]).map((t) => (
-            <button key={t} className={`b3 ${planType === t ? 'on' : ''}`} onClick={() => { setPlanType(t); setSelStart(null); }}>
-              {ACTIVITY_DEFS[t].name}
-            </button>
-          ))}
-        </div>
-        <div className="dnote" style={{ marginBottom: 8 }}>{def.desc}</div>
-        <div className="dnote clickable" style={{ marginBottom: 8, color: 'var(--accent)' }} onClick={() => onGoto('trainingslager')}>Trainingslager buchst du unter Training › Trainingslager.</div>
-        {planType !== 'friendly' && (
-          <label className="cal-days">
-            Dauer: <b>{days}</b> Tag(e)
-            <input type="range" min={def.minDays} max={def.maxDays} step={1} value={days}
-              onChange={(e) => setPlanDays(Number(e.target.value))} />
-          </label>
-        )}
-        <KV k="Kosten" v={plannedCost > 0 ? fmtDM(plannedCost) : 'keine'} color="var(--red)" />
-        {plannedIncome > 0 && <KV k="Erlös" v={`+${fmtDM(plannedIncome)}`} color="var(--green)" />}
-        <KV k="Wirkung" v={[def.fitness ? `Fitness +${def.fitness}` : '', def.form ? `Form +${def.form}` : '', def.morale ? 'Moral besser' : ''].filter(Boolean).join(' · ') || '—'} />
-        {planMode && <KV k="Zeitraum" v={selStart ? `${fmtDay(selStart)} – ${fmtDay(previewEnd)}${previewValid ? '' : ' (belegt)'}` : 'Starttag im Kalender wählen'} color={selStart && !previewValid ? 'var(--red)' : undefined} />}
-        <div className="dbtnrow mt8">
-          {!planMode ? (
-            <button className="b3" onClick={startPlanning}>Starttag wählen</button>
-          ) : (
-            <>
-              <button className="b3" onClick={cancelPlanning}>Abbrechen</button>
-              <button className="b3 b3-primary" disabled={!selStart || !previewValid} onClick={confirmPlan}>Einplanen</button>
-            </>
-          )}
-        </div>
-        {msg && <div className="dnote mt8" style={{ color: 'var(--accent)' }}>{msg}</div>}
-      </DashBox>
-
-      <DashBox title="Termine">
-        {upcoming.length > 0 && <div className="dsec">Geplante Aktivitäten</div>}
-        {upcoming.map((a) => {
-          const ad = ACTIVITY_DEFS[a.type];
-          const running = a.startDate <= today && !a.applied;
-          return (
-            <div key={a.id} className="dlist-row">
-              <span className="grow">{ad.name} <span className="muted">· {fmtDay(a.startDate)} – {fmtDay(a.endDate)}{running ? ' · läuft' : ''}</span></span>
-              {!running && a.startDate > today && <button className="b3 b3-s" onClick={() => cancelActivity(a.id)}>Stornieren</button>}
+    <DashPage rows={1} className="calx">
+      <div className="calx-left">
+        <div className="calx-ring">
+          <div className="calx-sheet">
+            <div className="calx-hd">
+              <h2 className="calx-month">{MONTH_LABELS[viewM]} <b>{viewY}</b></h2>
+              <InfoTip k="spielplan" />
+              <span className="calx-ctrl">
+                {CAL_GROUPS.map((x) => (
+                  <button key={x.key} className={`b3 cal-filter ${groups.has(x.key) ? 'on' : ''}`} aria-pressed={groups.has(x.key)} onClick={() => toggleGroup(x.key)}>{x.label}</button>
+                ))}
+                <span className="calm-sep" aria-hidden="true" />
+                <button className={`b3 ${mode === 'raster' ? 'on' : ''}`} onClick={() => setMode('raster')}>Raster</button>
+                <button className={`b3 ${mode === 'liste' ? 'on' : ''}`} onClick={() => setMode('liste')}>Liste</button>
+                <span className="calm-sep" aria-hidden="true" />
+                <button className="b3 b3-icon" onClick={prevMonth} title="Vormonat" aria-label="Vormonat"><Icon name="navPrev" size={16} /></button>
+                <button className="b3" onClick={() => { setViewY(todayY); setViewM(todayM); }} disabled={viewY === todayY && viewM === todayM}>Heute</button>
+                <button className="b3 b3-icon" onClick={nextMonth} title="Folgemonat" aria-label="Folgemonat"><Icon name="navNext" size={16} /></button>
+              </span>
             </div>
-          );
-        })}
-        <div className="dsec">Nächste Termine</div>
-        {nextEvents.length ? (
-          <div className="rl rl-sm calm-next">
-            {nextEvents.map((e) => (
-              <div key={e.key} className={`rl-row ${e.screen ? 'clickable' : ''}`} onClick={e.screen ? () => onGoto(e.screen!) : undefined}>
-                <span className="rl-rank">{WD_LABELS[(new Date(e.date + 'T00:00:00Z').getUTCDay() + 6) % 7]} {e.date.slice(8, 10)}.{e.date.slice(5, 7)}.</span>
-                <span className="rl-name">{e.line}</span>
-              </div>
+            {planMode && <div className="calx-note">Klicke einen freien Tag als Starttag an.</div>}
+            {mode === 'liste' && !planMode ? (
+              <div className="calx-scroll"><MonthList g={g} days={monthDays} dayEvents={shownEvents} onGoto={onGoto} /></div>
+            ) : (
+              <MonthGrid g={g} cells={cells} today={today} dayEvents={shownEvents} planMode={planMode} onDay={clickDay} ligaLabel={ligaLabel}
+                stateOf={(iso) => ({
+                  blockedReason: blocked.get(iso), free: dayIsFree(iso), selectable: planMode && dayIsFree(iso),
+                  preview: previewDays.has(iso) ? (previewValid ? 'ok' : 'bad') : undefined,
+                })} />
+            )}
+          </div>
+        </div>
+      </div>
+
+      <PlanCards today={today} photoOf={(t) => activityPhoto(g, t)} camp={campSugg} acts={actSugg} planned={upcoming} planMode={planMode} msg={msg}
+        onPlan={planSuggestion} onBookCamp={bookSuggestedCamp} onCancel={cancelActivity}
+        onCampPage={() => onGoto('trainingslager')} onSelf={startPlanning}>
+        <div className="calx-plan">
+          <div className="dbtnrow">
+            {(['friendly', 'teambuilding'] as ActivityType[]).map((t) => (
+              <button key={t} className={`b3 ${planType === t ? 'on' : ''}`} onClick={() => { setPlanType(t); setSelStart(null); }}>
+                {ACTIVITY_DEFS[t].name}
+              </button>
             ))}
           </div>
-        ) : <Empty icon="schedule">Keine Termine mehr in dieser Saison.</Empty>}
-      </DashBox>
+          <div className="dnote">{def.desc}</div>
+          {planType !== 'friendly' && (
+            <label className="cal-days">
+              Dauer: <b>{days}</b> Tag(e)
+              <input type="range" min={def.minDays} max={def.maxDays} step={1} value={days}
+                onChange={(e) => setPlanDays(Number(e.target.value))} />
+            </label>
+          )}
+          <KV k="Kosten" v={plannedCost > 0 ? fmtDM(plannedCost) : 'keine'} />
+          {plannedIncome > 0 && <KV k="Erlös" v={`+${fmtDM(plannedIncome)}`} color="var(--pos)" />}
+          <KV k="Wirkung" v={[def.fitness ? `Fitness +${def.fitness}` : '', def.form ? `Form +${def.form}` : '', def.morale ? 'Moral besser' : ''].filter(Boolean).join(' · ') || '—'} />
+          <KV k="Zeitraum" v={selStart ? `${fmtDay(selStart)} – ${fmtDay(previewEnd)}${previewValid ? '' : ' (belegt)'}` : 'Starttag im Kalender wählen'} color={selStart && !previewValid ? 'var(--neg)' : undefined} />
+          <div className="calx-plan-btns">
+            <button className="b3" onClick={cancelPlanning}>Abbrechen</button>
+            <button className="b3 b3-primary" disabled={!selStart || !previewValid} onClick={confirmPlan}>Einplanen</button>
+          </div>
+        </div>
+      </PlanCards>
     </DashPage>
   );
 }

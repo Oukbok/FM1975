@@ -160,7 +160,6 @@
 .dmsg-top b { color: var(--text-2); font-weight: 700; }
 .dmsg-subj { font-size: var(--fs-l); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dmsg.unread .dmsg-subj { color: var(--text); font-weight: 800; }
-.cal-grid-fill .cal-cell { min-height: 100px; }
 .dbox .cal-days { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 15px; }
 .dbox .cal-days input { flex: 1; }
 

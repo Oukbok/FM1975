@@ -28,6 +28,9 @@
   --border-strong: #ada28a;
   --desk-shadow-dark: 0 1px 2px rgba(20, 28, 40, 0.08);
   --desk-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(0, 0, 0, 0.38);
+  /* Freie Gegenstände auf dem Holz (Kalender-Ringblock) und helle Beschriftung direkt auf dem Holz */
+  --desk-drop: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+  --desk-label-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
   /* Karte „Anreise“ der Vorschau „Nächstes Spiel“ (28-prematch.css), solange kein gezeichnetes Kartenbild vorliegt */
   --map-sea: #c9d3d8; --map-land: #f4efe4; --map-coast: #8e9aa3; --map-border: #9c9381;
 }
