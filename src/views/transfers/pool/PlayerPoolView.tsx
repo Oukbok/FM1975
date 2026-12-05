@@ -18,7 +18,6 @@ import { activeJob } from '../../../game/scoutingGame';
 import { homeCountryOf, type Game } from '../../../game/state';
 import { countryName, worldPreviewPlayer } from '../../../game/worldPool';
 import { DashBox, DashPage, Empty } from '../../../ui/DashPage';
-import { InfoTip } from '../../../ui/InfoTip';
 import { SubTabsPage, useSubTab } from '../../../ui/SubTabs';
 import { Pager } from '../../../ui/SubTabsPager';
 import { MarketTable, sortRows, type MarketSort, type MarketSortKey } from '../MarketTable';
@@ -71,7 +70,7 @@ export function PlayerPoolView({ g, onChange = () => {} }: { g: Game; onChange?:
       extra={<>
         <FilterButton f={f} onChange={(x) => { setF(x); setPage(0); }} pool countries={countries} />
         {/* Blättern: rechte Kante bündig mit der Spielerliste (Wunsch Pascal 12/2026), rechts daneben die leere Spalte über der Spielerinfo */}
-        <Pager pg={pg} pages={pages} onPage={setPage} tip={<InfoTip k="spielerpool" />} />
+        <Pager pg={pg} pages={pages} onPage={setPage} />
         <span className="sub3-side" />
       </>}>
       <DashPage className="mk-split">
