@@ -59,7 +59,14 @@ export function PlayerSearchModal({ g, initial, onSearch, onClose }: {
     for (const p of pool) for (const k of originKeys(g, p)) if (!k.startsWith('nat:')) regions.add(k);
     return [...regions].sort((a, b) => a.localeCompare(b, 'de'));
   }, [g, pool]);
-  const count = useMemo(() => runSearch(g, { ...c, realistic: false }, 9999).length, [g, c]);
+  // Erst zeichnen, dann zählen: die erste Suche des Tages baut die Kenntnis aller Weltspieler auf
+  // (einige Sekunden) – das Fenster soll sofort stehen und die Zahl nachreichen.
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    let t = 0;
+    const f = requestAnimationFrame(() => { t = window.setTimeout(() => setCount(runSearch(g, { ...c, realistic: false }, 9999).length), 0); });
+    return () => { cancelAnimationFrame(f); clearTimeout(t); };
+  }, [g, c]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -236,7 +243,7 @@ export function PlayerSearchModal({ g, initial, onSearch, onClose }: {
         </div>
 
         <div className="ps-foot">
-          <span className="ps-count">{count} Spieler passen{c.realistic ? ' (vor „realistisch“)' : ''}</span>
+          <span className="ps-count">{count == null ? 'Spieler werden gezählt …' : `${count} Spieler passen`}{c.realistic ? ' (vor „realistisch“)' : ''}</span>
           <span className="tw-sp" />
           <button className="b3" onClick={() => { setC(defaultCriteria()); setPick(''); }}>Zurücksetzen</button>
           <button className="b3" onClick={onClose}>Abbrechen</button>
