@@ -1,0 +1,3 @@
+# Cloudflare lädt diese Dateien aus dist/ nicht hoch (Wunsch Pascal 12/2026).
+# Test-Vorlagen nur lokal (npm run dev): test-50-jahre.txt liegt nahe an der 25-MiB-Grenze je Datei.
+saves/
