@@ -187,10 +187,13 @@ export function readerPhoto(g: Game, m: InboxMessage, game?: ReturnType<typeof o
   return { own, photo };
 }
 
+/** Höchstzahl Gesichter unter einer Nachricht (z. B. alle abgestellten Nationalspieler). */
+const READER_FACES = 12;
+
 /** Bilder einer Nachricht vorab laden und dekodieren (Foto + Gesichter), damit der Lesebereich ohne Nachladen wechselt. */
 export function preloadReader(g: Game, m: InboxMessage | null | undefined): Promise<unknown> {
   if (!m) return Promise.resolve();
-  const faces = msgPlayers(g, m);
+  const faces = msgPlayers(g, m, READER_FACES);
   return Promise.all([preloadImage(readerPhoto(g, m).photo), ...faces.map((f) => preloadFace(f))]);
 }
 
@@ -202,7 +205,7 @@ function Reader({ g, m, onGoto, onWatch, onChange, openPlayer }: {
 }) {
   const clubApi = useClubProfile();
   if (!m) return <div className="dz-read dz-read-empty">Wähle links eine Nachricht aus.</div>;
-  const faces = msgPlayers(g, m);
+  const faces = msgPlayers(g, m, READER_FACES);
   const p = faces[0] ?? null;
   // Namen im Text als Links (Wunsch Pascal): volle Namen überall, Nachnamen der Spieler der Nachricht und des eigenen Kaders.
   const people = [...faces, ...(g.clubs[g.managedClubId]?.playerIds ?? []).map((id) => g.players[id]).filter(Boolean)];
@@ -226,20 +229,9 @@ function Reader({ g, m, onGoto, onWatch, onChange, openPlayer }: {
         {m.shortText && m.shortText !== m.bodyText && <p className="dz-rlead"><LinkedText g={g} text={m.shortText} people={people} /></p>}
         {photo && <img className={`dz-rphoto${own ? ' own' : ''}`} src={photo} alt={own ? (g.players[own.pid] ?? g.youthPlayers[own.pid])?.fullName ?? '' : ''} decoding="async" draggable={false} />}
         <p className="dz-rbody"><LinkedText g={g} text={m.bodyText} people={people} /></p>
-      </div>
-      {/* Entscheidung außerhalb des Textscrollers: immer sichtbar, egal wie lang Text/Foto sind. */}
-      {hasEventChoices(m) && <div className="dz-rdecide"><EventChoices g={g} msg={m} onDone={onChange} row /></div>}
-      <div className="dz-rfoot">
-        <div className="dz-rlinks">
-          {matchId && <button className="b3" onClick={() => onWatch(matchId)}>Spielbericht</button>}
-          {p && faces.length === 1 && <button className="b3" onClick={() => openPlayer(p.id)}>Spielerprofil</button>}
-          {p && m.category === 'contract' && p.clubId === g.managedClubId && !p.isYouth && g.players[p.id] && (
-            <button className="b3" onClick={() => openContractScreen({ kind: 'renew', pid: p.id })}>Neuen Vertrag verhandeln</button>
-          )}
-          {links.map((l) => <button key={l.label} className="b3" title={l.title} onClick={() => go(l)}>{l.label}</button>)}
-        </div>
+        {/* Gesichter hängen unten an der Nachricht (Wunsch Pascal): im Lesefluss, scrollen mit, nie über dem Text. */}
         {faces.length > 0 && (
-          <div className={`dz-rfaces n${faces.length}`}>
+          <div className={`dz-rfaces n${Math.min(faces.length, 4)}`}>
             {faces.map((f) => {
               const fx = m.moraleFx?.find((x) => x.pid === f.id);
               return (
@@ -258,6 +250,18 @@ function Reader({ g, m, onGoto, onWatch, onChange, openPlayer }: {
             })}
           </div>
         )}
+      </div>
+      {/* Entscheidung außerhalb des Textscrollers: immer sichtbar, egal wie lang Text/Foto sind. */}
+      {hasEventChoices(m) && <div className="dz-rdecide"><EventChoices g={g} msg={m} onDone={onChange} row /></div>}
+      <div className="dz-rfoot">
+        <div className="dz-rlinks">
+          {matchId && <button className="b3" onClick={() => onWatch(matchId)}>Spielbericht</button>}
+          {p && faces.length === 1 && <button className="b3" onClick={() => openPlayer(p.id)}>Spielerprofil</button>}
+          {p && m.category === 'contract' && p.clubId === g.managedClubId && !p.isYouth && g.players[p.id] && (
+            <button className="b3" onClick={() => openContractScreen({ kind: 'renew', pid: p.id })}>Neuen Vertrag verhandeln</button>
+          )}
+          {links.map((l) => <button key={l.label} className="b3" title={l.title} onClick={() => go(l)}>{l.label}</button>)}
+        </div>
       </div>
     </article>
   );

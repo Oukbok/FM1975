@@ -30,7 +30,8 @@ function otherBearer(text: string, p: Player): boolean {
   return false;
 }
 
-export function messagePlayers(g: Game, m: InboxMessage): Player[] {
+/** max: wie viele Spieler höchstens (Standard 4; der Nachrichtenleser zeigt alle, z. B. 7 abgestellte Nationalspieler). */
+export function messagePlayers(g: Game, m: InboxMessage, max = 4): Player[] {
   const out: Player[] = [];
   const add = (p: Player | null) => { if (p && !out.some((x) => x.id === p.id || x.fullName === p.fullName)) out.push(p); };
   add(pById(g, m.relatedId));
@@ -54,7 +55,7 @@ export function messagePlayers(g: Game, m: InboxMessage): Player[] {
     }
     hits.sort((a, b) => a[0] - b[0]).forEach(([, p]) => add(p));
   }
-  return out.slice(0, 4);
+  return out.slice(0, max);
 }
 
 const scoreOf = (p: Player) => (typeof p.moraleScore === 'number' && Number.isFinite(p.moraleScore) ? p.moraleScore : moraleScoreOf(p.morale));

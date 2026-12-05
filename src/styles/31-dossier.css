@@ -321,7 +321,7 @@ body { background: var(--paper-page); }
 .dz-rmeta { border-bottom-color: rgba(20, 28, 40, 0.18); }
 .dz-rlead { color: var(--text); }
 .dz-rbody { color: var(--text-2); }
-.dz-rfoot, .dz-rdecide { border-top-color: rgba(20, 28, 40, 0.18); }
+.dz-rfoot, .dz-rdecide, .dz-rfaces { border-top-color: rgba(20, 28, 40, 0.18); }
 /* ---- Newscenter im Geräterahmen ab 1980 (views/office/dash/Newscenter.tsx `newsFrame`) ----------
    Wunsch Pascal 12/2026: bis 1979 Akte, dann je Jahrzehnt ein Gerät. Das Gerät ist ein ganzes Bild in
    Originalproportion (nichts gedehnt oder zusammengesetzt, 4.12.2026), so groß, wie die Mittelspalte
