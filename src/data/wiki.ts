@@ -4683,15 +4683,16 @@ selbst an (dein Spieltag, Auslosung, Briefing, Ereignis mit Entscheidung, Saison
 Popups (Auslosung, Briefing, Textmodus, Spielbericht) erscheinen nie zusammen mit ihm.
 
 ## Monatskalender: Raster oder Liste
-Unter **Zentrale › Kalender** siehst du den Monat wahlweise als **Raster** (Mo–So) oder als **Liste**; du
+Unter **Zentrale › Kalender** liegt der Monat als **Ringblock** auf dem Schreibtisch, wahlweise als **Raster** (Mo–So) oder als **Liste**; du
 blätterst mit den Pfeilen **‹** / **›**, **Heute** springt zurück zum aktuellen Monat. Die Wahl Raster/Liste merkt sich das Spiel.
 
-- **Heute** hat ein helles, gefülltes Datumsfeld und das Etikett „Heute“; **vergangene Tage** sind gedimmt.
-- Im **Raster** steht je Tag der wichtigste Termin als gut lesbare Zeile: oben das **Kürzel** (Liga, Pokal, EC, Halle,
-  TL = Trainingslager, Test, Auslosung, Transfers …), darunter Gegner mit (H)/(A) und nach dem Spiel das Ergebnis.
-  **+2** zeigt weitere Termine an (der Mauszeiger auf dem Tag zeigt alle). Eine **feine Farbkante** links unterscheidet
-  die Wettbewerbe (Liga hell, Pokal gold, Europapokal blau, Halle/Trainingslager grün); die Legende steht unter dem Raster.
-- Die **Liste** zeigt alle Termine des Monats Tag für Tag – Spiele mit Wappen, Wettbewerb und Ergebnis.
+- **Heute** hat ein dunkelblaues, gefülltes Datumsfeld und das Etikett „Heute“; **vergangene Tage** sind ausgegraut.
+- **Eigene Spiele** sind dunkelblaue Kacheln: oben der Wettbewerb (1. Liga, Pokal, Europapokal …), darunter Wappen und
+  Gegner, Heimspiel oder Auswärts und die Runde, unten das **Ergebnis aus deiner Sicht** (2:1 = ihr habt 2 Tore geschossen)
+  mit **Sieg**, **Remis** oder **Niederlage** – vor dem Spiel „in 3 Tagen“. Vergangene Spiele sind grau.
+- Die übrigen Termine eines Tages stehen in Worten darunter, z. B. „2 Jugendspiele“ oder „Auslosung Europa-Pokal“
+  (der Mauszeiger auf dem Tag zeigt alle).
+- Die **Liste** zeigt alle Termine des Monats Tag für Tag – Spiele mit Wappen, Wettbewerb und Ergebnis aus deiner Sicht.
 
 Im Kalender stehen: **eigene Spiele** (Liga, Pokal, Europapokal, Testspiel), die übrigen Spieltage,
 **Auslosungen** (Pokal, Europapokal), **Transferfenster** (öffnet/schließt) und am Tag danach die **Transferbilanz**,
@@ -4702,9 +4703,18 @@ Spiele und Spielfeste deiner **Jugendmannschaften**, **Vertragsenden** im Kader 
 
 **Ein Klick** auf einen Tag oder Termin springt zur passenden Seite: Spielplan, Pokal, International, Transfermarkt,
 Kader (Bewertung), Trainingslager, Halle, Auszeichnungen, Budget, Jugendwettbewerbe, Verträge oder Briefing.
-Rechts unter **Termine** stehen deine geplanten Aktivitäten und die nächsten Termine aus derselben Quelle.
+## Vorschläge des Co-Trainers
+Rechts neben dem Kalender legt dir der Co-Trainer drei Karten hin, je mit Termin, Begründung, Kosten oder Erlös,
+Wirkung und Kontostand danach:
+- **Trainingslager** im nächsten offenen Fenster (Winterpause, sonst Sommervorbereitung): ein passendes Ziel – im Winter
+  bevorzugt im Süden, solange es höchstens 3 % deines Kontos kostet, sonst das günstigste Ziel. **Buchen** bucht es sofort
+  (7 Tage im Winter, 9 im Sommer, 2 Testspiele, alle Profis); **Anpassen** öffnet den Planer unter Training › Trainingslager.
+- **Teambuilding** ein bis drei Tage vor dem nächsten Spiel; nach drei Spielen ohne Sieg oder zwei Niederlagen sagt er es dazu.
+- **Freundschaftsspiel** am freien Tag mit dem größten Abstand zu den Pflichtspielen (nicht an Weihnachten, Silvester, Neujahr).
 
-Im **Planungsmodus** („Starttag wählen“) wählst du im Raster einen freien Tag; belegte Tage (Spiele, Halle,
+**Einplanen** legt die Aktivität gleich an diesem Tag an. Ist schon etwas eingeplant, zeigt die Karte es mit **Stornieren**.
+
+Mit **Selbst planen** wählst du Typ, Dauer und einen freien Starttag im Raster selbst; belegte Tage (Spiele, Halle,
 Trainingslager, andere Aktivitäten) lassen sich nicht wählen. Eine helle Markierung zeigt den gewählten Zeitraum, eine rote eine Kollision.
 
 ## Aktivitäten planen
@@ -4724,7 +4734,7 @@ Spiel und keiner anderen Aktivität** kollidieren.
   ist (Tagesablauf \`processDay\` in game/day.ts). Der Erlös eines Freundschaftsspiels wird dann als Einnahme gebucht.
 - Alle Datumsberechnungen laufen konsequent in **UTC**.
 
-**Trainingslager** werden nicht mehr hier, sondern unter **Training › Trainingslager** gebucht (siehe Artikel „Trainingslager“).
+**Trainingslager** planst du ausführlich unter **Training › Trainingslager** (siehe Artikel „Trainingslager“); der Vorschlag im Kalender bucht dieselbe Art Lager.
 Zugesagte Hallenturniere und gebuchte Lager erscheinen im Kalender als belegte Tage.`,
   },
   {
