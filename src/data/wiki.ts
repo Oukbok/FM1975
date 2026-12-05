@@ -4272,7 +4272,7 @@ Neben den **Derbygegnern** aus der Region (gleiche Stadt oder dieselbe Region, h
 | Titelkampf (die beiden Ersten trennen höchstens drei Punkte) | +24 (verloren), +19 (gewonnen) |
 | Gewonnenes Finale | +18 |
 | Aufstiegsrennen (2. Liga und tiefer) | +16 |
-| Du holst den Liebling eines anderen Vereins | +10 bis +16 |
+| Du holst den Liebling eines anderen Vereins (mit Verdiensten dort) | +10 bis +16 |
 | Pokal-Aus ab dem Viertelfinale | +8 |
 | Niederlage mit vier Toren Unterschied | +7 |
 | Sieg mit vier Toren Unterschied | +4 |
@@ -4305,8 +4305,10 @@ Jede Gruppe hat einen Anteil an der Kurve und eine eigene Laune. Weicht die Laun
 Beim Saisonwechsel wandern die Anteile Richtung Epoche: Neue Gruppen gründen sich (mit Nachricht), alte lösen sich auf. Seltene Ereignisse: **Choreo** der Ultras bei bester Laune (Stimmung +2), **Stimmungsboykott** bei schlechter Laune (−2), **Polizeiwarnung** vor unruhigen Hooligans, **Jubiläen** von Fanclubs.
 
 ## Publikumslieblinge und Identifikationsfiguren
-- **Publikumsliebling:** mindestens sechs Spielzeiten am Stück im Verein.
-- **Identifikationsfigur:** acht Spielzeiten am Stück und sehr vereinstreu (Merkmal im Spielerprofil).
+Lange dabei zu sein reicht nicht – ein Liebling muss **Besonderes geleistet** haben.
+- **Publikumsliebling:** mindestens sechs Spielzeiten am Stück und 150 Pflichtspiele für den Verein, dazu mindestens ein Verdienst: starker Notenschnitt (etwa die besten 15 % der Stammspieler), 60 Tore, 300 Einsätze, Kapitän oder ein großer Titel (Meisterschaft, Landespokal, Europapokal) mit dem Verein.
+- **Identifikationsfigur:** dieselben Verdienste, acht Spielzeiten am Stück und sehr vereinstreu (Merkmal im Spielerprofil).
+Etwa ein Spieler je Verein erfüllt das.
 
 Im Kader heben sie die Fan-Stimmung: +1,5 je Identifikationsfigur, +0,75 je Publikumsliebling (höchstens +4,5 auf den Zielwert); bei Fanclubs und Ultras zusätzlich die Gruppenlaune.
 

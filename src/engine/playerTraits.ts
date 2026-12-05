@@ -36,6 +36,35 @@ export function seasonsAtClub(p: Player): number {
   return n;
 }
 
+/** Bilanz beim aktuellen Verein (Spielzeiten am Stück, Einsätze, Tore, Notenschnitt 0–10) aus den Karrierestationen. */
+export interface ClubMerit { seasons: number; apps: number; goals: number; rating: number; seasonList: string[] }
+export function clubMerit(p: Player): ClubMerit {
+  const st = p.history?.stations ?? [];
+  const m: ClubMerit = { seasons: 0, apps: 0, goals: 0, rating: 0, seasonList: [] };
+  let rs = 0;
+  for (let i = st.length - 1; i >= 0 && st[i].clubId === p.clubId; i--) {
+    m.seasons++; m.apps += st[i].appearances; m.goals += st[i].goals; rs += (st[i].averageRating || 0) * st[i].appearances; m.seasonList.push(st[i].season);
+  }
+  m.rating = m.apps ? rs / m.apps : 0;
+  return m;
+}
+
+/** Mindestens 150 Pflichtspiele für den Verein – darunter wird niemand zum Publikumsliebling. */
+export const MERIT_MIN_APPS = 150;
+/**
+ * Besondere Leistung für den Verein (Wunsch Pascal 12/2026: nicht jeder, der lange bleibt, wird Liebling):
+ * Notenschnitt ≥ 5,9 (etwa die besten 15 % der Stammspieler), ≥ 60 Tore oder ≥ 300 Einsätze (Rekordspieler).
+ * Kapitän und Titel prüft game/rivalryGame.ts zusätzlich (brauchen den Spielstand).
+ */
+export function meritReasons(m: ClubMerit): string[] {
+  if (m.apps < MERIT_MIN_APPS) return [];
+  const r: string[] = [];
+  if (m.rating >= 5.9) r.push('starke Leistungen');
+  if (m.goals >= 60) r.push(`${m.goals} Tore`);
+  if (m.apps >= 300) r.push(`${m.apps} Einsätze`);
+  return r;
+}
+
 /** Edeljoker: Zufall aus der ID, eher Angreifer. */
 function isJoker(p: Player): boolean {
   const pos = p.naturalPosition;
@@ -48,7 +77,7 @@ function isJoker(p: Player): boolean {
  * Schwellen so, dass etwa 30 % der Spieler keins haben (`tests/traits-test.ts`).
  */
 const RULES: [TraitKey, (p: Player) => boolean][] = [
-  ['identifikationsfigur', (p) => personaOf(p).loyalitaet >= 80 && seasonsAtClub(p) >= 8],
+  ['identifikationsfigur', (p) => personaOf(p).loyalitaet >= 80 && seasonsAtClub(p) >= 8 && meritReasons(clubMerit(p)).length > 0],
   ['vorzeigeprofi', (p) => (p.development?.professionalism ?? 50) >= 80],
   ['hitzkopf', (p) => p.attributes.aggression >= 72 && (p.development?.professionalism ?? 50) < 45],
   ['mentalitaetsmonster', (p) => (p.attributes.leadership ?? 50) >= 72 && (p.development?.bigMatchTemperament ?? 55) >= 80],

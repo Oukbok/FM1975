@@ -884,7 +884,7 @@ export const INFO_TEXTS = {
   },
   publikumsliebling: {
     title: 'Publikumslieblinge',
-    text: 'Spieler, die seit vielen Jahren im Verein sind. Besonders treue werden zur Identifikationsfigur. Sie heben die Fan-Stimmung; ein Verkauf – erst recht an einen Rivalen – verärgert die Anhänger.',
+    text: 'Spieler, die seit vielen Jahren im Verein sind und Besonderes geleistet haben: starke Leistungen, viele Tore, sehr viele Einsätze, Kapitänsamt oder ein großer Titel. Besonders treue werden zur Identifikationsfigur. Sie heben die Fan-Stimmung; ein Verkauf – erst recht an einen Rivalen – verärgert die Anhänger.',
     wiki: 'environment-rivals',
   },
   leitbild: {

@@ -7,7 +7,7 @@ export const TRAIT_TEXT: Record<TraitKey, { label: string; text: string }> = {
   genuegsam: { label: 'Genügsam', text: 'Das Gehalt ist ihm nicht so wichtig. Er gibt sich mit weniger zufrieden und verzichtet in schweren Zeiten eher.' },
   legionaer: { label: 'Legionär', text: 'Er zieht gern weiter. Kurze Verträge sind ihm lieber, nach ein paar Jahren am selben Ort wird er unruhig, und das Ausland reizt ihn.' },
   vereinstreu: { label: 'Vereinstreu', text: 'Er hängt an seinem Verein. Bei Vertragsverlängerungen kommt er dir entgegen und wechselt nie zum Erzrivalen.' },
-  identifikationsfigur: { label: 'Identifikationsfigur', text: 'Seit vielen Jahren im Verein und den Fans ans Herz gewachsen. Ein Verkauf würde die Anhänger verärgern.' },
+  identifikationsfigur: { label: 'Identifikationsfigur', text: 'Seit vielen Jahren im Verein, mit großen Verdiensten, und den Fans ans Herz gewachsen. Ein Verkauf würde die Anhänger verärgern.' },
   heimatverbunden: { label: 'Heimatverbunden', text: 'Er fühlt sich in seiner Region zu Hause. Das Ausland reizt ihn kaum, und gegen Karriereende zieht es ihn zurück.' },
   karrierist: { label: 'Karrierist', text: 'Er will ganz nach oben. Er trainiert härter, wird auf der Bank schneller unzufrieden und schaut sich nach größeren Vereinen um.' },
   familienmensch: { label: 'Familienmensch', text: 'Die Familie geht vor. Weite Umzüge kommen kaum in Frage, dafür ist er ausgeglichen.' },
