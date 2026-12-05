@@ -115,7 +115,7 @@ for (const { results } of ceremonies) for (const r of results) {
   }
 }
 console.log(`Anteil Training an den positiven Beiträgen: ${Math.round(trainPos / allPos * 100)} % (Alter ${Math.round(agePos / allPos * 100)} %)`);
-expect(trainPos / allPos >= 0.5, 'Training ist nicht der Hauptanteil der Entwicklung');
+expect(trainPos / allPos >= 0.65 && trainPos / allPos <= 0.85, 'Training soll etwa drei Viertel der Entwicklung ausmachen (Wunsch Pascal)');
 // Alter: Jüngere wachsen nie langsamer als Ältere.
 for (let a = 17; a < 36; a++) expect(baseWeeklyRate(a, 0) >= baseWeeklyRate(a + 1, 0), `Alterskurve steigt von ${a} auf ${a + 1}`);
 // Pfeilverteilung: Summe trifft die Veränderung, Skala begrenzt, keine Richtung umgedreht.

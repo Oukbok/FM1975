@@ -88,6 +88,7 @@ export function reasonText(k: string, v: number, p: Pick<Player, 'age'>, log?: D
       return big ? `Alter ${p.age}: körperlich ausgereift, die Fortschritte werden deutlich kleiner` : `Alter ${p.age}: körperlich ausgereift, die Fortschritte werden kleiner`;
     }
     case 'grundtraining': return log && log.weeks > 0 ? `Training: ${log.weeks} Wochen Einheiten mit der Mannschaft` : 'Training mit der Mannschaft';
+    case 'reifung': return 'natürliche Reifung: Körper und Spielverständnis wachsen mit';
     case 'verletzt': return log && log.inj >= 7 ? `${Math.round(log.inj / 7)} Wochen verletzt: Reha statt Training` : 'verletzt: Reha statt Training';
     case 'sonstige': return up ? 'kleinere Einflüsse zusammen' : 'kleinere Bremsen zusammen';
     case 'abbau': return `Alter ${p.age}: natürlicher Abbau`;
