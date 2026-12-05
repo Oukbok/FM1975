@@ -1,7 +1,7 @@
 // Reiter „Allgemein“ (Vorbild EA Fussball Manager, Umbau Wunsch Pascal 12/2026): oben links eine halb
 // breite Tabelle mit so vielen Zeilen, wie es Persönlichkeitswerte gibt (Gesprochene Sprachen mit
-// Sprachkurs, Karrierephase, Merkmale, Mentor, Disziplin, Länderspiele, Halle – freie Zeilen bleiben
-// leer), rechts daneben die Persönlichkeit (acht Werte mit 5-Stufen-Skala, früher Reiter „Charakter“),
+// Sprachkurs, Karrierephase, Merkmale, Mentor, Disziplin, Länderspiele, Halle; freie Plätze füllen
+// Verletzungsanfälligkeit, Verletzungen und Höchste Stärke – Wunsch Pascal 12/2026, Mockup 4), rechts daneben die Persönlichkeit (acht Werte mit 5-Stufen-Skala, früher Reiter „Charakter“),
 // darunter die Kacheln Alter/Größe/Gewicht/Erfahrung/(frei) und Status/Fitness/Frische/Moral/Form.
 // Erklärungen erscheinen nach 1 s Stillstand über einer Zeile (ui/RestTip.tsx), Texte in data/profileTips.ts.
 import type { ReactNode } from 'react';
@@ -20,7 +20,9 @@ import {
 } from '../status';
 import { AVAIL_DE, Section, utcDate } from './shared';
 import { disciplineText } from './profileData';
-import { attrSpan, type Span } from '../../game/knowledge';
+import { attrSpan, ovSpan, type Span } from '../../game/knowledge';
+import { hiddenFor } from '../../game/hiddenTraits';
+import { peakOf } from '../../engine/teamBoost';
 import { EstValue } from '../EstValue';
 import { characterViewOf, type CharacterEntry, type CharacterLevel, type CharacterView } from '../../game/characterView';
 import { knowWord } from '../../game/playerPool';
@@ -75,6 +77,40 @@ function attrEntry(label: string, s: Span, unknown: boolean): Pick<CharacterEntr
   return { label, level: lo, levelHi: hi, word: `${LEVEL_WORDS[lo - 1]} bis ${LEVEL_WORDS[hi - 1]}` };
 }
 
+const MONTH = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];
+/** „Nov. 1985“ aus einem ISO-Datum (UTC). */
+const monthYear = (iso: string) => { const d = new Date(iso); return `${MONTH[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+
+/**
+ * Freie Zeilen „Gesundheit & Höchststand“ (Wunsch Pascal 12/2026, Mockup 4): Verletzungsanfälligkeit nur als
+ * Einschätzung (verdeckter Wert, game/hiddenTraits.ts), Verletzungen der Karriere (engine/history.ts, höchstens
+ * 30 gemerkt) und die höchste je erreichte Stärke (engine/teamBoost.ts `peakOf`; fremde Spieler als Spanne).
+ */
+function healthRows(g: Parameters<typeof hiddenFor>[0], p: Player): ReactNode[] {
+  const hid = hiddenFor(g, p, 'verletzung');
+  const inj = p.history?.injuries ?? [];
+  const last = inj[inj.length - 1];
+  const peak = peakOf(p);
+  const own = !!g && p.clubId === g.managedClubId;
+  const ov = own ? { lo: p.overall, hi: p.overall, mid: p.overall, exact: true } as Span : ovSpan(p, g);
+  const up = peak - p.overall;
+  const peakS: Span = { lo: Math.min(99, ov.lo + up), hi: Math.min(99, ov.hi + up), mid: Math.min(99, ov.mid + up), exact: ov.exact };
+  const at = (p.development.abilityHistory ?? []).find((h) => h.ability >= peak);
+  return [
+    <Row key="injp" label="Verletzungsanfälligkeit" tip={PROFILE_TIP.anfaelligkeit}>
+      {hid.word ?? <span className="dim">noch kein Urteil</span>}
+      <span className="dim">&nbsp;· {hid.source === 'Trainerteam' ? 'Einschätzung Ärzte' : 'Scouts'}{hid.word && hid.certainty !== 'gesichert' ? `, ${hid.certainty}` : ''}</span>
+    </Row>,
+    <Row key="inj" label="Verletzungen" tip={PROFILE_TIP.verletzungen}>
+      {inj.length ? <>{inj.length}{inj.length >= 30 ? '+' : ''} in der Karriere<span className="dim">&nbsp;· zuletzt {monthYear(last.date)}</span></> : <span className="dim">noch keine</span>}
+    </Row>,
+    <Row key="peak" label="Höchste Stärke" tip={PROFILE_TIP.hoechststaerke}>
+      <EstValue s={peakS} color={false} />
+      <span className="dim">&nbsp;· {up > 0 ? `${at ? `erreicht ${new Date(at.date).getUTCFullYear()}, ` : ''}seitdem −${up}` : 'aktuell'}</span>
+    </Row>,
+  ];
+}
+
 /** Fortschritt in der Landessprache in Worten (ohne Prozent). */
 const learnWord = (x: number) => (x < 0.35 ? 'erste Brocken' : x < 0.7 ? 'Grundkenntnisse' : 'fast fließend');
 
@@ -127,6 +163,7 @@ export default function GeneralTab({ p }: { p: Player }) {
   rows.push(<Row key="disc" label="Disziplin" tip={PROFILE_TIP.disziplin}>{disciplineText(p)}</Row>);
   if (p.intl?.caps) rows.push(<Row key="intl" label="Länderspiele" tip={PROFILE_TIP.laenderspiele}>{p.intl.caps} · {p.intl.goals} Tore{p.intl.tourn?.length ? <span className="dim"> · {p.intl.tourn.map((x) => `${x.t} (${x.res})`).join(', ')}</span> : null}</Row>);
   if (hall) rows.push(<Row key="hall" label="Halle" tip={PROFILE_TIP.halle}>{isHallSpecialist(g!, p.id) ? <b>Hallenspezialist · </b> : null}{hall.r.g} Tore in {hall.r.t} Turnieren<span className="dim">&nbsp;· Hallenruf {hall.ruf}</span></Row>);
+  for (const r of healthRows(g, p)) if (rows.length < ROWS) rows.push(r);
   while (rows.length < ROWS) rows.push(<div key={`leer${rows.length}`} className="pp-line pp2-row pp2-row-empty"><span className="pp-line-lbl">&nbsp;</span><span /></div>);
 
   return (
