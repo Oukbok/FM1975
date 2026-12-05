@@ -4,6 +4,8 @@ import { InboxMessage } from '../../types';
 import { Game } from '../../game/state';
 import { chooseEventOption } from '../../game/eventsGame';
 import { openContractScreen } from '../../screens/contract/contractOpen';
+import Icon from '../../components/Icon';
+import { eventResult } from './eventResult';
 
 /** Hat die Nachricht eine offene Entscheidung oder ein Ergebnis, das EventChoices zeigt? */
 export function hasEventChoices(msg: InboxMessage): boolean {
@@ -16,7 +18,11 @@ export function hasEventChoices(msg: InboxMessage): boolean {
  */
 export function EventChoices({ g, msg, onDone, row = false }: { g: Game; msg: InboxMessage; onDone?: () => void; row?: boolean }) {
   const [, tick] = useState(0);
-  if (msg.resultText) return <div className="ev-result"><LinkedText g={g} text={msg.resultText} /></div>;
+  if (msg.resultText) {
+    // Eine kurze farbige Zeile (Wunsch Pascal 12/2026), voller Text beim Darüberfahren.
+    const r = eventResult(msg);
+    return <div className={`ev-result ${r.tone}`} title={msg.resultText}><Icon name={r.tone === 'ok' ? 'check' : r.tone === 'no' ? 'close' : 'info'} size="1.15em" /><span><LinkedText g={g} text={r.text} /></span></div>;
+  }
   if (!msg.choices?.length || !msg.eventRef || msg.eventRef.resolved) return null;
   return (
     <div className={`ev-choices ${row ? 'ev-row' : ''}`}>
