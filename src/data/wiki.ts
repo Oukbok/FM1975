@@ -4214,7 +4214,7 @@ Daneben stehen die **Kennzahlen** derselben fünf Saisons als kleine Balken: **E
     title: 'Vereinsumfeld — Fans, Mitglieder, Medien, Vorstand',
     keywords: ['fans', 'stimmung', 'mitglieder', 'medien', 'vorstand', 'vertrauen', 'leitbild', 'identität', 'derby', 'rivalen', 'fankultur', 'saisonziel', 'ticketpreis'],
     body: `## Stimmung als Zustand
-Die **Fan-Stimmung** (0–100) wird jeden Monat fortgeschrieben: Ergebnisse der letzten Spiele, **Derbys** gegen Rivalen aus der Region (gleiche Stadt oder dieselbe Region und höchstens 160 km Luftlinie entfernt), das **Leitbild** des Vereins und zu hohe **Eintrittspreise** bewegen sie. Gute Stimmung füllt das Stadion langsam, schlechte leert es.
+Die **Fan-Stimmung** (0–100) wird jeden Monat fortgeschrieben: Ergebnisse der letzten Spiele, **Derbys** gegen Rivalen aus der Region (gleiche Stadt oder dieselbe Region und höchstens 160 km Luftlinie entfernt) und gegen Rivalen aus der Spielgeschichte, das **Leitbild** des Vereins, zu hohe **Eintrittspreise**, **Publikumslieblinge** im Kader und die Laune der **Fanszene** bewegen sie (siehe „Rivalitäten, Fanszene und Publikumslieblinge“). Gute Stimmung füllt das Stadion langsam, schlechte leert es.
 
 ## Leitbild (Identität)
 Jeder Verein hat ein Leitbild, das die Fans erwarten:
@@ -4245,6 +4245,69 @@ Die Mitgliederzahl ist echt: Sie wächst mit Erfolg, guter Stimmung und der Fank
 
 ## Die Fankurve
 Unter **Verein → Fans** zeigt eine gezeichnete Stehtribüne, wie es um deine Anhänger steht: Je besser Stimmung und Auslastung, desto mehr Fans (6 bis 32 Figuren). Stimmung und die letzten fünf Spiele bestimmen das Gemüt – jubelnd mit erhobenen Armen, Schal oder Fahne, gelassen oder enttäuscht mit verschränkten Armen. Bei Euphorie hängen Fahnen und ein Spruchband, bei großem Ärger ein Protestbanner. Die Ausstattung folgt der Epoche: Kutte und Wollmütze in den 70ern und 80ern, Schals ab den 90ern, Handys ab 2010.`,
+  },
+  {
+    id: 'environment-rivals',
+    category: 'environment',
+    title: 'Rivalitäten, Fanszene und Publikumslieblinge',
+    keywords: ['rivale', 'rivalität', 'erzfeind', 'derby', 'finale', 'titelkampf', 'idol', 'verrat', 'fanszene', 'fanclub', 'ultras', 'hooligans', 'familienblock', 'online', 'choreo', 'boykott', 'publikumsliebling', 'identifikationsfigur'],
+    body: `## Rivalitäten aus der Geschichte
+Neben den **Derbygegnern** aus der Region (gleiche Stadt oder dieselbe Region, höchstens 160 km entfernt) entstehen Rivalitäten aus dem, was in deinem Spiel passiert. Jede Rivalität hat eine **Hitze** von 0 bis 100:
+
+| Anlass | Hitze |
+|---|---|
+| Verlorenes Finale (Landespokal, Europapokal) | +38 |
+| Publikumsliebling wechselt direkt zum Gegner | bis +36 (zum Rivalen mehr, Publikumsliebling halb so viel wie Identifikationsfigur) |
+| Titelkampf (die beiden Ersten trennen höchstens drei Punkte) | +24 (verloren), +19 (gewonnen) |
+| Gewonnenes Finale | +18 |
+| Aufstiegsrennen (2. Liga und tiefer) | +16 |
+| Du holst den Liebling eines anderen Vereins | +10 bis +16 |
+| Pokal-Aus ab dem Viertelfinale | +8 |
+| Niederlage mit vier Toren Unterschied | +7 |
+| Sieg mit vier Toren Unterschied | +4 |
+
+Je heißer eine Rivalität schon ist, desto weniger kommt dazu. **Stufen:** unter 40 Spannung, ab 40 **Rivalität**, ab 70 **Erzfeind**. Höchstens acht Rivalitäten werden gemerkt.
+
+**Abkühlen:** Eine Saison ohne neuen Anlass kostet ein Viertel der Hitze und 3 Punkte. Unter 12 ist die Rivalität vergessen – außer sie war einmal ein Erzfeind: Dann bleibt ein Sockel von 20, ein großes Finale vergessen die Fans nie ganz.
+
+## Was Rivalitäten bewirken
+- **Fan-Stimmung:** Ab der Stufe Rivalität zählt ein Spiel wie ein Derby (Sieg/Niederlage ±8 Punkte auf den Zielwert, bei Rivalitäten 55–125 % davon nach Hitze).
+- **Sicherheit:** Heimspiele gegen Rivalen gelten als Hochrisikospiel (Polizeigebühr, höheres Risiko von Ausschreitungen).
+- **Spielerwechsel:** Ein **Erzfeind** gilt für Spieler als Erzrivale – in beide Richtungen. Vereinstreue Spieler wechseln nicht dorthin.
+- Vor Spielen gegen Rivalen kann die Polizei vor Krawallen warnen (1980er/90er häufiger).
+
+Alles unter **Verein › Fans › Rivalitäten**: Liste nach Hitze, Geschichte der Anlässe und der direkte Vergleich.
+
+## Fanszene je Epoche
+Die Kurve besteht aus Gruppen, die mit der Zeit kommen und gehen (Verein › Fans › Fanszene):
+
+| Gruppe | Wann | Achtet auf |
+|---|---|---|
+| Fanclubs | immer, prägend bis Mitte der 80er | Ergebnisse, Tradition, Publikumslieblinge |
+| Hooligans | ab 1977, Höhepunkt 1982–1992, ab 2010 nur noch ein Rest | Derbys und Rivalen |
+| Ultras | Italien schon vor 1975, Südeuropa ab Mitte der 80er, Deutschland/Mitteleuropa ab Mitte der 90er, England erst ab 2012 und klein | günstige Stehplätze, Derbysiege, Treue – gegen Investoren, Namensrechte, teure Karten |
+| Familien & Sitzplatz | ab 1990 | Sicherheit, Komfort, faire Preise |
+| Online-Fans | ab 2005 | die letzten Ergebnisse – Hype und Krise |
+
+Jede Gruppe hat einen Anteil an der Kurve und eine eigene Laune. Weicht die Laune der Szene von der Fan-Stimmung ab, zieht sie diese mit (höchstens ±6 Punkte auf den Zielwert). Hooligans und verärgerte Ultras erhöhen das Risiko von Ausschreitungen (bis × 1,8), ein großer Familienblock senkt es.
+
+Beim Saisonwechsel wandern die Anteile Richtung Epoche: Neue Gruppen gründen sich (mit Nachricht), alte lösen sich auf. Seltene Ereignisse: **Choreo** der Ultras bei bester Laune (Stimmung +2), **Stimmungsboykott** bei schlechter Laune (−2), **Polizeiwarnung** vor unruhigen Hooligans, **Jubiläen** von Fanclubs.
+
+## Publikumslieblinge und Identifikationsfiguren
+- **Publikumsliebling:** mindestens sechs Spielzeiten am Stück im Verein.
+- **Identifikationsfigur:** acht Spielzeiten am Stück und sehr vereinstreu (Merkmal im Spielerprofil).
+
+Im Kader heben sie die Fan-Stimmung: +1,5 je Identifikationsfigur, +0,75 je Publikumsliebling (höchstens +4,5 auf den Zielwert); bei Fanclubs und Ultras zusätzlich die Gruppenlaune.
+
+Verlässt einer den Verein:
+| Wohin | Fan-Stimmung sofort | Rivalität |
+|---|---|---|
+| zu einem Rivalen | −12 | heftig (Erzfeind möglich, Nachricht „Verrat!“) |
+| zu einem anderen Verein im Land | −6 | Spannung mit dem neuen Verein |
+| ins Ausland | −4 | – |
+| vereinslos | −3 | – |
+| Karriereende | +3 (Abschied) | – |
+Für Publikumslieblinge gilt jeweils die Hälfte. Verliehene Spieler zählen nicht als Abgang.`,
   },
   {
     id: 'environment-events',

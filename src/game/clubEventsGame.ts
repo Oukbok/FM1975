@@ -21,6 +21,7 @@ import { generateYouthPlayer } from '../engine/youth';
 import { setAttendanceEuphoria } from '../data/history';
 import { Club, InboxMessage, MessageChoice, Player } from '../types';
 import { fmtFullDM } from '../ui/format';
+import { isRivalOfMine } from './rivalryGame';
 import { ensureEnvironment } from './environmentGame';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { Game } from './state';
@@ -45,13 +46,13 @@ interface ClubEvent {
 
 /** Rivale, gegen den das nächste eigene Spiel der kommenden 28 Tage geht (sonst null). */
 function nextDerbyRival(c: Ctx): string | null {
-  const rivals = new Set(ensureEnvironment(c.g).rivals);
-  if (!rivals.size) return null;
+  const env = ensureEnvironment(c.g);
+  if (!env.rivals.length && !env.feuds?.length) return null;
   const until = CalendarEngine.addDays(c.today, 28);
   const next = c.g.fixtures.filter((m) => m.status !== 'finished' && m.date > c.today && m.date <= until && (m.homeClubId === c.club.id || m.awayClubId === c.club.id))
     .sort((a, b) => a.date.localeCompare(b.date))[0];
   const opp = next ? (next.homeClubId === c.club.id ? next.awayClubId : next.homeClubId) : null;
-  return opp && rivals.has(opp) ? opp : null;
+  return opp && isRivalOfMine(c.g, opp) ? opp : null; // auch Rivalitäten aus der Spielgeschichte (game/rivalryGame.ts)
 }
 
 function lostStreak(g: Game, clubId: string): number {

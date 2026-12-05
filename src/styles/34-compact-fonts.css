@@ -861,6 +861,11 @@
 [data-fs] .spf-list { font-size: var(--fs-s); }
 [data-fs] .spf-list b { font-size: var(--fs-s); }
 
+/* 28-fans.css */
+[data-fs] .fx-riv-lvl { font-size: var(--fs-m); }
+[data-fs] .fx-hist-club b { font-size: 22px; }
+[data-fs] .fx-group-main .rl-dim { font-size: var(--fs-m); }
+
 /* 28-draw.css */
 [data-fs] .dr-pill { font-size: var(--fs-l); }
 [data-fs] .dr-top-l,
