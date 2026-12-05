@@ -4,7 +4,7 @@
 // =============================================================================
 import type { Game } from '../../../game/state';
 import { homeCountryOf } from '../../../game/state';
-import { ensureFanState, favKindOf } from '../../../game/rivalryGame';
+import { ensureFanState, favKindOf, favReasons } from '../../../game/rivalryGame';
 import { ensureEnvironment } from '../../../game/environmentGame';
 import { FAN_GROUP_CARES, FAN_GROUP_LABEL, groupMoodWord, sceneRisk, upcomingShift } from '../../../engine/fanScene';
 import { fanEra } from '../../../engine/environment';
@@ -45,8 +45,8 @@ export function FanSceneTab({ g }: { g: Game }) {
       <DashBox title="Publikumslieblinge" info="publikumsliebling" right={favs.length || undefined}>
         {favs.length ? favs.map(({ f, p }) => (
           <KV key={f.id} k={<PlayerLink id={f.id}>{p.fullName}</PlayerLink>}
-            v={<span data-nolink>{favKindOf(p) === 'icon' ? 'Identifikationsfigur' : 'Publikumsliebling'} · {seasonsAtClub(p)} J.</span>} />
-        )) : <Empty icon="fans">Noch kein Publikumsliebling. Spieler werden es nach vielen Jahren im Verein.</Empty>}
+            v={<span data-nolink title={favReasons(p, g).join(', ')}>{favKindOf(p, g) === 'icon' ? 'Identifikationsfigur' : 'Publikumsliebling'} · {seasonsAtClub(p)} J. · {favReasons(p, g)[0]}</span>} />
+        )) : <Empty icon="fans">Noch kein Publikumsliebling. Dafür braucht ein Spieler viele Jahre im Verein und besondere Leistungen.</Empty>}
         <div className="dnote mt8">Lieblinge heben die Stimmung. Verkaufst du einen – erst recht an einen Rivalen –, nehmen die Fans es dir übel.</div>
       </DashBox>
 

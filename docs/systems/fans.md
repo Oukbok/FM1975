@@ -16,7 +16,7 @@ Ergänzt das Vereinsumfeld (`engine/environment.ts`, `game/environmentGame.ts`: 
 - Saisonwechsel `evolveScene`: Anteile wandern 35 % Richtung Epoche, neue Gruppe ab Gewicht 0,04 (Nachricht), Auflösung unter 0,02 (Fanclubs nie).
 
 ## Publikumslieblinge / Identifikationsfigur
-- `favKindOf`: Identifikationsfigur = Merkmal aus `engine/playerTraits.ts` (≥ 8 Spielzeiten am Stück, Loyalität ≥ 80), Publikumsliebling = ≥ 6 Spielzeiten. Gewicht 1 bzw. ½.
+- Nur mit besonderer Leistung (Wunsch Pascal 12/2026): `favReasons` = ≥ 6 Spielzeiten am Stück und ≥ 150 Einsätze (`clubMerit` aus den Stationen, `MERIT_MIN_APPS`) plus ein Verdienst – `meritReasons` (Notenschnitt ≥ 5,9, ≥ 60 Tore, ≥ 300 Einsätze) in `engine/playerTraits.ts`, dazu Kapitän (`tactics.captainId`) oder großer Titel in der Zeit (`titlesOf`, Meister/Landespokal/Europapokal). Test-Vorlage 25 Jahre: 15 von 108 Spielern mit ≥ 6 Jahren. `favKindOf`: Identifikationsfigur = zusätzlich ≥ 8 Spielzeiten und Loyalität ≥ 80 (das Merkmal verlangt dieselben Verdienste ohne Kapitän/Titel), sonst Publikumsliebling. Gewicht 1 bzw. ½. Zugänge zählen nur als „Idol abgeworben“, wenn sie beim alten Verein dieselben Verdienste hatten.
 - Stimmung: `favMood` +1,5 je Gewicht (max +4,5) über `fansMoodBonus` im Zielwert; Gruppenlaune Fanclubs/Ultras.
 - Abgang: Rivale −12, anderer Verein im Land −6 (+ Rivalität), Ausland −4, vereinslos −3, Karriereende +3 (× Gewicht).
 

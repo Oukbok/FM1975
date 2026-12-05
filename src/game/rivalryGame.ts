@@ -21,7 +21,8 @@ import {
   FAN_GROUP_LABEL, eraWeights, groupName, initFanScene, normalise, sceneMood, stepScene, type FanGroupKind, type FanScene,
 } from '../engine/fanScene';
 import { personaOf } from '../engine/persona';
-import { seasonsAtClub } from '../engine/playerTraits';
+import { MERIT_MIN_APPS, clubMerit, meritReasons, seasonsAtClub } from '../engine/playerTraits';
+import { titlesOf } from './clubRecords';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { yearOf } from '../engine/economy';
 import { priceOf, refPrice } from '../engine/seating';
@@ -34,15 +35,34 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 // -----------------------------------------------------------------------------
 // Publikumslieblinge
 // -----------------------------------------------------------------------------
-/** Identifikationsfigur (Merkmal, engine/playerTraits.ts) oder Publikumsliebling (≥ 6 Spielzeiten am Stück). */
+/**
+ * Identifikationsfigur oder Publikumsliebling – nur mit besonderer Leistung für den Verein (Wunsch Pascal 12/2026):
+ * mindestens 6 Spielzeiten am Stück und 150 Einsätze, dazu ein Verdienst: starker Notenschnitt, viele Tore,
+ * 300 Einsätze (engine/playerTraits.ts `meritReasons`), Kapitän oder ein großer Titel mit dem Verein.
+ * Identifikationsfigur zusätzlich 8 Spielzeiten und sehr vereinstreu.
+ */
 export type FavKind = 'icon' | 'fav';
 export interface FavEntry { id: string; name: string; kind: FavKind }
 
-export function favKindOf(p: Player): FavKind | null {
-  const s = seasonsAtClub(p);
-  if (s >= 8 && personaOf(p).loyalitaet >= 80) return 'icon';
-  if (s >= 6) return 'fav';
-  return null;
+const MAJOR_TITLES = new Set(['meister', 'ddr', 'pokal', 'ec', 'cwc', 'uefa']);
+
+/** Verdienste eines Spielers für seinen Verein (leer = kein Liebling). */
+export function favReasons(p: Player, g?: Game): string[] {
+  const m = clubMerit(p);
+  if (m.seasons < 6 || m.apps < MERIT_MIN_APPS) return [];
+  const r = meritReasons(m);
+  const club = g && p.clubId ? g.clubs[p.clubId] : undefined;
+  if (club?.tactics?.captainId === p.id) r.push('Kapitän');
+  if (g && p.clubId) {
+    const won = titlesOf(g, p.clubId).filter((t) => MAJOR_TITLES.has(t.kind) && m.seasonList.includes(t.season)).length;
+    if (won) r.push(won === 1 ? 'Titelgewinner' : `${won} Titel`);
+  }
+  return r;
+}
+
+export function favKindOf(p: Player, g?: Game): FavKind | null {
+  if (!favReasons(p, g).length) return null;
+  return seasonsAtClub(p) >= 8 && personaOf(p).loyalitaet >= 80 ? 'icon' : 'fav';
 }
 
 /** Gewicht für Stimmung und Fanszene: Identifikationsfigur 1, Publikumsliebling ½. */
@@ -53,7 +73,7 @@ function currentFavs(g: Game, club: Club): FavEntry[] {
   for (const id of club.playerIds) {
     const p = g.players[id];
     if (!p) continue;
-    const k = favKindOf(p);
+    const k = favKindOf(p, g);
     if (k) out.push({ id, name: p.fullName ?? id, kind: k });
   }
   return out;
@@ -225,9 +245,13 @@ function scanArrivals(g: Game, st: FanState, club: Club, from: string, today: st
     while (i >= 0 && stns[i].clubId === club.id) i--;
     if (i < 0) continue;
     const prev = stns[i].clubId;
-    let n = 0;
-    for (let j = i; j >= 0 && stns[j].clubId === prev; j--) n++;
-    if (n < 6 || !(g.clubs[prev] || g.simClubs?.[prev])) continue;
+    const m = { seasons: 0, apps: 0, goals: 0, rating: 0, seasonList: [] as string[] };
+    let rs = 0;
+    for (let j = i; j >= 0 && stns[j].clubId === prev; j--) { m.seasons++; m.apps += stns[j].appearances; m.goals += stns[j].goals; rs += (stns[j].averageRating || 0) * stns[j].appearances; }
+    m.rating = m.apps ? rs / m.apps : 0;
+    const n = m.seasons;
+    // Nur echte Lieblinge des alten Vereins (Wunsch Pascal: besondere Leistung, nicht nur lange Zeit).
+    if (n < 6 || !meritReasons(m).length || !(g.clubs[prev] || g.simClubs?.[prev])) continue;
     const icon = n >= 8 && personaOf(p).loyalitaet >= 70;
     feud(g, st, prev, 'idolGeholt', t.date, `${p.fullName} von ${nameOf(g, prev)} geholt`, icon ? 1 : 0.6);
   }
