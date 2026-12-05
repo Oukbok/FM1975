@@ -996,6 +996,8 @@
 [data-fs] .sub3-tabs .tab { font-size: 17.6px; }
 [data-fs] .sub3-n { font-size: 17.6px; }
 [data-fs] .sub3-page-n { font-size: var(--fs-m); }
+[data-fs] .sub3-pg-btn { font-size: 20px; }
+[data-fs] .sub3-pager .sub3-page-n { font-size: 17.6px; }
 
 /* 28-pool.css */
 [data-fs] .pool-filter > label { font-size: var(--fs-m); }

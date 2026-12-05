@@ -34,6 +34,28 @@
 .sub3-right > .itip { margin: 0 6px 0 0; }
 .sub3-right { margin-left: auto; align-self: center; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; }
 
+/* Blätterleiste (ui/SubTabsPager.tsx, Wunsch Pascal 12/2026): größer als die Reiter, ein Papier-Kästchen
+   auf dem Holz (nie dunkle Schrift direkt auf dem Holz). Ihre rechte Kante steht bündig mit der Spielerliste:
+   rechts daneben `.sub3-side` genau so breit wie die Spalte der Spielerinfo + Spaltenabstand
+   (28-marketinfo.css: 572 px + 26 px, kleine Schrift 504 px + 16 px; 10 px davon sind der Abstand der Leiste). */
+.sub3-pager {
+  margin-left: auto; align-self: center; flex: 0 0 auto; height: 40px; box-sizing: border-box;
+  display: inline-flex; align-items: center; gap: 2px; padding: 0 3px;
+  background: var(--paper-sheet, var(--panel)); border: 1px solid var(--border); border-radius: 4px;
+  box-shadow: var(--desk-shadow-dark);
+}
+.sub3-pager > .itip { margin: 0 4px 0 8px; }
+.sub3-pg-btn {
+  width: 34px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid transparent; border-radius: 3px; background: transparent; color: var(--text); font-size: 20px; cursor: pointer;
+}
+.sub3-pg-btn:hover:not(:disabled) { background: var(--panel-hover); border-color: var(--border); }
+.sub3-pg-btn:disabled { color: var(--text-4); cursor: default; }
+.sub3-pager .sub3-page-n { font: 600 17px var(--font-ui); color: var(--text-2); padding: 0 8px; min-width: 128px; text-align: center; }
+.sub3-pager .sub3-page-n b { color: var(--text); font-weight: 700; }
+.sub3-side { flex: 0 0 572px; margin-left: 16px; align-self: center; display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
+[data-fs] .sub3-side { flex-basis: 504px; margin-left: 6px; }
+
 /* Seitenraster unter der Leiste: Außenkanten = Leiste (Rand 2,5 %), drei Spalten
    à 30 % der Seite (Lücke 2,5 % der Seite = 2,632 % der Innenbreite). */
 .sub3-page > .dpage {
