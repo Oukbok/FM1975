@@ -9,6 +9,7 @@ import { playerLevel } from './state';
 import { checkBudget, noteBudgetSpend } from './budgetPlan';
 import { Game } from './state';
 import { Club } from '../types';
+import { museumPullOf } from '../engine/museumPull';
 import { ClubGrounds, GroundsModuleKey, GroundsProject } from '../types/grounds';
 import {
   FINE_BASE, GROUNDS_BY_KEY, GROUNDS_MODULES, LAND_PARCEL, LICENSE_FINE, LOCATIONS, POLICE_FEE_BASE, licenseMin, permitMonths, policeFeeShare,
@@ -190,7 +191,9 @@ function seasonGrounds(g: Game, club: Club, gr: ClubGrounds, today: string, tier
     const d = levelDef(m.key, st?.level ?? 0);
     if (!d?.brand) continue;
     const cm = condMult(st, m, year);
-    addBrand(b, { regional: (d.brand.regional ?? 0) * cm, national: (d.brand.national ?? 0) * cm, international: (d.brand.international ?? 0) * cm });
+    // Museum: eine große Sammlung an Erinnerungsstücken wirkt stärker (game/legacy/museum.ts).
+    const mf = m.key === 'museum' ? 1 + museumPullOf(club) : 1;
+    addBrand(b, { regional: (d.brand.regional ?? 0) * cm * mf, national: (d.brand.national ?? 0) * cm * mf, international: (d.brand.international ?? 0) * cm * mf });
   }
   const auto = !isMine(g, club);
   // Lizenzauflagen (1. und 2. Liga).

@@ -18,6 +18,7 @@ import {
 } from '../data/groundsCatalog';
 import { clubTier, economyScale, revenueScale, tierScale, yearOf } from './economy';
 import { commercialMultiplier } from './clubEconomy';
+import { museumPullOf } from './museumPull';
 import { book } from './finances';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -345,7 +346,8 @@ export function monthlyItems(club: Club, gr: ClubGrounds, year: number): MoneyIt
       } else {
         v *= md;
         if (m.key === 'tours') v *= (levelOf(gr, 'museum') ? 1.3 : 1) * ((club.infrastructure.stadium ?? 1) >= 4 ? 1.3 : 1);
-        if (m.key === 'museum') v *= 0.7 + (club.reputation ?? 50) / 150;
+        // Sammlung an Erinnerungsstücken zieht Besucher (game/legacy/museum.ts): bis zum Doppelten.
+        if (m.key === 'museum') v *= (0.7 + (club.reputation ?? 50) / 150) * (1 + museumPullOf(club));
       }
       items.push({ label: d.name, amount: Math.round(v), kind: m.commercial ? 'commercial' : 'matchday' });
     }

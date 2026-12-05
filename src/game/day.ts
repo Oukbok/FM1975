@@ -111,6 +111,7 @@ import type { DayUi } from './dayUi';
 import { processDayEvents, ratingPreview } from './dayEvents';
 import { youthIntakeDaily } from './dayYouthIntake';
 import { youthCallDaily, youthCallWeekly } from './youthCall';
+import { albumWeekly } from './legacy/album';
 import { ownProTrainingBonus, proTrainingDaily } from './youthProTraining';
 import { aiProTrainingWeekly } from './youthProTrainingAi';
 import { finishActivities, monthlyFinanceClose } from './dayFinance';
@@ -308,6 +309,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   worldPoolWinter(g, today); // Winterfenster der Weltspieler am 5.1. (game/worldTransfers.ts)
   harmonyDaily(g, today);   // Harmonie: Abgänge austragen, seltene Ereignisse Streit/Freundschaft (game/harmonyGame.ts)
   cohesionDaily(g, today);  // Eingespieltheit: taktisches Training des eigenen Vereins, KI montags (game/cohesionGame.ts)
+  if (new Date(`${today}T00:00:00Z`).getUTCDay() === 1) albumWeekly(g); // montags: Sammelalbum notiert Kader und Einsätze (game/legacy/album.ts)
   if (g.worldPool && new Date(`${today}T00:00:00Z`).getUTCDay() === 1) ensureWorldPool(g); // montags: Weltspieler mit den Vereinen abgleichen (neue/aufgestiegene Vereine)
   // Winter-Systeme: Hallenturniere/Masters (game/indoorGame.ts) und Trainingslager (game/trainingCampGame.ts).
   // Deutsche Turniere nur mit Heimatland Deutschland (setupIndoorWinter), Auslandsturniere immer (game/indoorAbroad.ts).
