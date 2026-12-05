@@ -14,6 +14,7 @@ import { bookTransfer } from '../engine/finances';
 import { book } from '../engine/finances';
 import { economyScale, yearOf } from '../engine/economy';
 import { findRivals, regionOf } from '../engine/environment';
+import { archFoes } from './rivalryGame';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { personaOf } from '../engine/persona';
 import { clubAppeal, ClubAppeal, promiseWeights, wageDemand, WageDemand, WishCtx, WishPromise } from '../engine/playerWishes';
@@ -25,6 +26,8 @@ import { fmtPrice, fmtWage } from '../ui/format';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { repairSquadLists } from './squads';
 import { Game } from './state';
+import { agentFor, agentTerms } from './agents';
+import { hash01 } from '../engine/transferMarket';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -43,6 +46,11 @@ export function rivalsOf(g: Game, clubId: string): string[] {
     r = club ? findRivals(club, Object.values(g.clubs).filter(isLeagueClub)).slice(0, 2) : [];
     c.map.set(clubId, r);
   }
+  // Erzfeinde aus der Spielgeschichte (game/rivalryGame.ts) gehen vor – in beide Richtungen.
+  const arch = archFoes(g);
+  if (!arch.length) return r;
+  if (clubId === g.managedClubId) return [...arch, ...r.filter((x) => !arch.includes(x))];
+  if (arch.includes(clubId)) return [g.managedClubId, ...r.filter((x) => x !== g.managedClubId)];
   return r;
 }
 
@@ -128,7 +136,10 @@ export interface Wishes { ctx: WishCtx; appeal: ClubAppeal; demand: WageDemand; 
 export function wishesFor(g: Game, p: Player, buyer: Club, o: WishOpts = {}): Wishes {
   const ctx = wishCtxFor(g, p, buyer, o);
   const appeal = clubAppeal(p, ctx);
-  const demand = wageDemand(p, buyer, ctx.year, appeal, ctx.freeAgent, p.clubId !== buyer.id);
+  // Berater als Person (game/agents.ts): Charakter und – bei dir – Verhältnis bestimmen Forderung und Provision.
+  const ag = agentFor(g, p);
+  const terms = ag ? agentTerms(ag, ctx.year, buyer.id === g.managedClubId, 'transfer', hash01(p.id + '|agent')) : null;
+  const demand = wageDemand(p, buyer, ctx.year, appeal, ctx.freeAgent, p.clubId !== buyer.id, terms);
   const promises = promiseWeights(p, { depthRank: ctx.depthRank, buyerRep: buyer.reputation, foreignMove: !!p.nationality && p.nationality !== 'GER', rivals: rivalsOf(g, buyer.id).length > 0 });
   return { ctx, appeal, demand, promises };
 }

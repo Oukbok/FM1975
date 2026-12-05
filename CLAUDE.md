@@ -22,15 +22,18 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - Ordner src/game (Spielablauf): Saisonwechsel, Wettbewerbe, Finanzen, Mitarbeiter, Stadion/Gelände, Sponsoring, Kabine, Briefing, Auslosung, Halle, Trainingslager … → `docs/systems/game.md`
 - Kader, Meldung & Rollen: Erstes Training/Versprechen, Rückennummern, Spielermeldung/Ausländerregeln/Arbeitserlaubnis, Rollen & Jugend-/Profivertrag → `docs/systems/squad.md`
 - Transfermarkt, Scouting & Leihen: Spielertabelle/Spielerinfo-Box/Beobachtung, Transferbilanz, Spielerpool/Weltspieler, Scouting 2.0, Leihen → `docs/systems/transfers.md`
-- Jugend & zweite Mannschaft: Weltjugend, Jugendspieler bei den Profis/Mittraining, zweite Mannschaft & Amateurligen → `docs/systems/youth.md`
+- Jugend & zweite Mannschaft: Weltjugend, Jugendspieler bei den Profis/Mittraining, zweite Mannschaft & Amateurligen, Spielerfamilien (Söhne von Vereinslegenden) → `docs/systems/youth.md`
 - Nationalmannschaften: Aufgelöste Staaten, Weltrangliste, Nationaltrainer, Seiten Weltmeisterschaft/Europameisterschaft → `docs/systems/national.md`
 - Verhandlungstisch: Verein, Spieler, Mitarbeiter, Sponsor → `docs/systems/negotiation.md`
+- Spielerberater: Personen mit Charakter/Provision/Verhältnis zu dir, Pool je Epoche bis zu Superberatern (`game/agents.ts`, `data/agents.ts`) → `docs/systems/agents.md`
 - Finanzen: Werbung, Catering, Fanartikel, Kartenverkauf, Kredite/Bilanz/Börse, Saisonbudget, Geld-Regeln/Gehälter → `docs/systems/finance.md`
 - Presse, Fotos, Vorschau & Spielbericht: Presse, eigene Spielerfotos, Vorschau „Nächstes Spiel“, Spielbericht, Pressekonferenzen (Risiko-System, `game/pressConf/`) → `docs/systems/media.md`
 - Wissenssystem: Kenntnis/Spannen fremder Spieler, Potenzial-Kenntnis des eigenen Kaders → `docs/systems/knowledge.md`
 - Spielerwerte 2.0 (Umbau 12/2026): Paradewerte/Deckel, Aufwertung nach Gründen, Fuß nur im Spiel, Spielertyp, Kaderstatus, doppelte Systeme, offene Teile → `docs/systems/players.md`
+- Verletzungen & Medizin: Katalog echter Diagnosen mit Quellen, Häufigkeit wie in den Studien, Behandlung je Epoche, Rückfälle, Arzt-Entscheidungen → `docs/systems/injuries.md`
 - Spielerentwicklung: Bewertungsrunden, Teambonus, Harmonie, Erfahrung, Alterskurven, Charakter, verdeckte Werte → `docs/systems/development.md`
 - Ehrungen & Erfolge: Die Besten der Saison, Kristallstern, weitere Auszeichnungen, Vitrine, Vereinsauszeichnungen, ehemalige Spieler (eingefrorene Profile nach dem Karriereende) → `docs/systems/awards.md`
+- Fans, Rivalitäten & Fanszene: Rivalitäten aus der Spielgeschichte, Fanszene je Epoche, Publikumslieblinge/Identifikationsfigur → `docs/systems/fans.md`
 - Privatleben, Karriere & Amtszeit: Privatleben, Managerkarriere/Manager-KI, Abstieg aus der untersten Liga → `docs/systems/career.md`
 - Wettbewerbe & Statistiken: Supercups, Kontinente/Weltpokal, Menü Wettbewerbe (früher „Statistiken“), Ligen & Pokale, Ligensystem, Europapokal 2.0, Spielplan/Winterpause, Relegation → `docs/systems/competitions.md`
 - Welt, Startjahr & Auslandsligen: Realismus, Übersee/Investoren, KI-Fehler, Weltdaten/Heimatland, Start untere Liga/DDR, Auslandsligen, tiefere Ligen, Ligennamen → `docs/systems/world.md`

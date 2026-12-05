@@ -39,6 +39,16 @@ export interface ClubEnvironment {
   memberTrend: number;
   lastMonth?: string;
   history?: { season: string; fanMood: number; members: number; board: number }[];
+  /** Rivalitäten aus der Spielgeschichte (engine/rivalry.ts, game/rivalryGame.ts). Fehlt = alter Spielstand. */
+  feuds?: import('./rivalry').Feud[];
+  /** Fanszene des eigenen Vereins (engine/fanScene.ts). */
+  scene?: import('./fanScene').FanScene;
+  /** Publikumslieblinge im Kader beim letzten Abgleich (game/rivalryGame.ts). */
+  favs?: import('../game/rivalryGame').FavEntry[];
+  /** Letzter täglicher Abgleich der Anlässe (ISO-Datum). */
+  fanScan?: string;
+  /** Bereits ausgewertete Pokal-Begegnungen (IDs). */
+  feudTies?: string[];
 }
 
 export interface FanEra { name: string; volatility: number; ticketTolerance: number; memberGrowth: number; securityShare: number; text: string }

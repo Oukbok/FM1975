@@ -87,6 +87,7 @@ export const PROFILE_TIP = {
   moral: { title: 'Moral', text: 'Wie zufrieden er gerade ist. Sie wirkt leicht auf Leistung und Entwicklung und spielt in Vertragsgesprächen mit.' },
   zufriedenheit: { title: 'Zufriedenheit', text: 'Wie wohl er sich mit Vertrag, Einsatzzeit und Verein fühlt. Ist er unzufrieden, denkt er an einen Wechsel.' },
   sprachen: { title: 'Gesprochene Sprachen', text: 'Wer die Landessprache noch nicht spricht, findet schwerer Anschluss in der Kabine und versteht sich auf dem Platz schlechter. Ein Sprachkurs lässt ihn schneller lernen.' },
+  berater: { title: 'Berater', text: 'Wer ihn bei Verträgen und Wechseln vertritt. Gierige Berater fordern mehr Gehalt und Provision, ein gutes Verhältnis zu dir macht Gespräche leichter.' },
   karrierephase: { title: 'Karrierephase', text: 'Wo er in seiner Laufbahn steht. Bestimmt, was ihm bei einem Verein wichtig ist.' },
   disziplin: { title: 'Disziplin', text: 'Wie oft er bisher durch Karten und Sperren aufgefallen ist.' },
   laenderspiele: { title: 'Länderspiele', text: 'Einsätze für sein Land. Bringen Erfahrung und Ansehen.' },

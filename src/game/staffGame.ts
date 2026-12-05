@@ -12,6 +12,7 @@ import { clubTrainingFactor, ClubDevContext, truePotential } from '../engine/dev
 import { yearOf } from '../engine/economy';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { recordInjury } from '../engine/history';
+import { rollInjury } from '../engine/injuries';
 import {
   effectiveQuality, FOCUS_LABEL, focusEffect, methodFactor,
   migrateStaff, phaseOf, specialistBoost, StaffMember, topSpecialty, staffEffectsFromMembers, staffSeasonTurnover, TrainingFocus,
@@ -214,23 +215,13 @@ export function applyFocusLoad(g: Game, club: Club, today: string, injuryReducti
     p.frische = Math.max(0, (p.frische ?? 100) - 1.2);
     const risk = 0.0007 * (1 - injuryReduction) * ((p.frische ?? 100) < 60 ? 1.8 : 1);
     if (g.injuriesEnabled && Math.random() < risk) {
-      const days = 4 + Math.floor(Math.random() * 14);
-      const ret = new Date(Date.parse(today + 'T00:00:00Z') + days * 86_400_000).toISOString().slice(0, 10);
-      const inj = {
-        id: `inj-t-${today}-${Math.floor(Math.random() * 1e6)}`, type: 'fatigue' as const, severity: (days > 10 ? 'moderate' : 'minor') as 'moderate' | 'minor',
-        description: 'Überlastung im Training', startDate: today, expectedReturnDate: ret,
-        daysRemaining: days, totalDays: days, fromTraining: true,
-      };
+      // Überlastung: Diagnose aus dem Verletzungskatalog, Meldung über den Arztbericht (game/injuryDaily.ts).
+      const inj = rollInjury('training', today, p);
       p.injury = inj;
       p.availability = 'injured';
       recordInjury(p, inj);
-      pushMessage(g.messages, makeMessage({
-        date: today, category: 'injury', from: 'Mannschaftsarzt',
-        subject: `${p.fullName} fällt nach Überlastung aus`,
-        shortText: `Voraussichtlich ${days} Tage.`,
-        bodyText: `${p.fullName} hat sich im Training überlastet und fällt etwa ${days} Tage aus. Die hohe Trainingsbelastung fordert ihren Tribut.`,
-      }));
     }
+
   }
 }
 

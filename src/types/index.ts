@@ -238,6 +238,22 @@ export interface Injury {
   daysRemaining: number;
   /** Gesamtdauer in Tagen. */
   totalDays: number;
+  /** Diagnose aus dem Verletzungskatalog (data/injuryCatalog.ts); fehlt = alte Verletzung. */
+  code?: string;
+  /** Gewählte Behandlung (Id aus dem Katalog). */
+  treat?: string;
+  /** Rückfall einer früheren Verletzung. */
+  recur?: boolean;
+  /** Früher zurückgeholt (höhere Rückfallgefahr). */
+  early?: boolean;
+  /** Bleibender Verlust an Schnelligkeit/Antritt/Beweglichkeit (Punkte, wirkt bei der Rückkehr). */
+  loss?: number;
+  /** Karriereende nach dieser Verletzung (Spieler hört im Sommer auf). */
+  ends?: boolean;
+  /** Eigener Verein: vom Mannschaftsarzt schon gemeldet (game/injuryDaily.ts). */
+  told?: boolean;
+  /** Eigener Verein: „Früher zurückholen“ schon angeboten. */
+  offer?: boolean;
   /** Ob die Verletzung im Training (true) oder Spiel (false) entstand. */
   fromTraining: boolean;
   /** Optionaler dauerhafter Attribut-Malus nach Genesung (z.B. Speed -2). */
@@ -315,7 +331,7 @@ export interface CareerStation {
   averageRating: number;
 }
 export interface TransferRecord { date: string; fromClub: string; toClub: string; fee: number; /** Leihe/Rückkehr (fehlt = fester Wechsel bzw. alter Eintrag). */ kind?: 'loan' | 'back' }
-export interface InjuryRecord { date: string; type: InjuryType; severity: InjurySeverity; description: string; days: number; fromTraining: boolean; }
+export interface InjuryRecord { date: string; type: InjuryType; severity: InjurySeverity; description: string; days: number; fromTraining: boolean; /** Diagnose (data/injuryCatalog.ts). */ code?: string; /** Rückfall. */ recur?: boolean }
 export interface AttributeSnapshot { date: string; label: string; attributes: Partial<Record<AttributeKey, number>>; }
 /** Wochen-Messpunkt fürs Spielerprofil (game/profileWeeks.ts): Datum, Stärke, Form, Frische, Fitness, Moral (0–100). */
 export interface WeekPoint { d: string; ov: number; f: number; fr: number; fi: number; m: number }
@@ -702,8 +718,14 @@ export interface Player {
   youthCall?: import('../game/youthCall').YouthCall;
   /** Folgevertrag (Profivertrag ab 1. Juli) eines Jugendspielers im letzten A-Jugend-Jahr (game/youthFollowUp.ts); fehlt = keiner. */
   followUp?: { wage: number; date: string };
+  /** Vater, wenn der Spieler Sohn einer Vereinslegende ist (game/families.ts); fehlt = keiner. */
+  father?: import('../game/families').FatherRef;
   /** Karriereende angekündigt am (ISO; eigener Verein, game/calendarPlans.ts `retireAnnounceMonthly`): Er hört im Sommer auf. */
   retireAnnounced?: string;
+  /** Vorgemerkter Rückfall (engine/injuries.ts `healInjury`): Diagnose c bricht am Tag d wieder auf. */
+  injuryRecur?: { c: string; d: string };
+  /** Karriereende wegen einer Verletzung (ISO der Rückkehr): hört im Sommer auf (game/squads.ts). */
+  injuryCareerEnd?: string;
   /**
    * Scouting-Einschätzung des Potenzials als Sterne-RANGE (Minimum).
    * Solange der Spieler jung/unerfahren ist, liefert das Scouting nur einen

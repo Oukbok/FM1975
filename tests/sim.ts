@@ -341,6 +341,10 @@ function balanceReport(game: Game, ps: Player[]) {
   const dr = played.filter((m) => m.result!.homeGoals === m.result!.awayGoals).length;
   const inj = ps.reduce((a, p) => a + (p.history?.injuries ?? []).filter((i) => i.date >= from && i.date <= to).length, 0);
   const injDays = ps.reduce((a, p) => a + (p.history?.injuries ?? []).filter((i) => i.date >= from && i.date <= to).reduce((x, i) => x + (i.days ?? 0), 0), 0);
+  // Verletzungskatalog (data/injuryCatalog.ts): Anteil Training, Schweregrade wie in der UEFA-Studie, Rückfälle.
+  const injList = ps.flatMap((p) => (p.history?.injuries ?? []).filter((i) => i.date >= from && i.date <= to));
+  const shareOf = (f: (i: { days: number; fromTraining: boolean; recur?: boolean }) => boolean) => Math.round(injList.filter(f).length / Math.max(1, injList.length) * 100);
+  if (injList.length) console.log(`   BAL Verletzungen: Training ${shareOf((i) => i.fromTraining)}% | 1–3 T ${shareOf((i) => i.days <= 3)}% 4–7 T ${shareOf((i) => i.days > 3 && i.days <= 7)}% 8–28 T ${shareOf((i) => i.days > 7 && i.days <= 28)}% >28 T ${shareOf((i) => i.days > 28)}% | Rückfälle ${shareOf((i) => !!i.recur)}% | Kreuzband ${injList.filter((i) => (i as { code?: string }).code === 'kreuzband').length}`);
   const lc = leagueClubs(game);
   const tw = lc.map((c) => c.playerIds.filter((id) => game.players[id]?.naturalPosition === 'TW').length);
   const ages = ps.map((p) => p.age);

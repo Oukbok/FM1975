@@ -17,6 +17,7 @@ import { CALENDAR_ERAS } from './matchCalendarRules';
 import { LOAN_SOURCES } from './loanRules';
 import { SIDELINE_WIKI } from './wikiSideline';
 import { PRESSCONF_WIKI } from './wikiPressConf';
+import { FAMILIES_WIKI } from './wikiLegacy';
 import { RELEGATION_WIKI } from './wikiRelegation';
 import { OPP_FOCUS_WIKI, PLAYER_INSTR_WIKI } from './wikiTacticInstr';
 import { HARMONY_WIKI } from './wikiHarmony';
@@ -1048,9 +1049,52 @@ Jeder Baustein hat ein Symbol, eine Intensität (Striche oben rechts), eine Bela
 ### Wochenwirkung
 - **Schwerpunkte:** Balken je Bereich (Ausdauer, Schnelligkeit, Kraft, Technik, Passspiel, Offensive, Defensive, Spielverständnis, Standards, Torwart). Sie lenken, **welche** Attribute bei den nächsten Bewertungen wachsen.
 - **Fitness je Tag:** Grund-Regeneration 10 minus Belastung.
-- **Verletzungsrisiko:** Tage mit mehr als 6 Belastungspunkten bergen ein kleines Risiko für Zerrungen; müde Spieler (Fitness < 50) doppelt so stark. Fitness- und Medizinwissen im Trainerteam senkt es um bis zu 30 %.
+- **Verletzungsrisiko:** Jeder Trainingstag birgt ein kleines Risiko (im Schnitt etwa jeder 200. Spieler je Einheit, wie in den Studien der Profivereine) – lockere Tage weniger, harte Tage mit viel Belastung deutlich mehr; müde Spieler (Fitness < 50) fast doppelt so viel. Fitness- und Medizinwissen im Trainerteam senkt es um bis zu 30 %. Welche Verletzungen es gibt, steht im Artikel *Verletzungen & Medizin*.
 - **Entwicklung:** Der Trainingsumfang verändert das Entwicklungstempo leicht (etwa −6 % bei fast keinem Training bis +5 % bei vollem Programm; Überlastung kostet wieder).
 - **Trainerteam:** Jeder Baustein wird von einem Fachgebiet angeleitet (Fitness, Technik, Taktik, Torwart, Mentales, Analyse). Der Beste deines Teams in diesem Fach bestimmt den Lernfaktor (0,85 ohne Fachmann bis 1,2 mit Spitzenkraft).`,
+  },
+  {
+    id: 'injuries-medicine',
+    category: 'condition',
+    title: 'Verletzungen & Medizin',
+    keywords: ['verletzung', 'verletzt', 'diagnose', 'kreuzband', 'muskelfaserriss', 'zerrung', 'meniskus', 'achillessehne', 'gehirnerschütterung', 'rückfall', 'behandlung', 'operation', 'arzt', 'mannschaftsarzt', 'arztbericht', 'reha', 'karriereende', 'früher zurück'],
+    body: `## Wie oft
+Die Häufigkeit folgt der Verletzungsstudie der europäischen Spitzenvereine (2001–2022): im Spiel etwa **27,5 Verletzungen je 1000 Spielstunden**, im Training **4,1** – rund **zwei Verletzungen je Spieler und Saison**, bei einem Verein also 35 bis 45 im Jahr. Im Schnitt fehlen **zwei bis drei Spieler** gleichzeitig. Die meisten sind kurz: etwa ein Fünftel dauert 1–3 Tage, ein Viertel 4–7 Tage, gut ein Drittel bis vier Wochen, knapp ein Fünftel länger.
+
+## Diagnosen
+Jede Verletzung ist eine echte Diagnose mit Ort, Hergang und Ausfallzeit nach der Studie, z. B.:
+| Diagnose | typisch raus | Rückfälle |
+|---|---|---|
+| Prellungen (Oberschenkel, Fuß, Knie …) | 4–6 Tage | selten |
+| Muskelfaserriss hinterer Oberschenkel (häufigste Verletzung) | 2–3 Wochen | jeder Sechste |
+| Adduktorenzerrung | 1–2 Wochen | jeder Sechste |
+| Außenbandverletzung Sprunggelenk | 1–2 Wochen | jeder Siebte |
+| Innenbandriss Knie | 2–4 Wochen | jeder Zehnte |
+| Meniskusriss | 5–7 Wochen | jeder Vierte |
+| Kreuzbandriss | 7 Monate (heute) | selten |
+| Achillessehnenriss | 5 Monate (heute) | selten, aber jeder Fünfte kehrt nie zurück |
+
+Im **Spiel** passieren vor allem Prellungen, Bänder- und Knieverletzungen (Kreuzbandrisse 20-mal häufiger als im Training), im **Training** eher Zerrungen und Überlastungen. Ältere Spieler trifft es öfter an Wade und Achillessehne, junge häufiger mit Ermüdungsbrüchen im Mittelfuß.
+
+## Medizin je Epoche
+Die Behandlung hängt vom Jahr ab:
+- **Kreuzbandriss:** bis 1984 Bandnaht und Gips – fast ein Jahr raus, oft das Karriereende; ab 1985 offene Kreuzbandplastik; ab 1995 per Gelenkspiegelung; heute rund sieben Monate.
+- **Meniskus:** bis 1984 offene Entfernung (lange raus, das Knie leidet); ab 1985 Teilentfernung per Spiegelung (gut fünf Wochen); ab 2005 wahlweise **Naht** – länger raus, aber seltener Rückfälle.
+- **Achillessehne, Schienbeinbruch, Knorpelschaden:** früher lange Gipszeiten und oft bleibende Schäden, heute deutlich bessere Aussichten.
+- **Gehirnerschütterung:** vor 2014 gab es keine Pause-Regel – nach ein, zwei Tagen spielte man wieder (mit höherem Rückfallrisiko); seitdem Pause nach Protokoll.
+- **Nasenbeinbruch:** ab 2000 spielt man mit Gesichtsmaske weiter.
+- **Hamstring-Verletzungen** nehmen seit 2001 um etwa 4 % je Jahr zu (höheres Tempo).
+
+## Rückfälle, Karriereende
+- Nach der Rückkehr kann dieselbe Verletzung wieder aufbrechen – so oft, wie es die Studie für die Diagnose zeigt; die meisten Rückfälle kommen in den ersten zwei Monaten. Ein Rückfall dauert etwa ein Fünftel länger.
+- Schwere Verletzungen können **Schnelligkeit, Antritt und Beweglichkeit** kosten. Wer älter als 28 ist, beendet nach einer schweren Knie- oder Achillessehnenverletzung manchmal seine Karriere im Sommer.
+
+## Dein Mannschaftsarzt
+- Ausfälle über zwei Wochen meldet er **einzeln**: Diagnose, Hergang, Behandlung, Rückkehr, Rückfallgefahr. Kennt die Epoche zwei Behandlungen (z. B. Meniskusnaht oder Teilentfernung, Schraube oder Gips, Operation der „weichen Leiste“), **entscheidest du** – sonst gilt nach zwei Tagen seine Empfehlung.
+- Kürzere Ausfälle kommen **montags gesammelt im Arztbericht**.
+- **Früher zurückholen:** Bei langen Ausfällen fragt er kurz vor Ende der Reha, ob der Spieler früher zurück soll – das spart Tage, macht einen Rückfall aber fast doppelt so wahrscheinlich.
+- Medizinisches Personal, Mediziner im Trainerteam und das Reha-Zentrum senken das Risiko und verkürzen die Reha.
+- Im Spielerprofil (Reiter **Details**) stehen Diagnose, Behandlung, Rückkehr und Rückfallgefahr sowie alle Verletzungen der Karriere.`,
   },
   {
     id: 'training-fitness',
@@ -1795,6 +1839,7 @@ Der Kommentar wird aus einer Grammatik mit vielen ineinander verschachtelten Bau
   OPP_FOCUS_WIKI,
   SIDELINE_WIKI,
   PRESSCONF_WIKI,
+  FAMILIES_WIKI,
   {
     id: 'match-engine',
     category: 'match',
@@ -3395,10 +3440,37 @@ Ist ein Spieler **viel zu gut für deinen Verein** – seine Stärke liegt minde
 Grundlage ist das **Marktgehalt** (Stärke, Liga-Niveau), dazu Karrierephase, Geldgier und die Größe des Vereins (große Vereine zahlen mehr). Wer wechselt, will mindestens 6 % mehr als bisher. Reizt ihn der Verein, **verzichtet** er auf bis zu 30 %; reizt er ihn nicht, verlangt er bis zu 35 % **Aufschlag** – Geldgierige verzichten kaum.
 
 - **Bosman (ab 1996):** Ablösefreie Spieler verlangen 10 % mehr Gehalt und ein hohes **Handgeld** (8–25 Wochengehälter) – die gesparte Ablöse landet beim Spieler.
-- **Berater:** In den 70ern verhandeln die meisten selbst. In Deutschland war Arbeitsvermittlung bis 1994 Sache der Bundesanstalt für Arbeit; der Weltverband regelt Spielervermittler ab 1994; nach Bosman hat fast jeder Profi einen Berater. Die übliche Provision (5–10 % des Gehalts über die Laufzeit) zahlt der Verein einmalig.
+- **Berater:** In den 70ern verhandeln die meisten selbst. In Deutschland war Arbeitsvermittlung bis 1994 Sache der Bundesanstalt für Arbeit; der Weltverband regelt Spielervermittler ab 1994; nach Bosman hat fast jeder Profi einen Berater. Die übliche Provision (5–10 % des Gehalts über die Laufzeit) zahlt der Verein einmalig. Wer die Berater sind und wie sie verhandeln, steht im Artikel **Spielerberater**.
 
 ## Die KI hält sich an dieselben Regeln
 KI-Vereine kaufen nur Spieler, die auch wollen. Deshalb sammeln sich die Stars bei den großen Vereinen: Die angesehensten Vereine holen im Sommer gezielt die Leistungsträger kleinerer Vereine, die Kleinen kassieren Ablöse und kaufen günstiger nach. Spieler ohne Vertrag suchen sich ihren Wunschverein unter den Vereinen, die sie brauchen; ehrgeizige Leistungsträger kleiner Vereine verlängern seltener. Von außen (Ausland, untere Ligen) bekommt ein Verein nur Spieler, die zu seinem Ansehen passen.`,
+  },
+  {
+    id: 'agents',
+    category: 'squad',
+    title: 'Spielerberater',
+    keywords: ['berater', 'spielerberater', 'anwalt', 'manager', 'agentur', 'superberater', 'provision', 'verhältnis', 'bosman', 'bluff'],
+    body: `Berater sind eigene Personen mit Namen, Charakter und Einfluss. Wer einen Spieler vertritt, steht im Spielerprofil unter **Allgemein › Berater**; am Verhandlungstisch spricht er mit Namen („sein Berater Krüger …“).
+
+## Berater über die Epochen
+| Zeit | Wer verhandelt | Einfluss |
+| --- | --- | --- |
+| 1975–1984 | Die meisten Spieler selbst, einzelne Stars mit einem **Anwalt** | gering |
+| 1985–1993 | Persönliche **Manager** kommen auf | mittel |
+| ab 1994 | Lizenzierte **Spielervermittler** (Regel des Weltverbands) | wachsend |
+| ab 1996 | Nach Bosman hat fast jeder Profi einen Berater, erste **Agenturen** | groß |
+| ab 2010 | Einige wenige **Superberater** vertreten viele Weltklassespieler | sehr groß |
+
+Berater gehen in Rente, neue kommen nach, und manch kleiner Berater wächst über die Jahre zur Agentur oder zum Superberater.
+
+## Charakter
+Jeder Berater hat vier Eigenschaften: **Gier** (höhere Forderung und Provision), **Druck** (weniger Geduld am Tisch), **Seriosität** (wer wenig seriös ist, blufft öfter mit angeblichen Interessenten) und **Netzwerk** (sein Einfluss, mit der Epoche gewichtet). Superberater verlangen rund das Anderthalbfache der üblichen Provision.
+
+## Dein Verhältnis zu einem Berater
+Das Verhältnis reicht von **zerrüttet** über **neutral** bis **sehr gut**. Es steigt, wenn ihr euch einigt (mehr, wenn du die volle Provision zahlst) oder du einer Gehaltsforderung nachgibst; es sinkt, wenn Gespräche scheitern oder du eine Forderung ablehnst. Ohne Kontakt kühlt es jedes Jahr etwas ab.
+- **Gutes Verhältnis:** etwas niedrigere Forderung und Provision, mehr Geduld.
+- **Schlechtes Verhältnis:** teurer und ungeduldiger.
+- **Zerrüttet mit einem mächtigen Berater:** Er bringt seine Spieler gar nicht erst zu dir – die Anfrage endet mit einer sofortigen Absage.`,
   },
   {
     id: 'private-life',
@@ -4144,7 +4216,7 @@ Daneben stehen die **Kennzahlen** derselben fünf Saisons als kleine Balken: **E
     title: 'Vereinsumfeld — Fans, Mitglieder, Medien, Vorstand',
     keywords: ['fans', 'stimmung', 'mitglieder', 'medien', 'vorstand', 'vertrauen', 'leitbild', 'identität', 'derby', 'rivalen', 'fankultur', 'saisonziel', 'ticketpreis'],
     body: `## Stimmung als Zustand
-Die **Fan-Stimmung** (0–100) wird jeden Monat fortgeschrieben: Ergebnisse der letzten Spiele, **Derbys** gegen Rivalen aus der Region (gleiche Stadt oder dieselbe Region und höchstens 160 km Luftlinie entfernt), das **Leitbild** des Vereins und zu hohe **Eintrittspreise** bewegen sie. Gute Stimmung füllt das Stadion langsam, schlechte leert es.
+Die **Fan-Stimmung** (0–100) wird jeden Monat fortgeschrieben: Ergebnisse der letzten Spiele, **Derbys** gegen Rivalen aus der Region (gleiche Stadt oder dieselbe Region und höchstens 160 km Luftlinie entfernt) und gegen Rivalen aus der Spielgeschichte, das **Leitbild** des Vereins, zu hohe **Eintrittspreise**, **Publikumslieblinge** im Kader und die Laune der **Fanszene** bewegen sie (siehe „Rivalitäten, Fanszene und Publikumslieblinge“). Gute Stimmung füllt das Stadion langsam, schlechte leert es.
 
 ## Leitbild (Identität)
 Jeder Verein hat ein Leitbild, das die Fans erwarten:
@@ -4175,6 +4247,69 @@ Die Mitgliederzahl ist echt: Sie wächst mit Erfolg, guter Stimmung und der Fank
 
 ## Die Fankurve
 Unter **Verein → Fans** zeigt eine gezeichnete Stehtribüne, wie es um deine Anhänger steht: Je besser Stimmung und Auslastung, desto mehr Fans (6 bis 32 Figuren). Stimmung und die letzten fünf Spiele bestimmen das Gemüt – jubelnd mit erhobenen Armen, Schal oder Fahne, gelassen oder enttäuscht mit verschränkten Armen. Bei Euphorie hängen Fahnen und ein Spruchband, bei großem Ärger ein Protestbanner. Die Ausstattung folgt der Epoche: Kutte und Wollmütze in den 70ern und 80ern, Schals ab den 90ern, Handys ab 2010.`,
+  },
+  {
+    id: 'environment-rivals',
+    category: 'environment',
+    title: 'Rivalitäten, Fanszene und Publikumslieblinge',
+    keywords: ['rivale', 'rivalität', 'erzfeind', 'derby', 'finale', 'titelkampf', 'idol', 'verrat', 'fanszene', 'fanclub', 'ultras', 'hooligans', 'familienblock', 'online', 'choreo', 'boykott', 'publikumsliebling', 'identifikationsfigur'],
+    body: `## Rivalitäten aus der Geschichte
+Neben den **Derbygegnern** aus der Region (gleiche Stadt oder dieselbe Region, höchstens 160 km entfernt) entstehen Rivalitäten aus dem, was in deinem Spiel passiert. Jede Rivalität hat eine **Hitze** von 0 bis 100:
+
+| Anlass | Hitze |
+|---|---|
+| Verlorenes Finale (Landespokal, Europapokal) | +38 |
+| Publikumsliebling wechselt direkt zum Gegner | bis +36 (zum Rivalen mehr, Publikumsliebling halb so viel wie Identifikationsfigur) |
+| Titelkampf (die beiden Ersten trennen höchstens drei Punkte) | +24 (verloren), +19 (gewonnen) |
+| Gewonnenes Finale | +18 |
+| Aufstiegsrennen (2. Liga und tiefer) | +16 |
+| Du holst den Liebling eines anderen Vereins | +10 bis +16 |
+| Pokal-Aus ab dem Viertelfinale | +8 |
+| Niederlage mit vier Toren Unterschied | +7 |
+| Sieg mit vier Toren Unterschied | +4 |
+
+Je heißer eine Rivalität schon ist, desto weniger kommt dazu. **Stufen:** unter 40 Spannung, ab 40 **Rivalität**, ab 70 **Erzfeind**. Höchstens acht Rivalitäten werden gemerkt.
+
+**Abkühlen:** Eine Saison ohne neuen Anlass kostet ein Viertel der Hitze und 3 Punkte. Unter 12 ist die Rivalität vergessen – außer sie war einmal ein Erzfeind: Dann bleibt ein Sockel von 20, ein großes Finale vergessen die Fans nie ganz.
+
+## Was Rivalitäten bewirken
+- **Fan-Stimmung:** Ab der Stufe Rivalität zählt ein Spiel wie ein Derby (Sieg/Niederlage ±8 Punkte auf den Zielwert, bei Rivalitäten 55–125 % davon nach Hitze).
+- **Sicherheit:** Heimspiele gegen Rivalen gelten als Hochrisikospiel (Polizeigebühr, höheres Risiko von Ausschreitungen).
+- **Spielerwechsel:** Ein **Erzfeind** gilt für Spieler als Erzrivale – in beide Richtungen. Vereinstreue Spieler wechseln nicht dorthin.
+- Vor Spielen gegen Rivalen kann die Polizei vor Krawallen warnen (1980er/90er häufiger).
+
+Alles unter **Verein › Fans › Rivalitäten**: Liste nach Hitze, Geschichte der Anlässe und der direkte Vergleich.
+
+## Fanszene je Epoche
+Die Kurve besteht aus Gruppen, die mit der Zeit kommen und gehen (Verein › Fans › Fanszene):
+
+| Gruppe | Wann | Achtet auf |
+|---|---|---|
+| Fanclubs | immer, prägend bis Mitte der 80er | Ergebnisse, Tradition, Publikumslieblinge |
+| Hooligans | ab 1977, Höhepunkt 1982–1992, ab 2010 nur noch ein Rest | Derbys und Rivalen |
+| Ultras | Italien schon vor 1975, Südeuropa ab Mitte der 80er, Deutschland/Mitteleuropa ab Mitte der 90er, England erst ab 2012 und klein | günstige Stehplätze, Derbysiege, Treue – gegen Investoren, Namensrechte, teure Karten |
+| Familien & Sitzplatz | ab 1990 | Sicherheit, Komfort, faire Preise |
+| Online-Fans | ab 2005 | die letzten Ergebnisse – Hype und Krise |
+
+Jede Gruppe hat einen Anteil an der Kurve und eine eigene Laune. Weicht die Laune der Szene von der Fan-Stimmung ab, zieht sie diese mit (höchstens ±6 Punkte auf den Zielwert). Hooligans und verärgerte Ultras erhöhen das Risiko von Ausschreitungen (bis × 1,8), ein großer Familienblock senkt es.
+
+Beim Saisonwechsel wandern die Anteile Richtung Epoche: Neue Gruppen gründen sich (mit Nachricht), alte lösen sich auf. Seltene Ereignisse: **Choreo** der Ultras bei bester Laune (Stimmung +2), **Stimmungsboykott** bei schlechter Laune (−2), **Polizeiwarnung** vor unruhigen Hooligans, **Jubiläen** von Fanclubs.
+
+## Publikumslieblinge und Identifikationsfiguren
+- **Publikumsliebling:** mindestens sechs Spielzeiten am Stück im Verein.
+- **Identifikationsfigur:** acht Spielzeiten am Stück und sehr vereinstreu (Merkmal im Spielerprofil).
+
+Im Kader heben sie die Fan-Stimmung: +1,5 je Identifikationsfigur, +0,75 je Publikumsliebling (höchstens +4,5 auf den Zielwert); bei Fanclubs und Ultras zusätzlich die Gruppenlaune.
+
+Verlässt einer den Verein:
+| Wohin | Fan-Stimmung sofort | Rivalität |
+|---|---|---|
+| zu einem Rivalen | −12 | heftig (Erzfeind möglich, Nachricht „Verrat!“) |
+| zu einem anderen Verein im Land | −6 | Spannung mit dem neuen Verein |
+| ins Ausland | −4 | – |
+| vereinslos | −3 | – |
+| Karriereende | +3 (Abschied) | – |
+Für Publikumslieblinge gilt jeweils die Hälfte. Verliehene Spieler zählen nicht als Abgang.`,
   },
   {
     id: 'environment-events',

@@ -847,6 +847,26 @@ export const INFO_TEXTS = {
     text: 'Laune der Anhänger (0–100). Siege, Derbysiege und ein erfülltes Leitbild heben sie, Niederlagen und unbeliebte Entscheidungen senken sie. Sie wirkt auf Zuschauerzahlen und Vorstand.',
     wiki: 'environment-overview',
   },
+  rivalitaet: {
+    title: 'Rivalitäten',
+    text: 'Neben den Nachbarn aus der Region entstehen Rivalitäten aus der Geschichte: verlorene Finals, knappe Titelrennen, Idole, die zum Gegner wechseln, hohe Niederlagen. Ab der Stufe „Rivalität“ zählt das Spiel für die Fans wie ein Derby; ein Erzfeind ist für vereinstreue Spieler tabu. Ohne neuen Anlass kühlt jede Rivalität ab.',
+    wiki: 'environment-rivals',
+  },
+  direkterVergleich: {
+    title: 'Direkter Vergleich',
+    text: 'Alle Pflichtspiele deines Vereins gegen diesen Gegner seit Spielbeginn: Liga, Landespokal und Europapokal.',
+    wiki: 'environment-rivals',
+  },
+  fanszene: {
+    title: 'Fanszene',
+    text: 'Die Kurve besteht aus Gruppen, die mit der Epoche kommen und gehen: Fanclubs, Hooligans, Ultras, Familien und Online-Fans. Jede achtet auf andere Dinge. Ihre Laune fließt in die Fan-Stimmung und in das Risiko von Ausschreitungen.',
+    wiki: 'environment-rivals',
+  },
+  publikumsliebling: {
+    title: 'Publikumslieblinge',
+    text: 'Spieler, die seit vielen Jahren im Verein sind. Besonders treue werden zur Identifikationsfigur. Sie heben die Fan-Stimmung; ein Verkauf – erst recht an einen Rivalen – verärgert die Anhänger.',
+    wiki: 'environment-rivals',
+  },
   leitbild: {
     title: 'Leitbild',
     text: 'Wofür die Fans deinen Verein halten – etwa „Titel und Stars“ oder „Eigene Jugend“. Erfüllst du es, verzeihen sie mehr; verfehlst du es, kippt die Stimmung schneller.',

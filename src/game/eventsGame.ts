@@ -9,6 +9,7 @@ import { economyScale, yearOf } from '../engine/economy';
 import { book } from '../engine/finances';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { EventContext, resolveEvent, rollMonthlyEvents } from '../engine/randomEvents';
+import { agentFor, noteAgentOf } from './agents';
 
 function ctxFor(g: Game, date: string): EventContext | null {
   const club = g.clubs[g.managedClubId];
@@ -27,6 +28,9 @@ export function monthlyEvents(g: Game, today: string): void {
   const ctx = ctxFor(g, today);
   if (!ctx) return;
   for (const ev of rollMonthlyEvents(ctx)) {
+    // Berater als Person (game/agents.ts): Absender mit Namen und Agentur.
+    const ag = ev.type === 'berater' && ev.playerId && g.players[ev.playerId] ? agentFor(g, g.players[ev.playerId]) : null;
+    if (ag) { ev.from = `${ag.name}${ag.agency ? ` (${ag.agency})` : ''}`; ev.bodyText = ev.bodyText.replace(/^Der Berater von /, `${ag.name}, der Berater von `); }
     const msg = makeMessage({
       date: today, category: ev.category, from: ev.from, subject: ev.subject, shortText: ev.shortText,
       bodyText: ev.bodyText, actionRequired: !!ev.choices?.length, relatedId: ev.playerId,
@@ -55,6 +59,11 @@ export function chooseEventOption(g: Game, msg: InboxMessage, choiceId: string, 
   const handler = CHOICE_HANDLERS[msg.eventRef.type];
   const before = moraleBefore(g, msg);
   const eff = handler ? handler(g, msg.eventRef, choiceId) : resolveEvent(ctx, msg.eventRef, choiceId);
+  if (msg.eventRef.type === 'berater' && msg.eventRef.playerId && g.players[msg.eventRef.playerId]) {
+    const p = g.players[msg.eventRef.playerId];
+    const d = choiceId === 'erhoehen' ? 8 : choiceId === 'liste' ? 2 : -6;
+    noteAgentOf(g, p, d, choiceId === 'erhoehen' ? `Gehaltserhöhung für ${p.fullName} gewährt` : choiceId === 'liste' ? `${p.fullName} auf die Transferliste gesetzt` : `Gehaltsforderung für ${p.fullName} abgelehnt`);
+  }
   if (eff.money) book(ctx.club.finances, g.calendar.currentDate, eff.money.amount, 'other', eff.money.text, true);
   const label = msg.choices?.find((c) => c.id === choiceId)?.label ?? choiceId;
   msg.eventRef.resolved = choiceId;

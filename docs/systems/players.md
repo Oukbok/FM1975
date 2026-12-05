@@ -103,7 +103,7 @@ Anzeige: `RatingResult.gains` / `RatingLogEntry.gains` → Bewertungsrunde recht
 |---|---|---|
 | Gierig / Genügsam | Persona Geld ≥ 76 / ≤ 22 | `playerWishes.ts` `wageDemand` × 1,12 / × 0,92 (mit Persona ≈ +25 % / −15 %) |
 | Vereinstreu | Loyalität ≥ 76 | Verlängerung × 0,9 (`wageDemand`, `moving = false`); Rivalen-Ablehnung über Persona |
-| Identifikationsfigur | Loyalität ≥ 80 + 8 Spielzeiten am Stück (`seasonsAtClub`) | sichtbar; Fan-Effekte offen |
+| Identifikationsfigur | Loyalität ≥ 80 + 8 Spielzeiten am Stück (`seasonsAtClub`) | Fan-Stimmung, Abgang verärgert die Fans, Wechsel zum Rivalen → Rivalität (`game/rivalryGame.ts`, siehe `fans.md`) |
 | Legionär, Heimatverbunden, Familienmensch, Medienliebling | Persona Abenteuer/Heimat/Familie/Rampenlicht | Wirkung über die Persona in `playerWishes`/Wunschvereinen (kein zweites System) |
 | Karrierist | Ehrgeiz ≥ 78 | Training × 1,05 (`weeklyTraining.ts`) |
 | Trainingsweltmeister | Professionalität ≥ 64, Nervenstärke < 45 | Training × 1,10; unter Druck −3 % (`match/skills.ts` `nerveF`) |
@@ -150,5 +150,5 @@ Im Spiel: `match/traitMods.ts` hängt die Merkmale an `MPlayer.trt` und führt j
 ## Offen (nächste Teile)
 
 - **2c:** drei Stufen je Position (Kern ×3, Wichtig ×1,5, Ergänzend ×0,5) – optional. Skala-Streckung von Pascal am 01.12.2026 abgelehnt.
-- **4 (Rest):** Fan-Effekte der Identifikationsfigur; KI-Vereine weisen keine Mentoren zu.
+- **4 (Rest):** KI-Vereine weisen keine Mentoren zu. (Fan-Effekte der Identifikationsfigur umgesetzt 12/2026 → `fans.md`.)
 - **5 (Rest):** eigene Textmodus-Sätze auch für die 33 älteren Rollen; Auslosungs-Texte (`draw.ts`) haben noch weniger als zehn Varianten.

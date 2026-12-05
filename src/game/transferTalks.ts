@@ -54,6 +54,8 @@ import { dropWorldPlayer, removeWorldEntry, worldClubs } from './worldPool';
 import { competitiveDays } from './winterShared';
 import { applyTalentHold, minorBlocker, sellerTalent } from './talentTransfer';
 import { announceRefusal, refusalFor } from './transferRefusal';
+import { agentTerms, bindAgent } from './agents';
+import { agentRelationWord } from '../data/agents';
 
 /** Verkäufer: Verein mit vollem Kader oder (Weltspieler) ein schlanker Ersatz aus der Hintergrund-Welt. */
 const sellerCache = new Map<string, Club>();
@@ -260,6 +262,12 @@ export function startTalk(g: Game, playerId: string, opts: { preContract?: boole
     walkEst: estimateRange(pos.walkaway, scoutKnowledge(g, p), `${p.id}|${today}|w`),
     pRound: 0, pPatience: 100, log: [],
   };
+  // Berater als Person (game/agents.ts): Druck kostet Geduld, ein gutes Verhältnis gleicht das aus.
+  const ag = bindAgent(g, p);
+  if (ag) {
+    t.pPatience = Math.max(60, Math.min(100, 100 + agentTerms(ag, yearOf(today), true, 'transfer', 0).patience));
+    if (ag.rel <= -20 || ag.rel >= 20) t.log.push({ date: today, who: 'info', text: `${p.lastName} wird von ${ag.name}${ag.agency ? ` (${ag.agency})` : ''} vertreten – euer Verhältnis ist ${agentRelationWord(ag.rel)}.` });
+  }
   if (freeAgent) {
     t.log.push({ date: today, who: 'info', text: `Sein Vertrag bei ${seller.name} endet im Sommer. ${isRuleNews(1996, Number(today.slice(0, 4))) ? 'Nach dem Bosman-Urteil kann er' : 'Er kann'} ablösefrei einen Vorvertrag unterschreiben.` });
   } else {

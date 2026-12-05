@@ -200,6 +200,8 @@ export interface Game {
   worldPool?: import('./worldPool').WorldPool;
   /** Jugendmannschaften U19/U17 der Weltvereine (game/worldYouth.ts); fehlt = wird beim Laden/Abgleich angelegt. */
   worldYouth?: import('./worldYouth').WorldYouth;
+  /** Spielerberater als Personen (game/agents.ts): Pool je Jahr, Mandate, Verhältnis zu dir. Fehlt = wird beim ersten Zugriff angelegt. */
+  agents?: import('./agents').AgentWorld;
   /** Transfers und Leihen der Weltspieler je Saison (game/worldTransfers.ts, Vereinsprofil › Transfers); fehlt = noch keine. */
   worldTransfers?: import('./worldTransfers').WorldTransferStore;
   /** 1 = Rückennummern aller KI-Kader nach Position vergeben (game/shirtMigration.ts); fehlt = alte Nummern „kleinste freie“. */

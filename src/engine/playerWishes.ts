@@ -199,7 +199,10 @@ const PHASE_WAGE: Record<CareerPhase, number> = { talent: 0.85, durchbruch: 0.95
 const PHASE_YEARS: Record<CareerPhase, [number, number]> = { talent: [3, 5], durchbruch: [2, 5], peak: [2, 4], letzterVertrag: [2, 3], ausklang: [1, 2] };
 
 /** Gehaltsforderung bei einem Wechsel (`appeal` = Reiz des Käufers). */
-export function wageDemand(p: Player, buyer: Club, year: number, appeal: ClubAppeal, freeAgent: boolean, moving = true): WageDemand {
+/**
+ * `ag` = Werte seines Beraters (game/agents.ts `agentTerms`): null = verhandelt selbst, fehlt = Pauschale nach `hasAgent`.
+ */
+export function wageDemand(p: Player, buyer: Club, year: number, appeal: ClubAppeal, freeAgent: boolean, moving = true, ag?: { askF: number; feeShare: number } | null): WageDemand {
   const pe = personaOf(p);
   const phase = careerPhase(p);
   const market = marketWage(p, year) * clubWageLevel(buyer, year);
@@ -218,13 +221,13 @@ export function wageDemand(p: Player, buyer: Club, year: number, appeal: ClubApp
   // muss, verlangt einen Aufschlag – Geldgierige verzichten kaum (moveMotivation).
   const cut = moving ? moveMotivation(appeal.score, pe.geld).cut : clamp((appeal.score - 50) / 120, -0.35, 0.3) * (1.15 - pe.geld / 100);
   const min = Math.round(norm * (1 - cut) / 10) * 10;
-  const agent = hasAgent(p, year);
+  const agent = ag === undefined ? hasAgent(p, year) : !!ag;
   const h = hash01(p.id + '|agent');
-  const ask = Math.round(min * (agent ? 1.12 + h * 0.15 : 1.04 + h * 0.06) / 10) * 10;
+  const ask = Math.round(min * (agent ? (ag ? ag.askF : 1.12 + h * 0.15) : 1.04 + h * 0.06) / 10) * 10;
   const years = PHASE_YEARS[phase];
   // Handgeld je Epoche (signingWeeks): bei ablösefreien Wechseln nach Bosman ersetzt es einen Teil der Ablöse.
   const signingFee = Math.round(min * signingWeeks(year, bosman ? 'free' : 'transfer', pe.geld) / 100) * 100;
-  const agentFee = agent ? Math.round(agentShare(year) * min * 52 * ((years[0] + years[1]) / 2) * (1 - honourFx(buyer.id, 'agentCut')) / 100) * 100 : 0;
+  const agentFee = agent ? Math.round((ag ? ag.feeShare : agentShare(year)) * min * 52 * ((years[0] + years[1]) / 2) * (1 - honourFx(buyer.id, 'agentCut')) / 100) * 100 : 0;
   return { market: Math.round(market), min, ask, cut, signingFee, agentFee, agent, years };
 }
 

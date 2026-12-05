@@ -4,6 +4,7 @@
 // =============================================================================
 
 import { rehabStep } from './playerTraits';
+import { healInjury, rollInjury } from './injuries';
 import { recordInjury } from './history';
 import {
   Club, Player, TrainingFocus, AttributeKey, Injury, TrainingReport,
@@ -91,7 +92,7 @@ export function trainPlayers(
     // Verletzungsrisiko: steigt mit Intensität, Trainingslast & Anfälligkeit
     const injRisk = 0.002 + factor * 0.02 + (p.trainingLoad / 5000) + (p.development.injuryProneness / 8000);
     if (Math.random() < injRisk) {
-      const inj = makeTrainingInjury(date);
+      const inj = rollInjury('training', date, p);
       p.injury = inj;
       p.availability = 'injured';
       recordInjury(p, inj);
@@ -107,40 +108,19 @@ export function trainPlayers(
   return reports;
 }
 
-function makeTrainingInjury(date: string): Injury {
-  const options = [
-    { type: 'muscle' as const, severity: 'minor' as const, desc: 'Muskelzerrung', days: 7 },
-    { type: 'muscle' as const, severity: 'moderate' as const, desc: 'Muskelfaserriss', days: 21 },
-    { type: 'bruise' as const, severity: 'minor' as const, desc: 'Prellung', days: 4 },
-    { type: 'ligament' as const, severity: 'moderate' as const, desc: 'Bänderdehnung', days: 28 },
-    { type: 'fatigue' as const, severity: 'minor' as const, desc: 'Überlastung', days: 5 },
-  ];
-  const o = options[Math.floor(Math.random() * options.length)];
-  const ret = new Date(date + 'T00:00:00Z');
-  ret.setUTCDate(ret.getUTCDate() + o.days);
-  return {
-    id: seqId('inj_'),
-    type: o.type, severity: o.severity, description: o.desc,
-    startDate: date, expectedReturnDate: ret.toISOString().slice(0, 10),
-    daysRemaining: o.days, totalDays: o.days, fromTraining: true,
-  };
-}
-
 /**
  * Tägliche Fitness-Regeneration & Verletzungs-Countdown für alle Spieler.
  * @param excludeIds Spieler-IDs, die ausgenommen werden (z.B. der Manager-Verein,
  *   dessen Fitness an Trainingstagen bereits über den Wochenplan geregelt wird).
  */
-export function dailyRecovery(players: Record<string, Player>, excludeIds?: Set<string>): void {
+export function dailyRecovery(players: Record<string, Player>, excludeIds?: Set<string>, today?: string): void {
   for (const p of Object.values(players)) {
     if (excludeIds && excludeIds.has(p.id)) continue;
     if (p.injury) {
       p.injury.daysRemaining -= rehabStep(p);
       if (p.injury.daysRemaining <= 0) {
-        p.injury = null;
-        p.availability = 'available';
+        healInjury(p, today);
         p.attributes.fitness = 70;
-        p.frische = 100;
       }
     } else {
       p.attributes.fitness = Math.min(100, p.attributes.fitness + 3);

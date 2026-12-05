@@ -11,9 +11,12 @@ import { fixtureWatchDaily } from './fixtureWatch';
 import { weekdayIdx } from '../engine/trainingPlan';
 import { setEraYear } from '../engine/positions';
 import { monthlyEnvironmentUpdate } from './environmentGame';
+import { fansDaily } from './rivalryGame';
 import { autoResolveEvents, chooseEventOption, monthlyEvents } from './eventsGame';
 import { purgeClubMessages } from './national/nationalOnly';
 import { setInjuryRiskHook } from '../engine/injuryRisk';
+import { healInjury } from '../engine/injuries';
+import { injuryDaily } from './injuryDaily';
 import { focusEffect } from '../engine/staffPeople';
 import { aiInjuryReductions, applyFocusLoad, currentFocus, devContextFor, monthlyTrainingReport, staffEffectsOf } from './staffGame';
 import { aiStaffVacancies } from './staffAi';
@@ -211,12 +214,14 @@ export function processDay(g: Game, ui: DayUi): boolean {
     if (breakForm) for (const [id, f] of breakForm) { const p = g.players[id]; if (p && p.form > f) p.form = f; }
     applyFocusLoad(g, myClub, today, staffEffectsOf(g).injuryReduction);
     // Übrige Liga regeneriert normal; Manager-Verein ist über das Training abgedeckt.
-    dailyRecovery(g.players, userIds);
+    dailyRecovery(g.players, userIds, today);
   } else {
     seasonPromisesDaily(g, today, false);
     // An Spieltagen regenerieren alle normal (Startelf hat Match-Ermüdung).
-    dailyRecovery(g.players);
+    dailyRecovery(g.players, undefined, today);
   }
+  // Trainingsverletzungen der KI-Vereine, Rückfälle, Meldungen des Mannschaftsarztes (game/injuryDaily.ts).
+  injuryDaily(g, today);
   updateAges(g.players, today);
 
   // -------------------------------------------------------------------------
@@ -242,11 +247,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
         }
         if (rehabBonus > 0 && p.injury && p.injury.daysRemaining > 0) {
           p.injury.daysRemaining = Math.max(0, p.injury.daysRemaining - rehabBonus);
-          if (p.injury.daysRemaining <= 0) {
-            p.injury = null;
-            p.availability = 'available';
-            p.attributes.fitness = Math.max(p.attributes.fitness, 70);
-          }
+          if (p.injury.daysRemaining <= 0) healInjury(p, today);
         }
       }
     }
@@ -315,6 +316,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   winterBreakDaily(g, today);   // Formdrift in der Winterpause (game/winterShared.ts)
   advanceDivisionsTo(g, today); // Sim-Ligen nach eigenem Spielplan (game/season.ts)
   groundsDaily(g, today); // Stadionumfeld: Bauvorhaben, Spiele, Monat, Saison (game/groundsGame.ts)
+  fansDaily(g, today); // Rivalitäten aus Finals/Idol-Wechseln, Publikumslieblinge (game/rivalryGame.ts)
   merchDaily(g, today); // Fanartikel: Wochenabschluss, Nachverkauf, Assistent (game/merchGame.ts)
   { const room = dressingRoomDaily(g, today); if (room) dressingRoomIncidents(g, today, room); } // Kabine (game/dressingRoomGame.ts)
   majorityOwnerDaily(g, today); // Mehrheitseigner: Zufriedenheit, Forderung, Einmischung (game/majorityOwner.ts)

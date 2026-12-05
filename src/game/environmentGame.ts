@@ -18,6 +18,7 @@ import { fairTicketPrice, yearOf } from '../engine/economy';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { expectationShift } from './clubBusiness';
 import { groundsMoodBonus } from '../engine/grounds';
+import { fansMonthly, fansMoodBonus, fansSeasonChange, rivalWeight } from './rivalryGame';
 
 export function ensureEnvironment(g: Game): ClubEnvironment {
   const club = g.clubs[g.managedClubId];
@@ -51,10 +52,10 @@ export function monthlyEnvironmentUpdate(g: Game, today: string): void {
   const matches = ownMatches(g, club.id);
   const last5 = matches.slice(-5);
   const ppg = last5.length ? last5.reduce((a, m) => a + pointsFor(m, club.id), 0) / last5.length : 1.5;
-  const rivals = new Set(env.rivals);
-  const derbies = matches.filter((m) => m.date >= prevMonthStart && m.date < today
-    && rivals.has(m.homeClubId === club.id ? m.awayClubId : m.homeClubId))
-    .map((m) => pointsFor(m, club.id) === 3 ? 1 : pointsFor(m, club.id) === 1 ? 0 : -1);
+  // Derbys: feste Rivalen aus der Region und Rivalitäten aus der Spielgeschichte (gewichtet, game/rivalryGame.ts).
+  const derbies = matches.filter((m) => m.date >= prevMonthStart && m.date < today)
+    .map((m) => ({ m, w: rivalWeight(g, m.homeClubId === club.id ? m.awayClubId : m.homeClubId) })).filter((x) => x.w > 0)
+    .map(({ m, w }) => (pointsFor(m, club.id) === 3 ? 1 : pointsFor(m, club.id) === 1 ? 0 : -1) * w);
   const rows = g.table.rows;
   const pos = Math.max(1, rows.findIndex((r) => r.clubId === club.id) + 1);
   const size = rows.length || 18;
@@ -68,8 +69,10 @@ export function monthlyEnvironmentUpdate(g: Game, today: string): void {
   const res = monthlyEnvironment(env, club, {
     year, ppg, games: last5.length, derbies, priceRatio: club.stadium.ticketPrice / fair,
     tablePos: pos, tableSize: size, expectedPos: expectedPosition(club.boardExpectation, size),
-    identity: env.identity, balanceTrend, groundsMood: groundsMoodBonus(club.grounds, year, today) + legendStandMood(club) + (fanStandMood(club, year, homeCountryOf(g))?.mood ?? 0), // + Fankurve (engine/fanStands.ts) // + Legenden-Tribünen (game/standNames.ts)
+    identity: env.identity, balanceTrend, groundsMood: groundsMoodBonus(club.grounds, year, today) + legendStandMood(club) + (fanStandMood(club, year, homeCountryOf(g))?.mood ?? 0) // + Fankurve (engine/fanStands.ts) // + Legenden-Tribünen (game/standNames.ts)
+      + fansMoodBonus(g), // + Publikumslieblinge und Fanszene (game/rivalryGame.ts)
   });
+  fansMonthly(g, { today, ppg, games: last5.length, rivalry: derbies.reduce((a, b) => a + b, 0), priceRatio: club.stadium.ticketPrice / fair });
   boardSeatSwing(club, res.boardDelta); // Aufsichtsrat mit Sponsoren/Investor: stärkere Ausschläge
   club.members = env.members;
   club.stadium.averageAttendanceRate = Math.max(0.3, Math.min(0.98, club.stadium.averageAttendanceRate + attendanceNudge(env.fanMood, year)));
@@ -118,6 +121,7 @@ export function environmentSeasonChange(g: Game, oldSeason: string, date: string
   const rows = g.table.rows;
   if (rows[0]?.clubId === club.id) env.tradition = Math.min(100, env.tradition + 3);
   env.rivals = env.rivals.length ? env.rivals : [];
+  fansSeasonChange(g, oldSeason, date); // Titelrennen, Abkühlen der Rivalitäten, Fanszene der Epoche
   env.identity = 50;
 }
 
