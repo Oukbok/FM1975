@@ -217,7 +217,7 @@ for (const view of VIEWS) {
       await closeAll(page);
       for (let k = 0; k < 60 && !(await page.locator('.pm-root').count()); k++) {
         if (await page.locator('.hd-continue.pm-next').count()) { await click('.hd-continue.pm-next'); break; }
-        if (await page.locator('.modal-overlay, .rb2-overlay, .gb-root, .tw-panel, .dr-root, .cr-root').count()) { await closeAll(page); continue; }
+        if (await page.locator('.modal-overlay, .rv-overlay, .gb-root, .tw-panel, .dr-root, .cr-root').count()) { await closeAll(page); continue; }
         if (!(await page.locator('.hd-continue.running').count())) await page.locator('.hd-continue').first().click({ timeout: 2000 }).catch(() => {});
         await page.waitForTimeout(2000);
       }

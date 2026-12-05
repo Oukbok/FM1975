@@ -2948,6 +2948,41 @@
 [data-fs] .stw-val { font-size: var(--fs-xl); }
 [data-fs] .stw-dirty { font-size: var(--fs-m); }
 
+/* 31-rating.css */
+[data-fs] .rv-title { font-size: var(--fs-3xl); }
+[data-fs] .rv-subtitle { font-size: var(--fs-l); }
+[data-fs] .rv-prog { font-size: var(--fs-m); }
+[data-fs] .rv-old { font-size: 64px; }
+[data-fs] .rv-new { font-size: 82px; }
+[data-fs] .rv-delta { font-size: 30px; }
+[data-fs] .rv-kick { font-size: var(--fs-l); }
+[data-fs] .rv-verdict { font-size: var(--fs-xl); }
+[data-fs] .rv-h { font-size: var(--fs-l); }
+[data-fs] .rv-wf .wf-val { font-size: 22px; }
+[data-fs] .rv-wf .wf-lbl { font-size: 17.6px; }
+[data-fs] .rv-wf .wf-name { font-size: 17.6px; }
+[data-fs] .rv-calm { font-size: var(--fs-l); }
+[data-fs] .rv-notes { font-size: var(--fs-m); }
+[data-fs] .rv-empty { font-size: var(--fs-l); }
+[data-fs] .rv-gain-why { font-size: var(--fs-l); }
+[data-fs] .rv-gain-items { font-size: var(--fs-l); }
+[data-fs] .rv-kpis b { font-size: 64px; }
+[data-fs] .rv-kpis span { font-size: var(--fs-l); }
+[data-fs] .rv-sum-line { font-size: var(--fs-xl); }
+[data-fs] .rv-sum-prev { font-size: var(--fs-l); }
+[data-fs] .rv-top-txt b { font-size: var(--fs-l); }
+[data-fs] .rv-top-txt > span { font-size: var(--fs-m); }
+[data-fs] .rv-top-val b { font-size: 28px; }
+[data-fs] .rv-top-val span { font-size: var(--fs-s); }
+[data-fs] .rv-intro .dr-intro-kicker { font-size: var(--fs-l); }
+[data-fs] .rv-intro .dr-intro-round { font-size: 34px; }
+[data-fs] .rv-intro .dr-intro-facts { font-size: var(--fs-l); }
+[data-fs] .rv-intro .dr-rule-t { font-size: var(--fs-l); }
+[data-fs] .rv-intro .dr-rule-x { font-size: var(--fs-l); }
+[data-fs] .rv-foot { font-size: var(--fs-l); }
+[data-fs] .rv-ok { font-size: var(--fs-xl); }
+[data-fs] .rv-sum-row { font-size: var(--fs-l); }
+
 /* 31-profiles.css */
 [data-fs] .modal .cmx-head .cmx-name { font-size: 34px; }
 [data-fs] .cmx-head .cmx-land { font-size: var(--fs-xl); }

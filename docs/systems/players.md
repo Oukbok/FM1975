@@ -45,7 +45,7 @@ Paradewerte erreichen ab „mittel“ die 99. Straßenfußballer (darunter): Par
 - `alter`: `growthMul` (engine/attributeAging.ts).
 - `rest`: kleiner Rest.
 
-Anzeige: `RatingResult.gains` / `RatingLogEntry.gains` → Bühne der Bewertungsrunde (`screens/rating/RatingBoard.tsx`, `.rb2-gains`) und Profil › Wettbewerbe › Bewertungen (`DevelopmentParts.tsx`), Texte `components/player/gainText.ts`.
+Anzeige: `RatingResult.gains` / `RatingLogEntry.gains` → Bewertungsrunde rechts unten „Was sich verändert hat“ (`screens/rating/RatingBoard.tsx` `ChangesBox`, `.rv-gains`) und Profil › Wettbewerbe › Bewertungen (`DevelopmentParts.tsx`), Texte `components/player/gainText.ts`.
 
 **Messung:** `NINES=1 node scripts/sim.mjs 20` druckt je Saison die 99er je Stärke-Band (`tests/simNines.ts`). Ergebnis 20 Saisons ab 1975 (Stand Teil 2b, Paradewerte ab Professionalität „mittel“ bis 99): Stärke 85+ mit mindestens einer 99 vorher 64–100 %, jetzt 0–11 % (je Saison 0–1 Spieler in der 1. Liga), mit zwei 99ern vorher 64–100 %, jetzt 0 %; alle Spieler vorher ≈ 24–29 %, jetzt ≤ 0,5 %; Ø Liga (≈ 71–73), Top 10 (≈ 87–89) und Zahl der 85er (9–22) unverändert. Ziel laut Konzept: 85+ höchstens 15 % mit einer 99, höchstens 3 % mit zwei.
 

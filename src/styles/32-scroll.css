@@ -39,7 +39,7 @@
   .bud-adv-text, .sp3-main-info, .ptk-topics, .ptk-answer,
   .gp-body, .chm-nav, .chm-list, .chm-side, .bf2-arch-list, .hk-scroll, .tos-list,
   .tt-tablewrap, .pv-tree, .pv-log, .cmp-scroll,
-  .rb2-top-list, .rb2-scroll, .tax-pop-list, .sf-slotlist, .sf-fx
+  .rb2-top-list, .rb2-scroll, .rv-scroll, .rv-sum-list, .rv-changes .dbox-body, .rv-intro .dbox-body, .tax-pop-list, .sf-slotlist, .sf-fx
 ),
 .dg-lower .dr-intro, .vt-who > .vt-card-b, .rb2-stage .rt-intro, .ft-modal .ft-body {
   scrollbar-gutter: stable;
@@ -103,7 +103,7 @@
   .bud-adv-text, .sp3-main-info, .ptk-topics, .ptk-answer,
   .gp-body, .chm-nav, .chm-list, .chm-side, .bf2-arch-list, .hk-scroll, .tos-list,
   .tt-tablewrap, .pv-tree, .pv-log, .cmp-scroll,
-  .rb2-top-list, .rb2-scroll, .tax-pop-list, .sf-slotlist, .sf-fx,
+  .rb2-top-list, .rb2-scroll, .rv-scroll, .rv-sum-list, .rv-changes .dbox-body, .rv-intro .dbox-body, .tax-pop-list, .sf-slotlist, .sf-fx,
   .tr3-palette, .sv-pop, .gr-panel, .bc-scroll, .spl-scroll, .mk-filter-body, .pp-card,
   .cp-side, .tw-side, .live-log, .live-side, .ms-dialog, .mr-stats, .ce-body, .sp3-card-body,
   .si-body, .tw-box-b, .ps-body,
