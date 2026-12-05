@@ -5,11 +5,11 @@
 // =============================================================================
 import type { Game } from './state';
 import { seasonStartYear } from '../data/timeline';
-import { CONTINENTS, CT_BY_KEY, ctClubActive, ctConfOf, cupEraOf, type ContinentKey } from '../data/world/continents';
-import { continentalWinners, ctStrengthAt, nationalRanking, nationalYears } from './continents';
+import { CONTINENTS, CT_BY_KEY, SECOND_CUPS, ctClubActive, ctConfOf, cupEraOf, secondCupEraOf, type ContinentKey } from '../data/world/continents';
+import { continentalWinners, ctStrengthAt, nationalRanking, nationalYears, secondCupWinners } from './continents';
 import { icStateOf } from './intercontinental';
 
-export interface CtProfileClub { id: string; strength: number; titles: number; cups: number; world: number }
+export interface CtProfileClub { id: string; strength: number; titles: number; cups: number; world: number; /** Titel in weiteren Kontinentalpokalen. */ cups2: number }
 export interface CtProfile {
   conf: ContinentKey; confName: string; cupName: string | null;
   /** Jahr → Platzierung (bis zu vier IDs), neueste zuerst. */
@@ -17,6 +17,10 @@ export interface CtProfile {
   clubs: CtProfileClub[];
   /** Kontinentalpokal-Sieger aus diesem Land (gespielt + vor dem Start). */
   cupWins: { year: number; id: string; pre?: boolean }[];
+  /** Siege in weiteren Kontinentalpokalen (Pokalsieger-/Zweitwettbewerbe) seit dem Start. */
+  cup2Wins: { year: number; id: string; name: string }[];
+  /** Weitere Kontinentalpokale der laufenden Saison (Namen). */
+  cup2Names: string[];
 }
 
 export function continentProfile(g: Game, key: string): CtProfile | null {
@@ -30,6 +34,12 @@ export function continentProfile(g: Game, key: string): CtProfile | null {
     for (const w of continentalWinners(g, k)) if (w.w.startsWith(`w_ct_${c.cc}_`)) cupWins.push({ year: w.year, id: w.w, pre: w.pre });
   }
   cupWins.sort((a, b) => b.year - a.year);
+  const cup2Wins: CtProfile['cup2Wins'] = [];
+  for (const sc of SECOND_CUPS) {
+    for (const w of secondCupWinners(g, sc.id)) if (w.w.startsWith(`w_ct_${c.cc}_`)) cup2Wins.push({ year: w.year, id: w.w, name: secondCupEraOf(sc.id, w.year)?.name ?? sc.label });
+  }
+  cup2Wins.sort((a, b) => b.year - a.year);
+  const cup2Names = SECOND_CUPS.filter((sc) => sc.k === conf).map((sc) => secondCupEraOf(sc.id, y)?.name).filter((x): x is string => !!x);
   const worldTitles = new Map<string, number>();
   for (const a of icStateOf(g)?.archive ?? []) if (a.winner) worldTitles.set(a.winner, (worldTitles.get(a.winner) ?? 0) + 1);
   const clubs = c.clubs.map((cl) => `w_ct_${c.cc}_${cl.key}`)
@@ -39,7 +49,8 @@ export function continentProfile(g: Game, key: string): CtProfile | null {
       titles: seasons.filter((s) => s.ids[0] === id).length,
       cups: cupWins.filter((w) => w.id === id).length,
       world: worldTitles.get(id) ?? 0,
+      cups2: cup2Wins.filter((w) => w.id === id).length,
     }))
     .sort((a, b) => b.strength - a.strength);
-  return { conf, confName: CONTINENTS[conf].name, cupName: cupEraOf(conf, y)?.name ?? null, seasons, clubs, cupWins };
+  return { conf, confName: CONTINENTS[conf].name, cupName: cupEraOf(conf, y)?.name ?? null, seasons, clubs, cupWins, cup2Wins, cup2Names };
 }
