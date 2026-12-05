@@ -4,7 +4,7 @@
 // (Herbst 3.11., Winter 2.1., Saisonende −14 Tage).
 //   npm run build && node tests/rating-shots.mjs [ausgabeordner] [präfix]
 //   SAVE=… (Standard: public/saves/test-10-jahre.txt, Stand 10.12.1978 → Winter-Bewertung 2.1.1979)
-//   SPEED=schnell|normal|langsam
+//   SPEED=schnell|normal|langsam   VIEW=1366x768 (Fenstergröße)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
@@ -23,7 +23,8 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404).end(); }
 }).listen(0);
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+const [vw, vh] = (process.env.VIEW || '1920x1080').split('x').map(Number);
+const page = await browser.newPage({ viewport: { width: vw, height: vh } });
 const errors = [];
 page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
@@ -43,11 +44,11 @@ async function shot(name) {
   await page.screenshot({ path: `${outDir}/${prefix}_${name}.png` });
   const rep = await page.evaluate(() => {
     const out = [];
-    for (const el of document.querySelectorAll('.rt-root .rt-card, .rt-root .rt-summary, .rt-root .rt-intro, .rb2-scroll, .rb2-top-list, .rb2-line')) {
+    for (const el of document.querySelectorAll('.rv-stage-in, .rv-sum, .rv-intro .rt-intro, .rv-scroll, .rv-gains')) {
       if (el.scrollWidth > el.clientWidth + 2) out.push(`${el.className.split(' ')[0]}: waagerechter Überlauf ${el.scrollWidth - el.clientWidth}px`);
     }
-    const st = document.querySelector('.rt-stage');
-    const inner = st?.querySelector('.rt-card, .rt-summary, .rt-intro');
+    const st = document.querySelector('.rv-stage .dbox-body');
+    const inner = st?.querySelector('.rv-stage-in, .rv-sum');
     if (st && inner) { const a = st.getBoundingClientRect(), b = inner.getBoundingClientRect(); if (b.top < a.top - 1 || b.bottom > a.bottom + 1) out.push(`Bühne abgeschnitten (${Math.round(b.height)} > ${Math.round(a.height)})`); }
     return out;
   });
@@ -57,23 +58,23 @@ async function shot(name) {
 // Zeitlauf bis zur Show
 const t0 = Date.now();
 let last = '';
-while (!(await page.locator('.rt-root').count()) && Date.now() - t0 < 6 * 60_000) {
-  for (const sel of ['button:has-text("Simulieren")', 'button:has-text("Nächster Platz")', '.b3-primary:has-text("Weiter")', 'button:has-text("Zum Spielbericht")', '.dr-root:not(.rt-root) .dg-skip', '.dr-root:not(.rt-root) .dg-go:has-text("Weiter")', '.dr-root:not(.rt-root) button:has-text("Schließen")', 'button:has-text("Schließen")', '.modal-overlay .modal-close']) {
+while (!(await page.locator('.rv-overlay').count()) && Date.now() - t0 < 6 * 60_000) {
+  for (const sel of ['button:has-text("Simulieren")', 'button:has-text("Nächster Platz")', '.b3-primary:has-text("Weiter")', 'button:has-text("Zum Spielbericht")', '.dr-root .dg-skip', '.dr-root .dg-go:has-text("Weiter")', '.dr-root button:has-text("Schließen")', 'button:has-text("Schließen")', '.modal-overlay .modal-close', 'button[aria-label="Schließen"]']) {
     const b = page.locator(sel).first();
     if (await b.isVisible().catch(() => false)) await b.click().catch(() => {});
   }
-  if (await page.locator('.rt-root').count()) break;
+  if (await page.locator('.rv-overlay').count()) break;
   const w = page.locator('button').filter({ hasText: /^\s*Weiter\s*$/i }).first();
   if (await w.isVisible().catch(() => false)) await w.click().catch(() => {});
   await page.waitForTimeout(1500);
   const d = await page.locator('body').innerText().then((t) => t.match(/\w+, \d{1,2}\. \w+ (19|20)\d\d/)?.[0]).catch(() => '?');
   if (d !== last) { console.log(`  Zeitlauf: ${d}`); last = d; }
 }
-if (!(await page.locator('.rt-root').count())) { console.log('Bewertungs-Show nicht erschienen.'); await page.screenshot({ path: `${outDir}/${prefix}_debug.png` }); process.exit(1); }
+if (!(await page.locator('.rv-overlay').count())) { console.log('Bewertungs-Show nicht erschienen.'); await page.screenshot({ path: `${outDir}/${prefix}_debug.png` }); process.exit(1); }
 
 await page.waitForTimeout(700);
 await shot('01_start');
-await page.locator('.rt-root .rb2-ok').click();
+await page.locator('.rv-ok').click();
 await page.waitForTimeout(900); await shot('02_aufruf');
 await page.waitForTimeout(1300); await shot('03_zaehlen');
 await page.waitForTimeout(1700); await shot('04_ergebnis');
@@ -81,14 +82,14 @@ await page.waitForTimeout(1700); await shot('04_ergebnis');
 let n = 0;
 for (let k = 0; k < 40 && n < 3; k++) {
   await page.waitForTimeout(500);
-  const v = await page.locator('.rt-card.up, .rt-card.down').count();
-  if (v && (await page.locator('.rt-reasons li').count()) >= 2) { await page.waitForTimeout(900); n++; await shot(`05_begruendung_${n}`); await page.waitForTimeout(3000); }
+  const v = await page.locator('.rv-verdict.up, .rv-verdict.down').count();
+  if (v && (await page.locator('.rv-wf .wf-step').count()) >= 2) { await page.waitForTimeout(900); n++; await shot(`05_begruendung_${n}`); await page.waitForTimeout(3000); }
 }
-await page.click('.rt-root button:has-text("Pause")'); await page.waitForTimeout(400); await shot('06_pause');
-await page.click('.rt-root button:has-text("Fortsetzen")');
-await page.click('.rt-root button:has-text("Bis zum Ende springen")'); await page.waitForTimeout(900); await shot('07_bilanz');
-await page.locator('.rb2-table tr.rt-lrow').nth(2).click(); await page.waitForTimeout(700); await shot('08_rueckblick');
-await page.locator('.rb2-table tr.rt-lrow.done.up').first().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(700); await shot('08b_rueckblick_auf');
+await page.click('.rv-overlay button:has-text("Pause")'); await page.waitForTimeout(400); await shot('06_pause');
+await page.click('.rv-overlay button:has-text("Fortsetzen")');
+await page.click('.rv-overlay button:has-text("Bis zum Ende springen")'); await page.waitForTimeout(900); await shot('07_bilanz');
+await page.locator('.rv-table tbody tr').nth(2).click(); await page.waitForTimeout(700); await shot('08_rueckblick');
+await page.locator('.rv-table tbody tr.done.up').first().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(700); await shot('08b_rueckblick_auf');
 await page.keyboard.press('Escape'); await page.waitForTimeout(600);
 // Spielerprofil › Entwicklung
 for (let k = 0; k < 4 && await page.locator('.modal-overlay').count(); k++) { await page.locator('.modal-overlay .modal-close, .modal-overlay button:has-text("Schließen")').first().click().catch(() => {}); await page.waitForTimeout(300); }

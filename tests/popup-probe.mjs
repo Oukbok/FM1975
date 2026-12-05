@@ -36,7 +36,7 @@ export async function loadSave(page, url, file) {
 /** Rahmen-Selektoren: das jeweils oberste sichtbare Fenster. Reihenfolge = Vorrang. */
 export const FRAME_SEL = [
   '.pcm', '.itip-pop', '.sv-pop', '.ms-dialog', '.tm-cs',
-  '.ptk-book', '.ps-panel', '.tw-panel', '.si-window', '.rb2-panel', '.gb-stage', '.cr-root .cr-card',
+  '.ptk-book', '.ps-panel', '.tw-panel', '.si-window', '.rv', '.gb-stage', '.cr-root .cr-card',
   '.modal', '.dr-root', '.pm-root', '.cr-root', '.gb-root', '.reveal-overlay > *',
 ];
 
@@ -62,7 +62,7 @@ export async function openWindows(page) {
       }
     }
     return out.map((o) => o.s + ' [' + (o.el.getAttribute('aria-label') || o.el.className.toString().split(' ').slice(0, 3).join('.')) + ']');
-  }, ['.modal', '.ptk-book', '.ps-panel', '.tw-panel', '.si-root', '.rb2-overlay', '.gb-root', '.cr-root', '.dr-root', '.pm-root', '.tm-root, .ms-root', '.reveal-overlay']);
+  }, ['.modal', '.ptk-book', '.ps-panel', '.tw-panel', '.si-root', '.rv-overlay', '.gb-root', '.cr-root', '.dr-root', '.pm-root', '.tm-root, .ms-root', '.reveal-overlay']);
 }
 
 /**
@@ -186,7 +186,7 @@ export async function probeWindow(page, name, frameSel, open, opts = {}) {
 /** Alle offenen Fenster/Overlays schließen (Escape, Schließen-Knöpfe). */
 export async function closeAll(page) {
   for (let k = 0; k < 8; k++) {
-    const n = await page.locator('.modal-overlay, .pcm-layer, .tw-panel, .si-root, .gb-root, .cr-root, .dr-root, .rb2-overlay, .vt-root').count();
+    const n = await page.locator('.modal-overlay, .pcm-layer, .tw-panel, .si-root, .gb-root, .cr-root, .dr-root, .rv-overlay, .vt-root').count();
     if (!n) return;
     await page.keyboard.press('Escape'); await page.waitForTimeout(150);
     const x = page.locator('.modal-close, .pp2-close, .ptk-x, .sp3-x, button:has-text("Schließen"), .bf-continue, .tw-foot button:has-text("OK"), .aw-close').last();
