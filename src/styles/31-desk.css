@@ -31,6 +31,8 @@
   /* Freie Gegenstände auf dem Holz (Kalender-Ringblock) und helle Beschriftung direkt auf dem Holz */
   --desk-drop: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
   --desk-label-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --desk-ink: #fffdf8;                       /* Schrift direkt auf dem Holz: Werte/Titel */
+  --desk-ink-2: rgba(255, 253, 248, 0.78);   /* Schrift direkt auf dem Holz: Beschriftungen */
   /* Karte „Anreise“ der Vorschau „Nächstes Spiel“ (28-prematch.css), solange kein gezeichnetes Kartenbild vorliegt */
   --map-sea: #c9d3d8; --map-land: #f4efe4; --map-coast: #8e9aa3; --map-border: #9c9381;
 }
@@ -47,6 +49,13 @@ body { background: var(--desk-base); }
   background: var(--desk-wood) center / cover no-repeat, var(--desk-base);
   filter: none; opacity: 1;
 }
+
+/* ---- Schrift direkt auf dem Holz: hell mit Schatten (Wunsch Pascal 12/2026, nie dunkel auf dunkel) ----
+   Aufstellung › Taktik: Kopfzeile „Formation … · Zeichen auf dem Feld“ über den Boxen. */
+.tax-head-k, .tax-head-s { color: var(--desk-ink-2); text-shadow: var(--desk-label-shadow); }
+.tax-head-v { color: var(--desk-ink); text-shadow: var(--desk-label-shadow); }
+.tax-head-l > .itip { color: var(--desk-ink); border-color: var(--desk-ink-2); opacity: .85; }
+.tax-head-l > .itip:hover, .tax-head-l > .itip.open { color: var(--desk-ink); border-color: var(--desk-ink); opacity: 1; }
 
 /* ---- Boxen: Papier, leicht getönt, liegt mit Schatten auf dem Holz ---------- */
 .card, .dbox, .dz-w {
