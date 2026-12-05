@@ -123,6 +123,8 @@ export function eraFactors(year: number): { growth: number; declineShift: number
  * 21-/22-Jährigen. Das Alter wirkt als Faktor darauf (baseWeeklyRate / TRAINING_BASE).
  */
 export const TRAINING_BASE = 0.07;
+/** Anteil der Trainingsarbeit an dieser Grundlage; der Rest ist natürliche Reifung. */
+export const TRAINING_SHARE = 0.83;
 /** Trainingsfaktor in einer Woche mit Verletzung (Reha statt Mannschaftstraining). */
 export const INJURED_TRAINING = 0.35;
 
@@ -416,7 +418,10 @@ export function weeklyDevelopment(
         // wöchentliche Trainingsarbeit im Tempo eines 21-/22-Jährigen (TRAINING_BASE); das Alter
         // ist ein Faktor darauf – Jüngere lernen schneller (+), ab 23 langsamer (−).
         head = TRAINING_BASE;
-        logPart(p, 'grundtraining', TRAINING_BASE);
+        // Ein Teil der Grundlage ist natürliche Reifung (Körper, Spielverständnis), der Rest Trainingsarbeit
+        // (Wunsch Pascal 12/2026: Training ≈ drei Viertel der Entwicklung).
+        logPart(p, 'grundtraining', TRAINING_BASE * TRAINING_SHARE);
+        logPart(p, 'reifung', TRAINING_BASE * (1 - TRAINING_SHARE));
         parts = decompose(TRAINING_BASE, [
           ...(base0 > 0 ? [['alter', base0 / TRAINING_BASE], ['langlebig', base / base0]] as [string, number][] : [['langlebig', base / TRAINING_BASE] as [string, number]]),
           ...factors,

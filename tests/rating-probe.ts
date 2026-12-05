@@ -20,6 +20,10 @@ const ui = { ...HEADLESS_UI, onRatingCeremony: (c: { results: RatingResult[]; an
 const want = Number(process.env.ROUNDS ?? 4);
 let guard = 0;
 while (cer.length < want && guard++ < 500) processDay(g, ui as any);
+const TRAIN = /^(grundtraining|training|anlagen|trainer|besetzung|spezial|fokus|plan|foerder|individuell|talentfoerderer|trainerniveau|trainer_schub|lager|fleiss|mentor)/;
+let tp = 0, ap = 0;
+for (const c of cer.slice(1)) for (const r of c.results) for (const x of r.reasons ?? []) if (x.v > 0 && x.k !== 'auszahlung' && x.k !== 'start') { ap += x.v; if (TRAIN.test(x.k)) tp += x.v; }
+console.log(`Anteil Training: ${Math.round(tp / ap * 100)} %`);
 for (const c of cer.slice(1)) {
   console.log(`\n== ${c.anlass} ${g.season}`);
   for (const r of c.results) {
