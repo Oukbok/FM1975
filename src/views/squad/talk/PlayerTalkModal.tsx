@@ -12,6 +12,7 @@ import { roomOf, squadOf, talkState, talkWeek } from '../../../game/dressingRoom
 import { holdTalk, talkBlock, talkTopics, TalkOutcome } from '../../../game/playerTalk';
 import { holdRoleTalk, isRoleTalk, roleTopics, type RoleTalkKind } from '../../../game/roleTalk';
 import { holdRoleChange } from '../../../game/roleChange';
+import { agentTopics, holdAgentTalk, isAgentTalk, type AgentTalkKind } from '../../../game/agentTalk';
 import { RoleChangePicker, roleChoiceNote, roleChoiceSay, type RoleChoice } from './RoleChangePicker';
 import { Game } from '../../../game/state';
 import { InfoTip, openWiki } from '../../../ui/InfoTip';
@@ -24,7 +25,7 @@ export function PlayerTalkModal({ g, pid, onClose, onChange }: { g: Game; pid: s
   const club = g.clubs[g.managedClubId];
   const ids = useMemo(() => squadOf(g, club).sort((a, b) => a.shirtNumber - b.shirtNumber).map((p) => p.id), [g, club]);
   const [cur, setCur] = useState(pid);
-  const [topic, setTopic] = useState<TalkKind | RoleTalkKind | null>(null);
+  const [topic, setTopic] = useState<TalkKind | RoleTalkKind | AgentTalkKind | null>(null);
   const [out, setOut] = useState<TalkOutcome | null>(null);
   const [anim, setAnim] = useState<MoraleAnim | undefined>();
   const [said, setSaid] = useState('');
@@ -45,8 +46,9 @@ export function PlayerTalkModal({ g, pid, onClose, onChange }: { g: Game; pid: s
     if (next) { setCur(next); setTopic(null); setOut(null); setAnim(undefined); setRc({}); }
   };
   // Themen zur Rolle im Kader (game/roleTalk.ts) zuerst, insgesamt so viele, wie Zeilen da sind.
-  const roleTs = out ? [] : roleTopics(g, cur);
-  const topics: { kind: TalkKind | RoleTalkKind; say: string; info: string; hint: string; needed: boolean }[] = out ? [] : [...roleTs, ...talkTopics(g, cur).slice(0, RULED_LINES - roleTs.length)];
+  // Rat zum Beraterwechsel (game/agentTalk.ts) direkt danach, wenn es einen Anlass gibt.
+  const roleTs = out ? [] : [...roleTopics(g, cur), ...agentTopics(g, cur)];
+  const topics: { kind: TalkKind | RoleTalkKind | AgentTalkKind; say: string; info: string; hint: string; needed: boolean }[] = out ? [] : [...roleTs, ...talkTopics(g, cur).slice(0, RULED_LINES - roleTs.length)];
   const block = out ? undefined : talkBlock(g, cur);
   const wk = talkWeek(g);
   const ts = talkState(g, cur);
@@ -56,7 +58,7 @@ export function PlayerTalkModal({ g, pid, onClose, onChange }: { g: Game; pid: s
   const say = () => {
     if (!topic || !ready) return;
     setSaid(changing ? roleChoiceSay(g, cur, rc) : topics.find((t) => t.kind === topic)?.say ?? '');
-    const r = changing ? holdRoleChange(g, cur, rc.to!, rc.reason!) : isRoleTalk(topic) ? holdRoleTalk(g, cur, topic) : holdTalk(g, cur, topic);
+    const r = changing ? holdRoleChange(g, cur, rc.to!, rc.reason!) : isAgentTalk(topic) ? holdAgentTalk(g, cur) : isRoleTalk(topic) ? holdRoleTalk(g, cur, topic) : holdTalk(g, cur, topic);
     setOut(r);
     if (r.ok) setAnim({ from: r.before, to: r.after, key: Date.now() });
     onChange?.();

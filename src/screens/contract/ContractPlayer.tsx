@@ -21,6 +21,9 @@ import { valueSpan, wageSpan } from '../../game/knownMoney';
 import { priceSpanText, wageSpanText } from '../../components/EstMoney';
 import { LevelBoxes } from '../../ui/StepBoxes';
 import { StarRating } from '../../components/StarRating';
+import { RestTip } from '../../ui/RestTip';
+import { agentTipText } from '../../components/player/AgentLine';
+import { agentFor, agentKindLabel } from '../../game/agents';
 
 /** Fünf Stufen der Charakterzüge (engine/persona traitBand) als Kästchen. */
 const TRAIT_LEVEL: Record<string, number> = { 'sehr niedrig': 1, niedrig: 2, mittel: 3, hoch: 4, 'sehr hoch': 5 };
@@ -33,6 +36,7 @@ export function ContractPlayer({ g, p, knowledge, levers, compact }: { g: Game; 
   const traits = TRAITS.map((t) => [t, traitBand(pe[t], knowledge, `${p.id}|ct|${t}`)] as const)
     .sort((a, b) => (b[1].lo + b[1].hi) - (a[1].lo + a[1].hi)).slice(0, compact ? 2 : 3);
   const k = p.contract;
+  const ag = agentFor(g, p);
   const wishes = wishesFor(g, p, g.clubs[g.managedClubId]).promises;
   const extras = [k.appearanceBonus && 'Einsatzprämie', k.goalBonus && 'Torprämie', k.cleanSheetBonus && 'Zu-null-Prämie', k.titleBonus && 'Titelprämie',
     k.stayBonus && 'Klassenerhalt', k.annualRaise && 'Staffelung', k.fixedFee && 'festgeschriebene Ablöse', k.releaseClause && 'Ausstiegsklausel',
@@ -46,6 +50,8 @@ export function ContractPlayer({ g, p, knowledge, levers, compact }: { g: Game; 
             <div className="vt-who-name">{p.fullName}</div>
             <div className="vt-who-sub">{club && <ClubCrest club={club} size={24} />}<ClubLink id={club?.id}><span>{club?.name}</span></ClubLink></div>
             <div className="vt-who-sub"><PosBadge p={p} single /><span>{p.age} Jahre</span></div>
+            {/* Berater am Tisch (Wunsch Pascal 12/2026): Name, beim Hovern Charakter und Verhältnis (game/agents.ts). */}
+            {ag && <RestTip className="vt-who-sub vt-who-agent" tip={agentTipText(g, p)}><span className="dim">{agentKindLabel(ag)}</span><span>{ag.name}</span></RestTip>}
           </div>
         </div>
         <div className="vt-kpis">

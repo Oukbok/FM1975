@@ -31,7 +31,7 @@ import { scoutKnowledge, sellerOf, stanceFor, TransferTalk } from './transferTal
 import { roleDemandFor } from './squadRolesGame';
 import { ROLE_DEF, roleIdx } from '../engine/squadRoles';
 import { youthOptionFor } from './youthContract';
-import { agentFor, agentRef } from './agents';
+import { agentFor, agentRef, relOf } from './agents';
 import { agentRelationWord, agentTraitWords } from '../data/agents';
 
 export type LogWho = 'du' | 'spieler' | 'berater' | 'info' | 'verein';
@@ -132,9 +132,10 @@ function agentLever(g: Game, p: Player): Lever {
   const a = agentFor(g, p);
   const year = yearOf(g.calendar.currentDate);
   if (!a) return { text: `Lässt ${agentLabel(year).replace('sein ', 'seinen ')} verhandeln`, side: -1, w: 1 };
+  const rel = relOf(g, a);
   return {
-    text: `Lässt ${agentRef(a, year).replace('sein ', 'seinen ')} verhandeln (${agentTraitWords(a).join(', ')}; euer Verhältnis: ${agentRelationWord(a.rel)})`,
-    side: a.rel >= 20 ? 1 : -1, w: a.rel <= -50 || a.kind === 'super' ? 2 : 1,
+    text: `Lässt ${agentRef(a, year).replace('sein ', 'seinen ')} verhandeln (${agentTraitWords(a).join(', ')}; euer Verhältnis: ${agentRelationWord(rel)})`,
+    side: rel >= 20 ? 1 : -1, w: rel <= -50 || a.kind === 'super' ? 2 : 1,
   };
 }
 

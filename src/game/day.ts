@@ -53,6 +53,7 @@ import { checkPromises } from './promises';
 import { rolesDaily } from './squadRolesGame';
 import { seasonPromisesDaily, seasonPromisesFitness } from './seasonPromisesGame';
 import { transferTalkDaily } from './transferTalks';
+import { agentOffersDaily } from './agentOffers';
 import { scoutingDaily } from './scoutingGame';
 import { knowledgeOf } from './knowledge';
 import { youthFollowUpDaily } from './youthFollowUp';
@@ -296,6 +297,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   fixDuplicateShirts(g, shirtSeasonOf(today)); // KI-Kader: Neuzugänge mit schon vergebener Nummer (game/squads.ts)
   buyBackDaily(g, today, (p, from, to, fee) => { transferPlayer(g, p, from, to, fee, today); repairSquadLists(g); });
   transferTalkDaily(g, today);
+  agentOffersDaily(g, today); // Berater bieten Klienten an, Verhältnisse heilen (game/agentOffers.ts)
   scoutingDaily(g, today, (id) => knowledgeOf(g, id)); // Einzel-Scouting (Transfermarkt › Scouting)
   abroadDaily(g, today); // Scouts im Ausland: Rückkehr, Länderwissen, Funde (game/scoutAbroad.ts)
   youthScoutDaily(g, today); // Jugend-Sichtung bei einem Verein: Rückkehr, Berichte über alle Jugendspieler (game/youthScouting.ts)

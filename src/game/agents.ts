@@ -58,10 +58,29 @@ export interface Agent {
   since: number;
   /** Jahr des Rückzugs (fehlt = aktiv). */
   until?: number;
-  /** Verhältnis zu dir (−100 … +100). */
-  rel: number;
-  /** Letzte Ereignisse, die das Verhältnis bewegt haben (neueste zuletzt, höchstens 12). */
+  /** Nur alte Stände (Teil 1, 12/2026): Verhältnis lag am Berater; `ensureAgents` zieht es in den Schreibtisch des Managers um. */
+  rel?: number;
   log?: AgentNote[];
+}
+
+/**
+ * Alles, was einem menschlichen Manager gehört (Projektregel 12/2026: gebündelt je Manager,
+ * Vorbereitung Mehrspieler): Verhältnis zu jedem Berater, Verlauf, gemeinsame Deals,
+ * Angebote im laufenden Fenster, Beraterwechsel seiner Spieler.
+ */
+export interface AgentDesk {
+  /** Berater-ID → Verhältnis (−100 … +100). */
+  rel: Record<string, number>;
+  /** Berater-ID → letzte Ereignisse (neueste zuletzt, höchstens 12). */
+  log: Record<string, AgentNote[]>;
+  /** Berater-ID → Anzahl gemeinsamer Abschlüsse (Wechsel, Verlängerungen). */
+  deals: Record<string, number>;
+  /** Angebote im laufenden Transferfenster (game/agentOffers.ts). */
+  offers?: { key: string; n: number; pids: string[] };
+  /** Spieler-ID → Tag des Beraterwechsels (game/agentTalk.ts). */
+  switched?: Record<string, string>;
+  /** Spieler-ID → Verhandlungsbonus nach dem Beraterwechsel bis zu diesem Tag. */
+  boost?: Record<string, string>;
 }
 
 export interface AgentWorld {
@@ -72,6 +91,27 @@ export interface AgentWorld {
   list: Agent[];
   /** Spieler-ID → Berater-ID (nur Spieler, die mit dir zu tun hatten). */
   clients: Record<string, string>;
+  /** Manager-Schlüssel → Daten des menschlichen Managers (`deskOf`). */
+  desks?: Record<string, AgentDesk>;
+}
+
+/** Schlüssel des menschlichen Managers (heute einer; Mehrspieler später je Manager). */
+export const managerKey = (_g: Game): string => 'm0';
+
+/** Schreibtisch des Managers: Verhältnis, Verlauf, Deals (legt ihn bei Bedarf an). */
+export function deskOf(g: Game): AgentDesk {
+  const w = ensureAgents(g);
+  const ds = (w.desks ??= {});
+  return (ds[managerKey(g)] ??= { rel: {}, log: {}, deals: {} });
+}
+
+/** Dein Verhältnis zu einem Berater (−100 … +100). */
+export function relOf(g: Game, a: Agent | null | undefined): number {
+  return a ? deskOf(g).rel[a.id] ?? 0 : 0;
+}
+/** Anzahl gemeinsamer Abschlüsse mit einem Berater. */
+export function dealsWith(g: Game, a: Agent | null | undefined): number {
+  return a ? deskOf(g).deals[a.id] ?? 0 : 0;
 }
 
 // -----------------------------------------------------------------------------
@@ -100,7 +140,7 @@ function makeAgent(w: AgentWorld, kind: AgentKind, year: number, r: () => number
     id, name, nat: originNat(origin, year, id), born: year - age, kind,
     agency: agencyName(kind, n.firstName, n.lastName, r),
     gier: roll(r, def.gier), druck: roll(r, def.druck), serioes: roll(r, def.serioes), netzwerk: roll(r, def.netzwerk),
-    since, rel: 0,
+    since,
   };
 }
 
@@ -149,17 +189,29 @@ function stepYear(w: AgentWorld, year: number): void {
   const target = agentTargets(year);
   const have = countByKind(w);
   for (const a of activeAgents(w)) {
-    a.rel = Math.round(a.rel * 0.85); // Beziehungen kühlen ohne Kontakt langsam ab
     a.netzwerk = clamp(a.netzwerk + Math.round((r() - 0.45) * 6), 0, 100);
     const over = have[a.kind] > target[a.kind];
     if (year - a.born >= 68 || r() < 0.03 || (over && r() < 0.3)) { a.until = year; have[a.kind]--; }
   }
   fill(w, year, r, false);
+  // Beziehungen kühlen ohne Kontakt langsam ab (je Manager).
+  for (const d of Object.values(w.desks ?? {})) for (const id of Object.keys(d.rel)) { d.rel[id] = Math.round(d.rel[id] * 0.85); if (!d.rel[id]) delete d.rel[id]; }
   // Alte Rentner und verwaiste Mandate aufräumen.
   w.list = w.list.filter((a) => a.until === undefined || year - a.until <= 10);
   const active = new Set(activeAgents(w).map((a) => a.id));
   for (const [pid, aid] of Object.entries(w.clients)) if (!active.has(aid)) delete w.clients[pid];
   w.year = year;
+}
+
+/** Teil-1-Stände: Verhältnis/Verlauf vom Berater in den Schreibtisch des Managers (idempotent). */
+function migrateAgentDesk(g: Game, w: AgentWorld): void {
+  if (!w.list.some((a) => a.rel !== undefined || a.log)) return;
+  const d = ((w.desks ??= {})[managerKey(g)] ??= { rel: {}, log: {}, deals: {} });
+  for (const a of w.list) {
+    if (a.rel) d.rel[a.id] = a.rel;
+    if (a.log?.length) d.log[a.id] = a.log;
+    delete a.rel; delete a.log;
+  }
 }
 
 /** Pool anlegen bzw. bis zum aktuellen Jahr nachziehen. */
@@ -173,6 +225,7 @@ export function ensureAgents(g: Game): AgentWorld {
     cache = null;
     return w;
   }
+  migrateAgentDesk(g, w);
   if (w.year < year) {
     for (let y = w.year + 1; y <= year; y++) stepYear(w, y);
     cache = null;
@@ -260,11 +313,10 @@ export interface AgentTerms {
 }
 
 /**
- * Werte eines Beraters für ein Gespräch. `mine` = es geht um deinen Verein (dann zählt das Verhältnis).
+ * Werte eines Beraters für ein Gespräch. `rel` = dein Verhältnis zu ihm (`relOf`; 0, wenn es nicht um deinen Verein geht).
  * `mode` renew = Verlängerung (etwas niedriger, wie bisher). `h` = fester Zufall des Spielers 0–1.
  */
-export function agentTerms(a: Agent, year: number, mine: boolean, mode: 'transfer' | 'renew', h: number): AgentTerms {
-  const rel = mine ? a.rel : 0;
+export function agentTerms(a: Agent, year: number, rel: number, mode: 'transfer' | 'renew', h: number): AgentTerms {
   const pow = agentPower(a, year);
   const base = mode === 'renew' ? 1.1 + a.gier / 100 * 0.1 + h * 0.02 + pow * 0.03 : 1.12 + a.gier / 100 * 0.12 + h * 0.03 + pow * 0.04;
   return {
@@ -292,10 +344,18 @@ export function agentKindLabel(a: Agent): string {
 /** Verhältnis zu dir verschieben und merken. */
 export function noteAgent(g: Game, a: Agent | null, delta: number, text: string): void {
   if (!a || !delta) return;
-  a.rel = clamp(Math.round(a.rel + delta), -100, 100);
-  const log = (a.log ??= []);
+  const d = deskOf(g);
+  d.rel[a.id] = clamp(Math.round((d.rel[a.id] ?? 0) + delta), -100, 100);
+  const log = (d.log[a.id] ??= []);
   log.push({ d: g.calendar.currentDate, delta, text });
   if (log.length > 12) log.splice(0, log.length - 12);
+}
+
+/** Gemeinsamer Abschluss (Wechsel/Verlängerung): zählt für Angebote (game/agentOffers.ts). */
+export function noteDeal(g: Game, a: Agent | null): void {
+  if (!a) return;
+  const d = deskOf(g);
+  d.deals[a.id] = (d.deals[a.id] ?? 0) + 1;
 }
 
 /** Verhältnis-Änderung über den Spieler (praktisch für Gespräche). */
@@ -308,5 +368,5 @@ export function agentBlocks(g: Game, p: Player): Agent | null {
   const a = agentFor(g, p);
   if (!a) return null;
   const pow = agentPower(a, yearOf(g.calendar.currentDate));
-  return a.rel <= -60 && pow >= 0.7 ? a : null;
+  return relOf(g, a) <= -60 && pow >= 0.7 ? a : null;
 }
