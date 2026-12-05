@@ -344,10 +344,9 @@ export function processDay(g: Game, ui: DayUi): boolean {
   // -------------------------------------------------------------------------
   if (utcDay === 0) {
     aiDressingRoomsWeekly(g); // Kabine der KI-Vereine: Stimmung → Moral
-    // Wochen-Entwicklung läuft still im Hintergrund: die Spielerwerte werden
-    // direkt verändert (runWeeklyDevelopment mutiert die Attribute/OVR), aber
-    // es erscheint KEIN Popup und der Lauf pausiert nicht mehr. Eine Meldung
-    // gibt es nur noch bei den großen Auf-/Abwertungsrunden (rating_update).
+    // Wochen-Entwicklung läuft still im Hintergrund: Training, Spielpraxis, Alter …
+    // sammeln Entwicklungspunkte (devPoints); Stärke und Werte ändern sich erst
+    // in den Auf-/Abwertungsrunden (rating_update), die die Punkte auszahlen.
     reserveDaily(g, today); // Spieltag der zweiten Mannschaft (game/reserveTeam.ts) – vor der Entwicklung
     amateurLeaguesDaily(g, today); // höchste Amateurligen mit den KI-Amateuren (game/amateurLeagues.ts)
     weeklyDevelopment(g.players, g.clubs, yearOf(today), withReserve(devContextFor(g, today), today, g), g.managedClubId);

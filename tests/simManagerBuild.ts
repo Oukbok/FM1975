@@ -20,7 +20,7 @@ import { lastRevenue } from '../src/engine/clubEconomy';
 import { economyScale, yearOf } from '../src/engine/economy';
 import { checkNext, levelOf } from '../src/engine/grounds';
 import { BLOCK_SIDE, MAX_CAPACITY, seatAvailable, sideBlocks } from '../src/engine/stadiumBlocks';
-import { stadiumComfort } from '../src/engine/stadiumStandard';
+import { loungeLimit, rebuildMaxLounges, stadiumComfort } from '../src/engine/stadiumStandard';
 import { annualCostBase, coachCountMax, ETAT_MAX, YOUTH_BLOCKS, type YouthBlockKey } from '../src/engine/youthAcademy';
 import { ensureClubGrounds, startGroundsBuild } from '../src/game/groundsGame';
 import { buildBlocker, groupPlanFor, rebuildPlanFor, startBlockBuild, startRebuild } from '../src/game/stadiumGame';
@@ -122,7 +122,7 @@ function seatFor(side: BlockSide, year: number): SeatType {
 }
 
 /** Zielblöcke einer Seite: mehr Reihen bzw. neuer Rang, Dach, Sitze, VIP/Logen. */
-function sideDraft(blocks: StadiumBlock[], side: BlockSide, year: number, grow: boolean): StadiumBlock[] {
+function sideDraft(blocks: StadiumBlock[], side: BlockSide, year: number, grow: boolean, built?: number): StadiumBlock[] {
   const ids = new Set(sideBlocks(side));
   return blocks.filter((b) => ids.has(b.id)).map((b) => {
     const t: StadiumBlock = JSON.parse(JSON.stringify(b));
@@ -136,7 +136,10 @@ function sideDraft(blocks: StadiumBlock[], side: BlockSide, year: number, grow: 
     else if (year >= 1995 && t.roof === 'partial') t.roof = 'full';
     if (year >= 1998 && (side === 'main' || side === 'opposite')) for (const r of t.tiers) if (r.seat === 'steh' || r.seat === 'bank') r.seat = 'schale';
     if (year >= 1980 && side === 'main' && !t.vip) t.vip = true;
-    if (year >= 1988 && (side === 'main' || side === 'opposite') && (t.tiers.length >= 2 || t.roof === 'full')) t.lounges = Math.max(t.lounges, 4);
+    // Hospitality wie ein Mensch, der Geld verdienen will: Logen bis zur Grenze der Bausubstanz, ab 1995 ein Business-Rang.
+    const long = side === 'main' || side === 'opposite';
+    if (year >= 1995 && long && t.tiers.length < 3 && !t.tiers.some((r) => r.seat === 'business')) t.tiers.push({ seat: 'business', rows: 6 });
+    if (year >= 1988 && side !== 'curve' && (t.tiers.length >= 2 || t.roof === 'full')) t.lounges = Math.max(t.lounges, loungeLimit(t.id, built));
     return t;
   });
 }
@@ -156,7 +159,7 @@ function stadium(g: Game): void {
   const old = st.built != null && year - st.built >= 35;
   if (comfort && comfort.expect - comfort.comfort >= 8 && (comfort.cap * 0.97 <= comfort.comfort || old)) {
     const cap = Math.min(MAX_CAPACITY, Math.max(st.capacity, Math.round(st.capacity * Math.max(1, (st.averageAttendanceRate ?? 0.7) * 1.15) / 1000) * 1000));
-    const spec = { capacity: cap, standing: (year >= 1998 ? 1 : 2) as 1 | 2, roof: 'full' as const, lounges: year >= 1988 ? 20 : 0, vip: year >= 1980 };
+    const spec = { capacity: cap, standing: (year >= 1998 ? 1 : 2) as 1 | 2, roof: 'full' as const, lounges: rebuildMaxLounges(year), vip: year >= 1980 };
     const plan = rebuildPlanFor(g, spec);
     const pay = plan.plan.errors.length ? null : payStadium(g, plan.cost);
     if (pay && startRebuild(g, spec, pay[0], pay[1]).ok) { buildStats.rebuild++; buildStats.notes.push(`${g.season} Neubau ${cap}`); }
@@ -164,10 +167,11 @@ function stadium(g: Game): void {
   }
   const full = (st.averageAttendanceRate ?? 0) >= 0.88 && st.capacity < MAX_CAPACITY - 5000;
   const lacking = !!comfort && comfort.expect - comfort.comfort >= 3;
-  if (!full && !lacking) return;
+  const noBusiness = year >= 1995 && !st.blocks.some((b) => b.tiers.some((t) => t.seat === 'business'));
+  if (!full && !lacking && !noBusiness) return;
   let best: { targets: StadiumBlock[]; cost: number; score: number } | null = null;
   for (const side of SIDES) {
-    const { plan, cost, targets } = groupPlanFor(g, sideDraft(st.blocks, side, year, full));
+    const { plan, cost, targets } = groupPlanFor(g, sideDraft(st.blocks, side, year, full, st.built));
     if (!plan.ok || !targets.length) continue;
     const score = (plan.addCapacity + plan.mood * 400 + 1) / Math.max(1, cost);
     if (!best || score > best.score) best = { targets, cost, score };

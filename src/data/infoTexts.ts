@@ -1297,7 +1297,7 @@ export const INFO_TEXTS = {
   },
   campTalente: {
     title: 'Talente in den Camps',
-    text: 'Alle Talente deiner Camps mit der Einschätzung der Trainer vor Ort. Sobald sie alt genug sind, holst du sie mit „Übernehmen“ in deine Jugend; mit 20 suchen sie sich einen anderen Verein. Als Ausländer zählen sie bei der Spielermeldung mit.',
+    text: 'Alle Talente deiner Camps mit der Einschätzung der Trainer vor Ort: Stärke und Fähigkeiten nur als Spanne, genau erst nach der Übernahme. Doppelklick öffnet das Profil. Sobald sie alt genug sind, holst du sie mit „Übernehmen“ in deine Jugend; mit 20 suchen sie sich einen anderen Verein. Als Ausländer zählen sie bei der Spielermeldung mit.',
     wiki: 'youth-camps',
   },
   scouting: {

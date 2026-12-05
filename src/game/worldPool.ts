@@ -243,8 +243,26 @@ function noteGone(g: Game, gone: WP[]): void {
   if (gone.length) rememberWorldPlayers(g, gone.map((w) => [w[W.id], `${w[W.first]} ${w[W.last]}`.trim(), w[W.born], w[W.pos]]));
 }
 
+// Lese-Durchgang (`readWorldPool`): Innerhalb eines Laufs, der den Spielstand nicht ändert (z. B. die
+// Spielersuche über alle Spieler), reicht ein Abgleich – sonst lief er für jeden Spieler erneut
+// (Spielersuche öffnete erst nach Sekunden).
+let readDepth = 0;
+let readPool: { g: Game; pool: WorldPool } | null = null;
+/** `fn` liest nur: der Weltpool wird darin höchstens einmal abgeglichen. */
+export function readWorldPool<T>(fn: () => T): T {
+  readDepth++;
+  try { return fn(); } finally { if (--readDepth === 0) readPool = null; }
+}
+
 /** Pool anlegen bzw. mit den aktuellen Vereinen abgleichen (fehlende Kader erzeugen, veraltete entfernen). */
 export function ensureWorldPool(g: Game): WorldPool {
+  if (readDepth && readPool?.g === g && g.worldPool === readPool.pool) return readPool.pool;
+  const pool = syncWorldPool(g);
+  if (readDepth) readPool = { g, pool };
+  return pool;
+}
+
+function syncWorldPool(g: Game): WorldPool {
   const year = startYearOf(g);
   let pool = g.worldPool;
   if (pool && (pool.v as number) === 1) migrateWorldScale(g, pool);

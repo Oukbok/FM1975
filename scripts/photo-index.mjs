@@ -45,6 +45,7 @@ const index = {
   prematchMaps: webps(img('prematch', 'maps')).map((f) => f.slice(0, -5)),
   prematchCities: webps(img('prematch', 'cities')).map((f) => f.slice(0, -5)),
   prematchRegions: webps(img('prematch', 'regions')).map((f) => f.slice(0, -5)),
+  worldMap: webps(img('world-map')).map((f) => f.slice(0, -5)),
 };
 
 const ts = `// =============================================================================
@@ -56,7 +57,7 @@ export type VariantIndex = Record<string, Record<string, number[]>>;
 
 export const PHOTO_INDEX: {
   press: VariantIndex; news: VariantIndex; topics: VariantIndex; briefing: string[]; briefingNew: string[]; briefingDiff: string[]; briefingTips: string[];
-  prematchStadium: string[]; prematchMaps: string[]; prematchCities: string[]; prematchRegions: string[];
+  prematchStadium: string[]; prematchMaps: string[]; prematchCities: string[]; prematchRegions: string[]; worldMap: string[];
 } = ${JSON.stringify(index)};
 `;
 fs.writeFileSync(path.join(ROOT, 'src', 'data', 'photoIndex.ts'), ts);

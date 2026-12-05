@@ -1,5 +1,6 @@
 // =============================================================================
-// Stärkepunkte je Grund für die Anzeige der Bewertungsrunde (Wunsch Pascal 12/2026:
+// Stärkepunkte je Grund für das Treppendiagramm der Bewertungsrunde (Liste statt Map wie
+// ratingScript.ts `reasonPoints`; ältere Stände ohne `s` hier mit Nachkommastelle statt ganzer Pfeile) (Wunsch Pascal 12/2026:
 // statt Pfeilreihen eine Zahl mit einer Nachkommastelle, die Summe ergibt genau die
 // Änderung). Grundlage sind die Beiträge `v` aus dem Entwicklungsprotokoll
 // (engine/ratingReasons.ts): Sie werden auf die tatsächliche Änderung umgerechnet,
@@ -14,8 +15,8 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 /** Gründe mit Wirkung in Stärkepunkten, nach Betrag sortiert; Summe = delta (auf 0,1 genau). */
 export function reasonPoints(row: { delta: number; reasons: RatingReason[] }): ReasonPoint[] {
   // Neue Spielstände: Stärkepunkte je Grund stehen schon im Protokoll (engine/ratingReasons.ts, Feld `s`).
-  const withS = row.reasons.filter((x) => typeof (x as { s?: number }).s === 'number' && (x as { s?: number }).s !== 0);
-  if (withS.length) return withS.map((x) => ({ x, pts: (x as { s?: number }).s! })).sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts));
+  const withS = row.reasons.filter((x) => x.v !== 0);
+  if (withS.length && withS.every((x) => x.s != null)) return withS.filter((x) => x.s !== 0).map((x) => ({ x, pts: x.s! })).sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts));
   // Ältere Stände: Beiträge `v` (Bruchteile eines Stärkepunkts) behutsam auf die Änderung
   // skalieren (höchstens ×1,5, mindestens ×0,5); was dann noch fehlt, ist die Auszahlung
   // dieser Runde (Höchstgrenze, Rest für später, knappe Entscheidung) – eigener Posten.

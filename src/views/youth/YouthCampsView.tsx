@@ -5,9 +5,7 @@
 // =============================================================================
 import { CountryName } from '../../components/competition/CountryFlag';
 import { useState } from 'react';
-import PosBadge from '../../components/PosBadge';
 import { NatFlag } from '../../components/competition/CountryFlag';
-import { StarRating } from '../../components/StarRating';
 import { CAMP_LEVELS, CAMP_SITES, CAMP_SITE_BY_ID, MAX_CAMPS, joinAge } from '../../data/youthCampSites';
 import { ORIGINS, homeNationality } from '../../data/origins';
 import { cityGeo } from '../../data/prematch/cityGeo';
@@ -20,6 +18,7 @@ import type { Game } from '../../game/state';
 import { DashBox, DashPage, Empty, KV } from '../../ui/DashPage';
 import { fmtPrice } from '../../ui/format';
 import { CampWorldMap, type MapSite } from './camps/CampWorldMap';
+import { CampTalentTable, type CampRow } from './camps/CampTalentTable';
 
 const talentWord = (t: number) => (t >= 0.25 ? 'sehr hoch' : t >= 0.15 ? 'hoch' : t >= 0.05 ? 'mittel' : 'normal');
 
@@ -45,6 +44,10 @@ export function YouthCampsView({ g, onChange = () => {} }: { g: Game; onChange?:
   const kids = camps.flatMap((c) => c.kids.map((k) => ({ c, k, s: CAMP_SITE_BY_ID[c.site] }))).filter((x) => x.s)
     .sort((a, b) => Number(kidReady(g, b.s, b.k)) - Number(kidReady(g, a.s, a.k)) || kidAge(b.k, today) - kidAge(a.k, today));
   const age = joinAge(site, today);
+  const takeMany = (list: CampRow[]) => {
+    const errs = list.map((r) => takeKid(g, r.s.id, r.k.id)).filter(Boolean);
+    refresh(errs[0] ?? null, list.length === 1 ? `${list[0].k.name} wechselt in deine Jugend.` : `${list.length} Talente wechseln in deine Jugend.`);
+  };
 
   return (
     <DashPage className="ycx-page">
@@ -93,29 +96,9 @@ export function YouthCampsView({ g, onChange = () => {} }: { g: Game; onChange?:
         </div>
       </DashBox>
 
-      <DashBox title="Talente in den Camps" info="campTalente" span={2} flush right={kids.length ? `${kids.length}` : undefined}>
-        {kids.length ? (
-          <table className="dtable rl-players">
-            <thead><tr><th>Name</th><th className="ctr w-s">Land</th><th>Camp</th><th className="ctr">Pos</th><th className="num w-s">Alter</th><th className="w-m">Potenzial</th><th>Wechsel</th><th /></tr></thead>
-            <tbody>
-              {kids.map(({ c, k, s }) => {
-                const ready = kidReady(g, s, k);
-                return (
-                  <tr key={k.id}>
-                    <td className="nowrap rl-name"><b>{k.name}</b></td>
-                    <td className="ctr"><NatFlag nat={ORIGINS[s.id]?.nationality ?? ''} /></td>
-                    <td className="nowrap">{s.name}{c.level ? '' : ' (im Bau)'}</td>
-                    <td className="ctr"><PosBadge pos={k.pos} /></td>
-                    <td className="num">{kidAge(k, today)}</td>
-                    <td><StarRating lo={k.st[0]} hi={k.st[1]} size={18} label="Potenzial" /></td>
-                    <td className="nowrap">{ready ? 'jetzt möglich' : `ab ${joinAge(s, today)} · Sommer ${k.born + joinAge(s, today)}`}</td>
-                    <td className="num"><button className="b3 b3-s" disabled={!ready} onClick={() => refresh(takeKid(g, s.id, k.id), `${k.name} wechselt in deine Jugend.`)}>Übernehmen</button></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        ) : <Empty icon="youth">{camps.length ? 'Die Talente kommen jedes Jahr am 1. Juli, sobald ein Camp in Betrieb ist.' : `Noch kein Camp im Ausland. Wähle auf der Karte einen Standort – möglich ab ${Math.min(...sites.map(siteFrom))}.`}</Empty>}
+      <DashBox title="Talente in den Camps" info="campTalente" span={2} flush>
+        <CampTalentTable g={g} rows={kids} onTake={takeMany}
+          empty={<Empty icon="youth">{camps.length ? 'Die Talente kommen jedes Jahr am 1. Juli, sobald ein Camp in Betrieb ist.' : `Noch kein Camp im Ausland. Wähle auf der Karte einen Standort – möglich ab ${Math.min(...sites.map(siteFrom))}.`}</Empty>} />
       </DashBox>
     </DashPage>
   );

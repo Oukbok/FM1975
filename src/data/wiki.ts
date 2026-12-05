@@ -1174,7 +1174,7 @@ Jeder sichtbare **Attribut-Punkt** speist einen versteckten **OVR-Akkumulator** 
     title: 'Auf- & Abwertungen',
     keywords: ['aufwertung', 'abwertung', 'ereignis', 'begründung', 'wahrscheinlichkeit', 'hintergrund', 'still'],
     body: `## Wöchentliche Entwicklung läuft still
-Am Ende jeder Trainingswoche (**sonntags**) wertet der Trainerstab die versteckte Entwicklung aus. Diese wöchentliche Auswertung geschieht **komplett still im Hintergrund**: Die Spielerwerte (Attribute und Gesamtstärke) verändern sich, aber der Vorlauf **hält nicht an** und es erscheint **keine Meldung und kein Popup**. Die neuen Werte findest du jederzeit im **Kader**.
+Am Ende jeder Trainingswoche (**sonntags**) wertet der Trainerstab die versteckte Entwicklung aus – **komplett still im Hintergrund**. Jede Woche sammelt ein Profi **Entwicklungspunkte**, vor allem durch das **Training** (die Grundlage jeder Woche; dazu Anlagen, Trainerteam, Förderung), angepasst durch Alter, Spielpraxis, Charakter und Abstand zum Potenzial. In einer Woche mit **Verletzung** gibt es nur Reha und kaum Fortschritt. **Stärke und Werte ändern sich aber erst in den Bewertungsrunden**, die die gesammelten Punkte auszahlen.
 
 Eine sichtbare Meldung und die Bewertungs-Show gibt es nur zu den drei Bewertungsrunden (siehe „Periodische Leistungsbewertung" weiter unten) — nicht wöchentlich.
 
@@ -1219,7 +1219,9 @@ Jede Runde hält die Zeit an und öffnet das Fenster **„Auf- und Abwertungsrun
 
 ### Woher kommt die Auf- oder Abwertung?
 Für deinen Kader schreibt das Spiel jede Woche mit, **welche Ursache wie viele Entwicklungspunkte** gebracht oder gekostet hat – exakt aus der Rechnung, die Summe der Beiträge ergibt die Punkte. Die Begründung nennt die gewichtigsten Ursachen, zuerst die in Richtung des Ergebnisses:
-- **Alter:** Entwicklungsjahre bis Anfang 20, danach wächst ein Spieler langsamer bis Mitte/Ende 20 weiter – den **Höhepunkt** erreichen die meisten mit **25–28** (volle Fitness und genug Spielintelligenz). Ab etwa 29 natürlicher Abbau (bei spätem Abbau durch Epoche oder robusten Körper hält das Plateau bis höchstens 30); ein robuster Körper verschiebt ihn nach hinten. Ab 33 wird der Abbau deutlich steiler (mit 36 etwa viermal so schnell wie mit 30) – Altstars verlieren dann jede Saison spürbar an Klasse.
+- **Pfeile:** ein Pfeil je Stärkepunkt, den ein Grund ausgemacht hat (grün auf, rot ab), höchstens vier je Grund. Alle Gründe werden mit demselben Maßstab umgerechnet; Aufwärts- minus Abwärtspfeile ergeben genau die Veränderung. Was keiner Ursache zuzuordnen ist (Grenze des Potenzials, Höchstwert der Runde, knappe Entscheidung, Rest für die nächste Runde), steht als eigene Zeile. Wörter wie „deutlich“ oder „stockt“ stehen nur bei zwei und mehr Pfeilen.
+- **Training (Grundlage):** die wöchentlichen Einheiten mit der Mannschaft – im Tempo eines 21-/22-Jährigen. Das ist der Hauptanteil fast jeder Aufwertung.
+- **Alter:** wirkt als Faktor auf das Training – bis 20 lernen Spieler schneller (grüner Pfeil), ab 23 langsamer (roter Pfeil), Jüngere nie langsamer als Ältere. Entwicklungsjahre bis Anfang 20, danach wächst ein Spieler langsamer bis Mitte/Ende 20 weiter – den **Höhepunkt** erreichen die meisten mit **25–28** (volle Fitness und genug Spielintelligenz). Ab etwa 29 natürlicher Abbau (bei spätem Abbau durch Epoche oder robusten Körper hält das Plateau bis höchstens 30); ein robuster Körper verschiebt ihn nach hinten. Ab 33 wird der Abbau deutlich steiler (mit 36 etwa viermal so schnell wie mit 30) – Altstars verlieren dann jede Saison spürbar an Klasse.
 - **Welche Werte sich wann ändern:** Jeder Wert hat seine eigene Alterskurve. **Tempo** (Schnelligkeit, Antritt, Beweglichkeit, Balance, Reflexe) wächst jung am stärksten, gipfelt Mitte 20 und baut ab etwa 29 als Erstes ab. **Kraft und Ausdauer** wachsen bis etwa 27 und lassen ab etwa 31 nach. **Technik** wächst gleichmäßig bis um die 30 und hält lange. **Spielintelligenz** (Stellungsspiel, Übersicht, Entscheidungen, Ruhe, Konzentration, Teamwork) wächst bis in die 30er – ab Mitte 20 gibt der Körper etwas ab, der Kopf legt dafür zu, ohne dass sich die Stärke ändert. **Erfahrung** sinkt nie. **Einsatzwille, Aggressivität, Kreativität** sind weitgehend angeboren und können schon in jungen Jahren sehr hoch sein; Stars und große Talente haben fast immer viel Einsatzwillen – er treibt die Entwicklung mit an (zusammen mit Professionalität und Ehrgeiz). **Führungsstärke** wächst mit den Jahren.
 - **Spielpraxis:** Einsatzminuten seit der letzten Runde (auch in der zweiten Mannschaft); wer verletzt fehlt, sammelt keine.
 - **Training:** Anlagen, Trainerteam (Güte der Trainer; Abzug, wenn Cheftrainer oder Co-Trainer fehlen), Spezialtrainer, Trainingsschwerpunkt, Trainingsplan, Förderspieler.
@@ -1232,7 +1234,7 @@ Für deinen Kader schreibt das Spiel jede Woche mit, **welche Ursache wie viele 
 
 ### Wobei er besser geworden ist
 Bei einer Aufwertung zeigt die Bühne zusätzlich, **welche Werte** gestiegen sind und **warum**. Jeder Punkt geht an einen Wert, der für seine Stammposition zählt; welcher es wird, entscheiden nachvollziehbare Gründe:
-- **Trainingsschwerpunkt:** Werte, die das Wochentraining zuletzt gefördert hat (ältere Schwerpunkte verblassen von Runde zu Runde).
+- **Trainingsschwerpunkt:** Werte, die das Wochentraining zuletzt gefördert hat (ältere Schwerpunkte verblassen von Runde zu Runde). Das ist der stärkste Grund: ein gezielt trainierter Wert bekommt einen Punkt rund dreimal so oft wie ohne Training. Auch Werte, die für seine Position nicht zählen (z. B. Kopfball beim Spielmacher), wachsen mit gezieltem Training nebenbei mit – bis 90, ohne die Stärke zu ändern.
 - **Einsätze als …:** Werte, die auf den Positionen wichtig sind, auf denen er seit der letzten Runde gespielt hat. Ein Innenverteidiger, der oft als Sechser aufläuft, verbessert eher sein Passspiel.
 - **Alter:** Junge Spieler legen vor allem bei Tempo und Kraft zu, ältere bei Spielintelligenz (siehe oben).
 - **allgemeine Entwicklung:** ein kleiner Rest, gleichmäßig über die Werte der Position.
@@ -4031,7 +4033,7 @@ Dein Stadion hat ein **Baujahr**. Es legt die **Komfort-Obergrenze** fest – de
 Die **Fans erwarten jedes Jahr mehr**: drei Viertel dessen, was vor 14 Jahren Stand der Technik war (unterklassig je Liga 5 Punkte weniger). Je Punkt Abstand kommen 0,6 % mehr oder weniger Zuschauer – höchstens **−15 %** bei einem veralteten und **+8 %** bei einem modernen Stadion. Liegt der Komfort 6 Punkte oder mehr unter dem Anspruch, meldet sich der Fanbeauftragte. Bei Spielbeginn und in älteren Spielständen ist das Baujahr so gesetzt, dass dein Stadion den Ansprüchen gerade genügt. Alles dazu steht im Popover **Bausubstanz** (Knopf „Neubau“ unten in der Leiste).
 
 ## Neubau
-Ist die Bausubstanz ausgereizt, hilft nur ein **Neubau**: Du legst Plätze (8.000–90.000), Stehplätze, Dach, VIP-Bereich und Logen fest. Er ersetzt alle 14 Blöcke in der aktuellen Bauweise, setzt das Baujahr auf das Jahr der Eröffnung und erlaubt mehr Logen (Baujahr ab 1998 anderthalbmal, ab 2015 doppelt so viele je Block). Neu bauen kostet 20 % mehr als Aufstocken, dazu der Abriss (15 DM je alten Platz). Bauzeit 18–36 Monate; so lange spielst du im alten Stadion mit 60 % der Plätze. Bezahlt wird bar oder per Kredit über 10, 20 oder 30 Jahre – für einen Neubau trägt die Bank Raten bis 20 % des Jahresumsatzes. Die Eröffnung hebt die Fan-Stimmung um 6 Punkte, verlorene Stehplätze ziehen wie beim Umbau ab (höchstens 8). Frühestens zehn Jahre nach dem letzten Neubau.
+Ist die Bausubstanz ausgereizt, hilft nur ein **Neubau**: Du legst Plätze (8.000–90.000), Stehplätze, Dach, VIP-Bereich und Logen fest. Er ersetzt alle 14 Blöcke in der aktuellen Bauweise, setzt das Baujahr auf das Jahr der Eröffnung und erlaubt mehr Logen (Baujahr ab 1998 doppelt, ab 2015 dreimal so viele je Block; große Neubauten ab 2000 bekommen VIP-Bereiche über die ganze Haupttribüne und Gegengerade). Neu bauen kostet 20 % mehr als Aufstocken, dazu der Abriss (15 DM je alten Platz). Bauzeit 18–36 Monate; so lange spielst du im alten Stadion mit 60 % der Plätze. Bezahlt wird bar oder per Kredit über 10, 20 oder 30 Jahre – für einen Neubau trägt die Bank Raten bis 20 % des Jahresumsatzes. Die Eröffnung hebt die Fan-Stimmung um 6 Punkte, verlorene Stehplätze ziehen wie beim Umbau ab (höchstens 8). Frühestens zehn Jahre nach dem letzten Neubau.
 
 ## Fans
 Werden Stehplätze zu Sitzplätzen, murren die Fans: bis zu 12 Punkte Stimmung, bei Traditionsvereinen (Tradition ab 70) und in der Ultra-Zeit (2005–2014) anderthalbmal so viel. Neue Stehplätze ab 2005 freuen die Kurve ein wenig.
@@ -5473,9 +5475,11 @@ Bei der Rückkehr liegen **Berichte** über die drei größten Jugendtalente des
     id: 'youth-camps',
     category: 'youth',
     title: 'Jugendcamps im Ausland',
-    keywords: ['jugendcamp', 'camp', 'akademie', 'partnerschule', 'ausland', 'ghana', 'brasilien', 'fifa', 'minderjährige', 'talente', 'partnerverein'],
+    keywords: ['jugendcamp', 'camp', 'akademie', 'partnerschule', 'ausland', 'ghana', 'brasilien', 'fifa', 'minderjährige', 'talente', 'partnerverein', 'übernehmen', 'spanne'],
     body: `## Standorte
 Unter **Jugend › Jugendcamps** baust du Nachwuchs-Standorte in anderen Ländern – höchstens drei. Die ersten gehen ab 1990 (Brasilien, Türkei), Westafrika ab Mitte der 1990er, Japan, die USA und Südkorea später. Jedes Land hat eigene Kosten und eine eigene Talentdichte.
+
+Die **Weltkarte** zeigt alle Standorte in der flächentreuen Projektion Equal Earth: Afrika und Südamerika in echter Größe, Europa nicht aufgebläht. Ziehen verschiebt die Karte, das Mausrad oder **+**/**−** zoomen, **Zurücksetzen** holt die Ausgangsansicht zurück. Dieselbe Karte zeigt in der Vorschau „Nächstes Spiel“ den Ausschnitt um beide Orte, wenn du im Ausland spielst.
 
 ## Stufen
 - **Partnerschule** (ab 1990): Kooperation mit einer örtlichen Fußballschule, 1 Talent im Jahr, 4 Monate Aufbau.
@@ -5488,6 +5492,11 @@ Jeden **1. Juli** kommen neue Talente mit 14 bis 16 Jahren ins Camp – mit Name
 - bis 2000/01 ab **16 Jahren**,
 - seit 2001/02 schützt der Weltverband Minderjährige: internationale Wechsel erst ab **18** (Ausnahme: innerhalb der EU ab 16, z. B. Polen ab 2004, Kroatien ab 2013).
 Dann holst du sie mit **Übernehmen** in deine Jugend. Mit 20 verlassen sie das Camp. In der Spielermeldung zählen sie als Ausländer.
+
+Die Box **Talente in den Camps** ist eine Spielertabelle wie der Transfermarkt: Spaltenköpfe sortieren, ein Klick wählt einen Spieler (Pfeiltasten wechseln), ein Doppelklick oder der Rechtsklick öffnet sein Profil. Mit Strg oder Umschalt markierst du mehrere und übernimmst sie auf einmal.
+
+## Ein Glücksspiel
+Was die Trainer vor Ort sehen, bleibt eine Einschätzung, bis das Talent bei dir ist. Die **Stärke** steht als Spanne von etwa ±3 bis ±5 Punkten da, und der wahre Wert liegt nicht unbedingt in der Mitte. Die **einzelnen Fähigkeiten** sind noch ungenauer, verdeckte Werte wie Ausdauer oder Entscheidungen am meisten. Erst nach der Übernahme siehst du die genauen Zahlen.
 
 ## Andere Vereine
 Große Vereine (hohes Ansehen) haben ab 1995 mit wachsender Wahrscheinlichkeit eigene Camps oder Daten-Abos: Sie bekommen gelegentlich ein zusätzliches ausländisches Talent im Jahr.`,

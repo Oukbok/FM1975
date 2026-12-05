@@ -68,7 +68,11 @@ export function declineMul(k: AttributeKey, age: number): number {
  * (Anteil `scale`: klein 0,5 / mittel 0,7 / groß 1). Ändert die Stärke nicht.
  * `drive` 0..1 = Einsatzwille/Professionalität (fleißige Spieler legen mehr zu, bauen langsamer ab).
  */
-export function naturalDrift(p: Player, weighted: Set<string>, scale: number, drive: number, rnd: () => number = Math.random): void {
+export function naturalDrift(p: Player, weighted: Set<string>, scale: number, drive: number, rnd: () => number = Math.random,
+  /** Anteil des Trainings an einem Wert 0…1 (Trainingsschwerpunkt, Wunsch Pascal: gezielt trainierte Werte wachsen). */
+  train?: (k: AttributeKey) => number,
+): AttributeKey[] {
+  const trained: AttributeKey[] = [];
   const a = p.attributes as unknown as Record<string, number>;
   const age = p.age;
   const gk = p.naturalPosition === 'TW';
@@ -82,10 +86,16 @@ export function naturalDrift(p: Player, weighted: Set<string>, scale: number, dr
     const up = growthMul(k, age) * (age <= 30 ? 1 : 0.4) * (0.75 + drive * 0.5) * (v >= 85 ? 0.4 : 1);
     const down = age >= 28 ? declineMul(k, age) * Math.max(0, age - 27) * 0.18 * (1.15 - drive * 0.3) : 0;
     // Für die Position unwichtige Werte wachsen nebenbei höchstens bis 90 (99er nur als Paradewert, engine/attrCaps.ts).
-    if (rnd() < 0.09 * up * scale && v < 90) a[k] = v + 1;
-    else if (down > 0 && rnd() < 0.09 * down * scale && v > 5) a[k] = v - 1;
+    // Gezielt trainierte Werte wachsen auch außerhalb der Position (bis 90), im Alter nur gebremst.
+    const pTrain = train ? TRAIN_DRIFT * train(k) * scale * (age <= 30 ? 1 : 0.4) : 0;
+    const r = rnd();
+    if (r < pTrain + 0.09 * up * scale && v < 90) { a[k] = v + 1; if (r < pTrain) trained.push(k); }
+    else if (down > 0 && rnd() < 0.09 * down * scale * (1 - Math.min(0.8, pTrain * 2)) && v > 5) a[k] = v - 1;
   }
+  return trained;
 }
+/** Chance je Bewertungsrunde (× Anteil der Auszahlung), dass ein voll trainierter positionsfremder Wert +1 macht. */
+export const TRAIN_DRIFT = 0.35;
 
 /**
  * Einsatzwille bei der Erzeugung: angeboren, früh hoch möglich; Starspieler fast immer

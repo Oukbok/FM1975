@@ -35,6 +35,7 @@ import { clampStars, potentialToStars, type Player, type Position } from '../typ
 import { checkBudget, noteBudgetSpend } from './budgetPlan';
 import { cpi } from './scoutingGame';
 import type { Game } from './state';
+import { markCampGuess } from './knowledge';
 
 export interface CampKid { id: string; born: number; pos: Position; name: string; first: string; last: string; face: string; st: [number, number]; since: string; /** Stufe des Camps beim Eintreffen */ lv: number }
 export interface OwnCamp {
@@ -167,6 +168,28 @@ export function takeKid(g: Game, siteId: string, kidId: string): string | null {
   camp.kids = camp.kids.filter((x) => x !== k);
   camp.joined++;
   return null;
+}
+
+/** Vorschau-Profil eines Camp-Talents (Spielerprofil/Infokarte in Jugend › Jugendcamps): derselbe
+ *  Spieler, den „Übernehmen“ heute erzeugen würde, aber nicht im Spielstand. Ohne Verein (`clubId` leer),
+ *  damit das Profil keine Aktionen für eigene Spieler anbietet; Potenzial-Sterne = Einschätzung im Camp.
+ *  Stärke und Einzelwerte nur als Spanne (game/knowledge.ts `markCampGuess`) – bis zur Übernahme ein Glücksspiel. */
+const previewCache = new WeakMap<Game, Map<string, Player>>();
+export function campKidPreview(g: Game, siteId: string, kidId: string): Player | undefined {
+  const camp = campAt(g, siteId), site = CAMP_SITE_BY_ID[siteId];
+  const k = camp?.kids.find((x) => x.id === kidId);
+  if (!camp || !site || !k) return undefined;
+  const today = g.calendar.currentDate;
+  let m = previewCache.get(g);
+  if (!m) previewCache.set(g, (m = new Map()));
+  const key = `${siteId}|${kidId}|${today}`;
+  const hit = m.get(key);
+  if (hit) return hit;
+  const p = makeCampPlayer(g, g.managedClubId, site, k.id, k.lv || camp.level || 1, Math.min(19, kidAge(k, today)), today);
+  Object.assign(p, { id: `camp|${k.id}`, clubId: '', shirtNumber: undefined, firstName: k.first, lastName: k.last, fullName: k.name, face: k.face, scoutedPotentialMin: k.st[0], scoutedPotentialMax: k.st[1] });
+  markCampGuess(p);
+  m.set(key, p);
+  return p;
 }
 
 /** Neue Talente eines Camps (1. Juli). */

@@ -118,7 +118,9 @@ export const comfortDemandFactor = (club: Club, year: number): number => stadium
 
 /** Logen je Block nach Baujahr: moderne Arenen fassen mehr (ab 1998 ×1,5, ab 2015 ×2). */
 export function loungeLimit(id: BlockId, built: number | undefined): number {
-  const f = (built ?? 0) >= 2015 ? 2 : (built ?? 0) >= 1998 ? 1.5 : 1;
+  // Moderne Arenen haben deutlich mehr Logen (Langzeittest 12/2026: mit ×2 kam ein Neubau 2016 auf 68 Logen,
+  // KI-Spitzenvereine auf ≈ 110–150 – echte Arenen 2020er ≈ 100).
+  const f = (built ?? 0) >= 2015 ? 3 : (built ?? 0) >= 1998 ? 2 : 1;
   return Math.round(MAX_LOUNGES[id] * f);
 }
 
@@ -163,7 +165,12 @@ export function rebuildBlocks(spec: RebuildSpec, year: number): StadiumBlock[] {
   }));
   growToCapacity(blocks, clamp(spec.capacity, REBUILD_MIN, 90000), () => seat);
   const by = (id: BlockId) => blocks.find((b) => b.id === id)!;
-  if (spec.vip && vipAvailable(year)) { by('main_m').vip = true; if (year >= 2000 && spec.capacity >= 40000) by('opp_m').vip = true; }
+  if (spec.vip && vipAvailable(year)) {
+    by('main_m').vip = true;
+    if (year >= 2000 && spec.capacity >= 40000) by('opp_m').vip = true;
+    // Große Arenen ab 2000: VIP-Bereiche über die ganze Haupttribüne und Gegengerade (Business ≈ 1.200 statt 400).
+    if (year >= 2000 && spec.capacity >= 60000) for (const id of ['main_n', 'main_s', 'opp_n', 'opp_s'] as BlockId[]) by(id).vip = true;
+  }
   by('north_e').scoreboard = scoreboardAllowed('north_e');
   if (videoWall(year)) by('south_w').scoreboard = true;
   if (loungesAvailable(year)) {
