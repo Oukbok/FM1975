@@ -22,7 +22,7 @@ import { Player } from '../types';
 import { calcAgeRank, rivalInterest, staffAccuracy } from './contractCtx';
 import { interestBoost, termsFromOffer, transferPlayerOffer } from './transferPlayerTalk';
 import { termsOfContract } from './contractClausesGame';
-import { agentLabel, NegResult, renewalState, submitRenewal } from './contractTalk';
+import { agentLabel, agentLabelOf, NegResult, renewalState, submitRenewal } from './contractTalk';
 import { ownTalkPlayer } from './youthFollowUp';
 import { trustOf } from './promises';
 import { Game } from './state';
@@ -31,6 +31,8 @@ import { scoutKnowledge, sellerOf, stanceFor, TransferTalk } from './transferTal
 import { roleDemandFor } from './squadRolesGame';
 import { ROLE_DEF, roleIdx } from '../engine/squadRoles';
 import { youthOptionFor } from './youthContract';
+import { agentFor, agentRef } from './agents';
+import { agentRelationWord, agentTraitWords } from '../data/agents';
 
 export type LogWho = 'du' | 'spieler' | 'berater' | 'info' | 'verein';
 
@@ -89,7 +91,7 @@ function renewLevers(g: Game, p: Player, ctx: NegCtx | null): Lever[] {
     const pct = Math.round(Math.abs(ctx.moodFactor - 1) * 100);
     if (ctx.moodFactor < 1) out.push({ text: `Will gern bleiben – verzichtet auf Gehalt (etwa ${pct} % unter seinem Marktwert)`, side: 1, w: 2 });
     else if (ctx.moodFactor > 1.02) out.push({ text: `Lässt sich bitten – muss mit Geld überzeugt werden (etwa ${pct} % Aufschlag)`, side: -1, w: 2 });
-    if (ctx.agent) out.push({ text: `Lässt ${agentLabel(ctx.year).replace('sein ', 'seinen ')} verhandeln`, side: -1, w: 1 });
+    if (ctx.agent) out.push(agentLever(g, p));
     out.push(ctx.starter ? { text: 'Stammspieler – schwer zu ersetzen', side: -1, w: 1 } : { text: 'Kein Stammspieler', side: 1, w: 1 });
     if (ctx.trust < 45) out.push({ text: 'Deine Zusagen gelten wenig', side: -1, w: 1 });
     else if (ctx.trust >= 80) out.push({ text: 'Auf dein Wort ist Verlass', side: 1, w: 1 });
@@ -113,7 +115,7 @@ function roleLever(ctx: NegCtx): Lever {
 }
 
 /** Kräfteverhältnis im Spielergespräch eines Transfers: seine Gründe für und gegen deinen Verein. */
-function transferLevers(st: PlayerStance, knowledge: number, agent: boolean, year: number, geld: number, known: boolean): Lever[] {
+function transferLevers(st: PlayerStance, knowledge: number, agent: Lever | null, geld: number, known: boolean): Lever[] {
   const shown = st.reasons.slice(0, knowledge >= 0.5 ? 6 : 3);
   // Wechselwunsch zuerst (Wunsch Pascal: Begründung am Tisch sichtbar): wie viel er wegen seines Interesses
   // gegenüber seinem Normalgehalt nachlässt bzw. aufschlägt (engine/playerWishes.ts `moveMotivation`).
@@ -121,8 +123,19 @@ function transferLevers(st: PlayerStance, knowledge: number, agent: boolean, yea
   const pct = Math.round(Math.abs(st.cut) * 100);
   const out: Lever[] = known ? [{ text: `${mm.text}${pct >= 3 ? ` (Gehalt etwa ${pct} % ${st.cut > 0 ? 'unter' : 'über'} normal)` : ''}`, side: mm.tier === 'eager' || mm.tier === 'open' ? 1 : -1, w: mm.tier === 'open' ? 1 : 3 }] : [];
   out.push(...shown.map((r): Lever => ({ text: r.label.charAt(0).toUpperCase() + r.label.slice(1), side: r.sign, w: knowledge >= 0.6 ? (Math.abs(r.value) >= 8 ? 3 : Math.abs(r.value) >= 4 ? 2 : 1) : 1 })));
-  if (agent) out.push({ text: `Lässt ${agentLabel(year).replace('sein ', 'seinen ')} verhandeln`, side: -1, w: 1 });
+  if (agent) out.push(agent);
   return out;
+}
+
+/** Berater am Tisch (game/agents.ts): Name, Charakter, Verhältnis zu dir. */
+function agentLever(g: Game, p: Player): Lever {
+  const a = agentFor(g, p);
+  const year = yearOf(g.calendar.currentDate);
+  if (!a) return { text: `Lässt ${agentLabel(year).replace('sein ', 'seinen ')} verhandeln`, side: -1, w: 1 };
+  return {
+    text: `Lässt ${agentRef(a, year).replace('sein ', 'seinen ')} verhandeln (${agentTraitWords(a).join(', ')}; euer Verhältnis: ${agentRelationWord(a.rel)})`,
+    side: a.rel >= 20 ? 1 : -1, w: a.rel <= -50 || a.kind === 'super' ? 2 : 1,
+  };
 }
 
 /** Positionsdaten aus Forderung, Lage und Verlauf. `acc` = Treffsicherheit deines Stabs (0..1). */
@@ -150,7 +163,7 @@ export function renewView(g: Game, pid: string): NegView {
   return {
     mode: 'renew', pid, status, blocked: s.blocked ?? undefined, d: s.d, ctx: s.ctx, ask: st?.ask ?? null, start,
     patience: Math.max(0, st?.patience ?? 0), startPatience: st?.start ?? 100, round: st?.round ?? 0, maxRounds: MAX_ROUNDS,
-    log: st?.log ?? [], agent: agentLabel(year), context: p?.isYouth ? 'Profivertrag ab 1. Juli' : 'Vertragsverlängerung', known: true,
+    log: st?.log ?? [], agent: p ? agentLabelOf(g, p) : agentLabel(year), context: p?.isYouth ? 'Profivertrag ab 1. Juli' : 'Vertragsverlängerung', known: true,
     ...position(s.d, s.ctx, st?.ask ?? null, st?.open0, st?.hist, st?.boost ?? 0, staffAccuracy(g), `${pid}|${st?.started ?? ''}`),
     deal: st?.deal ?? null, endNote: st?.endNote, levers: p ? [...renewLevers(g, p, s.ctx), ...(s.d ? [floorLever(s.d)] : [])] : [],
   };
@@ -192,12 +205,12 @@ export function transferViewOf(g: Game, talkId: string): NegView | null {
   return {
     mode: 'transfer', pid: p.id, talkId, status, blocked: t.phase === 'club' ? 'Erst musst du dich mit seinem Verein einigen.' : undefined,
     d, ctx, ask, start, patience: Math.max(0, t.pPatience), startPatience: 100, round: t.pRound, maxRounds: MAX_ROUNDS,
-    log: t.log.map((l) => ({ d: l.date, who: l.who as LogWho, text: l.text })), agent: agentLabel(year),
+    log: t.log.map((l) => ({ d: l.date, who: l.who as LogWho, text: l.text })), agent: agentLabelOf(g, p),
     context: `Wechsel von ${seller?.name ?? 'seinem Verein'}${t.freeAgent ? ' (ablösefrei)' : ''}`,
     known: t.pRound >= 1 || scoutKnowledge(g, p) >= KNOW.wishes,
     ...position(d, ctx, ask, undefined, t.pHist?.map(([o, a]) => [o, a] as [number, number]), interestBoost(st.interest), scoutKnowledge(g, p), t.id),
     deal: t.terms ? termsFromOffer(t.terms) : null, endNote: t.endNote,
-    levers: [...transferLevers(st, scoutKnowledge(g, p), ctx.agent, year, personaOf(p).geld, t.pRound >= 1 || scoutKnowledge(g, p) >= KNOW.wishes), ...(ctx.role && (t.pRound >= 1 || scoutKnowledge(g, p) >= KNOW.wishes) ? [roleLever(ctx)] : []), ...(t.pRound >= 1 || scoutKnowledge(g, p) >= KNOW.wishes ? [floorLever(d)] : [])],
+    levers: [...transferLevers(st, scoutKnowledge(g, p), ctx.agent ? agentLever(g, p) : null, personaOf(p).geld, t.pRound >= 1 || scoutKnowledge(g, p) >= KNOW.wishes), ...(ctx.role && (t.pRound >= 1 || scoutKnowledge(g, p) >= KNOW.wishes) ? [roleLever(ctx)] : []), ...(t.pRound >= 1 || scoutKnowledge(g, p) >= KNOW.wishes ? [floorLever(d)] : [])],
   };
 }
 

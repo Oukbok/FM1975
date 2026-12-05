@@ -3393,10 +3393,37 @@ Ist ein Spieler **viel zu gut für deinen Verein** – seine Stärke liegt minde
 Grundlage ist das **Marktgehalt** (Stärke, Liga-Niveau), dazu Karrierephase, Geldgier und die Größe des Vereins (große Vereine zahlen mehr). Wer wechselt, will mindestens 6 % mehr als bisher. Reizt ihn der Verein, **verzichtet** er auf bis zu 30 %; reizt er ihn nicht, verlangt er bis zu 35 % **Aufschlag** – Geldgierige verzichten kaum.
 
 - **Bosman (ab 1996):** Ablösefreie Spieler verlangen 10 % mehr Gehalt und ein hohes **Handgeld** (8–25 Wochengehälter) – die gesparte Ablöse landet beim Spieler.
-- **Berater:** In den 70ern verhandeln die meisten selbst. In Deutschland war Arbeitsvermittlung bis 1994 Sache der Bundesanstalt für Arbeit; der Weltverband regelt Spielervermittler ab 1994; nach Bosman hat fast jeder Profi einen Berater. Die übliche Provision (5–10 % des Gehalts über die Laufzeit) zahlt der Verein einmalig.
+- **Berater:** In den 70ern verhandeln die meisten selbst. In Deutschland war Arbeitsvermittlung bis 1994 Sache der Bundesanstalt für Arbeit; der Weltverband regelt Spielervermittler ab 1994; nach Bosman hat fast jeder Profi einen Berater. Die übliche Provision (5–10 % des Gehalts über die Laufzeit) zahlt der Verein einmalig. Wer die Berater sind und wie sie verhandeln, steht im Artikel **Spielerberater**.
 
 ## Die KI hält sich an dieselben Regeln
 KI-Vereine kaufen nur Spieler, die auch wollen. Deshalb sammeln sich die Stars bei den großen Vereinen: Die angesehensten Vereine holen im Sommer gezielt die Leistungsträger kleinerer Vereine, die Kleinen kassieren Ablöse und kaufen günstiger nach. Spieler ohne Vertrag suchen sich ihren Wunschverein unter den Vereinen, die sie brauchen; ehrgeizige Leistungsträger kleiner Vereine verlängern seltener. Von außen (Ausland, untere Ligen) bekommt ein Verein nur Spieler, die zu seinem Ansehen passen.`,
+  },
+  {
+    id: 'agents',
+    category: 'squad',
+    title: 'Spielerberater',
+    keywords: ['berater', 'spielerberater', 'anwalt', 'manager', 'agentur', 'superberater', 'provision', 'verhältnis', 'bosman', 'bluff'],
+    body: `Berater sind eigene Personen mit Namen, Charakter und Einfluss. Wer einen Spieler vertritt, steht im Spielerprofil unter **Allgemein › Berater**; am Verhandlungstisch spricht er mit Namen („sein Berater Krüger …“).
+
+## Berater über die Epochen
+| Zeit | Wer verhandelt | Einfluss |
+| --- | --- | --- |
+| 1975–1984 | Die meisten Spieler selbst, einzelne Stars mit einem **Anwalt** | gering |
+| 1985–1993 | Persönliche **Manager** kommen auf | mittel |
+| ab 1994 | Lizenzierte **Spielervermittler** (Regel des Weltverbands) | wachsend |
+| ab 1996 | Nach Bosman hat fast jeder Profi einen Berater, erste **Agenturen** | groß |
+| ab 2010 | Einige wenige **Superberater** vertreten viele Weltklassespieler | sehr groß |
+
+Berater gehen in Rente, neue kommen nach, und manch kleiner Berater wächst über die Jahre zur Agentur oder zum Superberater.
+
+## Charakter
+Jeder Berater hat vier Eigenschaften: **Gier** (höhere Forderung und Provision), **Druck** (weniger Geduld am Tisch), **Seriosität** (wer wenig seriös ist, blufft öfter mit angeblichen Interessenten) und **Netzwerk** (sein Einfluss, mit der Epoche gewichtet). Superberater verlangen rund das Anderthalbfache der üblichen Provision.
+
+## Dein Verhältnis zu einem Berater
+Das Verhältnis reicht von **zerrüttet** über **neutral** bis **sehr gut**. Es steigt, wenn ihr euch einigt (mehr, wenn du die volle Provision zahlst) oder du einer Gehaltsforderung nachgibst; es sinkt, wenn Gespräche scheitern oder du eine Forderung ablehnst. Ohne Kontakt kühlt es jedes Jahr etwas ab.
+- **Gutes Verhältnis:** etwas niedrigere Forderung und Provision, mehr Geduld.
+- **Schlechtes Verhältnis:** teurer und ungeduldiger.
+- **Zerrüttet mit einem mächtigen Berater:** Er bringt seine Spieler gar nicht erst zu dir – die Anfrage endet mit einer sofortigen Absage.`,
   },
   {
     id: 'private-life',
