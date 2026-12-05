@@ -2,7 +2,7 @@
 # an ihrer Vorlage aus (Landmaske gegen Vorlage) und gleicht die großflächigen Farben an die Übersicht an
 # (weiche Differenz, damit an den Kachelnähten kein Farbsprung bleibt). Schreibt images/world-map/*.webp.
 # Aufruf: python3 scripts/world-map-import.py <ordner mit world.png + tile-rXcY.png> <ordner mit den Vorlagen>
-#   danach: node scripts/photo-index.mjs
+#   ruft am Ende scripts/world-map-seams.py (Nähte), danach: node scripts/photo-index.mjs
 # Rahmenwerte wie src/data/worldMapFrame.ts (scripts/world-map-templates.mjs).
 import sys, os, glob
 import numpy as np
@@ -62,3 +62,7 @@ for f in sorted(glob.glob(os.path.join(SRC, 'tile-r*c*.png'))):
     br = np.asarray(ref.filter(ImageFilter.GaussianBlur(48))).astype(float)
     Image.fromarray(np.clip(ta + (br - bt), 0, 255).astype(np.uint8)).save(os.path.join(OUT, f'{n}.webp'), quality=82, method=6)
     print(f'{n}: Deckung {before:.3f} -> {bs:.3f} (Skalierung {sx:.3f}/{sy:.3f}, Versatz {dx:.1f}/{dy:.1f})')
+
+# Nähte zwischen den Kacheln überblenden (Morph in der Überlappung, Randvignette)
+import subprocess
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'world-map-seams.py'), OUT], check=True)
