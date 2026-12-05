@@ -8,7 +8,8 @@
 // Daten (`historicQueue`). Welche Vereine absteigen und wie viele aufsteigen, entscheidet weiter die
 // Simulation (engine/worldSecond.ts). Danach ersetzt `historicPromotion` die sportlichen Aufsteiger durch
 // die nächsten Vereine aus dem Pool, die nicht schon in der 1. Liga spielen und nicht gerade abgestiegen
-// sind. Ein Verein des Pools, den es in der Welt noch nicht gibt, wird angelegt. Der ersetzte Aufsteiger
+// sind. Ausnahme (Wunsch Pascal 12/2026, „warum ist der Verein nicht aufgestiegen?“): der Meister jeder
+// Staffel der 2. Ebene steigt immer sportlich auf; der Pool füllt nur die übrigen Aufstiegsplätze. Ein Verein des Pools, den es in der Welt noch nicht gibt, wird angelegt. Der ersetzte Aufsteiger
 // bleibt in der 2. Liga, deren schwächster Verein geht in den Unterbau. Nach der letzten echten Saison
 // (2025/26) und in Ländern ohne Daten bleibt es beim sportlichen Aufstieg.
 // =============================================================================
@@ -56,18 +57,20 @@ const hasHistory = (cc: string, year: number) => promotionsByYear(cc).has(year) 
 
 /**
  * Sportliche Aufsteiger in die 1. Liga der neuen Saison `endYear` durch die nächsten Vereine des historischen
- * Pools ersetzen. `oldT1` = 1. Liga der abgelaufenen Saison. Liefert die Zahl der Ersetzungen.
+ * Pools ersetzen. `oldT1` = 1. Liga der abgelaufenen Saison, `winners` = Staffelmeister der 2. Ebene (steigen immer
+ * sportlich auf und werden nie ersetzt). Liefert die Zahl der Ersetzungen.
  */
-export function historicPromotion(w: WorldState, euroClubs: Record<string, EuroClub>, c: WorldCountry, oldT1: string[], endYear: number): number {
+export function historicPromotion(w: WorldState, euroClubs: Record<string, EuroClub>, c: WorldCountry, oldT1: string[], endYear: number, winners: string[] = []): number {
   const cc = COUNTRY_BY_KEY[c.name]?.cc;
   if (!cc || !hasHistory(cc, endYear)) return 0;
   const before = new Set(oldT1);
   const t1 = c.tiers[0];
-  const promoted = t1.filter((id) => !before.has(id));
+  const won = new Set(winners);
+  const promoted = t1.filter((id) => !before.has(id) && !won.has(id));
   if (!promoted.length) return 0;
   const relegated = new Set(oldT1.filter((id) => !t1.includes(id)));
   const inT1 = new Set(t1);
-  const picks = historicQueue(cc, endYear).filter((id) => !relegated.has(id) && (!inT1.has(id) || promoted.includes(id))).slice(0, promoted.length);
+  const picks = historicQueue(cc, endYear).filter((id) => !relegated.has(id) && !won.has(id) && (!inT1.has(id) || promoted.includes(id))).slice(0, promoted.length);
   const keep = new Set(picks.filter((id) => promoted.includes(id)));
   const victims = promoted.filter((id) => !keep.has(id));
   let n = 0;
