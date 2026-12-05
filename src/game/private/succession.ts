@@ -46,12 +46,19 @@ function endPlayerCareer(g: Game, k: Person, today: string): string {
   return ` ${k.first} beendet dafür die Spielerkarriere.`;
 }
 
-export function handOver(g: Game, heirId: string | 'extern'): string {
+/** Bestimmter Nachfolger außerhalb der Familie (Co-Trainer, Vereinslegende; game/legacy/generations.ts). */
+export interface GivenSuccessor { first: string; last: string; birth: string; sex: 'm' | 'w'; fuehrung: number; label: string }
+
+export function handOver(g: Game, heirId: string | 'extern', given?: GivenSuccessor): string {
   const st = ensurePrivate(g);
   const today = g.calendar.currentDate;
   const old = st.persons[st.selfId];
   let heir: Person | undefined;
-  if (heirId === 'extern') {
+  if (given) {
+    const r = mulberry32(hashSeed(`given|${old.id}|${today}`));
+    heir = makePerson(st, r, { sex: given.sex, birth: given.birth, last: given.last, first: given.first, gen: old.gen + 1, role: 'kind' });
+    heir.fuehrung = given.fuehrung; heir.path = 'manager'; heir.bond = 50;
+  } else if (heirId === 'extern') {
     if (!canHandOverExternal(g)) return 'Ein Nachfolger von außen kommt erst infrage, wenn kein Kind übernehmen kann.';
     const r = mulberry32(hashSeed(`ext|${old.id}|${today}`));
     const y = +today.slice(0, 4) - 34;
@@ -104,7 +111,7 @@ export function handOver(g: Game, heirId: string | 'extern'): string {
     date: today, category: 'board', from: 'Vereinsvorstand',
     subject: `${fullName(heir)} übernimmt`,
     shortText: `Generation ${heir.gen}: ${heir.first} folgt ${old.first}.`,
-    bodyText: `Auf der Pressekonferenz sitzt ${old.first} ein letztes Mal vorne – daneben ${heirId === 'extern' ? 'sein Nachfolger' : (heir.sex === 'm' ? 'der Sohn' : 'die Tochter')}, ${age} Jahre alt.${extra}\n\nDer Vorstand gibt ${heir.first} sein Vertrauen, die Branche ist skeptisch: Ansehen ${Math.round(before)} → ${Math.round(c.rep)}. Du spielst ab jetzt mit ${heir.first} weiter – mit eigenem Privatleben, eigener Familie und der Hälfte des Familienvermögens.`,
+    bodyText: `Auf der Pressekonferenz sitzt ${old.first} ein letztes Mal vorne – daneben ${given ? given.label : heirId === 'extern' ? 'sein Nachfolger' : (heir.sex === 'm' ? 'der Sohn' : 'die Tochter')}, ${age} Jahre alt.${extra}\n\nDer Vorstand gibt ${heir.first} sein Vertrauen, die Branche ist skeptisch: Ansehen ${Math.round(before)} → ${Math.round(c.rep)}. Du spielst ab jetzt mit ${heir.first} weiter – mit eigenem Privatleben, eigener Familie und der Hälfte des Familienvermögens.`,
   }));
   return `${heir.first} übernimmt den Verein.${extra}`;
 }

@@ -99,6 +99,7 @@
     "test:former": "node scripts/run-ts.mjs tests/former-players-test.ts",
     "test:album": "node scripts/run-ts.mjs tests/album-test.ts",
     "test:museum": "node scripts/run-ts.mjs tests/museum-test.ts",
+    "test:generations": "node scripts/run-ts.mjs tests/generations-test.ts",
     "test:families": "node scripts/run-ts.mjs tests/families-test.ts",
     "test:season": "node scripts/run-ts.mjs tests/season-test.ts",
     "test:conference": "node scripts/run-ts.mjs tests/conference-test.ts",

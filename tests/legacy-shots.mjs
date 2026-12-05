@@ -25,9 +25,11 @@ await page.click(`.svb-row:has(.svb-name:has-text("${process.env.VORLAGE || '25'
 await page.waitForTimeout(9000);
 for (let i = 0; i < 3 && await page.locator('.bf-continue').count(); i++) { await page.locator('.bf-continue').click(); await page.waitForTimeout(200); }
 for (let i = 0; i < 6 && await page.locator('.modal-overlay, .pm-root').count(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
-await page.locator('.hd-nav-item:has-text("Verein")').first().click();
+// MENU=Haupt:Unterpunkt, z. B. MENU=Privat:Karriere TABS=Vermächtnis:erbe
+const [mainMenu, subMenu] = (process.env.MENU || 'Verein:Erfolge').split(':');
+await page.locator(`.hd-nav-item:has-text("${mainMenu}")`).first().click();
 await page.waitForTimeout(300);
-await page.locator('.tn-sub-item:has-text("Erfolge")').first().click();
+await page.locator(`.tn-sub-item:has-text("${subMenu}")`).first().click();
 await page.waitForTimeout(500);
 const shot = (n) => page.screenshot({ path: `${outDir}/${VW}_${n}.png` });
 for (const [label, name] of (process.env.TABS || 'Sammelalbum:album').split(',').map((x) => x.split(':'))) {

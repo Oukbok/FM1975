@@ -87,3 +87,8 @@
 .mus-src > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 0; font-size: 12.5px; color: var(--text-2); border-bottom: 1px solid var(--border-soft); }
 .mus-src > div:last-child { border-bottom: 0; }
 .alb-gl svg { width: 26px; height: 26px; }
+
+/* Privat › Karriere › Vermächtnis (views/office/career/LegacyTab.tsx) */
+.leg-score { font-family: var(--font-display); font-size: 48px; font-weight: 600; color: var(--text); line-height: 1; padding: 4px 0 12px; }
+.leg-heir .pv-sub { white-space: normal; }
+.leg-fb { min-height: 22px; padding: 6px 0; color: var(--text-2); }
