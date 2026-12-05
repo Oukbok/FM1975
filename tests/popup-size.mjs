@@ -115,7 +115,7 @@ for (const view of VIEWS) {
     ['budget', '.bud-modal', async () => { await nav('Finanzen', 'Budget'); await click('button:has-text("Budget anpassen")'); }],
     ['briefing', '.si-window', async () => { await nav('Zentrale', 'Briefing'); await click('.bf2-link:has-text("Ganzes Briefing")'); }],
     ['chronik', '.chm-modal', async () => { await closeAll(page); await click('.dashx-foot-link'); }],
-    ['gala', '.gb-root', async () => { await nav('Wettbewerbe', 'Auszeichnungen'); await page.locator('.app-main button.rl-row[title*="Gala"]').first().click(); }, { max: 0 }],
+    ['gala', '.gb-root', async () => { await nav('Wettbewerbe', 'Auszeichnungen'); await page.locator('.app-main button.rl-row[title*="Gala"] .rl-rank').first().click(); }, { max: 0 }],
     ['auslosung', '.dr-root', async () => { await nav('Wettbewerbe', 'Pokal'); await click('.app-main .cmp-chips button:has-text("Runden")').catch(() => {}); await page.waitForTimeout(300); await click('.app-main .dchip:has-text("Auslosung")'); await page.waitForTimeout(600); }],
     ['trainingslager', '.cp-modal', async () => { await nav('Training', 'Trainingslager'); await click('.cp-plan-btn'); }],
     ['sponsor-karte', '.sp3-card', async () => { await nav('Finanzen', 'Sponsoring'); await page.locator('.app-main [data-sp^="deal:"], .app-main [data-sp^="offer:"], .app-main [data-sp^="st:"]').first().click(); }],
