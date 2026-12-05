@@ -21,7 +21,8 @@ import { economyScale, yearOf } from '../engine/economy';
 import { book } from '../engine/finances';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { personaOf } from '../engine/persona';
-import { agentShare, hasAgent, promiseWeights, signingWeeks } from '../engine/playerWishes';
+import { promiseWeights, signingWeeks } from '../engine/playerWishes';
+import { agentFor, agentRef, agentTerms, bindAgent, noteAgentOf } from './agents';
 import { hash01, PROMISES, PromiseType } from '../engine/transferMarket';
 import { Player } from '../types';
 import { fmtPrice, fmtWage } from '../ui/format';
@@ -71,7 +72,11 @@ export const RENEW_PROMISES: PromiseType[] = ['stammplatz', 'wunschposition', 'k
 export const RENEW_MOOD_FACTOR = { gern: 0.9, offen: 1, zögerlich: 1.12, ablehnend: 1.18 } as const;
 
 export function agentLabel(year: number): string {
-  return year < 1985 ? 'sein Anwalt' : year < 1994 ? 'sein Manager' : 'sein Berater';
+  return agentRef(null, year);
+}
+/** „sein Berater Krüger“ – mit Namen, wenn der Spieler einen Berater hat (game/agents.ts). */
+export function agentLabelOf(g: Game, p: Player): string {
+  return agentRef(agentFor(g, p), yearOf(g.calendar.currentDate));
 }
 
 /** Lage einer Verlängerung (deterministisch aus dem Spielstand). */
@@ -82,8 +87,11 @@ export function renewCtx(g: Game, p: Player): { ctx: NegCtx; legacy: ReturnType<
   const squad = club.playerIds.map((id) => g.players[id]).filter(Boolean);
   const legacy = contractDemand(p, club, squad, today);
   const pe = personaOf(p);
-  const agent = hasAgent(p, year);
+  // Berater als Person (game/agents.ts): Charakter und Verhältnis zu dir bestimmen Forderung, Provision, Geduld.
+  const ag = agentFor(g, p);
+  const agent = !!ag;
   const h = hash01(`${p.id}|neg|ask|${g.season}`);
+  const at = ag ? agentTerms(ag, year, true, 'renew', h) : null;
   const fair = legacy.wage;
   const bosmanSoon = year >= 1996 && monthsLeft(today, p.contract.expiryDate) <= 12;
   // Handgeld je Epoche (engine/playerWishes.ts `signingWeeks`): kurz vor einem ablösefreien Abgang deutlich mehr.
@@ -97,12 +105,12 @@ export function renewCtx(g: Game, p: Player): { ctx: NegCtx; legacy: ReturnType<
   const pw = allW.filter(([t]) => RENEW_PROMISES.includes(t) && t !== 'stammplatz' && (t !== 'kapitaen' || club.tactics?.captainId !== p.id));
   const ctx: NegCtx = {
     year, mode: 'renew', fairWage: fair,
-    askWage: fair * (agent ? 1.1 + h * 0.12 : 1.03 + h * 0.05),
+    askWage: fair * (at ? at.askF : 1.03 + h * 0.05),
     fairSigning: Math.round(fair * weeks / 100) * 100,
-    agent, agentFee: agent ? Math.round(agentShare(year) * fair * 52 * 3 / 100) * 100 : 0,
+    agent, agentFee: at ? Math.round(at.feeShare * fair * 52 * 3 / 100) * 100 : 0,
     ...r.expect, marketValue: p.contract.transferValue, promiseWeights: pw, trust: trustOf(g),
     starter: r.starter, keeperOrDef: r.keeperOrDef, attacker: r.attacker,
-    moodFactor, startPatience: startPatience(legacy.mood, agent), seed: `${p.id}|${g.season}`,
+    moodFactor, startPatience: Math.max(0, startPatience(legacy.mood, agent) + (at && legacy.mood !== 'ablehnend' ? at.patience : 0)), seed: `${p.id}|${g.season}`,
     role: roleDemandFor(g, p, club, stammW),
     curWage: p.contract.weeklyWage,
   };
@@ -116,7 +124,7 @@ function speaker(seed: string): Speaker {
 
 export function lineOf(g: Game, p: Player, sym: string, seed: string, slots: Record<string, string | number> = {}, agent = false): string {
   const year = yearOf(g.calendar.currentDate);
-  const ag = agentLabel(year);
+  const ag = agentLabelOf(g, p);
   const sp = speaker(seed);
   const ctx = { year, flags: new Set(agent ? ['agent'] : []), slots: { name: p.lastName, agent: ag, Agent: ag.charAt(0).toUpperCase() + ag.slice(1), club: g.clubs[g.managedClubId]?.name ?? '', ...slots } };
   const r = sp.pick(sym, ctx);
@@ -164,7 +172,10 @@ export function openRenewal(g: Game, pid: string): NegState | string {
   // Konkurrenz: echt (KI-Interesse im Spielstand) oder Bluff des Beraters.
   const rivals = rivalInterest(g, p!);
   const pe = personaOf(p!);
-  const claim = rivals.length > 0 ? (ctx.agent || pe.rampenlicht >= 60) : ctx.agent && hash01(seed + 'bluff') < 0.25 + pe.geld / 250;
+  // Bluff-Neigung aus Druck und Seriosität des Beraters (game/agents.ts); das Gespräch bindet den Spieler an ihn.
+  const ag = bindAgent(g, p!);
+  const bluffP = ag ? agentTerms(ag, ctx.year, true, 'renew', 0).bluff + pe.geld / 500 : 0;
+  const claim = rivals.length > 0 ? (ctx.agent || pe.rampenlicht >= 60) : ctx.agent && hash01(seed + 'bluff') < bluffP;
   if (claim) {
     pushLog(st, { d: today, who: ctx.agent ? 'berater' : 'spieler', text: lineOf(g, p!, 'bluff_claim', seed + 'c', {}, ctx.agent) });
     const right = hash01(seed + 'sd') < staffAccuracy(g);
@@ -178,8 +189,8 @@ export function openRenewal(g: Game, pid: string): NegState | string {
 }
 
 /** Satz, wenn das Grundgehalt unter seiner Untergrenze liegt (Paket allein reicht nicht). */
-export function floorLine(p: Player, floor: number, agent: boolean, year: number): string {
-  const who = agent ? `${agentLabel(year).replace('sein ', 'Sein ')}: „Unter ${fmtWage(floor)} Grundgehalt unterschreibt ${p.lastName} nicht` : `${p.lastName}: „Unter ${fmtWage(floor)} Grundgehalt unterschreibe ich nicht`;
+export function floorLine(p: Player, floor: number, agent: boolean, year: number, label?: string): string {
+  const who = agent ? `${(label ?? agentLabel(year)).replace('sein ', 'Sein ')}: „Unter ${fmtWage(floor)} Grundgehalt unterschreibt ${p.lastName} nicht` : `${p.lastName}: „Unter ${fmtWage(floor)} Grundgehalt unterschreibe ich nicht`;
   return `${who} – Handgeld und Prämien sind schön, aber das Festgehalt muss stimmen.“`;
 }
 
@@ -254,6 +265,7 @@ export function submitRenewal(g: Game, pid: string, raw: ContractTerms, locks: C
     st.deal = t;
     (st.hist ??= []).push([worth, worth]);
     const text = applyRenewal(g, p, t, today);
+    if (ctx.agent) noteAgentOf(g, p, t.agent >= ctx.agentFee ? 6 : 3, `Vertrag von ${p.fullName} verlängert`);
     return { ok: true, done: true, text };
   }
   st.patience -= ans.patienceLoss;
@@ -270,12 +282,13 @@ export function submitRenewal(g: Game, pid: string, raw: ContractTerms, locks: C
     talks.attempts = 0;
     pushLog(st, { d: today, who: voice, text: lineOf(g, p, 'breakoff', seed + 'b', {}, ctx.agent) });
     moraleJolt(g, p, -7, 'Vertragsgespräche abgebrochen', today);
+    if (ctx.agent) noteAgentOf(g, p, ans.kind === 'insult' ? -9 : -5, `Gespräche über ${p.fullName} gescheitert`);
     const until = `${talks.blockedUntil.slice(8, 10)}.${talks.blockedUntil.slice(5, 7)}.${talks.blockedUntil.slice(0, 4)}`;
     pushLog(st, { d: today, who: 'info', text: `${p.lastName} bricht die Gespräche ab und will erst ab ${until} wieder reden.` });
     return { ok: false, done: true, text: `${p.lastName} bricht die Gespräche ab (bis ${until}).` };
   }
   moraleJolt(g, p, ans.kind === 'far' ? -2 : -1, 'Vertragsangebot abgelehnt', today);
-  if (ans.belowFloor) pushLog(st, { d: today, who: voice, text: floorLine(p, d.floor, ctx.agent, year0(g)) });
+  if (ans.belowFloor) pushLog(st, { d: today, who: voice, text: floorLine(p, d.floor, ctx.agent, year0(g), agentLabelOf(g, p)) });
   else if (ans.focus) {
     const f = lineOf(g, p, `focus_${ans.focus}`, seed + 'f', { years: yearsText(d), focus: CLAUSE_BY_KEY[ans.focus].label }, ctx.agent && ans.focus === 'agent');
     if (f) pushLog(st, { d: today, who: ans.focus === 'agent' ? 'berater' : 'spieler', text: f });

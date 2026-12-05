@@ -20,7 +20,8 @@ import { personaOf } from '../engine/persona';
 import { hash01, PlayerOffer } from '../engine/transferMarket';
 import { wageLimitFactor } from './budgetPlan';
 import { termsSummary } from './contractClausesGame';
-import { floorLine, lineOf, NegResult, sanitizeTerms, youthTerms } from './contractTalk';
+import { noteAgentOf } from './agents';
+import { agentLabelOf, floorLine, lineOf, NegResult, sanitizeTerms, youthTerms } from './contractTalk';
 import { transferCtx } from './contractView';
 import { Game } from './state';
 import { refuse, say, sealPlayerTerms, sellerOf, stanceFor } from './transferTalks';
@@ -108,6 +109,7 @@ export function transferPlayerOffer(g: Game, talkId: string, raw: ContractTerms,
     (t.pHist ??= []).push([worth, worth]);
     say(t, today, voice, lineOf(g, p, 'accept', seed, {}, ctx.agent) || `${p.lastName} sagt zu.`);
     const text = sealPlayerTerms(g, t, toPlayerOffer(terms));
+    if (ctx.agent) noteAgentOf(g, p, terms.agent >= ctx.agentFee ? 6 : 3, `Einigung über den Wechsel von ${p.fullName}`);
     return { ok: true, done: true, text };
   }
   t.pPatience -= ans.patienceLoss;
@@ -115,9 +117,10 @@ export function transferPlayerOffer(g: Game, talkId: string, raw: ContractTerms,
   (t.pHist ??= []).push([worth, ans.counter ? packageValue(ans.counter, d, ctx) : packageValue(t.pAsk ?? d.ask, d, ctx)]);
   if (t.pPatience <= 0 || t.pRound >= MAX_ROUNDS) {
     const line = lineOf(g, p, 'breakoff', seed + 'b', {}, ctx.agent) || `${p.lastName} hat genug.`;
+    if (ctx.agent) noteAgentOf(g, p, ans.kind === 'insult' ? -8 : -4, `Wechselgespräche über ${p.fullName} gescheitert`);
     return fail(t.pPatience <= 0 ? `${p.lastName} hat die Geduld verloren und bleibt bei ${sellerOf(g, t.sellerId)?.name ?? 'seinem Verein'}.` : `Nach ${MAX_ROUNDS} Runden ohne Einigung beendet ${p.lastName} die Gespräche.`, line);
   }
-  if (ans.belowFloor) say(t, today, voice, floorLine(p, d.floor, ctx.agent, ctx.year));
+  if (ans.belowFloor) say(t, today, voice, floorLine(p, d.floor, ctx.agent, ctx.year, agentLabelOf(g, p)));
   else if (ans.focus) {
     const years = d.range[0] === d.range[1] ? `genau ${d.range[0]} Jahr${d.range[0] > 1 ? 'e' : ''}` : `${d.range[0]} bis ${d.range[1]} Jahre`;
     const f = lineOf(g, p, `focus_${ans.focus}`, seed + 'f', { years, focus: CLAUSE_BY_KEY[ans.focus].label }, ctx.agent && ans.focus === 'agent');

@@ -25,6 +25,8 @@ import { fmtPrice, fmtWage } from '../ui/format';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { repairSquadLists } from './squads';
 import { Game } from './state';
+import { agentFor, agentTerms } from './agents';
+import { hash01 } from '../engine/transferMarket';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -128,7 +130,10 @@ export interface Wishes { ctx: WishCtx; appeal: ClubAppeal; demand: WageDemand; 
 export function wishesFor(g: Game, p: Player, buyer: Club, o: WishOpts = {}): Wishes {
   const ctx = wishCtxFor(g, p, buyer, o);
   const appeal = clubAppeal(p, ctx);
-  const demand = wageDemand(p, buyer, ctx.year, appeal, ctx.freeAgent, p.clubId !== buyer.id);
+  // Berater als Person (game/agents.ts): Charakter und – bei dir – Verhältnis bestimmen Forderung und Provision.
+  const ag = agentFor(g, p);
+  const terms = ag ? agentTerms(ag, ctx.year, buyer.id === g.managedClubId, 'transfer', hash01(p.id + '|agent')) : null;
+  const demand = wageDemand(p, buyer, ctx.year, appeal, ctx.freeAgent, p.clubId !== buyer.id, terms);
   const promises = promiseWeights(p, { depthRank: ctx.depthRank, buyerRep: buyer.reputation, foreignMove: !!p.nationality && p.nationality !== 'GER', rivals: rivalsOf(g, buyer.id).length > 0 });
   return { ctx, appeal, demand, promises };
 }

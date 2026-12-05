@@ -14,6 +14,7 @@
     "test:contracts2": "node scripts/run-ts.mjs tests/contracts2-test.ts",
     "test:marketing": "node scripts/run-ts.mjs tests/marketing-test.ts",
     "test:negotiation": "node scripts/run-ts.mjs tests/negotiation-test.ts",
+    "test:agents": "node scripts/run-ts.mjs tests/agents-test.ts",
     "test:loans": "node scripts/run-ts.mjs tests/loans-test.ts",
     "test:saves": "node scripts/build.mjs && node tests/save-idb.mjs",
     "test:stalechunks": "node scripts/build.mjs && node tests/stale-chunks.mjs && node tests/poisoned-chunk.mjs",

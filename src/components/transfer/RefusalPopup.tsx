@@ -31,7 +31,7 @@ function RefusalModal({ r, onClose }: { r: TransferRefusal; onClose: () => void 
           </div>
           <figure className="rfx-quote">
             <blockquote>„{r.quote}“</blockquote>
-            <figcaption>{r.speaker === 'berater' ? 'Sein Berater am Telefon' : `${r.name} am Telefon`}</figcaption>
+            <figcaption>{r.speaker === 'berater' ? (r.agentName ? `Berater ${r.agentName} am Telefon` : 'Sein Berater am Telefon') : `${r.name} am Telefon`}</figcaption>
           </figure>
           <div className="rfx-lbl">Warum nicht</div>
           <ul className="rfx-reasons">

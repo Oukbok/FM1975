@@ -17,7 +17,7 @@
 import type { Club, Player } from '../types';
 import type { Game } from './state';
 import { yearOf } from '../engine/economy';
-import { hasAgent } from '../engine/playerWishes';
+import { agentBlocks, agentFor } from './agents';
 import { personaOf } from '../engine/persona';
 import { playsEurope, wishesFor, type Wishes } from './playerWishesGame';
 
@@ -33,6 +33,8 @@ export interface TransferRefusal {
   clubName: string;
   /** Wer spricht: der Spieler selbst oder sein Berater. */
   speaker: 'spieler' | 'berater';
+  /** Name des Beraters (game/agents.ts), wenn er spricht. */
+  agentName?: string;
   /** Kurzer Satz im Ton des Sprechers. */
   quote: string;
   /** Gründe, die wichtigsten zuerst (2–3 kurze Zeilen). */
@@ -88,6 +90,7 @@ function quoteFor(p: Player, own: Club, key: string, agent: boolean, seed: strin
       region: [`Die Familie bleibt, wo sie ist. Das hat Vorrang.`],
       abroad: [`Ein Umzug kommt für ihn derzeit nicht in Frage.`],
       playtime: [`Er will spielen, nicht auf der Bank sitzen. Danke, nein.`],
+      agent: [`Nach allem, was war, bringe ich keinen meiner Spieler zu Ihnen.`, `Mit ${club} mache ich keine Geschäfte mehr. Guten Tag.`],
     };
     return pick(lines[key] ?? lines.level, seed);
   }
@@ -109,13 +112,16 @@ export function refusalFor(g: Game, p: Player, seller: Club | undefined, o: { fr
   const own = g.clubs[g.managedClubId];
   if (!own || p.clubId === own.id) return null;
   const w = wishesFor(g, p, own, { freeAgent: o.freeAgent });
-  if (!refusesClub(p, own, w)) return null;
-  const reasons = reasonsFor(g, p, own, w, seller);
-  const agent = hasAgent(p, yearOf(g.calendar.currentDate));
+  // Zerrüttetes Verhältnis zu einem mächtigen Berater (game/agents.ts): Er schickt seinen Spieler gar nicht erst zu dir.
+  const blocker = agentBlocks(g, p);
+  if (!blocker && !refusesClub(p, own, w)) return null;
+  const reasons = blocker ? [{ key: 'agent', text: `Sein Berater ${blocker.name} arbeitet nicht mehr mit dir zusammen` }, ...reasonsFor(g, p, own, w, seller).slice(0, 2)] : reasonsFor(g, p, own, w, seller);
+  const ag = agentFor(g, p);
+  const agent = !!ag;
   const quote = quoteFor(p, own, reasons[0].key, agent, `${p.id}|${own.id}`);
   return {
     playerId: p.id, name: p.fullName, who: { id: p.id, face: p.face, dateOfBirth: p.dateOfBirth, age: p.age, fullName: p.fullName },
-    pos: p.naturalPosition, clubName: seller?.name ?? '', speaker: agent ? 'berater' : 'spieler', quote,
+    pos: p.naturalPosition, clubName: seller?.name ?? '', speaker: agent ? 'berater' : 'spieler', agentName: ag?.name, quote,
     reasons: reasons.map((r) => r.text),
     text: `${p.lastName} sagt ab. ${reasons[0].text}.`,
   };
