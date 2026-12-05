@@ -117,9 +117,7 @@ export function MonthGrid({ g, cells, today, dayEvents, planMode, stateOf, onDay
             );
           }
           const lines = otherLines(list, false);
-          // Eigene Planung (Teambuilding) zuerst; fremde Pflichtspieltage (Liga/Pokal ohne uns) zeigen keinen Text,
-          // Trainingslager und Halle stehen schon als Termin da.
-          if (st.blockedReason && !['Ligaspiel', 'Pokalspiel', 'Trainingslager', 'Hallenturnier', 'Freundschaftsspiel'].includes(st.blockedReason)) lines.unshift({ icon: 'talk', text: st.blockedReason });
+          // Geplante Termine (Teambuilding, Fanclubbesuche …) kommen als Ereignis aus shell/CalendarStrip.tsx (Quelle B).
           return (
             <div key={iso} className={cls.join(' ')} data-nolink onClick={() => onDay(iso)} title={title}>
               {top}

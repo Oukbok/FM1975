@@ -2,8 +2,6 @@
 // Datumstexte, Fotos je Art, Wirkungstext, offene Trainingslager-Fenster.
 import { ACTIVITY_DEFS, type ActivityType, addDaysUTC } from '../../../data/activities';
 import { campPhoto } from '../../../data/campImages';
-import { cityPhoto, stadiumPhoto } from '../../../data/prematchImages';
-import { yearOf } from '../../../engine/economy';
 import type { Game } from '../../../game/state';
 import { campWindow, ownBooking } from '../../../game/trainingCampGame';
 import type { CampBooking, CampSeason } from '../../../game/winterShared';
@@ -25,11 +23,6 @@ export const effectOf = (t: ActivityType) => {
   const d = ACTIVITY_DEFS[t];
   return [d.fitness ? `Fitness +${d.fitness}` : '', d.form ? `Form +${d.form}` : '', d.morale ? 'Moral besser' : ''].filter(Boolean).join(' · ');
 };
-
-/** Foto je Aktivität: Stadtbild des Vereins (Teambuilding), kleines Stadion der Epoche (Testspiel). */
-export function activityPhoto(g: Game, type: 'teambuilding' | 'friendly'): string | null {
-  return type === 'teambuilding' ? cityPhoto(g.clubs[g.managedClubId].city) : stadiumPhoto('small', yearOf(g.calendar.currentDate));
-}
 
 export interface CampWindowInfo { season: CampSeason; from: string; to: string; booked?: CampBooking }
 /** Trainingslager-Fenster der Saison, die noch kommen oder laufen (Winterpause, Sommervorbereitung). */

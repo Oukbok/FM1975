@@ -4675,7 +4675,7 @@ Unter den Werbereglern zeigt der Bereich drei zusätzliche Karten des Finanzsyst
     id: 'calendar-overview',
     category: 'calendar',
     title: 'Kalender & planbare Aktivitäten',
-    keywords: ['kalender', 'monat', 'aktivität', 'trainingslager', 'freundschaftsspiel', 'teambuilding', 'planen', 'freie tage', 'kollision', 'kalenderstreifen', 'zeitlauf', 'pause', 'termine', 'liste', 'raster', 'saisonende', 'hallenturnier', 'trophäe', 'planen'],
+    keywords: ['kalender', 'monat', 'aktivität', 'trainingslager', 'freundschaftsspiel', 'teambuilding', 'planen', 'freie tage', 'kollision', 'kalenderstreifen', 'zeitlauf', 'pause', 'termine', 'liste', 'raster', 'saisonende', 'hallenturnier', 'trophäe', 'benefizspiel', 'abschiedsspiel', 'jugendsichtung', 'sichtungstag', 'sponsorentermin', 'fanclub', 'fanclubbesuche', 'karriereende', 'sättigung'],
     body: `## Kalenderstreifen während des Zeitlaufs
 Einen festen Kalenderstreifen oben auf den Seiten gibt es nicht mehr – die Seiten nutzen die volle Höhe. Sobald du
 **Weiter** drückst (oder die **Leertaste**), blendet sich in der Bildschirmmitte ein Streifen mit **11 Tagen** ein:
@@ -4709,47 +4709,67 @@ Im Kalender stehen: **eigene Spiele** (Liga, Pokal, Europapokal, Testspiel), die
 **Bewertungsrunden** (Herbst, Winter, Saison), **Trainingslager** (Abreise/Rückkehr), **Hallenturniere**,
 **Kristallstern** (20. Dezember), **Die Besten der Saison** (Tag nach dem letzten Ligaspiel), **Saisonbudget** (Saisonstart),
 Spiele und Spielfeste deiner **Jugendmannschaften**, **Vertragsenden** im Kader sowie Winterpause, Saisonstart und
-**Saisonende** (29. Juni – am 30. Juni ist die Saison vorbei, dann startest du die neue).
+**Saisonende** (29. Juni – am 30. Juni ist die Saison vorbei, dann startest du die neue) und alles, was du rechts **geplant** hast.
 
 **Ein Klick** auf einen Tag oder Termin springt zur passenden Seite: Spielplan, Pokal, International, Transfermarkt,
 Kader (Bewertung), Trainingslager, Halle, Auszeichnungen, Budget, Jugendwettbewerbe, Verträge oder Briefing.
-## Planen: vier Boxen und das Planungsfenster
-Rechts neben dem Kalender liegen vier Boxen: **Trainingslager**, **Teambuilding**, **Freundschaftsspiel** und **Hallenturnier**.
-Jede zeigt, was schon geplant ist (mit **Stornieren**, beim Lager **Ansehen**), und öffnet mit **Planen** ein eigenes Fenster.
-Fertige Vorschläge gibt es nicht – Termin und Details legst du im Fenster selbst fest:
-- **Trainingslager:** links die Ziele mit Foto, Region, Klima und Temperatur im Monat, Anreise und Preis (ausgegraut, was dein
-  Ansehen noch nicht erlaubt), rechts das Zeitfenster (Winterpause oder Sommervorbereitung), der Starttag, die Dauer (5–14 Tage),
-  die Testspiele vor Ort (0–4) und der Schwerpunkt. Unten stehen Zeitraum, Preis und Kontostand danach; **Buchen** bucht sofort
-  (Standard-Unterkunft, alle Profis). Unterkunft, Programm und Reisegruppe stellst du im **großen Planer** unter Training › Trainingslager ein.
-- **Teambuilding** und **Freundschaftsspiel:** Bild, Beschreibung, Wirkung und Kosten bzw. Erlös; rechts ein Monatsblatt für den
-  Starttag (bis vier Monate voraus) und der Abstand zum letzten und nächsten Spiel.
-- **Hallenturnier:** die Einladungen des Winters mit Halle und Teilnehmern – **Zusage** oder **Absage** direkt im Fenster.
+## Planen: acht Kacheln
+Rechts neben dem Kalender liegen acht Kacheln mit Foto: **Freundschaftsspiel**, **Trainingslager**, **Teambuilding**,
+**Benefizspiel**, **Abschiedsspiel**, **Jugendsichtungstag**, **Sponsorentermin** und **Fanclubbesuche**. Jede zeigt in einer
+Zeile, was gerade gilt (geplant am …, schon gelaufen, noch offen), und öffnet mit **Planen** ein Fenster fester Größe.
+Geplantes lässt sich bis zum Tag selbst **stornieren** (Kosten werden erstattet). Jeder Termin braucht **freie Tage** –
+kein Spiel und kein anderer Termin. Im Monatsblatt sind eigene Spiele dunkelblau, belegte Tage grau; dein Zeitraum ist
+hell markiert, rot bei einer Kollision. Alle geplanten Termine stehen danach im Kalender.
 
-Im Monatsblatt sind eigene Spiele dunkelblau, belegte Tage grau und nicht wählbar; dein Zeitraum ist hell markiert, rot bei einer Kollision.
+- **Freundschaftsspiel:** Vereine, die gerade einen Gegner suchen (Filter 1. Liga / 2. Liga / darunter), jeweils mit
+  **Deal**: Antrittsgeld für uns (auswärts), Einnahmen 50 : 50, Rückspiel zusagen (bei uns, ohne Gage) oder wir zahlen die
+  Gage eines großen Namens (die Kasse bleibt bei uns). Dazu die **Spielform**: 2 × 45 Minuten, **2 × 60 Minuten mit zwei
+  Teams** (Fitness für alle, danach etwas müder), **3 × 30 Minuten durchgewechselt** oder **90 Minuten mit
+  Elfmeterschießen** (Übung für den Pokal). Am Spieltag gibt es Ergebnis, Erlös und die Wirkung auf Fitness und Form.
+- **Trainingslager:** ein geführter Planer in sieben Schritten – Zeitraum, Ziel (Foto, Klima, Anreise, Preis), Unterkunft,
+  Programm, Reisegruppe, Testspiele vor Ort, Buchen. Rechts steht die Planung Schritt für Schritt und was der Co-Trainer
+  dazu sagt; über **Großer Planer** geht es zu Training › Trainingslager.
+- **Teambuilding:** erst das **Ziel** (Zusammenhalt, Neue integrieren, Frust abbauen, Führungsspieler stärken, Feiern –
+  mit dem Anlass aus deinem Kader), dann die **Idee** passend zur Zeit (vom Kegelabend bis zur Städtereise; zwei Tage auf der
+  Skihütte bergen ein kleines Verletzungsrisiko). **Sättigung:** Im Schnitt verträgt die Mannschaft **zwei Events pro
+  Halbjahr** (Januar–Juni, Juli–Dezember). Das dritte wirkt nur noch etwa halb so stark, ab dem vierten kaum noch – und
+  manche Routiniers sind genervt. Am Tag des Events zeigt ein **Ergebnisfenster**, wie es ankam: Note, Teamstimmung und
+  Zusammenhalt, die Reaktionen einzelner Spieler und den Rat des Co-Trainers, ob sich noch ein Event lohnt.
+- **Benefizspiel:** für einen **guten Zweck** (z. B. Kinderklinik, Hochwasserhilfe – Ansehen, Presse, Fans) oder für einen
+  **Verein in Not**, dessen Lizenz wackelt: Der Erlös geht vollständig an den Empfänger, du trägst nur Stadion und Ordner.
+  Dafür steigen Fan-Stimmung, Vorstand und Ansehen in der Region. Einmal pro Saison.
+- **Abschiedsspiel:** nur für **verdiente Spieler** – mindestens 200 Spiele für den Verein, mindestens 5 Jahre im Club,
+  höchstens 6 Monate Restvertrag und ein **angekündigtes Karriereende**. Solange keiner das erfüllt, ist die Kachel gesperrt;
+  zeigst du darauf, erklärt sie warum und nennt den Spieler, der am nächsten dran ist. Du wählst den Gegner (Weggefährten,
+  eine Auswahl oder ein befreundeter Verein) und wer den Erlös bekommt (Tradition: ganz der Spieler).
+- **Jugendsichtungstag:** einmal im **Kalenderjahr** laden Jugendtrainer und Scouts die Talente der Region ein –
+  Einzugsgebiet, Jahrgänge und Aufwand bestimmen Teilnehmer und Kosten. Danach meldet der Jugendleiter die Besten; du
+  entscheidest, wer in die Akademie kommt. Ist im Januar noch nichts geplant, erinnert dich der Jugendleiter.
+- **Sponsorentermin:** links sagen deine Partner (Ausrüster, Trikot, Bande, Regional), wie zufrieden sie sind; rechts wählst
+  du die Art (Empfang im Stadion, Golfturnier, Gala-Abend mit Mannschaft) und bis zu vier Spieler. Danach melden sich neue
+  Interessenten, bestehende Partner fühlen sich betreut. Einmal pro **Saison**; im Januar erinnert der kaufmännische Leiter.
+- **Fanclubbesuche:** zwei bis fünf Spieler fahren zu Fanclubs der Region. An diesem Tag fällt das Training aus (Frische +3),
+  die Fans danken es mit Stimmung und Treue. Abends zeigt ein Bericht, wo jeder war, wie es ihm gefiel (Moral) und was die
+  Fans angesprochen haben – Lob wie Kritik.
+
+## Karriereende ankündigen
+Spieler ab 31, deren Vertrag in der laufenden Saison endet, kündigen zwischen Oktober und April manchmal ihr **Karriereende**
+an (Nachricht in der Zentrale). Verlängerst du doch noch, ist die Ankündigung vom Tisch; sonst hört der Spieler mit
+Vertragsende auf. Erst mit dieser Ankündigung kommt ein **Abschiedsspiel** in Frage.
 
 ## Trophäen im Kalender
 In den Spielkacheln steht unten rechts die Trophäe des Wettbewerbs als Miniatur: Meisterschale (bzw. Meisterteller in den
 unteren Ligen), Pokal, Henkelpokal, Pokal der Pokalsieger, Europa-Pokal oder die Weltkugel-Trophäe. Am Tag des
 **Kristallsterns** zeigt der Kalender den Kristallstern.
 
-## Aktivitäten planen
-Planung ist **nur an freien Tagen** möglich — der komplette Zeitraum darf mit **keinem Spiel und keiner anderen Aktivität**
-kollidieren.
-
-| Aktivität | Dauer | Kosten (Basis) | Effekt | Erlös |
-|---|---|---|---|---|
-| Freundschaftsspiel | 1 Tag | keine | Fitness +5, Form +4 | +7.000 (Basis) |
-| Teambuilding-Event | 1–2 Tage | 1.800/Tag | Form +3, Moral ↑ | – |
-
 ## Buchung & Wirkung
-- **Kosten** werden **sofort bei der Planung** vom Vereinskonto gebucht (ära-gerecht skaliert). Noch nicht
-  begonnene Aktivitäten lassen sich **stornieren** (Kosten werden erstattet).
-- Die **Effekte** (Fitness/Form/Moral auf den Kader) treten ein, sobald das **Enddatum** im Kalenderlauf erreicht
-  ist (Tagesablauf \`processDay\` in game/day.ts). Der Erlös eines Freundschaftsspiels wird dann als Einnahme gebucht.
-- Alle Datumsberechnungen laufen konsequent in **UTC**.
+- **Kosten** werden **sofort bei der Planung** vom Vereinskonto gebucht (ära-gerecht skaliert); Erlöse (Testspiel,
+  Abschiedsspiel) kommen am Tag selbst.
+- Die **Wirkung** tritt am letzten Tag des Termins ein (Tagesablauf \`processDay\` in game/day.ts); Teambuilding und
+  Fanclubbesuche halten dafür mit einem Ergebnisfenster an, die übrigen melden sich als Nachricht.
+- Alle Datumsberechnungen laufen in **UTC**.
 
-**Trainingslager** planst du ausführlich unter **Training › Trainingslager** (siehe Artikel „Trainingslager“); der Vorschlag im Kalender bucht dieselbe Art Lager.
-Zugesagte Hallenturniere und gebuchte Lager erscheinen im Kalender als belegte Tage.`,
+Zugesagte Hallenturniere (Einladungen in der Zentrale, Seite Halle) und gebuchte Lager erscheinen im Kalender als belegte Tage.`,
   },
   {
     id: 'winter-break',

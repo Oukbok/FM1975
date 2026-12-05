@@ -142,6 +142,8 @@ export interface Game {
   marketingBrand?: Partial<Record<'reg' | 'nat' | 'intl', number>>;
   /** Geplante Aktivitäten (Trainingslager, Freundschaftsspiele, Teambuilding). */
   activities: PlannedActivity[];
+  /** Ergebnis-Fenster geplanter Termine (Teambuilding, Fanclubbesuche; game/calendarPlanFinish.ts), ältestes zuerst. */
+  planResults?: import('./calendarPlans').PlanResult[];
   /** Mehrstufiges Ligasystem (Ebenen/Staffeln oberhalb der Spielerliga). */
   leagues: LeagueSystem;
   /** Aggregierte Nicht-Spieler-Vereine (2. Liga usw.), rein per Stärke simuliert. */

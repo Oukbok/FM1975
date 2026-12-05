@@ -1,21 +1,14 @@
-// Kalender › Planungs-Popup › Trainingslager: Ziel aus der Liste wählen (Foto, Region, Wetter, Preis),
-// rechts Fenster, Starttag, Dauer, Schwerpunkt und Testspiele. Gebucht wird über game/trainingCampGame.ts
-// `bookCamp` (Unterkunft = Standard des Ziels; Unterkunft, Programm und Reisegruppe im großen Planer).
+// Kalender › Planungs-Popup › Trainingslager: Zustand des geführten Planers (plans/CampWizard.tsx) – Fenster,
+// Starttag, Dauer, Ziel, Schwerpunkt, Testspiele und Angebot (game/trainingCampGame.ts `quoteCamp`).
 import { useState } from 'react';
-import Icon from '../../../components/Icon';
-import { campPhoto } from '../../../data/campImages';
-import { CAMP_CLIMATE, CAMP_REGION_LABEL, CAMP_TRANSPORT_LABEL } from '../../../data/campDestinations';
 import {
-  CAMP_FOCUS, CAMP_FOCUS_ORDER, CAMP_LEAD_DAYS, CAMP_MAX_DAYS, CAMP_MIN_DAYS, type CampFocus, campYear, destinationsFor,
+  CAMP_LEAD_DAYS, type CampFocus, campYear, destinationsFor,
 } from '../../../engine/trainingCamp';
 import type { Game } from '../../../game/state';
 import { campObligation, checkCampDates, quoteCamp } from '../../../game/trainingCampGame';
 import type { CampSeason } from '../../../game/winterShared';
-import Seg from '../../../ui/Seg';
-import { fmtCompactDM, fmtDM } from '../../../ui/format';
 import { addDaysUTC } from '../../../data/activities';
-import { type PickDay, PlanDatePicker } from './PlanDatePicker';
-import { type CampWindowInfo, rangeLabel } from './planInfo';
+import type { CampWindowInfo } from './planInfo';
 
 export interface CampPlan { season: CampSeason; destId: string; start: string; days: number; tests: number; focus: CampFocus; cost: number; name: string }
 
@@ -57,68 +50,3 @@ export function useCampPlan(g: Game, windows: CampWindowInfo[]) {
   return { open, season, switchSeason, w, min, max, rows, sel, destId, setDestId, start, setStart, days, setDays, tests, setTests, focus, setFocus, quote, dateCheck, error, plan, balance: club.finances.balance };
 }
 export type CampPlanState = ReturnType<typeof useCampPlan>;
-
-/** Linke Seite: Zielliste. */
-export function CampDestList({ s }: { s: CampPlanState }) {
-  const month = Number((s.start ?? s.min).slice(5, 7)) - 1;
-  return (
-    <div className="cpl-dests sb-keep">
-      {s.rows.map(({ d, status, q }) => {
-        const photo = campPhoto(d.id);
-        const ok = status.ok && !q.error?.startsWith('Sponsor');
-        return (
-          <button key={d.id} type="button" className={`cpl-dest ${s.destId === d.id ? 'on' : ''}`} disabled={!ok} onClick={() => s.setDestId(d.id)}
-            title={ok ? `${d.place} (${d.country})` : status.reason ?? q.error}>
-            {photo ? <span className="cpl-dph" style={{ backgroundImage: `url('${photo}')` }} /> : <span className="cpl-dph cpl-dph-ic"><Icon name="weather" size={20} /></span>}
-            <span className="cpl-dtx">
-              <b>{d.name}</b>
-              <i>{ok ? `${CAMP_REGION_LABEL[d.region] === CAMP_CLIMATE[d.climate].label ? '' : `${CAMP_REGION_LABEL[d.region]} · `}${CAMP_CLIMATE[d.climate].label}, ca. ${CAMP_CLIMATE[d.climate].temp[month]} °C · ${CAMP_TRANSPORT_LABEL[d.transport]} ${d.travelH} Std.` : status.reason ?? q.error}</i>
-            </span>
-            <span className="cpl-dcost">{ok ? `ca. ${fmtCompactDM(q.cost)}` : ''}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/** Rechte Seite: Fenster, Termin, Dauer, Schwerpunkt, Testspiele. */
-export function CampOptions({ s, today, dayInfo }: { s: CampPlanState; today: string; dayInfo: (iso: string) => PickDay }) {
-  return (
-    <>
-      {s.open.length > 1 && (
-        <section className="cpl-sec">
-          <h4>Zeitfenster</h4>
-          <Seg<CampSeason> value={s.season} fill onChange={s.switchSeason}
-            options={s.open.map((x) => ({ v: x.season, label: `${x.season === 'winter' ? 'Winterpause' : 'Sommervorbereitung'} · ${rangeLabel(x.from, x.to)}` }))} />
-        </section>
-      )}
-      <section className="cpl-sec">
-        <h4>Termin <span>{s.w ? `${s.season === 'winter' ? 'Winterpause' : 'Sommervorbereitung'}: ${rangeLabel(s.min, s.max)}` : ''}</span></h4>
-        <PlanDatePicker key={s.season} today={today} min={s.min} max={s.max} start={s.start} days={s.days} dayInfo={dayInfo}
-          valid={!!s.start && !s.dateCheck?.error} onPick={s.setStart} />
-      </section>
-      <section className="cpl-sec cpl-inline">
-        <h4>Dauer</h4><Stepper value={s.days} min={CAMP_MIN_DAYS} max={CAMP_MAX_DAYS} unit={['Tag', 'Tage']} onChange={s.setDays} />
-        <h4>Testspiele vor Ort</h4><Stepper value={s.tests} min={0} max={4} unit={['Spiel', 'Spiele']} onChange={s.setTests} />
-      </section>
-      <section className="cpl-sec">
-        <h4>Schwerpunkt</h4>
-        <div className="cpl-chips">
-          {CAMP_FOCUS_ORDER.map((f) => <button key={f} type="button" className={`rad b3-s ${s.focus === f ? 'on' : ''}`} onClick={() => s.setFocus(f)}>{CAMP_FOCUS[f].label}</button>)}
-        </div>
-        <p className="cpl-note">{CAMP_FOCUS[s.focus].text}</p>
-      </section>
-    </>
-  );
-}
-
-/** Zusammenfassung im Fuß. */
-export function campSummary(s: CampPlanState): { line: string; err?: string } {
-  if (s.error) return { line: s.sel ? s.sel.d.name : 'Trainingslager', err: s.error };
-  const q = s.quote!;
-  return {
-    line: `${s.sel!.d.name} · ${rangeLabel(s.start!, q.end)} · ${fmtDM(q.cost)}${q.surcharge ? ' (mit Aufschlag, kurzfristig)' : ''} · Konto danach ${fmtCompactDM(s.balance - q.cost)}`,
-    err: s.dateCheck?.indoorConflict?.length ? `Offene Hallen-Einladung wird abgesagt: ${s.dateCheck.indoorConflict.join(', ')}` : undefined,
-  };
-}

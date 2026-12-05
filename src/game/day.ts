@@ -69,6 +69,7 @@ import { shirtSeasonOf } from '../engine/shirtNumbers';
 import { applyEuphoria, monthlyClubEvents } from './clubEventsGame';
 import { announceUpcomingRules } from './ruleNotice';
 import { monthlyYouthRecruit } from './youthRecruit';
+import { planRemindersMonthly, retireAnnounceMonthly } from './calendarPlans';
 import { monthlyYouthInvest, withReserve } from './youthInvest';
 import { stadiumDaily } from './stadiumGame';
 import { ticketsDaily } from './ticketsGame';
@@ -325,6 +326,8 @@ export function processDay(g: Game, ui: DayUi): boolean {
     monthlyEvents(g, today);
     monthlyClubEvents(g, today);
     monthlyYouthRecruit(g, today);
+    retireAnnounceMonthly(g, today); // Karriereende ankündigen (game/calendarPlans.ts)
+    planRemindersMonthly(g, today); // Januar: Jugendsichtung/Sponsorentermin noch offen?
     monthlyYouthInvest(g, today);
     // Kreditraten, Stadion-Bauprojekte, Namensrechte (game/clubBusiness.ts).
     monthlyClubBusiness(g, today);
@@ -379,7 +382,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   // erreicht ist (Fitness/Form/Moral auf den Kader; Freundschaftsspiel-Erlös).
   // Kosten wurden bereits bei der Planung gebucht.
   // -------------------------------------------------------------------------
-  finishActivities(g, today); // game/dayFinance.ts
+  if (finishActivities(g, today)) stopForAction = true; // game/dayFinance.ts (Ergebnis-Fenster: g.planResults)
 
   // Pokalauslosungen des Tages (nach den Spielen, wie die Ziehung am Abend).
   for (const d of cupDrawsDaily(g, today)) {

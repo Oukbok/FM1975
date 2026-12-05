@@ -1,86 +1,134 @@
-// Kalender › rechte Spalte (Wunsch Pascal 12/2026): vier Boxen zum Planen – Trainingslager, Teambuilding,
-// Freundschaftsspiel, Hallenturnier. Keine fertigen Vorschläge: „Planen“ öffnet das Popup (PlanModal.tsx),
-// dort werden Ziel, Termin, Dauer und Kosten festgelegt. Schon Geplantes steht in der Box, mit Storno.
-import type { ReactNode } from 'react';
+// Kalender › rechte Spalte (Wunsch Pascal 12/2026): acht Kacheln zum Planen im Raster 2 × 4 – Freundschaftsspiel,
+// Trainingslager, Teambuilding, Benefizspiel, Abschiedsspiel, Jugendsichtungstag, Sponsorentermin, Fanclubbesuche.
+// Foto mit Titel, darunter der Stand in einer Zeile und „Planen“; Geplantes lässt sich stornieren. Das
+// Abschiedsspiel ist gesperrt, solange kein Spieler die Bedingungen erfüllt – der Hover erklärt warum
+// (mit Ladekreis wie alle Erklärungen, ui/hoverRing.ts). Popups: PlanModal.tsx.
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import FaceThumb from '../../../components/FaceThumb';
 import Icon from '../../../components/Icon';
-import type { IconName } from '../../../components/iconPaths';
-import type { PlannedActivity } from '../../../data/activities';
-import { campDestination } from '../../../data/campDestinations';
-import type { IndoorTournament } from '../../../game/winterShared';
-import { fmtCompactDM } from '../../../ui/format';
-import { type CampWindowInfo, inDays, rangeLabel, shortDay } from './planInfo';
+import type { ActivityType, PlannedActivity } from '../../../data/activities';
+import {
+  FAREWELL_APPS, FAREWELL_MONTHS, FAREWELL_YEARS, type FarewellCand, benefitThisSeason, farewellCands, friendlyOffers, lastFanVisit,
+  planPhoto, sponsorDayInSeason, tbInHalf, youthDayInYear,
+} from '../../../game/calendarPlans';
+import type { Game } from '../../../game/state';
+import { cancelRest, claimHover, restAt } from '../../../ui/hoverRing';
+import { fmtDay } from '../../../ui/format';
+import { type CampWindowInfo, campBoxPhoto, rangeLabel, shortDay } from './planInfo';
 
-export type PlanKind = 'camp' | 'teambuilding' | 'friendly' | 'indoor';
+export type PlanKind = ActivityType;
 
-function Box({ kind, photo, icon, kicker, title, desc, children, action, disabled, onOpen }: {
-  kind: PlanKind; photo: string | null; icon: IconName; kicker: string; title: string; desc: string;
-  children?: ReactNode; action: string; disabled?: boolean; onOpen: (k: PlanKind) => void;
-}) {
+interface TileDef { kind: PlanKind; title: string; photo: string | null; status: ReactNode; planned?: PlannedActivity; locked?: boolean; action?: string; /** höchstens einmal je Jahr/Saison: geplant → kein zweites „Planen“ */ once?: boolean }
+
+function Tile({ t, onOpen, onCancel, tip }: { t: TileDef; onOpen: (k: PlanKind) => void; onCancel: (id: string) => void; tip?: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const me = useRef({}).current;
+  useEffect(() => () => cancelRest(me), [me]);
+  const hover = tip ? {
+    onMouseMove: (e: React.MouseEvent) => { if (!claimHover(e.nativeEvent)) return; if (!open) restAt(me, e.clientX, e.clientY, () => setOpen(true)); },
+    onMouseLeave: () => { cancelRest(me); setOpen(false); },
+  } : {};
   return (
-    <div className={`calx-card calx-box-${kind}`}>
-      {photo ? <div className="calx-ph" style={{ backgroundImage: `url('${photo}')` }} /> : <div className="calx-ph calx-ph-ic"><Icon name={icon} size={36} /></div>}
-      <div className="calx-cb">
-        <span className="calx-k">{kicker}</span>
-        <b className="calx-ct">{title}</b>
-        <span className="calx-why">{desc}</span>
-        <div className="calx-state">{children}</div>
-        <div className="calx-foot">
-          <button className="b3 b3-primary" disabled={disabled} onClick={() => onOpen(kind)}>{action}</button>
-        </div>
+    <div className={`pl8-tile pl8-tile-${t.kind} ${t.locked ? 'off' : ''}`} {...hover}>
+      <div className="pl8-tph" style={t.photo ? { backgroundImage: `url('${t.photo}')` } : undefined}>
+        <b>{t.title}</b>
+        {t.locked && <span className="pl8-lock"><Icon name="lockClosed" size={16} /></span>}
+      </div>
+      <div className="pl8-tb">
+        <span className="pl8-ts">{t.status}</span>
+        {t.planned && !t.planned.applied && (
+          <button className="b3 b3-s" onClick={() => onCancel(t.planned!.id)} title="Planung zurücknehmen, Kosten werden erstattet">Stornieren</button>
+        )}
+        {!(t.once && t.planned) && <button className={`b3 b3-s ${t.locked ? '' : 'b3-primary'}`} disabled={t.locked} onClick={() => onOpen(t.kind)}>{t.locked ? 'Gesperrt' : t.action ?? 'Planen'}</button>}
+      </div>
+      {open && tip && <div className="pl8-tip" role="tooltip">{tip}</div>}
+    </div>
+  );
+}
+
+function FarewellTip({ near }: { near?: FarewellCand }) {
+  return (
+    <>
+      <b>Abschiedsspiel noch nicht möglich</b>
+      <span>Ein Abschiedsspiel gibt es für verdiente Spieler: mindestens {FAREWELL_APPS} Spiele für den Verein, {FAREWELL_YEARS} Jahre im Club, höchstens {FAREWELL_MONTHS} Monate Restvertrag und angekündigtes Karriereende.</span>
+      {near && (
+        <span className="pl8-tip-row">
+          <FaceThumb p={near.p} size={30} />
+          <span><b>{near.p.fullName}</b> ist am nächsten dran: {near.apps} Spiele, {near.years} Jahre im Verein, Vertrag bis {fmtDay(near.p.contract.expiryDate)} – <u>{near.missing.join(', ')}</u>.</span>
+        </span>
+      )}
+    </>
+  );
+}
+
+export function PlanBoxes({ g, camps, msg, onOpen, onCancel }: {
+  g: Game; camps: CampWindowInfo[]; msg: string | null; onOpen: (k: PlanKind) => void; onCancel: (id: string) => void;
+}) {
+  const today = g.calendar.currentDate;
+  const next = (type: ActivityType) => (g.activities ?? []).filter((a) => a.type === type && a.startDate > today && !a.applied).sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
+  const when = (a: PlannedActivity) => (a.startDate === a.endDate ? shortDay(a.startDate) : rangeLabel(a.startDate, a.endDate));
+  const plannedLine = (a: PlannedActivity, label: string) => <span>Geplant: <strong>{when(a)}</strong>{label ? ` · ${label}` : ''}</span>;
+  const em = (t: string) => <em>{t}</em>;
+
+  const fr = next('friendly');
+  const offers = friendlyOffers(g).length;
+  const openCamp = camps.find((c) => !c.booked);
+  const booked = camps.find((c) => c.booked);
+  const tb = next('teambuilding');
+  const tbUsed = tbInHalf(g, addDay(today), true).length;
+  const be = next('benefit');
+  const beDone = benefitThisSeason(g);
+  const cands = farewellCands(g);
+  const fwOk = cands.filter((c) => c.ok);
+  const fw = next('farewell');
+  const yd = next('youthday');
+  const ydYear = youthDayInYear(g, today.slice(0, 4));
+  const sp = next('sponsorday');
+  const spDone = sponsorDayInSeason(g);
+  const fv = next('fanvisit');
+  const fvLast = lastFanVisit(g);
+  const nearest = cands.filter((c) => !c.done).sort((a, b) => a.missing.length - b.missing.length || b.apps - a.apps)[0];
+
+  const tiles: TileDef[] = [
+    { kind: 'friendly', title: 'Freundschaftsspiel', photo: planPhoto(g, 'friendly'), planned: fr, status: fr ? plannedLine(fr, fr.label.replace(/^Testspiel /, '')) : `${offers} Vereine suchen einen Gegner` },
+    {
+      kind: 'camp', title: 'Trainingslager', photo: campBoxPhoto(booked ?? openCamp), locked: !openCamp && !booked,
+      action: !openCamp && booked ? 'Ansehen' : undefined,
+      status: booked?.booked ? <span>Gebucht: <strong>{rangeLabel(booked.booked.start, booked.booked.end)}</strong></span> : openCamp ? `${openCamp.season === 'winter' ? 'Winterpause' : 'Sommer'} frei · ${rangeLabel(openCamp.from, openCamp.to)}` : 'Gerade kein Fenster offen',
+    },
+    {
+      kind: 'teambuilding', title: 'Teambuilding', photo: planPhoto(g, 'teambuilding'), planned: tb,
+      status: tb ? plannedLine(tb, tb.label.replace(/^Teambuilding: /, '')) : <><span>{tbUsed} von 2 Events im Halbjahr</span><span className="pl8-bar pl8-bar-s"><i style={{ width: `${Math.min(100, tbUsed * 50)}%` }} /></span></>,
+    },
+    {
+      kind: 'benefit', once: true, title: 'Benefizspiel', photo: planPhoto(g, 'benefit'), planned: be, locked: !!beDone && !be,
+      status: be ? plannedLine(be, be.label.replace(/^Benefizspiel /, '')) : beDone ? `Diese Saison schon: ${shortDay(beDone.startDate)}` : 'Für einen guten Zweck oder einen Verein in Not',
+    },
+    {
+      kind: 'farewell', once: true, title: 'Abschiedsspiel', photo: planPhoto(g, 'farewell'), planned: fw, locked: !fwOk.length && !fw,
+      status: fw ? plannedLine(fw, fw.label.replace(/^Abschiedsspiel /, '')) : fwOk.length ? em(`${fwOk.map((c) => c.p.lastName).join(', ')} verabschieden`) : 'Kein Spieler erfüllt die Bedingungen',
+    },
+    {
+      kind: 'youthday', once: true, title: 'Jugendsichtungstag', photo: planPhoto(g, 'youthday'), planned: yd, locked: !!ydYear && !yd,
+      status: yd ? plannedLine(yd, yd.plan?.area != null ? ['Stadt', 'Umland', 'Region'][yd.plan.area] : '') : ydYear ? `${today.slice(0, 4)} schon: ${shortDay(ydYear.startDate)}` : em('1× im Jahr · noch offen'),
+    },
+    {
+      kind: 'sponsorday', once: true, title: 'Sponsorentermin', photo: planPhoto(g, 'sponsorday'), planned: sp, locked: !!spDone && !sp,
+      status: sp ? plannedLine(sp, sp.label.replace(/^Sponsorentermin: /, '')) : spDone ? `Diese Saison schon: ${shortDay(spDone.startDate)}` : em('1× pro Saison · noch offen'),
+    },
+    {
+      kind: 'fanvisit', title: 'Fanclubbesuche', photo: planPhoto(g, 'fanvisit'), planned: fv,
+      status: fv ? plannedLine(fv, `${fv.plan?.pids?.length ?? 0} Spieler`) : fvLast ? `Letzter Besuch: ${fmtDay(fvLast.startDate)}` : 'Noch keine Besuche',
+    },
+  ];
+  return (
+    <div className="calx-side pl8-side">
+      <div className="calx-head"><span>Planen</span></div>
+      {msg && <div className="calx-msg">{msg}</div>}
+      <div className="pl8-grid">
+        {tiles.map((t) => <Tile key={t.kind} t={t} onOpen={onOpen} onCancel={onCancel} tip={t.kind === 'farewell' && t.locked ? <FarewellTip near={nearest} /> : undefined} />)}
       </div>
     </div>
   );
 }
-
-const Row = ({ main, sub, act }: { main: string; sub?: string; act?: ReactNode }) => (
-  <span className="calx-srow"><span><b>{main}</b>{sub && <i>{sub}</i>}</span>{act}</span>
-);
-
-export function PlanBoxes({ today, photos, camps, planned, indoor, indoorNote, msg, onOpen, onCancel, onCampPage }: {
-  today: string; photos: Record<PlanKind, string | null>; camps: CampWindowInfo[]; planned: PlannedActivity[];
-  indoor: IndoorTournament[]; indoorNote: string; msg: string | null;
-  onOpen: (k: PlanKind) => void; onCancel: (id: string) => void; onCampPage: () => void;
-}) {
-  const actRows = (type: 'teambuilding' | 'friendly') => {
-    const list = planned.filter((a) => a.type === type && a.endDate >= today).slice(0, 2);
-    if (!list.length) return <span className="calx-none">Noch nichts geplant.</span>;
-    return list.map((p) => {
-      const running = p.startDate <= today;
-      return <Row key={p.id} main={p.startDate === p.endDate ? shortDay(p.startDate) : `${shortDay(p.startDate)} – ${shortDay(p.endDate)}`}
-        sub={`${running ? 'läuft' : inDays(today, p.startDate)}${p.cost > 0 ? ` · ${fmtCompactDM(p.cost)}` : ''}`}
-        act={!running ? <button className="b3 b3-s" onClick={() => onCancel(p.id)}>Stornieren</button> : undefined} />;
-    });
-  };
-  const openCamp = camps.find((c) => !c.booked);
-  const ownIndoor = indoor.filter((t) => !t.done && t.date >= today);
-  const openInv = ownIndoor.filter((t) => t.own === null).length;
-
-  return (
-    <div className="calx-side">
-      <div className="calx-head"><span>Planen</span></div>
-      {msg && <div className="calx-msg">{msg}</div>}
-      <Box kind="camp" photo={photos.camp} icon="weather" kicker="Mehrere Tage · Winterpause und Sommer" title="Trainingslager"
-        desc="Ziel, Termin, Dauer und Schwerpunkt wählen." action="Planen" disabled={!openCamp} onOpen={onOpen}>
-        {camps.map((c) => c.booked
-          ? <Row key={c.season} main={`${campDestination(c.booked.destId)?.name ?? c.booked.destId}`} sub={`${rangeLabel(c.booked.start, c.booked.end)} · gebucht`}
-              act={<button className="b3 b3-s" onClick={onCampPage}>Ansehen</button>} />
-          : <Row key={c.season} main={c.season === 'winter' ? 'Winterpause' : 'Sommervorbereitung'} sub={`${rangeLabel(c.from, c.to)} · frei`} />)}
-        {!camps.length && <span className="calx-none">Gerade kein Fenster offen.</span>}
-      </Box>
-      <Box kind="teambuilding" photo={photos.teambuilding} icon="talk" kicker="Ein bis zwei Tage" title="Teambuilding"
-        desc="Ein gemeinsamer Abend oder Ausflug für Moral und Form." action="Planen" onOpen={onOpen}>
-        {actRows('teambuilding')}
-      </Box>
-      <Box kind="friendly" photo={photos.friendly} icon="matchball" kicker="Ein Tag · freier Termin" title="Freundschaftsspiel"
-        desc="Spielpraxis für die Ersatzspieler und ein Erlös an der Kasse." action="Planen" onOpen={onOpen}>
-        {actRows('friendly')}
-      </Box>
-      <Box kind="indoor" photo={photos.indoor} icon="trophy" kicker="Winterpause" title="Hallenturnier"
-        desc="Einladungen der Veranstalter annehmen oder absagen." action={openInv ? `Einladungen (${openInv})` : 'Ansehen'} disabled={!ownIndoor.length} onOpen={onOpen}>
-        {ownIndoor.slice(0, 2).map((t) => <Row key={t.id} main={t.kind === 'masters' || t.kind === 'abroad' ? t.name : t.city}
-          sub={`${shortDay(t.date)} · ${t.own === null ? 'Einladung offen' : t.own === 'decline' ? 'abgesagt' : 'zugesagt'}`} />)}
-        {!ownIndoor.length && <span className="calx-none">{indoorNote}</span>}
-      </Box>
-    </div>
-  );
-}
+const addDay = (iso: string) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };

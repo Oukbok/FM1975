@@ -16,7 +16,9 @@
 
 import { seqId } from '../engine/idSeq';
 
-export type ActivityType = 'camp' | 'friendly' | 'teambuilding';
+export type ActivityType = 'camp' | 'friendly' | 'teambuilding'
+  // Kalender › Planen (Wunsch Pascal 12/2026, game/calendarPlans.ts): Wirkung über `PlannedActivity.plan`.
+  | 'benefit' | 'farewell' | 'youthday' | 'sponsorday' | 'fanvisit';
 
 /** Statische Definition eines Aktivitätstyps. */
 export interface ActivityDef {
@@ -55,6 +57,11 @@ export const ACTIVITY_DEFS: Record<ActivityType, ActivityDef> = {
     minDays: 1, maxDays: 2, costPerDayBase: 1800,
     fitness: 0, form: 3, morale: 1,
   },
+  benefit: { type: 'benefit', name: 'Benefizspiel', desc: 'Spiel für einen guten Zweck oder einen Verein in Not.', minDays: 1, maxDays: 1, costPerDayBase: 0, fitness: 3, form: 2, morale: 0 },
+  farewell: { type: 'farewell', name: 'Abschiedsspiel', desc: 'Abschied für einen verdienten Spieler.', minDays: 1, maxDays: 1, costPerDayBase: 0, fitness: 0, form: 0, morale: 0 },
+  youthday: { type: 'youthday', name: 'Jugendsichtungstag', desc: 'Talente der Region auf dem Vereinsgelände.', minDays: 1, maxDays: 1, costPerDayBase: 0, fitness: 0, form: 0, morale: 0 },
+  sponsorday: { type: 'sponsorday', name: 'Sponsorentermin', desc: 'Treffen mit Sponsoren und Interessenten.', minDays: 1, maxDays: 1, costPerDayBase: 0, fitness: 0, form: 0, morale: 0 },
+  fanvisit: { type: 'fanvisit', name: 'Fanclubbesuche', desc: 'Topspieler besuchen Fanclubs in der Region.', minDays: 1, maxDays: 1, costPerDayBase: 0, fitness: 0, form: 0, morale: 0 },
 };
 
 /** Eine konkret eingeplante Aktivität im Spielstand. */
@@ -69,6 +76,8 @@ export interface PlannedActivity {
   cost: number;
   /** Ob der Effekt beim Erreichen des Enddatums bereits angewandt wurde. */
   applied: boolean;
+  /** Details aus dem Planungs-Popup (Gegner, Ziel, Zweck …, game/calendarPlans.ts); fehlt = alte Planung ohne Details. */
+  plan?: import('../game/calendarPlans').PlanMeta;
 }
 
 /** Aktivitäts-ID: laufende Nummer des Spielstands (engine/idSeq.ts). */
