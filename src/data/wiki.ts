@@ -1106,6 +1106,7 @@ Jeder Spieler hat fünf Charakterwerte. Du siehst sie im Spielerprofil im Reiter
 - **Eigene Spieler:** Das **Trainerteam** (bzw. deine Scouts, wenn sie besser sind) urteilt. Jede volle Saison im Verein macht das Urteil treffsicherer; nach **drei vollen Saisons** (Jugendjahre zählen mit) ist es **genau** – wie beim Potenzial.
 - **Fremde Spieler:** Die **Scouts** urteilen – je besser dein Scouting (und je länger ihr verhandelt), desto genauer. Ohne Kenntnis heißt es „noch kein Urteil“.
 - Jede Einschätzung kann **danebenliegen**: Jeder Spieler hat einen festen Schätzfehler, der mit wachsender Kenntnis schrumpft.
+- Im Spielerprofil (Reiter **Allgemein**, Spielerdaten) stehen auf freien Zeilen die **Verletzungsanfälligkeit** als Einschätzung, die **Verletzungen** seiner Karriere (Anzahl, zuletzt wann) und seine **Höchste Stärke** – mit dem Jahr und wie weit er heute darunter liegt; bei fremden Spielern als Spanne.
 
 ### Starspieler
 Im Datensatz stecken bekannte Starspieler der Fußballgeschichte – etwa zehn der bekanntesten Spieler jedes Geburtsjahrgangs ab 1955, aus allen Kontinenten und für alle Positionen, mit verfremdeten Namen. Dazu kommen je Jahrgang ein paar unbekannte Überraschungen, und nach den realen Jahrgängen entstehen die Starspieler der Zukunft zufällig – sehr selten auch ein **Jahrhunderttalent**, das bis an die Spitze der Skala kommen kann (nur ein, zwei pro Jahrzehnt). Feste Vereine haben sie nicht: Wo sie aufwachsen, entscheidet jeder Spielstand neu. Sie werden nicht angekündigt und tragen keine Markierung.
