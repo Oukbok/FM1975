@@ -95,6 +95,7 @@
     "test:faces": "node scripts/run-ts.mjs tests/faces-test.ts",
     "test:ethnicity": "node scripts/run-ts.mjs tests/ethnicity-test.ts",
     "test:former": "node scripts/run-ts.mjs tests/former-players-test.ts",
+    "test:families": "node scripts/run-ts.mjs tests/families-test.ts",
     "test:season": "node scripts/run-ts.mjs tests/season-test.ts",
     "test:conference": "node scripts/run-ts.mjs tests/conference-test.ts",
     "test:form": "node scripts/run-ts.mjs tests/form-test.ts",
