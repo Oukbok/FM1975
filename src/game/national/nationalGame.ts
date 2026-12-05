@@ -36,7 +36,7 @@ import { addDaysISO } from '../../engine/trainingPlan';
 import { ownFixtures } from '../trainingWeek';
 import { hashStr, mulberry32, simMatchGoals } from '../../engine/leagues';
 import { makeMessage, pushMessage } from '../../engine/messages';
-import { createMatchInjury } from '../../engine/match/finish';
+import { injuryRateScale, rollInjury } from '../../engine/injuries';
 import { recordInjury } from '../../engine/history';
 import { marketValueFor } from '../../engine/clubEconomy';
 export { intlValueFactor } from '../../engine/clubEconomy';
@@ -250,11 +250,13 @@ function bookMatches(g: Game, matches: NtMatch[], squads: Record<string, string[
         I.goals += (m.scorers ?? []).filter(([id]) => id === p.id).length;
         p.frische = Math.max(40, p.frische - (xi.has(p.id) ? 14 : 6));
         p.form = Math.max(0, Math.min(100, p.form + (gf > ga ? 2 : gf < ga ? -2 : 0)));
-        if (g.injuriesEnabled && xi.has(p.id) && r() < 0.012 && !p.injury) {
-          const inj = createMatchInjury(r() < 0.8 ? 'minor' : 'moderate', today);
+        // Echte Häufigkeit: 27,5 Verletzungen je 1000 Spielstunden ≈ 4 % je Spieler und Spiel [E11] (data/injuryCatalog.ts).
+        if (g.injuriesEnabled && xi.has(p.id) && r() < 0.041 * injuryRateScale() && !p.injury) {
+          const inj = rollInjury('match', today, p, r);
           inj.description = `${inj.description} (Länderspiel)`;
           p.injury = inj; p.availability = 'injured'; recordInjury(p, inj);
           if (p.clubId === g.managedClubId) {
+            inj.told = true;
             pushMessage(g.messages, makeMessage({
               date: today, category: 'injury', from: 'Mannschaftsarzt', subject: `${p.fullName} verletzt von der Nationalmannschaft zurück`,
               shortText: `${inj.description}, ${inj.totalDays} Tage`, bodyText: `${p.fullName} hat sich beim Länderspiel ${natName(m.a)} – ${natName(m.b)} verletzt: ${inj.description}. Ausfallzeit etwa ${inj.totalDays} Tage.`,

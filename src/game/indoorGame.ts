@@ -25,7 +25,7 @@ import { economyScale, yearOf } from '../engine/economy';
 import { book } from '../engine/finances';
 import { recordInjury } from '../engine/history';
 import { hashStr, mulberry32 } from '../engine/leagues';
-import { createMatchInjury } from '../engine/match/finish';
+import { rollInjury } from '../engine/injuries';
 import { addBrand, ensureBrand } from '../engine/clubEconomy';
 import { Player } from '../types';
 import { addTitleRecord } from './clubRecords';
@@ -431,10 +431,8 @@ function applyTournament(g: Game, cur: IndoorWinter, t: IndoorTournament, res: I
       if (place === 0) p.morale = bumpMorale(p.morale, 1);
       // Hallenboden und Bande: ca. 1,6 % je Spieler und Turniertag (Annahme, vgl. 1989 ~20 Ausfälle [S1]).
       if (g.injuriesEnabled && !p.injury && rng() < 0.016 * t.days * (games / 4) * (1 + 0.15 * hard)) {
-        const r = rng();
-        const inj = createMatchInjury(r < 0.68 ? 'minor' : r < 0.94 ? 'moderate' : 'severe', today);
-        inj.description = inj.type === 'bruise' ? 'Prellung (Bande)' : inj.type === 'ligament' ? 'Bänderriss (Hallenboden)'
-          : inj.type === 'bone' ? 'Knochenbruch (Hallenturnier)' : `${inj.description} (Hallenturnier)`;
+        const inj = rollInjury('match', today, p, rng);
+        inj.description = `${inj.description} (${inj.type === 'bruise' ? 'Bande' : 'Hallenturnier'})`;
         p.injury = inj; p.availability = 'injured'; recordInjury(p, inj);
         if (id === mid) injured.push(`${p.fullName} – ${inj.description}, ${inj.totalDays} Tage`);
       }

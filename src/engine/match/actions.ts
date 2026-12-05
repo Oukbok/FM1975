@@ -7,6 +7,11 @@
 // =============================================================================
 import { hasTrait } from '../playerTraits';
 import { injuryRiskFactor } from '../injuryRisk';
+import { injuryRateScale, pickDiagnosis, sampleDays, severityOfDays } from '../injuries';
+import { careOptions } from '../../data/injuryCatalog';
+
+/** Abgleich auf die echte Häufigkeit (gemessen mit `BAL=1 node scripts/sim.mjs`). */
+const MATCH_INJURY_K = 1.6;
 import { injuryEnergyFactor, injuryFreshFactor } from './fatigue';
 import type { InjurySeverity } from '../../types';
 import type { MatchSim } from './sim';
@@ -251,16 +256,21 @@ function sendOff(sim: MatchSim, T: TeamState, m: MPlayer, kind: 'red' | 'yellowR
 
 export function maybeInjury(sim: MatchSim, T: TeamState, O: TeamState): void {
   const hard = 1 + (O.mods.foul - 1) * 0.6;
-  // Vorprüfung (Team): ≈ 0,3 Verletzungen je Mannschaft und Spiel (Profi-Studien: 0,3–0,4).
+  // Vorprüfung (Team). Ziel: 27,5 Verletzungen je 1000 Spielstunden ≈ 0,45 je Mannschaft und Spiel
+  // (UEFA-Studie der Spitzenvereine, data/injuryCatalog.ts [E11]); MATCH_INJURY_K gleicht Energie/Frische/Anfälligkeit aus.
   if (sim.rng() >= 0.03 * hard) return;
   const cand = onPitch(T)[Math.floor(sim.rng() * onPitch(T).length)];
   if (!cand) return;
   const prone = (cand.p.development?.injuryProneness ?? 40) / 100;
-  if (sim.rng() >= 0.12 * (0.5 + prone) * injuryEnergyFactor(cand.energy) * injuryFreshFactor(cand.p.frische) * injuryRiskFactor(cand.p) * T.mods.injury * cand.hurtF) return;
-  const r = sim.rng();
-  const severity: InjurySeverity = r < 0.58 ? 'minor' : r < 0.9 ? 'moderate' : 'severe';
+  if (sim.rng() >= 0.12 * MATCH_INJURY_K * injuryRateScale() * (0.5 + prone) * injuryEnergyFactor(cand.energy) * injuryFreshFactor(cand.p.frische) * injuryRiskFactor(cand.p) * T.mods.injury * cand.hurtF) return;
   if (cand.injured && T.coach && !T.coach.autoSubs) return;
+  // Diagnose und Ausfallzeit aus dem Verletzungskatalog (engine/injuries.ts).
+  const def = pickDiagnosis('match', sim.year, sim.rng, cand.p);
+  const t = careOptions(def, sim.year)[0];
+  const days = sampleDays(t.days ?? def.days, sim.rng);
+  const severity: InjurySeverity = severityOfDays(days);
   sim.injuries.set(cand.id, severity);
+  sim.injuryInfo.set(cand.id, { code: def.id, days });
   cand.injured = true;
   sim.incident(1.5);
   // Leicht angeschlagen: spielt manchmal weiter (Wurf vor der Meldung, damit die Reihenfolge der Zufallszahlen gleich bleibt)

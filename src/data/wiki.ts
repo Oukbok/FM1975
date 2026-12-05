@@ -1048,9 +1048,52 @@ Jeder Baustein hat ein Symbol, eine Intensität (Striche oben rechts), eine Bela
 ### Wochenwirkung
 - **Schwerpunkte:** Balken je Bereich (Ausdauer, Schnelligkeit, Kraft, Technik, Passspiel, Offensive, Defensive, Spielverständnis, Standards, Torwart). Sie lenken, **welche** Attribute bei den nächsten Bewertungen wachsen.
 - **Fitness je Tag:** Grund-Regeneration 10 minus Belastung.
-- **Verletzungsrisiko:** Tage mit mehr als 6 Belastungspunkten bergen ein kleines Risiko für Zerrungen; müde Spieler (Fitness < 50) doppelt so stark. Fitness- und Medizinwissen im Trainerteam senkt es um bis zu 30 %.
+- **Verletzungsrisiko:** Jeder Trainingstag birgt ein kleines Risiko (im Schnitt etwa jeder 200. Spieler je Einheit, wie in den Studien der Profivereine) – lockere Tage weniger, harte Tage mit viel Belastung deutlich mehr; müde Spieler (Fitness < 50) fast doppelt so viel. Fitness- und Medizinwissen im Trainerteam senkt es um bis zu 30 %. Welche Verletzungen es gibt, steht im Artikel *Verletzungen & Medizin*.
 - **Entwicklung:** Der Trainingsumfang verändert das Entwicklungstempo leicht (etwa −6 % bei fast keinem Training bis +5 % bei vollem Programm; Überlastung kostet wieder).
 - **Trainerteam:** Jeder Baustein wird von einem Fachgebiet angeleitet (Fitness, Technik, Taktik, Torwart, Mentales, Analyse). Der Beste deines Teams in diesem Fach bestimmt den Lernfaktor (0,85 ohne Fachmann bis 1,2 mit Spitzenkraft).`,
+  },
+  {
+    id: 'injuries-medicine',
+    category: 'condition',
+    title: 'Verletzungen & Medizin',
+    keywords: ['verletzung', 'verletzt', 'diagnose', 'kreuzband', 'muskelfaserriss', 'zerrung', 'meniskus', 'achillessehne', 'gehirnerschütterung', 'rückfall', 'behandlung', 'operation', 'arzt', 'mannschaftsarzt', 'arztbericht', 'reha', 'karriereende', 'früher zurück'],
+    body: `## Wie oft
+Die Häufigkeit folgt der Verletzungsstudie der europäischen Spitzenvereine (2001–2022): im Spiel etwa **27,5 Verletzungen je 1000 Spielstunden**, im Training **4,1** – rund **zwei Verletzungen je Spieler und Saison**, bei einem Verein also 35 bis 45 im Jahr. Im Schnitt fehlen **zwei bis drei Spieler** gleichzeitig. Die meisten sind kurz: etwa ein Fünftel dauert 1–3 Tage, ein Viertel 4–7 Tage, gut ein Drittel bis vier Wochen, knapp ein Fünftel länger.
+
+## Diagnosen
+Jede Verletzung ist eine echte Diagnose mit Ort, Hergang und Ausfallzeit nach der Studie, z. B.:
+| Diagnose | typisch raus | Rückfälle |
+|---|---|---|
+| Prellungen (Oberschenkel, Fuß, Knie …) | 4–6 Tage | selten |
+| Muskelfaserriss hinterer Oberschenkel (häufigste Verletzung) | 2–3 Wochen | jeder Sechste |
+| Adduktorenzerrung | 1–2 Wochen | jeder Sechste |
+| Außenbandverletzung Sprunggelenk | 1–2 Wochen | jeder Siebte |
+| Innenbandriss Knie | 2–4 Wochen | jeder Zehnte |
+| Meniskusriss | 5–7 Wochen | jeder Vierte |
+| Kreuzbandriss | 7 Monate (heute) | selten |
+| Achillessehnenriss | 5 Monate (heute) | selten, aber jeder Fünfte kehrt nie zurück |
+
+Im **Spiel** passieren vor allem Prellungen, Bänder- und Knieverletzungen (Kreuzbandrisse 20-mal häufiger als im Training), im **Training** eher Zerrungen und Überlastungen. Ältere Spieler trifft es öfter an Wade und Achillessehne, junge häufiger mit Ermüdungsbrüchen im Mittelfuß.
+
+## Medizin je Epoche
+Die Behandlung hängt vom Jahr ab:
+- **Kreuzbandriss:** bis 1984 Bandnaht und Gips – fast ein Jahr raus, oft das Karriereende; ab 1985 offene Kreuzbandplastik; ab 1995 per Gelenkspiegelung; heute rund sieben Monate.
+- **Meniskus:** bis 1984 offene Entfernung (lange raus, das Knie leidet); ab 1985 Teilentfernung per Spiegelung (gut fünf Wochen); ab 2005 wahlweise **Naht** – länger raus, aber seltener Rückfälle.
+- **Achillessehne, Schienbeinbruch, Knorpelschaden:** früher lange Gipszeiten und oft bleibende Schäden, heute deutlich bessere Aussichten.
+- **Gehirnerschütterung:** vor 2014 gab es keine Pause-Regel – nach ein, zwei Tagen spielte man wieder (mit höherem Rückfallrisiko); seitdem Pause nach Protokoll.
+- **Nasenbeinbruch:** ab 2000 spielt man mit Gesichtsmaske weiter.
+- **Hamstring-Verletzungen** nehmen seit 2001 um etwa 4 % je Jahr zu (höheres Tempo).
+
+## Rückfälle, Karriereende
+- Nach der Rückkehr kann dieselbe Verletzung wieder aufbrechen – so oft, wie es die Studie für die Diagnose zeigt; die meisten Rückfälle kommen in den ersten zwei Monaten. Ein Rückfall dauert etwa ein Fünftel länger.
+- Schwere Verletzungen können **Schnelligkeit, Antritt und Beweglichkeit** kosten. Wer älter als 28 ist, beendet nach einer schweren Knie- oder Achillessehnenverletzung manchmal seine Karriere im Sommer.
+
+## Dein Mannschaftsarzt
+- Ausfälle über zwei Wochen meldet er **einzeln**: Diagnose, Hergang, Behandlung, Rückkehr, Rückfallgefahr. Kennt die Epoche zwei Behandlungen (z. B. Meniskusnaht oder Teilentfernung, Schraube oder Gips, Operation der „weichen Leiste“), **entscheidest du** – sonst gilt nach zwei Tagen seine Empfehlung.
+- Kürzere Ausfälle kommen **montags gesammelt im Arztbericht**.
+- **Früher zurückholen:** Bei langen Ausfällen fragt er kurz vor Ende der Reha, ob der Spieler früher zurück soll – das spart Tage, macht einen Rückfall aber fast doppelt so wahrscheinlich.
+- Medizinisches Personal, Mediziner im Trainerteam und das Reha-Zentrum senken das Risiko und verkürzen die Reha.
+- Im Spielerprofil (Reiter **Details**) stehen Diagnose, Behandlung, Rückkehr und Rückfallgefahr sowie alle Verletzungen der Karriere.`,
   },
   {
     id: 'training-fitness',

@@ -159,6 +159,8 @@ export class MatchSim {
   pulse = 0;
   halftimeScore: [number, number] = [0, 0];
   readonly injuries = new Map<string, InjurySeverity>();
+  /** Diagnose und Ausfalltage je Verletztem (engine/injuries.ts). */
+  readonly injuryInfo = new Map<string, { code: string; days: number }>();
   shoot = { home: 0, away: 0, kicksH: 0, kicksA: 0, next: 'home' as Side, done: false };
   private seq = 0;
   private incidents = 0;

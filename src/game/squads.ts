@@ -40,7 +40,7 @@ export function retireAnnouncedPlayer(game: Game, club: Club, p: Player, date: s
 }
 
 function retireChance(p: Player): number {
-  if (p.retireAnnounced) return 1;
+  if (p.retireAnnounced || p.injuryCareerEnd || p.injury?.ends) return 1;
   if (p.age >= 36) return 1;
   if (p.age >= 35) return 0.75;
   if (p.age >= 33) return p.overall < 70 ? 0.6 : 0.3;

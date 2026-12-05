@@ -28,6 +28,7 @@ export function recordInjury(p: Player, inj: Injury): void {
   list.push({
     date: inj.startDate, type: inj.type, severity: inj.severity, description: inj.description,
     days: inj.totalDays, fromTraining: inj.fromTraining,
+    ...(inj.code ? { code: inj.code } : {}), ...(inj.recur ? { recur: true } : {}),
   });
   if (list.length > MAX_INJURIES) list.splice(0, list.length - MAX_INJURIES);
 }
