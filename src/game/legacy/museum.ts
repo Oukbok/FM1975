@@ -161,5 +161,5 @@ export function migrateMemorabilia(g: Game): void {
     const season = seasonLabel(Number(p.retiredOn.slice(5, 7)) >= 7 ? y : y - 1);
     addLegendShirt(g, club.id, p, apps, peak, p.retiredOn, season, false);
   }
-  for (const it of club.memorabilia.items) if (!it.pid) it.y = `${Number(it.s.slice(0, 4)) + 1}-06-30`;
+  for (const it of club.memorabilia.items) if (!it.id.startsWith('trikot|')) it.y = `${Number(it.s.slice(0, 4)) + 1}-06-30`;
 }
