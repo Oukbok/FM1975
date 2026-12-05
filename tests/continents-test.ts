@@ -119,12 +119,35 @@ const lz = (g: Game) => compressToUTF16(JSON.stringify(g)).length;
   ok(sa30b.groups!.every((gr) => gr.rows.length === 4), 'Südamerika 2030: alle Gruppen mit vier Teams');
   ok(worldCompSnapshot(g, 'cwc', '2025/26')?.groups?.length === 8, 'Wettbewerbe › Welt: Gruppen des großen Klub-Weltturniers');
   ok(worldCompWinners(g, 'sa').some((w) => w.pre) && worldCompWinners(g, 'sa').some((w) => !w.pre), 'Siegerliste Südamerika: echte Sieger vor dem Start + gespielte');
+  // Weitere Kontinentalpokale (Pokalsieger-/Zweitwettbewerbe, data/world/continents/secondCups.ts)
+  const c2 = st.c2 ?? {};
+  const c2Years = (id: string) => Object.keys(c2).filter((y) => c2[+y][id]).map(Number);
+  ok(c2Years('af_pp').length === 29 && Math.min(...c2Years('af_pp')) === 1975 && Math.max(...c2Years('af_pp')) === 2003, `Afrika Pokalsieger 1975–2003 (${c2Years('af_pp').length} Jahre)`);
+  ok(c2Years('na_pp').join(',') === '1991,1993,1994,1995', `Nord-/Mittelamerika Pokalsieger nur 1991, 1993–1995 (${c2Years('na_pp').join(',')})`);
+  ok(c2Years('sa_sc').length === 10 && c2Years('sa_vb').length === 8 && c2Years('sa_su').length === 4 && c2Years('sa_no').length === 4, 'Südamerika: Pokal der Sieger 1988–97, Verbandspokal 1992–99, Süden/Norden 1998–2001');
+  ok(c2Years('sa_sp')[0] === 2002 && c2Years('af_cp')[0] === 2004 && c2Years('as_pp')[0] === 1991 && c2Years('as_cp')[0] === 2004 && !c2Years('as_cp').includes(2020) && c2Years('na_ml')[0] === 2017,
+    'Einführungsjahre: Südamerika-Pokal 2002, Afrika-Pokal 2004, Asien Pokalsieger 1991, Asien-Pokal 2004 (2020 ausgefallen), Mittelamerika 2017');
+  const sp30 = worldCompSnapshot(g, 'sa_sp', '2030');
+  const main30 = new Set(cupTeamIds(st.cups[2030]!.sa!));
+  ok(sp30?.groups?.length === 8 && ko('sa_sp', '2030') === 'Achtelfinale, Viertelfinale, Halbfinale, Finale' && sp30.teams.length >= 50,
+    `Südamerika-Pokal 2030: ${sp30?.teams.length} Teams, ${sp30?.groups?.length} Gruppen, ${ko('sa_sp', '2030')}`);
+  const drops = sp30!.teams.filter((id) => main30.has(id)).length;
+  ok(drops >= 8 && drops <= 12, `Südamerika-Pokal 2030: ${drops} Absteiger aus dem Pokal der Landesmeister`);
+  const cp30 = worldCompSnapshot(g, 'af_cp', '2030');
+  ok(cp30?.groups?.length === 4 && cp30.teams.length > 40, `Afrika-Pokal 2030: ${cp30?.teams.length} Teams, ${ko('af_cp', '2030')}`);
+  const ml30 = worldCompSnapshot(g, 'na_ml', '2030');
+  ok(ml30?.groups?.length === 4 && ml30.groups.every((x) => x.rows.length === 5) && !ml30.teams.some((id) => id.includes('_mex_') || id.includes('_usa_')), `Mittelamerika-Pokal 2030: 4 Gruppen zu 5, ohne Mexiko/USA (${ml30?.teams.length} Teams)`);
+  const ac30 = worldCompSnapshot(g, 'as_cp', '2030');
+  ok(ac30?.groups?.length === 8 && ac30.teams.some((id) => id.includes('_jpn_')), `Asiatische Meisterliga 2 2030: ${ac30?.teams.length} Teams, ${ko('as_cp', '2030')}`);
+  ok(worldCompWinners(g, 'sa_sp').length === 33 && worldCompSeasons(g, 'af_cp').length === 31, 'Siegerlisten/Saisons der weiteren Pokale');
+  console.log(`     Sieger Südamerika-Pokal: ${worldCompWinners(g, 'sa_sp').slice(0, 6).map((w) => `${w.season} ${drawClubName(g, w.winner)}`).join(', ')}`);
   const prof = continentProfile(g, 'Brasilien');
   ok(prof && prof.seasons.length > 40 && prof.clubs.length >= 8, `Länderprofil Brasilien: ${prof?.seasons.length} Meister, ${prof?.clubs.length} Vereine, ${prof?.cupWins.length} Kontinentaltitel`);
   ok(countryRef(g, 'Brasilien').kind === 'continent' && countryRef(g, 'Japan').kind === 'continent', 'Länderprofil: Art „continent“');
   const bytes = JSON.stringify(st).length + JSON.stringify(ic).length;
   console.log(`     Speicher nach ${per.length} Saisons: Kontinente ${JSON.stringify(st).length} B, Transatlantik-Pokal-Archiv ${JSON.stringify(ic).length} B (roh), komprimiert ${compressToUTF16(JSON.stringify({ st, ic })).length * 2} B`);
-  ok(bytes < 120000, `Speicher roh ${bytes} B`);
+  // 12/2026: + weitere Kontinentalpokale (12 Wettbewerbe, Details 8 Jahre) ≈ +45 kB roh.
+  ok(bytes < 200000, `Speicher roh ${bytes} B`);
 }
 
 // ---------------------------------------------------------------------------
@@ -145,6 +168,11 @@ const lz = (g: Game) => compressToUTF16(JSON.stringify(g)).length;
     `Afrika 1985: ${af?.teams.length} Meister im K.-o. (${names('af', '1985')})`);
   const as = worldCompSnapshot(g, 'as', '1990');
   ok(as?.groups?.length === 2 && names('as', '1990')?.endsWith('Halbfinale, Finale'), `Asien 1990: Endrunde 2 Gruppen, ${names('as', '1990')}`);
+  const pp = worldCompSnapshot(g, 'af_pp', '1985');
+  ok(pp && pp.teams.length > 30 && !pp.groups && !pp.teams.some((id) => cupTeamIds(continentsState(g)!.cups[1985]!.af!).includes(id)), `Afrika Pokalsieger 1985: ${pp?.teams.length} Teams, keiner aus dem Pokal der Landesmeister (${names('af_pp', '1985')})`);
+  const sc = worldCompSnapshot(g, 'sa_sc', '1989');
+  const formerSa = new Set(worldCompWinners(g, 'sa').filter((w) => +w.season < 1989).map((w) => w.winner));
+  ok(sc && sc.teams.length >= 5 && sc.teams.every((id) => formerSa.has(id)), `Pokal der Südamerika-Sieger 1989: ${sc?.teams.length} frühere Sieger`);
   ok(nationalChampion(g, 'bol', 1989) && nationalChampion(g, 'sen', 1989) && !nationalChampion(g, 'bol', 1980), 'Meister auch der Länder ohne Kontinentaldaten (Bolivien, Senegal; nach drei Jahren nur noch in der Welt-Historie)');
 }
 

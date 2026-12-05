@@ -91,6 +91,9 @@ export const PROFILE_TIP = {
   disziplin: { title: 'Disziplin', text: 'Wie oft er bisher durch Karten und Sperren aufgefallen ist.' },
   laenderspiele: { title: 'Länderspiele', text: 'Einsätze für sein Land. Bringen Erfahrung und Ansehen.' },
   halle: { title: 'Halle', text: 'Bilanz bei Hallenturnieren. Wer dort oft trifft, gilt als Hallenspezialist.' },
+  anfaelligkeit: { title: 'Verletzungsanfälligkeit', text: 'Wie leicht er sich verletzt. Ein verdeckter Wert: Deine Ärzte und das Trainerteam schätzen ihn bei eigenen Spielern, mit jeder Saison im Verein genauer. Bei fremden Spielern urteilen die Scouts.' },
+  verletzungen: { title: 'Verletzungen', text: 'Wie oft er sich in seiner Laufbahn verletzt hat und wann zuletzt. Die ganze Liste steht im Reiter Details.' },
+  hoechststaerke: { title: 'Höchste Stärke', text: 'Die beste Stärke seiner Karriere. Liegt er heute darunter, hat er seinen Höhepunkt hinter sich. Bei fremden Spielern schätzt dein Stab eine Spanne.' },
   mentor: { title: 'Mentor', text: 'Junge Spieler schauen sich vom Mentor dessen Charakter ab, im Guten wie im Schlechten. Je jünger, desto stärker die Prägung.' },
   persoenlichkeit: { title: 'Persönlichkeit', text: 'Acht Eigenschaften in fünf Stufen. Deine eigenen Spieler kennt das Trainerteam genau, fremde nur so gut, wie deine Scouts sie kennen.' },
 } as const;

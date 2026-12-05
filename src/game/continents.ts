@@ -21,12 +21,12 @@ import { seasonStartYear } from '../data/timeline';
 import { hashStr, mulberry32 } from '../engine/leagues';
 import {
   CONTINENTS, CONTINENT_KEYS, CT_BY_CC, CT_COUNTRIES, ctClub, ctClubActive, ctConfOf, ctLeagueActive, ctSlots, ctStrength, cupEraOf,
-  type ContinentKey, type CtClub, type CtCountry, type CtCupEra,
+  SECOND_CUPS, SECOND_CUP_BY_ID, secondCupEraOf, type ContinentKey, type CtClub, type CtCountry, type CtCupEra,
 } from '../data/world/continents';
 import { CT_STEER } from '../data/world/continents/intercontinental';
 import { AS_WEST } from '../data/world/continents/cupFormats';
 import { LEAGUE_BY_CC, LEAGUE_DEFS, leagueClubsOf, leagueCtCountry, leagueDefActive, type LeagueDef } from '../data/world/leagues';
-import { ctGoals, cupTeamIds, playContinentalCup, type CtCupRecord } from './continentalCup';
+import { ctGoals, cupDropouts, cupTeamIds, playContinentalCup, type CtCupRecord } from './continentalCup';
 
 export { ctGoals, cupTeamIds, type CtCupRecord };
 export interface ContinentsState {
@@ -36,6 +36,8 @@ export interface ContinentsState {
   /** Platzierungen je Jahr: „bra:3.0.5.1|arg:…“ (Index der Vereine in den Daten, die ersten vier). */
   nat: Record<number, string>;
   cups: Record<number, Partial<Record<ContinentKey, CtCupRecord>>>;
+  /** Weitere Kontinentalpokale (Pokalsieger-/Zweitwettbewerbe, data/world/continents/secondCups.ts) je Jahr und ID; fehlt in alten Ständen. */
+  c2?: Record<number, Record<string, CtCupRecord>>;
 }
 type G = Game & { continents?: ContinentsState };
 
@@ -119,8 +121,17 @@ function idOfToken(cc: string, tok: string): string | undefined {
 
 /** Plätze, die im Kontinentalpokal des Folgejahres zählen (mindestens vier, für die Anzeige). */
 function keepOf(l: CupLand, year: number): number {
-  const era = cupEraOf(landConf(l, year + 1), year + 1);
-  return Math.min(8, Math.max(4, (era ? slotsOf(era, l, year + 1) : 0) + 1));
+  const conf = landConf(l, year + 1);
+  const era = cupEraOf(conf, year + 1);
+  let n = (era ? slotsOf(era, l, year + 1) : 0) + 1;
+  // Weitere Kontinentalpokale: Plätze hinter dem Meisterpokal (Pokalsieger = Ziehung unter den nächsten vier).
+  for (const c of SECOND_CUPS) {
+    const e = secondCupEraOf(c.id, year + 1);
+    if (!e || (e.entry !== 'next' && e.entry !== 'cup')) continue;
+    const m = c.k === conf ? slotsOf(e, l, year + 1) : e.guest?.[l.cc] ?? 0;
+    if (m > 0) n += m + (e.entry === 'cup' ? 3 : 0);
+  }
+  return Math.min(12, Math.max(4, n));
 }
 
 function playNational(g: Game, st: ContinentsState, year: number): void {
@@ -220,6 +231,80 @@ function playCup(g: Game, st: ContinentsState, k: ContinentKey, year: number): v
   if (rec) (st.cups[year] ??= {})[k] = rec;
 }
 
+// -----------------------------------------------------------------------------
+// Weitere Kontinentalpokale (Pokalsieger-/Zweitwettbewerbe, data/world/continents/secondCups.ts)
+// -----------------------------------------------------------------------------
+/** Feld eines weiteren Kontinentalpokals: nach `entry` aus den Platzierungen, ohne die Teams des Meisterpokals. */
+function secondFieldFor(g: Game, st: ContinentsState, id: string, year: number, era: CtCupEra): string[] {
+  const def = SECOND_CUP_BY_ID[id];
+  const k = def.k;
+  const main = st.cups[year]?.[k];
+  const taken = new Set(main ? cupTeamIds(main) : []);
+  const firsts = new Set<string>();
+  const ids: string[] = [];
+  const add = (x: string | undefined) => { if (x && !taken.has(x) && !ids.includes(x) && isActiveClub(x, year)) ids.push(x); };
+  if (era.entry === 'former') {
+    for (const w of continentalWinners(g, k)) if (w.year < year) add(w.w);
+  } else {
+    for (const l of lands()) {
+      const n = landConf(l, year) === k ? slotsOf(era, l, year) : era.guest?.[l.cc] ?? 0;
+      if (n <= 0) continue;
+      let pool: string[];
+      if (era.entry === 'big') {
+        pool = landClubs(l).map((cl) => `w_ct_${l.cc}_${cl.key}`).filter((x) => isActiveClub(x, year))
+          .sort((a, b) => ctStrengthIn(g, b, year) - ctStrengthIn(g, a, year));
+      } else {
+        pool = nationalRanking(g, l.cc, year - 1).filter((x) => !taken.has(x));
+        if (era.entry === 'cup' && pool.length > 1) {
+          // „Pokalsieger“: feste Ziehung unter den nächsten vier (Gewichte 4/3/2/1), dann die übrigen Plätze.
+          const r = mulberry32(hashStr(`ctp|${id}|${l.cc}|${year}`))() * 10;
+          const i = r < 4 ? 0 : r < 7 ? 1 : r < 9 ? 2 : 3;
+          const pick = pool[Math.min(i, pool.length - 1)];
+          pool = [pick, ...pool.filter((x) => x !== pick)];
+        }
+      }
+      const before = ids.length;
+      for (const x of pool) { if (ids.length - before >= n) break; add(x); }
+      if (ids[before]) firsts.add(ids[before]);
+    }
+  }
+  for (const x of cupDropouts(main, era.drop, (id) => ctStrengthIn(g, id, year))) if (!ids.includes(x)) ids.push(x);
+  // Historische Lenkung: der echte Sieger ist dabei, falls er nicht im Meisterpokal spielt.
+  const steer = def.winners[year] ? `w_ct_${def.winners[year]}` : undefined;
+  if (steerBonus(g) > 0 && steer && !taken.has(steer)) add(steer);
+  const must = new Set(steer ? [steer] : []);
+  ids.sort((a, b) => Number(must.has(b)) - Number(must.has(a)) || Number(firsts.has(b)) - Number(firsts.has(a)) || ctStrengthIn(g, b, year) - ctStrengthIn(g, a, year));
+  return ids.slice(0, era.size);
+}
+
+function playSecondCups(g: Game, st: ContinentsState, year: number): void {
+  for (const c of SECOND_CUPS) {
+    const era = secondCupEraOf(c.id, year);
+    if (!era || st.c2?.[year]?.[c.id]) continue;
+    const field = secondFieldFor(g, st, c.id, year, era);
+    const steer = c.winners[year] ? `w_ct_${c.winners[year]}` : undefined;
+    const bonus = steerBonus(g);
+    const rec = playContinentalCup({
+      era, year, field,
+      str: (id) => ctStrengthIn(g, id, year) + (id === steer ? bonus : 0),
+      country: (id) => ctClub(id)?.cc ?? '',
+      zone: (id) => (AS_WEST.has(ctClub(id)?.cc ?? '') ? 0 : 1),
+      r: mulberry32(hashStr(`ct2|${c.id}|${year}`)),
+    });
+    if (rec) ((st.c2 ??= {})[year] ??= {})[c.id] = rec;
+  }
+}
+
+export function secondCupRecord(g: Game, id: string, year: number): CtCupRecord | undefined {
+  return continentsState(g)?.c2?.[year]?.[id];
+}
+/** Siegerliste eines weiteren Kontinentalpokals (nur gespielte Jahre: alle beginnen nach 1975 bzw. im Startjahr). */
+export function secondCupWinners(g: Game, id: string): { year: number; w: string; ru?: string; sc?: string }[] {
+  const out: { year: number; w: string; ru?: string; sc?: string }[] = [];
+  for (const [y, c] of Object.entries(continentsState(g)?.c2 ?? {})) { const x = c[id]; if (x) out.push({ year: Number(y), w: x.w, ru: x.ru, sc: x.sc }); }
+  return out.sort((a, b) => b.year - a.year);
+}
+
 /** Sieger des Kontinentalpokals (Spiel bzw. vor dem Spielstart die echten Sieger). */
 export function continentalWinner(g: Game, k: ContinentKey, year: number): string | undefined {
   return continentsState(g)?.cups[year]?.[k]?.w;
@@ -246,6 +331,7 @@ function step(g: Game, st: ContinentsState, year: number): void {
   playNational(g, st, year - 2);
   playNational(g, st, year - 1);
   for (const k of CONTINENT_KEYS) playCup(g, st, k, year);
+  playSecondCups(g, st, year);
   st.y = year;
 }
 
@@ -263,6 +349,10 @@ function prune(st: ContinentsState): void {
     if (y > st.y - DETAIL_YEARS) continue;
     for (const rec of Object.values(st.cups[y])) if (rec) { delete rec.t; delete rec.r; delete rec.q; delete rec.g; delete rec.g2; }
   }
+  for (const y of Object.keys(st.c2 ?? {}).map(Number)) {
+    if (y > st.y - DETAIL_YEARS) continue;
+    for (const rec of Object.values(st.c2![y])) { delete rec.t; delete rec.r; delete rec.q; delete rec.g; delete rec.g2; }
+  }
 }
 
 /**
@@ -274,6 +364,8 @@ export function ensureContinents(g: Game, year = seasonStartYear(g.season)): Con
   if (!gg.continents) gg.continents = { v: 1, y: year - 1, nat: {}, cups: {} };
   const st = gg.continents;
   for (let y = Math.max(st.y + 1, year - 3); y <= year; y++) step(g, st, y);
+  // Ältere Stände ohne weitere Kontinentalpokale: das laufende Jahr nachholen (idempotent).
+  if (!st.c2?.[st.y]) playSecondCups(g, st, st.y);
   prune(st);
   return st;
 }

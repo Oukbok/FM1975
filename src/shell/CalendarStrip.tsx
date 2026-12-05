@@ -25,6 +25,7 @@ import { compClubName } from '../game/competitionView';
 import type { Screen } from './navigation';
 import { cupName, compNameOr, competitionYear } from '../data/competitions/overrides';
 import { compShortAt } from '../data/competitions/registry';
+import { leagueTrophyShape, type TrophyShape } from '../game/trophyCabinet';
 
 // Ereignisse je Kalendertag (früher: Kalenderstreifen oben auf jeder Seite; heute
 // Datenquelle für das Kalender-Overlay `CalendarOverlay.tsx` und die Kalenderseite).
@@ -50,6 +51,8 @@ export interface StripEvent {
   screen?: Screen;
   /** Art für die Listenansicht (Spalte „Art“). */
   kind?: string;
+  /** Trophäe des Wettbewerbs bzw. der Ehrung (Miniatur im Kalender, Wunsch Pascal 12/2026). */
+  trophy?: TrophyShape | 'kristallstern';
 }
 
 const resultOf = (m: Match | null | undefined): string | undefined =>
@@ -59,6 +62,9 @@ const resultOf = (m: Match | null | undefined): string | undefined =>
 export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
   const full = (id: string) => g.clubs[id]?.name ?? id;
   const me = g.managedClubId;
+  const pdTier = g.leagues?.playerDivision?.tier ?? 1;
+  const ligaShape = leagueTrophyShape(pdTier > 100 ? pdTier - 100 : pdTier, pdTier > 100) ?? undefined;
+  const euroShape = (k?: string): TrophyShape | undefined => k === 'ec' ? 'henkel' : k === 'cwc' ? (competitionYear() >= 2021 ? 'konferenz' : 'cwc') : k === 'uefa' ? 'uefa' : undefined;
   const byDate = new Map<string, StripEvent[]>();
   const consider = (e: StripEvent) => {
     const list = byDate.get(e.date);
@@ -75,7 +81,7 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
         if (m && m.involvesPlayerClub) {
           const heim = m.homeClubId === me;
           const opp = heim ? m.awayClubId : m.homeClubId;
-          consider({ date: ev.date, icon: 'matchball', line: `${full(opp)} (${heim ? 'H' : 'A'})`, accent: 'orange', isMatch: true, prio: 100, clubId: opp, home: heim, comp: `Liga · ${m.matchday}. Spieltag${m.moved ? (m.moved.makeup ? ' (Nachholspiel)' : ' (verlegt)') : ''}`, result: resultOf(m), screen: 'fixtures', kind: 'Liga' });
+          consider({ date: ev.date, icon: 'matchball', line: `${full(opp)} (${heim ? 'H' : 'A'})`, accent: 'orange', isMatch: true, prio: 100, clubId: opp, home: heim, comp: `Liga · ${m.matchday}. Spieltag${m.moved ? (m.moved.makeup ? ' (Nachholspiel)' : ' (verlegt)') : ''}`, result: resultOf(m), screen: 'fixtures', kind: 'Liga', trophy: ligaShape });
         } else if (m?.moved?.makeup) {
           // Nachholspiel anderer Vereine (z. B. Platz unbespielbar): als einzelnes Spiel zeigen,
           // nicht als ganzer Spieltag – sonst sieht der Tag wie ein Spieltag ohne eigenes Spiel aus.
@@ -91,7 +97,7 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
         // Relegation ohne eigenen Verein: ein Termin-Hinweis wie ein Spieltag (game/relegationHome.ts).
         if ((!fx || !fx.opp) && ev.matchId?.startsWith('rl_') && !ev.processed) { consider({ date: ev.date, icon: 'schedule', line: ev.title, accent: undefined, isMatch: false, prio: 38, screen: 'table', kind: 'Liga' }); break; }
         if (!fx || !fx.opp) break;
-        consider({ date: ev.date, icon: 'trophy', line: `${full(fx.opp)} (${fx.home ? 'H' : 'A'})`, accent: 'gold', isMatch: true, prio: 96, clubId: fx.opp, home: fx.home, comp: fx.comp, result: resultOf(fx.match), screen: ev.matchId?.startsWith('ic_') ? 'international' : ev.matchId?.startsWith('rl_') ? 'table' : 'supercup', kind: ev.matchId?.startsWith('rl_') ? 'Liga' : 'Pokal' });
+        consider({ date: ev.date, icon: 'trophy', line: `${full(fx.opp)} (${fx.home ? 'H' : 'A'})`, accent: 'gold', isMatch: true, prio: 96, clubId: fx.opp, home: fx.home, comp: fx.comp, result: resultOf(fx.match), screen: ev.matchId?.startsWith('ic_') ? 'international' : ev.matchId?.startsWith('rl_') ? 'table' : 'supercup', kind: ev.matchId?.startsWith('rl_') ? 'Liga' : 'Pokal', trophy: ev.matchId?.startsWith('rl_') ? undefined : ev.matchId?.startsWith('ic_') ? 'welt' : 'pokal' });
         break;
       }
       case 'cup_matchday': {
@@ -99,7 +105,7 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
         const fx = ownFixtureOn(g, ev);
         if (fx === null) break;
         if (fx) {
-          consider({ date: ev.date, icon: 'trophy', line: `${full(fx.opp)} (${fx.home ? 'H' : 'A'})`, accent: 'gold', isMatch: true, prio: 95, clubId: fx.opp, home: fx.home, comp: fx.comp, result: resultOf(fx.match), screen: 'cup', kind: 'Pokal' });
+          consider({ date: ev.date, icon: 'trophy', line: `${full(fx.opp)} (${fx.home ? 'H' : 'A'})`, accent: 'gold', isMatch: true, prio: 95, clubId: fx.opp, home: fx.home, comp: fx.comp, result: resultOf(fx.match), screen: 'cup', kind: 'Pokal', trophy: 'pokal' });
           break;
         }
         const round = ev.cupRoundIndex != null ? g.cup?.rounds[ev.cupRoundIndex] : undefined;
@@ -118,7 +124,7 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
         } else if (round) {
           line = `Pokal: ${round.name}`;
         }
-        consider({ date: ev.date, icon: 'trophy', line, accent: 'gold', isMatch: true, prio: 95, comp: `${compShortAt('cup', competitionYear())}${round ? ' · ' + round.name : ''}`, screen: 'cup', kind: 'Pokal', ...extra });
+        consider({ date: ev.date, icon: 'trophy', line, accent: 'gold', isMatch: true, prio: 95, comp: `${compShortAt('cup', competitionYear())}${round ? ' · ' + round.name : ''}`, screen: 'cup', kind: 'Pokal', trophy: 'pokal', ...extra });
         break;
       }
       case 'euro_matchday': {
@@ -126,7 +132,7 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
         const fx = ownFixtureOn(g, ev);
         if (fx === null) break;
         if (fx) {
-          consider({ date: ev.date, icon: 'trophy', line: `${full(fx.opp)} (${fx.home ? 'H' : 'A'})`, accent: 'gold', isMatch: true, prio: 97, clubId: fx.opp, home: fx.home, comp: fx.comp, result: resultOf(fx.match), screen: 'international', kind: 'Europapokal' });
+          consider({ date: ev.date, icon: 'trophy', line: `${full(fx.opp)} (${fx.home ? 'H' : 'A'})`, accent: 'gold', isMatch: true, prio: 97, clubId: fx.opp, home: fx.home, comp: fx.comp, result: resultOf(fx.match), screen: 'international', kind: 'Europapokal', trophy: euroShape(ev.euroComp) });
           break;
         }
         const cup = ev.euroComp ? g.euroCups?.[ev.euroComp] : null;
@@ -135,7 +141,7 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
         if (!round || !tie) break;
         const heim = tie.homeClubId === me;
         const opp = heim ? tie.awayClubId : tie.homeClubId;
-        consider({ date: ev.date, icon: 'trophy', line: `${full(opp)} (${heim ? 'H' : 'A'})`, accent: 'gold', isMatch: true, prio: 97, clubId: opp, home: heim, comp: `${ev.euroComp ? compShortAt(ev.euroComp, competitionYear()) : 'Europapokal'} · ${round.name}`, result: resultOf(tie.match), screen: 'international', kind: 'Europapokal' });
+        consider({ date: ev.date, icon: 'trophy', line: `${full(opp)} (${heim ? 'H' : 'A'})`, accent: 'gold', isMatch: true, prio: 97, clubId: opp, home: heim, comp: `${ev.euroComp ? compShortAt(ev.euroComp, competitionYear()) : 'Europapokal'} · ${round.name}`, result: resultOf(tie.match), screen: 'international', kind: 'Europapokal', trophy: euroShape(ev.euroComp) });
         break;
       }
       case 'cup_draw': {
@@ -205,7 +211,7 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
   // Quelle E — Ehrungen: Kristallstern (20.12., game/goldenBallGame.ts) und „Die Besten der Saison“
   // (Tag nach dem letzten Ligaspiel, game/seasonAwardsGame.ts).
   const y0 = Number(g.season.slice(0, 4));
-  consider({ date: `${y0}-${GB_DAY}`, icon: 'trophy', line: gbEra(y0).short, accent: undefined, isMatch: false, prio: 32, screen: 'auszeichnungen', kind: 'Ehrung' });
+  consider({ date: `${y0}-${GB_DAY}`, icon: 'trophy', line: gbEra(y0).short, accent: undefined, isMatch: false, prio: 32, screen: 'auszeichnungen', kind: 'Ehrung', trophy: 'kristallstern' });
   const lastLeague = g.fixtures.reduce((a, m) => (m.date > a ? m.date : a), '');
   if (lastLeague) consider({ date: CalendarEngine.addDays(lastLeague, 1), icon: 'trophy', line: 'Die Besten der Saison', accent: undefined, isMatch: false, prio: 26, screen: 'auszeichnungen', kind: 'Ehrung' });
 

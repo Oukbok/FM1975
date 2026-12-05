@@ -86,6 +86,10 @@ export interface CtCupEra {
   koLegs?: Record<number, 1 | 2>;
   /** Modus in Worten (Anzeige). */
   mode?: string;
+  /** Weitere Kontinentalpokale (secondCups.ts): Herkunft der Teilnehmer (fehlt = Meister und Platzierte). */
+  entry?: 'next' | 'cup' | 'former' | 'big';
+  /** Absteiger aus dem Meisterpokal desselben Jahres: Gruppendritte `g3`, die `q` stärksten Verlierer der letzten Qualifikationsrunde. */
+  drop?: { g3?: boolean; q?: number };
 }
 
 export interface CtContinent {

@@ -170,3 +170,27 @@ Quellen: Wikipedia (de/en) „Copa Libertadores“ (je Ausgabe), „CONCACAF Cha
 | Ozeanien | 1987, 1999, 2001, ab 2005 | Turniere an einem Ort; 2007–2013 2 Gruppen + Finale Hin/Rück; ab 2014 Qualifikation + 4 Gruppen à 4 → Viertelfinale |
 
 Jahreszählung wie bisher: Asien ab 2024 = Ausgabe 2024/25 (Siegerliste in `index.ts`).
+
+## Weitere Kontinentalpokale – Pokalsieger- und Zweitwettbewerbe (12/2026, `data/world/continents/secondCups.ts`)
+Wunsch Pascal: „Pokalsieger-Wettbewerbe außerhalb Europas ergänzen (Sudamericana, AFC Cup usw.)“. Gespielt in `game/continents.ts` (`playSecondCups`, nach den Meisterpokalen desselben Jahres) über denselben Ablauf `game/continentalCup.ts`; Spielstand `continents.c2[jahr][id]` (optional, alte Stände holen das laufende Jahr nach).
+
+| ID | Spielname | Vorbild | Jahre | Teilnehmer im Spiel |
+|---|---|---|---|---|
+| sa_sc | Pokal der Südamerika-Sieger | Supercopa Sudamericana (Supercopa Libertadores) | 1988–1997 | alle früheren Sieger des Meisterpokals (`former`) |
+| sa_vb | Südamerikanischer Verbandspokal | Copa CONMEBOL | 1992–1999 | 16 Bestplatzierte ohne Meisterpokal (`next`) |
+| sa_su | Pokal des Südens | Copa Mercosur | 1998–2001 | Einladung: stärkste Vereine (`big`) |
+| sa_no | Pokal des Nordens | Copa Merconorte | 1998–2001 | Einladung, ab 2000 Gäste Mexiko/USA/Costa Rica |
+| sa_sp | Südamerika-Pokal | Copa Sudamericana | ab 2002 | `next`; 2002 ohne Brasilien; 2005–2008 Mexiko als Gast; ab 2017 Absteiger aus dem Meisterpokal (`drop`); ab 2021 acht Gruppen; Finale in einem Spiel ab 2019 |
+| af_pp | Afrika-Pokal der Pokalsieger | African Cup Winners' Cup | 1975–2003 | „Pokalsieger“ (`cup`) |
+| af_vb | Afrikanischer Verbandspokal | CAF Cup | 1992–2003 | `next` (meist Vizemeister) |
+| af_cp | Afrika-Pokal | CAF Confederation Cup | ab 2004 | `cup` + Ligadritte der zwölf stärksten Länder + Verlierer der letzten Meisterliga-Qualifikation; Gruppen 2 (bis 2016) bzw. 4 (ab 2017); Finale 2020–2022 in einem Spiel |
+| as_pp | Asien-Pokal der Pokalsieger | Asian Cup Winners' Cup | 1990/91–2001/02 | `cup` |
+| as_cp | Asien-Pokal / Asiatische Meisterliga 2 | AFC Cup / AFC Champions League Two | 2004–2023/24, ab 2024/25 | Länder ohne feste Meisterliga-Plätze; 2020 ausgefallen; ab 2025 auch die Besten der großen Länder ohne Elite-Platz |
+| na_pp | Pokal der Pokalsieger Nord- und Mittelamerikas | CONCACAF Cup Winners Cup | 1991, 1993–1995 | `cup` (1992 nicht ausgetragen, 1996–1998 nicht beendet → im Spiel nicht ausgespielt) |
+| na_ml | Mittelamerika-Liga / Mittelamerika-Pokal | CONCACAF League / Central American Cup | 2017–2022, ab 2023 | `next`, nur Mittelamerika und Karibik |
+
+Ozeanien: außer dem einmaligen OFC President's Cup 2014 kein Zweitwettbewerb – nicht umgesetzt. Ebenfalls weggelassen: Giants Cup 2001 (Ersatz-Ausgabe), Asian President's Cup 2005–2014 (dritte Stufe), Leagues Cup (Ligen-Turnier, kein Verbandswettbewerb).
+
+Vereinfachungen: Weltligen haben keinen Landespokal – „Pokalsieger“ = feste Ziehung (Gewichte 4/3/2/1) unter den nächsten vier der Tabelle ohne Meisterpokal-Platz. Absteiger aus dem Meisterpokal steigen gleich in die Qualifikation ein (die Stärksten haben Freilose). Zonenmodus des Asien-Pokals 2017–2024 (fünf Zonen mit Zonen-Endspielen) im Spiel als acht Gruppen West/Ost. Historische Lenkung nur über Sieger aus den Vereinen der Daten (`winners`).
+
+Quellen: Wikipedia-Artikel zu CONCACAF Cup Winners Cup (Ausgaben/Sieger), Asian Cup Winners' Cup (Sieger 1990/91–2001/02), AFC Cup (Format je Zeitraum, Sieger), CAF Confederation Cup (Sieger, Modus); Sudamericana/CONMEBOL/Supercopa/Mercosur-Sieger aus den Siegerlisten der Wettbewerbe (Stand 12/2026).

@@ -95,6 +95,7 @@
   --star-sure: #e9ac12; --star-sure-line: #d99a08; --star-est: #f3d68a; --star-est-line: #e2b54a; --star-line: #d99a08; --star-empty: transparent; --star-empty-line: #a9adb4;
   --green: #23824f; --yellow: #a7790f; --orange: #b85f24; --red: #c0392b; --gold: #a9852f;
   --red-rgb: 192, 57, 43; --green-rgb: 35, 130, 79; --yellow-rgb: 167, 121, 15;
+  --ev-info: #2f5fb0;
   --pos-gk: #6f42a8; --pos-def: #2f7d3f; --pos-mid: #2f5fb0; --pos-att: #b53a37; --pos-mix: 88%;
   --pos-key: #2563c9; --pos-key-2: #7aa0db;
   --attr-core: #17673b; --attr-use: #3f9e63;
@@ -318,8 +319,8 @@ body { background: var(--paper-page); }
 .dz-msg.unread td { color: var(--text); }
 .dz-ntable tbody tr.me td { background: rgba(var(--accent-rgb), 0.16); }
 .dz-ntable tbody tr.me .dz-nsubj > span { color: var(--text-hi); }
-.dz-rdate { font-size: var(--fs-3xl); font-weight: 700; color: var(--text-hi); }
-.dz-rsubj { font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1.05; text-transform: uppercase; color: var(--text-hi); margin: 8px 0 6px; }
+.dz-rdate { font-size: var(--fs-2xl); font-weight: 700; color: var(--text-hi); }
+.dz-rsubj { font-family: var(--font-display); font-size: 24px; font-weight: 700; line-height: 1.08; text-transform: uppercase; color: var(--text-hi); margin: 4px 0 4px; }
 .dz-rmeta { border-bottom-color: rgba(20, 28, 40, 0.18); }
 .dz-rlead { color: var(--text); }
 .dz-rbody { color: var(--text-2); }
@@ -378,7 +379,8 @@ body { background: var(--paper-page); }
 .dz-news[data-frame] > .inbox-filter .b3-n { display: none; }   /* Filterleiste endet am Bildschirmrand; „ungelesen“ steht im Kopf */
 
 /* Pressefoto im Lesebereich (data/pressPhotos.ts; nur wenn ein Bild vorliegt) */
-.dz-rphoto { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; margin: 4px 0 12px; filter: grayscale(1) contrast(1.05); border: 1px solid var(--border-soft); }
+.dz-rphoto { display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: cover; object-position: 50% 40%;   /* flacher Ausschnitt, nie gestaucht (Wunsch Pascal 12/2026) */
+  margin: 4px 0 12px; filter: grayscale(1) contrast(1.05); border: 1px solid var(--border-soft); }
 
 /* ---- Knöpfe: wichtige Knöpfe in Vereinsfarbe ---------------------------------- */
 .b3-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }

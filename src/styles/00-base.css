@@ -173,6 +173,7 @@
   --neg: var(--red);
   --car-live-bg: rgba(70, 120, 200, 0.16); /* laufende Saison (Karriere › Saisons) */
   --warn: var(--yellow);
+  --ev-info: #5d8fd8; /* blau, neutrale Ergebniszeile einer Entscheidung (views/office/eventResult.ts) */
   --warn-ink: #241405; /* dunkle Schrift auf Warnflächen */
 
   /* --- Zustands-Skala (Frische/Form/Moral als Symbole, components/status/):

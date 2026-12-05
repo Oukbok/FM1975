@@ -1,5 +1,5 @@
 // Screenshots der Kalenderseite (Zentrale › Kalender): Raster und Liste, aktueller Monat
-// und Folgemonate, freie Planung, 1920×1080 + 1366×768; prüft Klick → Seite und dass der Ringblock nicht wächst.
+// und Folgemonate, Planungs-Popups, 1920×1080 + 1366×768; prüft Klick → Seite und dass der Ringblock nicht wächst.
 //   npm run build && node tests/calpage-shots.mjs [ordner] [präfix]   (SAVE=…, Standard Vorlage „Test 10 Jahre“)
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -32,11 +32,45 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
   for (let m = 1; m <= 2; m++) { await page.locator('button[aria-label="Folgemonat"]').click(); await shot(`liste_plus${m}`); }
   await page.locator('.seg3 > button:has-text("Raster")').click();
   await shot('raster_plus2');
-  // Freie Planung (rechts statt der Vorschlagskarten)
-  await page.locator('.calx-ring .b3:has-text("Heute")').click();
-  await page.locator('.calx-head .b3:has-text("Selbst planen")').click();
-  await shot('planen');
-  await page.locator('.calx-plan .b3:has-text("Abbrechen")').click();
+  // Planen: jede der vier Boxen öffnet ihr Popup (feste Größe, Termin wählen)
+  await page.locator('.calx-ring .b3:has-text("Heute")').click().catch(() => {});
+  for (const k of ['camp', 'teambuilding', 'friendly', 'indoor']) {
+    const btn = page.locator(`.calx-box-${k} .calx-foot .b3-primary`);
+    if (await btn.isDisabled()) { console.log(`${w}: Box ${k} gesperrt`); continue; }
+    await btn.click();
+    await page.waitForSelector('.cpl-modal');
+    const size = () => page.evaluate(() => { const r = document.querySelector('.cpl-modal').getBoundingClientRect(); return `${Math.round(r.width)}×${Math.round(r.height)}`; });
+    await page.waitForTimeout(700);
+    const m0 = await size();
+    await shot(`popup_${k}`);
+    if (k === 'camp') await page.locator('.cpl-dest:not([disabled])').first().click();
+    const day = page.locator('.cpd-pick').nth(3);
+    if (k !== 'indoor' && await day.count()) { await day.click(); await shot(`popup_${k}_gewaehlt`); }
+    const m1 = await size();
+    if (m0 !== m1) errors.push(`${w}: Popup ${k} ändert die Größe (${m0} → ${m1})`);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.cpl-modal', { state: 'detached' });
+  }
+  // Einplanen und Stornieren (Teambuilding), Buchen (Trainingslager)
+  if (w === 1920) {
+    await page.locator('.calx-box-teambuilding .calx-foot .b3-primary').click();
+    await page.locator('.cpd-pick').nth(3).click();
+    await page.locator('.cpl-foot .b3-primary').click();
+    await page.waitForSelector('.cpl-modal', { state: 'detached' });
+    const stornoBtn = page.locator('.calx-box-teambuilding .b3:has-text("Stornieren")');
+    if (!await stornoBtn.count()) errors.push(`${w}: Teambuilding nach dem Einplanen nicht in der Box`);
+    else { await stornoBtn.first().click(); if (await stornoBtn.count()) errors.push(`${w}: Storno ohne Wirkung`); }
+    const camp = page.locator('.calx-box-camp .calx-foot .b3-primary');
+    if (!await camp.isDisabled()) {
+      await camp.click();
+      await page.locator('.cpl-dest:not([disabled])').first().click();
+      await page.locator('.cpd-pick').nth(3).click();
+      await page.locator('.cpl-foot .b3-primary:has-text("Buchen")').click();
+      await page.waitForSelector('.cpl-modal', { state: 'detached' }).catch(() => errors.push(`${w}: Buchen schließt das Fenster nicht`));
+      await shot('gebucht');
+      if (!await page.locator('.calx-box-camp .b3:has-text("Ansehen")').count()) errors.push(`${w}: gebuchtes Lager fehlt in der Box`);
+    }
+  }
   // Klick auf einen Termin → Seite
   await page.locator('.seg3 > button:has-text("Liste")').click();
   const row = page.locator('.calm-row.clickable').first();

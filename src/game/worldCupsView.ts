@@ -8,13 +8,14 @@ import type { Game } from './state';
 import type { RoundLite, TieLite } from './competitionView';
 import type { GroupTable, GroupZone } from '../components/competition/GroupTables';
 import { seasonLabel } from '../engine/calendar';
-import { CONTINENTS, CONTINENT_KEYS, cupEraOf, type ContinentKey, type CtCupEra } from '../data/world/continents';
+import { CONTINENTS, CONTINENT_KEYS, SECOND_CUPS, SECOND_CUP_BY_ID, cupEraOf, secondCupEraOf, type ContinentKey, type CtCupEra } from '../data/world/continents';
 import { IC_FORMAT_DE, icName, icPlansFor, type IcFormat, type IcKey } from '../data/world/continents/intercontinental';
-import { continentalRecord, continentalWinners, continentsState, cupTeamIds, type CtCupRecord } from './continents';
+import { continentalRecord, continentalWinners, continentsState, cupTeamIds, secondCupRecord, secondCupWinners, type CtCupRecord } from './continents';
 import { icStateOf, type IcArcMatch, type IcArchive, type IcEvent } from './intercontinental';
 import { groupTable, IC_STAGE_DE, type IcMatch, type IcStage } from './intercontinentalPlay';
 
-export type WorldCompKey = 'wp' | 'cwc' | 'icup' | ContinentKey;
+/** Weltwettbewerbe, Meisterpokale der Kontinente und weitere Kontinentalpokale (IDs aus secondCups.ts, z. B. „sa_sp“). */
+export type WorldCompKey = 'wp' | 'cwc' | 'icup' | ContinentKey | (string & {});
 export interface WorldCompOption { key: WorldCompKey; label: string; section: string }
 
 export const WORLD_COMP_OPTIONS: WorldCompOption[] = [
@@ -22,7 +23,9 @@ export const WORLD_COMP_OPTIONS: WorldCompOption[] = [
   { key: 'cwc', label: 'Klub-Weltturnier', section: 'Welt' },
   { key: 'icup', label: 'Kontinentalsieger-Pokal', section: 'Welt' },
   ...CONTINENT_KEYS.map((k) => ({ key: k, label: CONTINENTS[k].name, section: 'Kontinente' })),
+  ...SECOND_CUPS.map((c) => ({ key: c.id, label: c.label, section: 'Pokalsieger & weitere Pokale' })),
 ];
+const isSecond = (k: WorldCompKey): boolean => !!SECOND_CUP_BY_ID[k];
 const isIc = (k: WorldCompKey): k is 'wp' | 'cwc' | 'icup' => k === 'wp' || k === 'cwc' || k === 'icup';
 const matchesKey = (k: WorldCompKey, ic: IcKey) => k === ic || (k === 'cwc' && ic === 'big');
 
@@ -46,7 +49,8 @@ export function worldCompSeasons(g: Game, key: WorldCompKey): string[] {
     for (const a of st?.archive ?? []) if (matchesKey(key, a.key)) s.add(a.season);
     return [...s].sort().reverse();
   }
-  return Object.keys(continentsState(g)?.cups ?? {}).filter((y) => continentsState(g)!.cups[Number(y)][key]).sort().reverse();
+  if (isSecond(key)) return Object.keys(continentsState(g)?.c2 ?? {}).filter((y) => continentsState(g)!.c2![Number(y)][key]).sort().reverse();
+  return Object.keys(continentsState(g)?.cups ?? {}).filter((y) => continentsState(g)!.cups[Number(y)][key as ContinentKey]).sort().reverse();
 }
 
 const dec = (d: number): TieLite['dec'] => (d === 1 ? 1 : d >= 2 ? 2 : 0);
@@ -110,8 +114,13 @@ export function worldCompSnapshot(g: Game, key: WorldCompKey, season: string): W
     };
   }
   const y = Number(season);
-  const rec = continentalRecord(g, key, y);
-  const era = cupEraOf(key, y);
+  if (isSecond(key)) {
+    const r2 = secondCupRecord(g, key, y);
+    const e2 = secondCupEraOf(key, y);
+    return r2 && e2 ? continentalSnapshot(r2, e2, y, season, mid) : null;
+  }
+  const rec = continentalRecord(g, key as ContinentKey, y);
+  const era = cupEraOf(key as ContinentKey, y);
   if (!rec || !era) return null;
   if (rec.v === 2) return continentalSnapshot(rec, era, y, season, mid);
   const rounds: RoundLite[] = [];
@@ -186,7 +195,8 @@ export function worldCompWinners(g: Game, key: WorldCompKey): WorldWinnerRow[] {
     return (icStateOf(g)?.archive ?? []).filter((a) => matchesKey(key, a.key)).reverse()
       .map((a) => ({ season: a.season, winner: a.winner, runnerUp: a.runnerUp, score: a.score, note: a.winner ? undefined : a.note, name: a.key === 'big' ? '32 Teams' : undefined }));
   }
-  return continentalWinners(g, key).map((x) => ({ season: String(x.year), winner: x.w, runnerUp: x.ru, score: x.sc, pre: x.pre }));
+  if (isSecond(key)) return secondCupWinners(g, key).map((x) => ({ season: String(x.year), winner: x.w, runnerUp: x.ru, score: x.sc }));
+  return continentalWinners(g, key as ContinentKey).map((x) => ({ season: String(x.year), winner: x.w, runnerUp: x.ru, score: x.sc, pre: x.pre }));
 }
 
 const ABOUT: Record<'wp' | 'cwc' | 'icup', string> = {
@@ -196,7 +206,13 @@ const ABOUT: Record<'wp' | 'cwc' | 'icup', string> = {
 };
 /** Hinweis für einen Wettbewerb ohne Daten seit deinem Start. */
 export function worldCompAbout(key: WorldCompKey): string {
-  return isIc(key) ? `${ABOUT[key]} Seit deinem Start noch nicht ausgespielt – die Siegerliste beginnt mit deinem Spiel.` : 'Noch nicht ausgespielt.';
+  if (isIc(key)) return `${ABOUT[key]} Seit deinem Start noch nicht ausgespielt – die Siegerliste beginnt mit deinem Spiel.`;
+  const c = SECOND_CUP_BY_ID[key];
+  if (c) {
+    const from = c.eras[0].from, to = c.eras[c.eras.length - 1].to;
+    return `${c.label}: ${to >= 9999 ? `ab ${from}` : `${from} bis ${to}`}. Seit deinem Start noch nicht ausgespielt.`;
+  }
+  return 'Noch nicht ausgespielt.';
 }
 
 /** Was steht in dieser Saison an (Hinweis für Saisons ohne Daten)? */

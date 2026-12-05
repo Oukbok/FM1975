@@ -1106,6 +1106,7 @@ Jeder Spieler hat fünf Charakterwerte. Du siehst sie im Spielerprofil im Reiter
 - **Eigene Spieler:** Das **Trainerteam** (bzw. deine Scouts, wenn sie besser sind) urteilt. Jede volle Saison im Verein macht das Urteil treffsicherer; nach **drei vollen Saisons** (Jugendjahre zählen mit) ist es **genau** – wie beim Potenzial.
 - **Fremde Spieler:** Die **Scouts** urteilen – je besser dein Scouting (und je länger ihr verhandelt), desto genauer. Ohne Kenntnis heißt es „noch kein Urteil“.
 - Jede Einschätzung kann **danebenliegen**: Jeder Spieler hat einen festen Schätzfehler, der mit wachsender Kenntnis schrumpft.
+- Im Spielerprofil (Reiter **Allgemein**, Spielerdaten) stehen auf freien Zeilen die **Verletzungsanfälligkeit** als Einschätzung, die **Verletzungen** seiner Karriere (Anzahl, zuletzt wann) und seine **Höchste Stärke** – mit dem Jahr und wie weit er heute darunter liegt; bei fremden Spielern als Spanne.
 
 ### Starspieler
 Im Datensatz stecken bekannte Starspieler der Fußballgeschichte – etwa zehn der bekanntesten Spieler jedes Geburtsjahrgangs ab 1955, aus allen Kontinenten und für alle Positionen, mit verfremdeten Namen. Dazu kommen je Jahrgang ein paar unbekannte Überraschungen, und nach den realen Jahrgängen entstehen die Starspieler der Zukunft zufällig – sehr selten auch ein **Jahrhunderttalent**, das bis an die Spitze der Skala kommen kann (nur ein, zwei pro Jahrzehnt). Feste Vereine haben sie nicht: Wo sie aufwachsen, entscheidet jeder Spielstand neu. Sie werden nicht angekündigt und tragen keine Markierung.
@@ -3478,7 +3479,7 @@ Gegen Vereine ohne vollen Kader (Amateure im Pokal, Auslandsvereine) gibt es nur
     id: 'world-club-cups',
     category: 'cup',
     title: 'Transatlantik-Pokal, Klub-Weltturnier und die anderen Kontinente',
-    keywords: ['weltpokal', 'klub-wm', 'klub-weltmeisterschaft', 'interkontinentalpokal', 'tokio', 'südamerika', 'afrika', 'asien', 'kontinentalpokal', 'kontinente', 'welt', 'meisterliga', 'gruppenphase'],
+    keywords: ['weltpokal', 'klub-wm', 'klub-weltmeisterschaft', 'interkontinentalpokal', 'tokio', 'südamerika', 'afrika', 'asien', 'kontinentalpokal', 'kontinente', 'welt', 'meisterliga', 'gruppenphase', 'pokalsieger', 'südamerika-pokal', 'afrika-pokal', 'asien-pokal', 'mittelamerika-pokal'],
     body: `## Wo
 **Wettbewerbe › International › Welt** zeigt Transatlantik-Pokal, Klub-Weltturnier und Kontinentalsieger-Pokal (Modus der Epoche, Gruppen, Turnierbaum, Siegerliste) sowie die Kontinentalpokale Südamerikas, Nord- und Mittelamerikas, Afrikas, Asiens und Ozeaniens. Ein Klick auf eine Flagge öffnet das **Länderprofil** – auch für Brasilien, Mexiko, Ägypten oder Japan: Meister je Saison, Vereine mit Stärke, Titel im Kontinentalpokal.
 
@@ -3502,6 +3503,15 @@ Modus und Startplätze folgen der Epoche, zum Beispiel:
 - **Afrika:** bis 1996 nur die Meister im K.-o., ab 1997 Meisterliga mit Gruppen, später auch die Vizemeister der stärksten Länder.
 - **Asien:** 1972–1985 kein Wettbewerb, danach Endrunden an einem Ort, ab 2003 Meisterliga mit Gruppen (West und Ost getrennt), ab 2024 Elite-Meisterliga mit zwei Ligaphasen zu zwölf Teams.
 - **Ozeanien:** einzelne Turniere, jährlich ab 2005; Australien spielt ab 2006 in Asien.
+
+## Pokalsieger und weitere Kontinentalpokale
+Neben den Meisterpokalen laufen die zweiten Wettbewerbe der Kontinente, jeweils ab ihrem echten Einführungsjahr und im Modus der Epoche (Auswahl **Pokalsieger & weitere Pokale**). Weil die Ligen dort keinen Landespokal haben, gilt als **Pokalsieger** ein fest ausgeloster Verein unter den nächsten vier der Tabelle, die nicht im Meisterpokal stehen.
+- **Südamerika:** Pokal der Südamerika-Sieger 1988–1997 (alle früheren Sieger des Meisterpokals), Südamerikanischer Verbandspokal 1992–1999, die Einladungsturniere Pokal des Südens und Pokal des Nordens 1998–2001 und ab 2002 der **Südamerika-Pokal** – ab 2017 mit den Absteigern aus dem Pokal der Landesmeister, ab 2021 mit Gruppenphase.
+- **Afrika:** Afrika-Pokal der Pokalsieger 1975–2003, Afrikanischer Verbandspokal 1992–2003, ab 2004 beide zusammen als **Afrika-Pokal** (Pokalsieger, Ligadritte und Verlierer der Meisterliga-Qualifikation).
+- **Asien:** Asien-Pokal der Pokalsieger 1991–2002, Asien-Pokal 2004–2024 für die Länder ohne feste Meisterliga-Plätze, ab 2025 **Asiatische Meisterliga 2** auch mit Japan, Korea oder Saudi-Arabien.
+- **Nord- und Mittelamerika:** Pokal der Pokalsieger 1991 und 1993–1995 (die übrigen Ausgaben wurden nie zu Ende gespielt), Mittelamerika-Liga 2017–2022, ab 2023 **Mittelamerika-Pokal** mit vier Fünfergruppen.
+- **Ozeanien** hatte nie einen dauerhaften zweiten Wettbewerb.
+Titel dort zählt das Länderprofil (Kontinentalpokal, Titel der Vereine).
 
 Die Spiele selbst werden nur nach Stärke ausgerechnet (kein Kader, kein Spielbericht). Mit „Historische Entwicklung der Vereine“ (Historisch/Streng) haben die echten Sieger einen Vorteil. Gruppen und Turnierbaum stehen für die letzten acht Jahre, ältere Jahre nur mit Sieger und Finale.
 
@@ -4665,7 +4675,7 @@ Unter den Werbereglern zeigt der Bereich drei zusätzliche Karten des Finanzsyst
     id: 'calendar-overview',
     category: 'calendar',
     title: 'Kalender & planbare Aktivitäten',
-    keywords: ['kalender', 'monat', 'aktivität', 'trainingslager', 'freundschaftsspiel', 'teambuilding', 'planen', 'freie tage', 'kollision', 'kalenderstreifen', 'zeitlauf', 'pause', 'termine', 'liste', 'raster', 'saisonende'],
+    keywords: ['kalender', 'monat', 'aktivität', 'trainingslager', 'freundschaftsspiel', 'teambuilding', 'planen', 'freie tage', 'kollision', 'kalenderstreifen', 'zeitlauf', 'pause', 'termine', 'liste', 'raster', 'saisonende', 'hallenturnier', 'trophäe', 'planen'],
     body: `## Kalenderstreifen während des Zeitlaufs
 Einen festen Kalenderstreifen oben auf den Seiten gibt es nicht mehr – die Seiten nutzen die volle Höhe. Sobald du
 **Weiter** drückst (oder die **Leertaste**), blendet sich in der Bildschirmmitte ein Streifen mit **11 Tagen** ein:
@@ -4703,24 +4713,28 @@ Spiele und Spielfeste deiner **Jugendmannschaften**, **Vertragsenden** im Kader 
 
 **Ein Klick** auf einen Tag oder Termin springt zur passenden Seite: Spielplan, Pokal, International, Transfermarkt,
 Kader (Bewertung), Trainingslager, Halle, Auszeichnungen, Budget, Jugendwettbewerbe, Verträge oder Briefing.
-## Vorschläge des Co-Trainers
-Rechts neben dem Kalender legt dir der Co-Trainer drei Karten hin, je mit Termin, Begründung, Kosten oder Erlös,
-Wirkung und Kontostand danach:
-- **Trainingslager** im nächsten offenen Fenster (Winterpause, sonst Sommervorbereitung): ein passendes Ziel – im Winter
-  bevorzugt im Süden, solange es höchstens 3 % deines Kontos kostet, sonst das günstigste Ziel. **Buchen** bucht es sofort
-  (7 Tage im Winter, 9 im Sommer, 2 Testspiele, alle Profis); **Anpassen** öffnet den Planer unter Training › Trainingslager.
-- **Teambuilding** ein bis drei Tage vor dem nächsten Spiel; nach drei Spielen ohne Sieg oder zwei Niederlagen sagt er es dazu.
-- **Freundschaftsspiel** am freien Tag mit dem größten Abstand zu den Pflichtspielen (nicht an Weihnachten, Silvester, Neujahr).
+## Planen: vier Boxen und das Planungsfenster
+Rechts neben dem Kalender liegen vier Boxen: **Trainingslager**, **Teambuilding**, **Freundschaftsspiel** und **Hallenturnier**.
+Jede zeigt, was schon geplant ist (mit **Stornieren**, beim Lager **Ansehen**), und öffnet mit **Planen** ein eigenes Fenster.
+Fertige Vorschläge gibt es nicht – Termin und Details legst du im Fenster selbst fest:
+- **Trainingslager:** links die Ziele mit Foto, Region, Klima und Temperatur im Monat, Anreise und Preis (ausgegraut, was dein
+  Ansehen noch nicht erlaubt), rechts das Zeitfenster (Winterpause oder Sommervorbereitung), der Starttag, die Dauer (5–14 Tage),
+  die Testspiele vor Ort (0–4) und der Schwerpunkt. Unten stehen Zeitraum, Preis und Kontostand danach; **Buchen** bucht sofort
+  (Standard-Unterkunft, alle Profis). Unterkunft, Programm und Reisegruppe stellst du im **großen Planer** unter Training › Trainingslager ein.
+- **Teambuilding** und **Freundschaftsspiel:** Bild, Beschreibung, Wirkung und Kosten bzw. Erlös; rechts ein Monatsblatt für den
+  Starttag (bis vier Monate voraus) und der Abstand zum letzten und nächsten Spiel.
+- **Hallenturnier:** die Einladungen des Winters mit Halle und Teilnehmern – **Zusage** oder **Absage** direkt im Fenster.
 
-**Einplanen** legt die Aktivität gleich an diesem Tag an. Ist schon etwas eingeplant, zeigt die Karte es mit **Stornieren**.
+Im Monatsblatt sind eigene Spiele dunkelblau, belegte Tage grau und nicht wählbar; dein Zeitraum ist hell markiert, rot bei einer Kollision.
 
-Mit **Selbst planen** wählst du Typ, Dauer und einen freien Starttag im Raster selbst; belegte Tage (Spiele, Halle,
-Trainingslager, andere Aktivitäten) lassen sich nicht wählen. Eine helle Markierung zeigt den gewählten Zeitraum, eine rote eine Kollision.
+## Trophäen im Kalender
+In den Spielkacheln steht unten rechts die Trophäe des Wettbewerbs als Miniatur: Meisterschale (bzw. Meisterteller in den
+unteren Ligen), Pokal, Henkelpokal, Pokal der Pokalsieger, Europa-Pokal oder die Weltkugel-Trophäe. Am Tag des
+**Kristallsterns** zeigt der Kalender den Kristallstern.
 
 ## Aktivitäten planen
-Oben wählst du den Typ, bei mehrtägigen Aktivitäten die Dauer, klickst einen **freien Starttag** und bestätigst
-mit **„Einplanen"**. Planung ist **nur an freien Tagen** möglich — der komplette Zeitraum darf mit **keinem
-Spiel und keiner anderen Aktivität** kollidieren.
+Planung ist **nur an freien Tagen** möglich — der komplette Zeitraum darf mit **keinem Spiel und keiner anderen Aktivität**
+kollidieren.
 
 | Aktivität | Dauer | Kosten (Basis) | Effekt | Erlös |
 |---|---|---|---|---|

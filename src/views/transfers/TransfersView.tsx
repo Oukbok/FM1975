@@ -16,6 +16,7 @@ import { fmtDM, vColor, fmtPrice, wageHead } from '../../ui/format';
 import { GROUP_DE, PlayerRow, ScoutStars, avg, groupOf, monthsUntil, scoutMid, squadOf } from '../shared';
 import { useState } from 'react';
 import { SubTabsPage, useSubTab } from '../../ui/SubTabs';
+import { Pager } from '../../ui/SubTabsPager';
 import { InfoTip } from '../../ui/InfoTip';
 import { PlayerSearchModal } from './search/PlayerSearchModal';
 import { TransferWindowModal } from './window/TransferWindowModal';
@@ -128,10 +129,8 @@ export function TransfersView({ g, onDone }: { g: Game; onDone: () => void }) {
     <SubTabsPage tabs={tabs} active={grp} onSelect={(k) => { setGrp(k); setPage(0); }}
       extra={<>
         <FilterButton f={mf} onChange={(x) => { setMf(x); setPage(0); }} valueSteps={VALUE_STEPS} />
-        <span className="sub3-right">
-          <button className="dchip b3-s" disabled={pg === 0} onClick={() => setPage(pg - 1)} aria-label="Vorige Seite">‹</button>
-          <span className="muted sub3-page-n">Seite {pg + 1} / {pages}</span>
-          <button className="dchip b3-s" disabled={pg >= pages - 1} onClick={() => setPage(pg + 1)} aria-label="Nächste Seite">›</button>
+        <Pager pg={pg} pages={pages} onPage={setPage} />
+        <span className="sub3-side">
           <button className={`dchip b3-s ${search ? 'on' : ''}`} onClick={() => setSearchOpen(true)}>Spieler suchen{search ? ` · ${activeCount(search)}` : ''}</button>
           {search && <button className="dchip b3-s" onClick={() => { setSearch(null); setPage(0); }} title="Wieder alle abgabebereiten Spieler zeigen">Suche aufheben</button>}
           <button className="dchip b3-s" onClick={() => setBilanz(true)}>Transferbilanz</button>

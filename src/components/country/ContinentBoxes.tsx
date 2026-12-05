@@ -24,6 +24,8 @@ export function CtCupBox({ g, c }: CountryTabProps) {
       <KV k="Wettbewerb" v={p.cupName ?? 'in dieser Saison keiner'} strong />
       <KV k="Titel des Landes" v={p.cupWins.length ? `${p.cupWins.length}×` : 'keine'} />
       {p.cupWins[0] && <KV k={`Zuletzt ${p.cupWins[0].year}`} v={<TeamName g={g} id={p.cupWins[0].id} season={yrSeason(p.cupWins[0].year)} size={16} />} />}
+      <KV k="Weitere Pokale" v={p.cup2Names.length ? p.cup2Names.join(' · ') : 'in dieser Saison keine'} />
+      <KV k="Titel dort" v={p.cup2Wins.length ? `${p.cup2Wins.length}×` : 'keine'} />
       <div className="dnote mt8">{c.name} läuft nur im Hintergrund: je Saison werden Meister und Kontinentalpokal ausgelost (Stärke der Epoche + Form + Zufall). Spielbar ist hier nichts – du triffst die Besten im Transatlantik-Pokal bzw. beim Klub-Weltturnier.</div>
     </DashBox>
   );
@@ -88,12 +90,16 @@ export function ContinentLeagues({ g, c }: CountryTabProps) {
         ) : <Empty icon="trophy">Noch kein Meister ausgespielt.</Empty>}
       </DashBox>
       <DashBox title="Titel der Vereine">
-        {p.clubs.map((x) => <KV key={x.id} k={<TeamName g={g} id={x.id} season={g.season} size={16} />} v={`${x.titles}× Meister${x.cups ? ` · ${x.cups}× Kontinent` : ''}${x.world ? ` · ${x.world}× Welt` : ''}`} />)}
+        {p.clubs.map((x) => <KV key={x.id} k={<TeamName g={g} id={x.id} season={g.season} size={16} />} v={`${x.titles}× Meister${x.cups ? ` · ${x.cups}× Kontinent` : ''}${x.cups2 ? ` · ${x.cups2}× Pokal` : ''}${x.world ? ` · ${x.world}× Welt` : ''}`} />)}
       </DashBox>
       <DashBox title="Kontinentalpokal" right={p.cupWins.length ? `${p.cupWins.length}× · ${p.confName}` : p.confName}>
         {p.cupName && <KV k="Wettbewerb" v={p.cupName} strong />}
         {p.cupWins.length ? p.cupWins.map((w) => <KV key={w.year} k={<span className={w.pre ? 'cnx-pre' : ''}>{w.year}</span>} v={<TeamName g={g} id={w.id} season={yrSeason(w.year)} size={16} />} />)
           : <div className="dnote">Noch kein Titel für {c.name}.</div>}
+        {p.cup2Wins.length > 0 && <>
+          <div className="dsec">Weitere Kontinentalpokale</div>
+          {p.cup2Wins.map((w) => <KV key={`${w.year}${w.name}`} k={`${w.year} · ${w.name}`} v={<TeamName g={g} id={w.id} season={yrSeason(w.year)} size={16} />} />)}
+        </>}
         <div className="dnote mt8">Grau: echte Sieger vor deinem Spielstart.</div>
       </DashBox>
     </>
