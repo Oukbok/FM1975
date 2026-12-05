@@ -1873,7 +1873,7 @@
 [data-fs] .dz-ntable td { font-size: var(--fs-l); }
 [data-fs] .dz-ntable .dz-ncol-grp { font-size: var(--fs-m); }
 [data-fs] .dz-rdate { font-size: 34px; }
-[data-fs] .dz-rdate > span { font-size: 20px; }
+[data-fs] .dz-rdate > span { font-size: 17.6px; }
 [data-fs] .dz-rsubj { font-size: 23px; }
 [data-fs] .dz-rmeta { font-size: var(--fs-m); }
 [data-fs] .dz-rlead { font-size: var(--fs-xl); }
@@ -2929,8 +2929,8 @@
 [data-fs] .dz-news > .inbox-filter .seg3 > * { font-size: var(--fs-s); }
 [data-fs] .dz-news > .inbox-filter .inbox-cat .sel3-btn,
 [data-fs] .dz-news > .inbox-filter .inbox-cat button { font-size: var(--fs-s); }
-[data-fs] .dz-rdate { font-size: var(--fs-3xl); }
-[data-fs] .dz-rsubj { font-size: 30px; }
+[data-fs] .dz-rdate { font-size: var(--fs-2xl); }
+[data-fs] .dz-rsubj { font-size: 24px; }
 
 /* 31-saves.css */
 [data-fs] .svb-title { font-size: var(--fs-3xl); }
