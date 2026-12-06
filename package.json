@@ -70,6 +70,7 @@
     "test:names": "node scripts/run-ts.mjs tests/names-test.ts && node scripts/run-ts.mjs tests/realnames-test.ts && node scripts/run-ts.mjs tests/name-celeb-check.ts",
     "test:texts": "node scripts/run-ts.mjs tests/text-audit.ts",
     "test:realnames": "node scripts/run-ts.mjs tests/realnames-test.ts",
+    "test:rules": "node scripts/run-ts.mjs tests/rule-changes-test.ts",
     "test:clubnames": "node scripts/run-ts.mjs tests/clubnames-test.ts",
     "test:flags": "node scripts/run-ts.mjs tests/flags-test.ts",
     "test:talent": "node scripts/run-ts.mjs tests/talent-test.ts",

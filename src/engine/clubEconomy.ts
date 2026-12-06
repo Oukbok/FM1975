@@ -14,6 +14,7 @@
 //   • Finanzielles Fairplay ab 2011/12, Lizenzauflagen bei hoher Verschuldung.
 // =============================================================================
 
+import { ruleChangesAt } from '../data/timeline';
 import { capBase, cappedMarketValue, frenzy, softCap } from './transferMarket';
 import { Club, ClubFinances, Player, SeasonFinanceRecord } from '../types';
 import { attendanceDemand, clubTier, clubWageLevel, economyScale, tierScale } from './economy';
@@ -150,7 +151,7 @@ export function bookDebtInterest(c: Club, date: string, track: boolean): number 
 // Finanzielles Fairplay & Lizenz
 // -----------------------------------------------------------------------------
 export const FFP_START_YEAR = 2011;
-export const WAGE_CAP_YEAR = 2034;
+/** Richtwert der Gehaltsquote (Anzeige Bilanz); die gültige Grenze steht in der Chronik (`ruleChangesAt().wageCap`). */
 export const WAGE_CAP = 0.7;
 
 export interface LicenseVerdict { level: 'ok' | 'warning' | 'ban'; text: string }
@@ -160,7 +161,7 @@ export interface LicenseVerdict { level: 'ok' | 'warning' | 'ban'; text: string 
  * darf höchstens 5 % des Umsatzes negativ sein) und die Verschuldung (alle Epochen:
  * Kontostand unter −40 % des Jahresumsatzes → Lizenz nur mit Transfersperre).
  */
-export function checkLicense(c: Club, newSeason: string, year: number): LicenseVerdict {
+export function checkLicense(c: Club, newSeason: string, year: number, opts: { inEurope?: boolean } = {}): LicenseVerdict {
   const fin = c.finances;
   const h = fin.seasonHistory ?? [];
   const last = h[h.length - 1];
@@ -175,16 +176,21 @@ export function checkLicense(c: Club, newSeason: string, year: number): LicenseV
     ffp.note = 'Lizenzauflage wegen Überschuldung';
     return { level: 'ban', text: 'Der Verband erteilt die Lizenz nur unter Auflagen: Wegen der hohen Verschuldung darfst du in dieser Saison keine Ablösesummen zahlen.' };
   }
-  // Fiktive Zukunft: ab 2034/35 Gehaltsquote statt Fairplay (data/timeline.ts „wagecap-2034“).
-  if (year >= WAGE_CAP_YEAR && last && last.wageRatio > WAGE_CAP) {
+  // Kaderkostenquote aus der Chronik (data/timeline.ts): ab 2023/24 für Europapokal-Teilnehmer (90 → 80 → 70 %),
+  // fiktiv ab 2034/35 für alle Vereine der Liga statt der Verlustgrenze des Fairplays.
+  const rc = ruleChangesAt(year);
+  const cap = rc.wageCap ?? 0;
+  const capAll = cap > 0 && rc.wageCapScope === 'all';
+  if (cap > 0 && (capAll || opts.inEurope) && last && last.wageRatio > cap) {
     ffp.warnings++;
+    const pctCap = Math.round(cap * 100);
     if (ffp.warnings >= 2) {
-      ffp.banSeason = newSeason; ffp.note = 'Gehaltsquote überschritten: Transfersperre'; ffp.warnings = 1;
-      return { level: 'ban', text: `Die Gehaltsquote lag erneut über ${Math.round(WAGE_CAP * 100)} % des Umsatzes. Für diese Saison gilt eine Transfersperre.` };
+      ffp.banSeason = newSeason; ffp.note = 'Kaderkostenquote überschritten: Transfersperre'; ffp.warnings = 1;
+      return { level: 'ban', text: `Die Kaderkostenquote lag erneut über ${pctCap} % des Umsatzes. Für diese Saison gilt eine Transfersperre.` };
     }
-    return { level: 'warning', text: `Die Gehaltsquote liegt bei ${Math.round(last.wageRatio * 100)} % des Umsatzes (erlaubt: ${Math.round(WAGE_CAP * 100)} %). Bei einem weiteren Verstoß droht eine Transfersperre.` };
+    return { level: 'warning', text: `Die Kaderkostenquote (Gehälter von Spielern und Stab ÷ Umsatz) liegt bei ${Math.round(last.wageRatio * 100)} % (erlaubt: ${pctCap} %${capAll ? '' : ' für Europapokal-Teilnehmer'}). Bei einem weiteren Verstoß droht eine Transfersperre.` };
   }
-  if (year >= FFP_START_YEAR && year < WAGE_CAP_YEAR && h.length >= 3) {
+  if (year >= FFP_START_YEAR && !capAll && h.length >= 3) {
     const recent = h.slice(-3);
     const res = recent.reduce((a, r) => a + r.result, 0);
     const rev = recent.reduce((a, r) => a + r.revenue, 0);

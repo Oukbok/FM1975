@@ -90,7 +90,7 @@ function shortText(sim: MatchSim, ev: SimEvent): string {
     case 'shootout_end': return `${club} gewinnt das Elfmeterschießen ${ev.shootout?.home}:${ev.shootout?.away}.`;
     case 'sub': return `Wechsel bei ${club}: ${name(sim, ev.player)} für ${name(sim, ev.other)}.`;
     case 'injury': return `${name(sim, ev.player)} (${club}) verletzt sich.`;
-    case 'card': return `${ev.card === 'red' ? 'Rot' : ev.card === 'yellowRed' ? 'Gelb-Rot' : 'Gelb'} für ${name(sim, ev.player)} (${club}).`;
+    case 'card': return `${ev.card === 'red' ? 'Rot' : ev.card === 'yellowRed' ? 'Gelb-Rot' : ev.detail === 'zeitstrafe' ? 'Zeitstrafe (Blaue Karte)' : 'Gelb'} für ${name(sim, ev.player)} (${club}).`;
     case 'chance': {
       const c = ev.chance!;
       if (c.type === 'penalty') return c.outcome === 'goal' ? `${name(sim, ev.player)} verwandelt den Elfmeter, ${h}:${a}.` : `${name(sim, ev.player)} vergibt einen Elfmeter.`;

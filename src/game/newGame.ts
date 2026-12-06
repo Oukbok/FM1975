@@ -124,7 +124,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   setCompetitionDate(startISO);
   setRegHome(isGer ? 'GER' : (landNation(COUNTRY_BY_CC[home]?.key, year, ORIGINS[countryOrigin(home)]?.nationality) ?? ORIGINS[countryOrigin(home)]?.nationality ?? 'GER'), home);
   // Anzeige in der Heimatwährung (data/currencies.ts) + Herkunft der Einheimischen; DDR: Mark der DDR, ostdeutsche Namen.
-  applyHomeModules(ddrStart ? { ddrHome: true } : { homeCountry: isGer ? undefined : home });
+  applyHomeModules(ddrStart ? { ddrHome: true, futureRules: opts.futureRules } : { homeCountry: isGer ? undefined : home, futureRules: opts.futureRules });
   setHomeLabel(COUNTRY_BY_CC[home].name, home);
   setEraYear(year);
   // Punktesystem historisch fest ableiten (Deutschland: 3 Punkte ab 1995/96 über den Meilenstein;
@@ -287,6 +287,7 @@ export function createNewGame(opts: NewGameOptions): Game {
     historyMode: isGer ? opts.historyMode ?? 'off' : 'off',
     ...(opts.leagueRepMode ? { leagueRepMode: opts.leagueRepMode } : {}),
     ...(opts.realism ? { realism: opts.realism } : {}),
+    ...(opts.futureRules === false ? { futureRules: false } : {}), // Zukünftige Regeländerungen aus (data/timeline.ts)
     messages: [...euroDrawMsgs, welcome],
     trainingPlan: createDefaultWeeklyPlan(),
     cup,

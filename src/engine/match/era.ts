@@ -4,6 +4,8 @@
 // Startwerte zum Ausbalancieren – gemessen mit `npm run sim`.
 // =============================================================================
 
+import { ruleChangesAt } from '../../data/timeline';
+
 export interface EraRules {
   year: number;
   /** Multiplikator auf die Chancenqualität (steuert den Torschnitt). */
@@ -28,6 +30,12 @@ export interface EraRules {
   yellowRed: boolean;
   /** Gelbsperre nach jeder fünften Gelben in der Liga (Bundesliga ab 1979/80). */
   yellowBan: boolean;
+  /** Anteil der Gelben Karten als Zeitstrafe, 10 Minuten draußen (Chronik, fiktiv „Blaue Karte“); 0 = keine. */
+  sinBin: number;
+  /** Zusätzliche Nachspielzeit in Minuten je Spiel (Chronik: genaue Erfassung ab 2023/24). */
+  stoppageExtra: number;
+  /** Wechsel bei Kopfverletzung zählt nicht zum Kontingent (Chronik, fiktiv ab 2028/29). */
+  concussionSub: boolean;
   /** Welche Statistiken es in dieser Zeit gab. */
   stats: StatAvailability;
 }
@@ -59,20 +67,26 @@ export function eraRules(year: number): EraRules {
     year < 1985 ? 1.09 : year < 1995 ? 0.97 : year < 2005 ? 0.94 : year < 2015 ? 0.9 : year < 2024 ? 0.95 : 1.0;
   const homeAdvantage =
     year < 1985 ? 2.05 : year < 1995 ? 1.76 : year < 2005 ? 1.5 : year < 2015 ? 1.28 : year < 2020 ? 1.26 : 1.18;
+  // Regeländerungen aus der Chronik (data/timeline.ts `effect.rules`): echte ab 2023, fiktive nur mit
+  // der Option „Zukünftige Regeländerungen“. Ohne Einträge bleibt alles wie in den Epochenwerten.
+  const rc = ruleChangesAt(year);
   return {
     year,
-    goalFactor,
+    goalFactor: goalFactor * (rc.goalFactor ?? 1),
     homeAdvantage,
     // Fouls je Spiel nach den Daten (35–41 bis etwa 2010, 21 heute, `foulRate`) – Karten je Foul entsprechend
     yellowPerFoul: year < 1985 ? 0.04 : year < 1995 ? 0.058 : year < 2005 ? 0.085 : year < 2015 ? 0.1 : year < 2020 ? 0.13 : 0.168,
     foulRate: year < 1985 ? 1.95 : year < 1995 ? 1.95 : year < 2005 ? 2.05 : year < 2015 ? 1.85 : year < 2020 ? 1.25 : 1.0,
     redPerFoul: year < 1995 ? 0.0016 : year < 2005 ? 0.001 : year < 2015 ? 0.00085 : year < 2020 ? 0.00082 : 0.0012,
-    maxSubs: year < 1995 ? 2 : year < 2020 ? 3 : 5,
+    maxSubs: rc.maxSubs ?? (year < 1995 ? 2 : year < 2020 ? 3 : 5),
     benchSize: year < 1995 ? 5 : year < 2008 ? 7 : year < 2020 ? 7 : 9,
     var: year >= 2017,
     backPassRule: year >= 1992,
     yellowRed: year >= 1991,
     yellowBan: year >= 1979,
+    sinBin: rc.sinBin ?? 0,
+    stoppageExtra: rc.stoppageExtra ?? 0,
+    concussionSub: !!rc.concussionSub,
     stats: {
       shotsOnTarget: year >= 1985,
       possession: year >= 1992,

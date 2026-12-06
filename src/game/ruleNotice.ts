@@ -5,7 +5,7 @@
 // =============================================================================
 import { makeMessage, pushMessage } from '../engine/messages';
 import { LEAGUE_REFORMS } from '../data/reforms';
-import { TIMELINE, TIMELINE_TYPE_META } from '../data/timeline';
+import { activeTimeline, TIMELINE_TYPE_META } from '../data/timeline';
 import { Game } from './state';
 import { SPECIAL_RULE_CHANGES } from './briefingChanges';
 
@@ -14,7 +14,7 @@ export function announceUpcomingRules(g: Game, today: string): void {
   const y = Number(today.slice(0, 4));
   const next = `${y}/${String((y + 1) % 100).padStart(2, '0')}`;
   const fired = new Set(g.firedMilestones ?? []);
-  const items = TIMELINE.filter((e) => e.season === next && !fired.has(e.id) && e.type !== 'tech')
+  const items = activeTimeline().filter((e) => e.season === next && !fired.has(e.id) && e.type !== 'tech')
     .map((e) => `${TIMELINE_TYPE_META[e.type].label}: ${e.title}`);
   const applied = new Set(g.appliedReforms ?? []);
   for (const r of LEAGUE_REFORMS) if (r.effectiveSeason === next && !applied.has(r.reformId)) items.push(`Ligareform: ${r.title} – ${r.qualificationRule}`);
