@@ -79,7 +79,7 @@ for (const [w, h] of views) {
     }
     await page.click('button:has-text("Textmodus")');
     await page.waitForTimeout(2500);
-    await page.click('.tm-rbtn >> nth=0').catch(() => {});
+    await page.click('.tm-spd-pause').catch(() => {});
     await shot('12_textmodus');
     await page.click('.tm-change-btn').catch(() => {});
     await page.waitForTimeout(600);

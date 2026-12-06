@@ -43,6 +43,38 @@ function matches(b: Block, f: TickerFilter): boolean {
   return isGoal(b) || isCard(b) || b.evk === 'sub' || b.evk === 'injury' || PHASES.has(b.evk ?? '') || b.lines.some((l) => l.kind === 'chance' || l.kind === 'save');
 }
 
+/** Angriffsstufen (Wunsch Pascal 12/2026, Mockup „Leiter“): Zeilen einer Szene nach `Line.danger`
+ *  gruppiert – Punkt in der Stufenfarbe + „Aufbau / Gefahr / Chance“, verbunden durch eine Linie.
+ *  Zeilen ohne Stufe hängen an der laufenden Stufe (Ausgang), Stimmungszeilen stehen danach. */
+const STAGE: Record<1 | 2 | 3, string> = { 1: 'Aufbau', 2: 'Gefahr', 3: 'Chance' };
+function renderLines(lines: Line[], one: (l: Line) => ReactNode): ReactNode {
+  if (!lines.some((l) => l.danger)) return lines.map(one);
+  const pre: Line[] = [], tail: Line[] = [];
+  const groups: { lvl: 1 | 2 | 3; lines: Line[] }[] = [];
+  for (const l of lines) {
+    const cur = groups[groups.length - 1];
+    if (l.danger) { if (cur && cur.lvl === l.danger && !tail.length) cur.lines.push(l); else groups.push({ lvl: l.danger, lines: [l] }); }
+    else if (l.kind === 'color' && groups.length) tail.push(l);
+    else if (cur && !tail.length) cur.lines.push(l);
+    else if (cur) tail.push(l);
+    else pre.push(l);
+  }
+  return (
+    <>
+      {pre.map(one)}
+      <div className="tm-st">
+        {groups.map((gr, i) => (
+          <div key={i} className={`tm-st-g s${gr.lvl}`}>
+            <span className="tm-st-k">{STAGE[gr.lvl]}</span>
+            <div className="tm-st-l">{gr.lines.map(one)}</div>
+          </div>
+        ))}
+      </div>
+      {tail.length > 0 && <div className="tm-st-tail">{tail.map(one)}</div>}
+    </>
+  );
+}
+
 /** „45+1'“ → „45'+1“. */
 const fmtMin = (m: string) => m.replace(/^(\d+)\+(\d+)'$/, "$1'+$2");
 
@@ -143,7 +175,7 @@ export function TickerFeed({ src, history, current, revealing, mySide, onPlayer,
                   <div className="tm-tk-goal">{b.score[0]}:{b.score[1]} {rich(`${NAME_OPEN}${scorer}${NAME_MID}${src.lastName(scorer)}${NAME_CLOSE}`)}
                     {no ? <span className="tm-tk-no"> ({no}. Tor in dieser Saison)</span> : null}</div>
                 )}
-                {b.lines.map((l) => (
+                {renderLines(b.lines, (l) => (
                   l.suspense
                     ? <div key={l.id} className={`tm-tk-susp ${l === pending ? 'rolling' : l.suspense.good === true ? 'good' : l.suspense.good === false ? 'bad' : ''}`}>{l === pending ? glyphs : l.suspense.word}</div>
                     : <div key={l.id} className={`tm-tk-line k-${l.kind}`}>{rich(l.text)}</div>

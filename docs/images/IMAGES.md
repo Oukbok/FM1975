@@ -301,3 +301,19 @@ Unten im Bild Ruhe lassen (dort steht Text bzw. die Jahreszahl), Motiv eher oben
 
 ### Spielbericht „Stadionfoto“ (12/2026)
 Keine eigenen Bilder: Kopf = `prematch/stadium/<epoche>-<typ>.webp` (Stadion des Heimvereins), Torkarten = Pressefotos `press/<epoche>/` nach Torart (Kopfball → `header`, Elfmeter → `goalkeeper`, Eigentor → `duel`, sonst `shot`/`goal-celebration`, 0:0 → `final-whistle`), schwarzweiß gezeigt, weil die Trikotfarben auf den Fotos fest sind. Mögliche Ergänzung später: eigene Motive für Freistoß, Eigentor, Konter (je Epoche 3:2, 1200×600).
+
+**Runde 2 (Wunsch Pascal 6.12.2026: Torkarten bleiben, Fotos sollen zu Epoche und Torart passen):** je Epoche (`1975`, `1980`, `1990`, `2000`, `2010`, `2020`) und Torart mindestens 1, besser 3 Fotos, schwarzweiß tauglich, 1200×600 (2:1), keine Logos/Schrift/Rückennummern, Trikots neutral.
+
+| Datei | Motiv |
+|---|---|
+| `press/<epoche>/goal-header_NN.webp` | Kopfballtor, Ball fliegt am Torwart vorbei |
+| `press/<epoche>/goal-longshot_NN.webp` | Distanzschuss aus 20+ m, Torwart streckt sich vergeblich |
+| `press/<epoche>/goal-penalty_NN.webp` | Elfmeter, Schütze und Torwart, Ball im Netz |
+| `press/<epoche>/goal-freekick_NN.webp` | direkter Freistoß über die Mauer |
+| `press/<epoche>/goal-tapin_NN.webp` | Abstauber aus kurzer Distanz, Gewühl im Fünfmeterraum |
+| `press/<epoche>/goal-counter_NN.webp` | Konter, Stürmer allein vor dem Torwart |
+| `press/<epoche>/goal-owngoal_NN.webp` | Eigentor, Verteidiger fälscht ab, Kopf in den Händen |
+
+Bis die Fotos da sind, nehmen die Torkarten weiter die vorhandenen Pressefotos nach Torart (`motifsFor` in `views/matchday/report/reportCards.tsx`); neue Motive dort und in `data/pressPhotos.ts` eintragen, danach `node scripts/photo-index.mjs`.
+
+Rasen-Hintergrund des Spielberichts: `report/grass.webp` (von Pascal geliefert, Rasen C; Alternativen A/B/D im Projektordner `report-grass/`), über das Token `--report-grass` in `00-base.css` austauschbar.

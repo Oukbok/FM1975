@@ -25,7 +25,7 @@ import type { Game } from './state';
 export const TICKER_KEEP = 10;
 
 /** Zusatzangaben einer Zeile (nur wenn vorhanden). */
-interface TkExtra { s?: [number, number]; p?: [number, number]; n?: string; id?: string; w?: string; g?: boolean | null }
+interface TkExtra { s?: [number, number]; p?: [number, number]; n?: string; id?: string; w?: string; g?: boolean | null; d?: 1 | 2 | 3 }
 /** Zeile: [Ereignis-Nr. (0 = keine), Minute, Art, Seite 0/1 Heim/2 Gast, Ereignisart, Text mit Namensmarkierung, Zusatz]. */
 export type TkLine = [number, string, LineKind, 0 | 1 | 2, string, string, TkExtra?];
 
@@ -58,6 +58,7 @@ function pack(l: Line): TkLine {
   if (l.scorer) x.n = l.scorer;
   if (l.scorerId) x.id = l.scorerId;
   if (l.suspense) { x.w = l.suspense.word; x.g = l.suspense.good; }
+  if (l.danger) x.d = l.danger;
   const t: TkLine = [l.seq ?? 0, l.minute, l.kind, l.side ? SIDE[l.side] : 0, l.evk ?? '', l.text];
   if (Object.keys(x).length) t.push(x);
   return t;
@@ -71,6 +72,7 @@ export function unpackLines(t: MatchTicker): Line[] {
     seq: seq || undefined, evk: (evk || undefined) as Line['evk'],
     score: x?.s, pens: x?.p, scorer: x?.n, scorerId: x?.id,
     suspense: x?.w != null ? { word: x.w, good: x.g ?? null } : undefined,
+    danger: x?.d,
   }));
 }
 

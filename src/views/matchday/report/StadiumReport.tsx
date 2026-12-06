@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import ClubCrest from '../../../components/ClubCrest';
 import FaceThumb from '../../../components/FaceThumb';
 import PlayerAvatar from '../../../components/PlayerAvatar';
+import { hasReportTable, ReportTable } from './ReportTable';
 import Icon from '../../../components/Icon';
 import { WeatherGlyph } from '../../../components/WeatherGlyph';
 import { ClubLink } from '../../../components/club/ClubLink';
@@ -99,6 +100,7 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose, onContin
   const tabs: [RTab, string][] = [['stats', 'Statistik'], ['lineups', 'Aufstellungen'], ...(hasDetail ? [['detail', 'Einzelwerte'] as [RTab, string]] : [])];
   const photo = H ? stadiumPhoto(stadiumKindOf(H.stadium?.capacity ?? 0, extrasOf(H, year).track, year), year) : null;
   const clubs = { [m.homeClubId]: H, [m.awayClubId]: A };
+  const showTable = hasReportTable(g);
   const tickHead = <span className="mrs-tkhead"><b>{r.homeGoals}:{r.awayGoals}</b></span>;
 
   const Band = ({ side }: { side: Side }) => {
@@ -172,10 +174,12 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose, onContin
 
         <div className="mrs-low">
           <div className="mrs-goals"><GoalCards g={g} m={m} year={year} clubs={clubs} shots={[r.homeShots, r.awayShots]} /></div>
-          <div className="mrs-feed mrs-zoom">
+          <div className={`mrs-feed mrs-zoom ${showTable ? 'with-table' : ''}`}>
             {t ? <TickerFeed src={src} history={history} current={null} revealing={false} mySide={mySide} head={tickHead}
               onPlayer={(id) => { if (api?.canOpen(id)) api.open(id); }} />
               : <EventFeed m={m} clubs={clubs} mySide={mySide} head={tickHead} />}
+            {/* Tabelle rechts neben dem Ticker (Wunsch Pascal 12/2026) */}
+            {showTable && <ReportTable g={g} teams={[m.homeClubId, m.awayClubId]} />}
           </div>
           <div className="mrs-side">
             <div className="mrs-tabs" role="tablist">

@@ -20,7 +20,7 @@ import type { AppSettings } from '../../engine/save';
 import { fmtDateFull } from '../../ui/format';
 import { StatsPanel, TacticsPanel } from './MatchPanels';
 import { EndTab, verdictOf } from './MatchDialogs';
-import { useTicker, type TextSpeed } from './useTicker';
+import { useTicker, SPEEDS, type TextSpeed } from './useTicker';
 import { Stage } from './board/Stage';
 import { ShoutChip } from './board/ShoutTimer';
 import { TickerList } from './board/TickerList';
@@ -50,7 +50,8 @@ export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, on
   const opp = side === 'home' ? 'away' : 'home';
   const suspense = optOn(settings, 'matchSuspense');
   const nar = useMemo(() => new Narrator(sim, { mySide: side, suspense, markup: true }), [sim, side]);
-  const [speed, setSpeed] = useState<TextSpeed>(settings.matchTextSpeed ?? 'normal');
+  // „Langsam“ gibt es seit 12/2026 nicht mehr (Pause + 3 Stufen, Wunsch Pascal) → alte Einstellung wird „Normal“
+  const [speed, setSpeed] = useState<TextSpeed>(settings.matchTextSpeed && SPEEDS.includes(settings.matchTextSpeed) ? settings.matchTextSpeed : 'normal');
   const [rtab, setRtab] = useState<RTab>('team');
   // Andere Spiele des Spieltags, einmal beim Anpfiff durchgerechnet (Wunsch Pascal 4.12.2026)
   const conf = useMemo(() => buildConference(g, info), [info.matchId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -82,12 +83,13 @@ export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, on
   // Leertaste = Pause (nicht, solange der Wechsel-Bildschirm offen ist)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || cs || state.halftimePending || state.stop || (e.target as HTMLElement)?.tagName === 'INPUT') return;
-      e.preventDefault(); setPaused(!state.paused);
+      if ((e.code !== 'Space' && e.code !== 'End') || cs || state.halftimePending || state.stop || (e.target as HTMLElement)?.tagName === 'INPUT') return;
+      // Ende = bis zur Pause bzw. zum Abpfiff vorspulen (früher runder Knopf, seit 12/2026 nur noch Taste)
+      e.preventDefault(); if (e.code === 'End') skip(); else setPaused(!state.paused);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [state, setPaused, cs]);
+  }, [state, setPaused, skip, cs]);
 
   /** Spielerprofil öffnen: Ticker hält solange an. */
   function setProfile(id: string | null) {
@@ -172,18 +174,14 @@ export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, on
             </div>
           ) : (
           <div className="tm-actions">
+            <SpeedButtons speed={speed} paused={state.paused}
+              onPause={() => setPaused(!state.paused)}
+              onSpeed={(s) => { setSpeed(s); if (state.paused) setPaused(false); }} />
             <div className="tm-act-grid">
-              <button type="button" className="ms-btn" onClick={() => openChanges('gespraeche')} disabled={state.ended}>Individuelle Anweisungen</button>
-              <button type="button" className="ms-btn" onClick={() => openChanges('aufstellung', 'system')} disabled={state.ended}>Aufstellung</button>
-              <button type="button" className="ms-btn" onClick={() => openChanges('aufstellung', 'taktik')} disabled={state.ended}>Taktik</button>
-              <button type="button" className={`ms-btn ${optsOpen ? 'on' : ''}`} onClick={() => setOptsOpen(!optsOpen)}>Einstellungen</button>
-              <SpeedButtons speed={speed} onSpeed={setSpeed} />
-            </div>
-            <div className="tm-round">
-              <button type="button" className="tm-rbtn" onClick={() => setPaused(!state.paused)} disabled={state.ended}
-                aria-label={state.paused ? 'Weiter' : 'Pause'}><Icon name={state.paused ? 'play' : 'pause'} size={30} /></button>
-              <button type="button" className="tm-rbtn" onClick={skip} disabled={state.ended || changesOpen}
-                aria-label={sim.period === 1 ? 'Bis zur Pause vorspulen' : 'Bis zum Ende vorspulen'}><Icon name="skip" size={30} /></button>
+              <button type="button" className="ms-btn" onClick={() => openChanges('gespraeche')} disabled={state.ended}><Icon name="talk" size={20} />Anweisungen</button>
+              <button type="button" className="ms-btn" onClick={() => openChanges('aufstellung', 'system')} disabled={state.ended}><Icon name="lineup" size={20} />Aufstellung</button>
+              <button type="button" className="ms-btn" onClick={() => openChanges('aufstellung', 'taktik')} disabled={state.ended}><Icon name="tactics" size={20} />Taktik</button>
+              <button type="button" className={`ms-btn ${optsOpen ? 'on' : ''}`} onClick={() => setOptsOpen(!optsOpen)}><Icon name="settings" size={20} />Einstellungen</button>
             </div>
           </div>
           )}

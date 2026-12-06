@@ -63,7 +63,7 @@ await page.screenshot({ path: `${outDir}/02_textmodus_start.png` });
 
 // Einstellungen: Tempo „Rasant“, Optionen-Kasten
 await page.click('.tm-act-grid >> text=Einstellungen');
-await page.locator('.tm-speed input[type=range]').fill('3');
+await page.locator('.tm-speed input[type=range]').fill('2');
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${outDir}/03_optionen.png` });
 await page.click('.tm-act-grid >> text=Einstellungen');
@@ -101,13 +101,15 @@ if (!caught) console.log('Hinweis: kein Spannungsmoment bis zur 30. Minute erwis
 // Pause, Aufwärmen, Reiter (vorher einen offenen Stopp bestätigen)
 let sawHalf = false;
 if ((await confirmStop()) === 'halbzeit') { sawHalf = true; await page.screenshot({ path: `${outDir}/17_halbzeit.png` }); await page.click('.tm-cs-ok'); await page.waitForTimeout(300); }
-await page.click('.tm-rbtn >> nth=0');
+await page.click('.tm-spd-pause');
 await confirmStop();
 await page.locator('.tm-warm >> nth=0').click().catch(() => fail('Aufwärmen nicht klickbar'));
 await page.waitForTimeout(300);
 if (!(await page.locator('.tm-warm.on').count())) fail('Aufwärmen ohne Wirkung');
 await page.screenshot({ path: `${outDir}/06_aufwaermen.png` });
 for (const [tab, f] of [['Taktik', '07_taktik'], ['Statistik', '07_statistik'], ['Gegner', '07_gegner'], ['Live', '07_live'], ['Tabelle', '07_tabelle']]) {
+  // Reiter Statistik/Live gibt es seit dem 2×2-Raster nicht mehr (Statistik steht daneben) → überspringen
+  if (!(await page.locator(`.tm-rpanel .tm-tabs >> text=${tab}`).count())) continue;
   await page.click(`.tm-rpanel .tm-tabs >> text=${tab}`);
   await page.waitForTimeout(200);
   await page.locator('.tm-right').screenshot({ path: `${outDir}/${f}.png` });
@@ -205,7 +207,7 @@ if (!sawHalf && (await confirmStop()) !== 'halbzeit') {
   if (!(await page.locator('.tm-tk-row').count())) fail('Wechsel nicht in der Ereignisliste');
   await page.screenshot({ path: `${outDir}/16_nach_wechsel.png` });
   await page.click('.tm-ticker .tm-tabs >> text=Alles');
-  await page.click('.tm-rbtn >> nth=0'); // weiter
+  await page.click('.tm-spd-pause'); // weiter
 }
 
 // Bis zur Halbzeit (Stopps bestätigen)
@@ -213,7 +215,7 @@ let ht = false;
 for (let i = 0; i < 40 && !ht && !sawHalf; i++) {
   const st = await confirmStop();
   if (st === 'halbzeit') { ht = true; break; }
-  await page.locator('.tm-rbtn >> nth=1').click({ timeout: 1000 }).catch(() => {});
+  await page.keyboard.press('End').catch(() => {});
   await page.waitForTimeout(500);
 }
 if (!ht && !sawHalf) fail('Halbzeit-Stopp fehlt');
@@ -238,7 +240,7 @@ await page.click('.tm-act-grid >> text=Einstellungen');
 for (let i = 0; i < 60; i++) {
   if (await page.locator('.ms-continue').isVisible().catch(() => false)) break;
   await confirmStop();
-  await page.locator('.tm-rbtn >> nth=1').click({ timeout: 1000 }).catch(() => {});
+  await page.keyboard.press('End').catch(() => {});
   await page.waitForTimeout(500);
 }
 if (!(await visible('.ms-continue'))) await abort('Abpfiff nicht erreicht (kein „Weiter“ im Abschlussfenster)');

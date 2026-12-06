@@ -65,7 +65,7 @@ await page.click('button:has-text("Textmodus")');
 await page.waitForTimeout(1200);
 // Tempo rasant
 await page.click('.tm-act-grid >> text=Einstellungen');
-await page.locator('.tm-speed input[type=range]').fill('3');
+await page.locator('.tm-speed input[type=range]').fill('2');
 await page.click('.tm-act-grid >> text=Einstellungen');
 const confirmStop = async () => {
   if (!(await page.locator('.tm-cs').isVisible().catch(() => false))) return null;
@@ -81,7 +81,7 @@ for (let i = 0; i < 900; i++) {
   if (parseInt(min, 10) >= 32 && meter) break;
   await page.waitForTimeout(80);
 }
-await page.click('.tm-rbtn >> nth=0').catch(() => {});
+await page.click('.tm-spd-pause').catch(() => {});
 await shot('02_spiel');
 for (const tab of ['Gegner', 'Live', 'Statistik', 'Taktik']) {
   await page.click(`.tm-rpanel .tm-tabs >> text=${tab}`).catch(() => {});
@@ -97,10 +97,10 @@ await shot('05_spieltaktik');
 await page.click('.tax-match .tax-tab >> text=Einzelne Spieler').catch(() => {});
 await shot('05b_spieltaktik_spieler');
 await page.click('.tm-cs-ok');
-await page.click('.tm-rbtn >> nth=0').catch(() => {});
+await page.click('.tm-spd-pause').catch(() => {});
 for (let i = 0; i < 40; i++) {
   if ((await confirmStop()) === 'halbzeit') break;
-  await page.locator('.tm-rbtn >> nth=1').click({ timeout: 1000 }).catch(() => {});
+  await page.keyboard.press('End').catch(() => {});
   await page.waitForTimeout(400);
 }
 await shot('06_halbzeit');
@@ -118,7 +118,7 @@ for (let i = 0; i < 1200; i++) {
   if (parseInt(min, 10) >= 79) break;
   await page.waitForTimeout(80);
 }
-await page.click('.tm-rbtn >> nth=0').catch(() => {});
+await page.click('.tm-spd-pause').catch(() => {});
 await page.click('.tm-rpanel .tm-tabs >> text=Team').catch(() => {});
 await page.waitForTimeout(300);
 await shot('09_spiel_80min');

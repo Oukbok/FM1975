@@ -199,6 +199,10 @@
   --chance-1: #6fd08f;
   --chance-2: #e8c84a;
   --chance-3: #e8505c;
+  /* Rasen hinter dem Spielbericht (Bild images/report/grass.webp, Ersatz: Mähstreifen) */
+  --grass-1: #2f6a33;
+  --grass-2: #377539;
+  --report-grass: url('assets/report/grass.webp');
   /* Trainingsbausteine je Gruppe (Training › Trainingsplan, views/training/plan/):
      ruhige, entsättigte Kennfarben – Fitness / Technik / Taktik / Sonstiges */
   --trc-fit: #c47883;
