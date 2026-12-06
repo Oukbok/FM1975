@@ -468,6 +468,8 @@ export function onSettingsSaved(f: (s: AppSettings) => void): () => void {
 // -----------------------------------------------------------------------------
 export interface BuiltinSave {
   file: string; name: string; clubName: string; season: string; gameDate: string; note?: string;
+  /** Dieselbe Datei in Stücken (Pfade unter saves/), vom Build erzeugt: live fehlt die ganze Datei (25-MiB-Grenze). */
+  parts?: string[];
   /** Erzeugungstag der Vorlage (YYYY-MM-DD); ältere Kopien im Speicher gelten als veraltet. */
   generated?: string;
 }
@@ -478,8 +480,9 @@ export const isBuiltinSlot = (slot: string) => slot.startsWith(BUILTIN_SLOT_PREF
 const builtinSlotOf = (b: BuiltinSave) => `${BUILTIN_SLOT_PREFIX}${b.file.replace(/\.[a-z]+$/i, '')}`;
 const generatedOf = (b: BuiltinSave) => b.generated ?? /\d{4}-\d{2}-\d{2}/.exec(b.note ?? '')?.[0];
 
-/** Vorlagen-Liste; `null`, wenn sie nicht abrufbar war (offline oder 404: die Live-Fassung bei Cloudflare
- *  lädt `saves/` nicht hoch, public/.assetsignore) – dann nichts aufräumen, eigene Kopien bleiben. Die
+/** Vorlagen-Liste; `null`, wenn sie nicht abrufbar war (offline oder 404) – dann nichts aufräumen, eigene
+ *  Kopien bleiben. Live (Cloudflare) liegen die großen Dateien nur in Stücken vor (`parts`, public/.assetsignore,
+ *  scripts/build.mjs `splitTestSaves`). Die
  *  Desktop-Fassung liefert die Test-Vorlagen nicht mit (desktop/package.json filtert `saves/`) – dort
  *  gar nicht erst fragen, sonst meldet die Konsole einen 404 (bricht `npm run test:desktop` ab). */
 async function fetchBuiltinIndex(): Promise<BuiltinSave[] | null> {
@@ -495,6 +498,26 @@ async function fetchBuiltinIndex(): Promise<BuiltinSave[] | null> {
 /** Liste der Vorlagen (leer, wenn nicht vorhanden oder offline). */
 export async function fetchBuiltinSaves(): Promise<BuiltinSave[]> {
   return (await fetchBuiltinIndex()) ?? [];
+}
+
+/** Vorlagen samt Grund, falls keine da sind (Hinweis im Fenster „Spiel laden“ statt stiller Leere). */
+export async function fetchBuiltinSavesStatus(): Promise<{ list: BuiltinSave[]; missing: 'desktop' | 'unreachable' | null }> {
+  if (desktopApi()) return { list: [], missing: 'desktop' };
+  const list = await fetchBuiltinIndex();
+  return list ? { list, missing: null } : { list: [], missing: 'unreachable' };
+}
+
+/** Text einer Vorlage: erst die ganze Datei (lokal), bei 404 die Stücke (live, 25-MiB-Grenze je Datei). */
+async function fetchBuiltinText(b: BuiltinSave): Promise<string> {
+  const r = await fetch(`saves/${b.file}`, { cache: 'no-cache' });
+  if (r.ok) return r.text();
+  if (!b.parts?.length) throw new Error(`Vorlage ${b.file} nicht gefunden`);
+  const parts = await Promise.all(b.parts.map(async (p) => {
+    const rp = await fetch(`saves/${p}`, { cache: 'no-cache' });
+    if (!rp.ok) throw new Error(`Vorlage ${b.file}: Teil ${p} nicht gefunden`);
+    return rp.text();
+  }));
+  return parts.join('');
 }
 
 /**
@@ -519,9 +542,7 @@ export async function pruneBuiltinSlots(): Promise<string[]> {
 
 /** Kopiert eine Vorlage in einen Slot („vorlage-…“) und liefert den Slot-Schlüssel. */
 export async function importBuiltinSave(b: BuiltinSave): Promise<string> {
-  const r = await fetch(`saves/${b.file}`, { cache: 'no-cache' });
-  if (!r.ok) throw new Error(`Vorlage ${b.file} nicht gefunden`);
-  const raw = await r.text();
+  const raw = await fetchBuiltinText(b);
   const json = raw.startsWith(LZ_MARKER) ? decompressFromUTF16(raw.slice(LZ_MARKER.length)) : raw;
   const payload = safeParse<SaveSlot<unknown>>(json);
   if (!payload?.game) throw new Error('Vorlage ist beschädigt');

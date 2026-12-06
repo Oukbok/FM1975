@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useBusy } from '../ui/useBusy';
 import { CalendarEngine } from '../engine/calendar';
 import {
-  BuiltinSave, SaveMeta, deleteSave, fetchBuiltinSaves, importBuiltinSave, isBuiltinSlot, listSaves, nextFreeSlot,
+  BuiltinSave, SaveMeta, deleteSave, fetchBuiltinSavesStatus, importBuiltinSave, isBuiltinSlot, listSaves, nextFreeSlot,
 } from '../engine/save';
 
 // =============================================================================
@@ -38,12 +38,14 @@ export function SaveBrowser({ mode, currentSlot = null, onClose, onLoad, onSave,
   const [name, setName] = useState<string>(current && !isBuiltinSlot(current.slot) ? current.name ?? '' : '');
   const [ask, setAsk] = useState<Ask>(null);
   const [templates, setTemplates] = useState<BuiltinSave[]>([]);
+  // Warum keine Test-Vorlagen da sind (statt stiller Leere, 12/2026: online fehlten sie unbemerkt).
+  const [tplMissing, setTplMissing] = useState<'desktop' | 'unreachable' | null>(null);
   const [busy, run] = useBusy();
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
     if (mode !== 'load') return;
     let on = true;
-    fetchBuiltinSaves().then((l) => on && setTemplates(l));
+    fetchBuiltinSavesStatus().then((r) => { if (on) { setTemplates(r.list); setTplMissing(r.missing); } });
     return () => { on = false; };
   }, [mode]);
   useEffect(() => {
@@ -132,6 +134,14 @@ export function SaveBrowser({ mode, currentSlot = null, onClose, onLoad, onSave,
           </div>
         )}
 
+        {mode === 'load' && tplMissing && (
+          <>
+            <div className="svb-sec svb-sec-gap">Test-Vorlagen</div>
+            <div className="svb-empty">{tplMissing === 'desktop'
+              ? 'Die Desktop-Fassung enthält keine Test-Vorlagen.'
+              : 'Test-Vorlagen sind gerade nicht erreichbar (offline?).'}</div>
+          </>
+        )}
         {mode === 'load' && templates.length > 0 && (
           <>
             <div className="svb-sec svb-sec-gap">Test-Vorlagen <span className="svb-sec-note">nur zum Testen · Laden beginnt jedes Mal frisch</span></div>

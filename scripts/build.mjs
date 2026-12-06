@@ -21,6 +21,7 @@ execFileSync(process.execPath, ['scripts/compact-fonts.mjs'], { stdio: 'inherit'
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync('public', out, { recursive: true });
+splitTestSaves();
 // Anleitungen für KI-Agenten zum Datensatz-Format (Wunsch Pascal 12/2026), im Editor unter Datensätze verlinkt.
 cpSync('docs/dataset-guide', `${out}/editor/guide`, { recursive: true });
 // Alle Bilder liegen im Ordner images/ (Wunsch Pascal: ein Ort zum Finden und als Referenz);
@@ -31,6 +32,31 @@ const NOT_SHIPPED = new Set([
 ]);
 cpSync('images', `${out}/assets`, { recursive: true, filter: (src) => !NOT_SHIPPED.has(src.replaceAll('\\', '/')) });
 writeFileSync(`${out}/version.json`, JSON.stringify({ version, build: buildId }) + '\n');
+// Test-Vorlagen (public/saves/test-*-jahre.txt) sind bis 26 MB groß, Cloudflare nimmt je Datei höchstens
+// 25 MiB. Deshalb liegen sie in dist/saves/parts/ zusätzlich in Stücken von höchstens ~9 MB, und
+// dist/saves/index.json nennt die Stücke („parts“). Die ganzen Dateien bleiben in dist/saves/ für lokale
+// Werkzeuge und Tests, gehen aber nicht zu Cloudflare (public/.assetsignore: saves/*.txt). Das Spiel holt
+// erst die ganze Datei und nimmt bei 404 die Stücke (engine/save.ts, importBuiltinSave).
+function splitTestSaves() {
+  const idxFile = `${out}/saves/index.json`;
+  let list;
+  try { list = JSON.parse(readFileSync(idxFile, 'utf8')); } catch { return; }
+  if (!Array.isArray(list)) return;
+  const PART_CHARS = 3_000_000; // compressToUTF16 → höchstens 3 Byte je Zeichen in UTF-8
+  mkdirSync(`${out}/saves/parts`, { recursive: true });
+  for (const b of list) {
+    let text;
+    try { text = readFileSync(`${out}/saves/${b.file}`, 'utf8'); } catch { continue; }
+    const base = b.file.replace(/\.[a-z]+$/i, '');
+    b.parts = [];
+    for (let i = 0, n = 1; i < text.length; i += PART_CHARS, n++) {
+      const name = `parts/${base}.${n}.txt`;
+      writeFileSync(`${out}/saves/${name}`, text.slice(i, i + PART_CHARS));
+      b.parts.push(name);
+    }
+  }
+  writeFileSync(idxFile, JSON.stringify(list, null, 2) + '\n');
+}
 // Bilder ohne Hash im Namen (assets/…) cacht der Browser bis zu 30 Tage (public/_headers). Wird ein Bild
 // unter gleichem Namen ersetzt, zeigte er sonst das alte Bild zum neuen CSS (12/2026: alter Laptop im
 // Newscenter, Holz unter dem Bildschirm). Deshalb bekommt jede Bildadresse im CSS „?v=<Inhaltshash>“.
