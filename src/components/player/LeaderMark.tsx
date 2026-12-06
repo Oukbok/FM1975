@@ -8,7 +8,7 @@
 // oder <LeaderName p={…}>Name</LeaderName> (Name kürzbar, Zeichen bleibt sichtbar).
 // CSS `.ldm*` in styles/28-leadermark.css.
 // =============================================================================
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { BOOST_DE, BOOST_PCT, TEAM_BOOST_CAP, type TeamBoost } from '../../engine/teamBoost';
 import { useFloatTip } from '../status/StatusTip';
 
@@ -22,11 +22,22 @@ export function leaderText(t: TeamBoost): string {
 /** Winkel nach oben (neuer Symbolsatz 12/2026): Spitze je Stufe, 24er-Raster. */
 const CHEVRONS: Record<TeamBoost, number[]> = { bronze: [9], silver: [7, 11], gold: [5, 9, 13] };
 
+/** Metallverlauf je Stufe (Wunsch Pascal 6.12.2026: „wie echtes Silber glänzen“): dunkel – hell – Glanzlicht – hell – dunkel. */
+const METAL: Record<TeamBoost, string> = { bronze: 'bronze', silver: 'silber', gold: 'gold' };
+
 /** Nur das gezeichnete Schild (auch für Legenden/Wiki). */
 export function LeaderShield({ tier }: { tier: TeamBoost }) {
+  const id = `ldm-g-${useId().replace(/:/g, '')}`;
+  const m = METAL[tier];
+  const stop = (o: number, n: 1 | 2 | 3) => <stop offset={o} style={{ stopColor: `var(--hon-${m}-${n})` }} />;
   return (
     <svg className={`ldm-svg ldm-${tier}`} viewBox="2 1 20 22" aria-hidden="true" focusable="false">
-      <path className="ldm-shield" d="M3 2H21V10C21 16 17 20 12 22C7 20 3 16 3 10Z" />
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+          {stop(0, 1)}{stop(0.22, 2)}{stop(0.42, 1)}{stop(0.52, 1)}{stop(0.72, 2)}{stop(1, 3)}
+        </linearGradient>
+      </defs>
+      <path className="ldm-shield" d="M3 2H21V10C21 16 17 20 12 22C7 20 3 16 3 10Z" style={{ fill: `url(#${id})` }} />
       {CHEVRONS[tier].map((y) => <path key={y} className="ldm-chev" d={`M8 ${y + 2}L12 ${y}L16 ${y + 2}`} />)}
     </svg>
   );
