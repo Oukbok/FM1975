@@ -326,7 +326,7 @@ export const INFO_TEXTS = {
   // ---------------------------------------------------------------- Taktik
   taktiktafel: {
     title: 'Zeichensprache der Taktik',
-    text: 'Weiß zeigt die Anweisungen der Mannschaft, Orange den gewählten Spieler, Grün seine Harmonie mit den Nachbarn (Rot = Reibung). Durchgezogener Pfeil = Laufweg, gestrichelt = Pass, Wellenlinie = Dribbling, Doppelpfeil = Fernschuss. Gegen den Ball: Pressing-Linie mit schraffierter Zone, Abwehrlinie, Deckung.',
+    text: 'Weiß zeigt die Anweisungen der Mannschaft, Orange den gewählten Spieler, Grün seine Harmonie mit den Nachbarn (Rot = Reibung). Durchgezogener Pfeil = Laufweg, gestrichelt = Pass, Wellenlinie = Dribbling, Doppelpfeil = Fernschuss. Die Mannschaftslinien tragen ihre Beschriftung direkt am Weg. Gegen den Ball: Pressinglinie, Abwehrlinie und der Block dazwischen mit seiner Tiefe in Metern. Der Co-Trainer markiert bis zu drei Stellen: grün = passt, rot = Risiko.',
     wiki: 'tactic-options',
   },
   anweisungen: {
