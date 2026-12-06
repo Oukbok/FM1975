@@ -19,10 +19,11 @@ import { ROLE_TEXT } from './roles';
 import { CHANCES_MORE } from './chancesMore';
 import { SITUATIONS_MORE } from './situationsMore';
 import { ATTR_DUELS_MORE } from './attrDuelsMore';
+import { STAGES } from './stages';
 
 /** Alle Textbausteine des Textmodus, Zusatz-Varianten angehängt (je Szene mindestens zehn, `tests/ticker-variants-test.ts`). */
 export function tickerGrammar() {
-  const base = { ...LEXICON, ...CHANCES, ...SITUATIONS, ...AMBIENCE, ...withMore(DUELS, DUELS_MORE), ...ATTR_DUELS, ...ROLE_TEXT };
+  const base = { ...LEXICON, ...CHANCES, ...SITUATIONS, ...AMBIENCE, ...withMore(DUELS, DUELS_MORE), ...ATTR_DUELS, ...ROLE_TEXT, ...STAGES };
   return withMore(withMore(withMore(base, CHANCES_MORE), SITUATIONS_MORE), ATTR_DUELS_MORE);
 }
 
@@ -208,7 +209,13 @@ export class Narrator {
           const c = this.ctx(ev, { d: this.name(ev.other) || this.randomDefender(other(ev.side!)), p: this.name(ev.player) || this.randomAttacker(ev.side!) });
           // Entscheidendes Attribut (engine/match/traits.ts) zuerst: „{d} ist einfach schneller als {p}“
           const t = (ev.fail && ev.why && this.sp.say(`fail_${ev.fail}_${ev.why}`, c)) || (ev.fail && this.sp.say(`fail_${ev.fail}`, c)) || this.sp.say('fail', c);
-          out.push(this.line(ev, t, 'normal', { danger: ev.zone === 'att' || ev.build === 'ecke' ? 2 : 1 }));
+          const hot = ev.zone === 'att' || ev.build === 'ecke';
+          // Angriffsstufen (Wunsch Pascal 12/2026): gefährliche Szenen oft mit einer Aufbau-Zeile davor
+          if (hot && ev.build && ev.build !== 'abpraller' && ev.build !== 'ecke' && this.rnd() < 0.5) {
+            const ac = this.ctx(ev, { a: c.slots.p, b: this.randomAttacker(ev.side!, ev.player), d: c.slots.d, p: c.slots.p });
+            out.push(this.line(ev, this.sp.say(`a_${ev.build}`, ac), 'normal', { danger: 1 }));
+          }
+          out.push(this.line(ev, t, 'normal', { danger: hot ? 2 : 1 }));
           break;
         }
         case 'offside': out.push(this.line(ev, this.sp.say('offside', this.ctx(ev)), 'normal')); break;
@@ -362,6 +369,7 @@ export class Narrator {
       k: this.name(ev.keeper) || this.keeperName(other(side)),
       d: this.name(ev.other) || this.randomDefender(other(side)),
       a: this.name(ev.assist) || this.randomAttacker(side, ev.player),
+      b: this.randomAttacker(side, ev.player, ev.assist),
       score: `${h}:${a}`, xgp: Math.round(ch.xg * 100),
     }, flags);
     const build = ev.build ?? 'kurzpass';
@@ -372,9 +380,20 @@ export class Narrator {
       const sym = build === 'flanke' && ch.low ? 'b_flanke_flach' : build === 'flanke' && ch.sp === 'freekick' ? 'b_fk_flanke'
         : build === 'steilpass' && ev.other && this.rnd() < 0.6 ? 'b_steil_lauf' : build === 'konter' && ev.other && this.rnd() < 0.5 ? 'b_konter_lauf' : `b_${build}`;
       // Hat ein Attribut das Duell davor entschieden (ev.why), erzählt es der Aufbau (data/ticker/attrDuels.ts)
+      // Stufe Aufbau (Wunsch Pascal 12/2026: je Stufe 1–3 kurze Zeilen): Eröffnung, selten eine zweite Zeile
+      // Standards eröffnen mit ihrer eigenen Zeile, auch wenn danach geflankt wird
+      const ab = ch.sp === 'freekick' ? 'freistoss' : ch.sp === 'corner' ? 'ecke' : build;
+      const set = ab === 'ecke' || ab === 'freistoss';
+      const open = ab !== 'abpraller' && (set || ch.big || this.rnd() < 0.75) ? this.sp.say(`a_${ab}`, c) : null;
+      if (open) {
+        out.push(this.line(ev, open, 'normal', { danger: 1 }));
+        if (!set && this.rnd() < 0.3) out.push(this.line(ev, this.sp.say('a_more', c), 'normal', { danger: 1 }));
+      }
+      // Stufe Gefahr: der entscheidende Pass/das gewonnene Duell, bei Großchancen oft eine Spannungszeile
       const t = (ev.why && this.sp.say(`b_${build}_${ev.why}`, c)) || this.sp.say(sym, c) || this.sp.say('b_kurzpass', c);
-      out.push(this.line(ev, t, ch.big ? 'chance' : 'normal', { danger: ch.big ? 2 : 1 }));
+      out.push(this.line(ev, t, ch.big ? 'chance' : 'normal', { danger: 2 }));
       if (ch.big && this.rnd() < 0.45) out.push(this.line(ev, this.sp.say('b_spannung', c), 'chance', { danger: 2 }));
+      else if (!ch.big && !set && this.rnd() < 0.2) out.push(this.line(ev, this.sp.say('g_more', c), 'normal', { danger: 2 }));
     }
     // Abschluss
     if (ch.ownGoal) {
@@ -382,8 +401,8 @@ export class Narrator {
     } else {
       const sym = ch.type === 'penalty' ? 's_penalty' : ch.type === 'freekick' ? 's_freekick' : ch.type === 'header' ? 's_header'
         : ch.type === 'long' ? 's_long' : ch.type === 'counter' ? 's_counter' : ch.type === 'solo' ? 's_solo' : ch.type === 'big' ? 's_big' : 's_normal';
-      const hot = ch.big || ch.type === 'penalty' || ch.xg >= 0.25;
-      out.push(this.line(ev, this.sp.say(sym, c), ch.big ? 'chance' : 'normal', { score: prev, danger: hot ? 3 : 2 }));
+      // Jeder Abschluss ist Stufe „Chance“
+      out.push(this.line(ev, this.sp.say(sym, c), ch.big ? 'chance' : 'normal', { score: prev, danger: 3 }));
     }
     // Spannungsmoment
     const tense = this.opts.suspense && (ch.big || ch.type === 'penalty' || ch.type === 'freekick' || ch.xg >= 0.2);
@@ -446,8 +465,8 @@ export class Narrator {
     const ds = onPitch(this.sim.team(side)).filter((m) => m.group === 'DEF');
     return this.name(ds[Math.floor(this.rnd() * ds.length)]?.id);
   }
-  private randomAttacker(side: Side, not?: string): string {
-    const ds = onPitch(this.sim.team(side)).filter((m) => m.group !== 'GK' && m.group !== 'DEF' && m.id !== not);
+  private randomAttacker(side: Side, not?: string, not2?: string): string {
+    const ds = onPitch(this.sim.team(side)).filter((m) => m.group !== 'GK' && m.group !== 'DEF' && m.id !== not && m.id !== not2);
     return this.name(ds[Math.floor(this.rnd() * ds.length)]?.id);
   }
 }
