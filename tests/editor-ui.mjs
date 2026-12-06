@@ -391,11 +391,18 @@ await page.locator('.ed-comp-list input').fill('');
 await page.locator('.ed-comp-item[data-rowid="cup"]').click();
 await pickOption(page, page.locator('[data-part="cup"] .ed-field:has-text("in den Runden") .sel3'), 'n');
 await page.screenshot({ path: `${outDir}/competitions-cup.png` });
+// Trophäe zeigt das Foto der Form (Wunsch Pascal: die echten Pokalbilder wie im Spiel).
+{
+  const src = await page.locator('.ed-comp-trophy img.tro-photo').getAttribute('src').catch(() => null);
+  if (!src || !src.includes('assets/trophies/')) fail(`Wettbewerbe: kein Pokalfoto (${src})`);
+  const ok = await page.locator('.ed-comp-trophy img.tro-photo').evaluate((i) => i.complete && i.naturalWidth > 0).catch(() => false);
+  if (!ok) fail('Wettbewerbe: Pokalfoto lädt nicht');
+}
 // Eigenes Trophäenbild (Landespokal)
 {
   const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-act="trophy-upload"]')]);
   await fc.setFiles({ name: 't.png', mimeType: 'image/png', buffer: await page.screenshot({ clip: { x: 0, y: 0, width: 120, height: 140 } }) });
-  await page.waitForSelector('.ed-comp-trophy img', { timeout: 4000 }).catch(() => fail('Wettbewerbe: Trophäenbild nicht hochgeladen'));
+  await page.waitForSelector('.ed-comp-trophy img[src^="data:"]', { timeout: 4000 }).catch(() => fail('Wettbewerbe: Trophäenbild nicht hochgeladen'));
 }
 await page.locator('.ed-comp-main').screenshot({ path: `${outDir}/competitions-trophy.png` });
 // Änderungsübersicht zeigt den Bereich.
