@@ -19,8 +19,8 @@ import OverviewTab from './OverviewTab';
 import SquadTab from './SquadTab';
 import SystemTab from './SystemTab';
 import { useCloseOnAction } from '../../ui/closeProfiles';
+import type { CountryTabKey } from './parts';
 
-export type CountryTabKey = 'overview' | 'matches' | 'squad' | 'leagues' | 'system';
 const TABS: [CountryTabKey, string][] = [['overview', 'Übersicht'], ['matches', 'Länderspiele'], ['squad', 'Nationalkader'], ['leagues', 'Ligen'], ['system', 'Ligensystem']];
 
 export function CountryModal({ g, countryKey, zIndex, onClose, onBack, onGoto }: {
@@ -52,7 +52,7 @@ export function CountryModal({ g, countryKey, zIndex, onClose, onBack, onGoto }:
   // Kopfzeile nur Kontinent (Wunsch Pascal: „besteht“/„dein Heimatland“ ohne Mehrwert); nur ein
   // nicht mehr bestehendes Land nennt sein Ende.
   const sub = [facts.conf, countryAlive(g, c) ? null : `${facts.exists} (heute nicht mehr)`].filter(Boolean).join(' · ');
-  const props = { g, c, pyramid, onGoto };
+  const props = { g, c, pyramid, onGoto, onTab: setTab };
 
   return (
     <div ref={root} className="modal-overlay cmx-overlay cnx-overlay" onClick={onClose} style={zIndex ? { zIndex } : undefined}>

@@ -20,13 +20,15 @@ export default function LeaguesTab({ g, c, pyramid, onGoto }: CountryTabProps) {
   const [a, b] = lg?.snaps ?? [];
   const record = titleCounts(holders).slice(0, 4);
   const open = () => { if (!lg) return; presetCompetition(lg.season, lg.preset); onGoto?.('table'); };
+  // Kopf der Tabellen → Wettbewerbe › Liga (Wunsch Pascal 12/2026: Box-Kopf führt zur vollständigen Seite).
+  const full = lg && onGoto ? { onTitle: open, titleTip: 'Ganze Liga (Wettbewerbe › Liga)' } : {};
 
   return (
     <>
-      <DashBox title={a?.label ?? leagueLabel(c.cc, 1)} rows={2} flush right={a ? lg?.season : undefined}>
+      <DashBox title={a?.label ?? leagueLabel(c.cc, 1)} rows={2} flush right={a ? lg?.season : undefined} {...(a ? full : {})}>
         {a ? <MiniTable g={g} snap={a} /> : <Empty icon="stats">Keine Tabelle gespeichert.</Empty>}
       </DashBox>
-      <DashBox title={b?.label ?? leagueLabel(c.cc, 2)} rows={2} flush right={b ? lg?.season : undefined}>
+      <DashBox title={b?.label ?? leagueLabel(c.cc, 2)} rows={2} flush right={b ? lg?.season : undefined} {...(b ? full : {})}>
         {b ? <MiniTable g={g} snap={b} /> : <Empty icon="stats">Keine zweite Liga im Spiel.</Empty>}
       </DashBox>
       <DashBox title="Meister & Pokalsieger" flush right={holders.length ? `${holders.length} Saisons` : undefined}>
