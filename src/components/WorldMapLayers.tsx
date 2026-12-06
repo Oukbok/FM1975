@@ -42,12 +42,36 @@ export function useWorldSea(): string | null {
   return c;
 }
 
-/** view = sichtbarer Bereich im Rahmen [x, y, b, h]; detail = Kacheln laden (Bildschirmpixel je Rahmenpixel über der Übersicht). */
-export function WorldMapLayers({ view, detail, cls = 'wm' }: { view: [number, number, number, number]; detail: boolean; cls?: string }) {
+const decoded = new Set<string>();
+/** true, sobald alle Bilder geladen und dekodiert sind (fehlerhafte zählen als fertig); bereits geladene sofort. */
+function useDecoded(srcs: string[]): boolean {
+  const key = srcs.join('|');
+  const done = () => srcs.every((s) => decoded.has(s));
+  const [, bump] = useState(0);
+  useEffect(() => {
+    if (done()) return;
+    let live = true;
+    void Promise.all(srcs.map((s) => {
+      const im = new Image();
+      im.src = s;
+      return im.decode().catch(() => undefined).then(() => { decoded.add(s); });
+    })).then(() => { if (live) bump((n) => n + 1); });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return done();
+}
+
+/** view = sichtbarer Bereich im Rahmen [x, y, b, h]; detail = Kacheln laden (Bildschirmpixel je Rahmenpixel über der Übersicht).
+ *  whole = erst zeichnen, wenn Übersicht und alle sichtbaren Kacheln fertig sind (Anreise-Karte, Wunsch Pascal 12/2026):
+ *  Übersicht und Kacheln liegen um wenige Pixel versetzt, das Nachladen sah sonst wie ein Verrutschen der Karte aus. */
+export function WorldMapLayers({ view, detail, cls = 'wm', whole = false }: { view: [number, number, number, number]; detail: boolean; cls?: string; whole?: boolean }) {
   const uid = useId().replace(/:/g, '');
   const ov = worldOverview();
   const [vx, vy, vw, vh] = view;
   const tiles = detail ? worldTiles().filter((t) => t.core[0] < vx + vw && t.core[0] + t.core[2] > vx && t.core[1] < vy + vh && t.core[1] + t.core[3] > vy) : [];
+  const ready = useDecoded(whole ? [...(ov ? [ov] : []), ...tiles.map((t) => t.src)] : []);
+  if (whole && !ready) return null;
   if (!ov && !tiles.length) {
     const f = worldFallbackPaths();
     return (

@@ -32,6 +32,9 @@ function calFor(d: PrematchData): MapCalibration {
   return { width: W, height: H, lon0: midLon - W / (2 * c * k), lat1: midLat + H / (2 * k), pxPerDegLon: c * k, pxPerDegLat: k, view: [0, 0, W, H] };
 }
 
+/** Kleinste Breite des Weltkarten-Ausschnitts in Rahmenpixeln (4K: höchstens ≈ 1,5-fach vergrößert). */
+const WORLD_VIEW_MIN_W = 560;
+
 /** Ausschnitt der Weltkarte (Rahmenpixel) um beide Orte, Seitenverhältnis wie die Kartenfläche. */
 function worldView(a: LatLon, b: LatLon): [number, number, number, number] {
   const p = eeProject(a[0], a[1]), q = eeProject(b[0], b[1]);
@@ -39,6 +42,9 @@ function worldView(a: LatLon, b: LatLon): [number, number, number, number] {
   w += Math.max(180, w * 0.4); h += Math.max(120, h * 0.5);
   const want = 920 / 1000;
   if (w / h < want) w = h * want; else h = w / want;
+  // Schärfe (Wunsch Pascal 12/2026): Kacheln haben 1 Bildpixel je Rahmenpixel, die Karte ist in 4K ≈ 835 px breit.
+  // Nie enger als WORLD_VIEW_MIN_W zeigen, sonst wird das Bild stark vergrößert und unscharf.
+  if (w < WORLD_VIEW_MIN_W) { w = WORLD_VIEW_MIN_W; h = w / want; }
   return [(p.x + q.x) / 2 - w / 2, (p.y + q.y) / 2 - h / 2, w, h];
 }
 
@@ -144,7 +150,7 @@ function PrematchWorldMap({ d }: { d: PrematchData }) {
     <div className="pm-map">
       <svg viewBox={`${vx} ${vy} ${vw} ${vh}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Karte: ${d.home.city} und ${d.away.city}`}>
         <rect x={vx - vw} y={vy - vh} width={vw * 3} height={vh * 3} className="pm-sea" style={sea ? { fill: sea } : undefined} />
-        <WorldMapLayers view={[vx - vw / 2, vy - vh / 2, vw * 2, vh * 2]} detail cls="pm" />
+        <WorldMapLayers view={[vx - vw / 2, vy - vh / 2, vw * 2, vh * 2]} detail whole cls="pm" />
         {!same && <line className="pm-route" x1={pts[0].p.x} y1={pts[0].p.y} x2={pts[1].p.x} y2={pts[1].p.y} strokeWidth={1.8 * u} strokeDasharray={`${5 * u} ${4 * u}`} />}
         <MapPins pts={pts} view={[vx, vy, vw, vh]} u={u} />
       </svg>
