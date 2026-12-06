@@ -124,13 +124,13 @@ export type PlayerTalk = 'loben' | 'fordern' | 'beruhigen';
 
 export type ChanceKind = 'big' | 'normal' | 'long' | 'header' | 'freekick' | 'penalty' | 'counter' | 'solo';
 export type ShotOutcome = 'goal' | 'saved' | 'wide' | 'over' | 'post' | 'blocked';
-export type BuildKind = 'kurzpass' | 'konter' | 'flanke' | 'steilpass' | 'dribbling' | 'weit' | 'fehler' | 'ecke' | 'freistoss' | 'elfer' | 'abpraller';
+export type BuildKind = 'kurzpass' | 'konter' | 'flanke' | 'steilpass' | 'dribbling' | 'weit' | 'fehler' | 'ecke' | 'freistoss' | 'elfer' | 'abpraller' | 'gegenpressing';
 export type Zone = 'def' | 'mid' | 'att';
 
 export type SimEventKind =
   | 'kickoff' | 'halftime' | 'second_half' | 'fulltime'
   | 'et_start' | 'et_half' | 'et_second' | 'et_end'
-  | 'flow' | 'attack_fail' | 'chance' | 'corner' | 'foul' | 'card' | 'offside'
+  | 'flow' | 'attack_fail' | 'regain' | 'chance' | 'corner' | 'foul' | 'card' | 'offside'
   | 'injury' | 'sub' | 'mentality' | 'shout' | 'talk' | 'var' | 'stoppage'
   | 'shootout_start' | 'shootout_kick' | 'shootout_end'
   | 'reshape' | 'warmup' | 'ptalk';

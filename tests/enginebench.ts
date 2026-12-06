@@ -201,7 +201,8 @@ function run(c: Club, n: number): Z {
 }
 
 if (MODE === 'tactics') {
-  const base = neutralTactics(club.tactics);
+  // Ab 1985 eine Viererkette, damit Raumdeckung greift (Libero-Formationen decken immer Mann gegen Mann)
+  const base = { ...neutralTactics(club.tactics), ...(YEAR >= 1985 ? { formation: '4-4-2' } : {}) };
   const opp = mirrorOf(club);
   const variants: [string, Partial<Tactics>][] = [
     ['Breite 0 (Mitte)', { widthFocus: 0 }], ['Breite 100 (Flügel)', { widthFocus: 100 }],
@@ -210,12 +211,15 @@ if (MODE === 'tactics') {
     ['Pressing 0', { pressing: 0 }], ['Pressing 100', { pressing: 100 }], ['Linie 0 (tief)', { defensiveLine: 0 }], ['Linie 100 (hoch)', { defensiveLine: 100 }],
     ['Härte 0', { tackleHardness: 0 }], ['Härte 100', { tackleHardness: 100 }], ['Einsatz 0', { effort: 0 }], ['Einsatz 100', { effort: 100 }],
     ['Abseitsfalle an', { offsideTrap: true }], ['Stil Offensiv', { style: 'attacking' }], ['Stil Defensiv', { style: 'defensive' }], ['Stil Konter', { style: 'counter' }],
+    ['Aufbau gemischt', { buildup: 'mixed' }], ['Gegen Ball offensiv', { defStyle: 'attacking' }], ['Gegen Ball defensiv', { defStyle: 'defensive' }],
+    ['Raumdeckung', { marking: 'zone' }], ['Gegenpressing', { counterPress: true }],
   ];
   const ref = labRun(club, opp, players, base, YEAR, N);
   const cols: [string, keyof LabStats, number][] = [
     ['Flanken', 'crosses', 1], ['Kopfb.', 'headers', 2], ['Konter', 'counters', 2], ['Distanz', 'longShots', 2], ['Steil', 'throughBalls', 2],
     ['Dribbl.', 'dribbles', 1], ['Schüsse', 'shots', 1], ['Tore', 'goalsFor', 2], ['Gegent.', 'goalsAgainst', 2], ['Ballb.%', 'possession', 0],
     ['Pass%', 'passAcc', 0], ['Fouls', 'fouls', 1], ['Karten', 'cards', 2], ['Abs.Geg', 'offsidesAgainst', 2], ['Energie', 'energy', 0], ['Punkte', 'points', 2],
+    ['Fehler-Ch', 'errorChances', 2], ['KonterGeg', 'countersAgainst', 2], ['SteilGeg', 'throughAgainst', 2], ['SchüsseGeg', 'shotsAgainst', 1],
   ];
   const fmt = (k: keyof LabStats, v: number, d: number) => (k === 'possession' || k === 'passAcc' ? (v * 100).toFixed(0) : v.toFixed(d));
   console.log(`Taktik-Wirkung ${club.shortName} (${YEAR}) gegen sein neutrales Spiegelbild, je ${N} Heim- + Auswärtsspiele; Zeile = Wert (Δ zu neutral)`);

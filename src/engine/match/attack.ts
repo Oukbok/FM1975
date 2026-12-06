@@ -162,6 +162,8 @@ type FailKind = 'intercept' | 'tackle' | 'aerial' | 'claim' | 'cross_blocked' | 
 
 function fail(sim: MatchSim, T: TeamState, O: TeamState, kind: FailKind, loser?: MPlayer, winner?: MPlayer, why?: Why): void {
   sim.note('attack_fail', { side: T.side, player: loser?.id, other: winner?.id, fail: kind, why });
+  // Gegenpressing: Ball nach dem Verlust sofort zurück – kein Konter des Gegners, oft eine Chance gegen die ungeordnete Abwehr
+  if (T.plan.regain && (kind === 'intercept' || kind === 'tackle' || kind === 'race') && sim.rng() < T.plan.regain) return regain(sim, T, O, winner);
   if (loser?.mkBy && loser.mkBy === winner) { loser.impact -= 0.08; winner.impact += 0.04; } // vom Bewacher abgemeldet (instr.ts)
   // Ballgewinn → Konter. Abgefangene Pässe und gewonnene Zweikämpfe im Mittelfeld kontern am besten.
   // Schnelle Angreifer gegen langsame Abwehr kontern öfter, Laufbereitschaft der Verlierer bremst (traits.ts);
@@ -169,6 +171,15 @@ function fail(sim: MatchSim, T: TeamState, O: TeamState, kind: FailKind, loser?:
   const kindF = kind === 'intercept' || kind === 'tackle' ? 1.25 : kind === 'race' ? 1.1 : kind === 'recycle' ? 0.4 : kind === 'claim' ? 0.65 * kickF(winner) : 0.65;
   const eraF = sim.year < 1985 ? 0.93 : sim.year < 2000 ? 1.08 : sim.year < 2010 ? 1.18 : sim.year < 2020 ? 1.3 : 1.38;
   if (sim.rng() < 0.11 * kindF * eraF * O.plan.counter * T.mods.exposed * counterPaceF(O.tr, T.tr)) counter(sim, O, T, winner);
+}
+
+function regain(sim: MatchSim, T: TeamState, O: TeamState, lost?: MPlayer): void {
+  const hunter = pickC(sim, T, 6, (m) => (m.group === 'DEF' ? 0.4 : 1) * attRole(m) * (0.5 + m.energy / 200)) ;
+  if (sim.rng() < 0.4) {
+    const sh = pickC(sim, T, 1, attRole, hunter) ?? hunter;
+    if (sh) return void shot(sim, T, O, { build: 'gegenpressing', type: sim.rng() < 0.2 ? 'big' : 'normal', shooter: sh, assister: hunter !== sh ? hunter : undefined, q: 1.05, other: lost?.id });
+  }
+  sim.note('regain', { side: T.side, player: hunter?.id, other: lost?.id });
 }
 
 /** Grund nur ermitteln, wenn ihn jemand liest (Textmodus/Benchmarks). */
