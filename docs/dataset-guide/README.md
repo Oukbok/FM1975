@@ -2,7 +2,7 @@
 
 A **dataset** decides what a new game of Pitchside Legacy starts with: clubs of every country,
 which clubs play in which league in every season 1975–2025, star players with their careers,
-names, competitions, crests, kits, rules and economy. It is **one JSON file** (`<id>.fm1975`).
+names, competitions, crests, kits, rules and economy. It is **one JSON file** (`<id>.pitchside`; older files end in `.fm1975`).
 
 This folder is written for modders **and for their AI agents** (Claude, ChatGPT, Copilot …):
 hand the agent these files and it knows how to write a file the game accepts.
@@ -25,13 +25,13 @@ hand the agent these files and it knows how to write a file the game accepts.
    (see `PROMPTS.md`). The agent changes **only** what you asked for and returns the whole file.
 4. Check the result:
    - in the editor: **Datensätze › Importieren**, then **Prüfen** (left sidebar), or
-   - with the repository: `node scripts/run-ts.mjs scripts/check-dataset.ts my-dataset.fm1975`
+   - with the repository: `node scripts/run-ts.mjs scripts/check-dataset.ts my-dataset.pitchside`
 5. **Im Spiel verwenden** – new games start with your dataset.
 
 Smaller jobs need no full file:
 
 - **Star players only:** the editor exchanges star player lists as their own file
-  (format `fm1975-stars`, see `examples/star-file.json`): Spieler › Starspieler › Regeln & Datei › Importieren.
+  (format `pitchside-stars`, see `examples/star-file.json`): Spieler › Starspieler › Regeln & Datei › Importieren.
 - **Crests only:** Bilder › Grafikpakete takes a ZIP of images named after the club ID
   (`eng-liverpool-rot.png`, later crests `eng-liverpool-rot@1999.png`) and exports the list of all club IDs.
 

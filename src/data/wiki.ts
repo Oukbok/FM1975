@@ -137,13 +137,13 @@ Betroffen: \`engine/calendar.ts\`, \`engine/league.ts\` und jede neue datumsbezo
     title: 'Datensätze & Datensatz-Editor (Modding)',
     keywords: ['datensatz', 'editor', 'modding', 'wettbewerbe', 'perioden', 'trophäe', 'startplätze', 'mod', 'wappen', 'trikot', 'vereine', 'import', 'export', 'json', 'grafikpaket', 'logo', 'zip', 'vereins-id', 'amateur-pool', 'csv', 'rückgängig', 'suche', 'änderungen', 'spielerfotos', 'foto', 'pose', 'spielerbild', 'porträt', 'bibliothek', 'fm1975', 'aktiv', 'speichern'],
     body: `## Was ist ein Datensatz?
-Ein Datensatz ist eine einzelne Datei (\`<id>.fm1975\`, JSON mit allen hochgeladenen Bildern), die festlegt, womit ein **neues Spiel** startet: Vereine aller Ligen, Wappen und Trikots, Europa (Länder, Starter der ersten Saison), Chronik-Ereignisse, Ligareformen, Einrichtungen, Mitarbeiter-Rollen, Marketing-Kanäle, Namen und Herkünfte, Wirtschaftskurven und besondere Zeitabschnitte. Der eingebaute Datensatz **Standard (1975)** entspricht den Werten im Code.
+Ein Datensatz ist eine einzelne Datei (\`<id>.pitchside\`, JSON mit allen hochgeladenen Bildern), die festlegt, womit ein **neues Spiel** startet: Vereine aller Ligen, Wappen und Trikots, Europa (Länder, Starter der ersten Saison), Chronik-Ereignisse, Ligareformen, Einrichtungen, Mitarbeiter-Rollen, Marketing-Kanäle, Namen und Herkünfte, Wirtschaftskurven und besondere Zeitabschnitte. Der eingebaute Datensatz **Standard (1975)** entspricht den Werten im Code.
 
 ## Der Editor
 Den Datensatz-Editor öffnest du im Hauptmenü mit **Datensatz-Editor**: Er erscheint direkt im Spiel, **Zurück zum Spiel** oben links führt wieder ins Hauptmenü (deine Arbeitskopie bleibt gesichert). Im Browser ist er auch als eigene Seite unter **/editor/** erreichbar.
 - Die Startseite **Datensätze** ist die Verwaltung: oben die **geöffnete Arbeitskopie** (Speichern, Speichern unter …, Exportieren, Im Spiel verwenden) und welcher Datensatz **im Spiel aktiv** ist, darunter die **Bibliothek** aller gespeicherten Datensätze mit Stand (Datum und Uhrzeit), Größe, Zahl der Änderungen gegenüber dem Standard und Zahl der Bilder. Je Datensatz: **Laden**, **Im Spiel verwenden**, **Umbenennen** (die ID bleibt, Spielstände finden ihn weiter), **Duplizieren**, **Exportieren**, **Löschen**. **Neu (vom Standard)** legt eine Kopie des Standards an und speichert sie gleich.
 - **Mit KI erstellen:** Unter **Datensätze** stehen Anleitungen (englisch) für KI-Agenten zum Herunterladen: Regeln, alle Felder mit Beispielen, alle erlaubten Codes und fertige Aufträge. Gib sie dem Agenten zusammen mit einer exportierten Datei; das Ergebnis importierst du und prüfst es mit **Prüfen**.
-- **Importieren:** Datei wählen oder auf die Seite ziehen (\`.fm1975\`, ältere \`.json\`, auch gzip-gepackt). Der Editor prüft die Datei und sagt verständlich, was nicht stimmt (leer, kein Datensatz, Spielstand, Grafikpaket, Pflichtteile fehlen). Gibt es die ID schon, wählst du **Ersetzen** oder **Als Kopie importieren**.
+- **Importieren:** Datei wählen oder auf die Seite ziehen (\`.pitchside\`, ältere \`.fm1975\` und \`.json\`, auch gzip-gepackt). Der Editor prüft die Datei und sagt verständlich, was nicht stimmt (leer, kein Datensatz, Spielstand, Grafikpaket, Pflichtteile fehlen). Gibt es die ID schon, wählst du **Ersetzen** oder **Als Kopie importieren**.
 - Die **Arbeitskopie** sichert sich automatisch im Browser – auch nach dem Schließen geht nichts verloren. Weicht sie vom gespeicherten Stand ab, steht in der Seitenleiste **Ungespeicherte Änderungen**; **Speichern** (Strg+S) legt sie in die Bibliothek. Lädst du mit ungespeicherten Änderungen einen anderen Datensatz, fragt der Editor nach (erst speichern oder verwerfen).
 - Jeder Bereich hat einen kurzen Erklärtext. Jahre steuern, **wann** etwas kommt oder verschwindet (z. B. „Ab Jahr“/„Bis Jahr“ bei Einrichtungen, Mitarbeitern und Marketing, Saison bei Chronik und Reformen).
 - Links steht die **Seitenleiste** im Look des Spiels: oben der geöffnete Datensatz (Klick = Datensätze), darunter sieben Menüs (Übersicht, Vereine, Spieler, Länder & Ligen, Wettbewerbe, Regeln & Welt, Bilder) – das Menü des gewählten Bereichs ist aufgeklappt –, unten **Speichern**, **Prüfen** und **Exportieren**. Jede Tabelle sortierst du per Klick auf den Spaltenkopf auf- und absteigend (dritter Klick: gespeicherte Reihenfolge).
@@ -961,7 +961,7 @@ Beim Start erscheint ein Menü mit:
 - Gespeichert wird im **Browser (localStorage)**. Der Spielzustand ist ein reines Datenobjekt und damit direkt als JSON serialisierbar.
 - Jeder Slot führt **Metadaten** (Verein, Manager, In-Game-Datum, Zeitstempel) für die Vorschau.
 - Funktionen: \`saveGame\`, \`loadGame\`, \`listSaves\`, \`deleteSave\`, \`nextFreeSlot\` (\`engine/save.ts\`).
-- Globale Einstellungen werden separat unter \`fm1980_settings\` persistiert.`,
+- Globale Einstellungen werden getrennt vom Spielstand gespeichert.`,
   },
 
   {
