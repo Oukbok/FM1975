@@ -120,7 +120,7 @@ export function ownDropInfo(g: Game): DropInfo {
       appliedReforms: g.appliedReforms,
       ...(plan ? { targets: plan.transition ?? plan.targets, regionHint: homeRegionHint(g, current, newSeason) } : {}),
     });
-    if (res.reform) return NONE; // Reform-Saison: kein Tausch mit dem Unterbau
+    if (res.reform && !res.reform.poolExchange) return NONE; // Reform-Saison: kein Tausch mit dem Unterbau
     const swaps = plan ? applyHomePlan(res, plan, current, newSeason, undefined, (id, n) => homeZoneOf(homeCountryOf(g), id, g.clubs[id]?.city ?? g.simClubs[id]?.city, n, next)) : undefined;
     const membership: Record<string, { ids: string[]; meta: DivisionMeta }> = {};
     for (const d of res.divisions) membership[d.meta.id] = { ids: d.ids, meta: d.meta };

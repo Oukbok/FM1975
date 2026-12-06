@@ -1,5 +1,5 @@
 // Abstieg aus der untersten Liga ohne UI (game/relegationGame.ts):  npm run test:relegation
-//  A) Deutschland 1975, 2. Liga, Teammanager: erzwungener letzter Platz → Hinweis, Spielende am Saisonwechsel,
+//  A) Deutschland 1975, Amateurliga (3. Ebene), Teammanager: erzwungener letzter Platz → Hinweis, Spielende am Saisonwechsel,
 //     kein Weiterspielen, Speichern/Laden behält das Spielende
 //  B) Deutschland 2004, Regionalliga, Karriere: Entlassung mit Angeboten, Wahl, Wechsel zum 1. Juli, alter Verein
 //     im Unterbau ohne Kader, halbe Saison weiter, Speichern/Laden, alter Verein kann wieder aufsteigen
@@ -54,11 +54,11 @@ function start(cc: string, year: number, tier: number, mode: 'manager' | 'career
 async function main(): Promise<void> {
   // ---------------------------------------------------------------------------
   if (on('A')) {
-    console.log('\n== A) Deutschland 1975, 2. Liga, Teammanager ==');
-    const g = start('ger', 1975, 2, 'manager');
+    console.log('\n== A) Deutschland 1975, Amateurliga, Teammanager ==');
+    const g = start('ger', 1975, 3, 'manager');
     const own = g.managedClubId, pd = g.leagues.playerDivision;
     const info0 = ownDropInfo(g);
-    ok(pd.tier === 2 && info0.lowest && info0.spots === 4, `${name(g, own)} in der ${pd.name}: unterste Ebene 1975, ${info0.spots} Abstiegsplätze`);
+    ok(pd.tier === 3 && info0.lowest && info0.spots >= 2, `${name(g, own)} in der ${pd.name}: unterste Ebene 1975, ${info0.spots} Abstiegsplätze`);
     const idsBefore = g.ids?.n;
     ownDropInfo(g);
     ok(g.ids?.n === idsBefore, 'Trockenlauf verbraucht keine laufenden Nummern');
@@ -87,7 +87,7 @@ async function main(): Promise<void> {
     startNextSeason(g);
     const o = g.over;
     ok(!!o && g.season === '1975/76' && g.managedClubId === own, 'Saisonwechsel läuft nicht: Spielende markiert, Stand bleibt 1975/76');
-    ok(!!o && o.seasons === 1 && o.record[0] + o.record[1] + o.record[2] >= 38 && o.pos === g.table.rows.length && o.rep > 0,
+    ok(!!o && o.seasons === 1 && o.record[0] + o.record[1] + o.record[2] >= 2 * (g.table.rows.length - 1) && o.pos === g.table.rows.length && o.rep > 0,
       `Karrierebilanz: ${o?.seasons} Saison, ${o?.record.slice(0, 3).join('-')}, ${o?.record[3]}:${o?.record[4]} Tore, Platz ${o?.pos}/${o?.size} ${o?.league}, Ansehen ${o?.rep}, beste Platzierung ${o?.best?.pos}. (${o?.best?.league})`);
     const date = g.calendar.currentDate;
     ok(processDay(g, HEADLESS_UI) === false && g.calendar.currentDate === date, 'kein Weiterspielen (processDay)');
@@ -193,7 +193,8 @@ async function main(): Promise<void> {
     runTo(g, seasonEnd(g));
     startNextSeason(g);
     ok(!g.over && g.managedClubId === 'boc' && g.leagues.playerDivision.tier === 2 && !ensureCareer(g).releg, `Abstieg in die ${g.leagues.playerDivision.name}, Spiel läuft weiter`);
-    ok(ownDropInfo(g).lowest && g.messages.some((m) => /Saisonziel/.test(m.subject) && m.date >= '1976-07-01' && /Ende deiner Amtszeit/.test(m.bodyText)), 'jetzt in der untersten Liga: Saisonziel warnt');
+    // Seit 1975 gibt es die Amateurligen als 3. Ebene: die 2. Liga ist nicht mehr die unterste Liga.
+    ok(!ownDropInfo(g).lowest && !g.messages.some((m) => /Saisonziel/.test(m.subject) && m.date >= '1976-07-01' && /Ende deiner Amtszeit/.test(m.bodyText)), '2. Liga ist nicht die unterste Liga: Saisonziel ohne Amtszeit-Warnung');
   }
 
   console.log(fails ? `\n${fails} FEHLER` : '\nAlle Prüfungen bestanden.');

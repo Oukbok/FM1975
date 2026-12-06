@@ -113,7 +113,8 @@ console.log('Start 1989 Oberliga → Wiedervereinigung');
     // kommen als bekannte Weltspieler anderer Vereine – gezählt wird deshalb, wer vorher schon Weltspieler war.
     const anyOld = new Set([...wpBefore.values()].flat());
     const known = west.map((id) => { const sq = g.clubs[id].playerIds.map((pid) => g.players[pid]); return sq.filter((p) => anyOld.has(key(p))).length / sq.length; });
-    ok(west.length >= 8 && share.every((x) => x >= 0.6) && known.every((x) => x >= 0.8), `1991: ${west.length} West-Vereine der Spielerliga mit ihren Weltspielern (kleinster Anteil eigene ${Math.round(Math.min(...share) * 100)} %, bekannte ${Math.round(Math.min(...known) * 100)} %)`);
+    // Seit 1975 gibt es die 3. Ebene: Aufsteiger daraus holen auch Amateure ohne Weltpool-Eintrag (daher 75 % statt 80 %).
+    ok(west.length >= 8 && share.every((x) => x >= 0.6) && known.every((x) => x >= 0.75), `1991: ${west.length} West-Vereine der Spielerliga mit ihren Weltspielern (kleinster Anteil eigene ${Math.round(Math.min(...share) * 100)} %, bekannte ${Math.round(Math.min(...known) * 100)} %)`);
     ok(west.every((id) => !(g.worldPool?.p ?? []).some((w) => w[W.club] === id)), 'ihre Einträge im Weltpool sind aufgelöst (keine Doppelgänger)');
     ok(west.every((id) => g.clubs[id].playerIds.every((pid) => !(g.players[pid] as any).world)), 'übernommene Spieler sind normale Kaderspieler');
     const ids = new Set<string>(); let dup = 0;

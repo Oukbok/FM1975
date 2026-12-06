@@ -84,13 +84,16 @@ export function leaguesFor(cc = 'ger', year = 1975): { key: LeagueKey; name: str
     { key: DDR_LIGA_ID, name: 'DDR-Liga', tier: 2, note: 'Unterbau der Oberliga (im Spiel eine Staffel der Stärksten). Zwei Aufsteiger je Saison.' },
   ];
   const comp = compOf(cc, year);
-  if (!comp) return LEAGUES;
+  const note3 = cc === 'ger' && year < 1994
+    ? 'Dritte Ebene, regional und halb Amateur: kleine Plätze, Feierabend-Spieler – nur die Meister spielen um den Aufstieg in die 2. Liga.'
+    : `Ganz unten im Profifußball: winzige Stadien, kaum Geld – und ein weiter Weg in die ${leagueLabel(cc, 1)}.`;
+  const lower = () => planOf(cc, year).filter((d) => d.clubs.length).map((d) => ({ key: d.meta.id as LeagueKey, name: d.meta.name, tier: d.meta.tier, note: note3 }));
+  if (!comp) return cc === 'ger' ? [...LEAGUES, ...lower()] : LEAGUES;
   const note2 = 'Der lange Weg nach oben: kleines Budget, kleine Stadien.';
-  const note3 = `Ganz unten im Profifußball: winzige Stadien, kaum Geld – und ein weiter Weg in die ${leagueLabel(cc, 1)}.`;
   return [
     { ...LEAGUES[0], name: leagueLabel(cc, 1) },
     ...comp.second.map((s) => ({ key: (s.group ?? 'tier2') as LeagueKey, name: s.name, tier: 2, note: note2 })),
-    ...planOf(cc, year).filter((d) => d.clubs.length).map((d) => ({ key: d.meta.id as LeagueKey, name: d.meta.name, tier: d.meta.tier, note: note3 })),
+    ...lower(),
   ];
 }
 
@@ -153,7 +156,7 @@ function rawLeague(key: LeagueKey, cc = 'ger', year = 1975): Raw[] {
     return (ober ? s.ober : key === DDR_LIGA_ID ? s.liga : []).map((c) => ({ ...ddrRaw(c), tier: ober ? 1 : 2 }));
   }
   const comp = compOf(cc, year);
-  const low = comp ? planOf(cc, year).find((d) => d.meta.id === key) : undefined;
+  const low = comp || cc === 'ger' ? planOf(cc, year).find((d) => d.meta.id === key) : undefined;
   if (low) return low.clubs.map((c) => lowerRaw(c, low.meta.tier));
   if (comp) {
     if (key === 'tier1') return comp.tier1.map(seedRaw);

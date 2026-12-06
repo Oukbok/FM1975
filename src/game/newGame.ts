@@ -76,7 +76,7 @@ import { ensureWorldHeads } from './worldCoaches';
 import { migrateYouthInvest } from './youthInvest';
 import { migrateYouthComps } from './youthComps/daily';
 import { FINANCE_LEVEL } from './financeMigration';
-import { migrateLeaguePool } from './clubPool';
+import { migrateLeaguePool, refillPool } from './clubPool';
 import { seedReserveTeams } from './reservePyramid';
 import { initLegends } from './legendsGame';
 import { seedBackstories } from './backstory';
@@ -149,7 +149,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   const ddrOwn = ddrStart ? ddrLeagueOf(year, opts.managedClubId) ?? DDR_OBERLIGA_ID : null;
   // Start in einer unteren Liga (3. Liga/Regionalliga/NOFV-Oberliga, game/lowerTierStart.ts):
   // diese Liga wird Spielerliga mit vollen Kadern, 1. und 2. Liga laufen simuliert.
-  const lowerStart = !startSim && comp && !world.clubs[opts.managedClubId] ? lowerStartDivision(home, year, opts.managedClubId) : null;
+  const lowerStart = !startSim && !ddrStart && (comp || isGer) && !world.clubs[opts.managedClubId] ? lowerStartDivision(home, year, opts.managedClubId) : null;
   let playerDivMeta: DivisionMeta = { id: 'tier1', name: leagueLabel(home, 1), tier: 1, group: null };
   let tier1SimIds: string[] = [];
   if (startSim || lowerStart || ddrStart) {
@@ -317,8 +317,9 @@ export function createNewGame(opts: NewGameOptions): Game {
   if (comp && !isGer) fillHomeDeep(g0, home, year, ligaStart); // 3./4. Ebene im Heimatland (game/homeDeep.ts)
   migrateLeaguePool(g0);
   startLeagueRep(g0, year); // Ligaruf je Land (Option „Entwicklung der Ligen“, game/leagueRepGame.ts)
-  // Ebenen unterhalb der 2. Liga, die es im Startjahr schon gibt (Regionalligen, 3. Liga).
-  if (isGer && !legacy) { padSecondTier(g0, year, ligaStart); fillLowerTiers(g0, year, ligaStart); }
+  // Ebenen unterhalb der 2. Liga, die es im Startjahr schon gibt (Amateurligen/Oberligen, Regionalligen, 3. Liga).
+  if (isGer && !legacy) padSecondTier(g0, year, ligaStart);
+  if (isGer) { fillLowerTiers(g0, year, ligaStart); refillPool(g0, season); } // Pool nach dem Füllen der 3. Ebene wieder auffüllen (sonst rüstet erst das Laden nach)
   if (!legacy) seedPreStartHistory(g0, home, year);
   // Meilensteine bis zur Startsaison sofort auslösen (Effekte); erklärt werden sie im Saison-Briefing.
   for (let y = 1975; y <= year; y++) fireTimelineForSeason(g0, seasonLabelOf(y), calendar.currentDate, true);

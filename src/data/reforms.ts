@@ -68,17 +68,46 @@ export interface LeagueReform {
   qualificationRule: string;
   /** VOLLSTÄNDIGE Soll-Struktur der Pyramide ab dieser Saison. */
   targetStructure: DivisionTarget[];
+  /** Reform ändert nur Namen: der normale Tausch mit dem Unterbau findet trotzdem statt (season.ts). */
+  poolExchange?: boolean;
 }
 
 // -----------------------------------------------------------------------------
 // Struktur-Definitionen je Epoche
 // -----------------------------------------------------------------------------
 
-/** Basisstruktur 1975/76–1980/81: 1. Liga + zweigleisige 2. Liga (Nord/Süd). */
+// Dritte Ebene 1975–1994 (Wunsch Pascal 6.12.2026: auch vor 1991 spielbar): regionale Amateurligen,
+// ab 1978/79 Amateur-Oberligen. Quellen: de.wikipedia.org/wiki/Oberliga_(Fußball) und
+// en.wikipedia.org/wiki/Oberliga_(football): 1974–78 15 Amateurligen (dritte Ebene unter der
+// zweigleisigen 2. Liga), 1978–94 acht Oberligen (Nord, Berlin, Westfalen, Nordrhein, Südwest, Hessen,
+// Baden-Württemberg, Bayern), 1991 kommt der NOFV hinzu (drei Staffeln), Berlin geht darin auf.
+// VEREINFACHT: 1975–78 dieselben acht Gruppen wie danach; je Staffel 18 Vereine (Berlin 16), der
+// Nordosten 1991–94 als eine Oberliga Nordost (wie bisher). Aufstieg 1975–81 je Staffel der Meister in
+// die 2. Liga Nord bzw. Süd (Weltdaten: vier je Staffel), 1981–91 Aufstiegsrunde der Meister um
+// vier Plätze (Weltdaten: vier Auf-/Absteiger je Saison). Zweite Mannschaften dürfen mitspielen, steigen
+// aber nie auf (game/reservePyramid.ts).
+const OBERLIGA_GROUPS: { group: LeagueGroup; label: string; size: number }[] = [
+  { group: 'nord', label: 'Nord', size: 18 },
+  { group: 'berlin', label: 'Berlin', size: 16 },
+  { group: 'westfalen', label: 'Westfalen', size: 18 },
+  { group: 'nordrhein', label: 'Nordrhein', size: 18 },
+  { group: 'suedwest', label: 'Südwest', size: 18 },
+  { group: 'hessen', label: 'Hessen', size: 18 },
+  { group: 'bawue', label: 'Baden-Württemberg', size: 18 },
+  { group: 'bayern', label: 'Bayern', size: 18 },
+];
+/** Staffeln der dritten Ebene vor 1994 (`word` = „Amateurliga“ bis 1977/78, danach „Oberliga“). */
+export function oberligaTargets(word: 'Amateurliga' | 'Oberliga', withBerlin = true): DivisionTarget[] {
+  return OBERLIGA_GROUPS.filter((o) => withBerlin || o.group !== 'berlin')
+    .map((o) => ({ id: `tier3-${o.group}`, tier: 3, group: o.group, name: `${word} ${o.label}`, teamCount: o.size }));
+}
+
+/** Basisstruktur 1975/76–1980/81: 1. Liga + zweigleisige 2. Liga (Nord/Süd) + Amateurligen. */
 export const BASE_STRUCTURE: DivisionTarget[] = [
   { id: 'tier1', tier: 1, group: null, name: '1. Liga', teamCount: 18 },
   { id: 'tier2-nord', tier: 2, group: 'nord', name: '2. Liga Nord', teamCount: 20 },
   { id: 'tier2-sued', tier: 2, group: 'sued', name: '2. Liga Süd', teamCount: 20 },
+  ...oberligaTargets('Amateurliga'),
 ];
 
 /**
@@ -86,6 +115,30 @@ export const BASE_STRUCTURE: DivisionTarget[] = [
  * Jede Reform trägt die komplette Soll-Struktur ab ihrer Saison.
  */
 export const LEAGUE_REFORMS: LeagueReform[] = [
+  // ---------------------------------------------------------------------------
+  // 1978/79 — Amateur-Oberligen als dritte Ebene
+  // ---------------------------------------------------------------------------
+  {
+    reformId: 'reform-1978-oberliga',
+    effectiveSeason: '1978/79',
+    title: 'Amateur-Oberligen',
+    description:
+      'Zur Saison 1978/79 ordnen die Regionalverbände ihre höchsten Amateurklassen neu: Aus den '
+      + 'Amateurligen werden acht Amateur-Oberligen (Nord, Berlin, Westfalen, Nordrhein, Südwest, Hessen, '
+      + 'Baden-Württemberg, Bayern). Sie bilden die dritte Ebene unter der 2. Liga; die Meister spielen um '
+      + 'den Aufstieg.',
+    affectedTiers: [3],
+    qualificationRule:
+      'Die Vereine der bisherigen Amateurligen bleiben in der Staffel ihrer Region (im Spiel waren es schon '
+      + 'dieselben acht Gruppen); nur der Name ändert sich.',
+    poolExchange: true,
+    targetStructure: [
+      { id: 'tier1', tier: 1, group: null, name: '1. Liga', teamCount: 18 },
+      { id: 'tier2-nord', tier: 2, group: 'nord', name: '2. Liga Nord', teamCount: 20 },
+      { id: 'tier2-sued', tier: 2, group: 'sued', name: '2. Liga Süd', teamCount: 20 },
+      ...oberligaTargets('Oberliga'),
+    ],
+  },
   // ---------------------------------------------------------------------------
   // 1981/82 — Eingleisige 2. 1. Liga
   // ---------------------------------------------------------------------------
@@ -103,10 +156,12 @@ export const LEAGUE_REFORMS: LeagueReform[] = [
       'Die besten 10 Vereine jeder Staffel (Nord + Süd) der Saison 1980/81 bilden die '
       + 'neue eingleisige 2. Liga. Aufsteiger in die 1. Liga werden zuvor abgezogen und '
       + 'durch die 3 Erstliga-Absteiger ersetzt. Die übrigen Vereine steigen in die '
-      + 'regionalen Amateurligen ab (aus der Simulation entfernt).',
+      + 'Oberliga ihrer Region ab; aus den Oberligen steigt in diesem Jahr niemand auf. Ab 1982 spielen die '
+      + 'acht Oberliga-Meister in einer Aufstiegsrunde um vier Plätze.',
     targetStructure: [
       { id: 'tier1', tier: 1, group: null, name: '1. Liga', teamCount: 18 },
-      { id: 'tier2', tier: 2, group: null, name: '2. Liga', teamCount: 20 },
+      { id: 'tier2', tier: 2, group: null, name: '2. Liga', teamCount: 20, upSlots: 4 },
+      ...oberligaTargets('Oberliga'),
     ],
   },
   // ---------------------------------------------------------------------------
@@ -121,13 +176,16 @@ export const LEAGUE_REFORMS: LeagueReform[] = [
       + 'integriert. Die zwei besten DDR-Oberliga-Vereine steigen direkt in die 1. Liga '
       + 'auf, die für DIESE EINE Saison auf 20 Vereine (38 Spieltage) vergrößert wird. '
       + 'Vier weitere DDR-Vereine wechseln direkt in die 2. Liga, zwei weitere über eine '
-      + 'Aufstiegsrunde. Die übrigen DDR-Vereine bilden als Oberliga Nordost die dritte '
-      + 'Ebene (Nordost). Die separat geführte DDR-Struktur wird damit aufgelöst.',
+      + 'Aufstiegsrunde. Die übrigen DDR-Vereine bilden mit den Berliner Vereinen die Oberliga '
+      + 'Nordost auf der dritten Ebene, neben den sieben West-Oberligen. Die separat geführte '
+      + 'DDR-Struktur wird damit aufgelöst.',
     affectedTiers: [1, 2, 3],
     qualificationRule:
       'DDR-Oberliga-Endstand 1990/91: Platz 1–2 → 1. Liga (auf 20 aufgestockt), '
       + 'Platz 3–6 → 2. Liga (direkt), Platz 7–8 → 2. Liga (Aufstiegsrunde), Rest der '
-      + 'DDR-Oberliga + DDR-Liga → Oberliga Nordost (Ebene 3, Nordost). '
+      + 'DDR-Oberliga + DDR-Liga + die stärksten Vereine der Oberliga Berlin → Oberliga Nordost '
+      + '(Ebene 3; die übrigen Berliner in die Amateurligen). Aus den Oberligen steigen ab 1992 drei '
+      + 'Meister über die Aufstiegsrunde auf. '
       + 'NORMALISIERUNG: Die einmalig vergrößerte 1. Liga (20) und 2. Liga werden ab der '
       + 'Folgesaison 1992/93 durch den regulären Auf-/Abstieg schrittweise auf die '
       + 'Sollgrößen (18 bzw. 20) zurückgeführt – d. h. in jener Saison steigen '
@@ -137,8 +195,10 @@ export const LEAGUE_REFORMS: LeagueReform[] = [
       // ÜBERGROSS (Tier 1 = 20, Tier 2 vergrößert); die Normalisierung auf diese
       // Sollgrößen erfolgt über die Folgesaisons (normalizeToSteady).
       { id: 'tier1', tier: 1, group: null, name: '1. Liga', teamCount: 18 },
-      { id: 'tier2', tier: 2, group: null, name: '2. Liga', teamCount: 20 },
+      { id: 'tier2', tier: 2, group: null, name: '2. Liga', teamCount: 20, upSlots: 3 },
+      ...oberligaTargets('Oberliga', false).slice(0, 1),
       { id: 'tier3-nordost', tier: 3, group: 'nordost', name: 'Oberliga Nordost', teamCount: 18 },
+      ...oberligaTargets('Oberliga', false).slice(1),
     ],
   },
   // ---------------------------------------------------------------------------

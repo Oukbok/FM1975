@@ -17,19 +17,31 @@
 
 import { LeagueGroup, hashStr } from '../engine/leagues';
 import { CITY_LV, type Lv } from './youthCompetitions';
+import { OBERLIGA_TOWN_LV } from './poolTowns';
 
 /** Feine Region eines Vereins (= Staffelkennung, die ihn am ehesten aufnimmt). */
 export type Region = Exclude<LeagueGroup, null>;
 
-/** Landesverband → feine Region (Regionalverbände; Hessen/Baden-Württemberg als „sued“). */
+/** Landesverband → feine Region (Oberliga-Gruppen 1975–1994: Berlin, Nordrhein, Westfalen, Hessen,
+ *  Baden-Württemberg eigen; in späteren Strukturen nehmen sie Nordost/West/Süd auf, siehe PREFS). */
 const LV_FINE: Record<Lv, Region> = {
   SH: 'nord', HH: 'nord', HB: 'nord', NI: 'nord',
-  BE: 'nordost', MV: 'nordost', BB: 'nordost', ST: 'nordost', TH: 'nordost', SN: 'nordost',
-  WF: 'west', NR: 'west', MR: 'west',
+  BE: 'berlin', MV: 'nordost', BB: 'nordost', ST: 'nordost', TH: 'nordost', SN: 'nordost',
+  WF: 'westfalen', NR: 'nordrhein', MR: 'nordrhein',
   RL: 'suedwest', SW: 'suedwest', SL: 'suedwest',
-  HE: 'sued', BA: 'sued', SB: 'sued', WU: 'sued',
+  HE: 'hessen', BA: 'bawue', SB: 'bawue', WU: 'bawue',
   BY: 'bayern',
 };
+
+/** Grobe Region (Staffeln ab 1994): Berlin → Nordost, Nordrhein/Westfalen → West, Hessen/Baden-Württemberg → Süd. */
+export function coarseRegion(r: Region): Region {
+  switch (r) {
+    case 'berlin': return 'nordost';
+    case 'nordrhein': case 'westfalen': return 'west';
+    case 'hessen': case 'bawue': return 'sued';
+    default: return r;
+  }
+}
 
 /** Weitere Städte (Pool, Weltdaten, Historie), die `CITY_LV` nicht kennt. */
 const EXTRA_LV: Record<string, Lv> = {
@@ -55,8 +67,15 @@ const EXTRA_LV: Record<string, Lv> = {
   Recklinghausen: 'WF', 'Castrop-Rauxel': 'WF', Detmold: 'WF', Minden: 'WF', Unna: 'WF',
 };
 
+/** Landesverband einer Stadt (Jugend-Stammdaten, Zusatzliste hier, Oberliga-Städte aus data/poolTowns.ts). */
+export function lvOfCity(city: string): Lv | undefined {
+  return CITY_LV[city] ?? EXTRA_LV[city] ?? OBERLIGA_TOWN_LV[city];
+}
+
 /** Vorzugsreihe: welche Staffel nimmt einen Verein der Region auf, wenn es seine eigene nicht gibt. */
-const PREFS: Record<Region, Region[]> = {
+// Feine Regionen der Oberliga-Zeit stehen vorn; ohne ihre Staffel gilt die Reihe der groben Region –
+// für alle Strukturen ab 1994 ändert sich dadurch nichts.
+const PREFS6: Record<string, Region[]> = {
   nord: ['nord', 'nordost', 'west', 'sued', 'suedwest', 'bayern'],
   nordost: ['nordost', 'nord', 'bayern', 'sued', 'west', 'suedwest'],
   west: ['west', 'nord', 'suedwest', 'sued', 'nordost', 'bayern'],
@@ -64,21 +83,36 @@ const PREFS: Record<Region, Region[]> = {
   sued: ['sued', 'suedwest', 'bayern', 'west', 'nordost', 'nord'],
   bayern: ['bayern', 'sued', 'suedwest', 'nordost', 'west', 'nord'],
 };
+const PREFS_RAW: Record<Region, Region[]> = {
+  nord: ['nord', 'berlin', 'westfalen', 'nordrhein', ...PREFS6.nord.slice(1), 'hessen', 'bawue'],
+  nordost: ['nordost', 'berlin', ...PREFS6.nordost.slice(1), 'westfalen', 'hessen', 'bawue', 'nordrhein'],
+  west: ['west', 'nordrhein', 'westfalen', ...PREFS6.west.slice(1), 'hessen', 'berlin', 'bawue'],
+  suedwest: ['suedwest', ...PREFS6.suedwest.slice(1), 'nordrhein', 'hessen', 'bawue', 'westfalen', 'berlin'],
+  sued: ['sued', 'hessen', 'bawue', ...PREFS6.sued.slice(1), 'nordrhein', 'westfalen', 'berlin'],
+  bayern: ['bayern', ...PREFS6.bayern.slice(1), 'bawue', 'hessen', 'westfalen', 'nordrhein', 'berlin'],
+  berlin: ['berlin', 'nord', ...PREFS6.nordost, 'westfalen', 'nordrhein', 'hessen', 'bawue'],
+  nordrhein: ['nordrhein', 'westfalen', ...PREFS6.west, 'suedwest', 'hessen', 'berlin', 'bawue'],
+  westfalen: ['westfalen', 'nordrhein', ...PREFS6.west, 'nord', 'hessen', 'berlin', 'bawue'],
+  hessen: ['hessen', 'bawue', ...PREFS6.sued, 'suedwest', 'nordrhein', 'westfalen', 'berlin'],
+  bawue: ['bawue', 'hessen', ...PREFS6.sued, 'suedwest', 'nordrhein', 'westfalen', 'berlin'],
+};
+const PREFS = Object.fromEntries(Object.entries(PREFS_RAW).map(([k, v]) => [k, [...new Set(v)]])) as Record<Region, Region[]>;
 
 /**
  * Feine Region aus Stadt und bisheriger Staffel (`hint`). Unbekannte Städte der
  * alten Staffel Süd werden fest aus dem Namen auf Bayern bzw. Hessen/Baden-Württemberg verteilt.
  */
 export function clubRegion(city: string, hint: LeagueGroup): Region {
-  const lv = CITY_LV[city] ?? EXTRA_LV[city];
+  const lv = lvOfCity(city);
   if (lv) return LV_FINE[lv];
-  if (hint === 'sued') return hashStr(`rg:${city}`) % 5 < 2 ? 'bayern' : 'sued';
-  return hint ?? 'west';
+  if (hint === 'sued') { const h = hashStr(`rg:${city}`); return h % 5 < 2 ? 'bayern' : h % 2 ? 'hessen' : 'bawue'; }
+  if (hint === 'west') return hashStr(`rg:${city}`) % 2 ? 'nordrhein' : 'westfalen';
+  return hint ?? (hashStr(`rg:${city}`) % 2 ? 'nordrhein' : 'westfalen');
 }
 
 /** Region nur aus der Stadt (null = Stadt unbekannt) – für Prüfungen. */
 export function knownRegion(city: string): Region | null {
-  const lv = CITY_LV[city] ?? EXTRA_LV[city];
+  const lv = lvOfCity(city);
   return lv ? LV_FINE[lv] : null;
 }
 
@@ -97,13 +131,15 @@ export function groupForRegion(region: Region, groups: LeagueGroup[]): LeagueGro
 export function fitsGroup(city: string, hint: LeagueGroup, group: LeagueGroup, groups: LeagueGroup[]): boolean {
   if (group == null) return true;
   const region = clubRegion(city, hint);
-  if (groups.length <= 1) return region === group || hint === group; // einzige Staffel, z. B. NOFV-Oberliga 1991–94
+  if (groups.length <= 1) return region === group || coarseRegion(region) === group || hint === group; // einzige Staffel, z. B. NOFV-Oberliga 1991–94
+  // Oberligen vor 1991: DDR-Städte (Nordost ohne Berlin) gehören nicht in die West-Staffeln.
+  if (region === 'nordost' && groups.includes('berlin') && !groups.includes('nordost')) return false;
   return groupForRegion(region, groups) === group;
 }
 
 /** Sortierrang einer Staffel für Anzeigen (Nord zuerst, dann im Uhrzeigersinn). */
 export function groupOrder(g: LeagueGroup): number {
-  return g == null ? 0 : ['nord', 'nordost', 'west', 'suedwest', 'sued', 'bayern'].indexOf(g) + 1;
+  return g == null ? 0 : ['nord', 'berlin', 'nordost', 'west', 'nordrhein', 'westfalen', 'suedwest', 'hessen', 'sued', 'bawue', 'bayern'].indexOf(g) + 1;
 }
 
 /**

@@ -15,7 +15,7 @@
 // Spielstand: keine neuen Felder außer der Pool-Vereine in `simClubs` – alte Stände
 // bekommen sie per migrateLeaguePool (App.tsx) nachgerüstet.
 // =============================================================================
-import { POOL_TOWNS } from '../data/poolTowns';
+import { poolTownId, poolTownList, townKey, townTaken } from '../data/poolTowns';
 import { DDR_LIGA_SEEDS, DDR_OBERLIGA_SEEDS } from '../data/ddr';
 import { DDR_POOL_TIER, POOL_TIER, ddrPoolSeeds, westPoolSeeds } from '../data/history/historicClubs';
 import { homeCountryOf } from './state';
@@ -69,10 +69,11 @@ function pickRegional(
   // Anderes Heimatland: keine deutschen Amateurstädte – gleich ein Pool-Verein aus einer anderen Region.
   if (homeCountryOf(g) !== 'ger') return out.concat(pickFromPool(pool, n - out.length, group, rnd, taken, allow, bonus));
   const cities = new Set([...Object.values(g.clubs).map((c) => c.city), ...Object.values(g.simClubs).map((c) => c.city)]);
-  for (const { town, group: tg } of POOL_TOWNS) {
+  const nameKeys = new Set([...Object.values(g.clubs), ...Object.values(g.simClubs)].map((c) => townKey(c.name)));
+  for (const { town, group: tg } of poolTownList()) {
     if (out.length >= n) break;
-    const id = `pool-${town.toLowerCase().replace(/[^a-zäöüß]/g, '')}`;
-    if (cities.has(town) || g.simClubs[id] || g.clubs[id] || !fitsGroup(town, tg, group, groups) || !allow(id)) continue;
+    const id = poolTownId(town);
+    if (townTaken(town, cities, nameKeys) || g.simClubs[id] || g.clubs[id] || !fitsGroup(town, tg, group, groups) || !allow(id)) continue;
     const [primary, secondary] = POOL_COLORS[Math.floor(rnd() * POOL_COLORS.length)];
     g.simClubs[id] = { id, name: town, shortName: town.slice(0, 3).toUpperCase(), city: town, strength: Math.round(Math.max(40, strength + (rnd() - 0.5) * 6)), colors: { primary, secondary }, tier: POOL_TIER, group: tg };
     pool.push(g.simClubs[id]); taken.add(id); out.push(id);
@@ -182,16 +183,17 @@ export function refillPool(g: Game, season: string): void {
   const pool = poolOf(g, false, false); // zweite Mannschaften zählen nicht als Amateurvereine
   if (pool.length >= POOL_MIN) return;
   const cities = new Set([...Object.values(g.clubs).map((c) => c.city), ...Object.values(g.simClubs).map((c) => c.city)]);
+  const nameKeys = new Set([...Object.values(g.clubs), ...Object.values(g.simClubs)].map((c) => townKey(c.name)));
   const west = g.leagues.otherDivisions.filter((d) => d.tier < 100);
   const lowest = west.length ? Math.max(...west.map((d) => d.tier)) : 2;
   const lowIds = west.filter((d) => d.tier === lowest).flatMap((d) => d.clubIds);
   const base = (lowIds.length ? lowIds.reduce((a, id) => a + (g.simClubs[id]?.strength ?? 55), 0) / lowIds.length : 55) - 6;
   const rnd = mulberry32(hashStr(`pool-refill:${season}`));
   let need = POOL_MIN - pool.length;
-  for (const { town, group } of POOL_TOWNS) {
+  for (const { town, group } of poolTownList()) {
     if (need <= 0) break;
-    const id = `pool-${town.toLowerCase().replace(/[^a-zäöüß]/g, '')}`;
-    if (cities.has(town) || g.simClubs[id] || g.clubs[id]) continue;
+    const id = poolTownId(town);
+    if (townTaken(town, cities, nameKeys) || g.simClubs[id] || g.clubs[id]) continue;
     const [primary, secondary] = POOL_COLORS[Math.floor(rnd() * POOL_COLORS.length)];
     g.simClubs[id] = { id, name: town, shortName: town.slice(0, 3).toUpperCase(), city: town, strength: Math.round(Math.max(40, base + (rnd() - 0.5) * 8)), colors: { primary, secondary }, tier: POOL_TIER, group };
     need--;
