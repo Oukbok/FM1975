@@ -22,7 +22,7 @@ import SquadList, { type ListRow } from './lineup/SquadList';
 import PitchBoard, { type SlotPreview } from './lineup/PitchBoard';
 import { RolesAndHints, TacticHead } from './lineup/LineupSide';
 import {
-  assignToBench, assignToSlot, effectiveFormation, familiarityOf, lineupHints, moveSlot, placementFor, slotOf, syncLineup, toReserve,
+  assignToBench, assignToSlot, effectiveFormation, familiarityOf, lineupHints, moveSlot, placementFor, reformTo, slotOf, syncLineup, toReserve,
 } from './lineup/lineupOps';
 import { RestTip, infoRest } from '../ui/RestTip';
 import { cohesionOf, validCohesion } from '../engine/cohesion';
@@ -103,27 +103,7 @@ export default function LineupView({ g, onChange, onGoto }: { g: G; onChange: ()
   const set = (patch: Partial<Tactics>) => { Object.assign(t, patch); refresh(); };
 
   // ---------------------------------------------------------------- Formation
-  const changeFormation = (fid: string) => {
-    const f = getFormation(fid);
-    const keep = xiPlayers.filter(isAvail);
-    const newMap: Record<string, string> = {};
-    const used = new Set<string>();
-    // Erst die bisherige Startelf bestmöglich verteilen, dann offene Plätze aus Reserve/Bank füllen.
-    const fill = (pool: Player[]) => {
-      const pairs: { s: string; p: Player; v: number }[] = [];
-      for (const s of f.slots) if (!newMap[s.id]) for (const p of pool) if (!used.has(p.id)) pairs.push({ s: s.id, p, v: positionSuitability(p, s.position) });
-      pairs.sort((a, b) => b.v - a.v);
-      for (const x of pairs) if (!newMap[x.s] && !used.has(x.p.id)) { newMap[x.s] = x.p.id; used.add(x.p.id); }
-    };
-    fill(keep);
-    fill(squad.filter((p) => isAvail(p) && !benchIds.has(p.id)));
-    fill(squad.filter(isAvail));
-    t.formation = f.id;
-    t.slotLayout = undefined;
-    t.lineupMap = newMap;
-    syncLineup(t, benchSize);
-    refresh();
-  };
+  const changeFormation = (fid: string) => { reformTo(t, fid, squad, g.players, benchSize); refresh(); };
   const doAuto = () => { Object.assign(t, autoFillLineup(club, g.players, t, benchSize, promiseLineupPrefs(g as unknown as Game))); refresh(); };
   const resetLayout = () => { t.slotLayout = undefined; syncLineup(t, benchSize); refresh(); };
 

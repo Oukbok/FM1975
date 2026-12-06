@@ -15,6 +15,23 @@ export interface HumanBundle {
   album?: AlbumState;
   /** Vermächtnis: Amtszeiten der Generationen (game/legacy/generations.ts). */
   legacy?: import('./legacy/generations').LegacyState;
+  /**
+   * Grundidee der Taktik (components/tactics/tacticBase.ts): beim „Neue Taktik erstellen“ oder Laden gesetzt.
+   * Im Alltag weichen die Anweisungen höchstens eine Stufe davon ab. Fehlt sie, ist alles frei (alte Stände).
+   */
+  tacticBase?: TacticBase;
+}
+
+/** Grundidee der Taktik eines Menschen (nur für den Verein `clubId`). */
+export interface TacticBase {
+  clubId: string;
+  name: string;
+  /** Spielidee (Vorlage aus components/tactics/instructions.ts `PRESETS`), leer = eigene Idee. */
+  ideaId?: string;
+  /** Anweisungen der Mannschaft (wie `InstrPatch`). */
+  patch: Partial<import('../types').Tactics>;
+  formation: string;
+  date: string;
 }
 
 type G = Game & { humans?: Record<string, HumanBundle> };

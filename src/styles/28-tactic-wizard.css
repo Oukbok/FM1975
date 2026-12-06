@@ -1,0 +1,128 @@
+/* =============================================================================
+   „Neue Taktik erstellen“ (components/tactics/wizard/): großes Fenster mit sechs
+   Schritten, feste Größe (Wunsch Pascal), Inhalt scrollt innen. Vorbild Mockups
+   tactics-mockups/11–15 und runde2/07.
+   ============================================================================= */
+.modal.modal-xl.twz-modal {
+  --tax-r: var(--r-m); --tax-gap: 16px; --tax-on-bg: var(--navy); --tax-on-ink: var(--navy-ink);
+  width: 1640px; height: 960px; max-width: 94%; max-height: 94%;
+  display: flex; flex-direction: column; overflow: hidden; font-family: var(--font-ui);
+}
+.twz-modal .mx-head h2 { font-family: var(--font-display); font-weight: 500; letter-spacing: .6px; text-transform: uppercase; font-size: 30px; }
+.twz-modal .mx-head .mx-sub { font-size: 14px; }
+.twz-body { overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+.twz-foot { align-items: center; }
+.twz-foot .b3 { min-height: 42px; padding: 0 20px; font-size: 15px; }
+.twz-foot-note { margin-right: auto; font-size: 14.5px; color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Schrittleiste */
+.twz-steps { display: flex; align-items: center; gap: 12px; padding: 14px 28px; border-bottom: 1px solid var(--border-soft); flex: 0 0 auto; }
+.twz-step { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 600; color: var(--text-3); white-space: nowrap; padding: 0 0 4px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; font-family: var(--font-ui); }
+.twz-step:hover { color: var(--text); }
+.twz-step .n { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+.twz-step.done { color: var(--text-2); }
+.twz-step.done .n { background: var(--navy); border-color: var(--navy); color: var(--navy-ink); }
+.twz-step.cur { color: var(--text); font-weight: 700; border-bottom-color: var(--accent); }
+.twz-step.cur .n { border: 2px solid var(--text); }
+.twz-step-line { flex: 1; height: 1px; background: var(--border-soft); }
+
+/* Aufteilung */
+.twz-split { display: grid; gap: 22px; min-height: 0; flex: 1; }
+.twz-split-idea { grid-template-columns: 1fr 400px; }
+.twz-split-form { grid-template-columns: 1fr 380px; }
+.twz-split-play { grid-template-columns: 545px 1fr 320px; }
+.twz-split-practice { grid-template-columns: 520px 1fr; }
+.twz-main { display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; overflow: hidden; }
+.twz-panel { border: 1px solid var(--border-soft); border-radius: 6px; padding: 16px 18px; background: rgba(var(--ink-rgb), .02); display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; }
+.twz-sec { display: flex; align-items: baseline; gap: 12px; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.twz-sec span { font-weight: 500; text-transform: none; letter-spacing: 0; }
+.twz-big { font-family: var(--font-display); font-size: 34px; font-weight: 600; line-height: 1.05; color: var(--text); }
+.twz-txt, .twz-lead { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text-2); }
+.twz-lead { color: var(--text); }
+.twz-note { margin: 0; font-size: 13.5px; color: var(--text-3); line-height: 1.4; }
+.twz-list { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; font-size: 15px; }
+.twz-list span { color: var(--text-3); }
+.twz-list b { font-weight: 700; color: var(--text); }
+.twz-list b.chg::after { content: ' · neu'; font-weight: 500; color: var(--text-3); font-size: 13px; }
+.twz-empty { font-size: 14px; color: var(--text-3); padding: 10px 0; }
+
+/* Schritt 1: Spielideen */
+.twz-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; overflow: auto; min-height: 0; align-content: start; }
+.twz-card { border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px; background: var(--panel); display: flex; flex-direction: column; gap: 7px; text-align: left; cursor: pointer; font-family: var(--font-ui); color: var(--text); min-height: 170px; }
+.twz-card:hover:not(:disabled) { border-color: var(--text-3); }
+.twz-card.on, .twz-rec.on, .twz-fc.on { background: var(--panel); }
+.twz-card.on { border: 2px solid var(--accent); padding: 13px 15px; }
+.twz-card:disabled { opacity: .5; cursor: default; }
+.twz-card.empty { border-style: dashed; }
+.twz-card .nm { display: flex; align-items: center; gap: 9px; font-family: var(--font-display); font-size: 22px; letter-spacing: .4px; text-transform: uppercase; line-height: 1; }
+.twz-card .nm::before, .twz-rec .fn::before { content: ''; width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid var(--opt-ring); flex: 0 0 auto; box-sizing: border-box; }
+.twz-card.on .nm::before, .twz-rec.on .fn::before { border: 5px solid var(--opt-on); }
+.twz-card .tx { font-size: 14.5px; line-height: 1.4; color: var(--text-2); }
+.twz-card .kv { font-size: 13px; color: var(--text-3); margin-top: auto; line-height: 1.4; }
+
+/* Schritt 2: Formationen */
+.twz-fd { position: relative; background: repeating-linear-gradient(180deg, var(--pitch-grass-a) 0 12.5%, var(--pitch-grass-b) 12.5% 25%); border-radius: 4px; flex: 0 0 auto; }
+.twz-fd svg { position: absolute; inset: 0; }
+.twz-fd svg * { fill: none; stroke: var(--pitch-line); stroke-width: 1; }
+.twz-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--panel); border: 1.5px solid var(--pitch-grass-a); box-sizing: border-box; }
+.twz-dot.gk { background: var(--pos-gk); }
+.twz-fd-b { position: absolute; transform: translate(-50%, -50%); }
+.twz-fd.big { align-self: center; }
+.twz-fd.big .pos-badge { font-size: 14px; padding: 3px 7px; }
+.twz-recs { display: grid; gap: 12px; }
+.twz-rec { border: 1px solid var(--border); border-radius: 6px; background: var(--panel); padding: 12px; display: flex; gap: 14px; text-align: left; cursor: pointer; color: var(--text); font-family: var(--font-ui); }
+.twz-rec:hover { border-color: var(--text-3); }
+.twz-rec.on { border: 2px solid var(--accent); padding: 11px; }
+.twz-rec-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.twz-rec .fn { font-family: var(--font-display); font-size: 22px; text-transform: uppercase; letter-spacing: .4px; line-height: 1.05; display: flex; align-items: center; gap: 8px; }
+.twz-rec .tx { font-size: 14px; line-height: 1.4; color: var(--text-2); margin-top: 6px; }
+.twz-rec .fv { display: grid; grid-template-columns: 1fr 44px; gap: 8px; align-items: center; font-size: 13px; font-weight: 700; margin-top: auto; padding-top: 8px; }
+.twz-rec .fv > span:last-child { text-align: right; }
+.twz-rec .tag { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); margin-top: 4px; }
+.twz-bar { display: block; height: 4px; border-radius: 2px; background: var(--border-soft); overflow: hidden; }
+.twz-bar i { display: block; height: 100%; background: var(--text-2); }
+.twz-filter { display: flex; align-items: center; gap: 22px; }
+.twz-fgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; overflow: auto; min-height: 0; align-content: start; }
+.twz-fc { border: 1px solid var(--border); border-radius: 6px; background: var(--panel); padding: 8px; display: flex; gap: 10px; align-items: flex-start; text-align: left; cursor: pointer; color: var(--text); font-family: var(--font-ui); }
+.twz-fc:hover { border-color: var(--text-3); }
+.twz-fc.on { border: 2px solid var(--accent); padding: 7px; }
+.twz-fc-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.twz-fc .fn { font-weight: 700; font-size: 15px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twz-fc .fs { font-size: 12.5px; color: var(--text-3); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twz-fc .fam { font-size: 12.5px; color: var(--text-2); font-weight: 600; }
+
+/* Schritte 3/4: Anweisungen, Feld, Erklärung */
+.twz-rows { overflow: auto; gap: 8px; padding-right: 4px; }
+.twz-pitch { padding: 8px; display: flex; overflow: hidden; border: 1px solid var(--border-soft); border-radius: 6px; min-height: 0; }
+.twz-pitch .tax-field { --card-w: 118px; }
+.twz-pitch [data-legend="player"] { display: none; } /* kein gewählter Spieler im Assistenten */
+.twz-means { display: flex; flex-direction: column; gap: 12px; }
+.twz-means > div { display: flex; flex-direction: column; gap: 3px; }
+.twz-means b { font-family: var(--font-display); font-size: 21px; font-weight: 600; color: var(--text); }
+.twz-means span { font-size: 14.5px; line-height: 1.4; color: var(--text-2); }
+
+/* Schritt 5: Rollen */
+.twz-roles { display: flex; flex-direction: column; gap: 12px; min-height: 0; flex: 1; }
+.twz-roles-top { display: flex; align-items: center; gap: 20px; justify-content: space-between; }
+.twz-tbl-wrap { overflow: auto; min-height: 0; flex: 1; }
+.twz-tbl { width: 100%; border-collapse: collapse; }
+.twz-tbl th { font-size: 12.5px; font-weight: 700; color: var(--text-3); text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--panel); z-index: 1; }
+.twz-tbl td { padding: 0 10px; height: 52px; border-bottom: 1px solid var(--border-soft); font-size: 15.5px; vertical-align: middle; }
+.twz-tbl tbody tr:nth-child(even) td { background: rgba(var(--ink-rgb), .025); }
+.twz-tbl td.nm { font-weight: 600; white-space: nowrap; }
+.twz-tbl td.mt { color: var(--text-3); font-size: 14px; }
+.twz-tbl td.tx { line-height: 1.35; }
+.twz-pl { display: inline-flex; align-items: center; gap: 10px; }
+
+/* Schritt 6: Einüben */
+.twz-sum { gap: 8px; }
+.twz-input { height: 42px; border: 1px solid var(--border); border-radius: 5px; background: var(--panel); padding: 0 14px; font-size: 16px; font-weight: 600; color: var(--text); font-family: var(--font-ui); }
+.twz-curve { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.twz-curve > div { display: flex; flex-direction: column; gap: 6px; }
+.twz-curve .t { font-size: 12.5px; font-weight: 700; color: var(--text-3); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.twz-curve .v { font-family: var(--font-display); font-size: 26px; font-weight: 600; color: var(--text); }
+.twz-col { position: relative; height: 120px; display: flex; align-items: flex-end; }
+.twz-col > i { display: block; width: 100%; background: var(--text-2); border-radius: 3px 3px 0 0; opacity: .85; }
+.twz-col::after { content: ''; position: absolute; left: 0; right: 0; bottom: 80%; border-top: 1px dashed var(--text-3); }
+.twz-rule { display: grid; grid-template-columns: 22px 1fr; gap: 8px 10px; font-size: 15px; line-height: 1.4; color: var(--text-2); }
+.twz-rule .game-icon { color: var(--text-3); margin-top: 2px; }

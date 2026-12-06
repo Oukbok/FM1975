@@ -1604,14 +1604,27 @@ Beim Laden werden die früheren Kürzel umgerechnet: VS → IV, AV → RV/LV, FL
     id: 'tactic-options',
     category: 'tactics',
     title: 'Taktik-Anweisungen & ihre Wirkung',
-    keywords: ['taktik', 'tempo', 'pressing', 'abseitsfalle', 'aufbau', 'anweisung', 'taktiktafel', 'zeichen', 'zeichensprache', 'legende', 'laufweg', 'deckung', 'manndeckung', 'raumdeckung', 'gegenpressing', 'vorlage', 'speichern', 'laden', 'aufstellung in zahlen', 'energieverlust'],
+    keywords: ['taktik', 'tempo', 'pressing', 'abseitsfalle', 'aufbau', 'anweisung', 'taktiktafel', 'zeichen', 'zeichensprache', 'legende', 'laufweg', 'deckung', 'manndeckung', 'raumdeckung', 'gegenpressing', 'vorlage', 'speichern', 'laden', 'aufstellung in zahlen', 'energieverlust', 'neue taktik', 'taktikerstellung', 'spielidee', 'grundidee', 'spielraum'],
     body: `## Die Taktik-Seite
 Unter **Aufstellung › Taktik** steht alles auf einen Blick, in drei Spalten:
 - **Links** oben der große Umschalter **Mit Ball** (rot) / **Gegen den Ball** (dunkelblau) und darunter die Anweisungen der Mannschaft für diese Phase – je Anweisung eine Zeile mit Wahl-Boxen, die dunkle Box ist gewählt. Fährst du mit der Maus über eine Box, steht dort, was sie bringt und kostet. Blasse, gestrichelte Boxen lässt die Zeit oder deine Formation noch nicht zu; der Grund steht in der Einblendung. Gegen den Ball folgt der *Gegenspieler im Fokus*. Unten die Box **Aufstellung in Zahlen** (siehe unten).
 - **In der Mitte** das Spielfeld mit deiner Elf als Karten wie in der Aufstellung (darunter der Name der Rolle). Ein Klick wählt einen Spieler; der Rahmen seiner Karte zeigt in Grün, Gelb oder Rot, wie gut er auf die Position passt – wie beim Ziehen in der Aufstellung.
 - **Rechts** der gewählte Spieler mit den Reitern **Anweisungen** (Rolle und Einzelanweisungen, siehe *Rollen der Spieler* und *Einzelanweisungen für Spieler*) und **Harmonie** (seine Nachbarn, siehe *Harmonie zwischen Spielern*).
 
-Die **Formation** wählst du nur unter **Aufstellung › Aufstellung** (im Spiel im Wechsel-Bildschirm). Die Taktik-Seite zeigt sie, ändert sie aber nie – auch nicht beim Laden einer Taktik.
+Die **Formation** wählst du unter **Aufstellung › Aufstellung** (im Spiel im Wechsel-Bildschirm) oder in der **Taktikerstellung**. Die Seite selbst zeigt sie nur – auch das Laden einer Taktik ändert sie nicht.
+
+### Neue Taktik erstellen
+Der Knopf **Neue Taktik erstellen** oben rechts führt in sechs Schritten zu einer ganzen Taktik:
+1. **Spielidee** – eine der Vorlagen der Zeit (spätere Ideen sind ausgegraut) oder *Eigene Idee* mit der jetzigen Taktik als Ausgangspunkt. Die Idee füllt alle Anweisungen vor.
+2. **Formation** – oben bis zu vier **Empfehlungen**, deren Aufbau zur Spielidee passt (mit dem Grund in einem Satz und wie vertraut die Mannschaft damit ist), darunter alle übrigen Formationen der Zeit, filterbar nach Abwehr; *Auch ältere Formationen* zeigt frühere Systeme. Ob der Kader dazu passt, entscheidest du.
+3. **Mit Ball** und 4. **Gegen den Ball** – die Anweisungen wie auf der Taktik-Seite, je Zeile mit dem Hinweis *aus der Spielidee* oder *geändert*, daneben das Feld mit der Zeichnung und rechts in Worten, was die Wahl heißt.
+5. **Rollen** – für jeden Platz Spieler und Rolle mit Eignung; *Vorschläge des Co-Trainers* wählt die passendsten.
+6. **Einüben** – Name, alles auf einen Blick (Abweichungen von der alten Taktik als *neu*) und wie eingespielt die Mannschaft heute, direkt nach dem Wechsel und nach einer, drei und sechs Wochen sein wird (Schätzung mit zwei Taktikeinheiten und einem Spiel pro Woche).
+
+*Taktik übernehmen* speichert die alte Taktik unter *Taktik laden* („Vorher …“), legt die neue dort ebenfalls ab und macht sie zur **Grundidee**. Bis dahin ändert der Assistent nichts.
+
+### Grundidee und Spielraum im Alltag
+Eine Taktik wird nicht von Spiel zu Spiel neu erfunden. Nach der Taktikerstellung (oder dem Laden einer Taktik oder Vorlage) gilt: **Mentalität** (mit und gegen den Ball) und **Einsatz** stellst du je Spiel frei ein. Jede andere Anweisung darf **eine Stufe** von der Grundidee abweichen – die übrigen Wahl-Boxen sind blass, die Einblendung nennt den Grund. **Deckung**, **Abseitsfalle** und **Gegenpressing** bleiben wie in der Grundidee. Formation, Rollen und Einzelanweisungen bleiben frei, ebenso alles während eines Spiels. Für einen großen Umbau startest du einfach eine neue Taktikerstellung. Ohne Grundidee (ältere Spielstände) ist alles frei.
 
 ### Zeichensprache auf dem Feld
 - **Weiß = Mannschaft.** Die weißen Zeichen folgen nur aus deinen Anweisungen, nicht aus der Formation – sie sehen in jedem System gleich aus. Alle Linien sind dünn und durchgezogen, die Beschriftung steht direkt am Weg und sucht sich eine Stelle, an der keine Karte liegt. Mit Ball: **Klammern** an beiden Seiten zeigen die *Breite* (je weiter außen, desto mehr über die Flügel), ein **Pfeil in der Mitte** das *Tempo* (je länger, desto schneller; ab „schnell“ mit Tempostrichen). Der **Aufbau**: kurze Wege aus dem Torraum nach außen (kurz), ein langer Bogen auf den Flügel (lang) oder beides (gemischt). **Flanken** von den Flügeln in den Strafraum, nur wenn nicht ganz durch die Mitte gespielt wird: gerade = flach, flacher Bogen = gemischt, hoher Bogen = hoch. Gegen den Ball: die durchgezogene **Pressinglinie**, die gestrichelte **Abwehrlinie** (mit Hinweis auf die *Abseitsfalle*) und dazwischen der **Block** als helle Fläche; am linken Rand steht, wie tief der Block ist (in Metern). *Manndeckung* zeigt Verbindungen zu Gegenspieler-Punkten, der *Gegenspieler im Fokus* ein Fadenkreuz mit Namen und einer Linie zu seinem Bewacher.
