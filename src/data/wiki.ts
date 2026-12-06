@@ -2050,7 +2050,7 @@ Entlassene Trainer und solche ohne neuen Vertrag bleiben im **Trainerpool** und 
     id: 'ai-squad-planning',
     category: 'ai',
     title: 'Kaderplanung der KI-Vereine',
-    keywords: ['ki', 'transfer', 'kader', 'bedarf', 'jugend', 'ausland', 'nachrücker', 'transferliste', 'angebot'],
+    keywords: ['ki', 'transfer', 'kader', 'bedarf', 'jugend', 'ausland', 'nachrücker', 'transferliste', 'angebot', 'kadergröße'],
     body: `## Kaderplanung der KI-Vereine
 Die anderen Vereine kaufen nicht zufällig, sondern nach **Bedarf** (\`game/aiClubs.ts\`).
 
@@ -2072,6 +2072,14 @@ Tor, Innenverteidigung, Außenverteidigung, Mittelfeld, Flügel, Sturm. Die Form
 Bei jedem Kauf muss der Spieler **selbst wollen** (Vereinsgröße, Liga, Aussicht auf Spielzeit, Heimat, Rivalität, Ehrgeiz), und seine Gehaltsforderung muss in den **Gehaltsrahmen** des Vereins passen. Die Ablöse kommt aus dem **Transferbudget** (Kontostand über der Reserve, gemessen am Umsatz). So stellt jeder Verein einen Kader zusammen, der zu seinen Mitteln und seinem Anspruch passt: Große Vereine holen Stars, kleine finden ihre Spieler eher bei Zweitligisten.
 
 Die Wechsel stehen in der Nachricht zum Fensterschluss.
+
+### Kadergröße je Epoche und Verein
+Wie groß ein Profikader ist, hängt von der Zeit ab. In den 70ern reichten 20 bis 22 Spieler (1979/80 in der 1. Liga meist 20 bis 25), Ende der 80er waren es um 25, um 2000 schon bis über 30, heute stehen in den großen Ligen meist 25 bis 30 Spieler im Kader. Jeder KI-Verein hält eine **Zielgröße**, die das Spiel aus der Epoche rechnet (1975 etwa 22, 1985 24, 1995 26, 2005 28, ab 2015 29) und nach dem Verein abwandelt:
+- **Liga:** Zweitligisten haben einen Spieler weniger, Vereine darunter zwei.
+- **Vereinsgröße:** Spitzenvereine leisten sich einen Spieler mehr, kleine Vereine einen weniger.
+- **Kaderstil:** Jeder Verein hat eine feste Vorliebe für einen schlanken oder breiten Kader (bis zu zwei Spieler weniger oder mehr) – manche setzen auf wenige feste Kräfte, andere auf viele Ergänzungsspieler.
+
+Um diese Zielgröße herum kauft und verkauft die KI: Unter der Untergrenze (Ziel minus drei) sucht sie Nachschub, über der Obergrenze (Ziel plus drei) gibt sie ab, im Sommer gibt sie auch über dem Ziel schon Überzählige ab. Schon beim Spielstart haben alle Vereine einen Kader dieser Größe; zusätzliche Ergänzungsspieler sind etwas schwächer und verdienen weniger. Dein eigener Kader ist davon nicht betroffen.
 
 ### Mengen je Epoche
 Wie viel gewechselt wird, hängt von der Zeit ab:

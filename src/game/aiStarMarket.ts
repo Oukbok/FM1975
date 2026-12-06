@@ -26,6 +26,7 @@ import { transferPlayer } from './contracts';
 import { willJoin } from './playerWishesGame';
 import { MIN_SQUAD } from './squads';
 import { aiCanLose, aiForeignRoom } from './aiForeign';
+import { clubSquadSize } from './squadSizeGame';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
@@ -41,7 +42,7 @@ export function poachStar(ctx: RoundCtx, buyer: Club, a: SquadAssessment): boole
   const done = m.arrivals[key] ?? 0;
   if (done >= 3) return false;
   const budget = buyer.finances.transferBudget;
-  if (budget <= 0 || buyer.playerIds.length >= 26) return false;
+  if (budget <= 0 || buyer.playerIds.length >= clubSquadSize(g, buyer).max) return false;
   // Die angesehensten Vereine schlagen häufiger zu, aber jeder größere Verein bedient sich bei kleineren.
   const ranked = Object.values(g.clubs).filter((c) => isAiClub(g, c)).sort((x, y) => y.reputation - x.reputation);
   const rank = ranked.findIndex((c) => c.id === buyer.id);
@@ -67,7 +68,7 @@ export function poachStar(ctx: RoundCtx, buyer: Club, a: SquadAssessment): boole
 function tryBuy(ctx: RoundCtx, buyer: Club, p: Player, budget: number, credit: number): boolean {
   const { g, rng, today, year } = ctx;
   const seller = g.clubs[p.clubId];
-  if (!seller || !isAiClub(g, seller) || seller.playerIds.length <= MIN_SQUAD - 2 || !aiCanLose(g, seller, p)) return false;
+  if (!seller || !isAiClub(g, seller) || seller.playerIds.length < clubSquadSize(g, seller).min - 1 || !aiCanLose(g, seller, p)) return false;
   const pos = sellerPosition(p, seller, buyer, { year, monthsLeft: monthsLeftOf(p, today), bosman: bosmanActive(today), squad: squadOf(g, seller), rival: false, scope: 'germany' });
   const raw = p.contract.transferValue * (1.1 + rng() * 0.3);
   const cap = capBase(year, 'germany');

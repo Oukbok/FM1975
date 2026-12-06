@@ -28,6 +28,7 @@ import { repairSquadLists } from './squads';
 import { Game } from './state';
 import { agentFor, agentTerms, relOf } from './agents';
 import { hash01 } from '../engine/transferMarket';
+import { clubSquadSize } from './squadSizeGame';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -165,7 +166,7 @@ export function preferredClub(g: Game, p: Player, cands: Club[], rng: () => numb
 
 /** Würde der Verein ihn brauchen? (Platz im Kader, er wäre unter den besten 16 bzw. in seiner Gruppe nicht überzählig) */
 export function clubWants(g: Game, p: Player, c: Club): boolean {
-  if (c.playerIds.length >= 26) return false;
+  if (c.playerIds.length >= clubSquadSize(g, c).max) return false;
   const sq = c.playerIds.map((id) => g.players[id]).filter(Boolean);
   const ovr = sq.map((x) => x.overall).sort((a, b) => b - a);
   if (p.overall < (ovr[15] ?? 0)) return false;

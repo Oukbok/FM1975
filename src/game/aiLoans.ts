@@ -32,6 +32,7 @@ import { sellAbroad } from './aiOffers';
 import { loanFrequency } from '../data/loanRules';
 import { Game } from './state';
 import { aiForeignRoom } from './aiForeign';
+import { clubSquadSize } from './squadSizeGame';
 
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -69,7 +70,7 @@ export function loanTaker(g: Game, p: Player, lender: Club): Club | null {
   const group = GROUP_OF[p.naturalPosition];
   let best: Club | null = null, bestS = 0;
   for (const c of Object.values(g.clubs)) {
-    if (c.id === lender.id || !isAiClub(g, c) || c.playerIds.length >= 25 || borrowedBy(g, c) >= maxBorrowed(yearOf(g.calendar.currentDate)) || !aiForeignRoom(g, c, p)) continue;
+    if (c.id === lender.id || !isAiClub(g, c) || c.playerIds.length >= clubSquadSize(g, c).max - 1 || borrowedBy(g, c) >= maxBorrowed(yearOf(g.calendar.currentDate)) || !aiForeignRoom(g, c, p)) continue;
     if ((c.reputation ?? 60) > (lender.reputation ?? 60) - 4) continue;
     const a = assessSquad(squadOf(g, c), c.tactics?.formation);
     const need = a.groups[group];
@@ -99,10 +100,11 @@ export function aiLoanRound(g: Game, today: string, rng: () => number = Math.ran
   const wctx = worldLoanCtx(g, today);
   const rules = loanRulesNow(g);
   for (const lender of lenders) {
-    if (lender.playerIds.length <= 20) continue;
+    const lenderMin = clubSquadSize(g, lender, today).min;
+    if (lender.playerIds.length <= lenderMin) continue;
     let k = 0;
     for (const p of loanCandidates(g, lender, today, true)) {
-      if (k >= maxBorrowed(year) || lender.playerIds.length <= 20 || rng() > (year >= 2005 ? 0.6 : 0.45) * era) continue;
+      if (k >= maxBorrowed(year) || lender.playerIds.length <= lenderMin || rng() > (year >= 2005 ? 0.6 : 0.45) * era) continue;
       // Ziel nach Epoche (game/aiLoansWorld.ts): Spielerliga, eine/zwei Klassen tiefer oder Ausland.
       const dest = pickDest(year, rng);
       const to = dest === 'liga' ? loanTaker(g, p, lender) : null;

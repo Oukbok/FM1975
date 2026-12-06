@@ -28,6 +28,7 @@ import { inTransferWindow } from './transferTalks';
 import { loanLimitBlocker, loanRulesNow, makeLoan, seasonEndOf } from './loanLife';
 import { repairSquadLists } from './squads';
 import type { Game } from './state';
+import { clubSquadSize } from './squadSizeGame';
 
 export const LOAN_ASK_TYPE = 'ai_loan_request';
 const ASK_DAYS = new Set(['07-25', '01-17']);
@@ -50,7 +51,7 @@ export function loanTakerFor(g: Game, p: Player, lender: Club, relaxed: boolean,
   const group = GROUP_OF[p.naturalPosition];
   const opts: { c: Club; s: number }[] = [];
   for (const c of Object.values(g.clubs)) {
-    if (c.id === lender.id || !isAiClub(g, c) || c.playerIds.length >= 26 || borrowedBy(g, c) >= maxBorrowed(yearOf(g.calendar.currentDate)) || !aiForeignRoom(g, c, p)) continue;
+    if (c.id === lender.id || !isAiClub(g, c) || c.playerIds.length >= clubSquadSize(g, c).max || borrowedBy(g, c) >= maxBorrowed(yearOf(g.calendar.currentDate)) || !aiForeignRoom(g, c, p)) continue;
     if ((c.reputation ?? 60) > (lender.reputation ?? 60) + (relaxed ? 12 : -4)) continue;
     const squad = squadOf(g, c);
     if (expectedRole(p, squad) === 'bench') continue;
@@ -126,7 +127,7 @@ export function loanMarketDaily(g: Game, today: string, rng: () => number = Math
       return;
     }
   }
-  if (!ASK_DAYS.has(md) || own.playerIds.length <= 20 || open) return;
+  if (!ASK_DAYS.has(md) || own.playerIds.length <= clubSquadSize(g, own).min || open) return;
   if (rng() > 0.35 + 0.4 * r.frequency) return;
   for (const p of loanCandidates(g, own, today)) {
     if (openFor(g, p.id)) continue;

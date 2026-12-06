@@ -12,6 +12,7 @@ import { promoteYouth } from '../engine/youth';
 import { refreshOwnEstimates } from './potentialKnowledge';
 import type { Club, Player } from '../types';
 import type { Game } from './state';
+import { clubSquadSize } from './squadSizeGame';
 
 const MAX_SQUAD = 26;
 
@@ -45,7 +46,7 @@ export function promoteEarlyTalents(g: Game, today: string): void {
       continue;
     }
     for (const p of ready.slice(0, 2)) {
-      if (promoteYouth(club, p.id, g.players, g.youthPlayers, MAX_SQUAD + 2, today).ok && club.id === g.managedClubId) refreshOwnEstimates(g, g.players[p.id]);
+      if (promoteYouth(club, p.id, g.players, g.youthPlayers, clubSquadSize(g, club, today).max + 2, today).ok && club.id === g.managedClubId) refreshOwnEstimates(g, g.players[p.id]);
     }
   }
 }
