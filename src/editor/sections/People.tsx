@@ -1,8 +1,10 @@
 import { useNavTarget } from '../nav';
 import { FACE_OPTIONS } from '../../data/faceGroups';
-import { useState } from 'react';
+import { ReactNode, useRef, useState } from 'react';
+import Icon from '../../components/Icon';
+import { applyCsv, downloadText, toCsv } from '../csv';
 import { Dataset, OriginData } from '../../data/dataset/schema';
-import { Col, Explain, FieldForm, SortTh, TableEditor, useSort } from '../TableEditor';
+import { Cell, Col, Explain, FieldForm, SortTh, TableEditor, useSort } from '../TableEditor';
 import { NameErasEditor } from './NameEras';
 import { FACE } from '../../data/dataset/english';
 
@@ -120,27 +122,82 @@ function FaceMixEditor({ ds, onChange }: P) {
   );
 }
 
+/** Zeitreihe ohne Werkzeugleiste: Zeilen bearbeiten/entfernen, Eintrag anhängen, CSV. */
+function SeriesTable<T extends object>({ rows, cols, makeRow, onChange, csvName }: { rows: T[]; cols: Col[]; makeRow: () => T; onChange: () => void; csvName: string }) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [note, setNote] = useState('');
+  // Reihenfolge wie gespeichert (nicht live sortieren: sonst springt die Zeile beim Tippen der Jahreszahl).
+  const order = rows.map((r, i) => ({ r, i }));
+  const importCsv = async (f?: File) => {
+    if (!f) return;
+    const text = await f.text();
+    // Ohne Schlüsselspalte ersetzt die Datei die Zeilen der Reihe nach: Liste vorher leeren, alles neu anlegen.
+    const before = rows.splice(0, rows.length);
+    const r = applyCsv(rows, cols, text, makeRow);
+    if (!rows.length) rows.push(...before);
+    setNote(`CSV: ${rows.length} Einträge${r.bad.length ? ` – ${r.bad.join(' · ')}` : ''}`);
+    onChange();
+  };
+  return (
+    <>
+      <div className="ed-series-t">
+        <table className="ed-table ed-rows ed-st-tab">
+          <colgroup>{cols.map((c) => <col key={c.key} />)}<col className="c-x" /></colgroup>
+          <thead><tr>{cols.map((c) => <th key={c.key} title={c.hint}>{c.label}</th>)}<th /></tr></thead>
+          <tbody>
+            {order.map(({ r, i }) => (
+              <tr key={i} data-row={i}>
+                {cols.map((c) => <td key={c.key}><Cell row={r as Record<string, unknown>} col={c} onChange={onChange} /></td>)}
+                <td className="x"><button type="button" className="ed-ib danger" title="Eintrag entfernen" aria-label="entfernen" onClick={() => { rows.splice(i, 1); onChange(); }}><Icon name="close" size={14} /></button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="ed-lfoot">
+        <span className="ed-hint">{note}</span>
+        <button type="button" className="b3 b3-s" data-act="st-add" onClick={() => { rows.push(makeRow()); onChange(); }}><Icon name="plus" size={15} /> Eintrag</button>
+        <button type="button" className="b3 b3-s" data-act="csv-export" onClick={() => downloadText(`${csvName}.csv`, toCsv(order.map(({ r }) => r), cols))}>CSV</button>
+        <button type="button" className="b3 b3-s" data-act="csv-import" title="CSV einlesen: ersetzt die Einträge" onClick={() => fileRef.current?.click()}>Import</button>
+        <input ref={fileRef} type="file" accept=".csv,text/csv,text/plain" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void importCsv(f); }} />
+      </div>
+    </>
+  );
+}
+
+/** Kasten im Raster der Bereiche Wirtschaft/Zeitabschnitte: Kopf, kurze Erklärung, Tabelle. */
+function SeriesBox({ title, explain, children }: { title: string; explain: ReactNode; children: ReactNode }) {
+  return (
+    <div className="ed-box ed-series">
+      <div className="ed-box-h"><span className="ed-box-t">{title}</span></div>
+      <div className="ed-box-b"><div className="ed-series-x">{explain}</div>{children}</div>
+    </div>
+  );
+}
+
 export function EconomySection({ ds, onChange }: P) {
   const e = ds.economy;
   if (!e.transferRecords) e.transferRecords = [];
   return (
-    <div className="ed-section">
-      <Explain>Die Geldmenge im Fußball über die Zeit: <b>Stützwerte</b> geben den typischen Jahresumsatz eines Vereins der 1. Liga in EUR an (dazwischen wird interpoliert). Der <b>Erlös-Mix</b> verteilt die Einnahmen auf Spieltag, TV und Vermarktung – die drei Anteile ergeben zusammen etwa 0,9 (der Rest sind Prämien und Beiträge).</Explain>
-      <div className="ed-split even">
-        <TableEditor rows={e.anchors} onChange={onChange} searchKeys={['year']} title="Stützwerte"
+    <div className="ed-series-grid">
+      <SeriesBox title="Umsatz eines Erstligisten" explain={<>Typischer Jahresumsatz eines Vereins der 1. Liga in EUR; zwischen den Stützwerten wird interpoliert. Bestimmt die Geldmenge im Fußball über die Zeit.</>}>
+        <SeriesTable rows={e.anchors} onChange={onChange} csvName="revenue-anchors"
           cols={[{ key: 'year', label: 'Jahr', type: 'number', width: 80 }, { key: 'value', label: 'Umsatz EUR', type: 'number', width: 140 }]}
           makeRow={() => ({ year: (e.anchors[e.anchors.length - 1]?.year ?? 2025) + 5, value: e.anchors[e.anchors.length - 1]?.value ?? 100_000_000 })} />
-        <TableEditor rows={e.revenueMix} onChange={onChange} searchKeys={['year']} title="Erlös-Mix"
+      </SeriesBox>
+      <SeriesBox title="Erlös-Mix" explain={<>Anteile der Einnahmen aus Spieltag, TV und Vermarktung. Zusammen etwa 0,9, der Rest sind Prämien und Beiträge.</>}>
+        <SeriesTable rows={e.revenueMix} onChange={onChange} csvName="revenue-mix"
           cols={[
             { key: 'year', label: 'Jahr', type: 'number', width: 80 }, { key: 'matchday', label: 'Spieltag', type: 'number', step: 0.01, width: 90 },
             { key: 'tv', label: 'TV', type: 'number', step: 0.01, width: 90 }, { key: 'commercial', label: 'Vermarktung', type: 'number', step: 0.01, width: 90 },
           ]}
           makeRow={() => ({ year: (e.revenueMix[e.revenueMix.length - 1]?.year ?? 2025) + 5, matchday: 0.15, tv: 0.45, commercial: 0.3 })} />
-      </div>
-      <Explain>Die <b>Rekordablösen</b> sind eine weiche Obergrenze für Transfers: Spitzenablöse eines Jahres in EUR, international und für deutsche Vereine. Marktwerte und Forderungen richten sich danach; einzelne Spitzengeschäfte dürfen die Kurve übertreffen. Nach dem letzten Jahr wächst sie um 3,5 % pro Jahr.</Explain>
-      <TableEditor rows={e.transferRecords} onChange={onChange} searchKeys={['year']} title="Rekordablösen"
-        cols={[{ key: 'year', label: 'Jahr', type: 'number', width: 80 }, { key: 'world', label: 'International EUR', type: 'number', width: 150 }, { key: 'germany', label: 'Deutschland EUR', type: 'number', width: 150 }]}
-        makeRow={() => { const l = e.transferRecords![e.transferRecords!.length - 1]; return { year: (l?.year ?? 2025) + 5, world: l?.world ?? 100_000_000, germany: l?.germany ?? 50_000_000 }; }} />
+      </SeriesBox>
+      <SeriesBox title="Rekordablösen" explain={<>Weiche Obergrenze für Transfers: Spitzenablöse eines Jahres in EUR, international und für deutsche Vereine. Marktwerte richten sich danach; nach dem letzten Jahr wächst die Kurve um 3,5 % pro Jahr.</>}>
+        <SeriesTable rows={e.transferRecords} onChange={onChange} csvName="transfer-records"
+          cols={[{ key: 'year', label: 'Jahr', type: 'number', width: 80 }, { key: 'world', label: 'International EUR', type: 'number', width: 150 }, { key: 'germany', label: 'Deutschland EUR', type: 'number', width: 150 }]}
+          makeRow={() => { const l = e.transferRecords![e.transferRecords!.length - 1]; return { year: (l?.year ?? 2025) + 5, world: l?.world ?? 100_000_000, germany: l?.germany ?? 50_000_000 }; }} />
+      </SeriesBox>
     </div>
   );
 }
@@ -148,19 +205,22 @@ export function EconomySection({ ds, onChange }: P) {
 export function HistorySection({ ds, onChange }: P) {
   const h = ds.history;
   return (
-    <div className="ed-section">
-      <Explain>Besondere Zeitabschnitte: das Ende des Pokalsieger-Wettbewerbs, Zeiträume mit Zuschauer-Beschränkungen (Faktor 0 = Spiele ohne Publikum) und Schwankungen des TV-Markts (1 = normal).</Explain>
-      <FieldForm obj={h as unknown as Record<string, unknown>} onChange={onChange} cols={[
-        { key: 'cupWinnersCupLastSeason', label: 'Letzte Saison Pokalsieger-Pokal', type: 'number', hint: 'Startjahr, z. B. 1998 = 1998/99' },
-      ]} />
-      <div className="ed-split even">
-        <TableEditor rows={h.attendanceRestrictions} onChange={onChange} searchKeys={['from']} title="Zuschauer-Beschränkungen"
+    <div className="ed-series-grid">
+      <SeriesBox title="Zuschauer-Beschränkungen" explain={<>Zeiträume mit weniger Publikum. Faktor 0 = Spiele ohne Zuschauer, 0,5 = halbe Auslastung. Datum als JJJJ-MM-TT.</>}>
+        <SeriesTable rows={h.attendanceRestrictions} onChange={onChange} csvName="attendance-restrictions"
           cols={[{ key: 'from', label: 'Von', width: 110, hint: 'JJJJ-MM-TT' }, { key: 'to', label: 'Bis', width: 110 }, { key: 'factor', label: 'Faktor', type: 'number', step: 0.05, width: 80 }]}
           makeRow={() => ({ from: '2040-01-01', to: '2040-06-30', factor: 0.5 })} />
-        <TableEditor rows={h.tvMarket} onChange={onChange} searchKeys={['year']} title="TV-Markt"
+      </SeriesBox>
+      <SeriesBox title="TV-Markt" explain={<>Schwankungen der TV-Erlöse je Jahr: 1 = normal, 0,8 = Einbruch, 1,2 = Boom.</>}>
+        <SeriesTable rows={h.tvMarket} onChange={onChange} csvName="tv-market"
           cols={[{ key: 'year', label: 'Jahr', type: 'number', width: 80 }, { key: 'factor', label: 'Faktor', type: 'number', step: 0.05, width: 80 }]}
           makeRow={() => ({ year: 2040, factor: 1 })} />
-      </div>
+      </SeriesBox>
+      <SeriesBox title="Pokalsieger-Wettbewerb" explain={<>Letzte Saison des Europapokals der Pokalsieger (Startjahr, 1998 = 1998/99). Danach spielen die Pokalsieger im Europa-Pokal.</>}>
+        <div className="ed-series-t"><FieldForm obj={h as unknown as Record<string, unknown>} onChange={onChange} cols={[
+          { key: 'cupWinnersCupLastSeason', label: 'Letzte Saison', type: 'number' },
+        ]} /></div>
+      </SeriesBox>
     </div>
   );
 }
