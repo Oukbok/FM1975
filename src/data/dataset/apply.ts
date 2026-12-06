@@ -1,3 +1,4 @@
+import { upgradeDataset } from './upgrade';
 // =============================================================================
 // Datensatz anwenden: ersetzt die Tabellen im Speicher (in place), damit alle
 // Module, die sie importieren, automatisch die neuen Werte sehen.
@@ -95,6 +96,8 @@ function replaceRecord<T>(target: Record<string, T>, src: Record<string, T> | un
 /** Wendet einen Datensatz an (oder den eingebauten, wenn `ds` fehlt). */
 export function applyDataset(ds: Dataset | null): void {
   const base = builtinDataset(); // sichert zuerst den unveränderten Code-Stand
+  // Alte Datensätze um neue eingebaute Einträge ergänzen (upgrade.ts; bewusst gelöschte bleiben weg).
+  if (ds) upgradeDataset(ds, base);
   const d = ds ?? base;
   activeId = d.meta?.id ?? BUILTIN_ID;
   activeCosmetics = { crests: d.crests ?? {}, crestEras: d.crestEras ?? {}, kits: d.kits ?? {} };

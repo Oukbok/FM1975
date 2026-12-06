@@ -58,6 +58,7 @@ export function diffDataset(std: Dataset, cur: Dataset, limit = 2000): { changes
     }
     if (isObj(s) && isObj(c)) {
       for (const k of new Set([...Object.keys(s), ...Object.keys(c)])) {
+        if (!path.length && k === 'removed') continue; // Merkliste gelöschter Einträge (upgrade.ts), keine Inhaltsänderung
         if (!(k in c) || c[k] === undefined) { if (s[k] !== undefined) add({ kind: 'removed', path: [...path, k], before: s[k], revert: () => { c[k] = clone(s[k]); } }); continue; }
         if (!(k in s) || s[k] === undefined) { add({ kind: 'added', path: [...path, k], after: c[k], revert: () => { delete c[k]; } }); continue; }
         walk(s[k], c[k], [...path, k], (v) => { c[k] = v; }, () => { delete c[k]; });

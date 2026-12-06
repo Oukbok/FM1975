@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { markRemoved } from '../../data/dataset/upgrade';
 import Icon from '../../components/Icon';
 import { Dataset } from '../../data/dataset/schema';
 import { BUILTIN_LEGENDS, completeLegends, fitPotentialToStars, starPotRange, type LegendDef } from '../../data/legends';
@@ -59,7 +60,7 @@ export function LegendsSection({ ds, onChange }: P) {
     rows.push(l); setFilter(EMPTY_FILTER); setSel(rows.length - 1); setTab('person'); changed();
   };
   const copy = () => { if (!cur) return; rows.splice(sel! + 1, 0, duplicateRow(rows, cur)); setSel(sel! + 1); changed(); };
-  const del = () => { if (sel == null) return; rows.splice(sel, 1); setSel(rows.length ? Math.min(sel, rows.length - 1) : null); changed(); };
+  const del = () => { if (sel == null) return; markRemoved(ds, `legend:${rows[sel].id}`); rows.splice(sel, 1); setSel(rows.length ? Math.min(sel, rows.length - 1) : null); changed(); };
 
   return (
     <div className="ed-rec ed-legends">
@@ -80,7 +81,7 @@ export function LegendsSection({ ds, onChange }: P) {
             <BackstoryBar ds={ds} onChange={onChange} />
           </div>
           <LegendList ds={ds} rows={rows} sel={sel} onSelect={setSel} startYear={year} filter={filter} setFilter={setFilter} onAdd={add}
-            onBulk={changed} onBulkDelete={(ids) => { const id = cur?.id; for (let i = rows.length - 1; i >= 0; i--) if (ids.has(rows[i].id)) rows.splice(i, 1); const k = id && !ids.has(id) ? rows.findIndex((l) => l.id === id) : -1; setSel(k >= 0 ? k : rows.length ? 0 : null); changed(); }} />
+            onBulk={changed} onBulkDelete={(ids) => { const id = cur?.id; for (let i = rows.length - 1; i >= 0; i--) if (ids.has(rows[i].id)) { markRemoved(ds, `legend:${rows[i].id}`); rows.splice(i, 1); } const k = id && !ids.has(id) ? rows.findIndex((l) => l.id === id) : -1; setSel(k >= 0 ? k : rows.length ? 0 : null); changed(); }} />
         </div>
       </div>
       <div className="ed-box ed-rec-card">

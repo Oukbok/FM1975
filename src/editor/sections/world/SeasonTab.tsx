@@ -5,6 +5,7 @@
 // ebenso. Datenformat unverändert (`worldData[land].seasons[jahr]`, docs/specs/WORLD_DATA_SPEC.md).
 // Für Tests: Wurzel `[data-act=wd-season]`, Listen `.ed-sl[data-tier]`, Einträge `.ed-sl-it[data-id]`.
 // =============================================================================
+import { markRemoved } from '../../../data/dataset/upgrade';
 import Icon from '../../../components/Icon';
 import type { Dataset } from '../../../data/dataset/schema';
 import { euroCompName } from '../../../data/euroFormats';
@@ -60,7 +61,7 @@ export function SeasonTab({ ds, cc, entry, year, setYear, onChange }: { ds: Data
       <b>{seasonLabelOf(year)}</b>
       <button type="button" className="ed-ib" aria-label="Saison vor" title="Saison vor" disabled={year >= 2025} onClick={() => setYear(year + 1)}><Icon name="navNext" size={16} /></button>
       <span className="ed-hint">{row ? 'Daten vorhanden' : 'keine Daten'}</span>
-      {row && <button type="button" className="b3 b3-s ed-sn-del" data-act="wd-season-del" onClick={() => { delete entry.seasons[year]; onChange(); }}>Saison entfernen</button>}
+      {row && <button type="button" className="b3 b3-s ed-sn-del" data-act="wd-season-del" onClick={() => { delete entry.seasons[year]; markRemoved(ds, `season:${cc}:${year}`); onChange(); }}>Saison entfernen</button>}
     </div>
   );
   if (!row) {
@@ -69,6 +70,7 @@ export function SeasonTab({ ds, cc, entry, year, setYear, onChange }: { ds: Data
         {nav}
         <div className="ed-explain">Für {seasonLabelOf(year)} gibt es keine Daten. Ohne Daten nimmt das Spiel die nächstgelegene Saison (nach der letzten Saison wird fortgeschrieben).</div>
         <button type="button" className="b3 b3-s" data-act="wd-season-new" onClick={() => {
+          if (ds.removed) ds.removed = ds.removed.filter((k) => k !== `season:${cc}:${year}`);
           const base = prev != null ? (entry.seasons[prev] as SeasonRow) : { t1: [] };
           entry.seasons[year] = { t1: [...base.t1], ...(base.t2 ? { t2: [...base.t2] } : {}), ...(base.t2b ? { t2b: [...base.t2b] } : {}) };
           onChange();
