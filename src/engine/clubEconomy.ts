@@ -24,6 +24,7 @@ import { createPlayer } from './playerFactory';
 import { refreshOverall } from './development';
 import { book, WAGE_OVERHEAD } from './finances';
 import { recordTransfer } from './history';
+import { squadSizeFor } from './squadSize';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -265,7 +266,6 @@ export const AI_WAGE_QUOTA = 0.71;
 export const AI_RESERVE = 0.1;
 /** Anteil des Überschusses, den KI-Vereine mit Kaderplanung in Gelände/Stadion stecken. */
 const AI_BUILD_SHARE = 0.25;
-const MAX_SQUAD = 25;
 
 function squadRankValue(c: Club, players: Record<string, Player>, rank: number): number {
   const ovr = c.playerIds.map((id) => players[id]?.overall ?? 0).sort((a, b) => b - a);
@@ -353,7 +353,8 @@ function secureKeepers(c: Club, league: Club[], ctx: AiEconomyContext, scale: nu
 
 /** Schwächsten/ältesten überzähligen Spieler abgeben (ablösefrei ins Ausland). */
 function trimSquad(c: Club, ctx: AiEconomyContext): void {
-  while (c.playerIds.length > MAX_SQUAD) {
+  const max = squadSizeFor(c.id, ctx.year, ctx.tier ?? 1, c.reputation ?? 65).max + 2;
+  while (c.playerIds.length > max) {
     const keepers = keeperCount(c, ctx.players);
     const worst = c.playerIds.map((id) => ctx.players[id])
       .filter((p) => p && !(p.naturalPosition === 'TW' && keepers <= MIN_KEEPERS))
@@ -470,7 +471,7 @@ export function runAiEconomy(ctx: AiEconomyContext): string[] {
       const domestic = Math.round(sell.contract.transferValue * scale);
       // Käufer: reichster KI-Verein mit Platz und Geld, sonst Ausland (zahlt nach der Weltkurve).
       const buyer = league
-        .filter((b) => b.id !== c.id && isAi(b) && !hasTransferBan(b, ctx.season) && b.playerIds.length < MAX_SQUAD
+        .filter((b) => b.id !== c.id && isAi(b) && !hasTransferBan(b, ctx.season) && b.playerIds.length < squadSizeFor(b.id, ctx.year, ctx.tier ?? 1, b.reputation ?? 65).max
           && b.finances.balance - domestic > 0.3 * lastRevenue(b, ctx.year, ctx.tier) && (ctx.room?.(b, sell) ?? true))
         .sort((a, b) => b.finances.balance - a.finances.balance)[0] ?? null;
       const abroad = Math.round(Math.max(sell.contract.transferValue, cappedMarketValue(baseMarketValue(sell), ctx.year, 'world') * 0.8) * scale);
@@ -495,7 +496,7 @@ export function runAiEconomy(ctx: AiEconomyContext): string[] {
       const domestic = Math.round(sell.contract.transferValue * scale);
       const wish = marketWage(sell, ctx.year);
       const buyer = league
-        .filter((b) => b.id !== c.id && isAi(b) && !hasTransferBan(b, ctx.season) && b.playerIds.length < MAX_SQUAD
+        .filter((b) => b.id !== c.id && isAi(b) && !hasTransferBan(b, ctx.season) && b.playerIds.length < squadSizeFor(b.id, ctx.year, ctx.tier ?? 1, b.reputation ?? 65).max
           && b.finances.balance - domestic > 0.3 * lastRevenue(b, ctx.year, ctx.tier) && (ctx.room?.(b, sell) ?? true)
           && aiWageRoom(b, ctx.players) >= wish * clubWageLevel(b, ctx.year))
         .sort((a, b) => b.finances.balance - a.finances.balance)[0] ?? null;

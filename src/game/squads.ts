@@ -15,6 +15,7 @@ import { GEM_CHANCE_YOUNG_PRO, maybeMakeGem } from '../engine/gems';
 import { FIXED_SHIRTS_FROM, numberClub, shirtSeasonOf } from '../engine/shirtNumbers';
 import { freezeRetired } from './formerPlayers';
 import { aiForeignFull } from './aiForeign';
+import { clubSquadSize } from './squadSizeGame';
 
 const TEMPLATE: Position[] = ['TW', 'TW', 'LIB', 'IV', 'IV', 'RV', 'LV', 'DM', 'ZM', 'ZM', 'OM', 'RA', 'LA', 'MS', 'MS', 'HS', 'ZM', 'LV', 'IV', 'RM'];
 export const MIN_SQUAD = 20;
@@ -209,8 +210,9 @@ export function manageSquads(game: Game, date: string, autoManageMine = false): 
     }
     if (club.id === mine && !autoManageMine) continue;
 
-    // 2) Zu große Kader verkleinern (schwächste Ältere zuerst)
-    while (club.playerIds.length > MAX_SQUAD) {
+    // 2) Zu große Kader verkleinern (schwächste Ältere zuerst) – Grenze je Epoche und Verein (game/squadSizeGame.ts)
+    const size = clubSquadSize(game, club, date);
+    while (club.playerIds.length > size.max + 2) {
       const worst = club.playerIds.map((id) => game.players[id]).filter((p) => p
           && !(p.naturalPosition === 'TW' && club.playerIds.filter((x) => game.players[x]?.naturalPosition === 'TW').length <= 2))
         .sort((a, b) => (a.overall - a.age * 0.5) - (b.overall - b.age * 0.5))[0];
@@ -223,7 +225,7 @@ export function manageSquads(game: Game, date: string, autoManageMine = false): 
     // 3) Nachrücker für KI-Vereine. Mit Manager-KI nur bis zur Notgrenze – den Rest
     //    regeln Transfers und Jugend im Sommer (game/aiClubs.ts), aufgefüllt wird
     //    erst wieder zum Ende des Transferfensters.
-    fillSquad(game, club, date, isLeagueClub(club) ? AI_SEASON_MIN : MIN_SQUAD, anchor);
+    fillSquad(game, club, date, isLeagueClub(club) ? AI_SEASON_MIN : size.min, anchor);
   }
 
   if (retiredMine.length) {

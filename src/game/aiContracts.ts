@@ -32,6 +32,7 @@ import { MIN_SQUAD, repairSquadLists, wageRatioOf } from './squads';
 import { logRenewal } from './transferLog';
 import { Game } from './state';
 import { aiForeignRoom } from './aiForeign';
+import { clubSquadSize } from './squadSizeGame';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
@@ -149,16 +150,17 @@ export function aiBosmanSales(g: Game, today: string, rng: () => number = Math.r
   const busy = new Set((g.transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
   let sold = 0;
   for (const seller of clubs) {
-    if (seller.playerIds.length <= MIN_SQUAD) continue;
+    const sellerMin = clubSquadSize(g, seller, today).min;
+    if (seller.playerIds.length <= sellerMin) continue;
     const squad = squadOf(g, seller);
     const cands = squad.filter((p) => p.contract.refused && !p.contract.preContractClubId && !p.loan && !busy.has(p.id)
       && monthsLeftOf(p, today) > 0 && monthsLeftOf(p, today) <= (winter ? 6 : 12));
     for (const p of cands) {
-      if (seller.playerIds.length <= MIN_SQUAD || rng() > (winter ? 0.4 : 0.5)) continue;
+      if (seller.playerIds.length <= sellerMin || rng() > (winter ? 0.4 : 0.5)) continue;
       const months = monthsLeftOf(p, today);
       const group = GROUP_OF[p.naturalPosition];
       // Abnehmer im Inland: Bedarf, Budget, Spieler will.
-      const buyers = clubs.filter((b) => b.id !== seller.id && b.playerIds.length < 26 && (b.reputation ?? 0) >= (seller.reputation ?? 0) - 6 && aiForeignRoom(g, b, p))
+      const buyers = clubs.filter((b) => b.id !== seller.id && b.playerIds.length < clubSquadSize(g, b, today).max && (b.reputation ?? 0) >= (seller.reputation ?? 0) - 6 && aiForeignRoom(g, b, p))
         .map((b) => {
           const a = assessSquad(squadOf(g, b), b.tactics?.formation);
           const need = a.groups[group];
@@ -208,7 +210,7 @@ export function aiPreContracts(g: Game, today: string): void {
       if (hashRand(`${p.id}|pre|${today}`) >= chance) continue;
       // Abnehmer für die neue Saison: KI-Vereine, bei denen er zu den besten 14 gehören würde
       // (Kadergröße im Winter zählt nicht – zum 1. Juli wird ohnehin umgebaut).
-      const cands = Object.values(g.clubs).filter((b) => b.id !== club.id && isAiClub(g, b) && b.playerIds.length < 30 && aiForeignRoom(g, b, p)
+      const cands = Object.values(g.clubs).filter((b) => b.id !== club.id && isAiClub(g, b) && b.playerIds.length < clubSquadSize(g, b, today).max + 3 && aiForeignRoom(g, b, p)
         && (b.reputation ?? 60) >= (club.reputation ?? 60) - 10
         && p.overall >= (squadOf(g, b).map((x) => x.overall).sort((a, z) => z - a)[15] ?? 0));
       // Wer abgelehnt hat, will weg und ist weniger wählerisch als ein Spieler, der eigentlich bleiben könnte.

@@ -1,4 +1,5 @@
 import { lowerTierLevel } from './lowerTiers';
+import { squadSizeFor } from '../engine/squadSize';
 import { liberoTrainOut, setFormationYear } from './formations';
 import { datasetCrest, datasetKits } from './dataset/apply';
 // =============================================================================
@@ -61,6 +62,8 @@ const SQUAD_TEMPLATE: Position[] = [
   'MS', 'MS', 'HS',
   'ZM', 'LV',
 ];
+/** Weitere Plätze bis zur Kadergröße der Epoche (Reihenfolge = Bedarf eines breiteren Kaders). */
+const SQUAD_EXTRA: Position[] = ['IV', 'ZM', 'MS', 'RV', 'TW', 'DM', 'RA', 'IV', 'LA', 'OM', 'ZM', 'MS', 'DM', 'LV'];
 
 // -----------------------------------------------------------------------------
 // Attribut-Erzeugung
@@ -281,6 +284,8 @@ function buildClubFromSeed(
   currentDate: string,
   players: Record<string, Player>,
   youthPlayers: Record<string, Player>,
+  /** Liga-Ebene (1 = 1. Liga) für die Kadergröße der Epoche (engine/squadSize.ts). */
+  tier = 1,
 ): Club {
   const playerIds: string[] = [];
   const strengthBase = 35 + Math.round(seed.reputation * 0.5);
@@ -293,6 +298,14 @@ function buildClubFromSeed(
     players[p.id] = p;
     playerIds.push(p.id);
   });
+  // Kadergröße der Epoche und des Vereins (Wunsch Pascal 12/2026): Ergänzungsspieler etwas schwächer.
+  const want = squadSizeFor(seed.id, Number(currentDate.slice(0, 4)), tier, seed.reputation).target;
+  for (let i = 0; playerIds.length < want; i++) {
+    const p = makePlayer(seed.id, SQUAD_TEMPLATE.length + i, SQUAD_EXTRA[i % SQUAD_EXTRA.length], strengthBase - 3, shirt++);
+    p.contract.weeklyWage = Math.max(1, Math.round(p.contract.weeklyWage * 0.7)); // Ergänzungsspieler verdienen weniger
+    players[p.id] = p;
+    playerIds.push(p.id);
+  }
 
   // Verteilungs-Deckel: max. 2 Spieler mit 5.0 Sternen pro Verein.
   // Überzählige Ausnahmetalente werden auf 4.75 Sterne herabgestuft.
@@ -400,7 +413,7 @@ export function buildProClub(
   };
   setGenDate(currentDate);
   try {
-    const club = buildClubFromSeed(seed, managedClubId, currentDate, players, youthPlayers);
+    const club = buildClubFromSeed(seed, managedClubId, currentDate, players, youthPlayers, tier);
     club.stadium.averageAttendanceRate = Math.max(0.3, Math.min(0.85, 0.3 + (src.strength - 58) * 0.025 + rng() * 0.08));
     club.stadium.ticketPrice = Math.max(4, Math.min(9, Math.round(src.strength / 9)));
     club.reputation = low ? lt.reputation : Math.max(40, Math.min(80, Math.round(src.strength - 6)));

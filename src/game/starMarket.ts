@@ -31,6 +31,7 @@ import { sellAbroad } from './aiOffers';
 import { seededRng } from './legendFactory';
 import { clubPower } from './worldInvestors';
 import { OVERSEAS_MARKET } from '../data/worldInvestors';
+import { clubSquadSize } from './squadSizeGame';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
@@ -144,7 +145,7 @@ export function worldBuysFromLeague(g: Game, today: string): number {
       if (rng() >= 0.1 * era * clamp((p.overall - minOv + 1) / 6, 0.3, 1.5)) continue;
       const ageOk = (b: { country: string }) => { const m = OVERSEAS_MARKET[b.country]; return m ? p.age >= m.age[0] && p.age <= m.age[1] : p.age <= 29; };
       const to = buyers.filter((b) => ageOk(b) && (b.strength >= p.overall - 3 || (b.pw >= 1.6 && b.strength >= p.overall - 9)) && b.strength > level + 1 - (b.pw >= 1.6 ? 4 : 0) && !eastClosed(land, b.country, year));
-      if (!to.length || club.playerIds.length <= 18 || !aiCanLose(g, club, p)) continue;
+      if (!to.length || club.playerIds.length < clubSquadSize(g, club).min - 1 || !aiCanLose(g, club, p)) continue;
       // Nach Kaufkraft gewichtet (statt gleich verteilt unter den acht Stärksten).
       const top = to.slice(0, 10), tot = top.reduce((s, x) => s + Math.pow(x.pw, 1.5), 0);
       let pick = rng() * tot, b = top[top.length - 1];

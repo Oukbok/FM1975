@@ -38,7 +38,8 @@ import { coachClubs, coachSeasonReview, ensureCoaches, weeklyCoachPressure } fro
 import { worldHeadsDaily, worldHeadsSeasonEnd } from './worldCoaches';
 import { transferPlayer } from './contracts';
 import { sellAbroad } from './aiOffers';
-import { fillSquad, leagueAnchor, MAX_SQUAD, MIN_SQUAD, wageRatioOf } from './squads';
+import { fillSquad, leagueAnchor, wageRatioOf } from './squads';
+import { clubSquadSize } from './squadSizeGame';
 import { Game } from './state';
 import { aiYouthInvest } from './youthInvest';
 import { willJoin } from './playerWishesGame';
@@ -80,8 +81,6 @@ export function aiMarketEra(year: number): { summer: number; season: number; win
   if (year < 2005) return { summer: 6, season: 8, winter: 2, act: 0.7, pAbroad: 0.5, keep: 25, need: 6 };
   return { summer: 7, season: 10, winter: 3, act: 0.75, pAbroad: 0.55, keep: 25, need: 5 };
 }
-/** Größter Kader, mit dem noch eingekauft wird. */
-const BUY_SQUAD_MAX = 26;
 
 const sim = (g: Game) => !!(g as any).simAutoManage;
 /** Wird der Verein von der KI geführt? */
@@ -176,7 +175,7 @@ function marketRound(g: Game, today: string, winter: boolean, rng: () => number)
     g, today, year, winter, rng, busy,
     leagueRef: levels[Math.floor(levels.length * 0.6)] ?? 72,
     anchor: leagueAnchor(g),
-    pool: clubs.filter((c) => c.playerIds.length > MIN_SQUAD - 1).flatMap((c) => squadOf(g, c)),
+    pool: clubs.filter((c) => c.playerIds.length >= clubSquadSize(g, c, today).min).flatMap((c) => squadOf(g, c)),
   };
   const firstSummer = !winter && today.slice(5) === '07-03';
   const era = aiMarketEra(year);
@@ -191,16 +190,18 @@ function marketRound(g: Game, today: string, winter: boolean, rng: () => number)
       // Mit `simManualBuild` (Manager-Autopilot, tests/simManager.ts) baut der Manager die eigene Akademie selbst.
       if (!(club.id === g.managedClubId && (g as { simManualBuild?: boolean }).simManualBuild)) aiYouthInvest(g, club, today, lastRevenue(club, year));
     }
+    // Kadergröße je Epoche und Verein (game/squadSizeGame.ts, Wunsch Pascal 12/2026).
+    const size = clubSquadSize(g, club, today);
     // Zu große Kader: Überzählige abgeben (unterklassig/Ausland).
-    if (club.playerIds.length > BUY_SQUAD_MAX) sellSurplus(g, club, a, today, 1);
-    else if (!winter && club.playerIds.length >= 24) releaseVeteran(g, club, squad, a, today);
+    if (club.playerIds.length > size.max) sellSurplus(g, club, a, today, 1);
+    else if (!winter && club.playerIds.length >= size.target) releaseVeteran(g, club, squad, a, today);
     // Sommer: Wer mehr Spieler hat, als er braucht, gibt einen Ergänzungsspieler ab (Platz für Zugänge).
-    if (!winter && club.playerIds.length > era.keep && rng() < 0.5) sellSurplus(g, club, a, today, 1);
+    if (!winter && club.playerIds.length > size.target && (club.playerIds.length > size.target + 1 || rng() < 0.5)) sellSurplus(g, club, a, today, 1);
     const got = m.arrivals[club.id] ?? 0;
     // Topvereine holen im Sommer gezielt Stars kleinerer Vereine (game/aiStarMarket.ts).
     if (!winter && got < era.summer && poachStar(ctx, club, a)) { m.arrivals[club.id] = got + 1; continue; }
     // Zu dünner Kader: Breite hat Vorrang vor Grenzen und Zufall (sonst füllen generierte Nachrücker auf).
-    const short = !winter && club.playerIds.length < MIN_SQUAD;
+    const short = !winter && club.playerIds.length < size.min;
     if (!short && (got >= era.season || (!winter && got >= era.summer) || (winter && got >= winterBase(m, club) + era.winter))) continue;
     const need = a.order[0];
     if (!need || need.score < (winter ? 14 : short ? 4 : era.need)) continue;
@@ -230,7 +231,7 @@ function actOnNeed(ctx: RoundCtx, club: Club, a: SquadAssessment, need: GroupNee
   const phil = club.coach?.philosophy ?? 'ausgewogen';
   const want = targetStrength(a, need);
   const prospect = bestProspect(ctx.g, club, need.group);
-  const canBuy = club.playerIds.length < BUY_SQUAD_MAX && club.finances.transferBudget > 0 && !hasTransferBan(club, ctx.g.season);
+  const canBuy = club.playerIds.length < clubSquadSize(ctx.g, club, ctx.today).max && club.finances.transferBudget > 0 && !hasTransferBan(club, ctx.g.season);
   // Jugend zuerst, wenn das Talent reicht (für Breite) oder der Trainer auf Jugend setzt.
   const youthBar = need.quality ? want.min : want.min - (phil === 'jugend' ? 4 : phil === 'einkauf' ? -2 : 2);
   if (prospect && prospect.overall >= youthBar && (phil !== 'einkauf' || !canBuy)) return promote(ctx, club, prospect, need);
@@ -278,8 +279,9 @@ function philosophyYouth(g: Game, club: Club, a: SquadAssessment, today: string,
     .filter((p): p is Player => !!p && p.age >= 18 && p.potentialStars >= 3.5 && p.overall >= a.level - 12)
     .sort((x, y) => y.potentialStars - x.potentialStars || y.overall - x.overall);
   for (const p of cands.slice(0, n)) {
-    if (club.playerIds.length >= MAX_SQUAD) break;
-    if (promoteYouth(club, p.id, g.players, g.youthPlayers, MAX_SQUAD, g.calendar.currentDate).ok) m.arrivals[club.id] = (m.arrivals[club.id] ?? 0) + 1;
+    const max = clubSquadSize(g, club).target + 1;
+    if (club.playerIds.length >= max) break;
+    if (promoteYouth(club, p.id, g.players, g.youthPlayers, max, g.calendar.currentDate).ok) m.arrivals[club.id] = (m.arrivals[club.id] ?? 0) + 1;
   }
   void today;
 }
@@ -333,7 +335,7 @@ function buyDomestic(ctx: RoundCtx, buyer: Club, a: SquadAssessment, need: Group
   const ranked = cands.map((p) => ({ p, s: score(p) })).sort((x, y) => y.s - x.s).slice(0, 4);
   for (const { p } of ranked) {
     const seller = g.clubs[p.clubId];
-    if (!seller || !isAiClub(g, seller) || seller.playerIds.length <= MIN_SQUAD - 1 || !aiCanLose(g, seller, p)) continue;
+    if (!seller || !isAiClub(g, seller) || seller.playerIds.length < clubSquadSize(g, seller).min || !aiCanLose(g, seller, p)) continue;
     const sSquad = squadOf(g, seller);
     const pos = sellerPosition(p, seller, buyer, { year, monthsLeft: monthsLeftOf(p, today), bosman: bosmanActive(today), squad: sSquad, rival: false, scope: 'germany' });
     if (pos.untouchable && (buyer.reputation ?? 0) < (seller.reputation ?? 0) + 8) continue;
@@ -470,7 +472,7 @@ export function aiForeignTrim(g: Game, club: Club, today: string): boolean {
   const year = quotaYear(g);
   const squad = squadOf(g, club);
   const kind = quotaExcess(squad, year);
-  if (!kind || (kind === 'national' && club.playerIds.length <= MIN_SQUAD + 2)) return false;
+  if (!kind || (kind === 'national' && club.playerIds.length <= clubSquadSize(g, club).min + 2)) return false;
   const busy = new Set((g.transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
   const p = squad.filter((x) => quotaCulprit(x, kind, year) && !x.loan && !x.contract.preContractClubId && !busy.has(x.id))
     .sort((x, y) => (x.overall - x.age * 0.3) - (y.overall - y.age * 0.3))[0];
@@ -500,8 +502,9 @@ export function aiWindowClose(g: Game, today: string): string[] {
   const year = Number(today.slice(0, 4));
   for (const club of aiClubs(g)) {
     const a = assessSquad(squadOf(g, club), club.tactics?.formation);
-    if (club.playerIds.length > MAX_SQUAD + 1) sellSurplus(g, club, a, today, club.playerIds.length - MAX_SQUAD - 1);
-    if (!winter) fillSquad(g, club, today, MIN_SQUAD);
+    const size = clubSquadSize(g, club, today);
+    if (club.playerIds.length > size.max + 1) sellSurplus(g, club, a, today, club.playerIds.length - size.max - 1);
+    if (!winter) fillSquad(g, club, today, size.min);
     if (club.coach) club.tactics = coachTactics(club, g.players, club.coach, year);
   }
   const news = [...m.news];
@@ -519,7 +522,7 @@ export function aiWindowClose(g: Game, today: string): string[] {
 export function needBidders(g: Game, p: Player, fee: number): Club[] {
   const group = GROUP_OF[p.naturalPosition];
   return aiClubs(g)
-    .filter((c) => c.id !== p.clubId && c.id !== g.managedClubId && c.finances.transferBudget >= fee && c.playerIds.length < BUY_SQUAD_MAX && aiForeignRoom(g, c, p))
+    .filter((c) => c.id !== p.clubId && c.id !== g.managedClubId && c.finances.transferBudget >= fee && c.playerIds.length < clubSquadSize(g, c).max && aiForeignRoom(g, c, p))
     .map((c) => {
       const a = assessSquad(squadOf(g, c), c.tactics?.formation);
       const need = a.groups[group];
