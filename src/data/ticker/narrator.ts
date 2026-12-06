@@ -421,7 +421,7 @@ export class Narrator {
       return out;
     }
     if (scored) {
-      out.push(this.line(ev, this.sp.say(side === 'home' ? 'after_goal_home' : 'after_goal_away', c), 'color'));
+      out.push(this.line(ev, this.sp.say(`after_${ch.ownGoal ? 'owngoal' : 'goal'}_${side}`, c), 'color'));
       if (this.rnd() < 0.7) out.push(this.line(ev, this.sp.say('after_goal_ctx', c), 'color'));
     } else if (ch.big && ch.outcome === 'saved' && this.rnd() < 0.45) out.push(this.line(ev, this.sp.say('after_save', c), 'color'));
     else if (ch.big && this.rnd() < 0.55) out.push(this.line(ev, this.sp.say('after_miss', c), 'color'));
