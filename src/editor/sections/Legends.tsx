@@ -10,6 +10,7 @@ import { PhotoGallery, PhotoRightsNote } from '../PhotoGallery';
 import { legendPhotoSet } from './Photos';
 import { PortraitEditor } from '../PortraitEditor';
 import { FACE_OPTIONS } from '../../data/faceGroups';
+import { LegendCareer } from './LegendCareer';
 
 // =============================================================================
 // STARSPIELER der Fußballgeschichte (Datensatz-Feld `legendsV2`, früher „Ausnahmetalente“).
@@ -63,6 +64,7 @@ export function LegendsSection({ ds, onChange }: P) {
     <div className="ed-section">
       <Explain>Starspieler der Fußballgeschichte und eigene Starspieler (beliebig viele über „Hinzufügen“) erscheinen in jedem neuen Spielstand (Option beim Spielstart, Standard an) – still, ohne Nachricht oder Markierung. Dazu entstehen in jedem Jahrgang weltweit zufällige Starspieler. Unter <b>Erscheinen</b> legst du Jahr, Verein und Bedingungen fest (z. B. nur bei Ansehen ≥ 80, sonst zufällig). Mit 15 tauchen sie in der Jugend eines Vereins ihres Heimatlandes auf (Spieler aus Übersee wachsen unsichtbar auf und wechseln im üblichen Alter nach Europa), ältere spielen beim Spielstart schon bei passenden Vereinen. <b>Verein leer</b> = zufällig, Vereine mit besserer Jugendarbeit (meist 1. Liga) sind wahrscheinlicher. Die <b>Sterne</b> (0,5–5, halbe Schritte) legen das Potenzial zum Karrierestart fest ({STAR_TEXT}); <b>5 Sterne</b> = Jahrhunderttalent. Richtwerte nach Ligen: 3,5 ★ gute Erstligaspieler, 3 ★ Stammspieler einer 1. Liga, 2,5 ★ schwächere 1. Liga/Spitze 2. Liga, 2 ★ 2./3. Liga, 1,5 ★ 3./4. Liga, 1 ★ unterste Profi-/Regionalebene, 0,5 ★ Amateure. Unter 2,5 ★ wachsen sie eher bei Vereinen der passenden Ebene auf. Danach entwickelt er sich frei – Auf- und Abwertungen bleiben möglich. <b>Startverein</b> leer = er erscheint nach den Regeln in seinem Heimatland (die eingebaute Liste legt keine Vereine fest). Eigene Stars sind nicht begrenzt – jeder Eintrag erscheint mit seinen Sternen. Je Jahrgang entstehen zusammen mit der Liste rund {STARS_TARGET + STAR_EXTRA[0]} Starspieler: Stehen mehr Einträge eines Geburtsjahrgangs in der Liste, kommen entsprechend weniger zufällige dazu. Über <b>Exportieren/Importieren</b> lässt sich die ganze Liste als Datei weitergeben (wahlweise mit Spielerbildern). Die <b>Charakterwerte</b> (0–100) zeigt das Spielerprofil in fünf Stufen („sehr niedrig“ bis „sehr hoch“), Verletzungsanfälligkeit und Entwicklungstempo bleiben verdeckt (nur Einschätzung). Bitte nur erfundene Namen eintragen.</Explain>
       <StarFileBar ds={ds} onChange={onChange} />
+      <BackstoryBar ds={ds} onChange={onChange} />
       <datalist id={STAR_CLUB_LIST}>{starClubOptions(ds, cur?.country ?? 'GER').map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</datalist>
       <div className="ed-split">
         <TableEditor rows={rows} cols={cols} onChange={changed} makeRow={make} selected={sel} onSelect={setSel} searchKeys={['id', 'firstName', 'lastName', 'country', 'club']} csvName="starspieler" pageSize={150} />
@@ -101,6 +103,9 @@ function LegendForm({ ds, l, onChange }: { ds: Dataset; l: LegendDef; onChange: 
         { key: 'clubIf.fallback', label: 'Sonst', type: 'select', optional: true, options: [{ value: 'random', label: 'zufälliger Verein' }, { value: 'wait', label: 'ein Jahr warten (bis 23)' }], hint: 'wenn der Verein die Bedingungen nicht erfüllt' },
         { key: 'ownOk', label: 'auch beim Verein des Spielers', type: 'bool', hint: 'sonst nie als Profi zu deinem Verein' },
       ]} />
+      <div className="ed-sec">Laufbahn vor dem Spielstart</div>
+      <div className="ed-hint">Jede Station = Wechsel zu diesem Verein (Datum, Vereins-ID, Ablöse in Euro wie bei Transfermarkt, Leihe, Vertrag). Beim Spielstart steht er beim Verein seiner Station an diesem Tag – auch bei deinem Verein –, frühere Wechsel stehen in der Historie. Spätere Stationen gelten nicht: ab Spielstart schreibt das Spiel die Geschichte. Verein „-“ = Karriereende. Leer = wie bisher nach den Regeln.</div>
+      <LegendCareer ds={ds} l={l} listId={STAR_CLUB_LIST} onChange={onChange} />
       <div className="ed-sec">Karrierekurve</div>
       <FieldForm obj={obj} onChange={onChange} cols={[
         num('maturity', 'Frühreife', '−1 Spätentwickler … +1 früh fertig', 0.1),
@@ -171,5 +176,22 @@ function StarFileBar({ ds, onChange }: P) {
       <input ref={ref} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void doImport(f); }} />
       {note && <span className="ed-count">{note}</span>}
     </div>
+  );
+}
+
+/** Regler der erzeugten Vorgeschichte aller übrigen Spieler (Datensatz-Feld `backstory`, game/backstory.ts). */
+function BackstoryBar({ ds, onChange }: P) {
+  const obj = (ds.backstory ??= {}) as unknown as Record<string, unknown>;
+  return (
+    <details className="ed-backstory" data-act="backstory">
+      <summary>Vorgeschichte der übrigen Spieler</summary>
+      <div className="ed-hint">Spieler ohne eingetragene Laufbahn bekommen beim Spielstart frühere Vereine, Wechsel und Ablösen passend zu Alter, Stärke und Herkunft (Eigengewächse nicht). Leer = Standard.</div>
+      <FieldForm obj={obj} onChange={onChange} cols={[
+        { key: 'off', label: 'keine Vorgeschichte erzeugen', type: 'bool' },
+        { key: 'moveEvery', label: 'Jahre je Station', type: 'number', optional: true, step: 0.5, hint: 'Schnitt, Standard 4 (1,5–12)' },
+        { key: 'freeShare', label: 'ablösefrei vor 1995', type: 'number', optional: true, step: 0.05, hint: 'Anteil 0–1, Standard 0,25' },
+        { key: 'freeShareBosman', label: 'ablösefrei ab 1995', type: 'number', optional: true, step: 0.05, hint: 'Anteil 0–1, Standard 0,4 (Bosman-Urteil)' },
+      ]} />
+    </details>
   );
 }

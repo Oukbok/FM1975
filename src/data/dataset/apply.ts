@@ -25,6 +25,7 @@ import { LEGENDS, fitPotentialToStars, type LegendDef } from '../legends';
 import { applyFormationEras } from '../formations';
 import { setWorldOverride } from '../world/index';
 import { POOL_TOWNS } from '../poolTowns';
+import { setBackstoryRules } from '../../game/backstoryRules';
 import { Dataset, PlayerPhotoSet } from './schema';
 import { isPhotoPose } from '../pressPhotos';
 import { BUILTIN_ID, builtinDataset } from './builtin';
@@ -206,6 +207,7 @@ export function applyDataset(ds: Dataset | null): void {
 
   const towns = Array.isArray(d.poolTowns) ? d.poolTowns.filter((t) => t && typeof t.town === 'string' && t.town.trim() && ['nord', 'west', 'sued', 'nordost'].includes(t.group)) : undefined;
   replaceArray(POOL_TOWNS, towns, base.poolTowns ?? []);
+  setBackstoryRules(d.backstory); // Vorgeschichte der übrigen Spieler (game/backstory.ts)
 
   const h = d.history ?? base.history;
   HISTORY.cupWinnersCupLastSeason = h.cupWinnersCupLastSeason ?? base.history.cupWinnersCupLastSeason;

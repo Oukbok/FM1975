@@ -43,6 +43,8 @@ import { pickW, placePro, placeYouth, proWeightOf, starCands, youthWeightOf, typ
 import { bumpStars, starRev } from './starIds';
 import { setWorldPlayerDecorator, setWorldStarIds, WP_FIELD as W, type WP } from './worldPool';
 import { setStarYouthCheck, setWorldYouthValues, worldYouthEntry } from './worldYouth';
+import { applyCareerContract, applyCareerHistory, careerCand, careerCutoff, startStation } from './legendCareer';
+import { CAREER_END } from '../data/legends';
 
 export interface LegendsState {
   on: boolean;
@@ -54,6 +56,8 @@ export interface LegendsState {
   gen?: Record<string, [number, number, number, number]>;
   /** Letzter Spawn-Jahrgang zufälliger Starspieler. */
   gy?: number;
+  /** Spielbeginn = Stichtag der Laufbahnen (game/legendCareer.ts); fehlt = 1. Juli des Startjahres. */
+  sd?: string;
 }
 
 const START = '1975-07-01';
@@ -139,10 +143,13 @@ function abroadCands(rd: Round, from: string, links?: [string, number][]): { c: 
 
 function fixedCand(rd: Round, def: LegendDef): StarCand | undefined {
   // Vereins-ID des Datensatzes bzw. der Weltdaten; Auslandsvereine laufen im Spiel als `w_<id>` (engine/worldData.ts).
-  const c = def.club ? rd.cands.find((x) => x.id === def.club) ?? rd.cands.find((x) => x.id === `w_${def.club}`) : undefined;
+  // Ohne Startverein: Jugendverein seiner Laufbahn, sofern er dort schon vor dem Spielbeginn war.
+  const yc = !def.club ? startStation(def, careerCutoff(rd.g)) : undefined;
+  const id = def.club || (yc?.youth ? yc.club : '');
+  const c = id ? careerCand(rd.cands, id) : undefined;
   if (!c) return undefined;
   if (c.full && !clubMeets(rd.g, rd.g.clubs[c.id], def)) return undefined;
-  if (c.own && !def.ownOk) return undefined;
+  if (c.own && !def.ownOk && !(yc?.youth && id === yc.club)) return undefined; // Laufbahn: auch der eigene Verein (Entscheidung Pascal 6.12.2026)
   return c;
 }
 
@@ -180,6 +187,7 @@ function spawnOne(rd: Round, def: LegendDef): string | null {
   // Jahrgangsalter wie die Jugend (Saisonjahr − Geburtsjahr), damit U17/U19 und Profis zusammenpassen.
   const age = year - Number(def.birth.slice(0, 4));
   if (def.spawnYear && Number(date.slice(0, 4)) < def.spawnYear) return null;
+  if (rd.start && def.career?.length) { const v = spawnByCareer(rd, def, age); if (v !== undefined) return v; }
   if (age > 34) return '-';
   if (age < 15) return null;
   const r = seededRng(`${def.id}|${rd.s}|${date}`);
@@ -218,6 +226,30 @@ function spawnOne(rd: Round, def: LegendDef): string | null {
   const goAbroad = abroad.length && r() < pAbroad;
   const to = proPick(rd, def, goAbroad ? abroad : home.map((c) => ({ c, w: 1 })), x, r) ?? (goAbroad ? undefined : proPick(rd, def, abroad, x, r));
   return to ? putPro(rd, def, to, r, key === 'DDR' || def.country === 'DDR' ? 'DDR' : 'Ausland') : null;
+}
+
+/**
+ * Spielstart mit Laufbahn (game/legendCareer.ts): Verein der Station an diesem Tag, auch der eigene
+ * Verein und ohne Rücksicht auf freie Ausländerplätze (so war es in echt). undefined = Laufbahn hilft
+ * nicht weiter (beginnt später, Verein nicht in der Welt) → übliche Regeln.
+ */
+function spawnByCareer(rd: Round, def: LegendDef, age: number): string | null | undefined {
+  const { g, date } = rd;
+  const st = startStation(def, date);
+  if (!st) return undefined;
+  if (st.club === CAREER_END) return '-';
+  if (age < 15 || age > 42) return age < 15 ? undefined : '-';
+  const c = careerCand(rd.cands, st.club);
+  if (!c) return undefined;
+  const r = seededRng(`${def.id}|${rd.s}|${date}|car`);
+  if (st.youth && age <= 18) {
+    rd.per.set(c.id, (rd.per.get(c.id) ?? 0) + 1);
+    return placeYouth(g, def, c, date, rd.s, r) || undefined;
+  }
+  const id = putPro(rd, def, c, r, 'Ausland');
+  const p = g.players[id];
+  if (p) { applyCareerHistory(g, p, def, date); applyCareerContract(g, p, def, date); }
+  return id;
 }
 
 /** Zufällige Starspieler der Spawn-Jahrgänge bis `year` (Spielstart: die drei jüngsten Jahrgänge). */
@@ -361,8 +393,9 @@ function guide(g: Game, year: number): void {
 // -----------------------------------------------------------------------------
 /** Spielstart: Zustand anlegen und die Jahrgänge bis zum Startjahr einsetzen (nach `ensureWorldPool`). */
 export function initLegends(g: Game, on: boolean): void {
-  g.legends2 = { on, done: {}, v: 2 };
-  spawnDue(g, g.calendar?.currentDate?.slice(0, 10) || START, true);
+  const sd = g.calendar?.currentDate?.slice(0, 10) || START;
+  g.legends2 = { on, done: {}, v: 2, sd };
+  spawnDue(g, sd, true);
 }
 
 /** Täglich (wirksam nur am 1. Juli): neue Jahrgänge, fällige Wechsel, Führung der Jungen. */
@@ -435,6 +468,7 @@ setWorldPlayerDecorator((g, p, ov, pot) => {
   const key = g.legends2 ? starKeyOf(g, p.id) : undefined;
   const def = key ? defOfKey(g, key) : undefined;
   if (def) decorateLegend(p, def, g.calendar.currentDate, ov, pot);
+  if (def?.career?.length) applyCareerHistory(g, p, def, careerCutoff(g));
 });
 
 // Nur erschienene Starspieler wachsen im Weltpool über den Deckel POT_CAP hinaus (game/worldPool.ts).

@@ -169,6 +169,11 @@ export interface Dataset {
    * Saison oder ein Feld der Periode, gilt das eingebaute Verhalten (data/competitions/overrides.ts).
    */
   competitions?: Record<string, CompPeriod[]>;
+  /**
+   * Erzeugte Vorgeschichte der übrigen Spieler beim Spielstart (game/backstory.ts, Wunsch Pascal 12/2026):
+   * `off`, `moveEvery` (Jahre je Station), `freeShare`/`freeShareBosman` (Anteil ablösefreier Wechsel). Fehlt = Standard.
+   */
+  backstory?: import('../../game/backstoryRules').BackstoryRules;
   /** Amateur-Pool (data/poolTowns.ts): Städte, aus denen Nachrücker entstehen. Fehlt = eingebaute Liste. */
   poolTowns?: PoolTown[];
   economy: {

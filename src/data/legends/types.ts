@@ -9,6 +9,7 @@
 // Logik: game/legendsGame.ts, Erzeugung game/legendFactory.ts.
 // =============================================================================
 import type { AttributeKey, Position } from '../../types';
+import type { LegendStation } from './career';
 
 /** Spielertyp: hebt die typischen Attribute an (Profil des Spielers). */
 export type LegendType =
@@ -102,6 +103,12 @@ export interface LegendDef {
    * (`Player.clubSince`). Leer = erzeugt aus Alter (game/careerSince.ts).
    */
   since?: string;
+  /**
+   * Laufbahn vor dem Spielstart (Wunsch Pascal 12/2026, data/legends/career.ts): Stationen mit Datum,
+   * Verein, Ablöse (Euro), Leihe, Vertrag. Beim Spielstart steht der Spieler beim Verein seiner Station
+   * an diesem Tag, frühere Wechsel kommen in die Historie; danach schreibt das Spiel weiter.
+   */
+  career?: LegendStation[];
   /**
    * Erscheinungsjahr (Wunsch Pascal, Editor): taucht am 1. Juli dieses Jahres auf – unter 18
    * als Jugendspieler, sonst als Profi. Leer = nach Alter und Land wie gewohnt.

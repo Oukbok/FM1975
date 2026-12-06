@@ -79,6 +79,7 @@ import { FINANCE_LEVEL } from './financeMigration';
 import { migrateLeaguePool } from './clubPool';
 import { seedReserveTeams } from './reservePyramid';
 import { initLegends } from './legendsGame';
+import { seedBackstories } from './backstory';
 import { startNationalJob } from './national/nationalJob';
 import { migrateContracts2 } from './contractClausesGame';
 import { bindHonours } from './clubHonours';
@@ -379,6 +380,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   ensureWorldPool(g0); // Weltspieler aller Vereine ohne vollen Kader (Spielerpool)
   ensureRoles(g0); // Rollen im Kader des eigenen Vereins (game/squadRolesGame.ts)
   initLegends(g0, opts.legends !== false); // Starspieler weltweit (still, game/legendsGame.ts) – braucht Weltpool/Weltjugend
+  seedBackstories(g0, calendar.currentDate); // Erzeugte Vorgeschichte der übrigen Spieler (game/backstory.ts)
   g0.natV = NAT_VERSION; // neue Spiele erzeugen die Nationalitäten bereits zum Spieldatum (data/nationEras.ts)
   syncNationalities(g0);
   ensureRanking(g0); // Weltrangliste der Nationalmannschaften aus den historischen Stützwerten (game/national/ranking.ts)
