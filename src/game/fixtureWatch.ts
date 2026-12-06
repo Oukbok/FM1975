@@ -13,11 +13,12 @@
 // Simulierte Ligen spielen geschlossen am Hauptspieltag und werden nicht verlegt.
 // =============================================================================
 import {
-  INDOOR_GAP_DAYS, MAKEUP_BEFORE_LAST, MAX_POSTPONEMENTS, MIN_GAP_DAYS, POSTPONE_TEXT, WANT_GAP_DAYS, WD_NAME, calendarEra,
+  INDOOR_GAP_DAYS, MAKEUP_BEFORE_LAST, MAX_POSTPONEMENTS, MIN_GAP_DAYS, POSTPONE_TEXT, WANT_GAP_DAYS, WD_NAME, midweekDays,
 } from '../data/matchCalendarRules';
 import { playerLevel } from './state';
 import { CalendarEngine } from '../engine/calendar';
 import { addD, dayDiff, gapTo, findSlotTiered, matchdayBaseDates, wdOf, weatherPostponement } from '../engine/fixtureRules';
+import { isIntlBreakDay } from '../data/intlCalendar';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { findWinterBreak } from '../engine/winterBreak';
 import type { CalendarEvent, Match, MatchMoveReason } from '../types';
@@ -233,11 +234,12 @@ export function findMakeupDate(g: Game, m: Match, from: string): string | null {
   const halls = list.filter((c) => c.kind === 'halle').map((c) => c.date);
   const skip = (d: string) => {
     if (wb && d > wb.last && d < wb.first) return true;
+    if (isIntlBreakDay(d)) return true; // Nachholspiele nicht ins Länderspielfenster
     const md = d.slice(5);
     return md === '12-24' || md === '12-25' || md === '12-26' || md === '12-31' || md === '01-01';
   };
   return findSlotTiered({
-    preferred: from, from, to, weekdays: calendarEra(y0).midweek, maxShift: Math.max(0, dayDiff(from, to)),
+    preferred: from, from, to, weekdays: midweekDays(y0, Math.min(playerLevel(g), 3)), maxShift: Math.max(0, dayDiff(from, to)),
     preferEarlier: true, skip, busy: games, extra: [{ busy: halls, gap: INDOOR_GAP_DAYS }],
   });
 }

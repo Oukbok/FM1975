@@ -116,7 +116,7 @@ export function matchdayBaseDates(fixtures: Match[]): Map<number, string> {
  */
 export function spreadWeekend(fixtures: Match[], y0: number, tier: number, ddr = false): void {
   const split = weekendSplit(y0, tier, ddr);
-  if (split[1] >= 1) return;
+  if (split[1] >= 1 - 1e-9) return;
   const base = matchdayBaseDates(fixtures);
   const mds = [...base.keys()].sort((a, b) => a - b);
   const last = mds[mds.length - 1];

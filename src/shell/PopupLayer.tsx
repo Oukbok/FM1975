@@ -28,10 +28,12 @@ export interface MenuWindows {
   closeContract: () => void;
 }
 
-export function PopupLayer({ g, settings, onSettings, rerender, q, f, due, calLive, setRunning, quickSim, startText, finishText, setScreen, w }: {
+export function PopupLayer({ g, settings, onSettings, rerender, q, f, due, calLive, setRunning, quickSim, startText, finishText, setScreen, w, canContinue }: {
   g: Game; settings: AppSettings; onSettings: (s: AppSettings) => void; rerender: () => void;
   q: PopupQueue; f: ChainFlags & { pcConf?: PressConference | null; closePc?: () => void }; due: OwnMatchInfo | null; calLive: boolean; setRunning: (r: boolean) => void;
   quickSim: () => void; startText: () => void; finishText: () => void; setScreen: (s: Screen) => void; w: MenuWindows;
+  /** Weiter-Knopf im Spielbericht: nur wenn die Kopfleiste „Weiter“ zeigt (keine offene Entscheidung, Saison läuft). */
+  canContinue?: boolean;
 }) {
   const myClub = g.clubs[g.managedClubId];
   const draw = q.drawQueue[0];
@@ -111,7 +113,8 @@ export function PopupLayer({ g, settings, onSettings, rerender, q, f, due, calLi
       )}
       {f.planOn && q.planDue && <PlanResultModal key={q.planDue.id} g={g} r={q.planDue} onClose={q.closePlan} />}
 
-      {q.liveMatchId && <LazyWin><P.MatchModal g={g} matchId={q.liveMatchId} onClose={() => { q.setLiveMatchId(null); rerender(); }} /></LazyWin>}
+      {q.liveMatchId && <LazyWin><P.MatchModal g={g} matchId={q.liveMatchId} onClose={() => { q.setLiveMatchId(null); rerender(); }}
+        onContinue={canContinue ? () => setRunning(true) : undefined} /></LazyWin>}
 
       {q.devReveal && <LazyWin><P.DevelopmentReveal g={g} reveals={q.devReveal} onClose={() => { q.setDevReveal(null); rerender(); }} /></LazyWin>}
 

@@ -78,6 +78,18 @@ if (isNew) {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.waitForTimeout(300);
 }
+// Knopf „Weiter“ unten rechts: schließt den Bericht und lässt die Zeit laufen (Kopfleiste zeigt „Pause“).
+const next = page.locator('.mrs-foot .hd-continue');
+if (await next.isVisible().catch(() => false)) {
+  await next.click();
+  await page.waitForTimeout(400);
+  const closed = !(await page.locator('.mrs').isVisible().catch(() => false));
+  const lbl = (await page.locator('.hd-right > .hd-continue .hd-continue-lbl').first().innerText().catch(() => '')).trim();
+  console.log(`Weiter im Bericht: Bericht ${closed ? 'zu' : 'NOCH OFFEN'}, Kopfleiste „${lbl}“`);
+  if (!closed) errors.push('Weiter schließt den Bericht nicht');
+  if (/pause/i.test(lbl)) await page.locator('.hd-right > .hd-continue').first().click();
+  await page.waitForTimeout(600);
+} else console.log('Weiter im Bericht: nicht sichtbar');
 // Danach aus dem Spielplan: das eben simulierte Spiel hat den Ticker gespeichert
 await page.locator('.mrs-close').first().click().catch(() => {});
 await page.waitForTimeout(400);

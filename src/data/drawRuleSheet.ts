@@ -15,7 +15,7 @@
 import type { DrawComp } from '../types/draw';
 import type { DrawRules } from './drawHistory';
 import { isRuleNews } from './ruleNews';
-import { cupReplay, euroCompName, euroFormat, type StageSpec } from './euroFormats';
+import { cupReplayAt, euroCompName, euroFormat, type StageSpec } from './euroFormats';
 
 export interface RuleItem {
   /** Kurzer Titel (Großbuchstaben in der Anzeige). */
@@ -53,7 +53,7 @@ export function ruleSheet(inp: RuleSheetInput): RuleItem[] {
     const isFinal = roundIndex >= roundNames.length - 1;
     if (comp === 'cup' && !inp.legacy) {
       out.push({ title: 'Ein Spiel', text: 'Ein Spiel entscheidet über das Weiterkommen.' });
-      out.push(cupReplay(y, isFinal)
+      out.push(cupReplayAt(y, roundIndex, roundNames.length)
         ? { title: 'Bei Unentschieden', text: 'Verlängerung. Steht es danach noch unentschieden, gibt es ein Wiederholungsspiel mit getauschtem Heimrecht; endet auch die Wiederholung unentschieden, folgt das Elfmeterschießen.' }
         : { title: 'Bei Unentschieden', text: ENGINE_TIEBREAK });
     } else {

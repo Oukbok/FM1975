@@ -1,5 +1,5 @@
 // =============================================================================
-// CHRONIK-POPUP — „Chronik des deutschen Fußballs“ (Footer rechts, GameShell)
+// CHRONIK-POPUP — „Fußball-Chronik“ (Footer rechts, GameShell)
 // -----------------------------------------------------------------------------
 // Großes Fenster (modal-xl) mit allen Meilensteinen aus data/timeline.ts:
 // links Suche, Sprung zur aktuellen Saison, Jahrzehnte und Bereiche; Mitte die
@@ -48,11 +48,11 @@ export function ChronicleModal({ g, onClose }: { g: Game; onClose: () => void })
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal modal-xl chm-modal" onClick={(ev) => ev.stopPropagation()} role="dialog" aria-label="Chronik des deutschen Fußballs">
+      <div className="modal modal-xl chm-modal" onClick={(ev) => ev.stopPropagation()} role="dialog" aria-label="Fußball-Chronik">
         <div className="mx-head">
           <div>
             <div className="mx-sub">Regeln, Wettbewerbe und Wandel · {passed}/{events.length} erreicht</div>
-            <h2>Chronik des deutschen Fußballs</h2>
+            <h2>Fußball-Chronik</h2>
           </div>
           <button className="modal-close" onClick={onClose} aria-label="Schließen">×</button>
         </div>

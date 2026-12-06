@@ -80,6 +80,10 @@ export interface WorldSeasonRecord {
   deep?: Record<string, LeanDiv[][]>;
   /** Landespokale der Saison je Land mit allen Runden (game/worldCups.ts; nur die letzten WORLD_TABLES_KEEP Saisons). */
   cups?: Record<string, LeanCup>;
+  /** Ligapokale der Saison je Land (data/nationalCups/leagueCups.ts), wie `cups`. */
+  lcups?: Record<string, LeanCup>;
+  /** Ligapokalsieger je Land. */
+  lcupWinners?: Record<string, string>;
   /** Torschützenlisten der Auslandsligen, Schlüssel `Land|Index` (0 = 1. Liga, 1… = Staffeln der 2. Ebene): [Name, Verein, Position, Tore] (nur die letzten WORLD_TABLES_KEEP Saisons). */
   scorers?: Record<string, [string, string, string, number][]>;
   /** Alle Einzelwertungen (beste zehn) je `Land|Ebene` bzw. `Land|cup` (game/worldScorers.ts packStats). */
@@ -113,11 +117,21 @@ export interface WorldLiveDiv extends LeanDiv { md: number; n: number }
  * (Heimtore, Gasttore nach Verlängerung, Entscheidung 0 regulär / 1 n. V. / 2, 3 Elfmeterschießen Heim/Gast).
  * Jede Runde wird neu gelost; die Auslosung ergibt sich fest aus Land, Saison und Runde (kein gespeicherter Baum).
  */
-export interface LeanCup { ids: string[]; r: string }
+export interface LeanCup {
+  ids: string[]; r: string;
+  /**
+   * Format des Landes beim Anlegen (game/worldCups.ts `fmtCode`): gesetzte Vereine, Hin-/Rückspiel-Runden,
+   * Wiederholungsspiele, Rundenzähler. Fehlt = alter Modus (ein Spiel, Verlängerung + Elfmeterschießen).
+   * Bei gesetzten Vereinen stehen sie vorne in `ids`.
+   */
+  f?: string;
+}
 /** Laufender Landespokal: gespielte Runden `rd` von `n`. */
 export interface WorldLiveCup extends LeanCup { rd: number; n: number }
 export interface WorldLive {
   season: string; divs: Record<string, WorldLiveDiv>; cups?: Record<string, WorldLiveCup>;
+  /** Laufende Ligapokale je Land. */
+  lcups?: Record<string, WorldLiveCup>;
   /** Relegation/Play-offs je Land, entschieden nach dem letzten Spieltag (game/relegationWorld.ts); fehlt = noch nicht. */
   rel?: Record<string, import('../game/relegationCore').RelRecord[]>;
 }

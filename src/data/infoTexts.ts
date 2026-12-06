@@ -62,6 +62,11 @@ export const INFO_TEXTS = {
     text: 'Alle Spieler dieser Nationalität in der Spielwelt – volle Kader und Weltspieler –, nach Stärke. Spieler zerfallener Staaten zählen für den Nachfolger.',
     wiki: 'country-profile',
   },
+  zukunftsregeln: {
+    title: 'Zukünftige Regeländerungen',
+    text: 'Die Chronik reicht bis heute mit echten Regeln. Danach erfindet das Spiel plausible Änderungen, die wirklich wirken: Trainer-Challenge (längere Nachspielzeit), Kopfverletzungs-Wechsel ohne Kontingent, Zeitstrafe mit der Blauen Karte, sechs Wechsel, Einkick statt Einwurf und die Kaderkostenquote für alle Profivereine. Ausgeschaltet bleibt es bei den Regeln der Saison 2026/27; fiktive Ereignisse erscheinen weder in Nachrichten noch in der Chronik. Die Wahl gilt für das ganze Spiel.',
+    wiki: 'chronicle-future-rules',
+  },
   entwicklung: {
     title: 'Was folgt der Geschichte?',
     text: 'Ligen und Vereine: Auch die Großklubs werden je nach Realismus zur echten Geschichte gezogen (Ruf, Marke, Geld aus dem Umfeld) – dein Verein nie. Nur die Ligen: Die Stärke der Länder folgt der Geschichte, jeder Verein ist frei. Die Lenkung der Vereine gibt es nur mit Heimatland Deutschland.',

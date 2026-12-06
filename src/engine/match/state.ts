@@ -95,7 +95,7 @@ export const onPitch = (t: TeamState): MPlayer[] => t.pitch ?? (t.pitch = t.play
 /** Nach Wechsel/Platzverweis aufrufen. */
 export function lineupChanged(t: TeamState): void { t.pitch = null; t.field = null; t.dirty = true; t.harmKey = undefined; refreshSkills(); }
 export const fieldPlayers = (t: TeamState): MPlayer[] => t.field ?? (t.field = onPitch(t).filter((m) => m.group !== 'GK'));
-export const bench = (t: TeamState): MPlayer[] => t.players.filter((m) => !m.onPitch && m.minuteOut === null && !m.started);
+export const bench = (t: TeamState): MPlayer[] => t.players.filter((m) => !m.onPitch && m.minuteOut === null && !m.started && !m.sinBin);
 
 export function initRefs(t: TeamState): void {
   t.refs = referenceWeights(onPitch(t));

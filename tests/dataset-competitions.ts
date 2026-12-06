@@ -62,7 +62,7 @@ const empty = named(JSON.parse(JSON.stringify(std)), 'leer');
 delete empty.competitions;
 const noop = named(JSON.parse(JSON.stringify(std)), 'noop');
 noop.competitions = {};
-for (const d of competitionDefs()) if (['ec', 'cwc', 'uefa', 'cup', 'super:Deutschland', 'league:ger:1'].includes(d.id)) noop.competitions[d.id] = defaultPeriods(d).map((p) => ({ ...p }));
+for (const d of competitionDefs()) if (['ec', 'cwc', 'uefa', 'cup', 'cup:Deutschland', 'cup:England', 'super:Deutschland', 'league:ger:1'].includes(d.id)) noop.competitions[d.id] = defaultPeriods(d).map((p) => ({ ...p }));
 if (fingerprint(empty, DAYS) !== fpStd) fail('Datensatz ohne Feld competitions weicht vom Standard ab');
 if (fingerprint(noop, DAYS) !== fpStd) fail('Perioden ohne Werte verändern das Spiel');
 console.log(`Fingerabdruck ${DAYS} Tage 1975: Standard = ohne Feld = Perioden ohne Werte (${fpStd.slice(0, 10)}).`);
@@ -70,7 +70,7 @@ console.log(`Fingerabdruck ${DAYS} Tage 1975: Standard = ohne Feld = Perioden oh
 // --- 2. Standard-Perioden ---------------------------------------------------------
 applyDataset(null);
 const starts = (id: string) => defaultPeriods(compDef(id)!).map((p) => p.from);
-for (const [id, must] of [['ec', [1975, 1991, 1992, 1997, 1999, 2021, 2024]], ['uefa', [1971, 1997, 2009, 2024]], ['cwc', [1999, 2021]], ['cup', [1977, 1991]], ['super:Deutschland', [1987, 1997, 2008, 2010]]] as const) {
+for (const [id, must] of [['ec', [1975, 1991, 1992, 1997, 1999, 2021, 2024]], ['uefa', [1971, 1997, 2009, 2024]], ['cwc', [1999, 2021]], ['cup', [1999]], ['cup:Deutschland', [1977, 1985, 1991]], ['cup:England', [1991, 1999, 2024]], ['super:Deutschland', [1987, 1997, 2008, 2010]]] as const) {
   const s = starts(id);
   for (const y of must) if (!s.includes(y)) fail(`Standard-Perioden ${id}: keine Grenze ${y} (${s.join(',')})`);
   const ps = defaultPeriods(compDef(id)!);

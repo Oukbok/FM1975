@@ -27,7 +27,9 @@ import { clubStrengthFor } from './season';
 import { forecastWeather, WEATHER_DE } from './matchWeather';
 import { ensureClubs, type OwnMatchInfo } from './ownMatch';
 import { coachOfClub } from './worldCoaches';
-import type { Game } from './state';
+import { homeCountryOf, playerLevel, type Game } from './state';
+import { kickoffTime, matchTimesAt } from '../data/matchTimes';
+import { COUNTRY_BY_KEY } from '../data/world/countries';
 
 export interface PrematchSide {
   id: string;
@@ -202,17 +204,25 @@ const countryDe = (c: string) => COUNTRY_DE[c] ?? c;
 
 const WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 
+/** Wettbewerb eines eigenen Spiels für Spieltage/Anstoßzeiten (data/matchTimes). */
+export function matchCompId(g: Game, info: OwnMatchInfo): string {
+  if (info.compId) return info.compId;
+  if (info.kind === 'euro') return info.euroComp ?? 'ec';
+  if (info.kind === 'liga' || info.xp === 'Relegation') return `league:${g.ddrHome ? 'gdr' : homeCountryOf(g)}:${Math.min(playerLevel(g), 3)}`;
+  return 'cup';
+}
+
 /**
- * Anstoßzeit zur Anzeige (keine Spielwirkung): typische Zeiten der Epoche – unter der Woche und
- * im Europapokal abends, samstags 15:30, sonntags bis 1989 15:00, danach 17:30 (ab 2010 wieder 15:30).
+ * Anstoßzeit zur Anzeige (keine Spielwirkung): Spieltage & Anstoßzeiten des Wettbewerbs in der
+ * Saison (data/matchTimes, im Editor je Periode änderbar) – Ortszeit des Spielorts, zentrale
+ * Europapokal-Zeiten (MEZ) umgerechnet, vor den zentralen Zeiten die Abendzeit des Gastgebers.
  */
-export function kickoffOf(date: string, kind: OwnMatchInfo['kind'], year: number): PrematchData['kickoff'] {
+export function kickoffOf(date: string, compId: string, key: string, opts: { final?: boolean; hostCc?: string } = {}): PrematchData['kickoff'] {
   const dow = new Date(`${date.slice(0, 10)}T00:00:00Z`).getUTCDay();
   const month = Number(date.slice(5, 7));
-  let time: string;
-  if (kind === 'euro' || (dow >= 1 && dow <= 5)) time = kind === 'euro' ? (year < 1990 ? '20:00' : year < 2005 ? '20:15' : '21:00') : (year < 1990 ? '19:30' : '20:00');
-  else if (dow === 6) time = '15:30';
-  else time = year < 1990 ? '15:00' : year < 2010 ? '17:30' : '15:30';
+  const y = Number(date.slice(0, 4)), sy = month >= 7 ? y : y - 1;
+  const seasonY = compId.startsWith('nat:') ? y : sy;
+  const time = kickoffTime(matchTimesAt(compId, seasonY), { date, key, final: opts.final, hostCc: opts.hostCc }, sy);
   const hour = Number(time.slice(0, 2));
   const winter = month >= 11 || month <= 2;
   return { time, flood: hour >= 19 || (winter && hour >= 17), weekday: WEEKDAYS[dow] };
@@ -245,7 +255,10 @@ export function buildPrematch(g: Game, info: OwnMatchInfo): PrematchData {
     h2hScope: H2H_SCOPE[info.kind].label,
     about: cityAbout(opp.city, opp.country, oppStadium, distance, own.city),
     year: yearOf(info.date),
-    kickoff: kickoffOf(info.date, info.kind, yearOf(info.date)),
+    kickoff: kickoffOf(info.date, matchCompId(g, info), info.matchId, {
+      final: /\bFinale\b|Endspiel/.test(info.label) && !info.firstLeg && !/Hinspiel/.test(info.stageNote ?? ''),
+      hostCc: info.venue ? undefined : COUNTRY_BY_KEY[home.country ?? '']?.cc ?? (home.country ? undefined : homeCountryOf(g)),
+    }),
     stadiumKind: stadiumKindOf(info.venue ? 0 : capacity, homeClub ? extrasOf(homeClub, yearOf(info.date)).track : false, yearOf(info.date)),
   };
 }

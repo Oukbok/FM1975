@@ -15,6 +15,7 @@
 
 import { KIND_NAME } from '../continentalCups'; // nur Namen, keine weiteren Abhängigkeiten
 import type { TournamentKind } from '../nationalTeams';
+import { cleanKickoffs, type Kickoff } from '../matchTimes/types';
 
 export type CompSuperFormat = 'final' | 'legs2' | 'four' | 'six';
 
@@ -50,6 +51,15 @@ export interface CompPeriod {
   month?: number;
   directPens?: boolean;
   shared?: boolean;
+  /**
+   * Spieltage und Anstoßzeiten (data/matchTimes): reguläre Termine (Wochenende der Liga,
+   * Pokalrunden, Europapokal-Spieltage), Wochentermine der Liga, Endspiel, Zeiten in MEZ
+   * (zentral, im Spiel in Ortszeit des Gastgebers). Die Tage steuern den Kalender.
+   */
+  kickoffs?: Kickoff[];
+  midweek?: Kickoff[];
+  final?: Kickoff;
+  central?: boolean;
 }
 
 let active: Record<string, CompPeriod[]> = {};
@@ -104,6 +114,10 @@ export function cleanCompetitions(x: unknown): Record<string, CompPeriod[]> {
       if (Number.isInteger(raw.month) && raw.month! >= 1 && raw.month! <= 12) p.month = raw.month;
       const dp = bool(raw.directPens); if (dp !== undefined) p.directPens = dp;
       const sh = bool(raw.shared); if (sh !== undefined) p.shared = sh;
+      const ko = cleanKickoffs(raw.kickoffs); if (ko) p.kickoffs = ko;
+      const mw = cleanKickoffs(raw.midweek); if (mw) p.midweek = mw;
+      const fi = cleanKickoffs(raw.final ? [raw.final] : undefined); if (fi) p.final = fi[0];
+      const ce = bool(raw.central); if (ce !== undefined) p.central = ce;
       ps.push(p);
     }
     if (ps.length) out[id] = ps.sort((a, b) => a.from - b.from);
@@ -149,7 +163,10 @@ export function compNameOr(id: string, startYear: number, fallback: string): str
   return compPeriod(id, startYear)?.name ?? fallback;
 }
 /** Landespokal (Heimatland): Name der Saison. */
-export const cupName = (startYear = compYear): string => compNameOr('cup', startYear, 'Landespokal');
+let homeCupBase: (startYear: number) => string = () => 'Landespokal';
+/** Standardname des Landespokals im Heimatland (data/nationalCups setzt ihn je Land und Epoche). */
+export function setHomeCupNameBase(fn: (startYear: number) => string): void { homeCupBase = fn; }
+export const cupName = (startYear = compYear): string => compNameOr('cup', startYear, homeCupBase(startYear));
 /** WM/EM der Nationalteams (Gattungsbegriffe, Wunsch Pascal: trotzdem umbenennbar). */
 export const natTournamentName = (kind: TournamentKind, year: number): string =>
   compNameOr(`nat:${kind.toLowerCase()}`, year, KIND_NAME[kind]);

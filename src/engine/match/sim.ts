@@ -341,10 +341,12 @@ export class MatchSim {
   private computeAdded(): number {
     const p = this.period;
     const base = p === 1 ? 1 : p === 2 ? 2.5 : 0.5;
-    const extra = this.incidents * 0.35 + (this.era.var && p <= 2 ? 0.8 : 0) + (this.year < 1990 ? -0.6 : 0);
+    // Genauere Erfassung (Chronik „Nachspielzeit wird genau erfasst“ 2023/24, fiktiv Trainer-Challenge): 40 % in der ersten, 60 % in der zweiten Halbzeit.
+    const exact = p === 1 ? this.era.stoppageExtra * 0.4 : p === 2 ? this.era.stoppageExtra * 0.6 : 0;
+    const extra = this.incidents * 0.35 + (this.era.var && p <= 2 ? 0.8 : 0) + (this.year < 1990 ? -0.6 : 0) + exact;
     this.incidents = 0;
     const v = Math.round(base + extra + (this.rng() - 0.5) * 1.6);
-    return Math.max(p >= 3 ? 0 : 1, Math.min(p === 2 ? 9 : 5, v));
+    return Math.max(p >= 3 ? 0 : 1, Math.min((p === 2 ? 9 : 5) + Math.ceil(exact * 1.5), v));
   }
 
   private endPeriod(): void {
@@ -411,6 +413,7 @@ export class MatchSim {
     const nEvents = this.events.length;
     this.pulse = 0;
     applyTraitMinute(this, H); applyTraitMinute(this, A);
+    for (const t of [H, A]) sinBinMinute(t);
     const again = H.dirty || A.dirty || this.minute % 10 === 0;
     if (H.dirty || this.minute % 10 === 0) refresh(H, this.minute);
     if (A.dirty || this.minute % 10 === 0) refresh(A, this.minute);
@@ -518,9 +521,10 @@ export class MatchSim {
   subsLeft(t: TeamState): number { return this.era.maxSubs - t.subsUsed; }
 
   /** Wechsel; der Neue übernimmt die Position des Ausgewechselten. */
-  substitute(side: Side, outId: string, inId: string, reason?: string): boolean {
+  /** `free`: zählt nicht zum Kontingent (Kopfverletzungs-Wechsel, Chronik). */
+  substitute(side: Side, outId: string, inId: string, reason?: string, free = false): boolean {
     const t = this.team(side);
-    if (this.subsLeft(t) <= 0 || this.phase === 'done' || this.phase === 'shootout') return false;
+    if ((!free && this.subsLeft(t) <= 0) || this.phase === 'done' || this.phase === 'shootout') return false;
     const out = t.players.find((m) => m.id === outId && m.onPitch);
     const inn = bench(t).find((m) => m.id === inId);
     if (!out || !inn) return false;
@@ -533,7 +537,7 @@ export class MatchSim {
     inn.base = matchBase(inn.p, out.pos);
     applyWarmBonus(this, inn);
     if (t.layout) for (const k in t.layout.map) if (t.layout.map[k] === outId) t.layout.map[k] = inId;
-    t.subsUsed++;
+    if (!free) t.subsUsed++;
     lineupChanged(t);
     if (t.captainId === out.id) t.captainId = firstPresent(t.orders?.captain ?? [], (id) => t.players.some((m) => m.id === id && m.onPitch)); // Binde an den Nächsten der Reihenfolge
     // Schützen: setpieces.ts nimmt den Nächsten der Reihenfolge, der auf dem Platz steht.
@@ -646,4 +650,14 @@ export function rollWeather(date: string | undefined, rng: () => number): Weathe
   if (month === 12 || month <= 2) return r < 0.14 ? 'schnee' : r < 0.42 ? 'regen' : r < 0.52 ? 'nebel' : r < 0.85 ? 'bewoelkt' : 'sonnig';
   if (month >= 6 && month <= 8) return r < 0.22 ? 'hitze' : r < 0.32 ? 'regen' : r < 0.75 ? 'sonnig' : 'bewoelkt';
   return r < 0.3 ? 'regen' : r < 0.4 ? 'wind' : r < 0.7 ? 'bewoelkt' : 'sonnig';
+}
+
+/** Zeitstrafe: Minute herunterzählen, danach kehrt der Spieler auf den Platz zurück (falls nicht inzwischen vom Platz gestellt). */
+function sinBinMinute(t: TeamState): void {
+  for (const m of t.players) {
+    if (!m.sinBin) continue;
+    if (--m.sinBin > 0) continue;
+    m.sinBin = undefined;
+    if (!m.sentOff && m.minuteOut === null) { m.onPitch = true; lineupChanged(t); }
+  }
 }

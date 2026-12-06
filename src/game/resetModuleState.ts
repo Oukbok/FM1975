@@ -16,6 +16,8 @@
 // IDs: laufende Nummer im Spielstand (`Game.ids`, engine/idSeq.ts), gebunden von
 // `bindGameIds` (newGame, Laden, jeder processDay, Saisonwechsel).
 // =============================================================================
+import { setMatchTimesHome } from '../data/matchTimes';
+import { setHomeCupCountry } from '../data/nationalCups';
 import { resetAiJudgement } from './aiJudgement';
 import { resetLineupJudge } from '../engine/aiJudgeFx';
 import type { Game } from './state';
@@ -64,6 +66,7 @@ import { setDisplayYear } from '../ui/format';
 import { clearWorldRosters } from '../engine/euroLight';
 import { clearLeanMemo } from './worldScorers';
 import { setCompetitionDate } from '../data/competitions/overrides';
+import { resetTimelineScope } from '../data/timeline';
 
 /** Alle Module auf den Ausgangszustand (wie nach dem Laden der Seite). */
 export function resetModuleState(): void {
@@ -80,6 +83,7 @@ export function resetModuleState(): void {
   resetMatchLoads();           // gemerkte Belastung des letzten Spiels (Frische danach)
   setPortraitGame(null);       // Spielerbilder: Spielstand der Zuordnung (GameShell setzt den neuen)
   setAttendanceEuphoria(null); // WM-Euphorie
+  setHomeCupCountry(null);     // Landespokal des Heimatlandes (applyHomeModules setzt ihn wieder)
   setHomeCurrency('ger'); setCurrencyDate(null); setDisplayYear(1975); setCompetitionDate(null);
   resetRegistrationState();    // Heimat-Nationalität, Europapokal-Meldelisten, Fakten der Arbeitserlaubnis
   resetPermitFacts();          // Zwischenspeicher der Arbeitserlaubnis (game/workPermitFacts.ts)
@@ -93,7 +97,8 @@ export function resetModuleState(): void {
   resetClubHonoursState();     // gebundener Spielstand, Spielbeginn
   resetLocalClubs();           // Stadt der Ortsvereine (Jugend)
   setFormationYear(1975);
-  setHomeLabel('Deutschland'); setHomeOrigin(null); setHomeNationKey(null); clearNationSync();
+  resetTimelineScope();        // Chronik: Heimatland + Zukunftsregeln (applyHomeModules setzt sie wieder)
+  setHomeLabel('Deutschland'); setMatchTimesHome('ger'); setHomeOrigin(null); setHomeNationKey(null); clearNationSync();
   setTransferSink(null);       // Transferprotokoll (hing am vorigen Spielstand)
   clearPreparedMatches();      // vorbereitete eigene Spiele (Schlüssel = Vereine + Datum)
   // --- reine Zwischenspeicher (harmlos, aber Schlüssel kennen den Spielstand nicht) ---

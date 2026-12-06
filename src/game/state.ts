@@ -63,6 +63,8 @@ export interface Game {
   leagueRepMode?: import('../engine/leagueRep').LeagueRepMode;
   /** Realismus beim Spielstart (game/realism.ts: historic/standard/free) – gemeinsame Schnittstelle für alle Lenkungen; fehlt = aus historyMode/leagueRepMode abgeleitet (`realismOf`). */
   realism?: import('./realism').Realism;
+  /** Zukünftige Regeländerungen (fiktive Chronik-Einträge ab 2027/28 mit Wirkung, data/timeline.ts); fehlt = an. */
+  futureRules?: boolean;
   injuriesEnabled: boolean;
   messages: InboxMessage[];
   /** Pressekonferenzen je Manager (game/pressConf/, Schlüssel `managerKey`): Verlauf gegen Wiederholung, offene Wetten, wartende Runde nach dem Spiel; fehlt = noch keine. */
