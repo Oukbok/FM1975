@@ -46,7 +46,11 @@ function marksOf(m: Match): Mark[] {
   return out;
 }
 
-export function StadiumReport({ g, match: m, label, ticker: t, onClose }: { g: Game; match: Match; label: string; ticker: MatchTicker | null; onClose: () => void }) {
+export function StadiumReport({ g, match: m, label, ticker: t, onClose, onContinue }: {
+  g: Game; match: Match; label: string; ticker: MatchTicker | null; onClose: () => void;
+  /** Knopf „Weiter“ unten rechts: schließt den Bericht und lässt die Zeit laufen (wie die Kopfleiste). */
+  onContinue?: () => void;
+}) {
   const [tab, setTab] = useState<RTab>('stats');
   const api = usePlayerProfile();
   const r = m.result as MatchResultExt;
@@ -192,6 +196,16 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose }: { g: G
                 ) : <div className="mr-empty">Für dieses Spiel liegen keine Aufstellungen vor.</div>)}
               </div>
             </div>
+            {onContinue && (
+              <div className="mrs-foot">
+                <div className="mrs-zoom">
+                  <button type="button" className="hd-continue" onClick={() => { onClose(); onContinue(); }} title="Bericht schließen und weiterspielen">
+                    <span className="hd-continue-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="45" height="45"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span>
+                    <span className="hd-continue-txt"><span className="hd-continue-lbl">Weiter</span></span>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

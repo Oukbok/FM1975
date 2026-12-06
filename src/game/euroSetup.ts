@@ -12,6 +12,7 @@ import { accessSlots, euroCompName, euroFormat, type EuroFormat } from '../data/
 import { seasonLabel } from '../engine/calendar';
 import { MIN_GAP_DAYS, WANT_GAP_DAYS } from '../data/matchCalendarRules';
 import { findSlot } from '../engine/fixtureRules';
+import { dayNum, daysOf, matchTimesAt } from '../data/matchTimes';
 import { isIntlBreakDay } from '../data/intlCalendar';
 import type { CupRound, CupState, GameCalendar, LeagueTable } from '../types';
 
@@ -47,16 +48,26 @@ export function scheduleFormat(fmt: EuroFormat, startYear: number, avoid: Set<st
   let prev = addDays(earliest, -2);
   const league = [...avoid].filter((d) => !cupDates?.has(d));
   const cup = cupDates ? [...cupDates] : [];
-  const leagueGap = fmt.weekday === 4 ? MIN_GAP_DAYS : WANT_GAP_DAYS;
+  // Spieltage laut data/matchTimes (Editor: Wettbewerbe › Anstoßzeiten & Spieltage); Hauptspieltag
+  // bleibt der des Formats, solange er dabei ist. Endspiel (ein Spiel) am Tag des Endspiels.
+  const times = matchTimesAt(fmt.comp, startYear);
+  const allowed = daysOf(times.kickoffs);
+  const days = allowed.length ? allowed : [fmt.weekday];
+  const mainDay = days.includes(fmt.weekday) ? fmt.weekday : days[0];
+  const finalDay = times.final ? dayNum(times.final.day) : -1;
   return fmt.stages.map((st) => st.dates.map((md) => {
+    const fin = st.key === 'f' && st.legs === 1 && finalDay >= 0;
+    const wd = fin ? finalDay : mainDay;
+    const wds = fin ? [finalDay] : days;
+    const leagueGap = wd === 4 || wd === 1 ? MIN_GAP_DAYS : WANT_GAP_DAYS;
     const y = Number(md.slice(0, 2)) >= 7 ? startYear : startYear + 1;
     let d = `${y}-${md}`;
     // Auf den Spieltag der Woche schieben (nächstgelegener, höchstens drei Tage).
-    const delta = ((fmt.weekday - weekday(d)) + 7) % 7;
+    const delta = ((wd - weekday(d)) + 7) % 7;
     d = addDays(d, delta <= 3 ? delta : delta - 7);
     const min = addDays(prev, WANT_GAP_DAYS);
     if (d < min) d = min;
-    const q = { preferred: d, weekdays: [fmt.weekday], from: min, maxShift: 10, skip: isIntlBreakDay }; // nie im Länderspielfenster
+    const q = { preferred: d, weekdays: wds, from: min, maxShift: 10, skip: isIntlBreakDay }; // nie im Länderspielfenster
     let hit = findSlot({ ...q, rules: [{ busy: league, gap: leagueGap }, { busy: cup, gap: WANT_GAP_DAYS }] })
       ?? findSlot({ ...q, rules: [{ busy: league, gap: MIN_GAP_DAYS }, { busy: cup, gap: MIN_GAP_DAYS }] })
       ?? findSlot({ ...q, weekdays: [2, 3, 4], rules: [{ busy: league, gap: MIN_GAP_DAYS }, { busy: cup, gap: MIN_GAP_DAYS }] })

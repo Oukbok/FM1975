@@ -57,6 +57,8 @@ export interface OwnMatchInfo {
   venue?: string;
   /** Wettbewerb für die Erfahrung (Relegation/Supercup/Weltpokal laufen als 'Pokal'). */
   xp?: XpComp;
+  /** Wettbewerb für Spieltage/Anstoßzeiten (data/matchTimes), wo `kind` nicht reicht (Supercups, Weltpokale). */
+  compId?: string;
 }
 
 function tieInfo(g: Game, kind: 'pokal' | 'euro', cup: CupState, ri: number, tie: CupTie, label: string): OwnMatchInfo {
@@ -119,6 +121,7 @@ function findOwnMatchDueRaw(g: Game): OwnMatchInfo | null {
         return {
           kind: 'pokal', homeId: m.home, awayId: m.away, date: m.date, competition: 'Pokal', knockout: !!ko,
           label: d.label, matchId: m.id, side: m.home === mid ? 'home' : 'away', ko, firstLeg: d.firstLeg, stageNote: d.stageNote, venue: d.venue, xp: 'Transatlantik',
+          compId: d.ev.key === 'wp' ? 'weltpokal' : d.ev.key === 'icup' ? 'intercup' : 'klubwm',
         };
       }
       continue;
@@ -130,6 +133,7 @@ function findOwnMatchDueRaw(g: Game): OwnMatchInfo | null {
         return {
           kind: 'pokal', homeId: m.home, awayId: m.away, date: m.date, competition: 'Pokal', knockout: !!ko,
           label: `${sc.name} · ${ROUND_DE[m.stage]}`, matchId: m.id, side: m.home === mid ? 'home' : 'away', ko, xp: 'Gipfelpokal',
+          compId: sc.key === 'uefa' ? 'uefasuper' : `super:${sc.country}`,
           firstLeg: m.stage === 'L2' ? (() => { const l1 = sc.matches.find((x) => x.stage === 'L1')!; return { home: l1.home, away: l1.away, hg: l1.hg ?? 0, ag: l1.ag ?? 0, awayGoals: true }; })() : undefined,
           stageNote: m.stage === 'L1' ? 'Hinspiel' : sc.era?.shared ? 'Bei Remis wird der Titel geteilt' : sc.era?.directPens ? 'Bei Remis direkt Elfmeterschießen' : undefined,
         };

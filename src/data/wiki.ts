@@ -14,6 +14,11 @@
 /** Kategorie eines Wiki-Artikels. */
 import { YOUTH_RECRUIT_EVENTS } from './youthRecruitEvents';
 import { CALENDAR_ERAS } from './matchCalendarRules';
+import { LEAGUE_TIMES } from './matchTimes/leagues';
+import { EURO_TIMES } from './matchTimes/competitions';
+import { DAY_SHORT_DE, type Kickoff } from './matchTimes/types';
+
+const slotsDe = (l: Kickoff[] | undefined): string => (l ?? []).map((k) => `${DAY_SHORT_DE[k.day]} ${k.time}${k.weight && k.weight !== 1 ? ` ×${k.weight}` : ''}`).join(', ') || '–';
 import { LOAN_SOURCES } from './loanRules';
 import { SIDELINE_WIKI } from './wikiSideline';
 import { PRESSCONF_WIKI } from './wikiPressConf';
@@ -574,11 +579,11 @@ Unter **Namen › Vornamen je Jahrgang** legst du je Herkunft fest, welche Vorna
     id: 'squad-table',
     category: 'squad',
     title: 'Kader-Tabelle',
-    keywords: ['kader', 'tabelle', 'spalten', 'ovr', 'sterne', 'form', 'fitness', 'sortieren'],
+    keywords: ['kader', 'tabelle', 'spalten', 'ovr', 'sterne', 'form', 'fitness', 'sortieren', 'gehalt', 'vertrag', 'marktwert', 'planung'],
     body: `## Kader als Tabelle
-Der Kader-Bildschirm zeigt die Mannschaft als **Tabelle wie im Transfermarkt**: Gesicht, Name und darunter die Stammposition, dazu Nation, Positionen, Stärke, Potenzial, Zustand (Form, Frische, Fitness, Moral), Kaderstatus, Spiele und Tore. Jede Spaltenüberschrift sortiert, ein zweiter Klick dreht die Reihenfolge um.
+Der Kader-Bildschirm zeigt die Mannschaft als **Tabelle wie im Transfermarkt**: Gesicht, Name und darunter die Stammposition, dazu Nation, Positionen, Stärke, Potenzial, Form, Moral, Kaderstatus, Spiele und Tore und für die **Kaderplanung** Gehalt, Vertragsende (Jahr, rot, wenn der Vertrag in den nächsten zwölf Monaten endet) und Marktwert. Jede Spaltenüberschrift sortiert, ein zweiter Klick dreht die Reihenfolge um.
 
-**Spieltagskader:** Unter dem Namen steht „Startelf“ oder „Bank“, wenn der Spieler im aktuellen Spieltagskader steht. **Rückennummer:** Ein Klick auf die Zahl ganz links vergibt sie neu (bei einer belegten Nummer tauschen die beiden Spieler). **Ausfall** zeigt nur Verletzungen, Sperren und Abstellungen aus der Jugend.
+**Spieltagskader:** Unter dem Namen steht „Startelf“ oder „Bank“, wenn der Spieler im aktuellen Spieltagskader steht. **Rückennummer:** Ein Klick auf die Zahl ganz links vergibt sie neu (bei einer belegten Nummer tauschen die beiden Spieler). **Ausfälle** stehen rot in der Unterzeile (verletzt mit Resttagen, Sperre mit Spielen), Abstellungen aus der Jugend als Marke am Namen. **Frische und Fitness** haben keine eigene Spalte mehr: Ist ein Spieler müde oder hat Trainingsrückstand, steht das Symbol (Batterie bzw. Hantel) klein am Namen – zeigen verrät den Wert.
 
 ## Rechtsklick auf Spieler
 Ein **Rechtsklick** auf einen Spieler – in Listen, Tabellen oder auf sein Gesicht – öffnet ein Menü mit den passenden Aktionen: Spielerprofil, Entwicklung, Vertrag, Medizin, bei eigenen Spielern **Transferliste** und **Zur Aufstellung**, bei fremden Spielern **Transferverhandlung**, dazu der Verein. Auf Touch-Geräten öffnet ein **langer Druck** dasselbe Menü.
@@ -5028,6 +5033,37 @@ Verteilte Spieltage (Freitag bis Montag) gibt es nur an normalen Wochenenden –
 
 ## Alte Spielstände
 Laufende Saisons behalten ihre Termine. Der Spielausschuss repariert nur künftige Kollisionen (Spiele an Folgetagen) durch Verlegung innerhalb des Wochenendes; die neuen Regeln gelten vollständig ab dem nächsten Saisonwechsel. Liegt in einem alten Spielstand ein künftiges **Hallenturnier** in deiner Pflichtspielzeit (etwa vor einer Pokalrunde im Dezember), verlegt der Veranstalter es in deine Winterpause; gibt es keinen freien Tag, entfällt deine Teilnahme ohne Ärger. Beides kündigt eine kurze Nachricht an.`,
+  },
+  {
+    id: 'match-times',
+    category: 'calendar',
+    title: 'Anstoßzeiten & Spieltage',
+    keywords: ['anstoß', 'anstoßzeit', 'uhrzeit', 'spieltag', 'wochentag', 'freitag', 'samstag', 'sonntag', 'montag', 'dienstag', 'mittwoch', 'donnerstag', '15.30', '20.45', '21.00', '18.45', 'mez', 'ortszeit', 'flutlicht', 'editor', 'meisterliga', 'kontinental-liga', 'europa-trophäe', 'endspiel'],
+    body: `Jeder Wettbewerb hat je Epoche feste **Spieltage** und **Anstoßzeiten** – historisch recherchiert, in der **Ortszeit** des Spielorts. Die Tage bauen den Kalender: Liga-Spieltage verteilen sich nach ihrem Anteil auf Freitag bis Montag, Pokalrunden und Europapokal-Spieltage liegen an den Tagen ihres Wettbewerbs, Nachholspiele an den Wochentagen der Liga. Die Uhrzeit siehst du in der Vorschau „Nächstes Spiel“ (ab 19 Uhr bzw. im Winter ab 17 Uhr ein Flutlichtspiel).
+
+## 1. Liga Deutschland
+| Saisons | Wochenende | Unter der Woche |
+|---|---|---|
+${LEAGUE_TIMES.ger[1].filter((e) => e.to >= 1975).map((e) => `| ${Math.max(e.from, 1975)}–${e.to >= 9999 ? 'heute' : e.to} | ${slotsDe(e.t.kickoffs)} | ${slotsDe(e.t.midweek)} |`).join('\n')}
+
+Ein Wert wie „×5“ heißt: fünf von neun Spielen des Spieltags. Die anderen Länder haben eigene Zeiten – Samstag 15 Uhr in England, Sonntagnachmittag in Italien und Spanien, Samstagabend in Frankreich, Sonntag 14.30 Uhr in den Niederlanden; später Freitag bis Montag mit Abendspielen.
+
+## Europapokal
+| Wettbewerb | Saisons | Spieltage | Endspiel |
+|---|---|---|---|
+${(['ec', 'cwc', 'uefa'] as const).flatMap((c) => EURO_TIMES[c].filter((e) => e.to >= 1975).map((e) => `| ${c === 'ec' ? 'Landesmeister/Meisterliga' : c === 'cwc' ? 'Pokalsieger/Europa-Trophäe' : 'Europa-Pokal/Kontinental-Liga'} | ${Math.max(e.from, 1975)}–${e.to >= 9999 ? 'heute' : e.to} | ${e.t.hostTime ? `${slotsDe(e.t.kickoffs).replace(/ \d\d:\d\d/g, '')}, Abendzeit des Gastgebers` : `${slotsDe(e.t.kickoffs)} MEZ`} | ${e.t.final ? slotsDe([e.t.final]) : '–'} |`)).join('\n')}
+
+- **Bis zu den zentralen Anstoßzeiten** spielte jeder Gastgeber zu seiner üblichen Abendzeit – im Spiel die Wochen-Anstoßzeit seiner Liga (z. B. Deutschland 20 Uhr, England 19.30 Uhr).
+- **Zentrale Zeiten** gelten in MEZ: Ein Spiel in England um 20.45 Uhr MEZ beginnt dort um 19.45 Uhr Ortszeit, in Griechenland um 21.45 Uhr.
+- Seit 2018 gibt es an jedem Spieltag **Frühspiele** (18.55, seit 2024 18.45 Uhr) und Spätspiele (21.00 Uhr). Die Meisterliga spielt dienstags und mittwochs, Kontinental-Liga und Europa-Trophäe donnerstags.
+
+## Landespokal, Gipfelpokale, Länderspiele
+- **Landespokal**: Runden unter der Woche (Deutschland mittwochs, ab 1986 dienstags/mittwochs, heute 18.00 und 20.45 Uhr), Endspiel samstags (seit 1997 um 20 Uhr). In England liegen die Pokalrunden am Samstag um 15 Uhr.
+- **Gipfelpokale**, **Weltpokale** (Tokio sonntags 12 Uhr Ortszeit 1980–2004), **Hallenfinale** und **Jugend** haben eigene Zeiten.
+- **WM und EM**: typische Anstoßzeiten jedes Turniers in Ortszeit (z. B. WM 1974 16.00/19.30 Uhr, WM 1986 in Mexiko 12.00/16.00 Uhr, EM seit 2016 15/18/21 Uhr). **Länderspiele**: bis in die 90er mittwochs 20 Uhr oder samstags 15.30 Uhr, seit 2018 Donnerstag bis Dienstag 18.00/20.45 Uhr MEZ.
+
+## Im Editor ändern
+**Editor › Wettbewerbe** → Wettbewerb und Periode wählen → Box **Spieltage & Anstoßzeiten** → „Anpassen“. Je Zeile Tag, Anstoß und Anteil; Ligen haben zusätzlich „Unter der Woche“, Pokale und Europapokale ein Endspiel. „Zeiten in MEZ“ rechnet für Gastgeber in anderen Zeitzonen um. Was der Kalender liest, ist mit **Kalender & Vorschau** markiert; die Änderungen gelten ab dem nächsten Spielplan (Saisonwechsel bzw. neues Spiel). Quellen und Annahmen stehen in \`data/matchTimes/\`.`,
   },
   {
     id: 'training-camps',
