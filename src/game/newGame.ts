@@ -26,6 +26,7 @@ import { LEAGUE_REFORMS } from '../data/reforms';
 import { seasonStartYear, timelineEventsUpTo } from '../data/timeline';
 import { generateSeasonCalendar } from '../engine/calendar';
 import { createCup } from '../engine/cup';
+import { rebuildHomeCup } from './homeCup';
 import { setCurrencyDate, yearOf } from '../engine/economy';
 import { setTransferDate } from '../engine/transfers';
 import { bindIdCounter } from '../engine/idSeq';
@@ -323,6 +324,8 @@ export function createNewGame(opts: NewGameOptions): Game {
   if (isGer && !legacy) padSecondTier(g0, year, ligaStart);
   if (isGer) { fillLowerTiers(g0, year, ligaStart); refillPool(g0, season); } // Pool nach dem Füllen der 3. Ebene wieder auffüllen (sonst rüstet erst das Laden nach)
   if (!legacy) seedPreStartHistory(g0, home, year);
+  // Landespokal im Modus des Heimatlandes: Feld mit 2. Liga und Amateuren, Runden, Hin/Rück (game/homeCup.ts).
+  rebuildHomeCup(g0, clubList.map((c) => c.id), Object.keys(amateurs.clubs), cupAvoid, hashSeed(opts.managedClubId + (legacy ? ':1980' : `:${year + 5}`)), euroWeeks);
   // Meilensteine bis zur Startsaison sofort auslösen (Effekte); erklärt werden sie im Saison-Briefing.
   for (let y = 1975; y <= year; y++) fireTimelineForSeason(g0, seasonLabelOf(y), calendar.currentDate, true);
   if (!isGer) g0.pointSystem = pointSystem; // Chronik-Effekte sind deutsch; Punkteregel des Landes

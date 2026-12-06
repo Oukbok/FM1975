@@ -73,6 +73,7 @@
     "test:rules": "node scripts/run-ts.mjs tests/rule-changes-test.ts",
     "test:clubnames": "node scripts/run-ts.mjs tests/clubnames-test.ts",
     "test:nationalcups": "node scripts/run-ts.mjs tests/national-cups-test.ts",
+    "test:homecup": "node scripts/run-ts.mjs tests/home-cup-test.ts",
     "test:flags": "node scripts/run-ts.mjs tests/flags-test.ts",
     "test:talent": "node scripts/run-ts.mjs tests/talent-test.ts",
     "test:agecurve": "node scripts/run-ts.mjs tests/agecurve-check.ts 1980,2005",

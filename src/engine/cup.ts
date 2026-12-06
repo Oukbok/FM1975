@@ -26,7 +26,7 @@ import { cupWinterBreak } from './winterBreak';
 // KONSTANTEN
 // -----------------------------------------------------------------------------
 
-/** Namen der fünf Pokalrunden (Index 0 = 1. Hauptrunde). */
+/** Namen der fünf Pokalrunden (Index 0 = 1. Hauptrunde) – Feld mit 32 Vereinen. */
 export const ROUND_NAMES = [
   '1. Hauptrunde',
   'Achtelfinale',
@@ -35,8 +35,21 @@ export const ROUND_NAMES = [
   'Finale',
 ] as const;
 
-/** Preisgeld pro Runde (1975-DM, pro gewonnener Begegnung); Pokalsieger ≈ 230.000 DM. */
+/** Preisgeld pro Runde (1975-DM, pro gewonnener Begegnung); Pokalsieger ≈ 230.000 DM (32er-Feld). */
 export const PRIZE_BY_ROUND = [7500, 15000, 30000, 60000, 120000];
+
+/** Preisgeld je Runde für `total` Runden: vom Finale rückwärts halbiert (32er-Feld = PRIZE_BY_ROUND). */
+export function prizesFor(total: number): number[] {
+  return Array.from({ length: total }, (_, i) => {
+    const fromFinal = total - 1 - i;
+    return fromFinal < PRIZE_BY_ROUND.length ? PRIZE_BY_ROUND[PRIZE_BY_ROUND.length - 1 - fromFinal] : Math.max(2000, Math.round(7500 / 2 ** (fromFinal - 4)));
+  });
+}
+
+/** Name einer Runde nach ihrem Abstand zum Finale (früh: „n. Hauptrunde“). */
+export function cupRoundName(fromFinal: number, index: number): string {
+  return ['Finale', 'Halbfinale', 'Viertelfinale', 'Achtelfinale'][fromFinal] ?? `${index + 1}. Hauptrunde`;
+}
 
 /**
  * Wunsch-Termine der Runden als Monat-Tag-Vorlage (Mittwoch-nah, Englische
@@ -44,20 +57,27 @@ export const PRIZE_BY_ROUND = [7500, 15000, 30000, 60000, 120000];
  * abgeleitet (siehe `preferredDatesForYear`) – so passen die Pokaltermine
  * unabhängig vom Startjahr (1975, 1976, …) immer zur laufenden Saison.
  * `yearOffset` = 0 → Startjahr (Hinrunde), 1 → Folgejahr (Rückrunde).
+ * Vor dem Finale vom Halbfinale rückwärts; ein 32er-Feld nutzt die letzten vier (wie bisher).
  */
-const PREFERRED_DATE_TEMPLATE: { md: string; yearOffset: number }[] = [
-  { md: '09-24', yearOffset: 0 }, // 1. Hauptrunde
-  { md: '11-05', yearOffset: 0 }, // Achtelfinale
-  { md: '12-17', yearOffset: 0 }, // Viertelfinale (vor bzw. – in langen Pausen der 80er/90er – in der Winterpause)
+const BEFORE_FINAL: { md: string; yearOffset: number }[] = [
   { md: '04-01', yearOffset: 1 }, // Halbfinale
-  { md: '06-20', yearOffset: 1 }, // Finale (vor Saisonende 30.06.)
+  { md: '12-17', yearOffset: 0 }, // Viertelfinale (vor bzw. – in langen Pausen der 80er/90er – in der Winterpause)
+  { md: '11-05', yearOffset: 0 }, // Achtelfinale
+  { md: '09-24', yearOffset: 0 }, // 1. Hauptrunde (32er-Feld)
+  { md: '08-27', yearOffset: 0 },
+  { md: '08-06', yearOffset: 0 },
+  { md: '07-30', yearOffset: 0 },
 ];
+const FINAL_TEMPLATE = { md: '06-20', yearOffset: 1 }; // Finale (vor Saisonende 30.06.)
+/** Zweite Runde eines Hin- und Rückspiel-Pokals: Halbfinale früher, damit beide Spiele Platz haben. */
+const TWO_LEG_SHIFT: Record<string, string> = { '04-01': '03-11', '12-17': '12-03', '11-05': '10-22' };
 
 /** Baut die konkreten Wunsch-Termine für ein Saisonstartjahr (z. B. 1975). */
-function preferredDatesForYear(startYear: number): string[] {
-  return PREFERRED_DATE_TEMPLATE.map(
-    (t) => `${startYear + t.yearOffset}-${t.md}`,
-  );
+function preferredDatesForYear(startYear: number, total = 5, two: boolean[] = []): string[] {
+  const before = BEFORE_FINAL.slice(0, Math.max(0, total - 1)).reverse();
+  while (before.length < total - 1) before.unshift({ md: '07-30', yearOffset: 0 });
+  const tpl = [...before, FINAL_TEMPLATE];
+  return tpl.map((t, i) => `${startYear + t.yearOffset}-${two[i] && i < total - 1 ? TWO_LEG_SHIFT[t.md] ?? t.md : t.md}`);
 }
 
 // -----------------------------------------------------------------------------
@@ -117,6 +137,7 @@ function scheduleRoundDates(
   leagueDates: Set<string>,
   preferred: string[],
   soft: Set<string> = new Set(),
+  two: boolean[] = [],
 ): string[] {
   const out: string[] = [];
   const y0 = Number(preferred[0].slice(0, 4));
@@ -132,14 +153,15 @@ function scheduleRoundDates(
   let prev = earliest;
   for (let i = 0; i < preferred.length; i++) {
     const isFinal = i === preferred.length - 1;
-    const minDate = addDays(prev, i === 0 ? 3 : 10);
+    // Nach einer Runde mit Hin- und Rückspiel: Platz für das Rückspiel (eine Woche später).
+    const minDate = addDays(prev, i === 0 ? 3 : two[i - 1] ? 17 : 10);
     let pref = isFinal ? addDays(lastLeague, 7 + ((6 - wdOf(addDays(lastLeague, 7)) + 7) % 7)) : preferred[i];
     if (pref < minDate) pref = minDate;
     // Wunschtermin in der Pause (z. B. Viertelfinale Mitte Dezember): erste Pokalwoche danach.
     if (inBreak(pref)) pref = addDays(br.first, 4);
     const days = isFinal ? [6] : era.cupDays;
     // Finale mit möglichem Wiederholungsspiel (bis 1976/77) zwei Tage früher fertig.
-    const q = { preferred: pref, from: minDate, to: isFinal ? (cupReplay(y0, true) ? addDays(seasonEnd, -2) : seasonEnd) : undefined, maxShift: 21, skip };
+    const q = { preferred: pref, from: minDate, to: isFinal ? (two[i] ? addDays(seasonEnd, -7) : cupReplay(y0, true) ? addDays(seasonEnd, -2) : seasonEnd) : undefined, maxShift: 21, skip };
     const league = [...leagueDates], euro = [...soft];
     let d = findCupSlot(q, days, league, euro)
       ?? findSlotTiered({ ...q, maxShift: 30, preferEarlier: true, busy: league });
@@ -216,6 +238,23 @@ export function drawRound(
  *                        Auslosungstag, game/cupDraw.ts)
  * @param euroWeeks       Europapokal-Termine der Saison (Pokal meidet sie, game/euroSetup.ts `euroFrameDates`)
  */
+export interface CupOptions {
+  /** Gesetzte Vereine (Teil von `blClubIds`), die erst in Runde `seedRound` (ab Finale gezählt) einsteigen. */
+  seeded?: string[];
+  seedRound?: number;
+  /** Runde `ri` von `total` mit Hin- und Rückspiel (data/nationalCups `isTwoLegged`). */
+  twoLegs?: (ri: number, total: number) => boolean;
+}
+
+/** Zahl der Runden: ohne Gesetzte log2 des Feldes, sonst Vorrunden bis zum Einstieg + Runden danach. */
+export function cupRoundCount(field: number, seeded = 0, seedRound?: number): number {
+  if (!seeded || seedRound == null) return Math.max(1, Math.ceil(Math.log2(Math.max(2, field))));
+  const unseeded = field - seeded;
+  const m = 2 ** (seedRound + 1) - seeded; // ungesetzte Sieger, die beim Einstieg der Gesetzten übrig sind
+  const k = Math.max(0, Math.round(Math.log2(Math.max(1, unseeded / Math.max(1, m)))));
+  return k + seedRound + 1;
+}
+
 export function createCup(
   blClubIds: string[],
   amateurClubIds: string[],
@@ -225,8 +264,13 @@ export function createCup(
   managedClubId: string,
   deferDraw = false,
   euroWeeks?: Set<string>,
+  opts: CupOptions = {},
 ): CupState {
   const participantIds = [...blClubIds, ...amateurClubIds];
+  const seeded = (opts.seeded ?? []).filter((id) => participantIds.includes(id));
+  const total = cupRoundCount(participantIds.length, seeded.length, seeded.length ? opts.seedRound : undefined);
+  const entryIndex = seeded.length ? total - 1 - (opts.seedRound ?? 0) : -1;
+  const two = Array.from({ length: total }, (_, i) => !!opts.twoLegs?.(i, total));
 
   // Saison-Startjahr aus `earliest` ableiten: Jul–Dez → laufendes Jahr,
   // Jan–Jun → Vorjahr (die Saison begann im Herbst davor). Daraus werden die
@@ -239,17 +283,22 @@ export function createCup(
   const dates = scheduleRoundDates(
     earliest,
     leagueDates,
-    preferredDatesForYear(seasonStartYear),
+    preferredDatesForYear(seasonStartYear, total, two),
     euroWeeks,
+    two,
   );
 
-  const rounds: CupRound[] = ROUND_NAMES.map((name, index) => ({
-    index,
-    name,
-    date: dates[index],
-    drawn: false,
-    ties: [],
-  }));
+  // Teilnehmer je Runde: ungesetzte Sieger, beim Einstieg zusätzlich die Gesetzten.
+  let inRound = participantIds.length - seeded.length;
+  const rounds: CupRound[] = dates.map((date, index) => {
+    if (index === entryIndex) inRound += seeded.length;
+    const need = inRound;
+    inRound = Math.ceil(inRound / 2);
+    const r: CupRound = { index, name: cupRoundName(total - 1 - index, index), date, drawn: false, ties: [], need };
+    if (index === entryIndex && index > 0) r.entrants = [...seeded];
+    if (two[index]) r.legs = 2;
+    return r;
+  });
 
   const season = `${seasonStartYear}/${String((seasonStartYear + 1) % 100).padStart(2, '0')}`;
 
@@ -260,12 +309,23 @@ export function createCup(
     amateurClubIds,
     rounds,
     currentRoundIndex: 0,
-    prizeByRound: [...PRIZE_BY_ROUND],
+    prizeByRound: prizesFor(total),
     winnerClubId: null,
   };
 
-  if (!deferDraw) drawRound(cup, 0, participantIds, managedClubId);
+  if (!deferDraw) drawRound(cup, 0, firstRoundIds(cup), managedClubId);
   return cup;
+}
+
+/** Teilnehmer der ersten Runde: alle ohne die später einsteigenden Gesetzten. */
+export function firstRoundIds(cup: CupState): string[] {
+  const late = new Set(cup.rounds.slice(1).flatMap((r) => r.entrants ?? []));
+  return cup.participantIds.filter((id) => !late.has(id));
+}
+
+/** Teilnehmer der Folgerunde: Sieger der Runde + dort einsteigende Gesetzte. */
+export function nextRoundIds(cup: CupState, ri: number): string[] {
+  return [...roundWinners(cup.rounds[ri]), ...(cup.rounds[ri + 1]?.entrants ?? [])];
 }
 
 // -----------------------------------------------------------------------------

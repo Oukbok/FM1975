@@ -131,7 +131,8 @@ function tieLegs(t: CupTie): Pick<TieLite, 'legs' | 'agg' | 'awayGoals' | 'legDa
   const ls = t.legs;
   if (!ls || (ls.length < 2 && !ls[0]?.played)) return {};
   const played = ls.filter((l) => l.played);
-  const replay = t.id.startsWith('cup_');
+  // Landespokal: Wiederholung nach Remis n. V.; Hin- und Rückspiel (Hinspiel regulär) zählt als Gesamtstand.
+  const replay = t.id.startsWith('cup_') && ls[0]?.decision === 'aet';
   if (replay && ls.length < 2) return {};
   return {
     legs: played.map((l) => (l.home === t.homeClubId ? [l.homeGoals ?? 0, l.awayGoals ?? 0] : [l.awayGoals ?? 0, l.homeGoals ?? 0]) as [number, number]),

@@ -5278,21 +5278,19 @@ und verzichten öfter auf das Hallenfinale – wie 1988, als zehn qualifizierte 
     body: `## Landespokal
 Parallel zur 1. Liga läuft der **Landespokal** als reiner **K.-o.-Wettbewerb**. Er hat eine eigene Seite (**Pokal** in der Navigation) mit Turnierbaum, deinem eingefärbten Pokalweg und der Preisgeld-Leiter.
 
-## Teilnehmerfeld — 32 Mannschaften
-- **18 Vereine der 1. Liga** (alle der Saison)
-- **14 generierte Amateurvereine** (kleine Reputation 30–55, kleines Stadion, deterministisch erzeugt)
-- Zusammen ergibt das ein volles **32er-Feld** für fünf Runden.
-- Name und Wiederholungsregeln folgen dem **Pokal deines Landes** (siehe *Landespokale der Welt*); die anderen Länder spielen ihren Pokal im eigenen Modus.
+## Teilnehmerfeld — bis zu 64 Mannschaften
+Das Feld folgt dem **Pokal deines Landes** in seiner Epoche (siehe *Landespokale der Welt*):
+- **Alle Vereine der beteiligten Ligen** (Deutschland: 1. und 2. Liga; England: die vier Profiligen) – die 1. Liga ist immer ganz dabei.
+- **Amateure** im Anteil des echten Wettbewerbs: erzeugte Amateurvereine, Vereine tieferer Ligen und des Vereins-Pools. Deutschland 1975: 128 echte Teilnehmer, davon über die Hälfte Amateure; ab 1982/83: 18 + 20 Profis und 26 Amateure.
+- Höchstens **64 Vereine**; ohne Gesetzte eine Zweierpotenz (keine Freilose).
+- **Gesetzte** (z. B. Italien ab 2007/08: die besten acht) steigen erst später ein – davor spielen die übrigen Vorrunden.
+- Spiele, an denen ein Verein ohne vollen Kader beteiligt ist (2. Liga, Amateure aus dem Pool), laufen im **Schnellmodell** aus der Vereinsstärke. Triffst du selbst auf so einen Verein, spielt er mit seinem echten Kader als Gast.
 
-## Fünf Runden bis zum Titel
-1. **1. Hauptrunde** (32 → 16)
-2. **Achtelfinale** (16 → 8)
-3. **Viertelfinale** (8 → 4)
-4. **Halbfinale** (4 → 2)
-5. **Finale** (2 → 1 = Pokalsieger)
+## Runden bis zum Titel
+Die Zahl der Runden ergibt sich aus dem Feld: 64 Vereine = sechs Runden (1. und 2. Hauptrunde, Achtelfinale, Viertelfinale, Halbfinale, Finale), 32 = fünf. Das Preisgeld halbiert sich vom Finale rückwärts je Runde.
 
 ## Spielmodus je Begegnung
-- **Ein Spiel entscheidet** (Single-Leg). Der **zuerst gezogene Verein hat Heimrecht** – ab 1982/83 spielt ein **Amateurverein gegen Profis immer zu Hause** (siehe *Pokalauslosung*).
+- **Ein Spiel entscheidet** (in Deutschland; Länder mit Hin- und Rückspiel siehe *Landespokale der Welt*). Der **zuerst gezogene Verein hat Heimrecht** – ab 1982/83 spielt ein **Amateurverein gegen Profis immer zu Hause** (siehe *Pokalauslosung*).
 - Steht es nach **90 Minuten** unentschieden, folgt die **Verlängerung** (2 × 15 Minuten).
 - **Bis 1990/91: Wiederholungsspiel.** Steht es auch nach 120 Minuten unentschieden, wird das Spiel **mit getauschtem Heimrecht wiederholt** (eine Woche später, über die Feiertage schon nach drei Tagen). Erst wenn auch die Wiederholung nach Verlängerung unentschieden endet, entscheidet das Elfmeterschießen. Das **Endspiel** wurde zuletzt **1977** wiederholt (Köln Rot – Berlin Blau 1:1 n. V., 1:0) – im Spiel bis 1976/77, danach Elfmeterschießen im Finale.
 - **Ab 1991/92:** nach der Verlängerung direkt **Elfmeterschießen** (Best-of-5, danach „Sudden Death").
@@ -5326,7 +5324,7 @@ Einige Länder haben zusätzlich einen **Pokal nur für die Ligavereine**: Engla
 - **Editor › Wettbewerbe › Pokale**: Landespokal und Pokal der Liga je Land mit Name, Austragung und Wiederholungsregeln je Periode.
 
 ## Dein Heimatland
-Spielst du in einem anderen Land, heißt dein Landespokal wie dort und folgt dessen **Wiederholungsregeln**. Teilnehmerfeld und Rundenzahl deines eigenen Pokals sind noch die des bisherigen Modus (32 Vereine, fünf Runden).
+Dein eigener Landespokal spielt im **Modus deines Landes**: Name, Teilnehmerfeld (Ebenen, Amateure, höchstens 64 Vereine), Gesetzte mit spätem Einstieg, **Hin- und Rückspiele** (Hinspiel ohne Entscheidung, im Rückspiel zählt der Gesamtstand – bis 2020/21 mit Auswärtstoren, dann Verlängerung und Elfmeterschießen) und Wiederholungsspiele. Ein laufender Pokal aus einem älteren Spielstand wird im alten Modus zu Ende gespielt, ab der nächsten Saison gilt der neue.
 
 ## Kontinentale Pokalsieger-Wettbewerbe
 Außerhalb Europas startet in den Pokalsieger-Wettbewerben jetzt der **echte Pokalsieger** des Landes; hatte das Land keinen Pokal, rückt wie bisher einer der nächsten der Tabelle nach.`,
