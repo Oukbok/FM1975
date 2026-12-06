@@ -71,7 +71,7 @@ async function shootProfile(tag) {
     console.log(`${tag} / ${tabs[i]}: ${rep.length ? rep.join('; ') : 'ok'}`);
   }
 }
-const closeProfile = async () => { await page.locator('.cmx-modal .cmx-close').click(); await page.waitForTimeout(250); };
+const closeProfile = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(250); };
 
 // 1) Gegner aus der Tabelle
 await page.locator('.hd-nav-item:has-text("Wettbewerbe")').click();

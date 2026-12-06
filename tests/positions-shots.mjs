@@ -47,7 +47,7 @@ for (const [row, tag] of [[0, 'tw'], [9, 'b'], [16, 'c']]) {
   if (await chips.count() > 3) { await chips.nth(3).click(); await page.waitForTimeout(150); await shot(`03_attr_${tag}_andere`); }
   const train = page.locator('.psk-train');
   if (tag === 'b' && await train.count()) { await train.click(); await page.waitForTimeout(150); await shot(`04_attr_${tag}_training`); }
-  await page.locator('.pp-modal .pp2-close').click();
+  await page.keyboard.press('Escape');
   await page.waitForTimeout(250);
 }
 

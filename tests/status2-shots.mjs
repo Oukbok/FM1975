@@ -57,7 +57,7 @@ await page.mouse.move(5, 5);
 await page.locator('.pp-tabs .tab:has-text("Medizin")').click(); await page.waitForTimeout(200); await shot('08_medizin');
 await page.locator('.pp-tabs .tab:has-text("Bericht")').click(); await page.waitForTimeout(200); await shot('09_bericht');
 await page.locator('.pp-tabs .tab:has-text("Entwicklung")').click(); await page.waitForTimeout(200); await shot('10_entwicklung');
-await page.locator('.pp-modal .pp2-close').click();
+await page.keyboard.press('Escape');
 await page.waitForTimeout(250);
 await nav('Aufstellung', 'Aufstellung'); await shot('11_aufstellung');
 const lf = page.locator('.st-form');

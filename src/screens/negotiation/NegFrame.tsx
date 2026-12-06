@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom';
 import Icon from '../../components/Icon';
 import type { InfoKey } from '../../data/infoTexts';
 import { InfoTip } from '../../ui/InfoTip';
+import { profilePageOpen } from '../../ui/profilePage';
 
 export interface NegStep { label: string; state: 'done' | 'now' | 'todo' | 'fail' }
 
@@ -27,7 +28,8 @@ export function NegFrame({ context, steps, info, onClose, children, foot, kind }
   kind: string;
 }) {
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } };
+    // Profil aus dem Tisch heraus offen (ui/profilePage.ts): Esc schließt erst das Profil.
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !profilePageOpen()) { e.preventDefault(); e.stopPropagation(); onClose(); } };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, [onClose]);

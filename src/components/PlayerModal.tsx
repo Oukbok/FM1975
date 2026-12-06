@@ -34,6 +34,8 @@ import { useClubProfile } from './club/ClubLink';
 import { isEstimated, shownPlayer } from '../game/knowledge';
 import { useCloseOnAction } from '../ui/closeProfiles';
 import { isRetired } from '../game/formerProfile';
+import { useProfilePage } from '../ui/profilePage';
+import { ProfileTalkBar } from '../ui/ProfileTalkBar';
 
 export type Tab = 'extra' | 'general' | 'details' | 'stats' | 'dev' | 'career' | 'contract' | 'role' | 'wishes' | 'report'
   // frühere Reiter (Aufrufer/alte Links) – werden abgebildet
@@ -98,8 +100,10 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
-      if (e.key === 'Escape') onClose();
+      // Kästchen (z. B. „Trainingsfortschritt zeigen“) nehmen Esc/Pfeile nicht – nur Eingabefelder.
+      const box = t instanceof HTMLInputElement && (t.type === 'checkbox' || t.type === 'radio');
+      if (t && !box && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
+      if (e.key === 'Escape') { if (pg.isTop()) onClose(); }
       else if (e.key === 'ArrowLeft') go(-1);
       else if (e.key === 'ArrowRight') go(1);
     };
@@ -110,6 +114,8 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
   // Fenster-Portale gehen in den DisplayFrame (ui/modalHost.ts). Liegt das Fenster doch außerhalb
   // (kein DisplayFrame): dann dessen Skalierung nachbilden, damit es genauso aussieht wie im Spiel.
   const ref = useRef<HTMLDivElement>(null);
+  // Profil als eigene Seite (ui/profilePage.ts): Bereichskopf zeigt „Spielerprofil“, Zurück schließt.
+  const pg = useProfilePage('player', p.fullName, onClose, ref);
   const [zoom, setZoom] = useState<number | undefined>(undefined);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -132,7 +138,8 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
   const active = (tab === 'extra' && !extraTab) || (noContract && (tab === 'contract' || tab === 'role')) ? 'general' : tab;
 
   return (
-    <div className="modal-overlay" onClick={onClose} ref={ref} style={zoom || zIndex ? { zoom, zIndex } : undefined}>
+    <div className={`modal-overlay${pg.cls}`} onClick={pg.mode === 'popup' ? onClose : undefined} ref={ref} style={{ zoom, zIndex, ...pg.style }}>
+      {pg.mode === 'talk' && <ProfileTalkBar label={pg.talkLabel} />}
       <div className="modal pp-modal pp2" onClick={(e) => e.stopPropagation()} style={{ ['--club' as string]: club?.colors.primary ?? 'var(--border)', ['--pp-club' as string]: headAccent.accent, ['--pp-club-rgb' as string]: headAccent.rgb }}>
         <div className="pp2-actions">
           {canNav && <>

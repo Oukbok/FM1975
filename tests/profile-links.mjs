@@ -38,6 +38,8 @@ async function closeAll() {
   for (let i = 0; i < 6; i++) {
     const c = page.locator('.cnx-modal .modal-close, .cmx-modal .modal-close, .pp-modal .pp2-close, .pp-modal .modal-close');
     if (!await c.count()) break;
+    // Profile als Seite (ui/profilePage.ts) haben keinen Schließen-Knopf: Esc schließt das oberste.
+    if (await page.locator('.prof-page').count()) { await page.keyboard.press('Escape'); await settle(200); continue; }
     await c.last().click({ force: true }).catch(() => {}); await settle(200);
   }
 }

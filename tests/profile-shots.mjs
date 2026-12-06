@@ -95,7 +95,7 @@ async function shoot(prefix) {
     }
   }
 }
-const close = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(150); if (await page.locator('.pp-modal').count()) { await page.locator('.pp-modal .pp2-close, .pp-modal .modal-close').first().click(); await page.waitForTimeout(200); } };
+const close = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(150); if (await page.locator('.pp-modal').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); } };
 
 // 1) Feldspieler + Torwart aus dem eigenen Kader (Übersicht, mit Vertragsverhandlung)
 if (want('kader')) try {

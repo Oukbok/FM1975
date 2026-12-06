@@ -7,7 +7,7 @@
 import { isDdrClub } from '../game/ddrHome';
 import { CountryFlag } from './competition/CountryFlag';
 import { LinkedText } from '../ui/LinkedText';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { buildClubProfile } from '../game/clubProfile';
 import { Game, homeCountryKey } from '../game/state';
 import { startTalk } from '../game/transferTalks';
@@ -28,6 +28,8 @@ import { HonourStrip } from '../views/club/honours/HonoursView';
 import { TrophyCabinet } from '../views/club/trophies/TrophyCabinet';
 import { EstAvg } from './EstValue';
 import { useCloseOnAction } from '../ui/closeProfiles';
+import { useProfilePage } from '../ui/profilePage';
+import { ProfileTalkBar } from '../ui/ProfileTalkBar';
 
 export type ClubTabKey = 'overview' | 'squad' | 'youth' | 'club' | 'transfers' | 'history' | 'trophies';
 const TABS: [ClubTabKey, string][] = [['overview', 'Übersicht'], ['squad', 'Kader'], ['youth', 'Jugend'], ['club', 'Verein'], ['transfers', 'Transfers'], ['history', 'Historie'], ['trophies', 'Erfolge']];
@@ -44,11 +46,12 @@ export default function ClubModal({ g, clubId, nonce, onChange, onClose, onBack,
   // Wird dieser Verein erneut geöffnet (z. B. aus seinem Spielerprofil), Unterfenster schließen.
   useEffect(() => { setSelPlayer(null); }, [nonce]);
 
-  // Escape schließt zuerst das oberste Unterfenster.
+  // Escape schließt zuerst das oberste Unterfenster; als Seite nur, wenn kein Profil darüber liegt.
+  const pgTop = useRef<() => boolean>(() => true);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (selPlayer) setSelPlayer(null); else onClose();
+      if (selPlayer) setSelPlayer(null); else if (pgTop.current()) onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -66,10 +69,15 @@ export default function ClubModal({ g, clubId, nonce, onChange, onClose, onBack,
   const props = { g, d, openPlayer: setSelPlayer };
   const accent = clubAccent(d.colors);
   // Landesflagge im Kopf (Klick öffnet das Länderprofil): Ausland aus dem Profil, DDR-Vereine bis zur Einheit, sonst Heimatland.
+  // Profil als eigene Seite (ui/profilePage.ts): Bereichskopf zeigt „Vereinsprofil“, Zurück = voriger Verein bzw. Schließen.
+  const root = useRef<HTMLDivElement>(null);
+  const pg = useProfilePage('club', d.name, onBack ?? onClose, root);
+  pgTop.current = pg.isTop;
   const flagKey = d.foreign?.countryKey ?? (isDdrClub(g, clubId) && g.calendar.currentDate < '1990-10-03' ? 'DDR' : homeCountryKey(g));
 
   return (
-    <div className="modal-overlay cmx-overlay" onClick={onClose} style={zIndex ? { zIndex } : undefined}>
+    <div ref={root} className={`modal-overlay cmx-overlay${pg.cls}`} onClick={pg.mode === 'popup' ? onClose : undefined} style={{ zIndex, ...pg.style }}>
+      {pg.mode === 'talk' && <ProfileTalkBar label={pg.talkLabel} />}
       <div className="modal modal-xl cmx-modal" data-mine={d.isPlayerClub ? '' : undefined} onClick={(e) => e.stopPropagation()}
         style={{ ['--club' as string]: d.colors.primary, ['--pp-club' as string]: accent.accent, ['--pp-club-rgb' as string]: accent.rgb }}>
         {/* Kopf wie im Spielerprofil (Wunsch Pascal 12/2026): dezent in der Vereinsfarbe getönt,

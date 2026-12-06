@@ -127,6 +127,7 @@ import './31-saves.css'; // Spielstände: gemeinsames Fenster Laden/Speichern (c
 import './31-settings.css'; // Einstellungen: Papierfenster mit Reitern (screens/SettingsScreen.tsx)
 import './31-rating.css'; // Auf- und Abwertungsrunde: Papierfenster „Analyse“ (screens/rating/)
 import './31-profiles.css'; // Vereins-/Länderprofil im Aufbau des Spielerprofils (.cmx-modal)
+import './31-profile-page.css'; // Profile als eigene Seite statt Fenster (ui/profilePage.ts)
 import './32-scroll.css'; // Bildlaufleisten außerhalb des Inhalts (scrollbar-gutter + Rand)
 import './33-compact.css'; // kleine Flächen (Steam Deck, 1366×768) über [data-ui] am Spielrahmen
 import './33-tables.css'; // Tabellen einpassen: enge Zellen, Kurzköpfe, Spalten nach data-pri (ui/stableTables.ts)

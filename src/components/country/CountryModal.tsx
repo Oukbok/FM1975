@@ -20,6 +20,8 @@ import OverviewTab from './OverviewTab';
 import SquadTab from './SquadTab';
 import SystemTab from './SystemTab';
 import { useCloseOnAction } from '../../ui/closeProfiles';
+import { useProfilePage } from '../../ui/profilePage';
+import { ProfileTalkBar } from '../../ui/ProfileTalkBar';
 import type { CountryTabKey } from './parts';
 
 const TABS: [CountryTabKey, string][] = [['overview', 'Übersicht'], ['matches', 'Länderspiele'], ['squad', 'Nationalkader'], ['leagues', 'Ligen'], ['system', 'Ligensystem']];
@@ -39,6 +41,8 @@ export function CountryModal({ g, countryKey, zIndex, onClose, onBack, onGoto }:
   // Ligaruf wie unter Wettbewerbe › International › Ruf (auch Übersee-Länder); sonst Richtwert des Profils.
   const repVal = useMemo(() => countryRepValue(g, c.key) ?? rep?.rep ?? null, [g, c.key, rep]);
   const nat = nationInfo(g, c);
+  // Profil als eigene Seite (ui/profilePage.ts): Bereichskopf zeigt „Länderprofil“, Zurück = voriges Land bzw. Schließen.
+  const pg = useProfilePage('country', c.name, onBack ?? onClose, root);
 
   // Escape schließt nur, wenn kein anderes Profil darüber liegt.
   useEffect(() => {
@@ -58,7 +62,8 @@ export function CountryModal({ g, countryKey, zIndex, onClose, onBack, onGoto }:
   const props = { g, c, pyramid, onGoto, onTab: setTab };
 
   return (
-    <div ref={root} className="modal-overlay cmx-overlay cnx-overlay" onClick={onClose} style={zIndex ? { zIndex } : undefined}>
+    <div ref={root} className={`modal-overlay cmx-overlay cnx-overlay${pg.cls}`} onClick={pg.mode === 'popup' ? onClose : undefined} style={{ zIndex, ...pg.style }}>
+      {pg.mode === 'talk' && <ProfileTalkBar label={pg.talkLabel} />}
       <div className="modal modal-xl cmx-modal cnx-modal" onClick={(e) => e.stopPropagation()}>
         {/* Kopf wie im Spielerprofil und Vereinsprofil (Wunsch Pascal 12/2026), ohne Etikett „Heimatland“. */}
         <div className="cmx-head cnx-head">

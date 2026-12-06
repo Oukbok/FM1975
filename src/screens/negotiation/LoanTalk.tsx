@@ -7,6 +7,7 @@
 // Gespräch und was dich die Leihe kostet. Schritte: Verein → Spieler → Abschluss.
 // Logik: game/loanTalks.ts, Rechnung engine/loanDeal.ts, Regeln data/loanRules.ts.
 // =============================================================================
+import { PlayerLink } from '../../components/playerMenu/PlayerLink';
 import { useState } from 'react';
 import { ovSpan, shownPlayer } from '../../game/knowledge';
 import { EstValue } from '../../components/EstValue';
@@ -227,7 +228,7 @@ export function LoanTalk({ g, talkId, onClose, onChange }: { g: Game; talkId: st
           <div className="vt-subject">
             <PlayerAvatar player={p} club={lender} size={84} priority />
             <div>
-              <div className="vt-subject-n">{p.fullName}</div>
+              <div className="vt-subject-n"><PlayerLink id={p.id} mark={false}>{p.fullName}</PlayerLink></div>
               <div className="vt-who-sub"><PosBadge p={p} single /><span>{p.age} Jahre</span></div>
             </div>
           </div>
