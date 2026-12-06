@@ -230,11 +230,17 @@ export function checkDataset(d: Dataset): Issue[] {
   for (const [cc, w] of Object.entries(d.worldData ?? {})) {
     const A = `Weltdaten ${cc}`;
     const ids = new Set<string>();
+    // Fehler an einzelnen Vereinen führen zu Vereine (Karteikarte), Saisonfehler zu Ligen je Saison.
+    const V = 'Vereine';
     for (const c of w.clubs ?? []) {
-      if (!c.id || !SLUG.test(c.id)) err(A, `Vereins-ID „${c.id ?? ''}“ – nur Kleinbuchstaben, Ziffern, _ und -.`, c.id);
-      if (ids.has(c.id)) err(A, `ID „${c.id}“ doppelt.`, c.id);
+      if (!c.id || !SLUG.test(c.id)) err(V, `${cc}: Vereins-ID „${c.id ?? ''}“ – nur Kleinbuchstaben, Ziffern, _ und -.`, c.id);
+      if (ids.has(c.id)) err(V, `${cc}: ID „${c.id}“ doppelt.`, c.id);
       ids.add(c.id);
-      if (!c.name?.trim()) err(A, `Verein „${c.id}“ hat keinen Namen.`, c.id);
+      if (!c.name?.trim()) err(V, `${cc}: Verein „${c.id}“ hat keinen Namen.`, c.id);
+      for (const col of [c.colors?.primary, c.colors?.secondary]) if (!/^#[0-9a-fA-F]{6}$/.test(col ?? '')) warn(V, `${c.name || c.id}: Farbe „${col ?? ''}“ ist kein Farbwert wie #1E56A0.`, c.id);
+      if (c.capacity != null && (c.capacity < 1000 || c.capacity > 200000)) warn(V, `${c.name || c.id}: Stadion mit ${c.capacity} Plätzen – üblich sind 1.000 bis 200.000.`, c.id);
+      if (c.founded != null && (c.founded < 1850 || c.founded > 2100)) warn(V, `${c.name || c.id}: Gründungsjahr ${c.founded} ungewöhnlich.`, c.id);
+      for (const [y, n] of c.rename ?? []) if (!Number.isInteger(y) || y < 1850 || y > 2100 || !n?.trim()) warn(V, `${c.name || c.id}: Umbenennung „${y} ${n ?? ''}“ unvollständig.`, c.id);
     }
     // Deutschland nutzt ab 1991/92 die IDs der DDR-Vereine (und umgekehrt).
     const partner = cc === 'ger' ? 'gdr' : cc === 'gdr' ? 'ger' : '';

@@ -199,7 +199,8 @@ export function applyDataset(ds: Dataset | null): void {
   setWorldOverride(Object.keys(own).length ? own as never : null);
   for (const rc of own.ger?.clubs ?? []) {
     const t1 = CLUB_SEEDS.find((c) => c.id === rc.id);
-    if (t1) Object.assign(t1, { name: rc.name, shortName: rc.short, city: rc.city, primary: rc.colors.primary, secondary: rc.colors.secondary });
+    if (t1) Object.assign(t1, { name: rc.name, shortName: rc.short, city: rc.city, primary: rc.colors.primary, secondary: rc.colors.secondary },
+      rc.founded ? { founded: rc.founded } : {}, rc.stadium ? { stadium: rc.stadium } : {}, rc.capacity ? { capacity: rc.capacity } : {});
     const t2 = [...SECOND_LIGA_NORD_SEEDS, ...SECOND_LIGA_SUED_SEEDS].find((c) => c.id === rc.id);
     if (t2) Object.assign(t2, { name: rc.name, shortName: rc.short, city: rc.city, primary: rc.colors.primary, secondary: rc.colors.secondary });
     const dd = [...DDR_OBERLIGA_SEEDS, ...DDR_LIGA_SEEDS].find((c) => c.id === rc.id);

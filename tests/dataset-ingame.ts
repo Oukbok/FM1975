@@ -14,7 +14,7 @@ import { createNewGame } from '../src/game/newGame';
 import { worldPreviewPlayer } from '../src/game/worldPool';
 import { resolveCrestImage } from '../src/data/clubOverrides';
 import { getClubKitDisplay } from '../src/data/kits';
-import { mirrorStart, mirrorWorld, dropStaleRenames } from '../src/editor/sections/Clubs';
+import { mirrorStart, mirrorWorld, dropStaleRenames } from '../src/editor/clubMirror';
 import { FACILITY_BY_KEY } from '../src/engine/infrastructure';
 import { STAFF_BY_ID } from '../src/data/staff';
 import { DEEP_TOWNS } from '../src/data/world/deepTowns';
@@ -85,7 +85,7 @@ const eng = ds.worldData!.eng;
 const engRow2020 = eng.seasons['2020'];
 const engClubId = engRow2020.t1[0];
 const engClub = eng.clubs.find((c) => c.id === engClubId)!;
-Object.assign(engClub, { name: 'Testchester Blau', short: 'TCB', city: 'Testchester', colors: { primary: '#111111', secondary: '#222222' } });
+Object.assign(engClub, { name: 'Testchester Blau', short: 'TCB', city: 'Testchester', colors: { primary: '#111111', secondary: '#222222' }, founded: 1888, stadium: 'Testpark', capacity: 33000 });
 dropStaleRenames(ds, 'eng');
 // Weltdaten: Liga 1987 ändern – ein Zweitligist rückt in die 1. Liga (Platz des Letzten).
 const row87 = ger.seasons['1987'];
@@ -306,6 +306,7 @@ function checkClubBasics(g: Game, year: number) {
   check('Verein: Name', c?.name === 'Testchester Blau', c?.name);
   check('Verein: Kürzel/Stadt', c?.shortName === 'TCB' && c?.city === 'Testchester', `${c?.shortName} ${c?.city}`);
   check('Verein: Farben', c?.colors.primary === '#111111', c?.colors.primary);
+  check('Verein: Stadion/Gründung (jedes Land, Editor 12/2026)', c?.stadium.name === 'Testpark' && Math.abs((c?.stadium.capacity ?? 0) - 33000) <= 3300 && c?.founded === 1888, `${c?.stadium.name} ${c?.stadium.capacity} ${c?.founded}`);
   check('Verein: Wappen', dec(c && resolveCrestImage(c)) === 'wappen-eng', dec(c && resolveCrestImage(c)));
   check('Verein: Trikot', !!c && getClubKitDisplay(c, 'home').kit.primary.toLowerCase() === '#0b0b0b', c && getClubKitDisplay(c, 'home').kit.primary);
   const gg = start(file, 'mgl', 2020);

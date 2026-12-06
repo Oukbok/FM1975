@@ -1,0 +1,59 @@
+/* =============================================================================
+   Editor › Vereine (Umbau 12/2026): Liste + Karteikarte, Ligen-Verlauf, Umbenennungen.
+   Grundbausteine (Box, Filter, Tabelle, Karteikarte) in records.css.
+   ============================================================================= */
+.ed-fbar.f4 { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+.ed-club-list .c-short { width: 66px; } .ed-club-list .c-city { width: 20%; } .ed-club-list .c-land { width: 132px; }
+.ed-club-list .c-tier { width: 28%; } .ed-club-list .c-col { width: 62px; }
+.ed-club-list .ed-nm > .crest, .ed-club-list .ed-nm > svg { flex: none; }
+.ed-tierc { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; max-width: 100%; }
+.ed-tierc > span { overflow: hidden; text-overflow: ellipsis; }
+.ed-tierc > em { font-style: normal; color: var(--text-3); font-size: 12.5px; }
+.ed-swatch { display: inline-block; width: 15px; height: 15px; margin-right: 4px; vertical-align: middle; border: 1px solid var(--border); border-radius: var(--r-s); }
+.ed-rows tr.off td { color: var(--text-3); }
+.ed-link.inl { margin-left: 0; font-size: inherit; }
+
+.ed-chead-crest { width: 64px; height: 64px; flex: none; display: flex; align-items: center; justify-content: center; }
+.ed-start-pick { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.ed-id-row { margin-top: 2px; }
+
+.ed-ren { display: flex; flex-direction: column; gap: 6px; }
+.ed-ren-row { display: grid; grid-template-columns: 90px minmax(0, 1fr) minmax(0, auto) 34px; gap: 10px; align-items: center; }
+.ed-ren-row.first { grid-template-columns: 90px minmax(0, 1fr); height: 32px; }
+.ed-ren-y { font-size: 13px; color: var(--text-3); }
+.ed-ren-n { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-ren-game { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-ren-add { align-self: flex-start; margin-top: 2px; }
+
+.ed-cs { display: flex; flex-direction: column; gap: 10px; }
+.ed-cs-sum { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13.5px; color: var(--text-2); }
+.ed-cs-sum b { font-family: var(--font-display); font-weight: 600; font-size: 22px; color: var(--text); margin-right: 5px; }
+.ed-cs-strip { display: flex; align-items: flex-end; gap: 2px; height: 38px; padding: 4px 0 0; border-bottom: 1px solid var(--border); }
+.ed-cs-bar { flex: 1; min-width: 2px; border-radius: 2px 2px 0 0; background: var(--border); height: 4px; }
+.ed-cs-bar.t1 { height: 100%; background: var(--navy); }
+.ed-cs-bar.t2, .ed-cs-bar.t2b { height: 55%; background: var(--text-4); }
+.ed-cs-bar.champ { background: var(--accent); }
+.ed-cs-axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-3); margin-top: -4px; }
+.ed-cs-table .c-y { width: 86px; } .ed-cs-table .c-t { width: 230px; } .ed-cs-table .c-p { width: 60px; }
+.ed-cs-table td { height: 40px; }
+.ed-cs-table tbody tr { cursor: default; }
+.ed-cs-table button.sel3.sel3.ed-sel { width: 100%; }
+.ed-cs-tt .ed-tag + .ed-tag { margin-left: 4px; }
+
+@container (max-width: 700px) {
+  .ed-club-list .c-city { width: 0; }
+  .ed-club-list td:nth-child(3), .ed-club-list th:nth-child(3) { padding: 0; font-size: 0; }
+  .ed-club-list .c-tier { width: 34%; }
+}
+.ed-cs-key { display: inline-flex; align-items: center; gap: 5px; }
+.ed-cs-key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-left: 9px; }
+.ed-cs-key i.t1 { background: var(--navy); } .ed-cs-key i.t2 { background: var(--text-4); } .ed-cs-key i.champ { background: var(--accent); }
+/* Kopf der Saisontabelle klebt am oberen Rand der Karteikarte (über deren Innenabstand). */
+.ed-cs-table thead th { top: -16px; }
+.ed-rows td.ed-cs-tt { white-space: normal; line-height: 1.9; padding-top: 4px; padding-bottom: 4px; }
+@container (max-width: 600px) {
+  .ed-fbar.f4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ed-fbar.f4 .ed-fsearch { grid-column: 1 / -1; }
+  .ed-cs-table .c-y { width: 72px; } .ed-cs-table .c-t { width: 150px; } .ed-cs-table .c-p { width: 48px; }
+  .ed-cs-sum { gap: 4px 16px; }
+}
