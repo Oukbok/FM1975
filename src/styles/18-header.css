@@ -157,3 +157,12 @@
 @keyframes hd-mail-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--neg) 55%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
 .hd-continue.mail .hd-continue-ico svg.game-icon { width: 44px; height: 44px; }
 @media (prefers-reduced-motion: reduce) { .hd-continue.mail { animation: none; } }
+/* Vereinsname + darunter klein Flagge und Liga (Wunsch Pascal 6.12.2026); Kopfleiste bleibt gleich hoch. */
+.hd-logo-text { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+.hd-logo-text .hd-logo-name { line-height: 1.05; }
+.hd-logo-league { display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; max-width: 260px; padding: 0; border: 0; background: transparent; font-family: var(--font-ui); font-size: var(--fs-m); font-weight: 600; color: var(--navy-ink-2); cursor: pointer; }
+.hd-logo-league span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hd-logo-league:hover, .hd-logo-league:focus-visible { color: var(--navy-ink); }
+.hd-logo-league .cflag { flex: 0 0 auto; filter: none; }
+.hd-bar .hd-logo button.hd-logo-league, .hd-bar .hd-logo button.hd-logo-league:hover, .hd-bar .hd-logo button.hd-logo-league:focus, .hd-bar .hd-logo button.hd-logo-league:active { background: transparent; box-shadow: none; transform: none; border: 0; outline: none; }
+.hd-bar .hd-logo button.hd-logo-league:hover span, .hd-bar .hd-logo button.hd-logo-league:focus-visible span { text-decoration: underline; text-underline-offset: 3px; }

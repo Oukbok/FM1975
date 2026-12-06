@@ -7,7 +7,10 @@ import type { OwnMatchInfo } from '../game/ownMatch';
 import type { Game } from '../game/state';
 import { fmtBalance } from '../ui/format';
 import { MENU_STRUCTURE, Screen, type MainCat } from './navigation';
-import { NatFlag } from '../components/competition/CountryFlag';
+import { CountryFlag, NatFlag } from '../components/competition/CountryFlag';
+import { divisionTitle } from '../engine/leagues';
+import { homeCountryKey, homeCountryOf } from '../game/state';
+import { COUNTRY_BY_CC } from '../data/world/countries';
 import { natName } from '../game/national/nationalGame';
 import type { AppSettings } from '../engine/save';
 
@@ -27,6 +30,7 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
   natOnly?: string;
 }) {
   const myClub = g.clubs[g.managedClubId];
+  const league = natOnly === undefined && myClub ? ownLeague(g) : null;
   // Das Zahnrad-Menü öffnet/schließt NUR per Klick (kein Hover); Klick außerhalb schließt es.
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -56,7 +60,14 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
           <span className="hd-logo-name">{natOnly ? natName(natOnly) : 'Ohne Amt'}</span>
         </> : myClub ? <>
           <ClubCrest club={myClub} size={76} />
-          <span className="hd-logo-name">{myClub.name}</span>
+          <span className="hd-logo-text">
+            <span className="hd-logo-name">{myClub.name}</span>
+            {/* Darunter klein Flagge + Liga des Vereins (Wunsch Pascal 6.12.2026), Klick führt zur Ligaseite. */}
+            {league && <button type="button" className="hd-logo-league" title={`${league.name} – zur Tabelle`} onClick={() => setScreen('table')}>
+              <CountryFlag country={league.country} height={14} noLink />
+              <span>{league.name}</span>
+            </button>}
+          </span>
         </> : null}
       </div>
 
@@ -154,4 +165,15 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
       </div>
     </header>
   );
+}
+
+/** Liga des eigenen Vereins für die Kopfleiste: Land (Flagge) + Name ohne vorangestellten Ländernamen. */
+function ownLeague(g: Game): { country: string; name: string } | null {
+  const pd = g.leagues?.playerDivision;
+  if (!pd || !g.table?.rows.some((r) => r.clubId === g.managedClubId)) return null;
+  const country = pd.tier === 101 || pd.tier === 102 ? 'DDR' : homeCountryKey(g);
+  const title = divisionTitle(pd);
+  const label = COUNTRY_BY_CC[homeCountryOf(g)]?.name ?? country;
+  const name = [label, country].reduce((t, p) => t.startsWith(`${p} `) ? t.slice(p.length + 1) : t, title);
+  return { country, name };
 }
