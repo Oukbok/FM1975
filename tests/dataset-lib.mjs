@@ -11,6 +11,7 @@ import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
+import { goSec } from './editor-nav.mjs';
 
 const outDir = process.argv[2] || 'test-output/datasets';
 await mkdir(outDir, { recursive: true });
@@ -48,7 +49,7 @@ await step('Neu', async () => {
   await page.locator('.ed-dlg input').fill('Bildtest');
   await page.click('[data-act="dlg-ok"]');
   await page.waitForSelector('.ed-lib tr[data-lib="bildtest"]', { timeout: 4000 });
-  if (!(await page.locator('.ed-ds-name').innerText()).includes('Bildtest')) fail('Neu: Arbeitskopie heißt nicht „Bildtest“');
+  if (!(await page.locator('.ed-dsbox-n').innerText()).includes('Bildtest')) fail('Neu: Arbeitskopie heißt nicht „Bildtest“');
 });
 
 // --- 2) Spielerbild für einen Spieler (Bereich Spielerbilder & Fotos) -----------------------------
@@ -58,7 +59,7 @@ const upload = async (scope, buf) => {
   await page.waitForSelector(`${scope} .ed-portrait-frame.crop`, { timeout: 4000 });
 };
 await step('Spielerbild Spieler', async () => {
-  await page.click('.ed-nav-item[data-sec="photos"]');
+  await goSec(page, 'photos');
   await page.locator('.ed-table-bar button:has-text("Hinzufügen")').click();
   const side = page.locator('.ed-photo-side');
   await side.locator('.ed-field:has-text("Spieler (voller Name)") input').fill(prep.player);
@@ -78,20 +79,24 @@ await step('Spielerbild Spieler', async () => {
   await side.screenshot({ path: `${outDir}/3_portrait_fertig.png` });
 });
 await step('Ungespeichert-Anzeige', async () => {
-  if (!await page.locator('.ed-top [data-state="dirty"]').count()) fail('Ungespeicherte Änderungen werden nicht angezeigt');
+  if (!await page.locator('[data-state="dirty"]').count()) fail('Ungespeicherte Änderungen werden nicht angezeigt');
 });
 
 // --- 3) Spielerbild für eine Legende (Formular „Ausnahmetalente“) --------------------------------
 await step('Spielerbild Legende', async () => {
-  await page.click('.ed-nav-item[data-sec="legends"]');
+  await goSec(page, 'legends');
   await page.locator('.ed-table tbody tr').nth(3).click();
+  await page.locator('.ed-legend .ed-ctab[data-tab="images"]').click();
   await upload('.ed-legend', photo2);
   await page.locator('.ed-legend [data-act="portrait-center"]').click();
   await page.locator('.ed-legend [data-act="portrait-apply"]').click();
   await page.waitForSelector('.ed-legend .ed-portrait-img');
   await page.locator('.ed-legend .ed-portrait').scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${outDir}/4_legende_portrait.png` });
-  await page.click('.ed-nav-item[data-sec="photos"]');
+  // Eigenes Spielerbild ersetzt das Gesicht in Liste und Karteikarte – ganz sichtbar (Wunsch Pascal)
+  if (!(await page.locator('.ed-table tbody tr').nth(3).locator('.ed-face-own img').count())) fail('Eigenes Spielerbild erscheint nicht in der Starspieler-Liste');
+  await page.locator('.ed-table tbody tr').nth(3).locator('.ed-face-own').screenshot({ path: `${outDir}/4_legende_liste.png` });
+  await goSec(page, 'photos');
   if (await page.locator('.ed-table tbody tr').count() !== 2) fail('Legenden-Spielerbild fehlt in der Liste der Spielerbilder');
 });
 
@@ -99,8 +104,8 @@ await step('Spielerbild Legende', async () => {
 await step('Speichern', async () => {
   await page.click('.ed-tools [data-act="save"]');
   await page.waitForSelector('.ed-msg.ok', { timeout: 4000 });
-  if (await page.locator('.ed-top [data-state="dirty"]').count()) fail('Nach dem Speichern noch „ungespeichert“');
-  await page.click('.ed-tools [data-act="datasets"]');
+  if (await page.locator('[data-state="dirty"]').count()) fail('Nach dem Speichern noch „ungespeichert“');
+  await page.click('[data-act="datasets"]');
   await page.waitForSelector('.ed-home [data-state="saved"]');
   await page.locator('.ed-lib tr[data-lib="bildtest"] [data-act="lib-use"]').click();
   await page.waitForSelector('.ed-lib tr[data-lib="bildtest"] .ed-badge.good');

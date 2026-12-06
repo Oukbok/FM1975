@@ -1,0 +1,196 @@
+/* =============================================================================
+   DATENSATZ-EDITOR › Liste + Karteikarte (Umbau 12/2026, Mockups 2 und 6)
+   Boxen mit dunkelblauem Kopf, Liste nur lesen (Tabelle Variante 7), Filter an
+   festen Plätzen, Karteikarte mit Reitern, Laufbahn als Zeitleiste, Vereinsauswahl.
+   Feste Größen: Boxen füllen die Fläche, Inhalt scrollt intern (Wunsch Pascal).
+   ============================================================================= */
+
+/* ---- Boxen -------------------------------------------------------------------- */
+.ed-box { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: var(--ed-paper); border-radius: var(--r-s); box-shadow: var(--ed-box-shadow); }
+.ed-box-h { height: 40px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 16px; background: var(--navy); color: var(--navy-ink); }
+.ed-box-t { font-family: var(--font-display); font-weight: 600; font-size: 17px; letter-spacing: 0.7px; text-transform: uppercase; }
+.ed-box-r { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.ed-box-l { font-size: 12px; font-weight: 600; color: var(--navy-ink-2); text-transform: uppercase; letter-spacing: 0.6px; }
+.ed-box-h button.sel3.sel3.ed-year { width: 86px; height: 28px; min-height: 28px; }
+.ed-hbtn {
+  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--r-s);
+  border: 1px solid var(--navy-line); color: var(--navy-ink); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.ed-hbtn:hover, .ed-hbtn.on { background: var(--navy-line); border-color: var(--navy-line); color: var(--navy-ink); }
+.ed-hbtn:focus-visible { outline: 2px solid var(--navy-ink); }
+.ed-box-b { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.ed-empty { padding: 24px; color: var(--text-3); text-align: center; }
+
+/* ---- Seite: Liste links, Karteikarte rechts ---------------------------------- */
+.ed-rec-list, .ed-rec-card { container-type: inline-size; }
+.ed-rec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 20px; height: 100%; min-height: 0; }
+.ed-about { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 12px; padding: 16px; overflow-y: auto; background: var(--ed-paper); }
+.ed-about[hidden] { display: none; }
+.ed-about .ed-table-bar { flex-wrap: wrap; }
+
+/* Filter an festen Plätzen */
+.ed-fbar { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--ed-line); flex: none; }
+.ed-fsearch {
+  display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; min-width: 0;
+  background: var(--elevated); border: 1px solid var(--border); border-radius: var(--r-s); color: var(--text-3);
+}
+.ed-fsearch:focus-within { border-color: var(--navy); box-shadow: 0 0 0 2px var(--ed-focus-soft); }
+.ed-fsearch input { all: unset; flex: 1; min-width: 0; font-size: 13.5px; color: var(--text); }
+.ed-fbar button.sel3.sel3.ed-sel { width: 100%; }
+.ed-fcount { display: flex; align-items: baseline; gap: 8px; padding: 10px 16px 6px; flex: none; color: var(--text-3); }
+.ed-fcount b { font-family: var(--font-display); font-weight: 600; font-size: 24px; color: var(--text); }
+.ed-link { all: unset; margin-left: auto; font-size: 13px; color: var(--navy); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ed-link:hover { background: transparent; color: var(--text); }
+.ed-link:focus-visible { outline: 2px solid var(--focus-ring); }
+
+.ed-tscroll { flex: 1; min-height: 0; overflow: auto; }
+.ed-rows { table-layout: fixed; width: 100%; border-collapse: collapse; }
+.ed-rows thead th { position: sticky; top: 0; z-index: 1; height: 32px; padding: 0 8px; vertical-align: middle; }
+.ed-rows td { height: 44px; padding: 0 8px; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-rows tbody tr { cursor: pointer; }
+.ed-rows td.num { font-variant-numeric: tabular-nums; }
+.ed-rows th:first-child, .ed-rows td:first-child { padding-left: 16px; }
+.ed-nm { display: flex; align-items: center; gap: 10px; min-width: 0; }
+/* Kopf ragt etwas in den Zeilenabstand, Zeilenhöhe bleibt; nie abgeschnitten (Wunsch Pascal) */
+.ed-nm > .fthumb { margin: -3px 0; }
+.ed-rows td:first-child { overflow: clip visible; }
+.ed-nm-t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.ed-land { display: inline-flex; align-items: center; gap: 7px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ed-dim { color: var(--text-4); font-size: 13px; }
+.ed-legend-list .c-pos { width: 58px; } .ed-legend-list .c-land { width: 140px; } .ed-legend-list .c-jg { width: 56px; }
+.ed-legend-list .c-st { width: 100px; } .ed-legend-list .c-club { width: 30%; }
+.ed-land-c { display: none; color: var(--text-2); }
+.ed-more { margin: 10px 16px; }
+.ed-lfoot { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--ed-line); flex: none; }
+.ed-lfoot .ed-hint { margin-left: auto; font-size: 12px; }
+
+/* Eigenes Spielerbild im Kopf-Format 512:600 – ganz sichtbar, nicht beschnitten */
+.ed-face-own > img { width: 100%; height: 100%; object-fit: contain; border-radius: var(--r-s); }
+
+/* Verein mit Wappen */
+.ed-club { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+.ed-club-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.ed-club-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-club-s { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; }
+.ed-club.bad .ed-club-n { color: var(--red); }
+
+/* ---- Karteikarte -------------------------------------------------------------- */
+.ed-card2 { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.ed-chead { display: flex; align-items: center; gap: 16px; padding: 16px 18px 14px 20px; border-bottom: 1px solid var(--ed-line); flex: none; }
+.ed-chead > .fthumb { align-self: flex-end; margin-bottom: -14px; }
+.ed-chead-t { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.ed-chead-n { font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-chead-s { display: flex; align-items: center; gap: 12px; color: var(--text-2); font-size: 14px; flex-wrap: wrap; }
+.ed-chead-c { display: flex; align-items: center; gap: 9px; color: var(--text-2); font-size: 14px; min-width: 0; }
+.ed-chead-y { font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--text-3); }
+.ed-chead-a { display: flex; gap: 2px; align-self: flex-start; }
+.ed-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: var(--r-s); font-size: 11.5px; font-weight: 700; color: var(--text-2); background: var(--ed-tag-bg); white-space: nowrap; }
+
+.ed-ctabs { display: flex; gap: 2px; padding: 0 18px; border-bottom: 1px solid var(--border); flex: none; }
+.ed-ctab {
+  all: unset; box-sizing: border-box; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 11px 12px 9px; margin-bottom: -1px; cursor: pointer;
+  border-bottom: 3px solid transparent; font-family: var(--font-display); font-weight: 600; font-size: 15px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--text-3);
+}
+.ed-ctab:hover { color: var(--text); background: transparent; }
+.ed-ctab:focus-visible { outline: 2px solid var(--focus-ring); }
+.ed-ctab.on { color: var(--text); border-bottom-color: var(--accent); }
+.ed-ctab em { font-style: normal; font-family: var(--font-ui); font-size: 11.5px; font-weight: 700; color: var(--text-3); background: var(--ed-tag-bg); border-radius: 8px; padding: 1px 6px; }
+.ed-cbody { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 18px; }
+.ed-csec { display: flex; flex-direction: column; gap: 10px; }
+.ed-csec > .ed-sec { margin: 0; }
+.ed-csec > .ed-sec::after { content: ''; flex: 1; height: 1px; background: var(--ed-line); }
+.ed-cbody .ed-form { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px 18px; max-width: none; }
+.ed-cbody .ed-field { min-width: 0; }
+.ed-cbody .ed-field .ed-hint { font-size: 12px; }
+.ed-cbody .ed-portrait-frame { flex: none; }
+
+/* ---- Vereinsauswahl (ClubPicker.tsx) ------------------------------------------ */
+.ed-cpk {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 0 10px 0 8px; cursor: pointer;
+  background: var(--elevated); border: 1px solid var(--border); border-radius: var(--r-s); color: var(--text); font-size: 14px;
+}
+.ed-cpk > .ed-club { flex: 1; }
+.ed-cpk > svg, .ed-cpk > .game-icon { margin-left: auto; color: var(--text-3); flex: none; }
+.ed-cpk:hover, .ed-cpk.open { border-color: var(--navy); background: var(--elevated); }
+.ed-cpk:focus-visible { outline: 2px solid var(--focus-ring); }
+.ed-cpk-ph { flex: 1; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-cpk-pop {
+  position: fixed; z-index: 60; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--elevated); border: 1px solid var(--border-strong); border-radius: var(--r-s); box-shadow: var(--ed-pop-shadow); font-family: var(--font-ui); color: var(--text);
+}
+.ed-cpk-search { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-bottom: 1px solid var(--ed-line); color: var(--text-3); flex: none; }
+.ed-cpk-q { all: unset; flex: 1; font-size: 14px; color: var(--text); }
+.ed-cpk-scope { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 6px 12px; border-bottom: 1px solid var(--ed-line); flex: none; }
+.ed-cpk-list { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 0; }
+.ed-cpk-grp { padding: 8px 12px 3px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-3); }
+.ed-cpk-it { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 12px; cursor: pointer; font-size: 14px; }
+.ed-cpk-it:hover, .ed-cpk-it.act { background: var(--rl-hover); border-color: transparent; }
+.ed-cpk-it.sel { background: var(--accent-soft); }
+.ed-cpk-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-cpk-c { color: var(--text-3); font-size: 12.5px; white-space: nowrap; }
+.ed-cpk-special { font-style: italic; color: var(--text-2); }
+.ed-cpk-none { padding: 18px 12px; color: var(--text-3); }
+
+/* ---- Laufbahn als Zeitleiste (LegendCareer.tsx, Mockup 6) ---------------------- */
+.ed-tl-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 22px; align-items: start; }
+.ed-tl { position: relative; display: flex; flex-direction: column; padding-bottom: 6px; }
+.ed-tl::before { content: ''; position: absolute; left: 11px; top: 14px; bottom: 14px; width: 2px; background: var(--border); }
+.ed-career-st { position: relative; padding: 0 0 0 34px; }
+.ed-career-st.loan { padding-left: 58px; }
+.ed-tl-dot { position: absolute; left: 5px; top: 17px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; background: var(--elevated); border: 2px solid var(--navy); }
+.ed-career-st.loan .ed-tl-dot { border-style: dashed; }
+.ed-career-st.now .ed-tl-dot { background: var(--accent); border-color: var(--accent); }
+.ed-career-st.now .ed-tl-dot { top: 37px; }
+.ed-career-st.end .ed-tl-dot { background: var(--navy); }
+.ed-tl-flag { height: 20px; display: flex; align-items: center; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: var(--accent); }
+.ed-tl-card { background: var(--elevated); border: 1px solid var(--ed-line); border-radius: var(--r-s); }
+.ed-career-st.open .ed-tl-card { border-color: var(--border-strong); box-shadow: 0 4px 14px rgba(var(--shade-rgb), 0.1); }
+.ed-tl-head { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 6px 6px 10px; cursor: pointer; }
+.ed-tl-head > .ed-club { flex: none; }
+.ed-tl-nocrest { width: 30px; height: 30px; flex: none; }
+.ed-tl-t { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
+.ed-career-name { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-career-name.bad { color: var(--red); }
+.ed-tl-d { font-size: 12.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-tl-tags { display: flex; gap: 4px; flex: none; }
+.ed-tl-body { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 12px; border-top: 1px solid var(--ed-line); }
+.ed-tl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; }
+.ed-tl-grid .ed-field.wide { grid-column: 1 / -1; }
+.ed-tl-opts { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 22px; }
+.ed-tl-add {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 6px; height: 22px; margin: 2px 0 2px 34px; padding: 0 6px;
+  font-size: 12px; color: var(--text-4); cursor: pointer; border-radius: var(--r-s); align-self: flex-start;
+}
+.ed-tl-add:hover { color: var(--navy); background: var(--rl-hover); }
+.ed-tl-add:focus-visible { outline: 2px solid var(--focus-ring); }
+.ed-tl-warn { display: flex; align-items: center; gap: 6px; margin: 4px 0 0 34px; font-size: 12.5px; font-weight: 600; color: var(--yellow); }
+.ed-tl > div + div { margin-top: 4px; }
+.ed-tl-side { position: sticky; top: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; background: var(--ed-paper-2); border-radius: var(--r-s); }
+.ed-kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 10px; margin: 0; font-size: 13.5px; align-items: center; }
+.ed-kv dt { color: var(--text-3); }
+.ed-kv dd { margin: 0; font-weight: 600; text-align: right; min-width: 0; display: flex; justify-content: flex-end; }
+.ed-kv .full { grid-column: 1 / -1; justify-content: flex-start; text-align: left; }
+.ed-kv dd.full { margin: -3px 0 2px; }
+.ed-tl-hints { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--yellow); display: flex; flex-direction: column; gap: 4px; }
+.ed-tl-acts { display: flex; flex-direction: column; gap: 6px; }
+.ed-tl-acts .b3 { justify-content: center; }
+
+@media (max-width: 1500px) {
+  .ed-rec { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; }
+  .ed-tl-wrap { grid-template-columns: minmax(0, 1fr); }
+  .ed-tl-side { position: static; }
+}
+
+/* Schmale Liste/Karte: Land als Kürzel, kleinere Sterne, Reiter enger (Containergröße statt Fensterbreite) */
+@container (max-width: 780px) {
+  .ed-legend-list .c-pos { width: 50px; } .ed-legend-list .c-jg { width: 48px; }
+  .ed-legend-list .c-land { width: 74px; } .ed-legend-list .c-st { width: 86px; } .ed-legend-list .c-club { width: 24%; }
+  .ed-legend-list .mk-stars svg { width: 68px; height: auto; }
+  .ed-land-n { display: none; }
+  .ed-land-c { display: inline; }
+}
+@container (max-width: 600px) {
+  .ed-ctabs { padding: 0 10px; }
+  .ed-ctab { padding: 11px 8px 9px; font-size: 14px; letter-spacing: 0.2px; }
+  .ed-chead-n { font-size: 26px; }
+}

@@ -1,5 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Icon from '../components/Icon';
+import { Sidebar } from './Sidebar';
+import { touchClubIndex } from './clubRef';
 import { Dataset } from '../data/dataset/schema';
 import { builtinDataset } from '../data/dataset/builtin';
 import { activeDatasetChoice, datasetFileName, downloadDataset, freeDatasetId, loadAllDatasets, slugId, storeDataset } from '../data/dataset/storage';
@@ -21,7 +23,7 @@ import { GraphicsSection } from './sections/Graphics';
 import { ChangesSection } from './sections/Changes';
 import { SearchBox } from './SearchBox';
 import { EditHistory } from './history';
-import { locate, NavContext, Sec, SECTIONS, secOfArea, Target } from './nav';
+import { groupOf, locate, NavContext, Sec, SECTIONS, secOfArea, Target } from './nav';
 import { CLUB_IDS_LIST } from './TableEditor';
 
 /** Vorschlagsliste aller Vereins-IDs (Felder mit `ref: 'club'`, Ligalisten); Kennung mit Namen – ein
@@ -46,8 +48,6 @@ function clubIds(ds: Dataset): [string, string][] {
 // Import/Im Spiel verwenden), Prüfen. „Ungespeichert“ = Arbeitskopie weicht von
 // ihrem Stand in der Bibliothek ab (Zustand `dirty`, mit der Kopie gesichert).
 // =============================================================================
-const GROUPS = [...new Set(SECTIONS.map((x) => x.group))];
-
 function freshFromBuiltin(id = 'mein-datensatz', name = 'Mein Datensatz'): Dataset {
   const d = builtinDataset();
   d.meta = { id, name, author: '', description: '', created: new Date().toISOString().slice(0, 10) };
@@ -89,6 +89,7 @@ export default function EditorApp() {
     timer.current = window.setTimeout(() => saveWork(d).then((ok) => setSaved(ok ? 'ok' : 'fail')), 600);
   };
   const onChange = () => {
+    touchClubIndex();
     setVer((v) => v + 1); setVerN((v) => v + 1);
     setIssues(null);
     if (ds) persist(ds);
@@ -99,7 +100,7 @@ export default function EditorApp() {
 
   /** Arbeitskopie ersetzen (Laden/Neu/Speichern unter); `unsaved` = weicht von der Bibliothek ab. */
   const replace = (d: Dataset, text: string, unsaved = false) => {
-    dsRef.current = d;
+    dsRef.current = d; touchClubIndex();
     setDs(d); setGen((g) => g + 1); setIssues(null); setNav((n) => ({ target: null, nonce: n.nonce + 1 })); setMsg({ kind: 'info', text });
     hist.current?.reset();
     setDirty(unsaved);
@@ -114,7 +115,7 @@ export default function EditorApp() {
     const json = dir === 'undo' ? h.undo() : h.redo();
     if (json == null) { setMsg({ kind: 'info', text: dir === 'undo' ? 'Nichts rückgängig zu machen.' : 'Nichts zu wiederholen.' }); return; }
     const d = JSON.parse(json) as Dataset;
-    dsRef.current = d;
+    dsRef.current = d; touchClubIndex();
     setDs(d); setGen((g) => g + 1); setIssues(null); setVerN((v) => v + 1); setHv((v) => v + 1);
     setMsg({ kind: 'info', text: dir === 'undo' ? 'Letzte Änderung rückgängig gemacht.' : 'Änderung wiederhergestellt.' });
     setDirty(true);
@@ -197,7 +198,8 @@ export default function EditorApp() {
 
   if (!ds) return <div className="ed-app ed-loading">Lade Editor …</div>;
   const cur = SECTIONS.find((s) => s.key === sec)!;
-  const nErr = issues?.filter((i) => i.level === 'error').length ?? 0;
+  const nErr = issues ? issues.filter((i) => i.level === 'error').length : null;
+  const nWarn = issues ? issues.length - (nErr ?? 0) : null;
   const p = { ds, onChange };
   const ids = clubIds(ds);
   const navApi = { target: nav.target, goto };
@@ -216,50 +218,22 @@ export default function EditorApp() {
   return (
     <div className="ed-app">
       <ClubIdList sig={`${gen}:${ids.map((x) => `${x[0]}=${x[1]}`).join('|')}`} ids={ids} />
-      <header className="ed-top">
-        <div className="ed-brand"><span className="ed-logo">Pitchside Legacy</span><span>Datensatz-Editor</span></div>
-        <div className="ed-ds-name" title={ds.meta.description}>{ds.meta.name} <span className="ed-hint">{ds.meta.id}</span></div>
-        {dirty && <span className="ed-state dirty" data-state="dirty" title="Die Arbeitskopie ist gesichert, aber noch nicht in der Bibliothek gespeichert.">Ungespeichert</span>}
-        <div className="ed-quick">
-          <SearchBox ds={ds} ver={ver} onGo={goto} />
-          <button className="ed-btn" data-act="undo" disabled={!hist.current?.canUndo()} title="Rückgängig (Strg+Z)" onClick={() => step('undo')}>Rückgängig</button>
-          <button className="ed-btn" data-act="redo" disabled={!hist.current?.canRedo()} title="Wiederholen (Strg+Umschalt+Z / Strg+Y)" onClick={() => step('redo')}>Wiederholen</button>
-        </div>
-        <div className="ed-tools">
-          <button className="ed-btn" data-act="datasets" onClick={() => pick('home')}><Icon name="loadGame" /> Datensätze</button>
-          <button className="ed-btn" onClick={() => { runCheck(); setSec('check'); }}><Icon name="whistle" /> Prüfen</button>
-          <button className="ed-btn" data-act="export" onClick={doExport}><Icon name="contracts" /> Exportieren</button>
-          <button className={`ed-btn ${dirty ? 'on' : ''}`} data-act="save" title="In die Bibliothek speichern (Strg+S)" onClick={() => void doSave()}><Icon name="save" /> Speichern</button>
-        </div>
-      </header>
-      <div className="ed-body">
-        <nav className="ed-nav">
-          {GROUPS.map((grp) => (
-            <div key={grp} className="ed-nav-group">
-              <div className="ed-nav-cat">{grp}</div>
-              {SECTIONS.filter((s) => s.group === grp).map((s) => (
-                <button key={s.key} className={`ed-nav-item ${sec === s.key ? 'on' : ''}`} onClick={() => pick(s.key)} data-sec={s.key}>
-                  <span>{s.label}</span>
-                  {s.key === 'check' && issues && <span className={`ed-badge ${nErr ? 'bad' : 'good'}`}>{nErr || 'OK'}</span>}
-                </button>
-              ))}
-            </div>
-          ))}
-          <div className="ed-nav-foot">
-            <span className={`ed-dot ${saved}`} />
-            {saved === 'ok' ? 'Arbeitskopie gesichert' : saved === 'pending' ? 'Sichert …' : 'Sichern nicht möglich'}
+      <Sidebar sec={sec} onPick={pick} dsName={ds.meta.name} dsId={ds.meta.id} dirty={dirty} saved={saved} nErr={nErr} nWarn={nWarn}
+        onSave={() => void doSave()} onCheck={() => { runCheck(); setSec('check'); }} onExport={doExport} />
+      <main className="ed-main">
+        <div className="ed-head">
+          <h1 title={cur.title}><span className="ed-crumb">{groupOf(sec)}</span><span className="ed-crumb-sep">/</span>{cur.label}</h1>
+          {msg && <div className={`ed-msg ${msg.kind}`} onClick={() => setMsg(null)}>{msg.text}</div>}
+          <div className="ed-quick">
+            <SearchBox ds={ds} ver={ver} onGo={goto} />
+            <button className="ed-ib" data-act="undo" disabled={!hist.current?.canUndo()} title="Rückgängig (Strg+Z)" aria-label="Rückgängig" onClick={() => step('undo')}><Icon name="undo" size={18} /></button>
+            <button className="ed-ib" data-act="redo" disabled={!hist.current?.canRedo()} title="Wiederholen (Strg+Umschalt+Z / Strg+Y)" aria-label="Wiederholen" onClick={() => step('redo')}><Icon name="redo" size={18} /></button>
           </div>
-        </nav>
-        <main className="ed-main">
-          <div className="ed-head">
-            <h1>{cur.title}</h1>
-            {msg && <div className={`ed-msg ${msg.kind}`} onClick={() => setMsg(null)}>{msg.text}</div>}
-          </div>
-          <NavContext.Provider value={navApi}>
-            <div className="ed-content" ref={contentRef} key={`${sec}-${gen}-${nav.nonce}`}>{body[sec]}</div>
-          </NavContext.Provider>
-        </main>
-      </div>
+        </div>
+        <NavContext.Provider value={navApi}>
+          <div className={`ed-content ed-sec-${sec}`} ref={contentRef} key={`${sec}-${gen}-${nav.nonce}`}>{body[sec]}</div>
+        </NavContext.Provider>
+      </main>
     </div>
   );
 }

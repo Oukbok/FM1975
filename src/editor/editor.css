@@ -1,19 +1,7 @@
 /* =============================================================================
    DATENSATZ-EDITOR – nutzt die Tokens aus styles/00-base.css (eine Akzentfarbe).
    ============================================================================= */
-.ed-app { display: flex; flex-direction: column; height: 100%; overflow: hidden; font-size: 14px; }
-.ed-loading { align-items: center; justify-content: center; color: var(--text-2); }
-
-/* --- Kopfleiste --- */
-.ed-top {
-  display: flex; align-items: center; gap: 18px; padding: 10px 18px;
-  background: var(--bg-2); border-bottom: 1px solid var(--border); flex-wrap: wrap;
-}
-.ed-brand { display: flex; align-items: baseline; gap: 10px; font-weight: 700; color: var(--text); }
-.ed-logo { font-family: system-ui, sans-serif; font-weight: 900; font-size: 22px; color: var(--accent); letter-spacing: -0.5px; text-transform: uppercase; white-space: nowrap; }
-.ed-ds-name { font-weight: 600; color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ed-tools { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.ed-tools .ed-open { width: auto; min-width: 190px; }
+/* Rahmen (Seitenleiste, Kopfzeile, Arbeitsfläche): styles/frame.css */
 
 .ed-confirm {
   display: flex; align-items: center; gap: 10px; padding: 8px 18px;
@@ -21,35 +9,13 @@
 }
 .ed-confirm span { flex: 1; }
 
-/* --- Rumpf --- */
-.ed-body { flex: 1; display: flex; min-height: 0; }
-.ed-nav {
-  width: 200px; flex-shrink: 0; display: flex; flex-direction: column; gap: 2px; padding: 12px 8px;
-  background: var(--bg-2); border-right: 1px solid var(--border); overflow-y: auto;
-}
-.ed-nav-item {
-  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 0; border-radius: var(--radius-sm);
-  background: transparent; color: var(--text-2); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
-}
-.ed-nav-item:hover { background: var(--panel-hover); color: var(--text); }
-.ed-nav-item.on { background: var(--accent-soft); color: var(--accent); }
-.ed-nav-item span:first-child { flex: 1; }
-.ed-nav-group { display: flex; flex-direction: column; gap: 2px; }
-.ed-nav-group + .ed-nav-group { margin-top: 10px; }
-.ed-nav-cat { padding: 8px 12px 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-3); }
-.ed-nav-foot { margin-top: auto; padding: 10px 12px 2px; font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 8px; }
-.ed-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
-.ed-dot.pending { background: var(--yellow); }
-.ed-dot.fail { background: var(--red); }
-
-.ed-main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 16px 22px; gap: 12px; overflow: hidden; }
-.ed-head { display: flex; align-items: center; gap: 16px; min-height: 34px; }
-.ed-head h1 { font-size: 20px; font-weight: 800; color: var(--text); white-space: nowrap; }
-.ed-msg { flex: 1; padding: 7px 12px; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; border: 1px solid var(--border); background: var(--panel); }
+.ed-msg { padding: 7px 12px; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; border: 1px solid var(--border); background: var(--panel); }
 .ed-msg.ok { border-color: var(--green); color: var(--green); }
 .ed-msg.err { border-color: var(--red); color: var(--red); }
 .ed-msg.info { border-color: var(--accent-dim); color: var(--text); }
-.ed-content { flex: 1; min-height: 0; overflow: auto; }
+.ed-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: none; }
+.ed-dot.pending { background: var(--yellow); }
+.ed-dot.fail { background: var(--red); }
 
 /* --- Bereich --- */
 .ed-section { display: flex; flex-direction: column; gap: 12px; min-height: 100%; }
@@ -159,16 +125,10 @@ textarea.ed-in { resize: vertical; line-height: 1.4; }
 .ed-issue-area { width: 120px; color: var(--text-3); }
 
 @media (max-width: 900px) {
-  .ed-nav { width: 150px; }
-  .ed-nav-item { padding: 8px 8px; font-size: 13px; }
-  .ed-nav-foot { display: none; }
   .ed-split { flex-direction: column; }
   .ed-side { width: 100%; }
 }
 
-/* --- Legenden: breitere Seitenleiste mit eigenem Bildlauf --- */
-.ed-side.ed-legend { width: 380px; max-height: 70vh; overflow: auto; }
-.ed-side.ed-legend .ed-form { grid-template-columns: 1fr; }
 
 /* Weltdaten (sections/World.tsx) */
 .ed-wd-countries { width: 230px; flex: none; display: flex; flex-direction: column; gap: 2px; max-height: 74vh; overflow: auto; }
@@ -208,7 +168,6 @@ textarea.ed-in { resize: vertical; line-height: 1.4; }
 .ed-gfx tr.ed-gfx-open td { background: rgba(var(--accent-rgb), 0.06); }
 
 /* --- QoL: Suche, Rückgängig, Markieren, CSV, Änderungen, Sprung (Wunsch Pascal) --- */
-.ed-search-g { position: relative; width: 300px; flex-shrink: 0; }
 .ed-search-res {
   position: absolute; top: calc(100% + 4px); left: 0; width: 560px; height: 420px; overflow-y: auto; z-index: 30;
   background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: 0 10px 30px rgba(var(--shade-rgb), 0.45);
@@ -257,8 +216,7 @@ button.ed-issue:hover .ed-issue-go { color: var(--accent); }
 .ed-chg-act .ed-btn + .ed-btn { margin-left: 6px; }
 .ed-badge.chg-added { color: var(--green); }
 .ed-badge.chg-removed { color: var(--red); }
-.ed-quick { display: flex; gap: 8px; align-items: center; flex: 1 1 560px; min-width: 0; }
-.ed-quick .ed-search-g { flex: 1; max-width: 460px; min-width: 260px; width: auto; }
+.ed-quick { display: flex; gap: 8px; align-items: center; }
 .ed-mini-w { width: auto; padding: 0 6px; font-size: 11px; }
 
 /* Aufstellungen je Epoche (sections/Formations.tsx) */
@@ -329,7 +287,6 @@ button.ed-issue:hover .ed-issue-go { color: var(--accent); }
 .ed-state.dirty { color: var(--accent); }
 .ed-state.ok { color: var(--green); }
 .ed-state.new { color: var(--text-2); }
-.ed-top .ed-state { font-size: 12px; }
 .ed-home-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
 .ed-home-bar .ed-sec { margin: 0 6px 0 0; }
 .ed-import-err {
@@ -427,15 +384,6 @@ button.ed-issue:hover .ed-issue-go { color: var(--accent); }
 .ed-more { margin: 8px 0 8px 8px; }
 .ed-starfile { margin-bottom: 8px; }
 
-/* --- Laufbahn eines Starspielers (sections/LegendCareer.tsx) --- */
-.ed-career { display: flex; flex-direction: column; gap: 8px; }
-.ed-career-st { display: flex; flex-direction: column; gap: 4px; padding: 6px 0 8px; border-bottom: 1px solid var(--border-soft); }
-.ed-career-row { display: flex; gap: 6px; align-items: flex-end; }
-.ed-career-row > label { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; font-size: 11px; color: var(--text-3); }
-.ed-career-row > label.wide { flex: 2; }
-.ed-career-row > label.ed-career-yo { flex-direction: row; align-items: center; gap: 6px; flex: 0 0 auto; padding-bottom: 6px; }
-.ed-career-row > .ed-mini { flex-shrink: 0; margin-bottom: 4px; }
-.ed-career-name { font-size: 12px; color: var(--text-2); }
 .ed-backstory { border: 1px solid var(--border-soft); border-radius: var(--r-m); padding: 6px 10px; background: var(--panel); }
 .ed-backstory > summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--text-2); }
 .ed-backstory[open] { display: flex; flex-direction: column; gap: 8px; }

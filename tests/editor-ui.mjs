@@ -8,6 +8,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { pickOption, optionsOf } from './select3.mjs';
+import { goSec } from './editor-nav.mjs';
 
 const outDir = process.argv[2] || 'test-output/editor';
 await mkdir(outDir, { recursive: true });
@@ -38,7 +39,7 @@ await page.waitForSelector('.ed-nav-item');
 // Jeder Bereich (und jeder Reiter darin) einmal.
 const secs = await page.locator('.ed-nav-item').evaluateAll((els) => els.map((e) => e.getAttribute('data-sec')));
 for (const s of secs) {
-  await page.click(`.ed-nav-item[data-sec="${s}"]`);
+  await goSec(page, s);
   await page.waitForTimeout(150);
   await page.screenshot({ path: `${outDir}/${s}.png` });
   const tabs = await page.locator('.ed-tab').count();
@@ -50,7 +51,7 @@ for (const s of secs) {
 }
 
 // Verein umbenennen (erste Zeile, Namensspalte) und Trikot ändern.
-await page.click('.ed-nav-item[data-sec="clubs"]');
+await goSec(page, 'clubs');
 const nameCell = page.locator('.ed-table tbody tr').first().locator('td').nth(2).locator('input');
 await nameCell.fill('Testhausen 75');
 // Trikot-Studio (gleiche Steuerung wie im Spiel): Heimtrikot öffnen, Muster Ringel, Polokragen
@@ -82,8 +83,9 @@ yrs = await page.locator('.ed-crest-year').evaluateAll((els) => els.map((e) => +
 if (yrs.join() !== '1980,1985') fail(`Wappen-Jahre nach dem Ändern nicht sortiert: ${yrs.join()}`);
 await page.locator('.ed-side').screenshot({ path: `${outDir}/clubs-crests.png` });
 
-// Legenden: Eintrag wählen, verdeckten Wert und Verein ändern, neuen Eintrag anlegen; Prüfung meldet Fehler bei falschem Datum.
-await page.click('.ed-nav-item[data-sec="legends"]');
+// Starspieler (Umbau 12/2026): Liste nur lesen mit festen Filtern + Karteikarte mit Reitern;
+// Laufbahn als Zeitleiste mit Vereinsauswahl; Prüfung meldet Fehler bei falschem Datum.
+await goSec(page, 'legends');
 await page.waitForTimeout(150);
 const lrows = await page.locator('.ed-table tbody tr').count();
 // Lange Liste (Wunsch Pascal 11/2026: ~600 Starspieler): erst 150 Zeilen, dann alle; Spalte Sterne sortiert.
@@ -94,15 +96,29 @@ const lall = await page.locator('.ed-table tbody tr').count();
 if (lall < 600) fail(`Legenden: nur ${lall} Einträge nach „Alle zeigen“`);
 await page.locator('.ed-table thead th', { hasText: 'Sterne' }).click();
 await page.waitForTimeout(200);
-const firstStar = await page.locator('.ed-table tbody tr').first().locator('td').nth(5).locator('.sel3').getAttribute('data-value');
-if (firstStar !== '2.5' && firstStar !== '1' && firstStar !== '1.5' && firstStar !== '2') fail(`Legenden: Sortierung nach Sternen beginnt mit ${firstStar}`);
+const firstStar = await page.locator('.ed-table tbody tr').first().getAttribute('data-stars');
+if (!['1', '1.5', '2', '2.5'].includes(firstStar)) fail(`Legenden: Sortierung nach Sternen beginnt mit ${firstStar}`);
 await page.locator('.ed-table thead th', { hasText: 'Sterne' }).click();
 await page.locator('.ed-table thead th', { hasText: 'Sterne' }).click();
 await page.waitForTimeout(200);
+// Gesichter vollständig (Wunsch Pascal 6.12.2026): Miniatur im Kopf-Format 512:600, nichts beschnitten
+{
+  const box = await page.locator('.ed-table tbody tr').first().locator('.fthumb').boundingBox();
+  if (!box || Math.abs(box.height / box.width - 600 / 512) > 0.06) fail(`Legenden: Gesicht nicht im Kopf-Format (${JSON.stringify(box)})`);
+}
+// Filter an festen Plätzen: Land + Suche
+await pickOption(page, page.locator('[data-act="legend-country"]'), 'BRA');
+await page.waitForTimeout(150);
+const braRows = await page.locator('.ed-table tbody tr').count();
+if (!braRows || braRows > 80) fail(`Legenden: Filter Land zeigt ${braRows} Zeilen`);
+await page.screenshot({ path: `${outDir}/legends-filter.png` });
+await page.locator('.ed-fcount .ed-link').click();
+await page.waitForTimeout(150);
 if (!await page.locator('[data-act="star-export"]').count() || !await page.locator('[data-act="star-import"]').count()) fail('Legenden: Export/Import der Starspieler fehlt');
 await page.locator('.ed-table tbody tr').nth(5).click();
 const legSide = page.locator('.ed-legend');
 // Charakter (Wunsch Pascal): eigene Gruppe, normale Felder, nicht „verdeckt“ beschriftet.
+await legSide.locator('.ed-ctab[data-tab="values"]').click();
 const charSec = legSide.locator('.ed-sec', { hasText: /^Charakter/ });
 if (!await charSec.count()) fail('Legenden: Gruppe „Charakter“ fehlt');
 for (const f of ['Professionalität', 'Ehrgeiz', 'Anpassungsfähigkeit', 'Konstanz', 'Nervenstärke']) {
@@ -111,14 +127,21 @@ for (const f of ['Professionalität', 'Ehrgeiz', 'Anpassungsfähigkeit', 'Konsta
 if (/verdeckt/i.test(await charSec.innerText())) fail('Legenden: Charakter als „verdeckt“ beschriftet');
 await legSide.locator('.ed-field:has-text("Konstanz") input').fill('42');
 await legSide.locator('.ed-field:has-text("Ehrgeiz") input').fill('77');
-await charSec.scrollIntoViewIfNeeded();
 await page.screenshot({ path: `${outDir}/legends-character.png` });
-await legSide.locator('.ed-field:has-text("Startverein") input').first().fill('fra');
+// Person: fester Startverein über die Vereinsauswahl mit Wappen
+await legSide.locator('.ed-ctab[data-tab="person"]').click();
+await legSide.locator('[data-act="legend-club"]').click();
+await page.locator('.ed-cpk-q').fill('Frankfurt');
+await page.waitForTimeout(150);
+await page.screenshot({ path: `${outDir}/legends-clubpicker.png` });
+await page.locator('.ed-cpk-it[data-id="fra"]').click();
+if (await legSide.locator('[data-act="legend-club"]').getAttribute('data-value') !== 'fra') fail('Legenden: Startverein nicht übernommen');
 await legSide.locator('.ed-field:has-text("Erscheinungsjahr") input').first().fill('1990');
 await legSide.locator('.ed-field:has-text("Ansehen ≥") input').first().fill('80');
 await page.screenshot({ path: `${outDir}/legends-edited.png` });
 // Laufbahn vor dem Spielstart (Wunsch Pascal 12/2026): Station hinzufügen, Verein/Ablöse/Leihe setzen.
 {
+  await legSide.locator('.ed-ctab[data-tab="career"]').click();
   const car = legSide.locator('[data-act="legend-career"]');
   if (!await car.count()) fail('Legenden: Laufbahn fehlt');
   else {
@@ -127,29 +150,37 @@ await page.screenshot({ path: `${outDir}/legends-edited.png` });
     await page.waitForTimeout(80);
     const st = car.locator('.ed-career-st').last();
     if (await car.locator('.ed-career-st').count() !== before + 1) fail('Laufbahn: Station nicht hinzugefügt');
-    await st.locator('label.wide input').fill('ham');
+    await st.locator('[data-act="career-club"]').click();
+    await page.locator('.ed-cpk-q').fill('Hamburg');
+    await page.waitForTimeout(150);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(80);
     await st.locator('label:has-text("Ablöse") input').fill('400000');
+    await st.locator('.seg3 button:has-text("Leihe")').first().click();
     await page.waitForTimeout(80);
     if (!/Hamburg/.test(await st.locator('.ed-career-name').innerText())) fail('Laufbahn: Vereinsname wird nicht angezeigt');
-    await car.scrollIntoViewIfNeeded();
+    if (!/Leihe/.test(await st.locator('.ed-tl-tags').innerText())) fail('Laufbahn: Leihe nicht markiert');
+    if (!await car.locator('.ed-career-st.now').count()) fail('Laufbahn: Spielstart-Station nicht markiert');
     await page.screenshot({ path: `${outDir}/legends-career.png` });
   }
 }
-await page.locator('.ed-table-bar button:has-text("Hinzufügen")').click();
+await page.locator('[data-act="legend-add"]').click();
 await page.waitForTimeout(120);
-await page.locator('.ed-table tbody tr').last().locator('td').nth(3).locator('input').fill('2012-13-40');
+await legSide.locator('.ed-ctab[data-tab="person"]').click();
+await legSide.locator('.ed-field:has-text("Geburtsdatum") input').fill('2012-13-40');
 await page.click('.ed-tools >> text=Prüfen');
 await page.waitForTimeout(150);
 if (!await page.locator('.ed-issue.error:has-text("Geburtsdatum")').count()) fail('Legenden: falsches Geburtsdatum nicht gemeldet');
-await page.click('.ed-nav-item[data-sec="legends"]');
-await page.locator('[data-act="table-more"]').click(); // lange Liste: erst alle zeigen, dann die neue letzte Zeile löschen
-await page.waitForTimeout(300);
-await page.locator('.ed-table tbody tr').last().locator('.ed-mini.danger').click();
+await goSec(page, 'legends');
+await page.waitForTimeout(150);
+if (!await page.locator('.ed-table tbody tr.sel').count()) fail('Legenden: Auswahl nach dem Bereichswechsel verloren');
+await page.locator('[data-act="legend-delete"]').click();
+await page.waitForTimeout(120);
 await page.screenshot({ path: `${outDir}/legends-added.png` });
 
 // Spielerfotos (Wunsch Pascal): Eintrag anlegen, zwei Fotos hochladen, Art wählen; Fotos auch bei einer Legende.
 const png = await page.screenshot({ clip: { x: 0, y: 0, width: 240, height: 300 } });
-await page.click('.ed-nav-item[data-sec="photos"]');
+await goSec(page, 'photos');
 await page.waitForTimeout(150);
 if (!await page.locator('.ed-photo-rights').count()) fail('Spielerfotos: Rechtehinweis fehlt');
 await page.locator('.ed-table-bar button:has-text("Hinzufügen")').click();
@@ -167,9 +198,10 @@ if (poses.join() !== 'general,torjubel') fail(`Spielerfotos: Arten ${poses.join(
 const fmt = await pside.locator('.ed-photo img').first().getAttribute('src');
 if (!/^data:image\/(webp|jpeg);base64,/.test(fmt ?? '')) fail('Spielerfotos: nicht als WebP/JPEG gespeichert');
 await page.screenshot({ path: `${outDir}/photos-edited.png` });
-await page.click('.ed-nav-item[data-sec="legends"]');
+await goSec(page, 'legends');
 await page.waitForTimeout(150);
 await page.locator('.ed-table tbody tr').nth(2).click();
+await page.locator('.ed-legend .ed-ctab[data-tab="images"]').click();
 {
   const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.ed-legend [data-act="photo-add"]').click()]);
   await fc.setFiles({ name: 'c.png', mimeType: 'image/png', buffer: png });
@@ -178,12 +210,12 @@ await page.waitForSelector('.ed-legend .ed-photo', { timeout: 4000 }).catch(() =
 await page.locator('.ed-legend .ed-photo .ed-pose[data-pose="verletzung"]').click();
 await page.locator('.ed-legend .ed-photo').scrollIntoViewIfNeeded();
 await page.screenshot({ path: `${outDir}/legends-photo.png` });
-await page.click('.ed-nav-item[data-sec="photos"]');
+await goSec(page, 'photos');
 await page.waitForTimeout(150);
 if (await page.locator('.ed-table tbody tr').count() !== 2) fail('Spielerfotos: Legenden-Eintrag fehlt in der Liste');
 
 // Wettbewerbe (Wunsch Pascal): Periode wählen, umbenennen, teilen, Trophäe, Startplätze, Runde; Grenzen verschieben.
-await page.click('.ed-nav-item[data-sec="competitions"]');
+await goSec(page, 'competitions');
 await page.waitForSelector('.ed-comp-main[data-comp="ec"]');
 const nPer = await page.locator('.ed-comp-seg').count();
 if (nPer < 6) fail(`Wettbewerbe: nur ${nPer} Standard-Perioden für den Landesmeister-Wettbewerb`);
@@ -231,14 +263,14 @@ await page.screenshot({ path: `${outDir}/competitions-cup.png` });
 }
 await page.locator('.ed-comp-main').screenshot({ path: `${outDir}/competitions-trophy.png` });
 // Änderungsübersicht zeigt den Bereich.
-await page.click('.ed-nav-item[data-sec="changes"]');
+await goSec(page, 'changes');
 await page.waitForTimeout(200);
 if (!await page.locator('[data-chg="competitions"]').count()) fail('Änderungen: Bereich „Wettbewerbe“ fehlt');
 await page.click('[data-chg="competitions"]');
 await page.screenshot({ path: `${outDir}/competitions-changes.png` });
 
 // Meta-ID setzen, prüfen, exportieren.
-await page.click('.ed-nav-item[data-sec="general"]');
+await goSec(page, 'general');
 await page.locator('.ed-field').first().locator('input').fill('testsatz');
 await page.locator('.ed-field').nth(1).locator('input').fill('Testsatz');
 await page.click('.ed-tools >> text=Prüfen');
@@ -270,8 +302,8 @@ await page.waitForSelector('.ed-msg.ok', { timeout: 3000 }).catch(() => fail('Sp
 // Autosave: neu laden, Arbeitskopie muss bleiben.
 await page.waitForTimeout(800);
 await page.reload();
-await page.waitForSelector('.ed-ds-name');
-if (!(await page.locator('.ed-ds-name').innerText()).includes('Testsatz')) fail('Arbeitskopie nach dem Neuladen verloren');
+await page.waitForSelector('.ed-dsbox-n');
+if (!(await page.locator('.ed-dsbox-n').innerText()).includes('Testsatz')) fail('Arbeitskopie nach dem Neuladen verloren');
 
 // Im Spiel sichtbar? (gleiche Herkunft → gleiche IndexedDB)
 const game = await ctx.newPage();

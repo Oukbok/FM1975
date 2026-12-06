@@ -11,8 +11,7 @@
 import type { Dataset, PlayerPhotoSet } from '../data/dataset/schema';
 import { BUILTIN_LEGENDS, LEGEND_COUNTRIES, fitPotentialToStars, type LegendDef } from '../data/legends';
 import { builtinWorldData } from '../data/world';
-import { WORLD_COUNTRIES } from '../data/world/countries';
-import { CT_COUNTRIES } from '../data/world/continents';
+import { CT_COUNTRIES, ctClub } from '../data/world/continents';
 
 /** Freie Foto-ID „foto<n>“ (wie sections/Photos.tsx, ohne Oberflächen-Abhängigkeit). */
 function nextPhotoId(list: PlayerPhotoSet[]): string {
@@ -89,40 +88,14 @@ export function importStars(ds: Dataset, text: string, replace: boolean): StarIm
   return res;
 }
 
-/** Land der Liste → Code der Weltdaten (Vereine des Landes); null = Land ohne Vereine im Spiel. */
-const WORLD_CC: Record<string, string> = {
-  ENG: 'eng', SCO: 'sco', WAL: 'wal', NIR: 'nir', IRL: 'irl', NED: 'ned', BEL: 'bel', FRA: 'fra', ITA: 'ita', ESP: 'esp', POR: 'por',
-  DEN: 'den', SWE: 'swe', NOR: 'nor', FIN: 'fin', ISL: 'isl', AUT: 'aut', SUI: 'sui', POL: 'pol', HUN: 'hun', ROU: 'rou', BUL: 'bul',
-  ALB: 'alb', GRE: 'gre', TUR: 'tur', CZE: 'cze', SVK: 'svk', RUS: 'rus', UKR: 'ukr', SRB: 'srb', CRO: 'cro', YUG: 'yug', TCH: 'tch', URS: 'urs',
-};
-
-/**
- * Vereine für das Feld „Startverein“: zuerst die des Heimatlandes (Datensatz bzw. Weltdaten),
- * danach alle übrigen Vereine Europas (für Spieler aus Übersee oder eigene Wege).
- */
-export function starClubOptions(ds: Dataset, country: string): { value: string; label: string }[] {
-  const c = ds.clubs;
-  const de = [...c.tier1, ...c.secondNord, ...c.secondSued].map((x) => ({ value: x.id, label: `${x.name} (Deutschland)` }));
-  const ddr = [...c.ddrOberliga, ...c.ddrLiga].map((x) => ({ value: x.id, label: `${x.name} (DDR)` }));
-  const world = { ...builtinWorldData(), ...(ds.worldData ?? {}) } as Record<string, { clubs: { id: string; name: string }[] }>;
-  const name = (cc: string) => WORLD_COUNTRIES.find((w) => w.cc === cc)?.name ?? cc;
-  const byCc = (cc: string) => (world[cc]?.clubs ?? []).filter((x) => !/-ii$/.test(x.id)).map((x) => ({ value: x.id, label: `${x.name} (${name(cc)})` }));
-  const homeCc = WORLD_CC[country];
-  const first = country === 'GER' ? de : country === 'DDR' ? [...ddr, ...de] : homeCc ? byCc(homeCc) : [];
-  const seen = new Set(first.map((o) => o.value));
-  const rest = [...(country === 'GER' || country === 'DDR' ? [] : de), ...(country === 'DDR' ? [] : ddr)];
-  for (const cc of Object.keys(world).sort()) if (cc !== 'ger' && cc !== 'gdr' && cc !== homeCc) rest.push(...byCc(cc));
-  return [...first, ...rest.filter((o) => !seen.has(o.value) && (seen.add(o.value), true))];
-}
-
-/** Aktueller Name eines Vereins (Startvereine, sonst Weltdaten des Datensatzes bzw. eingebaut); leer = unbekannt. */
+/** Aktueller Name eines Vereins (Startvereine, sonst Weltdaten des Datensatzes bzw. eingebaut, sonst Übersee); leer = unbekannt. */
 export function starClubName(ds: Dataset, id: string): string {
   const c = ds.clubs;
   const start = [...c.tier1, ...c.secondNord, ...c.secondSued, ...c.ddrOberliga, ...c.ddrLiga].find((x) => x.id === id);
   if (start) return start.name;
   const world = { ...builtinWorldData(), ...(ds.worldData ?? {}) } as Record<string, { clubs: { id: string; name: string }[] }>;
   for (const w of Object.values(world)) { const x = (w.clubs ?? []).find((k) => k.id === id); if (x) return x.name; }
-  return '';
+  return ctClub(id)?.club.name ?? ''; // Vereine außerhalb Europas (w_ct_…)
 }
 
 /** Alle gültigen Vereins-IDs für das Feld „Startverein“ (Prüfung im Editor). */

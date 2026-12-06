@@ -7,30 +7,33 @@ import { createContext, useContext } from 'react';
 
 export type Sec = 'home' | 'general' | 'graphics' | 'changes' | 'clubs' | 'world' | 'pool' | 'europe' | 'competitions' | 'timeline' | 'leagues' | 'facilities' | 'staff' | 'marketing' | 'names' | 'legends' | 'photos' | 'formations' | 'economy' | 'history' | 'check';
 
-// Menü nach Kategorien, ohne Symbole (Wunsch Pascal).
+// Menü nach Kategorien, ohne Symbole (Wunsch Pascal). Sieben Hauptmenüs in der Seitenleiste
+// (Umbau 12/2026, Konzept „Editor: alles einfach ändern“): das Menü des aktiven Bereichs ist aufgeklappt.
 export const SECTIONS: { key: Sec; label: string; group: string; title: string }[] = [
-  { key: 'home', label: 'Datensätze', group: 'Datensatz', title: 'Datensätze: speichern, laden, exportieren, importieren, im Spiel verwenden' },
-  { key: 'general', label: 'Allgemein', group: 'Datensatz', title: 'Allgemein' },
-  { key: 'graphics', label: 'Grafikpakete', group: 'Datensatz', title: 'Grafikpakete: Wappen importieren & Vereins-IDs exportieren' },
-  { key: 'changes', label: 'Änderungen', group: 'Datensatz', title: 'Änderungen gegenüber dem Standard' },
-  { key: 'check', label: 'Prüfen', group: 'Datensatz', title: 'Prüfen & Speichern' },
-  { key: 'clubs', label: 'Vereine', group: 'Vereine & Wettbewerbe', title: 'Vereine nach Land und Liga: Daten, Wappen & Trikots' },
-  { key: 'world', label: 'Ligen je Saison', group: 'Vereine & Wettbewerbe', title: 'Weltdaten: Länder, Ligazusammensetzung je Saison' },
-  { key: 'pool', label: 'Amateur-Pool', group: 'Vereine & Wettbewerbe', title: 'Amateur-Pool: Nachrücker für Auf- und Abstieg' },
-  { key: 'leagues', label: 'Ligasystem & Reformen', group: 'Vereine & Wettbewerbe', title: 'Ligasystem & Reformen' },
-  { key: 'europe', label: 'Europa & Europapokal', group: 'Vereine & Wettbewerbe', title: 'Europa & Europapokal' },
-  { key: 'competitions', label: 'Wettbewerbe', group: 'Vereine & Wettbewerbe', title: 'Wettbewerbe: Perioden mit Name, Trophäe, Teilnehmern und Format' },
-  { key: 'names', label: 'Namen & Herkünfte', group: 'Spieler & Personal', title: 'Namen, Herkünfte & Ethnie' },
-  { key: 'legends', label: 'Starspieler', group: 'Spieler & Personal', title: 'Starspieler der Fußballgeschichte' },
-  { key: 'photos', label: 'Spielerbilder & Fotos', group: 'Spieler & Personal', title: 'Spielerbilder (Porträt) und Fotos für Zeitung und Newscenter' },
-  { key: 'formations', label: 'Aufstellungen', group: 'Spieler & Personal', title: 'Aufstellungen je Epoche' },
-  { key: 'staff', label: 'Mitarbeiter', group: 'Spieler & Personal', title: 'Mitarbeiter-Rollen' },
-  { key: 'economy', label: 'Wirtschaft', group: 'Verein & Wirtschaft', title: 'Wirtschaft' },
-  { key: 'facilities', label: 'Einrichtungen', group: 'Verein & Wirtschaft', title: 'Einrichtungen' },
-  { key: 'marketing', label: 'Marketing', group: 'Verein & Wirtschaft', title: 'Marketing-Kanäle' },
-  { key: 'timeline', label: 'Chronik & Regeln', group: 'Geschichte', title: 'Chronik & Regeländerungen' },
-  { key: 'history', label: 'Zeitabschnitte', group: 'Geschichte', title: 'Besondere Zeitabschnitte' },
+  { key: 'home', label: 'Datensätze', group: 'Übersicht', title: 'Datensätze: speichern, laden, exportieren, importieren, im Spiel verwenden' },
+  { key: 'general', label: 'Allgemein', group: 'Übersicht', title: 'Allgemein' },
+  { key: 'changes', label: 'Änderungen', group: 'Übersicht', title: 'Änderungen gegenüber dem Standard' },
+  { key: 'check', label: 'Prüfen', group: 'Übersicht', title: 'Prüfen & Speichern' },
+  { key: 'clubs', label: 'Vereine', group: 'Vereine', title: 'Vereine nach Land und Liga: Daten, Wappen & Trikots' },
+  { key: 'pool', label: 'Amateur-Pool', group: 'Vereine', title: 'Amateur-Pool: Nachrücker für Auf- und Abstieg' },
+  { key: 'legends', label: 'Starspieler', group: 'Spieler', title: 'Starspieler der Fußballgeschichte' },
+  { key: 'names', label: 'Namen & Herkünfte', group: 'Spieler', title: 'Namen, Herkünfte & Ethnie' },
+  { key: 'photos', label: 'Spielerbilder & Fotos', group: 'Spieler', title: 'Spielerbilder (Porträt) und Fotos für Zeitung und Newscenter' },
+  { key: 'world', label: 'Ligen je Saison', group: 'Länder & Ligen', title: 'Weltdaten: Länder, Ligazusammensetzung je Saison' },
+  { key: 'leagues', label: 'Ligasystem & Reformen', group: 'Länder & Ligen', title: 'Ligasystem & Reformen' },
+  { key: 'europe', label: 'Europa & Europapokal', group: 'Länder & Ligen', title: 'Europa & Europapokal' },
+  { key: 'competitions', label: 'Wettbewerbe', group: 'Wettbewerbe', title: 'Wettbewerbe: Perioden mit Name, Trophäe, Teilnehmern und Format' },
+  { key: 'timeline', label: 'Chronik & Regeln', group: 'Regeln & Welt', title: 'Chronik & Regeländerungen' },
+  { key: 'history', label: 'Zeitabschnitte', group: 'Regeln & Welt', title: 'Besondere Zeitabschnitte' },
+  { key: 'economy', label: 'Wirtschaft', group: 'Regeln & Welt', title: 'Wirtschaft' },
+  { key: 'facilities', label: 'Einrichtungen', group: 'Regeln & Welt', title: 'Einrichtungen' },
+  { key: 'marketing', label: 'Marketing', group: 'Regeln & Welt', title: 'Marketing-Kanäle' },
+  { key: 'staff', label: 'Mitarbeiter', group: 'Regeln & Welt', title: 'Mitarbeiter-Rollen' },
+  { key: 'formations', label: 'Aufstellungen', group: 'Regeln & Welt', title: 'Aufstellungen je Epoche' },
+  { key: 'graphics', label: 'Grafikpakete', group: 'Bilder', title: 'Grafikpakete: Wappen importieren & Vereins-IDs exportieren' },
 ];
+export const NAV_GROUPS = [...new Set(SECTIONS.map((x) => x.group))];
+export const groupOf = (s: Sec) => SECTIONS.find((x) => x.key === s)?.group ?? NAV_GROUPS[0];
 export const secLabel = (s: Sec) => SECTIONS.find((x) => x.key === s)?.label ?? s;
 
 /** Wohin ein Sprung führt: Eintrag (Zeilen-ID), Text im Feld, Land/Saison/Reiter des Bereichs. */
