@@ -46,9 +46,19 @@ export function Newscenter({ g, onGoto, onWatch, onChange, openPlayer }: {
 }) {
   const msgs = g.messages ?? [];
   const [filter, setFilter] = useState<InboxFilter>('all');
-  const [selId, setSelId] = useState<string | null>(() => initialMessage(msgs)?.id ?? null);
+  const today = g.calendar.currentDate;
+  const [selId, setSelId] = useState<string | null>(() => startSelection(g, msgs));
   const list = msgs.filter((m) => matchesFilter(m, filter));
   const sel = (selId && msgs.find((m) => m.id === selId)) || list[0] || null;
+  // Wunsch Pascal 12/2026: nach jedem neuen Tag ist die oberste Nachricht (im gewählten Filter)
+  // gewählt; eine andere Wahl des Spielers gilt bis zum nächsten Tag, auch nach Seitenwechsel.
+  const dayRef = useRef(today);
+  useEffect(() => {
+    if (dayRef.current === today) return;
+    dayRef.current = today;
+    setSelId(list[0]?.id ?? null);
+  }, [today]);
+  useEffect(() => { if (sel) lastPick.set(g, { day: today, id: sel.id }); }, [g, sel?.id, today]);
   const unread = unreadCount(msgs);
   // Nachbarn der gewählten Nachricht vorladen (Foto + Gesichter): Durchklicken ohne Nachladen.
   const selIdx = sel ? list.indexOf(sel) : -1;
@@ -57,7 +67,6 @@ export function Newscenter({ g, onGoto, onWatch, onChange, openPlayer }: {
     const t = setTimeout(() => { for (const d of [1, -1, 2, 3]) preloadReader(g, list[selIdx + d]); }, 60);
     return () => clearTimeout(t);
   }, [g, sel?.id, filter]);
-  const today = g.calendar.currentDate;
 
   // Roter Brief „Nachrichten“ (GameShell): zur ältesten Nachricht springen, die eine Entscheidung verlangt.
   useEffect(() => {
@@ -205,7 +214,19 @@ export function preloadReader(g: Game, m: InboxMessage | null | undefined): Prom
   return Promise.all([preloadImage(readerPhoto(g, m).photo), ...faces.map((f) => preloadFace(f))]);
 }
 
-/** Nachricht, die die Zentrale beim Öffnen zeigt (gleiche Wahl wie `useState` in `Newscenter`). */
+/** Zuletzt gewählte Nachricht je Spiel und Tag (überlebt Seitenwechsel, nicht den nächsten Tag). */
+const lastPick = new WeakMap<Game, { day: string; id: string }>();
+
+/** Auswahl beim Öffnen der Zentrale: am selben Tag die Wahl des Spielers, an einem neuen Tag die
+ *  oberste Nachricht, direkt nach dem Laden wie `initialMessage`. */
+function startSelection(g: Game, msgs: InboxMessage[]): string | null {
+  const p = lastPick.get(g);
+  if (!p) return initialMessage(msgs)?.id ?? null;
+  if (p.day === g.calendar.currentDate && msgs.some((m) => m.id === p.id)) return p.id;
+  return msgs[0]?.id ?? null;
+}
+
+/** Nachricht, die die Zentrale nach dem Laden zeigt (Startwahl von `Newscenter` ohne frühere Wahl). */
 export const initialMessage = (msgs: InboxMessage[]) => oldestPendingDecision(msgs) ?? msgs.find((m) => !m.read) ?? msgs[0];
 
 function Reader({ g, m, onGoto, onWatch, onChange, openPlayer }: {
