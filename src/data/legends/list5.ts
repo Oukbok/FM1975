@@ -37,11 +37,11 @@ export const LEGENDS_E: LegendDef[] = [
   S('lerbjerg', 'Steen', 'Lerbjerg', '1958-02-01', 'DEN', 'ZM', 'DM', 'L', 'antreiber', 3, 177, 'w'),
   S('bessonenko', 'Vadim', 'Bessonenko', '1958-03-05', 'UKR', 'DM', 'RV IV', 'R', 'abraeumer', 3, 178),
   S('uribarren', 'Jorge', 'Uribarren', '1958-05-09', 'PER', 'OM', 'ZM', 'R', 'kuenstler', 2.5, 172, 'u'),
+  S('hermeling', 'Heiner', 'Hermeling', '1958-03-28', 'SUI', 'ZM', 'OM', 'R', 'regisseur', 3, 178),
   S('vujadinovic', 'Zoran', 'Vujadinović', '1958-08-26', 'YUG', 'RA', 'MS', 'R', 'sprinter', 2.5, 176),
   S('senorans', 'Juanma', 'Señorans', '1958-08-26', 'ESP', 'ZM', 'OM', 'R', 'antreiber', 2.5, 174),
   S('sansworth', 'Kevin', 'Sansworth', '1958-09-26', 'ENG', 'LV', '', 'L', 'aussen', 3, 168),
   S('madjerane', 'Rachid', 'Madjerane', '1958-12-15', 'ALG', 'MS', 'HS', 'R', 'kuenstler', 3.5, 178),
-  S('bellounes', 'Lahcen', 'Bellounès', '1958-12-29', 'ALG', 'OM', 'ZM', 'R', 'kuenstler', 3, 172, 't'),
   // --- 1959 ---
   S('gallegues', 'Roberto', 'Gallegués', '1959-02-08', 'ESP', 'DM', 'IV', 'R', 'abraeumer', 2.5, 180, 't'),
   S('chalaninho', 'Filipe', 'Chalaninho', '1959-02-10', 'POR', 'LM', 'OM', 'L', 'dribbler', 3, 170, 'i'),

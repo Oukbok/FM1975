@@ -28,8 +28,8 @@ spätere echte Wechsel nicht mehr. Daten im Spiel: `src/data/legends/careers{Ger
 
 ## Stand
 
-609 von 610 Einträgen mit Laufbahn. Nur Belloumi fehlt (alle Stationen in Algerien, Vereine nicht
-im Spiel); er startet nach den üblichen Regeln. Einige Laufbahnen beginnen erst mit dem ersten
+Alle 610 Einträge mit Laufbahn. Belloumi (nur algerische Vereine, nicht im Spiel) wurde auf Wunsch
+Pascal 6.12.2026 durch Heinz Hermann (Schweiz, Jahrgang 1958, Mittelfeld) ersetzt. Einige Laufbahnen beginnen erst mit dem ersten
 Verein im Spiel (z. B. Hong Myung-bo 2003, Kim Min-jae 2021); davor gelten die üblichen Regeln.
 
 ## Zuordnung Transfermarkt-Vereins-ID → Spiel-ID
@@ -167,7 +167,6 @@ Verein im Spiel (z. B. Hong Myung-bo 2003, Kim Min-jae 2021); davor gelten die �
 | `beinhauer` | Uwe Bein | Uwe Bein | 1960-09-26 | [40122](https://www.transfermarkt.de/x/profil/spieler/40122) | ja |
 | `belazzi` | Andrea Belotti | Andrea Belotti | 1993-12-20 | [167727](https://www.transfermarkt.de/x/profil/spieler/167727) | ja |
 | `bellingworth` | Jude Bellingham | Jude Bellingham | 2003-06-29 | [581678](https://www.transfermarkt.de/x/profil/spieler/581678) | ja |
-| `bellounes` | Lakhdar Belloumi |  | 1958-12-29 | – | nein |
 | `benderich` | Lars Bender | Lars Bender | 1989-04-27 | [30059](https://www.transfermarkt.de/x/profil/spieler/30059) | ja |
 | `bentaberry` | Rodrigo Bentancur | Rodrigo Bentancur | 1997-06-25 | [354362](https://www.transfermarkt.de/x/profil/spieler/354362) | ja |
 | `bentekola` | Christian Benteke | Christian Benteke | 1990-12-03 | [50201](https://www.transfermarkt.de/x/profil/spieler/50201) | ja |
@@ -359,6 +358,7 @@ Verein im Spiel (z. B. Hong Myung-bo 2003, Kim Min-jae 2021); davor gelten die �
 | `helguerasruiz` | Iván Helguera | Iván Helguera | 1975-03-28 | [7514](https://www.transfermarkt.de/x/profil/spieler/7514) | ja |
 | `hendersley` | Jordan Henderson | Jordan Henderson | 1990-06-17 | [61651](https://www.transfermarkt.de/x/profil/spieler/61651) | ja |
 | `henrion` | Thierry Henry | Thierry Henry | 1977-08-17 | [3207](https://www.transfermarkt.de/x/profil/spieler/3207) | ja |
+| `hermeling` | Heinz Hermann | Heinz Hermann | 1958-03-28 | [149236](https://www.transfermarkt.de/x/profil/spieler/149236) | ja |
 | `hernaldo` | Lucas Hernández | Lucas Hernández | 1996-02-14 | [281963](https://www.transfermarkt.de/x/profil/spieler/281963) | ja |
 | `hernandino` | Theo Hernández | Theo Hernández | 1997-10-06 | [339808](https://www.transfermarkt.de/x/profil/spieler/339808) | ja |
 | `hernando` | Xavi Hernández | Xavi | 1980-01-25 | [7607](https://www.transfermarkt.de/x/profil/spieler/7607) | ja |
