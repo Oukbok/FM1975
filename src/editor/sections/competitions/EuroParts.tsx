@@ -106,7 +106,7 @@ export function EuroFormatEditor({ p, base, onSet }: {
       </table>
       <div className="ed-comp-ro">
         <span className="ed-badge">nur Anzeige</span>
-        <div><b>Teilnehmer der ersten Runde:</b> {base.field} · <b>Wertung:</b> {TIEBREAK[base.tiebreak]} · <b>Spieltag:</b> {base.weekday === 4 ? 'Donnerstag' : 'Mittwoch'}</div>
+        <div><b>Teilnehmer der ersten Runde:</b> {base.field} · <b>Wertung:</b> {TIEBREAK[base.tiebreak]} · <b>Spieltage:</b> siehe „Spieltage & Anstoßzeiten“</div>
         {adv.length > 0 && <div><b>Weiterleitungen:</b> {adv.join(' · ')}</div>}
         <div className="ed-hint">Teilnehmerzahl, Gruppen/Ligaphase, Termine und Weiterleitungen hängen in der Engine fest an der Saison (Runden, Lostöpfe, Wechsel zwischen den Wettbewerben) und lassen sich noch nicht sicher ändern. Elfmeterschießen entscheidet jedes K.-o.-Spiel ohne Sieger.</div>
       </div>
