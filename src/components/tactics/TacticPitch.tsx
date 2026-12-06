@@ -22,6 +22,7 @@ import { type Box, type Pt, type Size, at, clamp, exitPoint, grow, place, placeC
 import { playerDraw, type SpotIn } from './draw/player';
 import { teamBall, teamDef, type FocusSpot, type MarkSpot } from './draw/team';
 import { instructionState } from './instructions';
+import { coachHints, hintBox, hintPin, hintShapes, type Hint } from './draw/hints';
 import { playerInstrState } from './playerInstructions';
 
 export type Phase = 'ball' | 'gegen';
@@ -86,7 +87,7 @@ export function TacticPitch({ t, year, formation, players, phase, sel, onSelect,
 
     // Mannschaft (weiß)
     let team;
-    if (phase === 'ball') team = teamBall(id, size, { buildup: st.buildup.i, tempo: st.tempo.i, width: st.width.i, cross: st.cross.i });
+    if (phase === 'ball') team = teamBall(id, size, { buildup: st.buildup.i, tempo: st.tempo.i, width: st.width.i, cross: st.cross.i }, cards);
     else {
       const zone = st.marking.i === 1;
       const marks: MarkSpot[] = spots.filter((x) => !x.gk).map((x) => ({ id: x.id, c: x.c, card: cardOf(x) }));
@@ -94,6 +95,9 @@ export function TacticPitch({ t, year, formation, players, phase, sel, onSelect,
       team = teamDef(id, size, { pressing: st.pressing.i, line: st.line.i, trap: st.trap.i === 1, zone }, marks, cards,
         fs, (slot) => (slot === sel && v.mk === 1 ? 'p' : !zone && (spots.find((x) => x.id === slot)?.y ?? 0) > 30 ? 't' : null));
     }
+    // Co-Trainer: höchstens drei Hinweise aus Anweisungen + Werten der Startelf
+    const hints: Hint[] = coachHints({ phase, slots: formation.slots, players, map,
+      st: { style: st.style.i, buildup: st.buildup.i, tempo: st.tempo.i, width: st.width.i, cross: st.cross.i, pressing: st.pressing.i, line: st.line.i } });
     // Gewählter Spieler (orange)
     const pd = me ? playerDraw({ id, s: size, phase, me, others: spots.filter((x) => x.id !== me.id), faceHalf: face / 2, v }) : { shapes: [] as ReactNode[], signs: [] as Sign[] };
 
@@ -102,7 +106,7 @@ export function TacticPitch({ t, year, formation, players, phase, sel, onSelect,
     const tags: { key: string; text: string; grade: string; box: Box }[] = [];
     const blocked: Box[] = cards.map((b) => grow(b, 2));
     const legendL: Box = { x: 0, y: size.h - (48 + Math.max(1, pd.signs.length) * 26) - 12, w: 250, h: 48 + Math.max(1, pd.signs.length) * 26 + 12 };
-    const legendR: Box = { x: size.w - 200, y: size.h - 86, w: 200, h: 86 };
+    const legendR: Box = hints.length ? hintBox(size, hints.length) : { x: size.w - 200, y: size.h - 86, w: 200, h: 86 };
     blocked.push(legendL, legendR);
     if (me) for (const p of pairs) {
       const otherId = p.slotA === me.id ? p.slotB : p.slotB === me.id ? p.slotA : null;
@@ -140,9 +144,9 @@ export function TacticPitch({ t, year, formation, players, phase, sel, onSelect,
       blocked.push(grow(box, 3));
       return { key: l.key, text, box };
     });
-    return { team: team.shapes, player: pd.shapes, signs: pd.signs, links, tags, labels };
+    return { team: [...hintShapes(size, hints), ...team.shapes], player: pd.shapes, signs: pd.signs, links, tags, labels, hints, pins: hints.map((h) => hintPin(size, h)) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [size, dims, tKey, year, formation, phase, sel, pairs, focus, id, face, faceUp, lift]);
+  }, [size, dims, tKey, year, formation, phase, sel, pairs, focus, id, face, faceUp, lift, players, t.lineupMap]);
 
   const selP = sel ? players[map[sel] ?? ''] : undefined;
   return (
@@ -176,6 +180,7 @@ export function TacticPitch({ t, year, formation, players, phase, sel, onSelect,
           <div className="tax-over" aria-hidden="true">
             {drawn.tags.map((x) => <span key={x.key} className={`tax-htag g-${x.grade}`} data-grade={x.grade} style={{ left: r1(x.box.x + x.box.w / 2), top: r1(x.box.y + x.box.h / 2) }}>{x.text}</span>)}
             {drawn.labels.map((l) => <span key={l.key} className="tax-lbl" data-lbl={l.key} style={{ left: r1(l.box.x + l.box.w / 2), top: r1(l.box.y + l.box.h / 2) }}>{l.text}</span>)}
+            {drawn.pins.map((p, i) => <span key={`pin${i}`} className={`tax-hint-n pin ${drawn.hints[i].tone}`} style={{ left: r1(p.x), top: r1(p.y) }}>{i + 1}</span>)}
           </div>
         )}
         <div className="tax-legend l" data-legend="player">
@@ -183,10 +188,17 @@ export function TacticPitch({ t, year, formation, players, phase, sel, onSelect,
           {drawn?.signs.length ? drawn.signs.map((sg) => <div key={sg} className="tax-legend-r" data-sign={sg}><SignGlyph sign={sg} />{SIGN_LABEL[sg]}</div>)
             : <div className="tax-legend-r none">{sel ? 'Keine Linien in dieser Phase' : 'Spieler anklicken'}</div>}
         </div>
-        <div className="tax-legend r" data-legend="tones">
-          <div className="tax-legend-r"><i className="tax-chip t" />Mannschaft</div>
-          <div className="tax-legend-r"><i className="tax-chip p" />Spieler</div>
-        </div>
+        {drawn?.hints.length ? (
+          <div className="tax-hints" data-legend="hints">
+            <div className="tax-hints-h">Co-Trainer</div>
+            {drawn.hints.map((h, i) => <div key={i} className="tax-hints-r" data-tone={h.tone}><span className={`tax-hint-n ${h.tone}`}>{i + 1}</span><span>{h.text}</span></div>)}
+          </div>
+        ) : (
+          <div className="tax-legend r" data-legend="tones">
+            <div className="tax-legend-r"><i className="tax-chip t" />Mannschaft</div>
+            <div className="tax-legend-r"><i className="tax-chip p" />Spieler</div>
+          </div>
+        )}
       </div>
       {hoverCard.card}
     </div>

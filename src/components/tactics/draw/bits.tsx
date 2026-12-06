@@ -33,14 +33,17 @@ export function Defs({ id }: { id: string }) {
 }
 
 /** Linie mit Unterlage; `tip` = Pfeilspitze (`s` = kleine weiße). */
-export function Stroke({ id, d, tone = 't', w, dash, tip, casing = true, k }: {
+export function Stroke({ id, d, tone = 't', w, dash, tip, tipStart, casing = true, k, pid }: {
   id: string; d: string; tone?: Tone; w: number; dash?: string; tip?: boolean | 's'; casing?: boolean; k?: string;
+  /** Spitze am Anfang (Pfad rückwärts gezeichnet, damit Schrift am Pfad lesbar bleibt). */ tipStart?: boolean;
+  /** id des Pfads für Schrift am Weg (`<textPath>`). */ pid?: string;
 }): ReactNode {
-  const end = tip ? `url(#${id}-${tone === 'p' ? 'ap' : tip === 's' ? 'ats' : 'at'})` : undefined;
+  const mk = `url(#${id}-${tone === 'p' ? 'ap' : tip === 's' ? 'ats' : 'at'})`;
+  const end = tip ? mk : undefined;
   return (
     <g key={k}>
       {casing && <path d={d} className="tax-case" strokeWidth={r1(w + 3)} strokeDasharray={dash} />}
-      <path d={d} className={`tax-ln ${tone}`} strokeWidth={r1(w)} strokeDasharray={dash} markerEnd={end} />
+      <path id={pid} d={d} className={`tax-ln ${tone}`} strokeWidth={r1(w)} strokeDasharray={dash} markerEnd={end} markerStart={tipStart ? mk : undefined} />
     </g>
   );
 }

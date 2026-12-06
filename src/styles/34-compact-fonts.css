@@ -1770,6 +1770,10 @@
 [data-fs] .lu-card-sub { font-size: 17.6px; }
 [data-fs] .tax-lbl { font-size: var(--fs-xl); }
 [data-fs] .tax-htag { font-size: 17.6px; }
+[data-fs] .tax-ptxt { font-size: 17.6px; }
+[data-fs] .tax-hint-n { font-size: 17.6px; }
+[data-fs] .tax-hints-h { font-size: 17.6px; }
+[data-fs] .tax-hints-r { font-size: 17.6px; }
 [data-fs] .tax-legend-h { font-size: 17.6px; }
 [data-fs] .tax-legend-r { font-size: 17.6px; }
 [data-fs] .tax-ph-top .lu-card-suit { font-size: 17.6px; }
