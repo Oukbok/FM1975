@@ -8,6 +8,7 @@
 // =============================================================================
 import { Dataset, DatasetSummary, validateDataset } from './schema';
 import { BUILTIN_ID, builtinDataset } from './builtin';
+import { fromFileForm, toFileForm } from './english';
 
 const DB = 'fm1975-datasets';
 const STORE = 'datasets';
@@ -90,9 +91,9 @@ export const DATASET_MAX_BYTES = 400 * 1024 * 1024;
 
 export const datasetFileName = (d: Dataset) => `${d.meta.id}${DATASET_EXT}`;
 
-/** Datensatz als Datei-Inhalt (kompaktes JSON – Bilder als Data-URL, ein Stück). */
+/** Datensatz als Datei-Inhalt (kompaktes JSON – Bilder als Data-URL, ein Stück). Immer englisch (english.ts). */
 export function datasetBlob(d: Dataset): Blob {
-  return new Blob([JSON.stringify(d)], { type: 'application/json' });
+  return new Blob([JSON.stringify(toFileForm(d))], { type: 'application/json' });
 }
 
 /** Datei als Download anbieten (Browser und Electron). */
@@ -135,6 +136,7 @@ export async function readDatasetFile(file: File | Blob): Promise<{ data?: Datas
   }
   const x = parsed as Record<string, unknown> | null;
   if (x && typeof x === 'object' && !('format' in x) && ('calendar' in x || 'managedClubId' in x)) return { errors: [`„${name}“ ist ein Spielstand, kein Datensatz.`] };
+  fromFileForm(parsed); // englische Datei (Version 2) → innere Form; alte deutsche Dateien bleiben
   const errors = validateDataset(parsed);
   if (errors.length) return { errors: [`„${name}“ ist kein gültiger Datensatz:`, ...errors] };
   return { data: parsed as Dataset, errors: [] };

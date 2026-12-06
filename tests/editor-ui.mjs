@@ -435,7 +435,7 @@ if (!kit?.home || !kit?.away || kit.home.pattern !== 'hoops') fail('Export enthÃ
 const ec = json.competitions?.ec ?? [];
 const ecP = ec.find((p) => p.name === 'Meistercup' && p.from === 1986);
 if (!ecP || ecP.from !== 1986 || ecP.trophy !== 'welt' || ecP.slots?.[0]?.[1] !== 2 || ecP.legs?.hf !== 1) fail(`Export: Wettbewerbe unvollstÃ¤ndig (${JSON.stringify(ec.map((p) => [p.from, p.to, p.name]))})`);
-if (json.competitions?.['super:England']?.find((p) => p.from <= 1985 && p.to >= 1985)?.superFormat !== 'legs2') fail('Export: Gipfelpokal England fehlt');
+if (json.competitions?.['super:eng']?.find((p) => p.from <= 1985 && p.to >= 1985)?.superFormat !== 'legs2') fail('Export: Gipfelpokal England fehlt (englische Datei: super:eng)');
 const cupP = json.competitions?.cup?.find((p) => p.replayRounds === false);
 if (!cupP || !/^data:image\/(webp|jpeg);base64,/.test(cupP.trophyImg ?? '')) fail('Export: Landespokal (Wiederholung/Bild) fehlt');
 const pp = json.playerPhotos ?? [];

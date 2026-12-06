@@ -133,27 +133,27 @@ A country without built-in data can be given clubs and seasons in a dataset only
 
 ## Positions (`pos`, `pos2`)
 
-`TW`, `LIB`, `IV`, `RV`, `LV`, `DM`, `ZM`, `RM`, `LM`, `OM`, `RA`, `LA`, `HS`, `MS`
+`GK`, `SW`, `CB`, `RB`, `LB`, `DM`, `CM`, `RM`, `LM`, `AM`, `RW`, `LW`, `SS`, `ST`
 
-TW = goalkeeper, LIB = libero, IV = centre back, LV/RV = full backs, DM = defensive midfield, ZM = central midfield, LM/RM = wide midfield, OM = attacking midfield, LA/RA = wingers, HS = second striker, MS = striker (German abbreviations, as in the game).
+GK = goalkeeper, SW = sweeper (libero), CB = centre back, LB/RB = full backs, DM = defensive midfield, CM = central midfield, LM/RM = wide midfield, AM = attacking midfield, LW/RW = wingers, SS = second striker, ST = striker.
 
 ## Player types (`type`)
 
 | id | Label | Key attributes |
 | --- | --- | --- |
-| `libero` | Libero / Abwehrstratege | passing, vision, composure, positioning, interceptions, decisions |
-| `vorstopper` | Abwehrchef / Manndecker | tackling, marking, heading, strength, positioning, interceptions |
-| `aussen` | Offensiver Außenverteidiger | crossing, stamina, speed, acceleration, tackling, workRate |
-| `abraeumer` | Abräumer | tackling, interceptions, workRate, stamina, positioning, aggression |
-| `regisseur` | Regisseur | passing, longPassing, vision, technique, firstTouch, composure |
-| `antreiber` | Antreiber (Box-to-Box) | stamina, workRate, passing, shotPower, tackling, leadership |
+| `sweeper` | Libero / Abwehrstratege | passing, vision, composure, positioning, interceptions, decisions |
+| `stopper` | Abwehrchef / Manndecker | tackling, marking, heading, strength, positioning, interceptions |
+| `winger` | Offensiver Außenverteidiger | crossing, stamina, speed, acceleration, tackling, workRate |
+| `ball_winner` | Abräumer | tackling, interceptions, workRate, stamina, positioning, aggression |
+| `playmaker` | Regisseur | passing, longPassing, vision, technique, firstTouch, composure |
+| `box_to_box` | Antreiber (Box-to-Box) | stamina, workRate, passing, shotPower, tackling, leadership |
 | `dribbler` | Dribbler / Flügelspieler | dribbling, agility, acceleration, flair, firstTouch, balance |
-| `torjaeger` | Torjäger | shooting, offTheBall, composure, firstTouch, acceleration, decisions |
-| `wandspieler` | Wandspieler / Kopfballstürmer | heading, strength, jumping, shooting, balance, firstTouch |
+| `poacher` | Torjäger | shooting, offTheBall, composure, firstTouch, acceleration, decisions |
+| `target_man` | Wandspieler / Kopfballstürmer | heading, strength, jumping, shooting, balance, firstTouch |
 | `sprinter` | Schneller Stürmer | speed, acceleration, shooting, dribbling, agility, shotPower |
-| `kuenstler` | Ballkünstler / Allrounder | technique, dribbling, vision, flair, shooting, passing |
-| `reflex` | Torwart (Reflexe) | reflexes, handling, oneOnOnes, agility, concentration, communication |
-| `mitspielend` | Torwart (mitspielend) | reflexes, kicking, oneOnOnes, passing, rushingOut, composure |
+| `artist` | Ballkünstler / Allrounder | technique, dribbling, vision, flair, shooting, passing |
+| `shot_stopper` | Torwart (Reflexe) | reflexes, handling, oneOnOnes, agility, concentration, communication |
+| `sweeper_keeper` | Torwart (mitspielend) | reflexes, kicking, oneOnOnes, passing, rushingOut, composure |
 
 ## Stars (`stars`) and potential
 
@@ -174,16 +174,16 @@ TW = goalkeeper, LIB = libero, IV = centre back, LV/RV = full backs, DM = defens
 
 | id | Label |
 | --- | --- |
-| `mitteleuropa` | Mitteleuropa |
-| `nordeuropa` | Nordeuropa |
-| `suedeuropa` | Südeuropa |
-| `osteuropa` | Osteuropa |
-| `balkan` | Balkan |
-| `tuerkei` | Türkei |
-| `westafrika` | Westafrika |
-| `lateinamerika` | Lateinamerika |
-| `ostasien` | Ostasien |
-| `nordafrika` | Nordafrika |
+| `central_europe` | Mitteleuropa |
+| `northern_europe` | Nordeuropa |
+| `southern_europe` | Südeuropa |
+| `eastern_europe` | Osteuropa |
+| `balkans` | Balkan |
+| `turkey` | Türkei |
+| `west_africa` | Westafrika |
+| `latin_america` | Lateinamerika |
+| `east_asia` | Ostasien |
+| `north_africa` | Nordafrika |
 
 ## Name origins (`names.origins[].id`) in the built-in dataset
 
@@ -345,7 +345,16 @@ TW = goalkeeper, LIB = libero, IV = centre back, LV/RV = full backs, DM = defens
 ## Built-in start clubs 1975/76 (Germany / GDR, `clubs.*`)
 
 - `tier1`: `mgl`, `ham`, `bra`, `muc`, `kai`, `gel`, `kln`, `ber`, `fra`, `ess`, `dus`, `dui`, `bre`, `kre`, `kar`, `han`, `boc`, `off`
-- `secondNord`: `n_tebe`, `n_dor`, `n_mun`, `n_koes`, `n_wup`, `n_osn`, `n_ess`, `n_wat`, `n_bie`, `n_hern`, `n_goe`, `n_aac`, `n_sol`, `n_ham`, `n_lev`, `n_wac`, `n_mue`, `n_erk`, `n_gue`, `n_spa`
-- `secondSued`: `s_saa`, `s_nue`, `s_muc`, `s_hom`, `s_bay`, `s_voe`, `s_dar`, `s_man`, `s_hof`, `s_fue`, `s_vfb`, `s_mai`, `s_fsv`, `s_pir`, `s_aug`, `s_stk`, `s_reg`, `s_sch`, `s_bkr`, `s_reu`
-- `ddrOberliga`: `ddr-dresden`, `ddr-berlin-ost`, `ddr-magdeburg`, `ddr-jena`, `ddr-leipzig`, `ddr-frankfurt-oder`, `ddr-erfurt`, `ddr-halle`, `ddr-chemnitz`, `ddr-zwickau`, `ddr-aue`, `ddr-riesa`, `ddr-leipzig-chemie`, `ddr-cottbus`
-- `ddrLiga`: `ddr-rostock`, `ddr-brandenburg`, `ddr-union`, `ddr-li-ph1`, `ddr-li-ph2`, `ddr-li-ph3`, `ddr-li-ph4`, `ddr-li-ph5`, `ddr-li-ph6`, `ddr-li-ph7`, `ddr-li-ph8`, `ddr-li-ph9`
+- `secondNorth`: `n_tebe`, `n_dor`, `n_mun`, `n_koes`, `n_wup`, `n_osn`, `n_ess`, `n_wat`, `n_bie`, `n_hern`, `n_goe`, `n_aac`, `n_sol`, `n_ham`, `n_lev`, `n_wac`, `n_mue`, `n_erk`, `n_gue`, `n_spa`
+- `secondSouth`: `s_saa`, `s_nue`, `s_muc`, `s_hom`, `s_bay`, `s_voe`, `s_dar`, `s_man`, `s_hof`, `s_fue`, `s_vfb`, `s_mai`, `s_fsv`, `s_pir`, `s_aug`, `s_stk`, `s_reg`, `s_sch`, `s_bkr`, `s_reu`
+- `gdrTier1`: `ddr-dresden`, `ddr-berlin-ost`, `ddr-magdeburg`, `ddr-jena`, `ddr-leipzig`, `ddr-frankfurt-oder`, `ddr-erfurt`, `ddr-halle`, `ddr-chemnitz`, `ddr-zwickau`, `ddr-aue`, `ddr-riesa`, `ddr-leipzig-chemie`, `ddr-cottbus`
+- `gdrTier2`: `ddr-rostock`, `ddr-brandenburg`, `ddr-union`, `ddr-li-ph1`, `ddr-li-ph2`, `ddr-li-ph3`, `ddr-li-ph4`, `ddr-li-ph5`, `ddr-li-ph6`, `ddr-li-ph7`, `ddr-li-ph8`, `ddr-li-ph9`
+
+## Other fixed values
+
+- Personality (`legendsV2[].persona`, 0–100): `loyalty`, `money`, `home`, `adventure`, `spotlight`, `family`
+- League regions (`group` in `clubs.*`, `leagues.base`, `leagues.reforms[].targetStructure`): `north`, `south`, `northeast`, `west`, `southwest`, `bavaria`, `berlin`, `north_rhine`, `westphalia`, `hesse`, `baden_wuerttemberg`
+- Staff areas (`staff[].group`): `coaching`, `medical`, `admin`, `scouting`, `media`
+- Kit patterns (`kits[id].home/away.pattern`): `solid`, `stripes`, `hoops`, `sash`, `centre_stripe`, `halves`
+- Amateur pool regions (`amateurPools.ger[].region`): `north`, `west`, `south`, `northeast`
+- Countries in `europe` (`countries[].name`, `trends` keys, `exclusions[].country`, `splits`) and `super:<cc>` competition keys use the codes from the first table.

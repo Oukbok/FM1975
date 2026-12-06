@@ -6,6 +6,7 @@ import { useNavTarget } from '../nav';
 import { PhotoGallery, PhotoRightsNote } from '../PhotoGallery';
 import { PortraitEditor } from '../PortraitEditor';
 import { FACE_OPTIONS } from '../../data/faceGroups';
+import { FACE } from '../../data/dataset/english';
 
 // =============================================================================
 // SPIELERFOTOS (Datensatz-Feld `playerPhotos`, Wunsch Pascal): eigene Bilder zu
@@ -49,7 +50,7 @@ export function PhotosSection({ ds, onChange }: P) {
     { key: 'legendId', label: 'Legenden-ID', width: 120, optional: true },
     { key: 'born', label: 'Geburtsjahr', type: 'number', optional: true, width: 90 },
     { key: 'club', label: 'Verein', ref: 'club', optional: true, width: 110 },
-    { key: 'face', label: 'Ethnie', type: 'select', options: FACE_OPTIONS, optional: true, emptyLabel: 'automatisch', width: 130 },
+    { key: 'face', label: 'Ethnie', type: 'select', options: FACE_OPTIONS, optional: true, emptyLabel: 'automatisch', width: 130, csv: FACE },
   ];
   const make = (): PlayerPhotoSet => ({ id: nextPhotoId(rows), name: 'Vorname Nachname', photos: [] });
   const legendName = (id?: string) => { const l = id ? legends.find((x) => x.id === id) : undefined; return l ? `${l.firstName} ${l.lastName}` : undefined; };

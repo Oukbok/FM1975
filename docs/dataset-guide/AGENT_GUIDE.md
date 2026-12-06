@@ -1,7 +1,9 @@
 # Guide for AI agents: writing Pitchside Legacy datasets
 
 You are helping a player build a **dataset** for the football management game *Pitchside Legacy*.
-A dataset is one JSON file (extension `.fm1975`, plain JSON, UTF-8). Read this guide completely
+A dataset is one JSON file (extension `.fm1975`, plain JSON, UTF-8). All keys and fixed values are English
+(`version: 2`); the game's interface is German, so labels in `REFERENCE.md` are German, codes are not. Older files with
+German keys (`version: 1`) are still read and converted automatically – always write the English form. Read this guide completely
 before you change anything. Codes and IDs you may use are listed in `REFERENCE.md`.
 
 ## 1. How to work
@@ -41,9 +43,9 @@ before you change anything. Codes and IDs you may use are listed in `REFERENCE.m
 
 ```
 {
-  "format": "fm1975-dataset", "version": 1,
+  "format": "fm1975-dataset", "version": 2,
   "meta": { "id", "name", "author?", "description?", "created", "updated?" },
-  "clubs": { "tier1", "secondNord", "secondSued", "ddrOberliga", "ddrLiga" },   // start clubs 1975/76 (Germany, GDR)
+  "clubs": { "tier1", "secondNorth", "secondSouth", "gdrTier1", "gdrTier2" },   // start clubs 1975/76 (Germany, GDR)
   "worldData": { "<cc>": { "clubs": [...], "seasons": { "<year>": {...} } } }, // clubs + leagues of every country, 1975–2025
   "legendsV2": [...],        // star players with careers
   "playerPhotos": [...],     // own portraits and photos (images)
@@ -109,14 +111,14 @@ the overall level of a country from `europe.countries[].base` and `europe.trends
 
 ## 6. Germany and the GDR at the 1975/76 start – `clubs`
 
-Only for a start in 1975 in Germany or the GDR. Lists `tier1` (18 clubs), `secondNord`, `secondSued`
-(20 each), `ddrOberliga`, `ddrLiga`. Same IDs as in `worldData.ger` / `worldData.gdr`.
+Only for a start in 1975 in Germany or the GDR. Lists `tier1` (18 clubs), `secondNorth`, `secondSouth`
+(20 each), `gdrTier1`, `gdrTier2`. Same IDs as in `worldData.ger` / `worldData.gdr`.
 
 - `tier1`: `{ id, name, shortName, city, founded, primary, secondary, reputation (1–99), stadium, capacity }`
-- `secondNord`/`secondSued`: `{ id, name, shortName, city, primary, secondary, strength (≈ 40–80) }`
-- `ddrOberliga`/`ddrLiga`: `{ id, name, shortName, city, strength, colors: { primary, secondary }, tier: 101 | 102, group: "nordost" }`
+- `secondNorth`/`secondSouth`: `{ id, name, shortName, city, primary, secondary, strength (≈ 40–80) }`
+- `gdrTier1`/`gdrTier2`: `{ id, name, shortName, city, strength, colors: { primary, secondary }, tier: 101 | 102, group: "northeast" }`
 
-Keep `worldData.ger.seasons["1975"]` (`t1`, `t2`, `t2b`) the same set of IDs as `tier1`, `secondNord`,
+Keep `worldData.ger.seasons["1975"]` (`t1`, `t2`, `t2b`) the same set of IDs as `tier1`, `secondNorth`,
 `secondSued` – otherwise the 1975 start uses the season data instead. When you rename a German or GDR club,
 change the name in both places.
 
@@ -128,10 +130,10 @@ play on the start date of a game.
 ```json
 {
   "id": "rossetti", "firstName": "Dario", "lastName": "Rossetti", "birth": "1981-03-14",
-  "country": "ITA", "pos": "OM", "pos2": ["ZM", "MS"], "foot": "right", "type": "kuenstler",
+  "country": "ITA", "pos": "AM", "pos2": ["CM", "ST"], "foot": "right", "type": "artist",
   "stars": 4.5, "potential": 95, "height": 178, "maturity": 0.2, "longevity": 0.4,
   "hidden": { "consistency": 80, "nerves": 85, "injury": 30, "tempo": 70, "professionalism": 85, "ambition": 80, "adaptability": 65 },
-  "persona": { "loyalitaet": 70, "geld": 50, "heimat": 75, "abenteuer": 35, "rampenlicht": 60, "familie": 60 },
+  "persona": { "loyalty": 70, "money": 50, "home": 75, "adventure": 35, "spotlight": 60, "family": 60 },
   "career": [
     { "from": "1997-07-01", "club": "ita-rom-rot-gelb", "youth": true },
     { "from": "1999-07-01", "club": "ita-rom-rot-gelb", "to": "2004-06-30" },
@@ -157,8 +159,8 @@ play on the start date of a game.
 | `height` | cm |
 | `maturity`, `longevity` | −1 … 1: early/late developer, early decline / plays long |
 | `hidden` | 0–100 each: consistency, nerves, injury (high = injury-prone), tempo (development speed), professionalism, ambition, adaptability |
-| `persona` | optional, 0–100 each: loyalty, money, home ties, adventure, limelight, family |
-| `parade` | optional: up to two attributes that may reach 99 (e.g. `["Kopfball"]`) |
+| `persona` | optional, 0–100 each: `loyalty`, `money`, `home` (home ties), `adventure`, `spotlight`, `family` |
+| `parade` | optional: up to two attributes that may reach 99 (attribute keys, e.g. `["heading"]`) |
 | `career` | stations in time order, see below |
 | `club`, `since`, `spawnYear`, `clubIf`, `ownOk`, `face` | optional special cases, see `DATASET_SPEC.md`; normally leave them out |
 
@@ -177,7 +179,7 @@ On a game's start date the player stands at the club of the last station before 
 become his transfer history; later moves do not happen – from the start on he moves freely.
 
 A star player list can also travel as its own file (`examples/star-file.json`):
-`{ "format": "fm1975-starspieler", "version": 1, "legends": [ … ], "photos": [ … ] }` – the editor imports it
+`{ "format": "fm1975-stars", "version": 2, "legends": [ … ], "photos": [ … ] }` – the editor imports it
 under Spieler › Starspieler › Regeln & Datei.
 
 ## 8. Other parts you may be asked to change

@@ -1,4 +1,4 @@
-# Datensatz-Format `fm1975-dataset` (Version 1)
+# Datensatz-Format `fm1975-dataset` (Datei Version 2 = englisch, innere Form Version 1)
 
 Ein Datensatz ist **eine JSON-Datei** (`<id>.fm1975`, früher `<id>.fm1975.json`). Er legt fest, womit ein neues Spiel startet. Erstellt wird er im **Datensatz-Editor** (`/editor/`, Quelltext `src/editor/`), importiert und gewählt im Editor auf der Startseite **Datensätze** bzw. im Spiel unter **Datensätze** und **Neues Spiel**.
 
@@ -10,6 +10,23 @@ Verbindliche Typen: `src/data/dataset/schema.ts`. Anwenden: `src/data/dataset/ap
 - **Import** (`readDatasetFile`): `.fm1975`, `.json` und gzip-gepackte Dateien (`DecompressionStream`), höchstens 400 MB. Verständliche Fehler: leer, zu groß, kein JSON (mit Grund), ZIP/Grafikpaket, Spielstand statt Datensatz, dann `validateDataset`. Gleiche ID schon in der Bibliothek → Ersetzen oder **Als Kopie** (neue ID `freeDatasetId`); ID `builtin` (exportierter Standard) wird immer als Kopie importiert.
 - **Speichern** setzt `meta.updated` (Datum) und `meta.savedAt` (ISO mit Uhrzeit). Neue IDs aus dem Namen über `slugId`.
 - **Aktiver Datensatz** („Im Spiel verwenden“): `localStorage` `fm1975_active_dataset` (`activeDatasetChoice`/`setActiveDatasetChoice`, fehlt = Standard; im Spiel `activeDatasetIdCached` – nicht installiert = Standard). Er ist bei **Neues Spiel** vorausgewählt. Spielstände behalten ihre `datasetId`. Löschen des aktiven Datensatzes setzt wieder den Standard. Änderungen werden anderen Fenstern derselben Herkunft per `BroadcastChannel` `fm1975-datasets` gemeldet (Spiel liest die Bibliothek neu).
+
+## Englisches Dateiformat (Wunsch Pascal 6.12.2026)
+
+Dateien sind **immer englisch** (Modderfreundlichkeit), nur die Oberfläche ist deutsch. Im Spiel und im Editor bleibt der Datensatz in der **inneren Form** dieser Beschreibung (deutsche Kennungen wie im Code, `version: 1`). Die Übersetzung an der Dateigrenze macht `src/data/dataset/english.ts`: `toFileForm` beim Schreiben (`datasetBlob`, Starspieler-Datei `editor/starIo.ts`, CSV über `Col.csv`), `fromFileForm` beim Lesen (`readDatasetFile`, `scripts/check-dataset.ts`). Dateien mit `version: 2` sind englisch; `version: 1` (alte deutsche Dateien) wird unverändert angenommen. IDs (Vereine, Spieler, Rollen, Einrichtungen …) bleiben, wie sie sind. Test `tests/dataset-english.ts` (in `npm run test:dataset`).
+
+| Innere Form | Datei (englisch) |
+|---|---|
+| `clubs.secondNord` / `secondSued` / `ddrOberliga` / `ddrLiga` | `clubs.secondNorth` / `secondSouth` / `gdrTier1` / `gdrTier2` |
+| Positionen `TW LIB IV RV LV DM ZM RM LM OM RA LA HS MS` | `GK SW CB RB LB DM CM RM LM AM RW LW SS ST` |
+| Spielertypen `libero vorstopper aussen abraeumer regisseur antreiber dribbler torjaeger wandspieler sprinter kuenstler reflex mitspielend` | `sweeper stopper winger ball_winner playmaker box_to_box dribbler poacher target_man sprinter artist shot_stopper sweeper_keeper` |
+| Ethnien `mitteleuropa nordeuropa suedeuropa osteuropa balkan tuerkei nordafrika westafrika lateinamerika ostasien` (auch Schlüssel in `faceMix`) | `central_europe northern_europe southern_europe eastern_europe balkans turkey north_africa west_africa latin_america east_asia` |
+| `persona`: `loyalitaet geld heimat abenteuer rampenlicht familie` | `loyalty money home adventure spotlight family` |
+| Staffeln `group`: `nord sued nordost west suedwest bayern berlin nordrhein westfalen hessen bawue` | `north south northeast west southwest bavaria berlin north_rhine westphalia hesse baden_wuerttemberg` |
+| `staff[].group` `trainer` | `coaching` |
+| Trikotmuster `mittelstreifen` | `centre_stripe` |
+| Länder in `europe` (Namen, `trends`-Schlüssel, `exclusions`, `splits`, `clubs[].country`) und `super:<Land>` | Ländercode (`eng`, `sco` …) |
+| Starspieler-Datei `fm1975-starspieler` Version 1 | `fm1975-stars` Version 2 |
 
 ## Grundregeln
 

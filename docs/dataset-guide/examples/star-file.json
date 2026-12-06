@@ -1,6 +1,6 @@
 {
-  "format": "fm1975-starspieler",
-  "version": 1,
+  "format": "fm1975-stars",
+  "version": 2,
   "created": "2026-12-06",
   "legends": [
     {
@@ -9,13 +9,13 @@
       "lastName": "Rossetti",
       "birth": "1981-03-14",
       "country": "ITA",
-      "pos": "OM",
+      "pos": "AM",
       "pos2": [
-        "ZM",
-        "HS"
+        "CM",
+        "SS"
       ],
       "foot": "right",
-      "type": "kuenstler",
+      "type": "artist",
       "stars": 4.5,
       "potential": 95,
       "height": 178,
@@ -31,12 +31,12 @@
         "adaptability": 65
       },
       "persona": {
-        "loyalitaet": 70,
-        "geld": 50,
-        "heimat": 75,
-        "abenteuer": 35,
-        "rampenlicht": 60,
-        "familie": 60
+        "loyalty": 70,
+        "money": 50,
+        "home": 75,
+        "adventure": 35,
+        "spotlight": 60,
+        "family": 60
       },
       "career": [
         {

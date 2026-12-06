@@ -2,6 +2,7 @@
 // CSV je Tabelle (Wunsch Pascal: QoL für Modder) – Semikolon wie in deutschen
 // Tabellenprogrammen, Kopfzeile = Feldpfade (z. B. `colors.primary`), Listen mit
 // Komma in einer Zelle. Beim Import zählt die Spalte per Feldpfad oder Beschriftung.
+// Dateien englisch (Wunsch Pascal): feste Werte über `Col.csv`, Wahrheitswerte `true`.
 // =============================================================================
 import type { Col } from './TableEditor';
 import { getPath, setPath } from './TableEditor';
@@ -10,13 +11,14 @@ import { rowKey } from './nav';
 const SEP = ';';
 
 function cell(v: unknown): string {
-  const s = v == null ? '' : Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? 'ja' : '') : String(v);
+  const s = v == null ? '' : Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? 'true' : '') : String(v);
   return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 export function toCsv(rows: object[], cols: Col[]): string {
   const head = cols.map((c) => cell(c.key)).join(SEP);
-  const body = rows.map((r) => cols.map((c) => cell(getPath(r, c.key))).join(SEP));
+  const out = (c: Col, v: unknown) => (c.csv ? (Array.isArray(v) ? v.map((x) => c.csv!.en[x] ?? x) : typeof v === 'string' ? c.csv.en[v] ?? v : v) : v);
+  const body = rows.map((r) => cols.map((c) => cell(out(c, getPath(r, c.key)))).join(SEP));
   return '﻿' + [head, ...body].join('\r\n') + '\r\n';
 }
 
@@ -48,7 +50,7 @@ export function parseCsv(text: string): string[][] {
 /** Text einer Zelle in den Wert der Spalte umwandeln; null = ungültig (Zeile bleibt unverändert). */
 export function fromCell(col: Col, s: string): { ok: boolean; v: unknown } {
   const t = col.type ?? 'text';
-  const raw = s.trim();
+  const raw = col.csv ? col.csv.de[s.trim()] ?? s.trim() : s.trim();
   if (raw === '' && col.optional) return { ok: true, v: undefined };
   if (t === 'number') {
     if (raw === '') return { ok: true, v: 0 };
