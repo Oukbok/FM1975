@@ -1,7 +1,7 @@
 // Oberflächentest Datensatz-Bibliothek + Spielerbilder (Wunsch Pascal):
 // Editor-Startseite „Datensätze“ → Neu → Spielerbild hochladen/zuschneiden (Spieler + Legende)
 // → Speichern → Im Spiel verwenden → Exportieren → Löschen → Importieren (auch Doppel + kaputte
-// Datei) → im Spiel aktiv (Hauptmenü › Datensätze, Assistent vorausgewählt) → Spielstand mit
+// Datei) → im Spiel aktiv (Editor im Spiel, Assistent vorausgewählt) → Spielstand mit
 // diesem Datensatz laden: Spielerbild im Kader und im Spielerprofil.
 //   npm run build && node scripts/run-ts.mjs tests/portrait-prep.ts test-output/portrait-prep.json
 //   node tests/dataset-lib.mjs [ordner]
@@ -173,13 +173,16 @@ await game.evaluate(({ save }) => {
 }, { save: prep.save });
 await game.reload();
 await game.waitForTimeout(800);
-await step('Hauptmenü › Datensätze', async () => {
-  await game.click('text=Datensätze & Editor');
-  await game.waitForTimeout(300);
-  if (!await game.locator('[data-active="1"]').count()) fail('Hauptmenü › Datensätze: kein aktiver Datensatz markiert');
-  if (!(await game.locator('.row:has([data-active="1"])').innerText()).includes('Bildtest')) fail('Hauptmenü › Datensätze: Bildtest nicht aktiv');
-  await game.screenshot({ path: `${outDir}/8_spiel_datensaetze.png` });
-  await game.click('button:has-text("Zurück")');
+await step('Hauptmenü › Datensatz-Editor im Spiel', async () => {
+  await game.click('text=Datensatz-Editor');
+  const fr = game.frameLocator('[data-act="editor-frame"]');
+  await fr.locator('.ed-start').waitFor({ timeout: 8000 });
+  await fr.locator('.ed-nav-item[data-sec="home"]').click();
+  await fr.locator('.ed-lib tr[data-lib] .ed-badge.good').first().waitFor({ timeout: 4000 });
+  if (!(await fr.locator('.ed-lib tr:has(.ed-badge.good)').innerText()).includes('Bildtest')) fail('Editor im Spiel: Bildtest nicht als aktiv markiert');
+  await game.screenshot({ path: `${outDir}/8_spiel_editor.png` });
+  await fr.locator('[data-act="editor-close"]').click();
+  await game.waitForSelector('[data-act="editor-frame"]', { state: 'detached', timeout: 3000 });
 });
 await step('Assistent: Datensatz vorausgewählt', async () => {
   await game.click('text=Neues Spiel');

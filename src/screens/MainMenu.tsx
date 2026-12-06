@@ -5,7 +5,8 @@ import { NewGameOptions } from '../types';
 import type { Game } from '../game/state';
 import { LoadGameScreen } from './LoadGameScreen';
 import { SettingsScreen } from './SettingsScreen';
-import { Suspense, useState } from 'react';
+import { Suspense, useCallback, useState } from 'react';
+import { EditorFrame } from './EditorFrame';
 import { lazyNamed } from '../ui/lazyNamed';
 import { useBusy } from '../ui/useBusy';
 import { CalendarEngine } from '../engine/calendar';
@@ -15,7 +16,6 @@ const newGameScreen = lazyNamed(() => import('./NewGameScreen'), 'NewGameScreen'
 const NewGameScreen = newGameScreen.component;
 /** Vom Hauptmenü aus im Leerlauf vorladen (App.tsx). */
 export const preloadNewGameScreen = newGameScreen.preload;
-const DatasetScreen = lazyNamed(() => import('./DatasetScreen'), 'DatasetScreen').component;
 const loading = <div className="lazy-page" role="status"><span className="lazy-note">Lädt …</span></div>;
 
 // =============================================================================
@@ -32,7 +32,7 @@ const LAMPS: [number, number, number][] = [
   [89.3, 16.2, 1.3], [90.8, 16.2, 1.3], [92.6, 16.2, 1.3], [94, 16.2, 1.3],
   [0.6, 35, 0.8], [7.6, 35, 0.8], [17.2, 35, 0.8],
 ];
-export type MenuView = 'main' | 'new' | 'load' | 'settings' | 'datasets';
+export type MenuView = 'main' | 'new' | 'load' | 'settings' | 'editor';
 
 export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
   settings: AppSettings;
@@ -41,6 +41,7 @@ export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
   onUpdateSettings: (s: AppSettings) => void;
 }) {
   const [view, setView] = useState<MenuView>('main');
+  const closeEditor = useCallback(() => setView('main'), []);
   const [saves, setSaves] = useState<SaveMeta[]>(() => listSaves());
   const refreshSaves = () => setSaves(listSaves());
   // Weiterspielen: bis das Spiel geladen ist gesperrt, mit Ladekreis (wie im Fenster Spiel laden).
@@ -93,7 +94,7 @@ export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
           <button className="st-btn" data-tone="load" onClick={() => { refreshSaves(); setView('load'); }}>
 Spiel laden</button>
           <button className="st-btn" data-tone="settings" onClick={() => setView('settings')}>Einstellungen</button>
-          <button className="st-btn" data-tone="data" onClick={() => setView('datasets')}>Datensätze &amp; Editor</button>
+          <button className="st-btn" data-tone="data" onClick={() => setView('editor')}>Datensatz-Editor</button>
           <button className="st-btn" data-tone="quit" onClick={quit}>Beenden</button>
         </nav>
         {last && (
@@ -114,9 +115,9 @@ Spiel laden</button>
         </div>
       </>}
 
-      {view !== 'main' && (
+      {view === 'editor' && <EditorFrame onClose={closeEditor} />}
+      {view !== 'main' && view !== 'editor' && (
         <div className="st-sub" onClick={(e) => { if (e.target === e.currentTarget) setView('main'); }}>
-          {view === 'datasets' && <Suspense fallback={loading}><DatasetScreen onBack={() => setView('main')} /></Suspense>}
           {view === 'load' && (
             <LoadGameScreen onBack={() => { refreshSaves(); setView('main'); }} onLoad={onLoad} />
           )}

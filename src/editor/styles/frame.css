@@ -130,3 +130,12 @@
   .ed-brand-sub { top: 51px; font-size: 12px; }
   .ed-search-g, .ed-quick .ed-search-g { width: 240px; }
 }
+
+/* Im Spiel geöffnet: Rückweg ins Hauptmenü über dem Logo */
+.ed-back {
+  all: unset; box-sizing: border-box; flex: none; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 18px;
+  font-family: var(--font-display); font-weight: 600; font-size: 14px; letter-spacing: 0.6px; text-transform: uppercase;
+  color: var(--navy-ink-2); border-bottom: 1px solid var(--navy-line); cursor: pointer;
+}
+.ed-back:hover { color: var(--navy-ink); background: var(--navy-line); }
+.ed-back:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
