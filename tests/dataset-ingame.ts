@@ -136,7 +136,8 @@ const engSeed = ds.europe.countries.find((c) => c.name === 'England')!;
 engSeed.base -= 15;
 // Chronik: 3-Punkte-Regel schon 1980/81; Amateur-Pool; Vorgeschichte aus
 ds.timeline.find((e) => e.id === 'threepoints-1995')!.season = '1980/81';
-ds.poolTowns = [{ town: 'Testdorf', group: 'west' }, { town: 'Probestadt', group: 'nord' }, { town: 'Musterberg', group: 'sued' }, ...ds.poolTowns!.slice(0, 40)];
+ds.amateurPools!.ger = [{ town: 'Testdorf', region: 'west' }, { town: 'Probestadt', region: 'north' }, { town: 'Musterberg', region: 'south' }, ...ds.amateurPools!.ger.slice(0, 40)];
+ds.amateurPools!.esp = [{ town: 'Villa Prueba' }, ...ds.amateurPools!.esp];
 ds.backstory = { off: true };
 // Ligareform: eingleisige 2. Liga schon 1978/79 (Weltdaten führen bis 1980 noch zwei Staffeln)
 ds.leagues.reforms.find((r) => r.reformId === 'reform-1981-single-second')!.effectiveSeason = '1978/79';
@@ -204,6 +205,7 @@ function checkClubBasics(g: Game, year: number) {
   applyDataset(file);
   check('Einrichtung: Name', FACILITY_BY_KEY[fac0]?.name === 'Testeinrichtung', FACILITY_BY_KEY[fac0]?.name);
   check('Amateur-Pool: Städte der tieferen Ebenen', DEEP_TOWNS.ger.includes('Testdorf'), DEEP_TOWNS.ger.slice(0, 3).join(','));
+  check('Amateur-Pool: Orte im Ausland (Spanien)', DEEP_TOWNS.esp[0] === 'Villa Prueba', DEEP_TOWNS.esp.slice(0, 3).join(','));
   check('Mitarbeiter: Freischaltjahr', STAFF_BY_ID.sportdirektor?.unlockYear === 1976, String(STAFF_BY_ID.sportdirektor?.unlockYear));
   if (gerOrigin) {
     const gen = Object.values(g.players).filter((p) => p.nationality === 'GER' && !Object.values(g.legends2?.done ?? {}).includes(p.id));

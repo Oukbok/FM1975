@@ -22,6 +22,7 @@ import { worldStructureFor } from '../data/world/structure';
 import { gapGroups, rowGroups } from '../data/world/secondGroups';
 import type { EuroComp, SeasonRow } from '../data/world/types';
 import { completeRow, countryLevelOf, identOf } from '../game/worldCompose';
+import { DEEP_TOWNS } from '../data/world/deepTowns';
 import { applySplits, euroParticipants, fillCountry, makeCountry, WorldState } from './world';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -99,6 +100,11 @@ function dataCountry(w: WorldState, euroClubs: Record<string, EuroClub>, cc: str
   const made = kept.map((ids) => ids.map(worldId).filter((id) => w.meta[id] && c.tiers[1].includes(id)));
   if (made.length > 1 && made.every((g) => g.length >= 4)) { c.tiers[1] = made.flat(); c.groups = made.map((g) => g.length); c.tier2 = c.tiers[1].length; }
   else delete c.groups;
+  // Freie Orte für erfundene Vereine aus dem Amateur-Pool des Landes (data/world/amateurTowns, Datensatz `amateurPools`).
+  if (!c.spareCities.length) {
+    const used = new Set(Object.values(euroClubs).filter((e) => e.country === key).map((e) => e.city));
+    c.spareCities = (DEEP_TOWNS[cc] ?? []).filter((t) => !used.has(t));
+  }
   fillCountry(w, euroClubs, c, year, r);
   const prevT1 = prev?.t1.map(worldId).filter((id) => w.meta[id]) ?? [];
   c.lastTable = prevT1.length >= 4 ? prevT1 : [...c.tiers[0]].sort((a, b) => euroClubs[b].strength - euroClubs[a].strength);

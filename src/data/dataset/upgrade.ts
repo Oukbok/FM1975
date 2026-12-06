@@ -6,10 +6,11 @@
 // ergänzt beim Öffnen im Editor und beim Anwenden im Spiel alles Eingebaute, das im Datensatz fehlt –
 // außer Einträgen, die der Ersteller bewusst gelöscht hat (`removed`, vom Editor gepflegt).
 // Eigene Änderungen bleiben unberührt; ergänzt wird nur, was ganz fehlt.
-// Schlüssel in `removed`: `legend:<id>`, `club:<land>:<id>`, `season:<land>:<jahr>`, `pool:<stadt>`.
+// Schlüssel in `removed`: `legend:<id>`, `club:<land>:<id>`, `season:<land>:<jahr>`, `pool:<land>:<ort>`.
 // =============================================================================
 import { completeLegends } from '../legends';
 import type { Dataset } from './schema';
+import { legacyGermanPool } from './amateurPools';
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 
@@ -54,10 +55,20 @@ export function upgradeDataset(d: Dataset, std: Dataset): number {
     }
   }
 
-  // Amateur-Pool: neue Städte ergänzen.
-  if (Array.isArray(d.poolTowns) && std.poolTowns) {
-    const have = new Set(d.poolTowns.map((t) => t.town));
-    for (const t of std.poolTowns) if (!have.has(t.town) && !gone.has(`pool:${t.town}`)) { d.poolTowns.push(clone(t)); n++; }
+  // Amateur-Pool: altes Feld `poolTowns` (nur Deutschland) umstellen, dann je vorhandenem Land neue Orte ergänzen
+  // (fehlt ein Land im Datensatz, gilt im Spiel ohnehin die eingebaute Liste).
+  if (Array.isArray(d.poolTowns)) {
+    if (!d.amateurPools?.ger) (d.amateurPools ??= {}).ger = legacyGermanPool(d.poolTowns);
+    delete d.poolTowns;
+    if (d.removed) d.removed = d.removed.map((k) => (/^pool:[^:]+$/.test(k) ? `pool:ger:${k.slice(5)}` : k));
+  }
+  if (d.amateurPools && std.amateurPools) {
+    for (const [cc, list] of Object.entries(d.amateurPools)) {
+      const se = std.amateurPools[cc];
+      if (!Array.isArray(list) || !se) continue;
+      const have = new Set(list.map((t) => t?.town));
+      for (const t of se) if (!have.has(t.town) && !gone.has(`pool:${cc}:${t.town}`) && !gone.has(`pool:${t.town}`)) { list.push(clone(t)); n++; }
+    }
   }
   return n;
 }

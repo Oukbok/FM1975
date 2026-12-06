@@ -1,0 +1,20 @@
+/* =============================================================================
+   Editor › Amateur-Pool (Umbau 12/2026): Länderliste + Karteikarte mit Orten je Land.
+   Grundbausteine (Box, Filter, Tabelle, Karteikarte) in records.css.
+   ============================================================================= */
+.ed-pl-list .c-n { width: 92px; } .ed-pl-list .c-st { width: 92px; }
+.ed-pl-list .num, .ed-pl-towns .num { text-align: right; }
+.ed-plcard .ed-chead-crest { width: 64px; }
+.ed-pl-st { font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+.ed-pl-st.low { color: var(--neg); }
+.ed-plcard .ed-cbody { padding-bottom: 96px; }
+.ed-pl-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-bottom: 10px; }
+.ed-pl-fbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 8px; margin-bottom: 8px; }
+.ed-pl-towns .c-mk { width: 34px; } .ed-pl-towns .c-i { width: 44px; } .ed-pl-towns .c-reg { width: 170px; }
+.ed-pl-towns .c-x { width: 130px; } .ed-pl-towns .c-a { width: 108px; }
+.ed-pl-towns tr.off .ed-nm-t { color: var(--text-4); text-decoration: line-through; }
+.ed-pl-a { white-space: nowrap; text-align: right; }
+.ed-pl-a .ed-ib { width: 26px; height: 26px; opacity: 0.4; }
+.ed-pl-towns tr:hover .ed-pl-a .ed-ib, .ed-pl-a .ed-ib:focus-visible { opacity: 1; }
+.ed-pl-towns .ed-sel-s { height: 30px; }
+.ed-plcard .ed-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }

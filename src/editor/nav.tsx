@@ -57,6 +57,7 @@ export function rowKey(o: unknown): string | undefined {
 export function secOfArea(area: string): Sec {
   if (area.startsWith('Weltdaten')) return 'world';
   if (area.startsWith('Europa')) return 'europe';
+  if (area.startsWith('Amateur-Pool')) return 'pool';
   const m: Record<string, Sec> = {
     Allgemein: 'general', 'Amateur-Pool': 'pool', Vereine: 'clubs', 'DDR-Oberliga': 'clubs', 'DDR-Liga': 'clubs', Chronik: 'timeline',
     Ligareformen: 'leagues', Einrichtungen: 'facilities', Mitarbeiter: 'staff', Marketing: 'marketing', Wirtschaft: 'economy',

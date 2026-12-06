@@ -1,3 +1,5 @@
+import { isAmateurRegion } from '../data/dataset/amateurPools';
+import { COUNTRY_BY_CC } from '../data/world/countries';
 // =============================================================================
 // Prüfungen des Editors (zusätzlich zu validateDataset aus dem Spiel).
 // =============================================================================
@@ -15,7 +17,9 @@ import { compDef, baseValues } from '../data/competitions/registry';
 import { periodProblems } from './sections/competitions/model';
 
 /** `find` = ID/Text zum Hinspringen, `year` = Saison (Weltdaten). */
-export interface Issue { level: 'error' | 'warn'; area: string; text: string; find?: string; year?: number }
+export interface Issue { level: 'error' | 'warn'; area: string; text: string; find?: string; year?: number   /** Land (Sprung in Länder-Bereiche). */
+  cc?: string;
+}
 
 const SLUG = /^[a-z0-9_-]+$/;
 /** Beschriftung der Zahlen in `LegendDef.hidden` (wie im Formular „Charakter“ / „Körper und Entwicklung“). */
@@ -32,17 +36,20 @@ export function checkDataset(d: Dataset): Issue[] {
   if (d.meta?.id && !SLUG.test(d.meta.id)) err('Allgemein', 'Die Datensatz-ID darf nur Kleinbuchstaben, Ziffern, _ und - enthalten.');
   if (d.meta?.id === 'builtin') err('Allgemein', 'Die ID „builtin“ ist reserviert – vergib eine eigene ID.');
 
-  // Amateur-Pool: Städte eindeutig, gültige Region, nicht leer.
-  if (d.poolTowns) {
+  // Amateur-Pool je Land: Orte eindeutig, nicht leer, Deutschland mit gültiger Region.
+  for (const [cc, list] of Object.entries(d.amateurPools ?? {})) {
+    const land = COUNTRY_BY_CC[cc]?.name ?? cc;
+    const area = `Amateur-Pool ${land}`;
+    if (!Array.isArray(list)) { out.push({ level: 'error', area, text: 'Die Liste ist keine Liste.', cc }); continue; }
     const seen = new Set<string>();
-    for (const t of d.poolTowns) {
-      const town = (t.town ?? '').trim();
-      if (!town) { err('Amateur-Pool', 'Eine Zeile hat keine Stadt.'); continue; }
-      if (seen.has(town.toLowerCase())) warn('Amateur-Pool', `Stadt doppelt: ${town}`, town);
+    for (const t of list) {
+      const town = (t?.town ?? '').trim();
+      if (!town) { out.push({ level: 'error', area, text: 'Ein Eintrag hat keinen Ort.', cc }); continue; }
+      if (seen.has(town.toLowerCase())) out.push({ level: 'warn', area, text: `Ort doppelt: ${town}`, find: town, cc });
       seen.add(town.toLowerCase());
-      if (!['nord', 'west', 'sued', 'nordost'].includes(t.group)) err('Amateur-Pool', `${town}: unbekannte Region „${t.group}“.`, town);
+      if (cc === 'ger' && !isAmateurRegion(t.region)) out.push({ level: 'error', area, text: `${town}: unbekannte Region „${t.region ?? ''}“ (north, west, south, northeast).`, find: town, cc });
     }
-    if (d.poolTowns.length < 12) warn('Amateur-Pool', 'Weniger als 12 Städte – nach großen Reformen kann der Pool leerlaufen.');
+    if (cc === 'ger' && list.length < 12) out.push({ level: 'warn', area, text: 'Weniger als 12 Orte – nach großen Reformen kann der Pool leerlaufen.', cc });
   }
 
   // Vereine: eindeutige IDs über alle deutschen Ligen, Slug-Form, gerade Ligagrößen.
