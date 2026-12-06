@@ -7,7 +7,7 @@ import { withMore } from '../src/data/ticker/duelsMore';
 
 // Reine Wortbausteine, die in keinem Satz vorkommen (Vorrat für künftige Sätze) – keine Szene.
 const UNUSED_WORDS = new Set(['ball', 'passVerb', 'laeuft', 'strafraum', 'imStrafraum', 'tor', 'schoen', 'bitter', 'ausruf', 'abwehr', 'mittelfeld']);
-const SLOTS = new Set(['team', 'opp', 'who', 'assist', 'keeper', 'hall', 'city', 'round', 'p', 'd', 'a', 'k', 't', 'tn', 'o', 'score', 'home', 'away', 'stadium', 'crowd', 'dist', 'nmin', 'sh', 'sa', 'k_t', 'poss', 'shots', 'shotsn', 'duels', 'passes', 'xg_h', 'xg_a', 'corners', 'xgp']);
+const SLOTS = new Set(['team', 'opp', 'who', 'b', 'assist', 'keeper', 'hall', 'city', 'round', 'p', 'd', 'a', 'k', 't', 'tn', 'o', 'score', 'home', 'away', 'stadium', 'crowd', 'dist', 'nmin', 'sh', 'sa', 'k_t', 'poss', 'shots', 'shotsn', 'duels', 'passes', 'xg_h', 'xg_a', 'corners', 'xgp']);
 let fail = 0;
 const low: string[] = [];
 for (const [name, g] of [['Spiel', tickerGrammar()], ['Halle', withMore(INDOOR_TEXT, INDOOR_MORE)]] as const) for (const [k, v] of Object.entries(g)) {
