@@ -113,11 +113,13 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
     else set({ mode: m, ...clubFor('manager', d.country, d.startYear, d.avoidClubId) });
   };
 
-  // --- Spielwelt für „Anpfiff“ vorab erzeugen (ab „Feinschliff“, ≈ 0,5–2 s) ---
+  // --- Spielwelt für „Anpfiff“ erzeugen (≈ 1–3 s, blockiert die Seite) ---
+  // Erst im letzten Schritt, wo „Die Spielwelt wird aufgebaut …“ steht: Früher lief das schon ab
+  // „Feinschliff“ und bei jedem Klick dort erneut – die Seite wirkte dann aufgehängt (Meldung Pascal 12/2026).
   const optsKey = JSON.stringify(gameOptions(d));
   const [built, setBuilt] = useState<{ key: string; game: Game } | null>(null);
   useEffect(() => {
-    if (step < STEPS.length - 2 || built?.key === optsKey) return;
+    if (step < STEPS.length - 1 || built?.key === optsKey) return;
     const t = setTimeout(() => {
       applyDataset(cachedDataset(d.datasetId));
       setBuilt({ key: optsKey, game: createNewGame(gameOptions(d)) });
