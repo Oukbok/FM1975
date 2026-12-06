@@ -12,6 +12,7 @@ import { ASIA_LEAGUES } from './asia';
 import { OCEANIA_LEAGUES } from './oceania';
 import { registerLeagueOrigins } from './origins';
 import { anchorAt, fillerClubs, levelCurve } from './fill';
+import { addClubNameSource, clubName } from '../../clubNames/index';
 import type { Anchor4, LeagueDef } from './types';
 
 export * from './types';
@@ -25,12 +26,21 @@ export const LEAGUE_BY_KEY: Record<string, LeagueDef> = Object.fromEntries(LEAGU
 export const LEAGUE_ORIGIN_BY_KEY: Record<string, string> = Object.fromEntries(LEAGUE_DEFS.map((d) => [d.key, d.origin]));
 
 const clubCache = new Map<string, CtClub[]>();
-/** Alle Vereine eines Landes: Kontinentalvereine zuerst, dann die Städtevereine (fest, zwischengespeichert). */
+const deFillCache = new Map<string, CtClub[]>();
+/** Städtevereine mit deutschem Stammnamen (fest je Land). */
+function germanFillers(def: LeagueDef): CtClub[] {
+  let out = deFillCache.get(def.cc);
+  if (!out) { out = fillerClubs(def, CT_BY_CC[def.cc]); deFillCache.set(def.cc, out); }
+  return out;
+}
+// Städtevereine als dritte feste Quelle der Heimatnamen (data/clubNames).
+addClubNameSource((cc) => { const d = LEAGUE_BY_CC[cc]; return d ? germanFillers(d).map((cl) => [cl.name, cl.city]) : []; }, 3);
+/** Alle Vereine eines Landes: Kontinentalvereine zuerst, dann die Städtevereine (fest, zwischengespeichert; Name in Landessprache). */
 export function leagueClubsOf(def: LeagueDef): CtClub[] {
   let out = clubCache.get(def.cc);
   if (!out) {
     const ct: CtCountry | undefined = CT_BY_CC[def.cc];
-    out = [...(ct?.clubs ?? []), ...fillerClubs(def, ct)];
+    out = [...(ct?.clubs ?? []), ...germanFillers(def).map((cl) => ({ ...cl, nameDe: cl.name, name: clubName(def.cc, cl.name, cl.city) }))];
     clubCache.set(def.cc, out);
   }
   return out;

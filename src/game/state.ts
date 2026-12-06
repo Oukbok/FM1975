@@ -189,6 +189,8 @@ export interface Game {
   finRef?: { ratio: number; reg: number; nat: number; glob: number };
   /** Heimatland (data/world/countries.ts); fehlt = 'ger'. */
   homeCountry?: string;
+  /** Vereinsnamen in Landessprache umgestellt (game/clubNameMigration.ts); fehlt = älterer Stand. */
+  clubNamesLocal?: true;
   /** Start in der DDR (game/ddrHome.ts): Spielerliga ist DDR-Oberliga/DDR-Liga, Deutschland (BRD) läuft simuliert;
    *  entfällt mit der Wiedervereinigung 1991/92 (danach gesamtdeutsch, Heimatland Deutschland). Fehlt = kein DDR-Start. */
   ddrHome?: true;

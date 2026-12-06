@@ -306,6 +306,7 @@ export function createNewGame(opts: NewGameOptions): Game {
     ...(legacy ? {} : { startYear: year }),
     ...(isGer ? {} : { homeCountry: home }),
     ...(ddrStart ? { ddrHome: true as const } : {}),
+    clubNamesLocal: true, // Vereinsnamen schon in Landessprache (game/clubNameMigration.ts)
   };
   // Nur Nationaltrainer: Platzhalter-Verein läuft über die KI (game/national/nationalOnly.ts) – vor Budget/Briefing.
   if (opts.nationalOnly && opts.nationalTeam) startNationalOnly(g0);

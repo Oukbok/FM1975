@@ -41,6 +41,7 @@
 // Umsatzrang – keine Messwerte.
 // =============================================================================
 
+import { ccOfCountry, clubName } from './clubNames/index';
 export type Curve = [year: number, factor: number][];
 
 /** Deutsche Vereine (West + DDR) nach Spiel-ID. */
@@ -218,8 +219,21 @@ export function germanFactor(id: string, year: number): number | null {
 
 /** Faktor eines Auslandsvereins (Land + Name) oder null ohne Kurve. */
 export function foreignFactor(country: string, name: string, year: number): number | null {
-  const c = FOREIGN_CURVES[`${country}|${name}`];
+  const c = FOREIGN_CURVES[`${country}|${name}`] ?? localCurves()[`${country}|${name}`];
   return c ? curveAt(c, year) : null;
+}
+
+/** Dieselben Kurven unter dem Heimatnamen (data/clubNames) – Vereine tragen im Spiel den Namen in Landessprache. */
+let localKeyed: Record<string, Curve> | null = null;
+function localCurves(): Record<string, Curve> {
+  if (!localKeyed) {
+    localKeyed = {};
+    for (const [k, c] of Object.entries(FOREIGN_CURVES)) {
+      const [country, name] = k.split('|');
+      localKeyed[`${country}|${clubName(ccOfCountry(country), name)}`] = c;
+    }
+  }
+  return localKeyed;
 }
 
 /** Historisch starke Vereine eines Jahres (Faktor ≥ 1,15) – für Berichte und Tests. */

@@ -20,7 +20,10 @@ export const CT_ANCHOR_YEARS = [1975, 1990, 2005, 2025] as const;
 export interface CtClub {
   /** Kürzel im Land (ID = `ct_<land>_<key>`). */
   key: string;
+  /** Heimatname in Landessprache (data/clubNames; beim Laden des Moduls aus `nameDe` gebildet). */
   name: string;
+  /** Deutscher Spielname der Stammdaten („Stadt + Farbe“), Grundlage des Heimatnamens. */
+  nameDe?: string;
   short: string;
   city: string;
   colors: [string, string];

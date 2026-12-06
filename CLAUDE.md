@@ -14,6 +14,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - `npm run test:ui` – Rauchtest (Playwright): startet ein Spiel, öffnet jede Seite, lässt Zeit laufen, meldet JS-Fehler. Screenshots in `test-output/`. Ablauf „Neues Spiel“ für Tests: `tests/newgame-flow.mjs`; Screenshots des Assistenten: `node tests/newgame-shots.mjs`.
 - Realismus (gemeinsame Schnittstelle `game/realism.ts`, andere Systeme lesen nur `realismOf(g)`) → `docs/systems/world.md`
 - `npm run test:worlddeep` – tiefere Auslandsligen (3./4. Ebene, siehe „Tiefere Auslandsligen“).
+- Vereinsnamen in Landessprache (erfunden, „Milano Rossa“ statt „Mailand Rot“; Stammdaten bleiben deutsch, `data/clubNames/`, Test `npm run test:clubnames`) → `docs/systems/world.md`
 - Live: https://fm1975.pas-franke.workers.dev
 - Hosting: Cloudflare Workers (statische Assets, `wrangler.jsonc`) baut jeden Push auf `main` automatisch (Build `npm run build`, Ausgabe `dist`).
 

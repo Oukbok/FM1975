@@ -1,5 +1,6 @@
 // Länder der Hintergrund-Welt (engine/world.ts): Landesniveau, erfundene Vereine,
 // Auffüllen der Ligen, Unterbau und Staatenteilungen.
+import { ccOfCountry, freshClubName, localClubName, profileFor, staticClubNameTaken } from '../data/clubNames/index';
 import { EuroClub } from '../data/europe';
 import { COUNTRY_SPLITS, COUNTRY_TRENDS, CountrySeed } from '../data/worldSeed';
 import { WorldCountry, WorldState } from './worldTypes';
@@ -64,12 +65,16 @@ export function newClub(
   city: string, strength: number, size: number, r: () => number, usedShort: Set<string>,
 ): string {
   const takenNames = new Set(Object.values(euroClubs).filter((c) => c.country === country.name).map((c) => c.name));
-  let name = city;
+  // Name in Landessprache (data/clubNames); belegt = Vereine im Spielstand + feste Vereine des Landes.
+  const cc = ccOfCountry(country.name);
+  const local = profileFor(cc, city) !== null;
+  const free = (n: string) => !takenNames.has(n) && !(local && staticClubNameTaken(cc, n));
+  let name = localClubName(cc, city, city, 0);
   let pair = COLOR_PAIRS[Math.floor(r() * COLOR_PAIRS.length)];
-  if (takenNames.has(name)) {
-    for (const p of COLOR_PAIRS) {
-      if (!takenNames.has(`${city} ${p[0]}`)) { name = `${city} ${p[0]}`; pair = p; break; }
-    }
+  if (!free(name)) {
+    const p = COLOR_PAIRS.find((q) => free(localClubName(cc, `${city} ${q[0]}`, city, 0)));
+    if (p) { name = localClubName(cc, `${city} ${p[0]}`, city, 0); pair = p; }
+    else name = freshClubName(cc, city, city, takenNames);
   }
   const id = `w_${w.nextId++}`;
   euroClubs[id] = {

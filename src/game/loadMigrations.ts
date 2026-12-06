@@ -12,6 +12,7 @@ import { COUNTRY_BY_CC } from '../data/world/countries';
 import { setHomeLabel } from '../engine/leagues';
 import { migrateLeagueNames } from './leagueNamesMigration';
 import { migrateTownRenames } from './townRenameMigration';
+import { migrateLocalClubNames } from './clubNameMigration';
 import { migrateNeutralNames } from './neutralNamesMigration';
 import { applyDataset } from '../data/dataset/apply';
 import { BUILTIN_ID } from '../data/dataset/builtin';
@@ -151,6 +152,7 @@ export function prepareLoadedGame(g: Game): void {
   // Ligen des Heimatlandes in der Landessprache (data/leagueNames.ts; IDs bleiben).
   migrateLeagueNames(g, COUNTRY_BY_CC[g.homeCountry ?? 'ger']?.name ?? '');
   migrateTownRenames(g); // ersetzte Orte (zu nah an echten Vereinen)
+  migrateLocalClubNames(g); // Auslandsvereine in Landessprache (data/clubNames, 12/2026)
   migrateNeutralNames(g); // Verbände/Wettbewerbe neutral (data/neutralNames.ts)
   migrateMenuPaths(g); // Menü „Statistiken“ heißt „Wettbewerbe“ (12/2026): Verweise in gespeicherten Nachrichten
   // Positionsbewertung auf das Spieljahr einstellen; ältere Spielstände auf Entwicklung 2.0 heben.
