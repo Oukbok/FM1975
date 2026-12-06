@@ -433,7 +433,7 @@ button.ed-issue:hover .ed-issue-go { color: var(--accent); }
 .ed-career-row { display: flex; gap: 6px; align-items: flex-end; }
 .ed-career-row > label { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; font-size: 11px; color: var(--text-3); }
 .ed-career-row > label.wide { flex: 2; }
-.ed-career-row > label.chk { flex-direction: row; align-items: center; gap: 6px; flex: 0 0 auto; padding-bottom: 6px; }
+.ed-career-row > label.ed-career-yo { flex-direction: row; align-items: center; gap: 6px; flex: 0 0 auto; padding-bottom: 6px; }
 .ed-career-row > .ed-mini { flex-shrink: 0; margin-bottom: 4px; }
 .ed-career-name { font-size: 12px; color: var(--text-2); }
 .ed-backstory { border: 1px solid var(--border-soft); border-radius: var(--r-m); padding: 6px 10px; background: var(--panel); }

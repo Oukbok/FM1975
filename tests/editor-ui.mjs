@@ -117,6 +117,24 @@ await legSide.locator('.ed-field:has-text("Startverein") input').first().fill('f
 await legSide.locator('.ed-field:has-text("Erscheinungsjahr") input').first().fill('1990');
 await legSide.locator('.ed-field:has-text("Ansehen ≥") input').first().fill('80');
 await page.screenshot({ path: `${outDir}/legends-edited.png` });
+// Laufbahn vor dem Spielstart (Wunsch Pascal 12/2026): Station hinzufügen, Verein/Ablöse/Leihe setzen.
+{
+  const car = legSide.locator('[data-act="legend-career"]');
+  if (!await car.count()) fail('Legenden: Laufbahn fehlt');
+  else {
+    const before = await car.locator('.ed-career-st').count();
+    await car.locator('[data-act="career-add"]').click();
+    await page.waitForTimeout(80);
+    const st = car.locator('.ed-career-st').last();
+    if (await car.locator('.ed-career-st').count() !== before + 1) fail('Laufbahn: Station nicht hinzugefügt');
+    await st.locator('label.wide input').fill('ham');
+    await st.locator('label:has-text("Ablöse") input').fill('400000');
+    await page.waitForTimeout(80);
+    if (!/Hamburg/.test(await st.locator('.ed-career-name').innerText())) fail('Laufbahn: Vereinsname wird nicht angezeigt');
+    await car.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${outDir}/legends-career.png` });
+  }
+}
 await page.locator('.ed-table-bar button:has-text("Hinzufügen")').click();
 await page.waitForTimeout(120);
 await page.locator('.ed-table tbody tr').last().locator('td').nth(3).locator('input').fill('2012-13-40');

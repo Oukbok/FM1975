@@ -36,7 +36,7 @@ export function LegendCareer({ ds, l, listId, onChange }: { ds: Dataset; l: Lege
           </div>
           <div className="ed-career-row">
             <label><span>Vertrag bis</span><Cell row={s as unknown as Record<string, unknown>} col={col('to', 'Vertrag bis', { optional: true })} onChange={onChange} /></label>
-            <label className="chk"><Cell row={s as unknown as Record<string, unknown>} col={col('youth', 'Jugend', { type: 'bool' })} onChange={onChange} /><span>Jugend</span></label>
+            <label className="ed-career-yo"><Cell row={s as unknown as Record<string, unknown>} col={col('youth', 'Jugend', { type: 'bool' })} onChange={onChange} /><span>Jugend</span></label>
           </div>
           <div className="ed-career-name">{stationLabel(ds, s)}</div>
         </div>
