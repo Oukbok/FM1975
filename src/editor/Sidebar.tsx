@@ -1,6 +1,6 @@
 // =============================================================================
-// Seitenleiste des Editors (Umbau 12/2026, Mockup 2 „Seitenleiste“): Logo „Pitchside“
-// mit „Legacy“, Datensatz mit Zustand, sieben Hauptmenüs (das des aktiven Bereichs ist
+// Seitenleiste des Editors (Umbau 12/2026, Mockup 2 „Seitenleiste“): Logo „Pitchside Legacy“
+// (ein Bild), Datensatz mit Zustand, sieben Hauptmenüs (das des aktiven Bereichs ist
 // aufgeklappt) und unten Speichern/Prüfen/Exportieren.
 // Für Tests: Menükopf `.ed-nav-grp[data-secs~=<bereich>]`, Eintrag `.ed-nav-item[data-sec]`,
 // Werkzeuge `.ed-tools` (Prüfen, Exportieren, `[data-act=save]`), `[data-state=dirty]`.
@@ -32,8 +32,7 @@ export function Sidebar({ sec, onPick, dsName, dsId, dirty, saved, nErr, nWarn, 
     <aside className="ed-sidebar">
       {EMBEDDED && <button type="button" className="ed-back" data-act="editor-close" title="Editor schließen – die Arbeitskopie bleibt gesichert" onClick={closeEditor}><Icon name="navPrev" size={15} /> Zurück zum Spiel</button>}
       <div className="ed-brand">
-        <img className="ed-brand-img" src="assets/start/pitchside-logo.webp" alt="Pitchside" draggable={false} />
-        <span className="ed-brand-sub">Legacy</span>
+        <img className="ed-brand-img" src="assets/start/pitchside-logo.webp" alt="Pitchside Legacy" draggable={false} />
         <span className="ed-brand-tool">Datensatz-Editor</span>
       </div>
       <button type="button" className="ed-dsbox" data-act="datasets" title="Datensätze: laden, speichern, exportieren" onClick={() => onPick('home')}>
