@@ -89,9 +89,9 @@ if (selName !== lname) fail(`Suche: ausgewählt „${selName}“ statt „${lnam
 await page.screenshot({ path: `${outDir}/search-legend.png` });
 
 await nav('world');
-await page.click('[data-cc="eng"]');
+await page.click('tr[data-cc="eng"]');
 await page.waitForTimeout(200);
-const wid = await rows().nth(4).locator('td').nth(1).locator('input').inputValue();
+const wid = await page.locator('.ed-sl[data-tier="t1"] .ed-sl-it').nth(4).getAttribute('data-id');
 await nav('general');
 await page.fill('[data-act="global-search"]', wid);
 await page.waitForTimeout(350);

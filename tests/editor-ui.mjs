@@ -133,6 +133,47 @@ if ((await page.locator('.ed-fcount b').innerText()) !== n0) fail('Vereine: Lös
 await pickOption(page, page.locator('[data-act="club-country"]'), 'ger');
 await pickOption(page, page.locator('[data-act="club-year"]'), '1975');
 
+// Länder & Ligen (Umbau 12/2026): Länderliste + Karteikarte, Ligen je Saison als Listen mit Wappen.
+await goSec(page, 'world');
+await page.click('tr[data-cc="esp"]');
+await page.waitForTimeout(150);
+const wd = page.locator('.ed-wdcard');
+if (!/Spanien/.test(await wd.locator('.ed-chead-n').innerText())) fail('Länder: Karteikarte zeigt nicht Spanien');
+const t1 = wd.locator('.ed-sl[data-tier="t1"] .ed-sl-it');
+const nT1 = await t1.count();
+if (nT1 < 16) fail(`Länder: Spanien 1975/76 nur ${nT1} Vereine in der 1. Liga`);
+if (/^Unbekannt/.test(await t1.first().innerText())) fail('Länder: Vereinsname fehlt in der Liste');
+const firstId = await t1.nth(0).getAttribute('data-id');
+await t1.nth(0).hover();
+await t1.nth(0).locator('button[aria-label="nach unten"]').click();
+if ((await t1.nth(1).getAttribute('data-id')) !== firstId) fail('Länder: Verein lässt sich nicht nach unten schieben');
+// Verein aus der 2. Liga per Vereinsauswahl in die 1. Liga holen – er verlässt die 2. Liga.
+const fromT2 = await wd.locator('.ed-sl[data-tier="t2"] .ed-sl-it').first().getAttribute('data-id');
+await wd.locator('[data-act="wd-add-t1"]').click();
+await page.locator('.ed-cpk-q').fill(fromT2);
+await page.waitForTimeout(150);
+await page.locator(`.ed-cpk-it[data-id="${fromT2}"]`).first().click();
+await page.waitForTimeout(150);
+if (await t1.count() !== nT1 + 1) fail('Länder: Verein nicht zur 1. Liga hinzugefügt');
+if (await wd.locator(`.ed-sl[data-tier="t2"] .ed-sl-it[data-id="${fromT2}"]`).count()) fail('Länder: Verein steht doppelt in 1. und 2. Liga');
+await t1.last().hover();
+await t1.last().locator('button[aria-label="entfernen"]').click();
+if (await t1.count() !== nT1) fail('Länder: Entfernen aus der Liga wirkt nicht');
+// Neue Saison aus der Vorsaison anlegen und wieder entfernen
+await wd.locator('.ed-ctab[data-tab="land"]').click();
+if (!await wd.locator('.ed-wd-y.on').count()) fail('Länder: Saisons im Überblick fehlen');
+await wd.locator('.ed-ctab[data-tab="season"]').click();
+// letzte Saison entfernen und aus der Vorsaison neu anlegen
+for (let i = 0; i < 60 && await wd.locator('button[aria-label="Saison vor"]:not([disabled])').count(); i++) await wd.locator('button[aria-label="Saison vor"]').click();
+if (!await wd.locator('[data-act="wd-season-del"]').count()) fail('Länder: letzte Saison ohne Daten');
+else {
+  await wd.locator('[data-act="wd-season-del"]').click();
+  if (!await wd.locator('[data-act="wd-season-new"]').count()) fail('Länder: Saison entfernen wirkt nicht');
+  await wd.locator('[data-act="wd-season-new"]').click();
+  if (await wd.locator('.ed-sl[data-tier="t1"] .ed-sl-it').count() < 10) fail('Länder: neue Saison übernimmt die Vorsaison nicht');
+}
+await page.screenshot({ path: `${outDir}/world.png` });
+
 // Starspieler (Umbau 12/2026): Liste nur lesen mit festen Filtern + Karteikarte mit Reitern;
 // Laufbahn als Zeitleiste mit Vereinsauswahl; Prüfung meldet Fehler bei falschem Datum.
 await goSec(page, 'legends');
