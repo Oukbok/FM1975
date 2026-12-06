@@ -6,8 +6,9 @@
 // und das Datum. Nichts bricht um: reicht die Breite nicht, entfällt zuerst die zweite,
 // dann die erste Kennzahl, zuletzt rücken die Reiter enger (`data-fit="tight"`).
 // Rechts fest (Wunsch Pascal: nichts springt): `.ah-right` = Suche (shell/search/HeaderSearch.tsx) + Datum,
-// außerhalb des eingepassten Teils `.ah-left`. Die Suche steht linksbündig genau unter dem Vereinswappen
-// der Kopfleiste (Wunsch Pascal 1.12.): `.ah-right` beginnt an dessen gemessener x-Position, das
+// außerhalb des eingepassten Teils `.ah-left`. Die Suche steht linksbündig genau unter dem ersten Element
+// rechts in der Kopfleiste (Wunsch Pascal 1.12./6.12.: Umschalter Verein/Nationalteam, sonst Kontostand):
+// `.ah-right` beginnt an dessen gemessener x-Position, das
 // offene Feld wächst nach rechts bis vor das Datum (`--srch-w`).
 // CSS: 14-navigation.css (Aufbau), 31-dossier.css (Farben), 33-compact.css (kleine Flächen).
 // =============================================================================
@@ -32,11 +33,13 @@ export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, m
   const row = useRef<HTMLDivElement>(null);
   const right = useRef<HTMLSpanElement>(null);
   const [bump, setBump] = useState(0);
-  // Linke Kante des Vereinswappens (bzw. der Flagge) in der Kopfleiste → Breite von `.ah-right`.
+  // Linke Kante des Umschalters bzw. Kontostands in der Kopfleiste → Breite von `.ah-right`.
   const [anchor, setAnchor] = useState<{ w: number; field: number } | null>(null);
   const measureAnchor = () => {
     const box = right.current?.parentElement;
-    const mark = document.querySelector('.hd-bar .hd-club > :first-child');
+    // Seit das eigene Wappen oben links steht (PR #207), führt rechts der Umschalter Verein/Nationalteam (falls da),
+    // sonst der Kontostand: dessen linke Kante setzt die Suche (Wunsch Pascal: Suche verrutschte nach links).
+    const mark = document.querySelector('.hd-bar .hd-right .hd-club > :first-child') ?? document.querySelector('.hd-bar .hd-right .hd-balance');
     const date = right.current?.querySelector<HTMLElement>('.tn-date');
     if (!box || !mark || !date) { if (anchor) setAnchor(null); return; }
     // Die Oberfläche ist skaliert (Bildschirm-px ≠ CSS-px): Abstand in Bildschirm-px messen, in CSS-px umrechnen.
