@@ -1,5 +1,5 @@
 // =============================================================================
-// Legacy FC — Formationen (Aufstellungs-Raster)
+// Pitchside Legacy — Formationen (Aufstellungs-Raster)
 // =============================================================================
 // Jede Formation besteht aus genau 11 Positions-Slots mit Koordinaten in
 // Prozent des Spielfelds. Das Feld wird HOCHKANT gezeichnet:

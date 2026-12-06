@@ -154,14 +154,13 @@ body { background: var(--paper-page); }
   /* Symbole auf Dunkelblau hell */
   --icon-base: #ffffff; --icon-knock: var(--navy); --icon-accent: var(--accent);
 }
-.hd-logo { position: relative; padding-right: 46px; align-self: stretch; overflow: hidden; }
+/* Schräger Balken in Vereinsfarbe: reicht durchgehend von der Oberkante bis zur Linie unten (Wunsch Pascal
+   6.12.2026; vorher schnitt overflow:hidden die obere Ecke der Schräge ab). */
+.hd-logo { position: relative; padding-right: 46px; align-self: stretch; }
 .hd-logo::after {
-  content: ''; position: absolute; top: -10px; bottom: -10px; right: 2px; width: 12px;
+  content: ''; position: absolute; top: 0; bottom: 0; right: 14px; width: 12px;
   background: var(--accent); transform: skewX(-20deg);
 }
-.hd-logo-year { color: var(--navy-ink); font-weight: 700; }
-.hd-logo-div { background: var(--navy-ink-2); opacity: 0.6; }
-.hd-logo-title span:first-child, .hd-logo-title span:last-child { color: var(--navy-ink); }
 .hd-nav-item { color: var(--navy-ink-2); font-size: 16px; font-weight: 700; padding: 0 7px; letter-spacing: 0; isolation: isolate; } /* 10 Hauptpunkte inkl. Privat */
 .hd-nav-item:hover { color: var(--navy-ink); }
 .hd-nav-item.active { color: var(--accent-ink); }

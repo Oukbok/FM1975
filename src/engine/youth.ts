@@ -1,5 +1,5 @@
 // =============================================================================
-// Legacy FC — Jugendsystem (Jugendakademie)
+// Pitchside Legacy — Jugendsystem (Jugendakademie)
 // =============================================================================
 // Jeder Verein besitzt eine Jugendakademie, deren Nachwuchs-Investitionen
 // (Bausteine, Etat, Ruf – engine/youthAcademy.ts, game/youthInvest.ts) steuern,

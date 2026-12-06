@@ -1,5 +1,5 @@
 // =============================================================================
-// Legacy FC · Desktop-Hülle (Windows/Linux, Ziel Steam inkl. Steam Deck)
+// Pitchside Legacy · Desktop-Hülle (Windows/Linux, Ziel Steam inkl. Steam Deck)
 // -----------------------------------------------------------------------------
 // Lädt das gebaute Spiel aus ../dist über ein eigenes Protokoll (app://fm1975/),
 // damit Einstellungen (localStorage) und Datensätze/Wappen (IndexedDB) einen festen
@@ -13,10 +13,10 @@ const { createSaveFiles } = require('./saves.cjs');
 const { prepareUserDir } = require('./userdir.cjs');
 
 const ORIGIN = 'app://fm1975/';
-const TITLE = `Legacy FC · v${app.getVersion()}`;
+const TITLE = `Pitchside Legacy · v${app.getVersion()}`;
 const DIST = app.isPackaged ? path.join(process.resourcesPath, 'dist') : path.join(__dirname, '..', 'dist');
 
-// Benutzerordner „Legacy FC“ (bis 12/2026 „1975 A Football Manager“): beim ersten Start wird der alte Ordner
+// Benutzerordner „Pitchside Legacy“ (vorher „Pitchside“, „Legacy FC“, „1975 A Football Manager“): beim ersten Start wird der alte Ordner
 // mit Spielständen, localStorage und IndexedDB kopiert, der alte bleibt als Sicherung liegen (userdir.cjs).
 // Tests (tests/desktop-test.mjs) nutzen einen eigenen Benutzerordner und keine Rückfrage beim Beenden.
 if (process.env.FM1975_USER_DATA) app.setPath('userData', path.resolve(process.env.FM1975_USER_DATA));

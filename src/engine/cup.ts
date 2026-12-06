@@ -1,5 +1,5 @@
 // =============================================================================
-// Legacy FC — Landespokal-Engine (K.-o.-Wettbewerb)
+// Pitchside Legacy — Landespokal-Engine (K.-o.-Wettbewerb)
 // =============================================================================
 // Der Landespokal läuft parallel zur 1. Liga-Saison 1980/81 als reiner
 // K.-o.-Wettbewerb mit 32 Teilnehmern (18 Bundesligisten + 14 Amateurvereine).

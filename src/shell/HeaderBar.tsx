@@ -48,11 +48,16 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
 
   return (
     <header className={`hd-bar ${screen === 'dashboard' ? 'hd-bar--zentrale' : ''}`}>
-      <div className="hd-logo">
-        {/* Spielname „Legacy FC“ (bis 12/2026 „1975 – A Football Manager“); „Est. 1975“ entfällt auf 1366×768 */}
-        <span className="hd-logo-year" aria-label="Legacy FC">Legacy<em>FC</em></span>
-        <span className="hd-logo-div" aria-hidden="true" />
-        <span className="hd-logo-title"><span>Est.</span><span>1975</span></span>
+      {/* Oben links Wappen + Name des eigenen Vereins statt eines Spielnamens (Wunsch Pascal 6.12.2026);
+          reiner Nationaltrainer: Flagge + Nation. */}
+      <div className="hd-logo" title={natOnly !== undefined ? (natOnly ? `Nationalteam ${natName(natOnly)}` : 'Ohne Amt') : myClub?.name}>
+        {natOnly !== undefined ? <>
+          {natOnly ? <NatFlag nat={natOnly} height={44} /> : null}
+          <span className="hd-logo-name">{natOnly ? natName(natOnly) : 'Ohne Amt'}</span>
+        </> : myClub ? <>
+          <ClubCrest club={myClub} size={76} />
+          <span className="hd-logo-name">{myClub.name}</span>
+        </> : null}
       </div>
 
       <nav className="hd-nav">
@@ -67,12 +72,7 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
       <div className="hd-right">
         {saveMsg && <span className="save-toast">{saveMsg}</span>}
         {/* Suche: jetzt im Bereichskopf links neben dem Datum (shell/AreaHead.tsx, Wunsch Pascal) */}
-        {natOnly !== undefined ? (
-          <div className="hd-club hd-natonly" title={natOnly ? `Nationalteam ${natName(natOnly)}` : 'Ohne Amt'}>
-            {natOnly ? <NatFlag nat={natOnly} height={30} /> : null}
-            <span className="hd-club-name">{natOnly ? natName(natOnly) : 'Ohne Amt'}</span>
-          </div>
-        ) : natCode && onView ? <>
+        {natOnly !== undefined ? null : natCode && onView ? <>
           {/* Umschalter Verein ↔ Nationalteam (Wunsch Pascal): die gerade nicht gewählte Seite ist ausgegraut, bei Hover in Farbe. */}
           <button type="button" className={`hd-club hd-switch ${view === 'club' ? 'on' : 'off'}`} title={view === 'club' ? myClub.name : `Zur Ansicht ${myClub.name}`}
             aria-pressed={view === 'club'} onClick={() => onView('club')}>
@@ -84,13 +84,8 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
             <NatFlag nat={natCode} height={30} />
             <span className="hd-club-name">{natName(natCode)}</span>
           </button>
-        </> : (
-          <div className="hd-club" title={myClub.name}>
-            <ClubCrest club={myClub} size={60} />
-            <span className="hd-club-name">{myClub.name}</span>
-          </div>
-        )}
-        {natOnly === undefined && <><span className="hd-sep" aria-hidden="true" />
+        </> : null}
+        {natOnly === undefined && <>{natCode && onView ? <span className="hd-sep" aria-hidden="true" /> : null}
         <div className="hd-balance">
           <span className="hd-balance-ico"><Icon name="finances" /></span>
           <span className="hd-balance-lbl">Kontostand:</span>

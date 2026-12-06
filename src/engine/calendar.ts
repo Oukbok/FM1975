@@ -1,5 +1,5 @@
 // =============================================================================
-// Legacy FC — Kalender-Engine
+// Pitchside Legacy — Kalender-Engine
 // Erzeugt den Saisonkalender und steuert das Auto-Advance (1 Tag/Sek).
 // =============================================================================
 

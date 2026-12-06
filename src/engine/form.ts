@@ -1,5 +1,5 @@
 // =============================================================================
-// Legacy FC — Form- & Fitness-System
+// Pitchside Legacy — Form- & Fitness-System
 // =============================================================================
 // Form (0–100): kurzfristige Verfassung. Steigt nach guten Leistungen/Ergebnissen,
 //   sinkt nach schlechten. Wird nach jedem Spiel aktualisiert und driftet leicht

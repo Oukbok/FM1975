@@ -1,5 +1,5 @@
 // =============================================================================
-// Legacy FC — Europapokal-Engine (Vorbild Saison 1975/76)
+// Pitchside Legacy — Europapokal-Engine (Vorbild Saison 1975/76)
 // =============================================================================
 // Drei parallele K.-o.-Wettbewerbe wie 1975:
 //   • ec   — Europapokal der Landesmeister   (16 Teams, 1 dt. Meister)

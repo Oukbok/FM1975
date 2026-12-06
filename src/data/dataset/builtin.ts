@@ -38,7 +38,7 @@ export function snapshotCurrent(id: string, name: string): Dataset {
     format: DATASET_FORMAT,
     version: DATASET_VERSION,
     meta: {
-      id, name, author: 'Legacy FC', created: new Date().toISOString().slice(0, 10),
+      id, name, author: 'Pitchside Legacy', created: new Date().toISOString().slice(0, 10),
       description: 'Der eingebaute Datensatz: fiktive Vereinsnamen nach Städten, Ligasystem und Geschichte ab 1975.',
     },
     clubs: {

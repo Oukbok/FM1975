@@ -217,7 +217,7 @@ export default function EditorApp() {
     <div className="ed-app">
       <ClubIdList sig={`${gen}:${ids.map((x) => `${x[0]}=${x[1]}`).join('|')}`} ids={ids} />
       <header className="ed-top">
-        <div className="ed-brand"><span className="ed-logo">Legacy FC</span><span>Datensatz-Editor</span></div>
+        <div className="ed-brand"><span className="ed-logo">Pitchside Legacy</span><span>Datensatz-Editor</span></div>
         <div className="ed-ds-name" title={ds.meta.description}>{ds.meta.name} <span className="ed-hint">{ds.meta.id}</span></div>
         {dirty && <span className="ed-state dirty" data-state="dirty" title="Die Arbeitskopie ist gesichert, aber noch nicht in der Bibliothek gespeichert.">Ungespeichert</span>}
         <div className="ed-quick">

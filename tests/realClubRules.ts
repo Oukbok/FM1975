@@ -4,7 +4,7 @@
 export const CLUBS: RegExp[] = [
   /\bFC Bayern\b/, /\bBayern München\b/, /\b(?:die|den|der|dem|des|beim|vom|zum) Bayern\b(?!-)/, /\bBayern-(?:Profis|Spieler|Trainer|Manager|Präsident|Elf)\b/,
   /\b(?<!Bergisch )Gladbach\b/, /\bBorussia\b/, /\bBVB\b/, /\bSchalke\b/, /\bS04\b/, /\bHSV\b/, /\bWerder\b/, /\bEintracht\b/,
-  /\bVfB\b/, /\bVfL\b/, /\b1\. FC\b/, /\bFC [A-ZÄÖÜ]/, /\b(?!Legacy FC\b)[A-ZÄÖÜ][a-zäöü]+ FC\b/, // Spieltitel „Legacy FC“ ausgenommen /\bSC Freiburg\b/, /\bSpVgg\b/, /\bTSV 1860\b/, /\bSechziger\b/,
+  /\bVfB\b/, /\bVfL\b/, /\b1\. FC\b/, /\bFC [A-ZÄÖÜ]/, /\b[A-ZÄÖÜ][a-zäöü]+ FC\b/, /\bSC Freiburg\b/, /\bSpVgg\b/, /\bTSV 1860\b/, /\bSechziger\b/,
   /\bBetze\b/, /\bFCK\b/, /\bKSC\b/, /\bHertha\b/, /\bDynamo\b/, /\bDinamo\b/, /\bCarl Zeiss\b/, /\bFortuna\b/, /\bArminia\b/,
   /\bAlemannia\b/, /\bBayer (?:0[45]|Leverkusen|Uerdingen)\b/, /\bWerkself\b/, /\bKickers\b/, /\bRot-Wei(?:ß|ss) (?:Essen|Oberhausen|Erfurt|Ahlen)\b/,
   /\bWaldhof\b/, /\bSt\. Pauli\b/, /\bHansa Rostock\b/, /\bUnion Berlin\b/, /\b(?:1\. FC )?Union\b(?= (?:Berlin|Köpenick))/, /\bLok(?:omotive)? Leipzig\b/,
