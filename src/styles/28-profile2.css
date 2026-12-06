@@ -648,18 +648,22 @@
 .pp2 .pp2-pitch .pp2-spot.faint .pp2-dot { transform: none; opacity: 1; width: 10px; height: 10px; border-width: 1px; }
 .pp2 .pp2-pitch .pp2-spot.on .pp2-dot { box-shadow: 0 0 0 2px var(--pp-pitch-tag), 0 0 0 4px var(--pp-pitch-text); }
 .pp2 .pp2-dot-train { width: 8px; height: 8px; right: -5px; top: -5px; }
-/* Beschriftung: Halter mit Breite 0 mittig unter dem Punkt (ohne Transform), Etikett deckend */
+/* Beschriftung (Wunsch Pascal 6.12.2026: keine Überschneidung, auch wenn OM bis MS alle beschriftet sind):
+   Punkt sitzt im Etikett, das Etikett liegt mittig auf der Lage – eine Zeile Höhe statt Punkt + Etikett darunter.
+   Halter 0 × 0 mittig (ohne Transform), Etikett deckend. */
 [data-fs] .pp2 .pp2-pitch .pp2-spot-lbl, .pp2 .pp2-pitch .pp2-spot-lbl {
-  transform: none; left: 50%; top: 27px; width: 0; display: flex; justify-content: center;
+  transform: none; left: 50%; top: 50%; width: 0; height: 0; display: flex; align-items: center; justify-content: center;
   background: none; padding: 0; border-radius: 0; box-shadow: none;
-  font-size: 14px; line-height: 1; font-weight: 700; letter-spacing: 0.01em;
+  font-size: 13px; line-height: 1; font-weight: 700; letter-spacing: 0;
   -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision;
 }
 .pp2 .pp2-spot-lbl > span {
-  flex: none; display: flex; align-items: center; height: 20px; padding: 0 5px;
-  background: var(--pp-pitch-tag); color: var(--pp-pitch-text); border-radius: var(--r-s);
+  flex: none; display: flex; align-items: center; gap: 4px; height: 22px; padding: 0 6px 0 3px;
+  background: var(--pp-pitch-tag); color: var(--pp-pitch-text); border-radius: 11px;
 }
-.pp2 .pp2-spot-lbl em { display: block; width: 1px; height: 12px; margin: 0 4px; background: var(--pp-pitch-sep); font-size: 0; }
+.pp2 .pp2-pitch .pp2-spot-lbl .pp2-dot { flex: none; width: 14px; height: 14px; }
+.pp2 .pp2-pitch .pp2-spot.on .pp2-spot-lbl .pp2-dot { box-shadow: none; }
+.pp2 .pp2-spot-lbl em { display: block; width: 1px; height: 11px; margin: 0; background: var(--pp-pitch-sep); font-size: 0; }
 .pp2 .pp2-spot.on .pp2-spot-lbl > span { box-shadow: 0 0 0 2px var(--pp-pitch-text); }
 /* geschätzte Vertrautheit (28-estimate.css) behält ihren Teilverlauf */
 .pp2 .pp2-pitch .pp2-spot.unsure.unsure .pp2-dot {
