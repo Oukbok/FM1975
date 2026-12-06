@@ -20,7 +20,8 @@
   animation: modalIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .st-sub > .stw { max-width: calc(94 * var(--vw, 1vw)); flex: none; }
-.stw-overlay { display: flex; align-items: center; justify-content: center; }
+/* ohne Weichzeichner: in der skalierten Fläche spiegelte backdrop-filter die Kopfleiste an den unteren Rand */
+.stw-overlay { display: flex; align-items: center; justify-content: center; backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 /* ---- Kopf ------------------------------------------------------------------- */
 .stw-head {
@@ -83,31 +84,13 @@
 .stw-ctl { display: flex; justify-content: flex-end; align-items: center; min-width: 0; }
 .stw-row.off .stw-txt { opacity: 0.5; }
 
-/* Schalter */
-.stw-sw {
-  display: inline-flex; align-items: center; gap: 10px; padding: 0; cursor: pointer;
-  background: transparent; border: 0; color: var(--text-2); font: 600 var(--fs-l) var(--font-ui);
-}
-.stw-sw-k {
-  position: relative; width: 50px; height: 28px; flex: none; box-sizing: border-box;
-  border-radius: 14px; border: 1px solid var(--border-strong); background: var(--paper-sheet);
-  transition: background 0.15s, border-color 0.15s;
-}
-.stw-sw-k::after {
-  content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
-  background: var(--text-3); transition: left 0.15s, background 0.15s;
-}
-.stw-sw.on .stw-sw-k { background: var(--accent); border-color: var(--accent); }
-.stw-sw.on .stw-sw-k::after { left: 25px; background: var(--paper-sheet); }
-.stw-sw-l { width: 34px; text-align: left; }
-.stw-sw.on .stw-sw-l { color: var(--text); }
-.stw-sw:disabled { cursor: not-allowed; opacity: 0.45; }
-.stw-sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+/* An/aus = Kästchen (.chk aus 29-buttons.css), Breite wie ein Segment-Knopf */
+.stw-chk { min-width: 64px; justify-content: flex-start; }
 
 /* Segmente, Regler, Auswahl */
 .stw-seg { flex: none; }
 .stw-slider { display: flex; align-items: center; gap: 14px; }
-.stw-slider input[type="range"] { width: 230px; accent-color: var(--accent); cursor: pointer; }
+.stw-slider input[type="range"] { width: 230px; accent-color: var(--opt-on); cursor: pointer; }
 .stw-slider input[type="range"]:disabled { cursor: not-allowed; opacity: 0.45; }
 .stw-val { min-width: 96px; text-align: right; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; color: var(--text); white-space: nowrap; }
 .stw-vol { display: flex; align-items: center; gap: 14px; }
