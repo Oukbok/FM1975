@@ -70,6 +70,7 @@ function check(key: string, cc: string, year: number, expect: { size: number; ro
   ok(c.participantIds.includes(g.managedClubId), `${key}: eigener Verein im Feld`);
   ok(c.participantIds.every((id) => g.clubs[id] || g.simClubs[id]), `${key}: alle Teilnehmer bekannt`);
   ok(c.rounds.every((r, i) => i === 0 || r.date > (c.rounds[i - 1].dates?.at(-1) ?? c.rounds[i - 1].date)), `${key}: Runden zeitlich geordnet`);
+  ok(c.rounds.every((r) => (r.dates ?? [r.date]).every((d) => d <= `${y + 1}-06-29`)), `${key}: alle Termine vor dem Saisonende`);
   if (expect.two != null) ok(c.rounds.filter((r) => r.legs === 2).length === expect.two, `${key}: ${expect.two} Runden mit Hin/Rück`);
   if (expect.seeds != null) ok((c.rounds.find((r) => r.entrants?.length)?.entrants?.length ?? 0) === expect.seeds, `${key}: ${expect.seeds} Gesetzte steigen später ein`);
   if (!playSeason) return;
@@ -102,7 +103,7 @@ check('ger95', 'ger', 1995, { size: 64, rounds: 6, two: 0 });
 check('eng', 'eng', 1980, { size: 64, rounds: 6 });
 check('ita', 'ita', 2010, { size: 40, rounds: 6, seeds: 8, two: 1 });
 check('esp', 'esp', 1990, { size: 46, rounds: 6, two: 5, seeds: 6 });
-check('aut', 'aut', 1980, { size: 32, rounds: 5, two: 1 }, 1, false);
+check('aut', 'aut', 1980, { size: 32, rounds: 5, two: 1 });
 check('ger3', 'ger', 2010, { size: 64, rounds: 6 }, 3, false);
 
 console.log(fails ? `\n${fails} Fehler` : '\nAlle Prüfungen bestanden');

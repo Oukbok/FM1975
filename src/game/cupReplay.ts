@@ -59,10 +59,12 @@ export function enableCupReplays(cup: CupState, calendar: GameCalendar, avoid?: 
     if (inBreak(pref)) pref = CalendarEngine.addDays(br.first, 4);
     const from = CalendarEngine.addDays(r.date, isFinal ? MIN_GAP_DAYS : WANT_GAP_DAYS);
     const league = [...busy].filter((x) => x !== r.date);
-    let d = isFinal
+    // Endspiel (auch Final-Rückspiel): spätestens am 29.6.
+    let d = isFinal || i === cup.rounds.length - 1
       ? findSlotTiered({ preferred: pref, from, to: `${y + 1}-06-29`, maxShift: 10, busy: league }) // 30.6. = Saisonende
       : findCupSlot({ preferred: pref, from, maxShift: 10, skip }, cupRoundDays(y), league, [...(euroWeeks ?? [])]);
     if (!d) { d = pref; while (busy.has(d) || (!isFinal && inBreak(d))) d = CalendarEngine.addDays(d, 1); }
+    if (d > `${y + 1}-06-29`) d = `${y + 1}-06-29`; // 30.6. wird nicht mehr gespielt
     busy.add(d);
     r.dates = [r.date, d];
     calendar.events.push({
