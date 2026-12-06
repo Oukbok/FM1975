@@ -108,5 +108,13 @@
  "wxFog": "cloud-fog",
  "mail": "envelope-simple",
  "lockClosed": "lock",
- "lockOpen": "lock-open"
+ "lockOpen": "lock-open",
+ "undo": "arrow-u-up-left",
+ "redo": "arrow-u-up-right",
+ "plus": "plus",
+ "trash": "trash",
+ "copy": "copy",
+ "grip": "dots-six-vertical",
+ "upload": "upload-simple",
+ "download": "download-simple"
 }

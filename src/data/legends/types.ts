@@ -235,6 +235,17 @@ export function fitPotentialToStars(d: LegendDef): void {
   d.potential = gameToDataPot(t - (isCentury(d) ? 1 : 0));
 }
 
+/** Herkunft für Sprache/Namenspool (Nationalität und Gesicht kommen aus dem Eintrag). */
+export const COUNTRY_ORIGIN: Record<string, string> = {
+  GER: 'ger', DDR: 'ger_ost', NED: 'ned', FRA: 'fra', ITA: 'ita', ESP: 'esp', ENG: 'eng', SCO: 'sco', POR: 'por',
+  BEL: 'bel', DEN: 'den', SWE: 'swe', NOR: 'nor', POL: 'pol', UKR: 'rus', RUS: 'rus', CZE: 'cze', BUL: 'yug', CRO: 'cro',
+  YUG: 'yug', SRB: 'srb', AUT: 'aut', SUI: 'sui', HUN: 'hun', TUR: 'tur', GRE: 'gre', BRA: 'bra', ARG: 'arg', URU: 'uru',
+  LBR: 'gha', GHA: 'gha', NGA: 'nga', CMR: 'cmr', CIV: 'civ', EGY: 'egy', MAR: 'mar', JPN: 'jpn', KOR: 'kor', USA: 'usa',
+  NIR: 'eng', IRL: 'eng', ROU: 'yug', CHI: 'chi', PER: 'per', COL: 'col', MEX: 'mex', WAL: 'eng',
+  ALG: 'alg', TUN: 'tun', SEN: 'civ', MLI: 'civ', GAB: 'cmr', TOG: 'gha', COD: 'cod', RSA: 'rsa', ZAM: 'rsa', PAR: 'par', ECU: 'ecu',
+  CRC: 'crc', AUS: 'aus', CAN: 'usa', FIN: 'swe', ISL: 'nor', SVK: 'cze', SVN: 'cro', BIH: 'yug', MKD: 'yug', MNE: 'srb', ALB: 'yug',
+  GEO: 'rus', ISR: 'eng', IRN: 'irn', KSA: 'ksa', CHN: 'chn', JAM: 'eng',
+};
 /** Gesichtstyp nach Land (Vorgabe, wenn `face` fehlt). */
 export const COUNTRY_FACE: Record<string, string> = {
   GER: 'mitteleuropa', DDR: 'mitteleuropa', NED: 'mitteleuropa', FRA: 'mitteleuropa', ENG: 'mitteleuropa', SCO: 'mitteleuropa',

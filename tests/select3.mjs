@@ -8,7 +8,12 @@
 const pop = (page) => page.locator('.sel3-pop').last();
 
 async function openList(page, loc) {
-  if (!(await page.locator('.sel3-pop').count())) await loc.click();
+  if (!(await page.locator('.sel3-pop').count())) {
+    // Erst in den Blick holen: ein Bildlauf direkt nach dem Öffnen schließt die Liste wieder.
+    await loc.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(60);
+    await loc.click();
+  }
   await pop(page).waitFor({ state: 'visible', timeout: 3000 });
 }
 

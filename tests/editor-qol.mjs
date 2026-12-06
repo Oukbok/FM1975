@@ -8,6 +8,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { pickOption } from './select3.mjs';
+import { goSec } from './editor-nav.mjs';
 
 const outDir = process.argv[2] || 'test-output/editor-qol';
 await mkdir(outDir, { recursive: true });
@@ -30,7 +31,7 @@ page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.|Failed to load
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 await page.goto(base + 'editor/');
 await page.waitForSelector('.ed-nav-item');
-const nav = async (s) => { await page.click(`.ed-nav-item[data-sec="${s}"]`); await page.waitForTimeout(150); };
+const nav = async (s) => { await goSec(page, s); await page.waitForTimeout(150); };
 const rows = () => page.locator('.ed-content .ed-table tbody tr');
 const search = async (q) => {
   await page.fill('[data-act="global-search"]', q);
@@ -76,12 +77,12 @@ if (await chg.count()) fail(`Zurücksetzen: noch ${await chg.count()} Änderung(
 // 3) Globale Suche: Legende und Auslandsverein
 await nav('legends');
 await rows().nth(9).click();
-const lname = await rows().nth(9).locator('td').nth(2).locator('input').inputValue();
+const lname = (await rows().nth(9).locator('.ed-nm-t').innerText()).trim().split(' ').pop();
 await nav('general');
 await search(lname);
 if (await activeSec() !== 'legends') fail(`Suche „${lname}“ landet in ${await activeSec()}`);
 else if (!(await page.locator('.ed-content tr.sel').count()) || !(await page.locator('.ed-content tr.sel').innerText().catch(() => '')).length) fail('Suche: Legenden-Zeile nicht ausgewählt');
-const selName = await page.locator('.ed-content tr.sel td').nth(2).locator('input').inputValue().catch(() => '');
+const selName = (await page.locator('.ed-content tr.sel .ed-nm-t').innerText().catch(() => '')).trim().split(' ').pop();
 if (selName !== lname) fail(`Suche: ausgewählt „${selName}“ statt „${lname}“`);
 await page.screenshot({ path: `${outDir}/search-legend.png` });
 
@@ -164,6 +165,16 @@ else {
 // 7) Umbenannter Verein erscheint überall mit neuem Namen (Wunsch Pascal): Startverein-Auswahl der
 //    Starspieler, Vorschlagsliste aller Vereins-IDs, Startvereine ↔ Weltdaten in beide Richtungen.
 {
+  // Vereinsauswahl mit Wappen (Starspieler › Person › Startverein): Name des Eintrags `id` nach Suche `q`
+  const pickerName = async (id, q) => {
+    await page.locator('.ed-legend .ed-ctab[data-tab="person"]').click();
+    await page.locator('[data-act="legend-club"]').click();
+    await page.locator('.ed-cpk-q').fill(q);
+    await page.waitForTimeout(150);
+    const n = await page.locator(`.ed-cpk-it[data-id="${id}"] .ed-cpk-n`).first().textContent().catch(() => '');
+    await page.keyboard.press('Escape');
+    return n ?? '';
+  };
   const optText = (list, id) => page.locator(`datalist#${list} option[value="${id}"]`).first().textContent().catch(() => '');
   // Startvereine: Spalte 0 = Verschieben, 1 = ID, 2 = Name; Weltdaten (nicht verschiebbar): 0 = ID, 1 = Name.
   const nameCell = (id) => page.locator(`.ed-content tr[data-rowid="${id}"] td`).nth(2).locator('input');
@@ -177,7 +188,7 @@ else {
   await nav('legends');
   await rows().first().click();
   await page.waitForTimeout(200);
-  let t = await optText('ed-star-clubs', 'mgl');
+  let t = await pickerName('mgl', 'Gladbach');
   if (!t.includes('Gladbach Neuname')) fail(`Startverein-Auswahl zeigt nach Umbenennung „${t}“`);
   t = await optText('ed-club-ids', 'mgl');
   if (t !== 'Gladbach Neuname') fail(`Vereins-ID-Liste zeigt nach Umbenennung „${t}“`);
@@ -206,7 +217,7 @@ else {
     await nav('legends');
     await rows().first().click();
     await page.waitForTimeout(200);
-    t = await optText('ed-star-clubs', 'fra');
+    t = await pickerName('fra', 'Frankfurt');
     if (!t.includes('Frankfurt Neuname')) fail(`Startverein-Auswahl nach Umbenennung in den Weltdaten: „${t}“`);
     await page.screenshot({ path: `${outDir}/rename-star-club.png` });
   }

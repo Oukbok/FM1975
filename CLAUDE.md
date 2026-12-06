@@ -49,7 +49,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - Starspieler & Weltspitze: Starspieler, Maßstab Weltspitze → `docs/systems/stars.md`
 - `src/types/index.ts` – alle zentralen Typen (`Club`, `Player`, `ClubFinances` …). Groß: gezielt per grep lesen.
 - `src/styles/NN-bereich.css` – CSS nach Bereichen; Reihenfolge = Kaskade (`styles/index.ts`). Design-Tokens in `00-base.css` (`:root`).
-- Datensätze & Editor: Datensatz-Bibliothek, Editor, Wappen je Epoche, Wettbewerbe im Datensatz → `docs/systems/dataset.md`
+- Datensätze & Editor: Datensatz-Bibliothek, Editor (seit 12/2026 Seitenleiste + Liste/Karteikarte, Vereinsauswahl mit Wappen, Laufbahn als Zeitleiste), Wappen je Epoche, Wettbewerbe im Datensatz → `docs/systems/dataset.md`
 - `desktop/` – Electron-Hülle für Windows/Steam (`main.cjs` lädt `dist/` über `app://fm1975/`; Anleitung in `docs/desktop.md`). `fonts/` – Schriften des Spiels (siehe „Feste Vorgaben“ › Schriften).
 - `docs/specs/` – verbindliche Formeln (Finanzen, Europapokal, Icons, Datensatz-Format `DATASET_SPEC.md`). `docs/research/` – historische Recherche, nur bei Bedarf.
 

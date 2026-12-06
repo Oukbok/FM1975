@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Icon from '../components/Icon';
 import { Dataset } from '../data/dataset/schema';
 import { searchDataset } from './search';
 import { secLabel, Sec, Target } from './nav';
 
 // =============================================================================
 // GLOBALE SUCHE im Kopf des Editors (Wunsch Pascal: QoL für Modder).
-// Strg+F / „/“ setzt den Fokus; Pfeile + Enter wählen, Klick springt hin.
+// Strg+K, Strg+F oder „/“ setzt den Fokus; Pfeile + Enter wählen, Klick springt hin.
 // =============================================================================
 export function SearchBox({ ds, ver, onGo }: { ds: Dataset; ver: number; onGo: (sec: Sec, t: Target) => void }) {
   const [q, setQ] = useState('');
@@ -23,7 +24,7 @@ export function SearchBox({ ds, ver, onGo }: { ds: Dataset; ver: number; onGo: (
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement)?.closest?.('input, textarea, select');
-      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') || (e.key === '/' && !typing)) { e.preventDefault(); ref.current?.focus(); ref.current?.select(); setOpen(true); }
+      if (((e.ctrlKey || e.metaKey) && ['f', 'k'].includes(e.key.toLowerCase())) || (e.key === '/' && !typing)) { e.preventDefault(); ref.current?.focus(); ref.current?.select(); setOpen(true); }
     };
     const down = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
     window.addEventListener('keydown', key);
@@ -46,7 +47,8 @@ export function SearchBox({ ds, ver, onGo }: { ds: Dataset; ver: number; onGo: (
 
   return (
     <div className="ed-search-g" ref={box}>
-      <input ref={ref} className="ed-in" data-act="global-search" placeholder="Im Datensatz suchen … (Strg+F)" value={q}
+      <Icon name="search" size={15} />
+      <input ref={ref} className="ed-search-in" data-act="global-search" placeholder="Alles durchsuchen" value={q}
         onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown') { e.preventDefault(); setAct((a) => Math.min(a + 1, res.hits.length - 1)); }
@@ -54,6 +56,7 @@ export function SearchBox({ ds, ver, onGo }: { ds: Dataset; ver: number; onGo: (
           else if (e.key === 'Enter') { e.preventDefault(); go(act); }
           else if (e.key === 'Escape') { setOpen(false); (e.target as HTMLInputElement).blur(); }
         }} />
+      <kbd className="ed-kbd">Strg K</kbd>
       {open && debounced.trim().length >= 2 && (
         <div className="ed-search-res">
           {!res.hits.length && <div className="ed-hint ed-search-empty">Keine Treffer für „{debounced}“.</div>}

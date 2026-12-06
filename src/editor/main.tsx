@@ -1,11 +1,20 @@
 // Einstieg des Datensatz-Editors (eigene Seite unter /editor/, gebaut als zweiter
-// esbuild-Einstieg). Nutzt die Design-Tokens des Spiels plus eigene Editor-Styles.
+// esbuild-Einstieg). Nutzt die Design-Tokens und Bausteine des Spiels (Papier, Dunkelblau,
+// eine Akzentfarbe, Knöpfe, Gesichter, Sterne) plus eigene Editor-Styles (Umbau 12/2026).
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import '../styles/00-base.css';
-import '../styles/29-buttons.css';
 import '../styles/28-kits.css';
+import '../styles/28-faces.css';
+import '../styles/28-market.css';
+import '../styles/29-look.css';
+import '../styles/29-buttons.css';
+import '../styles/30-theme.css';
+import '../styles/31-dossier.css';
 import './editor.css';
+import './styles/theme.css';
+import './styles/frame.css';
+import './styles/records.css';
 import EditorApp from './EditorApp';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

@@ -11,7 +11,7 @@ import { attrKeyOf } from '../data/attrNames';
 import type { AttributeKey, Player, PlayerAttributes, Position } from '../types';
 import { natAt } from '../data/nationEras';
 import { clampStars, potentialToStars } from '../types';
-import { LEGEND_TYPES, COUNTRY_FACE, legendGamePot, type LegendDef } from '../data/legends/types';
+import { LEGEND_TYPES, COUNTRY_FACE, COUNTRY_ORIGIN, legendGamePot, type LegendDef } from '../data/legends/types';
 import { ORIGINS, type Origin } from '../data/origins';
 import { createPlayer } from '../engine/playerFactory';
 import { generateYouthPlayer } from '../engine/youth';
@@ -50,17 +50,7 @@ export function ageOn(birth: string, date: string): number {
   return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
 }
 
-/** Herkunft für Sprache/Namenspool (Nationalität und Gesicht kommen aus dem Eintrag). */
-export const COUNTRY_ORIGIN: Record<string, string> = {
-  GER: 'ger', DDR: 'ger_ost', NED: 'ned', FRA: 'fra', ITA: 'ita', ESP: 'esp', ENG: 'eng', SCO: 'sco', POR: 'por',
-  BEL: 'bel', DEN: 'den', SWE: 'swe', NOR: 'nor', POL: 'pol', UKR: 'rus', RUS: 'rus', CZE: 'cze', BUL: 'yug', CRO: 'cro',
-  YUG: 'yug', SRB: 'srb', AUT: 'aut', SUI: 'sui', HUN: 'hun', TUR: 'tur', GRE: 'gre', BRA: 'bra', ARG: 'arg', URU: 'uru',
-  LBR: 'gha', GHA: 'gha', NGA: 'nga', CMR: 'cmr', CIV: 'civ', EGY: 'egy', MAR: 'mar', JPN: 'jpn', KOR: 'kor', USA: 'usa',
-  NIR: 'eng', IRL: 'eng', ROU: 'yug', CHI: 'chi', PER: 'per', COL: 'col', MEX: 'mex', WAL: 'eng',
-  ALG: 'alg', TUN: 'tun', SEN: 'civ', MLI: 'civ', GAB: 'cmr', TOG: 'gha', COD: 'cod', RSA: 'rsa', ZAM: 'rsa', PAR: 'par', ECU: 'ecu',
-  CRC: 'crc', AUS: 'aus', CAN: 'usa', FIN: 'swe', ISL: 'nor', SVK: 'cze', SVN: 'cro', BIH: 'yug', MKD: 'yug', MNE: 'srb', ALB: 'yug',
-  GEO: 'rus', ISR: 'eng', IRN: 'irn', KSA: 'ksa', CHN: 'chn', JAM: 'eng',
-};
+export { COUNTRY_ORIGIN } from '../data/legends/types';
 export function originFor(def: LegendDef): Origin {
   return ORIGINS[COUNTRY_ORIGIN[def.country] ?? ''] ?? ORIGINS.ger;
 }
