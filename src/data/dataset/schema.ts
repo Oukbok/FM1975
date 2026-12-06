@@ -212,6 +212,8 @@ export interface Dataset {
     revenueMix: { year: number; matchday: number; tv: number; commercial: number }[];
     /** Rekordkurve der Ablösen (Spitzenablöse je Jahr in EUR, Welt und Deutschland). Optional. */
     transferRecords?: { year: number; world: number; germany: number }[];
+    /** Spitzenablöse der Heimatliga im Verhältnis zu Deutschland je Land (cc → [abJahr, faktor][]). Optional, fehlt = eingebaut. */
+    homeFeeFactors?: Record<string, [number, number][]>;
   };
   history: HistoryConfig;
 }

@@ -147,6 +147,18 @@ function findOwnMatchDueRaw(g: Game): OwnMatchInfo | null {
       const tie = round?.drawn ? round.ties.find((t) => t.involvesPlayerClub && !t.played && (replay ? !!t.legs?.[1] && !t.legs[1].played : !t.legs?.[0]?.played)) : undefined;
       if (tie) {
         const home = replay ? tie.awayClubId : tie.homeClubId, away = replay ? tie.homeClubId : tie.awayClubId;
+        // Hin- und Rückspiel (data/nationalCups): Hinspiel ohne Entscheidung, Rückspiel mit Gesamtstand.
+        if (round.legs === 2) {
+          const ko = replay ? cupKoRule(cup, ev.cupRoundIndex, true, tie) : undefined;
+          const l0 = replay ? tie.legs![0] : null;
+          return {
+            kind: 'pokal', homeId: home, awayId: away, date: replay ? tie.legs![1].date : tie.date, competition: 'Pokal', knockout: !!ko,
+            label: `Pokal · ${round.name}${replay ? ' · Rückspiel' : ' · Hinspiel'}`, matchId: replay ? `${tie.id}_w` : tie.id,
+            side: home === mid ? 'home' : 'away', ko,
+            firstLeg: l0 ? { home: l0.home, away: l0.away, hg: l0.homeGoals ?? 0, ag: l0.awayGoals ?? 0, awayGoals: !!ko?.awayGoals } : undefined,
+            stageNote: replay ? undefined : 'Hinspiel',
+          };
+        }
         return {
           kind: 'pokal', homeId: home, awayId: away, date: replay ? tie.legs![1].date : tie.date, competition: 'Pokal', knockout: true,
           label: `Pokal · ${round.name}${replay ? ' (Wiederholungsspiel)' : ''}`, matchId: replay ? `${tie.id}_w` : tie.id,

@@ -41,7 +41,12 @@ await page.waitForTimeout(600);
 const countrySel = () => page.locator('.cmp-select .sel3').nth(0);
 const compSel = () => page.locator('.cmp-select .sel3').nth(1);
 await shot('0-heimat');
-const want = (process.env.LANDS || 'esp,ita,eng,aut,tur,Brasilien').split(',');
+{ // Heimatpokal auch als Rundenliste (Feld, Hin/Rück, Gesetzte)
+  const rb0 = page.locator('.cmp-main button:has-text("Runden")');
+  if (await rb0.count()) { await rb0.click(); await shot('0-heimat-runden'); await page.locator('.cmp-main button:has-text("Turnierbaum")').click().catch(() => {}); }
+}
+// LANDS=- = nur das Heimatland
+const want = process.env.LANDS === '-' ? [] : (process.env.LANDS || 'esp,ita,eng,aut,tur,Brasilien').split(',');
 const have = (await optionsOf(page, countrySel())).map((o) => o.value);
 let i = 1;
 for (const cc of want) {

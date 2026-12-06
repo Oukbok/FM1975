@@ -27,6 +27,7 @@
 // Vereinfachung im Spiel: Europapokal ohne Gruppenphase, ein Spiel je Runde.
 // =============================================================================
 import type { DrawComp, DrawStage } from '../types/draw';
+import { homeCup, homeCupCountry } from './nationalCups';
 
 const DAY = 86400000;
 const toMs = (iso: string) => Date.parse(iso + 'T00:00:00Z');
@@ -55,6 +56,11 @@ export interface DrawRules {
 
 export function drawRulesFor(comp: DrawComp, roundIndex: number, startYear: number): DrawRules {
   if (comp === 'cup') {
+    const key = homeCupCountry();
+    if (key !== 'Deutschland' && key !== 'DDR') {
+      // Andere Länder: ein Lostopf; Heimrecht des unterklassigen Vereins nach der Landesregel (data/nationalCups).
+      return { twoPots: false, amateurHome: homeCup(startYear).lowerHome, seeded: false, countryProtection: false };
+    }
     const modern = startYear >= 1982;
     return { twoPots: modern && roundIndex === 0, amateurHome: modern, seeded: false, countryProtection: false };
   }

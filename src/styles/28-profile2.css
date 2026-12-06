@@ -565,3 +565,53 @@
 
 /* Positionswahl ohne Überblendung: Kopf-Tabelle, Spielfeld und Fähigkeiten wechseln im selben Bild (Wunsch Pascal 12/2026) */
 .pp2-postable .pp2-poscell, .pp2 .pp2-spot, .pp2 .pp2-spot * { transition: none; }
+
+/* =============================================================================
+   Aufteilung 2 + Kopf „Dunkle Bühne“ (Wunsch Pascal 6.12.2026, Mockups player-profile-mockups/2 und kopf/1):
+   oben Steckbrief | Feld/Bilanz/Vertrag, darunter das Kennzahlen-Band über die volle Breite
+   (ProfileBand.tsx), unten Fähigkeiten | Reiter. Der Kopf hat für jeden Spieler dieselbe Höhe
+   (Teambonus nur als hervorgehobenes Zeichen hinter dem Namen, Zeilen mit fester Höhe).
+   ========================================================================== */
+.pp2-grid {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: "id top" "band band" "skills right";
+  row-gap: 14px;
+}
+.pp2-grid > .pp2-id { grid-area: id; }
+.pp2-grid > .pp2-topright { grid-area: top; }
+.pp2-grid > .pp2-band { grid-area: band; }
+.pp2-grid > .pp2-skills { grid-area: skills; border-top: none; padding-top: 0; }
+.pp2-grid > .pp2-right { grid-area: right; }
+.pp2-general { gap: 0; }
+
+/* Kennzahlen-Band: links Körper/Laufbahn, rechts Zustand – je fünf flache Kacheln */
+.pp2-band { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.pp2 .pp2-band .pp2-tile { padding: 6px 4px; gap: 2px; }
+.pp2 .pp2-band .pp2-tile-mid { min-height: 32px; }
+.pp2 .pp2-band .pp2-tile-big { font-size: 28px; }
+
+/* Kopf als dunkle Bühne: Dunkelblau wie Kopfleiste/Boxköpfe, Werte hell, Rückennummer in aufgehellter Vereinsfarbe */
+.pp2 .pp2-id { background: var(--navy); color: var(--navy-ink); border-radius: var(--r-l); padding: 16px 20px 12px; margin: -10px 0 0 -12px; }
+.pp2 .pp2-id .pp2-name, .pp2 .pp2-id .pp2-nametext { color: var(--navy-ink); }
+.pp2 .pp2-id .pp2-no { color: var(--club-accent-dark, var(--pp-club)); }
+.pp2 .pp2-id .pp2-club, .pp2 .pp2-id .pp2-club a { color: var(--navy-ink-2); }
+.pp2 .pp2-id .pp2-club .pp-tag { color: var(--navy-ink); border-color: var(--navy-line); background: none; }
+.pp2 .pp2-id .pp2-kv > span, .pp2 .pp2-id .pp2-posth, .pp2 .pp2-id .pp2-fl > span, .pp2 .pp2-id .pp2-fl em, .pp2 .pp2-id .pp2-fl b.dim, .pp2 .pp2-id .est-rng { color: var(--navy-ink-2); }
+.pp2 .pp2-id .pp2-kv > b, .pp2 .pp2-id .pp2-kv a, .pp2 .pp2-id .pp2-fl > b, .pp2 .pp2-id .pp2-pos-val, .pp2 .pp2-id .pp2-pos-code { color: var(--navy-ink); }
+.pp2 .pp2-id .pp2-keyrow, .pp2 .pp2-id .pp2-postable { border-color: var(--navy-line); }
+.pp2 .pp2-id .pp2-pos-bar { background: rgba(var(--navy-ink-rgb), 0.15); }
+.pp2 .pp2-id .pp2-poscell.on .pp2-pos-code, .pp2 .pp2-id .pp2-poscell.on .pp2-pos-val, .pp2 .pp2-id .pp2-poscell:hover:not(.on) .pp2-pos-code { color: var(--navy-ink); }
+.pp2 .pp2-id .pp2-poscell.on .pp2-pos-bar { box-shadow: 0 0 0 1.5px var(--navy-ink); }
+.pp2 .pp2-id .pmk-row .pmk { --icon-base: var(--navy-ink-2); }
+.pp2 .pp2-id .pp2-kv > b.pp2-big { font-size: 40px; }
+/* Feste Zeilenhöhe: Marken (Charakter) machen eine Zeile nie höher */
+.pp2 .pp2-facts > .pp2-fl { height: 26px; align-items: center; }
+.pp2 .pp2-facts > .pp2-fl > b { display: flex; align-items: center; }
+/* Führungsspieler-Zeichen hinter dem Namen mit Rahmen in der Farbe der Stufe hervorgehoben (Wunsch Pascal 6.12.2026) */
+.pp2 .pp2-name .pmk-row .ldm {
+  height: auto; margin-left: 0; padding: 4px 5px; border: 1.5px solid var(--navy-line); border-radius: var(--r-s);
+  background: rgba(var(--navy-ink-rgb), 0.1);
+}
+.pp2 .pp2-name .pmk-row .ldm[data-leader="bronze"] { border-color: var(--hon-bronze-2); }
+.pp2 .pp2-name .pmk-row .ldm[data-leader="silver"] { border-color: var(--hon-silber-2); }
+.pp2 .pp2-name .pmk-row .ldm[data-leader="gold"] { border-color: var(--hon-gold-2); }

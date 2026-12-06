@@ -11,7 +11,7 @@ import { snapshotAttributes } from '../engine/history';
 
 import { ownScoutQuality, refreshOwnEstimates } from './potentialKnowledge';
 import { CalendarEngine } from '../engine/calendar';
-import { drawRound, roundWinners, simulateCupTie } from '../engine/cup';
+import { drawRound, nextRoundIds, roundWinners, simulateCupTie } from '../engine/cup';
 import { RatingResult, RatingType, runRatingCeremony, ratingTendencies } from '../engine/development';
 import { youthCharacterRound } from './mentorGame';
 import { economyScale, euroMoneyFactor, yearOf } from '../engine/economy';
@@ -183,7 +183,7 @@ export function processDayEvents(g: Game, ui: DayUi, todaysEvents: CalendarEvent
             cup.currentRoundIndex = ri + 1;
             // Neues Verfahren: Ziehung am eigenen Termin (game/cupDraw.ts).
             if (!hasScheduledDraw(cup, ri + 1)) {
-              drawRound(cup, ri + 1, roundWinners(round), mid);
+              drawRound(cup, ri + 1, nextRoundIds(cup, ri), mid);
               pushMessage(g.messages, cupNextDrawMessage(cup, g.clubs, mid, ri + 1, today));
             }
           } else {

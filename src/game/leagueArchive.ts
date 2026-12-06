@@ -140,7 +140,7 @@ export function euroClubSet(cup: CupState | null | undefined): Set<string> {
 export function packLegs(t: CupTie): ArchLegs | null {
   const l = t.legs;
   if (!l || l.length < 2 || !l[1].played) return null;
-  return [l[0].homeGoals ?? 0, l[0].awayGoals ?? 0, t.id.startsWith('cup_') ? 2 : t.awayGoalsWin ? 1 : 0];
+  return [l[0].homeGoals ?? 0, l[0].awayGoals ?? 0, t.id.startsWith('cup_') && l[0].decision === 'aet' ? 2 : t.awayGoalsWin ? 1 : 0];
 }
 
 /** Gruppentabelle (Abschluss-Reihenfolge, sonst Punkte/Tordifferenz) als Zeilen. */
