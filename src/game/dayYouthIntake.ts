@@ -57,7 +57,7 @@ export function youthIntakeDaily(g: Game, today: string): void {
       // 2) Jahrgangsabschluss: A-Jugend (nun ≥20) verlässt die Akademie –
       //    die Besten werden hochgezogen, der Rest verlässt den Verein.
       // Eigener Verein: ohne Folgevertrag kein automatisches Hochziehen (Wunsch Pascal; Sims mit simAutoManage wie bisher).
-      const grad = graduateYouth(club, g.players, g.youthPlayers, isMine, clubSquadSize(g, club).target + 1, yearNow, !(isMine && !(g as any).simAutoManage));
+      const grad = graduateYouth(club, g.players, g.youthPlayers, isMine, ((s) => Math.min(s.target + 1, s.max))(clubSquadSize(g, club)), yearNow, !(isMine && !(g as any).simAutoManage));
       for (const rp of grad.released) if (legendIds(g).has(rp.id)) keepInWorld(g, rp, club, true); // Starspieler ohne Vertrag spielen unterklassig weiter (game/abroadMove.ts)
       // 3) Neuer jüngster Jahrgang (G-Jugend/Bambini, 7 Jahre) rückt nach.
       const cohort = academyIntake(club, today, `${yearNow}`);
