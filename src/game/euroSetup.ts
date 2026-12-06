@@ -12,6 +12,7 @@ import { accessSlots, euroCompName, euroFormat, type EuroFormat } from '../data/
 import { seasonLabel } from '../engine/calendar';
 import { MIN_GAP_DAYS, WANT_GAP_DAYS } from '../data/matchCalendarRules';
 import { findSlot } from '../engine/fixtureRules';
+import { isIntlBreakDay } from '../data/intlCalendar';
 import type { CupRound, CupState, GameCalendar, LeagueTable } from '../types';
 
 export const EURO_COMPS: EuroCompId[] = ['ec', 'cwc', 'uefa'];
@@ -55,12 +56,12 @@ export function scheduleFormat(fmt: EuroFormat, startYear: number, avoid: Set<st
     d = addDays(d, delta <= 3 ? delta : delta - 7);
     const min = addDays(prev, WANT_GAP_DAYS);
     if (d < min) d = min;
-    const q = { preferred: d, weekdays: [fmt.weekday], from: min, maxShift: 10 };
+    const q = { preferred: d, weekdays: [fmt.weekday], from: min, maxShift: 10, skip: isIntlBreakDay }; // nie im Länderspielfenster
     let hit = findSlot({ ...q, rules: [{ busy: league, gap: leagueGap }, { busy: cup, gap: WANT_GAP_DAYS }] })
       ?? findSlot({ ...q, rules: [{ busy: league, gap: MIN_GAP_DAYS }, { busy: cup, gap: MIN_GAP_DAYS }] })
       ?? findSlot({ ...q, weekdays: [2, 3, 4], rules: [{ busy: league, gap: MIN_GAP_DAYS }, { busy: cup, gap: MIN_GAP_DAYS }] })
       ?? findSlot({ ...q, weekdays: [], maxShift: 21, rules: [{ busy: league, gap: MIN_GAP_DAYS }, { busy: cup, gap: MIN_GAP_DAYS }] });
-    if (!hit) { hit = d; while (avoid.has(hit) || cupDates?.has(hit)) hit = addDays(hit, 1); }
+    if (!hit) { hit = d; while (avoid.has(hit) || cupDates?.has(hit) || isIntlBreakDay(hit)) hit = addDays(hit, 1); }
     prev = hit;
     return hit;
   }));

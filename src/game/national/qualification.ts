@@ -19,7 +19,8 @@
 // Gruppengröße passt sich den Terminen an (Hin- und Rück, sonst nur Hinspiele).
 // =============================================================================
 import type { Game } from '../state';
-import { NATION_BY_CODE, confOf, intlWindowPlan, tournamentsOfYear, wmQuota, type Conf, type TournamentDef, type TournamentKind } from '../../data/nationalTeams';
+import { intlWindowPlan } from '../../data/intlCalendar';
+import { NATION_BY_CODE, confOf, tournamentsOfYear, wmQuota, type Conf, type TournamentDef, type TournamentKind } from '../../data/nationalTeams';
 import { KIND_CONF, KIND_SHORT, cupsStartingIn, nationsLeagueYear } from '../../data/continentalCups';
 import { addDaysISO } from '../../engine/trainingPlan';
 import { hashStr, mulberry32, simMatchGoals } from '../../engine/leagues';
@@ -79,7 +80,8 @@ function datesBetween(from: string, until: string): number {
   let n = 0;
   for (let y0 = yearOf(from) - 1; y0 <= yearOf(until); y0++) {
     for (const w of intlWindowPlan(y0)) {
-      const d = iso(w.year, w.month, w.from + 3);
+      if (w.friendly) continue;
+      const d = iso(w.year, w.month, w.from);
       if (d >= from && d <= until) n += w.games;
     }
   }
