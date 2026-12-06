@@ -12,9 +12,8 @@
 //   Marokko, 2034 Saudi-Arabien im Winter wie 2022, EM 2028 Britische Inseln, 2032
 //   Italien/Türkei, danach Juni/Juli mit gezogenem Gastgeber).
 // • Kaderzahl: 22 Spieler bis 2000/01, 23 bis 2020, 26 ab der EM 2021 und WM 2022.
-// • Länderspieltermine: bis 1995 einzelne Mittwoche (Sep, Okt, Nov, Mär, Apr), ab
-//   1996 Doppel-Fenster (Sa + Mi) im Sep, Okt, Nov und Mär – die Liga pausiert dann
-//   meist (das Spiel wählt Wochen ohne eigenes Ligaspiel, sonst den Mittwoch).
+// • Länderspieltermine je Epoche: data/intlCalendar.ts (feste Fenster, Liga/Pokal/
+//   Europapokal pausieren ab 1996/97 an Doppelspieltagen).
 // =============================================================================
 import { WORLD_NATIONS } from './worldNations';
 
@@ -261,19 +260,6 @@ export function wmQuota(teams: number, year?: number): Partial<Record<Conf, numb
   if (teams <= 24) return WM_QUOTA[1994];
   if (teams <= 32) return WM_QUOTA[2022];
   return { UEFA: 16, CONMEBOL: 6, CAF: 9, AFC: 8, CONCACAF: 3, OFC: 1 };
-}
-
-/** Länderspieltermine einer Saison (Startjahr y0): [Monat, Tag-Untergrenze] je Fenster + Anzahl Spiele. */
-export function intlWindowPlan(y0: number): { month: number; year: number; from: number; games: number }[] {
-  const y1 = y0 + 1;
-  if (y0 < 1996) return [
-    { month: 9, year: y0, from: 5, games: 1 }, { month: 10, year: y0, from: 8, games: 1 }, { month: 11, year: y0, from: 8, games: 1 },
-    { month: 3, year: y1, from: 20, games: 1 }, { month: 4, year: y1, from: 15, games: 1 },
-  ];
-  return [
-    { month: 9, year: y0, from: 1, games: 2 }, { month: 10, year: y0, from: 5, games: 2 }, { month: 11, year: y0, from: 8, games: 2 },
-    { month: 3, year: y1, from: 18, games: 2 },
-  ];
 }
 
 /** Bezeichnung eines Länderspiels im Jahr (Qualifikation für das nächste Turnier, ab 2018 Nations League im Herbst). */

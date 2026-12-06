@@ -1,8 +1,8 @@
 // =============================================================================
 // NATIONALMANNSCHAFTEN – Ablauf (Wunsch Pascal, #36). Optionales `game.national`.
 // -----------------------------------------------------------------------------
-// • Länderspielfenster je Saison (data/nationalTeams.ts `intlWindowPlan`): das
-//   Spiel sucht Termine ohne eigenes Pflichtspiel; alle Nationen spielen (Paarung
+// • Länderspielfenster je Saison fest nach Epoche (data/intlCalendar.ts `intlWindows`;
+//   Liga, Pokal und Europapokal pausieren ab 1996/97 darin); alle Nationen spielen (Paarung
 //   im Verband), Aufgebote aus der Spielwelt, Länderspiele/Tore an `Player.intl`.
 //   Abgestellte Spieler sind vom Vortag bis zum letzten Spiel `availability =
 //   'international'` (fehlen bei Spielen ihres Vereins), danach weniger frisch.
@@ -23,7 +23,7 @@
 import { intlExperience } from '../../engine/experience';
 import type { Player } from '../../types';
 import type { Game } from '../state';
-import { NATION_BY_CODE, confOf, nationExists, intlMatchLabel, intlWindowPlan, squadSizeOf, tournamentsOfYear, type TournamentKind } from '../../data/nationalTeams';
+import { NATION_BY_CODE, confOf, nationExists, intlMatchLabel, squadSizeOf, tournamentsOfYear, type TournamentKind } from '../../data/nationalTeams';
 import { activeNations, allStrengths, candidatesByNation, pickSquad, startingXI, type Cand } from './pool';
 import { buildTournament, STAGE_LABEL, type NtMatch, type Tournament } from './tournament';
 import { CHAMP_LABEL, KIND_CONF, KIND_SHORT, cupsStartingIn, isChampionResult } from '../../data/continentalCups';
@@ -33,7 +33,7 @@ import { ageStrengths, pickAgeSquad } from './youthPool';
 import { HISTORIC_TOURNAMENTS } from '../../data/nationalHistory';
 import type { TournamentDef } from '../../data/nationalTeams';
 import { addDaysISO } from '../../engine/trainingPlan';
-import { ownFixtures } from '../trainingWeek';
+import { intlWindows } from '../../data/intlCalendar';
 import { hashStr, mulberry32, simMatchGoals } from '../../engine/leagues';
 import { makeMessage, pushMessage } from '../../engine/messages';
 import { injuryRateScale, rollInjury } from '../../engine/injuries';
@@ -53,7 +53,11 @@ import { archiveTournament, type PastTournament } from './tournamentArchive';
 import { fillById } from './fill';
 import { campaignField, finishCampaigns, planCampaigns, playCampaignDate, type NlSeed, type QualCampaign } from './qualification';
 
-export interface IntlWindow { from: string; dates: string[]; matches: NtMatch[]; label: string; squads: Record<string, string[]>; done?: boolean }
+export interface IntlWindow {
+  from: string; dates: string[]; matches: NtMatch[]; label: string; squads: Record<string, string[]>; done?: boolean;
+  /** Reiner Freundschafts-Termin (August/Februar/November 1998–2013): keine Qualifikation. */
+  fr?: boolean;
+}
 export interface TournamentRecord { kind: TournamentKind; year: number; place: string; winner: string; runnerUp: string; home: string; topScorer?: [string, string, number] }
 export interface NationalState {
   v: 1;
@@ -94,37 +98,17 @@ export function nationalSeason(g: Game): NationalState {
 // -----------------------------------------------------------------------------
 function planWindows(g: Game): IntlWindow[] {
   const y0 = parseInt(g.season.slice(0, 4), 10);
-  const out: IntlWindow[] = [];
   const today = g.calendar.currentDate;
-  const fx = ownFixtures(g, `${y0}-08-01`, `${y0 + 1}-05-31`);
-  // Pokal-/Europapokalrunden zählen schon vor der Auslosung (der eigene Verein könnte spielen).
-  const rounds = new Set<string>();
-  for (const r of g.cup?.rounds ?? []) if (r.date) rounds.add(r.date);
-  for (const cup of Object.values(g.euroCups ?? {})) for (const r of cup?.rounds ?? []) { if ((r as { date?: string }).date) rounds.add((r as { date: string }).date); for (const t of r.ties ?? []) rounds.add(t.date); }
-  const busy = (d: string) => fx.has(d) || rounds.has(d);
   const nextT = nextTournamentKind(y0);
-  for (const w of intlWindowPlan(y0)) {
-    const first = `${w.year}-${String(w.month).padStart(2, '0')}-${String(w.from).padStart(2, '0')}`;
-    let dates: string[] | null = null;
-    for (let k = 0; k < 24 && !dates; k++) {
-      const d = addDaysISO(first, k);
-      const wd = new Date(`${d}T00:00:00Z`).getUTCDay();
-      if (w.games === 2 && wd === 6) {
-        const wed = addDaysISO(d, 4);
-        if (![-1, 0, 1, 2, 3, 4, 5].some((o) => busy(addDaysISO(d, o)))) dates = [d, wed];
-      } else if (w.games === 1 && wd === 3) {
-        if (![-1, 0, 1].some((o) => busy(addDaysISO(d, o)))) dates = [d];
-      }
-    }
-    if (!dates) {
-      // Kein freies Wochenende: nur der Mittwoch ohne eigenes Spiel.
-      for (let k = 0; k < 28 && !dates; k++) {
-        const d = addDaysISO(first, k);
-        if (new Date(`${d}T00:00:00Z`).getUTCDay() === 3 && ![-1, 0, 1].some((o) => busy(addDaysISO(d, o)))) dates = [d];
-      }
-    }
-    if (!dates || dates[dates.length - 1] < today) continue;
-    out.push({ from: addDaysISO(dates[0], dates.length > 1 ? -5 : -1), dates, matches: [], label: intlMatchLabel(dates[0], nextT), squads: {} });
+  const out: IntlWindow[] = [];
+  // Feste Termine je Epoche: Liga/Pokal/Europapokal richten sich danach (data/intlCalendar.ts).
+  for (const w of intlWindows(y0)) {
+    if (w.to < today) continue;
+    out.push({
+      from: w.from, dates: [...w.dates], matches: [], squads: {},
+      label: w.friendly ? 'Freundschaftsspiel' : intlMatchLabel(w.dates[0], nextT),
+      ...(w.friendly ? { fr: true } : {}),
+    });
   }
   return out;
 }
@@ -162,7 +146,13 @@ function startWindow(g: Game, st: NationalState, w: IntlWindow): void {
   // Kopie: die eigene Nation des Nationaltrainers spielt mit deinem Aufgebot (game/national/nationalPick.ts).
   const strength = new Map(allStrengths(g, w.from));
   const r = mulberry32(hashStr(`${g.season}|${w.dates[0]}|lsp`));
-  const nats = activeNations(year).filter((c) => strength.has(c));
+  // Nationen bei einem laufenden Turnier (WM/EM/Kontinentalturnier, Abstellung am Stück) spielen kein Fenster.
+  const atTourney = new Set<string>();
+  for (const t of [st.tourn, ...(st.cups ?? [])]) {
+    if (!t || t.spread || isYouthKind(t.kind)) continue;
+    if (w.dates[w.dates.length - 1] >= addDaysISO(t.start, -7) && w.from <= t.end) for (const c of t.teams) atTourney.add(c);
+  }
+  const nats = activeNations(year).filter((c) => strength.has(c) && !atTourney.has(c));
   const size = Math.min(23, squadSizeOf(year));
   const squads = new Map<string, Cand[]>();
   for (const n of nats) {
@@ -175,7 +165,7 @@ function startWindow(g: Game, st: NationalState, w: IntlWindow): void {
   for (const date of w.dates) {
     // Erst Qualifikation/Nationenliga (qualification.ts), dann Freundschaftsspiele im Verband (Zufall je Termin).
     const busy = new Set<string>();
-    for (const m of playCampaignDate(st, date, (c) => strength.get(c) ?? 60, r, busy)) {
+    if (!w.fr) for (const m of playCampaignDate(st, date, (c) => strength.get(c) ?? 60, r, busy)) {
       m.scorers = [...pickScorers(squads.get(m.a) ?? [], m.a, m.ga, r), ...pickScorers(squads.get(m.b) ?? [], m.b, m.gb, r)];
       w.matches.push(m);
     }

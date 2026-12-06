@@ -17,7 +17,8 @@ import { buildTournament, type NtMatch } from '../src/game/national/tournament';
 import {
   createRanking, eloDelta, eloK, expected, goalMul, rankHistory, rankingDaily, rankingOf, rankingRows, worldRank, type NatRanking,
 } from '../src/game/national/ranking';
-import { NATION_BY_CODE, baseStrength, confOf, intlMatchLabel, intlWindowPlan, tournamentsOfYear } from '../src/data/nationalTeams';
+import { NATION_BY_CODE, baseStrength, confOf, intlMatchLabel, tournamentsOfYear } from '../src/data/nationalTeams';
+import { intlWindowPlan } from '../src/data/intlCalendar';
 import { eloTarget } from '../src/data/eloAnchors';
 import { addDaysISO } from '../src/engine/trainingPlan';
 import { hashStr, mulberry32, simMatchGoals } from '../src/engine/leagues';

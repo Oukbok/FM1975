@@ -3675,8 +3675,12 @@ Hat ein Land nicht genug Spieler in der Spielwelt, füllt der Verband sein Aufge
 Die **Stärke** einer Nation ist die Startelf aus ihrem Aufgebot. Spielt der Großteil ihrer Spieler außerhalb der Spielwelt (Südamerika, Afrika, Asien), zählt die Grundstärke des Landes mehr.
 
 ## Länderspielpausen
-- **Bis 1995** einzelne Mittwochs-Länderspiele im September, Oktober, November, März und April.
-- **Ab 1996** Doppel-Fenster (Samstag + Mittwoch) im September, Oktober, November und März – die Liga pausiert dann.
+Die Termine folgen dem Länderspielkalender der jeweiligen Zeit:
+- **Bis 1995/96:** einzelne Länderspiele mittwochs im September, Oktober, November, März und April. Die Liga spielt samstags weiter; abgestellt wird Dienstag und Mittwoch.
+- **1996/97 bis 2013/14:** Doppel-Fenster mit zwei Spielen (Samstag + Mittwoch, ab 2010 Freitag + Dienstag) im September und Oktober, im März und Juni, wenn im Sommer kein Turnier ist, und im November vor einem Turnier (Entscheidungsspiele). Die Liga pausiert an diesen Wochenenden. Dazu einzelne Freundschafts-Mittwoche im August (ab 1998), Februar und November.
+- **2014/15 bis 2025/26:** Fenster von Montag bis Dienstag der Folgewoche mit zwei Spielen im September, Oktober, November, März und – ohne Turnier – im Juni. 2020/21 gab es drei Spiele je Fenster, im September 2021 ebenso. Wegen der WM im Winter 2022 spielten die Nationen im Juni 2022 viermal, im September spät, im Oktober und November gar nicht.
+- **Ab 2026/27:** ein langes Fenster Ende September bis Anfang Oktober (16 Tage, vier Spiele), dazu November, März und – ohne Turnier – Juni mit je zwei Spielen.
+Fällt ein Fenster in eine WM oder EM, entfällt es. Nationen, die gerade bei einem Turnier sind, spielen in einem Fenster nicht mit. Freundschafts-Termine bleiben Freundschaftsspiele.
 In den Fenstern laufen zuerst die **Qualifikationsgruppen** und die **Nationenliga**; wer gerade kein solches Spiel hat, bestreitet ein Freundschaftsspiel.
 
 ## Qualifikation
@@ -3684,7 +3688,7 @@ Jedes Turnier mit Qualifikation (WM je Kontinent, EM, Afrika-, Asien- sowie Nord
 
 ## Nationenliga
 Ab 2018 spielt Europa im Herbst gerader Jahre die **Nationenliga**: Ligen A bis D mit Vierergruppen (2018 kleiner), Hin und Rück. Die Gruppensieger der Liga A spielen im Folgejahr die Endrunde (Halbfinale, Finale), Gruppensieger steigen auf, Gruppenletzte ab. Nord- und Mittelamerika hat ab 2019 eine eigene Nationenliga (Ligen A bis C, Endrunde im Folgejahr).
-Das Spiel legt die Termine in Wochen ohne dein eigenes Pflichtspiel. Abgestellte Spieler fehlen dir vom Vortag (Doppel-Fenster: ab Montag) bis zum letzten Spiel, kommen weniger frisch zurück und können sich verletzen (selten).
+Liga (1. und 2. Ebene), Landespokal, Europapokal und Nachholspiele werden nie in ein Fenster gelegt. Abgestellte Spieler fehlen dir vom Beginn des Fensters (einzelne Termine: Vortag; Doppel-Fenster bis 2013: zwei Tage vor dem ersten Spiel; ab 2014: Montag) bis zum letzten Spiel, kommen weniger frisch zurück und können sich verletzen (selten).
 
 ## WM und EM
 Gastgeber, Termine und Teilnehmerzahl wie historisch: EM 1976 mit 4 Teams, 1980–1992 mit 8, 1996–2012 mit 16, ab 2016 mit 24; WM 1978 mit 16, 1982–1994 mit 24, 1998–2022 mit 32, ab 2026 mit 48. Der **Modus** folgt der Geschichte: WM 1978 mit einer Zwischenrunde in zwei Vierergruppen (Sieger ins Finale, Zweite um Platz 3), WM 1982 mit vier Dreiergruppen und Halbfinale, ab 1986 K.-o. ab dem Achtelfinale (mit den besten Dritten). Die K.-o.-Runden folgen dem festen **Turnierbaum** der Verbände (1A gegen 2B, die besten Dritten nach den damaligen Tabellen), gelost wird mit **Töpfen** (Gastgeber und Gesetzte in Topf 1, bei der WM höchstens ein Team je Kontinent in einer Gruppe, aus Europa zwei). Ein **Spiel um Platz 3** gibt es bei jeder WM und bei der EM bis 1980. Bei Gleichstand nach 90 Minuten: Verlängerung und Elfmeterschießen, bei EM 1996/2000 und WM 1998/2002 mit **Golden Goal** (das erste Tor entscheidet), bei der EM 2004 mit **Silver Goal**. Ab 1994 zählt ein Sieg drei Punkte. Die Teilnehmer kommen aus der Qualifikation (siehe unten), bei der WM mit den historischen Plätzen je Kontinent; der Weltmeister ist bis 2002 ohne Qualifikation dabei. Kader: 22 Spieler bis 2000, 23 bis 2020, 26 ab 2021. Die WM 2022 in Katar läuft im Winter – die Liga pausiert dafür.

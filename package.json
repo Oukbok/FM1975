@@ -28,6 +28,7 @@
     "test:registration": "node scripts/run-ts.mjs tests/registration-test.ts",
     "test:national": "node scripts/run-ts.mjs tests/national-test.ts",
     "test:ranking": "node scripts/run-ts.mjs tests/ranking-test.ts",
+    "test:intlcalendar": "node scripts/run-ts.mjs tests/intl-calendar-test.ts",
     "test:supercup": "node scripts/run-ts.mjs tests/supercup-test.ts",
     "test:private": "node scripts/run-ts.mjs tests/private-test.ts",
     "test:matchdnd": "node tests/match-dnd.mjs",
