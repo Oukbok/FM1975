@@ -50,18 +50,32 @@ export function OptionsBox({ settings, onSettings, speed, onSpeed }: {
   );
 }
 
-/** Tempo-Knöpfe neben Pause/Vorspulen (Wunsch Pascal 12/2026): vier Stufen, je Stufe ein Dreieck mehr. */
-export function SpeedButtons({ speed, onSpeed }: { speed: TextSpeed; onSpeed: (s: TextSpeed) => void }) {
+/** Tempo-Kacheln links unten (Wunsch Pascal 12/2026, Mockup 4 „Kacheln mit Wort“): ganz links Pause,
+ *  dann drei Stufen, je Stufe ein Dreieck mehr. Eine Stufe wählen setzt das Spiel fort. */
+export function SpeedButtons({ speed, paused, onSpeed, onPause }: {
+  speed: TextSpeed; paused: boolean; onSpeed: (s: TextSpeed) => void; onPause: () => void;
+}) {
   return (
-    <div className="tm-speedseg" role="radiogroup" aria-label="Tempo des Tickers">
-      {SPEEDS.map((s, i) => (
-        <button key={s} type="button" role="radio" aria-checked={speed === s} className={speed === s ? 'on' : ''}
-          title={`Tempo: ${SPEED_LABEL[s]}`} onClick={() => onSpeed(s)}>
-          <svg viewBox={`0 0 ${8 * (i + 1) + 2} 12`} width={8 * (i + 1) + 2} height={12} aria-hidden>
-            {Array.from({ length: i + 1 }, (_, k) => <polygon key={k} points={`${k * 8 + 1},1 ${k * 8 + 9},6 ${k * 8 + 1},11`} fill="currentColor" />)}
-          </svg>
-        </button>
-      ))}
+    <div className="tm-spd" role="radiogroup" aria-label="Tempo des Tickers">
+      <button type="button" role="radio" aria-checked={paused} className={`tm-spd-pause ${paused ? 'on' : ''}`}
+        aria-label={paused ? 'Weiter' : 'Pause'} onClick={onPause}>
+        <svg viewBox="0 0 14 14" width={28} height={28} aria-hidden>
+          <rect x="2" y="1" width="3.6" height="12" rx="1" fill="currentColor" /><rect x="8.4" y="1" width="3.6" height="12" rx="1" fill="currentColor" />
+        </svg>
+        <span>Pause</span>
+      </button>
+      {SPEEDS.map((s, i) => {
+        const w = 11 * (i + 1) + 2;
+        return (
+          <button key={s} type="button" role="radio" aria-checked={!paused && speed === s} className={!paused && speed === s ? 'on' : ''}
+            aria-label={`Tempo: ${SPEED_LABEL[s]}`} onClick={() => onSpeed(s)}>
+            <svg viewBox={`0 0 ${w} 14`} width={w * 2} height={28} aria-hidden>
+              {Array.from({ length: i + 1 }, (_, k) => <polygon key={k} points={`${k * 11 + 1},1 ${k * 11 + 12},7 ${k * 11 + 1},13`} fill="currentColor" />)}
+            </svg>
+            <span>{SPEED_LABEL[s]}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

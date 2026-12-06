@@ -10,7 +10,8 @@ import type { SimEvent } from '../../engine/match/types';
 import { plainText, type Line, type Narrator } from '../../data/ticker/narrator';
 
 export type TextSpeed = 'langsam' | 'normal' | 'schnell' | 'rasant';
-export const SPEEDS: TextSpeed[] = ['langsam', 'normal', 'schnell', 'rasant'];
+/** Wählbare Stufen (seit 12/2026 ohne „langsam“; der Typ behält es für alte Einstellungen). */
+export const SPEEDS: TextSpeed[] = ['normal', 'schnell', 'rasant'];
 
 const TIMING: Record<TextSpeed, { base: number; perChar: number; suspense: number; quiet: number }> = {
   // Wunsch Pascal: Text muss gut lesbar sein – alle Stufen deutlich ruhiger als zuvor.

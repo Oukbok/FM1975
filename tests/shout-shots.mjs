@@ -65,7 +65,7 @@ await page.click('button:has-text("Textmodus")');
 await page.waitForTimeout(1200);
 // Tempo rasant
 await page.click('.tm-act-grid >> text=Einstellungen');
-await page.locator('.tm-speed input[type=range]').fill('3');
+await page.locator('.tm-speed input[type=range]').fill('2');
 await page.click('.tm-act-grid >> text=Einstellungen');
 const confirmStop = async () => {
   if (!(await page.locator('.tm-cs').isVisible().catch(() => false))) return null;
@@ -74,8 +74,8 @@ const confirmStop = async () => {
 };
 
 const clock = async () => parseInt(await page.locator('.tm-clock-txt b').innerText().catch(() => '0'), 10) || 0;
-const pause = async () => { if (!(await page.locator('.ms-pill:has-text("Pause")').isVisible().catch(() => false))) await page.click('.tm-rbtn >> nth=0'); };
-const play = async () => { if (await page.locator('.ms-pill:has-text("Pause")').isVisible().catch(() => false)) await page.click('.tm-rbtn >> nth=0'); };
+const pause = async () => { if (!(await page.locator('.ms-pill:has-text("Pause")').isVisible().catch(() => false))) await page.click('.tm-spd-pause'); };
+const play = async () => { if (await page.locator('.ms-pill:has-text("Pause")').isVisible().catch(() => false)) await page.click('.tm-spd-pause'); };
 async function runTo(min) {
   await play();
   for (let i = 0; i < 1200; i++) {

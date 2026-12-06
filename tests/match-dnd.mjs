@@ -47,7 +47,7 @@ const dragTo = async (from, to) => {
   await page.waitForTimeout(400);
 };
 // Pause, damit der Ticker nicht weiterläuft
-await page.click('.tm-rbtn').catch(() => {});
+await page.click('.tm-spd-pause').catch(() => {});
 await page.waitForTimeout(300);
 const fieldRows = page.locator('.tm-lt-body .tm-lt-row.dnd:not(.bench)');
 const benchRows = page.locator('.tm-lt-body .tm-lt-row.bench.dnd');

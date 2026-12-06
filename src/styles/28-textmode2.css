@@ -120,6 +120,21 @@
 .tm-tk-ico .ms-card { margin-top: 3px; }
 .tm-tk-crest { line-height: 0; }
 .tm-tk-txt { color: var(--text-2); min-width: 0; }
+/* Angriffsstufen als Leiter (Wunsch Pascal 12/2026): Punkt in der Stufenfarbe + Wort, Linie verbindet die Stufen */
+.tm-st-g { position: relative; display: grid; grid-template-columns: 92px minmax(0, 1fr); column-gap: 12px; align-items: start; }
+.tm-st-g + .tm-st-g { padding-top: 6px; }
+.tm-st-k {
+  display: flex; align-items: center; gap: 8px; height: 1.38em; font-family: var(--font-display); font-weight: 600; font-size: 13px;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); white-space: nowrap;
+}
+.tm-st-k::before { content: ''; position: relative; z-index: 1; flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--st); box-shadow: 0 0 0 3px var(--paper-sheet); }
+.tm-st-g.s1 { --st: var(--chance-1); } .tm-st-g.s2 { --st: var(--chance-2); } .tm-st-g.s3 { --st: var(--chance-3); }
+.tm-st-g::after { content: ''; position: absolute; left: 5px; top: 0; bottom: -6px; width: 1px; background: var(--border); }
+.tm-st-g:first-child::after { top: 0.7em; }
+.tm-st-g:last-child::after { bottom: auto; height: 0.7em; }
+.tm-st-g:only-child::after { display: none; }
+.tm-st-l { min-width: 0; }
+.tm-st-tail { margin: 4px 0 0 104px; }
 .tm-tk-line + .tm-tk-line, .tm-tk-line + .tm-tk-susp, .tm-tk-susp + .tm-tk-line { margin-top: 2px; }
 .tm-tk-row.fresh .tm-tk-line:last-child { color: var(--text); }
 .tm-tk-line.k-goal { color: var(--text); font-weight: 600; }
@@ -191,20 +206,18 @@
 .tm-tb-pl em.dn { color: var(--neg); }
 
 /* Knöpfe unten rechts */
-.tm-actions { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: center; }
-.tm-act-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.tm-act-grid .ms-btn { justify-content: center; font-family: var(--font-display); font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; font-size: var(--fs-l); padding: 10px 8px; border-radius: var(--r-m); }
-.ms-btn.on { border-color: var(--accent); }
-.tm-round { display: flex; gap: 12px; }
-/* Tempo-Knöpfe (OptionsBox.tsx SpeedButtons): vier Stufen im sechsten Feld des Knopf-Rasters */
-.tm-speedseg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--btn-border); border-radius: var(--r-m); overflow: hidden; background: var(--btn-bg); }
-.tm-speedseg button { display: inline-flex; align-items: center; justify-content: center; border: none; border-left: 1px solid var(--btn-border); background: transparent; color: var(--text-3); cursor: pointer; padding: 0; }
-.tm-speedseg button:first-child { border-left: none; }
-.tm-speedseg button:hover { background: var(--btn-bg-hover); color: var(--text); }
-.tm-speedseg button.on { background: var(--btn-on-bg); color: var(--btn-on-text); }
-.tm-rbtn { width: 72px; height: 72px; border-radius: 50%; border: 1px solid var(--border); background: var(--panel-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-.tm-rbtn:hover:not(:disabled) { border-color: var(--accent); }
-.tm-rbtn:disabled { opacity: 0.4; cursor: default; }
+.tm-actions { flex: 0 0 auto; display: flex; gap: 14px; align-items: stretch; }
+.tm-act-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tm-act-grid .ms-btn { justify-content: center; gap: 8px; font-family: var(--font-display); font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; font-size: var(--fs-l); padding: 10px 8px; border-radius: var(--r-m); }
+/* Tempo-Kacheln (Wunsch Pascal 12/2026, Mockup 4): Pause ganz links + 3 Stufen, groß mit Wort */
+.tm-spd { flex: 0 0 50%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tm-spd button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 100px; padding: 0;
+  border: 1px solid var(--btn-border); border-radius: var(--r-m); background: var(--btn-bg); color: var(--text-3); cursor: pointer;
+}
+.tm-spd button span { font-family: var(--font-display); font-weight: 600; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; }
+.tm-spd button:hover:not(.on) { background: var(--btn-bg-hover); color: var(--text); }
+.tm-spd button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .tm-opt-pop { position: absolute; right: 0; bottom: 104px; width: 760px; z-index: 6; box-shadow: var(--shadow-lg); }
 .tm-options { padding-bottom: 8px; }
 .tm-opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; padding: 14px 18px; }

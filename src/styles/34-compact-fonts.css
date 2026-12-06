@@ -2283,6 +2283,7 @@
 [data-fs] .tm-tabs button { font-size: var(--fs-xl); }
 [data-fs] .tm-tk-head { font-size: var(--fs-m); }
 [data-fs] .tm-tk-row { font-size: 19px; }
+[data-fs] .tm-st-k { font-size: 17.6px; }
 [data-fs] .tm-tk-goal { font-size: 20px; }
 [data-fs] .tm-tk-susp { font-size: 30px; }
 [data-fs] .tm-ref-grid { font-size: 17.6px; }
@@ -2298,6 +2299,7 @@
 [data-fs] .tm-tb-row.head { font-size: var(--fs-m); }
 [data-fs] .tm-tb-pl em { font-size: var(--fs-s); }
 [data-fs] .tm-act-grid .ms-btn { font-size: var(--fs-l); }
+[data-fs] .tm-spd button span { font-size: 17.6px; }
 [data-fs] .tm-check { font-size: 17.6px; }
 [data-fs] .tm-speed { font-size: 17.6px; }
 [data-fs] .tm-cs-title { font-size: 24px; }
@@ -2368,6 +2370,10 @@
 [data-fs] .mrs-gc-h { font-size: 15px; }
 [data-fs] .mrs-gc.nil .mrs-gc-w { font-size: 22px; }
 [data-fs] .mrs-gc.nil .mrs-gc-h { font-size: 17.6px; }
+[data-fs] .mrs-table-h { font-size: var(--fs-l); }
+[data-fs] .mrs-table-h span { font-size: 17.6px; }
+[data-fs] .mrs-tr { font-size: var(--fs-m); }
+[data-fs] .mrs-tr.hd { font-size: var(--fs-s); }
 [data-fs] .mrs-feed .tm-tk-row { font-size: 17.6px; }
 [data-fs] .mrs-feed .tm-tabs button { font-size: 17.6px; }
 [data-fs] .mrs-feed .tm-tk-goal { font-size: 17.6px; }
