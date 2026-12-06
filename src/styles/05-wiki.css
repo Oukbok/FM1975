@@ -1,39 +1,86 @@
 /* =============================================================================
-   ENTWICKLER-WIKI (views/wiki/WikiView.tsx)
-   Links eine Box „Kapitel“ mit Suche + Akkordeon (Kapitel → Artikel), rechts der
-   Artikel über zwei Spalten. Alle Artikel nutzen dieselbe Typografie (.wiki-*),
-   Größen relativ zur Grundschrift von .wiki-body (16 px, 22-pages.css).
+   WIKI / SPIELHILFE „Handbuch“ (views/wiki/WikiView.tsx; Mockup 4 „Handbuchblatt auf dem
+   Tisch“, Wahl Pascal 6.12.2026): links die dunkelblaue Seitenleiste wie im Datensatz-Editor
+   (Suche, Kapitel mit Symbol, das offene Kapitel zeigt seine Artikel), rechts bleibt die
+   Tischplatte sichtbar und der Artikel liegt als Papierblatt darauf – zwei Spalten, wenn er
+   aufs Blatt passt, sonst eine Spalte mit Bildlauf; unten Blättern. Kopfleiste und Bereichskopf
+   des Spiels bleiben. Maße im Design-Raum 2560 × 1440. Alle Artikel nutzen dieselbe
+   Typografie (.wiki-*), Größen relativ zur Grundschrift von .wiki-body.
    ============================================================================= */
 
-/* --- Kapitel-Akkordeon ----------------------------------------------------- */
-.wk-nav .dbox-body { display: flex; flex-direction: column; overflow: hidden; }
-.wk-nav .wiki-search-d { flex: 0 0 auto; margin-bottom: 8px; }
-.wk-acc { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
-.wk-cat { border-bottom: 1px solid var(--border-soft); }
+/* Die Seite füllt die ganze Fläche unter dem Bereichskopf (ohne den Innenabstand von .app-main). */
+.wk-page {
+  display: flex; height: calc(100% + 28px); margin: -14px calc(-1 * var(--content-pad));
+  min-height: 0; font-family: var(--font-ui);
+}
+
+/* --- Seitenleiste ------------------------------------------------------------ */
+.wk-side {
+  width: 360px; flex: none; display: flex; flex-direction: column; min-height: 0;
+  background: var(--navy); color: var(--navy-ink); box-shadow: var(--desk-shadow); position: relative; z-index: 1;
+}
+.wk-side-head { flex: none; padding: 22px 28px 18px; border-bottom: 1px solid var(--navy-line); }
+.wk-side-title { font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1.1; letter-spacing: 1.6px; text-transform: uppercase; }
+.wk-side-sub { margin-top: 4px; font-size: 16px; color: var(--navy-ink-2); }
+.wk-search {
+  flex: none; display: flex; align-items: center; gap: 10px; height: 46px; margin: 16px 22px 8px; padding: 0 14px;
+  border: 1px solid var(--navy-line); border-radius: var(--r-s); background: rgba(var(--navy-ink-rgb), 0.10); color: var(--navy-ink-2); cursor: text;
+}
+.wk-search:focus-within { border-color: var(--navy-ink-2); }
+.wk-search .wiki-search-d {
+  flex: 1; min-width: 0; width: auto; height: 100%; padding: 0; border: 0; outline: 0; background: none;
+  font: inherit; font-size: 18px; color: var(--navy-ink);
+}
+.wk-search .wiki-search-d::placeholder { color: var(--navy-ink-2); }
+.wk-acc { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 6px 14px 14px; }
 .wk-cat-head {
-  display: flex; align-items: center; gap: 10px; width: 100%;
-  padding: 10px 6px; background: none; border: 0; cursor: pointer;
-  font: inherit; font-size: var(--fs-l); font-weight: 700; color: var(--text-2); text-align: left;
+  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 7px 14px; border-radius: var(--r-s); cursor: pointer; font-size: 18.5px; color: var(--navy-ink-2);
 }
-.wk-cat-head:hover { color: var(--text); background: rgba(var(--accent-rgb), 0.05); }
-.wk-cat.cur > .wk-cat-head { color: var(--text); }
+.wk-cat-head > svg { flex: none; opacity: 0.85; }
+.wk-cat-head:hover { color: var(--navy-ink); background: var(--navy-line); }
+.wk-cat-head:focus-visible, .wk-art:focus-visible { outline: 2px solid var(--navy-ink-2); outline-offset: -2px; }
+.wk-cat.cur > .wk-cat-head { color: var(--navy-ink); font-weight: 600; }
 .wk-cat-title { flex: 1 1 auto; min-width: 0; }
-.wk-cat-n { flex: 0 0 auto; font-size: var(--fs-m); font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.wk-chev {
-  flex: 0 0 auto; width: 7px; height: 7px; margin: 0 3px 0 1px;
-  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
-  transform: rotate(-45deg); transition: transform 0.15s ease;
-}
-.wk-cat.open .wk-chev { transform: rotate(45deg); margin-top: -4px; }
-.wk-arts { display: flex; flex-direction: column; padding: 0 0 8px; }
+.wk-cat-n { flex: 0 0 auto; font-size: 14px; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.wk-arts { display: flex; flex-direction: column; gap: 1px; padding: 2px 0 8px; }
 .wk-art {
-  display: block; width: 100%; padding: 7px 8px 7px 26px;
-  background: none; border: 0; cursor: pointer;
-  font: inherit; font-size: var(--fs-l); line-height: 1.35; color: var(--text-2); text-align: left;
+  all: unset; box-sizing: border-box; display: block; width: 100%; padding: 6px 14px 6px 45px; border-radius: var(--r-s);
+  cursor: pointer; font-size: 16.5px; line-height: 1.35; color: var(--navy-ink-2);
 }
-.wk-art:hover { color: var(--text); background: rgba(var(--accent-rgb), 0.05); }
-.wk-art.sel { color: var(--text); font-weight: 700; background: rgba(var(--accent-rgb), 0.09); }
-.wk-art-sub { color: var(--text-3); font-weight: 400; }
+.wk-art:hover { color: var(--navy-ink); background: var(--navy-line); }
+.wk-art.sel, .wk-art.sel:hover { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.wk-art-sub { opacity: 0.8; font-weight: 400; }
+.wk-none { padding: 14px; font-size: 17px; color: var(--navy-ink-2); }
+.wk-none.dark { color: var(--text-2); }
+
+/* --- Tisch mit dem Handbuchblatt ---------------------------------------------------- */
+.wk-desk { flex: 1; min-width: 0; display: flex; justify-content: center; padding: 34px 40px; }
+.wk-sheet {
+  width: 100%; max-width: 1500px; min-height: 0; display: flex; flex-direction: column; padding: 46px 70px 30px;
+  background: var(--akte-paper) left top / 627px 627px repeat, var(--paper-sheet); box-shadow: var(--desk-shadow); border-radius: 2px;
+}
+.wk-sheet-k {
+  flex: none; display: flex; justify-content: space-between; gap: 20px; padding-bottom: 12px; margin-bottom: 26px; border-bottom: 2px solid var(--navy);
+  font-size: 15px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-3);
+}
+.wk-sheet-title { flex: none; margin: 2px 0 26px; font-family: var(--font-display); font-weight: 700; font-size: 46px; line-height: 1.05; color: var(--navy); }
+.wk-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; font-size: 18.5px; }
+.wk-sheet-body .wiki-body { max-width: none; }
+.wk-sheet-body[data-cols="2"] { overflow: hidden; }
+.wk-sheet-body[data-cols="2"] > .wiki-body { columns: 2; column-gap: 56px; column-fill: auto; height: 100%; }
+.wk-sheet-body[data-cols="1"] > .wiki-body { max-width: 1180px; }
+.wk-sheet-body .wiki-h { break-after: avoid; }
+.wk-sheet-body .wiki-body > .wiki-h:first-child { margin-top: 0; }
+.wk-pager { flex: none; display: flex; justify-content: space-between; gap: 20px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-soft); }
+.wk-pg {
+  all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; max-width: 48%; cursor: pointer;
+  font-size: 15px; color: var(--text-3);
+}
+.wk-pg b { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 21px; font-weight: 600; color: var(--navy); }
+.wk-pg:hover b { color: var(--accent); }
+.wk-pg:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
+.wk-pg.r { align-items: flex-end; text-align: right; }
 
 /* --- Artikel --------------------------------------------------------------- */
 .wiki-body { max-width: 980px; color: var(--text); }
