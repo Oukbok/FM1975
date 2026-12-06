@@ -42,7 +42,7 @@ if (SAVE) {
   await page.click('text=Spiel laden');
   await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
   await page.waitForTimeout(1500);
-  const bf = page.locator('.bf-modal .bf-continue');
+  const bf = page.locator('.bfw .bf-continue');
   if (await bf.isVisible().catch(() => false)) await bf.click();
 } else await startNewGame(page, {});
 if (FONTS) { await page.waitForTimeout(1500); console.log('Schriften:', await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family).filter((v, i, a) => a.indexOf(v) === i).join(', '))); }

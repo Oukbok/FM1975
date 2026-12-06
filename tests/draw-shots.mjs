@@ -37,7 +37,7 @@ if (process.env.SAVE) {
   await page.click('text=Spiel laden');
   await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
   await page.waitForTimeout(1500);
-  const bf = page.locator('.bf-modal .bf-continue');
+  const bf = page.locator('.bfw .bf-continue');
   if (await bf.isVisible().catch(() => false)) await bf.click();
 } else {
   await startNewGame(page);

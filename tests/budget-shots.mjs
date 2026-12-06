@@ -40,7 +40,7 @@ async function run(w, h) {
     // 1) Neues Spiel: Briefing schließen → Budget öffnet sich.
     await startNewGame(page, { keepBriefing: true });
     await skipIntro(page);
-    await page.locator('.bf-modal .bf-continue').click();
+    await page.locator('.bfw .bf-continue').click();
     await page.locator('.bud-modal').waitFor({ state: 'visible', timeout: 5000 });
     await shot('1_fenster');
     // 2) Transfers erhöhen, Reserve wählen.

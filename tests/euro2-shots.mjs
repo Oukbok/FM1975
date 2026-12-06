@@ -37,14 +37,14 @@ await page.reload();
 await page.click('text=Spiel laden');
 await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
 await page.waitForTimeout(1500);
-for (const sel of ['.bf-modal .bf-continue', '.modal-close']) {
+for (const sel of ['.bfw .bf-continue', '.modal-close']) {
   const b = page.locator(sel).first();
   if (await b.isVisible().catch(() => false)) await b.click().catch(() => {});
 }
 const shot = async (name) => { const p = `${outDir}/${prefix}_${name}.png`; await page.screenshot({ path: p }); console.log('  ', p); };
 const visible = (sel) => page.locator(sel).first().isVisible().catch(() => false);
 const closeModals = async () => {
-  for (const sel of ['.bf-modal .bf-continue', '.modal-close']) {
+  for (const sel of ['.bfw .bf-continue', '.modal-close']) {
     const b = page.locator(sel).first();
     if (await b.isVisible().catch(() => false)) await b.click().catch(() => {});
   }

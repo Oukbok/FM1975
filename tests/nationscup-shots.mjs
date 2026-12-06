@@ -72,7 +72,7 @@ if (process.env.SAVE) {
   await startNewGame(page);
 }
 
-for (let k = 0; k < 4 && await page.locator('.pm-root, .bf-modal, .bud-modal').first().isVisible().catch(() => false); k++) {
+for (let k = 0; k < 4 && await page.locator('.pm-root, .bfw, .bud-modal').first().isVisible().catch(() => false); k++) {
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   const bf = page.locator('.bf-continue, .bud-confirm').first();
   if (await bf.isVisible().catch(() => false)) await bf.click({ timeout: 1000 }).catch(() => {});
