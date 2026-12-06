@@ -13,7 +13,10 @@ import Icon from '../../../components/Icon';
 import { FitnessIcon, FreshnessIcon, fitness100 } from '../../../components/status';
 import { grade } from '../../../engine/match/finish';
 import type { MatchSim } from '../../../engine/match/sim';
-import { isWarm, stopWarmUps, warmUp } from '../../../engine/match/sideline';
+import { isWarm, stopWarmUps, warmUp, WARM_DAY, WARM_ENERGY, WARM_MINUTES } from '../../../engine/match/sideline';
+
+/** Hover-Erklärung (Wunsch Pascal 12/2026): was Aufwärmen bringt, in Zahlen aus der Engine. */
+const WARM_TIP = `Aufwärmen: Nach ${WARM_MINUTES} Minuten ist der Spieler warm. Wird er dann eingewechselt, bringt er +${WARM_ENERGY} Energie (höchstens bis 100) und +${Math.round((WARM_DAY - 1) * 100)} % Tagesleistung mit. Wer länger als 10 Minuten an der Linie läuft, verliert langsam Energie. Ohne Aufwärmen gibt es keinen Abzug, nur den Bonus nicht.`;
 import { bench } from '../../../engine/match/state';
 import type { MPlayer, Side } from '../../../engine/match/types';
 import { vColor } from '../../../ui/format';
@@ -99,7 +102,7 @@ export function LineupBoard({ sim, mySide, view, act, onPlayer }: {
                 <span><FitnessIcon value={fitness100(b.p)} size={20} /></span>
                 {mine ? (
                   <button type="button" className={`tm-warm ${warming ? 'on' : ''} ${ready ? 'ready' : ''}`} disabled={closed}
-                    aria-label={warming ? 'Aufwärmen beenden' : 'Zum Aufwärmen schicken'}
+                    aria-label={warming ? 'Aufwärmen beenden' : 'Zum Aufwärmen schicken'} title={WARM_TIP}
                     onClick={() => act(() => warmUp(sim, mySide, b.id, !warming))}>
                     <Icon name="warmup" size={22} />
                   </button>
@@ -117,7 +120,7 @@ export function LineupBoard({ sim, mySide, view, act, onPlayer }: {
           <span className="tm-dim">{note ?? (anyWarm ? 'Aufgewärmte Spieler kommen frischer ins Spiel.' : 'Bankspieler auf einen Feldspieler ziehen = Wechsel. Symbol: aufwärmen.')}</span>
           {anyWarm
             ? <button type="button" className="ms-btn ghost" onClick={() => act(() => stopWarmUps(sim, mySide))}>Aufwärmen abbrechen</button>
-            : <button type="button" className="ms-btn ghost" disabled={closed || !benchList.length}
+            : <button type="button" className="ms-btn ghost" disabled={closed || !benchList.length} title={WARM_TIP}
                 onClick={() => act(() => { for (const b of benchList) warmUp(sim, mySide, b.id, true); })}>Alle Spieler aufwärmen</button>}
         </div>
       )}
