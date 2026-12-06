@@ -259,7 +259,8 @@ function makeForeignRoom(g: Game, club: Club | undefined, p: Player, year: numbe
   const stars = legendIds(g);
   const foreign = () => club.playerIds.map((id) => g.players[id]).filter((x): x is Player => !!x && countsAsForeign(x, year));
   while (foreign().length > cap) {
-    const w = foreign().filter((x) => !stars.has(x.id)).sort((a, b) => a.overall - b.overall)[0];
+    // Der neue Starspieler selbst steht noch nicht in `stars` (Eintrag folgt erst nach dem Einsetzen) – nie ihn selbst streichen.
+    const w = foreign().filter((x) => x.id !== p.id && !stars.has(x.id)).sort((a, b) => a.overall - b.overall)[0];
     if (!w) return;
     club.playerIds = club.playerIds.filter((x) => x !== w.id);
     delete g.players[w.id];

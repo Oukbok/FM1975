@@ -266,7 +266,11 @@ export function completeRow(cc: string, year: number, row: SeasonRow): SeasonRow
     const a = out.t2 ?? [], b = out.t2b ?? [];
     const merged: string[] = [];
     for (let i = 0; i < Math.max(a.length, b.length); i++) { if (a[i]) merged.push(a[i]); if (b[i]) merged.push(b[i]); }
-    out = { ...out, t2: merged, t2b: undefined };
+    // Zwei volle Staffeln in einer eingleisigen Liga (Datensatz: Reform früher gelegt, Daten noch zweigleisig):
+    // nur die Besten beider Staffeln, der Rest kommt in den Pool – sonst entstünde eine 40er-Liga.
+    // 1991/92 (24 Vereine bei 20 Plätzen) bleibt wie gehabt vollständig.
+    const n = structureForSeason(seasonLabelOf(year)).find((t) => t.id === 'tier2')?.teamCount ?? 0;
+    out = { ...out, t2: n && merged.length > n * 1.5 ? merged.slice(0, n) : merged, t2b: undefined };
   }
   return out;
 }

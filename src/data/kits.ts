@@ -3,7 +3,7 @@
 // =============================================================================
 // Rein kosmetisch, ohne Einfluss auf die Simulation. Reihenfolge der Quellen:
 //   1) spielweiter Override (Vereins-Editor, data/clubOverrides.ts): Bild oder Design
-//   2) save-gebundenes Club.kits (bzw. Datensatz-Trikots beim Anlegen)
+//   2) save-gebundenes Club.kits (bzw. Datensatz-Trikots beim Anlegen), sonst Datensatz-Trikot des aktiven Datensatzes
 //   3) automatisch erzeugtes Trikot aus Vereinsfarben + ID + Epoche (`defaultKit`)
 // Alte Trikots (nur primary/secondary/pattern) bleiben gültig: `resolveKit` ergänzt
 // alle Studio-Felder (Schnitt, Muster, Farben, Regler) aus dem einfachen Muster.
@@ -11,7 +11,7 @@
 import { Club, Kit, KitCut, KitPattern, KitStyle } from '../types';
 import { getClubOverrideForClub } from './clubOverrides';
 import { KIT_DEFAULTS, KIT_STYLES, isKitCut, isKitStyle } from './kitStudio';
-import { kitYear } from './dataset/apply';
+import { datasetKits, kitYear } from './dataset/apply';
 
 /** Vollständig aufgelöstes Trikot (alle Felder gesetzt) – Eingabe des Renderers. */
 export type KitSpec = Required<Kit>;
@@ -260,7 +260,8 @@ export function defaultKit(club: Club, which: 'home' | 'away', year = kitYear())
 
 /** Liefert Heim- und Auswärtstrikot eines Vereins (Save-Trikots oder erzeugt). */
 export function getClubKits(club: Club): { home: Kit; away: Kit } {
-  return { home: club.kits?.home ?? defaultKit(club, 'home'), away: club.kits?.away ?? defaultKit(club, 'away') };
+  const ds = datasetKits(club.id);
+  return { home: club.kits?.home ?? ds?.home ?? defaultKit(club, 'home'), away: club.kits?.away ?? ds?.away ?? defaultKit(club, 'away') };
 }
 
 /** Wie ein Trikot gezeigt wird: hochgeladenes Bild (Vorrang) oder Design. */
@@ -273,11 +274,12 @@ export interface KitDisplay {
 
 /**
  * Effektives Trikot eines Vereins (Heim/Auswärts).
- *   1) spielweites Override-Bild  2) spielweites Override-Design  3) Club.kits  4) defaultKit
+ *   1) spielweites Override-Bild  2) spielweites Override-Design  3) Club.kits  4) Datensatz-Trikot
+ *   (auch für Vereine ohne eigenes `kits`, z. B. Auslandsvereine `w_…`)  5) defaultKit
  */
 export function getClubKitDisplay(club: Club, which: 'home' | 'away'): KitDisplay {
   const ov = getClubOverrideForClub(club)?.[which];
-  const own = ov?.design ?? club.kits?.[which];
+  const own = ov?.design ?? club.kits?.[which] ?? datasetKits(club.id)?.[which];
   const kit = resolveKit(own ?? defaultKit(club, which));
   return { image: ov?.image, kit, generated: !own && !ov?.image };
 }
