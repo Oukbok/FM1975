@@ -25,6 +25,7 @@ import { careerClubName } from './legendCareer';
 import { legendIds } from './legendsGame';
 
 import { backstoryRules } from './backstoryRules';
+import { setWorldBackstory } from './worldPool';
 
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -56,6 +57,31 @@ export function seedBackstories(g: Game, date: string): number {
   return n;
 }
 
+// Kandidaten je Spiel und Jahr zwischengespeichert (Weltspieler werden oft einzeln gebaut).
+const candCache = new WeakMap<Game, { year: number; all: StarCand[]; by: Map<string, StarCand[]> }>();
+
+/**
+ * Vorgeschichte für einen einzelnen Weltspieler (Auslands-/Amateurverein, worldPool.ts `buildWorldPlayer`):
+ * gleiche Regeln wie beim Spielstart, fest je Spieler-ID – Vorschau und spätere Übernahme zeigen dieselbe Historie.
+ */
+export function seedWorldBackstory(g: Game, p: Player): void {
+  const rules = backstoryRules();
+  if (rules.off || p.isYouth || p.history?.transfers?.length) return;
+  const date = g.calendar.currentDate;
+  const year = Number(date.slice(0, 4));
+  let c = candCache.get(g);
+  if (!c || c.year !== year) {
+    const all = starCands(g, year).filter((x) => x.level <= 4);
+    const by = new Map<string, StarCand[]>();
+    for (const x of all) { const l = by.get(x.country) ?? []; l.push(x); by.set(x.country, l); }
+    c = { year, all, by };
+    candCache.set(g, c);
+  }
+  if (!c.all.length) return;
+  const clubCountry = c.all.find((x) => x.id === p.clubId)?.country ?? worldKeyOf(p.nationality, year) ?? homeCountryKey(g);
+  seedOne(g, p, dayNo(date), year, clamp(rules.moveEvery ?? 4, 1.5, 12), c.by, clubCountry, c.all);
+}
+
 function seedOne(g: Game, p: Player, t0: number, year: number, every: number, byCountry: Map<string, StarCand[]>, home: string, all: StarCand[]): boolean {
   const born = Number(p.dateOfBirth.slice(0, 4));
   const r = seededRng(`bs|${p.id}`);
@@ -71,6 +97,8 @@ function seedOne(g: Game, p: Player, t0: number, year: number, every: number, by
     dates.unshift(`${y}-07-01`);
     if (dates.length >= 7) break;
   }
+  // Erst mit 19+ zum jetzigen Verein, aber kein Wechsel davor passte: erster Verein ab 18 (meist eine Ebene tiefer).
+  if (dates.length === 1 && born + 18 < jy) dates.unshift(`${born + 18}-07-01`);
   // Stationen: dates[0] = erster Verein (ab Karrierebeginn), jeder weitere Eintrag = Wechsel.
   const nat = worldKeyOf(p.nationality, year) ?? home;
   // Meist im Land seiner Nationalität; Ausländer haben oft schon vorher im Heimatland des Spiels gespielt.
@@ -100,3 +128,5 @@ function seedOne(g: Game, p: Player, t0: number, year: number, every: number, by
   p.clubSince = dates[0];
   return true;
 }
+
+setWorldBackstory(seedWorldBackstory);

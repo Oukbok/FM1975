@@ -539,6 +539,9 @@ type Hooks = (g: Game, id: string) => Pick<NewPlayerSpec, 'prepare' | 'lift'> | 
 let hooks: Hooks | null = null;
 /** Starspieler (game/legendsGame.ts): Charakter und Spielertyp schon für den Laufbahn-Vorlauf (engine/careerShape.ts). Feste Bindung beim Laden. */
 export function setWorldPlayerHooks(f: Hooks): void { hooks = f; }
+let backstory: ((g: Game, p: Player) => void) | null = null;
+/** Erzeugte Vorgeschichte (game/backstory.ts `seedWorldBackstory`): frühere Vereine eines Weltspielers. Feste Bindung beim Laden. */
+export function setWorldBackstory(f: (g: Game, p: Player) => void): void { backstory = f; }
 let starIds: ((g: Game) => Set<string>) | null = null;
 /** Starspieler (game/legendsGame.ts): Kennungen erschienener Stars – nur sie wachsen über `POT_CAP` hinaus. Feste Bindung beim Laden. */
 export function setWorldStarIds(f: (g: Game) => Set<string>): void { starIds = f; }
@@ -565,6 +568,7 @@ export function buildWorldPlayer(g: Game, w: WP): Player {
   p.shirtNumber = w[W.shirt] ?? 0;
   (p as Player & { world?: boolean }).world = true;
   decorator?.(g, p, w[W.ov], w[W.pot]);
+  if (!w[W.youth] && !starIds?.(g).has(id)) backstory?.(g, p); // Starspieler haben ihre eigene Laufbahn
   return p;
 }
 
