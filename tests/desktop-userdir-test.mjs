@@ -18,7 +18,7 @@ const fresh = () => mkdtempSync(join(tmpdir(), 'userdir-'));
   mkdirSync(join(old, 'Local Storage', 'leveldb'), { recursive: true });
   mkdirSync(join(old, 'IndexedDB', 'app_fm1975_0.indexeddb.leveldb'), { recursive: true });
   mkdirSync(join(old, 'Cache'), { recursive: true });
-  writeFileSync(join(old, 'saves', 'slot1.fm1975save'), 'STAND');
+  writeFileSync(join(old, 'saves', 'slot1.pitchsidesave'), 'STAND');
   writeFileSync(join(old, 'Local Storage', 'leveldb', '000003.log'), 'EINSTELLUNGEN');
   writeFileSync(join(old, 'Local Storage', 'leveldb', 'LOCK'), '');
   writeFileSync(join(old, 'IndexedDB', 'app_fm1975_0.indexeddb.leveldb', '000005.ldb'), 'WAPPEN');
@@ -26,18 +26,18 @@ const fresh = () => mkdtempSync(join(tmpdir(), 'userdir-'));
   const r = prepareUserDir(root);
   const dir = join(root, USER_DIR);
   check(r.dir === dir && r.migratedFrom === old && !r.error, 'Umzug meldet neuen Ordner');
-  check(readFileSync(join(dir, 'saves', 'slot1.fm1975save'), 'utf8') === 'STAND', 'Spielstand kopiert');
+  check(readFileSync(join(dir, 'saves', 'slot1.pitchsidesave'), 'utf8') === 'STAND', 'Spielstand kopiert');
   check(readFileSync(join(dir, 'Local Storage', 'leveldb', '000003.log'), 'utf8') === 'EINSTELLUNGEN', 'localStorage kopiert');
   check(readFileSync(join(dir, 'IndexedDB', 'app_fm1975_0.indexeddb.leveldb', '000005.ldb'), 'utf8') === 'WAPPEN', 'IndexedDB kopiert');
   check(!existsSync(join(dir, 'Cache')) && !existsSync(join(dir, 'Local Storage', 'leveldb', 'LOCK')), 'Cache und Sperrdateien nicht kopiert');
   check(existsSync(join(dir, MARKER)), 'Hinweisdatei im neuen Ordner');
-  check(readFileSync(join(old, 'saves', 'slot1.fm1975save'), 'utf8') === 'STAND', 'alter Ordner unverändert');
+  check(readFileSync(join(old, 'saves', 'slot1.pitchsidesave'), 'utf8') === 'STAND', 'alter Ordner unverändert');
   check(!existsSync(`${dir}.umzug`), 'kein Zwischenordner übrig');
   // 2) Zweiter Start: nichts passiert, neuer Ordner wird nicht überschrieben.
-  writeFileSync(join(dir, 'saves', 'slot1.fm1975save'), 'NEUER');
+  writeFileSync(join(dir, 'saves', 'slot1.pitchsidesave'), 'NEUER');
   const r2 = prepareUserDir(root);
   check(r2.dir === dir && r2.migratedFrom === null, 'zweiter Start zieht nicht erneut um');
-  check(readFileSync(join(dir, 'saves', 'slot1.fm1975save'), 'utf8') === 'NEUER', 'neuer Stand bleibt');
+  check(readFileSync(join(dir, 'saves', 'slot1.pitchsidesave'), 'utf8') === 'NEUER', 'neuer Stand bleibt');
   rmSync(root, { recursive: true, force: true });
 }
 
@@ -53,10 +53,10 @@ const fresh = () => mkdtempSync(join(tmpdir(), 'userdir-'));
 {
   const root = fresh();
   mkdirSync(join(root, '1975 A Football Manager', 'saves'), { recursive: true });
-  writeFileSync(join(root, '1975 A Football Manager', 'saves', 'a.fm1975save'), 'A');
+  writeFileSync(join(root, '1975 A Football Manager', 'saves', 'a.pitchsidesave'), 'A');
   mkdirSync(join(root, `${USER_DIR}.umzug`, 'halb'), { recursive: true });
   const r = prepareUserDir(root);
-  check(r.migratedFrom && !existsSync(join(r.dir, 'halb')) && existsSync(join(r.dir, 'saves', 'a.fm1975save')), 'halbe Kopie verworfen, sauber neu kopiert');
+  check(r.migratedFrom && !existsSync(join(r.dir, 'halb')) && existsSync(join(r.dir, 'saves', 'a.pitchsidesave')), 'halbe Kopie verworfen, sauber neu kopiert');
   rmSync(root, { recursive: true, force: true });
 }
 
@@ -64,13 +64,13 @@ const fresh = () => mkdtempSync(join(tmpdir(), 'userdir-'));
 {
   const root = fresh();
   mkdirSync(join(root, '1975 A Football Manager', 'saves'), { recursive: true });
-  writeFileSync(join(root, '1975 A Football Manager', 'saves', 'a.fm1975save'), 'ALT');
+  writeFileSync(join(root, '1975 A Football Manager', 'saves', 'a.pitchsidesave'), 'ALT');
   mkdirSync(join(root, 'Legacy FC', 'saves'), { recursive: true });
-  writeFileSync(join(root, 'Legacy FC', 'saves', 'a.fm1975save'), 'LEGACY');
+  writeFileSync(join(root, 'Legacy FC', 'saves', 'a.pitchsidesave'), 'LEGACY');
   const r = prepareUserDir(root);
   check(r.dir === join(root, USER_DIR) && r.migratedFrom === join(root, 'Legacy FC'), 'Umzug aus „Legacy FC“');
-  check(readFileSync(join(r.dir, 'saves', 'a.fm1975save'), 'utf8') === 'LEGACY', 'jüngster Stand übernommen');
-  check(readFileSync(join(root, 'Legacy FC', 'saves', 'a.fm1975save'), 'utf8') === 'LEGACY', '„Legacy FC“ bleibt als Sicherung');
+  check(readFileSync(join(r.dir, 'saves', 'a.pitchsidesave'), 'utf8') === 'LEGACY', 'jüngster Stand übernommen');
+  check(readFileSync(join(root, 'Legacy FC', 'saves', 'a.pitchsidesave'), 'utf8') === 'LEGACY', '„Legacy FC“ bleibt als Sicherung');
   rmSync(root, { recursive: true, force: true });
 }
 
@@ -78,12 +78,12 @@ const fresh = () => mkdtempSync(join(tmpdir(), 'userdir-'));
 {
   const root = fresh();
   mkdirSync(join(root, 'Legacy FC', 'saves'), { recursive: true });
-  writeFileSync(join(root, 'Legacy FC', 'saves', 'a.fm1975save'), 'LEGACY');
+  writeFileSync(join(root, 'Legacy FC', 'saves', 'a.pitchsidesave'), 'LEGACY');
   mkdirSync(join(root, 'Pitchside', 'saves'), { recursive: true });
-  writeFileSync(join(root, 'Pitchside', 'saves', 'a.fm1975save'), 'PITCH');
+  writeFileSync(join(root, 'Pitchside', 'saves', 'a.pitchsidesave'), 'PITCH');
   const r = prepareUserDir(root);
   check(r.dir === join(root, USER_DIR) && r.migratedFrom === join(root, 'Pitchside'), 'Umzug aus „Pitchside“');
-  check(readFileSync(join(r.dir, 'saves', 'a.fm1975save'), 'utf8') === 'PITCH', 'Stand aus „Pitchside“ übernommen');
+  check(readFileSync(join(r.dir, 'saves', 'a.pitchsidesave'), 'utf8') === 'PITCH', 'Stand aus „Pitchside“ übernommen');
   rmSync(root, { recursive: true, force: true });
 }
 

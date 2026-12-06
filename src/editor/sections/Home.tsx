@@ -209,7 +209,7 @@ export function HomeSection(p: HomeProps) {
         <div className="ed-sec">Bibliothek{list ? ` · ${list.length + 1} Datensätze` : ''}</div>
         <button className="ed-btn" data-act="home-new" onClick={newFromStd}>Neu (vom Standard)</button>
         <button className="ed-btn" data-act="home-import" onClick={() => fileRef.current?.click()}>Importieren …</button>
-        <span className="ed-hint">oder Datei (.fm1975 / .json) hierher ziehen</span>
+        <span className="ed-hint">oder Datei (.pitchside, ältere .fm1975 / .json) hierher ziehen</span>
         <input ref={fileRef} type="file" accept={DATASET_ACCEPT} style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void importFile(f); }} />
       </div>
       {importErr && (

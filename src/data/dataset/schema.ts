@@ -1,5 +1,5 @@
 // =============================================================================
-// DATENSATZ-FORMAT („fm1975-dataset“) — alles, was Modder ändern können
+// DATENSATZ-FORMAT („pitchside-dataset“, früher „fm1975-dataset“) — alles, was Modder ändern können
 // -----------------------------------------------------------------------------
 // Ein Datensatz ist eine einzelne JSON-Datei. Er wird im externen Editor
 // (/editor/) erstellt, im Spiel unter „Datensätze“ importiert und beim Start
@@ -26,7 +26,9 @@ import type { RealClub, SeasonRow } from '../world/types';
 import type { PhotoPose } from '../pressPhotos';
 import type { CompPeriod } from '../competitions/overrides';
 
-export const DATASET_FORMAT = 'fm1975-dataset';
+export const DATASET_FORMAT = 'pitchside-dataset';
+/** Kennung bis 12/2026 (Spielname „1975“): wird beim Lesen weiter angenommen und umgeschrieben. */
+export const OLD_DATASET_FORMAT = 'fm1975-dataset';
 export const DATASET_VERSION = 1;
 
 export interface DatasetMeta {
@@ -213,7 +215,8 @@ export function validateDataset(d: unknown): string[] {
   const errs: string[] = [];
   const x = d as Partial<Dataset>;
   if (!x || typeof x !== 'object') return ['Keine gültige JSON-Struktur.'];
-  if (x.format !== DATASET_FORMAT) errs.push('Unbekanntes Format (erwartet „fm1975-dataset“).');
+  if ((x.format as string) === OLD_DATASET_FORMAT) x.format = DATASET_FORMAT; // alte Dateien/Bibliothek
+  if (x.format !== DATASET_FORMAT) errs.push(`Unbekanntes Format (erwartet „${DATASET_FORMAT}“).`);
   if (typeof x.version !== 'number' || x.version > DATASET_VERSION) errs.push(`Nicht unterstützte Version (${x.version}).`);
   if (!x.meta?.id || !x.meta?.name) errs.push('Meta-Angaben (id, name) fehlen.');
   const t1 = x.clubs?.tier1;

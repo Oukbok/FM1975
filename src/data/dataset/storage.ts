@@ -3,8 +3,8 @@
 // Bibliothek = alle gespeicherten Datensätze (Editor › Datensätze, Hauptmenü ›
 // Datensätze). „Im Spiel aktiv“ = Vorauswahl für neue Spiele (localStorage, gilt
 // für Spiel und Editor – gleiche Herkunft, auch unter app:// in Electron).
-// Datei-Format beim Export: `<id>.fm1975` = eine JSON-Datei mit allen Daten inkl.
-// Bildern als Data-URL; Import liest auch `.json` und gzip-gepackte Dateien.
+// Datei-Format beim Export: `<id>.pitchside` = eine JSON-Datei mit allen Daten inkl.
+// Bildern als Data-URL; Import liest auch alte `.fm1975`, `.json` und gzip-gepackte Dateien.
 // =============================================================================
 import { Dataset, DatasetSummary, validateDataset } from './schema';
 import { BUILTIN_ID, builtinDataset } from './builtin';
@@ -83,9 +83,9 @@ export async function loadAllDatasets(): Promise<Dataset[]> {
 // -----------------------------------------------------------------------------
 // Datei: Export/Import
 // -----------------------------------------------------------------------------
-export const DATASET_EXT = '.fm1975';
+export const DATASET_EXT = '.pitchside';
 /** Dateiendungen, die der Import annimmt (für `accept`). */
-export const DATASET_ACCEPT = '.fm1975,.json,.gz,application/json,application/gzip';
+export const DATASET_ACCEPT = '.pitchside,.fm1975,.json,.gz,application/json,application/gzip';
 /** Obergrenze einer Import-Datei (Bilder stecken als Data-URL darin). */
 export const DATASET_MAX_BYTES = 400 * 1024 * 1024;
 

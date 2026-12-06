@@ -7,7 +7,7 @@
 // Vorbereitung für Teil 2: `cd desktop && npm install && npm run dist:dir` (oder `npm run game` für die
 // unverpackte App). APP=<pfad zur ausführbaren Datei> wählt einen anderen Build, RUN=<sekunden> den Zeitlauf.
 import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync, readdirSync, mkdirSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -31,14 +31,14 @@ const tmp = mkdtempSync(join(tmpdir(), 'fm1975-desktop-'));
   const big = JSON.stringify({ meta: { slot: 'a', name: 'Eins' }, game: { x: 'ä'.repeat(200000) } });
   await s.write('a', { slot: 'a', name: 'Eins' }, big);
   check((await s.read('a')) === big, 'Dateien: schreiben → lesen identisch (Umlaute)');
-  const raw = readFileSync(join(dir, 'a.fm1975save'));
+  const raw = readFileSync(join(dir, 'a.pitchsidesave'));
   check(raw[0] === 0x1f && raw[1] === 0x8b && raw.length < big.length / 10, `Dateien: gzip (${big.length} → ${raw.length} Bytes)`);
   const two = JSON.stringify({ meta: { slot: 'a', name: 'Zwei' }, game: { x: 2 } });
   await Promise.all([s.write('a', { slot: 'a', name: 'Zwischen' }, big), s.write('a', { slot: 'a', name: 'Zwei' }, two)]);
   check((await s.read('a')) === two, 'Dateien: gleichzeitige Schreibvorgänge laufen nacheinander (letzter gewinnt)');
-  check(existsSync(join(dir, 'a.fm1975save.bak')) && gunzipSync(readFileSync(join(dir, 'a.fm1975save.bak'))).toString() === big, 'Dateien: Sicherung der vorherigen Fassung (.bak)');
+  check(existsSync(join(dir, 'a.pitchsidesave.bak')) && gunzipSync(readFileSync(join(dir, 'a.pitchsidesave.bak'))).toString() === big, 'Dateien: Sicherung der vorherigen Fassung (.bak)');
   check(!readdirSync(dir).some((f) => f.endsWith('.tmp')), 'Dateien: keine .tmp-Reste');
-  writeFileSync(join(dir, 'a.fm1975save'), 'kaputt');
+  writeFileSync(join(dir, 'a.pitchsidesave'), 'kaputt');
   check((await s.read('a')) === big, 'Dateien: beschädigter Stand → Sicherung wird geladen');
   await s.write('b', { slot: 'b', name: 'B' }, two);
   rmSync(join(dir, 'b.meta.json'));
@@ -48,7 +48,20 @@ const tmp = mkdtempSync(join(tmpdir(), 'fm1975-desktop-'));
   for (const bad of ['../x', 'a/b', '', '..', 'x'.repeat(90), 'a\\b']) { try { await s.read(bad); } catch { threw++; } }
   check(threw === 6, 'Dateien: ungültige Slot-Namen werden abgelehnt');
   await s.remove('a');
-  check((await s.read('a')) === null && (await s.list()).length === 1 && !existsSync(join(dir, 'a.fm1975save.bak')), 'Dateien: löschen (inkl. Sicherung)');
+  check((await s.read('a')) === null && (await s.list()).length === 1 && !existsSync(join(dir, 'a.pitchsidesave.bak')), 'Dateien: löschen (inkl. Sicherung)');
+  {
+    // Alte Endung .fm1975save (bis 12/2026) wird beim ersten Zugriff umbenannt.
+    const od = join(tmp, 'old-ext');
+    mkdirSync(od, { recursive: true });
+    const oldJson = JSON.stringify({ meta: { slot: 'alt', name: 'Alt' }, game: { x: 1 } });
+    writeFileSync(join(od, 'alt.fm1975save'), gzipSync(Buffer.from(oldJson)));
+    writeFileSync(join(od, 'alt.fm1975save.bak'), gzipSync(Buffer.from(oldJson)));
+    const so = createSaveFiles(od);
+    const ol = await so.list();
+    check(ol.length === 1 && ol[0].name === 'Alt' && (await so.read('alt')) === oldJson
+      && existsSync(join(od, 'alt.pitchsidesave')) && existsSync(join(od, 'alt.pitchsidesave.bak')) && !existsSync(join(od, 'alt.fm1975save')),
+      'Dateien: alte Endung .fm1975save wird übernommen und umbenannt');
+  }
   check(spawnSync(process.execPath, ['desktop/sync-version.cjs', '--check']).status === 0, `Version: desktop/package.json = package.json (${version})`);
 }
 
@@ -134,8 +147,8 @@ async function runTime(page, seconds) {
   await closePopups(page);
 }
 const gameDate = async (page) => (await page.locator('body').innerText()).match(dateRe)?.[0];
-const readSave = (slot) => JSON.parse(gunzipSync(readFileSync(join(savesDir, `${slot}.fm1975save`))).toString('utf8'));
-const saveFiles = () => (existsSync(savesDir) ? readdirSync(savesDir).filter((f) => f.endsWith('.fm1975save')).map((f) => f.replace('.fm1975save', '')) : []);
+const readSave = (slot) => JSON.parse(gunzipSync(readFileSync(join(savesDir, `${slot}.pitchsidesave`))).toString('utf8'));
+const saveFiles = () => (existsSync(savesDir) ? readdirSync(savesDir).filter((f) => f.endsWith('.pitchsidesave')).map((f) => f.replace('.pitchsidesave', '')) : []);
 
 console.log(`App-Test: ${target.kind} ${target.exe}`);
 // --- Lauf 1: Start, Fenster, neues Spiel, speichern ---------------------------------------------
@@ -206,12 +219,12 @@ async function saveViaMenu() {
 }
 await saveViaMenu();
 const slots1 = saveFiles();
-check(slots1.length >= 1, `Gespeichert als Datei: ${slots1.map((s) => `${s}.fm1975save`).join(', ')}`);
+check(slots1.length >= 1, `Gespeichert als Datei: ${slots1.map((s) => `${s}.pitchsidesave`).join(', ')}`);
 const slot = slots1[0];
 await saveViaMenu();
 const saved = slot ? readSave(slot) : null;
 check(!!saved?.meta?.gameDate && !!saved?.game && saved.meta.slot === slot, `Datei lesbar (gzip → JSON): ${saved?.meta?.name}, Stand ${saved?.meta?.gameDate}`);
-check(existsSync(join(savesDir, `${slot}.fm1975save.bak`)) && existsSync(join(savesDir, `${slot}.meta.json`)), 'Sicherung (.bak) und Meta-Datei vorhanden');
+check(existsSync(join(savesDir, `${slot}.pitchsidesave.bak`)) && existsSync(join(savesDir, `${slot}.meta.json`)), 'Sicherung (.bak) und Meta-Datei vorhanden');
 const dSaved = await gameDate(page);
 // Alte Stände für den Umzug hinterlegen: einer in localStorage, einer in IndexedDB.
 const tpl = readFileSync('public/saves/test-10-jahre.txt', 'utf8');

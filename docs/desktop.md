@@ -9,8 +9,9 @@ einem Schritt um (ohne Chromium-Caches und Sperrdateien, mit Hinweisdatei `umgez
 bleibt unverändert als Sicherung; scheitert die Kopie, läuft das Spiel mit dem alten Ordner weiter und versucht es
 beim nächsten Start erneut. Test ohne Electron: `npm run test:userdir`. Unverändert bleiben
 `appId` `de.fm1975.game` (Windows-Installer-Kennung/AppUserModelID – ein Wechsel würde neben der alten Fassung
-installieren statt sie zu aktualisieren), Protokoll `app://fm1975/` (Ursprung von localStorage/IndexedDB) und die
-Endung `.fm1975save`.
+installieren statt sie zu aktualisieren) und Protokoll `app://fm1975/` (Ursprung von localStorage/IndexedDB).
+Spielstände heißen seit 6.12.2026 `<slot>.pitchsidesave`; alte `<slot>.fm1975save` (+ `.bak`) benennt
+`desktop/saves.cjs` beim ersten Zugriff um (Test in `npm run test:desktop`).
 
 | Datei | Aufgabe |
 |---|---|
@@ -87,8 +88,8 @@ Benutzerordner der App → Unterordner `saves` (im Hauptmenü unten links „Spi
 
 | Datei | Inhalt |
 |---|---|
-| `<slot>.fm1975save` | Spielstand, gzip-komprimiertes JSON `{ meta, game }` (≈ 1/5 der JSON-Größe) |
-| `<slot>.fm1975save.bak` | vorherige Fassung; wird automatisch geladen, wenn die Hauptdatei beschädigt ist |
+| `<slot>.pitchsidesave` | Spielstand, gzip-komprimiertes JSON `{ meta, game }` (≈ 1/5 der JSON-Größe) |
+| `<slot>.pitchsidesave.bak` | vorherige Fassung; wird automatisch geladen, wenn die Hauptdatei beschädigt ist |
 | `<slot>.meta.json` | Metadaten für die Liste; fehlt sie, wird sie aus dem Stand neu erzeugt |
 
 Geschrieben wird im Hauptprozess: erst `.tmp` vollständig (fsync), alte Datei nach `.bak`, dann umbenennen – ein
@@ -97,7 +98,7 @@ wartet nicht darauf (nur `JSON.stringify` läuft noch im Fenster). Einstellungen
 eigene Wappen (IndexedDB) liegen weiter im selben Benutzerordner. Stände, die eine frühere Desktop-Fassung in
 IndexedDB/localStorage abgelegt hat, zieht `initSaveStore` beim ersten Start in Dateien um (Quelle wird erst nach
 erfolgreichem Schreiben gelöscht). Die Browser-Fassung bleibt bei IndexedDB.
-Zum Weitergeben reicht die `.fm1975save`-Datei: in den Ordner eines anderen Rechners legen, Spiel neu starten.
+Zum Weitergeben reicht die `.pitchsidesave`-Datei (ältere `.fm1975save` werden beim Start übernommen): in den Ordner eines anderen Rechners legen, Spiel neu starten.
 
 ## Fenster und Sicherheit
 - Start 1920 × 1080; passt das nicht in den Arbeitsbereich (Steam Deck 1280 × 800, Laptop, Taskleiste), maximiert.
@@ -131,7 +132,7 @@ Spielstände liegen außerhalb des Programmordners und bleiben bei Updates und N
   hochladen mit `steamcmd` + `app_build.vdf`/`depot_build_*.vdf` (z. B. Ordner `desktop/steam/`, Zugangsdaten
   nur als GitHub-Secret), am besten als weiterer Job im Workflow bei Tags. Für Steam die entpackten Ordner
   nehmen, nicht Installer/AppImage. Startoption Windows `Pitchside Legacy.exe`, Linux `pitchside-legacy`.
-- **Steam Cloud** (Auto-Cloud, ohne Code): Pfad `saves/` im Benutzerordner, Muster `*.fm1975save` (optional
+- **Steam Cloud** (Auto-Cloud, ohne Code): Pfad `saves/` im Benutzerordner, Muster `*.pitchsidesave` (optional
   `*.meta.json`; `.bak`/`.tmp` nicht) – Windows-Wurzel `WinAppDataRoaming`, Linux `LinuxXdgConfigHome`,
   Unterordner `Pitchside Legacy/saves`. Ein Stand nach 60 Jahren ≈ 5 MB komprimiert → Kontingent z. B.
   1 GB / 200 Dateien.
