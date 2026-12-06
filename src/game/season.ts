@@ -450,6 +450,7 @@ export function startNextSeason(g: Game): void {
     const rec = g.world.history[g.world.history.length - 1];
     if (rec && rec.season === oldSeason && Object.keys(leanResults.divs).length) rec.divs = leanResults.divs;
     if (rec && rec.season === oldSeason && Object.keys(leanResults.cups).length) rec.cups = leanResults.cups;
+    if (rec && rec.season === oldSeason && Object.keys(leanResults.lcups ?? {}).length) { rec.lcups = leanResults.lcups; rec.lcupWinners = leanResults.lcupWinners; }
     if (rec && rec.season === oldSeason && Object.keys(leanResults.scorers).length) {
       // Bestenlisten (`pstats`, kompakt); die reine Torschützenliste nur noch, wo keine Bestenliste vorliegt
       // (sie wird nur dann gelesen – game/competitionCountry.ts archivedStats; Spielstand-Größe).

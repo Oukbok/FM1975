@@ -1,14 +1,13 @@
 // =============================================================================
-// Landespokal mit Wiederholungsspielen (Vorbild DFB-Pokal, data/euroFormats.ts
-// `cupReplay`): Bis 1990/91 wird ein nach Verlängerung unentschiedenes Spiel beim
-// bisherigen Gast wiederholt, erst die Wiederholung endet notfalls im Elfmeter-
-// schießen; das Endspiel zuletzt 1976/77 (Final-Wiederholung 1977). Ab 1991/92
-// Verlängerung und Elfmeterschießen im ersten Spiel.
+// Landespokal mit Wiederholungsspielen nach dem Modus des Heimatlandes (data/nationalCups,
+// data/euroFormats.ts `cupReplayAt`; Deutschland: bis 1990/91, Finale bis 1976/77; England bis
+// 2023/24 in frühen Runden …): Ein nach Verlängerung unentschiedenes Spiel wird beim bisherigen
+// Gast wiederholt, erst die Wiederholung endet notfalls im Elfmeterschießen.
 // Jede Runde bekommt einen Wiederholungstermin (`CupRound.dates[1]`, eine Woche
 // später, Finale zwei Tage später) nach dem Rahmenterminkalender (Abstände zur Liga). Alte Spielstände
 // (ohne `CupState.v2`) spielen den laufenden Pokal wie bisher zu Ende.
 // =============================================================================
-import { cupReplay } from '../data/euroFormats';
+import { cupReplayAt } from '../data/euroFormats';
 import { MIN_GAP_DAYS, WANT_GAP_DAYS, calendarEra } from '../data/matchCalendarRules';
 import { findCupSlot, findSlotTiered } from '../engine/fixtureRules';
 import { CalendarEngine } from '../engine/calendar';
@@ -50,7 +49,7 @@ export function enableCupReplays(cup: CupState, calendar: GameCalendar, avoid?: 
   const skip = (d: string) => holiday(d) || inBreak(d);
   cup.rounds.forEach((r, i) => {
     const isFinal = i === cup.rounds.length - 1;
-    if (!cupReplay(y, isFinal)) { r.dates = [r.date]; return; }
+    if (!cupReplayAt(y, i, cup.rounds.length)) { r.dates = [r.date]; return; }
     let pref = CalendarEngine.addDays(r.date, isFinal ? 2 : 7);
     // Nicht über die Feiertage: dann schon nach drei Tagen.
     const md = pref.slice(5);
@@ -77,7 +76,7 @@ export function enableCupReplays(cup: CupState, calendar: GameCalendar, avoid?: 
 /** K.-o.-Regel des ersten Spiels bzw. der Wiederholung. */
 export function cupKoRule(cup: CupState, ri: number, replay: boolean): KoRule | undefined {
   if (replay || !cup.v2) return undefined;
-  return cupReplay(startYearOf(cup), ri === cup.rounds.length - 1) && (cup.rounds[ri].dates?.length ?? 1) > 1
+  return cupReplayAt(startYearOf(cup), ri, cup.rounds.length) && (cup.rounds[ri].dates?.length ?? 1) > 1
     ? { extraTime: true, shootout: false } : undefined;
 }
 
