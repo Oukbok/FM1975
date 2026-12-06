@@ -12,8 +12,8 @@ import { findOwnMatchDue, quickSimOwnMatch } from '../src/game/ownMatch';
 import { CalendarEngine } from '../src/engine/calendar';
 import { dueConference, type PcMode } from '../src/game/pressConf';
 import { applyAnswer, finishConference } from '../src/game/pressConf/apply';
-import { PRE_QUESTIONS } from '../src/data/pressConf/questionsPre';
-import { ERA_QUESTIONS, POST_QUESTIONS } from '../src/data/pressConf/questionsPost';
+import { BUILTIN_PRESS } from '../src/data/pressConf/pool';
+import { checkQuestion } from '../src/game/pressConf/conditions';
 import { Game } from '../src/game/state';
 
 const store = new Map<string, string>();
@@ -25,13 +25,25 @@ let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log(`${c ? 'OK  ' : 'FEHL'} ${msg}`); if (!c) fails++; };
 const ui: DayUi = { onOwnMatch: () => {}, onRatingCeremony: () => {}, onSeasonEnd: () => {}, onOwnMatchDue: () => {}, onCupDraw: () => false, onCampEnd: () => false, onTransferWindow: () => false, onIndoorShow: () => false };
 
-// --- Vorlagen: jede Frage hat Fassungen, drei Antworten mit Fassungen --------
-for (const q of [...PRE_QUESTIONS, ...POST_QUESTIONS, ...ERA_QUESTIONS]) {
-  if (q.ask.length < 2 || q.answers.length < 3 || q.answers.some((a) => a.say.length < 2)) ok(false, `Vorlage ${q.id}: zu wenig Fassungen`);
-  for (const t of [...q.ask, ...q.answers.flatMap((a) => a.say)]) if (t.length > 110) ok(false, `Vorlage ${q.id}: Text zu lang (${t.length}): ${t}`);
+// --- Vorlagen: jede Frage hat Fassungen, ≥ 3 Antworten mit Fassungen, Platzhalter passen --------
+const bad = BUILTIN_PRESS.flatMap(checkQuestion);
+for (const e of bad.slice(0, 30)) ok(false, `Vorlage ${e}`);
+ok(bad.length === 0, `Vorlagen fehlerfrei (${bad.length} Fehler)`);
+const ids = BUILTIN_PRESS.map((q) => q.id);
+const dup = ids.filter((x, i) => ids.indexOf(x) !== i);
+ok(dup.length === 0, `${ids.length} Fragen-Vorlagen, IDs eindeutig ${dup.length ? dup.join(', ') : ''}`);
+const asks = BUILTIN_PRESS.reduce((a, q) => a + q.ask.length, 0);
+const answers = BUILTIN_PRESS.reduce((a, q) => a + q.answers.length, 0);
+const says = BUILTIN_PRESS.reduce((a, q) => a + q.answers.reduce((b, x) => b + x.say.length, 0), 0);
+console.log(`     Pool: ${ids.length} Fragen, ${asks} Fragefassungen, ${answers} Antworten, ${says} Antwortfassungen`);
+const KNOWN = new Set(['gegner', 'verein', 'stadt', 'gstadt', 'trainer', 'platz', 'gplatz', 'wettbewerb', 'ergebnis', 'spieltag', 'punkte', 'letztes', 'hinspiel', 'spieler', 'n']);
+for (const q of BUILTIN_PRESS) {
+  const all = [...q.ask, ...q.answers.flatMap((a) => [...a.say, ...(a.react ?? []), ...(a.head ?? [])])].join(' ');
+  for (const m of all.matchAll(/\{(\w+)\}/g)) if (!KNOWN.has(m[1])) ok(false, `Vorlage ${q.id}: unbekannter Platzhalter {${m[1]}}`);
+  if (/\{letztes\}/.test(all) && !q.when?.last) ok(false, `Vorlage ${q.id}: {letztes} ohne when.last`);
+  if (/\{hinspiel\}/.test(all) && !q.when?.firstLeg) ok(false, `Vorlage ${q.id}: {hinspiel} ohne when.firstLeg`);
+  if (/\{ergebnis\}/.test(all) && q.phase !== 'post') ok(false, `Vorlage ${q.id}: {ergebnis} vor dem Spiel`);
 }
-const ids = [...PRE_QUESTIONS, ...POST_QUESTIONS, ...ERA_QUESTIONS].map((q) => q.id);
-ok(new Set(ids).size === ids.length, `${ids.length} Fragen-Vorlagen, IDs eindeutig`);
 
 function run(mode: PcMode, startYear: number) {
   seed = 1975;

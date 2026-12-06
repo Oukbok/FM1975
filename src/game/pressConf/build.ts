@@ -9,16 +9,22 @@
 //     große frühestens 5 Tage danach, höchstens 7 je Saison (Endspiel, Titel, Blamage,
 //     Saisonstart immer).
 //  3. Drei Fragen aus verschiedenen Themen, gewichtet nach der echten Lage.
-//  4. Zuletzt benutzte Fragen (40) und Fassungen (120) werden gemieden.
+//  4. Zuletzt benutzte Fragen (90) und Fassungen (400) werden gemieden.
 //  5. Alles fest aus dem Startwert (Datum + Spiel) – Neuladen ändert nichts.
+//  6. Alltag (Ausbau 12/2026): gewöhnliche Ligaspiele bekommen ab und zu eine
+//     kleine Runde (Anlass `normal`, eigenes Budget: ≥ 18 Tage Abstand, ≤ 4 je
+//     Saison, nur jedes zweite Spiel kommt infrage) – mit eigenen Alltagsfragen.
+//  7. Fragenpool als Daten (data/pressConf/pool/*.json, ≈ 400 Fragen); hat eine
+//     Frage mehr als drei Antworten, werden drei mit verschiedenen Tönen gezeigt,
+//     sichere und mutige gemischt.
 // =============================================================================
-import { ERA_QUESTIONS, POST_QUESTIONS } from '../../data/pressConf/questionsPost';
-import { PRE_QUESTIONS } from '../../data/pressConf/questionsPre';
+import { pressPool } from '../../data/pressConf/pool';
 import { pickReporters, reactFor } from '../../data/pressConf/media';
 import type { OwnMatchInfo } from '../ownMatch';
 import type { Game } from '../state';
 import { isLateRound, matchFacts, pcState } from './facts';
-import type { PcAnswer, PcFacts, PcOccasion, PcQuestion, PcQuestionT, PressConference, PressConfState } from './types';
+import { riskOf } from './risk';
+import type { PcAnswer, PcAnswerT, PcFacts, PcOccasion, PcQuestion, PcQuestionT, PressConference, PressConfState } from './types';
 
 /** Einstellung: aus, nur große Anlässe, alle Anlässe (Standard). */
 export type PcMode = 'aus' | 'gross' | 'normal';
@@ -27,7 +33,9 @@ export const MINOR_GAP_DAYS = 14;
 export const SEASON_MINOR_CAP = 5;
 export const MAJOR_GAP_DAYS = 5;
 export const SEASON_MAJOR_CAP = 7;
-const RECENT_Q = 40, RECENT_T = 120;
+export const NORMAL_GAP_DAYS = 18;
+export const SEASON_NORMAL_CAP = 4;
+const RECENT_Q = 90, RECENT_T = 400;
 
 const days = (a: string, b: string) => (Date.parse(b.slice(0, 10) + 'T00:00:00Z') - Date.parse(a.slice(0, 10) + 'T00:00:00Z')) / 86400000;
 
@@ -48,8 +56,14 @@ export const OCCASION_TITLE: Record<PcOccasion, string> = {
   pokalaus: 'Nach dem Aus', pokalsieg: 'Nach dem Titelgewinn', sensation: 'Nach der Pokal-Blamage',
 };
 
-/** Anlass vor einem eigenen Spiel (oder null = keine Pressekonferenz). */
-export function preOccasion(f: PcFacts): { occasion: PcOccasion; major: boolean } | null {
+/** Titel der Runde (Alltag nach dem Spiel heißt „Nach dem Spiel“). */
+export const occasionTitle = (o: PcOccasion, phase: 'pre' | 'post') => (o === 'normal' && phase === 'post' ? 'Nach dem Spiel' : OCCASION_TITLE[o]);
+
+/** Kommt ein gewöhnliches Spiel überhaupt für eine Alltagsrunde infrage? (fest je Spiel, etwa jedes zweite) */
+export const everydayChance = (key: string) => hash(`pc-normal|${key}`) % 100 < 50;
+
+/** Anlass vor einem eigenen Spiel (oder null = keine Pressekonferenz). `key` = Spiel, für die Alltagsrunde. */
+export function preOccasion(f: PcFacts, key?: string): { occasion: PcOccasion; major: boolean } | null {
   if (f.final) return { occasion: 'finale', major: true };
   if (f.derby) return { occasion: 'derby', major: (f.derbyLevel ?? 0) >= 2 };
   if (f.opener) return { occasion: 'auftakt', major: true };
@@ -59,6 +73,7 @@ export function preOccasion(f: PcFacts): { occasion: PcOccasion; major: boolean 
   if (f.winless >= 4 || f.streak <= -3) return { occasion: 'krise', major: false };
   if (f.streak >= 4) return { occasion: 'serie', major: false };
   if (f.pos && f.size && f.pos > f.size - 3 && (f.points ?? 0) > 0) return { occasion: 'abstieg', major: false };
+  if (key && f.comp === 'Liga' && f.opp && everydayChance(key)) return { occasion: 'normal', major: false };
   return null;
 }
 
@@ -70,6 +85,7 @@ export function allowed(st: PressConfState, mode: PcMode, major: boolean, date: 
   const top = occasion === 'finale' || occasion === 'pokalsieg' || occasion === 'sensation' || occasion === 'auftakt';
   if (major && top) return true;
   const sameSeason = st.season === season;
+  if (occasion === 'normal' && !major) return gap >= NORMAL_GAP_DAYS && (sameSeason ? st.normals ?? 0 : 0) < SEASON_NORMAL_CAP;
   if (major) return gap >= MAJOR_GAP_DAYS && (sameSeason ? st.majors ?? 0 : 0) < SEASON_MAJOR_CAP;
   if (gap < MINOR_GAP_DAYS) return false;
   return (sameSeason ? st.count ?? 0 : 0) < SEASON_MINOR_CAP;
@@ -79,7 +95,8 @@ function fill(t: string, f: PcFacts, extra: Record<string, string | number | und
   const map: Record<string, string | number | undefined> = {
     gegner: f.opp, verein: f.club, stadt: f.city, gstadt: f.oppCity || f.opp, trainer: f.coach, platz: f.pos, gplatz: f.oppPos,
     wettbewerb: f.comp === 'Europapokal' ? 'Europapokal' : f.comp === 'Pokal' ? 'Pokal' : 'Liga',
-    ergebnis: f.gf != null && f.ga != null ? `${f.gf}:${f.ga}` : undefined, ...extra,
+    ergebnis: f.gf != null && f.ga != null ? `${f.gf}:${f.ga}` : undefined,
+    spieltag: f.round, punkte: f.points, letztes: f.lastScore, hinspiel: f.firstLegScore, ...extra,
   };
   return t.replace(/\{(\w+)\}/g, (m, k) => (map[k] != null ? String(map[k]) : m));
 }
@@ -90,18 +107,22 @@ function pickVariant(list: string[], key: string, recent: Set<string>, r: () => 
   return pool[Math.floor(r() * pool.length)];
 }
 
-/** Zahl {n} je Frage. */
-function nOf(q: PcQuestionT, f: PcFacts): number | undefined {
-  switch (q.id) {
-    case 'gegner_serie': return f.oppUnbeaten;
-    case 'eigene_serie': return f.streak;
-    case 'krise': return Math.max(f.winless, -f.streak);
-    case 'flaute': return f.drought?.n;
-    case 'torjaeger': return f.scorer?.goals;
-    case 'jungspund': return f.youngster?.age;
-    case 'held': return f.hero?.goals;
-    default: return undefined;
-  }
+/** Drei Antworten aus der Vorlage: alle, wenn es nur drei sind; sonst verschiedene Töne,
+ *  mindestens eine sichere und eine mutige, frische Fassungen bevorzugt (fest aus dem Startwert). */
+export function pickAnswers(list: PcAnswerT[], qid: string, recent: Set<string>, r: () => number, n = 3): number[] {
+  if (list.length <= n) return list.map((_, i) => i);
+  const stale = (i: number) => list[i].say.every((_, k) => recent.has(`${qid}.a${i}#${k}`));
+  const order = list.map((_, i) => ({ i, k: r() + (stale(i) ? 1 : 0) })).sort((a, b) => a.k - b.k).map((x) => x.i);
+  const out: number[] = [];
+  const tones = new Set<string>();
+  const add = (i: number) => { out.push(i); tones.add(list[i].tone); };
+  const safe = order.find((i) => riskOf(list[i]) === 0);
+  const bold = order.find((i) => riskOf(list[i]) > 0);
+  if (safe != null) add(safe);
+  if (bold != null) add(bold);
+  for (const i of order) if (out.length < n && !out.includes(i) && !tones.has(list[i].tone)) add(i);
+  for (const i of order) if (out.length < n && !out.includes(i)) add(i);
+  return out.slice(0, n).sort((a, b) => a - b);
 }
 
 /** Je kürzer her, desto seltener: letzte zwei Runden fast nie, danach langsam wieder. */
@@ -116,14 +137,17 @@ function freshness(recent: string[], id: string): number {
 export function buildQuestions(st: PressConfState, f: PcFacts, phase: 'pre' | 'post', seed: string, n = 3): PcQuestion[] {
   const r = rng(seed);
   const recentT = new Set(st.recentT);
-  const pool = [...(phase === 'pre' ? PRE_QUESTIONS : POST_QUESTIONS), ...ERA_QUESTIONS]
-    .map((q) => ({ q, w: q.when(f) * freshness(st.recentQ, q.id) }))
+  const pool = pressPool().filter((q) => q.phase === phase || q.phase === 'any')
+    .map((q) => { const base = q.when(f); return { q, base, w: Math.pow(base, 1.5) * freshness(st.recentQ, q.id) }; })
     .filter((x) => x.w > 0);
+  // Die erste Frage trifft den Anlass: aus den Fragen zur besonderen Lage (Gewicht ≥ 2,5), falls es welche gibt.
+  const LEAD = 2.5;
   const chosen: PcQuestionT[] = [];
   const topics = new Set<string>();
   // Zeitgeist höchstens einmal und nicht als erste Frage
   while (chosen.length < n) {
-    const cand = pool.filter((x) => !topics.has(x.q.topic) && !chosen.includes(x.q) && !(x.q.topic === 'zeitgeist' && chosen.length === 0));
+    let cand = pool.filter((x) => !topics.has(x.q.topic) && !chosen.includes(x.q) && !(x.q.topic === 'zeitgeist' && chosen.length === 0));
+    if (chosen.length === 0 && cand.some((x) => x.base >= LEAD)) cand = cand.filter((x) => x.base >= LEAD);
     if (!cand.length) break;
     const sum = cand.reduce((a, x) => a + x.w, 0);
     let roll = r() * sum;
@@ -134,15 +158,16 @@ export function buildQuestions(st: PressConfState, f: PcFacts, phase: 'pre' | 'p
   const reps = pickReporters(seed, f, chosen.length);
   return chosen.map((q, i) => {
     const who = q.about?.(f);
-    const extra = { spieler: who?.name, n: nOf(q, f) };
-    const [ask] = pickVariant(q.ask, `${q.id}.q`, recentT, r);
-    const answers: PcAnswer[] = q.answers.map((a, ai) => {
+    const extra = { spieler: who?.name, n: q.num?.(f) };
+    const [ask, askKey] = pickVariant(q.ask, `${q.id}.q`, recentT, r);
+    const answers: PcAnswer[] = pickAnswers(q.answers, q.id, recentT, r).map((ai) => {
+      const a = q.answers[ai];
       const [say, key] = pickVariant(a.say, `${q.id}.a${ai}`, recentT, r);
       const react = a.react?.length ? a.react[Math.floor(r() * a.react.length)] : reactFor(a.tone, f.media, `${seed}|${q.id}|${ai}`);
       const head = a.head?.length ? a.head[Math.floor(r() * a.head.length)] : '';
       return { tone: a.tone, text: fill(say, f, extra), fx: a.fx, react: fill(react, f, extra), head: head ? fill(head, f, extra) : '', key };
     });
-    return { id: q.id, text: fill(ask, f, extra), reporter: reps[i], answers, playerId: who?.id, playerName: who?.name };
+    return { id: q.id, text: fill(ask, f, extra), askKey, reporter: reps[i], answers, playerId: who?.id, playerName: who?.name };
   });
 }
 
@@ -152,13 +177,13 @@ export function preConference(g: Game, info: OwnMatchInfo, mode: PcMode): PressC
   if (st.seen.includes(info.matchId)) return null;
   const date = g.calendar.currentDate;
   const f = matchFacts(g, info, date);
-  const occ = preOccasion(f);
+  const occ = preOccasion(f, info.matchId);
   if (!occ || !allowed(st, mode, occ.major, date, g.season, occ.occasion)) return null;
   const seed = `pc|${info.matchId}|${date}`;
   const questions = buildQuestions(st, f, 'pre', seed);
   if (questions.length < 2) return null;
   return {
-    id: seed, phase: 'pre', occasion: occ.occasion, major: occ.major, title: OCCASION_TITLE[occ.occasion],
+    id: seed, phase: 'pre', occasion: occ.occasion, major: occ.major, title: occasionTitle(occ.occasion, 'pre'),
     sub: `${f.home ? f.club : f.opp} – ${f.home ? f.opp : f.club} · ${info.label}`, date, matchId: info.matchId,
     oppId: info.homeId === g.managedClubId ? info.awayId : info.homeId, homeId: info.homeId, label: info.label, media: f.media, questions,
   };
@@ -176,6 +201,8 @@ export function postConference(g: Game, mode: PcMode): PressConference | null {
   const info = { homeId: g.managedClubId, awayId: p.oppId, competition: p.comp, label: p.label, knockout: p.comp !== 'Liga', kind: p.comp === 'Liga' ? 'liga' : p.comp === 'Pokal' ? 'pokal' : 'euro' } as const;
   const f = matchFacts(g, info, date);
   f.home = undefined; f.opener = false;
+  // Nach dem Spiel ist das „letzte Spiel“ dieses Spiel selbst: Vorher-Werte nicht verwenden
+  f.lastRes = undefined; f.lastScore = undefined; f.firstLeg = undefined; f.firstLegScore = undefined;
   f.gf = p.gf; f.ga = p.ga; f.out = p.out; f.won = p.won; f.underdog = p.underdog;
   const hero = p.heroId ? g.players[p.heroId] : undefined;
   if (hero) f.hero = { id: hero.id, name: hero.lastName, goals: heroGoals(g, p) };
@@ -185,7 +212,7 @@ export function postConference(g: Game, mode: PcMode): PressConference | null {
   const questions = buildQuestions(st, f, 'post', seed);
   if (questions.length < 2) return null;
   return {
-    id: seed, phase: 'post', occasion: p.occasion, major: p.major, title: OCCASION_TITLE[p.occasion],
+    id: seed, phase: 'post', occasion: p.occasion, major: p.major, title: occasionTitle(p.occasion, 'post'),
     sub: `${f.club} ${p.gf}:${p.ga} ${f.opp ?? ''} · ${p.label}`, date: p.date, matchId: p.matchId, oppId: p.oppId, media: f.media, questions,
     homeId: p.homeId ?? g.managedClubId, label: p.label, score: (p.homeId ?? g.managedClubId) === g.managedClubId ? `${p.gf}:${p.ga}` : `${p.ga}:${p.gf}`,
   };
@@ -203,8 +230,9 @@ export function markHeld(g: Game, c: PressConference, usedKeys: string[]): void 
   if (c.matchId && c.phase === 'pre') st.seen = [...st.seen.filter((x) => x !== c.matchId).slice(-30), c.matchId];
   if (c.phase === 'post') st.pendingPost = undefined;
   st.last = c.date;
-  if (st.season !== g.season) { st.season = g.season; st.count = 0; st.majors = 0; }
-  if (c.major) st.majors = (st.majors ?? 0) + 1;
+  if (st.season !== g.season) { st.season = g.season; st.count = 0; st.majors = 0; st.normals = 0; }
+  if (c.occasion === 'normal' && !c.major) st.normals = (st.normals ?? 0) + 1;
+  else if (c.major) st.majors = (st.majors ?? 0) + 1;
   else st.count = (st.count ?? 0) + 1;
   st.recentQ = [...st.recentQ, ...c.questions.map((q) => q.id)].slice(-RECENT_Q);
   st.recentT = [...st.recentT, ...usedKeys].slice(-RECENT_T);

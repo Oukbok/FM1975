@@ -1,0 +1,338 @@
+[
+ {
+  "id": "e10_soziale_medien",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[2010,2100]},
+  "ask": ["Ein Spieler hat nach dem Training ein Video gepostet. Gibt es bei Ihnen Regeln für soziale Medien?","Wie viel Zeit verbringen Ihre Spieler am Handy?","Schaden die sozialen Netzwerke der Konzentration?"],
+  "answers": [
+   {"tone":"mahnung","say":["Was in der Kabine passiert, bleibt in der Kabine. Das gilt auch online.","Wir haben klare Regeln. Wer sie bricht, zahlt."],"fx":{"team":-1,"board":2}},
+   {"tone":"ruhig","say":["Das gehört zu ihrer Generation. Ich bin entspannt.","Solange die Leistung stimmt, dürfen sie posten."],"fx":{"team":1}},
+   {"tone":"witz","say":["Ich bin auch in den sozialen Netzwerken. Ich habe drei Follower. Meine Familie.","Ich habe gelernt, was ein Selfie ist. Fortschritt."],"fx":{"fans":2,"media":-3}},
+   {"tone":"fans","say":["Die Spieler sind dadurch näher an den Fans. Das finde ich gut.","Die Fans freuen sich über Einblicke. Das ist eine Chance."],"fx":{"fans":3}}
+  ]
+ },
+ {
+  "id": "e10_hass_netz",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.18,
+  "when": {"years":[2012,2100]},
+  "ask": ["Ihr Spieler wurde im Netz beleidigt. Wie schützen Sie ihn?","Was tun gegen Hass in den sozialen Medien?","Wie sehr belasten Kommentare im Netz Ihre Spieler?"],
+  "answers": [
+   {"tone":"mahnung","say":["Wer beleidigt, gehört angezeigt. Wir unterstützen jeden Spieler dabei.","Hass hat im Fußball nichts verloren. Nirgends."],"fx":{"board":2,"team":1}},
+   {"tone":"lob","say":["Ich stehe hinter meinem Spieler. Die ganze Mannschaft tut das.","Er ist stärker als jeder Kommentar. Das weiß er."],"fx":{"team":3}},
+   {"tone":"ruhig","say":["Wir haben Psychologen und Berater. Niemand ist allein.","Wir sprechen offen darüber. Das hilft."],"fx":{"board":1,"team":1}},
+   {"tone":"fans","say":["Unsere echten Fans stehen hinter ihm. Die anderen sind keine Fans.","Ich bitte jeden: Unterstützt die Spieler, auch im Netz."],"fx":{"fans":3}}
+  ]
+ },
+ {
+  "id": "e10_daten",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.18,
+  "when": {"years":[2014,2100]},
+  "ask": ["Wie viele Daten werten Sie vor einem Spiel aus?","Erwartete Tore, Laufdaten, Sprintwerte: Wie wichtig sind Zahlen für Sie?","Entscheiden heute Daten über die Aufstellung?"],
+  "answers": [
+   {"tone":"ruhig","say":["Daten helfen uns. Entscheiden tue ich mit dem Kopf und dem Bauch.","Wir nutzen alles, was uns besser macht."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Unsere Analyseabteilung gehört zu den besten. Das ist ein Vorteil.","Wir wissen mehr über {gegner} als {gegner} selbst."],"fx":{"team":1,"claim":"notlose"}},
+   {"tone":"mahnung","say":["Zahlen erzählen nicht alles. Fußball ist auch Gefühl.","Wer nur auf Daten schaut, übersieht den Menschen."],"fx":{"team":1}},
+   {"tone":"witz","say":["Laut den Daten hätten wir letzte Woche gewonnen. Die Tabelle sieht das anders.","Mein Laufwert an der Linie ist hervorragend. Leider zählt der nicht."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e10_gegenpressing",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.18,
+  "when": {"years":[2010,2100]},
+  "ask": ["Pressing, Gegenpressing, Umschalten: Wie hoch läuft Ihre Mannschaft an?","Ist hohes Pressing über neunzig Minuten machbar?","Was ist wichtiger: Ballbesitz oder schnelles Umschalten?"],
+  "answers": [
+   {"tone":"stolz","say":["Wir jagen den Ball. Sofort nach dem Verlust.","Unser Pressing ist unsere Waffe. {gegner} wird das spüren."],"fx":{"team":2,"claim":"notlose"}},
+   {"tone":"ruhig","say":["Wir wechseln die Höhe je nach Spielphase. Das ist der Schlüssel.","Beides ist wichtig. Wir wollen flexibel sein."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Wer neunzig Minuten presst, ist in der Schlussphase tot.","Man muss wissen, wann man presst und wann man wartet."],"fx":{"team":1}},
+   {"tone":"witz","say":["Ich presse auch. Meistens die Zitrone im Tee.","Meine Spieler laufen so viel, ich bekomme schon vom Zuschauen Muskelkater."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e10_torlinie",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[2012,2100]},
+  "ask": ["Die Torlinientechnik entscheidet über Tor oder nicht Tor. Gut so?","Vermissen Sie die Diskussionen über umstrittene Tore?","Ist Technik im Fußball ein Segen?"],
+  "answers": [
+   {"tone":"ruhig","say":["Ja. Ein Tor ist ein Tor. Das soll keine Meinung sein.","Gerechtigkeit ist wichtiger als Diskussionen."],"fx":{"board":1,"media":-2}},
+   {"tone":"mahnung","say":["Technik ja, aber sie darf das Spiel nicht kaputt machen.","Man muss aufpassen, dass das Spiel menschlich bleibt."],"fx":{"fans":2}},
+   {"tone":"witz","say":["Ich vermisse nur die Geschichten, die man jahrzehntelang erzählen konnte.","Jetzt kann ich mich nicht mehr über die Linie beschweren. Schade."],"fx":{"fans":2,"media":-3}},
+   {"tone":"fans","say":["Die Fans haben ein Recht auf richtige Entscheidungen.","Für die Fans ist es besser, wenn es keine Zweifel gibt."],"fx":{"fans":3}}
+  ]
+ },
+ {
+  "id": "e10_videobeweis_neu",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[2017,2100]},
+  "ask": ["Der Videoassistent hat zuletzt wieder für Diskussionen gesorgt. Ihre Meinung?","Kann man noch richtig jubeln, wenn jedes Tor überprüft wird?","Wird der Videoassistent einheitlich genug eingesetzt?"],
+  "answers": [
+   {"tone":"ruhig","say":["Es wird gerechter. Das ist das Wichtigste.","Lieber warten als ein falsches Tor."],"fx":{"board":1,"media":-2}},
+   {"tone":"druck","say":["Die Linie ist nicht klar. Das ärgert alle Trainer.","Jeder Spieltag bringt neue Auslegungen. So geht das nicht."],"fx":{"fans":2,"media":3,"board":-1},"head":["{trainer} schimpft über den Videoassistenten"]},
+   {"tone":"fans","say":["Die Fans im Stadion wissen oft nicht, was passiert. Das muss besser werden.","Für die Leute auf den Rängen ist das Warten eine Qual."],"fx":{"fans":3}},
+   {"tone":"witz","say":["Ich jubele jetzt grundsätzlich drei Minuten später.","Ich warte mit dem Jubel, bis der Kaffee kalt ist."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e10_fuenf_wechsel",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.15,
+  "when": {"years":[2020,2100]},
+  "ask": ["Fünf Wechsel sind erlaubt. Nutzen Sie das voll aus?","Bevorzugen die fünf Wechsel die Vereine mit großem Kader?","Wie verändern fünf Wechsel das Spiel?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir nutzen sie, wenn sie dem Spiel helfen. Nicht automatisch.","Es ist ein Werkzeug mehr. Wir setzen es gezielt ein."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Unsere Bank ist stark. Uns hilft das sehr.","Mit fünf Wechseln sind wir in der Schlussphase gefährlicher."],"fx":{"team":2}},
+   {"tone":"mahnung","say":["Ja. Die reichen Vereine profitieren mehr. Das sollte man ehrlich sagen.","Kleine Vereine haben nicht fünf gleichwertige Wechselspieler."],"fx":{"fans":1,"media":1}},
+   {"tone":"witz","say":["Fünf Wechsel, fünf neue Sorgen. Ich liebe es.","Bald wechsle ich die ganze Mannschaft zur Pause. Mal sehen."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e10_geisterspiele",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.6,
+  "when": {"years":[2020,2021]},
+  "ask": ["Spielen ohne Zuschauer: Wie sehr fehlen Ihnen die Fans?","Gibt es ohne Publikum überhaupt noch einen Heimvorteil?","Wie motivieren Sie die Mannschaft in einem leeren Stadion?"],
+  "answers": [
+   {"tone":"fans","say":["Unglaublich. Ohne Fans ist Fußball nur die Hälfte wert.","Wir spielen auch für die, die zu Hause mitfiebern. Das gibt Kraft."],"fx":{"fans":3}},
+   {"tone":"ruhig","say":["Wir haben uns daran gewöhnt. Es bleibt trotzdem seltsam.","Die Motivation muss jetzt von innen kommen."],"fx":{"board":1,"team":1}},
+   {"tone":"witz","say":["Man hört jetzt jeden Satz an der Linie. Ich muss aufpassen, was ich rufe.","Ich höre die Kommandos des Gegners. Ein kleiner Vorteil."],"fx":{"fans":2,"media":-3}},
+   {"tone":"mahnung","say":["Die Gesundheit geht vor. Das müssen alle verstehen.","Wir müssen dankbar sein, dass wir überhaupt spielen dürfen."],"fx":{"board":2}}
+  ]
+ },
+ {
+  "id": "e10_tests_quarantaene",
+  "topic": "zeitgeist",
+  "phase": "pre",
+  "weight": 0.4,
+  "when": {"years":[2020,2022]},
+  "ask": ["Wie viele Spieler fehlen Ihnen wegen der Infektionsregeln?","Wie hart sind die Hygieneregeln im Alltag?","Haben Sie Angst vor einem Ausbruch in der Mannschaft?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir halten uns an alle Regeln. Mehr können wir nicht tun.","Wir testen regelmäßig. Bisher ist alles gut."],"fx":{"board":2}},
+   {"tone":"mahnung","say":["Jeder muss Verantwortung übernehmen. Auch privat.","Ein Fehler, und die ganze Mannschaft ist betroffen."],"fx":{"team":1,"board":1}},
+   {"tone":"witz","say":["Ich habe mehr Tests gemacht als Trainingseinheiten.","Mein Stäbchen und ich sind inzwischen gute Freunde."],"fx":{"fans":2,"media":-3}},
+   {"tone":"lob","say":["Die Spieler machen das vorbildlich. Ein großes Lob.","Ich bin stolz, wie diszipliniert die Mannschaft ist."],"fx":{"team":2}}
+  ]
+ },
+ {
+  "id": "e10_investor",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.15,
+  "when": {"years":[2010,2100]},
+  "ask": ["Investoren kaufen sich in Vereine ein. Ist das die Zukunft?","Würden Sie bei einem Investorenclub arbeiten?","Wie schützt man die Seele eines Vereins vor großem Geld?"],
+  "answers": [
+   {"tone":"fans","say":["Der Verein gehört den Mitgliedern. Das muss so bleiben.","Ohne die Fans ist jeder Verein nur eine Firma."],"fx":{"fans":3,"board":-1}},
+   {"tone":"ruhig","say":["Geld kann helfen, wenn es klug eingesetzt wird.","Es kommt darauf an, wer investiert und warum."],"fx":{"board":2}},
+   {"tone":"mahnung","say":["Wer nur Geld will, wird schnell wieder gehen. Dann bleibt ein Trümmerfeld.","Tradition kann man nicht kaufen."],"fx":{"fans":2,"media":1}},
+   {"tone":"witz","say":["Wenn mir jemand ein neues Trainingsgelände kauft, rede ich mit ihm.","Ich bin offen für Investoren. Mein Konto auch."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e10_superliga",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.15,
+  "when": {"years":[2018,2100]},
+  "ask": ["Es gibt Pläne für eine geschlossene Liga der Großen. Ihre Meinung?","Sollen die reichsten Vereine unter sich bleiben?","Was bedeutet eine geschlossene Liga für Vereine wie {verein}?"],
+  "answers": [
+   {"tone":"fans","say":["Fußball lebt vom Auf- und Abstieg. Das darf niemand kaputt machen.","Die Fans haben dazu ihre Meinung schon gesagt. Ich teile sie."],"fx":{"fans":4}},
+   {"tone":"mahnung","say":["Das wäre das Ende des Fußballs, wie wir ihn lieben.","Wer sich abschottet, verliert seine Wurzeln."],"fx":{"fans":2,"board":-1}},
+   {"tone":"ruhig","say":["Das entscheiden andere. Ich konzentriere mich auf die Liga.","Ich glaube nicht, dass das so kommt."],"fx":{"board":1}},
+   {"tone":"witz","say":["Wenn die Großen weg sind, werden wir endlich Meister.","Ich schlage eine eigene Liga für Trainer vor. Mit Kuchen."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e10_winterturnier",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.5,
+  "when": {"years":[2022,2022],"months":[9,10,11,12]},
+  "ask": ["Die Weltmeisterschaft findet mitten in der Saison statt. Wie planen Sie das?","Die Spielpause im Winter: Fluch oder Segen?","Kommen Ihre Nationalspieler müde aus dem Turnier zurück?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir haben einen Plan für die Pause. Die Spieler werden betreut.","Es ist für alle gleich. Wir machen das Beste daraus."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Die Belastung ist enorm. Das Verletzungsrisiko steigt.","Man spielt mit der Gesundheit der Spieler. Das muss man sagen."],"fx":{"board":1,"media":1}},
+   {"tone":"witz","say":["Ich schaue das Turnier mit Lebkuchen. Das ist neu.","Weltmeisterschaft im Advent. Ich weiß noch nicht, ob ich Glühwein trinke."],"fx":{"fans":2,"media":-3}},
+   {"tone":"stolz","say":["Jeder Spieler, der fährt, macht uns stolz.","Wir sind gut vorbereitet. Das wird uns nicht aus der Bahn werfen."],"fx":{"team":2}}
+  ]
+ },
+ {
+  "id": "e10_nachspielzeit",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.15,
+  "when": {"years":[2023,2100]},
+  "ask": ["Zehn Minuten Nachspielzeit sind normal geworden. Gut oder anstrengend?","Spielen wir bald hundert Minuten?","Verändert die lange Nachspielzeit Ihre Wechselstrategie?"],
+  "answers": [
+   {"tone":"ruhig","say":["Echte Spielzeit ist fair. Wir haben uns angepasst.","Man muss länger konzentriert bleiben. Das trainieren wir."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Die Spieler sind am Limit. Das darf man nicht vergessen.","Mehr Spielzeit heißt mehr Belastung. So einfach ist das."],"fx":{"board":1,"fans":1}},
+   {"tone":"stolz","say":["Wir sind fit. Die Schlussminuten gehören uns.","Je länger das Spiel, desto besser für uns."],"fx":{"team":2,"claim":"notlose"}},
+   {"tone":"witz","say":["Ich schaue nicht mehr auf die Uhr. Ich bringe einen Kalender mit.","Mein Puls freut sich über jede Extraminute. Nicht."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e10_mentale_gesundheit",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.15,
+  "when": {"years":[2012,2100]},
+  "ask": ["Immer mehr Spieler sprechen über psychische Belastung. Wie gehen Sie damit um?","Gibt es bei Ihnen einen Sportpsychologen?","Ist der Druck im Profifußball zu groß geworden?"],
+  "answers": [
+   {"tone":"lob","say":["Ich finde es mutig, wenn Spieler darüber sprechen. Respekt.","Bei uns kann jeder sagen, wenn es ihm nicht gut geht."],"fx":{"team":3}},
+   {"tone":"ruhig","say":["Wir haben Fachleute im Verein. Das gehört heute dazu.","Der Kopf ist so wichtig wie die Beine."],"fx":{"board":1,"team":1}},
+   {"tone":"mahnung","say":["Der Druck ist enorm. Wir müssen die Menschen schützen.","Hinter jedem Spieler steckt ein Mensch. Das vergessen viele."],"fx":{"fans":2,"media":-2}},
+   {"tone":"demut","say":["Ich habe selbst gelernt, wie wichtig Pausen sind.","Auch Trainer sind nur Menschen. Das darf man sagen."],"fx":{"media":-3,"fans":1}}
+  ]
+ },
+ {
+  "id": "e10_hitze_klima",
+  "topic": "zeitgeist",
+  "phase": "pre",
+  "weight": 0.15,
+  "when": {"years":[2018,2100],"months":[7,8,9,5]},
+  "ask": ["Die Sommer werden heißer. Muss der Spielplan angepasst werden?","Sollte es bei Hitze Trinkpausen geben?","Wie wirkt sich der Klimawandel auf den Fußball aus?"],
+  "answers": [
+   {"tone":"mahnung","say":["Gesundheit geht vor. Bei solcher Hitze braucht es Pausen.","Spiele in der Mittagshitze sind unverantwortlich."],"fx":{"board":1,"fans":1}},
+   {"tone":"ruhig","say":["Wir passen das Training an. Früh am Morgen, wenn es kühler ist.","Die Regeln sehen Pausen vor. Das ist gut."],"fx":{"board":1}},
+   {"tone":"fans","say":["Auch die Fans auf den Rängen leiden. An die muss man denken.","Wasser für alle im Stadion. Das fordere ich."],"fx":{"fans":3}},
+   {"tone":"witz","say":["Ich würde am liebsten mit Sonnenschirm an der Linie stehen.","Ich habe Eiswürfel im Sakko. Fragen Sie nicht."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e10_dreierkette",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.15,
+  "when": {"years":[2014,2100]},
+  "ask": ["Dreierkette oder Viererkette: Was ist Ihr System?","Brauchen Sie Außenverteidiger, die eigentlich Flügelspieler sind?","Wie flexibel stellen Sie während des Spiels um?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir können beides. Das hängt vom Gegner ab.","Systeme sind Hilfsmittel. Prinzipien sind wichtiger."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Wir stellen im Spiel zwei-, dreimal um. Das kann nicht jeder.","Unsere Flexibilität ist unsere Stärke."],"fx":{"team":2}},
+   {"tone":"weg","say":["Das sehen Sie beim Anpfiff.","Wenn ich das verrate, freut sich {gegner}."],"fx":{"media":1}},
+   {"tone":"witz","say":["Wir spielen mit elf. Die Anordnung ist Verhandlungssache.","Ich habe so viele Systeme, ich brauche einen Notizblock."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e10_torwart_mitspieler",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[2012,2100]},
+  "ask": ["Ihr Torwart spielt mit wie ein elfter Feldspieler. Ist das Risiko zu groß?","Wie wichtig ist heute ein Torwart, der gut mit dem Fuß ist?","Aufbauspiel über den Torwart: Mut oder Leichtsinn?"],
+  "answers": [
+   {"tone":"stolz","say":["Er ist unser erster Aufbauspieler. Das will ich so.","Ohne ihn wäre unser Spiel halb so gut."],"fx":{"team":2}},
+   {"tone":"mahnung","say":["Ein Fehler da hinten ist ein Gegentor. Das muss jeder wissen.","Mut ja, aber mit Augenmaß."],"fx":{"team":1}},
+   {"tone":"ruhig","say":["Das gehört zum modernen Fußball. Wir üben das täglich.","Wer heute im Tor steht, muss mitspielen können."],"fx":{"board":1}},
+   {"tone":"witz","say":["Manchmal spielt er so weit vorne, dass ich ihn für einen Stürmer halte.","Ich schaue weg, wenn er dribbelt. Das ist gesünder."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e10_streaming",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.15,
+  "when": {"years":[2016,2100]},
+  "ask": ["Spiele laufen auf immer mehr Plattformen. Behalten die Fans noch den Überblick?","Wird Fußball zum Abo-Dschungel?","Wie wichtig ist es, dass Spiele frei zu sehen sind?"],
+  "answers": [
+   {"tone":"fans","say":["Die Fans müssen bald drei Abos haben. Das ist zu viel.","Fußball muss für alle zugänglich bleiben."],"fx":{"fans":3,"board":-1}},
+   {"tone":"ruhig","say":["Das Geld hilft den Vereinen. Die Sender müssen es einfacher machen.","Das ist eine Entwicklung, die wir nicht aufhalten."],"fx":{"board":2}},
+   {"tone":"witz","say":["Ich finde unsere Spiele selbst nicht mehr. Ich gehe einfach hin.","Ich habe kein Abo. Ich sitze ja direkt an der Linie."],"fx":{"fans":2,"media":-3}},
+   {"tone":"mahnung","say":["Wer die Kinder verliert, verliert die Zukunft. Die müssen Spiele sehen können.","Fußball darf kein Luxusgut werden."],"fx":{"fans":2,"media":1}}
+  ]
+ },
+ {
+  "id": "e10_esports",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.1,
+  "when": {"years":[2017,2100]},
+  "ask": ["Der Verein hat jetzt eine Mannschaft für Fußball am Computer. Was halten Sie davon?","Spielen Ihre Profis in der Freizeit Fußballspiele am Bildschirm?","Ist digitaler Fußball echter Sport?"],
+  "answers": [
+   {"tone":"ruhig","say":["Es spricht junge Leute an. Das ist gut für den Verein.","Jeder soll seinen Spaß haben. Hauptsache, das Training leidet nicht."],"fx":{"board":1}},
+   {"tone":"witz","say":["Ich habe es probiert. Ich habe gegen meinen Zeugwart verloren.","Am Bildschirm treffen meine Stürmer jeden Ball. Leider nur dort."],"fx":{"fans":2,"media":-3}},
+   {"tone":"mahnung","say":["Wer nachts zockt, ist morgens müde. Das sehe ich im Training.","Bitte nicht bis drei Uhr nachts. Das sage ich den Jungs."],"fx":{"team":-1,"board":2}},
+   {"tone":"fans","say":["Wenn es neue Fans bringt, bin ich dafür.","Junge Leute finden so zum Verein. Das ist wertvoll."],"fx":{"fans":3}}
+  ]
+ },
+ {
+  "id": "e10_gehaelter",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[2010,2100]},
+  "ask": ["Spielergehälter erreichen absurde Höhen. Verliert der Fußball den Kontakt zur Basis?","Verstehen Sie Fans, die sich über die Summen ärgern?","Ist das Gehaltsniveau noch vertretbar?"],
+  "answers": [
+   {"tone":"fans","say":["Ich verstehe jeden Fan. Die Summen sind schwer zu erklären.","Die Spieler müssen sich bewusst sein, wofür sie bezahlt werden."],"fx":{"fans":3}},
+   {"tone":"ruhig","say":["Es ist ein Markt. Wir zahlen, was wir verantworten können.","Bei uns bleibt das Gehaltsniveau vernünftig."],"fx":{"board":2}},
+   {"tone":"mahnung","say":["Irgendwann platzt die Blase. Wir sollten vorsichtig sein.","Wer über seine Verhältnisse lebt, bezahlt später."],"fx":{"board":2,"fans":1}},
+   {"tone":"witz","say":["Ich hätte damals auch gern so verhandelt.","Mein Gehalt ist vertretbar. Ich verrate aber nicht, wie hoch."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e10_vereinsweltmeisterschaft",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.15,
+  "when": {"years":[2024,2100],"months":[5,6,7,8]},
+  "ask": ["Große Vereine spielen jetzt auch im Sommer Turniere. Wird die Belastung zu groß?","Wann sollen sich die Spieler eigentlich noch erholen?","Ein Turnier nach dem anderen: Ist der Kalender noch tragbar?"],
+  "answers": [
+   {"tone":"mahnung","say":["Die Spieler brauchen eine echte Pause. Sonst brechen sie zusammen.","Der Kalender ist zu voll. Das sagen inzwischen alle."],"fx":{"board":1,"fans":1}},
+   {"tone":"ruhig","say":["Wir planen die Belastung genau. Das ist unsere Aufgabe.","Jeder Verein muss seinen Weg finden."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Ich würde gern bei so einem Turnier dabei sein. Das wäre eine Auszeichnung.","Wer dort spielt, hat etwas erreicht."],"fx":{"team":1,"fans":1}},
+   {"tone":"witz","say":["Bald spielen wir auch an Weihnachten. Ich übe schon das Weihnachtslied.","Urlaub ist für Spieler ein Fremdwort geworden."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e10_lizenz_finanzen",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.1,
+  "when": {"years":[2011,2100]},
+  "ask": ["Die Finanzregeln für Vereine werden strenger. Schränkt Sie das ein?","Braucht der Fußball eine Gehaltsobergrenze?","Wie fair ist der Wettbewerb unter den neuen Finanzregeln?"],
+  "answers": [
+   {"tone":"ruhig","say":["Vernünftiges Wirtschaften ist immer richtig.","Wir halten uns an die Regeln. Das ist kein Problem für uns."],"fx":{"board":2}},
+   {"tone":"mahnung","say":["Regeln helfen nur, wenn sie für alle gelten. Das bezweifle ich manchmal.","Die Großen finden immer Wege. Das ärgert mich."],"fx":{"fans":2,"media":1}},
+   {"tone":"stolz","say":["Wir sind solide aufgestellt. Andere müssen sich mehr Sorgen machen.","Wir haben nie über unsere Verhältnisse gelebt."],"fx":{"board":2,"fans":1}},
+   {"tone":"witz","say":["Eine Obergrenze für Pressekonferenzen würde mir besser gefallen.","Ich habe auch eine Obergrenze. Bei Kaffee. Die halte ich nie ein."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e10_rassismus",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[2005,2100]},
+  "ask": ["Ein Spieler wurde im Stadion rassistisch beleidigt. Wie reagiert der Verein?","Muss ein Spiel bei rassistischen Rufen abgebrochen werden?","Was tun Sie gegen Diskriminierung im Stadion?"],
+  "answers": [
+   {"tone":"mahnung","say":["Für Rassismus gibt es keinen Platz. Nicht bei uns, nirgends.","Wer so etwas ruft, gehört lebenslang aus dem Stadion."],"fx":{"board":2,"fans":1}},
+   {"tone":"lob","say":["Die ganze Mannschaft steht hinter ihm. Ohne Wenn und Aber.","Ich bin stolz, wie die Spieler zusammengestanden sind."],"fx":{"team":3}},
+   {"tone":"fans","say":["Unsere Kurve hat klar Stellung bezogen. Danke dafür.","Die echten Fans haben gezeigt, wofür dieser Verein steht."],"fx":{"fans":3}},
+   {"tone":"ruhig","say":["Der Verein arbeitet mit den Behörden zusammen. Wir finden die Täter.","Wir unterstützen jede Maßnahme der Verbände."],"fx":{"board":2}}
+  ]
+ },
+ {
+  "id": "e10_athletik",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[2010,2100]},
+  "ask": ["Der Fußball wird immer schneller und athletischer. Bleibt die Technik auf der Strecke?","Wie viele Sprints macht ein Spieler heute pro Spiel?","Braucht ein Spieler heute vor allem Tempo?"],
+  "answers": [
+   {"tone":"ruhig","say":["Beides gehört zusammen. Technik bei hohem Tempo ist die Kunst.","Athletik ist die Basis. Aber entscheiden tut der Kopf."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Wir sind eine der schnellsten Mannschaften. Das ist unsere Waffe.","Unsere Spieler laufen mehr als jeder andere."],"fx":{"team":2,"claim":"notlose"}},
+   {"tone":"mahnung","say":["Die Belastung ist enorm. Wir müssen die Spieler schützen.","Mehr Tempo heißt mehr Verletzungen. Das ist die Kehrseite."],"fx":{"board":1}},
+   {"tone":"witz","say":["Zu meiner Zeit war ein Sprint, wenn der Bus wegfuhr.","Ich messe meine Sprints nicht. Das wäre peinlich."],"fx":{"fans":2,"media":-3}}
+  ]
+ }
+]

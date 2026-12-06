@@ -342,6 +342,16 @@ GK = goalkeeper, SW = sweeper (libero), CB = centre back, LB/RB = full backs, DM
 | `nat:u17` | U17-Weltmeisterschaft | Nationalteams | name |
 | `nat:u21` | U21-Europameisterschaft | Nationalteams | name |
 
+## Press conference questions (`pressQuestions`)
+
+Own or changed press conference questions, format `PressQuestionDef` (src/game/pressConf/types.ts). Built-in questions live in `src/data/pressConf/pool/*.json` and are good examples. A question with the same `id` as a built-in one replaces it; `removed: ["press:<id>"]` switches a built-in question off. Text stays German (UI language).
+
+- `id` (ASCII), `topic` (one question per topic per round), `phase` `pre` | `post` | `any`, `weight` (default 1; ≥ 2.5 leads the round).
+- `when`: conditions, all optional – `years` [from, to], `media` `print` | `tv` | `net`, `comp` `league` | `cup` | `europe`, `home`, `derby`, `bigDerby`, `ko`, `final`, `opener`, `underdog`, `midweek`, `favorite` (`own` | `opp` | `even`), `seasonPart` (`early` | `mid` | `late`), `months`, `last` (list of `w` | `d` | `l`), `firstLeg`, `posMin/Max`, `bottomMin/Max`, `oppPosMin/Max`, `streakMin/Max`, `winlessMin`, `unbeatenMin`, `oppUnbeatenMin`, `boardMin/Max`, `fansMin/Max`, `mediaMin/Max`, `belowTargetMin`, `aboveTargetMin`, `marginMin/Max`, `gfMin/Max`, `gaMin/Max`, `has` / `not` (facts such as `scorer`, `injured`, `youngster`, `drought`, `topAttack`). Full list: `KNOWN_WHEN` in src/game/pressConf/conditions.ts.
+- `about` (player for `{spieler}`), `n` (number for `{n}`).
+- `ask`: ≥ 2 wordings. `answers`: ≥ 3 (usually 4), each `tone` (`ruhig kampf witz lob druck weg fans mahnung demut stolz`), `say` (≥ 2 wordings, ≤ 110 chars), `fx` (`team player fans board media` numbers, `rival` true, `claim` `win` | `notlose`), optional `head` (headline), `react`.
+- Placeholders: `{gegner} {verein} {stadt} {gstadt} {trainer} {platz} {gplatz} {wettbewerb} {spieltag} {punkte} {ergebnis} {letztes} {hinspiel} {spieler} {n}`.
+
 ## Built-in start clubs 1975/76 (Germany / GDR, `clubs.*`)
 
 - `tier1`: `mgl`, `ham`, `bra`, `muc`, `kai`, `gel`, `kln`, `ber`, `fra`, `ess`, `dus`, `dui`, `bre`, `kre`, `kar`, `han`, `boc`, `off`

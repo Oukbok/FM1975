@@ -1,0 +1,340 @@
+[
+ {
+  "id": "pl_niederlage_alltag",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 2,
+  "when": {"marginMin":-2,"marginMax":-1},
+  "ask": ["{ergebnis} gegen {gegner}. Woran hat es gelegen?","Eine vermeidbare Niederlage?","Was hat Ihnen heute gefehlt?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir waren nicht konsequent genug. Vorne wie hinten.","Kleinigkeiten. Aber Kleinigkeiten entscheiden Spiele."],"fx":{"board":1}},
+   {"tone":"demut","say":["{gegner} war heute besser. Das muss man akzeptieren.","Verdient verloren. Da gibt es nichts schönzureden."],"fx":{"media":-3,"board":1,"fans":1}},
+   {"tone":"druck","say":["Die Einstellung hat nicht gestimmt. Das sage ich deutlich.","Einige haben heute nicht ihr Niveau erreicht."],"fx":{"team":-2,"board":2,"media":2},"head":["{trainer} kritisiert die Einstellung"]},
+   {"tone":"kampf","say":["Das passiert uns nicht noch einmal. Nächste Woche antworten wir.","Wir lecken die Wunden und schlagen zurück."],"fx":{"team":2,"fans":2,"claim":"win"},"head":["{trainer} kündigt Reaktion an"]}
+  ]
+ },
+ {
+  "id": "pl_knapp_verloren",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 2,
+  "when": {"marginMin":-1,"marginMax":-1},
+  "ask": ["Ein Tor hat gefehlt. Wie bitter ist das?","Hätten Sie heute einen Punkt verdient gehabt?","Knapp verloren. Ärgert Sie das mehr als eine Klatsche?"],
+  "answers": [
+   {"tone":"demut","say":["Sehr bitter. Ein Punkt wäre verdient gewesen.","Solche Niederlagen tun am meisten weh."],"fx":{"fans":1,"media":-2}},
+   {"tone":"lob","say":["Die Mannschaft hat alles gegeben. Ich kann ihr nichts vorwerfen.","Ich bin stolz auf den Einsatz. Heute hat das Glück gefehlt."],"fx":{"team":3,"board":-1}},
+   {"tone":"druck","say":["Wer seine Chancen nicht nutzt, verliert solche Spiele.","Wir waren vorne zu harmlos. Das muss besser werden."],"fx":{"team":-1,"board":2}},
+   {"tone":"witz","say":["Ein Tor. Ich hätte es gern selbst geschossen.","Fußball ist manchmal ungerecht. Heute besonders."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "pl_unentschieden",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 2,
+  "when": {"marginMin":0,"marginMax":0,"gfMin":1},
+  "ask": ["{ergebnis}. Ein gerechtes Ergebnis?","Ein Punkt gewonnen oder zwei verloren?","Mit dem Unentschieden zufrieden?"],
+  "answers": [
+   {"tone":"ruhig","say":["Ein gerechtes Ergebnis. Beide hatten ihre Phasen.","Ein Punkt ist ein Punkt. Wir nehmen ihn mit."],"fx":{"board":1}},
+   {"tone":"druck","say":["Zwei verloren. Wir hatten das Spiel in der Hand.","So ein Spiel musst du gewinnen. Punkt."],"fx":{"team":-1,"board":2,"media":1}},
+   {"tone":"stolz","say":["Wir haben Moral gezeigt. Das macht Mut.","Wir waren die bessere Mannschaft. Das sagt das Ergebnis nicht."],"fx":{"team":2,"fans":1}},
+   {"tone":"witz","say":["Ein Unentschieden ist wie ein Kuss von der Schwester.","Jeder bekommt einen Punkt. Sehr gerecht. Sehr langweilig."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "pl_nullnull",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 2.5,
+  "when": {"marginMin":0,"marginMax":0,"gaMax":0},
+  "ask": ["Null zu null. Ein Spiel für Feinschmecker?","Keine Tore, wenig Höhepunkte. Was sagen Sie den Zuschauern?","War das ein gutes Spiel oder ein langweiliges?"],
+  "answers": [
+   {"tone":"ruhig","say":["Taktisch hochinteressant. Für Torjäger weniger.","Wir haben hinten nichts zugelassen. Vorne fehlte etwas."],"fx":{"board":1}},
+   {"tone":"fans","say":["Den Zuschauern sage ich: Sorry. Nächstes Mal mit Toren.","Die Leute wollen Tore sehen. Da haben wir heute nicht geliefert."],"fx":{"fans":3,"media":-1}},
+   {"tone":"druck","say":["Vorne waren wir zu brav. Das ist mir zu wenig.","Mit so wenig Mut gewinnt man keine Spiele."],"fx":{"team":-1,"board":2,"media":1}},
+   {"tone":"witz","say":["Für Feinschmecker und Schlaflose. Beides war heute dabei.","Ich habe zwischendurch fast meinen Kaffee vergessen."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "pl_spaetes_gegentor",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 1,
+  "when": {"marginMax":0,"marginMin":-1,"gaMin":1},
+  "ask": ["Ein spätes Gegentor kostet Sie Punkte. Wie ärgerlich ist das?","Fehlt Ihrer Mannschaft hinten raus die Konzentration?","Warum lassen Sie sich die Butter vom Brot nehmen?"],
+  "answers": [
+   {"tone":"druck","say":["Das war naiv. So etwas darf uns nicht passieren.","Wir haben aufgehört zu verteidigen. Das ist unverzeihlich."],"fx":{"team":-2,"board":2,"media":2}},
+   {"tone":"ruhig","say":["Wir analysieren das. Es ist ein Lernprozess.","Ärgerlich, aber kein Grund zur Panik."],"fx":{"board":1}},
+   {"tone":"demut","say":["Das tut weh. Für die Mannschaft und die Fans.","Wir haben es uns heute selbst kaputtgemacht."],"fx":{"fans":2,"media":-2}},
+   {"tone":"mahnung","say":["Ein Spiel dauert so lange, bis der Schiedsrichter pfeift. Das müssen alle lernen.","Konzentration bis zur letzten Sekunde. Das üben wir ab morgen."],"fx":{"team":1,"board":1}}
+  ]
+ },
+ {
+  "id": "pl_favorit_verloren",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 3,
+  "when": {"marginMax":-1,"favorite":["own"]},
+  "ask": ["Gegen {gegner} verloren. Ist das eine Blamage?","Wie konnte das gegen einen vermeintlich Schwächeren passieren?","Haben Sie {gegner} unterschätzt?"],
+  "answers": [
+   {"tone":"demut","say":["Es ist eine Enttäuschung. Ja, auch eine kleine Blamage.","Wir haben das Spiel zu leicht genommen. Das ist meine Verantwortung."],"fx":{"fans":2,"board":-1,"team":1},"head":["{trainer}: „Eine kleine Blamage“"]},
+   {"tone":"druck","say":["Einige dachten, das geht von allein. Das kläre ich.","Das war überheblich. Und so etwas wird bestraft."],"fx":{"team":-3,"board":2,"media":3},"head":["Wut nach der Pleite gegen {gegner}"]},
+   {"tone":"lob","say":["{gegner} hat heute alles richtig gemacht. Glückwunsch.","Man muss dem Gegner gratulieren. Starker Auftritt."],"fx":{"media":-3,"fans":-1}},
+   {"tone":"ruhig","say":["Solche Tage gibt es. Wir arbeiten das auf.","Fußball ist kein Rechenexempel. Heute haben wir das gelernt."],"fx":{"board":1}}
+  ]
+ },
+ {
+  "id": "pl_gegen_favorit_ehrenvoll",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 2,
+  "when": {"marginMax":-1,"marginMin":-1,"favorite":["opp"]},
+  "ask": ["Knapp verloren gegen den Favoriten. Überwiegt Stolz oder Ärger?","Sie haben {gegner} lange Paroli geboten. Was nehmen Sie mit?","War mehr drin heute?"],
+  "answers": [
+   {"tone":"lob","say":["Stolz. Die Mannschaft hat großartig gekämpft.","Wir haben gezeigt, dass wir mithalten können. Das macht Mut."],"fx":{"team":3}},
+   {"tone":"demut","say":["{gegner} hat die größere Qualität. Am Ende hat man das gesehen.","Wir sind noch nicht so weit. Aber wir sind näher dran."],"fx":{"media":-3,"board":1}},
+   {"tone":"druck","say":["Ärger. Wer so nah dran ist, muss etwas mitnehmen.","Lob für eine Niederlage brauche ich nicht."],"fx":{"team":1,"board":1,"media":1}},
+   {"tone":"witz","say":["Für einen Moment habe ich an ein Wunder geglaubt.","Das war die schönste Niederlage meiner Laufbahn. Und trotzdem eine Niederlage."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "pl_serie_negativ",
+  "topic": "krise",
+  "phase": "post",
+  "weight": 3,
+  "when": {"marginMax":-1,"streakMax":-2},
+  "n": "losses",
+  "ask": ["{n} Niederlagen in Folge. Was ist los mit Ihrer Mannschaft?","Wie wollen Sie den Negativlauf stoppen?","Verlieren Sie die Mannschaft?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir müssen jetzt ruhig bleiben. Panik ist der schlechteste Berater.","Wir arbeiten das auf. Mit klarem Kopf."],"fx":{"board":1,"media":-1}},
+   {"tone":"lob","say":["Die Mannschaft ist intakt. Ich spüre das jeden Tag.","Ich verliere die Mannschaft nicht. Die Mannschaft steht."],"fx":{"team":3,"board":-1}},
+   {"tone":"druck","say":["Jetzt muss jeder in den Spiegel schauen. Jeder.","Es wird Konsequenzen geben. Personelle und andere."],"fx":{"team":-3,"board":2,"media":3},"head":["{trainer} kündigt Konsequenzen an"]},
+   {"tone":"demut","say":["Ich bin verantwortlich. Ich muss Lösungen finden.","Ich habe noch keine Antwort. Aber ich suche sie Tag und Nacht."],"fx":{"fans":1,"board":-1,"media":-2}}
+  ]
+ },
+ {
+  "id": "pl_heimpleite",
+  "topic": "fans",
+  "phase": "post",
+  "weight": 1.5,
+  "when": {"marginMax":-1},
+  "ask": ["Es gab Pfiffe nach dem Spiel. Verstehen Sie die Reaktion?","Was sagen Sie den enttäuschten Fans?","Haben Sie die Stimmung auf den Rängen gespürt?"],
+  "answers": [
+   {"tone":"demut","say":["Absolut. Die Fans haben Besseres verdient.","Jeder Pfiff war berechtigt. Wir müssen liefern."],"fx":{"fans":3,"team":-1}},
+   {"tone":"fans","say":["Bleibt bei uns. Wir zahlen das zurück.","Ich verspreche: Wir arbeiten härter als je zuvor."],"fx":{"fans":3}},
+   {"tone":"druck","say":["Pfiffe helfen niemandem. Wir brauchen Unterstützung.","Wer in schweren Zeiten pfeift, hilft dem Gegner."],"fx":{"fans":-3,"team":1,"media":3},"head":["{trainer} kritisiert die Pfiffe"]},
+   {"tone":"ruhig","say":["Ich habe es gehört. Wir nehmen das ernst.","Die Stimmung ist ein Spiegel unserer Leistung."],"fx":{"board":1,"fans":1}}
+  ]
+ },
+ {
+  "id": "pl_unterlegen",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 1.5,
+  "when": {"marginMax":-2},
+  "ask": ["Deutlich verloren. Waren Sie chancenlos?","Hat {gegner} Ihnen die Grenzen aufgezeigt?","Wie erklären Sie diese klare Niederlage?"],
+  "answers": [
+   {"tone":"demut","say":["Heute waren wir chancenlos. Das muss man so sagen.","{gegner} war uns in allen Belangen überlegen."],"fx":{"media":-3,"board":1}},
+   {"tone":"druck","say":["Wir haben uns aufgegeben. Das ist das Schlimmste.","So darf man sich nicht präsentieren. Nie."],"fx":{"team":-3,"board":2,"media":3},"head":["{trainer}: „So darf man sich nicht präsentieren“"]},
+   {"tone":"ruhig","say":["Ein schlechter Tag. Wir haken ihn ab und lernen daraus.","Es gibt solche Spiele. Wichtig ist die Reaktion."],"fx":{"board":1}},
+   {"tone":"kampf","say":["Das vergessen wir nicht. Beim nächsten Mal sieht das anders aus.","Wir werden uns wieder treffen. Dann reden wir weiter."],"fx":{"team":2,"fans":2,"media":2,"rival":true}}
+  ]
+ },
+ {
+  "id": "pl_chancen_vergeben",
+  "topic": "angriff",
+  "phase": "post",
+  "weight": 1.5,
+  "when": {"marginMax":0},
+  "ask": ["Sie hatten genug Möglichkeiten. Warum fällt das Tor nicht?","Fehlt Ihnen ein Knipser?","Woran lag es vor dem Tor?"],
+  "answers": [
+   {"tone":"ruhig","say":["Die Chancen sind da. Das ist das Positive.","Irgendwann geht der Ball rein. Wir bleiben dran."],"fx":{"board":1}},
+   {"tone":"druck","say":["Wer so viele Chancen auslässt, verdient keinen Sieg.","Die Stürmer müssen sich das ankreiden lassen."],"fx":{"team":-2,"board":1,"media":2}},
+   {"tone":"lob","say":["Die Mannschaft hat gut gespielt. Nur das Tor fehlte.","Ich bin mit dem Spiel zufrieden. Mit dem Ergebnis nicht."],"fx":{"team":2,"board":-1}},
+   {"tone":"witz","say":["Das Tor muss heute kleiner gewesen sein. Ich lasse es nachmessen.","Wir haben den Pfosten öfter getroffen als den Gegner."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "pl_unterzahl",
+  "topic": "schiri",
+  "phase": "post",
+  "weight": 2,
+  "when": {"has":["sentOff"],"marginMax":0},
+  "ask": ["In Unterzahl war es schwer. Hat der Platzverweis das Spiel entschieden?","Wie bewerten Sie die Rote Karte im Nachhinein?","Hat Ihre Mannschaft nach dem Platzverweis gut reagiert?"],
+  "answers": [
+   {"tone":"lob","say":["Mit zehn Mann haben wir großartig gekämpft. Respekt.","Die Reaktion nach der Karte war vorbildlich."],"fx":{"team":3}},
+   {"tone":"druck","say":["Die Karte war unnötig. Das hat uns das Spiel gekostet.","So etwas darf in so einem Spiel nicht passieren."],"fx":{"team":-1,"board":2}},
+   {"tone":"weg","say":["Ich will mir die Szene erst in Ruhe ansehen.","Dazu sage ich nichts. Das wäre zu teuer."],"fx":{"media":2}},
+   {"tone":"mahnung","say":["Disziplin ist Teil der Leistung. Das müssen wir lernen.","Wir haben genug über Karten gesprochen. Jetzt muss es ankommen."],"fx":{"team":1,"board":1}}
+  ]
+ },
+ {
+  "id": "pl_schiri_aerger",
+  "topic": "schiri",
+  "phase": "post",
+  "weight": 1.5,
+  "when": {"marginMax":-1,"marginMin":-1},
+  "ask": ["War der Schiedsrichter heute auf Ihrer Seite?","Haben strittige Entscheidungen das Spiel beeinflusst?","Werden Sie sich über den Schiedsrichter beschweren?"],
+  "answers": [
+   {"tone":"druck","say":["Wer die Bilder sieht, weiß Bescheid.","Zwei Entscheidungen gegen uns. Beide falsch. Mehr sage ich nicht."],"fx":{"fans":2,"board":-1,"media":4},"head":["{trainer} hadert mit dem Schiedsrichter"]},
+   {"tone":"ruhig","say":["Am Schiedsrichter lag es nicht. An uns schon.","Wir hätten genug Zeit gehabt, das Spiel selbst zu entscheiden."],"fx":{"board":2,"media":-3}},
+   {"tone":"witz","say":["Ich spare mir die Geldstrafe. Und Sie sich den Artikel.","Ich habe eine Meinung. Sie ist leider zu teuer."],"fx":{"fans":2,"media":-2}},
+   {"tone":"mahnung","say":["Schiedsrichter haben es schwer. Wir sollten sie nicht zum Sündenbock machen.","Ich wünsche mir mehr Einheitlichkeit. Das sage ich sachlich."],"fx":{"board":1,"media":-1}}
+  ]
+ },
+ {
+  "id": "pl_krise_post",
+  "topic": "vorstand",
+  "phase": "post",
+  "weight": 2,
+  "when": {"marginMax":-1,"boardMax":40},
+  "ask": ["Wie lange haben Sie noch Zeit?","Haben Sie nach dem Spiel mit dem Präsidenten gesprochen?","Fürchten Sie um Ihren Job?"],
+  "answers": [
+   {"tone":"ruhig","say":["Ich denke nicht darüber nach. Ich denke an das nächste Spiel.","Wir haben gesprochen. Es war ein ruhiges Gespräch."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Ich laufe nicht weg. Ich werde diese Mannschaft aus dem Loch holen.","Ich habe schon schwerere Situationen gemeistert."],"fx":{"team":1,"fans":1,"media":2}},
+   {"tone":"weg","say":["Fragen Sie den Präsidenten. Er entscheidet.","Über meine Zukunft rede ich heute nicht."],"fx":{"media":4,"board":-1},"head":["{trainer} schweigt zu seiner Zukunft"]},
+   {"tone":"demut","say":["Natürlich. Ich weiß, wie dieses Geschäft funktioniert.","Ich bin verantwortlich. Wenn der Verein anders entscheidet, verstehe ich das."],"fx":{"board":1,"fans":1,"team":-1}}
+  ]
+ },
+ {
+  "id": "pl_leistung_ok",
+  "topic": "form",
+  "phase": "post",
+  "weight": 1,
+  "when": {"marginMax":0,"marginMin":-1},
+  "ask": ["Trotz des Ergebnisses: Wie fanden Sie die Leistung?","Gibt es heute etwas Positives?","Was macht Ihnen trotz allem Mut?"],
+  "answers": [
+   {"tone":"lob","say":["Die Leistung war gut. Darauf bauen wir auf.","Die Einstellung stimmte. Das ist die Basis."],"fx":{"team":3}},
+   {"tone":"ruhig","say":["Ein paar gute Phasen, ein paar schlechte. Wir arbeiten weiter.","Wir sehen Fortschritte. Die Ergebnisse kommen."],"fx":{"board":1}},
+   {"tone":"druck","say":["Positives? Ich suche noch.","Schöne Leistung ohne Punkte hilft niemandem."],"fx":{"team":-2,"board":1,"media":2}},
+   {"tone":"witz","say":["Das Wetter war schön. Das ist schon mal etwas.","Der Rasen war in Topform. Wir leider nicht ganz."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "pl_rueckschlag",
+  "topic": "tabelle",
+  "phase": "post",
+  "weight": 1.5,
+  "when": {"marginMax":-1,"comp":["league"],"posMax":5},
+  "ask": ["Ein Rückschlag im Rennen nach oben?","Was bedeutet diese Niederlage für Ihre Ziele?","Die Konkurrenz rückt näher. Nervös?"],
+  "answers": [
+   {"tone":"ruhig","say":["Ein Rückschlag, kein Untergang. Die Saison ist lang.","Wir verlieren nicht die Nerven wegen eines Spiels."],"fx":{"board":1,"media":-1}},
+   {"tone":"kampf","say":["Wir bleiben oben. Nächste Woche holen wir das zurück.","Die Konkurrenz soll sich nicht zu früh freuen."],"fx":{"team":2,"fans":2,"claim":"win"},"head":["{trainer}: „Wir bleiben oben“"]},
+   {"tone":"demut","say":["Das tut weh. Solche Spiele dürfen wir oben nicht verlieren.","Wir haben eine Chance liegen lassen. Das ärgert mich."],"fx":{"fans":1,"board":1}},
+   {"tone":"witz","say":["Nervös bin ich nur beim Zahnarzt.","Die Tabelle lese ich heute nicht. Morgen vielleicht."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "pl_abstieg_drohend",
+  "topic": "tabelle",
+  "phase": "post",
+  "weight": 2,
+  "when": {"marginMax":0,"comp":["league"],"bottomMax":4},
+  "ask": ["Die Lage unten wird ernster. Wie viel Hoffnung bleibt?","Reicht diese Mannschaft für den Klassenerhalt?","Brauchen Sie neue Spieler?"],
+  "answers": [
+   {"tone":"kampf","say":["Wir bleiben drin. Ich garantiere es.","Diese Mannschaft steigt nicht ab. Nicht mit mir."],"fx":{"team":2,"fans":3,"media":4},"head":["{trainer} garantiert den Klassenerhalt"]},
+   {"tone":"ruhig","say":["Es bleibt Zeit. Wir haben es in der eigenen Hand.","Wir brauchen Punkte, keine Panik."],"fx":{"board":1}},
+   {"tone":"weg","say":["Über Transfers rede ich mit dem Vorstand.","Personalfragen beantworte ich hier nicht."],"fx":{"media":2}},
+   {"tone":"lob","say":["Ja. Diese Mannschaft hat Charakter. Sie schafft das.","Ich glaube an jeden Einzelnen hier."],"fx":{"team":3,"board":-1}}
+  ]
+ },
+ {
+  "id": "pl_gegner_lob",
+  "topic": "gegner",
+  "phase": "post",
+  "weight": 0.8,
+  "when": {"marginMax":-1},
+  "ask": ["Was hat Sie an {gegner} heute beeindruckt?","Haben Sie dem Trainer von {gegner} gratuliert?","War {gegner} heute einfach besser?"],
+  "answers": [
+   {"tone":"lob","say":["Ja. Er hat seine Mannschaft hervorragend eingestellt.","Die Art, wie {gegner} verteidigt hat, war beeindruckend."],"fx":{"media":-4}},
+   {"tone":"druck","say":["Besser nicht. Aber cleverer. Das ärgert mich.","{gegner} hat mit wenig viel gemacht. Wir mit viel wenig."],"fx":{"team":-1,"media":2}},
+   {"tone":"ruhig","say":["Heute ja. Das muss man anerkennen.","Wir gratulieren und arbeiten weiter."],"fx":{"board":1,"media":-2}},
+   {"tone":"witz","say":["Ich habe ihm gratuliert. Mit zusammengebissenen Zähnen.","Ich gratuliere ihm. Das nächste Mal bin ich dran."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "pl_auswaertsfluch",
+  "topic": "ort",
+  "phase": "post",
+  "weight": 1,
+  "when": {"marginMax":-1,"comp":["league"]},
+  "ask": ["Wieder keine Punkte. Was nehmen Sie aus diesem Spiel mit?","Wie geht es nach so einem Spiel weiter?","Was werden Sie morgen im Training ansprechen?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir arbeiten das ruhig auf. Morgen schauen wir das Video.","Aufstehen, weitermachen. So ist Fußball."],"fx":{"board":1}},
+   {"tone":"druck","say":["Morgen wird es unangenehm. Für alle.","Ich werde einige Dinge sehr deutlich ansprechen."],"fx":{"team":-2,"board":2,"media":1}},
+   {"tone":"lob","say":["Ich werde die Mannschaft aufbauen. Sie hat es verdient.","Erst einmal sage ich: Kopf hoch. Ihr habt gekämpft."],"fx":{"team":3,"board":-1}},
+   {"tone":"witz","say":["Ich werde ansprechen, dass das Tor rechteckig ist. Und wo es steht.","Morgen wird gelaufen. Ich auch. Vielleicht."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "pl_fuehrung_verspielt",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 0.5,
+  "when": {"marginMin":0,"marginMax":0,"gfMin":1},
+  "ask": ["Sie haben einen Vorsprung aus der Hand gegeben. Warum?","Hat Ihre Mannschaft nach dem Tor zu früh abgeschaltet?","Haben Sie zu defensiv gewechselt?"],
+  "answers": [
+   {"tone":"demut","say":["Das geht auf meine Kappe. Ich hätte anders reagieren müssen.","Vielleicht. Hinterher ist man immer klüger."],"fx":{"team":1,"fans":1,"board":-1}},
+   {"tone":"druck","say":["Wir haben aufgehört Fußball zu spielen. Das ist unverzeihlich.","Wer nach einem Tor glaubt, es ist vorbei, irrt sich."],"fx":{"team":-2,"board":2}},
+   {"tone":"ruhig","say":["Der Gegner hat Druck gemacht. Das muss man auch mal anerkennen.","Ein Punkt ist besser als keiner. Wir lernen daraus."],"fx":{"board":1}},
+   {"tone":"witz","say":["Ich wollte es spannend machen. Das hat geklappt.","Vielleicht hätte ich einfach gar nicht wechseln sollen."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "pl_mittelmaß",
+  "topic": "form",
+  "phase": "post",
+  "weight": 1,
+  "when": {"marginMax":0,"comp":["league"],"bottomMin":5,"posMin":6},
+  "ask": ["Ihre Mannschaft tritt auf der Stelle. Woran liegt das?","Fehlt Ihrer Mannschaft der letzte Biss?","Wie kommt {verein} aus dem Mittelmaß heraus?"],
+  "answers": [
+   {"tone":"ruhig","say":["Mit Geduld und Arbeit. Es gibt keine Abkürzung.","Wir sind näher dran, als es aussieht."],"fx":{"board":1}},
+   {"tone":"druck","say":["Einigen fehlt der Hunger. Das muss sich ändern.","Mittelmaß ist kein Anspruch für diesen Verein."],"fx":{"team":-2,"board":2,"fans":1,"media":2}},
+   {"tone":"stolz","say":["Wir sind auf dem Weg. Bald sieht man mehr.","Diese Mannschaft ist besser als ihr Tabellenplatz."],"fx":{"team":2,"fans":1}},
+   {"tone":"witz","say":["Mittelmaß ist nur ein anderes Wort für stabil.","Das Mittelfeld ist gemütlich. Ich mag es nicht."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "pl_moral_null",
+  "topic": "stimmung",
+  "phase": "post",
+  "weight": 1,
+  "when": {"marginMax":-1},
+  "ask": ["Wie geht es der Mannschaft jetzt?","Wie bauen Sie die Spieler nach dieser Niederlage wieder auf?","Was haben Sie direkt nach dem Spiel in der Kabine gesagt?"],
+  "answers": [
+   {"tone":"lob","say":["Ich habe gesagt: Kopf hoch. Wir haben alles gegeben.","Ich habe jedem in die Augen geschaut. Die Mannschaft lebt."],"fx":{"team":3}},
+   {"tone":"ruhig","say":["Nichts. Nach so einem Spiel spricht man besser morgen.","Heute wird geschwiegen. Morgen geredet."],"fx":{"board":1,"team":1}},
+   {"tone":"druck","say":["Ich war laut. Und das bleibt unter uns.","Ich habe sehr deutlich gemacht, was ich erwarte."],"fx":{"team":-2,"board":2,"media":1}},
+   {"tone":"witz","say":["Ich habe Kuchen bestellt. Mit viel Zucker. Für die Seele.","Ich habe gesagt: Morgen ist ein neuer Tag. Leider auch mit Training."],"fx":{"fans":2,"team":1,"media":-3}}
+  ]
+ },
+ {
+  "id": "pl_torwartfehler",
+  "topic": "torwart",
+  "phase": "post",
+  "weight": 0.8,
+  "about": "keeper",
+  "when": {"marginMax":-1,"gaMin":2},
+  "ask": ["{spieler} sah bei einem Gegentor nicht glücklich aus. Ihre Meinung?","Stellen Sie sich vor {spieler}?","Hat {spieler} heute gepatzt?"],
+  "answers": [
+   {"tone":"lob","say":["Er hat uns schon oft gerettet. Ich stehe hinter ihm.","Ein Torwart wird an seinen Fehlern gemessen. Ich messe ihn an seinen Paraden."],"fx":{"player":5},"head":["Rückendeckung für {spieler}"]},
+   {"tone":"druck","say":["So ein Tor darf nicht fallen. Das weiß er auch.","Auf diesem Niveau ist das zu wenig."],"fx":{"player":-5,"board":1,"media":2},"head":["Kritik an Torwart {spieler}"]},
+   {"tone":"ruhig","say":["Wir verlieren als Mannschaft. Nicht wegen eines Spielers.","Vor dem Fehler gab es zehn andere Fehler."],"fx":{"team":1,"player":1}},
+   {"tone":"weg","say":["Einzelkritik gibt es bei mir nicht öffentlich.","Das bespreche ich mit ihm allein."],"fx":{"media":1}}
+  ]
+ },
+ {
+  "id": "pl_ohne_tor",
+  "topic": "angriff",
+  "phase": "post",
+  "weight": 1.5,
+  "when": {"marginMax":-1,"gfMax":0},
+  "ask": ["Ohne eigenes Tor verloren. Fehlt die Durchschlagskraft?","Wie wollen Sie vorne gefährlicher werden?","Hat Ihnen heute der Mut gefehlt?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir haben uns Chancen erarbeitet. Das Tor wird kommen.","Wir arbeiten an der Abschlussqualität. Jeden Tag."],"fx":{"board":1}},
+   {"tone":"druck","say":["Wir waren vorne viel zu harmlos. Das ist inakzeptabel.","Mut kann man nicht trainieren. Den muss man haben."],"fx":{"team":-2,"board":2,"media":2}},
+   {"tone":"mahnung","say":["Wir brauchen mehr Spieler im Strafraum. Das habe ich gesehen.","Gefahr entsteht nur, wenn man Risiko geht. Das müssen wir lernen."],"fx":{"team":1,"board":1}},
+   {"tone":"witz","say":["Ich habe das Tor heute gar nicht gefunden. Die Spieler auch nicht.","Vorne war es heute ruhig. Zu ruhig für meinen Geschmack."],"fx":{"fans":2,"media":-3}}
+  ]
+ }
+]

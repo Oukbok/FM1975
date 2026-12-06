@@ -50,6 +50,15 @@ for (const s of secs) {
   }
 }
 
+// Pressekonferenzen: eingebaute Frage abschalten, eigene Frage anlegen.
+await goSec(page, 'press');
+await page.locator('.ed-pq-list tbody tr').nth(3).click();
+await page.locator('[data-act="pq-off"]').click();
+await page.locator('[data-act="pq-add"]').click();
+await page.waitForTimeout(150);
+if (!(await page.locator('.ed-pq-list tbody tr.off').count())) fail('Pressekonferenzen: Abschalten nicht in der Liste');
+if ((await page.locator('.ed-pqcard .ed-chead-n').innerText()) !== 'own_question') fail('Pressekonferenzen: neue Frage nicht ausgewählt');
+
 // Vereine (Umbau 12/2026): Liste nur lesen + Karteikarte. Verein umbenennen, Trikot und Wappen ändern.
 await goSec(page, 'clubs');
 const clubRows = () => page.locator('.ed-club-list tbody tr');

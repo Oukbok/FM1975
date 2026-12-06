@@ -21,19 +21,13 @@ import { ensureEnvironment } from '../environmentGame';
 import type { OwnMatchInfo } from '../ownMatch';
 import type { Game } from '../state';
 import { isDerby, isFinal, pcState } from './facts';
-import { markHeld } from './build';
+import { everydayChance, markHeld } from './build';
 import type { PcAnswer, PcBet, PcEffect, PcOccasion, PressConference } from './types';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-/** Risiko einer Antwort: 0 sicher, 1 mittel, 2 hoch. */
-export function riskOf(a: Pick<PcAnswer, 'tone' | 'fx'>): 0 | 1 | 2 {
-  if (a.fx.claim || a.tone === 'kampf') return 2;
-  if (a.tone === 'stolz' || a.tone === 'druck') return 1;
-  if (a.tone === 'lob' && (a.fx.player ?? 0) > 0) return 1;
-  if (a.fx.rival) return 1;
-  return 0;
-}
+export { riskOf } from './risk';
+import { riskOf } from './risk';
 export const RISK_MULT = [1, 1.4, 2.2] as const;
 /** Grundmaß der Abrechnung (Extremfall Derby-Kampfansage, groß, perfekt ≈ +10 Fan-Stimmung). */
 export const PAYOUT = 0.5;
@@ -100,7 +94,7 @@ export function headlineOf(c: PressConference, picks: (number | null)[]): { head
 /** Runde abschließen: Verlauf, Schlagzeile ins Newscenter. `picks` = gewählte Antwort je Frage (null = keine). */
 export function finishConference(g: Game, c: PressConference, picks: (number | null)[], skipped: boolean): void {
   const st = pcState(g);
-  const keys = c.questions.flatMap((q, i) => [`${q.id}.q`, ...(picks[i] != null ? [q.answers[picks[i]!].key] : [])]);
+  const keys = c.questions.flatMap((q, i) => [q.askKey ?? `${q.id}.q`, ...(picks[i] != null ? [q.answers[picks[i]!].key] : [])]);
   markHeld(g, c, keys);
   if (skipped) { st.skipped = (st.skipped ?? 0) + 1; applySkip(g); return; }
   st.answered = (st.answered ?? 0) + 1;
@@ -164,6 +158,7 @@ export function afterOwnMatch(g: Game, info: OwnMatchInfo, o: MatchOutcome): voi
   else if (derby && gf !== ga) { occ = gf > ga ? 'derbysieg' : 'derbypleite'; major = true; }
   else if (gf - ga >= 4) occ = 'kantersieg';
   else if (ga - gf >= 3) occ = 'klatsche';
+  else if (info.competition === 'Liga' && everydayChance(`${info.matchId}|post`)) occ = 'normal';
   if (!occ) return;
   const side = me?.id;
   const scorers = new Map<string, number>();
