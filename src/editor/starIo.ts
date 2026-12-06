@@ -1,9 +1,9 @@
 // =============================================================================
 // Starspieler-Datenbank als eigene Datei (Wunsch Pascal 11/2026: die Community soll eigene
 // Starspieler-Listen mit Gesichtern und Vereinsangaben erstellen und weitergeben können).
-// Format `fm1975-stars` Version 2 (englisch wie die Datensatz-Datei, data/dataset/english.ts):
+// Format `pitchside-stars` Version 2 (englisch wie die Datensatz-Datei, data/dataset/english.ts):
 //   { format, version, created, legends: LegendDef[], photos?: PlayerPhotoSet[] }
-// Alte Dateien `fm1975-starspieler` Version 1 (deutsche Werte) werden weiter gelesen.
+// Alte Dateien `fm1975-stars` (Version 2) und `fm1975-starspieler` (Version 1, deutsche Werte) werden weiter gelesen.
 // `legends` = genau das Format des Datensatz-Felds `legendsV2` (data/legends/types.ts),
 // `photos` = Spielerbild/Fotos je Eintrag (`PlayerPhotoSet` mit `legendId`, optional).
 // Import: gleiche ID = ersetzen, neue anhängen (oder ganze Liste ersetzen); Bilder ziehen mit.
@@ -23,11 +23,13 @@ function nextPhotoId(list: PlayerPhotoSet[]): string {
   return `foto${n}`;
 }
 
-export const STAR_FILE_FORMAT = 'fm1975-stars';
+export const STAR_FILE_FORMAT = 'pitchside-stars';
 const OLD_STAR_FORMAT = 'fm1975-starspieler';
+/** Kennung von Version 2 bis 12/2026 (Spielname „1975“). */
+const OLD_STAR_FORMAT_V2 = 'fm1975-stars';
 
 export interface StarFile {
-  format: typeof STAR_FILE_FORMAT | typeof OLD_STAR_FORMAT;
+  format: typeof STAR_FILE_FORMAT | typeof OLD_STAR_FORMAT | typeof OLD_STAR_FORMAT_V2;
   version: number;
   created?: string;
   legends: LegendDef[];
@@ -63,6 +65,7 @@ export function importStars(ds: Dataset, text: string, replace: boolean): StarIm
   const res: StarImportResult = { ok: false, added: 0, replaced: 0, skipped: 0, photos: 0 };
   let f: StarFile;
   try { f = JSON.parse(text); } catch { return { ...res, error: 'Die Datei ist kein gültiges JSON.' }; }
+  if (f && !Array.isArray(f) && f.format === OLD_STAR_FORMAT_V2) f.format = STAR_FILE_FORMAT;
   // Auch eine nackte Liste (Array) oder ein ganzer Datensatz mit `legendsV2` wird angenommen.
   // Englisch (Version 2, neues Format) → innere Form; alte deutsche Dateien bleiben, wie sie sind.
   const english = !Array.isArray(f) && typeof f?.version === 'number' && f.version >= FILE_VERSION;
@@ -70,7 +73,7 @@ export function importStars(ds: Dataset, text: string, replace: boolean): StarIm
   else if (english) { for (const l of Array.isArray(f.legends) ? f.legends : []) legendForm(l as never, 'de'); for (const p of Array.isArray(f.photos) ? f.photos : []) photoForm(p as never, 'de'); }
   else if (Array.isArray(f) && f.some((l) => POS.de[(l as LegendDef)?.pos])) for (const l of f) legendForm(l as never, 'de');
   const raw = Array.isArray(f) ? f : f?.format === STAR_FILE_FORMAT || f?.format === OLD_STAR_FORMAT ? f.legends : (f as unknown as Dataset)?.legendsV2;
-  if (!Array.isArray(raw)) return { ...res, error: 'Keine Starspieler-Liste gefunden (Format „fm1975-starspieler“).' };
+  if (!Array.isArray(raw)) return { ...res, error: 'Keine Starspieler-Liste gefunden (Format „pitchside-stars“).' };
   if (!Array.isArray(ds.legendsV2)) ds.legendsV2 = JSON.parse(JSON.stringify(BUILTIN_LEGENDS));
   const list = ds.legendsV2!;
   if (replace) list.splice(0, list.length);
