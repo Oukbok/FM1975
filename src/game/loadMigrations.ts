@@ -141,7 +141,7 @@ export function prepareLoadedGame(g: Game): void {
       date: g.calendar.currentDate, category: 'general', from: 'System',
       subject: 'Datensatz nicht gefunden',
       shortText: `„${g.datasetName ?? dsId}“ ist auf diesem Rechner nicht installiert.`,
-      bodyText: `Dieser Spielstand wurde mit dem Datensatz „${g.datasetName ?? dsId}“ begonnen. Er ist hier nicht installiert, deshalb gelten die Standardwerte für Geschichte, Namen und neue Vereine. Importiere den Datensatz im Hauptmenü unter „Datensätze & Editor“ und lade den Spielstand erneut.`,
+      bodyText: `Dieser Spielstand wurde mit dem Datensatz „${g.datasetName ?? dsId}“ begonnen. Er ist hier nicht installiert, deshalb gelten die Standardwerte für Geschichte, Namen und neue Vereine. Importiere den Datensatz im Hauptmenü unter „Datensatz-Editor“ (Datensätze › Importieren) und lade den Spielstand erneut.`,
     }));
   }
   // Heimatland (Weltdaten): Herkunft der Einheimischen für neue Spieler/Jugend.

@@ -37,7 +37,7 @@ const CSP = [
   "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:", "font-src 'self' data:", "media-src 'self' data: blob:",
   "connect-src 'self' data: blob:", "worker-src 'self' blob:", "object-src 'none'",
-  "base-uri 'self'", "form-action 'none'", "frame-ancestors 'none'",
+  "base-uri 'self'", "form-action 'none'", "frame-ancestors 'self'", "frame-src 'self'",
 ].join('; ');
 
 const toggleFullscreen = (win) => win.setFullScreen(!win.isFullScreen());

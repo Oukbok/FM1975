@@ -22,10 +22,15 @@ interface Props {
   onExport: () => void;
 }
 
+/** Im Spiel geöffnet (Hauptmenü › Datensatz-Editor, `screens/EditorFrame.tsx`): Editor läuft in einem Rahmen. */
+const EMBEDDED = typeof window !== 'undefined' && window.parent !== window;
+const closeEditor = () => window.parent.postMessage({ type: 'fm1975-editor-close' }, window.location.origin);
+
 export function Sidebar({ sec, onPick, dsName, dsId, dirty, saved, nErr, nWarn, onSave, onCheck, onExport }: Props) {
   const open = groupOf(sec);
   return (
     <aside className="ed-sidebar">
+      {EMBEDDED && <button type="button" className="ed-back" data-act="editor-close" title="Editor schließen – die Arbeitskopie bleibt gesichert" onClick={closeEditor}><Icon name="navPrev" size={15} /> Zurück zum Spiel</button>}
       <div className="ed-brand">
         <img className="ed-brand-img" src="assets/start/pitchside-logo.webp" alt="Pitchside" draggable={false} />
         <span className="ed-brand-sub">Legacy</span>
