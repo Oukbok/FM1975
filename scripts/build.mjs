@@ -21,6 +21,8 @@ execFileSync(process.execPath, ['scripts/compact-fonts.mjs'], { stdio: 'inherit'
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync('public', out, { recursive: true });
+// Anleitungen für KI-Agenten zum Datensatz-Format (Wunsch Pascal 12/2026), im Editor unter Datensätze verlinkt.
+cpSync('docs/dataset-guide', `${out}/editor/guide`, { recursive: true });
 // Alle Bilder liegen im Ordner images/ (Wunsch Pascal: ein Ort zum Finden und als Referenz);
 // im Spiel heißen sie weiter assets/… – deshalb nach dist/assets kopieren.
 // Nicht mitkopiert: Dateien, die nur Werkzeuge brauchen. Veraltete Bilder wurden gelöscht (Wunsch Pascal).

@@ -1,0 +1,11 @@
+{
+  "id": "ita-sondrio",
+  "name": "Sondrio Azzurra",
+  "short": "SON",
+  "city": "Sondrio",
+  "colors": { "primary": "#1F5FAD", "secondary": "#FFFFFF" },
+  "founded": 1912,
+  "stadium": "Stadio delle Alpi Retiche",
+  "capacity": 9500,
+  "rename": [[2003, "Sondrio Calcio Azzurra"]]
+}

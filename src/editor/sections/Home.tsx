@@ -196,6 +196,15 @@ export function HomeSection(p: HomeProps) {
         </div>
       </div>
 
+      <div className="ed-guide" data-act="home-guide">
+        <span><b>Datensätze mit KI erstellen:</b> Anleitung (englisch) für KI-Agenten – Regeln, alle Felder, Beispiele und fertige Aufträge. Gib sie dem Agenten zusammen mit einer exportierten Datei.</span>
+        <span className="ed-guide-links">
+          {[['AGENT_GUIDE.md', 'Anleitung'], ['REFERENCE.md', 'Codes & IDs'], ['PROMPTS.md', 'Aufträge'], ['examples/star-file.json', 'Beispiel Starspieler']].map(([f, l]) => (
+            <a key={f} className="ed-link inl" href={`editor/guide/${f}`} download={f.split('/').pop()}>{l}</a>
+          ))}
+        </span>
+      </div>
+
       <div className="ed-home-bar">
         <div className="ed-sec">Bibliothek{list ? ` · ${list.length + 1} Datensätze` : ''}</div>
         <button className="ed-btn" data-act="home-new" onClick={newFromStd}>Neu (vom Standard)</button>

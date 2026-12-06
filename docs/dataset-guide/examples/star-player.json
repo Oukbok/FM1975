@@ -1,0 +1,26 @@
+{
+  "id": "rossetti",
+  "firstName": "Dario",
+  "lastName": "Rossetti",
+  "birth": "1981-03-14",
+  "country": "ITA",
+  "pos": "OM",
+  "pos2": ["ZM", "HS"],
+  "foot": "right",
+  "type": "kuenstler",
+  "stars": 4.5,
+  "potential": 95,
+  "height": 178,
+  "maturity": 0.2,
+  "longevity": 0.4,
+  "hidden": { "consistency": 80, "nerves": 85, "injury": 30, "tempo": 70, "professionalism": 85, "ambition": 80, "adaptability": 65 },
+  "persona": { "loyalitaet": 70, "geld": 50, "heimat": 75, "abenteuer": 35, "rampenlicht": 60, "familie": 60 },
+  "career": [
+    { "from": "1997-07-01", "club": "ita-rom-rot-gelb", "youth": true },
+    { "from": "1999-07-01", "club": "ita-rom-rot-gelb", "to": "2004-06-30" },
+    { "from": "2002-01-15", "club": "ita-perugia", "kind": "loan" },
+    { "from": "2002-07-01", "club": "ita-rom-rot-gelb", "kind": "back" },
+    { "from": "2009-07-01", "club": "esp-madrid-weiss", "fee": 25000000, "to": "2013-06-30" },
+    { "from": "2016-07-01", "club": "-" }
+  ]
+}
