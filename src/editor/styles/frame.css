@@ -118,7 +118,7 @@
 
 .ed-content { flex: 1; min-height: 0; overflow: auto; padding: 20px 28px 22px; }
 /* Seiten mit Liste + Karteikarte füllen die Fläche, Boxen scrollen intern */
-.ed-content.ed-sec-legends, .ed-content.ed-sec-clubs, .ed-content.ed-sec-world, .ed-content.ed-sec-pool, .ed-content.ed-sec-europe, .ed-content.ed-sec-timeline, .ed-content.ed-sec-facilities, .ed-content.ed-sec-staff, .ed-content.ed-sec-marketing, .ed-content.ed-sec-economy, .ed-content.ed-sec-history { overflow: hidden; }
+.ed-content.ed-sec-legends, .ed-content.ed-sec-clubs, .ed-content.ed-sec-world, .ed-content.ed-sec-pool, .ed-content.ed-sec-europe, .ed-content.ed-sec-leagues, .ed-content.ed-sec-timeline, .ed-content.ed-sec-facilities, .ed-content.ed-sec-staff, .ed-content.ed-sec-marketing, .ed-content.ed-sec-economy, .ed-content.ed-sec-history { overflow: hidden; }
 
 @media (max-width: 1440px) {
   .ed-content { padding: 16px 18px 18px; }

@@ -94,6 +94,20 @@ export function checkDataset(d: Dataset): Issue[] {
     if (Array.isArray(list)) for (const [y] of list) if (!Number.isFinite(y) || y < 1960 || y > 2100) warn('Europa', `${k}: Jahr ${y} der Entwicklung ist unplausibel.`, k);
   }
 
+  // Ligastruktur je Land (Ebene 3/4, Länder mit nur 1. Liga).
+  for (const [cc, eras] of Object.entries(d.leagueTiers ?? {})) {
+    const land = COUNTRY_BY_CC[cc]?.name ?? cc;
+    const seen = new Set<number>();
+    for (const e of eras ?? []) {
+      if (seen.has(e.from)) err('Ligasystem', `${land}: Zeitraum ab ${e.from} doppelt.`, cc);
+      seen.add(e.from);
+      for (const r of e.tiers ?? []) if (!(r.groups >= 1) || (r.teams != null && r.teams < 4)) warn('Ligasystem', `${land} ab ${e.from}: ${r.name} mit ${r.groups} Staffeln zu ${r.teams ?? '–'} Mannschaften ist unplausibel.`, cc);
+    }
+  }
+  for (const [cc, list] of Object.entries(d.leagueSizes ?? {})) {
+    for (const [y, n] of list ?? []) if (n < 4 || n > 30) warn('Ligasystem', `${cc}: 1. Liga ab ${y} mit ${n} Vereinen ist unplausibel.`, cc);
+  }
+
   // Jahre plausibel.
   const yr = (area: string, label: string, y: number | undefined) => {
     if (y != null && (y < 1975 || y > 2100)) warn(area, `${label}: Jahr ${y} liegt außerhalb 1975–2100.`);

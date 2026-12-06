@@ -143,7 +143,7 @@ await page.waitForTimeout(300);
 if (await towns().count() !== e0 + 2) fail(`Rückgängig: ${await towns().count()} statt ${e0 + 2} (vorher ${e0})`);
 await page.screenshot({ path: `${outDir}/pool-esp.png` });
 
-// 5) Europa-Karte (Niveau, Entwicklung) und Mehrfachbearbeitung (Ligasystem › Startstruktur: Vereine +2)
+// 5) Europa-Karte (Niveau, Entwicklung) und Ligasystem je Land
 await nav('europe');
 const euRows = page.locator('.ed-eu-list tbody tr[data-key]');
 if (await euRows.count() < 10) fail(`Europa: nur ${await euRows.count()} Zeilen`);
@@ -168,23 +168,28 @@ await deIn.fill('70'); await deIn.press('Tab'); await page.waitForTimeout(150);
 if (+(await page.locator('.ed-eu-list tr[data-key="Deutschland"] td.num').first().innerText()) !== 70) fail('Europa: Niveau Deutschland nicht übernommen');
 await page.screenshot({ path: `${outDir}/europe.png` });
 
+// Ligasystem & Reformen: Land wählbar (Wunsch Pascal), alle Länder gleich
 await nav('leagues');
-const ecoRows = () => page.locator('.ed-content .ed-table').first().locator('tbody tr');
-const before = [];
-for (let i = 0; i < 3; i++) before.push(+(await ecoRows().nth(i).locator('td').nth(5).locator('input').inputValue()));
-await ecoRows().nth(0).locator('.ed-row-act input[type=checkbox]').click();
-await ecoRows().nth(2).locator('.ed-row-act input[type=checkbox]').click({ modifiers: ['Shift'] });
-const marked = await page.locator('.ed-content tr.marked').count();
-if (marked !== 3) fail(`Umschalt-Klick markiert ${marked} statt 3 Zeilen`);
-await pickOption(page, page.locator('.ed-bulk .sel3').first(), 'teamCount');
-await page.fill('.ed-bulk-val', '+2');
-await page.click('[data-act="bulk-set"]');
-await page.waitForTimeout(150);
-for (let i = 0; i < 3; i++) {
-  const v = +(await ecoRows().nth(i).locator('td').nth(5).locator('input').inputValue());
-  if (v !== before[i] + 2) fail(`Mehrfach +2: Zeile ${i + 1} ${before[i]} → ${v}`);
-}
-await page.screenshot({ path: `${outDir}/bulk.png` });
+const lgRows = page.locator('.ed-lg-list tbody tr[data-cc]');
+if (await lgRows.count() < 100) fail(`Ligasystem: nur ${await lgRows.count()} Länder`);
+await page.locator('.ed-lg-list tr[data-cc="ger"]').click();
+if (await page.locator('.ed-lgcard [data-act="lg-reform"]').count() < 4) fail('Ligasystem: Reformen Deutschlands fehlen');
+await page.locator('.ed-lg-list tr[data-cc="eng"]').click();
+const era0 = await page.locator('.ed-lg-eras tbody tr').count();
+if (era0 < 3) fail(`Ligasystem England: ${era0} Zeiträume`);
+if (await page.locator('.ed-lgcard .ed-lg-periods tbody tr').count() < 3) fail('Ligasystem England: Zeiträume Ebene 1/2 fehlen');
+const g3 = page.locator('.ed-lg-eras tbody tr').first().locator('input[type=number]').nth(1);
+await g3.fill('3'); await g3.press('Tab'); await page.waitForTimeout(150);
+if (!(await page.locator('.ed-lg-list tr[data-cc="eng"] .ed-tag').count())) fail('Ligasystem: Änderung nicht markiert');
+await page.click('[data-act="lg-era-add"]');
+if (await page.locator('.ed-lg-eras tbody tr').count() !== era0 + 1) fail('Ligasystem: Zeitraum nicht angelegt');
+await page.screenshot({ path: `${outDir}/leagues-eng.png` });
+await page.click('[data-act="lg-era-reset"]');
+if (await page.locator('.ed-lg-eras tbody tr').count() !== era0) fail('Ligasystem: Zurücksetzen ohne Wirkung');
+await page.locator('.ed-lg-list tr[data-cc="svn"]').click();
+if (await page.locator('.ed-lg-sizes tbody tr').count() < 1) fail('Ligasystem Slowenien: Größen der 1. Liga fehlen');
+await page.locator('.ed-lg-list tr[data-cc="ger"]').click();
+await page.screenshot({ path: `${outDir}/leagues-ger.png` });
 
 await nav('timeline');
 const tl0 = await rows().count();
