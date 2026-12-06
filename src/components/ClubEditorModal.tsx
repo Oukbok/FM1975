@@ -240,7 +240,7 @@ export default function ClubEditorModal({
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal modal-xl ce-modal" onClick={(e) => e.stopPropagation()}>
         <div className="ce-header">
-          <h2 className="ce-title">Editor</h2>
+          <h2 className="ce-title">Trikots & Wappen</h2>
           <div className="ce-head-pick">
             <span className="ce-field-lbl">Verein</span>
             <Select className="ce-select" size="s" width={300} value={selectedId} onChange={(v) => setSelectedId(v)} aria-label="Verein">

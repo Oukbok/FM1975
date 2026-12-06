@@ -148,7 +148,7 @@ for (const view of VIEWS) {
 
     ['einstellungen', '.stw', async () => { await closeAll(page); await click('.hd-gear'); await click('.menu-dd-item:has-text("Einstellungen")'); }],
     ['speichern', '.svb', async () => { await closeAll(page); await click('.hd-gear'); await click('.menu-dd-item:has-text("Speichern")'); }],
-    ['vereinseditor', '.ce-modal', async () => { await closeAll(page); await click('.hd-gear'); await click('.menu-dd-item:has-text("Editor")'); }],
+    ['vereinseditor', '.ce-modal', async () => { await nav('Verein', 'Verein'); await click('.vd-kits-btn'); }],
     ['trainerteam', '.vt-root', async () => { await nav('Training', 'Trainerteam'); await page.locator('.sf-table tbody tr button:has-text("Verhandeln")').first().click({ timeout: 3000 }); await page.waitForSelector('.vt-root', { timeout: 4000 }); }, { steps: [
       ['Laufzeit', () => soft('.vt-root .vt-row[data-key="years"] .seg3 button:nth-child(3)')],
       ['Angebot machen', () => soft('.vt-root .vt-send')],

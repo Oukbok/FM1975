@@ -229,7 +229,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
       <HeaderBar g={g} settings={settings} onSettings={onUpdateSettings} screen={screen} setScreen={setScreen} saveMsg={saveMsg} running={running} seasonOver={seasonOver}
         due={due} prematchOn={prematchOn} mustRead={mustRead} cats={menu} view={view} natCode={job?.nat} onView={switchView} natOnly={natOnly ? accentNat ?? '' : undefined}
         menu={{
-          settings: () => setShowSettings(true), wiki: () => setScreen('wiki'), editor: () => setClubEditorOpen(true),
+          settings: () => setShowSettings(true), wiki: () => setScreen('wiki'),
           save: () => setSaveLoadMode('save'), load: () => setSaveLoadMode('load'), exit: onExit,
         }}
         onOpenPrematch={() => q.setPrematchClosed(null)} onQuickSim={quickSim} onStartText={startText}

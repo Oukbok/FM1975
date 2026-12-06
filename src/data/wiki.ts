@@ -4802,13 +4802,13 @@ müde und überlastete Spieler trifft es häufiger.`,
   {
     id: 'core-kits',
     category: 'core',
-    title: 'Trikots & Wappen (Vereins-Editor)',
+    title: 'Trikots & Wappen',
     keywords: ['trikot', 'trikots', 'heimtrikot', 'auswärtstrikot', 'wappen', 'editor', 'vereins-editor', 'muster', 'schnitt', 'polokragen', 'v-ausschnitt', 'rundhals', 'vorlage', 'design', 'kosmetisch'],
     body: `## Trikots aus dem Trikot-Studio
 Jeder Verein trägt ein Heim- und ein Auswärtstrikot mit Licht, Falten und Stoff. Auf der Brust sitzt immer das **Wappen des Vereins**. Die Trikots sind rein kosmetisch – sie wirken nicht auf Spiele, Finanzen oder Sponsoren.
 
 ## Selbst gestalten
-Öffne über das Zahnrad oben rechts den **Editor**. Oben wählst du den Verein, rechts die Reiter **Wappen**, **Heimtrikot** und **Auswärtstrikot**:
+Öffne unter **Verein › Verein** in der Box „Vereinsprofil“ **Trikots & Wappen gestalten**. Oben wählst du den Verein, rechts die Reiter **Wappen**, **Heimtrikot** und **Auswärtstrikot**:
 - **Vorlagen:** 20 fertige Trikots als Ausgangspunkt (ohne deren Wappen).
 - **Schnitt:** Rundhals, V-Ausschnitt oder Polokragen.
 - **Muster:** 21 Muster von Einfarbig, Streifen und Ringel über Schärpe, Brustring und Chevron bis Rauten, Farbverlauf und Abstrakt.
