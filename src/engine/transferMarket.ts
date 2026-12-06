@@ -16,7 +16,7 @@
 //    seinen Prioritäten und deiner Glaubwürdigkeit.
 // =============================================================================
 import { Club, Player } from '../types';
-import { recordFeeEUR } from '../data/transferRecords';
+import { homeFeeFactor, recordFeeEUR } from '../data/transferRecords';
 import { DM_PER_EUR, economyScale } from './economy';
 import { personaOf } from './persona';
 import { ClubAppeal, WageDemand, WishPromise } from './playerWishes';
@@ -35,9 +35,17 @@ export function hash01(s: string): number {
 // -----------------------------------------------------------------------------
 export type FeeScope = 'world' | 'germany';
 
-/** Spitzenablöse eines Jahres als Preisschild in 1975-Basis. */
-export function capBase(year: number, scope: FeeScope): number {
+/** Maßstab der Marktwerte (Spitzenablöse in 1975-Basis, Deutschland bzw. international), gleich in jedem Heimatland. */
+function marketCap(year: number, scope: FeeScope): number {
   return (recordFeeEUR(year, scope) * DM_PER_EUR) / economyScale(year);
+}
+
+/**
+ * Spitzenablöse eines Jahres als Preisschild in 1975-Basis – Obergrenze dessen, was gezahlt wird.
+ * 'germany' = Vereine der Heimatliga: Kurve Deutschland × Faktor des Heimatlands (data/transferRecords.ts).
+ */
+export function capBase(year: number, scope: FeeScope): number {
+  return marketCap(year, scope) * (scope === 'germany' ? homeFeeFactor(year) : 1);
 }
 
 const KNEE = 0.7;
@@ -89,8 +97,8 @@ export function valueSpread(year: number): number {
  * Marktwerte), dazwischen gleitend (logarithmisch).
  */
 export function valueCeiling(year: number, scope: FeeScope): number {
-  const old = capBase(year, scope) * (scope === 'germany' ? 1 : 0.8) * 1.3;
-  const modern = capBase(year, 'world') * 1.5;
+  const old = marketCap(year, scope) * (scope === 'germany' ? 1 : 0.8) * 1.3;
+  const modern = marketCap(year, 'world') * 1.5;
   const m = modernMarket(year);
   return Math.max(old, Math.exp(Math.log(old) * (1 - m) + Math.log(modern) * m));
 }
@@ -101,7 +109,7 @@ export function valueCeiling(year: number, scope: FeeScope): number {
  * bis `valueCeiling` gedeckelt. Auslandsvereine rechnen mit der Weltkurve.
  */
 export function cappedMarketValue(raw: number, year: number, scope: FeeScope = 'germany'): number {
-  const cap = capBase(year, scope) * (scope === 'germany' ? 1 : 0.8);
+  const cap = marketCap(year, scope) * (scope === 'germany' ? 1 : 0.8);
   const spread = valueSpread(year);
   const r = spread === 1 ? raw : PIVOT_RAW * Math.pow(Math.max(1, raw) / PIVOT_RAW, spread);
   const v = softCap(r * (cap / ELITE_RAW), valueCeiling(year, scope));

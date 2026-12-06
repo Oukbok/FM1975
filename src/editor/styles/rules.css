@@ -42,3 +42,15 @@
 .ed-st-tab { table-layout: fixed; }
 .ed-st-tab col:first-child { width: 76px; }
 .ed-sec-economy .ed-series-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr); }
+/* Jahresspalte breit genug für vier Ziffern (Zahlenfeld mit Pfeilen). */
+.ed-st-tab col:first-child { width: 92px; }
+.ed-st-tab input[type='number'] { padding-left: 8px; padding-right: 4px; }
+.ed-series-tabs { padding: 0 12px; flex: none; }
+.ed-fee-land col.c-l { width: 120px; }
+.ed-fee-land col:first-child { width: 120px; }
+.ed-series .ed-lfoot .sel3 { min-width: 170px; }
+.ed-st-tab .ed-money { padding-left: 6px; padding-right: 6px; }
+.ed-st-tab td { padding: 4px 4px; }
+.ed-sec-economy .ed-st-tab .c-x { width: 30px; }
+.ed-sec-economy .ed-st-tab .c-f { width: 70px; }
+.ed-sec-economy .ed-fee-land .c-f { width: 96px; }

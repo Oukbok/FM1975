@@ -2694,14 +2694,17 @@ Große Vereine mit hoher Auslastung profitieren stärker vom **Eigenbetrieb** (v
     title: 'Finanzen im Wandel der Epochen — TV, Vermarktung, Marke',
     keywords: ['tv', 'fernsehgelder', 'vermarktung', 'hospitality', 'marke', 'sponsoring', 'epoche', 'strahlkraft', 'erbe', 'altschulden', 'startjahr', 'fairplay', 'ffp', 'lizenz', 'schulden', 'zinsen', 'marktwert', 'gehaltsquote'],
     body: `## Der Erlös-Mix verschiebt sich
-1975 lebt ein Verein vom Stadion: rund 60 % des Umsatzes sind Eintritt, Catering und Programmhefte. Ab Ende der 1980er wachsen die **TV-Gelder** (Privatfernsehen, Pay-TV), ab den 2000ern **Vermarktung** (Lizenzen, Partner) – Logen und Business-Seats zählen als Eintritt ihrer Platzkategorie. Jede Erlösart wächst deshalb unterschiedlich schnell:
+1975 lebt ein Verein vom Stadion: rund 60 % des Umsatzes sind Eintritt, Catering und Programmhefte. Ab Ende der 1980er wachsen die **TV-Gelder** (Privatfernsehen, Pay-TV), ab den 2000ern **Vermarktung** (Lizenzen, Partner) – Logen und Business-Seats zählen als Eintritt ihrer Platzkategorie. Jede Erlösart wächst deshalb unterschiedlich schnell. Seit 2014 folgen die Anteile den echten Zahlen der deutschen 1. Liga (bpb, DFL-Wirtschaftsreport); der Rest bis 100 % sind Transfererlöse und Sonstiges:
 
 | Jahr | Spieltag | TV | Vermarktung |
 |---|---|---|---|
 | 1975 | 60 % | 7 % | 24 % |
 | 1992 | 42 % | 22 % | 29 % |
 | 2000 | 26 % | 36 % | 31 % |
-| 2020 | 12 % | 40 % | 38 % |
+| 2014 | 20 % | 28 % | 30 % |
+| 2024 | 12 % | 33 % | 28 % |
+
+Die **Teuerung** insgesamt folgt dem Umsatz der deutschen 1. Liga (2010 1,8 Mrd. €, 2020 3,8 Mrd. €, 2024 5,12 Mrd. €; Corona geglättet) und gilt für alle Länder gleich.
 
 ## TV-Gelder (zentrale Vermarktung)
 - Zu Saisonbeginn wird der TV-Topf der Liga verteilt und **monatlich** ausgezahlt. 1975 umfasst er 4,2 Mio. DM für die 1. Liga (das öffentlich-rechtliche Fernsehen zahlte 4,8 Mio. für die 1. Liga), heute über eine Milliarde Euro.

@@ -23,7 +23,7 @@ import { isFaceGroup } from '../faceGroups';
 import { BLOCKED_NAMES } from '../namePools';
 import { ANCHORS, REVENUE_MIX, resetEconomyCache } from '../../engine/economy';
 import { HISTORY } from '../history';
-import { TRANSFER_RECORD_ANCHORS } from '../transferRecords';
+import { setHomeFeeFactors, TRANSFER_RECORD_ANCHORS } from '../transferRecords';
 import { LEGENDS, completeLegends, fitPotentialToStars, type LegendDef } from '../legends';
 import { applyFormationEras } from '../formations';
 import { setWorldOverride } from '../world/index';
@@ -182,6 +182,7 @@ export function applyDataset(ds: Dataset | null): void {
   REVENUE_MIX.sort((a, b) => a.year - b.year);
   replaceArray(TRANSFER_RECORD_ANCHORS, d.economy?.transferRecords, base.economy.transferRecords ?? []);
   TRANSFER_RECORD_ANCHORS.sort((a, b) => a.year - b.year);
+  setHomeFeeFactors(d.economy?.homeFeeFactors);
   resetEconomyCache();
 
   // Starspieler: fehlt das Feld → eingebaute Liste; leere Liste = keine.

@@ -7,7 +7,10 @@ import { Dataset } from '../../data/dataset/schema';
 import { Cell, Col, Explain, FieldForm, SortTh, useSort } from '../TableEditor';
 import { NameErasEditor } from './NameEras';
 import { OriginsPage } from './Origins';
-import { TRANSFER_RECORD_RAW } from '../../data/transferRecords';
+import { builtinHomeFeeFactors, recordFeeEUR, TRANSFER_RECORD_RAW } from '../../data/transferRecords';
+import { LEAGUE_BY_CC, LEAGUE_DEFS } from '../../data/world/leagues';
+import { COUNTRY_BY_CC, WORLD_COUNTRIES } from '../../data/world/countries';
+import Select from '../../ui/Select';
 import { FACE } from '../../data/dataset/english';
 
 // =============================================================================
@@ -208,6 +211,48 @@ function SeriesTable<T extends object>({ rows, cols, makeRow, onChange, csvName,
   );
 }
 
+/** Spitzenablöse der Heimatliga je Land als Faktor zu Deutschland, je Epoche (`economy.homeFeeFactors`). */
+function HomeFeeTable({ ds, onChange }: P) {
+  const e = ds.economy;
+  const f = (e.homeFeeFactors ??= builtinHomeFeeFactors());
+  const rows = Object.entries(f).flatMap(([cc, l]) => l.map(([from, v], i) => ({ cc, i, from, v }))).sort((a, b) => (ccName(a.cc)).localeCompare(ccName(b.cc), 'de') || a.from - b.from);
+  const free = [...WORLD_COUNTRIES.map((c) => c.cc), ...LEAGUE_DEFS.map((d) => d.cc)].filter((cc, i, a) => !f[cc] && a.indexOf(cc) === i).map((cc) => ({ value: cc, label: ccName(cc) })).sort((a, b) => a.label.localeCompare(b.label, 'de'));
+  const deNow = recordFeeEUR(2025, 'germany');
+  const set = (cc: string, l: [number, number][]) => { if (l.length) f[cc] = [...l].sort((a, b) => a[0] - b[0]); else delete f[cc]; onChange(); };
+  return (
+    <>
+      <div className="ed-series-t">
+        <table className="ed-table ed-rows ed-st-tab ed-fee-land">
+          <colgroup><col className="c-l" /><col /><col /><col className="c-f" /><col className="c-x" /></colgroup>
+          <thead><tr><th>Land</th><th>ab Jahr</th><th>Faktor</th><th>≈ 2025</th><th /></tr></thead>
+          <tbody>
+            {rows.map(({ cc, i, from, v }) => (
+              <tr key={`${cc}-${i}`} data-cc={cc}>
+                <td className="ed-dim">{i === 0 ? ccName(cc) : ''}</td>
+                <td><input className="ed-in" type="number" defaultValue={from} key={`${cc}-${i}-${from}`} aria-label="ab Jahr"
+                  onBlur={(ev) => { const y = Math.round(Number(ev.target.value)); if (Number.isFinite(y) && y !== from) set(cc, f[cc].map((x, j) => (j === i ? [y, x[1]] : x))); }} /></td>
+                <td><input className="ed-in" type="number" step={0.05} defaultValue={v} key={`${cc}-${i}-${v}`} aria-label="Faktor"
+                  onBlur={(ev) => { const n = Number(ev.target.value); if (Number.isFinite(n) && n > 0 && n !== v) set(cc, f[cc].map((x, j) => (j === i ? [x[0], n] : x))); }} /></td>
+                <td className="ed-dim ed-money">{i === 0 ? fmtMoney(deNow * homeFactorAt(f[cc], 2025)) : ''}</td>
+                <td className="x"><button type="button" className="ed-ib danger" aria-label="entfernen" title="Eintrag entfernen" onClick={() => set(cc, f[cc].filter((_, j) => j !== i))}><Icon name="close" size={14} /></button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="ed-lfoot">
+        <span className="ed-hint">Länder ohne Eintrag: aus ihrem Niveau (Europa).</span>
+        <Select className="ed-sel" value="" options={[{ value: '', label: 'Land hinzufügen …' }, ...free]} data-act="fee-land-add"
+          onChange={(cc) => { if (cc) set(cc, [[1975, 0.2]]); }} />
+        <button type="button" className="b3 b3-s" data-act="fee-land-era" title="Neue Epoche für das letzte Land"
+          onClick={() => { const last = rows[rows.length - 1]; if (last) set(last.cc, [...f[last.cc], [Math.max(...f[last.cc].map((x) => x[0])) + 10, f[last.cc][f[last.cc].length - 1][1]]]); }}><Icon name="plus" size={15} /> Epoche</button>
+      </div>
+    </>
+  );
+}
+const ccName = (cc: string) => COUNTRY_BY_CC[cc]?.name ?? LEAGUE_BY_CC[cc]?.key ?? cc;
+const homeFactorAt = (l: [number, number][] | undefined, y: number) => { let v = l?.[0]?.[1] ?? 1; for (const [from, x] of l ?? []) if (y >= from) v = x; return v; };
+
 /** Kasten im Raster der Bereiche Wirtschaft/Zeitabschnitte: Kopf, kurze Erklärung, Tabelle. */
 function SeriesBox({ title, explain, children }: { title: string; explain: ReactNode; children: ReactNode }) {
   return (
@@ -221,28 +266,34 @@ function SeriesBox({ title, explain, children }: { title: string; explain: React
 export function EconomySection({ ds, onChange }: P) {
   const e = ds.economy;
   if (!e.transferRecords) e.transferRecords = [];
+  const [feeTab, setFeeTab] = useState<'curve' | 'land'>('curve');
   return (
     <div className="ed-series-grid">
-      <SeriesBox title="Geldentwicklung" explain={<>Die Teuerung im Fußball für <b>alle Länder</b>: Gemessen wird sie am <b>Gesamtumsatz aller Vereine der deutschen 1. Liga</b> als Referenzkurve (1975 rund 120 Mio. DM, 2024 rund 6,3 Mrd. €, das ist derzeit allerdings der Wert von 1. und 2. Liga zusammen; Werte vor 2002 aus DM in Euro umgerechnet). Das Spiel nutzt nur das <b>Verhältnis zu 1975</b> (Spalte „× 1975“): Um diesen Faktor wachsen Preise, Gehälter, Ablösen, Zuschauer- und TV-Erlöse in jedem Land. Unterschiede zwischen Ländern und Ligen kommen vom Ligaansehen und der Vereinsgröße, nicht von hier. Zwischen den Jahren wird interpoliert, nach dem letzten Jahr fortgeschrieben.</>}>
+      <SeriesBox title="Geldentwicklung" explain={<>Die Teuerung im Fußball für <b>alle Länder</b>, gemessen am <b>Umsatz der deutschen 1. Liga</b> (18 Vereine, mit Transfererlösen; DFL-Wirtschaftsreport: 2010 1,8 Mrd. €, 2020 3,8 Mrd. €, 2024 5,12 Mrd. €; die Corona-Jahre 2020/21 sind geglättet, vor 2005 Schätzwerte aus DM umgerechnet). Das Spiel nutzt nur das <b>Verhältnis zu 1975</b> (Spalte „× 1975“): Um diesen Faktor wachsen Preise, Gehälter und Erlöse in jedem Land. Unterschiede zwischen Ländern kommen vom Ligaansehen und der Vereinsgröße. Nach dem letzten Jahr fortgeschrieben.</>}>
         <SeriesTable rows={e.anchors} onChange={onChange} csvName="revenue-anchors"
           cols={[{ key: 'year', label: 'Jahr', type: 'number', width: 80 }, { key: 'value', label: 'Umsatz (Referenz)', type: 'number', width: 140, money: true }]}
           extra={{ label: '× 1975', hint: 'Teuerungsfaktor gegenüber 1975, gilt weltweit', render: (r) => { const b = e.anchors.find((x) => x.year === 1975)?.value ?? e.anchors[0]?.value; return b ? (r.value / b).toLocaleString('de-DE', { maximumFractionDigits: 1 }) : '–'; } }}
           makeRow={() => ({ year: (e.anchors[e.anchors.length - 1]?.year ?? 2025) + 5, value: e.anchors[e.anchors.length - 1]?.value ?? 100_000_000 })} />
       </SeriesBox>
-      <SeriesBox title="Erlös-Mix" explain={<>Anteile von Spieltag (Eintritt), TV/Medien und Vermarktung (Werbung, Sponsoren, Fanartikel) am Umsatz, Referenz wieder die deutsche 1. Liga. Der Rest bis 100 % sind Transfererlöse und Sonstiges, die das Spiel selbst rechnet. Wirksam ist je Erlösart nur die <b>Veränderung gegenüber 1975</b>: Steigt der TV-Anteil von 7 % auf 40 %, wachsen die TV-Erlöse fast sechsmal so stark wie die Geldentwicklung. Gilt für alle Länder gleich.</>}>
+      <SeriesBox title="Erlös-Mix" explain={<>Anteile am Umsatz der deutschen 1. Liga wie im DFL-Wirtschaftsreport: Spieltag (Eintritt), Medien (TV, Streaming) und Vermarktung (Werbung und Fanartikel). 2014 nach bpb, 2023 und 2024 DFL; ältere Jahre sind Schätzwerte. Der <b>Rest</b> bis 100 % sind Transfererlöse und Sonstiges (2024/25: 17 % und 10 %), die das Spiel selbst rechnet. Wirksam ist je Erlösart nur die <b>Veränderung gegenüber 1975</b>, für alle Länder gleich.</>}>
         <SeriesTable rows={e.revenueMix} onChange={onChange} csvName="revenue-mix"
           cols={[
-            { key: 'year', label: 'Jahr', type: 'number', width: 80 }, { key: 'matchday', label: 'Spieltag', type: 'number', width: 90, pct: true },
-            { key: 'tv', label: 'TV', type: 'number', width: 90, pct: true }, { key: 'commercial', label: 'Vermarktung', type: 'number', width: 90, pct: true },
+            { key: 'year', label: 'Jahr', type: 'number', width: 80 }, { key: 'matchday', label: 'Eintritt', type: 'number', width: 90, pct: true },
+            { key: 'tv', label: 'Medien', type: 'number', width: 90, pct: true }, { key: 'commercial', label: 'Werbung', type: 'number', width: 90, pct: true },
           ]}
           extra={{ label: 'Rest', hint: 'Transfererlöse und Sonstiges (rechnet das Spiel selbst)', render: (r) => `${Math.round((1 - r.matchday - r.tv - r.commercial) * 100)} %` }}
           makeRow={() => ({ year: (e.revenueMix[e.revenueMix.length - 1]?.year ?? 2025) + 5, matchday: 0.15, tv: 0.45, commercial: 0.3 })} />
       </SeriesBox>
-      <SeriesBox title="Spitzenablösen" explain={<>Keine Rekordliste, sondern eine <b>geglättete Kurve der typischen Spitzenablöse</b> eines Jahres (in Euro, damals gezahlt). Sie ist eine <b>weiche Obergrenze</b>: Marktwerte und Forderungen richten sich danach, einzelne Wettbieten dürfen sie übertreffen (etwa jedes zehnte Spitzengeschäft, bis +60 %). Ausreißer wie 222 Mio. € im Jahr 2017 heben die Kurve deshalb nur teilweise an. „International“ gilt für Vereine im Ausland, „Heimatliga“ für die Vereine deiner Liga. Spalte „echt“: höchste tatsächlich gezahlte Ablöse des Jahres zum Vergleich. Nach dem letzten Jahr wächst die Kurve mit der Geldentwicklung.</>}>
-        <SeriesTable rows={e.transferRecords} onChange={onChange} csvName="transfer-records"
-          cols={[{ key: 'year', label: 'Jahr', type: 'number', width: 80 }, { key: 'world', label: 'International', type: 'number', width: 150, money: true }, { key: 'germany', label: 'Heimatliga', type: 'number', width: 150, money: true }]}
-          extra={{ label: 'echt', hint: 'Höchste tatsächlich gezahlte Ablöse des Jahres (weltweit)', render: (r) => { const x = TRANSFER_RECORD_RAW.find(([y]) => y === r.year); return x ? fmtMoney(x[1] * 1e6) : '–'; } }}
-          makeRow={() => { const l = e.transferRecords![e.transferRecords!.length - 1]; return { year: (l?.year ?? 2025) + 5, world: l?.world ?? 100_000_000, germany: l?.germany ?? 50_000_000 }; }} />
+      <SeriesBox title="Spitzenablösen" explain={<>Die <b>typische Spitzenablöse</b> eines Jahres in Euro (damals gezahlt), <b>fällt nie</b>: Nach Einbrüchen (nach 2001, Corona) bleibt sie stehen. Sie ist eine weiche Obergrenze; einzelne Wettbieten dürfen sie übertreffen (etwa jedes zehnte Spitzengeschäft, bis +60 %). „International“ gilt für Vereine im Ausland, „Deutschland“ ist zugleich der Maßstab aller Marktwerte. Andere Heimatligen zahlen höchstens Deutschland × Faktor des Landes (Reiter „je Land“). Spalte „echt“: höchste tatsächlich gezahlte Ablöse des Jahres.</>}>
+        <div className="ed-tabs ed-series-tabs">
+          {([['curve', 'Kurven'], ['land', 'je Land']] as const).map(([k, l]) => <button key={k} type="button" className={`ed-tab ${feeTab === k ? 'on' : ''}`} data-act={`fee-tab-${k}`} onClick={() => setFeeTab(k)}>{l}</button>)}
+        </div>
+        {feeTab === 'curve' ? (
+          <SeriesTable rows={e.transferRecords} onChange={onChange} csvName="transfer-records"
+            cols={[{ key: 'year', label: 'Jahr', type: 'number', width: 80 }, { key: 'world', label: 'International', type: 'number', width: 150, money: true }, { key: 'germany', label: 'Deutschland', type: 'number', width: 150, money: true }]}
+            extra={{ label: 'echt', hint: 'Höchste tatsächlich gezahlte Ablöse des Jahres (weltweit)', render: (r) => { const x = TRANSFER_RECORD_RAW.find(([y]) => y === r.year); return x ? fmtMoney(x[1] * 1e6) : '–'; } }}
+            makeRow={() => { const l = e.transferRecords![e.transferRecords!.length - 1]; return { year: (l?.year ?? 2025) + 5, world: l?.world ?? 100_000_000, germany: l?.germany ?? 50_000_000 }; }} />
+        ) : <HomeFeeTable ds={ds} onChange={onChange} />}
       </SeriesBox>
     </div>
   );
