@@ -89,7 +89,7 @@ for (const view of (process.env.VIEW ? [process.env.VIEW] : ['1920x1080', '1366x
       await page.screenshot({ path: `${outDir}/${tag}_${prefix}_${i}.png` });
     }
     await page.keyboard.press('Escape'); await page.waitForTimeout(200);
-    if (await page.locator('.pp-modal').count()) { await page.locator('.pp-modal .pp2-close, .pp-modal .modal-close').first().click(); await page.waitForTimeout(200); }
+    if (await page.locator('.pp-modal').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); }
   };
   try {
     await nav('Kader', 'Kader');

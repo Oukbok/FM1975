@@ -19,6 +19,7 @@ import { InfoTip } from '../ui/InfoTip';
 import { areaFacts } from './areaFacts';
 import { HeaderSearch } from './search/HeaderSearch';
 import { MENU_STRUCTURE, type MainCat, type Screen } from './navigation';
+import { PROFILE_LABEL, backTopProfile, useProfileStack } from '../ui/profilePage';
 
 export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, menu = MENU_STRUCTURE }: {
   g: Game; screen: Screen; setScreen: (s: Screen) => void; dateLabel?: string;
@@ -27,6 +28,12 @@ export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, m
   const matched = menu.find((c) => c.dash === screen || c.subs.some((s) => s.screen === screen));
   const cat = matched ?? menu[0];
   const facts = areaFacts(cat.key, g);
+  // Profil als Seite offen (ui/profilePage.ts): Name „Spielerprofil“ usw. + Herkunft, Zurück schließt das oberste Profil.
+  const profiles = useProfileStack();
+  const top = profiles[profiles.length - 1];
+  const sub = cat.subs.find((s) => s.screen === screen);
+  const here = sub && sub.label !== cat.label ? `${cat.label} › ${sub.label}` : cat.label;
+  const from = !top ? '' : profiles.length > 1 ? profiles[profiles.length - 2].name : top.mode === 'talk' ? 'Verhandlungstisch' : here;
 
   // Einpassen (nur `.ah-left`, Suche + Datum stehen fest): `n` = gezeigte Kennzahlen, −1 = keine und Reiter enger. Neu gemessen, sobald sich
   // Bereich, Werte, Datum, Fenstergröße oder die geladenen Schriften ändern.
@@ -77,6 +84,16 @@ export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, m
       <div className="tn-sub" data-fit={n < 0 ? 'tight' : undefined}>
        <div className="ah-left" ref={row}>
         {/* Zurück/Vorwärts (je bis zu 20 Seiten, Alt+←/→); ausgegraut ohne Verlauf, z. B. nach Zeitlauf. */}
+        {top ? (
+          <span className="tn-hist">
+            <button className="tn-back" onClick={backTopProfile} title={`Zurück: ${from} (Esc)`} aria-label="Zurück">
+              <Icon name="navPrev" size={18} />
+            </button>
+            <button className="tn-back tn-fwd" disabled title="Keine nächste Seite" aria-label="Vorwärts">
+              <Icon name="navNext" size={18} />
+            </button>
+          </span>
+        ) : (
         <span className="tn-hist">
           <button className="tn-back" disabled={!onBack} onClick={onBack} title={onBack ? 'Zurück zur vorherigen Seite (Alt+←)' : 'Keine vorherige Seite'} aria-label="Zurück">
             <Icon name="navPrev" size={18} />
@@ -85,16 +102,18 @@ export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, m
             <Icon name="navNext" size={18} />
           </button>
         </span>
-        <span className="ah-name">{cat.label}</span>
-        <span className="ah-tabs">
+        )}
+        <span className="ah-name">{top ? PROFILE_LABEL[top.kind] : cat.label}</span>
+        {top && <span className="ah-from">aus <b>{from}</b></span>}
+        {!top && <span className="ah-tabs">
           {cat.subs.map((s) => (
             <button key={s.screen} className={`tn-sub-item ${screen === s.screen ? 'active' : ''}`} aria-current={screen === s.screen ? 'page' : undefined} onClick={() => setScreen(s.screen)}>
               <span>{s.label}</span>
             </button>
           ))}
-        </span>
+        </span>}
         <span className="ah-fill" />
-        {facts.slice(0, Math.max(0, n)).map((f) => (
+        {!top && facts.slice(0, Math.max(0, n)).map((f) => (
           <span key={f.label} className="ah-fact">
             <span className="ah-fact-l">{f.label}</span>
             <b>{f.value}</b>

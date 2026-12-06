@@ -3226,6 +3226,12 @@
 [data-fs] .cmx-modal .dkpi-lbl { font-size: var(--fs-xs); }
 [data-fs] .cmx-modal .dtable { font-size: 17.6px; }
 
+/* 31-profile-page.css */
+[data-fs] .ah-from { font-size: 18px; }
+[data-fs] .prof-talkbar-t { font-size: 23px; }
+[data-fs] .prof-talkbar-s { font-size: 18px; }
+[data-fs] .prof-talkbar .prof-talkbar-btn { font-size: 18px; }
+
 /* 33-compact.css */
 [data-fs][data-ui] .hd-nav-item { font-size: var(--fs-l); }
 [data-fs][data-ui="narrow"] .hd-nav-item { font-size: 17.6px; }

@@ -7,6 +7,7 @@
 // Logik: game/transferTalks.ts (`clubOffer`, `sellerStance`, `sellerLevers`),
 // Rechnung engine/clubNegotiation.ts.
 // =============================================================================
+import { PlayerLink } from '../../components/playerMenu/PlayerLink';
 import { useState } from 'react';
 import ClubCrest from '../../components/ClubCrest';
 import Icon from '../../components/Icon';
@@ -242,7 +243,7 @@ export function ClubTalk({ g, talk: t, onClose, onChange, onNext, steps }: {
           <div className="vt-subject">
             <PlayerAvatar player={p} club={seller} size={84} priority />
             <div>
-              <div className="vt-subject-n">{p.fullName}</div>
+              <div className="vt-subject-n"><PlayerLink id={p.id} mark={false}>{p.fullName}</PlayerLink></div>
               <div className="vt-who-sub"><PosBadge p={p} single /><span>{p.age} Jahre</span></div>
             </div>
           </div>

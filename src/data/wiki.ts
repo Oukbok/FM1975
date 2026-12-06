@@ -3784,6 +3784,25 @@ Die **Stärke** deiner Nation kommt dann aus deinem Aufgebot und deiner Startelf
 Alle Amtszeiten mit Bilanz und Turnieren stehen in Privat › Karriere › Nationalteam.`,
   },
   {
+    id: 'profile-pages',
+    category: 'squad',
+    title: 'Profile als Seite – Zurück und Verhandlungstisch',
+    keywords: ['profil', 'seite', 'zurück', 'spielerprofil', 'vereinsprofil', 'länderprofil', 'verhandlungstisch', 'verhandlung läuft', 'schließen'],
+    body: `## Profile öffnen als Seite
+Spieler-, Vereins- und Länderprofil öffnen nicht als Fenster über dem abgedunkelten Spiel, sondern **als eigene Seite**: das Profil liegt als Blatt auf dem Tisch zwischen Bereichskopf und Fußleiste. Der Bereichskopf zeigt dann „Spielerprofil“, „Vereinsprofil“ oder „Länderprofil“ und daneben, **woher** du kommst (z. B. „aus Kader“ oder „aus Gert Tougaard“).
+
+## Zurück
+- **Pfeil links im Bereichskopf**, **Esc** oder **Alt+←** schließen das oberste Profil. Die Seite darunter steht genau so da wie vorher – Filter, Sortierung und Bildlauf bleiben erhalten.
+- Öffnest du aus einem Profil das nächste (Spieler → Verein → Land), stapeln sie sich; Zurück geht Schritt für Schritt zurück. Im Vereins- und Länderprofil führt Zurück erst zum vorher geöffneten Verein bzw. Land.
+- Ein Klick auf einen Menüpunkt oder einen Reiter verlässt alle Profile und öffnet die gewählte Seite.
+
+## Aus dem Verhandlungstisch
+Am Verhandlungstisch öffnet ein Klick auf den Namen des Spielers (oder auf einen Verein bzw. eine Flagge) das Profil. Der Tisch tritt zur Seite, das Profil steht etwas gestaucht unter der Leiste **„Verhandlung läuft“**; die Zeit steht, Menü und „Weiter“ sind so lange gesperrt. **„Zurück zum Verhandlungstisch“** (oder Esc) bringt dich ohne Verlust an den Tisch zurück.
+
+## Wann bleibt es ein Fenster?
+Liegt gerade ein anderes großes Fenster offen – etwa der Spielbericht, das laufende Spiel im Textmodus oder ein Pausen-Fenster –, öffnet das Profil darüber wie bisher als Fenster mit Schließen-Knopf. Die kleine Spieler-Infokarte (Rechtsklick, „i“) bleibt immer ein schwebendes Fenster.`,
+  },
+  {
     id: 'country-profile',
     category: 'squad',
     title: 'Länderprofil',

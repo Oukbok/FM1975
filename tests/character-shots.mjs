@@ -60,7 +60,7 @@ async function charTab(name) {
   const words = await page.locator('.chs-word').allInnerTexts();
   console.log(name, '|', await page.locator('.pp2-char .pp-section-right').first().innerText(), '|', words.join(', '));
 }
-const close = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(200); if (await page.locator('.pp-modal').count()) { await page.locator('.pp-modal .pp2-close').first().click(); await page.waitForTimeout(200); } };
+const close = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(200); if (await page.locator('.pp-modal').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); } };
 try {
   await nav('Kader', 'Kader');
   await page.locator('.dtable tbody tr').nth(3).click(); await page.waitForTimeout(400);

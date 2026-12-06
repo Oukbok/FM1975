@@ -1,0 +1,46 @@
+/* =============================================================================
+   PROFILE ALS EIGENE SEITE (Wunsch Pascal 6.12.2026, Mockups profile-page-mockups/01 + 10)
+   -----------------------------------------------------------------------------
+   Spieler-, Vereins- und Länderprofil (`.prof-page`, ui/profilePage.ts) liegen nicht mehr als
+   Fenster über abgedunkeltem Spiel, sondern füllen die Seitenfläche zwischen Bereichskopf und
+   Fußleiste: Holz-Tischplatte, darauf das Profil als Papierblatt. Lage oben/unten setzt das
+   Hook inline (gemessen). Kein Schließen-Knopf – Zurück im Bereichskopf (shell/AreaHead.tsx).
+   Aus dem Verhandlungstisch (`.prof-page-talk`): Tisch ausgeblendet, Kopfleiste ohne Klicks,
+   Leiste „Verhandlung läuft“ über dem gestauchten Profil.
+   ============================================================================= */
+.modal-overlay.prof-page {
+  background: var(--desk-wood) center / cover no-repeat, var(--desk-base);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  padding: 18px 53px;
+  flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 16px;
+  animation: none;
+}
+.modal-overlay.prof-page > .modal {
+  width: 100%; height: auto; flex: 1 1 0; min-height: 0; max-width: none; max-height: none;
+  animation: none; box-shadow: var(--desk-shadow);
+}
+.modal-overlay.prof-page > .modal.pp-modal,
+.modal-overlay.prof-page > .modal.cmx-modal { zoom: 1.18; }
+.modal-overlay.prof-page-talk { padding-top: 16px; padding-bottom: 16px; }
+.modal-overlay.prof-page-talk > .modal.pp-modal,
+.modal-overlay.prof-page-talk > .modal.cmx-modal { zoom: 1.13; }
+/* Schließen/Zurück sitzen im Bereichskopf. */
+.prof-page :is(.pp2-close, .cmx-close, .cmx-back) { display: none; }
+
+/* ---- Bereichskopf: Herkunft neben „Spielerprofil“ ---- */
+.ah-from { font-size: 18px; color: var(--navy-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ah-from b { color: var(--navy-ink); font-weight: 600; }
+
+/* ---- Aus dem Verhandlungstisch ---- */
+html.prof-talk .vt-root { visibility: hidden; }
+html.prof-talk .hd-bar { pointer-events: none; }
+html.prof-talk .hd-bar .hd-continue { filter: grayscale(1); opacity: 0.45; }
+html.prof-talk .area-head .ah-right { pointer-events: none; opacity: 0.5; }
+.prof-talkbar {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 20px; height: 58px; padding: 0 10px 0 24px;
+  background: var(--navy); color: var(--navy-ink); box-shadow: var(--desk-shadow);
+}
+.prof-talkbar-t { font: 700 23px var(--font-display); letter-spacing: 0.07em; text-transform: uppercase; white-space: nowrap; }
+.prof-talkbar-s { font-size: 18px; color: var(--navy-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.prof-talkbar-fill { flex: 1; }
+.prof-talkbar .prof-talkbar-btn { display: inline-flex; align-items: center; gap: 10px; height: 42px; padding: 0 20px 0 14px; font-size: 18px; white-space: nowrap; }

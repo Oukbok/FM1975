@@ -2,6 +2,7 @@
 // als Einschätzung, Karrierephase, Wünsche, bisheriger Vertrag). Verdeckte Werte nie als Zahl –
 // nur Worte bzw. Punkte.
 import { ClubLink } from '../../components/club/ClubLink';
+import { PlayerLink } from '../../components/playerMenu/PlayerLink';
 import ClubCrest from '../../components/ClubCrest';
 import PlayerAvatar from '../../components/PlayerAvatar';
 import PosBadge from '../../components/PosBadge';
@@ -47,7 +48,7 @@ export function ContractPlayer({ g, p, knowledge, levers, compact }: { g: Game; 
         <div className="vt-who-head">
           <PlayerAvatar player={p} club={club} size={124} priority />
           <div className="vt-who-r">
-            <div className="vt-who-name">{p.fullName}</div>
+            <div className="vt-who-name"><PlayerLink id={p.id} mark={false}>{p.fullName}</PlayerLink></div>
             <div className="vt-who-sub">{club && <ClubCrest club={club} size={24} />}<ClubLink id={club?.id}><span>{club?.name}</span></ClubLink></div>
             <div className="vt-who-sub"><PosBadge p={p} single /><span>{p.age} Jahre</span></div>
             {/* Berater am Tisch (Wunsch Pascal 12/2026): Name, beim Hovern Charakter und Verhältnis (game/agents.ts). */}
