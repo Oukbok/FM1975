@@ -12,7 +12,8 @@ import { ClubsSection } from './sections/Clubs';
 import { EuropeSection } from './sections/Europe';
 import { CompetitionsSection } from './sections/Competitions';
 import { FacilitiesSection, LeaguesSection, MarketingSection, StaffSection, TimelineSection } from './sections/Rules';
-import { EconomySection, GeneralSection, HistorySection, NamesSection } from './sections/People';
+import { EconomySection, HistorySection, NamesSection } from './sections/People';
+import { StartSection } from './sections/Start';
 import { CheckSection } from './sections/Check';
 import { LegendsSection } from './sections/Legends';
 import { PhotosSection } from './sections/Photos';
@@ -58,7 +59,7 @@ export default function EditorApp() {
   const [ds, setDs] = useState<Dataset | null>(null);
   const [gen, setGen] = useState(0);
   const [, setVer] = useState(0);
-  const [sec, setSec] = useState<Sec>('home');
+  const [sec, setSec] = useState<Sec>('general');
   const [msg, setMsg] = useState<Msg>(null);
   const [saved, setSaved] = useState<'ok' | 'pending' | 'fail'>('ok');
   const [issues, setIssues] = useState<Issue[] | null>(null);
@@ -201,18 +202,20 @@ export default function EditorApp() {
   const nErr = issues ? issues.filter((i) => i.level === 'error').length : null;
   const nWarn = issues ? issues.length - (nErr ?? 0) : null;
   const p = { ds, onChange };
+  const jumpIssue = (i: Issue) => { const cc = i.area.startsWith('Weltdaten ') ? i.area.slice(10) : undefined; goto(secOfArea(i.area), { id: i.find, text: i.find, cc, year: i.year, tab: i.year != null ? 'seasons' : undefined }); };
   const ids = clubIds(ds);
   const navApi = { target: nav.target, goto };
   const body: Record<Sec, ReactNode> = {
-    general: <GeneralSection {...p} />, clubs: <ClubsSection {...p} />, world: <WorldSection {...p} />, pool: <PoolSection {...p} />, graphics: <GraphicsSection {...p} />, europe: <EuropeSection {...p} />, competitions: <CompetitionsSection {...p} />,
+    clubs: <ClubsSection {...p} />, world: <WorldSection {...p} />, pool: <PoolSection {...p} />, graphics: <GraphicsSection {...p} />, europe: <EuropeSection {...p} />, competitions: <CompetitionsSection {...p} />,
     changes: <ChangesSection {...p} />, timeline: <TimelineSection {...p} />, leagues: <LeaguesSection {...p} />, facilities: <FacilitiesSection {...p} />,
     staff: <StaffSection {...p} />, marketing: <MarketingSection {...p} />, names: <NamesSection {...p} />, legends: <LegendsSection {...p} />, photos: <PhotosSection {...p} />, formations: <FormationsSection {...p} />,
     economy: <EconomySection {...p} />, history: <HistorySection {...p} />,
+    general: <StartSection ds={ds} onChange={onChange} dirty={dirty} issues={issues} onCheck={runCheck} onSave={() => void doSave()} onExport={doExport} onJump={jumpIssue} />,
     home: <HomeSection ds={ds} dirty={dirty} libVer={libVer} onSave={doSave} onSaveAs={doSaveAs} onNew={doNew} onOpen={(d, t) => replace(d, t)}
       onExportWork={doExport} onMsg={setMsg} onWorkUnsaved={() => setDirty(true)}
       onWorkMeta={(name) => { ds.meta.name = name; setVerN((v) => v + 1); persist(ds); }} />,
     check: <CheckSection ds={ds} issues={issues} onCheck={runCheck} onExport={doExport} onStore={() => void doSave()}
-      onJump={(i) => { const cc = i.area.startsWith('Weltdaten ') ? i.area.slice(10) : undefined; goto(secOfArea(i.area), { id: i.find, text: i.find, cc, year: i.year, tab: i.year != null ? 'seasons' : undefined }); }} />,
+      onJump={jumpIssue} />,
   };
 
   return (

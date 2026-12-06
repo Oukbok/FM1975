@@ -360,6 +360,16 @@ if (!await page.locator('[data-chg="competitions"]').count()) fail('Änderungen:
 await page.click('[data-chg="competitions"]');
 await page.screenshot({ path: `${outDir}/competitions-changes.png` });
 
+// Übersicht › Start (Mockup 11): Kacheln je Hauptmenü mit Änderungen, Prüfung, Sprung zu den Änderungen.
+await goSec(page, 'general');
+await page.waitForSelector('.ed-start');
+if (!/geändert/.test(await page.locator('[data-tile="Vereine"]').innerText())) fail('Start: Kachel Vereine zeigt keine Änderung');
+if (!/geändert/.test(await page.locator('[data-tile="Länder & Ligen"]').innerText())) fail('Start: Kachel Länder & Ligen zeigt keine Änderung');
+if (!/\d/.test(await page.locator('.ed-st-check .ed-st-nums b').first().innerText())) fail('Start: Prüfung ohne Zahl');
+await page.screenshot({ path: `${outDir}/start.png` });
+await page.locator('[data-act="start-chg"][data-sec="world"]').click();
+await page.waitForTimeout(200);
+if (!await page.locator('[data-chg="world"].on').count()) fail('Start: Sprung zu den Änderungen filtert nicht auf den Bereich');
 // Meta-ID setzen, prüfen, exportieren.
 await goSec(page, 'general');
 await page.locator('.ed-field').first().locator('input').fill('testsatz');

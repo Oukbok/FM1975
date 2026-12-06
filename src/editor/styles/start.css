@@ -1,0 +1,49 @@
+/* =============================================================================
+   Editor › Übersicht › Start (Umbau 12/2026, Mockup 11): vier Boxen auf festem Raster.
+   ============================================================================= */
+.ed-content.ed-sec-general { overflow: hidden; }
+.ed-start { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; height: 100%; min-height: 0; }
+.ed-st-pad { padding: 16px 20px; gap: 12px; overflow-y: auto; }
+.ed-st-title { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.ed-st-title > b { font-family: var(--font-display); font-weight: 600; font-size: 28px; color: var(--text); }
+.ed-st-title .ed-tag { margin-left: auto; }
+.ed-st-ds .ed-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; max-width: none; }
+.ed-st-ds .ed-form .ed-field:last-child { grid-column: 1 / -1; }
+.ed-st-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.ed-st-nums { display: flex; align-items: flex-end; gap: 28px; flex: none; }
+.ed-st-nums > div { display: flex; flex-direction: column; }
+.ed-st-nums b { font-family: var(--font-display); font-weight: 600; font-size: 34px; line-height: 1; color: var(--text); }
+.ed-st-nums span { font-size: 13px; color: var(--text-3); }
+.ed-st-nums .bad b { color: var(--neg); }
+.ed-st-nums .good b { color: var(--pos); }
+.ed-st-nums > .ed-hint { margin-left: auto; max-width: 46%; text-align: right; }
+.ed-st-list { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; border-top: 1px solid var(--border); }
+.ed-st-iss, .ed-st-row {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 4px;
+  border-bottom: 1px solid var(--border-soft); cursor: pointer; color: var(--text); font-size: 13.5px;
+}
+.ed-st-iss:nth-child(even), .ed-st-row:nth-child(even) { background: var(--row-zebra); }
+.ed-st-iss:hover, .ed-st-row:hover { background: var(--rl-hover); }
+.ed-st-iss:focus-visible, .ed-st-row:focus-visible { outline: 2px solid var(--focus-ring); }
+.ed-st-iss > svg:first-child { flex: none; color: var(--text-3); }
+.ed-st-iss.error > svg:first-child { color: var(--neg); }
+.ed-st-iss > svg:last-child, .ed-st-row > svg:last-child { flex: none; margin-left: auto; color: var(--text-3); }
+.ed-st-it { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-st-rg { width: 120px; flex: none; font-size: 12.5px; color: var(--text-3); }
+.ed-st-row > em { font-style: normal; font-weight: 700; }
+
+.ed-st-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ed-st-tile {
+  all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 14px 16px;
+  border: 1px solid var(--border); border-radius: var(--r-s); background: var(--elevated); cursor: pointer;
+}
+.ed-st-tile:hover { border-color: var(--navy); }
+.ed-st-tile:focus-visible { outline: 2px solid var(--focus-ring); }
+.ed-st-tl { font-family: var(--font-display); font-weight: 600; font-size: 13.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
+.ed-st-tile > b { font-family: var(--font-display); font-weight: 600; font-size: 34px; line-height: 1.1; color: var(--text); }
+.ed-st-ts { font-size: 13px; color: var(--text-2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-st-tile > .ed-tag { margin-top: 6px; }
+.ed-st-tile > .ed-tag.chg { color: var(--text); }
+
+@media (max-width: 1500px) { .ed-st-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -4,7 +4,7 @@ import { builtinDataset } from '../../data/dataset/builtin';
 import { Explain } from '../TableEditor';
 import { diffDataset, shortValue, type Change } from '../diff';
 import { pathLabel, targetFor } from '../search';
-import { Sec, secLabel, useGoto } from '../nav';
+import { Sec, SECTIONS, secLabel, useGoto, useNavTarget } from '../nav';
 import { mirrorStart } from '../clubMirror';
 
 // =============================================================================
@@ -17,7 +17,8 @@ const PAGE = 200;
 export function ChangesSection({ ds, onChange }: { ds: Dataset; onChange: () => void }) {
   const std = useMemo(() => builtinDataset(), []);
   const [ver, setVer] = useState(0);
-  const [only, setOnly] = useState<Sec | 'all'>('all');
+  const t = useNavTarget();
+  const [only, setOnly] = useState<Sec | 'all'>(() => (SECTIONS.some((x) => x.key === t?.tab) ? (t!.tab as Sec) : 'all'));
   const [shown, setShown] = useState(PAGE);
   const goto = useGoto();
   // eslint-disable-next-line react-hooks/exhaustive-deps
