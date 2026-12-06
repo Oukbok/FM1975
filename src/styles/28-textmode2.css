@@ -173,7 +173,6 @@
 .tm-lt-row.fit { background: color-mix(in srgb, var(--fit) 16%, transparent); }
 .tm-lt-row.avg { font-weight: 600; color: var(--text-2); background: var(--bg-2); }
 .tm-lt-row.out, .tm-lt-row.out .tm-plink { color: var(--red); }
-.tm-lt-row.warming { background: var(--accent-soft); }
 .tm-lt-sec { padding: 10px 18px 6px; font-size: var(--fs-m); font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-3); }
 .tm-nr { color: var(--text-3); font-variant-numeric: tabular-nums; }
 .tm-pos { font-size: var(--fs-m); font-weight: 700; color: var(--text-2); letter-spacing: 0.5px; }
@@ -185,11 +184,6 @@
 /* Tor-Symbol hinter dem Namen ohne Kasten (Wunsch Pascal 12/2026) */
 .tm-tag.goal { border: none; padding: 0 2px; }
 .tm-status { display: inline-flex; gap: 4px; justify-content: center; align-items: center; }
-.tm-warm { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 32px; border-radius: var(--r-m); border: 1px solid var(--border); background: var(--panel-2); cursor: pointer; opacity: 0.55; }
-.tm-warm:hover:not(:disabled) { opacity: 1; border-color: var(--text-3); }
-.tm-warm.on { opacity: 1; border-color: var(--accent); background: var(--accent-soft); }
-.tm-warm.ready { box-shadow: 0 0 0 2px var(--accent-soft); }
-.tm-warm:disabled { cursor: default; opacity: 0.3; }
 .tm-lt-foot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 18px; border-top: 1px solid var(--border-soft); font-size: var(--fs-l); }
 .tm-lt-foot .tm-dim { font-size: 15px; }
 

@@ -1,7 +1,7 @@
 // =============================================================================
 // „Aufstellung“ im laufenden Spiel: eigene Elf (oder Gegner) als Tabelle mit
 // Live-Note, Stärke, Energie, Fitness und Status; darunter die Bank mit
-// Aufwärmen per Klick und den verbleibenden Wechseln. Eigene Elf: Ziehen &
+// den verbleibenden Wechseln. Eigene Elf: Ziehen &
 // Ablegen (Wunsch Pascal) – Bankspieler auf Feldspieler = Wechsel, Feldspieler
 // auf Feldspieler = Positionstausch; gilt sofort (wie „Bestätigen“).
 // =============================================================================
@@ -13,7 +13,6 @@ import Icon from '../../../components/Icon';
 import { FitnessIcon, FreshnessIcon, fitness100 } from '../../../components/status';
 import { grade } from '../../../engine/match/finish';
 import type { MatchSim } from '../../../engine/match/sim';
-import { isWarm, stopWarmUps, warmUp } from '../../../engine/match/sideline';
 import { bench } from '../../../engine/match/state';
 import type { MPlayer, Side } from '../../../engine/match/types';
 import { vColor } from '../../../ui/format';
@@ -43,7 +42,6 @@ export function LineupBoard({ sim, mySide, view, act, onPlayer }: {
   const nm = shortNamer(t.players.map((m) => m.p));
   const early = gradeEarly(sim);
   const closed = sim.finished || sim.phase === 'shootout';
-  const anyWarm = benchList.some((b) => b.warmSince != null);
   const avg = (f: (m: MPlayer) => number) => field.length ? field.reduce((s, m) => s + f(m), 0) / field.length : 0;
   const gAvg = avg((m) => grade(sim, m));
   const [note, setNote] = useState<string | null>(null);
@@ -84,11 +82,9 @@ export function LineupBoard({ sim, mySide, view, act, onPlayer }: {
           </div>
           <div className="tm-lt-sec">Ersatzspieler auf der Bank</div>
           {benchList.map((b) => {
-            const warming = b.warmSince != null;
-            const ready = isWarm(sim, b);
             const bp = fitProps(benchFit(b));
             return (
-              <div key={b.id} className={`tm-lt-row bench ${warming ? 'warming' : ''} ${dnd ? 'dnd' : ''} ${drag?.over === b.id ? 'over' : ''} ${drag?.key === b.id ? 'dragging' : ''} ${bp.cls}`} style={bp.style}
+              <div key={b.id} className={`tm-lt-row bench ${dnd ? 'dnd' : ''} ${drag?.over === b.id ? 'over' : ''} ${drag?.key === b.id ? 'dragging' : ''} ${bp.cls}`} style={bp.style}
                 {...(dnd ? { 'data-dnd': b.id, onPointerDown: (e: RPE) => down(e, b.id) } : {})}>
                 <span className="tm-nr">{b.p.shirtNumber || ''}</span>
                 <span className={`tm-pos ${posGroupClass(b.p.naturalPosition)}`}>{b.p.naturalPosition}</span>
@@ -97,13 +93,7 @@ export function LineupBoard({ sim, mySide, view, act, onPlayer }: {
                 {mine ? <span style={{ color: vColor(b.p.overall) }}>{b.p.overall}</span> : <EstValue s={ovSpan(b.p, shellGame())} />}
                 <span><FreshnessIcon kind="kraft" value={Math.round(b.energy)} size={20} /></span>
                 <span><FitnessIcon value={fitness100(b.p)} size={20} /></span>
-                {mine ? (
-                  <button type="button" className={`tm-warm ${warming ? 'on' : ''} ${ready ? 'ready' : ''}`} disabled={closed}
-                    aria-label={warming ? 'Aufwärmen beenden' : 'Zum Aufwärmen schicken'}
-                    onClick={() => act(() => warmUp(sim, mySide, b.id, !warming))}>
-                    <Icon name="warmup" size={22} />
-                  </button>
-                ) : <span />}
+                <span />
               </div>
             );
           })}
@@ -114,11 +104,7 @@ export function LineupBoard({ sim, mySide, view, act, onPlayer }: {
       {mine && (
         <div className="tm-lt-foot">
           <span>{closed ? 'Keine Wechsel mehr möglich' : `Verbleibende Wechsel: ${sim.subsLeft(t)}`}</span>
-          <span className="tm-dim">{note ?? (anyWarm ? 'Aufgewärmte Spieler kommen frischer ins Spiel.' : 'Bankspieler auf einen Feldspieler ziehen = Wechsel. Symbol: aufwärmen.')}</span>
-          {anyWarm
-            ? <button type="button" className="ms-btn ghost" onClick={() => act(() => stopWarmUps(sim, mySide))}>Aufwärmen abbrechen</button>
-            : <button type="button" className="ms-btn ghost" disabled={closed || !benchList.length}
-                onClick={() => act(() => { for (const b of benchList) warmUp(sim, mySide, b.id, true); })}>Alle Spieler aufwärmen</button>}
+          <span className="tm-dim">{note ?? 'Bankspieler auf einen Feldspieler ziehen = Wechsel.'}</span>
         </div>
       )}
       <DndGhost drag={drag}>{ghost && <><PlayerAvatar player={ghost} club={t.club} size={54} /><span>{ghost.lastName}</span></>}</DndGhost>

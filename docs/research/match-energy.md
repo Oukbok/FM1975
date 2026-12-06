@@ -21,7 +21,7 @@ der Torwart verliert ebenfalls Energie, aber deutlich weniger als Feldspieler.
 - Feldspieler: `ENERGY_FIELD_K` 2,7 × (1,45 − Ausdauer/100) × Taktik (`TacticMods.drain`: Pressing ±12 %,
   Tempo ±7 %, Einsatz ±13 %, Gegenpressing +7 %, Ausrichtung ±5 % je Stufe) × Rolle (`rd`) × Hitze × Verlängerung (×1,15).
 - Torwart: `ENERGY_GK_K` 0,9 × (1,3 − Ausdauer/200), Taktik nur zu 30 %.
-- Pause +6, vor der Verlängerung +3, Untergrenze 15 (Stufe 2: 20). Kabinenpredigt +2, Aufwärmen +4.
+- Pause +6, vor der Verlängerung +3, Untergrenze 15 (Stufe 2: 20). Kabinenpredigt +2 (Aufwärmen +4 entfiel am 6.12.2026: Bankspieler haben fast immer 100 Energie).
 - Startenergie aus der Frische: 75 + 0,25 × Frische (vorher 85 + 0,15 × Frische) – Rotation lohnt sich mehr.
 - Konzentration der Abwehr × (0,91 + 0,09 × E/100) (engine/match/traits.ts): frisch etwas weniger, müde etwas
   mehr Patzer in der Schlussphase. Angriffstakt nach der Pause leicht nachgezogen (sim.ts `late` 0,95/1,09/1,2

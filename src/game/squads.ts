@@ -212,7 +212,7 @@ export function manageSquads(game: Game, date: string, autoManageMine = false): 
 
     // 2) Zu große Kader verkleinern (schwächste Ältere zuerst) – Grenze je Epoche und Verein (game/squadSizeGame.ts)
     const size = clubSquadSize(game, club, date);
-    while (club.playerIds.length > size.max + 2) {
+    while (club.playerIds.length > size.max) {
       const worst = club.playerIds.map((id) => game.players[id]).filter((p) => p
           && !(p.naturalPosition === 'TW' && club.playerIds.filter((x) => game.players[x]?.naturalPosition === 'TW').length <= 2))
         .sort((a, b) => (a.overall - a.age * 0.5) - (b.overall - b.age * 0.5))[0];

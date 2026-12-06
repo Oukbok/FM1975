@@ -303,6 +303,7 @@
 [data-fs] .hd-continue-lbl { font-size: 21px; }
 [data-fs] .hd-continue-lbl.long,
 [data-fs] .hd-continue.pm-next .hd-continue-lbl { font-size: var(--fs-xl); }
+[data-fs] .hd-logo-league { font-size: var(--fs-m); }
 
 /* 19-dashboard.css */
 [data-fs] .dxh-title { font-size: 24px; }

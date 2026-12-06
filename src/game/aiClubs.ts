@@ -279,7 +279,7 @@ function philosophyYouth(g: Game, club: Club, a: SquadAssessment, today: string,
     .filter((p): p is Player => !!p && p.age >= 18 && p.potentialStars >= 3.5 && p.overall >= a.level - 12)
     .sort((x, y) => y.potentialStars - x.potentialStars || y.overall - x.overall);
   for (const p of cands.slice(0, n)) {
-    const max = clubSquadSize(g, club).target + 1;
+    const max = ((s) => Math.min(s.target + 1, s.max))(clubSquadSize(g, club));
     if (club.playerIds.length >= max) break;
     if (promoteYouth(club, p.id, g.players, g.youthPlayers, max, g.calendar.currentDate).ok) m.arrivals[club.id] = (m.arrivals[club.id] ?? 0) + 1;
   }
@@ -484,6 +484,28 @@ export function aiForeignTrim(g: Game, club: Club, today: string): boolean {
 }
 
 /** Sommer: einen alternden Ergänzungsspieler abgeben (Platz für Jüngere). */
+/** Mindestbesetzung je Positionsgruppe, die ein Verein beim Abgeben nie unterschreitet. */
+const KEEP_MIN: Partial<Record<PosGroup, number>> = { TW: 2, IV: 3, ZM: 3, ST: 2 };
+
+/**
+ * Fensterschluss: Liegt der Kader trotz Verkäufen noch über der Obergrenze (Jugend, Leih-Rückkehr,
+ * Zugänge über andere Wege), gibt der Verein die entbehrlichsten Spieler ab (Wunsch Pascal:
+ * Kadergrößen wirklich halten, moderne 1. Ligen 25–30).
+ */
+function trimToMax(g: Game, club: Club, max: number, today: string): void {
+  let guard = 12;
+  while (club.playerIds.length > max && guard-- > 0) {
+    const squad = squadOf(g, club);
+    const count: Record<string, number> = {};
+    for (const p of squad) { const k = GROUP_OF[p.naturalPosition]; count[k] = (count[k] ?? 0) + 1; }
+    const v = squad.filter((p) => !(p as any).loan && count[GROUP_OF[p.naturalPosition]] > (KEEP_MIN[GROUP_OF[p.naturalPosition]] ?? 1))
+      .sort((x, y) => (x.overall - x.age * 0.6) - (y.overall - y.age * 0.6))[0];
+    if (!v) return;
+    market(g).news.push(`${club.name} gibt ${v.fullName} ab (Kader zu groß)`);
+    sellAbroad(g, v, club, v.age >= 30 ? 'unterklassiger Verein' : 'Ausland', v.age <= 30 ? r5k(v.contract.transferValue * 0.4) : 0, today);
+  }
+}
+
 function releaseVeteran(g: Game, club: Club, squad: Player[], a: SquadAssessment, today: string): void {
   const v = squad.filter((p) => p.age >= 32 && p.overall < a.level - 4 && club.playerIds.includes(p.id))
     .sort((x, y) => (x.overall - x.age) - (y.overall - y.age))[0];
@@ -503,7 +525,8 @@ export function aiWindowClose(g: Game, today: string): string[] {
   for (const club of aiClubs(g)) {
     const a = assessSquad(squadOf(g, club), club.tactics?.formation);
     const size = clubSquadSize(g, club, today);
-    if (club.playerIds.length > size.max + 1) sellSurplus(g, club, a, today, club.playerIds.length - size.max - 1);
+    if (club.playerIds.length > size.max) sellSurplus(g, club, a, today, club.playerIds.length - size.max);
+    trimToMax(g, club, size.max, today);
     if (!winter) fillSquad(g, club, today, size.min);
     if (club.coach) club.tactics = coachTactics(club, g.players, club.coach, year);
   }
