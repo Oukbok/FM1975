@@ -1924,6 +1924,7 @@ Gezählt wird jede Aktion: Schüsse und Schüsse aufs Tor, Pässe (angekommen), 
 
 ## Epochen (Soll-Werte mit Quellen in \`data/matchStats.ts\`)
 - **Torschnitt** (echte Erstliga-Daten): 3,4 Tore pro Spiel 1975–84, 2,9 von 1985 bis 2014, 3,05 in 2015–23, heute knapp 3,2; 0:0 in 5–8 % der Spiele, gut 55 % der Tore fallen nach der Pause.
+- **Auslandsligen:** Sie rechnen schlanker nach Vereinsstärke, haben aber ihr eigenes Torniveau je Land und Jahrzehnt nach echten Zahlen: Italiens 1. Liga in den 70ern und 80ern rund 2,1 Tore pro Spiel (viele 0:0 und Remis), England und Spanien gut 2,5, die Niederlande über 3; seit den 90ern rücken die Ligen auf 2,5–3 Tore zusammen.
 - **Torarten heute:** etwa 16 % Kopfballtore, ein Viertel nach Standards (Ecken ~10 %, Freistöße ~7 %, Elfmeter ~6 %), ~13–15 % nach Kontern, ~12 % aus der Distanz. In den Siebzigern mehr Flanken, Kopfbälle, lange Bälle und Fernschüsse, weniger Pressing und Konter, weniger Pässe (gut 70 % Passquote statt heute über 80 %).
 - **Heimvorteil:** in den Siebzigern deutlich stärker (rund 57 % Heimsiege), 1985–2004 knapp 50 %, heute gut 40 %. Remis: 24 %, 1985–94 sogar 29 % (Zwei-Punkte-Regel – bei Gleichstand gehen beide in der Schlussphase weniger Risiko).
 - **Fouls:** bis etwa 2010 35–40 je Spiel (damalige Zählweise), heute rund 21; Gelb je Foul entsprechend seltener.

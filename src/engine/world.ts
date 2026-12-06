@@ -93,13 +93,14 @@ interface Row { id: string; pts: number; gd: number; gf: number }
 
 /**
  * Ergebnis eines Ligaspiels der Welt: Poisson-Tore aus dem Stärkeunterschied mit Heimvorteil.
+ * `goalF` = Torniveau je Land und Jahrzehnt (data/worldGoals.ts, nur die Ligen; 1 = unverändert).
  * Dasselbe Modell für die Saison in einem Zug (`playLeague`) und die Spieltag-Simulation
  * der Auslandsligen (game/worldLeagues.ts) – so bleibt die Dominanz der Großen je Land gleich.
  */
-export function worldMatchGoals(homeStr: number, awayStr: number, r: () => number): [number, number] {
+export function worldMatchGoals(homeStr: number, awayStr: number, r: () => number, goalF = 1): [number, number] {
   const diff = (homeStr - awayStr) / 10;
-  const lh = clamp(1.45 * Math.exp(diff * 0.55), 0.25, 4);
-  const la = clamp(1.1 * Math.exp(-diff * 0.55), 0.2, 3.5);
+  const lh = clamp(1.45 * Math.exp(diff * 0.55), 0.25, 4) * goalF;
+  const la = clamp(1.1 * Math.exp(-diff * 0.55), 0.2, 3.5) * goalF;
   return [poisson(lh, r), poisson(la, r)];
 }
 

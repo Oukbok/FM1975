@@ -35,6 +35,7 @@ import { secondGroups } from '../engine/worldSecond';
 import { deepGroupsOf } from '../engine/worldDeep';
 import { worldRelDaily } from './relegationWorld';
 import { calendarLeague } from '../data/world/leagues';
+import { worldGoalFactor } from '../data/worldGoals';
 import { leagueCalendarRollover } from './overseasLeagues';
 import { ensureWorldPool } from './worldPool';
 import { ensureWorldHeads } from './worldCoaches';
@@ -175,9 +176,11 @@ const G36 = (n: number) => Math.min(35, Math.max(0, n)).toString(36);
 function playMatchday(g: Game, key: string, d: WorldLiveDiv): void {
   const md = d.md + 1;
   const rnd = mulberry32(hashStr(d.y != null ? `wl:${key}:c${d.y}:md${md}` : `wl:${key}:${g.season}:md${md}`));
+  // Torniveau des Landes und Jahrzehnts (Serie A der 80er ≈ 2,1 Tore, Eredivisie ≈ 3,1; data/worldGoals.ts)
+  const gf = worldGoalFactor(key.split('|')[0], d.y ?? seasonStartYear(g.season));
   let out = '';
   for (const [h, a] of leanPairs(d.ids.length, md)) {
-    const [hg, ag] = worldMatchGoals(g.euroClubs![d.ids[h]]?.strength ?? 50, g.euroClubs![d.ids[a]]?.strength ?? 50, rnd);
+    const [hg, ag] = worldMatchGoals(g.euroClubs![d.ids[h]]?.strength ?? 50, g.euroClubs![d.ids[a]]?.strength ?? 50, rnd, gf);
     out += G36(hg) + G36(ag);
   }
   d.r += out;

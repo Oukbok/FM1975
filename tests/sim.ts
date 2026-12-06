@@ -43,6 +43,7 @@ import { gbSummary, gbTrack, seasonAwardsTrack } from './simAwards';
 import { hallSummary, hallTrack } from './simHall';
 import { legacyFx, legacyPoints } from '../src/engine/clubLegacy';
 import { managerDaily, managerInit, managerReport } from './simManager';
+import { goalsSummary, goalsTrack } from './simGoals';
 import { campAfter, campBefore, campInit, campModeFromEnv, campSeasonReport, campSeasonStart, campSummary } from './simCamp';
 
 const seasons = Number(process.argv[2] ?? 3);
@@ -493,6 +494,7 @@ for (let s = 0; s < seasons; s++) {
   const promSt = promSeasonEnd(g), promSeason = g.season;
   const tS = performance.now();
   const relegFrom = g.managedClubId; // Abstieg aus der untersten Liga: der Autopilot übernimmt einen anderen Verein der Liga (game/relegationGame.ts)
+  if (process.env.GOALS) goalsTrack(g); // GOALS=1: Tore je Spiel nach Jahrzehnt/Wettbewerb (tests/simGoals.ts)
   startNextSeason(g);
   if (g.managedClubId !== relegFrom) console.log(`   ABSTIEG ${promSeason}: ${g.simClubs[relegFrom]?.name ?? relegFrom} steigt aus der untersten Liga ab (jetzt Unterbau) – der Autopilot führt ab ${g.season} ${g.clubs[g.managedClubId]?.name}`);
   if (g.over) { console.log(`   SPIELENDE ${promSeason}: Abstieg aus der untersten Liga ohne Nachfolgeverein – Simulation endet.`); break; }
@@ -603,6 +605,7 @@ if (process.env.BAL) {
 if (process.env.YOUTH) youthSummary(g);
 if (histMode) histSummary(g, histMode);
 if (repMode) leagueRepSummary(repMode);
+if (process.env.GOALS) goalsSummary();
 campSummary();
 promSummary();
 budgetSummary();

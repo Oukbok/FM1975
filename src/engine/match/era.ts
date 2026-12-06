@@ -52,8 +52,11 @@ export function seasonYearOf(date: string): number {
 export function eraRules(year: number): EraRules {
   // Epochen wie die Soll-Werte (data/matchStats.ts, echte Bundesliga-Daten je Jahrzehnt)
   // 1975–84: 1,12 statt 1,13, seit die Harmonie eingespielte Mannschaften leicht stärkt (engine/harmony.ts; Tore/Spiel wieder ≈ 3,5).
+  // 12/2026 nach der ganzen Saison-Simulation (GOALS=1 node scripts/sim.mjs 51, tests/simGoals.ts) statt des Startkaders:
+  // 1975–84 1,12 → 1,09 (Mittel aus vier Seeds 3,59 statt echt 3,41 Tore), 1985–94 0,95 → 0,97 (2,77 → 2,89, echt 2,93),
+  // 1995–2004 0,92 → 0,94 (2,70 → 2,86, echt 2,87). Ein einzelner Lauf schwankt je Jahrzehnt um ±0,1–0,2 Tore.
   const goalFactor =
-    year < 1985 ? 1.12 : year < 1995 ? 0.95 : year < 2005 ? 0.92 : year < 2015 ? 0.9 : year < 2024 ? 0.95 : 1.0;
+    year < 1985 ? 1.09 : year < 1995 ? 0.97 : year < 2005 ? 0.94 : year < 2015 ? 0.9 : year < 2024 ? 0.95 : 1.0;
   const homeAdvantage =
     year < 1985 ? 2.05 : year < 1995 ? 1.76 : year < 2005 ? 1.5 : year < 2015 ? 1.28 : year < 2020 ? 1.26 : 1.18;
   return {
