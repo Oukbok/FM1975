@@ -19,6 +19,7 @@ import './styles/clubs.css';
 import './styles/world.css';
 import './styles/pool.css';
 import './styles/europe.css';
+import './styles/rules.css';
 import './styles/start.css';
 import EditorApp from './EditorApp';
 

@@ -1,0 +1,39 @@
+/* =============================================================================
+   Editor › Regeln & Welt (Umbau 12/2026): Chronik, Einrichtungen, Mitarbeiter, Marketing als
+   Liste + Karteikarte (`editor/RecordPage.tsx`), Wirtschaft/Zeitabschnitte als Raster aus Kästen
+   mit Zeitreihen. Grundbausteine in records.css. Europa-Fußzeile/Knöpfe wie Amateur-Pool.
+   ============================================================================= */
+.ed-rp-fbar { grid-template-columns: minmax(0, 1fr) auto; }
+.ed-rp-list .c-y { width: 72px; } .ed-rp-list .c-t { width: 130px; } .ed-rp-list .c-n { width: 110px; }
+.ed-rp-list .num { text-align: right; }
+.ed-rp-foot .ed-hint { margin-left: 0; margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-rpcard .ed-chead { align-items: flex-start; }
+.ed-rpcard .ed-chead-s { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ed-rp-acts { display: flex; gap: 8px; margin-left: auto; flex: none; }
+.ed-rpcard .ed-cbody > .ed-explain { margin-bottom: 14px; }
+.ed-rpcard .ed-cbody { padding-bottom: 48px; }
+.ed-rp-gx { margin: -2px 0 8px; }
+.ed-rp-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 18px; }
+.ed-rp-form .ed-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.ed-rp-form .ed-field.wide { grid-column: 1 / -1; }
+.ed-rp-form .ed-field.isbool { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 8px; align-self: end; height: 32px; }
+.ed-rp-form .ed-long { min-height: 92px; resize: vertical; }
+
+.ed-series-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; height: 100%; min-height: 0; }
+.ed-series { display: flex; flex-direction: column; min-height: 0; }
+.ed-series .ed-box-b { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.ed-series-x { padding: 12px 16px; font-size: 13px; color: var(--text-2); line-height: 1.45; border-bottom: 1px solid var(--ed-line); flex: none; }
+.ed-series-t { flex: 1; min-height: 0; overflow: auto; padding: 8px 12px 12px; }
+.ed-series-t .ed-form { grid-template-columns: minmax(0, 1fr); }
+.ed-series-t .ed-field { display: flex; flex-direction: column; gap: 5px; }
+.ed-st-tab { width: 100%; }
+.ed-st-tab th { text-align: left; }
+.ed-st-tab td { padding: 4px 6px; }
+.ed-st-tab .ed-in { width: 100%; }
+.ed-st-tab .c-x { width: 40px; }
+.ed-st-tab td.x { text-align: right; }
+.ed-st-tab .ed-ib { width: 26px; height: 26px; opacity: 0.4; }
+.ed-st-tab tr:hover .ed-ib, .ed-st-tab .ed-ib:focus-visible { opacity: 1; }
+.ed-series .ed-lfoot .ed-hint { margin-left: 0; margin-right: auto; }
+.ed-st-tab th { white-space: normal; line-height: 1.2; vertical-align: bottom; }
+.ed-sec-economy .ed-series-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.15fr); }

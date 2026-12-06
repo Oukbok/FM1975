@@ -143,7 +143,7 @@ await page.waitForTimeout(300);
 if (await towns().count() !== e0 + 2) fail(`Rückgängig: ${await towns().count()} statt ${e0 + 2} (vorher ${e0})`);
 await page.screenshot({ path: `${outDir}/pool-esp.png` });
 
-// 5) Europa-Karte (Niveau, Entwicklung) und Mehrfachbearbeitung (Wirtschaft › Stützwerte: Wert +5)
+// 5) Europa-Karte (Niveau, Entwicklung) und Mehrfachbearbeitung (Ligasystem › Startstruktur: Vereine +2)
 await nav('europe');
 const euRows = page.locator('.ed-eu-list tbody tr[data-key]');
 if (await euRows.count() < 10) fail(`Europa: nur ${await euRows.count()} Zeilen`);
@@ -164,32 +164,46 @@ await page.locator('.ed-eu-list tr[data-key="@german"]').click();
 if (await page.locator('.ed-eucard [data-act="eu-ec-0"]').count() !== 1) fail('Europa: Karte Deutsche Starter fehlt');
 await page.screenshot({ path: `${outDir}/europe.png` });
 
-await nav('economy');
+await nav('leagues');
 const ecoRows = () => page.locator('.ed-content .ed-table').first().locator('tbody tr');
 const before = [];
-for (let i = 0; i < 3; i++) before.push(+(await ecoRows().nth(i).locator('td').nth(2).locator('input').inputValue()));
+for (let i = 0; i < 3; i++) before.push(+(await ecoRows().nth(i).locator('td').nth(5).locator('input').inputValue()));
 await ecoRows().nth(0).locator('.ed-row-act input[type=checkbox]').click();
 await ecoRows().nth(2).locator('.ed-row-act input[type=checkbox]').click({ modifiers: ['Shift'] });
 const marked = await page.locator('.ed-content tr.marked').count();
 if (marked !== 3) fail(`Umschalt-Klick markiert ${marked} statt 3 Zeilen`);
-await pickOption(page, page.locator('.ed-bulk .sel3').first(), 'value');
-await page.fill('.ed-bulk-val', '+5');
+await pickOption(page, page.locator('.ed-bulk .sel3').first(), 'teamCount');
+await page.fill('.ed-bulk-val', '+2');
 await page.click('[data-act="bulk-set"]');
 await page.waitForTimeout(150);
 for (let i = 0; i < 3; i++) {
-  const v = +(await ecoRows().nth(i).locator('td').nth(2).locator('input').inputValue());
-  if (Math.abs(v - (before[i] + 5)) > 0.01) fail(`Mehrfach +5: Zeile ${i + 1} ${before[i]} → ${v}`);
+  const v = +(await ecoRows().nth(i).locator('td').nth(5).locator('input').inputValue());
+  if (v !== before[i] + 2) fail(`Mehrfach +2: Zeile ${i + 1} ${before[i]} → ${v}`);
 }
 await page.screenshot({ path: `${outDir}/bulk.png` });
 
 await nav('timeline');
 const tl0 = await rows().count();
 const tid = await rows().first().getAttribute('data-rowid');
-await rows().first().locator('[data-act="row-dup"]').click();
+await rows().first().click();
+await page.click('.ed-rpcard [data-act="rp-dup"]');
 await page.waitForTimeout(150);
-const tid2 = await rows().nth(1).getAttribute('data-rowid');
+const tid2 = await page.locator('.ed-content tr[data-rowid].sel').getAttribute('data-rowid');
 if (await rows().count() !== tl0 + 1) fail('Duplizieren: keine neue Zeile');
 if (tid2 !== `${tid.replace(/-\d+$/, '')}-2`) fail(`Duplizieren: neue ID „${tid2}“ (aus „${tid}“)`);
+await page.locator('.ed-rpcard .ed-field', { hasText: 'Titel' }).locator('input').fill('Testregel Kopie');
+await page.waitForTimeout(100);
+if (!(await page.locator('.ed-content tr.sel', { hasText: 'Testregel Kopie' }).count())) fail('Chronik: Titel nicht in der Liste');
+await page.screenshot({ path: `${outDir}/timeline.png` });
+await page.click('.ed-rpcard [data-act="rp-del"]');
+await page.waitForTimeout(150);
+if (await rows().count() !== tl0) fail('Chronik: Löschen ohne Wirkung');
+await nav('economy');
+const an0 = await page.locator('.ed-st-tab').first().locator('tbody tr').count();
+await page.locator('.ed-series').first().locator('[data-act="st-add"]').click();
+if (await page.locator('.ed-st-tab').first().locator('tbody tr').count() !== an0 + 1) fail('Wirtschaft: Eintrag nicht angehängt');
+await page.screenshot({ path: `${outDir}/rules-economy.png` });
+for (const s of ['staff', 'marketing', 'facilities', 'history']) { await nav(s); await page.screenshot({ path: `${outDir}/rules-${s}.png` }); }
 
 // 6) Prüffehler → Sprung zum Eintrag
 await nav('clubs');
