@@ -26,8 +26,10 @@ const STAR_FILTER = [
   { value: '4', label: 'ab 4 Sterne' }, { value: '3', label: 'ab 3 Sterne' }, { value: '-3', label: 'unter 3 Sterne' },
 ];
 
-export interface ListFilter { q: string; country: string; pos: string; decade: string; stars: string }
-export const EMPTY_FILTER: ListFilter = { q: '', country: '', pos: '', decade: '', stars: '' };
+export interface ListFilter { q: string; country: string; pos: string; decade: string; stars: string; kind?: string }
+export const EMPTY_FILTER: ListFilter = { q: '', country: '', pos: '', decade: '', stars: '', kind: '' };
+/** Starspieler oder Kaderspieler der echten Kader ab 2022 (`squad`). */
+const KIND_FILTER = [{ value: '', label: 'Alle' }, { value: 'star', label: 'Starspieler' }, { value: 'squad', label: 'Kaderspieler' }];
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -60,6 +62,7 @@ export function LegendList({ ds, rows, sel, onSelect, startYear, filter, setFilt
     const st = filter.stars ? Number(filter.stars) : 0;
     const dec = filter.decade ? Number(filter.decade) : 0;
     const idx = rows.map((l, i) => ({ l, i })).filter(({ l }) => {
+      if (filter.kind && (filter.kind === 'squad') !== !!l.squad) return false;
       if (filter.country && l.country !== filter.country) return false;
       if (filter.pos && l.pos !== filter.pos && !((l.pos2 ?? []) as string[]).includes(filter.pos)) return false;
       if (dec) { const y = Number(l.birth?.slice(0, 4)); if (!(y >= dec && y < dec + 10)) return false; }
@@ -87,7 +90,7 @@ export function LegendList({ ds, rows, sel, onSelect, startYear, filter, setFilt
 
   return (
     <>
-      <div className="ed-fbar" data-act="legend-filter">
+      <div className="ed-fbar f6" data-act="legend-filter">
         <label className="ed-fsearch"><Icon name="search" size={15} />
           <input value={filter.q} placeholder="Name, Land, Verein" onChange={(e) => set('q', e.target.value)} data-act="legend-search" />
         </label>
@@ -98,6 +101,7 @@ export function LegendList({ ds, rows, sel, onSelect, startYear, filter, setFilt
         <Select className="ed-sel ed-f-dec" value={filter.decade} onChange={(v) => set('decade', v)} data-act="legend-decade"
           options={[{ value: '', label: 'Jahrgang' }, ...DECADES.map((d) => ({ value: String(d), label: `${d}er` }))]} />
         <Select className="ed-sel ed-f-stars" value={filter.stars} onChange={(v) => set('stars', v)} data-act="legend-stars" options={STAR_FILTER} />
+        <Select className="ed-sel ed-f-kind" value={filter.kind ?? ''} onChange={(v) => set('kind', v)} data-act="legend-kind" options={KIND_FILTER} />
       </div>
       <div className="ed-fcount">
         <b>{rows.length}</b><span>Starspieler{active ? ` · ${shown.length} im Filter` : ''}</span>

@@ -161,6 +161,9 @@ play on the start date of a game.
 | `hidden` | 0–100 each: consistency, nerves, injury (high = injury-prone), tempo (development speed), professionalism, ambition, adaptability |
 | `persona` | optional, 0–100 each: `loyalty`, `money`, `home` (home ties), `adventure`, `spotlight`, `family` |
 | `parade` | optional: up to two attributes that may reach 99 (attribute keys, e.g. `["heading"]`) |
+| `ratings` | optional: strength at the start of each season, e.g. `{"2023": 81, "2024": 83}` (30–99; between entries linear, outside the nearest entry plus the age curve) |
+| `strengths` / `weaknesses` | optional: attribute keys clearly above / below the player's level (e.g. `["speed", "acceleration"]`) |
+| `squad` | optional: `true` = squad player of a real squad (2022 on): appears only at game start through his `career`, never as a random youth star |
 | `career` | stations in time order, see below |
 | `club`, `since`, `spawnYear`, `clubIf`, `ownOk`, `face` | optional special cases, see `DATASET_SPEC.md`; normally leave them out |
 

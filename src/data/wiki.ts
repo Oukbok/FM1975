@@ -1211,6 +1211,13 @@ Im Datensatz stecken bekannte Starspieler der Fußballgeschichte – etwa zehn d
 
 Grundlage: Stärke der Ligen in den Vorlagen (Ø der besten Elf: 1. Liga 77, 2. Liga 67–69, 3. Liga 60–65, 4. Liga 56). Unter 2,5 Sternen wachsen eigene Starspieler eher bei Vereinen der passenden Ebene auf.
 
+### Echte Kader ab 2022
+Startest du zwischen 2022 und 2026, stehen bei den Vereinen der deutschen 1., 2. und 3. Liga und der 1. Ligen Englands, Spaniens, Italiens und Frankreichs die Spieler, die dort in dieser Saison wirklich spielten – mit verfremdeten Namen, die nur an die echten erinnern.
+- **Stärke je Saison:** Jeder dieser **Kaderspieler** hat zum Saisonstart eine eigene Stärke. Sie ist aus öffentlichen Leistungsdaten geschätzt: Einsätze und Rolle im Verein, Stärke des Vereins und der Liga, Länderspiele, Tore und Alter – keine Werte aus Spieledatenbanken. Startest du in einer Saison ohne Eintrag, gilt der nächste Eintrag mit der üblichen Alterskurve.
+- **Stärken und Schwächen:** Bei den Topvereinen sind besondere Stärken und Schwächen hinterlegt, die man den Einsatzzahlen nicht ansieht – etwa Tempo (aus den Laufdaten der Ligen), Kopfball oder Freistöße. Diese Werte liegen deutlich über bzw. unter dem Rest des Spielers.
+- **Nur beim Spielstart:** Kaderspieler erscheinen nur über ihre Laufbahn beim Spielstart. Ein Spielstand ab 1975 kennt sie nicht – dort entstehen die Spieler wie gewohnt.
+- **Im Datensatz-Editor** (Starspieler) haben Kaderspieler dieselbe Karteikarte wie Starspieler: unter **Werte & Charakter** die Stärke je Saison, unter **Person** Stärken, Schwächen und das Feld „Kaderspieler“, unter **Laufbahn** die Stationen.
+
 ## Was beeinflusst ein Attribut?
 Hinter jedem Attribut im Spielerprofil steht ein kleines **i**. Es zeigt, wo der Wert im Spiel direkt gerechnet wird (z. B. Kopfball: Kopfballduelle bei Flanken und Ecken, Kopfball-Abschluss), für welche Positionen er in die **Positionsstärke** eingeht (live aus der Epoche) und welche **Trainingsbausteine** ihn verbessern.
 

@@ -24,6 +24,7 @@ import { marketValueFor } from '../engine/clubEconomy';
 import { originClubOf } from '../engine/persona';
 import { youngTop } from '../engine/talent';
 import { expectedStrength } from '../engine/ageCurve';
+import { seasonYearOf } from '../engine/match/era';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -81,20 +82,48 @@ export function legendPlayerId(def: LegendDef, clubId: string, salt: string, you
  * erzeugt hätte – verschoben durch Epoche, Langlebigkeit und Position (Torhüter später).
  * `noise` (0…1) = Umfeld der bisherigen Karriere (bis −2,5 Punkte).
  */
-export function legendStrengthAt(def: LegendDef, age: number, noise: number): number {
+export function legendStrengthAt(def: LegendDef, age: number, noise: number, date?: string): number {
+  const rated = date ? ratedStrength(def, seasonYearOf(date)) : null;
+  if (rated != null) return rated;
   const pot = defPotential(def);
   const year = Number(def.birth.slice(0, 4)) + age;
   const s = expectedStrength(pot, age, { year, maturity: def.maturity, longevity: def.longevity, gk: def.pos === 'TW' });
   return Math.round(clamp(Math.min(s, youngTop(age)) - noise * 2.5, 40, pot));
 }
 
-/** Spielertyp: Schwerpunkt-Attribute anheben (danach wird auf die Zielstärke ausgeglichen). */
+/**
+ * Stärke aus dem Feld `ratings` (Stärke je Saison) für das Saisonjahr `year`: genauer Eintrag, sonst linear
+ * zwischen zwei Einträgen, davor/danach der nächste Eintrag verschoben um die Alterskurve. Ohne Einträge null.
+ */
+export function ratedStrength(def: LegendDef, year: number): number | null {
+  const pts = Object.entries(def.ratings ?? {}).map(([y, v]) => [Number(y), Number(v)] as const)
+    .filter(([y, v]) => Number.isFinite(y) && Number.isFinite(v) && v > 0).sort((a, b) => a[0] - b[0]);
+  if (!pts.length) return null;
+  const hit = pts.find(([y]) => y === year);
+  if (hit) return clamp(Math.round(hit[1]), 30, 99);
+  const after = pts.find(([y]) => y > year), before = [...pts].reverse().find(([y]) => y < year);
+  if (before && after) return clamp(Math.round(before[1] + (after[1] - before[1]) * (year - before[0]) / (after[0] - before[0])), 30, 99);
+  const [y0, v0] = before ?? after!;
+  const by = Number(def.birth.slice(0, 4));
+  const curve = (y: number) => expectedStrength(defPotential(def), y - by, { year: y, maturity: def.maturity, longevity: def.longevity, gk: def.pos === 'TW' });
+  return clamp(Math.round(v0 + curve(year) - curve(y0)), 30, 99);
+}
+
+/** Stärken/Schwächen des Eintrags als Fähigkeitsschlüssel. */
+function attrList(v: string[] | undefined): AttributeKey[] {
+  return [...new Set((v ?? []).map(attrKeyOf).filter((k): k is AttributeKey => !!k))];
+}
+
+/**
+ * Spielertyp: Schwerpunkt-Attribute anheben, dazu Stärken deutlich heben und Schwächen senken
+ * (danach wird auf die Zielstärke ausgeglichen).
+ */
 function applyType(p: Player, def: LegendDef, rng: () => number, lift: number): void {
   const t = LEGEND_TYPES.find((x) => x.id === def.type);
-  for (const k of t?.attrs ?? []) {
-    const cur = p.attributes[k as AttributeKey] as number;
-    (p.attributes as unknown as Record<string, number>)[k] = clamp(Math.round(cur + lift * (0.7 + rng() * 0.6)), 1, 99);
-  }
+  const a = p.attributes as unknown as Record<string, number>;
+  for (const k of t?.attrs ?? []) a[k] = clamp(Math.round((a[k] ?? 50) + lift * (0.7 + rng() * 0.6)), 1, 99);
+  for (const k of attrList(def.strengths)) a[k] = clamp(Math.round((a[k] ?? 50) + lift * (1.4 + rng() * 0.5)), 1, 99);
+  for (const k of attrList(def.weaknesses)) a[k] = clamp(Math.round((a[k] ?? 50) - lift * (1.6 + rng() * 0.5)), 1, 99);
 }
 
 /** Verdeckte Werte, Körperuhr, Potenzial und Persönlichkeit aus dem Eintrag übernehmen. */
@@ -238,7 +267,7 @@ export function makeLegendPro(def: LegendDef, m: LegendMake, noise: number): Pla
   const age = ageOn(def.birth, m.date);
   const id = legendPlayerId(def, m.clubId, m.salt, false, year);
   const rng = seededRng(`${id}|pro`);
-  const target = legendStrengthAt(def, age, noise);
+  const target = legendStrengthAt(def, age, noise, m.date);
   const p = createPlayer({ id, clubId: m.clubId, pos: def.pos, age, strength: target, year, date: m.date, rng, origin: originFor(def), ...legendHooks(def, id) });
   applyIdentity(p, def, m.date);
   applyHidden(p, def);
@@ -249,6 +278,9 @@ export function makeLegendPro(def: LegendDef, m: LegendMake, noise: number): Pla
   ensureDevFields(p);
   p.development.abilityHistory = [{ date: m.date, ability: p.overall }];
   p.potentialStars = clampStars(potentialToStars(Math.max(p.overall, defPotential(def))));
+  // Stärke je Saison über dem Sterne-Potenzial: Potenzial nie unter der Stärke.
+  p.development.basePotential = Math.max(p.development.basePotential ?? 0, p.overall);
+  p.development.potentialAbility = Math.max(p.development.potentialAbility ?? 0, p.development.basePotential);
   p.contract.weeklyWage = Math.round(wageForOverall(p.overall, year) * (0.95 + rng() * 0.2));
   p.contract.expiryDate = `${year + 2 + Math.floor(rng() * 3)}-06-30`;
   p.contract.transferValue = marketValueFor(p, year);

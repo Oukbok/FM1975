@@ -37,7 +37,9 @@ const fail = (m: string) => { console.error('FEHLER:', m); fails++; };
 const ok = (m: string) => console.log('  ok ', m);
 const opts = (legends?: boolean, extra: object = {}) => ({ managedClubId: 'fra', manager: { name: 'T', nationality: 'GER', birthYear: 1940, style: 'balanced', background: 'newcomer' }, difficulty: 'normal', realisticSquads: true, injuriesEnabled: true, speedMs: 0, ...(legends === undefined ? {} : { legends }), ...extra } as any);
 // Liste: ältere 152 + Jahrgangslisten (Wunsch Pascal 11/2026: ~10 je Geburtsjahrgang ab 1955).
-const N = BUILTIN_LEGENDS.length;
+// Kaderspieler der echten Kader ab 2022 (squads/) haben eigene Prüfungen (tests/squads-test.ts).
+const STARS = BUILTIN_LEGENDS.filter((l) => !l.squad);
+const N = STARS.length;
 /** Geburtsjahrgänge, die bereits vollständig erfasst sind (mindestens COVER_MIN Einträge). */
 const COVER: [number, number] = [1955, 2007];
 const COVER_MIN = 7;
@@ -46,13 +48,13 @@ const COVER_MIN = 7;
 if (N < 152) fail(`Liste hat nur ${N} Einträge`);
 {
   const per = new Map<number, number>();
-  for (const l of BUILTIN_LEGENDS) { const y = Number(l.birth.slice(0, 4)); per.set(y, (per.get(y) ?? 0) + 1); }
+  for (const l of STARS) { const y = Number(l.birth.slice(0, 4)); per.set(y, (per.get(y) ?? 0) + 1); }
   const thin = [];
   for (let y = COVER[0]; y <= COVER[1]; y++) if ((per.get(y) ?? 0) < COVER_MIN) thin.push(`${y}: ${per.get(y) ?? 0}`);
   if (thin.length) fail(`Jahrgänge mit zu wenigen Einträgen: ${thin.join(', ')}`);
-  const bad = BUILTIN_LEGENDS.filter((l) => l.stars == null || l.stars < 1 || l.stars > 5 || l.stars * 2 !== Math.round(l.stars * 2));
+  const bad = STARS.filter((l) => l.stars == null || l.stars < 1 || l.stars > 5 || l.stars * 2 !== Math.round(l.stars * 2));
   if (bad.length) fail(`Sterne fehlen/ungültig: ${bad.slice(0, 5).map((l) => l.id).join(', ')}`);
-  const outside = BUILTIN_LEGENDS.filter((l) => { const [lo, hi] = starPotRange(l.stars!); const p = defPotential(l); return p < lo || p > hi; });
+  const outside = STARS.filter((l) => { const [lo, hi] = starPotRange(l.stars!); const p = defPotential(l); return p < lo || p > hi; });
   if (outside.length) fail(`Potenzial außerhalb der Sterne: ${outside.slice(0, 5).map((l) => l.id).join(', ')}`);
   ok(`Sterne für alle ${N} Einträge; Jahrgänge ${COVER[0]}–${COVER[1]} je ≥ ${COVER_MIN}`);
 }
@@ -63,9 +65,9 @@ const lev = (a: string, b: string) => { const d = Array.from({ length: a.length 
 const doc = readdirSync('docs/research').filter((f) => /^legends.*\.md$/.test(f)).map((f) => readFileSync(`docs/research/${f}`, 'utf8')).join('\n');
 const real = new Map<string, string>();
 for (const m of doc.matchAll(/^\| ([a-z_-]+) \| ([^|]+) \| [^|]+ \| \d{4}/gm)) real.set(m[1], m[2].trim());
-if (real.size !== BUILTIN_LEGENDS.length) fail(`Recherche-Tabelle hat ${real.size} Vorbilder`);
+if (real.size !== STARS.length) fail(`Recherche-Tabelle hat ${real.size} Vorbilder`);
 const realLast = new Set<string>();
-for (const l of BUILTIN_LEGENDS) {
+for (const l of STARS) {
   const r = real.get(l.id);
   if (!r) { fail(`${l.id}: kein Vorbild in der Recherche`); continue; }
   const rw = norm(r).split(' '), fake = norm(`${l.firstName} ${l.lastName}`), fw = fake.split(' ');
@@ -76,13 +78,13 @@ for (const l of BUILTIN_LEGENDS) {
   if (lev(fw[0], rw[0]) < 2) fail(`${l.id}: Vorname „${l.firstName}“ zu nah am Vorbild`);
 }
 const code = ['src/data/legends', 'src/game'].flatMap((d) => readdirSync(d).filter((f) => /^legend|\.ts$/.test(f) && (d.endsWith('legends') || f.startsWith('legend') || f.startsWith('star'))).map((f) => readFileSync(`${d}/${f}`, 'utf8'))).join('\n');
-const codeN = norm(code.replace(/\n/g, ' '));
+const codeN = norm(code.replace(/\n/g, ' ').replace(/Costa Rica/g, ''));
 const leaked = [...realLast].filter((n) => n.length >= 5 && new RegExp(`\\b${n}\\b`).test(codeN));
 if (leaked.length) fail(`Vorbild-Namen im Code: ${leaked.join(', ')}`); else ok(`${N} Einträge, Namen eindeutig und verfremdet, keine Vorbilder im Code`);
 const grp = (p: string) => (p === 'TW' ? 'TW' : ['LIB', 'IV', 'RV', 'LV'].includes(p) ? 'AB' : 'X');
-const gk = BUILTIN_LEGENDS.filter((l) => grp(l.pos) === 'TW').length, df = BUILTIN_LEGENDS.filter((l) => grp(l.pos) === 'AB').length;
+const gk = STARS.filter((l) => grp(l.pos) === 'TW').length, df = STARS.filter((l) => grp(l.pos) === 'AB').length;
 if (gk < 15 || df < 25) fail(`zu wenige Torhüter/Verteidiger (${gk}/${df})`); else ok(`Torhüter ${gk}, Verteidiger ${df}`);
-const centuries = BUILTIN_LEGENDS.filter(isCentury);
+const centuries = STARS.filter(isCentury);
 if (centuries.length < 4 || centuries.length > 8) fail(`Jahrhunderttalente der Liste: ${centuries.length}`); else ok(`Jahrhunderttalente der Liste: ${centuries.length}`);
 const errs = checkDataset(builtinDataset()).filter((i) => i.area === 'Legenden');
 if (errs.length) fail('Editor-Prüfung: ' + errs.map((e) => e.text).join(' | ')); else ok('Editor-Prüfung ohne Befund');
@@ -214,7 +216,7 @@ if (homeCnt > 30) fail(`zu viele Starspieler in der Spielerliga beim Start (${ho
       if (age > 16 && def.country !== 'DDR' && !before.has(k) && !def.id.startsWith('g') && !def.id.startsWith('c')) late++;
     }
   }
-  const missing = LEGENDS.filter((l) => !d5[l.id] && ageOn(l.birth, '2035-07-01') >= 15);
+  const missing = LEGENDS.filter((l) => !l.squad && !d5[l.id] && ageOn(l.birth, '2035-07-01') >= 15);
   if (missing.length) fail(`nie erschienen: ${missing.map((l) => l.id).join(', ')}`);
   if (!bad && !eastW) ok(`bis 2035: alle mit 15 in der Jugend des Heimatlandes, ${overseas} aus Übersee mit 18+ nach Europa, Ostblock nie vor der Öffnung im Westen (${late} Nachzügler)`);
   if (g5.messages.length !== createNewGame(opts()).messages.length) fail(`Nachrichten durch Starspieler: ${g5.messages.length - msgs0}`); else ok('keine Nachrichten');

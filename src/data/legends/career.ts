@@ -29,6 +29,8 @@ export interface LegendStation {
 
 /** Kennzeichen „Karriereende“ im Feld `club`. */
 export const CAREER_END = '-';
+/** Kennzeichen „Verein außerhalb der Spielwelt“ im Feld `club` (z. B. Liga ohne Daten): beim Spielstart nicht dabei. */
+export const CAREER_ELSEWHERE = '?';
 
 /** Datum einer Station als JJJJ-MM-TT („JJJJ“ oder „JJJJ-MM“ werden ergänzt). */
 export function stationDate(s: string): string {
@@ -98,7 +100,7 @@ export function checkCareer(c: LegendStation[] | undefined, birth: string, valid
     const age = Number(d.slice(0, 4)) - born;
     if (age < 5 || age > 50) out.push(`Station ${d}: Alter ${age} unplausibel`);
     if (!s.club) out.push(`Station ${d}: Verein fehlt`);
-    else if (s.club !== CAREER_END && !validClub(s.club)) out.push(`Station ${d}: unbekannte Vereins-ID „${s.club}“`);
+    else if (s.club !== CAREER_END && s.club !== CAREER_ELSEWHERE && !validClub(s.club)) out.push(`Station ${d}: unbekannte Vereins-ID „${s.club}“`);
     if (s.to && !/^\d{4}-\d{2}-\d{2}$/.test(stationDate(s.to))) out.push(`Station ${d}: Vertragsende „${s.to}“ ungültig`);
     if (s.fee != null && (!Number.isFinite(s.fee) || s.fee < 0)) out.push(`Station ${d}: Ablöse ungültig`);
   }

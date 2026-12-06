@@ -9,7 +9,7 @@
 // =============================================================================
 import type { Player } from '../types';
 import type { Game } from './state';
-import { CAREER_END, careerUntil, parentOf, stationAt, stationDate, type LegendDef, type LegendStation } from '../data/legends';
+import { CAREER_ELSEWHERE, CAREER_END, careerUntil, parentOf, stationAt, stationDate, type LegendDef, type LegendStation } from '../data/legends';
 import { recordTransfer } from '../engine/history';
 import { DM_PER_EUR } from '../engine/economy';
 import { countryWorld, realClubName, worldCountriesWithData } from '../data/world';
@@ -23,7 +23,7 @@ export function careerCutoff(g: Game): string {
 
 /** Kandidat zu einer Vereins-ID der Laufbahn (Datensatz-ID oder Weltdaten-ID, im Spiel auch `w_<id>`). */
 export function careerCand(cands: StarCand[], id: string): StarCand | undefined {
-  if (!id || id === CAREER_END) return undefined;
+  if (!id || id === CAREER_END || id === CAREER_ELSEWHERE) return undefined;
   return cands.find((x) => x.id === id) ?? cands.find((x) => x.id === `w_${id}`);
 }
 
@@ -31,6 +31,7 @@ let nameIdx: Map<string, { cc: string; i: number }> | null = null;
 /** Name eines Vereins im Jahr: im Spiel, sonst aus den Weltdaten, sonst die ID. */
 export function careerClubName(g: Game, id: string, year: number): string {
   if (id === CAREER_END) return 'Karriereende';
+  if (id === CAREER_ELSEWHERE) return 'Verein im Ausland';
   const c = g.clubs[id] ?? g.clubs[`w_${id}`];
   if (c) return c.name;
   const sim = g.simClubs?.[id];

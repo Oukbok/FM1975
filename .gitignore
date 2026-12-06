@@ -6,3 +6,4 @@ test-output/
 .claude/worktrees/
 desktop/node_modules/
 desktop/release/
+squads-raw/

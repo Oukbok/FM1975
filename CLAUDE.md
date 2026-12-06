@@ -46,7 +46,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - Aufstellung, Taktik & Spieltag: Formationen, Spielplan, Gegner, Aufstellung/Taktik, Einzelanweisungen → `docs/systems/matchday.md`
 - Mitarbeiter: Mitarbeiter wie Spieler, Stäbe aller Vereine, Welt-Cheftrainer, Abwerben → `docs/systems/staff.md`
 - Namen & Gesichter: Herkünfte, Namen je Jahrgang, Ethnie, Gesichtsbilder → `docs/systems/names.md`
-- Starspieler & Weltspitze: Starspieler, Maßstab Weltspitze → `docs/systems/stars.md`
+- Starspieler & Weltspitze: Starspieler, Maßstab Weltspitze, echte Kader ab 2022 (Kaderspieler `data/legends/squads/`, Stärke je Saison, Test `npm run test:squads`) → `docs/systems/stars.md`
 - `src/types/index.ts` – alle zentralen Typen (`Club`, `Player`, `ClubFinances` …). Groß: gezielt per grep lesen.
 - `src/styles/NN-bereich.css` – CSS nach Bereichen; Reihenfolge = Kaskade (`styles/index.ts`). Design-Tokens in `00-base.css` (`:root`).
 - Datensätze & Editor: Datensatz-Bibliothek, Editor (seit 12/2026 Seitenleiste + Liste/Karteikarte, Vereine je Land gleich, Vereinsauswahl mit Wappen, Laufbahn als Zeitleiste), Wappen je Epoche, Wettbewerbe im Datensatz, Anleitungen für KI-Agenten `docs/dataset-guide/` (Prüfung `scripts/check-dataset.ts`) → `docs/systems/dataset.md`
