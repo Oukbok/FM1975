@@ -1,0 +1,17 @@
+/* Wettbewerbe › International › Ruf (views/stats/RepRankPage.tsx) – Präfix .rkx-*.
+   Grundgerüst wie die Fünfjahreswertung (.cfx-* in 28-coef.css): feine Linie + leichter Zebrastreifen. */
+.rkx-right { display: inline-flex; align-items: center; gap: 18px; }
+.rkx-list > .rkx-row:nth-child(even) { background: var(--row-zebra); }
+.rkx-list > .rkx-row.me { background: var(--accent-soft); }
+.rkx-row { cursor: pointer; }
+.rkx-row:hover { background: var(--rl-hover); }
+.rkx-row:hover .cflag-link { text-decoration: underline; text-underline-offset: 3px; }
+.cfx-head .rkx-rephead { text-align: left; }
+.rkx-rep { display: inline-flex; align-items: center; gap: 10px; }
+.rkx-rep b { width: 26px; text-align: right; font-weight: 700; color: var(--text); flex: none; }
+.rkx-bar { flex: 1; height: 8px; border-radius: var(--r-s); background: var(--border-soft); overflow: hidden; }
+.rkx-bar i { display: block; height: 100%; border-radius: var(--r-s); background: var(--navy); }
+.rkx-d { font-weight: 600; color: var(--text-3); }
+.rkx-d.up { color: var(--pos); }
+.rkx-d.down { color: var(--neg); }
+.rkx-nat { font-weight: 600; color: var(--text); }

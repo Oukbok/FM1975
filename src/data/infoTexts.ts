@@ -77,6 +77,11 @@ export const INFO_TEXTS = {
     text: 'Jedes Land im Hintergrund hat einen Ligaruf von 0 bis 100. 4 Punkte Ruf sind 1 Punkt Stärke für alle Vereine des Landes – das wirkt auf Europapokal-Erfolge, Fünfjahreswertung und Startplätze. Realismus Historisch: Am Saisonende wird mindestens ein Viertel der Abweichung zum echten Ruf abgebaut. Lebendige Geschichte: höchstens 2 Punkte Korrektur je Saison für alle Länder. Frei: nur die Europapokal-Ergebnisse zählen. Dein Heimatland bleibt außen vor.',
     wiki: 'league-reputation',
   },
+  rufLaender: {
+    title: 'Ruf der Länder',
+    text: 'Alle Länder der Welt mit eigener Liga, sortiert nach dem Ligaruf ihrer höchsten Liga (0–100, derselbe Wert wie oben im Länderprofil). Dazu die Veränderung zur Vorsaison und über fünf Saisons, der Platz in der Fünfjahreswertung (nur Europa) und die Nationalmannschaft mit Stärke und Platz in der Weltrangliste. Oben rechts filterst du nach Kontinent, die Spaltenköpfe sortieren. Ein Klick auf ein Land öffnet sein Länderprofil.',
+    wiki: 'league-reputation',
+  },
   ligaansehen: {
     title: 'Ansehen der Ligen',
     text: 'Alle höchsten Ligen der Welt nach Ansehen (0–100; die beste Liga einer Zeit steht bei rund 90 – bis 100 kommt nur, wer mehrere Jahre hintereinander fast alle Europapokale gewinnt): Europa, die großen Ligen in Übersee (Brasilien, Argentinien, Mexiko, USA, Japan, China, Saudi-Arabien) und dein Heimatland. „Vorsaison“ und „Trend 5 J.“ zeigen, wie sich das Ansehen verändert hat. Die Kaufkraft sagt, wie viel Ablöse und Gehalt die Vereine im Weltvergleich zahlen können – sie entscheidet mit, wohin die Stars wechseln. Übersee-Ligen werden erst mit ihrer Zeit wichtig: die nordamerikanische Liga 1975–1984 und wieder ab 1996, Japan ab 1993, China mit dem Geldschub ab 2015, Saudi-Arabien ab 2023.',
