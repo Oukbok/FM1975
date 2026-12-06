@@ -8,15 +8,20 @@
 //   („eng-liverpool-rot@1999.png“). Ohne passende ID wird nach Name/Stadt
 //   gesucht; eine Datei `zuordnung.csv` (Datei;ID) im Paket hat Vorrang.
 //   Vor dem Übernehmen zeigt eine Tabelle jede Datei mit Vorschau und Ziel.
+// • Vereinsnamen in Landessprache (data/clubNames): Liste und Namenssuche nutzen den
+//   Heimatnamen („Liverpool Albion“), der deutsche Stammname der ID zählt weiter mit.
+//   KI-Wappen aus `bilder/wappen/` heißen `<land>/<name>.png` (z. B. eng/liverpool-albion.png);
+//   der Ordner grenzt das Land ein, deren `vereine.csv` (Spalten datei;…;ids) wirkt wie zuordnung.csv.
 // =============================================================================
 import { useMemo, useRef, useState } from 'react';
 import { strToU8, unzipSync, zipSync } from 'fflate';
 import { Dataset } from '../../data/dataset/schema';
 import { WORLD_COUNTRIES } from '../../data/world/countries';
+import { realClubName } from '../../data/world/index';
 import { imageToDataUrl } from '../store';
 import { Explain, SortTh, useSort } from '../TableEditor';
 
-export interface ClubRef { id: string; name: string; short: string; city: string; country: string; league: string }
+export interface ClubRef { id: string; name: string; short: string; city: string; country: string; league: string; /** Landeskürzel. */ cc?: string; /** Deutscher Stammname, falls der Name in Landessprache abweicht. */ nameDe?: string }
 
 const IMG = /\.(png|jpe?g|webp|gif|svg)$/i;
 const MIME: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml' };
@@ -31,7 +36,7 @@ export function allClubs(ds: Dataset): ClubRef[] {
     ['Deutschland', '1. Liga 1975/76', ds.clubs.tier1], ['Deutschland', '2. Liga Nord 1975/76', ds.clubs.secondNord], ['Deutschland', '2. Liga Süd 1975/76', ds.clubs.secondSued],
     ['DDR', 'DDR-Oberliga 1975/76', ds.clubs.ddrOberliga], ['DDR', 'DDR-Liga 1975/76', ds.clubs.ddrLiga],
   ];
-  for (const [country, league, list] of start) for (const c of list) put({ id: c.id, name: c.name, short: c.shortName, city: c.city, country, league });
+  for (const [country, league, list] of start) for (const c of list) put({ id: c.id, name: c.name, short: c.shortName, city: c.city, country, league, cc: country === 'DDR' ? 'gdr' : 'ger' });
   for (const def of WORLD_COUNTRIES) {
     const w = ds.worldData?.[def.cc];
     if (!w) continue;
@@ -44,9 +49,12 @@ export function allClubs(ds: Dataset): ClubRef[] {
       }
       return '–';
     };
-    for (const c of w.clubs) put({ id: c.id, name: c.name, short: c.short, city: c.city, country: def.name, league: leagueOf(c.id) });
+    for (const c of w.clubs) {
+      const name = realClubName({ ...c, rename: undefined }, 0, def.cc); // Heimatname (nur eingebaute Namen)
+      put({ id: c.id, name, short: c.short, city: c.city, country: def.name, league: leagueOf(c.id), cc: def.cc, ...(name !== c.name ? { nameDe: c.name } : {}) });
+    }
   }
-  for (const t of ds.poolTowns ?? []) put({ id: `pool-${slug(t.town)}`, name: t.town, short: t.town.slice(0, 3).toUpperCase(), city: t.town, country: 'Deutschland', league: 'Amateur-Pool (wenn nachgerückt)' });
+  for (const t of ds.poolTowns ?? []) put({ id: `pool-${slug(t.town)}`, name: t.town, short: t.town.slice(0, 3).toUpperCase(), city: t.town, country: 'Deutschland', league: 'Amateur-Pool (wenn nachgerückt)', cc: 'ger' });
   return [...out.values()];
 }
 
@@ -62,23 +70,28 @@ function download(name: string, data: Uint8Array | string, type: string) {
 const csvCell = (s: string) => (/[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
 function clubsCsv(list: ClubRef[]): string {
   // BOM, damit Tabellenprogramme Umlaute richtig lesen.
-  return '﻿' + ['id;name;kuerzel;stadt;land;liga', ...list.map((c) => [c.id, c.name, c.short, c.city, c.country, c.league].map(csvCell).join(';'))].join('\r\n');
+  return '﻿' + ['id;name;name_deutsch;kuerzel;stadt;land;liga', ...list.map((c) => [c.id, c.name, c.nameDe ?? c.name, c.short, c.city, c.country, c.league].map(csvCell).join(';'))].join('\r\n');
 }
 
-const README = `FM1975 – Grafikpaket
-=====================
+const README = `Pitchside Legacy – Grafikpaket
+==============================
 
 Wappen benennen
-- Dateiname = Vereins-ID aus vereine.csv, z. B.  eng-liverpool-rot.png
-- Späteres Wappen ab Saisonbeginn eines Jahres:  eng-liverpool-rot@1999.png
+- Am einfachsten: Dateiname = Vereinsname, wie er im Spiel steht, z. B.
+  liverpool-albion.png oder milano-rossa.png. Liegt das Bild in einem Ordner mit
+  dem Landeskürzel (eng/liverpool-albion.png), sucht der Editor nur in diesem Land.
+- Ganz sicher: Dateiname = Vereins-ID aus vereine.csv, z. B.  eng-liverpool-rot.png
+  (die IDs bleiben deutsch, auch wenn der Verein im Spiel „Liverpool Albion“ heißt).
+- Späteres Wappen ab Saisonbeginn eines Jahres:  liverpool-albion@1999.png
 - Formate: PNG, JPG, WEBP, GIF, SVG. Bilder werden beim Import auf 256 px verkleinert.
-- Ordner sind egal (z. B. crests/england/…); nur der Dateiname zählt.
 
 Eigene Dateinamen
 - Lege eine Datei zuordnung.csv ins Paket:  datei;id
   z. B.  liverpool_fc_logo.png;eng-liverpool-rot
-- Ohne ID im Namen sucht der Editor nach Vereinsname bzw. Stadt und zeigt jede
-  Zuordnung vor dem Übernehmen zur Kontrolle.
+- Die vereine.csv der KI-Wappen (bilder/wappen/, Spalten datei;…;ids) kann direkt
+  als zuordnung.csv ins Paket.
+- Ohne ID im Namen sucht der Editor nach Vereinsname (Landessprache oder deutsch)
+  und zeigt jede Zuordnung vor dem Übernehmen zur Kontrolle.
 
 Import
 - Datensatz-Editor › Datensatz › Grafikpakete › Grafikpaket importieren
@@ -87,18 +100,36 @@ Import
 
 interface Row { key: string; file: string; url: string; blob: Blob; target: string; year?: number; how: string; use: boolean }
 
-function parseMapping(text: string): Map<string, string> {
+/** Schlüssel einer Datei: Landesordner + Name („eng/liverpool-albion.png“) bzw. nur der Name. */
+const fileKeys = (path: string): string[] => {
+  const parts = path.toLowerCase().split('/');
+  const base = parts[parts.length - 1];
+  return parts.length > 1 ? [`${parts[parts.length - 2]}/${base}`, base] : [base];
+};
+
+/** zuordnung.csv (datei;id) oder vereine.csv der KI-Wappen (datei;…;ids – erste ID zählt). */
+export function parseMapping(text: string): Map<string, string> {
   const m = new Map<string, string>();
-  for (const line of text.split(/\r?\n/)) {
-    const [f, id] = line.split(/[;,\t]/).map((x) => x?.trim().replace(/^"|"$/g, ''));
-    if (f && id && !/^datei$/i.test(f)) m.set(f.split('/').pop()!.toLowerCase(), id);
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim());
+  const cells = (l: string) => l.split(/[;\t]/).map((x) => x.trim().replace(/^"|"$/g, ''));
+  const head = lines.length ? cells(lines[0]).map((h) => h.toLowerCase()) : [];
+  const hasHead = head[0] === 'datei';
+  const idCol = hasHead ? Math.max(head.indexOf('id'), head.indexOf('ids')) : 1;
+  if (idCol < 0) return m;
+  for (const line of hasHead ? lines.slice(1) : lines) {
+    const c = cells(line);
+    const f = c[0], id = c[idCol]?.split(',')[0]?.trim();
+    if (f && id) for (const k of fileKeys(f)) if (!m.has(k) || k.includes('/')) m.set(k, id);
   }
   return m;
 }
 
-function matchFile(name: string, clubs: ClubRef[], byId: Map<string, ClubRef>, byNorm: Map<string, ClubRef[]>, mapping: Map<string, string>): { target: string; year?: number; how: string } {
+export function matchFile(name: string, clubs: ClubRef[], byId: Map<string, ClubRef>, byNorm: Map<string, ClubRef[]>, mapping: Map<string, string>): { target: string; year?: number; how: string } {
   const base = name.split('/').pop()!;
-  const mapped = mapping.get(base.toLowerCase());
+  const mapped = fileKeys(name).map((k) => mapping.get(k)).find(Boolean);
+  // Landesordner („eng/…“) grenzt die Namenssuche auf das Land ein.
+  const folder = name.toLowerCase().split('/').slice(-2, -1)[0] ?? '';
+  const inLand = (l: ClubRef[]) => (/^[a-z]{3}$/.test(folder) && l.some((c) => c.cc === folder) ? l.filter((c) => c.cc === folder) : l);
   let stem = base.replace(IMG, '');
   let year: number | undefined;
   const ym = stem.match(/^(.*?)[@_ -]((?:19|20|21)\d\d)$/);
@@ -107,11 +138,11 @@ function matchFile(name: string, clubs: ClubRef[], byId: Map<string, ClubRef>, b
   const id = stem.toLowerCase().replace(/^w_/, '');
   if (byId.has(id)) return { target: id, year, how: 'ID' };
   const n = norm(stem);
-  const hits = byNorm.get(n) ?? [];
+  const hits = inLand(byNorm.get(n) ?? []);
   if (hits.length === 1) return { target: hits[0].id, year, how: 'Name' };
   if (hits.length > 1) return { target: '', year, how: `mehrdeutig (${hits.length} Vereine)` };
   // Teiltreffer: Dateiname enthält genau einen Vereinsnamen (mind. 5 Zeichen).
-  const part = clubs.filter((c) => { const cn = norm(c.name); return cn.length >= 5 && n.includes(cn); });
+  const part = inLand(clubs.filter((c) => [c.name, c.nameDe ?? ''].some((x) => { const cn = norm(x); return cn.length >= 5 && n.includes(cn); })));
   if (part.length === 1) return { target: part[0].id, year, how: 'Name (Teil)' };
   return { target: '', year, how: 'nicht erkannt' };
 }
@@ -122,7 +153,7 @@ export function GraphicsSection({ ds, onChange }: { ds: Dataset; onChange: () =>
   const byNorm = useMemo(() => {
     const m = new Map<string, ClubRef[]>();
     const add = (k: string, c: ClubRef) => { if (!k) return; const l = m.get(k) ?? []; if (!l.includes(c)) l.push(c); m.set(k, l); };
-    for (const c of clubs) { add(norm(c.name), c); add(norm(c.id), c); add(norm(c.id.replace(/^[a-z]{3}-/, '')), c); }
+    for (const c of clubs) { add(norm(c.name), c); if (c.nameDe) add(norm(c.nameDe), c); add(norm(c.id), c); add(norm(c.id.replace(/^[a-z]{3}-/, '')), c); }
     return m;
   }, [clubs]);
   const [rows, setRows] = useState<Row[]>([]);
@@ -167,12 +198,12 @@ export function GraphicsSection({ ds, onChange }: { ds: Dataset; onChange: () =>
         const files = unzipSync(new Uint8Array(await f.arrayBuffer()));
         for (const [name, data] of Object.entries(files)) {
           if (name.startsWith('__MACOSX/') || name.endsWith('/')) continue;
-          if (/(^|\/)zuordnung\.csv$/i.test(name)) { mapping = new Map([...mapping, ...parseMapping(new TextDecoder().decode(data))]); continue; }
+          if (/(^|\/)(zuordnung|vereine)\.csv$/i.test(name)) { mapping = new Map([...mapping, ...parseMapping(new TextDecoder().decode(data))]); continue; }
           if (!IMG.test(name)) continue;
           const ext = name.split('.').pop()!.toLowerCase();
           entries.push({ name, blob: new Blob([data as BlobPart], { type: MIME[ext] ?? 'image/png' }) });
         }
-      } else if (/(^|\/)zuordnung\.csv$/i.test(path)) mapping = new Map([...mapping, ...parseMapping(await f.text())]);
+      } else if (/(^|\/)(zuordnung|vereine)\.csv$/i.test(path)) mapping = new Map([...mapping, ...parseMapping(await f.text())]);
       else if (IMG.test(f.name)) entries.push({ name: path, blob: f });
     }
     const next: Row[] = entries.map((e, i) => {
@@ -223,7 +254,7 @@ export function GraphicsSection({ ds, onChange }: { ds: Dataset; onChange: () =>
 
   return (
     <div className="ed-section">
-      <Explain>Wappen für viele Vereine auf einmal: Exportiere die <b>Vereins-IDs</b>, benenne die Bilder danach (<code>eng-liverpool-rot.png</code>, spätere Wappen mit Jahr: <code>eng-liverpool-rot@1999.png</code>) und importiere das Paket als ZIP, Ordner oder einzelne Bilder. Andere Dateinamen ordnet der Editor nach Vereinsname zu, oder du legst eine <code>zuordnung.csv</code> (<code>datei;id</code>) ins Paket. Vor dem Übernehmen siehst du jede Datei mit Vorschau und Ziel. Dieser Datensatz enthält {nCrests} Wappen für {clubs.length} Vereine.</Explain>
+      <Explain>Wappen für viele Vereine auf einmal: Benenne die Bilder nach dem <b>Vereinsnamen</b>, wie er im Spiel steht (<code>eng/liverpool-albion.png</code> – der Ordner mit dem Landeskürzel grenzt das Land ein; spätere Wappen mit Jahr: <code>eng/liverpool-albion@1999.png</code>), und importiere das Paket als ZIP, Ordner oder einzelne Bilder. Die KI-Wappen aus <code>bilder/wappen/</code> heißen schon so. Ganz sicher geht es mit der <b>Vereins-ID</b> (<code>eng-liverpool-rot.png</code> – IDs bleiben deutsch) oder mit einer <code>zuordnung.csv</code> (<code>datei;id</code>) im Paket; die <code>vereine.csv</code> der KI-Wappen gilt auch als Zuordnung. Vor dem Übernehmen siehst du jede Datei mit Vorschau und Ziel. Dieser Datensatz enthält {nCrests} Wappen für {clubs.length} Vereine.</Explain>
 
       <div className="ed-sec">Exportieren</div>
       <div className="ed-row">
