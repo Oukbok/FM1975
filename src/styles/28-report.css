@@ -52,14 +52,15 @@
 .mrs-mid { position: absolute; z-index: 1; left: 36px; right: 36px; top: 62px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; }
 .mrs-mid.solo { grid-template-columns: minmax(0, 1fr); }
 .mrs-potm {
-  display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: center;
-  padding: 12px 14px; border-radius: var(--r-m); background: var(--paper-sheet); color: var(--navy); box-shadow: var(--shadow-lg);
+  display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 12px; align-items: center; overflow: hidden;
+  padding: 0 14px 0 10px; border-radius: var(--r-m); background: var(--paper-sheet); color: var(--navy); box-shadow: var(--shadow-lg);
 }
-.mrs-potm { position: relative; overflow: hidden; isolation: isolate; }
-/* Vereinswappen schräg hinter dem Gesicht, am Kartenrand angeschnitten */
-.mrs-potm-crest { position: absolute; z-index: -1; left: -38px; top: 50%; width: 170px; height: 170px; line-height: 0; pointer-events: none;
-  transform: translateY(-50%) rotate(-14deg); opacity: 0.2; }
-.mrs-potm-f { position: relative; border-radius: 50%; overflow: hidden; }
+/* Kopf mit Vereinswappen schräg versetzt dahinter – wie im Spielerprofil (.pp2-portrait):
+   Wappen oben links, Kopf unten rechts mit Schatten, unten bündig an der Karte. */
+.mrs-potm-p { position: relative; align-self: stretch; height: 112px; }
+.mrs-potm-crest { position: absolute; left: 0; top: 6px; line-height: 0; opacity: 0.92; }
+.mrs-potm-f { position: absolute; right: 0; bottom: 0; line-height: 0; }
+.mrs-potm-f > * { display: block; filter: drop-shadow(0 6px 12px rgba(var(--shade-rgb), 0.5)); }
 .mrs-potm-t { position: relative; display: flex; flex-direction: column; min-width: 0; }
 .mrs-potm-k { font-family: var(--font-display); font-weight: 600; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--navy); opacity: 0.6; }
 .mrs-potm-n { font-family: var(--font-display); font-weight: 700; font-size: 21px; line-height: 1.1; text-transform: uppercase; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
