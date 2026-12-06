@@ -1,5 +1,5 @@
 // Kleines Spielfeld im Kopf des Spielerprofils (Vorbild EA Fussball Manager): je Position ein
-// Punkt mit „Kürzel|Eignung“. Punktfarbe nach Vertrautheit (natürlich = kräftiges Grün, gut =
+// Punkt mit „Kürzel|Eignung“ (beschriftet: Punkt im Etikett, mittig auf der Lage). Punktfarbe nach Vertrautheit (natürlich = kräftiges Grün, gut =
 // mittleres, solide = schwaches, Notlösung grauer Rand, ungeeignet neutral). Beschriftet werden alle
 // Positionen, die er wenigstens solide kennt, und seine sechs besten; die übrigen bleiben ein blasser
 // Punkt. Seitengenau (Positionen 2.0). Klick wählt die Position (Schlüsselattribute, Training).
@@ -44,6 +44,7 @@ export default function PositionPitch({ p, sel, train, best, suit, approx, onSel
         // Fremde Spieler: Punktfarbe nur so genau wie bekannt (sichere Stufe + weißer Rest).
         const fs = famSpan(p, s.pos);
         const f = famView(fs);
+        const dot = <i className="pp2-dot">{s.pos === train && <b className="pp2-dot-train" />}</i>;
         const label = (f.top !== 'none' && f.top !== 'emergency') || best.includes(s.pos) || s.pos === sel;
         return (
           <button key={s.pos} type="button"
@@ -52,8 +53,11 @@ export default function PositionPitch({ p, sel, train, best, suit, approx, onSel
             title={f.unsure ? `Vertrautheit geschätzt: ${f.label.toLowerCase()} (${spanText(fs)})` : undefined}
             aria-label={`${POSITION_NAMES_DE[s.pos]} – Vertrautheit ${f.label.toLowerCase()} (${spanText(fs)}), Eignung ${approx ? 'etwa ' : ''}${suit(s.pos)}`}
             onClick={() => onSelect(s.pos)}>
-            <i className="pp2-dot">{s.pos === train && <b className="pp2-dot-train" />}</i>
-            {label && <span className="pp2-spot-lbl"><span>{s.pos}<em aria-hidden="true" />{approx ? '≈' : ''}{suit(s.pos)}</span></span>}
+            {label
+              // Beschriftete Position = ein Etikett mit Punkt, mittig auf der Lage (Wunsch Pascal 6.12.2026: nichts
+              // darf sich überschneiden, auch wenn alle Positionen von OM bis MS beschriftet sind).
+              ? <span className="pp2-spot-lbl"><span>{dot}{s.pos}<em aria-hidden="true" />{approx ? '≈' : ''}{suit(s.pos)}</span></span>
+              : dot}
           </button>
         );
       })}
