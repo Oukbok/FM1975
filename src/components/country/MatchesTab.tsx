@@ -1,6 +1,7 @@
 // Länderprofil › Länderspiele: Bilanz & Termine · Länderspiele (Liste) | Turnier · WM & EM im Spiel
 // Daten: game/national/ (nationalGame.ts nationMatches/upcoming, tournament.ts).
 import { KIND_NAME, KIND_SHORT } from '../../data/continentalCups';
+import { MORE_KINDS } from '../../data/moreCups';
 import { LinkedText } from '../../ui/LinkedText';
 import { activeJob } from '../../game/national/nationalJob';
 import { Fragment } from 'react';
@@ -14,7 +15,7 @@ import type { CountryTabProps } from './parts';
 
 const fmtD = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
 
-export default function MatchesTab({ g, c }: CountryTabProps) {
+export default function MatchesTab({ g, c, onGoto }: CountryTabProps) {
   const today = g.calendar.currentDate;
   const nat = nationInfo(g, c);
   const wr = worldRank(g, c.code);
@@ -36,6 +37,9 @@ export default function MatchesTab({ g, c }: CountryTabProps) {
   const t = relevantTournament(g, code);
   const inT = !!t && t.teams.includes(code);
   const archive = [...st.archive].reverse();
+  // Kopf des Turniers → Turnierseite unter Wettbewerbe (Wunsch Pascal 12/2026).
+  const tScreen = t ? (t.kind === 'WM' ? 'weltmeisterschaft' : t.kind === 'EM' ? 'europameisterschaft' : MORE_KINDS.has(t.kind) ? 'weitereturniere' : 'kontinentalturniere') : null;
+  const toT = tScreen && onGoto ? { onTitle: () => onGoto(tScreen), titleTip: 'Ganzes Turnier (Wettbewerbe)' } : {};
 
   return (
     <>
@@ -52,7 +56,7 @@ export default function MatchesTab({ g, c }: CountryTabProps) {
           : <Empty icon="schedule">Noch keine Länderspiele gespeichert – das Spiel kennt die Länderspiele der laufenden Saison und des Turniers.</Empty>}
       </DashBox>
 
-      <DashBox title={t ? `${KIND_NAME[t.kind]} ${t.year}` : 'Turnier'} span={2}
+      <DashBox title={t ? `${KIND_NAME[t.kind]} ${t.year}` : 'Turnier'} span={2} {...toT}
         right={t ? (inT ? (today > t.end ? t.result[code] ?? 'Teilnehmer' : 'qualifiziert') : 'nicht dabei') : undefined}>
         {t && inT ? <TournamentBox t={t} today={today} home={code} mine={activeJob(g)?.nat} />
           : <Empty icon="trophy">{t ? `${c.name} ist bei diesem Turnier nicht dabei.` : `${next.find((x) => /meisterschaft/.test(x.text))?.text ?? 'Kein Turnier angesetzt'} – Aufgebote und Spielplan 25 Tage vor dem Anpfiff.`}</Empty>}

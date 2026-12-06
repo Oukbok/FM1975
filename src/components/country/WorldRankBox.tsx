@@ -6,6 +6,7 @@ import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { activeJob } from '../../game/national/nationalJob';
 import { rankHistory, rankingRows, worldRank } from '../../game/national/ranking';
 import { DashBox, Empty } from '../../ui/DashPage';
+import { presetSubTab } from '../../ui/SubTabs';
 import { RankDelta, RankLine, RankSpark, editionShort, excerpt } from '../../views/stats/national/rankingParts';
 import type { Game } from '../../game/state';
 import type { CountryRef } from '../../game/countryProfile';
@@ -34,7 +35,9 @@ function useExcerptSize(): [RefObject<HTMLDivElement>, number] {
   return [ref, n];
 }
 
-export function WorldRankBox({ g, c }: { g: Game; c: CountryRef }) {
+export function WorldRankBox({ g, c, onGoto }: { g: Game; c: CountryRef; onGoto?: (screen: string) => void }) {
+  // Kopf → ganze Weltrangliste (Wettbewerbe › Nationalteams › Weltrangliste, Wunsch Pascal 12/2026).
+  const full = onGoto ? { onTitle: () => { presetSubTab('nationalteams', 'ranking'); onGoto('nationalteams'); }, titleTip: 'Ganze Weltrangliste (Wettbewerbe › Nationalteams)' } : {};
   const [boxRef, near] = useExcerptSize();
   const code = c.code;
   const job = activeJob(g)?.nat;
@@ -47,7 +50,7 @@ export function WorldRankBox({ g, c }: { g: Game; c: CountryRef }) {
   }
   if (!wr) {
     return (
-      <DashBox title="Weltrangliste" info="weltrangliste">
+      <DashBox title="Weltrangliste" info="weltrangliste" {...full}>
         <div className="wr-box">
           <div className="dnote">{c.name} besteht in dieser Saison nicht – keine Wertung.</div>
           {hist.length > 0 && <><div className="dsec">Verlauf des Rangs</div><RankSpark pts={hist} of={rows.length || 60} /></>}
@@ -56,7 +59,7 @@ export function WorldRankBox({ g, c }: { g: Game; c: CountryRef }) {
     );
   }
   return (
-    <DashBox title="Weltrangliste" info="weltrangliste" right={right}>
+    <DashBox title="Weltrangliste" info="weltrangliste" right={right} {...full}>
       <div className="wr-box" ref={boxRef}>
         <div className="wr-kpis">
           <div><b>{wr.rank}.</b><span>Platz von {wr.of}</span></div>

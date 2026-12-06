@@ -9,6 +9,9 @@ import { vColor } from '../../ui/format';
 import { TeamName } from '../../views/stats/competition/parts';
 import type { CountryTabProps } from './parts';
 
+/** Box-Kopf → Reiter „Ligen“ mit den vollständigen Listen (Wunsch Pascal 12/2026). */
+const toLeagues = (onTab: CountryTabProps['onTab'], tip: string) => (onTab ? { onTitle: () => onTab('leagues'), titleTip: tip } : {});
+
 const yrSeason = (y: number) => `${y}/${String((y + 1) % 100).padStart(2, '0')}`;
 
 function useProfile(g: Game, key: string): CtProfile | null {
@@ -16,11 +19,11 @@ function useProfile(g: Game, key: string): CtProfile | null {
 }
 
 /** Ersetzt „Ligaruf international“: Kontinent und Kontinentalpokal. */
-export function CtCupBox({ g, c }: CountryTabProps) {
+export function CtCupBox({ g, c, onTab }: CountryTabProps) {
   const p = useProfile(g, c.key);
   if (!p) return null;
   return (
-    <DashBox title="Kontinentalpokal" info="weltpokal" right={p.confName}>
+    <DashBox title="Kontinentalpokal" info="weltpokal" right={p.confName} {...toLeagues(onTab, 'Alle Kontinentalpokal-Titel')}>
       <KV k="Wettbewerb" v={p.cupName ?? 'in dieser Saison keiner'} strong />
       <KV k="Titel des Landes" v={p.cupWins.length ? `${p.cupWins.length}×` : 'keine'} />
       {p.cupWins[0] && <KV k={`Zuletzt ${p.cupWins[0].year}`} v={<TeamName g={g} id={p.cupWins[0].id} season={yrSeason(p.cupWins[0].year)} size={16} />} />}
@@ -32,11 +35,11 @@ export function CtCupBox({ g, c }: CountryTabProps) {
 }
 
 /** Ersetzt „Meister & Pokal“. */
-export function CtChampBox({ g, c }: CountryTabProps) {
+export function CtChampBox({ g, c, onTab }: CountryTabProps) {
   const p = useProfile(g, c.key);
   const last = p?.seasons[0];
   return (
-    <DashBox title="Meister" right={last ? String(last.year) : undefined}>
+    <DashBox title="Meister" right={last ? String(last.year) : undefined} {...(last ? toLeagues(onTab, 'Meister je Saison') : {})}>
       {last ? <>
         {last.ids.map((id, i) => <KV key={id} k={i === 0 ? `Meister ${last.year}` : `${i + 1}. Platz`} v={<TeamName g={g} id={id} season={yrSeason(last.year)} size={i ? 16 : 18} />} strong={i === 0} />)}
         <div className="dsec">Meiste Titel (seit deinem Start)</div>
@@ -47,10 +50,10 @@ export function CtChampBox({ g, c }: CountryTabProps) {
 }
 
 /** Ersetzt „Beste Vereine“: alle Vereine der Daten mit Stärke. */
-export function CtClubsBox({ g, c }: CountryTabProps) {
+export function CtClubsBox({ g, c, onTab }: CountryTabProps) {
   const p = useProfile(g, c.key);
   return (
-    <DashBox title="Vereine" right={p?.clubs.length ? 'Stärke' : undefined}>
+    <DashBox title="Vereine" right={p?.clubs.length ? 'Stärke' : undefined} {...(p?.clubs.length ? toLeagues(onTab, 'Titel aller Vereine') : {})}>
       {p?.clubs.length ? (
         <div className="cnx-list">
           {p.clubs.map((x, i) => (

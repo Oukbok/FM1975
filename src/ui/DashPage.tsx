@@ -5,7 +5,7 @@
 // Spalten/Reihen gehen (`span`, `rows`); der Inhalt einer Box scrollt intern,
 // die Seite selbst nie.
 // =============================================================================
-import { type ReactNode, type Ref } from 'react';
+import { type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react';
 import Icon, { type IconName } from '../components/Icon';
 import { InfoTip } from './InfoTip';
 import type { InfoKey } from '../data/infoTexts';
@@ -16,10 +16,20 @@ export function DashPage({ children, rows = 2, className = '', pageRef }: { chil
   return <div ref={pageRef} className={`dpage dpage-r${rows} ${className}`}>{children}</div>;
 }
 
+/** Klick im Box-Kopf, der einem eigenen Element gehört (i-Hilfe, Knopf, Link, Auswahl) – dann kein Sprung. */
+function headClickOwn(t: EventTarget | null): boolean {
+  return t instanceof Element && !!t.closest('.itip, .itip-pop, .info-tip, button, a, input, [role=option], [role=tab], .sel3, .rseg, [data-club], [data-country], [data-pid]');
+}
+
 export function DashBox({
-  title, icon, right, children, span = 1, rows = 1, onClick, className = '', flush = false, info, bare = false,
+  title, icon, right, children, span = 1, rows = 1, onClick, className = '', flush = false, info, bare = false, onTitle, titleTip,
 }: {
   title: ReactNode;
+  /** Kopf führt zur vollständigen Seite (Wunsch Pascal 12/2026: Klick auf die Box-Überschrift).
+   *  Ganzer Kopf klickbar, kleiner Pfeil hinter dem Titel; i-Hilfe und Knöpfe im Kopf behalten ihren Klick. */
+  onTitle?: () => void;
+  /** Ziel des Kopf-Klicks als Erklärung (Hover mit Ladekreis), z. B. „Ganze Weltrangliste“. */
+  titleTip?: string;
   /** Ohne Kopfbalken: für die EINE große Box einer Seite, deren Titel nur den Seitennamen aus dem
    *  Bereichskopf wiederholt (Wunsch Pascal: mehr Platz). `title` bleibt als Name für Vorlesehilfen. */
   bare?: boolean;
@@ -45,8 +55,12 @@ export function DashBox({
       aria-label={bare && typeof title === 'string' ? title : undefined}
     >
       {!bare && (
-        <div className="dxh">
-          <span className="dxh-title">{title}{info && <InfoTip k={info} />}</span>
+        <div className={`dxh ${onTitle ? 'dxh-link' : ''}`} {...(onTitle ? {
+          role: 'link', tabIndex: 0, title: titleTip,
+          onClick: (e: MouseEvent<HTMLDivElement>) => { if (headClickOwn(e.target)) return; e.stopPropagation(); onTitle(); },
+          onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onTitle(); } },
+        } : {})}>
+          <span className="dxh-title">{title}{onTitle && <Icon name="navNext" size={13} className="dxh-arrow" />}{info && <InfoTip k={info} />}</span>
           {right != null && <span className="dxh-right">{right}</span>}
         </div>
       )}

@@ -13,11 +13,15 @@ import FaceThumb from '../FaceThumb';
 import PosBadge from '../PosBadge';
 import { PlayerLink } from '../playerMenu/PlayerLink';
 
+export type CountryTabKey = 'overview' | 'matches' | 'squad' | 'leagues' | 'system';
+
 export interface CountryTabProps {
   g: Game;
   c: CountryRef;
   pyramid: PyramidData;
   onGoto?: (screen: string) => void;
+  /** Reiter des Länderprofils wechseln (Box-Kopf → vollständige Ansicht im Fenster). */
+  onTab?: (t: CountryTabKey) => void;
 }
 
 /** Kurze Ligatabelle: Platz (Zone), Verein, Spiele, Tore, Punkte. */
