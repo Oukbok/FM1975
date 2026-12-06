@@ -103,23 +103,45 @@ const ccSel = await page.locator('[data-act="club-country"]').getAttribute('data
 if (ccSel !== 'eng') fail(`Suche: Land ${ccSel} statt eng`);
 if (!(await page.locator(`.ed-content tr[data-rowid="${wid}"].sel`).count())) fail('Suche: Auslandsverein nicht ausgewählt');
 
-// 4) CSV-Export und -Import (Amateur-Pool)
+// 4) Amateur-Pool je Land: CSV-Export/-Import (englische Spalten), Orte hinzufügen, Massen-Löschen, Rückgängig
 await nav('pool');
-const n0 = await rows().count();
+const towns = () => page.locator('.ed-plcard tr[data-town]');
+const n0 = await towns().count();
 const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act="csv-export"]')]);
-const csv = (await readFile(await dl.path(), 'utf8')).replace(/^﻿/, '');
+const csv = (await readFile(await dl.path(), 'utf8')).replace(/^\uFEFF/, '');
 const lines = csv.trim().split(/\r?\n/);
-if (lines[0] !== 'town;group') fail(`CSV-Kopf: ${lines[0]}`);
+if (lines[0] !== 'town;region') fail(`CSV-Kopf: ${lines[0]}`);
 if (lines.length !== n0 + 1) fail(`CSV: ${lines.length - 1} Zeilen statt ${n0}`);
 const [t1] = lines[1].split(';');
-const edited = [lines[0], `${t1};nordost`, 'Testheim;sued', 'Fehlstadt;mond'].join('\n');
+const edited = [lines[0], `${t1};northeast`, 'Testheim;south', 'Fehlstadt;mond'].join('\n');
 const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-act="csv-import"]')]);
 await fc.setFiles({ name: 'pool.csv', mimeType: 'text/csv', buffer: Buffer.from(edited) });
 await page.waitForTimeout(300);
-const note = await page.locator('.ed-note').innerText().catch(() => '');
+const note = await page.locator('.ed-plcard .ed-note').innerText().catch(() => '');
 if (!/1 geändert, 2 neu/.test(note) || !/ungültig/.test(note)) fail(`CSV-Import-Meldung: ${note}`);
-if (await rows().count() !== n0 + 2) fail(`CSV-Import: ${await rows().count()} statt ${n0 + 2} Zeilen`);
+if (await towns().count() !== n0 + 2) fail(`CSV-Import: ${await towns().count()} statt ${n0 + 2} Orte`);
 await page.screenshot({ path: `${outDir}/csv-import.png` });
+// Spanien: zwei Orte eintragen, drei markieren und löschen, Rückgängig
+await page.click('.ed-rec-list tr[data-cc="esp"]');
+await page.waitForTimeout(200);
+const e0 = await towns().count();
+await page.fill('[data-act="pl-add-input"]', 'Villa Prueba, Pueblo Nuevo');
+await page.click('[data-act="pl-add"]');
+await page.waitForTimeout(650);
+if (await towns().count() !== e0 + 2) fail(`Orte hinzufügen: ${await towns().count()} statt ${e0 + 2}`);
+if (!(await page.locator('.ed-plcard tr[data-town="Pueblo Nuevo"]').count())) fail('Neuer Ort fehlt');
+await towns().nth(0).locator('.ed-mk').click();
+await towns().nth(2).locator('.ed-mk').click({ modifiers: ['Shift'] });
+if (await page.locator('.ed-plcard tr.marked').count() !== 3) fail('Pool: Umschalt-Klick markiert nicht 3 Orte');
+await page.click('[data-act="bulk-delete"]');
+await page.click('[data-act="bulk-delete-ok"]');
+await page.waitForTimeout(650);
+if (await towns().count() !== e0 - 1) fail(`Massen-Löschen: ${await towns().count()} statt ${e0 - 1}`);
+await page.click('.ed-head h1');
+await page.keyboard.press('Control+z');
+await page.waitForTimeout(300);
+if (await towns().count() !== e0 + 2) fail(`Rückgängig: ${await towns().count()} statt ${e0 + 2} (vorher ${e0})`);
+await page.screenshot({ path: `${outDir}/pool-esp.png` });
 
 // 5) Mehrfachbearbeitung (Europa › Länder: Niveau +5) und Duplizieren (Chronik)
 await nav('europe');

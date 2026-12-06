@@ -14,7 +14,7 @@ export interface Hit { sec: Sec; target: Target; path: Path; value: string; labe
 const TOP: Record<string, Sec> = {
   meta: 'general', clubs: 'clubs', crests: 'clubs', kits: 'clubs', crestEras: 'clubs', europe: 'europe', timeline: 'timeline',
   leagues: 'leagues', facilities: 'facilities', staff: 'staff', marketing: 'marketing', names: 'names', legendsV2: 'legends', legends: 'legends', backstory: 'legends', formationEras: 'formations', playerPhotos: 'photos',
-  worldData: 'world', poolTowns: 'pool', economy: 'economy', history: 'history', competitions: 'competitions',
+  worldData: 'world', amateurPools: 'pool', poolTowns: 'pool', economy: 'economy', history: 'history', competitions: 'competitions',
 };
 
 /** Wert am Pfad (Zahlen = Listenindex). */
@@ -43,6 +43,7 @@ export function targetFor(ds: Dataset, path: Path, text?: string): { sec: Sec; t
     if (b === 'clubs') { sec = 'clubs'; t.tab = 'all'; }
     else if (b === 'seasons') { t.tab = 'seasons'; t.year = Number(c); }
   }
+  if (top === 'amateurPools') { t.cc = String(a); const town = at(ds, ['amateurPools', a, b, 'town']); if (typeof town === 'string') t.id = town; }
   if (top === 'europe') {
     const tabs: Record<string, string> = { countries: 'countries', trends: 'trends', splits: 'splits', exclusions: 'exclusions', clubs: 'clubs', firstSeasonGerman: 'german' };
     t.tab = tabs[String(a)] ?? 'countries';
@@ -61,7 +62,7 @@ const WORDS: Record<string, string> = {
   clubs: 'Vereine', tier1: '1. Liga 1975', secondNord: '2. Liga Nord 1975', secondSued: '2. Liga Süd 1975', ddrOberliga: 'DDR-Oberliga 1975', ddrLiga: 'DDR-Liga 1975',
   worldData: 'Weltdaten', seasons: 'Saisons', europe: 'Europa', countries: 'Länder', timeline: 'Chronik', leagues: 'Ligasystem', reforms: 'Reformen',
   facilities: 'Einrichtungen', staff: 'Mitarbeiter', marketing: 'Marketing', names: 'Namen', origins: 'Herkünfte', legendsV2: 'Starspieler', playerPhotos: 'Spielerbilder & Fotos', photos: 'Fotos', portrait: 'Spielerbild', pose: 'Art', legendId: 'Legenden-ID', born: 'Geburtsjahr',
-  poolTowns: 'Amateur-Pool', competitions: 'Wettbewerbe', trophy: 'Trophäe', trophyImg: 'Trophäenbild', slots: 'Startplätze', legs: 'Hin/Rück', stageNames: 'Rundennamen', from: 'von', to: 'bis', held: 'ausgetragen', economy: 'Wirtschaft', history: 'Zeitabschnitte', crests: 'Wappen', crestEras: 'Spätere Wappen', kits: 'Trikots',
+  amateurPools: 'Amateur-Pool', poolTowns: 'Amateur-Pool', region: 'Region', competitions: 'Wettbewerbe', trophy: 'Trophäe', trophyImg: 'Trophäenbild', slots: 'Startplätze', legs: 'Hin/Rück', stageNames: 'Rundennamen', from: 'von', to: 'bis', held: 'ausgetragen', economy: 'Wirtschaft', history: 'Zeitabschnitte', crests: 'Wappen', crestEras: 'Spätere Wappen', kits: 'Trikots',
   name: 'Name', shortName: 'Kürzel', short: 'Kürzel', city: 'Stadt', primary: 'Farbe 1', secondary: 'Farbe 2', colors: 'Farben', strength: 'Stärke',
   reputation: 'Ansehen', capacity: 'Plätze', stadium: 'Stadion', founded: 'Gegründet', title: 'Titel', year: 'Jahr', season: 'Saison',
   firstName: 'Vorname', lastName: 'Nachname', potential: 'Potenzial', first: 'Vornamen', last: 'Nachnamen', town: 'Stadt', group: 'Region',

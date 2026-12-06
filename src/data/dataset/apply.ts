@@ -25,7 +25,7 @@ import { TRANSFER_RECORD_ANCHORS } from '../transferRecords';
 import { LEGENDS, completeLegends, fitPotentialToStars, type LegendDef } from '../legends';
 import { applyFormationEras } from '../formations';
 import { setWorldOverride } from '../world/index';
-import { POOL_TOWNS } from '../poolTowns';
+import { applyAmateurPools, legacyGermanPool } from './amateurPools';
 import { setBackstoryRules } from '../../game/backstoryRules';
 import { Dataset, PlayerPhotoSet } from './schema';
 import { isPhotoPose } from '../pressPhotos';
@@ -210,8 +210,8 @@ export function applyDataset(ds: Dataset | null): void {
     if (dd) Object.assign(dd, { name: rc.name, shortName: rc.short, city: rc.city, colors: { ...rc.colors } });
   }
 
-  const towns = Array.isArray(d.poolTowns) ? d.poolTowns.filter((t) => t && typeof t.town === 'string' && t.town.trim() && ['nord', 'west', 'sued', 'nordost'].includes(t.group)) : undefined;
-  replaceArray(POOL_TOWNS, towns, base.poolTowns ?? []);
+  // Amateur-Pool je Land (alte Datensätze: `poolTowns` = nur Deutschland).
+  applyAmateurPools(d.amateurPools ?? (Array.isArray(d.poolTowns) ? { ger: legacyGermanPool(d.poolTowns) } : undefined), base.amateurPools);
   setBackstoryRules(d.backstory); // Vorgeschichte der übrigen Spieler (game/backstory.ts)
 
   const h = d.history ?? base.history;

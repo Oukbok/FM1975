@@ -118,7 +118,7 @@
 
 .ed-content { flex: 1; min-height: 0; overflow: auto; padding: 20px 28px 22px; }
 /* Seiten mit Liste + Karteikarte füllen die Fläche, Boxen scrollen intern */
-.ed-content.ed-sec-legends, .ed-content.ed-sec-clubs, .ed-content.ed-sec-world { overflow: hidden; }
+.ed-content.ed-sec-legends, .ed-content.ed-sec-clubs, .ed-content.ed-sec-world, .ed-content.ed-sec-pool { overflow: hidden; }
 
 @media (max-width: 1440px) {
   .ed-content { padding: 16px 18px 18px; }

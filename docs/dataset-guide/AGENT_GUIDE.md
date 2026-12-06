@@ -51,7 +51,7 @@ before you change anything. Codes and IDs you may use are listed in `REFERENCE.m
   "competitions": {},        // names, trophies, rules per period
   "names": { "origins", "mix", "blocked" },    // name pools for generated players
   "europe", "timeline", "leagues", "facilities", "staff", "marketing", "economy", "history",
-  "poolTowns", "formationEras"
+  "amateurPools", "formationEras"
 }
 ```
 
@@ -190,6 +190,10 @@ under Spieler › Starspieler › Regeln & Datei.
   PNG/SVG data URLs. Prefer the editor's graphics packs (Bilder › Grafikpakete) over writing images into JSON.
 - **Name pools** (`names.origins`): `{ id, nationality, face, first[], last[], firstByEra? }` – first names by
   birth year in `firstByEra: [[fromBirthYear, [names…]], …]`. `face` from `REFERENCE.md`.
+- **Amateur pools** (`amateurPools[cc]`): ordered list of towns `{ "town": "…" }` from which invented clubs are
+  created below the real clubs (lower leagues, replacements). Real towns of the country in local spelling, no club
+  names; towns that already have a club in `worldData[cc].clubs` are skipped. Germany (`ger`) also needs
+  `"region": "north" | "west" | "south" | "northeast"`. A country left out keeps the built-in list.
 - **Country level** (`europe.countries[].base`, `europe.trends[country]` as `[[year, delta], …]`): how strong a
   country's clubs are compared with Germany (≈ 68).
 

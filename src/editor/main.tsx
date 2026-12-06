@@ -17,6 +17,7 @@ import './styles/frame.css';
 import './styles/records.css';
 import './styles/clubs.css';
 import './styles/world.css';
+import './styles/pool.css';
 import './styles/start.css';
 import EditorApp from './EditorApp';
 

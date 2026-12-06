@@ -208,7 +208,7 @@ export default function EditorApp() {
   const nErr = issues ? issues.filter((i) => i.level === 'error').length : null;
   const nWarn = issues ? issues.length - (nErr ?? 0) : null;
   const p = { ds, onChange };
-  const jumpIssue = (i: Issue) => { const cc = i.area.startsWith('Weltdaten ') ? i.area.slice(10) : undefined; goto(secOfArea(i.area), { id: i.find, text: i.find, cc, year: i.year, tab: i.year != null ? 'seasons' : undefined }); };
+  const jumpIssue = (i: Issue) => { const cc = i.cc ?? (i.area.startsWith('Weltdaten ') ? i.area.slice(10) : undefined); goto(secOfArea(i.area), { id: i.find, text: i.find, cc, year: i.year, tab: i.year != null ? 'seasons' : undefined }); };
   const ids = clubIds(ds);
   const navApi = { target: nav.target, goto };
   const body: Record<Sec, ReactNode> = {

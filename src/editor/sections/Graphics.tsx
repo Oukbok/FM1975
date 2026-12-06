@@ -13,6 +13,7 @@
 //   KI-Wappen aus `bilder/wappen/` heißen `<land>/<name>.png` (z. B. eng/liverpool-albion.png);
 //   der Ordner grenzt das Land ein, deren `vereine.csv` (Spalten datei;…;ids) wirkt wie zuordnung.csv.
 // =============================================================================
+import { poolOf } from './pool/model';
 import { useMemo, useRef, useState } from 'react';
 import { strToU8, unzipSync, zipSync } from 'fflate';
 import { Dataset } from '../../data/dataset/schema';
@@ -54,7 +55,7 @@ export function allClubs(ds: Dataset): ClubRef[] {
       put({ id: c.id, name, short: c.short, city: c.city, country: def.name, league: leagueOf(c.id), cc: def.cc, ...(name !== c.name ? { nameDe: c.name } : {}) });
     }
   }
-  for (const t of ds.poolTowns ?? []) put({ id: `pool-${slug(t.town)}`, name: t.town, short: t.town.slice(0, 3).toUpperCase(), city: t.town, country: 'Deutschland', league: 'Amateur-Pool (wenn nachgerückt)', cc: 'ger' });
+  for (const t of poolOf(ds, 'ger')) put({ id: `pool-${slug(t.town)}`, name: t.town, short: t.town.slice(0, 3).toUpperCase(), city: t.town, country: 'Deutschland', league: 'Amateur-Pool (wenn nachgerückt)', cc: 'ger' });
   return [...out.values()];
 }
 

@@ -4,7 +4,7 @@
 // Reformen holen viele Pool-Vereine in die Pyramide. Fällt der Pool unter
 // POOL_MIN, rücken Amateurvereine aus diesen Städten nach (Name = Stadt), sofern
 // die Stadt noch keinen Verein im Spiel hat. Region = Staffel bzw. DDR (nordost).
-// Datensatz-Feld `poolTowns` (Editor „Amateur-Pool“) ersetzt die Liste.
+// Datensatz-Feld `amateurPools.ger` (Editor „Amateur-Pool“, früher `poolTowns`) ersetzt die Liste samt Zusatzstädten.
 // =============================================================================
 export type PoolRegion = 'nord' | 'west' | 'sued' | 'nordost';
 export interface PoolTown { town: string; group: PoolRegion }
@@ -116,7 +116,7 @@ export const POOL_TOWNS: PoolTown[] = [
 // spielbar, acht Staffeln à 18). Orte mit Oberliga-Vereinen der Zeit (de.wikipedia „Oberliga Nord/
 // Berlin/Westfalen/Nordrhein/Südwest/Hessen/Baden-Württemberg/Bayern“), Name = Ort (keine Vereinsnamen).
 // Berlin: Bezirke als eigene Orte. `lv` = Landesverband (Staffel, data/regionGeo.ts).
-// Nicht im Editor-Feld `poolTowns` (das ersetzt nur die Liste oben).
+// Im Datensatz stehen sie mit in `amateurPools.ger` (poolTownList); dort gelöschte bleiben weg.
 // -----------------------------------------------------------------------------
 export interface OberligaTown { town: string; lv: 'SH' | 'HH' | 'HB' | 'NI' | 'BE' | 'WF' | 'NR' | 'MR' | 'RL' | 'SW' | 'SL' | 'HE' | 'BA' | 'SB' | 'WU' | 'BY' }
 const T = (lv: OberligaTown['lv'], towns: string): OberligaTown[] => towns.split(',').map((x) => ({ town: x.trim(), lv }));
@@ -138,15 +138,22 @@ export const OBERLIGA_TOWNS: OberligaTown[] = [
   ...T('WU', 'Heilbronn, Schwäbisch Hall, Böblingen, Sindelfingen, Nagold, Backnang, Kirchheim, Crailsheim, Bietigheim, Friedrichshafen, Biberach, Schwäbisch Gmünd, Geislingen'),
   ...T('BY', 'Starnberg, Vilshofen, Schwandorf, Weißenburg, Gersthofen, Garmisch-Partenkirchen, Traunstein, Altötting, Selb, Kulmbach, Marktredwitz, Lichtenfels, Bad Kissingen, Neustadt bei Coburg, Pfarrkirchen, Unterhaching'),
 ];
-const LV_POOL: Record<OberligaTown['lv'], PoolRegion> = {
+export const LV_POOL: Record<OberligaTown['lv'], PoolRegion> = {
   SH: 'nord', HH: 'nord', HB: 'nord', NI: 'nord', BE: 'nordost', WF: 'west', NR: 'west', MR: 'west',
   RL: 'west', SW: 'west', SL: 'west', HE: 'sued', BA: 'sued', SB: 'sued', WU: 'sued', BY: 'sued',
 };
 /** Landesverband der Zusatzstädte (für data/regionGeo.ts). */
 export const OBERLIGA_TOWN_LV: Record<string, OberligaTown['lv']> = Object.fromEntries(OBERLIGA_TOWNS.map((t) => [t.town, t.lv]));
 
+/** Eingebaute Liste oben (vor einem Datensatz), für den Rückfall in data/dataset/apply.ts. */
+export const POOL_TOWNS_DEFAULT: PoolTown[] = POOL_TOWNS.map((t) => ({ ...t }));
+let withExtras = true;
+/** Datensatz mit eigener deutscher Liste (`amateurPools.ger`): sie enthält die Zusatzstädte schon (gelöschte bleiben weg). */
+export function setPoolTownExtras(on: boolean): void { withExtras = on; }
+
 /** Alle Nachschub-Städte: Liste oben (Datensatz) + Zusatzstädte der Oberliga-Zeit. */
 export function poolTownList(): PoolTown[] {
+  if (!withExtras) return [...POOL_TOWNS];
   const known = new Set(POOL_TOWNS.map((t) => t.town));
   return [...POOL_TOWNS, ...OBERLIGA_TOWNS.filter((t) => !known.has(t.town)).map((t) => ({ town: t.town, group: LV_POOL[t.lv] }))];
 }

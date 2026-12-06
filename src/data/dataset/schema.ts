@@ -10,6 +10,7 @@
 // fallen beim Anwenden auf den eingebauten Datensatz zurück (abwärtskompatibel).
 // =============================================================================
 import type { PoolTown } from '../poolTowns';
+import type { AmateurTown } from '../world/amateurTowns';
 import type { ClubSeed, SecondLigaSeed } from '../generate';
 import type { SimClub } from '../../engine/leagues';
 import type { EuroClub } from '../europe';
@@ -176,10 +177,15 @@ export interface Dataset {
   backstory?: import('../../game/backstoryRules').BackstoryRules;
   /**
    * Bewusst gelöschte eingebaute Einträge (Editor), damit `upgradeDataset` (upgrade.ts) sie beim
-   * Ergänzen neuer Spieldaten nicht zurückholt: `legend:<id>`, `club:<land>:<id>`, `season:<land>:<jahr>`, `pool:<stadt>`.
+   * Ergänzen neuer Spieldaten nicht zurückholt: `legend:<id>`, `club:<land>:<id>`, `season:<land>:<jahr>`, `pool:<land>:<ort>`.
    */
   removed?: string[];
-  /** Amateur-Pool (data/poolTowns.ts): Städte, aus denen Nachrücker entstehen. Fehlt = eingebaute Liste. */
+  /**
+   * Amateur-Pool je Land (Ländercode → Orte), aus denen erfundene Vereine unterhalb der echten Vereine entstehen
+   * (Nachrücker, tiefere Ligen). Deutschland mit `region` (north/west/south/northeast). Fehlt ein Land = eingebaut.
+   */
+  amateurPools?: Record<string, AmateurTown[]>;
+  /** Veraltet (nur Deutschland, deutsche Regionen): beim Öffnen/Anwenden in `amateurPools.ger` umgestellt. */
   poolTowns?: PoolTown[];
   economy: {
     /** Erlös-Basis der 1. Liga in EUR je Stützjahr. */

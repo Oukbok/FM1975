@@ -47,22 +47,24 @@ export function BulkBar<T>({ rows, fields, noun, onApply, onDelete, onClear }: {
   rows: T[]; fields: BulkField<T>[]; noun: [string, string];
   onApply: () => void; onDelete?: () => void; onClear: () => void;
 }) {
-  const [fk, setFk] = useState(fields[0].key);
+  const [fk, setFk] = useState(fields[0]?.key ?? '');
   const [mode, setMode] = useState<Mode>('set');
   const [value, setValue] = useState('');
   const f = fields.find((x) => x.key === fk) ?? fields[0];
-  const m: Mode = f.num ? mode : 'set';
-  const opts = f.num ? numOpts(f.num, m !== 'set') : f.options ?? [];
+  const m: Mode = f?.num ? mode : 'set';
+  const opts = !f ? [] : f.num ? numOpts(f.num, m !== 'set') : f.options ?? [];
   const val = opts.some((o) => o.value === value) ? value : '';
-  const changes = val === '' ? 0 : rows.filter((r) => { const n = bulkValue(f, r, m, val); return n !== undefined && n !== f.get(r); }).length;
+  const changes = !f || val === '' ? 0 : rows.filter((r) => { const n = bulkValue(f, r, m, val); return n !== undefined && n !== f.get(r); }).length;
   const n = rows.length;
   const apply = () => {
+    if (!f) return;
     for (const r of rows) { const nv = bulkValue(f, r, m, val); if (nv !== undefined && nv !== f.get(r)) f.set(r, nv); }
     onApply();
   };
   return (
     <div className="ed-mb" data-n={n}>
-      <div className="ed-mb-main">
+      {!f && <div className="ed-mb-main"><span className="ed-mb-n"><b>{n}</b> markiert</span></div>}
+      {f && <div className="ed-mb-main">
         <span className="ed-mb-n"><b>{n}</b> markiert</span>
         <span className="ed-mb-l">Feld</span>
         <Select className="ed-sel" value={f.key} onChange={(v) => { setFk(v); setValue(''); }} data-act="bulk-field" options={fields.map((x) => ({ value: x.key, label: x.label }))} />
@@ -75,7 +77,7 @@ export function BulkBar<T>({ rows, fields, noun, onApply, onDelete, onClear }: {
         <Select className="ed-sel ed-mb-v" value={val} onChange={setValue} data-act="bulk-value" options={[{ value: '', label: 'Wert wählen' }, ...opts]} />
         <span className="ed-mb-prev">{val === '' ? '' : changes ? `ändert ${changes} von ${n}` : 'ändert nichts'}</span>
         <button type="button" className="b3 b3-s b3-primary" data-act="bulk-apply" disabled={!changes} onClick={apply}>Auf {n} anwenden</button>
-      </div>
+      </div>}
       <div className="ed-mb-sub">
         {onDelete && <BulkDelete n={n} noun={noun} onDelete={onDelete} />}
         <button type="button" className="b3 b3-s" data-act="bulk-clear" onClick={onClear}>Markierung aufheben</button>
