@@ -69,6 +69,7 @@
     "test:realnames": "node scripts/run-ts.mjs tests/realnames-test.ts",
     "test:clubnames": "node scripts/run-ts.mjs tests/clubnames-test.ts",
     "test:talent": "node scripts/run-ts.mjs tests/talent-test.ts",
+    "test:agecurve": "node scripts/run-ts.mjs tests/agecurve-check.ts 1980,2005",
     "test:positions": "node scripts/run-ts.mjs tests/positions-test.ts",
     "test:leagues": "node scripts/run-ts.mjs tests/leagues-test.ts",
     "test:dressing": "node scripts/run-ts.mjs tests/dressing-test.ts",

@@ -13,6 +13,7 @@
 // Spielstände brauchen dafür keine Umstellung.
 // =============================================================================
 import type { Player } from '../types';
+import { ripeness } from './ageCurve';
 
 function hash(s: string): number {
   let h = 2166136261 >>> 0;
@@ -95,10 +96,8 @@ export function declineShiftOf(p: Player): number {
  * Normalprofi 66/73 mit 21, Kimmich 80/88, Messi 89/97 mit 20). Frühreife
  * verschiebt um bis zu ±8 %. Darüber wächst ein Spieler nur noch sehr langsam.
  */
-const RIPENESS: Record<number, number> = { 16: 0.68, 17: 0.74, 18: 0.79, 19: 0.84, 20: 0.88, 21: 0.92, 22: 0.95, 23: 0.97, 24: 0.99 };
 export function ageCeiling(p: Player, truePot: number): number {
-  const f = p.age >= 25 ? 1 : RIPENESS[Math.max(16, p.age)] ?? 1;
-  return truePot * Math.min(1, f + 0.08 * maturity(p));
+  return truePot * ripeness(p.age, maturity(p)); // eine Tabelle für Spiel und Spielstart (engine/ageCurve.ts)
 }
 
 /** Zuschlag zur altersgerechten Obergrenze in der Jugend (frühreif bis +7 %). */

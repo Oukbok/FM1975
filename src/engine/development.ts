@@ -17,7 +17,8 @@
 // =============================================================================
 import { applyCharacterRound, charReasons } from './characterGrowth';
 import { boostText, notePeak, teamBoostRound, type BoostChange } from './teamBoost';
-import { declineMul, growthMul, matureShift, naturalDrift } from './attributeAging';
+import { bodyAge, declineMul, growthMul, matureShift, naturalDrift } from './attributeAging';
+import { baseWeeklyRate, eraFactors, GK_AGE_SHIFT } from './ageCurve';
 import { hashStr, mulberry32 } from './leagues';
 import { applyProGem } from './gems';
 import { Player, Club, AttributeKey, potentialToStars, clampStars } from '../types';
@@ -109,14 +110,8 @@ export function truePotential(p: Player): number {
   return unfoldedPotential(p);
 }
 
-/** Epochenfaktoren: Sportwissenschaft beschleunigt Entwicklung und verschiebt den Abbau. */
-export function eraFactors(year: number): { growth: number; declineShift: number } {
-  if (year < 1984) return { growth: 0.92, declineShift: 0 };
-  if (year < 1993) return { growth: 0.96, declineShift: 0.5 };
-  if (year < 2004) return { growth: 1.0, declineShift: 1 };
-  if (year < 2014) return { growth: 1.05, declineShift: 1.5 };
-  return { growth: 1.08, declineShift: 2.5 };
-}
+// Epochenfaktoren und Grundrate je Alter: eine Kurve für das laufende Spiel und den Spielstart (engine/ageCurve.ts).
+export { baseWeeklyRate, eraFactors } from './ageCurve';
 
 /**
  * Wöchentliche Grundlage der Trainingsarbeit (Protokoll/Begründung): das Tempo eines
@@ -127,27 +122,6 @@ export const TRAINING_BASE = 0.07;
 export const TRAINING_SHARE = 0.83;
 /** Trainingsfaktor in einer Woche mit Verletzung (Reha statt Mannschaftstraining). */
 export const INJURED_TRAINING = 0.35;
-
-/** Wöchentliche Basisrate (OVR-Punkte) nach Alter. Negativ = Abbau. */
-export function baseWeeklyRate(age: number, declineShift: number): number {
-  const a = age - declineShift;
-  // Höhepunkt im Mittel mit 25–28 (Wunsch Pascal: volle Fitness + genug Spielintelligenz):
-  // bis 24 etwas langsamer als früher, dafür wachsen 25- bis 27-Jährige noch spürbar;
-  // mit später einsetzendem Abbau (Epoche, Langlebigkeit) hält das Plateau bis höchstens 30.
-  if (age <= 20) return 0.11;
-  if (age <= 22) return 0.07;
-  if (age <= 24) return 0.052;
-  if (age <= 26) return 0.036;
-  if (age <= 30 && a <= 27.5) return 0.022;
-  if (age <= 30 && a <= 28.5) return 0.008;
-  // Abbau im Alter deutlich steiler (Wunsch Pascal: Teambonus geht mit dem Formverlust).
-  if (a <= 30) return -0.03;
-  if (a <= 32) return -0.055;
-  if (a <= 33) return -0.09;
-  if (a <= 34) return -0.12;
-  if (a <= 35) return -0.16;
-  return -0.21;
-}
 
 // -----------------------------------------------------------------------------
 // Faktoren
@@ -371,7 +345,9 @@ export function weeklyDevelopment(
     }
 
     // Langlebigkeit verschiebt den Abbau je Spieler um bis zu ±1,5 Jahre (engine/talent.ts).
-    const base = baseWeeklyRate(p.age, era.declineShift + declineShiftOf(p));
+    // Torhüter altern später (engine/ageCurve.ts `GK_AGE_SHIFT`) – Teil der Alterskurve, nicht der Langlebigkeit.
+    const ageShift = era.declineShift + (p.naturalPosition === 'TW' ? GK_AGE_SHIFT : 0);
+    const base = baseWeeklyRate(p.age, ageShift + declineShiftOf(p));
     let pts: number;
     let factors: [string, number][];
     if (base >= 0) {
@@ -410,7 +386,7 @@ export function weeklyDevelopment(
     }
     d.devPoints = (d.devPoints ?? 0) + pts;
     if (logging && d.devLog) {
-      const base0 = baseWeeklyRate(p.age, era.declineShift);
+      const base0 = baseWeeklyRate(p.age, ageShift);
       let head: number;
       let parts: [string, number][];
       if (base > 0) {
@@ -455,7 +431,7 @@ const MAX_STEP: Record<RatingType, number> = { small: 2, medium: 3, large: 6 };
  * Training, Spiele auf Positionen, Alter, kleiner Rest) mit Deckeln und Punktkosten
  * (engine/attrCaps.ts); Abbau nach Alterskurve, zuerst physisch. Gibt die Zuwächse zurück.
  */
-export function applyOverallChange(p: Player, change: number): AttrGain[] {
+export function applyOverallChange(p: Player, change: number, rnd: () => number = Math.random): AttrGain[] {
   const gains: AttrGain[] = [];
   if (change === 0) return gains;
   const w = weightsFor(p.naturalPosition) as Partial<Record<AttributeKey, number>>;
@@ -469,15 +445,15 @@ export function applyOverallChange(p: Player, change: number): AttrGain[] {
     if ((change > 0 && cur >= target) || (change < 0 && cur <= target)) break;
     let k: AttributeKey;
     if (change > 0) {
-      const pick = pickGrowthKey(p, keys, w, pot, Math.random, gains);
+      const pick = pickGrowthKey(p, keys, w, pot, rnd, gains);
       if (!pick) break;
       k = pick.k;
       gains.push({ k, d: 1, why: pick.why, pos: pick.pos });
     } else {
       // Abbau nach Alterskurve: ab Ende 20 vor allem Tempo und Kraft, Kopf und Erfahrung kaum/nie.
-      const pool = keys.filter((key) => (p.attributes[key] ?? 0) > 5).map((key) => ({ key, s: (w[key] ?? 1) * declineMul(key, p.age) })).filter((x) => x.s > 0);
+      const pool = keys.filter((key) => (p.attributes[key] ?? 0) > 5).map((key) => ({ key, s: (w[key] ?? 1) * declineMul(key, bodyAge(p)) })).filter((x) => x.s > 0);
       const sum = pool.reduce((a, x) => a + x.s, 0);
-      let r = Math.random() * sum;
+      let r = rnd() * sum;
       k = pool.length ? pool[pool.length - 1].key : keys[0];
       for (const x of pool) { r -= x.s; if (r <= 0) { k = x.key; break; } }
       if (!pool.length) break;
