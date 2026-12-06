@@ -62,9 +62,9 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
           <ClubCrest club={myClub} size={76} />
           <span className="hd-logo-text">
             <span className="hd-logo-name">{myClub.name}</span>
-            {/* Darunter klein Flagge + Liga des Vereins (Wunsch Pascal 6.12.2026), Klick führt zur Ligaseite. */}
+            {/* Darunter klein Flagge + Liga des Vereins (Wunsch Pascal 6.12.2026), Klick auf die Liga führt zur Ligaseite, auf die Flagge zum Länderprofil. */}
             {league && <button type="button" className="hd-logo-league" title={`${league.name} – zur Tabelle`} onClick={() => setScreen('table')}>
-              <CountryFlag country={league.country} height={14} noLink />
+              <CountryFlag country={league.country} height={14} />
               <span>{league.name}</span>
             </button>}
           </span>
