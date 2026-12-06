@@ -88,5 +88,7 @@ export const DEEP_TOWNS: Record<string, string[]> = {
     'Wladikawkas', 'Grosny', 'Machatschkala', 'Nalchik', 'Tscheboksary', 'Ischewsk', 'Kirow', 'Wologda', 'Archangelsk', 'Murmansk',
     'Petrosawodsk', 'Pskow', 'Nowgorod', 'Kaliningrad', 'Belgorod', 'Kaluga', 'Wladimir', 'Kostroma', 'Tomsk', 'Barnaul',
   ],
-  ger: POOL_TOWNS.map((t) => t.town),
+  // Deutschland = Amateur-Pool des Datensatzes (Editor › Amateur-Pool): beim Lesen ermittelt, damit ein
+  // geänderter Pool (data/dataset/apply.ts tauscht POOL_TOWNS nach dem Modul-Laden) auch hier gilt.
+  get ger() { return POOL_TOWNS.map((t) => t.town); },
 };
