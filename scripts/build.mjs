@@ -75,14 +75,21 @@ function versionCssAssets() {
 // kopiert die woff2-Dateien beim Bündeln nach dist/fonts/ (Name mit Hash) und setzt die Adressen im CSS.
 // Vorgeladen werden die Grundschnitte, die jede Seite braucht (Latin; Latin-Ext/Zeitung erst bei Bedarf).
 const PRELOAD_FONTS = ['archivo-latin-400-normal', 'archivo-latin-600-normal', 'archivo-latin-700-normal', 'sofia-sans-semi-condensed-latin-700-normal', 'sofia-sans-semi-condensed-latin-800-normal'];
+// Favicon mit Inhalts-Prüfsumme in der Adresse: gleicher Dateiname wie früher (Wappen „Legacy FC“),
+// Browser halten Favicons sonst lange im Cache. /favicon.ico (Taktiktafel) für Browser, die dort nachsehen.
+const iconV = (f) => createHash('md5').update(readFileSync(`images/start/${f}`)).digest('hex').slice(0, 8);
+const FAV64 = `assets/start/favicon-64.png?v=${iconV('favicon-64.png')}`;
+const FAV256 = `assets/start/favicon-256.png?v=${iconV('favicon-256.png')}`;
+cpSync('desktop/build/icon.ico', `${out}/favicon.ico`);
 const writeIndex = (fontFiles = []) => writeFileSync(`${out}/index.html`, `<!DOCTYPE html>
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pitchside Legacy</title>
-    <link rel="icon" type="image/png" href="assets/start/favicon-64.png" />
-    <link rel="apple-touch-icon" href="assets/start/favicon-256.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="${FAV64}" />
+    <link rel="icon" type="image/png" sizes="256x256" href="${FAV256}" />
+    <link rel="apple-touch-icon" href="${FAV256}" />
 ${fontFiles.map((f) => `    <link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin />\n`).join('')}    <link rel="stylesheet" href="app.css" />
   </head>
   <body>
@@ -104,7 +111,8 @@ writeFileSync(`${out}/editor/index.html`, `<!DOCTYPE html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="../" />
     <title>Pitchside Legacy – Datensatz-Editor</title>
-    <link rel="icon" type="image/png" href="../assets/start/favicon-64.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="${FAV64}" />
+    <link rel="icon" type="image/png" sizes="256x256" href="${FAV256}" />
     <link rel="stylesheet" href="editor/editor.css" />
   </head>
   <body>
