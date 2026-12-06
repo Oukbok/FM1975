@@ -5,7 +5,7 @@
 import { countryPointSystem, COUNTRY_BY_CC } from '../../data/world/countries';
 import { domesticRulesFor } from '../../data/registrationRules';
 import { CURRENCIES } from '../../data/currencies';
-import { TIMELINE } from '../../data/timeline';
+import { activeTimeline } from '../../data/timeline';
 import { eraFor } from '../../data/briefings/eraTips';
 import { ERA_IMAGE_FILES, hasNewGameImage } from '../../data/newgameImages';
 
@@ -56,8 +56,8 @@ export function eraRules(y: number, cc: string): EraRule[] {
 }
 
 /** Was in den ersten Jahren nach dem Start passiert (Chronik). */
-export function comingUp(y: number, n = 4): { year: number; title: string }[] {
-  return TIMELINE.filter((e) => e.year > y && e.year <= y + 12).slice(0, n).map((e) => ({ year: e.year, title: e.title }));
+export function comingUp(y: number, n = 4, cc = 'ger'): { year: number; title: string }[] {
+  return activeTimeline(cc === 'gdr' ? 'ger' : cc, true).filter((e) => e.year > y && e.year <= y + 12).slice(0, n).map((e) => ({ year: e.year, title: e.title }));
 }
 
 /** Kurzer Text zur Epoche (eigene Zeilen, keine echten Namen). */

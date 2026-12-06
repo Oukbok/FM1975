@@ -29,7 +29,7 @@ import { hashStr, mulberry32 } from '../engine/leagues';
 import { worldMatchGoals, type FixedCountryResult, type LeanCup, type LeanDiv, type WorldLive, type WorldLiveDiv } from '../engine/world';
 import type { ResTuple } from './leagueResults';
 import { homeCountryOf, type Game } from './state';
-import { finishWorldCups, newLeanCup, worldCupsDaily } from './worldCups';
+import { finishWorldCups, newLeagueCup, newLeanCup, worldCupsDaily } from './worldCups';
 import { leanCupStats, leanStats, packScorers, packStats, type PackedStats } from './worldScorers';
 import { secondGroups } from '../engine/worldSecond';
 import { deepGroupsOf } from '../engine/worldDeep';
@@ -126,11 +126,12 @@ export function ensureWorldLive(g: Game): WorldLive | null {
   const w = g.world;
   if (!w || !g.euroClubs) return null;
   // Landespokale (game/worldCups.ts): auch für laufende Saisons älterer Spielstände nachrüsten.
-  const cups = () => {
+  // Im Modus des Landes (data/nationalCups); Länder ohne Pokal in der Zeit fehlen. Ligapokale nur, wo es sie gab.
+  const cups = (league = false) => {
     const out: NonNullable<WorldLive['cups']> = {};
     for (const c of Object.values(w.countries)) {
       if (!c.active || !leanCountry(g, c.name)) continue;
-      const cup = newLeanCup(g, c.tiers, c.name);
+      const cup = league ? newLeagueCup(g, c) : newLeanCup(g, c);
       if (cup) out[c.name] = cup;
     }
     return out;
@@ -141,11 +142,15 @@ export function ensureWorldLive(g: Game): WorldLive | null {
       w.live.cups = cups();
       worldCupsDaily(g, g.season, w.live.cups, g.calendar.currentDate);
     }
+    if (!w.live.lcups) {
+      w.live.lcups = cups(true);
+      worldCupsDaily(g, g.season, w.live.lcups, g.calendar.currentDate);
+    }
     return w.live;
   }
   // Kalenderjahr-Ligen laufen über den Sommer weiter (vom Saisonwechsel übrig gelassen, `calendarCarry`).
   const carry = w.live && w.live.season !== g.season ? w.live.divs : {};
-  const live: WorldLive = { season: g.season, divs: {}, cups: cups() };
+  const live: WorldLive = { season: g.season, divs: {}, cups: cups(), lcups: cups(true) };
   const year = seasonStartYear(g.season);
   for (const c of Object.values(w.countries)) {
     if (!c.active || !leanCountry(g, c.name)) continue;
@@ -204,6 +209,7 @@ export function worldLiveDaily(g: Game, today: string): void {
   if (rolled && g.worldPool) ensureWorldPool(g);
   if (rolled) ensureWorldHeads(g); // Trainer: Aufsteiger bekommen einen, Absteiger geben ihn frei (wie beim Laden)
   if (live.cups) worldCupsDaily(g, live.season, live.cups, today);
+  if (live.lcups) worldCupsDaily(g, live.season, live.lcups, today);
   worldRelDaily(g, live); // Relegation/Play-offs nach dem letzten Spieltag (game/relegationWorld.ts)
 }
 
@@ -298,6 +304,9 @@ export interface WorldLiveEnd {
   divs: Record<string, (LeanDiv | null)[]>;
   /** Landespokale mit allen Runden und die Torschützenlisten (`Land|Ebene`, Pokal `Land|cup`) für die Historie. */
   cups: Record<string, LeanCup>;
+  /** Ligapokale (nur Länder mit Ligapokal) und ihre Sieger. */
+  lcups: Record<string, LeanCup>;
+  lcupWinners: Record<string, string>;
   scorers: Record<string, [string, string, string, number][]>;
   pstats: Record<string, PackedStats>;
   /** Tiefere Ebenen je Land: [Ebene 3, Ebene 4] → Staffeln (für `WorldSeasonRecord.deep`). */
@@ -311,7 +320,7 @@ export function worldLiveResults(g: Game): WorldLiveEnd {
   const pstats: WorldLiveEnd['pstats'] = {};
   const deep: WorldLiveEnd['deep'] = {};
   const live = ensureWorldLive(g);
-  if (!live) return { fixed, divs, cups: {}, scorers, pstats, deep, rel: {} };
+  if (!live) return { fixed, divs, cups: {}, lcups: {}, lcupWinners: {}, scorers, pstats, deep, rel: {} };
   // Kalenderjahr-Ligen: Endtabelle = zuletzt beendete Saison (`calDone`); die laufende spielt über den Sommer weiter.
   const all: [string, LeanDiv & { md?: number; n?: number }][] = Object.entries(live.divs).filter(([, d]) => d.y == null);
   for (const [key, d] of Object.entries(g.world!.calDone ?? {})) all.push([leanDivKey(key, 0), d]);
@@ -353,9 +362,10 @@ export function worldLiveResults(g: Game): WorldLiveEnd {
     const st = leanCupStats(g, key, live.season, cups[key], 10);
     if (st.goals.length) { scorers[`${key}|cup`] = packScorers(st.goals); pstats[`${key}|cup`] = packStats(st); }
   }
+  const lcupEnd = finishWorldCups(g, live.season, live.lcups ?? {});
   // Lücken (Staffel ohne Liga) als leere Tabellen: die Welt rechnet sie selbst.
   for (const fx of Object.values(fixed)) if (fx.deep) fx.deep = Array.from(fx.deep, (lv) => Array.from(lv ?? [], (x) => x ?? []));
   for (const [key, lv] of Object.entries(deep)) deep[key] = Array.from(lv, (x) => Array.from(x ?? [], (d) => d ?? { ids: [], r: '' }));
   const rel = Object.fromEntries(Object.entries(live.rel ?? {}).filter(([, v]) => v.length));
-  return { fixed, divs, cups, scorers, pstats, deep, rel };
+  return { fixed, divs, cups, lcups: lcupEnd.cups, lcupWinners: lcupEnd.winners, scorers, pstats, deep, rel };
 }

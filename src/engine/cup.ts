@@ -17,6 +17,7 @@
 import { cupFinalDay, cupRoundDays } from '../data/matchCalendarRules';
 import { cupReplay } from '../data/euroFormats';
 import { findCupSlot, findSlotTiered, wdOf } from './fixtureRules';
+import { isIntlBreakDay } from '../data/intlCalendar';
 import type { Club, Player, PointSystem, CupState, CupRound, CupTie, Match } from '../types';
 import { MatchEngine } from './match';
 import { cupWinterBreak } from './winterBreak';
@@ -124,7 +125,9 @@ function scheduleRoundDates(
   const lastLeague = [...leagueDates].filter((d) => d <= seasonEnd).sort().pop() ?? preferred[preferred.length - 1];
   // Winterpause: keine Pokalrunde zwischen dem letzten Spieltag davor und dem ersten danach.
   const br = cupWinterBreak(y0);
-  const skip = (d: string) => d > br.last && d < br.first;
+  // Länderspielfenster (data/intlCalendar.ts): keine Pokalrunde, solange Nationalspieler weg sind.
+  const inBreak = (d: string) => d > br.last && d < br.first;
+  const skip = (d: string) => inBreak(d) || isIntlBreakDay(d);
   let prev = earliest;
   for (let i = 0; i < preferred.length; i++) {
     const isFinal = i === preferred.length - 1;
@@ -132,7 +135,7 @@ function scheduleRoundDates(
     let pref = isFinal ? addDays(lastLeague, 7 + ((6 - wdOf(addDays(lastLeague, 7)) + 7) % 7)) : preferred[i];
     if (pref < minDate) pref = minDate;
     // Wunschtermin in der Pause (z. B. Viertelfinale Mitte Dezember): erste Pokalwoche danach.
-    if (skip(pref)) pref = addDays(br.first, 4);
+    if (inBreak(pref)) pref = addDays(br.first, 4);
     const days = isFinal ? [cupFinalDay(y0)] : cupRoundDays(y0);
     // Finale mit möglichem Wiederholungsspiel (bis 1976/77) zwei Tage früher fertig.
     const q = { preferred: pref, from: minDate, to: isFinal ? (cupReplay(y0, true) ? addDays(seasonEnd, -2) : seasonEnd) : undefined, maxShift: 21, skip };

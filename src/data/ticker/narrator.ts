@@ -237,6 +237,7 @@ export class Narrator {
           const sym = ev.card === 'red' ? 'red' : ev.card === 'yellowRed' ? 'yellowRed' : 'yellow';
           out.push(this.line(ev, this.sp.say(sym, c), ev.card === 'yellow' ? 'card' : 'red'));
           if (ev.card !== 'yellow') out.push(this.line(ev, this.sp.say('red_after', c), 'normal'));
+          else if (ev.detail === 'zeitstrafe') out.push(this.line(ev, this.pickOne([`Blaue Karte: ${c.slots.p} muss für zehn Minuten raus.`, `Zeitstrafe für ${c.slots.p} – zehn Minuten Unterzahl.`]), 'card'));
           break;
         }
         case 'injury': {

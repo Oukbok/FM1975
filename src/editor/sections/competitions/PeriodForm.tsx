@@ -99,20 +99,20 @@ export function PeriodForm({ ds, def, p, onSet }: { ds: Dataset; def: CompDef; p
       <div className="ed-comp-grid">
         {has('name') && <TextField label="Name" attr="name" value={p.name} std={base.name} onSet={(v) => onSet('name', v)} />}
         {has('short') && <TextField label="Kurzname (Kalender)" attr="short" value={p.short} std={base.short} onSet={(v) => onSet('short', v)} />}
-        {has('held') && <Tri label="Wird ausgetragen" value={p.held} std={base.held} onSet={(v) => onSet('held', v)} hint="„nein“ streicht den Gipfelpokal, „ja“ führt ihn ein (Rückfall: ein Spiel im August)." />}
+        {has('held') && <Tri label="Wird ausgetragen" value={p.held} std={base.held} onSet={(v) => onSet('held', v)} hint={def.kind === 'cup' ? '„nein“ streicht den Landespokal dieses Landes in der Periode, „ja“ führt ihn ein.' : '„nein“ streicht den Gipfelpokal, „ja“ führt ihn ein (Rückfall: ein Spiel im August).'} />}
       </div>
       {has('trophy') && <TrophyPart p={p} base={base} onSet={onSet} />}
-      {has('replay') && (
+      {(has('replay') || has('cupTo')) && (
         <div className="ed-comp-box" data-part="cup">
           <div className="ed-comp-box-head"><b>Regeln & Teilnehmer</b><span className="ed-badge good">wirksam</span></div>
           <div className="ed-comp-grid">
-            <Tri label="Wiederholungsspiel in den Runden" value={p.replayRounds} std={base.replayRounds} onSet={(v) => onSet('replayRounds', v)} hint="Remis nach Verlängerung: Wiederholung mit getauschtem Heimrecht, sonst Elfmeterschießen." />
-            <Tri label="Wiederholungsspiel im Finale" value={p.replayFinal} std={base.replayFinal} onSet={(v) => onSet('replayFinal', v)} />
-            <Pick label="Pokalsieger startet in" value={p.cupTo} std={base.cupTo} onSet={(v) => onSet('cupTo', v)}
+            {has('replay') && <Tri label="Wiederholungsspiel in den Runden" value={p.replayRounds} std={base.replayRounds} onSet={(v) => onSet('replayRounds', v)} hint="Remis: Wiederholung mit getauschtem Heimrecht, sonst Verlängerung und Elfmeterschießen." />}
+            {has('replay') && <Tri label="Wiederholungsspiel im Finale" value={p.replayFinal} std={base.replayFinal} onSet={(v) => onSet('replayFinal', v)} />}
+            {has('cupTo') && <Pick label="Pokalsieger startet in" value={p.cupTo} std={base.cupTo} onSet={(v) => onSet('cupTo', v)}
               opts={[['cwc', 'Pokal der Pokalsieger'], ['uefa', 'Europa-Pokal / Kontinental-Liga'], ['none', 'keinem Europapokal']]}
-              hint="Gilt für das Heimatland; ist der Wettbewerb in der Saison nicht aktiv, entfällt der Platz." />
+              hint="Gilt für die Pokalsieger aller Länder Europas; ist der Wettbewerb in der Saison nicht aktiv, entfällt der Platz." />}
           </div>
-          <div className="ed-comp-ro"><span className="ed-badge">nur Anzeige</span> {base.info.join(' ')} Teilnehmerfeld, Freilose und Amateure folgen dem Ligasystem (Bereich „Ligasystem & Reformen“).</div>
+          <div className="ed-comp-ro"><span className="ed-badge">nur Anzeige</span> {base.info.join(' ')} {has('replay') ? 'Teilnehmerfeld, Hin- und Rückspiele, gesetzte Vereine und Finalort je Land und Epoche aus den eingebauten Pokaldaten.' : ''}</div>
         </div>
       )}
       {has('superFormat') && (
@@ -137,7 +137,7 @@ export function PeriodForm({ ds, def, p, onSet }: { ds: Dataset; def: CompDef; p
         note={def.id === 'cwc' ? 'Pokal der Pokalsieger: bis 1998/99 kommt der Pokalsieger über „Pokalsieger startet in“ (Landespokal); über die Liga nur ab 2021/22 (Europa-Trophäe).' : def.id === 'uefa' ? 'Ab 1999/00 zählt der Pokalsieger mit.' : undefined} />}
       {has('euroFormat') && <EuroFormatEditor p={p} base={base.euro ?? null} onSet={onSet} />}
       {has('times') && <TimesPart def={def} p={p} base={base.times} onSet={onSet} />}
-      {!has('euroFormat') && !has('replay') && !has('superFormat') && (
+      {!has('euroFormat') && !has('replay') && !has('cupTo') && !has('superFormat') && (
         <div className="ed-comp-ro"><span className="ed-badge">nur Anzeige</span> {readOnlyNote(def)} {base.info.join(' ')}</div>
       )}
     </div>
@@ -151,6 +151,7 @@ function readOnlyNote(def: CompDef): string {
     case 'uefasuper': return 'Teilnehmer und Termin fest:';
     case 'halle': return 'Hallentour, Teilnehmer und Wertung folgen den Halleneinstellungen.';
     case 'youth': return 'Format und Teilnehmer der Jugendwettbewerbe sind fest hinterlegt.';
+    case 'lcup': return 'Pokal der Liga-Vereine, im Hintergrund schlank ausgespielt (Modus fest hinterlegt):';
     case 'nat': return 'Turniere, Gastgeber und Teilnehmerzahl sind fest hinterlegt; Name erscheint in Nachrichten, Kalender und Nationaltrainer-Ansicht.';
     default: return '';
   }

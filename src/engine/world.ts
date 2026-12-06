@@ -29,6 +29,7 @@ import { seasonCoefPoints } from './coefPoints';
 import { HOME_TITLE_KEY, recordEuroTitles } from './leagueRepTitles';
 import { noteDeepPlaces, notePlaces } from './worldPlaces';
 import { cupField, enforceWorldReserves } from './worldReserves';
+import { nationalCup } from '../data/nationalCups';
 import { exchangeSecond, secondGroups } from './worldSecond';
 import { historicPromotion } from './worldHistoryPromo';
 import { deepGroupsOf, deepStrength, exchangeDeep, poolShift } from './worldDeep';
@@ -214,13 +215,16 @@ export function advanceWorldSeason(
       return fg?.length ? given(fg, g) : playLeague(g, euroClubs, winPts, r);
     }));
     const champ = t1[0];
-    const cupWinner = fx?.cup && w.meta[fx.cup] ? fx.cup : playCup(cupField(c.name, endYear - 1, [...c.tiers[0], ...c.tiers[1]]), euroClubs, r);
+    // Landespokal nur, wenn das Land in der Saison einen hatte (data/nationalCups, z. B. Brasilien erst ab 1989).
+    const cupHeld = nationalCup(c.name, endYear - 1).held;
+    const cupWinner = fx?.cup && w.meta[fx.cup] ? fx.cup
+      : cupHeld ? playCup(cupField(c.name, endYear - 1, [...c.tiers[0], ...(c.tiers[1] ?? [])]), euroClubs, r) : undefined;
     c.lastTable = t1;
     c.lastChampion = champ;
     c.lastCupWinner = cupWinner;
     c.titles[champ] = (c.titles[champ] ?? 0) + 1;
     rec.champions[c.name] = champ;
-    rec.cupWinners[c.name] = cupWinner;
+    if (cupWinner) rec.cupWinners[c.name] = cupWinner;
     (rec.tables ??= {})[c.name] = [...t1];
     notePlaces(w, endYear - 1, t1, t2g); // komplette Platzierungs-Historie je Verein (engine/worldPlaces.ts)
     deepT.forEach((gs, k) => noteDeepPlaces(w, endYear - 1, k + 3, gs));
@@ -299,6 +303,6 @@ export function advanceWorldSeason(
     const ps = w.history[i].pstats;
     if (ps) for (const k of Object.keys(ps)) if (w.countries[k.slice(0, k.lastIndexOf('|'))]?.ovs) delete ps[k];
   }
-  for (let i = 0; i < w.history.length - WORLD_TABLES_KEEP; i++) { delete w.history[i].tables; delete w.history[i].divs; delete w.history[i].cups; delete w.history[i].scorers; delete w.history[i].pstats; delete w.history[i].rel; }
+  for (let i = 0; i < w.history.length - WORLD_TABLES_KEEP; i++) { delete w.history[i].tables; delete w.history[i].divs; delete w.history[i].cups; delete w.history[i].lcups; delete w.history[i].scorers; delete w.history[i].pstats; delete w.history[i].rel; }
   return { notes, participants };
 }

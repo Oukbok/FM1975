@@ -18,7 +18,7 @@ export function StepEpoch({ d, chooseYear }: { d: NewGameDraft; chooseYear: (y: 
   const y = d.startYear;
   const ep = epochOf(y);
   const rules = eraRules(y, d.country);
-  const next = comingUp(y, COMING_ROWS);
+  const next = comingUp(y, COMING_ROWS, d.country);
   return (
     <div className="ng-epoch" data-era={eraKey(y)}>
       <section className="ng-panel ng-epoch-hero">

@@ -42,7 +42,7 @@ eq('Pokal 1990 Di/Mi', cupRoundDays(1990), [2, 3]);
 eq('Pokalendspiel samstags', cupFinalDay(1990), 6);
 eq('FA Cup (England) samstags', daysOf(matchTimesBase('cup', 1980, 'eng').kickoffs)[0], 6);
 // Datensatz
-setCompetitionOverrides({ cup: [{ from: 1960, to: 9999, kickoffs: [{ day: 'sat', time: '15:30' }, { day: 'xyz', time: '99:00' }], final: { day: 'sun', time: '16:00' } }],
+setCompetitionOverrides({ 'cup:Deutschland': [{ from: 1960, to: 9999, kickoffs: [{ day: 'sat', time: '15:30' }, { day: 'xyz', time: '99:00' }], final: { day: 'sun', time: '16:00' } }],
   ec: [{ from: 1960, to: 9999, kickoffs: [{ day: 'tue', time: '20:30' }], central: true }] });
 eq('Datensatz: Pokal samstags', cupRoundDays(1980), [6]);
 eq('Datensatz: Endspiel sonntags', cupFinalDay(1980), 0);

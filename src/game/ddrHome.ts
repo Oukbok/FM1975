@@ -13,6 +13,8 @@
 // Vereine in die gesamtdeutsche Pyramide; danach entfällt `ddrHome`.
 // =============================================================================
 import { setMatchTimesHome } from '../data/matchTimes';
+import { setHomeCupCountry } from '../data/nationalCups';
+import { setTimelineScope } from '../data/timeline';
 import { DDR_LIGA_ID, DDR_LIGA_SEEDS, DDR_OBERLIGA_ID, DDR_OBERLIGA_SEEDS } from '../data/ddr';
 import type { EuroCompId } from '../data/europe';
 import { COUNTRY_BY_CC, countryOrigin } from '../data/world/countries';
@@ -57,7 +59,9 @@ export function ddrTransferBlocker(g: Game, clubId: string, today: string): stri
 }
 
 /** Anzeige-Module (Währung, Herkunft der Spielernamen) passend zum Spielstand setzen. */
-export function applyHomeModules(g: { ddrHome?: true; homeCountry?: string; managedClubId?: string; clubs?: Record<string, { city?: string } | undefined> }): void {
+export function applyHomeModules(g: { ddrHome?: true; homeCountry?: string; managedClubId?: string; clubs?: Record<string, { city?: string } | undefined>; futureRules?: boolean }): void {
+  // Chronik: nationale Ereignisse des Heimatlandes, fiktive Zukunftsregeln nur mit der Option (data/timeline.ts).
+  setTimelineScope(g.ddrHome ? 'ger' : g.homeCountry, g.futureRules !== false);
   if (g.ddrHome) {
     setHomeCurrency('gdr'); // Mark der DDR bis 30.6.1990, danach D-Mark (data/currencies.ts)
     setHomeOrigin(countryOrigin('gdr'));
@@ -69,8 +73,7 @@ export function applyHomeModules(g: { ddrHome?: true; homeCountry?: string; mana
   setMatchTimesHome(g.ddrHome ? 'gdr' : g.homeCountry ?? 'ger'); // Spieltage & Anstoßzeiten des Heimatlandes (data/matchTimes)
   setSponsorMarket(sponsorMarketOf(g.ddrHome ? 'ger' : g.homeCountry)); // landestypische Sponsoren (data/sponsorFirmsAbroad.ts)
   setHomeNationKey(g.ddrHome ? null : COUNTRY_BY_CC[g.homeCountry ?? 'ger']?.key ?? null); // Nachfolgestaaten: Kürzel der Einheimischen (data/nationEras.ts)
-  {
-  }
+  setHomeCupCountry(g.ddrHome ? 'DDR' : COUNTRY_BY_CC[g.homeCountry ?? 'ger']?.key ?? 'Deutschland'); // Landespokal des Landes (data/nationalCups)
 }
 
 /** DDR-Ligen zum Start (Weltdaten, sonst Vereine von 1975) – gleiche Quelle für Assistent und Spiel. */

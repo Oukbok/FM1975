@@ -1,10 +1,10 @@
 import { ReactNode } from 'react';
 import Icon, { type IconName } from '../../components/Icon';
-import { TIMELINE, TIMELINE_TYPE_META, seasonStartYear } from '../../data/timeline';
+import { TIMELINE, TIMELINE_TYPE_META, activeTimeline, seasonStartYear } from '../../data/timeline';
 import { Game } from '../../game/state';
 
 // =============================================================================
-// CHRONIK — Epochen & Meilensteine des deutschen Fußballs (1975 → 2030er)
+// CHRONIK — Epochen & Meilensteine des Fußballs (1975 → 2040er), gefiltert nach Heimatland und Zukunftsregeln
 // Gemeinsame Bausteine für das große Fenster (ChronicleModal.tsx, Footer rechts)
 // und das Wiki-Kapitel „Chronik der Epochen“ (views/wiki/WikiView.tsx): Zeitleiste
 // nach Jahrzehnten mit „Heute“-Markierung, Suche über Titel/Text/Saison, je
@@ -23,7 +23,7 @@ export const CHRONICLE_WIKI_ID = 'chronicle-timeline';
 export const decadeOf = (e: TlEvent) => Math.floor(seasonStartYear(e.season) / 10) * 10;
 const STATE_LABEL: Record<ChronState, string> = { past: 'Erreicht', current: 'Aktuell', future: 'Bevorstehend' };
 
-export const chronEvents = (): TlEvent[] => [...TIMELINE].sort((a, b) => seasonStartYear(a.season) - seasonStartYear(b.season));
+export const chronEvents = (): TlEvent[] => activeTimeline().sort((a, b) => seasonStartYear(a.season) - seasonStartYear(b.season));
 
 export function chronStateOf(g: Game): (e: TlEvent) => ChronState {
   const curYear = seasonStartYear(g.season);

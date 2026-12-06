@@ -118,6 +118,9 @@
   border: 1px solid rgba(var(--ink-rgb), 0.12); border-radius: var(--ng-r); background: rgba(var(--bg-rgb), 0.35); color: var(--text); font: inherit;
 }
 .ng-toggle:hover { border-color: rgba(var(--ink-rgb), 0.3); }
+.ng-toggle-wrap { position: relative; }
+.ng-toggle-wrap > .ng-toggle { padding-right: 52px; }
+.ng-toggle-tip { position: absolute; top: 18px; right: 18px; }
 .ng-toggle-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ng-toggle-txt b, .ng-natswitch b { font: 500 19px var(--font-display); letter-spacing: 1px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 8px; }
 .ng-toggle-txt small, .ng-natswitch small { font-size: 15px; line-height: 1.4; color: var(--text-3); }
