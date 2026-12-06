@@ -289,8 +289,8 @@
   pointer-events: none;
   background: linear-gradient(180deg, rgba(var(--st-shade-rgb), 0.55) 0%, rgba(var(--st-shade-rgb), 0) 28%, rgba(var(--st-shade-rgb), 0) 72%, rgba(var(--st-shade-rgb), 0.8) 100%);
 }
-/* Spiellogo „Pitchside“ oben links (Wunsch Pascal 6.12.2026): ein Bild mit Taktiktafel, Schriftzug und
-   Nebel (freigestellt, Nebel halbtransparent). Linke Kante der Tafel fluchtet mit dem Menü (96 px). */
+/* Spiellogo „Pitchside“ oben links (Wunsch Pascal 6.12.2026): ein Bild mit Taktiktafel und Schriftzug,
+   ohne Nebel (freigestellt, Pascal 6.12.2026). Linke Kante der Tafel fluchtet mit dem Menü (96 px). */
 .st-brand {
   position: absolute;
   z-index: 3;
