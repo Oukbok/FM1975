@@ -1055,7 +1055,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
   position: fixed;
   inset: 0;
   background: rgba(var(--deep-rgb), 0.78);
-  backdrop-filter: blur(6px);
+  /* kein backdrop-filter: in der skalierten Fläche spiegelte der Weichzeichner die Kopfleiste an den unteren Rand */
   display: flex;
   align-items: center;
   justify-content: center;

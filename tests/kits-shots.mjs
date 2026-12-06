@@ -88,8 +88,8 @@ await page.screenshot({ path: `${outDir}/${pre}01_profil_ganz.png` });
 await page.locator('.cmx-modal > .mx-head > .modal-close').click(); await page.waitForTimeout(250);
 
 // 2) Vereins-Editor
-await page.locator('.hd-gear').click(); await page.waitForTimeout(150);
-await page.locator('.menu-dd-item:has-text("Editor")').click();
+await page.locator('.hd-nav-item:has-text("Verein")').first().click(); await page.waitForTimeout(400);
+await page.locator('.vd-kits-btn').click();
 await page.waitForSelector('.ce-modal');
 await page.waitForTimeout(600);
 const box0 = await sizeOf('.ce-modal');

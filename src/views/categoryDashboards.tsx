@@ -130,7 +130,7 @@ export function Sparkline({ values, height = 120 }: { values: number[]; height?:
 }
 
 // --- VEREIN -----------------------------------------------------------------
-export function VereinDashboard({ g, onGoto, onChange }: { g: Game; onGoto: (s: Screen) => void; onChange: () => void }) {
+export function VereinDashboard({ g, onGoto, onChange, onOpenKits }: { g: Game; onGoto: (s: Screen) => void; onChange: () => void; onOpenKits?: () => void }) {
   const myClub = g.clubs[g.managedClubId];
   const infra = myClub.infrastructure as unknown as Record<string, number>;
   const year = yearOf(g.calendar.currentDate);
@@ -150,6 +150,8 @@ export function VereinDashboard({ g, onGoto, onChange }: { g: Game; onGoto: (s: 
         </div>
         <Meter label="Ansehen" value={myClub.reputation} text={fmtRep(myClub.reputation)} />
         <KV k="Vereinsfarben" v={<span className="dswatch"><i style={{ background: myClub.colors.primary }} /><i style={{ background: myClub.colors.secondary }} /></span>} />
+        {/* Trikots & Wappen gestalten (Wunsch Pascal 6.12.2026: hier statt „Editor“ im Zahnrad-Menü) */}
+        {onOpenKits && <div className="vd-kits"><button type="button" className="b3 vd-kits-btn" onClick={onOpenKits}>Trikots & Wappen gestalten</button></div>}
       </DashBox>
 
       <DashBox title="Mitarbeiter" info="mitarbeiter" icon="staff" onClick={() => onGoto('staff')} right={`${fmtDM(staffCost)} / Monat`}>
