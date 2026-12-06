@@ -64,6 +64,7 @@
 [data-fs] .field-input { font-size: var(--fs-m); }
 [data-fs] .chip { font-size: var(--fs-s); }
 [data-fs] .toggle-item { font-size: var(--fs-s); }
+[data-fs] .st-brand-sub { font-size: 34px; }
 [data-fs] .st-btn { font-size: 40px; }
 [data-fs] .st-continue .k { font-size: 17.6px; }
 [data-fs] .st-continue .c { font-size: 38px; }

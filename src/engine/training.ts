@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside — Trainings-Engine (vereinfacht)
+// Pitchside Legacy — Trainings-Engine (vereinfacht)
 // Erhöht Attribute je nach Fokus; hohe Intensität -> Müdigkeit/Verletzungsrisiko.
 // =============================================================================
 

@@ -1,10 +1,10 @@
 # Desktop-Fassung (Windows, Linux/Steam Deck – Ziel Steam)
 
 Das Spiel läuft komplett ohne Server und ohne Netz. Die Hülle in `desktop/` verpackt den Build aus `dist/` mit
-Electron. Name im Fenster, Startmenü, „Programme“ und Programmdatei: **Pitchside** (`productName`, seit 6.12.2026;
-vorher „Legacy FC“, bis 12/2026 „1975 A Football Manager“). Der **Benutzerordner** (Spielstände, localStorage,
-IndexedDB) heißt ebenfalls `Pitchside`. Beim ersten Start ohne diesen Ordner kopiert `desktop/userdir.cjs` (aus
-`main.cjs` vor `app.ready`) den jüngsten alten Ordner (`Legacy FC`, sonst `1975 A Football Manager`) vollständig in `Pitchside.umzug` und benennt ihn dann in
+Electron. Name im Fenster, Startmenü, „Programme“ und Programmdatei: **Pitchside Legacy** (`productName`, seit 6.12.2026;
+vorher kurz „Pitchside“, „Legacy FC“, bis 12/2026 „1975 A Football Manager“). Der **Benutzerordner** (Spielstände, localStorage,
+IndexedDB) heißt ebenfalls `Pitchside Legacy`. Beim ersten Start ohne diesen Ordner kopiert `desktop/userdir.cjs` (aus
+`main.cjs` vor `app.ready`) den jüngsten alten Ordner (`Pitchside`, `Legacy FC`, sonst `1975 A Football Manager`) vollständig in `Pitchside Legacy.umzug` und benennt ihn dann in
 einem Schritt um (ohne Chromium-Caches und Sperrdateien, mit Hinweisdatei `umgezogen-von.txt`). Der alte Ordner
 bleibt unverändert als Sicherung; scheitert die Kopie, läuft das Spiel mit dem alten Ordner weiter und versucht es
 beim nächsten Start erneut. Test ohne Electron: `npm run test:userdir`. Unverändert bleiben
@@ -17,7 +17,7 @@ Endung `.fm1975save`.
 | `desktop/main.cjs` | Hauptprozess: Fenster, Protokoll `app://fm1975/`, Tasten, IPC, Inhaltsrichtlinie (CSP), sperrt alle Netz-Anfragen |
 | `desktop/preload.cjs` | Brücke zum Spiel (`window.fm1975Desktop`, Gegenstück `src/engine/saveStore.ts` `DesktopApi`) |
 | `desktop/saves.cjs` | Spielstände als Dateien (gzip, atomar, Sicherung) |
-| `desktop/userdir.cjs` | Benutzerordner `Pitchside`, einmaliger Umzug aus `Legacy FC` bzw. `1975 A Football Manager` |
+| `desktop/userdir.cjs` | Benutzerordner `Pitchside Legacy`, einmaliger Umzug aus `Pitchside`, `Legacy FC` bzw. `1975 A Football Manager` |
 | `desktop/sync-version.cjs` | übernimmt die Versionsnummer aus `package.json` |
 | `desktop/build/icon.png`, `icon.ico` | Programmsymbol = Taktiktafel aus dem Logo „Pitchside“ (Pascal 6.12.2026), PNG 512 × 512, ICO 16–256 px; dieselbe Tafel als Favicon `images/start/favicon-64.png`/`favicon-256.png` |
 | `fonts/` | Schriften des Spiels (woff2 + `fonts.css` + Lizenzen) – gelten für Browser **und** Desktop |
@@ -46,7 +46,7 @@ npm run dist:dir       # nur release/linux-unpacked (schnell, für den Test)
 npm run dist:win:zip   # Windows-ZIP – geht auch unter Linux ohne Wine
 ```
 - Der NSIS-Installer und die portable .exe brauchen Windows (oder funktionierendes Wine). Unter Linux ohne Wine
-  entsteht nur das ZIP (entpacken, `Pitchside.exe` starten).
+  entsteht nur das ZIP (entpacken, `Pitchside Legacy.exe` starten).
 - Steht `GH_TOKEN`/`GITHUB_TOKEN` in der Umgebung, hält electron-builder das für einen Veröffentlichungs-Lauf und
   bricht ohne Git-Repository mit „reading 'channel'“ ab → `env -u GH_TOKEN -u GITHUB_TOKEN npm run dist:linux`.
 - `npm run game` (in allen `dist:*` enthalten) baut das Spiel im Hauptordner neu – danach
@@ -57,17 +57,17 @@ npm run dist:win:zip   # Windows-ZIP – geht auch unter Linux ohne Wine
 `.github/workflows/desktop.yml` läuft bei jedem Push auf `main` (außer reinen Doku-Änderungen), bei einem Tag
 `v*` und von Hand (Actions → Desktop-Build → Run workflow). Je Plattform: `npm ci`, Typprüfung, Bauen,
 Desktop-Test (Windows nur als Hinweis), Artefakte:
-- `Pitchside-Windows-Installer-…` = `Pitchside-<version>-Setup.exe` (Installer, legt Startmenü-/Desktop-Verknüpfung an)
-- `Pitchside-Windows-Portable-…` = `Pitchside-<version>-portable.exe` (ohne Installation) + ZIP
-- `Pitchside-Linux-…` = AppImage
+- `PitchsideLegacy-Windows-Installer-…` = `PitchsideLegacy-<version>-Setup.exe` (Installer, legt Startmenü-/Desktop-Verknüpfung an)
+- `PitchsideLegacy-Windows-Portable-…` = `PitchsideLegacy-<version>-portable.exe` (ohne Installation) + ZIP
+- `PitchsideLegacy-Linux-…` = AppImage
 
 Artefakte bleiben 14 Tage (Tags 90 Tage). Ein neuer Push bricht den laufenden Build ab.
 
 **Herunterladen (ohne Vorkenntnisse):** github.com/Oukbok/FM1975 öffnen (angemeldet) → oben „Actions“ →
 links „Desktop-Build“ → obersten Lauf mit grünem Haken anklicken → ganz unten „Artifacts“ →
-„Pitchside-Windows-Installer-…“ anklicken (lädt eine ZIP) → ZIP entpacken → `Pitchside-…-Setup.exe` doppelklicken.
+„PitchsideLegacy-Windows-Installer-…“ anklicken (lädt eine ZIP) → ZIP entpacken → `PitchsideLegacy-…-Setup.exe` doppelklicken.
 Windows zeigt „Der Computer wurde durch Windows geschützt“ (Programm nicht signiert): „Weitere Informationen“ →
-„Trotzdem ausführen“. Installer durchklicken, Spiel über Startmenü/Desktop „Pitchside“ starten.
+„Trotzdem ausführen“. Installer durchklicken, Spiel über Startmenü/Desktop „Pitchside Legacy“ starten.
 
 ## Testen
 `npm run test:desktop` (im Hauptordner):
@@ -82,8 +82,8 @@ Windows zeigt „Der Computer wurde durch Windows geschützt“ (Programm nicht 
 
 ## Wo liegen die Spielstände?
 Benutzerordner der App → Unterordner `saves` (im Hauptmenü unten links „Spielstand-Ordner öffnen“; bis 12/2026 hieß der Ordner `1975 A Football Manager`, er wird beim ersten Start kopiert):
-- Windows `%APPDATA%\Pitchside\saves`
-- Linux/Steam Deck `~/.config/Pitchside/saves`
+- Windows `%APPDATA%\Pitchside Legacy\saves`
+- Linux/Steam Deck `~/.config/Pitchside Legacy/saves`
 
 | Datei | Inhalt |
 |---|---|
@@ -130,10 +130,10 @@ Spielstände liegen außerhalb des Programmordners und bleiben bei Updates und N
 - **Depots**: je eines für Windows (`desktop/release/win-unpacked`) und Linux (`desktop/release/linux-unpacked`);
   hochladen mit `steamcmd` + `app_build.vdf`/`depot_build_*.vdf` (z. B. Ordner `desktop/steam/`, Zugangsdaten
   nur als GitHub-Secret), am besten als weiterer Job im Workflow bei Tags. Für Steam die entpackten Ordner
-  nehmen, nicht Installer/AppImage. Startoption Windows `Pitchside.exe`, Linux `pitchside`.
+  nehmen, nicht Installer/AppImage. Startoption Windows `Pitchside Legacy.exe`, Linux `pitchside-legacy`.
 - **Steam Cloud** (Auto-Cloud, ohne Code): Pfad `saves/` im Benutzerordner, Muster `*.fm1975save` (optional
   `*.meta.json`; `.bak`/`.tmp` nicht) – Windows-Wurzel `WinAppDataRoaming`, Linux `LinuxXdgConfigHome`,
-  Unterordner `Pitchside/saves`. Ein Stand nach 60 Jahren ≈ 5 MB komprimiert → Kontingent z. B.
+  Unterordner `Pitchside Legacy/saves`. Ein Stand nach 60 Jahren ≈ 5 MB komprimiert → Kontingent z. B.
   1 GB / 200 Dateien.
 - **Steam Deck**: läuft mit dem Linux-Build bei 1280 × 800 (Test). Offen: Bedienung per Controller/Trackpad,
   Bildschirmtastatur für Namensfelder, „Deck Verified“-Prüfliste.

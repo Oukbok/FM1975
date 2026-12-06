@@ -84,8 +84,10 @@ export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
       <div className="st-grain" />
 
       {view === 'main' && <>
-        {/* Spiellogo „Pitchside“ mit Nebel (Wunsch Pascal 6.12.2026), Bild enthält Taktiktafel + Schriftzug */}
-        <img className="st-brand" src="assets/start/pitchside-logo.webp" alt="Pitchside" draggable={false} />
+        {/* Spiellogo mit Nebel (Wunsch Pascal 6.12.2026), Bild enthält Taktiktafel + Schriftzug „Pitchside“;
+            der Zusatz „Legacy“ des vollen Namens „Pitchside Legacy“ steht in der Titelschrift darunter. */}
+        <img className="st-brand" src="assets/start/pitchside-logo.webp" alt="Pitchside Legacy" draggable={false} />
+        <span className="st-brand-sub" aria-hidden="true">Legacy</span>
         <nav className="st-menu" aria-label="Hauptmenü">
           <button className="st-btn" data-tone="new" onClick={() => setView('new')}>Neues Spiel</button>
           <button className="st-btn" data-tone="load" onClick={() => { refreshSaves(); setView('load'); }}>

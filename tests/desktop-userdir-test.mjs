@@ -1,4 +1,4 @@
-// Umzug des Desktop-Benutzerordners „1975 A Football Manager“/„Legacy FC“ → „Pitchside“ (desktop/userdir.cjs), ohne Electron.
+// Umzug des Desktop-Benutzerordners „1975 A Football Manager“/„Legacy FC“/„Pitchside“ → „Pitchside Legacy“ (desktop/userdir.cjs), ohne Electron.
 // Aufruf: npm run test:userdir
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -71,6 +71,19 @@ const fresh = () => mkdtempSync(join(tmpdir(), 'userdir-'));
   check(r.dir === join(root, USER_DIR) && r.migratedFrom === join(root, 'Legacy FC'), 'Umzug aus „Legacy FC“');
   check(readFileSync(join(r.dir, 'saves', 'a.fm1975save'), 'utf8') === 'LEGACY', 'jüngster Stand übernommen');
   check(readFileSync(join(root, 'Legacy FC', 'saves', 'a.fm1975save'), 'utf8') === 'LEGACY', '„Legacy FC“ bleibt als Sicherung');
+  rmSync(root, { recursive: true, force: true });
+}
+
+// 6) Ordner „Pitchside“ (Name nur am 6.12.2026) liegt neben „Legacy FC“ → „Pitchside“ wird kopiert.
+{
+  const root = fresh();
+  mkdirSync(join(root, 'Legacy FC', 'saves'), { recursive: true });
+  writeFileSync(join(root, 'Legacy FC', 'saves', 'a.fm1975save'), 'LEGACY');
+  mkdirSync(join(root, 'Pitchside', 'saves'), { recursive: true });
+  writeFileSync(join(root, 'Pitchside', 'saves', 'a.fm1975save'), 'PITCH');
+  const r = prepareUserDir(root);
+  check(r.dir === join(root, USER_DIR) && r.migratedFrom === join(root, 'Pitchside'), 'Umzug aus „Pitchside“');
+  check(readFileSync(join(r.dir, 'saves', 'a.fm1975save'), 'utf8') === 'PITCH', 'Stand aus „Pitchside“ übernommen');
   rmSync(root, { recursive: true, force: true });
 }
 

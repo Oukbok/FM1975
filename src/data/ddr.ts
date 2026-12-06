@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside — DDR-LIGASYSTEM (parallele Ostliga bis 1991/92)
+// Pitchside Legacy — DDR-LIGASYSTEM (parallele Ostliga bis 1991/92)
 // =============================================================================
 // Bis zur Wiedervereinigung im Fußball (Saison 1991/92) wird die DDR-Ligapyramide
 // PARALLEL zum bundesdeutschen System geführt und – wie alle Nicht-Spielerligen –

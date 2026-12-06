@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside — LIGAREFORM-SYSTEM (datengetriebene Struktur-Migrationen)
+// Pitchside Legacy — LIGAREFORM-SYSTEM (datengetriebene Struktur-Migrationen)
 // =============================================================================
 // Historische Umbauten der deutschen Ligastruktur werden als ATOMARE Reform-
 // Datensätze abgebildet. Jede Reform beschreibt die neue Soll-Struktur der

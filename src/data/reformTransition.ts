@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside — SAISONWECHSEL DER LIGAPYRAMIDE (Auf-/Abstieg, Reformen)
+// Pitchside Legacy — SAISONWECHSEL DER LIGAPYRAMIDE (Auf-/Abstieg, Reformen)
 // =============================================================================
 // Rechnet aus den Endständen aller Divisionen die Besetzung der neuen Saison:
 // generischer Auf-/Abstieg (normalTransition) oder – zur Saison einer noch nicht

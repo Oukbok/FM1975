@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside — Nachrichten-/E-Mail-System
+// Pitchside Legacy — Nachrichten-/E-Mail-System
 // =============================================================================
 // Erzeugt und verwaltet Inbox-Nachrichten ("Nachrichten"-Bereich).
 // Jede Nachricht ist eine kleine E-Mail (Absender, Betreff, Datum, Fließtext)
