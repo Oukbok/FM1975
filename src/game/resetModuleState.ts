@@ -64,6 +64,7 @@ import { setDisplayYear } from '../ui/format';
 import { clearWorldRosters } from '../engine/euroLight';
 import { clearLeanMemo } from './worldScorers';
 import { setCompetitionDate } from '../data/competitions/overrides';
+import { resetTimelineScope } from '../data/timeline';
 
 /** Alle Module auf den Ausgangszustand (wie nach dem Laden der Seite). */
 export function resetModuleState(): void {
@@ -93,6 +94,7 @@ export function resetModuleState(): void {
   resetClubHonoursState();     // gebundener Spielstand, Spielbeginn
   resetLocalClubs();           // Stadt der Ortsvereine (Jugend)
   setFormationYear(1975);
+  resetTimelineScope();        // Chronik: Heimatland + Zukunftsregeln (applyHomeModules setzt sie wieder)
   setHomeLabel('Deutschland'); setHomeOrigin(null); setHomeNationKey(null); clearNationSync();
   setTransferSink(null);       // Transferprotokoll (hing am vorigen Spielstand)
   clearPreparedMatches();      // vorbereitete eigene Spiele (Schlüssel = Vereine + Datum)

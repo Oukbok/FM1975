@@ -54,7 +54,7 @@ Dateien sind **immer englisch** (Modderfreundlichkeit), nur die Oberfläche ist 
 | `europe.exclusions` | `{country, from, to}[]` | Europapokal-Sperren (Saison-Startjahre). |
 | `europe.clubs` | `EuroClub[]` | Ausländische Starter 1975/76: `id` mit Präfix `eu_`, `comp` ∈ `ec, cwc, uefa`. Soll: 15 / 15 / 29. |
 | `europe.firstSeasonGerman` | `{ ec[], cwc[], uefa[] }` | Deutsche Starter 1975/76 (Vereins-IDs). Soll: 1 / 1 / 3. |
-| `timeline` | `TimelineEvent[]` | `id, season ("1995/96"), year, type, title, description, effect?{pointSystem?, unlock?, attendanceBoost?}, fictional?`. |
+| `timeline` | `TimelineEvent[]` | `id, season ("1995/96"), year, type, title, description, effect?{pointSystem?, unlock?, attendanceBoost?, rules?{maxSubs?, stoppageExtra?, sinBin?, concussionSub?, goalFactor?, wageCap?, wageCapScope?("europe"/"all")}}, fictional?, countries?["ger", …]`. `rules` gilt ab der Saison bis zu einem späteren Wert; `fictional` nur mit der Spieloption „Zukünftige Regeländerungen“; `countries` = nur in diesen Heimatländern. |
 | `leagues.base` | `DivisionTarget[]` | Startpyramide: `id, tier, group, name, teamCount` (gerade). |
 | `leagues.reforms` | `LeagueReform[]` | `reformId, effectiveSeason, title, description, affectedTiers[], qualificationRule, targetStructure[]` (vollständige Pyramide). |
 | `facilities` | `FacilityData[]` | `key` (fest, siehe `FacilityKey`), `name, desc, baseCost, unlockYear?, obsoleteYear?`. Wirkung bleibt im Code. |

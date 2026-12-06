@@ -61,6 +61,8 @@ export interface NewGameDraft {
   story: string;
   /** Privatleben (Familie, Freizeit, Vermögen), Standard an. */
   privateLife: boolean;
+  /** Zukünftige Regeländerungen (fiktive Chronik ab 2027/28), Standard an. */
+  futureRules: boolean;
   /** Zusätzlich Nationaltrainer (Standard aus) + Nation (game/national/jobNations.ts) + Entlassung möglich. */
   nationalOn: boolean;
   nationalTeam: string;
@@ -167,6 +169,7 @@ export function gameOptions(d: NewGameDraft): NewGameOptions {
     managedClubId: d.clubId, manager: managerProfile(d), difficulty: d.difficulty, realisticSquads: true,
     injuriesEnabled: d.injuries, speedMs: NEW_GAME_SPEED_MS, datasetId: d.datasetId, ...realismOptions(d.realism, d.realismScope), legends: d.legends,
     ...(d.privateLife ? {} : { privateLife: false }),
+    ...(d.futureRules ? {} : { futureRules: false }),
     ...(d.startYear !== 1975 ? { startYear: d.startYear } : {}),
     ...(d.country !== 'ger' ? { country: d.country } : {}),
     ...((d.nationalOn || d.nationalOnly) && d.nationalTeam ? { nationalTeam: d.nationalTeam, ...(d.nationalSackable ? {} : { nationalSackable: false }) } : {}),

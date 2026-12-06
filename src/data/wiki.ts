@@ -117,7 +117,7 @@ Deutsche Retro-Fußballmanager-Simulation. Der Spielstand startet in der **Saiso
 - Die Umstellung erfolgt ausschließlich über den Chronik-Meilenstein „3-Punkte-Regel" beim Erreichen der Saison **1995/96** — das wirkt **real auf die Tabellenberechnung**.
 
 ## Chronik & Epochen
-- Historische Meilensteine (Rückpassregel, Meisterliga, Bosman, FFP, Torlinientechnik, VAR …) werden zur jeweiligen Saison ausgelöst — siehe **Chronik des deutschen Fußballs** (Link unten rechts in der Fußleiste; öffnet ein großes Fenster mit Suche, Sprung zur aktuellen Saison und Jahrzehnten).`,
+- Historische Meilensteine (Rückpassregel, Meisterliga, Bosman, FFP, Torlinientechnik, VAR …) werden zur jeweiligen Saison ausgelöst — siehe **Fußball-Chronik** (Link unten rechts in der Fußleiste; öffnet ein großes Fenster mit Suche, Sprung zur aktuellen Saison und Jahrzehnten).`,
   },
   {
     id: 'core-datetime',
@@ -4009,7 +4009,7 @@ Vor dem Briefing läuft ein kurzer Auftakt (etwa 6 Sekunden): Mittelkreis und Mi
 Unter **Zentrale → Briefing** findest du die Briefings aller Saisons dieses Spiels; „Briefing öffnen“ zeigt dasselbe Fenster ohne Auftakt. Alte Spielstände führen das Archiv ab der Saison, in der sie zuerst geladen werden.
 
 ## Vorschau und Chronik
-Am **2. Januar** kündigt der Verband an, was ab der nächsten Saison gilt. Die Einzelmeldungen der Chronik zum Saisonstart sind im Briefing zusammengefasst; alle Meilensteine stehen weiter in der **Chronik des deutschen Fußballs** (unten rechts in der Fußleiste).`,
+Am **2. Januar** kündigt der Verband an, was ab der nächsten Saison gilt. Die Einzelmeldungen der Chronik zum Saisonstart sind im Briefing zusammengefasst; alle Meilensteine stehen weiter in der **Fußball-Chronik** (unten rechts in der Fußleiste).`,
   },
   {
     id: 'chronicle-hall-of-fame',
@@ -5554,9 +5554,9 @@ Die Tabellen-Markierung der 1. Liga zeigt die europäische Qualifikation:
     title: 'Chronik & Epochen — Überblick',
     keywords: ['chronik', 'epoche', 'timeline', 'meilenstein', 'geschichte', 'regel', '1975', 'zeitleiste'],
     body: `## Was ist die Chronik?
-Das Spiel beginnt zum **1. Juli 1975** (Saison **1975/76**) und lässt den deutschen Fußball über die Jahrzehnte
+Das Spiel beginnt im gewählten Startjahr und lässt den Fußball deines Heimatlandes über die Jahrzehnte
 historisch mitwachsen. Alle großen Regel-, Wettbewerbs-, Rechts-, Technik- und Wirtschafts-**Meilensteine** sind in
-einer zentralen **Chronik** hinterlegt – als großes Fenster über den Link **„Chronik des deutschen Fußballs“**
+einer zentralen **Chronik** hinterlegt – als großes Fenster über den Link **„Fußball-Chronik“**
 unten rechts in der Fußleiste.
 
 Die vollständige Zeitleiste ist **auch hier im Wiki** ein eigenes Kapitel: **„Chronik der Epochen – Historische
@@ -5574,18 +5574,30 @@ Jeder Meilenstein ist einer **Auslöse-Saison** zugeordnet. Sobald diese Saison 
 In der Chronik siehst du alle Ereignisse chronologisch: **erreichte** (), das **aktuelle** und **bevorstehende**
 Meilensteine – jeweils mit Jahr, Saison, Kategorie und Beschreibung.
 
-## Die Meilensteine (1975 → 2030er)
+## Welche Meilensteine du siehst
+Die Chronik ist **international**: Spielregeln, Reglement des Welt- und Europaverbands und Technik gelten überall.
+**Nationale Ereignisse** (z. B. Privatfernsehen 1988, Hallenpokal, 50+1) erscheinen nur, wenn dein Heimatland
+passt. Die **3-Punkte-Regel** kommt in jedem Land in seinem eigenen Jahr (England 1981/82, die meisten Länder
+1995/96). Einträge mit dem Zusatz **„fiktive Zukunft“** gibt es nur, wenn beim Spielstart **Zukünftige
+Regeländerungen** an ist (siehe „Zukünftige Regeländerungen“).
+
+## Regeln mit Wirkung im Spiel (Auswahl)
 | Saison | Meilenstein | Wirkung |
 |---|---|---|
-| **1975/76** | 2-Punkte-Regel, drei Absteiger & Trikotwerbung | Startbedingungen; Trikotsponsoring freigeschaltet |
+| **1979/80** | Sperre nach Gelben Karten | nach jeder fünften Gelben in der Liga ein Spiel Pause |
+| **1990/91** | Notbremse heißt Rot | klare Torchance verhindert = Platzverweis |
+| **1991/92** | Gelb-Rote Karte | zweite Verwarnung = Platzverweis und Sperre |
+| **1991/92** | 3+2-Regel im Europapokal | Ausländer auf dem Spielberichtsbogen begrenzt |
 | **1992/93** | Rückpassregel | Torwart darf Rückpass nicht mehr aufnehmen |
-| **1992/93** | Europa-Verband Meisterliga | Wettbewerb entsteht |
-| **1995/96** | **3-Punkte-Regel** | **3 Punkte pro Sieg — verändert die Tabellenrechnung real** |
-| **1995/96** | Bosman-Urteil | ablösefreie Wechsel, EU-Transfermarkt |
-| **2010/11** | Financial Fair Play | solide Vereinsfinanzen als Auflage |
-| **2015/16** | Torlinientechnik | zweifelsfreie Tor-Entscheidung |
-| **2017/18** | Video-Assistent (1. Liga) | VAR in der 1. 1. Liga |
-| **2019/20** | Video-Assistent (2. Liga) | VAR in der 2. 1. Liga |
+| **1995/96** | 3-Punkte-Regel, drei Wechsel, Bosman-Urteil | Tabelle, Bank mit sieben Plätzen, ablösefreie Wechsel |
+| **2006/07** | Lokal ausgebildete Spieler | Kaderliste 25, Pflichtplätze für Eigengewächse |
+| **2011/12** | Finanzielles Fairplay | Verlustgrenze über drei Saisons, sonst Transfersperre |
+| **2016/17** | Regelreform | Notbremse im Strafraum meist nur Gelb |
+| **2017/18** | Video-Assistent | Überprüfungen, längere Nachspielzeit |
+| **2020/21** | Fünf Wechsel | in drei Unterbrechungen, neun Plätze auf der Bank |
+| **2022/23** | Neue Leihregeln | Höchstzahl ver- und ausgeliehener Profis |
+| **2023/24** | Nachspielzeit genau erfasst | rund zwei Minuten mehr Nachspielzeit je Spiel |
+| **2023/24** | Kaderkostenquote im Europapokal | 90 %, 2024/25 80 %, ab 2025/26 70 % des Umsatzes |
 
 ## Neue Saison starten
 Am Saisonende wird aus dem **„Weiter"-Button** oben rechts ein **„▶ Neue Saison"-Button**. Ein Klick erzeugt Spielplan,
@@ -5595,7 +5607,35 @@ aus. Kader, Finanzen und Jugendakademien bleiben erhalten (der Nachwuchs rückt 
 ## Für Entwickler: erweiterbar
 Die Chronik liegt als zentrale, leicht erweiterbare Datenstruktur in \`src/data/timeline.ts\` (Array \`TIMELINE\`). Ein neuer
 Meilenstein ist einfach ein weiterer Eintrag mit \`season\`, \`type\`, \`title\`, \`description\` und optionalem \`effect\`
-(\`pointSystem\` und/oder \`unlock\`-Feature-Flag).`,
+(\`pointSystem\`, \`attendanceBoost\`, \`rules\` für Regeländerungen mit Wirkung), \`countries\` für nationale
+Ereignisse und \`fictional\` für die erfundene Zukunft. \`ruleChangesAt(jahr)\` liefert die gültigen Regeländerungen
+(Match-Engine \`eraRules\`, Lizenz \`checkLicense\`).`,
+  },
+  {
+    id: 'chronicle-future-rules',
+    category: 'chronicle',
+    title: 'Zukünftige Regeländerungen',
+    keywords: ['zukunft', 'fiktiv', 'regeln', 'zeitstrafe', 'blaue karte', 'sechs wechsel', 'einkick', 'challenge', 'kaderkostenquote', 'gehaltsquote', 'kopfverletzung'],
+    body: `## Die Option beim Spielstart
+Im letzten Schritt „Feinschliff“ wählst du, ob es **Zukünftige Regeländerungen** gibt (Standard: an). Die Wahl gilt
+für das ganze Spiel. Bis zur Saison 2026/27 folgt die Chronik der echten Geschichte. Danach erfindet das Spiel
+plausible Änderungen – sie stehen als **„fiktive Zukunft“** in der Chronik und wirken wirklich.
+
+| Saison | Regel | Wirkung |
+|---|---|---|
+| **2027/28** | Trainer-Challenge | zwei Videobeweise je Trainer, längere Nachspielzeit |
+| **2028/29** | Kopfverletzungs-Wechsel wird Pflicht | Gehirnerschütterung = raus, der Wechsel zählt nicht |
+| **2029/30** | Blaue Karte: Zeitstrafe | etwa jede fünfte Verwarnung = zehn Minuten Unterzahl (Torhüter ausgenommen) |
+| **2030/31** | Streit um eine geschlossene Europaliga | erweiterte Meisterliga |
+| **2031/32** | Sechs Wechsel | sechs statt fünf Auswechslungen |
+| **2033/34** | Einkick statt Einwurf | etwas mehr Tore |
+| **2034/35** | Kaderkostenquote für alle Profivereine | 70 % des Umsatzes für jeden Verein der Liga, statt Verlustgrenze |
+| **2038/39** | Klimaauflagen für Stadien | – |
+| **2042/43** | Weltweite Streaming-Rechte | – |
+
+## Ausgeschaltet
+Ohne Zukunftsregeln bleibt es dauerhaft bei den Regeln der Saison 2026/27: fünf Wechsel, Kaderkostenquote nur im
+Europapokal. Fiktive Ereignisse erscheinen weder als Nachricht noch im Briefing oder in der Chronik.`,
   },
   {
     id: 'chronicle-three-point',
@@ -5607,7 +5647,8 @@ Das Punktesystem ist **historisch automatisch** und **nicht mehr manuell wählba
 klassische **2-Punkte-Regel** (Sieg 2, Remis 1) – und sie bleibt bis einschließlich Saison **1994/95** aktiv.
 
 Mit Beginn der Saison **1995/96** stellt die Chronik automatisch auf die **3-Punkte-Regel** um: **3 Punkte** pro Sieg,
-weiterhin **1** für ein Remis. 
+weiterhin **1** für ein Remis. Andere Heimatländer stellen in ihrem eigenen Jahr um (z. B. England 1981/82); die Chronik
+zeigt den Wechsel dann in diesem Jahr.
 
 ## Reale Auswirkung auf die Tabelle
 Die Umstellung ist **kein reiner Text**: Beim Auslösen des Meilensteins wird das aktive Punktesystem gesetzt **und die

@@ -232,7 +232,11 @@ export function card(sim: MatchSim, T: TeamState, m: MPlayer, sev: number, notbr
     sendOff(sim, T, m, 'yellowRed');
   } else {
     m.yellow++; m.impact -= 0.15; T.stats.yellow++;
-    sim.emit('card', { side: T.side, player: m.id, card: 'yellow' });
+    // Zeitstrafe (Chronik „Blaue Karte“, nur mit Zukunftsregeln): ein Teil der Verwarnungen schickt den
+    // Spieler zehn Minuten vom Platz (Torhüter ausgenommen). Würfel nur, wenn die Regel gilt.
+    const binned = sim.era.sinBin > 0 && m.group !== 'GK' && rng() < sim.era.sinBin;
+    if (binned) { m.onPitch = false; m.sinBin = 10; lineupChanged(T); sim.incident(0.5); }
+    sim.emit('card', { side: T.side, player: m.id, card: 'yellow', ...(binned ? { detail: 'zeitstrafe' } : {}) });
   }
 }
 
@@ -273,15 +277,17 @@ export function maybeInjury(sim: MatchSim, T: TeamState, O: TeamState): void {
   sim.injuryInfo.set(cand.id, { code: def.id, days });
   cand.injured = true;
   sim.incident(1.5);
+  // Kopfverletzungs-Wechsel (Chronik, fiktiv ab 2028/29): Verdacht auf Gehirnerschütterung = raus, Wechsel zählt nicht.
+  const free = sim.era.concussionSub && def.type === 'concussion';
   // Leicht angeschlagen: spielt manchmal weiter (Wurf vor der Meldung, damit die Reihenfolge der Zufallszahlen gleich bleibt)
-  const playsOn = severity === 'minor' && sim.rng() < 0.45;
+  const playsOn = severity === 'minor' && sim.rng() < 0.45 && !free;
   // Menschlicher Trainer ohne Co-Trainer-Wechsel: der Verletzte humpelt weiter, bis du reagierst (Textmodus hält an).
-  const waits = !playsOn && T.human && !!T.coach && !T.coach.autoSubs && sim.subsLeft(T) > 0;
+  const waits = !playsOn && !free && T.human && !!T.coach && !T.coach.autoSubs && sim.subsLeft(T) > 0;
   sim.emit('injury', { side: T.side, player: cand.id, severity, detail: waits ? 'wartet' : undefined });
   if (playsOn) { cand.energy = Math.max(20, cand.energy - 15); T.dirty = true; return; }
   if (waits) { cand.energy = Math.min(cand.energy, 35); cand.cond *= 0.9; T.dirty = true; return; }
-  const rep = sim.subsLeft(T) > 0 ? sim.bestReplacement(T, cand) : undefined;
-  if (rep) sim.substitute(T.side, cand.id, rep.id, 'verletzt');
+  const rep = sim.subsLeft(T) > 0 || free ? sim.bestReplacement(T, cand) : undefined;
+  if (rep) sim.substitute(T.side, cand.id, rep.id, 'verletzt', free);
   else { cand.onPitch = false; cand.minuteOut = sim.minute; lineupChanged(T); }
 }
 

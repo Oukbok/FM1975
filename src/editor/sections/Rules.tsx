@@ -35,7 +35,7 @@ export function TimelineSection({ ds, onChange }: P) {
         { label: 'Ereignis', render: (r) => <span className="ed-nm-t">{r.title}</span> },
         { label: 'Art', cls: 'c-t', render: (r) => <span className="ed-dim">{typeLabel(r.type)}</span> },
       ]}
-      explain={<>Meilensteine erscheinen zu Saisonbeginn als Nachricht und in der Chronik. Mit einem <b>Effekt</b> verändern sie das Spiel: Punkteregel umstellen, ein Feature freischalten (z. B. Trikotwerbung) oder die Zuschauer anheben. „Fiktiv“ markiert erfundene Zukunft.</>}
+      explain={<>Meilensteine erscheinen zu Saisonbeginn als Nachricht und in der Chronik. Mit einem <b>Effekt</b> verändern sie das Spiel: Punkteregel umstellen, die Zuschauer anheben oder eine <b>Regeländerung</b> (Wechsel, Nachspielzeit, Zeitstrafe, Kaderkostenquote). „Fiktiv“ markiert erfundene Zukunft (nur mit der Option „Zukünftige Regeländerungen“), „Nur in Ländern“ nationale Ereignisse.</>}
       groups={[
         { title: 'Ereignis', cols: [
           { key: 'title', label: 'Titel' },
@@ -44,12 +44,23 @@ export function TimelineSection({ ds, onChange }: P) {
           { key: 'type', label: 'Art', type: 'select', options: TYPE_OPTS },
           { key: 'description', label: 'Beschreibung', type: 'longtext' },
           { key: 'fictional', label: 'Fiktiv (erfundene Zukunft)', type: 'bool' },
+          { key: 'countries', label: 'Nur in Ländern', type: 'list', optional: true, hint: 'Länderkürzel mit Komma, z. B. ger, eng; leer = überall' },
         ] },
         { title: 'Wirkung im Spiel', explain: 'Leer = nur Nachricht und Chronik.', cols: [
           { key: 'effect.pointSystem', label: 'Punkteregel', type: 'select', optional: true, emptyLabel: 'unverändert',
             options: [{ value: '2-point', label: '2 Punkte je Sieg' }, { value: '3-point', label: '3 Punkte je Sieg' }] },
           { key: 'effect.unlock', label: 'Schaltet frei', optional: true, hint: 'Feature-Schlüssel, z. B. shirt_sponsorship' },
           { key: 'effect.attendanceBoost', label: 'Zuschauer +', type: 'number', optional: true, step: 0.01, hint: 'Anteil, 0,05 = +5 %' },
+        ] },
+        { title: 'Regeländerung', explain: 'Gilt ab dieser Saison, bis ein späterer Eintrag den Wert ändert. Fiktive Einträge nur mit „Zukünftige Regeländerungen“.', cols: [
+          { key: 'effect.rules.maxSubs', label: 'Auswechslungen', type: 'number', optional: true, hint: 'je Spiel, z. B. 6' },
+          { key: 'effect.rules.stoppageExtra', label: 'Nachspielzeit +', type: 'number', optional: true, step: 0.1, hint: 'Minuten je Spiel' },
+          { key: 'effect.rules.sinBin', label: 'Zeitstrafen-Anteil', type: 'number', optional: true, step: 0.05, hint: 'Anteil der Gelben, 0,3 = 30 %' },
+          { key: 'effect.rules.concussionSub', label: 'Kopfverletzungs-Wechsel extra', type: 'bool' },
+          { key: 'effect.rules.goalFactor', label: 'Torgefahr ×', type: 'number', optional: true, step: 0.01, hint: '1,03 = +3 %' },
+          { key: 'effect.rules.wageCap', label: 'Kaderkostenquote', type: 'number', optional: true, step: 0.05, hint: '0,7 = 70 % des Umsatzes' },
+          { key: 'effect.rules.wageCapScope', label: 'Quote gilt für', type: 'select', optional: true, emptyLabel: 'Europapokal',
+            options: [{ value: 'europe', label: 'Europapokal-Teilnehmer' }, { value: 'all', label: 'alle Vereine der Liga' }] },
         ] },
         { title: 'Kennung', cols: [{ key: 'id', label: 'ID', hint: 'Eindeutig; Spielstände merken sich ausgelöste IDs' }] },
       ]}
