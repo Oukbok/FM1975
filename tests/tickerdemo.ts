@@ -21,7 +21,7 @@ while (!sim.finished) {
   if (evs.some((e) => e.kind === 'halftime')) sim.teamTalk('home', 'predigt');
   for (const l of nar.narrate(evs)) {
     n++;
-    console.log(l.minute.padStart(6), l.suspense ? `[~~~~ → ${l.text}]` : l.text);
+    console.log(l.minute.padStart(6), l.danger ? ['', 'A', 'G', 'C'][l.danger] : ' ', l.suspense ? `[~~~~ → ${l.text}]` : l.text);
   }
 }
 console.log('Zeilen', n, 'Endstand', sim.home.goals, ':', sim.away.goals);

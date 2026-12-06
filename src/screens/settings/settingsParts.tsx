@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 // =============================================================================
 // EINSTELLUNGEN – Bausteine (Zeile, Schalter, Segmente, Regler)
-// Look: Papierfenster wie Briefing/Vorschau (CSS 31-settings.css).
+// Look: Papierfenster wie Briefing/Vorschau, Bedienelemente im Look „Formular“ (CSS 31-settings.css).
 // =============================================================================
 
 /** Eine Einstellung: links Titel + Erklärung, rechts das Bedienelement (feste Spalte). */
@@ -34,13 +34,12 @@ export function SetGroup({ title, children }: { title: string; children: ReactNo
   );
 }
 
-/** Schalter an/aus (Papier-Look, Akzent nur im eingeschalteten Zustand). */
+/** An/aus als Kästchen im Look „Formular“ (Regel PR #189: An-aus = `.chk`, nie rot gefüllt). */
 export function Switch({ on, onChange, disabled, label }: { on: boolean; onChange: (v: boolean) => void; disabled?: boolean; label?: string }) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled}
-      className={`stw-sw${on ? ' on' : ''}`} onClick={() => onChange(!on)}>
-      <span className="stw-sw-k" />
-      <span className="stw-sw-l">{on ? 'An' : 'Aus'}</span>
+    <button type="button" role="checkbox" aria-checked={on} aria-label={label} disabled={disabled}
+      className={`chk stw-chk${on ? ' on' : ''}`} onClick={() => onChange(!on)}>
+      An
     </button>
   );
 }

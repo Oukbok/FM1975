@@ -13,11 +13,7 @@
   --focus-ring: rgba(var(--navy-ink-rgb), 0.85);
 }
 .ed-brand { position: relative; height: 100px; flex: none; border-bottom: 1px solid var(--navy-line); overflow: hidden; }
-.ed-brand-img { position: absolute; left: 2px; top: 0; width: 264px; height: auto; user-select: none; pointer-events: none; }
-.ed-brand-sub {
-  position: absolute; right: 22px; top: 58px; font-family: var(--font-display); font-weight: 600; font-size: 13px;
-  letter-spacing: 6px; margin-right: -6px; text-transform: uppercase; color: var(--logo-sage-light); transform: skewX(-10deg);
-}
+.ed-brand-img { position: absolute; left: 18px; top: 12px; width: 236px; height: auto; user-select: none; pointer-events: none; }
 .ed-brand-tool {
   position: absolute; left: 22px; bottom: 9px; font-family: var(--font-display); font-weight: 600; font-size: 12px;
   letter-spacing: 2.4px; text-transform: uppercase; color: var(--navy-ink-2);
@@ -126,8 +122,7 @@
 }
 @media (max-width: 1280px) {
   .ed-sidebar { width: 236px; }
-  .ed-brand-img { width: 232px; }
-  .ed-brand-sub { top: 51px; font-size: 12px; }
+  .ed-brand-img { left: 16px; width: 204px; }
   .ed-search-g, .ed-quick .ed-search-g { width: 240px; }
 }
 

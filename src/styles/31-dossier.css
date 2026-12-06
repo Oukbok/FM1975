@@ -14,6 +14,7 @@
   --navy: #1b2a44;           /* gleicher Wert wie AKTE_NAVY in ui/clubAccent.ts */
   --navy-2: #12203a;
   --navy-line: rgba(255, 255, 255, 0.14);
+  --navy-hover: #263a5c;     /* Box-Kopf als Link beim Zeigen (DashBox onTitle) */
   --navy-ink: #ffffff;
   --navy-ink-2: rgba(255, 255, 255, 0.72);
   --navy-ink-rgb: 255, 255, 255;  /* Überlagerungen auf Dunkelblau bzw. in gezeichneten Hallenbildern */
@@ -236,6 +237,13 @@ body { background: var(--paper-page); }
 .dbox > .dxh .dxh-title { color: var(--navy-ink); font-size: var(--fs-2xl); letter-spacing: 1px; }
 .dbox > .dxh .dxh-right { color: var(--navy-ink-2); }
 .dbox > .dxh .itip, .dbox > .dxh .info-tip { color: var(--navy-ink-2); }
+/* Box-Kopf als Link zur vollständigen Seite (Wunsch Pascal 12/2026, DashBox `onTitle`):
+   kleiner Pfeil hinter dem Titel, beim Zeigen etwas hellerer Kopf und Pfeil rückt vor. */
+.dxh.dxh-link { cursor: pointer; transition: background-color 0.12s; }
+.dxh-link .dxh-arrow { display: inline-block; vertical-align: middle; margin: -2px 0 0 6px; opacity: 0.6; transition: transform 0.12s, opacity 0.12s; }
+.dxh-link:hover .dxh-arrow, .dxh-link:focus-visible .dxh-arrow { opacity: 1; transform: translateX(3px); }
+.dbox > .dxh.dxh-link:hover, .dbox > .dxh.dxh-link:focus-visible { background: var(--navy-hover); }
+.dxh-link:focus-visible { outline: 2px solid var(--navy-ink-2); outline-offset: -2px; }
 
 /* Überschriften in Sofia Sans, Großbuchstaben */
 .dxh-title, .page-head-title, .card-title, .mx-head h2, .modal h2, .modal-title, h1, h2 { font-weight: 700; }

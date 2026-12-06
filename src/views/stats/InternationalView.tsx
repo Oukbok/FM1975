@@ -7,6 +7,7 @@ import { inEuroCup } from '../../game/euroFixture';
 import { Game } from '../../game/state';
 import { SubTabsPage, useSubTab } from '../../ui/SubTabs';
 import { CoefficientPage } from './CoefficientPage';
+import { RepRankPage } from './RepRankPage';
 import { CompetitionPage } from './competition/CompetitionPage';
 import { SuperCupView } from './SuperCupView';
 import { WorldCupsView } from './world/WorldCupsView';
@@ -19,10 +20,11 @@ import { WorldCupsView } from './world/WorldCupsView';
 //   Kontinental-Liga, Europa-Trophäe) = Baum/Runden + Bestenlisten (competition/CompetitionPage.tsx
 //   mit festem Wettbewerb `lockKey` und gemeinsamer Saison), Wettbewerbe ohne Ausgabe in der
 //   Saison fehlen; dann Europäischer Gipfelpokal (SuperCupView scope 'euro', ab 1975),
-//   Welt (world/WorldCupsView.tsx) und Fünfjahreswertung (CoefficientPage.tsx).
+//   Welt (world/WorldCupsView.tsx), Fünfjahreswertung (CoefficientPage.tsx) und Ruf aller Länder
+//   nach Ligaruf (RepRankPage.tsx).
 // Sommer-/Intertoto-Wettbewerbe gibt es im Spiel nicht (Europapokale = ec/cwc/uefa).
 // =============================================================================
-type IntlTab = EuroCompId | 'esuper' | 'welt' | 'coef';
+type IntlTab = EuroCompId | 'esuper' | 'welt' | 'coef' | 'ruf';
 
 /** Reihenfolge der Europapokale in einer Saison (wie game/coefficients.ts). */
 const order = (y: number): EuroCompId[] => (y + 1 <= 1998 ? ['ec', 'cwc', 'uefa'] : ['ec', 'uefa', 'cwc']);
@@ -41,7 +43,7 @@ export function InternationalView({ g, onWatch, onReplayDraw }: { g: Game; onWat
   }, [g, homeC, season, src, y]);
   const mine = (['ec', 'cwc', 'uefa'] as const).find((k) => inEuroCup(g.euroCups?.[k], g.managedClubId));
   const [tabState, setTab] = useSubTab<IntlTab>('intl-tab', mine ?? 'ec');
-  const fixed: IntlTab[] = ['esuper', 'welt', 'coef'];
+  const fixed: IntlTab[] = ['esuper', 'welt', 'coef', 'ruf'];
   // Reiter, den es in der gewählten Saison nicht gibt (oder alter Wert „europa“): erster Europapokal.
   const tab: IntlTab = comps.some((c) => c.id === tabState) || (fixed.includes(tabState) && (tabState !== 'esuper' || y >= UEFA_SUPER.from))
     ? tabState : comps[0]?.id ?? 'welt';
@@ -50,11 +52,13 @@ export function InternationalView({ g, onWatch, onReplayDraw }: { g: Game; onWat
     ...(y >= UEFA_SUPER.from ? [{ id: 'esuper' as IntlTab, label: uefaSuperName(y) }] : []),
     { id: 'welt' as IntlTab, label: 'Welt' },
     { id: 'coef' as IntlTab, label: 'Fünfjahreswertung' },
+    { id: 'ruf' as IntlTab, label: 'Ruf' },
   ];
   return (
     <SubTabsPage tabs={tabs} active={tab} onSelect={setTab}>
       {tab === 'welt' ? <WorldCupsView g={g} onWatch={onWatch} />
         : tab === 'coef' ? <CoefficientPage g={g} />
+        : tab === 'ruf' ? <RepRankPage g={g} />
           : tab === 'esuper' ? <SuperCupView g={g} scope="euro" season={season} />
             : <CompetitionPage key={tab} g={g} start="euro" onWatch={onWatch} lockKey={tab} season={season} onSeason={setSeason}
               onReplayDraw={onReplayDraw ? (comp, ri) => { if (comp !== 'cup') onReplayDraw(comp, ri); } : undefined} />}

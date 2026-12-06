@@ -221,10 +221,12 @@ export const CHANCES: Grammar = {
   after_owngoal_home: [
     '#publikum# #laut#!', 'Die Heimfans feiern das Geschenk.', '{p} sinkt zu Boden und schlägt die Hände vors Gesicht.',
     '{p} kann es nicht fassen.', 'Ein Mitspieler hebt {p} auf und klopft ihm auf die Schulter.', 'Riesenjubel bei {t} – auch wenn {o} kräftig mitgeholfen hat.',
+    'Die Kurve singt den Namen von {p} – höhnisch.', '{k} schimpft lautstark mit seiner Abwehr.', 'So ein Tor schenkt man sich nicht oft.', '{tn} nimmt das Geschenk dankend an.',
   ],
   after_owngoal_away: [
     '#stille#', 'Nur in der Gästeecke wird gefeiert.', '{p} sinkt zu Boden und schlägt die Hände vors Gesicht.',
     '{p} kann es nicht fassen.', 'Pfiffe von den Rängen – {p} starrt ins Leere.',
+    '{k} schimpft lautstark mit seiner Abwehr.', 'Im Stadion wird es still.', '{tn} nimmt das Geschenk dankend an.', 'Ein bitterer Moment für {p}.', 'Die Heimfans trauen ihren Augen nicht.',
   ],
   after_goal_away: ['#stille#', '{tn} jubelt vor dem Gästeblock.', 'Nur in der Gästeecke wird gefeiert.', '{p} legt den Finger an die Lippen – die Heimfans pfeifen.'],
   after_goal_ctx: [

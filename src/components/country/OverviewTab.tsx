@@ -9,6 +9,7 @@ import { DashBox, Empty, KV, Meter } from '../../ui/DashPage';
 import { vColor } from '../../ui/format';
 import { fmtCoef } from '../../game/coefficients';
 import { presetSubTab } from '../../ui/SubTabs';
+import { presetCompetition } from '../../views/stats/competition/CompetitionPage';
 import { TeamName } from '../../views/stats/competition/parts';
 import { NatRow, type CountryTabProps } from './parts';
 import { CtChampBox, CtClubsBox, CtCupBox } from './ContinentBoxes';
@@ -17,7 +18,7 @@ import { nationExists } from '../../data/nationalTeams';
 
 const sign = (d: number) => `${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d).toFixed(0)}`;
 
-export default function OverviewTab({ g, c, pyramid, onGoto }: CountryTabProps) {
+export default function OverviewTab({ g, c, pyramid, onGoto, onTab }: CountryTabProps) {
   const facts = countryFacts(g, c);
   const rep = countryRep(g, c);
   const holders = useMemo(() => countryHolders(g, c), [g, c]);
@@ -30,10 +31,16 @@ export default function OverviewTab({ g, c, pyramid, onGoto }: CountryTabProps) 
   const last = holders.find((h) => h.champ);
   const lastCup = holders.find((h) => h.cup);
   const record = titleCounts(holders).filter((x) => x.champ > 0).slice(0, 3);
+  // Box-Köpfe führen zur vollständigen Ansicht (Wunsch Pascal 12/2026): im Fenster über die Reiter,
+  // sonst zur Seite unter Wettbewerbe.
+  const tab = (t: Parameters<NonNullable<typeof onTab>>[0], tip: string) => (onTab ? { onTitle: () => onTab(t), titleTip: tip } : {});
+  const toCoef = onGoto ? { onTitle: () => { presetSubTab('intl-tab', 'coef'); onGoto('international'); }, titleTip: 'Ganze Fünfjahreswertung (Wettbewerbe › International)' } : {};
+  const toLeague = leagues && onGoto ? { onTitle: () => { presetCompetition(leagues.season, leagues.preset); onGoto('table'); }, titleTip: 'Ganze Liga (Wettbewerbe › Liga)' } : tab('leagues', 'Alle Ligen des Landes');
+  const tp = { g, c, pyramid, onGoto, onTab };
 
   return (
     <>
-      <DashBox title="Steckbrief" info="laenderprofil">
+      <DashBox title="Steckbrief" info="laenderprofil" {...tab('system', 'Ligensystem des Landes')}>
         <KV k="Land" v={<span data-nolink>{c.name}</span>} strong />
         <KV k="Kürzel" v={c.code} />
         <KV k="Kontinent" v={facts.conf ?? 'keine Daten'} />
@@ -43,7 +50,7 @@ export default function OverviewTab({ g, c, pyramid, onGoto }: CountryTabProps) 
         <KV k="Ligen im Spiel" v={facts.ligen} />
       </DashBox>
 
-      {c.kind === 'continent' ? <CtCupBox g={g} c={c} pyramid={pyramid} /> : <DashBox title="Fünfjahreswertung" info="fuenfjahreswertung" right={rep?.rank ? `Rang ${rep.rank}` : undefined}>
+      {c.kind === 'continent' ? <CtCupBox {...tp} /> : <DashBox title="Fünfjahreswertung" info="fuenfjahreswertung" right={rep?.rank ? `Rang ${rep.rank}` : undefined} {...(rep?.rank ? toCoef : {})}>
         {rep ? <>
           <KV k="Platz" v={rep.rank ? `${rep.rank}. von ${rep.of}${rep.coef != null ? ` · ${fmtCoef(rep.coef)} Punkte` : ''}` : 'keine Daten'} strong />
           {rep.rank != null && <div className="cnx-coef-seasons" title="Punkte der letzten fünf Saisons, die laufende live">
@@ -59,10 +66,10 @@ export default function OverviewTab({ g, c, pyramid, onGoto }: CountryTabProps) 
         </> : <Empty icon="international">{c.kind === 'none' ? 'Keine Liga im Spiel – deshalb kein Ligaruf und keine Fünfjahreswertung.' : `${c.name} besteht in dieser Saison nicht – kein Ligaruf, keine Fünfjahreswertung.`}</Empty>}
       </DashBox>}
 
-      <WorldRankBox g={g} c={c} />
+      <WorldRankBox g={g} c={c} onGoto={onGoto} />
 
-      {c.kind === 'continent' ? <><CtChampBox g={g} c={c} pyramid={pyramid} /><CtClubsBox g={g} c={c} pyramid={pyramid} /></> : <>
-      <DashBox title="Meister & Pokal" right={leagues?.season}>
+      {c.kind === 'continent' ? <><CtChampBox {...tp} /><CtClubsBox {...tp} /></> : <>
+      <DashBox title="Meister & Pokal" right={leagues?.season} {...(c.kind === 'none' ? {} : tab('leagues', 'Alle Meister und Pokalsieger'))}>
         {holders.length || leader ? <>
           {leader && <KV k="Tabellenführer" v={<TeamName g={g} id={leader} season={g.season} size={18} />} strong />}
           {last && <KV k={`Meister ${last.season}`} v={<TeamName g={g} id={last.champ!} season={last.season} size={18} />} strong={!leader} />}
@@ -74,7 +81,7 @@ export default function OverviewTab({ g, c, pyramid, onGoto }: CountryTabProps) 
         </> : <Empty icon="trophy">{c.kind === 'none' ? 'Keine Liga im Spiel.' : 'Noch keine Meister bekannt.'}</Empty>}
       </DashBox>
 
-      <DashBox title="Beste Vereine" right={clubs.length ? 'Ø Stärke' : undefined}>
+      <DashBox title="Beste Vereine" right={clubs.length ? 'Ø Stärke' : undefined} {...(clubs.length ? toLeague : {})}>
         {clubs.length ? (
           <div className="cnx-list">
             {clubs.map((x, i) => (
@@ -89,7 +96,7 @@ export default function OverviewTab({ g, c, pyramid, onGoto }: CountryTabProps) 
       </DashBox>
       </>}
 
-      <DashBox title="Beste Spieler" info="laenderprofilSpieler">
+      <DashBox title="Beste Spieler" info="laenderprofilSpieler" {...(c.nation ? tab('squad', 'Nationalkader mit allen Kandidaten') : {})}>
         {players.length ? <div className="cnx-list">{players.map((p, i) => <NatRow key={p.id} g={g} p={p} rank={i + 1} />)}</div>
           : <Empty icon="squad">Keine Spieler dieser Nationalität in der Spielwelt{c.nation && !nationExists(c.nation, parseInt(g.season.slice(0, 4), 10)) ? ' – das Land besteht nicht mehr' : ''}.</Empty>}
       </DashBox>
