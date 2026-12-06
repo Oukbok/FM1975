@@ -79,6 +79,93 @@ export interface PcFacts {
   out?: boolean; won?: boolean;
   /** Gegner aus einer tieferen Liga (Pokal). */
   underdog?: boolean;
+  // ---- Alltag (Ausbau 12/2026): damit auch gewöhnliche Ligaspiele eigene Fragen haben
+  /** Wer ist Favorit (Ansehen + Tabelle)? */
+  favorite?: 'own' | 'opp' | 'even';
+  /** Saisonabschnitt der Liga: erstes Drittel, Mitte, letztes Drittel. */
+  seasonPart?: 'early' | 'mid' | 'late';
+  /** Nächster Spieltag (gespielte Ligaspiele + 1). */
+  round?: number;
+  /** Letztes Ligaspiel: Sieg, Remis, Niederlage, mit Ergebnis aus eigener Sicht. */
+  lastRes?: 'w' | 'd' | 'l'; lastScore?: string;
+  /** Hinspiel gegen denselben Gegner in dieser Saison (Liga). */
+  firstLeg?: 'w' | 'd' | 'l'; firstLegScore?: string;
+  /** Spiele ohne Niederlage in Folge (eigene, Liga). */
+  unbeaten?: number;
+  /** Spiel unter der Woche (Dienstag bis Donnerstag). */
+  midweek?: boolean;
+  /** Monat 1–12. */
+  month?: number;
+  /** Merkmale der Saison (Tabelle): bester/schwacher Angriff, sichere/wacklige Abwehr. */
+  flags?: PcFlag[];
+  /** Neuzugang dieser Saison, Kapitän, Stammtorwart. */
+  newSigning?: { id: string; name: string };
+  captain?: { id: string; name: string };
+  keeper?: { id: string; name: string };
+}
+
+export type PcFlag = 'topAttack' | 'bluntAttack' | 'tightDefense' | 'leakyDefense';
+
+/** Fakten, die vorhanden sein müssen bzw. nicht dürfen (`has`/`not` in `PcWhen`). */
+export type PcHas = PcFlag | 'scorer' | 'injured' | 'youngster' | 'drought' | 'hero' | 'sentOff' | 'newSigning' | 'captain' | 'keeper' | 'out' | 'won' | 'opp' | 'table';
+
+/** Spieler, um den es in der Frage geht ({spieler}). */
+export type PcAbout = 'scorer' | 'injured' | 'youngster' | 'drought' | 'hero' | 'sentOff' | 'newSigning' | 'captain' | 'keeper';
+
+/** Zahl {n} der Frage. */
+export type PcNumber = 'oppUnbeaten' | 'streak' | 'losses' | 'winless' | 'unbeaten' | 'drought' | 'goals' | 'age' | 'heroGoals'
+  | 'round' | 'points' | 'pos' | 'oppPos' | 'injuryWeeks' | 'margin' | 'gf' | 'ga';
+
+/**
+ * Bedingung einer Frage als Daten (englische Schlüssel, Datensatz/Editor, Modder): alle gesetzten
+ * Felder müssen passen. Fehlt ein Wert in der Lage (z. B. kein Tabellenplatz), passt eine Grenze darauf nicht.
+ */
+export interface PcWhen {
+  /** Kalenderjahre von–bis (einschließlich). */
+  years?: [number, number];
+  media?: PcFacts['media'][];
+  comp?: ('league' | 'cup' | 'europe')[];
+  home?: boolean; derby?: boolean; bigDerby?: boolean; ko?: boolean; final?: boolean; opener?: boolean; underdog?: boolean; midweek?: boolean;
+  favorite?: ('own' | 'opp' | 'even')[];
+  seasonPart?: ('early' | 'mid' | 'late')[];
+  months?: number[];
+  /** Letztes Ligaspiel bzw. Hinspiel gegen diesen Gegner. */
+  last?: ('w' | 'd' | 'l')[];
+  firstLeg?: ('w' | 'd' | 'l')[];
+  posMin?: number; posMax?: number;
+  /** Höchstens n Plätze vom Tabellenende (1 = Letzter). */
+  bottomMax?: number;
+  /** Mindestens n Plätze vom Tabellenende entfernt (Mittelfeld/oben). */
+  bottomMin?: number;
+  oppPosMin?: number; oppPosMax?: number;
+  streakMin?: number; streakMax?: number; winlessMin?: number; unbeatenMin?: number; oppUnbeatenMin?: number;
+  boardMin?: number; boardMax?: number; fansMin?: number; fansMax?: number; mediaMin?: number; mediaMax?: number;
+  /** Tabellenplatz mindestens n schlechter bzw. besser als vom Vorstand erwartet. */
+  belowTargetMin?: number; aboveTargetMin?: number;
+  /** Nach dem Spiel: Tordifferenz, eigene Tore, Gegentore. */
+  marginMin?: number; marginMax?: number; gfMin?: number; gfMax?: number; gaMin?: number; gaMax?: number;
+  has?: PcHas[];
+  not?: PcHas[];
+}
+
+/** Antwort als Daten (wie `PcAnswerT`). */
+export type PcAnswerDef = PcAnswerT;
+
+/**
+ * Frage als Daten (data/pressConf/pool/*.json, Datensatz-Feld `pressQuestions`). Wird zu `PcQuestionT` übersetzt.
+ * Antworten: mindestens drei; sind es mehr, zeigt die Runde drei davon (verschiedene Töne, sicher und mutig gemischt).
+ */
+export interface PressQuestionDef {
+  id: string;
+  topic: string;
+  phase: 'pre' | 'post' | 'any';
+  /** Gewicht, wenn die Bedingung passt (Standard 1; Alltag 1, besondere Lage 3–10). */
+  weight?: number;
+  when?: PcWhen;
+  about?: PcAbout;
+  n?: PcNumber;
+  ask: string[];
+  answers: PcAnswerDef[];
 }
 
 /** Vorlage einer Frage. */
@@ -95,12 +182,14 @@ export interface PcQuestionT {
   answers: PcAnswerT[];
   /** Platzhalter {spieler}: um welchen Spieler es geht. */
   about?: (f: PcFacts) => { id: string; name: string } | undefined;
+  /** Zahl {n}. */
+  num?: (f: PcFacts) => number | undefined;
 }
 
 /** Fertige Antwort im Bildschirm. */
 export interface PcAnswer { tone: PcTone; text: string; fx: PcEffect; react: string; head: string; key: string }
 /** Fertige Frage im Bildschirm. */
-export interface PcQuestion { id: string; text: string; reporter: PcReporter; answers: PcAnswer[]; playerId?: string; playerName?: string }
+export interface PcQuestion { id: string; text: string; /** Schlüssel der gewählten Fragefassung (Wiederholungsschutz). */ askKey?: string; reporter: PcReporter; answers: PcAnswer[]; playerId?: string; playerName?: string }
 export interface PcReporter { id: string; name: string; outlet: string; kind: 'zeitung' | 'radio' | 'tv' | 'netz' }
 
 /** Anlass einer Pressekonferenz. */
@@ -155,6 +244,8 @@ export interface PressConfState {
   last?: string;
   /** Saison und Anzahl darin. */
   season?: string; count?: number; majors?: number;
+  /** Alltagsrunden (Anlass `normal`) in dieser Saison. */
+  normals?: number;
   /** Spiele, zu denen es schon eine Pressekonferenz vor dem Spiel gab bzw. die geprüft sind. */
   seen: string[];
   /** Pressekonferenz nach dem Spiel, die als Nächstes kommt. */

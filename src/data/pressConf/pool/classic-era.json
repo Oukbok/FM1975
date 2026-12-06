@@ -1,0 +1,80 @@
+[
+ {
+  "id": "zg_libero",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.3,
+  "when": {"years":[1900,1989]},
+  "ask": ["Spielen Sie weiter mit Libero, oder kommt jetzt die Viererkette?","Die Holländer spielen ohne Libero. Ist das die Zukunft?"],
+  "answers": [
+   {"tone":"ruhig","say":["Der Libero hat uns groß gemacht. Er bleibt.","Ein guter Libero ist zwei Spieler wert."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Wir probieren Neues. Wer stehen bleibt, verliert.","Ich schaue mir das genau an. Bald auch bei uns."],"fx":{"media":-2,"fans":1}},
+   {"tone":"witz","say":["Fragen Sie mich das, wenn die Holländer mal ein Endspiel gewinnen.","Ich spiele mit elf. Das reicht mir."],"fx":{"fans":1},"react":["Ein paar Lacher."]}
+  ]
+ },
+ {
+  "id": "zg_trikotwerbung",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.3,
+  "when": {"years":[1900,1984]},
+  "ask": ["Werbung auf dem Trikot, Geld von Firmen. Verkauft der Fußball seine Seele?","Was halten Sie von all dem Geld im Fußball?"],
+  "answers": [
+   {"tone":"ruhig","say":["Ohne das Geld gibt es keine guten Spieler. So einfach ist das.","Die Zeiten ändern sich. Wir müssen mit."],"fx":{"board":2,"fans":-1}},
+   {"tone":"fans","say":["Die Seele des Vereins sind die Fans. Die kann man nicht kaufen.","Solange die Kurve singt, ist alles in Ordnung."],"fx":{"fans":2}},
+   {"tone":"witz","say":["Wenn mir einer Geld für mein Sakko gibt, trage ich auch Werbung.","Ich warte noch auf meinen eigenen Werbevertrag."],"fx":{"fans":1,"media":-2}}
+  ]
+ },
+ {
+  "id": "zg_fernsehen",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.3,
+  "when": {"years":[1988,2004]},
+  "ask": ["Das Fernsehen zahlt Millionen und bestimmt die Anstoßzeiten. Gut oder schlecht?","Spiele am Sonntagabend, im Bezahlfernsehen. Wird der Fußball zur Show?"],
+  "answers": [
+   {"tone":"ruhig","say":["Das Geld hilft allen Vereinen. Die Anstoßzeiten nehme ich hin.","So ist das jetzt. Wir passen uns an."],"fx":{"board":2}},
+   {"tone":"fans","say":["Ich denke an die Fans, die am Montag arbeiten müssen.","Fußball gehört in die Stadien, nicht nur auf den Bildschirm."],"fx":{"fans":2,"board":-1}},
+   {"tone":"witz","say":["Hauptsache, die Kamera erwischt meine gute Seite.","Ich spiele auch um Mitternacht. Dann aber mit Flutlicht."],"fx":{"fans":1,"media":-3}}
+  ]
+ },
+ {
+  "id": "zg_bosman",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.3,
+  "when": {"years":[1996,2002]},
+  "ask": ["Seit dem Urteil wechseln Spieler ablösefrei. Wer hat jetzt die Macht im Fußball?","Ausländer ohne Grenze: Ist das gut für den Fußball?"],
+  "answers": [
+   {"tone":"ruhig","say":["Die Spieler. Wir müssen damit leben und gut planen.","Verträge werden wichtiger. Darauf achten wir."],"fx":{"board":2}},
+   {"tone":"stolz","say":["Wer gut ist, soll spielen. Egal, woher er kommt.","Die Welt wird kleiner. Das ist eine Chance."],"fx":{"team":1,"fans":1}},
+   {"tone":"mahnung","say":["Wir dürfen die eigene Jugend nicht vergessen.","Ich will auch in Zukunft Spieler aus der Region sehen."],"fx":{"fans":2,"board":-1}}
+  ]
+ },
+ {
+  "id": "zg_netz",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.4,
+  "when": {"media":["net"]},
+  "ask": ["Im Netz kursiert ein Video aus Ihrer Kabine. Ärgert Sie das?","Ein Spieler hat nach dem Training ein Foto gepostet. Gibt es Regeln?","Wie gehen Sie mit dem Hass in den sozialen Medien um?"],
+  "answers": [
+   {"tone":"mahnung","say":["Was in der Kabine passiert, bleibt in der Kabine. Das habe ich klargemacht.","Ab jetzt gibt es Regeln. Handys bleiben draußen."],"fx":{"team":-1,"board":2},"head":["Handyverbot bei {verein}"]},
+   {"tone":"ruhig","say":["Das gehört heute dazu. Ich lese das nicht.","Ich habe kein Konto. Und ich vermisse nichts."],"fx":{"media":-3}},
+   {"tone":"witz","say":["Wenigstens war das Licht gut.","Ich hoffe, man hat meine neue Frisur gesehen."],"fx":{"fans":2,"media":-3},"react":["Der Livestream-Chat explodiert vor Lachern."],"head":["{trainer} nimmt Kabinen-Video mit Humor"]}
+  ]
+ },
+ {
+  "id": "zg_videobeweis",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.3,
+  "when": {"years":[2017,2100]},
+  "ask": ["Der Videobeweis sorgt wieder für Ärger. Ihre Meinung?","Vier Minuten Warten auf den Videoschiedsrichter. Macht das den Fußball kaputt?"],
+  "answers": [
+   {"tone":"ruhig","say":["Es wird gerechter. Das ist das Wichtigste.","Lieber vier Minuten warten als ein falsches Tor."],"fx":{"board":1,"media":-2}},
+   {"tone":"druck","say":["Niemand jubelt mehr richtig. Das ist schade.","Die Emotion geht verloren. Das sage ich klar."],"fx":{"fans":2,"media":2}},
+   {"tone":"witz","say":["Ich nutze die Zeit immer für einen Kaffee.","In der Pause zwischen Tor und Jubel kann man prima telefonieren."],"fx":{"fans":2,"media":-3}}
+  ]
+ }
+]

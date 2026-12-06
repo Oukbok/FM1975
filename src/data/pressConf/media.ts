@@ -5,7 +5,7 @@
 import type { PcFacts, PcReporter, PcTone } from '../../game/pressConf/types';
 
 const FIRST = ['Bernd', 'Klaus', 'Jürgen', 'Uwe', 'Rolf', 'Dieter', 'Hartmut', 'Peter', 'Wolfgang', 'Manfred', 'Günter', 'Heinz', 'Frank', 'Thomas', 'Michael', 'Stefan', 'Andreas', 'Ralf', 'Jens', 'Holger', 'Carsten', 'Sven', 'Tobias', 'Jan', 'Lars', 'Florian', 'Christian', 'Marco', 'Dennis', 'Timo'];
-const LAST = ['Kalinke', 'Otterbach', 'Brandner', 'Wiesehöfer', 'Schmalz', 'Kettler', 'Lührs', 'Pfannkuch', 'Dombrowski', 'Haberland', 'Steinmetz', 'Rehbein', 'Vogelsang', 'Mertens', 'Kuhlmann', 'Gräfe', 'Brenninger', 'Hollmann', 'Sauerland', 'Wittich', 'Ostermann', 'Fehling', 'Krämer', 'Albrecht', 'Hinrichs', 'Lorenzen', 'Bachmeier', 'Thiele', 'Pohlmann', 'Ziegler'];
+const LAST = ['Kalinke', 'Otterbach', 'Brandner', 'Wiesehöfer', 'Schmalz', 'Kettler', 'Lührs', 'Pfannkuch', 'Dombrowski', 'Haberland', 'Steinmetz', 'Rehbein', 'Vogelsang', 'Mertens', 'Kuhlmann', 'Grevenbrock', 'Brenninger', 'Hollmann', 'Sauerland', 'Wittich', 'Ostermann', 'Fehling', 'Krämer', 'Albrecht', 'Hinrichs', 'Lorenzen', 'Bachmeier', 'Thiele', 'Pohlmann', 'Ziegler'];
 
 /** Blätter und Sender: [Name, Art, ab Jahr, bis Jahr]. */
 const OUTLETS: [string, PcReporter['kind'], number, number][] = [

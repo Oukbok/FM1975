@@ -162,6 +162,12 @@ export interface Dataset {
    */
   formationEras?: Record<string, number[]>;
   /**
+   * Pressekonferenzen (Editor › Pressekonferenzen): eigene Fragen im Format `PressQuestionDef`
+   * (game/pressConf/types.ts). Gleiche id ersetzt die eingebaute Frage; abschalten über `removed` `press:<id>`.
+   * Fehlt = nur die eingebauten Fragen aus src/data/pressConf/pool/*.json.
+   */
+  pressQuestions?: import('../../game/pressConf/types').PressQuestionDef[];
+  /**
    * Weltdaten (docs/specs/WORLD_DATA_SPEC.md): je Land (Code, z. B. 'ger', 'eng') alle Vereine
    * und je Saison (Startjahr als Schlüssel) die Ligen, Pokalsieger, Europapokal-Teilnehmer.
    * Fehlt das Feld oder ein Land, gelten die eingebauten Daten. Deutschland: gleiche IDs wie
@@ -182,7 +188,7 @@ export interface Dataset {
   backstory?: import('../../game/backstoryRules').BackstoryRules;
   /**
    * Bewusst gelöschte eingebaute Einträge (Editor), damit `upgradeDataset` (upgrade.ts) sie beim
-   * Ergänzen neuer Spieldaten nicht zurückholt: `legend:<id>`, `club:<land>:<id>`, `season:<land>:<jahr>`, `pool:<land>:<ort>`.
+   * Ergänzen neuer Spieldaten nicht zurückholt: `legend:<id>`, `club:<land>:<id>`, `season:<land>:<jahr>`, `pool:<land>:<ort>`, `press:<frage-id>` (Pressekonferenz-Frage abgeschaltet).
    */
   removed?: string[];
   /**

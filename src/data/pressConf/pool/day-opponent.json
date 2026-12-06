@@ -1,0 +1,361 @@
+[
+ {
+  "id": "do_favorit_eigen",
+  "topic": "favorit",
+  "phase": "pre",
+  "weight": 1.5,
+  "when": {"favorite":["own"],"derby":false},
+  "ask": ["Gegen {gegner} sind Sie klarer Favorit. Ist das eine Last?","Alle erwarten einen Sieg gegen {gegner}. Sie auch?","Kann man sich gegen {gegner} eigentlich nur blamieren?"],
+  "answers": [
+   {"tone":"mahnung","say":["Solche Spiele sind die gefährlichsten. Das weiß jeder Trainer.","Wer {gegner} unterschätzt, wird bestraft. Das habe ich klar gesagt."],"fx":{"team":2,"media":-1}},
+   {"tone":"ruhig","say":["Favorit sein ist angenehm. Die Punkte muss man trotzdem holen.","Auf dem Papier ja. Aber gespielt wird auf dem Rasen."],"fx":{"board":1}},
+   {"tone":"kampf","say":["Ja. Und wir werden der Rolle gerecht.","Wir wollen gewinnen, und zwar deutlich."],"fx":{"team":2,"fans":2,"claim":"win","rival":true},"head":["{trainer}: „Wir werden der Rolle gerecht“"]},
+   {"tone":"lob","say":["{gegner} spielt einen mutigen Fußball. Das wird keine leichte Aufgabe.","Ich habe {gegner} gesehen. Die haben mehr Qualität als ihr Ruf."],"fx":{"media":-3,"board":1}}
+  ]
+ },
+ {
+  "id": "do_favorit_gegner",
+  "topic": "favorit",
+  "phase": "pre",
+  "weight": 1.5,
+  "when": {"favorite":["opp"],"derby":false},
+  "ask": ["{gegner} ist klarer Favorit. Was rechnen Sie sich aus?","Gegen {gegner} spricht wenig für Sie. Wie wollen Sie das Spiel angehen?","Ist ein Punkt gegen {gegner} schon ein Erfolg?"],
+  "answers": [
+   {"tone":"demut","say":["Wir sind Außenseiter. Aber Außenseiter gewinnen auch mal.","Ein Punkt wäre schön. Wir nehmen alles, was wir kriegen."],"fx":{"media":-3,"board":1}},
+   {"tone":"kampf","say":["Wir spielen nicht auf einen Punkt. Wir wollen gewinnen.","Wir haben keine Angst. Das wird {gegner} merken."],"fx":{"team":2,"fans":3,"claim":"notlose","rival":true},"head":["Kampfansage an {gegner}"]},
+   {"tone":"ruhig","say":["Wir haben einen Plan. Kompakt stehen, schnell umschalten.","Wir haben {gegner} genau studiert. Es gibt Lücken."],"fx":{"team":1,"board":1}},
+   {"tone":"witz","say":["Die Favoritenrolle schenke ich {gegner} gern. Mit Schleife.","Wir haben nichts zu verlieren. Außer dem Spiel natürlich."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "do_auf_augenhoehe",
+  "topic": "favorit",
+  "phase": "pre",
+  "weight": 1.2,
+  "when": {"favorite":["even"],"derby":false},
+  "ask": ["Zwei Mannschaften auf Augenhöhe. Was entscheidet das Spiel?","Gegen {gegner} ist alles offen. Wer hat die besseren Karten?","Wird das ein Geduldsspiel?"],
+  "answers": [
+   {"tone":"ruhig","say":["Kleinigkeiten. Ein Standard, ein Fehler, ein Moment.","Wer weniger Fehler macht, gewinnt. So einfach ist Fußball."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Wir haben die besseren Karten. Weil wir zu Hause den Ton angeben wollen.","Wir sind besser drauf. Das wird man sehen."],"fx":{"team":2,"fans":1,"claim":"notlose"}},
+   {"tone":"lob","say":["{gegner} ist sehr gut organisiert. Großer Respekt.","Das ist eine Mannschaft, die mir gefällt. Das wird ein gutes Spiel."],"fx":{"media":-3,"fans":1}},
+   {"tone":"witz","say":["Ich tippe auf ein Unentschieden. Ach nein, das darf ich nicht sagen.","Wenn es ein Geduldsspiel wird, gewinnen wir. Ich bin sehr geduldig."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "do_revanche",
+  "topic": "gegner",
+  "phase": "pre",
+  "weight": 3,
+  "when": {"comp":["league"],"firstLeg":["l"]},
+  "ask": ["Das Hinspiel ging {hinspiel} verloren. Ist heute Zahltag?","Haben Sie noch eine Rechnung mit {gegner} offen?","Wie viel Wut ist nach dem {hinspiel} im Hinspiel noch da?"],
+  "answers": [
+   {"tone":"kampf","say":["Wir haben das Hinspiel nicht vergessen. {gegner} wird es merken.","Heute holen wir uns zurück, was uns gehört."],"fx":{"team":2,"fans":3,"claim":"win","rival":true},"head":["Revanche! {trainer} hat nicht vergessen"]},
+   {"tone":"ruhig","say":["Das Hinspiel ist Geschichte. Wir haben daraus gelernt.","Rache ist kein guter Ratgeber. Konzentration schon."],"fx":{"board":1,"media":-2}},
+   {"tone":"mahnung","say":["Wir müssen genau die Fehler vermeiden, die uns damals gekostet haben.","{gegner} hat uns damals gezeigt, wie es geht. Das soll nicht wieder passieren."],"fx":{"team":1,"board":1}},
+   {"tone":"witz","say":["Ich habe das Hinspiel aus meinem Gedächtnis gelöscht. Fast.","Wut? Ich bin die Ruhe selbst. Fragen Sie meinen Blutdruck."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "do_hinspiel_sieg",
+  "topic": "gegner",
+  "phase": "pre",
+  "weight": 2,
+  "when": {"comp":["league"],"firstLeg":["w"]},
+  "ask": ["Das Hinspiel haben Sie {hinspiel} gewonnen. Ein Vorteil?","{gegner} sinnt auf Revanche. Sind Sie gewarnt?","Wiederholen Sie das {hinspiel} aus dem Hinspiel?"],
+  "answers": [
+   {"tone":"mahnung","say":["Das Hinspiel zählt nichts mehr. {gegner} wird hochmotiviert sein.","Gerade nach so einem Sieg darf man nicht leichtsinnig werden."],"fx":{"team":1,"board":1}},
+   {"tone":"stolz","say":["Wir wissen, wie man gegen {gegner} gewinnt. Das hilft.","Gerne noch einmal. Wir haben das Rezept."],"fx":{"team":2,"fans":2,"claim":"win","rival":true},"head":["{trainer} will das Hinspiel wiederholen"]},
+   {"tone":"ruhig","say":["Neues Spiel, neue Lage. Beide Mannschaften haben sich verändert.","Wir schauen nur auf heute."],"fx":{"board":1}},
+   {"tone":"witz","say":["Ich würde das Spiel gern einfach noch einmal abspielen lassen.","Wenn die Ergebnisse so bleiben, werde ich langsam Fan von {gegner}."],"fx":{"fans":2,"media":-3,"rival":true}}
+  ]
+ },
+ {
+  "id": "do_hinspiel_remis",
+  "topic": "gegner",
+  "phase": "pre",
+  "weight": 1.5,
+  "when": {"comp":["league"],"firstLeg":["d"]},
+  "ask": ["Im Hinspiel gab es ein {hinspiel}. Was ist heute anders?","Damals {hinspiel}. Wer setzt sich diesmal durch?","Was haben Sie aus dem Hinspiel gegen {gegner} gelernt?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir kennen uns gut. Es wird wieder eng.","Wir haben das Hinspiel genau analysiert. Es gibt ein paar Hebel."],"fx":{"board":1,"team":1}},
+   {"tone":"kampf","say":["Diesmal gibt es einen Sieger. Und der heißt {verein}.","Diesmal lassen wir keine Punkte liegen."],"fx":{"team":2,"fans":2,"claim":"win"},"head":["„Diesmal gibt es einen Sieger“"]},
+   {"tone":"lob","say":["Das war ein gutes Spiel damals. {gegner} hat meinen Respekt.","Beide Mannschaften haben sich nichts geschenkt. So soll es sein."],"fx":{"media":-3}},
+   {"tone":"witz","say":["Heute machen wir ein Tor mehr. Das ist mein ganzer Plan.","Im Hinspiel war es ausgeglichen. Heute lieber nicht."],"fx":{"fans":1,"media":-2}}
+  ]
+ },
+ {
+  "id": "do_gegner_unten",
+  "topic": "gegner",
+  "phase": "pre",
+  "weight": 1.5,
+  "when": {"comp":["league"],"oppPosMin":12,"favorite":["own","even"]},
+  "ask": ["{gegner} steht auf Platz {gplatz}. Ein Pflichtsieg?","Der Gegner steckt unten drin. Macht das die Sache leichter?","{gegner} kämpft ums Überleben. Ist das gefährlich?"],
+  "answers": [
+   {"tone":"mahnung","say":["Mannschaften da unten beißen. Das wird kein Spaziergang.","Wer ums Überleben kämpft, gibt keinen Ball verloren."],"fx":{"team":2,"media":-1}},
+   {"tone":"kampf","say":["Ja, das ist ein Pflichtsieg. Und den holen wir.","Wir wollen gewinnen, alles andere wäre eine Enttäuschung."],"fx":{"team":2,"fans":2,"claim":"win"},"head":["„Ein Pflichtsieg“"]},
+   {"tone":"ruhig","say":["Die Tabelle spielt nicht mit. Wir nehmen das ernst.","Pflichtsiege gibt es nicht. Es gibt nur Siege."],"fx":{"board":1}},
+   {"tone":"lob","say":["{gegner} spielt besser, als die Tabelle sagt. Das habe ich gesehen.","Die haben zuletzt starke Spiele gemacht. Wir sind gewarnt."],"fx":{"media":-3,"board":1}}
+  ]
+ },
+ {
+  "id": "do_gegner_oben",
+  "topic": "gegner",
+  "phase": "pre",
+  "weight": 1.5,
+  "when": {"comp":["league"],"oppPosMax":3,"posMin":5},
+  "ask": ["{gegner} steht auf Platz {gplatz}. Was ist gegen die Spitzenmannschaft drin?","Wie wollen Sie {gegner} ärgern?","Gegen einen Spitzenreiter: Mut oder Vorsicht?"],
+  "answers": [
+   {"tone":"kampf","say":["Mut. Wir wollen die Spitze ärgern.","Wir spielen nach vorn. Auch gegen {gegner}."],"fx":{"team":2,"fans":3,"claim":"notlose","rival":true},"head":["{trainer} will {gegner} ärgern"]},
+   {"tone":"ruhig","say":["Erst die Ordnung, dann der Mut. In dieser Reihenfolge.","Wir müssen kompakt stehen und auf unsere Momente warten."],"fx":{"board":1,"team":1}},
+   {"tone":"lob","say":["Die stehen zu Recht da oben. Eine sehr reife Mannschaft.","Ich schaue {gegner} gern zu. Heute aber lieber nicht."],"fx":{"media":-3}},
+   {"tone":"demut","say":["Wir sind klarer Außenseiter. Jeder Punkt ist ein Bonus.","Wir haben nichts zu verlieren. Das kann befreien."],"fx":{"media":-2,"board":1,"team":1}}
+  ]
+ },
+ {
+  "id": "do_gegner_serie_neg",
+  "topic": "gegner",
+  "phase": "pre",
+  "weight": 1,
+  "when": {"comp":["league"],"oppPosMin":8},
+  "ask": ["{gegner} wirkte zuletzt verunsichert. Ein günstiger Zeitpunkt?","Wie schätzen Sie die Form von {gegner} ein?","Was wissen Sie über {gegner} vor diesem Spiel?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir haben sie dreimal beobachtet. Wir wissen, was kommt.","Jede Mannschaft hat Stärken. Wir kennen sie."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Angeschlagene Gegner sind die gefährlichsten.","Gerade jetzt wird {gegner} alles reinwerfen."],"fx":{"team":1}},
+   {"tone":"kampf","say":["Wir wollen sie früh unter Druck setzen. Dann wackeln sie.","Wenn wir früh treffen, bricht da einiges zusammen."],"fx":{"team":2,"fans":1,"claim":"win","rival":true}},
+   {"tone":"weg","say":["Ich rede lieber über meine Mannschaft.","Was {gegner} macht, ist nicht meine Sorge."],"fx":{"media":1}}
+  ]
+ },
+ {
+  "id": "do_gegner_trainer",
+  "topic": "gegner",
+  "phase": "pre",
+  "weight": 0.8,
+  "ask": ["Wie gut kennen Sie den Trainer von {gegner}?","Erwarten Sie gegen {gegner} ein taktisches Duell?","Was macht der Kollege auf der anderen Bank besonders gut?"],
+  "answers": [
+   {"tone":"lob","say":["Er macht hervorragende Arbeit. Ich schätze ihn sehr.","Ein kluger Kopf. Wir haben schon oft gegeneinander gespielt."],"fx":{"media":-3}},
+   {"tone":"ruhig","say":["Wir kennen uns. Am Ende spielen aber die Spieler.","Es wird ein Schachspiel. Ich mag das."],"fx":{"board":1}},
+   {"tone":"witz","say":["Wir gehen nach dem Spiel ein Bier trinken. Wer verliert, zahlt.","Er hat die schöneren Anzüge. Ich habe hoffentlich die besseren Ideen."],"fx":{"fans":2,"media":-3}},
+   {"tone":"stolz","say":["Er ist gut. Aber heute werden wir ihm ein paar Rätsel aufgeben.","Ich habe ein paar Überraschungen für ihn vorbereitet."],"fx":{"team":1,"fans":1,"claim":"notlose","rival":true},"head":["{trainer} kündigt Überraschungen an"]}
+  ]
+ },
+ {
+  "id": "do_gegner_star",
+  "topic": "gegner",
+  "phase": "pre",
+  "weight": 0.8,
+  "when": {"favorite":["opp","even"]},
+  "ask": ["Wie wollen Sie den besten Spieler von {gegner} stoppen?","Bekommt der Spielmacher von {gegner} einen Sonderbewacher?","Wer bei {gegner} macht Ihnen die meisten Sorgen?"],
+  "answers": [
+   {"tone":"ruhig","say":["Nicht ein Spieler, sondern die ganze Mannschaft muss ihn stoppen.","Wir verteidigen im Raum. Niemand bekommt einen Schatten."],"fx":{"board":1}},
+   {"tone":"weg","say":["Das sehen Sie dann. Ich verrate nichts.","Unsere Aufstellung erfährt {gegner} kurz vor dem Anpfiff."],"fx":{"media":1}},
+   {"tone":"kampf","say":["Er wird heute keinen Ball in Ruhe annehmen. Das verspreche ich.","Er wird einen langen Nachmittag haben."],"fx":{"team":2,"fans":2,"rival":true},"head":["„Er wird einen langen Nachmittag haben“"]},
+   {"tone":"lob","say":["Ein großartiger Spieler. Ich hätte ihn gern bei uns.","Für solche Spieler zahlt man Eintritt. Leider heute nicht."],"fx":{"media":-3,"team":-1}}
+  ]
+ },
+ {
+  "id": "do_aufsteiger",
+  "topic": "gegner",
+  "phase": "pre",
+  "weight": 0.8,
+  "when": {"comp":["league"],"seasonPart":["early"],"favorite":["own"]},
+  "ask": ["{gegner} ist mit viel Schwung gestartet. Unterschätzt man so ein Team?","Neue Teams in der Liga spielen oft befreit auf. Gefahr?","Wie viel Respekt haben Sie vor {gegner}?"],
+  "answers": [
+   {"tone":"mahnung","say":["Wer mit Euphorie spielt, ist gefährlich. Das weiß ich aus Erfahrung.","Respekt ja, Angst nein. Aber unterschätzen werden wir niemanden."],"fx":{"team":2}},
+   {"tone":"lob","say":["Die spielen frisch und frech. Das gefällt mir.","Die Euphorie dort ist spürbar. Das wird schwer."],"fx":{"media":-3}},
+   {"tone":"kampf","say":["Der Schwung endet heute. Bei uns.","Die Party von {gegner} ist bei uns vorbei."],"fx":{"team":2,"fans":2,"claim":"win","rival":true},"head":["„Die Party ist bei uns vorbei“"]},
+   {"tone":"ruhig","say":["Wir konzentrieren uns auf uns. Dann passt das.","Jeder Gegner bekommt denselben Respekt."],"fx":{"board":1}}
+  ]
+ },
+ {
+  "id": "do_auswaerts_stadion",
+  "topic": "ort",
+  "phase": "pre",
+  "weight": 1,
+  "when": {"home":false,"derby":false},
+  "ask": ["Das Stadion in {gstadt} gilt als Hexenkessel. Wie bereiten Sie die Spieler vor?","In {gstadt} hat schon manches Team verloren. Was ist Ihr Plan?","Was erwartet Ihre Mannschaft in {gstadt}?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir haben Lärm im Training simuliert. Klingt komisch, hilft aber.","Wir müssen die ersten zwanzig Minuten überstehen. Dann wird es ruhiger."],"fx":{"board":1,"team":1}},
+   {"tone":"kampf","say":["Wir wollen die Stimmung dort zum Schweigen bringen.","Je lauter es ist, desto mehr Spaß macht es uns."],"fx":{"team":2,"fans":2,"claim":"notlose","rival":true},"head":["{trainer} will {gstadt} zum Schweigen bringen"]},
+   {"tone":"fans","say":["Wir bringen unsere eigenen Fans mit. Die sind auch laut.","Ich hoffe, unser Block hört man bis in die Kabine."],"fx":{"fans":3}},
+   {"tone":"witz","say":["Ohrstöpsel. Ich habe welche für die ganze Mannschaft gekauft.","Ich mag laute Stadien. Da hört keiner, was ich reinrufe."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "do_heim_pflicht",
+  "topic": "ort",
+  "phase": "pre",
+  "weight": 1,
+  "when": {"home":true,"derby":false},
+  "ask": ["Heimspiel gegen {gegner}. Was erwarten Sie von den Zuschauern?","Wie wichtig sind drei Punkte vor eigenem Publikum?","Wie wollen Sie die Zuschauer heute mitnehmen?"],
+  "answers": [
+   {"tone":"fans","say":["Die Zuschauer sollen sehen, dass wir für sie spielen.","Lärm. Von der ersten Minute an."],"fx":{"fans":3}},
+   {"tone":"kampf","say":["Zu Hause wollen wir gewinnen. Jedes Mal.","Unser Stadion, unsere Punkte."],"fx":{"team":2,"fans":2,"claim":"win"},"head":["„Unser Stadion, unsere Punkte“"]},
+   {"tone":"ruhig","say":["Mit gutem Fußball. Der Rest ergibt sich.","Wir müssen geduldig sein. Das Publikum auch."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Wenn es mal nicht läuft, brauchen wir trotzdem die Unterstützung.","Bitte nicht nach zehn Minuten pfeifen. Wir brauchen Geduld."],"fx":{"fans":-1,"board":1,"team":1}}
+  ]
+ },
+ {
+  "id": "do_gegner_lange_reise",
+  "topic": "gegner",
+  "phase": "pre",
+  "weight": 0.6,
+  "when": {"home":true,"derby":false},
+  "ask": ["{gegner} hatte eine weite Anreise. Ein Vorteil für Sie?","Kommt {gegner} müde in Ihr Stadion?","Wollen Sie {gegner} früh überrennen?"],
+  "answers": [
+   {"tone":"ruhig","say":["Heute reist man bequem. Das spielt keine große Rolle.","Ich rechne mit einem ausgeruhten Gegner. Alles andere wäre naiv."],"fx":{"board":1}},
+   {"tone":"kampf","say":["Wir wollen sie von Anfang an unter Druck setzen. Keine Atempause.","Die ersten zwanzig Minuten gehören uns."],"fx":{"team":2,"fans":2,"claim":"win","rival":true}},
+   {"tone":"witz","say":["Ich hätte ihnen eine Umleitung empfehlen können.","Vielleicht spendieren wir ihnen einen Kaffee. Einen schwachen."],"fx":{"fans":2,"media":-3,"rival":true}},
+   {"tone":"lob","say":["{gegner} ist eine erfahrene Mannschaft. Die lassen sich davon nicht beeindrucken.","Das ist ein Gegner mit viel Qualität. Müde oder nicht."],"fx":{"media":-3}}
+  ]
+ },
+ {
+  "id": "do_taktik_gegner",
+  "topic": "taktik",
+  "phase": "pre",
+  "weight": 0.8,
+  "ask": ["Stellen Sie Ihre Taktik auf {gegner} um?","Spielen Sie gegen {gegner} Ihr eigenes Spiel oder reagieren Sie?","Erwarten Sie, dass {gegner} hinten dicht macht?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir passen Kleinigkeiten an. Unser Grundgerüst bleibt.","Wir haben zwei Pläne. Mindestens."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Wir spielen unser Spiel. Sollen die sich auf uns einstellen.","Wir reagieren nicht. Wir agieren."],"fx":{"team":2,"fans":1,"claim":"notlose"}},
+   {"tone":"weg","say":["Das sehen Sie beim Anpfiff.","Taktik bespreche ich mit der Mannschaft, nicht mit der Presse."],"fx":{"media":1}},
+   {"tone":"witz","say":["Wenn die hinten dicht machen, bringe ich einen Dosenöffner mit.","Ich habe eine Taktik. Sie ist auf einer Serviette notiert."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "do_bilanz_gegner",
+  "topic": "gegner",
+  "phase": "pre",
+  "weight": 0.6,
+  "ask": ["Die Bilanz gegen {gegner} ist durchwachsen. Ein Lieblingsgegner sieht anders aus?","Spielen Sie gern gegen {gegner}?","Was macht {gegner} so unangenehm?"],
+  "answers": [
+   {"tone":"ruhig","say":["Statistiken interessieren mich nicht. Heute ist heute.","Vergangene Spiele schießen keine Tore."],"fx":{"board":1}},
+   {"tone":"lob","say":["Die sind immer gut organisiert. Gegen die musst du arbeiten.","Ich mag Spiele gegen {gegner}. Da lernt man etwas."],"fx":{"media":-3}},
+   {"tone":"kampf","say":["Heute verbessern wir die Bilanz. Deutlich.","Lieblingsgegner? Ab heute vielleicht."],"fx":{"team":2,"fans":2,"claim":"win","rival":true},"head":["{trainer} will die Bilanz drehen"]},
+   {"tone":"witz","say":["Ich spiele gern gegen jeden, der verliert.","Unangenehm sind die Gegner, die gewinnen. Hoffentlich heute nicht."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "do_ex_spieler",
+  "topic": "gegner",
+  "phase": "pre",
+  "weight": 0.6,
+  "ask": ["Bei {gegner} spielt ein ehemaliger Spieler von Ihnen. Freuen Sie sich auf ihn?","Ein alter Bekannter im Trikot von {gegner}. Wird er besonders motiviert sein?","Wie gehen Sie damit um, gegen einen Ehemaligen zu spielen?"],
+  "answers": [
+   {"tone":"lob","say":["Ich freue mich, ihn zu sehen. Nach dem Spiel.","Er hat hier viel geleistet. Er wird herzlich begrüßt."],"fx":{"fans":1,"media":-2}},
+   {"tone":"mahnung","say":["Ehemalige treffen immer. Das ist ein Naturgesetz. Wir sind gewarnt.","Er kennt unsere Abläufe. Wir haben uns darauf eingestellt."],"fx":{"team":1}},
+   {"tone":"witz","say":["Ich hoffe, er hat seine alte Form mitgenommen und nicht die neue.","Er darf gern ein Tor schießen. Ins richtige."],"fx":{"fans":2,"media":-3}},
+   {"tone":"weg","say":["Das Thema interessiert mich nicht. Wir spielen gegen elf.","Für mich ist er heute ein Gegner wie jeder andere."],"fx":{"media":1}}
+  ]
+ },
+ {
+  "id": "do_kleines_spiel",
+  "topic": "favorit",
+  "phase": "pre",
+  "weight": 0.7,
+  "when": {"comp":["league"],"favorite":["own"],"seasonPart":["mid","late"]},
+  "ask": ["Die großen Spiele kommen noch. Ist {gegner} ein Spiel zum Durchatmen?","Kann man bei so einem Spiel ein paar Kräfte sparen?","Denken Sie schon an die nächsten Wochen?"],
+  "answers": [
+   {"tone":"mahnung","say":["Wer so denkt, verliert. So einfach ist das.","Gerade diese Spiele kosten Titel."],"fx":{"team":2,"board":1}},
+   {"tone":"ruhig","say":["Ich denke nur an {gegner}. Alles andere kommt später.","Wir planen nie über das nächste Spiel hinaus."],"fx":{"board":1}},
+   {"tone":"kampf","say":["Durchatmen tun wir nach dem Sieg.","Wir nehmen die drei Punkte und dann sehen wir weiter."],"fx":{"team":1,"fans":1,"claim":"win"}},
+   {"tone":"witz","say":["Ich atme seit dreißig Jahren durch. Hilft nicht immer.","Kräfte sparen? Die Jungs haben genug davon."],"fx":{"fans":1,"media":-3}}
+  ]
+ },
+ {
+  "id": "do_spitze_jagd",
+  "topic": "tabelle",
+  "phase": "pre",
+  "weight": 2,
+  "when": {"comp":["league"],"posMin":2,"posMax":4,"seasonPart":["mid","late"]},
+  "ask": ["Platz {platz}, die Spitze in Sichtweite. Jagen Sie nach oben?","Wie viel Druck machen Sie auf den Tabellenführer?","Reicht es dieses Jahr für ganz oben?"],
+  "answers": [
+   {"tone":"kampf","say":["Wir jagen. Und wir sind schnell.","Der da oben soll sich ruhig umdrehen. Wir kommen."],"fx":{"team":2,"fans":3,"media":4},"head":["{verein} bläst zur Jagd"]},
+   {"tone":"demut","say":["Wir schauen nur auf uns. Was oben passiert, können wir nicht beeinflussen.","Eins nach dem anderen. Erst {gegner}."],"fx":{"board":1,"media":-3}},
+   {"tone":"stolz","say":["Wir haben die Qualität. Die Frage ist nur, ob wir die Nerven haben.","Wir stehen da oben, weil wir gut sind. Nicht aus Zufall."],"fx":{"team":2,"fans":1,"media":2}},
+   {"tone":"witz","say":["Ich schaue nicht auf die Tabelle. Meine Spieler tun es für mich.","Ich jage nur meinen Bus, wenn ich zu spät bin."],"fx":{"fans":1,"media":-3}}
+  ]
+ },
+ {
+  "id": "do_mittwoch_gegner",
+  "topic": "gegner",
+  "phase": "pre",
+  "weight": 0.6,
+  "when": {"midweek":true},
+  "ask": ["{gegner} hatte drei Tage mehr Pause. Ein Nachteil?","Kommt das Spiel unter der Woche ungelegen?","Wie viel wird heute rotiert?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir haben einen breiten Kader. Das gleichen wir aus.","Wir steuern die Belastung genau. Es wird ein paar Wechsel geben."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Der Spielplan ist nicht gerecht. Aber wir jammern nicht.","Wenn die Spieler müde sind, steigt das Verletzungsrisiko. Das sage ich ganz offen."],"fx":{"board":-1,"media":2}},
+   {"tone":"kampf","say":["Wir sind fitter als alle denken. Wir laufen sie heute müde.","Pause ist für die anderen. Wir wollen spielen."],"fx":{"team":2,"fans":1,"claim":"notlose"}},
+   {"tone":"witz","say":["Ich rotiere schon seit dem Frühstück.","Unter der Woche spielt sich gut. Das Wochenende gehört dann der Familie."],"fx":{"fans":1,"media":-3}}
+  ]
+ },
+ {
+  "id": "do_erstes_duell",
+  "topic": "gegner",
+  "phase": "pre",
+  "weight": 0.6,
+  "when": {"comp":["league"],"seasonPart":["early"]},
+  "ask": ["Was haben Sie in den ersten Spielen von {gegner} gesehen?","Wie gut ist {gegner} in die Saison gekommen?","Wie bewerten Sie den Kader von {gegner} nach dem Sommer?"],
+  "answers": [
+   {"tone":"lob","say":["Die haben sich klug verstärkt. Ein ernstzunehmender Gegner.","Das wird eine Mannschaft, die oben mitspielt. Davon bin ich überzeugt."],"fx":{"media":-3}},
+   {"tone":"ruhig","say":["Die ersten Spiele sagen noch wenig. Wir sind vorbereitet.","Wir haben alle Spiele analysiert. Mehr verrate ich nicht."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Gut. Aber wir sind besser in Form.","Unser Kader ist stärker. Das werden wir zeigen."],"fx":{"team":2,"fans":1,"claim":"notlose","rival":true}},
+   {"tone":"witz","say":["Ich habe die Spiele gesehen. Ich schlafe trotzdem gut.","Viele neue Gesichter. Ich muss erst noch die Namen lernen."],"fx":{"fans":1,"media":-3}}
+  ]
+ },
+ {
+  "id": "do_spielstil",
+  "topic": "taktik",
+  "phase": "pre",
+  "weight": 0.7,
+  "ask": ["{gegner} spielt sehr defensiv. Wie knacken Sie den Abwehrriegel?","Wird das ein Geduldsspiel gegen tiefstehende {gegner}?","Was ist der Schlüssel gegen {gegner}?"],
+  "answers": [
+   {"tone":"ruhig","say":["Geduld und Breite. Wir müssen den Ball laufen lassen.","Wir dürfen nicht hektisch werden. Die Lücke kommt."],"fx":{"board":1,"team":1}},
+   {"tone":"stolz","say":["Wir haben genug Spieler, die eine Abwehr allein aufmachen können.","Wir haben Lösungen. Mehrere."],"fx":{"team":2,"claim":"win"}},
+   {"tone":"witz","say":["Wir spielen einfach so lange, bis die müde werden.","Notfalls mit einem Freistoß aus dreißig Metern. Das hat schon oft geklappt."],"fx":{"fans":2,"media":-3}},
+   {"tone":"mahnung","say":["Wir dürfen nicht ins offene Messer laufen. Konter sind deren Stärke.","Der Schlüssel ist, keine dummen Ballverluste zu haben."],"fx":{"team":1,"board":1}}
+  ]
+ },
+ {
+  "id": "do_lokalrivale_klein",
+  "topic": "gegner",
+  "phase": "pre",
+  "weight": 2.5,
+  "when": {"derby":true,"bigDerby":false},
+  "ask": ["Nachbarschaftsduell gegen {gegner}. Mehr als drei Punkte?","Wie sehr brennt die Region auf dieses Spiel?","Was wissen die Spieler über die Geschichte dieses Duells?"],
+  "answers": [
+   {"tone":"fans","say":["Für die Leute hier ist das besonders. Das spüren wir.","Die Region redet seit Tagen nur davon. Wir wollen das zurückgeben."],"fx":{"fans":3}},
+   {"tone":"ruhig","say":["Es bleiben drei Punkte. Auch wenn es sich anders anfühlt.","Wir dürfen uns nicht von den Emotionen treiben lassen."],"fx":{"board":1,"fans":-1}},
+   {"tone":"kampf","say":["Die Region hat eine Nummer eins. Das zeigen wir heute.","Gegen {gegner} wird nicht verloren. Nie."],"fx":{"team":2,"fans":4,"claim":"win","rival":true,"media":3},"head":["Kampfansage im Nachbarschaftsduell"]},
+   {"tone":"mahnung","say":["Ich habe den Neuen erklärt, was dieses Spiel bedeutet.","Wer hier spielt, muss wissen, wofür das Trikot steht."],"fx":{"team":2,"fans":1}}
+  ]
+ },
+ {
+  "id": "do_derby_neu",
+  "topic": "derby",
+  "phase": "pre",
+  "weight": 5,
+  "when": {"derby":true},
+  "ask": ["Wie gehen Sie mit der Anspannung vor dem Derby um?","Schlafen Sie gut vor so einem Spiel?","Was haben Sie Ihren Spielern vor dem Derby mitgegeben?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wie vor jedem Spiel. Routine hilft.","Ich schlafe gut. Die Arbeit ist gemacht."],"fx":{"board":1,"team":1}},
+   {"tone":"fans","say":["Ich habe ihnen gesagt: Heute spielt ihr für jeden in dieser Stadt.","Wir spielen für die Menschen, die seit Wochen auf diesen Tag warten."],"fx":{"fans":3,"team":1}},
+   {"tone":"kampf","say":["Ich habe nur einen Satz gesagt: Heute wird nicht verloren.","Wer heute nicht brennt, braucht gar nicht erst aufzulaufen."],"fx":{"team":2,"fans":3,"claim":"notlose","rival":true},"head":["„Heute wird nicht verloren“"]},
+   {"tone":"witz","say":["Schlecht. Aber das liegt an meiner neuen Matratze.","Ich schlafe vor dem Derby nie. Danach dafür umso besser."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "do_derby_polizei",
+  "topic": "fans",
+  "phase": "pre",
+  "weight": 2,
+  "when": {"derby":true,"bigDerby":true},
+  "ask": ["Die Polizei erwartet ein Hochrisikospiel. Wie besorgt sind Sie?","Was sagen Sie zu den Sicherheitsvorkehrungen vor dem Derby?","Haben Sie Angst, dass die Stimmung kippt?"],
+  "answers": [
+   {"tone":"mahnung","say":["Fußball darf kein Ort für Gewalt sein. Ich bitte alle um Fairness.","Rivalität gehört auf den Rasen, nicht auf die Straße."],"fx":{"board":2,"fans":-1}},
+   {"tone":"ruhig","say":["Die Behörden machen ihren Job. Wir machen unseren.","Ich vertraue unseren Fans. Die wissen, was sich gehört."],"fx":{"board":1,"fans":1}},
+   {"tone":"fans","say":["Unsere Fans sind leidenschaftlich, nicht gefährlich.","Laut, bunt, friedlich. So kenne ich unsere Kurve."],"fx":{"fans":3}},
+   {"tone":"weg","say":["Das ist nicht mein Thema. Fragen Sie die Polizei.","Ich bin Trainer, kein Einsatzleiter."],"fx":{"media":2}}
+  ]
+ }
+]

@@ -1,0 +1,299 @@
+[
+ {
+  "id": "dc_vorstand_rueckhalt",
+  "topic": "vorstand",
+  "phase": "pre",
+  "weight": 0.7,
+  "when": {"boardMin":30,"boardMax":55},
+  "ask": ["Wie ist Ihr Verhältnis zum Vorstand?","Spüren Sie Rückhalt von der Vereinsführung?","Der Präsident hat sich zuletzt zurückhaltend geäußert. Beunruhigt Sie das?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir sprechen offen miteinander. Das ist alles, was ich brauche.","Ich arbeite gut mit dem Vorstand zusammen. Wirklich."],"fx":{"board":2}},
+   {"tone":"stolz","say":["Ergebnisse sind der beste Rückhalt. Die liefere ich.","Ich brauche keine Rückendeckung. Ich brauche Punkte."],"fx":{"team":1,"board":-1,"media":2}},
+   {"tone":"weg","say":["Fragen Sie den Präsidenten. Er hat sicher eine Meinung.","Ich kommentiere keine Interviews anderer Leute."],"fx":{"media":3,"board":-1}},
+   {"tone":"demut","say":["Ich weiß, dass ich liefern muss. So ist das Geschäft.","Vertrauen muss man sich jede Woche neu verdienen."],"fx":{"board":2,"media":-2}}
+  ]
+ },
+ {
+  "id": "dc_vorstand_lob",
+  "topic": "vorstand",
+  "phase": "pre",
+  "weight": 0.6,
+  "when": {"boardMin":70},
+  "ask": ["Der Vorstand ist voll des Lobes. Tut das gut?","Man hört, der Präsident will Ihren Vertrag verlängern. Was ist dran?","Ist das die beste Zeit Ihrer Laufbahn?"],
+  "answers": [
+   {"tone":"demut","say":["Lob ist schön. Aber morgen zählt nur das nächste Spiel.","Das Lob gehört der Mannschaft. Ich bin nur der Trainer."],"fx":{"board":1,"team":1,"media":-2}},
+   {"tone":"weg","say":["Über Verträge rede ich nicht hier.","Wir sprechen, wenn es Zeit ist. Jetzt ist nicht die Zeit."],"fx":{"media":1}},
+   {"tone":"stolz","say":["Ich fühle mich hier wohl. Und ich habe noch viel vor.","Wir haben hier etwas aufgebaut. Und wir sind noch nicht fertig."],"fx":{"fans":2,"board":2}},
+   {"tone":"witz","say":["Wenn der Präsident lobt, schaue ich vorsichtshalber nach, ob er krank ist.","Das tut gut. Ich lasse es mir einrahmen."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "dc_finanzen",
+  "topic": "finanzen",
+  "phase": "pre",
+  "weight": 0.6,
+  "ask": ["Wie sehr bremst das Budget Ihre Pläne?","Hätten Sie gern mehr Geld für Transfers?","Muss {verein} sparen?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir arbeiten mit dem, was wir haben. Das ist vernünftig.","Ein gesunder Verein ist wichtiger als ein teurer Kader."],"fx":{"board":3}},
+   {"tone":"druck","say":["Mit mehr Geld könnten wir mehr erreichen. Das ist kein Geheimnis.","Wer oben mitspielen will, muss investieren. Das habe ich gesagt."],"fx":{"board":-2,"fans":2,"media":3},"head":["{trainer} fordert mehr Geld"]},
+   {"tone":"witz","say":["Ich hätte gern mehr Geld. Privat auch.","Wenn Sie spenden wollen, die Kontonummer steht im Vereinsheft."],"fx":{"fans":2,"media":-3}},
+   {"tone":"stolz","say":["Wir holen aus wenig Geld viel heraus. Darauf bin ich stolz.","Andere kaufen, wir entwickeln. Das ist unser Weg."],"fx":{"board":2,"fans":1}}
+  ]
+ },
+ {
+  "id": "dc_zuschauer",
+  "topic": "fans",
+  "phase": "pre",
+  "weight": 0.7,
+  "when": {"home":true},
+  "ask": ["Wie viele Zuschauer erwarten Sie heute?","Das Stadion ist zuletzt nicht immer voll gewesen. Ärgert Sie das?","Was können Sie tun, damit mehr Leute ins Stadion kommen?"],
+  "answers": [
+   {"tone":"fans","say":["Guter Fußball füllt das Stadion. Das ist unsere Aufgabe.","Ich will, dass die Leute gern wiederkommen."],"fx":{"fans":3}},
+   {"tone":"ruhig","say":["Die Zuschauerzahlen sind nicht meine Baustelle.","Jeder, der kommt, ist uns willkommen."],"fx":{"board":1}},
+   {"tone":"kampf","say":["Nach heute kommen mehr. Versprochen.","Wir spielen heute so, dass alle wiederkommen wollen."],"fx":{"fans":3,"team":1,"claim":"win"},"head":["{trainer} verspricht Spektakel"]},
+   {"tone":"witz","say":["Ich habe meine ganze Verwandtschaft eingeladen. Das sind schon mal dreißig.","Ich verteile morgen Freikarten in der Fußgängerzone."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "dc_eintrittspreise",
+  "topic": "fans",
+  "phase": "pre",
+  "weight": 0.4,
+  "ask": ["Die Eintrittspreise sind gestiegen. Verstehen Sie den Ärger der Fans?","Ist Fußball noch bezahlbar?","Sollte der Verein die Preise senken?"],
+  "answers": [
+   {"tone":"fans","say":["Fußball muss für alle bezahlbar bleiben. Das sage ich auch intern.","Ich verstehe jeden, der sich das zweimal überlegt."],"fx":{"fans":3,"board":-2}},
+   {"tone":"ruhig","say":["Die Preise macht der Verein. Ich mache die Aufstellung.","Das ist eine Frage für die Geschäftsstelle."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Wer kommt, bekommt etwas für sein Geld. Dafür sorgen wir.","Unsere Aufgabe ist es, dass sich jede Karte lohnt."],"fx":{"fans":1,"team":1}},
+   {"tone":"witz","say":["Ich zahle auch Eintritt. Bei meiner eigenen Kantine.","Meine Karte ist zum Glück umsonst. Sonst würde ich auch meckern."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "dc_stadion",
+  "topic": "stadion",
+  "phase": "pre",
+  "weight": 0.4,
+  "ask": ["Wie zufrieden sind Sie mit dem Zustand des Stadions?","Braucht {verein} ein neues Stadion?","Wie ist der Rasen in diesen Tagen?"],
+  "answers": [
+   {"tone":"ruhig","say":["Das Stadion hat Charakter. Das ist mir wichtiger als Luxus.","Der Platzwart macht einen großartigen Job."],"fx":{"board":1,"fans":1}},
+   {"tone":"druck","say":["Wir sind nicht mehr auf der Höhe der Zeit. Da muss etwas passieren.","Andere Vereine sind weiter. Wir dürfen nicht stehen bleiben."],"fx":{"board":-1,"media":2,"fans":1},"head":["{trainer} fordert Investitionen"]},
+   {"tone":"fans","say":["Unser Stadion ist ein Zuhause. Kein Gebäude.","Ich würde keinen Sitz gegen eine Stehplatztribüne tauschen."],"fx":{"fans":3}},
+   {"tone":"witz","say":["Der Rasen ist grün. Mehr kann ich als Laie nicht sagen.","Der Platz ist so gut, dass ich manchmal barfuß gehe."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "dc_schiedsrichter_vorher",
+  "topic": "schiri",
+  "phase": "pre",
+  "weight": 0.6,
+  "ask": ["Was erwarten Sie vom Schiedsrichter heute?","Fühlen Sie sich von den Schiedsrichtern zuletzt benachteiligt?","Der Schiedsrichter gilt als streng. Stellen Sie die Mannschaft darauf ein?"],
+  "answers": [
+   {"tone":"ruhig","say":["Ich erwarte nichts. Ich hoffe, dass wir nicht über ihn reden müssen.","Schiedsrichter machen Fehler wie wir alle. Das gehört dazu."],"fx":{"board":1,"media":-2}},
+   {"tone":"druck","say":["Wir haben in dieser Saison zu viel geschluckt. Das muss sich ausgleichen.","Ich erwarte ein faires Spiel. Bisher war das nicht immer so."],"fx":{"fans":2,"board":-1,"media":3},"head":["{trainer} attackiert die Schiedsrichter"]},
+   {"tone":"mahnung","say":["Wir haben mit der Mannschaft über Karten gesprochen. Keine Diskussionen.","Wer meckert, spielt in Unterzahl. Das will ich nicht sehen."],"fx":{"team":1,"board":1}},
+   {"tone":"witz","say":["Dass er seine Pfeife dabeihat. Der Rest ergibt sich.","Ich habe ihm eine Brille geschenkt. Nur zur Sicherheit."],"fx":{"fans":2,"media":-1}}
+  ]
+ },
+ {
+  "id": "dc_medien_alltag",
+  "topic": "medien",
+  "phase": "pre",
+  "weight": 0.5,
+  "ask": ["Wie ist Ihr Verhältnis zur Presse?","Lesen Sie, was über Sie geschrieben wird?","Was wünschen Sie sich von uns Journalisten?"],
+  "answers": [
+   {"tone":"ruhig","say":["Sie machen Ihren Job, ich meinen. Das funktioniert.","Ich lese vieles. Ich glaube nicht alles."],"fx":{"media":-3}},
+   {"tone":"witz","say":["Ich lese nur die Sportseite. Die Kreuzworträtsel machen meine Spieler.","Mehr gute Schlagzeilen. Ich liefere gern die Vorlagen."],"fx":{"media":-4,"fans":1}},
+   {"tone":"druck","say":["Mehr Fakten, weniger Gerüchte. Das wäre ein Anfang.","Manche schreiben ihre Artikel, bevor das Spiel angepfiffen ist."],"fx":{"media":4,"team":1},"head":["{trainer} kritisiert die Presse"]},
+   {"tone":"lob","say":["Fairness. Und die bekomme ich hier meistens.","Die meisten von Ihnen machen einen guten Job. Ehrlich."],"fx":{"media":-4}}
+  ]
+ },
+ {
+  "id": "dc_geruechte",
+  "topic": "medien",
+  "phase": "pre",
+  "weight": 0.6,
+  "ask": ["Ein Gerücht macht die Runde: Ein Leistungsträger soll gehen. Was ist dran?","Es heißt, ein großer Verein klopft bei Ihnen an. Kommentar?","Wie gehen Sie mit den ständigen Wechselgerüchten um?"],
+  "answers": [
+   {"tone":"weg","say":["Gerüchte kommentiere ich nicht. Nie.","Ich habe davon gehört. In Ihrer Zeitung."],"fx":{"media":2}},
+   {"tone":"ruhig","say":["Solange ich nichts Offizielles höre, ist es ein Gerücht.","Das ist normal, wenn man gut spielt. Es ehrt uns."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Bei uns geht niemand, den wir nicht gehen lassen wollen.","Unsere Spieler wissen, was sie an diesem Verein haben."],"fx":{"fans":2,"team":1}},
+   {"tone":"witz","say":["Zu mir hat noch kein großer Verein angeklopft. Ich warte.","Ich habe auch ein Gerücht: Wir gewinnen heute."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "dc_sponsor",
+  "topic": "finanzen",
+  "phase": "pre",
+  "weight": 0.4,
+  "when": {"years":[1978,2100]},
+  "ask": ["Der Hauptsponsor ist unzufrieden, heißt es. Spüren Sie Druck?","Wie wichtig sind die Sponsoren für Ihre Arbeit?","Mischen sich Geldgeber in den Sport ein?"],
+  "answers": [
+   {"tone":"ruhig","say":["Sponsoren sind wichtig. In die Aufstellung reden sie mir nicht.","Wir haben gute Partner. Mehr gibt es nicht zu sagen."],"fx":{"board":2}},
+   {"tone":"druck","say":["Wer bezahlt, will mitreden. Aber nicht bei mir.","Solange ich Trainer bin, entscheidet der Sport."],"fx":{"board":-2,"fans":3,"media":2},"head":["„Bei mir entscheidet der Sport“"]},
+   {"tone":"witz","say":["Wenn der Sponsor spielen will, soll er zum Training kommen.","Ich trage gern deren Kugelschreiber. Mehr nicht."],"fx":{"fans":2,"media":-2}},
+   {"tone":"weg","say":["Fragen Sie die Geschäftsführung.","Das ist nicht mein Bereich."],"fx":{"media":1}}
+  ]
+ },
+ {
+  "id": "dc_fan_stimmung_gut",
+  "topic": "fans",
+  "phase": "pre",
+  "weight": 0.6,
+  "when": {"fansMin":65},
+  "ask": ["Die Fans sind begeistert. Wie wichtig ist diese Euphorie?","Die Stadt steht hinter dem Verein. Spüren Sie das?","Was bedeutet Ihnen die Begeisterung auf den Rängen?"],
+  "answers": [
+   {"tone":"fans","say":["Ohne diese Fans wären wir nicht hier. Danke an alle.","Man spürt es überall. Beim Bäcker, an der Tankstelle. Das ist großartig."],"fx":{"fans":3}},
+   {"tone":"mahnung","say":["Euphorie ist schön. Wir dürfen nur nicht abheben.","Begeisterung muss man sich jede Woche verdienen."],"fx":{"board":1,"media":-2}},
+   {"tone":"stolz","say":["Das haben wir uns gemeinsam erarbeitet.","Wir spielen einen Fußball, den die Leute sehen wollen."],"fx":{"team":1,"fans":2}},
+   {"tone":"witz","say":["Ich werde jetzt sogar beim Einkaufen erkannt. Das hat Nachteile.","Ich bekomme Kuchen geschenkt. Mein Arzt ist weniger begeistert."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "dc_fan_kritik",
+  "topic": "fans",
+  "phase": "pre",
+  "weight": 1,
+  "when": {"fansMax":45},
+  "ask": ["Ein Teil der Fans fordert Veränderungen. Hören Sie das?","Bei den Fans wächst der Unmut. Wie gehen Sie damit um?","Haben Sie das Gespräch mit den Fanvertretern gesucht?"],
+  "answers": [
+   {"tone":"demut","say":["Ich höre das. Und ich verstehe es.","Die Fans haben das Recht, unzufrieden zu sein."],"fx":{"fans":3,"board":-1}},
+   {"tone":"fans","say":["Ich treffe mich nächste Woche mit den Fanvertretern. Das ist mir wichtig.","Meine Tür steht offen. Für jeden, der mit mir reden will."],"fx":{"fans":3,"board":1}},
+   {"tone":"druck","say":["Kritik ist erlaubt. Aber in schweren Zeiten zeigt sich, wer zum Verein hält.","Ich bitte um Unterstützung, nicht um Applaus."],"fx":{"fans":-2,"team":1,"media":2}},
+   {"tone":"kampf","say":["Die beste Antwort sind Siege. Wir fangen heute an.","Die Fans bekommen heute eine Antwort auf dem Platz."],"fx":{"fans":2,"team":2,"claim":"win"},"head":["{trainer} will Fans mit Sieg versöhnen"]}
+  ]
+ },
+ {
+  "id": "dc_mediendruck",
+  "topic": "medien",
+  "phase": "pre",
+  "weight": 1,
+  "when": {"mediaMin":55},
+  "ask": ["Der Druck von außen wächst. Wie gehen Sie persönlich damit um?","Sie stehen in der Kritik. Wie schlafen Sie?","Glauben Sie, dass Sie fair beurteilt werden?"],
+  "answers": [
+   {"tone":"ruhig","say":["Druck gehört zum Beruf. Ich schlafe gut.","Ich konzentriere mich auf das, was ich beeinflussen kann."],"fx":{"media":-3,"board":1}},
+   {"tone":"stolz","say":["Ich habe schon ganz andere Stürme erlebt. Das hier schaffe ich.","Mich haben schon viele abgeschrieben. Ich bin immer noch da."],"fx":{"team":1,"fans":1,"media":2}},
+   {"tone":"druck","say":["Fair? Manche Artikel sind schon geschrieben, bevor wir spielen.","Ein paar Leute warten nur auf meinen Fehler."],"fx":{"media":5,"team":1},"head":["{trainer} fühlt sich ungerecht behandelt"]},
+   {"tone":"witz","say":["Ich schlafe wie ein Baby. Ich wache alle zwei Stunden auf und weine.","Ich habe aufgehört, Zeitungen zu lesen. Jetzt lese ich Kochbücher."],"fx":{"fans":2,"media":-5},"react":["Der ganze Raum lacht. Selbst die schärfsten Kritiker."]}
+  ]
+ },
+ {
+  "id": "dc_ehemalige",
+  "topic": "verein",
+  "phase": "pre",
+  "weight": 0.4,
+  "ask": ["Ehemalige Spieler haben Sie zuletzt kritisiert. Ärgert Sie das?","Wie wichtig ist Ihnen die Meinung der Vereinslegenden?","Die alten Helden sagen, früher war mehr Leidenschaft. Hat man recht?"],
+  "answers": [
+   {"tone":"ruhig","say":["Jeder darf seine Meinung haben. Ich höre zu.","Die Ehemaligen haben viel für diesen Verein getan. Ich respektiere das."],"fx":{"fans":1,"board":1}},
+   {"tone":"druck","say":["Von der Tribüne sieht alles einfacher aus.","Früher war auch nicht alles besser. Nur anders."],"fx":{"fans":-2,"media":3,"team":1},"head":["{trainer} kontert die Ehemaligen"]},
+   {"tone":"fans","say":["Die Legenden gehören zu diesem Verein. Sie sind jederzeit willkommen.","Ich lade jeden gern zum Training ein. Dann reden wir."],"fx":{"fans":3}},
+   {"tone":"witz","say":["Früher waren auch die Bälle schwerer. Und die Schuhe.","Früher war mehr Lametta. Und weniger Taktik."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "dc_identitaet",
+  "topic": "verein",
+  "phase": "pre",
+  "weight": 0.4,
+  "ask": ["Was macht {verein} für Sie aus?","Wofür soll {verein} unter Ihnen stehen?","Was unterscheidet {verein} von anderen Vereinen?"],
+  "answers": [
+   {"tone":"fans","say":["Die Menschen. Der Verein gehört denen, die jeden Samstag kommen.","Ehrliche Arbeit. So kennt man {stadt}, so spielen wir."],"fx":{"fans":3}},
+   {"tone":"stolz","say":["Mutiger Fußball. Wir verstecken uns vor niemandem.","Ein Verein mit Geschichte und mit Zukunft."],"fx":{"fans":2,"team":1}},
+   {"tone":"ruhig","say":["Stabilität. Ein Verein, auf den man sich verlassen kann.","Wir wollen wachsen, Schritt für Schritt."],"fx":{"board":2}},
+   {"tone":"witz","say":["Die beste Wurst der Liga. Und hoffentlich bald auch der beste Fußball.","Die schönsten Trikots. Darüber streite ich mit jedem."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "dc_stadt",
+  "topic": "verein",
+  "phase": "pre",
+  "weight": 0.4,
+  "ask": ["Wie fühlen Sie sich in {stadt}?","Haben Sie sich in {stadt} eingelebt?","Was mögen Sie an {stadt}?"],
+  "answers": [
+   {"tone":"fans","say":["Die Leute hier leben den Fußball. Das ist ein Geschenk.","Ich fühle mich zu Hause. Das liegt an den Menschen."],"fx":{"fans":3}},
+   {"tone":"witz","say":["Ich kenne inzwischen jede Ampel auf dem Weg zum Trainingsplatz.","Das Essen hier ist gefährlich gut. Ich muss aufpassen."],"fx":{"fans":2,"media":-3}},
+   {"tone":"ruhig","say":["Ich sehe viel vom Trainingsplatz. Und gern auch mehr.","Gut. Ich habe wenig Freizeit, aber die genieße ich hier."],"fx":{"fans":1}},
+   {"tone":"stolz","say":["Ich will hier etwas aufbauen, das bleibt.","Ich bin gekommen, um zu bleiben."],"fx":{"fans":2,"board":1}}
+  ]
+ },
+ {
+  "id": "dc_trainingsgelaende",
+  "topic": "stadion",
+  "phase": "pre",
+  "weight": 0.3,
+  "ask": ["Wie zufrieden sind Sie mit den Trainingsbedingungen?","Fehlt es Ihnen an etwas im Trainingsalltag?","Braucht der Verein ein besseres Trainingsgelände?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir haben alles, was wir brauchen. Fast alles.","Wir arbeiten gut. Die Bedingungen passen."],"fx":{"board":2}},
+   {"tone":"druck","say":["Ein moderner Kraftraum wäre ein Anfang.","Andere Vereine sind uns da voraus. Das muss sich ändern."],"fx":{"board":-2,"media":2,"team":1},"head":["{trainer} mahnt Investitionen an"]},
+   {"tone":"witz","say":["Eine warme Dusche, die länger als drei Minuten warm bleibt.","Ein Ballnetz ohne Löcher. Das würde mich glücklich machen."],"fx":{"fans":2,"media":-3}},
+   {"tone":"stolz","say":["Wir holen aus wenig viel heraus. Das macht uns stark.","Wer bei uns trainiert, lernt zu kämpfen."],"fx":{"team":1,"fans":1}}
+  ]
+ },
+ {
+  "id": "dc_saisonziel",
+  "topic": "tabelle",
+  "phase": "pre",
+  "weight": 0.6,
+  "when": {"comp":["league"],"has":["table"]},
+  "ask": ["Gilt das Saisonziel noch?","Wo wollen Sie am Ende der Saison stehen?","Haben Sie Ihr Saisonziel angepasst?"],
+  "answers": [
+   {"tone":"ruhig","say":["Das Ziel ist unverändert. Wir sind auf dem Weg.","Wir haben ein Ziel mit dem Vorstand. Daran arbeiten wir."],"fx":{"board":2}},
+   {"tone":"kampf","say":["Höher als alle erwarten. Das ist mein Ziel.","Wir wollen mehr. Und das sage ich laut."],"fx":{"fans":3,"team":1,"media":3},"head":["{trainer} will mehr"]},
+   {"tone":"demut","say":["Wir schauen von Spiel zu Spiel. Das Ziel ergibt sich.","Erst mal genug Punkte. Dann reden wir weiter."],"fx":{"board":1,"media":-3}},
+   {"tone":"weg","say":["Ziele verrate ich nicht. Sonst hält man mir sie vor.","Das bleibt intern."],"fx":{"media":1}}
+  ]
+ },
+ {
+  "id": "dc_kurve_choreo",
+  "topic": "fans",
+  "phase": "pre",
+  "weight": 0.5,
+  "when": {"home":true,"fansMin":50},
+  "ask": ["Die Kurve hat eine große Aktion angekündigt. Freuen Sie sich darauf?","Wie wichtig ist die Stimmung im Stadion für Ihre Mannschaft?","Was sagen Sie der Kurve vor dem Spiel?"],
+  "answers": [
+   {"tone":"fans","say":["Die Kurve ist unser Herz. Ich bekomme jetzt schon Gänsehaut.","Die Jungs spielen besser, wenn es laut ist. Das ist bewiesen."],"fx":{"fans":3,"team":1}},
+   {"tone":"mahnung","say":["Bitte friedlich und ohne Pyrotechnik. Wir brauchen jeden Punkt und kein Bußgeld.","Stimmung ja, Strafen nein."],"fx":{"board":2,"fans":-1}},
+   {"tone":"kampf","say":["Wir wollen ihnen etwas zurückgeben. Mit einem Sieg.","Die Kurve gibt alles. Wir auch."],"fx":{"fans":3,"team":1,"claim":"win"}},
+   {"tone":"witz","say":["Ich hoffe, sie singen auch meinen Namen. Diesmal freundlich.","Ich habe ihnen ein paar Lieder vorgeschlagen. Sie wurden abgelehnt."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "dc_tradition",
+  "topic": "verein",
+  "phase": "pre",
+  "weight": 0.3,
+  "when": {"months":[8,9,10,11]},
+  "ask": ["Der Verein hat bald Jubiläum. Was bedeutet Ihnen die Geschichte?","Spüren Sie das Gewicht der Vereinsgeschichte?","Wie viel Tradition verträgt moderner Fußball?"],
+  "answers": [
+   {"tone":"fans","say":["Wer hier arbeitet, trägt Verantwortung für Generationen.","Die Geschichte gehört den Fans. Wir schreiben sie nur weiter."],"fx":{"fans":3}},
+   {"tone":"ruhig","say":["Tradition ist ein Fundament. Gebaut wird trotzdem jeden Tag.","Man muss die Geschichte kennen, aber nach vorn schauen."],"fx":{"board":1,"fans":1}},
+   {"tone":"stolz","say":["Wir wollen ein neues Kapitel schreiben. Ein erfolgreiches.","Die nächste große Geschichte dieses Vereins beginnt jetzt."],"fx":{"fans":2,"team":1,"media":2}},
+   {"tone":"witz","say":["Ich bin selbst schon fast Tradition. So lange bin ich im Geschäft.","Tradition heißt bei uns: Die Kabine wird nie renoviert."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "dc_hauptversammlung",
+  "topic": "vorstand",
+  "phase": "pre",
+  "weight": 0.3,
+  "when": {"months":[10,11,5,6]},
+  "ask": ["Bald ist Mitgliederversammlung. Rechnen Sie mit Kritik?","Wie viel Einfluss haben die Mitglieder auf Ihre Arbeit?","Werden Sie bei der Versammlung sprechen?"],
+  "answers": [
+   {"tone":"ruhig","say":["Die Mitglieder haben ein Recht auf Antworten. Ich stelle mich gern.","Kritik gehört dazu. Ich habe nichts zu verbergen."],"fx":{"board":2,"fans":1}},
+   {"tone":"fans","say":["Die Mitglieder sind der Verein. Ich arbeite für sie.","Ich freue mich auf die Diskussion. Wirklich."],"fx":{"fans":3}},
+   {"tone":"weg","say":["Das ist eine Sache des Vorstands.","Ich bin Trainer. Versammlungen leiten andere."],"fx":{"media":1,"fans":-1}},
+   {"tone":"witz","say":["Ich bringe Kuchen mit. Dann sind alle friedlicher.","Ich hoffe, die Versammlung ist kürzer als unsere Videoanalyse."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "dc_soziales",
+  "topic": "verein",
+  "phase": "pre",
+  "weight": 0.3,
+  "ask": ["Die Mannschaft hat zuletzt ein Kinderkrankenhaus besucht. Wie wichtig ist das?","Hat ein Profiverein eine soziale Verantwortung?","Was gibt der Verein der Stadt zurück?"],
+  "answers": [
+   {"tone":"fans","say":["Wir sind ein Teil dieser Stadt. Das ist selbstverständlich.","Solche Tage erden die Spieler. Und mich auch."],"fx":{"fans":3,"team":1}},
+   {"tone":"ruhig","say":["Wir machen das gern, aber nicht für die Kameras.","Das gehört dazu. Ich muss das nicht groß erklären."],"fx":{"board":1,"fans":1}},
+   {"tone":"lob","say":["Die Spieler haben das selbst organisiert. Darauf bin ich stolz.","Ich habe gesehen, wie viel das den Jungs bedeutet hat."],"fx":{"team":2,"fans":1}},
+   {"tone":"mahnung","say":["Profis sind Vorbilder. Daran erinnere ich die Spieler oft.","Wir verdienen gut. Da muss man etwas zurückgeben."],"fx":{"board":1,"fans":2}}
+  ]
+ }
+]

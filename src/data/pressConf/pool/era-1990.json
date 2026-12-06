@@ -1,0 +1,352 @@
+[
+ {
+  "id": "e90_rueckpass",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.25,
+  "when": {"years":[1992,1995]},
+  "ask": ["Der Torwart darf Rückpässe nicht mehr aufnehmen. Wie stellt sich Ihr Keeper um?","Macht die neue Rückpassregel das Spiel schneller?","Müssen Torhüter jetzt Fußball spielen lernen?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir üben das jeden Tag. Es wird besser.","Jeder muss sich anpassen. Wir sind dabei."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Unser Torwart spielt besser mit dem Fuß als manche Verteidiger.","Die Regel kommt uns entgegen. Wir pressen gern."],"fx":{"team":2,"fans":1}},
+   {"tone":"mahnung","say":["Am Anfang wird es Fehler geben. Wir müssen geduldig sein.","Ein Fehler hinten kostet jetzt sofort ein Tor."],"fx":{"team":1}},
+   {"tone":"witz","say":["Mein Torwart übt jetzt Jonglieren. Es sieht noch nicht gut aus.","Ich habe ihm einen Ball geschenkt. Einen für die Füße."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e90_drei_punkte",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.25,
+  "when": {"years":[1995,1998]},
+  "ask": ["Drei Punkte für einen Sieg: Spielt Ihre Mannschaft jetzt offensiver?","Verändert die neue Punkteregel Ihre Taktik?","Ist ein Unentschieden jetzt praktisch eine Niederlage?"],
+  "answers": [
+   {"tone":"stolz","say":["Wir spielen auf Sieg. Die Regel belohnt das.","Ja. Wir gehen mehr Risiko. Das ist richtig so."],"fx":{"team":1,"fans":2}},
+   {"tone":"ruhig","say":["Ein Punkt bleibt ein Punkt. Man darf ihn nicht verschenken.","Wir passen uns an, ohne verrückt zu werden."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Wer jetzt alles riskiert, wird ausgekontert.","Die Balance muss stimmen. Das hat sich nicht geändert."],"fx":{"team":1,"board":1}},
+   {"tone":"witz","say":["Ich rechne jetzt öfter. Mein Taschenrechner glüht.","Drei Punkte sind schön. Ich nehme aber auch gern einen."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e90_bosman_vertraege",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[1996,2005]},
+  "ask": ["Spieler können ablösefrei gehen. Wie halten Sie Ihre Leistungsträger?","Verlängern Sie Verträge jetzt früher?","Haben die Vereine noch die Macht über ihre Spieler?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir verlängern früh und langfristig. Das ist die Lehre.","Gute Planung ist jetzt wichtiger denn je."],"fx":{"board":2}},
+   {"tone":"mahnung","say":["Die Vereine verlieren Geld, das sie in die Jugend gesteckt haben.","Die kleinen Vereine werden darunter leiden. Das ist sicher."],"fx":{"board":1,"fans":1}},
+   {"tone":"stolz","say":["Bei uns bleibt man, weil man sich wohlfühlt. Nicht wegen eines Vertrags.","Wer hier spielt, weiß, was er an uns hat."],"fx":{"team":2,"fans":1}},
+   {"tone":"witz","say":["Ich verlängere bald jeden Montag. Sicher ist sicher.","Der Berater hat jetzt mehr Macht als ich. Ich überlege, Berater zu werden."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e90_bezahlfernsehen",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[1991,2009]},
+  "ask": ["Immer mehr Spiele laufen im Bezahlfernsehen. Gut für den Fußball?","Wer Fußball sehen will, muss zahlen. Ist das gerecht?","Die Fernsehgelder steigen rasant. Wem nützt das?"],
+  "answers": [
+   {"tone":"ruhig","say":["Das Geld hilft allen Vereinen. Das ist die Realität.","Ohne Fernsehgeld könnten wir keine guten Spieler halten."],"fx":{"board":2}},
+   {"tone":"fans","say":["Ich denke an die Rentner, die sich das nicht leisten können.","Fußball muss für alle sichtbar bleiben. Das ist mir wichtig."],"fx":{"fans":3,"board":-1}},
+   {"tone":"mahnung","say":["Wenn das Fernsehen bestimmt, verliert der Fußball seine Seele.","Die Großen werden größer, die Kleinen kleiner. Das ist gefährlich."],"fx":{"fans":2,"media":1}},
+   {"tone":"witz","say":["Ich habe kein Abo. Ich schaue nur unsere Spiele. Live, an der Linie.","Vielleicht verkaufe ich meine Pressekonferenzen auch bald."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e90_anstosszeiten",
+  "topic": "zeitgeist",
+  "phase": "pre",
+  "weight": 0.15,
+  "when": {"years":[1992,2100]},
+  "ask": ["Ungewöhnliche Anstoßzeit heute. Stört Sie das?","Die Spielzeiten werden fürs Fernsehen zerstückelt. Ihre Meinung?","Wie gehen Sie mit den wechselnden Anstoßzeiten um?"],
+  "answers": [
+   {"tone":"fans","say":["Ich denke an die Fans, die weit anreisen. Für die ist das schwer.","Fußball gehört den Leuten. Nicht den Sendeplänen."],"fx":{"fans":3,"board":-1}},
+   {"tone":"ruhig","say":["Wir spielen, wann es angesetzt ist. Kein Problem.","Das gehört heute dazu. Wir stellen uns darauf ein."],"fx":{"board":1}},
+   {"tone":"witz","say":["Mein Körper weiß nicht mehr, ob Frühstück oder Abendessen ist.","Ich spiele auch um Mitternacht. Dann aber im Schlafanzug."],"fx":{"fans":2,"media":-3}},
+   {"tone":"mahnung","say":["Die Erholungszeiten werden kürzer. Irgendwann rächt sich das.","Spieler sind keine Maschinen. Das sollte man bedenken."],"fx":{"board":1,"media":1}}
+  ]
+ },
+ {
+  "id": "e90_rotation",
+  "topic": "zeitgeist",
+  "phase": "pre",
+  "weight": 0.2,
+  "when": {"years":[1997,2010]},
+  "ask": ["Rotation ist das Wort der Stunde. Rotieren Sie auch?","Brauchen Spieler regelmäßige Pausen, auch wenn sie in Form sind?","Ist ein großer Kader Pflicht für Erfolg?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir rotieren mit Maß. Belastung muss gesteuert werden.","Jeder bekommt Pausen. Das ist moderne Trainingslehre."],"fx":{"board":1,"team":1}},
+   {"tone":"mahnung","say":["Zu viel Rotation zerstört den Rhythmus. Ich bin vorsichtig.","Eine eingespielte Elf ist Gold wert."],"fx":{"team":1}},
+   {"tone":"stolz","say":["Wir haben zwei gleich starke Mannschaften. Das ist unser Vorteil.","Bei uns kann jeder spielen. Das macht uns gefährlich."],"fx":{"team":2,"fans":1}},
+   {"tone":"witz","say":["Ich rotiere sogar meine Krawatten. Hilft auch.","Die Spieler wissen nie, ob sie spielen. Ich manchmal auch nicht."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e90_handy",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.15,
+  "when": {"years":[1996,2009]},
+  "ask": ["Ihre Spieler haben ständig das Mobiltelefon in der Hand. Nervt Sie das?","Gibt es bei Ihnen ein Telefonverbot in der Kabine?","Lenken die neuen Telefone die Spieler ab?"],
+  "answers": [
+   {"tone":"mahnung","say":["In der Kabine und beim Essen bleiben die Telefone aus. Klare Regel.","Konzentration geht vor. Telefonieren kann man danach."],"fx":{"team":-1,"board":2}},
+   {"tone":"ruhig","say":["Das gehört zur heutigen Zeit. Ich bin entspannt.","Solange sie im Training zuhören, ist alles gut."],"fx":{"team":1}},
+   {"tone":"witz","say":["Ich habe auch eins. Ich weiß nur nicht, wie man es ausschaltet.","Wenn es im Training klingelt, kostet es eine Kiste Getränke."],"fx":{"fans":2,"media":-3}},
+   {"tone":"druck","say":["Wer während der Besprechung tippt, sitzt am Wochenende auf der Tribüne.","Ich habe zwei Telefone eingesammelt. Es wurden schnell weniger."],"fx":{"team":-2,"board":2,"media":1}}
+  ]
+ },
+ {
+  "id": "e90_internet",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.15,
+  "when": {"years":[1998,2009]},
+  "ask": ["Im Internet diskutieren Fans jede Ihrer Entscheidungen. Lesen Sie das?","Der Verein hat jetzt eine Internetseite. Schauen Sie da rein?","Wie verändert das Internet die Arbeit eines Trainers?"],
+  "answers": [
+   {"tone":"ruhig","say":["Ich lese das nicht. Ich habe genug zu tun.","Jeder darf seine Meinung haben. Ich entscheide trotzdem."],"fx":{"media":-2}},
+   {"tone":"fans","say":["Es ist schön, dass die Fans sich austauschen. Das zeigt Leidenschaft.","Die Internetseite bringt uns näher an die Fans. Gute Sache."],"fx":{"fans":3}},
+   {"tone":"witz","say":["Mein Pressesprecher liest mir die schlimmsten Beiträge vor. Zur Unterhaltung.","Ich bin froh, wenn ich meine E-Mails finde."],"fx":{"fans":2,"media":-3}},
+   {"tone":"mahnung","say":["Im Netz wird viel Unsinn geschrieben. Das muss man ausblenden.","Gerüchte verbreiten sich jetzt schneller als die Wahrheit."],"fx":{"board":1,"media":1}}
+  ]
+ },
+ {
+  "id": "e90_waehrung",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.3,
+  "when": {"years":[2001,2003]},
+  "ask": ["Mit der neuen Währung wirkt alles günstiger. Auch die Gehälter?","Rechnen Sie Transfersummen noch in die alte Währung um?","Wird der Fußball durch die neue Währung teurer?"],
+  "answers": [
+   {"tone":"witz","say":["Ich rechne noch alles um. Mein Kopf ist ein Taschenrechner.","Die Bratwurst kostet jetzt weniger. Gefühlt. Leider nur gefühlt."],"fx":{"fans":2,"media":-3}},
+   {"tone":"ruhig","say":["Das ist Sache der Buchhaltung. Ich trainiere.","Am Ende zählt, was auf dem Platz passiert."],"fx":{"board":1}},
+   {"tone":"fans","say":["Ich hoffe, die Eintrittspreise bleiben fair. Das ist wichtig.","Die Fans dürfen nicht die Verlierer der Umstellung sein."],"fx":{"fans":3,"board":-1}},
+   {"tone":"mahnung","say":["Man muss aufpassen, dass niemand die Gelegenheit nutzt, um aufzuschlagen.","Vereine sollten jetzt nicht über ihre Verhältnisse leben."],"fx":{"board":2}}
+  ]
+ },
+ {
+  "id": "e90_boerse",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[1997,2008]},
+  "ask": ["Vereine gehen an die Börse. Ist das der richtige Weg?","Würden Sie Aktien Ihres Vereins kaufen?","Wird der Fußball zum Spielball der Märkte?"],
+  "answers": [
+   {"tone":"mahnung","say":["Ein Verein ist kein Unternehmen wie jedes andere. Vorsicht.","Wenn der Aktienkurs wichtiger wird als die Tabelle, läuft etwas falsch."],"fx":{"fans":2,"board":-1}},
+   {"tone":"ruhig","say":["Das entscheiden andere. Ich kümmere mich um die Mannschaft.","Neue Wege können helfen. Man muss sie klug gehen."],"fx":{"board":1}},
+   {"tone":"witz","say":["Ich kaufe nur Aktien, wenn wir gewinnen. Dann ist es zu spät.","Mein Börsenwissen reicht genau für den Wetterbericht."],"fx":{"fans":2,"media":-3}},
+   {"tone":"fans","say":["Der Verein gehört den Mitgliedern. Das darf sich nie ändern.","Die Fans sind die wahren Eigentümer. Mit oder ohne Aktie."],"fx":{"fans":3,"board":-1}}
+  ]
+ },
+ {
+  "id": "e90_golden_goal",
+  "topic": "zeitgeist",
+  "phase": "pre",
+  "weight": 0.15,
+  "when": {"years":[1996,2004],"ko":true},
+  "ask": ["In der Verlängerung entscheidet das erste Tor. Ändert das Ihre Taktik?","Plötzlicher Tod in der Verlängerung: Gerecht oder grausam?","Gehen Sie in der Verlängerung mehr Risiko?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir bleiben kompakt. Ein Fehler beendet alles.","Man muss die Nerven behalten. Mehr nicht."],"fx":{"board":1}},
+   {"tone":"kampf","say":["Wir gehen auf das Tor. Wer zögert, verliert.","Wir wollen das erste Tor. Und dann nach Hause fahren."],"fx":{"team":2,"fans":2,"claim":"notlose"}},
+   {"tone":"mahnung","say":["Grausam. Aber die Regel ist für alle gleich.","Ein einziger Moment entscheidet. Das müssen alle wissen."],"fx":{"team":1}},
+   {"tone":"witz","say":["Ich hoffe, es kommt gar nicht so weit. Mein Herz macht das nicht mit.","Plötzlicher Tod ist ein schreckliches Wort. Mein Arzt sieht das auch so."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e90_viererkette",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[1992,2005]},
+  "ask": ["Immer mehr Vereine spielen mit Viererkette. Sie auch?","Ist der Libero endgültig tot?","Raumdeckung statt Manndeckung: Hat sich Ihre Mannschaft umgestellt?"],
+  "answers": [
+   {"tone":"stolz","say":["Wir spielen Raumdeckung. Das ist die Zukunft.","Wir waren mit den Ersten. Und es funktioniert."],"fx":{"team":1,"fans":1,"media":-1}},
+   {"tone":"ruhig","say":["Wir haben uns Schritt für Schritt umgestellt.","Das System muss zu den Spielern passen. Nicht umgekehrt."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Wer die Raumdeckung nicht beherrscht, wird auseinandergenommen.","Es braucht Zeit. Wer es überstürzt, bezahlt dafür."],"fx":{"team":1}},
+   {"tone":"witz","say":["Der Libero lebt. Bei mir im Herzen.","Meine Verteidiger zählen jetzt bis vier. Das klappt schon ganz gut."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e90_dopingtests",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.1,
+  "when": {"years":[1990,2010]},
+  "ask": ["Dopingkontrollen werden häufiger. Ist der Fußball sauber?","Haben Sie Sorge vor positiven Tests?","Wie wichtig sind Kontrollen im Fußball?"],
+  "answers": [
+   {"tone":"mahnung","say":["Kontrollen sind wichtig. Wer betrügt, gehört gesperrt.","Sauberer Sport ist die Grundlage von allem."],"fx":{"board":2}},
+   {"tone":"ruhig","say":["Bei uns ist alles sauber. Die Kontrollen sind willkommen.","Wir haben nichts zu verbergen."],"fx":{"board":1}},
+   {"tone":"witz","say":["Das stärkste Mittel bei uns ist der Kaffee vom Zeugwart.","Unser Doping heißt Bratkartoffeln."],"fx":{"fans":2,"media":-3}},
+   {"tone":"stolz","say":["Unsere Leistung kommt aus dem Training. Nur aus dem Training.","Wir sind fit, weil wir hart arbeiten."],"fx":{"team":1}}
+  ]
+ },
+ {
+  "id": "e90_sitzplaetze",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.15,
+  "when": {"years":[1990,2006]},
+  "ask": ["Die Stadien werden umgebaut, Stehplätze verschwinden. Bedauern Sie das?","Wird das Stadionerlebnis zu steril?","Wie wichtig ist Ihnen die Stehplatzkurve?"],
+  "answers": [
+   {"tone":"fans","say":["Die Stehkurve ist das Herz des Stadions. Die muss bleiben.","Ohne Stehplätze fehlt die Stimmung. Das ist so."],"fx":{"fans":3,"board":-1}},
+   {"tone":"ruhig","say":["Sicherheit geht vor. Aber die Stimmung darf nicht leiden.","Moderne Stadien bringen auch Vorteile. Mehr Komfort, mehr Einnahmen."],"fx":{"board":2}},
+   {"tone":"mahnung","say":["Wenn nur noch Logen verkauft werden, verliert der Fußball seine Basis.","Man darf die treuen Fans nicht vergessen."],"fx":{"fans":2,"board":-1,"media":1}},
+   {"tone":"witz","say":["Ich stehe an der Linie. Für mich ändert sich nichts.","Sitzplätze sind schön. Bei uns springen trotzdem alle auf."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e90_meisterliga",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.15,
+  "when": {"years":[1993,2100]},
+  "ask": ["Die Meisterliga bringt den großen Vereinen viel Geld. Wird der Abstand zu groß?","Ist die Meisterliga das Maß aller Dinge?","Träumen Sie von der Meisterliga?"],
+  "answers": [
+   {"tone":"stolz","say":["Ja. Und ich will mit {verein} dahin.","Wer dort spielt, gehört zu den Besten. Das ist unser Ziel."],"fx":{"fans":3,"team":1,"media":2}},
+   {"tone":"mahnung","say":["Die Schere geht auseinander. Das ist nicht gesund.","Wenn immer dieselben gewinnen, wird es langweilig."],"fx":{"fans":2,"board":-1}},
+   {"tone":"ruhig","say":["Erst die Liga. Dann sehen wir weiter.","Träumen darf man. Arbeiten muss man."],"fx":{"board":1}},
+   {"tone":"witz","say":["Ich träume davon. Danach wache ich auf und trainiere.","Ich kenne die Hymne schon auswendig. Für alle Fälle."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e90_ernaehrung",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[1995,2012]},
+  "ask": ["Sie haben einen Ernährungsplan eingeführt. Wie kommt das an?","Wie viel Einfluss hat die Ernährung auf die Leistung?","Gibt es bei Ihnen noch Currywurst nach dem Training?"],
+  "answers": [
+   {"tone":"ruhig","say":["Ernährung ist ein Baustein. Nicht mehr, nicht weniger.","Die Spieler haben es verstanden. Es hilft."],"fx":{"board":1,"team":1}},
+   {"tone":"mahnung","say":["Wer Profi sein will, isst wie ein Profi. Das gilt für alle.","Ohne gute Ernährung keine Spitzenleistung. Das ist Wissenschaft."],"fx":{"team":-1,"board":2}},
+   {"tone":"witz","say":["Currywurst gibt es nur nach Siegen. Die Motivation ist enorm.","Ich esse Nudeln. Die Spieler müssen leider Salat."],"fx":{"fans":2,"media":-3}},
+   {"tone":"stolz","say":["Wir sind dadurch fitter als die Konkurrenz. Man sieht es in der Schlussphase.","Wir sind da Vorreiter. Andere kopieren uns."],"fx":{"team":1,"board":1}}
+  ]
+ },
+ {
+  "id": "e90_laptoptrainer",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[2003,2015]},
+  "ask": ["Junge Trainer mit Laptop drängen nach oben. Fühlen Sie sich bedroht?","Brauchen Trainer heute noch eine Profikarriere?","Wie viel Wissenschaft steckt in Ihrem Training?"],
+  "answers": [
+   {"tone":"stolz","say":["Ich nutze beides: Erfahrung und Daten. Das ist meine Stärke.","Bedroht? Ich lerne gern dazu."],"fx":{"team":1,"media":-1}},
+   {"tone":"ruhig","say":["Daten helfen. Aber am Ende entscheidet das Bauchgefühl.","Wir messen viel. Wir hören auch auf die Spieler."],"fx":{"board":1}},
+   {"tone":"witz","say":["Ich habe einen Laptop. Mein Co-Trainer erklärt ihn mir.","Mein Laptop ist schlauer als ich. Gut, dass er nicht reden kann."],"fx":{"fans":2,"media":-3}},
+   {"tone":"mahnung","say":["Fußball ist nicht nur Zahlen. Menschen spielen.","Wer nur auf den Bildschirm schaut, verliert die Kabine."],"fx":{"team":1,"board":1}}
+  ]
+ },
+ {
+  "id": "e90_heimweltmeisterschaft",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[1990,2100],"months":[8,9]},
+  "ask": ["Nach dem großen Turnier im Sommer: Wie frisch sind Ihre Nationalspieler?","Kommen die Turnierfahrer müde zurück?","Wie haben Sie die Rückkehrer integriert?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir haben ihnen eine Pause gegeben. Jetzt sind sie bereit.","Wir steuern ihre Belastung genau."],"fx":{"board":1,"team":1}},
+   {"tone":"lob","say":["Sie kommen mit viel Selbstvertrauen zurück. Das hilft uns.","Ich bin stolz auf das, was sie im Sommer gezeigt haben."],"fx":{"team":2}},
+   {"tone":"mahnung","say":["Der Körper braucht Erholung. Sonst kommen die Verletzungen.","Wir müssen aufpassen. Die Saison ist lang."],"fx":{"board":1}},
+   {"tone":"witz","say":["Sie erzählen nur noch vom Turnier. Ich höre höflich zu.","Ein paar haben braune Haut. Die anderen blaue Flecken."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e90_hooligans_neu",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.1,
+  "when": {"years":[1993,2010]},
+  "ask": ["Stadionverbote, Videokameras, mehr Ordner. Wird das Stadion zum Hochsicherheitsbereich?","Sind die Fans heute friedlicher als früher?","Wie stehen Sie zu Stadionverboten?"],
+  "answers": [
+   {"tone":"mahnung","say":["Wer Gewalt ausübt, gehört nicht ins Stadion. Punkt.","Sicherheit ist die Voraussetzung für alles."],"fx":{"board":2}},
+   {"tone":"fans","say":["Die echten Fans sind friedlich. Man darf sie nicht unter Generalverdacht stellen.","Unsere Kurve ist laut und fair. Das verdient Respekt."],"fx":{"fans":3,"board":-1}},
+   {"tone":"ruhig","say":["Es ist besser geworden. Das freut mich.","Die Maßnahmen wirken. Das sieht man."],"fx":{"board":1}},
+   {"tone":"weg","say":["Das ist eine Frage für die Polizei.","Ich bin für den Sport zuständig."],"fx":{"media":2}}
+  ]
+ },
+ {
+  "id": "e90_transfermarkt_ausland",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[1996,2010]},
+  "ask": ["Ihr Kader ist so international wie nie. Wie klappt die Verständigung?","Wie viele Sprachen hört man in Ihrer Kabine?","Verliert die Liga ihre Identität durch so viele ausländische Spieler?"],
+  "answers": [
+   {"tone":"ruhig","say":["Fußball ist eine Sprache. Wir verstehen uns.","Wir haben einen Dolmetscher und viel Geduld."],"fx":{"board":1,"team":1}},
+   {"tone":"stolz","say":["Die Mischung macht uns stark. Jeder bringt etwas mit.","Unsere Kabine ist ein kleines Weltdorf. Das gefällt mir."],"fx":{"team":2}},
+   {"tone":"mahnung","say":["Die eigene Jugend darf darunter nicht leiden.","Wir müssen aufpassen, dass die Identität erhalten bleibt."],"fx":{"fans":2,"board":-1}},
+   {"tone":"witz","say":["Ich kann jetzt in fünf Sprachen schimpfen.","Das wichtigste Wort lernen alle zuerst: Auslaufen."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e90_fernsehexperte",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.1,
+  "when": {"years":[1992,2100],"media":["tv","net"]},
+  "ask": ["Ehemalige Spieler kritisieren Sie im Fernsehen. Wie gehen Sie damit um?","Brauchen wir so viele Experten im Studio?","Hören Sie den Fernsehexperten zu?"],
+  "answers": [
+   {"tone":"ruhig","say":["Jeder darf seine Meinung sagen. Ich höre nicht hin.","Das gehört zum Geschäft. Ich nehme es sportlich."],"fx":{"media":-2}},
+   {"tone":"druck","say":["Vom Studio aus ist alles einfach. An der Linie nicht.","Manche Experten sollten sich erst einmal selbst auf die Bank setzen."],"fx":{"media":4,"fans":1},"head":["{trainer} attackiert die Fernsehexperten"]},
+   {"tone":"witz","say":["Ich schaue immer mit Ton aus. Das Bild reicht mir.","Ich werde später auch Experte. Dann bin ich auch immer klüger."],"fx":{"fans":2,"media":-3}},
+   {"tone":"lob","say":["Manche Analysen sind wirklich gut. Ich lerne gern dazu.","Ein paar Kollegen im Studio machen einen tollen Job."],"fx":{"media":-4}}
+  ]
+ },
+ {
+  "id": "e90_drei_wechsel",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.15,
+  "when": {"years":[1995,2000]},
+  "ask": ["Jetzt sind drei Wechsel erlaubt. Werden Sie das ausnutzen?","Macht der dritte Wechsel das Spiel taktischer?","Wie wichtig wird die Bank jetzt?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir nutzen die Wechsel, wenn sie Sinn ergeben.","Ein Wechsel mehr heißt mehr Möglichkeiten. Das ist gut."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Unsere Bank ist stark. Uns kommt das entgegen.","Wir haben Spieler, die von der Bank Spiele entscheiden."],"fx":{"team":2}},
+   {"tone":"witz","say":["Ich habe jetzt noch mehr Gelegenheiten, falsch zu liegen.","Mehr Wechsel, mehr Grübeln. Meine Haare danken."],"fx":{"fans":2,"media":-3}},
+   {"tone":"mahnung","say":["Wechseln um des Wechselns willen bringt nichts.","Der Rhythmus darf nicht leiden."],"fx":{"team":1}}
+  ]
+ },
+ {
+  "id": "e90_jugendzentrum",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[2001,2100]},
+  "ask": ["Alle Vereine bauen jetzt Nachwuchszentren. Was bringt das?","Wie wichtig ist die eigene Akademie für {verein}?","Kommen bald mehr Talente aus der eigenen Jugend?"],
+  "answers": [
+   {"tone":"stolz","say":["Unsere Akademie ist das Fundament der Zukunft.","In ein paar Jahren werden Sie Namen hören, die bei uns groß wurden."],"fx":{"fans":2,"board":2}},
+   {"tone":"ruhig","say":["Das ist eine langfristige Investition. Wir haben Geduld.","Talente brauchen Zeit. Wir geben sie ihnen."],"fx":{"board":2}},
+   {"tone":"fans","say":["Ein Spieler aus der eigenen Jugend ist für die Fans das Schönste.","Unsere Fans lieben Eigengewächse. Ich auch."],"fx":{"fans":3}},
+   {"tone":"witz","say":["Die Kinder dort spielen schon besser als ich damals.","Ich gehe gern hin. Da sind die Bälle noch rund und die Spieler freundlich."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e90_jahrtausend",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.4,
+  "when": {"years":[1999,2000],"months":[11,12,1]},
+  "ask": ["Ein neues Jahrtausend beginnt. Wie wird der Fußball in Zukunft aussehen?","Was wünschen Sie sich für den Fußball im neuen Jahrtausend?","Welche Veränderungen erwarten Sie in den nächsten Jahren?"],
+  "answers": [
+   {"tone":"ruhig","say":["Schneller, athletischer, internationaler. Das sieht man schon jetzt.","Das Spiel wird sich verändern. Der Ball bleibt rund."],"fx":{"board":1}},
+   {"tone":"fans","say":["Dass die Fans weiter im Mittelpunkt stehen.","Dass man sich den Stadionbesuch noch leisten kann."],"fx":{"fans":3}},
+   {"tone":"mahnung","say":["Dass das Geld nicht alles bestimmt. Das ist meine Sorge.","Der Fußball muss bodenständig bleiben."],"fx":{"fans":2,"board":-1}},
+   {"tone":"witz","say":["Hoffentlich funktionieren nach Neujahr noch die Anzeigetafeln.","Ich wünsche mir Computer, die Abseits erkennen. Ach, das kommt wohl wirklich."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e90_spielerberater_macht",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[1996,2100]},
+  "ask": ["Berater fordern immer höhere Gehälter. Kann der Verein da mithalten?","Wer hat heute mehr Einfluss: Trainer oder Berater?","Reden Sie direkt mit den Beratern Ihrer Spieler?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir zahlen, was wir können. Nicht mehr.","Mit den meisten Beratern ist eine vernünftige Zusammenarbeit möglich."],"fx":{"board":2}},
+   {"tone":"druck","say":["Manche Berater sind eine Plage. Das sage ich offen.","Wer nur ans Geld denkt, ist bei uns falsch."],"fx":{"board":1,"media":3,"fans":1}},
+   {"tone":"witz","say":["Der Berater ruft öfter an als der Spieler. Interessant, oder?","Ich habe mehr Beraternummern als Freunde im Telefon."],"fx":{"fans":2,"media":-3}},
+   {"tone":"mahnung","say":["Junge Spieler müssen vor schlechten Ratgebern geschützt werden.","Ein guter Berater denkt an die Karriere, nicht an die Provision."],"fx":{"board":1,"fans":1}}
+  ]
+ }
+]

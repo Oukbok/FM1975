@@ -1,0 +1,394 @@
+[
+ {
+  "id": "e75_manndeckung",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.15,
+  "when": {"years":[1975,1991]},
+  "ask": ["Bekommt der Spielmacher von {gegner} einen Manndecker?","Manndeckung über den ganzen Platz: Ist das noch zeitgemäß?","Wer bewacht heute den gefährlichsten Mann von {gegner}?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir decken Mann gegen Mann. Das hat sich bewährt.","Jeder kennt seinen Gegenspieler. So einfach ist das."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Unser Vorstopper klebt an ihm wie eine Briefmarke.","Er wird heute keinen Ball in Ruhe bekommen."],"fx":{"team":2,"rival":true}},
+   {"tone":"mahnung","say":["Manndeckung allein reicht nicht mehr. Wir müssen mitdenken.","Wer nur hinterherläuft, verliert den Überblick."],"fx":{"board":1,"media":-1}},
+   {"tone":"witz","say":["Er bekommt einen Schatten. Bis in die Kabine.","Mein Manndecker geht heute sogar mit zum Duschen."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_auslaender",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.15,
+  "when": {"years":[1975,1994]},
+  "ask": ["Nur wenige Ausländer dürfen spielen. Ist die Regel noch gerecht?","Holen Sie einen Spieler aus dem Ausland?","Sind ausländische Spieler eine Bereicherung?"],
+  "answers": [
+   {"tone":"ruhig","say":["Die Regel ist die Regel. Wir planen danach.","Wir haben unsere Plätze gut besetzt."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Wer gut ist, soll spielen. Egal woher.","Unsere Ausländer sind Gold wert. Ich würde mehr holen, wenn ich dürfte."],"fx":{"team":1,"fans":1,"media":2}},
+   {"tone":"fans","say":["Die Leute wollen Spieler aus der Region sehen. Das verstehe ich.","Unsere Jungs aus der Gegend sind das Herz der Mannschaft."],"fx":{"fans":3}},
+   {"tone":"witz","say":["Ich hole einen, wenn er mir auch die Sprache beibringt.","Ich spreche drei Wörter Italienisch. Zwei davon sind Essen."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_stehplatz",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[1975,1989]},
+  "ask": ["Die Zuschauerzahlen sinken. Was ist mit dem Fußball los?","Warum bleiben die Leute dem Stadion fern?","Lockt das Fernsehen die Fans aus dem Stadion?"],
+  "answers": [
+   {"tone":"fans","say":["Wir müssen den Leuten wieder einen Grund geben zu kommen.","Fußball lebt von den Leuten auf der Stehtribüne. Die müssen wir halten."],"fx":{"fans":3}},
+   {"tone":"ruhig","say":["Das sind Wellen. Gute Spiele bringen die Leute zurück.","Wenn wir gewinnen, ist das Stadion voll."],"fx":{"board":1}},
+   {"tone":"druck","say":["Die Stadien sind zu alt und zu kalt. Da muss investiert werden.","Wer im Regen steht, bleibt beim nächsten Mal zu Hause."],"fx":{"board":-1,"fans":1,"media":2}},
+   {"tone":"witz","say":["Im Fernsehen ist es wärmer. Das verstehe ich sogar.","Ich würde auch lieber auf dem Sofa sitzen. Bei manchen Spielen."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_trainingslager_sueden",
+  "topic": "zeitgeist",
+  "phase": "pre",
+  "weight": 0.12,
+  "when": {"years":[1975,1995],"months":[1,2,7,8]},
+  "ask": ["Trainingslager im Süden: Luxus oder Notwendigkeit?","Hat sich die Reise ins Trainingslager gelohnt?","Wie war die Vorbereitung in der Sonne?"],
+  "answers": [
+   {"tone":"ruhig","say":["Auf gefrorenem Boden kann man nicht trainieren. Deshalb fahren wir.","Gute Plätze, gutes Wetter. Das bringt etwas."],"fx":{"board":1}},
+   {"tone":"lob","say":["Die Mannschaft hat sich dort richtig zusammengefunden.","Die Jungs haben hart gearbeitet. Sonne hin oder her."],"fx":{"team":2}},
+   {"tone":"witz","say":["Ich bin braun geworden. Die Spieler müde.","Die Spieler wollten an den Strand. Ich habe den Bus zum Platz geschickt."],"fx":{"fans":2,"media":-3}},
+   {"tone":"mahnung","say":["Wichtig ist, was wir zu Hause daraus machen.","Ein Trainingslager ist nur so gut wie die Wochen danach."],"fx":{"team":1}}
+  ]
+ },
+ {
+  "id": "e75_rauchen",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.1,
+  "when": {"years":[1975,1988]},
+  "ask": ["Einige Spieler rauchen nach dem Training. Stört Sie das?","Wie streng sind Sie mit Bier und Zigaretten?","Gehört ein Bier nach dem Spiel dazu?"],
+  "answers": [
+   {"tone":"mahnung","say":["Wer Leistung bringen will, lebt gesund. Ich achte darauf.","Zigaretten haben im Kabinengang nichts verloren."],"fx":{"team":-1,"board":2}},
+   {"tone":"ruhig","say":["Solange sie auf dem Platz laufen, ist mir das Privatsache.","Die Spieler sind erwachsen. Sie wissen, was sie tun."],"fx":{"team":1}},
+   {"tone":"witz","say":["Ein Bier nach dem Sieg ist Medizin. Zwei sind Therapie.","Ich rauche nicht. Ich lasse nur die Gegner rauchen."],"fx":{"fans":2,"media":-3}},
+   {"tone":"stolz","say":["Bei uns wird professioneller gelebt als anderswo. Das sieht man in der Schlussphase.","Wir sind fitter, weil wir uns mehr disziplinieren."],"fx":{"team":1,"board":1}}
+  ]
+ },
+ {
+  "id": "e75_nebenjob",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.1,
+  "when": {"years":[1975,1985]},
+  "ask": ["Einige Spieler haben noch einen Beruf neben dem Fußball. Ist das ein Nachteil?","Kann man heute noch neben dem Fußball arbeiten?","Sollten Fußballer nur noch Fußball spielen?"],
+  "answers": [
+   {"tone":"ruhig","say":["Ein zweites Standbein ist klug. Die Karriere ist kurz.","Wer klug ist, denkt an die Zeit danach."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Wer oben mitspielen will, braucht volle Konzentration auf den Sport.","Halbe Sachen reichen nicht mehr."],"fx":{"team":1,"board":1}},
+   {"tone":"fans","say":["Spieler, die arbeiten, kennen die Leute auf der Tribüne. Das gefällt mir.","Das hält die Jungs auf dem Boden."],"fx":{"fans":3}},
+   {"tone":"witz","say":["Einer hat eine Tankstelle. Ich tanke da jetzt umsonst.","Unser Linksaußen verkauft Versicherungen. Er hat mir schon drei angedreht."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_wechsel_zwei",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.1,
+  "when": {"years":[1975,1994]},
+  "ask": ["Nur zwei Wechsel erlaubt. Würden Sie gern öfter wechseln?","Reichen zwei Auswechslungen in einem langen Spiel?","Wie planen Sie Ihre Wechsel bei nur zwei Möglichkeiten?"],
+  "answers": [
+   {"tone":"ruhig","say":["Man muss sie gut planen. Das gehört zur Kunst.","Zwei reichen, wenn man die richtigen elf aufstellt."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Bei dieser Belastung bräuchte man mehr. Die Gesundheit leidet.","Verletzte Spieler bleiben oft auf dem Platz. Das ist gefährlich."],"fx":{"board":-1,"fans":1}},
+   {"tone":"stolz","say":["Meine elf brauchen keine Wechsel. Die laufen neunzig Minuten.","Wir sind fit genug für das ganze Spiel."],"fx":{"team":2}},
+   {"tone":"witz","say":["Ich wechsle am liebsten mich selbst aus. Geht leider nicht.","Mit drei Wechseln würde ich nur noch mehr grübeln."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_rasen_winter",
+  "topic": "zeitgeist",
+  "phase": "pre",
+  "weight": 0.12,
+  "when": {"years":[1975,1995],"months":[12,1,2]},
+  "ask": ["Der Platz ist gefroren. Wird überhaupt gespielt?","Haben Sie eine Rasenheizung? Die Konkurrenz rüstet auf.","Wie trainieren Sie bei Schnee und Eis?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir trainieren in der Halle oder auf dem Hartplatz. Es geht.","Wir sind es gewohnt. Der Winter gehört dazu."],"fx":{"board":1}},
+   {"tone":"druck","say":["Eine Rasenheizung wäre dringend nötig. Das sage ich jedes Jahr.","Andere Vereine sind weiter. Wir müssen nachziehen."],"fx":{"board":-1,"media":2}},
+   {"tone":"witz","say":["Wir haben einen Schneeschieber im Kader. Er heißt Platzwart.","Die Spieler wollten Schlittschuhe. Ich habe nein gesagt."],"fx":{"fans":2,"media":-3}},
+   {"tone":"stolz","say":["Uns macht kein Wetter etwas aus. Wir sind abgehärtet.","Wer bei uns trainiert, kennt keinen Frost."],"fx":{"team":2}}
+  ]
+ },
+ {
+  "id": "e75_hallenfussball",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.1,
+  "when": {"years":[1975,2000],"months":[12,1]},
+  "ask": ["Im Winter laufen die Hallenturniere. Nehmen Sie die ernst?","Ist Hallenfußball nur ein Spaß für die Zuschauer?","Lassen Sie Ihre Stammspieler in der Halle spielen?"],
+  "answers": [
+   {"tone":"fans","say":["Die Fans lieben die Halle. Da gehören wir hin.","Das ist Werbung für den Verein. Das nehmen wir gern mit."],"fx":{"fans":3}},
+   {"tone":"mahnung","say":["Die Verletzungsgefahr ist hoch. Meine Stammspieler schone ich.","Bande und Hallenboden sind gefährlich. Ich bin vorsichtig."],"fx":{"board":1,"fans":-1}},
+   {"tone":"ruhig","say":["Es ist eine nette Abwechslung. Mehr nicht.","Wir nehmen teil und haben Spaß."],"fx":{"board":1}},
+   {"tone":"witz","say":["In der Halle bin ich auch ein guter Trainer. Das Feld ist kleiner.","Die Bande ist mein bester Verteidiger."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_holland",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[1975,1985]},
+  "ask": ["Alle reden vom totalen Fußball. Spielen Sie das auch?","Jeder kann jede Position spielen: Ist das die Zukunft?","Was halten Sie vom Spiel mit ständigen Positionswechseln?"],
+  "answers": [
+   {"tone":"stolz","say":["Wir probieren das. Meine Verteidiger sollen auch stürmen.","Das ist die Zukunft. Wir wollen dabei sein."],"fx":{"fans":2,"media":-1}},
+   {"tone":"ruhig","say":["Dafür braucht man die richtigen Spieler. Wir haben nicht alle.","Ich nehme mir Teile davon. Nicht alles passt zu uns."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Ohne Ordnung wird daraus Chaos. Vorsicht.","Wer alles spielen will, kann am Ende nichts richtig."],"fx":{"board":1}},
+   {"tone":"witz","say":["Bei uns tauscht nur der Torwart nicht. Das ist sicherer.","Mein Libero will Mittelstürmer werden. Ich habe es ihm verboten."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_rekordabloese",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[1975,1990]},
+  "ask": ["Ablösesummen in Millionenhöhe: Wird der Fußball verrückt?","Ist ein Spieler so viel Geld wert?","Wo soll das mit den Ablösen noch hinführen?"],
+  "answers": [
+   {"tone":"mahnung","say":["Irgendwann kann das keiner mehr bezahlen. Das macht mir Sorgen.","Der Fußball muss aufpassen, dass er die Bodenhaftung nicht verliert."],"fx":{"fans":2,"board":1}},
+   {"tone":"ruhig","say":["Der Markt bestimmt den Preis. So ist das.","Gute Spieler kosten Geld. Das war immer so."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Wir bilden unsere Spieler selbst aus. Dann brauchen wir keine Millionen.","Bei uns wird der Wert auf dem Platz gemacht, nicht im Büro."],"fx":{"fans":2,"board":1}},
+   {"tone":"witz","say":["Für so viel Geld würde ich auch wieder spielen.","Ich frage mich, was ich damals wert gewesen wäre. Lieber nicht."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_gewalt",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[1979,1992]},
+  "ask": ["Krawalle rund um die Stadien nehmen zu. Was muss passieren?","Haben Sie Angst um die Sicherheit Ihrer Fans?","Wie kann der Fußball die Gewalt in den Griff bekommen?"],
+  "answers": [
+   {"tone":"mahnung","say":["Gewalttäter haben im Stadion nichts verloren. Klare Regel.","Das sind keine Fans. Das sind Leute, die den Fußball missbrauchen."],"fx":{"board":2,"fans":1}},
+   {"tone":"fans","say":["Die große Mehrheit unserer Fans ist friedlich. Das will ich betonen.","Echte Fans feiern ihre Mannschaft. Sie schlagen niemanden."],"fx":{"fans":3}},
+   {"tone":"ruhig","say":["Das ist Sache der Polizei und der Vereine. Wir unterstützen jede Maßnahme.","Mehr Kontrollen, mehr Ordner. Es gibt keinen anderen Weg."],"fx":{"board":1}},
+   {"tone":"weg","say":["Ich bin Trainer, kein Polizist.","Dazu müssen Sie den Vorstand fragen."],"fx":{"media":2}}
+  ]
+ },
+ {
+  "id": "e75_fernsehen_spaet",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[1975,1988]},
+  "ask": ["Abends zeigt das Fernsehen nur Ausschnitte. Reicht das für den Fußball?","Sollten mehr Spiele live im Fernsehen laufen?","Was halten Sie davon, dass das Fernsehen mehr Geld zahlen will?"],
+  "answers": [
+   {"tone":"ruhig","say":["Live-Spiele würden die Stadien leeren. Ich bin skeptisch.","Die Zusammenfassung am Abend ist doch Tradition."],"fx":{"board":1,"fans":1}},
+   {"tone":"stolz","say":["Je mehr Leute uns sehen, desto besser für den Verein.","Wir spielen gern vor einem Millionenpublikum."],"fx":{"board":2,"media":-1}},
+   {"tone":"fans","say":["Fußball gehört ins Stadion. Das Fernsehen ist nur ein Ersatz.","Wer einmal in der Kurve stand, will nicht mehr vor den Bildschirm."],"fx":{"fans":3}},
+   {"tone":"witz","say":["Hauptsache, die Kamera erwischt nicht meinen Wutanfall.","Meine Mutter sieht mich nur, wenn wir verlieren. Dann zeigen sie mich."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_radio",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.1,
+  "when": {"years":[1975,1992],"media":["print"]},
+  "ask": ["Halb {stadt} hört das Spiel im Radio. Was sagen Sie den Hörern?","Was wünschen Sie sich vom Radioreporter?","Hören Sie selbst die Konferenz im Radio?"],
+  "answers": [
+   {"tone":"fans","say":["Kommt ins Stadion! Im Radio ist es nur halb so schön.","Grüße an alle, die zu Hause mitfiebern."],"fx":{"fans":3}},
+   {"tone":"witz","say":["Dass er unsere Tore lauter schreit als die anderen.","Ich höre immer die Konferenz. Dann weiß ich, wie die anderen spielen."],"fx":{"fans":2,"media":-3}},
+   {"tone":"ruhig","say":["Ein fairer Bericht. Mehr wünsche ich mir nicht.","Die Radioleute machen einen tollen Job. Ich höre gern zu."],"fx":{"media":-3}},
+   {"tone":"stolz","say":["Die Hörer werden heute viele Tore von uns hören.","Nach dem Spiel werden alle über uns reden. Im Radio und überall."],"fx":{"team":1,"fans":2,"claim":"notlose"}}
+  ]
+ },
+ {
+  "id": "e75_kunstrasen",
+  "topic": "zeitgeist",
+  "phase": "pre",
+  "weight": 0.1,
+  "when": {"years":[1981,1995]},
+  "ask": ["Einige Vereine spielen auf Kunstrasen. Wäre das auch etwas für Sie?","Kunststoffbelag statt Gras: Fortschritt oder Irrweg?","Wie würde Ihre Mannschaft auf Kunstrasen zurechtkommen?"],
+  "answers": [
+   {"tone":"mahnung","say":["Das ist Gift für die Gelenke. Davon halte ich nichts.","Auf Plastik verbrennen sich die Spieler die Haut. Nein danke."],"fx":{"board":1,"fans":1}},
+   {"tone":"ruhig","say":["Für das Training im Winter vielleicht. Für Spiele nicht.","Man muss es ausprobieren. Ich bin offen."],"fx":{"board":1}},
+   {"tone":"fans","say":["Fußball gehört auf Gras. Das sagen auch unsere Fans.","Auf Rasen riecht es nach Fußball. Auf Plastik nicht."],"fx":{"fans":3}},
+   {"tone":"witz","say":["Dann brauchen wir keinen Platzwart mehr. Der würde mich verfluchen.","Auf Kunstrasen springt der Ball wie ein Flummi. Interessant."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_videorekorder",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.1,
+  "when": {"years":[1982,1995]},
+  "ask": ["Sie analysieren jetzt Spiele auf Videokassetten. Hilft das wirklich?","Wie viele Videokassetten von {gegner} haben Sie geschaut?","Ist der Videorekorder das neue Werkzeug des Trainers?"],
+  "answers": [
+   {"tone":"ruhig","say":["Man sieht Dinge, die man im Stadion übersieht. Es hilft.","Ich nutze es, aber ich übertreibe es nicht."],"fx":{"board":1,"team":1}},
+   {"tone":"stolz","say":["Wir sind da weiter als die meisten. Das ist ein Vorteil.","Ich kenne jede Bewegung von {gegner}. Dank der Kassetten."],"fx":{"team":1,"claim":"notlose"}},
+   {"tone":"witz","say":["Zu viele. Mein Rekorder streikt inzwischen.","Meine Familie fragt, warum ich nachts {gegner} schaue."],"fx":{"fans":2,"media":-3}},
+   {"tone":"mahnung","say":["Bilder ersetzen kein Gefühl für das Spiel.","Ein Trainer muss im Stadion sehen, nicht nur am Fernseher."],"fx":{"board":1}}
+  ]
+ },
+ {
+  "id": "e75_trikotsponsor_neu",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.1,
+  "when": {"years":[1975,1990]},
+  "ask": ["Der neue Trikotsponsor zahlt gut. Schämen Sie sich manchmal für den Schriftzug?","Wie viel Werbung verträgt ein Trikot?","Hat der Sponsor schon Wünsche zur Aufstellung geäußert?"],
+  "answers": [
+   {"tone":"ruhig","say":["Das Geld hilft dem Verein. Das zählt.","Ein Trikot ist ein Arbeitskleid. Werbung gehört heute dazu."],"fx":{"board":2}},
+   {"tone":"fans","say":["Das Wappen ist wichtiger als jeder Schriftzug.","Die Fans tragen die Farben, nicht die Werbung."],"fx":{"fans":3,"board":-1}},
+   {"tone":"witz","say":["Der Sponsor wollte, dass ich im Anzug mit Logo an der Linie stehe. Ich habe abgelehnt.","Solange keine Würstchen auf dem Trikot sind, ist alles gut."],"fx":{"fans":2,"media":-3}},
+   {"tone":"druck","say":["Wer bezahlt, redet nicht mit. Das ist meine Bedingung.","Die Aufstellung mache ich. Sonst niemand."],"fx":{"board":-1,"fans":2,"media":2}}
+  ]
+ },
+ {
+  "id": "e75_jugend_amateure",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.1,
+  "when": {"years":[1975,1995]},
+  "ask": ["Die Amateurmannschaft spielt gut. Holen Sie Spieler hoch?","Wie viel Kontakt haben Sie zur Amateurmannschaft?","Lohnt es sich, Talente aus den Amateurligen zu holen?"],
+  "answers": [
+   {"tone":"ruhig","say":["Ich schaue mir jedes Spiel an, wenn ich kann.","Wenn einer so weit ist, holen wir ihn. Ohne Zögern."],"fx":{"board":1}},
+   {"tone":"fans","say":["Die Amateure sind die Zukunft dieses Vereins.","Die Leute lieben Spieler, die bei uns groß geworden sind."],"fx":{"fans":3}},
+   {"tone":"stolz","say":["Da wächst etwas heran. Sie werden sehen.","Zwei, drei von denen spielen bald bei uns. Merken Sie sich das."],"fx":{"fans":2,"media":2}},
+   {"tone":"witz","say":["Einer da unten schießt besser als meine Stürmer. Das ist ein Problem.","Ich fahre lieber zu den Amateuren. Da gibt es noch Kuchen am Rand."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_ostblock",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.08,
+  "when": {"years":[1975,1989],"comp":["europe"]},
+  "ask": ["Europapokal gegen eine Mannschaft aus dem Osten. Was erwartet Sie?","Wie bereitet man sich auf eine Reise hinter den Eisernen Vorhang vor?","Kennen Sie die Spieler von {gegner} überhaupt?"],
+  "answers": [
+   {"tone":"ruhig","say":["Sehr disziplinierte Mannschaften. Wir nehmen das ernst.","Wir haben uns lange vorbereitet. Wir wissen, was kommt."],"fx":{"board":1,"team":1}},
+   {"tone":"mahnung","say":["Die Spieler dort sind topfit und taktisch geschult. Vorsicht.","Wer sie unterschätzt, fliegt raus."],"fx":{"team":2}},
+   {"tone":"lob","say":["Dort wird hervorragender Fußball gespielt. Großer Respekt.","Die Ausbildung dort ist beeindruckend."],"fx":{"media":-3}},
+   {"tone":"witz","say":["Wir nehmen unser eigenes Essen mit. Und viel Geduld an der Grenze.","Unser Gepäck wird vermutlich länger kontrolliert als unser Spiel dauert."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_weltmeisterschaft",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.1,
+  "when": {"years":[1975,2100],"months":[5,6,7]},
+  "ask": ["Die Weltmeisterschaft steht vor der Tür. Wie viele Ihrer Spieler fahren mit?","Lenkt die nahende Weltmeisterschaft Ihre Spieler ab?","Wer aus Ihrem Kader hat Chancen auf das große Turnier?"],
+  "answers": [
+   {"tone":"stolz","say":["Mehrere. Das zeigt die Qualität unserer Arbeit.","Jeder, der fährt, ist ein Botschafter für {verein}."],"fx":{"team":2,"fans":2}},
+   {"tone":"mahnung","say":["Erst kommt der Verein. Dann das Turnier.","Wer jetzt an das Turnier denkt, verliert den Fokus. Das sage ich deutlich."],"fx":{"team":1,"board":1}},
+   {"tone":"ruhig","say":["Das entscheidet der Nationaltrainer. Nicht ich.","Ich drücke jedem die Daumen, der dabei ist."],"fx":{"board":1}},
+   {"tone":"witz","say":["Ich würde auch gern fahren. Als Zuschauer.","Ich habe schon für das Turnier Urlaub eingereicht. Vor dem Fernseher."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_lederball",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.08,
+  "when": {"years":[1975,1986],"months":[10,11,12,1,2,3]},
+  "ask": ["Bei Nässe wird der Lederball bleischwer. Ein Problem für Ihr Spiel?","Wie wirkt sich der schwere Boden auf Ihre Technik aus?","Kopfbälle mit dem nassen Ball: Gefährlich?"],
+  "answers": [
+   {"tone":"ruhig","say":["Das ist für beide gleich. Wir passen uns an.","Flache Pässe statt hoher Bälle. Das ist die Lösung."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Ein nasser Ball an den Kopf ist kein Spaß. Darauf achten wir.","Die Spieler müssen gut aufgewärmt sein. Sonst gibt es Verletzungen."],"fx":{"board":1,"team":1}},
+   {"tone":"stolz","say":["Wir haben die Spieler, die auch mit einem schweren Ball umgehen können.","Bei Matsch und Regen sind wir stark."],"fx":{"team":2}},
+   {"tone":"witz","say":["Ich köpfe seit Jahren nicht mehr. Das sieht man an meiner Frisur.","Der Ball wiegt dann so viel wie mein Mittagessen."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_trainerschule",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.08,
+  "when": {"years":[1975,1995]},
+  "ask": ["Immer mehr junge Trainer mit Diplom drängen nach. Was halten Sie davon?","Ist das Trainerdiplom wichtiger als die Erfahrung als Spieler?","Was lernt man auf der Trainerschule?"],
+  "answers": [
+   {"tone":"ruhig","say":["Beides ist wichtig. Wissen und Erfahrung.","Die Ausbildung ist gut. Aber sie ersetzt nicht den Platz."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Ich habe beides. Das ist mein Vorteil.","Erfahrung lernt man nicht aus Büchern."],"fx":{"team":1,"media":1}},
+   {"tone":"lob","say":["Die jungen Kollegen bringen frischen Wind. Das tut dem Fußball gut.","Ich lerne gern von ihnen. Ehrlich."],"fx":{"media":-3}},
+   {"tone":"witz","say":["Man lernt, wie man Pressekonferenzen übersteht. Fast.","Man lernt viel Theorie. Und dann kommt der Samstag."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_spielerrat",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.08,
+  "when": {"years":[1975,1990]},
+  "ask": ["Die Spieler fordern mehr Mitsprache. Wie autoritär darf ein Trainer heute sein?","Gibt es bei Ihnen einen Mannschaftsrat?","Wer hat in der Kabine das Sagen?"],
+  "answers": [
+   {"tone":"druck","say":["Ich. Mitsprache gibt es, aber entscheiden tue ich.","Ein Trainer muss führen. Sonst führt niemand."],"fx":{"team":-1,"board":2}},
+   {"tone":"ruhig","say":["Ja. Der Mannschaftsrat und ich reden jede Woche.","Gute Ideen nehme ich von jedem an."],"fx":{"team":2,"board":1}},
+   {"tone":"lob","say":["Meine Führungsspieler sind klug. Ich höre auf sie.","Die Mannschaft weiß oft selbst am besten, was sie braucht."],"fx":{"team":3,"board":-1}},
+   {"tone":"witz","say":["Der Zeugwart. Ohne ihn läuft gar nichts.","Wir stimmen ab. Und ich habe drei Stimmen."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_flutlicht",
+  "topic": "zeitgeist",
+  "phase": "pre",
+  "weight": 0.08,
+  "when": {"years":[1975,1995],"midweek":true},
+  "ask": ["Ein Abendspiel unter Flutlicht. Ändert das etwas?","Sind Flutlichtspiele etwas Besonderes für Ihre Spieler?","Mögen Sie Spiele am Abend lieber?"],
+  "answers": [
+   {"tone":"fans","say":["Flutlichtabende haben ihre eigene Magie. Die Fans lieben das.","Unter Flutlicht ist das Stadion lauter. Das spürt jeder."],"fx":{"fans":3}},
+   {"tone":"ruhig","say":["Für uns ändert sich nur die Uhrzeit.","Wir bereiten uns vor wie immer."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Unter Flutlicht sind wir besonders stark.","Abends gewinnen wir fast immer. Heute auch."],"fx":{"team":2,"claim":"win"}},
+   {"tone":"witz","say":["Abends sieht man meine Falten nicht so.","Das Licht ist gut für die Fotos. Für meine Nerven weniger."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_mauerfall",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.3,
+  "when": {"years":[1989,1991]},
+  "ask": ["Die Grenzen öffnen sich. Werden Spieler aus dem Osten den Fußball hier verändern?","Holen Sie bald Spieler aus dem Osten?","Was bedeuten die politischen Umbrüche für den Fußball?"],
+  "answers": [
+   {"tone":"stolz","say":["Dort gibt es hervorragend ausgebildete Spieler. Wir schauen genau hin.","Das ist eine riesige Chance. Für alle."],"fx":{"board":1,"fans":1}},
+   {"tone":"fans","say":["Ich freue mich über jeden, der jetzt ins Stadion kommen kann.","Fußball verbindet. Das sieht man gerade jeden Tag."],"fx":{"fans":3}},
+   {"tone":"ruhig","say":["Es ist zu früh, das zu bewerten. Wir beobachten.","Wir müssen behutsam sein. Das ist eine große Veränderung."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Man darf die Vereine dort nicht ausplündern. Das wäre unfair.","Wir sollten die Strukturen dort respektieren."],"fx":{"board":1,"media":-2}}
+  ]
+ },
+ {
+  "id": "e75_libero_neu",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.12,
+  "when": {"years":[1975,1993]},
+  "ask": ["Ihr Libero schaltet sich oft ins Angriffsspiel ein. Ist das zu riskant?","Wer ist für Sie der wichtigste Mann im System?","Kann ein Libero heute noch ein Spiel lenken?"],
+  "answers": [
+   {"tone":"stolz","say":["Er ist unser Dirigent. Ohne ihn läuft nichts.","Ein Libero, der stürmt, ist das Schönste im Fußball."],"fx":{"team":2,"fans":1}},
+   {"tone":"ruhig","say":["Er weiß genau, wann er gehen darf. Das ist seine Klasse.","Alle sichern ab, wenn er vorgeht. Das ist abgesprochen."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Manchmal geht er zu oft. Darüber reden wir.","Wenn er vorne steht, fehlt er hinten. Das ist das Risiko."],"fx":{"team":1}},
+   {"tone":"witz","say":["Er macht, was er will. Wie alle Liberos.","Ich habe ihm ein Gummiband ans Trikot gebunden. Es hält nicht."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_zwei_punkte",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.1,
+  "when": {"years":[1975,1994]},
+  "ask": ["Es wird über drei Punkte für einen Sieg diskutiert. Ihre Meinung?","Würde eine Drei-Punkte-Regel den Fußball offensiver machen?","Sind zwei Punkte für einen Sieg noch zeitgemäß?"],
+  "answers": [
+   {"tone":"stolz","say":["Gute Idee. Wer mutig spielt, soll belohnt werden.","Wir spielen sowieso auf Sieg. Uns käme das entgegen."],"fx":{"fans":2,"media":-1}},
+   {"tone":"ruhig","say":["Ich spiele mit den Regeln, die es gibt.","Das müssen andere entscheiden. Ich passe mich an."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Dann gibt es mehr Druck und weniger Fairness. Ich bin skeptisch.","Man sollte bewährte Regeln nicht leichtfertig ändern."],"fx":{"board":1}},
+   {"tone":"witz","say":["Ich nehme gern jeden Punkt, egal wie viele es gibt.","Hauptsache, Unentschieden zählen noch. Wir brauchen die manchmal."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e75_vereinsheim",
+  "topic": "zeitgeist",
+  "phase": "post",
+  "weight": 0.08,
+  "when": {"years":[1975,1990]},
+  "ask": ["Gehen Sie heute Abend noch ins Vereinsheim?","Wie feiert man bei {verein} nach dem Spiel?","Trinken Spieler und Fans nach dem Spiel noch zusammen?"],
+  "answers": [
+   {"tone":"fans","say":["Natürlich. Da sitzen die Leute, die den Verein tragen.","Ein Bier mit den Fans gehört bei uns dazu."],"fx":{"fans":3}},
+   {"tone":"mahnung","say":["Heute nicht. Die Spieler sollen sich erholen.","Kurz vorbeischauen ja. Lange bleiben nein."],"fx":{"board":1,"team":1}},
+   {"tone":"ruhig","say":["Wir gehen zusammen essen. Mehr nicht.","Jeder wie er mag. Ich gehe nach Hause."],"fx":{"board":1}},
+   {"tone":"witz","say":["Im Vereinsheim gibt es das beste Schnitzel der Stadt. Ich bin dabei.","Die Wirtin wartet schon. Mit Frikadellen."],"fx":{"fans":2,"media":-3}}
+  ]
+ }
+]
