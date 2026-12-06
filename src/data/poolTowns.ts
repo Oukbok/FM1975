@@ -110,3 +110,51 @@ export const POOL_TOWNS: PoolTown[] = [
   { town: 'Minden', group: 'west' },
   { town: 'Unna', group: 'west' },
 ];
+
+// -----------------------------------------------------------------------------
+// Zusätzliche Städte für die Amateurligen/Oberligen 1975–1994 (Wunsch Pascal 6.12.2026: dritte Ebene
+// spielbar, acht Staffeln à 18). Orte mit Oberliga-Vereinen der Zeit (de.wikipedia „Oberliga Nord/
+// Berlin/Westfalen/Nordrhein/Südwest/Hessen/Baden-Württemberg/Bayern“), Name = Ort (keine Vereinsnamen).
+// Berlin: Bezirke als eigene Orte. `lv` = Landesverband (Staffel, data/regionGeo.ts).
+// Nicht im Editor-Feld `poolTowns` (das ersetzt nur die Liste oben).
+// -----------------------------------------------------------------------------
+export interface OberligaTown { town: string; lv: 'SH' | 'HH' | 'HB' | 'NI' | 'BE' | 'WF' | 'NR' | 'MR' | 'RL' | 'SW' | 'SL' | 'HE' | 'BA' | 'SB' | 'WU' | 'BY' }
+const T = (lv: OberligaTown['lv'], towns: string): OberligaTown[] => towns.split(',').map((x) => ({ town: x.trim(), lv }));
+export const OBERLIGA_TOWNS: OberligaTown[] = [
+  ...T('NI', 'Cloppenburg, Vechta, Lingen, Nordhorn, Leer, Peine, Salzgitter, Hildesheim, Goslar, Wolfenbüttel, Uelzen, Hameln, Langenhagen, Buxtehude, Gifhorn, Northeim, Einbeck'),
+  ...T('SH', 'Itzehoe, Heide, Eutin, Norderstedt, Elmshorn, Pinneberg, Geesthacht, Flensburg, Schleswig, Bad Oldesloe'),
+  ...T('HH', 'Hamburg-Altona, Hamburg-Barmbek, Hamburg-Harburg, Hamburg-Bergedorf'),
+  ...T('HB', 'Bremen-Vegesack'),
+  ...T('BE', 'Berlin-Spandau, Berlin-Zehlendorf, Berlin-Reinickendorf, Berlin-Tempelhof, Berlin-Wedding, Berlin-Kreuzberg, Berlin-Schöneberg, Berlin-Steglitz, Berlin-Wilmersdorf, Berlin-Lichterfelde, Berlin-Hermsdorf, Berlin-Lichtenrade, Berlin-Mariendorf, Berlin-Friedenau, Berlin-Tegel, Berlin-Wittenau, Berlin-Moabit, Berlin-Frohnau, Berlin-Rudow, Berlin-Britz'),
+  ...T('WF', 'Paderborn, Herford, Bünde, Datteln, Dorsten, Gladbeck, Bottrop, Witten, Werne, Beckum, Rheine, Greven, Coesfeld, Soest, Meschede, Lüdenscheid, Plettenberg, Hattingen, Sprockhövel, Erkenschwick, Bielefeld-Brackwede, Gelsenkirchen-Buer'),
+  ...T('NR', 'Kleve, Wesel, Dinslaken, Hilden, Ratingen, Langenfeld, Mönchengladbach-Rheydt, Goch, Emmerich, Kevelaer, Haan, Mettmann, Heiligenhaus, Monheim'),
+  ...T('MR', 'Siegburg, Troisdorf, Brühl, Frechen, Hürth, Euskirchen, Stolberg, Eschweiler, Jülich, Pulheim, Bergisch Gladbach, Köln-Porz, Bornheim, Wesseling'),
+  ...T('RL', 'Koblenz, Wittlich, Bitburg, Bingen, Alzey, Bad Neuenahr, Montabaur, Lahnstein, Konz'),
+  ...T('SW', 'Ludwigshafen, Haßloch, Hauenstein, Rodalben, Neustadt an der Weinstraße, Germersheim, Bad Dürkheim'),
+  ...T('SL', 'Dudweiler, Sulzbach, Neunkirchen-Wellesweiler, Dillingen, Lebach, Bexbach, Blieskastel'),
+  ...T('HE', 'Wiesbaden, Bad Homburg, Viernheim, Bensheim, Dietzenbach, Langen, Neu-Isenburg, Kelsterbach, Baunatal, Hünfeld, Eschwege, Bad Vilbel, Friedberg, Limburg, Herborn, Korbach, Rodgau, Dreieich, Walldorf, Bad Hersfeld'),
+  ...T('BA', 'Kehl, Rastatt, Baden-Baden, Weinheim, Wiesloch, Bretten, Ettlingen, Hockenheim'),
+  ...T('SB', 'Waldkirch, Emmendingen, Rottweil, Tuttlingen, Donaueschingen, Rheinfelden'),
+  ...T('WU', 'Heilbronn, Schwäbisch Hall, Böblingen, Sindelfingen, Nagold, Backnang, Kirchheim, Crailsheim, Bietigheim, Friedrichshafen, Biberach, Schwäbisch Gmünd, Geislingen'),
+  ...T('BY', 'Starnberg, Vilshofen, Schwandorf, Weißenburg, Gersthofen, Garmisch-Partenkirchen, Traunstein, Altötting, Selb, Kulmbach, Marktredwitz, Lichtenfels, Bad Kissingen, Neustadt bei Coburg, Pfarrkirchen, Unterhaching'),
+];
+const LV_POOL: Record<OberligaTown['lv'], PoolRegion> = {
+  SH: 'nord', HH: 'nord', HB: 'nord', NI: 'nord', BE: 'nordost', WF: 'west', NR: 'west', MR: 'west',
+  RL: 'west', SW: 'west', SL: 'west', HE: 'sued', BA: 'sued', SB: 'sued', WU: 'sued', BY: 'sued',
+};
+/** Landesverband der Zusatzstädte (für data/regionGeo.ts). */
+export const OBERLIGA_TOWN_LV: Record<string, OberligaTown['lv']> = Object.fromEntries(OBERLIGA_TOWNS.map((t) => [t.town, t.lv]));
+
+/** Alle Nachschub-Städte: Liste oben (Datensatz) + Zusatzstädte der Oberliga-Zeit. */
+export function poolTownList(): PoolTown[] {
+  const known = new Set(POOL_TOWNS.map((t) => t.town));
+  return [...POOL_TOWNS, ...OBERLIGA_TOWNS.filter((t) => !known.has(t.town)).map((t) => ({ town: t.town, group: LV_POOL[t.lv] }))];
+}
+/** Ist der Ort schon vergeben (Stadt eines Vereins oder Vereinsname wie „Berlin Reinickendorf“)? */
+export function townTaken(town: string, cities: Set<string>, nameKeys: Set<string>): boolean {
+  return cities.has(town) || nameKeys.has(townKey(town));
+}
+/** Vergleichsschlüssel eines Orts-/Vereinsnamens (ohne Leer-/Bindestriche). */
+export const townKey = (s: string | undefined) => (s ?? '').toLowerCase().replace(/[^a-zäöüß]/g, '');
+/** Kennung eines Nachschub-Vereins aus seiner Stadt. */
+export const poolTownId = (town: string) => `pool-${town.toLowerCase().replace(/[^a-zäöüß]/g, '')}`;

@@ -12,7 +12,7 @@ import { COUNTRY_BY_CC, seasonLabelOf } from '../data/world/countries';
 import { worldSeason } from '../data/world/index';
 import { makePlaceholder, structureForSeason, LEAGUE_REFORMS } from '../data/reforms';
 import { clubRegion, fitsGroup, preferredGroups } from '../data/regionGeo';
-import { POOL_TOWNS } from '../data/poolTowns';
+import { poolTownId, poolTownList, townKey, townTaken } from '../data/poolTowns';
 import { POOL_COLORS } from './clubPool';
 import { POOL_TIER } from '../data/history/historicClubs';
 import { seasonStartYear } from '../data/timeline';
@@ -57,22 +57,30 @@ export function seedStartPool(g: Game, home: string, year: number): void {
 /** Besetzung der Ebenen ab Tier 3 (Struktur der Saison) aus dem Pool – nur echte Vereine, stärkste zuerst,
  *  bevorzugt aus der Staffel-Region. Gemeinsame Grundlage für den Spielstart (`fillLowerTiers`) und die
  *  Vorschau im Assistenten (game/lowerTierStart.ts), damit beide dieselben Vereine sehen. */
-export function pickLowerTiers(simClubs: Record<string, SimClub>, season: string): { t: ReturnType<typeof structureForSeason>[number]; ids: string[] }[] {
+export function pickLowerTiers(
+  simClubs: Record<string, SimClub>, season: string,
+  /** Schon voll angelegte Liga (Start in einer unteren Liga): Staffel-ID → Vereine mit Stadt (game/newGame.ts). */
+  preset?: { id: string; clubs: { id: string; city: string }[] },
+): { t: ReturnType<typeof structureForSeason>[number]; ids: string[] }[] {
   const targets = structureForSeason(season).filter((t) => t.tier >= 3);
   const pool = Object.values(simClubs).filter((s) => s.tier === POOL_TIER).sort((a, b) => b.strength - a.strength || a.id.localeCompare(b.id));
   const used = new Set<string>();
   const out = new Map<string, string[]>();
+  const presetCities = new Set((preset?.clubs ?? []).map((c) => c.city));
+  const presetIds = new Set((preset?.clubs ?? []).map((c) => c.id));
   // Je Ebene: stärkste Vereine zuerst in die Staffel ihrer Region, dann in die Nachbarstaffel
   // (zweite Wahl der Region). Wer auch dort keinen Platz findet, bleibt im Pool – Lücken füllen
   // Platzhalter (fillLowerTiers), statt Vereine quer durchs Land zu verteilen.
   for (const tier of [...new Set(targets.map((t) => t.tier))].sort((a, b) => a - b)) {
     const slots = targets.filter((t) => t.tier === tier);
-    const ids = pool.filter((s) => !used.has(s.id)).map((s) => s.id);
-    const buckets: string[][] = slots.map(() => []);
+    const ids = pool.filter((s) => !used.has(s.id) && !presetIds.has(s.id)).map((s) => s.id);
+    const buckets: string[][] = slots.map((t) => (t.id === preset?.id ? preset.clubs.map((c) => c.id) : []));
     if (slots.length === 1 && slots[0].group == null) buckets[0] = ids.slice(0, slots[0].teamCount);
     else {
       const groups = slots.map((t) => t.group as LeagueGroup);
-      let rest = ids;
+      // Oberligen vor 1991: DDR-Vereine (Nordost ohne Berlin) bleiben draußen.
+      const ddrOut = groups.includes('berlin') && !groups.includes('nordost');
+      let rest = ddrOut ? ids.filter((id) => clubRegion(simClubs[id].city, simClubs[id].group) !== 'nordost') : ids;
       for (let round = 0; round < 2 && rest.length; round++) {
         const next: string[] = [];
         for (const id of rest) {
@@ -88,14 +96,16 @@ export function pickLowerTiers(simClubs: Record<string, SimClub>, season: string
     if (slots.length > 1) {
       const groups = slots.map((t) => t.group as LeagueGroup);
       const rnd = mulberry32(hashStr(`start-towns:${season}:${tier}`));
-      const cities = new Set(Object.values(simClubs).map((c) => c.city));
+      const cities = new Set([...Object.values(simClubs).map((c) => c.city), ...presetCities]);
+      const nameKeys = new Set(Object.values(simClubs).map((c) => townKey(c.name)));
       slots.forEach((t, i) => {
+        if (t.id === preset?.id) return;
         const known = buckets[i].map((id) => simClubs[id].strength);
         const base = (known.length ? known.reduce((a, b) => a + b, 0) / known.length : 50) - 6;
-        for (const { town, group: tg } of POOL_TOWNS) {
+        for (const { town, group: tg } of poolTownList()) {
           if (buckets[i].length >= t.teamCount) break;
-          const id = `pool-${town.toLowerCase().replace(/[^a-zäöüß]/g, '')}`;
-          if (cities.has(town) || simClubs[id] || !fitsGroup(town, tg, t.group as LeagueGroup, groups)) continue;
+          const id = poolTownId(town);
+          if (townTaken(town, cities, nameKeys) || simClubs[id] || presetIds.has(id) || !fitsGroup(town, tg, t.group as LeagueGroup, groups)) continue;
           const [primary, secondary] = POOL_COLORS[Math.floor(rnd() * POOL_COLORS.length)];
           simClubs[id] = { id, name: town, shortName: town.slice(0, 3).toUpperCase(), city: town, strength: Math.round(Math.max(40, base + (rnd() - 0.5) * 6)), colors: { primary, secondary }, tier: POOL_TIER, group: tg } as SimClub;
           cities.add(town); buckets[i].push(id);
@@ -112,7 +122,9 @@ export function pickLowerTiers(simClubs: Record<string, SimClub>, season: string
 export function fillLowerTiers(g: Game, year: number, ligaStart: string): void {
   const season = seasonLabelOf(year);
   const own = g.leagues.playerDivision.id;
-  for (const { t, ids } of pickLowerTiers(g.simClubs, season)) {
+  const pd = g.leagues.playerDivision;
+  const preset = pd.tier >= 3 && pd.tier < 100 ? { id: own, clubs: Object.values(g.clubs).filter((c) => !c.id.startsWith('am') && c.playerIds?.length).map((c) => ({ id: c.id, city: c.city })) } : undefined;
+  for (const { t, ids } of pickLowerTiers(g.simClubs, season, preset)) {
     if (t.id === own) continue;
     while (ids.length < t.teamCount) {
       const ph = makePlaceholder(`start:${season}`, t.tier, t.group);

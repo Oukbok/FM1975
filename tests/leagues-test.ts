@@ -65,7 +65,7 @@ console.log(`Historie: ${HISTORIC_SEASONS.length} Saisons geprüft`);
 // 2) Historische Vereine im neuen Spiel: Liga-Stufe 1975/76
 const tierOf = (id: string) => g.clubs[id] ? g.leagues.playerDivision.tier : g.simClubs[id]?.tier;
 for (const [id, tier] of [['n_dor', 2], ['n_tebe', 2], ['n_wup', 2], ['n_aac', 2], ['n_mun', 2], ['s_saa', 2], ['s_muc', 2], ['s_vfb', 2],
-  ['kar', 1], ['ber', 1], ['off', 1], ['dui', 1], ['h_rwo', POOL_TIER], ['h_neu', POOL_TIER], ['h_tas', POOL_TIER], ['h_wob', POOL_TIER],
+  ['kar', 1], ['ber', 1], ['off', 1], ['dui', 1], ['h_rwo', 3], ['h_neu', 3], ['h_tas', 3], ['h_wob', 3],
   ['ddr-aue', 101], ['ddr-zwickau', 101], ['ddr-rostock', 102], ['ddr-stralsund', DDR_POOL_TIER]] as [string, number][]) {
   check(tierOf(id) === tier, `1975/76: ${id} auf Ebene ${tier} (ist ${tierOf(id)})`);
 }
@@ -115,7 +115,8 @@ for (let i = 0; i < seasons; i++) {
   const size = JSON.stringify(a).length;
   // Europapokal 2.0: Hin-/Rückspiele und Bestenlisten aus allen Europapokalspielen (≈ +1,5 KB).
   // Weltdaten: Auslandsvereine tragen sprechende IDs (`w_eng-liverpool-rot`) → etwas größer.
-  check(size < 21000, `${season}: Archiv-Eintrag ${size} Byte`);
+  // Amateurligen/Oberligen als 3. Ebene (1975–1994): bis zu 9 Staffeln mehr im Archiv.
+  check(size < 30000, `${season}: Archiv-Eintrag ${size} Byte`);
   // Tausch: neue Vereine in der untersten Liga kommen aus dem Pool
   const newLow = g.leagues.otherDivisions.filter((d) => d.tier === lowest).flatMap((d) => d.clubIds);
   const fromPool = newLow.filter((id) => !lowIds.has(id) && arch.seasons.every((s) => !s.divisions.some((d) => d.tier < lowest && d.rows.some((r) => r[0] === id))));
@@ -173,7 +174,7 @@ for (const id of Object.keys(old.simClubs)) if (isPoolClub(old.simClubs[id]) || 
 delete old.leagueArchive; delete old.clubRecords;
 migrateLeaguePool(old);
 migrateLeaguePool(old);
-check(old.simClubs.h_rwo?.tier === POOL_TIER && old.simClubs['ddr-aue']?.tier === DDR_POOL_TIER, 'Migration: Pool ergänzt');
+check(Object.values(old.simClubs).filter(isPoolClub).length >= 15 && old.simClubs['ddr-aue']?.tier === DDR_POOL_TIER, 'Migration: Pool ergänzt');
 check(titlesOf(old, 'muc').filter((t) => t.kind === 'meister').length === 4, 'Migration: Titel genau einmal');
 
 // 5) Regionalliga-Staffeln ab 2008/2012 (Reformen, Aufstiegsrunde, Absteiger nach Region, alte Spielstände)

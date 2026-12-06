@@ -23,7 +23,9 @@ import { generateFixtures, calculateTable } from './league';
 // Staffel-Kennung einer Liga-Ebene. `null` = eingleisig. Über Nord/Süd hinaus
 // gibt es ab den Ligareformen weitere regionale Staffeln (Regionalliga:
 // Nord, Nordost, West, Süd), deshalb ist der Typ bewusst breit gehalten.
-export type LeagueGroup = 'nord' | 'sued' | 'nordost' | 'west' | 'suedwest' | 'bayern' | null;
+// Oberligen 1975–1994 (dritte Ebene, data/reforms.ts): zusätzlich Berlin, Nordrhein, Westfalen, Hessen, Baden-Württemberg.
+export type LeagueGroup = 'nord' | 'sued' | 'nordost' | 'west' | 'suedwest' | 'bayern'
+  | 'berlin' | 'nordrhein' | 'westfalen' | 'hessen' | 'bawue' | null;
 
 // Aggregierter Nicht-Spieler-Verein: nur Stärke + Optik, kein voller Kader.
 export interface SimClub {
@@ -92,6 +94,11 @@ export function groupLabel(group: LeagueGroup): string {
     case 'west': return 'West';
     case 'suedwest': return 'Südwest';
     case 'bayern': return 'Bayern';
+    case 'berlin': return 'Berlin';
+    case 'nordrhein': return 'Nordrhein';
+    case 'westfalen': return 'Westfalen';
+    case 'hessen': return 'Hessen';
+    case 'bawue': return 'Baden-Württemberg';
     default: return '';
   }
 }
@@ -126,6 +133,8 @@ export function divisionLabel(tier: number, group: LeagueGroup): string {
   // Tier 3/4 werden je nach Epoche unterschiedlich benannt (Regionalliga vs.
   // 3. Liga). Für exakte Anzeige trägt jede Division ihren `name`; dieses Label
   // ist der generische Fallback.
+  // Bis 1993/94 ist die dritte Ebene regional und amateurhaft: Amateurligen (bis 1977/78), dann Oberligen.
+  if (tier === 3 && group && competitionYear() < 1994) return `${competitionYear() < 1978 ? 'Amateurliga' : 'Oberliga'} ${groupLabel(group)}`;
   if (tier === 3) return group ? `Regionalliga ${groupLabel(group)}` : '3. Liga';
   if (tier === 4) return group ? `Regionalliga ${groupLabel(group)}` : `${tier}. Liga`;
   return `${tier}. Liga`;

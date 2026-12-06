@@ -32,7 +32,7 @@ import { RESERVE_OPTIONAL_FROM, foreignReserveRule, reserveCupOpen, reserveName 
 import { bParentOf } from '../engine/worldReserves';
 import { seasonStartYear } from '../data/timeline';
 import { makePlaceholder } from '../data/reforms';
-import { clubRegion, groupForRegion } from '../data/regionGeo';
+import { clubRegion, coarseRegion, groupForRegion } from '../data/regionGeo';
 import { migrateSeating } from './seatingGame';
 import { isForeignId } from '../engine/world';
 import { buildProClub } from '../data/generate';
@@ -64,7 +64,8 @@ export function staffelRegionOf(g: Game, id: string): LeagueGroup {
 /** Passende Staffel einer Ebene für eine Region (eingleisig = immer; sonst über die Staffel-Kennungen der Ebene). */
 export function slotForRegion(slots: Slot[], region: LeagueGroup, strict: boolean): Slot | undefined {
   if (!slots.length) return undefined;
-  const same = slots.find((s) => s.group === region || s.group == null);
+  const same = slots.find((s) => s.group === region || s.group == null)
+    ?? (region && slots.length < 3 ? slots.find((s) => s.group === coarseRegion(region)) : undefined);
   if (same) return same;
   if (strict && slots.length < 3) return undefined; // z. B. NOFV-Oberliga 1991–94 nur für den Nordosten
   const want = groupForRegion(region ?? 'west', slots.map((s) => s.group));

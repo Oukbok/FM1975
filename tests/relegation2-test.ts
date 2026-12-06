@@ -143,7 +143,7 @@ async function main(): Promise<void> {
     startNextSeason(g);
     ok(tierOf(g, winner) === 1 && tierOf(g, loser) === 2, `Saisonwechsel: ${name(g, winner)} 1. Liga, ${name(g, loser)} 2. Liga`);
     ok(g.leagues.playerDivision.tier === (winner === own ? 1 : 2), `eigener Verein spielt ${g.leagues.playerDivision.name}`);
-    ok(sizes(g) === '1:18 2:20', `Ligagrößen ${sizes(g)} (vorher 1. Liga ${n1})`);
+    ok(sizes(g).startsWith('1:18 2:20 3:'), `Ligagrößen ${sizes(g)} (vorher 1. Liga ${n1})`);
     ok(relState(g)?.arch.some((a) => a.season === '1985/86' && a.recs[0].w === winner), 'Archiv der Relegation');
     ok(relState(g)?.season === '1986/87' && recsOf(g).length === 1, 'neue Saison: Relegation angelegt');
   }
@@ -166,7 +166,7 @@ async function main(): Promise<void> {
     ok(view.length === 1 && view[0].ties[0].legs.length === 2, `Statistik-Ansicht: ${view[0]?.title}`);
     const w = rec.w!, l = rec.ent.find((x) => x !== w)!;
     startNextSeason(g);
-    ok(tierOf(g, w) === 1 && tierOf(g, l) === 2 && sizes(g) === '1:18 2:20', `Saisonwechsel nach Ergebnis, Größen ${sizes(g)}`);
+    ok(tierOf(g, w) === 1 && tierOf(g, l) === 2 && sizes(g).startsWith('1:18 2:20 3:'), `Saisonwechsel nach Ergebnis, Größen ${sizes(g)}`);
   }
 
   // ---------------------------------------------------------------------------

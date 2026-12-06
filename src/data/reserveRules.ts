@@ -117,6 +117,14 @@ export function localLeagueName(year: number, depth: number): string {
   return reserveEra(year).local[Math.max(0, Math.min(2, depth))];
 }
 
+/** Ebene der höchsten Amateurliga (`local[0]`) im Jahr: bis 1993/94 die 3. (Amateurliga/Oberliga), bis 2007/08 die 4., dann die 5. */
+export const topAmateurTier = (year: number) => (year < 1994 ? 3 : year < 2008 ? 4 : 5);
+/** Name einer Amateurliga nach ihrer Ebene (Oberligen vor 1994 laufen im Spiel als 3. Ebene; darunter Verbands-/Landesliga). */
+export function localLeagueNameAt(year: number, tier: number): string {
+  const names = [...reserveEra(year).local, 'Kreisliga'];
+  return names[Math.max(0, Math.min(names.length - 1, tier - topAmateurTier(year)))];
+}
+
 /** DDR (eigener Verein in der DDR, Hintergrund): Liga der zweiten Mannschaft je Jahr. */
 export function ddrReserveLeague(year: number): string {
   if (year < 1976) return 'DDR-Liga';
