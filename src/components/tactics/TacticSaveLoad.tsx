@@ -13,6 +13,7 @@ import type { Game } from '../../game/state';
 import { getFormation } from '../../data/formations';
 import Icon from '../Icon';
 import { PRESETS, instrPatchOf, samePatch } from './instructions';
+import { setTacticBase } from './tacticBase';
 import { MAX_SAVED_TACTICS, applySaved, deleteTactic, sameFormation, saveTactic, savedTactics } from './savedTactics';
 
 type Open = null | 'save' | 'load';
@@ -46,6 +47,7 @@ export function TacticSaveLoad({ g, t, year, set }: { g: Game; t: Tactics; year:
     if (!s) return;
     const same = sameFormation(t, s);
     set(applySaved(t, s));
+    setTacticBase(g, t, year, s.name); // geladene Taktik = neue Grundidee (Spielraum im Alltag)
     setNote(same ? `Geladen: ${s.name}` : `Geladen: ${s.name} – andere Formation, nur die Anweisungen der Mannschaft übernommen`);
     setOpen(null);
   };
@@ -53,6 +55,7 @@ export function TacticSaveLoad({ g, t, year, set }: { g: Game; t: Tactics; year:
     const p = presets.find((x) => x.id === id);
     if (!p) return;
     set({ ...p.patch });
+    setTacticBase(g, t, year, p.name, p.id);
     setNote(`Geladen: Vorlage ${p.name}`);
     setOpen(null);
   };

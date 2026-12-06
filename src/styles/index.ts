@@ -72,6 +72,7 @@ import './28-opponent.css';
 import './28-fixtures.css';
 import './28-engine.css';
 import './28-tactics.css'; // Taktik-Seite: Tafel, Anweisungen, Eingespieltheit
+import './28-tactic-wizard.css'; // Taktik: „Neue Taktik erstellen“ (Assistent in sechs Schritten)
 import './28-staff.css'; // Mitarbeiter: Stellenplan, Arbeitsmarkt, Profil, Verhandlung
 import './28-press.css';
 import './28-rows.css';

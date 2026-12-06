@@ -10,6 +10,7 @@ import type { Tactics } from '../../types';
 import { tacticLimits } from '../../engine/tacticEra';
 import { INSTR_BY_KEY, instructionState, type InstrKey } from './instructions';
 import { OptRow } from './OptRow';
+import { roomLocks, roomNote, type TacticBase } from './tacticBase';
 import type { Phase } from './TacticPitch';
 
 /** Zeilen je Phase; zwei Schlüssel = zwei kurze Anweisungen nebeneinander. */
@@ -31,13 +32,22 @@ export function PhaseSwitch({ phase, onPhase }: { phase: Phase; onPhase: (p: Pha
   );
 }
 
-export function TeamRows({ t, year, phase, set }: { t: Tactics; year: number; phase: Phase; set: (p: Partial<Tactics>) => void }) {
+export function TeamRows({ t, year, phase, set, base = null, notes }: {
+  t: Tactics; year: number; phase: Phase; set: (p: Partial<Tactics>) => void;
+  /** Grundidee: im Alltag nur eine Stufe Spielraum (tactics/tacticBase.ts); null = alles frei. */
+  base?: TacticBase | null;
+  /** Eigene Hinweise je Anweisung (Assistent: „aus der Spielidee“ / „geändert“). */
+  notes?: Partial<Record<InstrKey, string>>;
+}) {
   const st = instructionState(t, year);
   const lim = tacticLimits(t, year);
+  const room = roomLocks(base, t, year);
   const row = (k: InstrKey) => {
     const d = INSTR_BY_KEY[k];
+    const note = notes?.[k] ?? (base ? roomNote(k) : undefined);
     return <OptRow key={k} id={k} label={d.label} about={d.about} value={st[k].i} onPick={(i) => set(d.set(i))}
-      opts={d.opts.map((o, i) => ({ label: o.label, text: o.text, lock: st[k].locks[i] }))} />;
+      note={note ? <span className="tax-room">{note}</span> : undefined}
+      opts={d.opts.map((o, i) => ({ label: o.label, text: o.text, lock: st[k].locks[i] ?? room[k]?.[i] ?? null }))} />;
   };
   return (
     <>
@@ -51,15 +61,16 @@ export function TeamRows({ t, year, phase, set }: { t: Tactics; year: number; ph
   );
 }
 
-export function TeamPanel({ t, year, phase, onPhase, set, focus }: {
+export function TeamPanel({ t, year, phase, onPhase, set, focus, base = null }: {
   t: Tactics; year: number; phase: Phase; onPhase: (p: Phase) => void; set: (p: Partial<Tactics>) => void;
+  base?: TacticBase | null;
   /** Gegenspieler im Fokus (nur gegen den Ball). */
   focus: ReactNode;
 }) {
   return (
     <section className="card tax-box tax-team" data-phase={phase}>
       <PhaseSwitch phase={phase} onPhase={onPhase} />
-      <TeamRows t={t} year={year} phase={phase} set={set} />
+      <TeamRows t={t} year={year} phase={phase} set={set} base={base} />
       {phase === 'gegen' && focus}
     </section>
   );

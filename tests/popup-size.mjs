@@ -213,6 +213,17 @@ for (const view of VIEWS) {
     }, { steps: [
       ['Liste scrollen', () => page.locator('.tax-pop-list').evaluate((e) => { e.scrollTop = 9999; })],
     ] }],
+    ['taktik-erstellen', '.twz-modal', async () => {
+      await nav('Aufstellung', 'Taktik');
+      await page.locator('[data-act="tactic-wizard"]').click({ timeout: 3000 });
+    }, { steps: [
+      ['Spielidee', () => page.locator('.twz-card').first().click({ timeout: 1500 })],
+      ['Formation', () => page.locator('[data-act="wizard-next"]').click({ timeout: 1500 })],
+      ['Mit Ball', () => page.locator('[data-act="wizard-next"]').click({ timeout: 1500 })],
+      ['Gegen den Ball', () => page.locator('[data-act="wizard-next"]').click({ timeout: 1500 })],
+      ['Rollen', () => page.locator('[data-act="wizard-next"]').click({ timeout: 1500 })],
+      ['Einüben', () => page.locator('[data-act="wizard-next"]').click({ timeout: 1500 })],
+    ] }],
     ['stadion-umfeld', '.sv-pop', async () => {
       await nav('Verein', 'Stadion');
       // Kassenhäuschen springt zum Kartenverkauf, ausgegraute Gebäude (andere Ansicht) sind nicht klickbar.

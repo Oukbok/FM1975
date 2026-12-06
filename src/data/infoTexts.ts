@@ -329,6 +329,11 @@ export const INFO_TEXTS = {
     text: 'Weiß zeigt die Anweisungen der Mannschaft, Orange den gewählten Spieler, Grün seine Harmonie mit den Nachbarn (Rot = Reibung). Durchgezogener Pfeil = Laufweg, gestrichelt = Pass, Wellenlinie = Dribbling, Doppelpfeil = Fernschuss. Die Mannschaftslinien tragen ihre Beschriftung direkt am Weg. Gegen den Ball: Pressinglinie, Abwehrlinie und der Block dazwischen mit seiner Tiefe in Metern. Der Co-Trainer markiert bis zu drei Stellen: grün = passt, rot = Risiko.',
     wiki: 'tactic-options',
   },
+  taktikSpielraum: {
+    title: 'Grundidee und Spielraum',
+    text: 'Deine Taktik entsteht mit „Neue Taktik erstellen“ (oder durch Laden). Sie ist danach die Grundidee: Mentalität und Einsatz stellst du je Spiel frei ein, jede andere Anweisung darf eine Stufe davon abweichen. Deckung, Abseitsfalle und Gegenpressing bleiben wie in der Grundidee. Für einen großen Umbau startest du eine neue Taktikerstellung. Formation, Rollen und Einzelanweisungen bleiben frei.',
+    wiki: 'tactic-options',
+  },
   anweisungen: {
     title: 'Anweisungen',
     text: 'Jede Anweisung ist eine Zeile mit Wahl-Boxen, die dunkle Box ist gewählt. Fahr mit der Maus über eine Box: Du siehst, was sie bringt und kostet. Eine blasse Box lässt die Zeit oder deine Formation noch nicht zu – der Grund steht in der Einblendung.',
