@@ -670,3 +670,16 @@
   background: linear-gradient(90deg, var(--fam-dot, var(--pp-pitch-faint)) 0 var(--fam-sure, 50%), var(--fam-unknown) var(--fam-sure, 50%) 100%);
   border-color: var(--pp-pitch-text);
 }
+
+/* ---- Stimmen des Stabs (Reiter Allgemein, Wunsch Pascal 6.12.2026, Mockup coach-assessment/4) ----
+   Kompakt, damit alle drei Stimmen ohne Bildlauf über der Aktionsleiste stehen: Rolle + Name in einer Zeile. */
+.pp2-voices { display: flex; flex-direction: column; }
+.pp2-voice {
+  display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 14px; align-items: baseline;
+  padding: 4px 0; border-bottom: 1px solid var(--border-soft);
+}
+.pp2-voice-who { font-size: var(--fs-s); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp2-voice-who small { font-size: var(--fs-s); color: var(--text-4); margin-left: 6px; }
+.pp2-voice-text { font-size: 13.5px; color: var(--text); line-height: 1.35; }
+.pp2-general > .pp-section:last-child { margin-top: 8px; }
+.pp2-general > .pp-section:last-child .pp-section-title { margin-bottom: 2px; }
