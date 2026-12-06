@@ -286,7 +286,7 @@ export function startNextSeason(g: Game): void {
     archiveHomeRelegation(g);
   }
   // Auf-/Abstieg zwischen unterster simulierter Liga und Amateurligen (Vereins-Pool).
-  if (!res.reform) pooled.push(...poolExchange(g, membership, current, newSeason, g.managedClubId, homePoolSwap));
+  if (!res.reform || res.reform.poolExchange) pooled.push(...poolExchange(g, membership, current, newSeason, g.managedClubId, homePoolSwap));
   // Zweite Mannschaften nach den Regeln der Zeit einordnen (game/reservePyramid.ts).
   const resT = reserveTransition(g, membership, newSeason);
   pooled.push(...homeBTeamTransition(g, membership, newSeason)); // B-Teams im Heimatland (Spanien, Portugal)

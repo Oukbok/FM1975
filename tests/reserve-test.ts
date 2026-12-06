@@ -38,8 +38,8 @@ me.youthInvest!.levels.reserve = 1;
 const st = reserveState(g)!;
 ok(st && st.table.length >= 10 && st.table.length % 2 === 0, `Liga mit ${st.table.length} Mannschaften`);
 ok(st.table.some((r) => r.id.startsWith('res-')) && st.table.some((r) => g.simClubs[r.id]?.tier === 9 && !r.id.startsWith('res-')), 'Amateurliga: zweite Mannschaften und Pool-Vereine der Region');
-ok(reserveView(g)!.league.startsWith('Amateurliga ') && !ownReserveDivision(g), `1975: höchste Amateurliga „${reserveView(g)!.league}“`);
-ok(!!reserveView(g)!.blocked?.includes('2. Liga'), 'Hinweis: Aufstieg in die 2. Liga gesperrt');
+// Seit die Amateurligen 1975–1978 die 3. Ebene sind, beginnt die eigene zweite Mannschaft eine Stufe darunter (Landesliga).
+ok(reserveView(g)!.league.startsWith('Landesliga ') && reserveView(g)!.tier === 4 && !ownReserveDivision(g), `1975: Amateurtabelle unter der Amateurliga „${reserveView(g)!.league}“`);
 setReserveFocus(g, 'youth');
 const xi = pickReserveXI(g, me, st);
 ok(xi.length >= 2 && xi.every(([p]) => p.age <= 23), `Nachwuchs: ${xi.length} Spieler (Rest Amateure), alle ≤ 23`);
@@ -60,7 +60,8 @@ ok(ownReserveMinutes(g, young, 0) > 0 && (!notPlaying || ownReserveMinutes(g, no
 
 // --- 2) Einordnung je Epoche ---------------------------------------------------------------
 const n75 = resIds(g).length;
-ok(n75 >= 25 && resIds(g).every((id) => g.simClubs[id].tier === 9) && g.simClubs[resIds(g)[0]].name.endsWith('Amateure'), `1975: ${n75} zweite Mannschaften („Amateure“), alle in den Amateurligen`);
+const n75in3 = resIds(g).filter((id) => g.simClubs[id].tier === 3).length;
+ok(n75 >= 25 && n75in3 >= 10 && resIds(g).every((id) => [3, 9].includes(g.simClubs[id].tier)) && g.simClubs[resIds(g)[0]].name.endsWith('Amateure') && rulesOk(g), `1975: ${n75} zweite Mannschaften („Amateure“), ${n75in3} davon in den Amateurligen (3. Ebene), Rest darunter`);
 const g95 = make(1995);
 const in95 = g95.leagues.otherDivisions.filter((d) => d.tier === 3).map((d) => d.clubIds.filter((id) => id.startsWith('res-')).length);
 ok(in95.length === 4 && in95.every((n) => n >= 1 && n <= 3) && rulesOk(g95), `Start 1995: Regionalliga-Staffeln mit ${in95.join('/')} zweiten Mannschaften`);
@@ -72,7 +73,9 @@ ok(!t3.clubIds.some((id) => id.startsWith('res-')) && in10.every((n) => n >= 1) 
 // --- 3) Aufstiegssperre + Pokal bis 2007/08 -------------------------------------------------
 forceChampion(g);
 startNextSeason(g);
-ok(!ownReserveDivision(g) && /gesperrt/.test(reserveState(g)!.note ?? ''), `1976: Meister, aber gesperrt („${reserveState(g)!.note}“)`);
+// Als Meister der Landesliga: Aufstieg in die Amateurliga (3. Ebene), außer die Staffel hat schon genug zweite Mannschaften.
+const note76 = reserveState(g)!.note ?? '';
+ok(/steigt in die Amateurliga/.test(note76) ? ownReserveDivision(g)?.tier === 3 : !ownReserveDivision(g) && /gesperrt|erlaubte Zahl/.test(note76), `1976: Meister der Landesliga („${note76}“)`);
 ok(rulesOk(g), '1976: keine zweite Mannschaft in der 2. Liga');
 const cup76 = Object.keys(g.clubs).filter((id) => id.startsWith('amr-'));
 ok(cup76.includes(`amr-${g.managedClubId}`) && cup76.length <= 3 && cup76.every((id) => g.cup!.participantIds.includes(id)), `Pokal 1976/77: Amateure im Feld (${cup76.join(', ')})`);
@@ -170,7 +173,9 @@ ok(!Object.keys(g10.clubs).some((id) => id.startsWith('amr-')) && rulesOk(g10), 
   startNextSeason(o);
   ok(resIds(o).length > 20 && (o as any).reserveSeeded, `nächste Saison: ${resIds(o).length} zweite Mannschaften angelegt`);
   const ost = reserveState(o)!;
-  ok(ost.table.length === 18 && ost.table.some((r) => g.simClubs[r.id] || o.simClubs[r.id]), `eingeordnet: ${ost.leagueName} mit echten Vereinen`);
+  // Seit 1975 kann die zweite Mannschaft auch in einer echten Staffel der 3. Ebene (Amateurliga) eingeordnet werden.
+  const od = ownReserveDivision(o);
+  ok(od ? od.clubIds.length >= 16 && od.clubIds.every((id) => o.simClubs[id]) : ost.table.length === 18 && ost.table.some((r) => g.simClubs[r.id] || o.simClubs[r.id]), `eingeordnet: ${od?.name ?? ost.leagueName} mit echten Vereinen`);
 }
 // --- 6) Amateurligen mit den KI-Amateuren vor 1994 ---------------------------------------------
 {
@@ -179,30 +184,30 @@ ok(!Object.keys(g10.clubs).some((id) => id.startsWith('amr-')) && rulesOk(g10), 
   for (const d of sundays('1975-08-01', '1975-11-30')) amateurLeaguesDaily(h, d);
   const tv = amateurTablesView(h);
   const resIn = tv.reduce((a, t) => a + t.rows.filter((r) => r.id.startsWith('res-')).length, 0);
-  ok(tv.length >= 7 && tv.every((t) => t.rows.length === 18 && t.tier === 3 && t.name.startsWith('Amateurliga ')), `1975: ${tv.length} Amateurligen (${tv.map((t) => t.name.replace('Amateurliga ', '')).join(', ')})`);
-  ok(resIn >= 25 && tv.every((t) => t.md >= 15), `${resIn} zweite Mannschaften spielen Tabelle (Spieltag ${tv[0]?.md})`);
+  // Die Amateurligen selbst sind seit 1975 echte Staffeln der 3. Ebene; darunter laufen die Landesligen als Tabellen.
+  ok(tv.length >= 4 && tv.every((t) => t.rows.length === 18 && t.tier === 4 && t.name.startsWith('Landesliga ')), `1975: ${tv.length} Landesligen unter den Amateurligen (${tv.map((t) => t.name.replace('Landesliga ', '')).join(', ')})`);
+  ok(resIn >= 10 && tv.every((t) => t.md >= 15), `${resIn} zweite Mannschaften spielen Tabelle (Spieltag ${tv[0]?.md})`);
   const opts = competitionOptions(h, h.season).filter((o) => o.key.startsWith('am:'));
   const snap = buildSnapshot(h, h.season, opts[0]?.key ?? '');
   ok(opts.length === tv.length && !!snap?.table?.length && snap.table[0].p > 0, `Wettbewerbe › Liga: ${opts.length} Amateurligen mit Tabelle`);
-  const pool9 = new Set(Object.values(h.simClubs).filter((x) => x.tier === 9 && !x.id.startsWith('res-')).map((x) => x.id));
+  const third = h.leagues.otherDivisions.filter((d) => d.tier === 3);
+  const tier3 = new Set(third.flatMap((d) => d.clubIds));
   startNextSeason(h);
   const fin = (h as any).amateurLeagues?.final;
-  const champs = Object.values(fin?.order ?? {}).map((ids: any) => ids.find((id: string) => !id.startsWith('res-') && !id.startsWith('x_yl.')));
-  const up = h.leagues.otherDivisions.filter((d) => d.tier === 2).flatMap((d) => d.clubIds).filter((id) => pool9.has(id));
-  const champUp = up.filter((id) => champs.includes(id));
-  ok(!!fin && up.length >= 4 && champUp.length >= Math.min(4, up.length) - 1, `Aufsteiger in die 2. Liga aus dem Pool: ${up.length}, davon Amateurmeister ${champUp.length}`);
+  const up = h.leagues.otherDivisions.filter((d) => d.tier === 2).flatMap((d) => d.clubIds).filter((id) => tier3.has(id));
+  ok(!!fin && up.length >= 4, `Aufsteiger in die 2. Liga aus den Amateurligen: ${up.length}`);
   ok(h.messages.some((m) => m.subject.startsWith('Amateurligen 1975/76')), 'Chronik: Meister der Amateurligen');
   ok(rulesOk(h) && !up.some((id) => id.startsWith('res-')), 'keine zweite Mannschaft steigt in die 2. Liga auf');
   const al = amateurLeagues(h)!;
   ok(al.season === '1976/77' && al.leagues.every((l) => l.md === 0), 'neue Saison: neue Tabellen');
   const g85 = make(1985);
   const t85 = amateurTablesView(g85).length ? amateurTablesView(g85) : (amateurLeagues(g85), amateurTablesView(g85));
-  ok(t85.length >= 7 && t85.every((t) => t.name.startsWith('Amateur-Oberliga ')), `1985: ${t85[0]?.name} …`);
+  ok(t85.length >= 4 && t85.every((t) => t.tier === 4 && t.name.startsWith('Verbandsliga ')), `1985: ${t85[0]?.name} … (unter den Oberligen)`);
   const g92 = make(1992);
   amateurLeagues(g92);
   const t92 = amateurTablesView(g92);
   const no = t92.find((t) => t.key === 'nordost'), we = t92.find((t) => t.key === 'westfalen');
-  ok(!!we && we.tier === 3 && (!no || (no.tier === 4 && no.name.startsWith('Verbandsliga'))), `1992: ${we?.name} (Ebene ${we?.tier}), ${no?.name ?? '–'} (Ebene ${no?.tier ?? '–'})`);
+  ok(!!we && we.tier === 4 && we.name.startsWith('Verbandsliga') && (!no || (no.tier === 4 && no.name.startsWith('Verbandsliga'))), `1992: ${we?.name} (Ebene ${we?.tier}), ${no?.name ?? '–'} (Ebene ${no?.tier ?? '–'})`);
   amateurLeagues(g95);
   const t95 = amateurTablesView(g95);
   ok(t95.every((t) => t.tier === 4 && t.name.startsWith('Oberliga ')), `ab 1994: ${t95.length} Oberligen auf Ebene 4`);

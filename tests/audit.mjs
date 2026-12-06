@@ -44,7 +44,7 @@ const saveFile = async (name) => {
 /** Fenster schließen – auch die Vorschau „Nächstes Spiel“ (Spieltag im Stand) und das Briefing. */
 async function closeAll(page) {
   for (let k = 0; k < 4; k++) {
-    const pm = await page.locator('.pm-root, .bf-modal, .bud-modal').first().isVisible().catch(() => false);
+    const pm = await page.locator('.pm-root, .bfw, .bud-modal').first().isVisible().catch(() => false);
     if (!pm) break;
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);

@@ -38,7 +38,7 @@ async function setup(vp) {
   // Vorschau „Nächstes Spiel“ / Briefing o. ä. schließen
   for (let k = 0; k < 4; k++) {
     if (await page.locator('.pm-root').isVisible().catch(() => false)) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); continue; }
-    const bf = page.locator('.bf-modal .bf-continue');
+    const bf = page.locator('.bfw .bf-continue');
     if (await bf.isVisible().catch(() => false)) { await bf.click(); await page.waitForTimeout(400); continue; }
     break;
   }

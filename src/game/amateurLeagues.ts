@@ -26,8 +26,9 @@
 import type { Game } from './state';
 import { homeCountryOf } from './state';
 import { POOL_TIER } from '../data/history/historicClubs';
-import { CITY_LV, type Lv, type YcRegion } from '../data/youthCompetitions';
-import { localLeagueName } from '../data/reserveRules';
+import { type Lv, type YcRegion } from '../data/youthCompetitions';
+import { coarseRegion, lvOfCity } from '../data/regionGeo';
+import { localLeagueNameAt, topAmateurTier } from '../data/reserveRules';
 import { seasonStartYear } from '../data/timeline';
 import { hashStr, mulberry32, simDisplayName } from '../engine/leagues';
 import { worldMatchGoals } from '../engine/world';
@@ -70,9 +71,13 @@ export function amGroupOf(g: Game, id: string, year = seasonStartYear(g.season))
   const s = g.simClubs[id] ?? g.simClubs[parentOfReserve(id)];
   const city = g.clubs[id]?.city ?? s?.city ?? g.clubs[parentOfReserve(id)]?.city ?? '';
   const gs = groupsFor(year);
-  const lv = CITY_LV[city];
+  const lv = lvOfCity(city);
   if (lv) return (gs.find((x) => x.lv.includes(lv)) ?? gs[0]).key;
-  const grp = s?.group ?? 'west';
+  const fine = s?.group ?? 'west';
+  // Staffeln der Oberliga-Zeit tragen die Gruppe selbst (data/reforms.ts), sonst grob nach Region.
+  const same = gs.find((x) => x.key === fine);
+  if (same) return same.key;
+  const grp = coarseRegion(fine);
   const cands = gs.filter((x) => (grp === 'sued' || grp === 'bayern' ? x.region === 'sued' : grp === 'nord' ? x.key === 'nord' : grp === 'nordost' ? x.region === 'nordost' : x.region === 'west' || x.region === 'suedwest'));
   const list = cands.length ? cands : gs;
   return list[hashStr(`amg:${city || id}`) % list.length].key;
@@ -117,8 +122,8 @@ export function amTier(g: Game, key: string): number {
 /** Liganame einer Gruppe in der Saison (tiefer als die übrigen Gruppen: Verbandsliga). */
 export function amLeagueName(g: Game, key: string, year = seasonStartYear(g.season)): string {
   const grp = AM_GROUPS.find((x) => x.key === key)!;
-  const min = Math.min(...groupsFor(year).map((x) => amTier(g, x.key)));
-  return `${localLeagueName(year, Math.min(2, amTier(g, key) - min))} ${grp.label}`;
+  // Nach der Ebene: vor 1994 sind die Oberligen (3. Ebene) simuliert, darunter die Verbandsligen.
+  return `${localLeagueNameAt(year, Math.max(amTier(g, key), topAmateurTier(year)))} ${grp.label}`;
 }
 
 /**
