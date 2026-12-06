@@ -3,7 +3,8 @@
 // Folge von Zeilen (Aufbau → Abschluss → Spannungsmoment → Auflösung → Echo).
 // =============================================================================
 import type { MatchSim } from '../../engine/match/sim';
-import { onPitch } from '../../engine/match/state';
+import { onPitch, tacticsOf, type TeamState } from '../../engine/match/state';
+import { defStyleOf, effectiveTactics, markingOf } from '../../engine/tacticEra';
 import type { Side, SimEvent } from '../../engine/match/types';
 import { MENTALITY_LABEL, other, type Mentality } from '../../engine/match/types';
 import type { Club } from '../../types';
@@ -19,11 +20,38 @@ import { ROLE_TEXT } from './roles';
 import { CHANCES_MORE } from './chancesMore';
 import { SITUATIONS_MORE } from './situationsMore';
 import { ATTR_DUELS_MORE } from './attrDuelsMore';
+import { TACTIC_TEXT } from './tactics';
 
 /** Alle Textbausteine des Textmodus, Zusatz-Varianten angehängt (je Szene mindestens zehn, `tests/ticker-variants-test.ts`). */
 export function tickerGrammar() {
-  const base = { ...LEXICON, ...CHANCES, ...SITUATIONS, ...AMBIENCE, ...withMore(DUELS, DUELS_MORE), ...ATTR_DUELS, ...ROLE_TEXT };
+  const base = { ...LEXICON, ...CHANCES, ...SITUATIONS, ...AMBIENCE, ...withMore(DUELS, DUELS_MORE), ...ATTR_DUELS, ...ROLE_TEXT, ...TACTIC_TEXT };
   return withMore(withMore(withMore(base, CHANCES_MORE), SITUATIONS_MORE), ATTR_DUELS_MORE);
+}
+
+/** Anweisungen einer Mannschaft, die von „Normal“ abweichen – mit Ball bzw. gegen den Ball (Textbausteine `tac_*`). */
+export function tacticKeys(T: TeamState, year: number, ball: boolean): string[] {
+  const t = effectiveTactics(tacticsOf(T), year);
+  if (!t) return [];
+  const k: string[] = [];
+  const v = (x: number | undefined) => x ?? 50;
+  if (ball) {
+    if (t.style === 'attacking') k.push('tac_style_att'); else if (t.style === 'defensive') k.push('tac_style_def'); else if (t.style === 'counter') k.push('tac_style_counter');
+    if (t.buildup === 'long') k.push('tac_long'); else if (t.buildup === 'short' && v(t.tempo) <= 50) k.push('tac_short');
+    if (v(t.tempo) >= 75) k.push('tac_fast'); else if (v(t.tempo) <= 25) k.push('tac_slow');
+    if (v(t.widthFocus) >= 75) k.push('tac_wide'); else if (v(t.widthFocus) <= 25) k.push('tac_narrow');
+    if (v(t.widthFocus) >= 50 && t.crossStyle === 'high') k.push('tac_cross_high'); else if (v(t.widthFocus) >= 50 && t.crossStyle === 'low') k.push('tac_cross_low');
+    if (v(t.effort) >= 75) k.push('tac_effort_high'); else if (v(t.effort) <= 25) k.push('tac_effort_low');
+  } else {
+    const ds = defStyleOf(t);
+    if (ds === 'attacking') k.push('tac_def_att'); else if (ds === 'defensive') k.push('tac_def_def');
+    if (v(t.pressing) >= 75) k.push('tac_press_high'); else if (v(t.pressing) <= 25) k.push('tac_press_low');
+    if (v(t.defensiveLine) >= 75) k.push('tac_line_high'); else if (v(t.defensiveLine) <= 25) k.push('tac_line_low');
+    if (v(t.tackleHardness) >= 75) k.push('tac_hard'); else if (v(t.tackleHardness) <= 25) k.push('tac_fair');
+    k.push(markingOf(t, year) === 'zone' ? 'tac_zone' : 'tac_man');
+    if (t.offsideTrap) k.push('tac_trap');
+    if (t.counterPress) k.push('tac_cpress');
+  }
+  return k;
 }
 
 export type LineKind = 'normal' | 'chance' | 'goal' | 'card' | 'red' | 'phase' | 'you' | 'color' | 'save';
@@ -96,6 +124,8 @@ export class Narrator {
   private n = 0;
   private lastStat = -20;
   private labelMem: Record<Side, number> = { home: 0, away: 0 };
+  /** Minute der letzten Taktik-Zeile je Mannschaft und Anweisung (tacticLine). */
+  private tacMem: Record<string, number> = {};
 
   /** Eigene Zufallsfolge aus dem Startwert des Spiels – gleicher Spielstand, gleicher Kommentar (nicht von der Uhrzeit abhängig). */
   private r: () => number;
@@ -211,6 +241,11 @@ export class Narrator {
           out.push(this.line(ev, t, 'normal', { danger: ev.zone === 'att' || ev.build === 'ecke' ? 2 : 1 }));
           break;
         }
+        case 'regain': {
+          const c = this.ctx(ev, { p: this.name(ev.player) || this.randomAttacker(ev.side!), d: this.name(ev.other) || this.randomDefender(other(ev.side!)) });
+          out.push(this.line(ev, this.sp.say('regain', c), 'normal', { danger: 1 }));
+          break;
+        }
         case 'offside': out.push(this.line(ev, this.sp.say('offside', this.ctx(ev)), 'normal')); break;
         case 'corner': {
           if (next?.kind === 'chance' && next.build === 'ecke') break;
@@ -320,8 +355,32 @@ export class Narrator {
     }
     if (r < 0.22) return [this.line(ev, this.sp.say('color', c), 'color')];
     if (r < 0.3) { const rl = this.roleLine(ev); if (rl) return [rl]; }
+    if (r < 0.4) { const tl = this.tacticLine(ev); if (tl) return [tl]; }
     if (r < 0.62) return [this.line(ev, this.sp.say(`flow_${ev.zone ?? 'mid'}`, c), 'normal')];
     return [];
+  }
+
+  /**
+   * Ruhige Phase: eine Mannschafts-Anweisung wird sichtbar (Wunsch Pascal 12/2026, data/ticker/tactics.ts).
+   * Mannschaft am Ball erzählt Anweisungen mit Ball, der Gegner die gegen den Ball. Nur Einstellungen abseits
+   * von „Normal“; dieselbe Anweisung frühestens nach 15 Minuten wieder.
+   */
+  private tacticLine(ev: SimEvent): Line | null {
+    const side = ev.side!;
+    const pick: { side: Side; key: string }[] = [];
+    for (const [s, ball] of [[side, true], [other(side), false]] as [Side, boolean][]) {
+      for (const key of tacticKeys(this.sim.team(s), this.sim.year, ball)) {
+        if (ev.minute - (this.tacMem[`${s}${key}`] ?? -99) >= 15) pick.push({ side: s, key });
+      }
+    }
+    if (!pick.length) return null;
+    const k = this.pickOne(pick);
+    this.tacMem[`${k.side}${k.key}`] = ev.minute;
+    const own = onPitch(this.sim.team(k.side)).filter((m) => m.group !== 'GK');
+    const opp = onPitch(this.sim.team(other(k.side))).filter((m) => m.group !== 'GK');
+    const rev: SimEvent = { ...ev, side: k.side };
+    const c = this.ctx(rev, { p: this.name(own[Math.floor(this.rnd() * own.length)]?.id), d: this.name(opp[Math.floor(this.rnd() * opp.length)]?.id) });
+    return this.line(rev, this.sp.say(k.key, c), 'normal');
   }
 
   /** Ruhige Phase: ein Spieler mit Spezialrolle zeigt seinen Stil (data/ticker/roles.ts). */

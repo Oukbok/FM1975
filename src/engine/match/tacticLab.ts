@@ -29,12 +29,16 @@ export interface LabStats {
   offsidesAgainst: number;
   energy: number;
   injuries: number;
+  /** Konter und Steilpässe des Gegners, Großchancen nach Fehlern des Gegners im Aufbau (Pressing). */
+  countersAgainst: number;
+  throughAgainst: number;
+  errorChances: number;
 }
 
 const ZERO = (): LabStats => ({
   goalsFor: 0, goalsAgainst: 0, points: 0, shots: 0, shotsAgainst: 0, crosses: 0, headers: 0, counters: 0, longShots: 0,
   throughBalls: 0, dribbles: 0, setPieceGoals: 0, possession: 0, passAcc: 0, duelsWon: 0, fouls: 0, cards: 0, offsidesAgainst: 0,
-  energy: 0, injuries: 0,
+  energy: 0, injuries: 0, countersAgainst: 0, throughAgainst: 0, errorChances: 0,
 });
 
 /** Neutrale Taktik (Regler 50, kurz, gemischt, keine Falle) mit derselben Aufstellung. */
@@ -59,8 +63,11 @@ function collect(sim: MatchSim, me: TeamState, opp: TeamState, acc: LabStats): v
   for (const m of me.players) if (m.onPitch) { e += m.energy; n++; }
   acc.energy += n ? e / n : 0;
   for (const id of sim.injuries.keys()) if (me.players.some((m) => m.id === id)) acc.injuries++;
+  acc.countersAgainst += opp.stats.counters ?? 0;
   for (const ev of sim.events) {
+    if (ev.kind === 'chance' && ev.side === opp.side && ev.build === 'steilpass') acc.throughAgainst++;
     if (ev.kind !== 'chance' || ev.side !== me.side || !ev.chance) continue;
+    if (ev.build === 'fehler') acc.errorChances++;
     const c = ev.chance;
     if (c.type === 'header') acc.headers++;
     if (c.type === 'long') acc.longShots++;

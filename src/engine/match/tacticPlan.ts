@@ -8,7 +8,7 @@
 // =============================================================================
 import type { Tactics } from '../../types';
 import type { TacticMods } from './team';
-import { markingOf, tacticLimits, zoneKnowhow } from '../tacticEra';
+import { defStyleOf, markingOf, tacticLimits, zoneKnowhow } from '../tacticEra';
 import { NEUTRAL_FIT, type TeamFit } from './tacticFit';
 
 export type Route = 'kurz' | 'flanke' | 'steil' | 'dribbling' | 'weit';
@@ -44,9 +44,12 @@ export interface TacticPlan {
   counter: number;
   /** Fouls in Duellen (Faktor). */
   foul: number;
+  /** Gegenpressing: Anteil sofort zurückeroberter Bälle nach eigenem Ballverlust im Spiel nach vorn (0 = aus). */
+  regain: number;
 }
 
 const norm = (v: number | undefined) => ((v ?? 50) - 50) / 50;
+const DS_PRESS = { attacking: 0.06, balanced: 0, defensive: -0.04 } as const;
 
 /** Grundverteilung der Angriffswege je Epoche (mehr Flanken und lange Bälle in den 70ern). */
 function eraRoutes(year: number): Record<Route, number> {
@@ -110,7 +113,8 @@ export function tacticPlan(t: Tactics | undefined, year: number, mods?: TacticMo
     highCross,
     longShot: eraLong * (1 - 0.15 * tempo) * (t?.style === 'defensive' ? 1.1 : 1),
     passBias: (long ? 0.02 : mixed ? 0.06 : 0.1) - 0.15 * Math.min(0, tempo) - risk * lossPer,
-    pressBias: 0.3 * press * (press > 0 ? engineF : 1) + 0.1 * line + 0.09 * zone - 0.02 * zoneOn,
+    // Mentalität gegen den Ball: nach vorn verteidigen erobert mehr Bälle hoch (dafür mehr Konter gegen, team.ts)
+    pressBias: 0.3 * press * (press > 0 ? engineF : 1) + 0.1 * line + 0.09 * zone - 0.02 * zoneOn + (t ? DS_PRESS[defStyleOf(t)] : 0),
     tackleBias: 0.32 * hard + 0.22 * eff - 0.07 * zoneOn,
     workBias: 0.15 * eff,
     lineHigh: line,
@@ -121,5 +125,7 @@ export function tacticPlan(t: Tactics | undefined, year: number, mods?: TacticMo
     zone, sweep,
     counter: (t?.style === 'counter' ? 1.55 : t?.style === 'attacking' ? 0.95 : 1) * (1 + 0.25 * tempo) * (1 + 0.3 * press),
     foul: (1 + 0.3 * hard + 0.15 * press) * (1 + 0.1 * eff) * (zoneOn ? 0.94 : 1),
+    // Gegenpressing (ab 2008): laufstarke Elf holt den Ball öfter sofort zurück; Einsatz hilft.
+    regain: t?.counterPress ? 0.06 * (1 + 0.5 * fit.engine) * (1 + 0.2 * eff) : 0,
   };
 }

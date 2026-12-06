@@ -1660,7 +1660,7 @@ Genaue Zahlen dazu gibt es nicht – was am besten funktioniert, findest du durc
 
 ### Zwei Mentalitäten
 - **Mentalität mit Ball** (oben unter *Mit Ball*): Offensiv = mehr Angriffe, Dribblings und Steilpässe. Defensiv = weniger Risiko, weniger Angriffe, mehr lange Bälle. Konter = weniger Ballbesitz, aber viel mehr Gegenstöße nach Ballgewinn.
-- **Mentalität gegen den Ball** (unten unter *Gegen den Ball*): Defensiv = hinten stabiler, kaum Räume für Konter. Offensiv = nach vorn verteidigen, weniger stabil und offener für Konter. Ohne eigene Wahl richtet sie sich nach der Mentalität mit Ball (Konter = ausgewogen).
+- **Mentalität gegen den Ball** (unten unter *Gegen den Ball*): Defensiv = hinten stabiler, kaum Räume für Konter. Offensiv = nach vorn verteidigen: mehr Ballgewinne in der Hälfte des Gegners, aber weniger stabil und offener für Konter. Ohne eigene Wahl richtet sie sich nach der Mentalität mit Ball (Konter = ausgewogen).
 - Wie gut die Mannschaft deine Anweisungen eingeübt hat, zeigt die Kachel *Eingespielt* (siehe *Eingespieltheit*); beim Einsatz gibt es nichts einzuüben.
 - **Einsatz (5 Stufen):** mehr gewonnene Zweikämpfe und Laufduelle in beide Richtungen, aber mehr Energieverbrauch, Frischeverlust, Karten und Verletzungen.
 
@@ -1676,7 +1676,9 @@ Genaue Zahlen dazu gibt es nicht – was am besten funktioniert, findest du durc
 - **Abwehrlinie (5 Stufen):** Hoch = Raum hinter deiner Abwehr (gegnerische Steilpässe und Konter gewinnen leichter das Laufduell), aber mehr Abseits des Gegners; tief = sicher gegen Tempo, dafür mehr Distanzschüsse des Gegners.
 - **Zweikampf (5 Stufen):** gewinnt mehr Zweikämpfe in der Abwehr, kostet aber Fouls, Freistöße, Elfmeter und Karten.
 - **Abseitsfalle:** deutlich mehr gegnerische Abseitsstellungen; wird sie überlaufen, ist der Stürmer meist frei durch.
-- **Ballverlust:** *Ordnen* oder *Gegenpressing* – sofortiges Nachsetzen stoppt gegnerische Konter früh, kostet aber Energie.
+- **Ballverlust:** *Ordnen* oder *Gegenpressing* – sofortiges Nachsetzen stoppt gegnerische Konter früh und holt manchen Ball gleich wieder zurück, oft mit einer Chance gegen die noch ungeordnete Abwehr. Kostet Energie; eine laufstarke Elf holt mehr Bälle zurück.
+
+**Im Textmodus sichtbar:** Jede Anweisung, die von „Normal“ abweicht, taucht ab und zu in ruhigen Phasen auf – etwa „Hohe Linie, hinter der Kette ist viel Platz“ oder „Manndeckung: jeder hat seinen Gegenspieler“. Wirken tut sie das ganze Spiel über, in den Wegen der Angriffe, in den Zweikämpfen und in der Art der Chancen.
 
 ### Taktik im Wandel der Jahrzehnte
 Nicht alles gibt es von Anfang an, und manches schließt sich aus. Gesperrte Wahl-Boxen sind blass und gestrichelt; die Einblendung nennt den Grund. Gegenpressing erscheint erst, wenn es die Zeit kennt.
