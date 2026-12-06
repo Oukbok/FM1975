@@ -93,7 +93,7 @@
   font-family: var(--font-ui); font-size: var(--fs-l); font-weight: 700; white-space: nowrap;
   background: var(--btn-bg); color: var(--btn-text); border: 1px solid var(--btn-border); }
 .mib-small:hover:not(:disabled) { background: var(--btn-bg-hover); border-color: var(--btn-border-hover); }
-.mib-small.on { background: var(--panel-2); color: var(--text-3); border-color: var(--border-soft); font-weight: 600; }
+.mib-small.on { background: var(--panel-2); color: var(--text-3); border-color: var(--border-soft); }
 .mib-small:disabled { cursor: default; color: var(--btn-off-text); opacity: var(--btn-off-opacity); }
 .mib-small.on:disabled { opacity: 1; }
 .mib-deal { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; height: 66px; padding: 0 8px; border-radius: var(--r-m); cursor: pointer; border: 1px solid transparent; font-family: var(--font-ui); }
