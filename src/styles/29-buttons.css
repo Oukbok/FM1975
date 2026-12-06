@@ -255,7 +255,7 @@ button.sel3.sel3.sel3-l { height: var(--btn-h-l); min-height: var(--btn-h-l); fo
 
 /* ---- Auswahl-Karten und kleine Wahlknöpfe anderer Bereiche ---------------------
    Früher Bernstein-Rahmen/-Schein; jetzt dieselbe ruhige Auswahl wie die Knöpfe. */
-.pp-posbtn.on, .cp-focus-b.on, .tr3-tpl.on, .ms-shout.on, .tm-warm.on, .tm-talk-opt.on, .sp3-pchip.on, .sp3-tile.on,
+.pp-posbtn.on, .cp-focus-b.on, .tr3-tpl.on, .ms-shout.on, .tm-talk-opt.on, .sp3-pchip.on, .sp3-tile.on,
 .tr3-star.on, .ng-opt.on, .ng-offer.on, .ng-modecard.on, .cp-lodging.on, .club-pick.sel, .tp-tile.sel,
 .ms-btn.on, .lp-box.on, .psk-chip.on {
   border-color: var(--sel-border); background: var(--sel-bg); color: var(--sel-text);

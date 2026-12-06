@@ -1,7 +1,7 @@
 // Oberflächentest Textmodus + Spielbericht: spielt bis zum ersten eigenen Spiel
 // (Fensterkette wie ein Spieler: Briefing, Budget, Auslosung, Hallen-Show … bis zur
 // Vorschau „Nächstes Spiel“), verfolgt es im Textmodus (Spannungsmoment, Halbzeit,
-// Wechsel-Bildschirm, Aufwärmen, Co-Trainer), simuliert das nächste Spiel schnell
+// Wechsel-Bildschirm, Co-Trainer), simuliert das nächste Spiel schnell
 // und öffnet den Spielbericht. Ziel < 5 Minuten; jede Warteschleife ist begrenzt
 // und bricht mit Meldung + Screenshot `99_abbruch.png` ab.
 //   npm run build && node tests/match-ui.mjs [ausgabeordner]
@@ -98,15 +98,13 @@ for (let i = 0; i < 1500 && !caught && Date.now() - tSusp < 60_000; i++) {
 }
 if (!caught) console.log('Hinweis: kein Spannungsmoment bis zur 30. Minute erwischt.');
 
-// Pause, Aufwärmen, Reiter (vorher einen offenen Stopp bestätigen)
+// Pause, Bank ohne Aufwärm-Knopf, Reiter (vorher einen offenen Stopp bestätigen)
 let sawHalf = false;
 if ((await confirmStop()) === 'halbzeit') { sawHalf = true; await page.screenshot({ path: `${outDir}/17_halbzeit.png` }); await page.click('.tm-cs-ok'); await page.waitForTimeout(300); }
 await page.click('.tm-spd-pause');
 await confirmStop();
-await page.locator('.tm-warm >> nth=0').click().catch(() => fail('Aufwärmen nicht klickbar'));
-await page.waitForTimeout(300);
-if (!(await page.locator('.tm-warm.on').count())) fail('Aufwärmen ohne Wirkung');
-await page.screenshot({ path: `${outDir}/06_aufwaermen.png` });
+if (await page.locator('.tm-warm').count()) fail('Aufwärm-Knopf noch da (gestrichen 6.12.2026)');
+await page.screenshot({ path: `${outDir}/06_bank.png` });
 for (const [tab, f] of [['Taktik', '07_taktik'], ['Statistik', '07_statistik'], ['Gegner', '07_gegner'], ['Live', '07_live'], ['Tabelle', '07_tabelle']]) {
   // Reiter Statistik/Live gibt es seit dem 2×2-Raster nicht mehr (Statistik steht daneben) → überspringen
   if (!(await page.locator(`.tm-rpanel .tm-tabs >> text=${tab}`).count())) continue;

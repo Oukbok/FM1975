@@ -6,7 +6,7 @@ import { leagueClubs } from '../src/game/season';
 import { setEraYear } from '../src/engine/positions';
 import { MatchSim } from '../src/engine/match/sim';
 import { bench, onPitch } from '../src/engine/match/state';
-import { isWarm, playerTalk, reshape, warmUp, WARM_ENERGY } from '../src/engine/match/sideline';
+import { playerTalk, reshape, warmUp } from '../src/engine/match/sideline';
 import { getFormation } from '../src/data/formations';
 import { captainLead, leadFactor, repeatFactor, SHOUT_COOLDOWN, SHOUT_LIST, SHOUT_MINUTES, shoutStatus } from '../src/engine/match/shouts';
 import { tacticMods } from '../src/engine/match/team';
@@ -24,22 +24,22 @@ const P = g.players;
 setEraYear(1995);
 const run = (sim: MatchSim, until: number) => { let n = 0; while (!sim.finished && (sim.minute < until || sim.phase !== 'play') && n++ < 400) { sim.step(); if (sim.minute >= until && sim.phase === 'play') break; } };
 
-// 1) Aufwärmen: Einwechsler startet frischer
+// 1) Aufwärmen: nur Ticker, keine Wirkung (Wahl Pascal 6.12.2026)
 {
   const sim = new MatchSim(clubs[0], clubs[1], P, { year: 1995, seed: 7, humanSides: ['home'], live: true });
   run(sim, 60);
   const t = sim.home;
   const [b1, b2] = bench(t);
-  const e2 = b2.energy;
   check(warmUp(sim, 'home', b1.id, true), 'Ersatzspieler wärmt sich auf');
   run(sim, 64);
-  check(isWarm(sim, b1), `nach ${sim.minute - (b1.warmSince ?? 0)} Minuten warm`);
-  const e1 = b1.energy, d1 = b1.day ?? 1;
+  const e1 = b1.energy, d1 = b1.day ?? 1, e2 = b2.energy;
   const out1 = onPitch(t).find((m) => m.group !== 'GK')!, out2 = onPitch(t).filter((m) => m.group !== 'GK')[1];
+  const n0 = sim.events.length;
   sim.substitute('home', out1.id, b1.id);
   sim.substitute('home', out2.id, b2.id);
-  check(b1.energy === Math.min(100, e1 + WARM_ENERGY) && (b1.day ?? 1) > d1, `aufgewärmt: Energie ${e1.toFixed(1)} → ${b1.energy.toFixed(1)}`);
-  check(b2.energy === e2, 'ohne Aufwärmen kein Bonus');
+  const warmEv = sim.events.slice(n0).filter((e) => e.kind === 'warmup').map((e) => e.player);
+  check(b1.energy === e1 && (b1.day ?? 1) === d1 && b2.energy === e2, 'Aufwärmen ändert weder Energie noch Tagesleistung');
+  check(warmEv.length === 1 && warmEv[0] === b2.id, 'Ticker meldet Warmmachen nur für den, der noch nicht warm war');
   check(t.layout!.map[Object.keys(t.layout!.map).find((k) => t.layout!.map[k] === b1.id)!] === b1.id, 'Einwechsler übernimmt den Slot');
 }
 
