@@ -78,7 +78,7 @@ const audit = () => page.evaluate(() => {
   // Beschriftungen: nicht unter Karten, Legenden oder anderen Beschriftungen, im Feld
   const field = R(document.querySelector('.tax-field'));
   const cards = [...document.querySelectorAll('.tax-slot')].map((s) => { const c = R(s.querySelector('.lu-card')), h = s.querySelector('.lu-card-head'); const hr = h ? R(h) : c; return { left: c.left, right: c.right, top: Math.min(c.top, hr.top), bottom: c.bottom }; });
-  const legends = [...document.querySelectorAll('.tax-legend')].map(R);
+  const legends = [...document.querySelectorAll('.tax-legend, .tax-hints')].map(R);
   const lbls = [...document.querySelectorAll('.tax-lbl, .tax-over > .tax-htag')];
   lbls.forEach((l, i) => {
     const r = R(l), name = l.textContent.trim();
@@ -145,10 +145,10 @@ async function tour(form) {
   await pickPos(['ZM', 'DM', 'OM']);
   await opt('buildup', 0); await opt('width', 4); await opt('cross', 2); await opt('tempo', 4);
   await shot(`${f}_ball_kurz_fluegel_hoch`);
-  check(await page.locator('.tax-lbl[data-lbl="cross"]').count() === 1, `${form}: Flügelspiel zeigt Flanken`);
+  check(await page.locator('.tax-ptxt', { hasText: 'Flanke' }).count() === 2, `${form}: Flügelspiel zeigt Flanken`);
   await opt('buildup', 2); await opt('width', 0); await opt('tempo', 0);
   await shot(`${f}_ball_lang_mitte`);
-  check(await page.locator('.tax-lbl[data-lbl="cross"]').count() === 0, `${form}: Spiel durch die Mitte ohne Flanken`);
+  check(await page.locator('.tax-ptxt', { hasText: 'Flanke' }).count() === 0, `${form}: Spiel durch die Mitte ohne Flanken`);
   await opt('buildup', 1); await opt('width', 2); await opt('cross', 1); await opt('tempo', 2);
   // Gegen den Ball: Extreme, Deckung, Fokus
   await phase('gegen');

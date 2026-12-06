@@ -1,0 +1,12 @@
+/* =============================================================================
+   Editor › Pressekonferenzen: Liste + Karteikarte (Grundbausteine in records.css).
+   ============================================================================= */
+.ed-pq-list .c-t { width: 110px; } .ed-pq-list .c-s { width: 110px; }
+.ed-pq-list tr.off .ed-nm-t { color: var(--text-4); text-decoration: line-through; }
+.ed-pqcard .ed-cbody { padding-bottom: 48px; }
+.ed-pq-err { color: var(--neg); }
+.ed-pq-asks { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; color: var(--text); }
+.ed-pq-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+.ed-pq-ans { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border: 1px solid var(--border-soft); border-radius: 6px; }
+.ed-pq-ans-h { display: flex; justify-content: space-between; gap: 8px; }
+.ed-pq-say { color: var(--text-2); }

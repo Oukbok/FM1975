@@ -12,6 +12,8 @@
 // Reform `reform-1991-reunification` (data/reformTransition.ts migrate1991) die
 // Vereine in die gesamtdeutsche Pyramide; danach entfällt `ddrHome`.
 // =============================================================================
+import { setMatchTimesHome } from '../data/matchTimes';
+import { setHomeCupCountry } from '../data/nationalCups';
 import { setTimelineScope } from '../data/timeline';
 import { DDR_LIGA_ID, DDR_LIGA_SEEDS, DDR_OBERLIGA_ID, DDR_OBERLIGA_SEEDS } from '../data/ddr';
 import type { EuroCompId } from '../data/europe';
@@ -23,7 +25,8 @@ import { setSponsorMarket, sponsorMarketOf } from '../data/sponsorCatalog';
 import { isForeignId } from '../engine/world';
 import type { SimClub } from '../engine/leagues';
 import { makeMessage, pushMessage } from '../engine/messages';
-import { ddrSeedsFor } from './worldCompose';
+import { countryLevelOf, ddrSeedsFor } from './worldCompose';
+import { levelFeeFactor, setHomeFeeCountry } from '../data/transferRecords';
 import type { Game } from './state';
 
 /** Mauerfall: ab diesem Tag sind Wechsel zwischen Ost und West möglich. */
@@ -68,8 +71,13 @@ export function applyHomeModules(g: { ddrHome?: true; homeCountry?: string; mana
     setHomeCurrency(g.homeCountry, g.managedClubId ? g.clubs?.[g.managedClubId]?.city : undefined);
     setHomeOrigin(g.homeCountry && g.homeCountry !== 'ger' ? countryOrigin(g.homeCountry) : null);
   }
+  setMatchTimesHome(g.ddrHome ? 'gdr' : g.homeCountry ?? 'ger'); // Spieltage & Anstoßzeiten des Heimatlandes (data/matchTimes)
   setSponsorMarket(sponsorMarketOf(g.ddrHome ? 'ger' : g.homeCountry)); // landestypische Sponsoren (data/sponsorFirmsAbroad.ts)
   setHomeNationKey(g.ddrHome ? null : COUNTRY_BY_CC[g.homeCountry ?? 'ger']?.key ?? null); // Nachfolgestaaten: Kürzel der Einheimischen (data/nationEras.ts)
+  // Spitzenablösen der Heimatliga je Land (data/transferRecords.ts HOME_FEE_FACTORS, sonst aus dem Niveau).
+  const feeCc = g.ddrHome ? 'gdr' : g.homeCountry ?? 'ger';
+  setHomeFeeCountry(feeCc, levelFeeFactor(countryLevelOf(feeCc, 1975)));
+  setHomeCupCountry(g.ddrHome ? 'DDR' : COUNTRY_BY_CC[g.homeCountry ?? 'ger']?.key ?? 'Deutschland'); // Landespokal des Landes (data/nationalCups)
 }
 
 /** DDR-Ligen zum Start (Weltdaten, sonst Vereine von 1975) – gleiche Quelle für Assistent und Spiel. */

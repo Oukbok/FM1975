@@ -24,6 +24,8 @@ const pts = (m: Match, id: string) => {
   return my > ot ? 3 : my === ot ? 1 : 0;
 };
 
+const scoreOf = (m: Match, id: string) => (m.homeClubId === id ? `${m.result!.homeGoals}:${m.result!.awayGoals}` : `${m.result!.awayGoals}:${m.result!.homeGoals}`);
+
 /** Serie aus Liga-Spielen: + Siege / − Niederlagen in Folge, Spiele ohne Sieg, ohne Niederlage. */
 export function streaksOf(g: Game, clubId: string): { streak: number; winless: number; unbeaten: number; played: number } {
   const ms = leagueMatches(g, clubId);
@@ -102,6 +104,39 @@ export function baseFacts(g: Game, date: string): PcFacts {
   const best = [...sq].sort((a, b) => b.overall - a.overall).slice(0, 11);
   const inj = best.filter((p) => p.injury && p.injury.daysRemaining >= 14).sort((a, b) => b.overall - a.overall)[0];
   if (inj) f.injured = { id: inj.id, name: inj.lastName, days: inj.injury!.daysRemaining };
+  // ---- Alltag: Serie ohne Niederlage, letztes Ergebnis, Saisonabschnitt, Tabellenmerkmale, Personen
+  f.unbeaten = st.unbeaten;
+  const ms = leagueMatches(g, g.managedClubId);
+  const last = ms[ms.length - 1];
+  if (last) {
+    const p = pts(last, g.managedClubId);
+    f.lastRes = p === 3 ? 'w' : p === 1 ? 'd' : 'l';
+    f.lastScore = scoreOf(last, g.managedClubId);
+  }
+  f.round = st.played + 1;
+  const total = rows.length > 1 ? (rows.length - 1) * 2 : 0;
+  if (total) f.seasonPart = st.played < total / 3 ? 'early' : st.played < (total * 2) / 3 ? 'mid' : 'late';
+  f.month = Number(date.slice(5, 7)) || undefined;
+  const wd = new Date(date.slice(0, 10) + 'T00:00:00Z').getUTCDay();
+  f.midweek = wd >= 2 && wd <= 4;
+  if (row && row.played >= 5 && rows.length >= 6) {
+    const rankBy = (k: (r: typeof row) => number) => 1 + rows.filter((r) => k(r) > k(row)).length;
+    const att = rankBy((r) => r.goalsFor), def = rankBy((r) => -r.goalsAgainst);
+    const fl: NonNullable<PcFacts['flags']> = [];
+    if (att <= 3) fl.push('topAttack'); else if (att > rows.length - 3) fl.push('bluntAttack');
+    if (def <= 3) fl.push('tightDefense'); else if (def > rows.length - 3) fl.push('leakyDefense');
+    if (fl.length) f.flags = fl;
+  }
+  const cap = club?.tactics?.captainId ? g.players[club.tactics.captainId] : undefined;
+  if (cap && club.playerIds.includes(cap.id)) f.captain = { id: cap.id, name: cap.lastName };
+  const keeper = sq.filter((p) => p.naturalPosition === 'TW').sort((a, b) => (b.seasonStats?.starts ?? 0) - (a.seasonStats?.starts ?? 0))[0];
+  if (keeper && (keeper.seasonStats?.starts ?? 0) >= 2) f.keeper = { id: keeper.id, name: keeper.lastName };
+  const since = Date.parse(date.slice(0, 10) + 'T00:00:00Z') - 150 * 86400000;
+  const signing = sq.filter((p) => {
+    const t = p.history?.transfers?.slice(-1)[0];
+    return t && t.toClub === g.managedClubId && t.kind !== 'back' && Date.parse(t.date.slice(0, 10) + 'T00:00:00Z') >= since && (p.seasonStats?.starts ?? 0) >= 1;
+  }).sort((a, b) => b.overall - a.overall)[0];
+  if (signing) f.newSigning = { id: signing.id, name: signing.lastName };
   const young = sq.filter((p) => p.age <= 20 && (p.seasonStats?.starts ?? 0) >= 3).sort((a, b) => (b.seasonStats?.starts ?? 0) - (a.seasonStats?.starts ?? 0))[0];
   if (young) f.youngster = { id: young.id, name: young.lastName, age: young.age };
   return f;
@@ -122,6 +157,17 @@ export function matchFacts(g: Game, info: Pick<OwnMatchInfo, 'homeId' | 'awayId'
   const orow = g.table?.rows.find((r) => r.clubId === opp?.id);
   if (orow) { f.oppPos = orow.position; f.oppPoints = orow.points; f.oppUnbeaten = streaksOf(g, orow.clubId).unbeaten; }
   if (opp && me && info.competition === 'Pokal' && (opp.reputation ?? 0) < (me.reputation ?? 0) - 15) f.underdog = true;
+  // Favorit: Ansehen, in der Liga zusätzlich der Tabellenabstand
+  if (opp && me) {
+    let d = (me.reputation ?? 50) - (opp.reputation ?? 50);
+    if (f.pos && f.oppPos && info.competition === 'Liga' && (f.round ?? 1) > 5) d += (f.oppPos - f.pos) * 0.8;
+    f.favorite = d > 7 ? 'own' : d < -7 ? 'opp' : 'even';
+  }
+  // Hinspiel gegen denselben Gegner in dieser Saison
+  if (opp && info.competition === 'Liga') {
+    const first = leagueMatches(g, g.managedClubId).filter((m) => m.homeClubId === opp.id || m.awayClubId === opp.id).slice(-1)[0];
+    if (first) { const p = pts(first, g.managedClubId); f.firstLeg = p === 3 ? 'w' : p === 1 ? 'd' : 'l'; f.firstLegScore = scoreOf(first, g.managedClubId); }
+  }
   return f;
 }
 

@@ -9,7 +9,7 @@ import { AdvisorCtx, advisorText, AdvisorText } from '../engine/budgetAdvisor';
 import { tvPoolFor } from '../engine/tvMoney';
 import { monthlyLoanCost } from '../engine/clubBusiness';
 import { hasTransferBan } from '../engine/clubEconomy';
-import { recordFeeEUR } from '../data/transferRecords';
+import { homeRecordFeeEUR } from '../data/transferRecords';
 import { EuroCompId } from '../data/europe';
 import { makeName, pickOrigin } from '../data/origins';
 import { mulberry32, hashStr } from '../engine/leagues';
@@ -91,7 +91,7 @@ export function advisorFor(g: Game, p: BudgetPlan, s: BudgetSplit): AdvisorText 
     b: { wages: s.wages, transfers: s.transfers, infra: s.infra, youth: s.youth },
     advice: { wages: p.advice.wages, transfers: p.advice.transfers, infra: p.advice.infra, youth: p.advice.youth },
     typicalFee: typicalFee(g, club, year),
-    recordFee: recordFeeEUR(year, 'germany') * DM_PER_EUR,
+    recordFee: homeRecordFeeEUR(year) * DM_PER_EUR,
     goal, relegation: /Klassenerhalt/i.test(goal) || strengthShare(g, club) < 0.3,
     euro: seasonGoals(g).some((x) => x.kind === 'euro'),
     banned: hasTransferBan(club, p.season),

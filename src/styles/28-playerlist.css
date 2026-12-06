@@ -161,6 +161,15 @@ span.pl-money { font-weight: 400; }
 .mk .pl-table th.pl-w-role { width: calc(170px * var(--s)) !important; }
 .mk .pl-table th.pl-w-int { width: calc(72px * var(--s)) !important; }
 .mk .pl-table th.pl-w-status { width: calc(170px * var(--s)) !important; }
+/* Kader › Kader zur Planung (Wunsch Pascal 12/2026): Gehalt/Marktwert als einzelne Kurzbeträge
+   („12,5 Mio. €“) brauchen weniger als die Spannen im Transfermarkt; Vertrag nur als Jahr. */
+.mk .pl-table th.pl-w-wage { width: calc(176px * var(--s)) !important; }
+.mk .pl-table th.pl-w-value { width: calc(176px * var(--s)) !important; }
+.mk .pl-table th.pl-w-year { width: calc(140px * var(--s)) !important; }
+.sq-pl .pl-table th.pl-w-icon { width: calc(100px * var(--s)) !important; }
+.sq-pl .pl-table td .pl-c-until { font-weight: 600; }
+.sq-pl .pl-name .sq-warn { display: inline-flex; align-items: center; gap: calc(4px * var(--s)); flex: none; }
+.sq-pl .pl-sub .pl-out { font-weight: 600; }
 .mk .pl-table th.pl-w-text { width: calc(180px * var(--s)) !important; }
 .mk .pl-table th.pl-w-act2 { width: calc(220px * var(--s)) !important; }
 .mk.own .pl-table tr.pl-empty td { color: var(--text-3); text-align: center; }

@@ -32,7 +32,8 @@ import { accessSlots } from '../data/euroFormats';
 import { countryRanking, germanRank, type LeanCup, type LeanDiv } from '../engine/world';
 import type { ResTuple } from './leagueResults';
 import { deepIdx, leanTierOf, ensureWorldLive, leanGames, leanMatchdays, leanResTuples, leanTable, leanWinPts, worldLiveDiv, type LeanGame } from './worldLeagues';
-import { leanCupDates, leanCupRounds, leanCupRoundsN, leanCupWinner, roundName } from './worldCups';
+import { leanCupDates, leanCupRounds, leanCupRoundsN, leanCupWinner, parseFmt, roundName } from './worldCups';
+import { cupFormatText, leagueCupBase, nationalCup } from '../data/nationalCups';
 import { leagueLabel, leagueName } from '../data/leagueNames';
 import { secondGroups } from '../engine/worldSecond';
 import { worldStructureOfKey } from '../data/world/structure';
@@ -45,7 +46,7 @@ export interface StatsCountry { cc: string; name: string; flag: string; mode: Co
 export type CSource = Source | 'data' | 'world' | 'roster';
 export interface CSeasonOption { season: string; source: CSource }
 
-const OWN_KEYS = new Set(['d1', 'd2', 'd2b', 'xcup', 'w1', 'w2', 'r1', 'r2', 'pool']);
+const OWN_KEYS = new Set(['d1', 'd2', 'd2b', 'xcup', 'xlcup', 'w1', 'w2', 'r1', 'r2', 'pool']);
 const isOwnKey = (key: string) => OWN_KEYS.has(key) || /^[rwd]2:\d+$/.test(key) || /^[rw][34](:\d+)?$/.test(key);
 /**
  * Index der schlanken Liga zu einem Schlüssel r1/r2/r2:n bzw. w1/w2/w2:n (0 = 1. Liga, 1… = Staffeln), tiefere
@@ -169,11 +170,18 @@ function dataLeagueOpts(cc: string, year: number): CompOption[] {
   return out;
 }
 
-const cupLabel = (cc: string) => (cc === 'gdr' ? 'FDGB-Pokal' : 'Landespokal');
+/** Name des Landespokals in der Saison (data/nationalCups, je Land und Epoche). */
+const cupKeyOf = (c: Pick<StatsCountry, 'cc' | 'worldKey' | 'name'>) => c.worldKey ?? COUNTRY_BY_CC[c.cc]?.key ?? c.name;
+const cupLabel = (c: Pick<StatsCountry, 'cc' | 'worldKey' | 'name'>, y: number) => nationalCup(cupKeyOf(c), y).name;
 
 export function countryOptions(g: Game, c: StatsCountry, season: string, source: CSource): CompOption[] {
   const y = seasonStartYear(season);
-  const cup: CompOption = { key: 'xcup', label: cupLabel(c.cc), kind: 'cup', section: 'Pokal' };
+  const cup: CompOption = { key: 'xcup', label: cupLabel(c, y), kind: 'cup', section: 'Pokal' };
+  // Ligapokal (nur wo es ihn gab, schlank gespielt): laufende Saison bzw. Historie.
+  const lcKey = cupKeyOf(c);
+  const hasLc = c.mode === 'world' && !!leagueCupBase(lcKey, y)
+    && !!(season === g.season ? g.world?.live?.lcups?.[lcKey] : g.world?.history.find((r) => r.season === season)?.lcups?.[lcKey]);
+  const lcup: CompOption[] = hasLc ? [{ key: 'xlcup', label: leagueCupBase(lcKey, y)!.name, kind: 'cup', section: 'Pokal' }] : [];
   if (source === 'data') return [...dataLeagueOpts(c.cc, y), cup];
   const pool = season === g.season ? poolOption(g, c) : [];
   if (c.mode !== 'world') {
@@ -195,6 +203,7 @@ export function countryOptions(g: Game, c: StatsCountry, season: string, source:
       ...deepOptions(c.cc, y, wc ? (wc.deep ?? []).map((_, k) => deepGroupsOf(wc, k).length) : [], 'r', levelSection),
       ...pool,
       cup,
+      ...lcup,
     ];
   }
   const rec = g.world?.history.find((r) => r.season === season);
@@ -205,6 +214,7 @@ export function countryOptions(g: Game, c: StatsCountry, season: string, source:
     ...Array.from({ length: n }, (_, i): CompOption => ({ key: groupKey('w2', i), label: leagueLabel(c.cc, 2, { n, i }), kind: 'league', section: s2, tier: 2 })),
     ...deepOptions(c.cc, y, (rec?.deep?.[c.worldKey!] ?? []).map((lv) => lv.length), 'w', levelSection),
     cup,
+    ...lcup,
   ];
 }
 
@@ -287,6 +297,12 @@ function cupWinners(g: Game, c: StatsCountry): { season: string; winner: string 
   if (c.mode !== 'home' && key) for (const rec of g.world?.history ?? []) if (rec.cupWinners[key]) out.set(rec.season, { season: rec.season, winner: rec.cupWinners[key] });
   if (c.mode === 'home') for (const a of leagueArchive(g)?.seasons ?? []) if (a.cups.cup?.winner) out.set(a.season, { season: a.season, winner: a.cups.cup.winner });
   return [...out.values()].sort((a, b) => b.season.localeCompare(a.season));
+}
+
+/** Ligapokalsieger eines Landes aus der Welt-Historie. */
+function leagueCupWinnerList(g: Game, key: string): { season: string; winner: string | null; finalist?: string }[] {
+  return (g.world?.history ?? []).filter((r) => r.lcupWinners?.[key]).map((r) => ({ season: r.season, winner: r.lcupWinners![key] }))
+    .sort((a, b) => b.season.localeCompare(a.season));
 }
 
 function cupCounts(list: { winner: string | null }[]) {
@@ -399,25 +415,34 @@ export function countrySnapshot(g: Game, c: StatsCountry, season: string, source
   const wk = c.worldKey ?? COUNTRY_BY_CC[c.cc]?.key ?? c.name;
   if (key === 'pool') return poolSnapshot(g, c, season, base);
 
-  if (key === 'xcup') {
-    const list = cupWinners(g, c);
+  if (key === 'xcup' || key === 'xlcup') {
+    const league = key === 'xlcup';
+    const list = league ? leagueCupWinnerList(g, wk) : cupWinners(g, c);
     const hit = list.find((w) => w.season === season);
+    const fmt = league ? leagueCupBase(wk, y) : nationalCup(wk, y);
+    const label = fmt?.name ?? cupLabel(c, y);
     // Landespokal mit echten Runden (game/worldCups.ts): laufende Saison und die letzten Saisons.
+    const pick = (r: { cups?: Record<string, LeanCup>; lcups?: Record<string, LeanCup> } | undefined) => (league ? r?.lcups : r?.cups)?.[wk];
     const lc: { cup: LeanCup; live: boolean } | null = c.mode !== 'world' ? null
-      : season === g.season ? ((x) => (x ? { cup: x, live: true } : null))(ensureWorldLive(g)?.cups?.[wk])
-        : ((x) => (x ? { cup: x, live: false } : null))(g.world?.history.find((r) => r.season === season)?.cups?.[wk]);
+      : season === g.season ? ((x) => (x ? { cup: x, live: true } : null))(pick(ensureWorldLive(g) ?? undefined))
+        : ((x) => (x ? { cup: x, live: false } : null))(pick(g.world?.history.find((r) => r.season === season)));
     if (lc) {
       const played = leanCupRounds(wk, season, lc.cup);
-      const total = leanCupRoundsN(lc.cup.ids.length);
+      const total = leanCupRoundsN(lc.cup.ids.length, lc.cup.f);
+      const fm = parseFmt(lc.cup.f);
       const dates = leanCupDates(season, total);
       const rounds: RoundLite[] = played.map((r) => ({
-        index: r.index, name: r.name, date: r.date, drawn: true,
-        ties: r.ties.map((t, i) => ({ id: `${wk}-${r.index}-${i}`, home: t.home, away: t.away, hg: t.hg, ag: t.ag, dec: t.dec, pen: t.pen, winner: t.winner, date: r.date })),
+        index: r.index, name: r.name, date: r.date, drawn: true, legs: r.two ? 2 : undefined,
+        ties: r.ties.map((t, i) => ({
+          id: `${wk}-${r.index}-${i}`, home: t.home, away: t.away, hg: t.hg, ag: t.ag, dec: t.dec, pen: t.pen, winner: t.winner, date: r.date,
+          ...(t.legs ? { legs: t.legs, agg: !!t.agg, legDates: t.legs.map((_, k) => (k === 0 ? r.date : r.date2 ?? r.date)) } : {}),
+        })),
       }));
-      for (let i = played.length; i < total; i++) rounds.push({ index: i, name: roundName(2 ** (total - 1 - i), i), date: dates[i], drawn: false, drawDate: dates[i - 1], ties: [] });
+      for (let i = played.length; i < total; i++) rounds.push({ index: i, name: roundName(2 ** (total - 1 - i), i, fm.off), date: dates[i], drawn: false, drawDate: dates[i - 1], ties: [] });
       const winner = leanCupWinner(wk, season, lc.cup);
       const final = played[played.length - 1]?.ties.length === 1 ? played[played.length - 1].ties[0] : null;
       const byes = played[0]?.byes.length ?? 0;
+      const seeded = played.find((r) => r.entrants)?.entrants?.length ?? 0;
       const next = played.find((r) => !r.played);
       // Vereinswerte aus den gespielten Runden; „Beste Abwehr“ nur unter Vereinen, die (fast) so weit kamen wie die Besten.
       const cs = new Map<string, { n: number; gf: number; ga: number; w: number }>();
@@ -433,26 +458,29 @@ export function countrySnapshot(g: Game, c: StatsCountry, season: string, source
       const most = Math.max(0, ...all.map((e) => e.n));
       const topOf = (f: (e: (typeof all)[number]) => number, low = false, min = 1) => all.filter((e) => e.n >= min)
         .sort((a, b) => (low ? f(a) - f(b) : f(b) - f(a)) || b.n - a.n || a.clubId.localeCompare(b.clubId)).slice(0, 10).map((e) => ({ clubId: e.clubId, value: f(e) }));
-      const stats = lc.live ? leanCupStats(g, wk, season, lc.cup)
-        : archivedStats(g.world?.history.find((r) => r.season === season), `${wk}|cup`, () => leanCupStats(g, wk, season, lc.cup));
+      const statKey = league ? `${wk}|lcup` : `${wk}|cup`;
+      const stats = league ? emptyLeanStats() : lc.live ? leanCupStats(g, wk, season, lc.cup)
+        : archivedStats(g.world?.history.find((r) => r.season === season), statKey, () => leanCupStats(g, wk, season, lc.cup));
+      const real = fmt && fmt.teams > lc.cup.ids.length ? ` (im Original ${fmt.teams >= 1000 ? 'über 1.000' : fmt.teams}; im Spiel die letzten Runden)` : '';
       return {
         ...base, source: lc.live ? 'live' : 'archive', rounds, winner, stats, finals: list,
         clubStats: { cw: cupCounts(list), ...(all.length ? { gf: topOf((e) => e.gf), ga: topOf((e) => e.ga, true, Math.max(1, most - 1)), w: topOf((e) => e.w) } : {}) },
         facts: [
-          { k: 'Teilnehmer', text: `${lc.cup.ids.length} Vereine der ${leagueName(c.cc, 1)} und ${leagueName(c.cc, 2)}` },
+          { k: 'Teilnehmer', text: `${lc.cup.ids.length} Vereine${real}` },
+          ...(fmt ? [{ k: 'Modus', text: cupFormatText(fmt) }] : []),
           ...(winner ? [{ k: 'Pokalsieger', id: winner }] : next ? [{ k: 'Nächste Runde', text: `${next.name} am ${next.date.slice(8)}.${next.date.slice(5, 7)}.` }] : []),
           ...(winner && final ? [{ k: 'Finalgegner', id: final.winner === final.home ? final.away : final.home }] : []),
-          ...(byes ? [{ k: 'Freilose 1. Runde', text: String(byes) }] : []),
+          ...(seeded ? [{ k: 'Später eingestiegen', text: `${seeded} gesetzte Vereine` }] : byes ? [{ k: 'Freilose 1. Runde', text: String(byes) }] : []),
         ],
-        note: `Der ${cupLabel(c.cc)} von ${c.name} wird Runde für Runde gespielt: jede Runde neu gelost, ein Spiel, bei Gleichstand Verlängerung und Elfmeterschießen. Ergebnis aus Vereinsstärke und Heimvorteil, ohne Kader.`,
+        note: `${fmt?.note ? `${fmt.note}. ` : ''}Jede Runde neu gelost; Ergebnis aus Vereinsstärke und Heimvorteil, ohne Kader.`,
       };
     }
     const simulated = c.mode === 'world' || (c.mode === 'div' && c.cc !== 'gdr');
     const note = source === 'data'
       ? 'Vor Spielbeginn: Pokalsieger und Finalgegner aus den Weltdaten (Vereine verfremdet).'
       : simulated
-        ? `Aus dieser Saison ist vom ${cupLabel(c.cc)} in ${c.name} nur der Sieger gespeichert. Neue Saisons haben alle Runden.`
-        : `Der ${cupLabel(c.cc)} wird im Spiel nicht simuliert – bekannt sind nur die Sieger vor Spielbeginn.`;
+        ? `Aus dieser Saison ist vom ${label} in ${c.name} nur der Sieger gespeichert. Neue Saisons haben alle Runden.`
+        : `Der ${label} wird im Spiel nicht simuliert – bekannt sind nur die Sieger vor Spielbeginn.`;
     return {
       ...base, winner: hit?.winner ?? null, winners: list, note,
       clubStats: { cw: cupCounts(list) },

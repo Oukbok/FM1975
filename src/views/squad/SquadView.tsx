@@ -1,7 +1,5 @@
-import SuspensionCard from '../../components/status/SuspensionCard';
 import { RoleBadge } from '../../components/player/RoleBadge';
 import { YouthCallTag } from '../../components/player/YouthCallTag';
-import { youthCallLeft } from '../../game/youthCall';
 import { LeaderLegend } from '../../components/player/LeaderMark';
 
 import { autoFillLineup } from '../../engine/lineupAI';
@@ -11,9 +9,9 @@ import PlayerModal from '../../components/PlayerModal';
 import { Game } from '../../game/state';
 import { Player } from '../../types';
 import { DashBox, DashPage, KV, Kpi, Meter } from '../../ui/DashPage';
-import { fmtDM, vColor, fmtWage, wageUnit } from '../../ui/format';
-import { PlayerFitness, PlayerForm, PlayerFreshness, PlayerMorale, MORALE_100, playerMorale100 } from '../../components/status';
-import { GROUP_DE, ScoutStarBar, avg, groupOf, scoutMid } from '../shared';
+import { vColor, fmtWage, wageUnit, wageHead, fmtWageRange, fmtPrice, fmtDateShort } from '../../ui/format';
+import { PlayerFitness, PlayerForm, PlayerFreshness, PlayerMorale, playerMorale100, statusLevel, freshness100, fitness100 } from '../../components/status';
+import { GROUP_DE, ScoutStarBar, avg, groupOf, scoutMid, monthsUntil } from '../shared';
 import { PlayerTable, type PlCol } from '../../components/playerList/PlayerTable';
 import { PlayerCell } from '../../components/playerList/PlayerListCells';
 import { NatFlagTip } from '../../components/competition/CountryFlag';
@@ -37,10 +35,16 @@ const GROUP_ORDER = ['GK', 'DEF', 'MID', 'ATT'];
 /** Reihenfolge beim Sortieren nach Position (stärkste Position je Spieler, Wunsch Pascal). */
 const POS_SORT = ['TW', 'LIB', 'IV', 'LV', 'RV', 'DM', 'ZM', 'LM', 'RM', 'OM', 'LA', 'RA', 'HS', 'MS'];
 const bestPos = (p: Player) => { const i = POS_SORT.indexOf(playablePositions(p)[0]?.pos ?? p.naturalPosition); return i < 0 ? 99 : i; };
-/** Status: verletzt (nach Ausfalltagen), gesperrt, fit. */
 /** Erklärung am Spaltenkopf (Tooltip statt i-Knopf, wie im Transfermarkt). */
 const helpOf = (k: InfoKey): string => { const e = INFO_TEXTS[k] as { title: string; text: unknown }; return typeof e.text === 'string' ? `${e.title}: ${e.text}` : e.title; };
-const statusRank = (p: Player) => (p.availability === 'injured' ? 1000 - (p.injury?.daysRemaining ?? 0) : p.suspensionMatches > 0 ? 2000 - p.suspensionMatches : 3000);
+
+/** Kleines Warnzeichen am Namen statt eigener Spalten (Wunsch Pascal 12/2026): nur wenn Frische oder
+ *  Fitness schwach ist (Stufe 1–2), sonst nichts. Das Symbol zeigt im Hover den Wert wie vorher die Spalte. */
+function condWarn(p: Player) {
+  const fr = statusLevel('frische', freshness100(p)) <= 2, fi = statusLevel('fitness', fitness100(p)) <= 2;
+  if (!fr && !fi) return null;
+  return <span className="sq-warn">{fr && <PlayerFreshness p={p} size={18} />}{fi && <PlayerFitness p={p} size={18} />}</span>;
+}
 
 export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
   const [sel, setSel] = useState<string | null>(null);
@@ -55,8 +59,18 @@ export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
   const benchIds = new Set((lu.substitutes ?? []).filter((id) => !xiIds.has(id)));
   const squadRole = (id: string) => (xiIds.has(id) ? 'Startelf' : benchIds.has(id) ? 'Bank' : null);
   const today = g.calendar.currentDate;
+  /** Unterzeile: Position · Ausfall (rot) oder Startelf/Bank – Ausfall ersetzt die frühere Spalte. */
+  const subLine = (pl: Player) => {
+    const r = squadRole(pl.id);
+    const out = pl.availability === 'injured' ? `verletzt (${pl.injury?.daysRemaining ?? '?'} T.)`
+      : pl.suspensionMatches > 0 ? `${pl.suspensionCause === 'yellow' ? 'Gelbsperre' : 'gesperrt'} (${pl.suspensionMatches} Sp.)` : null;
+    return <>{POSITION_NAMES_DE[pl.naturalPosition] ?? pl.naturalPosition}
+      {out ? <> · <span className="neg pl-out">{out}</span></> : r && <> · <span className={`pl-squadrole ${r === 'Startelf' ? 'xi' : 'bench'}`}>{r}</span></>}</>;
+  };
   // Spalten nach dem Transfermarkt-Vorbild (Paket 5): keine Zeilentönung (Startelf/Bank in der
-  // Unterzeile), Rückennummer als Zahl (Klick öffnet die Auswahl), Status nur bei Ausfall.
+  // Unterzeile), Rückennummer als Zahl (Klick öffnet die Auswahl). Planung (Wunsch Pascal 12/2026): Gehalt,
+  // Vertrag (Jahr), Marktwert statt Frische/Fitness/Ausfall – Ausfall rot in der Unterzeile, schwache
+  // Frische/Fitness als Symbol am Namen.
   const cols: PlCol<Player>[] = [
     { k: 'shirt', head: 'Nr.', w: 'pl-w-nr', cls: 'ctr', sort: (x) => x.shirtNumber ?? 999, stop: true, help: 'Rückennummer – Klick auf die Zahl vergibt sie neu',
       cell: (pl) => <Select size="s" className="pl-shirt" width="100%" popWidth={230} listHeight={420} value={pl.shirtNumber} title="Rückennummer vergeben"
@@ -66,24 +80,24 @@ export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
           return { value: n, text: String(n), label: who ? `${n} · ${who.lastName} (Tausch)` : String(n) };
         })} /> },
     { k: 'name', head: 'Spieler', w: 'pl-w-player', sort: (x) => `${x.lastName} ${x.fullName}`,
-      cell: (pl) => { const r = squadRole(pl.id); return <PlayerCell r={{ id: pl.id, name: pl.fullName, pos: pl.naturalPosition, age: pl.age, player: pl }} club={club} tag={<YouthCallTag p={pl} short />}
-        sub={<>{POSITION_NAMES_DE[pl.naturalPosition] ?? pl.naturalPosition}{r && <> · <span className={`pl-squadrole ${r === 'Startelf' ? 'xi' : 'bench'}`}>{r}</span></>}</>} />; } },
+      cell: (pl) => <PlayerCell r={{ id: pl.id, name: pl.fullName, pos: pl.naturalPosition, age: pl.age, player: pl }} club={club}
+        tag={<><YouthCallTag p={pl} short />{condWarn(pl)}</>} sub={subLine(pl)} /> },
     { k: 'age', head: 'Alter', w: 'pl-w-age', cls: 'ctr mk-num', sort: (x) => x.age, cell: (pl) => pl.age },
     { k: 'nat', head: 'Nat.', w: 'pl-w-nat', cls: 'ctr', cell: (pl) => <span className="mk-nat"><NatFlagTip nat={pl.nationality} height={64 / 3} /></span> },
     { k: 'pos', head: 'Pos.', w: 'pl-w-pos', cls: 'nowrap pl-c-pos', sort: bestPos, cell: (pl) => <PosBadge p={pl} count /> },
     { k: 'ovr', head: 'Stärke', w: 'pl-w-ov', cls: 'ctr mk-num', sort: (x) => x.overall, desc: true, cell: (pl) => <b className="mk-ov" style={{ color: vColor(pl.overall) }}>{pl.overall}</b> },
     { k: 'pot', head: <Short s="Pot.">Potenzial</Short>, w: 'pl-w-pot', cls: 'nowrap', sort: scoutMid, desc: true, help: helpOf('potenzial'), cell: (pl) => <ScoutStarBar p={pl} /> },
     { k: 'form', head: 'Form', w: 'pl-w-icon', cls: 'ctr', sort: (x) => x.form, desc: true, cell: (pl) => <PlayerForm p={pl} /> },
-    { k: 'fri', head: <Short s="Fr.">Frische</Short>, w: 'pl-w-icon', cls: 'ctr', sort: (x) => x.frische ?? 100, desc: true, help: helpOf('frische'), cell: (pl) => <PlayerFreshness p={pl} /> },
-    { k: 'fit', head: <Short s="Fit.">Fitness</Short>, w: 'pl-w-icon', cls: 'ctr', sort: (x) => x.attributes.fitness, desc: true, help: helpOf('fitness'), cell: (pl) => <PlayerFitness p={pl} /> },
     { k: 'mor', head: 'Moral', w: 'pl-w-icon', cls: 'ctr', sort: playerMorale100, desc: true, cell: (pl) => <PlayerMorale p={pl} /> },
     { k: 'role', head: <Short s="Status">Kaderstatus</Short>, w: 'pl-w-role', cls: 'nowrap', sort: (x) => x.role?.sat ?? 60, desc: true, help: helpOf('rollen'), cell: (pl) => <RoleBadge p={pl} /> },
     { k: 'apps', head: 'Sp.', w: 'pl-w-int', cls: 'ctr mk-num', sort: (x) => x.seasonStats.appearances, desc: true, help: 'Pflichtspiele der Saison', cell: (pl) => pl.seasonStats.appearances },
     { k: 'goals', head: 'Tore', w: 'pl-w-int', cls: 'ctr mk-num', sort: (x) => x.seasonStats.goals, desc: true, cell: (pl) => pl.seasonStats.goals },
-    { k: 'status', head: 'Ausfall', w: 'pl-w-status', cls: 'nowrap', sort: statusRank, help: 'Verletzung, Sperre oder Abstellung aus der Jugend',
-      cell: (pl) => pl.availability === 'injured' ? <span className="neg">verletzt ({pl.injury?.daysRemaining} T.)</span>
-        : pl.suspensionMatches > 0 ? <SuspensionCard p={pl} count />
-        : pl.youthCall ? <span className="muted" title="Aus der Jugend abgestellt">Jugend · {youthCallLeft(pl, today)}</span> : null },
+    { k: 'wage', head: <Short s={wageHead('Geh.')}>{wageHead()}</Short>, w: 'pl-w-wage', cls: 'nowrap mk-num', sort: (x) => x.contract.weeklyWage, desc: true, help: 'Gehalt laut Vertrag',
+      cell: (pl) => <span className="pl-money">{fmtWageRange(pl.contract.weeklyWage, pl.contract.weeklyWage)}</span> },
+    { k: 'until', head: <Short s="Vertr.">Vertrag</Short>, w: 'pl-w-year', cls: 'ctr mk-num', sort: (x) => x.contract.expiryDate, help: 'Vertrag läuft bis zum Sommer dieses Jahres – rot: endet in den nächsten zwölf Monaten',
+      cell: (pl) => { const m = monthsUntil(today, pl.contract.expiryDate); return <span className={m <= 12 ? 'neg pl-c-until' : 'pl-c-until'} title={`Vertrag bis ${fmtDateShort(pl.contract.expiryDate).dmy} (noch ${m} M.)`}>{pl.contract.expiryDate.slice(0, 4)}</span>; } },
+    { k: 'value', head: <Short s="Wert">Marktwert</Short>, w: 'pl-w-value', cls: 'nowrap mk-num', sort: (x) => x.contract.transferValue, desc: true, help: helpOf('marktwert'),
+      cell: (pl) => <b className="pl-money">{fmtPrice(pl.contract.transferValue)}</b> },
   ];
   const p = sel ? g.players[sel] : null;
 

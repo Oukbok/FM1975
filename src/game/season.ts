@@ -33,7 +33,6 @@ import { closeAmateurLeagues } from './amateurLeagues';
 import { ddrReserveTransition, syncDdrReserves } from './ddrReserves';
 import { ownAmateurTable } from './reserveTeam';
 import { homeBTeamTransition, isReserveCupId, reserveCupClubs, reserveTransition, syncReserveClubs } from './reservePyramid';
-import { cupField } from '../engine/worldReserves';
 import { absorbPlaceholders, ddrExchange, mergeDdrPool, poolDrift, poolExchange, refillPool, settlePool } from './clubPool';
 import { LEAGUE_REFORMS, structureForSeason } from '../data/reforms';
 import { balanceDivisions } from '../data/reformSteady';
@@ -41,7 +40,7 @@ import { CurrentDivision, TransitionResult, computeSeasonTransition } from '../d
 import { applyHomePlan, homeRegionHint, homeSeasonPlan, homeZoneOf } from './homeStructure';
 import { seasonStartYear } from '../data/timeline';
 import { generateSeasonCalendar, seasonLabel } from '../engine/calendar';
-import { createCup } from '../engine/cup';
+import { createHomeCup } from './homeCup';
 import { computeGermanEuroQualifiers } from '../engine/euro';
 import { setupSuperCups, superCupSeeds } from './superCupGame';
 import { ensureContinents } from './continents';
@@ -49,12 +48,12 @@ import { calculateTable, generateFixtures } from '../engine/league';
 import { DivisionMeta, LeagueDivision, LeagueGroup, buildDivision, flushDivision, hashStr, mulberry32, simClubFromClub, simMatchGoals } from '../engine/leagues';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { Club } from '../types';
-import { addCupCalendarEvents, buildEuroCupsForSeason, cupDateSet, euroDrawMessage, leagueDateSet } from './competitions';
+import { buildEuroCupsForSeason, cupDateSet, euroDrawMessage, leagueDateSet } from './competitions';
 import { euroFrameDates } from './euroSetup';
 import { harmonizeSeason } from './fixtureWatch';
-import { nextDrawDate, scheduleDraws } from './cupDraw';
+import { nextDrawDate } from './cupDraw';
 import { CalendarEngine } from '../engine/calendar';
-import { Game, bestOffer, hashSeed, homeCountryKey, homeCountryOf, migrateCommerce, offerToContract } from './state';
+import { Game, bestOffer, hashSeed, homeCountryOf, migrateCommerce, offerToContract } from './state';
 import { countryPointSystem } from '../data/world/countries';
 import { homeExcluded } from './startYear';
 import { retireFullCountries } from './fullCountries';
@@ -412,20 +411,13 @@ export function startNextSeason(g: Game): void {
   const resCup = reserveCupClubs(g, resT.cup, seasonStart);
   const allAm = Object.keys(g.clubs).filter((id) => id.startsWith('am') && !isReserveCupId(id));
   // Anderes Heimatland: B-Teams im Pokal nur nach Landesregel (engine/worldReserves.ts).
-  const blClubIds = cupField(homeCountryKey(g), nextStartYear, playerClubList.map((c) => c.id));
-  const amateurIds = [...resCup, ...allAm].slice(0, Math.max(0, 32 - blClubIds.length));
   // Rahmenterminkalender: Pokalrunden meiden Liga-Hauptspieltage und Europapokal-Wochen.
   const cupAvoid = leagueDateSet(fixtures);
   const euroWeeks = euroFrameDates(nextStartYear);
-  const cup = createCup(
-    blClubIds, amateurIds, cupAvoid,
-    hashSeed(g.managedClubId + ':' + nextStartYear), calendar.seasonStartDate, g.managedClubId, true, euroWeeks,
-  );
-  addCupCalendarEvents(calendar, cup, cupAvoid, euroWeeks);
-  // Auslosung erst am historischen Termin (game/cupDraw.ts).
-  scheduleDraws(cup, 'cup', calendar);
-  g.cup = cup;
   g.calendar = calendar;
+  // Feld, Runden, Hin/Rück im Modus des Heimatlandes (game/homeCup.ts, data/nationalCups).
+  g.cup = createHomeCup(g, nextStartYear, playerClubList.map((c) => c.id), [...resCup, ...allAm],
+    cupAvoid, hashSeed(g.managedClubId + ':' + nextStartYear), calendar.seasonStartDate, euroWeeks);
   g.season = newSeason;
 
   // --- 7c) Sponsoring 2.0: Laufzeiten, Abstiegsklauseln, Angebote, KI-Abschlüsse (game/sponsorGame.ts) ---
@@ -450,6 +442,7 @@ export function startNextSeason(g: Game): void {
     const rec = g.world.history[g.world.history.length - 1];
     if (rec && rec.season === oldSeason && Object.keys(leanResults.divs).length) rec.divs = leanResults.divs;
     if (rec && rec.season === oldSeason && Object.keys(leanResults.cups).length) rec.cups = leanResults.cups;
+    if (rec && rec.season === oldSeason && Object.keys(leanResults.lcups ?? {}).length) { rec.lcups = leanResults.lcups; rec.lcupWinners = leanResults.lcupWinners; }
     if (rec && rec.season === oldSeason && Object.keys(leanResults.scorers).length) {
       // Bestenlisten (`pstats`, kompakt); die reine Torschützenliste nur noch, wo keine Bestenliste vorliegt
       // (sie wird nur dann gelesen – game/competitionCountry.ts archivedStats; Spielstand-Größe).
@@ -478,7 +471,7 @@ export function startNextSeason(g: Game): void {
     }));
   }
   g.euroCups = buildEuroCupsForSeason(
-    euroQuals, euroClubs, leagueDateSet(fixtures, otherDivisions.filter((d) => d.tier === 1)), cupDateSet(cup),
+    euroQuals, euroClubs, leagueDateSet(fixtures, otherDivisions.filter((d) => d.tier === 1)), cupDateSet(g.cup),
     g.managedClubId + ':' + nextStartYear, calendar.seasonStartDate, g.managedClubId, calendar,
     worldRes.participants, true,
   );
@@ -549,7 +542,7 @@ export function startNextSeason(g: Game): void {
       + `${ruleText}`,
   }));
 
-  const firstDraw = nextDrawDate(cup);
+  const firstDraw = nextDrawDate(g.cup);
   pushMessage(g.messages, makeMessage({
     date: calendar.currentDate, category: 'board', from: 'Vereinsvorstand',
     subject: `Die neue Saison ${newSeason} beginnt`,

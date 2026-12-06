@@ -337,6 +337,9 @@ export function sponsorMonthly(c: Club, year: number): { sponsorship: number; ad
  * Fanartikel weltweit (Lizenzen, Versand an Fans im Ausland, Kollektionen): nur für
  * international bekannte Vereine, wächst mit dem Vermarktungsmarkt und der Globalisierung.
  * Vollständig globale Marke (international 100, national 100) 2024 ≈ 130 Mio. € (dazu der Verkauf im Stadion).
+ * Reichweite hoch 6 (bis 12/2026 hoch 4): Vorher kam die 1. Liga 2024/25 auf ≈ 400 Mio. € Fanartikel (9 % des
+ * Umsatzes) gegen echte 285 Mio. € (DFL, 5,6 %); jetzt ≈ 300 Mio. €, die Weltmarke bleibt fast gleich
+ * (Abgleich `tests/econ-probe.ts`). Mittlere Marken verlieren am meisten – wie in Wirklichkeit.
  */
 export const GLOBAL_MERCH_2024 = 130e6 * 1.95583;
 export function merchGlobalAnnual(c: Club, year: number, tier: number): number {
@@ -346,7 +349,7 @@ export function merchGlobalAnnual(c: Club, year: number, tier: number): number {
   const ramp = clamp((year - 1985) / 15, 0, 1);
   const market = GLOBAL_MERCH_2024 * revenueScale('commercial', year) / revenueScale('commercial', 2024) * ramp;
   const reach = (0.5 * b.national + 0.5 * b.international) / 100;
-  return Math.round(market * Math.pow(reach, 4) * (tier <= 1 ? 1 : 0.4));
+  return Math.round(market * Math.pow(reach, 6) * (tier <= 1 ? 1 : 0.4));
 }
 
 /** Anteil Verwaltung, Beratung, Reisen am Umsatz (Professionalisierung): 1975 0 → 2020 5 %. */

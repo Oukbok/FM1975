@@ -2,7 +2,7 @@
 // breite Tabelle mit so vielen Zeilen, wie es Persönlichkeitswerte gibt (Gesprochene Sprachen mit
 // Sprachkurs, Karrierephase, Merkmale, Mentor, Disziplin, Länderspiele, Halle; freie Plätze füllen
 // Verletzungsanfälligkeit, Verletzungen und Höchste Stärke – Wunsch Pascal 12/2026, Mockup 4), rechts daneben die Persönlichkeit (acht Werte mit 5-Stufen-Skala, früher Reiter „Charakter“),
-// darunter die Kacheln Alter/Größe/Gewicht/Erfahrung/(frei) und Status/Fitness/Frische/Moral/Form.
+// Die Kacheln Alter … Form stehen seit 12/2026 als Band über volle Breite (ProfileBand.tsx, Wunsch Pascal Mockup 2).
 // Erklärungen erscheinen nach 1 s Stillstand über einer Zeile (ui/RestTip.tsx), Texte in data/profileTips.ts.
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -13,12 +13,7 @@ import { careerPhase, PHASE_LABEL } from '../../engine/persona';
 import { fmtPrice } from '../../ui/format';
 import { RestTip, type RestTipContent } from '../../ui/RestTip';
 import { PERSONALITY_TIP, PROFILE_TIP } from '../../data/profileTips';
-import Icon from '../Icon';
-import {
-  FitnessIcon, FormIcon, FreshnessIcon, MoraleIcon, fitness100, form100, freshness100, playerMorale100,
-  statusLevel, statusWord, type StatusKind,
-} from '../status';
-import { AVAIL_DE, Section, utcDate } from './shared';
+import { Section, utcDate } from './shared';
 import { disciplineText } from './profileData';
 import { attrSpan, ovSpan, type Span } from '../../game/knowledge';
 import { hiddenFor } from '../../game/hiddenTraits';
@@ -37,29 +32,6 @@ import { bookLanguageCourse, canBookCourse, languageStatus, LANG_COURSE_COST } f
 
 /** Zeilen der linken Tabelle = Anzahl der Persönlichkeitswerte (Wunsch Pascal). */
 const ROWS = 8;
-
-function Tile({ label, tip, big, icon, sub, color }: { label: string; tip?: RestTipContent; big: ReactNode; icon?: ReactNode; sub?: ReactNode; color?: string }) {
-  return (
-    <RestTip className="pp2-tile" tip={tip}>
-      <div className="pp2-tile-lbl">{label}</div>
-      <div className="pp2-tile-mid">{icon}<b className="pp2-tile-big" style={color ? { color } : undefined}>{big}</b></div>
-      <div className="pp2-tile-sub">{sub}</div>
-    </RestTip>
-  );
-}
-
-function StatusTile({ kind, v }: { kind: Exclude<StatusKind, 'kraft'>; v: number }) {
-  const Ico = kind === 'frische' ? FreshnessIcon : kind === 'form' ? FormIcon : kind === 'fitness' ? FitnessIcon : MoraleIcon;
-  const label = kind === 'frische' ? 'Frische' : kind === 'form' ? 'Form' : kind === 'fitness' ? 'Fitness' : 'Moral';
-  return <Tile label={label} tip={PROFILE_TIP[kind]} icon={<Ico value={v} size={26} />} big={v} sub={statusWord(kind, statusLevel(kind, v))} />;
-}
-
-function availability(p: Player): { big: string; sub: string; bad: boolean } {
-  if (p.availability === 'injured') return { big: `${p.injury?.daysRemaining ?? '?'}`, sub: `Tage verletzt`, bad: true };
-  if (p.availability === 'suspended') return { big: `${p.suspensionMatches || '?'}`, sub: `Spiel${p.suspensionMatches === 1 ? '' : 'e'} gesperrt`, bad: true };
-  if (p.availability === 'ill') return { big: `${p.injury?.daysRemaining ?? '–'}`, sub: 'krank', bad: true };
-  return { big: '', sub: AVAIL_DE[p.availability], bad: false };
-}
 
 function sourceNote(v: CharacterView): string {
   if (v.source === 'Trainerteam') return 'Trainerteam · genau';
@@ -121,9 +93,6 @@ export default function GeneralTab({ p }: { p: Player }) {
   // Hallenruf (game/indoorRecords.ts): nur wer in der Halle getroffen oder gewonnen hat.
   const hr = g ? hallRecOf(g, p.id) : undefined;
   const hall = g && hr && (hr.g > 0 || hr.w > 0) ? { r: hr, ruf: hallRuf(hr) } : null;
-  const expS = attrSpan(p, 'experience'); // fremde Spieler: Spanne (game/knowledge.ts)
-  const exp = expS.mid;
-  const av = availability(p);
   // Persönlichkeit: fünf Charakterwerte + Führung, Lauffreudigkeit, Aggressivität.
   const v = characterViewOf(g, p);
   const unknown = v.accuracy === 'unbekannt';
@@ -185,22 +154,6 @@ export default function GeneralTab({ p }: { p: Player }) {
         </Section>
       </div>
 
-      <div className="pp2-tiles">
-        {/* Reihenfolge Wunsch Pascal 12/2026: oben Körper und Laufbahn (Spiele = alle Profispiele der Karriere), unten Zustand.
-            Zufriedenheit mit dem Vertrag steht im Reiter Vertrag. */}
-        <Tile label="Alter" big={p.age} sub={utcDate(p.dateOfBirth)} />
-        <Tile label="Größe" big={p.height} sub="cm" />
-        <Tile label="Gewicht" big={p.weight} sub="kg" />
-        <Tile label="Erfahrung" tip={PROFILE_TIP.erfahrung} big={<EstValue s={expS} color={false} />} sub={<span className="pp2-mini"><span style={{ width: `${exp}%` }} /></span>} />
-        <Tile label="Spiele" tip={PROFILE_TIP.spiele} big={p.careerStats?.appearances ?? 0} sub={`${p.careerStats?.goals ?? 0} Tore`} />
-        {retired ? <Tile label="Status" big={p.leftAbroad ? 'Ausland' : 'Karriereende'} sub={utcDate(p.retiredOn)} />
-          : <Tile label="Status" icon={<span className={`pp2-avail${av.bad ? ' bad' : ''}`}><Icon name="medCross" size={26} /></span>}
-            big={av.big} sub={av.sub} color={av.bad ? 'var(--neg)' : undefined} />}
-        <StatusTile kind="fitness" v={fitness100(p)} />
-        <StatusTile kind="frische" v={freshness100(p)} />
-        <StatusTile kind="moral" v={playerMorale100(p)} />
-        <StatusTile kind="form" v={form100(p)} />
-      </div>
     </div>
   );
 }

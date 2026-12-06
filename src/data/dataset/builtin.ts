@@ -14,7 +14,7 @@ import { MIX, ORIGINS } from '../origins';
 import { BLOCKED_NAMES } from '../namePools';
 import { ANCHORS, REVENUE_MIX } from '../../engine/economy';
 import { HISTORY } from '../history';
-import { TRANSFER_RECORD_ANCHORS } from '../transferRecords';
+import { builtinHomeFeeFactors, TRANSFER_RECORD_ANCHORS } from '../transferRecords';
 import { LEGENDS } from '../legends';
 import { builtinWorldData } from '../world/index';
 import { currentAmateurPools } from './amateurPools';
@@ -61,7 +61,7 @@ export function snapshotCurrent(id: string, name: string): Dataset {
       mix: MIX,
       blocked: [...BLOCKED_NAMES],
     },
-    economy: { anchors: ANCHORS, revenueMix: REVENUE_MIX, transferRecords: TRANSFER_RECORD_ANCHORS },
+    economy: { anchors: ANCHORS, revenueMix: REVENUE_MIX, transferRecords: TRANSFER_RECORD_ANCHORS, homeFeeFactors: builtinHomeFeeFactors() },
     history: HISTORY,
     legendsV2: LEGENDS,
     playerPhotos: [],

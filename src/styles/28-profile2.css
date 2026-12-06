@@ -565,3 +565,104 @@
 
 /* Positionswahl ohne Überblendung: Kopf-Tabelle, Spielfeld und Fähigkeiten wechseln im selben Bild (Wunsch Pascal 12/2026) */
 .pp2-postable .pp2-poscell, .pp2 .pp2-spot, .pp2 .pp2-spot * { transition: none; }
+
+/* =============================================================================
+   Aufteilung 2 + Kopf „Dunkle Bühne“ (Wunsch Pascal 6.12.2026, Mockups player-profile-mockups/2 und kopf/1):
+   oben Steckbrief | Feld/Bilanz/Vertrag, darunter das Kennzahlen-Band über die volle Breite
+   (ProfileBand.tsx), unten Fähigkeiten | Reiter. Der Kopf hat für jeden Spieler dieselbe Höhe
+   (Teambonus nur als hervorgehobenes Zeichen hinter dem Namen, Zeilen mit fester Höhe).
+   ========================================================================== */
+.pp2-grid {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: "id top" "band band" "skills right";
+  row-gap: 14px;
+}
+.pp2-grid > .pp2-id { grid-area: id; }
+.pp2-grid > .pp2-topright { grid-area: top; }
+.pp2-grid > .pp2-band { grid-area: band; }
+.pp2-grid > .pp2-skills { grid-area: skills; border-top: none; padding-top: 0; }
+.pp2-grid > .pp2-right { grid-area: right; }
+.pp2-general { gap: 0; }
+
+/* Kennzahlen-Band: links Körper/Laufbahn, rechts Zustand – je fünf flache Kacheln */
+.pp2-band { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.pp2 .pp2-band .pp2-tile { padding: 6px 4px; gap: 2px; }
+.pp2 .pp2-band .pp2-tile-mid { min-height: 32px; }
+.pp2 .pp2-band .pp2-tile-big { font-size: 28px; }
+
+/* Kopf als dunkle Bühne: Dunkelblau wie Kopfleiste/Boxköpfe, Werte hell, Rückennummer in aufgehellter Vereinsfarbe */
+.pp2 .pp2-id { background: var(--navy); color: var(--navy-ink); border-radius: var(--r-l); padding: 16px 20px 12px; margin: -10px 0 0 -12px; }
+.pp2 .pp2-id .pp2-name, .pp2 .pp2-id .pp2-nametext { color: var(--navy-ink); }
+.pp2 .pp2-id .pp2-no { color: var(--club-accent-dark, var(--pp-club)); }
+.pp2 .pp2-id .pp2-club, .pp2 .pp2-id .pp2-club a { color: var(--navy-ink-2); }
+.pp2 .pp2-id .pp2-club .pp-tag { color: var(--navy-ink); border-color: var(--navy-line); background: none; }
+.pp2 .pp2-id .pp2-kv > span, .pp2 .pp2-id .pp2-posth, .pp2 .pp2-id .pp2-fl > span, .pp2 .pp2-id .pp2-fl em, .pp2 .pp2-id .pp2-fl b.dim, .pp2 .pp2-id .est-rng { color: var(--navy-ink-2); }
+.pp2 .pp2-id .pp2-kv > b, .pp2 .pp2-id .pp2-kv a, .pp2 .pp2-id .pp2-fl > b, .pp2 .pp2-id .pp2-pos-val, .pp2 .pp2-id .pp2-pos-code { color: var(--navy-ink); }
+.pp2 .pp2-id .pp2-keyrow, .pp2 .pp2-id .pp2-postable { border-color: var(--navy-line); }
+.pp2 .pp2-id .pp2-pos-bar { background: rgba(var(--navy-ink-rgb), 0.15); }
+.pp2 .pp2-id .pp2-poscell.on .pp2-pos-code, .pp2 .pp2-id .pp2-poscell.on .pp2-pos-val, .pp2 .pp2-id .pp2-poscell:hover:not(.on) .pp2-pos-code { color: var(--navy-ink); }
+.pp2 .pp2-id .pp2-poscell.on .pp2-pos-bar { box-shadow: 0 0 0 1.5px var(--navy-ink); }
+.pp2 .pp2-id .pmk-row .pmk { --icon-base: var(--navy-ink-2); }
+.pp2 .pp2-id .pp2-kv > b.pp2-big { font-size: 40px; }
+/* Feste Zeilenhöhe: Marken (Charakter) machen eine Zeile nie höher */
+.pp2 .pp2-facts > .pp2-fl { height: 26px; align-items: center; }
+.pp2 .pp2-facts > .pp2-fl > b { display: flex; align-items: center; }
+/* Führungsspieler- und Nationalspieler-Zeichen hinter dem Namen: Metallrahmen mit Glanz (Wunsch Pascal 6.12.2026:
+   „brillant, wie echtes Silber glänzen“) – Rahmen und Schein in der Metallfarbe der Stufe, ein Glanzstreifen läuft
+   alle paar Sekunden darüber (ruht bei „weniger Bewegung“). Nationalspieler in Gold. */
+.pp2 .pp2-name .pmk-row .ldm { --m1: var(--hon-silber-1); --m2: var(--hon-silber-2); --m3: var(--hon-silber-3); }
+.pp2 .pp2-name .pmk-row .ldm[data-leader="bronze"] { --m1: var(--hon-bronze-1); --m2: var(--hon-bronze-2); --m3: var(--hon-bronze-3); }
+.pp2 .pp2-name .pmk-row .ldm[data-leader="gold"], .pp2 .pp2-id .pmk[data-mark="intl"] { --m1: var(--hon-gold-1); --m2: var(--hon-gold-2); --m3: var(--hon-gold-3); }
+.pp2 .pp2-name .pmk-row .ldm, .pp2 .pp2-id .pmk[data-mark="intl"] {
+  position: relative; overflow: hidden; height: auto; margin-left: 0; padding: 4px 5px; border-radius: var(--r-s);
+  border: 2px solid transparent;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--m3) 70%, var(--navy)), color-mix(in srgb, var(--m2) 45%, var(--navy)) 50%, color-mix(in srgb, var(--m3) 80%, var(--navy))) padding-box,
+    linear-gradient(135deg, var(--m1), var(--m2) 30%, var(--m1) 50%, var(--m3) 75%, var(--m1)) border-box;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--m1) 55%, transparent), 0 0 3px color-mix(in srgb, var(--m1) 80%, transparent);
+}
+.pp2 .pp2-id .pmk[data-mark="intl"] { --icon-base: var(--m1); color: var(--m1); padding: 4px; }
+.pp2 .pp2-name .pmk-row .ldm::after, .pp2 .pp2-id .pmk[data-mark="intl"]::after {
+  content: ''; position: absolute; top: -60%; bottom: -60%; left: -80%; width: 45%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--m1) 85%, transparent), transparent);
+  transform: rotate(22deg); animation: pp-sheen 5s ease-in-out infinite;
+}
+.pp2 .pp2-id .pmk[data-mark="intl"]::after { animation-delay: 0.6s; }
+@keyframes pp-sheen { 0%, 70% { left: -80%; } 100% { left: 140%; } }
+@media (prefers-reduced-motion: reduce) { .pp2 .pp2-name .pmk-row .ldm::after, .pp2 .pp2-id .pmk[data-mark="intl"]::after { animation: none; display: none; } }
+
+/* ---- Spielfeld scharf (Wunsch Pascal 6.12.2026: Kreise und Schrift waren verschwommen) ----
+   Gleiche Feldgröße, aber: keine halben Pixel durch translate(-50%), keine scale()/opacity-Punkte,
+   größere Punkte mit klarem 2-px-Rand, Beschriftung deckend, größer und fett, Trennstrich als feste Linie. */
+.pp2 .pp2-spot, .pp2 .pp2-spot:active, .pp2 .pp2-spot:focus {
+  transform: none; width: 28px; height: 28px; margin: -14px 0 0 -14px;
+}
+.pp2 .pp2-pitch .pp2-dot {
+  width: 16px; height: 16px; border-width: 2px; border-color: var(--pp-pitch-tag); background: var(--pp-pitch-faint);
+}
+.pp2 .pp2-pitch .pp2-spot.psk-natural .pp2-dot,
+.pp2 .pp2-pitch .pp2-spot.psk-good .pp2-dot,
+.pp2 .pp2-pitch .pp2-spot.psk-ok .pp2-dot { border-color: var(--pp-pitch-text); }
+.pp2 .pp2-pitch .pp2-spot.psk-emergency .pp2-dot { border-color: var(--pp-pitch-line); }
+/* blasse Positionen: kleiner, deckend statt halb durchsichtig skaliert */
+.pp2 .pp2-pitch .pp2-spot.faint .pp2-dot { transform: none; opacity: 1; width: 10px; height: 10px; border-width: 1px; }
+.pp2 .pp2-pitch .pp2-spot.on .pp2-dot { box-shadow: 0 0 0 2px var(--pp-pitch-tag), 0 0 0 4px var(--pp-pitch-text); }
+.pp2 .pp2-dot-train { width: 8px; height: 8px; right: -5px; top: -5px; }
+/* Beschriftung: Halter mit Breite 0 mittig unter dem Punkt (ohne Transform), Etikett deckend */
+[data-fs] .pp2 .pp2-pitch .pp2-spot-lbl, .pp2 .pp2-pitch .pp2-spot-lbl {
+  transform: none; left: 50%; top: 27px; width: 0; display: flex; justify-content: center;
+  background: none; padding: 0; border-radius: 0; box-shadow: none;
+  font-size: 14px; line-height: 1; font-weight: 700; letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision;
+}
+.pp2 .pp2-spot-lbl > span {
+  flex: none; display: flex; align-items: center; height: 20px; padding: 0 5px;
+  background: var(--pp-pitch-tag); color: var(--pp-pitch-text); border-radius: var(--r-s);
+}
+.pp2 .pp2-spot-lbl em { display: block; width: 1px; height: 12px; margin: 0 4px; background: var(--pp-pitch-sep); font-size: 0; }
+.pp2 .pp2-spot.on .pp2-spot-lbl > span { box-shadow: 0 0 0 2px var(--pp-pitch-text); }
+/* geschätzte Vertrautheit (28-estimate.css) behält ihren Teilverlauf */
+.pp2 .pp2-pitch .pp2-spot.unsure.unsure .pp2-dot {
+  background: linear-gradient(90deg, var(--fam-dot, var(--pp-pitch-faint)) 0 var(--fam-sure, 50%), var(--fam-unknown) var(--fam-sure, 50%) 100%);
+  border-color: var(--pp-pitch-text);
+}

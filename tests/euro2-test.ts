@@ -196,7 +196,7 @@ check(euroFormat('ec', 2030)!.stages[0].kind === 'league', 'Fortschreibung nach 
 // --- Landespokal: Wiederholungsspiele ---
 for (const [y, ri, want] of [[1976, 4, true], [1977, 4, false], [1990, 2, true], [1991, 2, false]] as [number, number, boolean][]) {
   check(cupReplay(y, ri === 4) === want, `Wiederholung ${y} Runde ${ri}`);
-  const c = createCup(['a', 'b'], [], new Set(), 1, `${y}-07-01`, 'a', true);
+  const c = createCup(Array.from({ length: 32 }, (_, i) => `c${i}`), [], new Set(), 1, `${y}-07-01`, 'c0', true); // 32er-Feld = fünf Runden
   const cal = { ...base.calendar, events: [] as typeof base.calendar.events };
   addCupCalendarEvents(cal, c);
   check(isV2(c) && (c.rounds[ri].dates!.length === 2) === want, `${y}: Wiederholungstermin Runde ${ri}`);

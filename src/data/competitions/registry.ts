@@ -11,22 +11,25 @@
 // je Wettbewerb seine Perioden und darin nur die geänderten Felder.
 // =============================================================================
 import type { TrophyShape } from '../../game/trophyCabinet';
-import { accessSlotsBase, cupReplayBase, euroCompNameBase, euroFormatBase, type EuroFormat } from '../euroFormats';
+import { accessSlotsBase, euroCompNameBase, euroFormatBase, type EuroFormat } from '../euroFormats';
+import { cupFormatText, LEAGUE_CUP_KEYS, leagueCupBase, NATIONAL_CUP_KEYS, nationalCupBase } from '../nationalCups';
 import type { EuroCompId } from '../europe';
 import { leagueCompId, leagueNameBase, LEAGUE_NAME_CCS } from '../leagueNames';
 import { SUPER_CUPS, superEraBase, UEFA_SUPER, type SuperEra } from '../superCups';
 import { compLabelBase, uylFormat } from '../youthCompetitions';
-import { COUNTRY_BY_CC, COUNTRY_BY_KEY } from '../world/countries';
+import { COUNTRY_BY_CC, COUNTRY_BY_KEY, WORLD_COUNTRIES } from '../world/countries';
+import { LEAGUE_BY_KEY } from '../world/leagues';
 import { IC_FORMAT_DE, IC_NAMES, icPlansFor, type IcKey } from '../world/continents/intercontinental';
 import { compPeriod, type CompPeriod } from './overrides';
 import { KIND_NAME } from '../continentalCups';
+import { matchTimesBase, matchTimesHome, type MatchTimes } from '../matchTimes';
 import type { TournamentKind } from '../nationalTeams';
 
 export const COMP_FIRST = 1960;
 export const COMP_LAST = 2100;
 export const OPEN_END = 9999;
 
-export type CompKind = 'league' | 'cup' | 'super' | 'uefasuper' | 'euro' | 'ic' | 'halle' | 'youth' | 'nat';
+export type CompKind = 'league' | 'cup' | 'lcup' | 'cupall' | 'super' | 'uefasuper' | 'euro' | 'ic' | 'halle' | 'youth' | 'nat';
 export type CompGroup = 'Ligen' | 'Pokale' | 'Gipfelpokale' | 'Europapokale' | 'Weltturniere' | 'Halle & Jugend' | 'Nationalteams';
 export const COMP_GROUPS: CompGroup[] = ['Europapokale', 'Pokale', 'Gipfelpokale', 'Weltturniere', 'Ligen', 'Halle & Jugend', 'Nationalteams'];
 
@@ -41,7 +44,7 @@ export interface CompDef {
   /** Felder, die das Spiel wirklich liest (Rest wird im Editor als „nur Anzeige“ gezeigt). */
   edits: CompEdit[];
 }
-export type CompEdit = 'name' | 'short' | 'trophy' | 'held' | 'slots' | 'cupTo' | 'replay' | 'euroFormat' | 'superFormat';
+export type CompEdit = 'name' | 'short' | 'trophy' | 'held' | 'slots' | 'cupTo' | 'replay' | 'euroFormat' | 'superFormat' | 'times';
 
 /** Gezeichnete Trophäen (views/club/trophies/TrophyArt.tsx) zur Auswahl. */
 export const TROPHY_SHAPES: { key: TrophyShape; label: string }[] = [
@@ -63,6 +66,8 @@ export interface CompValues {
   replayFinal?: boolean;
   euro?: EuroFormat | null;
   superEra?: SuperEra | null;
+  /** Spieltage & Anstoßzeiten (data/matchTimes). */
+  times: MatchTimes;
   /** Nur Anzeige: Format in Worten (nicht editierbar). */
   info: string[];
 }
@@ -85,27 +90,33 @@ const IC: { id: string; keys: IcKey[]; label: string }[] = [
   { id: 'intercup', keys: ['icup'], label: 'Kontinentalsieger-Pokal' },
 ];
 const countryName = (cc: string) => COUNTRY_BY_CC[cc]?.name ?? cc.toUpperCase();
+const cupCountryName = (key: string) => COUNTRY_BY_KEY[key]?.name ?? (LEAGUE_BY_KEY[key] ? key : key);
 
 let defs: CompDef[] | null = null;
 export function competitionDefs(): CompDef[] {
   if (defs) return defs;
   const out: CompDef[] = [];
-  for (const e of EURO) out.push({ id: e.id, kind: 'euro', group: 'Europapokale', label: e.label, edits: ['name', 'short', 'trophy', 'slots', 'euroFormat'] });
-  out.push({ id: 'uefasuper', kind: 'uefasuper', group: 'Gipfelpokale', label: UEFA_SUPER.name, sub: 'Europa', edits: ['name', 'short', 'trophy'] });
-  out.push({ id: 'cup', kind: 'cup', group: 'Pokale', label: 'Landespokal', sub: 'Heimatland', edits: ['name', 'short', 'trophy', 'replay', 'cupTo'] });
+  for (const e of EURO) out.push({ id: e.id, kind: 'euro', group: 'Europapokale', label: e.label, edits: ['name', 'short', 'trophy', 'slots', 'euroFormat', 'times'] });
+  out.push({ id: 'uefasuper', kind: 'uefasuper', group: 'Gipfelpokale', label: UEFA_SUPER.name, sub: 'Europa', edits: ['name', 'short', 'trophy', 'times'] });
+  // Landespokal je Land (data/nationalCups, Wunsch Pascal 12/2026); der Startplatz des Pokalsiegers gilt für ganz Europa.
+  out.push({ id: 'cup', kind: 'cupall', group: 'Pokale', label: 'Startplatz der Pokalsieger', sub: 'Europa', edits: ['cupTo'] });
+  const cupKeys = [...new Set([...WORLD_COUNTRIES.map((c) => c.key), ...NATIONAL_CUP_KEYS])];
+  for (const key of cupKeys) out.push({ id: `cup:${key}`, kind: 'cup', group: 'Pokale', label: 'Landespokal', sub: cupCountryName(key), edits: ['name', 'short', 'trophy', 'held', 'replay', 'times'] });
+  for (const key of LEAGUE_CUP_KEYS) out.push({ id: `lcup:${key}`, kind: 'lcup', group: 'Pokale', label: 'Pokal der Liga', sub: cupCountryName(key), edits: ['name', 'times'] });
   for (const key of Object.keys(SUPER_CUPS)) {
-    out.push({ id: `super:${key}`, kind: 'super', group: 'Gipfelpokale', label: 'Gipfelpokal', sub: COUNTRY_BY_KEY[key]?.name ?? key, edits: ['name', 'short', 'trophy', 'held', 'superFormat'] });
+    out.push({ id: `super:${key}`, kind: 'super', group: 'Gipfelpokale', label: 'Gipfelpokal', sub: COUNTRY_BY_KEY[key]?.name ?? key, edits: ['name', 'short', 'trophy', 'held', 'superFormat', 'times'] });
   }
-  for (const ic of IC) out.push({ id: ic.id, kind: 'ic', group: 'Weltturniere', label: ic.label, edits: ['name', 'short', 'trophy'] });
+  for (const ic of IC) out.push({ id: ic.id, kind: 'ic', group: 'Weltturniere', label: ic.label, edits: ['name', 'short', 'trophy', 'times'] });
   const ccs = ['ger', 'gdr', ...LEAGUE_NAME_CCS().filter((c) => c !== 'ger' && COUNTRY_BY_CC[c])];
   for (const cc of ccs) for (const tier of [1, 2]) {
     const id = leagueCompId(cc, tier);
     const champ = tier === 1 && (cc === 'ger' || cc === 'gdr');
-    out.push({ id, kind: 'league', group: 'Ligen', label: `${tier}. Ebene`, sub: countryName(cc), edits: champ ? ['name', 'trophy'] : ['name'] });
+    out.push({ id, kind: 'league', group: 'Ligen', label: `${tier}. Ebene`, sub: countryName(cc), edits: champ ? ['name', 'trophy', 'times'] : ['name', 'times'] });
   }
-  out.push({ id: 'halle', kind: 'halle', group: 'Halle & Jugend', label: 'Hallenfinale', edits: ['name', 'trophy'] });
-  for (const y of YOUTH) out.push({ id: `youth:${y.key}`, kind: 'youth', group: 'Halle & Jugend', label: y.label, edits: ['name', 'trophy'] });
-  for (const k of Object.keys(KIND_NAME) as TournamentKind[]) out.push({ id: `nat:${k.toLowerCase()}`, kind: 'nat', group: 'Nationalteams', label: KIND_NAME[k], edits: ['name'] });
+  out.push({ id: 'halle', kind: 'halle', group: 'Halle & Jugend', label: 'Hallenfinale', edits: ['name', 'trophy', 'times'] });
+  for (const y of YOUTH) out.push({ id: `youth:${y.key}`, kind: 'youth', group: 'Halle & Jugend', label: y.label, edits: ['name', 'trophy', 'times'] });
+  for (const k of Object.keys(KIND_NAME) as TournamentKind[]) out.push({ id: `nat:${k.toLowerCase()}`, kind: 'nat', group: 'Nationalteams', label: KIND_NAME[k], edits: ['name', 'times'] });
+  out.push({ id: 'nat:friendly', kind: 'nat', group: 'Nationalteams', label: 'Länderspiele', sub: 'Qualifikation & Freundschaft', edits: ['times'] });
   defs = out;
   return out;
 }
@@ -135,6 +146,10 @@ const EURO_SHORT: Record<EuroCompId, (y: number) => string> = {
 const IC_SHORT: Record<string, string> = { weltpokal: 'Transatlantik', klubwm: 'Klub-Weltturnier', intercup: 'Kontinentalsieger' };
 
 export function baseValues(def: CompDef, y: number): CompValues {
+  return { ...baseValuesRaw(def, y), times: matchTimesBase(def.id, y) };
+}
+
+function baseValuesRaw(def: CompDef, y: number): Omit<CompValues, 'times'> {
   switch (def.kind) {
     case 'euro': {
       const comp = def.id as EuroCompId;
@@ -145,11 +160,22 @@ export function baseValues(def: CompDef, y: number): CompValues {
         slots: slotBands(y, comp), euro: f, info: f ? [f.note] : ['In dieser Saison nicht ausgetragen.'],
       };
     }
-    case 'cup': return {
-      held: true, name: 'Landespokal', short: 'Pokal', trophy: 'pokal',
-      replayRounds: cupReplayBase(y, false), replayFinal: cupReplayBase(y, true), cupTo: accessSlotsBase(y, 1).cupTo,
-      info: ['K.-o.-System mit einem Spiel je Runde.'],
+    case 'cupall': return {
+      held: true, name: 'Landespokale', short: 'Pokal', trophy: 'pokal', cupTo: accessSlotsBase(y, 1).cupTo,
+      info: ['Europapokal-Platz der Pokalsieger aller Länder Europas.'],
     };
+    case 'cup': {
+      const f = nationalCupBase(def.id.slice(4), y);
+      return {
+        held: f.held, name: f.name, short: f.name, trophy: 'pokal',
+        replayRounds: f.replay != null, replayFinal: f.replay === 0,
+        info: [`${cupFormatText(f)}.`, ...(f.note ? [`${f.note}.`] : [])],
+      };
+    }
+    case 'lcup': {
+      const f = leagueCupBase(def.id.slice(5), y);
+      return { held: !!f, name: f?.name ?? 'Pokal der Liga', short: f?.name ?? 'Pokal der Liga', trophy: 'pokal', info: f ? [`${cupFormatText(f)}.`, ...(f.note ? [`${f.note}.`] : [])] : ['In dieser Saison nicht ausgetragen.'] };
+    }
     case 'super': {
       const key = def.id.slice(6);
       const era = superEraBase(key, y);
@@ -193,13 +219,14 @@ function signature(def: CompDef, y: number): string {
   const v = baseValues(def, y);
   const f = v.euro;
   const fmt = f ? [f.field, f.awayGoals, f.winPts, f.tiebreak, f.stages.map((s) => `${s.key}${s.legs ?? ''}${s.groups ?? ''}${s.name}`).join()] : null;
-  return JSON.stringify([v.held, v.name, v.short, v.trophy, v.slots, v.cupTo, v.replayRounds, v.replayFinal, fmt, v.superEra && { ...v.superEra, from: 0, to: 0 }, v.info]);
+  return JSON.stringify([v.held, v.name, v.short, v.trophy, v.slots, v.cupTo, v.replayRounds, v.replayFinal, fmt, v.superEra && { ...v.superEra, from: 0, to: 0 }, v.info, v.times]);
 }
 
 const periodMemo = new Map<string, { from: number; to: number }[]>();
 /** Standard-Perioden aus den eingebauten Daten (letzte offen bis 9999). */
 export function defaultPeriods(def: CompDef): { from: number; to: number }[] {
-  const hit = periodMemo.get(def.id);
+  const memoKey = def.id === 'cup' ? `cup:${matchTimesHome()}` : def.id; // Landespokal: Zeiten des Heimatlandes
+  const hit = periodMemo.get(memoKey);
   if (hit) return hit;
   const out: { from: number; to: number }[] = [];
   let start = COMP_FIRST;
@@ -209,7 +236,7 @@ export function defaultPeriods(def: CompDef): { from: number; to: number }[] {
     if (s !== sig) { out.push({ from: start, to: y - 1 }); start = y; sig = s; }
   }
   out.push({ from: start, to: OPEN_END });
-  periodMemo.set(def.id, out);
+  periodMemo.set(memoKey, out);
   return out;
 }
 

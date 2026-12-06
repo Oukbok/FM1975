@@ -19,7 +19,7 @@ let fails = 0;
 const ok = (c: boolean, msg: string) => { if (!c || process.env.VERBOSE) console.log(`${c ? 'OK  ' : 'FEHL'} ${msg}`); if (!c) fails++; };
 
 // --- Angezeigte Datendateien -------------------------------------------------------------------
-const DIRS = ['src/data/briefings', 'src/data/press', 'src/data/ticker', 'src/data/legends', 'src/data/world', 'src/data/history'];
+const DIRS = ['src/data/briefings', 'src/data/pressConf', 'src/data/press', 'src/data/ticker', 'src/data/legends', 'src/data/world', 'src/data/history'];
 const FILES = [
   'src/data/timeline.ts', 'src/data/reforms.ts', 'src/data/wiki.ts', 'src/data/infoTexts.ts', 'src/data/talkReplies.ts',
   'src/data/contractTalkLines.ts', 'src/data/history/finals.ts', 'src/data/europe.ts', 'src/data/drawHistory.ts',
@@ -36,7 +36,7 @@ const FILES = [
 ];
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => {
   const p = join(d, f);
-  return statSync(p).isDirectory() ? walk(p) : /\.tsx?$/.test(f) ? [p] : [];
+  return statSync(p).isDirectory() ? walk(p) : /\.tsx?$/.test(f) || /pressConf[\\/]pool[\\/].*\.json$/.test(p) ? [p] : []; // Pressefragen liegen als JSON vor
 });
 const exists = (p: string) => { try { statSync(p); return true; } catch { return false; } };
 const files = [...DIRS.flatMap(walk), ...FILES.filter(exists)];

@@ -17,7 +17,7 @@ const BACK5 = [S('s2', 'LV', 12, 59), S('s3', 'IV', 32, 72), S('s4', 'IV', 50, 7
 
 export const EXTRA_FORMATIONS: Formation[] = [
   {
-    id: '4-2-2-2', label: '4-2-2-2 (Magisches Viereck)', libero: false, eras: [1990, 2000],
+    id: '4-2-2-2', label: '4-2-2-2 (Magisches Viereck)', libero: false, eras: [1980, 1990, 2000, 2020],
     desc: 'Zwei Sechser, zwei Zehner im Halbraum, zwei Spitzen: viel Druck durch die Mitte, die Breite kommt von den Außenverteidigern.',
     slots: [TW, ...BACK4, S('s6', 'DM', 41, 60.5), S('s7', 'DM', 59, 60.5), S('s8', 'OM', 34, 38), S('s9', 'OM', 66, 38), S('s10', 'MS', 34, 20), S('s11', 'MS', 66, 20)],
   },
@@ -37,7 +37,7 @@ export const EXTRA_FORMATIONS: Formation[] = [
     slots: [TW, ...BACK4, S('s6', 'DM', 50, 61), S('s7', 'ZM', 33, 49), S('s8', 'ZM', 67, 49), S('s9', 'LA', 16, 28), S('s10', 'HS', 50, 29), S('s11', 'RA', 84, 28)],
   },
   {
-    id: '3-4-1-2', label: '3-4-1-2', libero: false, eras: [2000, 2010],
+    id: '3-4-1-2', label: '3-4-1-2', libero: false, eras: [2000, 2010, 2020],
     desc: 'Dreierkette, breites Mittelfeld, ein Zehner hinter zwei Spitzen. Die Außen müssen die ganze Linie laufen.',
     slots: [TW, ...BACK3, S('s5', 'LM', 13, 48), S('s6', 'ZM', 41.5, 49), S('s7', 'ZM', 58.5, 49), S('s8', 'RM', 87, 48), S('s9', 'OM', 50, 38), S('s10', 'MS', 34, 20), S('s11', 'MS', 66, 20)],
   },
@@ -80,5 +80,26 @@ export const EXTRA_FORMATIONS: Formation[] = [
     id: 'wm-3-2-2-3', label: 'WM 3-2-2-3 (historisch)', libero: false, eras: [],
     desc: 'Das System der Großväter: drei Verteidiger, zwei Läufer, zwei Halbstürmer, drei Spitzen. Nur für Nostalgiker.',
     slots: [TW, S('s2', 'LV', 23, 71), S('s3', 'IV', 50, 73), S('s4', 'RV', 77, 71), S('s5', 'DM', 34, 60), S('s6', 'DM', 66, 60), S('s7', 'OM', 34, 38), S('s8', 'OM', 66, 38), S('s9', 'LA', 16, 28), S('s10', 'MS', 50, 19), S('s11', 'RA', 84, 28)],
+  },
+  // Ergänzungen 12/2026 (Wunsch Pascal: mehr Formationen je Epoche, Taktikerstellung Schritt 2)
+  {
+    id: 'libero-1-4-2-3', label: 'Libero 1-4-2-3', libero: true, eras: [1970, 1980],
+    desc: 'Libero hinter einer Viererkette, zwei im Mittelfeld, vorn Flügelstürmer und Mittelstürmer: hinten sicher, vorn breit.',
+    slots: [TW, S('s2', 'LIB', 50, 82), ...BACK4.map((s, i) => ({ ...s, id: `s${i + 3}` })), S('s7', 'ZM', 40, 54.5), S('s8', 'ZM', 60, 54.5), S('s9', 'LA', 16, 28), S('s10', 'MS', 50, 19), S('s11', 'RA', 84, 28)],
+  },
+  {
+    id: 'libero-1-3-5-1', label: 'Libero 1-3-5-1', libero: true, eras: [1980, 1990],
+    desc: 'Libero, drei Manndecker, fünf im Mittelfeld und eine Spitze: sicher und zäh, vorn hängt viel an einem Mann.',
+    slots: [TW, S('s2', 'LIB', 50, 82), ...BACK3.map((s, i) => ({ ...s, id: `s${i + 3}` })), S('s6', 'LM', 13, 48), S('s7', 'ZM', 33, 49), S('s8', 'DM', 50, 61), S('s9', 'ZM', 67, 49), S('s10', 'RM', 87, 48), S('s11', 'MS', 50, 19)],
+  },
+  {
+    id: '3-2-4-1', label: '3-2-4-1', libero: false, eras: [2020, 2030],
+    desc: 'Dreierkette, zwei Sechser und vier Spieler zwischen den Linien: der Aufbau als Kasten, vorn eine Spitze.',
+    slots: [TW, ...BACK3, S('s5', 'DM', 41, 60.5), S('s6', 'DM', 59, 60.5), S('s7', 'LA', 15, 36), S('s8', 'OM', 34, 38), S('s9', 'OM', 66, 38), S('s10', 'RA', 85, 36), S('s11', 'MS', 50, 19)],
+  },
+  {
+    id: '3-2-2-3', label: '3-2-2-3 (Box)', libero: false, eras: [2020, 2030],
+    desc: 'Zwei Sechser und zwei Zehner bilden ein Viereck, davor drei Stürmer: viel Übergewicht im Zentrum.',
+    slots: [TW, ...BACK3, S('s5', 'DM', 41, 60.5), S('s6', 'DM', 59, 60.5), S('s7', 'OM', 42, 38), S('s8', 'OM', 58, 38), S('s9', 'LA', 16, 28), S('s10', 'MS', 50, 19), S('s11', 'RA', 84, 28)],
   },
 ];

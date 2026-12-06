@@ -53,7 +53,7 @@ export default function PositionPitch({ p, sel, train, best, suit, approx, onSel
             aria-label={`${POSITION_NAMES_DE[s.pos]} – Vertrautheit ${f.label.toLowerCase()} (${spanText(fs)}), Eignung ${approx ? 'etwa ' : ''}${suit(s.pos)}`}
             onClick={() => onSelect(s.pos)}>
             <i className="pp2-dot">{s.pos === train && <b className="pp2-dot-train" />}</i>
-            {label && <span className="pp2-spot-lbl">{s.pos}<em>|</em>{approx ? '≈' : ''}{suit(s.pos)}</span>}
+            {label && <span className="pp2-spot-lbl"><span>{s.pos}<em aria-hidden="true" />{approx ? '≈' : ''}{suit(s.pos)}</span></span>}
           </button>
         );
       })}

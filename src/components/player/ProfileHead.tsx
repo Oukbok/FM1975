@@ -1,8 +1,6 @@
 // Kopf links im Spielerprofil (Vorbild EA Fussball Manager): Rückennummer + Name groß, Verein,
 // Wappen links oben, freigestellter Kopf schräg rechts unten davor (ohne Kasten), daneben Steckbrief – Stärke, Potenzial (Scout-Spanne), Nation,
 // Tabelle der sechs besten Positionen (Eignung), Fuß, Spielertyp, Charakter (Einschätzung).
-import { BOOST_DE, BOOST_PCT } from '../../engine/teamBoost';
-import { LeaderShield } from './LeaderMark';
 import ProfileMarks from './ProfileMarks';
 import { NatFlag, NatLink } from '../competition/CountryFlag';
 import type { Player, Club, Position } from '../../types';
@@ -100,11 +98,9 @@ export default function ProfileHead({ p, club, tag, best, sel, onSelect }: {
           </div>
           <div className="pp2-fl"><span>Fuß</span><b>{foot.strong}{foot.weak && <em> · {foot.weak}</em>}</b></div>
           <div className="pp2-fl"><span>Spielertyp</span><b>{playerTypeLabel(p, g ? Number(g.calendar.currentDate.slice(0, 4)) : undefined, known)}</b></div>
+          {/* Kein eigener Teambonus-Eintrag mehr (Wunsch Pascal 6.12.2026): das Führungsspieler-Zeichen steht hervorgehoben
+              hinter dem Namen (ProfileMarks/LeaderMark). So hat der Kopf für jeden Spieler dieselbe Höhe. */}
           <RestTip className="pp2-fl" tip={PROFILE_TIP.charakter}><span>Charakter</span><b className={charTraits ? 'pp2-fl-chips' : 'dim'}>{character}</b></RestTip>
-          {p.teamBoost && (
-            <RestTip className="pp2-fl" tip={PROFILE_TIP.teambonus}><span>Teambonus</span>
-              <b><span className="tb-medal"><LeaderShield tier={p.teamBoost} /></span>Führungsspieler {BOOST_DE[p.teamBoost]} · +{String(BOOST_PCT[p.teamBoost] * 100).replace('.', ',')} %</b></RestTip>
-          )}
         </div>
       </div>
     </div>

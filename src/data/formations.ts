@@ -48,7 +48,7 @@ const S = (id: string, position: Position, x: number, y: number): FormationSlot 
 export const FORMATIONS: Formation[] = [
   // ------------------------------------------------------------------ Klassisch
   {
-    id: '4-4-2', label: '4-4-2', libero: false, eras: [1970, 1980, 1990, 2000, 2010],
+    id: '4-4-2', label: '4-4-2', libero: false, eras: [1970, 1980, 1990, 2000, 2010, 2020],
     desc: 'Der Klassiker: kompakte Viererkette, zwei Sturmspitzen. Ausgewogen und stabil.',
     slots: [
       S('s1', 'TW', 50, 90),
@@ -58,7 +58,7 @@ export const FORMATIONS: Formation[] = [
     ],
   },
   {
-    id: '4-3-3', label: '4-3-3', libero: false, eras: [1970, 2010, 2020, 2030],
+    id: '4-3-3', label: '4-3-3', libero: false, eras: [1970, 1980, 2010, 2020, 2030],
     desc: 'Offensiv mit drei Angreifern und breiten Flügeln. Braucht laufstarke Mittelfeldspieler.',
     slots: [
       S('s1', 'TW', 50, 90),
@@ -68,7 +68,7 @@ export const FORMATIONS: Formation[] = [
     ],
   },
   {
-    id: '3-5-2', label: '3-5-2', libero: false, eras: [1990, 2000, 2010],
+    id: '3-5-2', label: '3-5-2', libero: false, eras: [1980, 1990, 2000, 2010, 2020],
     desc: 'Fünf im Mittelfeld sorgen für Überzahl, die Außen schieben mit. Kostet viel Energie.',
     slots: [
       S('s1', 'TW', 50, 90),
@@ -89,7 +89,7 @@ export const FORMATIONS: Formation[] = [
     ],
   },
   {
-    id: '5-3-2', label: '5-3-2', libero: false, eras: [1990, 2010],
+    id: '5-3-2', label: '5-3-2', libero: false, eras: [1980, 1990, 2010, 2020],
     desc: 'Fünferkette mit offensiven Außenverteidigern. Sehr defensivsicher, kontert gefährlich.',
     slots: [
       S('s1', 'TW', 50, 90),
@@ -144,7 +144,7 @@ export const FORMATIONS: Formation[] = [
   },
   // ------------------------------------------------------- weitere Systeme (Wunsch Pascal)
   {
-    id: '4-4-2-raute', label: '4-4-2 Raute', libero: false, eras: [1990, 2000],
+    id: '4-4-2-raute', label: '4-4-2 Raute', libero: false, eras: [1980, 1990, 2000, 2020],
     desc: 'Mittelfeld als Raute: Sechser, zwei Halbe, Zehner hinter zwei Spitzen. Stark durch die Mitte, schmal auf den Flügeln.',
     slots: [
       S('s1', 'TW', 50, 90),
@@ -154,7 +154,7 @@ export const FORMATIONS: Formation[] = [
     ],
   },
   {
-    id: '4-4-1-1', label: '4-4-1-1', libero: false, eras: [1990, 2000],
+    id: '4-4-1-1', label: '4-4-1-1', libero: false, eras: [1980, 1990, 2000],
     desc: 'Flache Vier im Mittelfeld, dahinter eine hängende Spitze. Kompakt, mit einer Anspielstation zwischen den Linien.',
     slots: [
       S('s1', 'TW', 50, 90),
@@ -237,7 +237,7 @@ export const FORMATIONS: Formation[] = [
     ],
   },
   {
-    id: 'libero-1-3-3-3', label: 'Libero 1-3-3-3', libero: true, eras: [1970],
+    id: 'libero-1-3-3-3', label: 'Libero 1-3-3-3', libero: true, eras: [1970, 1980],
     desc: 'Libero mit drei Manndeckern, drei im Mittelfeld und drei echten Stürmern – offensiv wie in den frühen Siebzigern.',
     slots: [
       S('s1', 'TW', 50, 92),
@@ -285,7 +285,7 @@ export const liberoTrainOut = (year: number) => year >= LIBERO_TRAIN_END;
 export const eraPosition = (pos: Position, year: number): Position => (pos === 'LIB' && liberoTrainOut(year) ? 'IV' : pos);
 /** Nachfolger der Libero-Systeme ab LIBERO_END (gleiche Zahl Verteidiger, game/liberoEra.ts). */
 export const LIBERO_SUCCESSOR: Record<string, string> = {
-  'libero-1-4-3-2': '5-3-2', 'libero-1-3-4-2': '4-4-2', 'libero-1-4-4-1': '5-4-1', 'libero-1-3-3-3': '4-3-3', 'libero-1-2-5-2': '3-5-2',
+  'libero-1-4-3-2': '5-3-2', 'libero-1-3-4-2': '4-4-2', 'libero-1-4-4-1': '5-4-1', 'libero-1-3-3-3': '4-3-3', 'libero-1-2-5-2': '3-5-2', 'libero-1-4-2-3': '5-2-3', 'libero-1-3-5-1': '4-5-1',
 };
 
 /** Jahr für die automatische Formationswahl ohne Jahresangabe (Kadererzeugung, lineupAI). */

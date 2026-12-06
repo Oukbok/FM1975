@@ -23,9 +23,10 @@ import { isFaceGroup } from '../faceGroups';
 import { BLOCKED_NAMES } from '../namePools';
 import { ANCHORS, REVENUE_MIX, resetEconomyCache } from '../../engine/economy';
 import { HISTORY } from '../history';
-import { TRANSFER_RECORD_ANCHORS } from '../transferRecords';
+import { setHomeFeeFactors, TRANSFER_RECORD_ANCHORS } from '../transferRecords';
 import { LEGENDS, completeLegends, fitPotentialToStars, type LegendDef } from '../legends';
 import { applyFormationEras } from '../formations';
+import { setPressOverride } from '../pressConf/pool';
 import { setWorldOverride } from '../world/index';
 import { applyAmateurPools, legacyGermanPool } from './amateurPools';
 import { setBackstoryRules } from '../../game/backstoryRules';
@@ -182,6 +183,7 @@ export function applyDataset(ds: Dataset | null): void {
   REVENUE_MIX.sort((a, b) => a.year - b.year);
   replaceArray(TRANSFER_RECORD_ANCHORS, d.economy?.transferRecords, base.economy.transferRecords ?? []);
   TRANSFER_RECORD_ANCHORS.sort((a, b) => a.year - b.year);
+  setHomeFeeFactors(d.economy?.homeFeeFactors);
   resetEconomyCache();
 
   // Starspieler: fehlt das Feld → eingebaute Liste; leere Liste = keine.
@@ -197,6 +199,9 @@ export function applyDataset(ds: Dataset | null): void {
 
   // Aufstellungen je Epoche (Editor „Aufstellungen“): fehlt = eingebaut.
   applyFormationEras(d.formationEras && typeof d.formationEras === 'object' ? d.formationEras : base.formationEras);
+
+  // Pressekonferenzen: eigene/geänderte Fragen und abgeschaltete eingebaute (Editor „Pressekonferenzen“).
+  setPressOverride(Array.isArray(d.pressQuestions) ? d.pressQuestions : undefined, d.removed);
 
   // Weltdaten: nur ein eigener Datensatz überschreibt (eingebaut = Länderdateien im Code).
   // Deutschland: geänderte Namen/Kürzel/Städte/Farben gelten auch für die Startvereine.

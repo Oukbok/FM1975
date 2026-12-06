@@ -11,7 +11,8 @@ import { drawDateFor, drawRulesFor, drawVenue, roundArticle, seasonStartYearOf }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 import { runDraw } from '../engine/cupDrawRules';
-import { roundWinners } from '../engine/cup';
+import { firstRoundIds, nextRoundIds } from '../engine/cup';
+import { guestOwnCupOpponents } from './homeCupPlay';
 import { CalendarEngine } from '../engine/calendar';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { pushWire } from './newsWire';
@@ -82,10 +83,10 @@ export function drawCountry(g: Game, id: string): string {
 }
 
 function participantsOf(cup: CupState, ri: number): string[] | null {
-  if (ri === 0) return [...cup.participantIds];
+  if (ri === 0) return firstRoundIds(cup);
   const prev = cup.rounds[ri - 1];
   if (!prev?.drawn || !prev.ties.length || !prev.ties.every((t) => t.played)) return null;
-  return roundWinners(prev);
+  return nextRoundIds(cup, ri - 1); // Sieger + hier einsteigende Gesetzte
 }
 
 /** Führt die Ziehung einer Runde durch (legt Begegnungen + Ablauf an). */
@@ -111,6 +112,7 @@ export function performDraw(g: Game, comp: DrawComp, cup: CupState, ri: number, 
   }));
   round.drawn = true;
   cup.currentRoundIndex = ri;
+  if (comp === 'cup') guestOwnCupOpponents(g, cup); // eigenes Los gegen einen Sim-Verein → Gastverein (game/homeCupPlay.ts)
   const v = drawVenue(comp, ri, startYear);
   const ruleText: string[] = [];
   if (out.pots.length === 2 && rules.twoPots) ruleText.push('Zwei Lostöpfe: Amateure und Profis. Jede Paarung beginnt mit einer Kugel aus dem Amateurtopf.');

@@ -5,7 +5,7 @@
 // =============================================================================
 import { createContext, useContext } from 'react';
 
-export type Sec = 'home' | 'general' | 'graphics' | 'changes' | 'clubs' | 'world' | 'pool' | 'europe' | 'competitions' | 'timeline' | 'leagues' | 'facilities' | 'staff' | 'marketing' | 'names' | 'legends' | 'photos' | 'formations' | 'economy' | 'history' | 'check';
+export type Sec = 'home' | 'general' | 'graphics' | 'changes' | 'clubs' | 'world' | 'pool' | 'europe' | 'competitions' | 'timeline' | 'leagues' | 'facilities' | 'staff' | 'marketing' | 'names' | 'legends' | 'photos' | 'formations' | 'press' | 'economy' | 'history' | 'check';
 
 // Menü nach Kategorien, ohne Symbole (Wunsch Pascal). Sieben Hauptmenüs in der Seitenleiste
 // (Umbau 12/2026, Konzept „Editor: alles einfach ändern“): das Menü des aktiven Bereichs ist aufgeklappt.
@@ -30,6 +30,7 @@ export const SECTIONS: { key: Sec; label: string; group: string; title: string }
   { key: 'marketing', label: 'Marketing', group: 'Regeln & Welt', title: 'Marketing-Kanäle' },
   { key: 'staff', label: 'Mitarbeiter', group: 'Regeln & Welt', title: 'Mitarbeiter-Rollen' },
   { key: 'formations', label: 'Aufstellungen', group: 'Regeln & Welt', title: 'Aufstellungen je Epoche' },
+  { key: 'press', label: 'Pressekonferenzen', group: 'Regeln & Welt', title: 'Pressekonferenzen: Fragen und Antworten' },
   { key: 'graphics', label: 'Grafikpakete', group: 'Bilder', title: 'Grafikpakete: Wappen importieren & Vereins-IDs exportieren' },
 ];
 export const NAV_GROUPS = [...new Set(SECTIONS.map((x) => x.group))];
@@ -61,7 +62,7 @@ export function secOfArea(area: string): Sec {
   const m: Record<string, Sec> = {
     Allgemein: 'general', 'Amateur-Pool': 'pool', Vereine: 'clubs', 'DDR-Oberliga': 'clubs', 'DDR-Liga': 'clubs', Chronik: 'timeline',
     Ligareformen: 'leagues', Ligasystem: 'leagues', Einrichtungen: 'facilities', Mitarbeiter: 'staff', Marketing: 'marketing', Wirtschaft: 'economy',
-    Namen: 'names', Legenden: 'legends', Spielerfotos: 'photos', Aufstellungen: 'formations', Wettbewerbe: 'competitions',
+    Namen: 'names', Legenden: 'legends', Spielerfotos: 'photos', Aufstellungen: 'formations', Pressekonferenzen: 'press', Wettbewerbe: 'competitions',
   };
   return m[area] ?? 'general';
 }

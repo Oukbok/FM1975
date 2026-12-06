@@ -71,6 +71,7 @@
 import type { EuroCompId } from './europe';
 import { EURO_COMP_NAMES } from './europe';
 import { competitionOverrideVersion, competitionYear, compPeriod, type CompPeriod } from './competitions/overrides';
+import { hasReplay, homeCup, homeCupCountry, nationalCupBase } from './nationalCups';
 
 export type StageKind = 'ko' | 'groups' | 'league';
 
@@ -387,19 +388,20 @@ export function groupBonusEur(comp: EuroCompId, year: number): { win: number; dr
 }
 
 // -----------------------------------------------------------------------------
-// Landespokal (Vorbild DFB-Pokal): Wiederholungsspiele
-// -----------------------------------------------------------------------------
-// en.wikipedia.org/wiki/DFB-Pokal: „If the score was still level after 120 minutes, the
-// game was replayed with the home field right reversed“; seit 1970 Elfmeterschießen,
-// wenn auch die Wiederholung unentschieden endet; nach der Final-Wiederholung 1977
-// (1. FC Köln – Hertha BSC 1:1 n. V., 1:0) „the DFB opted not to replay cup finals“,
-// „this change was extended to all cup games in 1991“.
-/** Wird ein Unentschieden nach Verlängerung wiederholt? (Saison-Startjahr) */
+// Landespokal: Wiederholungsspiele nach dem Modus des Heimatlandes (data/nationalCups, je Land und
+// Epoche – z. B. Deutschland bis 1990/91, Finale bis 1976/77; England bis 2023/24 in frühen Runden).
+// Der Datensatz kann es je Periode ändern (Editor, `cup:<Land>` bzw. alt `cup`).
+/** Wird ein Unentschieden wiederholt? (Saison-Startjahr) `isFinal` = Endspiel, sonst irgendeine frühere Runde. */
 export function cupReplay(startYear: number, isFinal: boolean): boolean {
-  const p = compPeriod('cup', startYear);
-  const o = isFinal ? p?.replayFinal : p?.replayRounds;
-  return o ?? cupReplayBase(startYear, isFinal);
+  const f = homeCup(startYear);
+  return isFinal ? f.replay === 0 : f.replay != null;
 }
-export function cupReplayBase(startYear: number, isFinal: boolean): boolean {
-  return isFinal ? startYear <= 1976 : startYear <= 1990;
+/** Wiederholung in Runde `ri` von `total` Runden des Heimatpokals? */
+export function cupReplayAt(startYear: number, ri: number, total: number): boolean {
+  return hasReplay(homeCup(startYear), ri, total);
+}
+/** Standard ohne Datensatz (Editor-Vorschau): Wiederholung im Finale bzw. in irgendeiner Runde. */
+export function cupReplayBase(startYear: number, isFinal: boolean, key = homeCupCountry()): boolean {
+  const f = nationalCupBase(key, startYear);
+  return isFinal ? f.replay === 0 : f.replay != null;
 }

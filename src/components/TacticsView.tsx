@@ -35,6 +35,9 @@ import { PlayerPanel, type PlayerTab } from './tactics/PlayerPanel';
 import { TacticPitch, type FocusView, type Phase } from './tactics/TacticPitch';
 import { TacticSaveLoad } from './tactics/TacticSaveLoad';
 import { TeamPanel } from './tactics/TeamPanel';
+import { tacticBaseOf } from './tactics/tacticBase';
+import { TacticWizard } from './tactics/wizard/TacticWizard';
+import Icon from './Icon';
 
 export default function TacticsView({ g, onChange }: { g: Game; onChange: () => void }) {
   const clubId = g.managedClubId;
@@ -47,6 +50,9 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
   const today = g.calendar.currentDate;
   const year = seasonYearOf(today);
   const set = (patch: Partial<Tactics>) => { Object.assign(t, patch); force((n) => n + 1); onChange(); };
+  const [wizard, setWizard] = useState(false);
+  const [wizNote, setWizNote] = useState<string | null>(null);
+  const base = tacticBaseOf(g);
 
   const tJson = JSON.stringify(t);
   const formation = useMemo(() => effectiveFormation(t), [t.formation, JSON.stringify(t.slotLayout ?? null)]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -110,12 +116,20 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
           <InfoTip k="taktikFormation" />
           <span className="tax-head-s">Zeichen auf dem Feld</span>
           <InfoTip k="taktiktafel" />
+          {base && <span className="tax-head-s tax-head-base">Grundidee: <b>{base.name}</b></span>}
+          {base && <InfoTip k="taktikSpielraum" />}
+        </div>
+        <div className="tax-sl tax-wiz">
+          {wizNote && <span className="tax-sl-note" role="status">{wizNote}</span>}
+          <button type="button" className="b3 b3-primary tax-sl-btn" data-act="tactic-wizard" onClick={() => setWizard(true)}>
+            <Icon name="tactics" size={20} /> Neue Taktik erstellen
+          </button>
         </div>
         <TacticSaveLoad g={g} t={t} year={year} set={set} />
       </div>
       <div className="tax-cols">
         <div className="tax-left">
-          <TeamPanel t={t} year={year} phase={phase} onPhase={setPhase} set={set}
+          <TeamPanel t={t} year={year} phase={phase} onPhase={setPhase} set={set} base={base}
             focus={<FocusPicker focus={focusOk} cands={cands} onChange={(f) => set({ oppFocus: f })}
               empty={nx ? 'Vom kommenden Gegner liegen keine Kaderdaten vor.' : 'Kein Spiel angesetzt.'} />} />
           <FactsTiles facts={facts} cohesion={cohesion} tiredName={tired ? tired.lastName : null} />
@@ -129,6 +143,7 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
             : <HarmonyTab me={selP} list={neighbours} boost={selP ? harmony.boosts[selP.id] : undefined} />}
         </PlayerPanel>
       </div>
+      {wizard && <TacticWizard g={g} t={t} year={year} onClose={() => setWizard(false)} onApplied={(n) => { setWizNote(n); force((x) => x + 1); onChange(); }} />}
     </div>
   );
 }

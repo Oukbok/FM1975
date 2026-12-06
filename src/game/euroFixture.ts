@@ -34,6 +34,12 @@ export function ownFixtureOn(g: Game, ev: CalendarEvent, me = g.managedClubId): 
     const tie = round?.ties.find((t) => t.homeClubId === me || t.awayClubId === me);
     if (!tie) return slot === 0 ? undefined : null;
     if (slot === 1) {
+      // Hin- und Rückspiel: Rückspiel steht schon vor dem Hinspiel fest (beim bisherigen Gast).
+      if (round.legs === 2) {
+        const l = tie.legs?.[1];
+        const opp = tie.homeClubId === me ? tie.awayClubId : tie.homeClubId;
+        return { opp, home: tie.awayClubId === me, match: l?.match ?? null, comp: `Pokal · ${round.name} (Rückspiel)` };
+      }
       const l = tie.legs?.[1];
       if (!l) return null;
       return { opp: l.home === me ? l.away : l.home, home: l.home === me, match: l.match, comp: `Pokal · ${round.name} (Wiederholung)` };

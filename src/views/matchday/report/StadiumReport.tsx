@@ -11,6 +11,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ClubCrest from '../../../components/ClubCrest';
 import FaceThumb from '../../../components/FaceThumb';
+import PlayerAvatar from '../../../components/PlayerAvatar';
 import Icon from '../../../components/Icon';
 import { WeatherGlyph } from '../../../components/WeatherGlyph';
 import { ClubLink } from '../../../components/club/ClubLink';
@@ -46,7 +47,11 @@ function marksOf(m: Match): Mark[] {
   return out;
 }
 
-export function StadiumReport({ g, match: m, label, ticker: t, onClose }: { g: Game; match: Match; label: string; ticker: MatchTicker | null; onClose: () => void }) {
+export function StadiumReport({ g, match: m, label, ticker: t, onClose, onContinue }: {
+  g: Game; match: Match; label: string; ticker: MatchTicker | null; onClose: () => void;
+  /** Knopf „Weiter“ unten rechts: schließt den Bericht und lässt die Zeit laufen (wie die Kopfleiste). */
+  onContinue?: () => void;
+}) {
   const [tab, setTab] = useState<RTab>('stats');
   const api = usePlayerProfile();
   const r = m.result as MatchResultExt;
@@ -139,11 +144,13 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose }: { g: G
             <div className="mrs-tl"><div className="mrs-zoom"><TimelineView len={len} now={len} momentum={rep?.momentum ?? []} marks={marksOf(m)} colors={colors} /></div></div>
             {motm && (
               <div className="mrs-potm">
-                {/* Wappen des Vereins groß und schräg hinter dem Gesicht, angeschnitten und
-                    leicht transparent (Wunsch Pascal 12/2026) – über ClubCrest, also auch
-                    KI-Wappen und Wappen je Epoche. */}
-                {motmClub && <span className="mrs-potm-crest" aria-hidden><ClubCrest club={motmClub} size={170} /></span>}
-                <FaceThumb p={motm} size={76} className="mrs-potm-f" />
+                {/* Wappen schräg versetzt hinter dem Kopf wie im Spielerprofil (Wunsch Pascal
+                    12/2026, components/player/ProfileHead.tsx .pp2-portrait) – über ClubCrest,
+                    also auch KI-Wappen und Wappen je Epoche. */}
+                <div className="mrs-potm-p">
+                  {motmClub && <div className="mrs-potm-crest"><ClubCrest club={motmClub} size={82} /></div>}
+                  <div className="mrs-potm-f"><PlayerAvatar player={motm} club={motmClub ?? undefined} size={100} priority /></div>
+                </div>
                 <div className="mrs-potm-t">
                   <span className="mrs-potm-k">Spieler des Spiels</span>
                   <PlayerLink id={motm.id} className="mrs-potm-n" mark={false}>{motm.firstName} {motm.lastName}<LeaderMark p={motm} /></PlayerLink>
@@ -192,6 +199,16 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose }: { g: G
                 ) : <div className="mr-empty">Für dieses Spiel liegen keine Aufstellungen vor.</div>)}
               </div>
             </div>
+            {onContinue && (
+              <div className="mrs-foot">
+                <div className="mrs-zoom">
+                  <button type="button" className="hd-continue" onClick={() => { onClose(); onContinue(); }} title="Bericht schließen und weiterspielen">
+                    <span className="hd-continue-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="45" height="45"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span>
+                    <span className="hd-continue-txt"><span className="hd-continue-lbl">Weiter</span></span>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

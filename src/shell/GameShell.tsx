@@ -258,7 +258,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
       )}
 
       <PopupLayer g={g} settings={settings} onSettings={onUpdateSettings} rerender={rerender} q={q} f={flags} due={due}
-        calLive={calLive} setRunning={setRunning} quickSim={quickSim} startText={startText} finishText={finishText} setScreen={setScreen}
+        calLive={calLive} canContinue={!seasonOver && !mustRead} setRunning={setRunning} quickSim={quickSim} startText={startText} finishText={finishText} setScreen={setScreen}
         w={{
           chronicleOpen, closeChronicle: () => setChronicleOpen(false),
           showSettings, closeSettings: () => setShowSettings(false),

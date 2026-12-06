@@ -32,6 +32,34 @@ export function syncLineup(t: Tactics, benchSize: number): void {
   t.substitutes = (t.substitutes ?? []).filter((id) => !inXI.has(id) && !seen.has(id) && (seen.add(id), true)).slice(0, benchSize);
 }
 
+const isAvail = (p: Player | undefined): p is Player => !!p && p.availability === 'available' && !p.injury && !(p.suspensionMatches > 0);
+
+/**
+ * Formation wechseln: erst die bisherige Startelf bestmöglich auf die neuen Plätze verteilen,
+ * dann offene Plätze aus Reserve und Bank füllen (Aufstellung und Taktikerstellung).
+ */
+export function reformTo(t: Tactics, fid: string, squad: readonly Player[], players: Record<string, Player>, benchSize: number): void {
+  const f = getFormation(fid);
+  const old = effectiveFormation(t);
+  const keep = old.slots.map((s) => players[t.lineupMap?.[s.id] ?? '']).filter(isAvail);
+  const bench = new Set(t.substitutes ?? []);
+  const newMap: Record<string, string> = {};
+  const used = new Set<string>();
+  const fill = (pool: Player[]) => {
+    const pairs: { s: string; p: Player; v: number }[] = [];
+    for (const s of f.slots) if (!newMap[s.id]) for (const p of pool) if (!used.has(p.id)) pairs.push({ s: s.id, p, v: positionSuitability(p, s.position) });
+    pairs.sort((a, b) => b.v - a.v);
+    for (const x of pairs) if (!newMap[x.s] && !used.has(x.p.id)) { newMap[x.s] = x.p.id; used.add(x.p.id); }
+  };
+  fill(keep);
+  fill(squad.filter((p) => isAvail(p) && !bench.has(p.id)));
+  fill(squad.filter(isAvail));
+  t.formation = f.id;
+  t.slotLayout = undefined;
+  t.lineupMap = newMap;
+  syncLineup(t, benchSize);
+}
+
 export function slotOf(t: Tactics, pid: string): string | null {
   for (const [sid, id] of Object.entries(t.lineupMap ?? {})) if (id === pid) return sid;
   return null;

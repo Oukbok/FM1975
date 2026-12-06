@@ -14,6 +14,11 @@
 /** Kategorie eines Wiki-Artikels. */
 import { YOUTH_RECRUIT_EVENTS } from './youthRecruitEvents';
 import { CALENDAR_ERAS } from './matchCalendarRules';
+import { LEAGUE_TIMES } from './matchTimes/leagues';
+import { EURO_TIMES } from './matchTimes/competitions';
+import { DAY_SHORT_DE, type Kickoff } from './matchTimes/types';
+
+const slotsDe = (l: Kickoff[] | undefined): string => (l ?? []).map((k) => `${DAY_SHORT_DE[k.day]} ${k.time}${k.weight && k.weight !== 1 ? ` ×${k.weight}` : ''}`).join(', ') || '–';
 import { LOAN_SOURCES } from './loanRules';
 import { SIDELINE_WIKI } from './wikiSideline';
 import { PRESSCONF_WIKI } from './wikiPressConf';
@@ -21,6 +26,7 @@ import { ALBUM_WIKI, FAMILIES_WIKI, GENERATIONS_WIKI, MUSEUM_WIKI } from './wiki
 import { RELEGATION_WIKI } from './wikiRelegation';
 import { CLUB_NAMES_WIKI } from './wikiClubNames';
 import { OPP_FOCUS_WIKI, PLAYER_INSTR_WIKI } from './wikiTacticInstr';
+import { formationTableMd } from './formationAdvice';
 import { HARMONY_WIKI } from './wikiHarmony';
 import { ROLES_WIKI } from './wikiRoles';
 import { AI_JUDGEMENT_WIKI, INVESTORS_WIKI } from './wikiInvestors';
@@ -574,11 +580,11 @@ Unter **Namen › Vornamen je Jahrgang** legst du je Herkunft fest, welche Vorna
     id: 'squad-table',
     category: 'squad',
     title: 'Kader-Tabelle',
-    keywords: ['kader', 'tabelle', 'spalten', 'ovr', 'sterne', 'form', 'fitness', 'sortieren'],
+    keywords: ['kader', 'tabelle', 'spalten', 'ovr', 'sterne', 'form', 'fitness', 'sortieren', 'gehalt', 'vertrag', 'marktwert', 'planung'],
     body: `## Kader als Tabelle
-Der Kader-Bildschirm zeigt die Mannschaft als **Tabelle wie im Transfermarkt**: Gesicht, Name und darunter die Stammposition, dazu Nation, Positionen, Stärke, Potenzial, Zustand (Form, Frische, Fitness, Moral), Kaderstatus, Spiele und Tore. Jede Spaltenüberschrift sortiert, ein zweiter Klick dreht die Reihenfolge um.
+Der Kader-Bildschirm zeigt die Mannschaft als **Tabelle wie im Transfermarkt**: Gesicht, Name und darunter die Stammposition, dazu Nation, Positionen, Stärke, Potenzial, Form, Moral, Kaderstatus, Spiele und Tore und für die **Kaderplanung** Gehalt, Vertragsende (Jahr, rot, wenn der Vertrag in den nächsten zwölf Monaten endet) und Marktwert. Jede Spaltenüberschrift sortiert, ein zweiter Klick dreht die Reihenfolge um.
 
-**Spieltagskader:** Unter dem Namen steht „Startelf“ oder „Bank“, wenn der Spieler im aktuellen Spieltagskader steht. **Rückennummer:** Ein Klick auf die Zahl ganz links vergibt sie neu (bei einer belegten Nummer tauschen die beiden Spieler). **Ausfall** zeigt nur Verletzungen, Sperren und Abstellungen aus der Jugend.
+**Spieltagskader:** Unter dem Namen steht „Startelf“ oder „Bank“, wenn der Spieler im aktuellen Spieltagskader steht. **Rückennummer:** Ein Klick auf die Zahl ganz links vergibt sie neu (bei einer belegten Nummer tauschen die beiden Spieler). **Ausfälle** stehen rot in der Unterzeile (verletzt mit Resttagen, Sperre mit Spielen), Abstellungen aus der Jugend als Marke am Namen. **Frische und Fitness** haben keine eigene Spalte mehr: Ist ein Spieler müde oder hat Trainingsrückstand, steht das Symbol (Batterie bzw. Hantel) klein am Namen – zeigen verrät den Wert.
 
 ## Rechtsklick auf Spieler
 Ein **Rechtsklick** auf einen Spieler – in Listen, Tabellen oder auf sein Gesicht – öffnet ein Menü mit den passenden Aktionen: Spielerprofil, Entwicklung, Vertrag, Medizin, bei eigenen Spielern **Transferliste** und **Zur Aufstellung**, bei fremden Spielern **Transferverhandlung**, dazu der Verein. Auf Touch-Geräten öffnet ein **langer Druck** dasselbe Menü.
@@ -1362,40 +1368,9 @@ Unter **Aufstellung › Aufstellung** stellst du deine Mannschaft – aufgebaut 
 ### Formationen
 Die Formation wählst du oben im Spielfeld. Ganz oben stehen die **typischen Systeme der Zeit** (je Jahrzehnt), darunter **weitere Systeme**; ab 2000 folgen die Libero-Systeme unter **Aus der Mode**. Welche Systeme wann typisch sind, legt der Datensatz fest (Editor › Aufstellungen, je Aufstellung oder je Epoche – beide Ansichten hängen zusammen). Die KI-Trainer wählen bevorzugt typische Systeme ihrer Zeit.
 
-| Formation | typisch | Charakter |
-|-----------|---------|-----------|
-| Libero 1-4-3-2 | 1975–89 | freier Libero hinter der Viererkette |
-| Libero 1-4-4-1 (Catenaccio) | 1975–79 | Libero, defensiv, ein Stürmer |
-| Libero 1-3-3-3 | 1975–79 | Libero, drei Manndecker, drei echte Stürmer |
-| 4-2-4 | 1975–79 | altes Angriffssystem, vier vorne |
-| Libero 1-3-4-2 | 80er/90er | Libero + Dreierkette, starkes Mittelfeld |
-| Libero 1-2-5-2 | 80er/90er | das System von 1990: zwei Manndecker, fünf im Mittelfeld |
-| 4-4-2 | 1975–2019 | ausgewogen, kompakte Viererkette, zwei Spitzen |
-| 4-4-2 Raute | 90er/2000er | Sechser, zwei Halbe, Zehner |
-| 4-4-1-1 | 90er/2000er | hängende Spitze hinter dem Stürmer |
-| 4-3-1-2 | 90er/2000er | Spielmacher hinter zwei Stürmern |
-| 3-5-2 | 90er–2010er | starkes Zentrum, laufstarke Außen |
-| 5-3-2 | 90er, 2010er | Fünferkette, sicher gegen starke Gegner |
-| 4-5-1 | 2000er | viel Kontrolle, eine Spitze |
-| 4-3-2-1 (Tannenbaum) | 2000er | zwei Zehner hinter einer Spitze |
-| 4-2-3-1 | ab 2000 | Doppelsechs, Spielmacher, ein Zielspieler |
-| 4-3-3 | 70er, ab 2010 | drei Angreifer, breite Flügel |
-| 4-1-4-1 | ab 2010 | ein Sechser, gut im Pressing |
-| 3-4-3 | ab 2010 | mutig, viel Risiko |
-| 3-4-2-1 | ab 2010 | Dreierkette, Schienenspieler, zwei Zehner |
-| 3-3-1-3 | 70er | totaler Fußball, alle schieben mit |
-| 4-1-3-2 | 90er | Abräumer, breite Dreierreihe, zwei Spitzen |
-| 3-4-3 Raute | 90er | Raute im Mittelfeld, drei Stürmer |
-| 3-1-4-2 | 90er/2000er | Dreierkette mit Sechser davor |
-| 4-2-2-2 (Magisches Viereck) | 90er/2000er | zwei Sechser, zwei Zehner im Halbraum |
-| 5-2-1-2 | 90er/2000er | Fünferkette, Zehner, zwei Spitzen |
-| 3-4-1-2 | 2000er/2010er | Zehner hinter zwei Spitzen |
-| 3-6-1 | 2010er | massives Mittelfeld, eine Spitze |
-| 4-2-1-3 | ab 2010 | Doppelsechs, Zehner, drei Angreifer |
-| 5-2-3 | ab 2010 | Fünferkette, drei Angreifer |
-| 4-6-0 (ohne Stürmer) | ab 2010 | sechs Mittelfeldspieler rotieren in die Spitze |
-| 4-3-3 (falsche Neun) | ab 2010 | hängende Spitze statt Mittelstürmer |
-| WM 3-2-2-3 | historisch | das System der Großväter, nie typisch |
+${formationTableMd()}
+
+**Passt zur Spielidee:** Beim Erstellen einer Taktik schlägt das Spiel zu jeder Spielidee vier Formationen der Zeit vor, jede mit einem Satz, warum. Bewertet wird nur der Aufbau der Formation: wie viele Spieler vorn, im Zentrum, auf den Flügeln und hinten stehen. Gegenpressing braucht etwa Spieler vorn, die anlaufen, und eine dichte Mitte; ein Abwehrriegel braucht fünf Mann hinten oder einen Libero; Ballbesitz braucht viele Spieler im Zentrum. Bei gleicher Bewertung steht vorn, was deine Mannschaft schon kennt. Ob dein Kader dazu passt, entscheidest du selbst.
 
 **Libero ausgestorben:** Ab **1996** bildet niemand mehr neue Liberos aus – Jugend, neue Spieler und Positionstraining der KI werden Innenverteidiger. Ab der Saison **2000/01** stellen alle Vereine (auch deiner, beim Saisonwechsel) vom Libero-System auf das Nachfolgesystem mit gleich vielen Verteidigern um, und Spieler mit Stammposition Libero werden Innenverteidiger (Libero bleibt Nebenposition). Wer mag, wählt das Libero-System danach selbst wieder (**Aus der Mode**).
 
@@ -1636,20 +1611,34 @@ Beim Laden werden die früheren Kürzel umgerechnet: VS → IV, AV → RV/LV, FL
     id: 'tactic-options',
     category: 'tactics',
     title: 'Taktik-Anweisungen & ihre Wirkung',
-    keywords: ['taktik', 'tempo', 'pressing', 'abseitsfalle', 'aufbau', 'anweisung', 'taktiktafel', 'zeichen', 'zeichensprache', 'legende', 'laufweg', 'deckung', 'manndeckung', 'raumdeckung', 'gegenpressing', 'vorlage', 'speichern', 'laden', 'aufstellung in zahlen', 'energieverlust'],
+    keywords: ['taktik', 'tempo', 'pressing', 'abseitsfalle', 'aufbau', 'anweisung', 'taktiktafel', 'zeichen', 'zeichensprache', 'legende', 'laufweg', 'deckung', 'manndeckung', 'raumdeckung', 'gegenpressing', 'vorlage', 'speichern', 'laden', 'aufstellung in zahlen', 'energieverlust', 'neue taktik', 'taktikerstellung', 'spielidee', 'grundidee', 'spielraum'],
     body: `## Die Taktik-Seite
 Unter **Aufstellung › Taktik** steht alles auf einen Blick, in drei Spalten:
 - **Links** oben der große Umschalter **Mit Ball** (rot) / **Gegen den Ball** (dunkelblau) und darunter die Anweisungen der Mannschaft für diese Phase – je Anweisung eine Zeile mit Wahl-Boxen, die dunkle Box ist gewählt. Fährst du mit der Maus über eine Box, steht dort, was sie bringt und kostet. Blasse, gestrichelte Boxen lässt die Zeit oder deine Formation noch nicht zu; der Grund steht in der Einblendung. Gegen den Ball folgt der *Gegenspieler im Fokus*. Unten die Box **Aufstellung in Zahlen** (siehe unten).
 - **In der Mitte** das Spielfeld mit deiner Elf als Karten wie in der Aufstellung (darunter der Name der Rolle). Ein Klick wählt einen Spieler; der Rahmen seiner Karte zeigt in Grün, Gelb oder Rot, wie gut er auf die Position passt – wie beim Ziehen in der Aufstellung.
 - **Rechts** der gewählte Spieler mit den Reitern **Anweisungen** (Rolle und Einzelanweisungen, siehe *Rollen der Spieler* und *Einzelanweisungen für Spieler*) und **Harmonie** (seine Nachbarn, siehe *Harmonie zwischen Spielern*).
 
-Die **Formation** wählst du nur unter **Aufstellung › Aufstellung** (im Spiel im Wechsel-Bildschirm). Die Taktik-Seite zeigt sie, ändert sie aber nie – auch nicht beim Laden einer Taktik.
+Die **Formation** wählst du unter **Aufstellung › Aufstellung** (im Spiel im Wechsel-Bildschirm) oder in der **Taktikerstellung**. Die Seite selbst zeigt sie nur – auch das Laden einer Taktik ändert sie nicht.
+
+### Neue Taktik erstellen
+Der Knopf **Neue Taktik erstellen** oben rechts führt in sechs Schritten zu einer ganzen Taktik:
+1. **Spielidee** – eine der Vorlagen der Zeit (spätere Ideen sind ausgegraut) oder *Eigene Idee* mit der jetzigen Taktik als Ausgangspunkt. Die Idee füllt alle Anweisungen vor.
+2. **Formation** – oben bis zu vier **Empfehlungen**, deren Aufbau zur Spielidee passt (mit dem Grund in einem Satz und wie vertraut die Mannschaft damit ist), darunter alle übrigen Formationen der Zeit, filterbar nach Abwehr; *Auch ältere Formationen* zeigt frühere Systeme. Ob der Kader dazu passt, entscheidest du.
+3. **Mit Ball** und 4. **Gegen den Ball** – die Anweisungen wie auf der Taktik-Seite, je Zeile mit dem Hinweis *aus der Spielidee* oder *geändert*, daneben das Feld mit der Zeichnung und rechts in Worten, was die Wahl heißt.
+5. **Rollen** – für jeden Platz Spieler und Rolle mit Eignung; *Vorschläge des Co-Trainers* wählt die passendsten.
+6. **Einüben** – Name, alles auf einen Blick (Abweichungen von der alten Taktik als *neu*) und wie eingespielt die Mannschaft heute, direkt nach dem Wechsel und nach einer, drei und sechs Wochen sein wird (Schätzung mit zwei Taktikeinheiten und einem Spiel pro Woche).
+
+*Taktik übernehmen* speichert die alte Taktik unter *Taktik laden* („Vorher …“), legt die neue dort ebenfalls ab und macht sie zur **Grundidee**. Bis dahin ändert der Assistent nichts.
+
+### Grundidee und Spielraum im Alltag
+Eine Taktik wird nicht von Spiel zu Spiel neu erfunden. Nach der Taktikerstellung (oder dem Laden einer Taktik oder Vorlage) gilt: **Mentalität** (mit und gegen den Ball) und **Einsatz** stellst du je Spiel frei ein. Jede andere Anweisung darf **eine Stufe** von der Grundidee abweichen – die übrigen Wahl-Boxen sind blass, die Einblendung nennt den Grund. **Deckung**, **Abseitsfalle** und **Gegenpressing** bleiben wie in der Grundidee. Formation, Rollen und Einzelanweisungen bleiben frei, ebenso alles während eines Spiels. Für einen großen Umbau startest du einfach eine neue Taktikerstellung. Ohne Grundidee (ältere Spielstände) ist alles frei.
 
 ### Zeichensprache auf dem Feld
-- **Weiß = Mannschaft.** Die weißen Zeichen folgen nur aus deinen Anweisungen, nicht aus der Formation – sie sehen in jedem System gleich aus. Mit Ball: drei **Angriffsbahnen** (linke Seitenlinie, Mitte, rechte Seitenlinie) – je breiter eine Bahn, desto mehr Angriffe laufen dort (*Breite*), die Zahl der Winkel darin zeigt das *Tempo*. Der **Aufbau**: kurze gestrichelte Pässe aus dem Torraum nach außen (kurz), ein langer gestrichelter Bogen nach vorn (lang) oder beides (gemischt). **Flanken** von den Flügelbahnen in den Strafraum, nur wenn über außen gespielt wird: gerade Linie = flach, Bogen = hoch, beides = gemischt. Gegen den Ball: die **Pressing-Linie** mit schraffierter Zone davor und kleinen Pfeilen („Pressing ab hier“), die **Abwehrlinie**, bei *Abseitsfalle* kleine Pfeile an der Linie; *Raumdeckung* als gestrichelte Felder zwischen den Linien, *Manndeckung* als Verbindung zu Gegenspieler-Punkten; der *Gegenspieler im Fokus* als Fadenkreuz mit Namen und einer Linie zu seinem Bewacher.
+- **Weiß = Mannschaft.** Die weißen Zeichen folgen nur aus deinen Anweisungen, nicht aus der Formation – sie sehen in jedem System gleich aus. Alle Linien sind dünn und durchgezogen, die Beschriftung steht direkt am Weg und sucht sich eine Stelle, an der keine Karte liegt. Mit Ball: **Klammern** an beiden Seiten zeigen die *Breite* (je weiter außen, desto mehr über die Flügel), ein **Pfeil in der Mitte** das *Tempo* (je länger, desto schneller; ab „schnell“ mit Tempostrichen). Der **Aufbau**: kurze Wege aus dem Torraum nach außen (kurz), ein langer Bogen auf den Flügel (lang) oder beides (gemischt). **Flanken** von den Flügeln in den Strafraum, nur wenn nicht ganz durch die Mitte gespielt wird: gerade = flach, flacher Bogen = gemischt, hoher Bogen = hoch. Gegen den Ball: die durchgezogene **Pressinglinie**, die gestrichelte **Abwehrlinie** (mit Hinweis auf die *Abseitsfalle*) und dazwischen der **Block** als helle Fläche; am linken Rand steht, wie tief der Block ist (in Metern). *Manndeckung* zeigt Verbindungen zu Gegenspieler-Punkten, der *Gegenspieler im Fokus* ein Fadenkreuz mit Namen und einer Linie zu seinem Bewacher.
+- **Co-Trainer erkennt:** Das Spiel liest deine Anweisungen zusammen mit den Werten deiner Startelf und markiert bis zu drei Stellen auf dem Feld – **grün** = passt (etwa ein schneller Stürmer für lange Bälle oder ein kopfballstarker Mann für Flanken), **rot** = Risiko (etwa ein langsamer Innenverteidiger hinter einer hohen Linie, ein unsicherer Innenverteidiger im kurzen Aufbau oder Raum hinter dem aufrückenden Außenverteidiger). Unten rechts erklärt der Kasten jede Nummer in einem Satz. Die Hinweise folgen festen Regeln, ohne Zufall.
 - **Orange = gewählter Spieler**, aus seinen Einzelanweisungen bzw. den Vorgaben seiner Rolle: **durchgezogener Pfeil** = Laufweg (*Läufe in die Tiefe*: Normal kurz, Oft lang, Selten keiner), **gestrichelter Pfeil** = Pass (*Sicher*: kurz zu den Nachbarn, *Riskant*: lang in die Tiefe und auf den anderen Flügel), **Wellenlinie** = Dribbling (bei *Oft*), **Doppelpfeil** = Fernschuss (*Oft* kräftig, *Normal* dünner und kürzer, *Selten* keiner). Gegen den Ball: Pfeil nach vorn = *Anlaufen: Mehr*, Linie zu einem Punkt = er deckt seinen direkten Gegenspieler (*Deckung: Mann*). Außenspieler laufen die Linie entlang, zentrale Spieler durch die Mitte oder den Halbraum, Verteidiger kürzer – die Richtung folgt aus seinem Platz.
 - **Grün = Harmonie:** dünne Linien vom gewählten Spieler zu seinen Nachbarn, auf der Linie die Stufe (Blind, Gut, Okay, Fremd); **rot** bei Reibung.
-- Unten links erklärt eine Legende die gerade gezeigten Linien des Spielers, unten rechts steht, welche Farbe wofür steht.
+- Unten links erklärt eine Legende die gerade gezeigten Linien des Spielers. Unten rechts stehen die Hinweise des Co-Trainers; gibt es keine, steht dort, welche Farbe wofür steht.
 
 ### Aufstellung in Zahlen
 Oben, was deine Elf mitbringt: **Passspiel**, **Energie** vor dem Spiel und **Tempo** im Durchschnitt. Unten, was deine Taktik daraus macht: wie **eingespielt** die Mannschaft ist, wie viel **Energie** die Feldspieler in 90 Minuten verlieren und ab welcher Minute der **Erste müde** wird (die Einblendung nennt ihn). Wie gut eine Taktik zu deinem Kader passt, zeigt die Seite bewusst nicht – das findest du im Spiel heraus.
@@ -2696,14 +2685,17 @@ Große Vereine mit hoher Auslastung profitieren stärker vom **Eigenbetrieb** (v
     title: 'Finanzen im Wandel der Epochen — TV, Vermarktung, Marke',
     keywords: ['tv', 'fernsehgelder', 'vermarktung', 'hospitality', 'marke', 'sponsoring', 'epoche', 'strahlkraft', 'erbe', 'altschulden', 'startjahr', 'fairplay', 'ffp', 'lizenz', 'schulden', 'zinsen', 'marktwert', 'gehaltsquote'],
     body: `## Der Erlös-Mix verschiebt sich
-1975 lebt ein Verein vom Stadion: rund 60 % des Umsatzes sind Eintritt, Catering und Programmhefte. Ab Ende der 1980er wachsen die **TV-Gelder** (Privatfernsehen, Pay-TV), ab den 2000ern **Vermarktung** (Lizenzen, Partner) – Logen und Business-Seats zählen als Eintritt ihrer Platzkategorie. Jede Erlösart wächst deshalb unterschiedlich schnell:
+1975 lebt ein Verein vom Stadion: rund 60 % des Umsatzes sind Eintritt, Catering und Programmhefte. Ab Ende der 1980er wachsen die **TV-Gelder** (Privatfernsehen, Pay-TV), ab den 2000ern **Vermarktung** (Lizenzen, Partner) – Logen und Business-Seats zählen als Eintritt ihrer Platzkategorie. Jede Erlösart wächst deshalb unterschiedlich schnell. Seit 2014 folgen die Anteile den echten Zahlen der deutschen 1. Liga (bpb, DFL-Wirtschaftsreport); der Rest bis 100 % sind Transfererlöse und Sonstiges:
 
 | Jahr | Spieltag | TV | Vermarktung |
 |---|---|---|---|
 | 1975 | 60 % | 7 % | 24 % |
 | 1992 | 42 % | 22 % | 29 % |
 | 2000 | 26 % | 36 % | 31 % |
-| 2020 | 12 % | 40 % | 38 % |
+| 2014 | 20 % | 28 % | 30 % |
+| 2024 | 12 % | 33 % | 28 % |
+
+Die **Teuerung** insgesamt folgt dem Umsatz der deutschen 1. Liga (2010 1,8 Mrd. €, 2020 3,8 Mrd. €, 2024 5,12 Mrd. €; Corona geglättet) und gilt für alle Länder gleich.
 
 ## TV-Gelder (zentrale Vermarktung)
 - Zu Saisonbeginn wird der TV-Topf der Liga verteilt und **monatlich** ausgezahlt. 1975 umfasst er 4,2 Mio. DM für die 1. Liga (das öffentlich-rechtliche Fernsehen zahlte 4,8 Mio. für die 1. Liga), heute über eine Milliarde Euro.
@@ -2713,7 +2705,7 @@ Große Vereine mit hoher Auslastung profitieren stärker vom **Eigenbetrieb** (v
 ## Marke: regional, national, international
 - Jeder Verein hat eine **Marke** aus drei Werten (0–100). Sie wächst mit Tabellenplätzen, Titeln, Pokalsiegen und Europapokal-Erfolgen und kehrt langsam zu dem Niveau zurück, das der Ruf erwarten lässt.
 - Die **internationale Bekanntheit** zählt anfangs kaum, wird aber über die Jahrzehnte immer wichtiger (Globalisierung).
-- Die Marke bestimmt die **Reichweite** im Sponsoring (siehe **Sponsoring & Werbung**), multipliziert **Fanartikel** und die **Vermarktung** (Lizenzen). International bekannte Vereine verkaufen außerdem **Fanartikel weltweit** (Lizenzen, Versand): eine echte Weltmarke 2024 bis rund 130 Mio. € im Jahr.
+- Die Marke bestimmt die **Reichweite** im Sponsoring (siehe **Sponsoring & Werbung**), multipliziert **Fanartikel** und die **Vermarktung** (Lizenzen). International bekannte Vereine verkaufen außerdem **Fanartikel weltweit** (Lizenzen, Versand): eine echte Weltmarke 2024 bis rund 130 Mio. € im Jahr, ein bekannter Erstligist eher 5–15 Mio. €. Alle Erstligisten zusammen setzen 2024/25 rund 300 Mio. € mit Fanartikeln um (echt 285 Mio. €, gut 5 % des Umsatzes).
 
 ## Strahlkraft: Erfolg über Jahrzehnte
 - Wer einen Verein über viele Jahre erfolgreich führt, baut ein **Erbe** auf: mehr Fans im ganzen Land, mehr Zuschauerpotenzial, einen größeren Markt für Logen und Business-Seats, mehr Trikotverkäufe und Sponsoren. Jede Saison in der 1. Liga zählt (Meister am meisten, Tabellenmitte wenig), dazu Titel und Europapokalsiege; ältere Spielzeiten verblassen (Halbwertszeit gut 13 Jahre).
@@ -5037,6 +5029,37 @@ Verteilte Spieltage (Freitag bis Montag) gibt es nur an normalen Wochenenden –
 Laufende Saisons behalten ihre Termine. Der Spielausschuss repariert nur künftige Kollisionen (Spiele an Folgetagen) durch Verlegung innerhalb des Wochenendes; die neuen Regeln gelten vollständig ab dem nächsten Saisonwechsel. Liegt in einem alten Spielstand ein künftiges **Hallenturnier** in deiner Pflichtspielzeit (etwa vor einer Pokalrunde im Dezember), verlegt der Veranstalter es in deine Winterpause; gibt es keinen freien Tag, entfällt deine Teilnahme ohne Ärger. Beides kündigt eine kurze Nachricht an.`,
   },
   {
+    id: 'match-times',
+    category: 'calendar',
+    title: 'Anstoßzeiten & Spieltage',
+    keywords: ['anstoß', 'anstoßzeit', 'uhrzeit', 'spieltag', 'wochentag', 'freitag', 'samstag', 'sonntag', 'montag', 'dienstag', 'mittwoch', 'donnerstag', '15.30', '20.45', '21.00', '18.45', 'mez', 'ortszeit', 'flutlicht', 'editor', 'meisterliga', 'kontinental-liga', 'europa-trophäe', 'endspiel'],
+    body: `Jeder Wettbewerb hat je Epoche feste **Spieltage** und **Anstoßzeiten** – historisch recherchiert, in der **Ortszeit** des Spielorts. Die Tage bauen den Kalender: Liga-Spieltage verteilen sich nach ihrem Anteil auf Freitag bis Montag, Pokalrunden und Europapokal-Spieltage liegen an den Tagen ihres Wettbewerbs, Nachholspiele an den Wochentagen der Liga. Die Uhrzeit siehst du in der Vorschau „Nächstes Spiel“ (ab 19 Uhr bzw. im Winter ab 17 Uhr ein Flutlichtspiel).
+
+## 1. Liga Deutschland
+| Saisons | Wochenende | Unter der Woche |
+|---|---|---|
+${LEAGUE_TIMES.ger[1].filter((e) => e.to >= 1975).map((e) => `| ${Math.max(e.from, 1975)}–${e.to >= 9999 ? 'heute' : e.to} | ${slotsDe(e.t.kickoffs)} | ${slotsDe(e.t.midweek)} |`).join('\n')}
+
+Ein Wert wie „×5“ heißt: fünf von neun Spielen des Spieltags. Die anderen Länder haben eigene Zeiten – Samstag 15 Uhr in England, Sonntagnachmittag in Italien und Spanien, Samstagabend in Frankreich, Sonntag 14.30 Uhr in den Niederlanden; später Freitag bis Montag mit Abendspielen.
+
+## Europapokal
+| Wettbewerb | Saisons | Spieltage | Endspiel |
+|---|---|---|---|
+${(['ec', 'cwc', 'uefa'] as const).flatMap((c) => EURO_TIMES[c].filter((e) => e.to >= 1975).map((e) => `| ${c === 'ec' ? 'Landesmeister/Meisterliga' : c === 'cwc' ? 'Pokalsieger/Europa-Trophäe' : 'Europa-Pokal/Kontinental-Liga'} | ${Math.max(e.from, 1975)}–${e.to >= 9999 ? 'heute' : e.to} | ${e.t.hostTime ? `${slotsDe(e.t.kickoffs).replace(/ \d\d:\d\d/g, '')}, Abendzeit des Gastgebers` : `${slotsDe(e.t.kickoffs)} MEZ`} | ${e.t.final ? slotsDe([e.t.final]) : '–'} |`)).join('\n')}
+
+- **Bis zu den zentralen Anstoßzeiten** spielte jeder Gastgeber zu seiner üblichen Abendzeit – im Spiel die Wochen-Anstoßzeit seiner Liga (z. B. Deutschland 20 Uhr, England 19.30 Uhr).
+- **Zentrale Zeiten** gelten in MEZ: Ein Spiel in England um 20.45 Uhr MEZ beginnt dort um 19.45 Uhr Ortszeit, in Griechenland um 21.45 Uhr.
+- Seit 2018 gibt es an jedem Spieltag **Frühspiele** (18.55, seit 2024 18.45 Uhr) und Spätspiele (21.00 Uhr). Die Meisterliga spielt dienstags und mittwochs, Kontinental-Liga und Europa-Trophäe donnerstags.
+
+## Landespokal, Gipfelpokale, Länderspiele
+- **Landespokal**: Runden unter der Woche (Deutschland mittwochs, ab 1986 dienstags/mittwochs, heute 18.00 und 20.45 Uhr), Endspiel samstags (seit 1997 um 20 Uhr). In England liegen die Pokalrunden am Samstag um 15 Uhr.
+- **Gipfelpokale**, **Weltpokale** (Tokio sonntags 12 Uhr Ortszeit 1980–2004), **Hallenfinale** und **Jugend** haben eigene Zeiten.
+- **WM und EM**: typische Anstoßzeiten jedes Turniers in Ortszeit (z. B. WM 1974 16.00/19.30 Uhr, WM 1986 in Mexiko 12.00/16.00 Uhr, EM seit 2016 15/18/21 Uhr). **Länderspiele**: bis in die 90er mittwochs 20 Uhr oder samstags 15.30 Uhr, seit 2018 Donnerstag bis Dienstag 18.00/20.45 Uhr MEZ.
+
+## Im Editor ändern
+**Editor › Wettbewerbe** → Wettbewerb und Periode wählen → Box **Spieltage & Anstoßzeiten** → „Anpassen“. Je Zeile Tag, Anstoß und Anteil; Ligen haben zusätzlich „Unter der Woche“, Pokale und Europapokale ein Endspiel. „Zeiten in MEZ“ rechnet für Gastgeber in anderen Zeitzonen um. Was der Kalender liest, ist mit **Kalender & Vorschau** markiert; die Änderungen gelten ab dem nächsten Spielplan (Saisonwechsel bzw. neues Spiel). Quellen und Annahmen stehen in \`data/matchTimes/\`.`,
+  },
+  {
     id: 'training-camps',
     category: 'calendar',
     title: 'Trainingslager',
@@ -5285,20 +5308,19 @@ und verzichten öfter auf das Hallenfinale – wie 1988, als zehn qualifizierte 
     body: `## Landespokal
 Parallel zur 1. Liga läuft der **Landespokal** als reiner **K.-o.-Wettbewerb**. Er hat eine eigene Seite (**Pokal** in der Navigation) mit Turnierbaum, deinem eingefärbten Pokalweg und der Preisgeld-Leiter.
 
-## Teilnehmerfeld — 32 Mannschaften
-- **18 Vereine der 1. Liga** (alle der Saison)
-- **14 generierte Amateurvereine** (kleine Reputation 30–55, kleines Stadion, deterministisch erzeugt)
-- Zusammen ergibt das ein volles **32er-Feld** für fünf Runden.
+## Teilnehmerfeld — bis zu 64 Mannschaften
+Das Feld folgt dem **Pokal deines Landes** in seiner Epoche (siehe *Landespokale der Welt*):
+- **Alle Vereine der beteiligten Ligen** (Deutschland: 1. und 2. Liga; England: die vier Profiligen) – die 1. Liga ist immer ganz dabei.
+- **Amateure** im Anteil des echten Wettbewerbs: erzeugte Amateurvereine, Vereine tieferer Ligen und des Vereins-Pools. Deutschland 1975: 128 echte Teilnehmer, davon über die Hälfte Amateure; ab 1982/83: 18 + 20 Profis und 26 Amateure.
+- Höchstens **64 Vereine**; ohne Gesetzte eine Zweierpotenz (keine Freilose).
+- **Gesetzte** (z. B. Italien ab 2007/08: die besten acht) steigen erst später ein – davor spielen die übrigen Vorrunden.
+- Spiele, an denen ein Verein ohne vollen Kader beteiligt ist (2. Liga, Amateure aus dem Pool), laufen im **Schnellmodell** aus der Vereinsstärke. Triffst du selbst auf so einen Verein, spielt er mit seinem echten Kader als Gast.
 
-## Fünf Runden bis zum Titel
-1. **1. Hauptrunde** (32 → 16)
-2. **Achtelfinale** (16 → 8)
-3. **Viertelfinale** (8 → 4)
-4. **Halbfinale** (4 → 2)
-5. **Finale** (2 → 1 = Pokalsieger)
+## Runden bis zum Titel
+Die Zahl der Runden ergibt sich aus dem Feld: 64 Vereine = sechs Runden (1. und 2. Hauptrunde, Achtelfinale, Viertelfinale, Halbfinale, Finale), 32 = fünf. Das Preisgeld halbiert sich vom Finale rückwärts je Runde.
 
 ## Spielmodus je Begegnung
-- **Ein Spiel entscheidet** (Single-Leg). Der **zuerst gezogene Verein hat Heimrecht** – ab 1982/83 spielt ein **Amateurverein gegen Profis immer zu Hause** (siehe *Pokalauslosung*).
+- **Ein Spiel entscheidet** (in Deutschland; Länder mit Hin- und Rückspiel siehe *Landespokale der Welt*). Der **zuerst gezogene Verein hat Heimrecht** – ab 1982/83 spielt ein **Amateurverein gegen Profis immer zu Hause** (siehe *Pokalauslosung*).
 - Steht es nach **90 Minuten** unentschieden, folgt die **Verlängerung** (2 × 15 Minuten).
 - **Bis 1990/91: Wiederholungsspiel.** Steht es auch nach 120 Minuten unentschieden, wird das Spiel **mit getauschtem Heimrecht wiederholt** (eine Woche später, über die Feiertage schon nach drei Tagen). Erst wenn auch die Wiederholung nach Verlängerung unentschieden endet, entscheidet das Elfmeterschießen. Das **Endspiel** wurde zuletzt **1977** wiederholt (Köln Rot – Berlin Blau 1:1 n. V., 1:0) – im Spiel bis 1976/77, danach Elfmeterschießen im Finale.
 - **Ab 1991/92:** nach der Verlängerung direkt **Elfmeterschießen** (Best-of-5, danach „Sudden Death").
@@ -5308,6 +5330,34 @@ Parallel zur 1. Liga läuft der **Landespokal** als reiner **K.-o.-Wettbewerb**.
 ## Auslosung
 - **Jede Runde wird an einem eigenen Termin ausgelost** (die 1. Hauptrunde im Sommer, die Folgerunden am Wochenende nach der Vorrunde) — es gibt keinen festen Turnierpfad. Termine, Regeln und die Ziehungs-Show: *Pokalauslosung*.
 - Alle Auslosungen leiten ihren Zufall aus einem **festen Pokal-Seed** ab. Derselbe Spielstart erzeugt reproduzierbar denselben Wettbewerb.`,
+  },
+  {
+    id: 'cup-countries',
+    category: 'cup',
+    title: 'Landespokale der Welt — Modus je Land und Epoche',
+    keywords: ['pokal', 'landespokal', 'ligapokal', 'hin- und rückspiel', 'wiederholungsspiel', 'freilos', 'gesetzt', 'finale', 'ausland', 'modus'],
+    body: `## Jedes Land hat seinen eigenen Pokal
+Landespokale unterscheiden sich von Land zu Land und von Jahrzehnt zu Jahrzehnt. Im Spiel hat jedes Land einen **eigenen Pokal mit landestypischem Namen** (erfunden, z. B. *Albion Cup*, *Coppa Nazionale*, *Copa Nacional*, *Coupe Nationale*) und spielt ihn **im Modus seiner Zeit**:
+- **Teilnehmerfeld:** welche Profi-Ebenen mitspielen und ob Amateure dabei sind. Sehr große Pokale (England, Frankreich) spielen im Spiel die **letzten Runden mit höchstens 64 Vereinen**; die Rundennummern zählen die echten Vorrunden mit.
+- **Gesetzte Vereine** steigen später ein, z. B. die besten acht Italiens im Achtelfinale (ab 2007/08), die Vereine der beiden obersten Ligen Englands erst in der Runde der letzten 64.
+- **Hin- und Rückspiel:** Spanien bis 2018/19 in allen Runden außer dem Finale, Italien bis 2006/07 sogar im Finale, Österreich mit Final-Hin- und -Rückspiel bis 1988/89, Belgien und Portugal (ab 2010/11) im Halbfinale. Bei Gleichstand zählen die Auswärtstore, dann Verlängerung und Elfmeterschießen.
+- **Wiederholungsspiele:** England wiederholt bis 1990/91 so lange, bis ein Sieger feststeht (im Spiel höchstens zweimal), danach ein Wiederholungsspiel; ab 2024/25 keine mehr. Deutschland bis 1990/91 (Finale bis 1976/77), Portugal bis 2001/02, Irland bis 2006/07.
+- **Finalort:** fest in Berlin (ab 1984/85), London, Paris, Lissabon, Rom (ab 2007/08), Rotterdam (ab 1988/89), Brüssel, Glasgow … oder wechselnd auf neutralem Platz.
+- **Nicht überall gab es einen Pokal:** Brasilien erst ab 1989, Argentinien ab 2011/12, Kolumbien ab 2008, Uruguay ab 2022 – solange es keinen gibt, wird keiner ausgespielt.
+
+## Pokal der Liga
+Einige Länder haben zusätzlich einen **Pokal nur für die Ligavereine**: England (*Floodlight Cup*, alle 92 Ligavereine, Halbfinale Hin/Rück), Schottland, Frankreich (1994/95–2019/20), Portugal (ab 2007/08), Spanien (1982–1986), Japan und Südkorea. Er wird im Hintergrund ausgespielt und steht unter Wettbewerbe › Nationale Pokale (Länderwahl) und im Ligensystem des Länderprofils; einen Europapokal-Platz vergibt er im Spiel nicht.
+
+## Wo sehe ich das?
+- **Wettbewerbe › Nationale Pokale**, Land wählen: alle Runden mit Hin- und Rückspielen bzw. Wiederholungen, Modus und Teilnehmerzahl.
+- **Länderprofil › Ligensystem**: Spalte mit den Pokalen des Landes, ihrem Modus und dem letzten Sieger.
+- **Editor › Wettbewerbe › Pokale**: Landespokal und Pokal der Liga je Land mit Name, Austragung und Wiederholungsregeln je Periode.
+
+## Dein Heimatland
+Dein eigener Landespokal spielt im **Modus deines Landes**: Name, Teilnehmerfeld (Ebenen, Amateure, höchstens 64 Vereine), Gesetzte mit spätem Einstieg, **Hin- und Rückspiele** (Hinspiel ohne Entscheidung, im Rückspiel zählt der Gesamtstand – bis 2020/21 mit Auswärtstoren, dann Verlängerung und Elfmeterschießen) und Wiederholungsspiele. Ein laufender Pokal aus einem älteren Spielstand wird im alten Modus zu Ende gespielt, ab der nächsten Saison gilt der neue.
+
+## Kontinentale Pokalsieger-Wettbewerbe
+Außerhalb Europas startet in den Pokalsieger-Wettbewerben jetzt der **echte Pokalsieger** des Landes; hatte das Land keinen Pokal, rückt wie bisher einer der nächsten der Tabelle nach.`,
   },
   {
     id: 'cup-draw',

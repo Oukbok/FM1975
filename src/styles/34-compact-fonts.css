@@ -1747,6 +1747,7 @@
 [data-fs] .tax-head-s { font-size: var(--fs-m); }
 [data-fs] .tax-head-v { font-size: 24px; }
 [data-fs] .tax-sl-note { font-size: 17.6px; }
+[data-fs] .tax-room { font-size: 17.6px; }
 [data-fs] .tax-pop-h { font-size: var(--fs-2xl); }
 [data-fs] .tax-pop-new input { font-size: var(--fs-l); }
 [data-fs] .tax-pop-hint { font-size: var(--fs-m); }
@@ -1770,6 +1771,10 @@
 [data-fs] .lu-card-sub { font-size: 17.6px; }
 [data-fs] .tax-lbl { font-size: var(--fs-xl); }
 [data-fs] .tax-htag { font-size: 17.6px; }
+[data-fs] .tax-ptxt { font-size: 17.6px; }
+[data-fs] .tax-hint-n { font-size: 17.6px; }
+[data-fs] .tax-hints-h { font-size: 17.6px; }
+[data-fs] .tax-hints-r { font-size: 17.6px; }
 [data-fs] .tax-legend-h { font-size: 17.6px; }
 [data-fs] .tax-legend-r { font-size: 17.6px; }
 [data-fs] .tax-ph-top .lu-card-suit { font-size: 17.6px; }
@@ -1789,6 +1794,42 @@
 [data-fs][data-ui] .tax-tile-v { font-size: 30px; }
 [data-fs][data-ui] .tax-ph-name { font-size: 29px; }
 [data-fs][data-ui] .tax-sec { font-size: 20px; }
+
+/* 28-tactic-wizard.css */
+[data-fs] .twz-modal .mx-head h2 { font-size: 30px; }
+[data-fs] .twz-modal .mx-head .mx-sub { font-size: 17.6px; }
+[data-fs] .twz-foot .b3 { font-size: 17.6px; }
+[data-fs] .twz-foot-note { font-size: 17.6px; }
+[data-fs] .twz-step { font-size: 17.6px; }
+[data-fs] .twz-step .n { font-size: 17.6px; }
+[data-fs] .twz-sec { font-size: 17.6px; }
+[data-fs] .twz-big { font-size: 34px; }
+[data-fs] .twz-txt,
+[data-fs] .twz-lead { font-size: 17.6px; }
+[data-fs] .twz-note { font-size: 17.6px; }
+[data-fs] .twz-list { font-size: 17.6px; }
+[data-fs] .twz-list b.chg::after { font-size: 17.6px; }
+[data-fs] .twz-empty { font-size: 17.6px; }
+[data-fs] .twz-card .nm { font-size: 22px; }
+[data-fs] .twz-card .tx { font-size: 17.6px; }
+[data-fs] .twz-card .kv { font-size: 17.6px; }
+[data-fs] .twz-fd.big .pos-badge { font-size: 17.6px; }
+[data-fs] .twz-rec .fn { font-size: 22px; }
+[data-fs] .twz-rec .tx { font-size: 17.6px; }
+[data-fs] .twz-rec .fv { font-size: 17.6px; }
+[data-fs] .twz-rec .tag { font-size: 17.6px; }
+[data-fs] .twz-fc .fn { font-size: 17.6px; }
+[data-fs] .twz-fc .fs { font-size: 17.6px; }
+[data-fs] .twz-fc .fam { font-size: 17.6px; }
+[data-fs] .twz-means b { font-size: 21px; }
+[data-fs] .twz-means span { font-size: 17.6px; }
+[data-fs] .twz-tbl th { font-size: 17.6px; }
+[data-fs] .twz-tbl td { font-size: 17.6px; }
+[data-fs] .twz-tbl td.mt { font-size: 17.6px; }
+[data-fs] .twz-input { font-size: 17.6px; }
+[data-fs] .twz-curve .t { font-size: 17.6px; }
+[data-fs] .twz-curve .v { font-size: 26px; }
+[data-fs] .twz-rule { font-size: 17.6px; }
 
 /* 28-staff.css */
 [data-fs] .sf-count { font-size: var(--fs-l); }
@@ -2074,6 +2115,9 @@
 [data-fs] .mentor-headrow { font-size: var(--fs-s); }
 [data-fs] .mentor-learns em { font-size: var(--fs-s); }
 [data-fs] .pp3-date { font-size: 17.6px; }
+[data-fs] .pp2 .pp2-band .pp2-tile-big { font-size: 28px; }
+[data-fs] .pp2 .pp2-id .pp2-kv > b.pp2-big { font-size: 40px; }
+[data-fs] .pp2 .pp2-spot-lbl em { font-size: 0; }
 
 /* 28-retired.css */
 [data-fs] .rsm-face { font-size: 30px; }
@@ -2305,28 +2349,31 @@
 [data-fs] .mrs-tags span { font-size: 17.6px; }
 [data-fs] .mrs-agg .tm-agg { font-size: 17.6px; }
 [data-fs] .mrs-potm-k { font-size: 17.6px; }
-[data-fs] .mrs-potm-n { font-size: 24px; }
+[data-fs] .mrs-potm-n { font-size: 21px; }
 [data-fs] .mrs-potm-s { font-size: 17.6px; }
-[data-fs] .mrs-potm-s b { font-size: 18px; }
-[data-fs] .mrs-bt-n { font-size: 38px; }
+[data-fs] .mrs-potm-s b { font-size: 17.6px; }
+[data-fs] .mrs-bt-n { font-size: 32px; }
 [data-fs] .mrs-bt-n small { font-size: 17.6px; }
 [data-fs] .mrs-bt-g { font-size: 17.6px; }
-[data-fs] .mrs-score-v { font-size: 72px; }
-[data-fs] .mrs-score-k { font-size: 17.6px; }
-[data-fs] .mrs-gc.wide .mrs-gc-w { font-size: 28px; }
+[data-fs] .mrs-score-v { font-size: 62px; }
+[data-fs] .mrs-score-k { font-size: 15px; }
+[data-fs] .mrs-gc.wide .mrs-gc-w { font-size: 22px; }
 [data-fs] .mrs-gc.wide .mrs-gc-h { font-size: 17.6px; }
-[data-fs] .mrs-gc-ph b { font-size: 40px; }
-[data-fs] .mrs-gc-ph em { font-size: 22px; }
+[data-fs] .mrs-gc-ph b { font-size: 32px; }
+[data-fs] .mrs-gc-ph em { font-size: 18px; }
 [data-fs] .mrs-gc-w { font-size: 17.6px; }
-[data-fs] .mrs-gc-h { font-size: 17.6px; }
-[data-fs] .mrs-gc.nil .mrs-gc-w { font-size: 28px; }
+[data-fs] .mrs-gc-h { font-size: 15px; }
+[data-fs] .mrs-gc.nil .mrs-gc-w { font-size: 22px; }
 [data-fs] .mrs-gc.nil .mrs-gc-h { font-size: 17.6px; }
-[data-fs] .mrs-feed .tm-tk-row { font-size: 20px; }
-[data-fs] .mrs-tkhead b { font-size: 24px; }
+[data-fs] .mrs-feed .tm-tk-row { font-size: 17.6px; }
+[data-fs] .mrs-feed .tm-tabs button { font-size: 17.6px; }
+[data-fs] .mrs-feed .tm-tk-goal { font-size: 17.6px; }
+[data-fs] .mrs-feed .tm-tk-susp { font-size: 25px; }
+[data-fs] .mrs-tkhead b { font-size: 20px; }
 [data-fs] .mrs-tabs button { font-size: 17.6px; }
 [data-fs] .mrs-team { font-size: 17.6px; }
-[data-fs] .mrs .mr-stat-v { font-size: 17.6px; }
-[data-fs] .mrs .mr-stat-v b { font-size: 20px; }
+[data-fs] .mrs .mr-stat-v { font-size: var(--fs-m); }
+[data-fs] .mrs .mr-stat-v b { font-size: 18px; }
 
 /* 28-awards.css */
 [data-fs] .aw-foot-note { font-size: var(--fs-m); }
