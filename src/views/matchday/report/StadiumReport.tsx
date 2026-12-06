@@ -124,24 +124,30 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose }: { g: G
         <section className="mrs-hero pm-dark">
           {photo ? <div className="mrs-hero-ph" style={{ backgroundImage: `url(${photo})` }} aria-hidden /> : <StadiumBackdrop year={year} capacity={H?.stadium?.capacity ?? 0} />}
           <div className="mrs-hero-veil" aria-hidden />
-          <div className="mrs-tags">
-            {H?.stadium?.name && <span>{H.stadium.name}</span>}
-            {rep?.weather && <span><WeatherGlyph w={rep.weather} size={22} />{WEATHER[rep.weather] ?? rep.weather}</span>}
-            <span>{r.attendance.toLocaleString('de-DE')} Zuschauer</span>
-            {t && <span className="on">{t.w ? 'Im Textmodus verfolgt' : 'Simuliert'}</span>}
-          </div>
-          {motm && (
-            <div className="mrs-potm">
-              <FaceThumb p={motm} size={76} className="mrs-potm-f" />
-              <div className="mrs-potm-t">
-                <span className="mrs-potm-k">Spieler des Spiels</span>
-                <PlayerLink id={motm.id} className="mrs-potm-n" mark={false}>{motm.firstName} {motm.lastName}<LeaderMark p={motm} /></PlayerLink>
-                <span className="mrs-potm-s">{motmClub?.name}{motmEntry ? <> · Note <b>{motmEntry.grade.toFixed(1).replace('.', ',')}</b></> : null}</span>
-              </div>
+          {/* Kopf flach (Wunsch Pascal 12/2026): Infos + Hin-/Rückspiel in einer Zeile,
+              Zeitleiste und Spieler des Spiels nebeneinander, darunter die Bauchbinde. */}
+          <div className="mrs-top">
+            <div className="mrs-tags">
+              {H?.stadium?.name && <span>{H.stadium.name}</span>}
+              {rep?.weather && <span><WeatherGlyph w={rep.weather} size={22} />{WEATHER[rep.weather] ?? rep.weather}</span>}
+              <span>{r.attendance.toLocaleString('de-DE')} Zuschauer</span>
+              {t && <span className="on">{t.w ? 'Im Textmodus verfolgt' : 'Simuliert'}</span>}
             </div>
-          )}
-          {fl && <div className="mrs-agg"><AggNote fl={fl} hs={r.homeGoals} as={r.awayGoals} homeName={H.shortName ?? H.name} awayName={A.shortName ?? A.name} done={{ pens: tie?.scoreAfter ?? null }} /></div>}
-          <div className="mrs-tl"><div className="mrs-zoom"><TimelineView len={len} now={len} momentum={rep?.momentum ?? []} marks={marksOf(m)} colors={colors} /></div></div>
+            {fl && <div className="mrs-agg"><AggNote fl={fl} hs={r.homeGoals} as={r.awayGoals} homeName={H.shortName ?? H.name} awayName={A.shortName ?? A.name} done={{ pens: tie?.scoreAfter ?? null }} /></div>}
+          </div>
+          <div className={`mrs-mid ${motm ? '' : 'solo'}`}>
+            <div className="mrs-tl"><div className="mrs-zoom"><TimelineView len={len} now={len} momentum={rep?.momentum ?? []} marks={marksOf(m)} colors={colors} /></div></div>
+            {motm && (
+              <div className="mrs-potm">
+                <FaceThumb p={motm} size={76} className="mrs-potm-f" />
+                <div className="mrs-potm-t">
+                  <span className="mrs-potm-k">Spieler des Spiels</span>
+                  <PlayerLink id={motm.id} className="mrs-potm-n" mark={false}>{motm.firstName} {motm.lastName}<LeaderMark p={motm} /></PlayerLink>
+                  <span className="mrs-potm-s">{motmClub?.name}{motmEntry ? <> · Note <b>{motmEntry.grade.toFixed(1).replace('.', ',')}</b></> : null}</span>
+                </div>
+              </div>
+            )}
+          </div>
           <div className="mrs-band">
             <Band side="home" />
             <div className="mrs-score">
