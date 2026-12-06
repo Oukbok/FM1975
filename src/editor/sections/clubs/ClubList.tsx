@@ -13,7 +13,9 @@ import { COUNTRY_BY_CC, seasonLabelOf } from '../../../data/world/countries';
 import type { Club } from '../../../types';
 import Select from '../../../ui/Select';
 import { SortTh, useSort } from '../../TableEditor';
-import { cityOf, clubCountries, colorsOf, rowsOf, seasonYears, shortOf, shownName, tierIn, tierName, type ClubRow } from './model';
+import { BulkBar, useMarks, type BulkField } from '../../BulkBar';
+import { viewOf, writeBack } from './ClubCard';
+import { cityOf, clubCountries, deleteClub, setTier, colorsOf, rowsOf, seasonYears, shortOf, shownName, tierIn, tierName, type ClubRow, type Tier } from './model';
 
 const PAGE = 150;
 export const ALL = '*';
@@ -51,9 +53,28 @@ export function orderRows(ds: Dataset, base: ClubRow[], filter: ClubFilter, year
   return list.sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || a.place - b.place || a.name.localeCompare(b.name, 'de'));
 }
 
-export function ClubList({ ds, sel, onSelect, filter, setFilter, onAdd }: {
+const TIER_SET = [{ value: 't1', label: '1. Liga' }, { value: 't2', label: '2. Liga' }, { value: 't2b', label: '2. Liga, 2. Staffel' }, { value: 'none', label: 'keine Liga' }];
+
+/** Felder der Massenänderung (Mockup 10); schreiben wie die Karteikarte (Weltdaten + Startverein). */
+function bulkFields(ds: Dataset, year: number, lockStart: boolean): BulkField<ClubRow>[] {
+  const viewNum = (k: 'capacity' | 'founded', label: string, min: number, max: number, step: number): BulkField<ClubRow> => ({
+    key: k, label, num: { min, max, step, fmt: (v) => v.toLocaleString('de-DE') },
+    get: (r) => { const v = viewOf(r)[k]; return v == null ? undefined : Number(v); },
+    set: (r, v) => { const v0 = viewOf(r); writeBack(r, { ...v0, [k]: Number(v) }, v0); },
+  });
+  const out = [viewNum('capacity', 'Plätze im Stadion', 1000, 150000, 1000), viewNum('founded', 'Gegründet', 1850, 2025, 1)];
+  if (!lockStart) out.unshift({
+    key: 'tier', label: `Liga ${seasonLabelOf(year)}`, options: TIER_SET,
+    get: (r) => tierIn(ds.worldData?.[r.cc]?.seasons[year], r.id).tier || 'none',
+    set: (r, v) => { ds.worldData ??= {}; const e = (ds.worldData[r.cc] ??= { clubs: [], seasons: {} }); setTier(e, year, r.id, (v === 'none' ? '' : v) as Tier); },
+  });
+  return out;
+}
+
+export function ClubList({ ds, sel, onSelect, filter, setFilter, onAdd, onBulk, onBulkDeleted }: {
   ds: Dataset; sel: string | null; onSelect: (r: ClubRow) => void;
   filter: ClubFilter; setFilter: (f: ClubFilter) => void; onAdd: () => void;
+  onBulk: () => void; onBulkDeleted: () => void;
 }) {
   const [all, setAll] = useState(false);
   const { sort, toggle, sorted } = useSort();
@@ -75,6 +96,11 @@ export function ClubList({ ds, sel, onSelect, filter, setFilter, onAdd }: {
   });
   const page = all || shown.findIndex((x) => x.r.id === sel) >= PAGE ? shown : shown.slice(0, PAGE);
   const active = !!filter.q || !!filter.tier;
+  const keyOf = (r: ClubRow) => `${r.cc}:${r.id}`;
+  const { marks, toggle: mark, allOn, toggleAll, clear } = useMarks(shown.map((x) => keyOf(x.r)));
+  const marked = shown.filter((x) => marks.has(keyOf(x.r))).map((x) => x.r);
+  // Liga 1975/76 der Startvereine nur über die Startaufstellung der Karteikarte.
+  const lockStart = year === 1975 && (many || filter.cc === 'ger' || filter.cc === 'gdr');
 
   return (
     <>
@@ -91,12 +117,14 @@ export function ClubList({ ds, sel, onSelect, filter, setFilter, onAdd }: {
       <div className="ed-fcount">
         <b>{base.length}</b><span>Vereine{many ? ' in allen Ländern' : ` in ${COUNTRY_BY_CC[filter.cc]?.name ?? filter.cc}`}{active ? ` · ${shown.length} im Filter` : ''}</span>
         {active && <button type="button" className="ed-link" onClick={() => set({ q: '', tier: '' })}>Filter zurücksetzen</button>}
+        {!active && !marked.length && <span className="ed-hint ed-mark-hint">Kästchen markiert, Umschalt+Klick einen Bereich</span>}
       </div>
       <div className="ed-tscroll">
         <table className={`ed-table ed-rows ed-club-list ${many ? 'many' : ''}`}>
-          <colgroup><col /><col className="c-short" /><col className="c-city" />{many && <col className="c-land" />}<col className="c-tier" /><col className="c-col" /></colgroup>
+          <colgroup><col className="c-mk" /><col /><col className="c-short" /><col className="c-city" />{many && <col className="c-land" />}<col className="c-tier" /><col className="c-col" /></colgroup>
           <thead>
             <tr>
+              <th className="ed-mk"><button type="button" className={`chk ${allOn ? 'on' : ''}`} aria-label="alle im Filter markieren" title="alle im Filter markieren" data-act="mark-all" onClick={toggleAll} /></th>
               <SortTh k="name" label="Verein" sort={sort} onSort={toggle} />
               <SortTh k="short" label="Kürzel" sort={sort} onSort={toggle} />
               <SortTh k="city" label="Stadt" sort={sort} onSort={toggle} />
@@ -110,7 +138,8 @@ export function ClubList({ ds, sel, onSelect, filter, setFilter, onAdd }: {
               const c = colorsOf(x.r);
               const def = COUNTRY_BY_CC[x.r.cc];
               return (
-                <tr key={`${x.r.cc}-${x.r.id}`} data-rowid={x.r.id} data-tier={x.tier} className={x.r.id === sel ? 'sel' : ''} onClick={() => onSelect(x.r)}>
+                <tr key={`${x.r.cc}-${x.r.id}`} data-rowid={x.r.id} data-tier={x.tier} className={`${x.r.id === sel ? 'sel' : ''} ${marks.has(keyOf(x.r)) ? 'marked' : ''}`} onClick={() => onSelect(x.r)}>
+                  <td className="ed-mk" onClick={(e) => { e.stopPropagation(); mark(keyOf(x.r), e.shiftKey); }}><button type="button" className={`chk ${marks.has(keyOf(x.r)) ? 'on' : ''}`} aria-label="markieren" data-act="mark" /></td>
                   <td><span className="ed-nm"><ClubCrest club={crestOf(ds, x.r)} size={26} /><span className="ed-nm-t">{x.name}</span></span></td>
                   <td>{shortOf(x.r)}</td>
                   <td>{cityOf(x.r)}</td>
@@ -125,7 +154,9 @@ export function ClubList({ ds, sel, onSelect, filter, setFilter, onAdd }: {
         {!shown.length && <div className="ed-empty">Kein Verein passt zum Filter.</div>}
         {page.length < shown.length && <button type="button" className="b3 b3-s ed-more" data-act="table-more" onClick={() => setAll(true)}>Alle {shown.length} zeigen</button>}
       </div>
-      <div className="ed-lfoot">
+      {marked.length > 0 && <BulkBar rows={marked} fields={bulkFields(ds, year, lockStart)} noun={['Verein', 'Vereine']} onApply={onBulk} onClear={clear}
+        onDelete={() => { for (const r of marked) deleteClub(ds, r); clear(); onBulkDeleted(); }} />}
+      <div className="ed-lfoot" hidden={marked.length > 0}>
         <button type="button" className="b3 b3-s" data-act="club-add" onClick={onAdd} disabled={many} title={many ? 'Erst ein Land wählen' : undefined}><Icon name="plus" size={15} /> Neuer Verein</button>
         <span className="ed-hint">Sortiert nach Liga und Tabellenplatz; Klick öffnet die Karteikarte.</span>
       </div>

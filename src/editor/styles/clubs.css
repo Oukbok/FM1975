@@ -42,7 +42,7 @@
 
 @container (max-width: 700px) {
   .ed-club-list .c-city { width: 0; }
-  .ed-club-list td:nth-child(3), .ed-club-list th:nth-child(3) { padding: 0; font-size: 0; }
+  .ed-club-list td:nth-child(4), .ed-club-list th:nth-child(4) { padding: 0; font-size: 0; }
   .ed-club-list .c-tier { width: 34%; }
 }
 .ed-cs-key { display: inline-flex; align-items: center; gap: 5px; }

@@ -29,7 +29,7 @@ const SLUG = /^[a-z0-9][a-z0-9_-]*$/;
 
 type View = { name: string; short: string; city: string; primary: string; secondary: string; founded?: number; stadium?: string; capacity?: number; level?: number };
 
-function viewOf(r: ClubRow): View {
+export function viewOf(r: ClubRow): View {
   const c = colorsOf(r), o = r.start?.obj;
   return {
     name: shownName(r), short: shortOf(r), city: cityOf(r), primary: c.primary, secondary: c.secondary,
@@ -39,7 +39,7 @@ function viewOf(r: ClubRow): View {
 }
 
 /** Geänderte Felder der Ansicht in Weltdaten und (falls vorhanden) Startverein schreiben. */
-function writeBack(r: ClubRow, v: View, v0: View): void {
+export function writeBack(r: ClubRow, v: View, v0: View): void {
   const rc = r.rc, o = r.start?.obj;
   if (v.name !== v0.name) {
     if (rc) {

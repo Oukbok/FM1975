@@ -16,6 +16,7 @@ import { ALL_POSITIONS } from '../../types';
 import { ClubLabel } from '../ClubPicker';
 import { SortTh, useSort } from '../TableEditor';
 import { clubRef } from '../clubRef';
+import { BulkBar, useMarks, type BulkField } from '../BulkBar';
 import { clubAtStart, legendCountry, LegendFace, LegendFlag, starNum } from './legendBits';
 
 const PAGE = 150;
@@ -30,9 +31,24 @@ export const EMPTY_FILTER: ListFilter = { q: '', country: '', pos: '', decade: '
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-export function LegendList({ ds, rows, sel, onSelect, startYear, filter, setFilter, onAdd }: {
+const FOOT = [{ value: 'right', label: 'rechts' }, { value: 'left', label: 'links' }, { value: 'both', label: 'beidfüßig' }];
+
+/** Felder der Massenänderung (Mockup 10). Sterne ziehen das Potenzial mit (`changed` in Legends.tsx). */
+function bulkFields(countries: string[]): BulkField<LegendDef>[] {
+  return [
+    { key: 'stars', label: 'Sterne', num: { min: 0.5, max: 5, step: 0.5, fmt: (v) => `${String(v).replace('.', ',')} ★` }, get: (l) => (l.stars != null ? starNum(l.stars) : undefined), set: (l, v) => { l.stars = Number(v); } },
+    { key: 'height', label: 'Größe (cm)', num: { min: 150, max: 210, step: 1 }, get: (l) => l.height, set: (l, v) => { l.height = Number(v); } },
+    { key: 'spawnYear', label: 'Erscheinungsjahr', num: { min: 1900, max: 2100, step: 1 }, get: (l) => l.spawnYear, set: (l, v) => { l.spawnYear = Number(v); } },
+    { key: 'country', label: 'Land', options: countries.map((c) => ({ value: c, label: legendCountry(c) })), get: (l) => l.country, set: (l, v) => { l.country = String(v); } },
+    { key: 'pos', label: 'Position', options: (ALL_POSITIONS as string[]).map((p) => ({ value: p, label: p })), get: (l) => l.pos, set: (l, v) => { l.pos = v as LegendDef['pos']; } },
+    { key: 'foot', label: 'Fuß', options: FOOT, get: (l) => l.foot, set: (l, v) => { l.foot = v as LegendDef['foot']; } },
+  ];
+}
+
+export function LegendList({ ds, rows, sel, onSelect, startYear, filter, setFilter, onAdd, onBulk, onBulkDelete }: {
   ds: Dataset; rows: LegendDef[]; sel: number | null; onSelect: (i: number) => void; startYear: number;
   filter: ListFilter; setFilter: (f: ListFilter) => void; onAdd: () => void;
+  onBulk: () => void; onBulkDelete: (ids: Set<string>) => void;
 }) {
   const [all, setAll] = useState(false);
   const { sort, toggle, sorted } = useSort();
@@ -66,6 +82,8 @@ export function LegendList({ ds, rows, sel, onSelect, startYear, filter, setFilt
   // Gewählter Eintrag (z. B. nach einem Sprung aus der Suche) liegt hinter Zeile 150: alle zeigen.
   const page = all || shown.findIndex((x) => x.i === sel) >= PAGE ? shown : shown.slice(0, PAGE);
   const active = Object.values(filter).some(Boolean);
+  const { marks, toggle: mark, allOn, toggleAll, clear } = useMarks(shown.map((x) => x.l.id));
+  const marked = rows.filter((l) => marks.has(l.id));
 
   return (
     <>
@@ -83,13 +101,15 @@ export function LegendList({ ds, rows, sel, onSelect, startYear, filter, setFilt
       </div>
       <div className="ed-fcount">
         <b>{rows.length}</b><span>Starspieler{active ? ` · ${shown.length} im Filter` : ''}</span>
+        {!marked.length && <span className="ed-hint ed-mark-hint">Kästchen markiert, Umschalt+Klick einen Bereich</span>}
         {active && <button type="button" className="ed-link" onClick={() => setFilter(EMPTY_FILTER)}>Filter zurücksetzen</button>}
       </div>
       <div className="ed-tscroll">
         <table className="ed-table ed-rows ed-legend-list">
-          <colgroup><col /><col className="c-pos" /><col className="c-land" /><col className="c-jg" /><col className="c-st" /><col className="c-club" /></colgroup>
+          <colgroup><col className="c-mk" /><col /><col className="c-pos" /><col className="c-land" /><col className="c-jg" /><col className="c-st" /><col className="c-club" /></colgroup>
           <thead>
             <tr>
+              <th className="ed-mk"><button type="button" className={`chk ${allOn ? 'on' : ''}`} aria-label="alle im Filter markieren" title="alle im Filter markieren" data-act="mark-all" onClick={toggleAll} /></th>
               <SortTh k="name" label="Name" sort={sort} onSort={toggle} />
               <SortTh k="pos" label="Pos." sort={sort} onSort={toggle} />
               <SortTh k="country" label="Land" sort={sort} onSort={toggle} />
@@ -102,7 +122,8 @@ export function LegendList({ ds, rows, sel, onSelect, startYear, filter, setFilt
             {page.map(({ l, i }) => {
               const at = clubAtStart(l, startYear);
               return (
-                <tr key={`${l.id}-${i}`} data-rowid={l.id} data-stars={l.stars ?? ''} className={i === sel ? 'sel' : ''} onClick={() => onSelect(i)}>
+                <tr key={`${l.id}-${i}`} data-rowid={l.id} data-stars={l.stars ?? ''} className={`${i === sel ? 'sel' : ''} ${marks.has(l.id) ? 'marked' : ''}`} onClick={() => onSelect(i)}>
+                  <td className="ed-mk" onClick={(e) => { e.stopPropagation(); mark(l.id, e.shiftKey); }}><button type="button" className={`chk ${marks.has(l.id) ? 'on' : ''}`} aria-label="markieren" data-act="mark" /></td>
                   <td><span className="ed-nm"><LegendFace ds={ds} l={l} size={30} /><span className="ed-nm-t">{l.firstName} {l.lastName}</span></span></td>
                   <td><PosTag pos={l.pos} compact /></td>
                   <td title={legendCountry(l.country)}><span className="ed-land"><LegendFlag code={l.country} /><span className="ed-land-n">{legendCountry(l.country)}</span><span className="ed-land-c">{l.country}</span></span></td>
@@ -118,7 +139,9 @@ export function LegendList({ ds, rows, sel, onSelect, startYear, filter, setFilt
         {!shown.length && <div className="ed-empty">Kein Starspieler passt zum Filter.</div>}
         {page.length < shown.length && <button type="button" className="b3 b3-s ed-more" data-act="table-more" onClick={() => setAll(true)}>Alle {shown.length} zeigen</button>}
       </div>
-      <div className="ed-lfoot">
+      {marked.length > 0 && <BulkBar rows={marked} fields={bulkFields(countries)} noun={['Starspieler', 'Starspieler']} onApply={onBulk} onClear={clear}
+        onDelete={() => { onBulkDelete(new Set(marked.map((l) => l.id))); clear(); }} />}
+      <div className="ed-lfoot" hidden={marked.length > 0}>
         <button type="button" className="b3 b3-s" data-act="legend-add" onClick={onAdd}><Icon name="plus" size={15} /> Neuer Starspieler</button>
         <span className="ed-hint">Klick auf eine Zeile öffnet die Karteikarte.</span>
       </div>

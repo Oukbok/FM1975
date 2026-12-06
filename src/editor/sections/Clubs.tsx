@@ -78,7 +78,7 @@ export function ClubsSection({ ds, onChange }: { ds: Dataset; onChange: () => vo
               <p>IDs eingebauter Vereine bleiben fest: Spielstände, Wappen, Trikots und Laufbahnen hängen an ihnen. Bitte nur erfundene Vereinsnamen eintragen (Stadt + Farbe o. Ä.).</p>
             </div>
           </div>
-          <ClubList ds={ds} sel={cur?.id ?? null} onSelect={(r) => setSel(r.id)} filter={{ ...filter, year }} setFilter={setFilter} onAdd={add} />
+          <ClubList ds={ds} sel={cur?.id ?? null} onSelect={(r) => setSel(r.id)} filter={{ ...filter, year }} setFilter={setFilter} onAdd={add} onBulk={onChange} onBulkDeleted={() => { setSel(null); onChange(); }} />
         </div>
       </div>
       <div className="ed-box ed-rec-card">

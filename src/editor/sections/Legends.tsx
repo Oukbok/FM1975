@@ -79,7 +79,8 @@ export function LegendsSection({ ds, onChange }: P) {
             <StarFileBar ds={ds} onChange={onChange} />
             <BackstoryBar ds={ds} onChange={onChange} />
           </div>
-          <LegendList ds={ds} rows={rows} sel={sel} onSelect={setSel} startYear={year} filter={filter} setFilter={setFilter} onAdd={add} />
+          <LegendList ds={ds} rows={rows} sel={sel} onSelect={setSel} startYear={year} filter={filter} setFilter={setFilter} onAdd={add}
+            onBulk={changed} onBulkDelete={(ids) => { const id = cur?.id; for (let i = rows.length - 1; i >= 0; i--) if (ids.has(rows[i].id)) rows.splice(i, 1); const k = id && !ids.has(id) ? rows.findIndex((l) => l.id === id) : -1; setSel(k >= 0 ? k : rows.length ? 0 : null); changed(); }} />
         </div>
       </div>
       <div className="ed-box ed-rec-card">
