@@ -244,9 +244,24 @@ export function flagAt(info: CountryInfo, iso: string | null = flagDate): FlagSp
 
 /** Anzeigedaten eines Landes (unbekannte Länder: neutrale Flagge, Kürzel aus dem Namen); `flag` = Flagge zum Spieldatum. */
 export function countryInfo(name: string): CountryInfo {
-  const info = COUNTRY_INFO[name];
+  const info = COUNTRY_INFO[name] ?? COUNTRY_INFO[flagKeyOf(name) ?? ''];
   if (!info) return { name, code: name.slice(0, 3).toUpperCase(), flag: { kind: 'plain', bg: '#5a636f' } };
   return info.eras ? { ...info, flag: flagAt(info) } : info;
+}
+
+/** Schlüssel zu einem Anzeigenamen („Dänemark“ → Daenemark, „DDR (bis 1990)“ → DDR) oder Kürzel
+ *  („DEN“); null = unbekannt. Damit findet jede Stelle die Flagge, auch wenn sie den angezeigten
+ *  Namen statt des Schlüssels übergibt (Fehler 12/2026: Dänemark im Editor ohne Flagge). */
+let byDisplay: Record<string, string> | null = null;
+export function flagKeyOf(name: string): string | null {
+  if (!name) return null;
+  if (COUNTRY_INFO[name]) return name;
+  if (!byDisplay) {
+    byDisplay = {};
+    for (const [k, v] of Object.entries(COUNTRY_INFO)) if (!byDisplay[v.name]) byDisplay[v.name] = k;
+  }
+  const base = name.replace(/\s*\(.*\)$/, '').trim();
+  return byDisplay[name] ?? (COUNTRY_INFO[base] ? base : byDisplay[base]) ?? countryOfNat(name.toUpperCase());
 }
 
 /** Land (Schlüssel) zu einem Nationalitätskürzel (GER, ENG, BRA …); null = unbekannt. */
