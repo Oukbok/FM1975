@@ -75,3 +75,8 @@ Verbindliche Typen: `src/data/dataset/schema.ts`. Anwenden: `src/data/dataset/ap
 - `node scripts/run-ts.mjs tests/dataset-test.ts` – Standard-Datensatz exportieren/anwenden; Spielerbilder (Zuordnung, Verwerfen ungültiger), Datei Export → Import verlustfrei, Fehlermeldungen, gzip, IDs.
 - `node tests/editor-ui.mjs` – Editor im Browser: alle Bereiche, Umbenennen, Trikot, Prüfen, Export, Speichern, Sichtbarkeit im Spiel.
 - `node tests/dataset-lib.mjs` – Bibliothek + Spielerbilder: Neu, Porträt hochladen/zuschneiden (Spieler + Legende), Speichern, Im Spiel verwenden, Export → Löschen → Import (Doppel, kaputte Datei), aktiver Datensatz im Hauptmenü und Assistenten, Spielerbild in Kaderliste und Profil (Vorbereitung `tests/portrait-prep.ts`). Teil von `npm run test:editor`.
+
+
+## `removed` (optional, ab 12/2026)
+
+Liste bewusst gelöschter eingebauter Einträge: `legend:<id>`, `club:<land>:<id>`, `season:<land>:<jahr>`, `pool:<stadt>`. Beim Öffnen im Editor und beim Anwenden im Spiel ergänzt `upgradeDataset` (`src/data/dataset/upgrade.ts`) alles Eingebaute, das im Datensatz fehlt (neue Starspieler, Vereine, Saisons, Amateur-Städte) – außer diesen Einträgen. Eigene Werte vorhandener Einträge bleiben unverändert. Der Editor pflegt die Liste beim Löschen selbst.

@@ -5,6 +5,7 @@
 // Zeilen der Liste, Ligen je Saison, Startaufstellung 1975/76, Anlegen/Löschen.
 // Spiegeln der Namen/Farben zwischen Start und Weltdaten: ../../clubMirror.ts.
 // =============================================================================
+import { markRemoved } from '../../../data/dataset/upgrade';
 import type { Dataset } from '../../../data/dataset/schema';
 import type { RealClub, SeasonRow } from '../../../data/world/types';
 import { realClubName } from '../../../data/world/index';
@@ -141,6 +142,7 @@ export function addClub(ds: Dataset, cc: string): string {
 
 /** Verein ganz entfernen: Weltdaten, alle Saisons, Startaufstellung, Wappen, Trikots. */
 export function deleteClub(ds: Dataset, r: ClubRow): void {
+  markRemoved(ds, `club:${r.cc}:${r.id}`);
   const e = ds.worldData?.[r.cc];
   if (e) {
     e.clubs = e.clubs.filter((c) => c.id !== r.id);

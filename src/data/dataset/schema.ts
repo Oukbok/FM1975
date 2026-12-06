@@ -174,6 +174,11 @@ export interface Dataset {
    * `off`, `moveEvery` (Jahre je Station), `freeShare`/`freeShareBosman` (Anteil ablösefreier Wechsel). Fehlt = Standard.
    */
   backstory?: import('../../game/backstoryRules').BackstoryRules;
+  /**
+   * Bewusst gelöschte eingebaute Einträge (Editor), damit `upgradeDataset` (upgrade.ts) sie beim
+   * Ergänzen neuer Spieldaten nicht zurückholt: `legend:<id>`, `club:<land>:<id>`, `season:<land>:<jahr>`, `pool:<stadt>`.
+   */
+  removed?: string[];
   /** Amateur-Pool (data/poolTowns.ts): Städte, aus denen Nachrücker entstehen. Fehlt = eingebaute Liste. */
   poolTowns?: PoolTown[];
   economy: {

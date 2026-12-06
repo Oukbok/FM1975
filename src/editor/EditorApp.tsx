@@ -8,6 +8,7 @@ import { activeDatasetChoice, datasetFileName, downloadDataset, freeDatasetId, l
 import { loadWork, loadWorkState, saveWork, saveWorkState } from './store';
 import { HomeSection, type Msg } from './sections/Home';
 import { checkDataset, Issue } from './validate';
+import { upgradeDataset } from '../data/dataset/upgrade';
 import { ClubsSection } from './sections/Clubs';
 import { EuropeSection } from './sections/Europe';
 import { CompetitionsSection } from './sections/Competitions';
@@ -80,6 +81,9 @@ export default function EditorApp() {
   useEffect(() => {
     Promise.all([loadWork(), loadWorkState()]).then(([w, st]) => {
       const d = w ?? freshFromBuiltin(); dsRef.current = d; hist.current = new EditHistory(() => JSON.stringify(dsRef.current));
+      // Alte Kopie: neue Spieldaten ergänzen (data/dataset/upgrade.ts), Arbeitskopie gleich sichern.
+      const added = w ? upgradeDataset(d, builtinDataset()) : 0;
+      if (added) { void saveWork(d); setMsg({ kind: 'info', text: `Datensatz um ${added.toLocaleString('de-DE')} neue Einträge des Spiels ergänzt (z. B. Starspieler, Vereine, Saisons). Deine Änderungen bleiben erhalten.` }); }
       dirtyRef.current = !!(w && st.dirty); setDirtyS(dirtyRef.current); setDs(d);
     });
   }, []);
@@ -101,6 +105,8 @@ export default function EditorApp() {
 
   /** Arbeitskopie ersetzen (Laden/Neu/Speichern unter); `unsaved` = weicht von der Bibliothek ab. */
   const replace = (d: Dataset, text: string, unsaved = false) => {
+    const added = upgradeDataset(d, builtinDataset());
+    if (added) text += ` Ergänzt um ${added.toLocaleString('de-DE')} neue Einträge des Spiels.`;
     dsRef.current = d; touchClubIndex();
     setDs(d); setGen((g) => g + 1); setIssues(null); setNav((n) => ({ target: null, nonce: n.nonce + 1 })); setMsg({ kind: 'info', text });
     hist.current?.reset();
