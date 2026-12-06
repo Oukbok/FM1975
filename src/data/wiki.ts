@@ -579,11 +579,11 @@ Unter **Namen › Vornamen je Jahrgang** legst du je Herkunft fest, welche Vorna
     id: 'squad-table',
     category: 'squad',
     title: 'Kader-Tabelle',
-    keywords: ['kader', 'tabelle', 'spalten', 'ovr', 'sterne', 'form', 'fitness', 'sortieren'],
+    keywords: ['kader', 'tabelle', 'spalten', 'ovr', 'sterne', 'form', 'fitness', 'sortieren', 'gehalt', 'vertrag', 'marktwert', 'planung'],
     body: `## Kader als Tabelle
-Der Kader-Bildschirm zeigt die Mannschaft als **Tabelle wie im Transfermarkt**: Gesicht, Name und darunter die Stammposition, dazu Nation, Positionen, Stärke, Potenzial, Zustand (Form, Frische, Fitness, Moral), Kaderstatus, Spiele und Tore. Jede Spaltenüberschrift sortiert, ein zweiter Klick dreht die Reihenfolge um.
+Der Kader-Bildschirm zeigt die Mannschaft als **Tabelle wie im Transfermarkt**: Gesicht, Name und darunter die Stammposition, dazu Nation, Positionen, Stärke, Potenzial, Form, Moral, Kaderstatus, Spiele und Tore und für die **Kaderplanung** Gehalt, Vertragsende (Jahr, rot, wenn der Vertrag in den nächsten zwölf Monaten endet) und Marktwert. Jede Spaltenüberschrift sortiert, ein zweiter Klick dreht die Reihenfolge um.
 
-**Spieltagskader:** Unter dem Namen steht „Startelf“ oder „Bank“, wenn der Spieler im aktuellen Spieltagskader steht. **Rückennummer:** Ein Klick auf die Zahl ganz links vergibt sie neu (bei einer belegten Nummer tauschen die beiden Spieler). **Ausfall** zeigt nur Verletzungen, Sperren und Abstellungen aus der Jugend.
+**Spieltagskader:** Unter dem Namen steht „Startelf“ oder „Bank“, wenn der Spieler im aktuellen Spieltagskader steht. **Rückennummer:** Ein Klick auf die Zahl ganz links vergibt sie neu (bei einer belegten Nummer tauschen die beiden Spieler). **Ausfälle** stehen rot in der Unterzeile (verletzt mit Resttagen, Sperre mit Spielen), Abstellungen aus der Jugend als Marke am Namen. **Frische und Fitness** haben keine eigene Spalte mehr: Ist ein Spieler müde oder hat Trainingsrückstand, steht das Symbol (Batterie bzw. Hantel) klein am Namen – zeigen verrät den Wert.
 
 ## Rechtsklick auf Spieler
 Ein **Rechtsklick** auf einen Spieler – in Listen, Tabellen oder auf sein Gesicht – öffnet ein Menü mit den passenden Aktionen: Spielerprofil, Entwicklung, Vertrag, Medizin, bei eigenen Spielern **Transferliste** und **Zur Aufstellung**, bei fremden Spielern **Transferverhandlung**, dazu der Verein. Auf Touch-Geräten öffnet ein **langer Druck** dasselbe Menü.
