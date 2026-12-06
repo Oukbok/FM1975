@@ -10,6 +10,7 @@ import { ClubLink } from '../../../components/club/ClubLink';
 import type { Game } from '../../../game/state';
 import { TROPHY_CATS, trophiesOf, trophyFacts, trophyTally, type TrophyCat, type TrophyEntry, type TrophyShape } from '../../../game/trophyCabinet';
 import { InfoTip } from '../../../ui/InfoTip';
+import { DashHead } from '../../../ui/DashPage';
 import { TrophyImage } from './TrophyImage';
 
 const CAT_SHAPE: Record<TrophyCat, TrophyShape> = { liga: 'schale', pokal: 'pokal', kontinental: 'henkel', jugend: 'jugend', andere: 'halle' };
@@ -51,7 +52,7 @@ export function TrophyCabinet({ g, clubId, className = '' }: { g: Game; clubId: 
       </nav>
 
       <section className="card dbox tro-listbox">
-        <div className="dxh"><span className="dxh-title">Pokale<InfoTip k="erfolge" /></span>{list.length > 0 && <span className="dxh-right">{list.length}</span>}</div>
+        <DashHead title="Pokale" info="erfolge" right={list.length > 0 ? list.length : undefined} />
         <div className="dbox-body flush tro-listbody">
           {list.length ? (
             <table className="dtable tro-table">

@@ -7,7 +7,7 @@
 // =============================================================================
 import { type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react';
 import Icon, { type IconName } from '../components/Icon';
-import { InfoTip } from './InfoTip';
+import { InfoTip, useHeadTip } from './InfoTip';
 import type { InfoKey } from '../data/infoTexts';
 import type { Screen } from '../shell/navigation';
 import { openScreen } from './screenOpener';
@@ -19,6 +19,23 @@ export function DashPage({ children, rows = 2, className = '', pageRef }: { chil
 /** Klick im Box-Kopf, der einem eigenen Element gehört (i-Hilfe, Knopf, Link, Auswahl) – dann kein Sprung. */
 function headClickOwn(t: EventTarget | null): boolean {
   return t instanceof Element && !!t.closest('.itip, .itip-pop, .info-tip, button, a, input, [role=option], [role=tab], .sel3, .rseg, [data-club], [data-country], [data-pid]');
+}
+
+/** Box-Kopf. i-Hilfe ohne Symbol (Wunsch Pascal 6.12.2026): die Erklärung öffnet sofort beim Zeigen
+ *  auf den Kopf; ist der Kopf ein Link, steht das Ziel als letzte Zeile darin. */
+export function DashHead({ title, right, info, onTitle, titleTip }: { title: ReactNode; right?: ReactNode; info?: InfoKey; onTitle?: () => void; titleTip?: string }) {
+  const tip = useHeadTip<HTMLDivElement>({ k: info, extra: info && onTitle && titleTip ? `Klick: ${titleTip}` : undefined }, headClickOwn);
+  return (
+    <div ref={tip.ref} className={`dxh ${onTitle ? 'dxh-link' : ''} ${info ? 'dxh-info' : ''}`} {...tip.bind} {...(onTitle ? {
+      role: 'link', tabIndex: 0, title: info ? undefined : titleTip,
+      onClick: (e: MouseEvent<HTMLDivElement>) => { if (headClickOwn(e.target)) return; e.stopPropagation(); onTitle(); },
+      onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onTitle(); } },
+    } : {})}>
+      <span className="dxh-title">{title}{onTitle && <Icon name="navNext" size={13} className="dxh-arrow" />}</span>
+      {right != null && <span className="dxh-right">{right}</span>}
+      {tip.popup}
+    </div>
+  );
 }
 
 export function DashBox({
@@ -54,16 +71,7 @@ export function DashBox({
       onClick={onClick}
       aria-label={bare && typeof title === 'string' ? title : undefined}
     >
-      {!bare && (
-        <div className={`dxh ${onTitle ? 'dxh-link' : ''}`} {...(onTitle ? {
-          role: 'link', tabIndex: 0, title: titleTip,
-          onClick: (e: MouseEvent<HTMLDivElement>) => { if (headClickOwn(e.target)) return; e.stopPropagation(); onTitle(); },
-          onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onTitle(); } },
-        } : {})}>
-          <span className="dxh-title">{title}{onTitle && <Icon name="navNext" size={13} className="dxh-arrow" />}{info && <InfoTip k={info} />}</span>
-          {right != null && <span className="dxh-right">{right}</span>}
-        </div>
-      )}
+      {!bare && <DashHead title={title} right={right} info={info} onTitle={onTitle} titleTip={titleTip} />}
       <div className={`dbox-body ${flush ? 'flush' : ''}`}>{children}</div>
     </section>
   );
