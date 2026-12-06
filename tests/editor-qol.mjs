@@ -160,8 +160,12 @@ const tr0 = await page.locator('.ed-eucard tr[data-year]').count();
 await page.click('[data-act="eu-trend-add"]');
 if (await page.locator('.ed-eucard tr[data-year]').count() !== tr0 + 1) fail('Europa: Entwicklung nicht ergänzt');
 await page.screenshot({ path: `${outDir}/europe-country.png` });
-await page.locator('.ed-eu-list tr[data-key="@german"]').click();
-if (await page.locator('.ed-eucard [data-act="eu-ec-0"]').count() !== 1) fail('Europa: Karte Deutsche Starter fehlt');
+if (await euRows.count() < 40) fail(`Europa: nur ${await euRows.count()} Länder statt aller Weltdaten-Länder`);
+await page.locator('.ed-eu-list tr[data-key="Deutschland"]').click();
+if (await page.locator('.ed-eucard [data-act="eu-ec-0"]').count() !== 1) fail('Europa: Deutschland ohne Starter in der Karte');
+const deIn = page.locator('.ed-eucard [data-act="eu-base"]');
+await deIn.fill('70'); await deIn.press('Tab'); await page.waitForTimeout(150);
+if (+(await page.locator('.ed-eu-list tr[data-key="Deutschland"] td.num').first().innerText()) !== 70) fail('Europa: Niveau Deutschland nicht übernommen');
 await page.screenshot({ path: `${outDir}/europe.png` });
 
 await nav('leagues');

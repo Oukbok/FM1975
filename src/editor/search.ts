@@ -45,11 +45,11 @@ export function targetFor(ds: Dataset, path: Path, text?: string): { sec: Sec; t
   }
   if (top === 'amateurPools') { t.cc = String(a); const town = at(ds, ['amateurPools', a, b, 'town']); if (typeof town === 'string') t.id = town; }
   if (top === 'europe') {
-    if (a === 'splits') t.tab = 'splits';
-    else if (a === 'firstSeasonGerman') t.tab = 'german';
+    if (a === 'firstSeasonGerman') t.id = 'Deutschland';
     else if (a === 'countries' && typeof b === 'number') t.id = (at(ds, ['europe', 'countries', b, 'name']) as string) ?? t.id;
-    else if (a === 'trends') t.id = String(b);
+    else if (a === 'trends' || a === 'levels') t.id = String(b);
     else if (a === 'exclusions' && typeof b === 'number') t.id = (at(ds, ['europe', 'exclusions', b, 'country']) as string) ?? t.id;
+    else if (a === 'splits' && typeof b === 'number') t.id = (at(ds, ['europe', 'splits', b, 'from']) as string) ?? t.id;
   }
   if (top === 'competitions') {
     t.id = String(a);

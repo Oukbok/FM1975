@@ -119,6 +119,8 @@ export interface Dataset {
   europe: {
     countries: CountrySeed[];
     trends: Record<string, [number, number][]>;
+    /** Niveau 1975 der Länder ohne Eintrag in `countries` (Länderschlüssel → Niveau, z. B. Deutschland 68). Fehlt = eingebaut. */
+    levels?: Record<string, number>;
     splits: CountrySplit[];
     exclusions: { country: string; from: number; to: number }[];
     /** Europapokal-Starter der ersten Saison (comp = Wettbewerb). */

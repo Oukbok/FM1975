@@ -20,6 +20,7 @@ import { STAFF_BY_ID } from '../src/data/staff';
 import { DEEP_TOWNS } from '../src/data/world/deepTowns';
 import { leaguePreview, leaguesFor } from '../src/screens/newgame/clubPreview';
 import { cupName } from '../src/data/competitions/overrides';
+import { countryLevelOf } from '../src/game/worldCompose';
 import type { Club, Game, Player } from '../src/types';
 
 const results: { scen: string; what: string; ok: boolean; info: string }[] = [];
@@ -134,6 +135,7 @@ const ita75 = ds.worldData!.ita.seasons['1975'];
 ita75.euro = { ...ita75.euro, ec: ['ita-mailand-blau-schwarz'], uefa: (ita75.euro?.uefa ?? []).filter((x) => x !== 'ita-mailand-blau-schwarz') };
 const engSeed = ds.europe.countries.find((c) => c.name === 'England')!;
 engSeed.base -= 15;
+(ds.europe.levels ??= {}).Deutschland = 61; // Niveau eines Landes ohne Hintergrund-Eintrag
 // Chronik: 3-Punkte-Regel schon 1980/81; Amateur-Pool; Vorgeschichte aus
 ds.timeline.find((e) => e.id === 'threepoints-1995')!.season = '1980/81';
 ds.amateurPools!.ger = [{ town: 'Testdorf', region: 'west' }, { town: 'Probestadt', region: 'north' }, { town: 'Musterberg', region: 'south' }, ...ds.amateurPools!.ger.slice(0, 40)];
@@ -197,6 +199,7 @@ function checkClubBasics(g: Game, year: number) {
   check('Wettbewerb: Pokalname', cupName() === 'Testpokal', cupName());
   const ec = g.euroCups?.ec?.participantIds ?? [];
   check('Weltdaten: Europapokal-Starter', ec.includes('w_ita-mailand-blau-schwarz') && !ec.includes('w_ita-turin-schwarz-weiss'), ec.filter((x) => x.includes('ita')).join(','));
+  check('Länder: Niveau Deutschland (europe.levels)', countryLevelOf('ger', 1975) === 61, String(countryLevelOf('ger', 1975)));
   const engStr = (x: Game) => { const l = Object.values(x.euroClubs ?? {}).filter((c) => c.country === 'England').map((c) => c.strength); return l.reduce((a, b) => a + b, 0) / Math.max(1, l.length); };
   const g0 = start(null, 'fra', 1975);
   check('Länder: Niveau wirkt', engStr(g) < engStr(g0) - 5, `${engStr(g).toFixed(1)} vs. Standard ${engStr(g0).toFixed(1)}`);

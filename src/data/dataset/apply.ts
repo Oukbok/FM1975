@@ -10,7 +10,7 @@ import { registerLeagueOrigins } from '../world/leagues/origins';
 import { CLUB_SEEDS, SECOND_LIGA_NORD_SEEDS, SECOND_LIGA_SUED_SEEDS } from '../generate';
 import { DDR_LIGA_SEEDS, DDR_OBERLIGA_SEEDS } from '../ddr';
 import { CWC_CLUBS, EC_CLUBS, EURO_FIRST_SEASON_GERMAN, UEFA_CLUBS, EURO_FOREIGN_COUNT } from '../europe';
-import { COUNTRY_SEEDS, COUNTRY_SPLITS, COUNTRY_TRENDS, EURO_EXCLUSIONS } from '../worldSeed';
+import { COUNTRY_LEVELS, COUNTRY_SEEDS, COUNTRY_SPLITS, COUNTRY_TRENDS, EURO_EXCLUSIONS } from '../worldSeed';
 import { TIMELINE, seasonStartYear } from '../timeline';
 import { BASE_STRUCTURE, LEAGUE_REFORMS } from '../reforms';
 import { FACILITIES, FACILITY_BY_KEY } from '../../engine/infrastructure';
@@ -114,6 +114,7 @@ export function applyDataset(ds: Dataset | null): void {
   // Europa: Länder, Trends, Teilungen, Sperren; Starter der ersten Saison je Wettbewerb.
   replaceArray(COUNTRY_SEEDS, d.europe?.countries, base.europe.countries);
   replaceRecord(COUNTRY_TRENDS, d.europe?.trends, base.europe.trends);
+  replaceRecord(COUNTRY_LEVELS, { ...(base.europe.levels ?? {}), ...(d.europe?.levels ?? {}) }, {});
   replaceArray(COUNTRY_SPLITS, d.europe?.splits, base.europe.splits);
   replaceArray(EURO_EXCLUSIONS, d.europe?.exclusions, base.europe.exclusions);
   const euro = d.europe?.clubs?.length ? d.europe.clubs : base.europe.clubs;
