@@ -296,6 +296,7 @@
 [data-fs] .cmx-lt-row.head { font-size: var(--fs-xs); }
 
 /* 18-header.css */
+[data-fs] .hd-logo-name { font-size: 26px; }
 [data-fs] .hd-nav-item { font-size: var(--fs-xl); }
 [data-fs] .hd-balance-lbl { font-size: var(--fs-l); }
 [data-fs] .hd-balance-val { font-size: var(--fs-xl); }
