@@ -366,6 +366,7 @@ button.ed-issue:hover .ed-issue-go { color: var(--accent); }
 .ed-comp-times { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-top: 1px solid var(--border-soft); }
 .ed-comp-times:first-of-type { border-top: 0; }
 .ed-comp-slots .ed-sel { min-width: 140px; }
+.ed-comp-times .ed-table { width: auto; min-width: 420px; }
 .ed-comp-stages .ed-in, .ed-comp-stages button.sel3.sel3.ed-sel { min-width: 140px; }
 .ed-comp-stages td { vertical-align: middle; }
 @media (max-width: 1100px) { .ed-comp { flex-direction: column; } .ed-comp-list { width: 100%; max-height: 260px; } }

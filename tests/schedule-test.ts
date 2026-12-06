@@ -9,6 +9,7 @@
 //  B) Echte Saison 1975/76 + 1976/77 im Tagesablauf: tatsächlich gespielte Termine aller
 //     Vereine der eigenen Liga (Liga, Pokal inkl. Wiederholung, Europapokal), alles gespielt.
 //   npm run test:schedule [bisJahr]
+import { dayNum, daysOf, matchTimesAt } from '../src/data/matchTimes';
 import { createNewGame } from '../src/game/newGame';
 import { processDay, HEADLESS_UI } from '../src/game/day';
 import { Game } from '../src/game/state';
@@ -117,8 +118,11 @@ for (let y = 1975; y <= toYear; y++) {
     for (const comp of ['ec', 'cwc', 'uefa'] as EuroCompId[]) {
       const c = g.euroCups?.[comp]; const fmt = euroFormat(comp, y);
       if (!c || !fmt) continue;
-      const wrong = c.rounds.flatMap((r) => r.dates ?? [r.date]).filter((d) => wdOf(d) !== fmt.weekday);
-      check(wrong.length <= 2, `${tag}: ${comp} ${wrong.length} Termine abseits ${fmt.weekday} (${wrong.slice(0, 3).join(' ')}) Pokal ${cup.rounds.map((r) => (r.dates ?? [r.date]).join('+')).join(' ')}`);
+      // Spieltage laut data/matchTimes (Editor: Spieltage & Anstoßzeiten), Endspiel eigener Tag.
+      const times = matchTimesAt(comp, y);
+      const okDays = new Set([...daysOf(times.kickoffs), ...(times.final ? [dayNum(times.final.day)] : []), ...(daysOf(times.kickoffs).length ? [] : [fmt.weekday])]);
+      const wrong = c.rounds.flatMap((r) => r.dates ?? [r.date]).filter((d) => !okDays.has(wdOf(d)));
+      check(wrong.length <= 2, `${tag}: ${comp} ${wrong.length} Termine abseits ${[...okDays].join('/')} (${wrong.slice(0, 3).join(' ')}) Pokal ${cup.rounds.map((r) => (r.dates ?? [r.date]).join('+')).join(' ')}`);
     }
     // Terminwart über die Saison (Spiele gelten mit ihrem Datum als gespielt)
     const before = new Map(g.fixtures.map((m) => [m.id, m.date]));
