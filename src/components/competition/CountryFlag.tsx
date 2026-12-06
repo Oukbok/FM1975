@@ -4,7 +4,7 @@
 // (components/country/CountryProfileContext.tsx) – überall, auch in Links/Knöpfen/klickbaren Zeilen;
 // `noLink` schaltet das ab (z. B. Kopf des Länderprofils selbst).
 // =============================================================================
-import { COUNTRY_INFO, countryInfo, countryOfNat, type Canton, type FlagMark } from '../../data/countryFlags';
+import { COUNTRY_INFO, countryInfo, countryOfNat, flagKeyOf, type Canton, type FlagMark } from '../../data/countryFlags';
 import type { ReactNode } from 'react';
 import { useFloatTip } from '../status/StatusTip';
 
@@ -112,7 +112,7 @@ export function CountryFlag({ country, height = 16, noLink = false }: { country:
   }
   if (f.marks) body = <>{body}{f.marks.map((m, i) => <MarkPart key={i} m={m} />)}</>;
   return (
-    <svg className="cflag" data-country={noLink ? undefined : country} width={height * 1.5} height={height} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={countryInfo(country).name}>
+    <svg className="cflag" data-country={noLink ? undefined : flagKeyOf(country) ?? country} width={height * 1.5} height={height} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={countryInfo(country).name}>
       <g opacity={0.88}>{body}</g>
       {/* Dünner Rand (Token --flag-edge: dunkel auf Papier, hell auf dunklen Bühnen) – Weiß bleibt sichtbar. */}
       <rect className="cflag-edge" x={0.5} y={0.5} width={w - 1} height={h - 1} fill="none" vectorEffect="non-scaling-stroke" />
