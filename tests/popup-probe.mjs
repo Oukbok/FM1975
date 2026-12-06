@@ -36,7 +36,7 @@ export async function loadSave(page, url, file) {
 /** Rahmen-Selektoren: das jeweils oberste sichtbare Fenster. Reihenfolge = Vorrang. */
 export const FRAME_SEL = [
   '.pcm', '.itip-pop', '.sv-pop', '.ms-dialog', '.tm-cs',
-  '.ptk-book', '.ps-panel', '.tw-panel', '.si-window', '.rv', '.gb-stage', '.cr-root .cr-card',
+  '.ptk-book', '.ps-panel', '.tw-panel', '.bfw', '.rv', '.gb-stage', '.cr-root .cr-card',
   '.modal', '.dr-root', '.pm-root', '.cr-root', '.gb-root', '.reveal-overlay > *',
 ];
 

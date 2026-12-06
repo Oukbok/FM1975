@@ -1,0 +1,135 @@
+/* =============================================================================
+   SAISON-BRIEFING — Fenster „Seitenreiter“ (Variante 6 der Mockups, Wunsch Pascal
+   6.12.2026; views/office/BriefingModal.tsx, briefing/BriefingParts.tsx, TasksPanel.tsx).
+   Papierfenster wie der Spielbericht (.mrs): Maße im Raster 1920 × 1080, zoom bringt
+   sie auf die Designfläche 2560 × 1440. Links dunkelblaue Leiste mit Wappen, Saison
+   und senkrechten Reitern, rechts Kopf, Inhalt und Fuß. Feste Fenstergröße, Listen
+   scrollen in ihren Boxen. Keine farbigen Ränder oben/links an Karten, Zeilen mit
+   feiner Linie + Zebrastreifen, Fotos schwarzweiß. Keine Schlagzeile der Saison.
+   ============================================================================= */
+.si-root.is-window {
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(var(--deep-rgb), 0.78); backdrop-filter: blur(6px);
+}
+.bfw {
+  zoom: 1.3333; position: relative; display: flex; width: 1760px; max-width: 100%; height: 980px; max-height: 100%;
+  background: var(--desk-paper, var(--paper-sheet)); color: var(--text); font-family: var(--font-ui);
+  border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--desk-shadow, var(--shadow-lg));
+  overflow: hidden; animation: modalIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.bfw.from-intro { animation: si-window-in 0.55s cubic-bezier(.2,.7,.2,1) both; }
+.bfw svg.game-icon { width: auto; height: auto; }
+
+/* --- Leiste links --- */
+.bfw-side { flex: none; width: 300px; display: flex; flex-direction: column; padding-top: 28px; background: var(--navy); color: var(--navy-ink); }
+.bfw-crest { display: inline-flex; padding: 0 28px 14px; color: var(--navy-ink); }
+.bfw-season { padding: 0 28px; font-family: var(--font-display); font-size: 56px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.bfw-club { padding: 8px 28px 22px; font-family: var(--font-display); font-size: 21px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--navy-ink-2);
+  border-bottom: 1px solid rgba(var(--navy-ink-rgb), 0.12); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bfw-tabs { display: flex; flex-direction: column; }
+.bfw-tab {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 15px 28px; margin: 0;
+  background: transparent; border: 0; border-bottom: 1px solid rgba(var(--navy-ink-rgb), 0.07); border-radius: 0;
+  font-family: var(--font-display); font-size: 18px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; text-align: left;
+  color: var(--navy-ink-2); cursor: pointer;
+}
+.bfw-tab em { font-style: normal; font-family: var(--font-ui); font-size: 14px; font-weight: 600; letter-spacing: 0; }
+.bfw-tab:hover { color: var(--navy-ink); background: rgba(var(--navy-ink-rgb), 0.04); }
+/* Aktiver Reiter: Fläche + Akzentstrich innen (Auswahl, keine Karte mit farbigem Rand) */
+.bfw-tab.on { color: var(--navy-ink); background: rgba(var(--navy-ink-rgb), 0.08); box-shadow: inset 4px 0 0 var(--club-accent-dark, var(--accent)); }
+.bfw-era { margin-top: auto; padding: 20px 28px; font-size: 14px; line-height: 1.45; color: var(--navy-ink-2); }
+.bfw-era b { display: block; margin-bottom: 4px; font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--navy-ink); }
+
+/* --- rechte Seite --- */
+.bfw-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bfw-head { flex: none; display: flex; align-items: center; gap: 18px; height: 58px; padding: 0 10px 0 26px; background: var(--navy); color: var(--navy-ink); }
+.bfw-t { font-family: var(--font-display); font-size: 23px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; white-space: nowrap; }
+.bfw-c { flex: 1; min-width: 0; font-family: var(--font-display); font-size: 17px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: var(--navy-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bfw-close { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); color: var(--navy-ink); cursor: pointer; }
+.bfw-close:hover { background: rgba(var(--navy-ink-rgb), 0.12); }
+
+.bfw-body { flex: 1; min-height: 0; padding: 22px 26px; overflow-y: auto; font-size: 15px; line-height: 1.45; }
+.bfw-body.tab-overview, .bfw-body.tab-tasks { overflow: hidden; }
+.bfw-foot { flex: none; display: flex; align-items: center; gap: 14px; height: 72px; padding: 0 26px; border-top: 1px solid var(--border-soft); }
+.bfw-foot .bf-foot-hint { margin-right: auto; font-size: 14px; color: var(--text-3); }
+.bfw-foot .b3 { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; padding: 10px 22px; }
+.bfw-foot .bf-continue { padding: 10px 40px; }
+
+/* --- Boxen mit dunkelblauem Kopf (wie DashBox) --- */
+.bfw-box { display: flex; flex-direction: column; min-height: 0; background: var(--paper-sheet); border-radius: var(--radius-sm); box-shadow: var(--desk-shadow-dark, var(--shadow-sm)); overflow: hidden; }
+.bfw-boxh { flex: none; display: flex; align-items: center; gap: 10px; height: 40px; margin: 0; padding: 0 16px; background: var(--navy); color: var(--navy-ink);
+  font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; white-space: nowrap; }
+.bfw-boxh .r { margin-left: auto; font-family: var(--font-ui); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--navy-ink-2); }
+.bfw-boxb { flex: 1; min-height: 0; overflow-y: auto; }
+.bfw-k { display: block; font-family: var(--font-display); font-size: 13px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-3); }
+
+/* Fotos schwarzweiß (wie Zeitung und Lesebereich) */
+.bfw .bf2-photo img { filter: grayscale(1) contrast(1.05); }
+
+/* --- Überblick: Kennzahlen-Leiste, darunter zwei Boxen --- */
+.bfw-ov { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 18px; }
+.bfw-ov.no-facts { grid-template-rows: minmax(0, 1fr); }
+.bfw-facts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--paper-sheet); border-radius: var(--radius-sm); box-shadow: var(--desk-shadow-dark, var(--shadow-sm)); }
+.bfw-fact { min-width: 0; display: flex; flex-direction: column; padding: 12px 18px; border-right: 1px solid var(--border-soft); }
+.bfw-fact:last-child { border-right: 0; }
+.bfw-fact small { font-family: var(--font-display); font-size: 13px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-3); }
+.bfw-fact b { margin-top: 2px; font-family: var(--font-display); font-size: 26px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bfw-fact.goal b { color: var(--accent); }
+.bfw-fact span { font-size: 13.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.bfw-rows > *, .bfw .si-tasks > li { border-bottom: 1px solid var(--border-soft); }
+.bfw-rows > :nth-child(even), .bfw .si-tasks > li:nth-child(even) { background: var(--row-zebra); }
+.bfw-hl { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 14px; padding: 10px 16px; }
+.bfw-hl .bf2-photo { width: 128px; height: 72px; }
+.bfw-hl b { display: block; margin: 1px 0 3px; font-size: 17px; font-weight: 700; color: var(--text); }
+.bfw-hl p { margin: 0; font-size: 14.5px; line-height: 1.36; color: var(--text-2); }
+
+/* Aufgaben + Epochen-Tipps als Zeilen */
+.bfw .si-tasks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.bfw .si-task { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 16px; background: transparent; border: 0; border-radius: 0; }
+.bfw .si-tasks > li.si-task { border-bottom: 1px solid var(--border-soft); }
+.bfw .si-level { padding: 0; border: 0; border-radius: 0; font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-3); }
+.bfw .si-level.lv-dringend { color: var(--neg); }
+.bfw .si-level.lv-wichtig { color: var(--text-2); }
+.bfw .si-task-title { font-size: 17px; font-weight: 700; color: var(--text); }
+.bfw .si-task-text { font-size: 14.5px; line-height: 1.36; color: var(--text-2); margin-bottom: 5px; }
+.bfw .si-era-rows > li:nth-child(even) { background: transparent; }
+.bfw .si-era-rows > li:nth-child(odd) { background: var(--row-zebra); }
+.bfw .si-jump, .bfw .si-where {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 4px 10px; align-self: flex-start;
+  background: var(--paper-sheet); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-family: var(--font-display); font-size: 15px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text); cursor: pointer;
+}
+.bfw .si-where { cursor: default; color: var(--text-3); }
+.bfw .si-jump:hover { border-color: var(--accent); }
+.bfw .bf-empty { padding: 16px; }
+
+/* --- Reiter „Aufgaben & Tipps“ --- */
+.bfw .si-tasks-tab { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px; align-items: stretch; }
+.bfw .si-tips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+.bfw .si-tip { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; background: transparent; border: 0; border-radius: 0; border-bottom: 1px solid var(--border-soft); }
+.bfw .si-tip:nth-child(odd) { border-right: 1px solid var(--border-soft); }
+.bfw .si-tip h3 { margin: 0; font-family: var(--font-ui); font-size: 17px; font-weight: 700; letter-spacing: 0; }
+.bfw .si-tip p { margin: 0; font-size: 14.5px; line-height: 1.38; color: var(--text-2); }
+.bfw .si-tip-you b { color: var(--text); }
+
+/* --- Reiter Fußball / Gesellschaft: Karten mit Foto --- */
+.bfw .bf-items { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.bfw .bf-item { padding: 0 0 14px; gap: 4px; background: var(--paper-sheet); border: 0; border-radius: var(--radius-sm); box-shadow: var(--desk-shadow-dark, var(--shadow-sm)); overflow: hidden; }
+.bfw .bf-item .bf2-photo { height: 150px; border-radius: 0; flex: none; margin-bottom: 8px; }
+.bfw .bf-item > :not(.bf2-photo) { margin-left: 16px; margin-right: 16px; }
+.bfw .bf-item h3 { font-size: 18px; }
+.bfw .bf-item p { font-size: 15px; }
+.bfw .bf-kicker { color: var(--text-3); font-weight: 600; }
+.bfw .bf-ingame b { color: var(--text); }
+
+/* --- Reiter Damals & heute / Neu im Spiel --- */
+.bfw .bf-diff-head { top: -22px; background: var(--paper-sheet); color: var(--text-3); }
+.bfw .bf-diff-head span:nth-child(2) { color: var(--text-2); }
+.bfw .bf-diff-group h4, .bfw .bf-sec-title { color: var(--text-3); }
+.bfw .bf-diff-row:nth-child(even) { background: var(--row-zebra); }
+.bfw .bf-changes .bf-sec { background: var(--paper-sheet); box-shadow: var(--desk-shadow-dark, var(--shadow-sm)); border-radius: var(--radius-sm); padding: 12px 16px 4px; }
+.bfw .bf-change:last-child { border-bottom: 0; }
+.bfw .bf-where { border-radius: var(--radius-sm); }
+.bfw .bf-changes .bf-sec-title { margin-bottom: 2px; }
+.bfw .bf-where { font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-2); }

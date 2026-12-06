@@ -89,10 +89,10 @@ export async function skipIntro(page) {
 /** Schließt das Saison-Briefing-Fenster (inkl. Auftakt-Animation), falls es offen ist. */
 export async function closeBriefing(page) {
   await skipIntro(page);
-  const btn = page.locator('.bf-modal .bf-continue');
+  const btn = page.locator('.bfw .bf-continue');
   try { await btn.waitFor({ state: 'visible', timeout: 4000 }); } catch { return false; }
   await btn.click();
-  await page.locator('.bf-modal').waitFor({ state: 'detached', timeout: 4000 }).catch(() => {});
+  await page.locator('.bfw').waitFor({ state: 'detached', timeout: 4000 }).catch(() => {});
   await closeBudget(page);
   return true;
 }

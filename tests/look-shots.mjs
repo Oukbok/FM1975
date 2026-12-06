@@ -36,7 +36,7 @@ const nav = async (main, sub) => {
 };
 
 await startNewGame(page, { keepBriefing: true });
-await page.waitForSelector('.bf-modal');
+await page.waitForSelector('.bfw');
 await page.waitForTimeout(300);
 await shot('01_briefing');
 await page.locator('.bf-continue').click();

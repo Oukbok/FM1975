@@ -41,7 +41,7 @@ async function loadSave(page, file) {
   await page.click('text=Spiel laden');
   await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
   await page.waitForTimeout(1500);
-  const bf = page.locator('.bf-modal .bf-continue');
+  const bf = page.locator('.bfw .bf-continue');
   if (await bf.isVisible().catch(() => false)) await bf.click();
 }
 async function goto(page, sub) {
@@ -232,7 +232,7 @@ const slotPos = (page, id) => slot(page, id).locator('.lu-card-pos').innerText()
     // Vorschau „Nächstes Spiel“ geschlossen → Kopfknopf öffnet sie wieder.
     { const pn = page.locator('.hd-continue.pm-next'); if (await pn.isVisible().catch(() => false)) { await pn.click().catch(() => {}); await page.waitForTimeout(600); } }
     if (await page.locator('button:has-text("Textmodus")').isVisible().catch(() => false)) { due = true; break; }
-    for (const sel of ['button:has-text("Überspringen")', 'button:has-text("Fortsetzen")', 'button:has-text("Schließen")', 'button:has-text("OK")', '.modal-close', '.bf-modal .bf-continue']) {
+    for (const sel of ['button:has-text("Überspringen")', 'button:has-text("Fortsetzen")', 'button:has-text("Schließen")', 'button:has-text("OK")', '.modal-close', '.bfw .bf-continue']) {
       const bt = page.locator(sel).first();
       if (await bt.isVisible().catch(() => false)) await bt.click().catch(() => {});
     }

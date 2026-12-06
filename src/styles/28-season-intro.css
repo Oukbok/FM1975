@@ -112,69 +112,7 @@
 .si-fact.goal b { color: var(--accent); }
 
 
-/* ---------------------------------------------------------------------------
-   Fenster (nach der Animation bzw. direkt)
-   --------------------------------------------------------------------------- */
-.si-window.bf-modal { max-width: none; zoom: 1.25; }
-.si-window { position: absolute; inset: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; animation: si-fade 0.3s ease-out both; }
-.si-window.from-intro { animation: si-window-in 0.55s cubic-bezier(.2,.7,.2,1) both; }
-.si-window.from-intro .si-head-season { animation: si-rise 0.6s 0.1s both; }
-
-.si-head { display: flex; align-items: center; gap: 22px; padding: 22px 40px 16px; border-bottom: 1px solid var(--border-soft); }
-.si-head-crest { display: inline-flex; flex: 0 0 auto; }
-.si-head-id { min-width: 0; flex: 1 1 auto; }
-.si-head-kicker { font-family: var(--font-display); font-size: 15px; font-weight: 500; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent); }
-.si-head-id h2 { margin: 4px 0 0; font-family: var(--font-display); font-weight: 500; font-size: 34px; letter-spacing: 1.5px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.si-head-season { font-family: var(--font-display); font-size: 58px; font-weight: 600; line-height: 1; color: var(--text-2); letter-spacing: 1px; padding-right: 56px; font-variant-numeric: tabular-nums; }
-.si-close { top: 24px; right: 30px; }
-
-.si-window .bf-tabs { padding: 0 36px; border-bottom: 1px solid var(--border-soft); }
-.si-body { overflow-y: auto; padding: 22px 40px 22px; }
-.si-foot { display: flex; align-items: center; gap: 14px; padding: 16px 40px 22px; border-top: 1px solid var(--border-soft); }
-.si-foot .bf-continue { padding: 12px 40px; font-size: var(--fs-xl); }
-
-/* Überblick: Ausgangslage | Das Wichtigste | Aufgaben, darunter Epochen-Band */
-.si-overview { display: grid; grid-template-columns: minmax(300px, 0.75fr) minmax(0, 1.5fr) minmax(0, 1.15fr); grid-template-rows: auto auto; gap: 22px 28px; align-items: start; }
-.si-ov-sit, .si-ov-tasks { background: var(--panel); border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 16px 18px; }
-.si-ov-main .bf-hl.compact { grid-template-columns: 1fr; }
-.si-ov-main .bf-hl.compact .bf-hl-item { padding: 10px 14px; }
-.si-sum { margin-left: auto; font-family: var(--font-ui); font-size: var(--fs-s); letter-spacing: 0; text-transform: none; color: var(--text-3); font-weight: 600; }
-.si-more { margin: 10px 0 0; display: inline-flex; align-items: center; gap: 8px; background: transparent; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 14px; color: var(--text-2); font-family: var(--font-display); font-size: var(--fs-m); letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
-.si-more:hover { border-color: var(--accent); color: var(--text); }
-
-.si-tasks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.si-task { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); background: var(--panel-2); }
-.si-task-ico { flex: 0 0 auto; display: inline-flex; padding-top: 2px; }
-.si-task-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
-.si-task-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.si-task-head b { font-size: var(--fs-l); color: var(--text); }
-.si-task-text { font-size: var(--fs-m); color: var(--text-2); line-height: 1.4; }
-.si-level { font-family: var(--font-display); font-size: var(--fs-xs); letter-spacing: 1.2px; text-transform: uppercase; padding: 1px 7px; border-radius: var(--r-l); border: 1px solid var(--border); color: var(--text-3); }
-.si-level.lv-dringend { border-color: var(--accent); color: var(--accent); }
-.si-level.lv-wichtig { color: var(--text-2); }
-
-.si-jump { align-self: flex-start; margin-top: 4px; padding: 3px 10px; background: transparent; border: 1px solid var(--border); border-radius: var(--r-l); color: var(--text-2); font: inherit; font-size: var(--fs-s); font-weight: 700; cursor: pointer; }
-.si-jump:hover { border-color: var(--accent); color: var(--text); }
-.si-where { align-self: flex-start; margin-top: 4px; font-size: var(--fs-s); font-weight: 700; color: var(--text-3); }
-
-.si-era-band { grid-column: 1 / -1; }
-.si-era-band .bf-sec-title { margin-bottom: 10px; }
-.si-era-name { margin-left: 6px; font-family: var(--font-ui); font-size: var(--fs-m); letter-spacing: 0; text-transform: none; color: var(--text-3); font-weight: 600; }
-.si-era-cards { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; }
-.si-era-card { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--border-soft); border-top: 2px solid var(--border); border-radius: var(--radius-sm); }
-.si-era-card header { display: flex; align-items: center; gap: 8px; }
-.si-era-card b { font-size: 15px; }
-.si-era-card p { margin: 0; font-size: var(--fs-m); color: var(--text-2); line-height: 1.4; flex: 1 1 auto; }
-
-/* Reiter „Aufgaben & Tipps“ */
-.si-tasks-tab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px; align-items: start; }
-.si-era-lead { margin-top: -4px; }
-.si-tips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.si-tip { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: var(--radius); }
-.si-tip header { display: flex; align-items: center; gap: 10px; }
-.si-tip h3 { margin: 2px 0 0; font-family: var(--font-ui); font-size: var(--fs-xl); font-weight: 800; letter-spacing: 0; }
-.si-tip p { margin: 0; color: var(--text-2); font-size: 15px; }
-.si-tip .bf-ingame { margin-top: 4px; }
+/* Fenster nach der Animation: 28-briefing-window.css (.bfw). */
 
 /* ---------------------------------------------------------------------------
    Keyframes

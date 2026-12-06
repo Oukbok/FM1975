@@ -702,8 +702,6 @@
 [data-fs] .gpl-price { font-size: var(--fs-m); }
 
 /* 27-briefing.css */
-[data-fs] .bf-head-id h2 { font-size: 30px; }
-[data-fs] .bf-tabs .tab { font-size: 17.6px; }
 [data-fs] .bf-count { font-size: var(--fs-s); }
 [data-fs] .bf-body { font-size: var(--fs-l); }
 [data-fs] .bf-foot-hint { font-size: var(--fs-s); }
@@ -713,10 +711,6 @@
 [data-fs] .bf-lead { font-size: var(--fs-l); }
 [data-fs] .bf-empty { font-size: 17.6px; }
 [data-fs] .bf-sec-title { font-size: 17.6px; }
-[data-fs] .bf-hl-title { font-size: 19px; }
-[data-fs] .bf-hl-text { font-size: var(--fs-l); }
-[data-fs] .bf-hl.compact .bf-hl-title { font-size: var(--fs-l); }
-[data-fs] .bf-hl.compact .bf-hl-text { font-size: var(--fs-m); }
 [data-fs] .bf-sit-row { font-size: 17.6px; }
 [data-fs] .bf-jump-btn { font-size: var(--fs-m); }
 [data-fs] .bf-item h3 { font-size: 20px; }
@@ -738,8 +732,6 @@
 [data-fs] .bf-arch-change { font-size: var(--fs-m); }
 [data-fs] .bf-arch-change small { font-size: var(--fs-s); }
 [data-fs] .bf-kicker { font-size: var(--fs-s); }
-[data-fs] .bf-hl.compact .bf-hl-title { font-size: 19px; }
-[data-fs] .bf-hl.compact .bf-hl-text { font-size: var(--fs-l); }
 [data-fs] .bf-arch-title { font-size: 19px; }
 [data-fs] .bf-arch-change { font-size: 17.6px; }
 [data-fs] .bf-arch-change small { font-size: var(--fs-m); }
@@ -757,22 +749,6 @@
 [data-fs] .si-club-name { font-size: 68px; }
 [data-fs] .si-fact small { font-size: var(--fs-l); }
 [data-fs] .si-fact b { font-size: var(--fs-3xl); }
-[data-fs] .si-head-kicker { font-size: 17.6px; }
-[data-fs] .si-head-id h2 { font-size: 34px; }
-[data-fs] .si-head-season { font-size: 58px; }
-[data-fs] .si-foot .bf-continue { font-size: var(--fs-xl); }
-[data-fs] .si-sum { font-size: var(--fs-s); }
-[data-fs] .si-more { font-size: var(--fs-m); }
-[data-fs] .si-task-head b { font-size: var(--fs-l); }
-[data-fs] .si-task-text { font-size: var(--fs-m); }
-[data-fs] .si-level { font-size: var(--fs-xs); }
-[data-fs] .si-jump { font-size: var(--fs-s); }
-[data-fs] .si-where { font-size: var(--fs-s); }
-[data-fs] .si-era-name { font-size: var(--fs-m); }
-[data-fs] .si-era-card b { font-size: 17.6px; }
-[data-fs] .si-era-card p { font-size: var(--fs-m); }
-[data-fs] .si-tip h3 { font-size: var(--fs-xl); }
-[data-fs] .si-tip p { font-size: 17.6px; }
 [data-fs] .si-next .bf-continue { font-size: var(--fs-2xl); }
 
 /* 28-stadium.css */
@@ -1212,6 +1188,37 @@
 [data-fs] .bfa-src { font-size: var(--fs-s); }
 [data-fs] .bfa-more-item small { font-size: var(--fs-s); }
 [data-fs] .bfa-more-item b { font-size: var(--fs-xl); }
+
+/* 28-briefing-window.css */
+[data-fs] .bfw-season { font-size: 56px; }
+[data-fs] .bfw-club { font-size: 21px; }
+[data-fs] .bfw-tab { font-size: 18px; }
+[data-fs] .bfw-tab em { font-size: 17.6px; }
+[data-fs] .bfw-era { font-size: 17.6px; }
+[data-fs] .bfw-era b { font-size: 17.6px; }
+[data-fs] .bfw-t { font-size: 23px; }
+[data-fs] .bfw-c { font-size: 17.6px; }
+[data-fs] .bfw-body { font-size: 17.6px; }
+[data-fs] .bfw-foot .bf-foot-hint { font-size: 17.6px; }
+[data-fs] .bfw-foot .b3 { font-size: 18px; }
+[data-fs] .bfw-boxh { font-size: 17.6px; }
+[data-fs] .bfw-boxh .r { font-size: 17.6px; }
+[data-fs] .bfw-k { font-size: 17.6px; }
+[data-fs] .bfw-fact small { font-size: 17.6px; }
+[data-fs] .bfw-fact b { font-size: 26px; }
+[data-fs] .bfw-fact span { font-size: 17.6px; }
+[data-fs] .bfw-hl b { font-size: 17.6px; }
+[data-fs] .bfw-hl p { font-size: 17.6px; }
+[data-fs] .bfw .si-level { font-size: 17.6px; }
+[data-fs] .bfw .si-task-title { font-size: 17.6px; }
+[data-fs] .bfw .si-task-text { font-size: 17.6px; }
+[data-fs] .bfw .si-jump,
+[data-fs] .bfw .si-where { font-size: 17.6px; }
+[data-fs] .bfw .si-tip h3 { font-size: 17.6px; }
+[data-fs] .bfw .si-tip p { font-size: 17.6px; }
+[data-fs] .bfw .bf-item h3 { font-size: 18px; }
+[data-fs] .bfw .bf-item p { font-size: 17.6px; }
+[data-fs] .bfw .bf-where { font-size: 17.6px; }
 
 /* 28-sponsor.css */
 [data-fs] .sp-meta { font-size: var(--fs-s); }

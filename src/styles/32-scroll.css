@@ -55,7 +55,7 @@
 :is(
   .tr3-palette, .sv-pop, .gr-panel, .bc-scroll, .spl-scroll, .mk-filter-body, .pp-card,
   .cp-side, .tw-side, .live-log, .live-side, .ms-dialog, .mr-stats, .ce-body, .sp3-card-body,
-  .si-body, .tw-box-b, .ps-body
+  .si-body, .bfw-body, .tw-box-b, .ps-body
 ), .pm-modal .pm-body { scrollbar-gutter: stable; }
 .mx-body { scrollbar-gutter: stable; padding-right: calc(28px - var(--sb-w)); }
 .tr3-palette { padding-right: calc(10px - var(--sb-w)); }
@@ -66,6 +66,7 @@
 :is(.ce-body, .sp3-card-body) { padding-right: calc(22px - var(--sb-w)); }
 .ps-body { padding-right: calc(24px - var(--sb-w)); }
 :is(.ms-dialog, .si-body) { padding-right: calc(40px - var(--sb-w)); }
+.bfw-body { padding-right: calc(26px - var(--sb-w)); }
 
 /* ---- C: Leiste fest reserviert (kein Rand daneben) -------------------------- */
 :is(
@@ -106,7 +107,7 @@
   .rb2-top-list, .rb2-scroll, .rv-scroll, .rv-sum-list, .rv-changes .dbox-body, .rv-intro .dbox-body, .tax-pop-list, .sf-slotlist, .sf-fx,
   .tr3-palette, .sv-pop, .gr-panel, .bc-scroll, .spl-scroll, .mk-filter-body, .pp-card,
   .cp-side, .tw-side, .live-log, .live-side, .ms-dialog, .mr-stats, .ce-body, .sp3-card-body,
-  .si-body, .tw-box-b, .ps-body,
+  .si-body, .bfw-body, .tw-box-b, .ps-body,
   .sb-keep, .calx-scroll, .pp-ratings,
   .mk-scroll, .sf-table-wrap, .tk-prices, .tk-gscroll, .mst-scroll, .pv-choices,
   .dz-fn-list, .tm-pt-list, .tm-talk-stats, .ms-hist, .gs-table-wrap, .tw-tablewrap,

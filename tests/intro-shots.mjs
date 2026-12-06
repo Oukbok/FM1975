@@ -77,15 +77,15 @@ await page.evaluate(() => { for (const a of document.getAnimations()) { a.pause(
 await shot('anim_9_uebergang');
 await page.clock.runFor(600);
 await page.evaluate(() => { for (const a of document.getAnimations()) a.finish(); });
-await page.waitForSelector('.si-window .bf-continue');
+await page.waitForSelector('.bfw .bf-continue');
 if (await page.locator('.si-stage').count()) errors.push(`${prefix}: Bühne nach Ablauf noch da`);
 
 // 2) Inhalt: alle Reiter
-const n = await page.locator('.si-window .bf-tabs .tab').count();
+const n = await page.locator('.bfw .bfw-tab').count();
 for (let i = 0; i < n; i++) {
-  await page.locator('.si-window .bf-tabs .tab').nth(i).click();
+  await page.locator('.bfw .bfw-tab').nth(i).click();
   await page.evaluate(() => { for (const a of document.getAnimations()) a.finish(); });
-  const label = (await page.locator('.si-window .bf-tabs .tab').nth(i).innerText()).replace(/\d+/g, '').trim().replace(/[^A-Za-zÄÖÜäöü]+/g, '_');
+  const label = (await page.locator('.bfw .bfw-tab').nth(i).innerText()).replace(/\d+/g, '').trim().replace(/[^A-Za-zÄÖÜäöü]+/g, '_');
   await shot(`tab_${i}_${label}`);
 }
 const over = await page.evaluate(() => { const b = document.querySelector('.si-body'); return b ? b.scrollWidth - b.clientWidth : 0; });
@@ -93,8 +93,8 @@ if (over > 2) errors.push(`${prefix}: waagerechter Überlauf ${over}px`);
 
 // 3) Leertaste darf die Zeit nicht starten; Direktsprung aus einer Aufgabe
 await page.keyboard.press('Space');
-if (!(await page.locator('.si-window').count())) errors.push(`${prefix}: Leertaste schließt das Fenster`);
-await page.locator('.si-window .bf-tabs .tab').first().click();
+if (!(await page.locator('.bfw').count())) errors.push(`${prefix}: Leertaste schließt das Fenster`);
+await page.locator('.bfw .bfw-tab').first().click();
 const jump = page.locator('.si-ov-tasks .si-jump').first();
 if (await jump.count()) {
   const where = await jump.innerText();
@@ -103,7 +103,7 @@ if (await jump.count()) {
   if (await page.locator('.si-root').count()) errors.push(`${prefix}: Sprung „${where}“ schließt das Fenster nicht`);
   await shot('sprung_ziel');
 } else {
-  await page.locator('.si-window .bf-continue').click();
+  await page.locator('.bfw .bf-continue').click();
 }
 console.log(errors.length ? errors.join('\n') : `Auftakt-Screenshots (${prefix}) ohne Fehler`);
 await browser.close();

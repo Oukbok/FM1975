@@ -36,7 +36,7 @@ async function setup(vp, save) {
   await page.waitForTimeout(1800);
   for (let k = 0; k < 5; k++) {
     if (await page.locator('.pm-root').isVisible().catch(() => false)) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); continue; }
-    const bf = page.locator('.bf-modal .bf-continue, .bf-continue').first();
+    const bf = page.locator('.bfw .bf-continue, .bf-continue').first();
     if (await bf.isVisible().catch(() => false)) { await bf.click(); await page.waitForTimeout(400); continue; }
     break;
   }
