@@ -221,3 +221,4 @@
 .ed-mb-sub { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--ed-paper); color: var(--text); border-top: 1px solid var(--ed-line); }
 .ed-mb-sub .ed-hint { margin-left: auto; font-size: 12px; }
 .ed-mb-del.on { color: var(--neg); border-color: var(--neg); }
+.ed-cbody .ed-form.ed-ratings { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px 14px; }

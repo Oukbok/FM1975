@@ -188,6 +188,8 @@ function spawnOne(rd: Round, def: LegendDef): string | null {
   const age = year - Number(def.birth.slice(0, 4));
   if (def.spawnYear && Number(date.slice(0, 4)) < def.spawnYear) return null;
   if (rd.start && def.career?.length) { const v = spawnByCareer(rd, def, age); if (v !== undefined) return v; }
+  // Kaderspieler (echte Kader ab 2022) nur über ihre Laufbahn beim Spielstart, sonst nie.
+  if (def.squad) return '-';
   if (age > 34) return '-';
   if (age < 15) return null;
   const r = seededRng(`${def.id}|${rd.s}|${date}`);
@@ -293,10 +295,11 @@ function spawnDue(g: Game, date: string, start: boolean): void {
   const run = (key: string, def: LegendDef) => {
     const v = spawnOne(rd, def);
     if (v == null) return;
+    if (def.squad && v === '-') return; // Kaderspieler ohne Platz beim Start: nichts speichern (kommt nie wieder)
     st.done[key] = v;
     if (v !== '-' && v !== '~' && def.gamePot != null) (st.gen ??= {})[key] = [isCentury(def) ? 2 : 1, def.gamePot, Math.round(def.maturity * 100), Number(def.birth.slice(0, 4))];
   };
-  for (const def of LEGENDS) { const d = st.done[def.id]; if (!d || d === '~') run(def.id, def); }
+  for (const def of LEGENDS) { if (def.squad && !start) continue; const d = st.done[def.id]; if (!d || d === '~') run(def.id, def); }
   for (const key of Object.keys(st.done)) if (st.done[key] === '~' && !legendById(key)) { const def = defOfKey(g, key); if (def) run(key, def); }
   for (const key of genKeys(g, year, start)) if (!st.done[key]) run(key, defOfKey(g, key)!);
   bumpStars(g);

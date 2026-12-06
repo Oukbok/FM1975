@@ -110,6 +110,22 @@ export interface LegendDef {
    */
   career?: LegendStation[];
   /**
+   * Stärke je Saison (Wunsch Pascal 12/2026, echte Kader ab 2022): Stärke der Spielskala zum Saisonstart,
+   * Schlüssel = Saisonjahr („2024“ = 2024/25). Beim Spielstart gilt der Wert der Saison; zwischen zwei
+   * Einträgen linear, davor/danach der nächste Eintrag + Alterskurve. Leer = aus Sternen und Alter.
+   */
+  ratings?: Record<string, number>;
+  /** Stärken: Fähigkeiten (Schlüssel oder Name wie im Profil), die deutlich über seinem Niveau liegen. */
+  strengths?: string[];
+  /** Schwächen: Fähigkeiten, die deutlich unter seinem Niveau liegen. */
+  weaknesses?: string[];
+  /**
+   * Kaderspieler (Wunsch Pascal 12/2026): gehört zu den echten Kadern ab 2022. Erscheint nur bei einem
+   * Spielstart, an dem seine Laufbahn ihn bei einem Verein führt – nie als Jugendlicher in früheren
+   * Spielständen und nie zufällig später. Starspieler ohne Feld verhalten sich wie bisher.
+   */
+  squad?: boolean;
+  /**
    * Erscheinungsjahr (Wunsch Pascal, Editor): taucht am 1. Juli dieses Jahres auf – unter 18
    * als Jugendspieler, sonst als Profi. Leer = nach Alter und Land wie gewohnt.
    */

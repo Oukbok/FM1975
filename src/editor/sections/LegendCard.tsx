@@ -82,7 +82,7 @@ export function LegendCard({ ds, l, tab, setTab, startYear, onChange, onCopy, on
       </div>
       <div className="ed-cbody" key={tab}>
         {tab === 'person' && <PersonTab ds={ds} l={l} obj={obj} onChange={onChange} />}
-        {tab === 'values' && <ValuesTab obj={obj} onChange={onChange} />}
+        {tab === 'values' && <ValuesTab l={l} obj={obj} onChange={onChange} />}
         {tab === 'career' && <LegendCareer ds={ds} l={l} startYear={startYear} onChange={onChange} />}
         {tab === 'images' && (
           <>
@@ -122,6 +122,8 @@ function PersonTab({ ds, l, obj, onChange }: { ds: Dataset; l: LegendDef; obj: R
           { key: 'foot', label: 'Starker Fuß', type: 'select', options: FOOT_OPTS },
           num('height', 'Größe (cm)'),
           { key: 'parade', label: 'Paradewerte', type: 'list', hint: 'bis zu zwei Fähigkeiten, die 99 erreichen dürfen (z. B. Kopfball, Dribbling); leer = automatisch' },
+          { key: 'strengths', label: 'Stärken', type: 'list', hint: 'Fähigkeiten deutlich über seinem Niveau (z. B. Antritt, Kopfball)' },
+          { key: 'weaknesses', label: 'Schwächen', type: 'list', hint: 'Fähigkeiten deutlich unter seinem Niveau' },
         ]} />
       </CardSec>
       <CardSec title="Erscheinen im Spiel">
@@ -139,15 +141,44 @@ function PersonTab({ ds, l, obj, onChange }: { ds: Dataset; l: LegendDef; obj: R
           { key: 'clubIf.fallback', label: 'Sonst', type: 'select', optional: true, options: [{ value: 'random', label: 'zufälliger Verein' }, { value: 'wait', label: 'ein Jahr warten (bis 23)' }], hint: 'wenn der Verein die Bedingungen nicht erfüllt' },
           { key: 'clubIf.tier1', label: 'nur in der obersten Liga', type: 'bool' },
           { key: 'ownOk', label: 'auch beim Verein des Spielers', type: 'bool', hint: 'sonst nie als Profi zu deinem Verein' },
+          { key: 'squad', label: 'Kaderspieler', type: 'bool', hint: 'echte Kader ab 2022: erscheint nur bei einem Spielstart, an dem ihn seine Laufbahn bei einem Verein führt' },
         ]} />
       </CardSec>
     </>
   );
 }
 
-function ValuesTab({ obj, onChange }: { obj: Record<string, unknown>; onChange: () => void }) {
+/** Stärke je Saison (Feld `ratings`): ein Zahlenfeld je Saisonjahr, leer = aus Sternen und Alter. */
+function RatingsForm({ l, onChange }: { l: LegendDef; onChange: () => void }) {
+  const keys = Object.keys(l.ratings ?? {}).map(Number).filter(Number.isFinite);
+  const from = Math.min(2022, ...keys), to = Math.max(2026, ...keys);
+  const years = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  const set = (y: number, v: string) => {
+    const n = Math.round(Number(v));
+    const r = { ...(l.ratings ?? {}) };
+    if (v.trim() === '' || !Number.isFinite(n)) delete r[String(y)]; else r[String(y)] = Math.max(30, Math.min(99, n));
+    if (Object.keys(r).length) l.ratings = r; else delete l.ratings;
+    onChange();
+  };
+  return (
+    <div className="ed-form ed-ratings">
+      {years.map((y) => (
+        <label key={y} className="ed-field" data-year={y}>
+          <span className="ed-label">{`${y}/${String(y + 1).slice(2)}`}</span>
+          <input className="ed-in num" type="number" min={30} max={99} defaultValue={l.ratings?.[String(y)] ?? ''} key={`${l.id}|${y}|${l.ratings?.[String(y)] ?? ''}`}
+            onBlur={(e) => { if (e.target.value !== String(l.ratings?.[String(y)] ?? '')) set(y, e.target.value); }} />
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function ValuesTab({ l, obj, onChange }: { l: LegendDef; obj: Record<string, unknown>; onChange: () => void }) {
   return (
     <>
+      <CardSec title="Stärke je Saison (zum Saisonstart, leer = aus Sternen und Alter)">
+        <RatingsForm l={l} onChange={onChange} />
+      </CardSec>
       <CardSec title="Charakter (0–100)">
         <FieldForm obj={obj} onChange={onChange} cols={[
           num('hidden.professionalism', 'Professionalität'), num('hidden.ambition', 'Ehrgeiz'), num('hidden.adaptability', 'Anpassungsfähigkeit'),

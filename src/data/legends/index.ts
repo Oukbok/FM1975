@@ -13,13 +13,18 @@ import { LEGENDS_J } from './list10';
 import { starsOf, type LegendDef } from './types';
 import { BUILTIN_CAREERS } from './careers';
 import { parseCareer } from './career';
+import { SQUAD_LEGENDS, SQUAD_PATCH } from './squads';
+import { patchDef } from './squads/format';
 
 export * from './types';
 export * from './career';
 
 /** Eingebaute Liste; jeder Eintrag trägt seine Sterne (ältere Einträge: aus dem Potenzial abgeleitet, gleiche Werte). */
 export const BUILTIN_LEGENDS: LegendDef[] = [...LEGENDS_A, ...LEGENDS_B, ...LEGENDS_C, ...LEGENDS_D, ...LEGENDS_E, ...LEGENDS_F, ...LEGENDS_G, ...LEGENDS_H, ...LEGENDS_I, ...LEGENDS_J].map((d) => (d.stars != null ? d : { ...d, stars: starsOf(d) }))
-  .map((d) => (BUILTIN_CAREERS[d.id] && !d.career ? { ...d, career: parseCareer(BUILTIN_CAREERS[d.id]) } : d));
+  .map((d) => (BUILTIN_CAREERS[d.id] && !d.career ? { ...d, career: parseCareer(BUILTIN_CAREERS[d.id]) } : d))
+  // Echte Kader ab 2022: bestehende Starspieler ergänzen, neue Kaderspieler anhängen (squads/).
+  .map((d) => (SQUAD_PATCH[d.id] ? patchDef(d, SQUAD_PATCH[d.id]) : d))
+  .concat(SQUAD_LEGENDS);
 
 /** Die im laufenden Spiel gültige Liste (wird beim Anwenden eines Datensatzes ersetzt). */
 export const LEGENDS: LegendDef[] = JSON.parse(JSON.stringify(BUILTIN_LEGENDS));

@@ -198,6 +198,9 @@ export function checkDataset(d: Dataset): Issue[] {
     for (const p of l.pos2 ?? []) if (!ALL_POSITIONS.includes(p)) err(A, `${nm}: unbekannte Nebenposition „${p}“.`, l.id);
     for (const a of l.parade ?? []) if (!attrKeyOf(a)) warn(A, `${nm}: unbekannter Paradewert „${a}“.`, l.id);
     if ((l.parade ?? []).length > 2) warn(A, `${nm}: höchstens zwei Paradewerte.`, l.id);
+    for (const a of [...(l.strengths ?? []), ...(l.weaknesses ?? [])]) if (!attrKeyOf(a)) warn(A, `${nm}: unbekannte Fähigkeit „${a}“ bei Stärken/Schwächen.`, l.id);
+    for (const [y, v] of Object.entries(l.ratings ?? {})) if (!/^\d{4}$/.test(y) || !(Number(v) >= 30 && Number(v) <= 99)) warn(A, `${nm}: Stärke je Saison „${y}: ${v}“ ungültig (Jahr JJJJ, Stärke 30–99).`, l.id);
+    if (l.squad && !l.career?.length) warn(A, `${nm}: Kaderspieler ohne Laufbahn erscheint nie.`, l.id);
     if (!LEGEND_TYPES.some((t) => t.id === l.type)) err(A, `${nm}: unbekannter Spielertyp „${l.type}“.`, l.id);
     if (l.stars != null && !(l.stars >= 1 && l.stars <= 5 && Number.isInteger(l.stars * 2))) err(A, `${nm}: Sterne ${l.stars} – erlaubt 1 bis 5 in halben Schritten.`, l.id);
     if (!(l.potential >= 50 && l.potential <= 99)) err(A, `${nm}: Potenzial ${l.potential} muss zwischen 50 und 99 liegen.`, l.id);

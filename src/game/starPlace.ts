@@ -140,7 +140,7 @@ export function placePro(g: Game, def: LegendDef, c: StarCand, date: string, sal
   const pool = g.worldPool!;
   const year = Number(date.slice(0, 4));
   const age = ageOn(def.birth, date);
-  const ov = legendStrengthAt(def, age, noise);
+  const ov = legendStrengthAt(def, age, noise, date);
   const id = `wp${(pool.next++).toString(36)}`;
   const w: WP = [id, c.id, def.firstName, def.lastName, natOf(def, year, def.id + salt), faceOf(def), Number(def.birth.slice(0, 4)), def.pos, ov, Math.max(ov, defPotential(def)), footOf(def), def.height ?? 180, 0];
   if (start) dropWeakestWorld(g, c.id, def.pos, stars);

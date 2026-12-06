@@ -100,7 +100,7 @@ let listCache: { n: number; first: LegendDef | undefined; per: Map<number, numbe
 export function listPerBirthYear(year: number): number {
   if (!listCache || listCache.n !== LEGENDS.length || listCache.first !== LEGENDS[0]) {
     const per = new Map<number, number>();
-    for (const d of LEGENDS) { const y = Number(d.birth.slice(0, 4)); per.set(y, (per.get(y) ?? 0) + 1); }
+    for (const d of LEGENDS) { if (d.squad) continue; const y = Number(d.birth.slice(0, 4)); per.set(y, (per.get(y) ?? 0) + 1); }
     listCache = { n: LEGENDS.length, first: LEGENDS[0], per };
   }
   return listCache.per.get(year) ?? 0;
