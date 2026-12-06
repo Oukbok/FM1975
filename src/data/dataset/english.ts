@@ -90,6 +90,7 @@ function convert(x: O, d: Dir): void {
     const e = x.europe;
     for (const c of arr(e.countries)) c.name = country(d, c.name);
     if (isO(e.trends)) e.trends = Object.fromEntries(Object.entries(e.trends).map(([k, v]) => [country(d, k) as string, v]));
+    if (isO(e.levels)) e.levels = Object.fromEntries(Object.entries(e.levels).map(([k, v]) => [country(d, k) as string, v]));
     for (const c of arr(e.exclusions)) c.country = country(d, c.country);
     for (const c of arr(e.clubs)) c.country = country(d, c.country);
     for (const s of arr(e.splits)) {

@@ -139,6 +139,10 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose }: { g: G
             <div className="mrs-tl"><div className="mrs-zoom"><TimelineView len={len} now={len} momentum={rep?.momentum ?? []} marks={marksOf(m)} colors={colors} /></div></div>
             {motm && (
               <div className="mrs-potm">
+                {/* Wappen des Vereins groß und schräg hinter dem Gesicht, angeschnitten und
+                    leicht transparent (Wunsch Pascal 12/2026) – über ClubCrest, also auch
+                    KI-Wappen und Wappen je Epoche. */}
+                {motmClub && <span className="mrs-potm-crest" aria-hidden><ClubCrest club={motmClub} size={170} /></span>}
                 <FaceThumb p={motm} size={76} className="mrs-potm-f" />
                 <div className="mrs-potm-t">
                   <span className="mrs-potm-k">Spieler des Spiels</span>

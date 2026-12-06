@@ -13,7 +13,7 @@ import { creditIndoorTournament, hallDrillBonus, pruneIndoorRecs } from './indoo
 import { INDOOR_GAP_DAYS } from '../data/matchCalendarRules';
 import { addDevPoints } from '../engine/devLog';
 import {
-  INDOOR_LAST_WINTER, MASTERS_TEAMS, TEAMS_PER_TOURNAMENT, TOURNAMENT_WIN_BASE, guestRate, indoorPhase, mastersMoney, mastersVenue,
+  INDOOR_LAST_WINTER, MASTERS_LAST_WINTER, MASTERS_TEAMS, TEAMS_PER_TOURNAMENT, TOURNAMENT_WIN_BASE, guestRate, mastersMoney, mastersVenue, type MastersMoney,
   topClubEnthusiasm, tournamentCount, tournamentFeeBase, venuesFor, winterYearOf,
 } from '../data/indoorHistory';
 import {
@@ -32,6 +32,7 @@ import { addTitleRecord } from './clubRecords';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { BreakCache, indoorHoliday } from './indoorWindow';
 import { reconcileIndoor } from './indoorReconcile';
+import { MODERN_RULES, decideRevival, indoorPhaseFor, modernIndoor, nationalTournamentDay, syncIndoorMode, updateRevival } from './indoorMode';
 import { declinePenalty, indoorName, indoorShort, mastersNews, ownResultMessage, sendInvite } from './indoorNews';
 
 export { indoorName, indoorShort };
@@ -51,7 +52,14 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 export function setupIndoorWinter(g: Game, today: string): IndoorWinter {
   const winterYear = winterYearOf(g.season);
   // Deutsche Hallenturniere/Masters nur mit Heimatland Deutschland; Auslandsturniere immer (game/indoorAbroad.ts).
-  const phase = homeCountryOf(g) === 'ger' ? indoorPhase(winterYear) : 'none';
+  // Wahl beim Spielstart (game/indoorMode.ts): historisch, halb historisch (Comeback möglich) oder durchgängig.
+  const ger = homeCountryOf(g) === 'ger';
+  if (ger) {
+    const w = winterWindow(g);
+    decideRevival(g, winterYear, daysBetween(w.from, w.to).length, today);
+  }
+  const phase = ger ? indoorPhaseFor(g, winterYear) : 'none';
+  syncIndoorMode(g);
   const cur: IndoorWinter = { season: g.season, winterYear, phase, tournaments: [] };
   const ownBusy = new Set<string>();
   if (phase !== 'none') setupGermanWinter(g, cur, today, ownBusy);
@@ -65,7 +73,11 @@ export function setupIndoorWinter(g: Game, today: string): IndoorWinter {
 function setupGermanWinter(g: Game, cur: IndoorWinter, today: string, ownBusy: Set<string>): void {
   const { winterYear, phase } = cur;
   const rng = mulberry32(hashStr(`indoor|${g.season}|${g.managedClubId}`));
-  const win = winterWindow(g);
+  // Ab 2005 volle Kalender (game/indoorMode.ts): kurze Pause, Vorbereitung vor dem Rückrundenstart frei.
+  const strict = modernIndoor(winterYear);
+  const win0 = winterWindow(g);
+  const win = strict ? { from: win0.from, to: CalendarEngine.addDays(win0.to, -MODERN_RULES.prepDays) } : win0;
+  if (win.to < win.from) return;
   // Winterpause je Verein (game/indoorWindow.ts): Halle erst nach dem letzten Pflichtspiel.
   const bc = new BreakCache(g);
   // Rahmenterminkalender: Halle nie am Tag vor/nach einem Pflichtspiel – weder für dich
@@ -73,14 +85,17 @@ function setupGermanWinter(g: Game, cur: IndoorWinter, today: string, ownBusy: S
   const busy = new Set<string>();
   const pflicht = [...competitiveDays(g), ...g.calendar.events.filter((e) => e.type === 'cup_matchday' || e.type === 'euro_matchday').map((e) => e.date)];
   for (const d of pflicht) for (let k = -(INDOOR_GAP_DAYS - 1); k <= INDOOR_GAP_DAYS - 1; k++) busy.add(CalendarEngine.addDays(d, k));
-  const mastersDays = phase === 'masters' ? mastersWeekend(win, winterYear, busy) : [];
+  if (strict) for (const d of daysBetween(win.from, win.to)) if (nationalTournamentDay(d)) busy.add(d);
+  let mastersDays = phase === 'masters' ? mastersWeekend(win, winterYear, busy) : [];
+  // Volle Kalender: Endrunde nur, wenn sie wirklich frei liegt (sonst fällt sie in diesem Winter aus).
+  if (strict && mastersDays.some((d) => busy.has(d) || d > win.to || indoorHoliday(d))) mastersDays = [];
   // Tour/Einladungsturniere vor der Endrunde, sonst bis Ende Januar (Februar gehört
   // in langen Pausen dem Trainingslager).
   const tourEnd = mastersDays.length ? CalendarEngine.addDays(mastersDays[0], -2) : `${winterYear}-01-31`;
   let days = daysBetween(win.from, win.to < tourEnd ? win.to : tourEnd).filter((d) => d > today && !busy.has(d) && !mastersDays.includes(d) && !indoorHoliday(d));
   if (!days.length) days = daysBetween(win.from, win.to).filter((d) => d > today && !busy.has(d) && !mastersDays.includes(d) && !indoorHoliday(d));
   const kind: IndoorKind = phase === 'invitational' ? 'invite' : phase === 'masters' ? 'qualifier' : 'regional';
-  const n = tournamentCount(winterYear);
+  const n = tournamentCount(winterYear, phase);
   const venues = venuesFor(winterYear);
   const label = kind === 'invite' ? 'Internationales Hallenturnier' : kind === 'qualifier' ? 'Hallenturnier (Verbandsqualifikation)' : 'Hallen-Cup';
   const off = Math.floor(rng() * venues.length);
@@ -109,7 +124,7 @@ function setupGermanWinter(g: Game, cur: IndoorWinter, today: string, ownBusy: S
   const ordered = [...cur.tournaments].sort((a, b) => Number(b.city === own?.city) - Number(a.city === own?.city) || (rng() - 0.5));
   for (const t of ordered) {
     if (invites <= 0) break;
-    if (ownDates.has(t.date) || campDays.has(t.date) || !bc.fits(g.managedClubId, t.date, t.days)) continue;
+    if (ownDates.has(t.date) || campDays.has(t.date) || !bc.fits(g.managedClubId, t.date, t.days, strict)) continue;
     t.own = null; t.clubIds.push(g.managedClubId); ownDates.add(t.date); invites--;
     for (let k = -1; k <= t.days; k++) ownBusy.add(CalendarEngine.addDays(t.date, k));
   }
@@ -121,7 +136,7 @@ function setupGermanWinter(g: Game, cur: IndoorWinter, today: string, ownBusy: S
   for (const t of cur.tournaments) {
     const used = dayUse.get(t.date) ?? new Set<string>();
     dayUse.set(t.date, used);
-    const ai = pool.filter((p) => p.id !== g.managedClubId && !used.has(p.id) && (count.get(p.id) ?? 0) < cap && bc.fits(p.id, t.date, t.days));
+    const ai = pool.filter((p) => p.id !== g.managedClubId && !used.has(p.id) && (count.get(p.id) ?? 0) < cap && bc.fits(p.id, t.date, t.days, strict));
     let slots = TEAMS_PER_TOURNAMENT - t.clubIds.length;
     // Auslandsgäste: bis 1997 aus Ländern mit Winterpause, Ostblock eingeschlossen; nie im Masters (data/indoorHistory.ts [S8]).
     const extra: PoolClub[] = [];
@@ -262,7 +277,7 @@ function buildMastersField(g: Game, cur: IndoorWinter, today: string): void {
   for (const id of order) {
     if (m.clubIds.length >= MASTERS_TEAMS) break;
     // Noch Pflichtspiele an den Endrunden-Tagen (z. B. Europapokal): kein Platz in der Halle.
-    if (!bc.fits(id, m.date, m.days)) continue;
+    if (!bc.fits(id, m.date, m.days, modernIndoor(cur.winterYear))) continue;
     if (id === g.managedClubId) {
       m.clubIds.push(id); m.own = null; sendInvite(g, m, today);
       continue;
@@ -314,9 +329,11 @@ function substituteAny(g: Game, cur: IndoorWinter, t: IndoorTournament, rng: Rng
 function substituteIndoor(g: Game, cur: IndoorWinter, t: IndoorTournament, rng: Rng, relaxed = false): string | undefined {
   const mid = g.managedClubId;
   const bc = new BreakCache(g);
+  const strict = modernIndoor(cur.winterYear);
   const busy = new Set(allTournaments(cur).filter((x) => x.date === t.date).flatMap((x) => x.clubIds));
+  // Volle Kalender (ab 2005): auch der Notnagel muss frei sein – lieber ein Amateurverein als ein Profi im Trainingslager.
   const sub = buildPool(g).filter((p) => (relaxed || p.kind === 'league') && !busy.has(p.id) && !t.clubIds.includes(p.id) && p.id !== mid
-      && (relaxed || bc.fits(p.id, t.date, t.days)))
+      && ((relaxed && !strict) || bc.fits(p.id, t.date, t.days, strict)))
     .sort((a, b) => (t.kind === 'masters' ? 0 : a.tier - b.tier) || b.strength - a.strength)
     .find((p) => !(cur.mastersDeclined ?? []).includes(p.id) || t.kind !== 'masters');
   if (sub) { t.clubIds.push(sub.id); t.squads[sub.id] = aiSquad(g, sub.id, cur.winterYear, rng); }
@@ -440,7 +457,7 @@ function applyTournament(g: Game, cur: IndoorWinter, t: IndoorTournament, res: I
     // Geld: Antrittsgeld + Prämie.
     let money: number;
     if (t.kind === 'masters') {
-      const mm = mastersMoney(cur.winterYear);
+      const mm = mastersPrize(cur.winterYear);
       money = mm.start + (place === 0 ? mm.winner : place === 1 ? mm.runnerUp : place <= 3 ? mm.semi : mm.group);
     } else {
       money = Math.round((tournamentFeeBase(club.reputation) + (place === 0 ? TOURNAMENT_WIN_BASE : 0)) * scale * abroadFee(t));
@@ -539,6 +556,7 @@ function finishWinter(g: Game, today: string): void {
   if (abroad.length) entry.abroad = abroad;
   if (!st.history.some((h) => h.year === entry.year)) st.history.push(entry);
   pruneIndoorRecs(g, cur.winterYear);
+  updateRevival(g, cur, today);
   st.snub = Math.max(0, st.snub - 1);
   void today;
 }
@@ -554,7 +572,18 @@ export function migrateIndoorDates(g: Game): number {
   return reconcileIndoor(g, cur, today, (t) => substituteAny(g, cur, t, mulberry32(hashStr(`${g.season}|${t.id}|sub|${today}`))));
 }
 
-/** Ob in diesem Winter überhaupt noch Hallenturniere stattfinden (für die Anzeige). */
-export function indoorStillActive(winterYear: number): boolean {
-  return winterYear <= INDOOR_LAST_WINTER;
+/**
+ * Geld der Endrunde (nominal). Nach 2001 (Wahl „Durchgängig“ bzw. Comeback, game/indoorMode.ts):
+ * Beträge von 2001, mit der Wirtschaft fortgeschrieben.
+ */
+export function mastersPrize(winterYear: number): MastersMoney {
+  if (winterYear <= MASTERS_LAST_WINTER) return mastersMoney(winterYear);
+  const mm = mastersMoney(MASTERS_LAST_WINTER);
+  const f = economyScale(winterYear) / economyScale(MASTERS_LAST_WINTER);
+  return { start: Math.round(mm.start * f), winner: Math.round(mm.winner * f), runnerUp: Math.round(mm.runnerUp * f), semi: Math.round(mm.semi * f), group: Math.round(mm.group * f) };
+}
+
+/** Ob in diesem Winter überhaupt noch Hallenturniere stattfinden (für die Anzeige; mit Spielstand inkl. Wahl beim Spielstart). */
+export function indoorStillActive(winterYear: number, g?: Game): boolean {
+  return winterYear <= INDOOR_LAST_WINTER || (!!g && indoorPhaseFor(g, winterYear) !== 'none');
 }

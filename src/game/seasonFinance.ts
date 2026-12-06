@@ -90,13 +90,15 @@ export function openFinancialSeason(g: Game, newSeason: string, date: string, pr
   allocateTv(league, tier, year, (id) => prevPerf[id] ?? 0.15);
   for (const c of league) c.finances.commercialAnnual = commercialAnnualFor(c, tier, year);
 
-  // Lizenz & Fairplay.
+  // Lizenz & Fairplay (Kaderkostenquote ab 2023/24 nur für Europapokal-Teilnehmer, data/timeline.ts).
+  const inEurope = new Set<string>();
+  for (const comp of ['ec', 'cwc', 'uefa'] as EuroCompId[]) for (const id of ((g.euroCups as any)?.[comp]?.participantIds ?? []) as string[]) inEurope.add(id);
   for (const c of league) {
-    const v = checkLicense(c, newSeason, year);
+    const v = checkLicense(c, newSeason, year, { inEurope: inEurope.has(c.id) });
     if (c.id === g.managedClubId && v.level !== 'ok') {
       pushMessage(g.messages, makeMessage({
         date, category: 'board', from: 'Lizenzierungsausschuss',
-        subject: v.level === 'ban' ? 'Lizenz nur unter Auflagen' : 'Verwarnung: Finanzielles Fairplay',
+        subject: v.level === 'ban' ? 'Lizenz nur unter Auflagen' : v.text.startsWith('Die Kaderkostenquote') ? 'Verwarnung: Kaderkostenquote' : 'Verwarnung: Finanzielles Fairplay',
         shortText: v.text.slice(0, 90), bodyText: v.text, actionRequired: false,
       }));
     }

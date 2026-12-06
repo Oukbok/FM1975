@@ -2263,6 +2263,10 @@ export interface NewGameOptions {
   realism?: 'historic' | 'standard' | 'free';
   /** Starspieler (game/legendsGame.ts), Standard an. */
   legends?: boolean;
+  /** Zukünftige Regeländerungen (fiktive Chronik ab 2027/28, data/timeline.ts), Standard an. */
+  futureRules?: boolean;
+  /** Hallenturniere in Deutschland (game/indoorMode.ts): fehlt = historisch. */
+  indoorMode?: 'historic' | 'semi' | 'always';
   /** Startjahr (Saison-Start, 1975–2025), Standard 1975 (game/newGame.ts, Weltdaten). */
   startYear?: number;
   /** Heimatland (Code aus data/world/countries.ts), Standard 'ger'. */

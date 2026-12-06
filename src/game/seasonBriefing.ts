@@ -13,6 +13,7 @@
 // der Ausgangslage); die Inhalte werden aus den Daten rekonstruiert.
 // Oberfläche: views/office/BriefingModal.tsx (Popup) + BriefingView.tsx (Archiv).
 // =============================================================================
+import { indoorModeOf } from './indoorMode';
 import { nOf } from '../engine/textNum';
 import {
   BRIEFING_TOPICS, BriefingItem, BriefingTopic, DifferenceToToday,
@@ -28,6 +29,8 @@ import { Game } from './state';
 
 /** Eckdaten „Deine Ausgangslage“ zum Saisonstart (Geld nominal in der Währung der Zeit). */
 export interface BriefingSituation {
+  /** Wahl „Hallenturniere“ beim Spielstart (game/indoorMode.ts), fehlt = historisch. */
+  indoorMode?: import('./indoorMode').IndoorMode;
   goal: string;
   confidence: number;
   league: string;
@@ -170,7 +173,7 @@ export function composeBriefing(season: string, opts: { first?: boolean; tier?: 
     ended: first ? [] : diffs(differencesEnded(y)),
     started: first ? [] : diffs(differencesStarting(y)),
     lastSeason: active.filter((d) => d.to === y),
-    inGame: gameChangesFor(y, { first, tier: opts.tier ?? opts.situation?.tier ?? 1 }),
+    inGame: gameChangesFor(y, { first, tier: opts.tier ?? opts.situation?.tier ?? 1, indoorMode: opts.situation?.indoorMode }),
     situation: opts.situation,
   };
   return { ...base, highlights: pickHighlights(base) };
@@ -212,6 +215,7 @@ export function situationOf(g: Game): BriefingSituation | undefined {
     rank, of: ranked.length || 1,
     foreigners: squad.filter((p) => p.nationality && !/^(GER|DE|D|DEU|Deutschland|DDR|GDR)$/i.test(p.nationality)).length,
     best: best ? { name: best.fullName || `${best.firstName} ${best.lastName}`.trim(), ovr: best.overall, pos: String(best.naturalPosition ?? '') } : undefined,
+    ...(indoorModeOf(g) !== 'historic' ? { indoorMode: indoorModeOf(g) } : {}),
   };
 }
 

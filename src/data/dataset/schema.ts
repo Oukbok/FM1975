@@ -13,6 +13,7 @@ import type { PoolTown } from '../poolTowns';
 import type { AmateurTown } from '../world/amateurTowns';
 import type { ClubSeed, SecondLigaSeed } from '../generate';
 import type { SimClub } from '../../engine/leagues';
+import type { TierEra } from '../leagueTiers';
 import type { EuroClub } from '../europe';
 import type { CountrySeed, CountrySplit } from '../worldSeed';
 import type { TimelineEvent } from '../timeline';
@@ -121,6 +122,8 @@ export interface Dataset {
   europe: {
     countries: CountrySeed[];
     trends: Record<string, [number, number][]>;
+    /** Niveau 1975 der Länder ohne Eintrag in `countries` (Länderschlüssel → Niveau, z. B. Deutschland 68). Fehlt = eingebaut. */
+    levels?: Record<string, number>;
     splits: CountrySplit[];
     exclusions: { country: string; from: number; to: number }[];
     /** Europapokal-Starter der ersten Saison (comp = Wettbewerb). */
@@ -187,6 +190,14 @@ export interface Dataset {
    * (Nachrücker, tiefere Ligen). Deutschland mit `region` (north/west/south/northeast). Fehlt ein Land = eingebaut.
    */
   amateurPools?: Record<string, AmateurTown[]>;
+  /**
+   * Ligastruktur bis zur 4. Ebene je Land (Ländercode → Epochen ab Saison-Startjahr, je Ebene Name, Staffeln,
+   * Mannschaften je Staffel bzw. null = regional), data/leagueTiers.ts. Nur geänderte Länder; fehlt = eingebaut.
+   * Wirkt auf die 3./4. Ebene im Ausland und die Anzeige des Ligensystems (Ebene 1/2 kommen aus den Weltdaten).
+   */
+  leagueTiers?: Record<string, TierEra[]>;
+  /** Größe der 1. Liga je Zeitraum ([ab Saison, Vereine]) der Länder ohne Weltdaten. Nur geänderte Länder. */
+  leagueSizes?: Record<string, [number, number][]>;
   /** Veraltet (nur Deutschland, deutsche Regionen): beim Öffnen/Anwenden in `amateurPools.ger` umgestellt. */
   poolTowns?: PoolTown[];
   economy: {

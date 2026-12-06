@@ -11,26 +11,32 @@
 import {
   LeagueKind, addDaysIso, bundesligaRounds, saturdayOnOrBefore, seasonFirstDay, seasonLastDay, weekday, winterBreakFor,
 } from '../data/winterBreaks';
+import { isIntlBreakDay } from '../data/intlCalendar';
 
 /** Mindestabstand zweier Spieltage in Tagen. */
 const MIN_GAP = 3;
 
 interface Phase { sats: string[]; mids: string[] }
 
-/** Samstage zwischen `from` und `to` (beide inklusive als feste Termine) + Mittwochs-Kandidaten. */
-function phase(from: string, to: string): Phase {
+/**
+ * Samstage zwischen `from` und `to` (beide inklusive als feste Termine) + Mittwochs-Kandidaten.
+ * `skip`: Tage ohne Ligaspiel (Länderspielfenster, data/intlCalendar.ts).
+ */
+function phase(from: string, to: string, skip: (d: string) => boolean = () => false): Phase {
   const out: string[] = [from];
   let d = addDaysIso(from, (6 - weekday(from) + 7) % 7 || 7);
   while (d < to) {
-    if (diff(out[out.length - 1], d) >= MIN_GAP && diff(d, to) >= MIN_GAP) out.push(d);
+    if (!skip(d) && diff(out[out.length - 1], d) >= MIN_GAP && diff(d, to) >= MIN_GAP) out.push(d);
     d = addDaysIso(d, 7);
   }
   if (to !== from) out.push(to);
   const mids: string[] = [];
   for (let i = 0; i + 1 < out.length; i++) {
     if (diff(out[i], out[i + 1]) < 7) continue;
-    const w = addDaysIso(out[i], (3 - weekday(out[i]) + 7) % 7 || 7); // nächster Mittwoch
-    if (diff(out[i], w) >= MIN_GAP && diff(w, out[i + 1]) >= MIN_GAP) mids.push(w);
+    // Mittwoch zwischen zwei Spieltagen, der nicht im Länderspielfenster liegt.
+    for (let w = addDaysIso(out[i], (3 - weekday(out[i]) + 7) % 7 || 7); diff(w, out[i + 1]) >= MIN_GAP; w = addDaysIso(w, 7)) {
+      if (diff(out[i], w) >= MIN_GAP && !skip(w)) { mids.push(w); break; }
+    }
   }
   return { sats: out, mids };
 }
@@ -76,8 +82,10 @@ export function seasonSchedule(y0: number, rounds: number, tier = 1, kind: Leagu
   const br = winterBreakFor(y0, kind);
   const start = seasonFirstDay(y0, tier, kind);
   let end = seasonLastDay(y0, kind);
-  const pre = phase(start, br.last);
-  let post = phase(br.first, end);
+  // Länderspielfenster: 1. und 2. Liga pausieren (ab 1996/97 an Doppelspieltagen; davor nur die Mittwoche).
+  const skip = tier <= 2 ? isIntlBreakDay : undefined;
+  const pre = phase(start, br.last, skip);
+  let post = phase(br.first, end, skip);
   // Spieltage vor der Pause: Beleg (auf die Liga-Größe umgerechnet) oder Hinrunde.
   let before = br.before && kind === 'west'
     ? Math.round((br.before * rounds) / bundesligaRounds(y0))
@@ -86,7 +94,7 @@ export function seasonSchedule(y0: number, rounds: number, tier = 1, kind: Leagu
   const limit = saturdayOnOrBefore(`${y0 + 1}-06-20`);
   while (cap(pre) + cap(post) < rounds && end < limit) {
     end = addDaysIso(end, 7);
-    post = phase(br.first, end);
+    post = phase(br.first, end, skip);
   }
   before = Math.max(Math.min(before, cap(pre)), rounds - cap(post), 1);
   before = Math.min(before, cap(pre), rounds - 1);

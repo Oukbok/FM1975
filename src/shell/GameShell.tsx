@@ -253,7 +253,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
         <footer className="dashx-foot">
           <span className="dashx-foot-l">Pitchside Legacy · Est. 1975</span>
           <span className="dashx-foot-c">SAISON {g.season}</span>
-          <span className="dashx-foot-r"><button type="button" className="dashx-foot-link" onClick={() => setChronicleOpen(true)}>Chronik des deutschen Fußballs</button></span>
+          <span className="dashx-foot-r"><button type="button" className="dashx-foot-link" onClick={() => setChronicleOpen(true)}>Fußball-Chronik</button></span>
         </footer>
       )}
 

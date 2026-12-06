@@ -20,6 +20,7 @@
 // +2 ≈ +5 % Torerwartung). Tage im optionalen `game.indoor.drill`. KI unverändert.
 // =============================================================================
 import { INDOOR_FIRST_WINTER, INDOOR_LAST_WINTER, winterYearOf } from '../data/indoorHistory';
+import { hallBlockIsOpen } from '../engine/weeklyTraining';
 import { CalendarEngine } from '../engine/calendar';
 import { indoorSkill, type IndoorResult } from '../engine/indoor';
 import { hashStr, mulberry32 } from '../engine/leagues';
@@ -171,12 +172,12 @@ export function hallKings(g: Game, by: HallKingSort = 'ruf', n = 30): HallKing[]
 // -----------------------------------------------------------------------------
 // Hallentraining
 // -----------------------------------------------------------------------------
-/** Hallenzeit: November bis Januar in den Hallenwintern 1976–2004. */
+/** Hallenzeit: November bis Januar in den Hallenwintern 1976–2004 (danach nur mit Hallenturnieren, game/indoorMode.ts). */
 export function hallDrillSeason(date: string): boolean {
   const m = parseInt(date.slice(5, 7), 10);
   if (m !== 11 && m !== 12 && m !== 1) return false;
   const wy = parseInt(date.slice(0, 4), 10) + (m === 1 ? 0 : 1);
-  return wy >= INDOOR_FIRST_WINTER && wy <= INDOOR_LAST_WINTER;
+  return wy >= INDOOR_FIRST_WINTER && (wy <= INDOOR_LAST_WINTER || hallBlockIsOpen());
 }
 
 /** Hallenform je Einheit der letzten 14 Tage und Obergrenze (Hallenstärke). */

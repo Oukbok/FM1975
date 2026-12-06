@@ -42,6 +42,10 @@ export interface Col {
   placeholder?: (row: Record<string, unknown>) => string | undefined;
   /** CSV-Datei englisch (Wunsch Pascal): Werte beim Export übersetzen (`en`), beim Import zurück (`de`), data/dataset/english.ts. */
   csv?: { en: Record<string, string>; de: Record<string, string> };
+  /** Geldbetrag in EUR: zeigt „6,33 Mrd. €“, beim Bearbeiten die genaue Zahl (nur Zeitreihen, `SeriesTable`). */
+  money?: boolean;
+  /** Anteil 0…1: zeigt und nimmt Prozent („12 %“), gespeichert als Bruch (nur `SeriesTable`). */
+  pct?: boolean;
 }
 
 export type SortState = { key: string; dir: 1 | -1 } | null;

@@ -117,7 +117,7 @@ Deutsche Retro-Fußballmanager-Simulation. Der Spielstand startet in der **Saiso
 - Die Umstellung erfolgt ausschließlich über den Chronik-Meilenstein „3-Punkte-Regel" beim Erreichen der Saison **1995/96** — das wirkt **real auf die Tabellenberechnung**.
 
 ## Chronik & Epochen
-- Historische Meilensteine (Rückpassregel, Meisterliga, Bosman, FFP, Torlinientechnik, VAR …) werden zur jeweiligen Saison ausgelöst — siehe **Chronik des deutschen Fußballs** (Link unten rechts in der Fußleiste; öffnet ein großes Fenster mit Suche, Sprung zur aktuellen Saison und Jahrzehnten).`,
+- Historische Meilensteine (Rückpassregel, Meisterliga, Bosman, FFP, Torlinientechnik, VAR …) werden zur jeweiligen Saison ausgelöst — siehe **Fußball-Chronik** (Link unten rechts in der Fußleiste; öffnet ein großes Fenster mit Suche, Sprung zur aktuellen Saison und Jahrzehnten).`,
   },
   {
     id: 'core-datetime',
@@ -155,8 +155,9 @@ Den Datensatz-Editor öffnest du im Hauptmenü mit **Datensatz-Editor**: Er ersc
 - **Starspieler** (Spieler): links die Liste mit Gesicht, Position, Land, Jahrgang, Sternen und dem Verein zum gewählten **Spielstart**, gefiltert nach Name, Land, Position, Jahrgang und Sternen; rechts die **Karteikarte** des gewählten Spielers mit den Reitern **Person** (Name, Geburt, Land, Position, Sterne, Spielertyp, fester Startverein, Erscheinen), **Werte & Charakter**, **Laufbahn** und **Bilder** (Spielerbild und Fotos). Vereine wählst du überall aus einer Liste mit Wappen und Suche statt Vereins-IDs zu tippen. Die **Laufbahn** ist eine Zeitleiste: jede Station eine Karte (Verein, Datum, Vertrag bis, Ablöse, Wechsel/Leihe/Rückkehr, Jugend), Leihen eingerückt, der rote Punkt markiert die Station beim Spielstart – dort steht er im Kader. Hinweise wie Lücken ohne Verein stehen direkt an der Station. **Regeln & Datei** zeigt die Erklärung, Export/Import der Starspieler-Liste und die Vorgeschichte der übrigen Spieler.
 - **Vereine:** erst **Land**, dann **Liga** (Startligen 1975/76 bzw. 1./2. Liga einer Saison der Weltdaten, Vereine ohne Liga, alle Vereine) – so ist jeder Verein der Welt erreichbar. Je Verein eigenes Wappen (PNG/JPG/SVG, auf 256 px verkleinert) und Heim-/Auswärtstrikot (Farben + Muster). Mit **Weiteres Wappen hinzufügen** legst du spätere Wappen an: Jedes ersetzt das vorige ab Saisonbeginn (1. Juli) des eingetragenen Jahres.
 - **Grafikpakete:** Bilder nach dem Vereinsnamen benennen, wie er im Spiel steht (\`eng/liverpool-albion.png\`, Landesordner grenzt das Land ein; spätere Wappen \`eng/liverpool-albion@1999.png\`), oder nach der **Vereins-ID** aus der CSV (\`eng-liverpool-rot.png\`, IDs bleiben deutsch), und das Paket als ZIP, Ordner oder einzelne Bilder importieren. Eine \`zuordnung.csv\` (\`datei;id\`) im Paket hat Vorrang; die \`vereine.csv\` der KI-Wappen gilt ebenso als Zuordnung. Vor dem Übernehmen zeigt eine Tabelle jede Datei mit Vorschau, Ziel und Status (neu/ersetzt). **Vorlage-Paket** liefert Anleitung und Liste, **Wappen dieses Datensatzes als Grafikpaket** exportiert alle Wappen zum Weitergeben.
-- **Länder & Ligen › Europa & Europapokal**: links die Länder der Hintergrund-Simulation mit Niveau, letzter Entwicklung und Zahl der Europapokal-Sperren, dazu die Einträge **Deutsche Starter 1975/76** und **Staatenteilungen**; rechts die Karteikarte. Je Land: **Niveau 1975** (Grundstärke der Vereine), **Herkunft der Spielernamen**, **Entwicklung** (Änderung gegenüber 1975 ab einem Jahr, mit Vorschau je Jahrzehnt) und **Sperren** (Jahre ohne Europapokal). Vereine, Ligen und Europapokal-Teilnehmer jeder Saison pflegst du unter Länder & Ligen › Ligen je Saison.
+- **Länder & Ligen › Europa & Europapokal**: links alle 40 europäischen Länder (Deutschland ist eines davon) mit Niveau, letzter Entwicklung und Zahl der Europapokal-Sperren, rechts die Karteikarte. Je Land: **Niveau 1975** (Grundstärke der Vereine), **Herkunft der Spielernamen**, **Entwicklung** (Änderung gegenüber 1975 ab einem Jahr, mit Vorschau je Jahrzehnt), **Europapokal-Starter** (Deutschland: feste Teilnehmer der ersten Saison bei Start 1975; sonst die Teilnehmer je Saison unter Ligen je Saison), **Sperren** (Jahre ohne Europapokal) und bei zerfallenen Staaten die **Staatenteilung**.
 - **Regeln & Welt**: **Chronik & Regeln**, **Einrichtungen**, **Mitarbeiter** und **Marketing** zeigen links die Liste (Suche, **Neu**, CSV-Export/-Import), rechts die Karteikarte des gewählten Eintrags mit Feldern in Abschnitten (z. B. Ereignis, Wirkung im Spiel, Kennung) und den Knöpfen **Duplizieren** und **Löschen**. **Wirtschaft** und **Zeitabschnitte** zeigen ihre Zeitreihen (Umsatz eines Erstligisten, Erlös-Mix, Rekordablösen, Zuschauer-Beschränkungen, TV-Markt) als Kästen mit kurzer Erklärung, **Eintrag** und CSV.
+- **Länder & Ligen › Ligasystem & Reformen**: links alle Länder (die 40 Länder der Weltdaten, dann die Länder mit nur 1. Liga), rechts die Karteikarte. Bei Ländern mit Weltdaten zeigt sie die Zeiträume der 1. und 2. Ebene (geändert über Ligen je Saison) und die **Ebene 3 und 4** je Zeitraum mit Staffeln und Mannschaften; diese Ebenen spielen im Hintergrund mit, wenn das Land in der Länderwertung unter den ersten sieben ist. Bei Deutschland stehen zusätzlich die **Startstruktur 1975/76** und die **Ligareformen** mit ihrer Struktur. Länder mit nur 1. Liga haben die **Größe der 1. Liga** je Zeitraum. Jede Änderung lässt sich auf die eingebaute Struktur zurücksetzen.
 - **Wettbewerbe**: jeder Wettbewerb – Europapokale, Landespokal, Gipfelpokale je Land, Europäischer Gipfelpokal, Transatlantik-Pokal/Klub-Weltturnier/Kontinentalsieger-Pokal, 1./2. Ebene jeder Liga, Hallenfinale, Jugendwettbewerbe, WM/EM – läuft in **Perioden**, in denen das Reglement gleich bleibt. Links wählst du den Wettbewerb, rechts schaltest du mit Pfeilen, Auswahl oder Zeitleiste durch die Perioden, **teilst** sie, **legst sie zusammen** oder verschiebst ihre Grenzen. Je Periode: Name, Kurzname (Kalender), Trophäe (gezeichnete Form oder eigenes Bild, verkleinert auf 560 px), Startplätze je Rang der Fünfjahreswertung, Pokalsieger-Platz, Wiederholungsspiele im Landespokal, Auswärtstorregel, Punkte je Sieg, Hin-/Rückspiel und Name jeder K.-o.-Runde, beim Gipfelpokal Modus/Heimrecht/Monat/Remis-Regel oder ob er überhaupt stattfindet. Leere Felder = Standard; **wirksam** markiert, was das Spiel wirklich liest, **nur Anzeige** (Teilnehmerzahl, Gruppen, Termine) steht fest.
 - **Amateur-Pool je Land:** Orte, aus denen erfundene Amateurvereine entstehen – in Deutschland als Nachrücker, wenn der Pool unter der untersten Liga zu klein wird, in allen Ländern für die tieferen Ligen und den Nachschub, wenn Ligen wachsen. Jedes Land hat eine eigene Liste mit landestypischen Orten, so groß wie sein Ligasystem es braucht; im Editor zeigt jedes Land, ob die Orte reichen.
 - **Spielerbild (Porträt)** (Spieler › Spielerbilder & Fotos, und in der Karteikarte jedes Starspielers unter Bilder): ein eigenes Bild je Spieler bzw. Legende, das im Spiel **überall das Gesicht ersetzt** – im Spielerprofil, in allen Listen und Tabellen und im Newscenter. Bild wählen oder in das Feld ziehen; die Vorschau zeigt den Ausschnitt im Kopf-Format der Gesichter (512 × 600), automatisch zentriert – Ziehen verschiebt, Mausrad oder Regler zoomt, **Übernehmen** speichert verkleinert als WebP (sonst JPEG). Zuordnung wie bei den Fotos (Name bzw. Legenden-ID). Im selben Eintrag wählst du auf Wunsch die **Ethnie** des Spielers (Mitteleuropa, Westafrika …) – sie bestimmt, welche Gesichtsbilder er im Spiel bekommt; leer = automatisch.
@@ -3675,8 +3676,12 @@ Hat ein Land nicht genug Spieler in der Spielwelt, füllt der Verband sein Aufge
 Die **Stärke** einer Nation ist die Startelf aus ihrem Aufgebot. Spielt der Großteil ihrer Spieler außerhalb der Spielwelt (Südamerika, Afrika, Asien), zählt die Grundstärke des Landes mehr.
 
 ## Länderspielpausen
-- **Bis 1995** einzelne Mittwochs-Länderspiele im September, Oktober, November, März und April.
-- **Ab 1996** Doppel-Fenster (Samstag + Mittwoch) im September, Oktober, November und März – die Liga pausiert dann.
+Die Termine folgen dem Länderspielkalender der jeweiligen Zeit:
+- **Bis 1995/96:** einzelne Länderspiele mittwochs im September, Oktober, November, März und April. Die Liga spielt samstags weiter; abgestellt wird Dienstag und Mittwoch.
+- **1996/97 bis 2013/14:** Doppel-Fenster mit zwei Spielen (Samstag + Mittwoch, ab 2010 Freitag + Dienstag) im September und Oktober, im März und Juni, wenn im Sommer kein Turnier ist, und im November vor einem Turnier (Entscheidungsspiele). Die Liga pausiert an diesen Wochenenden. Dazu einzelne Freundschafts-Mittwoche im August (ab 1998), Februar und November.
+- **2014/15 bis 2025/26:** Fenster von Montag bis Dienstag der Folgewoche mit zwei Spielen im September, Oktober, November, März und – ohne Turnier – im Juni. 2020/21 gab es drei Spiele je Fenster, im September 2021 ebenso. Wegen der WM im Winter 2022 spielten die Nationen im Juni 2022 viermal, im September spät, im Oktober und November gar nicht.
+- **Ab 2026/27:** ein langes Fenster Ende September bis Anfang Oktober (16 Tage, vier Spiele), dazu November, März und – ohne Turnier – Juni mit je zwei Spielen.
+Fällt ein Fenster in eine WM oder EM, entfällt es. Nationen, die gerade bei einem Turnier sind, spielen in einem Fenster nicht mit. Freundschafts-Termine bleiben Freundschaftsspiele.
 In den Fenstern laufen zuerst die **Qualifikationsgruppen** und die **Nationenliga**; wer gerade kein solches Spiel hat, bestreitet ein Freundschaftsspiel.
 
 ## Qualifikation
@@ -3684,7 +3689,7 @@ Jedes Turnier mit Qualifikation (WM je Kontinent, EM, Afrika-, Asien- sowie Nord
 
 ## Nationenliga
 Ab 2018 spielt Europa im Herbst gerader Jahre die **Nationenliga**: Ligen A bis D mit Vierergruppen (2018 kleiner), Hin und Rück. Die Gruppensieger der Liga A spielen im Folgejahr die Endrunde (Halbfinale, Finale), Gruppensieger steigen auf, Gruppenletzte ab. Nord- und Mittelamerika hat ab 2019 eine eigene Nationenliga (Ligen A bis C, Endrunde im Folgejahr).
-Das Spiel legt die Termine in Wochen ohne dein eigenes Pflichtspiel. Abgestellte Spieler fehlen dir vom Vortag (Doppel-Fenster: ab Montag) bis zum letzten Spiel, kommen weniger frisch zurück und können sich verletzen (selten).
+Liga (1. und 2. Ebene), Landespokal, Europapokal und Nachholspiele werden nie in ein Fenster gelegt. Abgestellte Spieler fehlen dir vom Beginn des Fensters (einzelne Termine: Vortag; Doppel-Fenster bis 2013: zwei Tage vor dem ersten Spiel; ab 2014: Montag) bis zum letzten Spiel, kommen weniger frisch zurück und können sich verletzen (selten).
 
 ## WM und EM
 Gastgeber, Termine und Teilnehmerzahl wie historisch: EM 1976 mit 4 Teams, 1980–1992 mit 8, 1996–2012 mit 16, ab 2016 mit 24; WM 1978 mit 16, 1982–1994 mit 24, 1998–2022 mit 32, ab 2026 mit 48. Der **Modus** folgt der Geschichte: WM 1978 mit einer Zwischenrunde in zwei Vierergruppen (Sieger ins Finale, Zweite um Platz 3), WM 1982 mit vier Dreiergruppen und Halbfinale, ab 1986 K.-o. ab dem Achtelfinale (mit den besten Dritten). Die K.-o.-Runden folgen dem festen **Turnierbaum** der Verbände (1A gegen 2B, die besten Dritten nach den damaligen Tabellen), gelost wird mit **Töpfen** (Gastgeber und Gesetzte in Topf 1, bei der WM höchstens ein Team je Kontinent in einer Gruppe, aus Europa zwei). Ein **Spiel um Platz 3** gibt es bei jeder WM und bei der EM bis 1980. Bei Gleichstand nach 90 Minuten: Verlängerung und Elfmeterschießen, bei EM 1996/2000 und WM 1998/2002 mit **Golden Goal** (das erste Tor entscheidet), bei der EM 2004 mit **Silver Goal**. Ab 1994 zählt ein Sieg drei Punkte. Die Teilnehmer kommen aus der Qualifikation (siehe unten), bei der WM mit den historischen Plätzen je Kontinent; der Weltmeister ist bis 2002 ohne Qualifikation dabei. Kader: 22 Spieler bis 2000, 23 bis 2020, 26 ab 2021. Die WM 2022 in Katar läuft im Winter – die Liga pausiert dafür.
@@ -4009,7 +4014,7 @@ Vor dem Briefing läuft ein kurzer Auftakt (etwa 6 Sekunden): Mittelkreis und Mi
 Unter **Zentrale → Briefing** findest du die Briefings aller Saisons dieses Spiels; „Briefing öffnen“ zeigt dasselbe Fenster ohne Auftakt. Alte Spielstände führen das Archiv ab der Saison, in der sie zuerst geladen werden.
 
 ## Vorschau und Chronik
-Am **2. Januar** kündigt der Verband an, was ab der nächsten Saison gilt. Die Einzelmeldungen der Chronik zum Saisonstart sind im Briefing zusammengefasst; alle Meilensteine stehen weiter in der **Chronik des deutschen Fußballs** (unten rechts in der Fußleiste).`,
+Am **2. Januar** kündigt der Verband an, was ab der nächsten Saison gilt. Die Einzelmeldungen der Chronik zum Saisonstart sind im Briefing zusammengefasst; alle Meilensteine stehen weiter in der **Fußball-Chronik** (unten rechts in der Fußleiste).`,
   },
   {
     id: 'chronicle-hall-of-fame',
@@ -5173,7 +5178,7 @@ Jugendintegration). Sie zahlen über ihre Finanzen und bekommen rund ein Drittel
     id: 'indoor-football',
     category: 'calendar',
     title: 'Hallenfußball & Hallenfinale',
-    keywords: ['halle', 'hallenturnier', 'masters', 'hallenpokal', 'budenzauber', 'bande', 'westfalenhalle', 'olympiahalle', 'winterpause', 'platzierungspunkte', 'hallenruf', 'hallenspezialist', 'hallenkönige', 'hallentraining', 'gäste', 'ausland', 'wien', 'genf', 'paris', 'schweiz', 'five-a-side', 'six-a-side'],
+    keywords: ['halle', 'hallenturnier', 'masters', 'hallenpokal', 'budenzauber', 'bande', 'westfalenhalle', 'olympiahalle', 'winterpause', 'platzierungspunkte', 'hallenruf', 'hallenspezialist', 'hallenkönige', 'hallentraining', 'gäste', 'ausland', 'wien', 'genf', 'paris', 'schweiz', 'five-a-side', 'six-a-side', 'historisch', 'halb historisch', 'durchgängig', 'comeback', 'rückkehr'],
     body: `## Geschichte im Spiel
 - **1976–1987:** Einladungsturniere mit Vereinen der 1. Liga (Dortmund, Berlin, Stuttgart, München, Frankfurt) – ohne Endrunde.
 - **1988–2001: Hallenpokal.** Qualifikationsturniere (1988: 18, bis 1997: 16, ab 1998: 4), Wertung nach **Durchschnittspunkten je Spiel**
@@ -5181,6 +5186,21 @@ Jugendintegration). Sie zahlen über ihre Finanzen und bekommen rund ein Drittel
 - **Termine:** Hallenturniere gibt es erst, wenn die 1. Liga – und für den einzelnen Verein auch Pokal und Europapokal – in der Winterpause ist: frühestens zwei Tage nach dem letzten Pflichtspiel eines Teilnehmers, spätestens drei Tage vor seinem ersten danach (Artikel „Winterpause & Spielplan“). Wer im Dezember noch Europapokal spielt, wird erst danach eingeladen bzw. ersetzt. Heiligabend, 1. Weihnachtstag, Silvester und Neujahr sind hallenfrei. Die Tour-Turniere laufen bis kurz vor dem
   **Hallenfinale**, das wie historisch **Mitte Januar** stattfindet (Wochenende um den 13.1.); ohne Hallenfinale enden die Turniere Ende Januar – der Februar der langen Pausen gehört dem Trainingslager.
 - **2002–2004:** nur noch wenige Regionalturniere. **Danach findet in Deutschland nichts mehr statt** (Chronik: „Hallenfinale abgeschafft“).
+
+## Wahl beim Spielstart: Historisch, Halb historisch, Durchgängig
+Im Assistenten „Neues Spiel“ (Schritt **Letzte Einstellungen**, Box Spielwelt) legst du fest, wie lange es Hallenturniere in Deutschland gibt. Die Wahl gehört zum Spielstand und gilt bis zum Ende.
+- **Historisch** (Standard): wie oben – ab 2005 keine Hallenturniere mit Profis mehr.
+- **Halb historisch:** bis 2004 wie in echt. Danach kann der Hallenfußball **zurückkehren** – ein Sportsender braucht Winterprogramm, Fans wünschen sich den Budenzauber zurück, Veranstalter bieten Turniere für Nachwuchs und Rotation an. Frühestens drei Winter nach dem Aus wird jedes Jahr Anfang November neu entschieden; die Chance ist klein (etwa 5–14 % je Winter) und es braucht eine Winterpause, in der neben der Vorbereitung Platz ist. Ein Comeback beginnt mit **zwei Hallen-Cups**. Die **Nachfrage** steigt mit gut besetzten Turnieren und deinen Zusagen und sinkt mit ausgefallenen Turnieren, Absagen und der Gewöhnung. Ist sie hoch genug, kehrt im nächsten Winter das **Hallenfinale** zurück (vier Qualifikationsturniere wie ab 1998); lässt sie nach, gibt es wieder nur Hallen-Cups, und fällt sie zu tief, **schläft das Comeback ein** – ein neuer Anlauf ist später möglich. Jede Wende steht in den Nachrichten.
+- **Durchgängig:** Ab 1988 bleibt der Hallenpokal mit Qualifikationsturnieren und Hallenfinale **jeden Winter** im Kalender. Das Geld der Endrunde wächst nach 2001 mit der Wirtschaft.
+
+**Volle Kalender ab 2005** (Halb historisch und Durchgängig): Die Winterpause ist kurz, deshalb gelten für jeden Teilnehmer strengere Regeln als früher:
+- nur in einer Winterpause von mindestens **14 Tagen**;
+- nie in den **letzten 8 Tagen vor dem ersten Pflichtspiel** danach – das ist die Vorbereitung auf die Rückrunde;
+- nicht während eines **Wintertrainingslagers** (deines oder eines KI-Vereins; KI-Lager weichen umgekehrt den Hallentagen aus);
+- nicht rund um Spiele der **Klub-WM** oder anderer interkontinentaler Wettbewerbe (drei Tage Reise davor und danach);
+- nicht während eines **Turniers der Nationalmannschaften im Winter** und der Woche davor (WM 2022, WM 2034);
+- das Hallenfinale nur, wenn es wirklich frei liegt – sonst fällt es in diesem Winter aus.
+Die meisten Vereine schicken **Nachwuchs und Rotationsspieler**, Spitzenvereine fast nie die Stammelf; jeder Verein spielt höchstens ein Hallen-Cup bzw. zwei Qualifikationsturniere. Das Hallentraining (Baustein „Halle“) bleibt verfügbar, solange es Turniere gibt. Die Turniere im Ausland folgen immer ihrer Geschichte.
 
 ## Gäste aus dem Ausland
 Wie in der Wirklichkeit spielen in den deutschen Turnieren immer wieder **ausländische Profivereine als Gäste** mit – die Veranstalter füllten damit Hallen und Fernsehzeit, die Teilnahme der Vereine aus der 1. Liga war bis 1997 freiwillig, und viele Nachbarländer hatten selbst Winterpause. Belegt sind etwa Gäste aus Prag, Ostrau, Moskau, Tiflis, St. Petersburg, Brøndby, Malmö, Norrköping, Chorzów und Istanbul. Im Spiel kommen die Gäste aus der **1. Liga der Länder mit Winterpause** (Tschechoslowakei/Tschechien, Dänemark, Sowjetunion/Russland, Schweden, Polen, Türkei, Österreich, Schweiz, Niederlande, Ungarn, Jugoslawien …), auch aus dem **Ostblock vor 1989** – Gastspiele waren erlaubt. Ihre Hallenstärke ist die Stärke des Vereins in der Hintergrund-Welt, der Hallenkader (Namen im Textmodus, Klick auf den Teilnehmer) kommt aus dem Weltpool. In Tabellen, Spielplan und Show steht eine **Flagge** vor ihnen.
@@ -5583,9 +5603,9 @@ Die Tabellen-Markierung der 1. Liga zeigt die europäische Qualifikation:
     title: 'Chronik & Epochen — Überblick',
     keywords: ['chronik', 'epoche', 'timeline', 'meilenstein', 'geschichte', 'regel', '1975', 'zeitleiste'],
     body: `## Was ist die Chronik?
-Das Spiel beginnt zum **1. Juli 1975** (Saison **1975/76**) und lässt den deutschen Fußball über die Jahrzehnte
+Das Spiel beginnt im gewählten Startjahr und lässt den Fußball deines Heimatlandes über die Jahrzehnte
 historisch mitwachsen. Alle großen Regel-, Wettbewerbs-, Rechts-, Technik- und Wirtschafts-**Meilensteine** sind in
-einer zentralen **Chronik** hinterlegt – als großes Fenster über den Link **„Chronik des deutschen Fußballs“**
+einer zentralen **Chronik** hinterlegt – als großes Fenster über den Link **„Fußball-Chronik“**
 unten rechts in der Fußleiste.
 
 Die vollständige Zeitleiste ist **auch hier im Wiki** ein eigenes Kapitel: **„Chronik der Epochen – Historische
@@ -5603,18 +5623,30 @@ Jeder Meilenstein ist einer **Auslöse-Saison** zugeordnet. Sobald diese Saison 
 In der Chronik siehst du alle Ereignisse chronologisch: **erreichte** (), das **aktuelle** und **bevorstehende**
 Meilensteine – jeweils mit Jahr, Saison, Kategorie und Beschreibung.
 
-## Die Meilensteine (1975 → 2030er)
+## Welche Meilensteine du siehst
+Die Chronik ist **international**: Spielregeln, Reglement des Welt- und Europaverbands und Technik gelten überall.
+**Nationale Ereignisse** (z. B. Privatfernsehen 1988, Hallenpokal, 50+1) erscheinen nur, wenn dein Heimatland
+passt. Die **3-Punkte-Regel** kommt in jedem Land in seinem eigenen Jahr (England 1981/82, die meisten Länder
+1995/96). Einträge mit dem Zusatz **„fiktive Zukunft“** gibt es nur, wenn beim Spielstart **Zukünftige
+Regeländerungen** an ist (siehe „Zukünftige Regeländerungen“).
+
+## Regeln mit Wirkung im Spiel (Auswahl)
 | Saison | Meilenstein | Wirkung |
 |---|---|---|
-| **1975/76** | 2-Punkte-Regel, drei Absteiger & Trikotwerbung | Startbedingungen; Trikotsponsoring freigeschaltet |
+| **1979/80** | Sperre nach Gelben Karten | nach jeder fünften Gelben in der Liga ein Spiel Pause |
+| **1990/91** | Notbremse heißt Rot | klare Torchance verhindert = Platzverweis |
+| **1991/92** | Gelb-Rote Karte | zweite Verwarnung = Platzverweis und Sperre |
+| **1991/92** | 3+2-Regel im Europapokal | Ausländer auf dem Spielberichtsbogen begrenzt |
 | **1992/93** | Rückpassregel | Torwart darf Rückpass nicht mehr aufnehmen |
-| **1992/93** | Europa-Verband Meisterliga | Wettbewerb entsteht |
-| **1995/96** | **3-Punkte-Regel** | **3 Punkte pro Sieg — verändert die Tabellenrechnung real** |
-| **1995/96** | Bosman-Urteil | ablösefreie Wechsel, EU-Transfermarkt |
-| **2010/11** | Financial Fair Play | solide Vereinsfinanzen als Auflage |
-| **2015/16** | Torlinientechnik | zweifelsfreie Tor-Entscheidung |
-| **2017/18** | Video-Assistent (1. Liga) | VAR in der 1. 1. Liga |
-| **2019/20** | Video-Assistent (2. Liga) | VAR in der 2. 1. Liga |
+| **1995/96** | 3-Punkte-Regel, drei Wechsel, Bosman-Urteil | Tabelle, Bank mit sieben Plätzen, ablösefreie Wechsel |
+| **2006/07** | Lokal ausgebildete Spieler | Kaderliste 25, Pflichtplätze für Eigengewächse |
+| **2011/12** | Finanzielles Fairplay | Verlustgrenze über drei Saisons, sonst Transfersperre |
+| **2016/17** | Regelreform | Notbremse im Strafraum meist nur Gelb |
+| **2017/18** | Video-Assistent | Überprüfungen, längere Nachspielzeit |
+| **2020/21** | Fünf Wechsel | in drei Unterbrechungen, neun Plätze auf der Bank |
+| **2022/23** | Neue Leihregeln | Höchstzahl ver- und ausgeliehener Profis |
+| **2023/24** | Nachspielzeit genau erfasst | rund zwei Minuten mehr Nachspielzeit je Spiel |
+| **2023/24** | Kaderkostenquote im Europapokal | 90 %, 2024/25 80 %, ab 2025/26 70 % des Umsatzes |
 
 ## Neue Saison starten
 Am Saisonende wird aus dem **„Weiter"-Button** oben rechts ein **„▶ Neue Saison"-Button**. Ein Klick erzeugt Spielplan,
@@ -5624,7 +5656,35 @@ aus. Kader, Finanzen und Jugendakademien bleiben erhalten (der Nachwuchs rückt 
 ## Für Entwickler: erweiterbar
 Die Chronik liegt als zentrale, leicht erweiterbare Datenstruktur in \`src/data/timeline.ts\` (Array \`TIMELINE\`). Ein neuer
 Meilenstein ist einfach ein weiterer Eintrag mit \`season\`, \`type\`, \`title\`, \`description\` und optionalem \`effect\`
-(\`pointSystem\` und/oder \`unlock\`-Feature-Flag).`,
+(\`pointSystem\`, \`attendanceBoost\`, \`rules\` für Regeländerungen mit Wirkung), \`countries\` für nationale
+Ereignisse und \`fictional\` für die erfundene Zukunft. \`ruleChangesAt(jahr)\` liefert die gültigen Regeländerungen
+(Match-Engine \`eraRules\`, Lizenz \`checkLicense\`).`,
+  },
+  {
+    id: 'chronicle-future-rules',
+    category: 'chronicle',
+    title: 'Zukünftige Regeländerungen',
+    keywords: ['zukunft', 'fiktiv', 'regeln', 'zeitstrafe', 'blaue karte', 'sechs wechsel', 'einkick', 'challenge', 'kaderkostenquote', 'gehaltsquote', 'kopfverletzung'],
+    body: `## Die Option beim Spielstart
+Im letzten Schritt „Feinschliff“ wählst du, ob es **Zukünftige Regeländerungen** gibt (Standard: an). Die Wahl gilt
+für das ganze Spiel. Bis zur Saison 2026/27 folgt die Chronik der echten Geschichte. Danach erfindet das Spiel
+plausible Änderungen – sie stehen als **„fiktive Zukunft“** in der Chronik und wirken wirklich.
+
+| Saison | Regel | Wirkung |
+|---|---|---|
+| **2027/28** | Trainer-Challenge | zwei Videobeweise je Trainer, längere Nachspielzeit |
+| **2028/29** | Kopfverletzungs-Wechsel wird Pflicht | Gehirnerschütterung = raus, der Wechsel zählt nicht |
+| **2029/30** | Blaue Karte: Zeitstrafe | etwa jede fünfte Verwarnung = zehn Minuten Unterzahl (Torhüter ausgenommen) |
+| **2030/31** | Streit um eine geschlossene Europaliga | erweiterte Meisterliga |
+| **2031/32** | Sechs Wechsel | sechs statt fünf Auswechslungen |
+| **2033/34** | Einkick statt Einwurf | etwas mehr Tore |
+| **2034/35** | Kaderkostenquote für alle Profivereine | 70 % des Umsatzes für jeden Verein der Liga, statt Verlustgrenze |
+| **2038/39** | Klimaauflagen für Stadien | – |
+| **2042/43** | Weltweite Streaming-Rechte | – |
+
+## Ausgeschaltet
+Ohne Zukunftsregeln bleibt es dauerhaft bei den Regeln der Saison 2026/27: fünf Wechsel, Kaderkostenquote nur im
+Europapokal. Fiktive Ereignisse erscheinen weder als Nachricht noch im Briefing oder in der Chronik.`,
   },
   {
     id: 'chronicle-three-point',
@@ -5636,7 +5696,8 @@ Das Punktesystem ist **historisch automatisch** und **nicht mehr manuell wählba
 klassische **2-Punkte-Regel** (Sieg 2, Remis 1) – und sie bleibt bis einschließlich Saison **1994/95** aktiv.
 
 Mit Beginn der Saison **1995/96** stellt die Chronik automatisch auf die **3-Punkte-Regel** um: **3 Punkte** pro Sieg,
-weiterhin **1** für ein Remis. 
+weiterhin **1** für ein Remis. Andere Heimatländer stellen in ihrem eigenen Jahr um (z. B. England 1981/82); die Chronik
+zeigt den Wechsel dann in diesem Jahr.
 
 ## Reale Auswirkung auf die Tabelle
 Die Umstellung ist **kein reiner Text**: Beim Auslösen des Meilensteins wird das aktive Punktesystem gesetzt **und die

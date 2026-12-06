@@ -14,9 +14,9 @@
 // =============================================================================
 import { CAMP_DESTINATIONS, CAMP_REGION_LABEL, CAMP_REGION_ORDER, CampDestination, CampRegion } from '../data/campDestinations';
 import { GROUNDS_BY_KEY, GROUNDS_MODULES, licenseMin, type GroundsLevelDef } from '../data/groundsCatalog';
-import { indoorPhase } from '../data/indoorHistory';
+import { indoorPhaseByMode, type IndoorMode } from './indoorMode';
 import { LEAGUE_REFORMS } from '../data/reforms';
-import { TIMELINE, TimelineType, seasonStartYear } from '../data/timeline';
+import { activeTimeline, TimelineType, seasonStartYear } from '../data/timeline';
 import { currencyAt, homeCurrencyCc } from '../engine/economy';
 import { CURRENCIES } from '../data/currencies';
 import { LED_YEAR, SPONSOR_SLOTS } from '../data/sponsorCatalog';
@@ -132,9 +132,9 @@ const INDOOR_TEXT: Record<string, { title: string; text: string }> = {
   none: { title: 'Keine Profi-Hallenturniere mehr', text: 'Die Profis bleiben im Winter draußen: Statt Hallenturnieren gibt es nur noch Trainingslager im Süden.' },
 };
 
-function indoorChanges(y: number, first: boolean): GameChange[] {
-  const now = indoorPhase(y + 1);
-  const prev = first ? 'none' : indoorPhase(y);
+function indoorChanges(y: number, first: boolean, mode?: IndoorMode): GameChange[] {
+  const now = indoorPhaseByMode(mode, y + 1);
+  const prev = first ? 'none' : indoorPhaseByMode(mode, y);
   if (now === prev) return [];
   const t = INDOOR_TEXT[now];
   return [{ kind: 'halle', icon: 'trophy', source: 'Hallenfußball', where: 'Wettbewerbe › Halle', ...t }];
@@ -277,11 +277,11 @@ function currencyChanges(y: number, first: boolean): GameChange[] {
  * `first` = Spielbeginn (statt „neu“ wird der Startzustand beschrieben),
  * `tier` = Liga-Ebene des eigenen Vereins (Lizenzauflagen, NLZ-Pflicht).
  */
-export function gameChangesFor(y: number, opts: { first?: boolean; tier?: number } = {}): GameChange[] {
+export function gameChangesFor(y: number, opts: { first?: boolean; tier?: number; indoorMode?: IndoorMode } = {}): GameChange[] {
   const first = !!opts.first;
   const tier = opts.tier ?? 1;
   const out: GameChange[] = [];
-  for (const e of TIMELINE) {
+  for (const e of activeTimeline()) {
     if (seasonStartYear(e.season) !== y) continue;
     const kind = TIMELINE_KIND[e.type];
     out.push({ kind, icon: CHANGE_KIND_META[kind].icon, source: 'Chronik', title: e.title, text: e.description, major: e.type === 'rule' || e.type === 'reform' || !!e.effect?.pointSystem });
@@ -293,7 +293,7 @@ export function gameChangesFor(y: number, opts: { first?: boolean; tier?: number
   for (const s of SPECIAL_RULE_CHANGES) if (s.startYear === y) out.push({ kind: 'regel', icon: 'whistle', source: 'Reglement', title: s.title, text: s.text, major: true });
   out.push(...nationalChanges(y, first));
   out.push(...currencyChanges(y, first));
-  out.push(...indoorChanges(y, first));
+  out.push(...indoorChanges(y, first, opts.indoorMode));
   out.push(...campChanges(y, first));
   out.push(...youthChanges(y, tier));
   out.push(...groundsChanges(y, tier));

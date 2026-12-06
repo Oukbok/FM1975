@@ -79,6 +79,7 @@ import { FINANCE_LEVEL } from './financeMigration';
 import { migrateLeaguePool, refillPool } from './clubPool';
 import { seedReserveTeams } from './reservePyramid';
 import { initLegends } from './legendsGame';
+import { initIndoorMode } from './indoorMode';
 import { seedBackstories } from './backstory';
 import { startNationalJob } from './national/nationalJob';
 import { migrateContracts2 } from './contractClausesGame';
@@ -123,7 +124,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   setCompetitionDate(startISO);
   setRegHome(isGer ? 'GER' : (landNation(COUNTRY_BY_CC[home]?.key, year, ORIGINS[countryOrigin(home)]?.nationality) ?? ORIGINS[countryOrigin(home)]?.nationality ?? 'GER'), home);
   // Anzeige in der Heimatwährung (data/currencies.ts) + Herkunft der Einheimischen; DDR: Mark der DDR, ostdeutsche Namen.
-  applyHomeModules(ddrStart ? { ddrHome: true } : { homeCountry: isGer ? undefined : home });
+  applyHomeModules(ddrStart ? { ddrHome: true, futureRules: opts.futureRules } : { homeCountry: isGer ? undefined : home, futureRules: opts.futureRules });
   setHomeLabel(COUNTRY_BY_CC[home].name, home);
   setEraYear(year);
   // Punktesystem historisch fest ableiten (Deutschland: 3 Punkte ab 1995/96 über den Meilenstein;
@@ -286,6 +287,7 @@ export function createNewGame(opts: NewGameOptions): Game {
     historyMode: isGer ? opts.historyMode ?? 'off' : 'off',
     ...(opts.leagueRepMode ? { leagueRepMode: opts.leagueRepMode } : {}),
     ...(opts.realism ? { realism: opts.realism } : {}),
+    ...(opts.futureRules === false ? { futureRules: false } : {}), // Zukünftige Regeländerungen aus (data/timeline.ts)
     messages: [...euroDrawMsgs, welcome],
     trainingPlan: createDefaultWeeklyPlan(),
     cup,
@@ -382,6 +384,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   ensureWorldPool(g0); // Weltspieler aller Vereine ohne vollen Kader (Spielerpool)
   ensureRoles(g0); // Rollen im Kader des eigenen Vereins (game/squadRolesGame.ts)
   initLegends(g0, opts.legends !== false); // Starspieler weltweit (still, game/legendsGame.ts) – braucht Weltpool/Weltjugend
+  initIndoorMode(g0, opts.indoorMode); // Hallenturniere: historisch / halb historisch / durchgängig (game/indoorMode.ts)
   seedBackstories(g0, calendar.currentDate); // Erzeugte Vorgeschichte der übrigen Spieler (game/backstory.ts)
   g0.natV = NAT_VERSION; // neue Spiele erzeugen die Nationalitäten bereits zum Spieldatum (data/nationEras.ts)
   syncNationalities(g0);

@@ -215,6 +215,13 @@
 /* ---- Feinschliff ----------------------------------------------------------- */
 .ng-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ng-gap); }
 .ng-diffs { display: flex; flex-direction: column; gap: 10px; }
+/* Hallenturniere (Entweder-oder im Look „Formular“: Kreis vor dem Text, game/indoorMode.ts) */
+.ng-indoor { display: flex; flex-direction: column; gap: 14px; padding: 0 2px; }
+.ng-root .rad.ng-indoor-opt { align-items: flex-start; white-space: normal; text-align: left; min-height: 0; padding: 2px; font-size: 19px; gap: 14px; }
+.ng-root .rad.ng-indoor-opt::before { margin-top: 0.1em; }
+.ng-indoor-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ng-indoor-txt b { font: 500 19px var(--font-display); letter-spacing: 1px; text-transform: uppercase; }
+.ng-indoor-txt small { font: 400 15px/1.4 var(--font-ui); color: var(--text-3); letter-spacing: 0; }
 .ng-diff {
   display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; text-align: left; cursor: pointer;
   border: 1px solid rgba(var(--ink-rgb), 0.12); border-radius: var(--ng-r); background: rgba(var(--bg-rgb), 0.35); color: var(--text); font: inherit;

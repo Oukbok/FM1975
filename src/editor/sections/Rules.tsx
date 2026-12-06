@@ -35,7 +35,7 @@ export function TimelineSection({ ds, onChange }: P) {
         { label: 'Ereignis', render: (r) => <span className="ed-nm-t">{r.title}</span> },
         { label: 'Art', cls: 'c-t', render: (r) => <span className="ed-dim">{typeLabel(r.type)}</span> },
       ]}
-      explain={<>Meilensteine erscheinen zu Saisonbeginn als Nachricht und in der Chronik. Mit einem <b>Effekt</b> verändern sie das Spiel: Punkteregel umstellen, ein Feature freischalten (z. B. Trikotwerbung) oder die Zuschauer anheben. „Fiktiv“ markiert erfundene Zukunft.</>}
+      explain={<>Meilensteine erscheinen zu Saisonbeginn als Nachricht und in der Chronik. Mit einem <b>Effekt</b> verändern sie das Spiel: Punkteregel umstellen, die Zuschauer anheben oder eine <b>Regeländerung</b> (Wechsel, Nachspielzeit, Zeitstrafe, Kaderkostenquote). „Fiktiv“ markiert erfundene Zukunft (nur mit der Option „Zukünftige Regeländerungen“), „Nur in Ländern“ nationale Ereignisse.</>}
       groups={[
         { title: 'Ereignis', cols: [
           { key: 'title', label: 'Titel' },
@@ -44,6 +44,7 @@ export function TimelineSection({ ds, onChange }: P) {
           { key: 'type', label: 'Art', type: 'select', options: TYPE_OPTS },
           { key: 'description', label: 'Beschreibung', type: 'longtext' },
           { key: 'fictional', label: 'Fiktiv (erfundene Zukunft)', type: 'bool' },
+          { key: 'countries', label: 'Nur in Ländern', type: 'list', optional: true, hint: 'Länderkürzel mit Komma, z. B. ger, eng; leer = überall' },
         ] },
         { title: 'Wirkung im Spiel', explain: 'Leer = nur Nachricht und Chronik.', cols: [
           { key: 'effect.pointSystem', label: 'Punkteregel', type: 'select', optional: true, emptyLabel: 'unverändert',
@@ -51,47 +52,19 @@ export function TimelineSection({ ds, onChange }: P) {
           { key: 'effect.unlock', label: 'Schaltet frei', optional: true, hint: 'Feature-Schlüssel, z. B. shirt_sponsorship' },
           { key: 'effect.attendanceBoost', label: 'Zuschauer +', type: 'number', optional: true, step: 0.01, hint: 'Anteil, 0,05 = +5 %' },
         ] },
+        { title: 'Regeländerung', explain: 'Gilt ab dieser Saison, bis ein späterer Eintrag den Wert ändert. Fiktive Einträge nur mit „Zukünftige Regeländerungen“.', cols: [
+          { key: 'effect.rules.maxSubs', label: 'Auswechslungen', type: 'number', optional: true, hint: 'je Spiel, z. B. 6' },
+          { key: 'effect.rules.stoppageExtra', label: 'Nachspielzeit +', type: 'number', optional: true, step: 0.1, hint: 'Minuten je Spiel' },
+          { key: 'effect.rules.sinBin', label: 'Zeitstrafen-Anteil', type: 'number', optional: true, step: 0.05, hint: 'Anteil der Gelben, 0,3 = 30 %' },
+          { key: 'effect.rules.concussionSub', label: 'Kopfverletzungs-Wechsel extra', type: 'bool' },
+          { key: 'effect.rules.goalFactor', label: 'Torgefahr ×', type: 'number', optional: true, step: 0.01, hint: '1,03 = +3 %' },
+          { key: 'effect.rules.wageCap', label: 'Kaderkostenquote', type: 'number', optional: true, step: 0.05, hint: '0,7 = 70 % des Umsatzes' },
+          { key: 'effect.rules.wageCapScope', label: 'Quote gilt für', type: 'select', optional: true, emptyLabel: 'Europapokal',
+            options: [{ value: 'europe', label: 'Europapokal-Teilnehmer' }, { value: 'all', label: 'alle Vereine der Liga' }] },
+        ] },
         { title: 'Kennung', cols: [{ key: 'id', label: 'ID', hint: 'Eindeutig; Spielstände merken sich ausgelöste IDs' }] },
       ]}
       makeRow={(): TimelineEvent => ({ id: `ereignis_${ds.timeline.length + 1}`, season: '2030/31', year: 2030, type: 'rule', title: 'Neue Regel', description: '', fictional: true })} />
-  );
-}
-
-const DIV_COLS: Col[] = [
-  { key: 'id', label: 'ID', width: 120 }, { key: 'tier', label: 'Ebene', type: 'number', width: 70 },
-  { key: 'group', label: 'Staffel', type: 'select', optional: true, width: 110, csv: LEAGUE_GROUP, options: [
-    { value: 'nord', label: 'Nord' }, { value: 'sued', label: 'Süd' }, { value: 'nordost', label: 'Nordost' }, { value: 'west', label: 'West' },
-    { value: 'suedwest', label: 'Südwest' }, { value: 'bayern', label: 'Bayern' }] },
-  { key: 'name', label: 'Name', width: 180 }, { key: 'teamCount', label: 'Vereine', type: 'number', width: 80, hint: 'gerade Zahl' },
-];
-
-export function LeaguesSection({ ds, onChange }: P) {
-  const [sel, setSel] = useState<number | null>(null);
-  const reform = sel != null ? ds.leagues.reforms[sel] : undefined;
-  const fixGroup = (rows: DivisionTarget[]) => { for (const r of rows) if (r.group === undefined) r.group = null; };
-  const ch = () => { fixGroup(ds.leagues.base); ds.leagues.reforms.forEach((r) => fixGroup(r.targetStructure)); onChange(); };
-  return (
-    <div className="ed-section">
-      <Explain>Die Ligapyramide zum Start und ihre Reformen. Jede Reform beschreibt die <b>vollständige</b> Struktur ab ihrer Saison. Auf- und Abstiege beim Übergang regelt das Spiel. Die vier eingebauten Reformen (<code>reform-1981-…</code>, <code>-1991-</code>, <code>-1994-</code>, <code>-2008-</code>) haben eigene Übergangsregeln, die über die Reform-ID verknüpft sind – behalte diese IDs, wenn du sie anpasst. Reformen mit eigener ID bauen die Pyramide derzeit noch nicht um (nur normaler Auf- und Abstieg).</Explain>
-      <div className="ed-sec">Startstruktur 1975/76</div>
-      <TableEditor rows={ds.leagues.base} cols={DIV_COLS} onChange={ch}
-        makeRow={(): DivisionTarget => ({ id: 'tier3', tier: 3, group: null, name: '3. Liga', teamCount: 18 })} />
-      <div className="ed-sec">Reformen (Zeile wählen, um die Zielstruktur zu bearbeiten)</div>
-      <TableEditor rows={ds.leagues.reforms} onChange={ch} selected={sel} onSelect={setSel} searchKeys={['reformId', 'title']}
-        cols={[
-          { key: 'reformId', label: 'ID', width: 90 }, { key: 'effectiveSeason', label: 'Ab Saison', width: 90 },
-          { key: 'title', label: 'Titel', width: 220 }, { key: 'description', label: 'Beschreibung', type: 'longtext', width: 300 },
-          { key: 'qualificationRule', label: 'Qualifikation', type: 'longtext', width: 260 },
-        ]}
-        makeRow={(): LeagueReform => ({ reformId: `reform_${ds.leagues.reforms.length + 1}`, effectiveSeason: '2030/31', title: 'Neue Reform', description: '', affectedTiers: [], qualificationRule: '', targetStructure: ds.leagues.base.map((d) => ({ ...d })) })} />
-      {reform && <>
-        <div className="ed-sec">Zielstruktur: {reform.title}</div>
-        <TableEditor rows={reform.targetStructure} cols={DIV_COLS} onChange={ch}
-          makeRow={(): DivisionTarget => ({ id: `div${reform.targetStructure.length + 1}`, tier: 3, group: null, name: 'Neue Liga', teamCount: 18 })} />
-        <div className="ed-hint">Betroffene Ebenen (für die Chronik):</div>
-        <JsonBlock value={reform.affectedTiers} rows={2} onApply={(v) => { reform.affectedTiers = Array.isArray(v) ? v.map(Number) : []; onChange(); }} />
-      </>}
-    </div>
   );
 }
 

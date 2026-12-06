@@ -38,6 +38,8 @@ export interface MPlayer {
   minuteOut: number | null;
   sentOff: boolean;
   injured: boolean;
+  /** Zeitstrafe (Chronik, fiktiv „Blaue Karte“): so viele Spielminuten noch draußen; fehlt = keine. */
+  sinBin?: number;
   // --- Zähler ---
   goals: number;
   ownGoals: number;

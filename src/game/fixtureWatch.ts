@@ -18,6 +18,7 @@ import {
 import { playerLevel } from './state';
 import { CalendarEngine } from '../engine/calendar';
 import { addD, dayDiff, gapTo, findSlotTiered, matchdayBaseDates, wdOf, weatherPostponement } from '../engine/fixtureRules';
+import { isIntlBreakDay } from '../data/intlCalendar';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { findWinterBreak } from '../engine/winterBreak';
 import type { CalendarEvent, Match, MatchMoveReason } from '../types';
@@ -233,6 +234,7 @@ export function findMakeupDate(g: Game, m: Match, from: string): string | null {
   const halls = list.filter((c) => c.kind === 'halle').map((c) => c.date);
   const skip = (d: string) => {
     if (wb && d > wb.last && d < wb.first) return true;
+    if (isIntlBreakDay(d)) return true; // Nachholspiele nicht ins Länderspielfenster
     const md = d.slice(5);
     return md === '12-24' || md === '12-25' || md === '12-26' || md === '12-31' || md === '01-01';
   };

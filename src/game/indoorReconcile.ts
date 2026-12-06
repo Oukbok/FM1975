@@ -16,6 +16,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { fmtDay } from '../ui/format';
 import { BreakCache, indoorHoliday } from './indoorWindow';
 import type { Game } from './state';
+import { modernIndoor } from './indoorMode';
 import { IndoorTournament, IndoorWinter, daysBetween, ownCampDays } from './winterShared';
 
 const span = (t: IndoorTournament, date = t.date) => Array.from({ length: t.days }, (_, i) => CalendarEngine.addDays(date, i));
@@ -28,11 +29,13 @@ export function reconcileIndoor(g: Game, cur: IndoorWinter, today: string, sub: 
   let changes = 0;
   for (const t of all) {
     if (t.done || t.id === cur.live || t.date < today || !t.clubIds.length) continue;
-    const bad = t.clubIds.filter((id) => !bc.fits(id, t.date, t.days));
+    // Deutsche Turniere ab 2005: Regeln voller Kalender (game/indoorMode.ts) – auch KI-Wintertrainingslager, Klub-WM.
+    const strict = t.kind !== 'abroad' && modernIndoor(cur.winterYear);
+    const bad = t.clubIds.filter((id) => !bc.fits(id, t.date, t.days, strict));
     if (!bad.length) continue;
     changes++;
     if (bad.includes(mid) && t.own !== 'decline') {
-      const nd = newDate(g, cur, t, today, bc, all);
+      const nd = newDate(g, cur, t, today, bc, all, strict);
       if (nd) {
         const old = t.date;
         t.date = nd;
@@ -75,7 +78,7 @@ export function reconcileIndoor(g: Game, cur: IndoorWinter, today: string, sub: 
 }
 
 /** Nächster Tag in der Winterpause deines Vereins, an dem alle Teilnehmer können. */
-function newDate(g: Game, cur: IndoorWinter, t: IndoorTournament, today: string, bc: BreakCache, all: IndoorTournament[]): string | null {
+function newDate(g: Game, cur: IndoorWinter, t: IndoorTournament, today: string, bc: BreakCache, all: IndoorTournament[], strict: boolean): string | null {
   const win = bc.window(g.managedClubId);
   if (!win) return null;
   const camp = ownCampDays(g);
@@ -89,7 +92,7 @@ function newDate(g: Game, cur: IndoorWinter, t: IndoorTournament, today: string,
     if (days.some((x) => camp.has(x) || indoorHoliday(x))) continue;
     const clash = all.some((o) => o !== t && !o.done && span(o).some((x) => days.includes(x)) && o.clubIds.some((id) => t.clubIds.includes(id)));
     if (clash) continue;
-    if (t.clubIds.every((id) => bc.fits(id, d, t.days))) return d;
+    if (t.clubIds.every((id) => bc.fits(id, d, t.days, strict))) return d;
   }
   return null;
 }
