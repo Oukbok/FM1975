@@ -1,0 +1,24 @@
+/* =============================================================================
+   Editor › Europa (Umbau 12/2026): Länderliste + Karteikarte (Niveau, Entwicklung, Sperren),
+   feste Einträge Deutsche Starter 1975/76 und Staatenteilungen. Grundbausteine in records.css.
+   ============================================================================= */
+.ed-eu-list .c-n { width: 82px; } .ed-eu-list .c-t { width: 120px; }
+.ed-eu-list .num { text-align: right; }
+.ed-eu-list tr.ed-eu-fixed td { font-weight: 600; background: var(--ed-paper); }
+.ed-eucard .ed-chead-crest { width: 64px; }
+.ed-eucard .ed-cbody { padding-bottom: 48px; }
+.ed-eu-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.ed-eu-row .ed-field { display: flex; flex-direction: column; gap: 5px; }
+.ed-eu-num { width: 96px; }
+.ed-eu-dec { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 10px 0 12px; }
+.ed-eu-dec > div { display: flex; flex-direction: column; align-items: center; padding: 6px 0; border: 1px solid var(--ed-line); border-radius: var(--r-s); }
+.ed-eu-dec span { font-size: 12px; color: var(--text-3); }
+.ed-eu-dec b { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--text); }
+.ed-eu-tr { width: auto; min-width: 320px; margin-bottom: 8px; }
+.ed-eu-tr .c-y { width: 120px; }
+.ed-eu-a { text-align: right; }
+.ed-eu-a .ed-ib { width: 26px; height: 26px; }
+.ed-eu-add { width: auto; margin-top: 2px; }
+.ed-eu-slot { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.ed-eu-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.ed-eu-picks .ed-cpk { min-width: 240px; }

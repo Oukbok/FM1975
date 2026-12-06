@@ -85,21 +85,13 @@ export function checkDataset(d: Dataset): Issue[] {
   // Europa: Starter der ersten Saison müssen existieren.
   const fsg = d.europe.firstSeasonGerman;
   for (const k of ['ec', 'cwc', 'uefa'] as const) {
-    for (const id of fsg[k]) if (!all.has(id)) err('Europa', `Deutscher Starter „${id}“ (${k}) ist kein Verein des Datensatzes.`);
+    for (const id of fsg[k]) if (!all.has(id)) err('Europa', `Deutscher Starter „${id}“ (${k}) ist kein Verein des Datensatzes.`, '@german');
   }
-  const euroIds = new Set<string>();
-  for (const c of d.europe.clubs) {
-    if (euroIds.has(c.id)) err('Europa', `Europapokal-Verein „${c.id}“ doppelt.`, c.id);
-    euroIds.add(c.id);
-    if (!c.id.startsWith('eu_')) err('Europa', `Europapokal-Verein „${c.id}“: IDs müssen mit eu_ beginnen.`, c.id);
-    if (!d.europe.countries.some((x) => x.name === c.country)) warn('Europa', `${c.name}: Land „${c.country}“ ist nicht in der Länderliste.`, c.id);
-  }
-  const count = (comp: string) => d.europe.clubs.filter((c) => c.comp === comp).length;
-  if (count('ec') + fsg.ec.length !== 16) warn('Europa', `Landesmeister-Pokal: ${count('ec')} + ${fsg.ec.length} deutsche Starter ≠ 16.`);
-  if (count('cwc') + fsg.cwc.length !== 16) warn('Europa', `Pokalsieger-Pokal: ${count('cwc')} + ${fsg.cwc.length} deutsche Starter ≠ 16.`);
-  if (count('uefa') + fsg.uefa.length !== 32) warn('Europa', `Europa-Pokal: ${count('uefa')} + ${fsg.uefa.length} deutsche Starter ≠ 32.`);
-  for (const c of d.europe.countries) {
-    if (c.tier1 % 2 || c.tier2 % 2) err('Europa', `${c.name}: Ligagrößen müssen gerade sein.`, c.name);
+  // Europapokal-Starter 1975/76 (`europe.clubs`) und Ligagrößen/Städte der Länder wirken nicht mehr
+  // (Ligen und Europapokal kommen aus den Weltdaten) – keine Prüfung, der Editor zeigt sie nicht.
+  for (const [k, list] of Object.entries(d.europe.trends ?? {})) {
+    if (!d.europe.countries.some((x) => x.name === k)) warn('Europa', `Entwicklung für unbekanntes Land „${k}“.`, k);
+    if (Array.isArray(list)) for (const [y] of list) if (!Number.isFinite(y) || y < 1960 || y > 2100) warn('Europa', `${k}: Jahr ${y} der Entwicklung ist unplausibel.`, k);
   }
 
   // Jahre plausibel.

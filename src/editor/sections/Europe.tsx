@@ -1,134 +1,231 @@
-import { useNavTarget } from '../nav';
 import { useState } from 'react';
+import Icon from '../../components/Icon';
+import { CountryFlag } from '../../components/competition/CountryFlag';
 import { Dataset } from '../../data/dataset/schema';
-import { EuroClub } from '../../data/europe';
-import { CountrySeed } from '../../data/worldSeed';
-import { JsonBlock } from '../JsonBlock';
-import { Col, Explain, SortTh, TableEditor, useSort } from '../TableEditor';
+import { COUNTRY_BY_KEY } from '../../data/world/countries';
+import type { CountrySeed } from '../../data/worldSeed';
 import Select from '../../ui/Select';
+import { ClubPicker } from '../ClubPicker';
+import { JsonBlock } from '../JsonBlock';
+import { useGoto, useNavTarget } from '../nav';
+import { CardSec } from './LegendCard';
 
 // =============================================================================
-// EUROPA: Länder der Hintergrund-Simulation, Trends, Teilungen, Sperren,
-// Europapokal-Starter der ersten Saison.
+// EUROPA (Umbau 12/2026, Muster Liste + Karteikarte): links die Länder der Hintergrund-Simulation
+// und zwei feste Einträge (Deutsche Starter 1975/76, Staatenteilungen), rechts die Karte.
+// Je Land nur, was im Spiel wirkt: Niveau 1975 (`base`), Herkunft der Spielernamen (`origin`),
+// Entwicklung (`trends`) und Europapokal-Sperren (`exclusions`). Vereine, Ligen und Europapokal-
+// Teilnehmer kommen aus den Weltdaten (Länder & Ligen); `europe.clubs` und Städte/Ligagrößen der
+// Länder wirken nicht mehr und stehen deshalb nicht im Editor (bleiben in der Datei erhalten).
+// Für Tests: Zeilen `tr[data-key]` (Ländername bzw. `@german`/`@splits`), Karte `.ed-eucard`.
 // =============================================================================
-type Tab = 'countries' | 'trends' | 'splits' | 'exclusions' | 'clubs' | 'german';
+const GERMAN = '@german';
+const SPLITS = '@splits';
+let memo = { key: '', q: '' };
 
-const COUNTRY_COLS: Col[] = [
-  { key: 'name', label: 'Land', width: 140, hint: 'Gleicher Name wie bei den Vereinen' },
-  { key: 'origin', label: 'Herkunft', width: 90, hint: 'ID aus Namen → Herkünfte' },
-  { key: 'base', label: 'Niveau', type: 'number', width: 80, hint: 'Grundstärke 1975 (etwa 55–72)' },
-  { key: 'tier1', label: '1. Liga', type: 'number', width: 80 },
-  { key: 'tier2', label: '2. Liga', type: 'number', width: 80 },
-  { key: 'cities', label: 'Städte (Komma-getrennt, größte zuerst)', type: 'list', width: 420 },
-];
+const nameOf = (key: string) => COUNTRY_BY_KEY[key]?.name ?? key;
+const trendAt = (list: [number, number][] | undefined, y: number) => {
+  let d = 0;
+  for (const [yy, dd] of [...(list ?? [])].sort((a, b) => a[0] - b[0])) if (yy <= y) d = dd;
+  return d;
+};
+const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 
-const EURO_COLS: Col[] = [
-  { key: 'id', label: 'ID', width: 90, hint: 'beginnt mit eu_' },
-  { key: 'name', label: 'Name', width: 170 },
-  { key: 'shortName', label: 'Kürzel', width: 70 },
-  { key: 'city', label: 'Stadt', width: 120 },
-  { key: 'country', label: 'Land', width: 120 },
-  { key: 'strength', label: 'Stärke', type: 'number', width: 80 },
-  { key: 'comp', label: 'Wettbewerb', type: 'select', width: 170, options: [
-    { value: 'ec', label: 'Landesmeister' }, { value: 'cwc', label: 'Pokalsieger' }, { value: 'uefa', label: 'Europa-Pokal' }] },
-  { key: 'colors.primary', label: 'Farbe 1', type: 'color', width: 150 },
-  { key: 'colors.secondary', label: 'Farbe 2', type: 'color', width: 150 },
-];
-
-const TABS: { key: Tab; label: string }[] = [
-  { key: 'countries', label: 'Länder' }, { key: 'trends', label: 'Trends' }, { key: 'splits', label: 'Staatenteilungen' },
-  { key: 'exclusions', label: 'Sperren' }, { key: 'clubs', label: 'Europapokal 1975/76' }, { key: 'german', label: 'Deutsche Starter' },
-];
-
-export function EuropeSection({ ds, onChange }: { ds: Dataset; onChange: () => void }) {
-  const target = useNavTarget();
-  const [tab, setTab] = useState<Tab>(TABS.some((t) => t.key === target?.tab) ? target!.tab as Tab : 'countries');
+function List({ ds, sel, q, setQ, onSelect }: { ds: Dataset; sel: string; q: string; setQ: (q: string) => void; onSelect: (k: string) => void }) {
   const e = ds.europe;
-  return (
-    <div className="ed-section">
-      <div className="ed-tabs">
-        {TABS.map((t) => <button key={t.key} className={`ed-tab ${tab === t.key ? 'on' : ''}`} onClick={() => setTab(t.key)}>{t.label}</button>)}
-      </div>
-      {tab === 'countries' && <>
-        <Explain>Jedes Land spielt 1. und 2. Liga Spieltag für Spieltag (Ergebnis aus der Vereinsstärke). Das <b>Niveau</b> bestimmt die Stärke der Vereine, die Städte werden nacheinander zu erfundenen Vereinen („Stadt“ bzw. „Stadt Farbe“). Ligagrößen müssen gerade sein. Die Rangliste (Fünfjahreswertung) entscheidet über die Europapokal-Plätze.</Explain>
-        <TableEditor rows={e.countries} cols={COUNTRY_COLS} onChange={onChange} searchKeys={['name']}
-          makeRow={(): CountrySeed => ({ name: 'Neues Land', origin: 'eng', base: 58, tier1: 16, tier2: 16, cities: [] })} />
-      </>}
-      {tab === 'trends' && <TrendsEditor ds={ds} onChange={onChange} />}
-      {tab === 'splits' && <>
-        <Explain>Staatenteilungen: Im Jahr <code>year</code> zerfällt <code>from</code>. Vereine aus den <code>cities</code> eines Teils wechseln in das neue Land, Vereine aus <code>dropCities</code> verschwinden aus der Simulation, das Restland kann umbenannt werden (<code>renameRest</code>). Bearbeitung als JSON.</Explain>
-        <JsonBlock value={e.splits} rows={22} onApply={(v) => { e.splits = v; onChange(); }} />
-      </>}
-      {tab === 'exclusions' && <>
-        <Explain>Länder, deren Vereine in bestimmten Jahren (Saison-Startjahr von–bis) nicht an den Europapokalen teilnehmen dürfen.</Explain>
-        <TableEditor rows={e.exclusions} onChange={onChange} searchKeys={['country']}
-          cols={[{ key: 'country', label: 'Land', width: 160 }, { key: 'from', label: 'von', type: 'number', width: 90 }, { key: 'to', label: 'bis', type: 'number', width: 90 }]}
-          makeRow={() => ({ country: 'England', from: 1985, to: 1989 })} />
-      </>}
-      {tab === 'clubs' && <>
-        <Explain>Die ausländischen Starter der allerersten Saison. Ab der zweiten Saison qualifizieren sich die Vereine sportlich über ihre Ligen; diese Vereine werden dort als Spitzenclubs ihres Landes übernommen. Felder: Landesmeister 15, Pokalsieger 15, Europa-Pokal 29 ausländische Vereine (plus deutsche Starter = 16/16/32).</Explain>
-        <TableEditor rows={e.clubs} cols={EURO_COLS} onChange={onChange} searchKeys={['id', 'name', 'country']}
-          makeRow={(): EuroClub => ({ id: `eu_neu${e.clubs.length + 1}`, name: 'Neue Stadt', shortName: 'NEU', city: 'Neue Stadt', country: e.countries[0]?.name ?? 'England', strength: 70, colors: { primary: '#C8102E', secondary: '#FFFFFF' }, comp: 'uefa' })} />
-      </>}
-      {tab === 'german' && <GermanStarters ds={ds} onChange={onChange} />}
-    </div>
-  );
-}
-
-function TrendsEditor({ ds, onChange }: { ds: Dataset; onChange: () => void }) {
-  const t = ds.europe.trends;
-  const fmt = (arr: [number, number][]) => arr.map(([y, d]) => `${y}:${d}`).join(', ');
-  const parse = (s: string): [number, number][] => s.split(',').map((x) => x.trim()).filter(Boolean)
-    .map((x) => x.split(':').map(Number) as [number, number]).filter(([y, d]) => Number.isFinite(y) && Number.isFinite(d));
-  const st = useSort();
-  const list = st.sorted(ds.europe.countries, (c, k) => k === 'name' ? c.name : (t[c.name] ?? []).length);
+  const ql = q.trim().toLowerCase();
+  const rows = e.countries.filter((c) => !ql || nameOf(c.name).toLowerCase().includes(ql) || c.name.toLowerCase().includes(ql));
+  const fixed: [string, string, string][] = [
+    [GERMAN, 'Deutsche Starter 1975/76', `${e.firstSeasonGerman.ec.length + e.firstSeasonGerman.cwc.length + e.firstSeasonGerman.uefa.length} Vereine`],
+    [SPLITS, 'Staatenteilungen', `${e.splits.length} Teilungen`],
+  ];
   return (
     <>
-      <Explain>Wie sich das Niveau eines Landes über die Jahrzehnte verschiebt: <code>Jahr:Änderung</code> gegenüber 1975, z. B. <code>1995:1, 2005:3</code>. Ab dem Jahr gilt die Änderung bis zum nächsten Eintrag.</Explain>
-      <div className="ed-table-scroll">
-        <table className="ed-table">
-          <thead><tr><SortTh k="name" label="Land" sort={st.sort} onSort={st.toggle} style={{ width: 180 }} /><SortTh k="n" label="Verlauf" sort={st.sort} onSort={st.toggle} title="Nach Zahl der Einträge sortieren" /></tr></thead>
+      <div className="ed-fbar">
+        <label className="ed-fsearch"><Icon name="search" size={15} />
+          <input value={q} placeholder="Land suchen" data-act="eu-search" onChange={(ev) => setQ(ev.target.value)} /></label>
+      </div>
+      <div className="ed-fcount"><b>{rows.length}</b> Länder<span className="ed-hint">· Niveau = Stärke der Vereine 1975</span></div>
+      <div className="ed-tscroll">
+        <table className="ed-table ed-rows ed-eu-list">
+          <colgroup><col /><col className="c-n" /><col className="c-t" /><col className="c-n" /></colgroup>
+          <thead><tr><th>Land</th><th className="num">Niveau</th><th>Entwicklung</th><th className="num">Sperren</th></tr></thead>
           <tbody>
-            {list.map((c) => (
-              <tr key={c.name}>
-                <td>{c.name}</td>
-                <td><input className="ed-in" defaultValue={fmt(t[c.name] ?? [])}
-                  onBlur={(e) => { const v = parse(e.target.value); if (v.length) t[c.name] = v; else delete t[c.name]; onChange(); }} /></td>
+            {fixed.map(([k, label, info]) => (
+              <tr key={k} data-key={k} className={`ed-eu-fixed ${sel === k ? 'sel' : ''}`} onClick={() => onSelect(k)}>
+                <td colSpan={2}><span className="ed-nm-t">{label}</span></td><td colSpan={2} className="num ed-dim">{info}</td>
               </tr>
             ))}
+            {rows.map((c) => {
+              const t = e.trends[c.name];
+              const last = t?.length ? [...t].sort((a, b) => b[0] - a[0])[0] : null;
+              const ex = e.exclusions.filter((x) => x.country === c.name).length;
+              return (
+                <tr key={c.name} data-key={c.name} className={sel === c.name ? 'sel' : ''} onClick={() => onSelect(c.name)}>
+                  <td><span className="ed-land"><CountryFlag country={c.name} height={14} noLink /><span className="ed-nm-t">{nameOf(c.name)}</span></span></td>
+                  <td className="num">{c.base}</td>
+                  <td className="ed-dim">{last ? `${signed(last[1])} ab ${last[0]}` : '–'}</td>
+                  <td className="num">{ex || '–'}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
+      <div className="ed-lfoot"><span className="ed-hint">Vereine, Ligen und Europapokal-Teilnehmer je Saison: Länder & Ligen.</span></div>
     </>
   );
 }
 
-function GermanStarters({ ds, onChange }: { ds: Dataset; onChange: () => void }) {
+function NumIn({ value, onSet, min, max, act, label }: { value: number; onSet: (v: number) => void; min: number; max: number; act?: string; label?: string }) {
+  return <input className="ed-in ed-eu-num" type="number" min={min} max={max} defaultValue={value} key={value} data-act={act} aria-label={label}
+    onBlur={(ev) => { const v = Number(ev.target.value); if (Number.isFinite(v) && v !== value) onSet(Math.max(min, Math.min(max, Math.round(v)))); }} />;
+}
+
+function CountryCard({ ds, c, onChange }: { ds: Dataset; c: CountrySeed; onChange: () => void }) {
+  const goto = useGoto();
+  const e = ds.europe;
+  const trend = [...(e.trends[c.name] ?? [])].sort((a, b) => a[0] - b[0]);
+  const setTrend = (t: [number, number][]) => { if (t.length) e.trends[c.name] = [...t].sort((a, b) => a[0] - b[0]); else delete e.trends[c.name]; onChange(); };
+  const ex = e.exclusions.map((x, i) => ({ x, i })).filter(({ x }) => x.country === c.name);
+  const origins = ds.names.origins.map((o) => ({ value: o.id, label: `${o.id} (${o.nationality})` }));
+  const cc = COUNTRY_BY_KEY[c.name]?.cc;
+  const decades = [1975, 1985, 1995, 2005, 2015, 2025];
+  return (
+    <div className="ed-card2 ed-eucard" key={c.name}>
+      <div className="ed-chead">
+        <span className="ed-chead-crest"><CountryFlag country={c.name} height={40} noLink /></span>
+        <div className="ed-chead-t">
+          <div className="ed-chead-n">{nameOf(c.name)}</div>
+          <div className="ed-chead-s"><span>Niveau 1975: {c.base}</span>{cc && <span className="ed-tag">{cc}</span>}</div>
+        </div>
+      </div>
+      <div className="ed-cbody">
+        <CardSec title="Stärke und Namen">
+          <div className="ed-eu-row">
+            <label className="ed-field"><span className="ed-label">Niveau 1975</span>
+              <NumIn value={c.base} min={30} max={90} act="eu-base" label="Niveau 1975" onSet={(v) => { c.base = v; onChange(); }} />
+              <span className="ed-hint">Grundstärke der Vereine (Deutschland ≈ 68, kleine Länder 45–55)</span></label>
+            <label className="ed-field"><span className="ed-label">Herkunft der Spielernamen</span>
+              <Select className="ed-sel" value={c.origin} options={origins} data-act="eu-origin" onChange={(v) => { c.origin = v; onChange(); }} />
+              <span className="ed-hint">Namenspool aus Spieler › Namen</span></label>
+          </div>
+        </CardSec>
+        <CardSec title="Entwicklung über die Jahrzehnte">
+          <div className="ed-explain">Änderung des Niveaus gegenüber 1975, gilt ab dem Jahr bis zum nächsten Eintrag.</div>
+          <div className="ed-eu-dec">
+            {decades.map((y) => <div key={y}><span>{y}</span><b>{c.base + trendAt(trend, y)}</b></div>)}
+          </div>
+          <table className="ed-table ed-rows ed-eu-tr">
+            <colgroup><col className="c-y" /><col className="c-y" /><col /></colgroup>
+            <thead><tr><th>ab Jahr</th><th>Änderung</th><th /></tr></thead>
+            <tbody>
+              {trend.map(([y, d], i) => (
+                <tr key={`${y}-${i}`} data-year={y}>
+                  <td><NumIn value={y} min={1960} max={2100} label="ab Jahr" onSet={(v) => setTrend(trend.map((t, j) => (j === i ? [v, t[1]] : t)))} /></td>
+                  <td><NumIn value={d} min={-30} max={30} label="Änderung" onSet={(v) => setTrend(trend.map((t, j) => (j === i ? [t[0], v] : t)))} /></td>
+                  <td className="ed-eu-a"><button type="button" className="ed-ib danger" aria-label="entfernen" title="Eintrag entfernen" onClick={() => setTrend(trend.filter((_, j) => j !== i))}><Icon name="close" size={14} /></button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <button type="button" className="b3 b3-s ed-eu-add" data-act="eu-trend-add"
+            onClick={() => setTrend([...trend, [Math.min(2100, (trend[trend.length - 1]?.[0] ?? 1975) + 10), trend[trend.length - 1]?.[1] ?? 0]])}><Icon name="plus" size={15} /> Eintrag</button>
+        </CardSec>
+        <CardSec title="Europapokal-Sperren">
+          <div className="ed-explain">Jahre (Saison-Startjahr), in denen Vereine des Landes nicht an den Europapokalen teilnehmen dürfen.</div>
+          {ex.length > 0 && (
+            <table className="ed-table ed-rows ed-eu-tr">
+              <colgroup><col className="c-y" /><col className="c-y" /><col /></colgroup>
+              <thead><tr><th>von</th><th>bis</th><th /></tr></thead>
+              <tbody>
+                {ex.map(({ x, i }) => (
+                  <tr key={i}>
+                    <td><NumIn value={x.from} min={1960} max={2100} label="von" onSet={(v) => { x.from = v; onChange(); }} /></td>
+                    <td><NumIn value={x.to} min={1960} max={2100} label="bis" onSet={(v) => { x.to = v; onChange(); }} /></td>
+                    <td className="ed-eu-a"><button type="button" className="ed-ib danger" aria-label="entfernen" title="Sperre entfernen" onClick={() => { e.exclusions.splice(i, 1); onChange(); }}><Icon name="close" size={14} /></button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          <button type="button" className="b3 b3-s ed-eu-add" data-act="eu-ex-add" onClick={() => { e.exclusions.push({ country: c.name, from: 1985, to: 1989 }); onChange(); }}><Icon name="plus" size={15} /> Sperre</button>
+        </CardSec>
+        {cc && (
+          <CardSec title="Vereine und Ligen">
+            <div className="ed-explain">Vereine, Ligen je Saison, Pokal- und Europapokal-Teilnehmer pflegst du unter <button type="button" className="ed-link inl" data-act="eu-goto-world" onClick={() => goto('world', { cc })}>Länder & Ligen</button>.</div>
+          </CardSec>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function GermanCard({ ds, onChange }: { ds: Dataset; onChange: () => void }) {
   const fsg = ds.europe.firstSeasonGerman;
-  const opts = [...ds.clubs.tier1, ...ds.clubs.secondNord, ...ds.clubs.secondSued];
   const slots: { key: 'ec' | 'cwc' | 'uefa'; label: string; n: number }[] = [
     { key: 'ec', label: 'Landesmeister-Pokal (Meister der Vorsaison)', n: 1 },
     { key: 'cwc', label: 'Pokalsieger-Pokal (Pokalsieger der Vorsaison)', n: 1 },
     { key: 'uefa', label: 'Europa-Pokal (Plätze 2–4 der Vorsaison)', n: 3 },
   ];
   return (
-    <>
-      <Explain>Die deutschen Teilnehmer der ersten Saison 1975/76 (die Vorsaison wird nicht gespielt). Fehlt ein Verein, wählt das Spiel automatisch den angesehensten freien Verein.</Explain>
-      <div className="ed-form">
-        {slots.map((s) => (
-          <div key={s.key} className="ed-field">
-            <span className="ed-label">{s.label}</span>
-            <div className="ed-row">
-              {Array.from({ length: s.n }, (_, i) => (
-                <Select key={i} className="ed-sel" value={fsg[s.key][i] ?? ''} onChange={(v) => { fsg[s.key][i] = v; fsg[s.key] = fsg[s.key].filter(Boolean); onChange(); }}>
-                  <option value="">–</option>
-                  {opts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </Select>
-              ))}
+    <div className="ed-card2 ed-eucard">
+      <div className="ed-chead"><div className="ed-chead-t"><div className="ed-chead-n">Deutsche Starter 1975/76</div>
+        <div className="ed-chead-s"><span>Europapokal der ersten Saison bei Start 1975 in Deutschland</span></div></div></div>
+      <div className="ed-cbody">
+        <CardSec title="Teilnehmer">
+          <div className="ed-explain">Die Vorsaison wird nicht gespielt, deshalb stehen die deutschen Teilnehmer hier fest. Fehlt ein Verein, nimmt das Spiel den angesehensten freien Verein.</div>
+          {slots.map((s) => (
+            <div key={s.key} className="ed-field ed-eu-slot">
+              <span className="ed-label">{s.label}</span>
+              <div className="ed-eu-picks">
+                {Array.from({ length: s.n }, (_, i) => (
+                  <ClubPicker key={i} ds={ds} value={fsg[s.key][i]} home="ger" empty="automatisch" act={`eu-${s.key}-${i}`}
+                    onPick={(id) => { const l = [...fsg[s.key]]; l[i] = id; fsg[s.key] = l.filter(Boolean); onChange(); }} />
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </CardSec>
       </div>
-    </>
+    </div>
+  );
+}
+
+function SplitsCard({ ds, onChange }: { ds: Dataset; onChange: () => void }) {
+  const e = ds.europe;
+  return (
+    <div className="ed-card2 ed-eucard">
+      <div className="ed-chead"><div className="ed-chead-t"><div className="ed-chead-n">Staatenteilungen</div>
+        <div className="ed-chead-s"><span>{e.splits.map((s) => `${nameOf(s.from)} ${s.year}`).join(' · ')}</span></div></div></div>
+      <div className="ed-cbody">
+        <CardSec title="Teilungen (für Fortgeschrittene)">
+          <div className="ed-explain">Im Jahr <code>year</code> zerfällt das Land <code>from</code>: Teile (<code>parts</code>) werden eigene Länder, Vereine aus <code>dropCities</code> verlassen die Hintergrund-Simulation, das Restland kann umbenannt werden (<code>renameRest</code>). Wann es welche Länder gibt, steht fest im Spiel (Länder & Ligen › Land).</div>
+          <JsonBlock value={e.splits} rows={22} onApply={(v) => { e.splits = v; onChange(); }} />
+        </CardSec>
+      </div>
+    </div>
+  );
+}
+
+export function EuropeSection({ ds, onChange }: { ds: Dataset; onChange: () => void }) {
+  const target = useNavTarget();
+  const fromTarget = target?.tab === 'splits' ? SPLITS : target?.tab === 'german' ? GERMAN : target?.id;
+  const [st, setSt] = useState(() => ({ ...memo, key: fromTarget || memo.key || ds.europe.countries[0]?.name || GERMAN }));
+  const set = (p: Partial<typeof memo>) => setSt((s) => (memo = { ...s, ...p }));
+  const c = ds.europe.countries.find((x) => x.name === st.key);
+  const key = c ? c.name : st.key === SPLITS ? SPLITS : st.key === GERMAN ? GERMAN : ds.europe.countries[0]?.name ?? GERMAN;
+  const country = ds.europe.countries.find((x) => x.name === key);
+  return (
+    <div className="ed-rec ed-europe">
+      <div className="ed-box ed-rec-list">
+        <div className="ed-box-h"><span className="ed-box-t">Länder</span></div>
+        <div className="ed-box-b"><List ds={ds} sel={key} q={st.q} setQ={(q) => set({ q })} onSelect={(k) => set({ key: k })} /></div>
+      </div>
+      <div className="ed-box ed-rec-card">
+        {country ? <CountryCard ds={ds} c={country} onChange={onChange} />
+          : key === SPLITS ? <SplitsCard ds={ds} onChange={onChange} /> : <GermanCard ds={ds} onChange={onChange} />}
+      </div>
+    </div>
   );
 }
