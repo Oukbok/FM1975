@@ -3,9 +3,10 @@ import { FACE_OPTIONS } from '../../data/faceGroups';
 import { ReactNode, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
 import { applyCsv, downloadText, toCsv } from '../csv';
-import { Dataset, OriginData } from '../../data/dataset/schema';
-import { Cell, Col, Explain, FieldForm, SortTh, TableEditor, useSort } from '../TableEditor';
+import { Dataset } from '../../data/dataset/schema';
+import { Cell, Col, Explain, FieldForm, SortTh, useSort } from '../TableEditor';
 import { NameErasEditor } from './NameEras';
+import { OriginsPage } from './Origins';
 import { TRANSFER_RECORD_RAW } from '../../data/transferRecords';
 import { FACE } from '../../data/dataset/english';
 
@@ -21,21 +22,13 @@ export function NamesSection({ ds, onChange }: P) {
   const [tab, setTab] = useState<'origins' | 'eras' | 'mix' | 'ethnie' | 'blocked'>(target?.tab === 'mix' || target?.tab === 'blocked' ? target.tab : 'origins');
   const n = ds.names;
   return (
-    <div className="ed-section">
+    <div className="ed-section ed-names">
       <div className="ed-tabs">
         {([['origins', 'Herkünfte'], ['eras', 'Vornamen je Jahrgang'], ['mix', 'Mischung je Jahr'], ['ethnie', 'Ethnie'], ['blocked', 'Gesperrte Namen']] as const).map(([k, l]) =>
           <button key={k} className={`ed-tab ${tab === k ? 'on' : ''}`} onClick={() => setTab(k)}>{l}</button>)}
       </div>
-      {tab === 'origins' && <>
-        <Explain>Herkünfte liefern Vor- und Nachnamen, Nationalität und Gesichtstyp der erzeugten Spieler. Namen werden zufällig kombiniert – je mehr Namen, desto vielfältiger. Listen mit Komma trennen.</Explain>
-        <TableEditor rows={n.origins} onChange={onChange} searchKeys={['id', 'nationality']}
-          cols={[
-            { key: 'id', label: 'ID', width: 90 }, { key: 'nationality', label: 'Nation', width: 70, hint: 'Kürzel, z. B. GER' },
-            { key: 'face', label: 'Ethnie (Vorgabe)', type: 'select', options: FACES, width: 130, csv: FACE },
-            { key: 'first', label: 'Vornamen', type: 'list', width: 380 }, { key: 'last', label: 'Nachnamen', type: 'list', width: 380 },
-          ]}
-          makeRow={(): OriginData => ({ id: `herkunft${n.origins.length + 1}`, nationality: 'GER', face: 'mitteleuropa', first: [], last: [] })} />
-      </>}
+      {tab === 'origins' && <OriginsPage ds={ds} onChange={onChange} />}
+      <div className={tab === 'origins' ? 'ed-names-none' : 'ed-names-scroll'}>
       {tab === 'eras' && <NameErasEditor ds={ds} onChange={onChange} />}
       {tab === 'mix' && <MixEditor ds={ds} onChange={onChange} />}
       {tab === 'ethnie' && <FaceMixEditor ds={ds} onChange={onChange} />}
@@ -44,6 +37,7 @@ export function NamesSection({ ds, onChange }: P) {
         <textarea key={n.blocked.length} className="ed-in ed-code" rows={18} defaultValue={n.blocked.join('\n')}
           onBlur={(e) => { n.blocked = e.target.value.split('\n').map((x) => x.trim()).filter(Boolean); onChange(); }} />
       </>}
+      </div>
     </div>
   );
 }

@@ -191,6 +191,30 @@ if (await page.locator('.ed-lg-sizes tbody tr').count() < 1) fail('Ligasystem Sl
 await page.locator('.ed-lg-list tr[data-cc="ger"]').click();
 await page.screenshot({ path: `${outDir}/leagues-ger.png` });
 
+// Namen › Herkünfte als Liste + Karte: Kopie anlegen, umbenennen (Mischung zieht mit), Namen ändern, löschen.
+await nav('names');
+const orRows = page.locator('.ed-or-list tbody tr');
+const or0 = await orRows.count();
+if (or0 < 10) fail(`Herkünfte: nur ${or0} Zeilen`);
+await page.locator('.ed-or-list tr[data-key="ger"]').click();
+if (await page.locator('.ed-or-samples span').count() !== 8) fail('Herkünfte: keine Beispielnamen');
+if (await page.locator('.ed-orcard [data-act="or-delete"]').isEnabled()) fail('Herkünfte: verwendete Herkunft ist löschbar');
+await page.screenshot({ path: `${outDir}/names-origins.png` });
+await page.click('.ed-orcard [data-act="or-copy"]');
+await page.waitForTimeout(150);
+if (await orRows.count() !== or0 + 1) fail('Herkünfte: Kopie fehlt');
+await page.locator('.ed-orcard [data-act="or-id"]').fill('testherkunft');
+await page.locator('.ed-orcard [data-act="or-last"]').click();
+await page.locator('.ed-orcard [data-act="or-last"]').fill('Alpha, Beta\nBeta, Gamma');
+await page.locator('.ed-orcard [data-act="or-first"]').click();
+await page.waitForTimeout(150);
+if (!(await page.locator('.ed-or-list tr.sel[data-key="testherkunft"]').count())) fail('Herkünfte: Umbenennen ohne Wirkung');
+const lastN = await page.locator('.ed-or-list tr.sel td').nth(3).innerText();
+if (lastN.trim() !== '3') fail(`Herkünfte: Nachnamen nicht übernommen (${lastN})`);
+await page.click('.ed-orcard [data-act="or-delete"]');
+await page.waitForTimeout(150);
+if (await orRows.count() !== or0) fail('Herkünfte: Löschen ohne Wirkung');
+
 await nav('timeline');
 const tl0 = await rows().count();
 const tid = await rows().first().getAttribute('data-rowid');
