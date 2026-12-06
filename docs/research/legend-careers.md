@@ -22,14 +22,15 @@ spätere echte Wechsel nicht mehr. Daten im Spiel: `src/data/legends/careers{Ger
    Wechsel, Leihe; aufeinanderfolgende gleiche Vereine zusammengefasst (Jugend → Profi bleibt);
    Leihe mit anschließendem Kauf = ein Wechsel; nur Jugendstationen → Profistation mit 17 ergänzt.
 5. Handkorrekturen: Romário Karriereende 2008 (kurzes Comeback 2024 weggelassen), Neuville
-   ohne Locarno (Verein nicht im Spiel), Dunga Jugend Internacional statt Inter.
+   ohne Locarno (Verein nicht im Spiel), Dunga und Pato Jugend Internacional statt Inter, Bebeto Jugend Flamengo statt Setúbal
+   (Namensgleichheit „Vitória“), Spitznamen über Zweitsuche (Lauren, Leandro, El-Hadji Diouf).
 6. Prüfung: `npm run test:careers` (alle Stationen gültig: Datum, Vereins-ID, Alter 5–50).
 
 ## Stand
 
-575 von 610 Einträgen mit Laufbahn. Ohne Laufbahn (nicht eindeutig gefunden oder ohne Station
-im Spiel) bleiben die übrigen 35; sie starten nach den üblichen Regeln und können im Editor
-ergänzt werden.
+609 von 610 Einträgen mit Laufbahn. Nur Belloumi fehlt (alle Stationen in Algerien, Vereine nicht
+im Spiel); er startet nach den üblichen Regeln. Einige Laufbahnen beginnen erst mit dem ersten
+Verein im Spiel (z. B. Hong Myung-bo 2003, Kim Min-jae 2021); davor gelten die üblichen Regeln.
 
 ## Zuordnung Transfermarkt-Vereins-ID → Spiel-ID
 
@@ -136,7 +137,7 @@ ergänzt werden.
 | `allroggen` | Klaus Allofs | Klaus Allofs | 1956-12-05 | [13761](https://www.transfermarkt.de/x/profil/spieler/13761) | ja |
 | `alonsoarena` | Xabi Alonso | Xabi Alonso | 1981-11-25 | [7476](https://www.transfermarkt.de/x/profil/spieler/7476) | ja |
 | `alvarenga` | Dani Alves | Dani Alves | 1983-05-06 | [15951](https://www.transfermarkt.de/x/profil/spieler/15951) | ja |
-| `ambrogetti` | Massimo Ambrosini |  | 1977-07-29 | – | nein |
+| `ambrogetti` | Massimo Ambrosini | Massimo Ambrosini | 1977-07-29 | [5818](https://www.transfermarkt.de/x/profil/spieler/5818) | ja |
 | `amorosini` | Manuel Amoros | Manuel Amoros | 1962-02-01 | [101108](https://www.transfermarkt.de/x/profil/spieler/101108) | ja |
 | `andergren` | Patrik Andersson | Patrik Andersson | 1971-08-18 | [191](https://www.transfermarkt.de/x/profil/spieler/191) | ja |
 | `anelkasse` | Nicolas Anelka | Nicolas Anelka | 1979-03-14 | [3226](https://www.transfermarkt.de/x/profil/spieler/3226) | ja |
@@ -175,7 +176,7 @@ ergänzt werden.
 | `bergamaschi` | Giuseppe Bergomi | Giuseppe Bergomi | 1963-12-22 | [107860](https://www.transfermarkt.de/x/profil/spieler/107860) | ja |
 | `bergkamper` | Dennis Bergkamp | Dennis Bergkamp | 1969-05-10 | [3187](https://www.transfermarkt.de/x/profil/spieler/3187) | ja |
 | `bertholdtrau` | Thomas Berthold | Thomas Berthold | 1964-11-12 | [57](https://www.transfermarkt.de/x/profil/spieler/57) | ja |
-| `bessonenko` | Vladimir Bessonov |  | 1958-03-05 | – | nein |
+| `bessonenko` | Vladimir Bessonov | Volodymyr Bezsonov | 1958-03-05 | [117371](https://www.transfermarkt.de/x/profil/spieler/117371) | ja |
 | `bestwood` | George Best | George Best | 1946-05-22 | [174986](https://www.transfermarkt.de/x/profil/spieler/174986) | ja |
 | `bierholzer` | Oliver Bierhoff | Oliver Bierhoff | 1968-05-01 | [56](https://www.transfermarkt.de/x/profil/spieler/56) | ja |
 | `bilanow` | Ihor Belanow | Igor Belanov | 1960-09-25 | [85752](https://www.transfermarkt.de/x/profil/spieler/85752) | ja |
@@ -219,7 +220,7 @@ ergänzt werden.
 | `carvalheda` | Ricardo Carvalho | Ricardo Carvalho | 1978-05-18 | [9828](https://www.transfermarkt.de/x/profil/spieler/9828) | ja |
 | `cascanto` | Rodrigo Cascante | Rodri | 1996-06-22 | [357565](https://www.transfermarkt.de/x/profil/spieler/357565) | ja |
 | `casillero` | Iker Casillas | Iker Casillas | 1981-05-20 | [3979](https://www.transfermarkt.de/x/profil/spieler/3979) | ja |
-| `casimarelli` | Carlos Casemiro |  | 1992-02-23 | – | nein |
+| `casimarelli` | Carlos Casemiro | Casemiro | 1992-02-23 | [16306](https://www.transfermarkt.de/x/profil/spieler/16306) | ja |
 | `cavaniello` | Edinson Cavani | Edinson Cavani | 1987-02-14 | [48280](https://www.transfermarkt.de/x/profil/spieler/48280) | ja |
 | `cazalilla` | Santi Cazorla | Santi Cazorla | 1984-12-13 | [15799](https://www.transfermarkt.de/x/profil/spieler/15799) | ja |
 | `cerezinho` | Toninho Cerezo | Toninho Cerezo | 1955-04-21 | [134974](https://www.transfermarkt.de/x/profil/spieler/134974) | ja |
@@ -245,7 +246,7 @@ ergänzt werden.
 | `dalgleash` | Kenny Dalglish | Kenny Dalglish | 1951-03-04 | [135269](https://www.transfermarkt.de/x/profil/spieler/135269) | ja |
 | `dasajew` | Rinat Dassajew | Rinat Dasaev | 1957-06-13 | [117377](https://www.transfermarkt.de/x/profil/spieler/117377) | ja |
 | `daviault` | Alphonso Davies | Alphonso Davies | 2000-11-02 | [424204](https://www.transfermarkt.de/x/profil/spieler/424204) | ja |
-| `daviszoon` | Edgar Davids |  | 1973-03-13 | – | nein |
+| `daviszoon` | Edgar Davids | Edgar Davids | 1973-03-13 | [5758](https://www.transfermarkt.de/x/profil/spieler/5758) | ja |
 | `de-boerema` | Frank de Boer | Frank de Boer | 1970-05-15 | [3518](https://www.transfermarkt.de/x/profil/spieler/3518) | ja |
 | `de-boerstra` | Ronald de Boer | Ronald de Boer | 1970-05-15 | [3519](https://www.transfermarkt.de/x/profil/spieler/3519) | ja |
 | `de-jongbloed` | Frenkie de Jong | Frenkie de Jong | 1997-05-12 | [326330](https://www.transfermarkt.de/x/profil/spieler/326330) | ja |
@@ -270,20 +271,20 @@ ergänzt werden.
 | `diazinho` | Ramón Díaz | Ramón Díaz | 1959-08-29 | [112591](https://www.transfermarkt.de/x/profil/spieler/112591) | ja |
 | `didario` | Nélson Dida | Dida | 1973-10-07 | [5800](https://www.transfermarkt.de/x/profil/spieler/5800) | ja |
 | `dijkhuis` | Virgil van Dijk | Virgil van Dijk | 1991-07-08 | [139208](https://www.transfermarkt.de/x/profil/spieler/139208) | ja |
-| `dioufane` | El Hadji Diouf |  | 1981-01-15 | – | nein |
+| `dioufane` | El Hadji Diouf | El-Hadji Diouf | 1981-01-15 | [3604](https://www.transfermarkt.de/x/profil/spieler/3604) | ja |
 | `dokoumbe` | Jérémy Doku | Jérémy Doku | 2002-05-27 | [486049](https://www.transfermarkt.de/x/profil/spieler/486049) | ja |
-| `dollberg` | Thomas Doll |  | 1966-04-09 | – | nein |
+| `dollberg` | Thomas Doll | Thomas Doll | 1966-04-09 | [1455](https://www.transfermarkt.de/x/profil/spieler/1455) | ja |
 | `donnarummella` | Gianluigi Donnarumma | Gianluigi Donnarumma | 1999-02-25 | [315858](https://www.transfermarkt.de/x/profil/spieler/315858) | ja |
 | `donovanski` | Landon Donovan | Landon Donovan | 1982-03-04 | [68](https://www.transfermarkt.de/x/profil/spieler/68) | ja |
 | `doukoure` | Désiré Doué | Désiré Doué | 2005-06-03 | [914562](https://www.transfermarkt.de/x/profil/spieler/914562) | ja |
-| `draxlmaier` | Julian Draxler |  | 1993-09-20 | – | nein |
+| `draxlmaier` | Julian Draxler | Julian Draxler | 1993-09-20 | [85148](https://www.transfermarkt.de/x/profil/spieler/85148) | ja |
 | `drogbeni` | Didier Drogba | Didier Drogba | 1978-03-11 | [3924](https://www.transfermarkt.de/x/profil/spieler/3924) | ja |
 | `dungarelli` | Carlos Dunga | Dunga | 1963-10-31 | [96342](https://www.transfermarkt.de/x/profil/spieler/96342) | ja |
 | `duranguez` | Jhon Durán | Jhon Durán | 2003-12-13 | [649317](https://www.transfermarkt.de/x/profil/spieler/649317) | ja |
 | `dzekanovic` | Edin Džeko | Edin Dzeko | 1986-03-17 | [28396](https://www.transfermarkt.de/x/profil/spieler/28396) | ja |
 | `dziekanowicz` | Dariusz Dziekanowski | Dariusz Dziekanowski | 1962-09-30 | [117230](https://www.transfermarkt.de/x/profil/spieler/117230) | ja |
 | `echevarrieta` | Claudio Echeverri | Claudio Echeverri | 2006-01-02 | [994536](https://www.transfermarkt.de/x/profil/spieler/994536) | ja |
-| `effenburger` | Stefan Effenberg |  | 1968-08-02 | – | nein |
+| `effenburger` | Stefan Effenberg | Stefan Effenberg | 1968-08-02 | [197](https://www.transfermarkt.de/x/profil/spieler/197) | ja |
 | `eigenhagen` | Lutz Eigendorf | Lutz Eigendorf | 1956-07-16 | [108795](https://www.transfermarkt.de/x/profil/spieler/108795) | ja |
 | `ekambite` | Hugo Ekitiké | Hugo Ekitiké | 2002-06-20 | [709726](https://www.transfermarkt.de/x/profil/spieler/709726) | ja |
 | `el-khanbouri` | Bilal El Khannouss | Bilal El Khannouss | 2004-05-10 | [654982](https://www.transfermarkt.de/x/profil/spieler/654982) | ja |
@@ -293,13 +294,13 @@ ergänzt werden.
 | `eriksgaard` | Christian Eriksen | Christian Eriksen | 1992-02-14 | [69633](https://www.transfermarkt.de/x/profil/spieler/69633) | ja |
 | `ernsting` | Rainer Ernst | Rainer Ernst | 1961-12-31 | [112203](https://www.transfermarkt.de/x/profil/spieler/112203) | ja |
 | `essandoh` | Michael Essien | Michael Essien | 1982-12-03 | [5588](https://www.transfermarkt.de/x/profil/spieler/5588) | ja |
-| `etameyer` | Lauren Etame Mayer |  | 1977-01-19 | – | nein |
+| `etameyer` | Lauren Etame Mayer | Laurén | 1977-01-19 | [3189](https://www.transfermarkt.de/x/profil/spieler/3189) | ja |
 | `etoumbe` | Samuel Eto'o | Samuel Eto'o | 1981-03-10 | [4257](https://www.transfermarkt.de/x/profil/spieler/4257) | ja |
 | `evrardin` | Patrice Evra | Patrice Evra | 1981-05-15 | [5285](https://www.transfermarkt.de/x/profil/spieler/5285) | ja |
 | `fabrequer` | Cesc Fàbregas | Cesc Fàbregas | 1987-05-04 | [8806](https://www.transfermarkt.de/x/profil/spieler/8806) | ja |
 | `falconi` | Paulo Roberto Falcão | Falcão | 1953-10-16 | [117621](https://www.transfermarkt.de/x/profil/spieler/117621) | ja |
 | `fatoume` | Ansu Fati | Ansu Fati | 2002-10-31 | [466810](https://www.transfermarkt.de/x/profil/spieler/466810) | ja |
-| `felipao` | Endrick Sousa |  | 2006-07-21 | – | nein |
+| `felipao` | Endrick Sousa | Endrick | 2006-07-21 | [971570](https://www.transfermarkt.de/x/profil/spieler/971570) | ja |
 | `felisberto` | João Félix | João Félix | 1999-11-10 | [462250](https://www.transfermarkt.de/x/profil/spieler/462250) | ja |
 | `ferdinho` | Rio Ferdinand | Rio Ferdinand | 1978-11-07 | [3235](https://www.transfermarkt.de/x/profil/spieler/3235) | ja |
 | `fernambuco` | Bruno Fernandes | Bruno Fernandes | 1994-09-08 | [240306](https://www.transfermarkt.de/x/profil/spieler/240306) | ja |
@@ -318,7 +319,7 @@ ergänzt werden.
 | `futrinho` | Paulo Futre | Futre | 1966-02-28 | [27705](https://www.transfermarkt.de/x/profil/spieler/27705) | ja |
 | `gallegues` | Ricardo Gallego | Ricardo Gallego | 1959-02-08 | [117601](https://www.transfermarkt.de/x/profil/spieler/117601) | ja |
 | `garnelo` | Alejandro Garnacho | Alejandro Garnacho | 2004-07-01 | [811779](https://www.transfermarkt.de/x/profil/spieler/811779) | ja |
-| `garzon` | Pedri González |  | 2002-11-25 | – | nein |
+| `garzon` | Pedri González | Pedri | 2002-11-25 | [683840](https://www.transfermarkt.de/x/profil/spieler/683840) | ja |
 | `gascoyneham` | Paul Gascoigne | Paul Gascoigne | 1967-05-27 | [3830](https://www.transfermarkt.de/x/profil/spieler/3830) | ja |
 | `gattusiello` | Gennaro Gattuso | Gennaro Gattuso | 1978-01-09 | [5813](https://www.transfermarkt.de/x/profil/spieler/5813) | ja |
 | `gavirondo` | Pablo Gavi | Gavi | 2004-08-05 | [646740](https://www.transfermarkt.de/x/profil/spieler/646740) | ja |
@@ -332,7 +333,7 @@ ergänzt werden.
 | `goesinho` | Rodrygo Goes | Rodrygo | 2001-01-09 | [412363](https://www.transfermarkt.de/x/profil/spieler/412363) | ja |
 | `gomezani` | Mario Gómez | Mario Gómez | 1985-07-10 | [6288](https://www.transfermarkt.de/x/profil/spieler/6288) | ja |
 | `gonzalvo` | Raúl González | Raúl | 1977-06-27 | [7349](https://www.transfermarkt.de/x/profil/spieler/7349) | ja |
-| `gorzelany` | Leon Goretzka |  | 1995-02-06 | – | nein |
+| `gorzelany` | Leon Goretzka | Leon Goretzka | 1995-02-06 | [153084](https://www.transfermarkt.de/x/profil/spieler/153084) | ja |
 | `gotzinger` | Mario Götze | Mario Götze | 1992-06-03 | [74842](https://www.transfermarkt.de/x/profil/spieler/74842) | ja |
 | `gravenbeek` | Ryan Gravenberch | Ryan Gravenberch | 2002-05-16 | [478573](https://www.transfermarkt.de/x/profil/spieler/478573) | ja |
 | `grayling` | Archie Gray | Archie Gray | 2006-03-12 | [922693](https://www.transfermarkt.de/x/profil/spieler/922693) | ja |
@@ -363,14 +364,14 @@ ergänzt werden.
 | `hernando` | Xavi Hernández | Xavi | 1980-01-25 | [7607](https://www.transfermarkt.de/x/profil/spieler/7607) | ja |
 | `hierrezuelo` | Fernando Hierro | Fernando Hierro | 1968-03-23 | [7513](https://www.transfermarkt.de/x/profil/spieler/7513) | ja |
 | `higinovaldo` | Josimar Higino | Josimar | 1961-09-19 | [117632](https://www.transfermarkt.de/x/profil/spieler/117632) | ja |
-| `higueron` | René Higuita |  | 1966-08-27 | – | nein |
+| `higueron` | René Higuita | René Higuita | 1966-08-27 | [55838](https://www.transfermarkt.de/x/profil/spieler/55838) | ja |
 | `higueron-gus` | Gonzalo Higuaín | Gonzalo Higuaín | 1987-12-10 | [39153](https://www.transfermarkt.de/x/profil/spieler/39153) | ja |
 | `hjgaard` | Pierre-Emile Højbjerg | Pierre-Emile Højbjerg | 1995-08-05 | [167799](https://www.transfermarkt.de/x/profil/spieler/167799) | ja |
 | `hjmark` | Rasmus Højlund | Rasmus Höjlund | 2003-02-04 | [610442](https://www.transfermarkt.de/x/profil/spieler/610442) | ja |
 | `hoddleston` | Glenn Hoddle | Glenn Hoddle | 1957-10-27 | [117193](https://www.transfermarkt.de/x/profil/spieler/117193) | ja |
 | `hoffhausen` | Martin Hoffmann | Martin Hoffmann | 1955-03-22 | [142911](https://www.transfermarkt.de/x/profil/spieler/142911) | ja |
 | `hondoshi` | Keisuke Honda | Keisuke Honda | 1986-06-13 | [66521](https://www.transfermarkt.de/x/profil/spieler/66521) | ja |
-| `hongsang` | Hong Myung-bo |  | 1969-02-12 | – | nein |
+| `hongsang` | Hong Myung-bo | Hong Myung-bo | 1969-02-12 | [101574](https://www.transfermarkt.de/x/profil/spieler/101574) | ja |
 | `houlihan` | Ray Houghton | Ray Houghton | 1962-01-09 | [102488](https://www.transfermarkt.de/x/profil/spieler/102488) | ja |
 | `howardsen` | Tim Howard | Tim Howard | 1979-03-06 | [4267](https://www.transfermarkt.de/x/profil/spieler/4267) | ja |
 | `huemmler` | Mats Hummels | Mats Hummels | 1988-12-16 | [39728](https://www.transfermarkt.de/x/profil/spieler/39728) | ja |
@@ -398,9 +399,9 @@ ergänzt werden.
 | `kewellton` | Harry Kewell | Harry Kewell | 1978-09-22 | [3241](https://www.transfermarkt.de/x/profil/spieler/3241) | ja |
 | `khedimann` | Sami Khedira | Sami Khedira | 1987-04-04 | [29401](https://www.transfermarkt.de/x/profil/spieler/29401) | ja |
 | `kimmerich` | Joshua Kimmich | Joshua Kimmich | 1995-02-08 | [161056](https://www.transfermarkt.de/x/profil/spieler/161056) | ja |
-| `kimsung` | Kim Min-jae |  | 1996-11-15 | – | nein |
+| `kimsung` | Kim Min-jae | Kim Min-jae | 1996-11-15 | [503482](https://www.transfermarkt.de/x/profil/spieler/503482) | ja |
 | `kirschtner` | Ulf Kirsten | Ulf Kirsten | 1965-12-04 | [74](https://www.transfermarkt.de/x/profil/spieler/74) | ja |
-| `kiwoon` | Ki Sung-yueng |  | 1989-01-24 | – | nein |
+| `kiwoon` | Ki Sung-yueng | Ki Sung-yueng | 1989-01-24 | [81796](https://www.transfermarkt.de/x/profil/spieler/81796) | ja |
 | `klinsberger` | Jürgen Klinsmann | Jürgen Klinsmann | 1964-07-30 | [16980](https://www.transfermarkt.de/x/profil/spieler/16980) | ja |
 | `klosinski` | Miroslav Klose | Miroslav Klose | 1978-06-09 | [10](https://www.transfermarkt.de/x/profil/spieler/10) | ja |
 | `kluyvenberg` | Patrick Kluivert | Patrick Kluivert | 1976-07-01 | [4385](https://www.transfermarkt.de/x/profil/spieler/4385) | ja |
@@ -426,23 +427,23 @@ ergänzt werden.
 | `lattowski` | Grzegorz Lato | Grzegorz Lato | 1950-04-08 | [132457](https://www.transfermarkt.de/x/profil/spieler/132457) | ja |
 | `laudrupsen` | Michael Laudrup | Michael Laudrup | 1964-06-15 | [8023](https://www.transfermarkt.de/x/profil/spieler/8023) | ja |
 | `laudsholm` | Brian Laudrup | Brian Laudrup | 1969-02-22 | [39667](https://www.transfermarkt.de/x/profil/spieler/39667) | ja |
-| `leandrinho` | Leandro Ferreira |  | 1959-03-17 | – | nein |
+| `leandrinho` | Leandro Ferreira | Leandro | 1959-03-17 | [135349](https://www.transfermarkt.de/x/profil/spieler/135349) | ja |
 | `leaozinho` | Rafael Leão | Rafael Leão | 1999-06-10 | [357164](https://www.transfermarkt.de/x/profil/spieler/357164) | ja |
-| `leeson` | Lee Kang-in |  | 2001-02-19 | – | nein |
+| `leeson` | Lee Kang-in | Lee Kang-in | 2001-02-19 | [557149](https://www.transfermarkt.de/x/profil/spieler/557149) | ja |
 | `lehmkuhl` | Jens Lehmann | Jens Lehmann | 1969-11-10 | [122](https://www.transfermarkt.de/x/profil/spieler/122) | ja |
 | `leitaoribas` | Adriano Leite | Adriano | 1982-02-17 | [5876](https://www.transfermarkt.de/x/profil/spieler/5876) | ja |
 | `lemarchal` | Thomas Lemar | Thomas Lemar | 1995-11-12 | [205562](https://www.transfermarkt.de/x/profil/spieler/205562) | ja |
 | `lerbjerg` | Søren Lerby | Søren Lerby | 1958-02-01 | [95374](https://www.transfermarkt.de/x/profil/spieler/95374) | ja |
 | `lewadowiak` | Robert Lewandowski | Robert Lewandowski | 1988-08-21 | [38253](https://www.transfermarkt.de/x/profil/spieler/38253) | ja |
 | `lewisham` | Rico Lewis | Rico Lewis | 2004-11-21 | [701057](https://www.transfermarkt.de/x/profil/spieler/701057) | ja |
-| `limeira` | Pepe Lima Ferreira |  | 1983-02-26 | – | nein |
+| `limeira` | Pepe Lima Ferreira | Pepe | 1983-02-26 | [14132](https://www.transfermarkt.de/x/profil/spieler/14132) | ja |
 | `linacre` | Gary Lineker | Gary Lineker | 1960-11-30 | [22256](https://www.transfermarkt.de/x/profil/spieler/22256) | ja |
 | `litmasalo` | Jari Litmanen | Jari Litmanen | 1971-02-20 | [4675](https://www.transfermarkt.de/x/profil/spieler/4675) | ja |
 | `littbaske` | Pierre Littbarski | Pierre Littbarski | 1960-04-16 | [87902](https://www.transfermarkt.de/x/profil/spieler/87902) | ja |
 | `llorenzac` | Hugo Lloris | Hugo Lloris | 1986-12-26 | [17965](https://www.transfermarkt.de/x/profil/spieler/17965) | ja |
 | `lopezini` | Claudio López | Claudio López | 1974-07-17 | [3418](https://www.transfermarkt.de/x/profil/spieler/3418) | ja |
 | `lozaneda` | Hirving Lozano | Hirving Lozano | 1995-07-30 | [316889](https://www.transfermarkt.de/x/profil/spieler/316889) | ja |
-| `lucimario` | Lúcio Ferreira |  | 1978-05-08 | – | nein |
+| `lucimario` | Lúcio Ferreira | Lúcio | 1978-05-08 | [77](https://www.transfermarkt.de/x/profil/spieler/77) | ja |
 | `lukamba` | Romelu Lukaku | Romelu Lukaku | 1993-05-13 | [96341](https://www.transfermarkt.de/x/profil/spieler/96341) | ja |
 | `mac-allenby` | Alexis Mac Allister | Alexis Mac Allister | 1998-12-24 | [534033](https://www.transfermarkt.de/x/profil/spieler/534033) | ja |
 | `madjerane` | Rabah Madjer | Rabah Madjer | 1958-12-15 | [117747](https://www.transfermarkt.de/x/profil/spieler/117747) | ja |
@@ -479,13 +480,13 @@ ergänzt werden.
 | `moerlein` | Andreas Möller | Andreas Möller | 1967-09-02 | [124](https://www.transfermarkt.de/x/profil/spieler/124) | ja |
 | `mokoena` | Youssoufa Moukoko | Youssoufa Moukoko | 2004-11-20 | [467720](https://www.transfermarkt.de/x/profil/spieler/467720) | ja |
 | `mollering` | Hansi Müller | Hansi Müller | 1957-07-27 | [97158](https://www.transfermarkt.de/x/profil/spieler/97158) | ja |
-| `moorcroft` | Mikey Moore |  | 2007-08-12 | – | nein |
+| `moorcroft` | Mikey Moore | Mikey Moore | 2007-08-12 | [1011147](https://www.transfermarkt.de/x/profil/spieler/1011147) | ja |
 | `morenilla` | Sávio Moreira | Sávio | 2004-04-10 | [743591](https://www.transfermarkt.de/x/profil/spieler/743591) | ja |
 | `moriendo` | Fernando Morientes | Fernando Morientes | 1976-04-05 | [7531](https://www.transfermarkt.de/x/profil/spieler/7531) | ja |
 | `mostowenko` | Aleksandr Mostovoi | Aleksandr Mostovoy | 1968-08-22 | [7556](https://www.transfermarkt.de/x/profil/spieler/7556) | ja |
 | `mottarelli` | Thiago Motta | Thiago Motta | 1982-08-28 | [7602](https://www.transfermarkt.de/x/profil/spieler/7602) | ja |
 | `mountford` | Mason Mount | Mason Mount | 1999-01-10 | [346483](https://www.transfermarkt.de/x/profil/spieler/346483) | ja |
-| `mudrenko` | Mykhailo Mudryk |  | 2001-01-05 | – | nein |
+| `mudrenko` | Mykhailo Mudryk | Mykhaylo Mudryk | 2001-01-05 | [537860](https://www.transfermarkt.de/x/profil/spieler/537860) | ja |
 | `muellerheim` | Thomas Müller | Thomas Müller | 1989-09-13 | [58358](https://www.transfermarkt.de/x/profil/spieler/58358) | ja |
 | `muellner` | Gerd Müller | Gerd Müller | 1945-11-03 | [35604](https://www.transfermarkt.de/x/profil/spieler/35604) | ja |
 | `musalla` | Jamal Musiala | Jamal Musiala | 2003-02-26 | [580195](https://www.transfermarkt.de/x/profil/spieler/580195) | ja |
@@ -515,8 +516,8 @@ ergänzt werden.
 | `olicevac` | Ivica Olić | Ivica Olic | 1979-09-14 | [7427](https://www.transfermarkt.de/x/profil/spieler/7427) | ja |
 | `olisante` | Michael Olise | Michael Olise | 2001-12-12 | [566723](https://www.transfermarkt.de/x/profil/spieler/566723) | ja |
 | `olisemeka` | Sunday Oliseh | Sunday Oliseh | 1974-09-14 | [127](https://www.transfermarkt.de/x/profil/spieler/127) | ja |
-| `oliveirense` | Bebeto Oliveira |  | 1964-02-16 | – | nein |
-| `oliveirinha` | Raí Oliveira |  | 1965-05-15 | – | nein |
+| `oliveirense` | Bebeto Oliveira | Bebeto | 1964-02-16 | [26541](https://www.transfermarkt.de/x/profil/spieler/26541) | ja |
+| `oliveirinha` | Raí Oliveira | Raí | 1965-05-15 | [102583](https://www.transfermarkt.de/x/profil/spieler/102583) | ja |
 | `olmedilla` | Dani Olmo | Dani Olmo | 1998-05-07 | [293385](https://www.transfermarkt.de/x/profil/spieler/293385) | ja |
 | `onambele` | André Onana | André Onana | 1996-04-02 | [234509](https://www.transfermarkt.de/x/profil/spieler/234509) | ja |
 | `onodera` | Shinji Ono | Shinji Ono | 1979-09-27 | [4379](https://www.transfermarkt.de/x/profil/spieler/4379) | ja |
@@ -529,11 +530,11 @@ ergänzt werden.
 | `paezquez` | Kendry Páez | Kendry Páez | 2007-05-04 | [1052439](https://www.transfermarkt.de/x/profil/spieler/1052439) | ja |
 | `palmerston` | Cole Palmer | Cole Palmer | 2002-05-06 | [568177](https://www.transfermarkt.de/x/profil/spieler/568177) | ja |
 | `papinaud` | Jean-Pierre Papin | Jean-Pierre Papin | 1963-11-05 | [17168](https://www.transfermarkt.de/x/profil/spieler/17168) | ja |
-| `parkson` | Park Ji-sung |  | 1981-02-25 | – | nein |
+| `parkson` | Park Ji-sung | Park Ji-sung | 1981-02-25 | [4592](https://www.transfermarkt.de/x/profil/spieler/4592) | ja |
 | `parteyson` | Thomas Partey | Thomas Partey | 1993-06-13 | [230784](https://www.transfermarkt.de/x/profil/spieler/230784) | ja |
 | `passarola` | Daniel Passarella | Daniel Passarella | 1953-05-25 | [116735](https://www.transfermarkt.de/x/profil/spieler/116735) | ja |
-| `patolino` | Alexandre Pato |  | 1989-09-02 | – | nein |
-| `pavlovski` | Aleksandar Pavlović |  | 2004-05-03 | – | nein |
+| `patolino` | Alexandre Pato | Alexandre Pato | 1989-09-02 | [37579](https://www.transfermarkt.de/x/profil/spieler/37579) | ja |
+| `pavlovski` | Aleksandar Pavlović | Aleksandar Pavlovic | 2004-05-03 | [792380](https://www.transfermarkt.de/x/profil/spieler/792380) | ja |
 | `pazmino` | Rubén Paz | Rubén Paz | 1959-08-08 | [116074](https://www.transfermarkt.de/x/profil/spieler/116074) | ja |
 | `pazzini` | Nico Paz | Nico Paz | 2004-09-08 | [948294](https://www.transfermarkt.de/x/profil/spieler/948294) | ja |
 | `pearceford` | Stuart Pearce | Stuart Pearce | 1962-04-24 | [101317](https://www.transfermarkt.de/x/profil/spieler/101317) | ja |
@@ -567,11 +568,11 @@ ergänzt werden.
 | `rebrovenko` | Serhiy Rebrov | Sergiy Rebrov | 1974-06-03 | [3122](https://www.transfermarkt.de/x/profil/spieler/3122) | ja |
 | `redondilla` | Fernando Redondo | Fernando Redondo | 1969-06-06 | [5811](https://www.transfermarkt.de/x/profil/spieler/5811) | ja |
 | `renselink` | Rob Rensenbrink | Rob Rensenbrink | 1947-07-22 | [135644](https://www.transfermarkt.de/x/profil/spieler/135644) | ja |
-| `resurreno` | Jorge Resurrección Koke |  | 1992-01-08 | – | nein |
+| `resurreno` | Jorge Resurrección Koke | Koke | 1992-01-08 | [74229](https://www.transfermarkt.de/x/profil/spieler/74229) | ja |
 | `reusinger` | Marco Reus | Marco Reus | 1989-05-31 | [35207](https://www.transfermarkt.de/x/profil/spieler/35207) | ja |
 | `ribeirao` | Diego Ribas | Diego | 1985-02-28 | [4248](https://www.transfermarkt.de/x/profil/spieler/4248) | ja |
 | `riberac` | Franck Ribéry | Franck Ribéry | 1983-04-07 | [22068](https://www.transfermarkt.de/x/profil/spieler/22068) | ja |
-| `riceworth` | Declan Rice |  | 1999-01-14 | – | nein |
+| `riceworth` | Declan Rice | Declan Rice | 1999-01-14 | [357662](https://www.transfermarkt.de/x/profil/spieler/357662) | ja |
 | `rijkhaart` | Frank Rijkaard | Frank Rijkaard | 1962-09-30 | [70667](https://www.transfermarkt.de/x/profil/spieler/70667) | ja |
 | `riquezal` | Juan Román Riquelme | Juan Román Riquelme | 1978-06-24 | [3854](https://www.transfermarkt.de/x/profil/spieler/3854) | ja |
 | `rivalto` | Rivaldo Ferreira | Rivaldo | 1972-04-19 | [3372](https://www.transfermarkt.de/x/profil/spieler/3372) | ja |
@@ -589,7 +590,7 @@ ergänzt werden.
 | `rooneham` | Wayne Rooney | Wayne Rooney | 1985-10-24 | [3332](https://www.transfermarkt.de/x/profil/spieler/3332) | ja |
 | `roquinho` | Vitor Roque | Vitor Roque | 2005-02-28 | [943837](https://www.transfermarkt.de/x/profil/spieler/943837) | ja |
 | `rosmaricky` | Tomáš Rosický | Tomas Rosicky | 1980-10-04 | [132](https://www.transfermarkt.de/x/profil/spieler/132) | ja |
-| `rossano` | Fernandinho Roza |  | 1985-05-04 | – | nein |
+| `rossano` | Fernandinho Roza | Fernandinho | 1985-05-04 | [26267](https://www.transfermarkt.de/x/profil/spieler/26267) | ja |
 | `rossari` | Paolo Rossi | Paolo Rossi | 1956-09-23 | [116757](https://www.transfermarkt.de/x/profil/spieler/116757) | ja |
 | `rudigersen` | Antonio Rüdiger | Antonio Rüdiger | 1993-03-03 | [86202](https://www.transfermarkt.de/x/profil/spieler/86202) | ja |
 | `ruggerotti` | Óscar Ruggeri | Oscar Ruggeri | 1962-01-26 | [102214](https://www.transfermarkt.de/x/profil/spieler/102214) | ja |
@@ -638,7 +639,7 @@ ergänzt werden.
 | `sofocles` | Sócrates Brasileiro | Sócrates | 1954-02-19 | [117633](https://www.transfermarkt.de/x/profil/spieler/117633) | ja |
 | `solskjeret` | Ole Gunnar Solskjær | Ole Gunnar Solskjaer | 1973-02-26 | [3394](https://www.transfermarkt.de/x/profil/spieler/3394) | ja |
 | `sounesby` | Graeme Souness | Graeme Souness | 1953-05-06 | [116155](https://www.transfermarkt.de/x/profil/spieler/116155) | ja |
-| `souzinha` | Robson de Souza Robinho |  | 1984-01-25 | – | nein |
+| `souzinha` | Robson de Souza Robinho | Robinho | 1984-01-25 | [15511](https://www.transfermarkt.de/x/profil/spieler/15511) | ja |
 | `stamhuis` | Jaap Stam | Jaap Stam | 1972-07-17 | [3557](https://www.transfermarkt.de/x/profil/spieler/3557) | ja |
 | `sterlingham` | Raheem Sterling | Raheem Sterling | 1994-12-08 | [134425](https://www.transfermarkt.de/x/profil/spieler/134425) | ja |
 | `stieleck` | Uli Stielike | Uli Stielike | 1954-11-15 | [89555](https://www.transfermarkt.de/x/profil/spieler/89555) | ja |
@@ -675,7 +676,7 @@ ergänzt werden.
 | `tourekou` | Yaya Touré | Yaya Touré | 1983-05-13 | [13091](https://www.transfermarkt.de/x/profil/spieler/13091) | ja |
 | `trezegnac` | David Trezeguet | David Trezeguet | 1977-10-15 | [4146](https://www.transfermarkt.de/x/profil/spieler/4146) | ja |
 | `upamecou` | Dayot Upamecano | Dayot Upamecano | 1998-10-27 | [344695](https://www.transfermarkt.de/x/profil/spieler/344695) | ja |
-| `uribarren` | Julio César Uribe |  | 1958-05-09 | – | nein |
+| `uribarren` | Julio César Uribe | Julio César Uribe | 1958-05-09 | [133729](https://www.transfermarkt.de/x/profil/spieler/133729) | ja |
 | `valdanetti` | Jorge Valdano | Jorge Valdano | 1955-10-04 | [116747](https://www.transfermarkt.de/x/profil/spieler/116747) | ja |
 | `valderrosa` | Carlos Valderrama | Carlos Valderrama | 1961-09-02 | [88998](https://www.transfermarkt.de/x/profil/spieler/88998) | ja |
 | `valmorena` | Federico Valverde | Federico Valverde | 1998-07-22 | [369081](https://www.transfermarkt.de/x/profil/spieler/369081) | ja |
@@ -702,7 +703,7 @@ ergänzt werden.
 | `vlasenovic` | Dušan Vlahović | Dušan Vlahović | 2000-01-28 | [357498](https://www.transfermarkt.de/x/profil/spieler/357498) | ja |
 | `voroninski` | Andriy Voronin | Andrey Voronin | 1979-07-21 | [1075](https://www.transfermarkt.de/x/profil/spieler/1075) | ja |
 | `vujadinovic` | Zlatko Vujović | Zlatko Vujovic | 1958-08-26 | [102706](https://www.transfermarkt.de/x/profil/spieler/102706) | ja |
-| `vusnjevic` | Luka Vušković |  | 2007-02-17 | – | nein |
+| `vusnjevic` | Luka Vušković | Luka Vuskovic | 2007-02-17 | [892160](https://www.transfermarkt.de/x/profil/spieler/892160) | ja |
 | `walkerdine` | Des Walker | Des Walker | 1965-11-26 | [10000](https://www.transfermarkt.de/x/profil/spieler/10000) | ja |
 | `walkerley` | Kyle Walker | Kyle Walker | 1990-05-28 | [95424](https://www.transfermarkt.de/x/profil/spieler/95424) | ja |
 | `wannerich` | Paul Wanner | Paul Wanner | 2005-12-23 | [900909](https://www.transfermarkt.de/x/profil/spieler/900909) | ja |
@@ -732,4 +733,4 @@ ergänzt werden.
 | `zoffoli` | Dino Zoff | Dino Zoff | 1942-02-28 | [89229](https://www.transfermarkt.de/x/profil/spieler/89229) | ja |
 | `zolanetti` | Gianfranco Zola | Gianfranco Zola | 1966-07-05 | [3177](https://www.transfermarkt.de/x/profil/spieler/3177) | ja |
 | `zubiaurrena` | Andoni Zubizarreta | Andoni Zubizarreta | 1961-10-23 | [8117](https://www.transfermarkt.de/x/profil/spieler/8117) | ja |
-| `zubizarra` | Martín Zubimendi |  | 1999-02-02 | – | nein |
+| `zubizarra` | Martín Zubimendi | Martín Zubimendi | 1999-02-02 | [423440](https://www.transfermarkt.de/x/profil/spieler/423440) | ja |
