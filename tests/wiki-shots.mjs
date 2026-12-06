@@ -1,4 +1,4 @@
-// Screenshots Wiki (Kapitel-Akkordeon + einheitliche Artikel-Typografie): Kalender & Aktivitäten,
+// Screenshots Wiki „Handbuch“ (Seitenleiste mit Kapiteln + Artikel als Blatt, einheitliche Typografie): Kalender & Aktivitäten,
 // Europapokal, Suche, Verweis aus der Chronik; prüft Seiten-/Box-Überlauf. 1920×1080 + 1366×768.
 //   npm run build && node tests/wiki-shots.mjs [ordner]   (SAVE=…, Standard Vorlage „Test 10 Jahre“)
 import { mkdir } from 'node:fs/promises';
@@ -19,9 +19,9 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
   const shot = async (n) => { await page.waitForTimeout(300); await page.screenshot({ path: `${outDir}/${w}_${n}.png` }); };
   const check = async (n) => {
     const r = await page.evaluate(() => {
-      const nav = document.querySelector('.wk-acc'), body = document.querySelector('.wk-article .dbox-body');
+      const nav = document.querySelector('.wk-acc'), body = document.querySelector('.wk-sheet-body');
       const page = document.querySelector('.wk-page');
-      const p = document.querySelector('.wk-article .wiki-p');
+      const p = document.querySelector('.wk-sheet-body .wiki-p');
       return {
         navScroll: nav ? nav.scrollHeight > nav.clientHeight + 1 && getComputedStyle(nav).overflowY : null,
         pageOver: page ? page.scrollHeight > page.clientHeight + 2 : null,
@@ -48,10 +48,11 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
   await page.locator('.wk-art:has-text("Europapokal — Die Wettbewerbe")').click();
   await shot('3_europapokal'); await check('europapokal');
 
-  // Viele Kapitel offen → Liste muss in der Box scrollen
-  for (const t of ['Grundlagen', 'Kader & Spieler', 'Finanzen', 'Match-Engine']) await page.locator(`.wk-cat-head:has-text("${t}")`).first().click();
-  await shot('4_viele_offen');
-  const r = await check('viele offen');
+  // Ohne Suche ist immer nur ein Kapitel offen; ein großes Kapitel → Liste scrollt in der Seitenleiste
+  for (const t of ['Grundlagen', 'Kader & Spieler']) await page.locator(`.wk-cat-head:has-text("${t}")`).first().click();
+  await shot('4_kader_offen');
+  const r = await check('kader offen');
+  if (r.open.length !== 1) errors.push(`${w}: ohne Suche mehr als ein Kapitel offen (${r.open.join(', ')})`);
   if (r.navScroll !== 'auto') errors.push(`${w}: Kapitelliste scrollt nicht (${r.navScroll})`);
 
   await page.fill('.wiki-search-d', 'Auswärtstor');

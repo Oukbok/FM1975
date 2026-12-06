@@ -34,7 +34,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
     const t = await link.innerText();
     await link.click();
     await page.waitForTimeout(300);
-    const title = await page.locator('.dbox-title, .dbox h3, .dbox-head').nth(1).innerText().catch(() => '');
+    const title = await page.locator('.wk-sheet-title').innerText().catch(() => '');
     console.log(`${w}: Verweis „${t}“ → Artikel „${title.split('\n')[0]}“`);
     await shot('3_verweis');
   } else errors.push(`${w}: kein Wiki-Verweis beim Bosman-Urteil`);

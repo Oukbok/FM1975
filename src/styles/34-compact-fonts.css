@@ -86,9 +86,18 @@
 [data-fs] .msg-preview { font-size: var(--fs-s); }
 
 /* 05-wiki.css */
-[data-fs] .wk-cat-head { font-size: var(--fs-l); }
-[data-fs] .wk-cat-n { font-size: var(--fs-m); }
-[data-fs] .wk-art { font-size: var(--fs-l); }
+[data-fs] .wk-side-title { font-size: 30px; }
+[data-fs] .wk-side-sub { font-size: 17.6px; }
+[data-fs] .wk-search .wiki-search-d { font-size: 18px; }
+[data-fs] .wk-cat-head { font-size: 18.5px; }
+[data-fs] .wk-cat-n { font-size: 17.6px; }
+[data-fs] .wk-art { font-size: 17.6px; }
+[data-fs] .wk-none { font-size: 17.6px; }
+[data-fs] .wk-sheet-k { font-size: 17.6px; }
+[data-fs] .wk-sheet-title { font-size: 46px; }
+[data-fs] .wk-sheet-body { font-size: 18.5px; }
+[data-fs] .wk-pg { font-size: 17.6px; }
+[data-fs] .wk-pg b { font-size: 21px; }
 [data-fs] .wiki-h { font-size: 1.35em; }
 [data-fs] .wiki-h5 { font-size: 1.1em; }
 [data-fs] .wiki-p { font-size: 1em; }

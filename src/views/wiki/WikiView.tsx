@@ -1,9 +1,10 @@
 import { WIKI_ARTICLES, WIKI_CATEGORIES, WikiArticle, searchWiki } from '../../data/wiki';
 import { Game } from '../../game/state';
-import { DashBox, DashPage, Empty } from '../../ui/DashPage';
+import Icon from '../../components/Icon';
+import type { IconName } from '../../components/iconPaths';
 import { CHRONICLE_WIKI_ID, ChronicleView, chronEvents, matchChronicle, type TlEvent } from '../stats/ChronicleView';
 import type { Screen } from '../../shell/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { localMoneyText } from '../../engine/moneyText';
 import { _displayYear } from '../../ui/format';
 
@@ -76,9 +77,10 @@ export function WikiView({ g, openArticle, onGoto }: { g: Game; openArticle?: st
   // Wird ein Artikel von außen geöffnet (Verweis, Chronik, Suche), klappt sein Kapitel auf.
   const shownCat = shown?.category;
   useEffect(() => {
-    if (shownCat) setOpenCats((s) => (s.has(shownCat) ? s : new Set(s).add(shownCat)));
+    // Ohne Suche ist immer nur ein Kapitel offen (die Seitenleiste bleibt kurz).
+    if (shownCat) setOpenCats((s) => (s.has(shownCat) ? s : q ? new Set(s).add(shownCat) : new Set([shownCat])));
     // Neuer Artikel beginnt oben; der gewählte Eintrag links bleibt sichtbar.
-    document.querySelector('.wk-article .dbox-body')?.scrollTo(0, 0);
+    document.querySelector('.wk-sheet-body')?.scrollTo(0, 0);
     const raf = requestAnimationFrame(() => document.querySelector('.wk-art.sel')?.scrollIntoView({ block: 'nearest' }));
     return () => cancelAnimationFrame(raf);
   }, [shown?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -94,13 +96,31 @@ export function WikiView({ g, openArticle, onGoto }: { g: Game; openArticle?: st
       || matchChronicle(chronEvents(), lq).length) hits.add('chronicle');
     setOpenCats(hits);
   };
-  const toggle = (id: string) => setOpenCats((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  /** Verweis auf einen Artikel außerhalb der Treffer: Suche leeren, damit er links markiert ist. */
+  const openRef = (id: string) => { if (q && !results.some((a) => a.id === id)) setQuery(''); setOpenId(id); };
+  const toggle = (id: string) => setOpenCats((s) => { if (s.has(id)) { const n = new Set(s); n.delete(id); return n; } return q ? new Set(s).add(id) : new Set([id]); });
+
+  // Blättern: Reihenfolge wie in der Seitenleiste (Kapitel nacheinander, gefiltert durch die Suche).
+  const flat = WIKI_CATEGORIES.flatMap((c) => byCat.get(c.id) ?? []);
+  const pos = shown ? flat.findIndex((a) => a.id === shown.id) : -1;
+  const prev = pos > 0 ? flat[pos - 1] : null;
+  const next = pos >= 0 && pos < flat.length - 1 ? flat[pos + 1] : null;
+  const catNo = shown ? WIKI_CATEGORIES.findIndex((c) => c.id === shown.category) + 1 : 0;
+  const inCat = shown ? byCat.get(shown.category) ?? [] : [];
+  const isChron = shown?.id === CHRONICLE_WIKI_ID;
 
   return (
-    <DashPage className="wk-page">
-      <DashBox title="Kapitel" icon="wiki" rows={2} className="wk-nav" right={q ? `${results.length} Treffer` : `${WIKI_ARTICLES.length + 1} Artikel`}>
-        <input className="dselect wiki-search-d" placeholder="Suchen …" value={query} onChange={(e) => onSearch(e.target.value)} />
-        <div className="wk-acc">
+    <div className="wk-page">
+      <aside className="wk-side">
+        <div className="wk-side-head">
+          <div className="wk-side-title">Handbuch</div>
+          <div className="wk-side-sub">{q ? `${results.length} Treffer` : `${WIKI_ARTICLES.length + 1} Artikel · ${WIKI_CATEGORIES.length} Kapitel`}</div>
+        </div>
+        <label className="wk-search">
+          <Icon name="search" size={20} />
+          <input className="wiki-search-d" placeholder="Suchen …" value={query} onChange={(e) => onSearch(e.target.value)} />
+        </label>
+        <div className="wk-acc sb-keep">
           {WIKI_CATEGORIES.map((c) => {
             const list = byCat.get(c.id) ?? [];
             if (!list.length) return null;
@@ -108,7 +128,7 @@ export function WikiView({ g, openArticle, onGoto }: { g: Game; openArticle?: st
             return (
               <div key={c.id} className={`wk-cat ${isOpen ? 'open' : ''} ${shownCat === c.id ? 'cur' : ''}`}>
                 <button type="button" className="wk-cat-head" aria-expanded={isOpen} onClick={() => toggle(c.id)}>
-                  <span className="wk-chev" aria-hidden />
+                  <Icon name={CAT_ICON[c.id] ?? 'wiki'} size={21} />
                   <span className="wk-cat-title">{c.title}</span>
                   <span className="wk-cat-n">{list.length}</span>
                 </button>
@@ -125,20 +145,65 @@ export function WikiView({ g, openArticle, onGoto }: { g: Game; openArticle?: st
               </div>
             );
           })}
-          {!results.length && <Empty icon="wiki">Keine Treffer.</Empty>}
+          {!results.length && <div className="wk-none">Keine Treffer.</div>}
         </div>
-      </DashBox>
+      </aside>
 
-      <DashBox title={shown ? shown.title : 'Artikel'} icon={shown?.id === CHRONICLE_WIKI_ID ? 'chronicle' : 'news'} span={2} rows={2}
-        className="wk-article" right={shown ? catTitle(shown.category) : undefined}>
-        {shown ? (shown.id === CHRONICLE_WIKI_ID
-          ? <ChronicleView g={g} embedded query={titleHit ? '' : query} related={(e) => relatedMap.get(e.id) ?? []}
-              onArticle={(id) => setOpenId(id)} onOpenModal={onGoto ? () => onGoto('chronicle') : undefined} />
-          : <WikiBody key={shown.id} text={localMoneyText(shown.body, _displayYear, { dmYear: 1975 })} />)
-          : <Empty icon="wiki">Keine Treffer für „{query}“.</Empty>}
-      </DashBox>
-    </DashPage>
+      <div className="wk-desk">
+        <article className={`wk-sheet ${isChron ? 'chron' : ''}`}>
+          {shown ? <>
+            <div className="wk-sheet-k">
+              <span>Kapitel {catNo} · {catTitle(shown.category)}</span>
+              <span>Artikel {inCat.findIndex((a) => a.id === shown.id) + 1} von {inCat.length}</span>
+            </div>
+            <h2 className="wk-sheet-title">{shown.title}</h2>
+            {isChron
+              ? <div className="wk-sheet-body sb-keep">
+                  <ChronicleView g={g} embedded query={titleHit ? '' : query} related={(e) => relatedMap.get(e.id) ?? []}
+                    onArticle={openRef} onOpenModal={onGoto ? () => onGoto('chronicle') : undefined} />
+                </div>
+              : <SheetColumns key={shown.id}><WikiBody text={localMoneyText(shown.body, _displayYear, { dmYear: 1975 })} /></SheetColumns>}
+            <nav className="wk-pager">
+              {prev ? <button type="button" className="wk-pg" onClick={() => setOpenId(prev.id)}><span>Zurück</span><b><Icon name="navPrev" size={18} /> {prev.title}</b></button> : <span />}
+              {next ? <button type="button" className="wk-pg r" onClick={() => setOpenId(next.id)}><span>Weiter</span><b>{next.title} <Icon name="navNext" size={18} /></b></button> : <span />}
+            </nav>
+          </> : <div className="wk-none dark">Keine Treffer für „{query}“.</div>}
+        </article>
+      </div>
+    </div>
   );
+}
+
+/** Symbol je Kapitel (Linien-Symbole aus components/iconPaths.ts). */
+const CAT_ICON: Record<string, IconName> = {
+  core: 'wiki', leagues: 'stats', squad: 'squad', condition: 'medCross', messages: 'mail', save: 'save',
+  training: 'training', development: 'trendUp', tactics: 'tactics', match: 'matchball', ai: 'politics',
+  finance: 'finances', youth: 'youth', facilities: 'facilities', staff: 'staff', marketing: 'marketing',
+  environment: 'fans', calendar: 'kalender', cup: 'trophy', euro: 'international', chronicle: 'chronicle',
+};
+
+/**
+ * Artikeltext als Handbuchblatt in zwei Spalten. Passt der Text nicht auf das Blatt, läuft er in
+ * einer Spalte und scrollt (zwei Spalten mit Bildlauf hieße: unten lesen, oben weiterlesen).
+ */
+function SheetColumns({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [cols, setCols] = useState<1 | 2>(2);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.dataset.cols = '2';
+      const c = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1 ? 1 : 2;
+      el.dataset.cols = String(c);
+      setCols(c);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return <div ref={ref} className="wk-sheet-body sb-keep" data-cols={cols}>{children}</div>;
 }
 
 /** Artikel (inkl. Chronik-Zeitleiste) zu einer ID. */
