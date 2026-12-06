@@ -18,7 +18,7 @@ export function LegendCareer({ ds, l, listId, onChange }: { ds: Dataset; l: Lege
     list.push({ from: `${y}-07-01`, club: last?.club ?? '' });
     onChange();
   };
-  const del = (i: number) => { list.splice(i, 1); if (!list.length) delete l.career; onChange(); };
+  const del = (i: number) => { list.splice(i, 1); onChange(); }; // leere Liste bleibt stehen = „keine Laufbahn“ (sonst füllt completeLegends die eingebaute wieder auf)
   const sort = () => { l.career = sortedCareer(list); onChange(); };
   const col = (key: string, label: string, extra: Partial<Col> = {}): Col => ({ key, label, ...extra });
   return (
