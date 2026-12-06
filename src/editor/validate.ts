@@ -132,10 +132,20 @@ export function checkDataset(d: Dataset): Issue[] {
     if (m.obsoleteYear && m.obsoleteYear <= m.unlockYear) err('Marketing', `${m.name}: veraltet vor der Freischaltung.`, m.id);
   }
 
-  // Erlös-Mix: Summe der drei Anteile etwa 0,9 (Rest = Prämien/Beiträge).
+  // Erlös-Mix: Summe der drei Anteile 50–100 % (Rest = Transfers und Sonstiges, DFL 2024/25 ≈ 27 %).
   for (const m of d.economy.revenueMix) {
     const s = m.matchday + m.tv + m.commercial;
-    if (Math.abs(s - 0.9) > 0.06) warn('Wirtschaft', `Erlös-Mix ${m.year}: Summe ${s.toFixed(2)} (erwartet etwa 0,90).`);
+    if (s < 0.5 || s > 1.0001) warn('Wirtschaft', `Erlös-Mix ${m.year}: Summe ${Math.round(s * 100)} % (erwartet 50–100 %).`);
+  }
+  // Geldentwicklung und Spitzenablösen fallen nie (Wunsch Pascal 12/2026).
+  const sortedA = [...d.economy.anchors].sort((a, b) => a.year - b.year);
+  for (let i = 1; i < sortedA.length; i++) if (sortedA[i].value < sortedA[i - 1].value) warn('Wirtschaft', `Geldentwicklung ${sortedA[i].year}: niedriger als ${sortedA[i - 1].year} – Preise und Gehälter würden fallen.`);
+  const sortedR = [...(d.economy.transferRecords ?? [])].sort((a, b) => a.year - b.year);
+  for (let i = 1; i < sortedR.length; i++) for (const k of ['world', 'germany'] as const) {
+    if (sortedR[i][k] < sortedR[i - 1][k]) warn('Wirtschaft', `Spitzenablöse ${k === 'world' ? 'international' : 'Deutschland'} ${sortedR[i].year}: niedriger als ${sortedR[i - 1].year} (die Kurve soll nie fallen).`);
+  }
+  for (const [cc, l] of Object.entries(d.economy.homeFeeFactors ?? {})) for (const [y, f] of l) {
+    if (!(f > 0 && f <= 5)) err('Wirtschaft', `Spitzenablöse je Land ${cc} ab ${y}: Faktor ${f} (erlaubt 0–5).`);
   }
   // Namen: Herkünfte der Mischung müssen existieren.
   const origins = new Set(d.names.origins.map((o) => o.id));

@@ -22,7 +22,8 @@ import { setSponsorMarket, sponsorMarketOf } from '../data/sponsorCatalog';
 import { isForeignId } from '../engine/world';
 import type { SimClub } from '../engine/leagues';
 import { makeMessage, pushMessage } from '../engine/messages';
-import { ddrSeedsFor } from './worldCompose';
+import { countryLevelOf, ddrSeedsFor } from './worldCompose';
+import { levelFeeFactor, setHomeFeeCountry } from '../data/transferRecords';
 import type { Game } from './state';
 
 /** Mauerfall: ab diesem Tag sind Wechsel zwischen Ost und West möglich. */
@@ -67,6 +68,9 @@ export function applyHomeModules(g: { ddrHome?: true; homeCountry?: string; mana
   }
   setSponsorMarket(sponsorMarketOf(g.ddrHome ? 'ger' : g.homeCountry)); // landestypische Sponsoren (data/sponsorFirmsAbroad.ts)
   setHomeNationKey(g.ddrHome ? null : COUNTRY_BY_CC[g.homeCountry ?? 'ger']?.key ?? null); // Nachfolgestaaten: Kürzel der Einheimischen (data/nationEras.ts)
+  // Spitzenablösen der Heimatliga je Land (data/transferRecords.ts HOME_FEE_FACTORS, sonst aus dem Niveau).
+  const feeCc = g.ddrHome ? 'gdr' : g.homeCountry ?? 'ger';
+  setHomeFeeCountry(feeCc, levelFeeFactor(countryLevelOf(feeCc, 1975)));
   {
   }
 }

@@ -236,6 +236,13 @@ const an0 = await page.locator('.ed-st-tab').first().locator('tbody tr').count()
 await page.locator('.ed-series').first().locator('[data-act="st-add"]').click();
 if (await page.locator('.ed-st-tab').first().locator('tbody tr').count() !== an0 + 1) fail('Wirtschaft: Eintrag nicht angehängt');
 await page.screenshot({ path: `${outDir}/rules-economy.png` });
+// Spitzenablösen je Land: Reiter, England eingetragen, Land hinzufügen.
+await page.click('[data-act="fee-tab-land"]');
+if (!(await page.locator('.ed-fee-land tr[data-cc="eng"]').count())) fail('Spitzenablösen je Land: England fehlt');
+const fl0 = await page.locator('.ed-fee-land tbody tr').count();
+await pickOption(page, page.locator('[data-act="fee-land-add"]'), 'mlt');
+if (await page.locator('.ed-fee-land tbody tr').count() !== fl0 + 1) fail('Spitzenablösen je Land: Land nicht hinzugefügt');
+await page.screenshot({ path: `${outDir}/rules-economy-land.png` });
 for (const s of ['staff', 'marketing', 'facilities', 'history']) { await nav(s); await page.screenshot({ path: `${outDir}/rules-${s}.png` }); }
 
 // 6) Prüffehler → Sprung zum Eintrag

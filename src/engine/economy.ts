@@ -27,15 +27,18 @@ export const LAST_DM_YEAR = 2001;
 export const ECONOMY_BASE_YEAR = 1975;
 
 /**
- * Historische Stützwerte der Erlös-Basis (1. Liga-Gesamterlöse, Größenordnung),
- * intern durchgehend in EUR geführt. DM-Ära-Werte sind aus nominalen DM
- * umgerechnet (÷ 1,95583), damit eine lückenlose Reihe entsteht.
+ * Historische Stützwerte der Erlös-Basis = Umsatz der deutschen 1. Liga (18 Vereine, mit Transfererlösen),
+ * intern durchgehend in EUR geführt. DM-Ära-Werte sind aus nominalen DM umgerechnet (÷ 1,95583).
+ * Wirksam ist nur das Verhältnis zu 1975 (economyScale), für alle Länder gleich.
  *
- * Nominal-Herkunft (Designdaten):
- *   1975 120 Mio DM · 1980 180 · 1985 300 · 1990 500 · 1995 900 ·
- *   2000 1,80 Mrd DM · 2001 2,00 Mrd DM ·
- *   2005 1,30 Mrd € · 2010 1,80 · 2015 2,80 · 2020 4,20 ·
- *   2021 4,48 · 2022 5,24 · 2023 5,87 · 2024 6,33 · 2030 8,10 Mrd €
+ *   1975 120 Mio DM · 1980 180 · 1985 300 · 1990 500 · 1995 900 · 2000 1,80 Mrd DM · 2001 2,00 Mrd DM
+ *   (Schätzwerte) · 2005 1,30 Mrd € · 2010 1,80 · 2015 2,80 · 2020 3,80 · 2022 4,45 · 2023 4,80 ·
+ *   2024 5,12 (DFL-Wirtschaftsreport, nur 1. Liga) · 2030 6,70 (Fortschreibung ≈ 4,5 %/Jahr).
+ * Bis 11/2026 standen 2021–2024 die Werte von 1. und 2. Liga zusammen (bis 6,33 Mrd. €); die Umstellung
+ * (Wunsch Pascal 12/2026) senkt die Teuerung 2024 um ≈ 19 %, gemessen mit `tests/econ-probe.ts`:
+ * Umsatz der 1. Liga im Spiel 2010 1,94 / 2018 3,80 / 2024 4,78 Mrd. € (echt 1,94 / 4,02 / 5,12),
+ * ohne Transfers 2024 4,26 (echt 4,25), Median 168 Mio. € (echt ≈ 165). Corona 2020/21 geglättet,
+ * damit Preise nie fallen.
  */
 const DM = (mrdDM: number) => (mrdDM * 1e9) / DM_PER_EUR; // Mrd DM → EUR
 const EUR = (mrdEUR: number) => mrdEUR * 1e9;             // Mrd EUR → EUR
@@ -53,12 +56,11 @@ export const ANCHORS: Anchor[] = [
   { year: 2005, value: EUR(1.300) },
   { year: 2010, value: EUR(1.800) },
   { year: 2015, value: EUR(2.800) },
-  { year: 2020, value: EUR(4.200) },
-  { year: 2021, value: EUR(4.480) },
-  { year: 2022, value: EUR(5.240) },
-  { year: 2023, value: EUR(5.870) },
-  { year: 2024, value: EUR(6.330) },
-  { year: 2030, value: EUR(8.100) },
+  { year: 2020, value: EUR(3.800) },
+  { year: 2022, value: EUR(4.450) },
+  { year: 2023, value: EUR(4.800) },
+  { year: 2024, value: EUR(5.120) },
+  { year: 2030, value: EUR(6.700) },
 ];
 
 
@@ -242,6 +244,10 @@ export function formatMoneyShort(amountDM: number, year: number, cc?: string): s
 
 export type RevenueKind = 'matchday' | 'tv' | 'commercial';
 
+/**
+ * Anteile am Umsatz der 1. Liga (mit Transfers, wie im DFL-Report; Rest = Transfers und Sonstiges).
+ * 2014 bpb (2014/15), 2023 und 2024 DFL-Wirtschaftsreport (2023/24, 2024/25); ältere Jahre Schätzwerte.
+ */
 export const REVENUE_MIX: { year: number; matchday: number; tv: number; commercial: number }[] = [
   { year: 1975, matchday: 0.60, tv: 0.07, commercial: 0.24 },
   { year: 1980, matchday: 0.58, tv: 0.08, commercial: 0.25 },
@@ -252,10 +258,10 @@ export const REVENUE_MIX: { year: number; matchday: number; tv: number; commerci
   { year: 2000, matchday: 0.26, tv: 0.36, commercial: 0.31 },
   { year: 2005, matchday: 0.24, tv: 0.33, commercial: 0.36 },
   { year: 2010, matchday: 0.22, tv: 0.33, commercial: 0.38 },
-  { year: 2015, matchday: 0.19, tv: 0.36, commercial: 0.38 },
-  // 2020er: Spielbetrieb ≈ 11 % des Bundesliga-Umsatzes (DFL 2023/24: 10,9 %).
-  { year: 2020, matchday: 0.12, tv: 0.40, commercial: 0.38 },
-  { year: 2030, matchday: 0.11, tv: 0.40, commercial: 0.40 },
+  { year: 2014, matchday: 0.199, tv: 0.279, commercial: 0.297 },
+  { year: 2023, matchday: 0.109, tv: 0.320, commercial: 0.269 },
+  { year: 2024, matchday: 0.117, tv: 0.332, commercial: 0.279 },
+  { year: 2030, matchday: 0.110, tv: 0.340, commercial: 0.290 },
 ];
 
 /** Anteil einer Erlösart am Umsatz im Jahr X (linear interpoliert). */
