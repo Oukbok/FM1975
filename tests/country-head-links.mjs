@@ -1,6 +1,6 @@
 // Länderprofil: Box-Köpfe führen zur vollständigen Seite (Wunsch Pascal 12/2026, DashBox `onTitle`).
 // Öffnet Deutschland, klickt jeden verlinkten Kopf der Übersicht und prüft das Ziel (Reiter im Fenster
-// bzw. Seite unter Wettbewerbe); i-Symbol im Kopf öffnet weiter nur seine Erklärung.
+// bzw. Seite unter Wettbewerbe); die Erklärung öffnet beim Zeigen auf den Kopf (ohne i-Symbol).
 //   npm run build && node tests/country-head-links.mjs [ordner]   (SAVE=…, VIEW=1920x1080)
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -41,10 +41,15 @@ if (n !== 6) errors.push(`Übersicht: ${n} verlinkte Köpfe statt 6`);
 await head('Weltrangliste').hover();
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${outDir}/1-hover-${W}.png` });
-// i-Symbol im Kopf: kein Sprung
-await page.locator('.cnx-modal .dbox > .dxh:has(.dxh-title:text-is("Steckbrief")) .itip').first().click();
-await page.waitForTimeout(250);
-if (await activeTab() !== 'Übersicht') errors.push('Klick auf das i im Steckbrief wechselt den Reiter');
+// Erklärung ohne i (Wunsch Pascal 6.12.2026): kein i im Kopf, Hover auf den Kopf öffnet sie sofort
+if (await page.locator('.cnx-modal .dbox > .dxh .itip').count()) errors.push('Box-Kopf zeigt noch ein i-Symbol');
+await page.mouse.move(5, 5); await page.waitForTimeout(250);
+await head('Steckbrief').hover({ position: { x: 60, y: 8 } });
+await page.waitForTimeout(120);
+if (!await page.locator('.itip-pop').count()) errors.push('Hover auf den Kopf „Steckbrief“ zeigt keine Erklärung');
+if (!/Klick:/.test(await page.locator('.itip-pop').first().innerText().catch(() => ''))) errors.push('Erklärung nennt das Ziel des Klicks nicht');
+await page.screenshot({ path: `${outDir}/5-kopf-erklaerung-${W}.png` });
+if (await activeTab() !== 'Übersicht') errors.push('Hover wechselt den Reiter');
 await page.mouse.move(5, 5);
 
 for (const [t, tab] of [['Steckbrief', 'Ligensystem'], ['Meister & Pokal', 'Ligen'], ['Beste Spieler', 'Nationalkader']]) {
