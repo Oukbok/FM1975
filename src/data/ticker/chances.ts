@@ -217,6 +217,15 @@ export const CHANCES: Grammar = {
     '#publikum# #laut#!', 'Das Stadion steht Kopf!', '{p} rennt zur Kurve und lässt sich feiern.', 'Die Mitspieler begraben {p} unter sich.',
     'Riesenjubel bei {t}!', 'Die Heimfans singen seinen Namen.', '{p} reißt das Trikot hoch und jubelt.', 'Ekstase auf den Rängen.',
   ],
+  // Eigentor: {p} ist der Unglücksrabe – er jubelt nicht, gefeiert wird bei {t}.
+  after_owngoal_home: [
+    '#publikum# #laut#!', 'Die Heimfans feiern das Geschenk.', '{p} sinkt zu Boden und schlägt die Hände vors Gesicht.',
+    '{p} kann es nicht fassen.', 'Ein Mitspieler hebt {p} auf und klopft ihm auf die Schulter.', 'Riesenjubel bei {t} – auch wenn {o} kräftig mitgeholfen hat.',
+  ],
+  after_owngoal_away: [
+    '#stille#', 'Nur in der Gästeecke wird gefeiert.', '{p} sinkt zu Boden und schlägt die Hände vors Gesicht.',
+    '{p} kann es nicht fassen.', 'Pfiffe von den Rängen – {p} starrt ins Leere.',
+  ],
   after_goal_away: ['#stille#', '{tn} jubelt vor dem Gästeblock.', 'Nur in der Gästeecke wird gefeiert.', '{p} legt den Finger an die Lippen – die Heimfans pfeifen.'],
   after_goal_ctx: [
     '?ausgleich Der Ausgleich! Alles wieder offen.',
