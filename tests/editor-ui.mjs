@@ -50,11 +50,19 @@ for (const s of secs) {
   }
 }
 
-// Verein umbenennen (erste Zeile, Namensspalte) und Trikot ändern.
+// Vereine (Umbau 12/2026): Liste nur lesen + Karteikarte. Verein umbenennen, Trikot und Wappen ändern.
 await goSec(page, 'clubs');
-const nameCell = page.locator('.ed-table tbody tr').first().locator('td').nth(2).locator('input');
-await nameCell.fill('Testhausen 75');
+const clubRows = () => page.locator('.ed-club-list tbody tr');
+const card = page.locator('.ed-clubcard');
+const fieldIn = (label) => card.locator(`.ed-field:has(> .ed-label:text-is("${label}")) input`).last();
+await clubRows().first().click();
+await card.locator('.ed-ctab[data-tab="club"]').click();
+await fieldIn('Name').fill('Testhausen 75');
+await page.waitForTimeout(200);
+if ((await card.locator('.ed-chead-n').innerText()) !== 'Testhausen 75') fail('Vereine: Umbenennen nicht im Kopf der Karteikarte');
+if (!(await page.locator('.ed-club-list tbody tr.sel .ed-nm-t', { hasText: 'Testhausen 75' }).count())) fail('Vereine: Umbenennen nicht in der Liste');
 // Trikot-Studio (gleiche Steuerung wie im Spiel): Heimtrikot öffnen, Muster Ringel, Polokragen
+await card.locator('.ed-ctab[data-tab="images"]').click();
 await page.locator('.kt-edkit').first().click();
 await page.waitForSelector('.kt-modal');
 await pickOption(page, page.locator('.kt-modal .kt-col .sel3').first(), { label: 'Ringel' });
@@ -63,8 +71,6 @@ await page.waitForTimeout(400);
 await page.screenshot({ path: `${outDir}/clubs-kit-studio.png` });
 await page.locator('.kt-modal button:has-text("Fertig")').click();
 if ((await page.locator('.kt-edkit .ed-hint').first().innerText()).includes('automatisch')) fail('Trikot nach dem Bearbeiten noch automatisch');
-const title = await page.locator('.ed-side-title').innerText();
-if (title !== 'Testhausen 75') fail(`Umbenennen nicht in der Vorschau: ${title}`);
 await page.screenshot({ path: `${outDir}/clubs-edited.png` });
 
 // Mehrere Wappen: zwei spätere Wappen anlegen, Jahr ändern, Reihenfolge nach Jahr.
@@ -81,7 +87,51 @@ await page.locator('.ed-crest-year').nth(1).press('Enter');
 await page.waitForTimeout(200);
 yrs = await page.locator('.ed-crest-year').evaluateAll((els) => els.map((e) => +e.value));
 if (yrs.join() !== '1980,1985') fail(`Wappen-Jahre nach dem Ändern nicht sortiert: ${yrs.join()}`);
-await page.locator('.ed-side').screenshot({ path: `${outDir}/clubs-crests.png` });
+await card.screenshot({ path: `${outDir}/clubs-crests.png` });
+
+// Startaufstellung 1975/76 (nur Deutschland/DDR): Verein der 1. Liga in die 2. Liga Nord – Liste zeigt die neue Liga.
+await card.locator('.ed-ctab[data-tab="club"]').click();
+const startId = await clubRows().nth(1).getAttribute('data-rowid');
+await clubRows().nth(1).click();
+await card.locator('[data-act="club-start"][data-value="secondNord"]').click();
+await page.waitForTimeout(200);
+if ((await page.locator(`.ed-club-list tr[data-rowid="${startId}"]`).getAttribute('data-tier')) !== 't2') fail('Vereine: Startaufstellung ändert die Liga 1975/76 nicht');
+if (!(await card.locator('.ed-field:has(> .ed-label:text-is("Stärke"))').count())) fail('Vereine: 2. Liga ohne Feld „Stärke“');
+await card.locator('[data-act="club-start"][data-value="tier1"]').click();
+await page.waitForTimeout(150);
+
+// International (Wunsch Pascal): Italien – Namen in Landessprache, Stadion für jeden Verein, Ligen je Saison.
+await pickOption(page, page.locator('[data-act="club-country"]'), 'ita');
+await page.waitForTimeout(200);
+const itaName = await clubRows().first().locator('.ed-nm-t').innerText();
+if (/Turin|Mailand|Rom /.test(itaName)) fail(`Vereine Italien: Name nicht in Landessprache („${itaName}“)`);
+await clubRows().first().click();
+await fieldIn('Stadion').fill('Stadio di Prova');
+await fieldIn('Plätze').fill('41000');
+await page.waitForTimeout(150);
+await card.locator('.ed-ctab[data-tab="leagues"]').click();
+await page.waitForTimeout(150);
+if (await card.locator('.ed-cs-bar').count() < 40) fail('Vereine: Verlauf der Ligen fehlt');
+const r90 = card.locator('tr[data-year="1990"]');
+await pickOption(page, r90.locator('[data-act="season-tier"]'), 't2');
+await page.waitForTimeout(150);
+if (!(await r90.locator('td').nth(2).innerText()).trim()) fail('Vereine: neue Liga 1990 ohne Platz');
+await page.screenshot({ path: `${outDir}/clubs-seasons.png` });
+await pickOption(page, page.locator('[data-act="club-year"]'), '1990');
+await page.waitForTimeout(150);
+const selTier = await page.locator('.ed-club-list tbody tr.sel').getAttribute('data-tier');
+if (selTier !== 't2') fail(`Vereine: Liste 1990/91 zeigt Liga „${selTier}“ statt 2. Liga`);
+// Neuer Verein im Land, dann löschen
+const n0 = await page.locator('.ed-fcount b').innerText();
+await page.click('[data-act="club-add"]');
+await page.waitForTimeout(150);
+if ((await card.locator('.ed-chead-n').innerText()) !== 'Neuer Verein') fail('Vereine: neuer Verein nicht ausgewählt');
+if (await card.locator('[data-act="club-id"]').getAttribute('readonly') !== null) fail('Vereine: ID eines eigenen Vereins nicht änderbar');
+await card.locator('[data-act="club-delete"]').click();
+await page.waitForTimeout(150);
+if ((await page.locator('.ed-fcount b').innerText()) !== n0) fail('Vereine: Löschen entfernt den neuen Verein nicht');
+await pickOption(page, page.locator('[data-act="club-country"]'), 'ger');
+await pickOption(page, page.locator('[data-act="club-year"]'), '1975');
 
 // Starspieler (Umbau 12/2026): Liste nur lesen mit festen Filtern + Karteikarte mit Reitern;
 // Laufbahn als Zeitleiste mit Vereinsauswahl; Prüfung meldet Fehler bei falschem Datum.

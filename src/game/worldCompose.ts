@@ -82,6 +82,8 @@ export function identOf(cc: string, id: string, year: number): Ident | null {
     return {
       ...(base ?? {}), id, name: realClubName(rc, year, cc), shortName: rc.short, city: rc.city,
       primary: rc.colors.primary, secondary: rc.colors.secondary,
+      // Stadion/Gründung aus dem Datensatz (Editor, jedes Land) vor den Startvereinen von 1975.
+      ...(rc.founded ? { founded: rc.founded } : {}), ...(rc.stadium ? { stadium: rc.stadium } : {}), ...(rc.capacity ? { capacity: rc.capacity } : {}),
     } as Ident;
   }
   return base;

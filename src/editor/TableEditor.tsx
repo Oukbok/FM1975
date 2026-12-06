@@ -115,7 +115,7 @@ export function Cell({ row, col, onChange }: { row: Record<string, unknown>; col
   }
   if (t === 'number') {
     return (
-      <input className="ed-in num" type="number" step={col.step ?? 'any'} value={v == null ? '' : String(v)}
+      <input className="ed-in num" type="number" step={col.step ?? 'any'} value={v == null ? '' : String(v)} placeholder={col.placeholder?.(row)}
         onChange={(e) => set(e.target.value === '' ? (col.optional ? undefined : 0) : Number(e.target.value))} />
     );
   }
@@ -136,7 +136,7 @@ export function Cell({ row, col, onChange }: { row: Record<string, unknown>; col
     return <input className={`ed-in ${bad ? 'bad' : ''}`} list={CLUB_IDS_LIST} title={bad ? 'Unbekannte Vereins-ID' : undefined} value={v == null ? '' : String(v)}
       onChange={(e) => set(e.target.value === '' && col.optional ? undefined : e.target.value)} />;
   }
-  return <input className="ed-in" value={v == null ? '' : String(v)} onChange={(e) => set(e.target.value === '' && col.optional ? undefined : e.target.value)} />;
+  return <input className="ed-in" value={v == null ? '' : String(v)} placeholder={col.placeholder?.(row)} onChange={(e) => set(e.target.value === '' && col.optional ? undefined : e.target.value)} />;
 }
 
 /** Wert für „Für markierte setzen“: Zahlen auch relativ (+5, -3, *1,1, /2). */

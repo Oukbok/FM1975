@@ -15,6 +15,7 @@ import './editor.css';
 import './styles/theme.css';
 import './styles/frame.css';
 import './styles/records.css';
+import './styles/clubs.css';
 import EditorApp from './EditorApp';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

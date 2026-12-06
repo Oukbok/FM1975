@@ -222,7 +222,7 @@ export default function EditorApp() {
         onSave={() => void doSave()} onCheck={() => { runCheck(); setSec('check'); }} onExport={doExport} />
       <main className="ed-main">
         <div className="ed-head">
-          <h1 title={cur.title}><span className="ed-crumb">{groupOf(sec)}</span><span className="ed-crumb-sep">/</span>{cur.label}</h1>
+          <h1 title={cur.title}>{groupOf(sec) !== cur.label && <><span className="ed-crumb">{groupOf(sec)}</span><span className="ed-crumb-sep">/</span></>}{cur.label}</h1>
           {msg && <div className={`ed-msg ${msg.kind}`} onClick={() => setMsg(null)}>{msg.text}</div>}
           <div className="ed-quick">
             <SearchBox ds={ds} ver={ver} onGo={goto} />

@@ -8,7 +8,7 @@
 // =============================================================================
 import type { Club } from '../types';
 import type { Dataset } from '../data/dataset/schema';
-import { builtinWorldData } from '../data/world';
+import { builtinWorldData, realClubName, type RealClub } from '../data/world';
 import { WORLD_COUNTRIES } from '../data/world/countries';
 import { CT_COUNTRIES, ctClub } from '../data/world/continents';
 
@@ -55,7 +55,9 @@ export function clubIndex(ds: Dataset): Map<string, ClubRef> {
   const order = WORLD_COUNTRIES.map((w) => w.cc);
   for (const cc of Object.keys(world).sort((a, b) => order.indexOf(a) - order.indexOf(b))) {
     const w = WORLD_COUNTRIES.find((x) => x.cc === cc);
-    put((world[cc]?.clubs ?? []).filter((x) => !/-ii$/.test(x.id)), w?.key ?? cc, w?.name ?? cc, '');
+    // Name wie im Spiel: eingebaute Namen in Landessprache (data/clubNames), eigene unverändert.
+    const local = (world[cc]?.clubs ?? []).filter((x) => !/-ii$/.test(x.id)).map((x) => ({ ...x, name: realClubName({ ...(x as unknown as RealClub), rename: undefined }, 0, cc) || x.name }));
+    put(local, w?.key ?? cc, w?.name ?? cc, '');
   }
   for (const c of CT_COUNTRIES) {
     for (const x of c.clubs) {

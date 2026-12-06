@@ -16,6 +16,11 @@ export interface RealClub {
   colors: { primary: string; secondary: string };
   /** Spätere (verfremdete) Namen ab Jahr. */
   rename?: [number, string][];
+  /** Optional (Datensatz/Editor): Gründungsjahr, Stadion und Plätze – gelten, wenn der Verein im Heimatland
+   *  des Spielers spielt. Fehlt = Stadtname/Ansehen bestimmen sie (game/worldCompose.ts `toTier1Seed`). */
+  founded?: number;
+  stadium?: string;
+  capacity?: number;
 }
 
 export interface SeasonRow {

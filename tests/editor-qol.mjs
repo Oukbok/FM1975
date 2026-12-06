@@ -43,7 +43,9 @@ const activeSec = () => page.locator('.ed-nav-item.on').getAttribute('data-sec')
 
 // 1) Rückgängig / Wiederholen
 await nav('clubs');
-const cell = () => rows().first().locator('td').nth(2).locator('input');
+// Vereine (Umbau 12/2026): Liste nur lesen, Name in der Karteikarte rechts.
+const cardField = (label) => page.locator(`.ed-clubcard .ed-field:has(> .ed-label:text-is("${label}")) input`).last();
+const cell = () => cardField('Name');
 const orig = await cell().inputValue();
 await cell().fill('Undohausen');
 await page.waitForTimeout(700);
@@ -148,19 +150,24 @@ if (tid2 !== `${tid.replace(/-\d+$/, '')}-2`) fail(`Duplizieren: neue ID „${ti
 
 // 6) Prüffehler → Sprung zum Eintrag
 await nav('clubs');
-const idCell = rows().nth(3).locator('td').nth(1).locator('input');
-await idCell.fill('Kaputte ID');
+const brokenId = await rows().nth(3).getAttribute('data-rowid');
+await rows().nth(3).click();
+await cardField('Name').fill('');
+await page.waitForTimeout(150);
+await nav('legends');
 await page.click('.ed-tools >> text=Prüfen');
 await page.waitForTimeout(200);
-const issue = page.locator('[data-act="issue-jump"]:has-text("Kaputte ID")').first();
-if (!(await issue.count())) fail('Prüfen meldet die kaputte ID nicht');
+const issue = page.locator(`[data-act="issue-jump"]:has-text("„${brokenId}“ hat keinen Namen")`).first();
+if (!(await issue.count())) fail('Prüfen meldet den Verein ohne Namen nicht');
 else {
   await issue.click();
   await page.waitForTimeout(600);
   if (await activeSec() !== 'clubs') fail('Prüffehler springt nicht zu „Vereine“');
-  if (!(await page.locator('.ed-content tr[data-rowid="Kaputte ID"].sel').count())) fail('Prüffehler: Zeile nicht ausgewählt');
+  if (!(await page.locator(`.ed-content tr[data-rowid="${brokenId}"].sel`).count())) fail('Prüffehler: Zeile nicht ausgewählt');
   await page.screenshot({ path: `${outDir}/issue-jump.png` });
 }
+await page.click('[data-act="undo"]');
+await page.waitForTimeout(200);
 
 // 7) Umbenannter Verein erscheint überall mit neuem Namen (Wunsch Pascal): Startverein-Auswahl der
 //    Starspieler, Vorschlagsliste aller Vereins-IDs, Startvereine ↔ Weltdaten in beide Richtungen.
@@ -176,14 +183,13 @@ else {
     return n ?? '';
   };
   const optText = (list, id) => page.locator(`datalist#${list} option[value="${id}"]`).first().textContent().catch(() => '');
-  // Startvereine: Spalte 0 = Verschieben, 1 = ID, 2 = Name; Weltdaten (nicht verschiebbar): 0 = ID, 1 = Name.
-  const nameCell = (id) => page.locator(`.ed-content tr[data-rowid="${id}"] td`).nth(2).locator('input');
-  const worldName = (id) => page.locator(`.ed-content tr[data-rowid="${id}"] td`).nth(1).locator('input');
+  const pickClub = async (id) => { await page.locator(`.ed-content tr[data-rowid="${id}"]`).click(); await page.waitForTimeout(150); };
   await nav('clubs');
   await pickOption(page, page.locator('[data-act="club-country"]'), 'ger');
-  await pickOption(page, page.locator('[data-act="club-league"]'), 'start:tier1');
+  await pickOption(page, page.locator('[data-act="club-year"]'), '1975');
   await page.waitForTimeout(200);
-  await nameCell('mgl').fill('Gladbach Neuname');
+  await pickClub('mgl');
+  await cardField('Name').fill('Gladbach Neuname');
   await page.waitForTimeout(400);
   await nav('legends');
   await rows().first().click();
@@ -192,33 +198,24 @@ else {
   if (!t.includes('Gladbach Neuname')) fail(`Startverein-Auswahl zeigt nach Umbenennung „${t}“`);
   t = await optText('ed-club-ids', 'mgl');
   if (t !== 'Gladbach Neuname') fail(`Vereins-ID-Liste zeigt nach Umbenennung „${t}“`);
-  // Weltdaten (Ligen je Saison) → Startverein und Auswahl
+  // Startverein und Weltdaten bleiben gleich: Saison 2000 zeigt denselben Namen, eine Änderung an einem
+  // anderen Feld dreht ihn nicht zurück.
   await nav('clubs');
-  await pickOption(page, page.locator('[data-act="club-country"]'), 'ger');
-  await pickOption(page, page.locator('[data-act="club-league"]'), 'season:t1');
   await pickOption(page, page.locator('[data-act="club-year"]'), '2000');
   await page.waitForTimeout(200);
-  if (!(await worldName('fra').count())) fail('Weltdaten 2000: Verein fra nicht in der 1. Liga');
+  if (!(await page.locator('.ed-content tr[data-rowid="fra"]').count())) fail('Vereine 2000: Verein fra fehlt');
   else {
-    await worldName('fra').fill('Frankfurt Neuname');
-    await page.waitForTimeout(400);
-    await pickOption(page, page.locator('[data-act="club-league"]'), 'start:tier1');
-    await page.waitForTimeout(200);
-    const v = await nameCell('fra').inputValue().catch(() => '');
-    if (v !== 'Frankfurt Neuname') fail(`Startverein nach Umbenennung in den Weltdaten: „${v}“`);
-    // Änderung am Startverein (anderes Feld) dreht den neuen Namen nicht zurück
-    await page.locator('.ed-content tr[data-rowid="fra"] td').nth(4).locator('input').fill('Frankfurt');
+    await pickClub('fra');
+    await cardField('Name').fill('Frankfurt Neuname');
+    await cardField('Stadt').fill('Frankfurt am Main');
     await page.waitForTimeout(300);
-    await pickOption(page, page.locator('[data-act="club-league"]'), 'season:t1');
-    await pickOption(page, page.locator('[data-act="club-year"]'), '2000');
-    await page.waitForTimeout(200);
-    const w = await worldName('fra').inputValue().catch(() => '');
-    if (w !== 'Frankfurt Neuname') fail(`Weltdaten-Name nach Änderung am Startverein zurückgedreht: „${w}“`);
+    const v = await page.locator('.ed-content tr[data-rowid="fra"] .ed-nm-t').innerText();
+    if (v !== 'Frankfurt Neuname') fail(`Vereinsliste nach Umbenennung: „${v}“`);
     await nav('legends');
     await rows().first().click();
     await page.waitForTimeout(200);
     t = await pickerName('fra', 'Frankfurt');
-    if (!t.includes('Frankfurt Neuname')) fail(`Startverein-Auswahl nach Umbenennung in den Weltdaten: „${t}“`);
+    if (!t.includes('Frankfurt Neuname')) fail(`Startverein-Auswahl nach Umbenennung: „${t}“`);
     await page.screenshot({ path: `${outDir}/rename-star-club.png` });
   }
 }

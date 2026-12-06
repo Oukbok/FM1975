@@ -28,6 +28,9 @@ export interface RealClub {
   city: string;          // deutscher Ortsname, wo üblich (Mailand, Rom, Lissabon, Moskau)
   colors: { primary: string; secondary: string };  // Hex, Vereinsfarben
   rename?: [number, string][];  // optionale spätere Namen (verfremdet) ab Jahr
+  founded?: number;   // optional: Gründungsjahr (gilt im Heimatland des Spielers)
+  stadium?: string;   // optional: Stadionname (sonst „Stadion <Stadt>“)
+  capacity?: number;  // optional: Plätze (sonst aus dem Ansehen)
 }
 export interface SeasonRow {
   t1: string[];          // 1. Liga in Abschlusstabellen-Reihenfolge (Platz 1 = Meister)

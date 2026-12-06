@@ -5,7 +5,7 @@ import { Explain } from '../TableEditor';
 import { diffDataset, shortValue, type Change } from '../diff';
 import { pathLabel, targetFor } from '../search';
 import { Sec, secLabel, useGoto } from '../nav';
-import { mirrorStart } from './Clubs';
+import { mirrorStart } from '../clubMirror';
 
 // =============================================================================
 // ÄNDERUNGEN (Wunsch Pascal: QoL für Modder): alles, was die Arbeitskopie vom
