@@ -10,6 +10,8 @@ import { legendIds } from '../src/game/legendsGame';
 import type { Game } from '../src/game/state';
 import { setBackstoryRules } from '../src/game/backstoryRules';
 import { dayNo, joinedDay } from '../src/engine/harmony';
+import { starClubIds } from '../src/editor/starIo';
+import { builtinDataset } from '../src/data/dataset/builtin';
 
 let fails = 0;
 const fail = (m: string) => { console.error('FEHLER:', m); fails++; };
@@ -73,6 +75,11 @@ try {
 {
   const plain = BUILTIN_LEGENDS.filter((l) => !l.career?.length).length;
   ok(`${BUILTIN_LEGENDS.length - plain} von ${BUILTIN_LEGENDS.length} Einträgen mit Laufbahn`);
+  // Eingebaute Laufbahnen: gültige Daten, bekannte Vereins-IDs, plausibles Alter.
+  const ids = starClubIds(builtinDataset());
+  let bad = 0;
+  for (const l of BUILTIN_LEGENDS) for (const e of checkCareer(l.career, l.birth, (id) => ids.has(id))) { if (bad++ < 10) fail(`${l.id}: ${e}`); }
+  if (!bad) ok('eingebaute Laufbahnen fehlerfrei');
 }
 
 // --- 4) Erzeugte Vorgeschichte der übrigen Spieler --------------------------------

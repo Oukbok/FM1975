@@ -10,7 +10,8 @@
 // =============================================================================
 import { readFileSync, readdirSync } from 'node:fs';
 import { createNewGame } from '../src/game/newGame';
-import { BUILTIN_LEGENDS, LEGENDS, isCentury, starPotRange } from '../src/data/legends';
+import { BUILTIN_LEGENDS, LEGENDS, isCentury, starPotRange, stationAt } from '../src/data/legends';
+import { careerCutoff } from '../src/game/legendCareer';
 import { extraCount, listPerBirthYear } from '../src/game/starGen';
 import { defOfKey, initLegends, legendIds, legendsDaily, migrateLegendCaps } from '../src/game/legendsGame';
 import { genCenturyCount, genCount, genDef } from '../src/game/starGen';
@@ -155,8 +156,10 @@ for (const l of LEGENDS) {
   }
   if (/legend|legende/i.test(pid)) fail(`${l.id}: Kennung verrät die Legende`);
   const home = worldKeyOf(l.country, 1975);
-  if (age <= 18 && at.land !== home) { wrong++; fail(`${l.id}: Jugend nicht im Heimatland (${at.land})`); }
-  if (age <= 18 && !at.youth) fail(`${l.id}: mit ${age} nicht in der Jugend`);
+  // Mit Laufbahn gilt die echte Station (Profi mit 17/18, Jugend bei einem Kontinentalverein).
+  const car = stationAt(l.career, careerCutoff(g));
+  if (!car && age <= 18 && at.land !== home) { wrong++; fail(`${l.id}: Jugend nicht im Heimatland (${at.land})`); }
+  if (age <= 18 && !at.youth && !(car && !car.youth)) fail(`${l.id}: mit ${age} nicht in der Jugend`);
   if (home && EAST_OPEN[home] && at.land !== home) { east++; fail(`${l.id}: Ostblock-Spieler 1975 in ${at.land}`); }
   if (home && at.land !== home) abroadStart++;
 }
