@@ -10,7 +10,9 @@
 /* ---- Kopfleiste: alle 10 Menüpunkte sichtbar ---------------------------------- */
 [data-ui] .hd-bar { gap: 18px; }
 [data-ui] .hd-nav-item { font-size: var(--fs-l); padding: 0 6px; letter-spacing: 0; } /* Sofia Sans ist breiter als Antonio: ohne Sperrung */
-[data-ui] .hd-logo { padding-right: 30px; }
+[data-ui] .hd-logo { padding-right: 34px; }
+[data-ui] .hd-logo::after { right: 8px; }
+[data-ui] .hd-logo-name { max-width: 190px; }
 [data-ui] .hd-right { gap: 12px; }
 [data-ui] .hd-balance-lbl { display: none; }
 [data-ui] .hd-club-name { max-width: 150px; }
