@@ -30,24 +30,29 @@
 .mrs-close:hover { background: rgba(var(--navy-ink-rgb), 0.12); }
 
 /* --- Bühne mit Stadionfoto --- */
-.mrs-hero { position: relative; flex: none; height: 410px; overflow: hidden; background: var(--bg); color: var(--text); }
-.mrs-hero-ph { position: absolute; inset: 0; background-size: cover; background-position: center 45%; filter: saturate(0.9); }
+.mrs-hero { position: relative; flex: none; height: 296px; overflow: hidden; background: var(--bg); color: var(--text); }
+.mrs-hero-ph { position: absolute; inset: 0; background-size: cover; background-position: center 42%; filter: saturate(0.9); }
 .mrs-hero .pm-stage-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mrs-hero-veil {
   position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(var(--deep-rgb), 0.45) 0%, rgba(var(--deep-rgb), 0.12) 30%, rgba(var(--deep-rgb), 0.35) 60%, rgba(var(--deep-rgb), 0.82) 100%);
 }
-.mrs-tags { position: absolute; z-index: 1; left: 36px; top: 24px; display: flex; gap: 8px; }
+/* Kopf flach (Wunsch Pascal 12/2026): Zeile 1 Infos + Hin-/Rückspiel, Zeile 2 Zeitleiste | Spieler
+   des Spiels, Zeile 3 Bauchbinde. Gleiche Schrift- und Bildgrößen wie vorher, nur enger gestellt. */
+.mrs-top { position: absolute; z-index: 1; left: 36px; right: 36px; top: 16px; display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
+.mrs-tags { flex: none; display: flex; gap: 8px; }
 .mrs-tags span {
   display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: var(--r-s);
   background: rgba(var(--deep-rgb), 0.66); font-family: var(--font-display); font-weight: 600; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap;
 }
 .mrs-tags span.on { background: var(--navy); }
-.mrs-agg { position: absolute; z-index: 1; left: 36px; top: 68px; }
-.mrs-agg .tm-agg { display: inline-block; padding: 5px 12px; border-radius: var(--r-s); background: rgba(var(--deep-rgb), 0.66); font-style: normal; font-size: 15px; color: var(--text-2); }
+.mrs-agg { flex: 0 1 auto; min-width: 0; }
+.mrs-agg .tm-agg { display: flex; align-items: center; height: 34px; padding: 0 12px; white-space: nowrap; border-radius: var(--r-s); background: rgba(var(--deep-rgb), 0.66); font-style: normal; font-size: 15px; color: var(--text-2); }
 .mrs-agg .tm-agg b { color: var(--text); }
+.mrs-mid { position: absolute; z-index: 1; left: 36px; right: 36px; top: 62px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; }
+.mrs-mid.solo { grid-template-columns: minmax(0, 1fr); }
 .mrs-potm {
-  position: absolute; z-index: 1; right: 36px; top: 24px; width: 400px; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: center;
+  display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: center;
   padding: 12px 14px; border-radius: var(--r-m); background: var(--paper-sheet); color: var(--navy); box-shadow: var(--shadow-lg);
 }
 .mrs-potm-f { border-radius: 50%; overflow: hidden; }
@@ -56,11 +61,11 @@
 .mrs-potm-n { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 1.1; text-transform: uppercase; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mrs-potm-s { font-size: 14px; color: var(--navy); opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mrs-potm-s b { font-family: var(--font-display); font-size: 18px; opacity: 1; }
-.mrs-tl { position: absolute; z-index: 1; left: 36px; right: 36px; top: 140px; padding: 4px 6px 6px; border-radius: var(--r-m); background: rgba(var(--deep-rgb), 0.5); }
+.mrs-tl { min-width: 0; padding: 4px 6px 6px; border-radius: var(--r-m); background: rgba(var(--deep-rgb), 0.5); }
 .mrs-tl .tm-tl { margin: 4px 8px 0; }
 
 /* Bauchbinde: Heim | Ergebnis | Gast */
-.mrs-band { position: absolute; z-index: 1; left: 36px; right: 36px; bottom: 26px; height: 100px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); box-shadow: var(--shadow-lg); }
+.mrs-band { position: absolute; z-index: 1; left: 36px; right: 36px; bottom: 16px; height: 100px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); box-shadow: var(--shadow-lg); }
 .mrs-bt { position: relative; display: flex; align-items: center; gap: 18px; min-width: 0; padding: 0 24px; background: var(--navy); color: var(--navy-ink); text-decoration: none; }
 .mrs-bt.away { flex-direction: row-reverse; text-align: right; }
 .mrs-bt-c { flex: none; line-height: 0; }
@@ -77,16 +82,16 @@
 .mrs-score-k { font-family: var(--font-display); font-weight: 600; font-size: 13px; letter-spacing: 1.6px; text-transform: uppercase; opacity: 0.6; white-space: nowrap; }
 
 /* --- Unterer Teil --- */
-.mrs-low { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 480px; grid-template-rows: 196px minmax(0, 1fr); gap: 16px; padding: 16px 28px 20px; }
+.mrs-low { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 600px; grid-template-rows: 172px minmax(0, 1fr); gap: 16px; padding: 16px 28px 20px; }
 .mrs-goals { min-width: 0; min-height: 0; }
 .mrs-gcs { height: 100%; display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 16px; }
 .mrs-gcs.many { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - 32px) / 3); overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; }
-.mrs-gc { min-width: 0; height: 100%; display: grid; grid-template-rows: 128px minmax(0, 1fr); overflow: hidden; border-radius: var(--r-m); background: var(--paper-sheet); border: 1px solid var(--border); }
+.mrs-gc { min-width: 0; height: 100%; display: grid; grid-template-rows: 104px minmax(0, 1fr); overflow: hidden; border-radius: var(--r-m); background: var(--paper-sheet); border: 1px solid var(--border); }
 .mrs-gc.nil, .mrs-gc.wide { grid-column: 1 / -1; grid-template-rows: none; grid-template-columns: 420px minmax(0, 1fr); }
 .mrs-gc.wide .mrs-gc-tx { padding: 0 24px; gap: 16px; }
 .mrs-gc.wide .mrs-gc-w { font-family: var(--font-display); font-weight: 700; font-size: 28px; text-transform: uppercase; }
 .mrs-gc.wide .mrs-gc-h { font-size: 15px; }
-.mrs-gc-ph { position: relative; background: var(--bg-2) center 30% / cover no-repeat; filter: grayscale(1) contrast(1.05); }
+.mrs-gc-ph { position: relative; background: var(--bg-2) center 32% / cover no-repeat; filter: grayscale(1) contrast(1.05); }
 .mrs-gc-ph b { position: absolute; left: 12px; bottom: 8px; font-family: var(--font-display); font-weight: 700; font-size: 40px; line-height: 1; color: var(--hover-ring-fill); text-shadow: 0 2px 10px rgba(var(--deep-rgb), 0.7); }
 .mrs-gc-ph em { position: absolute; right: 10px; bottom: 10px; padding: 1px 8px; border-radius: var(--r-s); background: var(--paper-sheet); color: var(--navy); font-style: normal; font-family: var(--font-display); font-weight: 700; font-size: 22px; }
 .mrs-gc-tx { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 14px; }
@@ -116,7 +121,7 @@
 .mrs-team span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mrs-team.away { border-left: 1px solid var(--border-soft); }
 .mrs-team.mine span { color: var(--accent); }
-.mrs-side-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 14px 10px; }
+.mrs-side-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 14px 6px; }
 .mrs-side-body .mr-lineups { overflow: visible; }
 
 /* Flagge vor dem Vereinsnamen */
@@ -132,3 +137,5 @@
 .mrs-feed .tm-tk-head { display: none; }
 .mrs-feed .tm-tk-row.phase { background: transparent; }
 .mrs-feed .tm-tk-row.fresh { background: transparent; animation: none; }
+/* Aufstellungen ohne Scrollen (Wunsch Pascal 12/2026): auch 11 + 5 Wechsel je Seite passen. */
+.mrs .mr-lu-row { padding-top: 4px; padding-bottom: 4px; }
