@@ -30,6 +30,7 @@
 
 /* Filter an festen Plätzen */
 .ed-fbar { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--ed-line); flex: none; }
+.ed-fbar.f6 { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 0.9fr) minmax(0, 0.9fr) minmax(0, 1fr); }
 .ed-fsearch {
   display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; min-width: 0;
   background: var(--elevated); border: 1px solid var(--border); border-radius: var(--r-s); color: var(--text-3);

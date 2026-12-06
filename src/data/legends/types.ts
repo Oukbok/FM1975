@@ -261,6 +261,15 @@ export const COUNTRY_ORIGIN: Record<string, string> = {
   ALG: 'alg', TUN: 'tun', SEN: 'civ', MLI: 'civ', GAB: 'cmr', TOG: 'gha', COD: 'cod', RSA: 'rsa', ZAM: 'rsa', PAR: 'par', ECU: 'ecu',
   CRC: 'crc', AUS: 'aus', CAN: 'usa', FIN: 'swe', ISL: 'nor', SVK: 'cze', SVN: 'cro', BIH: 'yug', MKD: 'yug', MNE: 'srb', ALB: 'yug',
   GEO: 'rus', ISR: 'eng', IRN: 'irn', KSA: 'ksa', CHN: 'chn', JAM: 'eng',
+  // Heutige Kaderspieler (ab 2022): weitere Länder
+  GUI: 'civ', KOS: 'yug', VEN: 'col', GAM: 'civ', EQG: 'cmr', DOM: 'mex', LUX: 'fra', ANG: 'cod', IDN: 'ned',
+  CGO: 'cod', GNB: 'civ', MAD: 'fra_af', BFA: 'civ', NZL: 'nzl', ZIM: 'rsa', CTA: 'cmr', CPV: 'por', HAI: 'fra_af',
+  SUR: 'ned', PHI: 'esp', CUW: 'ned', SYR: 'egy', MLT: 'ita', ARM: 'rus', KAZ: 'rus', IRQ: 'egy', LTU: 'pol',
+  UZB: 'rus', SIN: 'chn', UGA: 'gha', LBY: 'tun', COM: 'fra_af', CUB: 'mex', LBN: 'egy', BLR: 'rus', RWA: 'cod',
+  MTN: 'mar', THA: 'chn', TAN: 'gha', GIB: 'eng', BAN: 'irn', GRN: 'eng', HON: 'mex', QAT: 'qat', DJI: 'fra_af',
+  MOZ: 'por', NIG: 'civ', AND: 'esp', CYP: 'gre', MDA: 'yug', PAN: 'mex', JOR: 'egy', KEN: 'gha', BEN: 'civ',
+  AZE: 'tur', LVA: 'pol', EST: 'swe', FRO: 'den', UAE: 'uae', BOL: 'per', SLE: 'gha', LIE: 'sui', TRI: 'eng',
+  SLV: 'mex', GUA: 'mex',
 };
 /** Gesichtstyp nach Land (Vorgabe, wenn `face` fehlt). */
 export const COUNTRY_FACE: Record<string, string> = {
@@ -276,6 +285,18 @@ export const COUNTRY_FACE: Record<string, string> = {
   CAN: 'mitteleuropa', WAL: 'mitteleuropa', FIN: 'nordeuropa', ISL: 'nordeuropa', SVK: 'osteuropa', SVN: 'balkan', BIH: 'balkan',
   MKD: 'balkan', MNE: 'balkan', ALB: 'balkan', GEO: 'osteuropa', ISR: 'suedeuropa', IRN: 'tuerkei', KSA: 'nordafrika', CHN: 'ostasien',
   JAM: 'westafrika',
+  // Heutige Kaderspieler (ab 2022): weitere Länder
+  GUI: 'westafrika', KOS: 'balkan', VEN: 'lateinamerika', GAM: 'westafrika', EQG: 'westafrika', DOM: 'lateinamerika',
+  LUX: 'mitteleuropa', ANG: 'westafrika', IDN: 'ostasien', CGO: 'westafrika', GNB: 'westafrika', MAD: 'westafrika',
+  BFA: 'westafrika', NZL: 'mitteleuropa', ZIM: 'westafrika', CTA: 'westafrika', CPV: 'westafrika', HAI: 'westafrika',
+  SUR: 'westafrika', PHI: 'ostasien', CUW: 'westafrika', SYR: 'nordafrika', MLT: 'suedeuropa', ARM: 'tuerkei',
+  KAZ: 'osteuropa', IRQ: 'nordafrika', LTU: 'osteuropa', UZB: 'osteuropa', SIN: 'ostasien', UGA: 'westafrika',
+  LBY: 'nordafrika', COM: 'westafrika', CUB: 'lateinamerika', LBN: 'nordafrika', BLR: 'osteuropa', RWA: 'westafrika',
+  MTN: 'nordafrika', THA: 'ostasien', TAN: 'westafrika', GIB: 'mitteleuropa', BAN: 'tuerkei', GRN: 'westafrika',
+  HON: 'lateinamerika', QAT: 'nordafrika', DJI: 'westafrika', MOZ: 'westafrika', NIG: 'westafrika', AND: 'suedeuropa',
+  CYP: 'suedeuropa', MDA: 'osteuropa', PAN: 'lateinamerika', JOR: 'nordafrika', KEN: 'westafrika', BEN: 'westafrika',
+  AZE: 'tuerkei', LVA: 'osteuropa', EST: 'osteuropa', FRO: 'mitteleuropa', UAE: 'nordafrika', BOL: 'lateinamerika',
+  SLE: 'westafrika', LIE: 'mitteleuropa', TRI: 'westafrika', SLV: 'lateinamerika', GUA: 'lateinamerika',
 };
 
 /** Länder für die Auswahl im Editor (Kürzel → Anzeigename). */
@@ -291,6 +312,19 @@ export const LEGEND_COUNTRIES: Record<string, string> = {
   CAN: 'Kanada', WAL: 'Wales', FIN: 'Finnland', ISL: 'Island', SVK: 'Slowakei', SVN: 'Slowenien', BIH: 'Bosnien-Herzegowina',
   MKD: 'Nordmazedonien', MNE: 'Montenegro', ALB: 'Albanien', GEO: 'Georgien', ISR: 'Israel', IRN: 'Iran', KSA: 'Saudi-Arabien',
   CHN: 'China', JAM: 'Jamaika', SRB: 'Serbien',
+  // Heutige Kaderspieler (ab 2022): weitere Länder
+  GUI: 'Guinea', KOS: 'Kosovo', VEN: 'Venezuela', GAM: 'Gambia', EQG: 'Äquatorialguinea',
+  DOM: 'Dominikanische Republik', LUX: 'Luxemburg', ANG: 'Angola', IDN: 'Indonesien', CGO: 'Kongo',
+  GNB: 'Guinea-Bissau', MAD: 'Madagaskar', BFA: 'Burkina Faso', NZL: 'Neuseeland', ZIM: 'Simbabwe',
+  CTA: 'Zentralafrika', CPV: 'Kap Verde', HAI: 'Haiti', SUR: 'Suriname', PHI: 'Philippinen', CRC: 'Costa Rica',
+  CUW: 'Curaçao', SYR: 'Syrien', MLT: 'Malta', ARM: 'Armenien', KAZ: 'Kasachstan', IRQ: 'Irak', LTU: 'Litauen',
+  UZB: 'Usbekistan', SIN: 'Singapur', UGA: 'Uganda', LBY: 'Libyen', COM: 'Komoren', CUB: 'Kuba', LBN: 'Libanon',
+  BLR: 'Belarus', RWA: 'Ruanda', MTN: 'Mauretanien', THA: 'Thailand', TAN: 'Tansania', GIB: 'Gibraltar',
+  BAN: 'Bangladesch', GRN: 'Grenada', HON: 'Honduras', QAT: 'Katar', DJI: 'Dschibuti', MOZ: 'Mosambik', NIG: 'Niger',
+  AND: 'Andorra', CYP: 'Zypern', MDA: 'Moldau', PAN: 'Panama', JOR: 'Jordanien', KEN: 'Kenia', BEN: 'Benin',
+  AZE: 'Aserbaidschan', LVA: 'Lettland', EST: 'Estland', FRO: 'Färöer', UAE: 'Vereinigte Arabische Emirate',
+  BOL: 'Bolivien', SLE: 'Sierra Leone', LIE: 'Liechtenstein', TRI: 'Trinidad und Tobago', SLV: 'El Salvador',
+  GUA: 'Guatemala',
 };
 
 /** Länder mit simulierten deutschen Vereinen (Spawn bei einem Verein des Landes). */
