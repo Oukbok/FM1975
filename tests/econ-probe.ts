@@ -8,6 +8,7 @@ import { processDay, HEADLESS_UI } from '../src/game/day';
 import { leagueClubs } from '../src/game/season';
 import { CalendarEngine } from '../src/engine/calendar';
 import { economyScale } from '../src/engine/economy';
+import { merchGlobalAnnual } from '../src/engine/sponsorship';
 import type { Game } from '../src/game/state';
 
 let seed = 1975;
@@ -39,3 +40,5 @@ console.log(`  Median ${M(per[per.length >> 1])}, Spitze ${M(per[per.length - 1]
 console.log(`  Spielbetrieb ${pct(match)} · Werbung ${pct(ad)} · Medien ${pct(inc('tvMoney') + inc('prizeMoney'))} · Transfer ${pct(inc('transferIncome'))} · Fanartikel ${pct(inc('merchandise'))} · Sonstige ${pct(inc('membership') + inc('other'))}`);
 const wq = ids.map((id) => g.clubs[id]).filter(Boolean).map((c) => { const e = c.finances.expenses as any; const r = kinds.reduce((a, k) => a + ((c.finances.income as any)[k] ?? 0), 0); return ((e.wages ?? 0) + (e.staffWages ?? 0)) / Math.max(1, r); }).sort((a, b) => a - b);
 console.log(`  Personalkosten/Umsatz Median ${(wq[wq.length >> 1] * 100).toFixed(0)} %`);
+const glob = ids.map((id) => g.clubs[id]).filter(Boolean).map((c) => merchGlobalAnnual(c, year, 1)).sort((a, b) => b - a);
+console.log(`  Fanartikel ${M(sumK('merchandise'))}, davon weltweit ≈ ${M(glob.reduce((a, b) => a + b, 0))} (Spitze ${M(glob[0])}, 5. ${M(glob[4])})`);

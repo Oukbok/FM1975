@@ -2714,7 +2714,7 @@ Die **Teuerung** insgesamt folgt dem Umsatz der deutschen 1. Liga (2010 1,8 Mrd.
 ## Marke: regional, national, international
 - Jeder Verein hat eine **Marke** aus drei Werten (0–100). Sie wächst mit Tabellenplätzen, Titeln, Pokalsiegen und Europapokal-Erfolgen und kehrt langsam zu dem Niveau zurück, das der Ruf erwarten lässt.
 - Die **internationale Bekanntheit** zählt anfangs kaum, wird aber über die Jahrzehnte immer wichtiger (Globalisierung).
-- Die Marke bestimmt die **Reichweite** im Sponsoring (siehe **Sponsoring & Werbung**), multipliziert **Fanartikel** und die **Vermarktung** (Lizenzen). International bekannte Vereine verkaufen außerdem **Fanartikel weltweit** (Lizenzen, Versand): eine echte Weltmarke 2024 bis rund 130 Mio. € im Jahr.
+- Die Marke bestimmt die **Reichweite** im Sponsoring (siehe **Sponsoring & Werbung**), multipliziert **Fanartikel** und die **Vermarktung** (Lizenzen). International bekannte Vereine verkaufen außerdem **Fanartikel weltweit** (Lizenzen, Versand): eine echte Weltmarke 2024 bis rund 130 Mio. € im Jahr, ein bekannter Erstligist eher 5–15 Mio. €. Alle Erstligisten zusammen setzen 2024/25 rund 300 Mio. € mit Fanartikeln um (echt 285 Mio. €, gut 5 % des Umsatzes).
 
 ## Strahlkraft: Erfolg über Jahrzehnte
 - Wer einen Verein über viele Jahre erfolgreich führt, baut ein **Erbe** auf: mehr Fans im ganzen Land, mehr Zuschauerpotenzial, einen größeren Markt für Logen und Business-Seats, mehr Trikotverkäufe und Sponsoren. Jede Saison in der 1. Liga zählt (Meister am meisten, Tabellenmitte wenig), dazu Titel und Europapokalsiege; ältere Spielzeiten verblassen (Halbwertszeit gut 13 Jahre).
