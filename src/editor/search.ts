@@ -133,5 +133,8 @@ export function searchDataset(ds: Dataset, query: string, limit = 120): { hits: 
     hits.push({ sec, target, path, value, label: pathLabel(ds, path) });
   };
   for (const [k, v] of Object.entries(ds)) if (k !== 'format' && k !== 'version' && k !== 'legends') walk(v, [k]);
+  // Genaue Treffer zuerst, eine gleichlautende ID (Verein selbst) vor Verweisen darauf (z. B. Laufbahnen).
+  const rank = (h: Hit) => (h.value.toLowerCase() !== q ? 2 : h.path[h.path.length - 1] === 'id' ? 0 : 1);
+  hits.sort((a, b) => rank(a) - rank(b));
   return { hits, more };
 }

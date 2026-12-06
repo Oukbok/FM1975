@@ -248,8 +248,22 @@ function spawnByCareer(rd: Round, def: LegendDef, age: number): string | null | 
   }
   const id = putPro(rd, def, c, r, 'Ausland');
   const p = g.players[id];
-  if (p) { applyCareerHistory(g, p, def, date); applyCareerContract(g, p, def, date); }
+  if (p) { applyCareerHistory(g, p, def, date); applyCareerContract(g, p, def, date); makeForeignRoom(g, g.clubs[p.clubId], p, rd.year); }
   return id;
+}
+
+/** Laufbahn-Star über der Ausländerregel: erzeugte Ausländer (keine Starspieler) gehen dafür, schwächste zuerst. */
+function makeForeignRoom(g: Game, club: Club | undefined, p: Player, year: number): void {
+  const cap = matchForeignCap(year);
+  if (!club || cap == null || !countsAsForeign(p, year)) return;
+  const stars = legendIds(g);
+  const foreign = () => club.playerIds.map((id) => g.players[id]).filter((x): x is Player => !!x && countsAsForeign(x, year));
+  while (foreign().length > cap) {
+    const w = foreign().filter((x) => !stars.has(x.id)).sort((a, b) => a.overall - b.overall)[0];
+    if (!w) return;
+    club.playerIds = club.playerIds.filter((x) => x !== w.id);
+    delete g.players[w.id];
+  }
 }
 
 /** Zufällige Starspieler der Spawn-Jahrgänge bis `year` (Spielstart: die drei jüngsten Jahrgänge). */

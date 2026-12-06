@@ -12,6 +12,7 @@ import type { Dataset, PlayerPhotoSet } from '../data/dataset/schema';
 import { BUILTIN_LEGENDS, LEGEND_COUNTRIES, fitPotentialToStars, type LegendDef } from '../data/legends';
 import { builtinWorldData } from '../data/world';
 import { WORLD_COUNTRIES } from '../data/world/countries';
+import { CT_COUNTRIES } from '../data/world/continents';
 
 /** Freie Foto-ID „foto<n>“ (wie sections/Photos.tsx, ohne Oberflächen-Abhängigkeit). */
 function nextPhotoId(list: PlayerPhotoSet[]): string {
@@ -130,6 +131,7 @@ export function starClubIds(ds: Dataset): Set<string> {
   const ids = new Set([...c.tier1, ...c.secondNord, ...c.secondSued, ...c.ddrOberliga, ...c.ddrLiga].map((x) => x.id));
   const world = { ...builtinWorldData(), ...(ds.worldData ?? {}) } as Record<string, { clubs: { id: string }[] }>;
   for (const w of Object.values(world)) for (const x of w.clubs ?? []) ids.add(x.id);
+  for (const c of CT_COUNTRIES) for (const x of c.clubs) ids.add(`w_ct_${c.cc}_${x.key}`); // Kontinentalvereine (Laufbahnen)
   return ids;
 }
 
