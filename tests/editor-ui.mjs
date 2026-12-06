@@ -121,6 +121,23 @@ await pickOption(page, page.locator('[data-act="club-year"]'), '1990');
 await page.waitForTimeout(150);
 const selTier = await page.locator('.ed-club-list tbody tr.sel').getAttribute('data-tier');
 if (selTier !== 't2') fail(`Vereine: Liste 1990/91 zeigt Liga „${selTier}“ statt 2. Liga`);
+// Massenänderung Vereine: zwei Vereine 1990/91 auf „keine Liga“, dann in einem Schritt zurück.
+{
+  const cr = page.locator('.ed-club-list tbody tr');
+  const ids = [await cr.nth(3).getAttribute('data-rowid'), await cr.nth(4).getAttribute('data-rowid')];
+  await cr.nth(3).locator('td.ed-mk').click();
+  await cr.nth(4).locator('td.ed-mk').click();
+  await pickOption(page, page.locator('[data-act="bulk-field"]'), 'tier');
+  await pickOption(page, page.locator('[data-act="bulk-value"]'), 'none');
+  await page.click('[data-act="bulk-apply"]');
+  await page.waitForTimeout(150);
+  for (const id of ids) if ((await page.locator(`.ed-club-list tr[data-rowid="${id}"]`).getAttribute('data-tier')) !== '') fail(`Massenänderung Vereine: ${id} noch in einer Liga`);
+  await page.screenshot({ path: `${outDir}/clubs-bulk.png` });
+  await page.click('[data-act="undo"]');
+  await page.waitForTimeout(200);
+  for (const id of ids) if (!(await page.locator(`.ed-club-list tr[data-rowid="${id}"]`).getAttribute('data-tier'))) fail(`Massenänderung Vereine: Rückgängig ließ ${id} ohne Liga`);
+  if (await page.locator('.ed-mb').count()) await page.click('[data-act="bulk-clear"]');
+}
 // Neuer Verein im Land, dann löschen
 const n0 = await page.locator('.ed-fcount b').innerText();
 await page.click('[data-act="club-add"]');
@@ -268,6 +285,34 @@ if (!await page.locator('.ed-table tbody tr.sel').count()) fail('Legenden: Auswa
 await page.locator('[data-act="legend-delete"]').click();
 await page.waitForTimeout(120);
 await page.screenshot({ path: `${outDir}/legends-added.png` });
+
+// Massenänderung (Mockup 10): drei Zeilen markieren (Umschalt+Klick), Sterne um 0,5 erhöhen, mit Strg+Z in einem Schritt zurück.
+await page.fill('[data-act="legend-search"]', '');
+await pickOption(page, page.locator('[data-act="legend-stars"]'), '3');
+await page.waitForTimeout(120);
+const lr = page.locator('.ed-legend-list tbody tr');
+const st0 = [];
+for (let i = 0; i < 3; i++) st0.push(Number(await lr.nth(i).getAttribute('data-stars')));
+await lr.nth(0).locator('td.ed-mk').click();
+await lr.nth(2).locator('td.ed-mk').click({ modifiers: ['Shift'] });
+if (Number(await page.locator('.ed-mb').getAttribute('data-n')) !== 3) fail('Massenänderung: Umschalt+Klick markiert nicht 3 Zeilen');
+await pickOption(page, page.locator('[data-act="bulk-field"]'), 'stars');
+await page.locator('[data-act="bulk-mode"] [data-value="inc"]').click();
+await pickOption(page, page.locator('[data-act="bulk-value"]'), '0.5');
+await page.screenshot({ path: `${outDir}/bulk.png` });
+await page.click('[data-act="bulk-apply"]');
+await page.waitForTimeout(150);
+const ids3 = [];
+for (let i = 0; i < 3; i++) ids3.push(await lr.nth(i).getAttribute('data-rowid'));
+const starsOf = async () => Promise.all(ids3.map(async (id) => Number(await page.locator(`.ed-legend-list tr[data-rowid="${id}"]`).getAttribute('data-stars'))));
+let st1 = await starsOf();
+if (st1.some((v, i) => v !== Math.min(5, st0[i] + 0.5))) fail(`Massenänderung: Sterne ${st0.join()} → ${st1.join()}`);
+await page.click('[data-act="undo"]');
+await page.waitForTimeout(200);
+st1 = await starsOf();
+if (st1.join() !== st0.join()) fail(`Massenänderung: Rückgängig nicht in einem Schritt (${st1.join()} statt ${st0.join()})`);
+if (await page.locator('.ed-mb').count()) await page.click('[data-act="bulk-clear"]');
+await pickOption(page, page.locator('[data-act="legend-stars"]'), '');
 
 // Spielerfotos (Wunsch Pascal): Eintrag anlegen, zwei Fotos hochladen, Art wählen; Fotos auch bei einer Legende.
 const png = await page.screenshot({ clip: { x: 0, y: 0, width: 240, height: 300 } });
