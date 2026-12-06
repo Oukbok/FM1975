@@ -185,8 +185,9 @@ export function explainRating(p: Player, log: DevLog | undefined, info: PayoutIn
   // Geburtstag in der Periode: Aufbau- und Abbau-Wochen zu einer Altersursache zusammenfassen.
   const parts = { ...log.parts };
   // Ältere Protokolle buchten die ganze Grundrate des Wachstums auf „alter“: das ist Trainingsarbeit.
-  // (Neu ist „alter“ beim Wachstum nur der Faktor – positiv höchstens bis 20.)
-  if ((parts.alter ?? 0) > 0 && p.age > 21) { parts.grundtraining = (parts.grundtraining ?? 0) + parts.alter; delete parts.alter; }
+  // (Neu ist „alter“ beim Wachstum nur der Faktor – positiv höchstens bis 20. Wer in der Periode 21 wurde,
+  // bekommt die Wochen mit 20 als Training gutgeschrieben: „Alter 21: lernt schneller“ wäre falsch.)
+  if ((parts.alter ?? 0) > 0 && p.age > 20) { parts.grundtraining = (parts.grundtraining ?? 0) + parts.alter; delete parts.alter; }
   if (parts.alter != null && parts.abbau != null) {
     const net = parts.alter + parts.abbau;
     delete parts.alter; delete parts.abbau;
