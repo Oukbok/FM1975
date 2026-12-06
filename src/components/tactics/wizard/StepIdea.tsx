@@ -1,44 +1,122 @@
 // =============================================================================
-// Taktikerstellung, Schritt 1 „Spielidee“: die Vorlagen der Zeit als Karten (spätere
-// ausgegraut), dazu „Eigene Idee“ = die jetzige Taktik. Rechts „Daraus wird“.
+// Taktikerstellung, Schritt 1 „Grundidee“ (Wahl Pascal: Mockup runde4/01): Liste der Ideen in
+// zwei Spalten (Kreis, Name, zwei Stichpunkte, drei prägende Symbole, „Empfohlen“), rechts die
+// gewählte Idee mit Intensität/Anspruch, Co-Trainer (+/−), allen Anweisungen, den passenden
+// Formationen und dem Feld mit Ball / gegen den Ball.
 // =============================================================================
-import { PRESETS } from '../instructions';
-import { InstrList, OWN_IDEA, Panel, Sec, keysOf, optLabel, type WizCtx } from './wizardShared';
+import { useMemo, useState } from 'react';
+import type { Tactics } from '../../../types';
+import { getFormation } from '../../../data/formations';
+import { recommendFormations } from '../../../data/formationAdvice';
+import Seg from '../../../ui/Seg';
+import { LevelBoxes } from '../../../ui/StepBoxes';
+import Icon from '../../Icon';
+import { INSTR_BY_KEY, PRESETS, instrPatchOf, type InstrPatch } from '../instructions';
+import { tacticLimits } from '../../../engine/tacticEra';
+import { ShapePitch, againstSpots, type Dot } from '../ShapePitch';
+import { IDEA_POINTS, OWN_POINTS, ideaAdvice, ideaLevels, ideaSymbols } from '../tacticInfo';
+import { TacticSymbol } from '../TacticSymbol';
+import { OWN_IDEA, PlusMinus, Sec, famOf, optLabel, type WizCtx } from './wizardShared';
 
-export function StepIdea({ c, onIdea }: { c: WizCtx; onIdea: (id: string) => void }) {
-  const { year, d, orig } = c;
-  const kv = (t: typeof d) => `${optLabel(t, year, 'style')} · Aufbau ${optLabel(t, year, 'buildup').toLowerCase()} · Tempo ${optLabel(t, year, 'tempo').toLowerCase()} · Pressing ${optLabel(t, year, 'pressing').toLowerCase()} · ${optLabel(t, year, 'marking')}`;
+type Filter = 'alle' | 'empf';
+const BALL = ['style', 'buildup', 'tempo', 'width', 'cross'] as const;
+const AGAINST = ['dstyle', 'pressing', 'line', 'hard', 'marking', 'trap', 'cpress'] as const;
+
+/** Feld mit beiden Formen (Punkte mit Ball, gestrichelt gegen den Ball). */
+export function bothDots(t: Tactics, year: number): Dot[] {
+  const f = getFormation(t.formation);
+  const ag = againstSpots(t, year, f.slots);
+  return [
+    ...ag.map((s) => { const o = f.slots.find((x) => x.id === s.id)!; return { id: s.id, x: s.x, y: s.y, kind: 'against' as const, from: { x: o.x, y: o.y } }; }),
+    ...f.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with' as const })),
+  ];
+}
+
+export function StepIdea({ c, onIdea, onFormation }: { c: WizCtx; onIdea: (id: string) => void; onFormation: (id: string) => void }) {
+  const { g, year, orig, d, profile } = c;
+  const [filter, setFilter] = useState<Filter>('alle');
+  const ideas = useMemo(() => {
+    const open = PRESETS.filter((p) => !p.from || year >= p.from);
+    const score = (patch: InstrPatch) => { const a = ideaAdvice(patch, orig, year, profile); return a.pro.length - a.con.length; };
+    const rated = open.map((p) => ({ p, s: score(p.patch) })).sort((a, b) => b.s - a.s);
+    const rec = new Set(rated.filter((x) => x.s > 0).slice(0, 2).map((x) => x.p.id));
+    if (!rec.size && rated[0]) rec.add(rated[0].p.id);
+    return { open, locked: PRESETS.filter((p) => p.from && year < p.from), rec };
+  }, [year]); // eslint-disable-line react-hooks/exhaustive-deps
+  const list = filter === 'empf' ? ideas.open.filter((p) => ideas.rec.has(p.id)) : ideas.open;
   const sel = PRESETS.find((p) => p.id === c.ideaId);
+  const patch = sel?.patch ?? instrPatchOf(orig, year);
+  const lv = ideaLevels(patch, orig, year);
+  const adv = ideaAdvice(patch, orig, year, profile);
+  const recF = recommendFormations(sel?.id ?? 'neutral', year, (id) => famOf(g, id));
   return (
-    <div className="twz-split twz-split-idea">
-      <div className="twz-main">
-        <p className="twz-lead">Womit soll deine Mannschaft auffallen? Die Spielidee füllt alle Anweisungen vor – in den nächsten Schritten passt du sie an.</p>
-        <div className="twz-cards sb-keep">
-          {PRESETS.map((p) => {
-            const lock = p.from && year < p.from ? `Kennt die Zeit noch nicht (ab ${p.from}).` : null;
-            const t = { ...orig, ...p.patch };
+    <>
+      <section className="twz-box twz-mid">
+        <Sec t="Grundidee wählen">
+          <Seg<Filter> size="s" value={filter} onChange={setFilter} aria-label="Filter"
+            options={[{ v: 'alle', label: `Alle (${ideas.open.length + 1})` }, { v: 'empf', label: `Empfohlen (${ideas.rec.size})` }]} />
+        </Sec>
+        <div className="twz-ideas sb-keep">
+          {list.map((p) => {
+            const on = c.ideaId === p.id;
             return (
-              <button key={p.id} type="button" className={`twz-card${c.ideaId === p.id ? ' on' : ''}`} data-idea={p.id} disabled={!!lock} title={lock ?? undefined} aria-pressed={c.ideaId === p.id} onClick={() => onIdea(p.id)}>
-                <span className="nm">{p.name}</span>
-                <span className="tx">{p.text}</span>
-                <span className="kv">{lock ?? kv(t)}</span>
+              <button key={p.id} type="button" className={`twz-idea${on ? ' on' : ''}`} data-idea={p.id} aria-pressed={on} onClick={() => onIdea(p.id)}>
+                <span className="hd"><span className={`twz-rad${on ? ' on' : ''}`} /><span className="nm">{p.name}</span>{ideas.rec.has(p.id) && <span className="twz-tag acc"><Icon name="check" size={12} />Empfohlen</span>}</span>
+                <span className="bd">
+                  <ul className="twz-ul">{IDEA_POINTS[p.id]?.map((x) => <li key={x}>{x}</li>)}</ul>
+                  <span className="sy">{ideaSymbols(p.patch, orig, year).map((s) => <TacticSymbol key={s.k} k={s.k} lv={s.lv} size={36} />)}</span>
+                </span>
               </button>
             );
           })}
-          <button type="button" className={`twz-card empty${c.ideaId === OWN_IDEA ? ' on' : ''}`} data-idea={OWN_IDEA} aria-pressed={c.ideaId === OWN_IDEA} onClick={() => onIdea(OWN_IDEA)}>
-            <span className="nm">Eigene Idee</span>
-            <span className="tx">Die jetzige Taktik als Vorlage nehmen und alles selbst einstellen.</span>
-            <span className="kv">Vorlage: {kv(orig)}</span>
-          </button>
+          {filter === 'alle' && (
+            <button type="button" className={`twz-idea own${c.ideaId === OWN_IDEA ? ' on' : ''}`} data-idea={OWN_IDEA} aria-pressed={c.ideaId === OWN_IDEA} onClick={() => onIdea(OWN_IDEA)}>
+              <span className="hd"><span className={`twz-rad${c.ideaId === OWN_IDEA ? ' on' : ''}`} /><span className="nm">Eigene Idee</span></span>
+              <span className="bd"><ul className="twz-ul">{OWN_POINTS.map((x) => <li key={x}>{x}</li>)}</ul></span>
+            </button>
+          )}
+          {filter === 'alle' && ideas.locked.map((p) => (
+            <button key={p.id} type="button" className="twz-idea" data-idea={p.id} disabled title={`Kennt die Zeit noch nicht (ab ${p.from}).`}>
+              <span className="hd"><span className="twz-rad" /><span className="nm">{p.name}</span><span className="twz-tag soft">ab {p.from}</span></span>
+              <span className="bd"><ul className="twz-ul">{IDEA_POINTS[p.id]?.map((x) => <li key={x}>{x}</li>)}</ul></span>
+            </button>
+          ))}
         </div>
-      </div>
-      <Panel>
-        <Sec t="Gewählt" />
-        <div className="twz-big">{sel?.name ?? 'Eigene Idee'}</div>
-        <p className="twz-txt">{sel?.text ?? 'Die jetzige Taktik ist der Ausgangspunkt.'} Ideen, die die Zeit noch nicht kennt, sind ausgegraut.</p>
-        <Sec t="Daraus wird" />
-        <InstrList t={d} year={year} keys={keysOf(d, year)} />
-      </Panel>
-    </div>
+      </section>
+      <section className="twz-box twz-detail twz-detail-idea">
+        <div className="twz-dtext sb-keep">
+          <div className="twz-dh"><h3>{sel?.name ?? 'Eigene Idee'}</h3>{sel && ideas.rec.has(sel.id) && <span className="twz-tag acc"><Icon name="check" size={12} />Empfohlen</span>}</div>
+          <div className="twz-lv">
+            <span>Intensität</span><LevelBoxes level={lv.intensity} of={5} tone="plain" size="s" />
+            <span>Anspruch</span><LevelBoxes level={lv.demand} of={5} tone="plain" size="s" />
+            {sel?.from && <span className="twz-tag soft">seit {sel.from}</span>}
+          </div>
+          <p className="twz-txt">{sel?.text ?? 'Deine jetzige Taktik ist der Ausgangspunkt. Alles lässt sich danach auf der Taktik-Seite einstellen.'}</p>
+          <Sec t="Co-Trainer" />
+          <PlusMinus pro={adv.pro} con={adv.con} />
+          <div className="twz-two">
+            <div><Sec t="Mit Ball" /><div className="twz-kv">{BALL.map((k) => [<span key={`${k}l`}>{INSTR_BY_KEY[k].label}</span>, <b key={`${k}v`}>{optLabel(d, year, k)}</b>])}</div></div>
+            <div><Sec t="Gegen den Ball" /><div className="twz-kv">{AGAINST.filter((k) => k !== 'cpress' || tacticLimits(d, year).counterPress).map((k) => [<span key={`${k}l`}>{INSTR_BY_KEY[k].label}</span>, <b key={`${k}v`}>{optLabel(d, year, k)}</b>])}</div></div>
+          </div>
+          <Sec t="Passende Formationen" />
+          <div className="twz-fmini">
+            {recF.map(({ f }) => (
+              <button key={f.id} type="button" className={`twz-fm${getFormation(d.formation).id === f.id ? ' on' : ''}`} data-formation={f.id} title={f.desc} onClick={() => onFormation(f.id)}>
+                <ShapePitch dots={f.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with' }))} />
+                <span>{f.label.split(' (')[0]}</span>{f.label.includes(' (') && <small>{f.label.slice(f.label.indexOf(' (') + 2, -1)}</small>}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="twz-dpitch">
+          <ShapePitch big dots={bothDots(d, year)} />
+          <Legend />
+        </div>
+      </section>
+    </>
   );
 }
+
+export const Legend = () => (
+  <div className="twz-legend"><span><i className="w" />mit Ball</span><span><i className="a" />gegen den Ball</span></div>
+);

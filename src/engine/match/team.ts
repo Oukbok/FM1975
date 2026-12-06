@@ -4,6 +4,7 @@
 // =============================================================================
 import { lineupView } from '../aiJudgeFx';
 import { defStyleOf } from '../tacticEra';
+import { defShapeFx } from '../defShape';
 import { pickBench } from '../benchPick';
 import { minutesHunger } from '../squadRoles';
 import { countsAsForeign, cupTiedOf, euroListOf, isNational, leagueListOf, matchForeignCap } from '../registration';
@@ -381,6 +382,15 @@ export function tacticMods(t: Tactics | undefined, mentality: Mentality, shout: 
   m.trap = t?.offsideTrap ? 1 : 0;
   // Gegenpressing (ab 2008, engine/tacticEra.ts): Konter des Gegners werden früh gestoppt – das kostet Energie.
   if (t?.counterPress) { m.exposed *= 0.82; m.drain *= 1.07; m.ctrl *= 1.01; }
+  // Formation gegen den Ball (engine/defShape.ts): mehr Leute hinten = weniger Konter, mehr vorn = schwächeres
+  // eigenes Umschalten nach hinten; jede Umstellung zwischen den Phasen kostet etwas Laufarbeit.
+  const sh = defShapeFx(t);
+  if (sh.back || sh.front) {
+    m.exposed *= 1 - 0.05 * sh.back + 0.03 * sh.front;
+    m.def *= 1 + 0.012 * sh.back;
+    m.counter *= 1 + 0.04 * sh.front;
+    m.drain *= 1 + 0.012 * (Math.abs(sh.back) + Math.abs(sh.front));
+  }
   // Ausrichtung im Spiel
   m.att *= 1 + mentality * 0.045;
   m.def *= 1 - mentality * 0.04;

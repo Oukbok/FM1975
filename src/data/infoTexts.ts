@@ -336,7 +336,7 @@ export const INFO_TEXTS = {
   },
   taktikSpielraum: {
     title: 'Grundidee und Spielraum',
-    text: 'Deine Taktik entsteht mit „Neue Taktik erstellen“ (oder durch Laden). Sie ist danach die Grundidee: Mentalität und Einsatz stellst du je Spiel frei ein, jede andere Anweisung darf eine Stufe davon abweichen. Deckung, Abseitsfalle und Gegenpressing bleiben wie in der Grundidee. Für einen großen Umbau startest du eine neue Taktikerstellung. Formation, Rollen und Einzelanweisungen bleiben frei.',
+    text: 'Deine Taktik entsteht mit „Neue Taktik erstellen“ (oder durch Laden). Sie ist danach die Grundidee: Mentalität und Einsatz stellst du je Spiel frei ein, jede andere Anweisung darf eine Stufe davon abweichen. Auf den Kacheln zeigen die Pfeile, wohin du noch verstellen darfst; ein Schloss heißt fest (Deckung, Abseitsfalle, Gegenpressing). Für einen großen Umbau startest du eine neue Taktikerstellung. Formation, Rollen und Einzelanweisungen bleiben frei.',
     wiki: 'tactic-options',
   },
   anweisungen: {
@@ -378,11 +378,6 @@ export const INFO_TEXTS = {
     title: 'Formation',
     text: 'Die Formation wählst und änderst du nur unter Aufstellung › Aufstellung – auch im Spiel über den Wechsel-Bildschirm. Die Taktik-Seite zeigt sie, lässt sie aber unberührt, auch beim Laden einer gespeicherten Taktik.',
     wiki: 'tactics',
-  },
-  aufstellungZahlen: {
-    title: 'Aufstellung in Zahlen',
-    text: 'Oben, was deine Elf mitbringt: Passspiel, Energie vor dem Spiel und Tempo im Schnitt. Unten, was deine Taktik daraus macht: wie eingespielt die Mannschaft ist, wie viel Energie die Feldspieler in 90 Minuten verlieren und ab welcher Minute der Erste müde wird.',
-    wiki: 'tactic-options',
   },
   formation: {
     title: 'Formation',

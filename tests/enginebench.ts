@@ -213,6 +213,7 @@ if (MODE === 'tactics') {
     ['Abseitsfalle an', { offsideTrap: true }], ['Stil Offensiv', { style: 'attacking' }], ['Stil Defensiv', { style: 'defensive' }], ['Stil Konter', { style: 'counter' }],
     ['Aufbau gemischt', { buildup: 'mixed' }], ['Gegen Ball offensiv', { defStyle: 'attacking' }], ['Gegen Ball defensiv', { defStyle: 'defensive' }],
     ['Raumdeckung', { marking: 'zone' }], ['Gegenpressing', { counterPress: true }],
+    ['Gegen Ball 5-4-1', { defFormation: '5-4-1' }], ['Gegen Ball 4-3-3', { defFormation: '4-3-3' }],
   ];
   const ref = labRun(club, opp, players, base, YEAR, N);
   const cols: [string, keyof LabStats, number][] = [

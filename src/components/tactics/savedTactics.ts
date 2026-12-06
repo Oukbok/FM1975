@@ -19,6 +19,8 @@ export interface SavedTactic {
   roles?: Record<string, string>;
   /** Einzelanweisungen je Slot (wie die Rollen nur für diese Formation). */
   playerInstr?: Record<string, PlayerInstr>;
+  /** Formation gegen den Ball (engine/defShape.ts; fehlt = wie mit Ball). */
+  defFormation?: string;
 }
 export const MAX_SAVED_TACTICS = 12;
 
@@ -33,6 +35,7 @@ export function saveTactic(g: Game, t: Tactics, year: number, name: string): Sav
     id: same?.id ?? `tx${Date.now().toString(36)}${list.length}`, name: nm, date: g.calendar.currentDate,
     patch: instrPatchOf(t, year), formation: getFormation(t.formation).id, roles: t.roles ? { ...t.roles } : undefined,
     playerInstr: copyInstr(t.playerInstr ?? {}), // auch leer speichern: „keine Einzelanweisungen“ gehört zur Taktik
+    defFormation: t.defFormation,
   };
   if (same) list[list.indexOf(same)] = s; else list.push(s);
   return s;
@@ -53,6 +56,7 @@ export function applySaved(t: Tactics, s: SavedTactic): Partial<Tactics> {
     if (s.roles) patch.roles = { ...s.roles };
     // Stand mit Einzelanweisungen ersetzt die aktuellen; ältere gespeicherte Taktiken lassen sie unberührt.
     if (s.playerInstr) patch.playerInstr = copyInstr(s.playerInstr);
+    patch.defFormation = s.defFormation;
   }
   return patch;
 }
