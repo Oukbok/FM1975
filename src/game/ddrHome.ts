@@ -12,6 +12,7 @@
 // Reform `reform-1991-reunification` (data/reformTransition.ts migrate1991) die
 // Vereine in die gesamtdeutsche Pyramide; danach entfällt `ddrHome`.
 // =============================================================================
+import { setHomeCupCountry } from '../data/nationalCups';
 import { setTimelineScope } from '../data/timeline';
 import { DDR_LIGA_ID, DDR_LIGA_SEEDS, DDR_OBERLIGA_ID, DDR_OBERLIGA_SEEDS } from '../data/ddr';
 import type { EuroCompId } from '../data/europe';
@@ -70,6 +71,7 @@ export function applyHomeModules(g: { ddrHome?: true; homeCountry?: string; mana
   }
   setSponsorMarket(sponsorMarketOf(g.ddrHome ? 'ger' : g.homeCountry)); // landestypische Sponsoren (data/sponsorFirmsAbroad.ts)
   setHomeNationKey(g.ddrHome ? null : COUNTRY_BY_CC[g.homeCountry ?? 'ger']?.key ?? null); // Nachfolgestaaten: Kürzel der Einheimischen (data/nationEras.ts)
+  setHomeCupCountry(g.ddrHome ? 'DDR' : COUNTRY_BY_CC[g.homeCountry ?? 'ger']?.key ?? 'Deutschland'); // Landespokal des Landes (data/nationalCups)
 }
 
 /** DDR-Ligen zum Start (Weltdaten, sonst Vereine von 1975) – gleiche Quelle für Assistent und Spiel. */

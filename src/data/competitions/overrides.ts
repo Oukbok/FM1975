@@ -149,7 +149,10 @@ export function compNameOr(id: string, startYear: number, fallback: string): str
   return compPeriod(id, startYear)?.name ?? fallback;
 }
 /** Landespokal (Heimatland): Name der Saison. */
-export const cupName = (startYear = compYear): string => compNameOr('cup', startYear, 'Landespokal');
+let homeCupBase: (startYear: number) => string = () => 'Landespokal';
+/** Standardname des Landespokals im Heimatland (data/nationalCups setzt ihn je Land und Epoche). */
+export function setHomeCupNameBase(fn: (startYear: number) => string): void { homeCupBase = fn; }
+export const cupName = (startYear = compYear): string => compNameOr('cup', startYear, homeCupBase(startYear));
 /** WM/EM der Nationalteams (Gattungsbegriffe, Wunsch Pascal: trotzdem umbenennbar). */
 export const natTournamentName = (kind: TournamentKind, year: number): string =>
   compNameOr(`nat:${kind.toLowerCase()}`, year, KIND_NAME[kind]);

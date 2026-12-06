@@ -16,6 +16,7 @@
 // IDs: laufende Nummer im Spielstand (`Game.ids`, engine/idSeq.ts), gebunden von
 // `bindGameIds` (newGame, Laden, jeder processDay, Saisonwechsel).
 // =============================================================================
+import { setHomeCupCountry } from '../data/nationalCups';
 import { resetAiJudgement } from './aiJudgement';
 import { resetLineupJudge } from '../engine/aiJudgeFx';
 import type { Game } from './state';
@@ -81,6 +82,7 @@ export function resetModuleState(): void {
   resetMatchLoads();           // gemerkte Belastung des letzten Spiels (Frische danach)
   setPortraitGame(null);       // Spielerbilder: Spielstand der Zuordnung (GameShell setzt den neuen)
   setAttendanceEuphoria(null); // WM-Euphorie
+  setHomeCupCountry(null);     // Landespokal des Heimatlandes (applyHomeModules setzt ihn wieder)
   setHomeCurrency('ger'); setCurrencyDate(null); setDisplayYear(1975); setCompetitionDate(null);
   resetRegistrationState();    // Heimat-Nationalität, Europapokal-Meldelisten, Fakten der Arbeitserlaubnis
   resetPermitFacts();          // Zwischenspeicher der Arbeitserlaubnis (game/workPermitFacts.ts)
