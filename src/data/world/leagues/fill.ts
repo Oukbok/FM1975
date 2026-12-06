@@ -64,7 +64,7 @@ const STEP_YEARS = Array.from({ length: (2100 - 1960) / 5 + 1 }, (_, i) => 1960 
  */
 export function fillerClubs(def: LeagueDef, ct: CtCountry | undefined): CtClub[] {
   const level = levelCurve(def, ct);
-  const names = new Set((ct?.clubs ?? []).map((cl) => cl.name));
+  const names = new Set((ct?.clubs ?? []).map((cl) => cl.nameDe ?? cl.name));
   const keys = new Set((ct?.clubs ?? []).map((cl) => cl.key));
   const shorts = new Set((ct?.clubs ?? []).map((cl) => cl.short));
   const below = ct?.clubs.length ? 2 : 0; // unter den Kontinentalvereinen

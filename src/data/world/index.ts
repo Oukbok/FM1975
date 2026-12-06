@@ -10,6 +10,7 @@
 // =============================================================================
 import type { RealClub, SeasonRow } from './types';
 import { projectRow } from './projection';
+import { addClubNameSource, clubName, resetClubNames } from '../clubNames/index';
 
 export interface CountryWorld {
   clubs: RealClub[];
@@ -23,6 +24,7 @@ const BUILTIN: Record<string, CountryWorld> = {};
 let OVERRIDE: Record<string, CountryWorld> = {};
 
 const cache = new Map<string, Map<string, RealClub>>();
+const builtinNameCache = new Map<string, Set<string>>();
 /** Zähler je Datenänderung (registerCountryData/setWorldOverride) – für abgeleitete Zwischenspeicher (data/world/structure.ts). */
 let dataVersion = 0;
 export const worldDataVersion = (): number => dataVersion;
@@ -81,7 +83,7 @@ import * as svk1 from './clubs/svk'; import * as svk2 from './seasons/svk'; add(
 /** Daten eines Landes eintragen (auch für Tests mit Beispieldaten aus tests/fixtures/). */
 export function registerCountryData(cc: string, clubs: RealClub[], seasons: Record<number, SeasonRow>): void {
   BUILTIN[cc] = { clubs, seasons };
-  cache.clear(); dataVersion++;
+  cache.clear(); builtinNameCache.delete(cc); resetClubNames(); dataVersion++;
 }
 
 /** Eingebaute Daten (für den Datensatz-Schnappschuss/Editor). */
@@ -130,12 +132,34 @@ export function realClub(cc: string, id: string): RealClub | undefined {
   return m.get(id);
 }
 
-/** Name eines Vereins im Jahr (Umbenennungen `rename`). */
-export function realClubName(c: RealClub, year: number): string {
+/**
+ * Name eines Vereins im Jahr (Umbenennungen `rename`). Mit Landeskürzel: Heimatname in Landessprache
+ * (data/clubNames) – nur für Namen aus den eingebauten Daten; eigene Namen eines Datensatzes bleiben.
+ */
+export function realClubName(c: RealClub, year: number, cc?: string): string {
   let n = c.name;
   for (const [y, name] of c.rename ?? []) if (year >= y) n = name;
+  if (cc && builtinNames(cc).has(n)) return clubName(cc, n, c.city);
   return n;
 }
+
+/** Deutsche Spielnamen der eingebauten Vereine eines Landes (Name + Umbenennungen). */
+function builtinNames(cc: string): Set<string> {
+  let s = builtinNameCache.get(cc);
+  if (!s) {
+    s = new Set();
+    for (const c of BUILTIN[cc]?.clubs ?? []) { s.add(c.name); for (const [, n] of c.rename ?? []) s.add(n); }
+    builtinNameCache.set(cc, s);
+  }
+  return s;
+}
+
+// Eingebaute Vereine als feste Quelle der Heimatnamen (zuerst angemeldet = Vorrang bei Doppelungen).
+addClubNameSource((cc) => {
+  const out: [string, string | undefined][] = [];
+  for (const c of BUILTIN[cc]?.clubs ?? []) { out.push([c.name, c.city]); for (const [, n] of c.rename ?? []) out.push([n, c.city]); }
+  return out;
+}, 1);
 
 /** Jahre mit Saisondaten eines Landes (aufsteigend). */
 export function worldYears(cc: string): number[] {

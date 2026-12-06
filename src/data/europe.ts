@@ -20,6 +20,8 @@
 // historischen Tabellenplaetze.
 // =============================================================================
 
+import { ccOfCountry, clubName } from './clubNames/index';
+
 export type EuroCompId = 'ec' | 'cwc' | 'uefa';
 
 export interface EuroClub {
@@ -123,7 +125,8 @@ export function allEuroClubs(): Record<string, EuroClub> {
   const out: Record<string, EuroClub> = {};
   // Kopien: der Spielstand verändert Stärken/Länder (Welt, Weltspieler-Maßstab, historische Steuerung) –
   // die Stammdaten müssen für das nächste neue Spiel unberührt bleiben.
-  for (const c of [...EC_CLUBS, ...CWC_CLUBS, ...UEFA_CLUBS]) out[c.id] = { ...c, colors: { ...c.colors } };
+  // Name in Landessprache (data/clubNames), wie die Weltdaten.
+  for (const c of [...EC_CLUBS, ...CWC_CLUBS, ...UEFA_CLUBS]) out[c.id] = { ...c, name: clubName(ccOfCountry(c.country), c.name, c.city), colors: { ...c.colors } };
   return out;
 }
 

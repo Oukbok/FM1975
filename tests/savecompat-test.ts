@@ -29,6 +29,7 @@ import { Game } from '../src/game/state';
 import { migrateTacticsRefs } from '../src/game/tacticsRefsMigration';
 import { hasRealOrgName, neutralText } from '../src/data/neutralNames';
 import { NEUTRAL_NAMES_V } from '../src/game/neutralNamesMigration';
+import { ccOfCountry, localClubName, looksGerman, profileFor } from '../src/data/clubNames/index';
 
 // --- Umgebung wie tests/season-test.ts: localStorage, feste Uhr, fester Zufall --
 const store = new Map<string, string>();
@@ -241,6 +242,18 @@ function checkNames(g: Game): void {
   ok(g.namesV === NEUTRAL_NAMES_V && !left.length, `Neutrale Namen Stufe ${g.namesV}${left.length ? ` – übrig: ${left.join(' | ')}` : ''}`);
 }
 
+/** Vereinsnamen in Landessprache (game/clubNameMigration.ts): nach dem Laden kein Auslandsverein mehr „Stadt + deutsche Farbe“. */
+function checkClubNames(g: Game): void {
+  const home = g.homeCountry ?? 'ger';
+  const list: { name: string; city: string; cc: string }[] = [
+    ...Object.values(g.euroClubs ?? {}).map((c) => ({ name: c.name, city: c.city, cc: ccOfCountry(c.country) })),
+    ...Object.values(g.clubs).map((c) => ({ name: c.name, city: c.city, cc: home })),
+  ];
+  const left = list.filter((c) => profileFor(c.cc, c.city) && looksGerman(c.name, c.city) && localClubName(c.cc, c.name, c.city) !== c.name);
+  const own = g.clubs[g.managedClubId];
+  ok(g.clubNamesLocal === true && !left.length, `Vereinsnamen in Landessprache (eigener Verein: ${own?.name})${left.length ? ` – übrig: ${left.slice(0, 4).map((c) => c.name).join(' | ')}` : ''}`);
+}
+
 /** Noten 0–10 (game/gradesMigration.ts): nach dem Laden umgerechnet, alle Schnitte im Bereich, Mittel nahe 5. */
 function checkGrades(g: Game): void {
   const avgs = Object.values(g.players).map((p) => p.seasonStats?.ratedMatches ? p.seasonStats.averageRating : (p.careerStats?.ratedMatches ? p.careerStats.averageRating : -1)).filter((v) => v >= 0);
@@ -262,6 +275,7 @@ function run(fx: Fixture): void {
   }
   checkInv(g, 'nach dem Laden');
   checkNames(g);
+  checkClubNames(g);
   checkGrades(g);
   const start = g.calendar.currentDate;
   let errors = 0;

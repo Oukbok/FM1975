@@ -80,7 +80,7 @@ export function identOf(cc: string, id: string, year: number): Ident | null {
     : null;
   if (rc) {
     return {
-      ...(base ?? {}), id, name: realClubName(rc, year), shortName: rc.short, city: rc.city,
+      ...(base ?? {}), id, name: realClubName(rc, year, cc), shortName: rc.short, city: rc.city,
       primary: rc.colors.primary, secondary: rc.colors.secondary,
     } as Ident;
   }

@@ -14,6 +14,7 @@
 // nach Option „Historische Entwicklung der Vereine“ und füllen die Siegerliste vor
 // dem Spielstart.
 // =============================================================================
+import { addClubNameSource, clubName } from '../../clubNames/index';
 import { SOUTH_AMERICA } from './southAmerica';
 import { AFRICA, NORTH_AMERICA } from './americaAfrica';
 import { ASIA, OCEANIA } from './asiaOceania';
@@ -30,6 +31,12 @@ for (const c of CT_COUNTRIES) {
   const extra = OVERSEAS_EXTRA_CLUBS[c.cc];
   if (extra && !c.clubs.some((cl) => cl.key === extra[0].key)) c.clubs.push(...extra);
   Object.assign(c.geo, OVERSEAS_EXTRA_GEO[c.cc] ?? {});
+}
+// Heimatnamen in Landessprache (data/clubNames): deutscher Stammname bleibt in `nameDe`.
+addClubNameSource((cc) => (CT_COUNTRIES.find((c) => c.cc === cc)?.clubs ?? []).map((cl) => [cl.nameDe ?? cl.name, cl.city]), 2);
+for (const c of CT_COUNTRIES) for (const cl of c.clubs) {
+  cl.nameDe ??= cl.name;
+  cl.name = clubName(c.cc, cl.nameDe, cl.city);
 }
 export const CT_BY_CC: Record<string, CtCountry> = Object.fromEntries(CT_COUNTRIES.map((c) => [c.cc, c]));
 export const CT_BY_KEY: Record<string, CtCountry> = Object.fromEntries(CT_COUNTRIES.map((c) => [c.key, c]));

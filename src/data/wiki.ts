@@ -19,6 +19,7 @@ import { SIDELINE_WIKI } from './wikiSideline';
 import { PRESSCONF_WIKI } from './wikiPressConf';
 import { ALBUM_WIKI, FAMILIES_WIKI, GENERATIONS_WIKI, MUSEUM_WIKI } from './wikiLegacy';
 import { RELEGATION_WIKI } from './wikiRelegation';
+import { CLUB_NAMES_WIKI } from './wikiClubNames';
 import { OPP_FOCUS_WIKI, PLAYER_INSTR_WIKI } from './wikiTacticInstr';
 import { HARMONY_WIKI } from './wikiHarmony';
 import { ROLES_WIKI } from './wikiRoles';
@@ -2135,6 +2136,7 @@ Höchstens zwei solche Nachrichten je Saison, mindestens 45 Tage auseinander; ei
 Offene Jobangebote, Ultimaten und zugesagte Vereinswechsel aus früheren Versionen werden beim Laden als „hinfällig“ abgelegt und halten „Weiter“ nicht mehr an.`,
   },
   RELEGATION_WIKI,
+  CLUB_NAMES_WIKI,
   {
     id: 'relegation-end',
     category: 'leagues',
@@ -2205,7 +2207,7 @@ Beim Spielstart wählst du im Schritt **Realismus** einen von drei Graden und da
 | **Lebendige Geschichte** (Standard) | kleine Auf-/Abwertung aller Länder am Saisonende (höchstens 2 Punkte) | leicht zur Geschichte gezogen, Überraschungen bleiben häufig |
 | **Frei** | nur Europapokal-Ergebnisse | nur Erfolg, Geld und Glück |
 
-- **Historisch:** Die Ligen folgen ihrem echten Ruf: Italien wird in den 90ern stark, England nach 2000. Mit „Ligen und Vereine“ landen die echten Großklubs meist oben: Mönchengladbach und Hamburg Blau in den 70ern/80ern, München Rot dauerhaft und ab etwa 2012 erdrückend, Dortmund ab Mitte der 90er; im Ausland Liverpool Rot in den 70ern/80ern, Manchester ab 1990, Madrid Weiß und Barcelona, Paris ab 2011.
+- **Historisch:** Die Ligen folgen ihrem echten Ruf: Italien wird in den 90ern stark, England nach 2000. Mit „Ligen und Vereine“ landen die echten Großklubs meist oben: Mönchengladbach und Hamburg Blau in den 70ern/80ern, München Rot dauerhaft und ab etwa 2012 erdrückend, Dortmund ab Mitte der 90er; im Ausland der rote Verein aus Liverpool in den 70ern/80ern, Manchester ab 1990, der weiße Verein aus Madrid und Barcelona, Paris ab 2011.
 - **Lebendige Geschichte:** Der echte Verlauf mit Wendungen. Die Ligen werden nur sanft korrigiert, und drei Länder entwickeln sich anders als damals – zwei steigen auf, eines fällt zurück. Mit „Ligen und Vereine“ haben die historischen Großklubs Rückenwind, Überraschungen bleiben aber häufig.
 - **Frei:** Ab dem Anpfiff zählen nur Ergebnisse – auch Braunschweig kann eine Ära prägen, auch München Rot kann absteigen.
 
@@ -5339,7 +5341,7 @@ Parallel zur Liga und zum Landespokal laufen die europäischen Wettbewerbe der j
 Formate, Feldgrößen und Weiterleitungen je Saison: *Europapokal — Formate je Epoche*.
 
 ## Ausländische Teilnehmer
-- In der **ersten Saison** stammen die ausländischen Klubs aus dem Datensatz (\`src/data/europe.ts\`), angelehnt an die Spitzenvereine des Jahres 1975, mit erfundenen Namen (z. B. Madrid Weiß, Liverpool Rot, Amsterdam, Turin Schwarz-Weiß).
+- In der **ersten Saison** stammen die ausländischen Klubs aus dem Datensatz (\`src/data/europe.ts\`), angelehnt an die Spitzenvereine des Jahres 1975, mit erfundenen Namen in Landessprache (z. B. Madrid Blanco, Liverpool Albion, Torino Bianconera – siehe *Vereinsnamen in Landessprache*).
 - **Ab der zweiten Saison** qualifizieren sich die Auslandsvereine sportlich über ihre eigenen Ligen (siehe **Europa im Hintergrund**) – mit so vielen Vereinen, wie das Format der Saison braucht (bis zu 48 im Europa-Pokal).
 - Ihre **Stärke** liegt auf der Skala ~55–82. Sie werden als leichte Einträge geführt; einen vollen Kader bekommen sie, sobald sie deinem Verein zugelost werden.
 
