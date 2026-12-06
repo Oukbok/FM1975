@@ -18,6 +18,9 @@ export type { CupEra, CupFormat, LeagueCupEra } from './types';
 /** At most this many clubs play a cup in the game (later rounds of very large cups). */
 export const CUP_FIELD_CAP = 64;
 
+/** Country of the own national cup (see setHomeCupCountry below). */
+let homeKey = 'Deutschland';
+
 const ALL: Record<string, CupEra[]> = { ...WORLD_CUPS, ...EUROPE_CUPS };
 const LANG: Record<string, string> = Object.fromEntries(LANG_CUP_NAMES.flatMap(([n, keys]) => keys.map((k) => [k, n])));
 
@@ -62,8 +65,8 @@ export function nationalCupBase(key: string, year: number): CupFormat {
   return f;
 }
 
-/** With the dataset's changes (editor): name, replays. `home` = also the old id `cup`. */
-export function nationalCup(key: string, year: number, home = false): CupFormat {
+/** With the dataset's changes (editor): name, held, replays. `home` = also the old id `cup` (home country). */
+export function nationalCup(key: string, year: number, home = key === homeKey): CupFormat {
   const b = nationalCupBase(key, year);
   const p = compPeriod(`cup:${key}`, year) ?? (home ? compPeriod('cup', year) : null);
   if (!p) return b;
@@ -84,7 +87,9 @@ export function leagueCupBase(key: string, year: number): CupFormat | null {
   const eras = LEAGUE_CUPS[key];
   if (!eras) return null;
   const f = resolve(key, eras, year, true);
-  return f.held && year >= eras[0].from ? f : null;
+  if (!f.held || year < eras[0].from) return null;
+  const name = compPeriod(`lcup:${key}`, year)?.name;
+  return name ? { ...f, name } : f;
 }
 
 /** Countries with data of their own (editor list). */
@@ -122,7 +127,6 @@ const ROUND_DE: Record<number, string> = { 0: 'Finale', 1: 'Halbfinale', 2: 'Vie
 // -----------------------------------------------------------------------------
 // Heimatland (Landespokal des eigenen Landes: Name, Wiederholungsspiele)
 // -----------------------------------------------------------------------------
-let homeKey = 'Deutschland';
 /** Land des eigenen Landespokals (game/ddrHome.ts `applyHomeModules`; DDR-Start = 'DDR'). */
 export function setHomeCupCountry(key: string | null): void { homeKey = key || 'Deutschland'; }
 export const homeCupCountry = (): string => homeKey;

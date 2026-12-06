@@ -68,7 +68,7 @@ export function countryCups(g: Game, side: PyramidSide, country: string, season:
 
   // --- Landespokal (Modus je Land und Epoche, data/nationalCups) ---
   const cupTo = accessSlots(y + 1, 1).cupTo;
-  const nf = nationalCup(key, y, side !== 'abroad');
+  const nf = nationalCup(key, y);
   const europe = side !== 'abroad' || !!COUNTRY_BY_KEY[key];
   const cup: CountryCup = {
     key: 'cup', name: nf.name, shape: shapeOf('pokal', y),

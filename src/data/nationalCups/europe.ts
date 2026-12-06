@@ -37,7 +37,7 @@ export const EUROPE_CUPS: Record<string, CupEra[]> = {
     { from: 2019, teams: 125, seeds: [4, 4], two: [1, 1], lowerHome: true, venue: 'Sevilla', note: 'Ein Spiel beim klassentieferen Verein, nur das Halbfinale mit Hin- und Rückspiel' },
   ],
   Frankreich: [
-    { from: 1975, name: 'Coupe Nationale', teams: 4000, tiers: 3, amateurs: true, seeds: [20, 5], lowerHome: true, venue: 'Paris', note: 'Offen für alle Vereine; die Erstligisten steigen in der Runde der letzten 64 ein, Finale in Paris' },
+    { from: 1975, name: 'Coupe Nationale', teams: 4000, tiers: 3, amateurs: true, seeds: [20, 5], lowerHome: true, venue: 'Paris', note: 'Offen für alle Vereine; die Klubs der 1. Liga steigen in der Runde der letzten 64 ein, Finale in Paris' },
   ],
   Niederlande: [
     { from: 1975, name: 'Nationale Beker', teams: 60, tiers: 2, amateurs: true },
@@ -52,11 +52,11 @@ export const EUROPE_CUPS: Record<string, CupEra[]> = {
     { from: 2010, two: [1, 1], note: 'Halbfinale mit Hin- und Rückspiel, Finale in Lissabon' },
   ],
   Belgien: [
-    { from: 1975, name: 'Landsbeker', teams: 300, tiers: 3, amateurs: true, seeds: [18, 4], two: [1, 1], venue: 'Brüssel', note: 'Erstligisten steigen in der Runde der letzten 32 ein; Halbfinale mit Hin- und Rückspiel' },
+    { from: 1975, name: 'Landsbeker', teams: 300, tiers: 3, amateurs: true, seeds: [18, 4], two: [1, 1], venue: 'Brüssel', note: 'Klubs der 1. Liga steigen in der Runde der letzten 32 ein; Halbfinale mit Hin- und Rückspiel' },
   ],
   Schottland: [
     { from: 1975, name: 'Caledonian Cup', teams: 70, tiers: 3, amateurs: true, replay: 1, venue: 'Glasgow', note: 'Wiederholungsspiele bis zum Halbfinale, Finale in Glasgow' },
-    { from: 1998, seeds: [12, 4], replay: 3, note: 'Erstligisten steigen in der Runde der letzten 32 ein; Wiederholungsspiele nur in frühen Runden' },
+    { from: 1998, seeds: [12, 4], replay: 3, note: 'Klubs der 1. Liga steigen in der Runde der letzten 32 ein; Wiederholungsspiele nur in frühen Runden' },
     { from: 2022, replay: null },
   ],
   Wales: [{ from: 1975, name: 'Cwpan Cenedlaethol', teams: 120, tiers: 2, amateurs: true }],

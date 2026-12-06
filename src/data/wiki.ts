@@ -5262,6 +5262,7 @@ Parallel zur 1. Liga läuft der **Landespokal** als reiner **K.-o.-Wettbewerb**.
 - **18 Vereine der 1. Liga** (alle der Saison)
 - **14 generierte Amateurvereine** (kleine Reputation 30–55, kleines Stadion, deterministisch erzeugt)
 - Zusammen ergibt das ein volles **32er-Feld** für fünf Runden.
+- Name und Wiederholungsregeln folgen dem **Pokal deines Landes** (siehe *Landespokale der Welt*); die anderen Länder spielen ihren Pokal im eigenen Modus.
 
 ## Fünf Runden bis zum Titel
 1. **1. Hauptrunde** (32 → 16)
@@ -5281,6 +5282,34 @@ Parallel zur 1. Liga läuft der **Landespokal** als reiner **K.-o.-Wettbewerb**.
 ## Auslosung
 - **Jede Runde wird an einem eigenen Termin ausgelost** (die 1. Hauptrunde im Sommer, die Folgerunden am Wochenende nach der Vorrunde) — es gibt keinen festen Turnierpfad. Termine, Regeln und die Ziehungs-Show: *Pokalauslosung*.
 - Alle Auslosungen leiten ihren Zufall aus einem **festen Pokal-Seed** ab. Derselbe Spielstart erzeugt reproduzierbar denselben Wettbewerb.`,
+  },
+  {
+    id: 'cup-countries',
+    category: 'cup',
+    title: 'Landespokale der Welt — Modus je Land und Epoche',
+    keywords: ['pokal', 'landespokal', 'ligapokal', 'hin- und rückspiel', 'wiederholungsspiel', 'freilos', 'gesetzt', 'finale', 'ausland', 'modus'],
+    body: `## Jedes Land hat seinen eigenen Pokal
+Landespokale unterscheiden sich von Land zu Land und von Jahrzehnt zu Jahrzehnt. Im Spiel hat jedes Land einen **eigenen Pokal mit landestypischem Namen** (erfunden, z. B. *Albion Cup*, *Coppa Nazionale*, *Copa Nacional*, *Coupe Nationale*) und spielt ihn **im Modus seiner Zeit**:
+- **Teilnehmerfeld:** welche Profi-Ebenen mitspielen und ob Amateure dabei sind. Sehr große Pokale (England, Frankreich) spielen im Spiel die **letzten Runden mit höchstens 64 Vereinen**; die Rundennummern zählen die echten Vorrunden mit.
+- **Gesetzte Vereine** steigen später ein, z. B. die besten acht Italiens im Achtelfinale (ab 2007/08), die Vereine der beiden obersten Ligen Englands erst in der Runde der letzten 64.
+- **Hin- und Rückspiel:** Spanien bis 2018/19 in allen Runden außer dem Finale, Italien bis 2006/07 sogar im Finale, Österreich mit Final-Hin- und -Rückspiel bis 1988/89, Belgien und Portugal (ab 2010/11) im Halbfinale. Bei Gleichstand zählen die Auswärtstore, dann Verlängerung und Elfmeterschießen.
+- **Wiederholungsspiele:** England wiederholt bis 1990/91 so lange, bis ein Sieger feststeht (im Spiel höchstens zweimal), danach ein Wiederholungsspiel; ab 2024/25 keine mehr. Deutschland bis 1990/91 (Finale bis 1976/77), Portugal bis 2001/02, Irland bis 2006/07.
+- **Finalort:** fest in Berlin (ab 1984/85), London, Paris, Lissabon, Rom (ab 2007/08), Rotterdam (ab 1988/89), Brüssel, Glasgow … oder wechselnd auf neutralem Platz.
+- **Nicht überall gab es einen Pokal:** Brasilien erst ab 1989, Argentinien ab 2011/12, Kolumbien ab 2008, Uruguay ab 2022 – solange es keinen gibt, wird keiner ausgespielt.
+
+## Pokal der Liga
+Einige Länder haben zusätzlich einen **Pokal nur für die Ligavereine**: England (*Floodlight Cup*, alle 92 Ligavereine, Halbfinale Hin/Rück), Schottland, Frankreich (1994/95–2019/20), Portugal (ab 2007/08), Spanien (1982–1986), Japan und Südkorea. Er wird im Hintergrund ausgespielt und steht unter Wettbewerbe › Nationale Pokale (Länderwahl) und im Ligensystem des Länderprofils; einen Europapokal-Platz vergibt er im Spiel nicht.
+
+## Wo sehe ich das?
+- **Wettbewerbe › Nationale Pokale**, Land wählen: alle Runden mit Hin- und Rückspielen bzw. Wiederholungen, Modus und Teilnehmerzahl.
+- **Länderprofil › Ligensystem**: Spalte mit den Pokalen des Landes, ihrem Modus und dem letzten Sieger.
+- **Editor › Wettbewerbe › Pokale**: Landespokal und Pokal der Liga je Land mit Name, Austragung und Wiederholungsregeln je Periode.
+
+## Dein Heimatland
+Spielst du in einem anderen Land, heißt dein Landespokal wie dort und folgt dessen **Wiederholungsregeln**. Teilnehmerfeld und Rundenzahl deines eigenen Pokals sind noch die des bisherigen Modus (32 Vereine, fünf Runden).
+
+## Kontinentale Pokalsieger-Wettbewerbe
+Außerhalb Europas startet in den Pokalsieger-Wettbewerben jetzt der **echte Pokalsieger** des Landes; hatte das Land keinen Pokal, rückt wie bisher einer der nächsten der Tabelle nach.`,
   },
   {
     id: 'cup-draw',

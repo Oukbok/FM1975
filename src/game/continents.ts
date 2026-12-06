@@ -256,10 +256,14 @@ function secondFieldFor(g: Game, st: ContinentsState, id: string, year: number, 
       } else {
         pool = nationalRanking(g, l.cc, year - 1).filter((x) => !taken.has(x));
         if (era.entry === 'cup' && pool.length > 1) {
-          // „Pokalsieger“: feste Ziehung unter den nächsten vier (Gewichte 4/3/2/1), dann die übrigen Plätze.
+          // Pokalsieger: der echte Sieger des Landespokals der Vorsaison (game/worldCups.ts, Modus je Land:
+          // data/nationalCups); hatte das Land keinen Pokal oder spielt der Sieger schon im Meisterpokal,
+          // feste Ziehung unter den nächsten vier (Gewichte 4/3/2/1), dann die übrigen Plätze.
+          const label = `${year - 1}/${String(year % 100).padStart(2, '0')}`;
+          const won = g.world?.history.find((h) => h.season === label)?.cupWinners?.[l.key];
           const r = mulberry32(hashStr(`ctp|${id}|${l.cc}|${year}`))() * 10;
           const i = r < 4 ? 0 : r < 7 ? 1 : r < 9 ? 2 : 3;
-          const pick = pool[Math.min(i, pool.length - 1)];
+          const pick = won && !taken.has(won) && isActiveClub(won, year) ? won : pool[Math.min(i, pool.length - 1)];
           pool = [pick, ...pool.filter((x) => x !== pick)];
         }
       }

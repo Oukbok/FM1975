@@ -172,7 +172,7 @@ function dataLeagueOpts(cc: string, year: number): CompOption[] {
 
 /** Name des Landespokals in der Saison (data/nationalCups, je Land und Epoche). */
 const cupKeyOf = (c: Pick<StatsCountry, 'cc' | 'worldKey' | 'name'>) => c.worldKey ?? COUNTRY_BY_CC[c.cc]?.key ?? c.name;
-const cupLabel = (c: Pick<StatsCountry, 'cc' | 'worldKey' | 'name'>, y: number) => nationalCup(cupKeyOf(c), y, false).name;
+const cupLabel = (c: Pick<StatsCountry, 'cc' | 'worldKey' | 'name'>, y: number) => nationalCup(cupKeyOf(c), y).name;
 
 export function countryOptions(g: Game, c: StatsCountry, season: string, source: CSource): CompOption[] {
   const y = seasonStartYear(season);
@@ -472,7 +472,7 @@ export function countrySnapshot(g: Game, c: StatsCountry, season: string, source
           ...(winner && final ? [{ k: 'Finalgegner', id: final.winner === final.home ? final.away : final.home }] : []),
           ...(seeded ? [{ k: 'Später eingestiegen', text: `${seeded} gesetzte Vereine` }] : byes ? [{ k: 'Freilose 1. Runde', text: String(byes) }] : []),
         ],
-        note: `${label} (${c.name}) im Modus der Zeit: ${fmt ? cupFormatText(fmt) : 'K.-o.-Runden'}.${fmt?.note ? ` ${fmt.note}.` : ''} Jede Runde neu gelost; Ergebnis aus Vereinsstärke und Heimvorteil, ohne Kader.`,
+        note: `${fmt?.note ? `${fmt.note}. ` : ''}Jede Runde neu gelost; Ergebnis aus Vereinsstärke und Heimvorteil, ohne Kader.`,
       };
     }
     const simulated = c.mode === 'world' || (c.mode === 'div' && c.cc !== 'gdr');
