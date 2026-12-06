@@ -8,7 +8,6 @@ import type { WikiArticle } from './wiki';
 import {
   SHOUT_COOLDOWN, SHOUT_LIST, SHOUT_MINUTES, SHOUT_MIN_POWER, SHOUT_REPEAT_MALUS, SHOUT_REPEAT_WINDOW, shoutFxText,
 } from '../engine/match/shouts';
-import { WARM_DAY, WARM_ENERGY, WARM_MINUTES } from '../engine/match/sideline';
 
 const pct = (v: number) => `${Math.round(v * 100)} %`;
 const pause = SHOUT_COOLDOWN - SHOUT_MINUTES;
@@ -51,5 +50,5 @@ Einmal je Halbzeit und Spieler; die Wirkung trifft seine **Tagesleistung** (Zufa
 - **Beruhigen:** verwarnte oder nervenschwache Spieler (Nervenstärke unter 50) und alle in einer heißen Phase +1,2 %, sonst +0,2 %.
 
 ## Aufwärmen
-Nach **${WARM_MINUTES} Minuten** ist ein Ersatzspieler warm: Eingewechselt bringt er **+${WARM_ENERGY} Energie** und **+${pct(WARM_DAY - 1)} Tagesleistung** mit. Wer länger als zehn Minuten an der Linie läuft, verliert alle fünf Minuten 0,6 Punkte Energie (nicht unter 70).`,
+Ersatzspieler machen sich vor jeder Einwechslung von selbst warm; der Ticker meldet es. Du musst nichts tun, und es hat keine Wirkung auf Energie oder Leistung. Mit „Automatischen Auswechslungen“ schickt der Co-Trainer einen Ersatz schon ein paar Minuten vorher an die Linie.`,
 };

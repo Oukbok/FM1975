@@ -20,7 +20,7 @@ import { openPlayFoul, maybeInjury, shootoutKick } from './actions';
 import { aerial, attack } from './attack';
 import { aerialSkill, countDuel, dayForm, dribbleSkill, duelP, duelSkill, refreshSkills, tackleSkill } from './skills';
 import type { MPlayer, Mentality, ShoutId, Side, SimEvent, SimEventKind, TeamTalk } from './types';
-import { applyWarmBonus, assistantCoach, drainWarmUps } from './sideline';
+import { assistantCoach, warmBeforeSub } from './sideline';
 import { giveShout, shoutStatus } from './shouts';
 import { other } from './types';
 import { NEUTRAL_TRAITS, teamworkBias, workRateF } from './traits';
@@ -469,7 +469,6 @@ export class MatchSim {
   }
 
   private drain(t: TeamState): void {
-    if (t.human) drainWarmUps(this, t);
     const heat = this.weather === 'hitze' ? 1.18 : 1;
     const et = this.period >= 3 ? 1.15 : 1;
     for (const m of t.players) if (m.onPitch) m.energy = Math.max(ENERGY_FLOOR, m.energy - energyDrain(m, t.mods.drain, heat, et));
@@ -535,13 +534,13 @@ export class MatchSim {
     inn.pos = out.pos;
     inn.group = out.group;
     inn.base = matchBase(inn.p, out.pos);
-    applyWarmBonus(this, inn);
     if (t.layout) for (const k in t.layout.map) if (t.layout.map[k] === outId) t.layout.map[k] = inId;
     if (!free) t.subsUsed++;
     lineupChanged(t);
     if (t.captainId === out.id) t.captainId = firstPresent(t.orders?.captain ?? [], (id) => t.players.some((m) => m.id === id && m.onPitch)); // Binde an den Nächsten der Reihenfolge
     // Schützen: setpieces.ts nimmt den Nächsten der Reihenfolge, der auf dem Platz steht.
     this.incident(0.5);
+    warmBeforeSub(this, side, inn);
     this.emit('sub', { side, player: inId, other: outId, detail: reason });
     return true;
   }

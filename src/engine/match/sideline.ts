@@ -1,5 +1,5 @@
 // =============================================================================
-// Seitenlinie im Textmodus: Aufwärmen, Co-Trainer-Wechsel, Umstellung der
+// Seitenlinie im Textmodus: Aufwärmen (nur Ticker), Co-Trainer-Wechsel, Umstellung der
 // Formation, Einzelgespräche. Nur für vom Menschen gecoachte Teams – KI-Teams
 // und die Schnellsimulation nutzen nichts davon (Balance bleibt unverändert).
 // =============================================================================
@@ -12,17 +12,11 @@ import { matchBase } from './team';
 import type { MPlayer, PlayerTalk, Side } from './types';
 import type { MatchSim } from './sim';
 
-/** Ab so vielen Minuten Aufwärmen gilt ein Ersatzspieler als „warm“. */
-export const WARM_MINUTES = 3;
-/** Energie-Vorteil eines aufgewärmten Einwechselspielers. */
-export const WARM_ENERGY = 4;
-/** Tagesleistungs-Vorteil (kommt schneller ins Spiel). */
-export const WARM_DAY = 1.01;
-
-export const isWarm = (sim: MatchSim, m: MPlayer): boolean =>
-  m.warmSince != null && sim.minute - m.warmSince >= WARM_MINUTES;
-
-/** Ersatzspieler zum Aufwärmen schicken bzw. zurückholen. */
+/**
+ * Aufwärmen hat keine Spielwirkung mehr (Wahl Pascal 6.12.2026: Messung ergab mit Bonus keinen
+ * messbaren Unterschied, Vergessen sollte nichts kosten). Es bleibt nur die Ticker-Zeile: Der
+ * Co-Trainer schickt einen Ersatz vorher los, sonst meldet `substitute` das Warmmachen selbst.
+ */
 export function warmUp(sim: MatchSim, side: Side, id: string, on: boolean): boolean {
   const t = sim.team(side);
   const m = bench(t).find((x) => x.id === id);
@@ -33,17 +27,9 @@ export function warmUp(sim: MatchSim, side: Side, id: string, on: boolean): bool
   return true;
 }
 
-/** Alle Ersatzspieler setzen sich wieder. */
-export function stopWarmUps(sim: MatchSim, side: Side): void {
-  for (const m of bench(sim.team(side))) m.warmSince = null;
-}
-
-/** Wirkung beim Einwechseln: Aufgewärmte kommen frischer und schneller ins Spiel. */
-export function applyWarmBonus(sim: MatchSim, m: MPlayer): void {
-  if (isWarm(sim, m)) {
-    m.energy = Math.min(100, m.energy + WARM_ENERGY);
-    m.day = (m.day ?? 1) * WARM_DAY;
-  }
+/** Beim Einwechseln (beide Seiten): Wer sich nicht schon warm gemacht hat, tut es im Ticker jetzt (ohne Wirkung). */
+export function warmBeforeSub(sim: MatchSim, side: Side, m: MPlayer): void {
+  if (sim.live && m.warmSince == null) sim.emit('warmup', { side, player: m.id }); // nur im Live-Spiel (Ticker)
   m.warmSince = null;
 }
 
@@ -54,14 +40,6 @@ export function applyWarmBonus(sim: MatchSim, m: MPlayer): void {
  */
 export const CO_WARM_AT = 65;
 export const CO_SUB_BELOW = 55;
-
-/** Langes Aufwärmen kostet etwas Energie (alle fünf Minuten nach zehn Minuten). */
-export function drainWarmUps(sim: MatchSim, t: TeamState): void {
-  for (const m of t.players) {
-    if (m.onPitch || m.warmSince == null) continue;
-    if (sim.minute - m.warmSince > 10) m.energy = Math.max(70, m.energy - 0.6);
-  }
-}
 
 /**
  * Co-Trainer des menschlichen Trainers (Option „Automatische Auswechslungen“):
