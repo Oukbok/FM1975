@@ -55,8 +55,12 @@
   display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: center;
   padding: 12px 14px; border-radius: var(--r-m); background: var(--paper-sheet); color: var(--navy); box-shadow: var(--shadow-lg);
 }
-.mrs-potm-f { border-radius: 50%; overflow: hidden; }
-.mrs-potm-t { display: flex; flex-direction: column; min-width: 0; }
+.mrs-potm { position: relative; overflow: hidden; isolation: isolate; }
+/* Vereinswappen schräg hinter dem Gesicht, am Kartenrand angeschnitten */
+.mrs-potm-crest { position: absolute; z-index: -1; left: -38px; top: 50%; width: 170px; height: 170px; line-height: 0; pointer-events: none;
+  transform: translateY(-50%) rotate(-14deg); opacity: 0.2; }
+.mrs-potm-f { position: relative; border-radius: 50%; overflow: hidden; }
+.mrs-potm-t { position: relative; display: flex; flex-direction: column; min-width: 0; }
 .mrs-potm-k { font-family: var(--font-display); font-weight: 600; font-size: 14px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--navy); opacity: 0.6; }
 .mrs-potm-n { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 1.1; text-transform: uppercase; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mrs-potm-s { font-size: 14px; color: var(--navy); opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
