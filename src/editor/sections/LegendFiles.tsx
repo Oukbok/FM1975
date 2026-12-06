@@ -18,7 +18,7 @@ export function StarFileBar({ ds, onChange }: P) {
   const mode = useRef<'merge' | 'replace'>('merge');
   const doExport = () => {
     const f = exportStars(ds, photos, new Date().toISOString().slice(0, 10));
-    downloadText('starspieler.json', JSON.stringify(f, null, 1), 'application/json;charset=utf-8');
+    downloadText('star-players.json', JSON.stringify(f, null, 1), 'application/json;charset=utf-8');
     setNote(`${f.legends.length} Starspieler exportiert${f.photos?.length ? `, ${f.photos.length} mit Bildern` : ''}.`);
   };
   const doImport = async (file?: File) => {

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Dataset, OriginData } from '../../data/dataset/schema';
 import { Col, Explain, FieldForm, SortTh, TableEditor, useSort } from '../TableEditor';
 import { NameErasEditor } from './NameEras';
+import { FACE } from '../../data/dataset/english';
 
 // =============================================================================
 // ALLGEMEIN, NAMEN, WIRTSCHAFT, GESCHICHTE
@@ -27,7 +28,7 @@ export function NamesSection({ ds, onChange }: P) {
         <TableEditor rows={n.origins} onChange={onChange} searchKeys={['id', 'nationality']}
           cols={[
             { key: 'id', label: 'ID', width: 90 }, { key: 'nationality', label: 'Nation', width: 70, hint: 'Kürzel, z. B. GER' },
-            { key: 'face', label: 'Ethnie (Vorgabe)', type: 'select', options: FACES, width: 130 },
+            { key: 'face', label: 'Ethnie (Vorgabe)', type: 'select', options: FACES, width: 130, csv: FACE },
             { key: 'first', label: 'Vornamen', type: 'list', width: 380 }, { key: 'last', label: 'Nachnamen', type: 'list', width: 380 },
           ]}
           makeRow={(): OriginData => ({ id: `herkunft${n.origins.length + 1}`, nationality: 'GER', face: 'mitteleuropa', first: [], last: [] })} />

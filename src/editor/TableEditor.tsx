@@ -40,6 +40,8 @@ export interface Col {
   emptyLabel?: string;
   /** Grauer Platzhalter im leeren Feld (z. B. „nach Laufbahn“). */
   placeholder?: (row: Record<string, unknown>) => string | undefined;
+  /** CSV-Datei englisch (Wunsch Pascal): Werte beim Export übersetzen (`en`), beim Import zurück (`de`), data/dataset/english.ts. */
+  csv?: { en: Record<string, string>; de: Record<string, string> };
 }
 
 export type SortState = { key: string; dir: 1 | -1 } | null;
@@ -251,7 +253,7 @@ export function TableEditor<T extends object>({
     setNote(bad ? `${n} geändert, ${bad} ungültig („${bulkVal}“).` : `${col.label} in ${n} Zeile(n) gesetzt.`);
     onChange();
   };
-  const exportCsv = () => downloadText(`${(csvName ?? title ?? 'tabelle').toLowerCase().replace(/[^a-z0-9äöüß]+/g, '-')}.csv`, toCsv(sel.length ? sel.map((i) => rows[i]) : idx.map((i) => rows[i]), cols));
+  const exportCsv = () => downloadText(`${(csvName ?? title ?? 'table').toLowerCase().replace(/[^a-z0-9äöüß]+/g, '-')}.csv`, toCsv(sel.length ? sel.map((i) => rows[i]) : idx.map((i) => rows[i]), cols));
   const importCsv = async (f?: File) => {
     if (!f) return;
     const text = await f.text();

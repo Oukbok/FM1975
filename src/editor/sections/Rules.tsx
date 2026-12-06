@@ -6,6 +6,7 @@ import { MarketingArea } from '../../data/marketing';
 import { TimelineEvent } from '../../data/timeline';
 import { JsonBlock } from '../JsonBlock';
 import { Col, Explain, TableEditor } from '../TableEditor';
+import { LEAGUE_GROUP, STAFF_GROUP } from '../../data/dataset/english';
 
 // =============================================================================
 // REGELN & EPOCHEN: Chronik, Ligen/Reformen, Einrichtungen, Mitarbeiter-Rollen,
@@ -46,7 +47,7 @@ export function TimelineSection({ ds, onChange }: P) {
 
 const DIV_COLS: Col[] = [
   { key: 'id', label: 'ID', width: 120 }, { key: 'tier', label: 'Ebene', type: 'number', width: 70 },
-  { key: 'group', label: 'Staffel', type: 'select', optional: true, width: 110, options: [
+  { key: 'group', label: 'Staffel', type: 'select', optional: true, width: 110, csv: LEAGUE_GROUP, options: [
     { value: 'nord', label: 'Nord' }, { value: 'sued', label: 'Süd' }, { value: 'nordost', label: 'Nordost' }, { value: 'west', label: 'West' },
     { value: 'suedwest', label: 'Südwest' }, { value: 'bayern', label: 'Bayern' }] },
   { key: 'name', label: 'Name', width: 180 }, { key: 'teamCount', label: 'Vereine', type: 'number', width: 80, hint: 'gerade Zahl' },
@@ -112,7 +113,7 @@ export function StaffSection({ ds, onChange }: P) {
       <TableEditor rows={ds.staff} onChange={onChange} searchKeys={['id', 'name']}
         cols={[
           { key: 'id', label: 'ID', width: 120 }, { key: 'name', label: 'Name', width: 170 },
-          { key: 'group', label: 'Bereich', type: 'select', options: STAFF_GROUPS, width: 120 },
+          { key: 'group', label: 'Bereich', type: 'select', options: STAFF_GROUPS, width: 120, csv: STAFF_GROUP },
           { key: 'unlockYear', label: 'Ab Jahr', type: 'number', width: 80 },
           { key: 'obsoleteYear', label: 'Bis Jahr', type: 'number', optional: true, width: 80 },
           { key: 'costClass', label: 'Kosten', type: 'select', options: COST, width: 70 },

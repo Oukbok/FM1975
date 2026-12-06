@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import type { Dataset } from '../src/data/dataset/schema';
 import { validateDataset } from '../src/data/dataset/schema';
+import { fromFileForm } from '../src/data/dataset/english';
 import { checkDataset } from '../src/editor/validate';
 
 const file = process.argv[2];
@@ -15,6 +16,7 @@ if (buf[0] === 0x1f && buf[1] === 0x8b) buf = gunzipSync(buf);
 let data: unknown;
 try { data = JSON.parse(buf.toString('utf8').replace(/^﻿/, '')); } catch (e) { console.log(`Not valid JSON: ${(e as Error).message}`); process.exit(1); }
 
+fromFileForm(data); // English file (version 2) → internal form; old German files stay as they are
 const base = validateDataset(data);
 for (const m of base) console.log(`ERROR   [Import] ${m}`);
 if (base.length) { console.log(`\n${base.length} import error(s) – the game would refuse this file.`); process.exit(1); }

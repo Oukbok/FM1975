@@ -31,7 +31,7 @@ hand the agent these files and it knows how to write a file the game accepts.
 Smaller jobs need no full file:
 
 - **Star players only:** the editor exchanges star player lists as their own file
-  (format `fm1975-starspieler`, see `examples/star-file.json`): Spieler › Starspieler › Regeln & Datei › Importieren.
+  (format `fm1975-stars`, see `examples/star-file.json`): Spieler › Starspieler › Regeln & Datei › Importieren.
 - **Crests only:** Bilder › Grafikpakete takes a ZIP of images named after the club ID
   (`eng-liverpool-rot.png`, later crests `eng-liverpool-rot@1999.png`) and exports the list of all club IDs.
 
