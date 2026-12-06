@@ -8,6 +8,7 @@
 // =============================================================================
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { countryAlive, countryFacts, countryRef, countryRep, nationInfo } from '../../game/countryProfile';
+import { countryRepValue } from '../../game/countryRepBoard';
 import { pyramidFromGame } from '../../game/leaguePyramid';
 import type { Game } from '../../game/state';
 import { InfoTip } from '../../ui/InfoTip';
@@ -35,6 +36,8 @@ export function CountryModal({ g, countryKey, zIndex, onClose, onBack, onGoto }:
   const pyramid = useMemo(() => pyramidFromGame(g), [g, g.season, today]); // eslint-disable-line react-hooks/exhaustive-deps
   const facts = countryFacts(g, c);
   const rep = countryRep(g, c);
+  // Ligaruf wie unter Wettbewerbe › International › Ruf (auch Übersee-Länder); sonst Richtwert des Profils.
+  const repVal = useMemo(() => countryRepValue(g, c.key) ?? rep?.rep ?? null, [g, c.key, rep]);
   const nat = nationInfo(g, c);
 
   // Escape schließt nur, wenn kein anderes Profil darüber liegt.
@@ -65,7 +68,7 @@ export function CountryModal({ g, countryKey, zIndex, onClose, onBack, onGoto }:
             {sub && <div className="cmx-land">{sub}</div>}
           </div>
           <div className="pp2-keyrow cmx-keys">
-            <div className="pp2-kv"><span>Ligaruf<InfoTip k="ligaruf" /></span><b className="pp2-big">{rep ? rep.rep.toFixed(0) : '–'}</b></div>
+            <div className="pp2-kv"><span>Ligaruf<InfoTip k="ligaruf" /></span><b className="pp2-big">{repVal != null ? repVal.toFixed(0) : '–'}</b></div>
             <div className="pp2-kv"><span>Fünfjahreswertung</span><b className="pp2-big">{rep?.rank ? `${rep.rank}.` : '–'}</b></div>
             <div className="pp2-kv"><span>Nationalteam</span><b className="pp2-big">{nat?.strength != null ? Math.round(nat.strength) : '–'}</b></div>
           </div>

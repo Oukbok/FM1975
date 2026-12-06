@@ -2226,6 +2226,8 @@ Das Land, in dem du spielst, wird nie verändert: Seine Vereine haben volle Kade
 ### Wo du ihn siehst
 Unter **Wettbewerbe › Liga** zeigt der Reiter „Ligen der Welt“ je Land die höchste Liga, den Spieltag (gespielt/gesamt), den Tabellenführer und den Ligaruf mit der Veränderung zur Vorsaison; der Hinweis daneben nennt den historischen Wert der Zeit. Ein Klick auf ein Land öffnet dessen Tabelle unter Wettbewerbe › Liga.
 
+Die ganze Rangliste steht unter **Wettbewerbe › International › Ruf**: alle Länder der Welt mit eigener Liga nach ihrem Ligaruf (derselbe Wert wie oben im Länderprofil), mit Platz der Vorsaison, Veränderung zur Vorsaison und über fünf Saisons, Kontinent, Platz in der Fünfjahreswertung (nur Europa) und der Nationalmannschaft (Stärke, Platz in der Weltrangliste). Oben rechts filterst du nach Kontinent, die Spaltenköpfe „± Vorj.“, „± 5 J.“ und „Nationalteam“ sortieren um. Ein Klick auf ein Land öffnet sein Länderprofil.
+
 ### Grundlage
 Die historische Kurve ist aus der Fünfjahreswertung je Jahrzehnt abgeleitet (z. B. 1975–79 Westdeutschland vor England und Belgien, 1991–95 Italien klar vorn, 1996–2000 Spanien vor Italien, 2004–08 England knapp vor Spanien, 2020–24 England vor Italien und Spanien) – grob übersetzt, keine Messwerte.`,
   },

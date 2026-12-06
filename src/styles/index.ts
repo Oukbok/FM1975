@@ -99,6 +99,7 @@ import './28-budget.css';
 import './28-pyramid.css';
 import './28-leaguerep.css';
 import './28-coef.css'; // Wettbewerbe › International › Fünfjahreswertung
+import './28-reprank.css'; // Wettbewerbe › International › Ruf
 import './28-country.css'; // Länderprofil (components/country/)
 import './28-natjob.css'; // Nationaltrainer: Seite, Widgets, Kopfleisten-Umschalter, Assistent
 import './28-faces.css';
