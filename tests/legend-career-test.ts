@@ -5,7 +5,7 @@
 // spätere Stationen gelten nicht, Jugendverein, Prüfung im Editor.
 // =============================================================================
 import { createNewGame } from '../src/game/newGame';
-import { BUILTIN_LEGENDS, LEGENDS, parseCareer, stationAt, checkCareer, type LegendDef } from '../src/data/legends';
+import { BUILTIN_LEGENDS, LEGENDS, completeLegends, parseCareer, stationAt, checkCareer, type LegendDef } from '../src/data/legends';
 import { legendIds } from '../src/game/legendsGame';
 import type { Game } from '../src/game/state';
 import { setBackstoryRules } from '../src/game/backstoryRules';
@@ -80,6 +80,13 @@ try {
   let bad = 0;
   for (const l of BUILTIN_LEGENDS) for (const e of checkCareer(l.career, l.birth, (id) => ids.has(id))) { if (bad++ < 10) fail(`${l.id}: ${e}`); }
   if (!bad) ok('eingebaute Laufbahnen fehlerfrei');
+  // Ältere Datensätze ohne Sterne/Laufbahn (Editor zeigte „–“): completeLegends ergänzt, geleerte Laufbahn bleibt leer.
+  const old = BUILTIN_LEGENDS.slice(0, 3).map((l) => { const c = JSON.parse(JSON.stringify(l)); delete c.stars; delete c.career; return c as LegendDef; });
+  old[2].career = [];
+  completeLegends(old);
+  if (old[0].stars !== BUILTIN_LEGENDS[0].stars || !old[0].career?.length) fail('completeLegends: Sterne/Laufbahn nicht ergänzt');
+  else if (old[2].career.length) fail('completeLegends: geleerte Laufbahn wieder gefüllt');
+  else ok('ältere Datensätze: Sterne und Laufbahnen ergänzt');
 }
 
 // --- 4) Erzeugte Vorgeschichte der übrigen Spieler --------------------------------

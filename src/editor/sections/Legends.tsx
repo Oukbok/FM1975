@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Dataset } from '../../data/dataset/schema';
 import { Col, Explain, FieldForm, TableEditor } from '../TableEditor';
-import { BUILTIN_LEGENDS, LEGEND_COUNTRIES, LEGEND_TYPES, STAR_STEPS, fitPotentialToStars, legendGamePot, starPotRange, type LegendDef } from '../../data/legends';
+import { BUILTIN_LEGENDS, LEGEND_COUNTRIES, completeLegends, LEGEND_TYPES, STAR_STEPS, fitPotentialToStars, legendGamePot, starPotRange, type LegendDef } from '../../data/legends';
 import { exportStars, importStars, starClubName, starClubOptions } from '../starIo';
 import { STAR_EXTRA, STARS_TARGET } from '../../data/starRules';
 import { downloadText } from '../csv';
@@ -41,6 +41,9 @@ export function clubsForCountry(ds: Dataset, country: string): { value: string; 
 export function LegendsSection({ ds, onChange }: P) {
   if (!Array.isArray(ds.legendsV2)) ds.legendsV2 = JSON.parse(JSON.stringify(BUILTIN_LEGENDS));
   const rows = ds.legendsV2!;
+  // Ältere Datensätze ohne Sterne/Laufbahnen: aus der eingebauten Liste ergänzen (sonst „–“ und keine Laufbahn).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (completeLegends(rows)) onChange(); }, [rows]);
   const [sel, setSel] = useState<number | null>(rows.length ? 0 : null);
   const cur = sel != null ? rows[sel] : undefined;
   // Sterne als Zahl speichern; Potenzial folgt in die Spanne der Sterne (types.ts `fitPotentialToStars`).
@@ -51,7 +54,7 @@ export function LegendsSection({ ds, onChange }: P) {
     { key: 'country', label: 'Land', type: 'select', options: COUNTRY_OPTS, width: 170 },
     { key: 'pos', label: 'Pos.', type: 'select', options: POS_OPTS, width: 66 },
     { key: 'stars', label: 'Sterne', type: 'select', options: STAR_OPTS, width: 92, hint: 'legt das Potenzial zum Karrierestart fest; 5 = Jahrhunderttalent' },
-    { key: 'club', label: 'Startverein', optional: true, width: 150, listId: STAR_CLUB_LIST, hint: 'Vereins-ID (Vorschläge beim Tippen); leer = nach den Regeln im Heimatland' },
+    { key: 'club', label: 'Startverein', optional: true, width: 150, listId: STAR_CLUB_LIST, placeholder: (r) => ((r as unknown as LegendDef).career?.length ? 'nach Laufbahn' : 'nach Regeln') , hint: 'Vereins-ID (Vorschläge beim Tippen); leer = Verein der Laufbahn zum Startjahr, ohne Laufbahn nach den Regeln im Heimatland' },
     { key: 'face', label: 'Ethnie', type: 'select', options: FACE_OPTIONS, optional: true, emptyLabel: 'automatisch', width: 120 },
   ];
   const make = (): LegendDef => ({
@@ -62,7 +65,7 @@ export function LegendsSection({ ds, onChange }: P) {
   });
   return (
     <div className="ed-section">
-      <Explain>Starspieler der Fußballgeschichte und eigene Starspieler (beliebig viele über „Hinzufügen“) erscheinen in jedem neuen Spielstand (Option beim Spielstart, Standard an) – still, ohne Nachricht oder Markierung. Dazu entstehen in jedem Jahrgang weltweit zufällige Starspieler. Unter <b>Erscheinen</b> legst du Jahr, Verein und Bedingungen fest (z. B. nur bei Ansehen ≥ 80, sonst zufällig). Mit 15 tauchen sie in der Jugend eines Vereins ihres Heimatlandes auf (Spieler aus Übersee wachsen unsichtbar auf und wechseln im üblichen Alter nach Europa), ältere spielen beim Spielstart schon bei passenden Vereinen. <b>Verein leer</b> = zufällig, Vereine mit besserer Jugendarbeit (meist 1. Liga) sind wahrscheinlicher. Die <b>Sterne</b> (0,5–5, halbe Schritte) legen das Potenzial zum Karrierestart fest ({STAR_TEXT}); <b>5 Sterne</b> = Jahrhunderttalent. Richtwerte nach Ligen: 3,5 ★ gute Erstligaspieler, 3 ★ Stammspieler einer 1. Liga, 2,5 ★ schwächere 1. Liga/Spitze 2. Liga, 2 ★ 2./3. Liga, 1,5 ★ 3./4. Liga, 1 ★ unterste Profi-/Regionalebene, 0,5 ★ Amateure. Unter 2,5 ★ wachsen sie eher bei Vereinen der passenden Ebene auf. Danach entwickelt er sich frei – Auf- und Abwertungen bleiben möglich. <b>Startverein</b> leer = er erscheint nach den Regeln in seinem Heimatland (die eingebaute Liste legt keine Vereine fest). Eigene Stars sind nicht begrenzt – jeder Eintrag erscheint mit seinen Sternen. Je Jahrgang entstehen zusammen mit der Liste rund {STARS_TARGET + STAR_EXTRA[0]} Starspieler: Stehen mehr Einträge eines Geburtsjahrgangs in der Liste, kommen entsprechend weniger zufällige dazu. Über <b>Exportieren/Importieren</b> lässt sich die ganze Liste als Datei weitergeben (wahlweise mit Spielerbildern). Die <b>Charakterwerte</b> (0–100) zeigt das Spielerprofil in fünf Stufen („sehr niedrig“ bis „sehr hoch“), Verletzungsanfälligkeit und Entwicklungstempo bleiben verdeckt (nur Einschätzung). Bitte nur erfundene Namen eintragen.</Explain>
+      <Explain>Starspieler der Fußballgeschichte und eigene Starspieler (beliebig viele über „Hinzufügen“) erscheinen in jedem neuen Spielstand (Option beim Spielstart, Standard an) – still, ohne Nachricht oder Markierung. Dazu entstehen in jedem Jahrgang weltweit zufällige Starspieler. Unter <b>Erscheinen</b> legst du Jahr, Verein und Bedingungen fest (z. B. nur bei Ansehen ≥ 80, sonst zufällig). Mit 15 tauchen sie in der Jugend eines Vereins ihres Heimatlandes auf (Spieler aus Übersee wachsen unsichtbar auf und wechseln im üblichen Alter nach Europa), ältere spielen beim Spielstart schon bei passenden Vereinen. <b>Verein leer</b> = zufällig, Vereine mit besserer Jugendarbeit (meist 1. Liga) sind wahrscheinlicher. Die <b>Sterne</b> (0,5–5, halbe Schritte) legen das Potenzial zum Karrierestart fest ({STAR_TEXT}); <b>5 Sterne</b> = Jahrhunderttalent. Richtwerte nach Ligen: 3,5 ★ gute Erstligaspieler, 3 ★ Stammspieler einer 1. Liga, 2,5 ★ schwächere 1. Liga/Spitze 2. Liga, 2 ★ 2./3. Liga, 1,5 ★ 3./4. Liga, 1 ★ unterste Profi-/Regionalebene, 0,5 ★ Amateure. Unter 2,5 ★ wachsen sie eher bei Vereinen der passenden Ebene auf. Danach entwickelt er sich frei – Auf- und Abwertungen bleiben möglich. <b>Startverein</b> leer = er spielt zum Startjahr beim Verein seiner <b>Laufbahn</b> (die eingebaute Liste hat für jeden Spieler die echte Laufbahn, im Feld steht dann „nach Laufbahn“); ohne Laufbahn erscheint er nach den Regeln in seinem Heimatland. Eigene Stars sind nicht begrenzt – jeder Eintrag erscheint mit seinen Sternen. Je Jahrgang entstehen zusammen mit der Liste rund {STARS_TARGET + STAR_EXTRA[0]} Starspieler: Stehen mehr Einträge eines Geburtsjahrgangs in der Liste, kommen entsprechend weniger zufällige dazu. Über <b>Exportieren/Importieren</b> lässt sich die ganze Liste als Datei weitergeben (wahlweise mit Spielerbildern). Die <b>Charakterwerte</b> (0–100) zeigt das Spielerprofil in fünf Stufen („sehr niedrig“ bis „sehr hoch“), Verletzungsanfälligkeit und Entwicklungstempo bleiben verdeckt (nur Einschätzung). Bitte nur erfundene Namen eintragen.</Explain>
       <StarFileBar ds={ds} onChange={onChange} />
       <BackstoryBar ds={ds} onChange={onChange} />
       <datalist id={STAR_CLUB_LIST}>{starClubOptions(ds, cur?.country ?? 'GER').map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</datalist>
@@ -95,7 +98,7 @@ function LegendForm({ ds, l, onChange }: { ds: Dataset; l: LegendDef; onChange: 
       <FieldForm obj={obj} onChange={onChange} cols={[
         { key: 'spawnYear', label: 'Erscheinungsjahr', type: 'number', optional: true, hint: 'leer = nach Alter (Deutschland ab 15 in der Jugend, Ausland mit 18–27 als Profi); sonst am 1. Juli dieses Jahres – unter 18 in die Jugend, sonst als Profi' },
         { key: 'stars', label: 'Sterne', type: 'select', options: STAR_OPTS, hint: `Potenzial zum Karrierestart ${potText(l)}` },
-        { key: 'club', label: 'Startverein', optional: true, listId: STAR_CLUB_LIST, hint: `${clubText(ds, l.club)}Vereins-ID aus der Liste (Heimatland zuerst, auch Auslandsvereine); leer = zufällig nach den Regeln (Jugend nach Ausbildungsqualität, Profis nach Ruf). Spieler aus Übersee wechseln im üblichen Alter dorthin.` },
+        { key: 'club', label: 'Startverein', optional: true, listId: STAR_CLUB_LIST, placeholder: (r) => ((r as unknown as LegendDef).career?.length ? 'nach Laufbahn' : 'nach Regeln') , hint: `${clubText(ds, l.club)}Vereins-ID aus der Liste (Heimatland zuerst, auch Auslandsvereine); leer = zufällig nach den Regeln (Jugend nach Ausbildungsqualität, Profis nach Ruf). Spieler aus Übersee wechseln im üblichen Alter dorthin.` },
         { key: 'since', label: 'Im Startverein seit', optional: true, hint: 'JJJJ-MM-TT; nur für Spieler, die schon zum Spielstart bei ihrem Verein spielen – erscheint im Spielerprofil › Historie als Beginn der ersten Station. Leer = passend zum Alter erzeugt.' },
         { key: 'clubIf.minRep', label: 'nur wenn Ansehen ≥', type: 'number', optional: true, hint: 'Ansehen des Vereins 0–100 im Erscheinungsjahr' },
         { key: 'clubIf.maxRep', label: 'nur wenn Ansehen ≤', type: 'number', optional: true },

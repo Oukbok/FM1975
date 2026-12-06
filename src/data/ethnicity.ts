@@ -81,8 +81,8 @@ export function foldName(s: string): string {
 interface NameRegister { objs: Origin[]; byLast: Map<string, Origin[]> }
 let register: NameRegister | null = null;
 
-/** Herkünfte, in deren Namensliste ein Nachname steht (Zwischenspeicher; neu bei geändertem Datensatz). */
-export function originsWithLast(last: string): Origin[] {
+/** Register aktuell halten (neu bei geändertem Datensatz/neuen Herkünften). */
+function currentRegister(): NameRegister {
   const objs = Object.values(ORIGINS);
   if (!register || register.objs.length !== objs.length || register.objs.some((o, i) => o !== objs[i])) {
     const byLast = new Map<string, Origin[]>();
@@ -93,7 +93,12 @@ export function originsWithLast(last: string): Origin[] {
     }
     register = { objs, byLast };
   }
-  return register.byLast.get(foldName(last)) ?? [];
+  return register;
+}
+
+/** Herkünfte, in deren Namensliste ein Nachname steht (Zwischenspeicher; neu bei geändertem Datensatz). */
+export function originsWithLast(last: string): Origin[] {
+  return currentRegister().byLast.get(foldName(last)) ?? [];
 }
 
 /** Ethnien (typische Gruppe der Herkünfte), zu denen ein Nachname gehört. */
@@ -123,15 +128,18 @@ function rngOf(seed: string): () => number {
 // zwischengespeichert (gebunden an das Namensregister: neuer Datensatz = neu gerechnet).
 const lastsCache = new WeakMap<NameRegister, Map<string, string[]>>();
 function heritageLasts(src: Origin, host: Origin, face: FaceGroup): string[] {
-  originsWithLast(''); // Register aktuell halten
-  let m = lastsCache.get(register!);
-  if (!m) { m = new Map(); lastsCache.set(register!, m); }
+  // Register einmal je Aufruf prüfen, danach direkt nachschlagen (die Prüfung je Nachname
+  // kostete beim Spielstart mehrere Sekunden: ≈ 175 000 Aufrufe × alle Herkünfte).
+  const reg = currentRegister();
+  let m = lastsCache.get(reg);
+  if (!m) { m = new Map(); lastsCache.set(reg, m); }
   const key = `${src.id}|${host.id}|${host.nationality}|${face}`;
   const hit = m.get(key);
   if (hit) return hit;
+  const with_ = (l: string) => reg.byLast.get(foldName(l)) ?? [];
   // Kein Nachname, der im Gastland zu einer anderen Ethnie gehört; am liebsten eindeutige.
-  const fit = src.last.filter((l) => !originsWithLast(l).some((o) => o.nationality === host.nationality && o.face !== face));
-  const own = fit.filter((l) => { const g = lastNameGroups(l); return g.size === 1 && g.has(face); });
+  const fit = src.last.filter((l) => !with_(l).some((o) => o.nationality === host.nationality && o.face !== face));
+  const own = fit.filter((l) => { const g = new Set(with_(l).map((o) => o.face)); return g.size === 1 && g.has(face); });
   const lasts = own.length ? own : fit.length ? fit : src.last;
   m.set(key, lasts);
   return lasts;

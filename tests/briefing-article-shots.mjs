@@ -59,7 +59,7 @@ for (const [w, h] of [[3840, 2160], [1920, 1080], [1366, 768]]) {
   if (await box()) errors.push(`${w}: Esc schließt nicht`);
   await page.locator('.bf2-card').first().click();
   await page.waitForTimeout(200);
-  if (await page.locator('.bf-modal').count()) errors.push(`${w}: Karte öffnet das ganze Briefing statt des Artikels`);
+  if (await page.locator('.bfw').count()) errors.push(`${w}: Karte öffnet das ganze Briefing statt des Artikels`);
   await shot('3-karte');
   await page.mouse.click(5, Math.round(h / 2));
   await page.waitForTimeout(200);

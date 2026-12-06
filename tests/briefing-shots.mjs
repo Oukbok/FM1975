@@ -1,6 +1,7 @@
 // Screenshots des Saison-Briefings: Popup (alle Reiter) zu Spielbeginn und das Archiv
 // Zentrale › Briefing; mit SAVE=… zusätzlich eine spätere Saison aus dem Archiv.
 //   npm run build && node tests/briefing-shots.mjs [ausgabeordner]
+//   Test-Vorlage (Spiel laden › Test-Vorlagen): TPL=50 node tests/briefing-shots.mjs
 //   Spätere Saison: DUMP=test-output/briefing/save.txt node scripts/sim.mjs 21
 //                   SAVE=test-output/briefing/save.txt node tests/briefing-shots.mjs
 import { createServer } from 'node:http';
@@ -11,7 +12,7 @@ import { closeBudget, skipIntro, startNewGame } from './newgame-flow.mjs';
 
 const outDir = process.argv[2] || 'test-output/briefing';
 await mkdir(outDir, { recursive: true });
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain', '.webp': 'image/webp' };
 const server = createServer(async (req, res) => {
   let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (path.endsWith('/')) path += 'index.html';
@@ -28,17 +29,17 @@ await page.goto(`http://127.0.0.1:${server.address().port}/`);
 const shot = (n) => page.screenshot({ path: `${outDir}/${n}.png` });
 
 async function modalTabs(prefix) {
-  await page.waitForSelector('.bf-modal');
-  const n = await page.locator('.bf-tabs .tab').count();
+  await page.waitForSelector('.bfw');
+  const n = await page.locator('.bfw-tab').count();
   for (let i = 0; i < n; i++) {
-    await page.locator('.bf-tabs .tab').nth(i).click();
+    await page.locator('.bfw-tab').nth(i).click();
     await page.waitForTimeout(200);
-    const label = (await page.locator('.bf-tabs .tab').nth(i).innerText()).replace(/\d+/g, '').trim().replace(/[^A-Za-zÄÖÜäöü]+/g, '_');
+    const label = (await page.locator('.bfw-tab').nth(i).innerText()).replace(/\d+/g, '').trim().replace(/[^A-Za-zÄÖÜäöü]+/g, '_');
     await shot(`${prefix}_${i}_${label}`);
     // Aufklappbaren Bereich „Noch anders als heute“ zusätzlich offen zeigen.
     if (await page.locator('.bf-toggle').count()) { await page.locator('.bf-toggle').click(); await page.waitForTimeout(150); await shot(`${prefix}_${i}_${label}_offen`); }
   }
-  const over = await page.evaluate(() => { const b = document.querySelector('.bf-body'); return b ? b.scrollWidth - b.clientWidth : 0; });
+  const over = await page.evaluate(() => { const b = document.querySelector('.bfw-body'); return b ? b.scrollWidth - b.clientWidth : 0; });
   if (over > 2) errors.push(`${prefix}: waagerechter Überlauf ${over}px`);
 }
 
@@ -51,14 +52,24 @@ async function archive(prefix) {
   await shot(`${prefix}_archiv`);
 }
 
-if (process.env.SAVE) {
-  const raw = await readFile(process.env.SAVE, 'utf8');
-  await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
-  await page.reload();
-  await page.click('text=Spiel laden');
-  await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
-  await page.waitForTimeout(1500);
-  if (await page.locator('.bf-modal').count()) errors.push('Popup beim Laden geöffnet');
+if (process.env.SAVE || process.env.TPL) {
+  if (process.env.TPL) {
+    await page.click('text=Spiel laden');
+    await page.click(`.svb-row:has-text("Test ${process.env.TPL} Jahre") button:has-text("Laden")`);
+    await page.waitForSelector('.hd-nav-item', { timeout: 120000 });
+    await page.waitForTimeout(1500);
+    // Fenster nach dem Laden (z. B. Nachrichten) schließen
+    for (let k = 0; k < 5 && await page.locator('.pmw-close').count(); k++) { await page.locator('.pmw-close').first().click(); await page.waitForTimeout(400); }
+    await shot('tpl_geladen');
+  } else {
+    const raw = await readFile(process.env.SAVE, 'utf8');
+    await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
+    await page.reload();
+    await page.click('text=Spiel laden');
+    await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+    await page.waitForTimeout(1500);
+  }
+  if (await page.locator('.bfw').count()) errors.push('Popup beim Laden geöffnet');
   await archive('spaet');
   await page.locator('.bf2-link:has-text("Ganzes Briefing")').click();
   await modalTabs('spaet_popup');

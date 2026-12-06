@@ -85,9 +85,9 @@ for (const save of SAVES) {
     const whole = page.locator('button:has-text("Ganzes Briefing")').first();
     if (await whole.count()) {
       await whole.click(); await page.waitForTimeout(500);
-      const n = await page.locator('.bf-modal .bf-tabs .tab').count();
+      const n = await page.locator('.bfw .bfw-tab').count();
       for (let t = 0; t < n; t++) {
-        const tab = page.locator('.bf-modal .bf-tabs .tab').nth(t);
+        const tab = page.locator('.bfw .bfw-tab').nth(t);
         const name = (await tab.innerText()).trim();
         if (/Gesellschaft|Politik|Alltag|Kultur/.test(name)) continue;
         await tab.click();

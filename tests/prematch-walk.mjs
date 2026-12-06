@@ -18,7 +18,7 @@ export async function walkToPrematch(page, label, maxSec = 150, abort = async (m
   while (Date.now() - t < maxSec * 1000) {
     if (await visible('.pm-root')) { console.log(`${label}: Vorschau nach ${Math.round((Date.now() - t) / 1000)} s (${seen.join(' → ') || 'ohne Fenster'})`); return seen; }
     if (await visible('.si-stage')) { saw('Briefing-Auftakt'); await skipIntro(page); continue; }
-    if (await visible('.bf-modal')) { saw('Briefing'); await tryClick('.bf-modal .bf-continue'); await page.waitForTimeout(300); continue; }
+    if (await visible('.bfw')) { saw('Briefing'); await tryClick('.bfw .bf-continue'); await page.waitForTimeout(300); continue; }
     if (await visible('.bud-modal')) { saw('Budget'); await tryClick('.bud-modal .bud-confirm'); await page.waitForTimeout(300); continue; }
     if (await visible('.ft-modal')) { saw('Erstes Training'); await tryClick('.ft-modal button:has-text("Ohne Versprechen")'); await page.waitForTimeout(300); continue; }
     if (await visible('.dr-root')) {

@@ -87,7 +87,7 @@ for (let step = 0; step < 4000; step++) {
   };
   try {
     if (await has('.si-stage')) { await note('Briefing-Auftakt'); await skipIntro(page); tap('Briefing-Auftakt'); continue; }
-    if (await has('.bf-modal')) { await act('Briefing', '.si-window', '.bf-modal .bf-continue'); continue; }
+    if (await has('.bfw')) { await act('Briefing', '.bfw', '.bfw .bf-continue'); continue; }
     if (await has('.bud-modal')) { await act('Budget', '.bud-modal', '.bud-modal .bud-confirm'); continue; }
     if (await has('.ft-modal')) { await act('Erstes Training', '.ft-modal', '.ft-modal button:has-text("Ohne Versprechen")'); continue; }
     if (await has('.dr-root')) {

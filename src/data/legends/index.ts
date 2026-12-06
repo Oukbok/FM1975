@@ -42,3 +42,20 @@ export function legendById(id: string): LegendDef | undefined {
   byId = null; // Kennung wurde an Ort und Stelle geändert
   return LEGENDS.find((l) => l.id === id);
 }
+
+/**
+ * Ältere Datensätze (vor Sternen bzw. Laufbahnen gespeichert): fehlende Sterne und Laufbahnen aus der
+ * eingebauten Liste ergänzen (gleiche Kennung), sonst Sterne aus dem Potenzial. Eine bewusst geleerte
+ * Laufbahn (`career: []`) bleibt leer. Rückgabe: etwas ergänzt.
+ */
+export function completeLegends(list: LegendDef[]): boolean {
+  let n = 0;
+  const b = new Map(BUILTIN_LEGENDS.map((x) => [x.id, x]));
+  for (const l of list) {
+    if (!l || typeof l !== 'object') continue;
+    const o = b.get(l.id);
+    if (l.stars == null) { l.stars = o?.stars ?? starsOf(l); n++; }
+    if (l.career === undefined && o?.career?.length) { l.career = JSON.parse(JSON.stringify(o.career)); n++; }
+  }
+  return n > 0;
+}

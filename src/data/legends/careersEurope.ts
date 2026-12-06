@@ -143,6 +143,7 @@ export const CAREERS_EUROPE: Record<string, string> = {
   helguerasruiz: '1991-07-01 w_ct_arg_rac J|1994-07-01 w_ct_arg_rac|1997-01-01 esp-albacete|1997-07-01 ita-rom-rot-gelb 2.5m|1998-01-01 esp-barcelona-blau-weiss 4.5m|1999-07-01 esp-madrid-weiss 7.2m|2007-07-01 esp-valencia|2008-12-01 -',
   hendersley: '2008-07-01 eng-sunderland|2009-01-29 eng-coventry L|2009-04-06 eng-sunderland B|2011-07-01 eng-liverpool-rot 18m|2023-07-27 w_ct_ksa_ett 14m|2024-01-18 ned-amsterdam|2025-07-15 eng-london-brentford|2026-08-03 eng-london-west',
   henrion: '1993-01-01 fra-monaco J|1995-07-01 fra-monaco|1999-01-18 ita-turin-schwarz-weiss 12.5m|1999-08-03 eng-london-rot 16.1m|2007-07-01 esp-barcelona 24m|2010-07-14 w_ct_usa_nyr|2012-01-06 eng-london-rot L|2012-02-16 w_ct_usa_nyr B|2015-01-01 -',
+  hermeling: '1977-07-01 sui-zuerich-blau-weiss|1986-07-01 sui-neuenburg 480k|1990-07-01 sui-genf-granat|1992-07-01 sui-zuerich-blau-weiss|1993-07-01 sui-aarau|1994-07-01 -',
   hernaldo: '2007-07-01 esp-madrid-rot-weiss J|2014-07-01 esp-madrid-rot-weiss|2019-07-01 muc 80m|2023-07-09 fra-paris 45m',
   hernandino: '2007-07-01 esp-madrid-rot-weiss J|2015-07-01 esp-madrid-rot-weiss|2016-08-04 esp-vitoria L|2017-06-30 esp-madrid-rot-weiss B|2017-07-05 esp-madrid-weiss 24m|2018-08-10 esp-san-sebastian L|2019-06-30 esp-madrid-weiss B|2019-07-06 ita-mailand-rot-schwarz 22.8m|2025-07-10 w_ct_ksa_hil 25m',
   hernando: '1994-07-01 esp-barcelona J|1997-07-01 esp-barcelona|2015-07-01 w_ct_qat_sad|2019-07-01 -',

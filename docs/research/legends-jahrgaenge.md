@@ -52,7 +52,7 @@ einzelne Tage können abweichen; für das Spiel zählt vor allem das Jahr).
 | senorans | Juan Antonio Señor | Juanma Señorans | 1958-08-26 | ESP | ZM | 2,5 |
 | sansworth | Kenny Sansom | Kevin Sansworth | 1958-09-26 | ENG | LV | 3 |
 | madjerane | Rabah Madjer | Rachid Madjerane | 1958-12-15 | ALG | MS | 3,5 |
-| bellounes | Lakhdar Belloumi | Lahcen Bellounès | 1958-12-29 | ALG | OM | 3 |
+| hermeling | Heinz Hermann | Heiner Hermeling | 1958-03-28 | SUI | ZM | 3 |
 | gallegues | Ricardo Gallego | Roberto Gallegués | 1959-02-08 | ESP | DM | 2,5 |
 | chalaninho | Fernando Chalana | Filipe Chalaninho | 1959-02-10 | POR | LM | 3 |
 | demjanchuk | Anatoliy Demyanenko | Andrij Demjanchuk | 1959-02-19 | UKR | LV | 3 |

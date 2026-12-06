@@ -6,6 +6,7 @@
 import { topicMeta } from '../../../data/briefings';
 import type { EraTip, EraTipSet } from '../../../data/briefings/eraTips';
 import { SeasonTask, TASK_LEVEL_LABEL, TaskLevel } from '../../../game/seasonTasks';
+import Icon from '../../../components/Icon';
 import { MENU_STRUCTURE, Screen } from '../../../shell/navigation';
 
 /** „Kader › Verträge“ → Screen (null, wenn es die Seite nicht gibt). */
@@ -27,12 +28,17 @@ export function screenOfWhere(where?: string): Screen | null {
 
 export type Navigate = (where: string) => void;
 
+/** Beschriftung eines Sprungziels: nur der Unterpunkt („Kader › Verträge“ → „Verträge“), Wunsch Pascal 12/2026. */
+export function whereLabel(where: string): string {
+  return where.split('›').map((x) => x.trim()).filter(Boolean).pop() ?? where;
+}
+
 function JumpButton({ where, onNavigate }: { where?: string; onNavigate?: Navigate }) {
   if (!where) return null;
   const ok = !!onNavigate && !!screenOfWhere(where);
   return ok
-    ? <button className="si-jump" onClick={() => onNavigate!(where)} title={`Zu ${where}`}>{where} <span aria-hidden>›</span></button>
-    : <span className="si-where">{where}</span>;
+    ? <button className="si-jump" onClick={() => onNavigate!(where)} title={`Zu ${where}`}>{whereLabel(where)}<Icon name="navNext" size={13} /></button>
+    : <span className="si-where">{whereLabel(where)}</span>;
 }
 
 export function TaskList({ tasks, onNavigate, limit, empty }: { tasks: SeasonTask[] | null; onNavigate?: Navigate; limit?: number; empty?: string }) {
@@ -43,11 +49,10 @@ export function TaskList({ tasks, onNavigate, limit, empty }: { tasks: SeasonTas
     <ul className="si-tasks">
       {list.map((t) => (
         <li key={t.id} className={`si-task lv-${t.level}`}>
-          <span className="si-task-main">
-            <span className="si-task-head"><span className={`si-level lv-${t.level}`}>{TASK_LEVEL_LABEL[t.level]}</span><b>{t.title}</b></span>
-            <span className="si-task-text">{t.text}</span>
-            <JumpButton where={t.where} onNavigate={onNavigate} />
-          </span>
+          <span className={`si-level lv-${t.level}`}>{TASK_LEVEL_LABEL[t.level]}</span>
+          <b className="si-task-title">{t.title}</b>
+          <span className="si-task-text">{t.text}</span>
+          <JumpButton where={t.where} onNavigate={onNavigate} />
         </li>
       ))}
     </ul>
@@ -60,21 +65,19 @@ export function taskSummary(tasks: SeasonTask[]): string {
   return (['dringend', 'wichtig', 'tipp'] as TaskLevel[]).filter((l) => n(l)).map((l) => `${n(l)} ${TASK_LEVEL_LABEL[l].toLowerCase()}`).join(' · ');
 }
 
-/** Band „Typisch für diese Spielzeit“: kurze Karten (Überblick). */
-export function EraBand({ era, tips, onNavigate }: { era: EraTipSet; tips: EraTip[]; onNavigate?: Navigate }) {
+/** „Typisch für diese Spielzeit“ als Zeilen unter den Aufgaben (Überblick). */
+export function EraRows({ era, tips, onNavigate }: { era: EraTipSet; tips: EraTip[]; onNavigate?: Navigate }) {
   return (
-    <section className="si-era-band">
-      <h4 className="bf-sec-title">Typisch für diese Spielzeit <span className="si-era-name">{era.label}</span></h4>
-      <div className="si-era-cards">
-        {tips.slice(0, 4).map((t, i) => (
-          <article key={i} className="si-era-card">
-            <header><b>{t.title}</b></header>
-            <p>{t.inGame}</p>
-            <JumpButton where={t.where} onNavigate={onNavigate} />
-          </article>
-        ))}
-      </div>
-    </section>
+    <ul className="si-tasks si-era-rows">
+      {tips.slice(0, 4).map((t, i) => (
+        <li key={i} className="si-task lv-era">
+          <span className="si-level">Typisch {era.from}–{era.to < 2099 ? era.to : 'heute'}</span>
+          <b className="si-task-title">{t.title}</b>
+          <span className="si-task-text">{t.inGame}</span>
+          <JumpButton where={t.where} onNavigate={onNavigate} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -82,23 +85,24 @@ export function EraBand({ era, tips, onNavigate }: { era: EraTipSet; tips: EraTi
 export function TasksTab({ tasks, era, tips, onNavigate }: { tasks: SeasonTask[] | null; era: EraTipSet; tips: EraTip[]; onNavigate?: Navigate }) {
   return (
     <div className="si-tasks-tab">
-      <section>
-        <h4 className="bf-sec-title">Deine Aufgaben{tasks?.length ? <span className="bf-count">{tasks.length}</span> : null}</h4>
-        <TaskList tasks={tasks} onNavigate={onNavigate} />
+      <section className="bfw-box">
+        <h4 className="bfw-boxh">Deine Aufgaben{tasks?.length ? <span className="r">{taskSummary(tasks)}</span> : null}</h4>
+        <div className="bfw-boxb sb-keep"><TaskList tasks={tasks} onNavigate={onNavigate} /></div>
       </section>
-      <section>
-        <h4 className="bf-sec-title">Typisch für diese Spielzeit</h4>
-        <p className="bf-lead si-era-lead">{era.label} ({era.from}{era.to < 2099 ? `–${era.to}` : ' und später'})</p>
-        <div className="si-tips">
-          {tips.map((t, i) => (
-            <article key={i} className="si-tip">
-              <header><span className="bf-kicker">{topicMeta(t.topic).label}</span></header>
-              <h3>{t.title}</h3>
-              <p>{t.text}</p>
-              <div className="bf-ingame"><span><b>Für dich:</b> {t.inGame}</span></div>
-              <JumpButton where={t.where} onNavigate={onNavigate} />
-            </article>
-          ))}
+      <section className="bfw-box">
+        <h4 className="bfw-boxh">Typisch für diese Spielzeit<span className="r">{era.label} · {era.from}{era.to < 2099 ? `–${era.to}` : ' und später'}</span></h4>
+        <div className="bfw-boxb sb-keep">
+          <div className="si-tips">
+            {tips.map((t, i) => (
+              <article key={i} className="si-tip">
+                <span className="bfw-k">{topicMeta(t.topic).label}</span>
+                <h3>{t.title}</h3>
+                <p>{t.text}</p>
+                <p className="si-tip-you"><b>Für dich:</b> {t.inGame}</p>
+                <JumpButton where={t.where} onNavigate={onNavigate} />
+              </article>
+            ))}
+          </div>
         </div>
       </section>
     </div>

@@ -2,11 +2,13 @@
 // Saison-Briefing — Bausteine für Popup (BriefingModal) und Archiv (BriefingView)
 // =============================================================================
 import { useState } from 'react';
+import { briefingCardPhoto, briefingImageKey, briefingKindPhoto, briefingPhoto } from '../../../data/briefingImages';
 import { topicMeta } from '../../../data/briefings';
 import type { BriefingItem, DifferenceToToday } from '../../../data/briefings';
 import { formatMoneyShort } from '../../../engine/economy';
 import { CHANGE_KIND_META, GameChange, GameChangeKind } from '../../../game/briefingChanges';
 import Icon, { type IconName } from '../../../components/Icon';
+import { whereLabel } from './TasksPanel';
 import type { BriefingHighlight, BriefingSituation, DifferenceGroup, SeasonBriefing } from '../../../game/seasonBriefing';
 
 /** Foto oder ruhiger, gezeichneter Ersatz mit Themen-Symbol (Briefing-Seite und Artikel). */
@@ -20,21 +22,28 @@ export function BriefingPhoto({ src, icon, label, className = '' }: { src: strin
   );
 }
 
-/** Die 3–5 wichtigsten Punkte als Karten. */
-export function Highlights({ list, compact = false }: { list: BriefingHighlight[]; compact?: boolean }) {
-  if (!list.length) return <p className="bf-empty">Für diese Saison liegen noch keine Briefing-Texte vor.</p>;
+/** Foto zu einem Punkt des Überblicks: Ereignisfoto, Karte „Damals & heute“ bzw. Art „Neu im Spiel“. */
+export function highlightPhoto(b: SeasonBriefing, h: BriefingHighlight): string | null {
+  const item = [...b.football, ...b.society].find((x) => x.title === h.title);
+  if (item) return briefingPhoto(briefingImageKey(b.startYear, item.title), item.topic);
+  const diff = [...b.ended, ...b.started, ...b.lastSeason, ...b.differences.flatMap((g) => g.items)].find((d) => d.title === h.title);
+  if (diff) return briefingCardPhoto('diff', diff.title, diff.topic, b.startYear);
+  const change = b.inGame.find((c) => c.title === h.title);
+  return change ? briefingKindPhoto(change.kind) : null;
+}
+
+/** Überblick (Variante 6): Punkte als Zeilen mit Foto. */
+export function HighlightRows({ b }: { b: SeasonBriefing }) {
+  if (!b.highlights.length) return <p className="bf-empty">Für diese Saison liegen noch keine Briefing-Texte vor.</p>;
   return (
-    <ol className={`bf-hl ${compact ? 'compact' : ''}`}>
-      {list.map((h, i) => (
-        <li key={i} className="bf-hl-item">
-          <span className="bf-hl-main">
-            <span className="bf-kicker">{h.kicker}</span>
-            <span className="bf-hl-title">{h.title}</span>
-            <span className="bf-hl-text">{h.text}</span>
-          </span>
-        </li>
+    <div className="bfw-rows">
+      {b.highlights.map((h, i) => (
+        <div key={i} className="bfw-hl">
+          <BriefingPhoto src={highlightPhoto(b, h)} icon={h.icon} label={h.title} />
+          <div><span className="bfw-k">{h.kicker}</span><b>{h.title}</b><p>{h.text}</p></div>
+        </div>
       ))}
-    </ol>
+    </div>
   );
 }
 
@@ -63,7 +72,7 @@ export function Situation({ sit, year }: { sit?: BriefingSituation; year: number
 }
 
 /** Fußball- bzw. Gesellschaftspunkte als Karten mit Themen-Symbol. */
-export function ItemGrid({ items, empty }: { items: BriefingItem[]; empty: string }) {
+export function ItemGrid({ items, empty, year }: { items: BriefingItem[]; empty: string; year?: number }) {
   if (!items.length) return <p className="bf-empty">{empty}</p>;
   return (
     <div className="bf-items">
@@ -71,6 +80,7 @@ export function ItemGrid({ items, empty }: { items: BriefingItem[]; empty: strin
         const m = topicMeta(it.topic);
         return (
           <article key={i} className="bf-item">
+            {year != null && <BriefingPhoto src={briefingPhoto(briefingImageKey(year, it.title), it.topic)} icon={m.icon} label={it.title} />}
             <header><span className="bf-kicker">{m.label}</span></header>
             <h3>{it.title}</h3>
             <p>{it.text}</p>
@@ -165,7 +175,7 @@ export function ChangesTab({ list, first }: { list: GameChange[]; first: boolean
                 <div>
                   <b>{c.title}</b>
                   <p>{c.text}</p>
-                  {c.where && <span className="bf-where">{c.where}</span>}
+                  {c.where && <span className="bf-where">{whereLabel(c.where)}</span>}
                 </div>
               </div>
             ))}
