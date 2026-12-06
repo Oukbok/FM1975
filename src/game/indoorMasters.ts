@@ -13,7 +13,8 @@
 // Spiel) – gilt für die Anzeige UND die Auswahl des Masters-Feldes (`mastersRanking`).
 // Gesetzt von shell/GameShell.tsx über `setMastersScoring`; Sims/Tests: Schnitt.
 // =============================================================================
-import { INDOOR_FIRST_WINTER, INDOOR_LAST_WINTER, indoorPhase, MASTERS_FIRST_WINTER, MASTERS_LAST_WINTER, MASTERS_TEAMS } from '../data/indoorHistory';
+import { INDOOR_FIRST_WINTER, INDOOR_LAST_WINTER, MASTERS_FIRST_WINTER, MASTERS_LAST_WINTER, MASTERS_TEAMS } from '../data/indoorHistory';
+import { indoorPhaseFor, revivalNote } from './indoorMode';
 import { CalendarEngine } from '../engine/calendar';
 import { addResultToTour, tourRanking, type TourStat } from '../engine/indoor';
 import { isForeignId } from '../engine/world';
@@ -108,7 +109,9 @@ export function mastersEligible(id: string): boolean {
   return !isForeignId(id) && !id.startsWith('am') && !id.startsWith('ph-');
 }
 
-export function mastersHintOff(wy: number): string {
+export function mastersHintOff(wy: number, g?: Game): string {
+  const late = g ? revivalNote(g, wy) : null;
+  if (late) return late;
   if (wy < INDOOR_FIRST_WINTER) return `Hallenturniere mit Profis gibt es ab dem Winter ${INDOOR_FIRST_WINTER - 1}/${String(INDOOR_FIRST_WINTER % 100).padStart(2, '0')}, das Hallenfinale von ${MASTERS_FIRST_WINTER} bis ${MASTERS_LAST_WINTER}.`;
   if (wy > INDOOR_LAST_WINTER) return `Seit ${INDOOR_LAST_WINTER + 1} gibt es keine Hallenturniere mit Profis mehr; das Hallenfinale lief von ${MASTERS_FIRST_WINTER} bis ${MASTERS_LAST_WINTER}.`;
   if (wy < MASTERS_FIRST_WINTER) return `Ein Hallenfinale gibt es erst ab Januar ${MASTERS_FIRST_WINTER} (Winter ${MASTERS_FIRST_WINTER - 1}/${String(MASTERS_FIRST_WINTER % 100).padStart(2, '0')}). Bis dahin zählt hier die Wertung der Einladungsturniere: Turniersiege, dann Punkte.`;
@@ -134,12 +137,12 @@ function waiting(cur: IndoorWinter, have: Set<string>): string[] {
 
 export function mastersBoard(g: Game, cur: IndoorWinter | undefined, wy: number, name: (id: string) => string): MastersBoard {
   if (!cur) {
-    const ph = indoorPhase(wy);
-    if (ph === 'none') return { mode: 'none', year: wy, rows: [], cut: 0, hint: mastersHintOff(wy), stage: 'before', scoring };
+    const ph = indoorPhaseFor(g, wy);
+    if (ph === 'none') return { mode: 'none', year: wy, rows: [], cut: 0, hint: mastersHintOff(wy, g), stage: 'before', scoring };
     const pre = 'Die Hallensaison beginnt mit den Einladungen Anfang November.';
-    return { mode: ph === 'masters' ? 'masters' : 'season', year: wy, rows: [], cut: 0, stage: 'before', scoring, hint: ph === 'masters' ? `${pre} ${scoring === 'place' ? 'Danach bringt jedes Qualifikationsturnier Platzierungspunkte für das Hallenfinale.' : 'Danach zählt jedes Spiel der Qualifikationsturniere für das Hallenfinale.'}` : `${pre} ${mastersHintOff(wy)}` };
+    return { mode: ph === 'masters' ? 'masters' : 'season', year: wy, rows: [], cut: 0, stage: 'before', scoring, hint: ph === 'masters' ? `${pre} ${scoring === 'place' ? 'Danach bringt jedes Qualifikationsturnier Platzierungspunkte für das Hallenfinale.' : 'Danach zählt jedes Spiel der Qualifikationsturniere für das Hallenfinale.'}` : `${pre} ${mastersHintOff(wy, g)}` };
   }
-  if (cur.phase === 'none') return { mode: 'none', year: wy, rows: [], cut: 0, hint: mastersHintOff(wy), stage: 'before', scoring };
+  if (cur.phase === 'none') return { mode: 'none', year: wy, rows: [], cut: 0, hint: mastersHintOff(wy, g), stage: 'before', scoring };
   const wins = winsOf(cur);
   const byName = (a: string, b: string) => name(a).localeCompare(name(b), 'de');
 
@@ -150,7 +153,7 @@ export function mastersBoard(g: Game, cur: IndoorWinter | undefined, wy: number,
       .sort((x, y) => y.wins - x.wins || y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf);
     const rest = waiting(cur, new Set(rows.map((r) => r.id))).sort(byName).map(blank);
     const stage = rows.length ? 'tour' : 'before';
-    return { mode: 'season', year: wy, rows: [...rows, ...rest], cut: 0, hint: mastersHintOff(wy), stage, scoring };
+    return { mode: 'season', year: wy, rows: [...rows, ...rest], cut: 0, hint: mastersHintOff(wy, g), stage, scoring };
   }
 
   const ranked = mastersRanking(cur).map((s) => ofStat(s, wins.get(s.id) ?? 0));

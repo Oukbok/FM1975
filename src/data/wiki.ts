@@ -5173,7 +5173,7 @@ Jugendintegration). Sie zahlen über ihre Finanzen und bekommen rund ein Drittel
     id: 'indoor-football',
     category: 'calendar',
     title: 'Hallenfußball & Hallenfinale',
-    keywords: ['halle', 'hallenturnier', 'masters', 'hallenpokal', 'budenzauber', 'bande', 'westfalenhalle', 'olympiahalle', 'winterpause', 'platzierungspunkte', 'hallenruf', 'hallenspezialist', 'hallenkönige', 'hallentraining', 'gäste', 'ausland', 'wien', 'genf', 'paris', 'schweiz', 'five-a-side', 'six-a-side'],
+    keywords: ['halle', 'hallenturnier', 'masters', 'hallenpokal', 'budenzauber', 'bande', 'westfalenhalle', 'olympiahalle', 'winterpause', 'platzierungspunkte', 'hallenruf', 'hallenspezialist', 'hallenkönige', 'hallentraining', 'gäste', 'ausland', 'wien', 'genf', 'paris', 'schweiz', 'five-a-side', 'six-a-side', 'historisch', 'halb historisch', 'durchgängig', 'comeback', 'rückkehr'],
     body: `## Geschichte im Spiel
 - **1976–1987:** Einladungsturniere mit Vereinen der 1. Liga (Dortmund, Berlin, Stuttgart, München, Frankfurt) – ohne Endrunde.
 - **1988–2001: Hallenpokal.** Qualifikationsturniere (1988: 18, bis 1997: 16, ab 1998: 4), Wertung nach **Durchschnittspunkten je Spiel**
@@ -5181,6 +5181,21 @@ Jugendintegration). Sie zahlen über ihre Finanzen und bekommen rund ein Drittel
 - **Termine:** Hallenturniere gibt es erst, wenn die 1. Liga – und für den einzelnen Verein auch Pokal und Europapokal – in der Winterpause ist: frühestens zwei Tage nach dem letzten Pflichtspiel eines Teilnehmers, spätestens drei Tage vor seinem ersten danach (Artikel „Winterpause & Spielplan“). Wer im Dezember noch Europapokal spielt, wird erst danach eingeladen bzw. ersetzt. Heiligabend, 1. Weihnachtstag, Silvester und Neujahr sind hallenfrei. Die Tour-Turniere laufen bis kurz vor dem
   **Hallenfinale**, das wie historisch **Mitte Januar** stattfindet (Wochenende um den 13.1.); ohne Hallenfinale enden die Turniere Ende Januar – der Februar der langen Pausen gehört dem Trainingslager.
 - **2002–2004:** nur noch wenige Regionalturniere. **Danach findet in Deutschland nichts mehr statt** (Chronik: „Hallenfinale abgeschafft“).
+
+## Wahl beim Spielstart: Historisch, Halb historisch, Durchgängig
+Im Assistenten „Neues Spiel“ (Schritt **Letzte Einstellungen**, Box Spielwelt) legst du fest, wie lange es Hallenturniere in Deutschland gibt. Die Wahl gehört zum Spielstand und gilt bis zum Ende.
+- **Historisch** (Standard): wie oben – ab 2005 keine Hallenturniere mit Profis mehr.
+- **Halb historisch:** bis 2004 wie in echt. Danach kann der Hallenfußball **zurückkehren** – ein Sportsender braucht Winterprogramm, Fans wünschen sich den Budenzauber zurück, Veranstalter bieten Turniere für Nachwuchs und Rotation an. Frühestens drei Winter nach dem Aus wird jedes Jahr Anfang November neu entschieden; die Chance ist klein (etwa 5–14 % je Winter) und es braucht eine Winterpause, in der neben der Vorbereitung Platz ist. Ein Comeback beginnt mit **zwei Hallen-Cups**. Die **Nachfrage** steigt mit gut besetzten Turnieren und deinen Zusagen und sinkt mit ausgefallenen Turnieren, Absagen und der Gewöhnung. Ist sie hoch genug, kehrt im nächsten Winter das **Hallenfinale** zurück (vier Qualifikationsturniere wie ab 1998); lässt sie nach, gibt es wieder nur Hallen-Cups, und fällt sie zu tief, **schläft das Comeback ein** – ein neuer Anlauf ist später möglich. Jede Wende steht in den Nachrichten.
+- **Durchgängig:** Ab 1988 bleibt der Hallenpokal mit Qualifikationsturnieren und Hallenfinale **jeden Winter** im Kalender. Das Geld der Endrunde wächst nach 2001 mit der Wirtschaft.
+
+**Volle Kalender ab 2005** (Halb historisch und Durchgängig): Die Winterpause ist kurz, deshalb gelten für jeden Teilnehmer strengere Regeln als früher:
+- nur in einer Winterpause von mindestens **14 Tagen**;
+- nie in den **letzten 8 Tagen vor dem ersten Pflichtspiel** danach – das ist die Vorbereitung auf die Rückrunde;
+- nicht während eines **Wintertrainingslagers** (deines oder eines KI-Vereins; KI-Lager weichen umgekehrt den Hallentagen aus);
+- nicht rund um Spiele der **Klub-WM** oder anderer interkontinentaler Wettbewerbe (drei Tage Reise davor und danach);
+- nicht während eines **Turniers der Nationalmannschaften im Winter** und der Woche davor (WM 2022, WM 2034);
+- das Hallenfinale nur, wenn es wirklich frei liegt – sonst fällt es in diesem Winter aus.
+Die meisten Vereine schicken **Nachwuchs und Rotationsspieler**, Spitzenvereine fast nie die Stammelf; jeder Verein spielt höchstens ein Hallen-Cup bzw. zwei Qualifikationsturniere. Das Hallentraining (Baustein „Halle“) bleibt verfügbar, solange es Turniere gibt. Die Turniere im Ausland folgen immer ihrer Geschichte.
 
 ## Gäste aus dem Ausland
 Wie in der Wirklichkeit spielen in den deutschen Turnieren immer wieder **ausländische Profivereine als Gäste** mit – die Veranstalter füllten damit Hallen und Fernsehzeit, die Teilnahme der Vereine aus der 1. Liga war bis 1997 freiwillig, und viele Nachbarländer hatten selbst Winterpause. Belegt sind etwa Gäste aus Prag, Ostrau, Moskau, Tiflis, St. Petersburg, Brøndby, Malmö, Norrköping, Chorzów und Istanbul. Im Spiel kommen die Gäste aus der **1. Liga der Länder mit Winterpause** (Tschechoslowakei/Tschechien, Dänemark, Sowjetunion/Russland, Schweden, Polen, Türkei, Österreich, Schweiz, Niederlande, Ungarn, Jugoslawien …), auch aus dem **Ostblock vor 1989** – Gastspiele waren erlaubt. Ihre Hallenstärke ist die Stärke des Vereins in der Hintergrund-Welt, der Hallenkader (Namen im Textmodus, Klick auf den Teilnehmer) kommt aus dem Weltpool. In Tabellen, Spielplan und Show steht eine **Flagge** vor ihnen.

@@ -69,7 +69,7 @@ export function indoorPhase(winterYear: number): IndoorPhase {
 export interface IndoorVenue { city: string; hall: string; capacity: number; from?: number; until?: number }
 export const INDOOR_VENUES: IndoorVenue[] = [
   { city: 'Dortmund', hall: 'Westfalenhalle', capacity: 10000 },
-  { city: 'Berlin', hall: 'Deutschlandhalle', capacity: 9000 },
+  { city: 'Berlin', hall: 'Deutschlandhalle', capacity: 9000, until: 2010 },
   { city: 'Stuttgart', hall: 'Halle am Neckarpark', capacity: 9000, from: 1984 },
   { city: 'Stuttgart', hall: 'Killesberghalle', capacity: 5000, until: 1983 },
   { city: 'München', hall: 'Olympiahalle', capacity: 10000 },
@@ -110,8 +110,8 @@ export function mastersVenue(winterYear: number): IndoorVenue {
 }
 
 /** Anzahl der Turniere eines Winters. */
-export function tournamentCount(winterYear: number): number {
-  const ph = indoorPhase(winterYear);
+export function tournamentCount(winterYear: number, ph: IndoorPhase = indoorPhase(winterYear)): number {
+  // `ph` aus game/indoorMode.ts (Wahl beim Spielstart: nach 2004 auch „masters“/„regional“ möglich).
   if (ph === 'invitational') return winterYear < 1981 ? 3 : 4; // Annahme: wenige Einladungsturniere je Winter
   if (ph === 'masters') {
     if (winterYear === 1988) return 18; // [S1]
@@ -166,6 +166,8 @@ export const INDOOR_MINUTES = { group: 12, knockout: 20 };
  * ab Mitte der 90er zunehmend zweite und dritte Garnitur [S1][S5].
  */
 export function topClubEnthusiasm(winterYear: number): number {
+  // Nach 2004 nur mit Wahl „Durchgängig“/„Halb historisch“ (game/indoorMode.ts): volle Kalender, Annahme.
+  if (winterYear > INDOOR_LAST_WINTER) return 0.12;
   if (winterYear < 1988) return 0.85;
   if (winterYear < 1994) return 0.6;
   if (winterYear < 1998) return 0.4;
