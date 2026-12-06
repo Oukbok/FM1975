@@ -117,7 +117,8 @@
     "test:audit": "node scripts/build.mjs && node tests/audit.mjs",
     "test:walk": "node scripts/build.mjs && node tests/season-walk.mjs",
     "test:honours": "node scripts/run-ts.mjs tests/honours-test.ts",
-    "test:legends": "node scripts/run-ts.mjs tests/legends-test.ts && node scripts/run-ts.mjs tests/star-extra-checks.ts && node tests/legends-ui.mjs"
+    "test:legends": "node scripts/run-ts.mjs tests/legends-test.ts && node scripts/run-ts.mjs tests/star-extra-checks.ts && node tests/legends-ui.mjs",
+    "test:careers": "node scripts/run-ts.mjs tests/legend-career-test.ts"
   },
   "dependencies": {
     "fflate": "^0.8.2",

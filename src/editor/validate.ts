@@ -1,6 +1,7 @@
 // =============================================================================
 // Prüfungen des Editors (zusätzlich zu validateDataset aus dem Spiel).
 // =============================================================================
+import { checkCareer } from '../data/legends/career';
 import { attrKeyOf } from '../data/attrNames';
 import { Dataset, validateDataset } from '../data/dataset/schema';
 import { isFaceGroup } from '../data/faceGroups';
@@ -147,13 +148,14 @@ export function checkDataset(d: Dataset): Issue[] {
   const lids = new Set<string>(), lnames = new Set<string>();
   const west = new Set([...d.clubs.tier1, ...d.clubs.secondNord, ...d.clubs.secondSued].map((c) => c.id));
   const east = new Set([...d.clubs.ddrOberliga, ...d.clubs.ddrLiga].map((c) => c.id));
-  const starClubs = (d.legendsV2 ?? []).some((l) => l.club) ? starClubIds(d) : new Set<string>();
+  const starClubs = (d.legendsV2 ?? []).some((l) => l.club || l.career?.length) ? starClubIds(d) : new Set<string>();
   for (const l of d.legendsV2 ?? []) {
     const nm = `${l.firstName ?? ''} ${l.lastName ?? ''}`.trim() || l.id || '?';
     const A = 'Legenden';
     if (!l.id || !SLUG.test(l.id)) err(A, `${nm}: ID „${l.id ?? ''}“ – nur Kleinbuchstaben, Ziffern, _ und -.`, l.id);
     if (lids.has(l.id)) err(A, `ID „${l.id}“ doppelt.`, l.id);
     lids.add(l.id);
+    if (l.career?.length && l.birth) for (const m of checkCareer(l.career, l.birth, (id) => starClubs.has(id))) warn(A, `${nm}: Laufbahn – ${m}.`, l.id);
     if (!l.firstName?.trim() || !l.lastName?.trim()) err(A, `${l.id}: Vor- und Nachname fehlen.`, l.id);
     if (lnames.has(nm)) warn(A, `Name „${nm}“ doppelt.`, l.id);
     lnames.add(nm);

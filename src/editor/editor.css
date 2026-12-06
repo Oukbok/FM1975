@@ -426,3 +426,16 @@ button.ed-issue:hover .ed-issue-go { color: var(--accent); }
 /* Lange Tabellen: Rest per Knopf (TableEditor pageSize), Starspieler-Datei (Legends.tsx) */
 .ed-more { margin: 8px 0 8px 8px; }
 .ed-starfile { margin-bottom: 8px; }
+
+/* --- Laufbahn eines Starspielers (sections/LegendCareer.tsx) --- */
+.ed-career { display: flex; flex-direction: column; gap: 8px; }
+.ed-career-st { display: flex; flex-direction: column; gap: 4px; padding: 6px 0 8px; border-bottom: 1px solid var(--border-soft); }
+.ed-career-row { display: flex; gap: 6px; align-items: flex-end; }
+.ed-career-row > label { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; font-size: 11px; color: var(--text-3); }
+.ed-career-row > label.wide { flex: 2; }
+.ed-career-row > label.ed-career-yo { flex-direction: row; align-items: center; gap: 6px; flex: 0 0 auto; padding-bottom: 6px; }
+.ed-career-row > .ed-mini { flex-shrink: 0; margin-bottom: 4px; }
+.ed-career-name { font-size: 12px; color: var(--text-2); }
+.ed-backstory { border: 1px solid var(--border-soft); border-radius: var(--r-m); padding: 6px 10px; background: var(--panel); }
+.ed-backstory > summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--text-2); }
+.ed-backstory[open] { display: flex; flex-direction: column; gap: 8px; }
