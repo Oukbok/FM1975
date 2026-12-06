@@ -20,6 +20,8 @@ import './styles/world.css';
 import './styles/pool.css';
 import './styles/europe.css';
 import './styles/rules.css';
+import './styles/leagues.css';
+import './styles/origins.css';
 import './styles/start.css';
 import EditorApp from './EditorApp';
 

@@ -20,6 +20,8 @@ import { findWinterBreak } from '../engine/winterBreak';
 import { inEuroCup, mayPlayOn } from './euroFixture';
 import { cupPossible } from './fixtureWatch';
 import type { Game } from './state';
+import type { CampState } from './winterShared';
+import { MODERN_RULES, icBusyDays, nationalTournamentDay } from './indoorMode';
 
 export interface BreakWindow { from: string; to: string }
 
@@ -78,13 +80,46 @@ export class BreakCache {
   /**
    * Darf der Verein an `date` (und `days − 1` Folgetagen) in der Halle spielen?
    * Mit Liga: nur innerhalb seiner Winterpause. Ohne Liga: Abstand ≥ 2 Tage zu Pflichtspielen.
+   * `strict` (deutsche Turniere ab 2005, game/indoorMode.ts): volle Kalender – Pause lang genug,
+   * nicht in der Vorbereitung vor dem Rückrundenstart, nicht im Wintertrainingslager, nicht bei
+   * der Klub-WM und nicht während eines Turniers der Nationalmannschaften.
    */
-  fits(id: string, date: string, days = 1): boolean {
+  fits(id: string, date: string, days = 1, strict = false): boolean {
     const w = this.window(id);
     const end = CalendarEngine.addDays(date, days - 1);
+    if (strict && !this.modernOk(id, w, date, end)) return false;
     if (w) return date >= w.from && end <= w.to;
     if (!this.busy.has(id)) this.busy.set(id, pflichtDatesOf(this.g, id));
     return this.busy.get(id)!.every((d) => daysDiff(end, d) >= INDOOR_GAP_DAYS || daysDiff(d, date) >= INDOOR_GAP_DAYS);
+  }
+
+  private camps?: Map<string, Set<string>>;
+  private ic = new Map<string, Set<string>>();
+  private modernOk(id: string, w: BreakWindow | null, date: string, end: string): boolean {
+    if (w) {
+      if (daysDiff(w.from, w.to) + 1 < MODERN_RULES.minBreakDays) return false;
+      if (daysDiff(end, w.to) < MODERN_RULES.prepDays) return false;
+    }
+    const span: string[] = [];
+    for (let d = CalendarEngine.addDays(date, -1); d <= CalendarEngine.addDays(end, 1); d = CalendarEngine.addDays(d, 1)) span.push(d);
+    if (span.some(nationalTournamentDay)) return false;
+    if (!this.camps) {
+      // Wintertrainingslager der KI-Vereine (game/trainingCampGame.ts) und eigene Buchungen.
+      this.camps = new Map();
+      const st = (this.g as Game & { camps?: CampState }).camps;
+      const add = (cid: string, from: string, to: string) => {
+        const set = this.camps!.get(cid) ?? new Set<string>();
+        for (let d = from; d <= to; d = CalendarEngine.addDays(d, 1)) set.add(d);
+        this.camps!.set(cid, set);
+      };
+      for (const a of st?.ai ?? []) if (a.clubId && a.season === 'winter' && !a.applied) add(a.clubId, a.start, a.end);
+      for (const b of st?.bookings ?? []) if (!b.done) add(this.g.managedClubId, b.start, b.end);
+    }
+    const camp = this.camps.get(id);
+    if (camp && span.some((d) => camp.has(d))) return false;
+    if (!this.ic.has(id)) this.ic.set(id, icBusyDays(this.g, id));
+    const ic = this.ic.get(id)!;
+    return !span.some((d) => ic.has(d));
   }
 }
 

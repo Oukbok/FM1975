@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { ClubLink } from '../../../components/club/ClubLink';
 import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
 import { MASTERS_FIRST_WINTER, MASTERS_LAST_WINTER } from '../../../data/indoorHistory';
+import { indoorModeOf } from '../../../game/indoorMode';
 import { indoorShort } from '../../../game/indoorGame';
 import { hallKings, hallSpecialistAt, hallSpecialistNote, isHallSpecialist, type HallKingSort } from '../../../game/indoorRecords';
 import type { Game } from '../../../game/state';
@@ -52,7 +53,7 @@ function MastersList({ g, st }: { g: Game; st: IndoorState }) {
           <span className="meta" data-nolink>{h.city}</span>
         </div>
       ))}
-      {!list.length && <div className="dnote">Noch keine Endrunde in deinem Spiel – das Hallenfinale gibt es von {MASTERS_FIRST_WINTER} bis {MASTERS_LAST_WINTER}.</div>}
+      {!list.length && <div className="dnote">Noch keine Endrunde in deinem Spiel – {indoorModeOf(g) === 'always' ? <>das Hallenfinale gibt es ab {MASTERS_FIRST_WINTER} jeden Winter.</> : indoorModeOf(g) === 'semi' ? <>das Hallenfinale gibt es von {MASTERS_FIRST_WINTER} bis {MASTERS_LAST_WINTER} und vielleicht wieder bei einem Comeback.</> : <>das Hallenfinale gibt es von {MASTERS_FIRST_WINTER} bis {MASTERS_LAST_WINTER}.</>}</div>}
     </div>
   );
 }

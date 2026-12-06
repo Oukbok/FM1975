@@ -66,7 +66,7 @@ export interface TierRow {
   /** Mannschaften je Staffel; null = regional verschieden. */
   teams: number | null;
 }
-interface TierEra { from: number; tiers: [TierRow, TierRow, TierRow, TierRow] }
+export interface TierEra { from: number; tiers: [TierRow, TierRow, TierRow, TierRow] }
 
 const t = (name: string, groups: number, teams: number | null): TierRow => ({ name, groups, teams });
 
@@ -173,8 +173,27 @@ const RUS: TierEra[] = [
   { from: 2023, tiers: [t('Premier-Liga', 1, 16), t('Erste Liga', 1, 18), t('Vtoraya Liga A', 2, 10), t('Vtoraya Liga B', 4, 16)] },
 ];
 
-/** Länder mit Strukturdaten, Schlüssel = Ländercode aus data/world/countries.ts. */
-const BY_CC: Record<string, TierEra[]> = { eng: ENG, esp: ESP, ita: ITA, fra: FRA, ger: GER, ned: NED, bel: BEL, por: POR, urs: URS, rus: RUS };
+/** Eingebaute Strukturdaten, Schlüssel = Ländercode aus data/world/countries.ts. */
+const BUILTIN: Record<string, TierEra[]> = { eng: ENG, esp: ESP, ita: ITA, fra: FRA, ger: GER, ned: NED, bel: BEL, por: POR, urs: URS, rus: RUS };
+/** Wirksame Strukturdaten (eingebaut + Datensatz-Feld `leagueTiers`, Editor › Ligasystem & Reformen). */
+let BY_CC: Record<string, TierEra[]> = { ...BUILTIN };
+
+const cloneEras = (e: TierEra[]): TierEra[] => JSON.parse(JSON.stringify(e));
+/** Eingebaute Epochen eines Landes (Kopie) oder null. */
+export const builtinTierEras = (cc: string): TierEra[] | null => (BUILTIN[cc] ? cloneEras(BUILTIN[cc]) : null);
+/** Alle Länder mit eingebauten Strukturdaten. */
+export const builtinTierCountries = (): string[] => Object.keys(BUILTIN);
+/**
+ * Datensatz: Epochen je Land ersetzen die eingebauten (ein Land ohne eingebaute Daten bekommt so seine
+ * 3./4. Ebene, wenn es in der Länderwertung weit genug oben steht). null = nur eingebaute Daten.
+ */
+export function setLeagueTierOverrides(over: Record<string, TierEra[]> | null | undefined): void {
+  BY_CC = { ...BUILTIN };
+  for (const [cc, eras] of Object.entries(over ?? {})) {
+    if (!Array.isArray(eras) || !eras.length) continue;
+    BY_CC[cc] = cloneEras(eras).sort((a, b) => a.from - b.from);
+  }
+}
 
 /** Ebene 1–4 des Landes in der Saison mit Startjahr `year` (null = keine Strukturdaten). */
 export function historicTiers(cc: string, year: number): TierRow[] | null {

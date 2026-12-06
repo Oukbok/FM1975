@@ -68,44 +68,6 @@ export function TimelineSection({ ds, onChange }: P) {
   );
 }
 
-const DIV_COLS: Col[] = [
-  { key: 'id', label: 'ID', width: 120 }, { key: 'tier', label: 'Ebene', type: 'number', width: 70 },
-  { key: 'group', label: 'Staffel', type: 'select', optional: true, width: 110, csv: LEAGUE_GROUP, options: [
-    { value: 'nord', label: 'Nord' }, { value: 'sued', label: 'Süd' }, { value: 'nordost', label: 'Nordost' }, { value: 'west', label: 'West' },
-    { value: 'suedwest', label: 'Südwest' }, { value: 'bayern', label: 'Bayern' }] },
-  { key: 'name', label: 'Name', width: 180 }, { key: 'teamCount', label: 'Vereine', type: 'number', width: 80, hint: 'gerade Zahl' },
-];
-
-export function LeaguesSection({ ds, onChange }: P) {
-  const [sel, setSel] = useState<number | null>(null);
-  const reform = sel != null ? ds.leagues.reforms[sel] : undefined;
-  const fixGroup = (rows: DivisionTarget[]) => { for (const r of rows) if (r.group === undefined) r.group = null; };
-  const ch = () => { fixGroup(ds.leagues.base); ds.leagues.reforms.forEach((r) => fixGroup(r.targetStructure)); onChange(); };
-  return (
-    <div className="ed-section">
-      <Explain>Die Ligapyramide zum Start und ihre Reformen. Jede Reform beschreibt die <b>vollständige</b> Struktur ab ihrer Saison. Auf- und Abstiege beim Übergang regelt das Spiel. Die vier eingebauten Reformen (<code>reform-1981-…</code>, <code>-1991-</code>, <code>-1994-</code>, <code>-2008-</code>) haben eigene Übergangsregeln, die über die Reform-ID verknüpft sind – behalte diese IDs, wenn du sie anpasst. Reformen mit eigener ID bauen die Pyramide derzeit noch nicht um (nur normaler Auf- und Abstieg).</Explain>
-      <div className="ed-sec">Startstruktur 1975/76</div>
-      <TableEditor rows={ds.leagues.base} cols={DIV_COLS} onChange={ch}
-        makeRow={(): DivisionTarget => ({ id: 'tier3', tier: 3, group: null, name: '3. Liga', teamCount: 18 })} />
-      <div className="ed-sec">Reformen (Zeile wählen, um die Zielstruktur zu bearbeiten)</div>
-      <TableEditor rows={ds.leagues.reforms} onChange={ch} selected={sel} onSelect={setSel} searchKeys={['reformId', 'title']}
-        cols={[
-          { key: 'reformId', label: 'ID', width: 90 }, { key: 'effectiveSeason', label: 'Ab Saison', width: 90 },
-          { key: 'title', label: 'Titel', width: 220 }, { key: 'description', label: 'Beschreibung', type: 'longtext', width: 300 },
-          { key: 'qualificationRule', label: 'Qualifikation', type: 'longtext', width: 260 },
-        ]}
-        makeRow={(): LeagueReform => ({ reformId: `reform_${ds.leagues.reforms.length + 1}`, effectiveSeason: '2030/31', title: 'Neue Reform', description: '', affectedTiers: [], qualificationRule: '', targetStructure: ds.leagues.base.map((d) => ({ ...d })) })} />
-      {reform && <>
-        <div className="ed-sec">Zielstruktur: {reform.title}</div>
-        <TableEditor rows={reform.targetStructure} cols={DIV_COLS} onChange={ch}
-          makeRow={(): DivisionTarget => ({ id: `div${reform.targetStructure.length + 1}`, tier: 3, group: null, name: 'Neue Liga', teamCount: 18 })} />
-        <div className="ed-hint">Betroffene Ebenen (für die Chronik):</div>
-        <JsonBlock value={reform.affectedTiers} rows={2} onApply={(v) => { reform.affectedTiers = Array.isArray(v) ? v.map(Number) : []; onChange(); }} />
-      </>}
-    </div>
-  );
-}
-
 export function FacilitiesSection({ ds, onChange }: P) {
   return (
     <RecordPage<FacilityData> memoKey="facilities" csvName="facilities" rows={ds.facilities as FacilityData[]} onChange={onChange} listTitle="Einrichtungen" noun={['Einrichtung', 'Einrichtungen']}

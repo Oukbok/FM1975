@@ -4,7 +4,7 @@
    ============================================================================= */
 .ed-eu-list .c-n { width: 82px; } .ed-eu-list .c-t { width: 120px; }
 .ed-eu-list .num { text-align: right; }
-.ed-eu-list tr.ed-eu-fixed td { font-weight: 600; background: var(--ed-paper); }
+.ed-eu-ro { display: flex; align-items: center; height: 32px; padding: 0 9px; border: 1px solid var(--ed-line); border-radius: var(--r-s); color: var(--text-2); }
 .ed-eucard .ed-chead-crest { width: 64px; }
 .ed-eucard .ed-cbody { padding-bottom: 48px; }
 .ed-eu-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }

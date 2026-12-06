@@ -1,6 +1,7 @@
 import { InfoTip } from '../../ui/InfoTip';
 import { DIFF_DE, type NewGameDraft } from './draft';
 import { Toggle } from './parts';
+import { INDOOR_MODES } from '../../game/indoorMode';
 
 // Schritt „Feinschliff“: Schwierigkeit + Spielsysteme (bisherige Einstellungen des Assistenten).
 // Spieltempo ist bewusst nicht wählbar (Wunsch Pascal: 800 ms, im Spiel unter Einstellungen).
@@ -37,6 +38,16 @@ export function StepOptions({ d, set }: { d: NewGameDraft; set: (p: Partial<NewG
           <Toggle id="futureRules" on={d.futureRules} onChange={(v) => set({ futureRules: v })} tip="zukunftsregeln" label="Zukünftige Regeländerungen"
             text="Ab 2027/28 erfundene, aber plausible Regeln wie Zeitstrafe oder sechs Wechsel. Aus: Es bleibt bei den Regeln von heute." />
         </div>
+        <h3 className="ng-h ng-h-gap">Hallenturniere <InfoTip k="hallenModus" /></h3>
+        <div className="ng-indoor" role="radiogroup" aria-label="Hallenturniere">
+          {INDOOR_MODES.map((m) => (
+            <button key={m.id} type="button" role="radio" aria-checked={d.indoorMode === m.id} data-indoor={m.id}
+              className={`rad ng-indoor-opt ${d.indoorMode === m.id ? 'on' : ''}`} onClick={() => set({ indoorMode: m.id })}>
+              <span className="ng-indoor-txt"><b>{m.label}</b><small>{m.text}</small></span>
+            </button>
+          ))}
+        </div>
+        {d.country !== 'ger' && <p className="ng-note">Gilt für die Hallenturniere in Deutschland. Turniere in anderen Ländern folgen ihrer Geschichte.</p>}
       </section>
       <section className="ng-panel">
         <h3 className="ng-h">Einstieg</h3>

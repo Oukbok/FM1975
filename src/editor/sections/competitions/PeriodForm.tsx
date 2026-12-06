@@ -9,7 +9,7 @@ import type { CompPeriod } from '../../../data/competitions/overrides';
 import { baseValues, TROPHY_SHAPES, type CompDef, type CompValues } from '../../../data/competitions/registry';
 import type { Dataset } from '../../../data/dataset/schema';
 import type { TrophyShape } from '../../../game/trophyCabinet';
-import { TrophyArt } from '../../../views/club/trophies/TrophyArt';
+import { TrophyImage } from '../../../views/club/trophies/TrophyImage';
 import { photoToDataUrl } from '../../store';
 import { EuroFormatEditor, SlotsEditor } from './EuroParts';
 import { seasonLabel } from './model';
@@ -66,10 +66,10 @@ function TrophyPart({ p, base, onSet }: { p: CompPeriod; base: CompValues; onSet
       <div className="ed-comp-box-head"><b>Trophäe</b><span className="ed-badge good">Vitrine & Spielplan</span></div>
       <div className="ed-comp-trophy-row">
         <div className="ed-comp-trophy">
-          {p.trophyImg ? <img src={p.trophyImg} alt="" /> : shape ? <TrophyArt shape={shape} /> : <span className="ed-hint">keine Trophäe</span>}
+          {shape ? <TrophyImage shape={shape} img={p.trophyImg} /> : p.trophyImg ? <img src={p.trophyImg} alt="" /> : <span className="ed-hint">keine Trophäe</span>}
         </div>
         <div className="ed-comp-trophy-ctl">
-          <Pick label="Gezeichnete Form" value={p.trophy as TrophyShape | undefined} std={base.trophy ?? undefined}
+          <Pick label="Form (Foto)" value={p.trophy as TrophyShape | undefined} std={base.trophy ?? undefined}
             opts={TROPHY_SHAPES.map((t) => [t.key, t.label])} onSet={(v) => onSet('trophy', v)} />
           <div className="ed-row">
             <button className="ed-btn" data-act="trophy-upload" onClick={() => file.current?.click()}>{p.trophyImg ? 'Bild ersetzen' : 'Eigenes Bild hochladen'}</button>

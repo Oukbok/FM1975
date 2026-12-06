@@ -1,0 +1,27 @@
+/* =============================================================================
+   Editor › Ligasystem & Reformen (Umbau 12/2026): Länderliste + Karteikarte je Land (Ebene 1/2 aus den
+   Weltdaten, Ebene 3/4 je Epoche, Größe der 1. Liga der übrigen Länder, deutsche Pyramide mit Reformen).
+   ============================================================================= */
+.ed-lg-list .c-t { width: 140px; }
+.ed-lg-list .ed-tag { margin-left: 6px; }
+.ed-lgcard .ed-chead-crest { width: 64px; }
+.ed-lgcard .ed-chead-s { display: flex; align-items: center; gap: 8px; }
+.ed-lgcard .ed-cbody { padding-bottom: 48px; }
+.ed-lgcard .ed-explain { margin-bottom: 10px; }
+.ed-lgcard table.ed-table { table-layout: fixed; width: 100%; margin-bottom: 8px; }
+.ed-lgcard .c-y { width: 96px; } .ed-lgcard .c-n { width: 84px; } .ed-lgcard .c-t { width: 130px; } .ed-lgcard .c-x { width: 40px; }
+.ed-lgcard td { padding: 4px 6px; }
+.ed-lgcard .ed-in { width: 100%; }
+.ed-lgcard .num { text-align: right; }
+.ed-lgcard td.x { text-align: right; }
+.ed-lgcard .ed-ib { width: 26px; height: 26px; }
+.ed-lg-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.ed-lg-acts .b3 { width: auto; }
+.ed-lg-reforms { display: flex; flex-wrap: wrap; gap: 8px; }
+.ed-lg-rf { all: unset; display: flex; flex-direction: column; gap: 2px; min-width: 150px; max-width: 220px; padding: 8px 12px; border: 1px solid var(--ed-line); border-radius: var(--r-s); cursor: pointer; }
+.ed-lg-rf b { font-family: var(--font-display); font-size: 17px; font-weight: 600; color: var(--text); }
+.ed-lg-rf span { font-size: 12.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-lg-rf:hover { border-color: var(--border); }
+.ed-lg-rf.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.ed-lg-rf:focus-visible { outline: 2px solid var(--focus-ring); }
+.ed-lg-sub { margin: 16px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }

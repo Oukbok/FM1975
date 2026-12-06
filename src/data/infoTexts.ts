@@ -292,6 +292,11 @@ export const INFO_TEXTS = {
     text: 'Von 1976 bis 2004 gab es im Winter Hallenturniere. Eine Zusage bringt Antrittsgeld, Prämien und – in der eigenen Stadt – etwas Fan-Stimmung, kostet aber deutlich Frische und birgt Verletzungsrisiko.',
     wiki: 'indoor-football',
   },
+  hallenModus: {
+    title: 'Hallenturniere',
+    text: 'Historisch: Hallenturniere wie in echt – Einladungsturniere ab 1976, ein Hallenfinale von 1988 bis 2001, danach laufen sie aus; ab 2005 keine mehr. Halb historisch: genauso, doch später kann der Hallenfußball zurückkehren – erst mit einzelnen Hallen-Cups, bei voller Halle wieder mit Hallenfinale, bei Absagen schläft er wieder ein. Durchgängig: Das Hallenfinale bleibt jeden Winter. Ab 2005 passen sich die Turniere den vollen Kalendern an: nur in einer ausreichend langen Winterpause, nie in der Vorbereitung vor dem Rückrundenstart, nie im Wintertrainingslager, bei der Klub-WM oder während eines Turniers der Nationalmannschaften – und die meisten Vereine schicken Nachwuchs und Rotationsspieler. Gilt für die Turniere in Deutschland; Turniere im Ausland folgen ihrer Geschichte.',
+    wiki: 'indoor-football',
+  },
   hallenWertung: {
     title: 'Hallenfinal-Wertung',
     text: 'Historisch zählt der Schnitt aller Spiele der Qualifikationsturniere (Ø Punkte je Spiel, dann Tordifferenz je Spiel, dann Tore) – ein starkes Turnier kann reichen. In den Einstellungen kannst du stattdessen Platzierungspunkte je Turnier wählen (Sieger 10, Zweiter 7, Dritter 5, Vierter 4, dahinter 3/2/1; Gleichstand nach Schnitt). Die besten 8 Vereine der beiden oberen Ligen fahren zum Hallenfinale; wer verzichtet oder noch ein Pflichtspiel hat, macht Platz für Nachrücker. Ohne Hallenfinale (vor 1988, nach 2001) zählen Turniersiege, dann Punkte.',

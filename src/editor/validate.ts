@@ -1,5 +1,5 @@
 import { isAmateurRegion } from '../data/dataset/amateurPools';
-import { COUNTRY_BY_CC } from '../data/world/countries';
+import { COUNTRY_BY_CC, COUNTRY_BY_KEY } from '../data/world/countries';
 // =============================================================================
 // Prüfungen des Editors (zusätzlich zu validateDataset aus dem Spiel).
 // =============================================================================
@@ -85,13 +85,27 @@ export function checkDataset(d: Dataset): Issue[] {
   // Europa: Starter der ersten Saison müssen existieren.
   const fsg = d.europe.firstSeasonGerman;
   for (const k of ['ec', 'cwc', 'uefa'] as const) {
-    for (const id of fsg[k]) if (!all.has(id)) err('Europa', `Deutscher Starter „${id}“ (${k}) ist kein Verein des Datensatzes.`, '@german');
+    for (const id of fsg[k]) if (!all.has(id)) err('Europa', `Deutscher Starter „${id}“ (${k}) ist kein Verein des Datensatzes.`, 'Deutschland');
   }
   // Europapokal-Starter 1975/76 (`europe.clubs`) und Ligagrößen/Städte der Länder wirken nicht mehr
   // (Ligen und Europapokal kommen aus den Weltdaten) – keine Prüfung, der Editor zeigt sie nicht.
   for (const [k, list] of Object.entries(d.europe.trends ?? {})) {
-    if (!d.europe.countries.some((x) => x.name === k)) warn('Europa', `Entwicklung für unbekanntes Land „${k}“.`, k);
+    if (!d.europe.countries.some((x) => x.name === k) && !COUNTRY_BY_KEY[k]) warn('Europa', `Entwicklung für unbekanntes Land „${k}“.`, k);
     if (Array.isArray(list)) for (const [y] of list) if (!Number.isFinite(y) || y < 1960 || y > 2100) warn('Europa', `${k}: Jahr ${y} der Entwicklung ist unplausibel.`, k);
+  }
+
+  // Ligastruktur je Land (Ebene 3/4, Länder mit nur 1. Liga).
+  for (const [cc, eras] of Object.entries(d.leagueTiers ?? {})) {
+    const land = COUNTRY_BY_CC[cc]?.name ?? cc;
+    const seen = new Set<number>();
+    for (const e of eras ?? []) {
+      if (seen.has(e.from)) err('Ligasystem', `${land}: Zeitraum ab ${e.from} doppelt.`, cc);
+      seen.add(e.from);
+      for (const r of e.tiers ?? []) if (!(r.groups >= 1) || (r.teams != null && r.teams < 4)) warn('Ligasystem', `${land} ab ${e.from}: ${r.name} mit ${r.groups} Staffeln zu ${r.teams ?? '–'} Mannschaften ist unplausibel.`, cc);
+    }
+  }
+  for (const [cc, list] of Object.entries(d.leagueSizes ?? {})) {
+    for (const [y, n] of list ?? []) if (n < 4 || n > 30) warn('Ligasystem', `${cc}: 1. Liga ab ${y} mit ${n} Vereinen ist unplausibel.`, cc);
   }
 
   // Jahre plausibel.

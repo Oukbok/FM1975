@@ -31,7 +31,7 @@ import { campCohesion } from './cohesionGame';
 import { campHarmony } from './harmonyGame';
 import { Game, bumpMorale } from './state';
 import {
-  CampBooking, CampSeason, campState, competitiveDays, daysBetween, ownIndoorDays, summerWindow, winterWindow,
+  CampBooking, CampSeason, campState, competitiveDays, daysBetween, indoorState, ownIndoorDays, summerWindow, winterWindow,
 } from './winterShared';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -242,13 +242,36 @@ function planAiCamps(g: Game, s: CampSeason, w: { from: string; to: string }, to
   const lateFrom = s === 'winter' ? CalendarEngine.addDays(w.to, -28) : today;
   const from = lateFrom > today ? lateFrom : today;
   const span = Math.max(0, daysBetween(from, w.to).length - len);
+  // Hallentage je Verein (game/indoorGame.ts) – das Lager weicht ihnen aus.
+  const indoor = new Map<string, Set<string>>();
+  const cur = s === 'winter' ? indoorState(g).current : undefined;
+  if (cur?.season === g.season) {
+    for (const t of [...cur.tournaments, ...(cur.abroad ?? []), ...(cur.masters ? [cur.masters] : [])]) {
+      if (t.done) continue;
+      for (const id of t.clubIds) {
+        const set = indoor.get(id) ?? new Set<string>();
+        for (let i = 0; i < t.days; i++) set.add(CalendarEngine.addDays(t.date, i));
+        indoor.set(id, set);
+      }
+    }
+  }
   for (const c of leagueClubs(g)) {
     if (c.id === g.managedClubId) continue;
     const pick = aiCampChoice(s, year, c.reputation, c.finances.balance, scale, rng, {
       style: c.coach?.style, philosophy: c.coach?.philosophy, obligation: campObligation(g, c, s),
     });
     if (!pick) continue;
-    const start = CalendarEngine.addDays(from, Math.floor(rng() * (span + 1)));
+    let start = CalendarEngine.addDays(from, Math.floor(rng() * (span + 1)));
+    // Keine Doppelbelegung mit Hallenturnieren des Vereins (Tag davor/danach frei): Lager verschieben.
+    const hall = indoor.get(c.id);
+    if (hall) {
+      const clash = (st0: string) => daysBetween(CalendarEngine.addDays(st0, -1), CalendarEngine.addDays(st0, len)).some((d) => hall.has(d));
+      if (clash(start)) {
+        const alt = Array.from({ length: span + 1 }, (_, i) => CalendarEngine.addDays(from, i)).find((d) => !clash(d));
+        if (!alt) continue;
+        start = alt;
+      }
+    }
     const end = CalendarEngine.addDays(start, len - 1);
     // Unterklassige Vereine reisen deutlich günstiger (Bus, Sportschule, kürzer) – sonst
     // fräße das Lager in Liga 3/4 bis zu 10 % des Umsatzes.
