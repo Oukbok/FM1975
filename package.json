@@ -71,6 +71,7 @@
     "test:texts": "node scripts/run-ts.mjs tests/text-audit.ts",
     "test:realnames": "node scripts/run-ts.mjs tests/realnames-test.ts",
     "test:rules": "node scripts/run-ts.mjs tests/rule-changes-test.ts",
+    "test:staffvoices": "node scripts/run-ts.mjs tests/staff-voices-test.ts",
     "test:clubnames": "node scripts/run-ts.mjs tests/clubnames-test.ts",
     "test:matchtimes": "node scripts/run-ts.mjs tests/match-times-test.ts",
     "test:nationalcups": "node scripts/run-ts.mjs tests/national-cups-test.ts",
