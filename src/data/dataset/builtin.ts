@@ -4,7 +4,7 @@
 import { CLUB_SEEDS, SECOND_LIGA_NORD_SEEDS, SECOND_LIGA_SUED_SEEDS } from '../generate';
 import { DDR_LIGA_SEEDS, DDR_OBERLIGA_SEEDS } from '../ddr';
 import { CWC_CLUBS, EC_CLUBS, EURO_FIRST_SEASON_GERMAN, UEFA_CLUBS } from '../europe';
-import { COUNTRY_SEEDS, COUNTRY_SPLITS, COUNTRY_TRENDS, EURO_EXCLUSIONS } from '../worldSeed';
+import { COUNTRY_LEVELS, COUNTRY_SEEDS, COUNTRY_SPLITS, COUNTRY_TRENDS, EURO_EXCLUSIONS } from '../worldSeed';
 import { TIMELINE } from '../timeline';
 import { BASE_STRUCTURE, LEAGUE_REFORMS } from '../reforms';
 import { FACILITIES } from '../../engine/infrastructure';
@@ -48,7 +48,7 @@ export function snapshotCurrent(id: string, name: string): Dataset {
     crests: {},
     kits: {},
     europe: {
-      countries: COUNTRY_SEEDS, trends: COUNTRY_TRENDS, splits: COUNTRY_SPLITS, exclusions: EURO_EXCLUSIONS,
+      countries: COUNTRY_SEEDS, trends: COUNTRY_TRENDS, levels: COUNTRY_LEVELS, splits: COUNTRY_SPLITS, exclusions: EURO_EXCLUSIONS,
       clubs: [...EC_CLUBS, ...CWC_CLUBS, ...UEFA_CLUBS], firstSeasonGerman: EURO_FIRST_SEASON_GERMAN,
     },
     timeline: TIMELINE,

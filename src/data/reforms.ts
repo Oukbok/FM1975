@@ -347,7 +347,8 @@ export function structureForSeason(season: string): DivisionTarget[] {
   let bestYear = -1;
   for (const r of LEAGUE_REFORMS) {
     const ry = seasonStartYear(r.effectiveSeason);
-    if (ry <= y && ry > bestYear) { best = r.targetStructure; bestYear = ry; }
+    // Zwei Reformen in derselben Saison (Datensatz verlegt z. B. 1981 auf 1978/79): die spätere der Liste gilt.
+    if (ry <= y && ry >= bestYear) { best = r.targetStructure; bestYear = ry; }
   }
   return best;
 }
@@ -355,7 +356,9 @@ export function structureForSeason(season: string): DivisionTarget[] {
 /** Die zur neuen Saison fällige, noch nicht angewandte Reform (oder null). */
 export function pendingReform(newSeason: string, appliedReforms: string[]): LeagueReform | null {
   const applied = new Set(appliedReforms);
-  return LEAGUE_REFORMS.find((r) => r.effectiveSeason === newSeason && !applied.has(r.reformId)) ?? null;
+  // Mehrere Reformen in derselben Saison: die letzte der Liste umfasst die früheren (season.ts merkt alle als angewandt vor).
+  const due = LEAGUE_REFORMS.filter((r) => r.effectiveSeason === newSeason && !applied.has(r.reformId));
+  return due[due.length - 1] ?? null;
 }
 
 // -----------------------------------------------------------------------------

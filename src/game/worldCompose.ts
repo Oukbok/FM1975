@@ -10,7 +10,7 @@
 import { CLUB_SEEDS, ClubSeed, SECOND_LIGA_NORD_SEEDS, SECOND_LIGA_SUED_SEEDS, SecondLigaSeed } from '../data/generate';
 import { DDR_LIGA_SEEDS, DDR_OBERLIGA_SEEDS } from '../data/ddr';
 import { historicClubInfo } from '../data/history/historicClubs';
-import { COUNTRY_SEEDS, COUNTRY_TRENDS } from '../data/worldSeed';
+import { COUNTRY_LEVELS, COUNTRY_SEEDS, COUNTRY_TRENDS } from '../data/worldSeed';
 import { COUNTRY_BY_CC, countryExists, seasonLabelOf, WORLD_COUNTRIES } from '../data/world/countries';
 import { structureForSeason } from '../data/reforms';
 import { realClub, realClubName, worldSeason } from '../data/world/index';
@@ -35,11 +35,9 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 
 /** Grundniveau eines Landes im Jahr (Skala Vereinsstärke; Deutschland ≈ 68). */
 export function countryLevelOf(cc: string, year: number): number {
-  if (cc === 'ger') return 68;
-  if (cc === 'gdr') return 62;
   const def = COUNTRY_BY_CC[cc];
   const seed = COUNTRY_SEEDS.find((s) => s.name === def?.key);
-  let base = seed?.base;
+  let base = seed?.base ?? (def ? COUNTRY_LEVELS[def.key] : undefined);
   if (base == null) {
     // Nachfolgestaaten ohne Seed: Teilungs-Daten; sonst kleines Land.
     base = def?.successorOf ? 58 : 50;

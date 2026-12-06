@@ -288,8 +288,17 @@ export const TRAINING_BLOCKS: TrainingBlock[] = [
   },
 ];
 
+/**
+ * Hallentraining über 2004 hinaus (Wahl „Durchgängig“ bzw. Comeback bei „Halb historisch“,
+ * game/indoorMode.ts `syncIndoorMode` – gesetzt beim Laden, Spielstart und täglich).
+ */
+let hallBlockOpen = false;
+export function setHallBlockOpen(open: boolean): void { hallBlockOpen = open; }
+export const hallBlockIsOpen = (): boolean => hallBlockOpen;
+
 /** Ab wann ein Block im Trainingsplan zur Verfügung steht. */
 export function blockAvailable(b: TrainingBlock, year: number): boolean {
+  if (b.id === 'halle' && hallBlockOpen) return year >= (b.unlockYear ?? 0);
   return year >= (b.unlockYear ?? 0) && year <= (b.untilYear ?? 9999);
 }
 

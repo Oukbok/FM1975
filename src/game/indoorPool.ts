@@ -6,7 +6,7 @@
 // =============================================================================
 import { ddrBorderClosed } from './ddrHome';
 import { playerLevel, homeCountryKey, Game } from './state';
-import { GUEST_COUNTRIES, topClubEnthusiasm } from '../data/indoorHistory';
+import { GUEST_COUNTRIES, INDOOR_LAST_WINTER, topClubEnthusiasm } from '../data/indoorHistory';
 import type { IndoorSquad } from '../engine/indoor';
 import type { IndoorKind } from './winterShared';
 
@@ -105,6 +105,11 @@ export function aiSquad(g: Game, id: string, winterYear: number, rng: Rng): Indo
   const c = g.clubs[id];
   const rep = c?.reputation ?? 60;
   if (c?.coach?.philosophy === 'jugend' && rng() < 0.6) return 'youth';
+  // Volle Kalender ab 2005 (game/indoorMode.ts): kurze Pause, Belastung – vor allem Nachwuchs und Rotation.
+  if (winterYear > INDOOR_LAST_WINTER) {
+    if (rep >= 72) return rng() < 0.6 ? 'youth' : rng() < 0.8 ? 'mix' : 'stars';
+    return rng() < 0.35 ? 'youth' : rng() < 0.75 ? 'mix' : 'stars';
+  }
   const enth = topClubEnthusiasm(winterYear);
   if (rep >= 78) return rng() < enth ? 'stars' : rng() < 0.5 ? 'mix' : 'youth';
   return rng() < 0.55 + enth * 0.3 ? 'stars' : 'mix';

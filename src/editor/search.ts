@@ -14,7 +14,7 @@ export interface Hit { sec: Sec; target: Target; path: Path; value: string; labe
 const TOP: Record<string, Sec> = {
   meta: 'general', clubs: 'clubs', crests: 'clubs', kits: 'clubs', crestEras: 'clubs', europe: 'europe', timeline: 'timeline',
   leagues: 'leagues', facilities: 'facilities', staff: 'staff', marketing: 'marketing', names: 'names', legendsV2: 'legends', legends: 'legends', backstory: 'legends', formationEras: 'formations', playerPhotos: 'photos',
-  worldData: 'world', amateurPools: 'pool', poolTowns: 'pool', economy: 'economy', history: 'history', competitions: 'competitions',
+  worldData: 'world', amateurPools: 'pool', poolTowns: 'pool', economy: 'economy', history: 'history', competitions: 'competitions', leagueTiers: 'leagues', leagueSizes: 'leagues',
 };
 
 /** Wert am Pfad (Zahlen = Listenindex). */
@@ -44,12 +44,13 @@ export function targetFor(ds: Dataset, path: Path, text?: string): { sec: Sec; t
     else if (b === 'seasons') { t.tab = 'seasons'; t.year = Number(c); }
   }
   if (top === 'amateurPools') { t.cc = String(a); const town = at(ds, ['amateurPools', a, b, 'town']); if (typeof town === 'string') t.id = town; }
+  if (top === 'leagueTiers' || top === 'leagueSizes') t.cc = String(a);
   if (top === 'europe') {
-    if (a === 'splits') t.tab = 'splits';
-    else if (a === 'firstSeasonGerman') t.tab = 'german';
+    if (a === 'firstSeasonGerman') t.id = 'Deutschland';
     else if (a === 'countries' && typeof b === 'number') t.id = (at(ds, ['europe', 'countries', b, 'name']) as string) ?? t.id;
-    else if (a === 'trends') t.id = String(b);
+    else if (a === 'trends' || a === 'levels') t.id = String(b);
     else if (a === 'exclusions' && typeof b === 'number') t.id = (at(ds, ['europe', 'exclusions', b, 'country']) as string) ?? t.id;
+    else if (a === 'splits' && typeof b === 'number') t.id = (at(ds, ['europe', 'splits', b, 'from']) as string) ?? t.id;
   }
   if (top === 'competitions') {
     t.id = String(a);

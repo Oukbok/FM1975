@@ -4,6 +4,7 @@
 import { Difficulty, ManagerBackground, ManagerProfile, ManagerStyle, NewGameOptions } from '../../types';
 import { realismOptions, type Realism, type RealismScope } from '../../game/realism';
 import type { CSSProperties } from 'react';
+import type { IndoorMode } from '../../game/indoorMode';
 import { LEAGUES, LeagueKey, ClubPreview, leaguePreview, leaguesFor } from './clubPreview';
 
 export const STYLE_DE: Record<ManagerStyle, string> = { defensive: 'Defensiv', balanced: 'Ausgeglichen', attacking: 'Offensiv' };
@@ -36,6 +37,8 @@ export interface NewGameDraft {
   briefingIntro: boolean;
   /** Starspieler (game/legendsGame.ts), Standard an. */
   legends: boolean;
+  /** Hallenturniere (game/indoorMode.ts): historisch (Standard), halb historisch oder durchgängig. */
+  indoorMode: IndoorMode;
   mode: StartMode;
   /** Zufallssaat der Karriere-Angebote (fest ab Assistent-Start). */
   offerSeed: number;
@@ -167,6 +170,7 @@ export function gameOptions(d: NewGameDraft): NewGameOptions {
     managedClubId: d.clubId, manager: managerProfile(d), difficulty: d.difficulty, realisticSquads: true,
     injuriesEnabled: d.injuries, speedMs: NEW_GAME_SPEED_MS, datasetId: d.datasetId, ...realismOptions(d.realism, d.realismScope), legends: d.legends,
     ...(d.privateLife ? {} : { privateLife: false }),
+    ...(d.indoorMode && d.indoorMode !== 'historic' ? { indoorMode: d.indoorMode } : {}),
     ...(d.startYear !== 1975 ? { startYear: d.startYear } : {}),
     ...(d.country !== 'ger' ? { country: d.country } : {}),
     ...((d.nationalOn || d.nationalOnly) && d.nationalTeam ? { nationalTeam: d.nationalTeam, ...(d.nationalSackable ? {} : { nationalSackable: false }) } : {}),

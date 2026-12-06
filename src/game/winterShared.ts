@@ -96,6 +96,10 @@ export interface IndoorState {
   rec?: Record<string, IndoorRec>;
   /** Tage mit Hallentraining des eigenen Vereins (je Einheit ein Eintrag, die letzten 12; game/indoorRecords.ts). */
   drill?: string[];
+  /** Wahl beim Spielstart (game/indoorMode.ts): fehlt = historisch. */
+  mode?: import('./indoorMode').IndoorMode;
+  /** Comeback des Hallenfußballs nach 2004 (nur „Halb historisch“, game/indoorMode.ts). */
+  revival?: import('./indoorMode').IndoorRevival;
 }
 
 /** Hallen-Bilanz eines Spielers über alle Winter (Name/Verein gemerkt, auch nach dem Karriereende). */
