@@ -12,7 +12,7 @@ import { INFO_TEXTS, type InfoKey } from '../data/infoTexts';
 import { placeNear, uiScale } from './floating';
 import { localMoneyText } from '../engine/moneyText';
 import { _displayYear } from './format';
-import { cancelRest, claimHover, restAt } from './hoverRing';
+import { cancelRest, claimHover } from './hoverRing';
 
 let wikiOpener: ((articleId: string) => void) | null = null;
 /** Von GameShell gesetzt: öffnet das Wiki mit einem Artikel. Rückgabe = Abmelden. */
@@ -49,6 +49,7 @@ export function InfoTip({ k, title, text, wiki, className }: {
   const btn = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLDivElement>(null);
   const timer = useRef<number | undefined>(undefined);
+  const quiet = useRef(false); // nach Schließen per Klick erst nach Verlassen wieder öffnen
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [pos, setPos] = useState<{ left: number; top: number; s: number } | null>(null);
@@ -90,10 +91,15 @@ export function InfoTip({ k, title, text, wiki, className }: {
   }, [open, close]);
 
   if (!head && !body) return null;
-  // Hover: nach 0,5 s Ladekreis 1 s, dann Erklärung; Bewegung über dem „i“ bricht nicht ab (ui/hoverRing.ts, Wunsch Pascal 12/2026).
-  // Klick und Fokus öffnen weiter sofort.
-  const hoverIn = (e: React.MouseEvent) => { if (!claimHover(e.nativeEvent)) return; if (pinned || open) { window.clearTimeout(timer.current); return; } restAt(btn, e.clientX, e.clientY, () => setOpen(true)); };
-  const hoverOut = () => { cancelRest(btn); if (!pinned) later(() => setOpen(false), 160); };
+  // Hover: i-Symbole öffnen sofort, ohne Ladekreis (Regel Pascal 6.12.2026, gilt für alle „i“ im Spiel).
+  // Der Ladekreis (ui/hoverRing.ts) bleibt nur für übrige Hover-Erklärungen (RestTip, title-Attribute …).
+  const hoverIn = (e: React.MouseEvent) => {
+    if (!claimHover(e.nativeEvent) || quiet.current) return;
+    window.clearTimeout(timer.current);
+    cancelRest(); // einen laufenden Kreis der umgebenden Fläche stoppen
+    if (!open) setOpen(true);
+  };
+  const hoverOut = () => { quiet.current = false; if (!pinned) later(() => setOpen(false), 160); };
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
   return (
@@ -106,7 +112,7 @@ export function InfoTip({ k, title, text, wiki, className }: {
         onPointerDown={stop} onMouseDown={stop}
         onClick={(e) => {
           e.stopPropagation(); e.preventDefault();
-          cancelRest(btn); if (pinned) close(); else { window.clearTimeout(timer.current); setOpen(true); setPinned(true); }
+          if (pinned) { close(); quiet.current = true; } else { window.clearTimeout(timer.current); setOpen(true); setPinned(true); }
         }}>
         <span aria-hidden="true">i</span>
       </button>

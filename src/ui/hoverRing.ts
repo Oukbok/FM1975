@@ -4,8 +4,9 @@
 // 0,5 s neben dem Zeiger ein kleiner Kreis, der sich in 1 s füllt – danach öffnet
 // sich die Erklärung (zusammen 1,5 s) und bleibt, bis die Maus die Fläche verlässt.
 // Bewegung innerhalb der Fläche bricht nicht ab, der Kreis folgt dem Zeiger.
-// Gilt für alle Hover-Einblendungen: ui/RestTip.tsx, ui/InfoTip.tsx, ui/titleTips.ts
+// Gilt für Hover-Einblendungen: ui/RestTip.tsx, ui/titleTips.ts
 // (alle title-Attribute), Merkmale, Zustands-Symbole, Spieler-Infokarten.
+// Ausnahme: i-Symbole (ui/InfoTip.tsx) öffnen sofort ohne Kreis (Regel Pascal 6.12.2026).
 // Ein Kreis zugleich, als festes Element in document.body.
 // CSS `.hover-ring` in styles/28-icons.css, Tokens `--hover-ring-*` in 00-base.css.
 // =============================================================================
