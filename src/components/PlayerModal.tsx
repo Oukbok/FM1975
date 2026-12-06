@@ -17,6 +17,7 @@ import Icon from './Icon';
 import { clubAccent } from '../ui/clubAccent';
 import { preloadFace } from './PlayerAvatar';
 import ProfileHead from './player/ProfileHead';
+import ProfileBand from './player/ProfileBand';
 import ProfileTop from './player/ProfileTop';
 import SkillsPanel from './player/SkillsPanel';
 import { bestPositions } from './player/profileData';
@@ -145,6 +146,7 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
         <div className="pp2-grid">
           <ProfileHead p={v} club={club} tag={retired ? (p.leftAbroad ? 'Ins Ausland gewechselt' : 'Karriereende') : tag} best={best} sel={sel} onSelect={setSel} />
           <ProfileTop p={v} sel={sel} best={best.map((b) => b.pos)} onSelect={setSel} />
+          <ProfileBand p={v} />
           <SkillsPanel p={v} pos={sel} attr={active === 'dev' && devView.startsWith('attr:') ? devView.slice(5) : undefined} onAttr={isEstimated(v) ? undefined : pickAttr} />
           <div className="pp2-right">
             <nav className={`tabs pp-tabs pp2-tabs${tabs.length > 7 ? ' many' : ''}`}>
