@@ -1796,40 +1796,65 @@
 [data-fs][data-ui] .tax-sec { font-size: 20px; }
 
 /* 28-tactic-wizard.css */
-[data-fs] .twz-modal .mx-head h2 { font-size: 30px; }
+[data-fs] .twz-modal .mx-head h2 { font-size: 28px; }
 [data-fs] .twz-modal .mx-head .mx-sub { font-size: 17.6px; }
 [data-fs] .twz-foot .b3 { font-size: 17.6px; }
 [data-fs] .twz-foot-note { font-size: 17.6px; }
-[data-fs] .twz-step { font-size: 17.6px; }
-[data-fs] .twz-step .n { font-size: 17.6px; }
 [data-fs] .twz-sec { font-size: 17.6px; }
-[data-fs] .twz-big { font-size: 34px; }
-[data-fs] .twz-txt,
-[data-fs] .twz-lead { font-size: 17.6px; }
+[data-fs] .twz-txt { font-size: 17.6px; }
 [data-fs] .twz-note { font-size: 17.6px; }
-[data-fs] .twz-list { font-size: 17.6px; }
-[data-fs] .twz-list b.chg::after { font-size: 17.6px; }
-[data-fs] .twz-empty { font-size: 17.6px; }
-[data-fs] .twz-card .nm { font-size: 22px; }
-[data-fs] .twz-card .tx { font-size: 17.6px; }
-[data-fs] .twz-card .kv { font-size: 17.6px; }
-[data-fs] .twz-fd.big .pos-badge { font-size: 17.6px; }
-[data-fs] .twz-rec .fn { font-size: 22px; }
-[data-fs] .twz-rec .tx { font-size: 17.6px; }
-[data-fs] .twz-rec .fv { font-size: 17.6px; }
-[data-fs] .twz-rec .tag { font-size: 17.6px; }
-[data-fs] .twz-fc .fn { font-size: 17.6px; }
-[data-fs] .twz-fc .fs { font-size: 17.6px; }
-[data-fs] .twz-fc .fam { font-size: 17.6px; }
-[data-fs] .twz-means b { font-size: 21px; }
-[data-fs] .twz-means span { font-size: 17.6px; }
-[data-fs] .twz-tbl th { font-size: 17.6px; }
-[data-fs] .twz-tbl td { font-size: 17.6px; }
-[data-fs] .twz-tbl td.mt { font-size: 17.6px; }
-[data-fs] .twz-input { font-size: 17.6px; }
-[data-fs] .twz-curve .t { font-size: 17.6px; }
-[data-fs] .twz-curve .v { font-size: 26px; }
-[data-fs] .twz-rule { font-size: 17.6px; }
+[data-fs] .twz-tag { font-size: 15.5px; }
+[data-fs] .twz-ul li { font-size: 17.6px; }
+[data-fs] .twz-kv { font-size: 17.6px; }
+[data-fs] .twz-pm > div { font-size: 17.6px; }
+[data-fs] .twz-bx { font-size: 17.6px; }
+[data-fs] .twz-legend { font-size: 17.6px; }
+[data-fs] .twz-step .no { font-size: 17.6px; }
+[data-fs] .twz-step .t { font-size: 17.6px; }
+[data-fs] .twz-step .v { font-size: 17.6px; }
+[data-fs] .twz-sq { font-size: 17.6px; }
+[data-fs] .twz-squad .twz-kv { font-size: 17.6px; }
+[data-fs] .twz-idea .nm { font-size: 19px; }
+[data-fs] .twz-dh h3 { font-size: 28px; }
+[data-fs] .twz-lv { font-size: 17.6px; }
+[data-fs] .twz-two .twz-kv { font-size: 17.6px; }
+[data-fs] .twz-fm { font-size: 17.6px; }
+[data-fs] .twz-fm small { font-size: 15px; }
+[data-fs] .twz-shape .nm { font-size: 19px; }
+[data-fs] .twz-shape .sh { font-size: 17.6px; }
+[data-fs] .twz-shape .twz-ul li { font-size: 17.6px; }
+[data-fs] .twz-pair .twz-sec { font-size: 17.6px; }
+[data-fs] .shp-pos { font-size: 5.6px; }
+[data-fs] .shp-name { font-size: 6.1px; }
+
+/* 28-tactics-r4.css */
+[data-fs] .tsp-top .seg3 { font-size: 17.6px; }
+[data-fs] .tsp-f { font-size: 17.6px; }
+[data-fs] .tsp-hint { font-size: 17.6px; }
+[data-fs] .tix-h { font-size: 18px; }
+[data-fs] .tix-lab { font-size: 17.6px; }
+[data-fs] .tix-val { font-size: 27px; }
+[data-fs] .tix-room-note p { font-size: 17.6px; }
+[data-fs] .tix-room-ex { font-size: 17.6px; }
+[data-fs] .tov-h { font-size: 18px; }
+[data-fs] .tov-t { font-size: 19px; }
+[data-fs] .tov-kpis span { font-size: 17.6px; }
+[data-fs] .tov-kpis b { font-size: 30px; }
+[data-fs] .tov-kv { font-size: 17.6px; }
+[data-fs] .tov .twz-ul li { font-size: 17.6px; }
+[data-fs] .tov .twz-note { font-size: 17.6px; }
+[data-fs] .tip-modal .mx-head h2,
+[data-fs] .tpp-modal .mx-head h2 { font-size: 28px; }
+[data-fs] .tip-opt .nm { font-size: 19px; }
+[data-fs] .tip-opt .tx { font-size: 17.6px; }
+[data-fs] .tip-opt .lk { font-size: 17.6px; }
+[data-fs] .tip-top h3 { font-size: 30px; }
+[data-fs] .tip-room { font-size: 17.6px; }
+[data-fs] .tip-fx { font-size: 17.6px; }
+[data-fs] .tip-with { font-size: 17.6px; }
+[data-fs] .tip-foot > .b3 { font-size: 17.6px; }
+[data-fs] .tip-g .l { font-size: 15px; }
+[data-fs] .tip-g .v { font-size: 17.6px; }
 
 /* 28-staff.css */
 [data-fs] .sf-count { font-size: var(--fs-l); }

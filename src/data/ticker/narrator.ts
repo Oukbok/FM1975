@@ -5,6 +5,7 @@
 import type { MatchSim } from '../../engine/match/sim';
 import { onPitch, tacticsOf, type TeamState } from '../../engine/match/state';
 import { defStyleOf, effectiveTactics, markingOf } from '../../engine/tacticEra';
+import { defShapeFx } from '../../engine/defShape';
 import type { Side, SimEvent } from '../../engine/match/types';
 import { MENTALITY_LABEL, other, type Mentality } from '../../engine/match/types';
 import type { Club } from '../../types';
@@ -51,6 +52,8 @@ export function tacticKeys(T: TeamState, year: number, ball: boolean): string[] 
     k.push(markingOf(t, year) === 'zone' ? 'tac_zone' : 'tac_man');
     if (t.offsideTrap) k.push('tac_trap');
     if (t.counterPress) k.push('tac_cpress');
+    const sh = defShapeFx(t);
+    if (sh.back > 0 || sh.front < 0) k.push('tac_shape_deep'); else if (sh.front > 0) k.push('tac_shape_high');
   }
   return k;
 }

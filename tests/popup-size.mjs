@@ -217,12 +217,26 @@ for (const view of VIEWS) {
       await nav('Aufstellung', 'Taktik');
       await page.locator('[data-act="tactic-wizard"]').click({ timeout: 3000 });
     }, { steps: [
-      ['Spielidee', () => page.locator('.twz-card').first().click({ timeout: 1500 })],
-      ['Formation', () => page.locator('[data-act="wizard-next"]').click({ timeout: 1500 })],
-      ['Mit Ball', () => page.locator('[data-act="wizard-next"]').click({ timeout: 1500 })],
-      ['Gegen den Ball', () => page.locator('[data-act="wizard-next"]').click({ timeout: 1500 })],
-      ['Rollen', () => page.locator('[data-act="wizard-next"]').click({ timeout: 1500 })],
-      ['Einüben', () => page.locator('[data-act="wizard-next"]').click({ timeout: 1500 })],
+      ['Grundidee', () => page.locator('.twz-idea:not([disabled])').nth(2).click({ timeout: 1500 })],
+      ['Nur Empfohlene', () => page.locator('.twz-mid .seg3 button, .twz-mid [role="radio"]').nth(1).click({ timeout: 1500 })],
+      ['Offensiv', () => page.locator('[data-act="wizard-next"]').click({ timeout: 1500 })],
+      ['Formation wählen', () => page.locator('.twz-shape').nth(3).click({ timeout: 1500 })],
+      ['Liste scrollen', () => page.locator('.twz-shapes').evaluate((e) => { e.scrollTop = 9999; })],
+      ['Defensiv', () => page.locator('[data-act="wizard-next"]').click({ timeout: 1500 })],
+      ['Form gegen den Ball', () => page.locator('.twz-shape').nth(2).click({ timeout: 1500 })],
+    ] }],
+    ['taktik-anweisung', '.tip-modal', async () => {
+      await nav('Aufstellung', 'Taktik');
+      await page.locator('.tix[data-instr="pressing"] .tix-open').click({ timeout: 3000 });
+    }, { steps: [
+      ['Stufe wählen', () => page.locator('.tip-opt:not(.locked)').first().click({ timeout: 1500 })],
+      ['Andere Anweisung', () => page.locator('.tip-g').last().click({ timeout: 1500 })],
+    ] }],
+    ['taktik-spieler', '.tpp-modal', async () => {
+      await nav('Aufstellung', 'Taktik');
+      await page.locator('.tsp-pitch .shp-dot').nth(4).click({ timeout: 3000 });
+    }, { steps: [
+      ['Harmonie', () => page.locator('.tpp-modal .tax-tab[data-tab="harmonie"]').click({ timeout: 1500 })],
     ] }],
     ['stadion-umfeld', '.sv-pop', async () => {
       await nav('Verein', 'Stadion');

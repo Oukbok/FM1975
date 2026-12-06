@@ -174,4 +174,17 @@ export const TACTIC_TEXT: Grammar = {
     '{a} gewinnt den Ball hoch in der Hälfte von {o} – {p} zieht ab!', 'Die Abwehr von {o} ist offen, weil {tn} den Ball sofort zurückholt. {p}!', 'Sofort zurückerobert, sofort gefährlich: {p}!',
     '{a} lässt {d} nicht wegkommen, der Ball landet bei {p}.',
   ],
+  // --- Formation gegen den Ball (engine/defShape.ts) ----------------------
+  tac_shape_deep: [
+    'Gegen den Ball lässt sich bei {t} ein Mann mehr in die Kette fallen.', '{tn} stellt sich ohne Ball um: hinten wird es voller, vorn bleibt einer allein.',
+    'Kaum ist der Ball weg, ordnet sich {tn} in einer tieferen Form.', '{p} rückt bei Ballverlust zurück in die Abwehrreihe.', '{o} sucht die Lücke – {tn} macht hinten mit einem Mann mehr zu.',
+    'Ohne Ball steht {tn} anders als mit: dichter vor dem eigenen Strafraum.', 'Die Form gegen den Ball sitzt bei {t}: zwei Reihen, kaum Platz dazwischen.',
+    '{d} findet keinen Weg durch – {tn} verteidigt mit vielen Leuten hinten.', 'Bei Ballbesitz {o} wird aus der Offensive von {t} ein Block.', '{tn} zieht sich zusammen, sobald {o} den Ball hat.',
+  ],
+  tac_shape_high: [
+    'Gegen den Ball schiebt bei {t} ein Mann mehr nach vorn.', '{p} rückt bei Ballbesitz {o} sofort in die erste Reihe auf.',
+    '{tn} läuft {o} ohne Ball mit mehr Leuten an als mit Ball.', 'Sobald {o} den Ball hat, stehen bei {t} plötzlich mehr Leute vorn.', '{d} wird früh von zwei Spielern gestellt.',
+    'Die Form gegen den Ball von {t} ist auf Balleroberung vorn gebaut.', '{tn} stellt die Innenverteidiger von {o} mit zwei Leuten zu.',
+    'Kein ruhiger Aufbau für {o}: {tn} schiebt mit einer zusätzlichen Spitze heraus.', '{p} verlässt das Mittelfeld und presst mit vorn.', '{o} muss gegen die vordere Reihe von {t} schnell spielen.',
+  ],
 };

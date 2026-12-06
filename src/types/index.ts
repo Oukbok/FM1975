@@ -1257,6 +1257,8 @@ export type TacticStyle = 'defensive' | 'balanced' | 'attacking' | 'counter';
 export interface Tactics {
   /** Formationsbezeichnung, z.B. "1-3-3-3" oder "Libero-4-4-2". */
   formation: string;
+  /** Eigene Formation gegen den Ball (engine/defShape.ts); fehlt = wie mit Ball. */
+  defFormation?: string;
   /** Mentalität mit Ball (Angriffe, Risiko, Konter). */
   style: TacticStyle;
   /** Mentalität gegen den Ball (Wunsch Pascal; fehlt = aus `style` abgeleitet, `defStyleOf` in engine/tacticEra.ts). */

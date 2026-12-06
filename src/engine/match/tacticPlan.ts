@@ -9,6 +9,7 @@
 import type { Tactics } from '../../types';
 import type { TacticMods } from './team';
 import { defStyleOf, markingOf, tacticLimits, zoneKnowhow } from '../tacticEra';
+import { defShapeFx } from '../defShape';
 import { NEUTRAL_FIT, type TeamFit } from './tacticFit';
 
 export type Route = 'kurz' | 'flanke' | 'steil' | 'dribbling' | 'weit';
@@ -114,7 +115,7 @@ export function tacticPlan(t: Tactics | undefined, year: number, mods?: TacticMo
     longShot: eraLong * (1 - 0.15 * tempo) * (t?.style === 'defensive' ? 1.1 : 1),
     passBias: (long ? 0.02 : mixed ? 0.06 : 0.1) - 0.15 * Math.min(0, tempo) - risk * lossPer,
     // Mentalität gegen den Ball: nach vorn verteidigen erobert mehr Bälle hoch (dafür mehr Konter gegen, team.ts)
-    pressBias: 0.3 * press * (press > 0 ? engineF : 1) + 0.1 * line + 0.09 * zone - 0.02 * zoneOn + (t ? DS_PRESS[defStyleOf(t)] : 0),
+    pressBias: 0.3 * press * (press > 0 ? engineF : 1) + 0.1 * line + 0.09 * zone - 0.02 * zoneOn + (t ? DS_PRESS[defStyleOf(t)] : 0) + 0.025 * defShapeFx(t).front,
     tackleBias: 0.32 * hard + 0.22 * eff - 0.07 * zoneOn,
     workBias: 0.15 * eff,
     lineHigh: line,

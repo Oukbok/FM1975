@@ -72,7 +72,8 @@ import './28-opponent.css';
 import './28-fixtures.css';
 import './28-engine.css';
 import './28-tactics.css'; // Taktik-Seite: Tafel, Anweisungen, Eingespieltheit
-import './28-tactic-wizard.css'; // Taktik: „Neue Taktik erstellen“ (Assistent in sechs Schritten)
+import './28-tactic-wizard.css'; // Taktik: „Neue Taktik erstellen“ (Grundidee, Offensiv, Defensiv) + Feld mit Punkten
+import './28-tactics-r4.css'; // Taktik-Seite Runde 4: Kacheln, Übersicht, Fenster je Anweisung und je Spieler
 import './28-staff.css'; // Mitarbeiter: Stellenplan, Arbeitsmarkt, Profil, Verhandlung
 import './28-press.css';
 import './28-rows.css';

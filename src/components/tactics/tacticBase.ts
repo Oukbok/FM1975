@@ -60,6 +60,3 @@ export function roomLocks(base: TacticBase | null, t: Tactics, year: number): Pa
   }
   return out;
 }
-
-/** Kurzer Hinweis neben der Beschriftung einer Anweisung. */
-export const roomNote = (k: InstrKey): string => (FREE_KEYS.includes(k) ? 'frei je Spiel' : FIXED_KEYS.includes(k) ? 'wie Grundidee' : 'eine Stufe Spielraum');
