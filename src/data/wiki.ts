@@ -26,6 +26,7 @@ import { ALBUM_WIKI, FAMILIES_WIKI, GENERATIONS_WIKI, MUSEUM_WIKI } from './wiki
 import { RELEGATION_WIKI } from './wikiRelegation';
 import { CLUB_NAMES_WIKI } from './wikiClubNames';
 import { OPP_FOCUS_WIKI, PLAYER_INSTR_WIKI } from './wikiTacticInstr';
+import { formationTableMd } from './formationAdvice';
 import { HARMONY_WIKI } from './wikiHarmony';
 import { ROLES_WIKI } from './wikiRoles';
 import { AI_JUDGEMENT_WIKI, INVESTORS_WIKI } from './wikiInvestors';
@@ -1360,40 +1361,9 @@ Unter **Aufstellung › Aufstellung** stellst du deine Mannschaft – aufgebaut 
 ### Formationen
 Die Formation wählst du oben im Spielfeld. Ganz oben stehen die **typischen Systeme der Zeit** (je Jahrzehnt), darunter **weitere Systeme**; ab 2000 folgen die Libero-Systeme unter **Aus der Mode**. Welche Systeme wann typisch sind, legt der Datensatz fest (Editor › Aufstellungen, je Aufstellung oder je Epoche – beide Ansichten hängen zusammen). Die KI-Trainer wählen bevorzugt typische Systeme ihrer Zeit.
 
-| Formation | typisch | Charakter |
-|-----------|---------|-----------|
-| Libero 1-4-3-2 | 1975–89 | freier Libero hinter der Viererkette |
-| Libero 1-4-4-1 (Catenaccio) | 1975–79 | Libero, defensiv, ein Stürmer |
-| Libero 1-3-3-3 | 1975–79 | Libero, drei Manndecker, drei echte Stürmer |
-| 4-2-4 | 1975–79 | altes Angriffssystem, vier vorne |
-| Libero 1-3-4-2 | 80er/90er | Libero + Dreierkette, starkes Mittelfeld |
-| Libero 1-2-5-2 | 80er/90er | das System von 1990: zwei Manndecker, fünf im Mittelfeld |
-| 4-4-2 | 1975–2019 | ausgewogen, kompakte Viererkette, zwei Spitzen |
-| 4-4-2 Raute | 90er/2000er | Sechser, zwei Halbe, Zehner |
-| 4-4-1-1 | 90er/2000er | hängende Spitze hinter dem Stürmer |
-| 4-3-1-2 | 90er/2000er | Spielmacher hinter zwei Stürmern |
-| 3-5-2 | 90er–2010er | starkes Zentrum, laufstarke Außen |
-| 5-3-2 | 90er, 2010er | Fünferkette, sicher gegen starke Gegner |
-| 4-5-1 | 2000er | viel Kontrolle, eine Spitze |
-| 4-3-2-1 (Tannenbaum) | 2000er | zwei Zehner hinter einer Spitze |
-| 4-2-3-1 | ab 2000 | Doppelsechs, Spielmacher, ein Zielspieler |
-| 4-3-3 | 70er, ab 2010 | drei Angreifer, breite Flügel |
-| 4-1-4-1 | ab 2010 | ein Sechser, gut im Pressing |
-| 3-4-3 | ab 2010 | mutig, viel Risiko |
-| 3-4-2-1 | ab 2010 | Dreierkette, Schienenspieler, zwei Zehner |
-| 3-3-1-3 | 70er | totaler Fußball, alle schieben mit |
-| 4-1-3-2 | 90er | Abräumer, breite Dreierreihe, zwei Spitzen |
-| 3-4-3 Raute | 90er | Raute im Mittelfeld, drei Stürmer |
-| 3-1-4-2 | 90er/2000er | Dreierkette mit Sechser davor |
-| 4-2-2-2 (Magisches Viereck) | 90er/2000er | zwei Sechser, zwei Zehner im Halbraum |
-| 5-2-1-2 | 90er/2000er | Fünferkette, Zehner, zwei Spitzen |
-| 3-4-1-2 | 2000er/2010er | Zehner hinter zwei Spitzen |
-| 3-6-1 | 2010er | massives Mittelfeld, eine Spitze |
-| 4-2-1-3 | ab 2010 | Doppelsechs, Zehner, drei Angreifer |
-| 5-2-3 | ab 2010 | Fünferkette, drei Angreifer |
-| 4-6-0 (ohne Stürmer) | ab 2010 | sechs Mittelfeldspieler rotieren in die Spitze |
-| 4-3-3 (falsche Neun) | ab 2010 | hängende Spitze statt Mittelstürmer |
-| WM 3-2-2-3 | historisch | das System der Großväter, nie typisch |
+${formationTableMd()}
+
+**Passt zur Spielidee:** Beim Erstellen einer Taktik schlägt das Spiel zu jeder Spielidee vier Formationen der Zeit vor, jede mit einem Satz, warum. Bewertet wird nur der Aufbau der Formation: wie viele Spieler vorn, im Zentrum, auf den Flügeln und hinten stehen. Gegenpressing braucht etwa Spieler vorn, die anlaufen, und eine dichte Mitte; ein Abwehrriegel braucht fünf Mann hinten oder einen Libero; Ballbesitz braucht viele Spieler im Zentrum. Bei gleicher Bewertung steht vorn, was deine Mannschaft schon kennt. Ob dein Kader dazu passt, entscheidest du selbst.
 
 **Libero ausgestorben:** Ab **1996** bildet niemand mehr neue Liberos aus – Jugend, neue Spieler und Positionstraining der KI werden Innenverteidiger. Ab der Saison **2000/01** stellen alle Vereine (auch deiner, beim Saisonwechsel) vom Libero-System auf das Nachfolgesystem mit gleich vielen Verteidigern um, und Spieler mit Stammposition Libero werden Innenverteidiger (Libero bleibt Nebenposition). Wer mag, wählt das Libero-System danach selbst wieder (**Aus der Mode**).
 
