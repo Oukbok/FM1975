@@ -60,7 +60,7 @@ function parseIB(s) {
   const g = (k) => { const m = s.match(new RegExp('\\|\\s*' + k + '\\s*=([^\\n]*)')); return m ? m[1].trim() : ''; };
   const strip = (v) => v.replace(/<!--[\s\S]*?-->/g, '').replace(/<ref[^>]*\/>/g, '').replace(/<ref[\s\S]*?<\/ref>/g, '').replace(/<ref[^>]*>.*$/, '');
   const txt = (v) => strip(v).replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, '$2').replace(/'''?/g, '').replace(/\{\{[^{}]*\}\}/g, '').trim();
-  const link = (v) => { const m = strip(v).match(/\[\[([^\]|#]+)/); return m ? m[1].trim() : txt(v); };
+  const link = (v) => { const m = strip(v).match(/\[\[([^\]|#]+)/); return (m ? m[1].trim() : txt(v)).split('|')[0].trim(); };
   const num = (v) => { const m = strip(v).replace(/[()]/g, '').match(/\d+/); return m ? Number(m[0]) : null; };
   const bdm = s.match(/birth[_ ]date\s*=[^\n]*?(\d{4})\|(\d{1,2})\|(\d{1,2})/i) || s.match(/birth[_ ]date\s*=[^\n]*?(\d{4})-(\d{2})-(\d{2})/i);
   const hm = g('height').match(/(1[.,]\d{2})|(\d{3})\s*cm/);
@@ -127,7 +127,7 @@ async function main() {
   out.clubInfo ??= {};
   const ct = new Set();
   for (const p of Object.values(out.players)) { for (const s of p.st) ct.add(s[1]); for (const s of p.ys) ct.add(s[1]); }
-  const todo = [...ct].filter((t) => t && !out.clubInfo[t]);
+  const todo = [...ct].filter((t) => t && !/[|[\]{}<>#]/.test(t) && !out.clubInfo[t]);
   for (let i = 0; i < todo.length; i += 50) {
     const part = todo.slice(i, i + 50);
     const j = await api({ action: 'query', prop: 'pageprops', ppprop: 'wikibase_item', redirects: 1, titles: part.join('|') });
