@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside — Finanz-Engine
+// Pitchside Legacy — Finanz-Engine
 // =============================================================================
 // Bucht Einnahmen und Ausgaben fortlaufend über die Saison und schreibt den
 // Kontostand real fort. Alle Grundwerte in 1975-DM (Recherche

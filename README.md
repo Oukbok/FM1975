@@ -1,4 +1,4 @@
-# Pitchside
+# Pitchside Legacy
 
 (vorher „Legacy FC“, bis 12/2026 „1975 – A Football Manager“; Repo/Ordner heißen weiter `fm1975`)
 

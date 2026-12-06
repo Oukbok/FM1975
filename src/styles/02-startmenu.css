@@ -301,6 +301,26 @@
   user-select: none;
   -webkit-user-drag: none;
 }
+/* Zusatz „Legacy“ (voller Name „Pitchside Legacy“, 6.12.2026): dezent in der Titelschrift, rechtsbündig
+   unter dem Ende der grünen Linie des Logos. */
+.st-brand-sub {
+  position: absolute;
+  z-index: 3;
+  left: 36px;
+  width: 760px;
+  top: 202px;
+  text-align: right;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: 16px;
+  margin-right: -16px; /* Sperrung hinter dem letzten Buchstaben nicht mitzählen */
+  transform: skewX(-10deg); /* schräg wie der Schriftzug im Logo */
+  text-transform: uppercase;
+  color: var(--logo-sage-light);
+  user-select: none;
+}
 /* Menü = senkrechte Textliste ohne Trennlinien (Mockup 6, 3.12.2026): beim Hover gleitet ein roter
    Strich herein und der Text rückt nach rechts; „Neues Spiel“ weiß, „Beenden“ rot und abgesetzt. */
 .st-menu {

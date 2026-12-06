@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside — Aufstellungs-KI (CPU + „Auto-Aufstellen")
+// Pitchside Legacy — Aufstellungs-KI (CPU + „Auto-Aufstellen")
 // =============================================================================
 // Wählt für einen Verein eine sinnvolle Formation, besetzt jeden Positions-Slot
 // mit dem am besten geeigneten verfügbaren Spieler (per Positionseignung) und

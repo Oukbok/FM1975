@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside — Positions-Eignung & Attribut-Gewichtungen
+// Pitchside Legacy — Positions-Eignung & Attribut-Gewichtungen
 // =============================================================================
 // Zentrale Quelle für die *positionsspezifische Stärke* eines Spielers.
 //
