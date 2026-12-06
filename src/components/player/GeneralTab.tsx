@@ -3,6 +3,7 @@
 // Sprachkurs, Karrierephase, Merkmale, Mentor, Disziplin, Länderspiele, Halle; freie Plätze füllen
 // Verletzungsanfälligkeit, Verletzungen und Höchste Stärke – Wunsch Pascal 12/2026, Mockup 4), rechts daneben die Persönlichkeit (acht Werte mit 5-Stufen-Skala, früher Reiter „Charakter“),
 // Die Kacheln Alter … Form stehen seit 12/2026 als Band über volle Breite (ProfileBand.tsx, Wunsch Pascal Mockup 2).
+// Darunter „Stimmen des Stabs“ (staffVoices.ts): Cheftrainer, Co-/Torwarttrainer, Kondition/Arzt je ein Satz.
 // Erklärungen erscheinen nach 1 s Stillstand über einer Zeile (ui/RestTip.tsx), Texte in data/profileTips.ts.
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -28,6 +29,7 @@ import TraitChips from './TraitChips';
 import { MENTOR_MAX_AGE, MENTOR_MIN_YOUNG } from '../../engine/characterGrowth';
 import { openMentorPicker } from './MentorModal';
 import { isRetired } from '../../game/formerProfile';
+import { staffVoices } from './staffVoices';
 import { bookLanguageCourse, canBookCourse, languageStatus, LANG_COURSE_COST } from '../../game/languages';
 
 /** Zeilen der linken Tabelle = Anzahl der Persönlichkeitswerte (Wunsch Pascal). */
@@ -90,6 +92,8 @@ export default function GeneralTab({ p }: { p: Player }) {
   const api = useClubProfile();
   const g = api?.game;
   const [, bump] = useState(0);
+  // Stimmen des Stabs (Wunsch Pascal 6.12.2026, Mockup 4): nur was für die Position zählt.
+  const voices = staffVoices(g, p);
   // Hallenruf (game/indoorRecords.ts): nur wer in der Halle getroffen oder gewonnen hat.
   const hr = g ? hallRecOf(g, p.id) : undefined;
   const hall = g && hr && (hr.g > 0 || hr.w > 0) ? { r: hr, ruf: hallRuf(hr) } : null;
@@ -153,7 +157,18 @@ export default function GeneralTab({ p }: { p: Player }) {
           <div className="pp-list pp2-gen-list">{rows.slice(0, Math.max(ROWS, rows.length))}</div>
         </Section>
       </div>
-
+      {voices.length > 0 && (
+        <Section title="Stimmen des Stabs" right={own ? 'Trainerteam' : 'Einschätzung von außen'}>
+          <div className="pp2-voices">
+            {voices.map((x) => (
+              <div key={x.role} className="pp2-voice">
+                <span className="pp2-voice-who">{x.role}{x.name && <small>{x.name}</small>}</span>
+                <span className="pp2-voice-text">{x.text}</span>
+              </div>
+            ))}
+          </div>
+        </Section>
+      )}
     </div>
   );
 }
