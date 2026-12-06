@@ -4,6 +4,7 @@
 // Ausgabe je Saison: Liga-Durchschnitt, Top-Spieler, Altersstruktur, Meister,
 // Kontostand des eigenen Vereins, Verletzte. Bricht bei Fehlern/NaN ab.
 // =============================================================================
+import { clubSquadSize } from '../src/game/squadSizeGame';
 import { ninesLine } from './simNines';
 import { worldClubs } from '../src/game/worldPool';
 import { structureProblems, structureLine } from './simStructure';
@@ -216,6 +217,8 @@ function report(game: Game) {
     const sz = lc.map((c) => c.playerIds.length).sort((a, b) => a - b);
     const divs = [game.leagues.playerDivision, ...game.leagues.otherDivisions].map((d: any) => `${d.id}:${d.tier}:${d.table?.rows?.length ?? d.clubIds?.length ?? '?'}`).join(' ');
     console.log(`   Divs ${divs}`);
+    if (process.env.SQUADS === "2") console.log("   Größen " + sz.join(" "));
+    if (process.env.SQUADS === "2") for (const c of lc) { const z = clubSquadSize(game, c); if (c.playerIds.length > z.max) console.log(`   über: ${c.id} ${c.playerIds.length} ziel ${z.target} max ${z.max} leihe-aus ${c.playerIds.filter((id) => (game.players[id] as any)?.loan).length}`); }
     console.log(`   Vereine ${lc.length} Kader min ${sz[0]} med ${sz[sz.length >> 1]} max ${sz[sz.length - 1]} | Tabelle ${game.table.rows.length}`);
   }
   if (process.env.BAL) balanceReport(game, ps);

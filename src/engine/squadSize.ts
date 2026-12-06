@@ -10,11 +10,12 @@
 // groß). Mehr Auswechslungen (2 → 3 ab 1995 → 5 ab 2020), Bosman-Urteil und Rotation
 // in mehreren Wettbewerben haben die Kader über die Jahrzehnte wachsen lassen.
 // Unterklassige Vereine halten etwas kleinere Kader, Topvereine etwas größere; jeder Verein
-// hat dazu einen festen Stil (−2 … +2), damit nicht alle gleich groß sind.
+// hat dazu einen festen Stil (−3 … +3), damit nicht alle gleich groß sind (Wunsch Pascal:
+// moderne 1. Ligen wirklich 25–30, sonst 3–7 Spieler Unterschied zwischen den Vereinen).
 // =============================================================================
 
 /** Ø Profikader eines Erstligisten nach Jahr (Stützstellen, dazwischen linear). */
-const ERA: [number, number][] = [[1963, 20], [1975, 22], [1985, 24], [1995, 26], [2005, 28], [2015, 29], [2100, 29]];
+const ERA: [number, number][] = [[1963, 19.5], [1975, 21.5], [1985, 23.5], [1995, 25], [2005, 27], [2015, 27.5], [2100, 27.5]];
 
 export interface SquadSize {
   /** Darunter kauft bzw. füllt der Verein auf. */
@@ -40,19 +41,23 @@ function hashId(s: string): number {
   return h >>> 0;
 }
 
-/** Fester Kaderstil eines Vereins: −2 (kleiner, eingespielter Kader) … +2 (großer Kader mit viel Rotation). */
+/** Fester Kaderstil eines Vereins: −3 (kleiner, eingespielter Kader) … +3 (großer Kader mit viel Rotation). */
 export function squadStyle(clubId: string): number {
-  return (hashId(`squad|${clubId}`) % 5) - 2;
+  return (hashId(`squad|${clubId}`) % 7) - 3;
 }
 
 /**
  * Kadergröße eines Vereins. `tier` = Liga-Ebene (1 = 1. Liga), `reputation` 0–100.
- * Spanne: Ziel ± 3, nie unter 18 und nie über 34.
+ * Spanne: Ziel ± 2, nie unter 17 und nie über 33. Moderne 1. Ligen (ab 2010) liegen bei 25–30.
  */
 export function squadSizeFor(clubId: string, year: number, tier = 1, reputation = 65): SquadSize {
   const era = eraSquadTarget(year);
   const tierAdj = tier <= 1 ? 0 : tier === 2 ? -1 : -2;
   const repAdj = reputation >= 85 ? 1 : reputation < 55 ? -1 : 0;
-  const target = Math.max(19, Math.min(32, Math.round(era + tierAdj + repAdj + squadStyle(clubId))));
-  return { min: Math.max(18, target - 3), target, max: Math.min(34, target + 3) };
+  let target = Math.max(18, Math.min(31, Math.round(era + tierAdj + repAdj + squadStyle(clubId))));
+  if (tier <= 1 && year >= 2010) {
+    target = Math.max(25, Math.min(30, target));
+    return { min: Math.max(25, target - 2), target, max: Math.min(30, target + 2) };
+  }
+  return { min: Math.max(17, target - 2), target, max: Math.min(33, target + 2) };
 }
