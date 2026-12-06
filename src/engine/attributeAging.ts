@@ -22,6 +22,7 @@
 // auf die Stärke – die hängt nur an den gewichteten Werten).
 // =============================================================================
 import type { AttributeKey, Player } from '../types';
+import { GK_AGE_SHIFT } from './ageCurve';
 
 export type AttrGroup = 'tempo' | 'kraft' | 'technik' | 'kopf' | 'charakter' | 'fest';
 
@@ -54,7 +55,9 @@ export function growthMul(k: AttributeKey, age: number): number {
 /** Anteil eines Werts am Abbau je Alter (0 = sinkt nie). */
 export function declineMul(k: AttributeKey, age: number): number {
   switch (groupOf(k)) {
-    case 'tempo': return age < 26 ? 0.6 : age < 29 ? 1.3 : age < 32 ? 2.6 : 3.6;
+    // Reflexe (Torhüter) lassen langsamer nach als Sprint und Antritt: Weltklasse-Torhüter halten sie bis Mitte 30
+    // (Wunsch Pascal 12/2026: Starspieler im Alter glaubwürdig) – sonst trüge der Hauptwert fast den ganzen Abbau.
+    case 'tempo': return (age < 26 ? 0.6 : age < 29 ? 1.3 : age < 32 ? 2.6 : 3.6) * (k === 'reflexes' ? 0.35 : 1);
     case 'kraft': return (age < 28 ? 0.6 : age < 31 ? 1.0 : age < 33 ? 2.0 : 2.8) * (k === 'strength' ? 0.6 : 1);
     case 'technik': return age < 30 ? 1.0 : age < 33 ? 0.6 : 0.8;
     case 'kopf': return age < 30 ? 0.5 : age < 34 ? 0.12 : 0.3;
@@ -68,13 +71,21 @@ export function declineMul(k: AttributeKey, age: number): number {
  * (Anteil `scale`: klein 0,5 / mittel 0,7 / groß 1). Ändert die Stärke nicht.
  * `drive` 0..1 = Einsatzwille/Professionalität (fleißige Spieler legen mehr zu, bauen langsamer ab).
  */
+/**
+ * Alter für die Kurven der einzelnen Werte: Torhüter altern zwei Jahre später (engine/ageCurve.ts
+ * `GK_AGE_SHIFT`, Wunsch Pascal 12/2026) – auch Reflexe, Beweglichkeit und Reifung kommen später.
+ */
+export function bodyAge(p: Pick<Player, 'age' | 'naturalPosition'>): number {
+  return p.naturalPosition === 'TW' ? p.age - GK_AGE_SHIFT : p.age;
+}
+
 export function naturalDrift(p: Player, weighted: Set<string>, scale: number, drive: number, rnd: () => number = Math.random,
   /** Anteil des Trainings an einem Wert 0…1 (Trainingsschwerpunkt, Wunsch Pascal: gezielt trainierte Werte wachsen). */
   train?: (k: AttributeKey) => number,
 ): AttributeKey[] {
   const trained: AttributeKey[] = [];
   const a = p.attributes as unknown as Record<string, number>;
-  const age = p.age;
+  const age = bodyAge(p);
   const gk = p.naturalPosition === 'TW';
   for (const k of Object.keys(a) as AttributeKey[]) {
     if (weighted.has(k)) continue;
@@ -112,7 +123,7 @@ export function bornWorkRate(current: number, quality: number, noise: number): n
  * Schritt gilt nur, wenn die Positionsstärke gleich bleibt (`strengthOf`).
  */
 export function matureShift(p: Player, keys: AttributeKey[], w: Partial<Record<AttributeKey, number>>, scale: number, strengthOf: () => number, rnd: () => number = Math.random, capOf: (k: AttributeKey) => number = () => 97): void {
-  const age = p.age;
+  const age = bodyAge(p);
   if (age < 25) return;
   const steps = Math.round((age <= 27 ? 1 : age <= 30 ? 2 : 3) * scale * (0.5 + rnd()));
   const a = p.attributes as unknown as Record<string, number>;

@@ -21,7 +21,7 @@
 import { COUNTRY_ORIGIN } from '../engine/euroLight';
 import { isForeignId, softClubStrength } from '../engine/world';
 import { POT_CAP, unfoldedPotential, youngTop } from '../engine/talent';
-import { createPlayer } from '../engine/playerFactory';
+import { createPlayer, type NewPlayerSpec } from '../engine/playerFactory';
 import { marketValueFor } from '../engine/clubEconomy';
 import { tierWageLevel } from '../engine/economy';
 import { wageForOverall, worldClubPay } from '../engine/wageModel';
@@ -535,6 +535,10 @@ type Decorator = (g: Game, p: Player, ov: number, pot: number) => void;
 let decorator: Decorator | null = null;
 /** Starspieler (game/legendsGame.ts): Merkmale des Eintrags übernehmen, wenn ein Weltspieler voll wird. Feste Bindung beim Laden des Moduls. */
 export function setWorldPlayerDecorator(f: Decorator): void { decorator = f; }
+type Hooks = (g: Game, id: string) => Pick<NewPlayerSpec, 'prepare' | 'lift'> | undefined;
+let hooks: Hooks | null = null;
+/** Starspieler (game/legendsGame.ts): Charakter und Spielertyp schon für den Laufbahn-Vorlauf (engine/careerShape.ts). Feste Bindung beim Laden. */
+export function setWorldPlayerHooks(f: Hooks): void { hooks = f; }
 let starIds: ((g: Game) => Set<string>) | null = null;
 /** Starspieler (game/legendsGame.ts): Kennungen erschienener Stars – nur sie wachsen über `POT_CAP` hinaus. Feste Bindung beim Laden. */
 export function setWorldStarIds(f: (g: Game) => Set<string>): void { starIds = f; }
@@ -546,7 +550,7 @@ export function buildWorldPlayer(g: Game, w: WP): Player {
   const year = Number(date.slice(0, 4));
   const o = originOfNat(w[W.nat]) ?? ORIGINS.eng;
   const age = startYearOf(g) - w[W.born];
-  const p = createPlayer({ id, clubId: w[W.club], pos: w[W.pos], age, strength: w[W.ov], year, date, rng: rng(hash(id)), origin: o });
+  const p = createPlayer({ id, clubId: w[W.club], pos: w[W.pos], age, strength: w[W.ov], year, date, rng: rng(hash(id)), origin: o, ...hooks?.(g, id), potential: w[W.pot] });
   p.firstName = w[W.first]; p.lastName = w[W.last]; p.fullName = `${w[W.first]} ${w[W.last]}`;
   p.nationality = w[W.nat]; p.face = w[W.face]; p.origin = o.id;
   p.dateOfBirth = `${w[W.born]}-${String(1 + (hash(id) % 12)).padStart(2, '0')}-${String(1 + (hash(id + 'd') % 28)).padStart(2, '0')}`;

@@ -27,7 +27,7 @@ import type { Club, Player } from '../types';
 import type { Game } from './state';
 import { homeCountryKey } from './state';
 import { LEGENDS, isCentury, legendById, type LegendDef } from '../data/legends';
-import { ageOn, decorateLegend, defPotential, legendPlayerId, legendStrengthAt, makeLegendYouth, seededRng, youthTargetOf } from './legendFactory';
+import { ageOn, decorateLegend, defPotential, legendHooks, legendPlayerId, legendStrengthAt, makeLegendYouth, seededRng, youthTargetOf } from './legendFactory';
 import { natAt } from '../data/nationEras';
 import { countsAsForeign, homeRules, isNational, matchForeignCap } from '../engine/registration';
 import { isLeagueClub } from '../engine/clubEconomy';
@@ -41,7 +41,7 @@ import { closedForForeigners, eastClosed, OVERSEAS_DEFAULT, OVERSEAS_LINKS, over
 import { genCenturyCount, genCount, genDef } from './starGen';
 import { pickW, placePro, placeYouth, proWeightOf, starCands, youthWeightOf, type StarCand } from './starPlace';
 import { bumpStars, starRev } from './starIds';
-import { setWorldPlayerDecorator, setWorldStarIds, WP_FIELD as W, type WP } from './worldPool';
+import { setWorldPlayerDecorator, setWorldPlayerHooks, setWorldStarIds, WP_FIELD as W, type WP } from './worldPool';
 import { setStarYouthCheck, setWorldYouthValues, worldYouthEntry } from './worldYouth';
 import { applyCareerContract, applyCareerHistory, careerCand, careerCutoff, startStation } from './legendCareer';
 import { CAREER_END } from '../data/legends';
@@ -467,8 +467,16 @@ export function rescueLegends(g: Game, stay: Set<string>, date: string, noWorld:
 setWorldPlayerDecorator((g, p, ov, pot) => {
   const key = g.legends2 ? starKeyOf(g, p.id) : undefined;
   const def = key ? defOfKey(g, key) : undefined;
-  if (def) decorateLegend(p, def, g.calendar.currentDate, ov, pot);
+  if (def) decorateLegend(p, def, g.calendar.currentDate, ov, pot, true);
   if (def?.career?.length) applyCareerHistory(g, p, def, careerCutoff(g));
+});
+// Charakter und Spielertyp schon im Laufbahn-Vorlauf (engine/careerShape.ts): der Typ altert mit.
+setWorldPlayerHooks((g, id) => {
+  const key = g.legends2 ? starKeyOf(g, id) : undefined;
+  const def = key ? defOfKey(g, key) : undefined;
+  if (!def) return undefined;
+  const { prepare, lift } = legendHooks(def, id);
+  return { prepare, lift };
 });
 
 // Nur erschienene Starspieler wachsen im Weltpool über den Deckel POT_CAP hinaus (game/worldPool.ts).

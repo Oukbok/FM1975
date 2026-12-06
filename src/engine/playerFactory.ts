@@ -12,7 +12,8 @@ import { eraPosition } from '../data/formations';
 import { ensurePositionSkill } from './positionSkill';
 import { initialExperience } from './experience';
 import { bornWorkRate, groupOf } from './attributeAging';
-import { estimatedPeak } from './teamBoost';
+import { shapeByCareer } from './careerShape';
+import { refreshOverall } from './development';
 import { pickOrigin, Origin } from '../data/origins';
 import { nameAndFace } from '../data/ethnicity';
 import { exceptionalPotential, getTalentSupply, POT_CAP } from './talent';
@@ -33,6 +34,12 @@ export interface NewPlayerSpec {
   /** Nur einheimische Herkunft (z. B. Nachwuchs). */
   domestic?: boolean;
   origin?: Origin;
+  /** Fest vorgegebenes Potenzial (Weltspieler, Starspieler) – sonst gewürfelt. */
+  potential?: number;
+  /** Vor dem Laufbahn-Vorlauf (Starspieler: Charakter, Körperuhr, Potenzial, Paradewerte des Eintrags). */
+  prepare?: (p: Player) => void;
+  /** Schwerpunkte des Spielertyps auf die Werte des jungen Spielers (Starspieler), danach altert er mit ihnen. */
+  lift?: (a: PlayerAttributes) => void;
 }
 
 const ALL_KEYS: AttributeKey[] = [
@@ -75,8 +82,8 @@ export function makePositionAttributes(pos: Position, strength: number, age: num
   a.experience = clamp(initialExperience(age, strength, noise(6)), 5, 95);
   // Einsatzwille angeboren, bei starken Spielern fast immer hoch (engine/attributeAging.ts).
   a.workRate = bornWorkRate(a.workRate, Math.max(0, Math.min(1, (strength - 45) / 45)), noise(8));
-  // Alterskurven: Ältere haben Tempo verloren und Spielintelligenz gewonnen, Junge umgekehrt
-  // (die Feinjustierung unten hält die Zielstärke).
+  // Junge Spieler: körperlich frisch, Spielverständnis noch im Aufbau (die Feinjustierung unten hält
+  // die Zielstärke). Ältere als 21 formt createPlayer danach über den Laufbahn-Vorlauf (engine/careerShape.ts).
   for (const k of Object.keys(a) as AttributeKey[]) {
     if (k === 'experience' || k === 'fitness' || GK_ONLY.includes(k)) continue;
     const g = groupOf(k);
@@ -160,7 +167,6 @@ export function createPlayer(spec: NewPlayerSpec): Player {
       injuryProneness: 5 + Math.floor(rng() * 45), consistency: 35 + Math.floor(rng() * 55),
       bigMatchTemperament: 35 + Math.floor(rng() * 55), lastRatingChange: 0,
       abilityHistory: [{ date, ability: overall }],
-      ...(age >= 31 ? { peakOverall: estimatedPeak(age, overall) } : {}),
       seasonStarChange: 0,
       basePotential, unfold: 0, ...pers, devPoints: 0, recentMinutes: 0, lastMinutesSeen: 0, scoutBias,
     },
@@ -170,6 +176,13 @@ export function createPlayer(spec: NewPlayerSpec): Player {
   };
   // Marktwert gleich auf der Rekordkurve (wie refreshMarketValues zum Saisonstart). Früher stand hier
   // Stärke² × 1000 – nominal ohne Kurve: ein 75er war bis zum nächsten Saisonstart ≈ 8 Mio. statt ≈ 0,15 Mio. wert.
+  if (spec.potential != null) { player.development.basePotential = Math.max(overall, spec.potential); player.development.potentialAbility = player.development.basePotential; player.potentialStars = clampStars(potentialToStars(player.development.basePotential)); }
+  spec.prepare?.(player);
+  // Werte nach Alter: Laufbahn-Vorlauf mit den Alterskurven des Spiels (engine/careerShape.ts); Stärke bleibt.
+  const shaped = shapeByCareer(player, year, rng, (s, a) => { const x = makePositionAttributes(pos, s, a, rng); spec.lift?.(x); return x; });
+  if (!shaped && spec.lift) { spec.lift(player.attributes); refreshOverall(player); } // Ausgleich auf die Zielstärke macht der Aufrufer
+  player.development.basePotential = Math.max(player.overall, player.development.basePotential ?? 0);
+  player.development.potentialAbility = Math.max(player.overall, player.development.potentialAbility);
   player.contract.transferValue = marketValueFor(player, year);
   ensurePositionSkill(player, date); // Positionsvertrautheit (engine/positionSkill.ts)
   return player;

@@ -8,7 +8,7 @@
 // Ablauf/Zeitpunkt/Verein: game/legendsGame.ts.
 // =============================================================================
 import { attrKeyOf } from '../data/attrNames';
-import type { AttributeKey, Player, Position } from '../types';
+import type { AttributeKey, Player, PlayerAttributes, Position } from '../types';
 import { natAt } from '../data/nationEras';
 import { clampStars, potentialToStars } from '../types';
 import { LEGEND_TYPES, COUNTRY_FACE, legendGamePot, type LegendDef } from '../data/legends/types';
@@ -23,6 +23,7 @@ import { wageForOverall } from '../engine/economy';
 import { marketValueFor } from '../engine/clubEconomy';
 import { originClubOf } from '../engine/persona';
 import { youngTop } from '../engine/talent';
+import { expectedStrength } from '../engine/ageCurve';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -84,19 +85,16 @@ export function legendPlayerId(def: LegendDef, clubId: string, salt: string, you
 }
 
 /**
- * Stärke eines fertigen Profis in einem Alter: altersgerechter Reifegrad (wie
- * engine/talent.ts), danach Höhepunkt bis ~29 (± Langlebigkeit), dann Abbau.
+ * Stärke eines fertigen Profis in einem Alter – dieselbe Alterskurve wie im laufenden Spiel
+ * (engine/ageCurve.ts, Wunsch Pascal 12/2026): bis 24 altersgerechter Reifegrad (Frühreife),
+ * danach knapp unter dem Potenzial, ab Ende 20 der Abbau, den das Spiel bis zu diesem Alter
+ * erzeugt hätte – verschoben durch Epoche, Langlebigkeit und Position (Torhüter später).
  * `noise` (0…1) = Umfeld der bisherigen Karriere (bis −2,5 Punkte).
  */
-const RIPENESS: Record<number, number> = { 16: 0.68, 17: 0.74, 18: 0.79, 19: 0.84, 20: 0.88, 21: 0.92, 22: 0.95, 23: 0.97, 24: 0.99 };
 export function legendStrengthAt(def: LegendDef, age: number, noise: number): number {
   const pot = defPotential(def);
-  let s: number;
-  if (age <= 24) s = pot * Math.min(1, (RIPENESS[Math.max(16, age)] ?? 0.68) + 0.08 * def.maturity);
-  else {
-    const peakEnd = 29 + 1.5 * def.longevity;
-    s = age <= peakEnd ? pot - 1 : pot - 1 - (age - peakEnd) * 1.8;
-  }
+  const year = Number(def.birth.slice(0, 4)) + age;
+  const s = expectedStrength(pot, age, { year, maturity: def.maturity, longevity: def.longevity, gk: def.pos === 'TW' });
   return Math.round(clamp(Math.min(s, youngTop(age)) - noise * 2.5, 40, pot));
 }
 
@@ -159,6 +157,37 @@ function applyIdentity(p: Player, def: LegendDef, date: string): void {
   for (const pos of def.pos2 ?? []) if (p.positionSkill && pos !== def.pos) p.positionSkill.v[pos] = Math.max(p.positionSkill.v[pos] ?? 0, 82);
 }
 
+/**
+ * Nach dem Anheben der Schwerpunkt-Werte zurück auf die Zielstärke – ohne Alterung: der Ausgleich
+ * verteilt sich wie bei einem 25-Jährigen (sonst träfe er bei Älteren fast nur Tempo und Ausdauer,
+ * die das Alter über engine/careerShape.ts schon abgebaut hat).
+ */
+function settleTo(p: Player, target: number): void {
+  const age = p.age;
+  p.age = Math.min(age, 25);
+  refreshOverall(p);
+  applyOverallChange(p, target - p.overall);
+  p.age = age;
+  refreshOverall(p);
+}
+
+/**
+ * Haken für die Erzeugung (engine/playerFactory.ts): Charakter, Körperuhr, Potenzial und Paradewerte
+ * des Eintrags vor dem Laufbahn-Vorlauf, Spielertyp auf die Werte des jungen Spielers – so altert
+ * ein Sprinter mit seinem Tempo, statt es mit 34 nachträglich zurückzubekommen.
+ */
+export function legendHooks(def: LegendDef, id: string): { potential: number; prepare: (p: Player) => void; lift: (a: PlayerAttributes) => void } {
+  return {
+    potential: defPotential(def),
+    prepare: (p) => {
+      applyHidden(p, def);
+      const parade = (def.parade ?? []).map(attrKeyOf).filter((k): k is AttributeKey => !!k).slice(0, 2);
+      if (parade.length) p.paradeAttrs = [...new Set(parade)];
+    },
+    lift: (a) => applyType({ attributes: a } as Player, def, seededRng(`${id}|typ`), 6),
+  };
+}
+
 export interface LegendMake {
   clubId: string;
   date: string;
@@ -200,14 +229,14 @@ export function makeLegendYouth(def: LegendDef, m: LegendMake): Player {
  * Vereins), mit den Merkmalen seines Eintrags versehen: Geburtsdatum, Körper, Fuß, Positionen,
  * Charakter, Körperuhr, Spielertyp. Stärke und Potenzial bleiben die des Weltspielers.
  */
-export function decorateLegend(p: Player, def: LegendDef, date: string, ov: number, pot: number): void {
+export function decorateLegend(p: Player, def: LegendDef, date: string, ov: number, pot: number, lifted = false): void {
   const nat = p.nationality;
   applyIdentity(p, def, date);
   p.nationality = nat;
   applyHidden(p, def);
-  applyType(p, def, seededRng(`${p.id}|typ`), 6);
-  refreshOverall(p);
-  applyOverallChange(p, ov - p.overall);
+  // Spielertyp: schon im Laufbahn-Vorlauf angehoben (worldPool.ts `buildWorldPlayer` mit `legendHooks`).
+  if (!lifted) applyType(p, def, seededRng(`${p.id}|typ`), 6);
+  settleTo(p, ov);
   refreshOverall(p);
   p.development.basePotential = Math.max(pot, p.overall);
   p.development.potentialAbility = p.development.basePotential;
@@ -220,12 +249,10 @@ export function makeLegendPro(def: LegendDef, m: LegendMake, noise: number): Pla
   const id = legendPlayerId(def, m.clubId, m.salt, false, year);
   const rng = seededRng(`${id}|pro`);
   const target = legendStrengthAt(def, age, noise);
-  const p = createPlayer({ id, clubId: m.clubId, pos: def.pos, age, strength: target, year, date: m.date, rng, origin: originFor(def) });
+  const p = createPlayer({ id, clubId: m.clubId, pos: def.pos, age, strength: target, year, date: m.date, rng, origin: originFor(def), ...legendHooks(def, id) });
   applyIdentity(p, def, m.date);
   applyHidden(p, def);
-  applyType(p, def, rng, 6);
-  refreshOverall(p);
-  applyOverallChange(p, target - p.overall);
+  settleTo(p, target);
   refreshOverall(p);
   // Erfahrung nach Alter (createPlayer würfelt sie unabhängig davon).
   p.attributes.experience = clamp(Math.max(p.attributes.experience, 20 + (age - 17) * 5), 1, 95);
