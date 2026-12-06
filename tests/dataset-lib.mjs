@@ -42,6 +42,9 @@ const step = async (name, fn) => { try { await fn(); } catch (e) { fail(`${name}
 
 // --- 1) Editor: Startseite, Neu -------------------------------------------------------------
 await page.goto(base + 'editor/');
+await page.waitForSelector('.ed-start');
+await page.screenshot({ path: `${outDir}/0_start.png` });
+await goSec(page, 'home');
 await page.waitForSelector('.ed-home');
 await page.screenshot({ path: `${outDir}/1_start.png` });
 await step('Neu', async () => {

@@ -10,36 +10,6 @@ import { NameErasEditor } from './NameEras';
 // =============================================================================
 type P = { ds: Dataset; onChange: () => void };
 
-export function GeneralSection({ ds, onChange }: P) {
-  const m = ds.meta as unknown as Record<string, unknown>;
-  const c = ds.clubs;
-  return (
-    <div className="ed-section">
-      <Explain>Name und Beschreibung deines Datensatzes – so erscheint er im Spiel unter <b>Datensätze</b> und bei „Neues Spiel“. Die <b>ID</b> ist der Dateiname und der Speicherschlüssel: nur Kleinbuchstaben, Ziffern, <code>-</code> und <code>_</code>. Ein Datensatz mit gleicher ID ersetzt beim Speichern den alten; „Speichern unter …“ (Bereich Datensätze) legt eine Kopie mit neuer ID an.</Explain>
-      <FieldForm obj={m} onChange={onChange} cols={[
-        { key: 'id', label: 'ID', hint: 'z. B. meine-liga-1975' },
-        { key: 'name', label: 'Name' },
-        { key: 'author', label: 'Autor', optional: true },
-        { key: 'description', label: 'Beschreibung', type: 'longtext', optional: true },
-        { key: 'created', label: 'Erstellt', hint: 'JJJJ-MM-TT' },
-      ]} />
-      <div className="ed-sec">Inhalt</div>
-      <div className="ed-stats">
-        <Stat n={c.tier1.length} l="1. Liga" /><Stat n={c.secondNord.length + c.secondSued.length} l="2. Liga" />
-        <Stat n={c.ddrOberliga.length + c.ddrLiga.length} l="DDR" /><Stat n={ds.europe.countries.length} l="Länder" />
-        <Stat n={ds.timeline.length} l="Chronik" /><Stat n={ds.legendsV2?.length ?? 100} l="Legenden" />
-        <Stat n={Object.keys(ds.crests ?? {}).length} l="Wappen" /><Stat n={Object.keys(ds.kits ?? {}).length} l="Trikotsätze" />
-        <Stat n={(ds.playerPhotos ?? []).reduce((n, e) => n + (e.photos?.length ?? 0), 0)} l="Spielerfotos" />
-        <Stat n={(ds.playerPhotos ?? []).filter((e) => !!e.portrait).length} l="Spielerbilder" />
-      </div>
-    </div>
-  );
-}
-
-function Stat({ n, l }: { n: number; l: string }) {
-  return <div className="ed-stat"><b>{n}</b><span>{l}</span></div>;
-}
-
 const FACES: { value: string; label: string }[] = FACE_OPTIONS;
 
 export function NamesSection({ ds, onChange }: P) {

@@ -10,8 +10,8 @@ export type Sec = 'home' | 'general' | 'graphics' | 'changes' | 'clubs' | 'world
 // Menü nach Kategorien, ohne Symbole (Wunsch Pascal). Sieben Hauptmenüs in der Seitenleiste
 // (Umbau 12/2026, Konzept „Editor: alles einfach ändern“): das Menü des aktiven Bereichs ist aufgeklappt.
 export const SECTIONS: { key: Sec; label: string; group: string; title: string }[] = [
+  { key: 'general', label: 'Start', group: 'Übersicht', title: 'Start: geöffneter Datensatz, Prüfung, Inhalt und Änderungen' },
   { key: 'home', label: 'Datensätze', group: 'Übersicht', title: 'Datensätze: speichern, laden, exportieren, importieren, im Spiel verwenden' },
-  { key: 'general', label: 'Allgemein', group: 'Übersicht', title: 'Allgemein' },
   { key: 'changes', label: 'Änderungen', group: 'Übersicht', title: 'Änderungen gegenüber dem Standard' },
   { key: 'check', label: 'Prüfen', group: 'Übersicht', title: 'Prüfen & Speichern' },
   { key: 'clubs', label: 'Vereine', group: 'Vereine', title: 'Vereine nach Land und Liga: Daten, Wappen & Trikots' },

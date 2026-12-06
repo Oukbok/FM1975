@@ -13,7 +13,7 @@ export interface Hit { sec: Sec; target: Target; path: Path; value: string; labe
 
 const TOP: Record<string, Sec> = {
   meta: 'general', clubs: 'clubs', crests: 'clubs', kits: 'clubs', crestEras: 'clubs', europe: 'europe', timeline: 'timeline',
-  leagues: 'leagues', facilities: 'facilities', staff: 'staff', marketing: 'marketing', names: 'names', legendsV2: 'legends', playerPhotos: 'photos',
+  leagues: 'leagues', facilities: 'facilities', staff: 'staff', marketing: 'marketing', names: 'names', legendsV2: 'legends', legends: 'legends', backstory: 'legends', formationEras: 'formations', playerPhotos: 'photos',
   worldData: 'world', poolTowns: 'pool', economy: 'economy', history: 'history', competitions: 'competitions',
 };
 
