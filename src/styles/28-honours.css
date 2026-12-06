@@ -43,7 +43,7 @@
 .hb-name { font-family: var(--font-display); font-size: 15px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--text); text-align: center; line-height: 1.15; }
 .hb.off .hb-name { color: var(--text-3); }
 .hb-sub { font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; }
-.hb.on .hb-sub { color: var(--text-2); font-weight: 600; }
+.hb.on .hb-sub { color: var(--text-2); -webkit-text-stroke: var(--bold-stroke) currentColor; }
 
 .sub3-page > .dpage.hon-page { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
 .hm-dim { filter: grayscale(0.85); opacity: 0.38; }

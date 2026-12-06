@@ -335,7 +335,7 @@
 .lu-taker-box { display: flex; align-items: center; gap: 4px 10px; flex-wrap: nowrap; overflow: hidden; height: 38px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r-m); background: var(--panel-2); }
 .lu-taker:hover .lu-taker-box, .lu-taker:focus-visible .lu-taker-box { border-color: var(--border-strong); }
 .lu-taker-n { white-space: nowrap; font-size: var(--fs-m); color: var(--text-2); }
-.lu-taker-n.on { color: var(--text); font-weight: 700; }
+.lu-taker-n.on { color: var(--text); -webkit-text-stroke: var(--bold-stroke) currentColor; }
 .lu-taker-n.out { color: var(--text-3); text-decoration: line-through; }
 .lu-taker-n.auto, .lu-taker-n.more { color: var(--text-3); }
 .lu-takpop { width: 520px; height: 520px; display: flex; flex-direction: column; padding: 20px 22px; }

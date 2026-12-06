@@ -394,6 +394,7 @@
   /* Wahl-Elemente „Formular“ (29-buttons.css: .seg3/.rad = Kreis, .chk = Kästchen) */
   --opt-text: var(--text-2);               /* Beschriftung, nicht gewählt */
   --opt-text-on: var(--text);              /* Beschriftung gewählt / Maus darüber */
+  --bold-stroke: 0.03em;                   /* „Fett“ für gewählte Filter/Umschalter ohne Breitenänderung (Kontur statt font-weight) */
   --opt-ring: rgba(255, 255, 255, 0.5);    /* leerer Kreis / leeres Kästchen */
   --opt-on: #eef1f5;                       /* gewählter Kreis / gefülltes Kästchen */
   --opt-fill: transparent;                 /* Innenfläche von Kreis/Kästchen */
