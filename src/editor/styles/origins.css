@@ -1,0 +1,21 @@
+/* =============================================================================
+   Editor › Namen & Herkünfte (Umbau 12/2026): Reiter oben, Herkünfte als Liste + Karteikarte,
+   übrige Reiter scrollen in .ed-names-scroll. Grundbausteine in records.css.
+   ============================================================================= */
+.ed-names { height: 100%; min-height: 0; }
+.ed-names > .ed-rec { flex: 1; min-height: 0; height: auto; }
+.ed-names-none { display: none; }
+.ed-names-scroll { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+.ed-or-list .c-g { width: 130px; } .ed-or-list .c-n { width: 92px; }
+.ed-or-list .num { text-align: right; }
+.ed-or-list .ed-land { gap: 8px; }
+.ed-orcard .ed-chead-crest { width: 64px; }
+.ed-orcard .ed-cbody { padding-bottom: 48px; }
+.ed-or-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.ed-or-row .ed-field, .ed-or-names { display: flex; flex-direction: column; gap: 5px; }
+.ed-or-names { margin-bottom: 12px; }
+.ed-or-names textarea { resize: vertical; min-height: 120px; line-height: 1.5; }
+.ed-or-samples { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 16px; margin-bottom: 10px; }
+.ed-or-samples span { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-or-uses { display: flex; flex-direction: column; gap: 8px; }
+.ed-or-uses > div { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 12px; color: var(--text-2); }

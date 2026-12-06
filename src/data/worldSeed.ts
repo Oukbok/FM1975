@@ -41,6 +41,13 @@ export const COUNTRY_SEEDS: CountrySeed[] = [
   { name: 'Rumaenien', origin: 'hun', base: 59, tier1: 18, tier2: 18, cities: ['Bukarest Rot-Weiß', 'Craiova', 'Timișoara', 'Cluj', 'Arad', 'Ploiești', 'Brașov', 'Pitești', 'Constanța', 'Bacău', 'Iași', 'Galați', 'Sibiu', 'Oradea'] },
 ];
 
+/**
+ * Grundniveau 1975 der Länder ohne Eintrag in COUNTRY_SEEDS (Länderschlüssel → Niveau), z. B. Deutschland
+ * und die DDR (Heimat- bzw. Hintergrundland) oder Nachfolgestaaten. Datensatz-Feld `europe.levels`;
+ * fehlt ein Land, gilt 58 für Nachfolgestaaten, sonst 50 (game/worldCompose.ts `countryLevelOf`).
+ */
+export const COUNTRY_LEVELS: Record<string, number> = { Deutschland: 68, DDR: 62 };
+
 /** Grundniveau eines Landes im Lauf der Jahrzehnte (Verschiebungen der Kräfteverhältnisse). */
 export const COUNTRY_TRENDS: Record<string, [number, number][]> = {
   // [Jahr, Veränderung des Grundniveaus ggü. 1975]

@@ -37,3 +37,8 @@
 .ed-series .ed-lfoot .ed-hint { margin-left: 0; margin-right: auto; }
 .ed-st-tab th { white-space: normal; line-height: 1.2; vertical-align: bottom; }
 .ed-sec-economy .ed-series-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.15fr); }
+.ed-st-tab .c-f { width: 84px; }
+.ed-money { text-align: right; }
+.ed-st-tab { table-layout: fixed; }
+.ed-st-tab col:first-child { width: 76px; }
+.ed-sec-economy .ed-series-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr); }

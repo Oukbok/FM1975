@@ -3,9 +3,11 @@ import { FACE_OPTIONS } from '../../data/faceGroups';
 import { ReactNode, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
 import { applyCsv, downloadText, toCsv } from '../csv';
-import { Dataset, OriginData } from '../../data/dataset/schema';
-import { Cell, Col, Explain, FieldForm, SortTh, TableEditor, useSort } from '../TableEditor';
+import { Dataset } from '../../data/dataset/schema';
+import { Cell, Col, Explain, FieldForm, SortTh, useSort } from '../TableEditor';
 import { NameErasEditor } from './NameEras';
+import { OriginsPage } from './Origins';
+import { TRANSFER_RECORD_RAW } from '../../data/transferRecords';
 import { FACE } from '../../data/dataset/english';
 
 // =============================================================================
@@ -20,21 +22,13 @@ export function NamesSection({ ds, onChange }: P) {
   const [tab, setTab] = useState<'origins' | 'eras' | 'mix' | 'ethnie' | 'blocked'>(target?.tab === 'mix' || target?.tab === 'blocked' ? target.tab : 'origins');
   const n = ds.names;
   return (
-    <div className="ed-section">
+    <div className="ed-section ed-names">
       <div className="ed-tabs">
         {([['origins', 'Herkünfte'], ['eras', 'Vornamen je Jahrgang'], ['mix', 'Mischung je Jahr'], ['ethnie', 'Ethnie'], ['blocked', 'Gesperrte Namen']] as const).map(([k, l]) =>
           <button key={k} className={`ed-tab ${tab === k ? 'on' : ''}`} onClick={() => setTab(k)}>{l}</button>)}
       </div>
-      {tab === 'origins' && <>
-        <Explain>Herkünfte liefern Vor- und Nachnamen, Nationalität und Gesichtstyp der erzeugten Spieler. Namen werden zufällig kombiniert – je mehr Namen, desto vielfältiger. Listen mit Komma trennen.</Explain>
-        <TableEditor rows={n.origins} onChange={onChange} searchKeys={['id', 'nationality']}
-          cols={[
-            { key: 'id', label: 'ID', width: 90 }, { key: 'nationality', label: 'Nation', width: 70, hint: 'Kürzel, z. B. GER' },
-            { key: 'face', label: 'Ethnie (Vorgabe)', type: 'select', options: FACES, width: 130, csv: FACE },
-            { key: 'first', label: 'Vornamen', type: 'list', width: 380 }, { key: 'last', label: 'Nachnamen', type: 'list', width: 380 },
-          ]}
-          makeRow={(): OriginData => ({ id: `herkunft${n.origins.length + 1}`, nationality: 'GER', face: 'mitteleuropa', first: [], last: [] })} />
-      </>}
+      {tab === 'origins' && <OriginsPage ds={ds} onChange={onChange} />}
+      <div className={tab === 'origins' ? 'ed-names-none' : 'ed-names-scroll'}>
       {tab === 'eras' && <NameErasEditor ds={ds} onChange={onChange} />}
       {tab === 'mix' && <MixEditor ds={ds} onChange={onChange} />}
       {tab === 'ethnie' && <FaceMixEditor ds={ds} onChange={onChange} />}
@@ -43,6 +37,7 @@ export function NamesSection({ ds, onChange }: P) {
         <textarea key={n.blocked.length} className="ed-in ed-code" rows={18} defaultValue={n.blocked.join('\n')}
           onBlur={(e) => { n.blocked = e.target.value.split('\n').map((x) => x.trim()).filter(Boolean); onChange(); }} />
       </>}
+      </div>
     </div>
   );
 }
@@ -122,8 +117,55 @@ function FaceMixEditor({ ds, onChange }: P) {
   );
 }
 
+/** Betrag lesbar: „6,33 Mrd. €“, „61,4 Mio. €“, darunter mit Tausenderpunkten. */
+export function fmtMoney(v: number): string {
+  const a = Math.abs(v);
+  const n = (x: number, d: number) => x.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: d });
+  if (a >= 1e9) return `${n(v / 1e9, 2)} Mrd. €`;
+  if (a >= 1e6) return `${n(v / 1e6, 1)} Mio. €`;
+  return `${n(Math.round(v), 0)} €`;
+}
+/** Eingabe „6,33 Mrd“, „61,4 Mio.“, „250.000“ oder „1e9“ → Zahl (null = ungültig). */
+export function parseMoney(raw: string): number | null {
+  const s = raw.trim().toLowerCase().replace(/€|eur/g, '').trim();
+  const m = s.match(/^(-?[\d.,]+)\s*(mrd\.?|milliarden?|mio\.?|millionen?|tsd\.?)?$/);
+  if (!m) { const x = Number(s); return Number.isFinite(x) && s !== '' ? x : null; }
+  let num = m[1];
+  // Mit Einheit: Komma = Dezimalzeichen; ohne Einheit: Punkte = Tausender.
+  num = m[2] ? num.replace(/\./g, num.includes(',') ? '' : '.').replace(',', '.') : num.replace(/\./g, '').replace(',', '.');
+  const x = Number(num);
+  if (!Number.isFinite(x)) return null;
+  const f = !m[2] ? 1 : m[2].startsWith('mrd') || m[2].startsWith('milliard') ? 1e9 : m[2].startsWith('tsd') ? 1e3 : 1e6;
+  return x * f;
+}
+
+/** Geldfeld: ohne Fokus lesbar, mit Fokus die genaue Zahl (gerundet auf ganze Euro). */
+function MoneyIn({ row, col, onChange }: { row: Record<string, unknown>; col: Col; onChange: () => void }) {
+  const v = Number(row[col.key] ?? 0);
+  const [edit, setEdit] = useState<string | null>(null);
+  return (
+    <input className="ed-in num ed-money" value={edit ?? fmtMoney(v)} title={`${Math.round(v).toLocaleString('de-DE')} €`}
+      onFocus={() => setEdit(String(Math.round(v)))} onChange={(e) => setEdit(e.target.value)}
+      onBlur={() => { const x = edit == null ? null : parseMoney(edit); if (x != null && Math.round(x) !== Math.round(v)) { row[col.key] = x; onChange(); } setEdit(null); }}
+      onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
+  );
+}
+
+/** Anteil als Prozent: Anzeige „12 %“, Eingabe in Prozent, gespeichert als Bruch (0,12). */
+function PctIn({ row, col, onChange }: { row: Record<string, unknown>; col: Col; onChange: () => void }) {
+  const v = Number(row[col.key] ?? 0);
+  const pct = Math.round(v * 1000) / 10;
+  const [edit, setEdit] = useState<string | null>(null);
+  return (
+    <input className="ed-in num ed-money" value={edit ?? `${pct.toLocaleString('de-DE')} %`}
+      onFocus={() => setEdit(pct.toLocaleString('de-DE'))} onChange={(e) => setEdit(e.target.value)}
+      onBlur={() => { const x = edit == null ? NaN : Number(edit.replace('%', '').trim().replace(',', '.')); if (Number.isFinite(x) && x / 100 !== v) { row[col.key] = Math.round(x * 10) / 1000; onChange(); } setEdit(null); }}
+      onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
+  );
+}
+
 /** Zeitreihe ohne Werkzeugleiste: Zeilen bearbeiten/entfernen, Eintrag anhängen, CSV. */
-function SeriesTable<T extends object>({ rows, cols, makeRow, onChange, csvName }: { rows: T[]; cols: Col[]; makeRow: () => T; onChange: () => void; csvName: string }) {
+function SeriesTable<T extends object>({ rows, cols, makeRow, onChange, csvName, extra }: { rows: T[]; cols: Col[]; makeRow: () => T; onChange: () => void; csvName: string; extra?: { label: string; hint?: string; render: (r: T) => ReactNode } }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [note, setNote] = useState('');
   // Reihenfolge wie gespeichert (nicht live sortieren: sonst springt die Zeile beim Tippen der Jahreszahl).
@@ -142,12 +184,13 @@ function SeriesTable<T extends object>({ rows, cols, makeRow, onChange, csvName 
     <>
       <div className="ed-series-t">
         <table className="ed-table ed-rows ed-st-tab">
-          <colgroup>{cols.map((c) => <col key={c.key} />)}<col className="c-x" /></colgroup>
-          <thead><tr>{cols.map((c) => <th key={c.key} title={c.hint}>{c.label}</th>)}<th /></tr></thead>
+          <colgroup>{cols.map((c) => <col key={c.key} />)}{extra && <col className="c-f" />}<col className="c-x" /></colgroup>
+          <thead><tr>{cols.map((c) => <th key={c.key} title={c.hint}>{c.label}</th>)}{extra && <th className="num" title={extra.hint}>{extra.label}</th>}<th /></tr></thead>
           <tbody>
             {order.map(({ r, i }) => (
               <tr key={i} data-row={i}>
-                {cols.map((c) => <td key={c.key}><Cell row={r as Record<string, unknown>} col={c} onChange={onChange} /></td>)}
+                {cols.map((c) => <td key={c.key}>{c.money ? <MoneyIn row={r as Record<string, unknown>} col={c} onChange={onChange} /> : c.pct ? <PctIn row={r as Record<string, unknown>} col={c} onChange={onChange} /> : <Cell row={r as Record<string, unknown>} col={c} onChange={onChange} />}</td>)}
+                {extra && <td className="num ed-dim">{extra.render(r)}</td>}
                 <td className="x"><button type="button" className="ed-ib danger" title="Eintrag entfernen" aria-label="entfernen" onClick={() => { rows.splice(i, 1); onChange(); }}><Icon name="close" size={14} /></button></td>
               </tr>
             ))}
@@ -180,22 +223,25 @@ export function EconomySection({ ds, onChange }: P) {
   if (!e.transferRecords) e.transferRecords = [];
   return (
     <div className="ed-series-grid">
-      <SeriesBox title="Umsatz eines Erstligisten" explain={<>Typischer Jahresumsatz eines Vereins der 1. Liga in EUR; zwischen den Stützwerten wird interpoliert. Bestimmt die Geldmenge im Fußball über die Zeit.</>}>
+      <SeriesBox title="Geldentwicklung" explain={<>Die Teuerung im Fußball für <b>alle Länder</b>: Gemessen wird sie am <b>Gesamtumsatz aller Vereine der deutschen 1. Liga</b> als Referenzkurve (1975 rund 120 Mio. DM, 2024 rund 6,3 Mrd. €, das ist derzeit allerdings der Wert von 1. und 2. Liga zusammen; Werte vor 2002 aus DM in Euro umgerechnet). Das Spiel nutzt nur das <b>Verhältnis zu 1975</b> (Spalte „× 1975“): Um diesen Faktor wachsen Preise, Gehälter, Ablösen, Zuschauer- und TV-Erlöse in jedem Land. Unterschiede zwischen Ländern und Ligen kommen vom Ligaansehen und der Vereinsgröße, nicht von hier. Zwischen den Jahren wird interpoliert, nach dem letzten Jahr fortgeschrieben.</>}>
         <SeriesTable rows={e.anchors} onChange={onChange} csvName="revenue-anchors"
-          cols={[{ key: 'year', label: 'Jahr', type: 'number', width: 80 }, { key: 'value', label: 'Umsatz EUR', type: 'number', width: 140 }]}
+          cols={[{ key: 'year', label: 'Jahr', type: 'number', width: 80 }, { key: 'value', label: 'Umsatz (Referenz)', type: 'number', width: 140, money: true }]}
+          extra={{ label: '× 1975', hint: 'Teuerungsfaktor gegenüber 1975, gilt weltweit', render: (r) => { const b = e.anchors.find((x) => x.year === 1975)?.value ?? e.anchors[0]?.value; return b ? (r.value / b).toLocaleString('de-DE', { maximumFractionDigits: 1 }) : '–'; } }}
           makeRow={() => ({ year: (e.anchors[e.anchors.length - 1]?.year ?? 2025) + 5, value: e.anchors[e.anchors.length - 1]?.value ?? 100_000_000 })} />
       </SeriesBox>
-      <SeriesBox title="Erlös-Mix" explain={<>Anteile der Einnahmen aus Spieltag, TV und Vermarktung. Zusammen etwa 0,9, der Rest sind Prämien und Beiträge.</>}>
+      <SeriesBox title="Erlös-Mix" explain={<>Anteile von Spieltag (Eintritt), TV/Medien und Vermarktung (Werbung, Sponsoren, Fanartikel) am Umsatz, Referenz wieder die deutsche 1. Liga. Der Rest bis 100 % sind Transfererlöse und Sonstiges, die das Spiel selbst rechnet. Wirksam ist je Erlösart nur die <b>Veränderung gegenüber 1975</b>: Steigt der TV-Anteil von 7 % auf 40 %, wachsen die TV-Erlöse fast sechsmal so stark wie die Geldentwicklung. Gilt für alle Länder gleich.</>}>
         <SeriesTable rows={e.revenueMix} onChange={onChange} csvName="revenue-mix"
           cols={[
-            { key: 'year', label: 'Jahr', type: 'number', width: 80 }, { key: 'matchday', label: 'Spieltag', type: 'number', step: 0.01, width: 90 },
-            { key: 'tv', label: 'TV', type: 'number', step: 0.01, width: 90 }, { key: 'commercial', label: 'Vermarktung', type: 'number', step: 0.01, width: 90 },
+            { key: 'year', label: 'Jahr', type: 'number', width: 80 }, { key: 'matchday', label: 'Spieltag', type: 'number', width: 90, pct: true },
+            { key: 'tv', label: 'TV', type: 'number', width: 90, pct: true }, { key: 'commercial', label: 'Vermarktung', type: 'number', width: 90, pct: true },
           ]}
+          extra={{ label: 'Rest', hint: 'Transfererlöse und Sonstiges (rechnet das Spiel selbst)', render: (r) => `${Math.round((1 - r.matchday - r.tv - r.commercial) * 100)} %` }}
           makeRow={() => ({ year: (e.revenueMix[e.revenueMix.length - 1]?.year ?? 2025) + 5, matchday: 0.15, tv: 0.45, commercial: 0.3 })} />
       </SeriesBox>
-      <SeriesBox title="Rekordablösen" explain={<>Weiche Obergrenze für Transfers: Spitzenablöse eines Jahres in EUR, international und für deutsche Vereine. Marktwerte richten sich danach; nach dem letzten Jahr wächst die Kurve um 3,5 % pro Jahr.</>}>
+      <SeriesBox title="Spitzenablösen" explain={<>Keine Rekordliste, sondern eine <b>geglättete Kurve der typischen Spitzenablöse</b> eines Jahres (in Euro, damals gezahlt). Sie ist eine <b>weiche Obergrenze</b>: Marktwerte und Forderungen richten sich danach, einzelne Wettbieten dürfen sie übertreffen (etwa jedes zehnte Spitzengeschäft, bis +60 %). Ausreißer wie 222 Mio. € im Jahr 2017 heben die Kurve deshalb nur teilweise an. „International“ gilt für Vereine im Ausland, „Heimatliga“ für die Vereine deiner Liga. Spalte „echt“: höchste tatsächlich gezahlte Ablöse des Jahres zum Vergleich. Nach dem letzten Jahr wächst die Kurve mit der Geldentwicklung.</>}>
         <SeriesTable rows={e.transferRecords} onChange={onChange} csvName="transfer-records"
-          cols={[{ key: 'year', label: 'Jahr', type: 'number', width: 80 }, { key: 'world', label: 'International EUR', type: 'number', width: 150 }, { key: 'germany', label: 'Deutschland EUR', type: 'number', width: 150 }]}
+          cols={[{ key: 'year', label: 'Jahr', type: 'number', width: 80 }, { key: 'world', label: 'International', type: 'number', width: 150, money: true }, { key: 'germany', label: 'Heimatliga', type: 'number', width: 150, money: true }]}
+          extra={{ label: 'echt', hint: 'Höchste tatsächlich gezahlte Ablöse des Jahres (weltweit)', render: (r) => { const x = TRANSFER_RECORD_RAW.find(([y]) => y === r.year); return x ? fmtMoney(x[1] * 1e6) : '–'; } }}
           makeRow={() => { const l = e.transferRecords![e.transferRecords!.length - 1]; return { year: (l?.year ?? 2025) + 5, world: l?.world ?? 100_000_000, germany: l?.germany ?? 50_000_000 }; }} />
       </SeriesBox>
     </div>
