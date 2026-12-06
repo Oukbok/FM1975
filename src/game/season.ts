@@ -35,7 +35,7 @@ import { ownAmateurTable } from './reserveTeam';
 import { homeBTeamTransition, isReserveCupId, reserveCupClubs, reserveTransition, syncReserveClubs } from './reservePyramid';
 import { cupField } from '../engine/worldReserves';
 import { absorbPlaceholders, ddrExchange, mergeDdrPool, poolDrift, poolExchange, refillPool, settlePool } from './clubPool';
-import { structureForSeason } from '../data/reforms';
+import { LEAGUE_REFORMS, structureForSeason } from '../data/reforms';
 import { balanceDivisions } from '../data/reformSteady';
 import { CurrentDivision, TransitionResult, computeSeasonTransition } from '../data/reformTransition';
 import { applyHomePlan, homeRegionHint, homeSeasonPlan, homeZoneOf } from './homeStructure';
@@ -505,7 +505,7 @@ export function startNextSeason(g: Game): void {
   // Die Reform selbst erklärt das Saison-Briefing („Neu im Spiel“, game/seasonBriefing.ts).
   if (res.reform) {
     const rf = res.reform;
-    if (!g.appliedReforms.includes(rf.reformId)) g.appliedReforms.push(rf.reformId);
+    for (const r of LEAGUE_REFORMS) if (r.effectiveSeason === rf.effectiveSeason && !g.appliedReforms.includes(r.reformId)) g.appliedReforms.push(r.reformId);
   }
 
   // Meilensteine dieser Saison auslösen (z. B. 1995/96 → 3-Punkte-Regel). Ohne Einzel-

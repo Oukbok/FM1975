@@ -47,15 +47,22 @@ const norm = (d: unknown) => JSON.stringify(d);
 const old = await readDatasetFile(new File([JSON.stringify(ds)], 'alt.fm1975'));
 check('Alte deutsche Datei lesbar', !old.errors.length && norm(old.data) === norm(ds), old.errors);
 
+// Datei mit alter Kennung „fm1975-dataset“ (bis 12/2026) bleibt lesbar und bekommt die neue
+const oldFmt = await readDatasetFile(new File([text.replace('"pitchside-dataset"', '"fm1975-dataset"')], 'alt-kennung.fm1975'));
+check('Alte Kennung fm1975-dataset lesbar', !oldFmt.errors.length && oldFmt.data?.format === 'pitchside-dataset' && text.includes('"pitchside-dataset"'), oldFmt.errors);
+
 // Starspieler-Datei
 const sf = exportStars(ds, false, '2026-12-06');
-check('Starspieler-Datei englisch', sf.format === 'fm1975-stars' && sf.version === 2 && !sf.legends.some((l) => (l.pos as string) === 'TW'));
+check('Starspieler-Datei englisch', sf.format === 'pitchside-stars' && sf.version === 2 && !sf.legends.some((l) => (l.pos as string) === 'TW'));
 const ds2 = builtinDataset(); ds2.legendsV2 = [];
 const r = importStars(ds2, JSON.stringify(sf), true);
 check('Starspieler-Datei zurück', r.ok && norm(ds2.legendsV2) === norm(ds.legendsV2), r);
 const ds3 = builtinDataset(); ds3.legendsV2 = [];
 const r3 = importStars(ds3, JSON.stringify({ format: 'fm1975-starspieler', version: 1, legends: ds.legendsV2!.slice(0, 5) }), true);
 check('Alte Starspieler-Datei', r3.added === 5 && ds3.legendsV2![0].pos === ds.legendsV2![0].pos, r3);
+const ds5 = builtinDataset(); ds5.legendsV2 = [];
+const r5 = importStars(ds5, JSON.stringify({ ...sf, format: 'fm1975-stars' }), true);
+check('Starspieler-Datei alte Kennung fm1975-stars', r5.ok && norm(ds5.legendsV2) === norm(ds.legendsV2), r5);
 const ds4 = builtinDataset(); ds4.legendsV2 = [];
 importStars(ds4, JSON.stringify(sf.legends.slice(0, 3)), true);
 check('Nackte englische Liste', ds4.legendsV2!.length === 3 && ds4.legendsV2![0].pos === ds.legendsV2![0].pos, ds4.legendsV2![0]?.pos);
