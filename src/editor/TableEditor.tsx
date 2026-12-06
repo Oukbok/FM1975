@@ -38,6 +38,8 @@ export interface Col {
   listId?: string;
   /** Beschriftung der leeren Auswahl bei optionalen Auswahlfeldern (Standard „–“). */
   emptyLabel?: string;
+  /** Grauer Platzhalter im leeren Feld (z. B. „nach Laufbahn“). */
+  placeholder?: (row: Record<string, unknown>) => string | undefined;
 }
 
 export type SortState = { key: string; dir: 1 | -1 } | null;
@@ -125,7 +127,7 @@ export function Cell({ row, col, onChange }: { row: Record<string, unknown>; col
   }
   if (t === 'longtext') return <textarea className="ed-in ed-long" value={(v as string) ?? ''} onChange={(e) => set(e.target.value)} />;
   if (col.listId) {
-    return <input className="ed-in" list={col.listId} value={v == null ? '' : String(v)}
+    return <input className="ed-in" list={col.listId} value={v == null ? '' : String(v)} placeholder={col.placeholder?.(row)}
       onChange={(e) => set(e.target.value === '' && col.optional ? undefined : e.target.value)} />;
   }
   if (col.ref === 'club') {

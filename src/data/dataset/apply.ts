@@ -21,7 +21,7 @@ import { BLOCKED_NAMES } from '../namePools';
 import { ANCHORS, REVENUE_MIX, resetEconomyCache } from '../../engine/economy';
 import { HISTORY } from '../history';
 import { TRANSFER_RECORD_ANCHORS } from '../transferRecords';
-import { LEGENDS, fitPotentialToStars, type LegendDef } from '../legends';
+import { LEGENDS, completeLegends, fitPotentialToStars, type LegendDef } from '../legends';
 import { applyFormationEras } from '../formations';
 import { setWorldOverride } from '../world/index';
 import { POOL_TOWNS } from '../poolTowns';
@@ -183,6 +183,7 @@ export function applyDataset(ds: Dataset | null): void {
     && typeof l.firstName === 'string' && typeof l.lastName === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(l.birth ?? '')
     && typeof l.pos === 'string' && (Number.isFinite(l.potential) || Number.isFinite(l.stars)) && l.hidden && typeof l.hidden === 'object');
   const copies: LegendDef[] = JSON.parse(JSON.stringify(legends));
+  completeLegends(copies); // ältere Datensätze: Sterne/Laufbahnen der eingebauten Liste ergänzen
   for (const l of copies) { if (Number.isFinite(l.stars)) fitPotentialToStars(l); else delete l.stars; }
   LEGENDS.splice(0, LEGENDS.length, ...copies);
 
