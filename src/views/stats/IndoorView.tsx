@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ClubLink } from '../../components/club/ClubLink';
 import {
-  INDOOR_LAST_WINTER, MASTERS_TEAMS, indoorPhase, mastersMoney,
+  INDOOR_LAST_WINTER, MASTERS_TEAMS,
   mastersTv, mastersVenue, winterYearOf,
 } from '../../data/indoorHistory';
 import { INDOOR_SQUAD_LABEL, IndoorMatch, winnerOf } from '../../engine/indoor';
@@ -9,7 +9,8 @@ import { MastersBox } from './indoor/MastersBox';
 import { TeamName } from './competition/parts';
 import { HallOfKingsBox } from './indoor/HallOfKingsBox';
 import { mastersScoring } from '../../game/indoorMasters';
-import { allTournaments, indoorName, indoorShort, setOwnIndoorDecision } from '../../game/indoorGame';
+import { indoorPhaseFor, revivalNote } from '../../game/indoorMode';
+import { allTournaments, mastersPrize, indoorName, indoorShort, setOwnIndoorDecision } from '../../game/indoorGame';
 import { Game, homeCountryKey, homeCountryOf } from '../../game/state';
 import { CountryFlag } from '../../components/competition/CountryFlag';
 import { abroadFor } from '../../data/indoorAbroad';
@@ -36,7 +37,8 @@ export function IndoorView({ g, onChange }: { g: Game; onChange: () => void }) {
   const st = indoorState(g);
   const cur = st.current?.season === g.season ? st.current : undefined;
   const wy = winterYearOf(g.season);
-  const phase = cur?.phase ?? indoorPhase(wy);
+  const phase = cur?.phase ?? (homeCountryOf(g) === 'ger' ? indoorPhaseFor(g, wy) : 'none');
+  const lateNote = homeCountryOf(g) === 'ger' ? revivalNote(g, wy) : null;
   const mid = g.managedClubId;
   const list = allTournaments(cur).sort((a, b) => a.date.localeCompare(b.date));
   const [selId, setSelId] = useState<string | null>(null);
@@ -60,7 +62,8 @@ export function IndoorView({ g, onChange }: { g: Game; onChange: () => void }) {
   const ownPhaseStatus = phase === 'none'
     ? (homeCountryOf(g) !== 'ger'
       ? (abroadN ? 'Hallenturniere in deinem Heimatland und bei den Nachbarn: Einladungsturniere ohne Endrunde (Wettbewerbe › Halle, Turniere im Ausland).' : 'In diesem Winter gibt es keine Hallenturniere mit Profis.')
-      : wy > INDOOR_LAST_WINTER ? `Seit ${INDOOR_LAST_WINTER + 1} keine Hallenturniere mehr in Deutschland${abroadN ? ' – im Ausland laufen noch einzelne Turniere' : ''}` : 'Noch keine Hallensaison')
+      : lateNote ?? (wy > INDOOR_LAST_WINTER ? `Seit ${INDOOR_LAST_WINTER + 1} keine Hallenturniere mehr in Deutschland${abroadN ? ' – im Ausland laufen noch einzelne Turniere' : ''}` : 'Noch keine Hallensaison'))
+    : lateNote && phase !== 'masters' ? lateNote
     : phase === 'masters' && mastersScoring() === 'place'
       ? 'Hallenpokal: Qualifikationsturniere, Wertung nach Platzierungspunkten (Einstellung), die Besten spielen das Hallenfinale.'
       : PHASE_TEXT[phase];
@@ -71,7 +74,7 @@ export function IndoorView({ g, onChange }: { g: Game; onChange: () => void }) {
         right={cur?.phase && cur.phase !== 'none' ? `${list.filter((t) => t.done).length}/${list.length} gespielt` : undefined}>
         {!list.length ? (
           <Empty icon="kalender">{phase === 'none'
-            ? (wy > INDOOR_LAST_WINTER && !abroadN ? 'Der Hallenfußball mit Profis ist Geschichte – die Winterpause gehört dem Trainingslager.' : abroadN ? 'Die Einladungen für die Hallenturniere kommen Anfang November.' : 'Hallenturniere gibt es in dieser Saison nicht.')
+            ? (wy > INDOOR_LAST_WINTER && !abroadN ? (lateNote ?? 'Der Hallenfußball mit Profis ist Geschichte – die Winterpause gehört dem Trainingslager.') : abroadN ? 'Die Einladungen für die Hallenturniere kommen Anfang November.' : 'Hallenturniere gibt es in dieser Saison nicht.')
             : 'Die Einladungen für die Hallenturniere kommen Anfang November.'}</Empty>
         ) : list.map((t) => {
           const mine = t.own !== undefined;
@@ -104,8 +107,8 @@ export function IndoorView({ g, onChange }: { g: Game; onChange: () => void }) {
           <>
             <KV k="Endrunde" v={<span data-nolink>{`${mastersVenue(wy).hall}, ${mastersVenue(wy).city}`}</span>} />
             <KV k="Teilnehmer" v={`${MASTERS_TEAMS} Beste der Tour`} />
-            <KV k="Antrittsgeld" v={mastersMoney(wy).start ? fmtDM(mastersMoney(wy).start) : 'keines'} />
-            <KV k="Siegprämie" v={fmtDM(mastersMoney(wy).winner)} />
+            <KV k="Antrittsgeld" v={mastersPrize(wy).start ? fmtDM(mastersPrize(wy).start) : 'keines'} />
+            <KV k="Siegprämie" v={fmtDM(mastersPrize(wy).winner)} />
             <KV k="Fernsehen" v={mastersTv(wy)} />
           </>
         )}
