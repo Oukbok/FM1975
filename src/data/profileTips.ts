@@ -80,6 +80,7 @@ export const PROFILE_TIP = {
   teambonus: { title: 'Teambonus', text: 'Ein seltener Führungsspieler reißt seinen Mannschaftsteil mit, solange er auf dem Platz steht.' },
   marktwert: { title: 'Marktwert', text: 'Was der Spieler auf dem Transfermarkt etwa wert ist. Richtet sich nach Stärke, Alter, Potenzial und Vertrag.' },
   erfahrung: { title: 'Erfahrung', text: 'Wächst mit jedem Pflichtspiel, wichtige Wettbewerbe zählen mehr. Macht ihn beständiger und hilft in großen Spielen.' },
+  kaderstatus: { title: 'Kaderstatus', text: 'Welche Rolle er im Kader hat und wie viele Einsätze er dafür erwartet. Darunter steht, wie zufrieden er damit ist. Bei fremden Spielern: wo er in deinem Kader stünde.' },
   spiele: { title: 'Spiele', text: 'Alle Einsätze als Profi in seiner Karriere, über alle Vereine. Spiele in Jugendmannschaften zählen nicht mit.' },
   fitness: { title: 'Fitness', text: 'Grundkondition. Baut sich im Training auf, sinkt durch Einsätze und wirkt leicht auf die Tagesstärke.' },
   frische: { title: 'Frische', text: 'Wie ausgeruht er ist. Wer müde ins Spiel geht, hat weniger Kraft und verletzt sich leichter.' },
