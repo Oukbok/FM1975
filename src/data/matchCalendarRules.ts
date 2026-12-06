@@ -34,6 +34,8 @@
 //       Flutlicht, Nachhaltigkeit – Anpassungen beschlossen“). Anteile je Jahr = Annahme.
 // =============================================================================
 
+import { daysOf, dayNum, leagueTimes, matchTimesAt, matchTimesHome, weekendShares } from './matchTimes';
+
 /** Wochentage (UTC, 0 = Sonntag … 6 = Samstag). */
 export const WD = { so: 0, mo: 1, di: 2, mi: 3, do: 4, fr: 5, sa: 6 } as const;
 export const WD_NAME = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
@@ -139,13 +141,30 @@ export function calendarEra(y0: number): CalendarEra {
   return CALENDAR_ERAS.find((e) => y0 >= e.from && y0 <= e.to) ?? CALENDAR_ERAS[CALENDAR_ERAS.length - 1];
 }
 
-/** Spieltags-Verteilung einer Spielklasse (West; DDR samstags). */
+/**
+ * Spieltags-Verteilung einer Spielklasse des Heimatlandes (DDR-Ligen: Ländercode `gdr`).
+ * Quelle seit 12/2026: Anstoßzeiten & Spieltage je Land/Ebene/Saison (data/matchTimes, im
+ * Editor je Liga und Periode änderbar); `split1`/`split2` oben bleiben nur als Text-Beleg.
+ */
 export function weekendSplit(y0: number, tier: number, ddr = false): WeekendSplit {
-  if (ddr) return SAT;
-  const e = calendarEra(y0);
-  if (tier <= 1) return e.split1;
-  if (tier === 2) return e.split2;
-  return y0 >= 2008 ? [1 / 10, 6 / 10, 3 / 10, 0] : SAT; // 3. Liga ab 2008/09, darunter samstags
+  return weekendShares(leagueTimes(ddr ? 'gdr' : matchTimesHome(), tier, y0));
+}
+
+/** Wochentage der Landespokal-Runden (Heimatland, data/matchTimes); Rückfall Epoche. */
+export function cupRoundDays(y0: number): number[] {
+  const d = daysOf(matchTimesAt('cup', y0).kickoffs);
+  return d.length ? d : calendarEra(y0).cupDays;
+}
+/** Wochentag des Landespokal-Endspiels (Standard Samstag). */
+export function cupFinalDay(y0: number): number {
+  const f = matchTimesAt('cup', y0).final;
+  const d = f ? dayNum(f.day) : -1;
+  return d >= 0 ? d : WD.sa;
+}
+/** Wochentage für englische Wochen und Nachholspiele der Liga des Heimatlandes. */
+export function midweekDays(y0: number, tier = 1): number[] {
+  const d = daysOf(leagueTimes(matchTimesHome(), tier, y0).midweek).filter((x) => x >= 1 && x <= 5);
+  return d.length ? d : calendarEra(y0).midweek;
 }
 
 // -----------------------------------------------------------------------------

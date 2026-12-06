@@ -14,7 +14,7 @@
 // dem festen Pokal-Seed ab → jeder Spielstart erzeugt denselben Wettbewerb.
 // =============================================================================
 
-import { calendarEra } from '../data/matchCalendarRules';
+import { cupFinalDay, cupRoundDays } from '../data/matchCalendarRules';
 import { cupReplay } from '../data/euroFormats';
 import { findCupSlot, findSlotTiered, wdOf } from './fixtureRules';
 import type { Club, Player, PointSystem, CupState, CupRound, CupTie, Match } from '../types';
@@ -119,7 +119,6 @@ function scheduleRoundDates(
 ): string[] {
   const out: string[] = [];
   const y0 = Number(preferred[0].slice(0, 4));
-  const era = calendarEra(y0);
   // Der 30.6. wird vom Tagesablauf nicht mehr verarbeitet (Saisonende): letzter Spieltermin 29.6.
   const seasonEnd = `${y0 + 1}-06-29`;
   const lastLeague = [...leagueDates].filter((d) => d <= seasonEnd).sort().pop() ?? preferred[preferred.length - 1];
@@ -134,7 +133,7 @@ function scheduleRoundDates(
     if (pref < minDate) pref = minDate;
     // Wunschtermin in der Pause (z. B. Viertelfinale Mitte Dezember): erste Pokalwoche danach.
     if (skip(pref)) pref = addDays(br.first, 4);
-    const days = isFinal ? [6] : era.cupDays;
+    const days = isFinal ? [cupFinalDay(y0)] : cupRoundDays(y0);
     // Finale mit möglichem Wiederholungsspiel (bis 1976/77) zwei Tage früher fertig.
     const q = { preferred: pref, from: minDate, to: isFinal ? (cupReplay(y0, true) ? addDays(seasonEnd, -2) : seasonEnd) : undefined, maxShift: 21, skip };
     const league = [...leagueDates], euro = [...soft];

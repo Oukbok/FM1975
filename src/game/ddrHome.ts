@@ -12,6 +12,7 @@
 // Reform `reform-1991-reunification` (data/reformTransition.ts migrate1991) die
 // Vereine in die gesamtdeutsche Pyramide; danach entfällt `ddrHome`.
 // =============================================================================
+import { setMatchTimesHome } from '../data/matchTimes';
 import { DDR_LIGA_ID, DDR_LIGA_SEEDS, DDR_OBERLIGA_ID, DDR_OBERLIGA_SEEDS } from '../data/ddr';
 import type { EuroCompId } from '../data/europe';
 import { COUNTRY_BY_CC, countryOrigin } from '../data/world/countries';
@@ -65,6 +66,7 @@ export function applyHomeModules(g: { ddrHome?: true; homeCountry?: string; mana
     setHomeCurrency(g.homeCountry, g.managedClubId ? g.clubs?.[g.managedClubId]?.city : undefined);
     setHomeOrigin(g.homeCountry && g.homeCountry !== 'ger' ? countryOrigin(g.homeCountry) : null);
   }
+  setMatchTimesHome(g.ddrHome ? 'gdr' : g.homeCountry ?? 'ger'); // Spieltage & Anstoßzeiten des Heimatlandes (data/matchTimes)
   setSponsorMarket(sponsorMarketOf(g.ddrHome ? 'ger' : g.homeCountry)); // landestypische Sponsoren (data/sponsorFirmsAbroad.ts)
   setHomeNationKey(g.ddrHome ? null : COUNTRY_BY_CC[g.homeCountry ?? 'ger']?.key ?? null); // Nachfolgestaaten: Kürzel der Einheimischen (data/nationEras.ts)
   {

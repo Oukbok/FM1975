@@ -16,6 +16,7 @@
 // IDs: laufende Nummer im Spielstand (`Game.ids`, engine/idSeq.ts), gebunden von
 // `bindGameIds` (newGame, Laden, jeder processDay, Saisonwechsel).
 // =============================================================================
+import { setMatchTimesHome } from '../data/matchTimes';
 import { resetAiJudgement } from './aiJudgement';
 import { resetLineupJudge } from '../engine/aiJudgeFx';
 import type { Game } from './state';
@@ -93,7 +94,7 @@ export function resetModuleState(): void {
   resetClubHonoursState();     // gebundener Spielstand, Spielbeginn
   resetLocalClubs();           // Stadt der Ortsvereine (Jugend)
   setFormationYear(1975);
-  setHomeLabel('Deutschland'); setHomeOrigin(null); setHomeNationKey(null); clearNationSync();
+  setHomeLabel('Deutschland'); setMatchTimesHome('ger'); setHomeOrigin(null); setHomeNationKey(null); clearNationSync();
   setTransferSink(null);       // Transferprotokoll (hing am vorigen Spielstand)
   clearPreparedMatches();      // vorbereitete eigene Spiele (Schlüssel = Vereine + Datum)
   // --- reine Zwischenspeicher (harmlos, aber Schlüssel kennen den Spielstand nicht) ---

@@ -13,6 +13,7 @@ import { TrophyImage } from '../../../views/club/trophies/TrophyImage';
 import { photoToDataUrl } from '../../store';
 import { EuroFormatEditor, SlotsEditor } from './EuroParts';
 import { seasonLabel } from './model';
+import { TimesPart } from './TimesPart';
 import Select from '../../../ui/Select';
 
 type SetFn = <K extends keyof CompPeriod>(k: K, v: CompPeriod[K] | undefined) => void;
@@ -96,7 +97,7 @@ export function PeriodForm({ ds, def, p, onSet }: { ds: Dataset; def: CompDef; p
       {changes && <div className="ed-note">Der Standard ändert sich innerhalb dieser Periode. Leere Felder folgen in jeder Saison dem Standard; Platzhalter zeigen den Stand {seasonLabel(p.from)}.</div>}
       {!base.held && !has('held') && <div className="ed-note">In {seasonLabel(p.from)} wird dieser Wettbewerb im Spiel nicht ausgetragen – Name und Trophäe gelten nur für Archiv und Anzeigen.</div>}
       <div className="ed-comp-grid">
-        <TextField label="Name" attr="name" value={p.name} std={base.name} onSet={(v) => onSet('name', v)} />
+        {has('name') && <TextField label="Name" attr="name" value={p.name} std={base.name} onSet={(v) => onSet('name', v)} />}
         {has('short') && <TextField label="Kurzname (Kalender)" attr="short" value={p.short} std={base.short} onSet={(v) => onSet('short', v)} />}
         {has('held') && <Tri label="Wird ausgetragen" value={p.held} std={base.held} onSet={(v) => onSet('held', v)} hint="„nein“ streicht den Gipfelpokal, „ja“ führt ihn ein (Rückfall: ein Spiel im August)." />}
       </div>
@@ -135,6 +136,7 @@ export function PeriodForm({ ds, def, p, onSet }: { ds: Dataset; def: CompDef; p
       {has('slots') && <SlotsEditor p={p} base={base.slots ?? []} onSet={(v) => onSet('slots', v)}
         note={def.id === 'cwc' ? 'Pokal der Pokalsieger: bis 1998/99 kommt der Pokalsieger über „Pokalsieger startet in“ (Landespokal); über die Liga nur ab 2021/22 (Europa-Trophäe).' : def.id === 'uefa' ? 'Ab 1999/00 zählt der Pokalsieger mit.' : undefined} />}
       {has('euroFormat') && <EuroFormatEditor p={p} base={base.euro ?? null} onSet={onSet} />}
+      {has('times') && <TimesPart def={def} p={p} base={base.times} onSet={onSet} />}
       {!has('euroFormat') && !has('replay') && !has('superFormat') && (
         <div className="ed-comp-ro"><span className="ed-badge">nur Anzeige</span> {readOnlyNote(def)} {base.info.join(' ')}</div>
       )}
