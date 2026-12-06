@@ -117,10 +117,13 @@ async function runTime(page, seconds) {
   const end = Date.now() + seconds * 1000;
   while (Date.now() < end) {
     await closePopups(page);
-    for (const sel of ['button:has-text("Simulieren")', 'button:has-text("Spiel simulieren")', 'button:has-text("Schnell simulieren")', 'button:has-text("Überspringen")', 'button:has-text("Fortsetzen")', 'button:has-text("Zum Spielbericht")', 'button:has-text("Schließen")', 'button:has-text("Weiter zum")', 'button:has-text("OK")', '.modal-close']) {
+    for (const sel of ['button:has-text("Simulieren")', 'button:has-text("Spiel simulieren")', 'button:has-text("Schnell simulieren")', 'button:has-text("Überspringen")', 'button:has-text("Fortsetzen")', 'button:has-text("Zum Spielbericht")', 'button:has-text("Schließen")', 'button:has-text("Weiter zum")', 'button:text-is("OK")', '.modal-close']) {
       const b = page.locator(sel).first();
       if (await b.isVisible().catch(() => false)) await b.click().catch(() => {});
     }
+    // „OK“ nur als ganzer Knopftext: has-text("OK") traf auch Spielernamen wie „Prokop“ im Spielbericht
+    // und öffnete das Spielerprofil, das den Zeitlauf anhielt. Ein offenes Profil schließt Escape.
+    if (await page.locator('.pp-modal').count()) await page.keyboard.press('Escape');
     if (await weiter.isVisible().catch(() => false)) await weiter.click().catch(() => {});
     await page.waitForTimeout(1000);
   }
