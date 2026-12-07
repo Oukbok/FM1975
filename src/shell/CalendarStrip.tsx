@@ -85,9 +85,9 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
         } else if (m?.moved?.makeup) {
           // Nachholspiel anderer Vereine (z. B. Platz unbespielbar): als einzelnes Spiel zeigen,
           // nicht als ganzer Spieltag – sonst sieht der Tag wie ein Spieltag ohne eigenes Spiel aus.
-          consider({ date: ev.date, icon: 'schedule', line: `Nachholspiel: ${full(m.homeClubId)} – ${full(m.awayClubId)}`, accent: undefined, isMatch: false, prio: 35, screen: 'fixtures', kind: 'Liga', comp: `Liga · ${m.matchday}. Spieltag (Nachholspiel)`, result: resultOf(m) });
+          consider({ date: ev.date, icon: 'schedule', line: `Nachholspiel: ${full(m.homeClubId)} – ${full(m.awayClubId)}`, accent: undefined, isMatch: false, prio: 35, screen: 'fixtures', kind: 'Liga', comp: `Liga · ${m.matchday}. Spieltag (Nachholspiel)`, result: resultOf(m), trophy: ligaShape });
         } else if (m) {
-          consider({ date: ev.date, icon: 'schedule', line: `Spieltag ${m.matchday}`, accent: undefined, isMatch: false, prio: 40, screen: 'table', kind: 'Liga' });
+          consider({ date: ev.date, icon: 'schedule', line: `Spieltag ${m.matchday}`, accent: undefined, isMatch: false, prio: 40, screen: 'table', kind: 'Liga', trophy: ligaShape });
         }
         break;
       }
@@ -147,7 +147,7 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
       case 'cup_draw': {
         // Wettbewerb aus dem Titel („Auslosung Achtelfinale — Landespokal“ o. ä.), sonst Pokal/Europapokal.
         const comp = ev.title.replace(/^Auslosung\s*/, '') || undefined;
-        consider({ date: ev.date, icon: 'trophy', line: ev.euroComp ? `Auslosung ${euroCompLabel(ev.euroComp)}` : 'Auslosung Pokal', accent: undefined, isMatch: false, prio: 35, comp, screen: ev.euroComp ? 'international' : 'cup', kind: 'Auslosung' });
+        consider({ date: ev.date, icon: 'trophy', line: ev.euroComp ? `Auslosung ${euroCompLabel(ev.euroComp)}` : 'Auslosung Pokal', accent: undefined, isMatch: false, prio: 35, comp, screen: ev.euroComp ? 'international' : 'cup', kind: 'Auslosung', trophy: ev.euroComp ? euroShape(ev.euroComp) : 'pokal' });
         break;
       }
       case 'transfer_window_open':
@@ -211,7 +211,7 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
 
   // Quelle C — Winter: eigene Hallenturniere und Trainingslager (game/winterShared.ts).
   for (const [date, t] of ownIndoorDays(g)) {
-    consider({ date, icon: 'trophy', line: t.kind === 'masters' ? compNameOr('halle', competitionYear(), 'Hallenfinale') : `Halle ${t.city}`, accent: 'gold', isMatch: false, prio: 60, screen: 'halle', kind: 'Halle' });
+    consider({ date, icon: 'trophy', line: t.kind === 'masters' ? compNameOr('halle', competitionYear(), 'Hallenfinale') : `Halle ${t.city}`, accent: 'gold', isMatch: false, prio: 60, screen: 'halle', kind: 'Halle', trophy: 'halle' });
   }
   for (const [date, b] of ownCampDays(g)) {
     const last = date === b.end;

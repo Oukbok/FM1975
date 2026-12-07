@@ -4,7 +4,8 @@
 // der beim Tageswechsel weich einen Tag weitergleitet. Linker/rechter Rand blenden
 // per Maske aus; dahinter liegt die App geblurrt und abgedunkelt (CSS `28-calendar.css`,
 // Kopfleiste über `.cal-live` in GameShell – nur der Weiter/Pause-Knopf bleibt klar).
-// Ereignisse je Tag aus `buildDayEventsMap` (CalendarStrip.tsx).
+// Ereignisse je Tag aus `buildDayEventsMap` (CalendarStrip.tsx), nur 1. Mannschaft und Wettbewerbe
+// (keine Jugendtermine, Wunsch Pascal 12/2026); Wettbewerbe zeigen die Trophäe statt eines Symbols.
 // =============================================================================
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ClubCrest from '../components/ClubCrest';
@@ -13,6 +14,8 @@ import { addDaysUTC } from '../data/activities';
 import { Game } from '../game/state';
 import { MON_FULL, WD_SHORT, fmtDateFull } from '../ui/format';
 import { buildDayEventsMap, StripEvent } from './CalendarStrip';
+import { calGroupOf } from '../views/office/calendar/calendarShared';
+import { TrophyMini } from '../views/office/calendar/TrophyMini';
 
 const PAST = 3;
 const AHEAD = 7;
@@ -72,7 +75,7 @@ export function CalendarOverlay({ g, show, speedMs, delayMs = 0, onPause }: {
           <div className="co-today-frame" style={{ transform: `translateX(calc(var(--co-pitch) * ${PAST}))` }}><span>Heute</span></div>
           {days.map((d) => {
             const off = dayDiff(today, d);
-            return <DayCard key={d} g={g} date={d} off={off} evs={events.get(d) ?? []} />;
+            return <DayCard key={d} g={g} date={d} off={off} evs={(events.get(d) ?? []).filter((e) => calGroupOf(e) !== 'youth')} />;
           })}
         </div>
         <div className="co-hint">Leertaste oder Klick hält die Zeit an</div>
@@ -91,11 +94,12 @@ function DayCard({ g, date, off, evs }: { g: Game; date: string; off: number; ev
     if (seen.has(k) || (k === `${main.line}|${main.comp ?? ''}`)) return false;
     if (main.isMatch && e.icon === 'schedule') return false; // „Spieltag N“ der Liga steckt schon im eigenen Spiel
     seen.add(k); return true;
-  }).slice(0, 2);
+  }).slice(0, main?.isMatch ? 1 : 2); // Spielkarte: Wappen + Gegner + Wettbewerb brauchen den Platz
   const cls = ['co-card'];
   if (off === 0) cls.push('is-today');
   if (off < 0) cls.push('is-past');
   if (main?.isMatch) cls.push('is-match');
+  if (more.length) cls.push('has-more');
   return (
     <div className={cls.join(' ')} data-off={off} style={{ transform: `translateX(calc(var(--co-pitch) * ${off + PAST}))` }}>
       <div className="co-head">
@@ -103,11 +107,11 @@ function DayCard({ g, date, off, evs }: { g: Game; date: string; off: number; ev
         <span className="co-day">{dt.getUTCDate()}</span>
         <span className="co-mon">{MON_FULL[dt.getUTCMonth()].slice(0, 3)}</span>
       </div>
-      <div className="co-body">{main && <MainEvent g={g} ev={main} />}</div>
+      <div className="co-body">{main && <MainEvent g={g} ev={main} compact={more.length > 0} />}</div>
       {more.length > 0 && (
         <div className="co-more">
           {more.map((e, i) => (
-            <div key={i} className="co-more-row"><Icon name={e.icon} size={14} /><span>{e.isMatch && e.clubId ? shortName(g, e.clubId) : e.comp && !e.isMatch ? `${e.line} ${e.comp}` : e.line}</span></div>
+            <div key={i} className="co-more-row">{e.trophy ? <TrophyMini trophy={e.trophy} className="co-tro-row" /> : <Icon name={e.icon} size={14} />}<span>{e.isMatch && e.clubId ? shortName(g, e.clubId) : e.comp && !e.isMatch ? `${e.line} ${e.comp}` : e.line}</span></div>
           ))}
         </div>
       )}
@@ -120,12 +124,12 @@ function shortName(g: Game, id: string): string {
   return c?.shortName || c?.name || id;
 }
 
-function MainEvent({ g, ev }: { g: Game; ev: StripEvent }) {
+function MainEvent({ g, ev, compact }: { g: Game; ev: StripEvent; compact?: boolean }) {
   const opp = ev.clubId ? g.clubs[ev.clubId] : undefined;
   if (ev.isMatch && opp) {
     return (
       <div className="co-match">
-        <span className="co-crest"><ClubCrest club={opp} size={52} /></span>
+        <span className="co-crest"><ClubCrest club={opp} size={compact ? 40 : 52} /></span>
         <span className="co-opp">{opp.name}</span>
         <span className="co-sub">
           <span className="co-ha">{ev.home ? 'Heim' : 'Auswärts'}</span>
@@ -137,7 +141,7 @@ function MainEvent({ g, ev }: { g: Game; ev: StripEvent }) {
   }
   return (
     <div className="co-ev">
-      <span className="co-ev-ico"><Icon name={ev.icon} size={30} /></span>
+      {ev.trophy ? <TrophyMini trophy={ev.trophy} className="co-tro" /> : <span className="co-ev-ico"><Icon name={ev.icon} size={30} /></span>}
       <span className="co-ev-lbl">{ev.line}</span>
       {ev.comp && <span className="co-comp">{ev.comp}</span>}
     </div>
