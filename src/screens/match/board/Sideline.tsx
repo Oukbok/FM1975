@@ -28,7 +28,7 @@ const WORDS: Partial<Record<keyof TacticMods, [string, string, string, boolean]>
   ctrl: ['Ballkontrolle', 'besser', 'schlechter', true], rate: ['Zahl der Angriffe', 'mehr', 'weniger', true],
   cross: ['Flanken', 'mehr', 'weniger', true], duel: ['Zweikämpfe', 'stärker', 'schwächer', true],
   foul: ['Fouls', 'mehr', 'weniger', false], cards: ['Kartenrisiko', 'höher', 'niedriger', false],
-  errors: ['Fehler', 'mehr', 'weniger', false], exposed: ['Konter gegen uns', 'mehr', 'weniger', false],
+  errors: ['Fehler', 'mehr', 'weniger', false], exposed: ['Konteranfälligkeit', 'höher', 'niedriger', false],
   injury: ['Verletzungsrisiko', 'höher', 'niedriger', false], drain: ['Kraft', 'kostet mehr', 'spart', false],
 };
 const size = (d: number): string => (Math.abs(d) < 0.15 ? 'etwas ' : Math.abs(d) >= 0.45 ? 'deutlich ' : '');
