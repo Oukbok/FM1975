@@ -17,6 +17,11 @@ function has(f: PcFacts, k: PcHas): boolean {
     case 'opp': return !!f.opp;
     case 'table': return !!f.pos && !!f.size;
     case 'eastOpp': return !!f.eastOpp;
+    // Überraschung: als Außenseiter gewonnen; Patzer: als Favorit nicht gewonnen
+    case 'upset': return f.res === 'w' && f.favorite === 'opp';
+    case 'slip': return f.res != null && f.res !== 'w' && f.favorite === 'own';
+    case 'comeback': case 'fightback': case 'leadLost': case 'lateWinner': case 'lateEqualizer': case 'lateConceded':
+    case 'pensWon': case 'pensLost': case 'extraTime': case 'injuredInMatch': case 'subScored': case 'through': return !!f.flow?.includes(k);
     // Weltmeisterschaft alle vier Jahre (1978, 1982 … 2026): Jahr mit Rest 2
     case 'wcYear': return f.year % 4 === 2;
     // großes Turnier im Sommer (Welt- oder Europameisterschaft): gerade Jahre, 2021 statt 2020
@@ -41,6 +46,8 @@ export function matchWhen(w: PcWhen | undefined, f: PcFacts): boolean {
     || !flag(f.final, w.final) || !flag(f.opener, w.opener) || !flag(f.underdog, w.underdog) || !flag(f.midweek, w.midweek)) return false;
   if (w.home != null && f.home == null) return false;
   if (!inList(f.favorite, w.favorite) || !inList(f.seasonPart, w.seasonPart) || !inList(f.month, w.months)) return false;
+  if (!inList(f.res, w.result) || !inList(f.weather, w.weather)) return false;
+  if (!hi(f.gapTop, w.gapTopMax) || !lo(f.gapBottom, w.gapBottomMin) || !hi(f.oppBottom, w.oppBottomMax) || !lo(f.prevWinless, w.prevWinlessMin)) return false;
   if (!inList(f.lastRes, w.last) || !inList(f.firstLeg, w.firstLeg)) return false;
   if (!lo(f.pos, w.posMin) || !hi(f.pos, w.posMax) || !lo(f.oppPos, w.oppPosMin) || !hi(f.oppPos, w.oppPosMax)) return false;
   const fromBottom = f.pos && f.size ? f.size - f.pos + 1 : undefined;
@@ -108,7 +115,7 @@ export function checkQuestion(d: PressQuestionDef): string[] {
   const KNOWN_WHEN = ['years', 'media', 'comp', 'home', 'derby', 'bigDerby', 'ko', 'final', 'opener', 'underdog', 'midweek', 'favorite', 'seasonPart', 'months',
     'last', 'firstLeg', 'posMin', 'posMax', 'bottomMax', 'bottomMin', 'oppPosMin', 'oppPosMax', 'streakMin', 'streakMax', 'winlessMin', 'unbeatenMin',
     'oppUnbeatenMin', 'boardMin', 'boardMax', 'fansMin', 'fansMax', 'mediaMin', 'mediaMax', 'belowTargetMin', 'aboveTargetMin', 'marginMin', 'marginMax',
-    'gfMin', 'gfMax', 'gaMin', 'gaMax', 'has', 'not'];
+    'gfMin', 'gfMax', 'gaMin', 'gaMax', 'result', 'weather', 'gapTopMax', 'gapBottomMin', 'oppBottomMax', 'prevWinlessMin', 'has', 'not'];
   for (const k of Object.keys(d.when ?? {})) if (!KNOWN_WHEN.includes(k)) e.push(`when.${k} unbekannt`);
   const TONES = ['ruhig', 'kampf', 'witz', 'lob', 'druck', 'weg', 'fans', 'mahnung', 'demut', 'stolz'];
   for (const a of d.answers ?? []) if (!TONES.includes(a.tone)) e.push(`Ton „${a.tone}“ unbekannt`);
@@ -116,6 +123,9 @@ export function checkQuestion(d: PressQuestionDef): string[] {
   for (const t of texts) if (typeof t !== 'string' || t.length > 110) e.push(`Text zu lang (${t?.length}): ${t}`);
   const ph = texts.join(' ') + (d.answers ?? []).flatMap((a) => [...(a.react ?? []), ...(a.head ?? [])]).join(' ');
   if (/\{spieler\}/.test(ph) && !d.about) e.push('{spieler} ohne about');
+  // Stimmung: Fragen nach dem Spiel sagen, zu welchem Ergebnis sie passen (Wunsch Pascal 12/2026)
+  if (d.phase === 'post' && !d.when?.result?.length) e.push('Frage nach dem Spiel ohne when.result');
+  if (d.phase === 'pre' && d.when?.result) e.push('when.result vor dem Spiel');
   if (/\{n\}/.test(ph) && !d.n) e.push('{n} ohne n');
   return e.map((x) => `${d.id}: ${x}`);
 }

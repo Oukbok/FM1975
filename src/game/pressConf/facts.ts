@@ -9,6 +9,7 @@ import { ensureEnvironment } from '../environmentGame';
 import type { OwnMatchInfo } from '../ownMatch';
 import type { Game } from '../state';
 import { clubCountry } from '../youthScouting';
+import { forecastWeather } from '../matchWeather';
 import type { PcFacts, PressConfState } from './types';
 
 const FORWARD = new Set(['MS', 'HS', 'RA', 'LA']);
@@ -90,9 +91,18 @@ export function baseFacts(g: Game, date: string): PcFacts {
     coach: (g.manager?.name ?? '').trim().split(/\s+/).pop() || 'Trainer',
     streak: st.streak, winless: st.winless,
     board: club?.boardConfidence ?? 60, fanMood: env.fanMood, mediaPressure: env.mediaPressure,
-    pos: row?.position, size: rows.length || undefined, points: row?.points,
+    // Tabellenplatz erst ab drei gespielten Spielen (vorher ist „Tabellenführer“ nur das Alphabet)
+    pos: row && row.played >= 3 ? row.position : undefined, size: rows.length || undefined, points: row?.points,
     expected: club && rows.length ? expectedPosition(club.boardExpectation ?? '', rows.length) : undefined,
   };
+  if (row && f.pos && rows.length >= 6) {
+    // Abstand in Siegen: zur Spitze und zum ersten Abstiegsplatz (drittletzter Platz)
+    const lead = rows.find((r) => r.position === 1) ?? row;
+    const ppw = lead.won > 0 ? Math.max(2, Math.round((lead.points - lead.drawn) / lead.won)) : year < 1995 ? 2 : 3;
+    f.gapTop = (lead.points - row.points) / ppw;
+    const drop = rows.find((r) => r.position === rows.length - 2);
+    if (drop) f.gapBottom = (row.points - drop.points) / ppw;
+  }
   let dr: PcFacts['drought'];
   for (const p of sq) {
     if (!FORWARD.has(p.naturalPosition) || p.injury || (p.seasonStats?.appearances ?? 0) < 4) continue;
@@ -159,7 +169,11 @@ export function matchFacts(g: Game, info: Pick<OwnMatchInfo, 'homeId' | 'awayId'
   f.final = info.knockout && isFinal(info.label);
   f.opener = info.kind === 'liga' && streaksOf(g, g.managedClubId).played === 0;
   const orow = g.table?.rows.find((r) => r.clubId === opp?.id);
-  if (orow) { f.oppPos = orow.position; f.oppPoints = orow.points; f.oppUnbeaten = streaksOf(g, orow.clubId).unbeaten; }
+  if (orow) {
+    if (orow.played >= 3) { f.oppPos = orow.position; f.oppBottom = (g.table?.rows.length ?? 0) - orow.position + 1; }
+    f.oppPoints = orow.points; f.oppUnbeaten = streaksOf(g, orow.clubId).unbeaten;
+  }
+  f.weather = forecastWeather(date, info.homeId);
   if (opp) f.eastOpp = EAST_BLOC.has(clubCountry(g, opp.id));
   if (opp && me && info.competition === 'Pokal' && (opp.reputation ?? 0) < (me.reputation ?? 0) - 15) f.underdog = true;
   // Favorit: Ansehen, in der Liga zusätzlich der Tabellenabstand

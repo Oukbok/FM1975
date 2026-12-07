@@ -200,7 +200,7 @@
   "topic": "wettbewerb",
   "phase": "post",
   "weight": 3,
-  "when": {"comp":["cup"],"marginMin":1,"not":["won"]},
+  "when": {"comp":["cup"],"not":["won"],"has":["through"],"result":["w"]},
   "ask": ["Eine Runde weiter. Wie zufrieden sind Sie?","Eine Runde weiter. Wie bewerten Sie den Auftritt?","Weiter im {wettbewerb}. Was nehmen Sie mit?"],
   "answers": [
    {"tone":"ruhig","say":["Weiter ist weiter. Mehr zählt im Pokal nicht.","Pflicht erfüllt. Jetzt warten wir auf die Auslosung."],"fx":{"board":1}},
@@ -214,7 +214,7 @@
   "topic": "wettbewerb",
   "phase": "post",
   "weight": 2.5,
-  "when": {"comp":["cup","europe"],"ko":true,"marginMin":1,"marginMax":1,"not":["out","won"]},
+  "when": {"comp":["cup","europe"],"ko":true,"marginMin":1,"marginMax":1,"not":["out","won"],"result":["w"]},
   "ask": ["Das war eng. Haben Sie gezittert?","Ein Arbeitssieg. Reicht Ihnen das?","Ein Tor Unterschied. Haben Sie gezittert?"],
   "answers": [
    {"tone":"demut","say":["Ja. Das war ein harter Abend. Glückwunsch auch an den Gegner.","Wir hatten heute auch Glück. Das gehört zur Wahrheit."],"fx":{"media":-3,"board":1}},
@@ -228,7 +228,7 @@
   "topic": "wettbewerb",
   "phase": "post",
   "weight": 3,
-  "when": {"comp":["europe"],"marginMin":1},
+  "when": {"comp":["europe"],"marginMin":1,"result":["w"]},
   "ask": ["Ein Sieg in Europa. Was bedeutet Ihnen dieser Abend?","Hat {verein} heute in Europa ein Ausrufezeichen gesetzt?","Ein Sieg in Europa. Wie ordnen Sie diesen Abend ein?"],
   "answers": [
    {"tone":"fans","say":["Dieser Abend gehört den Fans. Was für eine Stimmung.","Solche Nächte vergisst man nie. Die Stadt hat es verdient."],"fx":{"fans":4}},
@@ -242,7 +242,7 @@
   "topic": "wettbewerb",
   "phase": "post",
   "weight": 3,
-  "when": {"comp":["europe"],"marginMax":-1,"not":["out"]},
+  "when": {"comp":["europe"],"marginMax":-1,"not":["out"],"result":["l"]},
   "ask": ["Niederlage in Europa. Ist noch etwas zu retten?","Hat Ihnen {gegner} heute die Grenzen aufgezeigt?","Was nehmen Sie aus dieser Niederlage mit?"],
   "answers": [
    {"tone":"kampf","say":["Es ist noch nichts entschieden. Im Rückspiel drehen wir das.","Wir geben nicht auf. Abgerechnet wird am Ende."],"fx":{"team":2,"fans":2,"media":2},"head":["{trainer} glaubt an die Wende"]},
@@ -256,7 +256,7 @@
   "topic": "wettbewerb",
   "phase": "post",
   "weight": 8,
-  "when": {"final":true,"has":["out"]},
+  "when": {"final":true,"has":["out"],"result":["d","l"]},
   "ask": ["Endspiel verloren. Wie groß ist der Schmerz?","So nah dran und doch verloren. Wie geht es Ihnen?","Endspiel verloren. Was bleibt von dieser Saison?"],
   "answers": [
    {"tone":"demut","say":["Der Schmerz ist riesig. Das wird lange wehtun.","Heute gibt es keine Worte. Nur Leere."],"fx":{"fans":2,"team":1}},
@@ -270,7 +270,7 @@
   "topic": "gegner",
   "phase": "post",
   "weight": 4,
-  "when": {"comp":["cup"],"underdog":true,"marginMin":1},
+  "when": {"comp":["cup"],"underdog":true,"marginMin":1,"result":["w"]},
   "ask": ["Pflichtaufgabe gegen {gegner} erledigt. Wie schwer war es?","Haben Sie den Gegner ernst genug genommen?","Wie fanden Sie den Auftritt von {gegner}?"],
   "answers": [
    {"tone":"lob","say":["Die haben großartig gekämpft. Ich habe ihnen gratuliert.","Respekt an {gegner}. Die haben uns alles abverlangt."],"fx":{"media":-4,"fans":1}},
@@ -284,7 +284,7 @@
   "topic": "wettbewerb",
   "phase": "post",
   "weight": 2,
-  "when": {"comp":["cup"],"ko":true,"marginMin":0,"marginMax":0,"not":["out"]},
+  "when": {"comp":["cup","europe"],"ko":true,"has":["pensWon"],"result":["w"]},
   "ask": ["Was für ein Nervenkrimi. Wie haben Sie das erlebt?","Wie viele Jahre hat Sie dieser Abend gekostet?","Sind Sie stolz auf die Nerven Ihrer Spieler?"],
   "answers": [
    {"tone":"lob","say":["Die Jungs hatten Nerven aus Stahl. Unglaublich.","Ich bin unendlich stolz. Das war Charakter."],"fx":{"team":3}},
@@ -354,7 +354,7 @@
   "topic": "fans",
   "phase": "post",
   "weight": 6,
-  "when": {"has":["won"]},
+  "when": {"has":["won"],"result":["w"]},
   "ask": ["Sie haben den Pokal! Was geht Ihnen jetzt durch den Kopf?","Der Pokal gehört Ihnen. Woran denken Sie in diesem Moment?"],
   "answers": [
    {"tone":"fans","say":["Ich denke an die Fans. Sie haben so lange darauf gewartet.","Dass dieser Pokal mitten in die Stadt gehört. Wo alle ihn sehen."],"fx":{"fans":4}},

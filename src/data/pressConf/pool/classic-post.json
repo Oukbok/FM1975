@@ -4,7 +4,7 @@
   "topic": "ergebnis",
   "phase": "post",
   "weight": 8,
-  "when": {"marginMin":3},
+  "when": {"marginMin":3,"result":["w"]},
   "ask": ["{ergebnis}! War das die beste Leistung der Saison?","Ein Schützenfest gegen {gegner}. Was war heute anders?","Hätten es noch mehr Tore sein können?"],
   "answers": [
    {"tone":"lob","say":["Die Mannschaft war heute überragend. Jeder Einzelne.","So stelle ich mir Fußball vor. Großes Kompliment an die Jungs."],"fx":{"team":3,"fans":1},"head":["{trainer} schwärmt nach dem {ergebnis}"]},
@@ -17,7 +17,7 @@
   "topic": "ergebnis",
   "phase": "post",
   "weight": 8,
-  "when": {"marginMax":-3},
+  "when": {"marginMax":-3,"result":["l"]},
   "ask": ["{ergebnis}. Was ist da passiert?","Eine Klatsche gegen {gegner}. Haben Sie eine Erklärung?","Schämen Sie sich für diese Leistung?"],
   "answers": [
    {"tone":"demut","say":["Das geht auf meine Kappe. Ich habe die Mannschaft falsch eingestellt.","Ich entschuldige mich bei den Fans. Das war nichts."],"fx":{"team":2,"fans":2,"board":-2},"head":["{trainer} nimmt die Schuld auf sich"]},
@@ -30,12 +30,12 @@
   "topic": "derby",
   "phase": "post",
   "weight": 9,
-  "when": {"derby":true,"marginMin":1},
+  "when": {"derby":true,"marginMin":1,"result":["w"]},
   "ask": ["Derbysieg! Wem widmen Sie den?","Die Stadt gehört wieder Ihnen. Wem widmen Sie diesen Sieg?"],
   "answers": [
    {"tone":"fans","say":["Den Fans. Sie haben so lange darauf gewartet.","Heute Abend feiert die halbe Stadt. Zu Recht."],"fx":{"fans":4},"head":["Derbysieg! Die Stadt feiert"]},
    {"tone":"lob","say":["Der Mannschaft. Die hat heute alles gegeben.","Jeder Einzelne war ein Held."],"fx":{"team":3}},
-   {"tone":"witz","say":["Meiner Mutter. Die wohnt nämlich in {gstadt}.","Dem Busfahrer von {gegner}. Der hat heute schwer zu tragen."],"fx":{"fans":3,"rival":true},"react":["Lautes Lachen."],"head":["{trainer} stichelt nach dem Derby"]}
+   {"tone":"witz","say":["Dem Nachbarn. Als kleine Erinnerung bis zum Rückspiel.","Dem Busfahrer von {gegner}. Der hat heute schwer zu tragen."],"fx":{"fans":3,"rival":true},"react":["Lautes Lachen."],"head":["{trainer} stichelt nach dem Derby"]}
   ]
  },
  {
@@ -43,7 +43,7 @@
   "topic": "derby",
   "phase": "post",
   "weight": 9,
-  "when": {"derby":true,"marginMax":-1},
+  "when": {"derby":true,"marginMax":-1,"result":["l"]},
   "ask": ["Derby verloren. Wie wollen Sie das den Fans erklären?","Die Nachbarn feiern. Wie bitter ist das?"],
   "answers": [
    {"tone":"demut","say":["Da gibt es nichts zu erklären. Das tut einfach weh.","Ich kann jeden verstehen, der heute sauer ist."],"fx":{"fans":2,"board":-1}},
@@ -56,7 +56,7 @@
   "topic": "spieler",
   "phase": "post",
   "weight": 6,
-  "when": {"marginMin":0},
+  "when": {"marginMin":0,"result":["w","d"]},
   "about": "hero",
   "n": "heroGoals",
   "ask": ["{n} Tore von {spieler}. Ihr Mann des Tages?","{spieler} mit {n} Toren. Was sagen Sie zu ihm?"],
@@ -77,14 +77,15 @@
    {"tone":"lob","say":["Das war nie im Leben Rot. Ich stehe hinter ihm.","Ein normaler Zweikampf. Der Schiedsrichter hat überreagiert."],"fx":{"player":4,"media":3,"board":-1},"head":["{trainer} schimpft über den Schiedsrichter"]},
    {"tone":"druck","say":["Das war dumm. Das klären wir intern. Mit einer Geldstrafe.","So etwas darf einem Profi nicht passieren."],"fx":{"player":-5,"board":2,"team":1},"head":["Strafe für {spieler}"]},
    {"tone":"weg","say":["Ich habe die Szene nicht genau gesehen.","Dazu sage ich nichts, sonst werde ich auch noch gesperrt."],"fx":{"media":2},"react":["Ein paar Lacher."]}
-  ]
+  ],
+  "when": {"result":["w","d","l"]}
  },
  {
   "id": "pokalaus",
   "topic": "wettbewerb",
   "phase": "post",
   "weight": 8,
-  "when": {"has":["out"]},
+  "when": {"has":["out"],"result":["w","d","l"]},
   "ask": ["Raus aus dem {wettbewerb}. Wie groß ist die Enttäuschung?","Der Traum ist geplatzt. Was bleibt?"],
   "answers": [
    {"tone":"demut","say":["Die Enttäuschung ist riesig. Wir hatten uns viel vorgenommen.","Das tut weh. Für die Fans am meisten."],"fx":{"fans":1,"team":1}},
@@ -97,7 +98,7 @@
   "topic": "wettbewerb",
   "phase": "post",
   "weight": 10,
-  "when": {"underdog":true,"marginMax":-1},
+  "when": {"underdog":true,"has":["out"],"result":["l"]},
   "ask": ["Gegen {gegner} raus. Ist das die größte Blamage Ihrer Amtszeit?","Ausgeschieden gegen {gegner}. Ist das eine Blamage?"],
   "answers": [
    {"tone":"demut","say":["Ja. Das muss man so sagen. Glückwunsch an {gegner}.","Es gibt keine Ausrede. Wir haben uns blamiert."],"fx":{"fans":2,"board":-2,"media":-2},"head":["Pokal-Blamage! {trainer}: „Keine Ausrede“"]},
@@ -110,7 +111,7 @@
   "topic": "wettbewerb",
   "phase": "post",
   "weight": 12,
-  "when": {"has":["won"]},
+  "when": {"has":["won"],"result":["w"]},
   "ask": ["Sie haben den {wettbewerb} gewonnen! Was geht in Ihnen vor?","Der Pokal gehört Ihnen. Wie wird gefeiert?"],
   "answers": [
    {"tone":"stolz","say":["Das ist der schönste Tag meiner Laufbahn.","Dafür haben wir so lange gearbeitet."],"fx":{"team":3,"fans":3},"head":["{trainer}: „Der schönste Tag“"]},
@@ -123,7 +124,7 @@
   "topic": "ergebnis",
   "phase": "post",
   "weight": 2,
-  "when": {"marginMin":1,"marginMax":1},
+  "when": {"marginMin":1,"marginMax":1,"result":["w"]},
   "ask": ["Ein knapper Sieg. Glück oder Klasse?","{ergebnis}. Zittern bis zum Schluss, oder?"],
   "answers": [
    {"tone":"stolz","say":["Das war Klasse. Solche Spiele muss man erst mal gewinnen.","Glück hat auf Dauer nur der Tüchtige."],"fx":{"team":2}},
@@ -136,7 +137,7 @@
   "topic": "schiri",
   "phase": "post",
   "weight": 3,
-  "when": {"marginMin":-2,"marginMax":-1},
+  "when": {"marginMin":-2,"marginMax":-1,"result":["l"]},
   "ask": ["Hat der Schiedsrichter heute das Spiel entschieden?","Haben Sie mit den Entscheidungen des Schiedsrichters gehadert?"],
   "answers": [
    {"tone":"druck","say":["Wer sich die Szenen anschaut, weiß Bescheid.","Ich sage nur: Es gibt Fernsehbilder."],"fx":{"fans":2,"board":-1,"media":4},"head":["{trainer} wütet gegen den Schiedsrichter"]},

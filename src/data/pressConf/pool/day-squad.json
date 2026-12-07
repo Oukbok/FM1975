@@ -33,7 +33,7 @@
   "phase": "post",
   "weight": 3,
   "about": "keeper",
-  "when": {"gaMax":0},
+  "when": {"gaMax":0,"result":["w","d"]},
   "ask": ["Zu null gespielt. Wie wichtig war {spieler} heute?","Die Null steht. Ein Sonderlob für {spieler}?","Die Null steht. Ist {spieler} Ihr Mann des Spiels?"],
   "answers": [
    {"tone":"lob","say":["Er hat uns heute das Ergebnis festgehalten. Großartig.","Ohne ihn sähe das Ergebnis anders aus. Riesig."],"fx":{"player":5},"head":["{spieler} hält die Null fest"]},
@@ -62,7 +62,7 @@
   "phase": "post",
   "weight": 1,
   "about": "newSigning",
-  "when": {"marginMin":0},
+  "when": {"marginMin":0,"result":["w","d"]},
   "ask": ["Wie fanden Sie {spieler} heute?","Ist {spieler} jetzt richtig angekommen?","{spieler} wird immer wichtiger. Haben Sie das erwartet?"],
   "answers": [
    {"tone":"lob","say":["Er war heute einer der Besten. So habe ich ihn mir vorgestellt.","Er wird mit jedem Spiel besser. Das freut mich."],"fx":{"player":4}},
@@ -243,8 +243,8 @@
   "topic": "aufstellung",
   "phase": "post",
   "weight": 0.8,
-  "when": {"marginMin":0},
-  "ask": ["Die Einwechslungen haben heute gegriffen. Ein glückliches Händchen?","Wie wichtig war die Bank heute?","Haben Sie mit den Wechseln das Spiel gedreht?"],
+  "when": {"has":["subScored"],"result":["w","d"]},
+  "ask": ["Ein Joker hat getroffen. Ein glückliches Händchen?","Wie wichtig war die Bank heute?","Haben Sie mit den Wechseln das Spiel entschieden?"],
   "answers": [
    {"tone":"lob","say":["Die Jungs von der Bank haben voll mitgezogen. So soll es sein.","Jeder, der reinkam, hat geliefert. Großes Kompliment."],"fx":{"team":3}},
    {"tone":"stolz","say":["Das war geplant. Ich wusste, dass das Spiel hinten raus kippt.","Ich kenne meine Spieler. Ich wusste, wer heute stechen kann."],"fx":{"team":1,"board":1,"media":1}},
@@ -258,7 +258,7 @@
   "phase": "post",
   "weight": 0.6,
   "about": "captain",
-  "when": {"marginMax":0},
+  "when": {"marginMax":0,"result":["d","l"]},
   "ask": ["Was erwarten Sie jetzt von Ihrem Kapitän {spieler}?","Muss {spieler} in solchen Momenten lauter werden?","Hat {spieler} die Mannschaft heute geführt?"],
   "answers": [
    {"tone":"lob","say":["Er hat heute als Einziger dagegengehalten. Er ist ein echter Kapitän.","Er hat alles versucht. Mehr kann man nicht verlangen."],"fx":{"player":4,"team":1}},
@@ -286,7 +286,7 @@
   "phase": "post",
   "weight": 1,
   "about": "scorer",
-  "when": {"marginMin":1},
+  "when": {"marginMin":1,"result":["w"]},
   "ask": ["Wie wichtig ist {spieler} für Ihr Spiel?","Was zeichnet {spieler} in dieser Saison aus?","Ist {spieler} zur Zeit Ihr bester Spieler?"],
   "answers": [
    {"tone":"lob","say":["Er ist in der Form seines Lebens. Wir genießen das alle.","Er trägt die Mannschaft. Aber er weiß, dass die Mannschaft ihn trägt."],"fx":{"player":4}},
@@ -301,7 +301,7 @@
   "phase": "post",
   "weight": 1,
   "about": "youngster",
-  "when": {"marginMin":0},
+  "when": {"marginMin":0,"result":["w","d"]},
   "ask": ["Wie fanden Sie den jungen {spieler} heute?","{spieler} ist erst {n}. Was trauen Sie ihm zu?","{spieler} spielt groß auf. Wie weit kann er kommen?"],
   "n": "age",
   "answers": [

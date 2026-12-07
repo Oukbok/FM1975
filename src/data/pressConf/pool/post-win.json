@@ -4,7 +4,7 @@
   "topic": "ergebnis",
   "phase": "post",
   "weight": 2,
-  "when": {"marginMin":1,"marginMax":2},
+  "when": {"marginMin":1,"marginMax":2,"result":["w"]},
   "ask": ["{ergebnis} gegen {gegner}. Wie zufrieden sind Sie?","Ein verdienter Sieg?","Was hat heute den Unterschied gemacht?"],
   "answers": [
    {"tone":"lob","say":["Die Mannschaft hat das sehr reif gespielt. Großes Kompliment.","Jeder hat für den anderen gearbeitet. Das hat den Unterschied gemacht."],"fx":{"team":3}},
@@ -18,7 +18,7 @@
   "topic": "abwehr",
   "phase": "post",
   "weight": 2,
-  "when": {"marginMin":1,"gaMax":0},
+  "when": {"marginMin":1,"gaMax":0,"result":["w"]},
   "ask": ["Kein Gegentor heute. Wie wichtig ist Ihnen die Null?","Die Abwehr stand sicher. Ihr Sonderlob?","Ein Sieg ohne Gegentor. Ist das Ihre Handschrift?"],
   "answers": [
    {"tone":"lob","say":["Die ganze Mannschaft hat verteidigt. Vom Stürmer bis zum Torwart.","Die Abwehr war heute eine Mauer. Großartig."],"fx":{"team":3}},
@@ -32,7 +32,7 @@
   "topic": "ort",
   "phase": "post",
   "weight": 1,
-  "when": {"marginMin":1,"comp":["league"],"home":false},
+  "when": {"marginMin":1,"comp":["league"],"home":false,"result":["w"]},
   "ask": ["Auswärtssieg gegen {gegner}. Wie wichtig war das?","Mit welchem Gefühl fahren Sie nach Hause?","Was sagt der Sieg über den Zustand der Mannschaft?"],
   "answers": [
    {"tone":"lob","say":["Die Mannschaft ist gefestigt. Das hat man heute gesehen.","Ich fahre mit einem sehr guten Gefühl. Wegen der Spieler."],"fx":{"team":3}},
@@ -46,8 +46,8 @@
   "topic": "ergebnis",
   "phase": "post",
   "weight": 1,
-  "when": {"marginMin":1,"marginMax":1},
-  "ask": ["Lange hat es gedauert. War der Sieg Glück?","Sie haben bis zum Schluss gezittert. Warum wurde es so eng?","Wäre ein Unentschieden gerechter gewesen?"],
+  "when": {"marginMin":1,"marginMax":1,"has":["lateWinner"],"result":["w"]},
+  "ask": ["Lange hat es gedauert. War der Sieg Glück?","Das Siegtor fiel spät. Warum wurde es so eng?","Ein später Sieg. Wäre ein Unentschieden gerechter gewesen?"],
   "answers": [
    {"tone":"stolz","say":["Glück hat man nicht, Glück erarbeitet man sich.","Wir haben bis zum Ende an uns geglaubt. Das wurde belohnt."],"fx":{"team":2,"fans":1}},
    {"tone":"demut","say":["Ein Unentschieden wäre nicht ungerecht gewesen. Wir nehmen den Sieg.","Heute war auch etwas Glück dabei. Das gebe ich zu."],"fx":{"media":-3,"board":1}},
@@ -60,7 +60,7 @@
   "topic": "ergebnis",
   "phase": "post",
   "weight": 3,
-  "when": {"marginMin":1,"favorite":["opp"]},
+  "when": {"marginMin":1,"favorite":["opp"],"result":["w"]},
   "ask": ["Sieg gegen den Favoriten. Ist das der Tag der Saison?","Hätten Sie diesen Sieg gegen {gegner} erwartet?","Sieg gegen {gegner}. Was sagen Sie?"],
   "answers": [
    {"tone":"lob","say":["Die Mannschaft ist über sich hinausgewachsen. Ich bin sprachlos.","Jeder Einzelne war heute ein Held."],"fx":{"team":4},"head":["{verein} stürzt den Favoriten"]},
@@ -74,7 +74,7 @@
   "topic": "ergebnis",
   "phase": "post",
   "weight": 1.5,
-  "when": {"marginMin":1,"favorite":["own"]},
+  "when": {"marginMin":1,"favorite":["own"],"result":["w"]},
   "ask": ["Pflichtsieg gegen {gegner}. Waren Sie mit der Art zufrieden?","Ein Sieg, aber kein Glanz. Stört Sie das?","Hat Ihre Mannschaft {gegner} ernst genug genommen?"],
   "answers": [
    {"tone":"ruhig","say":["Pflichtsiege muss man erst einmal holen. Das haben wir.","Glanz gibt es keine Punkte für. Wir sind zufrieden."],"fx":{"board":1}},
@@ -88,7 +88,7 @@
   "topic": "form",
   "phase": "post",
   "weight": 1.2,
-  "when": {"marginMin":1,"comp":["league"],"winlessMin":0,"streakMax":1,"streakMin":1},
+  "when": {"marginMin":1,"comp":["league"],"prevWinlessMin":3,"result":["w"]},
   "ask": ["Endlich wieder ein Sieg. Wie groß ist die Erleichterung?","Ist das der Befreiungsschlag?","Wie wichtig war dieser Sieg für die Köpfe?"],
   "answers": [
    {"tone":"demut","say":["Die Erleichterung ist riesig. Man hat gesehen, wie viel Last abgefallen ist.","Ein Befreiungsschlag ist es erst, wenn wir nachlegen."],"fx":{"board":1,"media":-2,"team":1}},
@@ -102,7 +102,7 @@
   "topic": "serie",
   "phase": "post",
   "weight": 2,
-  "when": {"marginMin":1,"streakMin":3},
+  "when": {"marginMin":1,"streakMin":3,"result":["w"]},
   "n": "streak",
   "ask": ["{n} Siege in Folge. Was macht Ihre Mannschaft so stark?","Die Serie hält. Was macht Ihre Mannschaft so stabil?","{n} Siege in Folge. Was sagen Sie zu dieser Serie?"],
   "answers": [
@@ -117,7 +117,7 @@
   "topic": "ergebnis",
   "phase": "post",
   "weight": 2,
-  "when": {"gfMin":3,"marginMin":1,"marginMax":2},
+  "when": {"gfMin":3,"marginMin":1,"marginMax":2,"result":["w"]},
   "ask": ["{n} Tore. Aber auch Gegentore. Zufrieden?","Ein Spektakel für die Zuschauer. Auch für Sie?","Viele Tore, wenig Ruhe. Was nehmen Sie mit?"],
   "n": "gf",
   "answers": [
@@ -132,7 +132,7 @@
   "topic": "ergebnis",
   "phase": "post",
   "weight": 1.5,
-  "when": {"marginMin":2,"marginMax":2},
+  "when": {"marginMin":2,"marginMax":2,"result":["w"]},
   "ask": ["Ein klarer Sieg. Hätte es noch höher ausgehen können?","Haben Sie heute die beste Saisonleistung gesehen?","Was war der Schlüssel zu diesem souveränen Auftritt?"],
   "answers": [
    {"tone":"lob","say":["Die Mannschaft hat das Spiel von Anfang an kontrolliert. Hervorragend.","So einen Auftritt wünsche ich mir jede Woche."],"fx":{"team":3}},
@@ -146,7 +146,7 @@
   "topic": "fans",
   "phase": "post",
   "weight": 1,
-  "when": {"marginMin":1,"home":true},
+  "when": {"marginMin":1,"home":true,"result":["w"]},
   "ask": ["Was sagen Sie zur Unterstützung von den Rängen heute?","Wie wichtig waren die Fans für diesen Sieg?","Wie haben Sie die Fans heute erlebt?"],
   "answers": [
    {"tone":"fans","say":["Ich habe mich bei ihnen bedankt. Ohne sie wäre das heute nicht passiert.","Die Fans waren unser zwölfter Mann. Wieder einmal."],"fx":{"fans":4}},
@@ -160,7 +160,7 @@
   "topic": "taktik",
   "phase": "post",
   "weight": 1,
-  "when": {"marginMin":1},
+  "when": {"marginMin":1,"result":["w"]},
   "ask": ["Ist Ihr Plan heute aufgegangen?","Haben Ihre taktischen Kniffe das Spiel entschieden?","Wie viel Anteil hatte die Taktik an diesem Sieg?"],
   "answers": [
    {"tone":"stolz","say":["Der Plan ist aufgegangen. Genau so hatten wir es besprochen.","Wir haben {gegner} heute an der richtigen Stelle getroffen."],"fx":{"team":1,"board":1,"media":1}},
@@ -174,7 +174,7 @@
   "topic": "tabelle",
   "phase": "post",
   "weight": 1,
-  "when": {"marginMin":1,"comp":["league"],"has":["table"]},
+  "when": {"marginMin":1,"comp":["league"],"has":["table"],"result":["w"]},
   "ask": ["Was bedeutet der Sieg für die Tabelle?","Wo sehen Sie Ihre Mannschaft nach diesem Spieltag?","Geht der Blick jetzt nach oben?"],
   "answers": [
    {"tone":"ruhig","say":["Ein Sieg, mehr nicht. Die Tabelle lese ich am Saisonende.","Wir schauen nur auf das nächste Spiel."],"fx":{"board":1}},
@@ -188,7 +188,7 @@
   "topic": "ergebnis",
   "phase": "post",
   "weight": 1,
-  "when": {"marginMin":1,"marginMax":1,"months":[10,11,12,1,2,3]},
+  "when": {"marginMin":1,"marginMax":1,"weather":["regen","schnee"],"result":["w"]},
   "ask": ["Ein Kampfspiel bei schwierigen Bedingungen. Zufrieden?","Kein schönes Spiel, aber ein Sieg. Reicht das?","Wie haben Sie das Spiel unter diesen Bedingungen erlebt?"],
   "answers": [
    {"tone":"lob","say":["Die Mannschaft hat gekämpft wie selten. Das verdient Respekt.","Solche Siege sind manchmal mehr wert als schöne."],"fx":{"team":3}},
@@ -202,12 +202,12 @@
   "topic": "ergebnis",
   "phase": "post",
   "weight": 1,
-  "when": {"marginMin":1,"gaMin":1},
-  "ask": ["Sie lagen im Spiel auch zurück oder unter Druck. Wie haben Sie reagiert?","Wie wichtig war Ihre Reaktion nach dem Gegentor?","Hat die Mannschaft heute Moral gezeigt?"],
+  "when": {"marginMin":1,"has":["comeback"],"result":["w"]},
+  "ask": ["Sie lagen zurück. Wie haben Sie reagiert?","Wie wichtig war Ihre Reaktion nach dem Rückstand?","Nach Rückstand gewonnen. Hat die Mannschaft heute Moral gezeigt?"],
   "answers": [
    {"tone":"lob","say":["Die Mannschaft hat großartige Moral gezeigt. Sie hat nie aufgegeben.","Nach dem Gegentor hat keiner den Kopf hängen lassen. Das gefällt mir."],"fx":{"team":3}},
    {"tone":"stolz","say":["Das ist unsere Stärke: Wir schlagen zurück.","Gegen uns ist ein Tor kein sicheres Polster."],"fx":{"team":2,"fans":2}},
-   {"tone":"mahnung","say":["Das Gegentor war vermeidbar. Darüber reden wir trotzdem.","Wir dürfen uns nicht immer selbst in Schwierigkeiten bringen."],"fx":{"team":1,"board":1}},
+   {"tone":"mahnung","say":["Der Rückstand war vermeidbar. Darüber reden wir trotzdem.","Wir dürfen uns nicht immer selbst in Schwierigkeiten bringen."],"fx":{"team":1,"board":1}},
    {"tone":"witz","say":["Ich habe in der Pause nur geflüstert. Das hat offenbar gereicht.","Mein Halbzeittee war besonders stark heute."],"fx":{"fans":2,"media":-3}}
   ]
  },
@@ -216,7 +216,7 @@
   "topic": "form",
   "phase": "post",
   "weight": 2,
-  "when": {"marginMin":1,"comp":["league"],"streakMin":1,"streakMax":1},
+  "when": {"marginMin":1,"comp":["league"],"prevWinlessMin":1,"result":["w"]},
   "ask": ["Ist das die Reaktion, die Sie sehen wollten?","War das heute eine Antwort an die Kritiker?","Was hat die Mannschaft heute bewiesen?"],
   "answers": [
    {"tone":"lob","say":["Genau diese Reaktion habe ich erwartet. Die Mannschaft lebt.","Die Spieler haben sich selbst etwas bewiesen. Das freut mich am meisten."],"fx":{"team":3}},
@@ -230,13 +230,13 @@
   "topic": "aufstellung",
   "phase": "post",
   "weight": 0.8,
-  "when": {"marginMin":1},
-  "ask": ["Ihre Aufstellung wurde vor dem Spiel diskutiert. Fühlen Sie sich bestätigt?","Die Startelf war überraschend. Warum?","Haben sich Ihre Entscheidungen heute ausgezahlt?"],
+  "when": {"marginMin":1,"result":["w"]},
+  "ask": ["Haben sich Ihre Entscheidungen heute ausgezahlt?","Hat Ihre Aufstellung heute gepasst?","Fühlen Sie sich mit Ihrer Elf bestätigt?"],
   "answers": [
    {"tone":"stolz","say":["Ich kenne meine Spieler besser als jeder andere.","Ich treffe Entscheidungen nicht für die Zeitung, sondern für die Mannschaft."],"fx":{"team":1,"board":1,"media":2}},
-   {"tone":"lob","say":["Die Spieler, die heute neu drin waren, haben mich bestätigt.","Jeder, der gespielt hat, hat sein Vertrauen zurückgezahlt."],"fx":{"team":3}},
+   {"tone":"lob","say":["Jeder, der heute gespielt hat, hat mich bestätigt.","Jeder, der gespielt hat, hat sein Vertrauen zurückgezahlt."],"fx":{"team":3}},
    {"tone":"ruhig","say":["Es war die Elf, die mir für dieses Spiel richtig erschien.","Heute hat es gepasst. Nächste Woche entscheide ich neu."],"fx":{"board":1}},
-   {"tone":"witz","say":["Ich habe sie aus einem Hut gezogen. Spaß beiseite: Training.","Die Überraschung war für mich auch groß."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Ich habe sie aus einem Hut gezogen. Spaß beiseite: Training.","Ich würde sie nächste Woche gern genauso aufstellen. Mal sehen, ob sie mich lassen."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -244,7 +244,7 @@
   "topic": "stimmung",
   "phase": "post",
   "weight": 0.8,
-  "when": {"marginMin":1},
+  "when": {"marginMin":1,"result":["w"]},
   "ask": ["Wie war die Stimmung in der Kabine nach dem Spiel?","Wie wird dieser Sieg in der Kabine gefeiert?"],
   "answers": [
    {"tone":"witz","say":["Laut. Ich habe mich schnell in mein Büro verzogen.","Gelöst. Frei gibt es aber erst, wenn sie mich beim Kartenspielen schlagen."],"fx":{"fans":2,"team":1,"media":-3}},
@@ -258,7 +258,7 @@
   "topic": "gegner",
   "phase": "post",
   "weight": 2.5,
-  "when": {"marginMin":1,"comp":["league"],"oppPosMax":3},
+  "when": {"marginMin":1,"comp":["league"],"oppPosMax":3,"result":["w"]},
   "ask": ["Sieg gegen eine Spitzenmannschaft. Was bedeutet Ihnen das?","{gegner} gehört zu den Besten der Liga. Was heißt der Sieg für Sie?","Ist Ihre Mannschaft jetzt reif für die Spitze?"],
   "answers": [
    {"tone":"stolz","say":["Wir können jeden schlagen. Das wissen jetzt alle.","Das zeigt, wo wir hingehören."],"fx":{"team":2,"fans":3,"media":3},"head":["{verein} schlägt die Spitze"]},
@@ -272,7 +272,7 @@
   "topic": "vorstand",
   "phase": "post",
   "weight": 1.5,
-  "when": {"marginMin":1,"boardMax":40},
+  "when": {"marginMin":1,"boardMax":40,"result":["w"]},
   "ask": ["Gibt Ihnen dieser Sieg Luft im Verein?","Ist die Diskussion um Ihre Person jetzt beendet?","Wie viel Ruhe bringt Ihnen dieser Sieg?"],
   "answers": [
    {"tone":"ruhig","say":["Ich habe mich nie anders gefühlt. Wir arbeiten weiter.","Ein Sieg hilft allen. Mir auch."],"fx":{"board":2}},
@@ -286,7 +286,7 @@
   "topic": "spieler",
   "phase": "post",
   "weight": 1,
-  "when": {"marginMin":1},
+  "when": {"marginMin":1,"has":["scorerScored"],"result":["w"]},
   "about": "scorer",
   "ask": ["{spieler} war wieder entscheidend. Wie wichtig ist er?","Was hat {spieler} heute ausgezeichnet?","Ist {spieler} Ihr wichtigster Spieler?"],
   "answers": [
@@ -301,7 +301,7 @@
   "topic": "jugend",
   "phase": "post",
   "weight": 1,
-  "when": {"marginMin":1},
+  "when": {"marginMin":1,"result":["w"]},
   "about": "youngster",
   "n": "age",
   "ask": ["Ein starker Auftritt von {spieler}. Was sagen Sie zu ihm?","{spieler} mit {n} schon so abgebrüht. Was sagen Sie?"],
@@ -317,7 +317,7 @@
   "topic": "saison",
   "phase": "post",
   "weight": 0.8,
-  "when": {"marginMin":1,"seasonPart":["early"]},
+  "when": {"marginMin":1,"seasonPart":["early"],"result":["w"]},
   "ask": ["Ein guter Start in die Saison. Was können Sie daraus mitnehmen?","Bestätigt das die Arbeit aus der Vorbereitung?","Wie wichtig ist ein Sieg so früh in der Saison?"],
   "answers": [
    {"tone":"lob","say":["Die Vorbereitung war hart. Jetzt sieht man, warum.","Die Mannschaft hat sich gefunden. Schneller als gedacht."],"fx":{"team":3}},
@@ -331,7 +331,7 @@
   "topic": "saison",
   "phase": "post",
   "weight": 1.5,
-  "when": {"marginMin":1,"seasonPart":["late"],"months":[5,6]},
+  "when": {"marginMin":1,"seasonPart":["late"],"months":[5,6],"result":["w"]},
   "ask": ["Ein Sieg zum Ende der Saison. Wie fällt Ihre Bilanz aus?","Mit welchem Gefühl gehen Sie in den Sommer?","Was nehmen Sie aus dieser Saison mit?"],
   "answers": [
    {"tone":"lob","say":["Die Mannschaft hat sich über die Saison toll entwickelt.","Ich bin stolz auf diese Gruppe. Sie hat mir viel Freude gemacht."],"fx":{"team":3}},
@@ -345,13 +345,13 @@
   "topic": "schiri",
   "phase": "post",
   "weight": 0.8,
-  "when": {"marginMin":1},
+  "when": {"marginMin":1,"result":["w"]},
   "ask": ["Gab es heute strittige Szenen?","Wie haben Sie den Schiedsrichter heute gesehen?","Hat der Schiedsrichter das Spiel gut geleitet?"],
   "answers": [
    {"tone":"ruhig","say":["Ich habe nichts gesehen, was das Spiel entschieden hat.","Gute Leistung. Darüber muss man heute nicht reden."],"fx":{"board":1,"media":-2}},
    {"tone":"lob","say":["Er hat das ruhig und souverän gemacht. Kompliment.","Ein guter Schiedsrichter fällt nicht auf. So war es heute."],"fx":{"media":-3,"board":1}},
    {"tone":"witz","say":["Nach einem Sieg finde ich jeden Schiedsrichter gut.","Fragen Sie mich das nach einer Niederlage noch mal."],"fx":{"fans":2,"media":-3}},
-   {"tone":"druck","say":["Ein paar Entscheidungen waren schon seltsam. Gut, dass es egal war.","Wir haben trotz einiger Pfiffe gewonnen. Das sagt viel."],"fx":{"fans":1,"media":3,"board":-1}}
+   {"tone":"druck","say":["Ein paar Entscheidungen waren schon seltsam. Gut, dass es egal war.","Wir haben trotz einiger seltsamer Entscheidungen gewonnen. Das sagt viel."],"fx":{"fans":1,"media":3,"board":-1}}
   ]
  }
 ]

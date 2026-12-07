@@ -270,7 +270,7 @@
   "topic": "fans",
   "phase": "pre",
   "weight": 4,
-  "when": {"fansMax":37},
+  "when": {"fansMax":37,"last":["l","d"]},
   "ask": ["Beim letzten Heimspiel gab es Pfiffe. Verstehen Sie die Fans?","Die Fans sind unzufrieden. Verstehen Sie die Pfiffe?"],
   "answers": [
    {"tone":"demut","say":["Ja. Sie haben Besseres verdient.","Jeder Pfiff ist berechtigt. Wir müssen liefern."],"fx":{"fans":3,"team":-1},"head":["{trainer} gibt den Fans recht"]},

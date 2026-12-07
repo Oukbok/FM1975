@@ -88,7 +88,7 @@
   "topic": "gegner",
   "phase": "pre",
   "weight": 1.5,
-  "when": {"comp":["league"],"oppPosMin":12,"favorite":["own","even"]},
+  "when": {"comp":["league"],"favorite":["own","even"],"oppBottomMax":4},
   "ask": ["{gegner} steht auf Platz {gplatz}. Ein Pflichtsieg?","Der Gegner steckt unten drin. Macht das die Sache leichter?","{gegner} kämpft ums Überleben. Ist das gefährlich?"],
   "answers": [
    {"tone":"mahnung","say":["Mannschaften da unten beißen. Das wird kein Spaziergang.","Wer ums Überleben kämpft, gibt keinen Ball verloren."],"fx":{"team":2,"media":-1}},
@@ -266,7 +266,7 @@
   "topic": "tabelle",
   "phase": "pre",
   "weight": 2,
-  "when": {"comp":["league"],"posMin":2,"posMax":4,"seasonPart":["mid","late"]},
+  "when": {"comp":["league"],"posMin":2,"posMax":4,"seasonPart":["mid","late"],"gapTopMax":2},
   "ask": ["Platz {platz}, die Spitze in Sichtweite. Jagen Sie nach oben?","Wie viel Druck machen Sie auf den Tabellenführer?","Reicht es dieses Jahr für ganz oben?"],
   "answers": [
    {"tone":"kampf","say":["Wir jagen. Und wir sind schnell.","Der da oben soll sich ruhig umdrehen. Wir kommen."],"fx":{"team":2,"fans":3,"media":4},"head":["{verein} bläst zur Jagd"]},

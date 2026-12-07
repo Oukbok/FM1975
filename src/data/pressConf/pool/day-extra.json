@@ -193,7 +193,7 @@
   "topic": "stimmung",
   "phase": "post",
   "weight": 0.6,
-  "when": {"marginMin":0},
+  "when": {"marginMin":0,"result":["w","d"]},
   "ask": ["Wie fühlt sich die Mannschaft nach diesem Spiel?","Was gibt Ihnen dieses Ergebnis für die nächsten Wochen?","Ist das ein Spiel, auf dem man aufbauen kann?"],
   "answers": [
    {"tone":"lob","say":["Die Mannschaft hat heute Charakter gezeigt. Darauf baue ich.","Ich sehe eine Gruppe, die zusammenwächst."],"fx":{"team":3}},
@@ -213,7 +213,8 @@
    {"tone":"stolz","say":["Wir hatten das Spiel die meiste Zeit unter Kontrolle.","Wir haben nach der Pause genau das umgesetzt, was wir besprochen hatten."],"fx":{"team":1,"board":1}},
    {"tone":"druck","say":["Die erste Halbzeit war viel zu passiv. Das muss besser werden.","Wir haben zu viele einfache Fehler gemacht."],"fx":{"team":-1,"board":2}},
    {"tone":"witz","say":["Ich habe das Spiel von der Linie gesehen. Aus nächster Nähe. Zu nah.","Ich muss es mir noch zweimal ansehen. Dann weiß ich es."],"fx":{"fans":2,"media":-3}}
-  ]
+  ],
+  "when": {"result":["w","d","l"]}
  },
  {
   "id": "dx_post_einzelkritik",
@@ -226,14 +227,15 @@
    {"tone":"ruhig","say":["Ich hebe niemanden heraus. Wir sind eine Mannschaft.","Jeder hatte seine Momente. Das reicht mir."],"fx":{"team":2}},
    {"tone":"weg","say":["Einzelkritik gibt es intern.","Ich spreche nicht über Einzelne. Nie."],"fx":{"media":1}},
    {"tone":"witz","say":["Der Platzwart. Der Rasen war perfekt.","Unser Mannschaftsarzt. Er musste heute kaum laufen."],"fx":{"fans":2,"media":-3}}
-  ]
+  ],
+  "when": {"result":["w","d"]}
  },
  {
   "id": "dx_post_wetter_heiss",
   "topic": "wetter",
   "phase": "post",
   "weight": 0.5,
-  "when": {"months":[7,8,5,6]},
+  "when": {"weather":["hitze"],"result":["w","d","l"]},
   "ask": ["Bei dieser Hitze: Wie viel Kraft hat das Spiel gekostet?","Hatten Ihre Spieler mit der Wärme zu kämpfen?","War die Hitze ein Faktor?"],
   "answers": [
    {"tone":"ruhig","say":["Für beide gleich. Wir haben gut getrunken und klug gespielt.","Ein Faktor, aber keine Ausrede."],"fx":{"board":1}},
@@ -247,7 +249,7 @@
   "topic": "gegner",
   "phase": "post",
   "weight": 0.5,
-  "when": {"marginMin":1},
+  "when": {"marginMin":1,"result":["w"]},
   "ask": ["Wie stark war {gegner} heute?","Hat {gegner} Ihnen das Leben schwer gemacht?","Was sagen Sie zur Leistung von {gegner}?"],
   "answers": [
    {"tone":"lob","say":["{gegner} hat uns alles abverlangt. Großer Respekt.","Die haben gut gespielt. Wir hatten heute das bessere Ende."],"fx":{"media":-3}},
@@ -264,24 +266,26 @@
   "ask": ["Gab es heute einen Elfmeter, den Sie anders gesehen haben?","Wie bewerten Sie die strittigen Szenen im Strafraum?","War der Schiedsrichter heute auf der Höhe?"],
   "answers": [
    {"tone":"ruhig","say":["Ich habe die Szenen noch nicht gesehen. Ich urteile nicht vorschnell.","Er hat ein ordentliches Spiel gepfiffen."],"fx":{"board":1,"media":-2}},
-   {"tone":"druck","say":["Ich habe eine Szene ganz anders gesehen. Das kostet uns vielleicht Punkte.","Manche Entscheidungen sind mir ein Rätsel."],"fx":{"fans":1,"media":3,"board":-1}},
+   {"tone":"druck","say":["Ich habe eine Szene ganz anders gesehen. Mehr sage ich nicht.","Manche Entscheidungen sind mir ein Rätsel."],"fx":{"fans":1,"media":3,"board":-1}},
    {"tone":"witz","say":["Ich sage nichts. Mein Kontostand dankt es mir.","Ich habe die Szene gesehen. Der Schiedsrichter offenbar nicht."],"fx":{"fans":2,"media":-1}},
    {"tone":"mahnung","say":["Wir müssen uns auf uns konzentrieren, nicht auf den Schiedsrichter.","Fehler passieren. Auch uns."],"fx":{"board":1}}
-  ]
+  ],
+  "when": {"result":["w","d","l"]}
  },
  {
   "id": "dx_post_jung_debuet",
   "topic": "jugend",
   "phase": "post",
   "weight": 0.4,
-  "when": {"has":["youngster"]},
-  "ask": ["Ein Nachwuchsspieler durfte heute ran. Wie hat er sich gemacht?","Wie bewerten Sie den Auftritt des Jungen?","Der Junge hat heute gespielt. Was sagen Sie zu seinem Einsatz?"],
+  "when": {"result":["w","d","l"]},
+  "ask": ["Der junge {spieler} hat heute gespielt. Wie hat er sich gemacht?","Wie bewerten Sie den Auftritt von {spieler}?","Was sagen Sie zum Einsatz von {spieler}?"],
   "answers": [
    {"tone":"lob","say":["Er hat das ohne jede Nervosität gemacht. Toll.","Er hat sich die Minuten verdient. Und er hat sie genutzt."],"fx":{"team":2,"fans":1}},
    {"tone":"ruhig","say":["Er hat seine Sache ordentlich gemacht. Wir bauen ihn auf.","Kleine Schritte. Das ist der richtige Weg."],"fx":{"board":1}},
    {"tone":"fans","say":["Die Fans haben ihn gefeiert. Das wird er nie vergessen.","Ein junger Spieler auf dem Platz, und die Kurve feiert ihn. Schöner geht es nicht."],"fx":{"fans":3}},
-   {"tone":"witz","say":["Er hat nach dem Spiel gefragt, ob er das Trikot behalten darf. Natürlich.","Er war nervöser beim Interview als im Spiel."],"fx":{"fans":2,"media":-3}}
-  ]
+   {"tone":"witz","say":["Er hat nach dem Spiel als Erster nach dem Video gefragt. Gutes Zeichen.","Er war nervöser beim Interview als im Spiel."],"fx":{"fans":2,"media":-3}}
+  ],
+  "about": "youngster"
  },
  {
   "id": "dx_post_trainerdasein",
@@ -294,15 +298,16 @@
    {"tone":"stolz","say":["Die Aufstellung war richtig. Das hat man gesehen.","Ich würde alles genauso machen."],"fx":{"team":1,"media":1}},
    {"tone":"ruhig","say":["Ich bewerte mich nicht selbst. Das macht der Vorstand.","Der Trainer ist nur ein Teil. Gespielt haben die Jungs."],"fx":{"board":1,"team":1}},
    {"tone":"witz","say":["Meine beste Entscheidung war die warme Jacke.","Ich gebe mir eine Zwei. Wegen der Krawatte."],"fx":{"fans":2,"media":-3}}
-  ]
+  ],
+  "when": {"result":["w","d","l"]}
  },
  {
   "id": "dx_post_fanmarsch",
   "topic": "fans",
   "phase": "post",
   "weight": 0.4,
-  "when": {"marginMin":1},
-  "ask": ["Sie sind nach dem Spiel zur Kurve gegangen. Was haben Sie gesagt?","Wie wichtig war der Moment mit den Fans nach dem Abpfiff?","Was bedeutet Ihnen der Moment mit der Kurve nach dem Abpfiff?"],
+  "when": {"marginMin":1,"result":["w"]},
+  "ask": ["Was bedeutet Ihnen so ein Abend mit den Fans?","Wie wichtig war der Moment mit den Fans nach dem Abpfiff?","Was bedeutet Ihnen der Jubel der Kurve nach dem Abpfiff?"],
   "answers": [
    {"tone":"fans","say":["Ich habe mich bedankt. Für alles.","Dieser Moment gehört zu den schönsten in meinem Beruf."],"fx":{"fans":4}},
    {"tone":"lob","say":["Die Spieler wollten unbedingt zur Kurve. Das zeigt den Zusammenhalt.","Mannschaft und Fans sind heute eins gewesen."],"fx":{"team":2,"fans":2}},
@@ -315,11 +320,11 @@
   "topic": "ausblick",
   "phase": "post",
   "weight": 0.5,
-  "when": {"comp":["league"]},
+  "when": {"comp":["league"],"result":["w","d","l"]},
   "ask": ["Was erwartet Ihre Mannschaft im nächsten Spiel?","Wie geht es jetzt weiter?","Was nehmen Sie sich für die nächsten Tage vor?"],
   "answers": [
    {"tone":"ruhig","say":["Gut regenerieren. Dann richten wir den Blick nach vorn.","Wir regenerieren und bereiten das nächste Spiel vor."],"fx":{"board":1}},
-   {"tone":"kampf","say":["Wir wollen nachlegen. Unbedingt.","Nächste Woche zeigen wir noch mehr."],"fx":{"team":2,"fans":1,"claim":"win"}},
+   {"tone":"kampf","say":["Im nächsten Spiel wollen wir punkten. Unbedingt.","Nächste Woche zählt nur der nächste Sieg."],"fx":{"team":2,"fans":1,"claim":"win"}},
    {"tone":"mahnung","say":["Wir dürfen uns keine Pause im Kopf erlauben.","Der nächste Gegner wird uns alles abverlangen."],"fx":{"team":1}},
    {"tone":"witz","say":["Erst mal Ruhe. Ich habe vergessen, was das ist.","Erst schlafen. Dann denken. Dann trainieren."],"fx":{"fans":2,"media":-3}}
   ]
@@ -384,7 +389,7 @@
   "topic": "fans",
   "phase": "post",
   "weight": 1.5,
-  "when": {"months":[5,6],"seasonPart":["late"]},
+  "when": {"months":[5,6],"seasonPart":["late"],"result":["w","d","l"]},
   "ask": ["Die Saison ist bald vorbei. Was sagen Sie den Fans?","Wie bedanken Sie sich bei den Fans für diese Saison?","Ihre letzte Botschaft an die Fans in dieser Saison?"],
   "answers": [
    {"tone":"fans","say":["Danke für jede Minute Unterstützung. Ihr wart großartig.","Ohne euch wäre diese Saison nur halb so schön gewesen."],"fx":{"fans":4}},
@@ -452,8 +457,8 @@
   "topic": "fans",
   "phase": "post",
   "weight": 0.3,
-  "when": {"fansMin":60,"home":true},
-  "ask": ["So viele Zuschauer wie lange nicht. Was sagt Ihnen das?","Die Begeisterung wächst. Spüren Sie das in der Stadt?","Wie wichtig ist das volle Stadion für die Mannschaft?"],
+  "when": {"fansMin":70,"home":true,"result":["w","d","l"]},
+  "ask": ["Die Leute strömen wieder ins Stadion. Was sagt Ihnen das?","Die Begeisterung wächst. Spüren Sie das in der Stadt?","Wie wichtig ist das volle Stadion für die Mannschaft?"],
   "answers": [
    {"tone":"fans","say":["Das zeigt, dass die Leute an uns glauben. Wunderbar.","Ich spüre es überall in der Stadt. Ein tolles Gefühl."],"fx":{"fans":4}},
    {"tone":"lob","say":["Die Mannschaft hat sich das erspielt. Die Leute kommen wegen ihr.","Die Spieler haben die Leute zurück ins Stadion geholt."],"fx":{"team":2,"fans":1}},
