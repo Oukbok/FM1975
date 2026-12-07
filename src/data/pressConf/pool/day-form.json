@@ -10,7 +10,7 @@
    {"tone":"ruhig","say":["Ein Sieg ist schön. Er zählt aber nur, wenn wir nachlegen.","Wir haben das Spiel abgehakt. Heute zählt nur {gegner}."],"fx":{"board":1}},
    {"tone":"lob","say":["Die Mannschaft hat sich das erarbeitet. Das soll sie ruhig spüren.","Ich habe den Jungs gesagt: So will ich euch jede Woche sehen."],"fx":{"team":2}},
    {"tone":"kampf","say":["Wir wollen jetzt eine Serie starten. Gegen {gegner} geht es los.","Ein Sieg ist kein Zufall. Das zeigen wir gleich wieder."],"fx":{"team":2,"fans":2,"claim":"win"},"head":["{trainer} will eine Serie starten"]},
-   {"tone":"mahnung","say":["Gerade nach Siegen wird man nachlässig. Das lasse ich nicht zu.","Wer sich jetzt zurücklehnt, sitzt am Wochenende draußen."],"fx":{"team":1,"media":-2}}
+   {"tone":"mahnung","say":["Gerade nach Siegen wird man nachlässig. Das lasse ich nicht zu.","Wer sich jetzt zurücklehnt, sitzt beim nächsten Spiel draußen."],"fx":{"team":1,"media":-2}}
   ]
  },
  {
@@ -19,11 +19,11 @@
   "phase": "pre",
   "weight": 1.5,
   "when": {"comp":["league"],"last":["d"]},
-  "ask": ["Zuletzt nur ein {letztes}. Ein Punkt gewonnen oder zwei verloren?","Das Remis zuletzt: eher Mutmacher oder Warnsignal?","Nach dem {letztes}: Was muss besser werden?"],
+  "ask": ["Zuletzt nur ein {letztes}. Ein Punkt gewonnen oder ein Sieg verschenkt?","Das Remis zuletzt: Punkt gewonnen oder Sieg verschenkt?","Nach dem {letztes}: Wie bewerten Sie den Punkt?"],
   "answers": [
    {"tone":"ruhig","say":["Ein Punkt ist ein Punkt. Wir nehmen ihn mit und schauen nach vorn.","Unentschieden fühlen sich oft schlechter an, als sie sind."],"fx":{"board":1}},
-   {"tone":"druck","say":["Zwei verloren. Wir hatten genug Chancen, um das Ding zu gewinnen.","Wir waren zu brav. Das muss heute anders aussehen."],"fx":{"team":-1,"board":1,"media":2}},
-   {"tone":"stolz","say":["Wir haben gezeigt, dass wir mithalten. Heute holen wir die drei Punkte.","Die Leistung stimmte. Jetzt muss nur noch das Ergebnis stimmen."],"fx":{"team":2,"claim":"notlose"}},
+   {"tone":"druck","say":["Eher ein Sieg verschenkt. Wir hatten genug Chancen dafür.","Wir waren zu brav. Das muss heute anders aussehen."],"fx":{"team":-1,"board":1,"media":2}},
+   {"tone":"stolz","say":["Wir haben gezeigt, dass wir mithalten. Heute holen wir den Sieg.","Die Leistung stimmte. Jetzt muss nur noch das Ergebnis stimmen."],"fx":{"team":2,"claim":"notlose"}},
    {"tone":"witz","say":["Ein Remis ist wie lauwarmer Kaffee. Man trinkt ihn, aber man freut sich nicht.","Ich habe das Spiel zweimal angeschaut. Es blieb beim Unentschieden."],"fx":{"fans":1,"media":-3}}
   ]
  },
@@ -53,7 +53,7 @@
    {"tone":"lob","say":["Die Mannschaft hält zusammen. Das ist das ganze Geheimnis.","Jeder arbeitet für den anderen. Das sieht man in jedem Spiel."],"fx":{"team":3}},
    {"tone":"demut","say":["Wir schauen nicht auf Serien. Wir schauen auf das nächste Spiel.","Serien sind schön für die Statistik. Punkte sind wichtiger."],"fx":{"board":1,"media":-3}},
    {"tone":"kampf","say":["Bei uns reißt nichts. Auch nicht gegen {gegner}.","Wir haben uns an das Gefühl gewöhnt. Und wir wollen es behalten."],"fx":{"team":2,"fans":2,"claim":"notlose"},"head":["{trainer}: „Bei uns reißt nichts“"]},
-   {"tone":"druck","say":["Zu viele Unentschieden. Aus Unentschieden müssen Siege werden.","Ungeschlagen klingt gut. Aber wir lassen zu viele Punkte liegen."],"fx":{"team":-1,"board":2}}
+   {"tone":"druck","say":["Ungeschlagen ist schön. Aber aus Unentschieden müssen Siege werden.","Ungeschlagen klingt gut. Aber wir lassen zu viele Punkte liegen."],"fx":{"team":-1,"board":2}}
   ]
  },
  {
@@ -62,10 +62,10 @@
   "phase": "pre",
   "weight": 1,
   "when": {"comp":["league"],"seasonPart":["mid","late"],"streakMin":-1,"streakMax":1},
-  "ask": ["Mal top, mal Flop. Warum ist Ihre Mannschaft so schwer zu greifen?","Ihrer Mannschaft fehlt die Konstanz. Woran liegt das?","Welche Mannschaft sehen wir heute: die gute oder die andere?"],
+  "ask": ["Mal top, mal Flop. Welche Mannschaft sehen wir heute?","Ihrer Mannschaft fehlt die Konstanz. Was erwartet uns heute?","Welche Mannschaft sehen wir heute: die gute oder die andere?"],
   "answers": [
    {"tone":"ruhig","say":["Konstanz kommt mit der Zeit. Daran arbeiten wir jeden Tag.","Wir sind eine junge Mannschaft im Werden. Schwankungen gehören dazu."],"fx":{"board":1}},
-   {"tone":"druck","say":["Weil einige nur spielen, wenn es leicht ist. Das spreche ich deutlich an.","Wir sind zu launisch. Das kostet uns Punkte."],"fx":{"team":-2,"board":2,"media":2},"head":["{trainer}: „Wir sind zu launisch“"]},
+   {"tone":"druck","say":["Einige spielen nur, wenn es leicht ist. Das spreche ich deutlich an.","Wir sind zu launisch. Das kostet uns Punkte."],"fx":{"team":-2,"board":2,"media":2},"head":["{trainer}: „Wir sind zu launisch“"]},
    {"tone":"witz","say":["Hoffentlich die gute. Ich habe mir die Krawatte für Siege umgebunden.","Wenn ich das wüsste, würde ich nachts besser schlafen."],"fx":{"fans":1,"media":-3}},
    {"tone":"stolz","say":["Die gute. Und die bleibt jetzt auch.","Heute sehen Sie die Mannschaft, die ich jeden Tag im Training sehe."],"fx":{"team":2,"fans":1,"claim":"notlose"}}
   ]
@@ -76,9 +76,9 @@
   "phase": "pre",
   "weight": 1,
   "when": {"comp":["league"],"seasonPart":["early"],"opener":false},
-  "ask": ["Die Saison ist noch jung. Wie gut kennen Sie Ihre Mannschaft schon?","Was haben Sie in den ersten Spielen gelernt?","Ist es zu früh, auf die Tabelle zu schauen?"],
+  "ask": ["Die Saison ist noch jung. Was sagen Ihnen die ersten Spiele?","Was haben Sie in den ersten Spielen gelernt?","Die ersten Spieltage sind gespielt. Wie fällt Ihr erster Eindruck aus?"],
   "answers": [
-   {"tone":"ruhig","say":["Die Tabelle lese ich erst ab dem zehnten Spieltag.","Wir lernen jede Woche dazu. Das braucht noch Zeit."],"fx":{"board":1,"media":-2}},
+   {"tone":"ruhig","say":["Die Tabelle lese ich erst ab dem zehnten Spieltag. Der Eindruck ist gut.","Wir lernen jede Woche dazu. Das braucht noch Zeit."],"fx":{"board":1,"media":-2}},
    {"tone":"lob","say":["Die Neuen haben sich schneller eingefügt, als ich dachte.","Ich sehe eine Mannschaft, die Lust hat. Das gefällt mir."],"fx":{"team":2}},
    {"tone":"stolz","say":["Ich weiß genau, was diese Mannschaft kann. Und es ist eine Menge.","Wir wollen von Anfang an zeigen, wohin die Reise geht."],"fx":{"team":1,"fans":2,"media":2}},
    {"tone":"mahnung","say":["Gerade am Anfang verschenkt man Punkte, die am Ende fehlen.","Jeder Punkt jetzt zählt im Mai doppelt. Das habe ich der Mannschaft gesagt."],"fx":{"team":1,"board":1}}
@@ -104,12 +104,12 @@
   "phase": "pre",
   "weight": 1.5,
   "when": {"comp":["league"],"seasonPart":["late"]},
-  "ask": ["Die Saison biegt auf die Zielgerade. Wie viel Kraft ist noch im Tank?","Jetzt kommen die Wochen der Wahrheit. Ist Ihre Mannschaft bereit?","Wie halten Sie die Spannung im Endspurt hoch?"],
+  "ask": ["Die Saison biegt auf die Zielgerade. Wie viel Kraft ist noch im Tank?","Jetzt kommen die Wochen der Wahrheit. Wie bereiten Sie die Mannschaft vor?","Wie halten Sie die Spannung im Endspurt hoch?"],
   "answers": [
    {"tone":"ruhig","say":["Wir haben die Belastung gut gesteuert. Die Jungs sind frisch.","Wir trainieren jetzt kürzer, aber intensiver. Das passt."],"fx":{"team":1,"board":1}},
    {"tone":"kampf","say":["Jetzt beginnt unsere Zeit. Wir haben noch nichts verschenkt.","Die Saison wird hinten raus entschieden. Und hinten raus sind wir stark."],"fx":{"team":2,"fans":2,"claim":"notlose"},"head":["{trainer}: „Jetzt beginnt unsere Zeit“"]},
    {"tone":"fans","say":["Jetzt brauchen wir das Publikum. Jede Stimme zählt.","Die letzten Wochen gewinnt man nur gemeinsam mit den Fans."],"fx":{"fans":3}},
-   {"tone":"witz","say":["Mit Traubenzucker und guten Worten.","Ich habe den Jungs Urlaub versprochen. Aber erst im Juni."],"fx":{"fans":1,"team":1,"media":-2}}
+   {"tone":"witz","say":["Wir tanken mit Traubenzucker und guten Worten.","Ich habe den Jungs Urlaub versprochen. Aber erst im Juni."],"fx":{"fans":1,"team":1,"media":-2}}
   ]
  },
  {
@@ -118,7 +118,7 @@
   "phase": "pre",
   "weight": 2,
   "when": {"midweek":true},
-  "ask": ["Spiel unter der Woche. Werden Sie rotieren?","Drei Spiele in einer Woche. Hält Ihre Mannschaft das durch?","Wie frisch sind Ihre Spieler nach dem Wochenende?"],
+  "ask": ["Spiel unter der Woche. Werden Sie rotieren?","Spiel unter der Woche. Hält Ihre Mannschaft die Belastung durch?","Wie frisch sind Ihre Spieler vor diesem Spiel unter der Woche?"],
   "answers": [
    {"tone":"ruhig","say":["Wir schauen genau auf die Werte. Wer müde ist, bekommt eine Pause.","Wir haben einen Kader, der das hergibt. Es werden ein paar Neue spielen."],"fx":{"board":1,"team":1}},
    {"tone":"kampf","say":["Müde ist man im Urlaub. Wir spielen mit der besten Elf.","Ich rotiere nicht. Wir wollen jedes Spiel gewinnen."],"fx":{"team":1,"fans":2,"claim":"win"},"head":["{trainer} verzichtet auf Rotation"]},
@@ -132,11 +132,11 @@
   "phase": "pre",
   "weight": 1,
   "when": {"months":[11,12,1,2]},
-  "ask": ["Kalt, nass, tiefer Boden. Liegt Ihrer Mannschaft dieses Wetter?","Der Platz soll kaum bespielbar sein. Ändern Sie etwas?","Winterfußball: Was braucht man da?"],
+  "ask": ["Kalt, nass, tiefer Boden. Liegt Ihrer Mannschaft dieses Wetter?","Winterwetter, schwerer Boden. Ändern Sie etwas?","Winterfußball: Was braucht man da?"],
   "answers": [
    {"tone":"ruhig","say":["Das Wetter ist für beide gleich. Wir stellen uns darauf ein.","Wir passen das Spiel an. Weniger Schnörkel, mehr lange Bälle."],"fx":{"board":1}},
    {"tone":"kampf","say":["Bei diesem Wetter gewinnt, wer mehr will. Das sind wir.","Auf so einem Boden zeigt sich, wer Charakter hat."],"fx":{"team":2,"fans":1,"claim":"notlose"}},
-   {"tone":"witz","say":["Lange Unterhosen. Und einen Trainer, der nicht friert.","Ich habe schon nach Schlittschuhen gefragt. Die Antwort war nein."],"fx":{"fans":2,"media":-3},"react":["Gelächter, ein paar Reporter reiben sich die Hände."]},
+   {"tone":"witz","say":["Lange Unterhosen sind Pflicht. Und ein Trainer, der nicht friert.","Ich habe schon nach Schlittschuhen gefragt. Die Antwort war nein."],"fx":{"fans":2,"media":-3},"react":["Gelächter, ein paar Reporter reiben sich die Hände."]},
    {"tone":"mahnung","say":["Auf diesem Boden verletzt man sich schnell. Ich hoffe auf einen fairen Schiedsrichter.","Hoffentlich spielt das Wetter keinem einen Streich."],"fx":{"board":1,"media":-1}}
   ]
  },
@@ -146,7 +146,7 @@
   "phase": "pre",
   "weight": 0.8,
   "when": {"months":[7,8,9,5]},
-  "ask": ["Große Hitze erwartet. Wie gehen Sie damit um?","Bei diesen Temperaturen: Wird das ein langsames Spiel?","Wie schützen Sie die Spieler vor der Hitze?"],
+  "ask": ["Große Hitze erwartet. Wie gehen Sie damit um?","Bei diesen Temperaturen: Worauf kommt es heute an?","Wie schützen Sie die Spieler vor der Hitze?"],
   "answers": [
    {"tone":"ruhig","say":["Viel trinken, klug spielen. Wir müssen nicht jedem Ball hinterherlaufen.","Wir haben das Training in den Morgen verlegt. Das hilft."],"fx":{"board":1}},
    {"tone":"stolz","say":["Wir sind fitter als {gegner}. Bei Hitze merkt man das.","Gerade bei diesem Wetter kommt uns unsere Fitness zugute."],"fx":{"team":2,"claim":"notlose"}},
@@ -160,12 +160,12 @@
   "phase": "pre",
   "weight": 2,
   "when": {"comp":["league"],"streakMin":2,"streakMax":2},
-  "ask": ["Zwei Siege in Folge. Kommt Ihre Mannschaft jetzt ins Rollen?","Zwei Siege am Stück: Ist das der Beginn von etwas?","Zum ersten Mal seit Längerem zwei Siege hintereinander. Erleichtert?"],
+  "ask": ["Zwei Siege in Folge. Kommt Ihre Mannschaft jetzt ins Rollen?","Zwei Siege am Stück: Ist das der Beginn von etwas?","Zwei Siege hintereinander. Spüren Sie Erleichterung?"],
   "answers": [
    {"tone":"demut","say":["Zwei Siege sind schön, aber noch keine Serie.","Wir freuen uns. Aber wir bleiben auf dem Boden."],"fx":{"board":1,"media":-2}},
    {"tone":"kampf","say":["Aus zwei sollen drei werden. Mindestens.","Ja. Und wir wollen nicht mehr anhalten."],"fx":{"team":2,"fans":2,"claim":"win"},"head":["{trainer}: „Aus zwei sollen drei werden“"]},
    {"tone":"lob","say":["Die Mannschaft hat zu sich gefunden. Das freut mich für jeden Einzelnen.","Man sieht, wie das Selbstvertrauen wächst. Das haben sich die Jungs verdient."],"fx":{"team":3}},
-   {"tone":"witz","say":["Erleichtert ist meine Familie. Ich bin zu Hause wieder erträglich.","Ich habe zwei Nächte gut geschlafen. Das ist ein neuer Rekord."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Erleichtert ist vor allem mein Co-Trainer. Ich bin wieder erträglich.","Ich habe zwei Nächte gut geschlafen. Das ist ein neuer Rekord."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -179,7 +179,7 @@
    {"tone":"ruhig","say":["Die Chancen sind da. Irgendwann platzt der Knoten.","Wir arbeiten im Training jeden Tag am Abschluss."],"fx":{"board":1}},
    {"tone":"druck","say":["Unsere Stürmer müssen sich hinterfragen. Ein Tor schießt sich nicht von allein.","Wer so viele Chancen auslässt, muss sich über die Tabelle nicht wundern."],"fx":{"team":-2,"board":1,"media":2},"head":["{trainer} kritisiert seine Stürmer"]},
    {"tone":"lob","say":["Ich vertraue meinen Angreifern. Die Tore kommen.","Wir haben Stürmer, die treffen können. Sie werden es zeigen."],"fx":{"team":2,"board":-1}},
-   {"tone":"weg","say":["Über Transfers rede ich nicht. Wir haben einen guten Kader.","Das bespreche ich mit dem Vorstand, nicht hier."],"fx":{"media":2,"board":1}}
+   {"tone":"weg","say":["Neue Stürmer sind kein Thema. Wir haben einen guten Kader.","Ob wir einen Stürmer brauchen, bespreche ich mit dem Vorstand, nicht hier."],"fx":{"media":2,"board":1}}
   ]
  },
  {
@@ -188,7 +188,7 @@
   "phase": "pre",
   "weight": 2,
   "when": {"comp":["league"],"has":["topAttack"]},
-  "ask": ["Ihre Mannschaft schießt Tore wie am Fließband. Was ist das Rezept?","Einer der besten Angriffe der Liga. Woher kommt die Torgefahr?","Wie viele Tore sehen wir heute?"],
+  "ask": ["Ihre Mannschaft schießt Tore wie am Fließband. Was ist das Rezept?","Einer der besten Angriffe der Liga. Woher kommt die Torgefahr?","Ihr Angriff trifft und trifft. Was steckt dahinter?"],
   "answers": [
    {"tone":"lob","say":["Wir haben Spieler, die den Mut haben, aufs Tor zu gehen. Das will ich so.","Die Tore entstehen hinten. Die Abwehr leitet viel ein."],"fx":{"team":3}},
    {"tone":"witz","say":["Ich habe einfach gesagt: Das Tor steht da vorne. Und sie haben es gefunden.","Ein Tor mehr als der Gegner reicht mir. Der Rest ist Zugabe."],"fx":{"fans":2,"media":-3}},
@@ -216,7 +216,7 @@
   "phase": "pre",
   "weight": 2,
   "when": {"comp":["league"],"has":["tightDefense"]},
-  "ask": ["Kaum Gegentore: Ist Ihre Abwehr die beste der Liga?","Hinten steht es fast immer dicht. Wie machen Sie das?","Gegen Sie ist schwer ein Tor zu schießen. Ihr Rezept?"],
+  "ask": ["Kaum Gegentore. Was macht Ihre Abwehr so stark?","Hinten steht es fast immer dicht. Wie machen Sie das?","Gegen Sie ist schwer ein Tor zu schießen. Ihr Rezept?"],
   "answers": [
    {"tone":"lob","say":["Das fängt beim Stürmer an. Alle verteidigen mit.","Die Abwehr arbeitet wie ein Uhrwerk. Großes Kompliment."],"fx":{"team":3}},
    {"tone":"ruhig","say":["Ordnung, Disziplin, kurze Wege. Nichts Geheimes.","Wir üben das jeden Tag. Es ist kein Zauber."],"fx":{"board":1}},
@@ -303,7 +303,7 @@
    {"tone":"ruhig","say":["Standards sind ein Drittel der Tore. Wir üben sie jeden Tag.","Wir nehmen sie ernst. Mehr verrate ich nicht."],"fx":{"board":1}},
    {"tone":"weg","say":["Wenn ich das hier erzähle, kann ich sie gleich streichen.","Das bleibt unter uns. Schauen Sie einfach hin."],"fx":{"media":1}},
    {"tone":"stolz","say":["Bei Standards sind wir eine Macht. {gegner} wird das merken.","Wir haben Kopfballspieler, die jeden Ball runterholen."],"fx":{"team":2,"fans":1,"claim":"notlose"}},
-   {"tone":"witz","say":["Ja. Sie heißt: Ball rein und hoffen.","Wir haben eine. Aber die ist so geheim, dass ich sie selbst vergessen habe."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Unsere Variante heißt: Ball rein und hoffen.","Wir haben eine. Aber die ist so geheim, dass ich sie selbst vergessen habe."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -347,7 +347,7 @@
    {"tone":"ruhig","say":["Wir bleiben ruhig. Panik hat noch keinem geholfen.","Wir haben einen Plan. Und den ziehen wir durch."],"fx":{"board":1,"media":-1}},
    {"tone":"lob","say":["Die Mannschaft arbeitet hart. Der Sieg kommt, ich bin mir sicher.","Ich stehe zu meinen Spielern. Sie werden das drehen."],"fx":{"team":3,"board":-1}},
    {"tone":"druck","say":["Jeder muss sich hinterfragen. Mich eingeschlossen.","So kann es nicht weitergehen. Das weiß jeder in der Kabine."],"fx":{"team":-2,"board":2,"media":2}},
-   {"tone":"kampf","say":["Heute ist Schluss mit der Serie. Wir holen die drei Punkte.","Gegen {gegner} beenden wir das. Das verspreche ich."],"fx":{"team":2,"fans":2,"claim":"win"},"head":["{trainer} verspricht die Wende"]}
+   {"tone":"kampf","say":["Heute ist Schluss mit der Serie. Wir holen den Sieg.","Gegen {gegner} beenden wir das. Das verspreche ich."],"fx":{"team":2,"fans":2,"claim":"win"},"head":["{trainer} verspricht die Wende"]}
   ]
  },
  {
@@ -358,7 +358,7 @@
   "when": {"comp":["league"],"fansMin":55,"boardMin":55},
   "ask": ["Alles ruhig rund um den Verein. Genießen Sie das?","Keine Unruhe, gute Stimmung. Ist das die Ruhe vor dem Sturm?","Wie schwer ist es, den Spannungsbogen zu halten, wenn alles gut läuft?"],
   "answers": [
-   {"tone":"ruhig","say":["Ruhe ist das beste Umfeld für gute Arbeit.","Ich genieße es. Es kann schnell anders sein."],"fx":{"board":1,"media":-2}},
+   {"tone":"ruhig","say":["Ruhe ist das beste Umfeld für gute Arbeit.","Ich genieße die Ruhe. Es kann schnell anders sein."],"fx":{"board":1,"media":-2}},
    {"tone":"mahnung","say":["Gerade jetzt muss jeder wach bleiben. Zufriedenheit ist gefährlich.","Ich mag keine Ruhe. Ruhe macht satt."],"fx":{"team":1,"board":1}},
    {"tone":"witz","say":["Sie klingen enttäuscht. Brauchen Sie eine Schlagzeile?","Wenn Sie wollen, kann ich mich auch mit dem Präsidenten streiten."],"fx":{"fans":2,"media":-4},"react":["Der Raum lacht. Der Pressesprecher eher nicht."]},
    {"tone":"stolz","say":["Das ist kein Zufall. Hier wird gut gearbeitet.","Ruhe kommt von Leistung. Die bringen wir."],"fx":{"team":1,"board":1,"fans":1}}
@@ -371,9 +371,9 @@
   "weight": 0.5,
   "when": {"comp":["league"],"has":["table"],"seasonPart":["mid","late"]},
   "n": "round",
-  "ask": ["Spieltag {spieltag}. Gibt es noch Spiele, die man locker angehen kann?","Der {n}. Spieltag. Was wollen Sie heute sehen?","Wie wichtig ist das Spiel gegen {gegner} im Gesamtbild?"],
+  "ask": ["Spieltag {spieltag} gegen {gegner}. Was wollen Sie heute sehen?","Der {n}. Spieltag. Was wollen Sie heute sehen?","Was erwarten Sie heute von Ihrer Mannschaft?"],
   "answers": [
-   {"tone":"ruhig","say":["Jedes Spiel hat drei Punkte. Das wird oft vergessen.","Kein Spiel ist locker. Schon gar nicht gegen {gegner}."],"fx":{"board":1}},
+   {"tone":"ruhig","say":["Volle Konzentration. Jedes Spiel zählt gleich viel, das wird oft vergessen.","Ernsthaftigkeit. Kein Spiel ist locker, schon gar nicht gegen {gegner}."],"fx":{"board":1}},
    {"tone":"mahnung","say":["Wer jetzt denkt, es geht um nichts, hat den Beruf verfehlt.","Gerade diese Spiele entscheiden am Ende über alles."],"fx":{"team":1,"board":1}},
    {"tone":"kampf","say":["Ich will eine Mannschaft sehen, die {gegner} keine Luft lässt.","Ich will einen Sieg. Und zwar einen deutlichen."],"fx":{"team":2,"fans":2,"claim":"win"}},
    {"tone":"witz","say":["Ich will Tore sehen. Am liebsten nur auf einer Seite.","Neunzig Minuten Fußball und danach eine warme Dusche."],"fx":{"fans":1,"media":-2}}

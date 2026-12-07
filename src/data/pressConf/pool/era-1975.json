@@ -5,7 +5,7 @@
   "phase": "any",
   "weight": 0.15,
   "when": {"years":[1975,1991]},
-  "ask": ["Bekommt der Spielmacher von {gegner} einen Manndecker?","Manndeckung über den ganzen Platz: Ist das noch zeitgemäß?","Wer bewacht heute den gefährlichsten Mann von {gegner}?"],
+  "ask": ["Bekommt der Spielmacher von {gegner} einen Manndecker?","Wie stoppen Sie den gefährlichsten Mann von {gegner}?","Wer bewacht heute den gefährlichsten Mann von {gegner}?"],
   "answers": [
    {"tone":"ruhig","say":["Wir decken Mann gegen Mann. Das hat sich bewährt.","Jeder kennt seinen Gegenspieler. So einfach ist das."],"fx":{"board":1}},
    {"tone":"stolz","say":["Unser Vorstopper klebt an ihm wie eine Briefmarke.","Er wird heute keinen Ball in Ruhe bekommen."],"fx":{"team":2,"rival":true}},
@@ -19,12 +19,12 @@
   "phase": "any",
   "weight": 0.15,
   "when": {"years":[1975,1994]},
-  "ask": ["Nur wenige Ausländer dürfen spielen. Ist die Regel noch gerecht?","Holen Sie einen Spieler aus dem Ausland?","Sind ausländische Spieler eine Bereicherung?"],
+  "ask": ["Nur wenige Ausländer dürfen spielen. Ist die Regel noch gerecht?","Nur wenige Ausländer dürfen spielen. Wie gehen Sie damit um?","Sind ausländische Spieler eine Bereicherung?"],
   "answers": [
-   {"tone":"ruhig","say":["Die Regel ist die Regel. Wir planen danach.","Wir haben unsere Plätze gut besetzt."],"fx":{"board":1}},
+   {"tone":"ruhig","say":["Die Regel ist die Regel. Wir planen danach.","Wir haben unsere Ausländerplätze gut besetzt. Mehr brauchen wir nicht."],"fx":{"board":1}},
    {"tone":"stolz","say":["Wer gut ist, soll spielen. Egal woher.","Unsere Ausländer sind Gold wert. Ich würde mehr holen, wenn ich dürfte."],"fx":{"team":1,"fans":1,"media":2}},
    {"tone":"fans","say":["Die Leute wollen Spieler aus der Region sehen. Das verstehe ich.","Unsere Jungs aus der Gegend sind das Herz der Mannschaft."],"fx":{"fans":3}},
-   {"tone":"witz","say":["Ich hole einen, wenn er mir auch die Sprache beibringt.","Ich spreche drei Wörter Italienisch. Zwei davon sind Essen."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Ich würde ja mehr holen. Wenn sie mir auch die Sprache beibringen.","Ich spreche drei Wörter Italienisch. Zwei davon sind Essen."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -46,8 +46,8 @@
   "topic": "zeitgeist",
   "phase": "pre",
   "weight": 0.12,
-  "when": {"years":[1975,1995],"months":[1,2,7,8]},
-  "ask": ["Trainingslager im Süden: Luxus oder Notwendigkeit?","Hat sich die Reise ins Trainingslager gelohnt?","Wie war die Vorbereitung in der Sonne?"],
+  "when": {"years":[1975,1995],"months":[1,2,3]},
+  "ask": ["Das Trainingslager im Süden ist vorbei. Luxus oder Notwendigkeit?","Hat sich die Reise ins Trainingslager gelohnt?","Wie war die Vorbereitung in der Sonne?"],
   "answers": [
    {"tone":"ruhig","say":["Auf gefrorenem Boden kann man nicht trainieren. Deshalb fahren wir.","Gute Plätze, gutes Wetter. Das bringt etwas."],"fx":{"board":1}},
    {"tone":"lob","say":["Die Mannschaft hat sich dort richtig zusammengefunden.","Die Jungs haben hart gearbeitet. Sonne hin oder her."],"fx":{"team":2}},
@@ -61,7 +61,7 @@
   "phase": "any",
   "weight": 0.1,
   "when": {"years":[1975,1988]},
-  "ask": ["Einige Spieler rauchen nach dem Training. Stört Sie das?","Wie streng sind Sie mit Bier und Zigaretten?","Gehört ein Bier nach dem Spiel dazu?"],
+  "ask": ["Einige Spieler rauchen nach dem Training. Stört Sie das?","Wie streng sind Sie mit Bier und Zigaretten?","Bier und Zigaretten nach dem Spiel: Wie halten Sie es damit?"],
   "answers": [
    {"tone":"mahnung","say":["Wer Leistung bringen will, lebt gesund. Ich achte darauf.","Zigaretten haben im Kabinengang nichts verloren."],"fx":{"team":-1,"board":2}},
    {"tone":"ruhig","say":["Solange sie auf dem Platz laufen, ist mir das Privatsache.","Die Spieler sind erwachsen. Sie wissen, was sie tun."],"fx":{"team":1}},
@@ -103,7 +103,7 @@
   "phase": "pre",
   "weight": 0.12,
   "when": {"years":[1975,1995],"months":[12,1,2]},
-  "ask": ["Der Platz ist gefroren. Wird überhaupt gespielt?","Haben Sie eine Rasenheizung? Die Konkurrenz rüstet auf.","Wie trainieren Sie bei Schnee und Eis?"],
+  "ask": ["Frost und Schnee: Wie kommen Sie durch den Winter?","Wie trainieren Sie bei Schnee und Eis?","Der Winter ist hart. Wie bereiten Sie die Mannschaft vor?"],
   "answers": [
    {"tone":"ruhig","say":["Wir trainieren in der Halle oder auf dem Hartplatz. Es geht.","Wir sind es gewohnt. Der Winter gehört dazu."],"fx":{"board":1}},
    {"tone":"druck","say":["Eine Rasenheizung wäre dringend nötig. Das sage ich jedes Jahr.","Andere Vereine sind weiter. Wir müssen nachziehen."],"fx":{"board":-1,"media":2}},
@@ -178,7 +178,7 @@
    {"tone":"ruhig","say":["Live-Spiele würden die Stadien leeren. Ich bin skeptisch.","Die Zusammenfassung am Abend ist doch Tradition."],"fx":{"board":1,"fans":1}},
    {"tone":"stolz","say":["Je mehr Leute uns sehen, desto besser für den Verein.","Wir spielen gern vor einem Millionenpublikum."],"fx":{"board":2,"media":-1}},
    {"tone":"fans","say":["Fußball gehört ins Stadion. Das Fernsehen ist nur ein Ersatz.","Wer einmal in der Kurve stand, will nicht mehr vor den Bildschirm."],"fx":{"fans":3}},
-   {"tone":"witz","say":["Hauptsache, die Kamera erwischt nicht meinen Wutanfall.","Meine Mutter sieht mich nur, wenn wir verlieren. Dann zeigen sie mich."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Hauptsache, die Kamera erwischt nicht meinen Wutanfall.","Mein Nachbar sieht mich nur, wenn wir verlieren. Dann zeigen sie mich."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -187,11 +187,11 @@
   "phase": "any",
   "weight": 0.1,
   "when": {"years":[1975,1992],"media":["print"]},
-  "ask": ["Halb {stadt} hört das Spiel im Radio. Was sagen Sie den Hörern?","Was wünschen Sie sich vom Radioreporter?","Hören Sie selbst die Konferenz im Radio?"],
+  "ask": ["Halb {stadt} hört das Spiel im Radio. Was sagen Sie den Hörern?","Viele hören heute im Radio zu. Ihre Botschaft an die Hörer?"],
   "answers": [
    {"tone":"fans","say":["Kommt ins Stadion! Im Radio ist es nur halb so schön.","Grüße an alle, die zu Hause mitfiebern."],"fx":{"fans":3}},
-   {"tone":"witz","say":["Dass er unsere Tore lauter schreit als die anderen.","Ich höre immer die Konferenz. Dann weiß ich, wie die anderen spielen."],"fx":{"fans":2,"media":-3}},
-   {"tone":"ruhig","say":["Ein fairer Bericht. Mehr wünsche ich mir nicht.","Die Radioleute machen einen tollen Job. Ich höre gern zu."],"fx":{"media":-3}},
+   {"tone":"witz","say":["Hört gut zu: Unsere Tore schreit der Reporter hoffentlich am lautesten.","Hört die Konferenz. Dann wisst ihr auch, wie die anderen spielen."],"fx":{"fans":2,"media":-3}},
+   {"tone":"ruhig","say":["Bleibt dran. Es wird ein gutes Spiel, das verspreche ich.","Grüße an alle Hörer und an die Radioleute. Die machen einen tollen Job."],"fx":{"media":-3}},
    {"tone":"stolz","say":["Die Hörer werden heute viele Tore von uns hören.","Nach dem Spiel werden alle über uns reden. Im Radio und überall."],"fx":{"team":1,"fans":2,"claim":"notlose"}}
   ]
  },
@@ -201,7 +201,7 @@
   "phase": "pre",
   "weight": 0.1,
   "when": {"years":[1981,1995]},
-  "ask": ["Einige Vereine spielen auf Kunstrasen. Wäre das auch etwas für Sie?","Kunststoffbelag statt Gras: Fortschritt oder Irrweg?","Wie würde Ihre Mannschaft auf Kunstrasen zurechtkommen?"],
+  "ask": ["Einige Vereine spielen auf Kunstrasen. Wäre das auch etwas für Sie?","Kunststoffbelag statt Gras: Fortschritt oder Irrweg?","Plastik statt Gras: Was halten Sie davon?"],
   "answers": [
    {"tone":"mahnung","say":["Das ist Gift für die Gelenke. Davon halte ich nichts.","Auf Plastik verbrennen sich die Spieler die Haut. Nein danke."],"fx":{"board":1,"fans":1}},
    {"tone":"ruhig","say":["Für das Training im Winter vielleicht. Für Spiele nicht.","Man muss es ausprobieren. Ich bin offen."],"fx":{"board":1}},
@@ -215,11 +215,11 @@
   "phase": "any",
   "weight": 0.1,
   "when": {"years":[1982,1995]},
-  "ask": ["Sie analysieren jetzt Spiele auf Videokassetten. Hilft das wirklich?","Wie viele Videokassetten von {gegner} haben Sie geschaut?","Ist der Videorekorder das neue Werkzeug des Trainers?"],
+  "ask": ["Sie analysieren jetzt Spiele auf Videokassetten. Hilft das wirklich?","Wie viel bringen Ihnen die Videokassetten von {gegner}?","Ist der Videorekorder das neue Werkzeug des Trainers?"],
   "answers": [
    {"tone":"ruhig","say":["Man sieht Dinge, die man im Stadion übersieht. Es hilft.","Ich nutze es, aber ich übertreibe es nicht."],"fx":{"board":1,"team":1}},
    {"tone":"stolz","say":["Wir sind da weiter als die meisten. Das ist ein Vorteil.","Ich kenne jede Bewegung von {gegner}. Dank der Kassetten."],"fx":{"team":1,"claim":"notlose"}},
-   {"tone":"witz","say":["Zu viele. Mein Rekorder streikt inzwischen.","Meine Familie fragt, warum ich nachts {gegner} schaue."],"fx":{"fans":2,"media":-3}},
+   {"tone":"witz","say":["Viel. Ich habe so viel geschaut, mein Rekorder streikt inzwischen.","Der Hausmeister fragt schon, warum nachts bei mir {gegner} läuft."],"fx":{"fans":2,"media":-3}},
    {"tone":"mahnung","say":["Bilder ersetzen kein Gefühl für das Spiel.","Ein Trainer muss im Stadion sehen, nicht nur am Fernseher."],"fx":{"board":1}}
   ]
  },
@@ -229,7 +229,7 @@
   "phase": "any",
   "weight": 0.1,
   "when": {"years":[1975,1990]},
-  "ask": ["Der neue Trikotsponsor zahlt gut. Schämen Sie sich manchmal für den Schriftzug?","Wie viel Werbung verträgt ein Trikot?","Hat der Sponsor schon Wünsche zur Aufstellung geäußert?"],
+  "ask": ["Der neue Trikotsponsor zahlt gut. Schämen Sie sich manchmal für den Schriftzug?","Wie viel Werbung verträgt ein Trikot?","Wie viel Einfluss hat der Trikotsponsor auf den Verein?"],
   "answers": [
    {"tone":"ruhig","say":["Das Geld hilft dem Verein. Das zählt.","Ein Trikot ist ein Arbeitskleid. Werbung gehört heute dazu."],"fx":{"board":2}},
    {"tone":"fans","say":["Das Wappen ist wichtiger als jeder Schriftzug.","Die Fans tragen die Farben, nicht die Werbung."],"fx":{"fans":3,"board":-1}},
@@ -256,8 +256,8 @@
   "topic": "zeitgeist",
   "phase": "any",
   "weight": 0.08,
-  "when": {"years":[1975,1989],"comp":["europe"]},
-  "ask": ["Europapokal gegen eine Mannschaft aus dem Osten. Was erwartet Sie?","Wie bereitet man sich auf eine Reise hinter den Eisernen Vorhang vor?","Kennen Sie die Spieler von {gegner} überhaupt?"],
+  "when": {"years":[1975,1989],"comp":["europe"],"has":["eastOpp"]},
+  "ask": ["Europapokal gegen eine Mannschaft aus dem Osten. Was erwartet Sie?","Wie bereitet man sich auf eine Reise hinter den Eisernen Vorhang vor?","Was erwartet Sie gegen {gegner}?"],
   "answers": [
    {"tone":"ruhig","say":["Sehr disziplinierte Mannschaften. Wir nehmen das ernst.","Wir haben uns lange vorbereitet. Wir wissen, was kommt."],"fx":{"board":1,"team":1}},
    {"tone":"mahnung","say":["Die Spieler dort sind topfit und taktisch geschult. Vorsicht.","Wer sie unterschätzt, fliegt raus."],"fx":{"team":2}},
@@ -270,10 +270,10 @@
   "topic": "zeitgeist",
   "phase": "any",
   "weight": 0.1,
-  "when": {"years":[1975,2100],"months":[5,6,7]},
-  "ask": ["Die Weltmeisterschaft steht vor der Tür. Wie viele Ihrer Spieler fahren mit?","Lenkt die nahende Weltmeisterschaft Ihre Spieler ab?","Wer aus Ihrem Kader hat Chancen auf das große Turnier?"],
+  "when": {"years":[1975,2100],"months":[4,5],"has":["wcYear"]},
+  "ask": ["Die Weltmeisterschaft steht vor der Tür. Wer aus Ihrem Kader fährt mit?","Die Weltmeisterschaft naht. Was bedeutet das für Ihre Spieler?","Wer aus Ihrem Kader hat Chancen auf das große Turnier?"],
   "answers": [
-   {"tone":"stolz","say":["Mehrere. Das zeigt die Qualität unserer Arbeit.","Jeder, der fährt, ist ein Botschafter für {verein}."],"fx":{"team":2,"fans":2}},
+   {"tone":"stolz","say":["Mehrere, hoffe ich. Das würde die Qualität unserer Arbeit zeigen.","Jeder, der fährt, ist ein Botschafter für {verein}."],"fx":{"team":2,"fans":2}},
    {"tone":"mahnung","say":["Erst kommt der Verein. Dann das Turnier.","Wer jetzt an das Turnier denkt, verliert den Fokus. Das sage ich deutlich."],"fx":{"team":1,"board":1}},
    {"tone":"ruhig","say":["Das entscheidet der Nationaltrainer. Nicht ich.","Ich drücke jedem die Daumen, der dabei ist."],"fx":{"board":1}},
    {"tone":"witz","say":["Ich würde auch gern fahren. Als Zuschauer.","Ich habe schon für das Turnier Urlaub eingereicht. Vor dem Fernseher."],"fx":{"fans":2,"media":-3}}
@@ -285,7 +285,7 @@
   "phase": "any",
   "weight": 0.08,
   "when": {"years":[1975,1986],"months":[10,11,12,1,2,3]},
-  "ask": ["Bei Nässe wird der Lederball bleischwer. Ein Problem für Ihr Spiel?","Wie wirkt sich der schwere Boden auf Ihre Technik aus?","Kopfbälle mit dem nassen Ball: Gefährlich?"],
+  "ask": ["Bei Nässe wird der Lederball bleischwer. Ein Problem für Ihr Spiel?","Nasser Ball, schwerer Boden: Wie stellen Sie sich darauf ein?","Der nasse Lederball: Wie gehen Ihre Spieler damit um?"],
   "answers": [
    {"tone":"ruhig","say":["Das ist für beide gleich. Wir passen uns an.","Flache Pässe statt hoher Bälle. Das ist die Lösung."],"fx":{"board":1}},
    {"tone":"mahnung","say":["Ein nasser Ball an den Kopf ist kein Spaß. Darauf achten wir.","Die Spieler müssen gut aufgewärmt sein. Sonst gibt es Verletzungen."],"fx":{"board":1,"team":1}},
@@ -299,12 +299,12 @@
   "phase": "any",
   "weight": 0.08,
   "when": {"years":[1975,1995]},
-  "ask": ["Immer mehr junge Trainer mit Diplom drängen nach. Was halten Sie davon?","Ist das Trainerdiplom wichtiger als die Erfahrung als Spieler?","Was lernt man auf der Trainerschule?"],
+  "ask": ["Immer mehr junge Trainer mit Diplom drängen nach. Was halten Sie davon?","Ist das Trainerdiplom wichtiger als die Erfahrung als Spieler?","Diplom oder Erfahrung: Was macht einen guten Trainer aus?"],
   "answers": [
    {"tone":"ruhig","say":["Beides ist wichtig. Wissen und Erfahrung.","Die Ausbildung ist gut. Aber sie ersetzt nicht den Platz."],"fx":{"board":1}},
    {"tone":"stolz","say":["Ich habe beides. Das ist mein Vorteil.","Erfahrung lernt man nicht aus Büchern."],"fx":{"team":1,"media":1}},
    {"tone":"lob","say":["Die jungen Kollegen bringen frischen Wind. Das tut dem Fußball gut.","Ich lerne gern von ihnen. Ehrlich."],"fx":{"media":-3}},
-   {"tone":"witz","say":["Man lernt, wie man Pressekonferenzen übersteht. Fast.","Man lernt viel Theorie. Und dann kommt der Samstag."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Das Diplom bringt einem bei, Pressekonferenzen zu überstehen. Fast.","Man lernt viel Theorie. Und dann kommt der Samstag."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -313,10 +313,10 @@
   "phase": "any",
   "weight": 0.08,
   "when": {"years":[1975,1990]},
-  "ask": ["Die Spieler fordern mehr Mitsprache. Wie autoritär darf ein Trainer heute sein?","Gibt es bei Ihnen einen Mannschaftsrat?","Wer hat in der Kabine das Sagen?"],
+  "ask": ["Wer hat in der Kabine das Sagen?","Die Spieler fordern mehr Mitsprache. Wer hat bei Ihnen das Sagen?"],
   "answers": [
    {"tone":"druck","say":["Ich. Mitsprache gibt es, aber entscheiden tue ich.","Ein Trainer muss führen. Sonst führt niemand."],"fx":{"team":-1,"board":2}},
-   {"tone":"ruhig","say":["Ja. Der Mannschaftsrat und ich reden jede Woche.","Gute Ideen nehme ich von jedem an."],"fx":{"team":2,"board":1}},
+   {"tone":"ruhig","say":["Wir reden viel, mit dem Mannschaftsrat jede Woche. Das Sagen haben wir gemeinsam.","Gute Ideen nehme ich von jedem an."],"fx":{"team":2,"board":1}},
    {"tone":"lob","say":["Meine Führungsspieler sind klug. Ich höre auf sie.","Die Mannschaft weiß oft selbst am besten, was sie braucht."],"fx":{"team":3,"board":-1}},
    {"tone":"witz","say":["Der Zeugwart. Ohne ihn läuft gar nichts.","Wir stimmen ab. Und ich habe drei Stimmen."],"fx":{"fans":2,"media":-3}}
   ]
@@ -341,7 +341,7 @@
   "phase": "any",
   "weight": 0.3,
   "when": {"years":[1989,1991]},
-  "ask": ["Die Grenzen öffnen sich. Werden Spieler aus dem Osten den Fußball hier verändern?","Holen Sie bald Spieler aus dem Osten?","Was bedeuten die politischen Umbrüche für den Fußball?"],
+  "ask": ["Die Grenzen öffnen sich. Werden Spieler aus dem Osten den Fußball hier verändern?","Was erwarten Sie vom Fußball nach der Öffnung der Grenzen?","Was bedeuten die politischen Umbrüche für den Fußball?"],
   "answers": [
    {"tone":"stolz","say":["Dort gibt es hervorragend ausgebildete Spieler. Wir schauen genau hin.","Das ist eine riesige Chance. Für alle."],"fx":{"board":1,"fans":1}},
    {"tone":"fans","say":["Ich freue mich über jeden, der jetzt ins Stadion kommen kann.","Fußball verbindet. Das sieht man gerade jeden Tag."],"fx":{"fans":3}},
@@ -355,7 +355,7 @@
   "phase": "any",
   "weight": 0.12,
   "when": {"years":[1975,1993]},
-  "ask": ["Ihr Libero schaltet sich oft ins Angriffsspiel ein. Ist das zu riskant?","Wer ist für Sie der wichtigste Mann im System?","Kann ein Libero heute noch ein Spiel lenken?"],
+  "ask": ["Ihr Libero schaltet sich oft ins Angriffsspiel ein. Ist das zu riskant?","Ihr Libero geht oft mit nach vorn. Wie wichtig ist er für Ihr Spiel?","Kann ein Libero heute noch ein Spiel lenken?"],
   "answers": [
    {"tone":"stolz","say":["Er ist unser Dirigent. Ohne ihn läuft nichts.","Ein Libero, der stürmt, ist das Schönste im Fußball."],"fx":{"team":2,"fans":1}},
    {"tone":"ruhig","say":["Er weiß genau, wann er gehen darf. Das ist seine Klasse.","Alle sichern ab, wenn er vorgeht. Das ist abgesprochen."],"fx":{"board":1}},
@@ -369,7 +369,7 @@
   "phase": "any",
   "weight": 0.1,
   "when": {"years":[1975,1994]},
-  "ask": ["Es wird über drei Punkte für einen Sieg diskutiert. Ihre Meinung?","Würde eine Drei-Punkte-Regel den Fußball offensiver machen?","Sind zwei Punkte für einen Sieg noch zeitgemäß?"],
+  "ask": ["Es wird über drei Punkte für einen Sieg diskutiert. Ihre Meinung?","Drei Punkte für einen Sieg: Was halten Sie davon?","Sollte ein Sieg künftig drei Punkte bringen?"],
   "answers": [
    {"tone":"stolz","say":["Gute Idee. Wer mutig spielt, soll belohnt werden.","Wir spielen sowieso auf Sieg. Uns käme das entgegen."],"fx":{"fans":2,"media":-1}},
    {"tone":"ruhig","say":["Ich spiele mit den Regeln, die es gibt.","Das müssen andere entscheiden. Ich passe mich an."],"fx":{"board":1}},
@@ -383,7 +383,7 @@
   "phase": "post",
   "weight": 0.08,
   "when": {"years":[1975,1990]},
-  "ask": ["Gehen Sie heute Abend noch ins Vereinsheim?","Wie feiert man bei {verein} nach dem Spiel?","Trinken Spieler und Fans nach dem Spiel noch zusammen?"],
+  "ask": ["Gehen Sie heute Abend noch ins Vereinsheim?","Geht es nach dem Spiel noch ins Vereinsheim?","Sehen wir Sie heute Abend noch im Vereinsheim?"],
   "answers": [
    {"tone":"fans","say":["Natürlich. Da sitzen die Leute, die den Verein tragen.","Ein Bier mit den Fans gehört bei uns dazu."],"fx":{"fans":3}},
    {"tone":"mahnung","say":["Heute nicht. Die Spieler sollen sich erholen.","Kurz vorbeischauen ja. Lange bleiben nein."],"fx":{"board":1,"team":1}},

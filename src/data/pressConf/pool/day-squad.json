@@ -34,9 +34,9 @@
   "weight": 3,
   "about": "keeper",
   "when": {"gaMax":0},
-  "ask": ["Zu null gespielt. Wie wichtig war {spieler} heute?","Die Null steht. Ein Sonderlob für {spieler}?","{spieler} hat heute alles gehalten. Ihr Mann des Spiels?"],
+  "ask": ["Zu null gespielt. Wie wichtig war {spieler} heute?","Die Null steht. Ein Sonderlob für {spieler}?","Die Null steht. Ist {spieler} Ihr Mann des Spiels?"],
   "answers": [
-   {"tone":"lob","say":["Er hat uns heute den Sieg festgehalten. Großartig.","Ohne ihn sähe das Ergebnis anders aus. Riesig."],"fx":{"player":5},"head":["{spieler} hält die Null fest"]},
+   {"tone":"lob","say":["Er hat uns heute das Ergebnis festgehalten. Großartig.","Ohne ihn sähe das Ergebnis anders aus. Riesig."],"fx":{"player":5},"head":["{spieler} hält die Null fest"]},
    {"tone":"ruhig","say":["Die Null ist eine Mannschaftsleistung. Er war ein Teil davon.","Die ganze Abwehr hat stark gearbeitet. Er hatte wenig zu tun."],"fx":{"team":2,"player":-1}},
    {"tone":"witz","say":["Er bekommt morgen einen Kuchen. Mit einer Null drauf.","Ich habe ihn gefragt, ob er sich gelangweilt hat. Er sagte ja."],"fx":{"fans":2,"player":2,"media":-3}},
    {"tone":"stolz","say":["Gegen uns ist schwer zu treffen. Das hat man heute gesehen.","So verteidigt eine Spitzenmannschaft."],"fx":{"team":2,"fans":1}}
@@ -66,7 +66,7 @@
   "ask": ["Wie fanden Sie {spieler} heute?","Ist {spieler} jetzt richtig angekommen?","{spieler} wird immer wichtiger. Haben Sie das erwartet?"],
   "answers": [
    {"tone":"lob","say":["Er war heute einer der Besten. So habe ich ihn mir vorgestellt.","Er wird mit jedem Spiel besser. Das freut mich."],"fx":{"player":4}},
-   {"tone":"ruhig","say":["Ordentlich. Er ist auf einem guten Weg.","Er hat seine Aufgaben erfüllt. Mehr verlange ich nicht."],"fx":{"player":1,"board":1}},
+   {"tone":"ruhig","say":["Er war ordentlich. Er ist auf einem guten Weg.","Er hat seine Aufgaben erfüllt. Mehr verlange ich nicht."],"fx":{"player":1,"board":1}},
    {"tone":"stolz","say":["Ich wusste, warum wir ihn geholt haben. Jetzt wissen es alle.","Das war eine gute Entscheidung. Für den Verein und für ihn."],"fx":{"player":2,"board":2}},
    {"tone":"witz","say":["Er hat heute sogar den Platz nicht mehr mit dem alten verwechselt.","Ich glaube, er hat endlich die Hausnummer seiner Wohnung gefunden."],"fx":{"fans":2,"player":1,"media":-3}}
   ]
@@ -89,7 +89,7 @@
   "topic": "aufstellung",
   "phase": "pre",
   "weight": 0.7,
-  "ask": ["Wie halten Sie die Spieler auf der Bank bei Laune?","Ihr Kader ist breit. Gibt es Unzufriedene?","Haben alle Spieler noch eine Chance bei Ihnen?"],
+  "ask": ["Wie halten Sie die Spieler auf der Bank bei Laune?","Ihr Kader ist breit. Wie halten Sie alle bei Laune?","Wie gehen Sie mit Spielern um, die selten spielen?"],
   "answers": [
    {"tone":"ruhig","say":["Wer trainiert, bekommt seine Chance. Das ist bei mir immer so.","Unzufriedenheit ist normal. Sie zeigt, dass alle spielen wollen."],"fx":{"team":1,"board":1}},
    {"tone":"lob","say":["Die Bank ist unser Trumpf. Da sitzen Spieler, die Spiele entscheiden.","Ich bin stolz, wie die Ersatzspieler mitziehen."],"fx":{"team":3}},
@@ -104,7 +104,7 @@
   "weight": 1.5,
   "about": "injured",
   "n": "injuryWeeks",
-  "ask": ["Wann kommt {spieler} zurück?","{spieler} fällt etwa {n} Wochen aus. Wie wollen Sie das kompensieren?","Wie geht es {spieler}?"],
+  "ask": ["Wie geht es {spieler}?","{spieler} fällt etwa {n} Wochen aus. Wie geht es ihm?","Wann kommt {spieler} zurück?"],
   "answers": [
    {"tone":"ruhig","say":["Die Ärzte sind zufrieden. Wir drängen ihn nicht.","Wir geben ihm die Zeit, die er braucht."],"fx":{"player":2,"board":1}},
    {"tone":"lob","say":["Er arbeitet jeden Tag hart für sein Comeback. Ein echter Profi.","Wir vermissen ihn. Auf dem Platz und in der Kabine."],"fx":{"player":4,"team":1}},
@@ -118,7 +118,7 @@
   "phase": "pre",
   "weight": 1,
   "when": {"has":["injured"],"winlessMin":2},
-  "ask": ["Ihnen fehlen wichtige Spieler. Ist das die Erklärung für die Ergebnisse?","Ist das Verletzungspech eine Ausrede?","Wie lange hält Ihr Kader die Ausfälle noch aus?"],
+  "ask": ["Ihnen fehlen wichtige Spieler. Ist das die Erklärung für die Ergebnisse?","Ist das Verletzungspech eine Ausrede?","Die vielen Ausfälle: Grund oder Ausrede?"],
   "answers": [
    {"tone":"ruhig","say":["Es ist ein Grund, keine Ausrede. Wir haben trotzdem genug Qualität.","Jeder Verein hat Verletzte. Wir müssen damit leben."],"fx":{"board":1}},
    {"tone":"druck","say":["Wer jetzt spielt, muss zeigen, dass er dazugehört. Sonst nichts.","Ich höre das Wort Pech nicht gern. Wir müssen besser werden."],"fx":{"team":-1,"board":2}},
@@ -133,11 +133,11 @@
   "weight": 1,
   "about": "scorer",
   "n": "goals",
-  "ask": ["{spieler} hat schon {n} Tore. Wie viele werden es noch?","Was macht {spieler} vor dem Tor so kaltschnäuzig?","Ist {spieler} zur Zeit unersetzlich?"],
+  "ask": ["{spieler} hat schon {n} Tore. Was zeichnet ihn aus?","Was macht {spieler} vor dem Tor so kaltschnäuzig?","{n} Tore: Was sagen Sie zu {spieler}?"],
   "answers": [
    {"tone":"lob","say":["Er hat einen Instinkt, den man nicht lernen kann.","Er ist in der Form seines Lebens. Ich genieße das."],"fx":{"player":4,"team":-1},"head":["{trainer} feiert {spieler}"]},
    {"tone":"ruhig","say":["Er profitiert von einer Mannschaft, die ihn sucht.","Er macht seinen Job. Die anderen machen ihren."],"fx":{"team":2,"player":-1}},
-   {"tone":"stolz","say":["Noch eine Menge. Er ist noch lange nicht satt.","Er wird Torschützenkönig. Darauf wette ich."],"fx":{"player":3,"fans":2,"media":2},"head":["„{spieler} wird Torschützenkönig“"]},
+   {"tone":"stolz","say":["Er ist noch lange nicht satt. Da kommt noch eine Menge.","Er wird Torschützenkönig. Darauf wette ich."],"fx":{"player":3,"fans":2,"media":2},"head":["„{spieler} wird Torschützenkönig“"]},
    {"tone":"witz","say":["Ich zähle nicht mit. Er schon, glaube ich.","Ich habe ihn gebeten, ein paar für später aufzuheben."],"fx":{"fans":2,"player":1,"media":-3}}
   ]
  },
@@ -148,7 +148,7 @@
   "weight": 1,
   "about": "youngster",
   "n": "age",
-  "ask": ["{spieler} spielt mit {n} Jahren regelmäßig. Ist das zu früh?","Wie schützen Sie {spieler} vor dem Rummel?","Wird {spieler} ein Großer?"],
+  "ask": ["{spieler} spielt mit {n} Jahren regelmäßig. Ist das zu früh?","{spieler} spielt mit {n} Jahren regelmäßig. Wie gehen Sie damit um?","{spieler} ist erst {n}. Wie viel Spielzeit verträgt er?"],
   "answers": [
    {"tone":"lob","say":["Er hat alles, was man braucht. Er wird seinen Weg gehen.","Er spielt, weil er gut ist. Nicht weil er jung ist."],"fx":{"player":4},"head":["{trainer} schwärmt von Talent {spieler}"]},
    {"tone":"mahnung","say":["Er muss noch viel lernen. Bitte lassen Sie ihn in Ruhe.","Keine Lobeshymnen. Er soll arbeiten, nicht Zeitung lesen."],"fx":{"player":-1,"board":1,"media":-3}},
@@ -162,11 +162,11 @@
   "phase": "pre",
   "weight": 0.6,
   "when": {"not":["youngster"]},
-  "ask": ["Wann sehen wir wieder einen Spieler aus der eigenen Jugend in der Startelf?","Wie wichtig ist Ihnen die eigene Jugend?","Klopft schon ein Talent an die Tür der Profis?"],
+  "ask": ["Wann sehen wir wieder einen Spieler aus der eigenen Jugend in der Startelf?","Wie nah sind die Spieler aus der eigenen Jugend an der Startelf?","Klopft schon ein Talent an die Tür der Profis?"],
   "answers": [
    {"tone":"ruhig","say":["Wenn einer so weit ist, spielt er. Das gilt immer.","Wir schauen jede Woche hin. Ein paar sind nah dran."],"fx":{"board":1}},
    {"tone":"fans","say":["Ein Spieler aus der eigenen Stadt in der Startelf. Das ist das Schönste.","Die Fans lieben Spieler aus der Region. Ich auch."],"fx":{"fans":3}},
-   {"tone":"stolz","say":["Bald. Wir haben ein paar Talente, die Sie noch kennenlernen werden.","Unsere Jugend ist gut. Ich verspreche Ihnen Überraschungen."],"fx":{"fans":2,"media":2,"board":1}},
+   {"tone":"stolz","say":["Wir haben ein paar Talente, die Sie bald kennenlernen werden.","Unsere Jugend ist gut. Ich verspreche Ihnen Überraschungen."],"fx":{"fans":2,"media":2,"board":1}},
    {"tone":"mahnung","say":["Man darf die Jungen nicht verheizen. Lieber ein Jahr zu spät als zu früh.","Talente brauchen Geduld. Daran fehlt es heute oft."],"fx":{"board":1,"media":-2}}
   ]
  },
@@ -176,7 +176,7 @@
   "phase": "pre",
   "weight": 0.6,
   "about": "scorer",
-  "ask": ["Verlängert {spieler} seinen Vertrag?","Gibt es Gespräche mit {spieler} über die Zukunft?","Andere Vereine zeigen Interesse an {spieler}. Nervös?"],
+  "ask": ["Andere Vereine sind dran. Verlängert {spieler} seinen Vertrag?","Andere Vereine sind interessiert. Gibt es Gespräche mit {spieler}?","Andere Vereine zeigen Interesse an {spieler}. Nervös?"],
   "answers": [
    {"tone":"weg","say":["Das bespricht der Vorstand mit ihm. Nicht ich mit Ihnen.","Verträge kommentiere ich nie."],"fx":{"media":2}},
    {"tone":"stolz","say":["Er fühlt sich hier wohl. Ich bin entspannt.","Wer ihn will, muss sehr tief in die Tasche greifen."],"fx":{"player":2,"fans":2}},
@@ -191,7 +191,7 @@
   "weight": 1.5,
   "about": "drought",
   "n": "drought",
-  "ask": ["{spieler} wartet seit {n} Spielen auf ein Tor. Belastet ihn das?","Haben Sie mit {spieler} über seine Torflaute gesprochen?","Wie helfen Sie {spieler} aus dem Loch?"],
+  "ask": ["{spieler} wartet seit {n} Spielen auf ein Tor. Belastet ihn das?","Wie gehen Sie mit der Torflaute von {spieler} um?","Wie helfen Sie {spieler} aus dem Loch?"],
   "answers": [
    {"tone":"lob","say":["Er arbeitet für die Mannschaft. Die Tore kommen von allein.","Ich habe ihm gesagt: Du spielst, solange ich hier bin."],"fx":{"player":5,"board":-1},"head":["Rückendeckung für {spieler}"]},
    {"tone":"ruhig","say":["Wir haben gesprochen. Er ist ruhig. Ich auch.","Jeder Stürmer hat solche Phasen. Das geht vorbei."],"fx":{"player":2}},
@@ -204,11 +204,11 @@
   "topic": "disziplin",
   "phase": "pre",
   "weight": 0.6,
-  "ask": ["Ihre Mannschaft sammelt viele Karten. Ein Problem?","Wie halten Sie die Disziplin in der Mannschaft hoch?","Gibt es bei Ihnen einen Strafenkatalog?"],
+  "ask": ["Ihre Mannschaft sammelt viele Karten. Wie gehen Sie damit um?","Wie halten Sie die Disziplin in der Mannschaft hoch?","Wie gehen Sie mit unnötigen Karten um?"],
   "answers": [
    {"tone":"mahnung","say":["Unnötige Karten kosten Punkte. Das habe ich deutlich gemacht.","Wer meckert, zahlt. So einfach ist das."],"fx":{"team":1,"board":2}},
    {"tone":"ruhig","say":["Wir spielen aggressiv, aber fair. Das ist ein schmaler Grat.","Karten gehören zum Spiel. Dumme Karten nicht."],"fx":{"board":1}},
-   {"tone":"witz","say":["Ja. Das Geld geht in die Mannschaftskasse. Die Weihnachtsfeier wird teuer.","Ein Kasten Getränke pro Gelbe. Die Kabine ist gut versorgt."],"fx":{"fans":2,"media":-3}},
+   {"tone":"witz","say":["Mit Strafen. Das Geld geht in die Mannschaftskasse. Die Weihnachtsfeier wird teuer.","Ein Kasten Getränke pro Gelbe. Die Kabine ist gut versorgt."],"fx":{"fans":2,"media":-3}},
    {"tone":"stolz","say":["Wir sind eine Mannschaft, die sich wehrt. Das bleibt so.","Mit Samthandschuhen gewinnt man keine Zweikämpfe."],"fx":{"team":2,"fans":1,"media":2}}
   ]
  },
@@ -235,7 +235,7 @@
    {"tone":"lob","say":["Erfahrung gewinnt Spiele. Die Alten führen die Jungen.","Ohne die Erfahrenen wären wir nicht da, wo wir sind."],"fx":{"team":2}},
    {"tone":"ruhig","say":["Wir mischen. Das ist die Kunst.","Alter spielt keine Rolle. Leistung schon."],"fx":{"board":1}},
    {"tone":"mahnung","say":["Wir müssen den Umbruch rechtzeitig planen. Das tun wir.","Irgendwann muss die nächste Generation ran. Darauf bereiten wir uns vor."],"fx":{"board":2,"team":-1}},
-   {"tone":"witz","say":["Wenn sie im Training nicht mehr mitkommen. Bisher komme ich nicht mit.","Die Alten laufen mehr als die Jungen. Das ist mir auch ein Rätsel."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Die gehen, wenn sie im Training nicht mehr mitkommen. Ich komme schon nicht mehr mit.","Die Alten laufen mehr als die Jungen. Das ist mir auch ein Rätsel."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -264,7 +264,7 @@
    {"tone":"lob","say":["Er hat heute als Einziger dagegengehalten. Er ist ein echter Kapitän.","Er hat alles versucht. Mehr kann man nicht verlangen."],"fx":{"player":4,"team":1}},
    {"tone":"druck","say":["Ein Kapitän muss in solchen Spielen vorangehen. Heute war das zu wenig.","Ich erwarte mehr von ihm. Das weiß er."],"fx":{"player":-4,"board":1,"media":2},"head":["Kritik an Kapitän {spieler}"]},
    {"tone":"ruhig","say":["Er wird die richtigen Worte finden. Das macht er intern.","Er weiß, was zu tun ist. Wir reden morgen."],"fx":{"player":1,"board":1}},
-   {"tone":"weg","say":["Ich bewerte einzelne Spieler nicht nach einer Niederlage.","Das bespreche ich mit ihm, nicht mit Ihnen."],"fx":{"media":1}}
+   {"tone":"weg","say":["Ich bewerte einzelne Spieler nicht nach so einem Spiel.","Das bespreche ich mit ihm, nicht mit Ihnen."],"fx":{"media":1}}
   ]
  },
  {
@@ -302,13 +302,13 @@
   "weight": 1,
   "about": "youngster",
   "when": {"marginMin":0},
-  "ask": ["Wie fanden Sie den jungen {spieler} heute?","{spieler} ist erst {n}. Wo ist seine Grenze?","Muss man {spieler} jetzt bremsen?"],
+  "ask": ["Wie fanden Sie den jungen {spieler} heute?","{spieler} ist erst {n}. Was trauen Sie ihm zu?","{spieler} spielt groß auf. Wie weit kann er kommen?"],
   "n": "age",
   "answers": [
    {"tone":"lob","say":["Er hat gespielt, als würde er seit Jahren dazugehören.","Ich sehe ihm gern zu. Er hat etwas Besonderes."],"fx":{"player":4}},
    {"tone":"mahnung","say":["Er hat gut gespielt. Morgen ist trotzdem Training.","Ein gutes Spiel macht noch keinen Star."],"fx":{"player":-1,"board":1,"media":-2}},
    {"tone":"stolz","say":["Eine Grenze sehe ich nicht. Er wird ein ganz Großer.","Merken Sie sich den Namen. Sie werden ihn noch oft schreiben."],"fx":{"player":3,"fans":2,"media":2}},
-   {"tone":"witz","say":["Bremsen? Ich komme kaum hinterher.","Ich habe ihm gesagt: Nicht so schnell, sonst bin ich überflüssig."],"fx":{"fans":2,"player":1,"media":-3}}
+   {"tone":"witz","say":["Ich komme kaum hinterher. Und ich soll ihn auch noch bremsen.","Ich habe ihm gesagt: Nicht so schnell, sonst bin ich überflüssig."],"fx":{"fans":2,"player":1,"media":-3}}
   ]
  },
  {
@@ -321,7 +321,7 @@
   "answers": [
    {"tone":"ruhig","say":["Berater gehören dazu. Mit den meisten kann man gut reden.","Solange die Arbeit auf dem Platz stimmt, ist mir das egal."],"fx":{"board":1}},
    {"tone":"druck","say":["Manche denken mehr an ihre Provision als an den Spieler.","Wer Unruhe stiftet, ist bei uns nicht willkommen."],"fx":{"media":3,"board":1},"head":["{trainer} rechnet mit Beratern ab"]},
-   {"tone":"witz","say":["Ich hätte auch gern einen Berater. Der könnte für mich hier sitzen.","Manche Berater rufen öfter an als meine Mutter."],"fx":{"fans":2,"media":-3}},
+   {"tone":"witz","say":["Ich hätte auch gern einen Berater. Der könnte für mich hier sitzen.","Manche Berater rufen öfter an als mein Präsident."],"fx":{"fans":2,"media":-3}},
    {"tone":"mahnung","say":["Junge Spieler brauchen gute Berater. Leider gibt es auch andere.","Ich rate jedem Spieler: Hört auf die Familie, nicht nur auf das Telefon."],"fx":{"board":1,"fans":1}}
   ]
  },

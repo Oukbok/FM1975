@@ -5,12 +5,12 @@
   "phase": "pre",
   "weight": 3,
   "when": {"comp":["league"],"posMax":1,"seasonPart":["early","mid"]},
-  "ask": ["Tabellenführer. Wie fühlt sich die Luft da oben an?","Ganz oben. Glaubt die Mannschaft schon an mehr?","Wie lange bleibt {verein} an der Spitze?"],
+  "ask": ["Tabellenführer. Wie fühlt sich die Luft da oben an?","Tabellenführer {verein}. Was bedeutet Ihnen das?","Ganz oben. Wie fühlt sich das an?"],
   "answers": [
    {"tone":"demut","say":["Schön. Aber im Mai fragt keiner, wer im Herbst vorn war.","Wir genießen den Moment. Mehr nicht."],"fx":{"board":1,"media":-3}},
-   {"tone":"kampf","say":["So lange, bis die Saison vorbei ist.","Wir haben uns oben eingerichtet. Wir gehen hier nicht mehr weg."],"fx":{"team":2,"fans":4,"media":5},"head":["{trainer}: „Wir gehen hier nicht mehr weg“"]},
+   {"tone":"kampf","say":["Gut. Und so bleibt es, bis die Saison vorbei ist.","Wir haben uns oben eingerichtet. Wir gehen hier nicht mehr weg."],"fx":{"team":2,"fans":4,"media":5},"head":["{trainer}: „Wir gehen hier nicht mehr weg“"]},
    {"tone":"lob","say":["Die Mannschaft hat das verdient. Jeder Einzelne.","Ich bin stolz auf die Art, wie wir da hingekommen sind."],"fx":{"team":3}},
-   {"tone":"witz","say":["Ich habe einen Screenshot gemacht. Man weiß ja nie.","Die Luft ist dünn. Ich habe vorsichtshalber Sauerstoff dabei."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Ich habe die Tabelle ausgeschnitten. Man weiß ja nie.","Die Luft ist dünn. Ich habe vorsichtshalber Sauerstoff dabei."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -19,12 +19,12 @@
   "phase": "pre",
   "weight": 4,
   "when": {"comp":["league"],"posMax":1,"seasonPart":["late"]},
-  "ask": ["Die Meisterschaft ist zum Greifen nah. Wie gehen Sie mit dem Druck um?","Denken Sie schon an die Feier?","Was fehlt noch zum Titel?"],
+  "ask": ["Die Meisterschaft ist zum Greifen nah. Wie gehen Sie mit dem Druck um?","Der Titel ist nah. Denken Sie schon an die Feier?","Was fehlt noch zum Titel?"],
   "answers": [
    {"tone":"ruhig","say":["Wir haben noch nichts gewonnen. Gar nichts.","Es fehlen noch Punkte. Die holen wir Spiel für Spiel."],"fx":{"board":2,"team":1}},
    {"tone":"kampf","say":["Wir holen uns das jetzt. Niemand nimmt uns das mehr weg.","Wir sind bereit. Die Mannschaft will den Titel."],"fx":{"team":3,"fans":4,"media":5,"claim":"notlose"},"head":["„Niemand nimmt uns das mehr weg“"]},
    {"tone":"mahnung","say":["Jetzt bloß nicht nachlassen. Die Konkurrenz wartet auf einen Fehler.","Feiern ist verboten. Bis zum letzten Pfiff."],"fx":{"team":2,"media":-2}},
-   {"tone":"witz","say":["Ich habe noch nicht mal einen Anzug. Das ist mein Aberglaube.","Feier? Ich weiß nicht mal, wo der Sekt steht."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Ich habe noch nicht mal einen Anzug. Das ist mein Aberglaube.","Ich weiß nicht mal, wo der Sekt steht. Und ich will es auch nicht wissen."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -49,7 +49,7 @@
   "when": {"comp":["league"],"posMin":3,"posMax":7,"seasonPart":["mid","late"]},
   "ask": ["Platz {platz}. Ist Europa das Ziel?","Wie wichtig wäre ein internationaler Startplatz für {verein}?","Reden Sie in der Kabine über Europa?"],
   "answers": [
-   {"tone":"stolz","say":["Ja. Diese Mannschaft gehört nach Europa.","Wir wollen in Europa spielen. Das sage ich offen."],"fx":{"team":2,"fans":3,"media":3},"head":["{trainer}: „Wir gehören nach Europa“"]},
+   {"tone":"stolz","say":["Diese Mannschaft gehört nach Europa. Das ist das Ziel.","Wir wollen in Europa spielen. Das sage ich offen."],"fx":{"team":2,"fans":3,"media":3},"head":["{trainer}: „Wir gehören nach Europa“"]},
    {"tone":"ruhig","say":["Wir reden über das nächste Spiel. Europa kommt, wenn es kommt.","Das wäre schön. Aber es ist noch weit."],"fx":{"board":1}},
    {"tone":"fans","say":["Die Stadt hätte es verdient. Diese Reisen vergisst man nie.","Für die Fans wäre das ein Traum. Für uns auch."],"fx":{"fans":3}},
    {"tone":"witz","say":["Ich habe meinen Reisepass schon mal herausgesucht.","Ich spreche drei Sätze Französisch. Das muss reichen."],"fx":{"fans":2,"media":-3}}
@@ -61,12 +61,12 @@
   "phase": "pre",
   "weight": 1,
   "when": {"comp":["league"],"posMin":7,"bottomMin":6,"seasonPart":["late"]},
-  "ask": ["Nach oben geht nichts mehr, nach unten auch nicht. Wie motivieren Sie die Mannschaft?","Geht es für {verein} jetzt nur noch um die goldene Ananas?","Testen Sie jetzt schon für die nächste Saison?"],
+  "ask": ["Nach oben geht nichts mehr, nach unten auch nicht. Wie motivieren Sie die Mannschaft?","Geht es für {verein} jetzt nur noch um die goldene Ananas?","Worum geht es für {verein} jetzt noch?"],
   "answers": [
    {"tone":"mahnung","say":["Jeder spielt um seinen Vertrag. Auch jetzt.","Wer jetzt nachlässt, zeigt mir, wer er ist."],"fx":{"team":1,"board":1}},
    {"tone":"ruhig","say":["Wir wollen jeden Platz mitnehmen. Es geht auch um Geld.","Jeder Platz bringt Prämie. Das motiviert."],"fx":{"board":2}},
    {"tone":"stolz","say":["Wir wollen die Saison stark beenden. Das gibt Schwung für den Sommer.","Unser Anspruch endet nicht, nur weil die Tabelle ruhig ist."],"fx":{"team":2,"fans":1}},
-   {"tone":"witz","say":["Ananas ist gesund. Wir nehmen sie gern.","Die Spieler wollen in den Urlaub. Ich halte sie mit Kuchen bei Laune."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Selbst um die goldene Ananas spielen wir gern. Ananas ist gesund.","Die Spieler wollen in den Urlaub. Ich halte sie mit Kuchen bei Laune."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -75,7 +75,7 @@
   "phase": "pre",
   "weight": 3,
   "when": {"comp":["league"],"bottomMax":4},
-  "ask": ["Platz {platz}. Ist Ihre Mannschaft bereit für den Abstiegskampf?","Wie gehen Ihre Spieler mit der Angst vor dem Abstieg um?","Was braucht man jetzt: Technik oder Kampf?"],
+  "ask": ["Platz {platz}. Wie gehen Sie den Abstiegskampf an?","Wie bereiten Sie Ihre Mannschaft auf den Abstiegskampf vor?","Was braucht man jetzt im Abstiegskampf?"],
   "answers": [
    {"tone":"kampf","say":["Kampf. Wir werden um jeden Zentimeter rennen.","Wir haben verstanden, worum es geht. Das wird man sehen."],"fx":{"team":2,"fans":2,"claim":"notlose"},"head":["{verein} nimmt den Kampf an"]},
    {"tone":"ruhig","say":["Angst lähmt. Wir sprechen offen darüber und arbeiten.","Wir haben einen klaren Plan. Kopf oben, Ball flach."],"fx":{"board":1,"team":1}},
@@ -91,7 +91,7 @@
   "when": {"comp":["league"],"bottomMax":1,"seasonPart":["mid","late"]},
   "ask": ["Letzter Platz. Wie viel Hoffnung haben Sie noch?","Die rote Laterne hängt bei Ihnen. Wie schwer wiegt das?","Glauben Sie selbst noch an den Klassenerhalt?"],
   "answers": [
-   {"tone":"kampf","say":["Solange es rechnerisch geht, geben wir nicht auf. Niemals.","Ich glaube daran. Und die Mannschaft auch."],"fx":{"team":2,"fans":2,"media":2}},
+   {"tone":"kampf","say":["Solange es rechnerisch geht, geben wir nicht auf. Niemals.","Ich glaube an den Klassenerhalt. Und die Mannschaft auch."],"fx":{"team":2,"fans":2,"media":2}},
    {"tone":"demut","say":["Die Lage ist ernst. Ich rede nichts schön.","Wir haben uns das selbst eingebrockt."],"fx":{"board":1,"fans":1,"team":-1}},
    {"tone":"ruhig","say":["Wir denken nur von Spiel zu Spiel. Alles andere lähmt.","Wir brauchen einen Sieg. Dann sieht alles anders aus."],"fx":{"board":1}},
    {"tone":"fans","say":["Die Fans sind noch da. Für die kämpfen wir bis zum Schluss.","Ich bitte jeden, uns jetzt nicht allein zu lassen."],"fx":{"fans":3}}
@@ -108,7 +108,7 @@
    {"tone":"kampf","say":["Das ist ein Endspiel. Und Endspiele gewinnen wir.","Heute zählt nur der Sieg. Alles andere hilft keinem."],"fx":{"team":2,"fans":3,"claim":"win","rival":true},"head":["Endspiel gegen {gegner}"]},
    {"tone":"ruhig","say":["Es ist ein wichtiges Spiel. Aber nicht das letzte.","Wir dürfen nicht verkrampfen. Locker bleiben, konzentriert spielen."],"fx":{"board":1,"team":1}},
    {"tone":"mahnung","say":["Wir dürfen auf keinen Fall verlieren. Das ist das Wichtigste.","Nicht verlieren ist heute die erste Pflicht."],"fx":{"team":1,"board":1,"claim":"notlose"}},
-   {"tone":"fans","say":["Heute brauchen wir das Stadion wie nie zuvor.","Wer heute zu Hause bleibt, verpasst etwas. Kommt alle."],"fx":{"fans":3}}
+   {"tone":"fans","say":["Heute brauchen wir unsere Fans wie nie zuvor.","Wer heute zu Hause bleibt, verpasst etwas. Kommt alle."],"fx":{"fans":3}}
   ]
  },
  {
@@ -117,7 +117,7 @@
   "phase": "pre",
   "weight": 2,
   "when": {"comp":["league"],"bottomMin":4,"bottomMax":7,"seasonPart":["late"]},
-  "ask": ["Der Klassenerhalt ist nah. Wann ist er sicher?","Können Sie schon durchatmen?","Wie viele Punkte brauchen Sie noch?"],
+  "ask": ["Der Klassenerhalt ist nah. Wann ist er sicher?","Können Sie schon durchatmen?","Ist der Klassenerhalt schon sicher?"],
   "answers": [
    {"tone":"ruhig","say":["Durchatmen kann man, wenn es rechnerisch sicher ist.","Noch ein, zwei Siege. Dann sehen wir weiter."],"fx":{"board":1}},
    {"tone":"mahnung","say":["Gerade jetzt darf keiner nachlassen. Das ist gefährlich.","Ich habe schon Mannschaften gesehen, die sich zu früh sicher waren."],"fx":{"team":2}},
@@ -131,12 +131,12 @@
   "phase": "pre",
   "weight": 2,
   "when": {"comp":["league"],"aboveTargetMin":4},
-  "ask": ["Sie stehen weit über den Erwartungen. Was ist das Geheimnis?","Hat Ihnen jemand diese Platzierung zugetraut?","Werden die Ziele jetzt angehoben?"],
+  "ask": ["Sie stehen weit über den Erwartungen. Was ist das Geheimnis?","Sie spielen weit über den Erwartungen. Was sagen Sie dazu?"],
   "answers": [
    {"tone":"lob","say":["Die Mannschaft ist besser, als alle dachten. Ich wusste es.","Das Geheimnis ist der Zusammenhalt. Keiner spielt für sich."],"fx":{"team":3}},
    {"tone":"demut","say":["Wir bleiben auf dem Boden. Das Ziel bleibt das Ziel.","Wir haben auch Glück gehabt. Das gehört zur Wahrheit."],"fx":{"board":1,"media":-3}},
-   {"tone":"stolz","say":["Ja. Wer so spielt, darf auch mehr wollen.","Ziele sind da, um übertroffen zu werden."],"fx":{"team":2,"fans":3,"media":3},"head":["{trainer} schraubt die Ziele hoch"]},
-   {"tone":"witz","say":["Ich nicht. Aber sagen Sie das nicht dem Vorstand.","Ziele anheben ist gefährlich. Am Ende muss man sie auch erreichen."],"fx":{"fans":2,"media":-3}}
+   {"tone":"stolz","say":["Wer so spielt, darf auch mehr wollen.","Ziele sind da, um übertroffen zu werden."],"fx":{"team":2,"fans":3,"media":3},"head":["{trainer} schraubt die Ziele hoch"]},
+   {"tone":"witz","say":["Ich habe uns das nicht zugetraut. Aber sagen Sie das nicht dem Vorstand.","Ziele anheben ist gefährlich. Am Ende muss man sie auch erreichen."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -160,11 +160,11 @@
   "weight": 0.8,
   "when": {"comp":["league"],"has":["table"],"seasonPart":["mid","late"]},
   "n": "points",
-  "ask": ["{n} Punkte bisher. Wie viele brauchen Sie noch für Ihr Ziel?","Mit {punkte} Punkten auf Platz {platz}. Wie bewerten Sie das?","Haben Sie eine Zielmarke im Kopf?"],
+  "ask": ["{n} Punkte bisher. Wie bewerten Sie Ihre Ausbeute?","Mit {punkte} Punkten auf Platz {platz}. Wie bewerten Sie das?","Sind Sie mit Ihrer Punktzahl zufrieden?"],
   "answers": [
-   {"tone":"ruhig","say":["Ich rechne nicht. Wir müssen einfach weiter punkten.","Jede Woche drei Punkte. Das ist die Rechnung."],"fx":{"board":1}},
-   {"tone":"stolz","say":["Mehr als jeder denkt. Und wir holen sie.","Wir haben noch viel vor in dieser Saison."],"fx":{"team":2,"fans":2,"media":2}},
-   {"tone":"demut","say":["Ein paar zu wenig. Das muss man ehrlich sagen.","Da wäre mehr drin gewesen. Das wissen wir."],"fx":{"board":1,"media":-2}},
+   {"tone":"ruhig","say":["Ich rechne nicht. Wir müssen einfach weiter punkten.","Jede Woche punkten. Das ist die ganze Rechnung."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Wir werden noch mehr holen, als jeder denkt.","Wir haben noch viel vor in dieser Saison."],"fx":{"team":2,"fans":2,"media":2}},
+   {"tone":"demut","say":["Ein paar Punkte zu wenig. Das muss man ehrlich sagen.","Da wäre mehr drin gewesen. Das wissen wir."],"fx":{"board":1,"media":-2}},
    {"tone":"witz","say":["Ich habe eine Zahl im Kopf. Sie ist aber geheim.","Mathe war nie meine Stärke. Deshalb bin ich Trainer geworden."],"fx":{"fans":2,"media":-3}}
   ]
  },
@@ -202,11 +202,11 @@
   "phase": "pre",
   "weight": 2,
   "when": {"comp":["league"],"seasonPart":["late"],"months":[5,6]},
-  "ask": ["Das Saisonende ist da. Was nehmen Sie aus dieser Saison mit?","Wie wollen Sie sich in die Sommerpause verabschieden?","Was wünschen Sie sich zum Abschluss?"],
+  "ask": ["Das Saisonende naht. Was wünschen Sie sich zum Abschluss?","Wie wollen Sie sich in die Sommerpause verabschieden?"],
   "answers": [
    {"tone":"fans","say":["Ein schönes letztes Heimspiel für die Fans. Die haben es verdient.","Ich will, dass die Leute mit einem Lächeln in den Sommer gehen."],"fx":{"fans":3}},
    {"tone":"stolz","say":["Einen Sieg. Und dann planen wir die nächste Saison mit Mut.","Wir beenden die Saison so, wie wir sie angefangen haben: hungrig."],"fx":{"team":2,"fans":1,"claim":"notlose"}},
-   {"tone":"ruhig","say":["Wir ziehen am Saisonende Bilanz. In Ruhe.","Viel gelernt. Gute Spiele, schlechte Spiele. Das ganze Paket."],"fx":{"board":2}},
+   {"tone":"ruhig","say":["Wir ziehen am Saisonende Bilanz. In Ruhe.","Ein ordentlicher Abschluss reicht mir. Dann ziehen wir in Ruhe Bilanz."],"fx":{"board":2}},
    {"tone":"witz","say":["Drei Wochen ohne Fußball. Ich weiß nicht, wie ich das überlebe.","Einen Strand. Ohne Telefon."],"fx":{"fans":2,"media":-3}}
   ]
  },
@@ -260,7 +260,7 @@
   "when": {"comp":["league"],"bottomMax":3,"marginMax":-1},
   "ask": ["Wieder verloren. Wie wollen Sie den Abstieg noch verhindern?","Die Lage wird immer bedrohlicher. Ihr Plan?","Haben Sie noch Vertrauen in diese Mannschaft?"],
   "answers": [
-   {"tone":"lob","say":["Ja. Diese Mannschaft hat Charakter. Sie wird es schaffen.","Ich stehe zu jedem Einzelnen. Wir kämpfen weiter."],"fx":{"team":3,"board":-1}},
+   {"tone":"lob","say":["Diese Mannschaft hat Charakter. Sie wird es schaffen.","Ich stehe zu jedem Einzelnen. Wir kämpfen weiter."],"fx":{"team":3,"board":-1}},
    {"tone":"druck","say":["So reicht es nicht. Wir brauchen eine andere Einstellung.","Wer heute nicht gekämpft hat, sitzt nächste Woche auf der Tribüne."],"fx":{"team":-3,"board":2,"media":3},"head":["{trainer} droht mit Konsequenzen"]},
    {"tone":"ruhig","say":["Wir haben noch Spiele. Es ist nichts entschieden.","Wir analysieren das und machen weiter. Aufgeben gilt nicht."],"fx":{"board":1}},
    {"tone":"demut","say":["Die Lage ist ernst. Ich verstehe jeden, der jetzt Sorgen hat.","Ich muss mehr aus dieser Mannschaft herausholen. Das ist meine Aufgabe."],"fx":{"fans":2,"board":-1}}
@@ -272,9 +272,9 @@
   "phase": "post",
   "weight": 1.5,
   "when": {"comp":["league"],"posMax":2,"marginMin":1},
-  "ask": ["Wieder gewonnen. Ist Ihre Mannschaft noch zu stoppen?","Sie bleiben oben dran. Wie viel Kraft kostet das?","Die Konkurrenz muss nachlegen. Spüren Sie, dass die Gegner nervös werden?"],
+  "ask": ["Wieder gewonnen. Ist Ihre Mannschaft noch zu stoppen?","Sie bleiben oben dran. Wer soll Sie noch aufhalten?","Wieder ein Sieg. Wie weit trägt diese Serie?"],
   "answers": [
-   {"tone":"demut","say":["Wir sind zu stoppen. Das weiß ich. Deshalb arbeiten wir weiter.","Jedes Spiel ist schwer. Wir haben es heute gut gelöst."],"fx":{"board":1,"media":-3}},
+   {"tone":"demut","say":["Jeder ist zu stoppen. Das weiß ich. Deshalb arbeiten wir weiter.","Jedes Spiel ist schwer. Wir haben es heute gut gelöst."],"fx":{"board":1,"media":-3}},
    {"tone":"stolz","say":["Wir machen Druck. Die anderen müssen reagieren.","Wir haben gezeigt, dass wir da oben hingehören."],"fx":{"team":2,"fans":3,"media":3}},
    {"tone":"lob","say":["Die Mannschaft spielt mit großer Reife. Ich bin stolz.","So spielen Spitzenmannschaften. Großes Lob an die Jungs."],"fx":{"team":3}},
    {"tone":"witz","say":["Nervös bin nur ich. Die Spieler schlafen gut.","Ich schaue die Spiele der anderen nur mit geschlossenen Augen."],"fx":{"fans":2,"media":-3}}

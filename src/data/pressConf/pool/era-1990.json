@@ -5,7 +5,7 @@
   "phase": "any",
   "weight": 0.25,
   "when": {"years":[1992,1995]},
-  "ask": ["Der Torwart darf Rückpässe nicht mehr aufnehmen. Wie stellt sich Ihr Keeper um?","Macht die neue Rückpassregel das Spiel schneller?","Müssen Torhüter jetzt Fußball spielen lernen?"],
+  "ask": ["Der Torwart darf Rückpässe nicht mehr aufnehmen. Wie stellt sich Ihr Keeper um?","Die neue Rückpassregel: Wie stellen Sie sich darauf ein?","Müssen Torhüter jetzt Fußball spielen lernen?"],
   "answers": [
    {"tone":"ruhig","say":["Wir üben das jeden Tag. Es wird besser.","Jeder muss sich anpassen. Wir sind dabei."],"fx":{"board":1}},
    {"tone":"stolz","say":["Unser Torwart spielt besser mit dem Fuß als manche Verteidiger.","Die Regel kommt uns entgegen. Wir pressen gern."],"fx":{"team":2,"fans":1}},
@@ -21,7 +21,7 @@
   "when": {"years":[1995,1998]},
   "ask": ["Drei Punkte für einen Sieg: Spielt Ihre Mannschaft jetzt offensiver?","Verändert die neue Punkteregel Ihre Taktik?","Ist ein Unentschieden jetzt praktisch eine Niederlage?"],
   "answers": [
-   {"tone":"stolz","say":["Wir spielen auf Sieg. Die Regel belohnt das.","Ja. Wir gehen mehr Risiko. Das ist richtig so."],"fx":{"team":1,"fans":2}},
+   {"tone":"stolz","say":["Wir spielen auf Sieg. Die Regel belohnt das.","Wir gehen jetzt mehr Risiko. Das ist richtig so."],"fx":{"team":1,"fans":2}},
    {"tone":"ruhig","say":["Ein Punkt bleibt ein Punkt. Man darf ihn nicht verschenken.","Wir passen uns an, ohne verrückt zu werden."],"fx":{"board":1}},
    {"tone":"mahnung","say":["Wer jetzt alles riskiert, wird ausgekontert.","Die Balance muss stimmen. Das hat sich nicht geändert."],"fx":{"team":1,"board":1}},
    {"tone":"witz","say":["Ich rechne jetzt öfter. Mein Taschenrechner glüht.","Drei Punkte sind schön. Ich nehme aber auch gern einen."],"fx":{"fans":2,"media":-3}}
@@ -33,7 +33,7 @@
   "phase": "any",
   "weight": 0.2,
   "when": {"years":[1996,2005]},
-  "ask": ["Spieler können ablösefrei gehen. Wie halten Sie Ihre Leistungsträger?","Verlängern Sie Verträge jetzt früher?","Haben die Vereine noch die Macht über ihre Spieler?"],
+  "ask": ["Spieler können ablösefrei gehen. Wie halten Sie Ihre Leistungsträger?","Ablösefreie Wechsel: Wie verändert das Ihre Kaderplanung?","Spieler können ablösefrei gehen. Was bedeutet das für die Vereine?"],
   "answers": [
    {"tone":"ruhig","say":["Wir verlängern früh und langfristig. Das ist die Lehre.","Gute Planung ist jetzt wichtiger denn je."],"fx":{"board":2}},
    {"tone":"mahnung","say":["Die Vereine verlieren Geld, das sie in die Jugend gesteckt haben.","Die kleinen Vereine werden darunter leiden. Das ist sicher."],"fx":{"board":1,"fans":1}},
@@ -61,7 +61,7 @@
   "phase": "pre",
   "weight": 0.15,
   "when": {"years":[1992,2100]},
-  "ask": ["Ungewöhnliche Anstoßzeit heute. Stört Sie das?","Die Spielzeiten werden fürs Fernsehen zerstückelt. Ihre Meinung?","Wie gehen Sie mit den wechselnden Anstoßzeiten um?"],
+  "ask": ["Die Anstoßzeiten richten sich nach dem Fernsehen. Stört Sie das?","Die Spielzeiten werden fürs Fernsehen zerstückelt. Ihre Meinung?","Wie gehen Sie mit den wechselnden Anstoßzeiten um?"],
   "answers": [
    {"tone":"fans","say":["Ich denke an die Fans, die weit anreisen. Für die ist das schwer.","Fußball gehört den Leuten. Nicht den Sendeplänen."],"fx":{"fans":3,"board":-1}},
    {"tone":"ruhig","say":["Wir spielen, wann es angesetzt ist. Kein Problem.","Das gehört heute dazu. Wir stellen uns darauf ein."],"fx":{"board":1}},
@@ -94,7 +94,7 @@
    {"tone":"mahnung","say":["In der Kabine und beim Essen bleiben die Telefone aus. Klare Regel.","Konzentration geht vor. Telefonieren kann man danach."],"fx":{"team":-1,"board":2}},
    {"tone":"ruhig","say":["Das gehört zur heutigen Zeit. Ich bin entspannt.","Solange sie im Training zuhören, ist alles gut."],"fx":{"team":1}},
    {"tone":"witz","say":["Ich habe auch eins. Ich weiß nur nicht, wie man es ausschaltet.","Wenn es im Training klingelt, kostet es eine Kiste Getränke."],"fx":{"fans":2,"media":-3}},
-   {"tone":"druck","say":["Wer während der Besprechung tippt, sitzt am Wochenende auf der Tribüne.","Ich habe zwei Telefone eingesammelt. Es wurden schnell weniger."],"fx":{"team":-2,"board":2,"media":1}}
+   {"tone":"druck","say":["Wer während der Besprechung tippt, sitzt beim nächsten Spiel auf der Tribüne.","Ich habe zwei Telefone eingesammelt. Es wurden schnell weniger."],"fx":{"team":-2,"board":2,"media":1}}
   ]
  },
  {
@@ -103,10 +103,10 @@
   "phase": "any",
   "weight": 0.15,
   "when": {"years":[1998,2009]},
-  "ask": ["Im Internet diskutieren Fans jede Ihrer Entscheidungen. Lesen Sie das?","Der Verein hat jetzt eine Internetseite. Schauen Sie da rein?","Wie verändert das Internet die Arbeit eines Trainers?"],
+  "ask": ["Im Internet diskutieren Fans jede Ihrer Entscheidungen. Lesen Sie das?","Die Fans diskutieren jetzt im Internet. Schauen Sie da rein?","Im Netz wird über jede Aufstellung gestritten. Lesen Sie mit?"],
   "answers": [
    {"tone":"ruhig","say":["Ich lese das nicht. Ich habe genug zu tun.","Jeder darf seine Meinung haben. Ich entscheide trotzdem."],"fx":{"media":-2}},
-   {"tone":"fans","say":["Es ist schön, dass die Fans sich austauschen. Das zeigt Leidenschaft.","Die Internetseite bringt uns näher an die Fans. Gute Sache."],"fx":{"fans":3}},
+   {"tone":"fans","say":["Es ist schön, dass die Fans sich austauschen. Das zeigt Leidenschaft.","Das Internet bringt uns näher an die Fans. Gute Sache."],"fx":{"fans":3}},
    {"tone":"witz","say":["Mein Pressesprecher liest mir die schlimmsten Beiträge vor. Zur Unterhaltung.","Ich bin froh, wenn ich meine E-Mails finde."],"fx":{"fans":2,"media":-3}},
    {"tone":"mahnung","say":["Im Netz wird viel Unsinn geschrieben. Das muss man ausblenden.","Gerüchte verbreiten sich jetzt schneller als die Wahrheit."],"fx":{"board":1,"media":1}}
   ]
@@ -116,7 +116,7 @@
   "topic": "zeitgeist",
   "phase": "any",
   "weight": 0.3,
-  "when": {"years":[2001,2003]},
+  "when": {"years":[2002,2003]},
   "ask": ["Mit der neuen Währung wirkt alles günstiger. Auch die Gehälter?","Rechnen Sie Transfersummen noch in die alte Währung um?","Wird der Fußball durch die neue Währung teurer?"],
   "answers": [
    {"tone":"witz","say":["Ich rechne noch alles um. Mein Kopf ist ein Taschenrechner.","Die Bratwurst kostet jetzt weniger. Gefühlt. Leider nur gefühlt."],"fx":{"fans":2,"media":-3}},
@@ -203,10 +203,10 @@
   "when": {"years":[1993,2100]},
   "ask": ["Die Meisterliga bringt den großen Vereinen viel Geld. Wird der Abstand zu groß?","Ist die Meisterliga das Maß aller Dinge?","Träumen Sie von der Meisterliga?"],
   "answers": [
-   {"tone":"stolz","say":["Ja. Und ich will mit {verein} dahin.","Wer dort spielt, gehört zu den Besten. Das ist unser Ziel."],"fx":{"fans":3,"team":1,"media":2}},
+   {"tone":"stolz","say":["Die Meisterliga ist das Ziel. Ich will mit {verein} dahin.","Wer dort spielt, gehört zu den Besten. Das ist unser Ziel."],"fx":{"fans":3,"team":1,"media":2}},
    {"tone":"mahnung","say":["Die Schere geht auseinander. Das ist nicht gesund.","Wenn immer dieselben gewinnen, wird es langweilig."],"fx":{"fans":2,"board":-1}},
    {"tone":"ruhig","say":["Erst die Liga. Dann sehen wir weiter.","Träumen darf man. Arbeiten muss man."],"fx":{"board":1}},
-   {"tone":"witz","say":["Ich träume davon. Danach wache ich auf und trainiere.","Ich kenne die Hymne schon auswendig. Für alle Fälle."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Ich träume von der Meisterliga. Danach wache ich auf und trainiere.","Ich kenne die Hymne schon auswendig. Für alle Fälle."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -231,7 +231,7 @@
   "when": {"years":[2003,2015]},
   "ask": ["Junge Trainer mit Laptop drängen nach oben. Fühlen Sie sich bedroht?","Brauchen Trainer heute noch eine Profikarriere?","Wie viel Wissenschaft steckt in Ihrem Training?"],
   "answers": [
-   {"tone":"stolz","say":["Ich nutze beides: Erfahrung und Daten. Das ist meine Stärke.","Bedroht? Ich lerne gern dazu."],"fx":{"team":1,"media":-1}},
+   {"tone":"stolz","say":["Ich nutze beides: Erfahrung und Daten. Das ist meine Stärke.","Ich lerne gern dazu. Von jedem, auch von den Jungen."],"fx":{"team":1,"media":-1}},
    {"tone":"ruhig","say":["Daten helfen. Aber am Ende entscheidet das Bauchgefühl.","Wir messen viel. Wir hören auch auf die Spieler."],"fx":{"board":1}},
    {"tone":"witz","say":["Ich habe einen Laptop. Mein Co-Trainer erklärt ihn mir.","Mein Laptop ist schlauer als ich. Gut, dass er nicht reden kann."],"fx":{"fans":2,"media":-3}},
    {"tone":"mahnung","say":["Fußball ist nicht nur Zahlen. Menschen spielen.","Wer nur auf den Bildschirm schaut, verliert die Kabine."],"fx":{"team":1,"board":1}}
@@ -242,7 +242,7 @@
   "topic": "zeitgeist",
   "phase": "any",
   "weight": 0.12,
-  "when": {"years":[1990,2100],"months":[8,9]},
+  "when": {"years":[1990,2100],"months":[8,9],"has":["tourneyYear"]},
   "ask": ["Nach dem großen Turnier im Sommer: Wie frisch sind Ihre Nationalspieler?","Kommen die Turnierfahrer müde zurück?","Wie haben Sie die Rückkehrer integriert?"],
   "answers": [
    {"tone":"ruhig","say":["Wir haben ihnen eine Pause gegeben. Jetzt sind sie bereit.","Wir steuern ihre Belastung genau."],"fx":{"board":1,"team":1}},
@@ -271,7 +271,7 @@
   "phase": "any",
   "weight": 0.12,
   "when": {"years":[1996,2010]},
-  "ask": ["Ihr Kader ist so international wie nie. Wie klappt die Verständigung?","Wie viele Sprachen hört man in Ihrer Kabine?","Verliert die Liga ihre Identität durch so viele ausländische Spieler?"],
+  "ask": ["Ihr Kader ist so international wie nie. Wie klappt die Verständigung?","Wie viele Sprachen hört man in Ihrer Kabine?","So viele Nationen in einer Kabine: Wie funktioniert das?"],
   "answers": [
    {"tone":"ruhig","say":["Fußball ist eine Sprache. Wir verstehen uns.","Wir haben einen Dolmetscher und viel Geduld."],"fx":{"board":1,"team":1}},
    {"tone":"stolz","say":["Die Mischung macht uns stark. Jeder bringt etwas mit.","Unsere Kabine ist ein kleines Weltdorf. Das gefällt mir."],"fx":{"team":2}},
@@ -326,13 +326,13 @@
   "topic": "zeitgeist",
   "phase": "any",
   "weight": 0.4,
-  "when": {"years":[1999,2000],"months":[11,12,1]},
-  "ask": ["Ein neues Jahrtausend beginnt. Wie wird der Fußball in Zukunft aussehen?","Was wünschen Sie sich für den Fußball im neuen Jahrtausend?","Welche Veränderungen erwarten Sie in den nächsten Jahren?"],
+  "when": {"years":[1999,1999],"months":[11,12]},
+  "ask": ["Ein neues Jahrtausend beginnt. Was wünschen Sie sich für den Fußball?","Was wünschen Sie sich für den Fußball im neuen Jahrtausend?"],
   "answers": [
-   {"tone":"ruhig","say":["Schneller, athletischer, internationaler. Das sieht man schon jetzt.","Das Spiel wird sich verändern. Der Ball bleibt rund."],"fx":{"board":1}},
+   {"tone":"ruhig","say":["Ich nehme ihn, wie er kommt: schneller, athletischer, internationaler.","Dass der Ball rund bleibt. Alles andere wird sich ändern."],"fx":{"board":1}},
    {"tone":"fans","say":["Dass die Fans weiter im Mittelpunkt stehen.","Dass man sich den Stadionbesuch noch leisten kann."],"fx":{"fans":3}},
    {"tone":"mahnung","say":["Dass das Geld nicht alles bestimmt. Das ist meine Sorge.","Der Fußball muss bodenständig bleiben."],"fx":{"fans":2,"board":-1}},
-   {"tone":"witz","say":["Hoffentlich funktionieren nach Neujahr noch die Anzeigetafeln.","Ich wünsche mir Computer, die Abseits erkennen. Ach, das kommt wohl wirklich."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Dass nach Neujahr noch die Anzeigetafeln funktionieren.","Computer, die Abseits erkennen. Ach, das kommt wohl wirklich."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -341,9 +341,9 @@
   "phase": "any",
   "weight": 0.12,
   "when": {"years":[1996,2100]},
-  "ask": ["Berater fordern immer höhere Gehälter. Kann der Verein da mithalten?","Wer hat heute mehr Einfluss: Trainer oder Berater?","Reden Sie direkt mit den Beratern Ihrer Spieler?"],
+  "ask": ["Berater fordern immer höhere Gehälter. Kann der Verein da mithalten?","Berater fordern immer mehr. Wie gehen Sie damit um?","Wie viel Macht haben die Berater heute?"],
   "answers": [
-   {"tone":"ruhig","say":["Wir zahlen, was wir können. Nicht mehr.","Mit den meisten Beratern ist eine vernünftige Zusammenarbeit möglich."],"fx":{"board":2}},
+   {"tone":"ruhig","say":["Bei uns nicht zu viel. Wir zahlen, was wir können. Nicht mehr.","Mit den meisten Beratern ist eine vernünftige Zusammenarbeit möglich."],"fx":{"board":2}},
    {"tone":"druck","say":["Manche Berater sind eine Plage. Das sage ich offen.","Wer nur ans Geld denkt, ist bei uns falsch."],"fx":{"board":1,"media":3,"fans":1}},
    {"tone":"witz","say":["Der Berater ruft öfter an als der Spieler. Interessant, oder?","Ich habe mehr Beraternummern als Freunde im Telefon."],"fx":{"fans":2,"media":-3}},
    {"tone":"mahnung","say":["Junge Spieler müssen vor schlechten Ratgebern geschützt werden.","Ein guter Berater denkt an die Karriere, nicht an die Provision."],"fx":{"board":1,"fans":1}}

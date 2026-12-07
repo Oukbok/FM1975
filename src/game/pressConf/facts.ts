@@ -8,6 +8,7 @@ import type { Club, Match, Player } from '../../types';
 import { ensureEnvironment } from '../environmentGame';
 import type { OwnMatchInfo } from '../ownMatch';
 import type { Game } from '../state';
+import { clubCountry } from '../youthScouting';
 import type { PcFacts, PressConfState } from './types';
 
 const FORWARD = new Set(['MS', 'HS', 'RA', 'LA']);
@@ -143,6 +144,9 @@ export function baseFacts(g: Game, date: string): PcFacts {
 }
 
 /** Lage vor einem eigenen Spiel. */
+/** Länder des Ostblocks (für Fragen „Reise hinter den Eisernen Vorhang“). */
+const EAST_BLOC = new Set(['DDR', 'Sowjetunion', 'Polen', 'Tschechoslowakei', 'Ungarn', 'Rumänien', 'Bulgarien', 'Albanien', 'Jugoslawien']);
+
 export function matchFacts(g: Game, info: Pick<OwnMatchInfo, 'homeId' | 'awayId' | 'competition' | 'label' | 'knockout' | 'kind'>, date: string): PcFacts {
   const f = baseFacts(g, date);
   const home = info.homeId === g.managedClubId;
@@ -156,6 +160,7 @@ export function matchFacts(g: Game, info: Pick<OwnMatchInfo, 'homeId' | 'awayId'
   f.opener = info.kind === 'liga' && streaksOf(g, g.managedClubId).played === 0;
   const orow = g.table?.rows.find((r) => r.clubId === opp?.id);
   if (orow) { f.oppPos = orow.position; f.oppPoints = orow.points; f.oppUnbeaten = streaksOf(g, orow.clubId).unbeaten; }
+  if (opp) f.eastOpp = EAST_BLOC.has(clubCountry(g, opp.id));
   if (opp && me && info.competition === 'Pokal' && (opp.reputation ?? 0) < (me.reputation ?? 0) - 15) f.underdog = true;
   // Favorit: Ansehen, in der Liga zusätzlich der Tabellenabstand
   if (opp && me) {

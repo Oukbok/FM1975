@@ -16,6 +16,11 @@ function has(f: PcFacts, k: PcHas): boolean {
     case 'won': return !!f.won;
     case 'opp': return !!f.opp;
     case 'table': return !!f.pos && !!f.size;
+    case 'eastOpp': return !!f.eastOpp;
+    // Weltmeisterschaft alle vier Jahre (1978, 1982 … 2026): Jahr mit Rest 2
+    case 'wcYear': return f.year % 4 === 2;
+    // großes Turnier im Sommer (Welt- oder Europameisterschaft): gerade Jahre, 2021 statt 2020
+    case 'tourneyYear': return f.year === 2021 || (f.year % 2 === 0 && f.year !== 2020);
     default: return !!f[k];
   }
 }

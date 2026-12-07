@@ -17,11 +17,11 @@
   "topic": "trainer",
   "phase": "pre",
   "weight": 0.3,
-  "ask": ["Welcher Trainer hat Sie am meisten geprägt?","Haben Sie ein Vorbild in Ihrem Beruf?","Von wem haben Sie am meisten gelernt?"],
+  "ask": ["Von welchem Trainer haben Sie am meisten gelernt?","Von wem haben Sie in Ihrem Beruf am meisten gelernt?","Von wem haben Sie am meisten gelernt?"],
   "answers": [
    {"tone":"demut","say":["Von meinem ersten Jugendtrainer. Er hat mir alles beigebracht.","Von jedem ein bisschen. Und von meinen Fehlern am meisten."],"fx":{"media":-3,"fans":1}},
    {"tone":"stolz","say":["Ich gehe meinen eigenen Weg. Ich kopiere niemanden.","Ich habe meine eigene Idee. Darauf bin ich stolz."],"fx":{"team":1,"media":1}},
-   {"tone":"witz","say":["Von meiner Mutter. Die hat elf Kinder durch den Alltag gebracht.","Vom Platzwart. Der weiß immer, was los ist."],"fx":{"fans":2,"media":-3}},
+   {"tone":"witz","say":["Vom Busfahrer. Der kommt immer pünktlich ans Ziel.","Vom Platzwart. Der weiß immer, was los ist."],"fx":{"fans":2,"media":-3}},
    {"tone":"ruhig","say":["Von meinen Spielern. Jeden Tag.","Man lernt in diesem Beruf nie aus."],"fx":{"team":1,"board":1}}
   ]
  },
@@ -31,7 +31,7 @@
   "phase": "pre",
   "weight": 0.5,
   "when": {"boardMin":40},
-  "ask": ["Wo sehen Sie sich in fünf Jahren?","Ist {verein} für Sie eine Station oder ein Zuhause?","Reizt Sie eines Tages ein größerer Verein?"],
+  "ask": ["Wo sehen Sie sich in fünf Jahren?","Wo steht {trainer} in fünf Jahren?","Fünf Jahre weiter: Wo sind Sie dann?"],
   "answers": [
    {"tone":"fans","say":["Hier. Am liebsten mit einem Pokal in der Hand.","{verein} ist mein Zuhause. Ich will hier etwas aufbauen."],"fx":{"fans":3,"board":1}},
    {"tone":"ruhig","say":["Ich denke nicht in Jahren. Ich denke an das nächste Spiel.","Im Fußball plant man keine fünf Jahre."],"fx":{"board":1}},
@@ -44,10 +44,10 @@
   "topic": "trainer",
   "phase": "pre",
   "weight": 0.4,
-  "ask": ["Wie schalten Sie vom Fußball ab?","Wie viel Schlaf bekommen Sie in einer Saison?","Was machen Sie am Abend nach einem Spiel?"],
+  "ask": ["Wie schalten Sie vom Fußball ab?","Wie finden Sie in einer langen Saison Ruhe?","Wie schalten Sie nach einem Spiel ab?"],
   "answers": [
-   {"tone":"witz","say":["Gar nicht. Fragen Sie meine Familie.","Ich schaue mir das Spiel noch dreimal an. Dann schlafe ich."],"fx":{"fans":2,"media":-3}},
-   {"tone":"ruhig","say":["Ein Spaziergang, ein gutes Buch. Mehr brauche ich nicht.","Ich gehe früh ins Bett. Morgens ist mein Kopf am klarsten."],"fx":{"media":-2}},
+   {"tone":"witz","say":["Gar nicht. Fragen Sie meinen Co-Trainer.","Ich schaue mir das Spiel noch dreimal an. Dann schlafe ich."],"fx":{"fans":2,"media":-3}},
+   {"tone":"ruhig","say":["Mit einem Spaziergang und einem guten Buch. Mehr brauche ich nicht.","Ich gehe früh ins Bett. Morgens ist mein Kopf am klarsten."],"fx":{"media":-2}},
    {"tone":"demut","say":["Schlecht. Das gehört dazu, glaube ich.","Ich nehme viel mit nach Hause. Das ist nicht immer gesund."],"fx":{"media":-3,"fans":1}},
    {"tone":"stolz","say":["Ich brauche keine Pause. Fußball ist mein Leben.","Wer abschalten will, ist in diesem Beruf falsch."],"fx":{"team":1,"board":1}}
   ]
@@ -71,7 +71,7 @@
   "topic": "taktik",
   "phase": "pre",
   "weight": 0.6,
-  "ask": ["Bleiben Sie bei Ihrem System oder wird umgestellt?","Wie flexibel ist Ihre Mannschaft taktisch?","Wird es heute ein neues System geben?"],
+  "ask": ["Bleiben Sie bei Ihrem System oder wird umgestellt?","Stellen Sie gegen {gegner} um?","Wird es heute ein neues System geben?"],
   "answers": [
    {"tone":"weg","say":["Das sehen Sie beim Anpfiff.","Ich verrate nichts. {gegner} hört mit."],"fx":{"media":1}},
    {"tone":"ruhig","say":["Unser System hat sich bewährt. Kleine Anpassungen gibt es immer.","Wir beherrschen zwei, drei Systeme. Das gibt Sicherheit."],"fx":{"board":1,"team":1}},
@@ -86,7 +86,7 @@
   "weight": 0.5,
   "ask": ["Gehen Sie heute auf Sieg oder sichern Sie erst einmal ab?","Mehr Risiko oder mehr Sicherheit gegen {gegner}?","Wie mutig wird Ihre Mannschaft heute auftreten?"],
   "answers": [
-   {"tone":"kampf","say":["Auf Sieg. Immer. Ein Unentschieden ist mir zu wenig.","Volles Risiko. Wir wollen die drei Punkte."],"fx":{"team":2,"fans":2,"claim":"win"},"head":["{trainer} geht auf Sieg"]},
+   {"tone":"kampf","say":["Wir gehen auf Sieg. Immer. Ein Unentschieden ist mir zu wenig.","Volles Risiko. Wir wollen gewinnen."],"fx":{"team":2,"fans":2,"claim":"win"},"head":["{trainer} geht auf Sieg"]},
    {"tone":"ruhig","say":["Erst die Null halten, dann sehen wir weiter.","Das Spiel dauert neunzig Minuten. Wir haben Geduld."],"fx":{"board":1,"team":1}},
    {"tone":"stolz","say":["Mutig. Wir verstecken uns vor niemandem.","Wir spielen unser Spiel, egal gegen wen."],"fx":{"team":2,"fans":1,"claim":"notlose"}},
    {"tone":"witz","say":["Mut ja, Leichtsinn nein. Der Unterschied ist ein Tor.","Ich bin mutig. Bei den Spielern hoffe ich es."],"fx":{"fans":1,"media":-3}}
@@ -100,7 +100,7 @@
   "when": {"winlessMin":2},
   "ask": ["Haben Sie zuletzt selbst Fehler gemacht?","Wo sehen Sie Ihren Anteil an den letzten Ergebnissen?","Was würden Sie anders machen?"],
   "answers": [
-   {"tone":"demut","say":["Natürlich. Ich habe zu spät gewechselt. Das nehme ich auf mich.","Ich habe die Mannschaft nicht immer richtig eingestellt."],"fx":{"team":2,"fans":2,"board":-1},"head":["{trainer} gibt Fehler zu"]},
+   {"tone":"demut","say":["Ich habe zu spät gewechselt. Das nehme ich auf mich.","Ich habe die Mannschaft nicht immer richtig eingestellt."],"fx":{"team":2,"fans":2,"board":-1},"head":["{trainer} gibt Fehler zu"]},
    {"tone":"ruhig","say":["Jeder macht Fehler. Wichtig ist, daraus zu lernen.","Wir analysieren alles. Auch meine Entscheidungen."],"fx":{"board":1}},
    {"tone":"stolz","say":["Ich stehe zu meinen Entscheidungen. Alle.","Ich würde alles genauso wieder machen."],"fx":{"team":1,"board":-1,"media":3}},
    {"tone":"weg","say":["Das bespreche ich intern.","Fehlersuche ist meine Aufgabe. Nicht Ihre."],"fx":{"media":3}}
@@ -111,12 +111,12 @@
   "topic": "trainer",
   "phase": "pre",
   "weight": 0.4,
-  "ask": ["Sind Sie ein harter oder ein weicher Trainer?","Wie nah lassen Sie Ihre Spieler an sich heran?","Gibt es bei Ihnen Lieblingsspieler?"],
+  "ask": ["Sind Sie ein harter oder ein weicher Trainer?","Was für ein Trainer sind Sie im Umgang mit den Spielern?","Wie würden Ihre Spieler Sie beschreiben?"],
   "answers": [
    {"tone":"ruhig","say":["Fair. Das ist mir am wichtigsten.","Ich bin streng, wenn es sein muss, und Freund, wenn es geht."],"fx":{"team":1,"board":1}},
    {"tone":"druck","say":["Hart. Wer bei mir spielt, muss liefern.","Ich bin nicht hier, um geliebt zu werden. Ich will gewinnen."],"fx":{"team":-1,"board":2,"media":2}},
    {"tone":"lob","say":["Meine Tür steht immer offen. Die Spieler wissen das.","Ich kenne jeden Spieler und seine Familie. Das gehört dazu."],"fx":{"team":3}},
-   {"tone":"witz","say":["Mein Lieblingsspieler ist der, der heute das Siegtor macht.","Lieblingsspieler? Nur der Zeugwart. Der bringt mir Kaffee."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Gerecht. Mein Lieblingsspieler ist immer der, der das Siegtor macht.","Fragen Sie den Zeugwart. Der kennt mich am besten."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -124,7 +124,7 @@
   "topic": "trainer",
   "phase": "pre",
   "weight": 0.3,
-  "ask": ["Wie wichtig ist Ihr Trainerteam?","Was bringt Ihr Co-Trainer ein?","Wie entscheiden Sie im Trainerteam?"],
+  "ask": ["Wie wichtig ist Ihr Trainerteam?","Was bringt Ihr Co-Trainer ein?","Was macht Ihr Trainerteam aus?"],
   "answers": [
    {"tone":"lob","say":["Ohne mein Team wäre ich nichts. Die machen einen großartigen Job.","Mein Co-Trainer sieht Dinge, die ich übersehe."],"fx":{"team":1,"board":1}},
    {"tone":"ruhig","say":["Wir diskutieren viel. Am Ende entscheide ich.","Jeder hat seine Rolle. Das funktioniert gut."],"fx":{"board":1}},
@@ -138,10 +138,10 @@
   "phase": "pre",
   "weight": 0.4,
   "when": {"years":[1985,2100]},
-  "ask": ["Wie viele Stunden Videoanalyse stecken in diesem Spiel?","Wie gut kennen Sie {gegner} aus den Aufzeichnungen?","Wie wichtig sind Spielanalysen für Sie?"],
+  "ask": ["Wie viele Stunden Videoanalyse stecken in diesem Spiel?","Wie gut kennen Sie {gegner} aus den Aufzeichnungen?","Wie gründlich haben Sie {gegner} auf Video studiert?"],
   "answers": [
-   {"tone":"ruhig","say":["Viele. Wir wissen, was uns erwartet.","Wir haben jedes Spiel von {gegner} gesehen. Mindestens zweimal."],"fx":{"board":1,"team":1}},
-   {"tone":"witz","say":["Zu viele. Ich träume schon von {gegner}.","Ich habe so viel Video geschaut, ich brauche eine neue Brille."],"fx":{"fans":2,"media":-3}},
+   {"tone":"ruhig","say":["Viele Stunden. Wir wissen, was uns erwartet.","Wir haben jedes Spiel von {gegner} gesehen. Mindestens zweimal."],"fx":{"board":1,"team":1}},
+   {"tone":"witz","say":["Mehr als genug. Ich träume schon von {gegner}.","Ich habe so viel Video geschaut, ich brauche eine neue Brille."],"fx":{"fans":2,"media":-3}},
    {"tone":"mahnung","say":["Videos helfen, aber gespielt wird auf dem Rasen.","Man darf die Spieler nicht mit Bildern zuschütten."],"fx":{"team":1,"media":-1}},
    {"tone":"stolz","say":["Wir sind vorbereitet wie selten. {gegner} wird nichts überraschen.","Unsere Analyse ist die beste der Liga."],"fx":{"team":2,"claim":"notlose"}}
   ]
@@ -155,7 +155,7 @@
   "answers": [
    {"tone":"witz","say":["Nein. Aber ich trage seit Wochen dieselbe Jacke.","Ich steige immer mit dem linken Fuß aus dem Bus. Sicher ist sicher."],"fx":{"fans":2,"media":-4}},
    {"tone":"ruhig","say":["Nein. Vorbereitung ist mein Glücksbringer.","Ich glaube an Arbeit, nicht an Zufall."],"fx":{"board":1}},
-   {"tone":"fans","say":["Ein Schal, den mir ein Fan geschenkt hat. Der ist immer dabei.","Ein altes Foto aus meiner Jugend. Mehr nicht."],"fx":{"fans":3}},
+   {"tone":"fans","say":["Ein bisschen. Ein Schal von einem Fan ist immer dabei.","Nur ein bisschen. Ein altes Foto aus meiner Jugend ist immer dabei."],"fx":{"fans":3}},
    {"tone":"stolz","say":["Ich brauche kein Glück. Ich habe eine gute Mannschaft.","Glück hat auf Dauer nur der Tüchtige."],"fx":{"team":1,"media":1}}
   ]
  },
@@ -164,7 +164,7 @@
   "topic": "trainer",
   "phase": "pre",
   "weight": 0.3,
-  "ask": ["Sie sind an der Seitenlinie sehr emotional. Bleibt das so?","Hören die Spieler Sie überhaupt im Stadion?","Sind Sie ein Trainer, der viel ins Spiel ruft?"],
+  "ask": ["Wie verhalten Sie sich an der Seitenlinie?","Was für ein Trainer sind Sie an der Seitenlinie?","Sind Sie ein Trainer, der viel ins Spiel ruft?"],
   "answers": [
    {"tone":"witz","say":["Ich rufe viel. Ob es ankommt, ist eine andere Frage.","Nach dem Spiel bin ich heiser. Die Spieler haben trotzdem nichts gehört."],"fx":{"fans":2,"media":-3}},
    {"tone":"ruhig","say":["Ich gebe wenige, klare Zeichen. Der Rest steht im Plan.","Die Arbeit passiert unter der Woche. Am Spieltag bin ich ruhig."],"fx":{"board":1}},
@@ -177,7 +177,7 @@
   "topic": "trainer",
   "phase": "pre",
   "weight": 0.4,
-  "ask": ["Kritisieren Sie Spieler öffentlich?","Haben Sie einem Spieler zuletzt die Meinung gesagt?","Wie reagieren Sie, wenn ein Spieler Ihre Anweisungen nicht befolgt?"],
+  "ask": ["Wie gehen Sie mit Spielern um, die Ihre Anweisungen nicht befolgen?","Was passiert, wenn ein Spieler nicht hört?","Wie reagieren Sie, wenn ein Spieler Ihre Anweisungen nicht befolgt?"],
   "answers": [
    {"tone":"ruhig","say":["Kritik gibt es intern. Nie über die Presse.","Ich spreche mit dem Spieler. Nicht über ihn."],"fx":{"team":2,"media":-1}},
    {"tone":"druck","say":["Wer nicht hört, spielt nicht. So einfach ist das.","Ich habe mehr als einem die Meinung gesagt. Das war nötig."],"fx":{"team":-2,"board":2,"media":2},"head":["{trainer} greift durch"]},
@@ -190,9 +190,9 @@
   "topic": "stimmung",
   "phase": "pre",
   "weight": 0.3,
-  "ask": ["Wie verbringen Sie die letzten Stunden vor dem Anpfiff?","Was sagen Sie den Spielern in der Kabine zuletzt?","Wie viel Rede braucht eine Mannschaft vor dem Spiel?"],
+  "ask": ["Was sagen Sie den Spielern vor dem Anpfiff zuletzt?","Wie sieht Ihre letzte Ansprache in der Kabine aus?"],
   "answers": [
-   {"tone":"ruhig","say":["Wenig Worte. Alles ist gesagt.","Ich gehe einmal über den Platz. Dann bin ich bereit."],"fx":{"board":1,"team":1}},
+   {"tone":"ruhig","say":["Wenig Worte. Alles ist gesagt.","Nicht viel. Ich gehe vorher einmal über den Platz, dann ist alles klar."],"fx":{"board":1,"team":1}},
    {"tone":"fans","say":["Ich erinnere sie daran, für wen sie spielen.","Ich zeige ihnen die Kurve. Mehr braucht es nicht."],"fx":{"fans":2,"team":1}},
    {"tone":"kampf","say":["Ich sage: Heute geht keiner vom Platz, ohne alles gegeben zu haben.","Nur ein Wort: Sieg."],"fx":{"team":2,"fans":1,"claim":"win"}},
    {"tone":"witz","say":["Meistens frage ich, wer die Schienbeinschoner vergessen hat.","Ich erzähle denselben Witz wie immer. Keiner lacht mehr."],"fx":{"fans":2,"media":-3}}
@@ -203,10 +203,10 @@
   "topic": "trainer",
   "phase": "pre",
   "weight": 0.2,
-  "ask": ["Denken Sie manchmal ans Aufhören?","Wie lange wollen Sie noch Trainer sein?","Was kommt nach dem Fußball für Sie?"],
+  "ask": ["Denken Sie manchmal ans Aufhören?","Ist das Karriereende für Sie schon ein Thema?","Wie lange sehen Sie sich noch als Trainer?"],
   "answers": [
-   {"tone":"witz","say":["Ich höre auf, wenn mir jemand eine bessere Arbeit zeigt. Bisher keiner.","Nach dem Fußball kommt noch mehr Fußball. Im Fernsehen."],"fx":{"fans":2,"media":-3}},
-   {"tone":"stolz","say":["Noch lange. Ich habe hier noch viel vor.","Aufhören ist kein Thema. Ich bin hungrig."],"fx":{"team":1,"fans":1}},
+   {"tone":"witz","say":["Ich höre auf, wenn mir jemand eine bessere Arbeit zeigt. Bisher keiner.","Manchmal. Aber nach dem Fußball käme ja nur Fußball im Fernsehen."],"fx":{"fans":2,"media":-3}},
+   {"tone":"stolz","say":["Noch lange nicht. Ich habe hier noch viel vor.","Aufhören ist kein Thema. Ich bin hungrig."],"fx":{"team":1,"fans":1}},
    {"tone":"ruhig","say":["Ich denke darüber nicht nach. Ich genieße die Arbeit.","Solange es Spaß macht, bleibe ich."],"fx":{"board":1}},
    {"tone":"demut","say":["Irgendwann. Der Beruf kostet viel Kraft.","Jeder Tag in diesem Beruf ist ein Geschenk."],"fx":{"media":-3,"fans":1}}
   ]
@@ -217,9 +217,9 @@
   "phase": "pre",
   "weight": 0.3,
   "when": {"boardMin":50,"seasonPart":["mid","late"]},
-  "ask": ["Sie sind schon eine ganze Weile hier. Was hat sich verändert?","Was war Ihr schönster Moment bei {verein}?","Ist {verein} heute ein anderer Verein als bei Ihrem Start?"],
+  "ask": ["Sie sind schon eine ganze Weile hier. Was hat sich verändert?","Wie hat sich {verein} in Ihrer Zeit verändert?","Was ist heute anders als bei Ihrem Start?"],
   "answers": [
-   {"tone":"fans","say":["Die Menschen. Ich kenne inzwischen so viele Fans beim Namen.","Der schönste Moment kommt noch. Hoffentlich bald."],"fx":{"fans":3}},
+   {"tone":"fans","say":["Ich kenne inzwischen so viele Fans beim Namen. Das ist das Schönste.","Vieles. Aber der schönste Moment kommt noch. Hoffentlich bald."],"fx":{"fans":3}},
    {"tone":"stolz","say":["Wir sind professioneller geworden. Und erfolgreicher.","Ich habe einen Verein vorgefunden und einen anderen geschaffen."],"fx":{"board":2,"media":2}},
    {"tone":"demut","say":["Ich habe viel gelernt. Auch über mich selbst.","Der Verein hat mich mehr verändert als ich ihn."],"fx":{"media":-3,"fans":1}},
    {"tone":"witz","say":["Ich habe mehr graue Haare. Und der Verein mehr Pokale. Fast.","Früher war der Kaffee besser. Sonst alles besser."],"fx":{"fans":2,"media":-3}}
@@ -230,12 +230,12 @@
   "topic": "aufstellung",
   "phase": "pre",
   "weight": 0.4,
-  "ask": ["Welche Entscheidung fällt Ihnen als Trainer am schwersten?","Wie sagen Sie einem Spieler, dass er nicht spielt?","Haben Sie schon einmal eine Aufstellung bereut?"],
+  "ask": ["Welche Entscheidung fällt Ihnen als Trainer am schwersten?","Was ist das Schwerste an Ihrem Beruf?","Welche Entscheidung kostet Sie die meisten Nerven?"],
   "answers": [
-   {"tone":"demut","say":["Einem Spieler sagen, dass er nicht dabei ist. Das wird nie leicht.","Ja. Mehr als einmal. Das gehört dazu."],"fx":{"team":2,"media":-3}},
-   {"tone":"ruhig","say":["Ehrlich und unter vier Augen. Das ist die einzige Art.","Ich erkläre jede Entscheidung. Das sind die Spieler wert."],"fx":{"team":2,"board":1}},
-   {"tone":"stolz","say":["Ich bereue nichts. Ich entscheide nach bestem Wissen.","Schwer ist nur, wenn man unsicher ist. Ich bin es selten."],"fx":{"team":-1,"board":1,"media":1}},
-   {"tone":"witz","say":["Ich schicke immer meinen Co-Trainer. Spaß beiseite: persönlich.","Die schwerste Entscheidung ist das Mittagessen. Jeden Tag."],"fx":{"fans":2,"media":-3}}
+   {"tone":"demut","say":["Einem Spieler sagen, dass er nicht dabei ist. Das wird nie leicht.","Eine Aufstellung, die ich später bereue. Das passiert jedem."],"fx":{"team":2,"media":-3}},
+   {"tone":"ruhig","say":["Einem Spieler absagen. Ich mache das ehrlich und unter vier Augen.","Die Aufstellung. Ich erkläre jede Entscheidung, das sind die Spieler wert."],"fx":{"team":2,"board":1}},
+   {"tone":"stolz","say":["Keine. Ich entscheide nach bestem Wissen und bereue nichts.","Schwer ist nur, wenn man unsicher ist. Ich bin es selten."],"fx":{"team":-1,"board":1,"media":1}},
+   {"tone":"witz","say":["Die Absagen. Am liebsten würde ich den Co-Trainer schicken. Spaß beiseite.","Die schwerste Entscheidung ist das Mittagessen. Jeden Tag."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -257,11 +257,11 @@
   "phase": "pre",
   "weight": 0.5,
   "when": {"winlessMin":3},
-  "ask": ["Wie bewahren Sie in so einer Phase die Ruhe?","Merkt man Ihnen den Druck an?","Wer gibt Ihnen in schweren Zeiten Halt?"],
+  "ask": ["Wie bewahren Sie in so einer Phase die Ruhe?","Wie gehen Sie mit dem Druck in dieser Phase um?","Wie kommen Sie selbst durch diese schwere Zeit?"],
   "answers": [
    {"tone":"ruhig","say":["Durch Arbeit. Je schwerer es wird, desto klarer muss ich sein.","Ich bin ruhig, weil ich weiß, was die Mannschaft kann."],"fx":{"board":2,"team":1}},
-   {"tone":"fans","say":["Die Familie. Und die Fans, die uns trotzdem anfeuern.","Ich bekomme Briefe von Fans, die an uns glauben. Das hilft."],"fx":{"fans":3}},
-   {"tone":"demut","say":["Natürlich merkt man das. Ich bin kein Roboter.","Ich schlafe schlechter. Das gebe ich zu."],"fx":{"media":-3,"fans":1}},
+   {"tone":"fans","say":["Mir helfen die Fans, die uns trotzdem anfeuern.","Ich bekomme Briefe von Fans, die an uns glauben. Das hilft."],"fx":{"fans":3}},
+   {"tone":"demut","say":["Ehrlich: Man merkt mir das an. Ich bin kein Roboter.","Ich schlafe schlechter. Das gebe ich zu."],"fx":{"media":-3,"fans":1}},
    {"tone":"stolz","say":["Druck macht mich stärker. Das war immer so.","Ich habe schwerere Zeiten überstanden. Das hier auch."],"fx":{"team":1,"media":1}}
   ]
  }
