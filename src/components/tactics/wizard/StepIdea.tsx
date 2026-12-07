@@ -1,6 +1,6 @@
 // =============================================================================
 // Taktikerstellung, Schritt 1 „Grundidee“ (Wahl Pascal: Mockup runde4/01): Liste der Ideen in
-// zwei Spalten (Kreis, Name, zwei Stichpunkte, drei prägende Symbole, „Empfohlen“), rechts die
+// zwei Spalten (Kreis, Name, Spielzug-Skizze links, zwei Stichpunkte, „Empfohlen“), rechts die
 // gewählte Idee mit Intensität/Anspruch, Co-Trainer (+/−), allen Anweisungen, den passenden
 // Formationen und dem Feld mit Ball / gegen den Ball.
 // =============================================================================
@@ -14,8 +14,8 @@ import Icon from '../../Icon';
 import { INSTR_BY_KEY, PRESETS, instrPatchOf, type InstrPatch } from '../instructions';
 import { tacticLimits } from '../../../engine/tacticEra';
 import { ShapePitch, againstSpots, type Dot } from '../ShapePitch';
-import { IDEA_POINTS, OWN_POINTS, ideaAdvice, ideaLevels, ideaSymbols } from '../tacticInfo';
-import { TacticSymbol } from '../TacticSymbol';
+import { IDEA_POINTS, OWN_POINTS, ideaAdvice, ideaLevels } from '../tacticInfo';
+import { IdeaSketch } from './IdeaPreview';
 import { OWN_IDEA, PlusMinus, Sec, famOf, optLabel, type WizCtx } from './wizardShared';
 
 type Filter = 'alle' | 'empf';
@@ -62,9 +62,9 @@ export function StepIdea({ c, onIdea, onFormation }: { c: WizCtx; onIdea: (id: s
             return (
               <button key={p.id} type="button" className={`twz-idea${on ? ' on' : ''}`} data-idea={p.id} aria-pressed={on} onClick={() => onIdea(p.id)}>
                 <span className="hd"><span className={`twz-rad${on ? ' on' : ''}`} /><span className="nm">{p.name}</span>{ideas.rec.has(p.id) && <span className="twz-tag acc"><Icon name="check" size={12} />Empfohlen</span>}</span>
-                <span className="bd">
+                <span className="bd twz-idea-sk">
+                  <IdeaSketch id={p.id} w={170} />
                   <ul className="twz-ul">{IDEA_POINTS[p.id]?.map((x) => <li key={x}>{x}</li>)}</ul>
-                  <span className="sy">{ideaSymbols(p.patch, orig, year).map((s) => <TacticSymbol key={s.k} k={s.k} lv={s.lv} size={36} />)}</span>
                 </span>
               </button>
             );

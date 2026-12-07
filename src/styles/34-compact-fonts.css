@@ -1830,8 +1830,6 @@
 [data-fs] .shp-name { font-size: 6.1px; }
 
 /* 28-tactics-r4.css */
-[data-fs] .tsp-top .seg3 { font-size: 17.6px; }
-[data-fs] .tsp-f { font-size: 17.6px; }
 [data-fs] .tsp-hint { font-size: 17.6px; }
 [data-fs] .tix-h { font-size: 18px; }
 [data-fs] .tix-lab { font-size: 17.6px; }
@@ -1857,6 +1855,13 @@
 [data-fs] .tip-foot > .b3 { font-size: 17.6px; }
 [data-fs] .tip-g .l { font-size: 15px; }
 [data-fs] .tip-g .v { font-size: 17.6px; }
+[data-fs] .tax-hkv .k { font-size: 15.5px; }
+[data-fs] .tax-hkv .v { font-size: 24px; }
+[data-fs] .tax-hc-sl .tax-sl-btn,
+[data-fs] .tax-big-btn { font-size: 19px; }
+[data-fs] .tax-hc button.b3.tax-big-btn { font-size: 19px; }
+[data-fs] .tpb-t b { font-size: 26px; }
+[data-fs] .tpb-t small { font-size: 17.6px; }
 
 /* 28-staff.css */
 [data-fs] .sf-count { font-size: var(--fs-l); }

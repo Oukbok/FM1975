@@ -77,7 +77,7 @@ for (let i = 0; i < 3; i++) {
     const idea = page.locator('.twz-idea[data-idea="gegenpress"]:not([disabled]), .twz-idea[data-idea="pressing"]:not([disabled]), .twz-idea[data-idea="konter"]').first();
     await idea.click();
     await page.waitForTimeout(200);
-    check(await page.locator('.twz-idea .tsym').count() >= 9, 'Grundidee: Symbole je Idee');
+    check(await page.locator('.twz-idea .ips').count() >= 9, 'Grundidee: Spielzug-Skizze je Idee');
   }
   if (i === 1) {
     const n = await page.locator('.twz-shape').count();
@@ -104,16 +104,16 @@ for (let i = 0; i < 3; i++) {
 await page.click('[data-act="tactic-apply"]');
 await page.waitForTimeout(500);
 check(!(await modal.isVisible().catch(() => false)), 'Übernehmen schließt das Fenster');
-const baseName = await page.locator('.tax-head-v[data-base]').getAttribute('data-base');
+const baseName = await page.locator('.tax-hkv .v[data-base]').getAttribute('data-base');
 check(!!baseName, `Kopf zeigt die Grundidee (${baseName})`);
-check((await page.locator('.tax-head').innerText()).toLowerCase().includes('gegen den ball'), 'Kopf zeigt die Formation gegen den Ball');
+check((await page.locator('.tax-head').innerText()).toLowerCase().includes('defensiv'), 'Kopf zeigt die Formation defensiv');
 check(await page.locator('.tix').count() >= 12, 'Taktik-Seite: Kacheln der Anweisungen');
 check(await page.locator('.tix[data-instr="marking"] .tix-lock').count() === 1, 'Deckung fest (Schloss)');
 check(await page.locator('.tix[data-instr="style"] .tix-room').count() === 1, 'Mentalität frei (Pfeile)');
 const kpi = await page.locator('[data-kpi="energy"] b').innerText();
 check(['Gering', 'Mittel', 'Hoch', 'Sehr hoch'].includes(kpi), `Energieverlust in Worten (${kpi})`);
 await page.screenshot({ path: `${out}/4-taktikseite.png` });
-await page.locator('.tax-r4 .seg3 button, .tsp-top [role="radio"], .tsp-top button').filter({ hasText: 'Gegen den Ball' }).first().click();
+await page.locator('.tsp-top .tpb-b').filter({ hasText: 'Defensiv' }).first().click();
 await page.waitForTimeout(200);
 await page.screenshot({ path: `${out}/5-gegen-den-ball.png` });
 // Fenster je Anweisung

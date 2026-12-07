@@ -6,13 +6,10 @@
    ============================================================================= */
 .tax-r4 .tax-cols, [data-ui] .tax-r4 .tax-cols { grid-template-columns: minmax(0, 26fr) minmax(0, 50fr) minmax(0, 22fr); column-gap: 18px; }
 .tax-r4 .tax-box { min-height: 0; overflow: hidden; }
-.tax-head-gap { margin-left: 30px; }
 
 /* ---- Feld links ---- */
 .tsp-box { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; }
-.tsp-top .seg3 { font-size: 17px; }
-.tsp-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; }
-.tsp-f { font-size: 16px; font-weight: 700; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tsp-top { flex: none; }
 .tsp-pitch { flex: 1; min-height: 0; width: 100%; }
 .tsp-hint { flex: none; font-size: 15px; color: var(--text-3); text-align: center; }
 
@@ -93,3 +90,36 @@
 .tpp-pitch { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .tpp-field { flex: 1; min-height: 0; display: flex; border: 1px solid var(--border-soft); border-radius: 6px; }
 .tpp-body .tax-player { min-height: 0; overflow: hidden; }
+
+/* Kopf in drei Karten über den Spalten (Wahl Pascal 7.12.2026): gleiche Spalten wie darunter, kein Text auf dem Holz */
+.tax-r4 .tax-head-cards { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 26fr) minmax(0, 50fr) minmax(0, 22fr); column-gap: 18px; height: 78px; margin: 8px 0 14px; }
+.tax-r4 .tax-head-cards > .tax-hc { margin: 0; height: 100%; box-sizing: border-box; align-self: stretch; }
+.tax-hc { margin: 0; display: flex; align-items: center; gap: 24px; padding: 10px 16px; min-width: 0; }
+.tax-hkv { display: inline-flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tax-hkv.grow { flex: 1; }
+.tax-hkv .k { font-size: 11.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); }
+.tax-hkv .v { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 1.05; text-transform: uppercase; letter-spacing: .03em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tax-hc .tax-sl-note { position: absolute; top: -24px; right: 0; }
+.tax-hc { position: relative; }
+/* Große Knöpfe: Neue Taktik erstellen genauso groß wie Speichern und Laden */
+.tax-hc-sl { padding: 10px 14px; }
+.tax-hc-sl .tax-sl { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tax-hc-sl .tax-sl-btn, .tax-big-btn { height: 56px; justify-content: center; font-size: 19px; border-radius: 6px; gap: 10px; font-weight: 600; white-space: nowrap; }
+.tax-hc-sl .tax-sl-btn { background: var(--panel); border: 1px solid var(--navy); color: var(--navy); }
+.tax-hc-sl .tax-sl-btn svg, .tax-big-btn svg { width: 22px; height: 22px; }
+.tax-hc button.b3.tax-big-btn { padding: 0 12px; display: inline-flex; align-items: center; height: 56px; flex: none; font-size: 19px; font-weight: 600;
+  /* genau so breit wie ein Knopf rechts: (Spalte 3 − Innenabstand − Lücke) / 2 */
+  width: calc(((100cqw - 36px) * 22 / 98 - 38px) / 2); }
+
+/* Offensiv/Defensiv als Segment über die ganze Feldbreite (Wahl Pascal 7.12.2026, Mockup knoepfe-breit/1) */
+.tpb { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border: 1px solid var(--navy); border-radius: 7px; overflow: hidden; }
+.tpb-b { display: flex; align-items: center; justify-content: center; gap: 12px; height: 64px; border: 0; background: var(--panel); color: var(--text-2); cursor: pointer; font-family: var(--font-ui); padding: 0 12px; }
+.tpb-b + .tpb-b { border-left: 1px solid var(--navy); }
+.tpb-b svg { width: 28px; height: 28px; flex: none; }
+.tpb-t { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+.tpb-t b { font-family: var(--font-display); font-weight: 600; font-size: 26px; text-transform: uppercase; letter-spacing: .04em; color: var(--text); }
+.tpb-t small { font-size: 15px; color: var(--text-3); }
+.tpb-b:hover:not(.on) { background: var(--panel-hover); }
+.tpb-b.on { background: var(--navy); color: var(--navy-ink); }
+.tpb-b.on b { color: var(--navy-ink); }
+.tpb-b.on small { color: var(--navy-ink-2); }
