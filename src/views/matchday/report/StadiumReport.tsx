@@ -152,7 +152,7 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose, onContin
                     also auch KI-Wappen und Wappen je Epoche. */}
                 <div className="mrs-potm-p">
                   {motmClub && <div className="mrs-potm-crest"><ClubCrest club={motmClub} size={82} /></div>}
-                  <div className="mrs-potm-f"><PlayerAvatar player={motm} club={motmClub ?? undefined} size={100} priority /></div>
+                  <div className="mrs-potm-f"><PlayerAvatar player={motm} club={motmClub ?? undefined} size={96} priority /></div>
                 </div>
                 <div className="mrs-potm-t">
                   <span className="mrs-potm-k">Spieler des Spiels</span>
