@@ -63,6 +63,7 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose, onContin
   const lines = useMemo(() => (t ? unpackLines(t) : []), [t]);
   const history = useMemo(() => lines.slice().reverse(), [lines]);
   const colors = useMemo(() => stageColors(H, A), [H, A]);
+  const statColors = useMemo(() => stageColors(H, A, 'light'), [H, A]);
   // Esc schließt – nur, wenn kein anderes Fenster (z. B. Spielerprofil) darüber liegt.
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -194,7 +195,7 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose, onContin
             </div>
             <div className="mrs-side-body">
               <div className="mrs-zoom">
-                {tab === 'stats' && <StatTable r={r} hs={rep?.home} as={rep?.away} av={av} />}
+                {tab === 'stats' && <StatTable r={r} hs={rep?.home} as={rep?.away} av={av} colors={statColors} />}
                 {tab !== 'stats' && (rep ? (
                   <div className="mr-lineups">
                     <LineupCol g={g} list={rep.lineups.home} detail={tab === 'detail'} av={av} />

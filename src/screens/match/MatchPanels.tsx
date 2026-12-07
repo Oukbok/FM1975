@@ -2,7 +2,9 @@
 // Seitenteile des Textmodus: Statistik (zeitgemäß) und Taktik (Ausrichtung; Zurufe in board/Sideline.tsx).
 // Aufstellung: board/LineupBoard.tsx, Druckphasen: Zeitleiste in board/Stage.tsx.
 // =============================================================================
+import { useMemo, type CSSProperties } from 'react';
 import type { MatchSim } from '../../engine/match/sim';
+import { stageColors } from './board/teamColors';
 import type { TeamState } from '../../engine/match/state';
 import { MENTALITY_LABEL, type Mentality, type Side } from '../../engine/match/types';
 
@@ -25,6 +27,8 @@ function liveKm(sim: MatchSim, t: TeamState): number {
 }
 
 export function StatsPanel({ sim }: { sim: MatchSim }) {
+  // Balken in den Vereinsfarben (Wunsch Pascal 7.12.2026), ohne Werte auf beiden Seiten grau.
+  const colors = useMemo(() => stageColors(sim.home.club, sim.away.club, 'light'), [sim.home.club, sim.away.club]);
   const H = sim.home.stats, A = sim.away.stats, av = sim.era.stats;
   const possT = H.possession + A.possession || 1;
   const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
@@ -52,15 +56,17 @@ export function StatsPanel({ sim }: { sim: MatchSim }) {
   if (H.red || A.red) add('Rote Karten', H.red, A.red);
   if (H.saves || A.saves) add('Paraden', H.saves, A.saves);
   return (
-    <div className="ms-stats">
+    <div className="ms-stats" style={{ '--st-h': colors[0], '--st-a': colors[1] } as CSSProperties}>
       {rows.map(([label, hs, as, h, a]) => {
-        const tot = h + a || 1;
+        const tot = h + a;
         return (
           <div key={label} className="ms-stat">
             <div className="ms-stat-v"><b>{hs}</b><span>{label}</span><b>{as}</b></div>
             <div className="ms-stat-bar">
-              <span className="h" style={{ width: `${(h / tot) * 100}%` }} />
-              <span className="a" style={{ width: `${(a / tot) * 100}%` }} />
+              {tot > 0 ? <>
+                {h > 0 && <span className="h" style={{ width: `${(h / tot) * 100}%` }} />}
+                {a > 0 && <span className="a" style={{ width: `${(a / tot) * 100}%` }} />}
+              </> : <span className="z" />}
             </div>
           </div>
         );

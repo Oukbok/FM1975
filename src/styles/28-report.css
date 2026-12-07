@@ -169,8 +169,8 @@
 .mrs .mr-stat { padding: 5px 0; }
 .mrs .mr-stat-v { font-size: var(--fs-m); }
 .mrs .mr-stat-v b { font-family: var(--font-display); font-weight: 600; font-size: 18px; color: var(--text); }
-.mrs .mr-stat-bar .h { background: var(--navy); }
-.mrs .mr-stat-bar .a { background: var(--text-4); }
+.mrs .mr-stat-bar .h { background: var(--st-h, var(--navy)); }
+.mrs .mr-stat-bar .a { background: var(--st-a, var(--text-4)); }
 .mrs-feed .tm-tk-head { display: none; }
 .mrs-feed .tm-tk-row.phase { background: transparent; }
 .mrs-feed .tm-tk-row.fresh { background: transparent; animation: none; }
