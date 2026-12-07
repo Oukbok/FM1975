@@ -27,20 +27,20 @@ export const SHOUT_LUCK = 0.3;
 /** „Alles nach vorn!“ erst ab dieser Minute (und nur bei Rückstand). */
 export const SHOUT_LATE_MINUTE = 75;
 
-/** Zurufe mit Knopftext, Plus und Minus (kurz, für die Zeile in der Box). */
+/** Zurufe mit Knopftext, Plus und Minus (Stichworte, müssen ganz in die Zeile passen – Wunsch Pascal 7.12.2026). */
 export const SHOUT_LIST: [ShoutId, string, string, string][] = [
-  ['druck', 'Mehr Druck!', 'Angriff, mehr Angriffe', 'Abwehr, viel Kraft'],
-  ['ruhe', 'Ruhe reinbringen', 'Ballkontrolle, weniger Fehler', 'weniger Angriffe'],
-  ['kompakt', 'Kompakt stehen', 'Abwehr, weniger Konter', 'Angriff'],
-  ['fluegel', 'Über die Flügel', 'viele Flanken', 'Ballkontrolle'],
-  ['konzentration', 'Konzentration!', 'weniger Fehler und Karten', 'etwas weniger Angriffe'],
-  ['zweikampf', 'Zweikämpfe annehmen', 'Zweikämpfe, Abwehr', 'Fouls, Rot-Risiko, Kraft'],
-  ['pressen', 'Früh stören!', 'Ballgewinne, Kontrolle', 'Konter gegen uns, viel Kraft'],
-  ['tempo', 'Tempo machen!', 'mehr Angriffe', 'mehr Fehler, Kraft'],
-  ['zeit', 'Zeit von der Uhr nehmen', 'Spiel beruhigt, Kontrolle', 'kaum Angriffe, Gelb-Risiko'],
-  ['ruhig', 'Ruhig bleiben!', 'weniger Fouls und Karten', 'Zweikämpfe'],
-  ['kopfhoch', 'Kopf hoch!', 'alles etwas besser', 'nur bei Rückstand'],
-  ['allesvorn', 'Alles nach vorn!', 'Angriff stark, viele Angriffe', 'Abwehr offen, Kraft'],
+  ['druck', 'Mehr Druck!', 'Angriff', 'Abwehr, Kraft'],
+  ['ruhe', 'Ruhe reinbringen', 'Kontrolle', 'weniger Angriffe'],
+  ['kompakt', 'Kompakt stehen', 'Abwehr', 'Angriff'],
+  ['fluegel', 'Über die Flügel', 'Flanken', 'Kontrolle'],
+  ['konzentration', 'Konzentration!', 'weniger Fehler', 'Tempo'],
+  ['zweikampf', 'Zweikämpfe annehmen', 'Zweikämpfe', 'Karten, Kraft'],
+  ['pressen', 'Früh stören!', 'Ballgewinne', 'Konter, Kraft'],
+  ['tempo', 'Tempo machen!', 'mehr Angriffe', 'Fehler, Kraft'],
+  ['zeit', 'Zeit von der Uhr nehmen', 'Kontrolle', 'Angriffe, Gelb'],
+  ['ruhig', 'Ruhig bleiben!', 'weniger Karten', 'Zweikämpfe'],
+  ['kopfhoch', 'Kopf hoch!', 'alles etwas', 'nur bei Rückstand'],
+  ['allesvorn', 'Alles nach vorn!', 'Angriff stark', 'Abwehr, Kraft'],
 ];
 export const shoutLabel = (id: ShoutId): string => SHOUT_LIST.find(([x]) => x === id)?.[1] ?? id;
 
