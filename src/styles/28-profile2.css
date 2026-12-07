@@ -626,7 +626,10 @@
 }
 .pp2 .pp2-id .pmk-row .pmk > svg { width: 24px; height: 24px; }
 .pp2 .pp2-name .pmk-row .ldm .ldm-svg { width: 21px; height: 24px; }
-.pp2 .pp2-id .pmk-row .pmk-susp .susp { display: inline-flex; transform: scale(0.82); }
+.pp2 .pp2-id .pmk-row .pmk-susp .susp { display: inline-flex; margin: 0; transform: scale(0.82); }
+/* Schild genau mittig (Grundregel .ldm setzt es auf die Grundlinie), Kartensymbol ohne Außenabstand */
+.pp2 .pp2-name .pmk-row .ldm { align-items: center; }
+.pp2 .pp2-name .pmk-row .ldm .ldm-svg { overflow: visible; }
 /* Metall: Führungsspieler */
 .pp2 .pp2-name .pmk-row .ldm { --m1: var(--hon-silber-1); --m2: var(--hon-silber-2); --m3: var(--hon-silber-3); }
 .pp2 .pp2-name .pmk-row .ldm[data-leader="bronze"] { --m1: var(--hon-bronze-1); --m2: var(--hon-bronze-2); --m3: var(--hon-bronze-3); }

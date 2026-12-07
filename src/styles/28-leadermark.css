@@ -8,11 +8,11 @@
 .ldm-shield { stroke-width: 2.2; stroke-linejoin: round; }
 .ldm-chev { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .ldm-bronze .ldm-shield { fill: var(--hon-bronze-2); stroke: var(--hon-bronze-3); }
-.ldm-bronze .ldm-chev { stroke: var(--hon-bronze-1); }
+.ldm-bronze .ldm-chev { stroke: var(--hon-bronze-3); }
 .ldm-silver .ldm-shield { fill: var(--hon-silber-2); stroke: var(--hon-silber-3); }
 .ldm-silver .ldm-chev { stroke: var(--hon-silber-3); }
 .ldm-gold .ldm-shield { fill: var(--hon-gold-2); stroke: var(--hon-gold-3); }
-.ldm-gold .ldm-chev { stroke: var(--hon-gold-1); }
+.ldm-gold .ldm-chev { stroke: var(--hon-gold-3); }
 
 /* Name + Zeichen: Name kürzbar, Zeichen bleibt stehen */
 .ldm-wrap { display: inline-flex; align-items: baseline; max-width: 100%; min-width: 0; vertical-align: bottom; white-space: nowrap; }
