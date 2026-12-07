@@ -84,6 +84,18 @@ export function icVenue(format: IcFormat, y: number): string | undefined {
   return undefined;
 }
 
+/** Stadt und Land eines neutralen Spielorts (Vorschau „Nächstes Spiel“: Stadtbild, Anreise-Karte). */
+const IC_VENUE_PLACE: Record<string, { city: string; country: string }> = {
+  'Nationalstadion Tokio': { city: 'Tokio', country: 'Japan' },
+  'Maracanã-Stadion, Rio': { city: 'Rio', country: 'Brasilien' },
+  'Stadion Yokohama': { city: 'Yokohama', country: 'Japan' },
+  'Stadion Abu Dhabi': { city: 'Abu Dhabi', country: 'VAE' },
+  'Stadion Marrakesch': { city: 'Marrakesch', country: 'Marokko' },
+  'Stadion Doha': { city: 'Doha', country: 'Katar' },
+  'Stadion Dschidda': { city: 'Dschidda', country: 'Saudi-Arabien' },
+};
+export const icVenuePlace = (venue: string | undefined) => (venue ? IC_VENUE_PLACE[venue] : undefined);
+
 /** In den 1970ern sagten Europas Meister den Weltpokal oft ab (KI-Meister, fest aus der Saison). */
 export const WP_DECLINE = { from: 1970, to: 1979, chance: 0.35 };
 
