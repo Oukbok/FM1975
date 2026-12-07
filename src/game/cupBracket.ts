@@ -15,7 +15,7 @@ export interface BracketTie {
   homeGoals: number | null;
   awayGoals: number | null;
   winner: string | null;
-  /** „n.V.“ / „i.E.“ */
+  /** „n. V.“ / „i. E.“ */
   badge: string;
   pens: { home: number; away: number } | null;
   /** Heimrecht nach Regel getauscht (aus der Ziehung). */

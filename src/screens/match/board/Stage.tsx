@@ -37,7 +37,7 @@ export function Stage({ g, sim, info, score, pens, clock, revealing, shownSeq, h
   const colors = useMemo(() => stageColors(H, A, 'light'), [H, A]);
   return (
     <div className="tm-stage">
-      <div className="tm-comp"><div>{label}{sub && <span> · {sub}</span>}{pens && <b> · {pens[0]}:{pens[1]} i.E.</b>}</div>
+      <div className="tm-comp"><div>{label}{sub && <span> · {sub}</span>}{pens && <b> · {pens[0]}:{pens[1]} i. E.</b>}</div>
         {info.firstLeg ? <AggNote fl={info.firstLeg} hs={score[0]} as={score[1]} homeName={H.shortName ?? H.name} awayName={A.shortName ?? A.name} />
           : info.stageNote ? <em className="tm-agg">{info.stageNote}</em> : null}</div>
       <StageRow home={H} away={A} ranks={[rh, ra]} mySide={side} score={score} ht={ht} tense={revealing} />
@@ -109,11 +109,11 @@ function Clock({ sim, clock }: { sim: MatchSim; clock: string }) {
   return <ClockView frac={frac} clock={clock} />;
 }
 
-/** Kreis-Uhr (Fortschritt 0–1, Anzeige „12'“/„HZ“/„Ende“/„i.E.“). */
+/** Kreis-Uhr (Fortschritt 0–1, Anzeige „12'“/„HZ“/„Ende“/„i. E.“). */
 export function ClockView({ frac, clock }: { frac: number; clock: string }) {
   const r = 40, c = 2 * Math.PI * r;
-  const word = clock === 'HZ' ? 'Halbzeit' : clock === 'Ende' ? 'Abpfiff' : clock === 'i.E.' ? 'Elfmeter' : 'Minute';
-  const num = clock === 'HZ' || clock === 'Ende' || clock === 'i.E.' ? '' : clock.replace("'", '.');
+  const word = clock === 'HZ' ? 'Halbzeit' : clock === 'Ende' ? 'Abpfiff' : clock === 'i. E.' ? 'Elfmeter' : 'Minute';
+  const num = clock === 'HZ' || clock === 'Ende' || clock === 'i. E.' ? '' : clock.replace("'", '.');
   return (
     <div className="tm-clock" aria-label={`Spielminute ${clock}`}>
       <svg viewBox="0 0 100 100">
@@ -246,7 +246,7 @@ export function TimelineView({ len, now, momentum, marks, spans, colors }: { len
 }
 
 /** Rückspiel: Hinspiel (heutiges Heimteam zuerst), Gesamtstand und (bis 2020/21) die Auswärtstore live.
- *  `done` (Spielbericht): statt „droht“ steht, wer weiter ist (Gesamtstand, Auswärtstore, n.V./i.E.). */
+ *  `done` (Spielbericht): statt „droht“ steht, wer weiter ist (Gesamtstand, Auswärtstore, n. V./i. E.). */
 export function AggNote({ fl, hs, as, homeName, awayName, done }: {
   fl: NonNullable<OwnMatchInfo['firstLeg']>; hs: number; as: number; homeName: string; awayName: string;
   done?: { pens?: { home: number; away: number } | null };

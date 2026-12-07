@@ -48,6 +48,14 @@ function marksOf(m: Match): Mark[] {
   return out;
 }
 
+/** Zwischenstände nach 90 Minuten, nach Verlängerung und im Elfmeterschießen (Stufenleiste). */
+export function scoreSteps(m: Match, hg: number, ag: number, pens?: { home: number; away: number } | null): [string, string][] {
+  const et = m.events.findIndex((e) => e.type === 'extra_time_start');
+  let r90 = { home: 0, away: 0 };
+  for (const e of et < 0 ? [] : m.events.slice(0, et)) if (e.scoreAfter && (e.type === 'goal' || e.type === 'own_goal' || e.type === 'penalty_goal')) r90 = e.scoreAfter;
+  return [['90. Min.', `${r90.home}:${r90.away}`], ['n. V.', `${hg}:${ag}`], ...(pens ? [['i. E.', `${pens.home}:${pens.away}`] as [string, string]] : [])];
+}
+
 export function StadiumReport({ g, match: m, label, ticker: t, onClose, onContinue }: {
   g: Game; match: Match; label: string; ticker: MatchTicker | null; onClose: () => void;
   /** Knopf „Weiter“ unten rechts: schließt den Bericht und lässt die Zeit laufen (wie die Kopfleiste). */
@@ -93,6 +101,7 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose, onContin
   const aet = m.events.some((e) => e.type === 'extra_time_start');
   const tie = m.events.find((e) => e.type === 'shootout_end');
   const len = aet ? 120 : 90;
+  const steps = aet ? scoreSteps(m, r.homeGoals, r.awayGoals, tie?.scoreAfter) : null;
   const motm = r.manOfTheMatchId ? g.players[r.manOfTheMatchId] : null;
   const motmEntry = r.manOfTheMatchId ? [...(rep?.lineups.home ?? []), ...(rep?.lineups.away ?? [])].find((e) => e.id === r.manOfTheMatchId) : undefined;
   const motmClub = motm ? (rep?.lineups.home.some((e) => e.id === motm.id) ? H : A) : null;
@@ -102,7 +111,7 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose, onContin
   const photo = H ? stadiumPhoto(stadiumKindOf(H.stadium?.capacity ?? 0, extrasOf(H, year).track, year), year) : null;
   const clubs = { [m.homeClubId]: H, [m.awayClubId]: A };
   const showTable = hasReportTable(g);
-  const tickHead = <span className="mrs-tkhead"><b>{r.homeGoals}:{r.awayGoals}</b></span>;
+  const tickHead = <span className="mrs-tkhead"><b>{r.homeGoals}:{r.awayGoals}</b>{tie?.scoreAfter ? ` i. E. ${tie.scoreAfter.home}:${tie.scoreAfter.away}` : aet ? ' n. V.' : ''}</span>;
 
   const Band = ({ side }: { side: Side }) => {
     const c = side === 'home' ? H : A;
@@ -164,11 +173,21 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose, onContin
           </div>
           <div className="mrs-band">
             <Band side="home" />
-            <div className="mrs-score">
-              <span className="mrs-score-k">{tie ? 'i.E.' : aet ? 'n.V.' : 'Endstand'}</span>
-              <span className="mrs-score-v">{r.homeGoals}:{r.awayGoals}</span>
-              <span className="mrs-score-k">{rep ? `HZ ${rep.halftime[0]}:${rep.halftime[1]}` : ' '}{tie?.scoreAfter ? ` · ${tie.scoreAfter.home}:${tie.scoreAfter.away} i.E.` : ''}</span>
-            </div>
+            {steps ? (
+              /* Stufenleiste (Wahl Pascal 7.12.2026): 90 Minuten, Verlängerung, Elfmeter –
+                 das Feld, das entschieden hat, steht groß auf Papier. */
+              <div className="mrs-score mrs-steps">
+                {steps.map(([k, v], i) => (
+                  <span key={k} className={`mrs-step ${i === steps.length - 1 ? 'on' : ''}`}><small>{k}</small><b>{v}</b></span>
+                ))}
+              </div>
+            ) : (
+              <div className="mrs-score">
+                <span className="mrs-score-k">Endstand</span>
+                <span className="mrs-score-v">{r.homeGoals}:{r.awayGoals}</span>
+                <span className="mrs-score-k">{rep ? `HZ ${rep.halftime[0]}:${rep.halftime[1]}` : ' '}</span>
+              </div>
+            )}
             <Band side="away" />
           </div>
         </section>

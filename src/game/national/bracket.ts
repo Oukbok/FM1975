@@ -107,8 +107,8 @@ export const isSecondGroup = (name: string) => name.startsWith(SECOND_PREFIX);
 /** Kürzel der Verlängerungsart für die Anzeige hinter dem Ergebnis. */
 export function extraLabel(extra: string | undefined): string {
   switch (extra) {
-    case 'nV': return ' n.V.';
-    case 'iE': return ' i.E.';
+    case 'nV': return ' n. V.';
+    case 'iE': return ' i. E.';
     case 'gG': return ' n.G.G.';
     case 'sG': return ' n.S.G.';
     default: return '';

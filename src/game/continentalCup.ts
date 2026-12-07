@@ -174,7 +174,7 @@ export function playContinentalCup(inp: CupInput): CtCupRecord | null {
       ties.push(x.s); next.push(x.w);
       if (isFinal) {
         last = { w: x.w, a: ko[i], b: ko[i + 1] };
-        finalScore = `${x.w === ko[i] ? `${x.ga}:${x.gb}` : `${x.gb}:${x.ga}`}${x.e === 1 ? ' n.V.' : x.e > 1 ? ' i.E.' : ''}`;
+        finalScore = `${x.w === ko[i] ? `${x.ga}:${x.gb}` : `${x.gb}:${x.ga}`}${x.e === 1 ? ' n. V.' : x.e > 1 ? ' i. E.' : ''}`;
       }
     }
     if (ko.length % 2) next.push(ko[ko.length - 1]);

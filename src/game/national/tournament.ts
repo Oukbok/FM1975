@@ -22,7 +22,7 @@ import { SECOND_PREFIX, bracketSlots, fillSlots, hasThirdPlace, isSecondGroup, k
 
 export interface NtMatch {
   date: string; stage: string; a: string; b: string; ga: number; gb: number;
-  /** n.V. / i.E. / Golden Goal / Silver Goal (Sieger nach Elfmeterschießen in `pw`). */
+  /** n. V. / i. E. / Golden Goal / Silver Goal (Sieger nach Elfmeterschießen in `pw`). */
   extra?: 'nV' | 'iE' | 'gG' | 'sG'; pw?: string;
   /** Torschützen [Spieler-ID, Nation]. */
   scorers?: [string, string][];

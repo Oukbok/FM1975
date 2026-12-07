@@ -35,7 +35,7 @@ export interface IcEvent {
   teams: string[]; groups?: IcGroup[]; matches: IcMatch[];
   winner?: string; runnerUp?: string; note?: string;
 }
-/** Archiv: Spiele kompakt [Runde, Heim, Gast, Tore, Tore, Entscheidung 0/1 n.V./2 i.E. Heim/3 i.E. Gast, Gruppe]. */
+/** Archiv: Spiele kompakt [Runde, Heim, Gast, Tore, Tore, Entscheidung 0/1 n. V./2 i. E. Heim/3 i. E. Gast, Gruppe]. */
 export type IcArcMatch = [IcStage, string, string, number, number, number, string?];
 export interface IcArchive { season: string; key: IcKey; name: string; format: IcFormat; winner: string; runnerUp: string; score: string; note?: string; m?: IcArcMatch[]; groups?: IcGroup[] }
 export interface IcState { v: 1; season: string; events: IcEvent[]; archive: IcArchive[]; /** Landesmeister-/Meisterliga-Sieger je Saison (für Klub-WM 2000/2025). */ ecw: Record<string, string> }
@@ -321,8 +321,8 @@ function finish(g: Game, ev: IcEvent, date: string): void {
   // Ergebnis aus Sicht des Siegers („2:1 gegen …“); Hin-/Rückspiel: Gesamtstand + beide Spiele.
   const flip = ev.winner !== f.home;
   const sc = (h: number, a: number) => (flip ? `${a}:${h}` : `${h}:${a}`);
-  const score = f.st === 'L2' && l1 ? `${sc((f.hg ?? 0) + (l1.ag ?? 0), (f.ag ?? 0) + (l1.hg ?? 0))}${f.pens ? ' i.E.' : ''} (${l1.hg}:${l1.ag}, ${f.hg}:${f.ag})`
-    : `${sc(f.hg ?? 0, f.ag ?? 0)}${f.pens ? ` (${sc(f.pens[0], f.pens[1])} i.E.)` : f.aet ? ' n.V.' : ''}`;
+  const score = f.st === 'L2' && l1 ? `${sc((f.hg ?? 0) + (l1.ag ?? 0), (f.ag ?? 0) + (l1.hg ?? 0))}${f.pens ? ' i. E.' : ''} (${l1.hg}:${l1.ag}, ${f.hg}:${f.ag})`
+    : `${sc(f.hg ?? 0, f.ag ?? 0)}${f.pens ? ` (${sc(f.pens[0], f.pens[1])} i. E.)` : f.aet ? ' n. V.' : ''}`;
   addTitleRecord(g, ev.winner!, IC_TITLE[ev.key], ev.season);
   const st = icState(g);
   st.archive.push({

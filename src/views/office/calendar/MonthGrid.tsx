@@ -25,14 +25,22 @@ export function eventKind(ev: StripEvent): { k: string; code: string } {
   }
 }
 
-/** Ergebnis aus eigener Sicht („2:1“ = wir 2) und Ausgang; `result` ist „Heim:Gast“. */
-export function ownScore(ev: StripEvent): { score: string; out: 'S' | 'U' | 'N' } | null {
-  const m = ev.result?.match(/^(\d+):(\d+)/);
+/** Ergebnis aus eigener Sicht („2:1“ = wir 2) und Ausgang; `result` ist „Heim:Gast“, ggf. mit
+ *  „ n. V.“ oder „ i. E. h:a“. Nach Elfmeterschießen zählt der Ausgang des Schießens (Sieg/Niederlage i. E.). */
+export function ownScore(ev: StripEvent): { score: string; out: 'S' | 'U' | 'N'; note: '' | 'n. V.' | 'i. E.'; pens?: string } | null {
+  const m = ev.result?.match(/^(\d+):(\d+)(?: (n\. V\.)| i\. E\. (\d+):(\d+))?/);
   if (!m) return null;
-  const [h, a] = [Number(m[1]), Number(m[2])];
-  const [us, them] = ev.home === false ? [a, h] : [h, a];
-  return { score: `${us}:${them}`, out: us > them ? 'S' : us === them ? 'U' : 'N' };
+  const flip = ev.home === false;
+  const own = (h: number, a: number) => (flip ? [a, h] : [h, a]);
+  const [us, them] = own(Number(m[1]), Number(m[2]));
+  if (m[4] != null) {
+    const [pu, pt] = own(Number(m[4]), Number(m[5]));
+    return { score: `${us}:${them}`, out: pu > pt ? 'S' : 'N', note: 'i. E.', pens: `${pu}:${pt}` };
+  }
+  return { score: `${us}:${them}`, out: us > them ? 'S' : us === them ? 'U' : 'N', note: m[3] ? 'n. V.' : '' };
 }
+/** Eigenes Ergebnis mit Zusatz: „1:1 n. V.“, „1:1 i. E. 4:3“. */
+export const ownScoreText = (s: NonNullable<ReturnType<typeof ownScore>>) => `${s.score}${s.note ? ` ${s.note}` : ''}${s.pens ? ` ${s.pens}` : ''}`;
 const OUT_WORD = { S: 'Sieg', U: 'Remis', N: 'Niederlage' } as const;
 const isYouthMatch = (e: StripEvent) => e.kind === 'Jugend' && /\([HA]\)$/.test(e.line);
 const daysUntil = (from: string, to: string) => Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86_400_000);
@@ -110,7 +118,7 @@ export function MonthGrid({ g, cells, today, dayEvents, planMode, stateOf, onDay
                   {match.trophy && <TrophyMini trophy={match.trophy} />}
                 </span>
                 <span className="calx-bot">
-                  {sc ? <><span className="calx-score">{sc.score}</span><span className="calx-out-w">{OUT_WORD[sc.out]}</span></>
+                  {sc ? <><span className="calx-score">{sc.score}</span><span className="calx-out-w">{sc.note ? `${sc.note}${sc.pens ? ` ${sc.pens}` : ''}` : OUT_WORD[sc.out]}</span></>
                     : !past ? <span className="calx-out-w">{n === 0 ? 'heute' : n === 1 ? 'morgen' : `in ${n} Tagen`}</span> : null}
                 </span>
               </div>

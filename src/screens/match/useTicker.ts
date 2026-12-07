@@ -54,7 +54,7 @@ interface TickerState {
 function clockOf(sim: MatchSim): string {
   if (sim.phase === 'halftime') return 'HZ';
   if (sim.phase === 'done') return 'Ende';
-  if (sim.phase === 'shootout') return 'i.E.';
+  if (sim.phase === 'shootout') return 'i. E.';
   return sim.stoppage ? `${sim.minute}+${sim.stoppage}'` : `${sim.minute}'`;
 }
 
@@ -79,7 +79,7 @@ export function useTicker(sim: MatchSim, nar: Narrator, cfg: TickerCfg) {
     const s = ref.current;
     if (line.score) s.score = line.score;
     if (line.pens) s.pens = line.pens;
-    if (line.minute && line.minute !== 'i.E.') s.clock = line.minute;
+    if (line.minute && line.minute !== 'i. E.') s.clock = line.minute;
     if (line.seq && line.seq > s.shownSeq) s.shownSeq = line.seq;
     s.history.unshift(line);
     s.all.push(line);
