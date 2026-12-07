@@ -88,6 +88,8 @@
   --q-3: #8d97a4;   /* 55–69 */
   --q-4: #626b77;   /* < 55 */
   --bar-track: rgba(255, 255, 255, 0.06);
+  /* Spielball (components/match/MatchBall.tsx, Wahl Pascal 7.12.2026): deckend weiß, schwarze Fünfecke, Schatten */
+  --ball-white: #fbfbf8; --ball-ink: #141a28; --ball-shadow: rgba(20, 28, 50, 0.45);
   --bar-fill: #8a94a1;      /* neutraler Balken */
   --bar-fill-hi: #c9d0d9;   /* heller Balken (gute Werte) */
 

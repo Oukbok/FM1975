@@ -7,6 +7,7 @@
 import { useState, type ReactNode } from 'react';
 import ClubCrest from '../../../components/ClubCrest';
 import Icon from '../../../components/Icon';
+import MatchBall from '../../../components/match/MatchBall';
 import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
 import { pressPhoto, type PressMotif } from '../../../data/pressPhotos';
 import type { MatchEventExt } from '../../../engine/match/types';
@@ -122,7 +123,7 @@ export function EventFeed({ m, clubs, mySide, head }: { m: Match; clubs: Record<
             <div key={e.id} className={`tm-tk-row ${goal ? 'goal' : ''} ${PHASE_T.has(e.type) ? 'phase' : ''} ${side === mySide ? 'own' : 'opp'}`}>
               <span className="tm-tk-min">{e.type === 'half_time' ? 'HZ' : minLabel(e)}</span>
               <span className="tm-tk-ico">
-                {goal ? <Icon name="matchball" size={24} /> : CARD_T.has(e.type) ? <i className={`ms-card ${e.type === 'yellow_card' ? 'y' : 'r'}`} />
+                {goal ? <MatchBall size={28} className="tk" /> : CARD_T.has(e.type) ? <i className={`ms-card ${e.type === 'yellow_card' ? 'y' : 'r'}`} />
                   : e.type === 'substitution' ? <Icon name="swap" size={24} /> : e.type === 'injury' ? <Icon name="injury" size={24} />
                   : PHASE_T.has(e.type) ? <Icon name="whistle" size={24} /> : null}
               </span>
