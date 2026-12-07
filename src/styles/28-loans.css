@@ -9,3 +9,12 @@
 .ln-kv > span { color: var(--text-2); }
 .ln-kv > b { color: var(--text); text-align: right; }
 .ln-notes { margin: 8px 0 0; padding-left: 18px; color: var(--text-2); font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; gap: 6px; }
+
+/* Box Leihgespräche: gewählter Kandidat + großer Knopf (Wunsch Pascal 7.12.2026, Variante 4).
+   Feste Höhe – mit und ohne Auswahl gleich, damit die Box nicht springt. */
+.ln-pick { display: flex; flex-direction: column; gap: 4px; padding: 4px 0 14px; margin-bottom: 8px; border-bottom: 1px solid var(--border-soft); }
+.ln-pick-head { font-size: var(--fs-xs); font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--text-3); }
+.ln-pick-name.muted { color: var(--text-4); }
+.ln-pick-name { font-family: var(--font-display); font-size: 24px; font-weight: 600; color: var(--text); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ln-pick-sub { font-size: 15px; color: var(--text-3); min-height: 1.4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ln-pick .b3-xl { margin-top: 8px; }

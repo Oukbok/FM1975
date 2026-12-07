@@ -2692,6 +2692,8 @@
 [data-fs] .bud-edit-head b { font-size: var(--fs-l); }
 [data-fs] .bud-edit-head span { font-size: 20px; }
 [data-fs] .bud-tip { font-size: var(--fs-m); }
+[data-fs] .bud-foot-status { font-size: 17.6px; }
+[data-fs] .bud-foot-status b { font-size: 20px; }
 [data-fs] .bsr-name { font-size: var(--fs-m); }
 [data-fs] .bsr-val b { font-size: var(--fs-m); }
 [data-fs] .bsr-val small { font-size: var(--fs-s); }
@@ -2991,6 +2993,9 @@
 [data-fs] .ln-cond { font-size: 17.6px; }
 [data-fs] .ln-kv { font-size: var(--fs-l); }
 [data-fs] .ln-notes { font-size: 17.6px; }
+[data-fs] .ln-pick-head { font-size: var(--fs-xs); }
+[data-fs] .ln-pick-name { font-size: 24px; }
+[data-fs] .ln-pick-sub { font-size: 17.6px; }
 
 /* 28-scoutx.css */
 [data-fs] .scx-bar-n { font-size: var(--fs-s); }

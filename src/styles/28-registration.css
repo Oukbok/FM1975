@@ -68,6 +68,13 @@
 .rgm-foot .b3 { min-width: 130px; }
 
 /* Kader › Spielermeldung: Box „Meldelisten“ (views/squad/RegistrationLists.tsx) */
-.rgl-head { display: inline-flex; gap: 8px; align-items: center; }
+/* Große Meldeknöpfe unten in der Box Kaderauflagen (Wunsch Pascal 7.12.2026, Variante 6) */
+.reg-aufl .dbox-body { display: flex; flex-direction: column; }
+.reg-aufl .dbox-body > * { flex-shrink: 0; }
+.rgl-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-soft); }
+/* ab drei Wettbewerben untereinander, lange Namen mit Auslassung */
+.rgl-stack { display: grid; gap: 8px; }
+.rgl-foot .b3-xl { min-width: 0; }
+.rgl-btn-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .rgl-table td.rgl-cell { color: var(--text-4); font-size: var(--fs-s); }
 .rgl-table td.rgl-cell.on { color: var(--text-2); font-weight: 600; }

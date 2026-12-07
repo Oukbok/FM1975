@@ -4,7 +4,7 @@
 // Drei Reiter:
 //   • Ausgeliehen – deine Leihspieler (Einsätze, Minuten, Tore, Stärke seit Beginn,
 //     Bedingungen), laufende Leihgespräche, Leihkandidaten anderer Vereine mit
-//     „Leihe anfragen“ (Knopf in der Kopfzeile für den gewählten Spieler), Regeln der Saison.
+//     „Leihe anfragen“ (großer Knopf in der Box Leihgespräche für den gewählten Spieler), Regeln der Saison.
 //   • Verliehen – deine verliehenen Spieler mit Entwicklung beim Leihverein,
 //     Einsatzgarantie, Kaufoption/Kaufpflicht und Rückruf; die Leihliste und
 //     Vorschläge aus deinem Kader („Zur Leihe anbieten“).
@@ -15,6 +15,7 @@
 import { useState } from 'react';
 import { ovSpan, shownPlayer } from '../../../game/knowledge';
 import { EstValue } from '../../../components/EstValue';
+import { POSITION_NAMES_DE } from '../../../engine/positions';
 import PosBadge from '../../../components/PosBadge';
 import { CalendarEngine } from '../../../engine/calendar';
 import { expectedRole, loanStats, ROLE_DE, termsLines } from '../../../engine/loanDeal';
@@ -174,7 +175,6 @@ function AusgeliehenTab({ g, onChange }: { g: Game; onChange: () => void }) {
       <RulesBox g={g} />
       <DashBox title="Leihkandidaten" info="leihen" span={2} flush right={<span className="dbtnrow">
         <span>{cands.length} Spieler</span>
-        {selCand && <button type="button" className="b3 b3-s b3-primary" disabled={!!selBlock} title={selBlock ?? 'Verhandlungstisch öffnen'} onClick={() => ask(selCand)}>Leihe für {selCand.lastName} anfragen</button>}
       </span>}>
         {note && <div className="dnote ln-msg bad">{note}</div>}
         {cands.length ? (
@@ -182,6 +182,19 @@ function AusgeliehenTab({ g, onChange }: { g: Game; onChange: () => void }) {
         ) : <Empty icon="watchlist">Gerade bietet sich kein junger Spieler an, der bei dir spielen würde.</Empty>}
       </DashBox>
       <DashBox title="Leihgespräche" right={`${talks.length} laufend`}>
+        {/* Gewählter Kandidat mit großem Knopf (Wunsch Pascal 7.12.2026, Variante 4) */}
+        <div className="ln-pick">
+          <div className="ln-pick-head">Ausgewählter Kandidat</div>
+          {selCand ? <>
+            <div className="ln-pick-name">{selCand.fullName}</div>
+            <div className="ln-pick-sub">{POSITION_NAMES_DE[selCand.naturalPosition] ?? selCand.naturalPosition} · {g.clubs[selCand.clubId]?.name ?? ''} · Stärke <EstValue s={ovSpan(selCand, g)} /></div>
+          </> : <>
+            <div className="ln-pick-name muted">Kein Kandidat gewählt</div>
+            <div className="ln-pick-sub">Wähle links einen Leihkandidaten.</div>
+          </>}
+          <button type="button" className="b3 b3-xl b3-primary b3-wide" disabled={!selCand || !!selBlock} title={selCand ? (selBlock ?? 'Verhandlungstisch öffnen') : 'Erst einen Kandidaten wählen'}
+            onClick={() => selCand && ask(selCand)}>Leihe anfragen</button>
+        </div>
         {talks.length ? talks.map((t) => {
           const p = g.players[t.playerId];
           return (

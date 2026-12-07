@@ -32,8 +32,7 @@ export function BudgetView({ g, onChange }: { g: Game; onChange: () => void }) {
 
   return (
     <DashPage>
-      <DashBox title={`Saisonbudget ${p.season}`} info="budgetPosten" icon="finances" span={2}
-        right={<button className="b3 b3-primary" onClick={() => setOpen(true)}>Budget anpassen</button>}>
+      <DashBox title={`Saisonbudget ${p.season}`} info="budgetPosten" icon="finances" span={2}>
         <div className="bud-page-top">
           <div className="dkpis">
             <Kpi value={fmtDM(club.finances.balance)} label="Kontostand" color={club.finances.balance < 0 ? 'var(--neg)' : undefined} />
@@ -58,6 +57,10 @@ export function BudgetView({ g, onChange }: { g: Game; onChange: () => void }) {
               })}
             </tbody>
           </table>
+          <div className="bud-foot">
+            <span className="bud-foot-status">Status <b>{p.confirmed ? 'Bestätigt' : 'Vorschlag'}</b> · {p.confirmed ? 'deine Aufteilung' : 'noch nicht bestätigt'}</span>
+            <button className="b3 b3-xl b3-primary bud-foot-btn" onClick={() => setOpen(true)}>Budget anpassen</button>
+          </div>
         </div>
       </DashBox>
 
