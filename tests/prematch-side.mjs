@@ -34,14 +34,22 @@ for (const [w, h] of sizes) {
     const side = document.querySelector('.pmw-side'); if (!side) return ['keine Seitenspalte'];
     const sb = side.getBoundingClientRect();
     const errs = [];
-    const parts = ['.pm-map', '.pm-city', '.pm-about-txt', '.pm-info'].map((s) => [s, side.querySelector(s)?.getBoundingClientRect()]);
-    for (let i = 0; i < parts.length; i++) {
-      const [s, b] = parts[i]; if (!b) continue;
-      if (b.bottom > sb.bottom + 1) errs.push(`${s} ragt unten aus der Spalte`);
-      const nx = parts.slice(i + 1).find(([ns]) => ns !== '.pm-about-txt' || s !== '.pm-city');
-      if (nx?.[1] && b.bottom > nx[1].top + 1 && !(s === '.pm-city' && nx[0] === '.pm-about-txt')) errs.push(`${s} überlappt ${nx[0]}`);
+    const cards = [...side.querySelectorAll('.pm-scard')].map((el) => [el.className, el.getBoundingClientRect(), el]);
+    if (cards.length !== 3) errs.push(`${cards.length} statt 3 Papierkarten`);
+    cards.forEach(([n, b, el], i) => {
+      if (b.bottom > sb.bottom + 1) errs.push(`${n} ragt unten aus der Spalte`);
+      if (i + 1 < cards.length && b.bottom > cards[i + 1][1].top + 1) errs.push(`${n} überlappt ${cards[i + 1][0]}`);
+      for (const k of el.querySelectorAll('*')) {
+        const kb = k.getBoundingClientRect();
+        if (kb.height && kb.bottom > b.bottom + 1 && !k.closest('.pm-about-txt, svg')) { errs.push(`${n}: ${k.className || k.tagName} läuft unten heraus`); break; }
+      }
+    });
+    const mb = side.querySelector('.pm-map')?.getBoundingClientRect();
+    if (!mb || mb.height < 150) errs.push(`Karte zu klein (${Math.round(mb?.height ?? 0)} px)`);
+    for (const pin of side.querySelectorAll('.pm-pin-ring')) {
+      const pb = pin.getBoundingClientRect();
+      if (pb.left < mb.left || pb.right > mb.right || pb.top < mb.top || pb.bottom > mb.bottom) errs.push('Ortsnadel außerhalb der Karte');
     }
-    for (const el of side.querySelectorAll('.pm-info section, .pm-weather')) if (el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY === 'visible') errs.push('Wetter/Zuschauer läuft über');
     return errs;
   });
   if (r.length) { bad++; console.log(`${w}x${h}: ${r.join('; ')}`); } else console.log(`${w}x${h}: ok`);
