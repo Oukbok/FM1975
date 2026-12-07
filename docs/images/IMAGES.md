@@ -314,6 +314,6 @@ Keine eigenen Bilder: Kopf = `prematch/stadium/<epoche>-<typ>.webp` (Stadion des
 | `press/<epoche>/goal-counter_NN.webp` | Konter, Stürmer allein vor dem Torwart |
 | `press/<epoche>/goal-owngoal_NN.webp` | Eigentor, Verteidiger fälscht ab, Kopf in den Händen |
 
-Bis die Fotos da sind, nehmen die Torkarten weiter die vorhandenen Pressefotos nach Torart (`motifsFor` in `views/matchday/report/reportCards.tsx`); neue Motive dort und in `data/pressPhotos.ts` eintragen, danach `node scripts/photo-index.mjs`.
+**Vorhanden** (7.12.2026, PR „Torfotos“): alle 126 (6 Epochen × 7 Torarten × 3, `_01`–`_03`). Torart steht seit diesem PR im gespeicherten Tor-Ereignis (`MatchEventExt.how`, aus der Chance in `engine/match/finish.ts` `goalHow`); `goalPhoto` (data/pressPhotos.ts) wählt danach, Feldtore ohne erkannte Art (alte Spielstände, „Torschuss“) mischen Abstauber/Konter/Distanz. Fehlt für eine Epoche ein Torfoto, greift weiter `motifsFor` (allgemeine Pressefotos). Weitere Fassungen als `_04` … ablegen, danach `node scripts/photo-index.mjs`.
 
 Rasen-Hintergrund des Spielberichts: `report/grass.webp` (von Pascal geliefert, Rasen C; Alternativen A/B/D im Projektordner `report-grass/`), über das Token `--report-grass` in `00-base.css` austauschbar.

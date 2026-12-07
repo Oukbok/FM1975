@@ -243,7 +243,9 @@ export interface MatchReport {
 }
 
 export type MatchResultExt = MatchResult & { report?: MatchReport };
-export type MatchEventExt = MatchEvent & { stoppage?: number; xg?: number; big?: boolean };
+/** Torart eines Feldtors (nur Anzeige: Torkarten-Foto und Text im Spielbericht). Elfmeter/Eigentor stehen im Typ. */
+export type GoalHow = 'header' | 'longshot' | 'freekick' | 'tapin' | 'counter' | 'shot';
+export type MatchEventExt = MatchEvent & { stoppage?: number; xg?: number; big?: boolean; how?: GoalHow };
 
 export interface MatchOutcome {
   result: MatchResultExt;
