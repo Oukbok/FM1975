@@ -1090,6 +1090,7 @@
 [data-fs] .mib-small { font-size: var(--fs-l); }
 [data-fs] .mib-deal-t { font-size: var(--fs-xl); }
 [data-fs] .mib-deal-s { font-size: var(--fs-m); }
+[data-fs] .mib-small { font-size: 19px; }
 [data-fs] .mib-note { font-size: 17.6px; }
 
 /* 28-watchlists.css */
@@ -1524,7 +1525,6 @@
 [data-fs] .cp-card .cp-bars .tx-eff { font-size: var(--fs-m); }
 [data-fs] .cp-card-kv { font-size: var(--fs-m); }
 [data-fs] .cp-card-kv em { font-size: var(--fs-xs); }
-[data-fs] .cp-plan-btn { font-size: 17.6px; }
 [data-fs] .cp-hist-row { font-size: var(--fs-m); }
 [data-fs] .cp-hist-when { font-size: var(--fs-s); }
 [data-fs] .cp-hd-title { font-size: 24px; }
@@ -3097,6 +3097,7 @@
 [data-fs] .b3-s,
 [data-fs] .dchip.b3-s { font-size: var(--fs-m); }
 [data-fs] .b3-l { font-size: var(--fs-l); }
+[data-fs] .b3.b3-xl { font-size: 19px; }
 [data-fs] .b3-n { font-size: 0.9em; }
 [data-fs] .seg3 > button,
 [data-fs] .seg-group > .seg-btn,

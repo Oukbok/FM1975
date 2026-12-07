@@ -158,8 +158,8 @@ export function TeamTab({ g, refresh, onTab }: { g: Game; refresh: () => void; o
           </div>
           <span className="tr3-kv">Bedienung<InfoTip k="trainingBedienung" /></span>
           <div className="tr3-under-r">
-            <button className="b3 b3-s" onClick={() => onTab('long')}>Langfristig planen</button>
-            <button className="b3 b3-s" onClick={clearWeek}>Woche leeren</button>
+            <button className="b3 b3-xl" onClick={() => onTab('long')}>Langfristig planen</button>
+            <button className="b3 b3-xl" onClick={clearWeek}>Woche leeren</button>
           </div>
         </div>
       </DashBox>

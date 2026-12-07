@@ -66,7 +66,7 @@ function LoansListBox({ g, onChange }: { g: Game; onChange: () => void }) {
               <Meter label={`noch ${Math.floor(left / 12)} J. ${left % 12} M.`} value={l.paidMonths} max={l.months} text={`${Math.round((l.paidMonths / Math.max(1, l.months)) * 100)} %`} />
               {kindOf(l) !== 'fanbond' && (
                 <div className="dbtnrow">
-                  <button className={`dchip${confirm === l.id ? ' on' : ''}`} disabled={!q.ok} title={q.reason ?? ''}
+                  <button className={`b3 b3-xl b3-wide${confirm === l.id ? ' on' : ''}`} disabled={!q.ok} title={q.reason ?? ''}
                     onClick={() => { if (confirm !== l.id) { setConfirm(l.id); return; } payoffLoan(g, l.id); setConfirm(null); onChange(); }}>
                     {confirm === l.id ? `Ja, für ${fmtCompactDM(q.total)} ablösen` : `Ablösen${q.fee ? ` (+${fmtCompactDM(q.fee)} Gebühr)` : ''}`}
                   </button>
@@ -95,7 +95,7 @@ function FansBox({ g, onChange }: { g: Game; onChange: () => void }) {
       <KV k="Aussicht" v={`${chance} · bis etwa ${fmtCompactDM(a.amount)}`} />
       <KV k="Kostet Ansehen" v={`−${fmtRep(a.repCostOk)} bei Erfolg, −${fmtRep(a.repCostFail)} sonst`} color="var(--red)" />
       <div className="dbtnrow mt8">
-        <button className={`dchip${confirm === 'sp' ? ' on' : ''}`} disabled={!!a.block} title={a.block ?? ''} onClick={() => act('sp', () => askFans(g))}>
+        <button className={`b3 b3-xl b3-wide${confirm === 'sp' ? ' on' : ''}`} disabled={!!a.block} title={a.block ?? ''} onClick={() => act('sp', () => askFans(g))}>
           {confirm === 'sp' ? 'Ja, Aufruf starten' : 'Spendenaufruf starten'}
         </button>
       </div>
@@ -105,7 +105,7 @@ function FansBox({ g, onChange }: { g: Game; onChange: () => void }) {
         <KV k="Volumen · Zins" v={`${fmtCompactDM(b.volume)} · ${pct(b.rate)}`} />
         <KV k="Laufzeit" v={`${b.years} Jahre, Rückzahlung am Ende`} />
         <div className="dbtnrow mt8">
-          <button className={`dchip${confirm === 'fb' ? ' on' : ''}`} disabled={!b.ok} title={b.reason ?? ''} onClick={() => act('fb', () => issueFanBond(g))}>
+          <button className={`b3 b3-xl b3-wide${confirm === 'fb' ? ' on' : ''}`} disabled={!b.ok} title={b.reason ?? ''} onClick={() => act('fb', () => issueFanBond(g))}>
             {confirm === 'fb' ? `Ja, ${fmtCompactDM(b.volume)} ausgeben` : 'Fan-Anleihe ausgeben'}
           </button>
         </div>

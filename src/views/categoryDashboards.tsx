@@ -151,7 +151,7 @@ export function VereinDashboard({ g, onGoto, onChange, onOpenKits }: { g: Game; 
         <Meter label="Ansehen" value={myClub.reputation} text={fmtRep(myClub.reputation)} />
         <KV k="Vereinsfarben" v={<span className="dswatch"><i style={{ background: myClub.colors.primary }} /><i style={{ background: myClub.colors.secondary }} /></span>} />
         {/* Trikots & Wappen gestalten (Wunsch Pascal 6.12.2026: hier statt „Editor“ im Zahnrad-Menü) */}
-        {onOpenKits && <div className="vd-kits"><button type="button" className="b3 vd-kits-btn" onClick={onOpenKits}>Trikots & Wappen gestalten</button></div>}
+        {onOpenKits && <div className="vd-kits"><button type="button" className="b3 b3-xl b3-wide vd-kits-btn" onClick={onOpenKits}>Trikots & Wappen gestalten</button></div>}
       </DashBox>
 
       <DashBox title="Mitarbeiter" info="mitarbeiter" icon="staff" onClick={() => onGoto('staff')} right={`${fmtDM(staffCost)} / Monat`}>

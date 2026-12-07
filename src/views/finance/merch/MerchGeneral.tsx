@@ -154,9 +154,9 @@ function ItemBox({ g, club, shop, year, sel, onChange }: Props & { sel: MerchIte
           <span className="mc-order-n">{n0(q)} Stück</span>
         </div>
         <KV k={`Mengenrabatt ${volumeDiscount(q) ? `${Math.round(volumeDiscount(q) * 100)} %` : ''}`} v={fmtDMfull(orderCost(d, q, year))} />
-        <div className="dbtnrow mt8">
-          <button className="b3 b3-primary b3-s" disabled={q <= 0} onClick={() => { setNote(orderMerch(g, sel, q).text); setQty(null); onChange(); }}>Artikel kaufen</button>
-          <button className="b3 b3-s" disabled={!(st.stale > 0)} onClick={() => { setNote(disposeMerch(g, sel).text); onChange(); }}>Ladenhüter entsorgen</button>
+        <div className="b3-xl-row mc-order-acts">
+          <button className="b3 b3-xl b3-primary" disabled={q <= 0} onClick={() => { setNote(orderMerch(g, sel, q).text); setQty(null); onChange(); }}>Artikel kaufen</button>
+          <button className="b3 b3-xl" disabled={!(st.stale > 0)} onClick={() => { setNote(disposeMerch(g, sel).text); onChange(); }}>Ladenhüter entsorgen</button>
         </div>
       </>}
       {st && !avail && (st.stock + st.stale) > 0 && (

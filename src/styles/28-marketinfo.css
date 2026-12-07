@@ -103,6 +103,11 @@
 .mib-deal.navy { background: var(--navy); color: var(--navy-ink); border-color: var(--navy); }
 .mib-deal.primary:hover, .mib-deal.navy:hover { filter: brightness(1.08); }
 .mib-deal.off { background: var(--panel-2); color: var(--text-3); border-color: var(--border-soft); cursor: not-allowed; }
+/* Große Knöpfe wie Taktik-Kopf (Wunsch Pascal 7.12.2026) */
+.mib-small { height: 56px; font-size: 19px; font-weight: 600; border-radius: 6px; gap: 10px; background: var(--panel); border: 1px solid var(--navy); color: var(--navy); }
+.mib-small svg { width: 22px; height: 22px; }
+.mib-small:hover:not(:disabled):not(.on) { background: var(--panel-hover); border-color: var(--navy); }
+.mib-deal { border-radius: 6px; }
 .mib-deal:focus-visible, .mib-small:focus-visible { box-shadow: var(--focus-ring); outline: none; }
 .mib-note { flex: none; min-height: 2.7em; font-size: 15px; line-height: 1.35; color: var(--text-3); }
 
@@ -126,7 +131,6 @@
 [data-fs] .mib-tile { padding: 4px 3px; }
 [data-fs] .mib-pts { gap: 2px; }
 [data-fs] .mib-price { gap: 2px; padding-top: 6px; }
-[data-fs] .mib-small { height: var(--btn-h-s); }
 [data-fs] .mib-deal { height: 64px; }
 [data-fs] .mib-deal-s { white-space: normal; line-height: 1.1; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 [data-fs] .mib-pt:nth-child(n + 3) { display: none; }

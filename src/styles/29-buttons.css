@@ -1,7 +1,7 @@
 /* =============================================================================
    KNOPF-SYSTEM „modern“ (Wunsch Pascal: kleine orangene Kästchen ersetzen)
    – lädt nach 29-look.css, gilt im ganzen Spiel.
-   Neue Klassen:  .b3 (Knopf, Größen .b3-s / Standard / .b3-l, Zustand .on),
+   Neue Klassen:  .b3 (Knopf, Größen .b3-s / Standard / .b3-l / .b3-xl groß 56 px, Zustand .on),
                   .seg3 (Entweder-oder, Kinder <button class="on">, Look „Formular“: Kreis),
                   .rad / .chk (einzelne Entweder-oder-Option bzw. An-aus/Mehrfachauswahl: Kästchen),
                   .sel3 (Auswahlliste, ui/Select.tsx).
@@ -42,6 +42,14 @@
 }
 .b3-s, .dchip.b3-s { min-height: var(--btn-h-s); padding: 0 12px; font-size: var(--fs-m); }
 .b3-l { min-height: var(--btn-h-l); padding: 0 22px; font-size: var(--fs-l); }
+/* Großer Aktionsknopf (Wunsch Pascal 7.12.2026, wie Taktik-Kopf): 56 px, 19 px, Navy-Rahmen; Hauptaktion mit .b3-primary.
+   .b3-wide = volle Breite des Elternteils. Nur für Box-Aktionen, nie in Tabellenzeilen. */
+.b3.b3-xl { height: 56px; min-height: 56px; padding: 0 18px; gap: 10px; font-size: 19px; font-weight: 600; border-radius: 6px; justify-content: center; white-space: nowrap; }
+.b3.b3-xl:not(.b3-primary):not(.on) { background: var(--panel); border-color: var(--navy); color: var(--navy); }
+.b3.b3-xl:not(.b3-primary):not(.on):hover:not(:disabled) { background: var(--panel-hover); border-color: var(--navy); color: var(--navy); }
+.b3.b3-xl .game-icon, .b3.b3-xl svg { width: 22px; height: 22px; }
+.b3.b3-wide { width: 100%; }
+.b3-xl-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; width: 100%; }
 .b3 .game-icon, .dchip .game-icon { width: 18px; height: 18px; flex: 0 0 auto; }
 /* Primär (Hauptknopf einer Box) – einzige Stelle mit Akzentfläche */
 .b3.b3-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); font-weight: 700; }

@@ -97,12 +97,12 @@ export function ApplyBox({ g, onChange }: { g: Game; onChange: () => void }) {
 
         <div className="kra-go">
           {confirm ? <>
-            <button type="button" className="b3 b3-l b3-primary kra-main" onClick={() => { setMsg(takeCredit(g, kind, amount, years, bullet).text); setConfirm(false); onChange(); }}>
+            <button type="button" className="b3 b3-xl b3-primary kra-main" onClick={() => { setMsg(takeCredit(g, kind, amount, years, bullet).text); setConfirm(false); onChange(); }}>
               Ja, {fmtCompactDM(amount)} aufnehmen
             </button>
-            <button type="button" className="b3 b3-l" onClick={() => setConfirm(false)}>Abbrechen</button>
+            <button type="button" className="b3 b3-xl" onClick={() => setConfirm(false)}>Abbrechen</button>
           </> : (
-            <button type="button" className="b3 b3-l b3-primary kra-main" disabled={!!block || !o.ok} title={warn ?? ''} onClick={() => setConfirm(true)}>
+            <button type="button" className="b3 b3-xl b3-primary kra-main" disabled={!!block || !o.ok} title={warn ?? ''} onClick={() => setConfirm(true)}>
               Kredit über {fmtCompactDM(amount)} beantragen
             </button>
           )}
