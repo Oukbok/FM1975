@@ -32,7 +32,7 @@ export const STAGES: Grammar = {
     '{b} legt ab auf {a}.',
     '{o} steht zu hoch.',
     '{b} dribbelt an die Mittellinie.',
-    '{a} bekommt den Ball zwischen den Linien.',
+    '@2008- {a} bekommt den Ball zwischen den Linien.',
     '@2008- {a} dreht sich im Halbraum auf.',
   ],
   a_flanke: [
