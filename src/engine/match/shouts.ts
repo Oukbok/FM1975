@@ -1,56 +1,88 @@
 // =============================================================================
 // Zurufe von der Seitenlinie (nur Textmodus, nur menschlich gecoachte Teams –
 // die KI ruft nichts, ihre Balance bleibt unverändert).
-// Eine Stelle für Dauer, Abklingzeit, Wiederholungsregel und Wirkung: Engine
-// (`tacticMods` in team.ts), Textmodus (MatchPanels/Stage) und Wiki
-// (data/wikiSideline.ts) lesen alles von hier.
+// Regeln (Wunsch Pascal 6.12.2026): 12 Zurufe, je Halbzeit 3, keine Pause – ein
+// neuer Zuruf ersetzt den laufenden. Wirkung klein (kluger Einsatz ≈ +1–2 Punkte
+// je Saison), Nachteile spürbar (Kraft, Konter, Karten), Wiederholung schwächer.
+// Eine Stelle für Dauer, Kontingent, Wiederholungsregel und Wirkung: Engine
+// (`tacticMods` in team.ts), Textmodus (Seitenlinie/Stage) und Wiki
+// (data/wikiSideline.ts) lesen alles von hier. Messung: scripts/shoutbench.mjs.
 // =============================================================================
 import type { MatchSim } from './sim';
 import type { TeamState } from './state';
 import type { TacticMods } from './team';
 import type { ShoutId, Side } from './types';
 
-/** So viele Minuten wirkt ein Zuruf (Wunsch Pascal: 15 statt 10). */
+/** So viele Minuten wirkt ein Zuruf (Nachspielzeit zählt nicht mit). */
 export const SHOUT_MINUTES = 15;
-/** Ab dem Zuruf vergehen so viele Minuten bis zum nächsten (15 Wirkung + 6 Pause, wie bisher 10 + 6). */
-export const SHOUT_COOLDOWN = 21;
+/** So viele Zurufe je Halbzeit (Verlängerung zählt als eine Halbzeit). */
+export const SHOUTS_PER_HALF = 3;
 /** Jede Wiederholung desselben Zurufs unter den letzten drei kostet so viel Wirkung. */
-export const SHOUT_REPEAT_MALUS = 0.3;
+export const SHOUT_REPEAT_MALUS = 0.35;
 export const SHOUT_REPEAT_WINDOW = 3;
 /** Untergrenze der Wirkung (Anteil der normalen Stärke). */
 export const SHOUT_MIN_POWER = 0.2;
 /** Zufall je Zuruf: 0,85–1,15. */
 export const SHOUT_LUCK = 0.3;
+/** „Alles nach vorn!“ erst ab dieser Minute (und nur bei Rückstand). */
+export const SHOUT_LATE_MINUTE = 75;
 
-/** Zurufe mit Knopftext und Kurzhinweis. */
-export const SHOUT_LIST: [ShoutId, string, string][] = [
-  ['druck', 'Mehr Druck!', 'Mehr Angriffe, kostet Energie'],
-  ['ruhe', 'Ruhe reinbringen', 'Ballkontrolle, weniger Fehler'],
-  ['kompakt', 'Kompakt stehen', 'Sicherer hinten, weniger vorne'],
-  ['fluegel', 'Über die Flügel', 'Mehr Flanken und Kopfbälle'],
-  ['konzentration', 'Konzentration!', 'Weniger Fehler und Karten'],
-  ['zweikampf', 'Zweikämpfe annehmen', 'Härter, aber foulanfälliger'],
+/** Zurufe mit Knopftext, Plus und Minus (kurz, für die Zeile in der Box). */
+export const SHOUT_LIST: [ShoutId, string, string, string][] = [
+  ['druck', 'Mehr Druck!', 'Angriff, mehr Angriffe', 'Abwehr, viel Kraft'],
+  ['ruhe', 'Ruhe reinbringen', 'Ballkontrolle, weniger Fehler', 'weniger Angriffe'],
+  ['kompakt', 'Kompakt stehen', 'Abwehr, weniger Konter', 'Angriff'],
+  ['fluegel', 'Über die Flügel', 'viele Flanken', 'Ballkontrolle'],
+  ['konzentration', 'Konzentration!', 'weniger Fehler und Karten', 'etwas weniger Angriffe'],
+  ['zweikampf', 'Zweikämpfe annehmen', 'Zweikämpfe, Abwehr', 'Fouls, Rot-Risiko, Kraft'],
+  ['pressen', 'Früh stören!', 'Ballgewinne, Kontrolle', 'Konter gegen uns, viel Kraft'],
+  ['tempo', 'Tempo machen!', 'mehr Angriffe', 'mehr Fehler, Kraft'],
+  ['zeit', 'Zeit von der Uhr nehmen', 'Spiel beruhigt, Kontrolle', 'kaum Angriffe, Gelb-Risiko'],
+  ['ruhig', 'Ruhig bleiben!', 'weniger Fouls und Karten', 'Zweikämpfe'],
+  ['kopfhoch', 'Kopf hoch!', 'alles etwas besser', 'nur bei Rückstand'],
+  ['allesvorn', 'Alles nach vorn!', 'Angriff stark, viele Angriffe', 'Abwehr offen, Kraft'],
 ];
 export const shoutLabel = (id: ShoutId): string => SHOUT_LIST.find(([x]) => x === id)?.[1] ?? id;
 
 /**
- * Wirkung bei voller Stärke: Wert c → Faktor (1 + c × Stärke) auf den Mannschaftswert.
- * Reihenfolge je Zuruf = Rechenreihenfolge in `tacticMods` (jeder Wert kommt einmal vor).
+ * Wirkung bei voller Stärke: Wert c → Faktor (1 + c × Stärke) auf den Mannschaftswert (nie unter 0,1).
+ * Gemessen mit scripts/shoutbench.mjs (je 3000 Spiele 1978/1995/2020): klug eingesetzt +0,04…+0,07 Punkte
+ * je Spiel, immer derselbe Zuruf oder Zufall −0,04…−0,16 (Kraft, Konter, Karten).
  */
 export const SHOUT_FX: Record<ShoutId, [keyof TacticMods, number][]> = {
-  druck: [['att', 0.07], ['rate', 0.12], ['def', -0.03], ['drain', 0.3]],
-  ruhe: [['ctrl', 0.07], ['rate', -0.08], ['errors', -0.3], ['exposed', -0.1]],
-  kompakt: [['def', 0.07], ['att', -0.04], ['exposed', -0.15]],
-  fluegel: [['cross', 0.6], ['att', 0.02]],
-  konzentration: [['def', 0.035], ['errors', -0.45], ['cards', -0.4]],
-  zweikampf: [['duel', 0.1], ['def', 0.035], ['foul', 0.45], ['cards', 0.25]],
+  druck: [['att', 0.3], ['rate', 0.45], ['def', -0.1], ['exposed', 0.375], ['drain', 1.2]],
+  ruhe: [['ctrl', 0.25], ['errors', -0.75], ['rate', -0.375], ['att', -0.075]],
+  kompakt: [['def', 0.225], ['exposed', -0.5], ['att', -0.2], ['rate', -0.2]],
+  fluegel: [['cross', 1.5], ['att', 0.075], ['ctrl', -0.1]],
+  konzentration: [['errors', -1.125], ['cards', -1], ['def', 0.075], ['rate', -0.125]],
+  zweikampf: [['duel', 0.3], ['def', 0.1], ['foul', 1.25], ['cards', 0.875], ['injury', 0.5], ['drain', 0.36]],
+  pressen: [['ctrl', 0.175], ['def', 0.075], ['exposed', 0.5], ['foul', 0.375], ['drain', 0.96]],
+  tempo: [['rate', 0.375], ['att', 0.1], ['errors', 0.625], ['drain', 0.48]],
+  zeit: [['rate', -0.75], ['ctrl', 0.2], ['att', -0.25], ['cards', 0.75]],
+  ruhig: [['foul', -0.875], ['cards', -1.25], ['duel', -0.15]],
+  kopfhoch: [['att', 0.125], ['def', 0.125], ['ctrl', 0.125], ['errors', -0.375]],
+  allesvorn: [['att', 0.5], ['rate', 0.75], ['def', -0.3], ['exposed', 1], ['drain', 0.72]],
 };
+/** Faktor eines Zuruf-Werts bei Stärke p (nie unter 0,1). */
+export const shoutFactor = (c: number, p: number): number => Math.max(0.1, 1 + c * p);
+
+/** Halbzeit für das Kontingent: 1, 2 (ab der Pause), 3 = Verlängerung. */
+export function shoutHalf(sim: MatchSim): number {
+  if (sim.phase === 'halftime') return 2;
+  if (sim.phase === 'et_break' || sim.phase === 'et_half' || sim.period >= 3) return 3;
+  return sim.period;
+}
+/** Noch übrige Zurufe in dieser Halbzeit. */
+export function shoutsLeft(sim: MatchSim, side: Side): number {
+  const t = sim.team(side);
+  return t.shoutHalf === shoutHalf(sim) ? Math.max(0, SHOUTS_PER_HALF - t.shoutsUsed) : SHOUTS_PER_HALF;
+}
 
 /** Wie oft dieser Zuruf unter den letzten drei schon vorkam. */
 export const shoutRepeats = (t: TeamState, id: ShoutId): number =>
   t.shoutHistory.slice(-SHOUT_REPEAT_WINDOW).filter((s) => s === id).length;
 
-/** Anteil der Wirkung nach Wiederholungen (vor Kapitän und Zufall): 1, 0,7, 0,4, 0,2. */
+/** Anteil der Wirkung nach Wiederholungen (vor Kapitän und Zufall): 1, 0,65, 0,3, 0,2. */
 export const repeatFactor = (repeats: number): number => Math.max(SHOUT_MIN_POWER, 1 - repeats * SHOUT_REPEAT_MALUS);
 
 /** Führungsstärke des Kapitäns auf dem Platz (ohne Kapitän 55). */
@@ -61,16 +93,37 @@ export function captainLead(t: TeamState): number {
 /** Kapitänsfaktor: Führung 50 = 1,0; 25 = 0,9; 75 = 1,1. */
 export const leadFactor = (lead: number): number => 0.8 + lead / 250;
 
-/** Zuruf geben. false, solange der vorige noch wirkt oder die Abklingzeit läuft. */
-export function giveShout(sim: MatchSim, side: Side, id: ShoutId): boolean {
+/** Warum ein Zuruf gerade nicht geht (null = er geht). */
+export type ShoutBlock = 'phase' | 'quota' | 'lead' | 'behind' | 'late' | 'active';
+export const SHOUT_BLOCK_TEXT: Record<ShoutBlock, string> = {
+  phase: 'nicht jetzt', quota: 'keine Rufe mehr', lead: 'nur bei Führung', behind: 'nur bei Rückstand',
+  late: `ab ${SHOUT_LATE_MINUTE}. bei Rückstand`, active: 'läuft schon',
+};
+
+/** Prüft Spielphase, Kontingent und Lage (Führung/Rückstand nach Gesamtstand). */
+export function shoutBlock(sim: MatchSim, side: Side, id: ShoutId): ShoutBlock | null {
   const t = sim.team(side);
-  if (sim.phase !== 'play' && sim.phase !== 'halftime') return false;
-  if (sim.minute < t.shoutReadyAt || (t.shout && sim.minute < t.shoutUntil)) return false;
+  if (sim.phase !== 'play' && sim.phase !== 'halftime' && sim.phase !== 'et_break' && sim.phase !== 'et_half') return 'phase';
+  if (t.shout === id && sim.minute < t.shoutUntil) return 'active';
+  if (shoutsLeft(sim, side) <= 0) return 'quota';
+  const d = sim.effDiff(side);
+  if (id === 'zeit' && !(d > 0)) return 'lead';
+  if (id === 'kopfhoch' && !(d < 0)) return 'behind';
+  if (id === 'allesvorn' && (!(d < 0) || sim.minute < SHOUT_LATE_MINUTE)) return 'late';
+  return null;
+}
+
+/** Zuruf geben; ersetzt einen laufenden. false, wenn er gerade nicht geht (`shoutBlock`). */
+export function giveShout(sim: MatchSim, side: Side, id: ShoutId): boolean {
+  if (shoutBlock(sim, side, id)) return false;
+  const t = sim.team(side);
+  const half = shoutHalf(sim);
+  if (t.shoutHalf !== half) { t.shoutHalf = half; t.shoutsUsed = 0; }
+  t.shoutsUsed++;
   const repeats = shoutRepeats(t, id);
-  t.shoutPower = Math.max(SHOUT_MIN_POWER, (1 - repeats * SHOUT_REPEAT_MALUS) * leadFactor(captainLead(t)) * (1 - SHOUT_LUCK / 2 + sim.rng() * SHOUT_LUCK));
+  t.shoutPower = Math.max(SHOUT_MIN_POWER, repeatFactor(repeats) * leadFactor(captainLead(t)) * (1 - SHOUT_LUCK / 2 + sim.rng() * SHOUT_LUCK));
   t.shout = id;
   t.shoutUntil = sim.minute + SHOUT_MINUTES;
-  t.shoutReadyAt = sim.minute + SHOUT_COOLDOWN;
   t.shoutHistory.push(id);
   t.dirty = true;
   sim.emit('shout', { side, value: id, detail: repeats >= 2 ? 'stumpf' : t.shoutPower > 1 ? 'zuendet' : undefined });
@@ -84,10 +137,8 @@ export interface ShoutStatus {
   left: number;
   /** Letzte Minute mit Wirkung + 1 (Zuruf endet zu Beginn dieser Minute). */
   until: number;
-  /** Ab dieser Minute ist der nächste Zuruf möglich. */
-  readyAt: number;
-  /** Minuten bis zum nächsten Zuruf (0 = jetzt). */
-  wait: number;
+  /** Übrige Zurufe in dieser Halbzeit. */
+  remaining: number;
   /** Wirkung des aktiven Zurufs (1 = normal). */
   power: number;
 }
@@ -97,8 +148,20 @@ export function shoutStatus(sim: MatchSim, side: Side): ShoutStatus {
   const active = t.shout && sim.minute < t.shoutUntil ? t.shout : null;
   return {
     active, left: active ? t.shoutUntil - sim.minute : 0, until: t.shoutUntil,
-    readyAt: t.shoutReadyAt, wait: Math.max(0, t.shoutReadyAt - sim.minute), power: active ? t.shoutPower : 0,
+    remaining: shoutsLeft(sim, side), power: active ? t.shoutPower : 0,
   };
+}
+
+/** Zustand eines Zurufs für das Statusfeld: blau wählbar, grün aktiv, rot gesperrt, rosa wählbar mit Abschlag. */
+export type ShoutState = 'ready' | 'active' | 'blocked' | 'weak';
+export interface ShoutOption { id: ShoutId; state: ShoutState; block: ShoutBlock | null; left: number; factor: number }
+export function shoutOption(sim: MatchSim, side: Side, id: ShoutId): ShoutOption {
+  const t = sim.team(side);
+  const block = shoutBlock(sim, side, id);
+  const factor = repeatFactor(shoutRepeats(t, id));
+  if (block === 'active') return { id, state: 'active', block, left: t.shoutUntil - sim.minute, factor };
+  if (block) return { id, state: 'blocked', block, left: 0, factor };
+  return { id, state: factor < 1 ? 'weak' : 'ready', block: null, left: 0, factor };
 }
 
 /** Mannschaftswerte in Worten (Wiki, Tooltips). */
@@ -114,6 +177,6 @@ export function pctText(v: number): string {
   return `${p > 0 ? '+' : p < 0 ? '−' : '±'}${String(Math.abs(p)).replace('.', ',')} %`;
 }
 
-/** Wirkung eines Zurufs bei voller Stärke in Worten, z. B. „Angriffsstärke +7 %, …“. */
+/** Wirkung eines Zurufs bei voller Stärke in Worten, z. B. „Angriffsstärke +30 %, …“ (Faktor nie unter 0,1). */
 export const shoutFxText = (id: ShoutId): string =>
-  SHOUT_FX[id].map(([k, c]) => `${FX_LABEL[k] ?? k} ${pctText(c)}`).join(', ');
+  SHOUT_FX[id].map(([k, c]) => `${FX_LABEL[k] ?? k} ${pctText(shoutFactor(c, 1) - 1)}`).join(', ');

@@ -528,13 +528,6 @@
 [data-fs] .ms-note { font-size: 17.6px; }
 [data-fs] .ms-sec { font-size: 17.6px; }
 [data-fs] .ms-chip { font-size: 17.6px; }
-[data-fs] .ms-shout-tag { font-size: var(--fs-s); }
-[data-fs] .ms-shout-t { font-size: 17.6px; }
-[data-fs] .ms-shout-h { font-size: var(--fs-m); }
-[data-fs] .ms-stimer-txt b { font-size: 17.6px; }
-[data-fs] .ms-stimer-txt span { font-size: var(--fs-m); }
-[data-fs] .ms-sring text { font-size: 34px; }
-[data-fs] .ms-schip { font-size: var(--fs-l); }
 [data-fs] .ms-dialog-head { font-size: 30px; }
 [data-fs] .ms-dialog-p { font-size: 20px; }
 [data-fs] .ms-verdict { font-size: 44px; }
@@ -2380,6 +2373,18 @@
 [data-fs] .tm-conf-min { font-size: var(--fs-m); }
 [data-fs] .tm-conf-s { font-size: 20px; }
 [data-fs] .tm-conf-last { font-size: 17.6px; }
+[data-fs] .sl-quota-t b { font-size: 20px; }
+[data-fs] .sl-quota-t span { font-size: 17.6px; }
+[data-fs] .sl-n b { font-size: 17.6px; }
+[data-fs] .sl-n span { font-size: 17.6px; }
+[data-fs] .sl-st { font-size: 17.6px; }
+[data-fs] .sl-st small { font-size: 15.5px; }
+[data-fs] .tm-quad .tm-qfull .tm-tb-row { font-size: 17.6px; }
+[data-fs] .tm-quad .tm-qfull .tm-tb-row.head { font-size: 17.6px; }
+[data-fs] .tm-quad .tm-qfull .tm-tb-pl em { font-size: 15px; }
+[data-fs] .tm-conf-grp { font-size: var(--fs-s); }
+[data-fs] .tm-quad .tm-qstat .ms-stat-v { font-size: 17.6px; }
+[data-fs] .tm-quad .tm-qstat .ms-stat-v b { font-size: 18px; }
 
 /* 28-report.css */
 [data-fs] .mrs-t { font-size: var(--fs-2xl); }

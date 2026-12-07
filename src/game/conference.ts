@@ -111,3 +111,27 @@ export function confScore(c: ConfGame, period: number, minute: number, ended: bo
   }
   return { h: last?.h ?? 0, a: last?.a ?? 0, last };
 }
+
+const PERIOD_START = [0, 0, 45, 90, 105, 120];
+const PERIOD_END = [0, 45, 90, 105, 120, 120];
+/**
+ * Uhr eines Konferenz-Spiels (Wunsch Pascal 6.12.2026: überall Minuten, bei gleicher Anstoßzeit
+ * nah beieinander): eigene Spielminute ± 1, fest je Spiel. `label` für die Anzeige
+ * („63'“, „45+2'“, „HZ“, „Ende“), `period`/`minute` für den Stand.
+ */
+export function confClock(c: ConfGame, sim: MatchSim): { period: number; minute: number; ended: boolean; label: string } {
+  if (sim.finished || sim.period >= 3 || sim.phase === 'et_break') return { period: 2, minute: 90, ended: true, label: 'Ende' };
+  if (sim.phase === 'pre') return { period: 1, minute: 0, ended: false, label: "0'" };
+  if (sim.phase === 'halftime') return { period: 1, minute: 45, ended: false, label: 'HZ' };
+  const off = (hash(c.id) % 3) - 1;
+  const p = sim.period, lo = PERIOD_START[p], hi = PERIOD_END[p];
+  if (sim.stoppage > 0) return { period: p, minute: hi, ended: false, label: `${hi}+${Math.max(1, sim.stoppage + off)}'` };
+  const v = Math.max(lo + 1, Math.min(hi, sim.minute + off));
+  return { period: p, minute: v, ended: false, label: `${v}'` };
+}
+
+/** Stand eines Konferenz-Spiels zu seiner eigenen Uhr (`confClock`). */
+export function confNow(c: ConfGame, sim: MatchSim): { h: number; a: number; last?: ConfGoal } {
+  const k = confClock(c, sim);
+  return confScore(c, k.period, k.minute, k.ended);
+}

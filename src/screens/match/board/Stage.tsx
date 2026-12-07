@@ -153,9 +153,12 @@ function shoutSpans(evs: SimEvent[], shownSeq: number): Span[] {
   const out: Span[] = [];
   for (const ev of evs) {
     if (ev.kind !== 'shout' || ev.seq > shownSeq || !ev.side) continue;
+    // Ein neuer Zuruf ersetzt den laufenden derselben Seite: dessen Band endet hier.
+    const prev = out.filter((s) => s.side === ev.side).pop();
+    if (prev && prev.to > ev.minute) prev.to = Math.max(prev.from, ev.minute);
     out.push({ from: ev.minute, to: ev.minute + SHOUT_MINUTES, side: ev.side, label: shoutLabel(ev.value as ShoutId), seq: ev.seq });
   }
-  return out;
+  return out.filter((s) => s.to > s.from);
 }
 
 /** Symbole einer Spur so verteilen, dass sie sich nicht überdecken (Wunsch Pascal 12/2026):

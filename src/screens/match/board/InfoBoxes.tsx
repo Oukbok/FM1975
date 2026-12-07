@@ -16,7 +16,7 @@ import { cupStartYear, isV2 } from '../../../game/euroSetup';
 import type { OwnMatchInfo } from '../../../game/ownMatch';
 import type { Game } from '../../../game/state';
 import type { CupState } from '../../../types';
-import { confScore, type ConfGame } from '../../../game/conference';
+import { confClock, confNow, type ConfGame } from '../../../game/conference';
 import { posGroupClass } from '../../../ui/positionBadges';
 import { fmtGrade, gradeCls, gradeEarly } from './LineupBoard';
 import { shortNamer } from '../names';
@@ -41,7 +41,7 @@ export function findGroup(g: Game, info: OwnMatchInfo) {
 /** Tabelle vor dem Anpfiff bzw. live – Liga, Ligaphase oder Gruppe; sonst null (K.-o.-Spiel). */
 export function liveTable(g: Game, sim: MatchSim, info: OwnMatchInfo, live: boolean, conf: ConfGame[] = []): LiveTable | null {
   const [hs, as] = sim.score();
-  const now = (c: ConfGame) => confScore(c, sim.period, sim.minute, sim.finished);
+  const now = (c: ConfGame) => confNow(c, sim);
   const hId = sim.home.club.id, aId = sim.away.club.id;
   if (info.kind === 'liga') {
     const three = g.table.pointSystem === '3-point';
@@ -133,24 +133,28 @@ export function BestGrades({ sim, mySide, n = 5, onPlayer }: { sim: MatchSim; my
   );
 }
 
-/** Konferenz: die anderen Spiele desselben Spieltags mit Live-Stand, neue Tore kurz hervorgehoben. */
+/** Konferenz: die anderen Spiele desselben Spieltags mit Live-Stand und eigener Uhr, neue Tore kurz hervorgehoben. */
 export function ConferenceView({ g, sim, info, conf }: { g: Game; sim: MatchSim; info: OwnMatchInfo; conf: ConfGame[] }) {
   if (!conf.length) return <div className="tm-ev-empty">Keine weiteren Spiele zur selben Zeit ({info.competition}).</div>;
   const own = findGroup(g, info)?.gr.name;
   const name = (id: string) => g.clubs[id]?.name ?? g.euroClubs?.[id]?.name ?? id;
-  const rows = conf.map((c) => ({ c, r: confScore(c, sim.period, sim.minute, sim.finished) }))
+  const crest = (id: string) => (g.clubs[id] ? <ClubCrest club={g.clubs[id]} size={26} /> : null);
+  const rows = conf.map((c) => ({ c, r: confNow(c, sim), k: confClock(c, sim) }))
     .sort((x, y) => Number(y.c.group === own) - Number(x.c.group === own));
   const fresh = (m?: { period: number; minute: number }) => !!m && !sim.finished && m.period === Math.min(2, sim.period) && sim.minute - m.minute <= 2;
   const latest = rows.filter((x) => x.r.last).sort((x, y) => (y.r.last!.period - x.r.last!.period) || (y.r.last!.minute - x.r.last!.minute))[0];
   return (
     <div className="tm-conf">
       <div className="tm-conf-list">
-        {rows.map(({ c, r }) => (
+        {rows.map(({ c, r, k }) => (
           <div key={c.id} className={`tm-conf-row ${fresh(r.last) ? 'new' : ''}`}>
-            <span className="tm-conf-min">{c.group && c.group !== own ? c.group : r.last ? `${r.last.minute}'` : ''}</span>
+            <span className="tm-conf-min">{k.label}</span>
             <span className="tm-conf-h">{name(c.home)}</span>
+            <span className="tm-conf-c">{crest(c.home)}</span>
             <b className="tm-conf-s">{r.h}:{r.a}</b>
+            <span className="tm-conf-c">{crest(c.away)}</span>
             <span className="tm-conf-a">{name(c.away)}</span>
+            {c.group && c.group !== own && <span className="tm-conf-grp">{c.group}</span>}
           </div>
         ))}
       </div>

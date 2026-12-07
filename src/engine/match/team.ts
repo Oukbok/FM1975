@@ -15,7 +15,7 @@ import { withLayout } from '../../data/pitchGrid';
 import { getEraYear, getSkillRev, positionSuitability, sideOf } from '../positions';
 import type { MPlayer, Mentality, ShoutId, Side } from './types';
 import { NEUTRAL_RF, NEUTRAL_RU } from '../tacticRoles';
-import { SHOUT_FX } from './shouts';
+import { SHOUT_FX, shoutFactor } from './shouts';
 import { fatigueFactor } from './fatigue';
 
 /** Anzahl zwischengespeicherter Fähigkeiten je Spieler (engine/match/skills.ts). */
@@ -398,7 +398,7 @@ export function tacticMods(t: Tactics | undefined, mentality: Mentality, shout: 
   m.exposed *= 1 + mentality * 0.14;
   m.drain *= 1 + Math.abs(mentality) * 0.05;
   // Zurufe
-  if (shout && shoutPower > 0) for (const [k, c] of SHOUT_FX[shout]) (m[k] as number) *= 1 + c * shoutPower;
+  if (shout && shoutPower > 0) for (const [k, c] of SHOUT_FX[shout]) (m[k] as number) *= shoutFactor(c, shoutPower);
   // Halbzeitansprache (Faktor um 1)
   m.att *= talk; m.def *= talk; m.ctrl *= talk;
   return m;

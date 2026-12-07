@@ -1001,7 +1001,7 @@ export const INFO_TEXTS = {
   // ---------------------------------------------------------------- Textmodus
   zurufe: {
     title: 'Zurufe von der Seitenlinie',
-    text: 'Ein Zuruf wirkt 15 Minuten, der nächste ist 21 Minuten nach dem letzten möglich. Der Ring zeigt die Restzeit. Rufst du denselben Zuruf, der schon unter deinen letzten drei war, wirkt er je Wiederholung 30 % schwächer (das Etikett am Knopf zeigt es vorher). Ein führungsstarker Kapitän verstärkt jeden Zuruf.',
+    text: 'Je Halbzeit hast du drei Zurufe. Ein Zuruf wirkt 15 Minuten, ein neuer ersetzt den laufenden sofort. Das Feld rechts zeigt den Zustand: blau wählbar, grün aktiv, rot gesperrt, rosa wählbar, aber schwächer, weil du ihn gerade schon gerufen hast. Jeder Zuruf hat einen Preis, oft Kraft oder Konter gegen dich. Ein führungsstarker Kapitän verstärkt jeden Zuruf.',
     wiki: 'match-sideline',
   },
   textmodusOptionen: {

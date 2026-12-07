@@ -22,7 +22,7 @@ import { StatsPanel, TacticsPanel } from './MatchPanels';
 import { EndTab, verdictOf } from './MatchDialogs';
 import { useTicker, SPEEDS, type TextSpeed } from './useTicker';
 import { Stage } from './board/Stage';
-import { ShoutChip } from './board/ShoutTimer';
+import { SidelineBox } from './board/Sideline';
 import { TickerList } from './board/TickerList';
 import { LineupBoard } from './board/LineupBoard';
 import { OptionsBox, optOn, SpeedButtons } from './board/OptionsBox';
@@ -53,6 +53,7 @@ export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, on
   // „Langsam“ gibt es seit 12/2026 nicht mehr (Pause + 3 Stufen, Wunsch Pascal) → alte Einstellung wird „Normal“
   const [speed, setSpeed] = useState<TextSpeed>(settings.matchTextSpeed && SPEEDS.includes(settings.matchTextSpeed) ? settings.matchTextSpeed : 'normal');
   const [rtab, setRtab] = useState<RTab>('team');
+  const [btab, setBtab] = useState<'tabelle' | 'konferenz'>('tabelle');
   // Andere Spiele des Spieltags, einmal beim Anpfiff durchgerechnet (Wunsch Pascal 4.12.2026)
   const conf = useMemo(() => buildConference(g, info), [info.matchId]); // eslint-disable-line react-hooks/exhaustive-deps
   const [optsOpen, setOptsOpen] = useState(false);
@@ -124,7 +125,6 @@ export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, on
           {state.paused && !changesOpen && <span className="ms-pill">Pause</span>}
         </div>
         <div className="ms-top-r">
-          <ShoutChip sim={sim} side={side} onClick={() => setRtab('taktik')} />
           <button type="button" className="b3 b3-primary tm-change-btn" onClick={() => openChanges()} disabled={state.ended || sim.phase === 'shootout'}>
             <Icon name="swap" size={22} /> Wechsel / Taktik
           </button>
@@ -154,17 +154,25 @@ export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, on
               </div>
             </div>
             <div className="ms-panel tm-qbox">
+              <div className="tm-box-head"><span>Seitenlinie</span></div>
+              <SidelineBox sim={sim} side={side} act={act} />
+            </div>
+            <div className="ms-panel tm-qbox">
+              <div className="tm-tabs" role="tablist">
+                {([['tabelle', 'Tabelle live'], ['konferenz', 'Konferenz']] as const).map(([id, label]) => (
+                  <button key={id} role="tab" aria-selected={btab === id} className={btab === id ? 'on' : ''} onClick={() => setBtab(id)}>{label}</button>
+                ))}
+              </div>
+              {btab === 'tabelle'
+                ? <div className="tm-qbody tm-qfull"><LiveTableView g={g} sim={sim} info={info} live conf={conf} /></div>
+                : <div className="tm-qbody"><ConferenceView g={g} sim={sim} info={info} conf={conf} /></div>}
+            </div>
+            <div className="ms-panel tm-qbox">
               <div className="tm-box-head"><span>Statistik</span></div>
-              <div className="tm-pad"><StatsPanel sim={sim} /></div>
-              <RefereeBox sim={sim} info={info} bare />
-            </div>
-            <div className="ms-panel tm-qbox">
-              <div className="tm-box-head"><span>Tabelle live</span></div>
-              <div className="tm-qbody"><LiveTableView g={g} sim={sim} info={info} live window={5} conf={conf} /></div>
-            </div>
-            <div className="ms-panel tm-qbox">
-              <div className="tm-box-head"><span>Konferenz</span></div>
-              <div className="tm-qbody"><ConferenceView g={g} sim={sim} info={info} conf={conf} /></div>
+              <div className="tm-qstat">
+                <StatsPanel sim={sim} />
+                <RefereeBox sim={sim} info={info} bare />
+              </div>
             </div>
           </div>
           {state.ended ? (

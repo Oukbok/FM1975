@@ -137,6 +137,31 @@ export const SITUATIONS_MORE: Grammar = {
     '„Zeigt Biss!“, rufst du aufs Feld.', 'Du ballst die Faust: „Dagegen! Dagegen!“', '„Nicht zurückziehen, rein in die Zweikämpfe!“',
     '„Wir müssen giftiger sein!“', '„Jeder Zweikampf wird angenommen!“',
   ],
+  shout_pressen: [
+    '„Früh draufgehen! Die sollen keine Luft kriegen!“, rufst du.', 'Du zeigst nach vorn: „Schon vorne stören!“', '„Anlaufen! Sofort anlaufen!“',
+    'Du treibst deine Stürmer an: „Den Aufbau zustellen!“', '„Nicht warten – hoch attackieren!“', 'Du klatschst laut: „Pressing, Männer!“',
+    '„Lasst sie nicht in Ruhe aufbauen!“',
+  ],
+  shout_tempo: [
+    '„Tempo! Schneller spielen!“, rufst du.', 'Du wirbelst mit den Armen: „Schnell umschalten!“', '„Nicht so viel halten, direkt spielen!“',
+    'Du forderst: „Mehr Tempo im Spiel!“', '„Zack, zack – den Ball schneller machen!“', 'Du drehst die Hand im Kreis: „Schneller!“',
+  ],
+  shout_zeit: [
+    'Du zeigst auf die Uhr: „Ruhig, wir haben, was wir wollen!“', '„Lasst den Gegner laufen!“, rufst du.', 'Du gibst das Zeichen: Ball halten, Zeit runterspielen.',
+    '„Kein Risiko mehr, Ball in den eigenen Reihen!“', 'Du winkst ab: „Langsam machen!“', '„Wir müssen nichts mehr – Zeit runter!“',
+  ],
+  shout_ruhig: [
+    '„Ruhig bleiben, keine dummen Fouls!“, rufst du.', 'Du hebst beschwichtigend die Hände: „Nerven behalten!“', '„Nicht provozieren lassen!“',
+    'Du rufst deinen Verteidigern zu: „Stehen bleiben, nicht reingrätschen!“', '„Keine Karten jetzt!“', 'Du winkst ab: „Kühlen Kopf bewahren!“',
+  ],
+  shout_kopfhoch: [
+    '„Kopf hoch! Das Spiel ist noch nicht vorbei!“, rufst du.', 'Du klatschst aufmunternd: „Weiter, Männer, weiter!“', '„Nicht hängen lassen!“',
+    'Du reckst die Faust: „Wir kommen zurück!“', '„Auf geht\'s, da geht noch was!“', 'Du rufst: „Das holen wir uns wieder!“',
+  ],
+  shout_allesvorn: [
+    'Du schickst alle nach vorn: „Alles oder nichts!“', '„Raus, raus, raus! Alles nach vorne!“', 'Du winkst deine Abwehr nach vorn: „Mit aufrücken!“',
+    '„Jetzt alles riskieren!“, brüllst du.', 'Du reißt die Arme hoch: „Angriff! Alle!“', '„Hinten egal – wir brauchen das Tor!“',
+  ],
   shout_zuendet: [
     'Die Spieler klatschen sich ab und ziehen an.', 'Man sieht, wie die Elf sofort umsetzt, was du willst.', 'Ein Ruck geht durch die Mannschaft.',
     'Der Zuruf kommt genau zur richtigen Zeit.', 'Die Spieler nicken entschlossen.', 'Die Botschaft ist angekommen – die Mannschaft reagiert.',
