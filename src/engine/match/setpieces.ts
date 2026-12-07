@@ -40,7 +40,8 @@ function setPieceDelivery(sim: MatchSim, T: TeamState, O: TeamState, taker: MPla
   }
   const tgt = pickC(sim, T, 30, (m) => airRole(m, true) * sq(aerialSkill(m)), taker) ?? taker;
   const dd = pickMust(sim, O, 31, (m) => airDefRole(m) * sq(aerialSkill(m)));
-  if (!dd) return;
+  // Ticker: jede Standardsituation endet sichtbar (Wunsch Pascal 12/2026) – note() kostet keinen Zufall.
+  if (!dd) return void sim.note('attack_fail', { side: T.side, player: tgt.id, fail: 'recycle', build: sp === 'corner' ? 'ecke' : 'freistoss' });
   const adv = advantage(sim, T, O);
   // Hereingabe (Ecken/Freistöße) gegen Kopfball, Deckung der Verteidiger und Kommandos des Torwarts (traits.ts)
   const mk = dd.group === 'DEF' ? (dd.p.attributes.marking - REF.marking) * 0.25 : 0;
@@ -52,7 +53,7 @@ function setPieceDelivery(sim: MatchSim, T: TeamState, O: TeamState, taker: MPla
     shot(sim, T, O, { build: sp === 'corner' ? 'ecke' : 'flanke', type: 'header', shooter: tgt, assister: taker, q: 1 + 0.6 * (1 - p), sp, other: dd.id, why: told ? whyAerial(tgt, dd) : undefined });
     return;
   }
-  sim.note('attack_fail', { side: T.side, player: tgt.id, other: dd.id, fail: 'aerial', build: sp === 'corner' ? 'ecke' : 'freistoss', why: told ? whyAerial(dd, tgt) : undefined });
+  sim.note('attack_fail', { side: T.side, player: tgt.id, assist: taker.id, other: dd.id, fail: 'aerial', build: sp === 'corner' ? 'ecke' : 'freistoss', why: told ? whyAerial(dd, tgt) : undefined });
   // Zweiter Ball an der Strafraumgrenze
   if (rng() < 0.1) {
     const sh = pickC(sim, T, 32, (m) => (m.group === 'MID' ? 2 : 0.6) * sq(m.p.attributes.longShots));
@@ -69,7 +70,7 @@ export function corner(sim: MatchSim, T: TeamState, O: TeamState, _by?: MPlayer)
   const order = o ? [...(o[left ? 'cornerL' : 'cornerR'] ?? []), ...(o[left ? 'cornerR' : 'cornerL'] ?? [])] : [];
   const taker = bestBy(fT, [...order, T.cornerTakerId], (m) => m.p.attributes.corners ?? m.p.attributes.crossing);
   sim.emit('corner', { side: T.side, player: taker?.id });
-  if (!taker) return;
+  if (!taker) return void sim.note('attack_fail', { side: T.side, fail: 'recycle', build: 'ecke' });
   const rng = sim.rng;
   const a = taker.p.attributes;
   const q = ((a.corners ?? a.crossing) * 0.7 + a.crossing * 0.2 + a.technique * 0.1) * taker.cond;
@@ -97,10 +98,13 @@ export function freeKick(sim: MatchSim, T: TeamState, O: TeamState, _victim?: MP
   }
   if (r < 0.78) {
     const taker = bestBy(fT, [...(T.orders?.fkCross ?? []), ...(T.orders?.fkDirect ?? []), T.freeKickTakerId, T.cornerTakerId], (m) => (m.p.attributes.freeKicks ?? 50) * 0.4 + m.p.attributes.crossing * 0.6);
-    if (!taker) return;
+    if (!taker) return void sim.note('attack_fail', { side: T.side, fail: 'recycle', build: 'freistoss' });
     const a = taker.p.attributes;
     setPieceDelivery(sim, T, O, taker, ((a.freeKicks ?? 50) * 0.4 + a.crossing * 0.5 + a.technique * 0.1) * taker.cond, 'freekick');
+    return;
   }
+  // Kurz ausgeführt / quergelegt: keine Gefahr, der Ticker schließt den Freistoß trotzdem ab.
+  sim.note('attack_fail', { side: T.side, fail: 'recycle', build: 'freistoss' });
 }
 
 export function penalty(sim: MatchSim, T: TeamState, O: TeamState): void {

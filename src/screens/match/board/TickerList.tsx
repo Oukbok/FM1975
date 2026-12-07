@@ -27,14 +27,16 @@ function toBlocks(oldestFirst: Line[], pending: Line | null): Block[] {
   for (const l of oldestFirst) {
     const last = out[out.length - 1];
     if (l.score && l !== pending) score = l.score;
-    if (last && l.seq != null && last.seq === l.seq) { last.lines.push(l); last.score = score; continue; }
-    out.push({ key: l.id, seq: l.seq, minute: l.minute, score, side: l.side, evk: l.evk, lines: [l] });
+    // Szene = Ereignis samt Folge (Ecke/Freistoß/Elfmeter mit Ausgang, narrator.ts `scene`)
+    const k = l.scene ?? l.seq;
+    if (last && k != null && last.seq === k) { last.lines.push(l); last.score = score; continue; }
+    out.push({ key: l.id, seq: k, minute: l.minute, score, side: l.side, evk: l.evk, lines: [l] });
   }
   return out;
 }
 
 const isGoal = (b: Block) => b.lines.some((l) => l.kind === 'goal' && l.scorer);
-const isCard = (b: Block) => b.evk === 'card';
+const isCard = (b: Block) => b.lines.some((l) => l.evk === 'card');
 function matches(b: Block, f: TickerFilter): boolean {
   if (f === 'alles') return true;
   if (f === 'tore') return isGoal(b);
