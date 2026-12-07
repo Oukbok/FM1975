@@ -244,10 +244,19 @@
 .tm-cs-sc { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 6px; }
 .tm-cs-sc b { line-height: 1; }
 .tm-cs-min { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text); white-space: nowrap; }
-.tm-cs-stop { flex: 1 1 auto; align-self: center; margin: 0 0 8px 24px; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 8px 18px; border-radius: var(--r-m); background: var(--warn); color: var(--warn-ink); font-size: 19px; line-height: 1.3; font-weight: 500; }
-.tm-cs-stop b { font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-right: 4px; }
-.tm-cs-stop > span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.tm-cs-stop .game-icon { flex: 0 0 auto; }
+/* Grund der Unterbrechung (Wahl Pascal 12/2026, Mockup 2): Farbscheibe mit Symbol je Art, Stichwort farbig, ohne Fläche (StopNotice.tsx) */
+.tm-cs-stop { --stop-c: var(--stop-neutral); flex: 1 1 auto; align-self: center; margin: 0 0 8px 24px; min-width: 0; display: flex; align-items: center; gap: 12px; color: var(--text); font-size: 19px; line-height: 1.3; }
+.tm-cs-stop-ic { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--stop-c); color: var(--stop-ink); }
+.tm-cs-stop-tx { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tm-cs-stop-tx b { font-family: var(--font-display); font-size: 22px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--stop-c); margin-right: 10px; }
+.tm-cs-stop.stop-injuryUrgent { --stop-c: var(--stop-injury-urgent); }
+.tm-cs-stop.stop-injury { --stop-c: var(--stop-injury); }
+.tm-cs-stop.stop-red { --stop-c: var(--stop-red); }
+.tm-cs-stop.stop-red .game-icon { color: var(--card-red); }
+.tm-cs-stop.stop-coachSub { --stop-c: var(--stop-sub); }
+.tm-cs-stop.stop-behind { --stop-c: var(--stop-behind); }
+.tm-cs-stop.stop-late { --stop-c: var(--stop-late); }
+.tm-cs-stop.stop-halftime { --stop-c: var(--stop-neutral); }
 .tm-cs-body { min-height: 0; padding: 16px 36px; overflow: hidden; }
 .tm-cs-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 26px; height: 100%; min-height: 0; }
 .tm-cs-left { display: flex; flex-direction: column; min-height: 0; gap: 10px; }

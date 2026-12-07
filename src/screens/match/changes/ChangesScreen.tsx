@@ -21,11 +21,13 @@ import { TacticPane } from './MatchTactics';
 import Select from '../../../ui/Select';
 import PlayerAvatar from '../../../components/PlayerAvatar';
 import { DndGhost, useDnd } from '../useDnd';
+import { StopNotice } from './StopNotice';
+import type { StopReason } from '../board/stops';
 
 export type ChangesTab = 'aufstellung' | 'ansprache' | 'gespraeche';
 
 export function ChangesScreen({ sim, side, reason, halftime, initialTab, initialPane, autoSubs, onAutoSubs, onConfirm, onCancel, onPlayer }: {
-  sim: MatchSim; side: Side; reason: string | null; halftime: boolean;
+  sim: MatchSim; side: Side; reason: StopReason | null; halftime: boolean;
   initialTab?: ChangesTab; initialPane?: 'system' | 'taktik';
   autoSubs: boolean; onAutoSubs: (v: boolean) => void;
   /** Entwurf anwenden (läuft über act → wird erzählt) und weiter. */
@@ -104,7 +106,7 @@ export function ChangesScreen({ sim, side, reason, halftime, initialTab, initial
         <button role="tab" aria-selected={tab === 'aufstellung'} className={tab === 'aufstellung' ? 'on' : ''} onClick={() => setTab('aufstellung')}>Aufstellung</button>
         {halftime && <button role="tab" aria-selected={tab === 'ansprache'} className={tab === 'ansprache' ? 'on' : ''} onClick={() => setTab('ansprache')}>Halbzeitansprache</button>}
         <button role="tab" aria-selected={tab === 'gespraeche'} className={tab === 'gespraeche' ? 'on' : ''} onClick={() => setTab('gespraeche')}>Spielergespräche</button>
-        {reason && <div className="tm-cs-stop" role="status" title={reason}><Icon name="warn" size={26} /><span><b>Angehalten:</b> {reason}</span></div>}
+        {reason ? <StopNotice reason={reason} /> : halftime && <StopNotice reason={{ kind: 'halftime', text: 'Zeit für die Kabinenansprache' }} />}
       </div>
 
       <div className="tm-cs-body">

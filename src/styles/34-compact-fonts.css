@@ -2340,6 +2340,7 @@
 [data-fs] .tm-cs-tabs > button { font-size: 19px; }
 [data-fs] .tm-cs-min { font-size: var(--fs-2xl); }
 [data-fs] .tm-cs-stop { font-size: 19px; }
+[data-fs] .tm-cs-stop-tx b { font-size: 22px; }
 [data-fs] .tm-cs-lhead { font-size: 17.6px; }
 [data-fs] .tm-cs-lhead b { font-size: var(--fs-2xl); }
 [data-fs] .tm-cs-lhead .sel3,
