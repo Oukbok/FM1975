@@ -120,8 +120,8 @@ export function CorporateBox({ g, onChange }: { g: Game; onChange: () => void })
     if (confirm !== key) { setConfirm(key); return; }
     setMsg(fn()); setConfirm(null); onChange();
   };
-  const chip = (key: string, label: string, yes: string, fn: () => string, ok = true, title?: string) => (
-    <button key={key} className={`dchip ${confirm === key ? 'on' : ''}`} disabled={!ok} title={title ?? ''}
+  const chip = (key: string, label: string, yes: string, fn: () => string, ok = true, title?: string, big = false) => (
+    <button key={key} className={`${big ? 'b3 b3-xl b3-wide' : 'dchip'} ${confirm === key ? 'on' : ''}`} disabled={!ok} title={title ?? ''}
       onClick={(e) => { e.stopPropagation(); act(key, fn); }}>{confirm === key ? yes : label}</button>
   );
   const ext = externalShare(club);
@@ -175,7 +175,7 @@ export function CorporateBox({ g, onChange }: { g: Game; onChange: () => void })
         </>}
         <div className="dsec">Zurück zum e. V.</div>
         {(() => { const q = reintegrationQuote(g); return <>
-          <div className="dbtnrow">{chip('reint', `Rückführung beantragen · ${fmtDM(q.cost)}`, 'Ja, Mitgliederversammlung einberufen', () => reintegrate(g), q.ok, q.reason)}</div>
+          <div className="dbtnrow">{chip('reint', `Rückführung beantragen · ${fmtDM(q.cost)}`, 'Ja, Mitgliederversammlung einberufen', () => reintegrate(g), q.ok, q.reason, true)}</div>
           <div className="dnote mt8">{q.ok ? 'Der Geschäftsbetrieb geht in den Verein zurück, die Gesellschaft wird aufgelöst. Fans und Identität profitieren, Kapital über Anteile gibt es erst nach einer neuen Ausgliederung.' : q.reason}</div>
         </>; })()}
       </> : <>
@@ -183,7 +183,7 @@ export function CorporateBox({ g, onChange }: { g: Game; onChange: () => void })
         <KV k="Kapital bei Ausgliederung" v={fmtDM(out.capital)} color="var(--green)" />
         {past.map((e) => <KV key={e.since} k={`Kapitalgesellschaft ${e.since}–${e.until}`} v={`${fmtDM(e.capitalRaised)} Kapital`} />)}
         <div className="dbtnrow mt8">
-          {chip('out', 'Profibereich ausgliedern', 'Ja, Ausgliederung beantragen', () => outsource(g), out.ok)}
+          {chip('out', 'Profibereich ausgliedern', 'Ja, Ausgliederung beantragen', () => outsource(g), out.ok, undefined, true)}
         </div>
         <div className="dnote mt8">{out.ok
           ? 'Bringt einmalig Kapital und öffnet den Weg für Investor und Sponsoren als Anteilseigner. Die Saisonziele werden ehrgeiziger, traditionsbewusste Fans murren.'

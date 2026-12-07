@@ -69,3 +69,4 @@
 .mc-table td.mc-disc { padding-top: 0; padding-bottom: 0; }
 .mc-table td.mc-disc .mc-step { justify-content: flex-end; }
 .mc-table td.mc-disc .mc-step-val { min-width: 44px; text-align: center; }
+.mc-order-acts { margin-top: 14px; }
