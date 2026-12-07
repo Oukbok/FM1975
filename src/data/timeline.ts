@@ -744,7 +744,8 @@ export function timelineApplies(e: TimelineEvent, home = scopeHome, future = sco
   if (e.fictional && !future) return false;
   if (e.countries?.length && !e.countries.includes(home)) return false;
   // Die Umstellung auf drei Punkte zeigt jedes Land in seinem eigenen Jahr (synthetischer Eintrag unten).
-  if (e.effect?.pointSystem === '3-point' && seasonStartYear(e.season) !== points3Year(home)) return false;
+  // Ein Datensatz, der den Meilenstein verlegt (Editor › Chronik), gilt so, wie er dort steht.
+  if (e.effect?.pointSystem === '3-point' && seasonStartYear(e.season) === 1995 && points3Year(home) !== 1995) return false;
   return true;
 }
 

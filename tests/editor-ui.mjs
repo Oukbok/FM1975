@@ -214,7 +214,8 @@ if (lall < 600) fail(`Legenden: nur ${lall} Einträge nach „Alle zeigen“`);
 await page.locator('.ed-table thead th', { hasText: 'Sterne' }).click();
 await page.waitForTimeout(200);
 const firstStar = await page.locator('.ed-table tbody tr').first().getAttribute('data-stars');
-if (!['1', '1.5', '2', '2.5'].includes(firstStar)) fail(`Legenden: Sortierung nach Sternen beginnt mit ${firstStar}`);
+// Aufsteigend: kleinste Sterne zuerst (seit den echten Kadern 2022–2026 auch 0,5 Sterne).
+if (!(Number(firstStar) > 0 && Number(firstStar) <= 2.5)) fail(`Legenden: Sortierung nach Sternen beginnt mit ${firstStar}`);
 await page.locator('.ed-table thead th', { hasText: 'Sterne' }).click();
 await page.locator('.ed-table thead th', { hasText: 'Sterne' }).click();
 await page.waitForTimeout(200);
@@ -227,7 +228,8 @@ await page.waitForTimeout(200);
 await pickOption(page, page.locator('[data-act="legend-country"]'), 'BRA');
 await page.waitForTimeout(150);
 const braRows = await page.locator('.ed-table tbody tr').count();
-if (!braRows || braRows > 80) fail(`Legenden: Filter Land zeigt ${braRows} Zeilen`);
+// Filter wirkt: deutlich weniger als alle (echte Kader 2022–2026 bringen viele Brasilianer).
+if (!braRows || braRows > lall / 3) fail(`Legenden: Filter Land zeigt ${braRows} Zeilen`);
 await page.screenshot({ path: `${outDir}/legends-filter.png` });
 await page.locator('.ed-fcount .ed-link').click();
 await page.waitForTimeout(150);
@@ -328,7 +330,7 @@ const png = await page.screenshot({ clip: { x: 0, y: 0, width: 240, height: 300 
 await goSec(page, 'photos');
 await page.waitForTimeout(150);
 if (!await page.locator('.ed-photo-rights').count()) fail('Spielerfotos: Rechtehinweis fehlt');
-await page.locator('.ed-table-bar button:has-text("Hinzufügen")').click();
+await page.locator('[data-act="photo-new"]').click();
 await page.waitForTimeout(120);
 const pside = page.locator('.ed-photo-side');
 await pside.locator('.ed-field:has-text("Spieler (voller Name)") input').fill('Klaus Testmann');
@@ -358,6 +360,26 @@ await page.screenshot({ path: `${outDir}/legends-photo.png` });
 await goSec(page, 'photos');
 await page.waitForTimeout(150);
 if (await page.locator('.ed-table tbody tr').count() !== 2) fail('Spielerfotos: Legenden-Eintrag fehlt in der Liste');
+
+// Grafikpakete (Umbau 12/2026: Paket links, Vorschau rechts): Bild nach Vereins-ID wird erkannt.
+await goSec(page, 'graphics');
+{
+  const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('.ed-gfx-pack button:has-text("ZIP oder Bilder")')]);
+  await fc.setFiles({ name: 'muc.png', mimeType: 'image/png', buffer: png });
+  await page.waitForSelector('.ed-gfx tbody tr', { timeout: 4000 }).catch(() => fail('Grafikpakete: keine Vorschau'));
+  if (await page.locator('[data-act="gfx-apply"]').isDisabled()) fail('Grafikpakete: Bild nach Vereins-ID nicht zugeordnet');
+  await page.screenshot({ path: `${outDir}/graphics-preview.png` });
+  await page.click('.ed-gfx-prev button:has-text("Verwerfen")');
+}
+// Aufstellungen: Kästchen schalten in beiden Ansichten dieselbe Zuordnung.
+await goSec(page, 'formations');
+{
+  const box = page.locator('.ed-form-eras tbody tr').first().locator('.chk').last();
+  const was = await box.getAttribute('aria-pressed');
+  await box.click();
+  if (await box.getAttribute('aria-pressed') === was) fail('Aufstellungen: Kästchen schaltet nicht');
+  await box.click();
+}
 
 // Wettbewerbe (Wunsch Pascal): Periode wählen, umbenennen, teilen, Trophäe, Startplätze, Runde; Grenzen verschieben.
 await goSec(page, 'competitions');
@@ -397,7 +419,8 @@ await page.locator('.ed-comp-item:has-text("England")').click();
 await pickOption(page, page.locator('.ed-comp-pick'), { index: Math.max(0, (await optionsOf(page, page.locator('.ed-comp-pick'))).findIndex((o) => o.label.startsWith('1975/76'))) });
 await pickOption(page, page.locator('[data-part="super"] .ed-field:has-text("Modus") .sel3'), 'legs2');
 await page.locator('.ed-comp-list input').fill('');
-await page.locator('.ed-comp-item[data-rowid="cup"]').click();
+// Landespokal Deutschland (seit den Landespokalen je Land eigener Eintrag `cup:<land>`; `cup` = Startplatz der Pokalsieger).
+await page.locator('.ed-comp-item[data-rowid^="cup:"]:has-text("Deutschland")').first().click();
 await pickOption(page, page.locator('[data-part="cup"] .ed-field:has-text("in den Runden") .sel3'), 'n');
 await page.screenshot({ path: `${outDir}/competitions-cup.png` });
 // Trophäe zeigt das Foto der Form (Wunsch Pascal: die echten Pokalbilder wie im Spiel).
@@ -452,7 +475,7 @@ const ec = json.competitions?.ec ?? [];
 const ecP = ec.find((p) => p.name === 'Meistercup' && p.from === 1986);
 if (!ecP || ecP.from !== 1986 || ecP.trophy !== 'welt' || ecP.slots?.[0]?.[1] !== 2 || ecP.legs?.hf !== 1) fail(`Export: Wettbewerbe unvollständig (${JSON.stringify(ec.map((p) => [p.from, p.to, p.name]))})`);
 if (json.competitions?.['super:eng']?.find((p) => p.from <= 1985 && p.to >= 1985)?.superFormat !== 'legs2') fail('Export: Gipfelpokal England fehlt (englische Datei: super:eng)');
-const cupP = json.competitions?.cup?.find((p) => p.replayRounds === false);
+const cupP = Object.entries(json.competitions ?? {}).filter(([k]) => k.startsWith('cup:')).flatMap(([, v]) => v).find((p) => p.replayRounds === false);
 if (!cupP || !/^data:image\/(webp|jpeg);base64,/.test(cupP.trophyImg ?? '')) fail('Export: Landespokal (Wiederholung/Bild) fehlt');
 const pp = json.playerPhotos ?? [];
 if (pp.length !== 2 || pp[0].photos.length !== 2 || pp[0].photos[1].pose !== 'torjubel' || !pp[1].legendId || pp[1].photos[0].pose !== 'verletzung') fail(`Export: Spielerfotos unvollständig (${JSON.stringify(pp.map((x) => [x.name, x.legendId, x.photos.map((f) => f.pose)]))})`);

@@ -5,7 +5,7 @@ import { StaffRole } from '../../data/staff';
 import { MarketingArea } from '../../data/marketing';
 import { TimelineEvent } from '../../data/timeline';
 import { JsonBlock } from '../JsonBlock';
-import { Col, Explain, TableEditor } from '../TableEditor';
+import { Col, Explain } from '../TableEditor';
 import { RecordPage } from '../RecordPage';
 import { LEAGUE_GROUP, STAFF_GROUP } from '../../data/dataset/english';
 

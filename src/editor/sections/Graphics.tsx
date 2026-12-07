@@ -20,7 +20,7 @@ import { Dataset } from '../../data/dataset/schema';
 import { WORLD_COUNTRIES } from '../../data/world/countries';
 import { realClubName } from '../../data/world/index';
 import { imageToDataUrl } from '../store';
-import { Explain, SortTh, useSort } from '../TableEditor';
+import { SortTh, useSort } from '../TableEditor';
 
 export interface ClubRef { id: string; name: string; short: string; city: string; country: string; league: string; /** Landeskürzel. */ cc?: string; /** Deutscher Stammname, falls der Name in Landessprache abweicht. */ nameDe?: string }
 
@@ -254,57 +254,61 @@ export function GraphicsSection({ ds, onChange }: { ds: Dataset; onChange: () =>
   const nUse = rows.filter((r) => r.use && r.target && (overwrite || !exists(r))).length;
 
   return (
-    <div className="ed-section">
-      <Explain>Wappen für viele Vereine auf einmal: Benenne die Bilder nach dem <b>Vereinsnamen</b>, wie er im Spiel steht (<code>eng/liverpool-albion.png</code> – der Ordner mit dem Landeskürzel grenzt das Land ein; spätere Wappen mit Jahr: <code>eng/liverpool-albion@1999.png</code>), und importiere das Paket als ZIP, Ordner oder einzelne Bilder. Die KI-Wappen aus <code>bilder/wappen/</code> heißen schon so. Ganz sicher geht es mit der <b>Vereins-ID</b> (<code>eng-liverpool-rot.png</code> – IDs bleiben deutsch) oder mit einer <code>zuordnung.csv</code> (<code>datei;id</code>) im Paket; die <code>vereine.csv</code> der KI-Wappen gilt auch als Zuordnung. Vor dem Übernehmen siehst du jede Datei mit Vorschau und Ziel. Dieser Datensatz enthält {nCrests} Wappen für {clubs.length} Vereine.</Explain>
-
-      <div className="ed-sec">Exportieren</div>
-      <div className="ed-row">
-        <button className="ed-btn" data-act="gfx-csv" onClick={exportCsv}>Vereins-IDs als CSV</button>
-        <button className="ed-btn" data-act="gfx-template" onClick={exportTemplate}>Vorlage-Paket (ZIP mit Anleitung)</button>
-        <button className="ed-btn" data-act="gfx-pack" disabled={!nCrests} onClick={exportPack}>Wappen dieses Datensatzes als Grafikpaket</button>
-      </div>
-
-      <div className="ed-sec">Grafikpaket importieren</div>
-      <div className="ed-row">
-        <button className="ed-btn on" onClick={() => fileRef.current?.click()}>ZIP oder Bilder wählen</button>
-        <button className="ed-btn" onClick={() => dirRef.current?.click()}>Ordner wählen</button>
-        <label className="ed-check"><input type="checkbox" checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)} /> Vorhandene Wappen ersetzen</label>
-        {busy && <span className="ed-hint">{busy}</span>}
-        {msg && !busy && <span className="ed-hint">{msg}</span>}
-        <input ref={fileRef} type="file" multiple accept=".zip,image/*,.svg,.csv" style={{ display: 'none' }} data-act="gfx-files"
-          onChange={(e) => { const f = e.target.files; read(f).finally(() => { e.target.value = ''; }); }} />
-        <input ref={dirRef} type="file" multiple style={{ display: 'none' }} {...{ webkitdirectory: '', directory: '' } as Record<string, string>}
-          onChange={(e) => { const f = e.target.files; read(f).finally(() => { e.target.value = ''; }); }} />
-      </div>
-
-      {rows.length > 0 && <>
-        <div className="ed-row">
-          <div className="ed-tabs">
-            {([['all', `Alle ${rows.length}`], ['ok', `Zugeordnet ${rows.filter((r) => r.target).length}`], ['open', `Offen ${rows.filter((r) => !r.target).length}`]] as const).map(([k, l]) => (
-              <button key={k} className={`ed-tab ${filter === k ? 'on' : ''}`} onClick={() => setFilter(k)}>{l}</button>
-            ))}
+    <div className="ed-gfx-page">
+      <div className="ed-box ed-gfx-pack">
+        <div className="ed-box-h"><span className="ed-box-t">Wappen-Paket</span><span className="ed-box-r ed-box-l">{nCrests} Wappen · {clubs.length} Vereine</span></div>
+        <div className="ed-box-b ed-gfx-b">
+          <div className="ed-explain">Wappen für viele Vereine auf einmal: Benenne die Bilder nach dem <b>Vereinsnamen</b>, wie er im Spiel steht (<code>eng/liverpool-albion.png</code> – der Ordner mit dem Landeskürzel grenzt das Land ein; spätere Wappen mit Jahr: <code>eng/liverpool-albion@1999.png</code>), und importiere das Paket als ZIP, Ordner oder einzelne Bilder. Die KI-Wappen aus <code>bilder/wappen/</code> heißen schon so. Ganz sicher geht es mit der <b>Vereins-ID</b> (<code>eng-liverpool-rot.png</code> – IDs bleiben deutsch) oder mit einer <code>zuordnung.csv</code> (<code>datei;id</code>) im Paket; die <code>vereine.csv</code> der KI-Wappen gilt auch als Zuordnung. Vor dem Übernehmen siehst du jede Datei mit Vorschau und Ziel.</div>
+          <div className="ed-sec">Grafikpaket importieren</div>
+          <div className="ed-gfx-acts">
+            <button type="button" className="b3 b3-s b3-primary" onClick={() => fileRef.current?.click()}>ZIP oder Bilder wählen</button>
+            <button type="button" className="b3 b3-s" onClick={() => dirRef.current?.click()}>Ordner wählen</button>
+            <button type="button" className={`chk ${overwrite ? 'on' : ''}`} aria-pressed={overwrite} data-act="gfx-overwrite" onClick={() => setOverwrite(!overwrite)}>Vorhandene Wappen ersetzen</button>
+            <input ref={fileRef} type="file" multiple accept=".zip,image/*,.svg,.csv" style={{ display: 'none' }} data-act="gfx-files"
+              onChange={(e) => { const f = e.target.files; read(f).finally(() => { e.target.value = ''; }); }} />
+            <input ref={dirRef} type="file" multiple style={{ display: 'none' }} {...{ webkitdirectory: '', directory: '' } as Record<string, string>}
+              onChange={(e) => { const f = e.target.files; read(f).finally(() => { e.target.value = ''; }); }} />
           </div>
-          <button className="ed-btn on" data-act="gfx-apply" disabled={!nUse || !!busy} onClick={apply}>{nUse} Wappen übernehmen</button>
-          <button className="ed-btn" onClick={() => { for (const r of rows) URL.revokeObjectURL(r.url); setRows([]); setMsg(null); }}>Verwerfen</button>
+          {(busy || msg) && <div className="ed-note">{busy ?? msg}</div>}
+          <div className="ed-sec">Exportieren</div>
+          <div className="ed-gfx-acts">
+            <button type="button" className="b3 b3-s" data-act="gfx-csv" onClick={exportCsv}>Vereins-IDs als CSV</button>
+            <button type="button" className="b3 b3-s" data-act="gfx-template" onClick={exportTemplate}>Vorlage-Paket (ZIP mit Anleitung)</button>
+            <button type="button" className="b3 b3-s" data-act="gfx-pack" disabled={!nCrests} onClick={exportPack}>Wappen dieses Datensatzes als Grafikpaket</button>
+          </div>
         </div>
+      </div>
+      <div className="ed-box ed-gfx-prev">
+        <div className="ed-box-h"><span className="ed-box-t">Vorschau & Zuordnung</span>
+          {rows.length > 0 && (
+            <div className="ed-box-r">
+              {([['all', `Alle ${rows.length}`], ['ok', `Zugeordnet ${rows.filter((r) => r.target).length}`], ['open', `Offen ${rows.filter((r) => !r.target).length}`]] as const).map(([k, l]) => (
+                <button type="button" key={k} className={`ed-hbtn ${filter === k ? 'on' : ''}`} onClick={() => setFilter(k)}>{l}</button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="ed-box-b">
+          {!rows.length && <div className="ed-empty">Noch kein Paket gewählt. Links ein ZIP, einen Ordner oder einzelne Bilder wählen – hier erscheint jede Datei mit Vorschau und dem erkannten Verein.</div>}
+      {rows.length > 0 && <>
         <datalist id="ed-club-ids">{clubs.map((c) => <option key={c.id} value={`${c.id} — ${c.name} (${c.country})`} />)}</datalist>
-        <div className="ed-table-scroll">
-          <table className="ed-table ed-gfx">
+        <div className="ed-tscroll">
+          <table className="ed-table ed-rows ed-gfx">
             <thead><tr>
-              <th style={{ width: 40 }} />
+              <th style={{ width: 44 }} />
               <th style={{ width: 64 }}>Bild</th>
               <SortTh k="file" label="Datei" sort={st.sort} onSort={st.toggle} />
-              <SortTh k="target" label="Verein" sort={st.sort} onSort={st.toggle} style={{ minWidth: 320 }} />
+              <SortTh k="target" label="Verein" sort={st.sort} onSort={st.toggle} style={{ width: '30%' }} />
               <SortTh k="year" label="Ab Jahr" sort={st.sort} onSort={st.toggle} style={{ width: 90 }} />
-              <SortTh k="how" label="Erkannt über" sort={st.sort} onSort={st.toggle} style={{ width: 170 }} />
-              <SortTh k="exists" label="Status" sort={st.sort} onSort={st.toggle} style={{ width: 120 }} />
+              <SortTh k="how" label="Erkannt über" sort={st.sort} onSort={st.toggle} style={{ width: 120 }} />
+              <SortTh k="exists" label="Status" sort={st.sort} onSort={st.toggle} style={{ width: 90 }} />
             </tr></thead>
             <tbody>
               {shown.map((r) => {
                 const c = byId.get(r.target);
                 return (
                   <tr key={r.key} className={r.target ? '' : 'ed-gfx-open'}>
-                    <td><input type="checkbox" checked={r.use} disabled={!r.target} onChange={(e) => setRows(rows.map((x) => (x === r ? { ...x, use: e.target.checked } : x)))} /></td>
+                    <td><button type="button" className={`chk ${r.use ? 'on' : ''}`} aria-pressed={r.use} aria-label="übernehmen" disabled={!r.target} onClick={() => setRows(rows.map((x) => (x === r ? { ...x, use: !x.use } : x)))} /></td>
                     <td><img className="ed-gfx-img" src={r.url} alt="" /></td>
                     <td className="ed-gfx-file">{r.file}</td>
                     <td>
@@ -321,7 +325,13 @@ export function GraphicsSection({ ds, onChange }: { ds: Dataset; onChange: () =>
             </tbody>
           </table>
         </div>
+        <div className="ed-lfoot">
+          <button type="button" className="b3 b3-s b3-primary" data-act="gfx-apply" disabled={!nUse || !!busy} onClick={apply}>{nUse} Wappen übernehmen</button>
+          <button type="button" className="b3 b3-s" onClick={() => { for (const r of rows) URL.revokeObjectURL(r.url); setRows([]); setMsg(null); }}>Verwerfen</button>
+        </div>
       </>}
+        </div>
+      </div>
     </div>
   );
 }

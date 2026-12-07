@@ -18,6 +18,7 @@ import './styles/records.css';
 import './styles/clubs.css';
 import './styles/world.css';
 import './styles/pool.css';
+import './styles/photos.css';
 import './styles/europe.css';
 import './styles/rules.css';
 import './styles/leagues.css';
