@@ -137,3 +137,46 @@
 .thm-tabs { display: grid; grid-template-columns: minmax(0, 26fr) minmax(0, 50fr) minmax(0, 22fr); column-gap: 18px; height: 70px; margin-bottom: 0; }
 .thm-t { background: var(--panel); border: 1px solid var(--border); border-bottom: 0; border-radius: 6px 6px 0 0; display: flex; align-items: center; gap: 18px; padding: 10px 16px 6px; justify-content: space-between; box-shadow: var(--desk-shadow); }
 .tax-r4[data-hv="tabs"] .tax-cols > * { border-top-left-radius: 0; border-top-right-radius: 0; border-top: 1px dashed var(--border-soft); }
+
+/* MOCKUP breite Knöpfe (data-bv): Offensiv/Defensiv im Feld, Speichern/Laden in der Kopfkarte */
+.tax-r4[data-bv] .tsp-top { display: block; }
+.tpb { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.tpb-b { display: flex; align-items: center; justify-content: center; gap: 12px; height: 66px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text-2); cursor: pointer; font-family: var(--font-ui); padding: 0 12px; }
+.tpb-t { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+.tpb-t b { font-family: var(--font-display); font-weight: 600; font-size: 26px; text-transform: uppercase; letter-spacing: .04em; color: var(--text); }
+.tpb-t small { font-size: 15px; color: var(--text-3); }
+.tpb-b:hover { border-color: var(--text-3); }
+.thm-cols .thm-c-btn .tax-sl { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tax-r4[data-bv] .thm-cols .thm-c-btn .tax-sl-btn { height: 56px; justify-content: center; font-size: 19px; border-radius: 6px; gap: 10px; }
+.tax-r4[data-bv] .thm-cols .thm-c-btn .tax-sl-note { position: absolute; top: -22px; right: 0; }
+
+/* 1 Segment navy: verbunden, gewählt navy gefüllt */
+[data-bv="seg"] .tpb { gap: 0; border: 1px solid var(--navy); border-radius: 7px; overflow: hidden; }
+[data-bv="seg"] .tpb-b { border: 0; border-radius: 0; height: 64px; }
+[data-bv="seg"] .tpb-b + .tpb-b { border-left: 1px solid var(--navy); }
+[data-bv="seg"] .tpb-b.on { background: var(--navy); color: var(--navy-ink); }
+[data-bv="seg"] .tpb-b.on b { color: var(--navy-ink); }
+[data-bv="seg"] .tpb-b.on small { color: var(--navy-ink-2); }
+[data-bv="seg"] .thm-c-btn .tax-sl-btn { background: var(--panel); border: 1px solid var(--navy); color: var(--navy); }
+
+/* 2 Karten: getrennt, gewählt mit Navy-Rahmen und leichter Tönung */
+[data-bv="cards"] .tpb-b { height: 68px; justify-content: flex-start; padding: 0 16px; }
+[data-bv="cards"] .tpb-b.on { border-color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--navy); background: var(--surface-2, var(--panel)); color: var(--navy); }
+[data-bv="cards"] .thm-c-btn .tax-sl-btn { height: 56px; justify-content: flex-start; padding: 0 16px; border: 1px solid var(--border); background: var(--panel); color: var(--text); }
+
+/* 3 Reiter: volle Breite, aktiver Reiter mit Linie in Vereinsfarbe */
+[data-bv="tabs"] .tpb { gap: 0; border-bottom: 1px solid var(--border); }
+[data-bv="tabs"] .tpb-b { border: 0; border-radius: 0; background: transparent; height: 64px; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+[data-bv="tabs"] .tpb-b.on { border-bottom-color: var(--accent); color: var(--text); }
+[data-bv="tabs"] .tpb-b:not(.on) b { color: var(--text-3); }
+[data-bv="tabs"] .thm-c-btn .tax-sl-btn { background: var(--navy); color: var(--navy-ink); border: 0; }
+
+/* 4 Schieber: graue Spur, weißer Schieber auf der Wahl */
+[data-bv="pill"] .tpb { gap: 4px; padding: 4px; background: var(--border-soft); border-radius: 999px; }
+[data-bv="pill"] .tpb-b { border: 0; border-radius: 999px; background: transparent; height: 58px; }
+[data-bv="pill"] .tpb-b.on { background: var(--panel); box-shadow: var(--desk-shadow); }
+[data-bv="pill"] .tpb-b:not(.on) b { color: var(--text-3); }
+[data-bv="pill"] .thm-c-btn .tax-sl-btn { border-radius: 999px; background: var(--panel); border: 1px solid var(--border); }
+.tax-r4[data-bv] .thm-cols { height: 76px; }
+.tax-r4[data-bv] .thm-c-btn .tax-sl-btn svg { width: 22px; height: 22px; }
+.tpb-b svg { width: 28px; height: 28px; flex: none; }

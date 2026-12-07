@@ -95,10 +95,11 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
     });
   }, [phase, formation, tJson]); // eslint-disable-line react-hooks/exhaustive-deps
   const def = defFormationOf(t);
+  const BV = typeof localStorage !== 'undefined' ? localStorage.getItem('btnVariant') : null;
   const HV = typeof localStorage !== 'undefined' ? localStorage.getItem('headVariant') : null;
 
   return (
-    <div className="tax-page tax-r4" data-formation={formation.id} data-hv={HV || undefined}>
+    <div className="tax-page tax-r4" data-formation={formation.id} data-hv={HV || undefined} data-bv={BV || undefined}>
       {HV && HV !== 'heute' ? <TacticsHeadMock v={HV} p={{ idea: base?.name ?? 'Keine', form: formation.label, def: def?.label ?? null, cohesion: Math.round(cohesion ?? 0), saveLoad: <TacticSaveLoad g={g} t={t} year={year} set={set} />,
         wizard: <button type="button" className="b3 b3-primary tax-sl-btn" data-act="tactic-wizard" onClick={() => setWizard(true)}><Icon name="tactics" size={20} /> Neue Taktik erstellen</button> }} /> : <div className="tax-head">
         <div className="tax-head-l">
@@ -120,8 +121,14 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
       <div className="tax-cols">
         <section className="card tax-box tsp-box" aria-label="Spielfeld">
           <div className="tsp-top">
+            {BV ? <div className="tpb" role="radiogroup" aria-label="Phase">
+              {([['ball', 'Offensiv', 'matchball', 'mit Ball'], ['gegen', 'Defensiv', 'shield', 'gegen den Ball']] as const).map(([v, l, ic, sub]) => (
+                <button key={v} type="button" role="radio" aria-checked={phase === v} className={`tpb-b${phase === v ? ' on' : ''}`} onClick={() => setPhase(v)}>
+                  <Icon name={ic} size={30} /><span className="tpb-t"><b>{l}</b><small>{sub}</small></span>
+                </button>))}
+            </div> : <>
             <Seg<Phase> size="s" value={phase} onChange={setPhase} aria-label="Phase" options={[{ v: 'ball', label: 'Mit Ball' }, { v: 'gegen', label: 'Gegen den Ball' }]} />
-            <span className="tsp-f">{phase === 'ball' ? formation.label : def?.label ?? `wie mit Ball (${formation.label})`}</span>
+            <span className="tsp-f">{phase === 'ball' ? formation.label : def?.label ?? `wie mit Ball (${formation.label})`}</span></>}
           </div>
           <ShapePitch big dots={dots} onPick={setPlayer} className="tsp-pitch" />
           <div className="tsp-hint">Spieler anklicken: Rolle, Einzelanweisungen, Harmonie</div>

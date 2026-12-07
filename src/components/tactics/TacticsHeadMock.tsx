@@ -19,7 +19,7 @@ export function TacticsHeadMock({ v, p }: { v: string; p: HeadParts }) {
   );
   if (v === 'cols') return (
     <div className="thm thm-cols">
-      <div className="card thm-c"><Kv k="Mit Ball" v={p.form} /><Kv k="Gegen den Ball" v={defTxt} /></div>
+      <div className="card thm-c"><Kv k="Offensiv" v={p.form} /><Kv k="Defensiv" v={defTxt} /></div>
       <div className="card thm-c"><Kv k="Grundidee" v={p.idea} /><Room />{p.wizard}</div>
       <div className="card thm-c thm-c-btn">{p.saveLoad}</div>
     </div>

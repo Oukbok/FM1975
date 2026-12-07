@@ -25,12 +25,14 @@ await page.click('[data-act="wizard-next"]'); await page.waitForTimeout(300);
 await page.click('[data-act="wizard-next"]'); await page.waitForTimeout(300);
 await page.locator('.twz-shape:not([data-formation="wie-mit-ball"])').nth(1).click(); await page.waitForTimeout(200);
 await page.click('[data-act="tactic-apply"]'); await page.waitForTimeout(600);
-const VARS = (process.env.VARS || 'heute,strip,two,cols,tabs,navy,title').split(',');
+const BVS = (process.env.BVS || 'seg,cards,tabs,pill').split(',');
 let n = 1;
-for (const v of VARS) {
-  await page.evaluate((x) => localStorage.setItem('headVariant', x), v);
+for (const bv of BVS) {
+  await page.evaluate((x) => { localStorage.setItem('headVariant', 'cols'); localStorage.setItem('btnVariant', x); }, bv);
   await page.locator('.tn-sub-item:has-text("Aufstellung")').first().click(); await page.waitForTimeout(300);
   await page.locator('.tn-sub-item:has-text("Taktik")').click(); await page.waitForTimeout(700);
-  await page.screenshot({ path: `${out}/${n++}-${v}.png` });
+  if (await page.locator('.tpb-b').count()) { await page.locator('.tpb-b').nth(0).click(); await page.waitForTimeout(300); }
+  await page.screenshot({ path: `${out}/${n++}-${bv}.png` });
+  if (process.env.DEF) { await page.locator('.tpb-b').nth(1).click(); await page.waitForTimeout(300); await page.screenshot({ path: `${out}/${n - 1}-${bv}-defensiv.png` }); }
 }
 await browser.close(); server.close();
