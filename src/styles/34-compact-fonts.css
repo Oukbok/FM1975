@@ -2318,8 +2318,6 @@
 [data-fs] .tm-st-k { font-size: 17.6px; }
 [data-fs] .tm-tk-goal { font-size: 20px; }
 [data-fs] .tm-tk-susp { font-size: 30px; }
-[data-fs] .tm-ref-grid { font-size: 17.6px; }
-[data-fs] .tm-ref-bar em { font-size: var(--fs-m); }
 [data-fs] .tm-lt-row { font-size: 17.6px; }
 [data-fs] .tm-lt-row.head { font-size: var(--fs-m); }
 [data-fs] .tm-lt-sec { font-size: var(--fs-m); }
@@ -2373,7 +2371,6 @@
 [data-fs] .tm-lu-kv b { font-size: var(--fs-2xl); }
 [data-fs] .tm-lu-note { font-size: var(--fs-m); }
 [data-fs] .tm-lu .tm-cs-left-n { font-size: var(--fs-xl); }
-[data-fs] .tm-ref-foot > .tm-sec { font-size: var(--fs-m); }
 [data-fs] .tm-best-row { font-size: 17.6px; }
 [data-fs] .tm-conf-row { font-size: 17.6px; }
 [data-fs] .tm-conf-min { font-size: var(--fs-m); }
@@ -2385,9 +2382,6 @@
 [data-fs] .sl-n span { font-size: 17.6px; }
 [data-fs] .sl-st { font-size: 17.6px; }
 [data-fs] .sl-st small { font-size: 15.5px; }
-[data-fs] .tm-quad .tm-qfull .tm-tb-row { font-size: 17.6px; }
-[data-fs] .tm-quad .tm-qfull .tm-tb-row.head { font-size: 17.6px; }
-[data-fs] .tm-quad .tm-qfull .tm-tb-pl em { font-size: 15px; }
 [data-fs] .tm-conf-grp { font-size: var(--fs-s); }
 [data-fs] .tm-quad .tm-qstat .ms-stat-v { font-size: 17.6px; }
 [data-fs] .tm-quad .tm-qstat .ms-stat-v b { font-size: 18px; }
