@@ -18,7 +18,7 @@ export const AMBIENCE: Grammar = {
     'Das Spiel spielt sich im Mittelfeld ab.', 'Viel Kampf, wenig Glanz im Mittelfeld.', '{p} und {d} beharken sich an der Mittellinie.',
     '{tn} hat mehr vom Spiel.', 'Ein Abtasten, beide Mannschaften warten auf Fehler.', '{p} versucht es mit einem Pass in die Tiefe – abgefangen.',
     'Einwurf für {t}.', '{p} holt sich den Ball tief in der eigenen Hälfte.', 'Zweikampf um Zweikampf im Mittelkreis.',
-    '{tn} verlagert das Spiel auf die andere Seite.', 'Freistoß im Mittelfeld für {t}, schnell ausgeführt.', '{d} stört früh, {t} muss zurückspielen.',
+    '{tn} verlagert das Spiel auf die andere Seite.', '{tn} spielt sich im Mittelfeld schnell aus der Enge.', '{d} stört früh, {t} muss zurückspielen.',
     '@2008- {o} presst hoch, {t} spielt sich mit Geduld heraus.', '@-1990 Lange Bälle, zweite Bälle – ein typisches Spiel dieser Tage.',
     '{p} zieht das Tempo an.', '{p} lässt sich fallen und verteilt die Bälle.', '{tn} kontrolliert das Geschehen.',
   ],

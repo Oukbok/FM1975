@@ -6,6 +6,18 @@
 import type { Grammar } from './grammar';
 
 export const SITUATIONS_MORE: Grammar = {
+  // Jedes Foul steht seit 12/2026 im Ticker (Statistik = Ticker) – deshalb viele kurze Varianten.
+  foul: [
+    'Pfiff – {p} hat {d} gelegt.', '{p} trifft {d} am Knöchel. Foul.', 'Da war das Bein von {p} im Weg. {d} geht zu Boden.',
+    '{p} springt in {d} hinein. Der Schiedsrichter pfeift.', 'Foulspiel {p}, {d} reibt sich das Schienbein.', '{p} zupft an {d}. Pfiff.',
+    '{d} wird von {p} umgerissen.', 'Unnötig von {p}: Foul an {d} an der Mittellinie.', '{p} klammert, der Pfiff kommt sofort.',
+    'Schubser von {p} gegen {d} – Freistoß.', '{p} reklamiert, aber das war ein Foul an {d}.', '{p} geht zu ungestüm in den Zweikampf mit {d}.',
+    'Ein Stoß in den Rücken von {d} – Foul {p}.', '{p} hakt bei {d} ein. Der Unparteiische hat es gesehen.', '{d} wird gefoult, {p} entschuldigt sich.',
+    'Auf Kniehöhe – {p} erwischt {d}.', '{p} läuft {d} in die Hacken.', 'Wieder ein Foul, diesmal {p} an {d}.',
+    '{p} mit vollem Körpereinsatz gegen {d}. Zu viel, sagt der Schiedsrichter.', 'Freistoß für {o}: {p} hatte {d} festgehalten.',
+    '@-1991 {p} tritt {d} von hinten in die Beine.', '@1992- {p} zieht das taktische Foul gegen {d}.',
+    '?derby Hitzig: {p} gegen {d}, der Schiedsrichter muss pfeifen.',
+  ],
   offside: [
     'Die Fahne ist oben, {p} startet zu früh.', 'Abseits – {o} hat die Linie gut gehalten.',
   ],

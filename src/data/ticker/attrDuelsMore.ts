@@ -282,7 +282,7 @@ export const ATTR_DUELS_MORE: Grammar = {
   ],
   o_saved_reflex: [
     '{k} reißt das Bein hoch und wehrt ab!', 'Instinktiv pariert {k}!', 'Aus kurzer Distanz – {k} ist trotzdem dran!',
-    '{k} lenkt den Ball mit den Fingerspitzen über die Latte!', 'Ein Reflex, der Weltklasse ist – {k} hält!', '{k} hechtet und hält!', 'Unglaublich, wie {k} da noch hinkommt!',
+    '?ecke {k} lenkt den Ball mit den Fingerspitzen über die Latte!', 'Ein Reflex, der Weltklasse ist – {k} hält!', '{k} hechtet und hält!', 'Unglaublich, wie {k} da noch hinkommt!',
   ],
   o_saved_k1v1: [
     '{k} macht sich ganz breit, {p} schießt ihn an.', '{k} wirft sich {p} vor die Füße und hat den Ball.', '{p} gegen {k} – und {k} gewinnt!',

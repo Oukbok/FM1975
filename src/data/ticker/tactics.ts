@@ -86,7 +86,7 @@ export const TACTIC_TEXT: Grammar = {
   tac_def_def: [
     '{tn} zieht sich bei Ballverlust schnell zurück.', 'Bei {t} stehen zwei Reihen tief vor dem Strafraum.', '{tn} macht die Räume eng und wartet.',
     '{o} hat den Ball, kommt aber nicht durch den Block von {t}.', '{tn} verteidigt mit allen Mann.', 'Kompakt und tief: {tn} lässt kaum etwas zu.',
-    '{p} arbeitet weit hinten mit.', '{tn} steht dicht, {o} versucht es aus der Distanz.', 'Hinter dem Ball bei {t}: neun Mann.',
+    '{p} arbeitet weit hinten mit.', '{tn} steht dicht, {o} sucht vergeblich eine Lücke.', 'Hinter dem Ball bei {t}: neun Mann.',
     '{tn} gibt das Mittelfeld her, aber nicht den Strafraum.',
   ],
   tac_press_high: [
@@ -110,7 +110,7 @@ export const TACTIC_TEXT: Grammar = {
   tac_line_low: [
     '{tn} steht mit der Abwehr tief am eigenen Strafraum.', 'Tiefe Linie bei {t}: hinter der Kette ist kein Platz.', '{o} findet keine Räume in der Tiefe.',
     '{p} und seine Nebenleute bleiben nah am eigenen Tor.', '{tn} lässt sich weit zurückfallen.', 'Die Abwehr von {t} steht tief – {o} versucht es mit Flanken.',
-    'Kein Raum hinter der Abwehr von {t}, dafür viel davor.', '{tn} verteidigt den eigenen Strafraum.', '{o} schießt aus der zweiten Reihe, weil vorn alles dicht ist.',
+    'Kein Raum hinter der Abwehr von {t}, dafür viel davor.', '{tn} verteidigt den eigenen Strafraum.', 'Vorn ist alles dicht – {o} kommt kaum in den Strafraum.',
     'Tief und geschlossen: die Kette von {t}.',
   ],
   tac_hard: [
@@ -152,7 +152,7 @@ export const TACTIC_TEXT: Grammar = {
   tac_trap: [
     '{tn} rückt auf Kommando heraus.', 'Die Abwehr von {t} spielt auf Abseits.', '{p} hebt den Arm, die Kette rückt vor.',
     '{tn} stellt die Abseitsfalle.', '{d} muss genau timen – {tn} rückt immer wieder heraus.', 'Die Linie von {t} steht wie an der Schnur gezogen.',
-    '{tn} schiebt nach jedem Pass nach vorn.', 'Riskant: {tn} vertraut auf die Abseitsfalle.', '{o} läuft immer wieder ins Abseits.',
+    '{tn} schiebt nach jedem Pass nach vorn.', 'Riskant: {tn} vertraut auf die Abseitsfalle.', '{o} muss das Timing der Läufe genau treffen.',
     'Ein Schritt nach vorn, alle gemeinsam: {tn}.',
   ],
   tac_cpress: [

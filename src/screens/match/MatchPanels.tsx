@@ -26,16 +26,22 @@ function liveKm(sim: MatchSim, t: TeamState): number {
   return km;
 }
 
-export function StatsPanel({ sim }: { sim: MatchSim }) {
+/** `seq`: Stand nach diesem Ereignis (Textmodus: zuletzt fertig erzählte Zeile), ohne = aktueller Stand. */
+export function StatsPanel({ sim, seq }: { sim: MatchSim; seq?: number }) {
   // Balken in den Vereinsfarben (Wunsch Pascal 7.12.2026), ohne Werte auf beiden Seiten grau.
   const colors = useMemo(() => stageColors(sim.home.club, sim.away.club, 'light'), [sim.home.club, sim.away.club]);
-  const H = sim.home.stats, A = sim.away.stats, av = sim.era.stats;
+  // Zählwerte (Schüsse, Ecken, Fouls, Karten …) so weit, wie der Ticker sie erzählt hat; Ballbesitz/Pässe laufen mit.
+  const snap = seq == null ? null : sim.statsAt(seq);
+  const H = snap ? { ...sim.home.stats, ...snap.home } : sim.home.stats;
+  const A = snap ? { ...sim.away.stats, ...snap.away } : sim.away.stats;
+  const av = sim.era.stats;
+  const goals = snap ? snap.goals : sim.score();
   const possT = H.possession + A.possession || 1;
   const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
   const rows: [string, number | string, number | string, number, number][] = [];
   const add = (label: string, h: number, a: number, fmt: (v: number) => string = (v) => String(Math.round(v))) =>
     rows.push([label, fmt(h), fmt(a), h, a]);
-  add('Tore', sim.home.goals, sim.away.goals);
+  add('Tore', goals[0], goals[1]);
   if (av.xg) add('Expected Goals', H.xg, A.xg, (v) => v.toFixed(2).replace('.', ','));
   if (av.possession) add('Ballbesitz', pct(H.possession, possT), pct(A.possession, possT), (v) => `${v} %`);
   add('Torschüsse', H.shots, A.shots);

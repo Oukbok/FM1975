@@ -191,7 +191,7 @@ export const CHANCES: Grammar = {
   o_saved: [
     '{k} ist zur Stelle!', 'Gehalten! {k} taucht ab.', '{k} pariert #stark#!', '{k} fischt den Ball aus dem Eck!',
     'Reflex von {k}! Der hält!', '{k} bleibt lange stehen und hat den Ball.', '{k} wirft sich in den Schuss.',
-    'Klasse Parade von {k}!', '{k} faustet den Ball weg.', '{k} lenkt den Ball mit den Fingerspitzen um den Pfosten.',
+    'Klasse Parade von {k}!', '{k} faustet den Ball weg.', '?ecke {k} lenkt den Ball mit den Fingerspitzen um den Pfosten.',
   ],
   o_saved_penalty: ['{k} hält den Elfmeter! Er ahnt die Ecke!', 'Gehalten! {k} pariert den Strafstoß!', '{k} ist der Held! Elfmeter gehalten!'],
   o_wide: [

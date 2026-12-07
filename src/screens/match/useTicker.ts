@@ -49,6 +49,11 @@ interface TickerState {
   pendingStop: StopReason | null;
   /** Höchste bereits erzählte Ereignisnummer (Spielereignisse/Zeitleiste ohne Vorgriff). */
   shownSeq: number;
+  /**
+   * Letzte Ereignisnummer, deren Zeilen vollständig erzählt sind (Statistik ohne Vorgriff: ein Schuss
+   * zählt erst mit seinem Ausgang, eine Ecke erst mit ihrer Ansage).
+   */
+  doneSeq: number;
   timer: ReturnType<typeof setTimeout> | null;
 }
 
@@ -67,7 +72,7 @@ export function useTicker(sim: MatchSim, nar: Narrator, cfg: TickerCfg) {
   const ref = useRef<TickerState>({
     queue: [], history: [], all: [], current: null, revealing: false, score: [0, 0], pens: null, clock: "0'",
     paused: false, halftimePending: false, halftimeDone: false, ended: false, timer: null,
-    stop: null, pendingStop: null, shownSeq: 0,
+    stop: null, pendingStop: null, shownSeq: 0, doneSeq: 0,
   });
 
   const schedule = useCallback((ms: number) => {
@@ -75,6 +80,16 @@ export function useTicker(sim: MatchSim, nar: Narrator, cfg: TickerCfg) {
     if (s.timer) clearTimeout(s.timer);
     s.timer = setTimeout(() => tickRef.current(), ms);
   }, []);
+
+  /** Erzählt ist alles vor der ältesten noch wartenden Zeile; ohne wartende Zeilen alles bisher Geschehene. */
+  const settle = () => {
+    const s = ref.current;
+    let m = Infinity;
+    for (const l of s.queue) if (l.seq && l.seq < m) m = l.seq;
+    if (s.revealing && s.current?.seq && s.current.seq < m) m = s.current.seq;
+    const last = sim.events.length ? sim.events[sim.events.length - 1].seq : 0;
+    s.doneSeq = Math.max(s.doneSeq, m === Infinity ? last : m - 1);
+  };
 
   const publish = (line: Line) => {
     const s = ref.current;
@@ -85,6 +100,7 @@ export function useTicker(sim: MatchSim, nar: Narrator, cfg: TickerCfg) {
     s.history.unshift(line);
     s.all.push(line);
     if (s.history.length > 260) s.history.length = 260;
+    settle();
   };
 
   const delayFor = (line: Line) => {
@@ -108,6 +124,7 @@ export function useTicker(sim: MatchSim, nar: Narrator, cfg: TickerCfg) {
       if (why && !s.pendingStop) s.pendingStop = why;
       s.queue.push(...nar.narrate(evs));
       if (!s.queue.length) {
+        settle();
         s.clock = clockOf(sim);
         force();
         schedule(TIMING[cfgRef.current.speed].quiet);
@@ -191,6 +208,7 @@ export function useTicker(sim: MatchSim, nar: Narrator, cfg: TickerCfg) {
     }
     if (why && !sim.finished) s.stop = why;
     if (sim.events.length) s.shownSeq = sim.events[sim.events.length - 1].seq;
+    settle();
     s.score = sim.score();
     s.clock = clockOf(sim);
     s.current = s.history[0] ?? null;

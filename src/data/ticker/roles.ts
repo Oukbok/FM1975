@@ -76,7 +76,7 @@ export const ROLE_TEXT: Grammar = {
     'Nachgerückt: {p} kommt aus dem Rückraum und fordert den Ball.',
     '{p} grätscht {d} den Ball vom Fuß, dann geht er selbst nach vorn.',
     '{p} ist überall auf dem Platz. Ein unermüdlicher Arbeiter.',
-    'Ecke für {t} – auch {p} ist mit vorn, er sucht den Kopfball.',
+    'Bei hohen Bällen ist auch {p} mit vorn, er sucht den Kopfball.',
     '{p} lässt sich nicht abschütteln, er ist auch hinten zur Stelle.',
     'Die Beine von {p} werden schwer, aber er läuft weiter.',
     '{p} startet in den Strafraum, der Pass kommt nicht. Er rennt zurück.',

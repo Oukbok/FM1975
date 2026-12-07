@@ -170,8 +170,8 @@ export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, on
             <div className="ms-panel tm-qbox">
               <div className="tm-box-head"><span>Statistik</span></div>
               <div className="tm-qstat">
-                <StatsPanel sim={sim} />
-                <RefereeBox sim={sim} info={info} bare />
+                <StatsPanel sim={sim} seq={state.ended ? undefined : state.doneSeq} />
+                <RefereeBox sim={sim} info={info} bare seq={state.ended ? undefined : state.doneSeq} />
               </div>
             </div>
           </div>
