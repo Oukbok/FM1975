@@ -41,6 +41,12 @@ export function pickPhoto(kind: 'press' | 'news' | 'topics', folder: string, yea
   return null;
 }
 
+/** Torfotos je Torart (Spielbericht-Torkarten, Wunsch Pascal 6.12.2026): `press/<epoche>/goal-<art>_NN.webp`. */
+export type GoalPhotoKind = 'header' | 'longshot' | 'penalty' | 'freekick' | 'tapin' | 'counter' | 'owngoal';
+export function goalPhoto(year: number, kinds: GoalPhotoKind[], seed: string): string | null {
+  return kinds.length ? pickPhoto('press', 'press', year, kinds.map((k) => `goal-${k}`), seed) : null;
+}
+
 /** Pressefoto zu Motiven (beste zuerst gleichrangig) oder null. */
 export function pressPhoto(year: number, motifs: PressMotif[], seed: string): string | null {
   return pickPhoto('press', 'press', year, motifs.map((m) => PRESS_FILES[m]), seed);

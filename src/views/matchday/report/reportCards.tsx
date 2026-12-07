@@ -9,7 +9,7 @@ import ClubCrest from '../../../components/ClubCrest';
 import Icon from '../../../components/Icon';
 import MatchBall from '../../../components/match/MatchBall';
 import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
-import { pressPhoto, type PressMotif } from '../../../data/pressPhotos';
+import { goalPhoto, pressPhoto, type GoalPhotoKind, type PressMotif } from '../../../data/pressPhotos';
 import type { MatchEventExt } from '../../../engine/match/types';
 import type { Game } from '../../../game/state';
 import type { Club, Match } from '../../../types';
@@ -29,20 +29,32 @@ export function scorerText(g: Game, m: Match, clubId: string): string {
 }
 
 /** Motive je Torart: Elfmeter → Torwart, Kopfball → Kopfball, Eigentor → Zweikampf, sonst Schuss/Jubel. */
+/** Torfoto-Arten je Tor (eigene Torfotos je Epoche); Feldtore ohne erkannte Art nehmen Abstauber/Konter/Distanz gemischt. */
+function goalKinds(e: MatchEventExt): GoalPhotoKind[] {
+  if (e.type === 'penalty_goal') return ['penalty'];
+  if (e.type === 'own_goal') return ['owngoal'];
+  const how = e.how ?? (/kopf/i.test(e.commentary ?? '') ? 'header' : undefined);
+  if (how === 'shot' || !how) return ['tapin', 'counter', 'longshot'];
+  return [how];
+}
+
+/** Ersatz, falls für eine Epoche keine Torfotos vorliegen: allgemeine Pressefotos nach Torart. */
 function motifsFor(e: MatchEventExt): PressMotif[] {
   if (e.type === 'penalty_goal') return ['torwart'];
   if (e.type === 'own_goal') return ['zweikampf'];
-  if (/kopf/i.test(e.commentary ?? '')) return ['kopfball'];
+  if (e.how === 'header' || /kopf/i.test(e.commentary ?? '')) return ['kopfball'];
   return ['torschuss', 'torjubel'];
 }
+
+const HOW_TEXT: Record<string, string> = { header: 'Kopfball', longshot: 'Distanzschuss', freekick: 'Freistoß', tapin: 'Abstauber', counter: 'Konter', shot: 'Torschuss' };
 
 function howText(g: Game, e: MatchEventExt): string {
   if (e.type === 'penalty_goal') return 'Elfmeter';
   if (e.type === 'own_goal') return 'Eigentor';
   const a = e.secondaryPlayerId ? g.players[e.secondaryPlayerId] ?? g.youthPlayers?.[e.secondaryPlayerId] : null;
-  const head = /kopf/i.test(e.commentary ?? '');
-  if (a) return `${head ? 'Kopfball, ' : ''}Vorlage ${a.lastName}`;
-  return head ? 'Kopfball' : 'Torschuss';
+  const how = HOW_TEXT[e.how ?? (/kopf/i.test(e.commentary ?? '') ? 'header' : 'shot')];
+  if (a) return how === 'Torschuss' ? `Vorlage ${a.lastName}` : `${how}, Vorlage ${a.lastName}`;
+  return how;
 }
 
 /** Torkarten: je Tor ein Foto (fest je Spiel und Tor, keine doppelten Fotos in einem Bericht). */
@@ -62,7 +74,7 @@ export function GoalCards({ g, m, year, clubs, shots }: { g: Game; m: Match; yea
   const cards = goals.map((e) => {
     let pic: string | null = null;
     for (let k = 0; k < 6; k++) {
-      pic = pressPhoto(year, motifsFor(e), `${m.id}|${e.id}|${k}`) ?? pressPhoto(year, ['torjubel'], `${m.id}|${e.id}|${k}`);
+      pic = goalPhoto(year, goalKinds(e), `${m.id}|${e.id}|${k}`) ?? pressPhoto(year, motifsFor(e), `${m.id}|${e.id}|${k}`) ?? pressPhoto(year, ['torjubel'], `${m.id}|${e.id}|${k}`);
       if (!pic || !used.has(pic)) break;
     }
     if (pic) used.add(pic);

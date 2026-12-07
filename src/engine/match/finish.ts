@@ -19,7 +19,7 @@ import { addExperience, type XpComp } from '../experience';
 import { noteMatch, validCohesion } from '../cohesion';
 import { addPairMinutes, dayNo, validHarmony } from '../harmony';
 import { slotLinks } from './state';
-import type { LineupEntry, MatchEventExt, MatchOutcome, MatchReport, MatchResultExt, MPlayer, SimEvent, TeamStats } from './types';
+import type { GoalHow, LineupEntry, MatchEventExt, MatchOutcome, MatchReport, MatchResultExt, MPlayer, SimEvent, TeamStats } from './types';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
@@ -75,6 +75,18 @@ function storedType(ev: SimEvent): MatchEventType | null {
   }
 }
 
+/** Torart aus der Chance (Kopfball, Distanz, Freistoß, Abstauber, Konter/allein vor dem Torwart, sonst Schuss). */
+function goalHow(ev: SimEvent): GoalHow {
+  const c = ev.chance!;
+  if (c.type === 'header') return 'header';
+  if (c.type === 'freekick') return 'freekick';
+  if (c.type === 'long') return 'longshot';
+  if (c.rebound || ev.build === 'abpraller') return 'tapin';
+  if (c.type === 'counter' || c.type === 'solo' || ev.build === 'konter') return 'counter';
+  if (c.type === 'big') return ev.build === 'steilpass' || ev.build === 'dribbling' || ev.build === 'gegenpressing' ? 'counter' : 'tapin';
+  return 'shot';
+}
+
 function shortText(sim: MatchSim, ev: SimEvent): string {
   const club = ev.side ? sim.team(ev.side).club.name : '';
   const [h, a] = ev.score;
@@ -119,6 +131,7 @@ export function storedEvents(sim: MatchSim): MatchEventExt[] {
     };
     if (ev.stoppage) e.stoppage = ev.stoppage;
     if (ev.chance) { e.xg = ev.chance.xg; if (ev.chance.big) e.big = true; }
+    if (type === 'goal') e.how = goalHow(ev);
     out.push(e);
   }
   return out;
