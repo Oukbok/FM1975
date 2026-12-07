@@ -21,6 +21,7 @@
 import { datasetCrest, datasetCrestAt } from './dataset/apply';
 import { Club, Kit } from '../types';
 import { defaultCrestFor } from './defaultCrests';
+import { aiCrestFor } from './aiCrestLookup';
 
 /** Ein einzelnes Trikot-Override: entweder ein Design (Farben+Muster) ODER ein
  *  hochgeladenes Bild (Data-URL). Ist `image` gesetzt, hat es Vorrang. */
@@ -256,5 +257,5 @@ export function clearClubOverride(club: Club): void {
  * Spätere Wappen aus dem Datensatz (`crestEras`, ab Saisonbeginn des Jahres) gehen vor customCrest.
  */
 export function resolveCrestImage(club: Club): string | undefined {
-  return getClubOverrideForClub(club)?.crest ?? datasetCrestAt(club.id) ?? club.customCrest ?? datasetCrest(club.id) ?? defaultCrestFor(club.id);
+  return getClubOverrideForClub(club)?.crest ?? datasetCrestAt(club.id) ?? club.customCrest ?? datasetCrest(club.id) ?? aiCrestFor(club) ?? defaultCrestFor(club.id);
 }
