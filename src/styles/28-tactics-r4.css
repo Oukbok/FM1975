@@ -93,3 +93,47 @@
 .tpp-pitch { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .tpp-field { flex: 1; min-height: 0; display: flex; border: 1px solid var(--border-soft); border-radius: 6px; }
 .tpp-body .tax-player { min-height: 0; overflow: hidden; }
+
+/* MOCKUP Kopfzeile (TacticsHeadMock) */
+.thm { flex: none; margin: 8px 0 14px; position: relative; z-index: 6; }
+.thm .card, .thm.card { margin: 0; }
+.thm-kv { display: inline-flex; flex-direction: column; gap: 2px; min-width: 0; }
+.thm-kv .k, .thm-room .k { font-size: 11.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); }
+.thm-kv .v { font-family: var(--font-display); font-weight: 600; font-size: 22px; line-height: 1.05; text-transform: uppercase; letter-spacing: .03em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thm-kv .s { font-size: 13px; color: var(--text-2); }
+.thm-room { display: inline-flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-2); }
+.thm-room .r { display: inline-flex; align-items: center; gap: 3px; margin-right: 12px; color: var(--navy); }
+.thm-room .r + .r { }
+.thm-room { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 4px; row-gap: 4px; }
+.thm-room .k { width: 100%; }
+.thm .sep { width: 1px; align-self: stretch; background: var(--border); margin: 2px 4px; }
+.thm-btns { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+.thm .tax-sl { gap: 10px; }
+
+.thm-strip { display: flex; align-items: center; gap: 18px; padding: 10px 16px; height: 68px; box-sizing: border-box; }
+.thm-two { display: grid; grid-template-columns: minmax(0, 26fr) minmax(0, 50fr) minmax(0, 22fr); column-gap: 18px; height: 68px; }
+.thm-two > :first-child { grid-column: span 2; }
+.thm-two .thm-c { display: flex; align-items: center; gap: 18px; padding: 10px 16px; }
+.thm-c-btn { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 10px 14px; }
+.thm-cols { display: grid; grid-template-columns: minmax(0, 26fr) minmax(0, 50fr) minmax(0, 22fr); column-gap: 18px; height: 68px; }
+.thm-cols .thm-c { display: flex; align-items: center; gap: 24px; padding: 10px 16px; }
+.thm-cols .thm-c:nth-child(2) .thm-kv { flex: 1; }
+.thm-tabs .thm-t:nth-child(2) .thm-kv { flex: 1; }
+
+.thm-navy { display: flex; align-items: center; gap: 26px; padding: 10px 16px; height: 64px; box-sizing: border-box; background: var(--navy); border-radius: 6px; box-shadow: var(--desk-shadow); }
+.thm-navy .thm-kv .k, .thm-navy .thm-room .k { color: var(--navy-ink-2); }
+.thm-navy .thm-kv .v { color: var(--navy-ink); }
+.thm-navy .thm-room, .thm-navy .thm-room .r { color: var(--navy-ink); }
+
+.thm-title { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 20px; padding: 10px 16px; height: 76px; box-sizing: border-box; align-items: center; }
+.thm-big { grid-row: 1 / 3; display: flex; flex-direction: column; gap: 2px; padding-right: 20px; border-right: 1px solid var(--border); }
+.thm-big .k { font-size: 11.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); }
+.thm-big .v { font-family: var(--font-display); font-weight: 600; font-size: 34px; line-height: 1; text-transform: uppercase; letter-spacing: .02em; color: var(--text); }
+.thm-sub { grid-row: 1 / 3; display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--text-2); }
+.thm-sub span:first-child { font-family: var(--font-display); font-weight: 600; font-size: 22px; color: var(--text); }
+.thm-sub .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--text-4); }
+.thm-title .thm-btns { grid-row: 1 / 3; grid-column: 3; }
+
+.thm-tabs { display: grid; grid-template-columns: minmax(0, 26fr) minmax(0, 50fr) minmax(0, 22fr); column-gap: 18px; height: 70px; margin-bottom: 0; }
+.thm-t { background: var(--panel); border: 1px solid var(--border); border-bottom: 0; border-radius: 6px 6px 0 0; display: flex; align-items: center; gap: 18px; padding: 10px 16px 6px; justify-content: space-between; box-shadow: var(--desk-shadow); }
+.tax-r4[data-hv="tabs"] .tax-cols > * { border-top-left-radius: 0; border-top-right-radius: 0; border-top: 1px dashed var(--border-soft); }

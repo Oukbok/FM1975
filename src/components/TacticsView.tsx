@@ -38,6 +38,7 @@ import { TacticOverview } from './tactics/TacticOverview';
 import { TacticSaveLoad } from './tactics/TacticSaveLoad';
 import { tacticBaseOf } from './tactics/tacticBase';
 import { TacticWizard } from './tactics/wizard/TacticWizard';
+import { TacticsHeadMock } from './tactics/TacticsHeadMock';
 import Icon from './Icon';
 
 export default function TacticsView({ g, onChange }: { g: Game; onChange: () => void }) {
@@ -94,10 +95,12 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
     });
   }, [phase, formation, tJson]); // eslint-disable-line react-hooks/exhaustive-deps
   const def = defFormationOf(t);
+  const HV = typeof localStorage !== 'undefined' ? localStorage.getItem('headVariant') : null;
 
   return (
-    <div className="tax-page tax-r4" data-formation={formation.id}>
-      <div className="tax-head">
+    <div className="tax-page tax-r4" data-formation={formation.id} data-hv={HV || undefined}>
+      {HV && HV !== 'heute' ? <TacticsHeadMock v={HV} p={{ idea: base?.name ?? 'Keine', form: formation.label, def: def?.label ?? null, cohesion: Math.round(cohesion ?? 0), saveLoad: <TacticSaveLoad g={g} t={t} year={year} set={set} />,
+        wizard: <button type="button" className="b3 b3-primary tax-sl-btn" data-act="tactic-wizard" onClick={() => setWizard(true)}><Icon name="tactics" size={20} /> Neue Taktik erstellen</button> }} /> : <div className="tax-head">
         <div className="tax-head-l">
           <span className="tax-head-k">Grundidee</span>
           <span className="tax-head-v" data-base={base?.name ?? ''}>{base?.name ?? 'Keine'}</span>
@@ -113,7 +116,7 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
           </button>
         </div>
         <TacticSaveLoad g={g} t={t} year={year} set={set} />
-      </div>
+      </div>}
       <div className="tax-cols">
         <section className="card tax-box tsp-box" aria-label="Spielfeld">
           <div className="tsp-top">

@@ -16,6 +16,7 @@ import { tacticLimits } from '../../../engine/tacticEra';
 import { ShapePitch, againstSpots, type Dot } from '../ShapePitch';
 import { IDEA_POINTS, OWN_POINTS, ideaAdvice, ideaLevels, ideaSymbols } from '../tacticInfo';
 import { TacticSymbol } from '../TacticSymbol';
+import { IdeaSketch, IdeaSliders, IdeaWords, symbolWord } from './IdeaPreview';
 import { OWN_IDEA, PlusMinus, Sec, famOf, optLabel, type WizCtx } from './wizardShared';
 
 type Filter = 'alle' | 'empf';
@@ -62,10 +63,7 @@ export function StepIdea({ c, onIdea, onFormation }: { c: WizCtx; onIdea: (id: s
             return (
               <button key={p.id} type="button" className={`twz-idea${on ? ' on' : ''}`} data-idea={p.id} aria-pressed={on} onClick={() => onIdea(p.id)}>
                 <span className="hd"><span className={`twz-rad${on ? ' on' : ''}`} /><span className="nm">{p.name}</span>{ideas.rec.has(p.id) && <span className="twz-tag acc"><Icon name="check" size={12} />Empfohlen</span>}</span>
-                <span className="bd">
-                  <ul className="twz-ul">{IDEA_POINTS[p.id]?.map((x) => <li key={x}>{x}</li>)}</ul>
-                  <span className="sy">{ideaSymbols(p.patch, orig, year).map((s) => <TacticSymbol key={s.k} k={s.k} lv={s.lv} size={36} />)}</span>
-                </span>
+                <IdeaBody v={(typeof localStorage !== 'undefined' && localStorage.getItem('ideaVariant')) || 'sym'} id={p.id} patch={p.patch} orig={orig} year={year} />
               </button>
             );
           })}
@@ -124,3 +122,16 @@ export const Legend = () => (
 );
 
 
+
+function IdeaBody({ v, id, patch, orig, year }: { v: string; id: string; patch: InstrPatch; orig: Tactics; year: number }) {
+  const ul = <ul className="twz-ul">{IDEA_POINTS[id]?.map((x) => <li key={x}>{x}</li>)}</ul>;
+  const sy = ideaSymbols(patch, orig, year);
+  if (v === 'symlabel') return <span className={`bd iv-${v}`}>{ul}<span className="sy">{sy.map((s) => <span key={s.k} className="iv-sl"><TacticSymbol k={s.k} lv={s.lv} size={36} /><small>{symbolWord(s.k, s.lv)}</small></span>)}</span></span>;
+  if (v === 'sketch') return <span className={`bd iv-${v}`}>{ul}<IdeaSketch id={id} w={128} /></span>;
+  if (v === 'sketchbig') return <span className={`bd iv-${v}`}><IdeaSketch id={id} w={170} />{ul}</span>;
+  if (v === 'sliders') return <span className={`bd iv-${v}`}>{ul}<IdeaSliders patch={patch} base={orig} year={year} /></span>;
+  if (v === 'words') return <span className={`bd iv-${v}`}><span className="iv-col">{ul}<IdeaWords patch={patch} base={orig} year={year} /></span></span>;
+  if (v === 'sketchwords') return <span className={`bd iv-${v}`}><span className="iv-col">{ul}<IdeaWords patch={patch} base={orig} year={year} /></span><IdeaSketch id={id} w={128} /></span>;
+  if (v === 'none') return <span className={`bd iv-${v}`}>{ul}</span>;
+  return <span className="bd">{ul}<span className="sy">{sy.map((s) => <TacticSymbol key={s.k} k={s.k} lv={s.lv} size={36} />)}</span></span>;
+}
