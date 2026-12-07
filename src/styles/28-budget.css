@@ -121,7 +121,12 @@
 .bud-tip { margin: 0; color: var(--text-2); font-size: var(--fs-m); line-height: 1.45; }
 
 /* Seite Finanzen › Budget */
-.bud-page-top { display: flex; flex-direction: column; gap: 10px; }
+.bud-page-top { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+/* Fußzeile mit Status links und großem Knopf rechts, ein Drittel breit (Wunsch Pascal 7.12.2026, Variante 3) */
+.bud-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
+.bud-foot-status { font-size: 15px; color: var(--text-3); }
+.bud-foot-status b { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--text); }
+.bud-foot-btn { flex: 0 0 33%; }
 .bud-soll-bar { width: 26%; }
 .bud-soll-track { display: block; height: 8px; border-radius: var(--r-m); background: var(--bar-track); overflow: hidden; }
 .bud-soll-track > span { display: block; height: 100%; }

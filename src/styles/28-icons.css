@@ -112,7 +112,7 @@
 .hover-ring circle { fill: none; stroke-width: 2.6; }
 .hover-ring .hr-track { stroke: var(--hover-ring-track); }
 .hover-ring .hr-fill { stroke: var(--hover-ring-fill); stroke-linecap: round; stroke-dasharray: 47.2; stroke-dashoffset: 47.2; }
-.hover-ring.on .hr-fill { animation: hr-fill var(--hr-ms, 1000ms) linear forwards; }
+.hover-ring.on .hr-fill { animation: hr-fill var(--hr-ms, 700ms) linear forwards; }
 @keyframes hr-fill { to { stroke-dashoffset: 0; } }
 /* Box-Kopf-Erklärung: Ziel eines klickbaren Kopfs als letzte Zeile (ui/DashPage.tsx DashHead) */
 .itip-extra { margin-top: 6px; color: var(--text); font-weight: 600; }

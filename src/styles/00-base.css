@@ -96,6 +96,9 @@
   --yellow: #d7b45e;
   --card-yellow: #f2c81e;   /* Gelbe Karte (Symbol der Sperre) */
   --card-red: #d8262f;      /* Rote Karte */
+  /* Textmodus: Grund der Spielunterbrechung, Farbscheibe je Art (StopNotice.tsx) */
+  --stop-injury-urgent: #a51f2b; --stop-injury: #c4452f; --stop-red: #33383f; --stop-sub: #2b5f8f;
+  --stop-behind: #b8611c; --stop-late: #1c3358; --stop-neutral: #5e6774; --stop-ink: #ffffff;
   --orange: #d98a5b;
   /* Bandenwerbung (28-sponsor.css): Hinweis „frei“ auf leerer Bande */
   --board-free-text: rgba(238, 241, 245, 0.7); --board-free-text-wood: #2a2f37; --board-free-text-led: #6c7685;

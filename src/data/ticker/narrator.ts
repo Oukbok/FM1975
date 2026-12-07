@@ -84,6 +84,19 @@ export interface Line {
   scorerId?: string;
   /** Gefahr der Szene für das Chancen-Meter (1 Aufbau, 2 gefährlich, 3 Abschluss/Großchance). */
   danger?: 1 | 2 | 3;
+  /** Szene, zu der die Zeile gehört (Ecke/Freistoß/Elfmeter samt Ausgang = ein Block); sonst `seq`. */
+  scene?: number;
+  /** Zeile eröffnet eine Szene (Ecke, Freistoß, Aufbau), die sichtbar enden muss. */
+  open?: true;
+  /** Zeile schließt die Szene ab (geklärt, verpufft, Abschluss mit Ausgang). */
+  end?: true;
+}
+
+/** Folge-Ereignis einer Standardsituation (Ausgang von Ecke, Freistoß, Elfmeter). */
+function setFollow(ev: SimEvent): boolean {
+  if (ev.kind === 'attack_fail') return ev.build === 'ecke' || ev.build === 'freistoss';
+  if (ev.kind === 'chance') return !!ev.chance?.sp || ev.build === 'ecke' || ev.build === 'freistoss' || ev.build === 'elfer';
+  return false;
 }
 
 /** Namensmarkierung im Text (nur mit `markup`): \uE000id\uE001Name\uE002 – die Oberfläche färbt sie je Team. */
@@ -218,9 +231,16 @@ export class Narrator {
   /** Alle Ereignisse einer Minute erzählen. */
   narrate(evs: SimEvent[]): Line[] {
     const out: (Line | null)[] = [];
+    // Laufende Standardsituation (Wunsch Pascal 12/2026): Ecke/Freistoß/Elfmeter und ihr Ausgang stehen in
+    // einem Block, und jede begonnene Szene endet sichtbar (geklärt, verpufft, Abschluss).
+    let scene: { seq: number; side: Side; opened: boolean; foul: boolean } | null = null;
     for (let i = 0; i < evs.length; i++) {
       const ev = evs[i];
       const next = evs[i + 1];
+      const from = out.length;
+      const follow = !!scene && ev.side === scene.side && setFollow(ev);
+      const cardIn = !!scene?.foul && ev.kind === 'card';
+      this.inScene = follow ? scene : null;
       switch (ev.kind) {
         case 'kickoff': {
           const c = this.ctx(ev);
@@ -237,18 +257,38 @@ export class Narrator {
         case 'stoppage': { const n = ev.value as number; out.push(this.line(ev, this.sp.say('stoppage', this.ctx(ev, { nmin: n === 1 ? 'Eine Minute' : `${n} Minuten` })), 'color')); break; }
         case 'flow': out.push(...this.flow(ev)); break;
         case 'attack_fail': {
-          if (this.rnd() >= 0.7) break;
+          const sp = ev.build === 'ecke' || ev.build === 'freistoss';
+          // Ohne angekündigte Standardsituation ist ein kurz ausgeführter Freistoß keine Zeile wert.
+          if (sp && !this.inScene && ev.fail === 'recycle') break;
+          // Ausgang einer Standardsituation immer erzählen, sonst bleibt die Szene offen (Wunsch Pascal 12/2026)
+          // Weniger Einzeiler (Wunsch Pascal 12/2026): Ballverluste im Mittelfeld nur selten, vorn fast immer – dann mit Ablauf.
+          // Hereingaben, die der Torwart abfängt oder die im Strafraum weggeköpft werden, sind auch „vorn“.
+          const hot = ev.zone === 'att' || sp || ev.fail === 'claim' || (ev.fail === 'aerial' && (ev.build === 'flanke' || ev.build === 'weit'));
+          if (!sp && this.rnd() >= (hot ? 0.8 : 0.2)) break;
           // Duell-Art (Engine 2): passender Text mit Verlierer {p} und Gewinner {d}
           const c = this.ctx(ev, { d: this.name(ev.other) || this.randomDefender(other(ev.side!)), p: this.name(ev.player) || this.randomAttacker(ev.side!) });
           // Entscheidendes Attribut (engine/match/traits.ts) zuerst: „{d} ist einfach schneller als {p}“
-          const t = (ev.fail && ev.why && this.sp.say(`fail_${ev.fail}_${ev.why}`, c)) || (ev.fail && this.sp.say(`fail_${ev.fail}`, c)) || this.sp.say('fail', c);
-          const hot = ev.zone === 'att' || ev.build === 'ecke';
-          // Angriffsstufen (Wunsch Pascal 12/2026): gefährliche Szenen oft mit einer Aufbau-Zeile davor
-          if (hot && ev.build && ev.build !== 'abpraller' && ev.build !== 'ecke' && this.rnd() < 0.5) {
-            const ac = this.ctx(ev, { a: c.slots.p, b: this.randomAttacker(ev.side!, ev.player), d: c.slots.d, p: c.slots.p });
-            out.push(this.line(ev, this.sp.say(`a_${ev.build}`, ac), 'normal', { danger: 1 }));
+          const t = (sp && ev.fail === 'recycle' && this.sp.say(`sp_recycle_${ev.build}`, c))
+            || (ev.fail && ev.why && this.sp.say(`fail_${ev.fail}_${ev.why}`, c)) || (ev.fail && this.sp.say(`fail_${ev.fail}`, c)) || this.sp.say('fail', c);
+          // Angriffsstufen (Wunsch Pascal 12/2026): gefährliche Szenen oft mit einer Aufbau-Zeile davor;
+          // ein Freistoß ohne eigene Ankündigung bekommt sie immer, eine schon eröffnete Szene nie.
+          const opened = this.inScene?.opened || ev.build === 'ecke';
+          if (hot && ev.build && ev.build !== 'abpraller' && !opened) {
+            const b2 = this.randomAttacker(ev.side!, ev.player);
+            let p2 = this.randomAttacker(ev.side!, ev.player);
+            if (p2 === c.slots.p) p2 = this.randomAttacker(ev.side!, ev.player);
+            // Bei Standards eröffnet der Schütze (beim Kopfballduell `assist`, beim Fangen `player`)
+            const a2 = (sp && ev.fail === 'aerial' && this.name(ev.assist)) || c.slots.p;
+            const ac = this.ctx(ev, { a: a2, b: b2, d: c.slots.d, p: p2 !== a2 ? p2 : b2 });
+            out.push(this.line(ev, this.sp.say(`a_${ev.build}`, ac), 'normal', { danger: 1, open: true }));
+            if (!sp && this.rnd() < 0.45) out.push(this.line(ev, this.sp.say('a_more', ac), 'normal', { danger: 1 }));
           }
-          out.push(this.line(ev, t, 'normal', { danger: hot ? 2 : 1 }));
+          // Hereingabe bei Standards: wer schlägt den Ball wohin, bevor Kopfballduell oder Torwart entscheiden
+          if (sp && (ev.fail === 'aerial' || ev.fail === 'claim')) {
+            const bc = this.ctx(ev, { a: this.name(ev.fail === 'claim' ? ev.player : ev.assist) || this.randomAttacker(ev.side!, ev.player) });
+            out.push(this.line(ev, this.sp.say(`sp_ball_${ev.build}`, bc), 'normal', { danger: 2 }));
+          }
+          out.push(this.line(ev, t, 'normal', { danger: hot && ev.fail !== 'recycle' ? 2 : 1, end: true }));
           break;
         }
         case 'regain': {
@@ -260,9 +300,10 @@ export class Narrator {
         case 'corner': {
           if (next?.kind === 'chance' && next.build === 'ecke') break;
           const c = this.ctx(ev, { a: this.name(ev.player) || this.randomAttacker(ev.side!) });
-          out.push(this.line(ev, this.sp.say('corner_plain', c), 'normal', { danger: 1 }));
-          // Folgt ein konkretes Duell (Kopfball verloren, Torwart fängt), erzählt das die nächste Zeile.
-          if (!(next?.kind === 'attack_fail' && next.build === 'ecke') && this.rnd() < 0.5) out.push(this.line(ev, this.sp.say('corner_cleared', c), 'normal'));
+          out.push(this.line(ev, this.sp.say('corner_plain', c), 'normal', { danger: 1, open: true }));
+          // Folgt der Ausgang (Kopfballduell, Torwart fängt, zu kurz), erzählt ihn die nächste Zeile im selben Block;
+          // sonst schließt eine eigene Zeile die Ecke ab – nie bleibt sie offen stehen.
+          if (!(next && next.side === ev.side && setFollow(next))) out.push(this.line(ev, this.sp.say('corner_cleared', c), 'normal', { end: true }));
           break;
         }
         case 'foul': {
@@ -271,9 +312,9 @@ export class Narrator {
           const pen = after?.kind === 'chance' && after.build === 'elfer';
           const fk = after?.kind === 'chance' && after.build === 'freistoss';
           const c = this.ctx(ev);
-          if (pen) out.push(this.line(ev, this.sp.say('penalty_call', c), 'chance', { hold: 1.2 }));
+          if (pen) out.push(this.line(ev, this.sp.say('penalty_call', c), 'chance', { hold: 1.2, open: true }));
           else if (ev.detail === 'tackle') out.push(this.line(ev, this.sp.say('foul_tackle', c), 'normal'));
-          else if (fk || ev.zone === 'att') out.push(this.line(ev, this.sp.say('foul_danger', c), 'normal'));
+          else if (fk || ev.zone === 'att') out.push(this.line(ev, this.sp.say('foul_danger', c), 'normal', { open: true }));
           else if (card || this.rnd() < 0.4) out.push(this.line(ev, this.sp.say('foul', c), 'normal'));
           break;
         }
@@ -317,11 +358,9 @@ export class Narrator {
           else out.push(this.line(ev, `${this.team(ev.side!)} stellt um, jetzt im ${ev.value}.`, 'normal'));
           break;
         }
-        case 'warmup': {
-          const p = this.name(ev.player);
-          out.push(this.line(ev, this.pickOne([`${p} macht sich an der Seitenlinie warm.`, `${p} zieht die Trainingsjacke aus und läuft sich warm.`, `An der Außenlinie dehnt sich ${p} – da bahnt sich etwas an.`]), ev.side === this.opts.mySide ? 'you' : 'normal'));
-          break;
-        }
+        // Aufwärmen hat keine Wirkung und ist für niemanden bedienbar (seit 6.12.2026) – also auch für keine Seite
+        // eine eigene Tickerzeile (Wunsch Pascal 7.12.2026: gleiche Regeln für beide Mannschaften).
+        case 'warmup': break;
         case 'ptalk': {
           const p = this.name(ev.player);
           const say = ev.value === 'loben' ? `Daumen hoch für ${p} von der Bank.` : ev.value === 'fordern' ? `Du winkst ${p} an die Seitenlinie: Da muss mehr kommen!` : `Ein paar ruhige Worte an ${p}.`;
@@ -339,8 +378,28 @@ export class Narrator {
         }
         default: break;
       }
+      this.inScene = null;
+      if (scene && (follow || cardIn)) {
+        for (let j = from; j < out.length; j++) { const l = out[j]; if (l) { l.scene = scene.seq; if (l.open) scene.opened = true; } }
+        if (follow) scene.foul = false;
+      }
+      if (ev.kind === 'corner') scene = { seq: ev.seq, side: ev.side!, opened: out.slice(from).some((l) => l?.open), foul: false };
+      else if (ev.kind === 'foul' && ev.side && this.setPieceAfter(evs, i)) scene = { seq: ev.seq, side: other(ev.side), opened: false, foul: true };
+      else if (!follow && !cardIn) scene = null;
     }
     return out.filter((l): l is Line => !!l);
+  }
+
+  /** Laufende Szene beim Erzählen des aktuellen Ereignisses (nur in `narrate`). */
+  private inScene: { opened: boolean } | null = null;
+
+  /** Folgt auf das Foul (ggf. nach der Karte) eine Standardsituation des Gegners? */
+  private setPieceAfter(evs: SimEvent[], i: number): boolean {
+    const side = evs[i].side;
+    let j = i + 1;
+    while (evs[j]?.kind === 'card' && evs[j].side === side) j++;
+    const n = evs[j];
+    return !!n && !!side && n.side === other(side) && setFollow(n);
   }
 
   private flow(ev: SimEvent): (Line | null)[] {
@@ -366,7 +425,8 @@ export class Narrator {
     if (r < 0.22) return [this.line(ev, this.sp.say('color', c), 'color')];
     if (r < 0.3) { const rl = this.roleLine(ev); if (rl) return [rl]; }
     if (r < 0.4) { const tl = this.tacticLine(ev); if (tl) return [tl]; }
-    if (r < 0.62) return [this.line(ev, this.sp.say(`flow_${ev.zone ?? 'mid'}`, c), 'normal')];
+    // Ruhige Phasen seltener als Einzeiler (Wunsch Pascal 12/2026: lieber ausführliche Chancen)
+    if (r < 0.48) return [this.line(ev, this.sp.say(`flow_${ev.zone ?? 'mid'}`, c), 'normal')];
     return [];
   }
 
@@ -446,16 +506,18 @@ export class Narrator {
       // Standards eröffnen mit ihrer eigenen Zeile, auch wenn danach geflankt wird
       const ab = ch.sp === 'freekick' ? 'freistoss' : ch.sp === 'corner' ? 'ecke' : build;
       const set = ab === 'ecke' || ab === 'freistoss';
-      const open = ab !== 'abpraller' && (set || ch.big || this.rnd() < 0.75) ? this.sp.say(`a_${ab}`, c) : null;
+      // In einer schon eröffneten Standardsituation (Ecke angesagt, zweiter Ball) keine zweite Eröffnung
+      // Ausführlicher (Wunsch Pascal 12/2026): jede Chance mit Eröffnung, oft mit einem zweiten Schritt im Aufbau
+      const open = ab !== 'abpraller' && !this.inScene?.opened ? this.sp.say(`a_${ab}`, c) : null;
       if (open) {
-        out.push(this.line(ev, open, 'normal', { danger: 1 }));
-        if (!set && this.rnd() < 0.3) out.push(this.line(ev, this.sp.say('a_more', c), 'normal', { danger: 1 }));
+        out.push(this.line(ev, open, 'normal', { danger: 1, open: true }));
+        if (!set && this.rnd() < (ch.big ? 0.7 : 0.5)) out.push(this.line(ev, this.sp.say('a_more', c), 'normal', { danger: 1 }));
       }
       // Stufe Gefahr: der entscheidende Pass/das gewonnene Duell, bei Großchancen oft eine Spannungszeile
       const t = (ev.why && this.sp.say(`b_${build}_${ev.why}`, c)) || this.sp.say(sym, c) || this.sp.say('b_kurzpass', c);
       out.push(this.line(ev, t, ch.big ? 'chance' : 'normal', { danger: 2 }));
-      if (ch.big && this.rnd() < 0.45) out.push(this.line(ev, this.sp.say('b_spannung', c), 'chance', { danger: 2 }));
-      else if (!ch.big && !set && this.rnd() < 0.2) out.push(this.line(ev, this.sp.say('g_more', c), 'normal', { danger: 2 }));
+      if (ch.big && this.rnd() < 0.6) out.push(this.line(ev, this.sp.say('b_spannung', c), 'chance', { danger: 2 }));
+      else if (!ch.big && !set && this.rnd() < 0.45) out.push(this.line(ev, this.sp.say('g_more', c), 'normal', { danger: 2 }));
     }
     // Abschluss
     if (ch.ownGoal) {
@@ -489,7 +551,7 @@ export class Narrator {
     let otext = (ev.fin && !ch.ownGoal && ch.type !== 'penalty' && this.sp.say(`o_${ch.outcome}_${ev.fin}`, c)) || this.sp.say(osym, c);
     if (ch.outcome === 'post' && word) otext = otext.replace(word === 'LATTE!' ? /Pfosten!/ : /Latte!/, word === 'LATTE!' ? 'Latte!' : 'Pfosten!');
     const scorer = scored ? `${this.plainName(ev.player)}${ch.type === 'penalty' ? ' (E)' : ch.ownGoal ? ' (ET)' : ''}` : undefined;
-    out.push(this.line(ev, otext, scored ? 'goal' : ch.outcome === 'saved' ? 'save' : ch.big ? 'chance' : 'normal', { score: scored ? [h, a] : undefined, hold: scored ? 1.4 : ch.big ? 1.1 : 1, scorer, scorerId: scored && !ch.ownGoal ? ev.player : undefined }));
+    out.push(this.line(ev, otext, scored ? 'goal' : ch.outcome === 'saved' ? 'save' : ch.big ? 'chance' : 'normal', { score: scored ? [h, a] : undefined, hold: scored ? 1.4 : ch.big ? 1.1 : 1, scorer, scorerId: scored && !ch.ownGoal ? ev.player : undefined, end: true }));
 
     if (ch.disallowed) {
       const v = next?.kind === 'var' ? next : null;

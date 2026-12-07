@@ -14,7 +14,7 @@ import { DashBox, DashPage, Empty, KV, Kpi } from '../../ui/DashPage';
 import { NatFlag } from '../../components/competition/CountryFlag';
 import { PlayerLink } from '../../components/playerMenu/PlayerLink';
 import { seasonLabelOf } from '../../data/world/countries';
-import { RegistrationLists } from './RegistrationLists';
+import { RegistrationButtons, RegistrationLists } from './RegistrationLists';
 
 const GROUP_ORDER: Record<string, number> = { TW: 0, LIB: 1, IV: 1, RV: 1, LV: 1, DM: 2, ZM: 2, RM: 2, LM: 2, OM: 2, RA: 3, LA: 3, HS: 3, MS: 3 };
 
@@ -66,7 +66,7 @@ export function RegistrationView({ g, onChange }: { g: Game; onChange?: () => vo
         ))}
       </DashBox>
 
-      <DashBox title="Kaderauflagen der Liga" right={st.issues.length ? `${st.issues.length} offen` : 'erfüllt'}>
+      <DashBox title="Kaderauflagen der Liga" className="reg-aufl" right={st.issues.length ? `${st.issues.length} offen` : 'erfüllt'}>
         <div className="dkpis">
           <Kpi value={cap == null ? '–' : `${st.foreignCount}`} label={cap == null ? 'Ausländer ohne Grenze' : `${foreignLabel(year)} (je Spiel ${cap})`} />
           {st.minNational != null && <Kpi value={`${st.national}/${st.minNational}`} label="Einheimische" color={st.national < st.minNational ? 'var(--red)' : undefined} />}
@@ -80,6 +80,7 @@ export function RegistrationView({ g, onChange }: { g: Game; onChange?: () => vo
         <div className="dsec">Spielberichtsbogen (aktuelle Aufstellung)</div>
         <KV k="Ausländer in Startelf + Bank" v={cap == null ? `${sheetForeign} – keine Grenze` : `${sheetForeign} / ${cap}`} color={cap != null && sheetForeign > cap ? 'var(--red)' : undefined} strong />
         <div className="dnote">Überzählige Ausländer ersetzt der Co-Trainer beim Anpfiff durch den passendsten Einheimischen.</div>
+        <RegistrationButtons g={g} onChange={onChange} />
       </DashBox>
 
       <DashBox title="Ausländer im Kader" rows={2} right={`${foreigners.length}`} info={dr.workPermit ? 'arbeitserlaubnis' : undefined}>
@@ -97,7 +98,7 @@ export function RegistrationView({ g, onChange }: { g: Game; onChange?: () => vo
       </DashBox>
 
       {/* Meldelisten je Spieler (Paket 3): die Box „Registrierung“ steht schon in Kader › Kader. */}
-      <RegistrationLists g={g} squad={squad} onChange={onChange} />
+      <RegistrationLists g={g} squad={squad} />
     </DashPage>
   );
 }

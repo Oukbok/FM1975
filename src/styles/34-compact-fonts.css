@@ -2311,6 +2311,7 @@
 [data-fs] .tm-clock-txt span { font-size: var(--fs-s); }
 [data-fs] .tm-meter-word { font-size: var(--fs-m); }
 [data-fs] .tm-tl-mins em { font-size: var(--fs-s); }
+[data-fs] .tm-tl-n { font-size: 14px; }
 [data-fs] .tm-tabs button { font-size: var(--fs-xl); }
 [data-fs] .tm-tk-head { font-size: var(--fs-m); }
 [data-fs] .tm-tk-row { font-size: 19px; }
@@ -2340,6 +2341,7 @@
 [data-fs] .tm-cs-tabs > button { font-size: 19px; }
 [data-fs] .tm-cs-min { font-size: var(--fs-2xl); }
 [data-fs] .tm-cs-stop { font-size: 19px; }
+[data-fs] .tm-cs-stop-tx b { font-size: 22px; }
 [data-fs] .tm-cs-lhead { font-size: 17.6px; }
 [data-fs] .tm-cs-lhead b { font-size: var(--fs-2xl); }
 [data-fs] .tm-cs-lhead .sel3,
@@ -2696,6 +2698,8 @@
 [data-fs] .bud-edit-head b { font-size: var(--fs-l); }
 [data-fs] .bud-edit-head span { font-size: 20px; }
 [data-fs] .bud-tip { font-size: var(--fs-m); }
+[data-fs] .bud-foot-status { font-size: 17.6px; }
+[data-fs] .bud-foot-status b { font-size: 20px; }
 [data-fs] .bsr-name { font-size: var(--fs-m); }
 [data-fs] .bsr-val b { font-size: var(--fs-m); }
 [data-fs] .bsr-val small { font-size: var(--fs-s); }
@@ -2995,6 +2999,9 @@
 [data-fs] .ln-cond { font-size: 17.6px; }
 [data-fs] .ln-kv { font-size: var(--fs-l); }
 [data-fs] .ln-notes { font-size: 17.6px; }
+[data-fs] .ln-pick-head { font-size: var(--fs-xs); }
+[data-fs] .ln-pick-name { font-size: 24px; }
+[data-fs] .ln-pick-sub { font-size: 17.6px; }
 
 /* 28-scoutx.css */
 [data-fs] .scx-bar-n { font-size: var(--fs-s); }

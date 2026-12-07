@@ -62,6 +62,10 @@
 .mrs-potm-p { position: relative; align-self: stretch; height: 112px; }
 .mrs-potm-crest { position: absolute; left: 0; top: 6px; line-height: 0; opacity: 0.92; }
 .mrs-potm-f { position: absolute; right: 0; bottom: 0; line-height: 0; }
+/* Profilbilder nie abschneiden (Regel Pascal): Bild 512:600 genau so hoch wie die Karte (96 px
+   breit = 112 px hoch) und unten bündig ohne Verschiebung nach oben – der leere obere Bildrand
+   (≈ 15 %) bleibt so innerhalb der Karte, Haare stoßen nicht mehr an den Kartenrand. */
+.mrs-potm-f .pa-photo { --face-shift: 0%; }
 .mrs-potm-f > * { display: block; filter: drop-shadow(0 6px 12px rgba(var(--shade-rgb), 0.5)); }
 .mrs-potm-t { position: relative; display: flex; flex-direction: column; min-width: 0; }
 .mrs-potm-k { font-family: var(--font-display); font-weight: 600; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--navy); opacity: 0.6; }

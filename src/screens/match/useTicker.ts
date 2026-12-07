@@ -8,6 +8,7 @@ import { useCallback, useEffect, useReducer, useRef } from 'react';
 import type { MatchSim } from '../../engine/match/sim';
 import type { SimEvent } from '../../engine/match/types';
 import { plainText, type Line, type Narrator } from '../../data/ticker/narrator';
+import type { StopReason } from './board/stops';
 
 export type TextSpeed = 'langsam' | 'normal' | 'schnell' | 'rasant';
 /** Wählbare Stufen (seit 12/2026 ohne „langsam“; der Typ behält es für alte Einstellungen). */
@@ -26,7 +27,7 @@ export interface TickerCfg {
   /** Zur Halbzeit anhalten (Wechsel-Bildschirm mit Ansprache). */
   halftimeTalk: boolean;
   /** Prüft neue Ereignisse: Grund zum Anhalten (Option) oder null. */
-  stopCheck?: (evs: SimEvent[]) => string | null;
+  stopCheck?: (evs: SimEvent[]) => StopReason | null;
 }
 
 interface TickerState {
@@ -44,8 +45,8 @@ interface TickerState {
   halftimeDone: boolean;
   ended: boolean;
   /** Angehalten wegen einer Option (Grund) – der Wechsel-Bildschirm öffnet sich. */
-  stop: string | null;
-  pendingStop: string | null;
+  stop: StopReason | null;
+  pendingStop: StopReason | null;
   /** Höchste bereits erzählte Ereignisnummer (Spielereignisse/Zeitleiste ohne Vorgriff). */
   shownSeq: number;
   timer: ReturnType<typeof setTimeout> | null;
@@ -180,7 +181,7 @@ export function useTicker(sim: MatchSim, nar: Narrator, cfg: TickerCfg) {
     for (const l of s.queue) if (!l.suspense) publish(l);
     s.queue = [];
     let guard = 0;
-    let why: string | null = s.pendingStop;
+    let why: StopReason | null = s.pendingStop;
     s.pendingStop = null;
     while (!why) {
       const evs = sim.step();

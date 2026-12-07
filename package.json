@@ -70,6 +70,7 @@
     "test:sponsor": "node scripts/run-ts.mjs tests/sponsor-test.ts",
     "test:names": "node scripts/run-ts.mjs tests/names-test.ts && node scripts/run-ts.mjs tests/realnames-test.ts && node scripts/run-ts.mjs tests/name-celeb-check.ts",
     "test:texts": "node scripts/run-ts.mjs tests/text-audit.ts",
+    "test:tickerscenes": "node scripts/run-ts.mjs tests/ticker-scenes-test.ts",
     "test:realnames": "node scripts/run-ts.mjs tests/realnames-test.ts",
     "test:rules": "node scripts/run-ts.mjs tests/rule-changes-test.ts",
     "test:staffvoices": "node scripts/run-ts.mjs tests/staff-voices-test.ts",

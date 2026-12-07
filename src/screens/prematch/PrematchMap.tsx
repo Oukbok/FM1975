@@ -19,8 +19,8 @@ import type { PrematchData, PrematchSide } from '../../game/prematch';
 function calFor(d: PrematchData): MapCalibration {
   const land = MAP_CALIBRATION[d.mapKind];
   if (land) return land;
-  if (!d.home.geo || !d.away.geo) return MAP_CALIBRATION.ger;
-  const pts = [d.home.geo, d.away.geo];
+  if (!d.route[0].geo || !d.route[1].geo) return MAP_CALIBRATION.ger;
+  const pts = [d.route[0].geo, d.route[1].geo];
   let lat0 = Math.min(...pts.map((p) => p[0])), lat1 = Math.max(...pts.map((p) => p[0]));
   let lon0 = Math.min(...pts.map((p) => p[1])), lon1 = Math.max(...pts.map((p) => p[1]));
   const padLat = Math.max(2.5, (lat1 - lat0) * 0.25), padLon = Math.max(3.5, (lon1 - lon0) * 0.2);
@@ -140,7 +140,7 @@ function MapPins({ pts, view, u }: { pts: Pin[]; view: [number, number, number, 
 }
 
 export function PrematchMap({ d }: { d: PrematchData }) {
-  if (!MAP_CALIBRATION[d.mapKind] && d.home.geo && d.away.geo) return <PrematchWorldMap d={d} />;
+  if (!MAP_CALIBRATION[d.mapKind] && d.route[0].geo && d.route[1].geo) return <PrematchWorldMap d={d} />;
   return <PrematchLandMap d={d} />;
 }
 
@@ -150,17 +150,17 @@ function PrematchLandMap({ d }: { d: PrematchData }) {
   const img = MAP_CALIBRATION[d.mapKind] ? mapImage(d.mapKind) : null;
   const proj = (p: LatLon) => ({ x: (p[1] - cal.lon0) * cal.pxPerDegLon, y: (cal.lat1 - p[0]) * cal.pxPerDegLat });
   const [ref, aspect] = useAspect();
-  const sides: PrematchSide[] = [d.home, d.away].filter((s) => s.geo);
+  const sides: PrematchSide[] = [d.route[0], d.route[1]].filter((s) => s.geo);
   const pts = sides.map((s) => ({ s, p: proj(s.geo!) }));
   const crop = cropView(cal.view, aspect, pts.map((q) => q.p));
-  if (!crop && d.home.geo && d.away.geo) return <PrematchWorldMap d={d} />;
+  if (!crop && d.route[0].geo && d.route[1].geo) return <PrematchWorldMap d={d} />;
   const [vx, vy, vw, vh] = crop ?? cal.view;
   const u = vw / 420;   // Pin-/Schriftgröße relativ zur gezeigten Breite (Karte ≈ 400 px breit)
   const same = pts.length === 2 && Math.hypot(pts[0].p.x - pts[1].p.x, pts[0].p.y - pts[1].p.y) < 4 * u;
   return (
     <div className="pm-map" ref={ref}>
       <svg viewBox={`${vx} ${vy} ${vw} ${vh}`} preserveAspectRatio="xMidYMid slice" role="img"
-        aria-label={`Karte: ${d.home.city} und ${d.away.city}`}>
+        aria-label={`Karte: ${d.route[0].city} und ${d.route[1].city}`}>
         <rect x={vx - vw} y={vy - vh} width={vw * 3} height={vh * 3} className="pm-sea" />
         {img
           ? <image href={img} width={cal.width} height={cal.height} />
@@ -183,14 +183,14 @@ function PrematchLandMap({ d }: { d: PrematchData }) {
 function PrematchWorldMap({ d }: { d: PrematchData }) {
   const sea = useWorldSea();
   const [ref, aspect] = useAspect();
-  const view = worldView(d.home.geo!, d.away.geo!, aspect);
+  const view = worldView(d.route[0].geo!, d.route[1].geo!, aspect);
   const [vx, vy, vw, vh] = view;
   const u = vw / 420;
-  const pts = [d.home, d.away].map((s) => ({ s, p: eeProject(s.geo![0], s.geo![1]) }));
+  const pts = [d.route[0], d.route[1]].map((s) => ({ s, p: eeProject(s.geo![0], s.geo![1]) }));
   const same = Math.hypot(pts[0].p.x - pts[1].p.x, pts[0].p.y - pts[1].p.y) < 4 * u;
   return (
     <div className="pm-map" ref={ref}>
-      <svg viewBox={`${vx} ${vy} ${vw} ${vh}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Karte: ${d.home.city} und ${d.away.city}`}>
+      <svg viewBox={`${vx} ${vy} ${vw} ${vh}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Karte: ${d.route[0].city} und ${d.route[1].city}`}>
         <rect x={vx - vw} y={vy - vh} width={vw * 3} height={vh * 3} className="pm-sea" style={sea ? { fill: sea } : undefined} />
         <WorldMapLayers view={[vx - vw / 2, vy - vh / 2, vw * 2, vh * 2]} detail whole cls="pm" />
         {!same && <line className="pm-route" x1={pts[0].p.x} y1={pts[0].p.y} x2={pts[1].p.x} y2={pts[1].p.y} strokeWidth={1.8 * u} strokeDasharray={`${5 * u} ${4 * u}`} />}

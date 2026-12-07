@@ -125,7 +125,22 @@ export function ClockView({ frac, clock }: { frac: number; clock: string }) {
   );
 }
 
-export type Mark = { min: number; side: Side; kind: 'goal' | 'card-y' | 'card-r' | 'sub' | 'injury'; seq: number };
+export type Mark = { min: number; side: Side; kind: 'goal' | 'card-y' | 'card-r' | 'sub' | 'injury'; seq: number; n?: number };
+
+/** Mehrere Wechsel einer Mannschaft zur selben Zeit (gleiche oder nächste Minute) = ein Symbol mit Anzahl
+ *  (Wunsch Pascal 7.12.2026: nicht fünf Pfeile nebeneinander). */
+export function groupSubs(marks: Mark[]): Mark[] {
+  const out: Mark[] = [];
+  const open: Partial<Record<Side, Mark>> = {};
+  for (const m of [...marks].sort((a, b) => a.min - b.min || a.seq - b.seq)) {
+    if (m.kind !== 'sub') { out.push(m); continue; }
+    const g = open[m.side];
+    if (g && m.min - g.min <= 1) { g.n = (g.n ?? 1) + 1; continue; }
+    const ng = { ...m, n: 1 };
+    open[m.side] = ng; out.push(ng);
+  }
+  return out;
+}
 
 function marksOf(evs: SimEvent[], shownSeq: number): Mark[] {
   const out: Mark[] = [];
@@ -202,13 +217,14 @@ export function TimelineView({ len, now, momentum, marks, spans, colors }: { len
   const pct = (m: number) => `${(Math.min(len, Math.max(0, m)) / len) * 100}%`;
   const ticks = len === 120 ? [0, 15, 30, 45, 60, 75, 90, 105, 120] : [0, 15, 30, 45, 60, 75, 90];
   const lane = (side: Side) => {
-    const ms = marks.filter((m) => m.side === side);
+    const ms = groupSubs(marks.filter((m) => m.side === side));
     const xs = spreadMarks(ms.map((m) => m.min), len, MARK_GAP);
     return (
       <div className={`tm-tl-lane ${side}`}>
         {ms.map((m, i) => (
-          <span key={m.seq} className={`tm-tl-mark k-${m.kind}`} style={{ left: `${xs[i]}%` }} title={`${m.min}. Minute`}>
-            {m.kind === 'goal' ? <Icon name="matchball" size={20} /> : m.kind === 'sub' ? <Icon name="swap" size={20} />
+          <span key={m.seq} className={`tm-tl-mark k-${m.kind}`} style={{ left: `${xs[i]}%` }}
+            title={m.n && m.n > 1 ? `${m.min}. Minute: ${m.n} Wechsel` : `${m.min}. Minute`}>
+            {m.kind === 'goal' ? <Icon name="matchball" size={20} /> : m.kind === 'sub' ? <>{<Icon name="swap" size={20} />}{m.n && m.n > 1 ? <b className="tm-tl-n">{m.n}</b> : null}</>
               : m.kind === 'injury' ? <Icon name="injury" size={20} /> : <i className={`ms-card ${m.kind === 'card-y' ? 'y' : 'r'}`} />}
           </span>
         ))}

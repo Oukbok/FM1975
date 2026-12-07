@@ -1,0 +1,31 @@
+/* =============================================================================
+   Editor › Spielerbilder & Fotos (Umbau 12/2026): Liste + Karteikarte wie Starspieler.
+   Grundbausteine (Box, Filter, Tabelle, Karteikarte) in records.css.
+   ============================================================================= */
+.ed-photos .ed-fbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+.ed-ph-list .c-face { width: 46px; } .ed-ph-list .c-ref { width: 34%; } .ed-ph-list .c-n { width: 64px; }
+.ed-ph-list .num { text-align: right; }
+.ed-ph-list .ed-face-td { padding-top: 3px; padding-bottom: 3px; }
+.ed-ph-list .ed-tag { margin-left: 8px; }
+.ed-face-none { display: inline-block; border: 1px dashed var(--border); border-radius: var(--r-s); background: var(--panel-2); }
+.ed-photo-side .ed-cbody { padding-bottom: 40px; }
+.ed-photo-side .ed-form { margin-top: 4px; }
+.ed-photo-side .ed-csec .ed-photo-rights { margin-bottom: 10px; }
+
+/* ---- Eine Box über die ganze Fläche (Aufstellungen je Epoche) ------------------ */
+.ed-onebox { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+.ed-onebox > .ed-box { flex: 1; }
+.ed-onebox-x { margin: 12px 14px 0; flex: none; }
+.ed-onebox .ed-era-grid { padding: 0 14px 14px; }
+.ed-onebox .ed-form-eras .chk { justify-content: center; }
+.ed-era-row { justify-content: flex-start; }
+
+/* ---- Grafikpakete: Paket links, Vorschau rechts --------------------------------- */
+.ed-gfx-page { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 20px; height: 100%; min-height: 0; }
+.ed-gfx-b { padding: 14px 16px; gap: 10px; overflow-y: auto; }
+.ed-gfx-b .ed-sec { margin-top: 6px; }
+.ed-gfx-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ed-gfx-prev .ed-lfoot { justify-content: flex-start; gap: 8px; }
+.ed-gfx .ed-in { width: 100%; box-sizing: border-box; }
+.ed-gfx .chk { min-width: 1.2em; }
+.ed-gfx .ed-gfx-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

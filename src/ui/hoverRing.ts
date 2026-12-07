@@ -1,8 +1,8 @@
 // =============================================================================
 // Ladekreis vor Hover-Erklärungen (Wunsch Pascal 12/2026, Vorbild Strategiespiele
 // wie Crusader Kings): Kommt die Maus auf eine Fläche mit Erklärung, startet nach
-// 0,5 s neben dem Zeiger ein kleiner Kreis, der sich in 1 s füllt – danach öffnet
-// sich die Erklärung (zusammen 1,5 s) und bleibt, bis die Maus die Fläche verlässt.
+// 0,5 s neben dem Zeiger ein kleiner Kreis, der sich in 0,7 s füllt (Wunsch Pascal 7.12.2026, vorher 1 s) – danach öffnet
+// sich die Erklärung (zusammen 1,2 s) und bleibt, bis die Maus die Fläche verlässt.
 // Bewegung innerhalb der Fläche bricht nicht ab, der Kreis folgt dem Zeiger.
 // Gilt für Hover-Einblendungen: ui/RestTip.tsx, ui/titleTips.ts
 // (alle title-Attribute), Merkmale, Zustands-Symbole, Spieler-Infokarten.
@@ -14,7 +14,7 @@
 /** Wartezeit bis der Kreis startet. */
 export const RING_DELAY_MS = 500;
 /** Dauer, bis der Kreis voll ist und die Erklärung öffnet. */
-export const RING_FILL_MS = 1000;
+export const RING_FILL_MS = 700;
 
 let el: HTMLDivElement | null = null;
 let t1: number | undefined;

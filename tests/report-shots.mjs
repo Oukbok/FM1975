@@ -8,6 +8,7 @@ import { chromium } from 'playwright';
 import { serveDist, loadSave } from './popup-probe.mjs';
 import { startNewGame } from './newgame-flow.mjs';
 import { walkToPrematch } from './prematch-walk.mjs';
+import { faceClips } from './face-clip-probe.mjs';
 
 const outDir = process.argv[2] || 'test-output/report';
 await mkdir(outDir, { recursive: true });
@@ -57,6 +58,16 @@ const isNew = await page.locator('.mrs-tags .on').isVisible();
 console.log(isNew ? 'Neuer Bericht (Ticker)' : 'Spielereignisse (ohne Ticker)');
 const sizes = [await size()];
 await shot('01_bericht');
+// Spieler des Spiels: Kopf nie abgeschnitten (4K, 1920, 1366)
+for (const [w, h] of [[3840, 2160], [1366, 768], [1920, 1080]]) {
+  await page.setViewportSize({ width: w, height: h });
+  await page.waitForTimeout(400);
+  const bad = await faceClips(page, '.mrs');
+  console.log(`Köpfe ${w}×${h}: ${bad.length ? bad.join('; ') : 'nicht abgeschnitten'}`);
+  if (bad.length) errors.push(`Kopf abgeschnitten ${w}×${h}: ${bad.join('; ')}`);
+  if (w !== 1920) await page.locator('.mrs-potm').screenshot({ path: `${outDir}/01_potm_${w}.png` });
+}
+await page.locator('.mrs-potm').screenshot({ path: `${outDir}/01_potm_1920.png` });
 if (isNew) {
   const lines = await page.locator('.mrs .tm-tk-row').count();
   console.log(`Ticker-Szenen: ${lines}, Flaggen: ${await page.locator('.mrs .cflag').count()}`);

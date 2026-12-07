@@ -441,6 +441,12 @@ export const RAW: Record<string, string> = {
     '<g transform="scale(0.09375)" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></g>',
   trendUp:
     '<g transform="scale(0.09375)" fill="currentColor"><path d="M240,56v64a8,8,0,0,1-16,0V75.31l-82.34,82.35a8,8,0,0,1-11.32,0L96,123.31,29.66,189.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0L136,140.69,212.69,64H168a8,8,0,0,1,0-16h64A8,8,0,0,1,240,56Z"/></g>',
+  // Textmodus-Pause: Rückstand – fallende Kurve (gespiegelte trendUp)
+  trendDown:
+    '<g transform="translate(0 24) scale(1 -1)"><g transform="scale(0.09375)" fill="currentColor"><path d="M240,56v64a8,8,0,0,1-16,0V75.31l-82.34,82.35a8,8,0,0,1-11.32,0L96,123.31,29.66,189.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0L136,140.69,212.69,64H168a8,8,0,0,1,0-16h64A8,8,0,0,1,240,56Z"/></g></g>',
+  // Textmodus-Pause: Platzverweis – Karte, schräg gestellt (Fläche über currentColor)
+  cardRed:
+    '<rect x="6.5" y="3" width="11" height="18" rx="1.8" transform="rotate(10 12 12)" fill="currentColor"/>',
   medCross:
     '<g transform="scale(0.09375)" fill="currentColor"><path d="M216,56H176V48a24,24,0,0,0-24-24H104A24,24,0,0,0,80,48v8H40A16,16,0,0,0,24,72V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V72A16,16,0,0,0,216,56ZM96,48a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96ZM216,200H40V72H216V200Zm-56-64a8,8,0,0,1-8,8H136v16a8,8,0,0,1-16,0V144H104a8,8,0,0,1,0-16h16V112a8,8,0,0,1,16,0v16h16A8,8,0,0,1,160,136Z"/></g>',
   // Spieler-Infokarte (Listen: Knopf zwischen Gesicht und Name) – einfarbig

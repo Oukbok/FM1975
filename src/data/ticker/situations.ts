@@ -23,6 +23,28 @@ export const SITUATIONS: Grammar = {
     'Wieder eine Ecke für {t}.', '{a} legt sich den Ball zur Ecke zurecht.',
   ],
   corner_cleared: ['Die Ecke wird geklärt.', '{k} pflückt den Ball sicher herunter.', 'Kopfball abgewehrt, die Gefahr ist gebannt.', 'Zu weit – Abstoß.', 'Am ersten Pfosten geklärt.', 'Die Hereingabe wird weggeköpft.', 'Zu kurz – die Ecke verpufft.', 'Getümmel, dann ist der Ball weg.'],
+  // Ecke/Freistoß ohne Gefahr (zu kurz, kurz ausgeführt) – schließt die Szene sichtbar ab (Wunsch Pascal 12/2026)
+  sp_recycle_ecke: [
+    'Zu kurz – die Ecke verpufft.', 'Die Ecke wird am ersten Pfosten geklärt.', 'Kurz ausgeführt, doch {o} stellt sofort zu – die Ecke ist vorbei.',
+    'Die Hereingabe landet beim ersten Verteidiger. Nichts.', 'Zu weit, der Ball segelt ins Seitenaus.', 'Die Ecke bringt nichts ein, {o} klärt.',
+    'Flach an den kurzen Pfosten – weggeschlagen.', '{tn} spielt die Ecke kurz und dann zurück. Die Gelegenheit ist dahin.',
+  ],
+  // Hereingabe vor einem verlorenen Kopfballduell / Torwart fängt ({a} = Schütze): die Standardsituation wird erzählt, nicht nur angesagt
+  sp_ball_ecke: [
+    '{a} bringt die Ecke mit Effet an den Elfmeterpunkt.', '{a} zirkelt den Ball scharf an den kurzen Pfosten.', 'Die Ecke von {a} kommt hoch in den Fünfmeterraum.',
+    '{a} schlägt die Ecke an den langen Pfosten, dort wird es eng.', 'Flach und hart bringt {a} die Ecke ins Zentrum.', '{a} dreht die Ecke zum Tor hin.',
+    'Die Ecke von {a} senkt sich gefährlich vor das Tor.', '{a} wartet, bis alle eingelaufen sind, und bringt die Ecke halbhoch.',
+    'Im Strafraum wird gezogen und geschoben, dann kommt die Ecke von {a}.', '{a} zielt auf die Köpfe im Zentrum.',
+  ],
+  sp_ball_freistoss: [
+    '{a} schlägt den Freistoß hoch in den Strafraum.', 'Der Freistoß von {a} fliegt an den Elfmeterpunkt.', '{a} bringt den Freistoß scharf zwischen Abwehr und Torwart.',
+    '{a} lupft den Freistoß hinter die Abwehrreihe.', 'Die Großen sind mit vorn, {a} flankt den Freistoß.', 'Halbhoher Freistoß von {a} an den langen Pfosten.',
+    '{a} legt den Freistoß nicht direkt auf, sondern flankt.', 'Der Freistoß von {a} dreht sich zum Tor hin.',
+  ],
+  sp_recycle_freistoss: [
+    'Der Freistoß wird kurz ausgeführt, {t} baut neu auf.', 'Freistoß quer gelegt – die Gefahr ist vorbei.', 'Der Freistoß bleibt in der Mauer hängen.',
+    'Zu ungenau – {o} klärt den Freistoß.', 'Kurz gespielt, dann zurück. Aus dem Freistoß wird nichts.', 'Die Hereingabe nach dem Freistoß ist zu lang. Abstoß.',
+  ],
 
   // --- Fouls & Karten --------------------------------------------------------
   foul: [

@@ -78,7 +78,7 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
   }, [onClose, primary]);
 
   const oppCity = d.about.city;
-  const cityPic = cityPhoto(oppCity, d.opp.country);
+  const cityPic = cityPhoto(oppCity, d.about.country ?? d.opp.country);
   return (
     <div className="pm-root" role="dialog" aria-label="Nächstes Spiel">
       <div className="pmw">

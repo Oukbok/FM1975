@@ -68,6 +68,8 @@ const DE: Record<string, LatLon> = {
 };
 
 const ABROAD: Record<string, LatLon> = {
+  // Neutrale Spielorte (Klub-WM), ohne eigenen Verein im Spiel
+  Marrakesch: [31.63, -8.01],
   // England & Wales
   Birmingham: [52.49, -1.89], Blackburn: [53.75, -2.48], Blackpool: [53.82, -3.05], Bolton: [53.58, -2.43],
   Bradford: [53.80, -1.75], Brighton: [50.82, -0.14], Bristol: [51.45, -2.59], Burnley: [53.79, -2.25],

@@ -63,7 +63,7 @@ const upload = async (scope, buf) => {
 };
 await step('Spielerbild Spieler', async () => {
   await goSec(page, 'photos');
-  await page.locator('.ed-table-bar button:has-text("Hinzufügen")').click();
+  await page.locator('[data-act="photo-new"]').click();
   const side = page.locator('.ed-photo-side');
   await side.locator('.ed-field:has-text("Spieler (voller Name)") input').fill(prep.player);
   await upload('.ed-photo-side', photo);
