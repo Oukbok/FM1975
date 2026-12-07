@@ -579,7 +579,7 @@ export class Narrator {
     const word = s.scored ? 'TOR!' : s.saved ? 'GEHALTEN!' : 'VERSCHOSSEN!';
     if (this.opts.suspense) out.push(this.line(ev, word, s.scored ? 'goal' : 'chance', { suspense: { word, good: mine == null ? null : s.scored ? mine : !mine } }));
     out.push(this.line(ev, this.sp.say(s.scored ? 'so_goal' : s.saved ? 'so_saved' : 'so_miss', c), s.scored ? 'goal' : 'save'));
-    for (const l of out) if (l) l.minute = 'i.E.';
+    for (const l of out) if (l) l.minute = 'i. E.';
     const last = out[out.length - 1];
     if (last) last.pens = [s.home, s.away];
     return out;

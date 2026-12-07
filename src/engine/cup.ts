@@ -379,10 +379,10 @@ export function simulateCupTie(
 // HILFSFUNKTIONEN FÜR DIE UI / STEUERUNG
 // -----------------------------------------------------------------------------
 
-/** Kurzbezeichnung der Entscheidung für die Anzeige (n.V. / i.E.). */
+/** Kurzbezeichnung der Entscheidung für die Anzeige (n. V. / i. E.). */
 export function decisionBadge(tie: CupTie): string {
-  if (tie.decision === 'penalties') return 'i.E.';
-  if (tie.decision === 'aet') return 'n.V.';
+  if (tie.decision === 'penalties') return 'i. E.';
+  if (tie.decision === 'aet') return 'n. V.';
   return '';
 }
 

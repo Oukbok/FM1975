@@ -50,10 +50,10 @@ const ROWS: [TournamentKind, number, string, string, string?][] = [
     .map(([y, w, r]) => ['OC', y, w, r] as [TournamentKind, number, string, string]),
   // Turnier der Kontinentalmeister
   ...([[1992, 'ARG', 'KSA', '3:1'], [1995, 'DEN', 'ARG', '2:0'], [1997, 'BRA', 'AUS', '6:0'], [1999, 'MEX', 'BRA', '4:3'], [2001, 'FRA', 'JPN', '1:0'],
-    [2003, 'FRA', 'CMR', '1:0 n.V.'], [2005, 'BRA', 'ARG', '4:1'], [2009, 'BRA', 'USA', '3:2'], [2013, 'BRA', 'ESP', '3:0'], [2017, 'GER', 'CHI', '1:0']] as [number, string, string, string][])
+    [2003, 'FRA', 'CMR', '1:0 n. V.'], [2005, 'BRA', 'ARG', '4:1'], [2009, 'BRA', 'USA', '3:2'], [2013, 'BRA', 'ESP', '3:0'], [2017, 'GER', 'CHI', '1:0']] as [number, string, string, string][])
     .map(([y, w, r, s]) => ['KM', y, w, r, s] as [TournamentKind, number, string, string, string]),
   // Duell der Kontinentalmeister
-  ['FI', 1985, 'FRA', 'URU', '2:0'], ['FI', 1993, 'ARG', 'DEN', '1:1 i.E.'], ['FI', 2022, 'ARG', 'ITA', '3:0'],
+  ['FI', 1985, 'FRA', 'URU', '2:0'], ['FI', 1993, 'ARG', 'DEN', '1:1 i. E.'], ['FI', 2022, 'ARG', 'ITA', '3:0'],
   // Olympia, Goldpokal, Golfpokal, Südost-/Ostasien, Jugend (data/moreCups.ts)
   ...MORE_HISTORY.map(([k, y, w, r]) => [k, y, w, r ?? ''] as [TournamentKind, number, string, string]),
 ];

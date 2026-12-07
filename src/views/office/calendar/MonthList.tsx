@@ -7,7 +7,7 @@ import type { StripEvent } from '../../../shell/CalendarStrip';
 import type { Screen } from '../../../shell/navigation';
 import { Empty } from '../../../ui/DashPage';
 import { WD_LABELS } from './calendarShared';
-import { eventKind, ownScore } from './MonthGrid';
+import { eventKind, ownScore, ownScoreText } from './MonthGrid';
 
 export function MonthList({ g, days, dayEvents, onGoto }: {
   g: Game; days: string[]; dayEvents: Map<string, StripEvent[]>; onGoto: (s: Screen) => void;
@@ -41,7 +41,7 @@ export function MonthList({ g, days, dayEvents, onGoto }: {
               <span className="rl-name">{ev.line}</span>
             </span>
             <span className="calm-comp">{ev.comp ?? ''}</span>
-            <span className="rl-num rl-main calm-res" title={ev.clubId && ev.result ? 'Ergebnis aus eigener Sicht' : undefined}>{ev.clubId ? ownScore(ev)?.score ?? ev.result ?? '' : ev.result ?? ''}</span>
+            <span className="rl-num rl-main calm-res" title={ev.clubId && ev.result ? 'Ergebnis aus eigener Sicht' : undefined}>{ev.clubId ? (() => { const s = ownScore(ev); return s ? ownScoreText(s) : ev.result ?? ''; })() : ev.result ?? ''}</span>
           </div>
         );
       })}

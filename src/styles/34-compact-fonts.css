@@ -2423,11 +2423,15 @@
 [data-fs] .mrs-feed .tm-tabs button { font-size: 17.6px; }
 [data-fs] .mrs-feed .tm-tk-goal { font-size: 17.6px; }
 [data-fs] .mrs-feed .tm-tk-susp { font-size: 25px; }
+[data-fs] .mrs-tkhead { font-size: 17.6px; }
 [data-fs] .mrs-tkhead b { font-size: 20px; }
 [data-fs] .mrs-tabs button { font-size: 17.6px; }
 [data-fs] .mrs-team { font-size: 17.6px; }
 [data-fs] .mrs .mr-stat-v { font-size: var(--fs-m); }
 [data-fs] .mrs .mr-stat-v b { font-size: 18px; }
+[data-fs] .mrs-step small { font-size: 17.6px; }
+[data-fs] .mrs-step b { font-size: 30px; }
+[data-fs] .mrs-step.on b { font-size: 58px; }
 
 /* 28-awards.css */
 [data-fs] .aw-foot-note { font-size: var(--fs-m); }

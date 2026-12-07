@@ -142,7 +142,7 @@
 .mrs-feed .tm-tabs button { padding: 10px 6px; font-size: 16px; }
 .mrs-feed .tm-tk-goal { font-size: 17px; }
 .mrs-feed .tm-tk-susp { font-size: 25px; }
-.mrs-tkhead { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 0 22px; border-left: 1px solid var(--border-soft); }
+.mrs-tkhead { flex: 0 0 auto; display: inline-flex; align-items: baseline; gap: 6px; padding: 0 22px; white-space: nowrap; font-family: var(--font-display); font-weight: 600; font-size: 14px; color: var(--text-3); border-left: 1px solid var(--border-soft); }
 .mrs-tkhead b { font-family: var(--font-display); font-weight: 700; font-size: 20px; color: var(--text); }
 
 .mrs-side { grid-column: 2; grid-row: 1 / span 2; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-m); background: var(--paper-sheet); border: 1px solid var(--border); }
@@ -180,3 +180,13 @@
 .mrs-feed .tm-tk-row.fresh { background: transparent; animation: none; }
 /* Aufstellungen ohne Scrollen (Wunsch Pascal 12/2026): auch 11 + 5 Wechsel je Seite passen. */
 .mrs .mr-lu-row { padding-top: 4px; padding-bottom: 4px; }
+/* Stufenleiste bei Verlängerung/Elfmeterschießen (Wahl Pascal 7.12.2026): 90. Min. · n. V. · i. E.,
+   das entscheidende Feld groß auf Papier, die übrigen gedämpft. */
+.mrs-score.mrs-steps { flex-direction: row; align-items: stretch; justify-content: center; min-width: 0; padding: 0; background: transparent; }
+.mrs-step { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 96px; padding: 0 16px; background: var(--paper-page); color: var(--navy); border-right: 1px solid var(--border); }
+.mrs-step:last-child { border-right: 0; }
+.mrs-step small { font-family: var(--font-display); font-weight: 600; font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; opacity: 0.62; white-space: nowrap; }
+.mrs-step b { font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1; opacity: 0.55; }
+.mrs-step.on { min-width: 160px; background: var(--paper-sheet); }
+.mrs-step.on small { opacity: 0.8; }
+.mrs-step.on b { font-size: 58px; line-height: 0.9; opacity: 1; }

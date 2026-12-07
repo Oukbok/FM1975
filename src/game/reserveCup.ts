@@ -151,13 +151,13 @@ export function ownReserveCupMessage(g: Game, cup: CupState, tie: CupTie, roundN
     : '';
   let subject: string; let short: string; let body: string;
   if (replayDate) {
-    subject = `Amateure im Pokal: ${name(match.homeClubId)} ${score} n.V. ${name(match.awayClubId)}`;
+    subject = `Amateure im Pokal: ${name(match.homeClubId)} ${score} n. V. ${name(match.awayClubId)}`;
     short = `Unentschieden – Wiederholungsspiel am ${CalendarEngine.formatDate(replayDate)}.`;
     body = `${roundName}, Landespokal ${cup.season}: Deine zweite Mannschaft spielt gegen ${opp} auch nach Verlängerung ${score}. Wiederholung am ${CalendarEngine.formatDate(replayDate)}.`;
   } else {
     const won = tie.winnerClubId === cid;
     const final = cup.rounds[cup.rounds.length - 1]?.ties.includes(tie);
-    const line = `${name(tie.homeClubId)} ${tie.homeGoals}:${tie.awayGoals}${tie.decision === 'aet' ? ' n.V.' : tie.decision === 'penalties' ? ' i.E.' : ''} ${name(tie.awayClubId)}`;
+    const line = `${name(tie.homeClubId)} ${tie.homeGoals}:${tie.awayGoals}${tie.decision === 'aet' ? ' n. V.' : tie.decision === 'penalties' ? ' i. E.' : ''} ${name(tie.awayClubId)}`;
     subject = won ? (final ? `Sensation: Deine Amateure gewinnen den Landespokal!` : `Amateure im Pokal weiter: ${line}`) : `Amateure im Pokal ausgeschieden: ${line}`;
     short = won ? `${roundName} gewonnen – die zweite Mannschaft steht in der nächsten Runde.` : `${roundName}: Aus gegen ${opp}.`;
     body = `${roundName}, Landespokal ${cup.season}:\n\n${line}\n\nDeine zweite Mannschaft trat mit ihrem eigenen Kader an (Aufstellung wie am Liga-Sonntag, aufgefüllt mit Vertragsamateuren). `

@@ -165,5 +165,5 @@ export function playIc(g: Game, matches: IcMatch[], groups: IcGroup[] | undefine
 
 /** Ergebnis-Text eines Spiels (Anzeige, Archiv). */
 export function icScore(m: Pick<IcMatch, 'hg' | 'ag' | 'pens' | 'aet'>): string {
-  return `${m.hg}:${m.ag}${m.pens ? ` (${m.pens[0]}:${m.pens[1]} i.E.)` : m.aet ? ' n.V.' : ''}`;
+  return `${m.hg}:${m.ag}${m.pens ? ` (${m.pens[0]}:${m.pens[1]} i. E.)` : m.aet ? ' n. V.' : ''}`;
 }

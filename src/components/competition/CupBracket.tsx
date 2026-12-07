@@ -60,7 +60,7 @@ function TieBox({ t, club, hl, useShort }: { t: BracketTie; club: CupBracketProp
     );
   };
   return (
-    <div className={`cb-tie ${mine ? 'mine' : ''}`} title={t.badge ? (t.badge === 'i.E.' ? 'im Elfmeterschießen' : t.badge === 'Ausw.' ? 'durch Auswärtstore' : 'nach Verlängerung') : t.legs ? 'Hinspiel, Rückspiel, Gesamt' : undefined}>
+    <div className={`cb-tie ${mine ? 'mine' : ''}`} title={t.badge ? (t.badge === 'i. E.' ? 'im Elfmeterschießen' : t.badge === 'Ausw.' ? 'durch Auswärtstore' : 'nach Verlängerung') : t.legs ? 'Hinspiel, Rückspiel, Gesamt' : undefined}>
       {row(t.home, t.homeGoals, t.pens?.home, 0)}
       {row(t.away, t.awayGoals, t.pens?.away, 1)}
       {t.badge && <span className="cb-badge">{t.badge}</span>}

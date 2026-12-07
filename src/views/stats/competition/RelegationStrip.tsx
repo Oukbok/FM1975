@@ -10,7 +10,7 @@ import { TeamName } from './parts';
 import { InfoTip } from '../../../ui/InfoTip';
 
 const score = (l: { hg?: number; ag?: number; et?: 1; p?: [number, number] }) =>
-  l.hg == null ? '–:–' : `${l.hg}:${l.ag}${l.p ? ` (${l.p[0]}:${l.p[1]} i.E.)` : l.et ? ' n.V.' : ''}`;
+  l.hg == null ? '–:–' : `${l.hg}:${l.ag}${l.p ? ` (${l.p[0]}:${l.p[1]} i. E.)` : l.et ? ' n. V.' : ''}`;
 
 export function RelegationStrip({ g, season, info, onWatch }: { g: Game; season: string; info: RelSnapInfo; onWatch?: (matchId: string) => void }) {
   return (

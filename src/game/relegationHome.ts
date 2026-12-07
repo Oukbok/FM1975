@@ -329,7 +329,7 @@ function finishRec(g: Game, rec: RelHomeRec, today: string): void {
   const upEnt = rec.ent.find((id) => t.upper?.ids.includes(id));
   const winUpper = !!upEnt && upEnt === rec.w;
   const cc = homeCountryOf(g);
-  const score = last.legs.map((l) => `${l.hg}:${l.ag}${l.p ? ` (${l.p[0]}:${l.p[1]} i.E.)` : l.et ? ' n.V.' : ''}`).join(', ');
+  const score = last.legs.map((l) => `${l.hg}:${l.ag}${l.p ? ` (${l.p[0]}:${l.p[1]} i. E.)` : l.et ? ' n. V.' : ''}`).join(', ');
   const f = homeFormats(g)[rec.fi];
   const text = f?.kind === 'playout' ? `${drawClubName(g, rec.w)} bleibt in der ${leagueName(cc, rec.lv)}.`
     : winUpper ? `${drawClubName(g, rec.w)} bleibt in der ${leagueName(cc, rec.lv)}.`

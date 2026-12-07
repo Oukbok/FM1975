@@ -55,8 +55,14 @@ export interface StripEvent {
   trophy?: TrophyShape | 'kristallstern';
 }
 
-const resultOf = (m: Match | null | undefined): string | undefined =>
-  m?.result ? `${m.result.homeGoals}:${m.result.awayGoals}` : undefined;
+/** „Heim:Gast“, nach Verlängerung mit „ n. V.“, nach Elfmeterschießen mit „ i. E. h:a“. */
+const resultOf = (m: Match | null | undefined): string | undefined => {
+  if (!m?.result) return undefined;
+  const base = `${m.result.homeGoals}:${m.result.awayGoals}`;
+  const pens = m.events?.find((e) => e.type === 'shootout_end')?.scoreAfter;
+  if (pens) return `${base} i. E. ${pens.home}:${pens.away}`;
+  return m.events?.some((e) => e.type === 'extra_time_start') ? `${base} n. V.` : base;
+};
 
 /** Alle Ereignisse je Datum (wichtigstes zuerst) – Quelle für Kalender-Overlay, Kalenderseite und Termine. */
 export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {

@@ -226,7 +226,7 @@ function quickResult(g: Game, a: string, b: string, r: () => number, era?: Super
   if (x.home !== x.away) return { winner: x.home > x.away ? a : b, score: `${x.home}:${x.away}` };
   if (era?.shared) return { winner: a, score: `${x.home}:${x.away}`, shared: true };
   const pa = 0.5 + (clubStrength(g, a) - clubStrength(g, b)) / 120;
-  return { winner: r() < pa ? a : b, score: `${x.home}:${x.away} i.E.` };
+  return { winner: r() < pa ? a : b, score: `${x.home}:${x.away} i. E.` };
 }
 
 // -----------------------------------------------------------------------------
@@ -316,7 +316,7 @@ function finish(g: Game, ev: ScEvent, date: string): void {
   for (const id of shared ? [f.home, f.away] : [ev.winner!]) addTitleRecord(g, id, kind, ev.season);
   const st = superCupState(g);
   const score = f.stage === 'L2' ? `${(f.hg ?? 0) + (ev.matches[0].ag ?? 0)}:${(f.ag ?? 0) + (ev.matches[0].hg ?? 0)}` : `${f.hg}:${f.ag}`;
-  st.archive.push({ season: ev.season, country: ev.country, name: ev.name, winner: ev.winner!, runnerUp: ev.runnerUp!, score: `${score}${f.pens ? ' i.E.' : f.aet ? ' n.V.' : ''}`, shared });
+  st.archive.push({ season: ev.season, country: ev.country, name: ev.name, winner: ev.winner!, runnerUp: ev.runnerUp!, score: `${score}${f.pens ? ' i. E.' : f.aet ? ' n. V.' : ''}`, shared });
   const amt = ev.key === 'uefa' ? SUPER_PRIZE.uefa : ev.format === 'six' ? SUPER_PRIZE.ligapokal : SUPER_PRIZE.win;
   if (!shared) prize(g, ev.winner!, amt, `Prämie ${ev.name}`, date);
   for (const id of ev.teams) prize(g, id, SUPER_PRIZE.start, `Antrittsgeld ${ev.name}`, date);
@@ -326,7 +326,7 @@ function finish(g: Game, ev: ScEvent, date: string): void {
     date, category: 'cup', from: ev.key === 'uefa' ? 'Europaverband' : 'Verband', relatedId: f.match?.id,
     subject: shared ? `${ev.name}: ${drawClubName(g, f.home)} und ${drawClubName(g, f.away)} teilen sich den Titel`
       : ev.winner === mid ? `${ev.name} gewonnen!` : `${ev.name} ${ev.season}: ${drawClubName(g, ev.winner!)}`,
-    shortText: `${drawClubName(g, f.home)} – ${drawClubName(g, f.away)} ${score}${f.pens ? ` (${f.pens[0]}:${f.pens[1]} i.E.)` : ''}`,
+    shortText: `${drawClubName(g, f.home)} – ${drawClubName(g, f.away)} ${score}${f.pens ? ` (${f.pens[0]}:${f.pens[1]} i. E.)` : ''}`,
     bodyText: mine
       ? (ev.winner === mid || shared ? `Der erste Titel der Saison ist da: ${ev.name} ${ev.season}. Prämie und ein guter Start für die Stimmung.` : `Der ${ev.name} geht an ${drawClubName(g, ev.winner!)}. Abhaken – die Saison beginnt erst.`)
       : `${drawClubName(g, ev.winner!)} gewinnt den ${ev.name} ${ev.season}.`,

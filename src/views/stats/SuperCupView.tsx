@@ -27,7 +27,7 @@ const FORMAT_DE: Record<SuperEra['format'], string> = {
 
 function Score({ m }: { m: ScMatch }) {
   if (!m.played) return <span className="nt-score off">–:–</span>;
-  return <span className="nt-score">{m.hg}:{m.ag}{m.pens ? ` (${m.pens[0]}:${m.pens[1]} i.E.)` : m.aet ? ' n.V.' : ''}</span>;
+  return <span className="nt-score">{m.hg}:{m.ag}{m.pens ? ` (${m.pens[0]}:${m.pens[1]} i. E.)` : m.aet ? ' n. V.' : ''}</span>;
 }
 
 function Line({ g, ev, m }: { g: Game; ev: ScEvent; m: ScMatch }) {
