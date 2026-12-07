@@ -33,6 +33,7 @@
     "test:private": "node scripts/run-ts.mjs tests/private-test.ts",
     "test:matchdnd": "node tests/match-dnd.mjs",
     "test:prematchspace": "node scripts/build.mjs && node tests/prematch-space.mjs",
+    "test:prematchside": "node scripts/build.mjs && node tests/prematch-side.mjs",
     "test:reserve": "node scripts/run-ts.mjs tests/reserve-test.ts",
     "test:transfers": "node scripts/run-ts.mjs tests/transfer-test.ts",
     "test:worldpool": "node scripts/run-ts.mjs tests/worldpool-test.ts",

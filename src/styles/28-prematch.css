@@ -134,23 +134,25 @@
 .pm-dist { position: absolute; right: 10px; bottom: 10px; padding: 7px 12px; background: var(--navy); color: var(--navy-ink); border-radius: var(--r-s); font-size: 14px; }
 .pm-dist b { margin-left: 4px; font-family: var(--font-display); font-weight: 700; font-size: 20px; }
 
-.pm-about { min-height: 0; flex: 1; display: flex; flex-direction: column; }
-.pm-about-row { flex: 1; min-height: 0; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: start; }
+.pm-about { flex: none; display: flex; flex-direction: column; }
+.pm-about-row { height: 112px; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: start; }
 .pm-city { position: relative; height: 112px; border-radius: var(--r-s); overflow: hidden; background: var(--bg); }
 .pm-city svg, .pm-city img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
-.pm-about-txt { min-height: 0; max-height: 100%; overflow-y: auto; }
+.pm-about-txt { min-height: 0; height: 100%; overflow-y: auto; }
 .pm-about-city { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 1; text-transform: uppercase; margin-bottom: 4px; color: var(--text); }
 .pm-about p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--text-2); }
 
-.pm-info { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.pm-info { flex: none; margin-top: auto; display: grid; grid-template-columns: 158px minmax(0, 1fr); gap: 24px; }
+.pm-info > section { min-width: 0; min-height: 0; }
 .pm-kv { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 4px 0; font-size: 15px; color: var(--text-2); }
 .pm-kv b { font-family: var(--font-display); font-weight: 700; font-size: 24px; color: var(--text); }
 .pm-meter { height: 6px; margin-top: 6px; border-radius: var(--r-s); background: var(--border-soft); overflow: hidden; }
 .pm-meter span { display: block; height: 100%; background: var(--text); }
-.pm-weather { display: flex; gap: 12px; align-items: center; }
+.pm-weather { display: flex; gap: 12px; align-items: flex-start; }
+.pm-weather > div { min-width: 0; }
 .pm-wx { width: 54px; height: 54px; flex: 0 0 auto; }
 .pm-wx-l { font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1.05; color: var(--text); }
-.pm-wx-n { margin-top: 3px; font-size: 13.5px; color: var(--text-3); line-height: 1.35; }
+.pm-wx-n { margin-top: 3px; font-size: 13.5px; color: var(--text-3); line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 
 /* --- Fuß --- */
 .pmw-foot { flex: none; height: 84px; display: flex; align-items: center; gap: 14px; padding: 0 26px 0 30px; border-top: 1px solid var(--border); background: transparent; }

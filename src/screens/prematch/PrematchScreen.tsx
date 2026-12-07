@@ -132,7 +132,7 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
                   <WeatherGlyph w={d.weather} />
                   <div>
                     <div className="pm-wx-l">{d.weatherLabel}</div>
-                    <div className="pm-wx-n">{d.weatherNote}</div>
+                    <div className="pm-wx-n" title={d.weatherNote}>{d.weatherNote}</div>
                   </div>
                 </div>
               </section>
