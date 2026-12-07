@@ -7,26 +7,28 @@
 import type { Grammar } from './grammar';
 
 export const AMBIENCE: Grammar = {
+  // Spielfluss (Wunsch Pascal 7.12.2026): je Zeile wer was tut und was daraus wird – keine Zustandssätze
   flow_def: [
-    '{tn} lässt den Ball in der eigenen Hälfte zirkulieren.', '{p} spielt quer, {t} sucht die Lücke.', '{tn} baut ruhig von hinten auf.',
-    '{p} mit dem Ball, er schaut sich um.', 'Rückpass zu {k_t}. Kurze Verschnaufpause.', '{tn} sortiert sich.',
-    '{o} läuft früh an, {t} spielt sich trotzdem heraus.', '{p} schlägt den Ball lang – zu lang, Abstoß.',
-    '@-1991 Rückpass zum Torwart, der nimmt ihn auf und wartet. So vergeht die Zeit.', '@1992- {k_t} spielt mit, kurzer Pass auf {p}.',
-    '@1987- {p} dribbelt sich aus dem Pressing, gute Szene.', '@-1986 {p} dribbelt sich aus der Umklammerung, gute Szene.', '{tn} hat den Ball, aber noch keine Idee.',
+    '{p} spielt quer zum Nebenmann, {d} läuft an – der Ball geht zurück zu {k_t}.', '{p} schlägt den Ball lang – zu lang, Abstoß.',
+    '{d} stört früh, {p} spielt sich mit einem Doppelpass frei und bringt den Ball ins Mittelfeld.', '{p} verliert den Ball an der eigenen Strafraumgrenze, holt ihn aber gegen {d} sofort zurück.',
+    '@-1991 Rückpass zu {k_t}, der nimmt ihn auf und schlägt ihn weit in die Hälfte von {o}. {d} köpft zurück.', '@1992- {k_t} spielt mit, kurzer Pass auf {p}, der dreht sich gegen {d} und bringt den Ball ins Mittelfeld.',
+    '@1987- {p} dribbelt sich aus dem Pressing von {d}, Einwurf für {t} an der Mittellinie.', '@-1986 {p} dribbelt sich an {d} vorbei, sein Pass ins Mittelfeld wird abgefangen.',
+    '{p} sucht den Pass ins Mittelfeld, {d} spitzelt ihn ins Seitenaus. Einwurf {t}.', '{p} wird an der Seitenlinie von {d} gestellt und spielt zurück zum Torwart.',
   ],
   flow_mid: [
-    'Das Spiel spielt sich im Mittelfeld ab.', 'Viel Kampf, wenig Glanz im Mittelfeld.', '{p} und {d} beharken sich an der Mittellinie.',
-    '{tn} hat mehr vom Spiel.', 'Ein Abtasten, beide Mannschaften warten auf Fehler.', '{p} versucht es mit einem Pass in die Tiefe – abgefangen.',
-    'Einwurf für {t}.', '{p} holt sich den Ball tief in der eigenen Hälfte.', 'Zweikampf um Zweikampf im Mittelkreis.',
-    '{tn} verlagert das Spiel auf die andere Seite.', '{tn} spielt sich im Mittelfeld schnell aus der Enge.', '{d} stört früh, {t} muss zurückspielen.',
-    '@2008- {o} presst hoch, {t} spielt sich mit Geduld heraus.', '@-1990 Lange Bälle, zweite Bälle – ein typisches Spiel dieser Tage.',
-    '{p} zieht das Tempo an.', '{p} lässt sich fallen und verteilt die Bälle.', '{tn} kontrolliert das Geschehen.',
+    '{p} und {d} beharken sich an der Mittellinie, der Ball springt ins Seitenaus. Einwurf {t}.', '{p} versucht es mit einem Pass in die Tiefe – {d} fängt ihn ab.',
+    '{p} holt sich den Ball tief in der eigenen Hälfte und treibt ihn bis zur Mittellinie, dort stoppt ihn {d}.', '{p} verlagert das Spiel auf die andere Seite, der Ball ist zu weit. Einwurf {o}.',
+    'Einwurf im Mittelfeld für {t}, {p} spielt ihn schnell weiter – {d} ist dazwischen.', '{d} stört früh, {p} muss zurückspielen.',
+    '@2008- {o} presst hoch, {p} spielt sich mit Geduld heraus – {d} fängt den Pass ins Zentrum dann doch ab.', '@-1990 Langer Ball, zweiter Ball: {p} gewinnt ihn gegen {d} und legt ab.',
+    '{p} zieht das Tempo an, {d} grätscht ihm den Ball sauber vom Fuß.', '{p} lässt sich fallen, bekommt den Ball und spielt ihn an {d} vorbei auf den Flügel.',
+    '{p} gewinnt den Kopfball im Mittelkreis gegen {d}, der Ball landet beim Gegner.', '{p} dribbelt in zwei Gegenspieler hinein und verliert den Ball an {d}.',
   ],
   flow_att: [
-    '{tn} kommt über {p} in die Hälfte von {o}.', '{p} versucht es mit einer Flanke – zu weit.', '{tn} drückt, {o} verteidigt tief.',
-    '{p} sucht den Weg in den Strafraum, findet ihn aber nicht.', '{tn} belagert den Strafraum, aber es fehlt der letzte Pass.',
-    'Einwurf tief in der Hälfte von {o}.', '{o} steht kompakt, {t} beißt sich die Zähne aus.', '{p} probiert es mit einem Hackentrick – zu verspielt.',
-    'Getümmel vor dem Strafraum, {d} klärt.', '{tn} schnürt {o} ein.',
+    '{p} trägt den Ball in die Hälfte von {o}, {d} läuft ihn ab.', '{p} versucht es mit einer Flanke – zu weit, Abstoß.',
+    '{p} sucht den Weg in den Strafraum, {d} stellt ihn und spitzelt den Ball zum Einwurf.', '{p} spielt den letzten Pass einen Tick zu steil, {k} nimmt ihn auf.',
+    'Einwurf tief in der Hälfte von {o}, {p} wirft weit – {d} köpft den Ball weg.', '{p} probiert es mit einem Hackentrick – zu verspielt, {d} hat den Ball.',
+    'Getümmel vor dem Strafraum, {d} klärt gegen {p} ins Seitenaus.', '{p} spielt aus 30 Metern einen langen Ball in den Strafraum, zu lang – Abstoß.',
+    '{p} und {d} prallen an der Strafraumgrenze zusammen – der Schiedsrichter lässt weiterlaufen, Ball für {o}.', '{p} legt quer, {d} grätscht dazwischen. Einwurf.',
   ],
   // --- Farbe & Zwischentöne ---------------------------------------------------
   color: [

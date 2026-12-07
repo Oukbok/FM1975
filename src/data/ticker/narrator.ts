@@ -450,7 +450,7 @@ export class Narrator {
     const own = onPitch(this.sim.team(k.side)).filter((m) => m.group !== 'GK');
     const opp = onPitch(this.sim.team(other(k.side))).filter((m) => m.group !== 'GK');
     const rev: SimEvent = { ...ev, side: k.side };
-    const c = this.ctx(rev, { p: this.name(own[Math.floor(this.rnd() * own.length)]?.id), d: this.name(opp[Math.floor(this.rnd() * opp.length)]?.id) });
+    const c = this.ctx(rev, { p: this.name(own[Math.floor(this.rnd() * own.length)]?.id), d: this.name(opp[Math.floor(this.rnd() * opp.length)]?.id), k_t: this.keeperName(k.side) });
     return this.line(rev, this.sp.say(k.key, c), 'normal');
   }
 
@@ -464,7 +464,7 @@ export class Narrator {
     const pick = this.pickOne(cands);
     const opp = onPitch(this.sim.team(other(pick.side))).filter((m) => m.group !== 'GK');
     const rev: SimEvent = { ...ev, side: pick.side, player: pick.id };
-    const c = this.ctx(rev, { p: this.name(pick.id), d: this.name(opp[Math.floor(this.rnd() * opp.length)]?.id) });
+    const c = this.ctx(rev, { p: this.name(pick.id), d: this.name(opp[Math.floor(this.rnd() * opp.length)]?.id), k_t: this.keeperName(pick.side) });
     return this.line(rev, this.sp.say(`role_${pick.role}`, c), 'normal');
   }
 

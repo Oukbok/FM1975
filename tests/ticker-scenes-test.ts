@@ -5,6 +5,8 @@
 //  - eine Ecke steht nie allein im Block, Standard + Ausgang bilden einen Block
 //  - keine Aufwärmen-Zeile (für keine Seite)
 //  - Chancen sind ausführlich: im Schnitt mindestens 3 Zeilen je Chancen-Block
+//  - keine nichtssagenden Füllsätze (Wunsch Pascal 7.12.2026): jede Zeile der ruhigen Phasen
+//    (Taktik tac_*, Rollen role_*, Spielfluss flow_*) nennt einen Spieler und einen Ausgang
 //   npm run test:tickerscenes        GAMES=… Spiele je Epoche (Standard 12)
 // =============================================================================
 import { createNewGame } from '../src/game/newGame';
@@ -12,6 +14,9 @@ import { leagueClubs } from '../src/game/season';
 import { setEraYear } from '../src/engine/positions';
 import { MatchSim } from '../src/engine/match/sim';
 import { Narrator, plainText, type Line } from '../src/data/ticker/narrator';
+import { TACTIC_TEXT } from '../src/data/ticker/tactics';
+import { ROLE_TEXT } from '../src/data/ticker/roles';
+import { AMBIENCE } from '../src/data/ticker/ambience';
 
 const GAMES = Number(process.env.GAMES ?? 12);
 const YEARS = [1975, 1990, 2005, 2025];
@@ -19,6 +24,26 @@ const g = createNewGame({ managedClubId: 'mgl', manager: { name: 'S', nationalit
 const clubs = leagueClubs(g);
 
 let errors = 0;
+
+// --- Füllsätze: Handelnder + Ausgang je Zeile ----------------------------------
+/** Gezählte Aktionen (Ecke, Schuss, Abseits, Foul/Freistoß, Parade, Karte) gehören nur in ihre eigenen Ereignisse. */
+const CLAIM = /Ecke|Eckball|Eckstoß|Abseits|Fahne|[Ff]oul|Freistoß|Schuss|Schüsse|schießt|zieht .*\bab\b|über das Tor|über die Latte|\bhält\b|Parade|gelegt|ein Bein|Gelb|Karte/;
+const ACTOR = /\{(p|d|k|k_t)\}/;
+const OUTCOME = /Ball|Einwurf|Abstoß|Ecke|Eckball|[Ss]eitenaus|Toraus|\bins Aus|im Aus|abgefangen|fängt|fangen|klärt|geklärt|blockt|geblockt|gewinnt|verliert|erobert|köpft|Kopfball|hält|vorbei|über das Tor|über die Latte|Schiedsrichterball|ermahnt|Ermahnung|zurück|spitzelt|grätscht|faustet|abgefälscht|Tribüne|kommt an|nimmt ihn|Grätsche|läuft .*ab\b|ins Leere|Fahne|drüber|landet|foulen|Fehlpass|Pass ab\b|wirft sich|Schuss|Flanke|zu hoch|zu lang|zu weit|zu steil|ist schneller|ungestört ab/;
+let fillers = 0;
+for (const [src, gram] of [['tactics', TACTIC_TEXT], ['roles', ROLE_TEXT], ['ambience', AMBIENCE]] as const) {
+  for (const [key, list] of Object.entries(gram)) {
+    if (!/^(tac_|role_|flow_)/.test(key)) continue;
+    for (const raw of list as string[]) {
+      // Statistik = Ticker (test:tickerstats): Ruhige-Phasen-Zeilen dürfen keine gezählte Aktion behaupten
+      if (CLAIM.test(raw)) { fillers++; if (fillers <= 120) console.log(`BEHAUPTET GEZÄHLTE AKTION (${src}.${key}): ${raw}`); continue; }
+      if (ACTOR.test(raw) && OUTCOME.test(raw)) continue;
+      fillers++;
+      if (fillers <= 120) console.log(`FÜLLSATZ (${src}.${key}): ${raw}`);
+    }
+  }
+}
+if (fillers) { errors += fillers; console.log(`${fillers} Zeilen ohne Spieler oder Ausgang`); }
 const fail = (msg: string, block: Line[]) => {
   if (++errors <= 12) console.log(`FEHLER: ${msg}\n${block.map((l) => `   ${l.minute.padStart(5)} ${l.danger ?? ' '} ${l.open ? 'o' : ' '}${l.end ? 'e' : ' '} ${plainText(l.text)}`).join('\n')}`);
 };

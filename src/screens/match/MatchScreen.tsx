@@ -2,8 +2,7 @@
 // TEXTMODUS – eigene Oberfläche ohne Menü (Aufbau nach dem EA-Textmodus).
 // Links: Kopf-Bühne (Wappen, Ergebnis, Chancen-Meter, Uhr, Zeitleiste) und die
 // Ereignisliste mit Szenen-Blöcken. Rechts ein Raster 2 × 2 (Wunsch Pascal 12/2026,
-// Mockup 4): Aufstellung mit Reitern Team/Gegner/Taktik/Tabelle | Statistik mit
-// Schiedsrichter / Tabelle live (auch Ligaphase, Gruppe) | Konferenz (andere Spiele
+// Mockup 4): Aufstellung mit Reitern Team/Gegner/Taktik | Seitenlinie / Tabelle live (auch Ligaphase, Gruppe) | Konferenz (andere Spiele
 // des Spieltags, game/conference.ts); darunter Knöpfe. Wechsel und Umstellungen laufen über
 // den eigenen Wechsel-Bildschirm (changes/ChangesScreen.tsx).
 // =============================================================================
@@ -26,7 +25,6 @@ import { SidelineBox } from './board/Sideline';
 import { TickerList } from './board/TickerList';
 import { LineupBoard } from './board/LineupBoard';
 import { OptionsBox, optOn, SpeedButtons } from './board/OptionsBox';
-import { RefereeBox, TablePanel } from './board/SidePanels';
 import { ConferenceView, LiveTableView } from './board/InfoBoxes';
 import { buildConference } from '../../game/conference';
 import { makeStopCheck, type StopOpts } from './board/stops';
@@ -35,8 +33,9 @@ import { ChangesScreen, type ChangesTab } from './changes/ChangesScreen';
 const WEATHER: Record<string, string> = {
   sonnig: 'Sonnig', bewoelkt: 'Bewölkt', regen: 'Regen', schnee: 'Schnee', hitze: 'Hitze', wind: 'Windig', nebel: 'Nebel',
 };
-type RTab = 'end' | 'team' | 'taktik' | 'gegner' | 'tabelle';
-const RTABS: [RTab, string][] = [['end', 'Abpfiff'], ['team', 'Team'], ['gegner', 'Gegner'], ['taktik', 'Taktik'], ['tabelle', 'Tabelle']];
+// Reiter „Tabelle“ oben entfällt (Wunsch Pascal 7.12.2026): nur noch „Tabelle live“ unten, im selben Aufbau.
+type RTab = 'end' | 'team' | 'taktik' | 'gegner';
+const RTABS: [RTab, string][] = [['end', 'Abpfiff'], ['team', 'Team'], ['gegner', 'Gegner'], ['taktik', 'Taktik']];
 
 export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, onFinish }: {
   g: Game; sim: MatchSim; info: OwnMatchInfo; settings: AppSettings;
@@ -150,7 +149,6 @@ export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, on
                 {rtab === 'team' && <LineupBoard sim={sim} mySide={side} view={side} act={act} onPlayer={setProfile} />}
                 {rtab === 'gegner' && <LineupBoard sim={sim} mySide={side} view={opp} act={act} onPlayer={setProfile} />}
                 {rtab === 'taktik' && <div className="tm-pad"><TacticsPanel sim={sim} side={side} act={act} /></div>}
-                {rtab === 'tabelle' && <TablePanel g={g} sim={sim} info={info} live={false} />}
               </div>
             </div>
             <div className="ms-panel tm-qbox">
@@ -164,14 +162,14 @@ export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, on
                 ))}
               </div>
               {btab === 'tabelle'
-                ? <div className="tm-qbody tm-qfull"><LiveTableView g={g} sim={sim} info={info} live conf={conf} /></div>
+                ? <div className="tm-qbody tm-qlive"><LiveTableView g={g} sim={sim} info={info} live conf={conf} /></div>
                 : <div className="tm-qbody"><ConferenceView g={g} sim={sim} info={info} conf={conf} /></div>}
             </div>
             <div className="ms-panel tm-qbox">
               <div className="tm-box-head"><span>Statistik</span></div>
               <div className="tm-qstat">
+                {/* Schiedsrichter-Box entfernt (Wunsch Pascal 7.12.2026) */}
                 <StatsPanel sim={sim} seq={state.ended ? undefined : state.doneSeq} />
-                <RefereeBox sim={sim} info={info} bare seq={state.ended ? undefined : state.doneSeq} />
               </div>
             </div>
           </div>
