@@ -26,6 +26,7 @@ import { isIcMatchId, ownIcDue } from './intercontinental';
 import { isRelMatchId, ownRelDue } from './relegationHome';
 import { ensureIcClub } from './intercontinentalPlay';
 import { isContinentalId } from '../data/world/continents';
+import { icVenuePlace } from '../data/world/continents/intercontinental';
 import { recordTicker, runNarrated } from './matchTicker';
 import type { Line } from '../data/ticker/narrator';
 import { canGuest, ensureGuestClub } from './worldSquad';
@@ -55,6 +56,8 @@ export interface OwnMatchInfo {
   stageNote?: string;
   /** Neutraler Spielort (Weltpokal in Tokio, Klub-WM), sonst Stadion des Heimvereins. */
   venue?: string;
+  /** Stadt/Land des neutralen Spielorts (Vorschau: Stadtbild und Anreise statt Heimatort des Gegners). */
+  venuePlace?: { city: string; country: string };
   /** Wettbewerb für die Erfahrung (Relegation/Supercup/Weltpokal laufen als 'Pokal'). */
   xp?: XpComp;
   /** Wettbewerb für Spieltage/Anstoßzeiten (data/matchTimes), wo `kind` nicht reicht (Supercups, Weltpokale). */
@@ -120,7 +123,7 @@ function findOwnMatchDueRaw(g: Game): OwnMatchInfo | null {
         const { m, ko } = d;
         return {
           kind: 'pokal', homeId: m.home, awayId: m.away, date: m.date, competition: 'Pokal', knockout: !!ko,
-          label: d.label, matchId: m.id, side: m.home === mid ? 'home' : 'away', ko, firstLeg: d.firstLeg, stageNote: d.stageNote, venue: d.venue, xp: 'Transatlantik',
+          label: d.label, matchId: m.id, side: m.home === mid ? 'home' : 'away', ko, firstLeg: d.firstLeg, stageNote: d.stageNote, venue: d.venue, venuePlace: icVenuePlace(d.venue), xp: 'Transatlantik',
           compId: d.ev.key === 'wp' ? 'weltpokal' : d.ev.key === 'icup' ? 'intercup' : 'klubwm',
         };
       }

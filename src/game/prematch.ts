@@ -27,6 +27,8 @@ import { clubStrengthFor } from './season';
 import { forecastWeather, WEATHER_DE } from './matchWeather';
 import { ensureClubs, type OwnMatchInfo } from './ownMatch';
 import { coachOfClub } from './worldCoaches';
+import { headCoachNow } from './headCoaches';
+import { managerName } from './legacy/generations';
 import { homeCountryOf, playerLevel, type Game } from './state';
 import { kickoffTime, matchTimesAt } from '../data/matchTimes';
 import { COUNTRY_BY_KEY } from '../data/world/countries';
@@ -75,7 +77,9 @@ export interface PrematchData {
   h2h: H2HRow[];
   /** Welche Spiele der direkte Vergleich zeigt (Anzeige). */
   h2hScope: string;
-  about: { city: string; text: string; tags: string; generic: boolean };
+  about: { city: string; text: string; tags: string; generic: boolean; country?: string };
+  /** Orte der Karte „Anreise“: sonst Heim und Gast, auf neutralem Platz eigener Verein → Spielort. */
+  route: [PrematchSide, PrematchSide];
   year: number;
   /** Anstoßzeit (nur Anzeige, typische Zeit der Epoche) und ob unter Flutlicht. */
   kickoff: { time: string; flood: boolean; weekday: string };
@@ -105,11 +109,15 @@ function sideOf(g: Game, id: string, ranks: Map<string, number>, rankOf: number)
       ? (() => {
         const row = g.table.rows.find((r) => r.clubId === id)
           ?? g.leagues.otherDivisions.flatMap((d) => d.table.rows).find((r) => r.clubId === id);
-        return row ? { played: row.played, won: row.won, drawn: row.drawn, lost: row.lost, points: row.points, goals: `${row.goalsFor}:${row.goalsAgainst}` } : undefined;
+        if (row) return { played: row.played, won: row.won, drawn: row.drawn, lost: row.lost, points: row.points, goals: `${row.goalsFor}:${row.goalsAgainst}` };
+        // Auslandsverein: laufende Liga Spieltag für Spieltag (game/worldLeagues.ts, auch außerhalb Europas)
+        const lean = prof.leagueRows?.find((r) => r.clubId === id);
+        return lean && lean.p > 0 ? { played: lean.p, won: lean.w, drawn: lean.d, lost: lean.l, points: lean.pts, goals: `${lean.gf}:${lean.ga}` } : undefined;
       })()
       : undefined,
     form,
-    coach: id === g.managedClubId ? g.manager?.name : coachOfClub(g, id)?.name,
+    // Eigener Verein: eingestellter Cheftrainer (Trainerteam), sonst du selbst.
+    coach: id === g.managedClubId ? headCoachNow(g)?.name ?? managerName(g) : coachOfClub(g, id)?.name,
     geo: cityGeo(city, country ?? (club && !euro ? 'Deutschland' : undefined))?.geo ?? null,
   };
 }
@@ -185,14 +193,16 @@ function firstLegOf(g: Game, info: OwnMatchInfo): PrematchData['firstLeg'] {
 }
 
 /** Text „Über die Stadt“ – eigene Texte, sonst generisch aus den Daten. */
-export function cityAbout(city: string, country: string | undefined, stadium: string, dist: number | null, ownCity: string): PrematchData['about'] {
+export function cityAbout(city: string, country: string | undefined, stadium: string, dist: number | null, ownCity: string, venue?: string): PrematchData['about'] {
   const key = canonicalCity(city);
   const hit = CITY_TEXTS_DE[key] ?? CITY_TEXTS_ABROAD[key];
-  if (hit) return { city: key, tags: hit[0], text: hit[1], generic: false };
+  const at = venue ? ` Gespielt wird auf neutralem Platz im ${venue}.` : '';
+  if (hit) return { city: key, tags: hit[0], text: hit[1] + at, generic: false, country };
   const land = country ? countryDe(country) : isGermanCity(city) ? 'Deutschland' : '';
   const parts = [`${key}${land ? ` liegt in ${land}` : ''}${dist != null && dist > 5 ? `, rund ${Math.round(dist / 10) * 10} km Luftlinie von ${ownCity} entfernt` : ''}.`];
-  if (stadium) parts.push(`Der Verein trägt seine Heimspiele im ${stadium} aus.`);
-  return { city: key, tags: country ? 'dm' : 'f', text: parts.join(' '), generic: true };
+  if (venue) parts.push(at.trim());
+  else if (stadium) parts.push(`Der Verein trägt seine Heimspiele im ${stadium} aus.`);
+  return { city: key, tags: country ? 'dm' : 'f', text: parts.join(' '), generic: true, country };
 }
 
 const COUNTRY_DE: Record<string, string> = {
@@ -239,11 +249,18 @@ export function buildPrematch(g: Game, info: OwnMatchInfo): PrematchData {
   const weather = forecastWeather(info.date, info.homeId);
   const capacity = homeClub?.stadium.capacity ?? 0;
   const expected = homeClub ? Math.min(capacity, expectedCrowd(homeClub, g.clubs[info.awayId], info, weather)) : 0;
-  const distance = home.geo && away.geo ? distanceKm(home.geo, away.geo) : null;
+  // Neutraler Platz (Weltpokal, Klub-WM): Anreise und Stadt = Spielort, nicht der Heimatort des Gegners.
+  const vp = info.venuePlace;
+  const vGeo = vp ? cityGeo(vp.city, vp.country)?.geo ?? null : null;
+  const route: [PrematchSide, PrematchSide] = vp && vGeo
+    ? [own, { ...opp, id: `venue:${vp.city}`, city: vp.city, country: vp.country, geo: vGeo, mine: false }]
+    : [home, away];
+  const [ra, rb] = route;
+  const distance = ra.geo && rb.geo ? distanceKm(ra.geo, rb.geo) : null;
   // Landeskarte, wenn beide Orte im selben Land liegen (Inlandsvereine ohne Länderschlüssel: deutsche Städte)
   const landOf = (s: PrematchSide) => mapCountryOf(s.country ?? (isGermanCity(s.city) ? 'Deutschland' : undefined), info.date);
-  const hLand = landOf(home), aLand = landOf(away);
-  const mapKind = home.geo && away.geo && hLand && hLand === aLand ? hLand : 'eu';
+  const hLand = landOf(ra), aLand = landOf(rb);
+  const mapKind = ra.geo && rb.geo && hLand && hLand === aLand ? hLand : 'eu';
   const stadium = info.venue ?? homeClub?.stadium.name ?? '';
   const oppStadium = g.clubs[opp.id]?.stadium.name ?? '';
   return {
@@ -253,7 +270,10 @@ export function buildPrematch(g: Game, info: OwnMatchInfo): PrematchData {
     firstLeg: firstLegOf(g, info),
     h2h: h2hRows(g, info, opp.id),
     h2hScope: H2H_SCOPE[info.kind].label,
-    about: cityAbout(opp.city, opp.country, oppStadium, distance, own.city),
+    about: vp && vGeo
+      ? cityAbout(vp.city, vp.country, '', distance, own.city, stadium)
+      : cityAbout(opp.city, opp.country, oppStadium, distance, own.city),
+    route,
     year: yearOf(info.date),
     kickoff: kickoffOf(info.date, matchCompId(g, info), info.matchId, {
       final: /\bFinale\b|Endspiel/.test(info.label) && !info.firstLeg && !/Hinspiel/.test(info.stageNote ?? ''),
