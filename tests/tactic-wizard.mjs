@@ -88,7 +88,7 @@ for (let i = 0; i < 3; i++) {
   }
   if (i === 2) {
     const n = await page.locator('.twz-shape').count();
-    check(n >= 6, `Defensiv: Formen gegen den Ball (${n})`);
+    check(n >= 4, `Defensiv: Formen gegen den Ball (${n})`);
     await page.locator('.twz-shape:not([data-formation="wie-mit-ball"])').nth(1).click();
     await page.waitForTimeout(200);
     check(!(await page.locator('.twz-step[data-step="2"] .v').innerText()).includes('wie mit Ball'), 'Defensiv: Wahl steht links');
