@@ -138,3 +138,7 @@
 .twz-pmfix { height: 196px; flex: 0 0 auto; overflow: auto; }
 .twz-fbottom { margin-top: auto; display: flex; flex-direction: column; gap: 9px; }
 .twz-detail-idea .twz-fm small { white-space: normal; text-align: center; line-height: 1.2; height: calc(2 * 1.2em); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* Spielzug-Skizze je Grundidee (Wahl Pascal 7.12.2026): Skizze links, Stichpunkte rechts */
+.ips { color: var(--navy); flex: 0 0 auto; display: block; }
+.twz-idea .bd.twz-idea-sk { padding-left: 0; gap: 14px; }

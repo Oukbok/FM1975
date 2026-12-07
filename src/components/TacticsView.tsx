@@ -21,7 +21,6 @@ import { validOppFocus } from '../engine/playerInstr';
 import { defFormationOf } from '../engine/defShape';
 import { cohesionInfo } from '../game/cohesionGame';
 import { nextOpponent, oppName } from '../game/opponentView';
-import Seg from '../ui/Seg';
 import { useSubTab } from '../ui/SubTabs';
 import { InfoTip } from '../ui/InfoTip';
 import { effectiveFormation } from './lineup/lineupOps';
@@ -97,28 +96,31 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
 
   return (
     <div className="tax-page tax-r4" data-formation={formation.id}>
-      <div className="tax-head">
-        <div className="tax-head-l">
-          <span className="tax-head-k">Grundidee</span>
-          <span className="tax-head-v" data-base={base?.name ?? ''}>{base?.name ?? 'Keine'}</span>
-          <InfoTip k="taktikSpielraum" />
-          <span className="tax-head-k tax-head-gap">Formation</span>
-          <span className="tax-head-v">{formation.label}{def ? ` · gegen den Ball ${def.label}` : ''}</span>
+      {/* Kopf in drei Karten über den Spalten (Wahl Pascal 7.12.2026, Mockup kopfzeile/4): kein Text auf dem Holz */}
+      <div className="tax-head tax-head-cards">
+        <div className="card tax-hc">
+          <span className="tax-hkv"><span className="k">Offensiv</span><span className="v">{formation.label}</span></span>
+          <span className="tax-hkv"><span className="k">Defensiv</span><span className="v">{def?.label ?? 'wie offensiv'}</span></span>
           <InfoTip k="taktikFormation" />
         </div>
-        <div className="tax-sl tax-wiz">
+        <div className="card tax-hc">
+          <span className="tax-hkv grow"><span className="k">Grundidee</span><span className="v" data-base={base?.name ?? ''}>{base?.name ?? 'Keine'}</span></span>
           {wizNote && <span className="tax-sl-note" role="status">{wizNote}</span>}
-          <button type="button" className="b3 b3-primary tax-sl-btn" data-act="tactic-wizard" onClick={() => setWizard(true)}>
-            <Icon name="tactics" size={20} /> Neue Taktik erstellen
+          <button type="button" className="b3 b3-primary tax-big-btn" data-act="tactic-wizard" onClick={() => setWizard(true)}>
+            <Icon name="tactics" size={22} /> Neue Taktik erstellen
           </button>
         </div>
-        <TacticSaveLoad g={g} t={t} year={year} set={set} />
+        <div className="card tax-hc tax-hc-sl"><TacticSaveLoad g={g} t={t} year={year} set={set} /></div>
       </div>
       <div className="tax-cols">
         <section className="card tax-box tsp-box" aria-label="Spielfeld">
           <div className="tsp-top">
-            <Seg<Phase> size="s" value={phase} onChange={setPhase} aria-label="Phase" options={[{ v: 'ball', label: 'Mit Ball' }, { v: 'gegen', label: 'Gegen den Ball' }]} />
-            <span className="tsp-f">{phase === 'ball' ? formation.label : def?.label ?? `wie mit Ball (${formation.label})`}</span>
+            <div className="tpb" role="radiogroup" aria-label="Phase">
+              {([['ball', 'Offensiv', 'matchball', 'mit Ball'], ['gegen', 'Defensiv', 'shield', 'gegen den Ball']] as const).map(([v, l, ic, sub]) => (
+                <button key={v} type="button" role="radio" aria-checked={phase === v} className={`tpb-b${phase === v ? ' on' : ''}`} onClick={() => setPhase(v)}>
+                  <Icon name={ic} size={28} /><span className="tpb-t"><b>{l}</b><small>{sub}</small></span>
+                </button>))}
+            </div>
           </div>
           <ShapePitch big dots={dots} onPick={setPlayer} className="tsp-pitch" />
           <div className="tsp-hint">Spieler anklicken: Rolle, Einzelanweisungen, Harmonie</div>
