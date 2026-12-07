@@ -20,7 +20,8 @@ const server = createServer(async (req, res) => {
   try { res.writeHead(200, { 'Content-Type': TYPES[extname(path)] || 'application/octet-stream' }).end(await readFile(join('dist', path))); }
   catch { res.writeHead(404).end(); }
 }).listen(0);
-const browser = await chromium.launch();
+// Leisten sichtbar lassen (headless blendet sie sonst aus) – Abstand zum Scrollbalken prüfen
+const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
@@ -88,6 +89,17 @@ for (const tab of ['Gegner', 'Live', 'Statistik', 'Taktik']) {
   await page.waitForTimeout(150);
   await page.locator('.tm-right').screenshot({ path: `${outDir}/${prefix}_03_${tab.toLowerCase()}.png` }).catch(() => {});
 }
+// Tabelle live unten links: Liste scrollt in der festen Box, Leiste sichtbar mit Abstand (Wunsch Pascal 8.12.2026)
+const liveBox = page.locator('.tm-qbox').filter({ has: page.locator('button[role=tab]', { hasText: 'Tabelle live' }) });
+await page.locator('.tm-qlive .tm-table').evaluate((el) => { el.scrollTop = 160; }).catch(() => {});
+await page.waitForTimeout(150);
+await liveBox.screenshot({ path: `${outDir}/${prefix}_03b_tabelle_live.png` }).catch(() => {});
+const sc = await page.locator('.tm-qlive .tm-table').evaluate((el) => ({ scrolls: el.scrollHeight > el.clientHeight, top: el.scrollTop, gutter: el.offsetWidth - el.clientWidth })).catch(() => null);
+if (sc && sc.scrolls && (sc.top === 0 || sc.gutter <= 0)) errors.push(`Tabelle live scrollt nicht sichtbar (${JSON.stringify(sc)})`);
+await page.locator('.tm-quad button[role=tab]', { hasText: 'Konferenz' }).click().catch(() => {});
+await page.waitForTimeout(150);
+await liveBox.screenshot({ path: `${outDir}/${prefix}_03c_konferenz.png` }).catch(() => {});
+await page.locator('.tm-quad button[role=tab]', { hasText: 'Tabelle live' }).click().catch(() => {});
 await page.click('.tm-rpanel .tm-tabs >> text=Team');
 await page.click('.tm-change-btn');
 await page.waitForTimeout(500);
