@@ -461,3 +461,11 @@
 .tm-quad .tm-qstat .ms-stat-v { font-size: 15px; }
 .tm-quad .tm-qstat .ms-stat-v b { font-size: 18px; }
 .tm-quad .tm-qstat .ms-stat-bar { height: 4px; margin-top: 2px; }
+/* Tabelle live / Konferenz unten links (Wunsch Pascal 8.12.2026): die Box bleibt fest, die Liste scrollt.
+   Nur die innere Liste scrollt; ihre Leiste steht mit etwas Luft innen am Boxrand (vorher rückte sie
+   in den Rand der Box und wurde dort abgeschnitten). */
+.tm-quad .tm-qbody { overflow: hidden; margin-right: 0; }
+.tm-quad .tm-qbody > .tm-conf { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tm-quad .tm-qbody :is(.tm-table, .tm-conf-list) { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; margin-right: 6px; }
+.tm-quad .tm-qlive .tm-tb-row { padding-right: 14px; }
+.tm-quad .tm-qlive .tm-tb-row.head { position: sticky; top: 0; z-index: 1; background: var(--panel); }
