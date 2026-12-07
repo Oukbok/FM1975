@@ -2,6 +2,7 @@
 // Bausteine des Spielberichts (bisheriges Layout und Ticker-Bericht):
 // Statistik mit Balken, Aufstellungen mit Noten/Einzelwerten, Landesflagge.
 // =============================================================================
+import type { CSSProperties } from 'react';
 import { isDdrClub } from '../../../game/ddrHome';
 import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
 import FaceThumb from '../../../components/FaceThumb';
@@ -30,7 +31,8 @@ export function ClubFlag({ g, id, date, height = 16 }: { g: Game; id: string; da
   return <span className="mr-flag"><CountryFlag country={clubCountry(g, id, date)} height={height} /></span>;
 }
 
-export function StatTable({ r, hs, as, av }: { r: MatchResultExt; hs?: TeamStats; as?: TeamStats; av: EraStats }) {
+/** `colors` [Heim, Gast]: Balken in den Vereinsfarben (Wunsch Pascal 7.12.2026); ohne Werte auf beiden Seiten grau. */
+export function StatTable({ r, hs, as, av, colors }: { r: MatchResultExt; hs?: TeamStats; as?: TeamStats; av: EraStats; colors?: [string, string] }) {
   const rows: [string, string, string, number, number][] = [];
   const add = (l: string, h: number, a: number, f: (v: number) => string = (v) => String(v)) => rows.push([l, f(h), f(a), h, a]);
   const pct = (x: number, y: number) => (y > 0 ? Math.round((x / y) * 100) : 0);
@@ -52,13 +54,15 @@ export function StatTable({ r, hs, as, av }: { r: MatchResultExt; hs?: TeamStats
   add('Rote Karten', r.homeRedCards, r.awayRedCards);
   if (hs && as) add('Paraden', hs.saves, as.saves);
   return (
-    <div className="mr-stats">
+    <div className="mr-stats" style={colors ? ({ '--st-h': colors[0], '--st-a': colors[1] } as CSSProperties) : undefined}>
       {rows.map(([l, h, a, hv, avv]) => {
-        const tot = hv + avv || 1;
+        const tot = hv + avv;
         return (
           <div key={l} className="mr-stat">
             <div className="mr-stat-v"><b>{h}</b><span>{l}</span><b>{a}</b></div>
-            <div className="mr-stat-bar"><span className="h" style={{ width: `${(hv / tot) * 100}%` }} /><span className="a" style={{ width: `${(avv / tot) * 100}%` }} /></div>
+            <div className="mr-stat-bar">{tot > 0
+              ? <>{hv > 0 && <span className="h" style={{ width: `${(hv / tot) * 100}%` }} />}{avv > 0 && <span className="a" style={{ width: `${(avv / tot) * 100}%` }} />}</>
+              : <span className="z" />}</div>
           </div>
         );
       })}
