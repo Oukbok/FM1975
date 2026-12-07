@@ -1,6 +1,6 @@
 // Seitenlinie im Textmodus ohne UI:  npm run test:sideline
 // Aufwärmen (Bonus beim Einwechseln), Co-Trainer-Wechsel, Verletzter wartet auf dich,
-// Umstellung (Formation/Positionen), Einzelgespräche, Wechsel-Entwurf, KI-Spiele unverändert, Zurufe (Dauer/Pause/Wiederholung).
+// Umstellung (Formation/Positionen), Einzelgespräche, Wechsel-Entwurf, KI-Spiele unverändert, Zurufe (Dauer/Kontingent/Wiederholung/Lage).
 import { createNewGame } from '../src/game/newGame';
 import { leagueClubs } from '../src/game/season';
 import { setEraYear } from '../src/engine/positions';
@@ -8,7 +8,9 @@ import { MatchSim } from '../src/engine/match/sim';
 import { bench, onPitch } from '../src/engine/match/state';
 import { playerTalk, reshape, warmUp } from '../src/engine/match/sideline';
 import { getFormation } from '../src/data/formations';
-import { captainLead, leadFactor, repeatFactor, SHOUT_COOLDOWN, SHOUT_LIST, SHOUT_MINUTES, shoutStatus } from '../src/engine/match/shouts';
+import {
+  captainLead, leadFactor, repeatFactor, SHOUT_FX, SHOUT_LIST, SHOUT_MINUTES, SHOUTS_PER_HALF, shoutBlock, shoutOption, shoutsLeft, shoutStatus,
+} from '../src/engine/match/shouts';
 import { tacticMods } from '../src/engine/match/team';
 import { applyDraft, changeFormation, draftDiff, initialDraft, swap } from '../src/screens/match/changes/draft';
 
@@ -130,43 +132,41 @@ for (const auto of [true, false]) {
   check(a.score().join() === b.score().join() && !a.events.some((e) => e.kind === 'warmup' || e.kind === 'reshape'), 'KI-Spiel reproduzierbar, ohne Seitenlinie');
 }
 
-// 6) Zurufe: 15 Minuten Wirkung, 21 Minuten bis zum nächsten, Wiederholung −30 %, Wirkung wie vor dem Umbau
+// 6) Zurufe (Umbau 6.12.2026): 15 Minuten Wirkung, 3 je Halbzeit, neuer ersetzt laufenden, Wiederholung −35 %, Lage-Sperren
 {
-  check(SHOUT_MINUTES === 15 && SHOUT_COOLDOWN === 21, `Zuruf ${SHOUT_MINUTES} Min., Abstand ${SHOUT_COOLDOWN} Min.`);
+  check(SHOUT_MINUTES === 15 && SHOUTS_PER_HALF === 3 && SHOUT_LIST.length === 12, `Zuruf ${SHOUT_MINUTES} Min., ${SHOUTS_PER_HALF} je Halbzeit, ${SHOUT_LIST.length} Zurufe`);
   const sim = new MatchSim(clubs[2], clubs[5], P, { year: 1995, seed: 11, humanSides: ['home'], live: true });
+  check(shoutBlock(sim, 'home', 'druck') === 'phase', 'vor dem Anpfiff kein Zuruf');
   run(sim, 20);
   const m0 = sim.minute;
   check(sim.shout('home', 'druck'), `Zuruf in der ${m0}. Minute`);
   const st = shoutStatus(sim, 'home');
-  check(st.active === 'druck' && st.left === 15 && st.until === m0 + 15 && st.readyAt === m0 + 21, `Status: noch ${st.left} Min., bis ${st.until}., wieder ab ${st.readyAt}.`);
-  run(sim, m0 + 14);
-  check(sim.home.shout === 'druck' && shoutStatus(sim, 'home').left === 1, 'nach 14 Minuten wirkt er noch');
-  check(!sim.shout('home', 'ruhe'), 'kein zweiter Zuruf, solange er wirkt');
-  run(sim, m0 + 16);
-  const s2 = shoutStatus(sim, 'home');
-  check(!s2.active && s2.wait === 5 && sim.home.shout === null, `nach 15 Minuten vorbei, Pause noch ${s2.wait} Min.`);
-  check(!sim.shout('home', 'ruhe'), 'in der Pause kein Zuruf');
-  run(sim, m0 + 21);
-  check(sim.shout('home', 'druck'), 'nach 21 Minuten wieder möglich');
+  check(st.active === 'druck' && st.left === 15 && st.until === m0 + 15 && st.remaining === 2, `Status: noch ${st.left} Min., bis ${st.until}., noch ${st.remaining} Zurufe`);
+  check(shoutOption(sim, 'home', 'druck').state === 'active', 'laufender Zuruf grün (aktiv)');
+  check(!sim.shout('home', 'druck'), 'laufenden Zuruf nicht noch einmal');
+  run(sim, m0 + 5);
+  check(sim.shout('home', 'ruhe') && sim.home.shout === 'ruhe' && sim.home.shoutUntil === sim.minute + 15, 'neuer Zuruf ersetzt den laufenden sofort');
+  check(shoutOption(sim, 'home', 'druck').state === 'weak' && Math.abs(shoutOption(sim, 'home', 'druck').factor - 0.65) < 1e-9, 'kürzlich gerufen: rosa, Wirkung 65 %');
+  const d = sim.effDiff('home');
+  check(shoutBlock(sim, 'home', 'zeit') === (d > 0 ? null : 'lead') && shoutBlock(sim, 'home', 'kopfhoch') === (d < 0 ? null : 'behind'), 'Zeit nur bei Führung, Kopf hoch nur bei Rückstand');
+  check(shoutBlock(sim, 'home', 'allesvorn') === 'late', 'Alles nach vorn erst ab 75. bei Rückstand');
+  check(sim.shout('home', 'druck'), 'dritter Zuruf');
   const lf = leadFactor(captainLead(sim.home));
   check(sim.home.shoutPower <= repeatFactor(1) * lf * 1.15 + 1e-9 && sim.home.shoutPower >= repeatFactor(1) * lf * 0.85 - 1e-9,
-    `Wiederholung: Stärke ${sim.home.shoutPower.toFixed(2)} im Rahmen ${(0.7 * lf * 0.85).toFixed(2)}–${(0.7 * lf * 1.15).toFixed(2)}`);
-  check(repeatFactor(0) === 1 && Math.abs(repeatFactor(1) - 0.7) < 1e-9 && Math.abs(repeatFactor(2) - 0.4) < 1e-9 && repeatFactor(3) === 0.2, 'Abschlag 0 / −30 / −60 / −80 %');
-  // Wirkung je Zuruf = alte feste Formeln (Tabelle SHOUT_FX)
-  const old = (id: string, s: number) => {
-    const m = tacticMods(undefined, 0, null, 0, 1) as any;
-    switch (id) {
-      case 'druck': m.att *= 1 + 0.07 * s; m.rate *= 1 + 0.12 * s; m.def *= 1 - 0.03 * s; m.drain *= 1 + 0.3 * s; break;
-      case 'ruhe': m.ctrl *= 1 + 0.07 * s; m.rate *= 1 - 0.08 * s; m.errors *= 1 - 0.3 * s; m.exposed *= 1 - 0.1 * s; break;
-      case 'kompakt': m.def *= 1 + 0.07 * s; m.att *= 1 - 0.04 * s; m.exposed *= 1 - 0.15 * s; break;
-      case 'fluegel': m.cross *= 1 + 0.6 * s; m.att *= 1 + 0.02 * s; break;
-      case 'konzentration': m.def *= 1 + 0.035 * s; m.errors *= 1 - 0.45 * s; m.cards *= 1 - 0.4 * s; break;
-      case 'zweikampf': m.duel *= 1 + 0.1 * s; m.def *= 1 + 0.035 * s; m.foul *= 1 + 0.45 * s; m.cards *= 1 + 0.25 * s; break;
-    }
-    return JSON.stringify(m);
-  };
-  const same = SHOUT_LIST.every(([id]) => [0.2, 0.83, 1.1].every((s) => JSON.stringify(tacticMods(undefined, 0, id, s, 1)) === old(id, s)));
-  check(same, 'Wirkung der sechs Zurufe unverändert (bitgleich)');
+    `Wiederholung: Stärke ${sim.home.shoutPower.toFixed(2)} im Rahmen ${(0.65 * lf * 0.85).toFixed(2)}–${(0.65 * lf * 1.15).toFixed(2)}`);
+  check(shoutsLeft(sim, 'home') === 0 && shoutBlock(sim, 'home', 'kompakt') === 'quota' && !sim.shout('home', 'kompakt'), 'nach drei Zurufen ist die Halbzeit verbraucht');
+  check(repeatFactor(0) === 1 && Math.abs(repeatFactor(1) - 0.65) < 1e-9 && Math.abs(repeatFactor(2) - 0.3) < 1e-9 && repeatFactor(3) === 0.2, 'Abschlag 0 / −35 / −70 / −80 %');
+  while (sim.phase !== 'halftime' && !sim.finished) sim.step();
+  check(shoutsLeft(sim, 'home') === 3 && sim.shout('home', 'kompakt'), 'in der Pause: neues Kontingent für die zweite Hälfte');
+  sim.step();
+  check(sim.period === 2 && shoutsLeft(sim, 'home') === 2, 'Pausen-Zuruf zählt zur zweiten Hälfte');
+  // Wirkung: Faktor 1 + c × Stärke, nie unter 0,1
+  const base = tacticMods(undefined, 0, null, 0, 1) as any;
+  const fx = SHOUT_LIST.every(([id]) => [0.2, 0.83, 1.1].every((s) => {
+    const m = tacticMods(undefined, 0, id, s, 1) as any;
+    return SHOUT_FX[id].every(([k, c]) => Math.abs(m[k] - base[k] * Math.max(0.1, 1 + c * s)) < 1e-9);
+  }));
+  check(fx, 'Wirkung aller Zurufe = Tabelle SHOUT_FX (Faktor nie unter 0,1)');
   // KI ruft nie
   const ai = new MatchSim(clubs[2], clubs[5], P, { year: 1995, seed: 12, humanSides: ['home'], live: true });
   ai.runToEnd();

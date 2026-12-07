@@ -15,7 +15,8 @@ export const MENTALITY_LABEL: Record<Mentality, string> = {
 };
 
 /** Zurufe von der Seitenlinie (kurz wirksam, Abklingzeit, nutzen sich ab). */
-export type ShoutId = 'druck' | 'ruhe' | 'kompakt' | 'fluegel' | 'konzentration' | 'zweikampf';
+export type ShoutId = 'druck' | 'ruhe' | 'kompakt' | 'fluegel' | 'konzentration' | 'zweikampf'
+  | 'pressen' | 'tempo' | 'zeit' | 'ruhig' | 'kopfhoch' | 'allesvorn';
 /** Halbzeitansprache. */
 export type TeamTalk = 'loben' | 'analyse' | 'predigt';
 

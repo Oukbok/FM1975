@@ -21,7 +21,7 @@ import { aerial, attack } from './attack';
 import { aerialSkill, countDuel, dayForm, dribbleSkill, duelP, duelSkill, refreshSkills, tackleSkill } from './skills';
 import type { MPlayer, Mentality, ShoutId, Side, SimEvent, SimEventKind, TeamTalk } from './types';
 import { assistantCoach, warmBeforeSub } from './sideline';
-import { giveShout, shoutStatus } from './shouts';
+import { giveShout, shoutsLeft } from './shouts';
 import { other } from './types';
 import { NEUTRAL_TRAITS, teamworkBias, workRateF } from './traits';
 import { aiFocus, dBias, linkMarks, wantsMarks } from './instr';
@@ -220,7 +220,7 @@ export class MatchSim {
       side, club, human, own: savedLineup, players: ps, formation: lu.formation,
       refs: { attack: 1, control: 1, defense: 1 }, units: null as never, mods: null as never, plan: null as never, tr: NEUTRAL_TRAITS, year: this.era.year,
       goals: 0, stats: emptyStats(), mentality: 0, subsUsed: 0,
-      shout: null, shoutUntil: 0, shoutPower: 0, shoutReadyAt: 0, shoutHistory: [], talk: 1,
+      shout: null, shoutUntil: 0, shoutPower: 0, shoutReadyAt: 0, shoutHistory: [], shoutHalf: 0, shoutsUsed: 0, talk: 1,
       penaltyTakerId: firstXi('penalty', t?.penaltyTakerId), freeKickTakerId: firstXi('fkDirect', t?.freeKickTakerId),
       cornerTakerId: firstXi('cornerL', t?.cornerTakerId), captainId: firstXi('captain', t?.captainId), orders, dirty: true, pitch: null, field: null,
       layout: lu.slots ? { formation: lu.formation, slots: lu.slots, map } : undefined,
@@ -564,10 +564,11 @@ export class MatchSim {
     this.emit('mentality', { side, value: m });
   }
 
-  /** Zuruf (Regeln in shouts.ts); false, solange der vorige wirkt oder die Abklingzeit läuft. */
+  /** Zuruf (Regeln in shouts.ts, ersetzt einen laufenden); false, wenn er gerade nicht geht. */
   shout(side: Side, id: ShoutId): boolean { return giveShout(this, side, id); }
 
-  shoutCooldown(side: Side): number { return shoutStatus(this, side).wait; }
+  /** Übrige Zurufe dieser Halbzeit. */
+  shoutsLeft(side: Side): number { return shoutsLeft(this, side); }
 
   /** Halbzeitansprache (wirkt in der zweiten Hälfte). */
   teamTalk(side: Side, talk: TeamTalk): void {

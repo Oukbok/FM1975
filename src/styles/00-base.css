@@ -171,6 +171,10 @@
   --ng-era-10a: #3db3b8; --ng-era-10b: #6a8fe0;
   --ng-era-20a: #9fc6e6; --ng-era-20b: #c7d6f2;
   --neg: var(--red);
+  /* Zurufe im Textmodus (Box „Seitenlinie“, Wunsch Pascal 6.12.2026): Statusfeld je Zuruf –
+     blau wählbar, grün aktiv, rot gesperrt, rosa wählbar mit weniger Wirkung (Wiederholung). */
+  --shout-ready: #2f5fa7; --shout-active: #2f7d4f; --shout-off: #b23a3a; --shout-ink: #ffffff;
+  --shout-weak: #f3c6d3; --shout-weak-ink: #7a2140;
   --car-live-bg: rgba(70, 120, 200, 0.16); /* laufende Saison (Karriere › Saisons) */
   --warn: var(--yellow);
   --ev-info: #5d8fd8; /* blau, neutrale Ergebniszeile einer Entscheidung (views/office/eventResult.ts) */

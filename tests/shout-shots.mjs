@@ -1,5 +1,5 @@
-// Screenshots der Zuruf-Laufzeit im Textmodus (Wunsch Pascal): aktiver Zuruf mit Ring/Restminuten,
-// danach die Pause bis zum nächsten Zuruf, Etikett „Wiederholung: −30 %“, Zuruf-Spanne in der Zeitleiste;
+// Screenshots der Box „Seitenlinie“ im Textmodus (Wunsch Pascal 6.12.2026): bereit (blau), aktiver Zuruf (grün),
+// neuer ersetzt laufenden + Wiederholung (rosa), Kontingent verbraucht (rot), Konferenz-Reiter, Zeitleiste;
 // je 1920×1080 und 1280×800, prüft Überläufe.
 //   npm run build && node tests/shout-shots.mjs [ausgabeordner] [präfix]
 //   SAVE=… (Standard: public/saves/test-10-jahre.txt, Vorlage „Test 10 Jahre“)
@@ -39,7 +39,7 @@ async function shot(name) {
   await page.screenshot({ path: `${outDir}/${prefix}_${name}.png` });
   const rep = await page.evaluate(() => {
     const out = [];
-    for (const el of document.querySelectorAll('.tm-root .ms-panel, .ms-tactics, .ms-stimer, .ms-shout, .ms-top, .tm-stage, .tm-tk-body, .tm-lt-body, .tm-cs-table, .tm-cs-right, .tm-actions, .tm-cs-lfoot, .tm-cs-top')) {
+    for (const el of document.querySelectorAll('.tm-root .ms-panel, .ms-tactics, .sl-box, .sl-row, .sl-st, .ms-top, .tm-stage, .tm-tk-body, .tm-lt-body, .tm-cs-table, .tm-cs-right, .tm-actions, .tm-cs-lfoot, .tm-cs-top')) {
       if (el.scrollWidth > el.clientWidth + 2) out.push(`${el.className.split(' ').slice(0, 2).join('.')}: waagerechter Überlauf ${el.scrollWidth - el.clientWidth}px`);
     }
     const root = document.querySelector('.tm-root');
@@ -64,9 +64,7 @@ for (let i = 0; i < 160; i++) {
 await page.click('button:has-text("Textmodus")');
 await page.waitForTimeout(1200);
 // Tempo rasant
-await page.click('.tm-act-grid >> text=Einstellungen');
-await page.locator('.tm-speed input[type=range]').fill('2');
-await page.click('.tm-act-grid >> text=Einstellungen');
+await page.click('.tm-spd button[aria-label="Tempo: Rasant"]');
 const confirmStop = async () => {
   if (!(await page.locator('.tm-cs').isVisible().catch(() => false))) return null;
   if (await page.locator('.tm-cs-tabs >> text=Halbzeitansprache').isVisible().catch(() => false)) return 'halbzeit';
@@ -95,30 +93,28 @@ async function both(name) {
   console.log(`  data-ui bei 1280×800: ${ui}`);
   await page.setViewportSize({ width: 1920, height: 1080 }); await page.waitForTimeout(250);
 }
+const st = (label) => page.locator(`.sl-row:has-text("${label}") .sl-st`);
+const state = async (label) => (await st(label).innerText()).replace(/\s+/g, ' ');
 await runTo(8);
-await page.click('.tm-rpanel .tm-tabs >> text=Taktik');
 await both('01_bereit');
-await page.click('.ms-shout:has-text("Mehr Druck!")');
+await st('Mehr Druck!').click();
 await runTo(14);
 await both('02_aktiv');
-const m1 = await page.locator('.ms-stimer b').first().innerText();
-console.log(`  aktiv: ${m1}`);
-// Pause nach Ende der Wirkung (Zuruf + 15 … + 21)
-const until = parseInt((await page.locator('.ms-stimer span').first().innerText()).match(/(\d+)\./)?.[1] ?? '0', 10);
-await runTo(until + 2);
-await both('03_pause');
-console.log(`  Pause: ${await page.locator('.ms-stimer b').first().innerText()}`);
-// nach der Pause: derselbe Zuruf zeigt den Abschlag vor dem Klick
-const ready = parseInt((await page.locator('.ms-stimer b').first().innerText()).match(/(\d+)\./)?.[1] ?? '0', 10);
-await runTo(ready);
-await page.locator('.ms-shout:has-text("Mehr Druck!")').hover();
-await both('04_wiederholung');
-console.log(`  Etikett: ${await page.locator('.ms-shout:has-text("Mehr Druck!") .ms-shout-tag').innerText()}`);
-await page.click('.ms-shout:has-text("Mehr Druck!")');
-await runTo(ready + 4);
-await page.click('.tm-rpanel .tm-tabs >> text=Team');
-await both('05_kopfzeile_zeitleiste');
-await page.locator('.tm-tl').screenshot({ path: `${outDir}/${prefix}_06_zeitleiste.png` });
+console.log(`  Mehr Druck!: ${await state('Mehr Druck!')}`);
+await st('Ruhe reinbringen').click();
+await page.waitForTimeout(300);
+console.log(`  nach Ruhe: Mehr Druck! ${await state('Mehr Druck!')} · Ruhe ${await state('Ruhe reinbringen')}`);
+await page.locator('.sl-row:has-text("Mehr Druck!")').hover();
+await page.waitForTimeout(1800);
+await both('03_ersetzt_wiederholung');
+await st('Mehr Druck!').click();
+await page.waitForTimeout(300);
+console.log(`  verbraucht: Kompakt ${await state('Kompakt stehen')} · ${await page.locator('.sl-quota-t b').innerText()}`);
+await page.click('.tm-quad .tm-tabs >> text=Konferenz');
+await both('04_verbraucht_konferenz');
+await runTo(50);
+console.log(`  zweite Hälfte: ${await page.locator('.sl-quota-t b').innerText()}`);
+await page.locator('.tm-tl').screenshot({ path: `${outDir}/${prefix}_05_zeitleiste.png` });
 console.log(errors.length ? errors.join('\n') : 'Keine JS-Fehler.');
 await browser.close();
 server.close();

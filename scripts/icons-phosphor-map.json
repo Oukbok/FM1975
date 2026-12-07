@@ -116,5 +116,18 @@
  "copy": "copy",
  "grip": "dots-six-vertical",
  "upload": "upload-simple",
- "download": "download-simple"
+ "download": "download-simple",
+ "shoutPush": "lightning",
+ "shoutCalm": "hand-palm",
+ "shoutCompact": "arrows-in-line-horizontal",
+ "shoutWide": "arrows-out-line-horizontal",
+ "shoutFocus": "crosshair",
+ "shoutDuel": "hand-fist",
+ "shoutPress": "arrows-in-cardinal",
+ "shoutTempo": "fast-forward",
+ "shoutTime": "hourglass-medium",
+ "shoutCool": "shield",
+ "shoutChin": "arrow-fat-line-up",
+ "shoutAllIn": "arrow-fat-lines-right",
+ "megaphone": "megaphone"
 }

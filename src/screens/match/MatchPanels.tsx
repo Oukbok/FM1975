@@ -1,16 +1,10 @@
 // =============================================================================
-// Seitenteile des Textmodus: Statistik (zeitgemäß) und Taktik/Zurufe (Laufzeit board/ShoutTimer.tsx).
+// Seitenteile des Textmodus: Statistik (zeitgemäß) und Taktik (Ausrichtung; Zurufe in board/Sideline.tsx).
 // Aufstellung: board/LineupBoard.tsx, Druckphasen: Zeitleiste in board/Stage.tsx.
 // =============================================================================
-import Icon from '../../components/Icon';
 import type { MatchSim } from '../../engine/match/sim';
 import type { TeamState } from '../../engine/match/state';
-import { MENTALITY_LABEL, type Mentality, type ShoutId, type Side } from '../../engine/match/types';
-import {
-  captainLead, leadFactor, repeatFactor, SHOUT_LIST, SHOUT_MINUTES, SHOUT_REPEAT_WINDOW, shoutFxText, shoutRepeats, shoutStatus,
-} from '../../engine/match/shouts';
-import { InfoTip } from '../../ui/InfoTip';
-import { ShoutTimer } from './board/ShoutTimer';
+import { MENTALITY_LABEL, type Mentality, type Side } from '../../engine/match/types';
 
 // -----------------------------------------------------------------------------
 // Statistik (nur, was es in der jeweiligen Zeit schon gab)
@@ -77,20 +71,12 @@ export function StatsPanel({ sim }: { sim: MatchSim }) {
 }
 
 // -----------------------------------------------------------------------------
-// Taktik & Zurufe
+// Taktik (Ausrichtung; die Zurufe stehen in der Box „Seitenlinie“, board/Sideline.tsx)
 // -----------------------------------------------------------------------------
-
-/** Etikett vor dem Klick: Abschlag durch Wiederholung (−30 % je Wiederholung unter den letzten drei). */
-function repeatTag(t: TeamState, id: ShoutId): { pct: number; n: number } {
-  const n = shoutRepeats(t, id);
-  return { n, pct: Math.round((1 - repeatFactor(n)) * 100) };
-}
 
 export function TacticsPanel({ sim, side, act }: { sim: MatchSim; side: Side; act: (fn: () => unknown) => unknown }) {
   const t = sim.team(side);
-  const st = shoutStatus(sim, side);
   const closed = sim.finished || sim.phase === 'shootout';
-  const lead = captainLead(t), lf = Math.round((leadFactor(lead) - 1) * 100);
   return (
     <div className="ms-tactics">
       <div className="ms-sec">Ausrichtung</div>
@@ -100,29 +86,7 @@ export function TacticsPanel({ sim, side, act }: { sim: MatchSim; side: Side; ac
             onClick={() => act(() => sim.setMentality(side, m))}>{MENTALITY_LABEL[m]}</button>
         ))}
       </div>
-      <div className="ms-sec"><span>Zurufe <InfoTip k="zurufe" /></span></div>
-      <ShoutTimer sim={sim} side={side} />
-      <div className="ms-shouts">
-        {SHOUT_LIST.map(([id, label, hint]) => {
-          const rep = repeatTag(t, id);
-          const title = `${label}: ${shoutFxText(id)} – ${SHOUT_MINUTES} Minuten lang.`
-            + (rep.n ? ` Schon ${rep.n}× unter deinen letzten ${SHOUT_REPEAT_WINDOW} Zurufen: Wirkung −${rep.pct} %.` : ' Volle Wirkung.');
-          return (
-            <button key={id} className={`ms-shout ${st.active === id ? 'on' : ''}`} disabled={closed || st.wait > 0 || !!st.active}
-              title={title} onClick={() => act(() => sim.shout(side, id))}>
-              <Icon name="whistle" size={26} />
-              <span className="ms-shout-t">{label}</span>
-              <span className="ms-shout-h">{hint}</span>
-              {st.active === id ? <span className="ms-shout-tag now">wirkt gerade</span>
-                : <span className={`ms-shout-tag ${rep.n ? 'rep' : ''}`}>{rep.n ? `Wiederholung: −${rep.pct} %` : 'volle Wirkung'}</span>}
-            </button>
-          );
-        })}
-      </div>
-      <div className="ms-note">
-        Dein Kapitän (Führung {lead}) gibt Zurufe weiter: {lf === 0 ? 'normale Stärke' : `${lf > 0 ? '+' : '−'}${Math.abs(lf)} %`}.
-        Derselbe Zuruf kurz hintereinander nutzt sich ab.
-      </div>
+      <div className="ms-note">Zurufe gibst du in der Box „Seitenlinie“ rechts daneben.</div>
     </div>
   );
 }

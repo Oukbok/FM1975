@@ -383,7 +383,7 @@
 /* --- Rechte Spalte als Raster 2 × 2 (Wunsch Pascal 4.12.2026, Mockup 4) ----------------------
    Aufstellung mit Reitern | Statistik + Schiedsrichter / Tabelle live | Beste Noten.
    Feste Zeilenhöhen: die Boxen wachsen nie, Inhalt scrollt intern. */
-.tm-quad { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: minmax(0, 2.3fr) minmax(0, 1fr); gap: 14px; }
+.tm-quad { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 452px); gap: 14px; }
 .tm-quad > .ms-panel { min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
 .tm-quad > .tm-rpanel { grid-column: 1; grid-row: 1; }
 .tm-qbody { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
@@ -403,10 +403,64 @@
 /* Konferenz: andere Spiele des Spieltags (Wunsch Pascal 4.12.2026) */
 .tm-conf { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .tm-conf-list { flex: 1; min-height: 0; overflow-y: auto; }
-.tm-conf-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) 58px minmax(0, 1fr); gap: 10px; align-items: center; padding: 7px 18px; font-size: 17px; border-bottom: 1px solid var(--border-soft); }
+.tm-conf-row { display: grid; grid-template-columns: 58px minmax(0, 1fr) 28px 58px 28px minmax(0, 1fr); gap: 8px; align-items: center; padding: 7px 18px; font-size: 17px; border-bottom: 1px solid var(--border-soft); }
 .tm-conf-min { color: var(--text-3); font-size: var(--fs-m); }
 .tm-conf-h, .tm-conf-a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tm-conf-h { text-align: right; }
 .tm-conf-s { text-align: center; font-family: var(--font-display); font-size: 20px; font-weight: 600; }
 .tm-conf-row.new .tm-conf-s { color: var(--accent); }
 .tm-conf-last { flex: 0 0 auto; padding: 8px 18px; font-size: 15px; color: var(--text-3); border-top: 1px solid var(--border-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* --- Seitenlinie, Tabelle/Konferenz, Statistik (Wunsch Pascal 6.12.2026, Mockup 2) -----------
+   Oben rechts Box „Seitenlinie“ (board/Sideline.tsx): Kontingent der Halbzeit + 12 Zurufe, je Zeile
+   ein Statusfeld fester Größe (blau wählbar, grün aktiv, rot gesperrt, rosa schwächer).
+   Unten links Reiter Tabelle live (alle Plätze, enge Zeilen) | Konferenz; unten rechts Statistik. */
+.tm-quad > .tm-qbox > .tm-tabs { height: 44px; }
+.sl-box { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sl-quota { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-bottom: 1px solid var(--border-soft); }
+.sl-pips { display: flex; gap: 6px; }
+.sl-pip { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--text-2); display: grid; place-items: center; color: var(--text-2); }
+.sl-pip.used { border-style: dashed; border-color: var(--text-4); color: var(--text-4); }
+.sl-quota-t { min-width: 0; }
+.sl-quota-t b { display: block; font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--text); }
+.sl-quota-t span { display: block; font-size: 13.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-list { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); }
+.sl-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) 150px; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--border-soft); min-height: 0; }
+.sl-row:nth-child(even) { background: var(--bg-2); }
+.sl-row:hover { background: var(--btn-bg-hover); }
+.sl-ic { color: var(--text-2); display: grid; place-items: center; }
+.sl-row.off .sl-ic, .sl-row.off .sl-n b { color: var(--text-4); }
+.sl-n { min-width: 0; }
+.sl-n b { display: block; font-family: var(--font-display); font-size: 17.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-n span { display: block; font-size: 13px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-n i { font-style: normal; font-weight: 700; }
+.sl-n i.p { color: var(--pos); }
+.sl-n i.m { color: var(--neg); margin-left: 6px; }
+.sl-st { width: 150px; height: 36px; border: none; border-radius: var(--r-m); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; font-family: var(--font-display); font-size: 14.5px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--shout-ink); cursor: pointer; padding: 0; }
+.sl-st small { font-family: var(--font-ui); font-size: 11.5px; font-weight: 600; letter-spacing: 0; text-transform: none; opacity: 0.92; }
+.tm-quad .sl-st:disabled { cursor: default; opacity: 1; filter: none; }
+.sl-st.blue { background: var(--shout-ready); }
+.sl-st.green { background: var(--shout-active); }
+.sl-st.red { background: var(--shout-off); }
+.sl-st.pink { background: var(--shout-weak); color: var(--shout-weak-ink); }
+.sl-st.blue:hover, .sl-st.pink:hover { filter: brightness(1.08); }
+.sl-tip-r { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; border-bottom: 1px solid var(--border-soft); }
+.sl-tip-r b { font-weight: 600; text-align: right; }
+.sl-tip-r b.p { color: var(--pos); }
+.sl-tip-r b.m { color: var(--neg); }
+.sl-tip p { margin: 6px 0 0; color: var(--text-3); }
+/* Tabelle live mit allen Plätzen */
+.tm-quad .tm-qfull .tm-tb-row { padding-top: 0; padding-bottom: 0; height: 21px; font-size: 14.5px; grid-template-columns: 48px 22px minmax(0, 1fr) 40px 70px 50px 44px; }
+.tm-quad .tm-qfull .tm-tb-row.head { height: 24px; font-size: 12.5px; }
+.tm-quad .tm-qfull .tm-tb-row > span:nth-child(2) { display: flex; align-items: center; }
+.tm-quad .tm-qfull .tm-tb-row :is(img, svg) { width: 17px; height: 17px; }
+.tm-quad .tm-qfull .tm-tb-pl em { font-size: 11px; }
+/* Konferenz mit Wappen */
+.tm-conf-c { display: flex; justify-content: center; align-items: center; }
+.tm-conf-grp { grid-column: 1 / -1; font-size: var(--fs-s); color: var(--text-3); margin-top: -4px; }
+/* Statistik unten rechts: Werte eng, Schiedsrichter darunter, alles scrollt in der Box */
+.tm-qstat { flex: 1; min-height: 0; overflow-y: auto; }
+.tm-quad .tm-qstat .ms-stats { padding: 8px 18px; gap: 2px; }
+.tm-quad .tm-qstat .ms-stat-v { font-size: 15px; }
+.tm-quad .tm-qstat .ms-stat-v b { font-size: 18px; }
+.tm-quad .tm-qstat .ms-stat-bar { height: 4px; margin-top: 2px; }

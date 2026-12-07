@@ -45,6 +45,9 @@ export interface TeamState {
   shoutPower: number;
   shoutReadyAt: number;
   shoutHistory: ShoutId[];
+  /** Halbzeit des Zuruf-Kontingents (shouts.ts shoutHalf) und dort schon gegebene Zurufe. */
+  shoutHalf: number;
+  shoutsUsed: number;
   talk: number;
   penaltyTakerId: string | null;
   freeKickTakerId: string | null;

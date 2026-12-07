@@ -6,26 +6,27 @@
 // =============================================================================
 import type { WikiArticle } from './wiki';
 import {
-  SHOUT_COOLDOWN, SHOUT_LIST, SHOUT_MINUTES, SHOUT_MIN_POWER, SHOUT_REPEAT_MALUS, SHOUT_REPEAT_WINDOW, shoutFxText,
+  SHOUT_LATE_MINUTE, SHOUT_LIST, SHOUT_MINUTES, SHOUT_MIN_POWER, SHOUT_REPEAT_MALUS, SHOUT_REPEAT_WINDOW, SHOUTS_PER_HALF, shoutFxText,
 } from '../engine/match/shouts';
 
 const pct = (v: number) => `${Math.round(v * 100)} %`;
-const pause = SHOUT_COOLDOWN - SHOUT_MINUTES;
 
-const shoutLines = SHOUT_LIST.map(([id, label]) => `- **${label}** – ${shoutFxText(id)}.`).join('\n');
+const LOCK: Record<string, string> = { zeit: ' Nur bei Führung.', kopfhoch: ' Nur bei Rückstand.', allesvorn: ` Nur bei Rückstand, ab der ${SHOUT_LATE_MINUTE}. Minute.` };
+const shoutLines = SHOUT_LIST.map(([id, label]) => `- **${label}** – ${shoutFxText(id)}.${LOCK[id] ?? ''}`).join('\n');
 
 export const SIDELINE_WIKI: WikiArticle = {
   id: 'match-sideline',
   category: 'match',
   title: 'Seitenlinie: Zurufe, Ansprache, Gespräche, Aufwärmen',
-  keywords: ['zuruf', 'zurufe', 'seitenlinie', 'abklingzeit', 'wiederholung', 'kapitän', 'halbzeitansprache', 'ansprache', 'kabinenpredigt', 'einzelgespräch', 'spielergespräch', 'aufwärmen', 'textmodus'],
+  keywords: ['zuruf', 'zurufe', 'seitenlinie', 'kontingent', 'wiederholung', 'kapitän', 'halbzeitansprache', 'ansprache', 'kabinenpredigt', 'einzelgespräch', 'spielergespräch', 'aufwärmen', 'textmodus'],
   body: `Alles hier gibt es nur im **Textmodus** und nur für deine Mannschaft. KI-Trainer nutzen keine Zurufe, Ansprachen oder Gespräche – simulierte Spiele rechnen ohne sie.
 
-## Zurufe: Dauer und Abklingzeit
-- Ein Zuruf wirkt **${SHOUT_MINUTES} Spielminuten** (Nachspielzeit zählt nicht mit).
-- Den nächsten Zuruf kannst du **${SHOUT_COOLDOWN} Minuten** nach dem letzten geben – nach dem Ende der Wirkung also noch **${pause} Minuten Pause**.
-- Im Reiter **Taktik** zeigt ein Ring die Restminuten („noch 9 Min.“), darunter eine Leiste mit Wirkung und Pause; danach steht dort „wieder möglich ab der 61. Min.“. Oben rechts in der Kopfzeile zeigt ein kleines Etikett dasselbe, ein Klick öffnet den Reiter Taktik. Auf der **Zeitleiste** markiert ein grünes Band die Spanne jedes Zurufs.
-- Auch in der Halbzeitpause darfst du rufen; der Zuruf wirkt dann ab Beginn der zweiten Hälfte.
+## Zurufe: Kontingent und Dauer
+- Je Halbzeit hast du **${SHOUTS_PER_HALF} Zurufe** (eine Verlängerung zählt als eine Halbzeit). Nicht genutzte verfallen.
+- Ein Zuruf wirkt **${SHOUT_MINUTES} Spielminuten** (Nachspielzeit zählt nicht mit). Es gibt keine Pause: Ein neuer Zuruf **ersetzt** den laufenden sofort.
+- Die Box **Seitenlinie** oben rechts zeigt alle Zurufe. Das Feld rechts je Zeile: **blau** = wählbar, **grün** = aktiv (mit Restminuten), **rot** = gesperrt (keine Zurufe mehr oder die Lage passt nicht), **rosa** = wählbar, aber schwächer (Wiederholung). Fährst du mit der Maus über eine Zeile, erklärt die Box Vor- und Nachteile in Worten. Auf der **Zeitleiste** markiert ein grünes Band die Spanne jedes Zurufs.
+- Auch in der Halbzeitpause darfst du rufen; der Zuruf zählt dann zur zweiten Hälfte und wirkt ab ihrem Beginn.
+- Kluger Einsatz bringt im Schnitt etwa **1–2 Punkte je Saison**. Wer immer dasselbe ruft oder wahllos ruft, verliert eher Punkte: Druck, Pressing und „Alles nach vorn!“ kosten viel Kraft und öffnen Räume für Konter, harte Zweikämpfe bringen Karten.
 
 ## Wirkung der Zurufe (bei normaler Stärke)
 Die Prozente verändern die Mannschaftswerte, mit denen die Engine jede Szene rechnet.
@@ -34,7 +35,7 @@ ${shoutLines}
 ## Wie stark ein Zuruf ankommt
 - **Kapitän:** Seine Führungsqualität verstärkt oder dämpft jeden Zuruf – Führung 50 = normale Stärke, 25 = −10 %, 75 = +10 %, 100 = +20 %. Steht kein Kapitän auf dem Platz, zählt Führung 55.
 - **Tagesform der Mannschaft:** Jeder Zuruf schwankt zufällig um ±15 %. Kommt er stärker an als normal, meldet der Ticker „Das kommt an!“.
-- **Wiederholung:** War derselbe Zuruf schon unter deinen letzten **${SHOUT_REPEAT_WINDOW}** Zurufen, wirkt er je Wiederholung **${pct(SHOUT_REPEAT_MALUS)} schwächer** (einmal wiederholt −30 %, zweimal −60 %), nie aber unter **${pct(SHOUT_MIN_POWER)}** der normalen Stärke. Das Etikett am Knopf zeigt den Abschlag schon vor dem Klick („Wiederholung: −30 %“), ab der zweiten Wiederholung nicken die Spieler im Ticker nur noch müde. Wechselst du ab, wirkt jeder Zuruf wieder voll.
+- **Wiederholung:** War derselbe Zuruf schon unter deinen letzten **${SHOUT_REPEAT_WINDOW}** Zurufen, wirkt er je Wiederholung **${pct(SHOUT_REPEAT_MALUS)} schwächer** (einmal wiederholt −35 %, zweimal −70 %), nie aber unter **${pct(SHOUT_MIN_POWER)}** der normalen Stärke. Das rosa Feld zeigt den Abschlag schon vor dem Klick („Wirkung 65 %“), ab der zweiten Wiederholung nicken die Spieler im Ticker nur noch müde. Wechselst du ab, wirkt jeder Zuruf wieder voll.
 - Der Spielstand und dein Ansehen spielen für Zurufe keine Rolle.
 
 ## Halbzeitansprache
