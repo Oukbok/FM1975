@@ -63,6 +63,14 @@ for (const y of [2022, 2024, 2026]) {
   };
   ok(`${y}: ${ids.size} Stars/Kaderspieler, ${n} mit Saisonstärke (${off} abweichend); Kaderspieler je Verein: D1 ${(() => { const cs = Object.keys(g.clubs).filter((c) => !/^am\d/.test(c)); return Math.round(cs.reduce((x, c) => x + (at.get(c)?.length ?? 0), 0) / cs.length); })()}, D2 ${lv('Deutschland', 2)}, D3 ${lv('Deutschland', 3)}, ` +
     `ENG ${lv('England', 1)}, ESP ${lv('Spanien', 1)}, ITA ${lv('Italien', 1)}, FRA ${lv('Frankreich', 1)}`);
+  // Phase 2 und 3: 1. Ligen NED/POR/BEL/TUR/SCO/AUT/SUI, 2. Ligen ENG/ESP/ITA/FRA
+  const P23: [string, number, string][] = [['Niederlande', 1, 'NED'], ['Portugal', 1, 'POR'], ['Belgien', 1, 'BEL'], ['Tuerkei', 1, 'TUR'], ['Schottland', 1, 'SCO'], ['Oesterreich', 1, 'AUT'], ['Schweiz', 1, 'SUI'], ['England', 2, 'ENG2'], ['Spanien', 2, 'ESP2'], ['Italien', 2, 'ITA2'], ['Frankreich', 2, 'FRA2']];
+  ok(`${y}: ${P23.map(([c, l, k]) => `${k} ${lv(c, l)}`).join(', ')}`);
+  if (y <= 2024) for (const [c, l, k] of P23) {
+    const cs = [...wc.values()].filter((x: any) => x.country === c && x.level === l);
+    const avg = cs.length ? cs.reduce((x, z: any) => x + (at.get(at.has(z.id) ? z.id : 'w_' + z.id)?.length ?? 0), 0) / cs.length : 0;
+    if (avg < 8) fail(`${y}: ${k} nur ${avg.toFixed(1)} Kaderspieler je Verein`);
+  }
   ok(`${y}: ${show(['muc', 'n_dor', 'n_lev', 's_vfb', 'fra', 'kai', 'ger-ulm', 'esp-madrid-weiss', 'eng-manchester-blau', 'ita-mailand-blau-schwarz', 'fra-paris'])}`);
 }
 console.log(fails ? `\n${fails} Fehler` : '\nEchte Kader: alles in Ordnung');
