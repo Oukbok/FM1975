@@ -72,7 +72,7 @@
 .co-mon { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
 .co-card.is-today .co-day { color: var(--accent); }
 
-.co-body { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding-top: 8px; border-top: 1px solid var(--border-soft); margin-top: 10px; }
+.co-body { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; padding-top: 8px; border-top: 1px solid var(--border-soft); margin-top: 10px; }
 .co-match, .co-ev { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; width: 100%; }
 .co-crest { display: inline-flex; height: 52px; align-items: center; }
 .co-opp {
@@ -85,6 +85,16 @@
   font-size: var(--fs-xs); letter-spacing: 0.4px; color: var(--text-3); line-height: 1.2;
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+/* Mit Zusatzzeile wird das Wappen kleiner, damit „Liga · 14. Spieltag“ nicht unter die Zeile rutscht. */
+.co-card.has-more .co-crest { height: 40px; }
+/* Trophäe des Wettbewerbs (calendar/TrophyMini.tsx) statt Kalendersymbol. */
+.co-tro, .co-tro-row { flex: 0 0 auto; display: inline-flex; align-items: flex-end; justify-content: center; }
+.co-tro { width: 40px; height: 50px; }
+.co-tro-row { width: 14px; height: 16px; }
+.co-tro img, .co-tro svg, .co-tro .tro-wrap, .co-tro-row img, .co-tro-row svg, .co-tro-row .tro-wrap { width: 100%; height: 100%; object-fit: contain; display: block; }
+.co-card.has-more .co-tro { width: 30px; height: 36px; }
+.co-card.has-more .co-ev-lbl { -webkit-line-clamp: 1; }
+.co-tro .tro-art { filter: drop-shadow(0 2px 3px rgba(var(--shade-rgb), 0.45)); }
 .co-ev-ico { display: inline-flex; color: var(--text-2); opacity: 0.85; }
 .co-ev-lbl {
   font-size: var(--fs-s); font-weight: 600; color: var(--text-2); line-height: 1.2;
