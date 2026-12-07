@@ -607,39 +607,58 @@
 /* Feste Zeilenhöhe: Marken (Charakter) machen eine Zeile nie höher */
 .pp2 .pp2-facts > .pp2-fl { height: 26px; align-items: center; }
 .pp2 .pp2-facts > .pp2-fl > b { display: flex; align-items: center; }
-/* Führungsspieler- und Nationalspieler-Zeichen hinter dem Namen: Metallrahmen mit Glanz (Wunsch Pascal 6.12.2026:
-   „brillant, wie echtes Silber glänzen“) – Rahmen und Schein in der Metallfarbe der Stufe, ein Glanzstreifen läuft
-   alle paar Sekunden darüber (ruht bei „weniger Bewegung“). Nationalspieler als Diamant (Wunsch Pascal 7.12.2026:
-   Gold/Silber/Bronze nur für den Teambonus in Abwehr/Mittelfeld/Angriff). */
+/* Symbole hinter dem Namen: jedes in einem gleich großen viereckigen Rahmen (Wunsch Pascal 8.12.2026).
+   Führungsspieler in Metall (Bronze/Silber/Gold – nur der Teambonus, 6.12.2026: „wie echtes Silber glänzen“),
+   Nationalspieler und Sohn einer Vereinslegende als Diamant (7./8.12.2026), die übrigen in einer Farbe je
+   Bedeutung: Kapitän Vereinsfarbe, Jugend grün, Profitraining türkis, Verletzung/Sperre rot, Transferliste
+   violett, Leihe/Leihliste blau, auslaufender Vertrag orange. Nur Metall und Diamant tragen den Glanzstreifen
+   (ruht bei „weniger Bewegung“). */
+.pp2 .pp2-name .pmk-row .ldm, .pp2 .pp2-id .pmk-row .pmk {
+  --m1: var(--pmk-plain-1); --m2: var(--navy-ink-2); --m3: var(--pmk-plain-3);
+  position: relative; overflow: hidden; box-sizing: border-box; flex: none;
+  width: 36px; height: 36px; margin-left: 0; padding: 0; justify-content: center; border-radius: var(--r-s);
+  border: 2px solid transparent;
+  --icon-base: var(--m1); --icon-accent: color-mix(in srgb, var(--m3) 60%, var(--navy)); color: var(--m1);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--m3) 70%, var(--navy)), color-mix(in srgb, var(--m2) 32%, var(--navy)) 50%, color-mix(in srgb, var(--m3) 80%, var(--navy))) padding-box,
+    linear-gradient(135deg, var(--m1), var(--m2) 30%, var(--m1) 50%, var(--m3) 75%, var(--m1)) border-box;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--m2) 40%, transparent), 0 0 2px color-mix(in srgb, var(--m1) 60%, transparent);
+}
+.pp2 .pp2-id .pmk-row .pmk > svg { width: 24px; height: 24px; }
+.pp2 .pp2-name .pmk-row .ldm .ldm-svg { width: 21px; height: 24px; }
+.pp2 .pp2-id .pmk-row .pmk-susp .susp { display: inline-flex; transform: scale(0.82); }
+/* Metall: Führungsspieler */
 .pp2 .pp2-name .pmk-row .ldm { --m1: var(--hon-silber-1); --m2: var(--hon-silber-2); --m3: var(--hon-silber-3); }
 .pp2 .pp2-name .pmk-row .ldm[data-leader="bronze"] { --m1: var(--hon-bronze-1); --m2: var(--hon-bronze-2); --m3: var(--hon-bronze-3); }
 .pp2 .pp2-name .pmk-row .ldm[data-leader="gold"] { --m1: var(--hon-gold-1); --m2: var(--hon-gold-2); --m3: var(--hon-gold-3); }
-.pp2 .pp2-id .pmk[data-mark="intl"] { --m1: var(--hon-diamant-1); --m2: var(--hon-diamant-2); --m3: var(--hon-diamant-3); --m4: var(--hon-diamant-4); }
-.pp2 .pp2-name .pmk-row .ldm, .pp2 .pp2-id .pmk[data-mark="intl"] {
-  position: relative; overflow: hidden; height: auto; margin-left: 0; padding: 4px 5px; border-radius: var(--r-s);
-  border: 2px solid transparent;
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--m3) 70%, var(--navy)), color-mix(in srgb, var(--m2) 45%, var(--navy)) 50%, color-mix(in srgb, var(--m3) 80%, var(--navy))) padding-box,
-    linear-gradient(135deg, var(--m1), var(--m2) 30%, var(--m1) 50%, var(--m3) 75%, var(--m1)) border-box;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--m1) 55%, transparent), 0 0 3px color-mix(in srgb, var(--m1) 80%, transparent);
-}
-.pp2 .pp2-id .pmk[data-mark="intl"] { --icon-base: var(--m1); color: var(--m1); padding: 4px; }
+.pp2 .pp2-name .pmk-row .ldm { box-shadow: 0 0 14px color-mix(in srgb, var(--m1) 55%, transparent), 0 0 3px color-mix(in srgb, var(--m1) 80%, transparent); }
+/* Farben je Bedeutung */
+.pp2 .pp2-id .pmk-row .pmk[data-mark="cap"] { --m1: color-mix(in srgb, var(--pp-club, var(--club-accent-dark, var(--accent-fallback-dark))) 45%, var(--pmk-plain-1)); --m2: var(--pp-club, var(--club-accent-dark, var(--accent-fallback-dark))); --m3: color-mix(in srgb, var(--pp-club, var(--club-accent-dark, var(--accent-fallback-dark))) 60%, var(--navy)); }
+.pp2 .pp2-id .pmk-row .pmk[data-mark="youth"] { --m1: var(--pmk-youth-1); --m2: var(--pmk-youth-2); --m3: var(--pmk-youth-3); }
+.pp2 .pp2-id .pmk-row .pmk[data-mark="protrain"] { --m1: var(--pmk-train-1); --m2: var(--pmk-train-2); --m3: var(--pmk-train-3); }
+.pp2 .pp2-id .pmk-row .pmk[data-mark="inj"], .pp2 .pp2-id .pmk-row .pmk-susp { --m1: var(--pmk-neg-1); --m2: var(--pmk-neg-2); --m3: var(--pmk-neg-3); }
+.pp2 .pp2-id .pmk-row .pmk[data-mark="tl"] { --m1: var(--pmk-sale-1); --m2: var(--pmk-sale-2); --m3: var(--pmk-sale-3); }
+.pp2 .pp2-id .pmk-row .pmk[data-mark="loan"], .pp2 .pp2-id .pmk-row .pmk[data-mark="ll"] { --m1: var(--pmk-loan-1); --m2: var(--pmk-loan-2); --m3: var(--pmk-loan-3); }
+.pp2 .pp2-id .pmk-row .pmk[data-mark="ctr"] { --m1: var(--pmk-warn-1); --m2: var(--pmk-warn-2); --m3: var(--pmk-warn-3); }
 /* Diamant: geschliffener Rahmen (Facetten im Wechsel hell/eisblau/Prismen-Violett), Fläche mit Facetten-Kreuz, kühler Schein */
-.pp2 .pp2-id .pmk[data-mark="intl"] {
+.pp2 .pp2-id .pmk-row .pmk[data-mark="intl"], .pp2 .pp2-id .pmk-row .pmk[data-mark="father"] {
+  --m1: var(--hon-diamant-1); --m2: var(--hon-diamant-2); --m3: var(--hon-diamant-3); --m4: var(--hon-diamant-4);
   background:
     conic-gradient(from 45deg at 50% 50%, color-mix(in srgb, var(--m2) 48%, var(--navy)) 0 25%, color-mix(in srgb, var(--m3) 50%, var(--navy)) 0 50%, color-mix(in srgb, var(--m2) 30%, var(--navy)) 0 75%, color-mix(in srgb, var(--m3) 70%, var(--navy)) 0) padding-box,
     conic-gradient(from 20deg, var(--m1), var(--m2) 12%, var(--m4) 22%, var(--m1) 32%, var(--m3) 45%, var(--m1) 55%, var(--m2) 68%, var(--m4) 80%, var(--m1) 90%, var(--m2)) border-box;
   box-shadow: 0 0 16px color-mix(in srgb, var(--m2) 60%, transparent), 0 0 4px color-mix(in srgb, var(--m1) 90%, transparent);
 }
-.pp2 .pp2-id .pmk[data-mark="intl"] svg { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--m2) 80%, transparent)); }
-.pp2 .pp2-name .pmk-row .ldm::after, .pp2 .pp2-id .pmk[data-mark="intl"]::after {
+.pp2 .pp2-id .pmk-row .pmk[data-mark="intl"] svg, .pp2 .pp2-id .pmk-row .pmk[data-mark="father"] svg { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--m2) 80%, transparent)); }
+/* Glanzstreifen nur bei Metall und Diamant */
+.pp2 .pp2-name .pmk-row .ldm::after, .pp2 .pp2-id .pmk-row .pmk[data-mark="intl"]::after, .pp2 .pp2-id .pmk-row .pmk[data-mark="father"]::after {
   content: ''; position: absolute; top: -60%; bottom: -60%; left: -80%; width: 45%; pointer-events: none;
   background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--m1) 85%, transparent), transparent);
   transform: rotate(22deg); animation: pp-sheen 5s ease-in-out infinite;
 }
-.pp2 .pp2-id .pmk[data-mark="intl"]::after { animation-delay: 0.6s; }
+.pp2 .pp2-id .pmk-row .pmk[data-mark="intl"]::after { animation-delay: 0.6s; }
+.pp2 .pp2-id .pmk-row .pmk[data-mark="father"]::after { animation-delay: 1.2s; }
 @keyframes pp-sheen { 0%, 70% { left: -80%; } 100% { left: 140%; } }
-@media (prefers-reduced-motion: reduce) { .pp2 .pp2-name .pmk-row .ldm::after, .pp2 .pp2-id .pmk[data-mark="intl"]::after { animation: none; display: none; } }
+@media (prefers-reduced-motion: reduce) { .pp2 .pp2-name .pmk-row .ldm::after, .pp2 .pp2-id .pmk-row .pmk::after { animation: none; display: none; } }
 
 /* ---- Spielfeld scharf (Wunsch Pascal 6.12.2026: Kreise und Schrift waren verschwommen) ----
    Gleiche Feldgröße, aber: keine halben Pixel durch translate(-50%), keine scale()/opacity-Punkte,

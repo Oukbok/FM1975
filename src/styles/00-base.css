@@ -128,6 +128,14 @@
   --hon-gold-1: #ffe9a6; --hon-gold-2: #d4a23a; --hon-gold-3: #8a6214;
   /* Diamant (Nationalspieler-Zeichen im Spielerprofil, Wunsch Pascal 7.12.2026): eisig hell, Prismen-Schimmer */
   --hon-diamant-1: #f2fdff; --hon-diamant-2: #8fdcf0; --hon-diamant-3: #2f7fa6; --hon-diamant-4: #c9b8ff;
+  /* Rahmen der übrigen Profil-Symbole (components/player/ProfileMarks.tsx, Wunsch Pascal 8.12.2026): hell – Grundton – dunkel */
+  --pmk-youth-1: #c4f2d6; --pmk-youth-2: #5bbf8b; --pmk-youth-3: #2a7650;
+  --pmk-train-1: #bdf1ea; --pmk-train-2: #4fb8ae; --pmk-train-3: #21716a;
+  --pmk-neg-1: #ffc7cb; --pmk-neg-2: #e0646f; --pmk-neg-3: #962c36;
+  --pmk-sale-1: #e3d6ff; --pmk-sale-2: #9a7fe0; --pmk-sale-3: #55409a;
+  --pmk-loan-1: #c8deff; --pmk-loan-2: #5d8fd8; --pmk-loan-3: #2b5291;
+  --pmk-warn-1: #ffd9b0; --pmk-warn-2: #e8914a; --pmk-warn-3: #95501a;
+  --pmk-plain-1: #ffffff; --pmk-plain-3: #3a4660;
   /* Finanzen › Bilanz (views/finance/ledger/): Einnahmen kühl (Grün/Blau), Ausgaben in Rottönen */
   --bil-in-1: #3f9e6e; --bil-in-2: #5bbf8b; --bil-in-3: #8fd6ae; --bil-in-4: #3d8fa8; --bil-in-5: #63b3c9; --bil-in-6: #9bcfdd; --bil-in-7: #6f8fc4; --bil-in-8: #a6b8de;
   --bil-out-1: #8e2a33; --bil-out-2: #b3404a; --bil-out-3: #d05a63; --bil-out-4: #e0767e; --bil-out-5: #e99aa0; --bil-out-6: #c4545c; --bil-out-7: #f1bcbf; --bil-out-8: #7a3a40;
