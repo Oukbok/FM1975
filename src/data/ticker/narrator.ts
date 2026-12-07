@@ -315,7 +315,8 @@ export class Narrator {
           if (pen) out.push(this.line(ev, this.sp.say('penalty_call', c), 'chance', { hold: 1.2, open: true }));
           else if (ev.detail === 'tackle') out.push(this.line(ev, this.sp.say('foul_tackle', c), 'normal'));
           else if (fk || ev.zone === 'att') out.push(this.line(ev, this.sp.say('foul_danger', c), 'normal', { open: true }));
-          else if (card || this.rnd() < 0.4) out.push(this.line(ev, this.sp.say('foul', c), 'normal'));
+          // Jedes gezählte Foul steht im Ticker (Wunsch Pascal 12/2026: Statistik = erzählte Szenen).
+          else out.push(this.line(ev, this.sp.say('foul', c), 'normal'));
           break;
         }
         case 'card': {
@@ -475,6 +476,8 @@ export class Narrator {
     const scored = ch.outcome === 'goal' && !ch.disallowed;
     const prev: [number, number] = scored ? (side === 'home' ? [h - 1, a] : [h, a - 1]) : [h, a];
     const flags: string[] = [];
+    // Abgefälscht/um den Pfosten gelenkt nur, wenn wirklich eine Ecke folgt (die Statistik zählt sie).
+    if (next?.kind === 'corner' && next.side === side) flags.push('ecke');
     if (scored) {
       const mine = side === 'home' ? h : a, theirs = side === 'home' ? a : h;
       if (mine === theirs) flags.push('ausgleich');

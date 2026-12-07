@@ -18,17 +18,17 @@ export const AMBIENCE: Grammar = {
   flow_mid: [
     '{p} und {d} beharken sich an der Mittellinie, der Ball springt ins Seitenaus. Einwurf {t}.', '{p} versucht es mit einem Pass in die Tiefe – {d} fängt ihn ab.',
     '{p} holt sich den Ball tief in der eigenen Hälfte und treibt ihn bis zur Mittellinie, dort stoppt ihn {d}.', '{p} verlagert das Spiel auf die andere Seite, der Ball ist zu weit. Einwurf {o}.',
-    'Freistoß im Mittelfeld für {t}, {p} führt ihn schnell aus – {d} ist dazwischen.', '{d} stört früh, {p} muss zurückspielen.',
+    'Einwurf im Mittelfeld für {t}, {p} spielt ihn schnell weiter – {d} ist dazwischen.', '{d} stört früh, {p} muss zurückspielen.',
     '@2008- {o} presst hoch, {p} spielt sich mit Geduld heraus – {d} fängt den Pass ins Zentrum dann doch ab.', '@-1990 Langer Ball, zweiter Ball: {p} gewinnt ihn gegen {d} und legt ab.',
-    '{p} zieht das Tempo an, {d} holt ihn mit einer Grätsche von den Beinen. Freistoß im Mittelfeld.', '{p} lässt sich fallen, bekommt den Ball und spielt ihn an {d} vorbei auf den Flügel.',
+    '{p} zieht das Tempo an, {d} grätscht ihm den Ball sauber vom Fuß.', '{p} lässt sich fallen, bekommt den Ball und spielt ihn an {d} vorbei auf den Flügel.',
     '{p} gewinnt den Kopfball im Mittelkreis gegen {d}, der Ball landet beim Gegner.', '{p} dribbelt in zwei Gegenspieler hinein und verliert den Ball an {d}.',
   ],
   flow_att: [
     '{p} trägt den Ball in die Hälfte von {o}, {d} läuft ihn ab.', '{p} versucht es mit einer Flanke – zu weit, Abstoß.',
     '{p} sucht den Weg in den Strafraum, {d} stellt ihn und spitzelt den Ball zum Einwurf.', '{p} spielt den letzten Pass einen Tick zu steil, {k} nimmt ihn auf.',
     'Einwurf tief in der Hälfte von {o}, {p} wirft weit – {d} köpft den Ball weg.', '{p} probiert es mit einem Hackentrick – zu verspielt, {d} hat den Ball.',
-    'Getümmel vor dem Strafraum, {d} klärt gegen {p} zur Ecke.', '{p} zieht aus 30 Metern ab, der Ball geht weit über das Tor.',
-    '{p} wird an der Strafraumgrenze von {d} gelegt – der Schiedsrichter lässt weiterlaufen, Ball für {o}.', '{p} legt quer, {d} grätscht dazwischen. Einwurf.',
+    'Getümmel vor dem Strafraum, {d} klärt gegen {p} ins Seitenaus.', '{p} spielt aus 30 Metern einen langen Ball in den Strafraum, zu lang – Abstoß.',
+    '{p} und {d} prallen an der Strafraumgrenze zusammen – der Schiedsrichter lässt weiterlaufen, Ball für {o}.', '{p} legt quer, {d} grätscht dazwischen. Einwurf.',
   ],
   // --- Farbe & Zwischentöne ---------------------------------------------------
   color: [

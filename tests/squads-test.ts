@@ -10,6 +10,7 @@ import { worldClubs, WP_FIELD as W } from '../src/game/worldPool';
 import type { Game } from '../src/types';
 
 let fails = 0;
+const P4_MIN = 8; // Phase 4: dünnere Wikidata-Daten, besonders Amerika/Saudi-Arabien (nur Vereine, die es im Spiel gibt)
 const fail = (m: string) => { fails++; console.log('FEHLER: ' + m); };
 const ok = (m: string) => console.log('  ok  ' + m);
 
@@ -70,6 +71,14 @@ for (const y of [2022, 2024, 2026]) {
     const cs = [...wc.values()].filter((x: any) => x.country === c && x.level === l);
     const avg = cs.length ? cs.reduce((x, z: any) => x + (at.get(at.has(z.id) ? z.id : 'w_' + z.id)?.length ?? 0), 0) / cs.length : 0;
     if (avg < 8) fail(`${y}: ${k} nur ${avg.toFixed(1)} Kaderspieler je Verein`);
+  }
+  // Phase 4: weitere 1. Ligen (Skandinavien, Osteuropa, Griechenland, Amerika, Saudi-Arabien)
+  const P4: [string, string][] = [['Griechenland', 'GRE'], ['Daenemark', 'DEN'], ['Schweden', 'SWE'], ['Norwegen', 'NOR'], ['Polen', 'POL'], ['Tschechien', 'CZE'], ['Kroatien', 'CRO'], ['Serbien', 'SRB'], ['Ukraine', 'UKR'], ['Rumaenien', 'ROU'], ['Ungarn', 'HUN'], ['Russland', 'RUS'], ['Brasilien', 'BRA'], ['Argentinien', 'ARG'], ['USA', 'USA'], ['Saudi-Arabien', 'KSA']];
+  ok(`${y}: ${P4.map(([c, k]) => `${k} ${lv(c, 1)}`).join(', ')}`);
+  if (y <= 2024) for (const [c, k] of P4) {
+    const cs = [...wc.values()].filter((x: any) => x.country === c && x.level === 1);
+    const avg = cs.length ? cs.reduce((x, z: any) => x + (at.get(at.has(z.id) ? z.id : 'w_' + z.id)?.length ?? 0), 0) / cs.length : 0;
+    if (avg < P4_MIN) fail(`${y}: ${k} nur ${avg.toFixed(1)} Kaderspieler je Verein`);
   }
   ok(`${y}: ${show(['muc', 'n_dor', 'n_lev', 's_vfb', 'fra', 'kai', 'ger-ulm', 'esp-madrid-weiss', 'eng-manchester-blau', 'ita-mailand-blau-schwarz', 'fra-paris'])}`);
 }

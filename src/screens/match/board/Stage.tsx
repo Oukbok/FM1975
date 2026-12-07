@@ -12,6 +12,7 @@ import type { Game } from '../../../game/state';
 import type { OwnMatchInfo } from '../../../game/ownMatch';
 import type { Line } from '../../../data/ticker/narrator';
 import Icon from '../../../components/Icon';
+import MatchBall from '../../../components/match/MatchBall';
 import { onPitch } from '../../../engine/match/state';
 import { rating } from '../../../engine/match/team';
 import { DangerMeter } from './DangerMeter';
@@ -206,8 +207,8 @@ export function spreadMarks(mins: number[], len: number, gap: number): number[] 
   return out;
 }
 
-/** Abstand der Symbole in % der Zeitleiste (Symbol 20 px + Luft bei ≈ 1300 px Breite). */
-const MARK_GAP = 1.9;
+/** Abstand der Symbole in % der Zeitleiste (Tor-Ball 24 px + Luft bei ≈ 940 px Breite, 1920×1080). */
+const MARK_GAP = 2.7;
 
 /** Zeitleiste als reine Anzeige (Textmodus und Spielbericht).
  *  Aufbau von oben (Wunsch Pascal 12/2026, nichts überlappt): Spur Heim-Ereignisse | Momentum mit
@@ -224,7 +225,7 @@ export function TimelineView({ len, now, momentum, marks, spans, colors }: { len
         {ms.map((m, i) => (
           <span key={m.seq} className={`tm-tl-mark k-${m.kind}`} style={{ left: `${xs[i]}%` }}
             title={m.n && m.n > 1 ? `${m.min}. Minute: ${m.n} Wechsel` : `${m.min}. Minute`}>
-            {m.kind === 'goal' ? <Icon name="matchball" size={20} /> : m.kind === 'sub' ? <>{<Icon name="swap" size={20} />}{m.n && m.n > 1 ? <b className="tm-tl-n">{m.n}</b> : null}</>
+            {m.kind === 'goal' ? <MatchBall size={24} /> : m.kind === 'sub' ? <>{<Icon name="swap" size={20} />}{m.n && m.n > 1 ? <b className="tm-tl-n">{m.n}</b> : null}</>
               : m.kind === 'injury' ? <Icon name="injury" size={20} /> : <i className={`ms-card ${m.kind === 'card-y' ? 'y' : 'r'}`} />}
           </span>
         ))}
@@ -250,7 +251,7 @@ export function TimelineView({ len, now, momentum, marks, spans, colors }: { len
               style={{ left: pct(sp.from), width: `calc(${pct(sp.to)} - ${pct(sp.from)})` }} />
           ))}
           {ticks.map((t) => <span key={t} className={`tm-tl-tick ${t === 0 ? 'edge start' : t === len ? 'edge end' : t === 45 || t === 90 ? 'half' : ''}`} style={{ left: pct(t) }} />)}
-          <span className="tm-tl-ball" style={{ left: pct(now) }}><Icon name="matchball" size={22} /></span>
+          <span className="tm-tl-ball" style={{ left: pct(now) }}><MatchBall size={18} /></span>
         </div>
       </div>
       {lane('away')}

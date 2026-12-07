@@ -19,7 +19,7 @@ import { AI_TIRED_BELOW, AI_TIRED_NEED } from './fatigue';
 import { openPlayFoul, maybeInjury, shootoutKick } from './actions';
 import { aerial, attack } from './attack';
 import { aerialSkill, countDuel, dayForm, dribbleSkill, duelP, duelSkill, refreshSkills, tackleSkill } from './skills';
-import type { MPlayer, Mentality, ShoutId, Side, SimEvent, SimEventKind, TeamTalk } from './types';
+import type { MPlayer, Mentality, ShoutId, Side, SimEvent, SimEventKind, TeamStats as TeamStatsT, TeamTalk } from './types';
 import { assistantCoach, warmBeforeSub } from './sideline';
 import { giveShout, shoutsLeft } from './shouts';
 import { other } from './types';
@@ -247,7 +247,26 @@ export class MatchSim {
     };
     if (this.stoppage) ev.stoppage = this.stoppage;
     this.events.push(ev);
+    if (this.live) this.statLog.push({ seq: ev.seq, goals: ev.score, home: countsOf(this.home.stats), away: countsOf(this.away.stats) });
     return ev;
+  }
+
+  /**
+   * Zählwerte nach jedem Ereignis (nur live). Der Textmodus zeigt die Statistik so, wie der Ticker
+   * sie schon erzählt hat (Wunsch Pascal 12/2026: keine Schüsse/Ecken/Karten vor ihrer Zeile).
+   */
+  readonly statLog: StatSnap[] = [];
+  /** Stand der Zählwerte nach Ereignis `seq` (ohne Aufzeichnung: aktueller Stand). */
+  statsAt(seq: number): StatSnap {
+    const log = this.statLog;
+    if (!this.live || (log.length && log[log.length - 1].seq <= seq)) {
+      return { seq, goals: this.score(), home: countsOf(this.home.stats), away: countsOf(this.away.stats) };
+    }
+    let lo = 0, hi = log.length - 1, best = -1;
+    while (lo <= hi) { const mid = (lo + hi) >> 1; if (log[mid].seq <= seq) { best = mid; lo = mid + 1; } else hi = mid - 1; }
+    if (best >= 0) return log[best];
+    const z = countsOf(emptyStats());
+    return { seq: 0, goals: [0, 0], home: z, away: { ...z } };
   }
 
   /** Grundbedeutung des Spiels (Derby, K.-o.-Spiel, Europapokal, Vorgabe des Aufrufers). */
@@ -660,4 +679,11 @@ function sinBinMinute(t: TeamState): void {
     m.sinBin = undefined;
     if (!m.sentOff && m.minuteOut === null) { m.onPitch = true; lineupChanged(t); }
   }
+}
+
+/** Zählwerte der Statistik, die der Ticker einzeln erzählt (Schüsse, Ecken, Fouls, Karten …). */
+export type StatCounts = Pick<TeamStatsT, 'shots' | 'shotsOnTarget' | 'xg' | 'bigChances' | 'corners' | 'fouls' | 'yellow' | 'red' | 'offsides' | 'saves'>;
+export interface StatSnap { seq: number; goals: [number, number]; home: StatCounts; away: StatCounts }
+function countsOf(s: TeamStatsT): StatCounts {
+  return { shots: s.shots, shotsOnTarget: s.shotsOnTarget, xg: s.xg, bigChances: s.bigChances, corners: s.corners, fouls: s.fouls, yellow: s.yellow, red: s.red, offsides: s.offsides, saves: s.saves };
 }

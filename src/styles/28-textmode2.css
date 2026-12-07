@@ -101,6 +101,9 @@
 .tm-tl-ball { position: absolute; top: 50%; transform: translate(-50%, -50%); line-height: 0; transition: left 0.5s; z-index: 1; }
 .tm-tl-mark { position: absolute; top: 50%; transform: translate(-50%, -50%); line-height: 0; }
 .tm-tl-mark .ms-card { width: 11px; height: 15px; }
+/* Spielball (MatchBall, Wahl Pascal 7.12.2026): klein auf der Zeitleiste, größer bei Toren, mit Schatten */
+.tm-tl-ball .match-ball, .tm-tl-mark.k-goal .match-ball, .match-ball.tk { filter: drop-shadow(0 2px 2px var(--ball-shadow)); }
+.tm-tl-mark.k-goal { z-index: 1; }
 /* Anzahl gleichzeitiger Wechsel am Symbol (groupSubs) */
 .tm-tl-n { position: absolute; right: -12px; bottom: -3px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 3px; background: var(--navy); color: var(--paper-sheet); font: 700 10px/14px var(--font-ui); text-align: center; }
 

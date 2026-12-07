@@ -609,10 +609,12 @@
 .pp2 .pp2-facts > .pp2-fl > b { display: flex; align-items: center; }
 /* Führungsspieler- und Nationalspieler-Zeichen hinter dem Namen: Metallrahmen mit Glanz (Wunsch Pascal 6.12.2026:
    „brillant, wie echtes Silber glänzen“) – Rahmen und Schein in der Metallfarbe der Stufe, ein Glanzstreifen läuft
-   alle paar Sekunden darüber (ruht bei „weniger Bewegung“). Nationalspieler in Gold. */
+   alle paar Sekunden darüber (ruht bei „weniger Bewegung“). Nationalspieler als Diamant (Wunsch Pascal 7.12.2026:
+   Gold/Silber/Bronze nur für den Teambonus in Abwehr/Mittelfeld/Angriff). */
 .pp2 .pp2-name .pmk-row .ldm { --m1: var(--hon-silber-1); --m2: var(--hon-silber-2); --m3: var(--hon-silber-3); }
 .pp2 .pp2-name .pmk-row .ldm[data-leader="bronze"] { --m1: var(--hon-bronze-1); --m2: var(--hon-bronze-2); --m3: var(--hon-bronze-3); }
-.pp2 .pp2-name .pmk-row .ldm[data-leader="gold"], .pp2 .pp2-id .pmk[data-mark="intl"] { --m1: var(--hon-gold-1); --m2: var(--hon-gold-2); --m3: var(--hon-gold-3); }
+.pp2 .pp2-name .pmk-row .ldm[data-leader="gold"] { --m1: var(--hon-gold-1); --m2: var(--hon-gold-2); --m3: var(--hon-gold-3); }
+.pp2 .pp2-id .pmk[data-mark="intl"] { --m1: var(--hon-diamant-1); --m2: var(--hon-diamant-2); --m3: var(--hon-diamant-3); --m4: var(--hon-diamant-4); }
 .pp2 .pp2-name .pmk-row .ldm, .pp2 .pp2-id .pmk[data-mark="intl"] {
   position: relative; overflow: hidden; height: auto; margin-left: 0; padding: 4px 5px; border-radius: var(--r-s);
   border: 2px solid transparent;
@@ -622,6 +624,14 @@
   box-shadow: 0 0 14px color-mix(in srgb, var(--m1) 55%, transparent), 0 0 3px color-mix(in srgb, var(--m1) 80%, transparent);
 }
 .pp2 .pp2-id .pmk[data-mark="intl"] { --icon-base: var(--m1); color: var(--m1); padding: 4px; }
+/* Diamant: geschliffener Rahmen (Facetten im Wechsel hell/eisblau/Prismen-Violett), Fläche mit Facetten-Kreuz, kühler Schein */
+.pp2 .pp2-id .pmk[data-mark="intl"] {
+  background:
+    conic-gradient(from 45deg at 50% 50%, color-mix(in srgb, var(--m2) 48%, var(--navy)) 0 25%, color-mix(in srgb, var(--m3) 50%, var(--navy)) 0 50%, color-mix(in srgb, var(--m2) 30%, var(--navy)) 0 75%, color-mix(in srgb, var(--m3) 70%, var(--navy)) 0) padding-box,
+    conic-gradient(from 20deg, var(--m1), var(--m2) 12%, var(--m4) 22%, var(--m1) 32%, var(--m3) 45%, var(--m1) 55%, var(--m2) 68%, var(--m4) 80%, var(--m1) 90%, var(--m2)) border-box;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--m2) 60%, transparent), 0 0 4px color-mix(in srgb, var(--m1) 90%, transparent);
+}
+.pp2 .pp2-id .pmk[data-mark="intl"] svg { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--m2) 80%, transparent)); }
 .pp2 .pp2-name .pmk-row .ldm::after, .pp2 .pp2-id .pmk[data-mark="intl"]::after {
   content: ''; position: absolute; top: -60%; bottom: -60%; left: -80%; width: 45%; pointer-events: none;
   background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--m1) 85%, transparent), transparent);

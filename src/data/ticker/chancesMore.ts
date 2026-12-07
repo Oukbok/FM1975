@@ -82,7 +82,7 @@ export const CHANCES_MORE: Grammar = {
     'Der Pfosten! {p} trifft nur das Aluminium!', 'Klong! Der Ball prallt von der Latte zurück.', 'Ans Lattenkreuz! Es fehlen nur Millimeter.',
     'Pfosten, und von dort ins Feld zurück – {o} hat Glück!', 'Der Ball klatscht an den Außenpfosten.',
   ],
-  o_blocked: ['{d} geht dazwischen und blockt den Schuss.', 'Abgeblockt! Ein Verteidiger von {o} steht im Weg.', '{d} lenkt den Ball zur Ecke ab.', 'Der Schuss prallt von {d} ab.'],
+  o_blocked: ['{d} geht dazwischen und blockt den Schuss.', 'Abgeblockt! Ein Verteidiger von {o} steht im Weg.', '?ecke {d} lenkt den Ball zur Ecke ab.', 'Der Schuss prallt von {d} ab.'],
   o_missed_penalty: [
     'Vorbei! {p} schießt den Elfmeter neben das Tor!', 'Latte! Der Elfmeter knallt ans Gebälk!', '{p} rutscht beim Anlauf weg – der Ball fliegt drüber!',
     'Verschossen! {p} schlägt die Hände vors Gesicht.', 'Der Elfmeter geht an den Pfosten – und wieder heraus!', 'Daneben! {p} vergibt vom Punkt!',

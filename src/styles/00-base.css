@@ -88,6 +88,8 @@
   --q-3: #8d97a4;   /* 55–69 */
   --q-4: #626b77;   /* < 55 */
   --bar-track: rgba(255, 255, 255, 0.06);
+  /* Spielball (components/match/MatchBall.tsx, Wahl Pascal 7.12.2026): deckend weiß, schwarze Fünfecke, Schatten */
+  --ball-white: #fbfbf8; --ball-ink: #141a28; --ball-shadow: rgba(20, 28, 50, 0.45);
   --bar-fill: #8a94a1;      /* neutraler Balken */
   --bar-fill-hi: #c9d0d9;   /* heller Balken (gute Werte) */
 
@@ -124,6 +126,8 @@
   --hon-bronze-1: #e2a372; --hon-bronze-2: #a8633a; --hon-bronze-3: #6e3b1d;
   --hon-silber-1: #f1f4f8; --hon-silber-2: #aab4c0; --hon-silber-3: #66707c;
   --hon-gold-1: #ffe9a6; --hon-gold-2: #d4a23a; --hon-gold-3: #8a6214;
+  /* Diamant (Nationalspieler-Zeichen im Spielerprofil, Wunsch Pascal 7.12.2026): eisig hell, Prismen-Schimmer */
+  --hon-diamant-1: #f2fdff; --hon-diamant-2: #8fdcf0; --hon-diamant-3: #2f7fa6; --hon-diamant-4: #c9b8ff;
   /* Finanzen › Bilanz (views/finance/ledger/): Einnahmen kühl (Grün/Blau), Ausgaben in Rottönen */
   --bil-in-1: #3f9e6e; --bil-in-2: #5bbf8b; --bil-in-3: #8fd6ae; --bil-in-4: #3d8fa8; --bil-in-5: #63b3c9; --bil-in-6: #9bcfdd; --bil-in-7: #6f8fc4; --bil-in-8: #a6b8de;
   --bil-out-1: #8e2a33; --bil-out-2: #b3404a; --bil-out-3: #d05a63; --bil-out-4: #e0767e; --bil-out-5: #e99aa0; --bil-out-6: #c4545c; --bil-out-7: #f1bcbf; --bil-out-8: #7a3a40;

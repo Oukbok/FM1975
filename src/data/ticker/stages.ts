@@ -57,7 +57,7 @@ export const STAGES: Grammar = {
     '{o} ist weit aufgerückt.',
     '{b} erobert den Ball und sprintet los.',
     'Fehlpass von {o}, {b} ist dazwischen.',
-    'Nach der Ecke von {o} geht es schnell.',
+    'Nach einem Ballgewinn geht es schnell.',
     '{b} schlägt den Ball sofort nach vorn.',
     'Drei gegen zwei für {t}!',
     '@2008- Gegenpressing! {b} jagt den Ball zurück.',
