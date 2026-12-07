@@ -1,11 +1,12 @@
 // =============================================================================
-// Vorschau „Nächstes Spiel“ – Karte „Anreise“ mit beiden Vereinsorten und Luftlinie.
+// Vorschau „Nächstes Spiel“ – Karte „Anreise“ mit beiden Vereinsorten (Luftlinie steht seit 12/2026 im Kopf der Papierkarte).
 // Beide Orte im selben Land: feste Landesvorlage (data/prematchImages.ts MAP_CALIBRATION[code]). Liegt das in ChatGPT
 // gestaltete Kartenbild vor (images/prematch/maps/<code>.webp), wird es gezeigt, sonst dieselbe Karte
 // aus Natural Earth (data/campWorldMap.ts) in Papierfarben – Pins sitzen in beiden Fällen über
 // dieselbe Projektion. Ausland/Europapokal (Wunsch Pascal 12/2026): Ausschnitt der Weltkarte in Equal Earth
 // (components/WorldMapLayers, Reliefbilder images/world-map/ wie bei den Jugendcamps) um beide Orte.
 // =============================================================================
+import { useLayoutEffect, useRef, useState } from 'react';
 import { WORLD_BORDERS, WORLD_LAND } from '../../data/campWorldMap';
 import { useWorldSea, WorldMapLayers } from '../../components/WorldMapLayers';
 import { eeProject } from '../../data/equalEarth';
@@ -13,7 +14,6 @@ import type { LatLon } from '../../data/prematch/cityGeo';
 import { MAP_CALIBRATION, mapImage, type MapCalibration } from '../../data/prematchImages';
 import type { PrematchData, PrematchSide } from '../../game/prematch';
 
-const fmtInt = (n: number) => n.toLocaleString('de-DE');
 
 /** Projektion um beide Orte (Europapokal, Auslandsorte) – gleiche Formel wie die Vorlagen. */
 function calFor(d: PrematchData): MapCalibration {
@@ -36,16 +36,52 @@ function calFor(d: PrematchData): MapCalibration {
 const WORLD_VIEW_MIN_W = 560;
 
 /** Ausschnitt der Weltkarte (Rahmenpixel) um beide Orte, Seitenverhältnis wie die Kartenfläche. */
-function worldView(a: LatLon, b: LatLon): [number, number, number, number] {
+function worldView(a: LatLon, b: LatLon, want: number): [number, number, number, number] {
   const p = eeProject(a[0], a[1]), q = eeProject(b[0], b[1]);
   let w = Math.abs(p.x - q.x), h = Math.abs(p.y - q.y);
   w += Math.max(180, w * 0.4); h += Math.max(120, h * 0.5);
-  const want = 920 / 1000;
   if (w / h < want) w = h * want; else h = w / want;
   // Schärfe (Wunsch Pascal 12/2026): Kacheln haben 1 Bildpixel je Rahmenpixel, die Karte ist in 4K ≈ 835 px breit.
   // Nie enger als WORLD_VIEW_MIN_W zeigen, sonst wird das Bild stark vergrößert und unscharf.
   if (w < WORLD_VIEW_MIN_W) { w = WORLD_VIEW_MIN_W; h = w / want; }
   return [(p.x + q.x) / 2 - w / 2, (p.y + q.y) / 2 - h / 2, w, h];
+}
+
+/** Seitenverhältnis (Breite/Höhe) der Kartenfläche – die Karte füllt seit 12/2026 den Rest einer Papierkarte. */
+function useAspect(): [React.RefObject<HTMLDivElement>, number] {
+  const ref = useRef<HTMLDivElement>(null);
+  const [aspect, setAspect] = useState(1.5);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const read = () => { if (el.clientWidth > 0 && el.clientHeight > 0) setAspect(el.clientWidth / el.clientHeight); };
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, aspect];
+}
+
+/** Ausschnitt der Landesvorlage im Seitenverhältnis der Fläche: um beide Orte zentriert, so weit es geht in der Vorlage. */
+function cropView(view: [number, number, number, number], aspect: number, pts: { x: number; y: number }[]): [number, number, number, number] | null {
+  const [vx, vy, vw, vh] = view;
+  let w = vw, h = vh;
+  if (w / h > aspect) w = h * aspect; else h = w / aspect;
+  if (pts.length) {
+    // beide Orte samt Beschriftung im Bild: Rand je Seite ≈ 12 % der Breite bzw. 14 % der Höhe
+    const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+    const needW = (Math.max(...xs) - Math.min(...xs)) / 0.76, needH = (Math.max(...ys) - Math.min(...ys)) / 0.72;
+    const k = Math.max(1, needW / w, needH / h);
+    w *= k; h *= k;
+    // passt nicht mehr in die Vorlage (z. B. Kiel–München in einer flachen Fläche): Weltkarte nehmen
+    if (w > vw * 1.001 || h > vh * 1.001) return null;
+  }
+  const cx0 = pts.length ? pts.reduce((a, p) => a + p.x, 0) / pts.length : vx + vw / 2;
+  const cy0 = pts.length ? pts.reduce((a, p) => a + p.y, 0) / pts.length : vy + vh / 2;
+  const clamp = (c: number, half: number, lo: number, hi: number) => (hi - lo <= half * 2 ? (lo + hi) / 2 : Math.min(hi - half, Math.max(lo + half, c)));
+  const cx = clamp(cx0, w / 2, vx, vx + vw), cy = clamp(cy0, h / 2, vy, vy + vh);
+  return [cx - w / 2, cy - h / 2, w, h];
 }
 
 type Pin = { s: PrematchSide; p: { x: number; y: number } };
@@ -105,16 +141,24 @@ function MapPins({ pts, view, u }: { pts: Pin[]; view: [number, number, number, 
 
 export function PrematchMap({ d }: { d: PrematchData }) {
   if (!MAP_CALIBRATION[d.mapKind] && d.home.geo && d.away.geo) return <PrematchWorldMap d={d} />;
+  return <PrematchLandMap d={d} />;
+}
+
+/** Spiel im eigenen Land: feste Landesvorlage, Ausschnitt um beide Orte. */
+function PrematchLandMap({ d }: { d: PrematchData }) {
   const cal = calFor(d);
   const img = MAP_CALIBRATION[d.mapKind] ? mapImage(d.mapKind) : null;
   const proj = (p: LatLon) => ({ x: (p[1] - cal.lon0) * cal.pxPerDegLon, y: (cal.lat1 - p[0]) * cal.pxPerDegLat });
-  const [vx, vy, vw, vh] = cal.view;
-  const u = vw / 420;   // Pin-/Schriftgröße relativ zur gezeigten Breite (Karte ≈ 420 px breit)
+  const [ref, aspect] = useAspect();
   const sides: PrematchSide[] = [d.home, d.away].filter((s) => s.geo);
   const pts = sides.map((s) => ({ s, p: proj(s.geo!) }));
+  const crop = cropView(cal.view, aspect, pts.map((q) => q.p));
+  if (!crop && d.home.geo && d.away.geo) return <PrematchWorldMap d={d} />;
+  const [vx, vy, vw, vh] = crop ?? cal.view;
+  const u = vw / 420;   // Pin-/Schriftgröße relativ zur gezeigten Breite (Karte ≈ 400 px breit)
   const same = pts.length === 2 && Math.hypot(pts[0].p.x - pts[1].p.x, pts[0].p.y - pts[1].p.y) < 4 * u;
   return (
-    <div className="pm-map">
+    <div className="pm-map" ref={ref}>
       <svg viewBox={`${vx} ${vy} ${vw} ${vh}`} preserveAspectRatio="xMidYMid slice" role="img"
         aria-label={`Karte: ${d.home.city} und ${d.away.city}`}>
         <rect x={vx - vw} y={vy - vh} width={vw * 3} height={vh * 3} className="pm-sea" />
@@ -131,9 +175,6 @@ export function PrematchMap({ d }: { d: PrematchData }) {
         )}
         <MapPins pts={pts} view={[vx, vy, vw, vh]} u={u} />
       </svg>
-      <div className="pm-dist">
-        {d.distance != null ? <>Luftlinie <b>{fmtInt(Math.round(d.distance))} km</b></> : <>Distanz unbekannt</>}
-      </div>
     </div>
   );
 }
@@ -141,22 +182,20 @@ export function PrematchMap({ d }: { d: PrematchData }) {
 /** Auslandsspiel: Ausschnitt der Weltkarte (Equal Earth) um beide Orte. */
 function PrematchWorldMap({ d }: { d: PrematchData }) {
   const sea = useWorldSea();
-  const view = worldView(d.home.geo!, d.away.geo!);
+  const [ref, aspect] = useAspect();
+  const view = worldView(d.home.geo!, d.away.geo!, aspect);
   const [vx, vy, vw, vh] = view;
   const u = vw / 420;
   const pts = [d.home, d.away].map((s) => ({ s, p: eeProject(s.geo![0], s.geo![1]) }));
   const same = Math.hypot(pts[0].p.x - pts[1].p.x, pts[0].p.y - pts[1].p.y) < 4 * u;
   return (
-    <div className="pm-map">
+    <div className="pm-map" ref={ref}>
       <svg viewBox={`${vx} ${vy} ${vw} ${vh}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Karte: ${d.home.city} und ${d.away.city}`}>
         <rect x={vx - vw} y={vy - vh} width={vw * 3} height={vh * 3} className="pm-sea" style={sea ? { fill: sea } : undefined} />
         <WorldMapLayers view={[vx - vw / 2, vy - vh / 2, vw * 2, vh * 2]} detail whole cls="pm" />
         {!same && <line className="pm-route" x1={pts[0].p.x} y1={pts[0].p.y} x2={pts[1].p.x} y2={pts[1].p.y} strokeWidth={1.8 * u} strokeDasharray={`${5 * u} ${4 * u}`} />}
         <MapPins pts={pts} view={[vx, vy, vw, vh]} u={u} />
       </svg>
-      <div className="pm-dist">
-        {d.distance != null ? <>Luftlinie <b>{fmtInt(Math.round(d.distance))} km</b></> : <>Distanz unbekannt</>}
-      </div>
     </div>
   );
 }

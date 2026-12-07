@@ -99,25 +99,26 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
             </div>
           </main>
 
-          {/* ---------------- Rechts: Anreise, Stadt, Zuschauer, Wetter ---------------- */}
+          {/* ---- Rechts (Wahl Pascal 12/2026: Variante 2 als Papierkarten wie 7): Stadtfoto als Banner,
+               Anreise-Karte, Zuschauer | Wetter – jede Gruppe eine Papierkarte mit fester Höhe ---- */}
           <aside className="pmw-side">
-            <section>
-              <h3 className="pm-h">Anreise</h3>
-              <PrematchMap d={d} />
-            </section>
-            <section className="pm-about">
+            <section className="pm-scard pm-about">
               <h3 className="pm-h">Über die Stadt</h3>
-              <div className="pm-about-row">
-                <div className={`pm-city ${cityPic ? '' : 'pm-dark'}`}>
-                  {cityPic ? <img src={cityPic} alt="" /> : <CitySkyline city={oppCity} tags={d.about.tags} year={d.year} />}
-                </div>
-                <div className="pm-about-txt">
-                  <div className="pm-about-city">{oppCity}</div>
-                  <p>{d.about.text}</p>
-                </div>
+              <div className={`pm-city ${cityPic ? '' : 'pm-dark'}`}>
+                {cityPic ? <img src={cityPic} alt="" /> : <CitySkyline city={oppCity} tags={d.about.tags} year={d.year} />}
+              </div>
+              <div className="pm-about-txt">
+                <div className="pm-about-city">{oppCity}</div>
+                <p>{d.about.text}</p>
               </div>
             </section>
-            <div className="pm-info">
+            <section className="pm-scard pm-anreise">
+              <h3 className="pm-h">Anreise
+                <span className="pm-h-note">{d.distance != null ? <>Luftlinie <b>{fmtInt(Math.round(d.distance))} km</b></> : 'Distanz unbekannt'}</span>
+              </h3>
+              <PrematchMap d={d} />
+            </section>
+            <div className="pm-scard pm-info">
               <section>
                 <h3 className="pm-h">Zuschauer <InfoTip k="prematch_zuschauer" /></h3>
                 <div className="pm-kv"><span>Kapazität</span><b>{d.capacity ? fmtInt(d.capacity) : '–'}</b></div>

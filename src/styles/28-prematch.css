@@ -120,7 +120,12 @@
 .pm-h2h-none { margin: 10px 0 0; font-size: 14px; color: var(--text-3); }
 
 /* --- Seitenleiste --- */
-.pm-map { position: relative; height: 430px; border: 1px solid var(--border); border-radius: var(--r-m); overflow: hidden; }
+.pmw-side { gap: 14px; }
+/* Papierkarten der rechten Spalte (Wahl Pascal 12/2026: Variante 2 im Look von 7) */
+.pm-scard { flex: none; min-height: 0; background: var(--paper-sheet); border: 1px solid var(--border); border-radius: var(--r-m); padding: 12px 14px 14px; }
+.pm-scard .pm-h { margin-bottom: 8px; }
+.pm-anreise { flex: 1; display: flex; flex-direction: column; }
+.pm-map { position: relative; flex: 1; min-height: 0; border: 1px solid var(--border); border-radius: var(--r-s); overflow: hidden; }
 .pm-map svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .pm-sea { fill: var(--map-sea); }
 .pm-land { fill: var(--map-land); stroke: var(--map-coast); stroke-width: 1; stroke-linejoin: round; }
@@ -131,18 +136,16 @@
 .pm-pin.mine .pm-pin-ring { stroke: var(--accent); }
 .pm-pin.mine .pm-pin-dot { fill: var(--accent); }
 .pm-pin-label { fill: var(--navy); font-family: var(--font-display); font-weight: 700; paint-order: stroke; stroke: var(--paper-sheet); stroke-linejoin: round; }
-.pm-dist { position: absolute; right: 10px; bottom: 10px; padding: 7px 12px; background: var(--navy); color: var(--navy-ink); border-radius: var(--r-s); font-size: 14px; }
-.pm-dist b { margin-left: 4px; font-family: var(--font-display); font-weight: 700; font-size: 20px; }
+.pm-h-note b { margin-left: 4px; font-family: var(--font-display); font-weight: 700; font-size: 20px; color: var(--text); }
 
-.pm-about { flex: none; display: flex; flex-direction: column; }
-.pm-about-row { height: 112px; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: start; }
-.pm-city { position: relative; height: 112px; border-radius: var(--r-s); overflow: hidden; background: var(--bg); }
+.pm-about { height: 310px; display: flex; flex-direction: column; }
+.pm-city { position: relative; flex: none; height: 150px; border-radius: var(--r-s); overflow: hidden; background: var(--bg); }
 .pm-city svg, .pm-city img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
-.pm-about-txt { min-height: 0; height: 100%; overflow-y: auto; }
+.pm-about-txt { flex: 1; min-height: 0; margin-top: 10px; overflow-y: auto; }
 .pm-about-city { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 1; text-transform: uppercase; margin-bottom: 4px; color: var(--text); }
 .pm-about p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--text-2); }
 
-.pm-info { flex: none; margin-top: auto; display: grid; grid-template-columns: 158px minmax(0, 1fr); gap: 24px; }
+.pm-info { height: 162px; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 22px; }
 .pm-info > section { min-width: 0; min-height: 0; }
 .pm-kv { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 4px 0; font-size: 15px; color: var(--text-2); }
 .pm-kv b { font-family: var(--font-display); font-weight: 700; font-size: 24px; color: var(--text); }
