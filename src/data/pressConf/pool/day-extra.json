@@ -5,10 +5,10 @@
   "phase": "pre",
   "weight": 0.8,
   "when": {"months":[9,10,11,3]},
-  "ask": ["Danach kommt die Länderspielpause. Wie wichtig ist dieses Spiel davor?","Gehen Sie mit einem guten Gefühl in die Pause?","Was machen Sie mit den Spielern, die in der Pause hierbleiben?"],
+  "ask": ["Danach kommt die Länderspielpause. Wie wichtig ist dieses Spiel davor?","Gehen Sie mit einem guten Gefühl in die Pause?","Wie wichtig ist ein Sieg vor der Länderspielpause?"],
   "answers": [
-   {"tone":"ruhig","say":["Wir wollen mit einem Sieg in die Pause. Dann arbeiten wir in Ruhe.","Die Pause nutzen wir für Grundlagen. Die Daheimgebliebenen werden schwitzen."],"fx":{"board":1}},
-   {"tone":"kampf","say":["Mit drei Punkten in die Pause. Das ist das Ziel.","Wir wollen zwei Wochen lang gut gelaunt sein. Also gewinnen wir."],"fx":{"team":2,"fans":1,"claim":"win"}},
+   {"tone":"ruhig","say":["Wir wollen mit einem Sieg in die Pause. Dann arbeiten wir in Ruhe.","Danach nutzen wir die Pause für Grundlagen. Die Daheimgebliebenen werden schwitzen."],"fx":{"board":1}},
+   {"tone":"kampf","say":["Mit einem Sieg in die Pause. Das ist das Ziel.","Wir wollen zwei Wochen lang gut gelaunt sein. Also gewinnen wir."],"fx":{"team":2,"fans":1,"claim":"win"}},
    {"tone":"mahnung","say":["Hoffentlich kommen alle Nationalspieler gesund zurück.","Die Reisen sind anstrengend. Das spüren wir danach oft."],"fx":{"board":1}},
    {"tone":"witz","say":["In der Pause räume ich endlich mein Büro auf. Vielleicht.","Die Spieler, die bleiben, haben Glück. Ich bin bei jedem Training dabei."],"fx":{"fans":2,"media":-3}}
   ]
@@ -19,9 +19,9 @@
   "phase": "pre",
   "weight": 0.8,
   "when": {"months":[9,10,11,3,4]},
-  "ask": ["Ihre Nationalspieler sind gerade erst zurück. Spielen sie heute?","Hat die Länderspielpause Ihren Rhythmus gestört?","Wie haben Sie die Pause genutzt?"],
+  "ask": ["Die Länderspielpause ist vorbei. Wie kommen Sie da heraus?","Wie war die Länderspielpause für {verein}?","Wie haben Sie die Pause genutzt?"],
   "answers": [
-   {"tone":"ruhig","say":["Wir schauen auf die Werte. Wer frisch ist, spielt.","Wir haben gut gearbeitet. Der Rhythmus kommt schnell zurück."],"fx":{"board":1,"team":1}},
+   {"tone":"ruhig","say":["Gut. Bei den Nationalspielern entscheiden die Werte. Wer frisch ist, spielt.","Wir haben gut gearbeitet. Der Rhythmus kommt schnell zurück."],"fx":{"board":1,"team":1}},
    {"tone":"lob","say":["Die Jungs, die hier waren, haben hervorragend trainiert.","Die Nationalspieler kommen mit Selbstvertrauen zurück. Das hilft."],"fx":{"team":2}},
    {"tone":"mahnung","say":["Lange Reisen kosten Kraft. Wir müssen aufpassen.","Nach Pausen gibt es oft Überraschungen. Wir sind gewarnt."],"fx":{"team":1}},
    {"tone":"witz","say":["Ich habe die Pause genutzt, um endlich mal auszuschlafen. Einmal.","Die Nationalspieler erzählen jetzt nur noch von ihren Hotels."],"fx":{"fans":2,"media":-3}}
@@ -32,12 +32,12 @@
   "topic": "aufstellung",
   "phase": "pre",
   "weight": 0.5,
-  "ask": ["Ihnen fehlt ein gesperrter Spieler. Wer ersetzt ihn?","Wie ärgerlich sind Sperren in dieser Phase?","Hat die Sperre Ihre Planung durcheinandergebracht?"],
+  "ask": ["Ihnen fehlt ein gesperrter Spieler. Wer ersetzt ihn?","Ein Spieler fehlt gesperrt. Wie lösen Sie das?","Wer spielt für den gesperrten Spieler?"],
   "answers": [
    {"tone":"ruhig","say":["Wir haben Alternativen. Das ist kein Problem.","Jemand anderes bekommt seine Chance. So ist Fußball."],"fx":{"board":1,"team":1}},
    {"tone":"druck","say":["Sperren nach dummen Karten ärgern mich. Das weiß der Spieler.","Wer sich sperren lässt, lässt die Mannschaft im Stich."],"fx":{"team":-1,"board":2}},
    {"tone":"weg","say":["Wer spielt, erfährt die Mannschaft zuerst.","Ich verrate nichts. {gegner} rätselt gern ein bisschen."],"fx":{"media":1}},
-   {"tone":"witz","say":["Ich hätte ihn gern selbst ersetzt. Meine Knie protestieren.","Er sitzt neben mir auf der Tribüne. Er wird mich nerven."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Ich hätte ihn gern selbst ersetzt. Meine Knie protestieren.","Er sitzt auf der Tribüne und erklärt mir hinterher alles besser."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -73,7 +73,7 @@
   "phase": "pre",
   "weight": 0.6,
   "when": {"oppPosMax":8},
-  "ask": ["Der Torjäger von {gegner} ist in Topform. Wie wollen Sie ihn stoppen?","Wer kümmert sich heute um den gefährlichsten Angreifer von {gegner}?","Haben Sie einen Plan gegen die Offensive von {gegner}?"],
+  "ask": ["Der Torjäger von {gegner} ist in Topform. Wie wollen Sie ihn stoppen?","Wer kümmert sich heute um den gefährlichsten Angreifer von {gegner}?","Haben Sie einen Plan gegen den Torjäger von {gegner}?"],
   "answers": [
    {"tone":"ruhig","say":["Wir verteidigen im Kollektiv. Kein Einzelner muss ihn stoppen.","Wir nehmen ihm die Zuspiele. Dann ist er halb so gefährlich."],"fx":{"board":1}},
    {"tone":"stolz","say":["Unser Innenverteidiger freut sich auf dieses Duell.","Heute trifft er nicht. Dafür sorgen wir."],"fx":{"team":2,"claim":"notlose","rival":true},"head":["„Heute trifft er nicht“"]},
@@ -86,7 +86,7 @@
   "topic": "schiri",
   "phase": "pre",
   "weight": 0.4,
-  "ask": ["Der heutige Schiedsrichter hat Ihnen schon einmal zwei Elfmeter verweigert. Ein Thema?","Haben Sie sich über den Schiedsrichter informiert?","Spielt die Ansetzung des Schiedsrichters eine Rolle?"],
+  "ask": ["Der heutige Schiedsrichter hat Ihnen schon einmal zwei Elfmeter verweigert. Ein Thema?","Mit dem heutigen Schiedsrichter haben Sie schlechte Erfahrungen. Ein Thema?","Der Schiedsrichter von damals pfeift wieder. Spielt das eine Rolle?"],
   "answers": [
    {"tone":"ruhig","say":["Ich bewerte keine Schiedsrichter vor dem Spiel.","Jeder verdient eine faire Chance. Auch er."],"fx":{"board":1,"media":-2}},
    {"tone":"witz","say":["Ich habe ihm Blumen geschickt. Sicher ist sicher.","Ich hoffe, er hat heute bessere Laune als damals."],"fx":{"fans":2,"media":-2}},
@@ -99,7 +99,7 @@
   "topic": "stimmung",
   "phase": "pre",
   "weight": 0.5,
-  "ask": ["Wie motivieren Sie Ihre Mannschaft für dieses Spiel?","Braucht Ihre Mannschaft heute eine besondere Ansprache?","Was ist heute die größte Herausforderung im Kopf?"],
+  "ask": ["Wie motivieren Sie Ihre Mannschaft für dieses Spiel?","Braucht Ihre Mannschaft heute eine besondere Ansprache?","Wie bringen Sie die Mannschaft heute in die richtige Stimmung?"],
   "answers": [
    {"tone":"ruhig","say":["Profis brauchen keine große Rede. Sie wissen, worum es geht.","Mit klaren Aufgaben. Das ist die beste Motivation."],"fx":{"board":1,"team":1}},
    {"tone":"fans","say":["Ich zeige ihnen, wie viele Fans auf sie warten. Das reicht.","Die Fans sind die beste Motivation. Immer."],"fx":{"fans":2,"team":1}},
@@ -139,7 +139,7 @@
   "phase": "pre",
   "weight": 0.5,
   "when": {"home":false},
-  "ask": ["Viele Ihrer Fans reisen nach {gstadt}. Was sagen Sie ihnen?","Wie wichtig sind die Auswärtsfans für Ihre Mannschaft?","Was bedeutet Ihnen der Gästeblock?"],
+  "ask": ["Viele Ihrer Fans reisen nach {gstadt}. Was sagen Sie ihnen?","Viele Fans begleiten Sie nach {gstadt}. Ihre Botschaft an den Gästeblock?"],
   "answers": [
    {"tone":"fans","say":["Danke, dass ihr den weiten Weg macht. Wir geben alles.","Der Gästeblock ist unser Heimspiel in der Fremde."],"fx":{"fans":3}},
    {"tone":"kampf","say":["Wir wollen, dass sie mit einem Lächeln nach Hause fahren.","Wir schenken ihnen heute einen Auswärtssieg."],"fx":{"fans":3,"team":1,"claim":"win"}},
@@ -185,7 +185,7 @@
    {"tone":"fans","say":["Solche Spieler sind unbezahlbar. Die Fans spüren das.","Wir haben ein paar davon. Das macht diese Mannschaft aus."],"fx":{"fans":3}},
    {"tone":"lob","say":["Jeder in dieser Kabine würde für den Verein alles geben.","Ich habe eine Mannschaft voller Charakterköpfe."],"fx":{"team":3}},
    {"tone":"ruhig","say":["Identifikation ist wichtig. Leistung ist es auch.","Ein guter Mix aus Eigengewächsen und Neuen ist das Ziel."],"fx":{"board":1}},
-   {"tone":"witz","say":["Unser Zeugwart. Der ist seit dreißig Jahren hier.","Ich habe einen Spieler, der Vereinsfarben im Wohnzimmer hat. Sogar die Tapete."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Sehr. Unser Zeugwart zum Beispiel ist seit dreißig Jahren hier.","Ich habe einen Spieler, der Vereinsfarben im Wohnzimmer hat. Sogar die Tapete."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -207,7 +207,7 @@
   "topic": "taktik",
   "phase": "post",
   "weight": 0.6,
-  "ask": ["Wie haben Sie den Spielverlauf gesehen?","Wo hat sich das Spiel entschieden?","Was hat Ihnen in der zweiten Halbzeit gefallen?"],
+  "ask": ["Wie haben Sie den Spielverlauf gesehen?","Wo hat sich das Spiel entschieden?","Wie bewerten Sie die neunzig Minuten?"],
   "answers": [
    {"tone":"ruhig","say":["Zwei unterschiedliche Halbzeiten. Wir haben uns gesteigert.","Die entscheidenden Momente lagen in den Strafräumen."],"fx":{"board":1}},
    {"tone":"stolz","say":["Wir hatten das Spiel die meiste Zeit unter Kontrolle.","Wir haben nach der Pause genau das umgesetzt, was wir besprochen hatten."],"fx":{"team":1,"board":1}},
@@ -275,11 +275,11 @@
   "phase": "post",
   "weight": 0.4,
   "when": {"has":["youngster"]},
-  "ask": ["Ein Nachwuchsspieler durfte heute ran. Wie hat er sich gemacht?","Werden wir bald mehr junge Spieler sehen?","War der Einsatz des Jungen eine Belohnung?"],
+  "ask": ["Ein Nachwuchsspieler durfte heute ran. Wie hat er sich gemacht?","Wie bewerten Sie den Auftritt des Jungen?","Der Junge hat heute gespielt. Was sagen Sie zu seinem Einsatz?"],
   "answers": [
    {"tone":"lob","say":["Er hat das ohne jede Nervosität gemacht. Toll.","Er hat sich die Minuten verdient. Und er hat sie genutzt."],"fx":{"team":2,"fans":1}},
    {"tone":"ruhig","say":["Er hat seine Sache ordentlich gemacht. Wir bauen ihn auf.","Kleine Schritte. Das ist der richtige Weg."],"fx":{"board":1}},
-   {"tone":"fans","say":["Die Fans haben ihn gefeiert. Das wird er nie vergessen.","Ein Junge aus der eigenen Jugend auf dem Platz. Schöner geht es nicht."],"fx":{"fans":3}},
+   {"tone":"fans","say":["Die Fans haben ihn gefeiert. Das wird er nie vergessen.","Ein junger Spieler auf dem Platz, und die Kurve feiert ihn. Schöner geht es nicht."],"fx":{"fans":3}},
    {"tone":"witz","say":["Er hat nach dem Spiel gefragt, ob er das Trikot behalten darf. Natürlich.","Er war nervöser beim Interview als im Spiel."],"fx":{"fans":2,"media":-3}}
   ]
  },
@@ -288,7 +288,7 @@
   "topic": "trainer",
   "phase": "post",
   "weight": 0.3,
-  "ask": ["Was war heute Ihre wichtigste Entscheidung?","Würden Sie heute etwas anders machen?","Sind Sie mit Ihrer eigenen Leistung zufrieden?"],
+  "ask": ["Wie bewerten Sie heute Ihre eigene Arbeit?","Würden Sie heute etwas anders machen?","Sind Sie mit Ihrer eigenen Leistung zufrieden?"],
   "answers": [
    {"tone":"demut","say":["Ich hätte früher wechseln sollen. Das nehme ich mit.","Ein, zwei Dinge würde ich anders machen. Man lernt nie aus."],"fx":{"team":1,"media":-3}},
    {"tone":"stolz","say":["Die Aufstellung war richtig. Das hat man gesehen.","Ich würde alles genauso machen."],"fx":{"team":1,"media":1}},
@@ -302,7 +302,7 @@
   "phase": "post",
   "weight": 0.4,
   "when": {"marginMin":1},
-  "ask": ["Sie sind nach dem Spiel zur Kurve gegangen. Was haben Sie gesagt?","Wie wichtig war der Moment mit den Fans nach dem Abpfiff?","Haben Sie die Fans heute zum Feiern eingeladen?"],
+  "ask": ["Sie sind nach dem Spiel zur Kurve gegangen. Was haben Sie gesagt?","Wie wichtig war der Moment mit den Fans nach dem Abpfiff?","Was bedeutet Ihnen der Moment mit der Kurve nach dem Abpfiff?"],
   "answers": [
    {"tone":"fans","say":["Ich habe mich bedankt. Für alles.","Dieser Moment gehört zu den schönsten in meinem Beruf."],"fx":{"fans":4}},
    {"tone":"lob","say":["Die Spieler wollten unbedingt zur Kurve. Das zeigt den Zusammenhalt.","Mannschaft und Fans sind heute eins gewesen."],"fx":{"team":2,"fans":2}},
@@ -316,12 +316,12 @@
   "phase": "post",
   "weight": 0.5,
   "when": {"comp":["league"]},
-  "ask": ["Was erwartet Ihre Mannschaft im nächsten Spiel?","Können Sie jetzt in Ruhe eine Woche arbeiten?","Wie viel Zeit bleibt zur Erholung?"],
+  "ask": ["Was erwartet Ihre Mannschaft im nächsten Spiel?","Wie geht es jetzt weiter?","Was nehmen Sie sich für die nächsten Tage vor?"],
   "answers": [
-   {"tone":"ruhig","say":["Eine normale Trainingswoche. Das ist gut.","Wir regenerieren und bereiten das nächste Spiel vor."],"fx":{"board":1}},
+   {"tone":"ruhig","say":["Gut regenerieren. Dann richten wir den Blick nach vorn.","Wir regenerieren und bereiten das nächste Spiel vor."],"fx":{"board":1}},
    {"tone":"kampf","say":["Wir wollen nachlegen. Unbedingt.","Nächste Woche zeigen wir noch mehr."],"fx":{"team":2,"fans":1,"claim":"win"}},
    {"tone":"mahnung","say":["Wir dürfen uns keine Pause im Kopf erlauben.","Der nächste Gegner wird uns alles abverlangen."],"fx":{"team":1}},
-   {"tone":"witz","say":["Ruhe? Ich habe vergessen, was das ist.","Erst schlafen. Dann denken. Dann trainieren."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Erst mal Ruhe. Ich habe vergessen, was das ist.","Erst schlafen. Dann denken. Dann trainieren."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -330,12 +330,12 @@
   "phase": "pre",
   "weight": 0.3,
   "when": {"home":true},
-  "ask": ["Der Rasen wurde neu verlegt. Wie bespielbar ist er?","Hilft Ihnen der Zustand Ihres Platzes?","Spielt Ihre Mannschaft gern auf dem eigenen Rasen?"],
+  "ask": ["Wie ist der Rasen im eigenen Stadion zur Zeit?","Hilft Ihnen der Zustand Ihres Platzes?","Spielt Ihre Mannschaft gern auf dem eigenen Rasen?"],
   "answers": [
    {"tone":"ruhig","say":["Der Platz ist gut. Der Platzwart hat großartige Arbeit geleistet.","Für beide Mannschaften gleich. Kein Thema."],"fx":{"board":1}},
    {"tone":"stolz","say":["Auf unserem Rasen spielen wir am liebsten. Das wird {gegner} merken.","Wir kennen jeden Grashalm. Das ist ein Vorteil."],"fx":{"team":1,"claim":"notlose"}},
    {"tone":"witz","say":["Der Platzwart lässt mich nicht drauf. Nur am Spieltag.","Der Rasen ist so schön, ich würde gern darauf picknicken."],"fx":{"fans":2,"media":-3}},
-   {"tone":"mahnung","say":["Ein neuer Rasen braucht Zeit. Wir müssen vorsichtig sein.","Auf frischem Rasen rutscht man leicht. Wir haben lange Stollen dabei."],"fx":{"board":1}}
+   {"tone":"mahnung","say":["Der Rasen braucht noch Zeit. Wir müssen vorsichtig sein.","Der Platz ist rutschig. Wir haben lange Stollen dabei."],"fx":{"board":1}}
   ]
  },
  {
@@ -343,7 +343,7 @@
   "topic": "jugend",
   "phase": "pre",
   "weight": 0.3,
-  "ask": ["Wie eng arbeiten Sie mit der zweiten Mannschaft zusammen?","Bekommt ein Spieler aus dem Unterbau heute seine Chance?","Wie nah sind die Talente an den Profis dran?"],
+  "ask": ["Wie eng arbeiten Sie mit der zweiten Mannschaft zusammen?","Wie nah sind die Spieler aus dem Unterbau an der ersten Mannschaft?","Wie nah sind die Talente an den Profis dran?"],
   "answers": [
    {"tone":"ruhig","say":["Wir sprechen jede Woche. Die Wege sind kurz.","Zwei, drei trainieren regelmäßig bei uns mit."],"fx":{"board":1}},
    {"tone":"stolz","say":["Da kommen ein paar richtig gute Spieler. Bald sehen Sie sie.","Unser Unterbau ist einer der besten. Das zahlt sich aus."],"fx":{"fans":2,"board":1}},
@@ -371,10 +371,10 @@
   "phase": "pre",
   "weight": 5,
   "when": {"opener":true},
-  "ask": ["Was haben Sie mit dem Vorstand als Saisonziel vereinbart?","Wo sehen die Experten {verein} am Saisonende? Und wo Sie?","Wie wollen Sie die Saison angehen?"],
+  "ask": ["Die Experten haben getippt. Was haben Sie mit dem Vorstand vereinbart?","Wo sehen die Experten {verein} am Saisonende? Und wo Sie?","Die Experten haben ihre Tipps abgegeben. Was ist Ihr Ziel?"],
   "answers": [
    {"tone":"demut","say":["Das Ziel ist intern. Aber es ist realistisch.","Wir wollen besser sein als letzte Saison. Mehr verspreche ich nicht."],"fx":{"board":1,"media":-3}},
-   {"tone":"stolz","say":["Höher als die Experten denken.","Wir werden einige überraschen. Da bin ich sicher."],"fx":{"team":2,"fans":2,"media":3},"head":["{trainer} kündigt Überraschung an"]},
+   {"tone":"stolz","say":["Höher, als die Experten denken.","Wir werden einige überraschen. Da bin ich sicher."],"fx":{"team":2,"fans":2,"media":3},"head":["{trainer} kündigt Überraschung an"]},
    {"tone":"ruhig","say":["Schritt für Schritt. Erst einmal gut starten.","Wir haben ein klares Ziel. Und einen klaren Plan."],"fx":{"board":2}},
    {"tone":"witz","say":["Die Experten lagen letztes Jahr auch falsch. Ich hoffe, diesmal wieder.","Am Ende der Saison stehen wir in der Tabelle. So viel ist sicher."],"fx":{"fans":2,"media":-3}}
   ]
@@ -385,7 +385,7 @@
   "phase": "post",
   "weight": 1.5,
   "when": {"months":[5,6],"seasonPart":["late"]},
-  "ask": ["Die Saison ist bald vorbei. Was sagen Sie den Fans?","Wie bedanken Sie sich bei den Fans für diese Saison?","Was nehmen die Fans aus dieser Saison mit?"],
+  "ask": ["Die Saison ist bald vorbei. Was sagen Sie den Fans?","Wie bedanken Sie sich bei den Fans für diese Saison?","Ihre letzte Botschaft an die Fans in dieser Saison?"],
   "answers": [
    {"tone":"fans","say":["Danke für jede Minute Unterstützung. Ihr wart großartig.","Ohne euch wäre diese Saison nur halb so schön gewesen."],"fx":{"fans":4}},
    {"tone":"stolz","say":["Nächste Saison wird noch besser. Versprochen.","Wir haben etwas aufgebaut. Das geht weiter."],"fx":{"fans":3,"media":2}},
@@ -398,10 +398,10 @@
   "topic": "disziplin",
   "phase": "pre",
   "weight": 0.3,
-  "ask": ["Wie wichtig ist Ihnen Fairness auf dem Platz?","Würden Sie einen Ball ins Aus spielen lassen, wenn ein Gegner verletzt liegt?","Ist Schauspielerei ein Problem im Fußball?"],
+  "ask": ["Wie wichtig ist Ihnen Fairness auf dem Platz?","Fairness, Schauspielerei: Wo ziehen Sie die Grenze?","Ist Schauspielerei ein Problem im Fußball?"],
   "answers": [
    {"tone":"mahnung","say":["Fairness ist bei uns Pflicht. Wer schauspielert, bekommt Ärger mit mir.","Respekt vor dem Gegner gehört zum Spiel."],"fx":{"board":2,"media":-2}},
-   {"tone":"ruhig","say":["Selbstverständlich. Das gehört sich so.","Wir spielen hart, aber fair. Das ist unsere Linie."],"fx":{"board":1}},
+   {"tone":"ruhig","say":["Fairness ist selbstverständlich. Das gehört sich so.","Wir spielen hart, aber fair. Das ist unsere Linie."],"fx":{"board":1}},
    {"tone":"witz","say":["Schauspieler sollen ins Theater. Dort gibt es auch Applaus.","Wer fällt wie im Film, bekommt bei mir keinen Preis."],"fx":{"fans":2,"media":-3}},
    {"tone":"stolz","say":["Wir sind eine der fairsten Mannschaften. Darauf bin ich stolz.","Wir gewinnen ehrlich. Anders will ich nicht."],"fx":{"team":1,"fans":1}}
   ]
@@ -412,7 +412,7 @@
   "phase": "pre",
   "weight": 0.3,
   "when": {"seasonPart":["early"]},
-  "ask": ["Wie haben Sie den Kapitän bestimmt?","Darf die Mannschaft bei Ihnen den Kapitän wählen?","Was erwarten Sie von Ihren Führungsspielern?"],
+  "ask": ["Wie haben Sie den Kapitän bestimmt?","Darf die Mannschaft bei Ihnen den Kapitän wählen?","Wer bestimmt bei Ihnen den Kapitän?"],
   "answers": [
    {"tone":"ruhig","say":["Ich habe mit dem Mannschaftsrat gesprochen. Dann entschieden.","Die Mannschaft hat mitgeredet. Am Ende war es eindeutig."],"fx":{"team":2}},
    {"tone":"druck","say":["Ich bestimme den Kapitän. Das ist meine Verantwortung.","Führungsspieler müssen vorangehen. Wer das nicht kann, verliert die Rolle."],"fx":{"team":-1,"board":2}},
@@ -428,7 +428,7 @@
   "ask": ["Die Mannschaft war zuletzt gemeinsam essen. Wie wichtig ist das?","Unternehmen Sie viel mit der Mannschaft außerhalb des Platzes?","Was tun Sie für den Teamgeist?"],
   "answers": [
    {"tone":"lob","say":["Der Zusammenhalt ist unser größtes Kapital.","Solche Abende schweißen zusammen. Das sieht man auf dem Platz."],"fx":{"team":3}},
-   {"tone":"ruhig","say":["Ab und zu, ja. Man muss es nicht übertreiben.","Teamgeist entsteht im Training. Der Rest ist Bonus."],"fx":{"board":1,"team":1}},
+   {"tone":"ruhig","say":["Wir unternehmen ab und zu etwas. Man muss es nicht übertreiben.","Teamgeist entsteht im Training. Der Rest ist Bonus."],"fx":{"board":1,"team":1}},
    {"tone":"witz","say":["Ich zahle nie. Das ist der Teamgeist der Spieler.","Wir waren kegeln. Ich habe verloren. Haushoch."],"fx":{"fans":2,"team":1,"media":-3}},
    {"tone":"mahnung","say":["Ein Abend ersetzt keine Arbeit. Das wissen alle.","Teamgeist muss man jeden Tag leben, nicht nur beim Essen."],"fx":{"team":1}}
   ]
@@ -439,7 +439,7 @@
   "phase": "pre",
   "weight": 0.4,
   "when": {"favorite":["opp","even"]},
-  "ask": ["{gegner} presst sehr hoch. Wie wollen Sie sich befreien?","Spielen Sie gegen {gegner} lange Bälle?","Wie lösen Sie den Druck von {gegner}?"],
+  "ask": ["{gegner} presst sehr hoch. Wie wollen Sie sich befreien?","Wie spielen Sie sich gegen das Pressing von {gegner} frei?","Wie lösen Sie den Druck von {gegner}?"],
   "answers": [
    {"tone":"ruhig","say":["Mit klaren Abläufen. Wir haben das geübt.","Ruhig bleiben, den Ball laufen lassen. Dann öffnen sich Räume."],"fx":{"board":1,"team":1}},
    {"tone":"stolz","say":["Wir spielen uns da raus. Unsere Spieler sind technisch stark genug.","Hohes Pressing gegen uns ist gefährlich. Für den Gegner."],"fx":{"team":2,"claim":"notlose"}},
@@ -452,7 +452,7 @@
   "topic": "fans",
   "phase": "post",
   "weight": 0.3,
-  "when": {"fansMin":60},
+  "when": {"fansMin":60,"home":true},
   "ask": ["So viele Zuschauer wie lange nicht. Was sagt Ihnen das?","Die Begeisterung wächst. Spüren Sie das in der Stadt?","Wie wichtig ist das volle Stadion für die Mannschaft?"],
   "answers": [
    {"tone":"fans","say":["Das zeigt, dass die Leute an uns glauben. Wunderbar.","Ich spüre es überall in der Stadt. Ein tolles Gefühl."],"fx":{"fans":4}},

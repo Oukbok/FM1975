@@ -5,7 +5,7 @@
   "phase": "pre",
   "weight": 2,
   "when": {"comp":["cup"],"final":false},
-  "ask": ["Pokal gegen {gegner}. Wie wichtig ist Ihnen dieser Wettbewerb?","Der Pokal hat eigene Gesetze. Gilt das auch heute?","Bringen Sie im Pokal die beste Elf?"],
+  "ask": ["Pokal gegen {gegner}. Wie wichtig ist Ihnen dieser Wettbewerb?","Pokal gegen {gegner}. Was nehmen Sie sich vor?","Der Pokal hat eigene Gesetze. Wie gehen Sie das Spiel an?"],
   "answers": [
    {"tone":"kampf","say":["Der Pokal ist der kürzeste Weg zu einem Titel. Wir wollen weit kommen.","Wir wollen ins Endspiel. Das sage ich ohne Umschweife."],"fx":{"team":1,"fans":3,"claim":"win"},"head":["{trainer} hat das Endspiel im Blick"]},
    {"tone":"ruhig","say":["Wir nehmen jeden Wettbewerb ernst. Auch diesen.","Ein Spiel, eine Chance. So einfach ist Pokal."],"fx":{"board":1}},
@@ -32,8 +32,8 @@
   "topic": "gegner",
   "phase": "pre",
   "weight": 3,
-  "when": {"comp":["cup"],"underdog":true},
-  "ask": ["Ein Kleiner gegen einen Großen. Spüren Sie die Gefahr?","Für {gegner} ist es das Spiel des Jahres. Wie verhindern Sie die Überraschung?","Wie fühlt es sich an, auf einem Dorfplatz zu spielen?"],
+  "when": {"comp":["cup"],"underdog":true,"home":false},
+  "ask": ["Ein Kleiner gegen einen Großen. Spüren Sie die Gefahr?","Für {gegner} ist es das Spiel des Jahres. Wie verhindern Sie die Überraschung?","Kleiner Platz, volle Ränge bei {gegner}. Wie gehen Sie das an?"],
   "answers": [
    {"tone":"mahnung","say":["Genau solche Spiele haben schon große Vereine verloren. Wir sind gewarnt.","Wir müssen von der ersten Minute an da sein. Sonst wird es eng."],"fx":{"team":2}},
    {"tone":"lob","say":["Für die Leute dort ist das ein Fest. Das freut mich.","Großer Respekt vor dem, was dort ehrenamtlich geleistet wird."],"fx":{"media":-4,"fans":1}},
@@ -47,12 +47,12 @@
   "phase": "pre",
   "weight": 2.5,
   "when": {"comp":["cup"],"favorite":["opp"]},
-  "ask": ["Gegen {gegner} sind Sie Außenseiter. Ist der Pokal Ihre Chance?","Wie wollen Sie den Favoriten aus dem Pokal werfen?","Glauben Sie an die Pokalsensation?"],
+  "ask": ["Gegen {gegner} sind Sie Außenseiter. Wie wollen Sie das schaffen?","Wie wollen Sie den Favoriten aus dem Pokal werfen?","Wie gelingt Ihnen die Pokalsensation gegen {gegner}?"],
   "answers": [
-   {"tone":"kampf","say":["Ja. Im Pokal ist alles möglich, und wir glauben daran.","Wir wollen sie rauswerfen. Das ist kein Scherz."],"fx":{"team":2,"fans":3,"claim":"notlose","rival":true},"head":["{trainer} kündigt Pokalsensation an"]},
+   {"tone":"kampf","say":["Indem wir daran glauben. Im Pokal ist alles möglich.","Wir wollen sie rauswerfen. Das ist kein Scherz."],"fx":{"team":2,"fans":3,"claim":"notlose","rival":true},"head":["{trainer} kündigt Pokalsensation an"]},
    {"tone":"demut","say":["Wir haben nichts zu verlieren. Das macht uns gefährlich.","Wir freuen uns auf das Spiel. Der Druck liegt bei {gegner}."],"fx":{"media":-3,"team":1}},
    {"tone":"ruhig","say":["Mit Geduld, Ordnung und einem guten Torwart.","Wir brauchen einen perfekten Tag. Das ist möglich."],"fx":{"board":1}},
-   {"tone":"fans","say":["Mit einem Stadion, das brennt. Die Fans sind unser Joker.","So ein Abend lebt von den Rängen. Wir brauchen jeden."],"fx":{"fans":3}}
+   {"tone":"fans","say":["Mit Fans, die uns tragen. Die sind unser Joker.","So ein Spiel lebt auch von den Rängen. Wir brauchen jeden."],"fx":{"fans":3}}
   ]
  },
  {
@@ -61,12 +61,12 @@
   "phase": "pre",
   "weight": 2,
   "when": {"comp":["cup","europe"],"ko":true,"final":false,"seasonPart":["late"]},
-  "ask": ["Der Titel ist nur noch wenige Spiele entfernt. Träumen Sie schon?","Spüren Sie in der Stadt die Pokalbegeisterung?","Wie groß ist die Anspannung so kurz vor dem Ziel?"],
+  "ask": ["Der Titel ist nur noch wenige Spiele entfernt. Träumen Sie schon?","Die Stadt träumt vom Titel. Sie auch?","So kurz vor dem Ziel: Träumen Sie schon vom Titel?"],
   "answers": [
    {"tone":"fans","say":["Die ganze Stadt träumt. Und wir mit ihr.","Überall sehe ich Fahnen. Das ist ein besonderes Gefühl."],"fx":{"fans":3}},
    {"tone":"mahnung","say":["Träumen ist verboten. Erst das nächste Spiel.","Wer schon an das Endspiel denkt, verpasst es."],"fx":{"team":2}},
    {"tone":"kampf","say":["Wir sind so nah dran. Jetzt holen wir uns das.","Wir wollen den Pokal. Das ist kein Geheimnis."],"fx":{"team":2,"fans":3,"claim":"win","media":3},"head":["„Jetzt holen wir uns das“"]},
-   {"tone":"ruhig","say":["Anspannung ist gut. Sie hält wach.","Wir gehen das an wie jedes Spiel. Mit Respekt und Mut."],"fx":{"board":1}}
+   {"tone":"ruhig","say":["Träumen darf man. Aber die Anspannung hält uns wach.","Wir gehen das an wie jedes Spiel. Mit Respekt und Mut."],"fx":{"board":1}}
   ]
  },
  {
@@ -89,7 +89,7 @@
   "phase": "pre",
   "weight": 2,
   "when": {"comp":["europe"]},
-  "ask": ["Ein internationaler Abend in {stadt}. Was bedeutet Ihnen das?","Wie sehr freut sich die Mannschaft auf Europa?","Was macht Europapokal-Abende so besonders?"],
+  "ask": ["Ein internationaler Abend gegen {gegner}. Was bedeutet Ihnen das?","Wie sehr freut sich die Mannschaft auf Europa?","Was macht Europapokal-Abende so besonders?"],
   "answers": [
    {"tone":"fans","say":["Flutlicht, volle Ränge, fremde Sprachen. Das ist Fußball.","Für solche Abende sind wir alle Fußballer geworden."],"fx":{"fans":3}},
    {"tone":"stolz","say":["Wir wollen Europa zeigen, was {verein} ist.","Wir sind nicht hier, um Erinnerungsfotos zu machen."],"fx":{"team":2,"fans":2,"claim":"notlose"},"head":["{verein} will Europa erobern"]},
@@ -103,7 +103,7 @@
   "phase": "pre",
   "weight": 2,
   "when": {"comp":["europe"]},
-  "ask": ["Wie viel wissen Sie über {gegner}?","{gegner} ist hier kaum bekannt. Unterschätzt man so einen Gegner?","Was ist an {gegner} anders als an Teams aus der eigenen Liga?"],
+  "ask": ["Wie viel wissen Sie über {gegner}?","Was wissen Sie über {gegner}?","Wie gut kennen Sie {gegner}?"],
   "answers": [
    {"tone":"ruhig","say":["Unser Scout war zweimal vor Ort. Wir sind gut informiert.","Mehr, als {gegner} lieb ist."],"fx":{"board":1,"team":1}},
    {"tone":"mahnung","say":["Wer {gegner} unterschätzt, macht einen großen Fehler.","Die spielen anders. Das müssen wir annehmen."],"fx":{"team":2}},
@@ -117,9 +117,9 @@
   "phase": "pre",
   "weight": 1.5,
   "when": {"comp":["europe"],"home":false},
-  "ask": ["Lange Reise, fremdes Stadion. Wie gehen Sie das Auswärtsspiel an?","Was ist in {gstadt} Ihr Ziel?","Wie wichtig ist ein Auswärtstor in {gstadt}?"],
+  "ask": ["Lange Reise, fremdes Stadion. Wie gehen Sie das Auswärtsspiel an?","Was ist in {gstadt} Ihr Ziel?","Was nehmen Sie sich in {gstadt} vor?"],
   "answers": [
-   {"tone":"ruhig","say":["Ein gutes Ergebnis holen und zu Hause entscheiden.","Kompakt stehen, geduldig sein, nicht verlieren."],"fx":{"board":1,"team":1}},
+   {"tone":"ruhig","say":["Ein gutes Ergebnis holen, ohne großes Risiko.","Kompakt stehen, geduldig sein, nicht verlieren."],"fx":{"board":1,"team":1}},
    {"tone":"kampf","say":["Wir wollen hier gewinnen. Nicht nur überleben.","Wir fahren nicht nach {gstadt}, um uns zu verstecken."],"fx":{"team":2,"fans":2,"claim":"notlose"},"head":["{trainer} will in {gstadt} gewinnen"]},
    {"tone":"mahnung","say":["Das Stadion dort ist laut. Wir dürfen uns nicht beeindrucken lassen.","Ein frühes Gegentor wäre fatal. Darauf achten wir."],"fx":{"team":1}},
    {"tone":"witz","say":["Ich hoffe auf ein gutes Hotel und ein noch besseres Ergebnis.","Hauptsache, der Bus findet das Stadion."],"fx":{"fans":2,"media":-3}}
@@ -134,9 +134,9 @@
   "ask": ["Europa zu Gast in {stadt}. Was erwarten Sie von den Zuschauern?","Wie wollen Sie den Heimvorteil gegen {gegner} nutzen?","Wird das Stadion heute zum Hexenkessel?"],
   "answers": [
    {"tone":"fans","say":["Ich will, dass {gegner} das Stadion noch lange im Ohr hat.","Die Zuschauer können heute ein Tor wert sein."],"fx":{"fans":3}},
-   {"tone":"kampf","say":["Zu Hause schlägt uns niemand. Auch nicht in Europa.","Wir legen heute vor. Deutlich."],"fx":{"team":2,"fans":2,"claim":"win","rival":true},"head":["„Zu Hause schlägt uns niemand“"]},
+   {"tone":"kampf","say":["Zu Hause schlägt uns niemand. Auch nicht in Europa.","Wir wollen heute ein Zeichen setzen. Ein deutliches."],"fx":{"team":2,"fans":2,"claim":"win","rival":true},"head":["„Zu Hause schlägt uns niemand“"]},
    {"tone":"ruhig","say":["Geduldig spielen, kein Gegentor bekommen. Das ist der Schlüssel.","Das Publikum soll uns tragen, nicht hetzen."],"fx":{"board":1}},
-   {"tone":"witz","say":["Ich habe extra Ohrstöpsel für die Gäste bestellt.","Hexenkessel? Ich hoffe, die Würstchen sind trotzdem warm."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Ich habe extra Ohrstöpsel für die Gäste bestellt.","Ich hoffe nur, die Würstchen sind warm. Der Rest wird heiß genug."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -147,7 +147,7 @@
   "when": {"comp":["europe"]},
   "ask": ["Wie wichtig sind die Einnahmen aus Europa für den Verein?","Ist das Weiterkommen auch eine Frage des Geldes?","Hängt die Kaderplanung vom Abschneiden in Europa ab?"],
   "answers": [
-   {"tone":"ruhig","say":["Sehr wichtig. Aber ich denke an den Sport, nicht an die Kasse.","Jede Runde hilft dem Verein. Das wissen alle."],"fx":{"board":2}},
+   {"tone":"ruhig","say":["Die Einnahmen sind wichtig. Aber ich denke an den Sport, nicht an die Kasse.","Jede Runde hilft dem Verein. Das wissen alle."],"fx":{"board":2}},
    {"tone":"weg","say":["Fragen Sie den Schatzmeister.","Das Geld zählen andere."],"fx":{"media":1}},
    {"tone":"stolz","say":["Wir wollen weit kommen. Das Geld kommt dann von allein.","Wer gewinnt, verdient. So einfach ist das."],"fx":{"team":1,"board":1,"claim":"notlose"}},
    {"tone":"witz","say":["Wenn wir weiterkommen, gibt es endlich neue Bälle.","Ich hoffe auf eine neue Kaffeemaschine für die Kabine."],"fx":{"fans":2,"media":-3}}
@@ -159,9 +159,9 @@
   "phase": "pre",
   "weight": 1,
   "when": {"comp":["europe","cup"],"seasonPart":["mid","late"]},
-  "ask": ["Liga, Pokal, Europa: Wird die Belastung zu groß?","Müssen Sie Prioritäten setzen?","Leidet die Liga unter den Pokalspielen?"],
+  "ask": ["Liga und Pokalspiele unter der Woche: Wird die Belastung zu groß?","Müssen Sie Prioritäten setzen?","Leidet die Liga unter den Pokalspielen?"],
   "answers": [
-   {"tone":"ruhig","say":["Wir haben einen Kader für drei Wettbewerbe. Das war der Plan.","Wir steuern die Belastung genau."],"fx":{"board":1,"team":1}},
+   {"tone":"ruhig","say":["Wir haben einen Kader für mehrere Wettbewerbe. Das war der Plan.","Wir steuern die Belastung genau."],"fx":{"board":1,"team":1}},
    {"tone":"stolz","say":["Prioritäten? Wir wollen überall gewinnen.","Diese Belastung haben wir uns verdient. Wir genießen sie."],"fx":{"team":2,"fans":2,"media":2}},
    {"tone":"mahnung","say":["Die Liga ist unser Brot. Das dürfen wir nie vergessen.","Wir müssen aufpassen, dass die Kraft bis Mai reicht."],"fx":{"board":2,"fans":-1}},
    {"tone":"witz","say":["Ich schlafe inzwischen im Bus. Die Spieler auch.","Ich kenne die Autobahn besser als mein Wohnzimmer."],"fx":{"fans":2,"media":-3}}
@@ -173,7 +173,7 @@
   "phase": "pre",
   "weight": 3,
   "when": {"final":true},
-  "ask": ["Tausende Fans reisen zum Endspiel. Was sagen Sie ihnen?","Wie erleben Sie die Begeisterung vor dem Finale?","Was bedeutet das Endspiel für die Stadt?"],
+  "ask": ["Tausende Fans reisen zum Endspiel. Was sagen Sie ihnen?","Tausende begleiten Sie zum Finale. Ihre Botschaft an die Fans?","Die ganze Stadt fiebert dem Endspiel entgegen. Was sagen Sie den Fans?"],
   "answers": [
    {"tone":"fans","say":["Danke. Ohne euch wären wir nicht hier.","Wir spielen für jeden, der sich auf den Weg gemacht hat."],"fx":{"fans":4}},
    {"tone":"stolz","say":["Die Stadt hat lange auf so einen Tag gewartet. Wir wollen ihn krönen.","Das ist der größte Tag seit Jahren. Und er soll mit einem Pokal enden."],"fx":{"fans":3,"team":2,"claim":"win"},"head":["{trainer} will den Tag krönen"]},
@@ -187,12 +187,12 @@
   "phase": "pre",
   "weight": 3,
   "when": {"final":true},
-  "ask": ["Wie nervös sind Sie vor dem Endspiel?","Haben Sie Angst, als Verlierer vom Platz zu gehen?","Was ist der Schlüssel gegen {gegner} im Finale?"],
+  "ask": ["Wie nervös sind Sie vor dem Endspiel?","Haben Sie Angst, als Verlierer vom Platz zu gehen?","Endspiel gegen {gegner}. Wie sind Ihre Nerven?"],
   "answers": [
-   {"tone":"ruhig","say":["Ich bin ruhig. Die Arbeit ist getan.","Der Schlüssel ist, das eigene Spiel durchzuziehen."],"fx":{"team":2,"board":1}},
+   {"tone":"ruhig","say":["Ich bin ruhig. Die Arbeit ist getan.","Nervös macht mich das nicht. Wir ziehen unser Spiel durch."],"fx":{"team":2,"board":1}},
    {"tone":"demut","say":["Ehrlich? Ein bisschen. Das gehört dazu.","Endspiele verliert man auch. Das muss man aushalten können."],"fx":{"media":-3,"fans":1}},
    {"tone":"kampf","say":["Angst? Wir sind hier, um zu gewinnen. Nur das zählt.","{gegner} soll Angst haben. Nicht wir."],"fx":{"team":3,"fans":2,"claim":"win","rival":true},"head":["„{gegner} soll Angst haben“"]},
-   {"tone":"witz","say":["Ich habe seit drei Tagen kaum gegessen. Mein Anzug passt jetzt wieder.","Nervös? Ich zähle nur zum zwanzigsten Mal die Krawatten."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Ich habe seit drei Tagen kaum gegessen. Mein Anzug passt jetzt wieder.","Ich zähle nur zum zwanzigsten Mal die Krawatten. Ganz ruhig."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -201,12 +201,12 @@
   "phase": "post",
   "weight": 3,
   "when": {"comp":["cup"],"marginMin":1,"not":["won"]},
-  "ask": ["Eine Runde weiter. Wie zufrieden sind Sie?","Pflicht erfüllt oder mehr?","Wen wünschen Sie sich in der nächsten Runde?"],
+  "ask": ["Eine Runde weiter. Wie zufrieden sind Sie?","Eine Runde weiter. Wie bewerten Sie den Auftritt?","Weiter im {wettbewerb}. Was nehmen Sie mit?"],
   "answers": [
    {"tone":"ruhig","say":["Weiter ist weiter. Mehr zählt im Pokal nicht.","Pflicht erfüllt. Jetzt warten wir auf die Auslosung."],"fx":{"board":1}},
    {"tone":"lob","say":["Die Mannschaft hat das sehr seriös gelöst. Kompliment.","Jeder hat seinen Job gemacht. So gewinnt man Pokalspiele."],"fx":{"team":3}},
    {"tone":"kampf","say":["Wir wollen bis ins Endspiel. Das war ein Schritt dahin.","Wir haben Blut geleckt. Jetzt wollen wir mehr."],"fx":{"team":2,"fans":3,"media":3}},
-   {"tone":"witz","say":["Ein Heimspiel gegen einen Gegner aus der Kreisliga, bitte.","Ich wünsche mir einen Gegner mit kurzer Anreise. Für die Fans."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Zufrieden. Und jetzt bitte ein Heimspiel gegen einen Kreisligisten.","Gut. Jetzt wünsche ich mir einen Gegner mit kurzer Anreise. Für die Fans."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -215,11 +215,11 @@
   "phase": "post",
   "weight": 2.5,
   "when": {"comp":["cup","europe"],"ko":true,"marginMin":1,"marginMax":1,"not":["out","won"]},
-  "ask": ["Das war eng. Haben Sie gezittert?","Ein Arbeitssieg. Reicht Ihnen das?","Wie knapp war es heute wirklich?"],
+  "ask": ["Das war eng. Haben Sie gezittert?","Ein Arbeitssieg. Reicht Ihnen das?","Ein Tor Unterschied. Haben Sie gezittert?"],
   "answers": [
    {"tone":"demut","say":["Ja. Das war ein harter Abend. Glückwunsch auch an den Gegner.","Wir hatten heute auch Glück. Das gehört zur Wahrheit."],"fx":{"media":-3,"board":1}},
    {"tone":"stolz","say":["Solche Spiele muss man erst mal gewinnen. Das zeigt Charakter.","Wir haben gezeigt, dass wir leiden können."],"fx":{"team":2,"fans":1}},
-   {"tone":"ruhig","say":["Im Pokal zählt nur das Weiterkommen. Schönheit ist zweitrangig.","Es war eng. Aber wir sind weiter."],"fx":{"board":1}},
+   {"tone":"ruhig","say":["Im Pokal zählt nur das Weiterkommen. Schönheit ist zweitrangig.","Es war eng. Aber wir haben gewonnen."],"fx":{"board":1}},
    {"tone":"witz","say":["Ich habe zwei Fingernägel verloren. Die Spieler keine Nerven.","Mein Herz schlägt jetzt noch."],"fx":{"fans":2,"media":-3}}
   ]
  },
@@ -229,12 +229,12 @@
   "phase": "post",
   "weight": 3,
   "when": {"comp":["europe"],"marginMin":1},
-  "ask": ["Ein Sieg in Europa. Was bedeutet Ihnen dieser Abend?","Hat {verein} heute in Europa ein Ausrufezeichen gesetzt?","Wie weit kann es in diesem Wettbewerb gehen?"],
+  "ask": ["Ein Sieg in Europa. Was bedeutet Ihnen dieser Abend?","Hat {verein} heute in Europa ein Ausrufezeichen gesetzt?","Ein Sieg in Europa. Wie ordnen Sie diesen Abend ein?"],
   "answers": [
    {"tone":"fans","say":["Dieser Abend gehört den Fans. Was für eine Stimmung.","Solche Nächte vergisst man nie. Die Stadt hat es verdient."],"fx":{"fans":4}},
-   {"tone":"stolz","say":["Ja. Europa kennt jetzt unseren Namen.","Wir haben gezeigt, dass wir dazugehören."],"fx":{"team":2,"fans":2,"media":2},"head":["{verein} setzt ein Ausrufezeichen"]},
+   {"tone":"stolz","say":["Europa kennt jetzt unseren Namen. Das bedeutet mir viel.","Wir haben gezeigt, dass wir dazugehören."],"fx":{"team":2,"fans":2,"media":2},"head":["{verein} setzt ein Ausrufezeichen"]},
    {"tone":"demut","say":["Ein schöner Abend. Aber es ist erst ein Schritt.","Wir bleiben bescheiden. In Europa kann alles schnell kippen."],"fx":{"board":1,"media":-3}},
-   {"tone":"witz","say":["So weit, wie unser Reisebudget reicht.","Ich glaube, ich lerne jetzt noch eine Fremdsprache."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Schön. Hoffentlich reicht das Reisebudget noch für ein paar Runden.","Ich glaube, ich lerne jetzt noch eine Fremdsprache."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -243,11 +243,11 @@
   "phase": "post",
   "weight": 3,
   "when": {"comp":["europe"],"marginMax":-1,"not":["out"]},
-  "ask": ["Niederlage in Europa. Ist noch etwas zu retten?","Hat Ihnen {gegner} heute die Grenzen aufgezeigt?","Was fehlt Ihrer Mannschaft auf internationalem Niveau?"],
+  "ask": ["Niederlage in Europa. Ist noch etwas zu retten?","Hat Ihnen {gegner} heute die Grenzen aufgezeigt?","Was nehmen Sie aus dieser Niederlage mit?"],
   "answers": [
    {"tone":"kampf","say":["Es ist noch nichts entschieden. Im Rückspiel drehen wir das.","Wir geben nicht auf. Abgerechnet wird am Ende."],"fx":{"team":2,"fans":2,"media":2},"head":["{trainer} glaubt an die Wende"]},
    {"tone":"demut","say":["{gegner} war heute besser. Das muss man anerkennen.","Wir haben gesehen, wie weit der Weg noch ist."],"fx":{"media":-3,"board":1}},
-   {"tone":"ruhig","say":["Erfahrung. Die sammeln wir gerade.","Wir lernen. Jedes Spiel in Europa macht uns besser."],"fx":{"board":1}},
+   {"tone":"ruhig","say":["Uns fehlt noch Erfahrung. Die sammeln wir gerade.","Wir lernen. Jedes Spiel in Europa macht uns besser."],"fx":{"board":1}},
    {"tone":"druck","say":["Wir waren zu naiv. Auf diesem Niveau wird das bestraft.","Einige haben die Größe des Spiels nicht verstanden."],"fx":{"team":-2,"board":1,"media":2}}
   ]
  },
@@ -257,9 +257,9 @@
   "phase": "post",
   "weight": 8,
   "when": {"final":true,"has":["out"]},
-  "ask": ["Endspiel verloren. Wie groß ist der Schmerz?","So nah dran und doch verloren. Was sagen Sie der Mannschaft?","Was bleibt von dieser Pokalsaison?"],
+  "ask": ["Endspiel verloren. Wie groß ist der Schmerz?","So nah dran und doch verloren. Wie geht es Ihnen?","Endspiel verloren. Was bleibt von dieser Saison?"],
   "answers": [
-   {"tone":"demut","say":["Riesig. Das wird lange wehtun.","Heute gibt es keine Worte. Nur Leere."],"fx":{"fans":2,"team":1}},
+   {"tone":"demut","say":["Der Schmerz ist riesig. Das wird lange wehtun.","Heute gibt es keine Worte. Nur Leere."],"fx":{"fans":2,"team":1}},
    {"tone":"lob","say":["Ich bin trotzdem stolz. Die Mannschaft hat alles gegeben.","Diese Saison war großartig. Das nimmt uns niemand."],"fx":{"team":3,"fans":2}},
    {"tone":"kampf","say":["Wir kommen wieder. Und dann holen wir uns den Pokal.","Das war nicht unser letztes Endspiel. Versprochen."],"fx":{"team":2,"fans":3,"media":2},"head":["„Wir kommen wieder“"]},
    {"tone":"fans","say":["Danke an die Fans. Ihr wart heute fantastisch.","Es tut mir leid für die Leute, die so weit gereist sind."],"fx":{"fans":4}}
@@ -271,12 +271,12 @@
   "phase": "post",
   "weight": 4,
   "when": {"comp":["cup"],"underdog":true,"marginMin":1},
-  "ask": ["Pflichtaufgabe gegen {gegner} erledigt. Wie schwer war es?","Haben Sie den Gegner ernst genug genommen?","Was haben Sie dem Gegner nach dem Spiel gesagt?"],
+  "ask": ["Pflichtaufgabe gegen {gegner} erledigt. Wie schwer war es?","Haben Sie den Gegner ernst genug genommen?","Wie fanden Sie den Auftritt von {gegner}?"],
   "answers": [
-   {"tone":"lob","say":["Ich habe ihnen gratuliert. Die haben großartig gekämpft.","Respekt an {gegner}. Die haben uns alles abverlangt."],"fx":{"media":-4,"fans":1}},
+   {"tone":"lob","say":["Die haben großartig gekämpft. Ich habe ihnen gratuliert.","Respekt an {gegner}. Die haben uns alles abverlangt."],"fx":{"media":-4,"fans":1}},
    {"tone":"ruhig","say":["Wir haben das seriös gelöst. Mehr wollte ich nicht.","Aufgabe erfüllt. Nächste Runde."],"fx":{"board":1}},
    {"tone":"stolz","say":["Man hat den Klassenunterschied gesehen. So muss es sein.","Wir haben keine Zweifel aufkommen lassen."],"fx":{"team":2,"fans":1,"media":2}},
-   {"tone":"witz","say":["Ich habe ihnen eine Rückfahrt mit unserem Bus angeboten.","Die Bratwurst war wie erwartet ausgezeichnet."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Ich habe ihnen eine Rückfahrt mit unserem Bus angeboten.","Das Schwerste war die Bratwurst danach."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -288,7 +288,7 @@
   "ask": ["Was für ein Nervenkrimi. Wie haben Sie das erlebt?","Wie viele Jahre hat Sie dieser Abend gekostet?","Sind Sie stolz auf die Nerven Ihrer Spieler?"],
   "answers": [
    {"tone":"lob","say":["Die Jungs hatten Nerven aus Stahl. Unglaublich.","Ich bin unendlich stolz. Das war Charakter."],"fx":{"team":3}},
-   {"tone":"witz","say":["Ich habe nicht hingeschaut. Ich habe nur am Jubel gehört, wie es steht.","Mindestens fünf Jahre. Ich sehe ab morgen älter aus."],"fx":{"fans":2,"media":-3}},
+   {"tone":"witz","say":["Ich habe nicht hingeschaut. Ich habe nur am Jubel gehört, wie es steht.","Ich bin gefühlt fünf Jahre älter. Ab morgen sieht man es auch."],"fx":{"fans":2,"media":-3}},
    {"tone":"demut","say":["Heute hatten wir das Glück auf unserer Seite. Der Gegner tut mir leid.","So ein Ende hat keine Mannschaft verdient. Aber wir nehmen es."],"fx":{"media":-3}},
    {"tone":"fans","say":["Die Fans haben uns durch diese Minuten getragen.","Ich habe die Kurve gesehen und wusste: Das schaffen wir."],"fx":{"fans":3}}
   ]
@@ -313,7 +313,7 @@
   "phase": "pre",
   "weight": 1,
   "when": {"comp":["cup"],"home":true},
-  "ask": ["Heimspiel im Pokal. Ein Vorteil?","Wie wichtig ist das Los mit Heimrecht?","Wird das Stadion heute voll?"],
+  "ask": ["Heimspiel im Pokal. Ein Vorteil?","Wie wichtig ist das Los mit Heimrecht?","Pokal im eigenen Stadion. Wie viel ist das wert?"],
   "answers": [
    {"tone":"fans","say":["Pokalabende im eigenen Stadion sind etwas Besonderes.","Wenn das Stadion voll ist, sind wir kaum zu schlagen."],"fx":{"fans":3}},
    {"tone":"ruhig","say":["Ein Vorteil, aber kein Freifahrtschein.","Wir müssen das Heimrecht auch nutzen."],"fx":{"board":1}},
@@ -327,11 +327,11 @@
   "phase": "pre",
   "weight": 1,
   "when": {"comp":["cup"],"home":false},
-  "ask": ["Pokal auswärts in {gstadt}. Wie gefährlich ist das?","Ein Auswärtsspiel im Pokal: Was ist der Plan?","Wie viele Fans reisen mit nach {gstadt}?"],
+  "ask": ["Pokal auswärts in {gstadt}. Wie gefährlich ist das?","Ein Auswärtsspiel im Pokal: Was ist der Plan?","Pokal in {gstadt}. Was erwartet Sie dort?"],
   "answers": [
    {"tone":"ruhig","say":["Wir müssen geduldig sein. Ein Tor reicht im Pokal.","Wir fahren konzentriert hin. Wie immer."],"fx":{"board":1}},
    {"tone":"kampf","say":["Wir kommen weiter. Egal wo.","{gstadt} wird uns nicht stoppen."],"fx":{"team":2,"fans":2,"claim":"win","rival":true}},
-   {"tone":"fans","say":["Viele, hoffe ich. Unsere Fans sind treu.","Die Auswärtsfans sind unser Rückgrat. Auch heute."],"fx":{"fans":3}},
+   {"tone":"fans","say":["Mit unseren Fans im Rücken kommen wir weiter. Die sind treu.","Die Auswärtsfans sind unser Rückgrat. Auch heute."],"fx":{"fans":3}},
    {"tone":"mahnung","say":["Auswärts im Pokal ist immer gefährlich. Wir wissen das.","Ein Fehler, und die Reise ist umsonst."],"fx":{"team":2}}
   ]
  },
@@ -355,11 +355,11 @@
   "phase": "post",
   "weight": 6,
   "when": {"has":["won"]},
-  "ask": ["Wie wird heute Nacht gefeiert?","Wem widmen Sie diesen Pokal?","Wo kommt der Pokal hin?"],
+  "ask": ["Sie haben den Pokal! Was geht Ihnen jetzt durch den Kopf?","Der Pokal gehört Ihnen. Woran denken Sie in diesem Moment?"],
   "answers": [
-   {"tone":"fans","say":["Den Fans. Sie haben so lange darauf gewartet.","Er kommt dahin, wo alle ihn sehen können. Mitten in die Stadt."],"fx":{"fans":4}},
-   {"tone":"lob","say":["Der Mannschaft. Jeder Einzelne hat dafür geblutet.","Den Spielern, die nicht so oft gespielt haben. Die waren genauso wichtig."],"fx":{"team":4}},
-   {"tone":"witz","say":["Bis die Sonne aufgeht. Und dann frühstücken wir mit dem Pokal.","Der Pokal schläft heute bei mir. Meine Familie muss ausweichen."],"fx":{"fans":3,"team":2,"media":-3},"head":["Der Pokal schläft beim Trainer"]},
+   {"tone":"fans","say":["Ich denke an die Fans. Sie haben so lange darauf gewartet.","Dass dieser Pokal mitten in die Stadt gehört. Wo alle ihn sehen."],"fx":{"fans":4}},
+   {"tone":"lob","say":["Ich denke an die Mannschaft. Jeder Einzelne hat dafür geblutet.","An die Spieler, die selten gespielt haben. Die waren genauso wichtig."],"fx":{"team":4}},
+   {"tone":"witz","say":["Ans Feiern. Bis die Sonne aufgeht, dann frühstücken wir mit dem Pokal.","Wo der Pokal heute schläft. Bei mir, auf dem guten Kissen."],"fx":{"fans":3,"team":2,"media":-3},"head":["Der Pokal schläft beim Trainer"]},
    {"tone":"stolz","say":["Das ist erst der Anfang. Wir wollen mehr.","Ich habe immer gesagt, dass diese Mannschaft Titel gewinnen kann."],"fx":{"team":2,"fans":2,"board":2}}
   ]
  }

@@ -31,7 +31,7 @@
   "phase": "post",
   "weight": 9,
   "when": {"derby":true,"marginMin":1},
-  "ask": ["Derbysieg! Wem widmen Sie den?","Die Stadt gehört wieder Ihnen. Wie fühlt sich das an?"],
+  "ask": ["Derbysieg! Wem widmen Sie den?","Die Stadt gehört wieder Ihnen. Wem widmen Sie diesen Sieg?"],
   "answers": [
    {"tone":"fans","say":["Den Fans. Sie haben so lange darauf gewartet.","Heute Abend feiert die halbe Stadt. Zu Recht."],"fx":{"fans":4},"head":["Derbysieg! Die Stadt feiert"]},
    {"tone":"lob","say":["Der Mannschaft. Die hat heute alles gegeben.","Jeder Einzelne war ein Held."],"fx":{"team":3}},
@@ -46,7 +46,7 @@
   "when": {"derby":true,"marginMax":-1},
   "ask": ["Derby verloren. Wie wollen Sie das den Fans erklären?","Die Nachbarn feiern. Wie bitter ist das?"],
   "answers": [
-   {"tone":"demut","say":["Gar nicht. Es gibt nichts zu erklären. Das tut weh.","Ich kann jeden verstehen, der heute sauer ist."],"fx":{"fans":2,"board":-1}},
+   {"tone":"demut","say":["Da gibt es nichts zu erklären. Das tut einfach weh.","Ich kann jeden verstehen, der heute sauer ist."],"fx":{"fans":2,"board":-1}},
    {"tone":"kampf","say":["Im Rückspiel zahlen wir das zurück. Mit Zinsen.","Das vergessen wir nicht. Bis zum nächsten Derby."],"fx":{"fans":3,"team":1,"media":3},"head":["„Wir zahlen das zurück“"]},
    {"tone":"ruhig","say":["{gegner} war heute besser. Das muss man anerkennen.","Glückwunsch an {gegner}. Verdient."],"fx":{"fans":-2,"media":-4,"board":1},"head":["Fairer Verlierer {trainer}"]}
   ]
@@ -59,10 +59,10 @@
   "when": {"marginMin":0},
   "about": "hero",
   "n": "heroGoals",
-  "ask": ["{n} Tore von {spieler}. Ihr Mann des Tages?","Was ist mit {spieler} zur Zeit los?"],
+  "ask": ["{n} Tore von {spieler}. Ihr Mann des Tages?","{spieler} mit {n} Toren. Was sagen Sie zu ihm?"],
   "answers": [
    {"tone":"lob","say":["Er war überragend. Aber er weiß, wem er die Pässe verdankt.","Ein großer Tag für einen großen Spieler."],"fx":{"player":5},"head":["{spieler} schießt {verein} zum Sieg"]},
-   {"tone":"ruhig","say":["Heute hat die Mannschaft gewonnen, nicht ein Spieler.","Schön für ihn. Morgen ist Training."],"fx":{"team":2,"player":-1}},
+   {"tone":"ruhig","say":["Heute zählt die Mannschaft, nicht ein Spieler.","Schön für ihn. Morgen ist Training."],"fx":{"team":2,"player":-1}},
    {"tone":"witz","say":["Ich habe ihm gesagt, er soll aufs Tor schießen. Manchmal hören sie ja.","Er bekommt morgen frei. Vielleicht."],"fx":{"player":3,"fans":1},"react":["Gelächter."]}
   ]
  },
@@ -87,7 +87,7 @@
   "when": {"has":["out"]},
   "ask": ["Raus aus dem {wettbewerb}. Wie groß ist die Enttäuschung?","Der Traum ist geplatzt. Was bleibt?"],
   "answers": [
-   {"tone":"demut","say":["Riesig. Wir hatten uns viel vorgenommen.","Das tut weh. Für die Fans am meisten."],"fx":{"fans":1,"team":1}},
+   {"tone":"demut","say":["Die Enttäuschung ist riesig. Wir hatten uns viel vorgenommen.","Das tut weh. Für die Fans am meisten."],"fx":{"fans":1,"team":1}},
    {"tone":"ruhig","say":["Jetzt konzentrieren wir uns voll auf die Liga.","Ein Wettbewerb weniger. Mehr Zeit für die Liga."],"fx":{"board":2,"fans":-1}},
    {"tone":"druck","say":["Das war zu wenig. So scheidet man nicht aus.","Ich bin enttäuscht von der Einstellung."],"fx":{"team":-3,"board":1,"media":2},"head":["{trainer} nach dem Aus: „Zu wenig“"]}
   ]
@@ -98,7 +98,7 @@
   "phase": "post",
   "weight": 10,
   "when": {"underdog":true,"marginMax":-1},
-  "ask": ["Gegen {gegner} raus. Ist das die größte Blamage Ihrer Amtszeit?","Wie konnte das passieren?"],
+  "ask": ["Gegen {gegner} raus. Ist das die größte Blamage Ihrer Amtszeit?","Ausgeschieden gegen {gegner}. Ist das eine Blamage?"],
   "answers": [
    {"tone":"demut","say":["Ja. Das muss man so sagen. Glückwunsch an {gegner}.","Es gibt keine Ausrede. Wir haben uns blamiert."],"fx":{"fans":2,"board":-2,"media":-2},"head":["Pokal-Blamage! {trainer}: „Keine Ausrede“"]},
    {"tone":"druck","say":["Einige haben gedacht, das geht von allein.","Wer so auftritt, hat im Trikot nichts verloren."],"fx":{"team":-4,"board":1,"media":4},"head":["Wut nach der Pokal-Blamage"]},
@@ -126,7 +126,7 @@
   "when": {"marginMin":1,"marginMax":1},
   "ask": ["Ein knapper Sieg. Glück oder Klasse?","{ergebnis}. Zittern bis zum Schluss, oder?"],
   "answers": [
-   {"tone":"stolz","say":["Klasse. Solche Spiele muss man erst mal gewinnen.","Glück hat auf Dauer nur der Tüchtige."],"fx":{"team":2}},
+   {"tone":"stolz","say":["Das war Klasse. Solche Spiele muss man erst mal gewinnen.","Glück hat auf Dauer nur der Tüchtige."],"fx":{"team":2}},
    {"tone":"demut","say":["Ehrlich? Heute auch ein bisschen Glück.","Wir nehmen die Punkte und reden nicht viel."],"fx":{"media":-3,"board":1}},
    {"tone":"witz","say":["Mein Puls sagt: Zittern. Mein Arzt sagt: aufhören.","Ich habe drei Jahre gealtert. Aber es hat sich gelohnt."],"fx":{"fans":2,"media":-3},"react":["Gelächter."]}
   ]

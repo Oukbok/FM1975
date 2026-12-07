@@ -4,11 +4,11 @@
   "topic": "ausblick",
   "phase": "post",
   "weight": 1,
-  "ask": ["Was nehmen Sie aus diesem Spiel für die nächste Woche mit?","Wie schnell müssen Sie das Spiel abhaken?","Woran arbeiten Sie ab morgen?"],
+  "ask": ["Was nehmen Sie aus diesem Spiel mit?","Woran wollen Sie nach diesem Spiel arbeiten?","Woran arbeiten Sie ab morgen?"],
   "answers": [
    {"tone":"ruhig","say":["Morgen schauen wir das Video. Dann geht der Blick nach vorn.","Wir nehmen das Positive mit und arbeiten am Rest."],"fx":{"board":1}},
-   {"tone":"mahnung","say":["An der Konzentration. Die hat heute nicht immer gestimmt.","An den Standards. Da haben wir heute zu viel zugelassen."],"fx":{"team":1,"board":1}},
-   {"tone":"stolz","say":["Wir machen genau so weiter. Die Richtung stimmt.","Wir wollen nächste Woche noch eine Schippe drauflegen."],"fx":{"team":2,"fans":1}},
+   {"tone":"mahnung","say":["An der Konzentration müssen wir arbeiten. Die hat heute nicht immer gestimmt.","An den Standards. Da haben wir heute zu viel zugelassen."],"fx":{"team":1,"board":1}},
+   {"tone":"stolz","say":["Wir machen genau so weiter. Die Richtung stimmt.","Wir wollen im nächsten Spiel noch eine Schippe drauflegen."],"fx":{"team":2,"fans":1}},
    {"tone":"witz","say":["Ab morgen arbeite ich an meinem Schlaf.","Erst einmal arbeite ich an einem guten Abendessen."],"fx":{"fans":2,"media":-3}}
   ]
  },
@@ -20,11 +20,11 @@
   "about": "hero",
   "n": "heroGoals",
   "when": {"marginMin":0},
-  "ask": ["{spieler} mit {n} Toren. Haben Sie so etwas erwartet?","Was haben Sie {spieler} nach dem Abpfiff gesagt?","Ist {spieler} jetzt nicht mehr aus der Startelf wegzudenken?"],
+  "ask": ["Was haben Sie {spieler} nach seinen {n} Toren gesagt?","Was haben Sie {spieler} nach dem Abpfiff gesagt?"],
   "answers": [
-   {"tone":"lob","say":["Ich habe ihn umarmt. Mehr musste ich nicht sagen.","Er hat heute ein Spiel für die Geschichtsbücher gemacht."],"fx":{"player":5},"head":["{spieler} der Held des Tages"]},
-   {"tone":"ruhig","say":["Ich habe gesagt: Gut gemacht. Morgen geht es weiter.","Er hat getroffen, weil die anderen ihn gesucht haben."],"fx":{"team":2,"player":1}},
-   {"tone":"mahnung","say":["Er soll den Tag genießen. Und morgen wieder hart arbeiten.","Einen Stammplatz gibt es bei mir nicht für einen Tag."],"fx":{"player":-1,"board":1}},
+   {"tone":"lob","say":["Ich habe ihn umarmt. Mehr musste ich nicht sagen.","Ich habe ihm gesagt: Das war ein Spiel für die Geschichtsbücher."],"fx":{"player":5},"head":["{spieler} der Held des Tages"]},
+   {"tone":"ruhig","say":["Ich habe gesagt: Gut gemacht. Morgen geht es weiter.","Dass er getroffen hat, weil die anderen ihn gesucht haben."],"fx":{"team":2,"player":1}},
+   {"tone":"mahnung","say":["Er soll den Tag genießen, habe ich gesagt. Und morgen wieder hart arbeiten.","Dass es bei mir keinen Stammplatz für einen einzigen Tag gibt."],"fx":{"player":-1,"board":1}},
    {"tone":"witz","say":["Ich habe ihn gefragt, ob er den Ball mit nach Hause nehmen will.","Ich habe ihm gesagt: Nächste Woche bitte drei."],"fx":{"fans":2,"player":2,"media":-3}}
   ]
  },
@@ -34,10 +34,10 @@
   "phase": "post",
   "weight": 3,
   "about": "sentOff",
-  "ask": ["Wie ärgerlich war der Platzverweis von {spieler}?","Hat {spieler} mit der Karte die Mannschaft geschwächt?","Wird es eine interne Strafe für {spieler} geben?"],
+  "ask": ["Wie bewerten Sie den Platzverweis von {spieler}?","Was sagen Sie zur Roten Karte für {spieler}?","Platzverweis für {spieler}. Hat das Folgen?"],
   "answers": [
    {"tone":"lob","say":["Er wollte der Mannschaft helfen. Er ist über das Ziel hinausgeschossen.","Ich nehme ihn in Schutz. Er ist ein ehrlicher Spieler."],"fx":{"player":4,"board":-1}},
-   {"tone":"druck","say":["Ja. Das war unprofessionell. Er weiß das.","Es wird eine Strafe geben. Das ist bei uns klar geregelt."],"fx":{"player":-4,"board":2,"team":1},"head":["Strafe für {spieler}"]},
+   {"tone":"druck","say":["Das war unprofessionell. Er weiß das.","Es wird eine Strafe geben. Das ist bei uns klar geregelt."],"fx":{"player":-4,"board":2,"team":1},"head":["Strafe für {spieler}"]},
    {"tone":"weg","say":["Das kläre ich mit ihm allein.","Über Strafen rede ich nicht öffentlich."],"fx":{"media":2}},
    {"tone":"witz","say":["Er muss jetzt eine Woche lang die Trikots waschen.","Er kann sich die Sperre ja mit mir auf der Tribüne anschauen."],"fx":{"fans":2,"player":1,"media":-3}}
   ]
@@ -48,11 +48,11 @@
   "phase": "post",
   "weight": 7,
   "when": {"derby":true,"marginMin":1},
-  "ask": ["Derbysieg! Was geht heute Abend in der Stadt ab?","Wie lange darf man nach so einem Derbysieg feiern?","Was sagen Sie den Fans von {gegner}?"],
+  "ask": ["Derbysieg! Was sagen Sie den Fans heute?","Die Stadt feiert den Derbysieg. Ihre Botschaft?"],
   "answers": [
    {"tone":"fans","say":["Die Stadt gehört heute uns. Feiert schön, aber friedlich.","Die Fans sollen diesen Abend genießen. Sie haben ihn sich verdient."],"fx":{"fans":4}},
-   {"tone":"lob","say":["Die Mannschaft hat heute Geschichte geschrieben.","Jeder Einzelne hat für das Wappen gespielt."],"fx":{"team":3,"fans":1}},
-   {"tone":"witz","say":["Den Fans von {gegner} sage ich: Nächstes Jahr ist auch noch ein Derby.","Bis Mittwoch. Dann ist wieder Training. Und dann wieder feiern."],"fx":{"fans":3,"rival":true,"media":-1},"head":["{trainer} stichelt nach dem Derby"]},
+   {"tone":"lob","say":["Diese Mannschaft hat heute Geschichte geschrieben. Feiert sie.","Jeder Einzelne hat für das Wappen gespielt. Danke dafür."],"fx":{"team":3,"fans":1}},
+   {"tone":"witz","say":["Und den Fans von {gegner}: Nächstes Jahr ist auch noch ein Derby.","Feiert bis Mittwoch. Dann ist wieder Training."],"fx":{"fans":3,"rival":true,"media":-1},"head":["{trainer} stichelt nach dem Derby"]},
    {"tone":"mahnung","say":["Freut euch, aber respektiert den Nachbarn.","Feiern ja, aber bitte ohne Ausschreitungen."],"fx":{"board":2,"fans":1}}
   ]
  },
@@ -62,11 +62,11 @@
   "phase": "post",
   "weight": 7,
   "when": {"derby":true,"marginMax":-1},
-  "ask": ["Derby verloren. Wie gehen Sie morgen durch die Stadt?","Was sagen Sie den Fans nach dieser Derbyniederlage?","Wie schwer wiegt diese Niederlage?"],
+  "ask": ["Derby verloren. Wie gehen Sie morgen durch die Stadt?","Derby verloren. Wie fühlen Sie sich?","Wie schwer wiegt diese Niederlage?"],
   "answers": [
-   {"tone":"demut","say":["Mit gesenktem Kopf. Das gehört sich so.","Es gibt keine Worte. Wir haben die Fans enttäuscht."],"fx":{"fans":3,"board":-1},"head":["{trainer} entschuldigt sich bei den Fans"]},
+   {"tone":"demut","say":["Mit gesenktem Kopf. Das gehört sich so nach so einem Tag.","Es gibt keine Worte. Wir haben die Fans enttäuscht."],"fx":{"fans":3,"board":-1},"head":["{trainer} entschuldigt sich bei den Fans"]},
    {"tone":"kampf","say":["Das nächste Derby gehört uns. Das schwöre ich.","Wir vergessen diesen Tag nicht. Und {gegner} wird ihn auch nicht vergessen."],"fx":{"fans":3,"team":2,"rival":true,"media":3}},
-   {"tone":"ruhig","say":["Es sind drei Punkte. Auch wenn sie mehr wiegen.","Wir müssen das schnell abhaken. Die Saison geht weiter."],"fx":{"board":1,"fans":-2}},
+   {"tone":"ruhig","say":["Es bleibt ein Spiel um Punkte. Auch wenn es mehr wiegt.","Wir müssen das schnell abhaken. Die Saison geht weiter."],"fx":{"board":1,"fans":-2}},
    {"tone":"druck","say":["Wer im Derby nicht brennt, hat hier nichts verloren.","Ich habe einige nicht wiedererkannt. Das wird Folgen haben."],"fx":{"team":-3,"fans":2,"board":1,"media":3}}
   ]
  },
@@ -79,7 +79,7 @@
   "ask": ["Unentschieden im Derby. Wer kann besser damit leben?","Ein Punkt im Derby: Freude oder Frust?","Wem gehört die Stadt nach diesem Remis?"],
   "answers": [
    {"tone":"ruhig","say":["Ein gerechtes Ergebnis. Beide haben alles gegeben.","Der Punkt hilft uns. Die Stadt bleibt geteilt."],"fx":{"board":1}},
-   {"tone":"druck","say":["Frust. Im Derby will ich gewinnen. Immer.","Ein Remis im Derby fühlt sich wie eine Niederlage an."],"fx":{"team":-1,"fans":2,"media":1}},
+   {"tone":"druck","say":["Mich frustriert das. Im Derby will ich gewinnen. Immer.","Ein Remis im Derby fühlt sich wie eine Niederlage an."],"fx":{"team":-1,"fans":2,"media":1}},
    {"tone":"fans","say":["Die Fans waren heute fantastisch. Das war der eigentliche Sieger.","Die Stimmung war einmalig. Schade, dass es keinen Sieger gab."],"fx":{"fans":3}},
    {"tone":"witz","say":["Die Stadt gehört heute allen. Wie langweilig.","Ich teile ungern. Aber heute muss es sein."],"fx":{"fans":2,"media":-3}}
   ]
@@ -90,10 +90,10 @@
   "phase": "post",
   "weight": 6,
   "when": {"marginMin":3},
-  "ask": ["Ein Kantersieg. Wann haben Sie zuletzt so einen Abend erlebt?","Tun Ihnen die Gegner nach so einem Ergebnis leid?","Was war der Moment, in dem das Spiel kippte?"],
+  "ask": ["Ein Kantersieg. Was sagen Sie zu diesem Tag?","{ergebnis}. Wie ordnen Sie das ein?"],
   "answers": [
-   {"tone":"lob","say":["Ich kann mich nicht erinnern. Die Mannschaft war heute brillant.","Alles hat gepasst. Ein perfekter Abend."],"fx":{"team":3,"fans":1},"head":["Schützenfest bei {verein}"]},
-   {"tone":"demut","say":["Ja. Solche Tage hat jede Mannschaft mal. Auch wir.","{gegner} hatte heute einfach keinen guten Tag."],"fx":{"media":-3,"board":1}},
+   {"tone":"lob","say":["So einen Tag erlebt man selten. Die Mannschaft war heute brillant.","Alles hat gepasst. Ein perfekter Abend."],"fx":{"team":3,"fans":1},"head":["Schützenfest bei {verein}"]},
+   {"tone":"demut","say":["Mir tut {gegner} fast leid. Solche Tage hat jede Mannschaft mal.","{gegner} hatte heute einfach keinen guten Tag."],"fx":{"media":-3,"board":1}},
    {"tone":"stolz","say":["Das ist unser Niveau. Daran messen wir uns jetzt.","Wenn wir so spielen, schlägt uns niemand."],"fx":{"team":2,"fans":2,"media":3}},
    {"tone":"witz","say":["Ich hätte nach dem dritten Tor abpfeifen lassen. Aber mich fragt ja keiner.","Ich habe irgendwann aufgehört mitzuzählen."],"fx":{"fans":3,"media":-3}}
   ]
@@ -106,10 +106,10 @@
   "when": {"marginMax":-3},
   "ask": ["{ergebnis}. Wie erklären Sie das den Fans?","War das der Tiefpunkt der Saison?","Haben Sie ein solches Debakel schon einmal erlebt?"],
   "answers": [
-   {"tone":"demut","say":["Gar nicht. Ich kann mich nur entschuldigen.","Das war der Tiefpunkt. Tiefer darf es nicht gehen."],"fx":{"fans":2,"team":1,"board":-1},"head":["{trainer}: „Der Tiefpunkt“"]},
+   {"tone":"demut","say":["Das kann ich nicht erklären. Ich kann mich nur entschuldigen.","Das war der Tiefpunkt. Tiefer darf es nicht gehen."],"fx":{"fans":2,"team":1,"board":-1},"head":["{trainer}: „Der Tiefpunkt“"]},
    {"tone":"druck","say":["Ich habe heute eine Mannschaft gesehen, die ich nicht kenne. Das hat Folgen.","Einige haben heute ihre Zukunft hier verspielt."],"fx":{"team":-4,"board":2,"media":4},"head":["Abrechnung nach dem Debakel"]},
    {"tone":"ruhig","say":["Wir werden das in Ruhe aufarbeiten. Heute sage ich nicht mehr viel.","Manchmal ist es besser, erst einmal zu schweigen."],"fx":{"media":2,"board":1}},
-   {"tone":"kampf","say":["Wir stehen wieder auf. Nächste Woche zeigen wir ein anderes Gesicht.","Das war ein Ausrutscher. Wir antworten."],"fx":{"team":2,"fans":1,"claim":"win"}}
+   {"tone":"kampf","say":["Wir stehen wieder auf. Im nächsten Spiel zeigen wir ein anderes Gesicht.","Das war ein Ausrutscher. Wir antworten."],"fx":{"team":2,"fans":1,"claim":"win"}}
   ]
  },
  {
@@ -118,10 +118,10 @@
   "phase": "post",
   "weight": 5,
   "when": {"has":["out"]},
-  "ask": ["Ausgeschieden. Wie lange wird das wehtun?","Was fehlte heute zum Weiterkommen?","Ist das Aus eine Enttäuschung oder ein Warnsignal?"],
+  "ask": ["Ausgeschieden. Wie groß ist die Enttäuschung?","Raus aus dem {wettbewerb}. Was sagen Sie?"],
   "answers": [
-   {"tone":"demut","say":["Lange. Wir hatten uns viel vorgenommen.","Es fehlte nicht viel. Aber genug."],"fx":{"fans":1,"team":1}},
-   {"tone":"druck","say":["Ein Warnsignal. Einige haben die Bedeutung nicht verstanden.","So scheidet man nicht aus. Das ärgert mich maßlos."],"fx":{"team":-3,"board":1,"media":2}},
+   {"tone":"demut","say":["Groß. Das wird lange wehtun. Wir hatten uns viel vorgenommen.","Es fehlte nicht viel. Aber genug."],"fx":{"fans":1,"team":1}},
+   {"tone":"druck","say":["Das ist ein Warnsignal. Einige haben die Bedeutung nicht verstanden.","So scheidet man nicht aus. Das ärgert mich maßlos."],"fx":{"team":-3,"board":1,"media":2}},
    {"tone":"ruhig","say":["Jetzt haben wir Zeit für die Liga. Das nehmen wir mit.","Es ist vorbei. Wir schauen nach vorn."],"fx":{"board":2,"fans":-1}},
    {"tone":"lob","say":["Die Mannschaft hat gekämpft. Mehr kann ich nicht verlangen.","Ich bin trotzdem stolz auf den Auftritt."],"fx":{"team":3,"board":-1}}
   ]
@@ -132,12 +132,12 @@
   "phase": "post",
   "weight": 10,
   "when": {"has":["won"]},
-  "ask": ["Was bedeutet Ihnen dieser Titel persönlich?","Wem gilt Ihr erster Gedanke nach dem Abpfiff?","Ist das der größte Moment Ihrer Laufbahn?"],
+  "ask": ["Titel! Woran denken Sie in diesem Moment?","Wem gilt Ihr erster Gedanke nach dem Abpfiff?"],
   "answers": [
-   {"tone":"stolz","say":["Alles. Dafür habe ich so viele Jahre gearbeitet.","Ja. Und ich hoffe, es war nicht der letzte."],"fx":{"team":3,"fans":3},"head":["{trainer}: „Dafür habe ich gearbeitet“"]},
-   {"tone":"fans","say":["Den Fans. Die haben so lange gewartet.","An alle, die an uns geglaubt haben, als es schwer war."],"fx":{"fans":4}},
-   {"tone":"lob","say":["Der Mannschaft. Ohne die Jungs wäre ich nichts.","Meinem Trainerteam. Die haben im Hintergrund alles getragen."],"fx":{"team":4}},
-   {"tone":"demut","say":["An meine Familie. Die hat viel verzichtet.","An meine Eltern. Die haben mich zum Fußball gebracht."],"fx":{"fans":2,"media":-4}}
+   {"tone":"stolz","say":["An die vielen Jahre Arbeit. Dafür habe ich das alles gemacht.","An den nächsten Titel. Ich hoffe, das war nicht der letzte."],"fx":{"team":3,"fans":3},"head":["{trainer}: „Dafür habe ich gearbeitet“"]},
+   {"tone":"fans","say":["An die Fans. Die haben so lange gewartet.","An alle, die an uns geglaubt haben, als es schwer war."],"fx":{"fans":4}},
+   {"tone":"lob","say":["An die Mannschaft. Ohne die Jungs wäre ich nichts.","An mein Trainerteam. Die haben im Hintergrund alles getragen."],"fx":{"team":4}},
+   {"tone":"demut","say":["An alle, die im Verein im Stillen arbeiten. Die haben viel verzichtet.","An meinen ersten Jugendtrainer. Der hat mich zum Fußball gebracht."],"fx":{"fans":2,"media":-4}}
   ]
  },
  {
@@ -191,7 +191,7 @@
   "answers": [
    {"tone":"ruhig","say":["Wir regenerieren gezielt. Die Abläufe stehen.","Ein, zwei werden geschont. Der Rest ist Routine."],"fx":{"board":1,"team":1}},
    {"tone":"mahnung","say":["Die Belastung ist an der Grenze. Wir müssen aufpassen.","Irgendwann fehlt die Frische. Das hat man heute gesehen."],"fx":{"board":-1,"media":1,"team":1}},
-   {"tone":"stolz","say":["Man hat nichts gemerkt. Wir sind topfit.","Wir sind die fitteste Mannschaft der Liga. Das zeigt sich jetzt."],"fx":{"team":2,"fans":1}},
+   {"tone":"stolz","say":["Uns merkt man das nicht an. Wir sind topfit.","Wir sind die fitteste Mannschaft der Liga. Das zeigt sich jetzt."],"fx":{"team":2,"fans":1}},
    {"tone":"witz","say":["Eisbad für die Spieler, Sofa für den Trainer.","Ich schlafe heute im Bus. Die Spieler im Hotel."],"fx":{"fans":2,"media":-3}}
   ]
  },
@@ -200,11 +200,11 @@
   "topic": "gegner",
   "phase": "post",
   "weight": 0.8,
-  "ask": ["Was haben Sie dem Kollegen nach dem Spiel gesagt?","Wie haben Sie das taktische Duell erlebt?","Hat {gegner} Sie heute überrascht?"],
+  "ask": ["Was haben Sie dem Kollegen nach dem Spiel gesagt?","Wie war der Handschlag mit dem Trainer von {gegner}?"],
   "answers": [
-   {"tone":"lob","say":["Ich habe gratuliert zu einer gut organisierten Mannschaft.","{gegner} hat uns alles abverlangt. Großer Respekt."],"fx":{"media":-3}},
-   {"tone":"stolz","say":["Wir haben das Duell gewonnen. Das ist mir genug.","Wir waren auf alles vorbereitet. Auch auf Überraschungen."],"fx":{"team":1,"media":1}},
-   {"tone":"ruhig","say":["Wir haben uns die Hand gegeben. Mehr nicht.","Kaum. Wir kannten {gegner} gut."],"fx":{"board":1}},
+   {"tone":"lob","say":["Ich habe gratuliert zu einer gut organisierten Mannschaft.","{gegner} hat uns alles abverlangt. Das habe ich ihm gesagt."],"fx":{"media":-3}},
+   {"tone":"stolz","say":["Freundlich. Das taktische Duell war spannend.","Kurz. Wir waren auf alles vorbereitet, das weiß er."],"fx":{"team":1,"media":1}},
+   {"tone":"ruhig","say":["Wir haben uns die Hand gegeben. Mehr nicht.","Nicht viel. Wir kennen uns gut."],"fx":{"board":1}},
    {"tone":"witz","say":["Ich habe ihn auf ein Getränk eingeladen. Er hat abgelehnt.","Ich habe gesagt: Nächstes Mal bitte weniger Gegenwehr."],"fx":{"fans":2,"media":-3}}
   ]
  },
@@ -228,12 +228,12 @@
   "phase": "post",
   "weight": 1,
   "when": {"comp":["league"],"seasonPart":["late"]},
-  "ask": ["Noch wenige Spiele. Wie sehen Sie die Restsaison?","Was ist in den letzten Wochen noch möglich?","Wie viele Punkte brauchen Sie noch?"],
+  "ask": ["Noch wenige Spiele. Wie sehen Sie die Restsaison?","Was ist in den letzten Wochen noch möglich?","Was haben Sie sich für die letzten Spiele vorgenommen?"],
   "answers": [
    {"tone":"ruhig","say":["Wir denken nur an das nächste Spiel. Wie immer.","Rechnen ist nicht meine Aufgabe. Gewinnen schon."],"fx":{"board":1}},
    {"tone":"kampf","say":["Alles ist möglich. Und wir wollen alles.","Wir holen in den letzten Wochen mehr Punkte als jeder andere."],"fx":{"team":2,"fans":2,"media":2}},
    {"tone":"demut","say":["Wir müssen realistisch bleiben. Aber wir geben alles.","Wir nehmen jeden Punkt, den wir kriegen."],"fx":{"board":1,"media":-2}},
-   {"tone":"witz","say":["Ein paar. Genau weiß ich es erst, wenn wir sie haben.","Die genaue Zahl steht in meinem Notizbuch. Das habe ich leider verloren."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Noch ein paar Punkte. Wie viele, weiß ich erst, wenn wir sie haben.","Ich hatte einen Plan im Notizbuch. Das habe ich leider verloren."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -260,7 +260,7 @@
    {"tone":"lob","say":["Ein großer Erfolg. Die Mannschaft hat großartig gespielt.","Ich bin stolz. Gegen {gegner} einen Punkt zu holen ist nicht selbstverständlich."],"fx":{"team":3}},
    {"tone":"stolz","say":["Es war mehr drin. Wir waren die bessere Mannschaft.","Wir haben gezeigt, dass wir mithalten. Mehr als das."],"fx":{"team":2,"fans":2,"media":2}},
    {"tone":"demut","say":["Wir nehmen den Punkt dankbar. {gegner} hatte mehr vom Spiel.","Heute war auch Glück dabei. Das gehört dazu."],"fx":{"media":-3,"board":1}},
-   {"tone":"witz","say":["Ein Punkt gegen {gegner} fühlt sich an wie ein Sieg. Fast.","Ich hätte vorher sogar unterschrieben. Mit zwei Händen."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Ein Punkt gegen {gegner} fühlt sich an wie ein Sieg. Fast.","Hätte man mir das vorher angeboten, hätte ich unterschrieben. Mit zwei Händen."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -269,12 +269,12 @@
   "phase": "post",
   "weight": 2,
   "when": {"marginMin":0,"marginMax":0,"favorite":["own"]},
-  "ask": ["Nur ein Punkt gegen {gegner}. Zu wenig?","Haben Sie heute zwei Punkte verschenkt?","Warum hat es gegen {gegner} nicht zum Sieg gereicht?"],
+  "ask": ["Nur ein Punkt gegen {gegner}. Zu wenig?","Haben Sie heute einen Sieg verschenkt?","Warum hat es gegen {gegner} nicht zum Sieg gereicht?"],
   "answers": [
-   {"tone":"druck","say":["Ja. Das ist zu wenig für unsere Ansprüche.","Wir haben das Spiel zu locker genommen. Das ärgert mich."],"fx":{"team":-2,"board":2,"media":2}},
+   {"tone":"druck","say":["Das ist zu wenig für unsere Ansprüche.","Wir haben das Spiel zu locker genommen. Das ärgert mich."],"fx":{"team":-2,"board":2,"media":2}},
    {"tone":"ruhig","say":["Ein Punkt. Wir nehmen ihn und arbeiten weiter.","{gegner} hat das gut verteidigt. Man muss das anerkennen."],"fx":{"board":1}},
    {"tone":"demut","say":["Wir waren heute nicht gut genug. So einfach ist das.","Das geht auf mich. Ich habe die Mannschaft nicht richtig eingestellt."],"fx":{"fans":1,"team":1,"board":-1}},
-   {"tone":"witz","say":["Ich hatte schon den Sekt kaltgestellt. Jetzt trinke ich Wasser.","Ein Punkt ist besser als keiner. Das sagt meine Oma immer."],"fx":{"fans":2,"media":-3}}
+   {"tone":"witz","say":["Ich hatte schon den Sekt kaltgestellt. Jetzt trinke ich Wasser.","Ein Punkt ist besser als keiner. Das sagt unser Zeugwart immer."],"fx":{"fans":2,"media":-3}}
   ]
  },
  {
@@ -284,7 +284,7 @@
   "weight": 1.5,
   "when": {"unbeatenMin":8},
   "n": "unbeaten",
-  "ask": ["Seit {n} Spielen ungeschlagen. Ist das schon ein Rekord?","Wie lange hält diese Serie noch?","Was sagen Sie zu {n} Spielen ohne Niederlage?"],
+  "ask": ["Seit {n} Spielen ungeschlagen. Wie erklären Sie das?","Wie lange hält diese Serie noch?","Was sagen Sie zu {n} Spielen ohne Niederlage?"],
   "answers": [
    {"tone":"lob","say":["Ein großes Kompliment an die Mannschaft. Das ist ihr Werk.","So eine Serie schafft man nur mit echtem Teamgeist."],"fx":{"team":3}},
    {"tone":"demut","say":["Serien sind schön. Aber die nächste Niederlage kommt bestimmt.","Wir denken nicht an Rekorde. Wir denken an Punkte."],"fx":{"board":1,"media":-3}},

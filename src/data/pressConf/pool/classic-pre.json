@@ -4,7 +4,7 @@
   "topic": "favorit",
   "phase": "pre",
   "when": {"has":["opp"]},
-  "ask": ["Wer ist am Wochenende Favorit?","{gegner} kommt mit breiter Brust. Wer gewinnt?","Die Buchmacher sehen ein enges Spiel. Sie auch?","Wie schätzen Sie {gegner} ein?"],
+  "ask": ["Wer ist gegen {gegner} Favorit?","{gegner} kommt mit breiter Brust. Wer gewinnt?","Die Buchmacher sehen ein enges Spiel. Wer ist für Sie Favorit?","{verein} oder {gegner}: Wer ist Favorit?"],
   "answers": [
    {"tone":"ruhig","say":["Wir nehmen {gegner} sehr ernst. Das wird eng.","Jedes Spiel fängt bei null an. Auch dieses."],"fx":{"board":1},"head":["{trainer} warnt vor {gegner}","Respekt vor {gegner}"]},
    {"tone":"kampf","say":["Wir. Und das zeigen wir auch.","Favorit sind wir. Punkt.","Wir sind bereit. Wir gewinnen das."],"fx":{"team":2,"fans":3,"rival":true,"claim":"win"},"react":["Raunen im Raum. Die Kameras gehen hoch.","Ein Pfiff aus der letzten Reihe."],"head":["„Favorit sind wir!“","{trainer} kündigt Sieg an"]},
@@ -19,9 +19,9 @@
   "when": {"derby":true},
   "ask": ["Derby gegen {gegner}. Ist das ein Spiel wie jedes andere?","Die ganze Stadt redet nur vom Derby. Sie auch?","Was bedeutet Ihnen das Spiel gegen {gegner}?"],
   "answers": [
-   {"tone":"ruhig","say":["Es gibt drei Punkte. Wie immer.","Für uns zählt nur die Tabelle."],"fx":{"board":1,"fans":-2},"react":["Enttäuschte Gesichter bei den Lokalreportern."],"head":["„Drei Punkte, wie immer“"]},
+   {"tone":"ruhig","say":["Es gibt Punkte zu holen. Wie immer.","Für uns zählt nur die Tabelle."],"fx":{"board":1,"fans":-2},"react":["Enttäuschte Gesichter bei den Lokalreportern."],"head":["„Drei Punkte, wie immer“"]},
    {"tone":"fans","say":["Das ist das Spiel des Jahres. Für die Fans und für uns.","Wer das Derby nicht spürt, ist hier falsch."],"fx":{"fans":3,"team":1},"react":["Zustimmendes Nicken. Das kommt gut an."],"head":["{trainer}: „Das Spiel des Jahres“"]},
-   {"tone":"kampf","say":["Nach dem Spiel weiß die Stadt wieder, wer die Nummer eins ist.","In dieser Stadt gibt es nur eine Farbe. Am Samstag sieht man welche."],"fx":{"fans":4,"team":2,"rival":true,"claim":"win","media":4},"react":["Lautes Raunen. Das wird eine Schlagzeile."],"head":["Kampfansage vor dem Derby","„Nur eine Nummer eins“"]}
+   {"tone":"kampf","say":["Nach dem Spiel weiß die Stadt wieder, wer die Nummer eins ist.","In dieser Stadt gibt es nur eine Farbe. Nach dem Spiel sieht man welche."],"fx":{"fans":4,"team":2,"rival":true,"claim":"win","media":4},"react":["Lautes Raunen. Das wird eine Schlagzeile."],"head":["Kampfansage vor dem Derby","„Nur eine Nummer eins“"]}
   ]
  },
  {
@@ -30,11 +30,11 @@
   "phase": "pre",
   "weight": 4,
   "when": {"derby":true},
-  "ask": ["Es werden Tausende Gästefans erwartet. Ihre Botschaft an die Kurve?","Was sagen Sie den Fans vor dem Derby?"],
+  "ask": ["Derby gegen {gegner}. Ihre Botschaft an die Kurve?","Was sagen Sie den Fans vor dem Derby?"],
   "answers": [
    {"tone":"fans","say":["Seid laut von der ersten Minute an. Dann sind wir es auch.","Macht das Stadion zur Hölle. Im positiven Sinn."],"fx":{"fans":3},"react":["Applaus von hinten."],"head":["{trainer} ruft die Kurve"]},
    {"tone":"mahnung","say":["Bitte friedlich bleiben. Wir brauchen jede Stimme im Stadion.","Feiert, aber fair. Das Derby soll ein Fest bleiben."],"fx":{"board":2,"fans":-1},"react":["Zustimmendes Murmeln."],"head":["Appell vor dem Derby"]},
-   {"tone":"witz","say":["Hoffentlich haben die Gäste auch Rückfahrkarten gebucht.","Wer zuerst singt, gewinnt. Das sagt meine Erfahrung."],"fx":{"fans":2,"rival":true},"react":["Lautes Lachen."],"head":["Spott vor dem Derby"]}
+   {"tone":"witz","say":["Ich habe Halstabletten bestellt. Für die ganze Kurve.","Wer zuerst singt, gewinnt. Das sagt meine Erfahrung."],"fx":{"fans":2,"rival":true},"react":["Lautes Lachen."],"head":["Spott vor dem Derby"]}
   ]
  },
  {
@@ -58,7 +58,7 @@
   "weight": 6,
   "when": {"streakMin":3},
   "n": "streak",
-  "ask": ["{n} Siege in Folge. Wie lange geht das noch so weiter?","Ihre Mannschaft gewinnt seit {n} Spielen. Was ist das Geheimnis?","Haben Sie Angst, dass die Serie reißt?"],
+  "ask": ["{n} Siege in Folge. Was ist das Geheimnis?","Ihre Mannschaft gewinnt seit {n} Spielen. Was ist das Geheimnis?","{n} Siege am Stück. Wie erklären Sie diesen Lauf?"],
   "answers": [
    {"tone":"lob","say":["Das Geheimnis heißt Arbeit. Die Jungs ziehen voll mit.","Das hat sich die Mannschaft verdient. Nicht ich."],"fx":{"team":3},"head":["{trainer} lobt seine Mannschaft"]},
    {"tone":"demut","say":["Wir bleiben auf dem Boden. Der nächste Gegner ist der schwerste.","Serien sind schön, Punkte sind wichtiger."],"fx":{"board":2,"media":-3}},
@@ -72,7 +72,7 @@
   "weight": 8,
   "when": {"winlessMin":4},
   "n": "winless",
-  "ask": ["{n} Spiele ohne Sieg. Ist das schon eine Krise?","Ihre Mannschaft wartet seit {n} Spielen auf einen Sieg. Was läuft falsch?","Wie lange schaut der Vorstand noch zu?"],
+  "ask": ["{n} Spiele ohne Sieg. Ist das schon eine Krise?","Ihre Mannschaft wartet seit {n} Spielen auf einen Sieg. Was läuft falsch?","{n} Spiele ohne Sieg. Wie kommen Sie da wieder raus?"],
   "answers": [
    {"tone":"ruhig","say":["Wir wissen, was zu tun ist. Wir arbeiten jeden Tag daran.","Krise ist ein großes Wort. Wir sind in einer schweren Phase."],"fx":{"board":1,"media":-2}},
    {"tone":"druck","say":["Einige Spieler müssen sich fragen, ob sie alles geben.","Das ist zu wenig. Von allen. Mich eingeschlossen."],"fx":{"team":-3,"board":2,"media":3},"react":["Ein Raunen. Das wird eine Schlagzeile."],"head":["{trainer} geht mit der Mannschaft hart ins Gericht","„Das ist zu wenig“"]},
@@ -99,7 +99,7 @@
   "weight": 6,
   "about": "drought",
   "n": "drought",
-  "ask": ["{spieler} trifft seit {n} Spielen nicht. Steht er in der Startelf?","Wann platzt bei {spieler} endlich der Knoten?","{n} Spiele ohne Tor: Verliert {spieler} seinen Platz?"],
+  "ask": ["{spieler} trifft seit {n} Spielen nicht. Steht er in der Startelf?","Hält {spieler} seinen Platz, auch wenn der Knoten nicht platzt?","{n} Spiele ohne Tor: Verliert {spieler} seinen Platz?"],
   "answers": [
    {"tone":"lob","say":["Er arbeitet für die Mannschaft wie kein Zweiter. Er spielt.","Die Tore kommen. Ich vertraue ihm."],"fx":{"player":5},"react":["Nicken. {spieler} wird das lesen."],"head":["{trainer} stellt sich vor {spieler}"]},
    {"tone":"druck","say":["Er weiß selbst, dass von ihm mehr kommen muss.","Ein Stürmer wird an Toren gemessen. Auch er."],"fx":{"player":-4,"board":1},"react":["Ein Raunen. Das wird eine Schlagzeile."],"head":["„Da muss mehr kommen“","Deutliche Worte an {spieler}"]},
@@ -114,11 +114,11 @@
   "when": {"has":["scorer"]},
   "about": "scorer",
   "n": "goals",
-  "ask": ["{spieler} hat schon {n} Tore. Ist er der beste Stürmer der Liga?","Größere Vereine schauen auf {spieler}. Bleibt er?"],
+  "ask": ["{spieler} hat schon {n} Tore. Was sagen Sie zu seiner Saison?","{n} Tore: Alle reden über {spieler}. Was sagen Sie?"],
   "answers": [
    {"tone":"lob","say":["Für mich ist er der Beste. Ohne Diskussion.","Solche Spieler hat man nicht oft."],"fx":{"player":4,"team":-1},"head":["{trainer} adelt {spieler}"]},
    {"tone":"ruhig","say":["Seine Tore sind das Werk der ganzen Mannschaft.","Er profitiert von zehn Kollegen. Das weiß er."],"fx":{"team":2,"player":-1}},
-   {"tone":"stolz","say":["Er hat Vertrag bei uns. Da gibt es nichts zu reden.","Wer ihn will, muss erst mal mit mir reden. Und das dauert."],"fx":{"fans":2,"player":1},"head":["„{spieler} bleibt hier“"]}
+   {"tone":"stolz","say":["Und falls jemand fragt: Er hat Vertrag bei uns. Da gibt es nichts zu reden.","Wer ihn will, muss erst mal mit mir reden. Und das dauert."],"fx":{"fans":2,"player":1},"head":["„{spieler} bleibt hier“"]}
   ]
  },
  {
@@ -154,11 +154,11 @@
   "phase": "pre",
   "weight": 4,
   "when": {"posMax":2,"has":["table"]},
-  "ask": ["Platz {platz} in der Liga. Reden Sie jetzt vom Titel?","Ist {verein} reif für die Meisterschaft?","Wie gehen Sie mit dem Druck an der Spitze um?"],
+  "ask": ["Platz {platz} in der Liga. Reden Sie jetzt vom Titel?","Ist {verein} reif für die Meisterschaft?","Platz {platz}. Spüren Sie den Druck, jetzt vom Titel zu reden?"],
   "answers": [
    {"tone":"demut","say":["Abgerechnet wird am Ende. Bis dahin ist es ein langer Weg.","Wir genießen die Aussicht. Mehr nicht."],"fx":{"board":1,"media":-3}},
    {"tone":"kampf","say":["Wer oben steht, will auch oben bleiben. Ja, wir wollen den Titel.","Ich sage es laut: Wir wollen Meister werden."],"fx":{"team":2,"fans":4,"media":6,"board":-1},"react":["Blitzlichter. Damit hat keiner gerechnet."],"head":["{trainer}: „Wir wollen den Titel!“"]},
-   {"tone":"witz","say":["Ich schaue mir die Tabelle nur sonntags an. Mit Kaffee.","Druck? Druck hat man beim Zahnarzt."],"fx":{"fans":2,"media":-4},"react":["Lacher im ganzen Raum."]}
+   {"tone":"witz","say":["Ich schaue mir die Tabelle nur sonntags an. Mit Kaffee.","Titel? Ich rede erst mal vom Mittagessen."],"fx":{"fans":2,"media":-4},"react":["Lacher im ganzen Raum."]}
   ]
  },
  {
@@ -208,7 +208,7 @@
   "when": {"opener":true},
   "ask": ["Die Saison geht los. Was ist Ihr Ziel?","Wo landet {verein} in dieser Saison?","Neue Saison, neues Glück. Was haben Sie sich vorgenommen?"],
   "answers": [
-   {"tone":"demut","say":["Besser als letztes Jahr. Mehr verspreche ich nicht.","Erst mal 40 Punkte. Dann sehen wir weiter."],"fx":{"board":1,"media":-3}},
+   {"tone":"demut","say":["Besser als letztes Jahr. Mehr verspreche ich nicht.","Erst mal nichts mit dem Abstieg zu tun haben. Dann sehen wir weiter."],"fx":{"board":1,"media":-3}},
    {"tone":"kampf","say":["Wir wollen oben angreifen. Alles andere wäre zu wenig.","Ich will mit dieser Mannschaft etwas gewinnen. Dieses Jahr."],"fx":{"fans":4,"team":2,"media":6,"board":1},"head":["{trainer} will angreifen"]},
    {"tone":"fans","say":["Ich will, dass die Leute gern ins Stadion kommen.","Fußball, auf den die Stadt stolz ist. Das ist mein Ziel."],"fx":{"fans":3},"head":["{trainer} verspricht Spektakel"]}
   ]
@@ -219,7 +219,7 @@
   "phase": "pre",
   "weight": 4,
   "when": {"comp":["cup"],"ko":true,"final":false},
-  "ask": ["Wie wichtig ist Ihnen der Pokal?","Der Pokal hat eigene Gesetze. Haben Sie Angst vor einer Blamage?","Spielen Sie im Pokal mit der besten Elf?"],
+  "ask": ["Wie wichtig ist Ihnen der Pokal?","Der Pokal hat eigene Gesetze. Haben Sie Angst vor einer Blamage?","Der Pokal hat eigene Gesetze. Wie gehen Sie das Spiel an?"],
   "answers": [
    {"tone":"kampf","say":["Der Pokal ist der kürzeste Weg nach Europa. Wir wollen ins Endspiel.","Wir spielen jedes Pokalspiel, als wäre es ein Finale."],"fx":{"fans":3,"team":1,"claim":"win"},"head":["{trainer} will den Pokal"]},
    {"tone":"ruhig","say":["Wir nehmen es ernst. Mehr gibt es nicht zu sagen.","Ein Spiel, neunzig Minuten. Vielleicht hundertzwanzig."],"fx":{"board":1}},
@@ -234,7 +234,7 @@
   "when": {"underdog":true},
   "ask": ["Gegen {gegner} sind Sie klarer Favorit. Was kann schiefgehen?","Für {gegner} ist es das Spiel des Jahrzehnts. Für Sie auch?"],
   "answers": [
-   {"tone":"mahnung","say":["Alles. Genau deshalb nehmen wir das ernst.","Solche Spiele hat man schon verloren. Nicht mit mir."],"fx":{"team":2}},
+   {"tone":"mahnung","say":["Gerade solche Spiele kann man verlieren. Deshalb nehmen wir das ernst.","Solche Spiele hat man schon verloren. Nicht mit mir."],"fx":{"team":2}},
    {"tone":"lob","say":["Für die ist es ein Fest. Das gönne ich ihnen.","Großen Respekt vor dem, was die dort leisten."],"fx":{"media":-4,"fans":1}},
    {"tone":"kampf","say":["Wir fahren hin, gewinnen und fahren heim.","Die dürfen sich auf ein volles Stadion freuen. Mehr nicht."],"fx":{"fans":2,"rival":true,"claim":"win","media":3},"head":["Arroganz vor dem Pokalspiel?"]}
   ]
@@ -245,11 +245,11 @@
   "phase": "pre",
   "weight": 10,
   "when": {"final":true},
-  "ask": ["Endspiel! Wie fühlen Sie sich?","Was sagen Sie der Mannschaft vor dem Finale?","Haben Sie schon einen Platz für den Pokal in der Vitrine?"],
+  "ask": ["Endspiel! Wie fühlen Sie sich?","Das Finale steht an. Was geht in Ihnen vor?","Endspiel im {wettbewerb}. Wie gehen Sie in diesen Tag?"],
   "answers": [
    {"tone":"stolz","say":["Stolz. Auf die Mannschaft und auf diesen Verein.","Für solche Tage wird man Trainer."],"fx":{"team":3,"fans":2},"head":["{trainer}: „Für solche Tage wird man Trainer“"]},
-   {"tone":"ruhig","say":["Genießt den Tag. Und dann spielt Fußball wie immer.","Ich sage ihnen dasselbe wie jede Woche."],"fx":{"team":2}},
-   {"tone":"witz","say":["Platz in der Vitrine? Ich habe vorsorglich schon abgestaubt.","Ich habe einen Anzug gekauft. Der muss sich lohnen."],"fx":{"fans":3,"media":-4},"react":["Gelächter und Applaus."],"head":["{trainer} hat schon abgestaubt"]}
+   {"tone":"ruhig","say":["Ruhig. Ich sage den Jungs: Genießt den Tag und spielt wie immer.","Wie vor jedem Spiel. Und genau das sage ich auch der Mannschaft."],"fx":{"team":2}},
+   {"tone":"witz","say":["Gut. Ich habe die Vitrine vorsorglich schon abgestaubt.","Bestens. Ich habe extra einen Anzug gekauft. Der muss sich lohnen."],"fx":{"fans":3,"media":-4},"react":["Gelächter und Applaus."],"head":["{trainer} hat schon abgestaubt"]}
   ]
  },
  {
@@ -258,10 +258,10 @@
   "phase": "pre",
   "weight": 5,
   "when": {"comp":["europe"]},
-  "ask": ["Europapokal gegen {gegner}. Ein großer Abend für die Stadt?","Was wissen Sie über {gegner}?","Kann {verein} in Europa mithalten?"],
+  "ask": ["Europapokal gegen {gegner}. Ein großer Abend für die Stadt?","Europapokal gegen {gegner}. Was erwarten Sie von diesem Abend?","Kann {verein} in Europa mithalten?"],
   "answers": [
    {"tone":"fans","say":["Solche Abende vergisst man nie. Für die Fans und für uns.","Die Stadt hat sich das verdient."],"fx":{"fans":3}},
-   {"tone":"ruhig","say":["Wir haben sie genau beobachtet. Wir sind vorbereitet.","Mehr, als denen lieb ist."],"fx":{"team":1,"board":1}},
+   {"tone":"ruhig","say":["Wir haben sie genau beobachtet. Wir sind vorbereitet.","Wir kennen {gegner} genau. Mehr, als denen lieb ist."],"fx":{"team":1,"board":1}},
    {"tone":"stolz","say":["Wir müssen uns vor niemandem verstecken. Auch nicht in Europa.","Europa soll uns kennenlernen."],"fx":{"team":2,"fans":2,"claim":"notlose"},"head":["„Europa soll uns kennenlernen“"]}
   ]
  },
@@ -271,11 +271,11 @@
   "phase": "pre",
   "weight": 4,
   "when": {"fansMax":37},
-  "ask": ["Beim letzten Heimspiel gab es Pfiffe. Verstehen Sie die Fans?","Die Fans sind unzufrieden. Was sagen Sie ihnen?"],
+  "ask": ["Beim letzten Heimspiel gab es Pfiffe. Verstehen Sie die Fans?","Die Fans sind unzufrieden. Verstehen Sie die Pfiffe?"],
   "answers": [
    {"tone":"demut","say":["Ja. Sie haben Besseres verdient.","Jeder Pfiff ist berechtigt. Wir müssen liefern."],"fx":{"fans":3,"team":-1},"head":["{trainer} gibt den Fans recht"]},
    {"tone":"druck","say":["Pfiffe helfen keinem. Wir brauchen Unterstützung, keine Kritik.","Wer pfeift, hilft dem Gegner."],"fx":{"fans":-3,"team":1,"media":3},"react":["Unruhe im Raum."],"head":["{trainer} kritisiert die eigenen Fans"]},
-   {"tone":"fans","say":["Kommt am Samstag wieder. Wir zahlen das zurück.","Gebt uns noch eine Chance. Ich bitte darum."],"fx":{"fans":2,"team":1}}
+   {"tone":"fans","say":["Kommt zum nächsten Spiel wieder. Wir zahlen das zurück.","Gebt uns noch eine Chance. Ich bitte darum."],"fx":{"fans":2,"team":1}}
   ]
  },
  {
@@ -296,7 +296,7 @@
   "topic": "ort",
   "phase": "pre",
   "when": {"home":true,"derby":false},
-  "ask": ["Wie wichtig ist der Heimvorteil gegen {gegner}?","Was erwarten Sie von Ihrem Publikum?"],
+  "ask": ["Wie wichtig ist der Heimvorteil gegen {gegner}?","Heimspiel gegen {gegner}. Wie viel ist der Heimvorteil wert?"],
   "answers": [
    {"tone":"fans","say":["Unser Stadion ist unser zwölfter Mann. Das soll {gegner} spüren.","Zu Hause wollen wir die Fans mitreißen."],"fx":{"fans":2}},
    {"tone":"ruhig","say":["Heimvorteil hat man nur, wenn man gut spielt.","Der Rasen ist überall gleich lang."],"fx":{"board":1}},
@@ -311,7 +311,7 @@
   "ask": ["Auswärts in {gstadt}. Was erwartet Sie dort?","Sie fahren nach {gstadt}. Mit welchem Ziel?"],
   "answers": [
    {"tone":"ruhig","say":["Ein unangenehmer Gegner. Wir sind vorbereitet.","Wir fahren hin, um zu punkten."],"fx":{"board":1}},
-   {"tone":"kampf","say":["Wir nehmen die drei Punkte mit nach Hause.","Wir fahren nicht zum Sightseeing nach {gstadt}."],"fx":{"team":2,"fans":1,"claim":"win"}},
+   {"tone":"kampf","say":["Wir wollen die Punkte mit nach Hause nehmen.","Wir fahren nicht zum Sightseeing nach {gstadt}."],"fx":{"team":2,"fans":1,"claim":"win"}},
    {"tone":"witz","say":["Gutes Essen, schöner Rasen. Und hoffentlich ein Sieg.","Ich hoffe auf wenig Stau und viele Tore."],"fx":{"fans":1,"media":-3}}
   ]
  }

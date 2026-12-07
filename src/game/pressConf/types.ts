@@ -102,12 +102,14 @@ export interface PcFacts {
   newSigning?: { id: string; name: string };
   captain?: { id: string; name: string };
   keeper?: { id: string; name: string };
+  /** Gegner aus einem Land des Ostblocks (bis 1991: DDR, Sowjetunion, Polen …). */
+  eastOpp?: boolean;
 }
 
 export type PcFlag = 'topAttack' | 'bluntAttack' | 'tightDefense' | 'leakyDefense';
 
 /** Fakten, die vorhanden sein müssen bzw. nicht dürfen (`has`/`not` in `PcWhen`). */
-export type PcHas = PcFlag | 'scorer' | 'injured' | 'youngster' | 'drought' | 'hero' | 'sentOff' | 'newSigning' | 'captain' | 'keeper' | 'out' | 'won' | 'opp' | 'table';
+export type PcHas = PcFlag | 'scorer' | 'injured' | 'youngster' | 'drought' | 'hero' | 'sentOff' | 'newSigning' | 'captain' | 'keeper' | 'out' | 'won' | 'opp' | 'table' | 'eastOpp' | 'wcYear' | 'tourneyYear';
 
 /** Spieler, um den es in der Frage geht ({spieler}). */
 export type PcAbout = 'scorer' | 'injured' | 'youngster' | 'drought' | 'hero' | 'sentOff' | 'newSigning' | 'captain' | 'keeper';

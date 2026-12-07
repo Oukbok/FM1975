@@ -45,6 +45,25 @@ for (const q of BUILTIN_PRESS) {
   if (/\{ergebnis\}/.test(all) && q.phase !== 'post') ok(false, `Vorlage ${q.id}: {ergebnis} vor dem Spiel`);
 }
 
+// --- Antworten passen zur Frage (Wunsch Pascal 12/2026) ----------------------------------------
+// Fassungen einer Frage werden frei mit den Antwortfassungen kombiniert: Jede Antwort muss also auf
+// jede Fragefassung passen. Prüfbar: Ja/Nein-Antworten nur, wenn alle Fassungen Ja/Nein-Fragen sind
+// (keine W-Frage, kein „A oder B?“). Dazu: keine Drei-Punkte-Regel vor 1995, keine Familie des Managers.
+const W_WORD = /^(Wie|Was|Wer|Wen|Wem|Wessen|Welche[rsnm]?|Wo|Wohin|Woher|Wann|Warum|Wieso|Weshalb|Wozu|Wo[rh]?[a-zäöü]+)\b/;
+const lastSentence = (t: string) => t.split(/(?<=[.!:])\s+/).pop() ?? t;
+const isYesNo = (t: string) => { const l = lastSentence(t); return !W_WORD.test(l) && !/\boder\b/.test(l); };
+const YES_NO = /^(Ja|Nein|Natürlich|Doch|Klar|Selbstverständlich|Absolut|Sicher)\b[.,!]/;
+let fit = 0;
+for (const q of BUILTIN_PRESS) {
+  const open = q.ask.filter((a) => !isYesNo(a));
+  for (const a of q.answers) for (const s of a.say) {
+    if (open.length && YES_NO.test(s)) { fit++; ok(false, `Vorlage ${q.id}: „${s}“ antwortet mit Ja/Nein auf „${open[0]}“`); }
+    if ((q.when?.years?.[0] ?? 1975) < 1995 && q.id !== 'e75_zwei_punkte' && /drei Punkte|zwei Punkte verloren|zwei verloren/i.test(s)) { fit++; ok(false, `Vorlage ${q.id}: Drei-Punkte-Regel vor 1995: „${s}“`); }
+    if (/\bmeine[rmn]? (Familie|Frau|Mann|Mutter|Vater|Eltern|Oma|Opa|Kinder|Tochter|Sohn|Schwester|Bruder|Verwandtschaft)\b/.test(s)) { fit++; ok(false, `Vorlage ${q.id}: Familie des Managers: „${s}“`); }
+  }
+}
+ok(fit === 0, `Antworten passen zu allen Fragefassungen (${fit} Fehler)`);
+
 function run(mode: PcMode, startYear: number) {
   seed = 1975;
   const g: Game = createNewGame({
