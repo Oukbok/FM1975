@@ -32,7 +32,7 @@
   "topic": "tabelle",
   "phase": "pre",
   "weight": 2,
-  "when": {"comp":["league"],"posMin":2,"posMax":3,"seasonPart":["late"]},
+  "when": {"comp":["league"],"posMin":2,"posMax":3,"seasonPart":["late"],"gapTopMax":2},
   "ask": ["Platz {platz}, der Spitzenreiter ist in Reichweite. Glauben Sie noch an den Titel?","Reicht es noch nach ganz oben?","Was muss passieren, damit es noch klappt?"],
   "answers": [
    {"tone":"kampf","say":["Solange es rechnerisch geht, greifen wir an.","Wir geben nicht auf. Niemals."],"fx":{"team":2,"fans":3,"media":3}},
@@ -102,7 +102,7 @@
   "topic": "tabelle",
   "phase": "pre",
   "weight": 3,
-  "when": {"comp":["league"],"bottomMax":5,"seasonPart":["late"],"oppPosMin":10},
+  "when": {"comp":["league"],"bottomMax":5,"seasonPart":["late"],"oppBottomMax":5},
   "ask": ["Abstiegsduell gegen {gegner}. Ein Endspiel?","Gegen einen direkten Konkurrenten: Wie viel Druck spüren Sie?","Ist ein Unentschieden heute zu wenig?"],
   "answers": [
    {"tone":"kampf","say":["Das ist ein Endspiel. Und Endspiele gewinnen wir.","Heute zählt nur der Sieg. Alles andere hilft keinem."],"fx":{"team":2,"fans":3,"claim":"win","rival":true},"head":["Endspiel gegen {gegner}"]},
@@ -116,7 +116,7 @@
   "topic": "tabelle",
   "phase": "pre",
   "weight": 2,
-  "when": {"comp":["league"],"bottomMin":4,"bottomMax":7,"seasonPart":["late"]},
+  "when": {"comp":["league"],"bottomMin":4,"bottomMax":7,"seasonPart":["late"],"gapBottomMin":2},
   "ask": ["Der Klassenerhalt ist nah. Wann ist er sicher?","Können Sie schon durchatmen?","Ist der Klassenerhalt schon sicher?"],
   "answers": [
    {"tone":"ruhig","say":["Durchatmen kann man, wenn es rechnerisch sicher ist.","Noch ein, zwei Siege. Dann sehen wir weiter."],"fx":{"board":1}},
@@ -173,7 +173,7 @@
   "topic": "tabelle",
   "phase": "pre",
   "weight": 1.5,
-  "when": {"comp":["league"],"oppPosMin":14,"bottomMin":6,"seasonPart":["late"]},
+  "when": {"comp":["league"],"bottomMin":6,"seasonPart":["late"],"oppBottomMax":4},
   "ask": ["{gegner} kämpft gegen den Abstieg. Spielen Sie Schicksal?","Gegen ein Kellerkind am Saisonende. Wie motiviert ist Ihre Mannschaft?","Kann {gegner} auf Ihre Gnade hoffen?"],
   "answers": [
    {"tone":"mahnung","say":["Wir spielen fair und ehrlich. Wie immer.","Wettbewerb ist Wettbewerb. Wir schenken niemandem etwas."],"fx":{"board":2}},
@@ -215,7 +215,7 @@
   "topic": "tabelle",
   "phase": "pre",
   "weight": 2,
-  "when": {"comp":["league"],"posMax":1,"months":[11,12,1]},
+  "when": {"comp":["league"],"posMax":1,"months":[12,1],"seasonPart":["mid"]},
   "ask": ["Halbzeitmeister: Ein Titel, der nichts zählt?","Wer im Winter vorn liegt, wird oft Meister. Glauben Sie an die Statistik?","Was bedeutet Ihnen der erste Platz zur Winterpause?"],
   "answers": [
    {"tone":"demut","say":["Für die Halbzeit gibt es keinen Pokal.","Statistik spielt nicht mit. Wir müssen es im Frühjahr bestätigen."],"fx":{"board":1,"media":-3}},
@@ -257,7 +257,7 @@
   "topic": "tabelle",
   "phase": "post",
   "weight": 1.5,
-  "when": {"comp":["league"],"bottomMax":3,"marginMax":-1},
+  "when": {"comp":["league"],"bottomMax":3,"marginMax":-1,"streakMax":-2,"result":["l"]},
   "ask": ["Wieder verloren. Wie wollen Sie den Abstieg noch verhindern?","Die Lage wird immer bedrohlicher. Ihr Plan?","Haben Sie noch Vertrauen in diese Mannschaft?"],
   "answers": [
    {"tone":"lob","say":["Diese Mannschaft hat Charakter. Sie wird es schaffen.","Ich stehe zu jedem Einzelnen. Wir kämpfen weiter."],"fx":{"team":3,"board":-1}},
@@ -271,7 +271,7 @@
   "topic": "tabelle",
   "phase": "post",
   "weight": 1.5,
-  "when": {"comp":["league"],"posMax":2,"marginMin":1},
+  "when": {"comp":["league"],"posMax":2,"marginMin":1,"streakMin":2,"result":["w"]},
   "ask": ["Wieder gewonnen. Ist Ihre Mannschaft noch zu stoppen?","Sie bleiben oben dran. Wer soll Sie noch aufhalten?","Wieder ein Sieg. Wie weit trägt diese Serie?"],
   "answers": [
    {"tone":"demut","say":["Jeder ist zu stoppen. Das weiß ich. Deshalb arbeiten wir weiter.","Jedes Spiel ist schwer. Wir haben es heute gut gelöst."],"fx":{"board":1,"media":-3}},
@@ -285,7 +285,7 @@
   "topic": "tabelle",
   "phase": "post",
   "weight": 0.8,
-  "when": {"comp":["league"],"posMin":5,"bottomMin":5},
+  "when": {"comp":["league"],"posMin":5,"bottomMin":5,"result":["w","d","l"]},
   "ask": ["Wie ordnen Sie das Ergebnis für die Tabelle ein?","Was heißt das Spiel für die nächsten Wochen?","Wo sehen Sie {verein} nach diesem Spieltag?"],
   "answers": [
    {"tone":"ruhig","say":["Ein Schritt in einer langen Saison. Nicht mehr, nicht weniger.","Wir schauen am Ende nach. Heute nehmen wir das Spiel mit."],"fx":{"board":1}},

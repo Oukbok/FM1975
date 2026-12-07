@@ -21,6 +21,7 @@ import { ensureEnvironment } from '../environmentGame';
 import type { OwnMatchInfo } from '../ownMatch';
 import type { Game } from '../state';
 import { isDerby, isFinal, pcState } from './facts';
+import { flowOf, resultOf } from './flow';
 import { everydayChance, markHeld } from './build';
 import type { PcAnswer, PcBet, PcEffect, PcOccasion, PressConference } from './types';
 
@@ -142,6 +143,8 @@ function koResult(g: Game, info: OwnMatchInfo, o: MatchOutcome): 'weiter' | 'rau
 export function afterOwnMatch(g: Game, info: OwnMatchInfo, o: MatchOutcome): void {
   if (g.nationalOnly) return;
   const st = pcState(g);
+  // Eine vorgemerkte Runde gehört nur zu ihrem Spiel: mit dem nächsten Spiel verfällt sie.
+  st.pendingPost = undefined;
   const [gf, ga] = ownGoals(info, o);
   settleBets(g, info, gf, ga, o);
   const me = g.clubs[g.managedClubId];
@@ -169,7 +172,10 @@ export function afterOwnMatch(g: Game, info: OwnMatchInfo, o: MatchOutcome): voi
     if (e.type === 'red_card' || e.type === 'yellow_red_card') sentOffId = e.playerId;
   }
   const hero = [...scorers.entries()].sort((a, b) => b[1] - a[1])[0];
+  const { flow, injuredId } = flowOf(o, info.side, g.managedClubId);
+  if (ko === 'weiter') flow.push('through');
   st.pendingPost = {
+    res: resultOf(gf, ga, o, info.side), flow, injId: injuredId,
     matchId: info.matchId, date: info.date, homeId: info.homeId, occasion: occ, major, gf, ga, oppId, comp: info.competition, label: info.label,
     heroId: hero && hero[1] >= 2 ? hero[0] : undefined, sentOffId, out: ko === 'raus', won: occ === 'pokalsieg', underdog,
   };

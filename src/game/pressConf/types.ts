@@ -104,15 +104,36 @@ export interface PcFacts {
   keeper?: { id: string; name: string };
   /** Gegner aus einem Land des Ostblocks (bis 1991: DDR, Sowjetunion, Polen …). */
   eastOpp?: boolean;
+  // ---- Lagebild nach dem Spiel (Wunsch Pascal 12/2026: richtige Frage im richtigen Moment)
+  /** Ergebnis aus eigener Sicht (Elfmeterschießen entscheidet). */
+  res?: 'w' | 'd' | 'l';
+  /** Spielverlauf (game/pressConf/flow.ts). */
+  flow?: PcFlow[];
+  /** Eigener Spieler, der sich im Spiel verletzt hat. */
+  injuredNow?: { id: string; name: string };
+  /** Wetter am Spieltag (wie in der Vorschau). */
+  weather?: 'sonnig' | 'bewoelkt' | 'regen' | 'schnee' | 'hitze' | 'wind' | 'nebel';
+  /** Abstand in Siegen zur Spitze bzw. Vorsprung auf den drittletzten Platz (Tabelle ab 3 Spielen). */
+  gapTop?: number; gapBottom?: number;
+  /** Gegner: Platz vom Tabellenende (1 = Letzter). */
+  oppBottom?: number;
+  /** Nach dem Spiel: Spiele ohne Sieg vor diesem Spiel (Liga). */
+  prevWinless?: number;
+  /** Nach dem Spiel: Torschütze der Saison hat heute getroffen. */
+  scorerScored?: boolean;
 }
+
+/** Spielverlauf: Rückstand gedreht / aufgeholt, Führung verspielt, spätes Siegtor / spätes Tor zum Ausgleich /
+ *  spätes Gegentor, das Punkte kostete, Elfmeterschießen gewonnen/verloren, Verlängerung, Verletzung im Spiel. */
+export type PcFlow = 'comeback' | 'fightback' | 'leadLost' | 'lateWinner' | 'lateEqualizer' | 'lateConceded' | 'pensWon' | 'pensLost' | 'extraTime' | 'injuredInMatch' | 'subScored' | 'through';
 
 export type PcFlag = 'topAttack' | 'bluntAttack' | 'tightDefense' | 'leakyDefense';
 
 /** Fakten, die vorhanden sein müssen bzw. nicht dürfen (`has`/`not` in `PcWhen`). */
-export type PcHas = PcFlag | 'scorer' | 'injured' | 'youngster' | 'drought' | 'hero' | 'sentOff' | 'newSigning' | 'captain' | 'keeper' | 'out' | 'won' | 'opp' | 'table' | 'eastOpp' | 'wcYear' | 'tourneyYear';
+export type PcHas = PcFlag | PcFlow | 'upset' | 'slip' | 'scorerScored' | 'scorer' | 'injured' | 'youngster' | 'drought' | 'hero' | 'sentOff' | 'newSigning' | 'captain' | 'keeper' | 'out' | 'won' | 'opp' | 'table' | 'eastOpp' | 'wcYear' | 'tourneyYear';
 
 /** Spieler, um den es in der Frage geht ({spieler}). */
-export type PcAbout = 'scorer' | 'injured' | 'youngster' | 'drought' | 'hero' | 'sentOff' | 'newSigning' | 'captain' | 'keeper';
+export type PcAbout = 'injuredNow' | 'scorer' | 'injured' | 'youngster' | 'drought' | 'hero' | 'sentOff' | 'newSigning' | 'captain' | 'keeper';
 
 /** Zahl {n} der Frage. */
 export type PcNumber = 'oppUnbeaten' | 'streak' | 'losses' | 'winless' | 'unbeaten' | 'drought' | 'goals' | 'age' | 'heroGoals'
@@ -146,6 +167,17 @@ export interface PcWhen {
   belowTargetMin?: number; aboveTargetMin?: number;
   /** Nach dem Spiel: Tordifferenz, eigene Tore, Gegentore. */
   marginMin?: number; marginMax?: number; gfMin?: number; gfMax?: number; gaMin?: number; gaMax?: number;
+  /** Nach dem Spiel: Sieg/Remis/Niederlage (Elfmeterschießen zählt). Pflicht für jede Frage nach dem Spiel
+   *  (Stimmung der Frage, siehe docs/systems/media.md); alle drei = passt zu jedem Ergebnis. */
+  result?: ('w' | 'd' | 'l')[];
+  /** Wetter am Spieltag. */
+  weather?: NonNullable<PcFacts['weather']>[];
+  /** Spitze höchstens n Siege entfernt; mindestens n Siege Vorsprung auf den drittletzten Platz. */
+  gapTopMax?: number; gapBottomMin?: number;
+  /** Gegner höchstens n Plätze vom Tabellenende. */
+  oppBottomMax?: number;
+  /** Nach dem Spiel: vorher mindestens n Spiele ohne Sieg (Liga). */
+  prevWinlessMin?: number;
   has?: PcHas[];
   not?: PcHas[];
 }
@@ -251,7 +283,9 @@ export interface PressConfState {
   /** Spiele, zu denen es schon eine Pressekonferenz vor dem Spiel gab bzw. die geprüft sind. */
   seen: string[];
   /** Pressekonferenz nach dem Spiel, die als Nächstes kommt. */
-  pendingPost?: { matchId: string; date: string; homeId?: string; occasion: PcOccasion; major: boolean; gf: number; ga: number; oppId: string; comp: 'Liga' | 'Pokal' | 'Europapokal'; label: string; heroId?: string; sentOffId?: string; out?: boolean; won?: boolean; underdog?: boolean };
+  pendingPost?: { matchId: string; date: string; homeId?: string; occasion: PcOccasion; major: boolean; gf: number; ga: number; oppId: string; comp: 'Liga' | 'Pokal' | 'Europapokal'; label: string; heroId?: string; sentOffId?: string; out?: boolean; won?: boolean; underdog?: boolean;
+    /** Lagebild: Ergebnis (mit Elfmeterschießen), Verlauf, im Spiel verletzter Spieler. */
+    res?: 'w' | 'd' | 'l'; flow?: PcFlow[]; injId?: string };
   /** Offene Wetten: mutige Antworten, abgerechnet nach dem nächsten eigenen Spiel (game/pressConf/apply.ts). */
   bets?: PcBet[];
   /** Antworten im Ganzen (für Statistik/Wiki). */

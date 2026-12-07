@@ -23,6 +23,7 @@ import { pickReporters, reactFor } from '../../data/pressConf/media';
 import type { OwnMatchInfo } from '../ownMatch';
 import type { Game } from '../state';
 import { isLateRound, matchFacts, pcState } from './facts';
+import { forecastWeather } from '../matchWeather';
 import { riskOf } from './risk';
 import type { PcAnswer, PcAnswerT, PcFacts, PcOccasion, PcQuestion, PcQuestionT, PressConference, PressConfState } from './types';
 
@@ -195,15 +196,29 @@ export function postConference(g: Game, mode: PcMode): PressConference | null {
   const p = st.pendingPost;
   if (!p) return null;
   const date = g.calendar.currentDate;
+  // Nur direkt nach dem Spiel (spätestens am Tag danach), sonst passt die Lage nicht mehr.
+  if (days(p.date, date) > 1 || days(p.date, date) < 0) return null;
   if (!allowed(st, mode, p.major, date, g.season, p.occasion)) return null;
   // Schon vor dem Spiel geredet: danach nur bei Titel oder Blamage noch einmal.
   if (st.seen.includes(p.matchId) && p.occasion !== 'pokalsieg' && p.occasion !== 'sensation') return null;
   const info = { homeId: g.managedClubId, awayId: p.oppId, competition: p.comp, label: p.label, knockout: p.comp !== 'Liga', kind: p.comp === 'Liga' ? 'liga' : p.comp === 'Pokal' ? 'pokal' : 'euro' } as const;
   const f = matchFacts(g, info, date);
-  f.home = undefined; f.opener = false;
+  f.home = p.homeId ? p.homeId === g.managedClubId : undefined; f.opener = false;
+  f.weather = forecastWeather(p.date, p.homeId ?? g.managedClubId);
   // Nach dem Spiel ist das „letzte Spiel“ dieses Spiel selbst: Vorher-Werte nicht verwenden
   f.lastRes = undefined; f.lastScore = undefined; f.firstLeg = undefined; f.firstLegScore = undefined;
   f.gf = p.gf; f.ga = p.ga; f.out = p.out; f.won = p.won; f.underdog = p.underdog;
+  // Lagebild: Ergebnis samt Elfmeterschießen (ältere Vormerkungen: aus den Toren), Verlauf, Verletzung im Spiel
+  f.res = p.res ?? (p.gf > p.ga ? 'w' : p.gf < p.ga ? 'l' : p.won ? 'w' : p.out ? 'l' : 'd');
+  f.flow = p.flow ?? [];
+  const hurt = p.injId ? g.players[p.injId] : undefined;
+  if (hurt) f.injuredNow = { id: hurt.id, name: hurt.lastName };
+  // Liga: Spiele ohne Sieg vor diesem Spiel
+  if (p.comp === 'Liga') f.prevWinless = f.res === 'w' ? Math.max(0, streaksBefore(g)) : Math.max(0, f.winless - 1);
+  // Fragen nach dem Spiel handeln vom Spiel: nur Spieler, die heute auf dem Platz standen
+  const today = (id: string | undefined) => { const m = id ? g.players[id]?.history?.matches?.slice(-1)[0] : undefined; return m && m.date === p.date && m.minutes > 0 ? m : undefined; };
+  for (const k of ['scorer', 'youngster', 'newSigning', 'keeper', 'captain', 'drought'] as const) if (f[k] && !today(f[k]!.id)) f[k] = undefined;
+  f.scorerScored = !!f.scorer && (today(f.scorer.id)?.goals ?? 0) > 0;
   const hero = p.heroId ? g.players[p.heroId] : undefined;
   if (hero) f.hero = { id: hero.id, name: hero.lastName, goals: heroGoals(g, p) };
   const off = p.sentOffId ? g.players[p.sentOffId] : undefined;
@@ -216,6 +231,20 @@ export function postConference(g: Game, mode: PcMode): PressConference | null {
     sub: `${f.club} ${p.gf}:${p.ga} ${f.opp ?? ''} · ${p.label}`, date: p.date, matchId: p.matchId, oppId: p.oppId, media: f.media, questions,
     homeId: p.homeId ?? g.managedClubId, label: p.label, score: (p.homeId ?? g.managedClubId) === g.managedClubId ? `${p.gf}:${p.ga}` : `${p.ga}:${p.gf}`,
   };
+}
+
+/** Spiele ohne Sieg vor dem letzten (gewonnenen) Ligaspiel. */
+function streaksBefore(g: Game): number {
+  const ms = g.fixtures.filter((m) => m.status === 'finished' && m.result && (m.homeClubId === g.managedClubId || m.awayClubId === g.managedClubId))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  let n = 0;
+  for (let i = ms.length - 2; i >= 0; i--) {
+    const m = ms[i], home = m.homeClubId === g.managedClubId;
+    const my = home ? m.result!.homeGoals : m.result!.awayGoals, ot = home ? m.result!.awayGoals : m.result!.homeGoals;
+    if (my > ot) break;
+    n++;
+  }
+  return n;
 }
 
 function heroGoals(g: Game, p: NonNullable<PressConfState['pendingPost']>): number {

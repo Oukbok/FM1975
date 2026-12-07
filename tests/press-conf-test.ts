@@ -15,6 +15,7 @@ import { applyAnswer, finishConference } from '../src/game/pressConf/apply';
 import { BUILTIN_PRESS } from '../src/data/pressConf/pool';
 import { checkQuestion } from '../src/game/pressConf/conditions';
 import { Game } from '../src/game/state';
+import { checkSituations, moodClash } from './press-conf-situations';
 
 const store = new Map<string, string>();
 (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); }, key: () => null, length: 0, clear: () => store.clear() };
@@ -59,10 +60,13 @@ for (const q of BUILTIN_PRESS) {
   for (const a of q.answers) for (const s of a.say) {
     if (open.length && YES_NO.test(s)) { fit++; ok(false, `Vorlage ${q.id}: „${s}“ antwortet mit Ja/Nein auf „${open[0]}“`); }
     if ((q.when?.years?.[0] ?? 1975) < 1995 && q.id !== 'e75_zwei_punkte' && /drei Punkte|zwei Punkte verloren|zwei verloren/i.test(s)) { fit++; ok(false, `Vorlage ${q.id}: Drei-Punkte-Regel vor 1995: „${s}“`); }
-    if (/\bmeine[rmn]? (Familie|Frau|Mann|Mutter|Vater|Eltern|Oma|Opa|Kinder|Tochter|Sohn|Schwester|Bruder|Verwandtschaft)\b/.test(s)) { fit++; ok(false, `Vorlage ${q.id}: Familie des Managers: „${s}“`); }
+    if (/\b[Mm]eine[rmn]? (Familie|Frau|Mann|Mutter|Vater|Eltern|Oma|Opa|Kinder|Tochter|Sohn|Schwester|Bruder|Verwandtschaft)\b/.test(s)) { fit++; ok(false, `Vorlage ${q.id}: Familie des Managers: „${s}“`); }
   }
 }
 ok(fit === 0, `Antworten passen zu allen Fragefassungen (${fit} Fehler)`);
+
+// --- Fragen passen zur Lage (Ergebnis, Verlauf, Serie, Tabelle) – tests/press-conf-situations.ts
+checkSituations(ok);
 
 function run(mode: PcMode, startYear: number) {
   seed = 1975;
@@ -73,10 +77,22 @@ function run(mode: PcMode, startYear: number) {
   } as any);
   (g as any).simAutoManage = true;
   const held: { date: string; title: string; qs: string[]; phase: string }[] = [];
-  let open = 0, msgs = 0;
+  let open = 0, msgs = 0, stale = 0, clash = 0;
+  let lastId = '';
   const handle = (due: ReturnType<typeof findOwnMatchDue>) => {
     const c = dueConference(g, due, mode);
     if (!c) return;
+    if (c.phase === 'post') {
+      // Runde nach dem Spiel gehört zum zuletzt gespielten Spiel, und ihre Texte passen zum Ergebnis
+      if (c.matchId !== lastId) { stale++; ok(false, `Runde nach dem Spiel zu einem älteren Spiel (${c.matchId} statt ${lastId})`); }
+      const [h, a] = (c.score ?? '').split(':').map(Number);
+      const mine = c.homeId === g.managedClubId ? h - a : a - h;
+      const res = mine > 0 ? 'w' : mine < 0 ? 'l' : null;
+      if (res) for (const q of c.questions) for (const t of [q.text, ...q.answers.map((x) => x.text)]) {
+        const why = moodClash(t, res);
+        if (why) { clash++; ok(false, `Runde ${c.sub}: ${q.id}: ${why}: „${t}“`); }
+      }
+    }
     const picks = c.questions.map((q, i) => {
       const ai = Math.floor(Math.random() * q.answers.length);
       applyAnswer(g, c, i, q.answers[ai]);
@@ -88,16 +104,18 @@ function run(mode: PcMode, startYear: number) {
     msgs += g.messages[0] !== before && g.messages[0].category === 'media' ? 1 : 0;
     held.push({ date: g.calendar.currentDate, title: c.title, qs: c.questions.map((q) => q.id), phase: c.phase });
   };
-  let n = 0;
+  let n = 0, games = 0, skip = false;
   while (!CalendarEngine.isSeasonOver(g.calendar) && n++ < 1200) {
     const went = processDay(g, ui);
     if (!went) {
       const due = findOwnMatchDue(g);
-      if (due) { handle(due); quickSimOwnMatch(g, due); handle(null); processDay(g, ui); }
+      // Jedes vierte Spiel ohne Runde danach (Fenster übersprungen): die Vormerkung darf nicht zum nächsten Spiel wandern
+      // (und vor dem nächsten Spiel keine Runde): Die Vormerkung darf nicht zum nächsten Spiel wandern.
+      if (due) { if (!skip) handle(due); quickSimOwnMatch(g, due); lastId = due.matchId; skip = ++games % 4 === 0; if (!skip) handle(null); processDay(g, ui); }
     }
   }
   const bets = g.messages.filter((m) => /Wort gehalten|gelohnt|Große Worte|erinnert an deine Worte/.test(m.subject)).length;
-  return { g, held, open, msgs, bets };
+  return { g, held, open, msgs, bets, stale, clash };
 }
 
 const year = Number(process.argv[2]) || 1975;
@@ -105,6 +123,7 @@ const r = run('normal', year);
 console.log(r.held.map((h) => `  ${h.date} ${h.phase === 'pre' ? 'vor ' : 'nach'} ${h.title.padEnd(28)} ${h.qs.join(', ')}`).join('\n'));
 ok(r.held.length >= 4 && r.held.length <= 22, `Saison ${year}: ${r.held.length} Pressekonferenzen (Ziel 4–22)`);
 ok(r.open === 0, `keine offenen Platzhalter (${r.open})`);
+ok(r.stale === 0 && r.clash === 0, `Runden nach dem Spiel gehören zum letzten Spiel und passen zum Ergebnis (${r.stale} alt, ${r.clash} Widersprüche)`);
 ok(r.msgs === r.held.length, `jede Runde gibt eine Meldung im Newscenter (${r.msgs})`);
 ok(r.bets >= 1, `mutige Antworten werden nach dem Spiel abgerechnet (${r.bets} Meldungen in den letzten 80)`);
 let repeats = 0;

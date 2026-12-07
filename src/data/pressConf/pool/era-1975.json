@@ -382,7 +382,7 @@
   "topic": "zeitgeist",
   "phase": "post",
   "weight": 0.08,
-  "when": {"years":[1975,1990]},
+  "when": {"years":[1975,1990],"result":["w","d","l"]},
   "ask": ["Gehen Sie heute Abend noch ins Vereinsheim?","Geht es nach dem Spiel noch ins Vereinsheim?","Sehen wir Sie heute Abend noch im Vereinsheim?"],
   "answers": [
    {"tone":"fans","say":["Natürlich. Da sitzen die Leute, die den Verein tragen.","Ein Bier mit den Fans gehört bei uns dazu."],"fx":{"fans":3}},
