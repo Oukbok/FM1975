@@ -282,7 +282,7 @@ export const RAW: Record<string, string> = {
 
   // Kapitän — weiße Armbinde (leicht gebogenes Band) mit Akzent-Streifen
   captain:
-    '<g transform="scale(0.09375)" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M32 84c64-20 128-20 192 0v88c-64-20-128-20-192 0Z"/><path d="M150 106a28 28 0 1 0 0 40"/></g>',
+    '<g transform="scale(0.09375)" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M32 70c64-20 128-20 192 0v116c-64-20-128-20-192 0Z"/><path d="M150 96a34 34 0 1 0 0 48"/></g>',
 
   // Saison-Briefing — weisses Klemmbrett mit Akzent-Klammer und Zeilen
   briefing:
