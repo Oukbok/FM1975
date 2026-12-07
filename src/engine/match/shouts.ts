@@ -35,7 +35,7 @@ export const SHOUT_LIST: [ShoutId, string, string, string][] = [
   ['fluegel', 'Über die Flügel', 'Flanken', 'Kontrolle'],
   ['konzentration', 'Konzentration!', 'weniger Fehler', 'Tempo'],
   ['zweikampf', 'Zweikämpfe annehmen', 'Zweikämpfe', 'Karten, Kraft'],
-  ['pressen', 'Früh stören!', 'Ballgewinne', 'Konter, Kraft'],
+  ['pressen', 'Früh stören!', 'Ballgewinne', 'Konteranfälligkeit, Kraft'],
   ['tempo', 'Tempo machen!', 'mehr Angriffe', 'Fehler, Kraft'],
   ['zeit', 'Zeit von der Uhr nehmen', 'Kontrolle', 'Angriffe, Gelb'],
   ['ruhig', 'Ruhig bleiben!', 'weniger Karten', 'Zweikämpfe'],
@@ -167,7 +167,7 @@ export function shoutOption(sim: MatchSim, side: Side, id: ShoutId): ShoutOption
 /** Mannschaftswerte in Worten (Wiki, Tooltips). */
 export const FX_LABEL: Partial<Record<keyof TacticMods, string>> = {
   att: 'Angriffsstärke', def: 'Abwehrstärke', ctrl: 'Spielkontrolle', rate: 'Zahl der Angriffe', foul: 'Fouls',
-  drain: 'Energieverbrauch', cross: 'Flankenspiel', exposed: 'Anfälligkeit für Konter', counter: 'Konterstärke',
+  drain: 'Energieverbrauch', cross: 'Flankenspiel', exposed: 'Konteranfälligkeit', counter: 'Konterstärke',
   errors: 'Fehler', cards: 'Kartenrisiko', duel: 'Zweikampfstärke', injury: 'Verletzungsrisiko',
 };
 
