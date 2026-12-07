@@ -18,10 +18,11 @@ function hash(s: string): number {
 }
 
 /** Schiedsrichter: Name (erfunden, je Spiel fest), Linie und Stimmung aus Fouls/Karten dieses Spiels. */
-export function RefereeBox({ sim, info, bare }: { sim: MatchSim; info: OwnMatchInfo; bare?: boolean }) {
+export function RefereeBox({ sim, info, bare, seq }: { sim: MatchSim; info: OwnMatchInfo; bare?: boolean; seq?: number }) {
   const h = hash(`${info.matchId}|${info.date}`);
   const name = `${REF_FIRST[h % REF_FIRST.length]} ${REF_LAST[(h >>> 8) % REF_LAST.length]}`;
-  const H = sim.home.stats, A = sim.away.stats;
+  const snap = seq == null ? null : sim.statsAt(seq); // Fouls/Karten so weit erzählt (wie die Statistik)
+  const H = snap ? snap.home : sim.home.stats, A = snap ? snap.away : sim.away.stats;
   const fouls = H.fouls + A.fouls, cards = H.yellow + A.yellow + (H.red + A.red) * 2;
   const ratio = fouls >= 6 ? cards / fouls / Math.max(0.02, sim.era.yellowPerFoul) : 1;
   const line = fouls < 10 ? 'noch unauffällig' : ratio > 1.35 ? 'pfeift kleinlich' : ratio < 0.7 ? 'lässt viel laufen' : 'pfeift normal';
