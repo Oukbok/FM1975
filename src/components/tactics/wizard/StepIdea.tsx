@@ -91,21 +91,23 @@ export function StepIdea({ c, onIdea, onFormation }: { c: WizCtx; onIdea: (id: s
             <span>Anspruch</span><LevelBoxes level={lv.demand} of={5} tone="plain" size="s" />
             {sel?.from && <span className="twz-tag soft">seit {sel.from}</span>}
           </div>
-          <p className="twz-txt">{sel?.text ?? 'Deine jetzige Taktik ist der Ausgangspunkt. Alles lässt sich danach auf der Taktik-Seite einstellen.'}</p>
+          <p className="twz-txt twz-txt-fix">{sel?.text ?? 'Deine jetzige Taktik ist der Ausgangspunkt. Alles lässt sich danach auf der Taktik-Seite einstellen.'}</p>
           <Sec t="Co-Trainer" />
-          <PlusMinus pro={adv.pro} con={adv.con} />
+          <div className="twz-pmfix sb-keep"><PlusMinus pro={adv.pro} con={adv.con} /></div>
           <div className="twz-two">
             <div><Sec t="Mit Ball" /><div className="twz-kv">{BALL.map((k) => [<span key={`${k}l`}>{INSTR_BY_KEY[k].label}</span>, <b key={`${k}v`}>{optLabel(d, year, k)}</b>])}</div></div>
             <div><Sec t="Gegen den Ball" /><div className="twz-kv">{AGAINST.filter((k) => k !== 'cpress' || tacticLimits(d, year).counterPress).map((k) => [<span key={`${k}l`}>{INSTR_BY_KEY[k].label}</span>, <b key={`${k}v`}>{optLabel(d, year, k)}</b>])}</div></div>
           </div>
+          <div className="twz-fbottom">
           <Sec t="Passende Formationen" />
           <div className="twz-fmini">
             {recF.map(({ f }) => (
-              <button key={f.id} type="button" className={`twz-fm${getFormation(d.formation).id === f.id ? ' on' : ''}`} data-formation={f.id} title={f.desc} onClick={() => onFormation(f.id)}>
+              <button key={f.id} type="button" className={`twz-fm${getFormation(d.formation).id === f.id ? ' on' : ''}`} data-formation={f.id} title={`${f.label}: ${f.desc}`} onClick={() => onFormation(f.id)}>
                 <ShapePitch dots={f.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with' }))} />
-                <span>{f.label.split(' (')[0]}</span>{f.label.includes(' (') && <small>{f.label.slice(f.label.indexOf(' (') + 2, -1)}</small>}
+                <span>{f.label.split(' (')[0]}</span><small>{f.label.includes(' (') ? f.label.slice(f.label.indexOf(' (') + 2, -1) : '\u00a0'}</small>
               </button>
             ))}
+          </div>
           </div>
         </div>
         <div className="twz-dpitch">
@@ -120,3 +122,5 @@ export function StepIdea({ c, onIdea, onFormation }: { c: WizCtx; onIdea: (id: s
 export const Legend = () => (
   <div className="twz-legend"><span><i className="w" />mit Ball</span><span><i className="a" />gegen den Ball</span></div>
 );
+
+

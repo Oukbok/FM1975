@@ -78,7 +78,7 @@ export function InstrPopup({ t, year, players, base, k: k0, onApply, onClose }: 
                 <button key={o.label} type="button" className={`tip-opt${on ? ' on' : ''}${a.ok[i] ? '' : ' locked'}`} data-opt={i} aria-pressed={on} aria-disabled={!a.ok[i] || undefined} onClick={() => pick(i)}>
                   <span className="hd"><span className={`twz-rad${on ? ' on' : ''}`} /><span className="nm">{o.label}</span><TacticSymbol k={k} lv={i} size={38} /></span>
                   <span className="tx">{o.text}</span>
-                  {!a.ok[i] && <span className="lk"><Icon name="lockClosed" size={13} />{a.reason[i]?.startsWith('Zu weit') ? 'Außerhalb deines Spielraums' : a.reason[i]}</span>}
+                  {!a.ok[i] && <span className="lk"><Icon name="lockClosed" size={13} />{a.reason[i]}</span>}
                 </button>
               );
             })}

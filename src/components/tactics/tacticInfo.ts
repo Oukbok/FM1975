@@ -10,6 +10,7 @@
 import type { Player, Position, Tactics } from '../../types';
 import { effectiveTactics } from '../../engine/tacticEra';
 import { INSTRUCTIONS, INSTR_BY_KEY, PRESETS, instructionState, type InstrKey, type InstrPatch } from './instructions';
+import { squadHints, type XiP } from './squadHints';
 
 // --- Energieverlust -----------------------------------------------------------------
 /** Energieverlust der Elf in 90 Minuten (Punkte, engine/lineupFacts.ts) in Worten. Grenzen gemessen mit den Grundideen. */
@@ -52,12 +53,14 @@ export function ideaLevels(patch: InstrPatch, base: Tactics, year: number): { in
 
 // --- Profil der Elf -------------------------------------------------------------------
 export interface SquadProfile { n: number; stamina: number; pace: number; passing: number; technique: number; tackling: number; heading: number; crossing: number; workRate: number; defPace: number; strikerHeading: number; positioning: number }
+/** Profil plus die Elf selbst (für Sätze mit Namen). */
+export type SquadProfileXi = SquadProfile & { xi?: XiP[] };
 const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 const DEF: Position[] = ['LIB', 'IV', 'LV', 'RV'];
 const FRONT: Position[] = ['MS', 'HS'];
 
 /** Ø Werte der aufgestellten Elf (Feldspieler); `xi` = Spieler mit gespielter Position. */
-export function squadProfile(xi: readonly { p: Player; pos: Position }[]): SquadProfile {
+export function squadProfile(xi: readonly { p: Player; pos: Position }[]): SquadProfileXi {
   const f = xi.filter((x) => x.pos !== 'TW');
   const a = (k: keyof Player['attributes'], list = f) => Math.round(avg(list.map((x) => x.p.attributes[k] as number)));
   const d = f.filter((x) => DEF.includes(x.pos)), s = f.filter((x) => FRONT.includes(x.pos));
@@ -65,11 +68,11 @@ export function squadProfile(xi: readonly { p: Player; pos: Position }[]): Squad
     n: f.length, stamina: a('stamina'), pace: Math.round(avg(f.map((x) => x.p.attributes.speed * 0.55 + x.p.attributes.acceleration * 0.45))),
     passing: a('passing'), technique: a('technique'), tackling: a('tackling'), heading: a('heading'), crossing: a('crossing'), workRate: a('workRate'),
     defPace: d.length ? Math.round(avg(d.map((x) => x.p.attributes.speed * 0.55 + x.p.attributes.acceleration * 0.45))) : 0,
-    strikerHeading: s.length ? a('heading', s) : 0, positioning: d.length ? a('positioning', d) : 0,
+    strikerHeading: s.length ? a('heading', s) : 0, positioning: d.length ? a('positioning', d) : 0, xi: [...xi],
   };
 }
 /** Zeilen für „Dein Kader“ im Assistenten. */
-export const PROFILE_ROWS: [keyof SquadProfile, string][] = [['stamina', 'Ausdauer'], ['pace', 'Schnelligkeit'], ['passing', 'Passspiel'], ['technique', 'Technik'], ['tackling', 'Zweikampf'], ['heading', 'Kopfball'], ['crossing', 'Flanken']];
+export const PROFILE_ROWS: [Exclude<keyof SquadProfile, 'xi'>, string][] = [['stamina', 'Ausdauer'], ['pace', 'Schnelligkeit'], ['passing', 'Passspiel'], ['technique', 'Technik'], ['tackling', 'Zweikampf'], ['heading', 'Kopfball'], ['crossing', 'Flanken']];
 
 type Need = { attr: keyof SquadProfile; pro: string; con: string };
 /** Was eine Wahl vom Kader verlangt (Anweisung → Stufen ab `from`). */
@@ -119,18 +122,22 @@ export function instrAdvice(k: InstrKey, i: number, pr: SquadProfile): Advice {
   if (c) out.con.push(c);
   return out;
 }
-/** Co-Trainer zu einer Grundidee: höchstens zwei Plus und zwei Minus aus allen Anweisungen. */
-export function ideaAdvice(patch: InstrPatch, base: Tactics, year: number, pr: SquadProfile): Advice {
-  const st = stepIdx({ ...base, ...patch } as Tactics, year), n = stepIdx({ ...base, ...NEUTRAL } as Tactics, year);
-  const pro = new Set<string>(), con = new Set<string>();
-  for (const d of INSTRUCTIONS) {
-    if (st[d.key].i === n[d.key].i) continue;
-    const a = instrAdvice(d.key, st[d.key].i, pr);
-    a.pro.forEach((x) => pro.add(x)); a.con.forEach((x) => con.add(x));
+/** Co-Trainer zu einer Grundidee: höchstens zwei Plus und zwei Minus, mit Namen aus der Elf (`squadHints.ts`). */
+export function ideaAdvice(patch: InstrPatch, base: Tactics, year: number, pr: SquadProfileXi): Advice {
+  const h = squadHints(patch, base, year, pr.xi ?? []);
+  if (!h.pro.length && !h.con.length) {
+    // Ohne Abweichung: auf die größte Stärke der Elf zeigen und die Idee nennen, die sie nutzt.
+    const IDEA_FOR: Partial<Record<keyof SquadProfile, [string, string]>> = {
+      stamina: ['Ausdauer', 'Pressingmaschine'], pace: ['Schnelligkeit', 'Konterfußball'], passing: ['Passspiel', 'Ballbesitz'],
+      technique: ['Technik', 'Ballbesitz'], tackling: ['Zweikampf', 'Abwehrriegel'], heading: ['Kopfball', 'Lang und hoch'], crossing: ['Flanken', 'Flügelspiel'],
+    };
+    const mean = avg(PROFILE_ROWS.map(([k]) => pr[k] as number));
+    const top = [...PROFILE_ROWS].sort((a, b) => (pr[b[0]] as number) - (pr[a[0]] as number))[0];
+    const m = top && IDEA_FOR[top[0]];
+    if (pr.n && m && (pr[top[0]] as number) >= mean + 2) return { pro: [], con: [`Die Stärke der Elf ist ${m[0]}. Ausgewogen lässt sie liegen, ${m[1]} würde sie nutzen`] };
+    return { pro: [], con: [] };
   }
-  if (!pro.size) pro.add(con.size ? 'Klare Idee, die Mannschaft weiß, was sie tun soll' : 'Kein Spieler wird überfordert, leicht einzuspielen');
-  if (!con.size) con.add('Keine klare Stärke, die den Gegner zu etwas zwingt');
-  return { pro: [...pro].slice(0, 2), con: [...con].slice(0, 2) };
+  return h;
 }
 
 // --- Wirkung je Wahl ------------------------------------------------------------------

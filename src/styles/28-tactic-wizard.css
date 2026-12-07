@@ -132,3 +132,9 @@
 .shp-pos { font-family: var(--font-ui); font-weight: 800; font-size: 1.55px; text-anchor: middle; dominant-baseline: middle; fill: var(--navy); }
 .shp-dot.against .shp-pos { fill: var(--navy-ink); }
 .shp-name { font-family: var(--font-ui); font-weight: 700; font-size: 2.1px; text-anchor: middle; dominant-baseline: hanging; fill: var(--navy-ink); }
+
+/* Grundidee rechts: feste Plätze (Wunsch Pascal 7.12.2026) – nichts verrutscht beim Wechsel */
+.twz-txt-fix { height: calc(2 * 1.45em); overflow: hidden; flex: 0 0 auto; }
+.twz-pmfix { height: 196px; flex: 0 0 auto; overflow: auto; }
+.twz-fbottom { margin-top: auto; display: flex; flex-direction: column; gap: 9px; }
+.twz-detail-idea .twz-fm small { white-space: normal; text-align: center; line-height: 1.2; height: calc(2 * 1.2em); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

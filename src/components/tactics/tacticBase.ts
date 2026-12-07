@@ -51,11 +51,12 @@ export function baseIndex(base: TacticBase, t: Tactics, year: number): Record<In
 export function roomLocks(base: TacticBase | null, t: Tactics, year: number): Partial<Record<InstrKey, (string | null)[]>> {
   if (!base) return {};
   const bi = baseIndex(base, t, year);
-  const msg = `Zu weit weg von deiner Grundidee „${base.name}“. Für einen großen Umbau: „Neue Taktik erstellen“.`;
   const out: Partial<Record<InstrKey, (string | null)[]>> = {};
   for (const d of INSTRUCTIONS) {
     if (FREE_KEYS.includes(d.key)) continue;
     const fixed = FIXED_KEYS.includes(d.key);
+    const at = d.opts[bi[d.key]]?.label ?? '';
+    const msg = fixed ? `Fest: deine Grundidee steht auf „${at}“` : `Gesperrt: Grundidee „${at}“, erlaubt ist eine Stufe daneben`;
     out[d.key] = d.opts.map((_, i) => ((fixed ? i !== bi[d.key] : Math.abs(i - bi[d.key]) > 1) ? msg : null));
   }
   return out;

@@ -96,15 +96,43 @@ export function formationsOfTime(year: number, older = false): Formation[] {
 }
 
 /**
- * Bis zu `n` Empfehlungen für eine Spielidee aus den Formationen der Zeit; bei gleicher Bewertung zuerst,
- * was die Mannschaft schon kennt (`fam` 0–100), dann die Reihenfolge der Liste.
+ * Gängige Formationen je Jahrzehnt (Wunsch Pascal 7.12.2026: zuerst Normales, Exoten nur zusätzlich).
+ * Empfehlungen nehmen bis zu drei davon und füllen erst dann mit Sonderformen auf.
+ */
+export const COMMON_FORMATIONS: Record<number, string[]> = {
+  1970: ['4-3-3', '4-4-2', 'libero-1-4-3-2', 'libero-1-3-3-3', '4-2-4'],
+  1980: ['4-4-2', 'libero-1-4-3-2', 'libero-1-3-4-2', '3-5-2', '4-3-3', '4-4-2-raute'],
+  1990: ['4-4-2', '3-5-2', '4-4-2-raute', 'libero-1-3-4-2', '4-3-1-2', '4-4-1-1'],
+  2000: ['4-4-2', '4-2-3-1', '4-5-1', '4-4-2-raute', '4-3-1-2', '3-5-2'],
+  2010: ['4-2-3-1', '4-3-3', '4-3-3-f9', '4-4-2', '3-5-2', '4-1-4-1', '3-4-3'],
+  2020: ['4-3-3', '4-2-3-1', '4-3-3-f9', '3-4-2-1', '4-4-2', '3-5-2', '4-1-4-1', '3-4-3'],
+  2030: ['4-3-3', '4-2-3-1', '4-3-3-f9', '3-4-2-1', '3-4-3', '4-1-4-1'],
+};
+/** Klassiker je Spielidee (zählen als gängig und rücken nach vorn), z. B. Ballbesitz mit falscher Neun. */
+const IDEA_CLASSICS: Record<string, string[]> = {
+  ballbesitz: ['4-3-3-f9', '4-3-3', '4-4-2-raute'], gegenpress: ['4-3-3', '4-2-3-1', '4-4-2'], pressing: ['4-3-3', '4-4-2'],
+  konter: ['4-4-2', '4-2-3-1', '4-4-1-1'], fluegel: ['4-4-2', '4-3-3', '3-5-2'], riegel: ['5-4-1', '5-3-2', 'libero-1-4-4-1', 'libero-1-4-3-2'],
+  rush: ['4-4-2', '3-5-2', '4-2-4'], offensiv: ['4-3-3', '4-2-3-1'], falle: ['4-4-2', '4-3-3'],
+};
+export const isCommonFormation = (id: string, year: number): boolean => (COMMON_FORMATIONS[decadeOf(year)] ?? []).includes(id);
+
+/**
+ * Bis zu `n` Empfehlungen für eine Spielidee aus den Formationen der Zeit: zuerst bis zu `n − 1` gängige,
+ * dann die besten übrigen. Bei gleicher Bewertung zuerst, was die Mannschaft schon kennt (`fam` 0–100),
+ * dann gängige, dann die Reihenfolge der Liste.
  */
 export function recommendFormations(ideaId: string, year: number, fam: (id: string) => number = () => 0, n = 4): { f: Formation; why: string; score: number }[] {
-  return formationsOfTime(year)
-    .map((f, i) => ({ f, i, ...formationFit(f, ideaId) }))
-    .sort((a, b) => b.score - a.score || fam(b.f.id) - fam(a.f.id) || a.i - b.i)
-    .slice(0, n)
-    .map(({ f, why, score }) => ({ f, why, score }));
+  const all = formationsOfTime(year)
+    .map((f, i) => {
+      const fav = (IDEA_CLASSICS[ideaId] ?? []).includes(f.id), fit = formationFit(f, ideaId);
+      return { f, i, c: fav || isCommonFormation(f.id, year) ? 1 : 0, why: fit.why, score: fit.score + (fav ? 2 : 0) };
+    })
+    .sort((a, b) => b.score - a.score || fam(b.f.id) - fam(a.f.id) || b.c - a.c || a.i - b.i);
+  const favs = IDEA_CLASSICS[ideaId] ?? [];
+  const fi = (id: string) => (favs.includes(id) ? favs.indexOf(id) : 99);
+  const common = all.filter((x) => x.c).sort((a, b) => fi(a.f.id) - fi(b.f.id)).slice(0, Math.max(1, n - 1));
+  const rest = all.filter((x) => !common.includes(x)).slice(0, n - common.length);
+  return [...common, ...rest].map(({ f, why, score }) => ({ f, why, score }));
 }
 
 /** Kurztext je Formation für Listen (eine Zeile). */
