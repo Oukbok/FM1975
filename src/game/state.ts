@@ -167,6 +167,8 @@ export interface Game {
   financeLevel?: number;
   /** Notenskala der gespeicherten Spielernoten: 10 = 0–10 (seit 12/2026); fehlt = alte Schulnoten (game/gradesMigration.ts). */
   gradeScale?: number;
+  /** Skala der Mitarbeiterwerte: 99 = 1–99 (seit 12/2026); fehlt = alte Skala 1–20 (game/staffScaleMigration.ts). */
+  staffScale?: number;
   /** Entwicklungsmodell: 2 = wöchentliches Training + Ereignis-Runden (12/2026). */
   devModel?: number;
   /** WM-Runde vorgemerkt (game/dayEvents.ts `wmRatingRoundDue`): Teilnehmer mit Einsätzen/Toren/Ergebnis. */

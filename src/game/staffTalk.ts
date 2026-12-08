@@ -20,7 +20,7 @@ import { memberMonthlySalary, StaffMember } from '../engine/staffPeople';
 import {
   buildStaffDemand, SEV_RANK, staffAnswer, StaffClause, StaffDemand, StaffNegCtx, StaffTerms, staffValue, STAFF_MAX_ROUNDS,
 } from '../engine/staffNegotiation';
-import { acceptTolerance, hasTrait, roleFit, roleName, staffLevel } from '../engine/staffSkills';
+import { acceptTolerance, hasTrait, roleFit, roleName } from '../engine/staffSkills';
 import { hash01 } from '../engine/transferMarket';
 import { fmtDM } from '../ui/format';
 import { staffAccuracy } from './contractCtx';
@@ -87,7 +87,7 @@ export function staffCtx(g: Game, m: StaffMember, role: string, own: boolean): S
   // Chance aufs Saisonziel: aus dem Tabellenstand, sonst die Hälfte.
   const pGoal = goal && goal.played >= 6 ? clamp(0.5 + (goal.expected - goal.pos) * 0.07, 0.1, 0.9) : 0.5;
   return {
-    demand, tolerance: acceptTolerance(rep, 2, m.age), age: m.age, level: staffLevel(roleFit(m.skills, role, m.quality)),
+    demand, tolerance: acceptTolerance(rep, 2, m.age), age: m.age, level: Math.round(roleFit(m.skills, role, m.quality)),
     employed: !own && !!m.clubId, yearsFree: !own && !m.clubId && m.freeSince ? Math.max(0, year - m.freeSince) : 0,
     bond: own || m.home === g.managedClubId, extend: own, coach: COACH_ROLES.has(role), eager: hasTrait(m, 'lernfreudig'),
     canCourse: m.course !== year, pGoal, seed: `${m.id}|${role}|${g.season}`,
@@ -114,7 +114,7 @@ export function staffLevers(g: Game, m: StaffMember, role: string, own: boolean)
   const rep = club?.reputation ?? 60;
   if (rep >= 75) out.push({ text: 'Großer Verein – hier will man arbeiten', side: 1, w: 2 });
   else if (rep < 55) out.push({ text: 'Kleiner Verein – wenig Glanz', side: -1, w: 1 });
-  const lvl = staffLevel(roleFit(m.skills, role, m.quality));
+  const lvl = Math.round(roleFit(m.skills, role, m.quality));
   if (lvl >= 80) out.push({ text: 'Spitzenkraft – begehrt', side: -1, w: 2 });
   if (m.exPro && m.exPro.s >= 0.6) out.push({ text: 'Großer Name als früherer Profi', side: -1, w: 1 });
   if (m.age >= 58) out.push({ text: 'Sucht eine letzte Station', side: 1, w: 1 });

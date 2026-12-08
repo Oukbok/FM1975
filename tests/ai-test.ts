@@ -124,7 +124,7 @@ aiWindowClose(g, '1976-01-31');
     dev.push(Math.abs(ms.reduce((a, m) => a + m.quality, 0) / ms.length - aiStaffTarget(c, year)));
   }
   const md = dev.reduce((a, b) => a + b, 0) / Math.max(1, dev.length);
-  if (md > 3.5) fail(`Stäbe passen nicht zum Anspruch (Ø Abweichung ${md.toFixed(1)})`);
+  if (md > 9) fail(`Stäbe passen nicht zum Anspruch (Ø Abweichung ${md.toFixed(1)})`);
   bindAiJudgement(gj);
   const clubs = staffedClubs(gj).filter((c) => c.id !== gj.managedClubId);
   const js = clubs.map((c) => aiJudgeOf(gj, c.id));

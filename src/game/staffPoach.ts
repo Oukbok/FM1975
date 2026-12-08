@@ -22,7 +22,7 @@ import { book } from '../engine/finances';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { honourFx } from '../engine/honourEffects';
 import { memberMonthlySalary, StaffMember } from '../engine/staffPeople';
-import { demandFactor, hasTrait, roleFit, roleName, staffLevel } from '../engine/staffSkills';
+import { demandFactor, hasTrait, roleFit, roleName } from '../engine/staffSkills';
 import { fmtDM } from '../ui/format';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { closeHeadCoach, syncHeadCoach } from './headCoaches';
@@ -69,7 +69,7 @@ export function poachFee(g: Game, m: StaffMember, date = g.calendar.currentDate,
   let months = head ? clamp(left * 0.6, 4, 30) : clamp(left * 0.45, 2, 15);
   months *= 0.55 + 0.45 * clamp((year - 1975) / 40, 0, 1);
   if (head) months *= 1 + 0.4 * clamp((year - 1995) / 25, 0, 1);
-  const lvl = staffLevel(roleFit(m.skills, m.roleId, m.quality));
+  const lvl = roleFit(m.skills, m.roleId, m.quality);
   months *= 1 + Math.max(0, lvl - 72) / 40;
   if (isKeyPerson(g, m)) months *= 1.25;
   const mo = Number(date.slice(5, 7));
@@ -155,7 +155,7 @@ export function aiStaffOffers(g: Game, today: string, rng: () => number = Math.r
   const year = yearOf(today);
   const myRep = mine.reputation ?? 60;
   const open = new Set(g.messages.filter((x) => x.eventRef?.type === STAFF_OFFER_TYPE && !x.eventRef.resolved).map((x) => x.eventRef!.playerId));
-  const cands = g.staff.filter((m) => m.quality >= 12 && !open.has(m.id) && !hasTrait(m, 'treu') && !(m.deal?.protect && m.contractEnd && m.contractEnd > today)
+  const cands = g.staff.filter((m) => m.quality >= 79 && !open.has(m.id) && !hasTrait(m, 'treu') && !(m.deal?.protect && m.contractEnd && m.contractEnd > today)
     && !(m.hired && CalendarEngine.addDays(m.hired, 300) > today)).sort((a, b) => b.quality - a.quality);
   const people = g.staffWorld.people;
   for (const m of cands.slice(0, 4)) {
@@ -164,10 +164,10 @@ export function aiStaffOffers(g: Game, today: string, rng: () => number = Math.r
     for (const c of Object.values(g.clubs)) {
       if (c.id === mine.id || !g.table.rows.some((r) => r.clubId === c.id) || (c.reputation ?? 60) < myRep - 2) continue;
       if (m.roleId === 'cheftrainer') continue; // KI-Cheftrainer kommen aus dem Trainerkarussell
-      if (people.some((x) => x.clubId === c.id && x.roleId === m.roleId && x.quality >= m.quality - 1)) continue;
+      if (people.some((x) => x.clubId === c.id && x.roleId === m.roleId && x.quality >= m.quality - 2.5)) continue;
       bidders.push({ id: c.id, rep: c.reputation ?? 60 });
     }
-    if (m.quality >= 15 && rng() < 0.3) {
+    if (m.quality >= 86.5 && rng() < 0.3) {
       const top = leanClubs(g).filter((c) => c.kind === 'foreign' && c.rep >= myRep);
       if (top.length) { const c = top[Math.floor(rng() * Math.min(8, top.length))]; bidders.push({ id: c.id, rep: c.rep }); }
     }
@@ -181,7 +181,7 @@ export function aiStaffOffers(g: Game, today: string, rng: () => number = Math.r
       date: today, category: 'board', from: bName,
       subject: `${bName} will ${m.name} abwerben`,
       shortText: `${roleName(m.roleId)} · Ablöse ${fmtDM(fee)} · ${wish.score >= 1 ? 'er würde gern wechseln' : wish.score >= 0 ? 'er ist unentschlossen' : 'er will bleiben'}`,
-      bodyText: `${bName} möchte ${m.name} (${roleName(m.roleId)}, Stärke ${staffLevel(m.quality)}) verpflichten und bietet eine Ablöse von ${fmtDM(fee)}.\n\n`
+      bodyText: `${bName} möchte ${m.name} (${roleName(m.roleId)}, Stärke ${Math.round(m.quality)}) verpflichten und bietet eine Ablöse von ${fmtDM(fee)}.\n\n`
         + `Was ihn bewegt:\n${wish.reasons.map((r) => `• ${r.text} (${r.w > 0 ? 'dafür' : 'dagegen'})`).join('\n') || '• Nichts Besonderes'}\n\n`
         + `Du kannst ihn freigeben, ihn mit einer Gehaltserhöhung (+15 %, rund ${fmtDM(raise)} im Jahr) halten oder ablehnen. `
         + `${wish.score >= 1 ? 'Lehnst du einfach ab, wird er enttäuscht sein.' : ''}\n\nDas Angebot gilt fünf Tage.`,

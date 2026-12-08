@@ -50,6 +50,7 @@ import { ensureYouthTeams } from './youthTeams';
 import { migrateAiClubs } from './aiClubs';
 import { migrateFinanceLevel } from './financeMigration';
 import { migrateGrades10 } from './gradesMigration';
+import { migrateStaffScale } from './staffScaleMigration';
 import { migrateWinter } from './winterShared';
 import { migrateIndoorDates } from './indoorGame';
 import { syncIndoorMode } from './indoorMode';
@@ -157,6 +158,8 @@ export function prepareLoadedGame(g: Game): void {
   migrateLocalClubNames(g); // Auslandsvereine in Landessprache (data/clubNames, 12/2026)
   migrateNeutralNames(g); // Verbände/Wettbewerbe neutral (data/neutralNames.ts)
   migrateMenuPaths(g); // Menü „Statistiken“ heißt „Wettbewerbe“ (12/2026): Verweise in gespeicherten Nachrichten
+  // Mitarbeiterwerte 1–20 → 1–99 (12/2026), vor allem, was Mitarbeiter liest (game/staffScaleMigration.ts).
+  try { migrateStaffScale(g); } catch (err) { console.error('Mitarbeiterwerte-Umstellung (1–99) fehlgeschlagen:', err); }
   // Positionsbewertung auf das Spieljahr einstellen; ältere Spielstände auf Entwicklung 2.0 heben.
   setEraYear(Number(g.calendar.currentDate.slice(0, 4)));
   setFormationYear(Number(g.calendar.currentDate.slice(0, 4)));

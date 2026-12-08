@@ -104,6 +104,7 @@ import { refreshOwnEstimates } from './potentialKnowledge';
 import { ensureCountryPools } from '../engine/world';
 import { setCompetitionDate } from '../data/competitions/overrides';
 import { GRADE_SCALE } from './gradesMigration';
+import { STAFF_SCALE } from './staffScaleMigration';
 
 export function createNewGame(opts: NewGameOptions): Game {
   // Modul-Zustand des vorigen Spiels verwerfen: ein zweites neues Spiel startet wie nach dem Neuladen.
@@ -306,6 +307,7 @@ export function createNewGame(opts: NewGameOptions): Game {
     appliedReforms: legacy ? [] : reformsAppliedAt(year, home),
     financeLevel: FINANCE_LEVEL,
     gradeScale: GRADE_SCALE,
+    staffScale: STAFF_SCALE,
     devModel: 2,
     youthSalt,
     ids,

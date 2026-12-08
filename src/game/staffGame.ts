@@ -15,11 +15,10 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { recordInjury } from '../engine/history';
 import { rollInjury } from '../engine/injuries';
 import {
-  effectiveQuality, FOCUS_LABEL, focusEffect, methodFactor,
+  effectiveQuality, effectShare, FOCUS_LABEL, focusEffect, methodFactor,
   migrateStaff, phaseOf, specialistBoost, StaffMember, topSpecialty, staffEffectsFromMembers, staffSeasonTurnover, TrainingFocus,
 } from '../engine/staffPeople';
 import { skillsFromQuality } from '../engine/staffGen';
-import { staffLevel } from '../engine/staffSkills';
 import { aiRunsOwnStaff, aiStaffExtras, staffMovedTo, staffWorldSeason } from './staffWorld';
 import { eraWeight, staffedClubs, staffIndex, STAFF_W } from './staffAi';
 import { isLeagueClub } from '../engine/clubEconomy';
@@ -127,9 +126,9 @@ export function monthlyTrainingReport(g: Game, today: string): void {
   if (!Object.keys(snap).length || !REPORT_MONTHS.has(today.slice(5, 7))) return; // erster Monat: nur Basis setzen
 
   const head = staff.find((m) => m.roleId === 'cotrainer') ?? staff.find((m) => m.roleId === 'cheftrainer');
-  const q = head ? effectiveQuality(head, year) : 6;
+  const q = head ? effectiveQuality(head, year) : 57;
   // Gute Trainer erkennen Tendenzen zuverlässiger: Rauschen sinkt mit Qualität.
-  const noisy = deltas.map((x) => ({ ...x, s: x.d + (Math.random() - 0.5) * (1.6 - q / 14) }));
+  const noisy = deltas.map((x) => ({ ...x, s: x.d + (Math.random() - 0.5) * (1.6 - effectShare(q)) }));
   const up = [...noisy].sort((a, b) => b.s - a.s).slice(0, 3).filter((x) => x.s > 0.15);
   const flat = noisy.filter((x) => x.p.age <= 26 && x.s <= 0.05 && truePotential(x.p) - x.p.overall > 3).slice(0, 3);
   const lowMinutes = players.filter((p) => p.age <= 23 && (p.development.recentMinutes ?? 0) < 120).slice(0, 3);
@@ -192,7 +191,7 @@ export function staffSeasonChange(g: Game, date: string): void {
       date, category: 'board', from: 'Geschäftsstelle',
       subject: `Personal: ${res.left.length} ${res.left.length > 1 ? 'Abgänge' : 'Abgang'}`,
       shortText: res.left.map((l) => l.m.name).join(', '),
-      bodyText: res.left.map((l) => `• ${l.m.name} (${STAFF_BY_ID[l.m.roleId]?.name ?? ''}, Eignung ${staffLevel(l.m.quality)}) ${l.reason}.`).join('\n')
+      bodyText: res.left.map((l) => `• ${l.m.name} (${STAFF_BY_ID[l.m.roleId]?.name ?? ''}, Eignung ${Math.round(l.m.quality)}) ${l.reason}.`).join('\n')
         + '\n\nDie Stellen besetzt du unter Training › Trainerteam bzw. Verein › Mitarbeiter neu.',
     }));
   }
@@ -251,7 +250,7 @@ export function staffStrengthFor(members: StaffMember[], year: number): { covera
   const best = new Map<string, number>();
   for (const m of members) {
     if (!STAFF_W[m.roleId]) continue;
-    best.set(m.roleId, Math.max(best.get(m.roleId) ?? 0, Math.min(1.1, effectiveQuality(m, year) / 14)));
+    best.set(m.roleId, Math.max(best.get(m.roleId) ?? 0, Math.min(1.1, effectShare(effectiveQuality(m, year)))));
   }
   for (const [id, w] of Object.entries(STAFF_W)) {
     const role = STAFF_BY_ID[id];
@@ -273,8 +272,8 @@ export function staffStrengthOf(g: Game, clubId = g.managedClubId): { coverage: 
 
 /** Erwarteter Faktor eines Vereins mit diesem Ruf (Stab nach `aiStaffTarget`, alle Stellen besetzt). */
 export function expectedStaffFactor(rep: number, year: number): number {
-  const q = Math.max(4, Math.min(18, 3 + rep * 0.13 + eraWeight(year) * (rep - 70) / 24));
-  return staffFactorOf(Math.min(1.1, q / 14) * 0.92, year);
+  const q = Math.max(45, Math.min(94, 56.5 + rep * 0.325 + eraWeight(year) * (rep - 70) / 9.6));
+  return staffFactorOf(Math.min(1.1, effectShare(q)) * 0.92, year);
 }
 
 /** Täglich/beim Laden: Faktoren aller Vereine mit Stab für die Match-Engine setzen. */
