@@ -5,7 +5,7 @@
 // Spielinfos, Spieler des Spiels, Zeitleiste und dem Ergebnis als Bauchbinde.
 // Darunter je Tor eine Karte mit Pressefoto (schwarzweiß – die Trikotfarben auf
 // den Fotos sind fest), die Ereignisliste mit Reitern und rechts Statistik,
-// Aufstellungen und Einzelwerte. Eigene Spiele mit gespeichertem Ticker zeigen
+// Aufstellungen. Eigene Spiele mit gespeichertem Ticker zeigen
 // dessen Szenen (TickerFeed), sonst die Spielereignisse (EventFeed).
 // =============================================================================
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -34,7 +34,7 @@ import { fmtDateFull } from '../../../ui/format';
 import { EventFeed, GoalCards, scorerText } from './reportCards';
 import { ClubFlag, LineupSplit, StatTable, WEATHER } from './reportParts';
 
-type RTab = 'stats' | 'lineups' | 'detail';
+type RTab = 'stats' | 'lineups';
 
 function marksOf(m: Match): Mark[] {
   const out: Mark[] = [];
@@ -106,8 +106,8 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose, onContin
   const motmEntry = r.manOfTheMatchId ? [...(rep?.lineups.home ?? []), ...(rep?.lineups.away ?? [])].find((e) => e.id === r.manOfTheMatchId) : undefined;
   const motmClub = motm ? (rep?.lineups.home.some((e) => e.id === motm.id) ? H : A) : null;
   const fl = t?.fl ?? firstLegFor(g, m.date, m.homeClubId, m.awayClubId);
-  const hasDetail = !!rep?.lineups.home.some((e) => e.st);
-  const tabs: [RTab, string][] = [['stats', 'Statistik'], ['lineups', 'Aufstellungen'], ...(hasDetail ? [['detail', 'Einzelwerte'] as [RTab, string]] : [])];
+  // Reiter „Einzelwerte“ entfernt (Wunsch Pascal 8.12.2026), Noten stehen in den Aufstellungen
+  const tabs: [RTab, string][] = [['stats', 'Statistik'], ['lineups', 'Aufstellungen']];
   const photo = H ? stadiumPhoto(stadiumKindOf(H.stadium?.capacity ?? 0, extrasOf(H, year).track, year), year) : null;
   const clubs = { [m.homeClubId]: H, [m.awayClubId]: A };
   const showTable = hasReportTable(g);
@@ -216,7 +216,7 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose, onContin
               <div className="mrs-zoom">
                 {tab === 'stats' && <StatTable r={r} hs={rep?.home} as={rep?.away} av={av} colors={statColors} />}
                 {tab !== 'stats' && (rep ? (
-                  <LineupSplit g={g} home={rep.lineups.home} away={rep.lineups.away} detail={tab === 'detail'} av={av} subSlots={eraRules(year).maxSubs} />
+                  <LineupSplit g={g} home={rep.lineups.home} away={rep.lineups.away} detail={false} av={av} subSlots={eraRules(year).maxSubs} />
                 ) : <div className="mr-empty">Für dieses Spiel liegen keine Aufstellungen vor.</div>)}
               </div>
             </div>
