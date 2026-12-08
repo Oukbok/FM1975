@@ -1,6 +1,6 @@
 // =============================================================================
 // Profilbild des eigenen Managers (Spielstart › Charakter, Wunsch Pascal 8.12.2026).
-// Galerie aus 15 Trainern (10 Männer, 5 Frauen), jede Person in 6 Jahrzehnt-Versionen
+// Galerie aus 18 Trainern, jede Person in 6 Jahrzehnt-Versionen
 // `faces/manager/<jahrzehnt>/<nr>.webp` (Prompt im Projektordner manager-faces/): das Bild
 // folgt der Mode des laufenden Jahrzehnts, das Gesicht bleibt gleich. Gewählt wird
 // die Person (`manager/<nr>`). Solange diese Bilder fehlen, dienen die
