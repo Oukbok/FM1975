@@ -67,7 +67,7 @@ await page.waitForTimeout(1200);
 await page.click('.tm-spd button[aria-label="Tempo: Rasant"]');
 const confirmStop = async () => {
   if (!(await page.locator('.tm-cs').isVisible().catch(() => false))) return null;
-  if (await page.locator('.tm-cs-tabs >> text=Halbzeitansprache').isVisible().catch(() => false)) return 'halbzeit';
+  if (await page.locator('.ht-steps').isVisible().catch(() => false)) return 'halbzeit';
   await page.click('.tm-cs-ok'); return 'stop';
 };
 
@@ -77,7 +77,7 @@ const play = async () => { if (await page.locator('.ms-pill:has-text("Pause")').
 async function runTo(min) {
   await play();
   for (let i = 0; i < 1200; i++) {
-    if ((await confirmStop()) === 'halbzeit') await page.click('.tm-cs-ok').catch(() => {});
+    if ((await confirmStop()) === 'halbzeit') { for (let k = 0; k < 3 && await page.locator('.tm-cs').isVisible().catch(() => false); k++) { await page.click('.tm-cs-ok'); await page.waitForTimeout(250); } }
     if (await clock() >= min) break;
     await page.waitForTimeout(60);
   }

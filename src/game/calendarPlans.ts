@@ -19,6 +19,7 @@ import { hashStr, mulberry32 } from '../engine/leagues';
 import { makeMessage, pushMessage } from '../engine/messages';
 import type { Club, Player } from '../types';
 import { fmtDM, fmtDay } from '../ui/format';
+import { tripRemindersMonthly } from './clubTrips';
 import { seasonOfDate } from './managerLog';
 import { yearsAtClub } from './playerWishesGame';
 import { type Game, homeCountryOf } from './state';
@@ -51,6 +52,8 @@ export interface PlanMeta {
   area?: number; ages?: YouthAges; effort?: number;
   /** Sponsorentermin: Art; Spieler (auch Fanclubbesuche). */
   kind?: SponsorKind; pids?: string[];
+  /** Sommertournee (data/clubTrips.ts `TOURS`), Weihnachtsfeier (Ort `xmasDefs`, Gäste). */
+  tourId?: string; xmasId?: string; guests?: ('family' | 'sponsors')[];
 }
 
 /** Ergebnis-Fenster am Tag eines Termins (Teambuilding, Fanclubbesuche; views/office/calendar/PlanResultModal.tsx). */
@@ -89,6 +92,8 @@ export function planPhoto(g: Game, type: ActivityType): string | null {
     case 'youthday': return pressPhoto(y, ['nachwuchs'], 'plan-youth');
     case 'sponsorday': return pickPhoto('news', 'news', y, ['marketing'], 'plan-sponsor');
     case 'fanvisit': return pickPhoto('news', 'news', y, ['fan-relations'], 'plan-fans');
+    case 'tour': return campPhoto(y < 1995 ? 'spanien' : 'asien');
+    case 'xmas': return pickPhoto('news', 'news', y, ['fan-relations'], 'plan-xmas');
     default: return null;
   }
 }
@@ -410,6 +415,7 @@ export const lastFanVisit = (g: Game) => plansOf(g, 'fanvisit').filter((a) => a.
 // Januar-Erinnerungen (Jugendsichtung im Jahr, Sponsorentermin in der Saison)
 // -----------------------------------------------------------------------------
 export function planRemindersMonthly(g: Game, today: string): void {
+  tripRemindersMonthly(g, today); // Sommertournee (Juli), Weihnachtsfeier (November) – game/clubTrips.ts
   if ((g as { simAutoManage?: boolean }).simAutoManage || today.slice(5, 7) !== '01') return;
   if (!youthDayInYear(g, today.slice(0, 4))) {
     pushMessage(g.messages, makeMessage({

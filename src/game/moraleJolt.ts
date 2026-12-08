@@ -12,6 +12,7 @@
 // Ohne Abhängigkeit zu dressingRoomGame.ts, damit Verträge/Versprechen es
 // importieren können.
 // =============================================================================
+import { mgrMoraleLossFactor } from './managerSkills/effects';
 import { DRJolt, DressingRoomState, moraleStepOf, moraleScoreOf } from '../engine/dressingRoom';
 import { personaOf } from '../engine/persona';
 import { Club, MatchLogEntry, Player } from '../types';
@@ -91,6 +92,7 @@ export function matchJolts(g: Game, club: Club, squad: Player[], today: string):
   if (!games.size) return 0;
   const byOvr = [...squad].sort((a, b) => b.overall - a.overall);
   const rank = new Map(byOvr.map((p, i) => [p.id, i + 1]));
+  const lossF = mgrMoraleLossFactor(g);
   for (const gm of [...games.values()].sort((a, b) => a.date.localeCompare(b.date))) {
     const [gf, ga] = scoreOf(gm.e);
     const diff = gf - ga;
@@ -119,7 +121,9 @@ export function matchJolts(g: Game, club: Club, squad: Player[], today: string):
         parts.push({ v: (r <= 11 ? -5 : -3) * amb, label: `Nicht aufgestellt beim ${vs}`, w: 3 });
       }
       if (!parts.length) continue;
-      const v = clamp(parts.reduce((s, x) => s + x.v, 0), -10, 10);
+      const v0 = clamp(parts.reduce((s, x) => s + x.v, 0), -10, 10);
+      // Manager-Fähigkeit Menschenführung: Niederlagen drücken weniger (bzw. mehr) auf die Moral.
+      const v = v0 < 0 && res === 'L' && club.id === g.managedClubId ? v0 * lossF : v0;
       if (Math.abs(v) < 0.5) continue;
       const main = [...parts].sort((a, b) => b.w - a.w || Math.abs(b.v) - Math.abs(a.v))[0];
       moraleJolt(g, p, v, main.label, gm.date);

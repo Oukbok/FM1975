@@ -22,8 +22,17 @@ export interface HumanBundle {
   tacticBase?: TacticBase;
   /** Häufigkeit der Pressekonferenzen/Interviews (game/pressConf/freq.ts). Fehlt = „occasional“ (alte Stände). */
   pressFreq?: 'off' | 'occasional' | 'frequent';
+  /** Sommertourneen und Weihnachtsfeiern (game/clubTrips.ts), höchstens 60 Einträge. */
+  trips?: import('./clubTrips').TripLog[];
+  /** Manager-Fähigkeiten: Stufen 1–10, Punktekonto, XP, Meilensteine (game/managerSkills/state.ts). */
+  skills?: import('./managerSkills/state').MgrSkillState;
   /** Aufgaben, die der Stab übernimmt (game/delegation.ts). Fehlt = alles selbst (alte Stände). */
   delegate?: Partial<Record<import('./delegation').DelegTask, import('./delegation').DelegMode>>;
+  /**
+   * Startphase Sponsoring (game/sponsorStart.ts): Bis `until` darf der Mensch alle vom Vorgänger übernommenen
+   * Sponsorverträge des Vereins `clubId` neu verhandeln oder ohne Ablöse auflösen. Fehlt = keine Startphase.
+   */
+  sponsorStart?: { clubId: string; until: string };
 }
 
 /** Grundidee der Taktik eines Menschen (nur für den Verein `clubId`). */

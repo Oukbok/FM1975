@@ -163,6 +163,15 @@ function invariants(g: Game, refs: boolean): string[] {
     for (const id of d.clubIds) if (!g.simClubs?.[id] && !g.clubs[id]) { add(`Division ${d.id}: Verein ${id} fehlt`); break; }
   }
   if (!g.calendar?.currentDate || !/^\d{4}-\d{2}-\d{2}$/.test(g.calendar.currentDate)) add(`Datum ${g.calendar?.currentDate}`);
+  // Mitarbeiterwerte auf der Skala 1–99 (game/staffScaleMigration.ts): Markierung gesetzt, keine Werte der alten Skala 1–20 mehr.
+  if (g.staffScale !== 99) add(`Mitarbeiter-Skala ${g.staffScale}`);
+  const staff = [...(g.staff ?? []), ...(g.staffWorld?.people ?? [])];
+  for (const m of staff) {
+    const vals = [m.quality, ...Object.values(m.skills ?? {}), ...Object.values(m.pot ?? {})] as number[];
+    if (vals.some((v) => !finite(v) || v < 1 || v > 99)) { add(`Mitarbeiter ${m.id}: Wert außerhalb 1–99`); break; }
+  }
+  const qs = staff.map((m) => m.quality);
+  if (qs.length && qs.reduce((a, b) => a + b, 0) / qs.length < 40) add(`Mitarbeiter-Eignung Ø ${(qs.reduce((a, b) => a + b, 0) / qs.length).toFixed(1)} – noch alte Skala?`);
   return errs;
 }
 function checkInv(g: Game, when: string, refs = true): void {

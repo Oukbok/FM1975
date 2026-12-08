@@ -1,0 +1,30 @@
+/* =============================================================================
+   Gewählte Auswahl-Boxen im ganzen Spiel (Wahl Pascal 8.12.2026, Mockup 04 „Navy gefüllt“)
+   Die gewählte Karte/Zeile wird ganz dunkelblau gefüllt, die Schrift darin hell.
+   Statt jede Unterregel umzufärben, setzen wir die Text-Tokens innerhalb der Box neu.
+   Nicht betroffen: Kreise/Kästchen im Look „Formular“ (.rad/.chk/.seg3), Reiter,
+   markierte Tabellenzeilen und die dunklen Bühnen (Textmodus, Spielbildschirm).
+   ============================================================================= */
+:is(
+  .pl8-pick.on, .pl8-opp.on, .pl8-goal.on, .pl8-dc.on, .pl8-plan > .on,
+  .club-pick.sel, .toggle.on, .pp-posbtn.on, .pp-preset.on, .cp-focus-b.on,
+  .pv-choice.on, .pv-skill.on, .ptk-topic.on, .tp-tile.sel, .tr3-tpl.on,
+  .lp-reform.on, button.lp-reform.on, .sp3-scard.on, .sp3-tile.on, .sp3-orow.on
+) {
+  background: var(--pick-on-bg) !important;
+  border-color: var(--pick-on-bg) !important;
+  box-shadow: none !important;
+  color: var(--pick-on-ink) !important;
+  border-radius: var(--r-s);
+  opacity: 1;
+  --text: var(--pick-on-ink); --text-hi: var(--pick-on-ink);
+  --text-2: var(--pick-on-ink-2); --text-3: var(--pick-on-ink-3); --text-4: var(--pick-on-ink-3);
+  --accent: var(--pick-on-ink);
+  --icon-base: var(--pick-on-ink);
+}
+:is(.pl8-pick.on, .pl8-opp.on, .pl8-goal.on, .pl8-dc.on, .pl8-plan > .on, .sp3-scard.on, .sp3-tile.on, .sp3-orow.on):hover:not(:disabled) {
+  background: var(--pick-on-hover) !important;
+}
+/* Listen mit Trennlinie: neben der gefüllten Zeile keine Linie */
+.pl8-pick.on, .pl8-pick.on + .pl8-pick, .pl8-plan > .on, .pl8-plan > .on + button { border-top-color: transparent !important; }
+.pl8-pick.on em { color: var(--pick-on-ink) !important; }

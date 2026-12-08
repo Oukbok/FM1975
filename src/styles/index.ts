@@ -57,6 +57,8 @@ import './28-worldcups.css'; // Wettbewerbe › International › Welt
 import './28-calendar.css';
 import './28-calpage.css'; // Kalenderseite (Zentrale › Kalender): Heute, Kürzel, ruhige Flächen
 import './28-calplan.css'; // Kalender › Planungs-Popup (calendar/PlanModal.tsx)
+import './28-meeting.css'; // Kabine › Mannschaftsversammlung (squad/dressingRoom/MeetingModal.tsx)
+import './28-halftime-talk.css'; // Textmodus › Halbzeit: Kabinenansprache (match/changes/HalftimeTalkPage.tsx)
 import './28-dressing-room.css';
 import './28-training.css';
 import './28-training3.css';
@@ -89,6 +91,7 @@ import './28-pressconf.css'; // Pressekonferenz (screens/pressConf/)
 import './28-textmode2.css';
 import './28-report.css'; // Spielbericht im Textmodus-Look (views/matchday/report/)
 import './28-awards.css';
+import './28-gala.css';
 import './28-promises.css';
 import './28-talk.css';
 import './28-trophies.css';
@@ -109,6 +112,7 @@ import './28-career-binder.css'; // Karriere › Bilanz als Ringmappe
 import './28-linechart.css';
 import './28-honours.css';
 import './28-legacy.css'; // Sammelalbum, Museum (views/club/legacy/)
+import './28-mgrskills.css'; // Manager-Fähigkeiten (views/private/SkillsView.tsx)
 import './28-leadermark.css';
 import './28-negotiation.css'; // Verhandlungstisch: Spieler, Vereine, Mitarbeiter (screens/negotiation/)
 import './28-loans.css'; // Transfermarkt › Leihen
@@ -126,10 +130,12 @@ import './31-dossier.css'; // Look „Akte 1975“ (Papier, Dunkelblau, Vereinsf
 import './31-desk.css'; // Tischplatte: Holz als Seitenhintergrund, Boxen als Papier (ui/desk.ts)
 import './31-saves.css'; // Spielstände: gemeinsames Fenster Laden/Speichern (components/SaveBrowser.tsx)
 import './31-settings.css'; // Einstellungen: Papierfenster mit Reitern (screens/SettingsScreen.tsx)
+import './31-achievements.css'; // Erfolge (screens/AchievementsScreen.tsx) + Hinweis im Spiel
 import './31-rating.css'; // Auf- und Abwertungsrunde: Papierfenster „Analyse“ (screens/rating/)
 import './31-profiles.css'; // Vereins-/Länderprofil im Aufbau des Spielerprofils (.cmx-modal)
 import './31-profile-page.css'; // Profile als eigene Seite statt Fenster (ui/profilePage.ts)
 import './32-scroll.css'; // Bildlaufleisten außerhalb des Inhalts (scrollbar-gutter + Rand)
+import './33-picked.css'; // gewählte Auswahl-Boxen: Navy gefüllt, Schrift hell (Tokens --pick-on-*)
 import './33-compact.css'; // kleine Flächen (Steam Deck, 1366×768) über [data-ui] am Spielrahmen
 import './33-tables.css'; // Tabellen einpassen: enge Zellen, Kurzköpfe, Spalten nach data-pri (ui/stableTables.ts)
 import './34-compact-fonts.css'; // zuletzt, erzeugt: node scripts/compact-fonts.mjs (läuft im Build)

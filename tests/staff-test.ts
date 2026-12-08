@@ -10,12 +10,12 @@ import { CalendarEngine } from '../src/engine/calendar';
 import { Game } from '../src/game/state';
 import { StaffMember } from '../src/engine/staffPeople';
 import {
-  acceptsOffer, bestRoles, COACH_SKILLS, roleFit, roleQuality, ROLE_SKILLS, rolesAvailable, roleSlots, staffLevel, staffValueOf, AI_TRACKED_ROLES, TEAM_ROLE_IDS,
+  acceptsOffer, bestRoles, COACH_SKILLS, roleFit, roleQuality, ROLE_SKILLS, rolesAvailable, roleSlots, STAFF_MAX, AI_TRACKED_ROLES, TEAM_ROLE_IDS,
 } from '../src/engine/staffSkills';
 import { careerSuccess, coachAsStaff, staffFromPlayer } from '../src/engine/staffGen';
 import { assistantsNeeded, coachingTeam, coachPotCut, declineFactor, dragChance, levelNeeded, pushChance, teachFactor } from '../src/engine/coaching';
 import { coachCutFor, coachLevelFor, distanceFactor, setClubCoaching, truePotential } from '../src/engine/development';
-import { ensureStaffWorld, findPerson, headCoachMarket, marketForRole, migrateStaffPeople, staffMarket, staffOfClub } from '../src/game/staffWorld';
+import { ensureStaffWorld, FIT_OK, findPerson, headCoachMarket, marketForRole, migrateStaffPeople, staffMarket, staffOfClub } from '../src/game/staffWorld';
 import { canReassign, demandOf, dismiss, offerContract, quickHire, reassign, sendToCourse, severanceOf, slotInfo, startingStaff, blockFactorFn } from '../src/game/trainerTeam';
 import { ensureStaff } from '../src/game/staffGame';
 import { bindCoaching, coachingOutlook, ownCoaching } from '../src/game/coachingGame';
@@ -43,7 +43,7 @@ function fresh(): Game {
   });
 }
 function finite(m: StaffMember): boolean {
-  return Number.isFinite(m.quality) && COACH_SKILLS.every((k) => { const v = m.skills?.[k]; return v != null && Number.isFinite(v) && v >= 1 && v <= 20; });
+  return Number.isFinite(m.quality) && COACH_SKILLS.every((k) => { const v = m.skills?.[k]; return v != null && Number.isFinite(v) && v >= 1 && v <= 99; });
 }
 
 // ---------------------------------------------------------------------------
@@ -65,12 +65,20 @@ for (const r of STAFF_ROLES) {
   if (Math.abs(sum - 1) > 1e-6) fail(`Gewichte der Stelle ${r.id} ergeben ${sum}`);
 }
 for (const role of rolesAvailable(1975)) {
-  const ok = staffMarket(g, { role, onlyFree: true }).filter((x) => x.fit >= 7).length;
+  const ok = staffMarket(g, { role, onlyFree: true }).filter((x) => x.fit >= FIT_OK).length;
   if (ok < (role === 'cheftrainer' ? 2 : 3)) fail(`1975 nur ${ok} brauchbare Bewerber als ${role}`);
 }
 if (free0.length < 60) fail(`Pool zu klein (${free0.length})`);
-// Stärke-Skala: 1–20 ↔ 1–99, umkehrbar, oben wie Spieler
-if (staffLevel(20) !== 99 || staffLevel(14) !== 84 || staffLevel(8) !== 69 || Math.abs(staffValueOf(staffLevel(11)) - 11) > 0.3) fail('Stärke-Skala verschoben');
+// Skala 1–99 ohne Umrechnung: gespeicherte Werte = angezeigte Stärke, Eignung = gewichteter Schnitt der Fähigkeiten
+{
+  const all = (v: number) => Object.fromEntries(COACH_SKILLS.map((k) => [k, v]));
+  if (roleFit(all(99), 'cheftrainer') !== STAFF_MAX || roleFit(all(74), 'torwarttrainer') !== 74 || roleFit(all(1), 'cotrainer') !== 1) fail('Skala 1–99 verschoben');
+  const everyone = [...w.people, ...ensureStaff(g)];
+  if (everyone.some((m) => m.quality < 1 || m.quality > 99 || COACH_SKILLS.some((k) => (m.pot?.[k] ?? 1) > 99))) fail('Wert außerhalb 1–99');
+  const qs = w.people.map((m) => m.quality);
+  console.log(`Skala: Eignung im Pool ${Math.min(...qs).toFixed(0)}–${Math.max(...qs).toFixed(0)} (Ø ${avg(qs).toFixed(1)})`);
+  if (avg(qs) < 50 || avg(qs) > 85) fail(`Eignung im Pool nicht auf der Skala 1–99 (Ø ${avg(qs).toFixed(1)})`);
+}
 // Eigener Stab zu Spielbeginn: Cheftrainer + gebrauchte Co-Trainer, keine Abzüge
 {
   const t = ownCoaching(g);
@@ -126,8 +134,8 @@ if (topQ <= lowQ) fail('große Vereine haben kein besseres Trainerteam');
   if (sc.length < 20) fail('Markt für Scouts zeigt nicht den ganzen Pool');
   for (let i = 1; i < sc.length; i++) if (sc[i].fit > sc[i - 1].fit + 1e-9) fail('Markt nicht nach Eignung sortiert');
   if (sc[0].fit !== roleFit(sc[0].m.skills, 'scout_1975')) fail('Eignung der Marktzeile stimmt nicht');
-  const med = staffMarket(g, { role: 'all', onlyFree: true, min: { medizin: staffValueOf(70) } });
-  if (!med.length || med.some((x) => staffLevel(x.m.skills!.medizin!) < 70)) fail('Filter nach Fähigkeit greift nicht');
+  const med = staffMarket(g, { role: 'all', onlyFree: true, min: { medizin: 70 } });
+  if (!med.length || med.some((x) => x.m.skills!.medizin! < 70)) fail('Filter nach Fähigkeit greift nicht');
   if (staffMarket(g, { role: 'all', onlyFree: true, maxAge: 35 }).some((x) => x.m.age > 35)) fail('Altersfilter greift nicht');
   // Dieselbe Person für verschiedene Stellen: unterschiedliche Eignung und Forderung
   const p = sc[0].m;
@@ -165,7 +173,7 @@ if (topQ <= lowQ) fail('große Vereine haben kein besseres Trainerteam');
   const hc = allHeads.find((m) => m.clubId)!;
   const again = coachAsStaff(g.clubs[hc.clubId!].coach!, 1975);
   if (JSON.stringify(again.skills) !== JSON.stringify(hc.skills)) fail('Cheftrainer wechselt bei jedem Blick die Fähigkeiten');
-  if (Math.abs(staffLevel(roleFit(hc.skills, 'cheftrainer')) - (g.clubs[hc.clubId!].coach!.reputation + 4)) > 2) fail('Stärke des Cheftrainers passt nicht zu seinem Ansehen');
+  if (Math.abs(roleFit(hc.skills, 'cheftrainer') - (g.clubs[hc.clubId!].coach!.reputation + 4)) > 2) fail('Stärke des Cheftrainers passt nicht zu seinem Ansehen');
   // Abwerben eines Cheftrainers von einem kleineren Verein: Nachfolger beim alten Verein, Person bei dir
   const small = [...ai].sort((a, b) => (a.reputation ?? 0) - (b.reputation ?? 0))[0];
   const target = allHeads.find((m) => m.clubId === small.id)!;
@@ -198,7 +206,7 @@ if (topQ <= lowQ) fail('große Vereine haben kein besseres Trainerteam');
   const none = coachingTeam(staff.filter((m) => m.roleId !== 'cheftrainer' && m.roleId !== 'cotrainer'), 24, 1975, t0.clubs.mgl.reputation ?? 60);
   if (!(noHead.extra < full.extra - 0.12 && noHead.level < full.level - 8 && none.extra < noHead.extra - 0.05 && none.level <= 35)) fail(`fehlende Trainer wirken zu schwach: voll ${full.extra}/${full.level.toFixed(0)}, ohne Chef ${noHead.extra}/${noHead.level.toFixed(0)}, ohne alle ${none.extra}/${none.level.toFixed(0)}`);
   // Spitzentrainer: etwas besser als ein gewöhnliches Team
-  const top = staff.map((m) => (m.roleId === 'cheftrainer' || m.roleId === 'cotrainer' ? { ...m, skills: Object.fromEntries(COACH_SKILLS.map((k) => [k, 19])), quality: 19 } : m));
+  const top = staff.map((m) => (m.roleId === 'cheftrainer' || m.roleId === 'cotrainer' ? { ...m, skills: Object.fromEntries(COACH_SKILLS.map((k) => [k, 96.5])), quality: 96.5 } : m));
   const topT = coachingTeam(top, 24, 1975, 88);
   if (!(topT.extra > full.extra && topT.extra - full.extra < 0.12 && topT.level >= 95)) fail('Spitzentrainer wirken nicht „leicht besser“');
   // In der Engine: gleiche Spieler, schwaches gegen starkes Trainerteam
@@ -209,7 +217,8 @@ if (topQ <= lowQ) fail('große Vereine haben kein besseres Trainerteam');
   if (coachCutFor(p) !== 0 || coachLevelFor(p) !== pot - 5) fail('Trainer im Bereich des Potenzials: trotzdem Decke');
   setClubCoaching(new Map([['mgl', { level: pot - 25, gk: pot - 25 }]]));
   const dWeak = distanceFactor(p);
-  if (!(coachCutFor(p) === 8 && dWeak < dStrong)) fail('schwaches Trainerteam bremst nicht');
+  // Seit Entwicklungsmodell 2 (#322) wirkt die Bremse über die Decke; der Abstand allein ändert das Tempo nicht immer.
+  if (!(coachCutFor(p) === 8 && dWeak <= dStrong)) fail('schwaches Trainerteam bremst nicht');
   setClubCoaching(null);
   if (coachCutFor(p) !== 0) fail('ohne hinterlegtes Trainerteam darf nichts gebremst werden');
   bindCoaching(t0);
@@ -232,7 +241,7 @@ if (topQ <= lowQ) fail('große Vereine haben kein besseres Trainerteam');
   const tw = staffFromPlayer(p, { pos: 'TW', peak: 80, apps: 200, titles: 1, s: 0.5, clubs: [] }, 1990, null, Math.random);
   if (tw.roleId !== 'torwarttrainer') fail(`Ex-Torhüter wird ${tw.roleId} statt Torwarttrainer`);
   console.log(`Ex-Torhüter: Potenzial erfolgreich Ø ${avg(hi).toFixed(1)} vs. unauffällig Ø ${avg(lo).toFixed(1)}`);
-  if (avg(hi) < avg(lo) + 2) fail('Erfolg hebt das Trainerpotenzial zu wenig');
+  if (avg(hi) < avg(lo) + 5) fail('Erfolg hebt das Trainerpotenzial zu wenig');
 }
 
 // ---------------------------------------------------------------------------
@@ -296,7 +305,7 @@ if (topQ <= lowQ) fail('große Vereine haben kein besseres Trainerteam');
   migrateStaffPeople(v1);
   migrateStaffPeople(v1);
   if (v1.staffWorld!.v !== 2 || !v1.staffWorld!.people.every(finite) || !v1.staff.every(finite)) fail('Umstellung auf 13 Fähigkeiten unvollständig');
-  for (const m of v1.staffWorld!.people) if (q0.has(m.id) && Math.abs(m.quality - q0.get(m.id)!) > 1) fail(`Qualität bei der Umstellung verschoben: ${m.roleId} ${q0.get(m.id)} → ${m.quality}`);
+  for (const m of v1.staffWorld!.people) if (q0.has(m.id) && Math.abs(m.quality - q0.get(m.id)!) > 2.5) fail(`Qualität bei der Umstellung verschoben: ${m.roleId} ${q0.get(m.id)} → ${m.quality}`);
   if (v1.messages.length !== msgs + 1) fail('Umstellung: genau eine erklärende Nachricht erwartet');
   if (ownCoaching(v1).head || ownCoaching(v1).penalty >= 0) fail('alter Spielstand ohne Cheftrainer: Abzug fehlt');
 }
@@ -336,12 +345,12 @@ for (let s = 0; s < SEASONS; s++) {
   const emp = people.filter((m) => m.clubId);
   for (const role of AI_TRACKED_ROLES) {
     if (!staffAvailable(STAFF_BY_ID[role], year)) continue;
-    const f = free.filter((m) => roleFit(m.skills, role) >= 7).length;
+    const f = free.filter((m) => roleFit(m.skills, role) >= FIT_OK).length;
     if (f < 3) fail(`${sim.season}: nur ${f} brauchbare Bewerber als ${role}`);
   }
   for (const role of rolesAvailable(year)) {
     if (role === 'cheftrainer') continue;
-    const f = free.filter((m) => roleFit(m.skills, role) >= 7).length;
+    const f = free.filter((m) => roleFit(m.skills, role) >= FIT_OK).length;
     if (f < 2) fail(`${sim.season}: nur ${f} brauchbare Bewerber als ${role}`);
   }
   const qs = people.map((m) => m.quality).sort((a, b) => a - b);
@@ -373,7 +382,7 @@ if (SEASONS >= 10) {
     if (!r.length) continue;
     const q = avg(r.map((x) => x.q));
     console.log(`  ${a}–${b - 1}: Qualität Ø ${q.toFixed(1)}, Spitze (90 %) ${avg(r.map((x) => x.q90)).toFixed(1)}, max ${Math.max(...r.map((x) => x.qmax))}, Bewerber Ø ${avg(r.map((x) => x.free)).toFixed(0)}`);
-    if (q < 6 || q > 14) fail(`Qualität driftet (${q.toFixed(1)})`);
+    if (q < 57 || q > 84) fail(`Qualität driftet (${q.toFixed(1)})`);
   }
   if (rows.reduce((s, r) => s + r.promoted, 0) < SEASONS / 3) fail('kaum Aufstiege zum Cheftrainer');
   // Erfolg als Spieler → Güte als Trainer (über alle Ex-Profis im Markt)
@@ -387,7 +396,7 @@ if (SEASONS >= 10) {
   const hiQ2 = avg(q.slice(-Math.floor(q.length / 4)).map((m) => m.quality));
   console.log(`Ex-Profis im Markt: ${ex.length}, Korrelation Erfolg ↔ Potenzial ${corr.toFixed(2)}, Qualität unteres Viertel ${lowQ2.toFixed(1)} vs. oberes Viertel ${hiQ2.toFixed(1)}`);
   if (corr < 0.2) fail('Spielererfolg hängt kaum mit Trainergüte zusammen');
-  if (hiQ2 < lowQ2 + 1) fail('erfolgreiche Ex-Profis sind nicht besser');
+  if (hiQ2 < lowQ2 + 2.5) fail('erfolgreiche Ex-Profis sind nicht besser');
   const roles = new Map<string, number>();
   for (const m of sim.staffWorld!.people) roles.set(m.roleId, (roles.get(m.roleId) ?? 0) + 1);
   console.log(`Rollen: ${[...roles.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ')}`);

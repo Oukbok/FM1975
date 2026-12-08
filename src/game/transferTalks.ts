@@ -16,6 +16,7 @@
 //      nächsten Fenster. Ab Bosman können Spieler mit auslaufendem Vertrag
 //      (≤ 6 Monate) ohne Vereinsgespräch einen Vorvertrag unterschreiben.
 // =============================================================================
+import { mgrFeeFactor } from './managerSkills/effects';
 import { setRole } from './squadRolesGame';
 import { isRuleNews } from '../data/ruleNews';
 import { signAsYouth } from './youthContract';
@@ -121,6 +122,8 @@ export interface TransferTalk {
   pHist?: [number, number][];
   /** Warum das Gespräch endete (Anzeige im Abschluss). */
   endNote?: string;
+  /** Medizincheck nach der Einigung mit dem Verein (game/medicalCheck.ts). */
+  medical?: import('./medicalCheck').MedicalReport;
   log: { date: string; who: 'du' | 'verein' | 'spieler' | 'berater' | 'info'; text: string }[];
 }
 
@@ -251,6 +254,9 @@ export function startTalk(g: Game, playerId: string, opts: { preContract?: boole
   // Viel zu gut für deinen Verein: sofortige Absage statt Verhandlung (game/transferRefusal.ts).
   const no = refusalFor(g, p, seller, { freeAgent });
   if (no) { if (isWorldPlayer(p)) dropWorldPlayer(g, p.id); announceRefusal(no); return no.text; }
+  // Manager-Fähigkeit Verhandlung: Forderung und Schmerzgrenze des Verkäufers (game/managerSkills/effects.ts).
+  const ff = mgrFeeFactor(g);
+  if (ff !== 1) { pos.asking = Math.round(pos.asking * ff / 5000) * 5000; pos.walkaway = Math.round(pos.walkaway * ff / 5000) * 5000; }
   const hold =freeAgent ? null : applyTalentHold(g, p, seller, pos); // große Talente: Nein oder hoher Aufschlag
   if (hold) { if (isWorldPlayer(p)) dropWorldPlayer(g, p.id); return hold; }
   const t: TransferTalk = {

@@ -180,6 +180,11 @@ if (!only || only === 'transfer') {
       }
       await shot(page, 'verein_5_einigung');
       if (await outcome(page) !== 'agreed') { errors.push('Verein: Gegenvorschlag übernommen, aber keine Einigung'); await closeTable(page); continue; }
+      await page.locator('button:has-text("Weiter zum Medizincheck")').click();
+      await page.waitForTimeout(400);
+      // Medizincheck (game/medicalCheck.ts): Befund zeigen, dann weiter.
+      if (!(await page.locator('.vt-root[data-kind="medical"] .vt-med-lines').count())) { errors.push('Transfer: kein Medizincheck nach der Einigung'); await closeTable(page); continue; }
+      await shot(page, 'transfer_5b_medizincheck', { fresh: true });
       await page.locator('button:has-text("Weiter zum Spielergespräch")').click();
       await page.waitForTimeout(400);
       if (!(await page.locator('.vt-root[data-kind="player"] .vt-table').count())) { errors.push('Transfer: kein Spielergespräch nach der Einigung'); await closeTable(page); continue; }

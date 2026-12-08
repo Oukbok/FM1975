@@ -43,6 +43,8 @@ import { usePressConf } from './usePressConf';
 import { useScreenHistory } from './useScreenHistory';
 import { CONTRACT_SCREEN_EVENT, ContractOpenReq } from '../screens/contract/contractOpen';
 import { setCompetitionDate } from '../data/competitions/overrides';
+import { AchievementToast } from './AchievementToast';
+import { AchievementsScreen } from '../screens/AchievementsScreen';
 
 /**
  * Automatisierte Oberflächentests (Playwright setzt navigator.webdriver): die Sperre „Weiter“
@@ -83,6 +85,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   }, [running, poolDay, game]);
   const [saveMsg, setSaveMsg] = useState('');
   const [showSettings, setShowSettings] = useState(false);
+  const [achOpen, setAchOpen] = useState(false); // Erfolge (screens/AchievementsScreen.tsx)
   const [saveLoadMode, setSaveLoadMode] = useState<'save' | 'load' | null>(null);
   // Vereins-Editor (kosmetisch): über das Zahnrad-Menü UND „Bearbeiten“ im Vereinsüberblick.
   const [clubEditorOpen, setClubEditorOpen] = useState(false);
@@ -264,7 +267,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
       <HeaderBar g={g} settings={settings} onSettings={onUpdateSettings} screen={screen} setScreen={setScreen} saveMsg={saveMsg} running={running} seasonOver={seasonOver}
         due={due} prematchOn={prematchOn} mustRead={mustRead} cats={menu} view={view} natCode={job?.nat} onView={switchView} natOnly={natOnly ? accentNat ?? '' : undefined}
         menu={{
-          settings: () => setShowSettings(true), wiki: () => setScreen('wiki'),
+          settings: () => setShowSettings(true), wiki: () => setScreen('wiki'), achievements: () => setAchOpen(true),
           save: () => (iron ? void doSave() : setSaveLoadMode('save')), load: () => setSaveLoadMode('load'), exit: exitGame,
           ironman: !!iron,
         }}
@@ -305,6 +308,9 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
         }} />
       {/* Spielergespräch von überall (Spielerprofil, Rechtsklick-Menü): views/squad/talk/talkOpen.ts */}
       <PlayerTalkHost g={g} onChange={rerender} />
+      {/* Erfolge: Prüfung nach jedem Tag + Hinweis beim Freischalten, Liste über Menü › Erfolge. */}
+      <AchievementToast g={g} slot={currentSlot} onOpen={() => setAchOpen(true)} />
+      {achOpen && <div className="modal-overlay stw-overlay" onClick={() => setAchOpen(false)}><AchievementsScreen g={g} onBack={() => setAchOpen(false)} /></div>}
     </div>
     </CountryProfileProvider>
     </PlayerMenuProvider>

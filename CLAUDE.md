@@ -28,14 +28,14 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - Verhandlungstisch: Verein, Spieler, Mitarbeiter, Sponsor → `docs/systems/negotiation.md`
 - Spielerberater: Personen mit Charakter/Provision/Verhältnis zu dir (je Manager gebündelt), Pool je Epoche bis zu Superberatern, Angebote im Newscenter, Beraterwechsel im Spielergespräch (`game/agents.ts`, `agentOffers.ts`, `agentTalk.ts`) → `docs/systems/agents.md`
 - Finanzen: Werbung, Catering, Fanartikel, Kartenverkauf, Kredite/Bilanz/Börse, Saisonbudget, Geld-Regeln/Gehälter → `docs/systems/finance.md`
-- Presse, Fotos, Vorschau & Spielbericht: Presse, eigene Spielerfotos, Vorschau „Nächstes Spiel“, Spielbericht, Pressekonferenzen (Risiko-System, `game/pressConf/`) → `docs/systems/media.md`
+- Presse, Fotos, Vorschau & Spielbericht: Presse, eigene Spielerfotos, Vorschau „Nächstes Spiel“, Spielbericht, Pressekonferenzen (Risiko-System, `game/pressConf/`), Gegnerbericht je Epoche (`game/oppReport.ts`) → `docs/systems/media.md`
 - Wissenssystem: Kenntnis/Spannen fremder Spieler, Potenzial-Kenntnis des eigenen Kaders → `docs/systems/knowledge.md`
 - Spielerwerte 2.0 (Umbau 12/2026): Paradewerte/Deckel, Aufwertung nach Gründen, Fuß nur im Spiel, Spielertyp, Kaderstatus, doppelte Systeme, offene Teile → `docs/systems/players.md`
-- Verletzungen & Medizin: Katalog echter Diagnosen mit Quellen, Häufigkeit wie in den Studien, Behandlung je Epoche, Rückfälle, Arzt-Entscheidungen → `docs/systems/injuries.md`
+- Verletzungen & Medizin: Katalog echter Diagnosen mit Quellen, Häufigkeit wie in den Studien, Behandlung je Epoche, Rückfälle, Arzt-Entscheidungen, Medizincheck vor Transfers (`game/medicalCheck.ts`) → `docs/systems/injuries.md`
 - Spielerentwicklung: Training wöchentlich direkt auf die Werte (`engine/attrTraining.ts`), Auf-/Abwertungsrunden nur mit Ereignissen (`engine/ratingEvents.ts`, `game/ratingRounds.ts`), Teambonus, Harmonie, Erfahrung, Alterskurven, Charakter, verdeckte Werte → `docs/systems/development.md`
 - Ehrungen & Erfolge: Die Besten der Saison, Kristallstern, weitere Auszeichnungen, Vitrine, Vereinsauszeichnungen, ehemalige Spieler (eingefrorene Profile nach dem Karriereende), Sammelalbum (Daten je Mensch in `game.humans`, `game/humanData.ts`), Museum mit Erinnerungsstücken → `docs/systems/awards.md`
 - Fans, Rivalitäten & Fanszene: Rivalitäten aus der Spielgeschichte, Fanszene je Epoche, Publikumslieblinge/Identifikationsfigur → `docs/systems/fans.md`
-- Privatleben, Karriere & Amtszeit: Privatleben, Managerkarriere/Manager-KI, Generationswechsel mit Vermächtnis-Wert (Co-Trainer/Legende als Nachfolger), Abstieg aus der untersten Liga → `docs/systems/career.md`
+- Privatleben, Karriere & Amtszeit: Manager-Fähigkeiten 1–10 mit Erfahrung und Meilensteinen (`game/managerSkills/`, Privat › Fähigkeiten, Test `npm run test:mgrskills`), Privatleben, Managerkarriere/Manager-KI, Generationswechsel mit Vermächtnis-Wert (Co-Trainer/Legende als Nachfolger), Abstieg aus der untersten Liga → `docs/systems/career.md`
 - Wettbewerbe & Statistiken: Landespokale je Land/Epoche (`data/nationalCups/`, Test `npm run test:nationalcups`; eigener Heimatpokal im Landesmodus `game/homeCup.ts`, Test `npm run test:homecup`), Supercups, Kontinente/Weltpokal, Menü Wettbewerbe (früher „Statistiken“), Ligen & Pokale, Ligensystem, Europapokal 2.0, Spielplan/Winterpause, Relegation → `docs/systems/competitions.md`
 - Welt, Startjahr & Auslandsligen: Realismus, Übersee/Investoren, KI-Fehler, Weltdaten/Heimatland, Start untere Liga/DDR, Auslandsligen, tiefere Ligen, Ligennamen → `docs/systems/world.md`
 - Engine & Stammdaten: src/engine (Match-Engine, Energie, Finanzen …), src/data (Reformen, Regionen …) → `docs/systems/engine.md`
@@ -55,6 +55,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 
 ## Desktop-Fassung (Electron, Ordner `desktop/` – Windows + Linux/Steam Deck, Ziel Steam)
 - Electron-Hülle für Windows/Linux/Steam Deck; Spielstände als Dateien, Version aus `package.json`. Anleitung `docs/desktop.md`, Überblick → `docs/systems/desktop.md`.
+- Steam (vorbereitet, aus bis zur App-ID in `desktop/steam.json`): Erfolge (`game/achievements/`, Startbildschirm/Zahnrad › Erfolge) und Workshop für Datensätze (Editor › Datensätze) → `docs/steam.md`.
 
 ## Feste Vorgaben von Pascal
 - **Ordner und Dateinamen auf Englisch** (neue Ordner/Dateien nur englisch; IDs/Schlüssel in Code und Spielständen bleiben deutsch). Details → `docs/systems/rules.md`.

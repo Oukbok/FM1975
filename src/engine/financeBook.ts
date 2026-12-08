@@ -39,6 +39,11 @@ const EXPENSE_BUCKET: Partial<Record<FinanceCategory, keyof ClubFinances['expens
   other: 'other',
 };
 
+/** Haken für Zu-/Abschläge auf Buchungen (Manager-Fähigkeit Marketing, game/managerSkills/effects.ts). */
+type BookHook = (fin: ClubFinances, category: FinanceCategory, amount: number) => number;
+let bookHook: BookHook | null = null;
+export function setBookHook(h: BookHook | null): void { bookHook = h; }
+
 /**
  * Zentrale Buchung. amount > 0 = Einnahme, amount < 0 = Ausgabe.
  * `trackDetail` legt die Einzelbuchung in der Historie ab (nur Manager-Verein,
@@ -52,6 +57,7 @@ export function book(
   description: string,
   trackDetail: boolean,
 ): void {
+  if (bookHook) amount = bookHook(fin, category, amount);
   fin.balance += amount;
   if (category === 'financing') {
     // Kreditauszahlung/Tilgung: Kontostand ja, Ergebnis nein (Seite Bilanz zeigt sie gesondert).

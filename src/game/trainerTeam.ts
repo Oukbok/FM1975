@@ -15,6 +15,7 @@
 // =============================================================================
 import { hallDrillSeason } from './indoorRecords';
 import { privateTrainingFactor } from './private/privateState';
+import { mgrInjuryReduction, mgrTrainFactor } from './managerSkills/effects';
 import { youthCrowdFactor } from './youthProTraining';
 import { Game } from './state';
 import { TrainingBlock, TrainingBlockCategory } from '../types';
@@ -22,10 +23,10 @@ import { STAFF_BY_ID, staffAvailable } from '../data/staff';
 import { economyScale, yearOf } from '../engine/economy';
 import { book } from '../engine/finances';
 import { makeMessage, pushMessage } from '../engine/messages';
-import { effectiveQuality, memberMonthlySalary, StaffMember, trainingCourseCost } from '../engine/staffPeople';
+import { effectiveOf, effectShare, memberMonthlySalary, StaffMember, trainingCourseCost } from '../engine/staffPeople';
 import {
   acceptsOffer, CoachSkill, courseGain, demandFactor, hasTrait, learnSeason, roleFit, roleName, roleQuality, roleSlots,
-  ROLE_SKILLS, specialtyOfSkills, staffLevel, syncQuality, TEAM_ROLE_IDS,
+  ROLE_SKILLS, specialtyOfSkills, syncQuality, TEAM_ROLE_IDS,
 } from '../engine/staffSkills';
 import { COACH_ID_PREFIX, coachAsStaff, makeOutsider, skillsFromQuality } from '../engine/staffGen';
 import { makeCoach } from '../engine/aiManager';
@@ -111,7 +112,7 @@ export function demandOf(g: Game, m: StaffMember, roleId = m.roleId): number {
 function toMarket(g: Game, m: StaffMember): void {
   const today = g.calendar.currentDate, year = yearOf(today);
   const w = ensureStaffWorld(g);
-  if (m.roleId === 'cheftrainer' && (m.coach || m.quality >= 8)) {
+  if (m.roleId === 'cheftrainer' && (m.coach || m.quality >= 69)) {
     (g.coachPool ??= []).push(toClubCoach(m, year, today, Math.random));
     return;
   }
@@ -277,7 +278,7 @@ export function reassign(g: Game, memberId: string, roleId: string): string {
   if (!can.ok) return can.reason ?? '';
   const scale = economyScale(yearOf(g.calendar.currentDate));
   const before = memberMonthlySalary(m, scale);
-  const oldRole = m.roleId, oldLevel = staffLevel(roleFit(m.skills, oldRole, m.quality));
+  const oldRole = m.roleId, oldLevel = Math.round(roleFit(m.skills, oldRole, m.quality));
   closeHeadCoach(g, m.id, 'gegangen');
   m.roleId = roleId;
   syncQuality(m);
@@ -288,7 +289,7 @@ export function reassign(g: Game, memberId: string, roleId: string): string {
   m.loyalty = clamp(m.loyalty + (up ? 8 : -4), 0, 100);
   g.hiredStaff = staff.map((x) => x.roleId);
   syncHeadCoach(g);
-  const now = staffLevel(roleFit(m.skills, roleId, m.quality));
+  const now = Math.round(roleFit(m.skills, roleId, m.quality));
   return `${m.name} ist jetzt ${roleLabel(roleId)} (Eignung ${now}, vorher ${roleLabel(oldRole)} ${oldLevel}).`;
 }
 
@@ -306,12 +307,12 @@ export function sendToCourse(g: Game, memberId: string): string {
   if (!canCourse(g, m)) return `${m.name} war in diesem Jahr schon auf Fortbildung.`;
   const cost = trainingCourseCost(m, economyScale(year));
   book(club.finances, g.calendar.currentDate, -cost, 'staff_wages', `Fortbildung ${m.name}`, true);
-  const before = staffLevel(roleFit(m.skills, m.roleId, m.quality));
+  const before = Math.round(roleFit(m.skills, m.roleId, m.quality));
   m.methodYear = year;
   m.course = year;
   courseGain(m);
   m.loyalty = Math.min(100, m.loyalty + 8);
-  const now = staffLevel(roleFit(m.skills, m.roleId, m.quality));
+  const now = Math.round(roleFit(m.skills, m.roleId, m.quality));
   return `${m.name} bildet sich fort – Methodenstand ${year}${now > before ? `, Eignung ${before} → ${now}` : ''}.`;
 }
 
@@ -322,7 +323,7 @@ export function sendToCourse(g: Game, memberId: string): string {
 export function startingStaff(g: Game, rng: () => number = Math.random): StaffMember[] {
   const club = g.clubs[g.managedClubId];
   const today = g.calendar.currentDate, year = yearOf(today);
-  const target = club ? clubStaffTarget(club) : 10;
+  const target = club ? clubStaffTarget(club) : 74;
   const need = assistantsNeeded(club?.reputation ?? 60, year, club?.playerIds.length ?? 24);
   const roles = ['cheftrainer', ...Array.from({ length: need }, () => 'cotrainer'), 'masseur', 'mannschaftsarzt'].filter((id) => STAFF_BY_ID[id] && staffAvailable(STAFF_BY_ID[id], year));
   const end = `${year + (Number(today.slice(5, 7)) >= 7 ? 2 : 1)}-06-30`;
@@ -335,7 +336,7 @@ export function startingStaff(g: Game, rng: () => number = Math.random): StaffMe
     } else {
       m = makeOutsider(year, rng, roleId);
       // Erster Co-Trainer auf Vereinsniveau, weitere und die Betreuer etwas darunter.
-      tuneTo(m, target + (roleId === 'cotrainer' ? (i === 1 ? 0 : -2) : -2) + (rng() - 0.5) * 1.5);
+      tuneTo(m, target + (roleId === 'cotrainer' ? (i === 1 ? 0 : -5) : -5) + (rng() - 0.5) * 4);
     }
     m.salaryFactor = demandFactor(m, club?.reputation ?? 60);
     return { ...m, hired: today, contractEnd: end, loyalty: clamp(m.loyalty + 10, 0, 100) };
@@ -373,9 +374,9 @@ export function ownStaffSeason(g: Game, date: string, rng: () => number = Math.r
   }
   for (const m of [...staff]) {
     if (!m.skills) skillsFromQuality(m, rng);
-    const before = staffLevel(roleFit(m.skills, m.roleId, m.quality));
+    const before = Math.round(roleFit(m.skills, m.roleId, m.quality));
     learnSeason(m, true, success, rng);
-    const now = staffLevel(roleFit(m.skills, m.roleId, m.quality));
+    const now = Math.round(roleFit(m.skills, m.roleId, m.quality));
     if (now !== before) grown.push(`• ${m.name} (${roleLabel(m.roleId)}): ${before} → ${now}`);
     if (m.contractEnd && m.contractEnd <= date) {
       // Ohne Verlängerung durch dich: treue Leute bleiben zu ihren Forderungen, andere gehen.
@@ -425,7 +426,7 @@ export function teamSkill(staff: StaffMember[], skill: CoachSkill, year: number)
     if (!m.skills) continue;
     // Trainer helfen überall mit; alle anderen zählen nur mit dem, was ihre Stelle ausmacht (der Arzt mit Medizin).
     if (!TEAM_ROLE_IDS.has(m.roleId) && !ROLE_SKILLS[m.roleId]?.[skill]) continue;
-    const v = (m.skills[skill] ?? 0) * (effectiveQuality(m, year) / Math.max(1, m.quality));
+    const v = effectiveOf(m.skills[skill] ?? 0, m, year);
     if (v > best) best = v;
   }
   return best;
@@ -449,14 +450,16 @@ export function blockFactorFn(g: Game): (b: TrainingBlock) => number {
   const priv = privateTrainingFactor(g) * youthCrowdFactor(g);
   // Hallentraining: volle Wirkung nur in der Hallenzeit (Nov–Jan, game/indoorRecords.ts), sonst halb.
   const hallOff = !hallDrillSeason(g.calendar.currentDate);
-  return (b) => b.id === 'halle' && hallOff ? 0.5 * inner(b) : inner(b);
+  // Manager-Fähigkeiten Angriff/Abwehr/Athletik (game/managerSkills/effects.ts).
+  const mgr = (b: TrainingBlock) => mgrTrainFactor(g, b.category);
+  return (b) => (b.id === 'halle' && hallOff ? 0.5 * inner(b) : inner(b)) * mgr(b);
   function inner(b: TrainingBlock): number {
     const sk = skillForBlock(b);
     if (!sk) return priv;
     if (!cache.has(sk)) cache.set(sk, teamSkill(staff, sk, year));
     const v = cache.get(sk)!;
-    if (sk === 'analyse' && v < 6) return 0.55 * priv;
-    return clamp(0.85 + v / 20 * 0.35, 0.85, 1.2) * priv;
+    if (sk === 'analyse' && v < 57) return 0.55 * priv;
+    return clamp(0.85 + effectShare(v) * 0.245, 0.85, 1.2) * priv;
   }
 }
 
@@ -464,5 +467,6 @@ export function blockFactorFn(g: Game): (b: TrainingBlock) => number {
 export function trainingInjuryReduction(g: Game): number {
   const staff = ensureStaff(g);
   const year = yearOf(g.calendar.currentDate);
-  return clamp((teamSkill(staff, 'fitness', year) * 0.6 + teamSkill(staff, 'medizin', year) * 0.4) / 20 * 0.3, 0, 0.3);
+  const team = clamp((effectShare(teamSkill(staff, 'fitness', year)) * 0.6 + effectShare(teamSkill(staff, 'medizin', year)) * 0.4) * 0.21, 0, 0.3);
+  return clamp(team + mgrInjuryReduction(g), -0.1, 0.4); // Manager-Fähigkeit Athletik
 }

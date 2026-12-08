@@ -8,6 +8,7 @@
 // Transfer-Gespräche nutzen denselben Bildschirm über game/contractTransfer.ts.
 // Bildschirm: screens/contract/.
 // =============================================================================
+import { mgrWageFactor } from './managerSkills/effects';
 import { CLAUSE_BY_KEY, ClauseKey } from '../data/contractClauses';
 import { CONTRACT_GRAMMAR } from '../data/contractTalkLines';
 import { Speaker } from '../data/ticker/grammar';
@@ -95,7 +96,7 @@ export function renewCtx(g: Game, p: Player): { ctx: NegCtx; legacy: ReturnType<
   const at0 = ag ? agentTerms(ag, year, relOf(g, ag), 'renew', h) : null;
   // Nach einem Beraterwechsel auf deinen Rat (game/agentTalk.ts): 120 Tage etwas leichter.
   const at = at0 && agentBoost(g, p.id) ? { ...at0, askF: at0.askF * 0.96, patience: at0.patience + 15 } : at0;
-  const fair = legacy.wage;
+  const fair = Math.round(legacy.wage * mgrWageFactor(g)); // Manager-Fähigkeit Verhandlung
   const bosmanSoon = year >= 1996 && monthsLeft(today, p.contract.expiryDate) <= 12;
   // Handgeld je Epoche (engine/playerWishes.ts `signingWeeks`): kurz vor einem ablösefreien Abgang deutlich mehr.
   const weeks = signingWeeks(year, bosmanSoon ? 'renewLate' : 'renew', pe.geld);

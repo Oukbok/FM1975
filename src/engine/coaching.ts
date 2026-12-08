@@ -2,7 +2,7 @@
 // TRAINERTEAM UND SPIELERENTWICKLUNG (Wunsch Pascal)
 // -----------------------------------------------------------------------------
 // Das Trainerteam eines Vereins hat ein NIVEAU auf der Skala der Spielerstärke
-// (1–99, engine/staffSkills.ts `staffLevel`): 65 % Cheftrainer, 35 % Co-Trainer.
+// (1–99, wie die Werte der Mitarbeiter, engine/staffSkills.ts): 65 % Cheftrainer, 35 % Co-Trainer.
 // Dieses Niveau steht jedem Spieler gegenüber:
 //   • Decke: Sein volles Potenzial erreicht ein Spieler nur, wenn das Niveau im
 //     Bereich seines Potenzials liegt (höchstens 5 Punkte darunter; mehr als 90
@@ -21,8 +21,8 @@
 // Torhüter richten sich nach dem Torwarttrainer.
 // Reine Rechnung – Ablauf in game/coachingGame.ts, Anwendung in development.ts.
 // =============================================================================
-import { effectiveQuality, methodFactor, type StaffMember } from './staffPeople';
-import { hasTrait, roleFit, staffLevelExact } from './staffSkills';
+import { effectiveOf, effectiveQuality, effectShare, type StaffMember } from './staffPeople';
+import { hasTrait, roleFit } from './staffSkills';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -44,7 +44,7 @@ export function assistantsNeeded(clubRep: number, year: number, squadSize = 24):
 
 /** Stärke 1–99 einer Person in ihrer Stelle (veraltete Methoden kosten). */
 export function memberLevel(m: StaffMember, year: number): number {
-  return staffLevelExact(roleFit(m.skills, m.roleId, m.quality) * methodFactor(m, year));
+  return effectiveOf(roleFit(m.skills, m.roleId, m.quality), m, year);
 }
 
 /** Gewicht der Stellen für die Trainingsqualität; weitere Co-Trainer zählen abnehmend. */
@@ -100,7 +100,8 @@ export function coachingTeam(members: StaffMember[], squadSize: number, year: nu
     if (!w) continue;
     if (m.roleId === HEAD_ROLE && m !== head) continue;
     const share = m.roleId === ASSIST_ROLE ? ASSIST_SHARE[Math.min(ASSIST_SHARE.length - 1, assistants.indexOf(m))] ?? 0.35 : 1;
-    s += w * share * effectiveQuality(m, year);
+    // Wirkung je Person nach der gemeinsamen Kurve (engine/staffPeople.ts `effectShare`, 84 ≙ 14 Punkte).
+    s += w * share * 14 * effectShare(effectiveQuality(m, year));
   }
   const quality = (1 - Math.exp(-s / 20)) * 0.22 - 0.02;
   const penalty = -(head ? 0 : NO_HEAD_PENALTY) - missing * MISSING_ASSIST_PENALTY;

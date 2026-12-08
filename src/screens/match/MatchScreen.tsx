@@ -203,7 +203,7 @@ export function MatchScreen({ g, sim, info, settings, onSettings, onComplete, on
         <ChangesScreen sim={sim} side={side} reason={state.stop} halftime={state.halftimePending}
           initialTab={cs?.tab} initialPane={cs?.pane}
           autoSubs={stopOpts.current.autoSubs} onAutoSubs={(v) => onSettings({ ...settings, matchAutoSubs: v })}
-          onConfirm={(apply) => closeChanges(apply)} onCancel={() => closeChanges()} onPlayer={setProfile} />
+          onConfirm={(apply) => closeChanges(apply)} onApply={(fn) => act(fn) as ReturnType<typeof fn>} onCancel={() => closeChanges()} onPlayer={setProfile} />
       )}
       {prof && (
         <div className="tm-profile">

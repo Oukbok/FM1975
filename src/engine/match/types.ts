@@ -18,7 +18,9 @@ export const MENTALITY_LABEL: Record<Mentality, string> = {
 export type ShoutId = 'druck' | 'ruhe' | 'kompakt' | 'fluegel' | 'konzentration' | 'zweikampf'
   | 'pressen' | 'tempo' | 'zeit' | 'ruhig' | 'kopfhoch' | 'allesvorn';
 /** Halbzeitansprache. */
-export type TeamTalk = 'loben' | 'analyse' | 'predigt';
+export type TeamTalk = 'loben' | 'analyse' | 'predigt' | 'mut' | 'druck';
+/** Mannschaftsteil für die Halbzeitansprache (Torwart gehört zu keinem). */
+export type TalkUnit = 'def' | 'mid' | 'att';
 
 /** Ein Spieler während des Spiels. */
 export interface MPlayer {
@@ -117,11 +119,11 @@ export interface MPlayer {
   /** Formations-Slot, auf dem der Spieler zuletzt stand (für gemeinsame Minuten als Nachbarn). */
   slot?: string;
   /** Ergebnis des letzten Spielergesprächs (Anzeige im Wechsel-Bildschirm): Art, Wirkung, Leistung in %. */
-  talkRes?: { kind: PlayerTalk; res: 'gut' | 'neutral' | 'schlecht'; pct: number; period: number };
+  talkRes?: { kind: PlayerTalk; res: 'gut' | 'neutral' | 'schlecht'; pct: number; period: number; unit?: TalkUnit };
 }
 
 /** Kurzes Einzelgespräch mit einem Spieler im Spiel (Wechsel-Bildschirm). */
-export type PlayerTalk = 'loben' | 'fordern' | 'beruhigen';
+export type PlayerTalk = 'loben' | 'fordern' | 'beruhigen' | 'mut';
 
 export type ChanceKind = 'big' | 'normal' | 'long' | 'header' | 'freekick' | 'penalty' | 'counter' | 'solo';
 export type ShotOutcome = 'goal' | 'saved' | 'wide' | 'over' | 'post' | 'blocked';

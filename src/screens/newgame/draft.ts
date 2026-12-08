@@ -1,6 +1,7 @@
 // =============================================================================
 // Neues Spiel – gemeinsamer Zustand des Assistenten, Beschriftungen, Angebote
 // =============================================================================
+import { sanitizeStart, startPointsFor } from '../../game/managerSkills/state';
 import { Difficulty, ManagerBackground, ManagerProfile, ManagerStyle, NewGameOptions } from '../../types';
 import { realismOptions, type Realism, type RealismScope } from '../../game/realism';
 import type { CSSProperties } from 'react';
@@ -67,6 +68,8 @@ export interface NewGameDraft {
   avoidClubId: string;
   style: ManagerStyle;
   background: ManagerBackground;
+  /** Manager-Fähigkeiten aus dem Schritt „Fähigkeiten“ (game/managerSkills/), Startpunkte nach Schwierigkeit. */
+  skills?: Partial<Record<import('../../game/managerSkills/skills').MgrSkill, number>>;
   /** Junger Manager: Hintergrundgeschichte (data/privateLife.ts). */
   story: string;
   /** Privatleben (Familie, Freizeit, Vermögen), Standard an. */
@@ -169,6 +172,7 @@ export function managerProfile(d: NewGameDraft): ManagerProfile {
     ...(d.favoriteClubId ? { favoriteClubId: d.favoriteClubId } : {}),
     ...(d.avoidClubId ? { avoidClubId: d.avoidClubId } : {}),
     startMode: d.mode,
+    ...(d.skills ? { skills: sanitizeStart(d.skills, startPointsFor(d.difficulty)) } : {}),
     ...(d.mode === 'young' ? { story: d.story } : {}),
   };
 }

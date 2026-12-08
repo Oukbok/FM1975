@@ -1,0 +1,263 @@
+/* =============================================================================
+   GALA KRISTALLSTERN (.gl-*) – screens/gala/GalaShow.tsx, GalaStage.tsx, GalaMagazine.tsx
+   Großes Popup fester Größe (16:9) über dem Spiel; darin eine Zeichenfläche 1920 × 1080,
+   die per transform eingepasst wird (alle Maße unten in Pixeln dieser Fläche).
+   Bühne: Nachtblau, kühle Lichtkegel, Samtvorhang in Navy, Nebel (nur Show ab 2007).
+   Papier für Karten, Rangliste, Umschlag; Sonderheft 1975–1989 auf dem Holztisch.
+   Farben nur über Tokens (00-base.css: --gala-*, --navy*, --bnd-*, --paper-*).
+   ============================================================================= */
+.gl-overlay {
+  position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center;
+  background: rgba(var(--shade-rgb), 0.62); container-type: size;
+}
+.gl-win {
+  position: relative; overflow: hidden; cursor: pointer; user-select: none;
+  width: min(92cqw, calc(88cqh * 16 / 9)); aspect-ratio: 16 / 9;
+  border-radius: var(--r-l); box-shadow: 0 20px 60px rgba(var(--shade-rgb), 0.6), 0 0 0 1px rgba(var(--gala-lamp-rgb), 0.12);
+  background: var(--gala-night-0);
+}
+.gl-canvas {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0;
+  font-family: var(--font-ui); color: var(--navy-ink); font-variant-numeric: tabular-nums;
+  --np-serif: 'Roboto Serif', Georgia, serif;
+  --text: var(--navy-ink); --text-2: var(--navy-ink-2); --text-3: rgba(var(--gala-lamp-rgb), 0.56);
+}
+.gl-scene {
+  position: absolute; inset: 0; overflow: hidden; animation: glFade 0.6s both;
+  background: radial-gradient(ellipse 70% 60% at 50% 8%, var(--navy) 0%, var(--gala-night-1) 45%, var(--gala-night-0) 100%);
+}
+.gl-scene::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 300px; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(var(--gala-lamp-rgb), 0.04) 30%, rgba(var(--shade-rgb), 0.5));
+}
+@keyframes glFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes glUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes glUpBlur { from { opacity: 0; transform: translateY(14px); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+
+.gl-cone {
+  position: absolute; top: -10%; width: 520px; height: 115%; pointer-events: none; filter: blur(6px);
+  background: linear-gradient(180deg, rgba(var(--gala-lamp-rgb), 0.2), rgba(var(--gala-lamp-rgb), 0.07) 60%, rgba(var(--gala-lamp-rgb), 0));
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+}
+.gl-head { position: absolute; top: 44px; left: 0; right: 0; text-align: center; z-index: 30; }
+.gl-kicker { font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: 7px; text-transform: uppercase; color: rgba(var(--gala-lamp-rgb), 0.56); }
+.gl-title { font-family: var(--font-display); font-weight: 700; font-size: 60px; letter-spacing: 2px; text-transform: uppercase; line-height: 1.05; margin: 6px 0 2px; }
+.gl-sub { font-size: 20px; color: rgba(var(--gala-lamp-rgb), 0.56); }
+.gl-pop { position: absolute; inset: 0; animation: glUp 0.6s var(--d, 0s) both; }
+.gl-pop > .gl-ncard { position: absolute; }
+
+/* Fußzeile */
+.gl-foot { position: absolute; left: 96px; right: 96px; bottom: 34px; display: flex; align-items: center; gap: 12px; z-index: 40; cursor: default; }
+.gl-canvas .gl-foot .b3 { font-size: 17px; height: 44px; padding: 0 20px; }
+.gl-note { flex: 1; color: rgba(var(--gala-lamp-rgb), 0.7); font-size: 17px; }
+.gl-acts { display: flex; gap: 8px; align-items: center; margin-right: 18px; }
+.gl-acts i { width: 30px; height: 4px; border-radius: 2px; background: rgba(var(--gala-lamp-rgb), 0.16); }
+.gl-acts i.on { background: rgba(var(--gala-lamp-rgb), 0.75); }
+.gl-acts span { font-family: var(--font-display); font-weight: 600; font-size: 17px; letter-spacing: 2px; text-transform: uppercase; color: rgba(var(--gala-lamp-rgb), 0.56); margin-left: 8px; }
+.era-heft .gl-note { color: rgba(var(--gala-lamp-rgb), 0.85); text-shadow: 0 1px 3px rgba(var(--shade-rgb), 0.7); }
+
+/* Vorhang */
+.gl-curtain {
+  position: absolute; top: 0; bottom: 0; width: 52%; z-index: 20;
+  background:
+    linear-gradient(180deg, rgba(var(--gala-lamp-rgb), 0.05), transparent 20%, rgba(var(--shade-rgb), 0.35) 100%),
+    repeating-linear-gradient(90deg, var(--gala-velvet-0) 0px, var(--gala-velvet-1) 26px, var(--gala-velvet-2) 38px, var(--gala-velvet-3) 56px, var(--gala-velvet-0) 80px);
+  box-shadow: inset 0 0 120px rgba(var(--shade-rgb), 0.55);
+}
+.gl-curtain.l { left: 0; transform-origin: 0 50%; animation: glCurtL 3.2s cubic-bezier(.55, .05, .25, 1) .5s both; }
+.gl-curtain.r { right: 0; transform-origin: 100% 50%; animation: glCurtR 3.2s cubic-bezier(.55, .05, .25, 1) .5s both; }
+@keyframes glCurtL { to { transform: translateX(-78%) scaleX(.42); } }
+@keyframes glCurtR { to { transform: translateX(78%) scaleX(.42); } }
+.gl-valance {
+  position: absolute; top: 0; left: 0; right: 0; height: 96px; z-index: 21;
+  background: repeating-linear-gradient(90deg, var(--gala-velvet-0) 0, var(--gala-velvet-2) 40px, var(--gala-velvet-0) 80px);
+  -webkit-mask: radial-gradient(circle 44px at 40px 50px, var(--gala-night-0) 98%, transparent) 0 0 / 80px 100% repeat-x, linear-gradient(var(--gala-night-0), var(--gala-night-0)) 0 0 / 100% 52px no-repeat;
+  mask: radial-gradient(circle 44px at 40px 50px, var(--gala-night-0) 98%, transparent) 0 0 / 80px 100% repeat-x, linear-gradient(var(--gala-night-0), var(--gala-night-0)) 0 0 / 100% 52px no-repeat;
+  box-shadow: 0 8px 30px rgba(var(--shade-rgb), 0.6);
+}
+.gl-plinth { position: absolute; left: 800px; top: 768px; width: 320px; height: 150px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, var(--gala-plinth-0), var(--gala-plinth-1)); box-shadow: inset 0 1px 0 rgba(var(--gala-lamp-rgb), 0.18); }
+.gl-trophy-big { position: absolute; left: 810px; top: 410px; width: 300px; display: flex; justify-content: center; }
+.gl-trophy-big img, .gl-win-trophy img, .gl-desk-trophy img, .gl-mag-trophy img { filter: drop-shadow(0 18px 30px rgba(var(--shade-rgb), 0.6)); }
+.gl-glint { animation: glGlint 3.5s ease-in-out infinite; }
+@keyframes glGlint { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.12) drop-shadow(0 0 22px rgba(var(--gala-lamp-rgb), 0.45)); } }
+
+/* Nebel */
+.gl-fog { position: absolute; left: -20%; right: -20%; pointer-events: none; z-index: 12; }
+.gl-fog b { position: absolute; border-radius: 50%; background: radial-gradient(ellipse, rgba(var(--gala-fog-rgb), 0.34), rgba(var(--gala-fog-rgb), 0) 68%); filter: blur(18px); }
+.gl-fog b:nth-child(odd) { animation: glDriftA 14s ease-in-out infinite alternate; }
+.gl-fog b:nth-child(even) { animation: glDriftB 17s ease-in-out infinite alternate; }
+@keyframes glDriftA { from { transform: translateX(-90px); } to { transform: translateX(110px); } }
+@keyframes glDriftB { from { transform: translateX(80px); } to { transform: translateX(-120px); } }
+
+/* Gesicht (freigestellt) und Umriss */
+.gl-face { display: inline-flex; align-items: flex-end; justify-content: center; }
+.gl-face .pa-photo::before { display: none; }
+.gl-face.sil { filter: brightness(0) drop-shadow(0 0 1.5px rgba(var(--gala-lamp-rgb), 0.65)); opacity: 0.92; }
+.gl-face.unsil { animation: glUnsil 1.6s ease-out both; }
+@keyframes glUnsil { from { filter: brightness(0) drop-shadow(0 0 1.5px rgba(var(--gala-lamp-rgb), 0.65)); } to { filter: brightness(1); } }
+
+/* Papier (Karten, Blätter) – dunkle Schrift */
+.gl-ncard, .gl-sheet, .gl-pod {
+  --text: var(--bnd-ink); --text-2: var(--bnd-ink-2); --text-3: var(--bnd-ink-3);
+  color: var(--bnd-ink); background: var(--paper-card); border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(var(--shade-rgb), 0.25), 0 10px 28px rgba(var(--shade-rgb), 0.35);
+}
+.gl-ncard { position: absolute; width: 270px; height: 340px; overflow: hidden; cursor: default; }
+.gl-ncard.sm { transform: scale(0.62); transform-origin: 0 0; }
+.gl-ncard-ph { position: absolute; left: 0; right: 0; top: 0; height: 210px; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; background: linear-gradient(180deg, var(--gala-photo-0), var(--gala-photo-1)); }
+.gl-ncard-ph .gl-face { margin-bottom: -8px; }
+.gl-ncard-nm { position: absolute; left: 16px; right: 16px; top: 222px; font-family: var(--font-display); font-weight: 700; font-size: 27px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gl-ncard-nm.long { font-size: 23px; }
+.gl-ncard.mine .gl-ncard-nm { color: var(--accent); }
+.gl-ncard-mt { position: absolute; left: 16px; right: 16px; top: 258px; display: flex; gap: 8px; align-items: center; font-size: 15px; color: var(--bnd-ink-2); }
+.gl-ncard-cl { position: absolute; left: 16px; right: 16px; top: 290px; font-size: 16px; white-space: nowrap; overflow: hidden; }
+
+/* Rangliste */
+.gl-sheet { position: absolute; background: var(--paper-sheet); overflow: hidden; cursor: default; }
+.gl-sheet h4 { margin: 0; padding: 14px 20px 10px; font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: 2px; text-transform: uppercase; color: var(--bnd-ink-3); border-bottom: 1px solid var(--bnd-rule); }
+.gl-row { display: grid; grid-template-columns: 40px 40px 24px minmax(0, 1fr) 210px 76px; align-items: center; gap: 10px; height: 58px; padding: 0 20px; border-bottom: 1px solid var(--bnd-rule); font-size: 17px; }
+.gl-row:nth-child(even) { background: rgba(var(--gala-mag-ink-rgb), 0.03); }
+.gl-rk { font-family: var(--font-display); font-weight: 700; font-size: 28px; color: var(--bnd-ink-3); }
+.gl-row-face { width: 38px; height: 46px; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; }
+.gl-row-n { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gl-row-c { font-size: 15px; white-space: nowrap; overflow: hidden; color: var(--bnd-ink-2); }
+.gl-row-p { text-align: right; font-family: var(--font-display); font-weight: 700; font-size: 22px; }
+.gl-row-p small { font-family: var(--font-ui); font-size: 12px; color: var(--bnd-ink-3); font-weight: 500; margin-left: 3px; }
+.gl-row.mine .gl-row-n { color: var(--accent); }
+.gl-row.mine { background: var(--accent-soft); }
+.gl-row.empty .gl-row-n { font-weight: 400; color: var(--bnd-ink-3); opacity: 0.5; letter-spacing: 3px; }
+.gl-row.drop { animation: glRowIn 0.7s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes glRowIn { 0% { opacity: 0; transform: translateX(-30px); } 60% { background: rgba(var(--gala-lamp-rgb), 0.6); } 100% { opacity: 1; transform: none; } }
+.gl-still { position: absolute; left: 930px; top: 205px; font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: 3px; text-transform: uppercase; color: rgba(var(--gala-lamp-rgb), 0.56); }
+.gl-slot { position: absolute; width: 167px; height: 211px; border: 1px dashed rgba(var(--gala-lamp-rgb), 0.18); border-radius: 6px; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 34px; color: rgba(var(--gala-lamp-rgb), 0.22); }
+.gl-leave { position: absolute; inset: 0; animation: glFade 0.9s reverse both; }
+.gl-slot-num { position: absolute; width: 167px; height: 211px; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 64px; text-shadow: 0 4px 18px rgba(var(--shade-rgb), 0.7); animation: glUp 0.5s both; }
+
+/* Finalisten */
+.gl-fin { position: absolute; width: 400px; height: 640px; }
+.gl-fin-img { position: absolute; left: 0; right: 0; bottom: 150px; display: flex; justify-content: center; }
+.gl-fin-name { position: absolute; left: 0; right: 0; bottom: 92px; text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 38px; white-space: nowrap; }
+.gl-fin-club { position: absolute; left: 0; right: 0; bottom: 58px; display: flex; gap: 8px; justify-content: center; align-items: center; color: var(--navy-ink-2); font-size: 18px; }
+.gl-fin-hint { position: absolute; left: 20px; right: 20px; bottom: 0; text-align: center; color: rgba(var(--gala-lamp-rgb), 0.56); font-size: 16px; line-height: 1.4; }
+.gl-placetag { position: absolute; left: 0; right: 0; top: 40px; text-align: center; z-index: 13; font-family: var(--font-display); font-weight: 800; font-size: 120px; line-height: 1; text-shadow: 0 6px 30px rgba(var(--shade-rgb), 0.6); animation: glUpBlur 0.8s both; }
+
+/* Finale zu zweit */
+.gl-duo { position: absolute; top: 160px; width: 400px; height: 560px; }
+.gl-duo-img { position: absolute; left: 0; right: 0; bottom: 110px; display: flex; justify-content: center; }
+.gl-duo .gl-fin-name { bottom: 56px; }
+.gl-duo .gl-fin-club { bottom: 22px; }
+.gl-vs { position: absolute; left: 0; right: 0; top: 410px; text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 30px; color: rgba(var(--gala-lamp-rgb), 0.56); letter-spacing: 4px; text-transform: uppercase; }
+.gl-duel { position: absolute; left: 580px; top: 730px; width: 760px; height: 240px; }
+.gl-drow { display: grid; grid-template-columns: 1fr 170px 1fr; align-items: center; height: 46px; border-bottom: 1px solid rgba(var(--gala-lamp-rgb), 0.1); }
+.gl-drow b { font-family: var(--font-display); font-weight: 700; font-size: 30px; }
+.gl-drow b:first-child { text-align: right; }
+.gl-drow span { text-align: center; color: rgba(var(--gala-lamp-rgb), 0.56); font-size: 15px; text-transform: uppercase; letter-spacing: 1.5px; }
+
+/* Umschlag */
+.gl-say { position: absolute; left: 0; right: 0; top: 190px; text-align: center; font-family: var(--np-serif); font-style: italic; font-size: 44px; }
+.gl-say small { display: block; font-family: var(--font-ui); font-style: normal; font-size: 18px; color: rgba(var(--gala-lamp-rgb), 0.56); margin-top: 14px; letter-spacing: 1px; }
+.gl-dots span { display: inline-block; animation: glDot 1.4s infinite both; }
+.gl-dots span:nth-child(2) { animation-delay: .25s; }
+.gl-dots span:nth-child(3) { animation-delay: .5s; }
+@keyframes glDot { 0%, 100% { opacity: .15; } 40% { opacity: 1; } }
+.gl-env { position: absolute; left: 650px; top: 560px; width: 620px; height: 380px; }
+.gl-env-back { position: absolute; inset: 0; background: var(--gala-env-0); border-radius: 6px; box-shadow: 0 1px 2px rgba(var(--shade-rgb), 0.25), 0 10px 28px rgba(var(--shade-rgb), 0.35); }
+.gl-env-flap-open { position: absolute; left: 0; right: 0; top: -200px; height: 200px; background: linear-gradient(180deg, var(--gala-env-3), var(--gala-env-2)); clip-path: polygon(0 100%, 50% 0, 100% 100%); transform-origin: 50% 100%; transform: scaleY(0); animation: glFlapOpen .5s ease-out .9s both; }
+@keyframes glFlapOpen { to { transform: scaleY(1); } }
+.gl-env-card { position: absolute; left: 30px; right: 30px; top: 20px; height: 330px; background: var(--paper-sheet); border-radius: 4px; color: var(--bnd-ink); text-align: center; padding-top: 22px; box-shadow: 0 2px 6px rgba(var(--shade-rgb), 0.15); animation: glCardUp 1.6s cubic-bezier(.3, .6, .2, 1) 1.4s both; }
+@keyframes glCardUp { 0% { transform: none; } 45%, 70% { transform: translateY(-50px); } 100% { transform: translateY(-260px); } }
+.gl-env-star { color: var(--navy); height: 54px; margin-bottom: 12px; }
+.gl-env-k { font-family: var(--font-display); font-weight: 700; letter-spacing: 4px; text-transform: uppercase; font-size: 16px; color: var(--bnd-ink-3); }
+.gl-env-card hr { width: 120px; border: 0; border-top: 1px solid var(--bnd-rule); margin: 22px auto 0; }
+.gl-env-w { font-family: var(--np-serif); font-size: 50px; margin-top: 90px; }
+.gl-env-w2 { font-size: 19px; color: var(--bnd-ink-2); margin-top: 10px; }
+.gl-env-front { position: absolute; left: 0; right: 0; bottom: 0; height: 250px; border-radius: 0 0 6px 6px; background: linear-gradient(180deg, var(--gala-env-1), var(--gala-env-2)); clip-path: polygon(0 0, 50% 18%, 100% 0, 100% 100%, 0 100%); }
+.gl-env-flap { position: absolute; left: 0; right: 0; top: 0; height: 210px; background: linear-gradient(0deg, var(--gala-env-3), var(--gala-env-1)); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; animation: glFlapClose .5s ease-in .4s both; }
+@keyframes glFlapClose { to { transform: scaleY(0); } }
+.gl-env-seal { position: absolute; left: 272px; top: 168px; width: 76px; height: 76px; border-radius: 50%; background: var(--navy); color: var(--navy-ink); display: grid; place-items: center; box-shadow: 0 3px 8px rgba(var(--shade-rgb), 0.35); animation: glSealOff .5s ease-in .2s both; }
+@keyframes glSealOff { to { opacity: 0; transform: scale(.6) translateY(-20px); } }
+
+/* Sieger */
+.gl-burst { position: absolute; left: 160px; top: -300px; width: 1600px; height: 1600px; border-radius: 50%; z-index: 14; pointer-events: none; background: radial-gradient(circle, rgba(var(--gala-lamp-rgb), 0.55), rgba(var(--gala-lamp-rgb), 0.12) 25%, transparent 55%); animation: glBurst 2.2s ease-out both; }
+@keyframes glBurst { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: 1; } 100% { opacity: .5; transform: scale(1); } }
+.gl-spark { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--navy-ink); box-shadow: 0 0 8px 2px rgba(var(--gala-lamp-rgb), 0.8); z-index: 17; opacity: .8; animation: glSpark 4s linear infinite; }
+@keyframes glSpark { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(520px); opacity: 0; } }
+.gl-win-face { position: absolute; left: 0; right: 0; bottom: 300px; z-index: 15; display: flex; justify-content: center; animation: glUpBlur 1.2s .3s both; }
+.gl-win-trophy { position: absolute; left: 1300px; top: 360px; z-index: 16; animation: glUp 1s 1.2s both; }
+.gl-win-name { position: absolute; left: 0; right: 0; top: 806px; z-index: 16; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 76px; letter-spacing: 1px; line-height: 1; animation: glUp .9s .9s both; }
+.gl-ul { display: block; width: 120px; height: 4px; margin: 14px auto 0; border-radius: 2px; background: rgba(var(--gala-lamp-rgb), 0.5); }
+.gl-win-name.mine .gl-ul { background: var(--accent); }
+.gl-win-meta { position: absolute; left: 0; right: 0; top: 916px; z-index: 16; display: flex; justify-content: center; gap: 14px; align-items: center; font-size: 20px; color: var(--navy-ink-2); animation: glUp .9s 1.3s both; }
+.gl-sep { opacity: .4; }
+.gl-kp { position: absolute; left: 280px; top: 360px; width: 300px; z-index: 16; animation: glUp 1s 1.6s both; }
+.gl-kp h5 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: 3px; text-transform: uppercase; color: rgba(var(--gala-lamp-rgb), 0.56); }
+.gl-kp-r { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px solid rgba(var(--gala-lamp-rgb), 0.1); }
+.gl-kp-r span { color: rgba(var(--gala-lamp-rgb), 0.56); font-size: 16px; text-transform: uppercase; letter-spacing: 1.5px; }
+.gl-kp-r b { font-family: var(--font-display); font-weight: 700; font-size: 36px; }
+.gl-honor { display: inline-block; margin: 6px 6px 0 0; padding: 3px 9px; border: 1px solid rgba(var(--gala-lamp-rgb), 0.25); border-radius: 4px; font-size: 15px; color: var(--navy-ink-2); }
+.gl-honor.own { margin: 0 0 0 8px; border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+
+/* Endbild: Podest + Plätze 4–10 */
+.gl-step { position: absolute; bottom: 210px; width: 300px; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 48px; color: rgba(var(--gala-lamp-rgb), 0.25); background: linear-gradient(180deg, var(--gala-plinth-0), var(--gala-plinth-1)); box-shadow: inset 0 1px 0 rgba(var(--gala-lamp-rgb), 0.14); }
+.gl-pod { position: absolute; width: 300px; text-align: center; overflow: hidden; cursor: default; animation: glUp .7s both; }
+.gl-pod.p1 { animation-delay: .3s; }
+.gl-pod-ph { height: 190px; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; background: linear-gradient(180deg, var(--gala-photo-0), var(--gala-photo-1)); }
+.gl-pod-ph .gl-face { margin-bottom: -6px; }
+.gl-pod-pl { position: absolute; left: 16px; top: 10px; font-family: var(--font-display); font-weight: 800; font-size: 46px; line-height: 1; color: var(--bnd-ink-3); }
+.gl-pod-nm { font-family: var(--font-display); font-weight: 700; font-size: 26px; margin-top: 12px; padding: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gl-pod.p1 .gl-pod-nm { font-size: 30px; }
+.gl-pod.mine .gl-pod-nm { color: var(--accent); }
+.gl-pod-mt { display: flex; justify-content: center; gap: 7px; align-items: center; margin-top: 6px; font-size: 15px; color: var(--bnd-ink-2); white-space: nowrap; }
+.gl-pod-kps { display: grid; grid-template-columns: repeat(4, 1fr); margin: 12px 16px 0; padding: 8px 0; border-top: 1px solid var(--bnd-rule); border-bottom: 1px solid var(--bnd-rule); }
+.gl-pod-kps b { display: block; font-family: var(--font-display); font-weight: 700; font-size: 26px; }
+.gl-pod-kps span { font-size: 11.5px; text-transform: uppercase; color: var(--bnd-ink-3); letter-spacing: .5px; }
+.gl-pod-why { height: 84px; padding: 10px 18px 0; font-size: 14.5px; line-height: 1.4; color: var(--bnd-ink-2); overflow: hidden; }
+
+/* ---------- Sonderheft (1975–1989) auf dem Holztisch ---------- */
+.gl-desk { background: var(--desk-base) var(--desk-wood) center / cover; }
+.gl-desk::after { height: auto; top: 0; background: radial-gradient(ellipse at 50% 40%, transparent 30%, rgba(var(--shade-rgb), 0.45)); }
+.gl-mag { position: absolute; z-index: 2; background: var(--gala-mag); color: var(--gala-mag-ink); box-shadow: 0 2px 4px rgba(var(--shade-rgb), 0.3), 0 20px 50px rgba(var(--shade-rgb), 0.45); cursor: default; --text: var(--gala-mag-ink); }
+.gl-mag-list { left: 300px; top: 40px; width: 900px; height: 900px; padding: 44px 54px; rotate: -1.2deg; animation: glUp .8s both; }
+.gl-mag-mast { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px double var(--gala-mag-ink); padding-bottom: 10px; }
+.gl-mag-name { font-family: var(--np-serif); font-weight: 800; font-size: 46px; letter-spacing: 1px; text-transform: uppercase; }
+.gl-mag-name.big { font-size: 64px; }
+.gl-mag-date { font-family: var(--np-serif); font-style: italic; font-size: 18px; }
+.gl-mag-over { font-family: var(--np-serif); font-size: 22px; margin-top: 20px; color: var(--gala-mag-ink-2); }
+.gl-mag-title { font-family: var(--np-serif); font-weight: 800; font-size: 46px; line-height: 1.05; margin: 4px 0 20px; }
+.gl-mag-cols, .gl-mag-row { display: grid; grid-template-columns: 54px 1fr 230px 70px 80px 80px; align-items: center; }
+.gl-mag-cols { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: var(--gala-mag-ink-2); padding-bottom: 6px; border-bottom: 2px solid var(--gala-mag-ink); }
+.gl-mag-cols span:nth-child(n+4), .gl-mag-row .v, .gl-mag-row .p { text-align: right; }
+.gl-mag-rows { position: relative; }
+.gl-mag-row { height: 52px; border-bottom: 1px solid rgba(var(--gala-mag-ink-rgb), 0.16); font-size: 19px; }
+.gl-mag-row .r { font-family: var(--np-serif); font-weight: 800; font-size: 28px; }
+.gl-mag-row .n { font-family: var(--np-serif); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gl-mag-row .c { font-family: var(--np-serif); font-style: italic; color: var(--gala-mag-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gl-mag-row .p { font-family: var(--np-serif); font-weight: 800; }
+.gl-mag-row.mine .n { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.gl-mag-sheet {
+  position: absolute; left: -24px; right: -24px; top: -4px; overflow: hidden;
+  background: var(--gala-env-0) var(--akte-paper) center / cover;
+  box-shadow: 0 -2px 6px rgba(var(--shade-rgb), 0.25), 0 14px 30px rgba(var(--shade-rgb), 0.35);
+  transition: height .55s cubic-bezier(.3, .7, .2, 1), opacity .4s;
+}
+.gl-mag-sheet span { position: absolute; right: 24px; bottom: 12px; font-family: var(--np-serif); font-style: italic; font-size: 18px; color: var(--gala-mag-ink-2); }
+.gl-mag-note { margin-top: 16px; font-family: var(--np-serif); font-style: italic; font-size: 16px; color: var(--gala-mag-ink-2); }
+.gl-telex { position: absolute; z-index: 2; left: 1300px; top: 150px; width: 470px; padding: 26px 30px; background: var(--gala-telex); color: var(--gala-mag-ink); font-family: var(--np-serif); rotate: 2.4deg; box-shadow: 0 8px 22px rgba(var(--shade-rgb), 0.4); animation: glUp .8s .6s both; }
+.gl-telex-h { font-family: var(--font-display); font-weight: 800; letter-spacing: 6px; font-size: 22px; text-transform: uppercase; border-bottom: 1px solid rgba(var(--gala-mag-ink-rgb), 0.4); padding-bottom: 8px; }
+.gl-telex-b { font-size: 19px; line-height: 1.55; margin-top: 14px; text-transform: uppercase; letter-spacing: 1px; }
+.gl-telex-d { margin-top: 14px; font-size: 15px; color: var(--gala-mag-ink-2); }
+.gl-desk-trophy { position: absolute; z-index: 2; left: 1440px; top: 470px; }
+.gl-mag-cover { rotate: 0.8deg; left: 520px; top: 30px; width: 880px; height: 925px; padding: 36px 50px; animation: glUp .9s both; }
+.gl-mag-photo { position: relative; height: 470px; margin-top: 20px; overflow: hidden; background: linear-gradient(180deg, var(--gala-mag-photo-0), var(--gala-mag-photo-1)); filter: grayscale(1) contrast(1.15); }
+.gl-mag-face { position: absolute; left: 0; right: 0; bottom: -20px; display: flex; justify-content: center; }
+.gl-mag-trophy { position: absolute; right: 40px; bottom: 30px; }
+.gl-mag-badge { position: absolute; left: 24px; top: 20px; padding: 6px 14px; background: var(--gala-mag-ink); color: var(--gala-mag); font-family: var(--font-display); font-weight: 800; letter-spacing: 4px; font-size: 20px; text-transform: uppercase; }
+.gl-mag-hl { font-family: var(--np-serif); font-weight: 800; font-size: 50px; line-height: 1.05; margin-top: 20px; }
+.gl-mag-dek { font-family: var(--np-serif); font-size: 23px; margin-top: 14px; color: var(--gala-mag-ink-2); }
+.gl-mag-foot { margin-top: 26px; padding-top: 12px; border-top: 1px solid rgba(var(--gala-mag-ink-rgb), 0.2); display: flex; justify-content: space-between; gap: 20px; white-space: nowrap; font-family: var(--np-serif); font-style: italic; font-size: 17px; color: var(--gala-mag-ink-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-canvas *, .gl-scene { animation: none !important; }
+  .gl-curtain { display: none; }
+  .gl-face.unsil { filter: none; }
+}

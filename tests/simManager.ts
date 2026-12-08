@@ -65,7 +65,7 @@ function slotsFor(g: Game, role: string, year: number): number {
 /** Anspruch an eine Stelle: Vereinsniveau, beim Cheftrainer etwas mehr. */
 function targetFor(g: Game, role: string, year: number): number {
   const t = aiStaffTarget(g.clubs[g.managedClubId], year);
-  return role === 'cheftrainer' ? Math.min(19, t + 1) : t;
+  return role === 'cheftrainer' ? Math.min(96.5, t + 2.5) : t;
 }
 
 const fitOf = (m: StaffMember, role = m.roleId) => roleFit(m.skills, role, m.quality);
@@ -81,7 +81,7 @@ function pick(g: Game, role: string, target: number, minFit: number): StaffMembe
       .filter((r) => r.fit >= min && r.m.age < 63 && (free || role !== 'cheftrainer') && willMove(g, r.m, role));
     let out: StaffMember | null = null, bs = -99;
     for (const r of rows) {
-      const sc = r.fit - Math.max(0, r.fit - target - 2) * 0.9 - Math.max(0, r.m.age - 55) * 0.15;
+      const sc = r.fit - Math.max(0, r.fit - target - 5) * 0.9 - Math.max(0, r.m.age - 55) * 0.4;
       if (sc > bs) { bs = sc; out = r.m; }
     }
     return out;
@@ -110,13 +110,13 @@ function fill(g: Game, upgrade: boolean): void {
     const holders = ensureStaff(g).filter((m) => m.roleId === role);
     for (let i = holders.length; i < slotsFor(g, role, year); i++) {
       // Unverzichtbare Stellen notfalls mit dem Besten, der zu haben ist.
-      const m = pick(g, role, target, Math.max(4, target - 5)) ?? (ALWAYS.has(role) ? pick(g, role, target, 4) : null);
+      const m = pick(g, role, target, Math.max(45, target - 12.5)) ?? (ALWAYS.has(role) ? pick(g, role, target, 45) : null);
       if (!m || !hire(g, role, m)) break;
     }
     if (!upgrade || broke) continue;
     const weakest = holders.sort((a, b) => fitOf(a) - fitOf(b))[0];
-    if (weakest && fitOf(weakest) < target - 3) {
-      const m = pick(g, role, target, fitOf(weakest) + 3);
+    if (weakest && fitOf(weakest) < target - 7.5) {
+      const m = pick(g, role, target, fitOf(weakest) + 7.5);
       if (m && hire(g, role, m, weakest.id)) managerStats.replaced++;
     }
   }
@@ -129,7 +129,7 @@ function renew(g: Game): void {
   for (const m of [...ensureStaff(g)]) {
     if (!m.contractEnd || m.contractEnd > end || !canExtend(g, m).ok) continue;
     const target = targetFor(g, m.roleId, year);
-    const keep = m.age < 64 && fitOf(m) >= target - 2.5;
+    const keep = m.age < 64 && fitOf(m) >= target - 6;
     if (keep) { extendContract(g, m.id, m.age < 55 ? 3 : 2); managerStats.extended++; }
     else if (m.age >= 66) { dismiss(g, m.id); managerStats.letGo++; } // Ruhestand: Stelle gleich neu besetzen
   }

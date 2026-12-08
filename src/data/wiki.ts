@@ -21,6 +21,7 @@ import { DAY_SHORT_DE, type Kickoff } from './matchTimes/types';
 const slotsDe = (l: Kickoff[] | undefined): string => (l ?? []).map((k) => `${DAY_SHORT_DE[k.day]} ${k.time}${k.weight && k.weight !== 1 ? ` ×${k.weight}` : ''}`).join(', ') || '–';
 import { LOAN_SOURCES } from './loanRules';
 import { SIDELINE_WIKI } from './wikiSideline';
+import { ACHIEVEMENTS_WIKI } from './wikiAchievements';
 import { PRESSCONF_WIKI } from './wikiPressConf';
 import { ALBUM_WIKI, FAMILIES_WIKI, GENERATIONS_WIKI, MUSEUM_WIKI } from './wikiLegacy';
 import { RELEGATION_WIKI } from './wikiRelegation';
@@ -29,6 +30,7 @@ import { OPP_FOCUS_WIKI, PLAYER_INSTR_WIKI } from './wikiTacticInstr';
 import { formationTableMd } from './formationAdvice';
 import { HARMONY_WIKI } from './wikiHarmony';
 import { DELEGATION_WIKI } from './wikiDelegation';
+import { MANAGER_SKILLS_WIKI } from './wikiManagerSkills';
 import { ROLES_WIKI } from './wikiRoles';
 import { AI_JUDGEMENT_WIKI, INVESTORS_WIKI } from './wikiInvestors';
 
@@ -481,6 +483,9 @@ Es zählen nur **Ligaspiele**. Wertbar ist, wer mindestens **die Hälfte der Spi
 - **Mittelfeld:** Tore (× 0,7) und Vorlagen je Spiel × 4.
 - **Sturm:** Tore (und 0,4 × Vorlagen) je Spiel × 5 – Torjäger landen meist vorn.
 
+## Die Enthüllung
+Das Fenster „Die Besten der Saison“ deckt **Kategorie für Kategorie** auf (Torwart, Abwehr, Mittelfeld, Sturm, Spieler der Saison, Newcomer). Je Kategorie drehen sich drei Karten: erst Platz 3, dann Platz 2, dann der Sieger in der Mitte. **Alles aufdecken** springt gleich zur Übersicht.
+
 Den **Spieler der Saison** bestimmt der Abstand zur eigenen Konkurrenz: Wer sich in seinem Mannschaftsteil am deutlichsten von den anderen abhebt, gewinnt – so stehen Torhüter und Stürmer fair gegeneinander.
 
 ## Folgen
@@ -488,7 +493,8 @@ Geehrte Spieler aus deinem Kader freuen sich: kleiner Moral-Schub (Sieger mehr a
 
 ## Kristallstern – Fußballer des Jahres
 Die Trophäe ist ein **Kristallstern auf schwarzem Sockel** – du siehst sie bei der Gala, oben auf der Seite Auszeichnungen und im Spielerprofil (Historie › Auszeichnungen) jedes Preisträgers. In älteren Spielständen trug der Preis noch einen früheren Namen; gespeicherte Nachrichten werden beim Laden umbenannt.
-Am **20. Dezember** hält der Zeitlauf an: Bei einer **Gala** (bis 2009 und ab 2016 in Paris, 2010–2015 in Zürich) wird der beste Spieler des **Kalenderjahres** geehrt – erst Platz 3, dann Platz 2, dann der Sieger mit dem Kristallstern, danach die Plätze 4 bis 10.
+Am **20. Dezember** hält der Zeitlauf an: Bei einer **Gala** (bis 2009 und ab 2016 in Paris, 2010–2015 in Zürich) wird der beste Spieler des **Kalenderjahres** geehrt. Die Gala öffnet als Fenster und läuft in **acht Akten** ab: Vorhang auf, die zehn Nominierten, die Plätze 10 bis 4 mit den Punkten der Jury, drei Finalisten als Umrisse, Platz 3, das Finale zu zweit, der Umschlag und zuletzt der Sieger mit dem Kristallstern; das Endbild zeigt das Treppchen und die ganze Rangliste. Klick, Leertaste oder Enter gehen einen Schritt weiter, **Überspringen** zeigt sofort das Ergebnis.
+- **Je Epoche anders:** 1975–1989 als **Sonderheft** einer Fußballzeitschrift auf dem Schreibtisch (Rangliste wird von unten aufgedeckt, dann die Titelseite), 1990–2006 als **Fernseh-Gala** mit Vorhang, ab 2007 als **Show** mit Nebel und Scheinwerfern.
 - **Wer ist wählbar?** Bis **1994** nur Spieler mit europäischer Staatsangehörigkeit bei europäischen Vereinen („Europas Fußballer des Jahres“), ab **1995** alle Spieler europäischer Vereine, ab **2007** Spieler aller Ligen weltweit („Weltfußballer des Jahres“) – im Spiel sind die europäischen Ligen simuliert.
 - **Kalenderjahr:** Rückrunde der abgelaufenen Saison (halb gewichtet) plus Hinrunde der laufenden Saison, alle Wettbewerbe. Mindestens 10 Spiele.
 - **Wertung:** 1,9 × (Notenschnitt − 4,2), Klasse (Stärke über 70), Tore und Vorlagen je Spiel (Sturm am stärksten gewichtet), Spiele zu null für Torwart und Abwehr, dazu **Titel**: Landesmeister-Cup 2 Punkte, Pokalsieger-Cup 1, Europa-Pokal 0,8, Meisterschaft 1, Pokal 0,5. Unter 20 Spielen gibt es anteilig weniger.
@@ -871,7 +877,7 @@ Jeder Spieler gehört einer Gruppe an: **Führungskreis**, **Sprachgruppen** (ab
   - **Was bedrückt dich?** – für Unzufriedene, Außenseiter und Streithähne; Loyale und Familienmenschen öffnen sich.
   - **Wir planen langfristig mit dir** – bei Vertragsende in höchstens 18 Monaten oder Unzufriedenheit: Loyale glauben dir, je nach deiner Glaubwürdigkeit (Vertragszufriedenheit +5); Geldbewusste wollen ein Angebot sehen.
   - **Führungsrolle** – für einflussreiche Spieler: gelingt es, steigt seine Moral und die Teamstimmung leicht.
-- **Mannschaftssitzung** (alle 14 Tage): „Aufbauen“ hilft bei gedrückter Stimmung, wenn die Führungsspieler mitziehen; „Klartext“ wirkt in der Krise bei professionellen Mannschaften, nach Siegen kommt er schlecht an. Zu viele Sitzungen schaden.
+- **Mannschaftsversammlung** (alle 14 Tage, Kabine › Maßnahmen): Der Anlass bestimmt die Themen. **In der Krise** (drei Niederlagen in Folge, vier Spiele ohne Sieg oder Stimmung im Keller): Zusammenhalt beschwören (wirkt, wenn die Führungsspieler mitziehen), Klartext reden (wirkt bei professionellen Mannschaften, kränkt Empfindliche), Schuld auf dich nehmen (sicher, kleiner Schub) oder kleine Ziele setzen. **Vor einem wichtigen Spiel** (Europapokal, Landespokal ab Viertelfinale, Derby, Spitzenspiel, Kellerduell, bis vier Tage vorher): einschwören (junge, nervöse Teams kann es lähmen), Ruhe ausstrahlen, an große Abende erinnern (zieht nur mit Titeln) oder eine Sonderprämie versprechen (ein Wochengehalt der Mannschaft). Gelingt es, steigt die Teamstimmung, und vor einem wichtigen Spiel bringt die Mannschaft in genau diesem Spiel etwas mehr auf den Platz. **Ohne Anlass** wirkt eine Versammlung nur halb so stark, Klartext versteht dann kaum einer. Wie es ankommt, siehst du an der Körpersprache der Spieler, nicht an Zahlen. Der Co-Trainer meldet sich im Newscenter, wenn eine Versammlung sinnvoll wäre. Zu viele Versammlungen nutzen sich ab.
 - **Teamevent** (alle 30 Tage, kostet Geld): je nach Epoche Kegelabend, Dampferfahrt, Kartbahn, Hochseilgarten, Kurztrip. Hebt Stimmung und Zusammenhalt, Außenseiter kommen ins Gespräch. Ohne Geld auf dem Konto gibt der Vorstand nichts frei.
 - **Kapitän und Mannschaftsrat** (bis zu drei Spieler): stärkt Einfluss und Moral der Gewählten. Wer die Binde verliert, ist enttäuscht; ein Kapitän ohne Rückhalt in der Kabine ist umstritten.
 
@@ -886,7 +892,7 @@ Die Mannschaft kennt das Saisonziel des Vorstands. Ab etwa dem vierten Spieltag 
 - **Besser als erwartet** hebt die Stimmung etwas (bis +6).
 
 ## Ohne Eingreifen
-Die Kabine läuft meist von selbst ordentlich – an etwa jedem 15. bis 25. Tag ist die Stimmung aber schlecht (unter 35), in Spielzeiten mit klar verfehltem Saisonziel etwa dreimal so oft. Mit Gesprächen (vor allem mit den Führungsspielern), gut dosierten Sitzungen und Teamevents kannst du das deutlich abfedern. Krisen entstehen vor allem durch Niederlagenserien, Tabellendruck, viele Neuzugänge mit Sprachproblemen, unzufriedene Stammkräfte auf der Bank und Konflikte. Steckt die Stimmung gut drei Wochen unter 35, raufen sich die Spieler selbst zusammen (mit einem anerkannten Kapitän stärker, je tiefer die Krise und je kürzer die letzte Aussprache zurückliegt, desto deutlicher) – eine Dauerkrise gibt es also nicht, aber schneller geht es mit dir. Eingreifen hilft spürbar – ständiges Eingreifen nutzt sich ab.
+Die Kabine läuft meist von selbst ordentlich – an etwa jedem 15. bis 25. Tag ist die Stimmung aber schlecht (unter 35), in Spielzeiten mit klar verfehltem Saisonziel etwa dreimal so oft. Mit Gesprächen (vor allem mit den Führungsspielern), gut dosierten Versammlungen und Teamevents kannst du das deutlich abfedern. Krisen entstehen vor allem durch Niederlagenserien, Tabellendruck, viele Neuzugänge mit Sprachproblemen, unzufriedene Stammkräfte auf der Bank und Konflikte. Steckt die Stimmung gut drei Wochen unter 35, raufen sich die Spieler selbst zusammen (mit einem anerkannten Kapitän stärker, je tiefer die Krise und je kürzer die letzte Aussprache zurückliegt, desto deutlicher) – eine Dauerkrise gibt es also nicht, aber schneller geht es mit dir. Eingreifen hilft spürbar – ständiges Eingreifen nutzt sich ab.
 
 ## KI-Vereine
 Bei den anderen Vereinen folgt die Stimmung den letzten Ergebnissen; die Moral ihrer Spieler wandert wöchentlich in diese Richtung (Stammkräfte ohne Einsätze und Unzufriedene eine Stufe tiefer).
@@ -1154,6 +1160,47 @@ Die Behandlung hängt vom Jahr ab:
 - **Früher zurückholen:** Bei langen Ausfällen fragt er kurz vor Ende der Reha, ob der Spieler früher zurück soll – das spart Tage, macht einen Rückfall aber fast doppelt so wahrscheinlich.
 - Medizinisches Personal, Mediziner im Trainerteam und das Reha-Zentrum senken das Risiko und verkürzen die Reha.
 - Im Spielerprofil (Reiter **Details**) stehen Diagnose, Behandlung, Rückkehr und Rückfallgefahr sowie alle Verletzungen der Karriere.`,
+  },
+  {
+    id: 'medical-check',
+    category: 'condition',
+    title: 'Medizincheck vor dem Transfer',
+    keywords: ['medizincheck', 'medizinischer test', 'transfer', 'arzt', 'mrt', 'kernspin', 'röntgen', 'rückfall', 'verletzungsanfällig', 'ablöse nachverhandeln'],
+    body: `## Wann
+Hast du dich mit dem abgebenden Verein auf die Ablöse geeinigt, untersucht dein medizinischer Stab den Spieler, bevor du mit ihm über den Vertrag sprichst (bei ablösefreien Wechseln gleich zu Beginn). Am Verhandlungstisch ist das der Schritt **Medizincheck** zwischen „Verein“ und „Spieler“.
+
+## Was der Arzt findet
+Wie gründlich untersucht wird, hängt von der Zeit ab:
+| Zeit | Untersuchung |
+|---|---|
+| 1975–1982 | Der Vereinsarzt schaut kurz drauf: abhören, Blutdruck, Gelenke abtasten. |
+| 1983–1999 | Gründliche Untersuchung mit Röntgen und Ultraschall. |
+| 2000–2011 | Kernspintomografie (MRT) der belasteten Gelenke, Laktattest. |
+| ab 2012 | Komplettcheck: MRT, Herzultraschall und EKG, Bewegungsanalyse, Krankenakte. |
+Ab 2000 braucht die volle Technik einen eigenen **Mannschaftsarzt**, sonst untersucht eine Klinik eine Stufe einfacher. Das Fachwissen **Medizin** deines Stabs macht jede Stufe etwas treffsicherer.
+
+Eine aktuelle Verletzung sieht jeder Arzt. Was nicht ausgeheilt ist (ein drohender Rückfall), ein schwerer Folgeschaden und die verdeckte **Verletzungsanfälligkeit** findet 1975 kaum jemand, heute fast immer. Übersehenes bleibt im Spieler – es kann dich später erwischen.
+
+## Deine Entscheidung
+- **Weiter zum Spielergespräch:** Der Transfer läuft normal weiter.
+- **Ablöse nachverhandeln:** Nur bei bedenklichem Befund, ein Versuch. Je nach Schwere senkt der Verein die Ablöse um 12 oder 25 % – harte Verhandler lehnen eher ab.
+- **Transfer abbrechen:** Das Gespräch endet.`,
+  },
+  {
+    id: 'opponent-report',
+    category: 'tactics',
+    title: 'Gegnerbericht',
+    keywords: ['gegnerbericht', 'gegner', 'scout', 'gegnerbeobachter', 'videoanalyse', 'videoanalyst', 'datenanalyst', 'spielanalyst', 'nächstes spiel', 'vorschau'],
+    body: `## Wo
+In der Vorschau **Nächstes Spiel** öffnet der Knopf **Gegnerbericht** ein Blatt über den kommenden Gegner. Esc oder „Zurück zur Vorschau“ schließt es wieder.
+
+## Was drinsteht – je nach Zeit und Stab
+| Bericht | Wann | Inhalt |
+|---|---|---|
+| Notiz von der Tribüne | bis 1992 (und später ohne Analysten) | Ein Spiel gesehen (mit Gegnerbeobachter zwei). Formation nur „vermutlich“, zwei gefährliche Spieler in Worten, Spielweise. Mit Gegnerbeobachter auch die Schwachstelle. |
+| Videoanalyse | ab 1993 mit Videoanalyst oder Spielanalyst | Drei bis vier Spiele auf Video: sichere Formation, Stärken der drei gefährlichsten Spieler, Schwachstelle, Standards, Empfehlung. |
+| Datenbericht | ab 2013 mit Datenanalyst oder Spielanalyst | Dazu Zahlen: Pressinghöhe, Abwehrlinie in Metern, Flügelspiel, lange Bälle, Tore und Gegentore je Spiel, Saisonwerte der Spieler. |
+Das Fachwissen **Analyse** deines Stabs entscheidet, wie oft die Formation auf der Tribüne stimmt, wie genau die Zahlen sind und wie viel im Bericht steht. Der Bericht ist eine Hilfe für deine Aufstellung und Taktik, er verändert das Spiel selbst nicht.`,
   },
   {
     id: 'training-fitness',
@@ -1760,6 +1807,7 @@ Jede Mannschaft hat eine Taktik „im Kopf“: die Anweisungen, die sie eingeüb
   },
   HARMONY_WIKI,
   DELEGATION_WIKI,
+  MANAGER_SKILLS_WIKI,
   ROLES_WIKI,
   INVESTORS_WIKI,
   AI_JUDGEMENT_WIKI,
@@ -1823,8 +1871,8 @@ Den vollen Ticker behält der Spielstand für die **letzten zehn eigenen Spiele*
 Wechsel, Umstellungen und Ansprachen laufen über einen eigenen Bildschirm. Er öffnet sich über **Wechsel / Taktik** (oben rechts) bzw. die Knöpfe **Aufstellung, Taktik, Anweisungen**, zur **Halbzeit** und wenn eine Option das Spiel anhält. Das Spiel steht so lange still; alles ist ein Entwurf und gilt erst mit **Bestätigen** (Abbrechen verwirft ihn).
 - **Aufstellung:** links die Spielerliste (Startelf und Bank mit Note, Stärke auf der Position, Fitness, Energie, Form, Moral und Potenzial-Einschätzung der Scouts), rechts das **Spielsystem** mit Formationswahl und dem Feld mit Gesichtern und „Position | Stärke“, die Bank daneben. Wechseln oder Positionen tauschen: zwei Spieler nacheinander anklicken (Liste oder Feld, auf dem Feld auch am Kopf) oder per **Ziehen & Ablegen** – zwischen Liste, Feld und Bank in jeder Richtung (Escape bricht ab). Ein Bankspieler auf einem Platz bedeutet eine Einwechslung; umgekehrt kommt ein Feldspieler nur per Wechsel auf die Bank – zieh ihn direkt auf den Bankspieler, der für ihn kommt (grün „rein“, der Ausgewechselte rot „raus“). Eine neue Formation verteilt deine Elf nach Eignung auf die Positionen. **Mannschaftsstärke** und **verbleibende Wechsel** rechnen sofort mit. Wechsel je nach Epoche: **2** (bis 1994), **3** (ab 1995), **5** (ab 2020).
 - **Taktik öffnen:** dieselben Wahl-Boxen wie auf der Taktik-Seite, **nur für dieses Spiel** – deine gespeicherte Taktik bleibt unverändert. Reiter **Mannschaft**: Ausrichtung, Einsatz, Aufbau, Tempo, Breite, Pressing, Abwehrlinie und der **Gegenspieler im Fokus** (aus den Gegnern auf dem Platz). Reiter **Einzelne Spieler**: Spieler wählen, dann Rolle und Einzelanweisungen.
-- **Halbzeitansprache** (nur in der Pause): Loben, ruhig analysieren oder Kabinenpredigt, daneben die Statistik zur Pause. Lob hilft bei Führung, eine Predigt bei Rückstand; falscher Ton kann schaden. Die Wirkung in Prozent steht im Artikel *Seitenlinie*.
-- **Spielergespräche:** ein kurzes Wort an einzelne Spieler, einmal je Halbzeit. **Loben** stärkt Spieler, die gut spielen; **Mehr fordern** weckt schwache, kränkt aber starke; **Beruhigen** hilft Verwarnten und Nervösen. Die Wirkung ist klein (rund ±1–2 % Tagesleistung).
+- **Kabinenansprache** (nur in der Pause, eigener Schritt nach „Aufstellung & Taktik“): an die ganze Mannschaft (Mut machen, ruhig analysieren, Kabinenpredigt, loben, Druck rausnehmen), an Abwehr, Mittelfeld oder Angriff (Band auf dem Feld anklicken) und an einzelne Spieler – die Botschaften sind große Knöpfe zum Drücken. Nach „Ansprache halten“ zeigt dieselbe Seite die Körpersprache der Spieler und die Stimmung in der Kabine, ohne Zahlen. Lob hilft bei Führung, Mut und Predigt bei Rückstand; falscher Ton kann schaden. Die Wirkung in Prozent steht im Artikel *Seitenlinie*.
+- **Spielergespräche:** ein kurzes Wort an einzelne Spieler, einmal je Halbzeit. **Loben** stärkt Spieler, die gut spielen; **Mehr fordern** weckt schwache, kränkt aber starke; **Beruhigen** hilft Verwarnten und Nervösen; **Mut machen** hilft Verunsicherten. Die Wirkung ist klein (rund ±1–2 % Tagesleistung).
 
 ## Aufwärmen
 Ein Klick auf das Lauf-Symbol in der Bank schickt einen Ersatzspieler zum Aufwärmen („Alle Spieler aufwärmen“, „Aufwärmen abbrechen“). Nach **drei Minuten** ist er warm: Eingewechselt bringt er etwas mehr Kraft mit (+4) und kommt schneller ins Spiel (+1 % Tagesleistung). Wer länger als zehn Minuten an der Linie läuft, verliert langsam etwas Kraft.
@@ -1845,6 +1893,7 @@ Der Kommentar wird aus einer Grammatik mit vielen ineinander verschachtelten Bau
   PLAYER_INSTR_WIKI,
   OPP_FOCUS_WIKI,
   SIDELINE_WIKI,
+  ACHIEVEMENTS_WIKI,
   PRESSCONF_WIKI,
   FAMILIES_WIKI,
   ALBUM_WIKI,
@@ -2271,11 +2320,13 @@ Eine Person ist nicht auf einen Beruf festgelegt. Jede **Stelle** gewichtet ande
 
 Richtwerte: ab 88 herausragend, ab 80 sehr gut, ab 72 gut, ab 62 ordentlich, ab 50 ausreichend, darunter ungeeignet.
 
+Die Zahl, die du siehst, ist genau der Wert, mit dem das Spiel rechnet – es gibt keine versteckte zweite Skala. Die Wirkung wächst dabei nicht gleichmäßig: Eine Kraft mit 84 bringt etwa doppelt so viel wie eine mit 65, und unter 50 kommt kaum noch etwas an. Lernen im Beruf geht in kleinen Schritten mit Nachkommastellen voran; angezeigt wird gerundet.
+
 ## Laufbahn
 - **Lernen im Beruf:** Jede Fähigkeit hat einen erreichbaren Höchststand. Wer angestellt ist, nähert sich ihm an – die Fähigkeiten der eigenen Stelle schneller, bei sportlichem Erfolg schneller, in jungen Jahren deutlich schneller als mit Mitte 50. Wer lange ohne Stelle ist, rostet ein; ab 60 lässt jeder nach.
 - **Aussicht:** „viel Luft nach oben“, „kann noch zulegen“ oder „ausgereift“ sagt, wie weit jemand in einer Stelle noch kommen kann. Bei eigenen Leuten zeigt ein Strich im Balken, wie weit die Fähigkeit reicht.
 - **Fortbildung** (drei Monatsgehälter, einmal im Jahr): bringt den Methodenstand auf heute und die Fähigkeiten der Stelle ein Stück voran.
-- **Methodenstand:** Nach acht Jahren ohne Fortbildung verliert die Arbeit spürbar an Wirkung.
+- **Methodenstand:** Nach acht Jahren ohne Fortbildung verliert die Arbeit spürbar an Wirkung: Jedes weitere Jahr kostet 2,5 % des Abstands über 49, höchstens ein gutes Drittel (Lernfreudige höchstens 5 %).
 - **Versetzen:** Eigene Leute kannst du auf eine andere, freie Stelle setzen – etwa den Jugendtrainer zum Co-Trainer befördern oder den Co-Trainer zum Cheftrainer. Das Gehalt sinkt dabei nie; verlangt die neue Stelle mehr, steigt es.
 - **Saisonende:** Du bekommst eine Übersicht, wessen Eignung sich verändert hat. Mit spätestens 69 ist Schluss.
 
@@ -2747,6 +2798,14 @@ Jede Fläche ist ein eigener Vertrag mit Partner, Branche, Herkunftsland, Jahres
 | Digitalpartner | 2012 | Technologie, Streaming |
 | Ärmel | 2017/18 | vorher vermarktete die Liga den Ärmel |
 | Krypto/NFT | 2021–22 | Einbruch nach der FTX-Pleite im November 2022 |
+
+## Zum Spielstart: alle Verträge offen
+
+Dein Vorgänger hat alle Werbeflächen vergeben – du übernimmst diese Verträge. Bis zum **31. August** des Startjahres (mindestens 45 Tage) darfst du über **jeden** davon neu verhandeln. Darauf weist dich zum Start eine Nachricht hin.
+
+- **Neu verhandeln:** Jeder bisherige Partner hat ein Angebot hinterlegt (Zusatz „Neuverhandlung“). Annehmen oder am Verhandlungstisch nachbessern – die neuen Bedingungen gelten **sofort**, nicht erst ab der nächsten Saison.
+- **Neu vergeben:** Ein übernommener Vertrag lässt sich in dieser Zeit **ohne Ablöse** auflösen. Danach melden sich neue Interessenten für die freie Fläche.
+- **Nichts tun:** Die Verträge laufen einfach weiter. Nach der Startphase gelten sie wie unterschrieben, eine Auflösung kostet wieder den halben Restwert.
 
 Namensrechte am Stadion (ab 2000) verkaufst du im Reiter **Namensrechte**. Rechtsform & Investor stehen unter Verein › Verein, Lizenz & Schulden sowie Kredite, Bonität, Fan-Anleihe und Börsengang unter Finanzen › Kredite, die Einnahmen und Ausgaben der letzten Jahre unter Finanzen › Bilanz.
 
@@ -4877,7 +4936,7 @@ Unter den Werbereglern zeigt der Bereich drei zusätzliche Karten des Finanzsyst
     id: 'calendar-overview',
     category: 'calendar',
     title: 'Kalender & planbare Aktivitäten',
-    keywords: ['kalender', 'monat', 'aktivität', 'trainingslager', 'freundschaftsspiel', 'teambuilding', 'planen', 'freie tage', 'kollision', 'kalenderstreifen', 'zeitlauf', 'pause', 'termine', 'liste', 'raster', 'saisonende', 'hallenturnier', 'trophäe', 'benefizspiel', 'abschiedsspiel', 'jugendsichtung', 'sichtungstag', 'sponsorentermin', 'fanclub', 'fanclubbesuche', 'karriereende', 'sättigung'],
+    keywords: ['kalender', 'monat', 'aktivität', 'trainingslager', 'freundschaftsspiel', 'teambuilding', 'planen', 'freie tage', 'kollision', 'kalenderstreifen', 'zeitlauf', 'pause', 'termine', 'liste', 'raster', 'saisonende', 'hallenturnier', 'trophäe', 'benefizspiel', 'abschiedsspiel', 'jugendsichtung', 'sichtungstag', 'sponsorentermin', 'fanclub', 'fanclubbesuche', 'karriereende', 'sättigung', 'sommertournee', 'tournee', 'asienreise', 'antrittsgeld', 'weihnachtsfeier', 'weihnachten'],
     body: `## Kalenderstreifen während des Zeitlaufs
 Einen festen Kalenderstreifen oben auf den Seiten gibt es nicht mehr – die Seiten nutzen die volle Höhe. Sobald du
 **Weiter** drückst (oder die **Leertaste**), blendet sich in der Bildschirmmitte ein Streifen mit **11 Tagen** ein:
@@ -4915,9 +4974,10 @@ Spiele und Spielfeste deiner **Jugendmannschaften**, **Vertragsenden** im Kader 
 
 **Ein Klick** auf einen Tag oder Termin springt zur passenden Seite: Spielplan, Pokal, International, Transfermarkt,
 Kader (Bewertung), Trainingslager, Halle, Auszeichnungen, Budget, Jugendwettbewerbe, Verträge oder Briefing.
-## Planen: acht Kacheln
-Rechts neben dem Kalender liegen acht Kacheln mit Foto: **Freundschaftsspiel**, **Trainingslager**, **Teambuilding**,
-**Benefizspiel**, **Abschiedsspiel**, **Jugendsichtungstag**, **Sponsorentermin** und **Fanclubbesuche**. Jede zeigt in einer
+## Planen: zehn Kacheln
+Rechts neben dem Kalender liegen zehn Kacheln mit Foto: **Freundschaftsspiel**, **Trainingslager**, **Teambuilding**,
+**Benefizspiel**, **Abschiedsspiel**, **Jugendsichtungstag**, **Sponsorentermin**, **Fanclubbesuche**, **Sommertournee** und
+**Weihnachtsfeier**. Jede zeigt in einer
 Zeile, was gerade gilt (geplant am …, schon gelaufen, noch offen), und öffnet mit **Planen** ein Fenster fester Größe.
 Geplantes lässt sich bis zum Tag selbst **stornieren** (Kosten werden erstattet). Jeder Termin braucht **freie Tage** –
 kein Spiel und kein anderer Termin. Im Monatsblatt sind eigene Spiele dunkelblau, belegte Tage grau; dein Zeitraum ist
@@ -4950,13 +5010,35 @@ Kalenderleiste. Alle geplanten Termine stehen danach im Kalender.
   entscheidest, wer in die Akademie kommt. Ist im Januar noch nichts geplant, erinnert dich der Jugendleiter.
 - **Sponsorentermin:** links sagen deine Partner (Ausrüster, Trikot, Bande, Regional), wie zufrieden sie sind; rechts wählst
   du die Art (Empfang im Stadion, Golfturnier, Gala-Abend mit Mannschaft) und bis zu vier Spieler. Danach melden sich neue
-  Interessenten, bestehende Partner fühlen sich betreut. Unten links zeigt **Was ein Termin bringt** die Bekanntheit des
-  Vereins (regional/national), die freien Werbeflächen und im Vergleich ohne Termin, Empfang, Golf und Gala in Worten statt Zahlen: neue Interessenten
-  (nur bei freien Flächen; ab drei Spielern eine mehr), höheren Angebotswert, Zuwachs an Bekanntheit und Kosten.
+  Interessenten, bestehende Partner fühlen sich betreut. Oben links zeigt ein Foto in Worten, was die gewählte Art bringt
+  (neue Interessenten nur bei freien Werbeflächen, ab drei Spielern mehr; Angebote minimal höher bis höher; Bekanntheit
+  steigt leicht bis deutlich), darunter Bekanntheit und freie Flächen und deine Partner mit ihrer Stimmung (das Zitat
+  erscheint beim Zeigen auf die Zeile).
   Einmal pro **Saison**; im Januar erinnert der kaufmännische Leiter.
 - **Fanclubbesuche:** zwei bis fünf Spieler fahren zu Fanclubs der Region. An diesem Tag fällt das Training aus (Frische +3),
   die Fans danken es mit Stimmung und Treue. Abends zeigt ein Bericht, wo jeder war, wie es ihm gefiel (Moral) und was die
   Fans angesprochen haben – Lob wie Kritik.
+- **Sommertournee:** einmal pro Saison in der Vorbereitung (ab Saisonstart bis eine Woche vor dem ersten Pflichtspiel).
+  Am 1. Juli melden sich die Veranstalter; wer einlädt, hängt von **Epoche** und **Ruf** ab: die **Provinztour** bei
+  Amateurvereinen gibt es für jeden (später „Tour durch die Region“, ab 2005 „Fan-Tour“), ab Ruf 52 ein **Turnier im
+  Nachbarland**, ab 58 die **Nordlandreise** (bis 1999), ab 68 das **Einladungsturnier an der Küste** gegen Spitzenvereine
+  mit Pokal, für die Großen die **Amerika-Reise** (1975–1984), die **Fernost-Reise** (1978–1994), die **USA-Tour** (ab 1994),
+  die **Asienreise** (ab 1995) und das **Turnier am Golf** (ab 2008). Das **Antrittsgeld** richtet sich nach dem Umsatz des
+  Vereins und seiner Zugkraft und kommt am letzten Tag. Dagegen stehen **Risiken**: höhere Verletzungsgefahr (Holperplätze
+  bei Amateuren, harte Gegner, Hitze), **Reisemüdigkeit** (lange Flüge, Zeitverschiebung, Frische sinkt) und Zwischenfälle –
+  der Veranstalter zahlt nicht alles, ein Spiel fällt aus, die Fans daheim kritisieren die Kommerzreise (ab 2010 bei Fernreisen),
+  ein Spieler fällt negativ auf. Es kann auch gut laufen: ausverkaufte Spiele bringen einen Aufschlag, beim Küstenturnier
+  winkt der Turniersieg. Immer steigen Zusammenhalt, Spielpraxis und – bei Auslandsreisen – das Ansehen im Ausland.
+  Abenteuerlustige Spieler genießen weite Reisen, Familienmenschen vermissen ihre Familie.
+- **Weihnachtsfeier:** einmal pro Saison zwischen 1. und 23. Dezember. Der **Ort** passt zur Epoche: vom Vereinsheim mit
+  Familien und dem Gasthaus mit Kegelbahn über das Festessen mit Kabarett bis zur Eventlocation und der Party im Club. Dazu
+  gibt es immer die **Feier mit den Fans** (Festzelt mit den Fanclubs, später Fan-Weihnachtsfeier, ab 2003 Weihnachtssingen im
+  Stadion) mit **Erlös** und mehr Fan-Stimmung. Als **Gäste** kommen Familien (halbieren die Gefahr eines Ausrutschers) und
+  Sponsoren (fühlen sich eingebunden, sind aber dabei, wenn etwas schiefgeht). Je wilder die Feier, desto mehr Stimmung und
+  Zusammenhalt – und desto größer die Gefahr, dass ein Spieler in die **Zeitung** kommt (früher Lokalzeitung, dann
+  Boulevardpresse, ab 2008 Handyvideo, ab 2014 soziale Medien). Dann entscheidest du im Postfach: **Geldstrafe**, **Gespräch
+  unter vier Augen** oder **eine Woche suspendieren**. Eine professionelle Mannschaft feiert ruhiger. Ist am 1. November
+  noch nichts geplant, fragt der Mannschaftsrat nach.
 
 ## Karriereende ankündigen
 Spieler ab 31, deren Vertrag in der laufenden Saison endet, kündigen zwischen Oktober und April manchmal ihr **Karriereende**
@@ -4972,7 +5054,8 @@ unteren Ligen), Pokal, Henkelpokal, Pokal der Pokalsieger, Europa-Pokal oder die
 - **Kosten** werden **sofort bei der Planung** vom Vereinskonto gebucht (ära-gerecht skaliert); Erlöse (Testspiel,
   Abschiedsspiel) kommen am Tag selbst.
 - Die **Wirkung** tritt am letzten Tag des Termins ein (Tagesablauf \`processDay\` in game/day.ts); Teambuilding und
-  Fanclubbesuche halten dafür mit einem Ergebnisfenster an, die übrigen melden sich als Nachricht.
+  Fanclubbesuche, Sommertournee und Weihnachtsfeier halten dafür mit einem Ergebnisfenster an, die übrigen melden sich als
+  Nachricht.
 - Alle Datumsberechnungen laufen in **UTC**.
 
 Zugesagte Hallenturniere (Einladungen in der Zentrale, Seite Halle) und gebuchte Lager erscheinen im Kalender als belegte Tage.`,

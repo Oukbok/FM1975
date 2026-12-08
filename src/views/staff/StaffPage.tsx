@@ -12,7 +12,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { onStaffPreset, takeStaffPreset } from './staffPreset';
 import { yearOf } from '../../engine/economy';
 import type { StaffMember } from '../../engine/staffPeople';
-import { type CoachSkill, staffValueOf } from '../../engine/staffSkills';
+import { type CoachSkill } from '../../engine/staffSkills';
 import type { Game } from '../../game/state';
 import { ensureStaff } from '../../game/staffGame';
 import { ensureStaffWorld, findPerson, staffMarket } from '../../game/staffWorld';
@@ -46,7 +46,7 @@ export function StaffPage({ g, scope, onChange }: { g: Game; scope: StaffScope; 
   const roles = useMemo(() => availableIn(scopeRoles(scope), year), [scope, year]);
   const rows = staffMarket(g, {
     role: f.role, onlyFree: f.emp === 'free', onlyEmployed: f.emp === 'employed', clubId: f.emp !== 'free' && f.club ? f.club : undefined, exPro: f.exPro || undefined, maxAge: f.maxAge || undefined, roles,
-    min: f.skill && f.minLvl ? { [f.skill as CoachSkill]: staffValueOf(f.minLvl) } : undefined,
+    min: f.skill && f.minLvl ? { [f.skill as CoachSkill]: f.minLvl } : undefined,
   });
   const shown = rows.slice(0, MARKET_ROWS);
 

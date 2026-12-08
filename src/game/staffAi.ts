@@ -70,15 +70,15 @@ export function staffIndex(g: Game): Map<string, StaffMember[]> {
 export const eraWeight = (year: number): number => 0.5 + 0.5 * clamp((year - 1975) / 35, 0, 1);
 
 /**
- * Anspruch eines KI-Vereins an seine Leute (Eignung 1–20): Ruf, dazu die Kasse
+ * Anspruch eines KI-Vereins an seine Leute (Eignung 1–99): Ruf, dazu die Kasse
  * (Schulden → sparen) und mit der Epoche ein größerer Abstand zwischen reich und klein.
  */
 export function aiStaffTarget(c: Club, year: number): number {
   const rep = c.reputation ?? 60;
-  let t = clubStaffTarget(c) + eraWeight(year) * (rep - 70) / 24;
+  let t = clubStaffTarget(c) + eraWeight(year) * (rep - 70) / 9.6;
   const bal = c.finances?.balance ?? 0;
-  if (bal < 0) t -= 1.5;
-  return clamp(t, 4, 18);
+  if (bal < 0) t -= 4;
+  return clamp(t, 45, 94);
 }
 
 /**
@@ -101,8 +101,8 @@ function pickFree(g: Game, w: StaffWorld, role: string, target: number, year: nu
     // Frühere Spieler deines Vereins warten im ersten Jahr auf dein Angebot.
     if (m.clubId || m.age >= 64 || (m.home === g.managedClubId && m.freeSince === year && !isSim(g))) continue;
     const fit = roleFit(m.skills, role, 1);
-    if (fit < 4) continue;
-    const sc = fit - Math.max(0, fit - target - 2) * 0.8 + rng() * 2.5 + (m.exPro ? m.exPro.s * 2 : 0);
+    if (fit < 45) continue;
+    const sc = fit - Math.max(0, fit - target - 5) * 0.8 + rng() * 6 + (m.exPro ? m.exPro.s * 5 : 0);
     if (sc > bs) { bs = sc; best = m; bf = fit; }
   }
   return best ? { m: best, fit: bf } : null;
@@ -137,17 +137,17 @@ export function aiFillClub(g: Game, w: StaffWorld, c: Club, mine: StaffMember[],
     if (!available(role, year)) continue;
     const cur = byRole.get(role);
     if (!aiWantsRole(c, role, year)) continue;
-    if (cur && (o.vacantOnly || cur.quality >= target - 3)) continue;
+    if (cur && (o.vacantOnly || cur.quality >= target - 7.5)) continue;
     let pick: { m: StaffMember; fit: number } | null = null;
     if (o.seed) {
       const m = makeOutsider(year, rng, role);
-      tuneTo(m, target + (rng() - 0.5) * 5);
+      tuneTo(m, target + (rng() - 0.5) * 12.5);
       w.people.push(m);
       pick = { m, fit: m.quality };
     } else {
       pick = pickFree(g, w, role, target, year, rng);
       if (o.poach && o.poach.left > 0 && KEY_ROLES.has(role) && (c.reputation ?? 60) >= 74) {
-        const better = poachFromSmaller(g, w, c, role, Math.max(pick?.fit ?? 0, cur?.quality ?? 0) + 3, year, rng);
+        const better = poachFromSmaller(g, w, c, role, Math.max(pick?.fit ?? 0, cur?.quality ?? 0) + 7.5, year, rng);
         if (better) { pick = better; o.poach.left--; payPoach(g, c, better.m, date); }
       }
       // Kaum jemand Brauchbares frei: ein neuer Quereinsteiger aus dem Beruf (der Markt wächst mit den Stellen).
@@ -155,16 +155,16 @@ export function aiFillClub(g: Game, w: StaffWorld, c: Club, mine: StaffMember[],
       // keinen deutlich Schwächeren und ersetzt einen zu schwachen, sondern holt jemanden auf seinem Niveau (sonst bremsen Nachbesetzungen
       // die Entwicklung ligaweit – Abgleich docs/research/balance-staff.md).
       const coach = COACH_ROLES.has(role);
-      if (!pick || pick.fit < Math.max(5, target - (coach ? 2.5 : 4))) {
+      if (!pick || pick.fit < Math.max(51, target - (coach ? 6 : 10))) {
         if (cur && !coach) continue;
         const m = makeOutsider(year, rng, role);
-        tuneTo(m, target - (coach ? rng() * 1.5 : 1 + rng() * 2.5));
+        tuneTo(m, target - (coach ? rng() * 4 : 2.5 + rng() * 6));
         w.people.push(m);
         w.cur.outsiders++;
         pick = { m, fit: m.quality };
       }
     }
-    if (cur && pick.fit <= cur.quality + 1) continue;
+    if (cur && pick.fit <= cur.quality + 2.5) continue;
     if (cur) freeUp(cur, year);
     take(pick.m, c, role, date, rng);
     // Startbesetzung: Die Leute sind schon länger im Verein (sonst gälten alle als „gerade erst gewechselt“).

@@ -1,8 +1,9 @@
 // =============================================================================
 // Wechsel-/Taktik-Bildschirm des Textmodus (Vorbild EA, Halbzeit-Bildschirm):
 // öffnet sich zur Halbzeit, über „Wechsel / Taktik“ oder wenn eine Option das
-// Spiel anhält. Reiter Aufstellung | Halbzeitansprache | Spielergespräche.
-// Alle Änderungen sind ein Entwurf und gelten erst mit „Bestätigen“.
+// Spiel anhält. Reiter Aufstellung | Spielergespräche. Zur Halbzeit drei Schritte
+// (Wahl Pascal 8.12.2026): Aufstellung & Taktik → Kabinenansprache (HalftimeTalkPage)
+// → So kommt es an (gleiche Seite, Wunsch Pascal 8.12.2026: Reaktionen dort, wo die Ansprache gewählt wurde). Alles ist Entwurf bis „Bestätigen“ bzw. „Ansprache halten“.
 // =============================================================================
 import { useState } from 'react';
 import ClubCrest from '../../../components/ClubCrest';
@@ -11,12 +12,13 @@ import type { MatchSim } from '../../../engine/match/sim';
 import type { Side } from '../../../engine/match/types';
 import { MENTALITY_LABEL, type Mentality } from '../../../engine/match/types';
 import { InfoTip } from '../../../ui/InfoTip';
-import { applyDraft, changeFormation, draftDiff, draftTeamStrength, initialDraft, moveSlot, positionAt, swap, type Draft } from './draft';
+import { applyDraft, changeFormation, draftDiff, draftTeamStrength, initialDraft, moveSlot, positionAt, swap, type Draft, type TalkOutcome } from './draft';
 import { PlayerTable } from './PlayerTable';
 import { FormationPick, SystemPitch } from './SystemPitch';
 import { DashBox, DashPage } from '../../../ui/DashPage';
 import { getFormation } from '../../../data/formations';
-import { HalftimeTalk, PlayerTalks } from './TalkTabs';
+import { PlayerTalks } from './TalkTabs';
+import { HalftimeTalkPage, type TalkTarget } from './HalftimeTalkPage';
 import { TacticPane } from './MatchTactics';
 import Select from '../../../ui/Select';
 import PlayerAvatar from '../../../components/PlayerAvatar';
@@ -24,14 +26,16 @@ import { DndGhost, useDnd } from '../useDnd';
 import { StopNotice } from './StopNotice';
 import type { StopReason } from '../board/stops';
 
-export type ChangesTab = 'aufstellung' | 'ansprache' | 'gespraeche';
+export type ChangesTab = 'aufstellung' | 'gespraeche';
 
-export function ChangesScreen({ sim, side, reason, halftime, initialTab, initialPane, autoSubs, onAutoSubs, onConfirm, onCancel, onPlayer }: {
+export function ChangesScreen({ sim, side, reason, halftime, initialTab, initialPane, autoSubs, onAutoSubs, onConfirm, onApply, onCancel, onPlayer }: {
   sim: MatchSim; side: Side; reason: StopReason | null; halftime: boolean;
   initialTab?: ChangesTab; initialPane?: 'system' | 'taktik';
   autoSubs: boolean; onAutoSubs: (v: boolean) => void;
   /** Entwurf anwenden (läuft über act → wird erzählt) und weiter. */
   onConfirm: (apply: () => void) => void;
+  /** Halbzeit: Entwurf anwenden und erzählen, ohne den Bildschirm zu schließen (danach „So kommt es an“). */
+  onApply: <T>(apply: () => T) => T;
   onCancel: () => void;
   onPlayer: (id: string) => void;
 }) {
@@ -40,10 +44,14 @@ export function ChangesScreen({ sim, side, reason, halftime, initialTab, initial
   const [pane, setPane] = useState<'system' | 'taktik'>(initialPane ?? 'system');
   const [sel, setSel] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [step, setStep] = useState<'lineup' | 'talk' | 'react'>('lineup');
+  const [target, setTarget] = useState<TalkTarget>({ kind: 'team' });
+  const [outcome, setOutcome] = useState<TalkOutcome | null>(null);
+  const ht = halftime && step !== 'lineup';
   const t = sim.team(side);
   const H = sim.home.club, A = sim.away.club;
   const [hs, as] = sim.score();
-  const upd = (f: (x: Draft) => void) => setD((x) => { const n = { ...x, tactics: { ...x.tactics }, talks: { ...x.talks } }; f(n); return n; });
+  const upd = (f: (x: Draft) => void) => setD((x) => { const n = { ...x, tactics: { ...x.tactics }, talks: { ...x.talks }, unitTalks: { ...x.unitTalks } }; f(n); return n; });
   const doSwap = (a: string, b: string) => {
     const n = { ...d, map: { ...d.map } };
     const err = swap(sim, side, n, a, b);
@@ -102,17 +110,40 @@ export function ChangesScreen({ sim, side, reason, halftime, initialTab, initial
         <button type="button" className="tm-cs-x" aria-label="Schließen ohne Änderungen" onClick={onCancel}><span aria-hidden>×</span></button>
       </div>
 
-      <div className="tm-cs-tabs" role="tablist">
-        <button role="tab" aria-selected={tab === 'aufstellung'} className={tab === 'aufstellung' ? 'on' : ''} onClick={() => setTab('aufstellung')}>Aufstellung</button>
-        {halftime && <button role="tab" aria-selected={tab === 'ansprache'} className={tab === 'ansprache' ? 'on' : ''} onClick={() => setTab('ansprache')}>Halbzeitansprache</button>}
-        <button role="tab" aria-selected={tab === 'gespraeche'} className={tab === 'gespraeche' ? 'on' : ''} onClick={() => setTab('gespraeche')}>Spielergespräche</button>
-        {reason ? <StopNotice reason={reason} /> : halftime && <StopNotice reason={{ kind: 'halftime', text: 'Zeit für die Kabinenansprache' }} />}
-      </div>
+      {halftime ? (
+        <div className="tm-cs-tabs ht-bar">
+          <div className="ht-steps">
+            <button type="button" className={step === 'lineup' ? 'on' : 'done'} disabled={step === 'react'} onClick={() => setStep('lineup')}>
+              {step === 'lineup' ? '1\u00a0 ' : <Icon name="check" size={18} />}Aufstellung &amp; Taktik
+            </button>
+            <button type="button" className={step === 'talk' ? 'on' : step === 'react' ? 'done' : ''} disabled={step === 'react'} onClick={() => setStep('talk')}>
+              {step === 'react' ? <Icon name="check" size={18} /> : '2\u00a0 '}Kabinenansprache
+            </button>
+            <span className={step === 'react' ? 'on' : ''}>3&nbsp; Zweite Halbzeit</span>
+          </div>
+          <span className="ht-lead">{step === 'lineup' ? 'Erst Aufstellung und Taktik, danach geht es in die Kabine.'
+            : step === 'talk' ? `${talkMoodLead(sim, side)} Was gibst du der Mannschaft mit? Die Ansprache wirkt in der zweiten Halbzeit.`
+            : 'Die Mannschaft hat zugehört. So kommt die Ansprache an, bevor es wieder rausgeht.'}</span>
+          {reason && step === 'lineup' && <StopNotice reason={reason} />}
+        </div>
+      ) : (
+        <div className="tm-cs-tabs" role="tablist">
+          <button role="tab" aria-selected={tab === 'aufstellung'} className={tab === 'aufstellung' ? 'on' : ''} onClick={() => setTab('aufstellung')}>Aufstellung</button>
+          <button role="tab" aria-selected={tab === 'gespraeche'} className={tab === 'gespraeche' ? 'on' : ''} onClick={() => setTab('gespraeche')}>Spielergespräche</button>
+          {reason && <StopNotice reason={reason} />}
+        </div>
+      )}
 
       <div className="tm-cs-body">
         {/* Wunsch Pascal: bis auf die Farben genau wie Aufstellung › Aufstellung – Kader | Aufstellung |
             rechte Spalte (System & Aufstellung, Taktik, Wechsel & Hinweise). */}
-        {tab === 'aufstellung' && (
+        {ht && (
+          <HalftimeTalkPage sim={sim} side={side} d={d} target={target} onTarget={setTarget} outcome={step === 'react' ? outcome : null}
+            onTeam={(k) => upd((x) => { x.talk = k; })}
+            onUnit={(u, k) => upd((x) => { if (k) x.unitTalks[u] = k; else delete x.unitTalks[u]; })}
+            onPlayerTalk={(id, k) => upd((x) => { if (k) x.talks[id] = k; else delete x.talks[id]; })} onPlayer={onPlayer} />
+        )}
+        {!ht && tab === 'aufstellung' && (
           <DashPage className="lu-page tm-lu">
             <DashBox title="Kader" rows={2} flush right={`${t.players.length} Spieler`}>
               <PlayerTable sim={sim} side={side} d={d} sel={sel} drag={drag} down={down} onPick={pick} onPlayer={onPlayer} />
@@ -157,19 +188,38 @@ export function ChangesScreen({ sim, side, reason, halftime, initialTab, initial
             </div>
           </DashPage>
         )}
-        {tab === 'ansprache' && <HalftimeTalk sim={sim} side={side} d={d} onChange={(v) => upd((x) => { x.talk = v; })} />}
-        {tab === 'gespraeche' && <PlayerTalks sim={sim} side={side} d={d} onChange={(id, k) => upd((x) => { if (k) x.talks[id] = k; else delete x.talks[id]; })} />}
+        {!ht && tab === 'gespraeche' && <PlayerTalks sim={sim} side={side} d={d} onChange={(id, k) => upd((x) => { if (k) x.talks[id] = k; else delete x.talks[id]; })} />}
       </div>
 
       <DndGhost drag={drag}>{ghost && <><PlayerAvatar player={ghost} club={t.club} size={54} /><span>{ghost.lastName}</span>
         {drag?.over === 'pitch' && (() => { const at = fieldPct(drag.x, drag.y); return at ? <span className="lu-live-pos">{positionAt(at.x, at.y)}</span> : null; })()}</>}</DndGhost>
       <div className="tm-cs-foot">
-        <span className="tm-dim">{ins.length ? `${ins.length} Wechsel geplant. ` : ''}Änderungen gelten erst mit „Bestätigen“.</span>
-        <button type="button" className="ms-btn ghost" onClick={onCancel}>Abbrechen</button>
-        <button type="button" className="b3 b3-primary tm-cs-ok" onClick={() => onConfirm(() => applyDraft(sim, side, d))}>
-          <Icon name="play" size={22} /> Bestätigen
-        </button>
+        {step === 'talk' ? <>
+          <span className="tm-dim">Ohne Auswahl sagst du nichts.</span>
+          <button type="button" className="ms-btn ghost" onClick={() => setStep('lineup')}>Zurück zur Aufstellung</button>
+          <button type="button" className="b3 b3-primary tm-cs-ok" onClick={() => { setOutcome(onApply(() => applyDraft(sim, side, d))); setStep('react'); }}>
+            <Icon name="megaphone" size={22} /> Ansprache halten
+          </button>
+        </> : step === 'react' ? <>
+          <span className="tm-dim">Die Wirkung zeigt sich erst auf dem Platz.</span>
+          <button type="button" className="b3 b3-primary tm-cs-ok" onClick={onCancel}>
+            <Icon name="play" size={22} /> Zweite Halbzeit anpfeifen
+          </button>
+        </> : <>
+          <span className="tm-dim">{ins.length ? `${ins.length} Wechsel geplant. ` : ''}Änderungen gelten erst mit „{halftime ? 'Ansprache halten' : 'Bestätigen'}“.</span>
+          <button type="button" className="ms-btn ghost" onClick={onCancel}>Abbrechen</button>
+          {halftime
+            ? <button type="button" className="b3 b3-primary tm-cs-ok" onClick={() => setStep('talk')}><Icon name="play" size={22} /> Weiter zur Kabinenansprache</button>
+            : <button type="button" className="b3 b3-primary tm-cs-ok" onClick={() => onConfirm(() => applyDraft(sim, side, d))}><Icon name="play" size={22} /> Bestätigen</button>}
+        </>}
       </div>
     </div>
   );
+}
+
+/** Erster Satz der Kabinenansprache: Spielstand aus eigener Sicht. */
+function talkMoodLead(sim: MatchSim, side: Side): string {
+  const [h, a] = sim.score();
+  const mine = side === 'home' ? h : a, theirs = side === 'home' ? a : h;
+  return mine > theirs ? `Deine Elf führt ${mine}:${theirs}.` : mine < theirs ? `Deine Elf liegt ${mine}:${theirs} zurück.` : `Es steht ${mine}:${theirs}.`;
 }

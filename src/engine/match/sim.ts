@@ -211,6 +211,9 @@ export class MatchSim {
     // Teamstimmung der Kabine (match/teamMood.ts): wirkt wie die Moral auf jeden Spieler (alle Duelle + Mannschaftsteile).
     const moodF = teamMoodFactor(club.dressingRoom?.mood);
     if (moodF !== 1) for (const m of ps) m.cond *= moodF;
+    // Mannschaftsversammlung vor genau diesem Spiel (game/teamMeeting.ts): Fokus wie die Tagesform.
+    const focus = club.dressingRoom?.focus;
+    if (focus && this.date && focus.date === this.date) for (const m of ps) m.cond *= focus.f;
     refreshSkills();
     const t = club.tactics;
     const xiIds = new Set(lu.xi.map((x) => x.p.id));
@@ -592,7 +595,7 @@ export class MatchSim {
   shoutsLeft(side: Side): number { return shoutsLeft(this, side); }
 
   /** Halbzeitansprache (wirkt in der zweiten Hälfte). */
-  teamTalk(side: Side, talk: TeamTalk): void {
+  teamTalk(side: Side, talk: TeamTalk): 'gut' | 'neutral' | 'schlecht' {
     const t = this.team(side);
     const [h, a] = this.score();
     const diff = side === 'home' ? h - a : a - h;
@@ -601,10 +604,16 @@ export class MatchSim {
     if (talk === 'loben') f = diff > 0 ? 1.02 : diff === 0 ? 1.01 : 0.985;
     if (talk === 'analyse') f = 1.012;
     if (talk === 'predigt') f = diff < 0 ? 1.035 : diff === 0 ? 1.01 : 0.98;
+    // Mut machen: richtet eine zurückliegende Elf auf, bei Führung eher überflüssig.
+    if (talk === 'mut') f = diff < 0 ? 1.028 : diff === 0 ? 1.01 : 0.995;
+    // Druck rausnehmen: hilft in engen, aufgeladenen Spielen; bei klarer Lage kaum.
+    if (talk === 'druck') f = this.pressureNow() > 0.5 || Math.abs(diff) <= 1 ? 1.016 : 1.002;
     t.talk = f + r;
     if (talk === 'predigt') for (const m of t.players) m.energy = Math.min(100, m.energy + 2);
     t.dirty = true;
-    this.emit('talk', { side, value: talk, detail: t.talk >= 1.02 ? 'gut' : t.talk < 0.995 ? 'schlecht' : 'neutral' });
+    const res = t.talk >= 1.02 ? 'gut' : t.talk < 0.995 ? 'schlecht' : 'neutral';
+    this.emit('talk', { side, value: talk, detail: res });
+    return res;
   }
 
   // ---------------------------------------------------------------------------

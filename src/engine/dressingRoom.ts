@@ -50,6 +50,8 @@ export interface DressingRoomState {
   talks?: Record<string, string[]>;
   /** Mannschaftssitzungen (Daten der letzten 120 Tage). */
   meetings?: string[];
+  /** Fokus aus einer Mannschaftsversammlung für genau ein Spiel (game/teamMeeting.ts; Match-Engine makeTeam). */
+  focus?: { date: string; f: number; label: string };
   /** Teamevents (Daten der letzten 180 Tage). */
   events?: string[];
   /** Seit wann die Stimmung in der Krise ist (unter 35). */

@@ -11,6 +11,7 @@ import { rawStandCaps } from '../../../engine/seating';
 import { SPONSOR_MAX_ROUNDS } from '../../../engine/sponsorNegotiation';
 import { slotMarketValue } from '../../../engine/sponsorship';
 import { currentNamingOffers } from '../../../game/clubBusiness';
+import { startPhaseUntil } from '../../../game/sponsorStart';
 import { exerciseOption, rejectSponsorOffer, signSponsorOffer, terminateDeal, terminationCost } from '../../../game/sponsorGame';
 import type { Game } from '../../../game/state';
 import type { Screen } from '../../../shell/navigation';
@@ -76,9 +77,9 @@ export function SponsorCard({ g, t, onClose, onOpen, onTalk, onTalkNaming, onAct
       <Frame logo={<SponsorLogo name={d.partner} industry={d.industry} year={Number(d.since.slice(0, 4))} />} kicker={def.name} title={d.partner} sub={meta(d)} onClose={onClose}
         actions={<>
           {canOpt && <button className="b3 b3-primary" onClick={() => done(exerciseOption(g, d.id), false)}>Option ziehen</button>}
-          {renew && <button className="b3" onClick={() => onOpen({ kind: 'offer', id: renew.id })}>Verlängerungsangebot</button>}
+          {renew && <button className="b3" onClick={() => onOpen({ kind: 'offer', id: renew.id })}>{renew.reopen ? 'Neu verhandeln' : 'Verlängerungsangebot'}</button>}
           {confirm
-            ? <><span className="sp3-confirm">Ablöse {fmtDM(cost)} zahlen?</span>
+            ? <><span className="sp3-confirm">{cost > 0 ? `Ablöse ${fmtDM(cost)} zahlen?` : 'Ohne Ablöse auflösen?'}</span>
               <button className="b3 b3-danger" onClick={() => done(terminateDeal(g, d.id))}>Ja, auflösen</button>
               <button className="b3" onClick={() => setConfirm(false)}>Nein</button></>
             : <button className="b3" onClick={() => setConfirm(true)}>Vertrag auflösen</button>}
@@ -93,6 +94,7 @@ export function SponsorCard({ g, t, onClose, onOpen, onTalk, onTalkNaming, onAct
             {bonusText(d.bonuses, year) && <KV k="Erfolgsprämien" v={bonusText(d.bonuses, year)} />}
             {d.next && <KV k="Ab nächster Saison" v={fmtDM(yearly(d.next.annualValue, year))} />}
             {d.legacy && <div className="dnote mt8">Aus einem älteren Spielstand übernommen.</div>}
+            {d.inherited && cost === 0 && <div className="dnote mt8">Vom Vorgänger übernommen. Bis zum {fmtD(startPhaseUntil(g) ?? '')} kannst du {renew?.reopen ? 'neu verhandeln oder ' : ''}den Vertrag ohne Ablöse auflösen und die Fläche neu vergeben.</div>}
           </div>
           <div>
             <div className="dsec">Klauseln</div>
@@ -106,7 +108,7 @@ export function SponsorCard({ g, t, onClose, onOpen, onTalk, onTalkNaming, onAct
             {obligations.some((o) => o.status === 'open') && <button className="dchip mt8" onClick={() => onGoto('trainingslager')}>Zum Trainingslager</button>}
           </div>
         </div>
-        <div className="dnote mt8">Auflösen kostet den halben Restwert als Ablöse. Danach melden sich neue Interessenten für die Fläche.</div>
+        {cost > 0 && <div className="dnote mt8">Auflösen kostet den halben Restwert als Ablöse. Danach melden sich neue Interessenten für die Fläche.</div>}
       </Frame>
     );
   }
@@ -117,7 +119,7 @@ export function SponsorCard({ g, t, onClose, onOpen, onTalk, onTalkNaming, onAct
     const def = SLOT_BY_ID[o.slot];
     const mood = o.interest >= 0.7 ? 'sehr interessiert' : o.interest >= 0.5 ? 'interessiert' : 'zurückhaltend';
     return (
-      <Frame logo={<SponsorLogo name={o.partner} industry={o.industry} year={year} />} kicker={`${o.renewal ? 'Verlängerung' : 'Angebot'} · ${def.name}`} title={o.partner} sub={meta(o)} onClose={onClose}
+      <Frame logo={<SponsorLogo name={o.partner} industry={o.industry} year={year} />} kicker={`${o.reopen ? 'Neuverhandlung' : o.renewal ? 'Verlängerung' : 'Angebot'} · ${def.name}`} title={o.partner} sub={meta(o)} onClose={onClose}
         actions={<>
           <button className="b3 b3-primary" onClick={() => done(signSponsorOffer(g, o.id))}>Annehmen</button>
           <button className="b3" onClick={() => { onTalk(o.id); onClose(); }}>Verhandeln</button>
@@ -127,7 +129,7 @@ export function SponsorCard({ g, t, onClose, onOpen, onTalk, onTalkNaming, onAct
         <div className="sp3-card-grid">
           <div>
             <KV k="Jahreswert" v={fmtDM(yearly(o.annualValue, year))} strong />
-            <KV k="Laufzeit" v={`${yearsText(o.years)}${o.renewal ? ' (ab nächster Saison)' : ''}`} />
+            <KV k="Laufzeit" v={`${yearsText(o.years)}${o.reopen ? ' (gilt sofort)' : o.renewal ? ' (ab nächster Saison)' : ''}`} />
             <KV k="Gültig bis" v={fmtD(o.until)} />
             <KV k="Sponsor" v={mood} />
             {bonusText(o.bonuses, year) && <KV k="Erfolgsprämien" v={bonusText(o.bonuses, year)} />}

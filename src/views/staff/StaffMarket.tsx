@@ -5,7 +5,7 @@
 // =============================================================================
 import { economyScale, yearOf } from '../../engine/economy';
 import { memberMonthlySalary } from '../../engine/staffPeople';
-import { type CoachSkill, roleName, SKILL_GROUPS, SKILL_LABEL, staffLevel } from '../../engine/staffSkills';
+import { type CoachSkill, roleName, SKILL_GROUPS, SKILL_LABEL } from '../../engine/staffSkills';
 import type { Game } from '../../game/state';
 import type { MarketRow } from '../../game/staffWorld';
 import { demandOf, moveBlocker } from '../../game/trainerTeam';
@@ -93,7 +93,7 @@ export function MarketTable({ g, rows, role, selId, onSelect, onTalk, employed }
         </thead>
         <tbody>
           {rows.map(({ m, fit, role: r }) => {
-            const lvl = staffLevel(fit);
+            const lvl = Math.round(fit);
             const block = moveBlocker(g, m, r);
             const moves = !block;
             return (

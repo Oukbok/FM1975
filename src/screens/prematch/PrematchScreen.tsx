@@ -24,6 +24,8 @@ import { cityPhoto } from '../../data/prematchImages';
 import { PrematchFacts, PrematchHistory } from './PrematchFacts';
 import { PrematchMap } from './PrematchMap';
 import { PrematchStage } from './PrematchStage';
+import { OppReportSheet } from './OppReportSheet';
+import { buildOppReport } from '../../game/oppReport';
 import Select from '../../ui/Select';
 import { WeatherGlyph } from '../../components/WeatherGlyph';
 import { effectiveFormation } from '../../components/lineup/lineupOps';
@@ -41,6 +43,12 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const d = useMemo(() => buildPrematch(g, info), [g, info.matchId]);
   const [quick, setQuick] = useState<QuickLineup>('keep');
+  // Gegnerbericht je Epoche (game/oppReport.ts): Blatt über dem Fensterinhalt.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const report = useMemo(() => buildOppReport(g, d.opp.id), [g, d.opp.id]);
+  const [showReport, setShowReport] = useState(false);
+  const reportRef = useRef(showReport);
+  reportRef.current = showReport;
   const primary: MatchMode = settings.lastMatchMode ?? 'text';
   // Freie Plätze in der gespeicherten Aufstellung (leer gezogen oder verletzt/gesperrt):
   // beim Anpfiff besetzt sie der Co-Trainer slotgenau mit dem Passendsten (engine/match/team.ts).
@@ -64,7 +72,7 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); if (reportRef.current) setShowReport(false); else onClose(); return; }
       // Leertaste = „Weiter“: Anpfiff in der hervorgehobenen (zuletzt gewählten) Spielart.
       if (e.code === 'Space' && !e.repeat) {
         const t = e.target as HTMLElement | null;
@@ -90,6 +98,7 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
         </header>
 
         <div className="pmw-body">
+          {showReport && report && <OppReportSheet r={report} oppName={d.opp.name} form={d.opp.form} onClose={() => setShowReport(false)} />}
           {/* ---------------- Links: Bühne, Fakten, direkter Vergleich ---------------- */}
           <main className="pmw-main">
             <PrematchStage d={d} />
@@ -154,6 +163,11 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
           <span className="pm-quick-warn" title="Freie Plätze besetzt der Co-Trainer beim Anpfiff mit dem Passendsten">
             {open > 0 && quick === 'keep' ? `Aufstellung unvollständig (${11 - open}/11)` : ''}
           </span>
+          {report && (
+            <button type="button" className={`b3 b3-l pm-report-btn${showReport ? ' on' : ''}`} onClick={() => setShowReport((x) => !x)} title={report.basis}>
+              <Icon name="briefing" size={20} /><span>Gegnerbericht</span>
+            </button>
+          )}
           <div className="pm-go">
             <button className={`pm-go-btn ${primary === 'sim' ? 'primary' : ''}`} onClick={() => start('sim')} title="Sofortiges Ergebnis, danach der Spielbericht">
               <Icon name="skip" size={21} /><span>Simulieren</span>

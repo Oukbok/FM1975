@@ -1,9 +1,9 @@
 // =============================================================================
-// GALA KRISTALLSTERN — Bausteine: Pokal (SVG), Nationalitäts-Etikett, Preisträger-Karte,
-// Liste der Plätze 4–10. CSS 28-awards.css (.gb-*).
+// GALA KRISTALLSTERN — Bausteine: Pokal, Flagge, Gesicht (freigestellt, optional als Umriss),
+// Nominiertenkarte, Ranglistenzeile, Hinweis und Kennzahlen. CSS 28-gala.css (.gl-*).
 // =============================================================================
-import { PlayerLink } from '../../components/playerMenu/PlayerLink';
 import type { CSSProperties } from 'react';
+import { PlayerLink } from '../../components/playerMenu/PlayerLink';
 import PlayerAvatar, { hasFacePhoto } from '../../components/PlayerAvatar';
 import { GB_TITLE_LABEL } from '../../engine/goldenBall';
 import type { GBEntry } from '../../game/goldenBallGame';
@@ -12,77 +12,83 @@ import type { Club, Player } from '../../types';
 import { TeamName } from '../../views/stats/competition/parts';
 import PosBadge from '../../components/PosBadge';
 import { NatFlag } from '../../components/competition/CountryFlag';
-import FaceThumb from '../../components/FaceThumb';
 import { awardPerson } from '../../views/stats/awards/AwardParts';
 import { CrystalStarTrophy } from '../../components/awards/CrystalStarTrophy';
+import { POS_NAME } from '../../game/press/context';
+import { juryPoints } from './galaSteps';
 
-const fmt = (v: number) => v.toFixed(2).replace('.', ',');
+export const fmtNote = (v: number) => v.toFixed(2).replace('.', ',');
 
 /** Der Kristallstern: Foto mit gezeichnetem Rückfall (components/awards/CrystalStarTrophy.tsx). */
 export function GoldenBallTrophy({ size = 180 }: { size?: number }) {
   return <CrystalStarTrophy size={size} />;
 }
 
-/** Staatsangehörigkeit als Landesflagge (Ländername als Tooltip; Wunsch Pascal statt Kürzel-Kasten). */
+/** Staatsangehörigkeit als Landesflagge. */
 export function NatTag({ nat, height = 16 }: { nat: string; height?: number }) {
   return <NatFlag nat={nat} height={height} />;
 }
 
-/** Gesicht: voller Spieler, Weltspieler (Gesichtsgruppe/Geburtsjahr aus dem Pool) oder gezeichneter Platzhalter aus ID/Name. */
-export function GalaFace({ g, e, size }: { g: Game; e: GBEntry; size: number }) {
+/** Freigestelltes Gesicht in Höhe h (Foto 512:600 bzw. Zeichnung), optional als dunkler Umriss. */
+export function StageFace({ g, e, h, sil = false, reveal = false, className = '' }: { g: Game; e: GBEntry; h: number; sil?: boolean; reveal?: boolean; className?: string }) {
   const p = awardPerson(g, e.p) ?? ({ id: e.p, fullName: e.n } as Player);
   const c = g.clubs[e.c] ?? (g.euroClubs?.[e.c] ? ({ colors: g.euroClubs[e.c].colors, shortName: g.euroClubs[e.c].shortName } as unknown as Club) : undefined);
   const photo = hasFacePhoto(p);
-  return <span className="gb-face" style={{ width: size, height: size * 1.15 }}><PlayerAvatar key={p.id} player={p} club={c} size={photo ? Math.round(size * 1.15 * 512 / 600) : size} /></span>;
+  const size = photo ? Math.round(h * 512 / 600) : h;
+  return (
+    <span className={`gl-face ${sil ? 'sil' : ''} ${reveal ? 'unsil' : ''} ${className}`} style={{ height: h }}>
+      <PlayerAvatar key={p.id} player={p} club={c} size={size} />
+    </span>
+  );
 }
 
-function kpis(e: GBEntry): { k: string; v: string }[] {
+/** Ein Satz, der den Finalisten beschreibt, ohne den Platz zu verraten. */
+export function finalistHint(e: GBEntry): string {
+  const pos = POS_NAME[e.pos] ?? 'Spieler';
+  const t = e.tt?.length ? GB_TITLE_LABEL[e.tt[0]] : e.pos === 'TW' ? `${e.cs} Spiele zu null` : `${e.gl} Tore`;
+  return `${pos} · ${t}`;
+}
+
+export function statLine(e: GBEntry): string {
+  return e.pos === 'TW' ? `${e.ap} Spiele · Note ${fmtNote(e.g)} · ${e.cs} zu null` : `${e.ap} Spiele · Note ${fmtNote(e.g)} · ${e.gl} Tore · ${e.as} Vorlagen`;
+}
+
+export function kpis(e: GBEntry): { k: string; v: string }[] {
   const keeper = e.pos === 'TW';
   return [
     { k: 'Spiele', v: String(e.ap) },
-    { k: 'Note', v: fmt(e.g) },
+    { k: 'Note', v: fmtNote(e.g) },
     keeper ? { k: 'Zu null', v: String(e.cs) } : { k: 'Tore', v: String(e.gl) },
     keeper ? { k: 'Stärke', v: String(e.ov) } : { k: 'Vorlagen', v: String(e.as) },
   ];
 }
 
-/** Preisträger auf dem Podest (verdeckt, bis er enthüllt ist). */
-export function PodiumCard({ g, e, place, shown, season, mine }: { g: Game; e: GBEntry; place: number; shown: boolean; season: string; mine: boolean }) {
+/** Karte der Nominierten (Papier auf der Bühne). */
+export function NomineeCard({ g, e, season, mine, style, className = '' }: { g: Game; e: GBEntry; season: string; mine: boolean; style?: CSSProperties; className?: string }) {
   return (
-    <article className={`gb-pod p${place} ${shown ? 'shown' : ''} ${mine ? 'mine' : ''}`} aria-hidden={!shown}>
-      <div className="gb-pod-place">{place}</div>
-      {shown ? (
-        <div className="gb-pod-in" style={{ '--k': 0 } as CSSProperties}>
-          <GalaFace g={g} e={e} size={place === 1 ? 112 : place === 2 ? 88 : 80} />
-          <div className="gb-pod-name"><PlayerLink id={e.p}>{e.n}</PlayerLink></div>
-          <div className="gb-pod-meta"><NatTag nat={e.nat} /><PosBadge pos={e.pos} /><span>{e.a} Jahre</span></div>
-          <div className="gb-pod-club"><TeamName g={g} id={e.c} season={season} size={22} /></div>
-          <div className="gb-kpis">{kpis(e).map((x) => <div key={x.k} className="gb-kpi"><b>{x.v}</b><span>{x.k}</span></div>)}</div>
-          {e.tt?.length ? <div className="gb-titles">{e.tt.map((t) => <span key={t} className="gb-honor">{GB_TITLE_LABEL[t]}</span>)}</div> : null}
-          {e.why && <p className="gb-why">{e.why}</p>}
-        </div>
-      ) : (
-        <div className="gb-pod-hidden">Platz {place}</div>
-      )}
+    <article className={`gl-ncard ${mine ? 'mine' : ''} ${className}`} style={style}>
+      <div className="gl-ncard-ph"><StageFace g={g} e={e} h={228} /></div>
+      <div className={`gl-ncard-nm ${e.n.length > 17 ? 'long' : ''}`}><PlayerLink id={e.p}>{e.n}</PlayerLink></div>
+      <div className="gl-ncard-mt"><NatTag nat={e.nat} /><PosBadge pos={e.pos} /><span>{e.a} Jahre</span></div>
+      <div className="gl-ncard-cl"><TeamName g={g} id={e.c} season={season} size={22} /></div>
     </article>
   );
 }
 
-/** Plätze 4–10 (die ersten drei stehen auf dem Podest – nichts doppelt). */
-export function GalaRest({ g, top, mine, season }: { g: Game; top: GBEntry[]; mine?: string; season: string }) {
+/** Zeile der Rangliste (Platz, Gesicht, Flagge, Name, Verein, Punkte). */
+export function RankRow({ g, e, rank, season, mine, drop }: { g: Game; e: GBEntry; rank: number; season: string; mine: boolean; drop?: boolean }) {
   return (
-    <div className="rl rl-sm gb-rest">
-      {top.slice(3).map((e, i) => (
-        <div key={e.p} className={`rl-row gb-rest-row ${e.c === mine ? 'me' : ''}`} style={{ '--k': i } as CSSProperties}>
-          <span className="rl-rank">{i + 4}</span>
-          <span className="gb-rest-name"><FaceThumb p={awardPerson(g, e.p)} size={26} /><NatTag nat={e.nat} height={14} /><span className="rl-name"><PlayerLink id={e.p}>{e.n}</PlayerLink></span></span>
-          <span className="gb-rest-club"><TeamName g={g} id={e.c} season={season} size={18} short /></span>
-          <span className="rl-num">{e.pos}</span>
-          <span className="rl-num">{e.ap} Sp.</span>
-          <span className="rl-num">{e.pos === 'TW' ? `${e.cs} z. n.` : `${e.gl} T · ${e.as} V`}</span>
-          <span className="rl-num">Note {fmt(e.g)}</span>
-        </div>
-      ))}
+    <div className={`gl-row ${mine ? 'mine' : ''} ${drop ? 'drop' : ''}`}>
+      <span className="gl-rk">{rank}</span>
+      <span className="gl-row-face"><StageFace g={g} e={e} h={46} /></span>
+      <NatTag nat={e.nat} />
+      <span className="gl-row-n"><PlayerLink id={e.p}>{e.n}</PlayerLink></span>
+      <span className="gl-row-c"><TeamName g={g} id={e.c} season={season} size={18} /></span>
+      <span className="gl-row-p">{juryPoints(e)}<small>Pkt.</small></span>
     </div>
   );
+}
+
+export function EmptyRow({ rank, label }: { rank: number; label: string }) {
+  return <div className="gl-row empty"><span className="gl-rk">{rank}</span><span /><span /><span className="gl-row-n">{label}</span><span /><span /></div>;
 }

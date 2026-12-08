@@ -6,10 +6,10 @@
 import { PITCH_GRID, clampField, nearestGrid } from '../../../data/pitchGrid';
 import { FORMATIONS, getFormation, type FormationSlot } from '../../../data/formations';
 import { cachedSuitability, matchBase } from '../../../engine/match/team';
-import { playerTalk, reshape } from '../../../engine/match/sideline';
+import { playerTalk, reshape, unitTalk } from '../../../engine/match/sideline';
 import { bench, onPitch, tacticsOf } from '../../../engine/match/state';
 import type { MatchSim } from '../../../engine/match/sim';
-import type { Mentality, MPlayer, PlayerTalk, Side, TeamTalk } from '../../../engine/match/types';
+import type { Mentality, MPlayer, PlayerTalk, Side, TalkUnit, TeamTalk } from '../../../engine/match/types';
 import type { Tactics } from '../../../types';
 import { grade } from '../../../engine/match/finish';
 
@@ -25,6 +25,16 @@ export interface Draft {
   tactics: TacticPatch;
   talk: TeamTalk | null;
   talks: Record<string, PlayerTalk>;
+  /** Halbzeit: Ansprache an Mannschaftsteile (Einzelne hören vor allem auf ihr eigenes Gespräch). */
+  unitTalks: Partial<Record<TalkUnit, PlayerTalk>>;
+}
+
+export type TalkRes = 'gut' | 'neutral' | 'schlecht';
+/** Was die Ansprache bewirkt hat (für den Schritt „So kommt es an“). */
+export interface TalkOutcome {
+  team: { kind: TeamTalk; res: TalkRes } | null;
+  /** Spieler-ID → was er gehört hat (einzeln oder als Teil) und wie es ankam. */
+  players: Record<string, { kind: PlayerTalk; res: TalkRes; unit?: TalkUnit }>;
 }
 
 export function initialDraft(sim: MatchSim, side: Side): Draft {
@@ -38,7 +48,7 @@ export function initialDraft(sim: MatchSim, side: Side): Draft {
     slots.forEach((s, i) => { if (xs[i]) map[s.id] = xs[i].id; });
   }
   slots = slots.map((s) => ({ ...s }));
-  return { formation: t.layout?.formation ?? t.formation, slots, map, mentality: t.mentality, tactics: {}, talk: null, talks: {} };
+  return { formation: t.layout?.formation ?? t.formation, slots, map, mentality: t.mentality, tactics: {}, talk: null, talks: {}, unitTalks: {} };
 }
 
 /** Wer im Entwurf auf dem Platz steht / neu hinein soll / raus soll. */
@@ -134,8 +144,9 @@ export function draftTeamStrength(sim: MatchSim, side: Side, d: Draft): number {
   return n ? Math.round(sum / 11) : 0;
 }
 
-/** Entwurf anwenden. Wechsel zuerst (der Neue übernimmt den Slot des Ausgewechselten), dann Umstellung. */
-export function applyDraft(sim: MatchSim, side: Side, d: Draft): void {
+/** Entwurf anwenden. Wechsel zuerst (der Neue übernimmt den Slot des Ausgewechselten), dann Umstellung,
+ * dann Ansprache: Einzelgespräche vor den Mannschaftsteilen, zuletzt das Wort an alle. */
+export function applyDraft(sim: MatchSim, side: Side, d: Draft): TalkOutcome {
   const t = sim.team(side);
   const { ins, outs } = draftDiff(sim, side, d);
   const pairs: [string, string][] = [];
@@ -154,11 +165,23 @@ export function applyDraft(sim: MatchSim, side: Side, d: Draft): void {
     const base = tacticsOf(t);
     if (base) { t.tactics = { ...base, ...d.tactics }; t.dirty = true; }
   }
-  if (d.talk) sim.teamTalk(side, d.talk);
+  const outcome: TalkOutcome = { team: null, players: {} };
   for (const [id, k] of Object.entries(d.talks)) {
     const m = onPitch(t).find((x) => x.id === id);
-    if (m) playerTalk(sim, side, id, k, grade(sim, m));
+    const res = m ? playerTalk(sim, side, id, k, grade(sim, m)) : null;
+    if (res) outcome.players[id] = { kind: k, res };
   }
+  for (const [u, k] of Object.entries(d.unitTalks) as [TalkUnit, PlayerTalk][]) {
+    if (!k) continue;
+    const r = unitTalk(sim, side, u, k, (m) => grade(sim, m));
+    for (const id in r) outcome.players[id] = { kind: k, res: r[id], unit: u };
+  }
+  if (d.talk) {
+    sim.teamTalk(side, d.talk);
+    // Für die Körpersprache etwas feiner als die Tickerzeile: schon ein spürbares Plus zählt als gut.
+    outcome.team = { kind: d.talk, res: t.talk >= 1.01 ? 'gut' : t.talk < 0.997 ? 'schlecht' : 'neutral' };
+  }
+  return outcome;
 }
 
 /** Ausgewechselte (raus) und Spieler, die im Entwurf auf dem Platz stehen. */

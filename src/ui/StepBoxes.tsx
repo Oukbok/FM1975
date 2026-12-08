@@ -25,9 +25,11 @@ export function LevelBoxes({ level, of = 5, tone = 'quality', size = 'm', label,
   pending?: number;
 }) {
   const lv = level == null ? null : Math.max(0, Math.min(of, Math.round(level)));
-  const t = lv == null || tone === 'plain' ? 0 : toneOf(lv, of, tone);
+  // Zehnerskala (Manager-Fähigkeiten): jede Stufe hat ihre eigene Farbe (--st10-1 … --st10-10).
+  const ten = of === 10 && tone === 'quality';
+  const t = lv == null || tone === 'plain' ? 0 : ten ? lv : toneOf(lv, of, tone);
   return (
-    <span className={`stepbox sb-${size}${tone === 'plain' ? ' sb-plain' : ''}${lv == null ? ' unknown' : ''}${className ? ` ${className}` : ''}`} data-tone={t || undefined}
+    <span className={`stepbox sb-${size}${tone === 'plain' ? ' sb-plain' : ''}${lv == null ? ' unknown' : ''}${className ? ` ${className}` : ''}`} data-tone={t || undefined} data-scale={ten ? 10 : undefined}
       role="img" aria-label={label ?? title} title={title}>
       {Array.from({ length: of }, (_, i) => <i key={i} className={lv != null && i < lv ? 'on' : pending != null && i < pending ? 'pend' : undefined} />)}
     </span>

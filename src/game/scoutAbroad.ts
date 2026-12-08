@@ -41,7 +41,7 @@ export function abroadCountries(g: Game): string[] {
     .sort((a, b) => countryName(a).localeCompare(countryName(b), 'de'));
 }
 
-/** Der Vereinsscout des Grundplatzes (ohne angestellten Scout: nebenberuflich, Qualität 7). */
+/** Der Vereinsscout des Grundplatzes (ohne angestellten Scout: nebenberuflich, Qualität 63). */
 export const CLUB_SCOUT = 'club';
 
 /** Scouting-Mitarbeiter des eigenen Vereins (+ Vereinsscout) mit Qualität und ob gerade unterwegs. */
@@ -50,7 +50,7 @@ export function scoutStaff(g: Game): { id: string; name: string; roleId: string;
   const busy = new Set([...(g.scouting?.abroad ?? []), ...(g.scouting?.youthTrips ?? [])].map((j) => j.staffId)); // im Ausland oder bei einer Jugend-Sichtung
   return [
     ...out.map((m) => ({ id: m.id, name: m.name, roleId: m.roleId, q: roleQuality(m.skills, m.roleId, m.quality), busy: busy.has(m.id) })),
-    { id: CLUB_SCOUT, name: 'Vereinsscout (nebenberuflich)', roleId: '', q: 7, busy: busy.has(CLUB_SCOUT) },
+    { id: CLUB_SCOUT, name: 'Vereinsscout (nebenberuflich)', roleId: '', q: 63, busy: busy.has(CLUB_SCOUT) },
   ];
 }
 
@@ -58,13 +58,13 @@ export function scoutStaff(g: Game): { id: string; name: string; roleId: string;
 export function abroadTerms(g: Game, country: string, weeks: number, staffId?: string): { days: number; cost: number; nominal: number; k: number } {
   const year = yearOf(g.calendar.currentDate);
   const st = scoutStaff(g).find((m) => m.id === staffId);
-  const q = st?.q ?? 8;
+  const q = st?.q ?? 69;
   let perWeek = 900;
   if (EAST.has(country) && year < 1990) perWeek *= 1.4;
   if (FAR.has(country)) perWeek *= 1.3;
   if (st?.roleId === 'intl_scout') perWeek *= 0.85;
   const nominal = Math.round((perWeek * weeks * cpi(year)) / 50) * 50;
-  const k = Math.min(0.45, Math.max(0.08, 0.1 + 0.03 * weeks + 0.012 * (q - 10)));
+  const k = Math.min(0.45, Math.max(0.08, 0.1 + 0.03 * weeks + 0.0048 * (q - 74)));
   return { days: weeks * 7, nominal, cost: nominal / economyScale(year), k };
 }
 

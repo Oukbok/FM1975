@@ -59,7 +59,7 @@ export function GroupsTab({ g, onGoto }: { g: Game; onGoto: (s: Screen) => void 
       <GroupBox gr={by.tw} />
       <DashBox title="Anleitung durch dein Trainerteam" icon="whistle" info="trainingsgruppen" onClick={() => onGoto('trainerteam')}
         right={<span className="tr3-glead">Trainerteam öffnen</span>}>
-        {lead.map((l) => <Meter key={l.k} label={SKILL_LABEL[l.k]} value={l.v} max={20} text={l.v ? `${l.v}/20` : 'niemand'} />)}
+        {lead.map((l) => <Meter key={l.k} label={SKILL_LABEL[l.k]} value={l.v} max={99} text={l.v ? `${l.v}` : 'niemand'} />)}
         <div className="dnote mt8">Der Beste im Fach bestimmt den Lernfaktor der Bausteine (0,85 ohne Fachmann bis 1,2).</div>
       </DashBox>
       <div className="tr3-gstack">

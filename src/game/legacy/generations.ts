@@ -111,7 +111,7 @@ export function successors(g: Game): Successor[] {
   if (managerAge(g) < MIN_HANDOVER_AGE) return out.sort((a, b) => b.fit - a.fit);
   for (const m of ensureStaff(g)) {
     if (m.roleId !== 'cotrainer' || m.age > 65) continue;
-    out.push({ kind: 'cotrainer', ref: m.id, name: m.name, age: m.age, fit: Math.min(100, Math.round(30 + m.quality * 3 + (m.loyalty ?? 50) / 10)), why: `Dein Co-Trainer seit ${m.hired.slice(0, 4)}. Kennt Mannschaft und Abläufe.` });
+    out.push({ kind: 'cotrainer', ref: m.id, name: m.name, age: m.age, fit: Math.min(100, Math.round(Math.max(0, m.quality - 24) * 1.2 + (m.loyalty ?? 50) / 10)), why: `Dein Co-Trainer seit ${m.hired.slice(0, 4)}. Kennt Mannschaft und Abläufe.` });
   }
   const former = Object.values((g as { former?: { p?: Record<string, Player & { retiredOn?: string; leftAbroad?: boolean }> } }).former?.p ?? {});
   for (const p of former) {
@@ -146,7 +146,7 @@ export function handOverTo(g: Game, s: Successor): string {
     const staff = ensureStaff(g);
     const m = staff.find((x) => x.id === s.ref);
     if (!m) return 'Der Co-Trainer ist nicht mehr da.';
-    given = { ...splitName(m.name), birth: `${Number(today.slice(0, 4)) - m.age}-03-15`, label: `sein Co-Trainer ${m.name}`, fuehrung: Math.min(95, 40 + m.quality * 2), bg: m.exPro ? 'ex_pro' : 'tactician' };
+    given = { ...splitName(m.name), birth: `${Number(today.slice(0, 4)) - m.age}-03-15`, label: `sein Co-Trainer ${m.name}`, fuehrung: Math.min(95, Math.round(m.quality * 0.8)), bg: m.exPro ? 'ex_pro' : 'tactician' };
     staff.splice(staff.indexOf(m), 1);
     g.hiredStaff = staff.map((x) => x.roleId);
   } else if (s.kind === 'legende') {

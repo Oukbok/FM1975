@@ -18,7 +18,9 @@ import { seqId } from '../engine/idSeq';
 
 export type ActivityType = 'camp' | 'friendly' | 'teambuilding'
   // Kalender › Planen (Wunsch Pascal 12/2026, game/calendarPlans.ts): Wirkung über `PlannedActivity.plan`.
-  | 'benefit' | 'farewell' | 'youthday' | 'sponsorday' | 'fanvisit';
+  | 'benefit' | 'farewell' | 'youthday' | 'sponsorday' | 'fanvisit'
+  // Sommertournee und Weihnachtsfeier (Wunsch Pascal 8.12.2026, game/clubTrips.ts).
+  | 'tour' | 'xmas';
 
 /** Statische Definition eines Aktivitätstyps. */
 export interface ActivityDef {
@@ -61,6 +63,8 @@ export const ACTIVITY_DEFS: Record<ActivityType, ActivityDef> = {
   farewell: { type: 'farewell', name: 'Abschiedsspiel', desc: 'Abschied für einen verdienten Spieler.', minDays: 1, maxDays: 1, costPerDayBase: 0, fitness: 0, form: 0, morale: 0 },
   youthday: { type: 'youthday', name: 'Jugendsichtungstag', desc: 'Talente der Region auf dem Vereinsgelände.', minDays: 1, maxDays: 1, costPerDayBase: 0, fitness: 0, form: 0, morale: 0 },
   sponsorday: { type: 'sponsorday', name: 'Sponsorentermin', desc: 'Treffen mit Sponsoren und Interessenten.', minDays: 1, maxDays: 1, costPerDayBase: 0, fitness: 0, form: 0, morale: 0 },
+  tour: { type: 'tour', name: 'Sommertournee', desc: 'Reise mit Testspielen in der Vorbereitung: Antrittsgeld gegen Müdigkeit und Risiken.', minDays: 4, maxDays: 12, costPerDayBase: 0, fitness: 0, form: 0, morale: 0 },
+  xmas: { type: 'xmas', name: 'Weihnachtsfeier', desc: 'Feier im Dezember: Stimmung und Zusammenhalt, mit Risiko.', minDays: 1, maxDays: 1, costPerDayBase: 0, fitness: 0, form: 0, morale: 0 },
   fanvisit: { type: 'fanvisit', name: 'Fanclubbesuche', desc: 'Topspieler besuchen Fanclubs in der Region.', minDays: 1, maxDays: 1, costPerDayBase: 0, fitness: 0, form: 0, morale: 0 },
 };
 

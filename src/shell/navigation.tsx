@@ -31,6 +31,8 @@ export type Screen = 'dashboard' | 'table' | 'fixtures' | 'squad' | 'lineup' | '
   | 'karriere'
   // Privatleben (Privat): Familie, Freizeit, Vermögen (keine eigene Übersicht mehr: Privat öffnet Karriere)
   | 'familie' | 'freizeit' | 'vermoegen'
+  // Manager-Fähigkeiten (Privat › Fähigkeiten, game/managerSkills/)
+  | 'faehigkeiten'
   // Nationaltrainer (Ansicht Nationalteam): Übersicht/Aufgebot/Spiele & Turniere (views/national/)
   | 'nationalteam';
 
@@ -127,6 +129,7 @@ export const MENU_STRUCTURE: MainCat[] = [
   // Privat öffnet direkt Karriere; die frühere Übersicht steckt im Karriere-Reiter „Lebenslauf“.
   { key: 'privat', label: 'Privat', icon: 'home', dash: 'karriere', subs: [
     { screen: 'karriere', label: 'Karriere', icon: 'whistle' },
+    { screen: 'faehigkeiten', label: 'Fähigkeiten', icon: 'stats' },
     { screen: 'familie', label: 'Familie', icon: 'fans' },
     { screen: 'freizeit', label: 'Freizeit', icon: 'music' },
     { screen: 'vermoegen', label: 'Vermögen', icon: 'finances' },
