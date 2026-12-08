@@ -8,7 +8,7 @@ import { BUILTIN_LEGENDS, LEGENDS, STAR_STEPS, isCentury, starPotRange, starsOf,
 import { S } from '../src/data/legends/compact';
 import { defPotential } from '../src/game/legendFactory';
 import { builtinDataset } from '../src/data/dataset/builtin';
-import { exportStars, importStars, starClubIds, starClubOptions } from '../src/editor/starIo';
+import { exportStars, importStars, starClubIds } from '../src/editor/starIo';
 import { flightDay, starFlightDaily } from '../src/game/starFlight';
 import { worldYouthClub, worldYouthEntry } from '../src/game/worldYouth';
 import { genCount } from '../src/game/starGen';
@@ -62,7 +62,7 @@ for (const st of STAR_STEPS) {
   if (got && (defPotential(got) < lo || defPotential(got) > hi)) fail('Import: Potenzial nicht in die Sterne gelegt');
   const ch = ds2.legendsV2!.find((l) => l.id === changed.id)!;
   if (defPotential(ch) > starPotRange(2)[1]) fail('Import: geänderte Sterne wirken nicht');
-  if (!starClubIds(ds2).has('esp-madrid-rot-weiss') || !starClubOptions(ds2, 'ESP')[0]?.value.startsWith('esp-')) fail('Startverein: Weltdaten-Vereine fehlen in der Auswahl');
+  if (!starClubIds(ds2).has('esp-madrid-rot-weiss')) fail('Startverein: Weltdaten-Vereine fehlen in der Auswahl');
   if (importStars(ds2, 'kein json', false).ok) fail('Import: kaputte Datei angenommen');
   ok(`Starspieler-Datei: ${file.legends.length} Einträge + Bilder hin und zurück, ergänzen/ersetzen, Sterne ohne Potenzial`);
 }

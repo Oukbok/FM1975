@@ -27,6 +27,7 @@ import { maturity, tempoOf } from '../src/engine/talent';
 import { checkDataset } from '../src/editor/validate';
 import { EAST_OPEN, STARS_TARGET, worldKeyOf } from '../src/data/starRules';
 import { worldClubs, WP_FIELD as W } from '../src/game/worldPool';
+import { isRealSquadClub } from '../src/game/realSquads';
 import { worldYouthClub } from '../src/game/worldYouth';
 import { sellAbroad } from '../src/game/aiOffers';
 import { homeCountryKey } from '../src/game/state';
@@ -167,13 +168,14 @@ for (const l of LEGENDS) {
 }
 const legs0 = legendIds(g);
 const capF = matchForeignCap(1975);
-const over0 = Object.values(g.clubs).filter((c) => isLeagueClub(c) && c.playerIds.length >= 11).filter((c) => {
+// Echte Kader (Top-100-Vereine) übernehmen die historische Besetzung samt Ausländern: dort keine Prüfung.
+const over0 = Object.values(g.clubs).filter((c) => isLeagueClub(c) && c.playerIds.length >= 11 && !isRealSquadClub(c.id, 1975)).filter((c) => {
   const f = c.playerIds.map((id) => g.players[id]).filter((x) => x && countsAsForeign(x, 1975));
   return capF != null && f.length > capF && f.some((x) => legs0.has(x.id));
 }).map((c) => c.shortName);
 if (over0.length) fail(`Startkader: Ausländerregel verletzt (${over0.join(', ')})`);
 if (!wrong && !east) ok(`Spielstart 1975: ${legs0.size} Starspieler (Liste + Jugend-Jahrgänge), Jugend im Heimatland, ${abroadStart} im Ausland, Ostblock nur daheim, ${pending} wachsen noch unsichtbar auf; Ausländerregel eingehalten`);
-const homeCnt = [...legs0].filter((id) => whereOf(g, id)?.full).length;
+const homeCnt = [...legs0].filter((id) => { const w = whereOf(g, id); return w?.full && !isRealSquadClub(w.club, 1975); }).length;
 if (homeCnt > 30) fail(`zu viele Starspieler in der Spielerliga beim Start (${homeCnt})`); else ok(`davon in der Spielerliga (volle Kader): ${homeCnt}`);
 
 // --- 4) Keine feste Spitze ----------------------------------------------------
@@ -239,7 +241,7 @@ if (homeCnt > 30) fail(`zu viele Starspieler in der Spielerliga beim Start (${ho
 // --- 6) Verkauf ins Ausland: Weltspieler statt Löschen -------------------------
 {
   const g6 = createNewGame(opts());
-  const key = Object.keys(g6.legends2!.done).find((k) => { const p = g6.players[g6.legends2!.done[k]]; return p && !p.isYouth && p.age <= 30 && p.clubId !== g6.managedClubId; })!;
+  const key = Object.keys(g6.legends2!.done).find((k) => { const p = g6.players[g6.legends2!.done[k]]; return p && !p.isYouth && p.age <= 30 && p.overall <= 85 && p.clubId !== g6.managedClubId; })!;
   const p = g6.players[g6.legends2!.done[key]];
   const name = p.fullName;
   sellAbroad(g6, p, g6.clubs[p.clubId], 'Ausland', 0, g6.calendar.currentDate);

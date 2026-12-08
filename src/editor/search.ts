@@ -136,7 +136,10 @@ export function searchDataset(ds: Dataset, query: string, limit = 120): { hits: 
     const { sec, target } = targetFor(ds, path, value);
     hits.push({ sec, target, path, value, label: pathLabel(ds, path) });
   };
-  for (const [k, v] of Object.entries(ds)) if (k !== 'format' && k !== 'version' && k !== 'legends') walk(v, [k]);
+  // Starspieler zuletzt: tausende Laufbahnen verweisen auf Vereins-IDs und würden die Trefferliste sonst füllen,
+  // bevor der Verein selbst gefunden ist.
+  const keys = Object.keys(ds).filter((k) => k !== 'format' && k !== 'version' && k !== 'legends');
+  for (const k of [...keys.filter((k) => k !== 'legendsV2'), ...keys.filter((k) => k === 'legendsV2')]) walk((ds as unknown as Record<string, unknown>)[k], [k]);
   // Genaue Treffer zuerst, eine gleichlautende ID (Verein selbst) vor Verweisen darauf (z. B. Laufbahnen).
   const rank = (h: Hit) => (h.value.toLowerCase() !== q ? 2 : h.path[h.path.length - 1] === 'id' ? 0 : 1);
   hits.sort((a, b) => rank(a) - rank(b));
