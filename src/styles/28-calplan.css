@@ -82,18 +82,24 @@
 .cpd-k-busy { background: rgba(var(--ink-rgb), 0.12); border: 1px solid var(--border-soft); }
 .cpd-k-sel { background: rgba(var(--accent-rgb), 0.3); border: 1px solid var(--accent); }
 .cpd-k-now { border: 1px solid var(--accent); }
-/* Sponsorentermin: Was ein Termin bringt (Mockup 12) */
-.pl8-gain { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; }
-.pl8-gain p { margin: 0; font-size: 14.5px; line-height: 1.4; color: var(--text-2); }
-.pl8-gain p.pl8-gain-s { font-size: 13px; color: var(--text-3); }
-.pl8-gtab { display: grid; grid-template-columns: minmax(0, 1.55fr) repeat(4, minmax(0, 1fr)); font-size: 14.5px; }
-.pl8-gtab > span { padding: 6px 8px; border-top: 1px solid var(--border-soft); text-align: right; line-height: 1.25; overflow-wrap: anywhere; }
-.pl8-gtab > span.l { text-align: left; color: var(--text-3); }
-.pl8-gtab > .h { border-top: 0; font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
-.pl8-gtab > button.h { background: transparent; border: 0; padding: 6px 8px; text-align: right; cursor: pointer; font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
-.pl8-gtab > button.h:hover { color: var(--text); }
-.pl8-gtab > .on { background: rgba(var(--accent-rgb), 0.08); font-weight: 700; color: var(--text); }
-.pl8-gtab > button.h.on { color: var(--accent); }
+/* Sponsorentermin „Foto-Kopf“ (Mockup 6, Wahl Pascal 8.12.2026) */
+.pl8-sd-hero { position: relative; flex: 0 0 auto; height: 230px; border-radius: var(--r-m); overflow: hidden; background: var(--panel-2) center / cover no-repeat; box-shadow: var(--desk-shadow); }
+.pl8-sd-hero > div { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 4px; padding: 40px 18px 14px; background: linear-gradient(transparent, rgba(var(--ink-rgb), 0.82)); color: var(--cal-tile-ink); }
+.pl8-sd-hero b { font: 700 26px var(--font-display); text-transform: uppercase; letter-spacing: 0.5px; }
+.pl8-sd-hero span { font-size: 15px; color: var(--cal-tile-ink-2); }
+.cpl-sponsorday .pl8-pick { padding: 6px 10px; }
+.cpl-sponsorday .cpl-right { gap: 10px; }
+.cpl-sponsorday .cpd-c { height: 42px; }
+.pl8-sd-lead { margin: 0; font-size: 14.5px; line-height: 1.4; color: var(--text-2); }
+.pl8-sd-tab { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto; align-content: start; min-height: 0; overflow-y: auto; font-size: 15px; }
+.pl8-sd-tab > span { display: flex; align-items: center; gap: 8px; padding: 8px; border-top: 1px solid var(--border-soft); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl8-sd-tab > span.h { border-top: 0; font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
+.pl8-sd-tab > span.r { justify-content: flex-end; }
+.pl8-sd-tab > span.s { color: var(--text-3); }
+.pl8-sd-tab > span:nth-child(6n+7), .pl8-sd-tab > span:nth-child(6n+8), .pl8-sd-tab > span:nth-child(6n+9) { background: var(--row-zebra); }
+.pl8-sd-tab b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.pl8-sd-tab i { font-style: normal; color: var(--text-2); min-width: 72px; }
+.pl8-sd-tab .calx-none { grid-column: 1 / 4; white-space: normal; }
 
 /* =============================================================================
    Kalender › acht Planungs-Kacheln (calendar/PlanBoxes.tsx) und ihre Popups (calendar/plans/*.tsx,

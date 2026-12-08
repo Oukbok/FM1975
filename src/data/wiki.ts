@@ -5001,9 +5001,10 @@ Kalenderleiste. Alle geplanten Termine stehen danach im Kalender.
   entscheidest, wer in die Akademie kommt. Ist im Januar noch nichts geplant, erinnert dich der Jugendleiter.
 - **Sponsorentermin:** links sagen deine Partner (Ausrüster, Trikot, Bande, Regional), wie zufrieden sie sind; rechts wählst
   du die Art (Empfang im Stadion, Golfturnier, Gala-Abend mit Mannschaft) und bis zu vier Spieler. Danach melden sich neue
-  Interessenten, bestehende Partner fühlen sich betreut. Unten links zeigt **Was ein Termin bringt** die Bekanntheit des
-  Vereins (regional/national), die freien Werbeflächen und im Vergleich ohne Termin, Empfang, Golf und Gala in Worten statt Zahlen: neue Interessenten
-  (nur bei freien Flächen; ab drei Spielern eine mehr), höheren Angebotswert, Zuwachs an Bekanntheit und Kosten.
+  Interessenten, bestehende Partner fühlen sich betreut. Oben links zeigt ein Foto in Worten, was die gewählte Art bringt
+  (neue Interessenten nur bei freien Werbeflächen, ab drei Spielern mehr; Angebote minimal höher bis höher; Bekanntheit
+  steigt leicht bis deutlich), darunter Bekanntheit und freie Flächen und deine Partner mit ihrer Stimmung (das Zitat
+  erscheint beim Zeigen auf die Zeile).
   Einmal pro **Saison**; im Januar erinnert der kaufmännische Leiter.
 - **Fanclubbesuche:** zwei bis fünf Spieler fahren zu Fanclubs der Region. An diesem Tag fällt das Training aus (Frische +3),
   die Fans danken es mit Stimmung und Treue. Abends zeigt ein Bericht, wo jeder war, wie es ihm gefiel (Moral) und was die
