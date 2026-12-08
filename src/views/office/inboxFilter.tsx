@@ -57,7 +57,6 @@ export function InboxFilterBar({ msgs, value, onChange, compact }: {
       <Seg<InboxFilter> value={value} onChange={onChange} options={segs} maxSeg={8} aria-label="Nachrichten filtern" />
       <Select
         className="inbox-cat"
-        width={210}
         value={catValue || '-'}
         placeholder="Kategorie …"
         aria-label="Nach Kategorie filtern"

@@ -301,12 +301,13 @@ body { background: var(--paper-page); }
 .dz-nh-count { margin-left: 0; color: var(--text-2); font-size: 17px; }
 .dz-nh-act { margin-left: 0; flex-basis: 100%; }
 .dz-nh-act .b3 { height: 30px; font-size: var(--fs-m); padding: 0 10px; }
-.dz-news > .inbox-filter { grid-column: 4; grid-row: 2; align-self: center; padding: 0 16px; flex-wrap: nowrap; gap: 8px; min-width: 0; }
-.dz-news > .inbox-filter .seg3 { flex-wrap: nowrap; column-gap: 10px; }
-.dz-news > .inbox-filter .seg3 > * { padding: 0 6px; font-size: var(--fs-s); }
+.dz-news > .inbox-filter { grid-column: 4; grid-row: 2; align-self: center; padding: 0 12px; flex-wrap: nowrap; gap: 8px; min-width: 0; }
+.dz-news > .inbox-filter .seg3 { flex-wrap: nowrap; column-gap: 8px; }
+.dz-news > .inbox-filter .seg3 > * { padding: 0 4px; font-size: var(--fs-s); }
 .dz-news > .inbox-filter .b3-n { margin-left: 3px; }
 .dz-news > .inbox-filter { overflow: hidden; }
-.dz-news > .inbox-filter .inbox-cat { min-width: 0; width: 112px; flex: 0 0 112px; }
+/* Kategorie nimmt den Rest der Zeile (nie über den Rand hinaus, Wunsch Pascal 8.12.2026) */
+.dz-news > .inbox-filter .inbox-cat { min-width: 96px; width: auto; max-width: 210px; flex: 1 1 0; }
 .dz-news > .inbox-filter .inbox-cat .sel3-btn, .dz-news > .inbox-filter .inbox-cat button { min-width: 0; width: 100%; padding: 0 8px; font-size: var(--fs-s); }
 .dz-nlist, .dz-read { grid-row: 4; min-height: 0; background: transparent; border: none; border-radius: 0; box-shadow: none; }
 .dz-nlist { grid-column: 2; padding: 6px 10px 8px; overflow: hidden; }
@@ -383,7 +384,8 @@ body { background: var(--paper-page); }
 .dz-news[data-frame] .dz-nlist, .dz-news[data-frame] .dz-read { border-top: 1px solid var(--nc-screen-line); }
 .dz-news[data-frame] .dz-read { border-left: 1px solid var(--nc-screen-line); }
 .dz-news[data-frame] .dz-ntable thead th { border-radius: 0; }
-.dz-news[data-frame] > .inbox-filter .b3-n { display: none; }   /* Filterleiste endet am Bildschirmrand; „ungelesen“ steht im Kopf */
+/* Filterleiste ohne Zähler (auch in der Aktenmappe 1975–79): „ungelesen“ steht im Kopf, so bleibt Platz für „Kategorie …“ (Wunsch Pascal 8.12.2026) */
+.dz-news > .inbox-filter .b3-n { display: none; }
 
 /* Pressefoto im Lesebereich (data/pressPhotos.ts; nur wenn ein Bild vorliegt) */
 .dz-rphoto { display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: cover; object-position: 50% 40%;   /* flacher Ausschnitt, nie gestaucht (Wunsch Pascal 12/2026) */
