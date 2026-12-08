@@ -211,6 +211,9 @@ export class MatchSim {
     // Teamstimmung der Kabine (match/teamMood.ts): wirkt wie die Moral auf jeden Spieler (alle Duelle + Mannschaftsteile).
     const moodF = teamMoodFactor(club.dressingRoom?.mood);
     if (moodF !== 1) for (const m of ps) m.cond *= moodF;
+    // Mannschaftsversammlung vor genau diesem Spiel (game/teamMeeting.ts): Fokus wie die Tagesform.
+    const focus = club.dressingRoom?.focus;
+    if (focus && this.date && focus.date === this.date) for (const m of ps) m.cond *= focus.f;
     refreshSkills();
     const t = club.tactics;
     const xiIds = new Set(lu.xi.map((x) => x.p.id));

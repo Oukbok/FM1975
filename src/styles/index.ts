@@ -57,6 +57,7 @@ import './28-worldcups.css'; // Wettbewerbe › International › Welt
 import './28-calendar.css';
 import './28-calpage.css'; // Kalenderseite (Zentrale › Kalender): Heute, Kürzel, ruhige Flächen
 import './28-calplan.css'; // Kalender › Planungs-Popup (calendar/PlanModal.tsx)
+import './28-meeting.css'; // Kabine › Mannschaftsversammlung (squad/dressingRoom/MeetingModal.tsx)
 import './28-dressing-room.css';
 import './28-training.css';
 import './28-training3.css';

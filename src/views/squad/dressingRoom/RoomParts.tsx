@@ -1,6 +1,8 @@
 // =============================================================================
 // Kabine – Bausteine: Faktorliste, Verlauf, Spieler im Fokus, Maßnahmen.
 // =============================================================================
+import { meetingOccasion } from '../../../game/teamMeeting';
+import { MeetingModal } from './MeetingModal';
 import { LinkedText } from '../../../ui/LinkedText';
 import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
 import { useState } from 'react';
@@ -10,7 +12,7 @@ import {
 import { economyScale, yearOf } from '../../../engine/economy';
 import { personaOf, personaTitle } from '../../../engine/persona';
 import {
-  appointCaptain, eventState, meetingState, roomOf, talkState, talkWeek, teamEvent, teamMeeting, toggleCouncil,
+  appointCaptain, eventState, meetingState, roomOf, talkState, talkWeek, teamEvent, toggleCouncil,
 } from '../../../game/dressingRoomGame';
 import { joltsOf } from '../../../game/moraleJolt';
 import { Game } from '../../../game/state';
@@ -181,8 +183,10 @@ function JoltList({ g, pid }: { g: Game; pid: string }) {
 /** Maßnahmen für die ganze Mannschaft: Sitzung, Teamevent, Führung. */
 export function TeamActions({ g, onChange }: { g: Game; onChange: () => void }) {
   const [msg, setMsg] = useState<string | null>(null);
+  const [meeting, setMeeting] = useState(false);
   const club = g.clubs[g.managedClubId];
   const dr = roomOf(club);
+  const occ = meetingOccasion(g);
   const today = g.calendar.currentDate;
   const ms = meetingState(g), es = eventState(g);
   const scale = economyScale(yearOf(today));
@@ -190,12 +194,13 @@ export function TeamActions({ g, onChange }: { g: Game; onChange: () => void }) 
   const name = (id?: string) => (id ? g.players[id]?.lastName ?? '–' : '–');
   return (
     <div>
-      <div className="dsec">Mannschaftssitzung</div>
+      <div className="dsec">Mannschaftsversammlung</div>
       <div className="dbtnrow">
-        <button className="b3 b3-s" disabled={!!ms.nextOn} onClick={() => act(() => teamMeeting(g, 'aufbauen'))} title="Hilft vor allem bei gedrückter Stimmung, wenn die Führungsspieler mitziehen.">Aufbauen</button>
-        <button className="b3 b3-s" disabled={!!ms.nextOn} onClick={() => act(() => teamMeeting(g, 'klartext'))} title="Wirkt in der Krise bei professionellen Mannschaften – nach Siegen kommt er schlecht an.">Klartext</button>
+        <button className="b3 b3-s" onClick={() => setMeeting(true)}>Versammlung einberufen</button>
+        <span className="muted mv-occ-mini">{occ.kind === 'ruhe' ? 'Zurzeit ohne Anlass' : occ.title}</span>
       </div>
-      <div className="dnote">{ms.nextOn ? `Wieder möglich ab ${fmtDay(ms.nextOn)}. ` : ''}{ms.wear < 1 ? `Wirkung zurzeit ${Math.round(ms.wear * 100)} % – zu viele Sitzungen nutzen sich ab.` : 'Sparsam einsetzen – jede weitere Sitzung wirkt schwächer.'}</div>
+      <div className="dnote">{ms.nextOn ? `Wieder möglich ab ${fmtDay(ms.nextOn)}. ` : ''}{ms.wear < 1 ? `Wirkung zurzeit ${Math.round(ms.wear * 100)} % – zu viele Versammlungen nutzen sich ab.` : 'Am stärksten nach einer Krise oder vor einem großen Spiel.'}</div>
+      {meeting && <MeetingModal g={g} onClose={() => { setMeeting(false); onChange(); }} />}
       <div className="dsec">Teamevent</div>
       {teamEventDefs(yearOf(today)).map((d) => {
         const cost = Math.round(d.cost * scale);
