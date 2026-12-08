@@ -86,7 +86,7 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
           <span className="pmw-t">Nächstes Spiel</span>
           <span className="pmw-c">{info.label}</span>
           <span className="pmw-d">{fmtDateFull(info.date)}</span>
-          <button type="button" className="pmw-close" onClick={onClose} aria-label="Schließen" title="Esc"><Icon name="close" size={22} /></button>
+          <button type="button" className="pmw-close" onClick={onClose} aria-label="Schließen" title="Esc"><Icon name="close" size={17} /></button>
         </header>
 
         <div className="pmw-body">
@@ -143,7 +143,7 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
 
         <footer className="pmw-foot">
           <RestTip as="span" className="pm-quick-l" tip={infoRest('prematch_aufstellung')}>Schnelle Aufstellung</RestTip>
-          <Select className="pm-select" size="l" value={quick} onChange={(raw) => {
+          <Select className="pm-select" value={quick} onChange={(raw) => {
             const v = raw as QuickLineup;
             if (v === 'goto') onLineup(); else setQuick(v);
           }}>
@@ -156,10 +156,10 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
           </span>
           <div className="pm-go">
             <button className={`pm-go-btn ${primary === 'sim' ? 'primary' : ''}`} onClick={() => start('sim')} title="Sofortiges Ergebnis, danach der Spielbericht">
-              <Icon name="skip" size={28} /><span>Simulieren</span>
+              <Icon name="skip" size={21} /><span>Simulieren</span>
             </button>
             <button className={`pm-go-btn ${primary === 'text' ? 'primary' : ''}`} onClick={() => start('text')} title="Spiel live verfolgen und eingreifen">
-              <Icon name="whistle" size={28} /><span>Im Textmodus spielen</span>
+              <Icon name="whistle" size={21} /><span>Im Textmodus spielen</span>
             </button>
           </div>
         </footer>
