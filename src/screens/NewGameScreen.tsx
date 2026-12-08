@@ -65,7 +65,7 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
     applyDataset(cachedDataset(ds0));
     return {
       datasetId: ds0, difficulty: 'normal', injuries: true, realism: 'standard', realismScope: 'both',
-      briefingAuto: defaults.briefingAuto !== false, briefingIntro: defaults.briefingIntro !== false, legends: true, indoorMode: 'historic',
+      briefingAuto: defaults.briefingAuto !== false, briefingIntro: defaults.briefingIntro !== false, legends: true, indoorMode: 'historic', ironman: false,
       mode: 'manager', offerSeed: Math.floor(Math.random() * 2 ** 31),
       league: 'tier1', clubId: topClub(), startYear: 1975, country: 'ger',
       firstName: '', lastName: '', birthDay: 1, birthMonth: 1, birthYear: 1940,
@@ -178,7 +178,7 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
           <div className="ng-content">
             {sid === 'character' && <StepCharacter d={d} set={set} />}
             {sid === 'realism' && <StepRealism d={d} set={set} />}
-            {sid === 'epoch' && <StepEpoch d={d} chooseYear={chooseYear} />}
+            {sid === 'epoch' && <StepEpoch d={d} chooseYear={chooseYear} set={set} />}
             {sid === 'country' && <StepCountry d={d} chooseCountry={chooseCountry} chooseDataset={chooseDataset} />}
             {sid === 'club' && <StepClub d={d} set={set} offers={offers} chooseMode={chooseMode} />}
             {sid === 'nation' && <StepNation d={d} set={set} />}

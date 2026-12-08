@@ -297,6 +297,11 @@ export const INFO_TEXTS = {
     text: 'Von 1976 bis 2004 gab es im Winter Hallenturniere. Eine Zusage bringt Antrittsgeld, Prämien und – in der eigenen Stadt – etwas Fan-Stimmung, kostet aber deutlich Frische und birgt Verletzungsrisiko.',
     wiki: 'indoor-football',
   },
+  ironman: {
+    title: 'Ironman',
+    text: 'Ein einziger Spielstand, den das Spiel selbst speichert: nach dem Start, jeden Montag, vor dem Anpfiff im Textmodus, nach jedem eigenen Spiel, am Saisonende und beim Verlassen. Laden im laufenden Spiel gibt es nicht. Wer ein laufendes Spiel verlässt, findet es beim nächsten Laden zu Ende simuliert vor. Die Wahl gilt für die ganze Partie.',
+    wiki: 'ironman',
+  },
   hallenModus: {
     title: 'Hallenturniere',
     text: 'Historisch: Hallenturniere wie in echt – Einladungsturniere ab 1976, ein Hallenfinale von 1988 bis 2001, danach laufen sie aus; ab 2005 keine mehr. Halb historisch: genauso, doch später kann der Hallenfußball zurückkehren – erst mit einzelnen Hallen-Cups, bei voller Halle wieder mit Hallenfinale, bei Absagen schläft er wieder ein. Durchgängig: Das Hallenfinale bleibt jeden Winter. Ab 2005 passen sich die Turniere den vollen Kalendern an: nur in einer ausreichend langen Winterpause, nie in der Vorbereitung vor dem Rückrundenstart, nie im Wintertrainingslager, bei der Klub-WM oder während eines Turniers der Nationalmannschaften – und die meisten Vereine schicken Nachwuchs und Rotationsspieler. Gilt für die Turniere in Deutschland; Turniere im Ausland folgen ihrer Geschichte.',

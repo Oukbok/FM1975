@@ -108,6 +108,10 @@
 .ng-rule.empty > * { visibility: hidden; }
 /* Was dich erwartet: immer 4 Zeilen gleicher Höhe, Titel einzeilig. */
 .ng-epoch-side .ng-h-gap { margin-top: 20px; }
+/* Spielmodus Normal/Ironman unten in der rechten Spalte (game/ironman.ts) */
+.ng-ironman { flex: 0 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.ng-indoor.ng-ironman-opts { flex: 0 0 auto; flex-direction: row; align-items: stretch; gap: 28px; }
+.ng-root .rad.ng-indoor-opt.ng-ironman-opt { flex: 1 1 0; min-width: 0; }
 .ng-coming { flex: 0 0 auto; list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: auto; }
 .ng-coming li { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 12px; align-items: center; height: 42px; padding: 0; border-bottom: 1px solid rgba(var(--ink-rgb), 0.08); }
 .ng-coming li.empty { border-bottom-color: rgba(var(--ink-rgb), 0.04); }
