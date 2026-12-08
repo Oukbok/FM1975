@@ -25,13 +25,13 @@
 /* Popup */
 .rgm-overlay { padding: 2%; }
 .rgm-panel {
-  zoom: 1.25; /* wie .modal-xl/.ptk-book: Popup etwas größer als die Seiten */
-  width: min(1240px, 100%); height: min(720px, 100%);
+  /* Ohne eigenen zoom (Wunsch Pascal 8.12.2026: Text und Knöpfe so groß wie im übrigen Spiel); Fenster so groß wie vorher mit zoom 1,25 */
+  width: min(1550px, 100%); height: min(900px, 100%);
   display: grid; grid-template-rows: 56px minmax(0, 1fr) auto;
   background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--r-m); box-shadow: var(--shadow-lg); overflow: hidden; color: var(--text);
 }
 .rgm-head { display: flex; align-items: center; gap: 16px; padding: 0 18px; background: var(--navy); color: var(--navy-ink); }
-.rgm-title { font-family: var(--font-display); font-size: 26px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; }
+.rgm-title { font-family: var(--font-display); font-size: 24px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; }
 .rgm-comp { font-size: 15px; font-weight: 700; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rgm-sp { flex: 1; }
 .rgm-dl { font-size: var(--fs-m); font-weight: 700; white-space: nowrap; }

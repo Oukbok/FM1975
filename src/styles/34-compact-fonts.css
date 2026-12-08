@@ -1014,7 +1014,7 @@
 [data-fs] .rgb-rule b { font-size: var(--fs-s); }
 [data-fs] .rgb-av-line { font-size: var(--fs-s); }
 [data-fs] .rgb-av-line > b { font-size: var(--fs-s); }
-[data-fs] .rgm-title { font-size: 26px; }
+[data-fs] .rgm-title { font-size: 24px; }
 [data-fs] .rgm-comp { font-size: 17.6px; }
 [data-fs] .rgm-dl { font-size: var(--fs-m); }
 [data-fs] .rgm-x { font-size: var(--fs-2xl); }
@@ -1201,15 +1201,15 @@
 /* 28-briefing-window.css */
 [data-fs] .bfw-season { font-size: 56px; }
 [data-fs] .bfw-club { font-size: 21px; }
-[data-fs] .bfw-tab { font-size: 18px; }
+[data-fs] .bfw-tab { font-size: 17.6px; }
 [data-fs] .bfw-tab em { font-size: 17.6px; }
 [data-fs] .bfw-era { font-size: 17.6px; }
 [data-fs] .bfw-era b { font-size: 17.6px; }
-[data-fs] .bfw-t { font-size: 23px; }
+[data-fs] .bfw-t { font-size: 18px; }
 [data-fs] .bfw-c { font-size: 17.6px; }
 [data-fs] .bfw-body { font-size: 17.6px; }
 [data-fs] .bfw-foot .bf-foot-hint { font-size: 17.6px; }
-[data-fs] .bfw-foot .b3 { font-size: 18px; }
+[data-fs] .bfw-foot .b3 { font-size: 17.6px; }
 [data-fs] .bfw-boxh { font-size: 17.6px; }
 [data-fs] .bfw-boxh .r { font-size: 17.6px; }
 [data-fs] .bfw-k { font-size: 17.6px; }
@@ -1225,7 +1225,7 @@
 [data-fs] .bfw .si-where { font-size: 17.6px; }
 [data-fs] .bfw .si-tip h3 { font-size: 17.6px; }
 [data-fs] .bfw .si-tip p { font-size: 17.6px; }
-[data-fs] .bfw .bf-item h3 { font-size: 18px; }
+[data-fs] .bfw .bf-item h3 { font-size: 17.6px; }
 [data-fs] .bfw .bf-item p { font-size: 17.6px; }
 [data-fs] .bfw .bf-where { font-size: 17.6px; }
 
