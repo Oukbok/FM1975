@@ -63,7 +63,15 @@
 .cpd-busy { background: rgba(var(--ink-rgb), 0.07); color: var(--text-3); }
 .cpd-match { background: var(--cal-tile); border-color: var(--cal-tile); color: var(--cal-tile-ink); }
 .cpd-match.cpd-off { background: var(--cal-tile-past); border-color: var(--cal-tile-past); }
-.cpd-today .cpd-n { text-decoration: underline; text-underline-offset: 3px; }
+/* Heute (Wahl Pascal 8.12.2026, Mockup 2): voll sichtbar, Rahmen in Vereinsfarbe, Etikett auf der Kante wie `.co-today-frame` */
+.cpd-grid { padding-top: 10px; }
+.cpd-c.cpd-today { opacity: 1; overflow: visible; border-color: var(--accent); }
+.cpd-today:not(.cpd-match) { background: var(--paper-sheet); }
+.cpd-now {
+  position: absolute; left: 50%; top: -13px; transform: translateX(-50%); z-index: 2; pointer-events: none;
+  padding: 0 7px; background: var(--accent); color: var(--accent-ink); border-radius: var(--r-s);
+  font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; line-height: 16px; white-space: nowrap;
+}
 .cpd-sel { background: rgba(var(--accent-rgb), 0.18); border-color: var(--accent); }
 .cpd-sel.cpd-first { box-shadow: inset 0 0 0 1px var(--accent); }
 .cpd-bad { background: rgba(var(--red-rgb), 0.16); border-color: rgba(var(--red-rgb), 0.6); }
@@ -73,6 +81,19 @@
 .cpd-k-match { background: var(--cal-tile); }
 .cpd-k-busy { background: rgba(var(--ink-rgb), 0.12); border: 1px solid var(--border-soft); }
 .cpd-k-sel { background: rgba(var(--accent-rgb), 0.3); border: 1px solid var(--accent); }
+.cpd-k-now { border: 1px solid var(--accent); }
+/* Sponsorentermin: Was ein Termin bringt (Mockup 12) */
+.pl8-gain { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; }
+.pl8-gain p { margin: 0; font-size: 14.5px; line-height: 1.4; color: var(--text-2); }
+.pl8-gain p.pl8-gain-s { font-size: 13px; color: var(--text-3); }
+.pl8-gtab { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr)); font-size: 14.5px; }
+.pl8-gtab > span { padding: 6px 8px; border-top: 1px solid var(--border-soft); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl8-gtab > span.l { text-align: left; color: var(--text-3); }
+.pl8-gtab > .h { border-top: 0; font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
+.pl8-gtab > button.h { background: transparent; border: 0; padding: 6px 8px; text-align: right; cursor: pointer; font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
+.pl8-gtab > button.h:hover { color: var(--text); }
+.pl8-gtab > .on { background: rgba(var(--accent-rgb), 0.08); font-weight: 700; color: var(--text); }
+.pl8-gtab > button.h.on { color: var(--accent); }
 
 /* =============================================================================
    Kalender › acht Planungs-Kacheln (calendar/PlanBoxes.tsx) und ihre Popups (calendar/plans/*.tsx,

@@ -2247,6 +2247,10 @@ export interface ManagerProfile {
   background: ManagerBackground;
   /** Optionaler Avatar-/Initialen-Seed. */
   avatarSeed: string;
+  /** Profilbild aus der Galerie im Spielstart (`<gruppe>/<epoche>/<nr>`, components/faces/managerFaces.ts). */
+  faceKey?: string;
+  /** Hochgeladenes eigenes Profilbild (Data-URL 512 × 600). */
+  faceUpload?: string;
   // --- Profilangaben aus dem Assistenten „Neues Spiel“ (optional, ohne Spielwirkung) ---
   firstName?: string;
   lastName?: string;
@@ -2295,6 +2299,8 @@ export interface NewGameOptions {
   futureRules?: boolean;
   /** Hallenturniere in Deutschland (game/indoorMode.ts): fehlt = historisch. */
   indoorMode?: 'historic' | 'semi' | 'always';
+  /** Ironman (game/ironman.ts): ein einziger Spielstand, kein Neuladen. Fehlt = aus. */
+  ironman?: boolean;
   /** Startjahr (Saison-Start, 1975–2025), Standard 1975 (game/newGame.ts, Weltdaten). */
   startYear?: number;
   /** Heimatland (Code aus data/world/countries.ts), Standard 'ger'. */
