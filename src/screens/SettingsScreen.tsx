@@ -16,14 +16,16 @@ let lastTab: SettingsTab = 'spiel';
 function defaultsFor(s: AppSettings): AppSettings {
   return {
     ...s, ...DEFAULT_SETTINGS,
-    desk: undefined, fontLift: false, prematchScreen: true, transferWindowShow: true, matchReport: 'immer', pressConf: 'normal',
+    desk: undefined, fontLift: false, prematchScreen: true, transferWindowShow: true, matchReport: 'immer', pressConf: 'occasional',
     awardsShow: 'an', indoorShow: 'an', indoorSpeed: 'normal', indoorScoring: 'schnitt', ratingStepwise: false,
     drawShowV: s.drawShowV, soundV: s.soundV, speedV: s.speedV, lastMatchMode: s.lastMatchMode,
   };
 }
 
-export function SettingsScreen({ settings, onBack, onSave }: {
+export function SettingsScreen({ settings, onBack, onSave, inGame }: {
   settings: AppSettings; onBack: () => void; onSave: (s: AppSettings) => void;
+  /** Im Spiel geöffnet: Werte je Manager (Interviews) gelten für den Spielstand. */
+  inGame?: boolean;
 }) {
   const [s, setS] = useState<AppSettings>(settings);
   const [tab, setTabRaw] = useState<SettingsTab>(lastTab);
@@ -57,7 +59,7 @@ export function SettingsScreen({ settings, onBack, onSave }: {
       <div className="stw-body">
         {tabs}
         <div className="stw-page sb-out" key={tab}>
-          <SettingsTabBody tab={tab} s={s} set={set} />
+          <SettingsTabBody tab={tab} s={s} set={set} inGame={inGame} />
         </div>
       </div>
       <footer className="stw-foot">

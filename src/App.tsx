@@ -21,6 +21,7 @@ import { preloadUiTextures } from './ui/imagePreload';
 import { applyDesk } from './ui/desk';
 import { setCompetitionDate } from './data/competitions/overrides';
 import { isChunkLoadError, reloadAfterChunkError, takePendingLoad } from './ui/chunkReload';
+import { pressFreqOf, setPressFreq } from './game/pressConf/freq';
 
 // Code-Splitting (scripts/build.mjs): Das Hauptmenü startet ohne die Spiel-Shell, ohne
 // Laden-Nachrüstungen und ohne den Spielaufbau. Diese Stücke werden geladen, sobald sie
@@ -80,6 +81,8 @@ export default function App() {
     const g0 = prebuilt ?? (await loadNewGame()).createNewGame(opts);
     g0.datasetId = ds?.meta.id ?? BUILTIN_ID;
     g0.datasetName = ds?.meta.name ?? 'Standard (1975)';
+    // Interview-Häufigkeit: Vorgabe aus den Einstellungen geht an den Manager im neuen Spiel.
+    setPressFreq(g0, pressFreqOf(settings.pressConf));
     const calendar = g0.calendar;
     setDisplayYear(yearOf(calendar.currentDate));
     setCurrencyDate(calendar.currentDate);
@@ -89,7 +92,7 @@ export default function App() {
     setCurrentSlot(null);
     setInGame(true);
     rerender();
-  }, [rerender]);
+  }, [rerender, settings.pressConf]);
 
   // --- Spiel laden ---
   // Scheitert das Laden, erscheint eine Meldung (vorher brach es still ab). Fehlen Programmteile,

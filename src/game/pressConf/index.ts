@@ -7,13 +7,16 @@ import type { OwnMatchInfo } from '../ownMatch';
 import type { Game } from '../state';
 import { postConference, preConference, type PcMode } from './build';
 import { pcState } from './facts';
+import { pressFreq } from './freq';
 import type { PressConference } from './types';
 
 export type { PcMode } from './build';
+export { pressFreq, pressFreqOf, setPressFreq, type PressFreq } from './freq';
 export type { PressConference } from './types';
 
 /** Fällige Pressekonferenz (nach dem Spiel zuerst) oder null. Verfällt eine vorgemerkte Runde, wird sie gelöscht. */
-export function dueConference(g: Game, due: OwnMatchInfo | null, mode: PcMode): PressConference | null {
+export function dueConference(g: Game, due: OwnMatchInfo | null, mode: PcMode = pressFreq(g)): PressConference | null {
+  if (mode === 'off') return null;
   if (g.nationalOnly || !g.clubs[g.managedClubId]) return null;
   const st = pcState(g);
   if (st.pendingPost) {

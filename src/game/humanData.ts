@@ -20,6 +20,8 @@ export interface HumanBundle {
    * Im Alltag weichen die Anweisungen höchstens eine Stufe davon ab. Fehlt sie, ist alles frei (alte Stände).
    */
   tacticBase?: TacticBase;
+  /** Häufigkeit der Pressekonferenzen/Interviews (game/pressConf/freq.ts). Fehlt = „occasional“ (alte Stände). */
+  pressFreq?: 'off' | 'occasional' | 'frequent';
 }
 
 /** Grundidee der Taktik eines Menschen (nur für den Verein `clubId`). */
