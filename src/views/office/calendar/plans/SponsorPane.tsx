@@ -64,7 +64,7 @@ export function SponsorPane({ g, dayInfo, onClose, submit }: PaneProps) {
           <H4 t="Termin" sub="einmal pro Saison" />
           <PlanDatePicker today={today} min={addDaysUTC(today, 5)} max={seasonEnd > addDaysUTC(today, 5) ? seasonEnd : addDaysUTC(today, 60)} start={start} days={1} dayInfo={dayInfo} valid={!clash} onPick={(d) => { setErr(null); setStart(d); }} />
         </section>
-        <Kv rows={[['Neue Interessenten', `bis zu ${k.offers + (pids.length >= 3 ? 1 : 0)} Firmen`], ['Bestehende Partner', 'fühlen sich betreut'], ['Kosten', fmtCompactDM(cost)]]} />
+        <Kv rows={[['Neue Interessenten', interest.free.length ? leadWord(k.offers + (pids.length >= 3 ? 1 : 0)) : 'keine freien Flächen'], ['Bestehende Partner', 'fühlen sich betreut'], ['Kosten', fmtCompactDM(cost)]]} />
         {k.tired && <Note>Die Spieler sind nach dem Gala-Abend etwas müde.</Note>}
       </>}
       foot={<Foot main={`${k.label}${start ? ` · ${shortDay(start)}` : ''}`} sub={err ?? error ?? 'Einmal pro Saison. Ist bis Januar nichts geplant, erinnert dich der Kaufmännische Leiter.'} neg={!!(err ?? error)}>
@@ -89,18 +89,22 @@ function Gain({ interest, kind, setKind, cost, extra }: {
     <div className="pl8-gain">
       <H4 t="Was ein Termin bringt" />
       <p>
-        Bekanntheit regional {interest.regional}, national {interest.national}. {none ? 'Alle Werbeflächen sind belegt – neue Firmen können wir gerade nicht aufnehmen.' : `Ohne Termin meldet sich etwa alle drei Monate eine Firma. Frei: ${interest.free.join(', ')}.`}
-        {interest.open > 0 && ` Offene Angebote: ${interest.open}.`}
+        Bekanntheit regional {fameWord(interest.regional)}, national {fameWord(interest.national)}. {none ? 'Alle Werbeflächen sind belegt – neue Interessenten können wir gerade nicht aufnehmen.' : `Ohne Termin meldet sich nur ab und zu eine Firma. Frei: ${interest.free.join(', ')}.`}
+        {interest.open > 0 && ' Es liegen schon Angebote vor.'}
       </p>
       <div className="pl8-gtab">
         <span className="l h" /><span className="h">ohne</span>
         {SPONSOR_KINDS.map((x) => <button key={x.id} type="button" className={`h ${x.id === kind ? 'on' : ''}`} onClick={() => setKind(x.id)}>{x.short}</button>)}
-        {row('Neue Firmen', '–', (x) => (none ? '–' : `bis ${x.offers + (extra ? 1 : 0)}`))}
-        {row('Angebotswert', '–', (x) => `+${Math.round(x.boost * 100)} %`)}
-        {row('Bekanntheit', '–', (x) => `+${x.reg + x.nat}`)}
+        {row('Neue Interessenten', none ? '–' : 'selten', (x) => (none ? '–' : leadWord(x.offers + (extra ? 1 : 0))))}
+        {row('Angebotswert', 'normal', (x) => (x.boost >= 0.1 ? 'viel höher' : x.boost >= 0.05 ? 'höher' : 'etwas höher'))}
+        {row('Bekanntheit', '–', (x) => (x.reg + x.nat >= 3 ? 'steigt deutlich' : x.reg + x.nat >= 2 ? 'steigt' : 'steigt leicht'))}
         {row('Kosten', '–', (x) => cost(x.costBase))}
       </div>
-      <p className="pl8-gain-s">Ab drei Spielern meldet sich eine Firma mehr. Angebote gelten 75 Tage (Finanzen › Sponsoren).</p>
+      <p className="pl8-gain-s">Mit drei oder vier Spielern melden sich mehr Interessenten. Ihre Angebote liegen einige Wochen unter Finanzen › Sponsoren.</p>
     </div>
   );
 }
+
+/** Wörter statt Zahlen (Wunsch Pascal 8.12.2026: sonst lässt sich zu viel ausrechnen). */
+const leadWord = (n: number) => (n <= 1 ? 'vereinzelt' : n === 2 ? 'wenige' : n <= 4 ? 'einige' : 'viele');
+const fameWord = (v: number) => (v >= 80 ? 'sehr hoch' : v >= 60 ? 'hoch' : v >= 40 ? 'mittel' : v >= 20 ? 'gering' : 'kaum');

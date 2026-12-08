@@ -4942,7 +4942,7 @@ Kalenderleiste. Alle geplanten Termine stehen danach im Kalender.
 - **Sponsorentermin:** links sagen deine Partner (Ausrüster, Trikot, Bande, Regional), wie zufrieden sie sind; rechts wählst
   du die Art (Empfang im Stadion, Golfturnier, Gala-Abend mit Mannschaft) und bis zu vier Spieler. Danach melden sich neue
   Interessenten, bestehende Partner fühlen sich betreut. Unten links zeigt **Was ein Termin bringt** die Bekanntheit des
-  Vereins (regional/national), die freien Werbeflächen und im Vergleich ohne Termin, Empfang, Golf und Gala: neue Firmen
+  Vereins (regional/national), die freien Werbeflächen und im Vergleich ohne Termin, Empfang, Golf und Gala in Worten statt Zahlen: neue Interessenten
   (nur bei freien Flächen; ab drei Spielern eine mehr), höheren Angebotswert, Zuwachs an Bekanntheit und Kosten.
   Einmal pro **Saison**; im Januar erinnert der kaufmännische Leiter.
 - **Fanclubbesuche:** zwei bis fünf Spieler fahren zu Fanclubs der Region. An diesem Tag fällt das Training aus (Frische +3),
