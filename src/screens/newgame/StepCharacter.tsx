@@ -11,7 +11,7 @@ import {
   BG_DE, birthYearsFor, MONTHS, NewGameDraft, STYLE_DE, ageAtStart, allPreviewClubs, daysInMonth, fullName, managerFace,
 } from './draft';
 
-// Schritt 1: Charakter — Porträt mit „Aussehen“ (Platzhalter für den späteren Editor wie beim Trikot-Editor),
+// Schritt 2: Charakter (nach dem Startjahr: Geburtsjahre und Vereinslisten richten sich danach) — Porträt mit „Aussehen“ (Platzhalter für den späteren Editor wie beim Trikot-Editor),
 // Persönliches + Herkunft, Werdegang (= Ruf zu Beginn) und Spielstil.
 const FLAG_OF: Record<string, string> = { Österreich: 'Oesterreich', Dänemark: 'Daenemark', Türkei: 'Tuerkei', Rumänien: 'Rumaenien' };
 
@@ -23,8 +23,8 @@ const BG_FACTS: Record<ManagerBackground, { rep: string; perks: string[] }> = {
   rookie: { rep: '−5', perks: ['Niemand erwartet etwas', 'Viel Luft nach oben'] },
 };
 
-const ClubSel = ({ value, onChange, exclude, label }: { value: string; onChange: (v: string) => void; exclude?: string; label: string }) => {
-  const clubs = useMemo(() => allPreviewClubs(), []);
+const ClubSel = ({ value, onChange, exclude, label, year }: { value: string; onChange: (v: string) => void; exclude?: string; label: string; year: number }) => {
+  const clubs = useMemo(() => allPreviewClubs(year), [year]);
   const sel = clubs.find((c) => c.id === value);
   return (
     <label className="ng-field">{label}
@@ -106,8 +106,8 @@ export function StepCharacter({ d, set }: { d: NewGameDraft; set: (p: Partial<Ne
               {NATIONALITIES.filter((n) => n !== d.nationality).map((n) => <option key={n} value={n}>{n}</option>)}
             </Select>
           </label>
-          <ClubSel label="Herzensverein" value={d.favoriteClubId} onChange={(v) => set({ favoriteClubId: v })} exclude={d.avoidClubId} />
-          <ClubSel label="Niemals trainieren würde ich" value={d.avoidClubId} onChange={(v) => set({ avoidClubId: v })} exclude={d.favoriteClubId} />
+          <ClubSel year={d.startYear} label="Herzensverein" value={d.favoriteClubId} onChange={(v) => set({ favoriteClubId: v })} exclude={d.avoidClubId} />
+          <ClubSel year={d.startYear} label="Niemals trainieren würde ich" value={d.avoidClubId} onChange={(v) => set({ avoidClubId: v })} exclude={d.favoriteClubId} />
         </div>
         <h3 className="ng-h ng-h-gap">Spielidee</h3>
         <div className="ng-seg">

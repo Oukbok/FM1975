@@ -4,7 +4,7 @@ import { InfoTip } from '../../ui/InfoTip';
 import { eraKey, rangePct, type NewGameDraft } from './draft';
 import { comingUp, countryName, epochOf, epochText, eraRules } from './eraFacts';
 
-// Schritt 3: Epoche — Startjahr groß mit Bild der Epoche (Platzhalter: gezeichnete Jahreszahl), Regeln der
+// Schritt 1: Epoche (Wunsch Pascal 8.12.2026: Startjahr zuerst, alles Weitere richtet sich danach) — Startjahr groß mit Bild der Epoche (Platzhalter: gezeichnete Jahreszahl), Regeln der
 // Saison im Heimatland als Kacheln, „Was dich erwartet“ aus der Chronik. Das Heimatland wählt man danach;
 // bis dahin gelten die Regeln des vorgewählten Landes (Standard Deutschland).
 // Feste Plätze (Pascal 30.11.): beim Durchschalten der Jahre verschiebt sich nichts – Regeln immer in

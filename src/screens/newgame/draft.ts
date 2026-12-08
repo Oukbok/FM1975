@@ -5,7 +5,7 @@ import { Difficulty, ManagerBackground, ManagerProfile, ManagerStyle, NewGameOpt
 import { realismOptions, type Realism, type RealismScope } from '../../game/realism';
 import type { CSSProperties } from 'react';
 import type { IndoorMode } from '../../game/indoorMode';
-import { LEAGUES, LeagueKey, ClubPreview, leaguePreview, leaguesFor } from './clubPreview';
+import { LeagueKey, ClubPreview, leaguePreview, leaguesFor } from './clubPreview';
 
 export const STYLE_DE: Record<ManagerStyle, string> = { defensive: 'Defensiv', balanced: 'Ausgeglichen', attacking: 'Offensiv' };
 
@@ -182,8 +182,9 @@ export function gameOptions(d: NewGameDraft): NewGameOptions {
 }
 
 /** Alle wählbaren deutschen Vereine (für Lieblingsverein/„niemals“). */
-export function allPreviewClubs(): ClubPreview[] {
-  return LEAGUES.flatMap((l) => leaguePreview(l.key)).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+/** Alle Vereine für Herzens-/„Niemals“-Verein – Stand des gewählten Startjahrs (Startjahr ist Schritt 1). */
+export function allPreviewClubs(year = 1975): ClubPreview[] {
+  return leaguesFor('ger', year).flatMap((l) => leaguePreview(l.key, 'ger', year)).sort((a, b) => a.name.localeCompare(b.name, 'de'));
 }
 
 // --- Farbe im Assistenten (Wunsch Pascal; Farben in 24-newgame.css, Tokens --ng-* in 00-base.css) ---
