@@ -17,6 +17,8 @@
 // `bindGameIds` (newGame, Laden, jeder processDay, Saisonwechsel).
 // =============================================================================
 import { setMatchTimesHome } from '../data/matchTimes';
+import { setBookHook } from '../engine/financeBook';
+import { bindManagerSkills } from './managerSkills/effects';
 import { setHomeCupCountry } from '../data/nationalCups';
 import { resetAiJudgement } from './aiJudgement';
 import { resetLineupJudge } from '../engine/aiJudgeFx';
@@ -115,9 +117,11 @@ export function resetModuleState(): void {
   clearHomeDeepCache(); // 3./4. Ebene des Heimatlandes (game/homeDeep.ts)
   clearWorldRosters();  // Weltspieler je Verein für Hintergrundspiele (engine/euroLight.ts)
   clearLeanMemo();      // Verteilung der Auslandsstatistik im Saisonwechsel (game/worldScorers.ts)
+  setBookHook(null);    // Marketing-Zuschlag des Managers (game/managerSkills/effects.ts)
 }
 
 /** Zähler des Spielstands für IDs binden (fehlt bei älteren Spielständen → beginnt bei 0, neues ID-Format). */
 export function bindGameIds(g: Game): void {
   bindIdCounter(g.ids ??= { n: 0 });
+  bindManagerSkills(g); // Marketing-Zuschlag auf Buchungen des eigenen Vereins
 }

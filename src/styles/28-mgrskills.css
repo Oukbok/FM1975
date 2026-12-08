@@ -1,0 +1,33 @@
+/* Manager-Fähigkeiten (Privat › Fähigkeiten, views/private/SkillsView.tsx; Wunsch Pascal 8.12.2026) */
+.msk-areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+.msk-area { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.msk-h { margin: 0; font: 500 15px var(--font-display); letter-spacing: 2px; text-transform: uppercase; color: var(--text-3); }
+.msk-row { display: flex; flex-direction: column; gap: 6px; }
+.msk-name { display: flex; flex-direction: column; gap: 2px; }
+.msk-name b { font: 600 18px var(--font-display); letter-spacing: 0.5px; color: var(--text); }
+.msk-name small, .msk-fx { font-size: 14px; color: var(--text-3); line-height: 1.35; }
+.msk-fx { min-height: 2.7em; color: var(--text-2); }
+.msk-ctl { display: flex; align-items: center; gap: 10px; }
+.msk-ctl .stepbox { --sb-size: 16px; gap: 3px; }
+.msk-lv { font: 600 20px var(--font-display); min-width: 2ch; text-align: right; color: var(--text); }
+.msk-plus { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: var(--r-s); border: 1px solid var(--border); background: transparent; color: var(--text-2); cursor: pointer; }
+.msk-plus:disabled { opacity: 0.3; cursor: default; }
+.msk-plus:not(:disabled):hover { border-color: var(--accent); color: var(--accent); }
+.msk-xp { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 14px; color: var(--text-3); }
+.msk-xp-bar { height: 10px; border-radius: var(--r-s); border: 1px solid var(--border); overflow: hidden; }
+.msk-xp-bar i { display: block; height: 100%; background: var(--text-3); }
+.msk-bank { display: flex; flex-direction: column; }
+.msk-bank-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 2px; border-bottom: 1px solid var(--border-soft); font-size: 16px; }
+.msk-bank-row b { color: var(--text); font-weight: 600; }
+.msk-bank-row span { color: var(--text-3); }
+.msk-note { margin: 12px 0 0; font-size: 14px; color: var(--text-3); line-height: 1.4; }
+.msk-ms { display: flex; flex-direction: column; }
+.msk-ms-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--border-soft); }
+.msk-ms-row:nth-child(even) { background: rgba(var(--ink-rgb), 0.025); }
+.msk-ms-row:not(.on) { opacity: 0.6; }
+.msk-ms-rank { font: 600 12px var(--font-ui); letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-3); }
+.msk-ms-row.on .msk-ms-rank { color: var(--text); }
+.msk-ms-txt { display: flex; flex-direction: column; min-width: 0; }
+.msk-ms-txt b { font-size: 15px; color: var(--text); }
+.msk-ms-txt small { font-size: 13px; color: var(--text-3); }
+.msk-ms-date { font-size: 13px; color: var(--text-3); white-space: nowrap; }

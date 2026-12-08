@@ -111,6 +111,7 @@ import './28-career-binder.css'; // Karriere › Bilanz als Ringmappe
 import './28-linechart.css';
 import './28-honours.css';
 import './28-legacy.css'; // Sammelalbum, Museum (views/club/legacy/)
+import './28-mgrskills.css'; // Manager-Fähigkeiten (views/private/SkillsView.tsx)
 import './28-leadermark.css';
 import './28-negotiation.css'; // Verhandlungstisch: Spieler, Vereine, Mitarbeiter (screens/negotiation/)
 import './28-loans.css'; // Transfermarkt › Leihen

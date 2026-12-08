@@ -204,6 +204,17 @@
   --st-3: #d7be5a;   /* gelb */
   --st-2: #e08a48;   /* orange */
   --st-1: #e0545f;   /* rot */
+  /* --- Zehnerskala (Manager-Fähigkeiten, ui/StepBoxes.tsx LevelBoxes of=10): dunkelrot → orange → gelb → grün → dunkelgrün --- */
+  --st10-1: #8c2530;
+  --st10-2: #c23a45;
+  --st10-3: #dd5a48;
+  --st10-4: #e08a48;
+  --st10-5: #e3a84f;
+  --st10-6: #d7be5a;
+  --st10-7: #b2c661;
+  --st10-8: #8cc96b;
+  --st10-9: #52ad66;
+  --st10-10: #2b8550;
   /* Sterne mit Spanne (components/StarRating.tsx): sicher gelb, geschätzt weiß, leer */
   /* Sterne (Mockup Transfermarkt, Wunsch Pascal 30.11.): sicher Gold, Spanne Hellgold, leer nur Umriss */
   --star-sure: #e9ac12; --star-sure-line: #d99a08;

@@ -8,6 +8,7 @@
 // Dazu die Positionsanzeige: Wert deines Pakets für ihn gegen seine Forderung,
 // Schätzung deines Stabs, ab wo er unterschreibt, und der Verlauf je Runde.
 // =============================================================================
+import { mgrWageFactor } from './managerSkills/effects';
 import type { ClauseKey } from '../data/contractClauses';
 import {
   buildDemand, ContractTerms, MAX_ROUNDS, NegCtx, NegDemand, packageValue,
@@ -177,8 +178,9 @@ export function transferCtx(g: Game, t: TransferTalk, p: Player): NegCtx {
   const r = calcAgeRank(g, p, own);
   // Stammplatz steckt in der Rolle im Kader (engine/squadRoles.ts) – nicht doppelt als Zusage.
   const stammW = st.priorities.find(([x]) => x === 'stammplatz')?.[1] ?? 0;
+  const wf = mgrWageFactor(g); // Manager-Fähigkeit Verhandlung
   return {
-    year: yearOf(g.calendar.currentDate), mode: 'transfer', fairWage: st.minWage, askWage: st.agentWage, fairSigning: st.signingFee,
+    year: yearOf(g.calendar.currentDate), mode: 'transfer', fairWage: Math.round(st.minWage * wf), askWage: Math.round(st.agentWage * wf), fairSigning: st.signingFee,
     agent: st.agent, agentFee: st.agentFee, yearsRange: st.years, ...r.expect, marketValue: p.contract.transferValue,
     promiseWeights: st.priorities.filter(([x]) => x !== 'stammplatz'), trust: trustOf(g), starter: r.starter, keeperOrDef: r.keeperOrDef, attacker: r.attacker,
     moodFactor: 1, startPatience: 100, seed: `${t.id}`,

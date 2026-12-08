@@ -2266,6 +2266,8 @@ export interface ManagerProfile {
   story?: string;
   /** Geschlecht (Privatleben, Generationswechsel); fehlt = 'm'. */
   sex?: 'm' | 'w';
+  /** Manager-Fähigkeiten aus dem Spielstart (Stufen je Fähigkeit, game/managerSkills/). */
+  skills?: Partial<Record<string, number>>;
 }
 
 /** Trainer-Hintergrund (beeinflusst Startbedingungen leicht / rein narrativ). */

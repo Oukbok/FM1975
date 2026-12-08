@@ -10,6 +10,7 @@
 // - Ältere Spielstände/neues Spiel: jeder Verein startet eingespielt auf seine Taktik.
 // Feld `Club.cohesion` (optional).
 // =============================================================================
+import { mgrCohesionFactor } from './managerSkills/effects';
 import type { Club } from '../types';
 import { BLOCKS_BY_ID } from '../engine/weeklyTraining';
 import { SLOT_KEYS, addDaysISO, effectiveDay, locksFor, weekdayIdx } from '../engine/trainingPlan';
@@ -61,7 +62,9 @@ export function cohesionDaily(g: Game, today: string): void {
   if (me?.tactics) {
     ensureCohesion(g, me, year);
     const u = ownTacticUnits(g, today);
-    if (u > 0) practice(me.cohesion!, me.tactics, year, 0.035 * u, 0.02 * u);
+    // Manager-Fähigkeit Taktik: Tempo der Eingespieltheit (game/managerSkills/effects.ts).
+    const mf = mgrCohesionFactor(g);
+    if (u > 0) practice(me.cohesion!, me.tactics, year, 0.035 * u * mf, 0.02 * u * mf);
   }
   if (new Date(`${today}T00:00:00Z`).getUTCDay() !== 1) return;
   for (const c of Object.values(g.clubs)) {

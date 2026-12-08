@@ -30,6 +30,7 @@ import { OPP_FOCUS_WIKI, PLAYER_INSTR_WIKI } from './wikiTacticInstr';
 import { formationTableMd } from './formationAdvice';
 import { HARMONY_WIKI } from './wikiHarmony';
 import { DELEGATION_WIKI } from './wikiDelegation';
+import { MANAGER_SKILLS_WIKI } from './wikiManagerSkills';
 import { ROLES_WIKI } from './wikiRoles';
 import { AI_JUDGEMENT_WIKI, INVESTORS_WIKI } from './wikiInvestors';
 
@@ -1797,6 +1798,7 @@ Jede Mannschaft hat eine Taktik „im Kopf“: die Anweisungen, die sie eingeüb
   },
   HARMONY_WIKI,
   DELEGATION_WIKI,
+  MANAGER_SKILLS_WIKI,
   ROLES_WIKI,
   INVESTORS_WIKI,
   AI_JUDGEMENT_WIKI,

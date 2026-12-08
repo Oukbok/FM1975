@@ -3,6 +3,7 @@
 // Nachwuchs-Investitionen, Frühstarter, Altern/Abschluss/Neuaufnahme der Talente).
 // Aufgerufen aus game/day.ts.
 // =============================================================================
+import { youthPotBonus } from './managerSkills/apply';
 import { applyYouthGem, GEM_CHANCE_YOUTH, maybeMakeGem } from '../engine/gems';
 import { academyIntake, ageYouthPlayers, graduateYouth } from '../engine/youth';
 import { makeMessage, pushMessage } from '../engine/messages';
@@ -62,6 +63,7 @@ export function youthIntakeDaily(g: Game, today: string): void {
       // 3) Neuer jüngster Jahrgang (G-Jugend/Bambini, 7 Jahre) rückt nach.
       const cohort = academyIntake(club, today, `${yearNow}`);
       for (const yp of cohort) maybeMakeGem(yp, GEM_CHANCE_YOUTH);
+      if (isMine) youthPotBonus(g, cohort); // Manager-Fähigkeit Jugendarbeit
       for (const yp of cohort) {
         g.youthPlayers[yp.id] = yp;
         club.youthPlayerIds.push(yp.id);
