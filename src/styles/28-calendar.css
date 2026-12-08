@@ -74,7 +74,20 @@
 
 .co-body { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; padding-top: 8px; border-top: 1px solid var(--border-soft); margin-top: 10px; }
 .co-match, .co-ev { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; width: 100%; }
-.co-crest { display: inline-flex; height: 52px; align-items: center; }
+.co-crest { position: relative; display: inline-flex; height: 52px; align-items: center; justify-content: center; }
+.co-crest-club { position: relative; z-index: 1; display: inline-flex; }
+/* Rundenangabe einheitlich „14. Spieltag“ – im eigenen Spiel wie am Spieltag ohne eigenes Spiel. */
+.co-round {
+  font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.4px; color: var(--text-2); line-height: 1.2;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.co-ev .co-round { font-size: var(--fs-s); }
+/* Trophäe des Wettbewerbs am Gegnerwappen. */
+.co-ctro { position: absolute; z-index: 2; display: inline-flex; align-items: flex-end; justify-content: center; width: 22px; height: 28px; pointer-events: none; }
+.co-ctro img, .co-ctro svg, .co-ctro .tro-wrap { width: 100%; height: 100%; object-fit: contain; display: block; }
+.co-ctro .tro-art, .co-ctro img { filter: drop-shadow(0 1px 2px rgba(var(--shade-rgb), 0.5)); }
+/* Variante 8 (Wahl Pascal 12/2026): Trophäe abgesetzt oben rechts neben dem Wappen, Richtung Kartenecke. */
+.co-ctro { right: -30px; top: -12px; width: 20px; height: 26px; }
 .co-opp {
   font-size: var(--fs-s); font-weight: 700; color: var(--text); line-height: 1.15;
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -87,6 +100,7 @@
 }
 /* Mit Zusatzzeile wird das Wappen kleiner, damit „Liga · 14. Spieltag“ nicht unter die Zeile rutscht. */
 .co-card.has-more .co-crest { height: 40px; }
+.co-card.has-more .co-ctro { transform-origin: center; scale: 0.82; }
 /* Trophäe des Wettbewerbs (calendar/TrophyMini.tsx) statt Kalendersymbol. */
 .co-tro, .co-tro-row { flex: 0 0 auto; display: inline-flex; align-items: flex-end; justify-content: center; }
 .co-tro { width: 40px; height: 50px; }

@@ -9,6 +9,8 @@
 // =============================================================================
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ClubCrest from '../components/ClubCrest';
+import { clubView } from '../game/clubProfile';
+import type { Club } from '../types';
 import Icon from '../components/Icon';
 import { addDaysUTC } from '../data/activities';
 import { Game } from '../game/state';
@@ -92,7 +94,7 @@ function DayCard({ g, date, off, evs }: { g: Game; date: string; off: number; ev
   const more = evs.slice(1).filter((e) => {
     const k = `${e.line}|${e.comp ?? ''}`;
     if (seen.has(k) || (k === `${main.line}|${main.comp ?? ''}`)) return false;
-    if (main.isMatch && e.icon === 'schedule') return false; // „Spieltag N“ der Liga steckt schon im eigenen Spiel
+    if (main.isMatch && e.icon === 'schedule') return false; // „N. Spieltag“ der Liga steckt schon im eigenen Spiel
     seen.add(k); return true;
   }).slice(0, main?.isMatch ? 1 : 2); // Spielkarte: Wappen + Gegner + Wettbewerb brauchen den Platz
   const cls = ['co-card'];
@@ -120,30 +122,43 @@ function DayCard({ g, date, off, evs }: { g: Game; date: string; off: number; ev
 }
 
 function shortName(g: Game, id: string): string {
-  const c = g.clubs[id];
+  const c = g.clubs[id] ?? clubView(g, id);
   return c?.shortName || c?.name || id;
 }
 
+/** Runde ohne Wettbewerbsnamen (den zeigt die Trophäe): „Liga · 14. Spieltag“ → „14. Spieltag“. */
+function roundOf(comp?: string): string | undefined {
+  if (!comp) return undefined;
+  const i = comp.indexOf(' · ');
+  return i >= 0 ? comp.slice(i + 3) : comp;
+}
+
 function MainEvent({ g, ev, compact }: { g: Game; ev: StripEvent; compact?: boolean }) {
-  const opp = ev.clubId ? g.clubs[ev.clubId] : undefined;
+  // Auch Auslands-/Kontinentalvereine (Weltpokal, Klub-WM) mit Name und Wappen.
+  const opp = ev.clubId ? (g.clubs[ev.clubId] ?? clubView(g, ev.clubId) as never as Club) : undefined;
   if (ev.isMatch && opp) {
+    const round = ev.trophy ? roundOf(ev.comp) : ev.comp;
     return (
       <div className="co-match">
-        <span className="co-crest"><ClubCrest club={opp} size={compact ? 40 : 52} /></span>
+        <span className="co-crest">
+          <span className="co-crest-club"><ClubCrest club={opp} size={compact ? 40 : 52} /></span>
+          {ev.trophy && <TrophyMini trophy={ev.trophy} className="co-ctro" />}
+        </span>
         <span className="co-opp">{opp.name}</span>
         <span className="co-sub">
           <span className="co-ha">{ev.home ? 'Heim' : 'Auswärts'}</span>
           {ev.result && <span className="co-res">{ev.result}</span>}
         </span>
-        {ev.comp && <span className="co-comp">{ev.comp}</span>}
+        {round && <span className="co-round">{round}</span>}
       </div>
     );
   }
+  const round = ev.trophy && ev.isMatch ? roundOf(ev.comp) : ev.comp;
   return (
     <div className="co-ev">
       {ev.trophy ? <TrophyMini trophy={ev.trophy} className="co-tro" /> : <span className="co-ev-ico"><Icon name={ev.icon} size={30} /></span>}
-      <span className="co-ev-lbl">{ev.line}</span>
-      {ev.comp && <span className="co-comp">{ev.comp}</span>}
+      <span className={/^\d+\. Spieltag/.test(ev.line) ? 'co-round' : 'co-ev-lbl'}>{ev.line}</span>
+      {round && <span className="co-comp">{round}</span>}
     </div>
   );
 }

@@ -13,11 +13,11 @@ export function MonthList({ g, days, dayEvents, onGoto }: {
   g: Game; days: string[]; dayEvents: Map<string, StripEvent[]>; onGoto: (s: Screen) => void;
 }) {
   const today = g.calendar.currentDate;
-  // „Spieltag N“ ohne Verein fällt weg, wenn wir an dem Tag selbst spielen (steht schon beim eigenen Spiel).
+  // „N. Spieltag“ ohne Verein fällt weg, wenn wir an dem Tag selbst spielen (steht schon beim eigenen Spiel).
   const rows = days.flatMap((iso) => {
     const list = dayEvents.get(iso) ?? [];
     const own = list.some((e) => e.isMatch && e.clubId);
-    return list.filter((e) => !(own && e.kind === 'Liga' && !e.clubId && /^Spieltag d+/.test(e.line))).map((ev, i) => ({ iso, ev, first: i === 0 }));
+    return list.filter((e) => !(own && e.kind === 'Liga' && !e.clubId && /^\d+\. Spieltag$/.test(e.line))).map((ev, i) => ({ iso, ev, first: i === 0 }));
   });
   if (!rows.length) return <Empty icon="kalender">Keine Termine in diesem Monat.</Empty>;
   return (

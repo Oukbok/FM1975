@@ -2,6 +2,7 @@
 // eigene Spiele als dunkelblaue Kacheln (Wettbewerb, Wappen, Gegner, Heim/Auswärts, Ergebnis aus
 // eigener Sicht mit Sieg/Remis/Niederlage, sonst „in N Tagen“), vergangene Tage ausgegraut, Heute
 // mit gefülltem Datumsfeld; übrige Termine als Wortzeilen („2 Jugendspiele“ statt „+2“).
+import { clubView } from '../../../game/clubProfile';
 import ClubCrest from '../../../components/ClubCrest';
 import Icon from '../../../components/Icon';
 import type { Game } from '../../../game/state';
@@ -51,7 +52,7 @@ function compParts(ev: StripEvent, ligaLabel: string): [string, string] {
   return [c === 'Liga' ? ligaLabel : c, rest.join(' · ')];
 }
 
-/** Übrige Termine eines Tages als Wortzeilen: Jugendspiele zusammengefasst, „Spieltag N“ ohne Verein weg. */
+/** Übrige Termine eines Tages als Wortzeilen: Jugendspiele zusammengefasst, „N. Spieltag“ ohne Verein weg. */
 type Line = { icon: StripEvent['icon']; text: string; trophy?: StripEvent['trophy'] };
 function otherLines(list: StripEvent[], hasMatch: boolean): Line[] {
   const out: Line[] = [];
@@ -59,7 +60,7 @@ function otherLines(list: StripEvent[], hasMatch: boolean): Line[] {
   const fest = list.some((e) => e.kind === 'Jugend' && /Spielfest$/.test(e.line));
   for (const e of list) {
     if (e.kind === 'Jugend' && (isYouthMatch(e) || /Spielfest$/.test(e.line))) continue;
-    if (hasMatch && e.kind === 'Liga' && !e.clubId && /^Spieltag \d+/.test(e.line)) continue;
+    if (hasMatch && e.kind === 'Liga' && !e.clubId && /^\d+\. Spieltag$/.test(e.line)) continue;
     out.push({ icon: e.icon, text: e.line, trophy: e.trophy });
   }
   if (youth || fest) {
@@ -104,7 +105,7 @@ export function MonthGrid({ g, cells, today, dayEvents, planMode, stateOf, onDay
             </span>
           );
           if (match) {
-            const opp = match.clubId ? g.clubs[match.clubId] : undefined;
+            const opp = match.clubId ? (g.clubs[match.clubId] ?? clubView(g, match.clubId) as never) : undefined;
             const [, round] = compParts(match, ligaLabel);
             const sc = ownScore(match);
             const n = daysUntil(today, iso);
