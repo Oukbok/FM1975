@@ -80,7 +80,7 @@
    ============================================================================= */
 .cpl-note.neg { color: var(--neg); }
 .pl8-side { position: relative; }
-.pl8-grid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.pl8-grid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .pl8-tile { position: relative; display: flex; flex-direction: column; min-height: 0; background: var(--paper-sheet); border-radius: var(--r-s); box-shadow: var(--desk-shadow); }
 .pl8-tph { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; border-radius: var(--r-s) var(--r-s) 0 0; background: var(--panel-2) center / cover no-repeat; display: flex; align-items: flex-end; }
 .pl8-tph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(var(--st-shade-rgb), 0.82), rgba(var(--st-shade-rgb), 0) 62%); }
@@ -135,6 +135,8 @@
 /* Auswahlkarte (Pick) */
 .pl8-pick { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 10px; border: 0; border-top: 1px solid var(--border-soft); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .pl8-pick:first-child { border-top: 0; }
+/* Ohne Symbol/Wappen: Text füllt die Breite, der Wert bleibt rechts (sonst landet der Text in der auto-Spalte). */
+.pl8-pick:not(:has(> .pl8-pic, > .pl8-crest)) { grid-template-columns: minmax(0, 1fr) auto; }
 .pl8-pick:hover:not(:disabled) { background: rgba(var(--ink-rgb), 0.06); }
 .pl8-pick:disabled { opacity: 0.45; cursor: default; }
 .pl8-pic { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; color: var(--navy); }

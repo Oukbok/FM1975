@@ -20,6 +20,7 @@ import {
   benefitMoney, farewellGate, monShort, nextHalfStart, planPhoto, tbFactor, tbIdeas, tbInHalf,
 } from './calendarPlans';
 import { addBoost, logRoom, roomAnalysis, roomOf } from './dressingRoomGame';
+import { finishTour, finishXmas } from './clubTrips';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { harmonyTeamEvent } from './harmonyGame';
 import { moraleJolt } from './moraleJolt';
@@ -55,6 +56,8 @@ export function finishPlan(g: Game, act: PlannedActivity, today: string): boolea
     case 'youthday': youthDay(g, club, act, plan, today, r); return false;
     case 'sponsorday': sponsorDay(g, club, plan, today, r); return false;
     case 'fanvisit': return fanVisit(g, club, act, plan, today, r);
+    case 'tour': pushResult(g, finishTour(g, club, act, plan, today, r)); return true;
+    case 'xmas': pushResult(g, finishXmas(g, club, act, plan, today, r)); return true;
     default: return false;
   }
 }

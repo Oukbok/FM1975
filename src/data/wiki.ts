@@ -4842,7 +4842,7 @@ Unter den Werbereglern zeigt der Bereich drei zusätzliche Karten des Finanzsyst
     id: 'calendar-overview',
     category: 'calendar',
     title: 'Kalender & planbare Aktivitäten',
-    keywords: ['kalender', 'monat', 'aktivität', 'trainingslager', 'freundschaftsspiel', 'teambuilding', 'planen', 'freie tage', 'kollision', 'kalenderstreifen', 'zeitlauf', 'pause', 'termine', 'liste', 'raster', 'saisonende', 'hallenturnier', 'trophäe', 'benefizspiel', 'abschiedsspiel', 'jugendsichtung', 'sichtungstag', 'sponsorentermin', 'fanclub', 'fanclubbesuche', 'karriereende', 'sättigung'],
+    keywords: ['kalender', 'monat', 'aktivität', 'trainingslager', 'freundschaftsspiel', 'teambuilding', 'planen', 'freie tage', 'kollision', 'kalenderstreifen', 'zeitlauf', 'pause', 'termine', 'liste', 'raster', 'saisonende', 'hallenturnier', 'trophäe', 'benefizspiel', 'abschiedsspiel', 'jugendsichtung', 'sichtungstag', 'sponsorentermin', 'fanclub', 'fanclubbesuche', 'karriereende', 'sättigung', 'sommertournee', 'tournee', 'asienreise', 'antrittsgeld', 'weihnachtsfeier', 'weihnachten'],
     body: `## Kalenderstreifen während des Zeitlaufs
 Einen festen Kalenderstreifen oben auf den Seiten gibt es nicht mehr – die Seiten nutzen die volle Höhe. Sobald du
 **Weiter** drückst (oder die **Leertaste**), blendet sich in der Bildschirmmitte ein Streifen mit **11 Tagen** ein:
@@ -4880,9 +4880,10 @@ Spiele und Spielfeste deiner **Jugendmannschaften**, **Vertragsenden** im Kader 
 
 **Ein Klick** auf einen Tag oder Termin springt zur passenden Seite: Spielplan, Pokal, International, Transfermarkt,
 Kader (Bewertung), Trainingslager, Halle, Auszeichnungen, Budget, Jugendwettbewerbe, Verträge oder Briefing.
-## Planen: acht Kacheln
-Rechts neben dem Kalender liegen acht Kacheln mit Foto: **Freundschaftsspiel**, **Trainingslager**, **Teambuilding**,
-**Benefizspiel**, **Abschiedsspiel**, **Jugendsichtungstag**, **Sponsorentermin** und **Fanclubbesuche**. Jede zeigt in einer
+## Planen: zehn Kacheln
+Rechts neben dem Kalender liegen zehn Kacheln mit Foto: **Freundschaftsspiel**, **Trainingslager**, **Teambuilding**,
+**Benefizspiel**, **Abschiedsspiel**, **Jugendsichtungstag**, **Sponsorentermin**, **Fanclubbesuche**, **Sommertournee** und
+**Weihnachtsfeier**. Jede zeigt in einer
 Zeile, was gerade gilt (geplant am …, schon gelaufen, noch offen), und öffnet mit **Planen** ein Fenster fester Größe.
 Geplantes lässt sich bis zum Tag selbst **stornieren** (Kosten werden erstattet). Jeder Termin braucht **freie Tage** –
 kein Spiel und kein anderer Termin. Im Monatsblatt sind eigene Spiele dunkelblau, belegte Tage grau; dein Zeitraum ist
@@ -4918,6 +4919,27 @@ hell markiert, rot bei einer Kollision. Alle geplanten Termine stehen danach im 
 - **Fanclubbesuche:** zwei bis fünf Spieler fahren zu Fanclubs der Region. An diesem Tag fällt das Training aus (Frische +3),
   die Fans danken es mit Stimmung und Treue. Abends zeigt ein Bericht, wo jeder war, wie es ihm gefiel (Moral) und was die
   Fans angesprochen haben – Lob wie Kritik.
+- **Sommertournee:** einmal pro Saison in der Vorbereitung (ab Saisonstart bis eine Woche vor dem ersten Pflichtspiel).
+  Am 1. Juli melden sich die Veranstalter; wer einlädt, hängt von **Epoche** und **Ruf** ab: die **Provinztour** bei
+  Amateurvereinen gibt es für jeden (später „Tour durch die Region“, ab 2005 „Fan-Tour“), ab Ruf 52 ein **Turnier im
+  Nachbarland**, ab 58 die **Nordlandreise** (bis 1999), ab 68 das **Einladungsturnier an der Küste** gegen Spitzenvereine
+  mit Pokal, für die Großen die **Amerika-Reise** (1975–1984), die **Fernost-Reise** (1978–1994), die **USA-Tour** (ab 1994),
+  die **Asienreise** (ab 1995) und das **Turnier am Golf** (ab 2008). Das **Antrittsgeld** richtet sich nach dem Umsatz des
+  Vereins und seiner Zugkraft und kommt am letzten Tag. Dagegen stehen **Risiken**: höhere Verletzungsgefahr (Holperplätze
+  bei Amateuren, harte Gegner, Hitze), **Reisemüdigkeit** (lange Flüge, Zeitverschiebung, Frische sinkt) und Zwischenfälle –
+  der Veranstalter zahlt nicht alles, ein Spiel fällt aus, die Fans daheim kritisieren die Kommerzreise (ab 2010 bei Fernreisen),
+  ein Spieler fällt negativ auf. Es kann auch gut laufen: ausverkaufte Spiele bringen einen Aufschlag, beim Küstenturnier
+  winkt der Turniersieg. Immer steigen Zusammenhalt, Spielpraxis und – bei Auslandsreisen – das Ansehen im Ausland.
+  Abenteuerlustige Spieler genießen weite Reisen, Familienmenschen vermissen ihre Familie.
+- **Weihnachtsfeier:** einmal pro Saison zwischen 1. und 23. Dezember. Der **Ort** passt zur Epoche: vom Vereinsheim mit
+  Familien und dem Gasthaus mit Kegelbahn über das Festessen mit Kabarett bis zur Eventlocation und der Party im Club. Dazu
+  gibt es immer die **Feier mit den Fans** (Festzelt mit den Fanclubs, später Fan-Weihnachtsfeier, ab 2003 Weihnachtssingen im
+  Stadion) mit **Erlös** und mehr Fan-Stimmung. Als **Gäste** kommen Familien (halbieren die Gefahr eines Ausrutschers) und
+  Sponsoren (fühlen sich eingebunden, sind aber dabei, wenn etwas schiefgeht). Je wilder die Feier, desto mehr Stimmung und
+  Zusammenhalt – und desto größer die Gefahr, dass ein Spieler in die **Zeitung** kommt (früher Lokalzeitung, dann
+  Boulevardpresse, ab 2008 Handyvideo, ab 2014 soziale Medien). Dann entscheidest du im Postfach: **Geldstrafe**, **Gespräch
+  unter vier Augen** oder **eine Woche suspendieren**. Eine professionelle Mannschaft feiert ruhiger. Ist am 1. November
+  noch nichts geplant, fragt der Mannschaftsrat nach.
 
 ## Karriereende ankündigen
 Spieler ab 31, deren Vertrag in der laufenden Saison endet, kündigen zwischen Oktober und April manchmal ihr **Karriereende**
@@ -4933,7 +4955,8 @@ unteren Ligen), Pokal, Henkelpokal, Pokal der Pokalsieger, Europa-Pokal oder die
 - **Kosten** werden **sofort bei der Planung** vom Vereinskonto gebucht (ära-gerecht skaliert); Erlöse (Testspiel,
   Abschiedsspiel) kommen am Tag selbst.
 - Die **Wirkung** tritt am letzten Tag des Termins ein (Tagesablauf \`processDay\` in game/day.ts); Teambuilding und
-  Fanclubbesuche halten dafür mit einem Ergebnisfenster an, die übrigen melden sich als Nachricht.
+  Fanclubbesuche, Sommertournee und Weihnachtsfeier halten dafür mit einem Ergebnisfenster an, die übrigen melden sich als
+  Nachricht.
 - Alle Datumsberechnungen laufen in **UTC**.
 
 Zugesagte Hallenturniere (Einladungen in der Zentrale, Seite Halle) und gebuchte Lager erscheinen im Kalender als belegte Tage.`,
