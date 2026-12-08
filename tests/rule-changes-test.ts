@@ -37,7 +37,7 @@ check(eng.some((e) => e.id === 'yellowred-1991'), 'England: internationale Regel
 // 3) Zukunftsregeln an/aus
 setTimelineScope('ger', true);
 check(activeTimeline().some((e) => e.fictional), 'an: fiktive Einträge in der Chronik');
-check(eraRules(2031).maxSubs === 6 && eraRules(2030).maxSubs === 5, 'an: sechs Wechsel ab 2031/32');
+check(eraRules(2031).maxSubs === 5 && eraRules(2045).maxSubs === 5, 'an: nie mehr als fünf Wechsel');
 check(eraRules(2029).sinBin > 0 && eraRules(2028).sinBin === 0, 'an: Zeitstrafe ab 2029/30');
 check(eraRules(2028).concussionSub && !eraRules(2027).concussionSub, 'an: Kopfverletzungs-Wechsel ab 2028/29');
 check(ruleChangesAt(2034).wageCapScope === 'all', 'an: Kaderkostenquote für alle ab 2034/35');

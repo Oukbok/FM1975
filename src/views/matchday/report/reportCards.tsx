@@ -13,6 +13,7 @@ import { goalPhoto, pressPhoto, type GoalPhotoKind, type PressMotif } from '../.
 import type { MatchEventExt } from '../../../engine/match/types';
 import type { Game } from '../../../game/state';
 import type { Club, Match } from '../../../types';
+import { useWheelX } from '../../../ui/useWheelX';
 
 const GOAL_TYPES = new Set(['goal', 'own_goal', 'penalty_goal']);
 export const goalsOf = (m: Match) => (m.events as MatchEventExt[]).filter((e) => GOAL_TYPES.has(e.type));
@@ -60,6 +61,8 @@ function howText(g: Game, e: MatchEventExt): string {
 /** Torkarten: je Tor ein Foto (fest je Spiel und Tor, keine doppelten Fotos in einem Bericht). */
 export function GoalCards({ g, m, year, clubs, shots }: { g: Game; m: Match; year: number; clubs: Record<string, Club | undefined>; shots: [number, number] }) {
   const goals = goalsOf(m);
+  // Mehr als drei Tore: Leiste blättert seitwärts, auch mit dem Mausrad (Wunsch Pascal 8.12.2026)
+  const wheelRef = useWheelX<HTMLDivElement>(goals.length > 3);
   if (!goals.length) {
     const pic = pressPhoto(year, ['abpfiff'], `${m.id}|nil`);
     return (
@@ -81,7 +84,7 @@ export function GoalCards({ g, m, year, clubs, shots }: { g: Game; m: Match; yea
     return { e, pic };
   });
   return (
-    <div className={`mrs-gcs ${cards.length > 3 ? 'many' : ''}`} style={{ ['--n' as string]: Math.min(3, cards.length) }}>
+    <div ref={wheelRef} className={`mrs-gcs ${cards.length > 3 ? 'many' : ''}`} style={{ ['--n' as string]: Math.min(3, cards.length) }}>
       {cards.map(({ e, pic }) => {
         const club = clubs[e.clubId];
         const p = e.playerId ? g.players[e.playerId] ?? g.youthPlayers?.[e.playerId] : null;

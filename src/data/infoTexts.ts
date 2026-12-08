@@ -64,7 +64,7 @@ export const INFO_TEXTS = {
   },
   zukunftsregeln: {
     title: 'Zukünftige Regeländerungen',
-    text: 'Die Chronik reicht bis heute mit echten Regeln. Danach erfindet das Spiel plausible Änderungen, die wirklich wirken: Trainer-Challenge (längere Nachspielzeit), Kopfverletzungs-Wechsel ohne Kontingent, Zeitstrafe mit der Blauen Karte, sechs Wechsel, Einkick statt Einwurf und die Kaderkostenquote für alle Profivereine. Ausgeschaltet bleibt es bei den Regeln der Saison 2026/27; fiktive Ereignisse erscheinen weder in Nachrichten noch in der Chronik. Die Wahl gilt für das ganze Spiel.',
+    text: 'Die Chronik reicht bis heute mit echten Regeln. Danach erfindet das Spiel plausible Änderungen, die wirklich wirken: Trainer-Challenge (längere Nachspielzeit), Kopfverletzungs-Wechsel ohne Kontingent, Zeitstrafe mit der Blauen Karte, Einkick statt Einwurf und die Kaderkostenquote für alle Profivereine. Ausgeschaltet bleibt es bei den Regeln der Saison 2026/27; fiktive Ereignisse erscheinen weder in Nachrichten noch in der Chronik. Die Wahl gilt für das ganze Spiel.',
     wiki: 'chronicle-future-rules',
   },
   entwicklung: {

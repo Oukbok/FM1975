@@ -32,7 +32,7 @@ import { TickerFeed, type FeedSource } from '../../../screens/match/board/Ticker
 import type { Match } from '../../../types';
 import { fmtDateFull } from '../../../ui/format';
 import { EventFeed, GoalCards, scorerText } from './reportCards';
-import { ClubFlag, LineupCol, StatTable, WEATHER } from './reportParts';
+import { ClubFlag, LineupSplit, StatTable, WEATHER } from './reportParts';
 
 type RTab = 'stats' | 'lineups' | 'detail';
 
@@ -216,10 +216,7 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose, onContin
               <div className="mrs-zoom">
                 {tab === 'stats' && <StatTable r={r} hs={rep?.home} as={rep?.away} av={av} colors={statColors} />}
                 {tab !== 'stats' && (rep ? (
-                  <div className="mr-lineups">
-                    <LineupCol g={g} list={rep.lineups.home} detail={tab === 'detail'} av={av} />
-                    <LineupCol g={g} list={rep.lineups.away} detail={tab === 'detail'} av={av} />
-                  </div>
+                  <LineupSplit g={g} home={rep.lineups.home} away={rep.lineups.away} detail={tab === 'detail'} av={av} subSlots={eraRules(year).maxSubs} />
                 ) : <div className="mr-empty">Für dieses Spiel liegen keine Aufstellungen vor.</div>)}
               </div>
             </div>

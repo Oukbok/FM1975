@@ -2423,6 +2423,8 @@
 [data-fs] .mrs-team { font-size: 17.6px; }
 [data-fs] .mrs .mr-stat-v { font-size: var(--fs-m); }
 [data-fs] .mrs .mr-stat-v b { font-size: 18px; }
+[data-fs] .mr-lus-h { font-size: 17.6px; }
+[data-fs] .mrs .mr-lus .mr-lu-row { font-size: 17.6px; }
 [data-fs] .mrs-step small { font-size: 17.6px; }
 [data-fs] .mrs-step b { font-size: 30px; }
 [data-fs] .mrs-step.on b { font-size: 58px; }
