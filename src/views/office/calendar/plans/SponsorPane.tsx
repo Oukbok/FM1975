@@ -96,7 +96,7 @@ function Gain({ interest, kind, setKind, cost, extra }: {
         <span className="l h" /><span className="h">ohne</span>
         {SPONSOR_KINDS.map((x) => <button key={x.id} type="button" className={`h ${x.id === kind ? 'on' : ''}`} onClick={() => setKind(x.id)}>{x.short}</button>)}
         {row('Neue Interessenten', none ? '–' : 'selten', (x) => (none ? '–' : leadWord(x.offers + (extra ? 1 : 0))))}
-        {row('Angebotswert', 'normal', (x) => (x.boost >= 0.1 ? 'viel höher' : x.boost >= 0.05 ? 'höher' : 'etwas höher'))}
+        {row('Angebotswert', 'normal', (x) => (x.boost >= 0.1 ? 'höher' : x.boost >= 0.05 ? 'etwas höher' : 'minimal höher'))}
         {row('Bekanntheit', '–', (x) => (x.reg + x.nat >= 3 ? 'steigt deutlich' : x.reg + x.nat >= 2 ? 'steigt' : 'steigt leicht'))}
         {row('Kosten', '–', (x) => cost(x.costBase))}
       </div>
