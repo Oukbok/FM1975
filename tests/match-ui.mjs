@@ -244,8 +244,14 @@ for (let i = 0; i < 60; i++) {
 if (!(await visible('.ms-continue'))) await abort('Abpfiff nicht erreicht (kein „Weiter“ im Abschlussfenster)');
 await page.screenshot({ path: `${outDir}/20_ende.png` });
 await page.click('.ms-continue');
-await page.waitForTimeout(800);
-await page.screenshot({ path: `${outDir}/21_zurueck.png` });
+// Nach dem Textmodus öffnet der Spielbericht mit den gezeigten Zeilen (shell/usePopupQueue.ts onOwnMatch).
+if (!(await page.waitForSelector('.mrs', { timeout: 10000 }).then(() => true).catch(() => false))) fail('Nach dem Textmodus kein Spielbericht');
+await page.waitForTimeout(600);
+await page.screenshot({ path: `${outDir}/21_bericht_nach_textmodus.png` });
+const pill0 = await page.locator('.mrs-tags .on').innerText().catch(() => '');
+if (!/textmodus/i.test(pill0)) fail(`Bericht nach dem Textmodus ohne Kennzeichnung (${pill0 || 'leer'})`);
+await tryClick('.mrs-close');
+await page.waitForTimeout(500);
 
 // Nächstes Spiel schnell simulieren → Spielbericht
 await untilPrematch('Nächstes eigenes Spiel');

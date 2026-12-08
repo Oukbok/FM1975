@@ -73,7 +73,7 @@ function ShowsTab({ s, set, inGame }: P) {
         <SetRow title="Vorschau „Nächstes Spiel“" note="Vor jedem eigenen Pflichtspiel. Aus: Knöpfe oben rechts in der Kopfleiste.">
           <Switch on={s.prematchScreen !== false} onChange={(v) => set({ prematchScreen: v })} />
         </SetRow>
-        <SetRow title="Spielbericht nach „Simulieren“" note="Bleibt immer unter Aufstellung › Spielplan abrufbar.">
+        <SetRow title="Spielbericht nach dem Spiel" note="Nach „Simulieren“ und nach dem Textmodus. Bleibt immer unter Aufstellung › Spielplan abrufbar.">
           <Seg value={s.matchReport ?? 'immer'} options={[['immer', 'Immer'], ['pokal', 'Nur Pokale'], ['nie', 'Nie']]} onChange={(v) => set({ matchReport: v })} />
         </SetRow>
         <SetRow title="Interviews & Pressekonferenzen" note={inGame

@@ -42,7 +42,6 @@ export function usePopupQueue(g: Game, settings: AppSettings, rerender: () => vo
   const [liveMatchId, setLiveMatchId] = useState<string | null>(null);
   // Textmodus: laufende Live-Simulation des eigenen Spiels (eigene Oberfläche ohne Menü)
   const [textMatch, setTextMatch] = useState<{ sim: MatchSim; info: OwnMatchInfo } | null>(null);
-  const watchedRef = useRef(false);
   const [devReveal, setDevReveal] = useState<PlayerDevReveal[] | null>(null);
   // Pokalauslosungen: Warteschlange der Shows (live am Auslosungstag oder Wiederholung).
   const [drawQueue, setDrawQueue] = useState<DrawItem[]>([]);
@@ -110,10 +109,9 @@ export function usePopupQueue(g: Game, settings: AppSettings, rerender: () => vo
     onCampEnd: () => false, onIndoorShow: () => false,
     onTransferWindow: (k) => { if (settings.transferWindowShow === false) return false; setTwKey(k); return true; },
   } : {
-    // Spielbericht nach „Schnell simulieren“; nach dem Textmodus nicht nochmal.
+    // Spielbericht nach dem Spiel – nach „Simulieren“ und nach dem Textmodus (Wunsch Pascal 8.12.2026).
     onOwnMatch: (id) => {
-      if (watchedRef.current) { watchedRef.current = false; return; }
-      // Einstellung „Spielbericht nach dem Simulieren“: nur Pokal/Europapokal bzw. nie (weniger Pflicht-Klicks).
+      // Einstellung „Spielbericht nach dem Spiel“: nur Pokal/Europapokal bzw. nie (weniger Pflicht-Klicks).
       const rep = settings.matchReport ?? 'immer';
       if (rep === 'nie' || (rep === 'pokal' && g.fixtures.some((f) => f.id === id))) return;
       setLiveMatchId(id);
@@ -133,7 +131,7 @@ export function usePopupQueue(g: Game, settings: AppSettings, rerender: () => vo
   }), [g, settings.matchReport, settings.drawShow, settings.transferWindowShow, settings.indoorShow]);
 
   return {
-    liveMatchId, setLiveMatchId, textMatch, setTextMatch, watchedRef, devReveal, setDevReveal,
+    liveMatchId, setLiveMatchId, textMatch, setTextMatch, devReveal, setDevReveal,
     drawQueue, setDrawQueue, replayDraw, campQueue, setCampQueue, twKey, setTwKey,
     prematchClosed, setPrematchClosed, ratingCeremony, setRatingCeremony,
     pendingBriefing, closeBriefing, budgetDue, popupHold, awardsDue, closeAwards, galaDue, closeGala, showAwards,
