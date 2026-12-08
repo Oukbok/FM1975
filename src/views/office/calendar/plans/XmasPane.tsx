@@ -15,8 +15,10 @@ const GUESTS: { id: XmasGuest; label: string }[] = [{ id: 'family', label: 'Fami
 
 export function XmasPane({ g, dayInfo, onClose, submit }: PaneProps) {
   const today = g.calendar.currentDate;
-  const defs = xmasDefs(yearOf(today));
-  const [id, setId] = useState(defs[1].id);
+  const raw = xmasDefs(yearOf(today));
+  // Wunsch Pascal 8.12.2026: Orte nach Kosten, günstigster oben
+  const defs = [...raw].sort((a, b) => a.costBase - b.costBase);
+  const [id, setId] = useState(raw[1].id);
   const [guests, setGuests] = useState<XmasGuest[]>([]);
   const [start, setStart] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
