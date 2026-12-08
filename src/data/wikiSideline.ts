@@ -39,7 +39,7 @@ ${shoutLines}
 - Der Spielstand und dein Ansehen spielen für Zurufe keine Rolle.
 
 ## Halbzeitansprache (Kabinenansprache)
-Ist „Zur Halbzeit anhalten“ an, führt die Pause durch drei Schritte: **Aufstellung & Taktik** → **Kabinenansprache** → **So kommt es an**. Auf der Kabinenansprache wählst du links die **ganze Mannschaft** oder klickst ein Band auf dem Feld (**Abwehr, Mittelfeld, Angriff**), in der Mitte einzelne Spieler; rechts drückst du die passende Botschaft. Nochmal drücken nimmt sie zurück, ohne Auswahl sagst du nichts. „Deine Ansprache“ fasst alles zusammen, der Co-Trainer gibt Hinweise zur Lage.
+Ist „Zur Halbzeit anhalten“ an, führt die Pause erst durch **Aufstellung & Taktik**, dann in die **Kabinenansprache**. Nach „Ansprache halten“ zeigt dieselbe Seite, **wie es ankommt**. Auf der Kabinenansprache wählst du links die **ganze Mannschaft** oder klickst ein Band auf dem Feld (**Abwehr, Mittelfeld, Angriff**), in der Mitte einzelne Spieler; rechts drückst du die passende Botschaft. Nochmal drücken nimmt sie zurück, ohne Auswahl sagst du nichts. „Deine Ansprache“ fasst alles zusammen, der Co-Trainer gibt Hinweise zur Lage.
 
 **An alle** – wirkt die ganze zweite Hälfte (und eine Verlängerung) auf **Angriff, Abwehr und Spielkontrolle**, dazu ein Zufall von ±1 %:
 - **Mut machen:** bei Rückstand +2,8 %, bei Unentschieden +1 %, bei Führung −0,5 %.
@@ -50,7 +50,7 @@ Ist „Zur Halbzeit anhalten“ an, führt die Pause durch drei Schritte: **Aufs
 
 **An einen Mannschaftsteil** – dieselben vier Botschaften wie im Einzelgespräch (unten), aber jeder Spieler des Teils bekommt nur **60 %** der Wirkung. Wer zusätzlich einzeln angesprochen wird, hört nur auf sein eigenes Wort. Der Torwart gehört zu keinem Teil.
 
-**So kommt es an** zeigt danach je Spieler die Körpersprache (grün = zieht mit, grau = abwartend, rot = verstimmt), die Stimmung in der Kabine (Aufbruch, Zustimmung, Abwartend, Gemischt, Unruhe) und was der Kapitän tut. Zahlen gibt es dort bewusst nicht – die Wirkung zeigt sich auf dem Platz.
+**So kommt es an:** In der Mitte steht je Spieler, was er gehört hat, und seine Körpersprache; auf dem Feld zeigt ein Punkt an jeder Karte dasselbe (grün = zieht mit, grau = abwartend, rot = verstimmt). Rechts stehen die Stimmung in der Kabine (Aufbruch, Zustimmung, Abwartend, Gemischt, Unruhe) und was der Kapitän tut. Zahlen gibt es dort bewusst nicht – die Wirkung zeigt sich auf dem Platz.
 
 ## Einzelgespräche
 Einmal je Halbzeit und Spieler (in der Pause auf der Kabinenansprache, sonst im Reiter „Spielergespräche“); die Wirkung trifft seine **Tagesleistung** (Zufall ±0,3 %). Die Note ist die Live-Note (0–10, höher = besser):

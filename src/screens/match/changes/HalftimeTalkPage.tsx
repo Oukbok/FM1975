@@ -3,7 +3,8 @@
 // Knöpfe zum Drücken statt Kreisen). Links das Feld mit drei Bändern (Abwehr, Mittelfeld,
 // Angriff) und „Ganze Mannschaft“, Mitte die Einzelnen, rechts die Wahl für das Gewählte,
 // die Zusammenfassung und der Co-Trainer. Alles bleibt Entwurf bis „Ansprache halten“.
-// Schritt 3 „So kommt es an“ (TalkReactions) zeigt die Körpersprache, ohne Zahlen.
+// Nach „Ansprache halten“ zeigt dieselbe Seite, wie sie ankommt (Wunsch Pascal 8.12.2026): Körpersprache
+// je Spieler in der Mitte und auf dem Feld, rechts Stimmung in der Kabine und Kapitän – ohne Zahlen.
 // =============================================================================
 import { useLayoutEffect, useRef, useState } from 'react';
 import FaceThumb from '../../../components/FaceThumb';
@@ -21,19 +22,29 @@ import { vColor } from '../../../ui/format';
 import { posGroupClass } from '../../../ui/positionBadges';
 import { fmtGrade, gradeCls, gradeEarly } from '../board/LineupBoard';
 import { draftPlayers, draftStrength, playerSlot, type Draft } from './draft';
-import { PLAYER_TALKS, TALK_LABEL, TEAM_LABEL, TEAM_TALKS, UNIT_DAT, UNIT_LABEL } from './talkWords';
+import { PLAYER_TALKS, TALK_LABEL, TEAM_LABEL, TEAM_TALKS, UNIT_DAT, UNIT_LABEL, captainLine, talkMood, talkReactions, type ReactionRow } from './talkWords';
+import type { TalkOutcome } from './draft';
 
 export type TalkTarget = { kind: 'team' } | { kind: 'unit'; u: TalkUnit } | { kind: 'player'; id: string };
 const UNITS: TalkUnit[] = ['att', 'mid', 'def'];
 const UNIT_ICON: Record<TalkUnit, IconName> = { def: 'shield', mid: 'unitMid', att: 'unitAtt' };
 const short = (m: MPlayer) => `${m.p.firstName?.[0] ? `${m.p.firstName[0]}. ` : ''}${m.p.lastName}`;
 
-export function HalftimeTalkPage({ sim, side, d, target, onTarget, onTeam, onUnit, onPlayerTalk, onPlayer }: {
+export function HalftimeTalkPage({ sim, side, d, target, onTarget: pickTarget, outcome, onTeam, onUnit, onPlayerTalk, onPlayer }: {
   sim: MatchSim; side: Side; d: Draft; target: TalkTarget; onTarget: (t: TalkTarget) => void;
+  /** Gesetzt nach „Ansprache halten“: Seite zeigt, wie es ankommt, und ist nicht mehr bedienbar. */
+  outcome?: TalkOutcome | null;
   onTeam: (k: TeamTalk | null) => void; onUnit: (u: TalkUnit, k: PlayerTalk | null) => void;
   onPlayerTalk: (id: string, k: PlayerTalk | null) => void; onPlayer: (id: string) => void;
 }) {
   const { field } = draftPlayers(sim, side, d);
+  const said = !!outcome;
+  const onTarget = (x: TalkTarget) => { if (!said) pickTarget(x); };
+  const rows = outcome ? talkReactions(sim, side, outcome) : [];
+  const react = new Map(rows.map((r) => [r.m.id, r]));
+  const mood = outcome ? talkMood(rows, !!outcome.team || Object.keys(outcome.players).length > 0) : null;
+  const t = sim.team(side);
+  const capOn = rows.some((r) => r.m.id === t.captainId);
   const early = gradeEarly(sim);
   const unitOf = (m: MPlayer) => { const sid = playerSlot(d, m.id); const pos = d.slots.find((s) => s.id === sid)?.position ?? m.pos; return talkUnitOf(pos); };
   const avg = (u: TalkUnit) => { const l = field.filter((m) => unitOf(m) === u); return l.length ? l.reduce((s, m) => s + grade(sim, m), 0) / l.length : 0; };
@@ -75,14 +86,21 @@ export function HalftimeTalkPage({ sim, side, d, target, onTarget, onTeam, onUni
   ].filter(Boolean) as string[];
 
   return (
-    <div className="ht-grid">
-      <DashBox title="Mannschaftsteile" right="Klick auf ein Band" className="ht-pitchbox">
-        <button type="button" className={`ht-teambtn ${target.kind === 'team' ? 'on' : ''}`} onClick={() => onTarget({ kind: 'team' })}>
+    <div className={`ht-grid ${said ? 'is-said' : ''}`}>
+      <DashBox title="Mannschaftsteile" right={said ? 'Punkt = Körpersprache' : 'Klick auf ein Band'} className="ht-pitchbox">
+        <button type="button" disabled={said} className={`ht-teambtn ${target.kind === 'team' && !said ? 'on' : ''}`} onClick={() => onTarget({ kind: 'team' })}>
           <Icon name="teamAll" size={22} /> Ganze Mannschaft {d.talk && <em>{TEAM_LABEL[d.talk]}</em>}
         </button>
-        <TalkPitch sim={sim} side={side} d={d} target={target} onTarget={onTarget} unitOf={unitOf} />
+        <TalkPitch sim={sim} side={side} d={d} target={said ? { kind: 'team' } : target} onTarget={onTarget} unitOf={unitOf} react={said ? react : null} />
       </DashBox>
-      <DashBox title="Einzelne Spieler" right="Note · Moral" flush className="ht-players">
+      {said ? (
+        <DashBox title="So kommt die Ansprache an" right="Körpersprache" flush className="ht-players">
+          <div className="ht-plist">
+            {field.map((m) => react.get(m.id) && <ReactRow key={m.id} r={react.get(m.id)!} pos={d.slots.find((x) => x.id === playerSlot(d, m.id))?.position ?? m.pos} onPlayer={onPlayer} />)}
+          </div>
+        </DashBox>
+      ) : (
+        <DashBox title="Einzelne Spieler" right="Note · Moral" flush className="ht-players">
         <div className="ht-plist">
           {field.map((m) => {
             const sid = playerSlot(d, m.id);
@@ -104,7 +122,16 @@ export function HalftimeTalkPage({ sim, side, d, target, onTarget, onTeam, onUni
           })}
         </div>
       </DashBox>
+      )}
       <div className="ht-col">
+        {said && mood ? (
+          <DashBox title="Stimmung in der Kabine" className="ht-optbox">
+            <div className="ht-mood">
+              <div className="ht-mood-big"><Icon name={mood.up === null ? 'minus' : mood.up ? 'trendUp' : 'trendDown'} size={40} /><b>{mood.word}</b></div>
+              <p>{mood.text}</p>
+            </div>
+          </DashBox>
+        ) : (
         <DashBox title={title} right={right} className="ht-optbox">
           <div className={`ht-opts ${target.kind === 'team' ? 'five' : ''}`}>
             {opts.map(([k, label, hint]) => (
@@ -115,6 +142,7 @@ export function HalftimeTalkPage({ sim, side, d, target, onTarget, onTeam, onUni
           </div>
           <p className="ht-dim">{unitNote ?? (cur ? 'Nochmal drücken nimmt die Wahl zurück.' : 'Ohne Auswahl sagst du hier nichts.')}</p>
         </DashBox>
+        )}
         <DashBox title="Deine Ansprache" right={sum.length ? `${sum.length} ${sum.length === 1 ? 'Botschaft' : 'Botschaften'}` : 'noch nichts'} className="ht-sumbox">
           <div className="ht-sum">
             {sum.map((r, i) => <div key={i} className="ht-sum-r"><span className="ht-sum-k"><Icon name={r.icon} size={20} /> {r.k}</span><b>{r.v}</b></div>)}
@@ -122,18 +150,39 @@ export function HalftimeTalkPage({ sim, side, d, target, onTarget, onTeam, onUni
           </div>
           {sum.length > 0 && <p className="ht-dim">Wer einzeln angesprochen wird, hört vor allem darauf.{silent.length && silent.length < 3 ? ` ${silent.join(', ')}: nichts gesagt.` : ''}</p>}
         </DashBox>
+        {said && outcome ? (
+          <DashBox title={capOn ? 'Kapitän' : 'Wortführer'} className="ht-cobox">
+            <p className="ht-p">{captainLine(sim, side, rows, outcome)}</p>
+          </DashBox>
+        ) : (
         <DashBox title="Co-Trainer" className="ht-cobox">
           <div className="ht-co-h"><Icon name="coachNote" size={20} /> Co-Trainer zur Pause</div>
           <ul className="ht-co">{co.map((x, i) => <li key={i}>{x}</li>)}</ul>
         </DashBox>
+        )}
       </div>
     </div>
   );
 }
 
+/** Eine Zeile „So kommt es an“: wer, was er gehört hat, Körpersprache (ohne Zahlen). */
+function ReactRow({ r, pos, onPlayer }: { r: ReactionRow; pos: string; onPlayer: (id: string) => void }) {
+  return (
+    <div className="ht-prow ht-rrow" onDoubleClick={() => onPlayer(r.m.id)}>
+      <span className={`ht-pos ${posGroupClass(pos)}`}>{pos}</span>
+      <FaceThumb p={r.m.p} size={40} />
+      <span className="ht-rn"><b>{r.m.p.firstName} {r.m.p.lastName}</b><span className="ht-heard">{r.heard}</span></span>
+      <span className={`ht-dot ${r.tone}`} />
+      <span className={`ht-rt ${r.tone}`}>{r.text}</span>
+    </div>
+  );
+}
+
 /** Feld mit den Karten des Entwurfs und drei klickbaren Bändern um die Mannschaftsteile. */
-function TalkPitch({ sim, side, d, target, onTarget, unitOf }: {
+function TalkPitch({ sim, side, d, target, onTarget, unitOf, react }: {
   sim: MatchSim; side: Side; d: Draft; target: TalkTarget; onTarget: (t: TalkTarget) => void; unitOf: (m: MPlayer) => TalkUnit | null;
+  /** Nach der Ansprache: Körpersprache je Spieler als Punkt an der Karte. */
+  react: Map<string, ReactionRow> | null;
 }) {
   const t = sim.team(side);
   const pitchRef = useRef<HTMLDivElement>(null);
@@ -214,6 +263,7 @@ function TalkPitch({ sim, side, d, target, onTarget, unitOf }: {
                     <div className="lu-card-name"><LeaderName p={m.p}>{m.p.lastName}</LeaderName></div>
                   </div>
                   {said && <span className="ht-bubble"><Icon name="talk" size={14} /> {TALK_LABEL[said]}</span>}
+                  {react?.get(m.id) && <span className={`ht-cdot ${react.get(m.id)!.tone}`} title={react.get(m.id)!.text} />}
                 </div>
               );
             })}

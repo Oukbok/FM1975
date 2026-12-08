@@ -3,7 +3,7 @@
 // öffnet sich zur Halbzeit, über „Wechsel / Taktik“ oder wenn eine Option das
 // Spiel anhält. Reiter Aufstellung | Spielergespräche. Zur Halbzeit drei Schritte
 // (Wahl Pascal 8.12.2026): Aufstellung & Taktik → Kabinenansprache (HalftimeTalkPage)
-// → So kommt es an (TalkReactions). Alles ist Entwurf bis „Bestätigen“ bzw. „Ansprache halten“.
+// → So kommt es an (gleiche Seite, Wunsch Pascal 8.12.2026: Reaktionen dort, wo die Ansprache gewählt wurde). Alles ist Entwurf bis „Bestätigen“ bzw. „Ansprache halten“.
 // =============================================================================
 import { useState } from 'react';
 import ClubCrest from '../../../components/ClubCrest';
@@ -19,7 +19,6 @@ import { DashBox, DashPage } from '../../../ui/DashPage';
 import { getFormation } from '../../../data/formations';
 import { PlayerTalks } from './TalkTabs';
 import { HalftimeTalkPage, type TalkTarget } from './HalftimeTalkPage';
-import { TalkReactions } from './TalkReactions';
 import { TacticPane } from './MatchTactics';
 import Select from '../../../ui/Select';
 import PlayerAvatar from '../../../components/PlayerAvatar';
@@ -124,7 +123,7 @@ export function ChangesScreen({ sim, side, reason, halftime, initialTab, initial
           </div>
           <span className="ht-lead">{step === 'lineup' ? 'Erst Aufstellung und Taktik, danach geht es in die Kabine.'
             : step === 'talk' ? `${talkMoodLead(sim, side)} Was gibst du der Mannschaft mit? Die Ansprache wirkt in der zweiten Halbzeit.`
-            : 'Die Mannschaft hat zugehört. So reagieren die Spieler, bevor es wieder rausgeht.'}</span>
+            : 'Die Mannschaft hat zugehört. So kommt die Ansprache an, bevor es wieder rausgeht.'}</span>
           {reason && step === 'lineup' && <StopNotice reason={reason} />}
         </div>
       ) : (
@@ -138,13 +137,12 @@ export function ChangesScreen({ sim, side, reason, halftime, initialTab, initial
       <div className="tm-cs-body">
         {/* Wunsch Pascal: bis auf die Farben genau wie Aufstellung › Aufstellung – Kader | Aufstellung |
             rechte Spalte (System & Aufstellung, Taktik, Wechsel & Hinweise). */}
-        {ht && step === 'talk' && (
-          <HalftimeTalkPage sim={sim} side={side} d={d} target={target} onTarget={setTarget}
+        {ht && (
+          <HalftimeTalkPage sim={sim} side={side} d={d} target={target} onTarget={setTarget} outcome={step === 'react' ? outcome : null}
             onTeam={(k) => upd((x) => { x.talk = k; })}
             onUnit={(u, k) => upd((x) => { if (k) x.unitTalks[u] = k; else delete x.unitTalks[u]; })}
             onPlayerTalk={(id, k) => upd((x) => { if (k) x.talks[id] = k; else delete x.talks[id]; })} onPlayer={onPlayer} />
         )}
-        {ht && step === 'react' && outcome && <TalkReactions sim={sim} side={side} outcome={outcome} onPlayer={onPlayer} />}
         {!ht && tab === 'aufstellung' && (
           <DashPage className="lu-page tm-lu">
             <DashBox title="Kader" rows={2} flush right={`${t.players.length} Spieler`}>
