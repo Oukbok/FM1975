@@ -250,6 +250,30 @@
   --comp-cwc: #3a3f7c;
   --comp-uefa: #2b5877;
 
+  /* --- Gala Kristallstern (28-gala.css, screens/gala/): Samtvorhang in Navy, kühler Nebel,
+     Bildgrund der Karten, Umschlag und Sonderheft (Papier, Druckschwarz) --- */
+  --gala-velvet-0: #0f1a2e;
+  --gala-velvet-1: #24375a;
+  --gala-velvet-2: #31476f;
+  --gala-velvet-3: #1e2f4d;
+  --gala-plinth-0: #2a3550;
+  --gala-plinth-1: #121a2b;
+  --gala-lamp-rgb: 232, 238, 247;
+  --gala-fog-rgb: 200, 214, 235;
+  --gala-photo-0: #dfe3ea;
+  --gala-photo-1: #c9d0dc;
+  --gala-env-0: #e9e5da;
+  --gala-env-1: #f1ede3;
+  --gala-env-2: #e4dfd2;
+  --gala-env-3: #d6d1c3;
+  --gala-mag: #f3f1ea;
+  --gala-mag-ink: #1c1c1c;
+  --gala-mag-ink-2: #444444;
+  --gala-mag-ink-rgb: 28, 28, 28;
+  --gala-mag-photo-0: #bdbdbd;
+  --gala-mag-photo-1: #8a8a8a;
+  --gala-telex: #f4f1e6;
+
   /* --- Hallen-Show (28-indoor.css, screens/indoor/IndoorHall.tsx): Halleninneres kühl und
      dunkel, Hallenlicht kaltweiß, Boden bis 1990 Kunststoff (graublau), danach Kunstrasen
      (gedämpftes Grün); Publikum als graue Punkte, Werbefelder neutral --- */
