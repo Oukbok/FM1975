@@ -223,7 +223,7 @@ export function ClubTalk({ g, talk: t, onClose, onChange, onNext, steps }: {
           {open && <button type="button" className="b3 b3-l" onClick={() => { setPk(blank); setLocks([]); }}>Zurücksetzen</button>}
           {open && c && <button type="button" className="b3 b3-l" onClick={adopt}>Gegenvorschlag übernehmen</button>}
           {open ? <button type="button" className="b3 b3-l b3-primary vt-send" onClick={send}><Icon name="negotiations" size={22} /><span>Angebot abgeben</span></button>
-            : t.phase === 'player' ? <button type="button" className="b3 b3-l b3-primary vt-send" onClick={onNext}><span>Weiter zum Spielergespräch</span><Icon name="navNext" size={18} /></button>
+            : t.phase === 'player' ? <button type="button" className="b3 b3-l b3-primary vt-send" onClick={onNext}><span>Weiter zum Medizincheck</span><Icon name="navNext" size={18} /></button>
               : <button type="button" className="b3 b3-l b3-primary vt-send" onClick={onClose}><span>{outcome ? 'Fertig' : 'Schließen'}</span></button>}
         </div>
       </>}>

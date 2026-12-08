@@ -325,3 +325,38 @@ button.vt-ask.adopt:focus-visible { outline: 2px solid var(--focus-ring); outlin
 .vt-permit { cursor: help; }
 .vt-permit.ok > b { color: var(--green); }
 .vt-permit.bad > b { color: var(--red); }
+
+/* ---------------------------------------------------------------- Medizincheck (screens/negotiation/MedicalTalk.tsx) */
+.vt-med-mid { grid-template-rows: minmax(0, 1fr); }
+.vt-med-side { grid-template-rows: minmax(0, 1fr) 210px; }
+.vt-med-subject { padding-bottom: 14px; }
+.vt-med-club { gap: 8px; margin-top: 6px; }
+.vt-med-method, .vt-med-blind { margin: 10px 0 0; font-size: var(--fs-l); line-height: 1.4; color: var(--text-2); }
+.vt-med-blind { color: var(--text-3); font-style: italic; }
+.vt-med { position: relative; height: 100%; min-height: 0; overflow: auto; }
+.vt-med-lines { list-style: none; margin: 0; padding: 0 0 0 0; display: grid; align-content: start; }
+.vt-med-line {
+  display: grid; grid-template-columns: 220px minmax(0, 1fr) 40px; align-items: center; column-gap: 18px;
+  min-height: 64px; padding: 8px 20px; border-bottom: 1px solid var(--border-soft);
+}
+.vt-med-line:nth-child(even) { background: rgba(var(--ink-rgb), 0.025); }
+.vt-med-k { font-size: var(--fs-m); font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-3); }
+.vt-med-v { font-size: var(--fs-xl); line-height: 1.35; color: var(--text); }
+.vt-med-f { display: grid; place-items: center; color: var(--text-4); }
+.vt-med-line.warn .vt-med-f { color: var(--warn); }
+.vt-med-line.bad .vt-med-f { color: var(--neg); }
+.vt-med-line.bad .vt-med-v { font-weight: 600; }
+.vt-kind-medical .vt-who { position: relative; }
+.vt-med-stamp {
+  position: absolute; left: 50%; bottom: 46px; translate: -50% 0; padding: 14px 30px 12px; pointer-events: none;
+  border: 6px double var(--green); border-radius: var(--r-l); color: var(--green); transform: rotate(-7deg); opacity: 0.9;
+}
+.vt-med-stamp span { font-family: var(--font-display); font-weight: 700; font-size: 50px; line-height: 1; letter-spacing: 3px; text-transform: uppercase; white-space: nowrap; }
+.vt-med-stamp.risk-2 { border-color: var(--yellow); color: var(--yellow); transform: rotate(5deg); }
+.vt-med-stamp.risk-3 { border-color: var(--red); color: var(--red); transform: rotate(6deg); }
+.vt-med-fileh { margin: 26px 20px 6px; }
+.vt-med-file { list-style: none; margin: 0; padding: 0; display: grid; }
+.vt-med-file li { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 18px; align-items: center; min-height: 44px; padding: 0 20px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-l); color: var(--text-2); }
+.vt-med-file li:nth-child(even) { background: rgba(var(--ink-rgb), 0.025); }
+.vt-med-file li b { font-weight: 600; color: var(--text); }
+.vt-med-empty { margin: 6px 20px; font-size: var(--fs-l); color: var(--text-3); }

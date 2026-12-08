@@ -121,6 +121,8 @@ export interface TransferTalk {
   pHist?: [number, number][];
   /** Warum das Gespräch endete (Anzeige im Abschluss). */
   endNote?: string;
+  /** Medizincheck nach der Einigung mit dem Verein (game/medicalCheck.ts). */
+  medical?: import('./medicalCheck').MedicalReport;
   log: { date: string; who: 'du' | 'verein' | 'spieler' | 'berater' | 'info'; text: string }[];
 }
 

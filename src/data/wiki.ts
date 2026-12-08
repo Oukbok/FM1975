@@ -1131,6 +1131,47 @@ Die Behandlung hängt vom Jahr ab:
 - Im Spielerprofil (Reiter **Details**) stehen Diagnose, Behandlung, Rückkehr und Rückfallgefahr sowie alle Verletzungen der Karriere.`,
   },
   {
+    id: 'medical-check',
+    category: 'condition',
+    title: 'Medizincheck vor dem Transfer',
+    keywords: ['medizincheck', 'medizinischer test', 'transfer', 'arzt', 'mrt', 'kernspin', 'röntgen', 'rückfall', 'verletzungsanfällig', 'ablöse nachverhandeln'],
+    body: `## Wann
+Hast du dich mit dem abgebenden Verein auf die Ablöse geeinigt, untersucht dein medizinischer Stab den Spieler, bevor du mit ihm über den Vertrag sprichst (bei ablösefreien Wechseln gleich zu Beginn). Am Verhandlungstisch ist das der Schritt **Medizincheck** zwischen „Verein“ und „Spieler“.
+
+## Was der Arzt findet
+Wie gründlich untersucht wird, hängt von der Zeit ab:
+| Zeit | Untersuchung |
+|---|---|
+| 1975–1982 | Der Vereinsarzt schaut kurz drauf: abhören, Blutdruck, Gelenke abtasten. |
+| 1983–1999 | Gründliche Untersuchung mit Röntgen und Ultraschall. |
+| 2000–2011 | Kernspintomografie (MRT) der belasteten Gelenke, Laktattest. |
+| ab 2012 | Komplettcheck: MRT, Herzultraschall und EKG, Bewegungsanalyse, Krankenakte. |
+Ab 2000 braucht die volle Technik einen eigenen **Mannschaftsarzt**, sonst untersucht eine Klinik eine Stufe einfacher. Das Fachwissen **Medizin** deines Stabs macht jede Stufe etwas treffsicherer.
+
+Eine aktuelle Verletzung sieht jeder Arzt. Was nicht ausgeheilt ist (ein drohender Rückfall), ein schwerer Folgeschaden und die verdeckte **Verletzungsanfälligkeit** findet 1975 kaum jemand, heute fast immer. Übersehenes bleibt im Spieler – es kann dich später erwischen.
+
+## Deine Entscheidung
+- **Weiter zum Spielergespräch:** Der Transfer läuft normal weiter.
+- **Ablöse nachverhandeln:** Nur bei bedenklichem Befund, ein Versuch. Je nach Schwere senkt der Verein die Ablöse um 12 oder 25 % – harte Verhandler lehnen eher ab.
+- **Transfer abbrechen:** Das Gespräch endet.`,
+  },
+  {
+    id: 'opponent-report',
+    category: 'tactics',
+    title: 'Gegnerbericht',
+    keywords: ['gegnerbericht', 'gegner', 'scout', 'gegnerbeobachter', 'videoanalyse', 'videoanalyst', 'datenanalyst', 'spielanalyst', 'nächstes spiel', 'vorschau'],
+    body: `## Wo
+In der Vorschau **Nächstes Spiel** öffnet der Knopf **Gegnerbericht** ein Blatt über den kommenden Gegner. Esc oder „Zurück zur Vorschau“ schließt es wieder.
+
+## Was drinsteht – je nach Zeit und Stab
+| Bericht | Wann | Inhalt |
+|---|---|---|
+| Notiz von der Tribüne | bis 1992 (und später ohne Analysten) | Ein Spiel gesehen (mit Gegnerbeobachter zwei). Formation nur „vermutlich“, zwei gefährliche Spieler in Worten, Spielweise. Mit Gegnerbeobachter auch die Schwachstelle. |
+| Videoanalyse | ab 1993 mit Videoanalyst oder Spielanalyst | Drei bis vier Spiele auf Video: sichere Formation, Stärken der drei gefährlichsten Spieler, Schwachstelle, Standards, Empfehlung. |
+| Datenbericht | ab 2013 mit Datenanalyst oder Spielanalyst | Dazu Zahlen: Pressinghöhe, Abwehrlinie in Metern, Flügelspiel, lange Bälle, Tore und Gegentore je Spiel, Saisonwerte der Spieler. |
+Das Fachwissen **Analyse** deines Stabs entscheidet, wie oft die Formation auf der Tribüne stimmt, wie genau die Zahlen sind und wie viel im Bericht steht. Der Bericht ist eine Hilfe für deine Aufstellung und Taktik, er verändert das Spiel selbst nicht.`,
+  },
+  {
     id: 'training-fitness',
     category: 'training',
     title: 'Fitness, Belastung & Regeneration',
