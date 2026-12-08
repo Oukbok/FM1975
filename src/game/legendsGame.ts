@@ -45,6 +45,7 @@ import { setWorldPlayerDecorator, setWorldPlayerHooks, setWorldStarIds, WP_FIELD
 import { setStarYouthCheck, setWorldYouthValues, worldYouthEntry } from './worldYouth';
 import { applyCareerContract, applyCareerHistory, careerCand, careerCutoff, startStation } from './legendCareer';
 import { CAREER_END } from '../data/legends';
+import { isRealSquadClub, pruneRealSquads } from './realSquads';
 
 export interface LegendsState {
   on: boolean;
@@ -155,7 +156,8 @@ function fixedCand(rd: Round, def: LegendDef): StarCand | undefined {
 
 function proPick(rd: Round, def: LegendDef, list: { c: StarCand; w: number }[], x: number, r: () => number): StarCand | undefined {
   const t = Math.max(x + 2, (x + defPotential(def)) / 2);
-  const ok = list.filter(({ c }) => !c.own && (!c.full || legendRoom(rd.g, rd.g.clubs[c.id], def, rd.date, rd.s, rd.start)));
+  // Vereine mit echtem Kader (game/realSquads.ts): beim Spielstart nur über die Laufbahn, keine zufälligen Stars.
+  const ok = list.filter(({ c }) => !c.own && !(rd.start && isRealSquadClub(c.id, rd.year)) && (!c.full || legendRoom(rd.g, rd.g.clubs[c.id], def, rd.date, rd.s, rd.start)));
   return pickW(ok, ({ c, w }) => spreadW(rd, c, w * proWeightOf(c, t)) / Math.pow(1 + 0.6 * (rd.good.get(c.id) ?? 0), 2), r)?.c;
 }
 
@@ -414,6 +416,11 @@ export function initLegends(g: Game, on: boolean): void {
   const sd = g.calendar?.currentDate?.slice(0, 10) || START;
   g.legends2 = { on, done: {}, v: 2, sd };
   spawnDue(g, sd, true);
+  if (!on) return;
+  // Echte Kader der Top-100-Vereine: erzeugte Profis dort gehen (nur echte Spieler mit Laufbahn zählen).
+  const real = new Set<string>();
+  for (const [key, v] of Object.entries(g.legends2.done)) if (v !== '-' && v !== '~' && legendById(key)?.career?.length) real.add(v);
+  pruneRealSquads(g, seasonYearOf(sd), real);
 }
 
 /** Täglich (wirksam nur am 1. Juli): neue Jahrgänge, fällige Wechsel, Führung der Jungen. */
