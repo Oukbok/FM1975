@@ -3,22 +3,35 @@
    ============================================================================= */
 
 /* ---- 1 Charakter ----------------------------------------------------------- */
-.ng-char { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.2fr) minmax(0, 1.1fr); gap: var(--ng-gap); }
-.ng-portrait-panel { padding: 0; overflow: hidden; }
-.ng-portrait-stage {
-  position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px;
-  padding: 24px 24px 22px; background: center / cover no-repeat,
-    radial-gradient(ellipse 70% 55% at 50% 38%, color-mix(in srgb, var(--ng-accent) 16%, transparent), transparent 70%),
-    linear-gradient(180deg, rgba(var(--ink-rgb), 0.05), rgba(var(--bg-rgb), 0.6));
-}
-.ng-portrait-stage .pa-photo, .ng-portrait-stage > svg, .ng-portrait-stage > img { border-radius: var(--ng-r); box-shadow: 0 18px 40px rgba(var(--shade-rgb), 0.5); }
-.ng-portrait-name { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; max-width: 100%; }
-.ng-portrait-name b { font: 600 36px/1.05 var(--font-display); letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-hi); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ng-portrait-name span { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-l); color: var(--text-2); }
-.ng-look { padding: 20px 24px 22px; border-top: 1px solid rgba(var(--ink-rgb), 0.1); }
-.ng-look .ng-h { margin-bottom: 12px; }
-.ng-look-row { display: flex; gap: 10px; }
-.ng-look .ng-note { margin-top: 10px; font-size: var(--fs-m); }
+.ng-char { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--ng-gap); }
+/* Profilbild (Mockup 1): oben großes Porträt + Name/Knöpfe, darunter Galerie mit Jahrzehnt-Filter (scrollt intern). */
+.ng-face-panel { padding: 0; overflow: hidden; }
+.ng-face-top { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; padding: var(--ng-pad); border-bottom: 1px solid rgba(var(--ink-rgb), 0.1); }
+.ng-face-big { width: 250px; aspect-ratio: 512 / 600; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; border-radius: var(--ng-r);
+  background: radial-gradient(ellipse 75% 65% at 50% 42%, rgba(var(--ink-rgb), 0.16), rgba(var(--ink-rgb), 0.03) 72%); }
+.ng-face-big .pa-photo, .ng-face-big > svg { display: block; }
+.ng-face-meta { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; min-width: 0; }
+.ng-face-meta .ng-h { margin: 0; }
+.ng-face-name { font: 600 34px/1.05 var(--font-display); letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-hi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ng-face-sub { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-l); color: var(--text-2); }
+.ng-face-btns { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.ng-face-note { margin: 4px 0 0; min-height: 2.9em; font-size: var(--fs-m); }
+.ng-face-note.err { color: var(--neg); }
+.ng-face-pick { display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; min-height: 0; padding: 18px var(--ng-pad) var(--ng-pad); }
+.ng-face-pick .ng-h-row, .ng-face-pick .ng-h { margin: 0; }
+.ng-face-count { font-size: var(--fs-m); color: var(--text-3); }
+.ng-root .ng-face-dec { flex-wrap: wrap; gap: 4px 18px; }
+.ng-root .ng-face-dec > button { flex: 0 0 auto; min-height: 34px; font-size: 15px; }
+.ng-face-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; align-content: start; }
+.ng-face-cell { position: relative; aspect-ratio: 512 / 600; padding: 0; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; cursor: pointer;
+  border: 2px solid transparent; border-radius: var(--ng-r);
+  background: radial-gradient(ellipse 75% 65% at 50% 42%, rgba(var(--ink-rgb), 0.14), rgba(var(--ink-rgb), 0.03) 72%); }
+.ng-face-cell img { width: 86%; display: block; }
+.ng-face-cell:hover { border-color: rgba(var(--ink-rgb), 0.35); }
+.ng-face-cell.on { border-color: var(--ng-accent); }
+.ng-rep-help { margin-top: auto; padding-top: 18px; border-top: 1px solid rgba(var(--ink-rgb), 0.1); }
+.ng-rep-help .ng-h { margin-bottom: 8px; }
+.ng-rep-help p { margin: 0 0 8px; font-size: var(--fs-m); line-height: 1.45; color: var(--text-2); }
 
 .ng-bgcards { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .ng-bgcard {

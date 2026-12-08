@@ -6,6 +6,7 @@ import { realismOptions, type Realism, type RealismScope } from '../../game/real
 import type { CSSProperties } from 'react';
 import type { IndoorMode } from '../../game/indoorMode';
 import { LeagueKey, ClubPreview, leaguePreview, leaguesFor } from './clubPreview';
+import { managerFaceImage } from '../../components/faces/managerFaces';
 
 export const STYLE_DE: Record<ManagerStyle, string> = { defensive: 'Defensiv', balanced: 'Ausgeglichen', attacking: 'Offensiv' };
 
@@ -58,6 +59,10 @@ export interface NewGameDraft {
   nationality: string;
   nationality2: string;
   avatarSeed: string;
+  /** Gewähltes Profilbild aus der Galerie (`<gruppe>/<epoche>/<nr>`); fehlt = gewürfelt aus avatarSeed. */
+  faceKey?: string;
+  /** Hochgeladenes eigenes Profilbild (Data-URL 512 × 600). */
+  faceUpload?: string;
   favoriteClubId: string;
   avoidClubId: string;
   style: ManagerStyle;
@@ -99,6 +104,8 @@ export const nameOk = (d: NewGameDraft) => d.firstName.trim().length >= 1 && d.l
 
 /** Pseudo-Spieler für das Managergesicht (components/PlayerAvatar). */
 export const managerFace = (seed: string, name: string) => ({ id: `mgr-${seed}`, fullName: name || 'Manager' });
+/** Profilbild des Managers im Assistenten (Galerie, Upload oder gewürfelt). */
+export const draftFaceImage = (d: NewGameDraft) => managerFaceImage(d, ageAtStart(d), d.startYear);
 
 // -----------------------------------------------------------------------------
 // Karrieremodus: drei Angebote schwächerer Vereine (feste Saat je Assistent)
@@ -157,7 +164,7 @@ export function careerOffers(seed: number, avoidId: string, cc = 'ger', year = 1
 export function managerProfile(d: NewGameDraft): ManagerProfile {
   return {
     name: fullName(d), nationality: d.nationality, birthYear: d.birthYear, style: d.style, background: d.background,
-    avatarSeed: d.avatarSeed, firstName: d.firstName.trim(), lastName: d.lastName.trim(), birthDate: birthIso(d),
+    avatarSeed: d.avatarSeed, ...(d.faceKey ? { faceKey: d.faceKey } : {}), ...(d.faceUpload ? { faceUpload: d.faceUpload } : {}), firstName: d.firstName.trim(), lastName: d.lastName.trim(), birthDate: birthIso(d),
     ...(d.nationality2 ? { nationality2: d.nationality2 } : {}),
     ...(d.favoriteClubId ? { favoriteClubId: d.favoriteClubId } : {}),
     ...(d.avoidClubId ? { avoidClubId: d.avoidClubId } : {}),

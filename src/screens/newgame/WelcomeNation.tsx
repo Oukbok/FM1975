@@ -13,7 +13,7 @@ import { worldRank } from '../../game/national/ranking';
 import { nationAccent } from '../../views/national/natColors';
 import type { Game } from '../../game/state';
 import type { Player } from '../../types';
-import { ageAtStart, clubBandVars, fullName, managerFace, type NewGameDraft } from './draft';
+import { ageAtStart, clubBandVars, draftFaceImage, fullName, managerFace, type NewGameDraft } from './draft';
 
 const fmtDate = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
 
@@ -41,7 +41,7 @@ export function WelcomeNation({ d, game }: { d: NewGameDraft; game: Game }) {
       <section className="ng-panel ng-welcome-hero ng-clubband ng-wh-nation" style={clubBandVars(acc.primary, acc.secondary)}>
         <div className="ng-wh-bg" aria-hidden />
         <div className="ng-welcome-mgr">
-          <PlayerAvatar player={{ ...face, age: ageAtStart(d) }} size={64} staff year={d.startYear} />
+          <PlayerAvatar player={{ ...face, age: ageAtStart(d) }} image={draftFaceImage(d)} size={64} staff year={d.startYear} />
           <span><b>{fullName(d)}</b><small>{ageAtStart(d)} Jahre · {d.nationality}</small></span>
         </div>
         <span className="ng-wh-crest ng-wh-flag">{key ? <CountryFlag country={key} height={128} noLink /> : null}</span>
