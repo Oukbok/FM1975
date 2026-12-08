@@ -121,7 +121,10 @@ button.active:not(.tab):not(.b3-primary):not(.hd-nav-item):not(.tn-sub-item):not
 .rad.on, .rad.active, .chk.on, .chk.active,
 .seg3 > button.on:hover:not(:disabled), .seg-group > .seg-btn.active:hover:not(:disabled), .seg-group > button.active:hover:not(:disabled),
 .lu-seg > button.on:hover:not(:disabled), .sv-seg > button.on:hover:not(:disabled), .rad.on:hover:not(:disabled), .chk.on:hover:not(:disabled) {
-  background: transparent; color: var(--opt-text-on); font-weight: 700; box-shadow: none; filter: none;
+  background: transparent; color: var(--opt-text-on); font-weight: 600; box-shadow: none; filter: none;
+  /* „Fett“ über eine feine Kontur statt font-weight 700: gleiche Breite gewählt/ungewählt,
+     damit nebenstehende Optionen nie verrutschen (Wunsch Pascal 8.12.2026, Newscenter-Filter). */
+  -webkit-text-stroke: 0.04em currentColor;
 }
 .seg3 > button.on::before, .seg3 > button.active::before, .seg-group > .seg-btn.active::before, .seg-group > button.active::before,
 .seg-group > button.on::before, .lu-seg > button.on::before, .ng-seg > button.on::before, .lp-seg > button.on::before,
@@ -145,10 +148,19 @@ button.active:not(.tab):not(.b3-primary):not(.hd-nav-item):not(.tn-sub-item):not
 .seg3 > button .b3-n, .rad .b3-n, .chk .b3-n { font-weight: 600; }
 
 /* ---- Fokus (Tastatur) -------------------------------------------------------- */
-.b3:focus-visible, .dchip:focus-visible, .chip:focus-visible, .sel3:focus-visible,
+.b3:focus-visible, .dchip:focus-visible, .chip:focus-visible, .sel3:focus-visible {
+  outline: 2px solid var(--focus-ring); outline-offset: 2px;
+}
+/* Wahl-Elemente (Look „Formular“): Fokus als Ring um Kreis/Kästchen, kein Kasten um die
+   Beschriftung – sonst sieht die gewählte Option wie ein Knopf mit Rahmen aus. */
 .seg3 > button:focus-visible, .seg-group > button:focus-visible, .lu-seg > button:focus-visible,
 .ng-seg > button:focus-visible, .lp-seg > button:focus-visible, .sv-seg > button:focus-visible, .rad:focus-visible, .chk:focus-visible {
-  outline: 2px solid var(--focus-ring); outline-offset: 2px;
+  outline: none;
+}
+.seg3 > button:focus-visible::before, .seg-group > button:focus-visible::before, .lu-seg > button:focus-visible::before,
+.ng-seg > button:focus-visible::before, .lp-seg > button:focus-visible::before, .sv-seg > button:focus-visible::before,
+.rad:focus-visible::before, .chk:focus-visible::before {
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 /* ---- Auswahlliste (ui/Select.tsx) ---------------------------------------------- */
