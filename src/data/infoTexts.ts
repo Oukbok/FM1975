@@ -1225,6 +1225,16 @@ export const INFO_TEXTS = {
     text: 'Monate bis Vertragsende. Unter 12 Monaten sinkt der Preis bei einem Verkauf, und der Spieler wird für andere Vereine interessant.',
     wiki: 'squad-contracts',
   },
+  medizincheck: {
+    title: 'Medizincheck',
+    text: 'Nach der Einigung mit dem Verein untersucht dein Stab den Spieler. Was er findet, hängt von der Epoche und vom Fachwissen Medizin ab: 1975 schaut der Vereinsarzt kurz drauf, ab den 2000ern deckt die Kernspintomografie nicht ausgeheilte Verletzungen auf. Bei bedenklichem Befund kannst du die Ablöse einmal nachverhandeln.',
+    wiki: 'medical-check',
+  },
+  gegnerbericht: {
+    title: 'Gegnerbericht',
+    text: 'Was dein Stab über den Gegner weiß. 1975 schreibt ein Beobachter von der Tribüne ein paar Zeilen, um 2000 schneidet der Videoanalyst Szenen zusammen, heute liefern Datenanalysten Zahlen zu Pressing, Ballbesitz und Torgefahr. Mehr Fachwissen Analyse heißt genauere Berichte.',
+    wiki: 'opponent-report',
+  },
   verkaeuferposition: {
     title: 'Verkäuferposition',
     text: 'Wie hart der abgebende Verein verhandelt. Lange Verträge, Leistungsträger und Rivalen als Käufer treiben den Preis; auslaufende Verträge, Geldsorgen und wechselwillige Spieler senken ihn.',

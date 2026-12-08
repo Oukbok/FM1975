@@ -2296,6 +2296,27 @@
 [data-fs] .pmw-foot button.sel3.sel3 { font-size: 17.6px; }
 [data-fs] .pm-quick-warn { font-size: 17.6px; }
 [data-fs] .pm-go-btn { font-size: 17.6px; }
+[data-fs] .pmr-kind { font-size: 17.6px; }
+[data-fs] .pmr-opp { font-size: 40px; }
+[data-fs] .pmr-head-r { font-size: 17.6px; }
+[data-fs] .pmr-form-l { font-size: 17.6px; }
+[data-fs] .pmr-form b { font-size: 46px; }
+[data-fs] .pmr-style li,
+[data-fs] .pmr-advice li { font-size: 17.6px; }
+[data-fs] .pmr-pl > :first-child { font-size: 18px; }
+[data-fs] .pmr-pl > span { font-size: 17.6px; }
+[data-fs] .pmr-stat { font-size: 17.6px; }
+[data-fs] .pmr-kv span,
+[data-fs] .pmr-sub { font-size: 17.6px; }
+[data-fs] .pmr-kv p { font-size: 17.6px; }
+[data-fs] .pmr-num span { font-size: 17.6px; }
+[data-fs] .pmr-num b { font-size: 26px; }
+[data-fs] .pmr-none { font-size: 17.6px; }
+[data-fs] .pmr-more { font-size: 17.6px; }
+[data-fs] .pmr-formrow > span:first-child { font-size: 17.6px; }
+[data-fs] .pmr-chip { font-size: 17.6px; }
+[data-fs] .pmr-xi-l { font-size: 17.6px; }
+[data-fs] .pmr-xi-line li { font-size: 17.6px; }
 
 /* 28-pressconf.css */
 [data-fs] .pcf-chip { font-size: 17.6px; }
@@ -3008,6 +3029,13 @@
 [data-fs] .vt-sign span { font-size: var(--fs-m); }
 [data-fs] .vt-stamp b { font-size: 50px; }
 [data-fs] .vt-stamp span { font-size: 17.6px; }
+[data-fs] .vt-med-method,
+[data-fs] .vt-med-blind { font-size: var(--fs-l); }
+[data-fs] .vt-med-k { font-size: var(--fs-m); }
+[data-fs] .vt-med-v { font-size: var(--fs-xl); }
+[data-fs] .vt-med-stamp span { font-size: 50px; }
+[data-fs] .vt-med-file li { font-size: var(--fs-l); }
+[data-fs] .vt-med-empty { font-size: var(--fs-l); }
 
 /* 28-loans.css */
 [data-fs] .ln-cond { font-size: 17.6px; }
