@@ -34,6 +34,7 @@ import { noteSquad } from './aiSquadLog';
 import { sellAbroad } from './aiOffers';
 import { clearContractExtras } from './contractClausesGame';
 import { clubSquadSize } from './squadSizeGame';
+import { delegatedTo } from './delegation';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -274,7 +275,8 @@ export function contractReminders(g: Game, today: string): void {
   const endYear = seasonEndYear(today);
   const expiring = squadOf(g, club).filter((p) => p.contract.expiryDate <= `${endYear}-06-30` && !p.contract.preContractClubId);
 
-  if ((md === '01-02' || md === '04-01') && expiring.length) {
+  // Übernimmt der Sportdirektor die Verlängerungen (game/delegation.ts), schickt er selbst einen Bericht.
+  if ((md === '01-02' || md === '04-01') && expiring.length && !delegatedTo(g, 'contracts')) {
     const bosman = bosmanActive(`${endYear}-07-01`);
     expiring.sort((a, b) => b.overall - a.overall);
     pushMessage(g.messages, makeMessage({

@@ -1914,6 +1914,12 @@
 [data-fs] .sf-skills-note { font-size: var(--fs-m); }
 [data-fs] .sf-fit { font-size: var(--fs-l); }
 [data-fs] .sf-fit-s { font-size: var(--fs-m); }
+[data-fs] .sf-duty-intro { font-size: var(--fs-l); }
+[data-fs] .sf-duty-h > b { font-size: 22px; }
+[data-fs] .sf-duty-who { font-size: 17.6px; }
+[data-fs] .sf-duty-who > i { font-size: 17.6px; }
+[data-fs] .sf-duty-txt { font-size: var(--fs-l); }
+[data-fs] .sf-duty-when { font-size: var(--fs-m); }
 
 /* 28-press.css */
 [data-fs] .np-mast-l,
