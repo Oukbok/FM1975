@@ -9,7 +9,7 @@ export interface DayUi {
   /** Eigenes Spiel wurde gespielt → Spielbericht/Textmodus öffnen. */
   onOwnMatch(matchId: string): void;
   /** Große Bewertungsrunde → Zeremonie zeigen. */
-  onRatingCeremony(c: { results: _RatingResult[]; type: 'medium' | 'large'; anlass: string }): void;
+  onRatingCeremony(c: { results: _RatingResult[]; type: 'medium' | 'large' | 'wm'; anlass: string }): void;
   /** Saisonende erreicht (z. B. Autospeichern). */
   onSeasonEnd(): void;
   /**

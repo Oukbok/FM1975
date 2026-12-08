@@ -12,7 +12,7 @@ import { snapshotAttributes } from '../engine/history';
 import { ownScoutQuality, refreshOwnEstimates } from './potentialKnowledge';
 import { CalendarEngine } from '../engine/calendar';
 import { drawRound, nextRoundIds, roundWinners, simulateCupTie } from '../engine/cup';
-import { RatingResult, RatingType, runRatingCeremony, ratingTendencies } from '../engine/development';
+import { RatingResult, RatingRoundOpts, RatingType, runRatingCeremony, ratingTendencies } from '../engine/development';
 import { youthCharacterRound } from './mentorGame';
 import { economyScale, euroMoneyFactor, yearOf } from '../engine/economy';
 import { drawEuroRound, simulateEuroTie } from '../engine/euro';
@@ -25,6 +25,7 @@ import { cupNextDrawMessage, euroDrawMessage, euroWinnerChronicle } from './comp
 import { simulateMatchday } from './seasonMatchday';
 import { Game } from './state';
 import { ratingTicker, snapshotLeague } from './leagueBalance';
+import { isAutumnRound, isSeasonRound, postponeSeasonRound, tableLowFn } from './ratingRounds';
 import { ensureDrawn, hasScheduledDraw } from './cupDraw';
 import { cupMatchdayV2 } from './cupReplay';
 import { euroMatchdayV2 } from './euroFlow';
@@ -59,44 +60,11 @@ export function processDayEvents(g: Game, ui: DayUi, todaysEvents: CalendarEvent
         break;
       }
       case 'rating_update': {
-        const desc = ev.description;
-        const type: RatingType = desc.includes('Große') ? 'large'
-          : (desc.includes('Winter') || desc.includes('Jahreswechsel')) ? 'medium' : 'small';
-        const scoutQ = ownScoutQuality(g);
-        // ALLE Spieler werden bewertet; gezeigt wird nur der eigene Kader.
-        const leagueBefore = type !== 'small' ? snapshotLeague(g) : null;
-        const results = runRatingCeremony(g.players, g.clubs, g.managedClubId, type, today, scoutQ,
-          type === 'large' ? 'Große Saison-Bewertung' : type === 'medium' ? 'Winter-Bewertung' : 'Herbst-Bewertung');
-        // Eigener Kader: Trainerteam und Jahre im Verein schärfen die Einschätzung (game/potentialKnowledge.ts).
-        if (type !== 'small') refreshOwnEstimates(g);
-        // Jugendspieler: Charakter-Prägung zur Bewertung, mit Nachricht (game/mentorGame.ts).
-        youthCharacterRound(g, today, type === 'large' ? 'Große Saison-Bewertung' : type === 'medium' ? 'Winter-Bewertung' : 'Herbst-Bewertung');
-        for (const pid of myClub.playerIds) {
-          const p = g.players[pid];
-          if (p) snapshotAttributes(p, today, `${type === 'large' ? 'Saisonbewertung' : type === 'medium' ? 'Winterbewertung' : 'Herbstbewertung'} ${g.season}`);
-        }
-        const label = type === 'large' ? 'Große Saison-Bewertung' : type === 'medium' ? 'Winter-Bewertung' : 'Herbst-Bewertung';
-        {
-          const rounds = g.ratingRounds ?? (g.ratingRounds = []);
-          const delta = (r: RatingResult) => r.newOverall - r.oldOverall;
-          rounds.push({ date: today, label, n: results.length, ups: results.filter((r) => delta(r) > 0).length,
-            downs: results.filter((r) => delta(r) < 0).length, sum: results.reduce((a, r) => a + delta(r), 0) });
-          if (rounds.length > 12) rounds.splice(0, rounds.length - 12);
-        }
-        ui.onRatingCeremony({ results, type: type === 'small' ? 'medium' : type, anlass: label });
-        if (leagueBefore) ratingTicker(g, leagueBefore, label, today);
-        const ups = results.filter((r) => r.change > 0).length;
-        const downs = results.filter((r) => r.change < 0).length;
-        const special = results.filter((r) => r.tag).map((r) => `• ${r.playerName}: ${r.tag} (${r.change > 0 ? '+' : ''}${r.change})`);
-        pushMessage(g.messages, makeMessage({
-          date: today, category: 'training', from: 'Trainerstab',
-          subject: `${label}: ${nOf(ups, 'Aufwertung', 'Aufwertungen')}, ${nOf(downs, 'Abwertung', 'Abwertungen')}`,
-          shortText: special.length ? `${nOf(special.length, 'besondere Entwicklung', 'besondere Entwicklungen')} im Kader.` : 'Die Spielerwerte wurden neu bewertet.',
-          bodyText: `Der Trainerstab hat die ${label} abgeschlossen.\n\n`
-            + (special.length ? `Besonders:\n${special.join('\n')}\n\n` : '')
-            + (type !== 'small' ? 'Die Scouts haben ihre Potenzial-Einschätzungen aktualisiert.\n\n' : '')
-            + 'Details siehst du im Kader und im Spielerprofil (Reiter „Entwicklung“).',
-        }));
+        // Herbst-Runde gibt es seit 12/2026 nicht mehr; die Saison-Runde wartet auf Pokal/Europapokal.
+        if (isAutumnRound(ev)) break;
+        if (isSeasonRound(ev) && postponeSeasonRound(g, ev, today)) break;
+        const type: RatingType = isSeasonRound(ev) ? 'large' : 'medium';
+        ratingRound(g, ui, today, myClub, type, type === 'large' ? 'Saison-Bewertung' : 'Winter-Bewertung', { tableLow: tableLowFn(g) });
         stopForAction = true;
         break;
       }
@@ -278,16 +246,71 @@ export function ratingPreview(g: Game, today: string, myClub: Club): void {
   const upcoming = g.calendar.events.find((e) => e.type === 'rating_update' && e.date === inAWeek && !e.processed);
   if (upcoming) {
     const staffQ = Math.min(1, ownCoaching(g).strength / 25);
-    const tips = ratingTendencies(myClub.playerIds.map((id) => g.players[id]).filter(Boolean), staffQ);
+    if (isAutumnRound(upcoming)) return;
+    const tips = ratingTendencies(myClub.playerIds.map((id) => g.players[id]).filter(Boolean), myClub, upcoming.date,
+      isSeasonRound(upcoming) ? 'season' : 'winter', staffQ, tableLowFn(g)(myClub.id));
     if (tips.length) {
       pushMessage(g.messages, makeMessage({
         date: today, category: 'training', from: 'Co-Trainer',
         subject: `Tendenzen vor der ${upcoming.description}`,
-        shortText: `${tips.length} Spieler mit deutlicher Tendenz.`,
-        bodyText: `In einer Woche steht die ${upcoming.description} an. Mein Eindruck aus dem Training:\n\n`
-          + tips.map((t) => `• ${t.player.fullName}: ${t.up ? 'macht große Fortschritte' : 'stagniert oder baut ab'}`).join('\n')
-          + `\n\nOhne Gewähr – ganz sicher sind wir uns erst bei der Bewertung.`,
+        shortText: `${tips.length} Spieler mit Aussicht auf ein Ereignis.`,
+        bodyText: `In einer Woche steht die ${upcoming.description} an. Bei diesen Spielern könnte etwas passieren:\n\n`
+          + tips.map((t) => `• ${t.player.fullName}: ${t.name} (${t.up ? 'Aufwertung' : 'Abwertung'}, Chance etwa ${Math.round(t.chance / 5) * 5} %)`).join('\n')
+          + `\n\nOhne Gewähr – ob es eintritt, zeigt erst die Bewertung.`,
       }));
     }
   }
+}
+
+/** Eine Auf-/Abwertungsrunde ausführen, Fenster öffnen und Nachricht schreiben (Winter, Saison, WM). */
+export function ratingRound(g: Game, ui: DayUi, today: string, myClub: Club, type: RatingType, label: string, opts: RatingRoundOpts): RatingResult[] {
+  const scoutQ = ownScoutQuality(g);
+  // ALLE Spieler werden bewertet; gezeigt wird nur der eigene Kader.
+  const leagueBefore = snapshotLeague(g);
+  const results = runRatingCeremony(g.players, g.clubs, g.managedClubId, type, today, scoutQ, label, opts);
+  // Eigener Kader: Trainerteam und Jahre im Verein schärfen die Einschätzung (game/potentialKnowledge.ts).
+  if (type !== 'wm') refreshOwnEstimates(g);
+  // Jugendspieler: Charakter-Prägung zur Bewertung, mit Nachricht (game/mentorGame.ts).
+  if (type !== 'wm') youthCharacterRound(g, today, label);
+  for (const pid of myClub.playerIds) {
+    const p = g.players[pid];
+    if (p) snapshotAttributes(p, today, `${type === 'large' ? 'Saisonbewertung' : type === 'wm' ? 'WM-Bewertung' : 'Winterbewertung'} ${g.season}`);
+  }
+  {
+    const rounds = g.ratingRounds ?? (g.ratingRounds = []);
+    const delta = (r: RatingResult) => r.newOverall - r.oldOverall;
+    rounds.push({ date: today, label, n: results.length, ups: results.filter((r) => delta(r) > 0).length,
+      downs: results.filter((r) => delta(r) < 0).length, sum: results.reduce((a, r) => a + delta(r), 0) });
+    if (rounds.length > 12) rounds.splice(0, rounds.length - 12);
+  }
+  if (type === 'wm' && !results.length) return results;
+  ui.onRatingCeremony({ results, type: type === 'small' ? 'medium' : type, anlass: label });
+  if (leagueBefore) ratingTicker(g, leagueBefore, label, today);
+  const ups = results.filter((r) => r.change > 0).length;
+  const downs = results.filter((r) => r.change < 0).length;
+  const special = results.filter((r) => r.events?.length).map((r) => `• ${r.playerName}: ${r.events!.map((e) => e.name).join(', ')}`);
+  pushMessage(g.messages, makeMessage({
+    date: today, category: 'training', from: 'Trainerstab',
+    subject: `${label}: ${nOf(ups, 'Aufwertung', 'Aufwertungen')}, ${nOf(downs, 'Abwertung', 'Abwertungen')}`,
+    shortText: special.length ? `${nOf(special.length, 'Spieler', 'Spieler')} mit Ereignis.` : 'Kein besonderes Ereignis im Kader.',
+    bodyText: `Der Trainerstab hat die ${label} abgeschlossen.\n\n`
+      + (special.length ? `Ereignisse:\n${special.join('\n')}\n\n` : 'Diesmal gab es im Kader kein besonderes Ereignis.\n\n')
+      + (type !== 'wm' ? 'Die Scouts haben ihre Potenzial-Einschätzungen aktualisiert.\n\n' : '')
+      + 'Details siehst du im Kader und im Spielerprofil (Reiter „Entwicklung“).',
+  }));
+  return results;
+}
+
+/**
+ * WM-Runde (nur Turnierteilnehmer): am Tag nach dem WM-Ende vorgemerkt (game/national/nationalGame.ts).
+ * Hält nur an, wenn ein eigener Spieler dabei war.
+ */
+export function wmRatingRoundDue(g: Game, ui: DayUi, today: string, myClub: Club): boolean {
+  const w = g.wmRound;
+  if (!w || w.due > today) return false;
+  delete g.wmRound;
+  const only = new Map(Object.entries(w.only));
+  const own = myClub.playerIds.some((id) => only.has(id));
+  const results = ratingRound(g, own ? ui : { ...ui, onRatingCeremony: () => {} }, today, myClub, 'wm', `WM-Bewertung ${w.year}`, { only });
+  return own && results.length > 0;
 }

@@ -89,6 +89,7 @@ import { migrateShirtNumbers } from './shirtMigration';
 import { migrateFaceNames } from './faceNameMigration';
 import { syncNationalities } from './nationSync';
 import { migrateYouthCamps } from './youthCamps';
+import { migrateDevModel } from './ratingRounds';
 import { migrateYouthFollowNotes } from './youthFollowUp';
 import { migrateWatchLists } from './watchlist';
 import { migrateScoutExtras } from './scoutSoftware';
@@ -453,6 +454,7 @@ export function prepareLoadedGame(g: Game): void {
   migrateWindowOpenDate(g); // Sommerfenster-Mail am 1.7. statt 1.8. (12/2026)
   try { migrateTransferLog(g); } catch (err) { console.error('Transferprotokoll-Nachrüstung fehlgeschlagen:', err); }
   try { migrateYouthCamps(g); migrateScoutExtras(g); } catch (err) { console.error('Scouting/Jugendcamp-Nachrüstung fehlgeschlagen:', err); }
+  try { migrateDevModel(g); } catch (err) { console.error('Entwicklungsmodell-Umstellung fehlgeschlagen:', err); } // Herbst-Runde weg, devPoints verfallen (game/ratingRounds.ts)
   try { migrateWatchLists(g); } catch (err) { console.error('Beobachtungslisten-Umstellung fehlgeschlagen:', err); } // eine Liste → Standardliste (game/watchlist.ts)
   try { migrateCareer(g); } catch (err) { console.error('Karriere-Bereinigung fehlgeschlagen:', err); }
   try { migrateBudget(g); } catch (err) { console.error('Saisonbudget-Nachrüstung fehlgeschlagen:', err); }

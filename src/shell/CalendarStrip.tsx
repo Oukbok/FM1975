@@ -166,7 +166,8 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
         break;
       case 'rating_update': {
         const d = ev.description ?? '';
-        const line = d.includes('Große') ? 'Saison-Bewertung' : d.includes('Winter') ? 'Winter-Bewertung' : 'Herbst-Bewertung';
+        if (d.includes('Herbst')) break;
+        const line = d.includes('Saison') ? 'Saison-Bewertung' : 'Winter-Bewertung';
         consider({ date: ev.date, icon: 'stats', line, accent: undefined, isMatch: false, prio: 25, screen: 'squad', kind: 'Bewertung' });
         break;
       }

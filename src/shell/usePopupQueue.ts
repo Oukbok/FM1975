@@ -36,7 +36,7 @@ export function markShownRead(g: Game, prefix: string, contains = ''): void {
 }
 
 export interface DrawItem { comp: DrawComp; roundIndex: number; replay?: boolean; n: number }
-export type RatingCeremonyState = { results: RatingResult[]; type: 'medium' | 'large'; anlass: string };
+export type RatingCeremonyState = { results: RatingResult[]; type: 'medium' | 'large' | 'wm'; anlass: string };
 
 export function usePopupQueue(g: Game, settings: AppSettings, rerender: () => void, setRunning: (r: boolean) => void) {
   const [liveMatchId, setLiveMatchId] = useState<string | null>(null);

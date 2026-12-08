@@ -106,7 +106,7 @@ export function DevelopmentReveal({ g, reveals, onClose }: {
 // Die Werte sind bereits im Game-State angewandt; hier werden sie nur enthüllt.
 // =============================================================================
 export function RatingCeremony({ results, type, anlass, onClose }: {
-  results: RatingResult[]; type: 'medium' | 'large'; anlass: string; onClose: () => void;
+  results: RatingResult[]; type: 'medium' | 'large' | 'wm'; anlass: string; onClose: () => void;
 }) {
   const [revealed, setRevealed] = useState(0);
   const total = results.length;
@@ -121,7 +121,7 @@ export function RatingCeremony({ results, type, anlass, onClose }: {
   const downs = results.filter((r) => r.change < 0).length;
   const flats = total - ups - downs;
 
-  const title = type === 'large' ? 'Große Saison-Bewertung' : 'Leistungsbewertung';
+  const title = type === 'large' ? 'Saison-Bewertung' : type === 'wm' ? 'WM-Bewertung' : 'Leistungsbewertung';
 
   return (
     <div className="reveal-overlay" role="dialog" aria-modal="true">
@@ -158,9 +158,9 @@ export function RatingCeremony({ results, type, anlass, onClose }: {
                   <div className="rc-info">
                     <span className="rc-name">{r.playerName}</span>
                     <span className="dim mini">{r.clubShort} · {r.position} · {r.age} J.</span>
-                    {r.reasons?.length ? (
-                      <span className="dim mini rc-why">{r.reasons.filter((x) => x.v !== 0).slice(0, 2).map((x) => `${x.v > 0 ? '+' : '−'} ${x.text}`).join(' · ') || r.reasons[0].text}</span>
-                    ) : null}
+                    {r.events?.length ? (
+                      <span className="dim mini rc-why">{r.events.map((e) => e.name).join(' · ')}</span>
+                    ) : <span className="dim mini rc-why">kein Ereignis</span>}
                   </div>
                   <div className="rc-ovr">
                     <b className="rc-old">{r.oldOverall}</b>

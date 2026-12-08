@@ -17,6 +17,7 @@ import { hasTrait, rehabStep } from './playerTraits';
 import { healInjury } from './injuries';
 import { Club, Player, AttributeKey, TrainingBlock, WeeklyTrainingPlan, DaySlots } from '../types';
 import { recoverFreshness } from './form';
+import { addDayReiz } from './attrTraining';
 
 // -----------------------------------------------------------------------------
 // FITNESS-MODELL (Konstanten)
@@ -391,7 +392,7 @@ export function potentialFactor(p: Player): number {
 // -----------------------------------------------------------------------------
 /**
  * Wendet den Tagesplan auf den Kader eines Vereins an:
- *  - Füllt den versteckten Attribut-Akkumulator (0.1-Schritte) je Einheit.
+ *  - Schreibt den Trainingsreiz je Wert gut (Wochenkonto, engine/attrTraining.ts).
  *  - Passt die Fitness gemäß Fitness-Modell an (Grund-Regeneration − Belastung).
  *  - Kleiner Form-Effekt je nach Auslastung.
  * An Spieltagen wird NICHT trainiert (isMatchDay = true → nur Countdown/Regen
@@ -406,17 +407,13 @@ export function applyDailyTraining(
   isMatchDay: boolean,
   /** Optional: Lernfaktor je Block (Trainerteam, Epoche) – Standard 1. */
   blockFactor?: (b: TrainingBlock) => number,
+  /** Optional: eigener Tagesplan je Spieler (Folgetag: Regeneration bzw. Training, engine/attrTraining.ts). */
+  dayFor?: (p: Player) => DaySlots | null,
 ): number {
   if (isMatchDay) return 0;
 
-  const slots: (TrainingBlock | null)[] = [
-    day.slot1 ? BLOCKS_BY_ID[day.slot1] : null,
-    day.slot2 ? BLOCKS_BY_ID[day.slot2] : null,
-    day.extra ? BLOCKS_BY_ID[day.extra] : null,
-  ];
-  const isExtra = [false, false, true];
-  const facilities = (club.trainingSchedule?.facilitiesQuality ?? 70) / 100;
-  const totalLoad = dayLoad(day);
+  const units = [day.slot1, day.slot2, day.extra].filter(Boolean).length;
+  const dayLoadAll = dayLoad(day);
 
   for (const pid of club.playerIds) {
     const p = players[pid];
@@ -434,34 +431,11 @@ export function applyDailyTraining(
       continue;
     }
 
-    if (!p.development.attributeProgress) p.development.attributeProgress = {};
-    const acc = p.development.attributeProgress;
-    const aFactor = ageFactor(p.age);
-    const pFactor = potentialFactor(p);
-    // Merkmale (engine/playerTraits.ts): Trainingsweltmeister +10 %, Karrierist +5 %.
-    const traitF = hasTrait(p, 'trainingsweltmeister') ? 1.1 : hasTrait(p, 'karrierist') ? 1.05 : 1;
-
-    // --- Entwicklungs-Akkumulator füllen ---
-    // Abgestellte Jugendspieler (game/youthCall.ts) lernen über die Jugendentwicklung mit Zuschlag –
-    // ihr Akkumulator wird dort in Attribute umgesetzt, das Profitraining würde ihn doppelt füllen.
-    for (let i = 0; i < slots.length && !p.youthCall; i++) {
-      const block = slots[i];
-      if (!block) continue;
-      const learn = INTENSITY_LEARN[block.intensity];
-      // Fitness dämpft den Lerneffekt bei müden Spielern.
-      const freshness = 0.6 + 0.4 * (p.attributes.fitness / 100);
-      for (const [attr, weight] of Object.entries(block.attributes) as [AttributeKey, number][]) {
-        const cur = p.attributes[attr] as number;
-        if (cur >= 99) continue;
-        let gain = BASE_GAIN * weight * aFactor * pFactor * traitF * learn * facilities * freshness * (blockFactor ? blockFactor(block) : 1);
-        // Extraeinheit bringt etwas mehr Lernreiz (aber auch mehr Belastung).
-        if (isExtra[i]) gain *= 1.15;
-        // In 0.1-Schritten akkumulieren.
-        gain = Math.round(gain * 10) / 10;
-        if (gain <= 0) continue;
-        acc[attr] = Math.round(((acc[attr] ?? 0) + gain) * 10) / 10;
-      }
-    }
+    // --- Trainingsreiz je Wert (Training von unten, engine/attrTraining.ts) ---
+    // Abgestellte Jugendspieler (game/youthCall.ts) lernen über die Jugendentwicklung.
+    const own = dayFor?.(p) ?? day;
+    if (!p.youthCall) addDayReiz(p, own, blockFactor);
+    const totalLoad = own === day ? dayLoadAll : dayLoad(own);
 
     // --- Fitness anpassen (Grund-Regeneration − Tagesbelastung) ---
     const delta = DAILY_BASE_RECOVERY - totalLoad;
@@ -482,5 +456,5 @@ export function applyDailyTraining(
     }
   }
 
-  return slots.filter(Boolean).length;
+  return units;
 }

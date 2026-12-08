@@ -27,9 +27,11 @@ import { mergeGains, pickGrowthKey, type AttrGain } from './attrGrowth';
 import { attrCap, profOverallFactor } from './attrCaps';
 import { updateScoutEstimate } from './scouting';
 import { ageCeiling, declineShiftOf, maturityGrowth, POT_CAP, tempoFactor, unfoldedPotential, youngTop } from './talent';
-import { addDevPoints, decompose, DevLog, logPart, newDevLog, RatingReason } from './devLog';
+import { addDevPoints, DevLog, newDevLog, RatingReason } from './devLog';
+import { creditStrength, trainWeek, type AttrChange } from './attrTraining';
+import { candidates, periodOf, rollEvents, snapshotOf, type Period, type RatingEvent } from './ratingEvents';
+import { ATTRIBUTE_LABELS_DE } from '../types';
 import { seasonExperience } from './experience';
-import { explainRating, PayoutInfo } from './ratingReasons';
 import { coachPotCut, declineFactor, dragChance, pushChance, teachFactor } from './coaching';
 
 /** Ergebnis der Leistungsbewertung je Spieler (auch bei change === 0). */
@@ -54,9 +56,11 @@ export interface RatingResult {
   boost?: BoostChange;
   /** Wobei er besser geworden ist (Werte mit Grund, engine/attrGrowth.ts). */
   gains?: AttrGain[];
+  /** Eingetretene Ereignisse (höchstens zwei, engine/ratingEvents.ts). */
+  events?: RatingEvent[];
 }
 
-export type RatingType = 'small' | 'medium' | 'large';
+export type RatingType = 'small' | 'medium' | 'large' | 'wm';
 
 // -----------------------------------------------------------------------------
 // Hilfen & Migration
@@ -301,28 +305,36 @@ function potentialFactors(p: Player): [string, number][] {
 }
 
 // -----------------------------------------------------------------------------
-// 1) WÖCHENTLICH: Punkte sammeln (alle Profis)
+// 1) WÖCHENTLICH: Training von unten (alle Profis, engine/attrTraining.ts)
 // -----------------------------------------------------------------------------
+/**
+ * Wochenschritt aller Profis: Reiz aus Training und Einsatzminuten füllt das Konto jedes Werts,
+ * ganze Punkte zahlen sofort aus (Wunsch Pascal 12/2026). Talent, Charakter, Trainingsqualität,
+ * Trainerteam, Potenzial und Weltklasse-Bremse wirken als Lernfaktor; Alter, Epoche und
+ * Langlebigkeit über den Bedarf. Gibt die sichtbaren Änderungen des eigenen Kaders zurück.
+ */
 export function weeklyDevelopment(
   players: Record<string, Player>,
   clubs: Record<string, Club>,
   year: number,
   ctxFor: (club: Club) => ClubDevContext,
-  /** Verein, dessen Kader die Ursachen mitprotokolliert (eigener Verein). */
+  /** Eigener Verein: täglicher Reiz aus dem Trainingsplan, Protokoll der Änderungen. */
   logClubId?: string,
-): void {
+  /** Datum der Woche (Protokoll, Saisonwechsel der Sättigung). */
+  today = `${year}-01-01`,
+): Map<string, AttrChange[]> {
   const era = eraFactors(year);
   eraOffset = eraEliteOffset(year);
   const ctxCache = new Map<string, ClubDevContext>();
+  const seasonY = Number(today.slice(5, 7)) >= 7 ? Number(today.slice(0, 4)) : Number(today.slice(0, 4)) - 1;
+  const out = new Map<string, AttrChange[]>();
   for (const p of Object.values(players)) {
     if (p.isYouth) continue;
     ensureDevFields(p);
     const d = p.development;
-    // Protokoll nur für den eigenen Kader; Abgänge verlieren es.
-    const logging = !!logClubId && p.clubId === logClubId;
-    if (!logging) { if (d.devLog) delete d.devLog; }
-    else if (!d.devLog) d.devLog = newDevLog(d.devPoints ?? 0, Math.abs(d.devPoints ?? 0) > 0.05);
-    // Spielpraxis: Minuten seit letzter Woche in den gleitenden Wert einrechnen.
+    if (d.devLog) delete d.devLog;
+    const own = !!logClubId && p.clubId === logClubId;
+    // Spielpraxis: Minuten seit letzter Woche.
     const total = p.careerStats?.minutesPlayed ?? 0;
     const delta = Math.max(0, total - (d.lastMinutesSeen ?? total));
     d.lastMinutesSeen = total;
@@ -332,104 +344,51 @@ export function weeklyDevelopment(
     let ctx = club ? ctxCache.get(club.id) : undefined;
     if (club && !ctx) { ctx = ctxFor(club); ctxCache.set(club.id, ctx); }
     // Zweite Mannschaft: wer bei den Profis nicht spielt, sammelt dort (gewichtete) Minuten.
+    let reserveWeek = 0;
     if (p.age <= 23 && (ctx?.reserve || d.reserveMinutes)) {
       const before = d.reserveMinutes ?? 0;
       d.reserveMinutes = Math.round((before * 0.88 + (ctx?.reserve ? ctx.reserve(p, delta) : 0)) * 10) / 10;
-      if (logging && d.devLog) d.devLog.res += Math.max(0, d.reserveMinutes - before * 0.88);
+      reserveWeek = Math.max(0, d.reserveMinutes - before * 0.88);
     } else if (d.reserveMinutes) d.reserveMinutes = 0;
+    if (d.tSY !== seasonY) { delete d.tS; d.tSY = seasonY; }
     const training = ctx?.training ?? 0.9;
     const environment = ctx?.environment ?? 1;
-    if (logging && d.devLog) {
-      d.devLog.min += delta; d.devLog.weeks += 1;
-      if (p.injury) d.devLog.inj += 7;
-    }
-
-    // Langlebigkeit verschiebt den Abbau je Spieler um bis zu ±1,5 Jahre (engine/talent.ts).
-    // Torhüter altern später (engine/ageCurve.ts `GK_AGE_SHIFT`) – Teil der Alterskurve, nicht der Langlebigkeit.
-    const ageShift = era.declineShift + (p.naturalPosition === 'TW' ? GK_AGE_SHIFT : 0);
-    const base = baseWeeklyRate(p.age, ageShift + declineShiftOf(p));
-    let pts: number;
-    let factors: [string, number][];
-    if (base >= 0) {
-      const pf = ctx?.playerFactor ? ctx.playerFactor(p) : 1;
-      factors = [
-        ['praxis', practiceFactor(p)], ['charakter', characterFactor(p)], ['tempo', tempoFactor(p)], // verdecktes Entwicklungstempo
-        ['umfeld', environment], ['moral', moraleFactor(p)],
-        ...potentialFactors(p), ['epoche', era.growth],
-        ['reife', maturityGrowth(p)], // Frühreife: schneller bis 20, Spätentwickler holen mit 23–27 auf
-        ['reifegrad', p.age <= 24 && p.overall >= ageCeiling(p, truePotential(p)) ? 0.3 : 1], // altersgerechter Reifegrad
-        ['weltklasse', eliteBrake(p, training)], // die letzten Punkte zur Weltklasse sind die schwersten
-        // Feinschliff: die letzten Punkte zum Potenzial nur unter guten Bedingungen.
-        // Abstand inkl. der noch nicht ausgezahlten Punkte – sonst springt die nächste Bewertung über die Zone hinweg.
-        ['feinschliff', finishFactor(reachablePotential(p) - (d.currentAbility ?? p.overall) - Math.max(0, d.devPoints ?? 0), training * pf, practiceFactor(p))],
-        // Verletzt: kein Mannschaftstraining, nur Reha – in dieser Woche kaum Fortschritt.
-        ['verletzt', p.injury ? INJURED_TRAINING : 1],
-      ];
-      pts = base * training * pf;
-      for (const [, f] of factors) pts *= f;
-      if (logging) {
-        factors.unshift(...(ctx?.trainingParts ?? [['training', training] as [string, number]]));
-        factors.push(...(ctx?.playerParts ? ctx.playerParts(p) : [['individuell', pf] as [string, number]]));
-      }
-    } else {
-      // Abbau: gutes Training und Professionalität bremsen ihn (bis −35 %), stoppen ihn nicht.
-      const brake = clamp(1 - (training - 0.9) * 0.6 - ((d.professionalism ?? 50) - 50) / 400, 0.65, 1.15);
-      // Konkurrenzdruck an der Spitze: Ist die 1. Liga mit Weltklasse dicht besetzt (Bremse
-      // früher), verlieren alternde Stars (≥ 83) schneller ihren Platz; fehlt Weltklasse,
-      // halten sie sich länger (0,5- … 1,6-faches Tempo).
-      const top = p.overall >= 83 ? clamp(1 - (eliteShift + eraOffset) * 0.12, 0.5, 1.6) : 1;
-      // Trainerteam: starke Trainer bremsen den Abbau, schwache beschleunigen ihn (engine/coaching.ts).
-      const lvl = coachLevelFor(p);
-      const coach = lvl == null ? 1 : declineFactor(lvl, p.overall) * (p.age >= 30 ? coachingByClub?.get(p.clubId)?.old ?? 1 : 1);
-      factors = [['abbau_bremse', brake], ['abbau_spitze', top], ['abbau_trainer', coach]];
-      pts = base * brake * top * coach;
-    }
-    d.devPoints = (d.devPoints ?? 0) + pts;
-    if (logging && d.devLog) {
-      const base0 = baseWeeklyRate(p.age, ageShift);
-      let head: number;
-      let parts: [string, number][];
-      if (base > 0) {
-        // Wachstum (Wunsch Pascal: der Hauptanteil kommt aus dem Training): Grundlage ist die
-        // wöchentliche Trainingsarbeit im Tempo eines 21-/22-Jährigen (TRAINING_BASE); das Alter
-        // ist ein Faktor darauf – Jüngere lernen schneller (+), ab 23 langsamer (−).
-        head = TRAINING_BASE;
-        // Ein Teil der Grundlage ist natürliche Reifung (Körper, Spielverständnis), der Rest Trainingsarbeit
-        // (Wunsch Pascal 12/2026: Training ≈ drei Viertel der Entwicklung).
-        logPart(p, 'grundtraining', TRAINING_BASE * TRAINING_SHARE);
-        logPart(p, 'reifung', TRAINING_BASE * (1 - TRAINING_SHARE));
-        parts = decompose(TRAINING_BASE, [
-          ...(base0 > 0 ? [['alter', base0 / TRAINING_BASE], ['langlebig', base / base0]] as [string, number][] : [['langlebig', base / TRAINING_BASE] as [string, number]]),
-          ...factors,
-        ]);
-      } else {
-        // Abbau: Grundtempo nach Alter (Epoche) + Verschiebung durch Langlebigkeit, dann die Faktoren.
-        head = base;
-        logPart(p, base0 >= 0 ? 'alter' : 'abbau', base0);
-        logPart(p, 'langlebig', base - base0);
-        parts = decompose(base, factors);
-      }
-      // Rundungsreste der Zerlegung dem größten Beitrag zuschlagen, damit die Summe exakt bleibt.
-      let sum = head;
-      for (const [, v] of parts) sum += v;
-      const rest = pts - sum;
-      if (parts.length) { let bi = 0; parts.forEach(([, v], i) => { if (Math.abs(v) > Math.abs(parts[bi][1])) bi = i; }); parts[bi][1] += rest; }
-      else logPart(p, base > 0 ? 'grundtraining' : 'abbau', rest);
-      for (const [k, v] of parts) logPart(p, k, v);
+    // Individuelle Förderung (Spezialtrainer, Förderspieler …) ohne den groben Planfaktor – den Plan
+    // bildet beim eigenen Verein der echte Reiz der Einheiten ab.
+    const pf = ctx?.playerParts ? ctx.playerParts(p).filter(([k]) => k !== 'plan').reduce((f, [, x]) => f * x, 1) : ctx?.playerFactor ? ctx.playerFactor(p) : 1;
+    const lvl = coachLevelFor(p);
+    const reach = reachablePotential(p);
+    const learn = training * pf * characterFactor(p) * tempoFactor(p) * environment * moraleFactor(p)
+      * era.growth * maturityGrowth(p)
+      * (p.age <= 24 && p.overall >= ageCeiling(p, truePotential(p)) ? 0.3 : 1)
+      * eliteBrake(p, training)
+      * (lvl == null ? 1 : teachFactor(lvl, p.overall))
+      * finishFactor(reach - (d.currentAbility ?? p.overall), training * pf, practiceFactor(p));
+    // Abbau: gutes Training und Professionalität bremsen ihn, starke Trainer ebenso.
+    const brake = clamp(1 - (training - 0.9) * 0.6 - ((d.professionalism ?? 50) - 50) / 400, 0.65, 1.15);
+    const top = p.overall >= 83 ? clamp(1 - (eliteShift + eraOffset) * 0.12, 0.5, 1.6) : 1;
+    const coach = lvl == null ? 1 : declineFactor(lvl, p.overall) * (p.age >= 30 ? coachingByClub?.get(p.clubId)?.old ?? 1 : 1);
+    // Einmalige Gutschriften (Trainingslager, Halle, Mentor …) zahlen in dieser Woche auf die Werte aus.
+    const credit = d.devPoints ? creditStrength(p, d.devPoints, today, own) : [];
+    d.devPoints = 0;
+    const ch = credit.concat(trainWeek(p, {
+      minutes: delta, reserve: reserveWeek, learn, decline: brake * top * coach, reach,
+      ageShift: era.declineShift + declineShiftOf(p), ai: !own, date: today, log: own,
+    }));
+    if (ch.length) {
+      refreshOverall(p);
+      if (own) out.set(p.id, ch);
     }
   }
+  return out;
 }
 
 // -----------------------------------------------------------------------------
-// 2) BEWERTUNGSRUNDE: Punkte auszahlen
+// 2) BEWERTUNGSRUNDE: nur Ereignisse (engine/ratingEvents.ts)
 // -----------------------------------------------------------------------------
-const PAYOUT_SHARE: Record<RatingType, number> = { small: 0.5, medium: 0.7, large: 1 };
-const MAX_STEP: Record<RatingType, number> = { small: 2, medium: 3, large: 6 };
-
 /**
- * Verteilt eine OVR-Änderung auf die Attribute. Aufwertung nach Gründen (engine/attrGrowth.ts:
- * Training, Spiele auf Positionen, Alter, kleiner Rest) mit Deckeln und Punktkosten
- * (engine/attrCaps.ts); Abbau nach Alterskurve, zuerst physisch. Gibt die Zuwächse zurück.
+ * Verteilt eine OVR-Änderung auf die Attribute (nur noch beim Erzeugen von Spielern,
+ * engine/careerShape.ts): Aufwertung nach Gründen mit Deckeln und Punktkosten, Abbau nach Alterskurve.
  */
 export function applyOverallChange(p: Player, change: number, rnd: () => number = Math.random): AttrGain[] {
   const gains: AttrGain[] = [];
@@ -438,7 +397,6 @@ export function applyOverallChange(p: Player, change: number, rnd: () => number 
   const keys = Object.keys(w) as AttributeKey[];
   const target = p.overall + change;
   const pot = truePotential(p);
-  // Schrittweise Punkte vergeben, bis die Positionsstärke das Ziel erreicht.
   let guard = 0;
   while (guard++ < 120) {
     const cur = positionSuitability(p, p.naturalPosition);
@@ -450,7 +408,6 @@ export function applyOverallChange(p: Player, change: number, rnd: () => number 
       k = pick.k;
       gains.push({ k, d: 1, why: pick.why, pos: pick.pos });
     } else {
-      // Abbau nach Alterskurve: ab Ende 20 vor allem Tempo und Kraft, Kopf und Erfahrung kaum/nie.
       const pool = keys.filter((key) => (p.attributes[key] ?? 0) > 5).map((key) => ({ key, s: (w[key] ?? 1) * declineMul(key, bodyAge(p)) })).filter((x) => x.s > 0);
       const sum = pool.reduce((a, x) => a + x.s, 0);
       let r = rnd() * sum;
@@ -459,11 +416,6 @@ export function applyOverallChange(p: Player, change: number, rnd: () => number 
       if (!pool.length) break;
     }
     (p.attributes as any)[k] = clamp((p.attributes[k] ?? 50) + (change > 0 ? 1 : -1), 1, 99);
-  }
-  // Trainingsschwerpunkt: der Akkumulator wirkt nach, ältere Schwerpunkte verblassen.
-  if (change > 0 && p.development.attributeProgress) {
-    const acc = p.development.attributeProgress;
-    for (const k of Object.keys(acc) as AttributeKey[]) acc[k] = Math.round((acc[k] ?? 0) * 5) / 10;
   }
   refreshOverall(p);
   return mergeGains(gains);
@@ -479,116 +431,31 @@ export function refreshOverall(p: Player): void {
   p.positionRatings = ratings as Player['positionRatings'];
 }
 
-function applyRatingToPlayer(p: Player, type: RatingType, dateISO: string): { change: number; tag?: RatingResult['tag']; info: PayoutInfo; gains: AttrGain[] } {
-  ensureDevFields(p);
+/** Entfaltung des Potenzials zum Saisonende (Spielpraxis, Professionalität, schwere Verletzung). */
+function unfoldRound(p: Player): void {
   const d = p.development;
-  let tag: RatingResult['tag'];
-
-  // --- Entfaltung & Sonderfälle nur in der großen Runde ---
-  if (type === 'large') {
-    if (p.age <= 23) {
-      const practice = practiceFactor(p);
-      let du = 0;
-      if (practice >= 1.15 && (d.professionalism ?? 50) >= 55) du += 1;
-      if (practice >= 1.3 && p.form >= 65) du += 1;
-      if (practice <= 0.75) du -= 1;
-      if (p.injury && (p.injury.severity === 'severe' || p.injury.severity === 'critical')) du -= 1;
-      // Entfaltung senkt das wahre Potenzial nie unter die schon erreichte Stärke.
-      const floor = Math.max(-6, Math.min(d.unfold ?? 0, p.overall - (d.basePotential ?? p.overall)));
-      d.unfold = clamp((d.unfold ?? 0) + clamp(du, -2, 2), floor, 6);
-    }
-    // Durchbruch: jung, viel Spielpraxis, Entfaltung im Plus.
-    if (p.age <= 22 && (d.unfold ?? 0) >= 2 && practiceFactor(p) >= 1.2 && Math.random() < 0.08) {
-      addDevPoints(p, 'durchbruch', 3 + Math.random() * 2);
-      tag = 'Durchbruch';
-    } else if (p.age >= 24 && p.age <= 27 && (d.ambition ?? 50) >= 80 && Math.random() < 0.03) {
-      d.basePotential = Math.max(d.basePotential ?? p.overall, clamp((d.basePotential ?? p.overall) + 3, 30, POT_CAP));
-      addDevPoints(p, 'spaetzuender', 3);
-      tag = 'Spätzünder';
-    } else if ((p.injury && p.injury.severity === 'critical') || (p.trainingLoad > 900 && Math.random() < 0.3)) {
-      addDevPoints(p, 'knick', -3);
-      tag = 'Knick';
-    }
-  }
-
-  // Trainerteam (engine/coaching.ts): klar stärker als der junge Spieler → gelegentlich ein Schub;
-  // kann es ihm nichts mehr beibringen → gelegentlich ein Abzug. Nicht in der kleinen Runde.
-  if (type !== 'small') {
-    const lvl = coachLevelFor(p);
-    if (lvl != null) {
-      if (reachablePotential(p) - p.overall >= 1.5 && Math.random() < pushChance(lvl, p.overall, p.age)) addDevPoints(p, 'trainer_schub', 1);
-      else if (Math.random() < dragChance(lvl, p.overall, p.age)) addDevPoints(p, 'trainer_unter', -0.7);
-    }
-  }
-
-  const pts = d.devPoints ?? 0;
-  const share = PAYOUT_SHARE[type];
-  // Kleine Unschärfe (±0,6), damit Runden nicht völlig vorhersagbar sind.
-  const raw = pts * share + (Math.random() - 0.5) * 1.2;
-  let change = Math.trunc(raw);
-  const plain = Math.trunc(pts * share);
-  const cap = MAX_STEP[type];
-  let capped: PayoutInfo['capped'] = Math.abs(change) > cap ? 'max' : null;
-  change = clamp(change, -cap, cap);
-  // Nie über das wahre Potenzial wachsen (+1 Toleranz nur unterhalb davon, z. B. unter der Decke des Trainerteams).
-  if (change > 0) {
-    const raw = Math.min(reachablePotential(p) + 1, truePotential(p)) - p.overall;
-    // Unter der Decke des Trainerteams zählen nur ganze Punkte (sonst rundet die Verteilung auf).
-    const lim = Math.max(0, coachCutFor(p) > 0 ? Math.floor(raw) : raw);
-    if (lim < change) {
-      // Grenze des Potenzials – oder nur die Decke des Trainerteams?
-      capped = Math.min(reachableFull(p) + 1, truePotential(p)) - p.overall >= change ? 'coach' : 'pot';
-      change = lim;
-    }
-  }
-  const close = !capped && change !== clamp(plain, -cap, cap);
-  d.devPoints = pts - change;
-  // Nicht ausgezahlte Reste begrenzen (keine endlose Ansammlung).
-  d.devPoints = clamp(d.devPoints, -4, 4);
-
-  // Für die Position unwichtige Werte folgen dem Alter und dem Training (ändert die Stärke nicht).
-  let trainedDrift: AttributeKey[] = [];
-  {
-    const w = weightsFor(p.naturalPosition) as Partial<Record<AttributeKey, number>>;
-    const weighted = new Set(Object.keys(w).filter((k) => (w[k as AttributeKey] ?? 0) > 0));
-    for (const sp of p.secondaryPositions ?? []) for (const [k, v] of Object.entries(weightsFor(sp))) if ((v ?? 0) > 0) weighted.add(k);
-    const drive = clamp(((d.professionalism ?? 50) + (p.attributes.workRate ?? 50)) / 200, 0, 1);
-    const acc = d.attributeProgress ?? {};
-    const accMax = Math.max(0, ...Object.values(acc).map((x) => x ?? 0));
-    trainedDrift = naturalDrift(p, weighted, share, drive, Math.random, accMax >= 0.5 ? (k) => (acc[k] ?? 0) / accMax : undefined);
-    matureShift(p, Object.keys(w) as AttributeKey[], w, share, () => positionSuitability(p, p.naturalPosition), Math.random, (k) => attrCap(p, k, truePotential(p)));
-  }
-  let gains: AttrGain[] = [];
-  if (change !== 0) {
-    gains = applyOverallChange(p, change);
-    d.lastRatingChange = change;
-    d.abilityHistory.push({ date: dateISO, ability: p.overall });
-    if (d.abilityHistory.length > 40) d.abilityHistory.splice(0, d.abilityHistory.length - 40);
-  } else {
-    d.lastRatingChange = 0;
-  }
-  if (trainedDrift.length) gains = mergeGains([...gains, ...trainedDrift.map((k) => ({ k, d: 1, why: 'training' as const }))]);
-  // Einsätze je Position zählen jeweils bis zur nächsten Bewertung (Grund „Spiele“).
-  delete d.posMinutes;
-  if (tag === 'Knick' && change >= 0) tag = undefined;
-  if (tag === 'Durchbruch' && change < 3) tag = undefined;
-  return { change, tag, gains, info: { change, pts, rest: d.devPoints, capped, cap, close, tag } };
+  if (p.age > 23) return;
+  const practice = practiceFactor(p);
+  let du = 0;
+  if (practice >= 1.15 && (d.professionalism ?? 50) >= 55) du += 1;
+  if (practice >= 1.3 && p.form >= 65) du += 1;
+  if (practice <= 0.75) du -= 1;
+  if (p.injury && (p.injury.severity === 'severe' || p.injury.severity === 'critical')) du -= 1;
+  const floor = Math.max(-6, Math.min(d.unfold ?? 0, p.overall - (d.basePotential ?? p.overall)));
+  d.unfold = clamp((d.unfold ?? 0) + clamp(du, -2, 2), floor, 6);
 }
 
-/** Rest nach der Auszahlung als neues Protokoll; gleiche Richtung → Ursachen anteilig übernehmen. */
-function carryLog(prev: DevLog | undefined, pts: number, rest: number): DevLog {
-  const next = newDevLog(rest, false);
-  if (!prev || prev.partial || Math.abs(rest) < 1e-9 || Math.sign(rest) !== Math.sign(pts) || Math.abs(rest) > Math.abs(pts)) return next;
-  const f = rest / pts;
-  next.start = prev.start * f;
-  for (const [k, v] of Object.entries(prev.parts)) next.parts[k] = v * f;
-  return next;
+/** Optionen der Runde: nur bestimmte Spieler (WM-Runde) mit Turnierdaten, Tabellenlage je Verein. */
+export interface RatingRoundOpts {
+  only?: Map<string, { apps: number; goals: number; res?: string }>;
+  tableLow?: (clubId: string) => number;
+  rnd?: () => number;
 }
 
 /**
- * Bewertungsrunde für ALLE Spieler. Ergebnisliste nur für den eigenen Verein
- * (für die Zeremonie). `scoutQuality` (0–1) steuert die Genauigkeit der
- * neuen Sterne-Einschätzung des eigenen Kaders.
+ * Bewertungsrunde für ALLE Spieler (bzw. nur `opts.only`): höchstens zwei Ereignisse je Spieler,
+ * dazu Teambonus, Charakter, Scout-Einschätzung, Entfaltung (Saisonende) und verborgene Juwelen.
+ * Ergebnisliste nur für den eigenen Verein (für die Zeremonie).
  */
 export function runRatingCeremony(
   players: Record<string, Player>,
@@ -599,43 +466,82 @@ export function runRatingCeremony(
   scoutQuality = 0.5,
   /** Anlass für das Protokoll im Spielerprofil, z. B. „Winter-Bewertung“. */
   label = 'Bewertung',
+  opts: RatingRoundOpts = {},
 ): RatingResult[] {
   const managed = clubs[managedClubId];
   const managedIds = new Set(managed ? managed.playerIds : []);
   const results: RatingResult[] = [];
+  const seasonY = Number(dateISO.slice(5, 7)) >= 7 ? Number(dateISO.slice(0, 4)) : Number(dateISO.slice(0, 4)) - 1;
+  const round: Period['round'] = type === 'wm' ? 'wm' : type === 'large' ? 'season' : 'winter';
+  const year = Number(dateISO.slice(0, 4));
+  eraOffset = eraEliteOffset(year);
+  // Pflichtspiele je Verein im Zeitraum = höchste Einsatzzahl im Kader.
+  const games = new Map<string, number>();
+  if (round !== 'wm') for (const c of Object.values(clubs)) {
+    let mx = 0;
+    for (const id of c.playerIds) {
+      const p = players[id]; if (!p) continue;
+      const snap = p.development.evSnap;
+      const a = p.seasonStats.appearances - (snap && snap.y === seasonY ? snap.appearances ?? 0 : 0);
+      if (a > mx) mx = a;
+    }
+    games.set(c.id, mx);
+  }
   for (const p of Object.values(players)) {
     if (p.isYouth) continue;
+    const t = opts.only?.get(p.id);
+    if (opts.only && !t) continue;
+    ensureDevFields(p);
+    const d = p.development;
     const old = p.overall;
-    // Verborgenes Juwel: der Knoten platzt zur Großen Bewertung (engine/gems.ts).
-    const gemBurst = type === 'large' && applyProGem(p);
-    const r = applyRatingToPlayer(p, type, dateISO);
-    const change = r.change;
-    const tag: RatingResult['tag'] = gemBurst ? 'Juwel' : r.tag;
-    // Teambonus der Führungsspieler: nur hier verliehen/aufgewertet/verloren (Wunsch Pascal).
-    const boost = teamBoostRound(p, mulberry32(hashStr(`tb|${p.id}|${dateISO}`)), type !== 'small');
-    // Charakter-Entwicklung (Mentor, Jugendtrainer): nur hier und mit Grund (engine/characterGrowth.ts).
-    const charWhy = charReasons(applyCharacterRound(p));
-    if (type !== 'small') updateScoutEstimate(p, managedIds.has(p.id) ? scoutQuality : 0.2, managedIds.has(p.id));
+    const club = clubs[p.clubId];
+    const rnd = opts.rnd ?? mulberry32(hashStr(`ev|${p.id}|${dateISO}`));
+    const events: RatingEvent[] = [];
+    if (round === 'season') unfoldRound(p);
+    // Verborgenes Juwel: der Knoten platzt zur Saison-Bewertung (engine/gems.ts).
+    if (round === 'season' && applyProGem(p)) {
+      const ch = creditStrength(p, d.devPoints ?? 0, dateISO, managedIds.has(p.id));
+      d.devPoints = 0;
+      const fx = ch.map((c) => [c.k, c.to - c.v, c.v] as [AttributeKey, number, number]);
+      if (fx.length) events.push({ key: 'juwel', name: 'Der Knoten ist geplatzt', good: true, chance: 100, why: 'Ein verborgenes Talent kommt zum Vorschein.', fx });
+    }
+    const per = periodOf(p, club, seasonY, round, games.get(p.clubId) ?? 0, opts.tableLow ? opts.tableLow(p.clubId) : 0.5);
+    if (t) { per.tApps = t.apps; per.tGoals = t.goals; per.tRes = t.res; }
+    const reach = reachablePotential(p);
+    const cand = candidates(p, per, truePotential(p));
+    events.push(...rollEvents(p, cand, reach, rnd).slice(0, Math.max(0, 2 - events.length)));
+    if (round !== 'wm') d.evSnap = snapshotOf(p, club, seasonY);
+    refreshOverall(p);
+    // Teambonus der Führungsspieler, Charakter-Entwicklung und Scouts: nur in den festen Runden.
+    const boost = round === 'wm' ? null : teamBoostRound(p, mulberry32(hashStr(`tb|${p.id}|${dateISO}`)), true);
+    const charWhy = round === 'wm' ? [] : charReasons(applyCharacterRound(p));
+    if (round !== 'wm') updateScoutEstimate(p, managedIds.has(p.id) ? scoutQuality : 0.2, managedIds.has(p.id));
+    const change = p.overall - old;
+    d.lastRatingChange = change;
+    if (change !== 0) {
+      d.abilityHistory.push({ date: dateISO, ability: p.overall });
+      if (d.abilityHistory.length > 40) d.abilityHistory.splice(0, d.abilityHistory.length - 40);
+    }
     if (managedIds.has(p.id)) {
-      const d = p.development;
-      const why = explainRating(p, d.devLog, { ...r.info, tag }, Number(dateISO.slice(0, 4)));
+      const reasons: RatingReason[] = [
+        ...(boost ? [{ k: 'teambonus', v: 0, text: boostText(boost) }] : []),
+        ...events.map((e) => ({ k: `ev:${e.key}`, v: 0, text: `${e.name}: ${e.fx.map(([k, , n]) => `${ATTRIBUTE_LABELS_DE[k] ?? k} ${n > 0 ? '+' : '−'}${Math.abs(n)}`).join(', ')}` })),
+        ...charWhy,
+      ];
       results.push({
         playerId: p.id, playerName: p.fullName, clubId: managedClubId, clubShort: managed?.shortName ?? '—',
-        position: p.naturalPosition, age: p.age, oldOverall: old, newOverall: p.overall, change, isUserClub: true, tag,
-        reasons: [...(boost ? [{ k: 'teambonus', v: 0, text: boostText(boost) }] : []), ...why.reasons, ...charWhy], generic: why.generic || undefined, boost: boost ?? undefined,
-        gains: r.gains.length ? r.gains : undefined,
+        position: p.naturalPosition, age: p.age, oldOverall: old, newOverall: p.overall, change, isUserClub: true,
+        reasons, boost: boost ?? undefined, events,
       });
       const log = d.ratingLog ?? (d.ratingLog = []);
       const exp = Math.round(p.attributes.experience ?? 0);
       const expWhy = experienceReason(p, log[log.length - 1]?.exp, exp);
-      log.push({ date: dateISO, label, old, new: p.overall, change: p.overall - old, reasons: [...why.reasons, ...(expWhy ? [expWhy] : []), ...charWhy], generic: why.generic || undefined, tag, exp, gains: r.gains.length ? r.gains : undefined });
+      log.push({ date: dateISO, label, old, new: p.overall, change, reasons: [...reasons, ...(expWhy ? [expWhy] : [])], exp, events });
       if (log.length > 9) log.splice(0, log.length - 9);
-      // Neue Aufzeichnung: der Rest der Punkte ist der Übertrag – anteilig mit seinen Ursachen.
-      d.devLog = carryLog(d.devLog, r.info.pts, d.devPoints ?? 0);
-    } else if (p.development.devLog) delete p.development.devLog;
+    }
   }
   // Spannung: erst die Kleinen, die größten Sprünge zuletzt.
-  results.sort((a, b) => Math.abs(a.change) - Math.abs(b.change));
+  results.sort((a, b) => (a.events?.length ?? 0) - (b.events?.length ?? 0) || Math.abs(a.change) - Math.abs(b.change));
   return results;
 }
 
@@ -647,14 +553,29 @@ function experienceReason(p: Player, before: number | undefined, now: number): R
 }
 
 /**
- * Trainer-Tendenzen vor einer Bewertungsrunde (eigener Verein). Ein schwacher
- * Stab irrt sich öfter (bis 30 %).
+ * Vorschau eine Woche vor der Runde: der Co-Trainer nennt die Spieler mit der höchsten
+ * Ereignis-Chance (aus derselben Kandidatenliste wie die Runde). Ein schwaches Trainerteam
+ * übersieht eher etwas.
  */
-export function ratingTendencies(players: Player[], staffQuality: number): { player: Player; up: boolean }[] {
-  const err = clamp(0.3 - staffQuality * 0.25, 0.05, 0.3);
-  const scored = players.filter((p) => !p.isYouth).map((p) => { ensureDevFields(p); return { p, pts: p.development.devPoints ?? 0 }; });
-  scored.sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts));
-  return scored.slice(0, 5).filter((x) => Math.abs(x.pts) >= 0.8).map((x) => ({ player: x.p, up: Math.random() < err ? x.pts < 0 : x.pts > 0 }));
+export function ratingTendencies(players: Player[], club: Club | undefined, dateISO: string, round: 'winter' | 'season', staffQuality: number, tableLow = 0.5): { player: Player; up: boolean; name: string; chance: number }[] {
+  const seasonY = Number(dateISO.slice(5, 7)) >= 7 ? Number(dateISO.slice(0, 4)) : Number(dateISO.slice(0, 4)) - 1;
+  let games = 0;
+  for (const p of players) {
+    const snap = p.development?.evSnap;
+    games = Math.max(games, p.seasonStats.appearances - (snap && snap.y === seasonY ? snap.appearances ?? 0 : 0));
+  }
+  const seen = clamp(0.55 + staffQuality * 0.45, 0.55, 1);
+  const out: { player: Player; up: boolean; name: string; chance: number }[] = [];
+  for (const p of players) {
+    if (p.isYouth) continue;
+    ensureDevFields(p);
+    const per = periodOf(p, club, seasonY, round, games, tableLow);
+    const best = candidates(p, per, truePotential(p)).sort((a, b) => b.chance - a.chance)[0];
+    if (!best || best.chance < 15) continue;
+    if (hashStr(`tend|${p.id}|${dateISO}`) % 100 >= seen * 100) continue;
+    out.push({ player: p, up: best.good, name: best.name, chance: best.chance });
+  }
+  return out.sort((a, b) => b.chance - a.chance).slice(0, 5);
 }
 
 /** Aktualisiert das Alter aller Spieler zum aktuellen Datum (UTC). */

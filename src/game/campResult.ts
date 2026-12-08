@@ -3,6 +3,7 @@
 // Gesamterfolg, Gewinner/Verlierer). Erfasst in game/trainingCampGame.ts beim
 // Lagerende, archiviert kompakt in `CampBooking.result` und im Verlauf.
 // =============================================================================
+import { devProgress } from '../engine/attrTraining';
 import { campScore } from '../engine/campPlan';
 import type { Player } from '../types';
 import { Game, MORALE_ORDER } from './state';
@@ -43,7 +44,7 @@ export function invitableYouth(g: Game): Player[] {
 
 export interface Snap { fit: number; form: number; frische: number; morale: number; dev: number }
 export function snap(p: Player): Snap {
-  return { fit: p.attributes.fitness, form: p.form, frische: p.frische ?? 100, morale: Math.max(0, MORALE_ORDER.indexOf(p.morale)), dev: p.development?.devPoints ?? 0 };
+  return { fit: p.attributes.fitness, form: p.form, frische: p.frische ?? 100, morale: Math.max(0, MORALE_ORDER.indexOf(p.morale)), dev: devProgress(p) };
 }
 /** Teamgeist: mittlere Moral 0–100. */
 export function spiritOf(ps: Player[]): number {

@@ -167,6 +167,10 @@ export interface Game {
   financeLevel?: number;
   /** Notenskala der gespeicherten Spielernoten: 10 = 0–10 (seit 12/2026); fehlt = alte Schulnoten (game/gradesMigration.ts). */
   gradeScale?: number;
+  /** Entwicklungsmodell: 2 = wöchentliches Training + Ereignis-Runden (12/2026). */
+  devModel?: number;
+  /** WM-Runde vorgemerkt (game/dayEvents.ts `wmRatingRoundDue`): Teilnehmer mit Einsätzen/Toren/Ergebnis. */
+  wmRound?: { due: string; year: number; only: Record<string, { apps: number; goals: number; res?: string }> };
   /** Saison-Briefings: Archiv (Saison + Ausgangslage) und offenes Popup (game/seasonBriefing.ts). */
   briefing?: import('./seasonBriefing').BriefingLog;
   /** Saisonbudget: Pläne je Saison (Prognose, Budgets, Bilanz) und offenes Popup (game/budgetPlan.ts). */

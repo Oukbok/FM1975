@@ -3,8 +3,8 @@
 // Verbuchen bei den Spielern (Saison/Karriere, Spielliste, Verletzungen).
 // =============================================================================
 import { SEAT_SALES } from '../seating';
-import type { Injury, InjurySeverity, InjuryType, MatchEventType, Player } from '../../types';
-import { POSITION_GROUPS } from '../../types';
+import type { Injury, InjurySeverity, InjuryType, MatchEventType, Player, PlayerStats } from '../../types';
+import { POSITION_GROUPS, EXT, EXT_LEN } from '../../types';
 import { logMatch, recordInjury } from '../history';
 import { buildInjury, rollInjury } from '../injuries';
 import { INJURY_BY_ID } from '../../data/injuryCatalog';
@@ -177,6 +177,52 @@ function distribute(sim: MatchSim, t: TeamState): void {
   t.stats.distance = km;
 }
 
+/**
+ * Erweiterte Zähler je Spieler und Saison (`PlayerStats.ext`, Indizes `EXT` in types/index.ts):
+ * Torarten, Vorlagen-Arten, Dribblings, Luftduelle, Fehler, Elfmeter, Derbys, Gegentore.
+ */
+function matchKinds(sim: MatchSim): Map<string, number[]> {
+  const out = new Map<string, number[]>();
+  const row = (id: string) => { let r = out.get(id); if (!r) { r = new Array(EXT_LEN).fill(0); out.set(id, r); } return r; };
+  for (const ev of sim.events) {
+    const c = ev.chance;
+    if (ev.kind !== 'chance' || !c || !ev.player) continue;
+    if (c.type === 'penalty') {
+      if (c.outcome === 'goal' && !c.disallowed) row(ev.player)[EXT.penScored]++;
+      else if (sim.stakes >= 0.5) row(ev.player)[EXT.penMissedBig]++;
+      if (ev.keeper && c.outcome === 'saved') row(ev.keeper)[EXT.penSavedAll]++;
+      continue;
+    }
+    if (c.outcome !== 'goal' || c.disallowed || c.ownGoal) continue;
+    const r = row(ev.player);
+    if (c.type === 'header') r[EXT.goalHead]++;
+    else if (c.type === 'long' || c.type === 'freekick') r[EXT.goalDist]++;
+    else r[EXT.goalFoot]++;
+    if (c.sp) r[EXT.spGoal]++;
+    if (ev.assist) {
+      const a = row(ev.assist);
+      if (c.sp) a[EXT.astSet]++;
+      else if (ev.build === 'flanke') a[EXT.astCross]++;
+      else if (ev.build === 'weit') a[EXT.astLong]++;
+      else a[EXT.astPass]++;
+    }
+  }
+  return out;
+}
+
+function addExt(stats: PlayerStats, m: MPlayer, k: number[] | undefined, derby: boolean, grade: number, conceded: number, stakes: number): void {
+  const e = (stats.ext ??= new Array(EXT_LEN).fill(0));
+  while (e.length < EXT_LEN) e.push(0);
+  if (k) for (let i = 0; i < EXT_LEN; i++) e[i] += k[i];
+  e[EXT.dribbles] += m.dribbles ?? 0; e[EXT.dribblesOk] += m.dribblesOk ?? 0;
+  e[EXT.aerials] += m.aerials ?? 0; e[EXT.aerialsWon] += m.aerialsWon ?? 0;
+  e[EXT.crosses] += m.crosses ?? 0; e[EXT.crossesOk] += m.crossesOk ?? 0;
+  e[EXT.errors] += m.errors; e[EXT.tackles] += m.tackles; e[EXT.keyPasses] += m.keyPasses; e[EXT.saves] += m.saves;
+  e[EXT.conceded] += conceded;
+  if (derby) { e[EXT.derbyApps]++; if (m.goals > 0 || grade >= 8) e[EXT.derbyHero]++; }
+  if (stakes >= 0.5) e[EXT.bigGames]++;
+}
+
 export function finishMatch(sim: MatchSim, opts: FinishOptions): MatchOutcome {
   const H = sim.home, A = sim.away;
   distribute(sim, H); distribute(sim, A);
@@ -269,6 +315,8 @@ function commit(sim: MatchSim, grades: Map<string, number>, opts: FinishOptions)
       }
     }
   }
+  // Torarten und Vorlagen-Arten je Spieler (Ereignisse der Bewertungsrunde, engine/ratingEvents.ts).
+  const kinds = matchKinds(sim);
   for (const t of [H, A]) {
     const o = t === H ? A : H;
     const clean = o.goals === 0;
@@ -289,6 +337,7 @@ function commit(sim: MatchSim, grades: Map<string, number>, opts: FinishOptions)
         if (clean && (m.group === 'GK' || POSITION_GROUPS[player.naturalPosition] === 'DEF')) stats.cleanSheets++;
         const d = (stats.detail ??= [0, 0, 0, 0, 0, 0]);
         d[0] += m.shots; d[1] += m.shotsOnTarget; d[2] += m.passes; d[3] += m.passesOk; d[4] += m.duels; d[5] += m.duelsWon;
+        addExt(stats, m, kinds.get(m.id), sim.derby, g, o.goals, sim.stakes);
         stats.ratingSum += g;
         stats.ratedMatches++;
         stats.averageRating = stats.ratedMatches > 0 ? stats.ratingSum / stats.ratedMatches : 0;

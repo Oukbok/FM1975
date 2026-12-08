@@ -111,7 +111,7 @@ Deutsche Retro-Fußballmanager-Simulation. Der Spielstand startet in der **Saiso
 - Am **Spieltag** führt die Leertaste zum Spiel: Hast du die Vorschau „Nächstes Spiel“ mit **Esc** geschlossen, öffnet die Leertaste sie wieder; in der Vorschau pfeift die Leertaste in der hervorgehobenen Spielart an (zuletzt gewählt: Simulieren oder Textmodus). Ist die Vorschau abgeschaltet, startet die Leertaste das Spiel gleich in der zuletzt gewählten Art.
 - Solange die Zeit läuft, erscheint in der Bildschirmmitte der **Kalenderstreifen** (siehe Artikel „Kalender & planbare Aktivitäten“); der Rest des Bildschirms ist dann unscharf und abgedunkelt, nur der **Pause**-Knopf bleibt bedienbar.
 - Der Button hat eine **feste Größe** und wechselt je nach Kontext die Beschriftung (Weiter / Pause / Simulieren / ▶ Neue Saison), ohne zu springen.
-- An wichtigen Ereignissen (**dein Spiel** – hier hält der Vorlauf unmittelbar vor dem Anpfiff an und öffnet das Match-Fenster im Vor-Anpfiff-Zustand –, **große Saison-Bewertung**, Saisonende) hält das Spiel automatisch an. Die Pause landet dabei **genau auf dem betreffenden Tag** (also z.B. **am Spieltag selbst**, nicht am Folgetag): Das angezeigte Datum in der Zentrale bleibt auf diesem Tag stehen, der Tageswechsel wird erst nachgeholt, sobald du den Vorlauf fortsetzt. Auch die drei Bewertungsrunden (Herbst, Winter, Saisonende) halten an und zeigen die Bewertungs-Show. Am Saisonende wird der **Weiter**-Button zu **„▶ Neue Saison"** und startet die Folgesaison samt fälliger Chronik-Meilensteine.
+- An wichtigen Ereignissen (**dein Spiel** – hier hält der Vorlauf unmittelbar vor dem Anpfiff an und öffnet das Match-Fenster im Vor-Anpfiff-Zustand –, Saisonende) hält das Spiel automatisch an. Die Pause landet dabei **genau auf dem betreffenden Tag** (also z.B. **am Spieltag selbst**, nicht am Folgetag): Das angezeigte Datum in der Zentrale bleibt auf diesem Tag stehen, der Tageswechsel wird erst nachgeholt, sobald du den Vorlauf fortsetzt. Auch die Auf- und Abwertungsrunden (2. Januar, nach allen Vereinsspielen, für WM-Teilnehmer nach der WM) halten an und zeigen ihr Fenster. Am Saisonende wird der **Weiter**-Button zu **„▶ Neue Saison"** und startet die Folgesaison samt fälliger Chronik-Meilensteine.
 
 ## Menüs: Kategorie › Unterpunkt › Reiter
 - Oben wählst du die **Kategorie** (Zentrale, Aufstellung, Kader …). Direkt darunter liegt der dunkelblaue **Bereichskopf**: links groß der Name des Bereichs, daneben seine **Unterseiten** als Reiter (die offene Seite ist hell hinterlegt), rechts – wo es sich lohnt – ein bis zwei **Kennzahlen des Bereichs** (Transfermarkt: Transferbudget und Gehaltsspielraum, Kader: Zahl der Spieler, Wettbewerbe: dein Tabellenplatz) und das Datum. Auf kleinen Bildschirmen entfallen bei Platzmangel zuerst die Kennzahlen. Ein Klick auf die Kategorie öffnet ihren ersten Unterpunkt: Kader › Kader, Jugend › Jugend, Transfermarkt › Transfermarkt, Wettbewerbe › Liga, Privat › Karriere; Training, Finanzen und Verein beginnen mit einer Übersicht aus sechs Boxen. Hat eine Seite mehrere gleichrangige Ansichten, steht direkt darunter eine **Reiterleiste** (das „dritte Menü“), z. B. Training › Trainingsplan (Mannschaftstraining, Individuelle Spieler, Trainingsgruppen, Langfristig), Jugend › Jugend (A- bis G-Jugend und Alle), Kader › Kader und Transfermarkt › Transfermarkt (Mannschaftsteile), Transfermarkt › Beobachtung, Finanzen › Sponsoring und Fanartikel, Verein › Erfolge sowie Jugend › Jugendwettbewerbe (Altersklassen).
@@ -1230,114 +1230,49 @@ Hinter jedem Attribut im Spielerprofil steht ein kleines **i**. Es zeigt, wo der
   {
     id: 'development-hidden',
     category: 'development',
-    title: 'Versteckte Entwicklung (0,1-Schritte)',
-    keywords: ['entwicklung', 'potenzial', 'sterne', 'softcap', 'akkumulator', '0.1', 'wachstum', 'alter'],
-    body: `## Versteckte Entwicklung in 0,1-Schritten
-Training verbessert Attribute **nicht sofort sichtbar**. Stattdessen füllt jede Einheit einen **versteckten Akkumulator** je Attribut (in **0,1-Schritten**). Der angezeigte Attributwert (ganze Zahl) ändert sich **erst**, wenn der Akkumulator **1,0** erreicht — dann steigt das Attribut sichtbar um **+1** und der Akkumulator startet wieder bei 0 (Rest bleibt erhalten).
+    title: 'Training Woche für Woche',
+    keywords: ['entwicklung', 'training', 'bedarf', 'konto', 'potenzial', 'wachstum', 'alter', 'folgetag', 'verletzung', 'woche'],
+    body: `## Das Training wirkt jede Woche direkt
+Jeder Wert eines Spielers hat ein eigenes **Trainingskonto**. Jede Einheit des Trainingsplans und jede Spielminute geben den passenden Werten **Reiz**. Am Sonntag wird die Woche verrechnet: Erreicht das Konto einen vollen Punkt, steigt der Wert **sofort** um 1, liegt es einen Punkt im Rückstand, sinkt er um 1. Die **Stärke** ergibt sich aus den Werten und ändert sich deshalb sofort mit. Was sich verändert hat, steht im **Spielerprofil › Entwicklung** unter „Training Woche für Woche“, jeweils mit Grund (Training, Spielpraxis, Alter, zu wenig trainiert, Verletzung, Comeback).
 
-### Lernformel je Einheit und Attribut
-\`\`\`
-Zuwachs = 0.11 × Gewicht × Altersfaktor × Potenzialfaktor
-              × Intensitätsfaktor × (Anlagen/100) × Frische
-(auf 0,1 gerundet)
-\`\`\`
+### Bedarf: was ein Wert zum Halten braucht
+Jeder Wert braucht in der Woche einen **Grundreiz** (Bedarf), damit er hält. Der normale Wochenplan deckt den Bedarf und lässt die meisten Werte leicht steigen. Ein **Schwerpunkt** oder eine **Zusatzeinheit** hebt gezielt die trainierten Werte. Mehr als etwa das Dreifache des Bedarfs bringt nichts mehr. Wer viel spielt, bekommt Reiz über die Minuten, vor allem in den Werten seiner Position.
 
-- **Gewicht** = Attribut-Gewichtung des Blocks (0..1).
-- **Altersfaktor:** ≤20 → 1.5 · ≤23 → 1.2 · ≤27 → 1.0 · ≤30 → 0.7 · ≤33 → 0.4 · sonst 0.2.
-  → **Junge Spieler wachsen deutlich schneller.**
-- **Potenzialfaktor:** \`(Potenzial − aktuelle Stärke) / 20\`, begrenzt auf **0.1 … 1.0**. Je mehr „Kopffreiheit", desto schneller.
-- **Intensitätsfaktor:** niedrig 0.7 · mittel 1.0 · hoch 1.3.
-- **Anlagen** = Qualität des Trainingsgeländes (0..100).
-- **Frische** = 0.6 + 0.4 × (Fitness/100): müde Spieler lernen langsamer.
-- Die **Extraeinheit** gibt zusätzlich ×1.15 Lernreiz.
+### Wer wie schnell lernt
+- **Alter:** Bis etwa 21 lernen Körper- und Technikwerte am schnellsten, danach immer langsamer. Ab 28 steigt der Bedarf bei Tempo und Kraft, ab 30 auch bei der Technik: Ältere Spieler verlieren langsam an Tempo, wenn das Training es nicht auffängt. Kopfwerte (Übersicht, Ruhe …) wachsen vor allem durch Spielpraxis und lassen erst ab 31 leicht nach. **Torhüter** altern rund vier Jahre später.
+- **Position:** Schlüsselwerte der Position wachsen etwas schneller (×1,2), wichtige Werte ×1,1, übrige ×1,0. Positionsfremde Werte steigen höchstens bis etwa fünf Punkte über die Stärke (Paradewerte ausgenommen), es entstehen keine Alleskönner.
+- **Talent und Umfeld:** Potenzial, Charakter, Trainerteam, Anlagen, Moral und Epoche wirken als Lerntempo. Die Stärke steigt nie über das Potenzial.
+- **Sättigung:** Je mehr ein Wert in einer Saison schon gewachsen ist, desto mühsamer wird der nächste Punkt (zur neuen Saison wieder frisch).
 
-### Softcap durch Potenzial-Sterne
-Das **Stern-Potenzial** (1.0–5.0, \`starsToPotential\`) begrenzt das Wachstum. Liegt die aktuelle Gesamtstärke **≥ Potenzial + 2**, werden keine sichtbaren Attribut-Punkte mehr gutgeschrieben (der Akkumulator wird bei ~0,95 gestaut).
+### Folgetag und Verletzung
+Am Tag nach einem Spiel regeneriert, wer 30 Minuten oder mehr gespielt hat. Wer weniger spielte, trainiert **Spielform und Kondition**. In einer Verletzung sinken vor allem die Körperwerte; **80 %** des Verlusts kommen danach zügig zurück (Comeback).
 
-### Kopplung an die Gesamtstärke (OVR)
-Jeder sichtbare **Attribut-Punkt** speist einen versteckten **OVR-Akkumulator** mit **+0,34**. Erreicht dieser **1,0**, steigt die **Gesamtstärke um +1**. So sind OVR-Aufwertungen direkt an das Training gekoppelt.`,
+### Auf- und Abwertungsrunden
+Die Runden am **2. Januar** und nach allen regulären Vereinsspielen verrechnen kein Training mehr, sie zeigen nur **Ereignisse** (siehe „Auf- & Abwertungen“).`,
   },
   {
     id: 'development-events',
     category: 'development',
     title: 'Auf- & Abwertungen',
     keywords: ['aufwertung', 'abwertung', 'ereignis', 'begründung', 'wahrscheinlichkeit', 'hintergrund', 'still'],
-    body: `## Wöchentliche Entwicklung läuft still
-Am Ende jeder Trainingswoche (**sonntags**) wertet der Trainerstab die versteckte Entwicklung aus – **komplett still im Hintergrund**. Jede Woche sammelt ein Profi **Entwicklungspunkte**, vor allem durch das **Training** (die Grundlage jeder Woche; dazu Anlagen, Trainerteam, Förderung), angepasst durch Alter, Spielpraxis, Charakter und Abstand zum Potenzial. In einer Woche mit **Verletzung** gibt es nur Reha und kaum Fortschritt. **Stärke und Werte ändern sich aber erst in den Bewertungsrunden**, die die gesammelten Punkte auszahlen.
+    body: `## Auf- und Abwertungsrunden zeigen nur Ereignisse
+Das Training wirkt jede Woche direkt auf die Werte (siehe „Training Woche für Woche“). Die **Auf- und Abwertungsrunden** verrechnen deshalb kein Training, sondern würfeln **Ereignisse** aus echter Leistung: Tore, Vorlagen, Noten, Zweikämpfe, Kopfbälle, Flanken, Paraden, Elfmeter, Derbys, große Spiele, Länderspieldebüt, Platzverweise, Verletzungen, Bankzeit und mehr – rund 30 Ereignisse, für jeden Wert eines in jede Richtung.
 
-Eine sichtbare Meldung und die Bewertungs-Show gibt es nur zu den drei Bewertungsrunden (siehe „Periodische Leistungsbewertung" weiter unten) — nicht wöchentlich.
-
-Die folgenden Regeln beschreiben, **wie** die wöchentliche Veränderung berechnet wird (auch wenn sie nicht mehr angezeigt wird):
-
-### Aufwertungen
-Entstehen aus dem versteckten Akkumulator (siehe „Versteckte Entwicklung"). Die Begründung ist **trainings- bzw. leistungsbezogen** und passt zum geförderten Attribut, z.B.:
-- „Harte Ausdauereinheiten zahlen sich aus"
-- „Durchbruch im Abschlusstraining"
-- „Sprinttraining zeigt Wirkung"
-- bei jungen Talenten: „Das große Talent bricht sich Bahn"
-
-### Abwertungen (max. 1 pro Spieler/Woche)
-Treten nur auf, wenn es keine Aufwertung gab. Wahrscheinlichkeiten pro Woche:
-
-| Ursache | Bedingung | Wahrscheinlichkeit | Beispiel-Grund |
-|---|---|---|---|
-| Alter | Alter ≥ 30 | (Alter − 29) × 3 % | „Altersbedingter Leistungsabfall" |
-| Formkrise | Form < 40 **und** < 200 Saisonminuten | 15 % | „Formschwäche und wenig Spielpraxis" |
-| Übertraining | Fitness < 35 oder Trainingslast > 120 | 10 % | „Übertraining zehrt an der Substanz" |
-
-Betroffen ist ein passendes Attribut (Alter/Übertraining → körperliche Werte); bei genug angesammeltem Minus zieht auch die Gesamtstärke um −1 nach.
-
-### Seltene Lebensereignisse (~4 %)
-In **sehr seltenen Fällen** überschreibt ein **unkontrollierbares Lebensereignis** die normale Begründung (Kennzeichnung „Privat"). Diese sind bewusst die **Ausnahme** — die überwältigende Mehrheit der Veränderungen ist trainings- und leistungsbasiert.
-- positiv: „Neue Motivation nach Vaterschaft", „Privates Glück beflügelt die Leistung" …
-- negativ: „Privatunglück belastet den Spieler", „Feiert zu viel neben dem Platz" …
-
-## Periodische Leistungsbewertung
-Die Entwicklungspunkte aller Profis werden in drei Bewertungsrunden je Saison ausgezahlt:
-
-| Anlass | Zeitpunkt | Auszahlung |
+| Runde | Termin | Wer |
 |---|---|---|
-| Herbst-Bewertung | **3. November** | die Hälfte der Punkte, höchstens ±2 |
-| Winter-Bewertung | **2. Januar** | 70 % der Punkte, höchstens ±3; neue Potenzial-Einschätzung der Scouts |
-| Große Saison-Bewertung | **zwei Wochen vor Saisonende** | alle Punkte, bis ±6; Durchbrüche, Spätzünder, Leistungsknicke, Entfaltung des Potenzials |
+| Winter-Bewertung | **2. Januar** | alle Profis |
+| Saison-Bewertung | **nach allen regulären Vereinsspielen** (Liga, Landespokal, Europapokal; Weltpokal und Zusatzspiele kommen danach) | alle Profis |
+| WM-Bewertung | **am Tag nach dem WM-Finale** | nur Spieler, die bei der WM dabei waren |
 
-Nicht ausgezahlte Punkte bleiben (begrenzt) für die nächste Runde stehen. Eine kleine Unschärfe sorgt dafür, dass knappe Fälle mal so, mal so ausgehen. **Alle Vereine** werden bewertet; gezeigt wird dein Kader. Eine Woche vorher nennt dein Co-Trainer Tendenzen.
+- Jedes Ereignis hat eine **Chance**, die aus der Leistung im Zeitraum entsteht (z. B. 12 Tore in der Hinrunde → hohe Chance auf „Torjäger“). Je Spieler und Runde gibt es **höchstens zwei Ereignisse**.
+- Ein Ereignis verändert ein bis drei Werte um 1–2 Punkte, nach oben nie über den Deckel des Spielers.
+- Eine Woche vor der Runde nennt der **Co-Trainer** die Spieler mit den größten Chancen; ein schwaches Trainerteam übersieht eher etwas.
+- Die KI-Vereine durchlaufen dieselben Runden.
 
-### Die Bewertungs-Show
-Jede Runde hält die Zeit an und öffnet das Fenster **„Auf- und Abwertungsrunde“**. Links füllt sich der **Überblick**: alle Spieler alphabetisch nach Nachnamen mit Position, Alter, alter und neuer Stärke und der Veränderung; oben zeigt ein Balken, wie viele schon bewertet sind. Vor dem Start stehen rechts Anlass, Trainerteam und Regeln. Nach **Starten** kommt rechts oben der aufgerufene Spieler (Gesicht, alte → neue Stärke, Ergebnis) mit dem **Treppendiagramm „Woher die Punkte kommen“**: von der alten Stärke über je eine Stufe pro Grund bis zur neuen. An jeder Stufe steht, wie viele **Stärkepunkte** der Grund ausgemacht hat (z. B. +1,3 Training, −0,2 Moral), grün aufwärts, rot abwärts; alle Stufen zusammen ergeben genau die Veränderung. „Noch offen aus der letzten Bewertung“ sind Punkte, die der Spieler schon früher gesammelt hat, die aber wegen der Höchstgrenze je Runde erst jetzt ausgezahlt werden. Rechts unten steht **Was sich verändert hat**: die Fähigkeiten, die gestiegen sind, nach Ursache – durch das Training (Trainingsschwerpunkt), durch Einsätze auf einer Position, durch das Alter oder allgemeine Entwicklung. In der Fußleiste: **Jeden Spieler einzeln bestätigen** (dann wartet die Runde nach jedem Spieler auf **Spieler vor**), Tempo **Langsam/Normal/Schnell**, **Künftig nur die kurze Liste zeigen** und rechts **Spieler vor** bzw. am Ende **OK**. Dazu **Pause** (Leertaste), **Bis zum Ende springen** (Esc) und Enter für „Spieler vor“. Am Ende zeigt die **Bilanz der Runde** Verbesserungen, Verschlechterungen, die Stärkebilanz der Mannschaft, den Vergleich zur letzten Runde und alle Veränderungen mit dem Hauptgrund; rechts unten die größten Sprünge (oder per Umschalter die größten Verluste). Ein Klick auf einen Spieler zeigt sein Ergebnis noch einmal.
+### Das Fenster
+Die Runde hält die Zeit an und öffnet **„Auf- und Abwertungsrunde“**. Links steht der aktuelle Spieler mit Stärke alt → neu und je Ereignis eine Karte mit Stempel **Aufwertung** oder **Abwertung**, der Chance, dem Grund und den Werten alt → neu. Rechts steht der Kader: Spieler mit Ereignis und darunter, wer ohne Ereignis blieb. Unten wählst du das Tempo wie im Textmodus (**Pause, Normal, Schnell, Rasant**), mit **Jeden Spieler einzeln bestätigen** wartet die Runde auf **Weiter**. **Zum Ende** zeigt alles auf einmal; danach öffnet ein Klick auf einen Spieler im Kader seine Karten erneut. Leertaste = Pause, Enter = Weiter, Esc = Zum Ende bzw. Schließen.
 
-### Woher kommt die Auf- oder Abwertung?
-Für deinen Kader schreibt das Spiel jede Woche mit, **welche Ursache wie viele Entwicklungspunkte** gebracht oder gekostet hat – exakt aus der Rechnung, die Summe der Beiträge ergibt die Punkte. Die Begründung nennt die gewichtigsten Ursachen, zuerst die in Richtung des Ergebnisses:
-- **Pfeile:** ein Pfeil je Stärkepunkt, den ein Grund ausgemacht hat (grün auf, rot ab), höchstens vier je Grund. Alle Gründe werden mit demselben Maßstab umgerechnet; Aufwärts- minus Abwärtspfeile ergeben genau die Veränderung. Was keiner Ursache zuzuordnen ist (Grenze des Potenzials, Höchstwert der Runde, knappe Entscheidung, Rest für die nächste Runde), steht als eigene Zeile. Wörter wie „deutlich“ oder „stockt“ stehen nur bei zwei und mehr Pfeilen.
-- **Training (Grundlage):** die wöchentlichen Einheiten mit der Mannschaft – im Tempo eines 21-/22-Jährigen. Zusammen mit Anlagen, Trainerteam und Förderung macht Training etwa **drei Viertel** der Entwicklung aus; ein kleiner Teil der Grundlage ist **natürliche Reifung** (Körper und Spielverständnis wachsen mit).
-- **Alter:** wirkt als Faktor auf das Training – bis 20 lernen Spieler schneller (grüner Pfeil), ab 23 langsamer (roter Pfeil), Jüngere nie langsamer als Ältere. Entwicklungsjahre bis Anfang 20, danach wächst ein Spieler langsamer bis Mitte/Ende 20 weiter – den **Höhepunkt** erreichen die meisten mit **25–28** (volle Fitness und genug Spielintelligenz). Ab etwa 29 natürlicher Abbau (bei spätem Abbau durch Epoche oder robusten Körper hält das Plateau bis höchstens 30); ein robuster Körper verschiebt ihn nach hinten. Torhüter altern rund zwei Jahre später. Ab 33 wird der Abbau deutlich steiler (mit 36 etwa viermal so schnell wie mit 30) – Altstars verlieren dann jede Saison spürbar an Klasse.
-- **Welche Werte sich wann ändern:** Jeder Wert hat seine eigene Alterskurve. **Tempo** (Schnelligkeit, Antritt, Beweglichkeit, Balance, Reflexe) wächst jung am stärksten, gipfelt Mitte 20 und baut ab etwa 29 als Erstes ab. **Kraft und Ausdauer** wachsen bis etwa 27 und lassen ab etwa 31 nach. **Technik** wächst gleichmäßig bis um die 30 und hält lange. **Spielintelligenz** (Stellungsspiel, Übersicht, Entscheidungen, Ruhe, Konzentration, Teamwork) wächst bis in die 30er – ab Mitte 20 gibt der Körper etwas ab, der Kopf legt dafür zu, ohne dass sich die Stärke ändert. **Erfahrung** sinkt nie. **Einsatzwille, Aggressivität, Kreativität** sind weitgehend angeboren und können schon in jungen Jahren sehr hoch sein; Stars und große Talente haben fast immer viel Einsatzwillen – er treibt die Entwicklung mit an (zusammen mit Professionalität und Ehrgeiz). **Führungsstärke** wächst mit den Jahren.
-- **Spielpraxis:** Einsatzminuten seit der letzten Runde (auch in der zweiten Mannschaft); wer verletzt fehlt, sammelt keine.
-- **Training:** Anlagen, Trainerteam (Güte der Trainer; Abzug, wenn Cheftrainer oder Co-Trainer fehlen), Spezialtrainer, Trainingsschwerpunkt, Trainingsplan, Förderspieler.
-- **Niveau des Trainerteams** (siehe „Trainerteam und Spielerentwicklung“): Arbeitet es klar über dem Niveau des Spielers, lernt er schneller; liegt es unter seinem Potenzial, bleiben die letzten Punkte liegen („Trainerteam zu schwach für sein Potenzial“); dazu gelegentlich ein Schub oder – wenn ihm niemand mehr etwas beibringen kann – ein Abzug.
-- **Charakter und Moral**, die **Epoche** (Sportwissenschaft), der **Reifegrad** (Früh-/Spätentwickler) und der **Abstand zum Potenzial** (die letzten Punkte sind die schwersten; ab 82 die Weltklasse-Bremse).
-- **Feinschliff:** Die letzten gut drei Punkte bis zum Potenzial gibt es nur unter guten Bedingungen – Training (Anlagen, Trainerteam, Förderung) **und** Spielpraxis zählen dort doppelt. Mit sehr gutem Training und vielen Einsätzen erreichen die meisten ihr Potenzial, unter Durchschnittsbedingungen nur etwa jeder Dritte, mit wenig Einsätzen und schwachem Training kaum jemand – es sei denn, er hat Glück (Durchbruch, knappe Bewertung, Spätzünder).
-- **Einmaliges:** Trainingslager, Hallenturniere, Extraschichten, ein geplatztes Juwel, Durchbruch, Spätzünder, Leistungsknick.
-- **Hinweise:** knappe Entscheidung, Grenze des Potenzials oder Decke des Trainerteams, Höchstwert der Runde, weitere Fortschritte oder fortgesetzter Abbau, bei ±0 trotz Wachstum „noch kein ganzer Punkt, der Rest zählt in der nächsten Runde“.
-- **Bremsen statt Abzüge:** Nähe zum Potenzial (mit Feinschliff zu einer Zeile zusammengefasst), Weltklasse-Bremse, Reifegrad und die Decke des Trainerteams ziehen nichts von der Stärke ab, sie verlangsamen nur das Wachstum. Im Spielerprofil stehen sie deshalb grau mit dem Zeichen ‖ statt mit rotem Minus. Ein rotes Minus heißt dagegen echter Gegenwind (Abbau, schwaches Training, kaum Spielpraxis, Knick). Beispiel: Das Alter bringt einen guten Punkt, drei Bremsen lassen davon nur einen Bruchteil übrig – in der Runde zählen nur ganze Punkte, also ±0, der Rest bleibt stehen.
-
-### Wobei er besser geworden ist
-Bei einer Aufwertung zeigt die Bühne zusätzlich, **welche Werte** gestiegen sind und **warum**. Jeder Punkt geht an einen Wert, der für seine Stammposition zählt; welcher es wird, entscheiden nachvollziehbare Gründe:
-- **Trainingsschwerpunkt:** Werte, die das Wochentraining zuletzt gefördert hat (ältere Schwerpunkte verblassen von Runde zu Runde). Das ist der stärkste Grund: ein gezielt trainierter Wert bekommt einen Punkt rund dreimal so oft wie ohne Training. Auch Werte, die für seine Position nicht zählen (z. B. Kopfball beim Spielmacher), wachsen mit gezieltem Training nebenbei mit – bis 90, ohne die Stärke zu ändern.
-- **Einsätze als …:** Werte, die auf den Positionen wichtig sind, auf denen er seit der letzten Runde gespielt hat. Ein Innenverteidiger, der oft als Sechser aufläuft, verbessert eher sein Passspiel.
-- **Alter:** Junge Spieler legen vor allem bei Tempo und Kraft zu, ältere bei Spielintelligenz (siehe oben).
-- **allgemeine Entwicklung:** ein kleiner Rest, gleichmäßig über die Werte der Position.
-
-### Paradewerte und Grenzen
-Damit eine 99 etwas Besonderes bleibt, gelten bei Aufwertungen drei Grenzen:
-- **Paradewerte:** Jeder Spieler hat null bis zwei Werte, in denen er herausragen kann – meist seine besten Kernwerte (z. B. Kopfball beim Abwehrturm). Nur sie können 99 erreichen und wachsen bevorzugt. Das Profil markiert sie nicht; man erkennt sie mit der Zeit an den Werten.
-- **Übrige Werte** wachsen höchstens bis etwa vier Punkte über sein Potenzial, nie über 95. Werte ohne Bedeutung für seine Position steigen nebenbei höchstens bis 90.
-- **Professionalität:** Ohne sie kein Weltstar. Höchster Einzelwert je Stufe: sehr niedrig 88 · niedrig 91 · mittel 95 · hoch und sehr hoch 99; ein Paradewert erreicht ab mittlerer Professionalität die 99. Über einer Stärke von 82 / 86 / 89 / 92 (sehr hoch: keine Grenze) kommt nur noch ein Fünftel der Entwicklung an. Ausnahme Straßenfußballer: Ein Paradewert in Dribbling oder Kreativität darf auch mit geringerer Professionalität bis 97 steigen.
-- **Hohe Werte kosten mehr:** Ein Punkt über 90 wird viel seltener vergeben als einer bei 70 – die Entwicklung verteilt sich breiter.
-
-Bestehende Werte sinken durch diese Grenzen nie; sie bremsen nur weiteres Wachstum.
-
-Die Begründungen der letzten Runden stehen auch im **Spielerprofil › Statistiken** („Bewertungen und Gründe“). Für Spieler aus älteren Spielständen oder Neuzugänge, deren Punkte noch aus der Zeit vor der Aufzeichnung stammen, steht eine allgemeine Begründung.
+Die Ereignisse der letzten Runden stehen auch im **Spielerprofil › Entwicklung** („Auf- und Abwertungsrunden“).
 
 ## Liga-Ticker nach den Bewertungen
 Nach der Winter- und der Saison-Bewertung meldet der **Liga-Ticker** die größten Gewinner und Verlierer der anderen Vereine deiner Liga. Junge Spieler mit großen Sprüngen sind die Transferziele von morgen.

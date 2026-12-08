@@ -4,6 +4,7 @@
 // Einstellen/Versetzen/Entlassen: game/trainerTeam.ts. Niveau des Trainerteams
 // gegenüber den Spielern: game/coachingGame.ts (Rechnung engine/coaching.ts).
 // =============================================================================
+import { devProgress } from '../engine/attrTraining';
 import { Game } from './state';
 import { Club, Player } from '../types';
 import { STAFF_BY_ID, StaffEffects, computeStaffEffects } from '../data/staff';
@@ -117,12 +118,12 @@ export function monthlyTrainingReport(g: Game, today: string): void {
   const players = club.playerIds.map((id) => g.players[id]).filter(Boolean) as Player[];
   const snap = g.devReportSnapshot ?? {};
   const deltas = players.map((p) => {
-    const now = p.development.devPoints ?? 0;
-    const before = snap[p.id] ?? 0;
-    // Nach einer Bewertungsrunde wurden Punkte ausgezahlt: dann zählt der neue Stand.
-    return { p, d: now < before - 0.01 ? now : now - before };
+    // Fortschritt seit dem letzten Bericht (Werte + Trainingskonto, engine/attrTraining.ts).
+    const now = devProgress(p);
+    const before = snap[p.id];
+    return { p, d: before == null || before < 30 ? 0 : now - before };
   });
-  g.devReportSnapshot = Object.fromEntries(players.map((p) => [p.id, p.development.devPoints ?? 0]));
+  g.devReportSnapshot = Object.fromEntries(players.map((p) => [p.id, devProgress(p)]));
   if (!Object.keys(snap).length || !REPORT_MONTHS.has(today.slice(5, 7))) return; // erster Monat: nur Basis setzen
 
   const head = staff.find((m) => m.roleId === 'cotrainer') ?? staff.find((m) => m.roleId === 'cheftrainer');

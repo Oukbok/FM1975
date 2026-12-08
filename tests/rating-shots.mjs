@@ -1,7 +1,6 @@
-// Screenshots der Bewertungs-Show: Startbildschirm, Aufruf, Zählen, Ergebnis mit
-// Begründung, Pause, Bilanz, Rückblick auf einen Spieler, danach Spielerprofil ›
-// Entwicklung mit den Gründen. Spult per Zeitlauf bis zur nächsten Bewertungsrunde
-// (Herbst 3.11., Winter 2.1., Saisonende −14 Tage).
+// Screenshots der Auf-/Abwertungsrunde (Mockup 10): erstes Ereignis, Karten, Pause,
+// Weiter, Ende, Rückblick, danach Spielerprofil › Entwicklung. Spult per Zeitlauf bis zur
+// nächsten Runde (Winter 2.1., Saison nach allen regulären Vereinsspielen).
 //   npm run build && node tests/rating-shots.mjs [ausgabeordner] [präfix]
 //   SAVE=… (Standard: public/saves/test-10-jahre.txt, Stand 10.12.1978 → Winter-Bewertung 2.1.1979)
 //   SPEED=schnell|normal|langsam   VIEW=1366x768 (Fenstergröße)
@@ -44,11 +43,11 @@ async function shot(name) {
   await page.screenshot({ path: `${outDir}/${prefix}_${name}.png` });
   const rep = await page.evaluate(() => {
     const out = [];
-    for (const el of document.querySelectorAll('.rv-stage-in, .rv-sum, .rv-intro .rt-intro, .rv-scroll, .rv-gains')) {
+    for (const el of document.querySelectorAll('.rs-main, .rs-list, .rs-cards, .rs-foot')) {
       if (el.scrollWidth > el.clientWidth + 2) out.push(`${el.className.split(' ')[0]}: waagerechter Überlauf ${el.scrollWidth - el.clientWidth}px`);
     }
-    const st = document.querySelector('.rv-stage .dbox-body');
-    const inner = st?.querySelector('.rv-stage-in, .rv-sum');
+    const st = document.querySelector('.rs-main');
+    const inner = st?.querySelector('.rs-stage');
     if (st && inner) { const a = st.getBoundingClientRect(), b = inner.getBoundingClientRect(); if (b.top < a.top - 1 || b.bottom > a.bottom + 1) out.push(`Bühne abgeschnitten (${Math.round(b.height)} > ${Math.round(a.height)})`); }
     return out;
   });
@@ -72,24 +71,13 @@ while (!(await page.locator('.rv-overlay').count()) && Date.now() - t0 < 6 * 60_
 }
 if (!(await page.locator('.rv-overlay').count())) { console.log('Bewertungs-Show nicht erschienen.'); await page.screenshot({ path: `${outDir}/${prefix}_debug.png` }); process.exit(1); }
 
-await page.waitForTimeout(700);
-await shot('01_start');
-await page.locator('.rv-ok').click();
-await page.waitForTimeout(900); await shot('02_aufruf');
-await page.waitForTimeout(1300); await shot('03_zaehlen');
-await page.waitForTimeout(1700); await shot('04_ergebnis');
-// Weitere Spieler, bis eine Auf- oder Abwertung mit Begründung zu sehen ist.
-let n = 0;
-for (let k = 0; k < 40 && n < 3; k++) {
-  await page.waitForTimeout(500);
-  const v = await page.locator('.rv-verdict.up, .rv-verdict.down').count();
-  if (v && (await page.locator('.rv-wf .wf-step').count()) >= 2) { await page.waitForTimeout(900); n++; await shot(`05_begruendung_${n}`); await page.waitForTimeout(3000); }
-}
-await page.click('.rv-overlay button:has-text("Pause")'); await page.waitForTimeout(400); await shot('06_pause');
-await page.click('.rv-overlay button:has-text("Fortsetzen")');
-await page.click('.rv-overlay button:has-text("Bis zum Ende springen")'); await page.waitForTimeout(900); await shot('07_bilanz');
-await page.locator('.rv-table tbody tr').nth(2).click(); await page.waitForTimeout(700); await shot('08_rueckblick');
-await page.locator('.rv-table tbody tr.done.up').first().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(700); await shot('08b_rueckblick_auf');
+await page.waitForTimeout(1200);
+await shot('01_erstes_ereignis');
+await page.waitForTimeout(2500); await shot('02_karten');
+await page.locator('.rv-overlay .tm-spd button').first().click(); await page.waitForTimeout(400); await shot('03_pause');
+await page.locator('.rv-ok').click(); await page.waitForTimeout(900); await shot('04_weiter');
+await page.locator('.rv-overlay button:has-text("Zum Ende")').click(); await page.waitForTimeout(700); await shot('05_ende');
+await page.locator('.rs-li').nth(2).click().catch(() => {}); await page.waitForTimeout(600); await shot('06_rueckblick');
 await page.keyboard.press('Escape'); await page.waitForTimeout(600);
 // Spielerprofil › Entwicklung
 for (let k = 0; k < 4 && await page.locator('.modal-overlay').count(); k++) { await page.locator('.modal-overlay .modal-close, .modal-overlay button:has-text("Schließen")').first().click().catch(() => {}); await page.waitForTimeout(300); }
@@ -98,7 +86,7 @@ await page.locator('.tn-sub-item:has-text("Kader")').first().click().catch(() =>
 await page.locator('.app-main tbody tr').nth(4).click().catch(() => {});
 await page.waitForTimeout(500);
 if (await page.locator('.pp-modal').count()) {
-  await page.locator('.pp-tabs .tab:has-text("Statistiken")').click(); await page.waitForTimeout(400);
+  await page.locator('.pp-tabs .tab:has-text("Entwicklung")').click(); await page.waitForTimeout(400);
   await page.screenshot({ path: `${outDir}/${prefix}_09_profil_entwicklung.png` });
   console.log('09_profil_entwicklung: ok');
 } else console.log('Spielerprofil nicht geöffnet.');

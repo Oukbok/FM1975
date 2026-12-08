@@ -6,7 +6,7 @@ import type { Player } from '../../types';
 import { useClubProfile } from '../club/ClubLink';
 import { InfoTip } from '../../ui/InfoTip';
 import DevChart from './DevChart';
-import { AttributeChanges, RatingHistory } from './DevelopmentParts';
+import { AttributeChanges, RatingHistory, TrainingLog } from './DevelopmentParts';
 import { Section } from './shared';
 import { isEstimated } from '../../game/knowledge';
 
@@ -27,7 +27,8 @@ export default function DevTab({ p, view, onView }: { p: Player; view: string; o
         <DevChart p={p} g={g} view={view} onView={onView} />
       </Section>
       <Section title="Attribut-Veränderungen"><AttributeChanges p={p} /></Section>
-      <Section title="Bewertungen und Gründe"><RatingHistory p={p} /></Section>
+      <Section title="Training Woche für Woche"><TrainingLog p={p} /></Section>
+      <Section title="Auf- und Abwertungsrunden"><RatingHistory p={p} /></Section>
     </div>
   );
 }
