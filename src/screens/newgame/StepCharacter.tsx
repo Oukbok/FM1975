@@ -1,18 +1,19 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import ClubCrest from '../../components/ClubCrest';
 import Icon from '../../components/Icon';
-import PlayerAvatar from '../../components/PlayerAvatar';
+import PlayerAvatar, { thumbSrc } from '../../components/PlayerAvatar';
+import { managerFacePool, pickImage, seedFaceKey } from '../../components/faces/managerFaces';
+import { loadImage, renderPortrait } from '../../editor/PortraitEditor';
 import { CountryFlag } from '../../components/competition/CountryFlag';
 import { NATIONALITIES } from '../../data/countryFlags';
-import { CHARACTER_BG_FILE, newGameImage } from '../../data/newgameImages';
 import { ManagerBackground, ManagerStyle, Player } from '../../types';
 import Select from '../../ui/Select';
 import {
-  BG_DE, birthYearsFor, MONTHS, NewGameDraft, STYLE_DE, ageAtStart, allPreviewClubs, daysInMonth, fullName, managerFace,
+  BG_DE, birthYearsFor, MONTHS, NewGameDraft, STYLE_DE, ageAtStart, allPreviewClubs, daysInMonth, draftFaceImage, fullName, managerFace,
 } from './draft';
 
-// Schritt 2: Charakter (nach dem Startjahr: Geburtsjahre und Vereinslisten richten sich danach) — Porträt mit „Aussehen“ (Platzhalter für den späteren Editor wie beim Trikot-Editor),
-// Persönliches + Herkunft, Werdegang (= Ruf zu Beginn) und Spielstil.
+// Schritt 2: Charakter (nach dem Startjahr: Geburtsjahre und Vereinslisten richten sich danach) — Profilbild
+// (Porträt + Galerie, eigenes Bild), Persönliches + Herkunft, Werdegang (= Ruf zu Beginn, mit Erklärung) und Spielstil.
 const FLAG_OF: Record<string, string> = { Österreich: 'Oesterreich', Dänemark: 'Daenemark', Türkei: 'Tuerkei', Rumänien: 'Rumaenien' };
 
 /** Ruf zu Beginn und Stärken je Werdegang (game/careerState.ts BG_BONUS, game/private/privateState.ts). */
@@ -39,35 +40,81 @@ const ClubSel = ({ value, onChange, exclude, label, year }: { value: string; onC
   );
 };
 
-export function StepCharacter({ d, set }: { d: NewGameDraft; set: (p: Partial<NewGameDraft>) => void }) {
+/** Jahrzehnt des Startjahrs als Filter der Galerie (vorhandene Epochen 1970–2020). */
+const decadeOf = (y: number) => Math.max(1970, Math.min(2020, Math.floor(y / 10) * 10));
+
+/** Profilbild: großes Porträt + Galerie (Mockup 1, Wunsch Pascal 8.12.2026), Zufall und eigenes Bild. */
+function FacePanel({ d, set }: { d: NewGameDraft; set: (p: Partial<NewGameDraft>) => void }) {
   const age = ageAtStart(d);
   const face = managerFace(d.avatarSeed, fullName(d)) as unknown as Player;
-  // Verlauf der gewürfelten Gesichter: zurückblättern, wenn das vorige besser gefiel.
-  const [seeds, setSeeds] = useState<string[]>([d.avatarSeed]);
-  const idx = Math.max(0, seeds.indexOf(d.avatarSeed));
-  const reroll = () => { const s = Math.random().toString(36).slice(2, 8); setSeeds([...seeds.slice(0, idx + 1), s]); set({ avatarSeed: s }); };
-  const go = (k: number) => { const s = seeds[idx + k]; if (s) set({ avatarSeed: s }); };
-  const bg = newGameImage(CHARACTER_BG_FILE);
+  const pool = useMemo(() => managerFacePool(), []);
+  // Ersatzgalerie (Mitarbeitergesichter) nach Jahrzehnt filterbar; die Managerbilder haben jede Person in allen Jahrzehnten.
+  const decades = useMemo(() => [...new Set(pool.flatMap((p) => (p.epoch ? [p.epoch] : [])))], [pool]);
+  const [dec, setDec] = useState<number>(() => (decades.includes(decadeOf(d.startYear)) ? decadeOf(d.startYear) : 0));
+  const [err, setErr] = useState('');
+  const file = useRef<HTMLInputElement>(null);
+  const shown = dec ? pool.filter((p) => p.epoch === dec) : pool;
+  const seedKey = seedFaceKey(d.avatarSeed, d.startYear);
+  const selected = d.faceUpload ? '' : d.faceKey || seedKey;
+  const random = () => {
+    const from = shown.length ? shown : pool;
+    const others = from.filter((p) => p.key !== selected);
+    const pick = (others.length ? others : from)[Math.floor(Math.random() * Math.max(1, others.length || from.length))];
+    if (pick) set({ faceKey: pick.key, faceUpload: undefined });
+  };
+  const upload = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      const { img, url } = await loadImage(f);
+      try { set({ faceUpload: renderPortrait({ img, zoom: 1, x: 0, y: 0 }) }); setErr(''); } finally { URL.revokeObjectURL(url); }
+    } catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
+  };
+  return (
+    <section className="ng-panel ng-face-panel">
+      <div className="ng-face-top">
+        <div className="ng-face-big"><PlayerAvatar player={{ ...face, age }} image={draftFaceImage(d)} size={250} staff year={d.startYear} priority /></div>
+        <div className="ng-face-meta">
+          <h3 className="ng-h">Dein Gesicht</h3>
+          <b className="ng-face-name">{fullName(d) || 'Dein Name'}</b>
+          <span className="ng-face-sub"><CountryFlag country={FLAG_OF[d.nationality] ?? d.nationality} height={16} /> {age} Jahre · {BG_DE[d.background].label}</span>
+          <div className="ng-face-btns">
+            <button type="button" className="ng-btn ghost" onClick={random}><Icon name="dice" size={18} /> Zufall</button>
+            <button type="button" className="ng-btn ghost" onClick={() => file.current?.click()}><Icon name="upload" size={18} /> Eigenes Bild</button>
+            {d.faceUpload && <button type="button" className="ng-btn ghost square" aria-label="Eigenes Bild entfernen" title="Eigenes Bild entfernen" onClick={() => set({ faceUpload: undefined })}><Icon name="close" size={18} /></button>}
+          </div>
+          <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void upload(f); }} />
+          <p className={`ng-note ng-face-note${err ? ' err' : ''}`}>{err || (d.faceUpload ? 'Eigenes Bild – wird mittig im Kopfformat zugeschnitten.' : decades.length ? 'Wähle ein Gesicht aus der Galerie, würfle eins oder lade ein eigenes Bild hoch.' : 'Frisur und Bart gehen mit der Zeit – dein Bild passt sich jedem Jahrzehnt an.')}</p>
+        </div>
+      </div>
+      <div className="ng-face-pick">
+        <div className="ng-h-row"><h3 className="ng-h">Auswahl</h3><span className="ng-face-count">{shown.length} Gesichter</span></div>
+        {decades.length > 1 && (
+          <div className="ng-seg small ng-face-dec">
+            {[0, ...decades].map((e) => (
+              <button key={e} type="button" className={dec === e ? 'on' : ''} onClick={() => setDec(e)}>{e ? `${String(e).slice(2)}er` : 'Alle'}</button>
+            ))}
+          </div>
+        )}
+        <div className="ng-face-grid">
+          {shown.map((p) => {
+            const img = pickImage(p.key, age, d.startYear);
+            return (
+              <button key={p.key} type="button" className={`ng-face-cell${p.key === selected ? ' on' : ''}`} aria-label={`Gesicht ${p.nr}`}
+                onClick={() => set({ faceKey: p.key, faceUpload: undefined })}>
+                {img && <img src={thumbSrc(img.src)} alt="" loading="lazy" decoding="async" draggable={false} />}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function StepCharacter({ d, set }: { d: NewGameDraft; set: (p: Partial<NewGameDraft>) => void }) {
   return (
     <div className="ng-char">
-      <section className="ng-panel ng-portrait-panel">
-        <div className="ng-portrait-stage" style={bg ? { backgroundImage: `url(${bg})` } : undefined}>
-          <PlayerAvatar player={{ ...face, age }} size={300} staff year={d.startYear} />
-          <div className="ng-portrait-name">
-            <b>{fullName(d) || 'Dein Name'}</b>
-            <span><CountryFlag country={FLAG_OF[d.nationality] ?? d.nationality} height={16} /> {age} Jahre · {BG_DE[d.background].label}</span>
-          </div>
-        </div>
-        <div className="ng-look">
-          <h3 className="ng-h">Aussehen</h3>
-          <div className="ng-look-row">
-            <button type="button" className="ng-btn ghost square" aria-label="Voriges Gesicht" disabled={idx === 0} onClick={() => go(-1)}><Icon name="navPrev" size={20} /></button>
-            <button type="button" className="ng-btn ghost grow" onClick={reroll}><Icon name="dice" size={20} /> Neues Gesicht</button>
-            <button type="button" className="ng-btn ghost square" aria-label="Nächstes Gesicht" disabled={idx >= seeds.length - 1} onClick={() => go(1)}><Icon name="navNext" size={20} /></button>
-          </div>
-          <p className="ng-note">Der Charakter-Editor mit Frisur, Kleidung und Gesichtszügen folgt – bis dahin würfelst du dein Gesicht.</p>
-        </div>
-      </section>
+      <FacePanel d={d} set={set} />
 
       <section className="ng-panel">
         <h3 className="ng-h">Persönliches</h3>
@@ -128,6 +175,11 @@ export function StepCharacter({ d, set }: { d: NewGameDraft; set: (p: Partial<Ne
                 <em>{BG_FACTS[b].perks.join(' · ')}</em></span>
             </button>
           ))}
+        </div>
+        <div className="ng-rep-help">
+          <h3 className="ng-h">Was der Ruf bewirkt</h3>
+          <p>Der Ruf ist dein Ansehen als Trainer. Er entscheidet, welche Vereine und Nationalteams dir Angebote machen: Wer weit über deinem Ruf steht, meldet sich nicht. Er bestimmt auch dein Gehalt, und nach einer Entlassung kommen Angebote nur von Vereinen in Reichweite deines Rufs.</p>
+          <p>Ein besserer Tabellenplatz als erwartet, Titel und Aufstiege heben ihn. Ein schlechterer Platz als erwartet und Entlassungen senken ihn. Je höher er schon ist, desto langsamer steigt er.</p>
         </div>
       </section>
     </div>

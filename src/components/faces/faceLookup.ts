@@ -133,3 +133,30 @@ export function faceImageFor(q: FaceQuery): FaceImage | null {
 const failed = new Set<string>();
 export const faceFailed = (src: string) => failed.has(src);
 export const markFaceFailed = (src: string) => { failed.add(src); };
+
+// -----------------------------------------------------------------------------
+// Gezielte Auswahl (Profilbild des Managers im Spielstart, components/faces/managerFaces.ts)
+// -----------------------------------------------------------------------------
+export interface FacePick { key: string /* <gruppe>/<epoche>/<nr> ohne Alter */; group: string; epoch: number; nr: string; ages: number[] }
+
+/** Alle Personen einer Gruppe, nach Epoche und Nummer sortiert. */
+export function facePeople(group: string): FacePick[] {
+  const g = index()[group];
+  if (!g) return [];
+  return Object.keys(g).map(Number).sort((a, b) => a - b)
+    .flatMap((epoch) => g[epoch].map((p) => ({ key: `${group}/${epoch}/${p.nr}`, group, epoch, nr: p.nr, ages: p.ages })));
+}
+
+/** Bild einer gewählten Person (`<gruppe>/<epoche>/<nr>`) in der Altersstufe, die `age` am nächsten liegt. */
+export function faceImageOfKey(key: string, age: number): FaceImage | null {
+  const f = parseFaceKey(key);
+  if (!f) return null;
+  const person = index()[f.group]?.[f.epoch]?.find((p) => p.nr === f.nr);
+  if (!person) return null;
+  const staged = person.ages.filter((a) => a > 0);
+  let pick = staged.length ? staged[0] : 0;
+  for (const a of staged) if (Math.abs(a - age) < Math.abs(pick - age)) pick = a;
+  const file = `${f.epoch}/${person.nr}${pick ? `-${pick}` : ''}`;
+  const path = `${FACE_BASE}/${faceDir(f.group)}/${file}`;
+  return { key: `${f.group}/${file}`, src: `${path}.webp`, mask: person.masks.has(pick) ? `${path}-mask.webp` : null };
+}
