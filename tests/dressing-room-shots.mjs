@@ -64,6 +64,8 @@ await page.locator('.kb-node').nth(8).click();
 await shot('2_spieler');
 const talk = page.locator('.kb-talk:not([disabled])').first();
 if (await talk.count()) { await talk.click(); await shot('3_gespraech'); }
+// Ein Klick auf den Spieler kann das Profil öffnen: schließen, bevor es weitergeht.
+for (let k = 0; k < 3 && await page.locator('.prof-page').count(); k++) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
 await page.locator('.rad:has-text("Zusammenhalt")').click();
 await page.locator('.rad:has-text("Vorfälle")').click();
 await shot('4_vorfaelle');
@@ -71,8 +73,15 @@ await page.locator('.rad:has-text("Verlauf")').click();
 await page.locator('.rad:has-text("Moral")').first().click();
 await shot('5_verlauf');
 await page.locator('.rad:has-text("Maßnahmen")').click();
+// Mannschaftsversammlung (game/teamMeeting.ts): Fenster mit Anlass/Themen, dann Reaktionen
+await shot('6_massnahmen');
+await page.locator('button:has-text("Versammlung einberufen")').click();
+await shot('7_versammlung');
+const hold = page.locator('.mv-modal button:has-text("Versammlung abhalten")');
+if (await hold.isEnabled().catch(() => false)) { await hold.click(); await shot('8_versammlung_ergebnis'); }
+await page.locator('.mv-modal button:has-text("Fertig"), .mv-modal .modal-close').first().click();
 const ev = page.locator('.dlist-row button:has-text("Ausrichten")').first();
-if (await ev.isEnabled().catch(() => false)) { await ev.click(); await shot('6_teamevent'); }
+if (await ev.isEnabled().catch(() => false)) { await ev.click(); await shot('9_teamevent'); }
 console.log(errors.length ? errors.join('\n') : 'keine JS-Fehler');
 await browser.close();
 server.close();

@@ -597,6 +597,21 @@ export const INFO_TEXTS = {
     text: 'Trainingslehre (bis +4 %) und Energie (unter 30: −3 %) verändern die Lernwirkung aller Trainingsbausteine. Menschenführung, Energie und Laune verschieben die Erfolgsaussicht in Spielergesprächen. Jeden Monat können Kontakte Geld, Vertrauen oder Ansehen bringen.',
     wiki: 'private-life',
   },
+  mgrSkills: {
+    title: 'Deine Fähigkeiten',
+    text: 'Acht Fähigkeiten in drei Bereichen, Stufe 1 bis 10. Stufe 4 ist neutral, darunter schadet eine Fähigkeit, darüber hilft sie, und jede höhere Stufe bringt mehr als die davor. Gestrichelte Kästchen zeigen, wie weit deine freien Punkte reichen.',
+    wiki: 'manager-skills',
+  },
+  mgrPoints: {
+    title: 'Punkte und Erfahrung',
+    text: 'Siege bringen Erfahrung, je nach Wettbewerb: in der 1. Liga mehr als weiter unten, im Europapokal am meisten, gegen klar stärkere Gegner das Doppelte. Ist der Balken voll, gibt es einen freien Punkt bis Stufe 6. Meilensteine geben Punkte mit Rang: Bronze bis Stufe 6, Silber bis 7, Gold bis 9, Platin bis 10.',
+    wiki: 'manager-skills',
+  },
+  mgrMilestones: {
+    title: 'Meilensteine',
+    text: 'Jeder Meilenstein gibt einmal einen Punkt. Manche gelten nur für einen Bereich (Training, Mannschaft, Geschäft), Titel sind frei einsetzbar. Platin gibt es nur für große internationale Titel.',
+    wiki: 'manager-skills',
+  },
   privatfamilie: {
     title: 'Partner und Familie',
     text: 'Die Beziehung wächst mit gemeinsamer Zeit und sinkt, wenn du nur im Büro bist. Unter 22 droht eine Krise. Mit Kinderwunsch und guter Beziehung kommt Nachwuchs. Eine Scheidung kostet die Hälfte des Vermögens.',

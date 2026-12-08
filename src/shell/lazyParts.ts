@@ -76,6 +76,7 @@ export const ContinentalCupsView = lz(() => import('../views/stats/national/Nati
 export const MoreCupsView = lz(() => import('../views/stats/national/NationsCupView'), 'MoreCupsView');
 export const NationalTeamView = lz(() => import('../views/national/NationalTeamView'), 'NationalTeamView');
 export const FamilyView = lz(() => import('../views/private/FamilyView'), 'FamilyView');
+export const SkillsView = lz(() => import('../views/private/SkillsView'), 'SkillsView');
 export const LeisureView = lz(() => import('../views/private/LeisureView'), 'LeisureView');
 export const WealthView = lz(() => import('../views/private/WealthView'), 'WealthView');
 export const RegistrationView = lz(() => import('../views/squad/RegistrationView'), 'RegistrationView');

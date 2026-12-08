@@ -22,7 +22,7 @@
 .ng-face-count { font-size: var(--fs-m); color: var(--text-3); }
 .ng-root .ng-face-dec { flex-wrap: wrap; gap: 4px 18px; }
 .ng-root .ng-face-dec > button { flex: 0 0 auto; min-height: 34px; font-size: 15px; }
-.ng-face-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; align-content: start; }
+.ng-face-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-content: start; }
 .ng-face-cell { position: relative; aspect-ratio: 512 / 600; padding: 0; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; cursor: pointer;
   border: 2px solid transparent; border-radius: var(--ng-r);
   background: radial-gradient(ellipse 75% 65% at 50% 42%, rgba(var(--ink-rgb), 0.14), rgba(var(--ink-rgb), 0.03) 72%); }
@@ -228,6 +228,26 @@
 .ng-natstep { height: 100%; }
 .ng-natlist { background: rgba(var(--panel-rgb), 0.75); }
 .ng-natrow { min-height: 48px; font-size: var(--fs-l); }
+
+/* ---- Fähigkeiten (Startpunkte, game/managerSkills/) ------------------------- */
+.ng-skillstep { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); gap: var(--ng-gap); height: 100%; min-height: 0; }
+.ng-skill-head { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 28px; }
+.ng-skill-head .ng-note { margin: 0; }
+.ng-skill-left { display: flex; flex-direction: column; align-items: center; min-width: 150px; flex: none; }
+.ng-skill-left b { font: 600 54px/1 var(--font-display); color: var(--text); }
+.ng-skill-left span { font-size: var(--fs-m); color: var(--text-3); text-align: center; }
+.ng-skill-area { gap: 18px; overflow: hidden; }
+.ng-skill-row { display: flex; flex-direction: column; gap: 6px; }
+.ng-skill-name { display: flex; flex-direction: column; gap: 2px; }
+.ng-skill-name b { font: 500 19px var(--font-display); letter-spacing: 1px; text-transform: uppercase; color: var(--text); }
+.ng-skill-name small, .ng-skill-fx { font-size: var(--fs-m); color: var(--text-3); line-height: 1.35; }
+.ng-skill-fx { min-height: 2.7em; }
+.ng-skill-ctl { display: flex; align-items: center; gap: 10px; }
+.ng-skill-ctl .stepbox { --sb-size: 18px; gap: 4px; }
+.ng-skill-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: var(--r-s); border: 1px solid var(--border); background: transparent; color: var(--text-2); cursor: pointer; }
+.ng-skill-btn:disabled { opacity: 0.35; cursor: default; }
+.ng-skill-btn:not(:disabled):hover { border-color: var(--text-3); color: var(--text); }
+.ng-skill-lv { font: 600 22px var(--font-display); min-width: 2ch; text-align: right; color: var(--text); }
 
 /* ---- Feinschliff ----------------------------------------------------------- */
 .ng-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ng-gap); }

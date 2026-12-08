@@ -30,6 +30,7 @@ import { OPP_FOCUS_WIKI, PLAYER_INSTR_WIKI } from './wikiTacticInstr';
 import { formationTableMd } from './formationAdvice';
 import { HARMONY_WIKI } from './wikiHarmony';
 import { DELEGATION_WIKI } from './wikiDelegation';
+import { MANAGER_SKILLS_WIKI } from './wikiManagerSkills';
 import { ROLES_WIKI } from './wikiRoles';
 import { AI_JUDGEMENT_WIKI, INVESTORS_WIKI } from './wikiInvestors';
 
@@ -482,6 +483,9 @@ Es zählen nur **Ligaspiele**. Wertbar ist, wer mindestens **die Hälfte der Spi
 - **Mittelfeld:** Tore (× 0,7) und Vorlagen je Spiel × 4.
 - **Sturm:** Tore (und 0,4 × Vorlagen) je Spiel × 5 – Torjäger landen meist vorn.
 
+## Die Enthüllung
+Das Fenster „Die Besten der Saison“ deckt **Kategorie für Kategorie** auf (Torwart, Abwehr, Mittelfeld, Sturm, Spieler der Saison, Newcomer). Je Kategorie drehen sich drei Karten: erst Platz 3, dann Platz 2, dann der Sieger in der Mitte. **Alles aufdecken** springt gleich zur Übersicht.
+
 Den **Spieler der Saison** bestimmt der Abstand zur eigenen Konkurrenz: Wer sich in seinem Mannschaftsteil am deutlichsten von den anderen abhebt, gewinnt – so stehen Torhüter und Stürmer fair gegeneinander.
 
 ## Folgen
@@ -489,7 +493,8 @@ Geehrte Spieler aus deinem Kader freuen sich: kleiner Moral-Schub (Sieger mehr a
 
 ## Kristallstern – Fußballer des Jahres
 Die Trophäe ist ein **Kristallstern auf schwarzem Sockel** – du siehst sie bei der Gala, oben auf der Seite Auszeichnungen und im Spielerprofil (Historie › Auszeichnungen) jedes Preisträgers. In älteren Spielständen trug der Preis noch einen früheren Namen; gespeicherte Nachrichten werden beim Laden umbenannt.
-Am **20. Dezember** hält der Zeitlauf an: Bei einer **Gala** (bis 2009 und ab 2016 in Paris, 2010–2015 in Zürich) wird der beste Spieler des **Kalenderjahres** geehrt – erst Platz 3, dann Platz 2, dann der Sieger mit dem Kristallstern, danach die Plätze 4 bis 10.
+Am **20. Dezember** hält der Zeitlauf an: Bei einer **Gala** (bis 2009 und ab 2016 in Paris, 2010–2015 in Zürich) wird der beste Spieler des **Kalenderjahres** geehrt. Die Gala öffnet als Fenster und läuft in **acht Akten** ab: Vorhang auf, die zehn Nominierten, die Plätze 10 bis 4 mit den Punkten der Jury, drei Finalisten als Umrisse, Platz 3, das Finale zu zweit, der Umschlag und zuletzt der Sieger mit dem Kristallstern; das Endbild zeigt das Treppchen und die ganze Rangliste. Klick, Leertaste oder Enter gehen einen Schritt weiter, **Überspringen** zeigt sofort das Ergebnis.
+- **Je Epoche anders:** 1975–1989 als **Sonderheft** einer Fußballzeitschrift auf dem Schreibtisch (Rangliste wird von unten aufgedeckt, dann die Titelseite), 1990–2006 als **Fernseh-Gala** mit Vorhang, ab 2007 als **Show** mit Nebel und Scheinwerfern.
 - **Wer ist wählbar?** Bis **1994** nur Spieler mit europäischer Staatsangehörigkeit bei europäischen Vereinen („Europas Fußballer des Jahres“), ab **1995** alle Spieler europäischer Vereine, ab **2007** Spieler aller Ligen weltweit („Weltfußballer des Jahres“) – im Spiel sind die europäischen Ligen simuliert.
 - **Kalenderjahr:** Rückrunde der abgelaufenen Saison (halb gewichtet) plus Hinrunde der laufenden Saison, alle Wettbewerbe. Mindestens 10 Spiele.
 - **Wertung:** 1,9 × (Notenschnitt − 4,2), Klasse (Stärke über 70), Tore und Vorlagen je Spiel (Sturm am stärksten gewichtet), Spiele zu null für Torwart und Abwehr, dazu **Titel**: Landesmeister-Cup 2 Punkte, Pokalsieger-Cup 1, Europa-Pokal 0,8, Meisterschaft 1, Pokal 0,5. Unter 20 Spielen gibt es anteilig weniger.
@@ -872,7 +877,7 @@ Jeder Spieler gehört einer Gruppe an: **Führungskreis**, **Sprachgruppen** (ab
   - **Was bedrückt dich?** – für Unzufriedene, Außenseiter und Streithähne; Loyale und Familienmenschen öffnen sich.
   - **Wir planen langfristig mit dir** – bei Vertragsende in höchstens 18 Monaten oder Unzufriedenheit: Loyale glauben dir, je nach deiner Glaubwürdigkeit (Vertragszufriedenheit +5); Geldbewusste wollen ein Angebot sehen.
   - **Führungsrolle** – für einflussreiche Spieler: gelingt es, steigt seine Moral und die Teamstimmung leicht.
-- **Mannschaftssitzung** (alle 14 Tage): „Aufbauen“ hilft bei gedrückter Stimmung, wenn die Führungsspieler mitziehen; „Klartext“ wirkt in der Krise bei professionellen Mannschaften, nach Siegen kommt er schlecht an. Zu viele Sitzungen schaden.
+- **Mannschaftsversammlung** (alle 14 Tage, Kabine › Maßnahmen): Der Anlass bestimmt die Themen. **In der Krise** (drei Niederlagen in Folge, vier Spiele ohne Sieg oder Stimmung im Keller): Zusammenhalt beschwören (wirkt, wenn die Führungsspieler mitziehen), Klartext reden (wirkt bei professionellen Mannschaften, kränkt Empfindliche), Schuld auf dich nehmen (sicher, kleiner Schub) oder kleine Ziele setzen. **Vor einem wichtigen Spiel** (Europapokal, Landespokal ab Viertelfinale, Derby, Spitzenspiel, Kellerduell, bis vier Tage vorher): einschwören (junge, nervöse Teams kann es lähmen), Ruhe ausstrahlen, an große Abende erinnern (zieht nur mit Titeln) oder eine Sonderprämie versprechen (ein Wochengehalt der Mannschaft). Gelingt es, steigt die Teamstimmung, und vor einem wichtigen Spiel bringt die Mannschaft in genau diesem Spiel etwas mehr auf den Platz. **Ohne Anlass** wirkt eine Versammlung nur halb so stark, Klartext versteht dann kaum einer. Wie es ankommt, siehst du an der Körpersprache der Spieler, nicht an Zahlen. Der Co-Trainer meldet sich im Newscenter, wenn eine Versammlung sinnvoll wäre. Zu viele Versammlungen nutzen sich ab.
 - **Teamevent** (alle 30 Tage, kostet Geld): je nach Epoche Kegelabend, Dampferfahrt, Kartbahn, Hochseilgarten, Kurztrip. Hebt Stimmung und Zusammenhalt, Außenseiter kommen ins Gespräch. Ohne Geld auf dem Konto gibt der Vorstand nichts frei.
 - **Kapitän und Mannschaftsrat** (bis zu drei Spieler): stärkt Einfluss und Moral der Gewählten. Wer die Binde verliert, ist enttäuscht; ein Kapitän ohne Rückhalt in der Kabine ist umstritten.
 
@@ -887,7 +892,7 @@ Die Mannschaft kennt das Saisonziel des Vorstands. Ab etwa dem vierten Spieltag 
 - **Besser als erwartet** hebt die Stimmung etwas (bis +6).
 
 ## Ohne Eingreifen
-Die Kabine läuft meist von selbst ordentlich – an etwa jedem 15. bis 25. Tag ist die Stimmung aber schlecht (unter 35), in Spielzeiten mit klar verfehltem Saisonziel etwa dreimal so oft. Mit Gesprächen (vor allem mit den Führungsspielern), gut dosierten Sitzungen und Teamevents kannst du das deutlich abfedern. Krisen entstehen vor allem durch Niederlagenserien, Tabellendruck, viele Neuzugänge mit Sprachproblemen, unzufriedene Stammkräfte auf der Bank und Konflikte. Steckt die Stimmung gut drei Wochen unter 35, raufen sich die Spieler selbst zusammen (mit einem anerkannten Kapitän stärker, je tiefer die Krise und je kürzer die letzte Aussprache zurückliegt, desto deutlicher) – eine Dauerkrise gibt es also nicht, aber schneller geht es mit dir. Eingreifen hilft spürbar – ständiges Eingreifen nutzt sich ab.
+Die Kabine läuft meist von selbst ordentlich – an etwa jedem 15. bis 25. Tag ist die Stimmung aber schlecht (unter 35), in Spielzeiten mit klar verfehltem Saisonziel etwa dreimal so oft. Mit Gesprächen (vor allem mit den Führungsspielern), gut dosierten Versammlungen und Teamevents kannst du das deutlich abfedern. Krisen entstehen vor allem durch Niederlagenserien, Tabellendruck, viele Neuzugänge mit Sprachproblemen, unzufriedene Stammkräfte auf der Bank und Konflikte. Steckt die Stimmung gut drei Wochen unter 35, raufen sich die Spieler selbst zusammen (mit einem anerkannten Kapitän stärker, je tiefer die Krise und je kürzer die letzte Aussprache zurückliegt, desto deutlicher) – eine Dauerkrise gibt es also nicht, aber schneller geht es mit dir. Eingreifen hilft spürbar – ständiges Eingreifen nutzt sich ab.
 
 ## KI-Vereine
 Bei den anderen Vereinen folgt die Stimmung den letzten Ergebnissen; die Moral ihrer Spieler wandert wöchentlich in diese Richtung (Stammkräfte ohne Einsätze und Unzufriedene eine Stufe tiefer).
@@ -1793,6 +1798,7 @@ Jede Mannschaft hat eine Taktik „im Kopf“: die Anweisungen, die sie eingeüb
   },
   HARMONY_WIKI,
   DELEGATION_WIKI,
+  MANAGER_SKILLS_WIKI,
   ROLES_WIKI,
   INVESTORS_WIKI,
   AI_JUDGEMENT_WIKI,

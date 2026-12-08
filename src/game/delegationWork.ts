@@ -9,6 +9,7 @@
 //   • A-Jugend: 1.10., 1.2., 15.4. Folgeverträge; Angebote anderer Vereine sofort.
 // Jede Runde endet mit einem Bericht der Person im Newscenter.
 // =============================================================================
+import { asStaff } from './managerSkills/effects';
 import { addDaysUTC } from '../data/activities';
 import type { ContractTerms } from '../engine/contractNegotiation';
 import { seasonEndYear } from '../engine/contractTalks';
@@ -35,7 +36,7 @@ export function delegationDaily(g: Game, today: string): void {
   }
   if (md === '01-02' || md === '03-01' || md === '04-01') {
     const sd = delegatedTo(g, 'contracts');
-    if (sd) try { renewContracts(g, today, sd); } catch (e) { console.warn('delegation contracts', e); }
+    if (sd) try { asStaff(() => renewContracts(g, today, sd)); } catch (e) { console.warn('delegation contracts', e); }
   }
   const jl = delegatedTo(g, 'youth');
   if (jl) {

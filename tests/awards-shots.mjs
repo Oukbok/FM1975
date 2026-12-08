@@ -32,30 +32,43 @@ for (const [vw, vh] of [[1920, 1080], [1366, 768]]) {
     const page = await browser.newPage({ viewport: { width: vw, height: vh } });
     page.on('pageerror', (e) => errors.push(`${name} ${vw}: JS-Fehler ${e.message}`));
     await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
-    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    // Große Stände passen nicht in localStorage: als Test-Vorlage unterschieben (Spiel laden › Test-Vorlagen).
     const raw = await readFile(file, 'utf8');
-    await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
-    await page.reload();
+    const big = raw.length > 4_000_000;
+    if (big) {
+      await page.route(/\/saves\/index\.json$/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify([{ file: 'probe.txt', name: `Probe ${name}`, clubName: 'Probe', season: '', gameDate: '', generated: '2099-01-01', note: '' }]) }));
+      await page.route(/\/saves\/probe\.txt$/, (r) => r.fulfill({ contentType: 'text/plain', body: raw }));
+    }
+    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    if (!big) {
+      await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
+      await page.reload();
+    }
     await page.click('text=Spiel laden');
-    await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+    if (big) await page.locator('.svb-row', { hasText: `Probe ${name}` }).locator('button:has-text("Laden")').first().click();
+    else await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
     const pre = `${outDir}/${name}_${vw}`;
     const over = async (sel, what) => {
       const o = await page.evaluate((s) => { const b = document.querySelector(s); return b ? Math.max(b.scrollWidth - b.clientWidth, 0) : -1; }, sel);
       if (o > 2) errors.push(`${name} ${vw}: ${what} waagerechter Überlauf ${o}px`);
     };
     if (name.includes('gala')) {
-      await page.waitForSelector('.gb-root', { timeout: 15000 });
-      for (let s = 0; s <= 4; s++) {
-        await page.waitForTimeout(s === 0 ? 2000 : 1100);
-        await page.screenshot({ path: `${pre}_gala_${s}.png` });
-        if (s < 4) await page.locator('.gb-foot .b3-primary').click();
+      // Gala als Popup (screens/gala/): Schritt für Schritt bis zum Endbild (kein „Überspringen“ mehr).
+      await page.waitForSelector('.gl-overlay', { timeout: 15000 });
+      for (let s = 0; s < 30; s++) {
+        await page.waitForTimeout(s === 0 ? 2600 : 1700);
+        await page.screenshot({ path: `${pre}_gala_${String(s).padStart(2, '0')}.png` });
+        const atEnd = (await page.locator('.gl-foot button:has-text("Überspringen"), .gl-foot button:has-text("Alles aufdecken")').count()) === 0;
+        if (atEnd) break;
+        const next = page.locator('.gl-foot .b3-primary');
+        if (await next.count()) await next.click(); else await page.waitForTimeout(2500);
       }
-      await over('.gb-root', 'Gala');
+      await over('.gl-overlay', 'Gala');
       // Trophäe: Foto des Kristallsterns geladen (sonst Rückfall auf die Zeichnung)?
-      const photo = await page.evaluate(() => { const i = document.querySelector('.gb-root img.ks-photo'); return i ? i.complete && i.naturalWidth > 0 : false; });
+      const photo = await page.evaluate(() => { const i = document.querySelector('.gl-overlay img.ks-photo'); return i ? i.complete && i.naturalWidth > 0 : false; });
       if (!photo) errors.push(`${name} ${vw}: Foto des Kristallsterns fehlt in der Gala`);
       // Profil des Siegers › Stationen: Auszeichnungen mit Kristallstern
-      const prof = page.locator('.gb-foot button:has-text("Profil des Siegers")');
+      const prof = page.locator('.gl-foot button:has-text("Profil des Siegers")');
       if (await prof.count()) {
         await prof.click();
         await page.waitForTimeout(700);
@@ -66,9 +79,9 @@ for (const [vw, vh] of [[1920, 1080], [1366, 768]]) {
         await page.keyboard.press('Escape');
         await page.waitForTimeout(400);
       }
-      await page.locator('.gb-foot .b3-primary').click();
+      await page.locator('.gl-foot .b3-primary').click();
       await page.waitForTimeout(300);
-      if (await page.locator('.gb-root').count()) errors.push(`${name}: Gala schließt nicht`);
+      if (await page.locator('.gl-overlay').count()) errors.push(`${name}: Gala schließt nicht`);
       // Seite Wettbewerbe › Auszeichnungen: Kristallstern oben, Wahl einer Auslandsliga, Pfeile.
       await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click().catch(() => {});
       await page.waitForTimeout(400);
@@ -112,6 +125,10 @@ for (const [vw, vh] of [[1920, 1080], [1366, 768]]) {
       } else errors.push(`${name}: Seite Auszeichnungen nicht erreicht`);
     } else {
       await page.waitForSelector('.aw-modal', { timeout: 15000 });
+      // Enthüllung Kategorie für Kategorie (Drehkarten), dann die Übersicht.
+      for (let s = 0; s < 3; s++) { await page.waitForTimeout(s ? 1300 : 2600); await page.screenshot({ path: `${pre}_reveal_${s}.png` }); }
+      await over('.aw-body', 'Popup (Enthüllung)');
+      await page.locator('.aw-foot button:has-text("Alles aufdecken")').click();
       await page.waitForTimeout(1400);
       await page.screenshot({ path: `${pre}_popup.png` });
       await over('.aw-body', 'Popup');

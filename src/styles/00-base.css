@@ -204,6 +204,17 @@
   --st-3: #d7be5a;   /* gelb */
   --st-2: #e08a48;   /* orange */
   --st-1: #e0545f;   /* rot */
+  /* --- Zehnerskala (Manager-Fähigkeiten, ui/StepBoxes.tsx LevelBoxes of=10): dunkelrot → orange → gelb → grün → dunkelgrün --- */
+  --st10-1: #8c2530;
+  --st10-2: #c23a45;
+  --st10-3: #dd5a48;
+  --st10-4: #e08a48;
+  --st10-5: #e3a84f;
+  --st10-6: #d7be5a;
+  --st10-7: #b2c661;
+  --st10-8: #8cc96b;
+  --st10-9: #52ad66;
+  --st10-10: #2b8550;
   /* Sterne mit Spanne (components/StarRating.tsx): sicher gelb, geschätzt weiß, leer */
   /* Sterne (Mockup Transfermarkt, Wunsch Pascal 30.11.): sicher Gold, Spanne Hellgold, leer nur Umriss */
   --star-sure: #e9ac12; --star-sure-line: #d99a08;
@@ -249,6 +260,30 @@
   --comp-ec: #1d3a70;
   --comp-cwc: #3a3f7c;
   --comp-uefa: #2b5877;
+
+  /* --- Gala Kristallstern (28-gala.css, screens/gala/): Samtvorhang in Navy, kühler Nebel,
+     Bildgrund der Karten, Umschlag und Sonderheft (Papier, Druckschwarz) --- */
+  --gala-velvet-0: #0f1a2e;
+  --gala-velvet-1: #24375a;
+  --gala-velvet-2: #31476f;
+  --gala-velvet-3: #1e2f4d;
+  --gala-plinth-0: #2a3550;
+  --gala-plinth-1: #121a2b;
+  --gala-lamp-rgb: 232, 238, 247;
+  --gala-fog-rgb: 200, 214, 235;
+  --gala-photo-0: #dfe3ea;
+  --gala-photo-1: #c9d0dc;
+  --gala-env-0: #e9e5da;
+  --gala-env-1: #f1ede3;
+  --gala-env-2: #e4dfd2;
+  --gala-env-3: #d6d1c3;
+  --gala-mag: #f3f1ea;
+  --gala-mag-ink: #1c1c1c;
+  --gala-mag-ink-2: #444444;
+  --gala-mag-ink-rgb: 28, 28, 28;
+  --gala-mag-photo-0: #bdbdbd;
+  --gala-mag-photo-1: #8a8a8a;
+  --gala-telex: #f4f1e6;
 
   /* --- Hallen-Show (28-indoor.css, screens/indoor/IndoorHall.tsx): Halleninneres kühl und
      dunkel, Hallenlicht kaltweiß, Boden bis 1990 Kunststoff (graublau), danach Kunstrasen
