@@ -1,16 +1,17 @@
 // Kalender › Planen › Sponsorentermin (Wunsch Pascal 12/2026): die bestehenden Sponsoren äußern sich zu Leistung
 // und Erwartungen; der Termin steigert das Interesse neuer Firmen (game/sponsorGame.ts `sponsorDayOffers`).
-// Einmal pro Saison; im Januar erinnert der Kaufmännische Leiter, falls noch offen. Links unten „Was ein Termin bringt“
-// (Mockup 12, Wunsch Pascal 8.12.2026): Interesse der Firmen jetzt und die Wirkung jeder Terminart im Vergleich.
+// Einmal pro Saison; im Januar erinnert der Kaufmännische Leiter, falls noch offen. Aufbau „Foto-Kopf“ (Mockup 6, Wahl
+// Pascal 8.12.2026): links Foto mit der Wirkung der gewählten Art in Worten (keine Zahlen außer Kosten), darunter die
+// Partner als Tabelle (Zitat beim Hover); rechts Art, Gäste und Kalender ohne Scrollen.
 import { useMemo, useState } from 'react';
 import { addDaysUTC } from '../../../../data/activities';
 import { SPONSOR_KINDS, type SponsorKind, fanVisitCands, nominal, sponsorDayInSeason, sponsorInterest, sponsorVoices } from '../../../../game/calendarPlans';
 import { fmtCompactDM, fmtDay } from '../../../../ui/format';
 import { PlanDatePicker } from '../PlanDatePicker';
 import { shortDay } from '../planInfo';
-import { Bar, Face, Foot, Frame, H4, Kv, Note, type PaneProps, Pick } from './planParts';
+import { Bar, Face, Foot, Frame, H4, Note, type PaneProps, Pick } from './planParts';
 
-export function SponsorPane({ g, dayInfo, onClose, submit }: PaneProps) {
+export function SponsorPane({ g, photo, dayInfo, onClose, submit }: PaneProps) {
   const today = g.calendar.currentDate;
   const voices = useMemo(() => sponsorVoices(g), [g]);
   const interest = useMemo(() => sponsorInterest(g), [g]);
@@ -34,18 +35,26 @@ export function SponsorPane({ g, dayInfo, onClose, submit }: PaneProps) {
   return (
     <Frame
       left={<>
+        <div className="pl8-sd-hero" style={photo ? { backgroundImage: `url('${photo}')` } : undefined}>
+          <div>
+            <b>{k.label}</b>
+            <span>{effectLine(k, interest.free.length > 0, pids.length >= 3)}</span>
+          </div>
+        </div>
+        <p className="pl8-sd-lead">
+          Bekanntheit regional {fameWord(interest.regional)}, national {fameWord(interest.national)}. {interest.free.length ? `Frei: ${interest.free.join(', ')}.` : 'Alle Werbeflächen sind belegt.'}
+          {interest.open > 0 && ' Es liegen schon Angebote vor.'}
+        </p>
         <H4 t="Was die Sponsoren sagen" />
-        <div className="pl8-list pl8-scroll sb-keep">
-          {voices.map((v) => (
-            <div key={v.partner} className="pl8-sp">
-              <span className="pl8-spk"><i>{v.slot}</i><b>{v.partner}</b></span>
-              <span className="pl8-sps"><Bar v={v.score} tone={v.score < 45 ? 'neg' : v.score >= 60 ? 'pos' : ''} /><i>{v.mood}</i></span>
-              <p>{v.text}</p>
-            </div>
-          ))}
+        <div className="pl8-sd-tab sb-keep">
+          <span className="h">Partner</span><span className="h">Fläche</span><span className="h r">Stimmung</span>
+          {voices.map((v) => [
+            <span key={`${v.partner}n`} title={v.text}><b>{v.partner}</b></span>,
+            <span key={`${v.partner}s`} className="s" title={v.text}>{v.slot}</span>,
+            <span key={`${v.partner}m`} className="r" title={v.text}><Bar v={v.score} tone={v.score < 45 ? 'neg' : v.score >= 60 ? 'pos' : ''} /><i>{v.mood}</i></span>,
+          ])}
           {!voices.length && <span className="calx-none">Noch keine Sponsoren unter Vertrag – umso wichtiger, dass Firmen uns kennenlernen.</span>}
         </div>
-        <Gain interest={interest} kind={kind} setKind={setKind} cost={(c) => fmtCompactDM(nominal(g, c))} extra={pids.length >= 3} />
       </>}
       right={<>
         <H4 t="Art des Termins" />
@@ -64,7 +73,6 @@ export function SponsorPane({ g, dayInfo, onClose, submit }: PaneProps) {
           <H4 t="Termin" sub="einmal pro Saison" />
           <PlanDatePicker today={today} min={addDaysUTC(today, 5)} max={seasonEnd > addDaysUTC(today, 5) ? seasonEnd : addDaysUTC(today, 60)} start={start} days={1} dayInfo={dayInfo} valid={!clash} onPick={(d) => { setErr(null); setStart(d); }} />
         </section>
-        <Kv rows={[['Neue Interessenten', interest.free.length ? leadWord(k.offers + (pids.length >= 3 ? 1 : 0)) : 'keine freien Flächen'], ['Bestehende Partner', 'fühlen sich betreut'], ['Kosten', fmtCompactDM(cost)]]} />
         {k.tired && <Note>Die Spieler sind nach dem Gala-Abend etwas müde.</Note>}
       </>}
       foot={<Foot main={`${k.label}${start ? ` · ${shortDay(start)}` : ''}`} sub={err ?? error ?? 'Einmal pro Saison. Ist bis Januar nichts geplant, erinnert dich der Kaufmännische Leiter.'} neg={!!(err ?? error)}>
@@ -75,36 +83,13 @@ export function SponsorPane({ g, dayInfo, onClose, submit }: PaneProps) {
   );
 }
 
-/** Was ein Termin bringt: ohne Termin und die drei Arten nebeneinander, gewählte Art hervorgehoben (Kopf anklickbar). */
-function Gain({ interest, kind, setKind, cost, extra }: {
-  interest: ReturnType<typeof sponsorInterest>; kind: SponsorKind; setKind: (k: SponsorKind) => void; cost: (base: number) => string; extra: boolean;
-}) {
-  const none = !interest.free.length;
-  const row = (label: string, base: string, f: (x: (typeof SPONSOR_KINDS)[number]) => string) => [
-    <span key={`${label}l`} className="l">{label}</span>,
-    <span key={`${label}0`}>{base}</span>,
-    ...SPONSOR_KINDS.map((x) => <span key={label + x.id} className={x.id === kind ? 'on' : ''}>{f(x)}</span>),
-  ];
-  return (
-    <div className="pl8-gain">
-      <H4 t="Was ein Termin bringt" />
-      <p>
-        Bekanntheit regional {fameWord(interest.regional)}, national {fameWord(interest.national)}. {none ? 'Alle Werbeflächen sind belegt – neue Interessenten können wir gerade nicht aufnehmen.' : `Ohne Termin meldet sich nur ab und zu eine Firma. Frei: ${interest.free.join(', ')}.`}
-        {interest.open > 0 && ' Es liegen schon Angebote vor.'}
-      </p>
-      <div className="pl8-gtab">
-        <span className="l h" /><span className="h">ohne</span>
-        {SPONSOR_KINDS.map((x) => <button key={x.id} type="button" className={`h ${x.id === kind ? 'on' : ''}`} onClick={() => setKind(x.id)}>{x.short}</button>)}
-        {row('Neue Interessenten', none ? '–' : 'selten', (x) => (none ? '–' : leadWord(x.offers + (extra ? 1 : 0))))}
-        {row('Angebotswert', 'normal', (x) => (x.boost >= 0.1 ? 'höher' : x.boost >= 0.05 ? 'etwas höher' : 'minimal höher'))}
-        {row('Bekanntheit', '–', (x) => (x.reg + x.nat >= 3 ? 'steigt deutlich' : x.reg + x.nat >= 2 ? 'steigt' : 'steigt leicht'))}
-        {row('Kosten', '–', (x) => cost(x.costBase))}
-      </div>
-      <p className="pl8-gain-s">Mit drei oder vier Spielern melden sich mehr Interessenten. Ihre Angebote liegen einige Wochen unter Finanzen › Sponsoren.</p>
-    </div>
-  );
-}
-
 /** Wörter statt Zahlen (Wunsch Pascal 8.12.2026: sonst lässt sich zu viel ausrechnen). */
 const leadWord = (n: number) => (n <= 1 ? 'vereinzelt' : n === 2 ? 'wenige' : n <= 4 ? 'einige' : 'viele');
 const fameWord = (v: number) => (v >= 80 ? 'sehr hoch' : v >= 60 ? 'hoch' : v >= 40 ? 'mittel' : v >= 20 ? 'gering' : 'kaum');
+const offerWord = (boost: number) => (boost >= 0.1 ? 'Angebote höher' : boost >= 0.05 ? 'Angebote etwas höher' : 'Angebote minimal höher');
+const fameGain = (n: number) => (n >= 3 ? 'Bekanntheit steigt deutlich' : n >= 2 ? 'Bekanntheit steigt' : 'Bekanntheit steigt leicht');
+/** Wirkung der gewählten Art in einer Zeile, ohne Zahlen. */
+function effectLine(k: (typeof SPONSOR_KINDS)[number], free: boolean, extra: boolean): string {
+  const lead = free ? `${leadWord(k.offers + (extra ? 1 : 0))} neue Interessenten` : 'keine freien Werbeflächen';
+  return [lead, offerWord(k.boost), fameGain(k.reg + k.nat), 'Partner fühlen sich betreut'].join(' · ');
+}
