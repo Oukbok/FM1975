@@ -51,6 +51,7 @@ function page({ screen, g, rerender, setScreen, onWatch, onReplayDraw, onOpenEdi
     case 'calendar': return <P.CalendarView g={g} onChange={ch} onGoto={setScreen} />;
     case 'karriere': return <P.CareerView g={g} onChange={ch} />;
     case 'familie': return <P.FamilyView g={g} onChange={ch} />;
+    case 'faehigkeiten': return <P.SkillsView g={g} onChange={ch} />;
     case 'freizeit': return <P.LeisureView g={g} onChange={ch} />;
     case 'vermoegen': return <P.WealthView g={g} onChange={ch} />;
     case 'briefing': return <P.BriefingView g={g} onGoto={setScreen} onOpen={onPause} />;

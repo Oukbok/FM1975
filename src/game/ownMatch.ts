@@ -3,6 +3,7 @@
 // Textmodus) und das Ergebnis für den regulären Spieltagsablauf hinterlegen.
 // Der Spieltag (Liga/Pokal/Europapokal) verbucht danach alles wie gewohnt.
 // =============================================================================
+import { mgrAfterOwnMatch } from './managerSkills/apply';
 import { CalendarEngine } from '../engine/calendar';
 import { createMatchSim, hasPreparedMatch, registerPreparedMatch, type MatchSim } from '../engine/match';
 import { finishMatch } from '../engine/match/finish';
@@ -259,6 +260,7 @@ export function completeOwnMatch(g: Game, info: OwnMatchInfo, sim: MatchSim, wat
   registerPreparedMatch(info.homeId, info.awayId, info.date, outcome);
   settleConference(g, info);
   afterOwnMatch(g, info, outcome); // Pressekonferenz: Ansagen einlösen, Runde danach vormerken
+  mgrAfterOwnMatch(g, info, outcome); // Manager-Fähigkeiten: Erfahrung aus dem Ergebnis
   return outcome;
 }
 

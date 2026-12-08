@@ -15,6 +15,7 @@
 // =============================================================================
 import { hallDrillSeason } from './indoorRecords';
 import { privateTrainingFactor } from './private/privateState';
+import { mgrInjuryReduction, mgrTrainFactor } from './managerSkills/effects';
 import { youthCrowdFactor } from './youthProTraining';
 import { Game } from './state';
 import { TrainingBlock, TrainingBlockCategory } from '../types';
@@ -449,7 +450,9 @@ export function blockFactorFn(g: Game): (b: TrainingBlock) => number {
   const priv = privateTrainingFactor(g) * youthCrowdFactor(g);
   // Hallentraining: volle Wirkung nur in der Hallenzeit (Nov–Jan, game/indoorRecords.ts), sonst halb.
   const hallOff = !hallDrillSeason(g.calendar.currentDate);
-  return (b) => b.id === 'halle' && hallOff ? 0.5 * inner(b) : inner(b);
+  // Manager-Fähigkeiten Angriff/Abwehr/Athletik (game/managerSkills/effects.ts).
+  const mgr = (b: TrainingBlock) => mgrTrainFactor(g, b.category);
+  return (b) => (b.id === 'halle' && hallOff ? 0.5 * inner(b) : inner(b)) * mgr(b);
   function inner(b: TrainingBlock): number {
     const sk = skillForBlock(b);
     if (!sk) return priv;
@@ -464,5 +467,6 @@ export function blockFactorFn(g: Game): (b: TrainingBlock) => number {
 export function trainingInjuryReduction(g: Game): number {
   const staff = ensureStaff(g);
   const year = yearOf(g.calendar.currentDate);
-  return clamp((effectShare(teamSkill(staff, 'fitness', year)) * 0.6 + effectShare(teamSkill(staff, 'medizin', year)) * 0.4) * 0.21, 0, 0.3);
+  const team = clamp((effectShare(teamSkill(staff, 'fitness', year)) * 0.6 + effectShare(teamSkill(staff, 'medizin', year)) * 0.4) * 0.21, 0, 0.3);
+  return clamp(team + mgrInjuryReduction(g), -0.1, 0.4); // Manager-Fähigkeit Athletik
 }

@@ -52,6 +52,8 @@ await shot('4_verein_england');
 await next();
 await page.waitForSelector('.ng-options');
 await next();
+await page.waitForSelector('.ng-skillstep');
+await next();
 await page.waitForSelector('.ng-welcome-hero', { timeout: 30000 });
 await shot('6_willkommen');
 await page.click('.ng-foot button:has-text("Karriere starten")');

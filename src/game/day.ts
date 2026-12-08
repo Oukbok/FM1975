@@ -3,6 +3,7 @@
 // Jugend, Entwicklung …). Ohne Oberfläche – die Shell reagiert über `ui`.
 // Rückgabe: true = Vorlauf darf weiterlaufen, false = anhalten (Aktion nötig).
 // =============================================================================
+import { mgrWeekly } from './managerSkills/apply';
 import { bindAiJudgement } from './aiJudgement';
 import { migrateTacticsRefs } from './tacticsRefsMigration';
 import { bindMarketing, marketingMonthly } from './marketingGame';
@@ -313,6 +314,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   nationDaily(g, today); // 1.1.: aufgelöste Staaten → Nachfolge-Nation (game/nationSync.ts)
   worldPoolWinter(g, today); // Winterfenster der Weltspieler am 5.1. (game/worldTransfers.ts)
   harmonyDaily(g, today);   // Harmonie: Abgänge austragen, seltene Ereignisse Streit/Freundschaft (game/harmonyGame.ts)
+  mgrWeekly(g, today);      // Manager-Fähigkeiten: Meilensteine montags (game/managerSkills/apply.ts)
   cohesionDaily(g, today);  // Eingespieltheit: taktisches Training des eigenen Vereins, KI montags (game/cohesionGame.ts)
   if (new Date(`${today}T00:00:00Z`).getUTCDay() === 1) albumWeekly(g); // montags: Sammelalbum notiert Kader und Einsätze (game/legacy/album.ts)
   if (g.worldPool && new Date(`${today}T00:00:00Z`).getUTCDay() === 1) ensureWorldPool(g); // montags: Weltspieler mit den Vereinen abgleichen (neue/aufgestiegene Vereine)

@@ -79,6 +79,12 @@ export async function startNewGame(page, opts = {}) {
   if (opts.legends === false) await page.click('.ng-toggle:has-text("Starspieler")');
   await shot('6_feinschliff');
   await next();
+  // 6b) Fähigkeiten (Startpunkte; nur mit Verein)
+  if (!opts.nationalOnly) {
+    await page.waitForSelector('.ng-skillstep');
+    await shot('6b_faehigkeiten');
+    await next();
+  }
   // 7) Anpfiff: warten, bis die Spielwelt steht
   await page.waitForSelector('.ng-welcome-hero', { timeout: 30000 });
   await page.waitForTimeout(450);

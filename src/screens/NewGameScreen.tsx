@@ -14,6 +14,7 @@ import { StepCountry } from './newgame/StepCountry';
 import { StepClub } from './newgame/StepClub';
 import { StepNation } from './newgame/StepNation';
 import { StepOptions } from './newgame/StepOptions';
+import { StepSkills } from './newgame/StepSkills';
 import { StepWelcome } from './newgame/StepWelcome';
 import { leaguePreview, leaguesFor, sortClubs } from './newgame/clubPreview';
 import { playableCountries } from '../game/worldCompose';
@@ -31,7 +32,7 @@ import { jobNationFor } from '../game/national/jobNations';
 // -----------------------------------------------------------------------------
 export type { NewGameDraft } from './newgame/draft';
 
-type StepId = 'character' | 'realism' | 'epoch' | 'country' | 'club' | 'nation' | 'options' | 'welcome';
+type StepId = 'character' | 'realism' | 'epoch' | 'country' | 'club' | 'nation' | 'options' | 'skills' | 'welcome';
 type StepDef = { id: StepId; label: string; title: string; lead: string };
 function stepsFor(year: number, national: boolean, career: boolean, natOnly = false): StepDef[] {
   const se = seasonLabelOf(year);
@@ -43,9 +44,11 @@ function stepsFor(year: number, national: boolean, career: boolean, natOnly = fa
     natOnly ? { id: 'club', label: 'Einstieg', title: 'Dein Einstieg', lead: 'Ein Verein, die Karriere von unten – oder nur die Nationalmannschaft.' } : { id: 'club', label: career ? 'Angebote' : 'Verein', title: career ? 'Deine Angebote' : 'Dein Verein', lead: career ? 'Noch kennt dich keiner. Drei Vereine trauen dir den Job zu.' : 'Bei welchem Verein schreibst du Geschichte?' },
     { id: 'nation', label: 'Nationalteam', title: 'Deine Nationalmannschaft', lead: natOnly ? `Welches Land betreust du? Rang und Stärke Stand Sommer ${year}.` : `Welches Land betreust du neben deinem Verein? Rang und Stärke Stand Sommer ${year}.` },
     { id: 'options', label: 'Feinschliff', title: 'Letzte Einstellungen', lead: 'Schwierigkeit und Spielsysteme – alles Weitere später im Spiel.' },
+    { id: 'skills', label: 'Fähigkeiten', title: 'Was kannst du?', lead: 'Verteile deine Startpunkte. Wie viele du hast, hängt vom Schwierigkeitsgrad ab.' },
     { id: 'welcome', label: 'Anpfiff', title: 'Dein erster Arbeitstag', lead: natOnly ? `Verband, Kandidaten und Öffentlichkeit warten. Alles bereit für die Saison ${se}.` : `Mannschaft, Vorstand und Fans warten. Alles bereit für die Saison ${se}.` },
   ];
-  return national || natOnly ? all : all.filter((s) => s.id !== 'nation');
+  const list = natOnly ? all.filter((s) => s.id !== 'skills') : all;
+  return national || natOnly ? list : list.filter((s) => s.id !== 'nation');
 }
 
 const firstLeague = (cc = 'ger', year = 1975) => leaguesFor(cc, year)[0]?.key ?? 'tier1';
@@ -183,6 +186,7 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
             {sid === 'club' && <StepClub d={d} set={set} offers={offers} chooseMode={chooseMode} />}
             {sid === 'nation' && <StepNation d={d} set={set} />}
             {sid === 'options' && <StepOptions d={d} set={set} />}
+            {sid === 'skills' && <StepSkills d={d} set={set} />}
             {sid === 'welcome' && <StepWelcome d={d} game={ready} />}
           </div>
         </div>

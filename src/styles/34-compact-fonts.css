@@ -638,6 +638,12 @@
 [data-fs] .ng-kv { font-size: var(--fs-l); }
 [data-fs] .ng-kits > div { font-size: var(--fs-m); }
 [data-fs] .ng-natrow { font-size: var(--fs-l); }
+[data-fs] .ng-skill-left b { font-size: 54px; }
+[data-fs] .ng-skill-left span { font-size: var(--fs-m); }
+[data-fs] .ng-skill-name b { font-size: 19px; }
+[data-fs] .ng-skill-name small,
+[data-fs] .ng-skill-fx { font-size: var(--fs-m); }
+[data-fs] .ng-skill-lv { font-size: 22px; }
 [data-fs] .ng-root .rad.ng-indoor-opt { font-size: 19px; }
 [data-fs] .ng-indoor-txt b { font-size: 19px; }
 [data-fs] .ng-indoor-txt small { font-size: 17.6px; }
@@ -2957,6 +2963,20 @@
 [data-fs] .mus-src-h { font-size: var(--fs-s); }
 [data-fs] .mus-src > div { font-size: 17.6px; }
 [data-fs] .leg-score { font-size: 48px; }
+
+/* 28-mgrskills.css */
+[data-fs] .msk-h { font-size: 17.6px; }
+[data-fs] .msk-name b { font-size: 18px; }
+[data-fs] .msk-name small,
+[data-fs] .msk-fx { font-size: 17.6px; }
+[data-fs] .msk-lv { font-size: 20px; }
+[data-fs] .msk-xp { font-size: 17.6px; }
+[data-fs] .msk-bank-row { font-size: 17.6px; }
+[data-fs] .msk-note { font-size: 17.6px; }
+[data-fs] .msk-ms-rank { font-size: 17.6px; }
+[data-fs] .msk-ms-txt b { font-size: 17.6px; }
+[data-fs] .msk-ms-txt small { font-size: 17.6px; }
+[data-fs] .msk-ms-date { font-size: 17.6px; }
 
 /* 28-leadermark.css */
 [data-fs] .pp2-name .ldm,

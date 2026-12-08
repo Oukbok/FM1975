@@ -46,6 +46,8 @@ for (const year of years) {
   await page.waitForTimeout(300);
   const worst = Math.max(enter, idle, toggle, toggle2);
   ok(worst < LIMIT, `${year}: Feinschliff bleibt bedienbar (längste Pause ${worst} ms, Grenze ${LIMIT})`);
+  await page.click(NG_NEXT);
+  await page.waitForSelector('.ng-skillstep');
   const t = Date.now();
   await page.click(NG_NEXT);
   await page.waitForSelector('.ng-welcome-hero', { timeout: 60000 });

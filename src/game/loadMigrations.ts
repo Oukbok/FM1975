@@ -3,6 +3,7 @@
 // (vorher inline in App.tsx). Reihenfolge ist verbindlich; jede Migration ist
 // idempotent. Genutzt von App.tsx (Laden) und tests/season-test.ts.
 // =============================================================================
+import { migrateManagerSkills } from './managerSkills/apply';
 import { retireLibero } from './liberoEra';
 import { refreshMarketValues } from '../engine/clubEconomy';
 import { bindMarketing } from './marketingGame';
@@ -501,6 +502,8 @@ export function prepareLoadedGame(g: Game): void {
   try { migrateMemorabilia(g); } catch (err) { console.error('Museums-Nachtrag fehlgeschlagen:', err); }
   // Familien der Legenden, die schon aufgehört haben (idempotent, game/families.ts).
   try { migrateFamilies(g); } catch (err) { console.error('Familien-Nachtrag fehlgeschlagen:', err); }
+  // Manager-Fähigkeiten (game/managerSkills/apply.ts): Zustand anlegen, frühere Titel als Meilensteine nachtragen (idempotent).
+  try { migrateManagerSkills(g); } catch (err) { console.error('Manager-Fähigkeiten-Nachtrag fehlgeschlagen:', err); }
 }
 
 /** Abgelaufene Verträge von Kaderspielern (sollte es nicht geben): bis zum Ende der nächsten Saison verlängern. */
