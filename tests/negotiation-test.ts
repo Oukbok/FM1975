@@ -214,7 +214,7 @@ const pickTarget = (g: Game, n = 2) => {
     const std = severanceOf(g, hired);
     ok(capped < std && std < full, `Abfindung: begrenzt ${capped} < Standard ${std} < volle Restlaufzeit ${full}`);
     // Abwerbeschutz: bei laufendem Vertrag wirbt ihn niemand ab.
-    hired.quality = 19; hired.loyalty = 0; hired.traits = [];
+    hired.quality = 96; hired.loyalty = 0; hired.traits = [];
     hired.deal = { protect: true };
     let poached = 0;
     for (let i = 0; i < 300; i++) { const copy = [{ ...hired }]; if (staffSeasonTurnover(copy, 60, 1976, Math.random, () => 'X').left.length) poached++; }

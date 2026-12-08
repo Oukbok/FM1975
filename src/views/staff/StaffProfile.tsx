@@ -13,7 +13,7 @@ import { COACH_PHILOSOPHY_LABEL, COACH_STYLE_LABEL } from '../../engine/aiManage
 import { economyScale, yearOf } from '../../engine/economy';
 import { memberMonthlySalary, methodFactor, type StaffMember, trainingCourseCost } from '../../engine/staffPeople';
 import {
-  bestRoles, fitWord, roleFit, roleName, ROLE_SKILLS, SKILL_GROUPS, SKILL_INFO, SKILL_LABEL, staffLevel, TRAIT_INFO, TRAIT_LABEL,
+  bestRoles, fitWord, roleFit, roleName, ROLE_SKILLS, SKILL_GROUPS, SKILL_INFO, SKILL_LABEL, TRAIT_INFO, TRAIT_LABEL,
 } from '../../engine/staffSkills';
 import type { Game } from '../../game/state';
 import {
@@ -104,8 +104,8 @@ export function StaffProfile({ g, m, own, role, scope, onOffer, onAct }: {
           <div key={grp.id} className="sf-sg">
             <div className="sf-sg-h">{grp.label}</div>
             {grp.skills.map((k) => {
-              const v = staffLevel(m.skills?.[k] ?? 1);
-              const pot = m.pot?.[k] != null ? staffLevel(m.pot[k]!) : null;
+              const v = Math.round(m.skills?.[k] ?? 1);
+              const pot = m.pot?.[k] != null ? Math.round(m.pot[k]!) : null;
               return (
                 <div key={k} className={`sf-skill ${keys[k] ? ((keys[k] ?? 0) >= 0.3 ? 'key' : 'key2') : ''}`} title={SKILL_INFO[k]}>
                   <span className="sf-skill-l">{SKILL_LABEL[k]}</span>
@@ -122,7 +122,7 @@ export function StaffProfile({ g, m, own, role, scope, onOffer, onAct }: {
       <div className="sf-prof-fit">
         <div className="sf-sg-h">Eignung je Stelle</div>
         {list.slice(0, 8).map(({ id, fit }) => {
-          const lvl = staffLevel(fit);
+          const lvl = Math.round(fit);
           const info = slotInfo(g, id);
           const isOwnRole = own && id === m.roleId;
           const out = !own ? replacedBy(g, id) : null;

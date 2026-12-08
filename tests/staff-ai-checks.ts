@@ -185,8 +185,8 @@ export function staffAiChecks(): string[] {
   // ---------------------------------------------------------------------------
   const gm = make(1975, 'off'); // kleiner Verein – größere bieten
   const target = gm.staff!.find((m) => m.roleId === 'cotrainer')!;
-  target.quality = 16; target.hired = '1970-07-01'; target.traits = undefined; target.deal = undefined;
-  if (target.skills) for (const k of Object.keys(target.skills) as (keyof typeof target.skills)[]) target.skills[k] = Math.max(target.skills[k] ?? 1, 15);
+  target.quality = 89; target.hired = '1970-07-01'; target.traits = undefined; target.deal = undefined;
+  if (target.skills) for (const k of Object.keys(target.skills) as (keyof typeof target.skills)[]) target.skills[k] = Math.max(target.skills[k] ?? 1, 86.5);
   gm.calendar.currentDate = '1976-05-20';
   aiStaffOffers(gm, '1976-05-20', () => 0.01);
   const msg = gm.messages.find((x) => x.eventRef?.type === STAFF_OFFER_TYPE);

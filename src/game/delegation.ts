@@ -15,7 +15,7 @@
 // Einstellung je Manager gebündelt (`game.humans[id].delegate`, game/humanData.ts).
 // Ohne passende Person im Stab bleibt die Aufgabe bei dir.
 // =============================================================================
-import { type CoachSkill, roleName, staffLevel } from '../engine/staffSkills';
+import { type CoachSkill, roleName } from '../engine/staffSkills';
 import type { StaffMember } from '../engine/staffPeople';
 import { HUMAN_ID, humanData, humanDataPeek } from './humanData';
 import type { Game } from './state';
@@ -88,7 +88,7 @@ export function responsibleFor(g: Game, task: DelegTask): StaffMember | null {
 /** Eignung einer Person für die Aufgabe (Stärke 1–99 wie überall beim Stab). */
 export function taskLevel(m: StaffMember, task: DelegTask): number {
   const sk = DELEG_BY_ID[task].skills.map((s) => m.skills?.[s] ?? m.quality);
-  return staffLevel(sk.reduce((a, b) => a + b, 0) / sk.length);
+  return Math.round(sk.reduce((a, b) => a + b, 0) / sk.length);
 }
 
 /** Güte 0…1 (Stärke 50 → 0, 90 → 1) für die Rechnung. */

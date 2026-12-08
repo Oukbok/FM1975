@@ -16,7 +16,7 @@ import { coachingTeam } from '../../engine/coaching';
 import { clubTrainingFactor } from '../../engine/development';
 import { yearOf } from '../../engine/economy';
 import { SEV_RANK, type SeveranceRule, staffCostMonths, type StaffClause, STAFF_MAX_ROUNDS, type StaffTerms } from '../../engine/staffNegotiation';
-import { type CoachSkill, fitWord, roleName, roleQuality, ROLE_SKILLS, SKILL_LABEL, staffLevel, TEAM_ROLE_IDS } from '../../engine/staffSkills';
+import { type CoachSkill, fitWord, roleName, roleQuality, ROLE_SKILLS, SKILL_LABEL, TEAM_ROLE_IDS } from '../../engine/staffSkills';
 import { ensureStaff } from '../../game/staffGame';
 import { cancelStaffTalk, staffTalkView, type StaffTalkView, submitStaffOffer } from '../../game/staffTalk';
 import type { Game } from '../../game/state';
@@ -195,7 +195,7 @@ export function StaffTalk({ g, req, onClose, onChange }: { g: Game; req: StaffRe
           <Balance levers={v.levers} me="Du" them={m.name.split(' ').slice(-1)[0]} max={5} />
           <h4 className="vt-h">Was in dieser Stelle zählt</h4>
           {weights.map(([k, w]) => {
-            const x = staffLevel(m.skills?.[k] ?? 1);
+            const x = Math.round(m.skills?.[k] ?? 1);
             return <div key={k} className="sf-skill key"><span className="sf-skill-l">{SKILL_LABEL[k]} <i>{Math.round(w * 100)} %</i></span><LevelBar v={x} /><b>{x}</b></div>;
           })}
         </NegCard>

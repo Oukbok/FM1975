@@ -117,13 +117,13 @@ export function leanSeason(g: Game, w: StaffWorld, date: string, rng: () => numb
     for (const role of leanSlots(c, year)) {
       if (roles.has(role)) continue;
       if (rng() >= LEAN_TAKE[c.kind] * (initial ? 1.4 : 1)) continue;
-      const target = clamp(3 + c.rep * 0.13, 5, 17);
-      let best: StaffMember | null = null, bs = -99;
+      const target = clamp(56.5 + c.rep * 0.325, 51, 91.5);
+      let best: StaffMember | null = null, bs = -999;
       for (const m of w.people) {
         if (m.clubId || m.age >= 62 || m.home === g.managedClubId) continue;
         const fit = roleFit(m.skills, role, 1);
-        if (fit < Math.max(7, target - 6)) continue;
-        const s = fit - Math.max(0, fit - target - 2) + rng() * 3;
+        if (fit < Math.max(63, target - 15)) continue;
+        const s = fit - Math.max(0, fit - target - 5) + rng() * 7.5;
         if (s > bs) { bs = s; best = m; }
       }
       if (!best) continue;

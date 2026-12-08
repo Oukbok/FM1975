@@ -11,7 +11,7 @@ import { coachingOutlook } from '../../game/coachingGame';
 import { demandOf, roleLabel } from '../../game/trainerTeam';
 import { currentWeekEffect, effectiveWeek } from '../../game/trainingWeek';
 import { campState } from '../../game/winterShared';
-import { staffLevel, teamRolesAvailable } from '../../engine/staffSkills';
+import { teamRolesAvailable } from '../../engine/staffSkills';
 import { clubTrainingFactor } from '../../engine/development';
 import { Screen } from '../../shell/navigation';
 import { DashBox, DashPage, Empty, KV, Kpi, Meter } from '../../ui/DashPage';
@@ -90,7 +90,7 @@ export function TrainingDashboard({ g, onGoto }: { g: Game; onGoto: (s: Screen) 
           <div key={m.id} className="dlist-row">
             <span className="grow"><b>{m.name}</b> <span className="muted">· {roleLabel(role)}, {m.age} J.{m.exPro ? ', Ex-Profi' : ''}</span>
               <span className="dnote" style={{ display: 'block' }}>{topSkillsText(m, 2)} · {fmtStaffWage(memberMonthlySalary({ ...m, roleId: role, salaryFactor: demandOf(g, m, role) }, scale))}</span></span>
-            <Level v={staffLevel(fit)} />
+            <Level v={Math.round(fit)} />
           </div>
         ))}
       </DashBox>

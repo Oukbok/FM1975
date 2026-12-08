@@ -5,12 +5,16 @@
 // Fähigkeiten und kommt damit für JEDE Stelle im Verein infrage – wie gut, sagt
 // die Eignung: der nach Stelle gewichtete Wert ihrer Fähigkeiten (`ROLE_SKILLS`).
 //   • skills = heutiger Stand, pot = erreichbarer Höchststand (Lernen im Beruf).
-//   • Gespeichert wird auf einer feinen Skala 1–20; angezeigt und mit Spielern
-//     verglichen wird die Stärke 1–99 (`staffLevel`): 10 ≙ 74, 14 ≙ 84, 18 ≙ 94.
-//     Damit lässt sich ein Trainer direkt neben das Potenzial eines Spielers
-//     stellen (engine/coaching.ts).
-//   • `quality` einer Person ist ihre Eignung (1–20) für die Stelle `roleId`:
+//   • Alle Werte stehen auf der Skala 1–99 wie bei Spielern (Wunsch Pascal
+//     12/2026: gespeichert, gerechnet und angezeigt dieselbe Zahl, keine
+//     Umrechnung). Fein mit einer Nachkommastelle, damit Lernen im Beruf auch in
+//     kleinen Schritten wirkt; angezeigt wird gerundet. So steht ein Trainer
+//     direkt neben dem Potenzial eines Spielers (engine/coaching.ts).
+//     Grobe Orientierung: 50 ausreichend, 70 gut, 80 sehr gut, 88+ herausragend.
+//   • `quality` einer Person ist ihre Eignung (1–99) für die Stelle `roleId`:
 //     bei Angestellten die besetzte Stelle, bei Vereinslosen ihre beste.
+//   • Alte Spielstände (bis 12/2026 Skala 1–20) stellt game/loadMigrations.ts
+//     `migrateStaffScale` einmalig um.
 // Personen erzeugen (Ex-Profis, Quereinsteiger, Nachwuchs): engine/staffGen.ts.
 // Wirkung des Trainerteams auf die Entwicklung: engine/coaching.ts.
 // Spielablauf (Pool, KI, Lernen, Ruhestand): game/staffWorld.ts.
@@ -73,22 +77,17 @@ export interface ExProInfo {
 }
 
 // -----------------------------------------------------------------------------
-// Stärke 1–99 (Anzeige, Vergleich mit Spielern)
+// Skala 1–99
 // -----------------------------------------------------------------------------
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
-/** Fähigkeit/Eignung 1–20 → Stärke 1–99 (unten gespreizt: 1 ≙ 26, 8 ≙ 69; oben wie Spieler: 14 ≙ 84, 20 ≙ 99). */
-export function staffLevelExact(v: number): number {
-  const x = clamp(v, 0, 20);
-  return clamp(x < 8 ? 20 + x * 6.125 : 69 + (x - 8) * 2.5, 1, 99);
-}
-export const staffLevel = (v: number): number => Math.round(staffLevelExact(v));
-/** Umkehrung: Stärke 1–99 → Wert 1–20. */
-export function staffValueOf(level: number): number {
-  const l = clamp(level, 20, 99);
-  return l < 69 ? (l - 20) / 6.125 : 8 + (l - 69) / 2.5;
-}
+/** Untere/obere Grenze jeder Fähigkeit, Eignung und jedes Potenzials. */
+export const STAFF_MIN = 1;
+export const STAFF_MAX = 99;
+/** Wert auf die Skala 1–99 begrenzen (eine Nachkommastelle). */
+export const staffClamp = (v: number): number => clamp(r1(v), STAFF_MIN, STAFF_MAX);
+
 /** Wort zur Eignung (Stärke 1–99). */
 export function fitWord(level: number): string {
   return level >= 88 ? 'herausragend' : level >= 80 ? 'sehr gut' : level >= 72 ? 'gut' : level >= 62 ? 'ordentlich' : level >= 50 ? 'ausreichend' : 'ungeeignet';
@@ -195,20 +194,20 @@ export function roleSlots(roleId: string, year: number): number {
 // -----------------------------------------------------------------------------
 type Skills = Partial<Record<CoachSkill, number>>;
 
-/** Eignung einer Person für eine Stelle, fein (1–20, eine Nachkommastelle). */
-export function roleFit(skills: Skills | undefined, roleId: string, fallback = 8): number {
+/** Eignung einer Person für eine Stelle, fein (1–99, eine Nachkommastelle). */
+export function roleFit(skills: Skills | undefined, roleId: string, fallback = 69): number {
   const w = ROLE_SKILLS[roleId];
   if (!skills || !w) return fallback;
   let q = 0, sum = 0;
   for (const [k, v] of Object.entries(w) as [CoachSkill, number][]) { q += (skills[k] ?? 1) * v; sum += v; }
-  return clamp(r1(q / Math.max(0.01, sum)), 1, 20);
+  return clamp(r1(q / Math.max(0.01, sum)), STAFF_MIN, STAFF_MAX);
 }
-/** Qualität einer Person in einer Rolle (1–20, gerundet) aus ihren Fähigkeiten. */
-export function roleQuality(skills: Skills | undefined, roleId: string, fallback = 8): number {
-  return clamp(Math.round(roleFit(skills, roleId, fallback)), 1, 20);
+/** Qualität einer Person in einer Rolle (1–99, gerundet) aus ihren Fähigkeiten. */
+export function roleQuality(skills: Skills | undefined, roleId: string, fallback = 69): number {
+  return clamp(Math.round(roleFit(skills, roleId, fallback)), STAFF_MIN, STAFF_MAX);
 }
-/** Stärke 1–99 einer Person in einer Stelle. */
-export const roleLevel = (skills: Skills | undefined, roleId: string): number => staffLevel(roleFit(skills, roleId, 1));
+/** Stärke 1–99 einer Person in einer Stelle (gerundet, für Anzeigen). */
+export const roleLevel = (skills: Skills | undefined, roleId: string): number => Math.round(roleFit(skills, roleId, STAFF_MIN));
 
 /** Qualität aus den Fähigkeiten neu setzen (nach Lernen/Altern/Versetzung). */
 export function syncQuality(m: StaffMember): void {
@@ -221,10 +220,10 @@ export function bestRoles(skills: Skills, year: number, n = 5, roles = rolesAvai
 }
 
 /** Vorlieben beim Berufseinstieg (die meisten Ex-Profis beginnen als Co- oder Jugendtrainer). */
-const START_BONUS: Record<string, number> = { cotrainer: 0.6, jugendtrainer: 0.3, scout_1975: 0.2, cheftrainer: -3 };
+const START_BONUS: Record<string, number> = { cotrainer: 1.5, jugendtrainer: 0.75, scout_1975: 0.5, cheftrainer: -7.5 };
 /** Stelle, in der eine Person am meisten taugt (unter den im Jahr verfügbaren Stellen). */
 export function bestRole(skills: Skills, year: number, roles: string[] = rolesAvailable(year)): string {
-  let best = 'cotrainer', bq = -99;
+  let best = 'cotrainer', bq = -999;
   for (const id of roles) {
     const r = STAFF_BY_ID[id];
     if (!r || !staffAvailable(r, year) || !ROLE_SKILLS[id]) continue;
@@ -243,7 +242,7 @@ export function specialtyOfSkills(skills: Skills, roleId: string): CoachSpecialt
   if (roleId !== 'cheftrainer' && roleId !== 'cotrainer') return 'allround';
   const t = skills.taktik ?? 0, te = skills.technik ?? 0, f = skills.fitness ?? 0, me = skills.mental ?? 0;
   const top = Math.max(t, te, f, me);
-  if (top - Math.min(t, te) < 2) return 'allround';
+  if (top - Math.min(t, te) < 5) return 'allround';
   return top === t ? 'taktik' : top === te ? 'technik' : top === f ? 'athletik' : 'mental';
 }
 
@@ -265,9 +264,12 @@ export const hasTrait = (m: StaffMember, t: StaffTrait): boolean => !!m.traits?.
 // -----------------------------------------------------------------------------
 // Gehalt & Verhandlung
 // -----------------------------------------------------------------------------
-/** Geforderter Gehaltsfaktor (relativ zur Kostenklasse der Rolle) für die Qualität `q` in der Stelle. */
+/**
+ * Geforderter Gehaltsfaktor (relativ zur Kostenklasse der Rolle) für die Eignung `q` (1–99) in der Stelle:
+ * steigt mit der Stärke immer steiler (≈ 0,5 bei 20, 0,95 bei 69, 1,27 bei 84), Spitzenkräfte ab 84 deutlich teurer.
+ */
 export function demandFactor(m: StaffMember, clubRep = 65, q = m.quality): number {
-  let f = 0.5 + q * 0.055 + Math.max(0, q - 14) * 0.13;
+  let f = 0.5 + 0.77 * (Math.max(0, q - 20) / 64) ** 2 + Math.max(0, q - 84) * 0.052;
   if (m.exPro) f *= 1 + m.exPro.s * 0.18;
   if (clubRep < 55) f *= 1.08;
   return Math.round(clamp(f, 0.45, 3.2) * 100) / 100;
@@ -293,7 +295,7 @@ export function learnPace(age: number): number {
 /**
  * Lernschritt einer Saison: Annäherung an das Potenzial (Fähigkeiten der eigenen
  * Stelle schneller als der Rest), ohne Stelle leichter Rückschritt, im Alter Abbau.
- * @returns Änderung der Eignung für die eigene Stelle (fein, 1–20-Skala)
+ * @returns Änderung der Eignung für die eigene Stelle (fein, Skala 1–99)
  */
 export function learnSeason(m: StaffMember, employed: boolean, success: number, r: () => number): number {
   if (!m.skills || !m.pot) return 0;
@@ -303,14 +305,14 @@ export function learnSeason(m: StaffMember, employed: boolean, success: number, 
   for (const k of COACH_SKILLS) {
     const cur = m.skills[k] ?? 1, cap = m.pot[k] ?? cur;
     let d = 0;
-    if (employed && cur < cap) d = ((cap - cur) * (0.1 + 0.08 * success) * (mine[k] ? 1 : 0.45) + (r() - 0.4) * 0.3) * pace;
-    else if (!employed && r() < 0.15) d = -0.3;
-    if (m.age >= 60 && r() < 0.3) d -= 0.4;
-    m.skills[k] = clamp(r1(cur + d), 1, Math.max(cap, cur));
+    if (employed && cur < cap) d = ((cap - cur) * (0.1 + 0.08 * success) * (mine[k] ? 1 : 0.45) + (r() - 0.4) * 0.75) * pace;
+    else if (!employed && r() < 0.15) d = -0.75;
+    if (m.age >= 60 && r() < 0.3) d -= 1;
+    m.skills[k] = clamp(r1(cur + d), STAFF_MIN, Math.max(cap, cur));
   }
-  // Erfolg im Beruf hebt die Decke leicht (Erfahrung), nie über 20.
+  // Erfolg im Beruf hebt die Decke leicht (Erfahrung), nie über 99.
   if (employed && success > 0.6 && r() < 0.25) {
-    for (const k of Object.keys(mine) as CoachSkill[]) m.pot[k] = clamp(r1((m.pot[k] ?? 1) + 0.5), 1, 20);
+    for (const k of Object.keys(mine) as CoachSkill[]) m.pot[k] = staffClamp((m.pot[k] ?? STAFF_MIN) + 1.25);
   }
   syncQuality(m);
   return r1(roleFit(m.skills, m.roleId, m.quality) - before);
@@ -321,7 +323,7 @@ export function courseGain(m: StaffMember): void {
   if (!m.skills || !m.pot) return;
   for (const k of Object.keys(ROLE_SKILLS[m.roleId] ?? {}) as CoachSkill[]) {
     const cur = m.skills[k] ?? 1, cap = m.pot[k] ?? cur;
-    if (cur < cap) m.skills[k] = clamp(r1(cur + Math.min(0.7, (cap - cur) * 0.35)), 1, cap);
+    if (cur < cap) m.skills[k] = clamp(r1(cur + Math.min(1.75, (cap - cur) * 0.35)), STAFF_MIN, cap);
   }
   syncQuality(m);
 }

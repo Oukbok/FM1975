@@ -1,7 +1,7 @@
 // =============================================================================
 // MITARBEITER 2.0 — echte Personen statt Rollen-Schalter
 // -----------------------------------------------------------------------------
-// Jede angestellte Rolle ist eine Person mit Qualität (1–20), Spezialgebiet,
+// Jede angestellte Rolle ist eine Person mit Qualität (1–99), Spezialgebiet,
 // Methodenstand (Jahr, in dem ihr Wissen aktuell war), Alter und Vereinstreue.
 //
 // Wirkung:
@@ -32,7 +32,7 @@ export interface StaffMember {
   roleId: string;
   name: string;
   age: number;
-  /** Fachliche Qualität 1–20. */
+  /** Fachliche Qualität 1–99 (Eignung für die besetzte Stelle). */
   quality: number;
   specialty: CoachSpecialty;
   /** Jahr, in dem der Methodenstand aktuell war (Ausbildung/letzte Fortbildung). */
@@ -43,7 +43,7 @@ export interface StaffMember {
   salaryFactor: number;
   hired: string;
   // --- Trainerteam (engine/staffSkills.ts, game/staffWorld.ts); fehlt bei alten Spielständen ---
-  /** Fachgebiete heute (1–20); `quality` folgt daraus je Rolle. */
+  /** Fachgebiete heute (1–99); `quality` folgt daraus je Rolle. */
   skills?: Partial<Record<CoachSkill, number>>;
   /** Erreichbarer Höchststand je Fachgebiet (Lernen im Beruf). */
   pot?: Partial<Record<CoachSkill, number>>;
@@ -121,14 +121,14 @@ function specialtyFor(roleId: string, r: () => number): CoachSpecialty {
 export function makeCandidates(roleId: string, year: number, clubRep: number, r: () => number): StaffMember[] {
   const out: StaffMember[] = [];
   const tiers = [
-    { q: [5, 9], age: [27, 36], fac: 0.7, method: [0, 2] },
-    { q: [9, 14], age: [34, 52], fac: 1.0, method: [0, 10] },
-    { q: [14, 19], age: [40, 62], fac: 2.0, method: [2, 16] },
+    { q: [51, 72], age: [27, 36], fac: 0.7, method: [0, 2] },
+    { q: [72, 84], age: [34, 52], fac: 1.0, method: [0, 10] },
+    { q: [84, 96], age: [40, 62], fac: 2.0, method: [2, 16] },
   ];
   for (let i = 0; i < tiers.length; i++) {
     const t = tiers[i];
     // Kleine Vereine bekommen seltener echte Spitzenkräfte.
-    const repCap = i === 2 ? Math.round(12 + clubRep / 12) : 20;
+    const repCap = i === 2 ? Math.round(79 + clubRep / 5) : 99;
     const quality = Math.min(repCap, t.q[0] + Math.floor(r() * (t.q[1] - t.q[0] + 1)));
     const age = t.age[0] + Math.floor(r() * (t.age[1] - t.age[0] + 1));
     const origin = pickOrigin(year, r, true);
@@ -139,7 +139,7 @@ export function makeCandidates(roleId: string, year: number, clubRep: number, r:
       specialty: specialtyFor(roleId, r),
       methodYear: year - (t.method[0] + Math.floor(r() * (t.method[1] - t.method[0] + 1))),
       loyalty: 30 + Math.floor(r() * 50),
-      salaryFactor: Math.round((t.fac * (0.85 + quality / 40) + r() * 0.2) * 100) / 100,
+      salaryFactor: Math.round((t.fac * (0.85 + (quality - 49) / 100) + r() * 0.2) * 100) / 100,
       hired: '',
     });
   }
@@ -166,9 +166,22 @@ export function methodFactor(m: StaffMember, year: number): number {
   return clamp(1 - Math.max(0, year - m.methodYear - 8) * 0.025, m.traits?.includes('lernfreudig') ? 0.95 : 0.65, 1);
 }
 
-export function effectiveQuality(m: StaffMember, year: number): number {
-  return m.quality * methodFactor(m, year);
+/** Grundstufe der Skala 1–99: Veraltete Methoden kosten einen Teil des Abstands darüber (nie darunter). */
+const METHOD_BASE = 49;
+/** Wirksame Stärke 1–99 aus einer Eignung `q` und dem Methodenstand. */
+export function effectiveOf(q: number, m: StaffMember, year: number): number {
+  return q <= METHOD_BASE ? q : METHOD_BASE + (q - METHOD_BASE) * methodFactor(m, year);
 }
+/** Wirksame Stärke 1–99 in der besetzten Stelle. */
+export function effectiveQuality(m: StaffMember, year: number): number {
+  return effectiveOf(m.quality, m, year);
+}
+/**
+ * Wirkung einer Stärke 1–99 relativ zu einer Spitzenkraft (84 = 1): wächst quadratisch,
+ * schwache Leute bringen wenig (50 ≈ 0,22, 69 ≈ 0,59), sehr starke etwas mehr (99 ≈ 1,52).
+ * Gemeinsame Kurve für Fachwirkung, Spezialisten, Trainingsqualität und Abdeckung des Stabs.
+ */
+export const effectShare = (level: number): number => (Math.max(0, level - 20) / 64) ** 2;
 
 // -----------------------------------------------------------------------------
 // Wirkung
@@ -179,7 +192,8 @@ export function staffEffectsFromMembers(members: StaffMember[], year: number): S
   for (const m of members) {
     const r: StaffRole | undefined = STAFF_BY_ID[m.roleId];
     if (!r) continue;
-    const q = clamp(effectiveQuality(m, year) / 11, 0.35, 1.5);
+    // Faktor auf die Fachwirkung: 1 bei Stärke 78, mindestens 0,35, höchstens 1,5.
+    const q = clamp(effectShare(effectiveQuality(m, year)) * 1.27, 0.35, 1.5);
     injuryReduction += (r.injuryReduction ?? 0) * q;
     rehabReduction += (r.rehabReduction ?? 0) * q;
     recovery += (r.recovery ?? 0) * q;
@@ -206,7 +220,7 @@ export function specialistBoost(members: StaffMember[], p: Player, year: number)
 }
 
 function specialistShare(m: StaffMember, p: Player, year: number): number {
-  const q = effectiveQuality(m, year) / 20; // 0..1
+  const q = clamp(effectShare(effectiveQuality(m, year)) * 0.7, 0, 1); // 0..1
   switch (m.specialty) {
     case 'torwart': return p.naturalPosition === 'TW' ? 0.08 * q : 0;
     case 'technik': return OFFENSIVE.has(p.naturalPosition) ? 0.05 * q : 0;
@@ -253,8 +267,8 @@ export function staffSeasonTurnover(
     }
     // Abwerbeschutz (ausgehandelt): Solange der Vertrag läuft, wechselt die Person nicht.
     const shielded = !!m.deal?.protect && !!m.contractEnd && Number(m.contractEnd.slice(0, 4)) > year;
-    if (poach && m.quality >= 14 && !m.traits?.includes('treu') && !shielded) {
-      const chance = 0.06 + (m.quality - 14) * 0.035 - m.loyalty / 500 + (clubRep < 70 ? 0.05 : 0) - (m.salaryFactor > 2.2 ? 0.04 : 0);
+    if (poach && m.quality >= 84 && !m.traits?.includes('treu') && !shielded) {
+      const chance = 0.06 + (m.quality - 84) * 0.014 - m.loyalty / 500 + (clubRep < 70 ? 0.05 : 0) - (m.salaryFactor > 2.2 ? 0.04 : 0);
       if (r() < chance) left.push({ m, reason: `wird von ${rivalName()} abgeworben` });
     }
     // Die Fähigkeiten entwickeln sich über das Lernen im Beruf (engine/staffSkills.ts learnSeason).

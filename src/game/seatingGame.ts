@@ -21,6 +21,7 @@ import {
 } from '../engine/seating';
 import type { Club, SeatCat } from '../types';
 import type { Game } from './state';
+import { effectShare } from '../engine/staffPeople';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -116,7 +117,7 @@ export function forecastStaff(g: Game): { share: number; names: string[] } {
   for (const m of g.staff ?? []) {
     const w = STAFF_WEIGHT[m.roleId];
     if (!w) continue;
-    share += w * clamp(m.quality / 20, 0, 1);
+    share += w * clamp(effectShare(m.quality) * 0.7, 0, 1);
     names.push(m.name);
   }
   return { share: Math.min(0.55, share), names };

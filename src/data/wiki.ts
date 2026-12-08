@@ -2303,11 +2303,13 @@ Eine Person ist nicht auf einen Beruf festgelegt. Jede **Stelle** gewichtet ande
 
 Richtwerte: ab 88 herausragend, ab 80 sehr gut, ab 72 gut, ab 62 ordentlich, ab 50 ausreichend, darunter ungeeignet.
 
+Die Zahl, die du siehst, ist genau der Wert, mit dem das Spiel rechnet – es gibt keine versteckte zweite Skala. Die Wirkung wächst dabei nicht gleichmäßig: Eine Kraft mit 84 bringt etwa doppelt so viel wie eine mit 65, und unter 50 kommt kaum noch etwas an. Lernen im Beruf geht in kleinen Schritten mit Nachkommastellen voran; angezeigt wird gerundet.
+
 ## Laufbahn
 - **Lernen im Beruf:** Jede Fähigkeit hat einen erreichbaren Höchststand. Wer angestellt ist, nähert sich ihm an – die Fähigkeiten der eigenen Stelle schneller, bei sportlichem Erfolg schneller, in jungen Jahren deutlich schneller als mit Mitte 50. Wer lange ohne Stelle ist, rostet ein; ab 60 lässt jeder nach.
 - **Aussicht:** „viel Luft nach oben“, „kann noch zulegen“ oder „ausgereift“ sagt, wie weit jemand in einer Stelle noch kommen kann. Bei eigenen Leuten zeigt ein Strich im Balken, wie weit die Fähigkeit reicht.
 - **Fortbildung** (drei Monatsgehälter, einmal im Jahr): bringt den Methodenstand auf heute und die Fähigkeiten der Stelle ein Stück voran.
-- **Methodenstand:** Nach acht Jahren ohne Fortbildung verliert die Arbeit spürbar an Wirkung.
+- **Methodenstand:** Nach acht Jahren ohne Fortbildung verliert die Arbeit spürbar an Wirkung: Jedes weitere Jahr kostet 2,5 % des Abstands über 49, höchstens ein gutes Drittel (Lernfreudige höchstens 5 %).
 - **Versetzen:** Eigene Leute kannst du auf eine andere, freie Stelle setzen – etwa den Jugendtrainer zum Co-Trainer befördern oder den Co-Trainer zum Cheftrainer. Das Gehalt sinkt dabei nie; verlangt die neue Stelle mehr, steigt es.
 - **Saisonende:** Du bekommst eine Übersicht, wessen Eignung sich verändert hat. Mit spätestens 69 ist Schluss.
 
