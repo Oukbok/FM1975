@@ -3188,6 +3188,17 @@
 [data-fs] .stw-val { font-size: var(--fs-xl); }
 [data-fs] .stw-dirty { font-size: var(--fs-m); }
 
+/* 31-achievements.css */
+[data-fs] .ach-sum-n { font-size: var(--fs-4xl); }
+[data-fs] .ach-sum-n small { font-size: 0.5em; }
+[data-fs] .ach-sum-l { font-size: var(--fs-l); }
+[data-fs] .ach-tab-n { font-size: var(--fs-l); }
+[data-fs] .ach-steam { font-size: var(--fs-m); }
+[data-fs] .ach-date { font-size: var(--fs-xl); }
+[data-fs] .ach-club { font-size: var(--fs-m); }
+[data-fs] .ach-toast-l { font-size: var(--fs-m); }
+[data-fs] .ach-toast-t { font-size: var(--fs-xl); }
+
 /* 31-rating.css */
 [data-fs] .rv-title { font-size: var(--fs-3xl); }
 [data-fs] .rv-subtitle { font-size: var(--fs-l); }

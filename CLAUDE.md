@@ -55,6 +55,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 
 ## Desktop-Fassung (Electron, Ordner `desktop/` – Windows + Linux/Steam Deck, Ziel Steam)
 - Electron-Hülle für Windows/Linux/Steam Deck; Spielstände als Dateien, Version aus `package.json`. Anleitung `docs/desktop.md`, Überblick → `docs/systems/desktop.md`.
+- Steam (vorbereitet, aus bis zur App-ID in `desktop/steam.json`): Erfolge (`game/achievements/`, Startbildschirm/Zahnrad › Erfolge) und Workshop für Datensätze (Editor › Datensätze) → `docs/steam.md`.
 
 ## Feste Vorgaben von Pascal
 - **Ordner und Dateinamen auf Englisch** (neue Ordner/Dateien nur englisch; IDs/Schlüssel in Code und Spielständen bleiben deutsch). Details → `docs/systems/rules.md`.
