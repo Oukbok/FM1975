@@ -1762,7 +1762,7 @@ Erreicht der Vorlauf einen Tag mit einem Spiel deines Vereins (Liga, Pokal, Euro
 
 Unten rechts wählst du die Spielart:
 - **Simulieren:** Das Spiel wird sofort berechnet, danach öffnet sich der Spielbericht – ebenso nach einem Spiel im Textmodus, sobald du ihn schließt (dort mit allen gezeigten Tickerzeilen). Unter Einstellungen › Fenster & Shows › Spielbericht nach dem Spiel wählst du **Immer**, **Nur Pokale** (Pokal und Europapokal) oder **Nie** – der Bericht bleibt dann unter Aufstellung › Spielplan abrufbar. Eine Spielbericht-Nachricht im Newscenter gibt es nicht.
-- **Im Textmodus spielen:** Eine eigene Oberfläche ohne Menü. Du verfolgst das Spiel live und greifst ein.
+- **Textmodus:** Eine eigene Oberfläche ohne Menü. Du verfolgst das Spiel live und greifst ein.
 
 Hervorgehoben ist die zuletzt gewählte Art. Schließt du die Vorschau (Esc), öffnet der Knopf **Nächstes Spiel** oben rechts sie wieder. Mit **Diesen Bildschirm nicht wieder anzeigen** (auch unter Einstellungen umschaltbar) erscheinen stattdessen direkt oben rechts die zwei Knöpfe *Schnell simulieren* und *Textmodus*.
 

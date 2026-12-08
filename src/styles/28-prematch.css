@@ -167,9 +167,10 @@
 /* Auswahl wie im übrigen Spiel (40 px / 18 px auf der Designfläche, hier durch den zoom 1,3333 geteilt) */
 .pmw-foot button.sel3.sel3 { min-height: 30px; height: 30px; font-size: 13.5px; }
 .pm-quick-warn { min-width: 220px; color: var(--neg); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
-.pm-go { margin-left: auto; display: flex; gap: 12px; }
+/* Beide Knöpfe gleich breit, genau unter den Karten der rechten Spalte (470 − 2 × 26 Innenabstand; Wunsch Pascal 8.12.2026) */
+.pm-go { margin-left: auto; flex: none; width: 417.5px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pm-go-btn {
-  display: inline-flex; align-items: center; gap: 9px; height: 42px; padding: 0 20px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 42px; padding: 0 12px; white-space: nowrap;
   border-radius: var(--r-m); border: 1px solid var(--border); background: var(--paper-sheet); color: var(--text);
   font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer;
 }
