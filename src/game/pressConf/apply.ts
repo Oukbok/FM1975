@@ -23,6 +23,7 @@ import type { Game } from '../state';
 import { isDerby, isFinal, pcState } from './facts';
 import { flowOf, resultOf } from './flow';
 import { everydayChance, markHeld } from './build';
+import { pressFreq } from './freq';
 import type { PcAnswer, PcBet, PcEffect, PcOccasion, PressConference } from './types';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -161,7 +162,7 @@ export function afterOwnMatch(g: Game, info: OwnMatchInfo, o: MatchOutcome): voi
   else if (derby && gf !== ga) { occ = gf > ga ? 'derbysieg' : 'derbypleite'; major = true; }
   else if (gf - ga >= 4) occ = 'kantersieg';
   else if (ga - gf >= 3) occ = 'klatsche';
-  else if (info.competition === 'Liga' && everydayChance(`${info.matchId}|post`)) occ = 'normal';
+  else if (info.competition === 'Liga' && everydayChance(`${info.matchId}|post`, pressFreq(g))) occ = 'normal';
   if (!occ) return;
   const side = me?.id;
   const scorers = new Map<string, number>();

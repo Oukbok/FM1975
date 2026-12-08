@@ -25,17 +25,11 @@ import type { Game } from '../state';
 import { isLateRound, matchFacts, pcState } from './facts';
 import { forecastWeather } from '../matchWeather';
 import { riskOf } from './risk';
+import { pressPace, type PressFreq } from './freq';
 import type { PcAnswer, PcAnswerT, PcFacts, PcOccasion, PcQuestion, PcQuestionT, PressConference, PressConfState } from './types';
 
-/** Einstellung: aus, nur große Anlässe, alle Anlässe (Standard). */
-export type PcMode = 'aus' | 'gross' | 'normal';
-
-export const MINOR_GAP_DAYS = 14;
-export const SEASON_MINOR_CAP = 5;
-export const MAJOR_GAP_DAYS = 5;
-export const SEASON_MAJOR_CAP = 7;
-export const NORMAL_GAP_DAYS = 18;
-export const SEASON_NORMAL_CAP = 4;
+/** Einstellung je Manager: Aus / Gelegentlich (Standard) / Häufig (freq.ts). */
+export type PcMode = PressFreq;
 const RECENT_Q = 90, RECENT_T = 400;
 
 const days = (a: string, b: string) => (Date.parse(b.slice(0, 10) + 'T00:00:00Z') - Date.parse(a.slice(0, 10) + 'T00:00:00Z')) / 86400000;
@@ -60,11 +54,11 @@ export const OCCASION_TITLE: Record<PcOccasion, string> = {
 /** Titel der Runde (Alltag nach dem Spiel heißt „Nach dem Spiel“). */
 export const occasionTitle = (o: PcOccasion, phase: 'pre' | 'post') => (o === 'normal' && phase === 'post' ? 'Nach dem Spiel' : OCCASION_TITLE[o]);
 
-/** Kommt ein gewöhnliches Spiel überhaupt für eine Alltagsrunde infrage? (fest je Spiel, etwa jedes zweite) */
-export const everydayChance = (key: string) => hash(`pc-normal|${key}`) % 100 < 50;
+/** Kommt ein gewöhnliches Spiel überhaupt für eine Alltagsrunde infrage? (fest je Spiel; Gelegentlich etwa jedes zweite) */
+export const everydayChance = (key: string, mode: PcMode = 'occasional') => hash(`pc-normal|${key}`) % 100 < pressPace(mode).everydayPct;
 
 /** Anlass vor einem eigenen Spiel (oder null = keine Pressekonferenz). `key` = Spiel, für die Alltagsrunde. */
-export function preOccasion(f: PcFacts, key?: string): { occasion: PcOccasion; major: boolean } | null {
+export function preOccasion(f: PcFacts, key?: string, mode: PcMode = 'occasional'): { occasion: PcOccasion; major: boolean } | null {
   if (f.final) return { occasion: 'finale', major: true };
   if (f.derby) return { occasion: 'derby', major: (f.derbyLevel ?? 0) >= 2 };
   if (f.opener) return { occasion: 'auftakt', major: true };
@@ -74,22 +68,22 @@ export function preOccasion(f: PcFacts, key?: string): { occasion: PcOccasion; m
   if (f.winless >= 4 || f.streak <= -3) return { occasion: 'krise', major: false };
   if (f.streak >= 4) return { occasion: 'serie', major: false };
   if (f.pos && f.size && f.pos > f.size - 3 && (f.points ?? 0) > 0) return { occasion: 'abstieg', major: false };
-  if (key && f.comp === 'Liga' && f.opp && everydayChance(key)) return { occasion: 'normal', major: false };
+  if (key && f.comp === 'Liga' && f.opp && everydayChance(key, mode)) return { occasion: 'normal', major: false };
   return null;
 }
 
 /** Darf jetzt eine Runde stattfinden? */
 export function allowed(st: PressConfState, mode: PcMode, major: boolean, date: string, season: string, occasion?: PcOccasion): boolean {
-  if (mode === 'aus') return false;
-  if (!major && mode === 'gross') return false;
+  if (mode === 'off') return false;
+  const pace = pressPace(mode);
   const gap = st.last ? days(st.last, date) : 999;
   const top = occasion === 'finale' || occasion === 'pokalsieg' || occasion === 'sensation' || occasion === 'auftakt';
   if (major && top) return true;
   const sameSeason = st.season === season;
-  if (occasion === 'normal' && !major) return gap >= NORMAL_GAP_DAYS && (sameSeason ? st.normals ?? 0 : 0) < SEASON_NORMAL_CAP;
-  if (major) return gap >= MAJOR_GAP_DAYS && (sameSeason ? st.majors ?? 0 : 0) < SEASON_MAJOR_CAP;
-  if (gap < MINOR_GAP_DAYS) return false;
-  return (sameSeason ? st.count ?? 0 : 0) < SEASON_MINOR_CAP;
+  if (occasion === 'normal' && !major) return gap >= pace.normalGap && (sameSeason ? st.normals ?? 0 : 0) < pace.normalCap;
+  if (major) return gap >= pace.majorGap && (sameSeason ? st.majors ?? 0 : 0) < pace.majorCap;
+  if (gap < pace.minorGap) return false;
+  return (sameSeason ? st.count ?? 0 : 0) < pace.minorCap;
 }
 
 function fill(t: string, f: PcFacts, extra: Record<string, string | number | undefined>): string {
@@ -178,7 +172,7 @@ export function preConference(g: Game, info: OwnMatchInfo, mode: PcMode): PressC
   if (st.seen.includes(info.matchId)) return null;
   const date = g.calendar.currentDate;
   const f = matchFacts(g, info, date);
-  const occ = preOccasion(f, info.matchId);
+  const occ = preOccasion(f, info.matchId, mode);
   if (!occ || !allowed(st, mode, occ.major, date, g.season, occ.occasion)) return null;
   const seed = `pc|${info.matchId}|${date}`;
   const questions = buildQuestions(st, f, 'pre', seed);

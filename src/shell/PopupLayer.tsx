@@ -41,7 +41,7 @@ export function PopupLayer({ g, settings, onSettings, rerender, q, f, due, calLi
     <>
       {w.chronicleOpen && <LazyWin><P.ChronicleModal g={g} onClose={w.closeChronicle} /></LazyWin>}
       <CalendarOverlay g={g} show={calLive} speedMs={g.calendar.speedMs} delayMs={150} onPause={() => setRunning(false)} />
-      {w.showSettings && <SettingsModal settings={settings} onClose={w.closeSettings} onSave={onSettings} />}
+      {w.showSettings && <SettingsModal g={g} settings={settings} onClose={w.closeSettings} onSave={onSettings} />}
       {w.saveLoadMode && (
         <SaveLoadModal mode={w.saveLoadMode} currentSlot={w.currentSlot} onClose={w.closeSaveLoad}
           onSave={(slot, name) => { w.doSave(slot, name); w.closeSaveLoad(); }}

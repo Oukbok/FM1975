@@ -10,7 +10,7 @@ import { createNewGame } from '../src/game/newGame';
 import { processDay, DayUi } from '../src/game/day';
 import { findOwnMatchDue, quickSimOwnMatch } from '../src/game/ownMatch';
 import { CalendarEngine } from '../src/engine/calendar';
-import { dueConference, type PcMode } from '../src/game/pressConf';
+import { dueConference, pressFreqOf, setPressFreq, type PcMode } from '../src/game/pressConf';
 import { applyAnswer, finishConference } from '../src/game/pressConf/apply';
 import { BUILTIN_PRESS } from '../src/data/pressConf/pool';
 import { checkQuestion } from '../src/game/pressConf/conditions';
@@ -76,6 +76,7 @@ function run(mode: PcMode, startYear: number) {
     difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300,
   } as any);
   (g as any).simAutoManage = true;
+  setPressFreq(g, mode);
   const held: { date: string; title: string; qs: string[]; phase: string }[] = [];
   let open = 0, msgs = 0, stale = 0, clash = 0;
   let lastId = '';
@@ -119,7 +120,7 @@ function run(mode: PcMode, startYear: number) {
 }
 
 const year = Number(process.argv[2]) || 1975;
-const r = run('normal', year);
+const r = run('occasional', year);
 console.log(r.held.map((h) => `  ${h.date} ${h.phase === 'pre' ? 'vor ' : 'nach'} ${h.title.padEnd(28)} ${h.qs.join(', ')}`).join('\n'));
 ok(r.held.length >= 4 && r.held.length <= 22, `Saison ${year}: ${r.held.length} Pressekonferenzen (Ziel 4–22)`);
 ok(r.open === 0, `keine offenen Platzhalter (${r.open})`);
@@ -131,9 +132,15 @@ for (let i = 1; i < r.held.length; i++) repeats += r.held[i].qs.filter((q) => r.
 const all = r.held.flatMap((h) => h.qs);
 ok(repeats <= Math.ceil(r.held.length / 3), `kaum gleiche Fragen in aufeinanderfolgenden Runden (${repeats})`);
 ok(new Set(all).size >= Math.min(12, all.length * 0.5), `Abwechslung: ${new Set(all).size} verschiedene Fragen bei ${all.length} gestellten`);
-const big = run('gross', year);
-ok(big.held.length < r.held.length && big.held.length >= 1, `„Nur große Anlässe“: ${big.held.length} statt ${r.held.length}`);
-const off = run('aus', year);
+const many = run('frequent', year);
+ok(many.held.length > r.held.length * 1.4, `„Häufig“: ${many.held.length} statt ${r.held.length} (Gelegentlich)`);
+ok(many.open === 0 && many.stale === 0 && many.clash === 0, `„Häufig“: Platzhalter/Lage sauber (${many.open}/${many.stale}/${many.clash})`);
+let manyRepeats = 0;
+for (let i = 1; i < many.held.length; i++) manyRepeats += many.held[i].qs.filter((q) => many.held[i - 1].qs.includes(q)).length;
+ok(manyRepeats <= Math.ceil(many.held.length / 3), `„Häufig“: kaum gleiche Fragen hintereinander (${manyRepeats})`);
+// Alte Stände ohne Wert und alte Einstellungen laufen auf „Gelegentlich“
+ok(pressFreqOf(undefined) === 'occasional' && pressFreqOf('normal') === 'occasional' && pressFreqOf('gross') === 'occasional' && pressFreqOf('aus') === 'off', 'alte Werte → Gelegentlich bzw. Aus');
+const off = run('off', year);
 ok(off.held.length === 0, `„Aus“: keine Pressekonferenz (${off.held.length})`);
 
 console.log(fails ? `\n${fails} Fehler` : '\nAlles OK');

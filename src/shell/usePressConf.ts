@@ -6,13 +6,14 @@
 // =============================================================================
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { AppSettings } from '../engine/save';
-import { dueConference, hasPendingPost } from '../game/pressConf';
+import { dueConference, hasPendingPost, pressFreq } from '../game/pressConf';
 import type { OwnMatchInfo } from '../game/ownMatch';
 import type { Game } from '../game/state';
 
-export function usePressConf(g: Game, settings: AppSettings, due: OwnMatchInfo | null, free: boolean, setRunning: (r: boolean) => void) {
+export function usePressConf(g: Game, _settings: AppSettings, due: OwnMatchInfo | null, free: boolean, setRunning: (r: boolean) => void) {
   const [seq, setSeq] = useState(0);
-  const mode = settings.pressConf ?? 'normal';
+  // Häufigkeit je Manager im Spielstand (game/pressConf/freq.ts), nicht in den App-Einstellungen.
+  const mode = pressFreq(g);
   const allowedHere = !navigator.webdriver || !!(window as { __FM_PRESS__?: boolean }).__FM_PRESS__;
   const pending = hasPendingPost(g);
   const date = g.calendar.currentDate;

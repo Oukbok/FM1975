@@ -3,6 +3,7 @@ import { RESOLUTION_GROUPS } from '../../ui/DisplayFrame';
 import Select from '../../ui/Select';
 import { previewClick } from '../../ui/clickSound';
 import { DESK_DEFAULT, DESK_WOODS, deskThumb } from '../../ui/desk';
+import { pressFreqOf } from '../../game/pressConf/freq';
 import { SetGroup, SetRow, Seg, Slider, Switch } from './settingsParts';
 
 // =============================================================================
@@ -17,14 +18,14 @@ export const SETTINGS_TABS: { id: SettingsTab; label: string }[] = [
   { id: 'anzeige', label: 'Anzeige & Ton' },
 ];
 
-type P = { s: AppSettings; set: (patch: Partial<AppSettings>) => void };
+type P = { s: AppSettings; set: (patch: Partial<AppSettings>) => void; inGame?: boolean };
 
 const SPEED3 = [['langsam', 'Langsam'], ['normal', 'Normal'], ['schnell', 'Schnell']] as const;
 const secs = (ms: number) => `${(ms / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
 
-export function SettingsTabBody({ tab, s, set }: P & { tab: SettingsTab }) {
+export function SettingsTabBody({ tab, s, set, inGame }: P & { tab: SettingsTab }) {
   if (tab === 'spiel') return <GameTab s={s} set={set} />;
-  if (tab === 'fenster') return <ShowsTab s={s} set={set} />;
+  if (tab === 'fenster') return <ShowsTab s={s} set={set} inGame={inGame} />;
   if (tab === 'text') return <TextTab s={s} set={set} />;
   return <DisplayTab s={s} set={set} />;
 }
@@ -55,7 +56,7 @@ function GameTab({ s, set }: P) {
   );
 }
 
-function ShowsTab({ s, set }: P) {
+function ShowsTab({ s, set, inGame }: P) {
   const brief = s.briefingAuto !== false;
   const draw = s.drawShow ?? 'immer';
   const indoor = s.indoorShow ?? 'an';
@@ -75,8 +76,10 @@ function ShowsTab({ s, set }: P) {
         <SetRow title="Spielbericht nach „Simulieren“" note="Bleibt immer unter Aufstellung › Spielplan abrufbar.">
           <Seg value={s.matchReport ?? 'immer'} options={[['immer', 'Immer'], ['pokal', 'Nur Pokale'], ['nie', 'Nie']]} onChange={(v) => set({ matchReport: v })} />
         </SetRow>
-        <SetRow title="Pressekonferenzen" note="Drei Fragen zu besonderen Anlässen (Derby, Endspiel, Serie …). Aus: keine Pressekonferenzen.">
-          <Seg value={s.pressConf ?? 'normal'} options={[['normal', 'Alle Anlässe'], ['gross', 'Nur große'], ['aus', 'Aus']]} onChange={(v) => set({ pressConf: v })} />
+        <SetRow title="Interviews & Pressekonferenzen" note={inGame
+          ? 'Wie oft dich die Presse vor und nach Spielen befragt. Gilt für diesen Spielstand.'
+          : 'Wie oft dich die Presse vor und nach Spielen befragt. Vorgabe für neue Spiele, im Spiel jederzeit änderbar.'}>
+          <Seg value={pressFreqOf(s.pressConf)} options={[['off', 'Aus'], ['occasional', 'Gelegentlich'], ['frequent', 'Häufig']]} onChange={(v) => set({ pressConf: v })} />
         </SetRow>
         <SetRow title="Transferfenster-Rückblick" note="Top-Transfers und eigene Transferbilanz nach jedem Fensterschluss.">
           <Switch on={s.transferWindowShow !== false} onChange={(v) => set({ transferWindowShow: v })} />

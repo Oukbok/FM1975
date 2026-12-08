@@ -1,15 +1,21 @@
 import { AppSettings } from '../../engine/save';
+import type { Game } from '../../game/state';
+import { pressFreq, setPressFreq, pressFreqOf } from '../../game/pressConf/freq';
 import { SettingsScreen } from '../../screens/SettingsScreen';
 import { SaveBrowser } from '../../components/SaveBrowser';
 
 // --- EINSTELLUNGEN (als Overlay) --------------------------------------------
-export function SettingsModal({ settings, onClose, onSave }: {
-  settings: AppSettings; onClose: () => void; onSave: (s: AppSettings) => void;
+export function SettingsModal({ g, settings, onClose, onSave }: {
+  g: Game; settings: AppSettings; onClose: () => void; onSave: (s: AppSettings) => void;
 }) {
+  // Interview-Häufigkeit gehört dem Manager (game/pressConf/freq.ts): im Fenster der Wert des Spielstands,
+  // beim Speichern in den Spielstand; die Vorgabe für neue Spiele bleibt unberührt.
+  const shown: AppSettings = { ...settings, pressConf: pressFreq(g) };
+  const save = (s: AppSettings) => { setPressFreq(g, pressFreqOf(s.pressConf)); onSave({ ...s, pressConf: settings.pressConf }); };
   return (
     <div className="modal-overlay stw-overlay" onClick={onClose}>
       {/* Papierfenster mit Reitern, feste Größe (screens/SettingsScreen.tsx, CSS 31-settings.css). */}
-      <SettingsScreen settings={settings} onBack={onClose} onSave={onSave} />
+      <SettingsScreen settings={shown} onBack={onClose} onSave={save} inGame />
     </div>
   );
 }
