@@ -72,7 +72,7 @@ function FacePanel({ d, set }: { d: NewGameDraft; set: (p: Partial<NewGameDraft>
   return (
     <section className="ng-panel ng-face-panel">
       <div className="ng-face-top">
-        <div className="ng-face-big"><PlayerAvatar player={{ ...face, age }} image={draftFaceImage(d)} size={250} staff year={d.startYear} priority /></div>
+        <div className="ng-face-big"><PlayerAvatar player={{ ...face, age }} image={draftFaceImage(d)} size={222} staff year={d.startYear} priority /></div>
         <div className="ng-face-meta">
           <h3 className="ng-h">Dein Gesicht</h3>
           <b className="ng-face-name">{fullName(d) || 'Dein Name'}</b>

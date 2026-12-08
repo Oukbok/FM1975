@@ -10,6 +10,8 @@
 .ng-face-big { width: 250px; aspect-ratio: 512 / 600; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; border-radius: var(--ng-r);
   background: radial-gradient(ellipse 75% 65% at 50% 42%, rgba(var(--ink-rgb), 0.16), rgba(var(--ink-rgb), 0.03) 72%); }
 .ng-face-big .pa-photo, .ng-face-big > svg { display: block; }
+/* Managerbilder haben oben kaum Rand (Haaransatz ≈ 4 %): ohne die übliche Verschiebung nach oben, sonst wären die Haare abgeschnitten. */
+.ng-face-big, .ng-welcome-mgr { --face-shift: 0%; }
 .ng-face-meta { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; min-width: 0; }
 .ng-face-meta .ng-h { margin: 0; }
 .ng-face-name { font: 600 34px/1.05 var(--font-display); letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-hi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
