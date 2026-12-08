@@ -70,30 +70,48 @@ export function StatTable({ r, hs, as, av, colors }: { r: MatchResultExt; hs?: T
   );
 }
 
-export function LineupCol({ g, list, detail, av }: { g: Game; list: LineupEntry[]; detail: boolean; av: EraStats }) {
-  const nm = shortNamer(list.map((e) => g.players[e.id] ?? g.youthPlayers?.[e.id]));
+/** Aufstellungen beider Vereine (Wunsch Pascal 8.12.2026): Startelf und Auswechselspieler
+ *  getrennt, Zeile für Zeile nebeneinander. Die Bank hat so viele Plätze wie Wechsel erlaubt
+ *  sind (höchstens fünf); die Zeilen teilen sich die ganze Höhe, gescrollt wird nicht. */
+export function LineupSplit({ g, home, away, detail, av, subSlots }: {
+  g: Game; home: LineupEntry[]; away: LineupEntry[]; detail: boolean; av: EraStats; subSlots: number;
+}) {
+  const nmH = shortNamer(home.map((e) => g.players[e.id] ?? g.youthPlayers?.[e.id]));
+  const nmA = shortNamer(away.map((e) => g.players[e.id] ?? g.youthPlayers?.[e.id]));
+  const split = (l: LineupEntry[]) => [l.filter((e) => e.started), l.filter((e) => !e.started)] as const;
+  const [hs, hb] = split(home);
+  const [as, ab] = split(away);
+  const nStart = Math.max(hs.length, as.length);
+  const nSub = Math.max(subSlots, hb.length, ab.length);
+  const cell = (e: LineupEntry | undefined, nm: (p: Parameters<typeof nmH>[0]) => string, side: 'h' | 'a', z: boolean, k: string) => {
+    if (!e) return <div key={k} className={`mr-lus-c ${side} ${z ? 'z' : ''} empty`} />;
+    const p = g.players[e.id] ?? g.youthPlayers?.[e.id]; // A-Jugendliche bei den Amateuren im Pokal
+    return (
+      <div key={k} className={`mr-lus-c ${side} ${z ? 'z' : ''}`}>
+        <div className="mr-lu-row">
+          <span className="mr-pos">{e.pos}</span>
+          <span className="mr-nm">
+            <FaceThumb p={p} size={22} />
+            <span className="mr-nm-t"><PlayerLink id={e.id}>{nm(p)}</PlayerLink></span>
+            {e.goals > 0 && <span className="mr-tag goal">{e.goals > 1 ? `${e.goals}×` : ''}Tor</span>}
+            {e.assists > 0 && <span className="mr-tag">{e.assists > 1 ? `${e.assists}×` : ''}Vorl.</span>}
+            {e.card && <span className={`mr-card ${e.card === 'Gelb' ? 'y' : 'r'}`} />}
+            {!e.started && <span className="mr-in">{e.in}'</span>}
+          </span>
+          <span className={`mr-grade ${gradeTone(e.grade)}`}>{e.grade.toFixed(1).replace('.', ',')}</span>
+        </div>
+        {detail && e.st && <PlayerLine st={e.st} keeper={e.pos === 'TW'} av={av} />}
+      </div>
+    );
+  };
+  const rows = (h: LineupEntry[], a: LineupEntry[], n: number, key: string) =>
+    Array.from({ length: n }, (_, i) => [cell(h[i], nmH, 'h', i % 2 === 1, `${key}h${i}`), cell(a[i], nmA, 'a', i % 2 === 1, `${key}a${i}`)]);
   return (
-    <div className="mr-lu">
-      {list.map((e) => {
-        const p = g.players[e.id] ?? g.youthPlayers?.[e.id]; // A-Jugendliche bei den Amateuren im Pokal
-        return (
-          <div key={e.id}>
-            <div className={`mr-lu-row ${e.started ? '' : 'sub'}`}>
-              <span className="mr-pos">{e.pos}</span>
-              <span className="mr-nm">
-                <FaceThumb p={p} size={18} />
-                <span className="mr-nm-t"><PlayerLink id={e.id}>{nm(p)}</PlayerLink></span>
-                {e.goals > 0 && <span className="mr-tag goal">{e.goals > 1 ? `${e.goals}×` : ''}Tor</span>}
-                {e.assists > 0 && <span className="mr-tag">{e.assists > 1 ? `${e.assists}×` : ''}Vorl.</span>}
-                {e.card && <span className={`mr-card ${e.card === 'Gelb' ? 'y' : 'r'}`} />}
-                {!e.started && <span className="mr-in">{e.in}'</span>}
-              </span>
-              <span className={`mr-grade ${gradeTone(e.grade)}`}>{e.grade.toFixed(1).replace('.', ',')}</span>
-            </div>
-            {detail && e.st && <PlayerLine st={e.st} keeper={e.pos === 'TW'} av={av} />}
-          </div>
-        );
-      })}
+    <div className={`mr-lus ${detail ? 'detail' : ''}`} style={{ ['--ns' as string]: nStart, ['--nb' as string]: nSub } as CSSProperties}>
+      <div className="mr-lus-h">Startelf</div>
+      {rows(hs, as, nStart, 's')}
+      <div className="mr-lus-h">Auswechselspieler</div>
+      {rows(hb, ab, nSub, 'b')}
     </div>
   );
 }

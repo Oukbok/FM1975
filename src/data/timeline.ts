@@ -601,15 +601,6 @@ export const TIMELINE: TimelineEvent[] = [
     effect: { rules: { sinBin: 0.2 } },
   },
   {
-    id: 'subs6-2031',
-    season: '2031/32', year: 2031, type: 'rule', fictional: true,
-    title: 'Sechs Wechsel',
-    description:
-      'Wegen der vielen Spiele erlauben die Regelhüter sechs Auswechslungen. Breite Kader und '
-      + 'frische Kräfte in der Schlussphase werden noch wichtiger.',
-    effect: { rules: { maxSubs: 6 } },
-  },
-  {
     id: 'kickin-2033',
     season: '2033/34', year: 2033, type: 'rule', fictional: true,
     title: 'Einkick statt Einwurf',

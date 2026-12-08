@@ -287,8 +287,7 @@ export function maybeInjury(sim: MatchSim, T: TeamState, O: TeamState): void {
   if (playsOn) { cand.energy = Math.max(20, cand.energy - 15); T.dirty = true; return; }
   if (waits) { cand.energy = Math.min(cand.energy, 35); cand.cond *= 0.9; T.dirty = true; return; }
   const rep = sim.subsLeft(T) > 0 || free ? sim.bestReplacement(T, cand) : undefined;
-  if (rep) sim.substitute(T.side, cand.id, rep.id, 'verletzt', free);
-  else { cand.onPitch = false; cand.minuteOut = sim.minute; lineupChanged(T); }
+  if (!rep || !sim.substitute(T.side, cand.id, rep.id, 'verletzt', free)) { cand.onPitch = false; cand.minuteOut = sim.minute; lineupChanged(T); }
 }
 
 // -----------------------------------------------------------------------------

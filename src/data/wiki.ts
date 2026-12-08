@@ -5667,7 +5667,7 @@ Ereignisse und \`fictional\` für die erfundene Zukunft. \`ruleChangesAt(jahr)\`
     id: 'chronicle-future-rules',
     category: 'chronicle',
     title: 'Zukünftige Regeländerungen',
-    keywords: ['zukunft', 'fiktiv', 'regeln', 'zeitstrafe', 'blaue karte', 'sechs wechsel', 'einkick', 'challenge', 'kaderkostenquote', 'gehaltsquote', 'kopfverletzung'],
+    keywords: ['zukunft', 'fiktiv', 'regeln', 'zeitstrafe', 'blaue karte', 'einkick', 'challenge', 'kaderkostenquote', 'gehaltsquote', 'kopfverletzung'],
     body: `## Die Option beim Spielstart
 Im letzten Schritt „Feinschliff“ wählst du, ob es **Zukünftige Regeländerungen** gibt (Standard: an). Die Wahl gilt
 für das ganze Spiel. Bis zur Saison 2026/27 folgt die Chronik der echten Geschichte. Danach erfindet das Spiel
@@ -5679,11 +5679,12 @@ plausible Änderungen – sie stehen als **„fiktive Zukunft“** in der Chroni
 | **2028/29** | Kopfverletzungs-Wechsel wird Pflicht | Gehirnerschütterung = raus, der Wechsel zählt nicht |
 | **2029/30** | Blaue Karte: Zeitstrafe | etwa jede fünfte Verwarnung = zehn Minuten Unterzahl (Torhüter ausgenommen) |
 | **2030/31** | Streit um eine geschlossene Europaliga | erweiterte Meisterliga |
-| **2031/32** | Sechs Wechsel | sechs statt fünf Auswechslungen |
 | **2033/34** | Einkick statt Einwurf | etwas mehr Tore |
 | **2034/35** | Kaderkostenquote für alle Profivereine | 70 % des Umsatzes für jeden Verein der Liga, statt Verlustgrenze |
 | **2038/39** | Klimaauflagen für Stadien | – |
 | **2042/43** | Weltweite Streaming-Rechte | – |
+
+Mehr als **fünf Wechsel** gibt es nie – auch Kopfverletzungs-Wechsel zählen zu dieser Obergrenze.
 
 ## Ausgeschaltet
 Ohne Zukunftsregeln bleibt es dauerhaft bei den Regeln der Saison 2026/27: fünf Wechsel, Kaderkostenquote nur im

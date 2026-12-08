@@ -96,7 +96,15 @@
 .mrs-low { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 600px; grid-template-rows: 172px minmax(0, 1fr); gap: 16px; padding: 16px 28px 20px; }
 .mrs-goals { min-width: 0; min-height: 0; }
 .mrs-gcs { height: 100%; display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 16px; }
-.mrs-gcs.many { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - 32px) / 3); overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; }
+.mrs-gcs.many { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - 32px) / 3); overflow-x: auto; overflow-y: hidden; padding-bottom: 8px; }
+/* Waagerechte Leiste auf dem Rasen gut sichtbar (Wunsch Pascal 8.12.2026, Ausnahme von der
+   schmalen Standardleiste in 00-base.css): Papier-Griff auf dunkler Rinne. Mausrad blättert
+   seitwärts (ui/useWheelX.ts). */
+.mrs-gcs.many::-webkit-scrollbar { height: 12px; }
+.mrs-gcs.many::-webkit-scrollbar-track { background: rgba(var(--deep-rgb), 0.4); border-radius: var(--r-m); }
+.mrs-gcs.many::-webkit-scrollbar-thumb { background: var(--paper-sheet); border: 2px solid transparent; background-clip: padding-box; border-radius: var(--r-m); }
+.mrs-gcs.many::-webkit-scrollbar-thumb:hover { background: var(--paper-page); background-clip: padding-box; }
+@supports not selector(::-webkit-scrollbar) { .mrs-gcs.many { scrollbar-width: auto; scrollbar-color: var(--paper-sheet) rgba(var(--deep-rgb), 0.4); } }
 .mrs-gc { min-width: 0; height: 100%; display: grid; grid-template-rows: 104px minmax(0, 1fr); overflow: hidden; border-radius: var(--r-m); background: var(--paper-sheet); border: 1px solid var(--border); }
 .mrs-gc.nil, .mrs-gc.wide { grid-column: 1 / -1; grid-template-rows: none; grid-template-columns: 420px minmax(0, 1fr); }
 .mrs-gc.wide .mrs-gc-tx { padding: 0 24px; gap: 16px; }
@@ -158,13 +166,12 @@
 .mrs-team span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mrs-team.away { border-left: 1px solid var(--border-soft); }
 .mrs-team.mine span { color: var(--accent); }
-.mrs-side-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 14px 6px; }
+.mrs-side-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 14px 6px; display: grid; }
 /* Weiter unten rechts (Wunsch Pascal 12/2026): derselbe Knopf wie oben in der Kopfleiste,
    in .mrs-zoom auf dessen Größe zurückgerechnet. Schließt den Bericht und lässt die Zeit laufen. */
 .mrs-foot { flex: none; display: flex; justify-content: flex-end; padding: 10px 12px; border-top: 1px solid var(--border-soft); }
 .mrs-foot .hd-continue { width: 265px; justify-content: center; padding-left: 16px; padding-right: 22px; }
 .mrs-foot .hd-continue-txt { width: auto; min-width: 96px; }
-.mrs-side-body .mr-lineups { overflow: visible; }
 
 /* Flagge vor dem Vereinsnamen */
 .mr-flag { display: inline-flex; align-items: center; flex: 0 0 auto; line-height: 0; }
@@ -178,8 +185,24 @@
 .mrs-feed .tm-tk-head { display: none; }
 .mrs-feed .tm-tk-row.phase { background: transparent; }
 .mrs-feed .tm-tk-row.fresh { background: transparent; animation: none; }
-/* Aufstellungen ohne Scrollen (Wunsch Pascal 12/2026): auch 11 + 5 Wechsel je Seite passen. */
-.mrs .mr-lu-row { padding-top: 4px; padding-bottom: 4px; }
+/* Aufstellungen (Wunsch Pascal 8.12.2026): Startelf und Auswechselspieler getrennt, beide Vereine
+   Zeile für Zeile nebeneinander; die Zeilen teilen sich die ganze Höhe (11 + höchstens 5 Plätze),
+   gescrollt wird nicht. Tabellen-Look Variante 7: feine Linie + leichter Zebrastreifen. */
+.mr-lus {
+  height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto repeat(var(--ns, 11), minmax(min-content, 1fr)) auto repeat(var(--nb, 5), minmax(min-content, 1fr));
+}
+.mr-lus-h {
+  grid-column: 1 / -1; padding: 12px 12px 6px; border-bottom: 1px solid var(--border);
+  font-family: var(--font-display); font-weight: 600; font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-3);
+}
+.mr-lus-h:first-child { padding-top: 6px; }
+.mr-lus-c { min-width: 0; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid var(--border-soft); }
+.mr-lus-c.z { background: var(--row-zebra); }
+.mr-lus-c.a { border-left: 1px solid var(--border-soft); }
+.mrs .mr-lus .mr-lu-row { padding: 2px 12px; border-bottom: 0; font-size: 15px; }
+.mr-lus .mr-lu-row .mr-grade { padding: 3px 0; }
+.mr-lus .mr-lu-st { padding-left: 58px; }
 /* Stufenleiste bei Verlängerung/Elfmeterschießen (Wahl Pascal 7.12.2026): 90. Min. · n. V. · i. E.,
    das entscheidende Feld groß auf Papier, die übrigen gedämpft. */
 .mrs-score.mrs-steps { flex-direction: row; align-items: stretch; justify-content: center; min-width: 0; padding: 0; background: transparent; }

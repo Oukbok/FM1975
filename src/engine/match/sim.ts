@@ -11,8 +11,8 @@ import { attendanceRestriction } from '../../data/history';
 import type { Club, InjurySeverity, Player, Position } from '../../types';
 import { POSITION_GROUPS } from '../../types';
 import { mirrorPosition, positionSuitability } from '../positions';
-import { eraRules, seasonYearOf, type EraRules } from './era';
-import { bench, emptyStats, fieldPlayers, initRefs, lineupChanged, onPitch, refresh, tacticsOf, type TeamState } from './state';
+import { eraRules, MAX_SUB_ENTRIES, seasonYearOf, type EraRules } from './era';
+import { bench, emptyStats, subEntries, fieldPlayers, initRefs, lineupChanged, onPitch, refresh, tacticsOf, type TeamState } from './state';
 import { energyDrain, ENERGY_FLOOR, makeMPlayer, matchBase, rating, resolveLineup } from './team';
 import { teamMoodFactor } from './teamMood';
 import { AI_TIRED_BELOW, AI_TIRED_NEED } from './fatigue';
@@ -536,13 +536,15 @@ export class MatchSim {
   // Auswechslungen
   // ---------------------------------------------------------------------------
 
-  subsLeft(t: TeamState): number { return this.era.maxSubs - t.subsUsed; }
+  /** Übrige Wechsel: Kontingent der Epoche, dazu die feste Obergrenze aller Einwechslungen
+   *  (Kopfverletzungs-Wechsel zählen nicht zum Kontingent, aber zur Obergrenze). */
+  subsLeft(t: TeamState): number { return Math.max(0, Math.min(this.era.maxSubs - t.subsUsed, MAX_SUB_ENTRIES - subEntries(t))); }
 
   /** Wechsel; der Neue übernimmt die Position des Ausgewechselten. */
   /** `free`: zählt nicht zum Kontingent (Kopfverletzungs-Wechsel, Chronik). */
   substitute(side: Side, outId: string, inId: string, reason?: string, free = false): boolean {
     const t = this.team(side);
-    if ((!free && this.subsLeft(t) <= 0) || this.phase === 'done' || this.phase === 'shootout') return false;
+    if ((!free && this.subsLeft(t) <= 0) || subEntries(t) >= MAX_SUB_ENTRIES || this.phase === 'done' || this.phase === 'shootout') return false;
     const out = t.players.find((m) => m.id === outId && m.onPitch);
     const inn = bench(t).find((m) => m.id === inId);
     if (!out || !inn) return false;

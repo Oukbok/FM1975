@@ -57,6 +57,10 @@ export function seasonYearOf(date: string): number {
 }
 
 /** Regeln der Saison, die im Jahr `year` beginnt (z. B. 2017 = 2017/18: Videobeweis). */
+/** Höchstens so viele Spieler kommen in einem Spiel von der Bank – auch mit Kopfverletzungs-Wechseln
+ *  (Wunsch Pascal 8.12.2026: „mehr als 5 Auswechselspieler zu keinem Zeitpunkt“). */
+export const MAX_SUB_ENTRIES = 5;
+
 export function eraRules(year: number): EraRules {
   // Epochen wie die Soll-Werte (data/matchStats.ts, echte Bundesliga-Daten je Jahrzehnt)
   // 1975–84: 1,12 statt 1,13, seit die Harmonie eingespielte Mannschaften leicht stärkt (engine/harmony.ts; Tore/Spiel wieder ≈ 3,5).
@@ -78,7 +82,8 @@ export function eraRules(year: number): EraRules {
     yellowPerFoul: year < 1985 ? 0.04 : year < 1995 ? 0.058 : year < 2005 ? 0.085 : year < 2015 ? 0.1 : year < 2020 ? 0.13 : 0.168,
     foulRate: year < 1985 ? 1.95 : year < 1995 ? 1.95 : year < 2005 ? 2.05 : year < 2015 ? 1.85 : year < 2020 ? 1.25 : 1.0,
     redPerFoul: year < 1995 ? 0.0016 : year < 2005 ? 0.001 : year < 2015 ? 0.00085 : year < 2020 ? 0.00082 : 0.0012,
-    maxSubs: rc.maxSubs ?? (year < 1995 ? 2 : year < 2020 ? 3 : 5),
+    // Nie mehr als fünf Wechsel (Wunsch Pascal 8.12.2026), auch nicht über Chronik/Datensatz.
+    maxSubs: Math.min(MAX_SUB_ENTRIES, rc.maxSubs ?? (year < 1995 ? 2 : year < 2020 ? 3 : 5)),
     benchSize: year < 1995 ? 5 : year < 2008 ? 7 : year < 2020 ? 7 : 9,
     var: year >= 2017,
     backPassRule: year >= 1992,
