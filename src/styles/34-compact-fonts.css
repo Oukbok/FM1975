@@ -2312,7 +2312,7 @@
 [data-fs] .tm-clock-txt b { font-size: 25px; }
 [data-fs] .tm-clock-txt span { font-size: var(--fs-s); }
 [data-fs] .tm-meter-word { font-size: var(--fs-m); }
-[data-fs] .tm-tl-mins em { font-size: var(--fs-s); }
+[data-fs] .tm-tl-mins em { font-size: 17.6px; }
 [data-fs] .tm-tl-n { font-size: 14px; }
 [data-fs] .tm-tabs button { font-size: var(--fs-xl); }
 [data-fs] .tm-tk-head { font-size: var(--fs-m); }

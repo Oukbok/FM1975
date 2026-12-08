@@ -255,8 +255,13 @@ export function TimelineView({ len, now, momentum, marks, spans, colors }: { len
         </div>
       </div>
       {lane('away')}
+      {/* Minutenleiste (Wunsch Pascal 12/2026: klarer, wann welche Minute ist): Strich alle 5 Min.,
+          länger alle 15 Min., Zahl je Viertelstunde, Halbzeit/Ende als „HZ“-Linie kräftiger. */}
       <div className="tm-tl-mins">
-        {ticks.map((t) => <em key={t} className={t === 0 ? 'start' : t === len ? 'end' : ''} style={{ left: pct(t) }}>{t}</em>)}
+        {Array.from({ length: len / 5 + 1 }, (_, i) => i * 5).map((t) => (
+          <i key={t} className={`tm-tl-mt ${t % 15 ? '' : 'q'} ${t === 0 ? 'start' : t === len ? 'end' : ''}`} style={{ left: pct(t) }} />
+        ))}
+        {ticks.map((t) => <em key={t} className={`${t === 0 ? 'start' : t === len ? 'end' : ''} ${t === 45 || t === 90 || t === 105 ? 'half' : ''}`} style={{ left: pct(t) }}>{t === 45 ? 'HZ' : `${t}'`}</em>)}
       </div>
     </div>
   );
