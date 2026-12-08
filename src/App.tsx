@@ -14,6 +14,8 @@ import { setDisplayYear, setWagePeriod } from './ui/format';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { lazyNamed } from './ui/lazyNamed';
 import { installClickSound } from './ui/clickSound';
+import { syncAchievementsToSteam } from './ui/achievements';
+import { pullWorkshop } from './data/dataset/workshop';
 import { installEllipsisTitles } from './ui/ellipsisTitle';
 import { installTitleTips } from './ui/titleTips';
 import { installStableTables } from './ui/stableTables';
@@ -69,6 +71,9 @@ export default function App() {
   // Speichert der Editor (anderes Fenster) einen Datensatz oder wechselt den aktiven, neu einlesen.
   useEffect(() => {
     hydrateDatasets().then(rerender).catch(() => {});
+    // Steam (nur Desktop mit Steam, sonst nichts): Erfolge nachtragen, abonnierte Workshop-Datensätze holen.
+    syncAchievementsToSteam();
+    void pullWorkshop().catch(() => {});
     return onDatasetsChanged(() => { hydrateDatasets().then(rerender).catch(() => {}); });
   }, [rerender]);
 

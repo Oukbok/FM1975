@@ -320,3 +320,11 @@ Keine eigenen Bilder: Kopf = `prematch/stadium/<epoche>-<typ>.webp` (Stadion des
 **Vorhanden** (7.12.2026, PR „Torfotos“): alle 126 (6 Epochen × 7 Torarten × 3, `_01`–`_03`). Torart steht seit diesem PR im gespeicherten Tor-Ereignis (`MatchEventExt.how`, aus der Chance in `engine/match/finish.ts` `goalHow`); `goalPhoto` (data/pressPhotos.ts) wählt danach, Feldtore ohne erkannte Art (alte Spielstände, „Torschuss“) mischen Abstauber/Konter/Distanz. Fehlt für eine Epoche ein Torfoto, greift weiter `motifsFor` (allgemeine Pressefotos). Weitere Fassungen als `_04` … ablegen, danach `node scripts/photo-index.mjs`.
 
 Rasen-Hintergrund des Spielberichts: `report/grass.webp` (von Pascal geliefert, Rasen C; Alternativen A/B/D im Projektordner `report-grass/`), über das Token `--report-grass` in `00-base.css` austauschbar.
+
+## Steam-Erfolge (12/2026) – für die Steam-Seite, im Spiel nicht nötig
+Im Spiel zeigen die Erfolge schlichte Linien-Symbole (Pokal/Schloss). Steam verlangt je Erfolg zwei Bilder.
+| Datei | Motiv | Größe | Einsatz |
+|---|---|---|---|
+| `steam/achievements/<API_NAME>.jpg` | Symbol des Erfolgs (z. B. Pokal, Aufstiegspfeil, Kalenderblatt 2000) im Look der Taktiktafel: Navy, Creme, Salbeigrün, keine Schrift | 256×256 | Steamworks › Stats & Achievements, „Achieved“ |
+| `steam/achievements/<API_NAME>_locked.jpg` | dasselbe in Graustufen | 256×256 | „Unachieved“ |
+Liste der API-Namen: `node scripts/run-ts.mjs scripts/steam-achievements.ts` (28 Erfolge). Gezeichneter Ersatz: keiner nötig (nur Steam).

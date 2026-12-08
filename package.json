@@ -21,6 +21,8 @@
     "test:stalechunks": "node scripts/build.mjs && node tests/stale-chunks.mjs && node tests/poisoned-chunk.mjs",
     "test:desktop": "node tests/desktop-test.mjs",
     "test:userdir": "node tests/desktop-userdir-test.mjs",
+    "test:steam": "node tests/steam-test.mjs",
+    "test:achievements": "node scripts/run-ts.mjs tests/achievements-test.ts",
     "test:images": "node tests/image-assets-check.mjs",
     "test:editor": "node scripts/build.mjs && node tests/editor-ui.mjs && node tests/editor-qol.mjs && node tests/dataset-lib.mjs",
     "test:business": "node scripts/run-ts.mjs tests/club-business-test.ts",

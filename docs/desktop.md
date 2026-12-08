@@ -123,10 +123,10 @@ Ein Patch ist immer ein vollständiger neuer Build; Steam verteilt davon nur die
 Spielstände liegen außerhalb des Programmordners und bleiben bei Updates und Neuinstallation erhalten
 (Installer: `deleteAppDataOnUninstall: false`).
 
-## Steam anbinden (noch nicht eingebaut)
-- **Steamworks**: App-ID anlegen; `steamworks.js` (oder `greenworks`) nur im Hauptprozess `desktop/main.cjs`
-  laden, `steam_appid.txt` neben die .exe (nur für Tests außerhalb von Steam). Erst damit: Start über Steam,
-  Erfolge, Overlay (für das Overlay in Electron `--in-process-gpu`/`disable-direct-composition` prüfen). Neue
+## Steam anbinden
+- **Steamworks** (eingebaut 12/2026, aus bis zur App-ID): `desktop/steam.cjs` mit `steamworks.js` – Start über
+  Steam, Overlay (`electronEnableSteamOverlay` setzt `in-process-gpu`/`disable-direct-composition`), Erfolge,
+  Workshop für Datensätze. App-ID in `desktop/steam.json` eintragen; alles Weitere in `docs/steam.md`. Neue
   Funktionen fürs Spiel wie gehabt über `preload.cjs` + `ipcMain` + `DesktopApi`.
 - **Depots**: je eines für Windows (`desktop/release/win-unpacked`) und Linux (`desktop/release/linux-unpacked`);
   hochladen mit `steamcmd` + `app_build.vdf`/`depot_build_*.vdf` (z. B. Ordner `desktop/steam/`, Zugangsdaten

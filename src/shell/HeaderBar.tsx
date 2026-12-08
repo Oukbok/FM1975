@@ -15,7 +15,7 @@ import { natName } from '../game/national/nationalGame';
 import type { AppSettings } from '../engine/save';
 
 export interface HeaderMenu {
-  settings: () => void; wiki: () => void;
+  settings: () => void; wiki: () => void; achievements: () => void;
   save: () => void; load: () => void; exit: () => void;
   /** Ironman (game/ironman.ts): kein Laden, Verlassen speichert selbst. */
   ironman?: boolean;
@@ -113,6 +113,7 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
             <div className="menu-dropdown" role="menu">
               <button className="menu-dd-item" role="menuitem" onClick={pick(menu.settings)}><Icon name="settings" /> <span>Einstellungen</span></button>
               <button className="menu-dd-item" role="menuitem" onClick={pick(menu.wiki)}><Icon name="wiki" /> <span>Wiki / Spielhilfe</span></button>
+              <button className="menu-dd-item" role="menuitem" onClick={pick(menu.achievements)}><Icon name="trophy" /> <span>Erfolge</span></button>
               <div className="menu-dd-sep" />
               <button className="menu-dd-item" role="menuitem" onClick={pick(menu.save)}><Icon name="save" /> <span>Speichern</span></button>
               {!menu.ironman && <button className="menu-dd-item" role="menuitem" onClick={pick(menu.load)}><Icon name="loadGame" /> <span>Laden</span></button>}

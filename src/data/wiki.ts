@@ -21,6 +21,7 @@ import { DAY_SHORT_DE, type Kickoff } from './matchTimes/types';
 const slotsDe = (l: Kickoff[] | undefined): string => (l ?? []).map((k) => `${DAY_SHORT_DE[k.day]} ${k.time}${k.weight && k.weight !== 1 ? ` ×${k.weight}` : ''}`).join(', ') || '–';
 import { LOAN_SOURCES } from './loanRules';
 import { SIDELINE_WIKI } from './wikiSideline';
+import { ACHIEVEMENTS_WIKI } from './wikiAchievements';
 import { PRESSCONF_WIKI } from './wikiPressConf';
 import { ALBUM_WIKI, FAMILIES_WIKI, GENERATIONS_WIKI, MUSEUM_WIKI } from './wikiLegacy';
 import { RELEGATION_WIKI } from './wikiRelegation';
@@ -1877,6 +1878,7 @@ Der Kommentar wird aus einer Grammatik mit vielen ineinander verschachtelten Bau
   PLAYER_INSTR_WIKI,
   OPP_FOCUS_WIKI,
   SIDELINE_WIKI,
+  ACHIEVEMENTS_WIKI,
   PRESSCONF_WIKI,
   FAMILIES_WIKI,
   ALBUM_WIKI,
