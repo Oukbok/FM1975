@@ -1,6 +1,7 @@
 // Screenshots der Vorschau „Nächstes Spiel“ (screens/prematch/) bei 1920×1080 und 1366×768.
 //   npm run build && node tests/prematch-shots.mjs [ordner] [präfix]
-//   Standard: Vorlage „Test 10 Jahre“ (Liga heim/auswärts, Pokal, Europapokal 1978/79); SAVE=… für spätere Epochen.
+//   Standard: Vorlage „Test 10 Jahre“ (Liga heim/auswärts, Pokal, Europapokal 1978/79); SAVE=… für spätere Epochen,
+//   TPL=25|50 lädt die große Test-Vorlage über Spiel laden › Test-Vorlagen. Öffnet je Bild auch den Gegnerbericht.
 //   MAX=… = höchstens so viele eigene Spiele durchlaufen (Standard 14).
 // Prüft: kein Überlauf/Scrollen im Fenster, Knöpfe sichtbar, Simulieren startet den Spielbericht, JS-Fehler.
 import { createServer } from 'node:http';
@@ -26,12 +27,20 @@ const errors = [];
 page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
-const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
-await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
-await page.reload();
-await page.click('text=Spiel laden');
-await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
-await page.waitForTimeout(1500);
+if (process.env.TPL) {
+  // Große Vorlagen passen nicht in localStorage: über Spiel laden › Test-Vorlagen (TPL=25|50).
+  await page.click('text=Spiel laden');
+  await page.click(`.svb-row:has-text("Test ${process.env.TPL} Jahre") button:has-text("Laden")`);
+  await page.waitForSelector('.hd-nav-item', { timeout: 180000 });
+  await page.waitForTimeout(1500);
+} else {
+  const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
+  await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
+  await page.reload();
+  await page.click('text=Spiel laden');
+  await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+  await page.waitForTimeout(1500);
+}
 
 /** Überläufe im Fenster melden (Bereiche, die abgeschnitten werden oder scrollen müssten). */
 async function check(name) {
@@ -64,6 +73,22 @@ async function shoot(name) {
   await check(`${name}@1366`);
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.waitForTimeout(300);
+  // Gegnerbericht (game/oppReport.ts): Blatt öffnen, Bild, Esc schließt nur das Blatt.
+  if (await page.locator('.pm-report-btn').count()) {
+    await page.click('.pm-report-btn');
+    await page.waitForTimeout(400);
+    if (!(await page.locator('.pmr').count())) errors.push(`${name}: Gegnerbericht öffnet nicht`);
+    await page.screenshot({ path: `${outDir}/${prefix}_${name}_bericht.png` });
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${outDir}/${prefix}_${name}_bericht_1366.png` });
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.waitForTimeout(300);
+    console.log(`${name} Gegnerbericht: ${(await page.locator('.pmr-kind').innerText()).trim()}`);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    if (await page.locator('.pmr').count()) errors.push(`${name}: Esc schließt den Gegnerbericht nicht`);
+    if (!(await page.locator('.pm-root').count())) errors.push(`${name}: Esc im Gegnerbericht schließt die ganze Vorschau`);
+  } else errors.push(`${name}: Knopf „Gegnerbericht“ fehlt`);
 }
 
 const seen = new Set();

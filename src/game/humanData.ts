@@ -22,6 +22,10 @@ export interface HumanBundle {
   tacticBase?: TacticBase;
   /** Häufigkeit der Pressekonferenzen/Interviews (game/pressConf/freq.ts). Fehlt = „occasional“ (alte Stände). */
   pressFreq?: 'off' | 'occasional' | 'frequent';
+  /** Sommertourneen und Weihnachtsfeiern (game/clubTrips.ts), höchstens 60 Einträge. */
+  trips?: import('./clubTrips').TripLog[];
+  /** Aufgaben, die der Stab übernimmt (game/delegation.ts). Fehlt = alles selbst (alte Stände). */
+  delegate?: Partial<Record<import('./delegation').DelegTask, import('./delegation').DelegMode>>;
 }
 
 /** Grundidee der Taktik eines Menschen (nur für den Verein `clubId`). */

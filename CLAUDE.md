@@ -28,10 +28,10 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - Verhandlungstisch: Verein, Spieler, Mitarbeiter, Sponsor → `docs/systems/negotiation.md`
 - Spielerberater: Personen mit Charakter/Provision/Verhältnis zu dir (je Manager gebündelt), Pool je Epoche bis zu Superberatern, Angebote im Newscenter, Beraterwechsel im Spielergespräch (`game/agents.ts`, `agentOffers.ts`, `agentTalk.ts`) → `docs/systems/agents.md`
 - Finanzen: Werbung, Catering, Fanartikel, Kartenverkauf, Kredite/Bilanz/Börse, Saisonbudget, Geld-Regeln/Gehälter → `docs/systems/finance.md`
-- Presse, Fotos, Vorschau & Spielbericht: Presse, eigene Spielerfotos, Vorschau „Nächstes Spiel“, Spielbericht, Pressekonferenzen (Risiko-System, `game/pressConf/`) → `docs/systems/media.md`
+- Presse, Fotos, Vorschau & Spielbericht: Presse, eigene Spielerfotos, Vorschau „Nächstes Spiel“, Spielbericht, Pressekonferenzen (Risiko-System, `game/pressConf/`), Gegnerbericht je Epoche (`game/oppReport.ts`) → `docs/systems/media.md`
 - Wissenssystem: Kenntnis/Spannen fremder Spieler, Potenzial-Kenntnis des eigenen Kaders → `docs/systems/knowledge.md`
 - Spielerwerte 2.0 (Umbau 12/2026): Paradewerte/Deckel, Aufwertung nach Gründen, Fuß nur im Spiel, Spielertyp, Kaderstatus, doppelte Systeme, offene Teile → `docs/systems/players.md`
-- Verletzungen & Medizin: Katalog echter Diagnosen mit Quellen, Häufigkeit wie in den Studien, Behandlung je Epoche, Rückfälle, Arzt-Entscheidungen → `docs/systems/injuries.md`
+- Verletzungen & Medizin: Katalog echter Diagnosen mit Quellen, Häufigkeit wie in den Studien, Behandlung je Epoche, Rückfälle, Arzt-Entscheidungen, Medizincheck vor Transfers (`game/medicalCheck.ts`) → `docs/systems/injuries.md`
 - Spielerentwicklung: Training wöchentlich direkt auf die Werte (`engine/attrTraining.ts`), Auf-/Abwertungsrunden nur mit Ereignissen (`engine/ratingEvents.ts`, `game/ratingRounds.ts`), Teambonus, Harmonie, Erfahrung, Alterskurven, Charakter, verdeckte Werte → `docs/systems/development.md`
 - Ehrungen & Erfolge: Die Besten der Saison, Kristallstern, weitere Auszeichnungen, Vitrine, Vereinsauszeichnungen, ehemalige Spieler (eingefrorene Profile nach dem Karriereende), Sammelalbum (Daten je Mensch in `game.humans`, `game/humanData.ts`), Museum mit Erinnerungsstücken → `docs/systems/awards.md`
 - Fans, Rivalitäten & Fanszene: Rivalitäten aus der Spielgeschichte, Fanszene je Epoche, Publikumslieblinge/Identifikationsfigur → `docs/systems/fans.md`
@@ -44,7 +44,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - `src/components/` – wiederverwendbar: Icon, ClubCrest (Wappenbilder werden einmal je Bild auf den sichtbaren Bereich zugeschnitten und mittig gesetzt – `ui/crestTrim.ts` `useCenteredCrest`, Wunsch Pascal: schmale Wappen nicht verschoben; KI-Wappen `images/crests/ai/<land>/<slug>.webp` über `data/aiCrestLookup.ts`, Import `scripts/crests-import.py`, Test `npm run test:crests`), PlayerAvatar, PlayerModal, ClubModal, LineupView, TacticsView, JerseySVG (nur noch Rückfall ohne WebGL), ClubEditorModal.
 - Komponenten & Profile: Trikots, Rechtsklick-Menü, Spieler-Infokarte, Vereinsprofil, Länderprofil, Spielerprofil, Profile als eigene Seite (`ui/profilePage.ts`, aus dem Verhandlungstisch mit Leiste) → `docs/systems/components.md`
 - Aufstellung, Taktik & Spieltag: Formationen, Spielplan, Gegner, Aufstellung/Taktik, Einzelanweisungen → `docs/systems/matchday.md`
-- Mitarbeiter: Mitarbeiter wie Spieler, Stäbe aller Vereine, Welt-Cheftrainer, Abwerben → `docs/systems/staff.md`
+- Mitarbeiter: Mitarbeiter wie Spieler, Stäbe aller Vereine, Welt-Cheftrainer, Abwerben, Aufgaben an den Stab übertragen (`game/delegation.ts`, Test `npm run test:delegation`) → `docs/systems/staff.md`
 - Namen & Gesichter: Herkünfte, Namen je Jahrgang, Ethnie, Gesichtsbilder → `docs/systems/names.md`
 - Starspieler & Weltspitze: Starspieler, Maßstab Weltspitze, echte Kader ab 2022 (Kaderspieler `data/legends/squads/`, Stärke je Saison, Test `npm run test:squads`) → `docs/systems/stars.md`
 - `src/types/index.ts` – alle zentralen Typen (`Club`, `Player`, `ClubFinances` …). Groß: gezielt per grep lesen.
@@ -55,6 +55,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 
 ## Desktop-Fassung (Electron, Ordner `desktop/` – Windows + Linux/Steam Deck, Ziel Steam)
 - Electron-Hülle für Windows/Linux/Steam Deck; Spielstände als Dateien, Version aus `package.json`. Anleitung `docs/desktop.md`, Überblick → `docs/systems/desktop.md`.
+- Steam (vorbereitet, aus bis zur App-ID in `desktop/steam.json`): Erfolge (`game/achievements/`, Startbildschirm/Zahnrad › Erfolge) und Workshop für Datensätze (Editor › Datensätze) → `docs/steam.md`.
 
 ## Feste Vorgaben von Pascal
 - **Ordner und Dateinamen auf Englisch** (neue Ordner/Dateien nur englisch; IDs/Schlüssel in Code und Spielständen bleiben deutsch). Details → `docs/systems/rules.md`.

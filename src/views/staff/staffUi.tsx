@@ -7,7 +7,7 @@ import { STAFF_ROLES, staffAvailable } from '../../data/staff';
 import { KINDS } from '../../engine/staffGen';
 import type { StaffMember } from '../../engine/staffPeople';
 import {
-  COACH_SKILLS, type CoachSkill, roleFit, ROLE_SKILLS, SKILL_LABEL, staffLevel, TEAM_ROLES, TEAM_ROLE_IDS,
+  COACH_SKILLS, type CoachSkill, roleFit, ROLE_SKILLS, SKILL_LABEL, TEAM_ROLES, TEAM_ROLE_IDS,
 } from '../../engine/staffSkills';
 import { vBar } from '../../ui/format';
 
@@ -43,11 +43,11 @@ export function LevelBar({ v, mark }: { v: number; mark?: number | null }) {
   );
 }
 
-export const fitLevel = (m: StaffMember, roleId: string): number => staffLevel(roleFit(m.skills, roleId, m.quality));
+export const fitLevel = (m: StaffMember, roleId: string): number => Math.round(roleFit(m.skills, roleId, m.quality));
 /** Wie viel Luft nach oben eine Person in einer Stelle hat (Punkte auf der Stärke-Skala). */
 export function growthRoom(m: StaffMember, roleId: string): number {
   if (!m.pot) return 0;
-  return Math.max(0, staffLevel(roleFit(m.pot, roleId, m.quality)) - fitLevel(m, roleId));
+  return Math.max(0, Math.round(roleFit(m.pot, roleId, m.quality)) - fitLevel(m, roleId));
 }
 export function growthWord(m: StaffMember, roleId: string): string {
   const d = growthRoom(m, roleId);
@@ -68,7 +68,7 @@ export function originText(m: StaffMember, long = false): string {
 /** Die stärksten Fähigkeiten als Kurztext („Taktik 84 · Führung 80“). */
 export function topSkills(m: StaffMember, n = 3): { k: CoachSkill; v: number }[] {
   const s = m.skills ?? {};
-  return COACH_SKILLS.map((k) => ({ k, v: staffLevel(s[k] ?? 1) })).sort((a, b) => b.v - a.v).slice(0, n);
+  return COACH_SKILLS.map((k) => ({ k, v: Math.round(s[k] ?? 1) })).sort((a, b) => b.v - a.v).slice(0, n);
 }
 export const topSkillsText = (m: StaffMember, n = 3): string => topSkills(m, n).map((x) => `${SKILL_LABEL[x.k]} ${x.v}`).join(' · ');
 

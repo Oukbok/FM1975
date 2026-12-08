@@ -21,6 +21,7 @@ import { DAY_SHORT_DE, type Kickoff } from './matchTimes/types';
 const slotsDe = (l: Kickoff[] | undefined): string => (l ?? []).map((k) => `${DAY_SHORT_DE[k.day]} ${k.time}${k.weight && k.weight !== 1 ? ` ×${k.weight}` : ''}`).join(', ') || '–';
 import { LOAN_SOURCES } from './loanRules';
 import { SIDELINE_WIKI } from './wikiSideline';
+import { ACHIEVEMENTS_WIKI } from './wikiAchievements';
 import { PRESSCONF_WIKI } from './wikiPressConf';
 import { ALBUM_WIKI, FAMILIES_WIKI, GENERATIONS_WIKI, MUSEUM_WIKI } from './wikiLegacy';
 import { RELEGATION_WIKI } from './wikiRelegation';
@@ -28,6 +29,7 @@ import { CLUB_NAMES_WIKI } from './wikiClubNames';
 import { OPP_FOCUS_WIKI, PLAYER_INSTR_WIKI } from './wikiTacticInstr';
 import { formationTableMd } from './formationAdvice';
 import { HARMONY_WIKI } from './wikiHarmony';
+import { DELEGATION_WIKI } from './wikiDelegation';
 import { ROLES_WIKI } from './wikiRoles';
 import { AI_JUDGEMENT_WIKI, INVESTORS_WIKI } from './wikiInvestors';
 
@@ -948,7 +950,7 @@ Kategorien: transfer, injury, match, board, contract, training, media, general.
     keywords: ['speichern', 'laden', 'save', 'load', 'slot', 'startbildschirm', 'menü', 'einstellungen', 'manager', 'neues spiel', 'vereinswahl', 'liga wählen'],
     body: `## Startbildschirm
 Beim Start erscheint ein Menü mit:
-- **Neues Spiel** – Spielstart in sieben Schritten: Charakter, Realismus, Epoche (Startjahr mit Regeln der Zeit), Land, Verein (mit Karrieremodus, optional Nationalteam oder nur Nationaltrainer ohne Verein), Feinschliff, Anpfiff. Das Spieltempo (800 ms je Tag) stellst du im Spiel unter Einstellungen ein.
+- **Neues Spiel** – Spielstart in sieben Schritten: Epoche (zuerst das Startjahr mit Regeln der Zeit – danach richten sich Geburtsjahr und Vereinsauswahl), Charakter, Realismus, Land, Verein (mit Karrieremodus, optional Nationalteam oder nur Nationaltrainer ohne Verein), Feinschliff, Anpfiff. Das Spieltempo (800 ms je Tag) stellst du im Spiel unter Einstellungen ein.
 - **Spiel laden** – vorhandene Speicherstände mit Vorschau (Verein, Manager, Datum).
 - **Einstellungen** – ein Fenster mit vier Reitern: **Spielablauf** (Spieltempo, automatisch speichern, Zufallsereignisse, Gehälter, Hallen-Qualifikation), **Fenster & Shows** (Briefing, Vorschau, Spielbericht, Auslosung, Halle, Ehrungen, Bewertungsrunde samt Tempo), **Textmodus** (Lesetempo, Spannung, automatische Wechsel, wann das Spiel anhält) und **Anzeige & Ton** (Tischplatte, Auflösung, Skalierung, Schrift, Klickgeräusch). „Standardwerte“ setzt alles zurück, gespeichert wird erst mit „Speichern“.
 - **Spiel verlassen** – schließt/entkoppelt die laufende Partie.
@@ -956,7 +958,7 @@ Beim Start erscheint ein Menü mit:
 ## Neues Spiel in sieben Schritten
 1. **Charakter:** Vor- und Nachname, Geburtsdatum (Alter am 1. Juli des Startjahres), Herkunft (Nationalität, optional eine zweite), **Aussehen** (Gesicht würfeln, mit Pfeilen zu früheren Gesichtern zurück – ein Charakter-Editor folgt), **Werdegang** mit deinem Ruf zu Beginn (Trainer-Legende +8, Ex-Profi +3, Taktik-Fuchs ±0, Newcomer −5) und deine Spielidee. **Herzensverein** und **„Niemals trainieren würde ich“** sind Profilangaben; den „Niemals“-Verein bietet dir im Karrieremodus keiner an.
 2. **Realismus:** Historisch, **Lebendige Geschichte** (Standard) oder Frei – und ob nur die Ligen oder Ligen und Vereine der Geschichte folgen (Artikel „Realismus: Historisch, Lebendige Geschichte, Frei“).
-3. **Epoche:** das Startjahr (1975–2027) mit Bild und Text der Epoche, den Regeln der Saison im Heimatland (Punkte je Sieg, Auswechslungen, Ausländerregel, Vertragsende mit/ohne Ablöse, Rückpassregel, Währung, geteiltes Deutschland) und „Was dich erwartet“ aus der Chronik.
+3. **Epoche:** das Startjahr (1975–2027) mit Bild und Text der Epoche, den Regeln der Saison im Heimatland (Punkte je Sieg, Auswechslungen, Ausländerregel, Vertragsende mit/ohne Ablöse, Rückpassregel, Währung, geteiltes Deutschland) und „Was dich erwartet“ aus der Chronik. Unten wählst du den **Spielmodus**: Normal oder **Ironman** (ein Spielstand, kein Neuladen, Artikel „Ironman-Modus“).
 4. **Land:** alle spielbaren Länder des Startjahres nach Ligaruf; rechts das gewählte Land mit Ligaruf, Ligensystem, Währung und Regeln (bei mehreren Datensätzen auch die Wahl des Datensatzes). Eine Simulationstiefe gibt es nicht: Alle Länder spielen Spieltag für Spieltag, deine Liga Minute für Minute – das kostet auch auf schwachen Rechnern nur Millisekunden je Tag.
 5. **Verein:** oben **Verein wählen** (du suchst ihn selbst aus), **Karriere von unten** (drei Angebote schwächerer Vereine: einer aus dem unteren Drittel der 1. Liga und zwei Zweitligisten aus der oberen Hälfte – bis 1980 je einer aus Nord und Süd; ohne wählbare 2. Liga drei Vereine der 1. Liga) oder **Nur Nationaltrainer** (ohne Verein: du betreust nur eine Nationalmannschaft – Menü Zentrale, Nationalteam, Beobachten, Wettbewerbe, Privat; der Vereinsfußball läuft ohne dich weiter, ein Saison-Briefing gibt es dann nicht; endet deine Amtszeit, meldet sich nach zwei Wochen ein anderer Verband), daneben der Schalter **Zusätzlich Nationaltrainer**. Darunter Liga (in Deutschland je nach Epoche auch Oberliga Nordost, Regionalligen und 3. Liga, im Ausland bei den stärksten Ländern die 3. und 4. Ebene – dort bekommen beim Start alle Vereine der Liga volle Kader), Vereine der Liga (sortierbar nach Stärke, Name, Region) und die große Vorschau mit Wappen, Trikots, Stadion, Ansehen, Finanzkraft, geschätzter Kaderstärke, Ziel des Vorstands und Rivalen. Kaderstärke und Ziel sind **Einschätzungen** – die echten Kader entstehen beim Start. Mit Nationaltrainer folgt der Schritt **Nationalteam**.
 6. **Feinschliff:** Schwierigkeit (gilt nur für die Startbedingungen deines Vereins: Leicht 25 % mehr Startguthaben und +10 Vertrauen des Vorstands, Schwer 20 % weniger und −10 – auf den weiteren Spielverlauf hat sie keinen Einfluss), Starspieler, Verletzungen, Privatleben, Saison-Briefing und Auftakt-Animation. Das **Spieltempo** ist nicht wählbar – jedes Spiel beginnt mit 800 ms je Tag, ändern kannst du es im Spiel unter Einstellungen.
@@ -971,6 +973,30 @@ Beim Start erscheint ein Menü mit:
 - Globale Einstellungen werden getrennt vom Spielstand gespeichert.`,
   },
 
+  {
+    id: 'ironman',
+    category: 'save',
+    title: 'Ironman-Modus',
+    keywords: ['ironman', 'eisenmann', 'ein spielstand', 'kein neuladen', 'neu laden', 'hardcore', 'speichern', 'laden', 'autosave', 'spielstart'],
+    body: `## Was ist Ironman?
+Ironman wählst du **gleich am Anfang des Spielstarts**. Die Partie hat dann **einen einzigen Spielstand**, den das Spiel selbst schreibt. **Neu laden gibt es nicht:** Jede Entscheidung, jeder Transfer und jedes Ergebnis bleibt, wie es gekommen ist. Später lässt sich Ironman nicht mehr ein- oder ausschalten.
+
+## Wann gespeichert wird
+- gleich nach dem Spielstart,
+- **jeden Montag** im Spiel,
+- **vor dem Anpfiff** eines eigenen Spiels im Textmodus und **direkt nach jedem eigenen Spiel**,
+- am Saisonende (auch wenn „Automatisch speichern“ aus ist),
+- beim Verlassen über *Hauptmenü* oder *Spiel beenden*.
+
+*Speichern* im Zahnrad-Menü schreibt sofort an denselben Platz, ein Fenster mit weiteren Spielständen gibt es nicht. *Laden* fehlt im laufenden Spiel.
+
+## Kein zweiter Versuch
+Schließt du das Spiel, während ein eigenes Spiel im Textmodus läuft, wird es beim nächsten Laden **zu Ende simuliert**. Eine Nachricht im Newscenter sagt dir, was passiert ist; das Ergebnis steht im Spielbericht.
+Endet die Amtszeit (Abstieg aus der untersten Liga), gibt es kein *Letzten Spielstand laden*.
+
+## Spielstände
+Ironman-Stände tragen in *Spiel laden* das Etikett **Ironman**. Weiterspielen geht wie gewohnt über den Startbildschirm. Andere Partien können einen Ironman-Stand nicht überschreiben; löschen kannst du ihn.`,
+  },
   {
     id: 'league-system',
     category: 'save',
@@ -1020,7 +1046,7 @@ Die Zahlen folgen denselben Regeln wie der Saisonwechsel – was hier steht, pas
     title: 'Startjahr, Länder & Weltdaten',
     keywords: ['startjahr', 'start', 'jahr', 'länder', 'land', 'heimatland', 'england', 'italien', 'spanien', 'weltdaten', 'editor', 'simulation', 'spiel für spiel', 'hintergrund', 'echte vereine', 'untere liga', '3. liga', '4. liga', 'ausland'],
     body: `## Startjahr, Länder & Weltdaten
-Im Assistenten „Neues Spiel“ wählst du im Schritt **Epoche** das **Startjahr** (1975 bis 2027, Standard 1975) – dort stehen auch die wichtigsten Regeln der Saison (Punkte, Auswechslungen, Ausländerregel, Bosman, Rückpassregel, Währung, DDR) und was in den Jahren danach kommt. Das Heimatland wählst du im Schritt danach. Die Welt entsteht dann so, wie sie in dieser Saison war:
+Im Assistenten „Neues Spiel“ wählst du gleich im ersten Schritt **Epoche** das **Startjahr** (1975 bis 2027, Standard 1975) – dort stehen auch die wichtigsten Regeln der Saison (Punkte, Auswechslungen, Ausländerregel, Bosman, Rückpassregel, Währung, DDR) und was in den Jahren danach kommt. Das Heimatland wählst du im Schritt danach. Die Welt entsteht dann so, wie sie in dieser Saison war:
 - **Nach 2025/26:** Die echten Daten reichen bis zur Saison 2025/26. Für 2026/27 und 2027/28 schreibt das Spiel die Ligen fort: Tabelle aus der Stärke der letzten zehn Jahre mit etwas Zufall, Auf- und Abstieg und Europapokal-Plätze in der Zahl der letzten echten Saison.
 - **Ligen:** Zusammensetzung der 1. und 2. Liga aus den Weltdaten (echte Vereine mit verfremdeten Namen: Stadt, bei mehreren Vereinen einer Stadt plus Farbe). Fehlt eine Saison, nimmt das Spiel die nächstgelegene bzw. die Vereine von 1975.
 - **Struktur und Regeln der Epoche:** in Deutschland die Ligareformen bis zum Startjahr (eingleisige 2. Liga, Regionalligen, 3. Liga), die DDR bis 1990/91, Punkteregel des Landes, Währung, Europapokal-Format und die echten Europapokal-Teilnehmer der Saison.
@@ -1129,6 +1155,47 @@ Die Behandlung hängt vom Jahr ab:
 - **Früher zurückholen:** Bei langen Ausfällen fragt er kurz vor Ende der Reha, ob der Spieler früher zurück soll – das spart Tage, macht einen Rückfall aber fast doppelt so wahrscheinlich.
 - Medizinisches Personal, Mediziner im Trainerteam und das Reha-Zentrum senken das Risiko und verkürzen die Reha.
 - Im Spielerprofil (Reiter **Details**) stehen Diagnose, Behandlung, Rückkehr und Rückfallgefahr sowie alle Verletzungen der Karriere.`,
+  },
+  {
+    id: 'medical-check',
+    category: 'condition',
+    title: 'Medizincheck vor dem Transfer',
+    keywords: ['medizincheck', 'medizinischer test', 'transfer', 'arzt', 'mrt', 'kernspin', 'röntgen', 'rückfall', 'verletzungsanfällig', 'ablöse nachverhandeln'],
+    body: `## Wann
+Hast du dich mit dem abgebenden Verein auf die Ablöse geeinigt, untersucht dein medizinischer Stab den Spieler, bevor du mit ihm über den Vertrag sprichst (bei ablösefreien Wechseln gleich zu Beginn). Am Verhandlungstisch ist das der Schritt **Medizincheck** zwischen „Verein“ und „Spieler“.
+
+## Was der Arzt findet
+Wie gründlich untersucht wird, hängt von der Zeit ab:
+| Zeit | Untersuchung |
+|---|---|
+| 1975–1982 | Der Vereinsarzt schaut kurz drauf: abhören, Blutdruck, Gelenke abtasten. |
+| 1983–1999 | Gründliche Untersuchung mit Röntgen und Ultraschall. |
+| 2000–2011 | Kernspintomografie (MRT) der belasteten Gelenke, Laktattest. |
+| ab 2012 | Komplettcheck: MRT, Herzultraschall und EKG, Bewegungsanalyse, Krankenakte. |
+Ab 2000 braucht die volle Technik einen eigenen **Mannschaftsarzt**, sonst untersucht eine Klinik eine Stufe einfacher. Das Fachwissen **Medizin** deines Stabs macht jede Stufe etwas treffsicherer.
+
+Eine aktuelle Verletzung sieht jeder Arzt. Was nicht ausgeheilt ist (ein drohender Rückfall), ein schwerer Folgeschaden und die verdeckte **Verletzungsanfälligkeit** findet 1975 kaum jemand, heute fast immer. Übersehenes bleibt im Spieler – es kann dich später erwischen.
+
+## Deine Entscheidung
+- **Weiter zum Spielergespräch:** Der Transfer läuft normal weiter.
+- **Ablöse nachverhandeln:** Nur bei bedenklichem Befund, ein Versuch. Je nach Schwere senkt der Verein die Ablöse um 12 oder 25 % – harte Verhandler lehnen eher ab.
+- **Transfer abbrechen:** Das Gespräch endet.`,
+  },
+  {
+    id: 'opponent-report',
+    category: 'tactics',
+    title: 'Gegnerbericht',
+    keywords: ['gegnerbericht', 'gegner', 'scout', 'gegnerbeobachter', 'videoanalyse', 'videoanalyst', 'datenanalyst', 'spielanalyst', 'nächstes spiel', 'vorschau'],
+    body: `## Wo
+In der Vorschau **Nächstes Spiel** öffnet der Knopf **Gegnerbericht** ein Blatt über den kommenden Gegner. Esc oder „Zurück zur Vorschau“ schließt es wieder.
+
+## Was drinsteht – je nach Zeit und Stab
+| Bericht | Wann | Inhalt |
+|---|---|---|
+| Notiz von der Tribüne | bis 1992 (und später ohne Analysten) | Ein Spiel gesehen (mit Gegnerbeobachter zwei). Formation nur „vermutlich“, zwei gefährliche Spieler in Worten, Spielweise. Mit Gegnerbeobachter auch die Schwachstelle. |
+| Videoanalyse | ab 1993 mit Videoanalyst oder Spielanalyst | Drei bis vier Spiele auf Video: sichere Formation, Stärken der drei gefährlichsten Spieler, Schwachstelle, Standards, Empfehlung. |
+| Datenbericht | ab 2013 mit Datenanalyst oder Spielanalyst | Dazu Zahlen: Pressinghöhe, Abwehrlinie in Metern, Flügelspiel, lange Bälle, Tore und Gegentore je Spiel, Saisonwerte der Spieler. |
+Das Fachwissen **Analyse** deines Stabs entscheidet, wie oft die Formation auf der Tribüne stimmt, wie genau die Zahlen sind und wie viel im Bericht steht. Der Bericht ist eine Hilfe für deine Aufstellung und Taktik, er verändert das Spiel selbst nicht.`,
   },
   {
     id: 'training-fitness',
@@ -1725,6 +1792,7 @@ Jede Mannschaft hat eine Taktik „im Kopf“: die Anweisungen, die sie eingeüb
 - KI-Vereine spielen sich genauso ein. Nach einem Trainerwechsel mit neuem Stil brauchen auch sie Zeit.`,
   },
   HARMONY_WIKI,
+  DELEGATION_WIKI,
   ROLES_WIKI,
   INVESTORS_WIKI,
   AI_JUDGEMENT_WIKI,
@@ -1762,7 +1830,7 @@ Erreicht der Vorlauf einen Tag mit einem Spiel deines Vereins (Liga, Pokal, Euro
 
 Unten rechts wählst du die Spielart:
 - **Simulieren:** Das Spiel wird sofort berechnet, danach öffnet sich der Spielbericht – ebenso nach einem Spiel im Textmodus, sobald du ihn schließt (dort mit allen gezeigten Tickerzeilen). Unter Einstellungen › Fenster & Shows › Spielbericht nach dem Spiel wählst du **Immer**, **Nur Pokale** (Pokal und Europapokal) oder **Nie** – der Bericht bleibt dann unter Aufstellung › Spielplan abrufbar. Eine Spielbericht-Nachricht im Newscenter gibt es nicht.
-- **Im Textmodus spielen:** Eine eigene Oberfläche ohne Menü. Du verfolgst das Spiel live und greifst ein.
+- **Textmodus:** Eine eigene Oberfläche ohne Menü. Du verfolgst das Spiel live und greifst ein.
 
 Hervorgehoben ist die zuletzt gewählte Art. Schließt du die Vorschau (Esc), öffnet der Knopf **Nächstes Spiel** oben rechts sie wieder. Mit **Diesen Bildschirm nicht wieder anzeigen** (auch unter Einstellungen umschaltbar) erscheinen stattdessen direkt oben rechts die zwei Knöpfe *Schnell simulieren* und *Textmodus*.
 
@@ -1810,6 +1878,7 @@ Der Kommentar wird aus einer Grammatik mit vielen ineinander verschachtelten Bau
   PLAYER_INSTR_WIKI,
   OPP_FOCUS_WIKI,
   SIDELINE_WIKI,
+  ACHIEVEMENTS_WIKI,
   PRESSCONF_WIKI,
   FAMILIES_WIKI,
   ALBUM_WIKI,
@@ -2236,11 +2305,13 @@ Eine Person ist nicht auf einen Beruf festgelegt. Jede **Stelle** gewichtet ande
 
 Richtwerte: ab 88 herausragend, ab 80 sehr gut, ab 72 gut, ab 62 ordentlich, ab 50 ausreichend, darunter ungeeignet.
 
+Die Zahl, die du siehst, ist genau der Wert, mit dem das Spiel rechnet – es gibt keine versteckte zweite Skala. Die Wirkung wächst dabei nicht gleichmäßig: Eine Kraft mit 84 bringt etwa doppelt so viel wie eine mit 65, und unter 50 kommt kaum noch etwas an. Lernen im Beruf geht in kleinen Schritten mit Nachkommastellen voran; angezeigt wird gerundet.
+
 ## Laufbahn
 - **Lernen im Beruf:** Jede Fähigkeit hat einen erreichbaren Höchststand. Wer angestellt ist, nähert sich ihm an – die Fähigkeiten der eigenen Stelle schneller, bei sportlichem Erfolg schneller, in jungen Jahren deutlich schneller als mit Mitte 50. Wer lange ohne Stelle ist, rostet ein; ab 60 lässt jeder nach.
 - **Aussicht:** „viel Luft nach oben“, „kann noch zulegen“ oder „ausgereift“ sagt, wie weit jemand in einer Stelle noch kommen kann. Bei eigenen Leuten zeigt ein Strich im Balken, wie weit die Fähigkeit reicht.
 - **Fortbildung** (drei Monatsgehälter, einmal im Jahr): bringt den Methodenstand auf heute und die Fähigkeiten der Stelle ein Stück voran.
-- **Methodenstand:** Nach acht Jahren ohne Fortbildung verliert die Arbeit spürbar an Wirkung.
+- **Methodenstand:** Nach acht Jahren ohne Fortbildung verliert die Arbeit spürbar an Wirkung: Jedes weitere Jahr kostet 2,5 % des Abstands über 49, höchstens ein gutes Drittel (Lernfreudige höchstens 5 %).
 - **Versetzen:** Eigene Leute kannst du auf eine andere, freie Stelle setzen – etwa den Jugendtrainer zum Co-Trainer befördern oder den Co-Trainer zum Cheftrainer. Das Gehalt sinkt dabei nie; verlangt die neue Stelle mehr, steigt es.
 - **Saisonende:** Du bekommst eine Übersicht, wessen Eignung sich verändert hat. Mit spätestens 69 ist Schluss.
 
@@ -4842,7 +4913,7 @@ Unter den Werbereglern zeigt der Bereich drei zusätzliche Karten des Finanzsyst
     id: 'calendar-overview',
     category: 'calendar',
     title: 'Kalender & planbare Aktivitäten',
-    keywords: ['kalender', 'monat', 'aktivität', 'trainingslager', 'freundschaftsspiel', 'teambuilding', 'planen', 'freie tage', 'kollision', 'kalenderstreifen', 'zeitlauf', 'pause', 'termine', 'liste', 'raster', 'saisonende', 'hallenturnier', 'trophäe', 'benefizspiel', 'abschiedsspiel', 'jugendsichtung', 'sichtungstag', 'sponsorentermin', 'fanclub', 'fanclubbesuche', 'karriereende', 'sättigung'],
+    keywords: ['kalender', 'monat', 'aktivität', 'trainingslager', 'freundschaftsspiel', 'teambuilding', 'planen', 'freie tage', 'kollision', 'kalenderstreifen', 'zeitlauf', 'pause', 'termine', 'liste', 'raster', 'saisonende', 'hallenturnier', 'trophäe', 'benefizspiel', 'abschiedsspiel', 'jugendsichtung', 'sichtungstag', 'sponsorentermin', 'fanclub', 'fanclubbesuche', 'karriereende', 'sättigung', 'sommertournee', 'tournee', 'asienreise', 'antrittsgeld', 'weihnachtsfeier', 'weihnachten'],
     body: `## Kalenderstreifen während des Zeitlaufs
 Einen festen Kalenderstreifen oben auf den Seiten gibt es nicht mehr – die Seiten nutzen die volle Höhe. Sobald du
 **Weiter** drückst (oder die **Leertaste**), blendet sich in der Bildschirmmitte ein Streifen mit **11 Tagen** ein:
@@ -4880,13 +4951,15 @@ Spiele und Spielfeste deiner **Jugendmannschaften**, **Vertragsenden** im Kader 
 
 **Ein Klick** auf einen Tag oder Termin springt zur passenden Seite: Spielplan, Pokal, International, Transfermarkt,
 Kader (Bewertung), Trainingslager, Halle, Auszeichnungen, Budget, Jugendwettbewerbe, Verträge oder Briefing.
-## Planen: acht Kacheln
-Rechts neben dem Kalender liegen acht Kacheln mit Foto: **Freundschaftsspiel**, **Trainingslager**, **Teambuilding**,
-**Benefizspiel**, **Abschiedsspiel**, **Jugendsichtungstag**, **Sponsorentermin** und **Fanclubbesuche**. Jede zeigt in einer
+## Planen: zehn Kacheln
+Rechts neben dem Kalender liegen zehn Kacheln mit Foto: **Freundschaftsspiel**, **Trainingslager**, **Teambuilding**,
+**Benefizspiel**, **Abschiedsspiel**, **Jugendsichtungstag**, **Sponsorentermin**, **Fanclubbesuche**, **Sommertournee** und
+**Weihnachtsfeier**. Jede zeigt in einer
 Zeile, was gerade gilt (geplant am …, schon gelaufen, noch offen), und öffnet mit **Planen** ein Fenster fester Größe.
 Geplantes lässt sich bis zum Tag selbst **stornieren** (Kosten werden erstattet). Jeder Termin braucht **freie Tage** –
 kein Spiel und kein anderer Termin. Im Monatsblatt sind eigene Spiele dunkelblau, belegte Tage grau; dein Zeitraum ist
-hell markiert, rot bei einer Kollision. Alle geplanten Termine stehen danach im Kalender.
+hell markiert, rot bei einer Kollision. **Heute** trägt einen Rahmen in Vereinsfarbe mit dem Etikett „Heute“ – wie in der
+Kalenderleiste. Alle geplanten Termine stehen danach im Kalender.
 
 - **Freundschaftsspiel:** Vereine, die gerade einen Gegner suchen (Filter 1. Liga / 2. Liga / darunter), jeweils mit
   **Deal**: Antrittsgeld für uns (auswärts), Einnahmen 50 : 50, Rückspiel zusagen (bei uns, ohne Gage) oder wir zahlen die
@@ -4914,10 +4987,34 @@ hell markiert, rot bei einer Kollision. Alle geplanten Termine stehen danach im 
   entscheidest, wer in die Akademie kommt. Ist im Januar noch nichts geplant, erinnert dich der Jugendleiter.
 - **Sponsorentermin:** links sagen deine Partner (Ausrüster, Trikot, Bande, Regional), wie zufrieden sie sind; rechts wählst
   du die Art (Empfang im Stadion, Golfturnier, Gala-Abend mit Mannschaft) und bis zu vier Spieler. Danach melden sich neue
-  Interessenten, bestehende Partner fühlen sich betreut. Einmal pro **Saison**; im Januar erinnert der kaufmännische Leiter.
+  Interessenten, bestehende Partner fühlen sich betreut. Unten links zeigt **Was ein Termin bringt** die Bekanntheit des
+  Vereins (regional/national), die freien Werbeflächen und im Vergleich ohne Termin, Empfang, Golf und Gala in Worten statt Zahlen: neue Interessenten
+  (nur bei freien Flächen; ab drei Spielern eine mehr), höheren Angebotswert, Zuwachs an Bekanntheit und Kosten.
+  Einmal pro **Saison**; im Januar erinnert der kaufmännische Leiter.
 - **Fanclubbesuche:** zwei bis fünf Spieler fahren zu Fanclubs der Region. An diesem Tag fällt das Training aus (Frische +3),
   die Fans danken es mit Stimmung und Treue. Abends zeigt ein Bericht, wo jeder war, wie es ihm gefiel (Moral) und was die
   Fans angesprochen haben – Lob wie Kritik.
+- **Sommertournee:** einmal pro Saison in der Vorbereitung (ab Saisonstart bis eine Woche vor dem ersten Pflichtspiel).
+  Am 1. Juli melden sich die Veranstalter; wer einlädt, hängt von **Epoche** und **Ruf** ab: die **Provinztour** bei
+  Amateurvereinen gibt es für jeden (später „Tour durch die Region“, ab 2005 „Fan-Tour“), ab Ruf 52 ein **Turnier im
+  Nachbarland**, ab 58 die **Nordlandreise** (bis 1999), ab 68 das **Einladungsturnier an der Küste** gegen Spitzenvereine
+  mit Pokal, für die Großen die **Amerika-Reise** (1975–1984), die **Fernost-Reise** (1978–1994), die **USA-Tour** (ab 1994),
+  die **Asienreise** (ab 1995) und das **Turnier am Golf** (ab 2008). Das **Antrittsgeld** richtet sich nach dem Umsatz des
+  Vereins und seiner Zugkraft und kommt am letzten Tag. Dagegen stehen **Risiken**: höhere Verletzungsgefahr (Holperplätze
+  bei Amateuren, harte Gegner, Hitze), **Reisemüdigkeit** (lange Flüge, Zeitverschiebung, Frische sinkt) und Zwischenfälle –
+  der Veranstalter zahlt nicht alles, ein Spiel fällt aus, die Fans daheim kritisieren die Kommerzreise (ab 2010 bei Fernreisen),
+  ein Spieler fällt negativ auf. Es kann auch gut laufen: ausverkaufte Spiele bringen einen Aufschlag, beim Küstenturnier
+  winkt der Turniersieg. Immer steigen Zusammenhalt, Spielpraxis und – bei Auslandsreisen – das Ansehen im Ausland.
+  Abenteuerlustige Spieler genießen weite Reisen, Familienmenschen vermissen ihre Familie.
+- **Weihnachtsfeier:** einmal pro Saison zwischen 1. und 23. Dezember. Der **Ort** passt zur Epoche: vom Vereinsheim mit
+  Familien und dem Gasthaus mit Kegelbahn über das Festessen mit Kabarett bis zur Eventlocation und der Party im Club. Dazu
+  gibt es immer die **Feier mit den Fans** (Festzelt mit den Fanclubs, später Fan-Weihnachtsfeier, ab 2003 Weihnachtssingen im
+  Stadion) mit **Erlös** und mehr Fan-Stimmung. Als **Gäste** kommen Familien (halbieren die Gefahr eines Ausrutschers) und
+  Sponsoren (fühlen sich eingebunden, sind aber dabei, wenn etwas schiefgeht). Je wilder die Feier, desto mehr Stimmung und
+  Zusammenhalt – und desto größer die Gefahr, dass ein Spieler in die **Zeitung** kommt (früher Lokalzeitung, dann
+  Boulevardpresse, ab 2008 Handyvideo, ab 2014 soziale Medien). Dann entscheidest du im Postfach: **Geldstrafe**, **Gespräch
+  unter vier Augen** oder **eine Woche suspendieren**. Eine professionelle Mannschaft feiert ruhiger. Ist am 1. November
+  noch nichts geplant, fragt der Mannschaftsrat nach.
 
 ## Karriereende ankündigen
 Spieler ab 31, deren Vertrag in der laufenden Saison endet, kündigen zwischen Oktober und April manchmal ihr **Karriereende**
@@ -4933,7 +5030,8 @@ unteren Ligen), Pokal, Henkelpokal, Pokal der Pokalsieger, Europa-Pokal oder die
 - **Kosten** werden **sofort bei der Planung** vom Vereinskonto gebucht (ära-gerecht skaliert); Erlöse (Testspiel,
   Abschiedsspiel) kommen am Tag selbst.
 - Die **Wirkung** tritt am letzten Tag des Termins ein (Tagesablauf \`processDay\` in game/day.ts); Teambuilding und
-  Fanclubbesuche halten dafür mit einem Ergebnisfenster an, die übrigen melden sich als Nachricht.
+  Fanclubbesuche, Sommertournee und Weihnachtsfeier halten dafür mit einem Ergebnisfenster an, die übrigen melden sich als
+  Nachricht.
 - Alle Datumsberechnungen laufen in **UTC**.
 
 Zugesagte Hallenturniere (Einladungen in der Zentrale, Seite Halle) und gebuchte Lager erscheinen im Kalender als belegte Tage.`,

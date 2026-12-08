@@ -41,14 +41,14 @@ function avg(xs: (number | undefined)[]): number | undefined {
   return v.length ? v.reduce((a, b) => a + b, 0) / v.length : undefined;
 }
 
-/** Rohwerte (Eignung 1–20) je Verein. */
+/** Rohwerte (Eignung 1–99) je Verein. */
 function rawOf(g: Game, c: Club, year: number, idx: ReturnType<typeof staffIndex>): AiJudge {
   const q: Record<string, number> = {};
   for (const m of idx.get(c.id) ?? []) q[m.roleId] = Math.max(q[m.roleId] ?? 0, m.quality);
-  const coach = c.coach ? coachAsStaff(c.coach, year).quality : 7;
-  const t = avg([q.sportdirektor, q.sportl_leiter]) ?? coach - 1;
-  const assist = avg([q.cotrainer, q.spielanalyst, q.videoanalyst, q.gegnerbeobachter]) ?? coach - 1;
-  const m = avg([q.kaufm_leiter, q.verwaltung, q.sportdirektor]) ?? (t + coach) / 2 - 1;
+  const coach = c.coach ? coachAsStaff(c.coach, year).quality : 63;
+  const t = avg([q.sportdirektor, q.sportl_leiter]) ?? coach - 2.5;
+  const assist = avg([q.cotrainer, q.spielanalyst, q.videoanalyst, q.gegnerbeobachter]) ?? coach - 2.5;
+  const m = avg([q.kaufm_leiter, q.verwaltung, q.sportdirektor]) ?? (t + coach) / 2 - 2.5;
   return { t, c: coach * 0.6 + assist * 0.4, m };
 }
 
@@ -63,7 +63,7 @@ export function bindAiJudgement(g: Game): void {
   const raw = clubs.map((c) => [c.id, rawOf(g, c, year, idx)] as const);
   const mean = (k: keyof AiJudge) => raw.reduce((a, [, r]) => a + r[k], 0) / Math.max(1, raw.length);
   const mt = mean('t'), mc = mean('c'), mm = mean('m');
-  const norm = (v: number, mu: number) => clamp(0.6 + (v - mu) / 8, 0.05, 0.97);
+  const norm = (v: number, mu: number) => clamp(0.6 + (v - mu) / 20, 0.05, 0.97);
   table = new Map(raw.map(([id, r]) => [id, { t: norm(r.t, mt), c: norm(r.c, mc), m: norm(r.m, mm) }]));
   // Woche als Salz: die Fehleinschätzung bleibt sieben Tage gleich (ein Trainer irrt sich nicht jeden Tag anders).
   const week = Math.floor(Date.parse(date + 'T00:00:00Z') / (7 * 86400000));

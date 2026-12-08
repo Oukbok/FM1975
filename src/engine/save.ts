@@ -70,6 +70,8 @@ export interface SaveMeta {
   /** Realer Zeitstempel des Speicherns (ISO). */
   savedAt: string;
   version: number;
+  /** Ironman-Stand (game/ironman.ts): wird nur vom eigenen Spiel geschrieben. */
+  ironman?: boolean;
 }
 
 /** Ein vollständiger Speicherstand: Metadaten + serialisierter Spielzustand. */

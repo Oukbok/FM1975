@@ -59,6 +59,8 @@ export interface Game {
   difficulty: Difficulty;
   /** Entwicklung der anderen Vereine: frei (off) oder an der echten Geschichte orientiert (game/historicSteer.ts); fehlt = off. */
   historyMode?: import('./historicSteer').HistoryMode;
+  /** Ironman (game/ironman.ts): ein Spielstand, kein Neuladen; fehlt = normales Spiel. */
+  ironman?: import('./ironman').IronmanState;
   /** Entwicklung der Ligen: Ligaruf je Land frei oder historisch gelenkt (game/leagueRepGame.ts); fehlt = bisheriges Landesniveau. */
   leagueRepMode?: import('../engine/leagueRep').LeagueRepMode;
   /** Realismus beim Spielstart (game/realism.ts: historic/standard/free) – gemeinsame Schnittstelle für alle Lenkungen; fehlt = aus historyMode/leagueRepMode abgeleitet (`realismOf`). */
@@ -167,6 +169,8 @@ export interface Game {
   financeLevel?: number;
   /** Notenskala der gespeicherten Spielernoten: 10 = 0–10 (seit 12/2026); fehlt = alte Schulnoten (game/gradesMigration.ts). */
   gradeScale?: number;
+  /** Skala der Mitarbeiterwerte: 99 = 1–99 (seit 12/2026); fehlt = alte Skala 1–20 (game/staffScaleMigration.ts). */
+  staffScale?: number;
   /** Entwicklungsmodell: 2 = wöchentliches Training + Ereignis-Runden (12/2026). */
   devModel?: number;
   /** WM-Runde vorgemerkt (game/dayEvents.ts `wmRatingRoundDue`): Teilnehmer mit Einsätzen/Toren/Ergebnis. */

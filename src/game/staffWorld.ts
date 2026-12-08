@@ -30,7 +30,7 @@ import { STAFF_BY_ID, staffAvailable } from '../data/staff';
 import { StaffMember } from '../engine/staffPeople';
 import { personaOf } from '../engine/persona';
 import {
-  AI_TRACKED_ROLES, bestRole, demandFactor, ExProInfo, learnSeason, roleFit, ROLE_SKILLS, rolesAvailable, roleName, specialtyOfSkills,
+  AI_TRACKED_ROLES, bestRole, demandFactor, ExProInfo, learnSeason, roleFit, ROLE_SKILLS, rolesAvailable, roleName, specialtyOfSkills, staffClamp, STAFF_MIN,
   syncQuality, TEAM_ROLE_IDS,
 } from '../engine/staffSkills';
 import {
@@ -57,8 +57,8 @@ export interface StaffWorld {
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const yearOf = (d: string) => Number(d.slice(0, 4));
-/** Ab dieser Eignung (1–20) gilt ein Bewerber als brauchbar für eine Stelle. */
-const FIT_OK = 7;
+/** Ab dieser Eignung (1–99) gilt ein Bewerber als brauchbar für eine Stelle. */
+export const FIT_OK = 63;
 /** So viele brauchbare Bewerber je Stelle sollen frei sein. */
 const MIN_PER_ROLE = 4;
 /** Jahrgang junger Nachwuchskräfte je Saison. */
@@ -70,9 +70,9 @@ const MAX_FREE = 320;
 
 function emptyLog(season: string): StaffWorldLog { return { season, exPros: 0, outsiders: 0, promoted: 0, retired: 0, hires: 0 }; }
 
-/** Ziel-Qualität eines Vereins (Ruf → Anspruch an sein Trainerteam). */
+/** Ziel-Qualität 1–99 eines Vereins (Ruf → Anspruch an sein Trainerteam): Ruf 60 ≙ 76, Ruf 90 ≙ 86. */
 export function clubStaffTarget(c: Club): number {
-  return clamp(3 + (c.reputation ?? 60) * 0.13, 5, 17);
+  return clamp(56.5 + (c.reputation ?? 60) * 0.325, 51, 91.5);
 }
 
 /**
@@ -143,15 +143,15 @@ function announceStaff2(g: Game): void {
   }));
 }
 
-/** Fähigkeiten so verschieben, dass die Eignung für die eigene Stelle etwa `q` beträgt. */
+/** Fähigkeiten so verschieben, dass die Eignung (1–99) für die eigene Stelle etwa `q` beträgt. */
 export function tuneTo(m: StaffMember, q: number): void {
   if (!m.skills || !m.pot) return;
-  const d = clamp(q, 2, 19) - roleFit(m.skills, m.roleId, m.quality);
+  const d = clamp(q, 32, 96.5) - roleFit(m.skills, m.roleId, m.quality);
   const mine = ROLE_SKILLS[m.roleId] ?? {};
   for (const k of Object.keys(m.skills) as (keyof typeof m.skills)[]) {
     // Nur was die Stelle ausmacht, verschiebt sich voll – sonst wäre jeder Gute ein Alleskönner.
-    m.skills[k] = clamp(Math.round(((m.skills[k] ?? 1) + d * (mine[k] ? 1 : 0.2)) * 10) / 10, 1, 20);
-    m.pot[k] = clamp(Math.max(m.pot[k] ?? 1, (m.skills[k] ?? 1) + (mine[k] ? 1 : 0.5)), 1, 20);
+    m.skills[k] = staffClamp((m.skills[k] ?? STAFF_MIN) + d * (mine[k] ? 1 : 0.2));
+    m.pot[k] = staffClamp(Math.max(m.pot[k] ?? STAFF_MIN, (m.skills[k] ?? STAFF_MIN) + (mine[k] ? 2.5 : 1.25)));
   }
   syncQuality(m);
   m.salaryFactor = demandFactor(m);
@@ -160,7 +160,7 @@ export function tuneTo(m: StaffMember, q: number): void {
 /** Startbesetzung: Ex-Profi ohne Spielstand-Spieler (Karriere vor Spielbeginn). */
 function markExPro(m: StaffMember, rng: () => number): void {
   // Erfolg passend zur heutigen Güte (gute Trainer waren eher gute Spieler), mit Streuung.
-  const s = Math.round(clamp((m.quality - 6) / 14 + (rng() - 0.5) * 0.3, 0, 0.9) * 100) / 100;
+  const s = Math.round(clamp((m.quality - 64) / 35 + (rng() - 0.5) * 0.3, 0, 0.9) * 100) / 100;
   m.exPro = { pos: m.roleId === 'torwarttrainer' || m.bg === 'torwartspezialist' ? 'TW' : ['IV', 'ZM', 'MS', 'RV', 'OM', 'LV', 'DM', 'RA'][Math.floor(rng() * 8)], peak: Math.round(62 + s * 25), apps: Math.round(80 + s * 300), titles: s > 0.5 ? 1 : 0, s, clubs: [] };
   m.bg = undefined;
 }
@@ -250,7 +250,7 @@ export function staffFromRetired(g: Game, p: Player, date: string, rng: () => nu
   const m = staffFromPlayer(p, info, year, { loyal: pe.loyalitaet, family: pe.familie, ambition: pe.ehrgeiz }, rng);
   m.freeSince = year;
   // Selbstauswahl: Wer kaum Begabung dafür hat, lässt es meist bleiben.
-  if (m.quality < 3 || (m.quality < 5 && rng() < 0.8)) return null;
+  if (m.quality < 38 || (m.quality < 51 && rng() < 0.8)) return null;
   m.home = homeClubOf(p, info);
   const w = g.staffWorld;
   w.cur.exPros++;
@@ -324,14 +324,14 @@ export function staffWorldSeason(g: Game, date: string, rng: () => number = Math
     // Vereinslose: die Stelle, in der sie heute am meisten taugen (nur bei klarem Abstand wechseln).
     if (!employed) {
       const b = bestRole(m.skills!, year, avail);
-      if (!avail.includes(m.roleId) || roleFit(m.skills, b, 1) >= roleFit(m.skills, m.roleId, 1) + 1) { m.roleId = b; syncQuality(m); }
+      if (!avail.includes(m.roleId) || roleFit(m.skills, b, 1) >= roleFit(m.skills, m.roleId, 1) + 2.5) { m.roleId = b; syncQuality(m); }
       m.salaryFactor = demandFactor(m);
     }
     m.specialty = specialtyOfSkills(m.skills!, m.roleId);
     // Aufstieg: guter Co-Trainer wird Cheftrainer-Kandidat (nicht im ersten Jahr, wenn er auf dein Angebot wartet).
     const waits = m.home === g.managedClubId && m.freeSince === year - 1;
     const headFit = roleFit(m.skills, 'cheftrainer', 1);
-    if (m.roleId === 'cotrainer' && !waits && headFit >= 13 && m.age >= 36 && m.age <= 56 && rng() < (m.clubId ? 0.08 : 0.2) + (headFit - 13) * 0.03) {
+    if (m.roleId === 'cotrainer' && !waits && headFit >= 81.5 && m.age >= 36 && m.age <= 56 && rng() < (m.clubId ? 0.08 : 0.2) + (headFit - 81.5) * 0.012) {
       pool.push(toClubCoach(m, year, date, rng));
       log.promoted++;
       continue;
@@ -372,7 +372,7 @@ export function refillFree(g: Game, w: StaffWorld, year: number, rng: () => numb
     for (const m of w.people) if (!m.clubId && m.age < 62 && roleFit(m.skills, role, 1) >= FIT_OK) n++;
     for (let guard = 0; n < want && guard < 10; guard++) {
       const m = makeOutsider(year, rng, role);
-      if (roleFit(m.skills, role, 1) < FIT_OK) tuneTo(m, FIT_OK + rng() * 3);
+      if (roleFit(m.skills, role, 1) < FIT_OK) tuneTo(m, FIT_OK + rng() * 8);
       add(m);
       n++;
     }
@@ -384,7 +384,7 @@ export function refillFree(g: Game, w: StaffWorld, year: number, rng: () => numb
   for (const role of roles) {
     [...free].sort((a, b) => roleFit(b.skills, role, 1) - roleFit(a.skills, role, 1)).slice(0, MIN_PER_ROLE).forEach((m) => keep.add(m));
   }
-  const worth = (m: StaffMember) => m.quality - Math.max(0, m.age - 50) * 0.2 - (year - (m.freeSince ?? year)) * 0.8 + (m.home === g.managedClubId ? 5 : 0);
+  const worth = (m: StaffMember) => m.quality - Math.max(0, m.age - 50) * 0.5 - (year - (m.freeSince ?? year)) * 2 + (m.home === g.managedClubId ? 12.5 : 0);
   const drop = new Set<StaffMember>();
   for (const m of [...free].sort((a, b) => worth(a) - worth(b))) {
     if (free.length - drop.size <= MAX_FREE) break;
@@ -411,7 +411,7 @@ export function aiStaffExtras(g: Game): Map<string, number> {
     sum.set(m.clubId, s);
   }
   const out = new Map<string, number>();
-  for (const [id, s] of sum) out.set(id, clamp((s.q / s.n - 10) / 90, -0.03, 0.08));
+  for (const [id, s] of sum) out.set(id, clamp((s.q / s.n - 74) / 225, -0.03, 0.08));
   return out;
 }
 
@@ -449,14 +449,14 @@ export interface MarketFilter {
   onlyEmployed?: boolean;
   /** Nur Personen dieses Vereins. */
   clubId?: string;
-  /** Mindestwerte je Fähigkeit (1–20). */
+  /** Mindestwerte je Fähigkeit (1–99). */
   min?: Partial<Record<string, number>>;
   maxAge?: number;
   exPro?: boolean;
   /** Nur Stellen dieser Liste (bei role = 'all'): beste Stelle der Person muss dazugehören. */
   roles?: string[];
 }
-export interface MarketRow { m: StaffMember; /** Eignung 1–20 (fein) für die gesuchte bzw. beste Stelle. */ fit: number; role: string }
+export interface MarketRow { m: StaffMember; /** Eignung 1–99 (fein) für die gesuchte bzw. beste Stelle. */ fit: number; role: string }
 
 /** Arbeitsmarkt (für deinen Verein): beste Eignung zuerst; Vereinslose vor Angestellten bei Gleichstand. */
 export function staffMarket(g: Game, f: MarketFilter): MarketRow[] {
@@ -477,7 +477,7 @@ export function staffMarket(g: Game, f: MarketFilter): MarketRow[] {
       if (f.roles && !f.roles.includes(role)) {
         // Beste Stelle unter den gefragten.
         role = f.roles.filter((r) => avail.has(r)).sort((a, b) => roleFit(m.skills, b, 1) - roleFit(m.skills, a, 1))[0];
-        if (!role || roleFit(m.skills, role, 1) < FIT_OK - 2) continue;
+        if (!role || roleFit(m.skills, role, 1) < FIT_OK - 6) continue;
       }
     }
     fit = roleFit(m.skills, role, 1);

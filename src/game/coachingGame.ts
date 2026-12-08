@@ -19,7 +19,7 @@ import { ClubCoaching, setClubCoaching } from '../engine/development';
 import { yearOf } from '../engine/economy';
 import { scoutRange } from '../engine/scouting';
 import { coachRepLevel } from '../engine/staffGen';
-import { roleFit, staffLevelExact } from '../engine/staffSkills';
+import { roleFit } from '../engine/staffSkills';
 import type { StaffMember } from '../engine/staffPeople';
 import { ensureStaff } from './staffGame';
 import { aiRunsOwnStaff, clubStaffTarget } from './staffWorld';
@@ -38,10 +38,10 @@ export function ownCoaching(g: Game): CoachingTeam {
 function aiCoaching(c: Club, mine: StaffMember[] | undefined, year: number): ClubCoaching {
   // Cheftrainer: Ansehen als Stärke – war er schon Person auf dem Arbeitsmarkt (früherer Co-Trainer, dein Ex-Trainer), zählen seine Fähigkeiten.
   const sm = c.coach?.sm;
-  const head = sm?.skills ? clamp(staffLevelExact(roleFit(sm.skills, 'cheftrainer', 8)), 40, 97) : coachRepLevel(c.coach?.reputation ?? (c.reputation ?? 60) - 2);
+  const head = sm?.skills ? clamp(roleFit(sm.skills, 'cheftrainer', 69), 40, 97) : coachRepLevel(c.coach?.reputation ?? (c.reputation ?? 60) - 2);
   const co = mine?.find((m) => m.roleId === 'cotrainer');
   const tw = mine?.find((m) => m.roleId === 'torwarttrainer');
-  const r = aiCoachLevel(head, co ? memberLevel(co, year) : staffLevelExact(clubStaffTarget(c)), tw ? memberLevel(tw, year) : null, year);
+  const r = aiCoachLevel(head, co ? memberLevel(co, year) : clubStaffTarget(c), tw ? memberLevel(tw, year) : null, year);
   return { level: r.level, gk: r.gk };
 }
 

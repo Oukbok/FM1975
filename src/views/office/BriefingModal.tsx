@@ -126,7 +126,7 @@ export function BriefingModal({ b, g, onClose, onGoto, initialTab = 'overview', 
             <header className="bfw-head">
               <span className="bfw-t">Saison-Briefing</span>
               <span className="bfw-c">{b.first ? 'Spielbeginn' : 'Saisonwechsel'}{club ? ` · ${club.name}` : ''}</span>
-              <button type="button" className="bfw-close" onClick={onClose} aria-label="Schließen"><Icon name="close" size={22} /></button>
+              <button type="button" className="bfw-close" onClick={onClose} aria-label="Schließen"><Icon name="close" size={17} /></button>
             </header>
             <div className={`bfw-body tab-${tab}`}>
               {tab === 'overview' && (

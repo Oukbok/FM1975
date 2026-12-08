@@ -82,6 +82,7 @@ import { seedReserveTeams } from './reservePyramid';
 import { initLegends } from './legendsGame';
 import { trimStartSquads } from './squadSizeGame';
 import { initIndoorMode } from './indoorMode';
+import { initIronman } from './ironman';
 import { seedBackstories } from './backstory';
 import { startNationalJob } from './national/nationalJob';
 import { migrateContracts2 } from './contractClausesGame';
@@ -104,6 +105,7 @@ import { refreshOwnEstimates } from './potentialKnowledge';
 import { ensureCountryPools } from '../engine/world';
 import { setCompetitionDate } from '../data/competitions/overrides';
 import { GRADE_SCALE } from './gradesMigration';
+import { STAFF_SCALE } from './staffScaleMigration';
 
 export function createNewGame(opts: NewGameOptions): Game {
   // Modul-Zustand des vorigen Spiels verwerfen: ein zweites neues Spiel startet wie nach dem Neuladen.
@@ -306,6 +308,7 @@ export function createNewGame(opts: NewGameOptions): Game {
     appliedReforms: legacy ? [] : reformsAppliedAt(year, home),
     financeLevel: FINANCE_LEVEL,
     gradeScale: GRADE_SCALE,
+    staffScale: STAFF_SCALE,
     devModel: 2,
     youthSalt,
     ids,
@@ -391,6 +394,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   trimStartSquads(g0); // Kadergröße der Epoche je Verein, echte Spieler bleiben (game/squadSizeGame.ts)
   ensureRoles(g0); // Rollen im Kader des eigenen Vereins (game/squadRolesGame.ts)
   initIndoorMode(g0, opts.indoorMode); // Hallenturniere: historisch / halb historisch / durchgängig (game/indoorMode.ts)
+  initIronman(g0, opts.ironman); // Ironman: ein Spielstand, kein Neuladen (game/ironman.ts)
   seedBackstories(g0, calendar.currentDate); // Erzeugte Vorgeschichte der übrigen Spieler (game/backstory.ts)
   g0.natV = NAT_VERSION; // neue Spiele erzeugen die Nationalitäten bereits zum Spieldatum (data/nationEras.ts)
   syncNationalities(g0);

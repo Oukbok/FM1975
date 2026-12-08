@@ -7,6 +7,7 @@ import {
 } from '../../data/dataset/storage';
 import { datasetStats, fmtBytes, fmtStand, type DatasetStats } from '../library';
 import { Explain } from '../TableEditor';
+import { WorkshopBar } from './home/WorkshopBar';
 
 // =============================================================================
 // DATENSÄTZE – Startseite des Editors (Wunsch Pascal: übersichtlich speichern,
@@ -204,6 +205,8 @@ export function HomeSection(p: HomeProps) {
           ))}
         </span>
       </div>
+
+      <WorkshopBar ds={ds} dirty={dirty || !inLib} onSave={p.onSave} onMsg={onMsg} onPulled={reload} />
 
       <div className="ed-home-bar">
         <div className="ed-sec">Bibliothek{list ? ` · ${list.length + 1} Datensätze` : ''}</div>

@@ -5,6 +5,10 @@ Dateinamen der Builds. Schema `GROSS.KLEIN.PATCH` (Wunsch Pascal: erste Version 
 GROSS = Spielstände älterer Fassungen laden nicht mehr (soll nie nötig werden – `npm run test:savecompat`).
 Ablauf für einen Patch: `docs/desktop.md`.
 
+## Unveröffentlicht
+- Erfolge: 28 Erfolge in vier Gruppen (Startbildschirm und Zahnrad › Erfolge, Hinweis beim Freischalten).
+- Steam vorbereitet (aus bis zur App-ID): Erfolge, Overlay und Workshop für Datensätze in der Desktop-Fassung (`docs/steam.md`).
+
 ## 0.1.0 – erste Version, erster Desktop-Build (November 2026)
 - Desktop-Fassung für Windows und Linux/Steam Deck (Electron, Ordner `desktop/`).
 - Spielstände der Desktop-Fassung als Dateien im Benutzerordner (`saves/<slot>.fm1975save`, gzip, mit Sicherung

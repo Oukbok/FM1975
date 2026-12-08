@@ -19,9 +19,12 @@ import { hashStr, mulberry32 } from '../engine/leagues';
 import { makeMessage, pushMessage } from '../engine/messages';
 import type { Club, Player } from '../types';
 import { fmtDM, fmtDay } from '../ui/format';
+import { tripRemindersMonthly } from './clubTrips';
 import { seasonOfDate } from './managerLog';
 import { yearsAtClub } from './playerWishesGame';
 import { type Game, homeCountryOf } from './state';
+import { SPONSOR_SLOTS } from '../data/sponsorCatalog';
+import { clubTierNow, freeSlots } from './sponsorGame';
 
 // -----------------------------------------------------------------------------
 // Typen
@@ -49,6 +52,8 @@ export interface PlanMeta {
   area?: number; ages?: YouthAges; effort?: number;
   /** Sponsorentermin: Art; Spieler (auch Fanclubbesuche). */
   kind?: SponsorKind; pids?: string[];
+  /** Sommertournee (data/clubTrips.ts `TOURS`), Weihnachtsfeier (Ort `xmasDefs`, Gäste). */
+  tourId?: string; xmasId?: string; guests?: ('family' | 'sponsors')[];
 }
 
 /** Ergebnis-Fenster am Tag eines Termins (Teambuilding, Fanclubbesuche; views/office/calendar/PlanResultModal.tsx). */
@@ -87,6 +92,8 @@ export function planPhoto(g: Game, type: ActivityType): string | null {
     case 'youthday': return pressPhoto(y, ['nachwuchs'], 'plan-youth');
     case 'sponsorday': return pickPhoto('news', 'news', y, ['marketing'], 'plan-sponsor');
     case 'fanvisit': return pickPhoto('news', 'news', y, ['fan-relations'], 'plan-fans');
+    case 'tour': return campPhoto(y < 1995 ? 'spanien' : 'asien');
+    case 'xmas': return pickPhoto('news', 'news', y, ['fan-relations'], 'plan-xmas');
     default: return null;
   }
 }
@@ -352,11 +359,22 @@ export function youthDayOutlook(g: Game, area: number, effort: number, ages: You
   return { people, n: [lo, hi], chance: hi >= 3 ? 'gut · bis zu 3 Spieler für die Jugend' : hi === 2 ? 'ordentlich · 1–2 Spieler' : 'gering · vielleicht 1 Spieler' };
 }
 
-export const SPONSOR_KINDS: { id: SponsorKind; label: string; text: string; costBase: number; offers: number; boost: number; tired?: boolean }[] = [
-  { id: 'empfang', label: 'Empfang im Stadion', text: 'Pflege der Bestehenden', costBase: 3000, offers: 1, boost: 0.03 },
-  { id: 'golf', label: 'Golfturnier', text: 'lockt neue, große Firmen', costBase: 9000, offers: 3, boost: 0.06 },
-  { id: 'gala', label: 'Gala-Abend mit Mannschaft', text: 'Interesse +++, Spieler müde', costBase: 18000, offers: 4, boost: 0.1, tired: true },
+/** `reg`/`nat`: Zuwachs der Bekanntheit (club.brand) durch den Termin (calendarPlanFinish.ts `sponsorDay`). */
+export const SPONSOR_KINDS: { id: SponsorKind; label: string; short: string; text: string; costBase: number; offers: number; boost: number; reg: number; nat: number; tired?: boolean }[] = [
+  { id: 'empfang', label: 'Empfang im Stadion', short: 'Empfang', text: 'Pflege der Bestehenden', costBase: 3000, offers: 1, boost: 0.03, reg: 1, nat: 0 },
+  { id: 'golf', label: 'Golfturnier', short: 'Golf', text: 'lockt neue, große Firmen', costBase: 9000, offers: 3, boost: 0.06, reg: 1, nat: 1 },
+  { id: 'gala', label: 'Gala-Abend mit Mannschaft', short: 'Gala', text: 'Interesse +++, Spieler müde', costBase: 18000, offers: 4, boost: 0.1, reg: 2, nat: 1, tired: true },
 ];
+/** Generelles Interesse der Firmen am Verein (Sponsorentermin, Box „Was ein Termin bringt“): Bekanntheit, freie Flächen, offene Angebote. */
+export function sponsorInterest(g: Game): { regional: number; national: number; free: string[]; open: number } {
+  const club = mine(g);
+  const b = club.brand;
+  const year = Number(g.calendar.currentDate.slice(0, 4));
+  const tier = clubTierNow(g, club);
+  const free = SPONSOR_SLOTS.filter((d) => freeSlots(club, d.id, year, tier) > 0).map((d) => d.short);
+  const open = (club.commerce?.dealOffers ?? []).filter((o) => !o.renewal && o.until >= g.calendar.currentDate).length;
+  return { regional: Math.round(b?.regional ?? 0), national: Math.round(b?.national ?? 0), free, open };
+}
 export const sponsorDayInSeason = (g: Game) => plansOf(g, 'sponsorday').find((a) => seasonOfDate(a.startDate) === g.season);
 export interface SponsorVoice { slot: string; partner: string; score: number; mood: string; text: string }
 /** Was die bestehenden Sponsoren sagen (aus Tabelle, Zuschauern und Vertrag). */
@@ -397,6 +415,7 @@ export const lastFanVisit = (g: Game) => plansOf(g, 'fanvisit').filter((a) => a.
 // Januar-Erinnerungen (Jugendsichtung im Jahr, Sponsorentermin in der Saison)
 // -----------------------------------------------------------------------------
 export function planRemindersMonthly(g: Game, today: string): void {
+  tripRemindersMonthly(g, today); // Sommertournee (Juli), Weihnachtsfeier (November) – game/clubTrips.ts
   if ((g as { simAutoManage?: boolean }).simAutoManage || today.slice(5, 7) !== '01') return;
   if (!youthDayInYear(g, today.slice(0, 4))) {
     pushMessage(g.messages, makeMessage({

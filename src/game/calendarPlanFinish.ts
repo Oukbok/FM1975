@@ -20,6 +20,7 @@ import {
   benefitMoney, farewellGate, monShort, nextHalfStart, planPhoto, tbFactor, tbIdeas, tbInHalf,
 } from './calendarPlans';
 import { addBoost, logRoom, roomAnalysis, roomOf } from './dressingRoomGame';
+import { finishTour, finishXmas } from './clubTrips';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { harmonyTeamEvent } from './harmonyGame';
 import { moraleJolt } from './moraleJolt';
@@ -55,6 +56,8 @@ export function finishPlan(g: Game, act: PlannedActivity, today: string): boolea
     case 'youthday': youthDay(g, club, act, plan, today, r); return false;
     case 'sponsorday': sponsorDay(g, club, plan, today, r); return false;
     case 'fanvisit': return fanVisit(g, club, act, plan, today, r);
+    case 'tour': pushResult(g, finishTour(g, club, act, plan, today, r)); return true;
+    case 'xmas': pushResult(g, finishXmas(g, club, act, plan, today, r)); return true;
     default: return false;
   }
 }
@@ -225,7 +228,7 @@ function sponsorDay(g: Game, club: Club, plan: PlanMeta, today: string, r: () =>
   const k = SPONSOR_KINDS.find((x) => x.id === plan.kind) ?? SPONSOR_KINDS[0];
   const n = Math.max(0, k.offers - (r() < 0.4 ? 1 : 0) + ((plan.pids?.length ?? 0) >= 3 ? 1 : 0));
   const partners = sponsorDayOffers(g, n, k.boost);
-  const b = ensureBrand(club); b.regional = Math.min(100, b.regional + 1 + (k.id === 'gala' ? 1 : 0)); b.national = Math.min(100, b.national + (k.id === 'empfang' ? 0 : 1));
+  const b = ensureBrand(club); b.regional = Math.min(100, b.regional + k.reg); b.national = Math.min(100, b.national + k.nat);
   for (const id of plan.pids ?? []) { const p = g.players[id]; if (p && k.tired) p.frische = clamp((p.frische ?? 100) - 6, 0, 100); }
   msg(g, today, 'Kaufmännischer Leiter', `Sponsorentermin: ${partners.length ? `${partners.length} neue Interessenten` : 'Partner zufrieden'}`,
     `${k.label}: Unsere Partner fühlen sich gut betreut${partners.length ? `, und neue Firmen haben sich gemeldet:\n\n${partners.map((x) => `• ${x}`).join('\n')}\n\nDie Angebote liegen unter Finanzen › Sponsoren.` : '. Für neue Partner sind gerade keine Flächen frei – das Interesse an uns ist trotzdem gestiegen.'}`);

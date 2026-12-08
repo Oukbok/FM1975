@@ -2,7 +2,7 @@
 // VORSCHAU „NÄCHSTES SPIEL“ (Wunsch Pascal): Vollbild vor jedem eigenen Pflichtspiel. Redesign 12/2026
 // (Variante A, Stil wie das Briefing-Popup): Papierfenster auf der Tischplatte, Navy-Kopf; links Bühne mit
 // Stadionfoto + Anstoßzeit, darunter Fakten und direkter Vergleich; rechts Anreise-Karte, Stadt, Zuschauer, Wetter. Unten rechts die Wahl der Spielart:
-// „Simulieren“ (sofortiges Ergebnis) oder „Im Textmodus spielen“ – beide starten exakt
+// „Simulieren“ (sofortiges Ergebnis) oder „Textmodus“ – beide starten exakt
 // die bisherigen Abläufe in shell/GameShell.tsx. Daten: game/prematch.ts.
 // Ein-/Ausschalten nur in den Einstellungen (AppSettings.prematchScreen) – kein Schalter im Bildschirm (Wunsch Pascal).
 // (dann wieder die zwei Knöpfe oben rechts); die gewählte Art merkt sich `lastMatchMode`.
@@ -24,6 +24,8 @@ import { cityPhoto } from '../../data/prematchImages';
 import { PrematchFacts, PrematchHistory } from './PrematchFacts';
 import { PrematchMap } from './PrematchMap';
 import { PrematchStage } from './PrematchStage';
+import { OppReportSheet } from './OppReportSheet';
+import { buildOppReport } from '../../game/oppReport';
 import Select from '../../ui/Select';
 import { WeatherGlyph } from '../../components/WeatherGlyph';
 import { effectiveFormation } from '../../components/lineup/lineupOps';
@@ -41,6 +43,12 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const d = useMemo(() => buildPrematch(g, info), [g, info.matchId]);
   const [quick, setQuick] = useState<QuickLineup>('keep');
+  // Gegnerbericht je Epoche (game/oppReport.ts): Blatt über dem Fensterinhalt.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const report = useMemo(() => buildOppReport(g, d.opp.id), [g, d.opp.id]);
+  const [showReport, setShowReport] = useState(false);
+  const reportRef = useRef(showReport);
+  reportRef.current = showReport;
   const primary: MatchMode = settings.lastMatchMode ?? 'text';
   // Freie Plätze in der gespeicherten Aufstellung (leer gezogen oder verletzt/gesperrt):
   // beim Anpfiff besetzt sie der Co-Trainer slotgenau mit dem Passendsten (engine/match/team.ts).
@@ -64,7 +72,7 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); if (reportRef.current) setShowReport(false); else onClose(); return; }
       // Leertaste = „Weiter“: Anpfiff in der hervorgehobenen (zuletzt gewählten) Spielart.
       if (e.code === 'Space' && !e.repeat) {
         const t = e.target as HTMLElement | null;
@@ -86,10 +94,11 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
           <span className="pmw-t">Nächstes Spiel</span>
           <span className="pmw-c">{info.label}</span>
           <span className="pmw-d">{fmtDateFull(info.date)}</span>
-          <button type="button" className="pmw-close" onClick={onClose} aria-label="Schließen" title="Esc"><Icon name="close" size={22} /></button>
+          <button type="button" className="pmw-close" onClick={onClose} aria-label="Schließen" title="Esc"><Icon name="close" size={17} /></button>
         </header>
 
         <div className="pmw-body">
+          {showReport && report && <OppReportSheet r={report} oppName={d.opp.name} form={d.opp.form} onClose={() => setShowReport(false)} />}
           {/* ---------------- Links: Bühne, Fakten, direkter Vergleich ---------------- */}
           <main className="pmw-main">
             <PrematchStage d={d} />
@@ -143,7 +152,7 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
 
         <footer className="pmw-foot">
           <RestTip as="span" className="pm-quick-l" tip={infoRest('prematch_aufstellung')}>Schnelle Aufstellung</RestTip>
-          <Select className="pm-select" size="l" value={quick} onChange={(raw) => {
+          <Select className="pm-select" value={quick} onChange={(raw) => {
             const v = raw as QuickLineup;
             if (v === 'goto') onLineup(); else setQuick(v);
           }}>
@@ -154,12 +163,17 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
           <span className="pm-quick-warn" title="Freie Plätze besetzt der Co-Trainer beim Anpfiff mit dem Passendsten">
             {open > 0 && quick === 'keep' ? `Aufstellung unvollständig (${11 - open}/11)` : ''}
           </span>
+          {report && (
+            <button type="button" className={`b3 b3-l pm-report-btn${showReport ? ' on' : ''}`} onClick={() => setShowReport((x) => !x)} title={report.basis}>
+              <Icon name="briefing" size={20} /><span>Gegnerbericht</span>
+            </button>
+          )}
           <div className="pm-go">
             <button className={`pm-go-btn ${primary === 'sim' ? 'primary' : ''}`} onClick={() => start('sim')} title="Sofortiges Ergebnis, danach der Spielbericht">
-              <Icon name="skip" size={28} /><span>Simulieren</span>
+              <Icon name="skip" size={21} /><span>Simulieren</span>
             </button>
             <button className={`pm-go-btn ${primary === 'text' ? 'primary' : ''}`} onClick={() => start('text')} title="Spiel live verfolgen und eingreifen">
-              <Icon name="whistle" size={28} /><span>Im Textmodus spielen</span>
+              <Icon name="whistle" size={21} /><span>Textmodus</span>
             </button>
           </div>
         </footer>

@@ -9,7 +9,7 @@ import { yearOf } from '../../../engine/economy';
 import { ensureStaff } from '../../../game/staffGame';
 import { skillForBlock } from '../../../game/trainerTeam';
 import { CoachSkill, SKILL_LABEL } from '../../../engine/staffSkills';
-import { effectiveQuality, StaffMember } from '../../../engine/staffPeople';
+import { effectiveOf, StaffMember } from '../../../engine/staffPeople';
 
 export type PlanTab = 'team' | 'players' | 'groups' | 'youth' | 'long';
 export const PLAN_TABS: { id: PlanTab; label: string }[] = [
@@ -40,14 +40,14 @@ export function leaderFor(g: Game, skill: CoachSkill): { m: StaffMember; v: numb
   let best: { m: StaffMember; v: number } | null = null;
   for (const m of ensureStaff(g)) {
     const raw = m.skills?.[skill] ?? 0;
-    const v = Math.round(raw * (effectiveQuality(m, year) / Math.max(1, m.quality)));
+    const v = Math.round(effectiveOf(raw, m, year));
     if (v > 0 && (!best || v > best.v)) best = { m, v };
   }
   return best;
 }
 export function leaderText(g: Game, skill: CoachSkill): string {
   const l = leaderFor(g, skill);
-  return l ? `${l.m.name} · ${SKILL_LABEL[skill]} ${l.v}/20` : `niemand vom Fach (${SKILL_LABEL[skill]})`;
+  return l ? `${l.m.name} · ${SKILL_LABEL[skill]} ${l.v}` : `niemand vom Fach (${SKILL_LABEL[skill]})`;
 }
 
 // -----------------------------------------------------------------------------

@@ -13,6 +13,11 @@ Wunsch Pascal 12/2026: echte Diagnosen mit echten Häufigkeiten, Ursachen, Behan
 - Anzeige: Spielerprofil › Details (Diagnose, Behandlung, Rückkehr, Rückfallgefahr; Verlauf markiert Rückfälle). Wiki `injuries-medicine`.
 - Neue Felder (alle optional, kein Umbau alter Stände nötig): `Injury.code/treat/recur/early/loss/ends/told/offer`, `InjuryRecord.code/recur`, `Player.injuryRecur/injuryCareerEnd`. Alte Verletzungen ohne `code` laufen einfach aus.
 
+## Medizincheck vor dem Transfer (12/2026)
+- `src/game/medicalCheck.ts`: nach der Einigung mit dem Verein (bzw. zu Beginn eines ablösefreien Wechsels) `ensureMedical` → Befund `TransferTalk.medical` (optional). Stufe `medTierOf`: bis 1982 Vereinsarzt, 1983–1999 Röntgen/Ultraschall, 2000–2011 MRT, ab 2012 Komplettcheck; ohne `mannschaftsarzt` eine Stufe weniger. Trefferquote `FIND` je Stufe für vorgemerkten Rückfall (`injuryRecur`), drohendes Karriereende (`injuryCareerEnd`), Anfälligkeit (`estimateHidden` aus game/hiddenTraits.ts), dazu ±0,12 aus Fachwissen Medizin (`teamSkill`). Aktuelle Verletzung sieht jeder, Vorgeschichte (Ausfälle ≥ 21 Tage in drei Jahren) 1975 nur ab 60 Tagen. Kein Zufall (hash01 aus Gespräch/Spieler).
+- Entscheidung: `acceptMedical`, `renegotiateAfterMedical` (einmal, Risiko ≥ 2, Ablöse −12/−25 %, Chance nach `hardness`), Abbruch `cancelTalk`. `medicalPending` hält nur neue Gespräche an (alte mit `pRound` > 0 laufen weiter).
+- Oberfläche `screens/negotiation/MedicalTalk.tsx` (Schritt „Medizincheck“ in `TransferFlow.tsx`, `NegFrame kind="medical"`, CSS `.vt-med-*` in `28-negotiation.css`). Test `npm run test:medreport`, Bild `transfer_5b_medizincheck` in `tests/negotiation-shots.mjs`. Wiki `medical-check`, i-Hilfe `medizincheck`. KI-Transfers und Leihen ohne Medizincheck.
+
 ## Messung
 `BAL=1 node scripts/sim.mjs 4` (Zeile `BAL Verletzungen`): 1975–1979 ≈ 39 je Verein und Saison (~40 % im Spiel, 0,42 je Mannschaft und Spiel), Schweregrade 22/22/38/17 % (Studie 17/26/38/18), Rückfälle 11–15 % (Studie 12–13 %), Kreuzband ≈ 0,4 je Verein (Studie 0,43), 2–3 Verletzte je Verein gleichzeitig. Weniger Verletzungen je Saison als die Studie (≈ 46), weil die Studienvereine ≈ 59 Spiele je Saison hatten.
 

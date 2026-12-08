@@ -8,9 +8,11 @@
 // =============================================================================
 const { app, BrowserWindow, protocol, net, Menu, shell, ipcMain, dialog, screen, session } = require('electron');
 const path = require('node:path');
+const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const { createSaveFiles } = require('./saves.cjs');
 const { prepareUserDir } = require('./userdir.cjs');
+const { createSteam } = require('./steam.cjs');
 
 const ORIGIN = 'app://fm1975/';
 const TITLE = `Pitchside Legacy · v${app.getVersion()}`;
@@ -22,6 +24,11 @@ const DIST = app.isPackaged ? path.join(process.resourcesPath, 'dist') : path.jo
 if (process.env.FM1975_USER_DATA) app.setPath('userData', path.resolve(process.env.FM1975_USER_DATA));
 else app.setPath('userData', prepareUserDir(app.getPath('appData'), (m) => console.log(m)).dir);
 const TEST = process.env.FM1975_TEST === '1';
+
+// Steam (Erfolge, Workshop): ohne App-ID/Steam-Client bleibt es aus (steam.cjs, docs/steam.md).
+// Vor app.whenReady starten – das Overlay braucht Schalter, die vor dem Fensteraufbau gesetzt sein müssen.
+const steam = createSteam({ baseDir: __dirname, exeDir: path.dirname(process.execPath), packaged: app.isPackaged, log: (m) => console.log(m) });
+if (steam.restart) app.exit(0);
 
 protocol.registerSchemesAsPrivileged([
   // corsEnabled: ES-Module (app.js + nachgeladene Stücke in chunks/, Code-Splitting) laden im CORS-Modus.
@@ -112,6 +119,13 @@ function registerIpc() {
   handle('fm:fullscreen', (e, on) => { BrowserWindow.fromWebContents(e.sender)?.setFullScreen(!!on); });
   handle('fm:inGame', (_e, on) => { inGame = !!on; });
   handle('fm:quit', () => { mainWin?.close(); });
+  // Steam: Status, Erfolge, Workshop (alles tut nichts, wenn Steam aus ist).
+  const workDir = path.join(app.getPath('userData'), 'workshop-upload');
+  handle('fm:steam:status', () => steam.status());
+  handle('fm:steam:unlock', (_e, ids) => (Array.isArray(ids) ? ids : [ids]).filter((id) => steam.unlock(id)));
+  handle('fm:steam:publish', async (_e, p) => { fs.mkdirSync(workDir, { recursive: true }); return steam.publish(workDir, p); });
+  handle('fm:steam:subscribed', () => steam.subscribed());
+  handle('fm:steam:openItem', (_e, id) => { if (steam.status().available) shell.openExternal(steam.itemUrl(id)); });
 }
 
 function registerProtocol() {

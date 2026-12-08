@@ -109,6 +109,11 @@
 /* Spielball (MatchBall, Wahl Pascal 7.12.2026): klein auf der Zeitleiste, größer bei Toren, mit Schatten */
 .tm-tl-ball .match-ball, .tm-tl-mark.k-goal .match-ball, .match-ball.tk { filter: drop-shadow(0 2px 2px var(--ball-shadow)); }
 .tm-tl-mark.k-goal { z-index: 1; }
+/* Wechselsymbol (SubIcon): Plakette Navy, Ring hell, Pfeile grün/rot */
+.sub-icon { display: inline-block; overflow: visible; vertical-align: middle; }
+.sub-icon-disc { fill: var(--sub-disc); stroke: var(--sub-ring); stroke-width: 1.2; }
+.sub-icon-out { fill: var(--sub-out); }
+.sub-icon-in { fill: var(--sub-in); }
 /* Anzahl gleichzeitiger Wechsel am Symbol (groupSubs) */
 .tm-tl-n { position: absolute; right: -12px; bottom: -3px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 3px; background: var(--navy); color: var(--paper-sheet); font: 700 10px/14px var(--font-ui); text-align: center; }
 

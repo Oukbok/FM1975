@@ -587,9 +587,12 @@
 [data-fs] .ng-wait b { font-size: 26px; }
 
 /* 24-newgame-steps.css */
-[data-fs] .ng-portrait-name b { font-size: 36px; }
-[data-fs] .ng-portrait-name span { font-size: var(--fs-l); }
-[data-fs] .ng-look .ng-note { font-size: var(--fs-m); }
+[data-fs] .ng-face-name { font-size: 34px; }
+[data-fs] .ng-face-sub { font-size: var(--fs-l); }
+[data-fs] .ng-face-note { font-size: var(--fs-m); }
+[data-fs] .ng-face-count { font-size: var(--fs-m); }
+[data-fs] .ng-root .ng-face-dec > button { font-size: 17.6px; }
+[data-fs] .ng-rep-help p { font-size: var(--fs-m); }
 [data-fs] .ng-bgcard-rep { font-size: 38px; }
 [data-fs] .ng-bgcard-rep small { font-size: 17.6px; }
 [data-fs] .ng-bgcard-txt b { font-size: 21px; }
@@ -1011,7 +1014,7 @@
 [data-fs] .rgb-rule b { font-size: var(--fs-s); }
 [data-fs] .rgb-av-line { font-size: var(--fs-s); }
 [data-fs] .rgb-av-line > b { font-size: var(--fs-s); }
-[data-fs] .rgm-title { font-size: 26px; }
+[data-fs] .rgm-title { font-size: 24px; }
 [data-fs] .rgm-comp { font-size: 17.6px; }
 [data-fs] .rgm-dl { font-size: var(--fs-m); }
 [data-fs] .rgm-x { font-size: var(--fs-2xl); }
@@ -1198,15 +1201,15 @@
 /* 28-briefing-window.css */
 [data-fs] .bfw-season { font-size: 56px; }
 [data-fs] .bfw-club { font-size: 21px; }
-[data-fs] .bfw-tab { font-size: 18px; }
+[data-fs] .bfw-tab { font-size: 17.6px; }
 [data-fs] .bfw-tab em { font-size: 17.6px; }
 [data-fs] .bfw-era { font-size: 17.6px; }
 [data-fs] .bfw-era b { font-size: 17.6px; }
-[data-fs] .bfw-t { font-size: 23px; }
+[data-fs] .bfw-t { font-size: 18px; }
 [data-fs] .bfw-c { font-size: 17.6px; }
 [data-fs] .bfw-body { font-size: 17.6px; }
 [data-fs] .bfw-foot .bf-foot-hint { font-size: 17.6px; }
-[data-fs] .bfw-foot .b3 { font-size: 18px; }
+[data-fs] .bfw-foot .b3 { font-size: 17.6px; }
 [data-fs] .bfw-boxh { font-size: 17.6px; }
 [data-fs] .bfw-boxh .r { font-size: 17.6px; }
 [data-fs] .bfw-k { font-size: 17.6px; }
@@ -1222,7 +1225,7 @@
 [data-fs] .bfw .si-where { font-size: 17.6px; }
 [data-fs] .bfw .si-tip h3 { font-size: 17.6px; }
 [data-fs] .bfw .si-tip p { font-size: 17.6px; }
-[data-fs] .bfw .bf-item h3 { font-size: 18px; }
+[data-fs] .bfw .bf-item h3 { font-size: 17.6px; }
 [data-fs] .bfw .bf-item p { font-size: 17.6px; }
 [data-fs] .bfw .bf-where { font-size: 17.6px; }
 
@@ -1381,7 +1384,13 @@
 [data-fs] .cpd-wd span { font-size: 17.6px; }
 [data-fs] .cpd-n { font-size: 17.6px; }
 [data-fs] .cpd-t { font-size: 15px; }
+[data-fs] .cpd-now { font-size: 15px; }
 [data-fs] .cpd-legend { font-size: 17.6px; }
+[data-fs] .pl8-gain p { font-size: 17.6px; }
+[data-fs] .pl8-gain p.pl8-gain-s { font-size: 17.6px; }
+[data-fs] .pl8-gtab { font-size: 17.6px; }
+[data-fs] .pl8-gtab > .h { font-size: 17.6px; }
+[data-fs] .pl8-gtab > button.h { font-size: 17.6px; }
 [data-fs] .pl8-tph b { font-size: 21px; }
 [data-fs] .pl8-ts { font-size: 17.6px; }
 [data-fs] .pl8-tip { font-size: 17.6px; }
@@ -1915,6 +1924,12 @@
 [data-fs] .sf-skills-note { font-size: var(--fs-m); }
 [data-fs] .sf-fit { font-size: var(--fs-l); }
 [data-fs] .sf-fit-s { font-size: var(--fs-m); }
+[data-fs] .sf-duty-intro { font-size: var(--fs-l); }
+[data-fs] .sf-duty-h > b { font-size: 22px; }
+[data-fs] .sf-duty-who { font-size: 17.6px; }
+[data-fs] .sf-duty-who > i { font-size: 17.6px; }
+[data-fs] .sf-duty-txt { font-size: var(--fs-l); }
+[data-fs] .sf-duty-when { font-size: var(--fs-m); }
 
 /* 28-press.css */
 [data-fs] .np-mast-l,
@@ -2251,42 +2266,64 @@
 [data-fs] .ioff-done { font-size: var(--fs-m); }
 
 /* 28-prematch.css */
-[data-fs] .pmw-t { font-size: var(--fs-2xl); }
-[data-fs] .pmw-c { font-size: var(--fs-xl); }
-[data-fs] .pmw-d { font-size: var(--fs-xl); }
-[data-fs] .pm-h { font-size: var(--fs-xl); }
+[data-fs] .pmw-t { font-size: 18px; }
+[data-fs] .pmw-c { font-size: 17.6px; }
+[data-fs] .pmw-d { font-size: 17.6px; }
+[data-fs] .pm-h { font-size: 17.6px; }
 [data-fs] .pm-h-note { font-size: 17.6px; }
 [data-fs] .pm-team-n { font-size: 34px; }
-[data-fs] .pm-team-s { font-size: var(--fs-l); }
+[data-fs] .pm-team-s { font-size: 17.6px; }
 [data-fs] .pm-kick-k { font-size: 17.6px; }
 [data-fs] .pm-kick-t { font-size: 92px; }
 [data-fs] .pm-kick-s { font-size: 18px; }
-[data-fs] .pm-strip-ven { font-size: var(--fs-2xl); }
+[data-fs] .pm-strip-ven { font-size: 18px; }
 [data-fs] .pm-form-none { font-size: 17.6px; }
-[data-fs] .pm-form-x { font-size: 17.6px; }
+[data-fs] .pm-form-x { font-size: 15px; }
 [data-fs] .pm-fl b,
-[data-fs] .pm-fr b { font-size: 24px; }
+[data-fs] .pm-fr b { font-size: 20px; }
 [data-fs] .pm-fl small,
 [data-fs] .pm-fr small { font-size: 17.6px; }
 [data-fs] .pm-fc { font-size: 17.6px; }
-[data-fs] .pm-coach { font-size: 19px; }
+[data-fs] .pm-coach { font-size: 17.6px; }
 [data-fs] .pm-leg { font-size: 17.6px; }
 [data-fs] .pm-leg b { font-size: 17.6px; }
-[data-fs] .pm-tally b { font-size: 44px; }
-[data-fs] .pm-tally span { font-size: 17.6px; }
+[data-fs] .pm-tally b { font-size: 36px; }
+[data-fs] .pm-tally span { font-size: 15px; }
 [data-fs] .pm-h2h { font-size: 17.6px; }
-[data-fs] .pm-h2h th { font-size: 17.6px; }
+[data-fs] .pm-h2h th { font-size: 14px; }
 [data-fs] .pm-h2h-none { font-size: 17.6px; }
-[data-fs] .pm-h-note b { font-size: 20px; }
-[data-fs] .pm-about-city { font-size: 24px; }
+[data-fs] .pm-h-note b { font-size: 17.6px; }
+[data-fs] .pm-about-city { font-size: 19px; }
 [data-fs] .pm-about p { font-size: 17.6px; }
 [data-fs] .pm-kv { font-size: 17.6px; }
-[data-fs] .pm-kv b { font-size: 24px; }
-[data-fs] .pm-wx-l { font-size: 20px; }
+[data-fs] .pm-kv b { font-size: 20px; }
+[data-fs] .pm-wx-l { font-size: 17.6px; }
 [data-fs] .pm-wx-n { font-size: 17.6px; }
 [data-fs] .pm-quick-l { font-size: 17.6px; }
+[data-fs] .pmw-foot button.sel3.sel3 { font-size: 17.6px; }
 [data-fs] .pm-quick-warn { font-size: 17.6px; }
-[data-fs] .pm-go-btn { font-size: 22px; }
+[data-fs] .pm-go-btn { font-size: 17.6px; }
+[data-fs] .pmr-kind { font-size: 17.6px; }
+[data-fs] .pmr-opp { font-size: 40px; }
+[data-fs] .pmr-head-r { font-size: 17.6px; }
+[data-fs] .pmr-form-l { font-size: 17.6px; }
+[data-fs] .pmr-form b { font-size: 46px; }
+[data-fs] .pmr-style li,
+[data-fs] .pmr-advice li { font-size: 17.6px; }
+[data-fs] .pmr-pl > :first-child { font-size: 18px; }
+[data-fs] .pmr-pl > span { font-size: 17.6px; }
+[data-fs] .pmr-stat { font-size: 17.6px; }
+[data-fs] .pmr-kv span,
+[data-fs] .pmr-sub { font-size: 17.6px; }
+[data-fs] .pmr-kv p { font-size: 17.6px; }
+[data-fs] .pmr-num span { font-size: 17.6px; }
+[data-fs] .pmr-num b { font-size: 26px; }
+[data-fs] .pmr-none { font-size: 17.6px; }
+[data-fs] .pmr-more { font-size: 17.6px; }
+[data-fs] .pmr-formrow > span:first-child { font-size: 17.6px; }
+[data-fs] .pmr-chip { font-size: 17.6px; }
+[data-fs] .pmr-xi-l { font-size: 17.6px; }
+[data-fs] .pmr-xi-line li { font-size: 17.6px; }
 
 /* 28-pressconf.css */
 [data-fs] .pcf-chip { font-size: 17.6px; }
@@ -2999,6 +3036,13 @@
 [data-fs] .vt-sign span { font-size: var(--fs-m); }
 [data-fs] .vt-stamp b { font-size: 50px; }
 [data-fs] .vt-stamp span { font-size: 17.6px; }
+[data-fs] .vt-med-method,
+[data-fs] .vt-med-blind { font-size: var(--fs-l); }
+[data-fs] .vt-med-k { font-size: var(--fs-m); }
+[data-fs] .vt-med-v { font-size: var(--fs-xl); }
+[data-fs] .vt-med-stamp span { font-size: 50px; }
+[data-fs] .vt-med-file li { font-size: var(--fs-l); }
+[data-fs] .vt-med-empty { font-size: var(--fs-l); }
 
 /* 28-loans.css */
 [data-fs] .ln-cond { font-size: 17.6px; }
@@ -3194,6 +3238,17 @@
 [data-fs] .stw-n { font-size: var(--fs-l); }
 [data-fs] .stw-val { font-size: var(--fs-xl); }
 [data-fs] .stw-dirty { font-size: var(--fs-m); }
+
+/* 31-achievements.css */
+[data-fs] .ach-sum-n { font-size: var(--fs-4xl); }
+[data-fs] .ach-sum-n small { font-size: 0.5em; }
+[data-fs] .ach-sum-l { font-size: var(--fs-l); }
+[data-fs] .ach-tab-n { font-size: var(--fs-l); }
+[data-fs] .ach-steam { font-size: var(--fs-m); }
+[data-fs] .ach-date { font-size: var(--fs-xl); }
+[data-fs] .ach-club { font-size: var(--fs-m); }
+[data-fs] .ach-toast-l { font-size: var(--fs-m); }
+[data-fs] .ach-toast-t { font-size: var(--fs-xl); }
 
 /* 31-rating.css */
 [data-fs] .rv-title { font-size: var(--fs-3xl); }
