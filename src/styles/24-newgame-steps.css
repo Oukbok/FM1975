@@ -22,7 +22,7 @@
 .ng-face-count { font-size: var(--fs-m); color: var(--text-3); }
 .ng-root .ng-face-dec { flex-wrap: wrap; gap: 4px 18px; }
 .ng-root .ng-face-dec > button { flex: 0 0 auto; min-height: 34px; font-size: 15px; }
-.ng-face-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; align-content: start; }
+.ng-face-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-content: start; }
 .ng-face-cell { position: relative; aspect-ratio: 512 / 600; padding: 0; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; cursor: pointer;
   border: 2px solid transparent; border-radius: var(--ng-r);
   background: radial-gradient(ellipse 75% 65% at 50% 42%, rgba(var(--ink-rgb), 0.14), rgba(var(--ink-rgb), 0.03) 72%); }

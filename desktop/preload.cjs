@@ -18,4 +18,12 @@ contextBridge.exposeInMainWorld('fm1975Desktop', {
   /** Läuft gerade ein Spiel? (Rückfrage beim Schließen des Fensters) */
   setInGame: call('fm:inGame'),
   quit: call('fm:quit'),
+  /** Steam (desktop/steam.cjs): ohne App-ID/Steam-Client meldet status() available: false. */
+  steam: {
+    status: call('fm:steam:status'),
+    unlock: call('fm:steam:unlock'),
+    publish: call('fm:steam:publish'),
+    subscribed: call('fm:steam:subscribed'),
+    openItem: call('fm:steam:openItem'),
+  },
 });

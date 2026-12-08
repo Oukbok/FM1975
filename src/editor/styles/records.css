@@ -223,3 +223,11 @@
 .ed-mb-sub .ed-hint { margin-left: auto; font-size: 12px; }
 .ed-mb-del.on { color: var(--neg); border-color: var(--neg); }
 .ed-cbody .ed-form.ed-ratings { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px 14px; }
+
+/* ---- Steam-Workshop (Editor › Datensätze, sections/home/WorkshopBar.tsx) ------ */
+.ed-ws { margin-top: 0; }
+.ed-ws[data-ws="off"] > span:first-child { color: var(--text-3); }
+.ed-ws-dlg { width: 640px; height: 560px; }
+.ed-ws-dlg .ed-dlg-body { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
+.ed-ws-dlg .ed-field { display: flex; flex-direction: column; gap: 4px; }
+.ed-ws-dlg textarea.ed-ws-desc { height: 120px; resize: none; font: inherit; }

@@ -147,6 +147,10 @@ for (const view of VIEWS) {
     ['spielbericht', '.mrs', async () => { await nav('Aufstellung', 'Spielplan'); await click('.app-main :is(.fxp-rep, .dchip):has-text("Bericht")'); }],
 
     ['einstellungen', '.stw', async () => { await closeAll(page); await click('.hd-gear'); await click('.menu-dd-item:has-text("Einstellungen")'); }],
+    ['erfolge', '.stw.ach', async () => { await closeAll(page); await click('.hd-gear'); await click('.menu-dd-item:has-text("Erfolge")'); }, { steps: [
+      ['Gruppe Titel', () => soft('.ach-tab[data-grp="titles"]')],
+      ['Gruppe Zeitreise', () => soft('.ach-tab[data-grp="history"]')],
+    ] }],
     ['speichern', '.svb', async () => { await closeAll(page); await click('.hd-gear'); await click('.menu-dd-item:has-text("Speichern")'); }],
     ['vereinseditor', '.ce-modal', async () => { await nav('Verein', 'Verein'); await click('.vd-kits-btn'); }],
     ['trainerteam', '.vt-root', async () => { await nav('Training', 'Trainerteam'); await page.locator('.sf-table tbody tr button:has-text("Verhandeln")').first().click({ timeout: 3000 }); await page.waitForSelector('.vt-root', { timeout: 4000 }); }, { steps: [

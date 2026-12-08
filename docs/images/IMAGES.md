@@ -205,7 +205,7 @@ Werden beim Zusammenführen der Stränge ergänzt (Erstes Training, Trainingslag
 |---|---|---|---|---|
 | Gesichter (Start) | `faces/central-europe/{1970,1980}/{01..20}-25.webp` (+ `-mask.webp`) | 40 Spielerporträts nach Abschnitt 2 – deckt die ersten 15 Spieljahre ab; danach Altersstufen 18/32/38 und weitere Gruppen | 512×600, Alpha | überall mit Gesicht (Ersatz: gezeichnetes Gesicht) |
 | Gesichter Mitarbeiter | `faces/staff/{1970,1990,2010}/{01..10}-55.webp` | Trainer/Berater/Funktionäre in Anzug oder Trainingsjacke der Zeit | 512×600, Alpha | Budget-Berater, Presse (Trainer), Manager im Assistenten |
-| Managerbilder (Profilbild) | `faces/manager/<jahrzehnt>/<nr>.webp`, Nr. 01–15 (01–10 Männer, 11–15 Frauen), Jahrzehnte 1970–2020 = 90 Bilder | Dieselbe Person je Jahrzehnt mit Frisur/Bart/Brille der Zeit, immer etwa 45; Prompt im Projektordner `manager-faces/prompt-managerbilder.md` | 1024×1200 → WebP 512×600, Alpha | Spielstart › Charakter (Galerie), Anpfiff; Einlesen `node scripts/faces-register.mjs` (Ersatz: Mitarbeitergesichter) |
+| Managerbilder (Profilbild) | `faces/manager/<jahrzehnt>/<nr>.webp`, Nr. 01–18, Jahrzehnte 1970–2020 = 108 Bilder | Dieselbe Person je Jahrzehnt mit Frisur/Bart/Brille der Zeit, immer etwa 45; Prompt im Projektordner `manager-faces/prompt-managerbilder.md` | 1024×1200 → WebP 512×600, Alpha | Spielstart › Charakter (Galerie), Anpfiff; Einlesen `node scripts/faces-register.mjs` (Ersatz: Mitarbeitergesichter) |
 | Erstes Training | `promises/first-training.webp` | Trainingsauftakt: Spieler im Halbkreis um den Trainer auf dem Trainingsplatz, Hütchen, Zaun; entsättigt, kühl abgedunkelt, Querformat | 1200×340 | Kopf des Versprechen-Popups (Ersatz: gezeichneter Trainingsplatz) |
 | Auslosung | `draw/gala-buehne.webp` | Gala-Bühne mit Scheinwerfern und Lichtwänden, entsättigt, kühl | 1920×1080 | hinter der Auslosungs-Show (Ersatz: gezeichnete Bühne) |
 | Karriere | `career/manager-buero.webp` (optional) | Manager-Büro der Epoche (Schreibtisch, Vereinswimpel, Telefon), entsättigt, kühl abgedunkelt; derzeit nicht eingebunden – die Seite kommt ohne Bild aus | 1200×340 | denkbarer Kopf von Zentrale › Karriere |
@@ -320,3 +320,11 @@ Keine eigenen Bilder: Kopf = `prematch/stadium/<epoche>-<typ>.webp` (Stadion des
 **Vorhanden** (7.12.2026, PR „Torfotos“): alle 126 (6 Epochen × 7 Torarten × 3, `_01`–`_03`). Torart steht seit diesem PR im gespeicherten Tor-Ereignis (`MatchEventExt.how`, aus der Chance in `engine/match/finish.ts` `goalHow`); `goalPhoto` (data/pressPhotos.ts) wählt danach, Feldtore ohne erkannte Art (alte Spielstände, „Torschuss“) mischen Abstauber/Konter/Distanz. Fehlt für eine Epoche ein Torfoto, greift weiter `motifsFor` (allgemeine Pressefotos). Weitere Fassungen als `_04` … ablegen, danach `node scripts/photo-index.mjs`.
 
 Rasen-Hintergrund des Spielberichts: `report/grass.webp` (von Pascal geliefert, Rasen C; Alternativen A/B/D im Projektordner `report-grass/`), über das Token `--report-grass` in `00-base.css` austauschbar.
+
+## Steam-Erfolge (12/2026) – für die Steam-Seite, im Spiel nicht nötig
+Im Spiel zeigen die Erfolge schlichte Linien-Symbole (Pokal/Schloss). Steam verlangt je Erfolg zwei Bilder.
+| Datei | Motiv | Größe | Einsatz |
+|---|---|---|---|
+| `steam/achievements/<API_NAME>.jpg` | Symbol des Erfolgs (z. B. Pokal, Aufstiegspfeil, Kalenderblatt 2000) im Look der Taktiktafel: Navy, Creme, Salbeigrün, keine Schrift | 256×256 | Steamworks › Stats & Achievements, „Achieved“ |
+| `steam/achievements/<API_NAME>_locked.jpg` | dasselbe in Graustufen | 256×256 | „Unachieved“ |
+Liste der API-Namen: `node scripts/run-ts.mjs scripts/steam-achievements.ts` (28 Erfolge). Gezeichneter Ersatz: keiner nötig (nur Steam).

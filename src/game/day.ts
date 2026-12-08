@@ -4,6 +4,7 @@
 // Rückgabe: true = Vorlauf darf weiterlaufen, false = anhalten (Aktion nötig).
 // =============================================================================
 import { mgrWeekly } from './managerSkills/apply';
+import { meetingHintDaily } from './teamMeeting';
 import { bindAiJudgement } from './aiJudgement';
 import { migrateTacticsRefs } from './tacticsRefsMigration';
 import { bindMarketing, marketingMonthly } from './marketingGame';
@@ -327,7 +328,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   groundsDaily(g, today); // Stadionumfeld: Bauvorhaben, Spiele, Monat, Saison (game/groundsGame.ts)
   fansDaily(g, today); // Rivalitäten aus Finals/Idol-Wechseln, Publikumslieblinge (game/rivalryGame.ts)
   merchDaily(g, today); // Fanartikel: Wochenabschluss, Nachverkauf, Assistent (game/merchGame.ts)
-  { const room = dressingRoomDaily(g, today); if (room) dressingRoomIncidents(g, today, room); } // Kabine (game/dressingRoomGame.ts)
+  { const room = dressingRoomDaily(g, today); if (room) { dressingRoomIncidents(g, today, room); meetingHintDaily(g, today); } } // Kabine (game/dressingRoomGame.ts, Versammlung game/teamMeeting.ts)
   majorityOwnerDaily(g, today); // Mehrheitseigner: Zufriedenheit, Forderung, Einmischung (game/majorityOwner.ts)
   if (utcDom === 1) {
     recordMonthlyOv(g, today); // Stärke-Verlauf aller Spieler (game/ovHistory.ts)

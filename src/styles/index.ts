@@ -57,6 +57,7 @@ import './28-worldcups.css'; // Wettbewerbe › International › Welt
 import './28-calendar.css';
 import './28-calpage.css'; // Kalenderseite (Zentrale › Kalender): Heute, Kürzel, ruhige Flächen
 import './28-calplan.css'; // Kalender › Planungs-Popup (calendar/PlanModal.tsx)
+import './28-meeting.css'; // Kabine › Mannschaftsversammlung (squad/dressingRoom/MeetingModal.tsx)
 import './28-dressing-room.css';
 import './28-training.css';
 import './28-training3.css';
@@ -127,6 +128,7 @@ import './31-dossier.css'; // Look „Akte 1975“ (Papier, Dunkelblau, Vereinsf
 import './31-desk.css'; // Tischplatte: Holz als Seitenhintergrund, Boxen als Papier (ui/desk.ts)
 import './31-saves.css'; // Spielstände: gemeinsames Fenster Laden/Speichern (components/SaveBrowser.tsx)
 import './31-settings.css'; // Einstellungen: Papierfenster mit Reitern (screens/SettingsScreen.tsx)
+import './31-achievements.css'; // Erfolge (screens/AchievementsScreen.tsx) + Hinweis im Spiel
 import './31-rating.css'; // Auf- und Abwertungsrunde: Papierfenster „Analyse“ (screens/rating/)
 import './31-profiles.css'; // Vereins-/Länderprofil im Aufbau des Spielerprofils (.cmx-modal)
 import './31-profile-page.css'; // Profile als eigene Seite statt Fenster (ui/profilePage.ts)

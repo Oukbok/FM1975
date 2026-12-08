@@ -31,7 +31,11 @@
       "main.cjs",
       "preload.cjs",
       "saves.cjs",
-      "userdir.cjs"
+      "userdir.cjs",
+      "steam.cjs",
+      "steam.json",
+      "!node_modules/steamworks.js/dist/osx/**",
+      "!node_modules/steamworks.js/dist/win64/*.lib"
     ],
     "extraResources": [
       {
@@ -68,6 +72,12 @@
       "category": "Game",
       "executableName": "pitchside-legacy",
       "synopsis": "Fußballmanager über Jahrzehnte"
-    }
+    },
+    "asarUnpack": [
+      "node_modules/steamworks.js/**"
+    ]
+  },
+  "optionalDependencies": {
+    "steamworks.js": "0.4.0"
   }
 }
