@@ -5,6 +5,7 @@
 //   country = Ländercode (z. B. 'gdr' für die DDR, 'eng') → im Schritt Land wählen
 //   national = Kürzel (z. B. 'NED') → „Zusätzlich Nationaltrainer“ an + Nation wählen
 //   realism = 'historic' | 'standard' | 'free'; legends = false schaltet Starspieler im Feinschliff aus
+//   ironman = true → Spielmodus Ironman im Schritt Epoche (game/ironman.ts)
 //   speed = Spieltempo für den Test (im Assistenten nicht wählbar → window.__FM_NEWGAME_SPEED__)
 export const NG_NEXT = '.ng-foot button:has-text("Weiter")';
 
@@ -32,6 +33,7 @@ export async function startNewGame(page, opts = {}) {
   // 1) Epoche (Startjahr zuerst, Wunsch Pascal 8.12.2026)
   await page.waitForSelector('.ng-epoch');
   if (year) await page.locator('.ng-year-range').fill(String(year));
+  if (opts.ironman) await page.click('[data-ironman="on"]');
   await shot('1_epoche');
   await next();
   // 2) Charakter

@@ -2299,6 +2299,8 @@ export interface NewGameOptions {
   futureRules?: boolean;
   /** Hallenturniere in Deutschland (game/indoorMode.ts): fehlt = historisch. */
   indoorMode?: 'historic' | 'semi' | 'always';
+  /** Ironman (game/ironman.ts): ein einziger Spielstand, kein Neuladen. Fehlt = aus. */
+  ironman?: boolean;
   /** Startjahr (Saison-Start, 1975–2025), Standard 1975 (game/newGame.ts, Weltdaten). */
   startYear?: number;
   /** Heimatland (Code aus data/world/countries.ts), Standard 'ger'. */

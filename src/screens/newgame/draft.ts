@@ -40,6 +40,8 @@ export interface NewGameDraft {
   legends: boolean;
   /** Hallenturniere (game/indoorMode.ts): historisch (Standard), halb historisch oder durchgängig. */
   indoorMode: IndoorMode;
+  /** Ironman (game/ironman.ts): ein Spielstand, kein Neuladen. Wahl gleich im ersten Schritt. */
+  ironman: boolean;
   mode: StartMode;
   /** Zufallssaat der Karriere-Angebote (fest ab Assistent-Start). */
   offerSeed: number;
@@ -181,6 +183,7 @@ export function gameOptions(d: NewGameDraft): NewGameOptions {
     ...(d.privateLife ? {} : { privateLife: false }),
     ...(d.futureRules ? {} : { futureRules: false }),
     ...(d.indoorMode && d.indoorMode !== 'historic' ? { indoorMode: d.indoorMode } : {}),
+    ...(d.ironman ? { ironman: true } : {}),
     ...(d.startYear !== 1975 ? { startYear: d.startYear } : {}),
     ...(d.country !== 'ger' ? { country: d.country } : {}),
     ...((d.nationalOn || d.nationalOnly) && d.nationalTeam ? { nationalTeam: d.nationalTeam, ...(d.nationalSackable ? {} : { nationalSackable: false }) } : {}),

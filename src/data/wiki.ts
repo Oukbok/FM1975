@@ -957,7 +957,7 @@ Beim Start erscheint ein Menü mit:
 ## Neues Spiel in sieben Schritten
 1. **Charakter:** Vor- und Nachname, Geburtsdatum (Alter am 1. Juli des Startjahres), Herkunft (Nationalität, optional eine zweite), **Aussehen** (Gesicht würfeln, mit Pfeilen zu früheren Gesichtern zurück – ein Charakter-Editor folgt), **Werdegang** mit deinem Ruf zu Beginn (Trainer-Legende +8, Ex-Profi +3, Taktik-Fuchs ±0, Newcomer −5) und deine Spielidee. **Herzensverein** und **„Niemals trainieren würde ich“** sind Profilangaben; den „Niemals“-Verein bietet dir im Karrieremodus keiner an.
 2. **Realismus:** Historisch, **Lebendige Geschichte** (Standard) oder Frei – und ob nur die Ligen oder Ligen und Vereine der Geschichte folgen (Artikel „Realismus: Historisch, Lebendige Geschichte, Frei“).
-3. **Epoche:** das Startjahr (1975–2027) mit Bild und Text der Epoche, den Regeln der Saison im Heimatland (Punkte je Sieg, Auswechslungen, Ausländerregel, Vertragsende mit/ohne Ablöse, Rückpassregel, Währung, geteiltes Deutschland) und „Was dich erwartet“ aus der Chronik.
+3. **Epoche:** das Startjahr (1975–2027) mit Bild und Text der Epoche, den Regeln der Saison im Heimatland (Punkte je Sieg, Auswechslungen, Ausländerregel, Vertragsende mit/ohne Ablöse, Rückpassregel, Währung, geteiltes Deutschland) und „Was dich erwartet“ aus der Chronik. Unten wählst du den **Spielmodus**: Normal oder **Ironman** (ein Spielstand, kein Neuladen, Artikel „Ironman-Modus“).
 4. **Land:** alle spielbaren Länder des Startjahres nach Ligaruf; rechts das gewählte Land mit Ligaruf, Ligensystem, Währung und Regeln (bei mehreren Datensätzen auch die Wahl des Datensatzes). Eine Simulationstiefe gibt es nicht: Alle Länder spielen Spieltag für Spieltag, deine Liga Minute für Minute – das kostet auch auf schwachen Rechnern nur Millisekunden je Tag.
 5. **Verein:** oben **Verein wählen** (du suchst ihn selbst aus), **Karriere von unten** (drei Angebote schwächerer Vereine: einer aus dem unteren Drittel der 1. Liga und zwei Zweitligisten aus der oberen Hälfte – bis 1980 je einer aus Nord und Süd; ohne wählbare 2. Liga drei Vereine der 1. Liga) oder **Nur Nationaltrainer** (ohne Verein: du betreust nur eine Nationalmannschaft – Menü Zentrale, Nationalteam, Beobachten, Wettbewerbe, Privat; der Vereinsfußball läuft ohne dich weiter, ein Saison-Briefing gibt es dann nicht; endet deine Amtszeit, meldet sich nach zwei Wochen ein anderer Verband), daneben der Schalter **Zusätzlich Nationaltrainer**. Darunter Liga (in Deutschland je nach Epoche auch Oberliga Nordost, Regionalligen und 3. Liga, im Ausland bei den stärksten Ländern die 3. und 4. Ebene – dort bekommen beim Start alle Vereine der Liga volle Kader), Vereine der Liga (sortierbar nach Stärke, Name, Region) und die große Vorschau mit Wappen, Trikots, Stadion, Ansehen, Finanzkraft, geschätzter Kaderstärke, Ziel des Vorstands und Rivalen. Kaderstärke und Ziel sind **Einschätzungen** – die echten Kader entstehen beim Start. Mit Nationaltrainer folgt der Schritt **Nationalteam**.
 6. **Feinschliff:** Schwierigkeit (gilt nur für die Startbedingungen deines Vereins: Leicht 25 % mehr Startguthaben und +10 Vertrauen des Vorstands, Schwer 20 % weniger und −10 – auf den weiteren Spielverlauf hat sie keinen Einfluss), Starspieler, Verletzungen, Privatleben, Saison-Briefing und Auftakt-Animation. Das **Spieltempo** ist nicht wählbar – jedes Spiel beginnt mit 800 ms je Tag, ändern kannst du es im Spiel unter Einstellungen.
@@ -972,6 +972,30 @@ Beim Start erscheint ein Menü mit:
 - Globale Einstellungen werden getrennt vom Spielstand gespeichert.`,
   },
 
+  {
+    id: 'ironman',
+    category: 'save',
+    title: 'Ironman-Modus',
+    keywords: ['ironman', 'eisenmann', 'ein spielstand', 'kein neuladen', 'neu laden', 'hardcore', 'speichern', 'laden', 'autosave', 'spielstart'],
+    body: `## Was ist Ironman?
+Ironman wählst du **gleich am Anfang des Spielstarts**. Die Partie hat dann **einen einzigen Spielstand**, den das Spiel selbst schreibt. **Neu laden gibt es nicht:** Jede Entscheidung, jeder Transfer und jedes Ergebnis bleibt, wie es gekommen ist. Später lässt sich Ironman nicht mehr ein- oder ausschalten.
+
+## Wann gespeichert wird
+- gleich nach dem Spielstart,
+- **jeden Montag** im Spiel,
+- **vor dem Anpfiff** eines eigenen Spiels im Textmodus und **direkt nach jedem eigenen Spiel**,
+- am Saisonende (auch wenn „Automatisch speichern“ aus ist),
+- beim Verlassen über *Hauptmenü* oder *Spiel beenden*.
+
+*Speichern* im Zahnrad-Menü schreibt sofort an denselben Platz, ein Fenster mit weiteren Spielständen gibt es nicht. *Laden* fehlt im laufenden Spiel.
+
+## Kein zweiter Versuch
+Schließt du das Spiel, während ein eigenes Spiel im Textmodus läuft, wird es beim nächsten Laden **zu Ende simuliert**. Eine Nachricht im Newscenter sagt dir, was passiert ist; das Ergebnis steht im Spielbericht.
+Endet die Amtszeit (Abstieg aus der untersten Liga), gibt es kein *Letzten Spielstand laden*.
+
+## Spielstände
+Ironman-Stände tragen in *Spiel laden* das Etikett **Ironman**. Weiterspielen geht wie gewohnt über den Startbildschirm. Andere Partien können einen Ironman-Stand nicht überschreiben; löschen kannst du ihn.`,
+  },
   {
     id: 'league-system',
     category: 'save',

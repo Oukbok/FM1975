@@ -1,6 +1,7 @@
 import { seasonLabelOf } from '../../data/world/countries';
 import { MAX_START_YEAR, MIN_START_YEAR } from '../../game/startYear';
 import { InfoTip } from '../../ui/InfoTip';
+import { IRONMAN_TEXT } from '../../game/ironman';
 import { eraKey, rangePct, type NewGameDraft } from './draft';
 import { comingUp, countryName, epochOf, epochText, eraRules } from './eraFacts';
 
@@ -14,7 +15,7 @@ const ERA_STOPS = [1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2
 const RULE_SLOTS = 8;
 const COMING_ROWS = 4;
 
-export function StepEpoch({ d, chooseYear }: { d: NewGameDraft; chooseYear: (y: number) => void }) {
+export function StepEpoch({ d, chooseYear, set }: { d: NewGameDraft; chooseYear: (y: number) => void; set: (p: Partial<NewGameDraft>) => void }) {
   const y = d.startYear;
   const ep = epochOf(y);
   const rules = eraRules(y, d.country);
@@ -70,6 +71,18 @@ export function StepEpoch({ d, chooseYear }: { d: NewGameDraft; chooseYear: (y: 
             return <li key={`leer-${i}`} className="empty" aria-hidden />;
           })}
         </ol>
+        {/* Spielmodus gleich am Anfang (Wunsch Pascal 8.12.2026): Normal oder Ironman (game/ironman.ts). */}
+        <div className="ng-push ng-ironman">
+          <h3 className="ng-h">Spielmodus <InfoTip k="ironman" /></h3>
+          <div className="ng-indoor ng-ironman-opts" role="radiogroup" aria-label="Spielmodus">
+            {([[false, 'Normal', IRONMAN_TEXT.off], [true, 'Ironman', IRONMAN_TEXT.on]] as const).map(([on, label, text]) => (
+              <button key={label} type="button" role="radio" aria-checked={d.ironman === on} data-ironman={on ? 'on' : 'off'}
+                className={`rad ng-indoor-opt ng-ironman-opt ${d.ironman === on ? 'on' : ''}`} onClick={() => set({ ironman: on })}>
+                <span className="ng-indoor-txt"><b>{label}</b><small>{text}</small></span>
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
     </div>
   );

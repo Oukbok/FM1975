@@ -17,6 +17,8 @@ import type { AppSettings } from '../engine/save';
 export interface HeaderMenu {
   settings: () => void; wiki: () => void;
   save: () => void; load: () => void; exit: () => void;
+  /** Ironman (game/ironman.ts): kein Laden, Verlassen speichert selbst. */
+  ironman?: boolean;
 }
 
 export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg, menu, running, seasonOver, due, prematchOn, mustRead,
@@ -113,12 +115,12 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
               <button className="menu-dd-item" role="menuitem" onClick={pick(menu.wiki)}><Icon name="wiki" /> <span>Wiki / Spielhilfe</span></button>
               <div className="menu-dd-sep" />
               <button className="menu-dd-item" role="menuitem" onClick={pick(menu.save)}><Icon name="save" /> <span>Speichern</span></button>
-              <button className="menu-dd-item" role="menuitem" onClick={pick(menu.load)}><Icon name="loadGame" /> <span>Laden</span></button>
+              {!menu.ironman && <button className="menu-dd-item" role="menuitem" onClick={pick(menu.load)}><Icon name="loadGame" /> <span>Laden</span></button>}
               <div className="menu-dd-sep" />
-              <button className="menu-dd-item" role="menuitem" onClick={pick(() => { if (confirm('Zurück zum Hauptmenü? Nicht gespeicherter Fortschritt geht verloren.')) menu.exit(); })}>
+              <button className="menu-dd-item" role="menuitem" onClick={pick(() => { if (confirm(menu.ironman ? 'Zurück zum Hauptmenü? Das Spiel wird vorher gespeichert.' : 'Zurück zum Hauptmenü? Nicht gespeicherter Fortschritt geht verloren.')) menu.exit(); })}>
                 <Icon name="mainmenu" /> <span>Hauptmenü</span>
               </button>
-              <button className="menu-dd-item danger" role="menuitem" onClick={pick(() => { if (confirm('Spiel wirklich beenden? Nicht gespeicherter Fortschritt geht verloren.')) menu.exit(); })}>
+              <button className="menu-dd-item danger" role="menuitem" onClick={pick(() => { if (confirm(menu.ironman ? 'Spiel beenden? Das Spiel wird vorher gespeichert.' : 'Spiel wirklich beenden? Nicht gespeicherter Fortschritt geht verloren.')) menu.exit(); })}>
                 <Icon name="quit" /> <span>Spiel beenden</span>
               </button>
             </div>
