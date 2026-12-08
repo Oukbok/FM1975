@@ -109,7 +109,7 @@ import { bindStaffFactor } from './staffGame';
 import { bindCoaching } from './coachingGame';
 import { refreshOwnEstimates } from './potentialKnowledge';
 import type { DayUi } from './dayUi';
-import { processDayEvents, ratingPreview } from './dayEvents';
+import { processDayEvents, ratingPreview, wmRatingRoundDue } from './dayEvents';
 import { youthIntakeDaily } from './dayYouthIntake';
 import { youthCallDaily, youthCallWeekly } from './youthCall';
 import { albumWeekly } from './legacy/album';
@@ -182,6 +182,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
 
   // Kalender-Ereignisse des Tages (game/dayEvents.ts).
   let stopForAction = processDayEvents(g, ui, todaysEvents, today, myClub);
+  if (wmRatingRoundDue(g, ui, today, myClub)) stopForAction = true; // WM-Runde nur für Teilnehmer
 
   // -------------------------------------------------------------------------
   // VORSCHAU: eine Woche vor jeder Bewertungsrunde nennt der Trainerstab Tendenzen.
@@ -353,12 +354,11 @@ export function processDay(g: Game, ui: DayUi): boolean {
   // -------------------------------------------------------------------------
   if (utcDay === 0) {
     aiDressingRoomsWeekly(g); // Kabine der KI-Vereine: Stimmung → Moral
-    // Wochen-Entwicklung läuft still im Hintergrund: Training, Spielpraxis, Alter …
-    // sammeln Entwicklungspunkte (devPoints); Stärke und Werte ändern sich erst
-    // in den Auf-/Abwertungsrunden (rating_update), die die Punkte auszahlen.
+    // Wochen-Entwicklung: der Trainingsreiz der Woche wird sofort mit den Werten
+    // verrechnet (engine/attrTraining.ts); die Auf-/Abwertungsrunden zeigen nur Ereignisse.
     reserveDaily(g, today); // Spieltag der zweiten Mannschaft (game/reserveTeam.ts) – vor der Entwicklung
     amateurLeaguesDaily(g, today); // höchste Amateurligen mit den KI-Amateuren (game/amateurLeagues.ts)
-    weeklyDevelopment(g.players, g.clubs, yearOf(today), withReserve(devContextFor(g, today), today, g), g.managedClubId);
+    weeklyDevelopment(g.players, g.clubs, yearOf(today), withReserve(devContextFor(g, today), today, g), g.managedClubId, today);
     recordProfileWeek(g, today); // Wochenverlauf fürs Spielerprofil (nur eigener Kader)
     languagesWeekly(g, today); // gelernte Landessprache + Nachricht (game/languages.ts)
     // Jugendentwicklung aller Vereine (Talente wachsen; Scouting präzisiert sich).

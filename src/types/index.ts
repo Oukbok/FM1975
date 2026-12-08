@@ -299,7 +299,17 @@ export interface PlayerStats {
   /** Einzelwerte der Match-Engine 2 (optional, alte Spielstände ohne):
    *  [Schüsse, aufs Tor, Pässe, angekommen, Zweikämpfe, gewonnen]. */
   detail?: number[];
+  /** Erweiterte Zähler (12/2026, Ereignisse der Bewertungsrunde), Indizes siehe `EXT`. Alte Stände ohne. */
+  ext?: number[];
 }
+
+/** Indizes in `PlayerStats.ext`. */
+export const EXT = {
+  goalFoot: 0, goalDist: 1, goalHead: 2, spGoal: 3, astPass: 4, astCross: 5, astLong: 6, astSet: 7,
+  dribbles: 8, dribblesOk: 9, aerials: 10, aerialsWon: 11, crosses: 12, crossesOk: 13, errors: 14, tackles: 15,
+  keyPasses: 16, saves: 17, conceded: 18, derbyApps: 19, derbyHero: 20, bigGames: 21, penScored: 22, penMissedBig: 23, penSavedAll: 24,
+} as const;
+export const EXT_LEN = 25;
 
 /** Erzeugt eine leere Statistik. */
 // -----------------------------------------------------------------------------
@@ -523,6 +533,22 @@ export interface PlayerDevelopment {
    * um +1 (danach −1.0). Macht OVR-Aufwertungen an das Training gekoppelt.
    */
   ovrProgress?: number;
+  /**
+   * Training von unten (engine/attrTraining.ts, 12/2026): Konto je Wert (−1 … +1, ganze Punkte zahlen
+   * sofort aus), Trainingsreiz der laufenden Woche `tR` (eigener Verein, täglich) und der Vorwoche `tP`,
+   * Zuwachs der Saison je Wert `tS` (Sättigung), Rückstand nach Verletzung `tB` (kommt schnell zurück),
+   * Protokoll der sichtbaren Änderungen `tLog` (nur eigener Kader).
+   */
+  tAcc?: Partial<Record<AttributeKey, number>>;
+  tR?: Partial<Record<AttributeKey, number>>;
+  tP?: Partial<Record<AttributeKey, number>>;
+  tS?: Partial<Record<AttributeKey, number>>;
+  tB?: Partial<Record<AttributeKey, number>>;
+  tLog?: import('../engine/attrTraining').AttrChange[];
+  /** Zählerstand bei der letzten Bewertungsrunde (Ereignisse zählen nur seither, engine/ratingEvents.ts). */
+  evSnap?: Record<string, number>;
+  /** Saison, in der `tS` zuletzt zurückgesetzt wurde (Startjahr). */
+  tSY?: number;
 }
 
 // -----------------------------------------------------------------------------

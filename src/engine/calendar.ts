@@ -68,25 +68,24 @@ export function generateSeasonCalendar(
     processed: false, requiresAction: false,
   });
 
-  // Leistungsbewertungen — an festen Anlässen, nicht mehr in starren 2-Monats-Abständen.
-  // Jede Bewertung hält interaktiv an (requiresAction) und wird als Zeremonie enthüllt.
-  // Drei Bewertungsrunden je Saison (Entwicklung 2.0): Herbst (klein), Winter
-  // (mittel, neue Scout-Einschätzung), Saisonende (groß: Durchbrüche, Abbau).
-  events.push({
-    id: eid(), date: `${y0}-11-03`, type: 'rating_update',
-    title: 'Leistungsbewertung', description: 'Herbst-Bewertung',
-    processed: false, requiresAction: true,
-  });
+  // Auf-/Abwertungsrunden (Entwicklung 12/2026): nur Ereignisse, das Training wirkt wöchentlich.
+  // Winter am 02.01.; die Saison-Bewertung steht am Tag nach dem letzten Ligaspiel und wartet
+  // (game/ratingRounds.ts) auf Pokal und Europapokal. Jede Runde hält an (requiresAction).
   events.push({
     id: eid(), date: `${y1}-01-02`, type: 'rating_update',
     title: 'Leistungsbewertung', description: 'Winter-Bewertung',
     processed: false, requiresAction: true,
   });
-  events.push({
-    id: eid(), date: CalendarEngine.addDays(seasonEnd, -14), type: 'rating_update',
-    title: 'Leistungsbewertung', description: 'Große Saison-Bewertung',
-    processed: false, requiresAction: true,
-  });
+  {
+    const lastLeague = matches.reduce((a, m) => (m.date > a ? m.date : a), `${y1}-05-01`);
+    const latest = CalendarEngine.addDays(seasonEnd, -2);
+    const d = CalendarEngine.addDays(lastLeague, 1);
+    events.push({
+      id: eid(), date: d < latest ? d : latest, type: 'rating_update',
+      title: 'Leistungsbewertung', description: 'Saison-Bewertung',
+      processed: false, requiresAction: true,
+    });
+  }
 
   // Winterpause: Tag nach dem letzten Spieltag vor der Pause (aus dem Spielplan,
   // engine/winterBreak.ts). Fallback für Spielpläne ohne erkennbare Pause.

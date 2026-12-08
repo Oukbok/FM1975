@@ -306,6 +306,7 @@ export function createNewGame(opts: NewGameOptions): Game {
     appliedReforms: legacy ? [] : reformsAppliedAt(year, home),
     financeLevel: FINANCE_LEVEL,
     gradeScale: GRADE_SCALE,
+    devModel: 2,
     youthSalt,
     ids,
     ...(legacy ? {} : { startYear: year }),

@@ -419,6 +419,15 @@ function tournamentDaily(g: Game, st: NationalState, t: Tournament | null, today
       p.contract.transferValue = marketValueFor(p, year);
     }
   }
+  if (t.kind === 'WM') {
+    // WM-Runde der Auf-/Abwertung: nur Teilnehmer aus den spielbaren Ligen (game/dayEvents.ts).
+    const only: Record<string, { apps: number; goals: number; res?: string }> = {};
+    for (const [nat, ids] of Object.entries(sq)) for (const id of ids) {
+      const tl = g.players[id]?.intl?.tourn; const last = tl?.[tl.length - 1];
+      if (last && last.t === `WM ${t.year}`) only[id] = { apps: last.apps, goals: last.goals, res: t.result[nat] };
+    }
+    if (Object.keys(only).length) g.wmRound = { due: addDaysISO(today, 1), year: t.year, only };
+  }
   const scorers = new Map<string, number>();
   for (const m of games) for (const [id] of m.scorers ?? []) scorers.set(id, (scorers.get(id) ?? 0) + 1);
   const top = [...scorers.entries()].sort((a, b) => b[1] - a[1])[0];

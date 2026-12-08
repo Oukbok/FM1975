@@ -3,7 +3,8 @@ import { useRef, useState } from 'react';
 import Icon from '../Icon';
 import { gainGroups } from './gainText';
 import { isBrake } from '../../engine/ratingReasons';
-import type { Player } from '../../types';
+import { ATTRIBUTE_LABELS_DE, type Player } from '../../types';
+import { CAUSE_LABEL, type AttrChange } from '../../engine/attrTraining';
 import type { Game } from '../../game/state';
 import { utcDate, ATTR_DE, GK_GROUP, GROUPS, type AttrKey } from './shared';
 import { useClubProfile } from '../club/ClubLink';
@@ -108,6 +109,28 @@ export function RatingHistory({ p }: { p: Player }) {
             ))}
             {gainGroups(e.gains).map((g) => (
               <li key={'g' + g.why} className="note"><span>·</span> {g.why}: {g.items}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Wöchentliche Wertänderungen aus Training, Spielpraxis und Alter (engine/attrTraining.ts `tLog`, nur eigener Kader). */
+export function TrainingLog({ p }: { p: Player }) {
+  const log = p.development.tLog ?? [];
+  if (!log.length) return <div className="pp-note">Hier erscheint jede Woche, welcher Wert durch Training, Spielpraxis oder Alter gestiegen oder gesunken ist (nur dein Kader).</div>;
+  const weeks = new Map<string, AttrChange[]>();
+  for (const c of log) { const w = weeks.get(c.d) ?? []; w.push(c); weeks.set(c.d, w); }
+  return (
+    <div className="pp-ratings">
+      {[...weeks.entries()].reverse().map(([d, cs]) => (
+        <div key={d} className="pp-rating">
+          <div className="pp-rating-head"><span>Woche bis {utcDate(d)}</span></div>
+          <ul className="pp-rating-why">
+            {cs.map((c, i) => (
+              <li key={c.k + i} className={c.v > 0 ? 'plus' : 'minus'}><span>{c.v > 0 ? '+' : '−'}</span> {ATTRIBUTE_LABELS_DE[c.k]} {c.to - c.v} → {c.to} <span className="dim">({CAUSE_LABEL[c.c]})</span></li>
             ))}
           </ul>
         </div>

@@ -386,7 +386,7 @@ export interface AppSettings {
   /** Ehrungen (Die Besten der Saison, Gala Kristallstern) als Fenster zeigen oder nur Nachricht. */
   awardsShow?: 'an' | 'aus';
   /** Tempo der Bewertungs-Show. */
-  ratingSpeed?: 'langsam' | 'normal' | 'schnell';
+  ratingSpeed?: 'langsam' | 'normal' | 'schnell' | 'rasant';
   /** Bewertungsrunde: nach jedem Spieler auf „Spieler vor“ warten. */
   ratingStepwise?: boolean;
   /** Gehälter pro Jahr (Standard) oder pro Woche anzeigen und eingeben (ui/format.ts `fmtWage`). */

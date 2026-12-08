@@ -171,7 +171,8 @@ export function applyCampDrills(p: Player, drills: CampDrillId[], days: number, 
   const ups: { drill: CampDrillId; attr: AttributeKey }[] = [];
   let spent = 0;
   const keeper = p.naturalPosition === 'TW';
-  const acc = (p.development.attributeProgress ??= {});
+  // Trainingsreiz der Lagerwoche (engine/attrTraining.ts): wird am Sonntag mit den Werten verrechnet.
+  const acc = (p.development.tR ??= {}) as Record<string, number>;
   const pot = p.development.potentialAbility;
   const attrs = p.attributes as unknown as Record<string, number>;
   for (const id of drills) {
@@ -179,7 +180,7 @@ export function applyCampDrills(p: Player, drills: CampDrillId[], days: number, 
     if (!def || !!def.keepers !== keeper) continue;
     const keys = (Object.keys(def.attrs) as AttributeKey[]).filter((a) => (p.attributes[a] ?? 0) < 99);
     if (!keys.length) continue;
-    for (const a of keys) acc[a] = Math.round(((acc[a] ?? 0) + DRILL_FOCUS * (def.attrs[a] ?? 1)) * 10) / 10;
+    for (const a of keys) acc[a] = Math.round(((acc[a] ?? 0) + DRILL_FOCUS * 0.25 * (def.attrs[a] ?? 1)) * 1000) / 1000;
     if (rng() >= drillChance(p, days, luck)) continue;
     const total = keys.reduce((s, a) => s + (def.attrs[a] ?? 1), 0);
     let x = rng() * total;

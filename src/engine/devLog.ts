@@ -58,6 +58,8 @@ export interface RatingLogEntry {
   exp?: number;
   /** Wobei er besser geworden ist (Werte mit Grund, engine/attrGrowth.ts). */
   gains?: import('./attrGrowth').AttrGain[];
+  /** Ereignisse der Runde (seit 12/2026, engine/ratingEvents.ts). */
+  events?: import('./ratingEvents').RatingEvent[];
 }
 
 export function newDevLog(start: number, partial: boolean): DevLog {

@@ -4,9 +4,10 @@
 // =============================================================================
 import { noteHallDrill } from './indoorRecords';
 import { Game } from './state';
-import { Club, DaySlots } from '../types';
+import { Club, DaySlots, Player } from '../types';
 import { yearOf } from '../engine/economy';
 import { applyDailyTraining, dayLoad } from '../engine/weeklyTraining';
+import { folgetagDay } from '../engine/attrTraining';
 import { recordInjury } from '../engine/history';
 import { rollInjury, trainingRisk } from '../engine/injuries';
 import { makeMessage, pushMessage } from '../engine/messages';
@@ -68,7 +69,17 @@ export function ownTrainingDay(g: Game, club: Club, today: string): void {
   // Bausteine außerhalb ihrer Epoche (z. B. Hallentraining nach 2004) ersetzen.
   g.trainingPlan = sanitizePlan(g.trainingPlan, yearOf(today));
   const day = effectiveDay(g.trainingPlan.days[weekdayIdx(today)], locksFor(today, fx));
-  applyDailyTraining(club, g.players, day, false, blockFactorFn(g));
+  // Folgetag (Konzept Entwicklung 12/2026): wer gestern unter 30 Minuten spielte,
+  // trainiert Spielform + Kondition; alle anderen regenerieren (Tagessperre).
+  const yesterday = addDaysISO(today, -1);
+  const afterMatch = fx.has(yesterday);
+  const dayFor = afterMatch
+    ? (p: Player) => {
+        const m = p.history?.matches?.find((e) => e.date === yesterday);
+        return (m?.minutes ?? 0) < 30 ? folgetagDay() : null;
+      }
+    : undefined;
+  applyDailyTraining(club, g.players, day, false, blockFactorFn(g), dayFor);
   noteHallDrill(g, today, [day.slot1, day.slot2, day.extra].filter((id) => id === 'halle').length);
   if (!g.injuriesEnabled) return;
   const load = dayLoad(day);
