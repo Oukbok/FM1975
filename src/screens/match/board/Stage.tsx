@@ -12,6 +12,7 @@ import type { Game } from '../../../game/state';
 import type { OwnMatchInfo } from '../../../game/ownMatch';
 import type { Line } from '../../../data/ticker/narrator';
 import Icon from '../../../components/Icon';
+import SubIcon from '../../../components/SubIcon';
 import MatchBall from '../../../components/match/MatchBall';
 import { onPitch } from '../../../engine/match/state';
 import { rating } from '../../../engine/match/team';
@@ -225,7 +226,7 @@ export function TimelineView({ len, now, momentum, marks, spans, colors }: { len
         {ms.map((m, i) => (
           <span key={m.seq} className={`tm-tl-mark k-${m.kind}`} style={{ left: `${xs[i]}%` }}
             title={m.n && m.n > 1 ? `${m.min}. Minute: ${m.n} Wechsel` : `${m.min}. Minute`}>
-            {m.kind === 'goal' ? <MatchBall size={24} /> : m.kind === 'sub' ? <>{<Icon name="swap" size={20} />}{m.n && m.n > 1 ? <b className="tm-tl-n">{m.n}</b> : null}</>
+            {m.kind === 'goal' ? <MatchBall size={24} /> : m.kind === 'sub' ? <><SubIcon size={20} />{m.n && m.n > 1 ? <b className="tm-tl-n">{m.n}</b> : null}</>
               : m.kind === 'injury' ? <Icon name="injury" size={20} /> : <i className={`ms-card ${m.kind === 'card-y' ? 'y' : 'r'}`} />}
           </span>
         ))}

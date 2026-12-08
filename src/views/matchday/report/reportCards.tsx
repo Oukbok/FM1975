@@ -7,6 +7,7 @@
 import { useState, type ReactNode } from 'react';
 import ClubCrest from '../../../components/ClubCrest';
 import Icon from '../../../components/Icon';
+import SubIcon from '../../../components/SubIcon';
 import MatchBall from '../../../components/match/MatchBall';
 import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
 import { goalPhoto, pressPhoto, type GoalPhotoKind, type PressMotif } from '../../../data/pressPhotos';
@@ -139,7 +140,7 @@ export function EventFeed({ m, clubs, mySide, head }: { m: Match; clubs: Record<
               <span className="tm-tk-min">{e.type === 'half_time' ? 'HZ' : minLabel(e)}</span>
               <span className="tm-tk-ico">
                 {goal ? <MatchBall size={28} className="tk" /> : CARD_T.has(e.type) ? <i className={`ms-card ${e.type === 'yellow_card' ? 'y' : 'r'}`} />
-                  : e.type === 'substitution' ? <Icon name="swap" size={24} /> : e.type === 'injury' ? <Icon name="injury" size={24} />
+                  : e.type === 'substitution' ? <SubIcon size={24} /> : e.type === 'injury' ? <Icon name="injury" size={24} />
                   : PHASE_T.has(e.type) ? <Icon name="whistle" size={24} /> : null}
               </span>
               <span className="tm-tk-crest">{club && !PHASE_T.has(e.type) && <ClubCrest club={club} size={32} />}</span>
