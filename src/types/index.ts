@@ -2247,6 +2247,10 @@ export interface ManagerProfile {
   background: ManagerBackground;
   /** Optionaler Avatar-/Initialen-Seed. */
   avatarSeed: string;
+  /** Profilbild aus der Galerie im Spielstart (`<gruppe>/<epoche>/<nr>`, components/faces/managerFaces.ts). */
+  faceKey?: string;
+  /** Hochgeladenes eigenes Profilbild (Data-URL 512 × 600). */
+  faceUpload?: string;
   // --- Profilangaben aus dem Assistenten „Neues Spiel“ (optional, ohne Spielwirkung) ---
   firstName?: string;
   lastName?: string;

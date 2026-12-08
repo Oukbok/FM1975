@@ -362,6 +362,8 @@ interface Props {
   priority?: boolean;
   /** Ohne Foto nichts zeigen statt der Zeichnung (Miniaturen in Listen, FaceThumb). */
   photoOnly?: boolean;
+  /** Fest gewähltes Bild statt der Zuordnung über die ID (Profilbild des Managers, components/faces/managerFaces.ts). */
+  image?: FaceImage | null;
 }
 
 type FacePerson = Pick<Player, 'id' | 'face' | 'dateOfBirth' | 'age'>;
@@ -488,11 +490,13 @@ export function preloadFace(player: FacePerson | undefined | null, staff?: boole
  * Bis THUMB_MAX_PX Breite lädt es die Miniatur (gleicher Ausschnitt, gleiche Box).
  */
 export default function PlayerAvatar(props: Props) {
-  const { player, club, size = 'medium', className, staff, year, priority, photoOnly } = props;
+  const { player, club, size = 'medium', className, staff, year, priority, photoOnly, image } = props;
   const [state, setState] = useState<{ src: string; ok: boolean } | null>(null);
   const px = typeof size === 'number' ? size : SIZES[size];
   const small = thumbFits(px);
-  const img = faceSrcOf(player, staff, year, small);
+  const img = image !== undefined
+    ? (image && small && !image.src.startsWith('data:') ? { ...image, src: thumbSrc(image.src), mask: image.mask && thumbSrc(image.mask) } : image)
+    : faceSrcOf(player, staff, year, small);
   // Eigenes Porträt, Miniatur noch in Arbeit: danach einmal neu zeichnen (dann schon dekodiert, kein Aufblitzen).
   const waitOwn = small && img?.key === OWN_PORTRAIT_KEY && img.src.startsWith('data:') ? img.src : null;
   const [, redraw] = useState(0);
