@@ -51,6 +51,7 @@ export function PlanDatePicker({ today, min, max, start, days, dayInfo, valid, o
               title={info.match ?? info.blocked ?? (outside ? 'Außerhalb des möglichen Zeitraums' : 'Als Starttag wählen')}>
               <span className="cpd-n">{Number(iso.slice(8, 10))}</span>
               {(info.match || info.blocked) && <span className="cpd-t">{info.match ?? info.blocked}</span>}
+              {iso === today && <span className="cpd-now">Heute</span>}
             </button>
           );
         })}
@@ -59,6 +60,7 @@ export function PlanDatePicker({ today, min, max, start, days, dayInfo, valid, o
         <span><i className="cpd-k cpd-k-match" />Spiel</span>
         <span><i className="cpd-k cpd-k-busy" />belegt</span>
         <span><i className="cpd-k cpd-k-sel" />dein Zeitraum</span>
+        <span><i className="cpd-k cpd-k-now" />heute</span>
       </div>
     </div>
   );
