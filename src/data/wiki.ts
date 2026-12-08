@@ -480,6 +480,9 @@ Es zählen nur **Ligaspiele**. Wertbar ist, wer mindestens **die Hälfte der Spi
 - **Mittelfeld:** Tore (× 0,7) und Vorlagen je Spiel × 4.
 - **Sturm:** Tore (und 0,4 × Vorlagen) je Spiel × 5 – Torjäger landen meist vorn.
 
+## Die Enthüllung
+Das Fenster „Die Besten der Saison“ deckt **Kategorie für Kategorie** auf (Torwart, Abwehr, Mittelfeld, Sturm, Spieler der Saison, Newcomer). Je Kategorie drehen sich drei Karten: erst Platz 3, dann Platz 2, dann der Sieger in der Mitte. **Alles aufdecken** springt gleich zur Übersicht.
+
 Den **Spieler der Saison** bestimmt der Abstand zur eigenen Konkurrenz: Wer sich in seinem Mannschaftsteil am deutlichsten von den anderen abhebt, gewinnt – so stehen Torhüter und Stürmer fair gegeneinander.
 
 ## Folgen
@@ -487,7 +490,8 @@ Geehrte Spieler aus deinem Kader freuen sich: kleiner Moral-Schub (Sieger mehr a
 
 ## Kristallstern – Fußballer des Jahres
 Die Trophäe ist ein **Kristallstern auf schwarzem Sockel** – du siehst sie bei der Gala, oben auf der Seite Auszeichnungen und im Spielerprofil (Historie › Auszeichnungen) jedes Preisträgers. In älteren Spielständen trug der Preis noch einen früheren Namen; gespeicherte Nachrichten werden beim Laden umbenannt.
-Am **20. Dezember** hält der Zeitlauf an: Bei einer **Gala** (bis 2009 und ab 2016 in Paris, 2010–2015 in Zürich) wird der beste Spieler des **Kalenderjahres** geehrt – erst Platz 3, dann Platz 2, dann der Sieger mit dem Kristallstern, danach die Plätze 4 bis 10.
+Am **20. Dezember** hält der Zeitlauf an: Bei einer **Gala** (bis 2009 und ab 2016 in Paris, 2010–2015 in Zürich) wird der beste Spieler des **Kalenderjahres** geehrt. Die Gala öffnet als Fenster und läuft in **acht Akten** ab: Vorhang auf, die zehn Nominierten, die Plätze 10 bis 4 mit den Punkten der Jury, drei Finalisten als Umrisse, Platz 3, das Finale zu zweit, der Umschlag und zuletzt der Sieger mit dem Kristallstern; das Endbild zeigt das Treppchen und die ganze Rangliste. Klick, Leertaste oder Enter gehen einen Schritt weiter, **Überspringen** zeigt sofort das Ergebnis.
+- **Je Epoche anders:** 1975–1989 als **Sonderheft** einer Fußballzeitschrift auf dem Schreibtisch (Rangliste wird von unten aufgedeckt, dann die Titelseite), 1990–2006 als **Fernseh-Gala** mit Vorhang, ab 2007 als **Show** mit Nebel und Scheinwerfern.
 - **Wer ist wählbar?** Bis **1994** nur Spieler mit europäischer Staatsangehörigkeit bei europäischen Vereinen („Europas Fußballer des Jahres“), ab **1995** alle Spieler europäischer Vereine, ab **2007** Spieler aller Ligen weltweit („Weltfußballer des Jahres“) – im Spiel sind die europäischen Ligen simuliert.
 - **Kalenderjahr:** Rückrunde der abgelaufenen Saison (halb gewichtet) plus Hinrunde der laufenden Saison, alle Wettbewerbe. Mindestens 10 Spiele.
 - **Wertung:** 1,9 × (Notenschnitt − 4,2), Klasse (Stärke über 70), Tore und Vorlagen je Spiel (Sturm am stärksten gewichtet), Spiele zu null für Torwart und Abwehr, dazu **Titel**: Landesmeister-Cup 2 Punkte, Pokalsieger-Cup 1, Europa-Pokal 0,8, Meisterschaft 1, Pokal 0,5. Unter 20 Spielen gibt es anteilig weniger.
