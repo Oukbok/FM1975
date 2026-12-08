@@ -70,7 +70,7 @@ await page.locator('.tm-speed input[type=range]').fill('2');
 await page.click('.tm-act-grid >> text=Einstellungen');
 const confirmStop = async () => {
   if (!(await page.locator('.tm-cs').isVisible().catch(() => false))) return null;
-  if (await page.locator('.tm-cs-tabs >> text=Halbzeitansprache').isVisible().catch(() => false)) return 'halbzeit';
+  if (await page.locator('.ht-steps').isVisible().catch(() => false)) return 'halbzeit';
   await page.click('.tm-cs-ok'); return 'stop';
 };
 // bis ~30. Minute laufen lassen, Meter abfangen
@@ -119,6 +119,12 @@ await shot('06_halbzeit');
 await page.setViewportSize({ width: 1366, height: 768 });
 await page.waitForTimeout(300);
 await shot('07_halbzeit_1366');
+await page.setViewportSize({ width: 1920, height: 1080 });
+await page.click('.tm-cs-ok').catch(() => {}); await page.waitForTimeout(400);
+await shot('07b_kabinenansprache');
+await page.click('.tm-cs-ok').catch(() => {}); await page.waitForTimeout(400);
+await shot('07c_so_kommt_es_an');
+await page.setViewportSize({ width: 1366, height: 768 });
 await page.click('.tm-cs-ok').catch(() => {});
 await page.waitForTimeout(800);
 await shot('08_spiel_1366');
