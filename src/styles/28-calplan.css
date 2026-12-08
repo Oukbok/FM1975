@@ -86,8 +86,8 @@
 .pl8-gain { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; }
 .pl8-gain p { margin: 0; font-size: 14.5px; line-height: 1.4; color: var(--text-2); }
 .pl8-gain p.pl8-gain-s { font-size: 13px; color: var(--text-3); }
-.pl8-gtab { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr)); font-size: 14.5px; }
-.pl8-gtab > span { padding: 6px 8px; border-top: 1px solid var(--border-soft); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl8-gtab { display: grid; grid-template-columns: minmax(0, 1.55fr) repeat(4, minmax(0, 1fr)); font-size: 14.5px; }
+.pl8-gtab > span { padding: 6px 8px; border-top: 1px solid var(--border-soft); text-align: right; line-height: 1.25; overflow-wrap: anywhere; }
 .pl8-gtab > span.l { text-align: left; color: var(--text-3); }
 .pl8-gtab > .h { border-top: 0; font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
 .pl8-gtab > button.h { background: transparent; border: 0; padding: 6px 8px; text-align: right; cursor: pointer; font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
