@@ -6,7 +6,7 @@ import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
-import { fillCharacter, NG_NEXT } from './newgame-flow.mjs';
+import { NG_NEXT } from './newgame-flow.mjs';
 
 const out = process.argv[2] || 'test-output/epoch-layout';
 await mkdir(out, { recursive: true });
@@ -27,10 +27,6 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await page.goto(url);
   await page.click('text=Neues Spiel');
-  await fillCharacter(page);
-  await page.click(NG_NEXT);
-  await page.waitForSelector('.ng-rcards');
-  await page.click(NG_NEXT);
   await page.waitForSelector('.ng-epoch');
   await page.waitForTimeout(700); // Einblende-Animation des Schritts abwarten
   let base = null;

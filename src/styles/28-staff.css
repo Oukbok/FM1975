@@ -145,3 +145,17 @@
 .sf-fit-s { font-size: var(--fs-m); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sf-fit .b3 { width: 100%; padding-left: 4px; padding-right: 4px; }
 
+
+/* ---- Aufgaben (game/delegation.ts) ------------------------------------------ */
+.sf-duty-intro { flex: 0 0 auto; margin: 0 0 8px; font-size: var(--fs-l); line-height: 1.35; color: var(--text-2); }
+.sf-duty { flex: 0 0 auto; padding: 10px 2px 10px; border-bottom: 1px solid var(--border-soft); }
+.sf-duty-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+.sf-duty-h > b { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sf-duty-who { display: grid; grid-template-columns: minmax(0, 1fr) auto 62px; align-items: center; column-gap: 12px; min-height: 40px; font-size: 17px; }
+.sf-duty-who > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
+.sf-duty-who > span b { color: var(--text); }
+.sf-duty-who > span.none { color: var(--text-3); }
+.sf-duty-who > i { font-style: normal; font-size: 15px; color: var(--text-3); }
+.sf-duty-who > .sf-lvl, .sf-duty-who > .b3 { justify-self: end; }
+.sf-duty-txt { margin: 2px 0 0; font-size: var(--fs-l); line-height: 1.35; color: var(--text-2); }
+.sf-duty-when { margin: 4px 0 0; font-size: var(--fs-m); color: var(--text-3); }

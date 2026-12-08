@@ -7,6 +7,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import ClubCrest from '../../../components/ClubCrest';
 import Icon from '../../../components/Icon';
+import SubIcon from '../../../components/SubIcon';
 import MatchBall from '../../../components/match/MatchBall';
 import type { MatchSim } from '../../../engine/match/sim';
 import type { Side } from '../../../engine/match/types';
@@ -169,7 +170,7 @@ export function TickerFeed({ src, history, current, revealing, mySide, onPlayer,
               <span className="tm-tk-min">{fmtMin(b.minute)}</span>
               <span className="tm-tk-ico">
                 {goal ? <MatchBall size={28} className="tk" /> : isCard(b) ? <i className={`ms-card ${red ? 'r' : 'y'}`} />
-                  : b.evk === 'sub' ? <Icon name="swap" size={24} /> : b.evk === 'injury' ? <Icon name="injury" size={24} />
+                  : b.evk === 'sub' ? <SubIcon size={24} /> : b.evk === 'injury' ? <Icon name="injury" size={24} />
                   : PHASES.has(b.evk ?? '') ? <Icon name="whistle" size={24} /> : YOU.has(b.evk ?? '') ? <Icon name="tactics" size={22} /> : null}
               </span>
               <span className="tm-tk-crest">{club && <ClubCrest club={club} size={32} />}</span>

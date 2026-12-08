@@ -28,6 +28,7 @@ import { CLUB_NAMES_WIKI } from './wikiClubNames';
 import { OPP_FOCUS_WIKI, PLAYER_INSTR_WIKI } from './wikiTacticInstr';
 import { formationTableMd } from './formationAdvice';
 import { HARMONY_WIKI } from './wikiHarmony';
+import { DELEGATION_WIKI } from './wikiDelegation';
 import { ROLES_WIKI } from './wikiRoles';
 import { AI_JUDGEMENT_WIKI, INVESTORS_WIKI } from './wikiInvestors';
 
@@ -948,7 +949,7 @@ Kategorien: transfer, injury, match, board, contract, training, media, general.
     keywords: ['speichern', 'laden', 'save', 'load', 'slot', 'startbildschirm', 'menü', 'einstellungen', 'manager', 'neues spiel', 'vereinswahl', 'liga wählen'],
     body: `## Startbildschirm
 Beim Start erscheint ein Menü mit:
-- **Neues Spiel** – Spielstart in sieben Schritten: Charakter, Realismus, Epoche (Startjahr mit Regeln der Zeit), Land, Verein (mit Karrieremodus, optional Nationalteam oder nur Nationaltrainer ohne Verein), Feinschliff, Anpfiff. Das Spieltempo (800 ms je Tag) stellst du im Spiel unter Einstellungen ein.
+- **Neues Spiel** – Spielstart in sieben Schritten: Epoche (zuerst das Startjahr mit Regeln der Zeit – danach richten sich Geburtsjahr und Vereinsauswahl), Charakter, Realismus, Land, Verein (mit Karrieremodus, optional Nationalteam oder nur Nationaltrainer ohne Verein), Feinschliff, Anpfiff. Das Spieltempo (800 ms je Tag) stellst du im Spiel unter Einstellungen ein.
 - **Spiel laden** – vorhandene Speicherstände mit Vorschau (Verein, Manager, Datum).
 - **Einstellungen** – ein Fenster mit vier Reitern: **Spielablauf** (Spieltempo, automatisch speichern, Zufallsereignisse, Gehälter, Hallen-Qualifikation), **Fenster & Shows** (Briefing, Vorschau, Spielbericht, Auslosung, Halle, Ehrungen, Bewertungsrunde samt Tempo), **Textmodus** (Lesetempo, Spannung, automatische Wechsel, wann das Spiel anhält) und **Anzeige & Ton** (Tischplatte, Auflösung, Skalierung, Schrift, Klickgeräusch). „Standardwerte“ setzt alles zurück, gespeichert wird erst mit „Speichern“.
 - **Spiel verlassen** – schließt/entkoppelt die laufende Partie.
@@ -956,7 +957,7 @@ Beim Start erscheint ein Menü mit:
 ## Neues Spiel in sieben Schritten
 1. **Charakter:** Vor- und Nachname, Geburtsdatum (Alter am 1. Juli des Startjahres), Herkunft (Nationalität, optional eine zweite), **Aussehen** (Gesicht würfeln, mit Pfeilen zu früheren Gesichtern zurück – ein Charakter-Editor folgt), **Werdegang** mit deinem Ruf zu Beginn (Trainer-Legende +8, Ex-Profi +3, Taktik-Fuchs ±0, Newcomer −5) und deine Spielidee. **Herzensverein** und **„Niemals trainieren würde ich“** sind Profilangaben; den „Niemals“-Verein bietet dir im Karrieremodus keiner an.
 2. **Realismus:** Historisch, **Lebendige Geschichte** (Standard) oder Frei – und ob nur die Ligen oder Ligen und Vereine der Geschichte folgen (Artikel „Realismus: Historisch, Lebendige Geschichte, Frei“).
-3. **Epoche:** das Startjahr (1975–2027) mit Bild und Text der Epoche, den Regeln der Saison im Heimatland (Punkte je Sieg, Auswechslungen, Ausländerregel, Vertragsende mit/ohne Ablöse, Rückpassregel, Währung, geteiltes Deutschland) und „Was dich erwartet“ aus der Chronik.
+3. **Epoche:** das Startjahr (1975–2027) mit Bild und Text der Epoche, den Regeln der Saison im Heimatland (Punkte je Sieg, Auswechslungen, Ausländerregel, Vertragsende mit/ohne Ablöse, Rückpassregel, Währung, geteiltes Deutschland) und „Was dich erwartet“ aus der Chronik. Unten wählst du den **Spielmodus**: Normal oder **Ironman** (ein Spielstand, kein Neuladen, Artikel „Ironman-Modus“).
 4. **Land:** alle spielbaren Länder des Startjahres nach Ligaruf; rechts das gewählte Land mit Ligaruf, Ligensystem, Währung und Regeln (bei mehreren Datensätzen auch die Wahl des Datensatzes). Eine Simulationstiefe gibt es nicht: Alle Länder spielen Spieltag für Spieltag, deine Liga Minute für Minute – das kostet auch auf schwachen Rechnern nur Millisekunden je Tag.
 5. **Verein:** oben **Verein wählen** (du suchst ihn selbst aus), **Karriere von unten** (drei Angebote schwächerer Vereine: einer aus dem unteren Drittel der 1. Liga und zwei Zweitligisten aus der oberen Hälfte – bis 1980 je einer aus Nord und Süd; ohne wählbare 2. Liga drei Vereine der 1. Liga) oder **Nur Nationaltrainer** (ohne Verein: du betreust nur eine Nationalmannschaft – Menü Zentrale, Nationalteam, Beobachten, Wettbewerbe, Privat; der Vereinsfußball läuft ohne dich weiter, ein Saison-Briefing gibt es dann nicht; endet deine Amtszeit, meldet sich nach zwei Wochen ein anderer Verband), daneben der Schalter **Zusätzlich Nationaltrainer**. Darunter Liga (in Deutschland je nach Epoche auch Oberliga Nordost, Regionalligen und 3. Liga, im Ausland bei den stärksten Ländern die 3. und 4. Ebene – dort bekommen beim Start alle Vereine der Liga volle Kader), Vereine der Liga (sortierbar nach Stärke, Name, Region) und die große Vorschau mit Wappen, Trikots, Stadion, Ansehen, Finanzkraft, geschätzter Kaderstärke, Ziel des Vorstands und Rivalen. Kaderstärke und Ziel sind **Einschätzungen** – die echten Kader entstehen beim Start. Mit Nationaltrainer folgt der Schritt **Nationalteam**.
 6. **Feinschliff:** Schwierigkeit (gilt nur für die Startbedingungen deines Vereins: Leicht 25 % mehr Startguthaben und +10 Vertrauen des Vorstands, Schwer 20 % weniger und −10 – auf den weiteren Spielverlauf hat sie keinen Einfluss), Starspieler, Verletzungen, Privatleben, Saison-Briefing und Auftakt-Animation. Das **Spieltempo** ist nicht wählbar – jedes Spiel beginnt mit 800 ms je Tag, ändern kannst du es im Spiel unter Einstellungen.
@@ -971,6 +972,30 @@ Beim Start erscheint ein Menü mit:
 - Globale Einstellungen werden getrennt vom Spielstand gespeichert.`,
   },
 
+  {
+    id: 'ironman',
+    category: 'save',
+    title: 'Ironman-Modus',
+    keywords: ['ironman', 'eisenmann', 'ein spielstand', 'kein neuladen', 'neu laden', 'hardcore', 'speichern', 'laden', 'autosave', 'spielstart'],
+    body: `## Was ist Ironman?
+Ironman wählst du **gleich am Anfang des Spielstarts**. Die Partie hat dann **einen einzigen Spielstand**, den das Spiel selbst schreibt. **Neu laden gibt es nicht:** Jede Entscheidung, jeder Transfer und jedes Ergebnis bleibt, wie es gekommen ist. Später lässt sich Ironman nicht mehr ein- oder ausschalten.
+
+## Wann gespeichert wird
+- gleich nach dem Spielstart,
+- **jeden Montag** im Spiel,
+- **vor dem Anpfiff** eines eigenen Spiels im Textmodus und **direkt nach jedem eigenen Spiel**,
+- am Saisonende (auch wenn „Automatisch speichern“ aus ist),
+- beim Verlassen über *Hauptmenü* oder *Spiel beenden*.
+
+*Speichern* im Zahnrad-Menü schreibt sofort an denselben Platz, ein Fenster mit weiteren Spielständen gibt es nicht. *Laden* fehlt im laufenden Spiel.
+
+## Kein zweiter Versuch
+Schließt du das Spiel, während ein eigenes Spiel im Textmodus läuft, wird es beim nächsten Laden **zu Ende simuliert**. Eine Nachricht im Newscenter sagt dir, was passiert ist; das Ergebnis steht im Spielbericht.
+Endet die Amtszeit (Abstieg aus der untersten Liga), gibt es kein *Letzten Spielstand laden*.
+
+## Spielstände
+Ironman-Stände tragen in *Spiel laden* das Etikett **Ironman**. Weiterspielen geht wie gewohnt über den Startbildschirm. Andere Partien können einen Ironman-Stand nicht überschreiben; löschen kannst du ihn.`,
+  },
   {
     id: 'league-system',
     category: 'save',
@@ -1020,7 +1045,7 @@ Die Zahlen folgen denselben Regeln wie der Saisonwechsel – was hier steht, pas
     title: 'Startjahr, Länder & Weltdaten',
     keywords: ['startjahr', 'start', 'jahr', 'länder', 'land', 'heimatland', 'england', 'italien', 'spanien', 'weltdaten', 'editor', 'simulation', 'spiel für spiel', 'hintergrund', 'echte vereine', 'untere liga', '3. liga', '4. liga', 'ausland'],
     body: `## Startjahr, Länder & Weltdaten
-Im Assistenten „Neues Spiel“ wählst du im Schritt **Epoche** das **Startjahr** (1975 bis 2027, Standard 1975) – dort stehen auch die wichtigsten Regeln der Saison (Punkte, Auswechslungen, Ausländerregel, Bosman, Rückpassregel, Währung, DDR) und was in den Jahren danach kommt. Das Heimatland wählst du im Schritt danach. Die Welt entsteht dann so, wie sie in dieser Saison war:
+Im Assistenten „Neues Spiel“ wählst du gleich im ersten Schritt **Epoche** das **Startjahr** (1975 bis 2027, Standard 1975) – dort stehen auch die wichtigsten Regeln der Saison (Punkte, Auswechslungen, Ausländerregel, Bosman, Rückpassregel, Währung, DDR) und was in den Jahren danach kommt. Das Heimatland wählst du im Schritt danach. Die Welt entsteht dann so, wie sie in dieser Saison war:
 - **Nach 2025/26:** Die echten Daten reichen bis zur Saison 2025/26. Für 2026/27 und 2027/28 schreibt das Spiel die Ligen fort: Tabelle aus der Stärke der letzten zehn Jahre mit etwas Zufall, Auf- und Abstieg und Europapokal-Plätze in der Zahl der letzten echten Saison.
 - **Ligen:** Zusammensetzung der 1. und 2. Liga aus den Weltdaten (echte Vereine mit verfremdeten Namen: Stadt, bei mehreren Vereinen einer Stadt plus Farbe). Fehlt eine Saison, nimmt das Spiel die nächstgelegene bzw. die Vereine von 1975.
 - **Struktur und Regeln der Epoche:** in Deutschland die Ligareformen bis zum Startjahr (eingleisige 2. Liga, Regionalligen, 3. Liga), die DDR bis 1990/91, Punkteregel des Landes, Währung, Europapokal-Format und die echten Europapokal-Teilnehmer der Saison.
@@ -1766,6 +1791,7 @@ Jede Mannschaft hat eine Taktik „im Kopf“: die Anweisungen, die sie eingeüb
 - KI-Vereine spielen sich genauso ein. Nach einem Trainerwechsel mit neuem Stil brauchen auch sie Zeit.`,
   },
   HARMONY_WIKI,
+  DELEGATION_WIKI,
   ROLES_WIKI,
   INVESTORS_WIKI,
   AI_JUDGEMENT_WIKI,
@@ -1803,7 +1829,7 @@ Erreicht der Vorlauf einen Tag mit einem Spiel deines Vereins (Liga, Pokal, Euro
 
 Unten rechts wählst du die Spielart:
 - **Simulieren:** Das Spiel wird sofort berechnet, danach öffnet sich der Spielbericht – ebenso nach einem Spiel im Textmodus, sobald du ihn schließt (dort mit allen gezeigten Tickerzeilen). Unter Einstellungen › Fenster & Shows › Spielbericht nach dem Spiel wählst du **Immer**, **Nur Pokale** (Pokal und Europapokal) oder **Nie** – der Bericht bleibt dann unter Aufstellung › Spielplan abrufbar. Eine Spielbericht-Nachricht im Newscenter gibt es nicht.
-- **Im Textmodus spielen:** Eine eigene Oberfläche ohne Menü. Du verfolgst das Spiel live und greifst ein.
+- **Textmodus:** Eine eigene Oberfläche ohne Menü. Du verfolgst das Spiel live und greifst ein.
 
 Hervorgehoben ist die zuletzt gewählte Art. Schließt du die Vorschau (Esc), öffnet der Knopf **Nächstes Spiel** oben rechts sie wieder. Mit **Diesen Bildschirm nicht wieder anzeigen** (auch unter Einstellungen umschaltbar) erscheinen stattdessen direkt oben rechts die zwei Knöpfe *Schnell simulieren* und *Textmodus*.
 
@@ -4927,7 +4953,8 @@ Rechts neben dem Kalender liegen acht Kacheln mit Foto: **Freundschaftsspiel**, 
 Zeile, was gerade gilt (geplant am …, schon gelaufen, noch offen), und öffnet mit **Planen** ein Fenster fester Größe.
 Geplantes lässt sich bis zum Tag selbst **stornieren** (Kosten werden erstattet). Jeder Termin braucht **freie Tage** –
 kein Spiel und kein anderer Termin. Im Monatsblatt sind eigene Spiele dunkelblau, belegte Tage grau; dein Zeitraum ist
-hell markiert, rot bei einer Kollision. Alle geplanten Termine stehen danach im Kalender.
+hell markiert, rot bei einer Kollision. **Heute** trägt einen Rahmen in Vereinsfarbe mit dem Etikett „Heute“ – wie in der
+Kalenderleiste. Alle geplanten Termine stehen danach im Kalender.
 
 - **Freundschaftsspiel:** Vereine, die gerade einen Gegner suchen (Filter 1. Liga / 2. Liga / darunter), jeweils mit
   **Deal**: Antrittsgeld für uns (auswärts), Einnahmen 50 : 50, Rückspiel zusagen (bei uns, ohne Gage) oder wir zahlen die
@@ -4955,7 +4982,10 @@ hell markiert, rot bei einer Kollision. Alle geplanten Termine stehen danach im 
   entscheidest, wer in die Akademie kommt. Ist im Januar noch nichts geplant, erinnert dich der Jugendleiter.
 - **Sponsorentermin:** links sagen deine Partner (Ausrüster, Trikot, Bande, Regional), wie zufrieden sie sind; rechts wählst
   du die Art (Empfang im Stadion, Golfturnier, Gala-Abend mit Mannschaft) und bis zu vier Spieler. Danach melden sich neue
-  Interessenten, bestehende Partner fühlen sich betreut. Einmal pro **Saison**; im Januar erinnert der kaufmännische Leiter.
+  Interessenten, bestehende Partner fühlen sich betreut. Unten links zeigt **Was ein Termin bringt** die Bekanntheit des
+  Vereins (regional/national), die freien Werbeflächen und im Vergleich ohne Termin, Empfang, Golf und Gala: neue Firmen
+  (nur bei freien Flächen; ab drei Spielern eine mehr), höheren Angebotswert, Zuwachs an Bekanntheit und Kosten.
+  Einmal pro **Saison**; im Januar erinnert der kaufmännische Leiter.
 - **Fanclubbesuche:** zwei bis fünf Spieler fahren zu Fanclubs der Region. An diesem Tag fällt das Training aus (Frische +3),
   die Fans danken es mit Stimmung und Treue. Abends zeigt ein Bericht, wo jeder war, wie es ihm gefiel (Moral) und was die
   Fans angesprochen haben – Lob wie Kritik.

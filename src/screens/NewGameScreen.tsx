@@ -6,7 +6,7 @@ import { createNewGame } from '../game/newGame';
 import type { Game } from '../game/state';
 import { NewGameOptions } from '../types';
 import { useEffect, useMemo, useState } from 'react';
-import { NewGameDraft, NEW_GAME_SPEED_MS, careerOffers, fullName, gameOptions, nameOk } from './newgame/draft';
+import { NewGameDraft, NEW_GAME_SPEED_MS, allPreviewClubs, careerOffers, fullName, gameOptions, nameOk } from './newgame/draft';
 import { StepCharacter } from './newgame/StepCharacter';
 import { StepRealism } from './newgame/StepRealism';
 import { StepEpoch } from './newgame/StepEpoch';
@@ -22,7 +22,8 @@ import { jobNationFor } from '../game/national/jobNations';
 
 // -----------------------------------------------------------------------------
 // NEUES SPIEL — Spielstart (Wunsch Pascal 11/2026: „Lust auf das Spiel machen“), Schritte:
-//   1. Charakter  2. Realismus  3. Epoche (Startjahr)  4. Land  5. Verein  (Nationalteam)  6. Feinschliff  7. Anpfiff
+//   1. Epoche (Startjahr, Wunsch Pascal 8.12.2026: zuerst – Geburtsjahre, Vereine, Länder richten sich danach)
+//   2. Charakter  3. Realismus  4. Land  5. Verein  (Nationalteam)  6. Feinschliff  7. Anpfiff
 // „Nationalteam“ nur mit „Zusätzlich Nationaltrainer“ (Schalter im Schritt Verein) bzw. im Modus „Nur Nationaltrainer“. Simulationstiefe gibt es nicht:
 // Die volle Welt kostet je Spieltag nur Millisekunden (Messung docs/research/newgame-start.md).
 // Spieltempo ist nicht wählbar (800 ms, im Spiel unter Einstellungen änderbar).
@@ -35,9 +36,9 @@ type StepDef = { id: StepId; label: string; title: string; lead: string };
 function stepsFor(year: number, national: boolean, career: boolean, natOnly = false): StepDef[] {
   const se = seasonLabelOf(year);
   const all: StepDef[] = [
+    { id: 'epoch', label: 'Epoche', title: 'Wann beginnst du?', lead: 'Jede Zeit hat ihre Regeln. Wähle dein Startjahr.' },
     { id: 'character', label: 'Charakter', title: 'Wer bist du?', lead: 'Name, Herkunft, Gesicht und Werdegang – so kennt dich die Fußballwelt.' },
     { id: 'realism', label: 'Realismus', title: 'Wie viel Geschichte?', lead: 'Soll die Welt der echten Geschichte folgen – oder schreibst du sie neu?' },
-    { id: 'epoch', label: 'Epoche', title: 'Wann beginnst du?', lead: 'Jede Zeit hat ihre Regeln. Wähle dein Startjahr.' },
     { id: 'country', label: 'Land', title: 'Wo beginnst du?', lead: `Dein Heimatland bekommt volle Kader. Alle anderen Länder spielen ${se} im Hintergrund mit.` },
     natOnly ? { id: 'club', label: 'Einstieg', title: 'Dein Einstieg', lead: 'Ein Verein, die Karriere von unten – oder nur die Nationalmannschaft.' } : { id: 'club', label: career ? 'Angebote' : 'Verein', title: career ? 'Deine Angebote' : 'Dein Verein', lead: career ? 'Noch kennt dich keiner. Drei Vereine trauen dir den Job zu.' : 'Bei welchem Verein schreibst du Geschichte?' },
     { id: 'nation', label: 'Nationalteam', title: 'Deine Nationalmannschaft', lead: natOnly ? `Welches Land betreust du? Rang und Stärke Stand Sommer ${year}.` : `Welches Land betreust du neben deinem Verein? Rang und Stärke Stand Sommer ${year}.` },
@@ -64,7 +65,7 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
     applyDataset(cachedDataset(ds0));
     return {
       datasetId: ds0, difficulty: 'normal', injuries: true, realism: 'standard', realismScope: 'both',
-      briefingAuto: defaults.briefingAuto !== false, briefingIntro: defaults.briefingIntro !== false, legends: true, indoorMode: 'historic',
+      briefingAuto: defaults.briefingAuto !== false, briefingIntro: defaults.briefingIntro !== false, legends: true, indoorMode: 'historic', ironman: false,
       mode: 'manager', offerSeed: Math.floor(Math.random() * 2 ** 31),
       league: 'tier1', clubId: topClub(), startYear: 1975, country: 'ger',
       firstName: '', lastName: '', birthDay: 1, birthMonth: 1, birthYear: 1940,
@@ -88,7 +89,10 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
   };
   const chooseYear = (y: number) => {
     const cc = playableCountries(y).includes(d.country) ? d.country : 'ger';
-    set({ startYear: y, birthYear: d.birthYear + (y - d.startYear), country: cc, ...clubFor(d.mode, cc, y, d.avoidClubId), nationalTeam: jobNationFor(d.nationalTeam, y, 'GER') });
+    // Herzens-/„Niemals“-Verein nur behalten, wenn es den Verein im neuen Startjahr gibt (Rückweg aus Schritt 2).
+    const ids = d.favoriteClubId || d.avoidClubId ? new Set(allPreviewClubs(y).map((c) => c.id)) : null;
+    const keep = (id: string) => (id && ids?.has(id) ? id : '');
+    set({ startYear: y, birthYear: d.birthYear + (y - d.startYear), favoriteClubId: keep(d.favoriteClubId), avoidClubId: keep(d.avoidClubId), country: cc, ...clubFor(d.mode, cc, y, keep(d.avoidClubId)), nationalTeam: jobNationFor(d.nationalTeam, y, 'GER') });
   };
   const chooseCountry = (cc: string) => {
     if (cc === d.country) return;
@@ -100,7 +104,7 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
     set(offers[0] ? { clubId: offers[0].club.id, league: offers[0].league } : { clubId: '' });
   }, [d.mode, d.clubId, offers]); // eslint-disable-line react-hooks/exhaustive-deps
   const STEPS = stepsFor(d.startYear, d.nationalOn, d.mode === 'career', d.nationalOnly);
-  const sid = STEPS[step]?.id ?? 'character';
+  const sid = STEPS[step]?.id ?? 'epoch';
   const chooseMode = (m: NewGameDraft['mode'] | 'national') => {
     // Nur Nationaltrainer: Platzhalter-Verein = stärkster Verein der 1. Liga (steigt nicht ab, läuft über die KI).
     if (m === 'national') {
@@ -174,7 +178,7 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
           <div className="ng-content">
             {sid === 'character' && <StepCharacter d={d} set={set} />}
             {sid === 'realism' && <StepRealism d={d} set={set} />}
-            {sid === 'epoch' && <StepEpoch d={d} chooseYear={chooseYear} />}
+            {sid === 'epoch' && <StepEpoch d={d} chooseYear={chooseYear} set={set} />}
             {sid === 'country' && <StepCountry d={d} chooseCountry={chooseCountry} chooseDataset={chooseDataset} />}
             {sid === 'club' && <StepClub d={d} set={set} offers={offers} chooseMode={chooseMode} />}
             {sid === 'nation' && <StepNation d={d} set={set} />}
