@@ -191,7 +191,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
     const sim = createOwnMatchSim(g, due, true);
     if (sim) q.setTextMatch({ sim, info: due });
   };
-  const finishText = () => { q.watchedRef.current = true; processDay(); q.setTextMatch(null); rerender(); };
+  const finishText = () => { processDay(); q.setTextMatch(null); rerender(); };
   // Vorschau „Nächstes Spiel“ (screens/prematch/): ersetzt die zwei Knöpfe, solange sie eingeschaltet ist.
   const prematchOn = settings.prematchScreen !== false;
   const flags0 = chainFlags(q, due, prematchOn);
