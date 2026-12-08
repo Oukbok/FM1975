@@ -198,7 +198,7 @@ export function SponsorTalk({ g, req, onClose, onChange }: { g: Game; req: Spons
 
   return (
     <NegFrame kind="sponsor" info="sponsorVerhandlung" onClose={onClose}
-      context={<>{naming ? 'Namensrechte' : b.renewal ? 'Verlängerung' : 'Sponsoring'} · {partner}{slotDef ? ` · ${slotDef.name}` : ''}</>}
+      context={<>{naming ? 'Namensrechte' : dealOffer?.reopen ? 'Neuverhandlung' : b.renewal ? 'Verlängerung' : 'Sponsoring'} · {partner}{slotDef ? ` · ${slotDef.name}` : ''}</>}
       steps={[{ label: 'Verhandlung', state: ended === 'agreed' ? 'done' : ended === 'failed' ? 'fail' : 'now' }, { label: 'Abschluss', state: ended === 'agreed' ? 'done' : 'todo' }]}
       foot={<>
         <div className="vt-notice" aria-live="polite">{ended ? '' : notice ?? (open ? 'Stelle deine Forderung ein. Ein Klick auf sein Angebot übernimmt es für diesen Punkt.' : '')}</div>

@@ -80,6 +80,8 @@ export interface SponsorDeal {
   placeCut?: number;
   /** Aus altem Spielstand übernommen. */
   legacy?: boolean;
+  /** Beim Spielstart vom Vorgänger übernommen (Startphase: neu verhandelbar, Auflösung ohne Ablöse). */
+  inherited?: boolean;
   /** Verlängerte Konditionen ab der nächsten Saison. */
   next?: { annualValue: number; clauses: SponsorClause[]; bonuses: SponsorBonuses };
 }
@@ -105,6 +107,11 @@ export interface SponsorDealOffer {
   until: string;
   /** Verlängerungsangebot des bisherigen Partners. */
   renewal?: boolean;
+  /**
+   * Startphase (game/sponsorStart.ts): Neuverhandlung des übernommenen Vertrags mit dieser ID. Immer zusammen mit
+   * `renewal`; die neuen Bedingungen gelten sofort statt ab der nächsten Saison.
+   */
+  reopen?: string;
 }
 
 /** Pflichtreise aus einer Sponsor-Klausel – Schnittstelle zum Trainingslager. */

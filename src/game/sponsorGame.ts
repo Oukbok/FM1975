@@ -25,6 +25,7 @@ import { Game } from './state';
 import { ownBooking } from './trainingCampGame';
 import { summerWindow, winterWindow } from './winterShared';
 import { youthInvestOf } from './youthInvest';
+import { dateWords, freeInStartPhase, openStartPhase, reopenOffer, startPhaseEnd } from './sponsorStart';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const sim = (g: Game) => !!(g as any).simAutoManage;
@@ -88,11 +89,27 @@ function addObligations(g: Game, c: Club, d: SponsorDeal, season: string, today:
 }
 
 /** Unterschreibt ein Angebot (prüft Platz und Exklusivität). Fehlertext oder null. */
-function sign(g: Game, c: Club, o: SponsorDealOffer, today: string): string | null {
+function sign(g: Game, c: Club, o: SponsorDealOffer, today: string, silent = false): string | null {
   const year = yearOf(today);
   const tier = clubTierNow(g, c);
   const k = com(c);
   const deals = (k.deals ??= []);
+  if (o.reopen) {
+    // Startphase: übernommener Vertrag wird sofort durch die neuen Bedingungen ersetzt.
+    const old = deals.find((d) => d.id === o.reopen);
+    if (!old) return 'Dieser Vertrag besteht nicht mehr.';
+    const ban = industryBan(o.industry, o.slot, year);
+    if (ban) return ban;
+    Object.assign(old, {
+      annualValue: o.annualValue, yearsTotal: o.years, yearsLeft: o.years, since: g.season, tier,
+      bonuses: { ...o.bonuses }, clauses: o.clauses.map((x) => ({ ...x })), inherited: undefined, next: undefined, cut: undefined, placeCut: undefined,
+    });
+    k.campObligations = (k.campObligations ?? []).filter((x) => x.dealId !== old.id || x.status !== 'open');
+    addObligations(g, c, old, g.season, today);
+    log(c, today, `Neu verhandelt: ${old.partner} (${SLOT_BY_ID[old.slot].name}), ${old.yearsTotal} J.`, Math.round(old.annualValue * economyScale(year)));
+    syncLegacy(c);
+    return null;
+  }
   if (o.renewal) {
     // Verlängerung: neue Konditionen gelten ab der nächsten Saison.
     const old = deals.find((d) => d.slot === o.slot && d.partner === o.partner);
@@ -113,7 +130,7 @@ function sign(g: Game, c: Club, o: SponsorDealOffer, today: string): string | nu
   deals.push(d);
   addObligations(g, c, d, g.season, today);
   syncLegacy(c);
-  if (human(g, c)) {
+  if (human(g, c) && !silent) {
     const img = d.clauses.find((x) => x.kind === 'image');
     if (img && img.kind === 'image' && g.environment) {
       const hit = img.level * 2 * fanEra(year).volatility;
@@ -471,6 +488,7 @@ export function exerciseOption(g: Game, dealId: string): string | null {
 
 /** Ablöse für eine vorzeitige Auflösung (nominal): halber Restwert. */
 export function terminationCost(g: Game, d: SponsorDeal): number {
+  if (freeInStartPhase(g, d)) return 0;
   const year = yearOf(g.calendar.currentDate);
   return Math.round(d.annualValue * Math.max(1, d.yearsLeft) * 0.5 * economyScale(year));
 }
@@ -485,15 +503,16 @@ export function terminateDeal(g: Game, dealId: string): string | null {
   const cost = terminationCost(g, d);
   if (c.finances.balance < cost) return 'Kontostand reicht für die Ablöse nicht.';
   const today = g.calendar.currentDate;
-  book(c.finances, today, -cost, 'other', `Auflösung Sponsorvertrag ${d.partner}`, true);
+  if (cost > 0) book(c.finances, today, -cost, 'other', `Auflösung Sponsorvertrag ${d.partner}`, true);
   k.deals = k.deals!.filter((x) => x !== d);
+  k.dealOffers = (k.dealOffers ?? []).filter((o) => o.reopen !== d.id);
   k.campObligations = (k.campObligations ?? []).filter((o) => o.dealId !== d.id || o.status !== 'open');
   if (g.environment && d.clauses.some((x) => x.kind === 'image')) g.environment.fanMood = clamp(g.environment.fanMood + 3, 0, 100);
-  log(c, today, `Vertrag aufgelöst: ${d.partner}`, -cost);
+  log(c, today, cost > 0 ? `Vertrag aufgelöst: ${d.partner}` : `Vertrag aufgelöst (Startphase, ohne Ablöse): ${d.partner}`, cost > 0 ? -cost : undefined);
   syncLegacy(c);
   const year = yearOf(today);
   const tier = clubTierNow(g, c);
-  if (!(k.dealOffers ?? []).some((o) => o.slot === d.slot)) {
+  if (!(k.dealOffers ?? []).some((o) => o.slot === d.slot && !o.renewal)) {
     k.dealOffers = [...(k.dealOffers ?? []), ...makeOffers({ club: c, year, season: g.season, tier, deals: k.deals, until: seasonEnd(g.season) }, d.slot, 2, `t${today}`)];
   }
   return null;
@@ -537,9 +556,10 @@ export function ensureSponsorship(g: Game, c: Club, today: string, fresh: boolea
   k.dealOffers = [];
   k.campObligations ??= [];
   const legacyOnly = (s: SponsorSlotId) => fresh || s === 'brust' || s === 'banden' || s === 'ausruester';
-  if (human(g, c)) {
-    k.dealOffers = generateOffers(g, c, g.season, today, fresh ? 'new' : 'mig').filter((o) => legacyOnly(o.slot));
+  if (human(g, c) && !fresh) {
+    k.dealOffers = generateOffers(g, c, g.season, today, 'mig').filter((o) => legacyOnly(o.slot));
   } else {
+    // KI-Vereine und neues Spiel: Flächen wie beim Vorgänger belegt (der Mensch darf sie in der Startphase neu verhandeln).
     const k2 = com(c);
     for (const def of SPONSOR_SLOTS) {
       if (!legacyOnly(def.id)) continue;
@@ -547,8 +567,14 @@ export function ensureSponsorship(g: Game, c: Club, today: string, fresh: boolea
       let r = 0;
       while (free-- > 0) {
         const best = makeOffers({ club: c, year, season: g.season, tier, deals: k2.deals ?? [], until: seasonEnd(g.season) }, def.id, 2, `init${r++}`)[0];
-        if (!best || sign(g, c, best, today)) break;
+        if (!best || sign(g, c, best, today, true)) break;
       }
+    }
+    if (human(g, c)) {
+      const until = startPhaseEnd(today, seasonEnd(g.season));
+      for (const d of k2.deals ?? []) d.inherited = true;
+      k2.dealOffers = (k2.deals ?? []).map((d) => reopenOffer(g, c, d, tier, until));
+      openStartPhase(g, c.id, until);
     }
   }
   syncLegacy(c);
@@ -562,9 +588,20 @@ export function migrateSponsorship(g: Game): void {
 /** Neues Spiel (game/newGame.ts): alle Verträge nach dem neuen Modell. */
 export function initSponsorship(g: Game): void {
   for (const c of Object.values(g.clubs)) if (isSponsorClub(c)) ensureSponsorship(g, c, g.calendar.currentDate, true);
-  const n = g.clubs[g.managedClubId]?.commerce?.dealOffers?.length ?? 0;
-  if (n) {
-    msg(g, g.calendar.currentDate, `Sponsoren warten auf deine Antwort (${n} Angebote)`,
-      'Trikotbrust, Ausrüster, Banden und Regionalpartner sind noch frei. Unter Finanzen › Sponsoring kannst du annehmen, ablehnen oder nachverhandeln – ohne Vertrag gibt es aus diesen Flächen kein Geld.', true);
+  const c = g.clubs[g.managedClubId];
+  const deals = c?.commerce?.deals ?? [];
+  const reopen = (c?.commerce?.dealOffers ?? []).filter((o) => o.reopen);
+  if (c && reopen.length) {
+    const until = reopen[0].until;
+    const year = yearOf(g.calendar.currentDate);
+    const lines = deals.map((d) => `• ${SLOT_BY_ID[d.slot].name}: ${d.partner}, ${formatMoney(d.annualValue * economyScale(year), year, true)} pro Jahr, noch ${d.yearsLeft === 1 ? 'eine Saison' : `${d.yearsLeft} Saisons`}`);
+    msg(g, g.calendar.currentDate, `Sponsoren: Alle Verträge sind bis ${dateWords(until)} offen`,
+      `Zum Amtsantritt darfst du über alle Sponsorverträge neu verhandeln – bis zum ${dateWords(until)}.\n\n`
+      + 'Dein Vorgänger hat alle Werbeflächen vergeben:\n'
+      + `${lines.join('\n')}\n\n`
+      + 'So geht es (Finanzen › Sponsoring):\n'
+      + '• Neu verhandeln: Jeder Partner hat ein Angebot hinterlegt. Annehmen oder am Verhandlungstisch nachbessern – die neuen Bedingungen gelten sofort.\n'
+      + '• Neu vergeben: Einen Vertrag auflösen kostet in dieser Zeit keine Ablöse. Danach melden sich neue Interessenten für die freie Fläche.\n'
+      + `• Nichts tun: Die Verträge laufen einfach weiter wie bisher.\n\nAb dem ${dateWords(addDays(until, 1))} gelten die Verträge wie unterschrieben, eine Auflösung kostet dann wieder Ablöse.`);
   }
 }

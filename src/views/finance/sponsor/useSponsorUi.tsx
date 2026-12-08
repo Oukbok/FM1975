@@ -68,9 +68,10 @@ export function useSponsorUi(g: Game, onChange: () => void, onGoto: (s: Screen) 
       const out: MenuItem[] = [details];
       if (d.clauses.some((k) => k.kind === 'option') && d.yearsLeft <= 1) out.push({ label: 'Verlängerungsoption ziehen', icon: 'unlock', run: run(() => act(exerciseOption(g, d.id))) });
       const renew = com?.dealOffers?.find((o) => o.renewal && o.partner === d.partner);
-      if (renew) out.push({ label: 'Verlängerungsangebot ansehen', icon: 'negotiations', run: run(() => setCard({ kind: 'offer', id: renew.id })) });
+      if (renew) out.push({ label: renew.reopen ? 'Neu verhandeln' : 'Verlängerungsangebot ansehen', icon: 'negotiations', run: run(() => setCard({ kind: 'offer', id: renew.id })) });
       if (d.clauses.some((k) => k.kind === 'camp')) out.push({ label: 'Zum Trainingslager', icon: 'transit', run: run(() => onGoto('trainingslager')) });
-      out.push({ label: `Auflösen … (${fmtDM(terminationCost(g, d))})`, icon: 'close', sep: true, run: run(() => setCard(t)) });
+      const cost = terminationCost(g, d);
+      out.push({ label: cost > 0 ? `Auflösen … (${fmtDM(cost)})` : 'Auflösen … (ohne Ablöse)', icon: 'close', sep: true, run: run(() => setCard(t)) });
       return out;
     }
     if (t.kind === 'offer') {
@@ -78,7 +79,7 @@ export function useSponsorUi(g: Game, onChange: () => void, onGoto: (s: Screen) 
       if (!o) return [details];
       return [
         details,
-        { label: o.renewal ? 'Verlängerung annehmen' : 'Angebot annehmen', icon: 'contracts', sep: true, run: run(() => act(signSponsorOffer(g, o.id))) },
+        { label: o.reopen ? 'Neue Bedingungen annehmen' : o.renewal ? 'Verlängerung annehmen' : 'Angebot annehmen', icon: 'contracts', sep: true, run: run(() => act(signSponsorOffer(g, o.id))) },
         { label: 'Verhandeln', icon: 'negotiations', run: run(() => setTalk(o.id)) },
         { label: 'Ablehnen', icon: 'close', run: run(() => { rejectSponsorOffer(g, o.id); act(null); }) },
       ];
