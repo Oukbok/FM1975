@@ -3,7 +3,7 @@
 //   Klick auf Aufmacher, Nebenthema oder Karte „Neu im Spiel“ öffnet den ganzen
 //   Artikel: Papierblatt auf der Tischplatte, dunkelblauer Kopf, Rubrik mit Schrägstrich,
 //   große Schlagzeile, Vorspann, großes Foto, Text in zwei Spalten, „Damals & heute“;
-//   rechts „Was es für dich bedeutet“, Epochen-Tipp und alle Artikel der Saison.
+//   rechts oben fest alle Artikel der Saison, darunter „Was es für dich bedeutet“ und Epochen-Tipp.
 //   Schließen per X, Esc oder Klick daneben; ← / → blättert.
 // Inhalt: game/briefingArticle.ts · CSS: styles/28-briefing-article.css (.bfa-*).
 // =============================================================================
@@ -103,6 +103,16 @@ export function ArticleModal({ b, list, index, onIndex, onClose, onGoto }: {
           </article>
 
           <aside className="bfa-side sb-out">
+            {/* Liste zuerst: steht beim Blättern immer an derselben Stelle (Wunsch Pascal 12/2026). */}
+            <section className="bfa-more">
+              <h3 className="bfa-sec">Mehr aus dieser Saison</h3>
+              {list.map((x, i) => (
+                <button key={x.id} type="button" className={`bfa-more-item ${i === index ? 'sel' : ''}`} onClick={() => onIndex(i)}>
+                  <BriefingPhoto src={x.photo} icon={x.icon} label={x.title} className="bfa-thumb" />
+                  <span><small>{x.rubric} · {x.section}</small><b>{x.title}</b></span>
+                </button>
+              ))}
+            </section>
             {a.impact && (
               <section className="bfa-box">
                 <h3 className="bfa-sec">Was es für dich bedeutet</h3>
@@ -120,15 +130,6 @@ export function ArticleModal({ b, list, index, onIndex, onClose, onGoto }: {
                 <WhereLink where={a.tip.where} onGo={go} />
               </section>
             )}
-            <section className="bfa-more">
-              <h3 className="bfa-sec">Mehr aus dieser Saison</h3>
-              {list.map((x, i) => (
-                <button key={x.id} type="button" className={`bfa-more-item ${i === index ? 'sel' : ''}`} onClick={() => onIndex(i)}>
-                  <BriefingPhoto src={x.photo} icon={x.icon} label={x.title} className="bfa-thumb" />
-                  <span><small>{x.rubric} · {x.section}</small><b>{x.title}</b></span>
-                </button>
-              ))}
-            </section>
           </aside>
         </div>
       </div>

@@ -131,10 +131,12 @@ function comparesFor(b: SeasonBriefing, topic: BriefingTopic, about: string, ski
   return pick.map(({ d }) => ({ title: d.title, then: d.then, today: d.today, span: span(d) }));
 }
 
-function tipFor(b: SeasonBriefing, topic: BriefingTopic, title: string): Article['tip'] {
-  const tips = localEraTips(b.startYear).filter((t) => t.topic === topic);
+/** Epochen-Tipp für die Seitenleiste; jeder Tipp erscheint je Briefing höchstens einmal (`used`). */
+function tipFor(b: SeasonBriefing, topic: BriefingTopic, title: string, used: Set<string>): Article['tip'] {
+  const tips = localEraTips(b.startYear).filter((t) => t.topic === topic && !used.has(t.title));
   if (!tips.length) return undefined;
   const t = tips[hash(title) % tips.length];
+  used.add(t.title);
   return { title: t.title, text: t.text, inGame: t.inGame, where: t.where };
 }
 
@@ -149,7 +151,7 @@ function siblings(b: SeasonBriefing, self: string, topic: BriefingTopic, society
   return pool.slice(0, 2).map((x) => ({ head: x.title, text: x.text + (x.inGame ? ` Im Spiel: ${x.inGame}.` : '') }));
 }
 
-function fromStory(b: SeasonBriefing, s: Story, i: number, onPage: Set<string>, dateLine: string): Article {
+function fromStory(b: SeasonBriefing, s: Story, i: number, onPage: Set<string>, dateLine: string, used: Set<string>): Article {
   const meta = topicMeta(s.topic);
   const society = s.kicker === 'Gesellschaft';
   const { lead, rest } = splitLead(s.text);
@@ -158,14 +160,14 @@ function fromStory(b: SeasonBriefing, s: Story, i: number, onPage: Set<string>, 
   const paras: ArticlePara[] = [...mainParas(rest, body, ctx), ...siblings(b, s.title, s.topic, society, onPage, body.map((p) => p.text).join(' '))];
   return {
     id: `s${i}`, rubric: s.kicker, section: meta.label, icon: meta.icon, title: s.title, lead,
-    photo: briefingPhoto(s.key, s.topic), caption: s.inGame ?? b.headline, dateLine, paras,
+    photo: briefingPhoto(s.key, s.topic), caption: s.inGame ?? (s.topic === 'regeln' ? `Gilt ab der Saison ${b.season}` : `${dateLine} · Saison ${b.season}`), dateLine, paras,
     compare: society ? [] : comparesFor(b, s.topic, `${s.title} ${s.text}`),
     impact: s.inGame ? { text: s.inGame } : undefined,
-    tip: society ? undefined : tipFor(b, s.topic, s.title),
+    tip: society ? undefined : tipFor(b, s.topic, s.title, used),
   };
 }
 
-function fromCard(b: SeasonBriefing, c: Card, i: number, shown: Set<string>, dateLine: string): Article {
+function fromCard(b: SeasonBriefing, c: Card, i: number, shown: Set<string>, dateLine: string, used: Set<string>): Article {
   const base = { id: `c${i}`, rubric: 'Neu im Spiel', section: c.label, icon: c.icon, title: c.title, photo: c.photo, dateLine };
   const src = c.src;
   if (src.kind === 'change') {
@@ -179,7 +181,7 @@ function fromCard(b: SeasonBriefing, c: Card, i: number, shown: Set<string>, dat
       paras: [...mainParas(rest, bodyParas(cardBody(ch.title, ch.text), b.startYear), CONTEXT[topic][hash(ch.title) % 2]), ...more],
       compare: comparesFor(b, topic, `${ch.title} ${ch.text}`),
       impact: { text: ch.where ? `Zu finden unter ${ch.where}.` : 'Gilt ab dieser Saison automatisch für alle Vereine.', where: ch.where, source: ch.source },
-      tip: tipFor(b, topic, ch.title),
+      tip: tipFor(b, topic, ch.title, used),
     };
   }
   if (src.kind === 'diff') {
@@ -192,7 +194,7 @@ function fromCard(b: SeasonBriefing, c: Card, i: number, shown: Set<string>, dat
         ...[...b.started, ...b.ended].filter((x) => x !== d && !shown.has(x.title) && !shown.has(`Vorbei: ${x.title}`)).slice(0, 2)
           .map((x) => ({ head: b.ended.includes(x) ? `Ebenfalls vorbei: ${x.title}` : x.title, text: b.ended.includes(x) ? x.today : x.then }))],
       compare: [{ title: d.title, then: d.then, today: d.today, span: span(d) }, ...comparesFor(b, d.topic, `${d.title} ${d.then}`, d).slice(0, 1)],
-      tip: tipFor(b, d.topic, d.title),
+      tip: tipFor(b, d.topic, d.title, used),
     };
   }
   const t = src.tip;
@@ -234,5 +236,7 @@ export function briefingArticles(b: SeasonBriefing): Article[] {
   const onPage = new Set(st.map((s) => s.title));
   const shown = new Set(cards.map((c) => c.title));
   const dateLine = `${MONTHS[6]} ${b.startYear}`;
-  return [...st.map((s, i) => fromStory(b, s, i, onPage, dateLine)), ...cards.map((c, i) => fromCard(b, c, i, shown, dateLine))].map(dropRepeats);
+  // Tipps, die schon als eigene Karte laufen, stehen nicht noch einmal in der Seitenleiste.
+  const used = new Set(cards.flatMap((c) => c.src.kind === 'tip' ? [c.src.tip.title] : []));
+  return [...st.map((s, i) => fromStory(b, s, i, onPage, dateLine, used)), ...cards.map((c, i) => fromCard(b, c, i, shown, dateLine, used))].map(dropRepeats);
 }

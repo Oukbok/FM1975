@@ -2,7 +2,7 @@
 //   npm run build && node tests/briefing-article-shots.mjs [ordner]
 //   Spielstand mit SAVE=… (Standard: Vorlage „Test 50 Jahre“), Saison im Archiv mit SEASON=… (z. B. 1985/86).
 // Je Auflösung 3840×2160, 1920×1080, 1366×768: Seite, Aufmacher, Nebenthema (Pfeil rechts), Karte „Neu im Spiel“.
-// Meldet JS-Fehler, Fenster außerhalb des Bildes, Größenänderung beim Blättern und Esc/Klick-daneben.
+// Meldet JS-Fehler, springende Artikelliste, Fenster außerhalb des Bildes, Größenänderung beim Blättern und Esc/Klick-daneben.
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
@@ -18,7 +18,6 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404).end(); }
 }).listen(0);
 
-const raw = await readFile(process.env.SAVE || 'public/saves/test-50-jahre.txt', 'utf8');
 const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
 const errors = [];
 
@@ -27,10 +26,20 @@ for (const [w, h] of [[3840, 2160], [1920, 1080], [1366, 768]]) {
   page.on('pageerror', (e) => errors.push(`${w}: JS-Fehler: ${e.message}`));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
-  await page.reload();
-  await page.click('text=Spiel laden');
-  await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+  if (process.env.SAVE) {
+    const raw = await readFile(process.env.SAVE, 'utf8');
+    await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
+    await page.reload();
+    await page.click('text=Spiel laden');
+    await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+  } else {
+    // große Vorlagen passen nicht in localStorage: über Spiel laden › Test-Vorlagen
+    await page.waitForTimeout(1500);
+    await page.click('text=Spiel laden');
+    await page.waitForTimeout(1500);
+    await page.locator('.svb-row', { hasText: 'Test 50 Jahre' }).locator('button:has-text("Laden")').first().click();
+    await page.waitForSelector('.hd-nav-item', { timeout: 90000 });
+  }
   await page.waitForTimeout(2000);
   for (let i = 0; i < 3 && await page.locator('.bf-continue').count(); i++) { await page.locator('.bf-continue').click(); await page.waitForTimeout(200); }
   for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(150); }
@@ -54,6 +63,14 @@ for (const [w, h] of [[3840, 2160], [1920, 1080], [1366, 768]]) {
   const b2 = await box();
   if (String(b1) !== String(b2)) errors.push(`${w}: Fenstergröße ändert sich beim Blättern ${b1} → ${b2}`);
   await shot('2-nebenthema');
+  // Artikelliste rechts bleibt beim Blättern an derselben Stelle (Wunsch Pascal 12/2026).
+  const listTop = () => page.evaluate(() => Math.round(document.querySelector('.bfa-more-item')?.getBoundingClientRect().top ?? -1));
+  const tops = new Set();
+  for (let i = 0; i < 12; i++) { tops.add(await listTop()); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(120); }
+  if (tops.size !== 1) errors.push(`${w}: Artikelliste springt beim Blättern (${[...tops].join(', ')})`);
+  for (let i = 0; i < 12; i++) { await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(60); }
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(200);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200);
   if (await box()) errors.push(`${w}: Esc schließt nicht`);
