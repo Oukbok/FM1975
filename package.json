@@ -54,6 +54,7 @@
     "test:winter": "node scripts/run-ts.mjs tests/winter-test.ts",
     "test:winterbreak": "node scripts/run-ts.mjs tests/winterbreak-test.ts",
     "test:indoormode": "node scripts/run-ts.mjs tests/indoor-mode-test.ts",
+    "test:ironman": "node scripts/run-ts.mjs tests/ironman-test.ts",
     "test:schedule": "node scripts/run-ts.mjs tests/schedule-test.ts",
     "test:grounds": "node scripts/run-ts.mjs tests/grounds-test.ts",
     "test:fans": "node scripts/run-ts.mjs tests/fans-test.ts",

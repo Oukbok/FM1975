@@ -972,6 +972,30 @@ Beim Start erscheint ein Menü mit:
   },
 
   {
+    id: 'ironman',
+    category: 'save',
+    title: 'Ironman-Modus',
+    keywords: ['ironman', 'eisenmann', 'ein spielstand', 'kein neuladen', 'neu laden', 'hardcore', 'speichern', 'laden', 'autosave', 'spielstart'],
+    body: `## Was ist Ironman?
+Ironman wählst du **gleich am Anfang des Spielstarts**. Die Partie hat dann **einen einzigen Spielstand**, den das Spiel selbst schreibt. **Neu laden gibt es nicht:** Jede Entscheidung, jeder Transfer und jedes Ergebnis bleibt, wie es gekommen ist. Später lässt sich Ironman nicht mehr ein- oder ausschalten.
+
+## Wann gespeichert wird
+- gleich nach dem Spielstart,
+- **jeden Montag** im Spiel,
+- **vor dem Anpfiff** eines eigenen Spiels im Textmodus und **direkt nach jedem eigenen Spiel**,
+- am Saisonende (auch wenn „Automatisch speichern“ aus ist),
+- beim Verlassen über *Hauptmenü* oder *Spiel beenden*.
+
+*Speichern* im Zahnrad-Menü schreibt sofort an denselben Platz, ein Fenster mit weiteren Spielständen gibt es nicht. *Laden* fehlt im laufenden Spiel.
+
+## Kein zweiter Versuch
+Schließt du das Spiel, während ein eigenes Spiel im Textmodus läuft, wird es beim nächsten Laden **zu Ende simuliert**. Eine Nachricht im Newscenter sagt dir, was passiert ist; das Ergebnis steht im Spielbericht.
+Endet die Amtszeit (Abstieg aus der untersten Liga), gibt es kein *Letzten Spielstand laden*.
+
+## Spielstände
+Ironman-Stände tragen in *Spiel laden* das Etikett **Ironman**. Weiterspielen geht wie gewohnt über den Startbildschirm. Andere Partien können einen Ironman-Stand nicht überschreiben; löschen kannst du ihn.`,
+  },
+  {
     id: 'league-system',
     category: 'save',
     title: 'Übersicht Ligensystem',
