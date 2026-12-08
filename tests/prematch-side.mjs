@@ -44,6 +44,12 @@ for (const [w, h] of sizes) {
         if (kb.height && kb.bottom > b.bottom + 1 && !k.closest('.pm-about-txt, svg')) { errs.push(`${n}: ${k.className || k.tagName} läuft unten heraus`); break; }
       }
     });
+    // Stadttext mit 3 Zeilen passt ohne Bildlauf (Wunsch Pascal 12/2026).
+    const at = side.querySelector('.pm-about-txt'), ap = side.querySelector('.pm-about p');
+    if (at && ap) {
+      const lines = Math.round(ap.getBoundingClientRect().height / parseFloat(getComputedStyle(ap).lineHeight) / (side.getBoundingClientRect().width / side.offsetWidth));
+      if (lines <= 3 && at.scrollHeight > at.clientHeight + 1) errs.push(`Stadttext (${lines} Zeilen) scrollt (${at.scrollHeight - at.clientHeight} px)`);
+    }
     const mb = side.querySelector('.pm-map')?.getBoundingClientRect();
     if (!mb || mb.height < 150) errs.push(`Karte zu klein (${Math.round(mb?.height ?? 0)} px)`);
     for (const pin of side.querySelectorAll('.pm-pin-ring')) {
