@@ -1381,7 +1381,13 @@
 [data-fs] .cpd-wd span { font-size: 17.6px; }
 [data-fs] .cpd-n { font-size: 17.6px; }
 [data-fs] .cpd-t { font-size: 15px; }
+[data-fs] .cpd-now { font-size: 15px; }
 [data-fs] .cpd-legend { font-size: 17.6px; }
+[data-fs] .pl8-gain p { font-size: 17.6px; }
+[data-fs] .pl8-gain p.pl8-gain-s { font-size: 17.6px; }
+[data-fs] .pl8-gtab { font-size: 17.6px; }
+[data-fs] .pl8-gtab > .h { font-size: 17.6px; }
+[data-fs] .pl8-gtab > button.h { font-size: 17.6px; }
 [data-fs] .pl8-tph b { font-size: 21px; }
 [data-fs] .pl8-ts { font-size: 17.6px; }
 [data-fs] .pl8-tip { font-size: 17.6px; }

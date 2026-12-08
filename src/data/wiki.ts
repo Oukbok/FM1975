@@ -4886,7 +4886,8 @@ Rechts neben dem Kalender liegen acht Kacheln mit Foto: **Freundschaftsspiel**, 
 Zeile, was gerade gilt (geplant am …, schon gelaufen, noch offen), und öffnet mit **Planen** ein Fenster fester Größe.
 Geplantes lässt sich bis zum Tag selbst **stornieren** (Kosten werden erstattet). Jeder Termin braucht **freie Tage** –
 kein Spiel und kein anderer Termin. Im Monatsblatt sind eigene Spiele dunkelblau, belegte Tage grau; dein Zeitraum ist
-hell markiert, rot bei einer Kollision. Alle geplanten Termine stehen danach im Kalender.
+hell markiert, rot bei einer Kollision. **Heute** trägt einen Rahmen in Vereinsfarbe mit dem Etikett „Heute“ – wie in der
+Kalenderleiste. Alle geplanten Termine stehen danach im Kalender.
 
 - **Freundschaftsspiel:** Vereine, die gerade einen Gegner suchen (Filter 1. Liga / 2. Liga / darunter), jeweils mit
   **Deal**: Antrittsgeld für uns (auswärts), Einnahmen 50 : 50, Rückspiel zusagen (bei uns, ohne Gage) oder wir zahlen die
@@ -4914,7 +4915,10 @@ hell markiert, rot bei einer Kollision. Alle geplanten Termine stehen danach im 
   entscheidest, wer in die Akademie kommt. Ist im Januar noch nichts geplant, erinnert dich der Jugendleiter.
 - **Sponsorentermin:** links sagen deine Partner (Ausrüster, Trikot, Bande, Regional), wie zufrieden sie sind; rechts wählst
   du die Art (Empfang im Stadion, Golfturnier, Gala-Abend mit Mannschaft) und bis zu vier Spieler. Danach melden sich neue
-  Interessenten, bestehende Partner fühlen sich betreut. Einmal pro **Saison**; im Januar erinnert der kaufmännische Leiter.
+  Interessenten, bestehende Partner fühlen sich betreut. Unten links zeigt **Was ein Termin bringt** die Bekanntheit des
+  Vereins (regional/national), die freien Werbeflächen und im Vergleich ohne Termin, Empfang, Golf und Gala: neue Firmen
+  (nur bei freien Flächen; ab drei Spielern eine mehr), höheren Angebotswert, Zuwachs an Bekanntheit und Kosten.
+  Einmal pro **Saison**; im Januar erinnert der kaufmännische Leiter.
 - **Fanclubbesuche:** zwei bis fünf Spieler fahren zu Fanclubs der Region. An diesem Tag fällt das Training aus (Frische +3),
   die Fans danken es mit Stimmung und Treue. Abends zeigt ein Bericht, wo jeder war, wie es ihm gefiel (Moral) und was die
   Fans angesprochen haben – Lob wie Kritik.
