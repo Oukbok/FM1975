@@ -44,7 +44,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - `src/components/` – wiederverwendbar: Icon, ClubCrest (Wappenbilder werden einmal je Bild auf den sichtbaren Bereich zugeschnitten und mittig gesetzt – `ui/crestTrim.ts` `useCenteredCrest`, Wunsch Pascal: schmale Wappen nicht verschoben; KI-Wappen `images/crests/ai/<land>/<slug>.webp` über `data/aiCrestLookup.ts`, Import `scripts/crests-import.py`, Test `npm run test:crests`), PlayerAvatar, PlayerModal, ClubModal, LineupView, TacticsView, JerseySVG (nur noch Rückfall ohne WebGL), ClubEditorModal.
 - Komponenten & Profile: Trikots, Rechtsklick-Menü, Spieler-Infokarte, Vereinsprofil, Länderprofil, Spielerprofil, Profile als eigene Seite (`ui/profilePage.ts`, aus dem Verhandlungstisch mit Leiste) → `docs/systems/components.md`
 - Aufstellung, Taktik & Spieltag: Formationen, Spielplan, Gegner, Aufstellung/Taktik, Einzelanweisungen → `docs/systems/matchday.md`
-- Mitarbeiter: Mitarbeiter wie Spieler, Stäbe aller Vereine, Welt-Cheftrainer, Abwerben → `docs/systems/staff.md`
+- Mitarbeiter: Mitarbeiter wie Spieler, Stäbe aller Vereine, Welt-Cheftrainer, Abwerben, Aufgaben an den Stab übertragen (`game/delegation.ts`, Test `npm run test:delegation`) → `docs/systems/staff.md`
 - Namen & Gesichter: Herkünfte, Namen je Jahrgang, Ethnie, Gesichtsbilder → `docs/systems/names.md`
 - Starspieler & Weltspitze: Starspieler, Maßstab Weltspitze, echte Kader ab 2022 (Kaderspieler `data/legends/squads/`, Stärke je Saison, Test `npm run test:squads`) → `docs/systems/stars.md`
 - `src/types/index.ts` – alle zentralen Typen (`Club`, `Player`, `ClubFinances` …). Groß: gezielt per grep lesen.

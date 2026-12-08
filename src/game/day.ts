@@ -48,6 +48,7 @@ import { inWinterBreak, winterBreakDaily } from './winterShared';
 import { findOwnMatchDue, isPrepared } from './ownMatch';
 import { Game, homeCountryOf } from './state';
 import { contractReminders, transferPlayer } from './contracts';
+import { delegationDaily } from './delegationWork';
 import { monthlySquadHarmony, rollAiOffers } from './aiOffers';
 import { checkPromises } from './promises';
 import { rolesDaily } from './squadRolesGame';
@@ -274,6 +275,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   const utcDom = new Date(today + 'T00:00:00Z').getUTCDate();
   const curMonth = today.slice(0, 7);
   autoResolveEvents(g, today);
+  delegationDaily(g, today); // Aufgaben, die der Stab übernimmt (game/delegationWork.ts)
   contractReminders(g, today);
   announceUpcomingRules(g, today);
   aiClubsDaily(g, today);

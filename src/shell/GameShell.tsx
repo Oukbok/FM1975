@@ -13,6 +13,7 @@ import { JUMP_DECISION_EVENT, pendingDecisions } from '../engine/messages';
 import { AppSettings, nextFreeSlot, saveGame } from '../engine/save';
 import { processDay as processGameDay } from '../game/day';
 import { createOwnMatchSim, findOwnMatchDue, quickSimOwnMatch } from '../game/ownMatch';
+import { clearMatchOpen, ironmanOf, ironmanWeeklyDue, markMatchOpen, noteMatchFinishedOnLoad, openMatchOnLoad } from '../game/ironman';
 import { startNextSeason } from '../game/season';
 import { Game } from '../game/state';
 import { setEventFrequency } from '../engine/randomEvents';
@@ -127,28 +128,37 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   }, []);
 
   // --- Speichern ---
-  const doSave = useCallback((slot?: string, name?: string) => {
-    const useSlot = slot ?? currentSlot ?? nextFreeSlot();
-    if (!slot && !currentSlot) setCurrentSlot(useSlot); // Autosave: Slot sofort festhalten (Speichern läuft asynchron)
-    saveGame(useSlot, {
-      name: (name && name.trim()) ? name.trim() : `${natOnly ? `Nationaltrainer ${natName(nationalJob(g)?.nat ?? '')}` : myClub.name} · ${g.season}`,
-      managerName: g.manager.name, clubName: natOnly ? `Nationaltrainer ${natName(nationalJob(g)?.nat ?? '')}` : myClub.name, clubId: g.managedClubId,
-      season: g.season, gameDate: g.calendar.currentDate,
+  // Ironman (game/ironman.ts): immer derselbe Platz, das Spiel speichert selbst.
+  const iron = ironmanOf(g);
+  const doSave = useCallback((slot?: string, name?: string): Promise<boolean> => {
+    const useSlot = iron ? iron.slot : slot ?? currentSlot ?? nextFreeSlot();
+    if (useSlot !== currentSlot) setCurrentSlot(useSlot); // Slot sofort festhalten (Speichern läuft asynchron)
+    const clubLabel = natOnly ? `Nationaltrainer ${natName(nationalJob(g)?.nat ?? '')}` : myClub.name;
+    return saveGame(useSlot, {
+      name: !iron && name && name.trim() ? name.trim() : `${clubLabel} · ${g.season}`,
+      managerName: g.manager.name, clubName: clubLabel, clubId: g.managedClubId,
+      season: g.season, gameDate: g.calendar.currentDate, ...(iron ? { ironman: true } : {}),
     }, g).then((ok) => {
       if (ok) setCurrentSlot(useSlot);
       setSaveMsg(ok ? 'Spiel gespeichert' : 'Speichern fehlgeschlagen');
       setTimeout(() => setSaveMsg(''), 2500);
+      return ok;
     });
-  }, [currentSlot, g, myClub, setCurrentSlot]);
+  }, [currentSlot, g, myClub, setCurrentSlot, iron]);
 
   // --- Einen Tag verarbeiten (game/day.ts); Rückrufe merken Fenster vor ---
+  // Ironman: Saisonende speichert immer, dazu jeder Montag (einmal je Spieltag).
   const { dayUi } = q;
+  const ironDayRef = useRef('');
   const processDay = useCallback((): boolean => {
-    const ok = processGameDay(g, dayUi(() => { if (settings.autosave) doSave(); }));
+    const ok = processGameDay(g, dayUi(() => { if (settings.autosave || iron) void doSave(); }));
     if (!ok) setRunning(false);
+    if (iron && ironmanWeeklyDue(g) && ironDayRef.current !== g.calendar.currentDate) {
+      ironDayRef.current = g.calendar.currentDate;
+      void doSave();
+    }
     return ok;
-  }, [g, dayUi, settings.autosave, doSave]);
-
+  }, [g, dayUi, settings.autosave, doSave, iron]);
 
   useEffect(() => {
     if (!running) return;
@@ -187,14 +197,39 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
     if (!due) return;
     quickSimOwnMatch(g, due);
     processDay();
+    if (iron) { clearMatchOpen(g); void doSave(); } // Ironman: Ergebnis sofort festhalten
     rerender();
   };
   const startText = () => {
     if (!due) return;
+    // Ironman: vor dem Anstoß speichern und das Spiel als laufend vermerken – wer mittendrin
+    // aussteigt, findet es beim Laden fertig simuliert vor (game/ironman.ts).
+    if (iron) { markMatchOpen(g, due.matchId); void doSave(); }
     const sim = createOwnMatchSim(g, due, true);
     if (sim) q.setTextMatch({ sim, info: due });
   };
-  const finishText = () => { q.watchedRef.current = true; processDay(); q.setTextMatch(null); rerender(); };
+  const finishText = () => {
+    processDay(); q.setTextMatch(null);
+    if (iron) { clearMatchOpen(g); void doSave(); }
+    rerender();
+  };
+  // Ironman beim Start/Laden: Platz festhalten, neues Spiel gleich speichern, abgebrochenes Spiel nachspielen.
+  useEffect(() => {
+    if (!iron) return;
+    const d = findOwnMatchDue(g);
+    if (d && openMatchOnLoad(g, d.matchId)) {
+      quickSimOwnMatch(g, d);
+      processDay();
+      clearMatchOpen(g);
+      noteMatchFinishedOnLoad(g, d.label);
+      void doSave();
+      rerender();
+    } else if (currentSlot !== iron.slot) void doSave();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Spielende im Ironman: Stand mit dem Abschluss festhalten (kein Laden eines älteren Stands).
+  useEffect(() => { if (iron && g.over) void doSave(); }, [!!g.over]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Ironman: Verlassen speichert zuerst (statt „Nicht gespeicherter Fortschritt geht verloren“).
+  const exitGame = () => { if (iron) void doSave().then(onExit); else onExit(); };
   // Vorschau „Nächstes Spiel“ (screens/prematch/): ersetzt die zwei Knöpfe, solange sie eingeschaltet ist.
   const prematchOn = settings.prematchScreen !== false;
   const flags0 = chainFlags(q, due, prematchOn);
@@ -220,7 +255,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
     && q.drawQueue.length === 0 && !showSettings && !saveLoadMode && !clubEditorOpen && !q.indoorDue && !contractReq;
 
   // Spielende nach dem Abstieg aus der untersten Liga (game/relegationGame.ts): nur noch der Abschluss-Bildschirm.
-  if (g.over) return <Suspense fallback={<OverlayLoading />}><GameOverScreen g={g} onExit={onExit} onLoad={onLoad} /></Suspense>;
+  if (g.over) return <Suspense fallback={<OverlayLoading />}><GameOverScreen g={g} onExit={onExit} onLoad={onLoad} ironman={!!iron} /></Suspense>;
 
   return (
     // Vereinsprofil: jeder <ClubLink> im Spiel öffnet es (components/club/ClubProfileContext.tsx).
@@ -233,7 +268,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
         due={due} prematchOn={prematchOn} mustRead={mustRead} cats={menu} view={view} natCode={job?.nat} onView={switchView} natOnly={natOnly ? accentNat ?? '' : undefined}
         menu={{
           settings: () => setShowSettings(true), wiki: () => setScreen('wiki'), achievements: () => setAchOpen(true),
-          save: () => setSaveLoadMode('save'), load: () => setSaveLoadMode('load'), exit: onExit,
+          save: () => (iron ? void doSave() : setSaveLoadMode('save')), load: () => setSaveLoadMode('load'), exit: exitGame,
+          ironman: !!iron,
         }}
         onOpenPrematch={() => q.setPrematchClosed(null)} onQuickSim={quickSim} onStartText={startText}
         onReadMail={jumpToDecision}

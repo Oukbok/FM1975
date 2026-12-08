@@ -56,8 +56,9 @@ for (const abs of walk(ROOT)) {
   const m = key.match(/^([a-z_]+)\/(\d{4})\/(\d{1,4})(?:-(\d{2}))?$/);
   if (!m) { problems.push(`${rel}: Name passt nicht zu <ordner>/<epoche>/<nr>[-<alter>].webp`); continue; }
   const [, group, epoch, , age] = m;
-  const isStaff = group === 'staff';
-  if (!isStaff && !GROUPS.includes(group)) { problems.push(`${rel}: unbekannte Gruppe „${group}“ (erlaubt: ${GROUPS.join(', ')}, staff)`); continue; }
+  // `manager` = Profilbilder des eigenen Managers (je Person eine Version je Jahrzehnt, ohne Altersstufe).
+  const isStaff = group === 'staff' || group === 'manager';
+  if (!isStaff && !GROUPS.includes(group)) { problems.push(`${rel}: unbekannte Gruppe „${group}“ (erlaubt: ${GROUPS.join(', ')}, staff, manager)`); continue; }
   if (!EPOCHS.includes(Number(epoch))) { problems.push(`${rel}: Epoche ${epoch} nicht erlaubt (${EPOCHS.join(', ')})`); continue; }
   if (age && !AGES[isStaff ? 'staff' : 'player'].includes(Number(age))) {
     problems.push(`${rel}: Altersstufe ${age} nicht erlaubt (${AGES[isStaff ? 'staff' : 'player'].join(', ')})`); continue;
@@ -80,7 +81,7 @@ for (const k of files) {
   ((table[g] ??= {})[e] ??= new Set()).add(n.split('-')[0]);
 }
 console.log(`Gesichtsbilder in ${ROOT}: ${files.length} Bilder, ${realMasks.length} Trikot-Masken`);
-for (const g of [...GROUPS, 'staff']) {
+for (const g of [...GROUPS, 'staff', 'manager']) {
   if (!table[g]) continue;
   console.log(`  ${g.padEnd(14)} ${EPOCHS.map((e) => `${e}: ${String(table[g][e]?.size ?? 0).padStart(3)}`).join('  ')}`);
 }
@@ -88,7 +89,7 @@ for (const g of [...GROUPS, 'staff']) {
 const REVIEW = process.env.FACES_REVIEW ?? 'docs/images/faces-reviewed.txt';
 if (existsSync(REVIEW)) {
   const seen = new Set(readFileSync(REVIEW, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')));
-  const fresh = files.filter((k) => !seen.has(k) && !k.startsWith('staff/'));
+  const fresh = files.filter((k) => !seen.has(k) && !k.startsWith('staff/') && !k.startsWith('manager/'));
   if (fresh.length) {
     console.log(`\n${fresh.length} Bild(er) noch nicht gesichtet – Ethnie prüfen (python3 scripts/faces-sheet.py), dann in ${REVIEW} eintragen:`);
     for (const k of fresh.slice(0, 40)) console.log('  · ' + k);
