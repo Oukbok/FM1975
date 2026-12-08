@@ -186,7 +186,8 @@ export function checkDataset(d: Dataset): Issue[] {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(l.birth ?? '') || !Number.isFinite(bt) || new Date(bt).toISOString().slice(0, 10) !== l.birth) err(A, `${nm}: Geburtsdatum „${l.birth ?? ''}“ muss ein gültiges Datum JJJJ-MM-TT sein.`, l.id);
     else {
       const y = Number(l.birth.slice(0, 4));
-      if (y < 1940 || y > 2085) warn(A, `${nm}: Geburtsjahr ${y} – vor 1941 Geborene erscheinen nicht (1975 älter als 34).`, l.id);
+      // Kaderspieler (echte Kader seit 1975) kommen über ihre Laufbahn und dürfen beim Start bis 40 sein.
+      if ((l.squad ? y < 1934 : y < 1940) || y > 2085) warn(A, `${nm}: Geburtsjahr ${y} – ${l.squad ? 'vor 1935 Geborene erscheinen nicht (1975 älter als 40)' : 'vor 1941 Geborene erscheinen nicht (1975 älter als 34)'}.`, l.id);
     }
     if (l.since) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(l.since) || Number.isNaN(Date.parse(l.since))) err(A, `${nm}: „Im Startverein seit“ ${l.since} ist kein Datum (JJJJ-MM-TT).`, l.id);

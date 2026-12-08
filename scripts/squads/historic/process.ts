@@ -45,7 +45,7 @@ const DE2C: Record<string, string> = Object.fromEntries(Object.entries(exp.count
 Object.assign(DE2C, {
   Sowjetunion: 'RUS', Tschechoslowakei: 'CZE', 'Serbien und Montenegro': 'SRB', DDR: 'DDR', Mazedonien: 'MKD', Weißrussland: 'BLR',
   Moldawien: 'MDA', Zaire: 'COD', Neukaledonien: 'FRA', Martinique: 'FRA', Guadeloupe: 'FRA', 'Französisch-Guayana': 'FRA', Réunion: 'FRA',
-  Bermuda: 'ENG', Montserrat: 'ENG', "Côte d'Ivoire": 'CIV', 'Korea, Süd': 'KOR',
+  Bermuda: 'ENG', Montserrat: 'ENG', 'Vereinigte Staaten': 'USA', Curacao: 'CUW', "Côte d'Ivoire": 'CIV', 'Korea, Süd': 'KOR',
 });
 const CLUB_CC: Record<string, string> = {
   ger: 'GER', ddr: 'DDR', eng: 'ENG', ita: 'ITA', esp: 'ESP', fra: 'FRA', ned: 'NED', por: 'POR', bel: 'BEL', sco: 'SCO', tur: 'TUR', gre: 'GRE',
@@ -199,6 +199,7 @@ const starsOf = (peak: number) => ([[87, 4.5], [84, 4], [80, 3.5], [76, 3], [72,
 
 const lines: string[] = [], patch: string[] = [], mapping: string[][] = [];
 const used = new Set(exp.legends.map((l) => l.id));
+const usedNames = new Set(exp.legends.map((l) => `${l.f} ${l.l}`));
 for (const v of prevMap.values()) used.add(v.id);
 let stars = 0;
 const order = [...P.entries()].sort((a, b) => a[1].birth.localeCompare(b[1].birth) || a[0].localeCompare(b[0]));
@@ -216,13 +217,16 @@ for (const [pid, d] of order) {
   if (cc === 'GER' && [...d.seasons].some(([y, s]) => s.club.startsWith('ddr-') && y < 1990)) cc = 'DDR';
   let nf: string, nl: string, kid: string;
   const prev = prevMap.get(pid);
-  if (prev) {
+  if (prev && !usedNames.has(prev.name)) {
     const sp = prev.name.split(' ');
     [nf, nl, kid] = [sp[0], sp.slice(1).join(' '), prev.id];
   } else {
     const parts = d.name.split(/\s+/);
     const [first, last] = parts.length > 1 ? [parts[0], parts.slice(1).join(' ')] : ['', parts[0]];
     [nf, nl] = alias(first, last, cc, pid);
+    for (let i = 1; i < 30 && usedNames.has(`${nf} ${nl}`); i++) [nf] = alias(first, last, cc, pid + '#' + i); // Namen im Spiel eindeutig
+    for (let i = 1; i < 30 && usedNames.has(`${nf} ${nl}`); i++) nl = alias(first, last, cc, pid + '#n' + i)[1];
+    if (usedNames.has(`${nf} ${nl}`)) nl += 'e';
     const base = 'h-' + fold(nl).replace(/[^a-z]/g, '').slice(0, 14);
     kid = base;
     for (let i = 2; used.has(kid); i++) kid = `${base}-${i}`;
@@ -233,6 +237,7 @@ for (const [pid, d] of order) {
   const peak = Math.max(...[...d.seasons.values()].map((s) => s.r!));
   const pos = d.pos === 'LIB' && Math.min(...d.seasons.keys()) >= 2000 ? 'IV' : d.pos;
   lines.push([kid, nf, nl, d.birth, cc, pos, POS2[pos] ?? '', foot, ptype(pos, h, H(pid)), String(starsOf(peak)), String(h || (pos === 'TW' ? 188 : 180)), '', rts, '', '', career(d)].join(';'));
+  usedNames.add(`${nf} ${nl}`);
   mapping.push([d.name, `${nf} ${nl}`.trim(), kid, 'neu', pid]);
 }
 

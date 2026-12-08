@@ -145,7 +145,7 @@ let wrong = 0, east = 0, pending = 0, abroadStart = 0;
 for (const l of LEGENDS) {
   const pid = done[l.id];
   const age = 1975 - Number(l.birth.slice(0, 4));
-  if (!pid) { if (age >= 15 && age <= 34 && l.country !== 'DDR') { wrong++; fail(`${l.id}: fehlt beim Start (${age} J.)`); } continue; }
+  if (!pid) { if (age >= 15 && age <= 34 && l.country !== 'DDR' && !l.squad) { // Kaderspieler nur über ihre Laufbahn (test:realsquads) wrong++; fail(`${l.id}: fehlt beim Start (${age} J.)`); } continue; }
   if (pid === '-' || pid === '~') { if (pid === '~') pending++; continue; }
   const at = whereOf(g, pid);
   if (!at) { wrong++; fail(`${l.id}: nirgends zu finden`); continue; }
