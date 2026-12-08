@@ -18,6 +18,9 @@
   --navy-ink: #ffffff;
   --navy-ink-2: rgba(255, 255, 255, 0.72);
   --navy-ink-rgb: 255, 255, 255;  /* Überlagerungen auf Dunkelblau bzw. in gezeichneten Hallenbildern */
+  /* Gewählte Auswahl-Boxen (styles/33-picked.css, Wahl Pascal 8.12.2026: Mockup 04 „Navy gefüllt“) */
+  --pick-on-bg: var(--navy); --pick-on-hover: var(--navy-hover);
+  --pick-on-ink: var(--navy-ink); --pick-on-ink-2: rgba(255, 255, 255, 0.80); --pick-on-ink-3: rgba(255, 255, 255, 0.64);
   --paper-page: #e8e6e1;     /* unter der Papiertextur */
   --paper-sheet: #fbfaf7;    /* Blatt (Liste, Lesebereich) */
   --paper-card: #f6f5f1;     /* Boxen */

@@ -134,6 +134,7 @@ import './31-rating.css'; // Auf- und Abwertungsrunde: Papierfenster „Analyse�
 import './31-profiles.css'; // Vereins-/Länderprofil im Aufbau des Spielerprofils (.cmx-modal)
 import './31-profile-page.css'; // Profile als eigene Seite statt Fenster (ui/profilePage.ts)
 import './32-scroll.css'; // Bildlaufleisten außerhalb des Inhalts (scrollbar-gutter + Rand)
+import './33-picked.css'; // gewählte Auswahl-Boxen: Navy gefüllt, Schrift hell (Tokens --pick-on-*)
 import './33-compact.css'; // kleine Flächen (Steam Deck, 1366×768) über [data-ui] am Spielrahmen
 import './33-tables.css'; // Tabellen einpassen: enge Zellen, Kurzköpfe, Spalten nach data-pri (ui/stableTables.ts)
 import './34-compact-fonts.css'; // zuletzt, erzeugt: node scripts/compact-fonts.mjs (läuft im Build)
