@@ -18,6 +18,8 @@ import { yearsText, type SpCtx } from './model';
 import type { SponsorUi } from './useSponsorUi';
 
 const IMAGE = ['–', 'leicht umstritten', 'umstritten', 'hoch umstritten'];
+/** Zusatz hinter dem Partnernamen: Verlängerung bzw. Neuverhandlung in der Startphase. */
+const offerTag = (o: SponsorDealOffer) => (o.reopen ? ' · Neuverhandlung' : o.renewal ? ' · Verlängerung' : '');
 const bonusMax = (o: SponsorDealOffer) => (o.bonuses.title ?? 0) + (o.bonuses.cup ?? 0) + (o.bonuses.euro ?? 0) + (o.bonuses.survive ?? 0);
 
 function Actions({ ctx, ui, o }: { ctx: SpCtx; ui: SponsorUi; o: SponsorDealOffer }) {
@@ -25,7 +27,7 @@ function Actions({ ctx, ui, o }: { ctx: SpCtx; ui: SponsorUi; o: SponsorDealOffe
   return (
     <span className="sp3-oact" onContextMenu={(e) => e.stopPropagation()}>
       <button type="button" className="b3 b3-s b3-primary" onClick={stop(() => ui.act(signSponsorOffer(ctx.g, o.id)))}
-        title={o.renewal ? 'Verlängerung zu diesen Bedingungen annehmen' : 'Zu diesen Bedingungen unterschreiben'}>{o.renewal ? 'Verlängern' : 'Unterschreiben'}</button>
+        title={o.reopen ? 'Neue Bedingungen annehmen – sie gelten sofort' : o.renewal ? 'Verlängerung zu diesen Bedingungen annehmen' : 'Zu diesen Bedingungen unterschreiben'}>{o.reopen ? 'Annehmen' : o.renewal ? 'Verlängern' : 'Unterschreiben'}</button>
       <button type="button" className="b3 b3-s" onClick={stop(() => ui.talk(o.id))} title="Am Verhandlungstisch nachverhandeln">Verhandeln</button>
     </span>
   );
@@ -57,7 +59,7 @@ export function OfferTable({ ctx, ui, offers, onPreview, preview, showSlot = tru
               <td>
                 <span className="sp3-ocell">
                   <SponsorLogo name={o.partner} industry={o.industry} year={year} variant="mark" className="sp3-orow-logo" />
-                  <span className="sp3-orow-name"><b>{o.partner}</b><span>{partnerMeta(o)}{o.renewal ? ' · Verlängerung' : ''}</span></span>
+                  <span className="sp3-orow-name"><b>{o.partner}</b><span>{partnerMeta(o)}{offerTag(o)}</span></span>
                 </span>
               </td>
               {showSlot && <td>{SLOT_BY_ID[o.slot].short}</td>}
@@ -83,7 +85,7 @@ export function OfferRow({ ctx, ui, o }: { ctx: SpCtx; ui: SponsorUi; o: Sponsor
   return (
     <div className={`sp3-orow with-act ${ui.isOpen({ kind: 'offer', id: o.id }) ? 'on' : ''}`} {...ui.bind({ kind: 'offer', id: o.id }, o.partner)}>
       <SponsorLogo name={o.partner} industry={o.industry} year={year} variant="mark" className="sp3-orow-logo" />
-      <span className="sp3-orow-name"><b>{o.partner}</b><span>{SLOT_BY_ID[o.slot].short}{o.renewal ? ' · Verlängerung' : ''} · {yearsText(o.years)} · gesamt {fmtDM(per * o.years)}</span></span>
+      <span className="sp3-orow-name"><b>{o.partner}</b><span>{SLOT_BY_ID[o.slot].short}{offerTag(o)} · {yearsText(o.years)} · gesamt {fmtDM(per * o.years)}</span></span>
       <b className="sp3-orow-val">{fmtDM(per)}</b>
       <Actions ctx={ctx} ui={ui} o={o} />
     </div>

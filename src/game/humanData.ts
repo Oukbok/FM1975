@@ -26,6 +26,11 @@ export interface HumanBundle {
   trips?: import('./clubTrips').TripLog[];
   /** Aufgaben, die der Stab übernimmt (game/delegation.ts). Fehlt = alles selbst (alte Stände). */
   delegate?: Partial<Record<import('./delegation').DelegTask, import('./delegation').DelegMode>>;
+  /**
+   * Startphase Sponsoring (game/sponsorStart.ts): Bis `until` darf der Mensch alle vom Vorgänger übernommenen
+   * Sponsorverträge des Vereins `clubId` neu verhandeln oder ohne Ablöse auflösen. Fehlt = keine Startphase.
+   */
+  sponsorStart?: { clubId: string; until: string };
 }
 
 /** Grundidee der Taktik eines Menschen (nur für den Verein `clubId`). */

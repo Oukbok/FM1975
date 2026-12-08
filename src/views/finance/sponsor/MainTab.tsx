@@ -47,6 +47,8 @@ export function MainTab({ ctx, ui, onTab, onGoto }: { ctx: SpCtx; ui: SponsorUi;
   const aermel = deals.find((d) => d.slot === 'aermel');
   const aermelOpen = slotOpen(SLOT_BY_ID.aermel, year, ctx.tier);
   const shirtOffers = offers.filter((o) => SHIRT_SLOTS.includes(o.slot));
+  const reopen = offers.find((o) => o.reopen);
+  const reopenUntil = reopen ? reopen.until.split('-').reverse().join('.') : null;
   const shown = filter === 'alle' ? shirtOffers : shirtOffers.filter((o) => o.slot === filter);
   const count = (s: SponsorSlotId) => shirtOffers.filter((o) => o.slot === s).length;
   const preview = hover ?? shirtOffers.find((o) => o.id === pinned) ?? null;
@@ -110,7 +112,7 @@ export function MainTab({ ctx, ui, onTab, onGoto }: { ctx: SpCtx; ui: SponsorUi;
             <Seg<Filter> size="s" value={filter} onChange={(f) => { setFilter(f); setPinned(null); }} aria-label="Fläche"
               options={[{ v: 'alle', label: `Alle (${shirtOffers.length})` }, { v: 'brust', label: `Brust (${count('brust')})` },
                 { v: 'ausruester', label: `Ausrüster (${count('ausruester')})` }, ...(aermelOpen ? [{ v: 'aermel' as Filter, label: `Ärmel (${count('aermel')})` }] : [])]} />
-            {ui.note ? <span className="sp-warn">{ui.note}</span> : <span className="dnote">Unterschreiben zu diesen Bedingungen oder am Verhandlungstisch nachverhandeln.</span>}
+            {ui.note ? <span className="sp-warn">{ui.note}</span> : <span className="dnote">{reopenUntil ? `Startphase bis ${reopenUntil}: Jeder Vertrag ist neu verhandelbar, Auflösen kostet keine Ablöse.` : 'Unterschreiben zu diesen Bedingungen oder am Verhandlungstisch nachverhandeln.'}</span>}
           </div>
           <div className="sp3-hp-scroll">
             {shown.length ? <OfferTable ctx={ctx} ui={ui} offers={shown} preview={pinned} showSlot={filter === 'alle'}
@@ -166,7 +168,7 @@ function SlotCard({ ctx, ui, slot, d, n, onOffers, big, sel }: {
       {big && <span className="sp3-scard-kv"><span>Prämien</span><b>{[b.title && `Meister ${fmtDM(b.title * s)}`, b.cup && `Pokal ${fmtDM(b.cup * s)}`, b.euro && `Europa ${fmtDM(b.euro * s)}`].filter(Boolean).join(' · ') || '–'}</b></span>}
       {d.next && <span className="sp3-scard-kv"><span>Ab nächster Saison</span><b>{fmtDM(yearly(d.next.annualValue, year))}</b></span>}
       <span className="sp3-scard-cl"><ClauseList clauses={d.clauses} compact /></span>
-      {renew && <button type="button" className="b3 b3-s mt8" onClick={(e) => { e.stopPropagation(); onOffers(slot); }}>Verlängerungsangebot</button>}
+      {renew && <button type="button" className="b3 b3-s mt8" onClick={(e) => { e.stopPropagation(); onOffers(slot); }}>{renew.reopen ? 'Neu verhandeln' : 'Verlängerungsangebot'}</button>}
     </div>
   );
 }

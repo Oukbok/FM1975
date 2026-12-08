@@ -198,7 +198,7 @@ export function openSponsorTalk(g: Game, key: string): SponsorTalkState | string
     kind: src.kind, partner, base, started: today, last: today, round: 0, patience: start, start, ask,
     open0: sponsorCost(ask, base, ctx), hist: [], log: [], status: 'open',
   };
-  say(st, today, 'sponsor', pick(src.kind === 'naming' ? SPONSOR_OPEN.naming : base.renewal ? SPONSOR_OPEN.renewal : SPONSOR_OPEN.fresh, `${key}|${today}|o`));
+  say(st, today, 'sponsor', pick(src.kind === 'naming' ? SPONSOR_OPEN.naming : src.offer.reopen ? SPONSOR_OPEN.reopen : base.renewal ? SPONSOR_OPEN.renewal : SPONSOR_OPEN.fresh, `${key}|${today}|o`));
   say(st, today, 'sponsor', `„Unser Angebot: ${sponsorTermsLine(ask, base, sponsorUnit(g, src.kind))}.“`);
   talks(g)[key] = st;
   return st;

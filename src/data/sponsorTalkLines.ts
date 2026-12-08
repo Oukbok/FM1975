@@ -5,6 +5,7 @@
 export const SPONSOR_OPEN = {
   fresh: ['„Wir sehen großes Potenzial in einer Partnerschaft mit euch.“', '„Unser Haus möchte mit eurem Verein wachsen. Reden wir über die Bedingungen.“', '„Wir haben uns gut vorbereitet – hier ist unser Angebot.“'],
   renewal: ['„Die Zusammenarbeit war für beide Seiten gut. Wir würden gern weitermachen.“', '„Wir kennen uns, wir schätzen uns. Lasst uns verlängern.“'],
+  reopen: ['„Neuer Trainer, neue Gespräche – verstehen wir. Wir möchten gern Partner bleiben.“', '„Willkommen im Verein. Der Vertrag mit eurem Vorgänger läuft, aber wir reden gern über neue Bedingungen.“'],
   naming: ['„Ein Stadion mit unserem Namen – das wäre ein starkes Zeichen.“', '„Euer Stadion hat Strahlkraft. Wir möchten die Namensrechte.“'],
 };
 

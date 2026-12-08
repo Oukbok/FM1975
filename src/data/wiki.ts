@@ -2784,6 +2784,14 @@ Jede Fläche ist ein eigener Vertrag mit Partner, Branche, Herkunftsland, Jahres
 | Ärmel | 2017/18 | vorher vermarktete die Liga den Ärmel |
 | Krypto/NFT | 2021–22 | Einbruch nach der FTX-Pleite im November 2022 |
 
+## Zum Spielstart: alle Verträge offen
+
+Dein Vorgänger hat alle Werbeflächen vergeben – du übernimmst diese Verträge. Bis zum **31. August** des Startjahres (mindestens 45 Tage) darfst du über **jeden** davon neu verhandeln. Darauf weist dich zum Start eine Nachricht hin.
+
+- **Neu verhandeln:** Jeder bisherige Partner hat ein Angebot hinterlegt (Zusatz „Neuverhandlung“). Annehmen oder am Verhandlungstisch nachbessern – die neuen Bedingungen gelten **sofort**, nicht erst ab der nächsten Saison.
+- **Neu vergeben:** Ein übernommener Vertrag lässt sich in dieser Zeit **ohne Ablöse** auflösen. Danach melden sich neue Interessenten für die freie Fläche.
+- **Nichts tun:** Die Verträge laufen einfach weiter. Nach der Startphase gelten sie wie unterschrieben, eine Auflösung kostet wieder den halben Restwert.
+
 Namensrechte am Stadion (ab 2000) verkaufst du im Reiter **Namensrechte**. Rechtsform & Investor stehen unter Verein › Verein, Lizenz & Schulden sowie Kredite, Bonität, Fan-Anleihe und Börsengang unter Finanzen › Kredite, die Einnahmen und Ausgaben der letzten Jahre unter Finanzen › Bilanz.
 
 ## Die Seite Sponsoring

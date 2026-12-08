@@ -14,9 +14,10 @@ import { economyScale } from '../src/engine/economy';
 import { computeMonthly } from '../src/engine/finances';
 import { counterOffer, makeOffers, slotMarketValue, slotsFor, sponsorMonthly } from '../src/engine/sponsorship';
 import {
-  clubTierNow, migrateSponsorship, monthlySponsoring, signSponsorOffer, sponsorSeasonClose, sponsorSeasonStart,
+  clubTierNow, migrateSponsorship, monthlySponsoring, signSponsorOffer, sponsorSeasonClose, sponsorSeasonStart, terminateDeal, terminationCost,
 } from '../src/game/sponsorGame';
 import type { SponsorDeal } from '../src/types/sponsor';
+import { startPhaseUntil } from '../src/game/sponsorStart';
 
 let seed = 1975;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -92,11 +93,32 @@ const g: Game = createNewGame({
 const me = g.clubs[g.managedClubId];
 const ai = Object.values(g.clubs).find((c) => c.id !== me.id && !c.id.startsWith('am'))!;
 ok((ai.commerce?.deals?.length ?? 0) >= 4, `KI-Verein hat zum Start ${ai.commerce?.deals?.length} Verträge`);
-ok((me.commerce?.deals?.length ?? 0) === 0 && (me.commerce?.dealOffers?.length ?? 0) >= 4, `Eigener Verein: ${me.commerce?.dealOffers?.length} Angebote, noch kein Vertrag`);
+// Startphase (Wunsch Pascal 8.12.2026): Verträge vom Vorgänger übernommen, alle neu verhandelbar.
+const startDeals = me.commerce?.deals ?? [];
+ok(startDeals.length >= 4 && startDeals.every((d) => d.inherited), `Eigener Verein: ${startDeals.length} Verträge vom Vorgänger übernommen`);
+ok(startDeals.every((d) => me.commerce!.dealOffers!.some((o) => o.reopen === d.id && o.renewal)), 'Für jeden übernommenen Vertrag liegt ein Neuverhandlungs-Angebot vor');
+ok(g.messages.some((m) => /Alle Verträge sind bis .* offen/.test(m.subject) && !m.actionRequired), 'Hinweis-Mail zum Start (Hinweis, keine Entscheidung)');
+ok(startPhaseUntil(g) === '1975-08-31', `Startphase bis ${startPhaseUntil(g)}`);
+{
+  const d0 = startDeals.find((d) => d.slot === 'ausruester')!;
+  const ro = me.commerce!.dealOffers!.find((o) => o.reopen === d0.id)!;
+  ro.annualValue = Math.round(d0.annualValue * 1.2);
+  ok(signSponsorOffer(g, ro.id) === null && d0.annualValue === ro.annualValue && d0.yearsLeft === ro.years && !d0.inherited && !d0.next, 'Neuverhandlung gilt sofort');
+  ok(terminationCost(g, d0) > 0, 'Neu verhandelter Vertrag kostet wieder Ablöse');
+}
+const balStart = me.finances.balance;
+for (const d of [...me.commerce!.deals!]) if (d.inherited) ok(terminationCost(g, d) === 0 && terminateDeal(g, d.id) === null, `Startphase: ${d.partner} ohne Ablöse aufgelöst`);
+ok(me.finances.balance === balStart, 'Auflösung in der Startphase kostet nichts');
+ok(!me.commerce!.dealOffers!.some((o) => o.reopen), 'Neuverhandlungs-Angebote der aufgelösten Verträge verfallen');
+ok(me.commerce!.dealOffers!.some((o) => o.slot === 'brust' && !o.renewal), 'Neue Interessenten für die frei gewordene Brust');
+const mineAus = me.commerce!.deals!.find((d) => d.slot === 'ausruester');
+if (mineAus) terminateDeal(g, mineAus.id);
+me.finances.balance = balStart;
 const brustOffer = me.commerce!.dealOffers!.find((o) => o.slot === 'brust')!;
 ok(signSponsorOffer(g, brustOffer.id) === null, `Brustsponsor ${brustOffer.partner} unterschrieben`);
 ok(!me.commerce!.dealOffers!.some((o) => o.slot === 'brust'), 'Weitere Brust-Angebote verfallen');
 ok(me.commerce!.shirtSponsor?.name === brustOffer.partner, 'Spiegel shirtSponsor aktualisiert');
+ok(me.commerce!.deals!.length === 1, 'Nur der neue Brustsponsor läuft');
 const m1 = computeMonthly(me, g.players, g.table, 1, 1975);
 ok(m1.sponsorship > 0 && Math.abs(m1.sponsorship - brustOffer.annualValue / 12) < 50, `Monatsrate ${m1.sponsorship} DM`);
 const deal = me.commerce!.deals![0];
