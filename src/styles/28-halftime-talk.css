@@ -1,6 +1,6 @@
 /* =============================================================================
    Halbzeit: Kabinenansprache (screens/match/changes/HalftimeTalkPage.tsx) und
-   „So kommt es an“ (TalkReactions.tsx). Wahl Pascal 8.12.2026: Mockup 8, Auswahl
+   „So kommt es an“ auf derselben Seite. Wahl Pascal 8.12.2026: Mockup 8, Auswahl
    als Knöpfe zum Drücken. Nur Tokens.
    ============================================================================= */
 .ht-bar { align-items: center; gap: 28px; padding: 12px 36px; }
@@ -15,7 +15,6 @@
 .ht-bar .tm-stop { margin-left: auto; }
 
 .ht-grid { height: 100%; min-height: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; }
-.ht-grid-react { grid-template-columns: 1.7fr 1fr; }
 .ht-col { display: flex; flex-direction: column; gap: 22px; min-height: 0; }
 .ht-grid .dbox { min-height: 0; display: flex; flex-direction: column; }
 .ht-grid .dbox > .dbox-body { flex: 1; min-height: 0; }
@@ -75,16 +74,20 @@
 .ht-co-h { display: flex; gap: 8px; align-items: center; font: 600 14px var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); margin-bottom: 6px; }
 .ht-co { margin: 0; padding-left: 18px; line-height: 1.55; color: var(--text-2); font-size: 14.5px; }
 
-/* So kommt es an */
-.ht-reactbox > .dbox-body { overflow-y: auto; }
-.ht-react { display: flex; flex-direction: column; }
-.ht-rrow { display: grid; grid-template-columns: 40px 60px 260px minmax(0, 1fr) 14px 280px; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border-soft); font-size: 16px; }
-.ht-rrow:nth-child(even) { background: rgba(var(--ink-rgb), .025); }
-.ht-heard { font-size: 14.5px; color: var(--text-2); }
+/* So kommt es an (gleiche Seite nach „Ansprache halten“) */
+.ht-grid.is-said .ht-band, .ht-grid.is-said .ht-band-l, .ht-grid.is-said .ht-slot, .ht-grid.is-said .ht-teambtn { cursor: default; }
+.ht-grid.is-said .ht-band:hover { border-color: rgba(var(--navy-ink-rgb), .35); }
+.ht-teambtn:disabled { opacity: 1; color: var(--text); }
+.ht-prow.ht-rrow { grid-template-columns: 36px 40px minmax(0, 1fr) 12px 190px; cursor: default; }
+.ht-rn { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ht-rn b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ht-heard { font-size: 13px; color: var(--text-3); }
 .ht-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--text-4); }
 .ht-dot.pos { background: var(--pos); } .ht-dot.neg { background: var(--neg); }
-.ht-rt { font-style: italic; color: var(--text-2); }
+.ht-rt { font-style: italic; color: var(--text-2); font-size: 14.5px; }
 .ht-rt.neg { color: var(--neg); }
+.ht-cdot { position: absolute; right: -4px; top: -4px; width: 14px; height: 14px; border-radius: 50%; background: var(--text-4); box-shadow: 0 0 0 2px var(--panel); z-index: 3; }
+.ht-cdot.pos { background: var(--pos); } .ht-cdot.neg { background: var(--neg); }
 .ht-mood { display: flex; flex-direction: column; gap: 10px; }
 .ht-mood-big { display: flex; gap: 12px; align-items: center; color: var(--text); }
 .ht-mood-big b { font: 600 34px var(--font-display); }

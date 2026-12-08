@@ -233,9 +233,11 @@ else {
   if ((await page.locator('.ht-sum-r').count()) !== 3) fail('Zusammenfassung zeigt nicht drei Botschaften');
   await page.screenshot({ path: `${outDir}/18_ansprache.png` });
   await page.click('.tm-cs-ok');
-  await page.waitForSelector('.ht-react');
+  // Reaktionen auf derselben Seite (Wunsch Pascal 8.12.2026)
+  await page.waitForSelector('.ht-grid.is-said .ht-rrow');
   if ((await page.locator('.ht-rrow').count()) < 10) fail('So kommt es an: zu wenige Spieler');
-  if (/\d/.test(await page.locator('.ht-react').innerText())) fail('So kommt es an zeigt Zahlen');
+  if (/\d/.test(await page.locator('.ht-players').innerText())) fail('So kommt es an zeigt Zahlen');
+  if (!(await page.locator('.ht-sum-r').count()) || !(await page.locator('.ht-cdot').count())) fail('Ansprache und Körpersprache nicht auf derselben Seite');
   await page.screenshot({ path: `${outDir}/18b_reaktionen.png` });
   await page.click('.tm-cs-ok');
   await page.waitForTimeout(800);
