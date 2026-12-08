@@ -3,7 +3,8 @@
    Redesign 12/2026 (Variante A, Wunsch Pascal: so schön wie das Briefing-Popup, mehr Spieltag):
    Papierfenster vor unscharfem Flutlicht-Stadion (images/prematch/backdrop.webp, sonst Tischplatte), Navy-Kopf; Bühne mit Stadionfoto (dunkel, .pm-dark),
    darunter Fakten | direkter Vergleich; rechts Anreise, Stadt, Zuschauer, Wetter.
-   Einziger Akzent = Vereinsfarbe (Hauptknopf, eigener Verein, 3-px-Kanten). Ausgelegt für 1920×1080.
+   Einziger Akzent = Vereinsfarbe (Hauptknopf, eigener Verein, 3-px-Kanten). Ausgelegt für 1920×1080. Text/Knöpfe (Wunsch Pascal 8.12.2026) so klein gesetzt, dass sie nach dem zoom
+   genau so groß sind wie im übrigen Spiel (Wert hier × 1,3333 = Größe auf der Designfläche).
    ============================================================================= */
 .pm-root {
   position: fixed; inset: 0; z-index: 880;
@@ -24,12 +25,12 @@
   border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--desk-shadow, var(--shadow-lg));
   overflow: hidden; animation: modalIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.pmw-head { flex: none; display: flex; align-items: center; gap: 18px; height: 58px; padding: 0 10px 0 26px; background: var(--navy); color: var(--navy-ink); }
-.pmw-t { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
-.pmw-c { flex: 1; min-width: 0; font-family: var(--font-display); font-size: var(--fs-xl); letter-spacing: 0.8px; text-transform: uppercase; color: var(--navy-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pmw-d { font-family: var(--font-display); font-size: var(--fs-xl); letter-spacing: 0.6px; text-transform: uppercase; color: var(--navy-ink-2); white-space: nowrap; }
+.pmw-head { flex: none; display: flex; align-items: center; gap: 14px; height: 46px; padding: 0 8px 0 26px; background: var(--navy); color: var(--navy-ink); }
+.pmw-t { font-family: var(--font-display); font-size: 18px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
+.pmw-c { flex: 1; min-width: 0; font-family: var(--font-display); font-size: 14px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--navy-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pmw-d { font-family: var(--font-display); font-size: 14px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--navy-ink-2); white-space: nowrap; }
 .pmw-close {
-  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-left: 8px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-left: 6px; padding: 0;
   background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); color: var(--navy-ink); cursor: pointer;
 }
 .pmw-close:hover { background: rgba(var(--navy-ink-rgb), 0.12); }
@@ -42,9 +43,9 @@
 /* Abschnittstitel (klein, Großbuchstaben, --text-3) */
 .pm-h {
   margin: 0 0 10px; display: flex; align-items: baseline; gap: 8px;
-  font-family: var(--font-display); font-weight: 600; font-size: var(--fs-xl); letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-3);
+  font-family: var(--font-display); font-weight: 600; font-size: 16.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-3);
 }
-.pm-h-note { margin-left: auto; font-family: var(--font-ui); text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 14px; color: var(--text-4); }
+.pm-h-note { margin-left: auto; font-family: var(--font-ui); text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 12px; color: var(--text-4); }
 .pm-col { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .pm-card { background: var(--paper-sheet); border: 1px solid var(--border); border-radius: var(--r-m); padding: 12px 18px; }
 
@@ -61,7 +62,7 @@
 .pm-crest { filter: drop-shadow(0 14px 18px rgba(var(--shade-rgb), 0.6)); }
 .pm-team-n { max-width: 100%; font-family: var(--font-display); font-weight: 700; font-size: 34px; line-height: 1; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pm-team.mine .pm-team-n { color: var(--accent); }
-.pm-team-s { font-size: var(--fs-l); color: var(--text-2); }
+.pm-team-s { font-size: 14px; color: var(--text-2); }
 .pm-kick { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .pm-kick-k { font-family: var(--font-display); font-weight: 600; font-size: 17px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-2); }
 .pm-kick-t { font-family: var(--font-display); font-weight: 700; font-size: 92px; line-height: 0.9; letter-spacing: 1px; }
@@ -73,12 +74,12 @@
 }
 .pm-strip-side { display: flex; align-items: center; padding: 0 24px; box-shadow: inset 0 -3px 0 var(--club, var(--text-3)); }
 .pm-strip-side.away { justify-content: flex-end; }
-.pm-strip-ven { display: flex; align-items: center; justify-content: center; padding: 0 28px; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-2xl); letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
+.pm-strip-ven { display: flex; align-items: center; justify-content: center; padding: 0 28px; font-family: var(--font-display); font-weight: 600; font-size: 18px; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
 .pm-form { display: inline-flex; gap: 4px; }
-.pm-form-none { font-size: 14px; color: var(--text-3); }
+.pm-form-none { font-size: 12px; color: var(--text-3); }
 .pm-form-x {
-  width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center;
-  border-radius: var(--r-s); font-size: 13px; font-weight: 700; background: var(--panel-2); color: var(--text-2);
+  width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--r-s); font-size: 11px; font-weight: 700; background: var(--panel-2); color: var(--text-2);
 }
 .pm-form-x.W { background: color-mix(in srgb, var(--pos) 75%, var(--bg)); color: var(--text); }
 .pm-form-x.L { background: color-mix(in srgb, var(--neg) 75%, var(--bg)); color: var(--text); }
@@ -88,16 +89,16 @@
 .pm-frow:last-child { border-bottom: 0; }
 .pm-fl, .pm-fr { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .pm-fr { justify-content: flex-end; }
-.pm-fl b, .pm-fr b { font-family: var(--font-display); font-weight: 700; font-size: 24px; color: var(--text); }
-.pm-fl small, .pm-fr small { font-size: 14px; color: var(--text-3); }
-.pm-fc { text-align: center; font-size: 14px; font-weight: 600; color: var(--text-2); display: inline-flex; justify-content: center; align-items: center; gap: 6px; }
-.pm-coach { display: block; font-family: var(--font-display); font-weight: 600; font-size: 19px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-fl b, .pm-fr b { font-family: var(--font-display); font-weight: 700; font-size: 20px; color: var(--text); }
+.pm-fl small, .pm-fr small { font-size: 12px; color: var(--text-3); }
+.pm-fc { text-align: center; font-size: 13.5px; font-weight: 600; color: var(--text-2); display: inline-flex; justify-content: center; align-items: center; gap: 6px; }
+.pm-coach { display: block; font-family: var(--font-display); font-weight: 600; font-size: 16px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pm-fr.pm-coach { text-align: right; }
 .pm-split { grid-column: 1 / -1; display: flex; gap: 4px; height: 5px; }
 .pm-split span { display: block; height: 100%; border-radius: var(--r-s); background: var(--border); }
 .pm-split span.hi { background: var(--text); }
-.pm-leg { margin-top: 12px; display: flex; align-items: center; gap: 14px; min-width: 0; padding: 10px 14px; background: var(--navy); color: var(--navy-ink); border-radius: var(--r-s); font-size: 15px; }
-.pm-leg b { flex: none; font-family: var(--font-display); font-weight: 600; font-size: 17px; letter-spacing: 1px; text-transform: uppercase; padding-right: 12px; border-right: 1px solid var(--navy-line); }
+.pm-leg { margin-top: 12px; display: flex; align-items: center; gap: 14px; min-width: 0; padding: 10px 14px; background: var(--navy); color: var(--navy-ink); border-radius: var(--r-s); font-size: 13.5px; }
+.pm-leg b { flex: none; font-family: var(--font-display); font-weight: 600; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; padding-right: 12px; border-right: 1px solid var(--navy-line); }
 .pm-leg span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* --- Direkter Vergleich --- */
@@ -105,19 +106,19 @@
 .pm-tally { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; margin-bottom: 10px; }
 .pm-tally div { padding: 2px 0; }
 .pm-tally div + div { border-left: 1px solid var(--border-soft); }
-.pm-tally b { display: block; font-family: var(--font-display); font-weight: 700; font-size: 44px; line-height: 1; color: var(--text); }
-.pm-tally span { font-size: 13px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
+.pm-tally b { display: block; font-family: var(--font-display); font-weight: 700; font-size: 36px; line-height: 1; color: var(--text); }
+.pm-tally span { font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
 .pm-tally-bar { display: flex; height: 8px; border-radius: var(--r-s); overflow: hidden; margin-bottom: 12px; background: var(--border-soft); }
 .pm-tally-bar span { display: block; height: 100%; }
 .pm-tally-bar .w, .pm-tally-bar .l { background: var(--text); }
 .pm-tally-bar .d { background: var(--border); }
 .pm-tally-bar .mine { background: var(--accent); }
 .pm-h2h-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.pm-h2h { width: 100%; border-collapse: collapse; font-size: 15px; }
-.pm-h2h th { font-size: 12.5px; font-weight: 700; color: var(--text-3); text-align: center; padding: 4px 4px; border-bottom: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+.pm-h2h { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.pm-h2h th { font-size: 10px; font-weight: 700; color: var(--text-3); text-align: center; padding: 4px 4px; border-bottom: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
 .pm-h2h td { text-align: center; padding: 5px 4px; border-bottom: 1px solid var(--border-soft); }
 .pm-h2h td:first-child, .pm-h2h th:first-child { text-align: left; }
-.pm-h2h-none { margin: 10px 0 0; font-size: 14px; color: var(--text-3); }
+.pm-h2h-none { margin: 10px 0 0; font-size: 13.5px; color: var(--text-3); }
 
 /* --- Seitenleiste --- */
 .pmw-side { gap: 14px; }
@@ -136,7 +137,7 @@
 .pm-pin.mine .pm-pin-ring { stroke: var(--accent); }
 .pm-pin.mine .pm-pin-dot { fill: var(--accent); }
 .pm-pin-label { fill: var(--navy); font-family: var(--font-display); font-weight: 700; paint-order: stroke; stroke: var(--paper-sheet); stroke-linejoin: round; }
-.pm-h-note b { margin-left: 4px; font-family: var(--font-display); font-weight: 700; font-size: 20px; color: var(--text); }
+.pm-h-note b { margin-left: 4px; font-family: var(--font-display); font-weight: 700; font-size: 16.5px; color: var(--text); }
 
 .pm-about { height: 310px; display: flex; flex-direction: column; }
 /* Text zuerst (Wunsch Pascal 12/2026: bis 3 Zeilen nie Bildlauf): der Text nimmt seine Höhe, das Bild den Rest
@@ -144,31 +145,33 @@
 .pm-city { position: relative; flex: 1 1 0; min-height: 100px; max-height: 150px; border-radius: var(--r-s); overflow: hidden; background: var(--bg); }
 .pm-city svg, .pm-city img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
 .pm-about-txt { flex: 0 1 auto; min-height: 0; margin-top: 10px; overflow-y: auto; }
-.pm-about-city { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 1; text-transform: uppercase; margin-bottom: 4px; color: var(--text); }
-.pm-about p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--text-2); }
+.pm-about-city { font-family: var(--font-display); font-weight: 700; font-size: 19px; line-height: 1; text-transform: uppercase; margin-bottom: 4px; color: var(--text); }
+.pm-about p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--text-2); }
 
 .pm-info { height: 162px; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 22px; }
 .pm-info > section { min-width: 0; min-height: 0; }
-.pm-kv { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 4px 0; font-size: 15px; color: var(--text-2); }
-.pm-kv b { font-family: var(--font-display); font-weight: 700; font-size: 24px; color: var(--text); }
+.pm-kv { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 4px 0; font-size: 13.5px; color: var(--text-2); }
+.pm-kv b { font-family: var(--font-display); font-weight: 700; font-size: 20px; color: var(--text); }
 .pm-meter { height: 6px; margin-top: 6px; border-radius: var(--r-s); background: var(--border-soft); overflow: hidden; }
 .pm-meter span { display: block; height: 100%; background: var(--text); }
 .pm-weather { display: flex; gap: 12px; align-items: flex-start; }
 .pm-weather > div { min-width: 0; }
-.pm-wx { width: 54px; height: 54px; flex: 0 0 auto; }
-.pm-wx-l { font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1.05; color: var(--text); }
-.pm-wx-n { margin-top: 3px; font-size: 13.5px; color: var(--text-3); line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.pm-wx { width: 46px; height: 46px; flex: 0 0 auto; }
+.pm-wx-l { font-family: var(--font-display); font-weight: 700; font-size: 16.5px; line-height: 1.05; color: var(--text); }
+.pm-wx-n { margin-top: 3px; font-size: 12.5px; color: var(--text-3); line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 
 /* --- Fuß --- */
-.pmw-foot { flex: none; height: 84px; display: flex; align-items: center; gap: 14px; padding: 0 26px 0 30px; border-top: 1px solid var(--border); background: transparent; }
-.pm-quick-l { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
-.pm-select { min-width: 330px; }
-.pm-quick-warn { min-width: 220px; color: var(--neg); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.pmw-foot { flex: none; height: 66px; display: flex; align-items: center; gap: 14px; padding: 0 26px 0 30px; border-top: 1px solid var(--border); background: transparent; }
+.pm-quick-l { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+.pm-select { min-width: 300px; }
+/* Auswahl wie im übrigen Spiel (40 px / 18 px auf der Designfläche, hier durch den zoom 1,3333 geteilt) */
+.pmw-foot button.sel3.sel3 { min-height: 30px; height: 30px; font-size: 13.5px; }
+.pm-quick-warn { min-width: 220px; color: var(--neg); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
 .pm-go { margin-left: auto; display: flex; gap: 12px; }
 .pm-go-btn {
-  display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 26px;
+  display: inline-flex; align-items: center; gap: 9px; height: 42px; padding: 0 20px;
   border-radius: var(--r-m); border: 1px solid var(--border); background: var(--paper-sheet); color: var(--text);
-  font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+  font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer;
 }
 .pm-go-btn:hover { background: var(--panel-hover); border-color: var(--border-strong); }
 .pm-go-btn.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }

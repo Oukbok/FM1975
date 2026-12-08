@@ -1,9 +1,10 @@
 // Kalender › Planen › Sponsorentermin (Wunsch Pascal 12/2026): die bestehenden Sponsoren äußern sich zu Leistung
 // und Erwartungen; der Termin steigert das Interesse neuer Firmen (game/sponsorGame.ts `sponsorDayOffers`).
-// Einmal pro Saison; im Januar erinnert der Kaufmännische Leiter, falls noch offen.
+// Einmal pro Saison; im Januar erinnert der Kaufmännische Leiter, falls noch offen. Links unten „Was ein Termin bringt“
+// (Mockup 12, Wunsch Pascal 8.12.2026): Interesse der Firmen jetzt und die Wirkung jeder Terminart im Vergleich.
 import { useMemo, useState } from 'react';
 import { addDaysUTC } from '../../../../data/activities';
-import { SPONSOR_KINDS, type SponsorKind, fanVisitCands, nominal, sponsorDayInSeason, sponsorVoices } from '../../../../game/calendarPlans';
+import { SPONSOR_KINDS, type SponsorKind, fanVisitCands, nominal, sponsorDayInSeason, sponsorInterest, sponsorVoices } from '../../../../game/calendarPlans';
 import { fmtCompactDM, fmtDay } from '../../../../ui/format';
 import { PlanDatePicker } from '../PlanDatePicker';
 import { shortDay } from '../planInfo';
@@ -12,6 +13,7 @@ import { Bar, Face, Foot, Frame, H4, Kv, Note, type PaneProps, Pick } from './pl
 export function SponsorPane({ g, dayInfo, onClose, submit }: PaneProps) {
   const today = g.calendar.currentDate;
   const voices = useMemo(() => sponsorVoices(g), [g]);
+  const interest = useMemo(() => sponsorInterest(g), [g]);
   const players = useMemo(() => fanVisitCands(g).slice(0, 6), [g]);
   const [kind, setKind] = useState<SponsorKind>('golf');
   const [pids, setPids] = useState<string[]>(players.slice(0, 3).map((p) => p.id));
@@ -43,6 +45,7 @@ export function SponsorPane({ g, dayInfo, onClose, submit }: PaneProps) {
           ))}
           {!voices.length && <span className="calx-none">Noch keine Sponsoren unter Vertrag – umso wichtiger, dass Firmen uns kennenlernen.</span>}
         </div>
+        <Gain interest={interest} kind={kind} setKind={setKind} cost={(c) => fmtCompactDM(nominal(g, c))} extra={pids.length >= 3} />
       </>}
       right={<>
         <H4 t="Art des Termins" />
@@ -69,5 +72,35 @@ export function SponsorPane({ g, dayInfo, onClose, submit }: PaneProps) {
         <button className="b3 b3-primary" disabled={!!error} onClick={plan}>Einplanen</button>
       </Foot>}
     />
+  );
+}
+
+/** Was ein Termin bringt: ohne Termin und die drei Arten nebeneinander, gewählte Art hervorgehoben (Kopf anklickbar). */
+function Gain({ interest, kind, setKind, cost, extra }: {
+  interest: ReturnType<typeof sponsorInterest>; kind: SponsorKind; setKind: (k: SponsorKind) => void; cost: (base: number) => string; extra: boolean;
+}) {
+  const none = !interest.free.length;
+  const row = (label: string, base: string, f: (x: (typeof SPONSOR_KINDS)[number]) => string) => [
+    <span key={`${label}l`} className="l">{label}</span>,
+    <span key={`${label}0`}>{base}</span>,
+    ...SPONSOR_KINDS.map((x) => <span key={label + x.id} className={x.id === kind ? 'on' : ''}>{f(x)}</span>),
+  ];
+  return (
+    <div className="pl8-gain">
+      <H4 t="Was ein Termin bringt" />
+      <p>
+        Bekanntheit regional {interest.regional}, national {interest.national}. {none ? 'Alle Werbeflächen sind belegt – neue Firmen können wir gerade nicht aufnehmen.' : `Ohne Termin meldet sich etwa alle drei Monate eine Firma. Frei: ${interest.free.join(', ')}.`}
+        {interest.open > 0 && ` Offene Angebote: ${interest.open}.`}
+      </p>
+      <div className="pl8-gtab">
+        <span className="l h" /><span className="h">ohne</span>
+        {SPONSOR_KINDS.map((x) => <button key={x.id} type="button" className={`h ${x.id === kind ? 'on' : ''}`} onClick={() => setKind(x.id)}>{x.short}</button>)}
+        {row('Neue Firmen', '–', (x) => (none ? '–' : `bis ${x.offers + (extra ? 1 : 0)}`))}
+        {row('Angebotswert', '–', (x) => `+${Math.round(x.boost * 100)} %`)}
+        {row('Bekanntheit', '–', (x) => `+${x.reg + x.nat}`)}
+        {row('Kosten', '–', (x) => cost(x.costBase))}
+      </div>
+      <p className="pl8-gain-s">Ab drei Spielern meldet sich eine Firma mehr. Angebote gelten 75 Tage (Finanzen › Sponsoren).</p>
+    </div>
   );
 }

@@ -225,7 +225,7 @@ function sponsorDay(g: Game, club: Club, plan: PlanMeta, today: string, r: () =>
   const k = SPONSOR_KINDS.find((x) => x.id === plan.kind) ?? SPONSOR_KINDS[0];
   const n = Math.max(0, k.offers - (r() < 0.4 ? 1 : 0) + ((plan.pids?.length ?? 0) >= 3 ? 1 : 0));
   const partners = sponsorDayOffers(g, n, k.boost);
-  const b = ensureBrand(club); b.regional = Math.min(100, b.regional + 1 + (k.id === 'gala' ? 1 : 0)); b.national = Math.min(100, b.national + (k.id === 'empfang' ? 0 : 1));
+  const b = ensureBrand(club); b.regional = Math.min(100, b.regional + k.reg); b.national = Math.min(100, b.national + k.nat);
   for (const id of plan.pids ?? []) { const p = g.players[id]; if (p && k.tired) p.frische = clamp((p.frische ?? 100) - 6, 0, 100); }
   msg(g, today, 'Kaufmännischer Leiter', `Sponsorentermin: ${partners.length ? `${partners.length} neue Interessenten` : 'Partner zufrieden'}`,
     `${k.label}: Unsere Partner fühlen sich gut betreut${partners.length ? `, und neue Firmen haben sich gemeldet:\n\n${partners.map((x) => `• ${x}`).join('\n')}\n\nDie Angebote liegen unter Finanzen › Sponsoren.` : '. Für neue Partner sind gerade keine Flächen frei – das Interesse an uns ist trotzdem gestiegen.'}`);
