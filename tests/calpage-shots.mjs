@@ -1,5 +1,5 @@
 // Screenshots der Kalenderseite (Zentrale › Kalender): Raster und Liste, aktueller Monat
-// und Folgemonate, acht Planungs-Kacheln samt Popups, 1920×1080 + 1366×768; prüft Klick → Seite und dass der Ringblock nicht wächst.
+// und Folgemonate, zehn Planungs-Kacheln samt Popups, 1920×1080 + 1366×768; prüft Klick → Seite und dass der Ringblock nicht wächst.
 //   npm run build && node tests/calpage-shots.mjs [ordner] [präfix]   (SAVE=…, Standard Vorlage „Test 10 Jahre“)
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -32,10 +32,10 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
   for (let m = 1; m <= 2; m++) { await page.locator('button[aria-label="Folgemonat"]').click(); await shot(`liste_plus${m}`); }
   await page.locator('.seg3 > button:has-text("Raster")').click();
   await shot('raster_plus2');
-  // Planen: jede der acht Kacheln öffnet ihr Popup (feste Größe, Termin wählen)
+  // Planen: jede der zehn Kacheln öffnet ihr Popup (feste Größe, Termin wählen)
   await page.locator('.calx-ring .b3:has-text("Heute")').click().catch(() => {});
-  const KINDS = ['friendly', 'camp', 'teambuilding', 'benefit', 'farewell', 'youthday', 'sponsorday', 'fanvisit'];
-  if (await page.locator('.pl8-tile').count() !== 8) errors.push(`${w}: nicht acht Kacheln`);
+  const KINDS = ['friendly', 'camp', 'teambuilding', 'benefit', 'farewell', 'youthday', 'sponsorday', 'fanvisit', 'tour', 'xmas'];
+  if (await page.locator('.pl8-tile').count() !== 10) errors.push(`${w}: nicht zehn Kacheln`);
   const size = () => page.evaluate(() => { const r = document.querySelector('.cpl-modal').getBoundingClientRect(); return `${Math.round(r.width)}×${Math.round(r.height)}`; });
   for (const k of KINDS) {
     const btn = page.locator(`.pl8-tile-${k} .pl8-tb .b3:last-child`);

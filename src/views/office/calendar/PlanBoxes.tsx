@@ -1,5 +1,6 @@
-// Kalender › rechte Spalte (Wunsch Pascal 12/2026): acht Kacheln zum Planen im Raster 2 × 4 – Freundschaftsspiel,
-// Trainingslager, Teambuilding, Benefizspiel, Abschiedsspiel, Jugendsichtungstag, Sponsorentermin, Fanclubbesuche.
+// Kalender › rechte Spalte (Wunsch Pascal 12/2026): zehn Kacheln zum Planen im Raster 2 × 5 – Freundschaftsspiel,
+// Trainingslager, Teambuilding, Benefizspiel, Abschiedsspiel, Jugendsichtungstag, Sponsorentermin, Fanclubbesuche,
+// Sommertournee und Weihnachtsfeier (8.12.2026, game/clubTrips.ts).
 // Foto mit Titel, darunter der Stand in einer Zeile und „Planen“; Geplantes lässt sich stornieren. Das
 // Abschiedsspiel ist gesperrt, solange kein Spieler die Bedingungen erfüllt – der Hover erklärt warum
 // (mit Ladekreis wie alle Erklärungen, ui/hoverRing.ts). Popups: PlanModal.tsx.
@@ -11,6 +12,7 @@ import {
   FAREWELL_APPS, FAREWELL_MONTHS, FAREWELL_YEARS, type FarewellCand, benefitThisSeason, farewellCands, friendlyOffers, lastFanVisit,
   planPhoto, sponsorDayInSeason, tbInHalf, youthDayInYear,
 } from '../../../game/calendarPlans';
+import { lastTrip, tourInSeason, tourOffers, tourOpen, xmasInSeason, xmasOpen } from '../../../game/clubTrips';
 import type { Game } from '../../../game/state';
 import { cancelRest, claimHover, restAt } from '../../../ui/hoverRing';
 import { fmtDay } from '../../../ui/format';
@@ -87,6 +89,13 @@ export function PlanBoxes({ g, camps, msg, onOpen, onCancel }: {
   const spDone = sponsorDayInSeason(g);
   const fv = next('fanvisit');
   const fvLast = lastFanVisit(g);
+  const to = next('tour');
+  const toDone = tourInSeason(g);
+  const toOffers = tourOffers(g);
+  const toOpen = tourOpen(g);
+  const toLast = lastTrip(g, 'tour');
+  const xm = next('xmas');
+  const xmDone = xmasInSeason(g);
   const nearest = cands.filter((c) => !c.done).sort((a, b) => a.missing.length - b.missing.length || b.apps - a.apps)[0];
 
   const tiles: TileDef[] = [
@@ -119,6 +128,15 @@ export function PlanBoxes({ g, camps, msg, onOpen, onCancel }: {
     {
       kind: 'fanvisit', title: 'Fanclubbesuche', photo: planPhoto(g, 'fanvisit'), planned: fv,
       status: fv ? plannedLine(fv, `${fv.plan?.pids?.length ?? 0} Spieler`) : fvLast ? `Letzter Besuch: ${fmtDay(fvLast.startDate)}` : 'Noch keine Besuche',
+    },
+    {
+      kind: 'tour', once: true, title: 'Sommertournee', photo: planPhoto(g, 'tour'), planned: to, locked: !to && (!!toDone || !toOpen || !toOffers.length),
+      status: to ? plannedLine(to, to.label.replace(/^Sommertournee: /, '')) : toDone ? `Diese Saison: ${toDone.label.replace(/^Sommertournee: /, '')}`
+        : toOpen && toOffers.length ? em(`${toOffers.length} ${toOffers.length === 1 ? 'Einladung' : 'Einladungen'} · Vorbereitung`) : toLast ? `Zuletzt: ${toLast.label} (${toLast.season})` : 'Einladungen kommen im Juli',
+    },
+    {
+      kind: 'xmas', once: true, title: 'Weihnachtsfeier', photo: planPhoto(g, 'xmas'), planned: xm, locked: !xm && (!!xmDone || !xmasOpen(g)),
+      status: xm ? plannedLine(xm, xm.label.replace(/^Weihnachtsfeier: /, '')) : xmDone ? `Diese Saison: ${xmDone.label.replace(/^Weihnachtsfeier: /, '')}` : xmasOpen(g) ? em('1.–23. Dezember · noch offen') : 'Wieder im nächsten Dezember',
     },
   ];
   return (

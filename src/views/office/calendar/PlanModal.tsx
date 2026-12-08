@@ -2,7 +2,7 @@
 // Kalender › Planungs-Popup (Wunsch Pascal 12/2026): öffnet sich aus einer der acht Kacheln rechts
 // (PlanBoxes.tsx). Feste Größe (`modal modal-xl` + `mx-head`/`mx-body`/`mx-foot`, CSS 28-calplan.css),
 // Inhalt je Art in plans/*.tsx: Freundschaftsspiel, Trainingslager (geführter Planer), Teambuilding,
-// Benefizspiel, Abschiedsspiel, Jugendsichtungstag, Sponsorentermin, Fanclubbesuche.
+// Benefizspiel, Abschiedsspiel, Jugendsichtungstag, Sponsorentermin, Fanclubbesuche, Sommertournee, Weihnachtsfeier.
 // =============================================================================
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -17,6 +17,8 @@ import { FriendlyPane } from './plans/FriendlyPane';
 import type { PaneProps } from './plans/planParts';
 import { SponsorPane } from './plans/SponsorPane';
 import { TeamPane } from './plans/TeamPane';
+import { TourPane } from './plans/TourPane';
+import { XmasPane } from './plans/XmasPane';
 import { YouthDayPane } from './plans/YouthDayPane';
 
 const TITLE: Record<PlanKind, [string, string]> = {
@@ -28,6 +30,8 @@ const TITLE: Record<PlanKind, [string, string]> = {
   youthday: ['Kalender · Planen · 1× im Jahr', 'Jugendsichtungstag'],
   sponsorday: ['Kalender · Planen · 1× pro Saison', 'Sponsorentermin'],
   fanvisit: ['Kalender · Planen', 'Fanclubbesuche'],
+  tour: ['Kalender · Planen · 1× pro Saison', 'Sommertournee'],
+  xmas: ['Kalender · Planen · 1× pro Saison', 'Weihnachtsfeier'],
 };
 
 type Props = PaneProps & { kind: PlanKind; windows: CampWindowInfo[]; onBooked: (text: string) => void; onCampPage: () => void };
@@ -54,6 +58,8 @@ export function PlanModal(p: Props) {
                 : kind === 'farewell' ? <FarewellPane {...p} />
                   : kind === 'youthday' ? <YouthDayPane {...p} />
                     : kind === 'sponsorday' ? <SponsorPane {...p} />
+                      : kind === 'tour' ? <TourPane {...p} />
+                        : kind === 'xmas' ? <XmasPane {...p} />
                       : <FanVisitPane {...p} />}
       </div>
     </div>,
