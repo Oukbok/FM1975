@@ -1,4 +1,4 @@
-// Echte Kader 1975–2021: Arbeitsdaten für process.py aus dem Repo erzeugen (Herkünfte, Länder, bestehende Einträge
+// Echte Kader 1975–2021: Arbeitsdaten für process.ts aus dem Repo erzeugen (Herkünfte, Länder, bestehende Einträge
 // mit Laufbahn, Stärke der 100 Vereine je Spielstart 1975–2021, Zuordnung TM-Vereins-ID → Spiel-ID).
 // Aufruf: WORK=<ordner> node scripts/run-ts.mjs scripts/squads/historic/export.ts
 import { readFileSync, writeFileSync, mkdirSync } from 'fs';
