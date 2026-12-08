@@ -43,7 +43,7 @@ export const AMBIENCE: Grammar = {
   ],
   stat_line: [
     '@1992- Ballbesitz {t}: {poss} Prozent.', '{tn} kommt bisher auf {shotsn}.', '@1998- {tn} gewinnt aktuell {duels} Prozent der Zweikämpfe.',
-    '@2016- Expected Goals bisher: {xg_h} zu {xg_a}.', '@2003- {tn} hat bereits {passes} Pässe gespielt.', 'Eckenverhältnis: {corners}.',
+    '@2016- xGoals bisher: {xg_h} zu {xg_a}.', '@2003- {tn} hat bereits {passes} Pässe gespielt.', 'Eckenverhältnis: {corners}.',
   ],
   // --- Seltene Randgeschichten (nur gelegentlich) ---------------------------
   anecdote: [

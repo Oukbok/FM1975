@@ -208,7 +208,7 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose, onContin
             <div className="mrs-teams">
               {([H, A] as const).map((c, i) => (
                 <ClubLink key={c.id} id={c.id} className={`mrs-team ${i ? 'away' : ''} ${c.id === g.managedClubId ? 'mine' : ''}`}>
-                  <ClubCrest club={c} size={20} /><span>{c.name}</span>
+                  <ClubCrest club={c} size={28} /><span>{c.name}</span>
                 </ClubLink>
               ))}
             </div>
