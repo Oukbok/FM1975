@@ -6,7 +6,8 @@ import { leagueClubs } from '../src/game/season';
 import { setEraYear } from '../src/engine/positions';
 import { MatchSim } from '../src/engine/match/sim';
 import { bench, onPitch } from '../src/engine/match/state';
-import { playerTalk, reshape, warmUp } from '../src/engine/match/sideline';
+import { playerTalk, reshape, talkUnitOf, unitTalk, warmUp } from '../src/engine/match/sideline';
+import { talkMood, talkReactions } from '../src/screens/match/changes/talkWords';
 import { getFormation } from '../src/data/formations';
 import {
   captainLead, leadFactor, repeatFactor, SHOUT_FX, SHOUT_LIST, SHOUT_MINUTES, SHOUTS_PER_HALF, shoutBlock, shoutOption, shoutsLeft, shoutStatus,
@@ -123,6 +124,32 @@ for (const auto of [true, false]) {
   check(m.ins?.pa === 1 && m.ins?.ru === 1, `Einzelanweisung im Spiel wirkt (${slot.position} ${m.p.lastName}: Passspiel riskant, Läufe oft)`);
   check(!!target.mkBy, `Gegenspieler im Fokus im Spiel: ${target.p.lastName} wird bewacht`);
   check(JSON.stringify(clubs[6].tactics.playerInstr ?? {}) === savedPi && !clubs[6].tactics.oppFocus, 'gespeicherte Vereinstaktik unverändert');
+}
+
+// 4c) Kabinenansprache zur Halbzeit (Wahl Pascal 8.12.2026): an alle, an Mannschaftsteile, an Einzelne.
+// Einzelne hören auf ihr eigenes Wort, der Rest ihres Teils auf die Teil-Ansprache; Wirkung nur in Worten.
+{
+  const sim = new MatchSim(clubs[4], clubs[8], P, { year: 1995, seed: 21, humanSides: ['home'], live: true });
+  run(sim, 44);
+  const d = initialDraft(sim, 'home');
+  const defs = onPitch(sim.home).filter((m) => talkUnitOf(m.pos) === 'def');
+  const one = defs[0];
+  d.talk = 'mut';
+  d.unitTalks = { def: 'fordern', att: 'loben' };
+  d.talks = { [one.id]: 'beruhigen' };
+  const out = applyDraft(sim, 'home', d);
+  check(!!out.team && sim.home.talk !== 1, `Ansprache an alle wirkt (${out.team?.res})`);
+  check(out.players[one.id]?.kind === 'beruhigen' && !out.players[one.id].unit, 'Einzelner hört sein eigenes Wort');
+  check(defs.slice(1).every((m) => out.players[m.id]?.unit === 'def' && out.players[m.id].kind === 'fordern' && m.talkRes?.unit === 'def'), `übrige Abwehr (${defs.length - 1}) hört „Mehr fordern“`);
+  check(onPitch(sim.home).filter((m) => talkUnitOf(m.pos) === 'mid').every((m) => !out.players[m.id]), 'Mittelfeld: nichts gesagt');
+  check(onPitch(sim.home).filter((m) => talkUnitOf(m.pos) === 'att').every((m) => out.players[m.id]?.kind === 'loben'), 'Angriff gelobt');
+  const rows = talkReactions(sim, 'home', out);
+  check(rows.length === onPitch(sim.home).length && rows.every((r) => r.text && !/\d/.test(r.text) && !/\d/.test(r.heard)), 'Körpersprache je Spieler, ohne Zahlen');
+  const mood = talkMood(rows, true);
+  check(['Aufbruch', 'Zustimmung', 'Gemischt', 'Unruhe'].includes(mood.word) && !/\d/.test(mood.text), `Stimmung in der Kabine: ${mood.word}`);
+  check(unitTalk(sim, 'home', 'def', 'loben', () => 5).constructor === Object && Object.keys(unitTalk(sim, 'home', 'def', 'loben', () => 5)).length === 0, 'Teil-Ansprache nur einmal je Halbzeit');
+  const ev = sim.events.filter((e) => e.kind === 'talk');
+  check(ev.some((e) => String(e.value).startsWith('unit:def')) && ev.some((e) => e.value === 'mut'), 'Ticker-Ereignisse für Teil und alle');
 }
 
 // 5) KI-Spiele unverändert (gleicher Seed = gleiches Ergebnis, keine Seitenlinien-Ereignisse)

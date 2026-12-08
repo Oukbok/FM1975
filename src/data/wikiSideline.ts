@@ -18,7 +18,7 @@ export const SIDELINE_WIKI: WikiArticle = {
   id: 'match-sideline',
   category: 'match',
   title: 'Seitenlinie: Zurufe, Ansprache, Gespräche, Aufwärmen',
-  keywords: ['zuruf', 'zurufe', 'seitenlinie', 'kontingent', 'wiederholung', 'kapitän', 'halbzeitansprache', 'ansprache', 'kabinenpredigt', 'einzelgespräch', 'spielergespräch', 'aufwärmen', 'textmodus'],
+  keywords: ['zuruf', 'zurufe', 'seitenlinie', 'kontingent', 'wiederholung', 'kapitän', 'halbzeitansprache', 'kabinenansprache', 'mannschaftsteil', 'ansprache', 'kabinenpredigt', 'einzelgespräch', 'spielergespräch', 'aufwärmen', 'textmodus'],
   body: `Alles hier gibt es nur im **Textmodus** und nur für deine Mannschaft. KI-Trainer nutzen keine Zurufe, Ansprachen oder Gespräche – simulierte Spiele rechnen ohne sie.
 
 ## Zurufe: Kontingent und Dauer
@@ -38,17 +38,26 @@ ${shoutLines}
 - **Wiederholung:** War derselbe Zuruf schon unter deinen letzten **${SHOUT_REPEAT_WINDOW}** Zurufen, wirkt er je Wiederholung **${pct(SHOUT_REPEAT_MALUS)} schwächer** (einmal wiederholt −35 %, zweimal −70 %), nie aber unter **${pct(SHOUT_MIN_POWER)}** der normalen Stärke. Das rosa Feld zeigt den Abschlag schon vor dem Klick („Wirkung 65 %“), ab der zweiten Wiederholung nicken die Spieler im Ticker nur noch müde. Wechselst du ab, wirkt jeder Zuruf wieder voll.
 - Der Spielstand und dein Ansehen spielen für Zurufe keine Rolle.
 
-## Halbzeitansprache
-Nur in der Pause, wirkt die ganze zweite Hälfte (und eine Verlängerung) auf **Angriff, Abwehr und Spielkontrolle**, dazu ein Zufall von ±1 %:
-- **Loben:** bei Führung +2 %, bei Unentschieden +1 %, bei Rückstand −1,5 %.
+## Halbzeitansprache (Kabinenansprache)
+Ist „Zur Halbzeit anhalten“ an, führt die Pause durch drei Schritte: **Aufstellung & Taktik** → **Kabinenansprache** → **So kommt es an**. Auf der Kabinenansprache wählst du links die **ganze Mannschaft** oder klickst ein Band auf dem Feld (**Abwehr, Mittelfeld, Angriff**), in der Mitte einzelne Spieler; rechts drückst du die passende Botschaft. Nochmal drücken nimmt sie zurück, ohne Auswahl sagst du nichts. „Deine Ansprache“ fasst alles zusammen, der Co-Trainer gibt Hinweise zur Lage.
+
+**An alle** – wirkt die ganze zweite Hälfte (und eine Verlängerung) auf **Angriff, Abwehr und Spielkontrolle**, dazu ein Zufall von ±1 %:
+- **Mut machen:** bei Rückstand +2,8 %, bei Unentschieden +1 %, bei Führung −0,5 %.
 - **Ruhig analysieren:** immer +1,2 %.
 - **Kabinenpredigt:** bei Rückstand +3,5 %, bei Unentschieden +1 %, bei Führung −2 %; dazu bekommt jeder Spieler 2 Punkte Energie zurück.
+- **Loben:** bei Führung +2 %, bei Unentschieden +1 %, bei Rückstand −1,5 %.
+- **Druck rausnehmen:** in engen Spielen (höchstens ein Tor Unterschied) oder heißer Phase +1,6 %, sonst +0,2 %.
+
+**An einen Mannschaftsteil** – dieselben vier Botschaften wie im Einzelgespräch (unten), aber jeder Spieler des Teils bekommt nur **60 %** der Wirkung. Wer zusätzlich einzeln angesprochen wird, hört nur auf sein eigenes Wort. Der Torwart gehört zu keinem Teil.
+
+**So kommt es an** zeigt danach je Spieler die Körpersprache (grün = zieht mit, grau = abwartend, rot = verstimmt), die Stimmung in der Kabine (Aufbruch, Zustimmung, Abwartend, Gemischt, Unruhe) und was der Kapitän tut. Zahlen gibt es dort bewusst nicht – die Wirkung zeigt sich auf dem Platz.
 
 ## Einzelgespräche
-Einmal je Halbzeit und Spieler; die Wirkung trifft seine **Tagesleistung** (Zufall ±0,3 %). Die Note ist die Live-Note (0–10, höher = besser):
+Einmal je Halbzeit und Spieler (in der Pause auf der Kabinenansprache, sonst im Reiter „Spielergespräche“); die Wirkung trifft seine **Tagesleistung** (Zufall ±0,3 %). Die Note ist die Live-Note (0–10, höher = besser):
 - **Loben:** Note ab 5,8 +1,5 %, ab 4,2 +0,5 %, schlechter −0,5 %.
 - **Mehr fordern:** Note bis 4,2 +1,6 % plus bis zu +1 % nach Laufbereitschaft; Note ab 6,6 kränkt ihn (−1 %); dazwischen +0,3 %.
 - **Beruhigen:** verwarnte oder nervenschwache Spieler (Nervenstärke unter 50) und alle in einer heißen Phase +1,2 %, sonst +0,2 %.
+- **Mut machen:** Note bis 4,6 oder Nervenstärke unter 45 +1,3 %; Note ab 6,4 −0,2 %; sonst +0,2 %.
 
 ## Aufwärmen
 Ersatzspieler machen sich vor jeder Einwechslung von selbst warm; der Ticker meldet es. Du musst nichts tun, und es hat keine Wirkung auf Energie oder Leistung. Mit „Automatischen Auswechslungen“ schickt der Co-Trainer einen Ersatz schon ein paar Minuten vorher an die Linie.`,

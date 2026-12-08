@@ -71,7 +71,7 @@ await page.click('.tm-act-grid >> text=Einstellungen');
 // Wechsel-Bildschirm schließen, falls eine Option angehalten hat
 const confirmStop = async () => {
   if (await page.locator('.tm-cs').isVisible().catch(() => false)) {
-    if (await page.locator('.tm-cs-tabs >> text=Halbzeitansprache').isVisible().catch(() => false)) return 'halbzeit';
+    if (await page.locator('.ht-steps').isVisible().catch(() => false)) return 'halbzeit';
     await page.click('.tm-cs-ok'); await page.waitForTimeout(300); return 'stop';
   }
   return null;
@@ -100,7 +100,7 @@ if (!caught) console.log('Hinweis: kein Spannungsmoment bis zur 30. Minute erwis
 
 // Pause, Bank ohne Aufwärm-Knopf, Reiter (vorher einen offenen Stopp bestätigen)
 let sawHalf = false;
-if ((await confirmStop()) === 'halbzeit') { sawHalf = true; await page.screenshot({ path: `${outDir}/17_halbzeit.png` }); await page.click('.tm-cs-ok'); await page.waitForTimeout(300); }
+if ((await confirmStop()) === 'halbzeit') { sawHalf = true; await page.screenshot({ path: `${outDir}/17_halbzeit.png` }); for (let k = 0; k < 3 && await page.locator('.tm-cs').isVisible().catch(() => false); k++) { await page.click('.tm-cs-ok'); await page.waitForTimeout(250); } }
 await page.click('.tm-spd-pause');
 await confirmStop();
 if (await page.locator('.tm-warm').count()) fail('Aufwärm-Knopf noch da (gestrichen 6.12.2026)');
@@ -220,11 +220,26 @@ if (!ht && !sawHalf) fail('Halbzeit-Stopp fehlt');
 else if (!ht) console.log('Halbzeit früh erreicht (Stopp gesehen).');
 else {
   await page.screenshot({ path: `${outDir}/17_halbzeit.png` });
-  await page.click('.tm-cs-tabs >> text=Halbzeitansprache');
-  await page.locator('.tm-talk-opt >> nth=1').click();
+  // Halbzeit in drei Schritten (Pascal 8.12.2026): Aufstellung → Kabinenansprache → So kommt es an
+  await page.click('.tm-cs-ok');
+  await page.waitForSelector('.ht-grid');
+  await page.locator('.ht-opt >> nth=1').click();
+  if (!(await page.locator('.ht-opt.on').count())) fail('Ansprache-Knopf lässt sich nicht drücken');
+  await page.locator('.ht-band-l >> nth=0').click();
+  await page.locator('.ht-opt >> nth=0').click();
+  if (!(await page.locator('.ht-band.set').count())) fail('Ansprache an einen Mannschaftsteil fehlt');
+  await page.locator('.ht-prow >> nth=5').click();
+  await page.locator('.ht-opt >> nth=2').click();
+  if ((await page.locator('.ht-sum-r').count()) !== 3) fail('Zusammenfassung zeigt nicht drei Botschaften');
   await page.screenshot({ path: `${outDir}/18_ansprache.png` });
   await page.click('.tm-cs-ok');
+  await page.waitForSelector('.ht-react');
+  if ((await page.locator('.ht-rrow').count()) < 10) fail('So kommt es an: zu wenige Spieler');
+  if (/\d/.test(await page.locator('.ht-react').innerText())) fail('So kommt es an zeigt Zahlen');
+  await page.screenshot({ path: `${outDir}/18b_reaktionen.png` });
+  await page.click('.tm-cs-ok');
   await page.waitForTimeout(800);
+  if (await page.locator('.tm-cs').isVisible().catch(() => false)) fail('Zweite Halbzeit nicht angepfiffen');
 }
 await page.setViewportSize({ width: 1366, height: 768 });
 await page.waitForTimeout(400);

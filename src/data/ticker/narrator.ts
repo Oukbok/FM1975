@@ -364,12 +364,22 @@ export class Narrator {
         case 'warmup': break;
         case 'ptalk': {
           const p = this.name(ev.player);
-          const say = ev.value === 'loben' ? `Daumen hoch für ${p} von der Bank.` : ev.value === 'fordern' ? `Du winkst ${p} an die Seitenlinie: Da muss mehr kommen!` : `Ein paar ruhige Worte an ${p}.`;
+          const say = ev.value === 'loben' ? `Daumen hoch für ${p} von der Bank.` : ev.value === 'fordern' ? `Du winkst ${p} an die Seitenlinie: Da muss mehr kommen!` : ev.value === 'mut' ? `Du machst ${p} Mut: Kopf hoch, weiter!` : `Ein paar ruhige Worte an ${p}.`;
           const echo = ev.detail === 'gut' ? `${p} nickt entschlossen.` : ev.detail === 'schlecht' ? `${p} wirkt eher verstimmt.` : `${p} nimmt es zur Kenntnis.`;
           out.push(this.line(ev, `${say} ${echo}`, 'you'));
           break;
         }
-        case 'talk': out.push(this.line(ev, this.sp.say(`talk_${ev.detail ?? 'neutral'}`, this.ctx(ev)), 'you')); break;
+        case 'talk': {
+          // Ansprache an einen Mannschaftsteil (value „unit:<teil>:<art>“), sonst an alle
+          const u = typeof ev.value === 'string' && ev.value.startsWith('unit:') ? ev.value.split(':') : null;
+          if (u) {
+            const who = u[1] === 'def' ? 'die Abwehr' : u[1] === 'mid' ? 'das Mittelfeld' : 'den Angriff';
+            const say = u[2] === 'loben' ? `Lob für ${who}.` : u[2] === 'fordern' ? `Du nimmst dir ${who} vor: Da muss mehr kommen.` : u[2] === 'mut' ? `Du machst ${who} Mut.` : `Ruhige Worte an ${who}.`;
+            const echo = ev.detail === 'gut' ? 'Die Jungs nicken entschlossen.' : ev.detail === 'schlecht' ? 'Nicht alle wirken überzeugt.' : 'Sie hören zu.';
+            out.push(this.line(ev, `${say} ${echo}`, 'you'));
+          } else out.push(this.line(ev, this.sp.say(`talk_${ev.detail ?? 'neutral'}`, this.ctx(ev)), 'you'));
+          break;
+        }
         case 'chance': out.push(...this.chance(ev, next)); break;
         case 'shootout_kick': out.push(...this.kick(ev)); break;
         case 'shootout_end': {

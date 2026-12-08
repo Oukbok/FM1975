@@ -1,0 +1,91 @@
+/* =============================================================================
+   Halbzeit: Kabinenansprache (screens/match/changes/HalftimeTalkPage.tsx) und
+   „So kommt es an“ (TalkReactions.tsx). Wahl Pascal 8.12.2026: Mockup 8, Auswahl
+   als Knöpfe zum Drücken. Nur Tokens.
+   ============================================================================= */
+.ht-bar { align-items: center; gap: 28px; padding: 12px 36px; }
+.ht-steps { display: flex; gap: 6px; }
+.ht-steps > * { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: 1px solid var(--border); border-radius: 4px; background: var(--panel);
+  color: var(--text-3); font: 600 16px var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
+.ht-steps button { cursor: pointer; }
+.ht-steps button:disabled { cursor: default; }
+.ht-steps .on { color: var(--navy-ink); background: var(--navy); border-color: var(--navy); }
+.ht-steps .done { color: var(--text-2); }
+.ht-lead { font-size: 16px; color: var(--text-2); }
+.ht-bar .tm-stop { margin-left: auto; }
+
+.ht-grid { height: 100%; min-height: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; }
+.ht-grid-react { grid-template-columns: 1.7fr 1fr; }
+.ht-col { display: flex; flex-direction: column; gap: 22px; min-height: 0; }
+.ht-grid .dbox { min-height: 0; display: flex; flex-direction: column; }
+.ht-grid .dbox > .dbox-body { flex: 1; min-height: 0; }
+.ht-dim { color: var(--text-3); font-size: 13.5px; margin: 10px 0 0; line-height: 1.4; }
+.ht-p { font-size: 15px; color: var(--text-2); line-height: 1.5; margin: 4px 0; }
+.ht-pos { display: inline-block; min-width: 30px; font: 700 12.5px var(--font-ui); letter-spacing: .04em; }
+.ht-pos.pg-gk { color: var(--pos-gk); } .ht-pos.pg-def { color: var(--pos-def); } .ht-pos.pg-mid { color: var(--pos-mid); } .ht-pos.pg-att { color: var(--pos-att); }
+
+/* Feld mit Bändern */
+.ht-pitchbox > .dbox-body { display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.ht-teambtn { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel);
+  font: 700 15px var(--font-ui); color: var(--text); cursor: pointer; text-align: left; }
+.ht-teambtn:hover { border-color: var(--navy); }
+.ht-teambtn.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.ht-teambtn em, .ht-band-l em { font-style: normal; font-weight: 600; }
+.ht-teambtn em { margin-left: auto; color: var(--accent); }
+.ht-board { flex: 1; min-height: 0; }
+.ht-board .lu-pitch-area { height: 100%; }
+.ht-band { position: absolute; left: 1.5%; right: 1.5%; border: 2px dashed rgba(var(--navy-ink-rgb), .35); border-radius: 8px; cursor: pointer; }
+.ht-band:hover { border-color: rgba(var(--navy-ink-rgb), .7); }
+.ht-band.sel { border: 2px solid var(--accent); background: rgba(var(--navy-ink-rgb), .07); }
+.ht-band-l { position: absolute; z-index: 3; cursor: pointer; top: 0; left: 14px; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 4px;
+  background: var(--navy); color: var(--navy-ink); font: 600 14px var(--font-display); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.ht-band-l em { margin-left: 8px; padding: 0 7px; border-radius: 3px; background: var(--accent); color: var(--navy-ink); letter-spacing: 0; text-transform: none; font-family: var(--font-ui); }
+.ht-slot { z-index: 2; cursor: pointer; }
+.ht-bubble { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); white-space: nowrap; display: inline-flex; gap: 4px; align-items: center; z-index: 3;
+  padding: 3px 8px; border-radius: 4px; background: var(--accent); color: var(--navy-ink); font: 700 12px var(--font-ui); }
+
+/* Einzelne Spieler */
+.ht-players > .dbox-body { overflow-y: auto; }
+.ht-plist { display: flex; flex-direction: column; }
+.ht-prow { display: grid; grid-template-columns: 36px 40px minmax(0, 1fr) 40px 24px 150px; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--border-soft); font-size: 15.5px; cursor: pointer; }
+.ht-prow:nth-child(even) { background: rgba(var(--ink-rgb), .025); }
+.ht-prow:hover { background: var(--panel-hover); }
+.ht-prow.on { box-shadow: inset 0 0 0 1px var(--accent); }
+.ht-pn { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ht-gr { text-align: right; font-weight: 700; }
+.ht-said { justify-self: stretch; padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--panel); font-size: 13.5px; font-weight: 600; color: var(--text); }
+.ht-said.empty { color: var(--text-4); font-weight: 500; }
+
+/* Wahl: Knöpfe zum Drücken (Wunsch Pascal statt Kreise) */
+.ht-optbox { flex: none; }
+.ht-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.b3.ht-opt { height: auto; min-height: 76px; padding: 12px 14px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; white-space: normal; text-align: left; border-radius: 6px; }
+.b3.ht-opt b { font-size: 16.5px; }
+.b3.ht-opt span { font-size: 13px; font-weight: 500; color: var(--text-3); line-height: 1.3; }
+.b3.ht-opt.on span { color: inherit; opacity: .8; }
+.ht-opts.five .b3.ht-opt:last-child { grid-column: 1 / -1; }
+
+/* Zusammenfassung, Co-Trainer */
+.ht-sumbox > .dbox-body { overflow-y: auto; }
+.ht-sum { display: flex; flex-direction: column; }
+.ht-sum-r { display: flex; justify-content: space-between; align-items: center; padding: 9px 2px; border-bottom: 1px solid var(--border-soft); font-size: 15px; }
+.ht-sum-r:nth-child(even) { background: rgba(var(--ink-rgb), .025); }
+.ht-sum-k { display: inline-flex; gap: 8px; align-items: center; color: var(--text-2); }
+.ht-cobox { flex: none; }
+.ht-co-h { display: flex; gap: 8px; align-items: center; font: 600 14px var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); margin-bottom: 6px; }
+.ht-co { margin: 0; padding-left: 18px; line-height: 1.55; color: var(--text-2); font-size: 14.5px; }
+
+/* So kommt es an */
+.ht-reactbox > .dbox-body { overflow-y: auto; }
+.ht-react { display: flex; flex-direction: column; }
+.ht-rrow { display: grid; grid-template-columns: 40px 60px 260px minmax(0, 1fr) 14px 280px; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border-soft); font-size: 16px; }
+.ht-rrow:nth-child(even) { background: rgba(var(--ink-rgb), .025); }
+.ht-heard { font-size: 14.5px; color: var(--text-2); }
+.ht-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--text-4); }
+.ht-dot.pos { background: var(--pos); } .ht-dot.neg { background: var(--neg); }
+.ht-rt { font-style: italic; color: var(--text-2); }
+.ht-rt.neg { color: var(--neg); }
+.ht-mood { display: flex; flex-direction: column; gap: 10px; }
+.ht-mood-big { display: flex; gap: 12px; align-items: center; color: var(--text); }
+.ht-mood-big b { font: 600 34px var(--font-display); }
+.ht-mood p { font-size: 15px; color: var(--text-2); line-height: 1.5; margin: 0; }

@@ -1,53 +1,24 @@
 // =============================================================================
-// Wechsel-Bildschirm: Reiter „Halbzeitansprache“ (nur in der Pause, Engine
-// teamTalk) und „Spielergespräche“ (kurzer Zuruf an einzelne Spieler, einmal je
-// Halbzeit, Engine playerTalk). Die Spiel-Taktik („Taktik öffnen“) steht in MatchTactics.tsx.
+// Wechsel-Bildschirm: Reiter „Spielergespräche“ (kurzer Zuruf an einzelne Spieler, einmal je
+// Halbzeit, Engine playerTalk). Die Halbzeitansprache ist seit 12/2026 ein eigener Schritt
+// (HalftimeTalkPage.tsx). Die Spiel-Taktik („Taktik öffnen“) steht in MatchTactics.tsx.
 // =============================================================================
 import { grade } from '../../../engine/match/finish';
 import type { MatchSim } from '../../../engine/match/sim';
 import { onPitch } from '../../../engine/match/state';
-import type { MPlayer, PlayerTalk, Side, TeamTalk } from '../../../engine/match/types';
+import type { MPlayer, PlayerTalk, Side } from '../../../engine/match/types';
 import type { Draft } from './draft';
 import { MoraleIcon, playerMorale100 } from '../../../components/status';
-import { StatsPanel } from '../MatchPanels';
 import { fmtGrade, gradeCls, gradeEarly } from '../board/LineupBoard';
 import { posGroupClass } from '../../../ui/positionBadges';
 
-const TALKS: [TeamTalk, string, string][] = [
-  ['loben', 'Loben', 'Bestärkt bei Führung, kann bei Rückstand zu bequem machen.'],
-  ['analyse', 'Ruhig analysieren', 'Sachlich, kleiner Effekt, kaum Risiko.'],
-  ['predigt', 'Kabinenpredigt', 'Weckt bei Rückstand auf, verunsichert bei Führung. Gibt etwas Energie zurück.'],
-];
-
-export function HalftimeTalk({ sim, side, d, onChange }: { sim: MatchSim; side: Side; d: Draft; onChange: (t: TeamTalk | null) => void }) {
-  const [h, a] = sim.score();
-  const mine = side === 'home' ? h : a, theirs = side === 'home' ? a : h;
-  const mood = mine > theirs ? 'Deine Elf führt.' : mine < theirs ? 'Deine Elf liegt zurück.' : 'Es ist alles offen.';
-  return (
-    <div className="tm-talk">
-      <p className="tm-talk-lead">{mood} Was sagst du deiner Mannschaft in der Kabine? Die Ansprache wirkt in der zweiten Halbzeit.</p>
-      <div className="tm-talk-opts">
-        {TALKS.map(([id, label, hint]) => (
-          <button key={id} type="button" className={`tm-talk-opt ${d.talk === id ? 'on' : ''}`} onClick={() => onChange(d.talk === id ? null : id)}>
-            <b>{label}</b><span>{hint}</span>
-          </button>
-        ))}
-      </div>
-      <p className="tm-dim">Ohne Auswahl sagst du nichts.</p>
-      <div className="tm-talk-stats">
-        <div className="tm-sec">Statistik zur Pause</div>
-        <StatsPanel sim={sim} />
-      </div>
-    </div>
-  );
-}
-
-const PT: [PlayerTalk, string][] = [['loben', 'Loben'], ['fordern', 'Mehr fordern'], ['beruhigen', 'Beruhigen']];
-const DONE: Record<PlayerTalk, string> = { loben: 'Gelobt', fordern: 'Mehr gefordert', beruhigen: 'Beruhigt' };
+const PT: [PlayerTalk, string][] = [['loben', 'Loben'], ['fordern', 'Mehr fordern'], ['beruhigen', 'Beruhigen'], ['mut', 'Mut machen']];
+const DONE: Record<PlayerTalk, string> = { loben: 'Gelobt', fordern: 'Mehr gefordert', beruhigen: 'Beruhigt', mut: 'Mut gemacht' };
 const REACT: Record<PlayerTalk, Record<'gut' | 'neutral' | 'schlecht', string>> = {
   loben: { gut: 'blüht auf, spielt befreiter', neutral: 'nimmt es zur Kenntnis', schlecht: 'wird etwas zu bequem' },
   fordern: { gut: 'reißt sich zusammen, legt zu', neutral: 'nickt, ändert wenig', schlecht: 'fühlt sich ungerecht behandelt' },
   beruhigen: { gut: 'wirkt sofort ruhiger und konzentrierter', neutral: 'kaum Wirkung', schlecht: 'wirkt eher verunsichert' },
+  mut: { gut: 'hebt den Kopf, traut sich wieder etwas', neutral: 'nickt kurz', schlecht: 'fühlt sich nicht ernst genommen' },
 };
 
 /** Wirkung des Gesprächs (Wunsch Pascal): Reaktion + Leistung in Prozent für den Rest des Spiels. */
