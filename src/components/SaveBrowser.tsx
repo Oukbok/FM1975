@@ -101,7 +101,7 @@ export function SaveBrowser({ mode, currentSlot = null, onClose, onLoad, onSave,
               return (
                 <div key={s.slot} className={`svb-row${s.slot === currentSlot ? ' cur' : ''}`}>
                   <div className="svb-main">
-                    <div className="svb-name">{label}{s.slot === currentSlot && <span className="svb-tag">Aktuell</span>}</div>
+                    <div className="svb-name">{label}{s.slot === currentSlot && <span className="svb-tag">Aktuell</span>}{s.ironman && <span className="svb-tag" title="Ironman: ein Spielstand, kein Neuladen">Ironman</span>}</div>
                     <div className="svb-meta">
                       {label !== s.clubName && <>{s.clubName} · </>}Saison {s.season}{s.managerName ? <> · Manager {s.managerName}</> : null}
                     </div>
@@ -121,7 +121,9 @@ export function SaveBrowser({ mode, currentSlot = null, onClose, onLoad, onSave,
                     ) : (
                       <>
                         {mode === 'save'
-                          ? <button className="b3 b3-primary svb-btn" onClick={() => setAsk({ slot: s.slot, kind: 'over' })}>Überschreiben</button>
+                          // Ironman-Stände (game/ironman.ts) schreibt nur ihr eigenes Spiel.
+                          ? <button className="b3 b3-primary svb-btn" disabled={!!s.ironman && s.slot !== currentSlot}
+                            onClick={() => setAsk({ slot: s.slot, kind: 'over' })}>Überschreiben</button>
                           : loadBtn(s.slot, () => void load(s.slot))}
                         <button className="b3 svb-btn" disabled={busy !== null || (s.slot === currentSlot && mode === 'save')}
                           onClick={() => setAsk({ slot: s.slot, kind: 'del' })}>Löschen</button>

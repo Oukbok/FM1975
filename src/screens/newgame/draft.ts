@@ -5,7 +5,8 @@ import { Difficulty, ManagerBackground, ManagerProfile, ManagerStyle, NewGameOpt
 import { realismOptions, type Realism, type RealismScope } from '../../game/realism';
 import type { CSSProperties } from 'react';
 import type { IndoorMode } from '../../game/indoorMode';
-import { LEAGUES, LeagueKey, ClubPreview, leaguePreview, leaguesFor } from './clubPreview';
+import { LeagueKey, ClubPreview, leaguePreview, leaguesFor } from './clubPreview';
+import { managerFaceImage } from '../../components/faces/managerFaces';
 
 export const STYLE_DE: Record<ManagerStyle, string> = { defensive: 'Defensiv', balanced: 'Ausgeglichen', attacking: 'Offensiv' };
 
@@ -39,6 +40,8 @@ export interface NewGameDraft {
   legends: boolean;
   /** Hallenturniere (game/indoorMode.ts): historisch (Standard), halb historisch oder durchgängig. */
   indoorMode: IndoorMode;
+  /** Ironman (game/ironman.ts): ein Spielstand, kein Neuladen. Wahl gleich im ersten Schritt. */
+  ironman: boolean;
   mode: StartMode;
   /** Zufallssaat der Karriere-Angebote (fest ab Assistent-Start). */
   offerSeed: number;
@@ -56,6 +59,10 @@ export interface NewGameDraft {
   nationality: string;
   nationality2: string;
   avatarSeed: string;
+  /** Gewähltes Profilbild aus der Galerie (`<gruppe>/<epoche>/<nr>`); fehlt = gewürfelt aus avatarSeed. */
+  faceKey?: string;
+  /** Hochgeladenes eigenes Profilbild (Data-URL 512 × 600). */
+  faceUpload?: string;
   favoriteClubId: string;
   avoidClubId: string;
   style: ManagerStyle;
@@ -97,6 +104,8 @@ export const nameOk = (d: NewGameDraft) => d.firstName.trim().length >= 1 && d.l
 
 /** Pseudo-Spieler für das Managergesicht (components/PlayerAvatar). */
 export const managerFace = (seed: string, name: string) => ({ id: `mgr-${seed}`, fullName: name || 'Manager' });
+/** Profilbild des Managers im Assistenten (Galerie, Upload oder gewürfelt). */
+export const draftFaceImage = (d: NewGameDraft) => managerFaceImage(d, ageAtStart(d), d.startYear);
 
 // -----------------------------------------------------------------------------
 // Karrieremodus: drei Angebote schwächerer Vereine (feste Saat je Assistent)
@@ -155,7 +164,7 @@ export function careerOffers(seed: number, avoidId: string, cc = 'ger', year = 1
 export function managerProfile(d: NewGameDraft): ManagerProfile {
   return {
     name: fullName(d), nationality: d.nationality, birthYear: d.birthYear, style: d.style, background: d.background,
-    avatarSeed: d.avatarSeed, firstName: d.firstName.trim(), lastName: d.lastName.trim(), birthDate: birthIso(d),
+    avatarSeed: d.avatarSeed, ...(d.faceKey ? { faceKey: d.faceKey } : {}), ...(d.faceUpload ? { faceUpload: d.faceUpload } : {}), firstName: d.firstName.trim(), lastName: d.lastName.trim(), birthDate: birthIso(d),
     ...(d.nationality2 ? { nationality2: d.nationality2 } : {}),
     ...(d.favoriteClubId ? { favoriteClubId: d.favoriteClubId } : {}),
     ...(d.avoidClubId ? { avoidClubId: d.avoidClubId } : {}),
@@ -174,6 +183,7 @@ export function gameOptions(d: NewGameDraft): NewGameOptions {
     ...(d.privateLife ? {} : { privateLife: false }),
     ...(d.futureRules ? {} : { futureRules: false }),
     ...(d.indoorMode && d.indoorMode !== 'historic' ? { indoorMode: d.indoorMode } : {}),
+    ...(d.ironman ? { ironman: true } : {}),
     ...(d.startYear !== 1975 ? { startYear: d.startYear } : {}),
     ...(d.country !== 'ger' ? { country: d.country } : {}),
     ...((d.nationalOn || d.nationalOnly) && d.nationalTeam ? { nationalTeam: d.nationalTeam, ...(d.nationalSackable ? {} : { nationalSackable: false }) } : {}),
@@ -182,8 +192,9 @@ export function gameOptions(d: NewGameDraft): NewGameOptions {
 }
 
 /** Alle wählbaren deutschen Vereine (für Lieblingsverein/„niemals“). */
-export function allPreviewClubs(): ClubPreview[] {
-  return LEAGUES.flatMap((l) => leaguePreview(l.key)).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+/** Alle Vereine für Herzens-/„Niemals“-Verein – Stand des gewählten Startjahrs (Startjahr ist Schritt 1). */
+export function allPreviewClubs(year = 1975): ClubPreview[] {
+  return leaguesFor('ger', year).flatMap((l) => leaguePreview(l.key, 'ger', year)).sort((a, b) => a.name.localeCompare(b.name, 'de'));
 }
 
 // --- Farbe im Assistenten (Wunsch Pascal; Farben in 24-newgame.css, Tokens --ng-* in 00-base.css) ---

@@ -587,9 +587,12 @@
 [data-fs] .ng-wait b { font-size: 26px; }
 
 /* 24-newgame-steps.css */
-[data-fs] .ng-portrait-name b { font-size: 36px; }
-[data-fs] .ng-portrait-name span { font-size: var(--fs-l); }
-[data-fs] .ng-look .ng-note { font-size: var(--fs-m); }
+[data-fs] .ng-face-name { font-size: 34px; }
+[data-fs] .ng-face-sub { font-size: var(--fs-l); }
+[data-fs] .ng-face-note { font-size: var(--fs-m); }
+[data-fs] .ng-face-count { font-size: var(--fs-m); }
+[data-fs] .ng-root .ng-face-dec > button { font-size: 17.6px; }
+[data-fs] .ng-rep-help p { font-size: var(--fs-m); }
 [data-fs] .ng-bgcard-rep { font-size: 38px; }
 [data-fs] .ng-bgcard-rep small { font-size: 17.6px; }
 [data-fs] .ng-bgcard-txt b { font-size: 21px; }
@@ -1914,6 +1917,12 @@
 [data-fs] .sf-skills-note { font-size: var(--fs-m); }
 [data-fs] .sf-fit { font-size: var(--fs-l); }
 [data-fs] .sf-fit-s { font-size: var(--fs-m); }
+[data-fs] .sf-duty-intro { font-size: var(--fs-l); }
+[data-fs] .sf-duty-h > b { font-size: 22px; }
+[data-fs] .sf-duty-who { font-size: 17.6px; }
+[data-fs] .sf-duty-who > i { font-size: 17.6px; }
+[data-fs] .sf-duty-txt { font-size: var(--fs-l); }
+[data-fs] .sf-duty-when { font-size: var(--fs-m); }
 
 /* 28-press.css */
 [data-fs] .np-mast-l,

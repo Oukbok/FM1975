@@ -82,6 +82,7 @@ import { seedReserveTeams } from './reservePyramid';
 import { initLegends } from './legendsGame';
 import { trimStartSquads } from './squadSizeGame';
 import { initIndoorMode } from './indoorMode';
+import { initIronman } from './ironman';
 import { seedBackstories } from './backstory';
 import { startNationalJob } from './national/nationalJob';
 import { migrateContracts2 } from './contractClausesGame';
@@ -393,6 +394,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   trimStartSquads(g0); // Kadergröße der Epoche je Verein, echte Spieler bleiben (game/squadSizeGame.ts)
   ensureRoles(g0); // Rollen im Kader des eigenen Vereins (game/squadRolesGame.ts)
   initIndoorMode(g0, opts.indoorMode); // Hallenturniere: historisch / halb historisch / durchgängig (game/indoorMode.ts)
+  initIronman(g0, opts.ironman); // Ironman: ein Spielstand, kein Neuladen (game/ironman.ts)
   seedBackstories(g0, calendar.currentDate); // Erzeugte Vorgeschichte der übrigen Spieler (game/backstory.ts)
   g0.natV = NAT_VERSION; // neue Spiele erzeugen die Nationalitäten bereits zum Spieldatum (data/nationEras.ts)
   syncNationalities(g0);

@@ -19,6 +19,7 @@ import { ensureStaffWorld, findPerson, staffMarket } from '../../game/staffWorld
 import { DashBox, DashPage } from '../../ui/DashPage';
 import Seg from '../../ui/Seg';
 import { StaffEffectsPanel } from './StaffEffects';
+import { StaffDutiesPanel } from './StaffDuties';
 import { openContractScreen } from '../../screens/contract/contractOpen';
 import { MarketFilters, MarketTable, type MarketState } from './StaffMarket';
 import { StaffProfile } from './StaffProfile';
@@ -29,7 +30,7 @@ const MARKET_ROWS = 60;
 
 export function StaffPage({ g, scope, onChange }: { g: Game; scope: StaffScope; onChange: () => void }) {
   const [, setTick] = useState(0);
-  const [view, setView] = useState<'slots' | 'fx'>('slots');
+  const [view, setView] = useState<'slots' | 'fx' | 'duty'>('slots');
   const [f, setF] = useState<MarketState>({ role: 'all', skill: '', minLvl: 0, maxAge: 0, emp: 'free', club: '', exPro: false });
   // Vorauswahl aus der Suche in der Kopfleiste (views/staff/staffPreset.ts): Profil rechts unten zeigt die Person.
   const [sel, setSel] = useState<{ id: string; own: boolean } | null>(() => takeStaffPreset());
@@ -57,12 +58,13 @@ export function StaffPage({ g, scope, onChange }: { g: Game; scope: StaffScope; 
   return (
     <DashPage className="sf-page">
       <DashBox title={scope === 'team' ? 'Dein Trainerteam' : 'Deine Mitarbeiter'} info={scope === 'team' ? 'trainerniveau' : 'mitarbeiter'} rows={2} className="sf-left"
-        right={<span className="sf-headr"><Seg<'slots' | 'fx'> size="s" value={view} onChange={setView} options={[{ v: 'slots', label: 'Stellen' }, { v: 'fx', label: 'Wirkung' }]} /></span>}>
+        right={<span className="sf-headr"><Seg<'slots' | 'fx' | 'duty'> size="s" value={view} onChange={setView} options={[{ v: 'slots', label: 'Stellen' }, { v: 'fx', label: 'Wirkung' }, { v: 'duty', label: 'Aufgaben' }]} /></span>}>
         {view === 'slots'
           ? <StaffSlots g={g} scope={scope} selId={sel?.own ? sel.id : null} msg={msg}
               onSelect={(id) => setSel({ id, own: true })}
               onSearch={(roleId) => { setF((x) => ({ ...x, role: roleId })); setSel(null); }} />
-          : <StaffEffectsPanel g={g} scope={scope} />}
+          : view === 'fx' ? <StaffEffectsPanel g={g} scope={scope} />
+          : <StaffDutiesPanel g={g} onChange={() => refresh()} onSearch={(roleId) => { setF((x) => ({ ...x, role: roleId })); setSel(null); }} />}
       </DashBox>
 
       <DashBox title="Arbeitsmarkt" info="arbeitsmarktStab" span={2} className="sf-market" flush

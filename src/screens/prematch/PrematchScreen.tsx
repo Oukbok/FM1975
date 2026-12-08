@@ -2,7 +2,7 @@
 // VORSCHAU „NÄCHSTES SPIEL“ (Wunsch Pascal): Vollbild vor jedem eigenen Pflichtspiel. Redesign 12/2026
 // (Variante A, Stil wie das Briefing-Popup): Papierfenster auf der Tischplatte, Navy-Kopf; links Bühne mit
 // Stadionfoto + Anstoßzeit, darunter Fakten und direkter Vergleich; rechts Anreise-Karte, Stadt, Zuschauer, Wetter. Unten rechts die Wahl der Spielart:
-// „Simulieren“ (sofortiges Ergebnis) oder „Im Textmodus spielen“ – beide starten exakt
+// „Simulieren“ (sofortiges Ergebnis) oder „Textmodus“ – beide starten exakt
 // die bisherigen Abläufe in shell/GameShell.tsx. Daten: game/prematch.ts.
 // Ein-/Ausschalten nur in den Einstellungen (AppSettings.prematchScreen) – kein Schalter im Bildschirm (Wunsch Pascal).
 // (dann wieder die zwei Knöpfe oben rechts); die gewählte Art merkt sich `lastMatchMode`.
@@ -159,7 +159,7 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
               <Icon name="skip" size={21} /><span>Simulieren</span>
             </button>
             <button className={`pm-go-btn ${primary === 'text' ? 'primary' : ''}`} onClick={() => start('text')} title="Spiel live verfolgen und eingreifen">
-              <Icon name="whistle" size={21} /><span>Im Textmodus spielen</span>
+              <Icon name="whistle" size={21} /><span>Textmodus</span>
             </button>
           </div>
         </footer>

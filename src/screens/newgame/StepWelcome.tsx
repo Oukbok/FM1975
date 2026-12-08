@@ -5,7 +5,7 @@ import { expectedPosition } from '../../engine/environment';
 import { ensureEnvironment } from '../../game/environmentGame';
 import type { Game } from '../../game/state';
 import type { Player } from '../../types';
-import { ageAtStart, clubBandVars, fullName, managerFace, type NewGameDraft } from './draft';
+import { ageAtStart, clubBandVars, draftFaceImage, fullName, managerFace, type NewGameDraft } from './draft';
 import PosBadge from '../../components/PosBadge';
 import { NatFlag } from '../../components/competition/CountryFlag';
 import KitImage from '../../components/kit/KitImage';
@@ -61,7 +61,7 @@ export function StepWelcome({ d, game }: { d: NewGameDraft; game: Game | null })
       <section className="ng-panel ng-welcome-hero ng-clubband" style={clubBandVars(club.colors.primary, club.colors.secondary)}>
         <div className="ng-wh-bg" aria-hidden><span className="ng-wh-mark"><ClubCrest club={club} size={560} /></span></div>
         <div className="ng-welcome-mgr">
-          <PlayerAvatar player={{ ...face, age: ageAtStart(d) }} size={64} staff year={d.startYear} />
+          <PlayerAvatar player={{ ...face, age: ageAtStart(d) }} image={draftFaceImage(d)} size={64} staff year={d.startYear} />
           <span><b>{fullName(d)}</b><small>{ageAtStart(d)} Jahre · {d.nationality}</small></span>
         </div>
         <span className="ng-wh-crest"><ClubCrest club={club} size={190} /></span>

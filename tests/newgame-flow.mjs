@@ -1,16 +1,25 @@
 // Gemeinsamer Ablauf „Neues Spiel“ für die Oberflächentests (Spielstart 11/2026:
-// Charakter · Realismus · Epoche · Land · Verein · (Nationalteam) · Feinschliff · Anpfiff).
+// Epoche · Charakter · Realismus · Land · Verein · (Nationalteam) · Feinschliff · Anpfiff).
 //   startNewGame(page, { name, clubIndex, league, speed, shots, keepBriefing, career, year, national, nationalOnly, country, realism, legends })
 //   nationalOnly = true → Einstieg „Nur Nationaltrainer“ (ohne Verein), Nation aus `national` (Standard NED)
 //   country = Ländercode (z. B. 'gdr' für die DDR, 'eng') → im Schritt Land wählen
 //   national = Kürzel (z. B. 'NED') → „Zusätzlich Nationaltrainer“ an + Nation wählen
 //   realism = 'historic' | 'standard' | 'free'; legends = false schaltet Starspieler im Feinschliff aus
+//   ironman = true → Spielmodus Ironman im Schritt Epoche (game/ironman.ts)
 //   speed = Spieltempo für den Test (im Assistenten nicht wählbar → window.__FM_NEWGAME_SPEED__)
 export const NG_NEXT = '.ng-foot button:has-text("Weiter")';
 
-/** Schritt 1 (Charakter) ausfüllen und weiter. */
+/** Schritt 1 (Epoche): optional Startjahr setzen und weiter zum Charakter. */
+export async function pastEpoch(page, year) {
+  await page.waitForSelector('.ng-epoch');
+  if (year) await page.locator('.ng-year-range').fill(String(year));
+  await page.click(NG_NEXT);
+}
+
+/** Schritt 2 (Charakter) ausfüllen (vorher Startjahr-Schritt mit `pastEpoch` verlassen). */
 export async function fillCharacter(page, name = 'Test') {
   await page.waitForSelector('.ng-root');
+  await page.waitForSelector('.ng-field input[placeholder*="Max"]');
   await page.fill('.ng-field input[placeholder*="Max"]', name);
   await page.fill('.ng-field input[placeholder*="Mustermann"]', 'Tester');
 }
@@ -21,19 +30,20 @@ export async function startNewGame(page, opts = {}) {
   const shot = async (n) => { if (!shots) return; await page.waitForTimeout(450); await shots(n); };
   await page.evaluate((s) => { window.__FM_NEWGAME_SPEED__ = s; }, Number(speed));
   await page.click('text=Neues Spiel');
-  // 1) Charakter
-  await fillCharacter(page, name);
-  await shot('1_charakter');
-  await next();
-  // 2) Realismus
-  await page.waitForSelector('.ng-rcards');
-  if (opts.realism) await page.click(`.ng-rcard[data-realism="${opts.realism}"]`);
-  await shot('2_realismus');
-  await next();
-  // 3) Epoche
+  // 1) Epoche (Startjahr zuerst, Wunsch Pascal 8.12.2026)
   await page.waitForSelector('.ng-epoch');
   if (year) await page.locator('.ng-year-range').fill(String(year));
-  await shot('3_epoche');
+  if (opts.ironman) await page.click('[data-ironman="on"]');
+  await shot('1_epoche');
+  await next();
+  // 2) Charakter
+  await fillCharacter(page, name);
+  await shot('2_charakter');
+  await next();
+  // 3) Realismus
+  await page.waitForSelector('.ng-rcards');
+  if (opts.realism) await page.click(`.ng-rcard[data-realism="${opts.realism}"]`);
+  await shot('3_realismus');
   await next();
   // 4) Land
   await page.waitForSelector('.ng-clist');

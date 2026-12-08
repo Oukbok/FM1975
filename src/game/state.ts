@@ -59,6 +59,8 @@ export interface Game {
   difficulty: Difficulty;
   /** Entwicklung der anderen Vereine: frei (off) oder an der echten Geschichte orientiert (game/historicSteer.ts); fehlt = off. */
   historyMode?: import('./historicSteer').HistoryMode;
+  /** Ironman (game/ironman.ts): ein Spielstand, kein Neuladen; fehlt = normales Spiel. */
+  ironman?: import('./ironman').IronmanState;
   /** Entwicklung der Ligen: Ligaruf je Land frei oder historisch gelenkt (game/leagueRepGame.ts); fehlt = bisheriges Landesniveau. */
   leagueRepMode?: import('../engine/leagueRep').LeagueRepMode;
   /** Realismus beim Spielstart (game/realism.ts: historic/standard/free) – gemeinsame Schnittstelle für alle Lenkungen; fehlt = aus historyMode/leagueRepMode abgeleitet (`realismOf`). */

@@ -23,7 +23,7 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   );
 }
 
-export function GameOverScreen({ g, onExit, onLoad }: { g: Game; onExit: () => void; onLoad: (slot: string) => unknown }) {
+export function GameOverScreen({ g, onExit, onLoad, ironman = false }: { g: Game; onExit: () => void; onLoad: (slot: string) => unknown; ironman?: boolean }) {
   const [busy, run] = useBusy(); // Laden gesperrt, bis das Spiel geladen ist
   const o = g.over;
   if (!o) return null;
@@ -68,11 +68,16 @@ export function GameOverScreen({ g, onExit, onLoad }: { g: Game; onExit: () => v
         </div>
 
         <footer className="go-foot">
+          {ironman ? (
+            // Ironman (game/ironman.ts): kein Zurück zu einem älteren Stand.
+            <span className="go-hint">Ironman: Diese Amtszeit ist abgeschlossen. Es gibt keinen älteren Spielstand.</span>
+          ) : (<>
           <span className="go-hint">{last ? `Letzter Spielstand: ${last.name}` : 'Kein gespeicherter Spielstand vorhanden.'}</span>
           <button type="button" className="go-btn" disabled={!last || busy !== null} aria-busy={busy !== null}
             onClick={() => { if (last) void run(last.slot, () => onLoad(last.slot)); }}>
             {busy ? <><span className="ld-spin" aria-hidden /> Lädt …</> : 'Letzten Spielstand laden'}
           </button>
+          </>)}
           <button type="button" className="go-btn primary" onClick={onExit}>Hauptmenü</button>
         </footer>
       </div>
