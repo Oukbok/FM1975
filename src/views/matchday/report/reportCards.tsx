@@ -66,11 +66,11 @@ export function GoalCards({ g, m, year, clubs, shots }: { g: Game; m: Match; yea
   if (!goals.length) {
     const pic = pressPhoto(year, ['abpfiff'], `${m.id}|nil`);
     return (
-      <div className="mrs-gc nil">
+      <div className="mrs-gcs"><div className="mrs-gc nil">
         <div className="mrs-gc-ph" style={pic ? { backgroundImage: `url(${pic})` } : undefined}><b>0:0</b></div>
         <div className="mrs-gc-tx"><div><div className="mrs-gc-w">Keine Tore</div>
           <div className="mrs-gc-h">{shots[0] + shots[1]} Torschüsse, keiner fand den Weg ins Netz.</div></div></div>
-      </div>
+      </div></div>
     );
   }
   const used = new Set<string>();
@@ -84,12 +84,12 @@ export function GoalCards({ g, m, year, clubs, shots }: { g: Game; m: Match; yea
     return { e, pic };
   });
   return (
-    <div ref={wheelRef} className={`mrs-gcs ${cards.length > 3 ? 'many' : ''}`} style={{ ['--n' as string]: Math.min(3, cards.length) }}>
+    <div ref={wheelRef} className={`mrs-gcs ${cards.length > 3 ? 'many' : ''}`} >
       {cards.map(({ e, pic }) => {
         const club = clubs[e.clubId];
         const p = e.playerId ? g.players[e.playerId] ?? g.youthPlayers?.[e.playerId] : null;
         return (
-          <div key={e.id} className={`mrs-gc ${cards.length === 1 ? 'wide' : ''} ${e.clubId === g.managedClubId ? 'mine' : ''}`}>
+          <div key={e.id} className={`mrs-gc ${e.clubId === g.managedClubId ? 'mine' : ''}`}>
             <div className="mrs-gc-ph" style={pic ? { backgroundImage: `url(${pic})` } : undefined}>
               <b>{minLabel(e)}</b>{e.scoreAfter && <em>{e.scoreAfter.home}:{e.scoreAfter.away}</em>}
             </div>
