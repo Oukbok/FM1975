@@ -117,6 +117,7 @@ function fresh(date = '1975-07-10'): Game {
   const base = staff[0];
   g.calendar.currentDate = '2020-09-01';
   staff.push({ ...base, id: 'st_test_da', roleId: 'datenanalyst', name: 'Test Daten' });
+  for (const id of opp.playerIds) { const p = g.players[id]; if (p?.seasonStats) { p.seasonStats.appearances = 12; p.seasonStats.goals = 3; } }
   const r3 = buildOppReport(g, opp.id)!;
   ok(r3.tier === 3 && r3.danger.length === 3 && !!r3.numbers?.length && !!r3.advice?.length && r3.formation.sure, `2020 mit Datenanalyst: ${r3.title}, ${r3.numbers!.map((n) => `${n.k} ${n.v}`).join(', ')}`);
   ok(r3.danger.every((d) => !!d.stat), 'Datenbericht: Saisonwerte je Spieler');
