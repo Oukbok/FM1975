@@ -1333,6 +1333,8 @@
 [data-fs] .co-wd { font-size: var(--fs-s); }
 [data-fs] .co-day { font-size: 34px; }
 [data-fs] .co-mon { font-size: var(--fs-xs); }
+[data-fs] .co-round { font-size: var(--fs-xs); }
+[data-fs] .co-ev .co-round { font-size: var(--fs-s); }
 [data-fs] .co-opp { font-size: var(--fs-s); }
 [data-fs] .co-sub { font-size: var(--fs-xs); }
 [data-fs] .co-res { font-size: var(--fs-m); }

@@ -66,7 +66,8 @@ const resultOf = (m: Match | null | undefined): string | undefined => {
 
 /** Alle Ereignisse je Datum (wichtigstes zuerst) – Quelle für Kalender-Overlay, Kalenderseite und Termine. */
 export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
-  const full = (id: string) => g.clubs[id]?.name ?? id;
+  // Name auch für Auslands-/Kontinentalvereine (Weltpokal, Klub-WM), nie die rohe ID.
+  const full = (id: string) => g.clubs[id]?.name ?? compClubName(g, id, g.season);
   const me = g.managedClubId;
   const pdTier = g.leagues?.playerDivision?.tier ?? 1;
   const ligaShape = leagueTrophyShape(pdTier > 100 ? pdTier - 100 : pdTier, pdTier > 100) ?? undefined;
@@ -74,7 +75,7 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
   const byDate = new Map<string, StripEvent[]>();
   const consider = (e: StripEvent) => {
     const list = byDate.get(e.date);
-    // Gleicher Termin ohne Verein (z. B. „Spieltag 16“ je Ligaspiel eines Kalendereintrags) nur einmal.
+    // Gleicher Termin ohne Verein (z. B. „16. Spieltag“ je Ligaspiel eines Kalendereintrags) nur einmal.
     if (list?.some((x) => x.line === e.line && !x.clubId && !e.clubId)) return;
     if (list) list.push(e); else byDate.set(e.date, [e]);
   };
@@ -93,7 +94,7 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
           // nicht als ganzer Spieltag – sonst sieht der Tag wie ein Spieltag ohne eigenes Spiel aus.
           consider({ date: ev.date, icon: 'schedule', line: `Nachholspiel: ${full(m.homeClubId)} – ${full(m.awayClubId)}`, accent: undefined, isMatch: false, prio: 35, screen: 'fixtures', kind: 'Liga', comp: `Liga · ${m.matchday}. Spieltag (Nachholspiel)`, result: resultOf(m), trophy: ligaShape });
         } else if (m) {
-          consider({ date: ev.date, icon: 'schedule', line: `Spieltag ${m.matchday}`, accent: undefined, isMatch: false, prio: 40, screen: 'table', kind: 'Liga', trophy: ligaShape });
+          consider({ date: ev.date, icon: 'schedule', line: `${m.matchday}. Spieltag`, accent: undefined, isMatch: false, prio: 40, screen: 'table', kind: 'Liga', trophy: ligaShape });
         }
         break;
       }
@@ -102,7 +103,10 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
         const fx = ownFixtureOn(g, ev);
         // Relegation ohne eigenen Verein: ein Termin-Hinweis wie ein Spieltag (game/relegationHome.ts).
         if ((!fx || !fx.opp) && ev.matchId?.startsWith('rl_') && !ev.processed) { consider({ date: ev.date, icon: 'schedule', line: ev.title, accent: undefined, isMatch: false, prio: 38, screen: 'table', kind: 'Liga' }); break; }
-        if (!fx || !fx.opp) break;
+        if (!fx) break;
+        const icTro = ev.matchId?.startsWith('rl_') ? undefined : ev.matchId?.startsWith('ic_') ? 'welt' as const : 'pokal' as const;
+        // Gegner steht noch nicht fest (Sieger eines früheren Spiels): Termin trotzdem schon zeigen.
+        if (!fx.opp) { consider({ date: ev.date, icon: 'trophy', line: 'Gegner offen', accent: 'gold', isMatch: true, prio: 96, home: fx.home, comp: fx.comp, screen: ev.matchId?.startsWith('ic_') ? 'international' : 'supercup', kind: 'Pokal', trophy: icTro }); break; }
         consider({ date: ev.date, icon: 'trophy', line: `${full(fx.opp)} (${fx.home ? 'H' : 'A'})`, accent: 'gold', isMatch: true, prio: 96, clubId: fx.opp, home: fx.home, comp: fx.comp, result: resultOf(fx.match), screen: ev.matchId?.startsWith('ic_') ? 'international' : ev.matchId?.startsWith('rl_') ? 'table' : 'supercup', kind: ev.matchId?.startsWith('rl_') ? 'Liga' : 'Pokal', trophy: ev.matchId?.startsWith('rl_') ? undefined : ev.matchId?.startsWith('ic_') ? 'welt' : 'pokal' });
         break;
       }

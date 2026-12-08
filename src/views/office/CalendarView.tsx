@@ -122,7 +122,7 @@ export function CalendarView({ g, onChange, onGoto }: { g: Game; onChange: () =>
   const ligaLabel = leagueName(homeCountryOf(g), clubTier(club));
   // Planung (rechte Spalte + Popup): Trainingslager-Fenster, Tage im Popup-Kalender.
   const camps = campWindows(g);
-  const matchDays = [...dayEvents].flatMap(([d, list]) => { const m = list.find((e) => e.isMatch && e.clubId); return m ? [{ date: d, label: m.line.replace(/s*([HA])$/, '') }] : []; })
+  const matchDays = [...dayEvents].flatMap(([d, list]) => { const m = list.find((e) => e.isMatch); return m ? [{ date: d, label: m.line.replace(/\s*\([HA]\)$/, '') }] : []; })
     .sort((x, y) => x.date.localeCompare(y.date));
   const matchOn = new Map(matchDays.map((m) => [m.date, m.label]));
   const dayInfo = (iso: string) => ({ blocked: blocked.get(iso) ?? (matchOn.has(iso) ? 'Spiel' : undefined), match: matchOn.get(iso) });
