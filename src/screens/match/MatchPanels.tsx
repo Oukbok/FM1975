@@ -42,7 +42,7 @@ export function StatsPanel({ sim, seq }: { sim: MatchSim; seq?: number }) {
   const add = (label: string, h: number, a: number, fmt: (v: number) => string = (v) => String(Math.round(v))) =>
     rows.push([label, fmt(h), fmt(a), h, a]);
   add('Tore', goals[0], goals[1]);
-  if (av.xg) add('Expected Goals', H.xg, A.xg, (v) => v.toFixed(2).replace('.', ','));
+  if (av.xg) add('xGoals', H.xg, A.xg, (v) => v.toFixed(2).replace('.', ','));
   if (av.possession) add('Ballbesitz', pct(H.possession, possT), pct(A.possession, possT), (v) => `${v} %`);
   add('Torschüsse', H.shots, A.shots);
   if (av.shotsOnTarget) add('Aufs Tor', H.shotsOnTarget, A.shotsOnTarget);

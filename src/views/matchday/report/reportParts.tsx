@@ -36,7 +36,7 @@ export function StatTable({ r, hs, as, av, colors }: { r: MatchResultExt; hs?: T
   const rows: [string, string, string, number, number][] = [];
   const add = (l: string, h: number, a: number, f: (v: number) => string = (v) => String(v)) => rows.push([l, f(h), f(a), h, a]);
   const pct = (x: number, y: number) => (y > 0 ? Math.round((x / y) * 100) : 0);
-  if (hs && as && av.xg) add('Expected Goals', hs.xg, as.xg, (v) => v.toFixed(2).replace('.', ','));
+  if (hs && as && av.xg) add('xGoals', hs.xg, as.xg, (v) => v.toFixed(2).replace('.', ','));
   if (av.possession) add('Ballbesitz', r.homePossession, 100 - r.homePossession, (v) => `${v} %`);
   add('Torschüsse', r.homeShots, r.awayShots);
   if (av.shotsOnTarget) add('Aufs Tor', r.homeShotsOnTarget, r.awayShotsOnTarget);

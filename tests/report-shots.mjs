@@ -24,6 +24,19 @@ else { await page.goto(url()); await startNewGame(page); }
 
 const shot = (n) => page.screenshot({ path: `${outDir}/${n}.png` });
 const size = async () => page.locator('.mrs').first().evaluate((el) => `${Math.round(el.getBoundingClientRect().width)}×${Math.round(el.getBoundingClientRect().height)}`);
+/** Ticker | Tabelle am Raster der Torkarten (Wunsch Pascal 12/2026): Lücke = Kartenlücke, Tabelle beginnt an der 3. Kartenspalte. */
+const alignTable = () => page.evaluate(() => {
+  const q = (s) => document.querySelector(s)?.getBoundingClientRect();
+  const goals = q('.mrs-goals'), tk = q('.mrs-feed .tm-ticker'), tb = q('.mrs-feed .mrs-table');
+  if (!goals || !tk || !tb) return { msg: 'keine Tabelle', bad: false };
+  const cards = [...document.querySelectorAll('.mrs-gcs > .mrs-gc')].map((e) => e.getBoundingClientRect());
+  const gap = tb.left - tk.right;
+  const cardGap = cards.length > 1 && cards[0].width < goals.width / 2 ? cards[1].left - cards[0].right : gap;
+  const cw = (goals.width - 2 * cardGap) / 3;
+  const want = goals.left + 2 * (cw + cardGap);
+  const d = Math.max(Math.abs(tb.left - want), Math.abs(gap - cardGap), Math.abs(tb.right - goals.right));
+  return { msg: `Tabelle links ${tb.left.toFixed(1)} (soll ${want.toFixed(1)}), Lücke ${gap.toFixed(1)} / Karten ${cardGap.toFixed(1)}`, bad: d > 1.5 };
+});
 /** Bericht eines gespielten Spiels aus Aufstellung › Spielplan öffnen (nth = welcher „Bericht“). */
 async function fromFixtures(name, nth = 0) {
   await page.keyboard.press('Escape').catch(() => {});
@@ -65,6 +78,9 @@ for (const [w, h] of [[3840, 2160], [1366, 768], [1920, 1080]]) {
   const bad = await faceClips(page, '.mrs');
   console.log(`Köpfe ${w}×${h}: ${bad.length ? bad.join('; ') : 'nicht abgeschnitten'}`);
   if (bad.length) errors.push(`Kopf abgeschnitten ${w}×${h}: ${bad.join('; ')}`);
+  const al = await alignTable();
+  console.log(`Raster Ticker|Tabelle ${w}×${h}: ${al.msg}`);
+  if (al.bad) errors.push(`Tabelle nicht am Kartenraster ${w}×${h}: ${al.msg}`);
   if (w !== 1920) await page.locator('.mrs-potm').screenshot({ path: `${outDir}/01_potm_${w}.png` });
 }
 await page.locator('.mrs-potm').screenshot({ path: `${outDir}/01_potm_1920.png` });

@@ -48,7 +48,7 @@ export const ERA_RULES: EraRule[] = [
   { re: /Gegenpressing|Umschaltmoment|Umschaltspiel/, from: 2005, skip: ['brief'], label: 'Gegenpressing' },
   { re: /Halbr[aä]um|zwischen den Linien|falsche Neun|Restverteidigung|Doppelsechs|Box-to-Box/, from: 2008, skip: ['brief'], label: 'moderne Taktik' },
   { re: /\bpress(t|en|ing)\b|Pressing/, from: 1987, skip: ['brief'], label: 'Pressing' },
-  { re: /Expected Goals|\bxG\b|Torwahrscheinlichkeit|Datenanalyst/, from: 2012, skip: ['brief'], label: 'Datenanalyse' },
+  { re: /Expected Goals|xGoals|\bxG\b|Torwahrscheinlichkeit|Datenanalyst/, from: 2012, skip: ['brief'], label: 'Datenanalyse' },
   { re: /Rückpassregel/, from: 1992, skip: ['brief'], label: 'Rückpassregel' },
   { re: /Golden Goal/, from: 1996, to: 2004, skip: ['brief'], label: 'Golden Goal' },
   { re: /Bosman/, from: 1995, skip: ['brief'], label: 'Bosman' },
