@@ -458,6 +458,11 @@
 @media (prefers-reduced-motion: reduce) {
   .st-img, .st-glow i, .st-haze { animation: none; }
 }
+/* Safari/iPhone (ui/DisplayFrame.tsx `prefersZoomFrame`): großflächige Dauer-Animationen ruhen –
+   jede bewegte Ebene belegt dort einen eigenen Puffer in voller Größe × Pixeldichte (Absturz 9.12.2026). */
+html.wk-frame .st-img, html.wk-frame .st-glow i, html.wk-frame .st-haze,
+html.wk-frame .gl-fog b, html.wk-frame .dr-beam, html.wk-frame .ih-beam,
+html.wk-frame .ng-wh-bg::after { animation: none; }
 /* Versionsnummer + Build-Kennung (engine/appVersion.ts); Desktop: Knopf zum Spielstand-Ordner */
 .st-version { position: absolute; z-index: 3; left: 96px; bottom: 10px; display: flex; align-items: center; gap: 12px; font-size: var(--fs-s); font-weight: 600; letter-spacing: 0.5px; color: var(--st-muted); }
 .st-version button { font: inherit; color: var(--st-muted); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }

@@ -107,13 +107,16 @@ export function DisplayFrame({ resolution, uiScale, fontLift, children }: {
   // sie ändert die Proportionen; styles/34-compact-fonts.css (erzeugt von scripts/compact-fonts.mjs).
   const fs = fontLift && fit * DESIGN_ZOOM < FONT_LIFT_BELOW ? 'lift' : undefined;
 
+  // Safari/iPhone (WebKit): erst per `zoom` auf 2560 × 1440 CSS-px, dann `scale()` – WebKit zeichnet
+  // eine per Transform verkleinerte Fläche in voller Größe (× Pixeldichte), das iPhone beendet die Seite.
+  const zoomed = useZoomFrame();
   return (
-    <div className="display-outer">
+    <div className={zoomed ? 'display-outer display-zoom' : 'display-outer'}>
       <div
         data-ui={ui}
         data-fs={fs}
         className="display-inner"
-        style={{
+        style={zoomed ? { width: box.w, height: box.h, zoom: FRAME_ZOOM, transform: `scale(${fit / FRAME_ZOOM})` } : {
           width: box.w,
           height: box.h,
           transform: `translate(-50%, -50%) scale(${fit})`,
@@ -125,6 +128,44 @@ export function DisplayFrame({ resolution, uiScale, fontLift, children }: {
       </div>
     </div>
   );
+}
+
+/**
+ * Ob der Rahmen über `zoom` statt `transform: scale()` verkleinert (Absturz iPhone 9.12.2026).
+ * WebKit-Browser (Safari, jeder Browser auf iPhone/iPad) rastern eine eigene Ebene in ihrer
+ * ungezoomten Größe: 3840 × 2160 CSS-px × Pixeldichte 3 ≈ 300 MB je Puffer – der Tab stürzt
+ * schon im Hauptmenü ab (gemessen mit WebKitGTK, Pixeldichte 3: 3,6 GB). Mit `zoom` ist die Fläche
+ * nur noch 2560 × 1440 groß (Faktor 2,25 weniger), dazu ruhen dort die Dauer-Animationen
+ * (`html.wk-frame`, styles 02-startmenu.css). Chromium/Electron
+ * rastern Transform-Ebenen verkleinert und behalten `scale()` (unverändertes Verhalten).
+ * Zum Testen erzwingbar: localStorage `fm1975_frame_zoom` = '1' bzw. '0'.
+ */
+export function prefersZoomFrame(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  try {
+    const f = localStorage.getItem('fm1975_frame_zoom');
+    if (f === '1') return true;
+    if (f === '0') return false;
+  } catch { /* ohne Speicher: Browser entscheidet */ }
+  const ua = navigator.userAgent;
+  return /AppleWebKit/i.test(ua) && !/(Chrome|Chromium|Edg|OPR)\//.test(ua);
+}
+
+/**
+ * Anteil der Verkleinerung über `zoom` (Rest per `scale()`). 2/3 × DESIGN_ZOOM 1,5 = 1: Schrift
+ * kommt nie unter ihre angegebene Größe – Safari hebt per `zoom` verkleinerte Schrift sonst auf
+ * mindestens 9 px an (Mindestschrift), und die Seiten würden umbrechen.
+ */
+export const FRAME_ZOOM = 1 / DESIGN_ZOOM;
+
+let zoomFrame: boolean | null = null;
+/** Einmal je Sitzung entschieden (`prefersZoomFrame`). */
+export function useZoomFrame(): boolean {
+  if (zoomFrame === null) {
+    zoomFrame = prefersZoomFrame();
+    if (zoomFrame) document.documentElement.classList.add('wk-frame');
+  }
+  return zoomFrame;
 }
 
 /** Unter diesem Maßstab (Bildschirm-Pixel je CSS-Pixel) hebt die Einstellung `fontLift` kleine Schrift an. */

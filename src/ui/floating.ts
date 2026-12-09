@@ -8,6 +8,16 @@
 // Bildschirm-Pixeln und hält sie im sichtbaren Bereich.
 // =============================================================================
 
+/** Maßstab des Rahmens (Fit), egal ob über `zoom` oder `transform` gesetzt. */
+export function frameFit(inner: Element | null): number {
+  if (!inner) return 1;
+  const cs = getComputedStyle(inner);
+  const z = parseFloat(cs.zoom || '1') || 1;
+  const t = cs.transform;
+  const s = t && t !== 'none' ? new DOMMatrix(t).a || 1 : 1;
+  return z * s;
+}
+
 /** Gesamtfaktor der UI-Skalierung (DisplayFrame-Zoom × Fit-Skalierung), sonst 1. */
 export function uiScale(): number {
   if (typeof document === 'undefined') return 1;
@@ -15,9 +25,7 @@ export function uiScale(): number {
   try {
     const content = document.querySelector('.display-content');
     if (content) s *= parseFloat(getComputedStyle(content).zoom || '1') || 1;
-    const inner = document.querySelector('.display-inner');
-    const t = inner ? getComputedStyle(inner).transform : 'none';
-    if (t && t !== 'none') s *= new DOMMatrix(t).a || 1;
+    s *= frameFit(document.querySelector('.display-inner'));
   } catch { /* ohne Rahmen: 1 */ }
   return s > 0.2 && s < 5 ? s : 1;
 }
