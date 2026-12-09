@@ -144,6 +144,7 @@
     "test:legends": "node scripts/run-ts.mjs tests/legends-test.ts && node scripts/run-ts.mjs tests/star-extra-checks.ts && node tests/legends-ui.mjs",
     "test:careers": "node scripts/run-ts.mjs tests/legend-career-test.ts",
     "test:squads": "node scripts/run-ts.mjs tests/squads-test.ts",
+    "test:realsquads": "node scripts/run-ts.mjs tests/real-squads-test.ts",
     "test:crests": "node scripts/run-ts.mjs tests/ai-crests-test.ts"
   },
   "dependencies": {

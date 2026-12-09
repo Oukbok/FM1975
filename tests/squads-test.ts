@@ -24,7 +24,7 @@ const RATED = BUILTIN_LEGENDS.filter((l) => l.ratings);
     if (!l.career?.length) bad.push(`${l.id}: ohne Laufbahn`);
     else { const e = checkCareer(l.career, l.birth, () => true); if (e.length) bad.push(`${l.id}: ${e[0]}`); }
   }
-  for (const l of RATED) for (const [y, v] of Object.entries(l.ratings!)) if (!/^20\d\d$/.test(y) || v < 30 || v > 99) bad.push(`${l.id}: Stärke ${y}:${v}`);
+  for (const l of RATED) for (const [y, v] of Object.entries(l.ratings!)) if (!/^(19|20)\d\d$/.test(y) || v < 30 || v > 99) bad.push(`${l.id}: Stärke ${y}:${v}`);
   if (bad.length) fail(`${bad.length} ungültige Einträge: ${bad.slice(0, 6).join(' | ')}`);
   else ok(`${SQ.length} Kaderspieler, ${RATED.length - SQ.length} ergänzte Starspieler, Länder, Laufbahnen und Stärken gültig`);
   const l = RATED.find((x) => x.ratings!['2023'] && x.ratings!['2024'])!;

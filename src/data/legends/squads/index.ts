@@ -1,6 +1,8 @@
 // Echte Kader ab 2022 (Wunsch Pascal 12/2026) – Register der Kaderspieler je Land und der Ergänzungen
 // bestehender Starspieler. Format: format.ts. Neue Datei = eine Zeile hier.
-import { squadDef } from './format';
+import { parseRatings, squadDef } from './format';
+import { SQUAD_HIST_LINES } from './hist';
+import { SQUAD_HIST_PATCH_LINES } from './histPatch';
 import type { LegendDef } from '../types';
 import { SQUAD_PATCH_LINES } from './patch';
 import { SQUAD_GERMANY_1 } from './germany-1';
@@ -49,8 +51,15 @@ import { SQUAD_WORLD_7 } from './world-7';
 
 const FILES: string[][] = [SQUAD_GERMANY_1, SQUAD_GERMANY_2, SQUAD_SPAIN_1, SQUAD_SPAIN_2, SQUAD_SPAIN_3, SQUAD_ITALY_1, SQUAD_ITALY_2, SQUAD_FRANCE_1, SQUAD_FRANCE_2, SQUAD_ENGLAND_1, SQUAD_ENGLAND_2, SQUAD_NETHERLANDS, SQUAD_PORTUGAL, SQUAD_BELGIUM, SQUAD_TURKEY, SQUAD_SCOTLAND, SQUAD_AUSTRIA, SQUAD_SWITZERLAND, SQUAD_GREECE, SQUAD_DENMARK, SQUAD_SWEDEN, SQUAD_NORWAY, SQUAD_POLAND, SQUAD_CZECHIA, SQUAD_CROATIA, SQUAD_SERBIA, SQUAD_UKRAINE, SQUAD_ROMANIA, SQUAD_HUNGARY, SQUAD_RUSSIA, SQUAD_BRAZIL_1, SQUAD_BRAZIL_2, SQUAD_ARGENTINA_1, SQUAD_ARGENTINA_2, SQUAD_USA, SQUAD_SAUDI_ARABIA, SQUAD_WORLD_1, SQUAD_WORLD_2, SQUAD_WORLD_3, SQUAD_WORLD_4, SQUAD_WORLD_5, SQUAD_WORLD_6, SQUAD_WORLD_7];
 
-/** Neue Kaderspieler (Starspieler-Format mit `squad: true`). */
-export const SQUAD_LEGENDS: LegendDef[] = FILES.flat().map(squadDef);
+/** Stärke je Saison 1975–2021 für Kaderspieler, die schon ab 2022 im Datensatz stehen (echte Kader der Top-100-Vereine). */
+const HIST_RATINGS: Record<string, string> = Object.fromEntries(SQUAD_HIST_PATCH_LINES.map((l) => [l.slice(0, l.indexOf(';')), l.slice(l.indexOf(';') + 1)]));
+function withHistory(d: LegendDef): LegendDef {
+  const r = HIST_RATINGS[d.id] ? parseRatings(HIST_RATINGS[d.id]) : undefined;
+  return r ? { ...d, ratings: { ...r, ...(d.ratings ?? {}) } } : d;
+}
+
+/** Neue Kaderspieler (Starspieler-Format mit `squad: true`): ab 2022 und echte Kader der Top-100-Vereine 1975–2021. */
+export const SQUAD_LEGENDS: LegendDef[] = FILES.flat().map(squadDef).map(withHistory).concat(SQUAD_HIST_LINES.map(squadDef));
 
 /** Ergänzungen bestehender Starspieler: Kennung → Zeile. */
 export const SQUAD_PATCH: Record<string, string> = Object.fromEntries(SQUAD_PATCH_LINES.map((l) => [l.slice(0, l.indexOf(';')), l]));
