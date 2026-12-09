@@ -241,3 +241,17 @@
    (statt sich am Viewport per 100vh zu orientieren). */
 .display-inner .app-shell,
 .display-inner .menu-bg { min-height: 100%; }
+
+/* Safari/iPhone: Rahmen über `zoom` statt `scale()` verkleinert (ui/DisplayFrame.tsx `prefersZoomFrame`),
+   mittig per Flex statt translate(-50%, -50%). */
+.display-outer.display-zoom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.display-zoom > .display-inner {
+  position: relative;
+  top: auto;
+  left: auto;
+  flex: none;
+}
