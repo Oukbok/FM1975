@@ -36,6 +36,7 @@ import { useCloseOnAction } from '../ui/closeProfiles';
 import { isRetired } from '../game/formerProfile';
 import { useProfilePage } from '../ui/profilePage';
 import { ProfileTalkBar } from '../ui/ProfileTalkBar';
+import { frameFit } from '../ui/floating';
 
 export type Tab = 'extra' | 'general' | 'details' | 'stats' | 'dev' | 'career' | 'contract' | 'role' | 'wishes' | 'report'
   // frühere Reiter (Aufrufer/alte Links) – werden abgebildet
@@ -123,7 +124,7 @@ export default function PlayerModal({ player, club, squad, today, season, onClos
     const inner = document.querySelector('.display-inner') as HTMLElement | null;
     const content = document.querySelector('.display-content') as HTMLElement | null;
     if (!inner || !content || !inner.offsetWidth) return;
-    const fit = inner.getBoundingClientRect().width / inner.offsetWidth;
+    const fit = frameFit(inner);
     const z = parseFloat(getComputedStyle(content).zoom || '1') || 1;
     if (fit > 0) setZoom(fit * z);
   }, []);
