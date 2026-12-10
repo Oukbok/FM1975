@@ -163,7 +163,8 @@ for (const l of LEGENDS) {
   const car = stationAt(l.career, careerCutoff(g));
   if (!car && age <= 18 && at.land !== home) { wrong++; fail(`${l.id}: Jugend nicht im Heimatland (${at.land})`); }
   if (age <= 18 && !at.youth && !(car && !car.youth)) fail(`${l.id}: mit ${age} nicht in der Jugend`);
-  if (home && EAST_OPEN[home] && at.land !== home) { east++; fail(`${l.id}: Ostblock-Spieler 1975 in ${at.land}`); }
+  // Mit echter Laufbahn gilt die echte Station (Emigranten wie ein Ungar 1975 im Westen gab es wirklich).
+  if (home && EAST_OPEN[home] && at.land !== home && !car) { east++; fail(`${l.id}: Ostblock-Spieler 1975 in ${at.land}`); }
   if (home && at.land !== home) abroadStart++;
 }
 const legs0 = legendIds(g);
@@ -210,7 +211,7 @@ if (homeCnt > 30) fail(`zu viele Starspieler in der Spielerliga beim Start (${ho
       const age = y - Number(def.birth.slice(0, 4));
       const at = whereOf(g5, v, wm);
       const home = worldKeyOf(def.country, y);
-      if (home && at && EAST_OPEN[home] != null && y < EAST_OPEN[home] && at.land !== home) { eastW++; if (eastW < 4) fail(`${k}: ${y} vor der Öffnung in ${at.land}`); }
+      if (home && at && EAST_OPEN[home] != null && y < EAST_OPEN[home] && at.land !== home && !def.career?.length) { eastW++; if (eastW < 4) fail(`${k}: ${y} vor der Öffnung in ${at.land}`); }
       if (before.has(k) && before.get(k) !== '~') continue;
       if (!at) { bad++; fail(`${k}: ${y} erschienen, aber nicht zu finden`); continue; }
       if (!home) { overseas++; if (at.land === '?' || age < 18) { bad++; fail(`${k}: aus Übersee mit ${age} nach ${at.land}`); } continue; }
