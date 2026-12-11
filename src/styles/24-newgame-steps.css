@@ -261,6 +261,7 @@
 .ng-diffs { display: flex; flex-direction: column; gap: 10px; }
 /* Hallenturniere (Entweder-oder im Look „Formular“: Kreis vor dem Text, game/indoorMode.ts) */
 .ng-indoor { display: flex; flex-direction: column; gap: 14px; padding: 0 2px; }
+.ng-indoor-lead { margin: -6px 0 14px; }
 .ng-root .rad.ng-indoor-opt { align-items: flex-start; white-space: normal; text-align: left; min-height: 0; padding: 2px; font-size: 19px; gap: 14px; }
 .ng-root .rad.ng-indoor-opt::before { margin-top: 0.1em; }
 .ng-indoor-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
