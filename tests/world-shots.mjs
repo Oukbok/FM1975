@@ -28,19 +28,18 @@ const next = () => page.click('.ng-foot button:has-text("Weiter")');
 
 await page.evaluate(() => { window.__FM_NEWGAME_SPEED__ = 300; });
 await page.click('text=Neues Spiel');
-// Charakter → Fähigkeiten → Realismus → Epoche (Reihenfolge 11.12.2026)
+// Epoche: Standard 1975 zeigen, dann 1985 → Charakter → Fähigkeiten → Realismus
+await page.waitForSelector('.ng-epoch');
+await shot('1_epoche_1975');
+await page.click('.ng-stops button:has-text("1985")');
+await shot('2_epoche_1985');
+await next();
 await page.fill('.ng-field input[placeholder*="Max"]', 'Welt');
 await page.fill('.ng-field input[placeholder*="Mustermann"]', 'Tester');
 await next();
 await page.waitForSelector('.ng-skillstep');
 await next();
 await page.waitForSelector('.ng-rcards');
-await next();
-// Epoche: Standard 1975 zeigen, dann 1985.
-await page.waitForSelector('.ng-epoch');
-await shot('1_epoche_1975');
-await page.click('.ng-stops button:has-text("1985")');
-await shot('2_epoche_1985');
 await next();
 // Land: England wählen
 await page.waitForSelector('.ng-clist');

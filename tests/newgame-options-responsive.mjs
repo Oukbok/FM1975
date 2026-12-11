@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
-import { NG_NEXT, fillCharacter, toEpoch, closeBriefing } from './newgame-flow.mjs';
+import { NG_NEXT, fillCharacter, toRealism, closeBriefing } from './newgame-flow.mjs';
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const server = createServer(async (req, res) => {
@@ -31,8 +31,9 @@ for (const year of years) {
   await page.goto(url);
   await page.evaluate(() => { window.__FM_NEWGAME_SPEED__ = 300; });
   await page.click('text=Neues Spiel');
+  await page.waitForSelector('.ng-epoch'); await page.locator('.ng-year-range').fill(year); await page.click(NG_NEXT);
   await fillCharacter(page);
-  await toEpoch(page); await page.locator('.ng-year-range').fill(year); await page.click(NG_NEXT);
+  await toRealism(page); await page.click(NG_NEXT);
   await page.waitForSelector('.ng-clist'); await page.click(NG_NEXT);
   await page.waitForSelector('.ng-clubstep'); await page.click('.ng-league >> nth=0'); await page.click('.ng-club >> nth=0');
   const enter = await lagAfter(page, () => page.click(NG_NEXT));
