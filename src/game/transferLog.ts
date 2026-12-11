@@ -23,6 +23,7 @@ import { hashStr } from '../engine/leagues';
 import type { Player } from '../types';
 import type { Game } from './state';
 import { noteMgrTransfer } from './managerLog';
+import { noteOwnArrival } from './potentialKnowledge';
 import { archiveLoan, archiveTransfer, migrateClubTransfers } from './clubTransfers';
 
 export interface TLEntry {
@@ -169,6 +170,7 @@ export function bindTransferLog(g: Game): void {
     logTransfer(g, p, from, to, fee, date, kind);
     noteMgrTransfer(g, p, from, to, fee, date); // Rekordtransfers deiner Amtszeit (game/managerLog.ts)
     notePermitTransfer(g, p, from, to, date); // Arbeitserlaubnis beim Wechsel ins Land (game/workPermitFacts.ts)
+    noteOwnArrival(g, p, clubIdByName(g, to), kind); // Neuzugang voll bekannt (game/potentialKnowledge.ts)
   });
 }
 

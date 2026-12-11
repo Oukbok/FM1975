@@ -12,11 +12,12 @@ import { decompressFromUTF16 } from 'lz-string';
 import { createNewGame } from '../src/game/newGame';
 import { processDay, HEADLESS_UI } from '../src/game/day';
 import { prepareLoadedGame } from '../src/game/loadMigrations';
-import { recordTransfer } from '../src/engine/history';
+import { recordTransfer, setTransferSink } from '../src/engine/history';
+import { hiddenKnowledge } from '../src/game/hiddenTraits';
 import { CalendarEngine } from '../src/engine/calendar';
 import { startNextSeason } from '../src/game/season';
 import { fullSeasonsSince, scoutRange, updateScoutEstimate, KNOWN_AFTER_SEASONS } from '../src/engine/scouting';
-import { coachKnowledge, refreshOwnEstimates, seasonsAtClub } from '../src/game/potentialKnowledge';
+import { coachKnowledge, isFullyKnown, refreshOwnEstimates, seasonsAtClub } from '../src/game/potentialKnowledge';
 import type { Game } from '../src/game/state';
 import type { Player } from '../src/types';
 
@@ -95,6 +96,22 @@ check(fullSeasonsSince(undefined, 1990) === 0, 'ohne Datum 0');
   const lt3 = own.filter((p) => seasonsAtClub(g, p) < KNOWN_AFTER_SEASONS);
   console.log(`     Spielbeginn ${g.season}: ${own.length} Profis, ${knownStart} genau bekannt, ${lt3.length} mit kürzerer Vereinszeit`);
   check(own.every((p) => seasonsAtClub(g, p) < KNOWN_AFTER_SEASONS || width(p) === 0), 'Spielbeginn: wer schon drei Saisons da ist, ist genau bekannt');
+  check(lt3.length === 0 && own.every((p) => isFullyKnown(g, p) && width(p) === 0 && hiddenKnowledge(g, p) === 1),
+    'Spielbeginn: ganzer Kader voll bekannt (Potenzial genau, verdeckte Werte genau)');
+  // Neuzugang über einen echten Wechsel: sofort voll bekannt (vorher gescoutet).
+  {
+    const src = Object.values(g.clubs).find((c) => c.id !== club.id && c.playerIds.length > 15)!;
+    const nid = src.playerIds.map((id) => g.players[id]).filter((x) => x && !x.isYouth).sort((a, b) => a.age - b.age)[0].id;
+    const n = g.players[nid];
+    src.playerIds = src.playerIds.filter((id) => id !== nid);
+    club.playerIds.push(nid); n.clubId = club.id;
+    recordTransfer(n, src.name, club.name, 0, g.calendar.currentDate);
+    refreshOwnEstimates(g);
+    check(isFullyKnown(g, n) && width(n) === 0 && hiddenKnowledge(g, n) === 1, `Neuzugang ${n.fullName}: sofort voll bekannt`);
+    // zurück zum alten Verein (Testaufbau rückgängig), dort wieder fremd
+    club.playerIds = club.playerIds.filter((id) => id !== nid); src.playerIds.push(nid); n.clubId = src.id;
+    check(!isFullyKnown(g, n), 'abgegebener Spieler gilt nicht mehr als voll bekannt');
+  }
   // Zugang: ein junger Spieler eines anderen Vereins wechselt heute zu uns.
   const other = Object.values(g.clubs).find((c) => c.id !== club.id && c.playerIds.length > 15)!;
   const pid = other.playerIds.map((id) => g.players[id]).filter((p) => p && !p.isYouth && p.age <= 22)
@@ -103,6 +120,7 @@ check(fullSeasonsSince(undefined, 1990) === 0, 'ohne Datum 0');
   other.playerIds = other.playerIds.filter((id) => id !== pid);
   club.playerIds.push(pid);
   p.clubId = club.id;
+  setTransferSink(null); // Jahre-im-Verein-Mechanik prüfen (gilt weiter für Eigengewächse): ohne Neuzugang-Merker
   recordTransfer(p, other.name, club.name, 0, g.calendar.currentDate);
   check(seasonsAtClub(g, p) === 0, `Zugang ${p.fullName}: Zugehörigkeit 0`);
   refreshOwnEstimates(g);

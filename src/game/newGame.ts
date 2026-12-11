@@ -101,7 +101,8 @@ import { startShirtNumbers } from './shirtMigration';
 import { FACE_NAME_VERSION } from './faceNameMigration';
 import { migrateCohesion } from './cohesionGame';
 import { migrateHarmony } from './harmonyGame';
-import { refreshOwnEstimates } from './potentialKnowledge';
+import { markKnown, refreshOwnEstimates } from './potentialKnowledge';
+import { bindTransferLog } from './transferLog';
 import { ensureCountryPools } from '../engine/world';
 import { setCompetitionDate } from '../data/competitions/overrides';
 import { GRADE_SCALE } from './gradesMigration';
@@ -418,6 +419,10 @@ export function createNewGame(opts: NewGameOptions): Game {
   if (opts.nationalSackable === false) g0.nationalSackable = false;
   if (opts.nationalTeam) startNationalJob(g0, opts.nationalTeam);
   if (g0.nationalOnly && opts.nationalTeam) nationalWelcome(g0, opts.nationalTeam);
+  // Kader beim Spielstart voll bekannt, als kenne man den Verein schon länger (Wunsch Pascal 12/2026).
+  const own = g0.clubs[g0.managedClubId];
+  if (own) { markKnown(g0, own.playerIds); refreshOwnEstimates(g0); }
+  bindTransferLog(g0); // Wechsel vor dem ersten Tag (Neuzugänge voll bekannt, Transferprotokoll)
   return g0;
 }
 
