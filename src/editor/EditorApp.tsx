@@ -216,7 +216,7 @@ export default function EditorApp() {
   const body: Record<Sec, ReactNode> = {
     clubs: <ClubsSection {...p} />, world: <WorldSection {...p} />, pool: <PoolSection {...p} />, graphics: <GraphicsSection {...p} />, europe: <EuropeSection {...p} />, competitions: <CompetitionsSection {...p} />,
     changes: <ChangesSection {...p} />, timeline: <TimelineSection {...p} />, leagues: <LeaguesSection {...p} />, facilities: <FacilitiesSection {...p} />,
-    staff: <StaffSection {...p} />, marketing: <MarketingSection {...p} />, names: <NamesSection {...p} />, legends: <LegendsSection {...p} />, photos: <PhotosSection {...p} />, formations: <FormationsSection {...p} />, press: <PressQuestionsSection {...p} />,
+    staff: <StaffSection {...p} />, marketing: <MarketingSection {...p} />, names: <NamesSection {...p} />, legends: <LegendsSection key="star" {...p} rev={ver} kind="star" />, squadPlayers: <LegendsSection key="squad" {...p} rev={ver} kind="squad" />, photos: <PhotosSection {...p} />, formations: <FormationsSection {...p} />, press: <PressQuestionsSection {...p} />,
     economy: <EconomySection {...p} />, history: <HistorySection {...p} />,
     general: <StartSection ds={ds} onChange={onChange} dirty={dirty} issues={issues} onCheck={runCheck} onSave={() => void doSave()} onExport={doExport} onJump={jumpIssue} />,
     home: <HomeSection ds={ds} dirty={dirty} libVer={libVer} onSave={doSave} onSaveAs={doSaveAs} onNew={doNew} onOpen={(d, t) => replace(d, t)}
