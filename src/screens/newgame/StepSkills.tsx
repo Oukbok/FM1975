@@ -28,7 +28,7 @@ export function StepSkills({ d, set }: { d: NewGameDraft; set: (p: Partial<NewGa
             </button>
           ))}
         </div>
-        <p className="ng-note">Die Schwierigkeit legt die Startpunkte fest (im Feinschliff noch änderbar). Jede Fähigkeit beginnt auf Stufe {MGR_BASE}; Stufe {MGR_NEUTRAL} ist neutral, darunter schadet sie, darüber hilft sie. Zum Start reicht ein Punkt bis Stufe {RANK_CAP.start}. Höhere Stufen verdienst du dir im Spiel: mit Erfahrung aus Siegen und mit Meilensteinen, Stufe 10 nur mit großen internationalen Titeln.</p>
+        <p className="ng-note">Alles startet auf Stufe {MGR_BASE}, also unter dem Normalwert {MGR_NEUTRAL} – daher die Abzüge. Zum Start geht es bis Stufe {RANK_CAP.start}, höher nur mit Erfahrung und Erfolgen im Spiel. Freie Punkte verfallen nicht, du verteilst sie später unter Privat › Fähigkeiten.</p>
       </section>
       {MGR_AREAS.map((a) => (
         <section key={a.id} className="ng-panel ng-skill-area">
