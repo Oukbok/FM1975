@@ -23,9 +23,9 @@ import { jobNationFor } from '../game/national/jobNations';
 
 // -----------------------------------------------------------------------------
 // NEUES SPIEL — Spielstart (Wunsch Pascal 11/2026: „Lust auf das Spiel machen“), Schritte:
-//   1. Charakter  2. Fähigkeiten  3. Realismus  4. Epoche  5. Land  6. Verein  (Nationalteam)  7. Feinschliff  8. Anpfiff
-//   (Reihenfolge Wunsch Pascal 11.12.2026; ersetzt „Startjahr zuerst“ vom 8.12.2026.) Der Charakter-Schritt
-//   zeigt Geburtsjahre und Vereine zum vorläufigen Startjahr; `chooseYear` verschiebt das Geburtsjahr
+//   1. Epoche  2. Charakter  3. Fähigkeiten  4. Realismus  5. Land  6. Verein  (Nationalteam)  7. Feinschliff  8. Anpfiff
+//   (Wunsch Pascal 11.12.2026: Startjahr wieder zuerst – Geburtsjahre, Vereine, Länder richten sich danach;
+//   Fähigkeiten direkt nach dem Charakter.) Geht man zurück zur Epoche, verschiebt `chooseYear` das Geburtsjahr
 //   (Alter bleibt) und verwirft Herzens-/„Niemals“-Verein, die es im gewählten Jahr nicht gibt.
 //   Schwierigkeit wählt man schon bei den Fähigkeiten (Startpunkte hängen daran), im Feinschliff erneut änderbar.
 //   Fähigkeiten nur mit Verein: wählt man im Schritt Verein „Nur Nationaltrainer“, fällt der (schon erledigte) Schritt weg –
@@ -42,10 +42,10 @@ type StepDef = { id: StepId; label: string; title: string; lead: string };
 function stepsFor(year: number, national: boolean, career: boolean, natOnly = false): StepDef[] {
   const se = seasonLabelOf(year);
   const all: StepDef[] = [
+    { id: 'epoch', label: 'Epoche', title: 'Wann beginnst du?', lead: 'Jede Zeit hat ihre Regeln. Wähle dein Startjahr.' },
     { id: 'character', label: 'Charakter', title: 'Wer bist du?', lead: 'Name, Herkunft, Gesicht und Werdegang – so kennt dich die Fußballwelt.' },
     { id: 'skills', label: 'Fähigkeiten', title: 'Was kannst du?', lead: 'Verteile deine Startpunkte. Wie viele du hast, hängt vom Schwierigkeitsgrad ab.' },
     { id: 'realism', label: 'Realismus', title: 'Wie viel Geschichte?', lead: 'Soll die Welt der echten Geschichte folgen – oder schreibst du sie neu?' },
-    { id: 'epoch', label: 'Epoche', title: 'Wann beginnst du?', lead: 'Jede Zeit hat ihre Regeln. Wähle dein Startjahr.' },
     { id: 'country', label: 'Land', title: 'Wo beginnst du?', lead: `Dein Heimatland bekommt volle Kader. Alle anderen Länder spielen ${se} im Hintergrund mit.` },
     natOnly ? { id: 'club', label: 'Einstieg', title: 'Dein Einstieg', lead: 'Ein Verein, die Karriere von unten – oder nur die Nationalmannschaft.' } : { id: 'club', label: career ? 'Angebote' : 'Verein', title: career ? 'Deine Angebote' : 'Dein Verein', lead: career ? 'Noch kennt dich keiner. Drei Vereine trauen dir den Job zu.' : 'Bei welchem Verein schreibst du Geschichte?' },
     { id: 'nation', label: 'Nationalteam', title: 'Deine Nationalmannschaft', lead: natOnly ? `Welches Land betreust du? Rang und Stärke Stand Sommer ${year}.` : `Welches Land betreust du neben deinem Verein? Rang und Stärke Stand Sommer ${year}.` },
@@ -67,7 +67,7 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
   onStart: (o: NewGameOptions, prebuilt?: Game) => void;
   onSettings?: (s: AppSettings) => void;
 }) {
-  const [stepId, setStepId] = useState<StepId>('character');
+  const [stepId, setStepId] = useState<StepId>('epoch');
   const [d, setD] = useState<NewGameDraft>(() => {
     const ds0 = activeDatasetIdCached();
     applyDataset(cachedDataset(ds0));
@@ -97,7 +97,7 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
   };
   const chooseYear = (y: number) => {
     const cc = playableCountries(y).includes(d.country) ? d.country : 'ger';
-    // Herzens-/„Niemals“-Verein nur behalten, wenn es den Verein im neuen Startjahr gibt (Charakter-Schritt liegt vor der Epoche).
+    // Herzens-/„Niemals“-Verein nur behalten, wenn es den Verein im neuen Startjahr gibt (Rückweg aus dem Charakter).
     const ids = d.favoriteClubId || d.avoidClubId ? new Set(allPreviewClubs(y).map((c) => c.id)) : null;
     const keep = (id: string) => (id && ids?.has(id) ? id : '');
     set({ startYear: y, birthYear: d.birthYear + (y - d.startYear), favoriteClubId: keep(d.favoriteClubId), avoidClubId: keep(d.avoidClubId), country: cc, ...clubFor(d.mode, cc, y, keep(d.avoidClubId)), nationalTeam: jobNationFor(d.nationalTeam, y, 'GER') });
