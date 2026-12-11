@@ -48,7 +48,7 @@ export const MGR_TEXT: Record<MgrSkill, string> = {
   taktik: 'Wie schnell die Mannschaft eine Taktik verinnerlicht (Eingespieltheit).',
   fuehrung: 'Erfolg in Spielergesprächen, Moral nach Niederlagen.',
   jugend: 'Potenzial der neuen Jahrgänge in der Jugendakademie.',
-  verhandlung: 'Ablösesummen beim Kauf und Gehaltsforderungen der Spieler.',
+  verhandlung: 'Ablöse, die andere Vereine verlangen, wenn du kaufst, und Gehaltsforderungen in Vertragsgesprächen. Verkäufe sind nicht betroffen.',
   marketing: 'Einnahmen aus Sponsoren, Werbung, Fanartikeln und Vermarktung.',
 };
 
@@ -95,7 +95,7 @@ export function effectLine(k: MgrSkill, level: number): string {
     case 'taktik': return `${pct(f)} Tempo der Eingespieltheit`;
     case 'fuehrung': return `${num(f * 100)} Pp. Gesprächserfolg, ${pct(-0.35 * s)} Moralverlust nach Niederlagen`;
     case 'jugend': return `${num(f)} Potenzial je neuem Jugendspieler`;
-    case 'verhandlung': return `${pct(-f)} Ablöse, ${pct(-0.08 * s)} Gehaltsforderungen`;
+    case 'verhandlung': return `Beim Kauf ${pct(-f)} Ablöse, ${pct(-0.08 * s)} Gehaltsforderungen (${s > 0 ? 'du zahlst weniger' : 'du zahlst mehr'})`;
     case 'marketing': return `${pct(f)} Erlöse aus Sponsoren, Werbung, Fanartikeln`;
   }
 }
