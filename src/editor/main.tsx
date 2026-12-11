@@ -25,6 +25,7 @@ import './styles/leagues.css';
 import './styles/origins.css';
 import './styles/press.css';
 import './styles/start.css';
+import './styles/pick.css';
 import EditorApp from './EditorApp';
 import { initI18n } from '../i18n';
 import { loadSettings } from '../engine/save';
