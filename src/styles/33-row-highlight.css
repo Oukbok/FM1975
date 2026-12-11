@@ -1,0 +1,67 @@
+/* =============================================================================
+   Markierte Zeilen im ganzen Spiel (Wahl Pascal 11.12.2026, Mockup 4 „Navy voll“)
+   Angeklickte Zeile UND eigener Verein in Tabellen/Listen: ganz dunkelblau, Schrift hell –
+   wie die gewählten Auswahl-Boxen (33-picked.css). Statt jede Unterregel umzufärben,
+   setzen wir die Text-Tokens in der Zeile neu. Neue markierte Zeilen hier eintragen.
+   Nicht betroffen: Hover/Ziehen, dunkle Bühnen (Textmodus, Spielbildschirm, Gala).
+   ============================================================================= */
+:is(
+  /* eigener Verein */
+  .rl-row.me, .rl-row.mine, .dtable tbody tr.me, .dtable tbody tr.mine, .cmp-stat.me, .gt-row.me,
+  .dxt-row.me, .rb-tie.mine, .cmp-tie.mine, .wr-row.me, .wr-trow.me, .nt-prow.me, .nt-grow.me,
+  .wcx-team.me, .cnx-crow.me, .nt-arow.me, .dz-tr.me, .dz-ntable tbody tr.me, .dz-ov-item.mine,
+  .dg-lrow.mine, .ix-srow.me, .lrp-row.mine, .fxp-table tbody tr.me, .cfx-row.me, .cfx-prow.me,
+  .rkx-list > .rkx-row.me, .ntw-row.me, .cmx-lt-row.me, .tw-news-row.me, .aw-honour.mine,
+  .aw-rest li.mine, .tos-list li.mine, .gb-archive .rl-row.me, .dlist-row.ac-me, .sel3-opt.mine,
+  /* angeklickte Zeile */
+  .pl-table tr.sel, .mk.side tr.sel, .pool-table tr.sel, .dtable tr.msel, .kb-table tr.kb-sel,
+  .tt-table tr.sel, .tk-ptab tbody tr.sel, .tk-gtab tbody tr.sel, .mc-table tbody tr.mc-sel,
+  .camp-table tr.camp-row-sel, .dlist-row.win-sel, .pv-shop tr.pv-cur, .sp3-trow.on,
+  .sp3-otable tr.sp3-orow2.on, .cp-hist-row.on, .alb-srow.active, .chm-row.current,
+  .fx-rivals .fx-riv-row.on, .ix-pick-t tbody tr.on, .rgm-p.on, .dmsg.sel, .srch-row.on,
+  .tr3-wrow.sel, .sf-table tbody tr.sel, .tro-row.sel, .aw-years tbody tr.sel
+):not(.tm-pl *, .ms-root *) {
+  background: var(--pick-on-bg) !important;
+  box-shadow: none !important;
+  color: var(--pick-on-ink);
+  --text: var(--pick-on-ink); --text-hi: var(--pick-on-ink);
+  --text-2: var(--pick-on-ink-2); --text-3: var(--pick-on-ink-3); --text-4: var(--pick-on-ink-3);
+  --accent: var(--pick-on-ink);
+  --icon-base: var(--pick-on-ink);
+  --pos: var(--pick-on-pos); --neg: var(--pick-on-neg);
+  --q-1: var(--pick-on-ink); --q-2: var(--pick-on-ink-2); --q-3: var(--pick-on-ink-3); --q-4: var(--pick-on-ink-3);
+  --bar-track: var(--navy-line); --bar-fill: var(--pick-on-ink-2); --bar-fill-hi: var(--pick-on-ink);
+  --border-soft: transparent; --row-zebra: transparent;
+}
+/* Tabellenzellen tragen eigene Tönungen (Zebra, Hover): in der Zeile mitfärben */
+:is(
+  .dtable tbody tr.me, .dtable tbody tr.mine, .dz-ntable tbody tr.me, .fxp-table tbody tr.me,
+  .pl-table tr.sel, .mk.side tr.sel, .pool-table tr.sel, .dtable tr.msel, .kb-table tr.kb-sel,
+  .tt-table tr.sel, .tk-ptab tbody tr.sel, .tk-gtab tbody tr.sel, .mc-table tbody tr.mc-sel,
+  .camp-table tr.camp-row-sel, .pv-shop tr.pv-cur, .sp3-trow.on, .sp3-otable tr.sp3-orow2.on,
+  .ix-pick-t tbody tr.on, .sf-table tbody tr.sel, .tro-row.sel, .aw-years tbody tr.sel
+):not(.tm-pl *, .ms-root *) > td {
+  background: var(--pick-on-bg) !important;
+  box-shadow: none !important;
+  color: var(--text);
+}
+
+/* Kapitänsbinde behält die Vereinsfarbe (sonst weiß auf weiß) */
+:is(
+  /* eigener Verein */
+  .rl-row.me, .rl-row.mine, .dtable tbody tr.me, .dtable tbody tr.mine, .cmp-stat.me, .gt-row.me,
+  .dxt-row.me, .rb-tie.mine, .cmp-tie.mine, .wr-row.me, .wr-trow.me, .nt-prow.me, .nt-grow.me,
+  .wcx-team.me, .cnx-crow.me, .nt-arow.me, .dz-tr.me, .dz-ntable tbody tr.me, .dz-ov-item.mine,
+  .dg-lrow.mine, .ix-srow.me, .lrp-row.mine, .fxp-table tbody tr.me, .cfx-row.me, .cfx-prow.me,
+  .rkx-list > .rkx-row.me, .ntw-row.me, .cmx-lt-row.me, .tw-news-row.me, .aw-honour.mine,
+  .aw-rest li.mine, .tos-list li.mine, .gb-archive .rl-row.me, .dlist-row.ac-me, .sel3-opt.mine,
+  /* angeklickte Zeile */
+  .pl-table tr.sel, .mk.side tr.sel, .pool-table tr.sel, .dtable tr.msel, .kb-table tr.kb-sel,
+  .tt-table tr.sel, .tk-ptab tbody tr.sel, .tk-gtab tbody tr.sel, .mc-table tbody tr.mc-sel,
+  .camp-table tr.camp-row-sel, .dlist-row.win-sel, .pv-shop tr.pv-cur, .sp3-trow.on,
+  .sp3-otable tr.sp3-orow2.on, .cp-hist-row.on, .alb-srow.active, .chm-row.current,
+  .fx-rivals .fx-riv-row.on, .ix-pick-t tbody tr.on, .rgm-p.on, .dmsg.sel, .srch-row.on,
+  .tr3-wrow.sel, .sf-table tbody tr.sel, .tro-row.sel, .aw-years tbody tr.sel
+):not(.tm-pl *, .ms-root *) .lu-cap {
+  background: var(--primary); color: var(--primary-ink);
+}
