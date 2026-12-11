@@ -99,7 +99,7 @@ import { bindHonours } from './clubHonours';
 import { bindLegacy, bindReachRef } from './clubLegacyGame';
 import { bindStaffFactor } from './staffGame';
 import { bindCoaching } from './coachingGame';
-import { refreshOwnEstimates } from './potentialKnowledge';
+import { migrateKnownSquad, refreshOwnEstimates } from './potentialKnowledge';
 import { ensureWorldPool } from './worldPool';
 import { ensureContinents } from './continents';
 import { ensureWorldHeads } from './worldCoaches';
@@ -495,7 +495,7 @@ export function prepareLoadedGame(g: Game): void {
   migrateTacticsRefs(g);
   migrateTacticInstr(g); // Einzelanweisungen/Fokus: ungültige Angaben entfernen (engine/playerInstr.ts)
   // Potenzial-Einschätzung des eigenen Kaders nach Trainerteam + Jahren im Verein (idempotent, nur Anzeige).
-  try { refreshOwnEstimates(g); } catch (err) { console.error('Potenzial-Einschätzung fehlgeschlagen:', err); }
+  try { migrateKnownSquad(g); refreshOwnEstimates(g); } catch (err) { console.error('Potenzial-Einschätzung fehlgeschlagen:', err); }
   // Sammelalbum für ältere Stände aus den Stationen nachbauen (idempotent, game/legacy/album.ts).
   try { migrateAlbum(g); } catch (err) { console.error('Sammelalbum-Nachbau fehlgeschlagen:', err); }
   // Erinnerungsstücke fürs Vereinsmuseum aus Titeln/Aufstiegen seit Spielstart nachtragen (idempotent, game/legacy/museum.ts).
