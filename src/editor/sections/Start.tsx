@@ -31,7 +31,10 @@ interface Tile { group: string; sec: Sec; n: number; sub: string }
 function tiles(ds: Dataset): Tile[] {
   const ccs = clubCountries(ds);
   const clubs = new Set(ccs.flatMap((cc) => rowsOf(ds, cc).map((r) => r.id))).size;
-  const legs = ds.legendsV2 ?? [];
+  // Nur Starspieler; Kaderspieler der echten Kader (`squad`) haben einen eigenen Bereich.
+  const all = ds.legendsV2 ?? [];
+  const legs = all.filter((l) => !l.squad);
+  const squad = all.length - legs.length;
   const years = legs.map((l) => Number(String(l.birth).slice(0, 4))).filter((y) => y > 1800).sort((a, b) => a - b);
   const wd = Object.values(ds.worldData ?? {});
   const withData = wd.filter((e) => Object.keys(e.seasons).length).length;
@@ -43,7 +46,7 @@ function tiles(ds: Dataset): Tile[] {
   const kits = Object.keys(ds.kits ?? {}).length;
   return [
     { group: 'Vereine', sec: 'clubs', n: clubs, sub: `in ${ccs.length} Ländern` },
-    { group: 'Spieler', sec: 'legends', n: legs.length, sub: years.length ? `Starspieler, Jg. ${years[0]}–${years[years.length - 1]}` : 'Starspieler' },
+    { group: 'Spieler', sec: 'legends', n: legs.length, sub: `${years.length ? `Starspieler, Jg. ${years[0]}–${years[years.length - 1]}` : 'Starspieler'}${squad ? ` · ${squad.toLocaleString('de-DE')} Kaderspieler` : ''}` },
     { group: 'Länder & Ligen', sec: 'world', n: withData, sub: `Länder, ${seasons.toLocaleString('de-DE')} Saisons` },
     { group: 'Wettbewerbe', sec: 'competitions', n: comps, sub: own ? `${own} mit eigenen Perioden` : 'alle wie im Standard-Reglement' },
     { group: 'Regeln & Welt', sec: 'timeline', n: ds.timeline.length + ds.leagues.reforms.length, sub: `${ds.timeline.length} Chronik · ${ds.leagues.reforms.length} Reformen` },

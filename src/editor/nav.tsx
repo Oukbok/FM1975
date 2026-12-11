@@ -5,7 +5,7 @@
 // =============================================================================
 import { createContext, useContext } from 'react';
 
-export type Sec = 'home' | 'general' | 'graphics' | 'changes' | 'clubs' | 'world' | 'pool' | 'europe' | 'competitions' | 'timeline' | 'leagues' | 'facilities' | 'staff' | 'marketing' | 'names' | 'legends' | 'photos' | 'formations' | 'press' | 'economy' | 'history' | 'check';
+export type Sec = 'home' | 'general' | 'graphics' | 'changes' | 'clubs' | 'world' | 'pool' | 'europe' | 'competitions' | 'timeline' | 'leagues' | 'facilities' | 'staff' | 'marketing' | 'names' | 'legends' | 'squadPlayers' | 'photos' | 'formations' | 'press' | 'economy' | 'history' | 'check';
 
 // Menü nach Kategorien, ohne Symbole (Wunsch Pascal). Sieben Hauptmenüs in der Seitenleiste
 // (Umbau 12/2026, Konzept „Editor: alles einfach ändern“): das Menü des aktiven Bereichs ist aufgeklappt.
@@ -17,6 +17,7 @@ export const SECTIONS: { key: Sec; label: string; group: string; title: string }
   { key: 'clubs', label: 'Vereine', group: 'Vereine', title: 'Vereine nach Land und Liga: Daten, Wappen & Trikots' },
   { key: 'pool', label: 'Amateur-Pool', group: 'Vereine', title: 'Amateur-Pool: Nachrücker für Auf- und Abstieg' },
   { key: 'legends', label: 'Starspieler', group: 'Spieler', title: 'Starspieler der Fußballgeschichte' },
+  { key: 'squadPlayers', label: 'Kaderspieler', group: 'Spieler', title: 'Kaderspieler der echten Kader (Top-Vereine seit 1975, alle ab 2022)' },
   { key: 'names', label: 'Namen & Herkünfte', group: 'Spieler', title: 'Namen, Herkünfte & Ethnie' },
   { key: 'photos', label: 'Spielerbilder & Fotos', group: 'Spieler', title: 'Spielerbilder (Porträt) und Fotos für Zeitung und Newscenter' },
   { key: 'world', label: 'Ligen je Saison', group: 'Länder & Ligen', title: 'Weltdaten: Länder, Ligazusammensetzung je Saison' },
