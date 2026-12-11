@@ -638,6 +638,8 @@
 [data-fs] .ng-kv { font-size: var(--fs-l); }
 [data-fs] .ng-kits > div { font-size: var(--fs-m); }
 [data-fs] .ng-natrow { font-size: var(--fs-l); }
+[data-fs] .ng-diff.ng-diff-s b { font-size: 20px; }
+[data-fs] .ng-diff.ng-diff-s small { font-size: var(--fs-m); }
 [data-fs] .ng-skill-left b { font-size: 54px; }
 [data-fs] .ng-skill-left span { font-size: var(--fs-m); }
 [data-fs] .ng-skill-name b { font-size: 19px; }

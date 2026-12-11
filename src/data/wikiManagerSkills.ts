@@ -19,13 +19,13 @@ Unter **Privat › Fähigkeiten** siehst du, was du als Manager kannst. Jede Fä
 | Mannschaft | Taktik | Tempo, mit dem die Mannschaft eine Taktik verinnerlicht | −24 % | +60 % |
 | Mannschaft | Menschenführung | Erfolg in Spielergesprächen, Moral nach Niederlagen | −6 Pp., mehr Frust | +15 Pp., −35 % Moralverlust |
 | Mannschaft | Jugendarbeit | Potenzial jedes neuen Jahrgangs der Jugendakademie | −2 | +5 |
-| Geschäft | Verhandlung | Ablöse beim Kauf, Gehaltsforderungen | teurer | −12 % Ablöse, −8 % Gehalt |
+| Geschäft | Verhandlung | Ablöse, wenn du kaufst (Verkäufe nicht betroffen), Gehaltsforderungen in Vertragsgesprächen | teurer | −12 % Ablöse, −8 % Gehalt |
 | Geschäft | Marketing | Einnahmen aus Sponsoren, Werbung, Fanartikeln, Vermarktung | −6 % | +15 % |
 
 Marketing wirkt vor 1990 nur halb so stark, weil Werbung damals wenig Geld brachte. Verhandlung wirkt ab 1996 stärker (ablösefreie Wechsel, Berater). Keine Fähigkeit wirkt direkt auf die Spielstärke im Spiel.
 
 ## Startpunkte
-Beim Spielstart beginnt jede Fähigkeit auf Stufe 2. Im Schritt **Fähigkeiten** verteilst du deine Startpunkte selbst: **Leicht 22, Normal 16, Schwer 10.** Zum Start reicht ein Punkt bis Stufe 6. Was du nicht verteilst, bleibt auf dem Konto.
+Beim Spielstart beginnt jede Fähigkeit auf Stufe 2. Im Schritt **Fähigkeiten** (gleich nach dem Charakter) wählst du die Schwierigkeit und verteilst deine Startpunkte selbst: **Leicht 22, Normal 16, Schwer 10.** Zum Start reicht ein Punkt bis Stufe 6. Was du nicht verteilst, bleibt auf dem Konto.
 
 ## Neue Punkte
 - **Erfahrung:** Jeder Sieg bringt Erfahrung, je nach Wettbewerb. 1. Liga 10, 2. Liga 6, darunter 3; Landespokal 6 bis 25 (Finale); Europapokal 15 bis 40 (Pokal der Landesmeister). Ein Remis bringt ein Drittel, ein Sieg gegen einen klar stärkeren Gegner das Doppelte. Ist der Balken voll, gibt es einen **freien Punkt bis Stufe 6**, den du selbst setzt. Jeder weitere Balken ist etwas länger.
