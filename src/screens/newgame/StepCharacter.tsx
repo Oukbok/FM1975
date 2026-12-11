@@ -162,7 +162,7 @@ export function StepCharacter({ d, set }: { d: NewGameDraft; set: (p: Partial<Ne
             <button key={s} type="button" className={d.style === s ? 'on' : ''} onClick={() => set({ style: s })}>{STYLE_DE[s]}</button>
           ))}
         </div>
-        <p className="ng-note ng-push">Herzens- und „Niemals“-Verein stehen in deinem Profil; den „Niemals“-Verein bietet dir im Karrieremodus keiner an.</p>
+        <p className="ng-note ng-push">Herzensverein, „Niemals“-Verein und Spielidee stehen in deinem Profil. Den „Niemals“-Verein bietet dir im Karrieremodus keiner an. Die Taktik stellst du im Spiel selbst ein.</p>
       </section>
 
       <section className="ng-panel">

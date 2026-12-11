@@ -32,6 +32,21 @@ export const INFO_TEXTS = {
     text: 'Die Welt entsteht so, wie sie in dieser Saison war: Ligen, Europapokal-Teilnehmer, Regeln und Preise der Epoche. Ansehen und Kaderstärke richten sich nach der Vorsaison – wie die Startsaison ausgeht, ist offen.',
     wiki: 'world-start',
   },
+  ngLigensystem: {
+    title: 'Ligensystem',
+    text: 'Helle Kästen sind Ligen, in denen du im nächsten Schritt einen Verein wählen kannst. Graue Kästen sind der Unterbau: Sie laufen im Hintergrund mit und liefern Auf- und Absteiger, dort beginnen kannst du nicht.',
+    wiki: 'league-system',
+  },
+  ngStarspieler: {
+    title: 'Starspieler',
+    text: 'Spieler nach dem Vorbild großer Namen der Fußballgeschichte: je nach Startjahr schon Profis bei starken Vereinen oder später Talente in ihren Heimatländern. Sie sind nirgends markiert – du musst sie selbst entdecken, etwa über Scouting. Ausgeschaltet gibt es nur gewöhnliche Spieler.',
+    wiki: 'world-start',
+  },
+  ngKaderstaerke: {
+    title: 'Kaderstärke',
+    text: 'Platz des Vereins in der Liga, wenn man nur die Stärke der Spieler vergleicht. Eine Schätzung – die genauen Kader entstehen erst beim Start.',
+    wiki: 'world-start',
+  },
   simtiefe: {
     title: 'Ligen der Welt',
     text: 'Deine Liga läuft mit vollen Kadern, Minute für Minute. Alle anderen Länder spielen ihre 1. und 2. Liga Spieltag für Spieltag: Hin- und Rückrunde, Ergebnis je Spiel aus Vereinsstärke und Heimvorteil, Tabelle nach der Punkteregel des Landes, Auf- und Abstieg, Europapokal-Plätze nach der Fünfjahreswertung. Tabellen, Spieltage und Begegnungen findest du unter Wettbewerbe › Liga. Eine Wahl der Simulationstiefe je Land gibt es nicht mehr – jede Liga wird gleich gründlich gespielt.',
