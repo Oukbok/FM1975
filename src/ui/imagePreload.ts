@@ -18,7 +18,6 @@
  * Reihenfolge = Vorladereihenfolge: zuerst, was die Zentrale zeigt.
  */
 export const UI_TEXTURES: readonly string[] = [
-  'assets/dossier/paper.webp',
   'assets/dossier/folder.webp',
   'assets/dossier/sheet.webp',
   'assets/dossier/newspaper.webp',
