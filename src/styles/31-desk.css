@@ -16,8 +16,9 @@
   /* Schleier über der Textur (Wunsch Pascal 12/2026): Papier bleibt sichtbar, liegt aber so hell im
      Hintergrund, dass feine Linien (--border-soft), Zebrastreifen und Tönungen nicht darin verschwinden. */
   --desk-paper-wash: rgba(255, 252, 244, 0.45);
-  --desk-paper: linear-gradient(var(--desk-paper-wash), var(--desk-paper-wash)), var(--akte-paper) left top / 627px 627px repeat, var(--desk-paper-tint);
   --paper-card: #fcf8ee;
+  /* Boxen glatt Elfenbein ohne Papierkörnung (Wahl Pascal 11.12.2026, Tabellen-Mockup 2: „Sandpapier“ gefiel nicht) */
+  --desk-paper: var(--paper-card);
   --paper-sheet: #fffdf8;
   --panel: var(--paper-card);
   --panel-2: #f3eee2;
