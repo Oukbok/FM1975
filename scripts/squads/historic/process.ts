@@ -98,6 +98,7 @@ for (const [key, page] of Object.entries(raw)) {
     const [pid, name, pos, birth, nats, height, foot, since] = r;
     const b = dateOf(birth);
     if (!pid || !b) continue;
+    if (y - Number(b.slice(0, 4)) < 15) continue; // TM-Fehler: Spieler im Kader, bevor er 15 ist (z. B. Jahrgang 1992 im Kader 1994)
     const pf = perf.get(pid) ?? [pid, '0', '0', '0', '0', '0'];
     if ((pf[2] ?? '').includes('nicht im Kader')) continue; // listed by TM, but not in the squad that season
     const mins = num(pf[5]), apps = num(pf[2]), goals = num(pf[3]);
