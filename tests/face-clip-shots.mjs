@@ -1,7 +1,7 @@
 // Prüft Köpfe vor Wappen auf Abschneiden (Regel Pascal: Profilbilder nie abschneiden):
 // Rechtsklick-Infokarte, Spielerprofil, Spielerinfo-Box im Transfermarkt – in 4K, 1920 und 1366.
 // Den Spielbericht prüft tests/report-shots.mjs.
-//   npm run build && node tests/face-clip-shots.mjs [ordner]   (SAVE=… Standard: Test 10 Jahre)
+//   npm run build && node tests/face-clip-shots.mjs [ordner]   (SAVE=… Standard: Test 1990)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
@@ -24,7 +24,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
-const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-1990.txt', 'utf8');
 await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
 await page.reload();
 await page.click('text=Spiel laden');

@@ -232,7 +232,7 @@ const P = g.players;
 // 6) Migration einer alten Vorlage
 // ---------------------------------------------------------------------------
 {
-  const file = process.env.SAVE ?? 'public/saves/test-10-jahre.txt';
+  const file = process.env.SAVE ?? 'public/saves/test-1990.txt';
   const txt = readFileSync(file, 'utf8');
   const raw = JSON.parse(txt.startsWith('LZ1:') ? decompressFromUTF16(txt.slice(4)) : txt);
   const old: Game = raw.game ?? raw;

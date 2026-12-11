@@ -29,6 +29,7 @@ import { closeHeadCoach, syncHeadCoach } from './headCoaches';
 import { anyClubName, anyClubRep, leanClubs } from './staffLean';
 import { staffMovedTo } from './staffWorld';
 import type { Game } from './state';
+import { simAiOnly } from './simHuman';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const KEY = new Set(['cheftrainer', 'cotrainer', 'torwarttrainer', 'mannschaftsarzt', 'physio_haupt', 'sportdirektor', 'sportl_leiter', 'head_performance']);
@@ -148,7 +149,7 @@ const OFFER_DAYS = new Set(['05-20', '06-08', '12-12', '01-08']);
 
 /** An den Stichtagen: höchstens ein Angebot eines KI-Vereins für einen deiner Mitarbeiter. */
 export function aiStaffOffers(g: Game, today: string, rng: () => number = Math.random): void {
-  if (isSim(g) || !OFFER_DAYS.has(today.slice(5)) || !g.staff?.length || !g.staffWorld?.ai) return;
+  if (simAiOnly(g) || !OFFER_DAYS.has(today.slice(5)) || !g.staff?.length || !g.staffWorld?.ai) return;
   if (rng() > 0.55) return;
   const mine = g.clubs[g.managedClubId];
   if (!mine) return;

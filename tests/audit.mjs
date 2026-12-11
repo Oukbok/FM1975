@@ -4,7 +4,7 @@
 // 1920×1080 und 1366×768 (`VIEWS=…`, z. B. zusätzlich 1280x800 = Steam Deck), prüft sie automatisch (tests/audit-checks.mjs), legt Screenshots nach
 // test-output/audit/<auflösung>/<stand>/ und schreibt den Bericht docs/research/audit-report.md.
 //   npm run test:audit
-//   SAVES=neu,test-50-jahre VIEWS=1366x768 ONLY=Kader SHOTS=0 POPUPS=0 node tests/audit.mjs
+//   SAVES=neu,test-2020 VIEWS=1366x768 ONLY=Kader SHOTS=0 POPUPS=0 node tests/audit.mjs
 //   VIEWS=3840x2160,2560x1440 … (Liste „BREITExHÖHE“, Standard = PRUEFGROESSEN)
 //   REPORT=pfad.md (Standard docs/research/audit-report.md, REPORT=0 = keiner)
 // Stände: neu = neues Spiel 1975; Dateinamen aus public/saves/ (ohne .txt); sim20 = 20 Saisons
@@ -19,7 +19,7 @@ import { writeReport } from './audit-report.mjs';
 
 const OUT = process.env.AUDIT_OUT || 'test-output/audit';
 const SIM20 = 'test-output/audit-saves/sim-20.txt';
-const SAVES = (process.env.SAVES || 'neu,test-10-jahre,test-25-jahre,test-50-jahre').split(',');
+const SAVES = (process.env.SAVES || 'neu,test-1990,test-2000,test-2020').split(',');
 /** Prüfgrößen des Projekts (docs/arbeitsregeln.md); andere über VIEWS=…. */
 const PRUEFGROESSEN = '3840x2160,2560x1440,1920x1080,1366x768';
 const VIEWS = (process.env.VIEWS || PRUEFGROESSEN).split(',').map((v) => { const [w, h] = v.split('x').map(Number); return { w, h, tag: v }; });

@@ -40,7 +40,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
 
 // 2) Im Spiel
 {
-  const raw = await readFile('public/saves/test-10-jahre.txt', 'utf8');
+  const raw = await readFile('public/saves/test-1990.txt', 'utf8');
   const pg = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   pg.on('pageerror', (e) => errs.push(e.message));
   await pg.goto(base);

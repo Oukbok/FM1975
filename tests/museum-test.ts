@@ -11,7 +11,7 @@ import type { Game } from '../src/game/state';
 let fails = 0;
 const ok = (cond: unknown, label: string) => { console.log(`${cond ? 'OK  ' : 'FEHL'} ${label}`); if (!cond) fails++; };
 
-const txt = readFileSync('public/saves/test-25-jahre.txt', 'utf8');
+const txt = readFileSync('public/saves/test-2000.txt', 'utf8');
 const g = (JSON.parse(txt.startsWith('LZ1:') ? decompressFromUTF16(txt.slice(4))! : txt) as { game: Game }).game;
 delete (g as { simAutoManage?: boolean }).simAutoManage;
 prepareLoadedGame(g);

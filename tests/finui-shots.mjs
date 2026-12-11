@@ -1,7 +1,7 @@
 // Screenshots der Finanz-Seiten Bilanz, Konto, Kredite, Budget (Wunsch Pascal: Achsen mit geraden
 // Schritten, Zahlen über den Bilanz-Balken, „läuft“ nicht unter dem Scrollbalken, Kreditantrag,
 // Aufteilung, Konto schon ohne Verlauf gefüllt).
-//   npm run build && SAVE=public/saves/test-50-jahre.txt node tests/finui-shots.mjs [ordner] [präfix]   (VIEW=1366x768 nur eine Größe)
+//   npm run build && SAVE=public/saves/test-2020.txt node tests/finui-shots.mjs [ordner] [präfix]   (VIEW=1366x768 nur eine Größe)
 // Prüft: JS-Fehler, Seiten-Scroll, Text ragt aus der Box, abgeschnittene Achsenbeschriftung,
 // Bilanz-Beschriftung unter dem Scrollbalken, überlappende Balkenzahlen.
 import { createServer } from 'node:http';
@@ -23,7 +23,7 @@ const server = createServer(async (req, res) => {
 
 // NEW=1 = neues Spiel (Konto ohne Verlauf), `YEAR=…` Startjahr; sonst Spielstand `SAVE=…`.
 const NEW = process.env.NEW === '1';
-const raw = NEW ? '' : await readFile(process.env.SAVE || 'public/saves/test-50-jahre.txt', 'utf8');
+const raw = NEW ? '' : await readFile(process.env.SAVE || 'public/saves/test-2020.txt', 'utf8');
 const browser = await chromium.launch();
 const errors = [];
 const VIEWS = process.env.VIEW ? [process.env.VIEW.split('x').map(Number)] : [[1920, 1080], [1366, 768]];

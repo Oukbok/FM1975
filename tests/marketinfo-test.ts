@@ -26,7 +26,7 @@ function load(f: string): Game {
   return g;
 }
 
-for (const f of ['public/saves/test-10-jahre.txt', 'public/saves/test-50-jahre.txt']) {
+for (const f of ['public/saves/test-1990.txt', 'public/saves/test-2020.txt']) {
   const g = load(f);
   const today = g.calendar.currentDate;
   const bosman = Number(today.slice(0, 4)) >= 1996;

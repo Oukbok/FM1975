@@ -2,7 +2,7 @@
 // Weiter, Ende, Rückblick, danach Spielerprofil › Entwicklung. Spult per Zeitlauf bis zur
 // nächsten Runde (Winter 2.1., Saison nach allen regulären Vereinsspielen).
 //   npm run build && node tests/rating-shots.mjs [ausgabeordner] [präfix]
-//   SAVE=… (Standard: public/saves/test-10-jahre.txt, Stand 10.12.1978 → Winter-Bewertung 2.1.1979)
+//   SAVE=… (Standard: public/saves/test-1990.txt, Stand 10.12.1978 → Winter-Bewertung 2.1.1979)
 //   SPEED=schnell|normal|langsam   VIEW=1366x768 (Fenstergröße)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -12,7 +12,7 @@ import { closeBriefing } from './newgame-flow.mjs';
 
 const outDir = process.argv[2] || 'test-output/rating';
 const prefix = process.argv[3] || 'rt';
-const savePath = process.env.SAVE || 'public/saves/test-10-jahre.txt';
+const savePath = process.env.SAVE || 'public/saves/test-1990.txt';
 await mkdir(outDir, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain' };
 const server = createServer(async (req, res) => {

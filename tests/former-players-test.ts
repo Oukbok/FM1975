@@ -20,7 +20,7 @@ Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 21474836
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log(`${c ? 'OK  ' : 'FEHL'} ${msg}`); if (!c) fails++; };
 
-const file = process.env.SAVE ?? 'public/saves/test-50-jahre.txt';
+const file = process.env.SAVE ?? 'public/saves/test-2020.txt';
 const raw = readFileSync(file, 'utf8');
 const slot = JSON.parse(raw.startsWith('LZ1:') ? decompressFromUTF16(raw.slice(4))! : raw);
 const g = slot.game as Game;

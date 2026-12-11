@@ -39,6 +39,7 @@ import { aiForeignRoom } from './aiForeign';
 import { leaguePower } from './worldInvestors';
 import { aliasPlayer } from './formerPlayers';
 import { clubSquadSize } from './squadSizeGame';
+import { simAiOnly } from './simHuman';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const OFFER_DAYS = new Set(['07-08', '07-22', '08-05', '08-19', '01-06', '01-20']);
@@ -84,7 +85,7 @@ function foreignBidder(g: Game): { id: string; name: string } | null {
 
 /** An Stichtagen der Transferfenster: KI-Angebote für eigene Spieler. */
 export function rollAiOffers(g: Game, today: string): void {
-  if (!OFFER_DAYS.has(today.slice(5)) || (g as any).simAutoManage) return;
+  if (!OFFER_DAYS.has(today.slice(5)) || simAiOnly(g)) return;
   const own = g.clubs[g.managedClubId];
   if (!own) return;
   const open = g.messages.filter((m) => m.eventRef?.type === OFFER_TYPE && !m.eventRef.resolved).length;
@@ -228,7 +229,7 @@ export function sellAbroad(g: Game, p: Player, from: Club, toName: string, fee: 
 // Kabinenfrieden (monatlich)
 // -----------------------------------------------------------------------------
 export function monthlySquadHarmony(g: Game, today: string): void {
-  if ((g as any).simAutoManage) return;
+  if (simAiOnly(g)) return;
   const own = g.clubs[g.managedClubId];
   if (!own) return;
   const squad = squadOf(g, own).filter((p) => !p.isYouth);

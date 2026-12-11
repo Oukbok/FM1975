@@ -1,6 +1,6 @@
 // Screenshots aller Seiten mit Tabellen/Listen (Listenstil „Paarungen“, 28-rows.css).
 //   npm run build && node tests/rows-shots.mjs [ordner]
-//   Standard-Spielstand: Vorlage „Test 10 Jahre“ (public/saves/test-10-jahre.txt); anderer mit SAVE=…
+//   Standard-Spielstand: Vorlage „Test 1990“ (public/saves/test-1990.txt); anderer mit SAVE=…
 // Meldet Seiten, die scrollen, und JS-Fehler.
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -31,7 +31,7 @@ const shot = async (n) => {
   await page.screenshot({ path: `${outDir}/${n}.png` });
 };
 
-const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-1990.txt', 'utf8');
 await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
 await page.reload();
 await page.click('text=Spiel laden');

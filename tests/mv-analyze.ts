@@ -1,11 +1,11 @@
-// Marktwert-Auswertung eines Spielstands: SAVE=public/saves/test-50-jahre.txt node scripts/run-ts.mjs tests/mv-analyze.ts
+// Marktwert-Auswertung eines Spielstands: SAVE=public/saves/test-2020.txt node scripts/run-ts.mjs tests/mv-analyze.ts
 import { readFileSync } from 'node:fs';
 import { decompressFromUTF16 } from 'lz-string';
 import { economyScale, DM_PER_EUR } from '../src/engine/economy';
 import { marketValueFor } from '../src/engine/clubEconomy';
 import { worldClubs, WP_FIELD as W } from '../src/game/worldPool';
 import { marketWage } from '../src/engine/wageModel';
-const raw = readFileSync(process.env.SAVE ?? 'public/saves/test-50-jahre.txt', 'utf8');
+const raw = readFileSync(process.env.SAVE ?? 'public/saves/test-2020.txt', 'utf8');
 const g: any = JSON.parse(decompressFromUTF16(raw.slice(4))!).game;
 const date: string = g.calendar.currentDate;
 const year = Number(date.slice(0, 4)) - (Number(date.slice(5, 7)) < 7 ? 1 : 0);

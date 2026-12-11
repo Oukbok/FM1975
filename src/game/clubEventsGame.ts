@@ -25,6 +25,7 @@ import { isRivalOfMine } from './rivalryGame';
 import { ensureEnvironment } from './environmentGame';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { Game } from './state';
+import { simAiOnly } from './simHuman';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -254,7 +255,7 @@ const BASE_CHANCE: Record<string, number> = { wenige: 0.015, normal: 0.03, viele
 
 /** Monatlich (1. des Monats): höchstens ein Vereinsereignis. */
 export function monthlyClubEvents(g: Game, today: string): void {
-  if ((g as any).simAutoManage) return;
+  if (simAiOnly(g)) return;
   const club = g.clubs[g.managedClubId];
   if (!club) return;
   const r = seeded(`${g.managedClubId}|club|${today}`);

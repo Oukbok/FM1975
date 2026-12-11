@@ -1,25 +1,51 @@
 // =============================================================================
-// Test-Vorlagen erzeugen (Wunsch Pascal 12/2026: nur noch diese drei, nur zum Testen):
-//   Frankfurt Rot ab 1975, nach 10, 25 und 50 gespielten Saisons bis zum 10.12.
-//   → public/saves/test-10-jahre.txt (1985/86), test-25-jahre.txt (2000/01), test-50-jahre.txt (2025/26)
-//   und public/saves/index.json (genau diese drei Einträge; im Spiel unter Spiel laden › Vorlagen).
-// Ein Simulationslauf (tests/sim.ts) mit Manager-Autopilot (MANAGER=1, tests/simManager.ts):
-// Trainerteam einstellen/verlängern/ersetzen wie ein Mensch, Kader/Verträge/Transfers/Jugend/
-// Stadion/Finanzen wie die KI. Dauert etwa 15–30 Minuten:  node scripts/make-test-saves.mjs
+// Test-Vorlagen erzeugen (Wunsch Pascal 11.12.2026, ersetzt die drei Stände nach 10/25/50 Jahren):
+//   ein durchgehender Lauf ab 1975 als Manager „Pascal Franke“ (erstes Gesicht der Galerie),
+//   Start Frankfurt Rot, Sicherung jeweils am 10.12. von 1980, 1990, 2000, 2010, 2020 und 2030
+//   → public/saves/test-1980.txt … test-2030.txt und public/saves/index.json (im Spiel unter
+//   Spiel laden › Test-Vorlagen). Nur zum Testen, nicht im fertigen Spiel.
+// Ein Simulationslauf (tests/sim.ts) mit Manager-Autopilot (MANAGER=1, tests/simManager*.ts):
+// Trainerteam, Bauen/Jugend, Postfach-Entscheidungen, Pressekonferenzen, Halbzeit-Ansprachen,
+// Versammlungen, Kalender (Testspiele, Sichtung, Tournee, Weihnachtsfeier), Trainingslager
+// (CAMP=drills), Versprechen zum ersten Training (PROMISES=aware) und Fähigkeiten wie ein
+// Mensch; Kader, Verträge und Transfers wie die KI. Dauert etwa 20–40 Minuten:
+//   node scripts/make-test-saves.mjs
+// Danach steht die Karriere je Stand (Platzierungen, Titel) in test-output/test-saves-career.md.
 // =============================================================================
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import lz from 'lz-string';
 
-const YEARS = [10, 25, 50];
-const file = (n) => `test-${n}-jahre.txt`;
-execFileSync('node', ['scripts/sim.mjs', String(Math.max(...YEARS))], {
+const YEARS = [1980, 1990, 2000, 2010, 2020, 2030];
+const START = 1975;
+const file = (y) => `test-${y}.txt`;
+execFileSync('node', ['scripts/sim.mjs', String(Math.max(...YEARS) - START)], {
   stdio: ['ignore', 'inherit', 'inherit'],
-  env: { ...process.env, CLUB: 'fra', MANAGER: '1', DUMPS: YEARS.map((n) => `${n}:public/saves/${file(n)}`).join(','), SEED: process.env.SEED ?? '1975' },
+  env: {
+    ...process.env, CLUB: process.env.CLUB ?? 'fra', MANAGER: '1', CAMP: 'drills', PROMISES: 'aware',
+    DUMPS: YEARS.map((y) => `${y - START}:public/saves/${file(y)}`).join(','), SEED: process.env.SEED ?? '1975',
+  },
 });
+
 const today = new Date().toISOString().slice(0, 10);
-const list = YEARS.map((n) => {
-  const y0 = 1975 + n;
-  return { file: file(n), name: `Test ${n} Jahre`, clubName: 'Frankfurt Rot', season: `${y0}/${String((y0 + 1) % 100).padStart(2, '0')}`, gameDate: `${y0}-12-10`, generated: today, note: `erzeugt ${today}` };
+const report = [`# Karriere Pascal Franke in den Test-Vorlagen (erzeugt ${today})`, ''];
+const list = YEARS.map((y) => {
+  const raw = readFileSync(`public/saves/${file(y)}`, 'utf8');
+  const { meta, game } = JSON.parse(lz.decompressFromUTF16(raw.slice(4)));
+  const stints = game.career?.stints ?? [];
+  report.push(`## Stand ${meta.gameDate} (${meta.season}, ${meta.clubName})`);
+  for (const s of stints) {
+    const titles = s.seasons.flatMap((x) => (x.titles ?? []).map((t) => `${t} ${x.season}`));
+    const best = s.seasons.filter((x) => x.tier === 1).map((x) => x.pos);
+    report.push(`- ${s.clubName} seit ${s.from}${s.to ? ` bis ${s.to}` : ''}: ${s.seasons.length} Saisons, Ligen ${[...new Set(s.seasons.map((x) => x.tier))].join('/') || '-'}, beste Platzierung 1. Liga ${best.length ? Math.min(...best) : '-'}`);
+    report.push(`  - Titel: ${titles.join(', ') || 'keine'}`);
+    report.push(`  - Platzierungen: ${s.seasons.map((x) => `${x.season.slice(2)} ${x.tier}.L/${x.pos}`).join(' · ')}`);
+  }
+  report.push('');
+  return { file: file(y), name: `Test ${y}`, clubName: meta.clubName, season: meta.season, gameDate: meta.gameDate, generated: today, note: `Pascal Franke seit 1975 · erzeugt ${today}` };
 });
 writeFileSync('public/saves/index.json', JSON.stringify(list, null, 2) + '\n');
+mkdirSync('test-output', { recursive: true });
+writeFileSync('test-output/test-saves-career.md', report.join('\n') + '\n');
 console.log('Vorlagen geschrieben:', YEARS.map(file).join(', '));
+console.log(report.join('\n'));

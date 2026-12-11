@@ -52,12 +52,12 @@ await page.click('text=Spiel laden');
 const rows = page.locator('.svb-row:has-text("Test ")');
 try { await rows.nth(2).waitFor({ timeout: 10000 }); ok(`Spiel laden zeigt ${await rows.count()} Test-Vorlagen`); }
 catch { fail(`Spiel laden zeigt keine 3 Test-Vorlagen: ${(await page.locator('.svb').innerText()).replace(/\s+/g, ' ')}`); }
-await page.locator('.svb-row:has-text("Test 10 Jahre") button:has-text("Laden")').first().click();
+await page.locator('.svb-row:has-text("Test 1990") button:has-text("Laden")').first().click();
 try {
   await page.locator('.svb').waitFor({ state: 'detached', timeout: 60000 });
-  ok('Vorlage „Test 10 Jahre“ geladen');
+  ok('Vorlage „Test 1990“ geladen');
 } catch { fail(`Laden hängt/fehlgeschlagen: ${(await page.locator('.svb-err').allInnerTexts()).join(' ')}`); }
-const parts = requested.filter((p) => p.startsWith('/saves/parts/test-10-jahre.'));
+const parts = requested.filter((p) => p.startsWith('/saves/parts/test-1990.'));
 if (parts.length !== index[0].parts.length) fail(`Stücke geladen: ${parts.join(', ') || 'keine'}`); else ok(`aus ${parts.length} Stücken geladen`);
 await browser.close(); server.close();
 if (!process.exitCode) console.log('Vorlagen-Test (live) bestanden.');

@@ -10,7 +10,7 @@ const out = process.argv[2] || 'test-output/frames'; await mkdir(out, { recursiv
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain' };
 const server = createServer(async (req, res) => { let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
   try { res.writeHead(200, { 'Content-Type': T[extname(p)] || 'application/octet-stream' }).end(await readFile(join('dist', p))); } catch { res.writeHead(404).end(); } }).listen(0);
-const raw = await readFile('public/saves/test-10-jahre.txt', 'utf8');
+const raw = await readFile('public/saves/test-1990.txt', 'utf8');
 const browser = await chromium.launch();
 const errors = [];
 for (const [w, h] of [[1366, 768], [1920, 1080], [3840, 2160]]) {

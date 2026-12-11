@@ -1,4 +1,4 @@
-// Presse ohne UI: Ausgaben aus der Vorlage „Test 10 Jahre“ (und optional SAVE=…)
+// Presse ohne UI: Ausgaben aus der Vorlage „Test 1990“ (und optional SAVE=…)
 // rekonstruieren – stabil, ohne Platzhalter-Reste, alle Verweise gültig.
 //   npm run test:press            PRINT=1 zeigt die aktuelle Ausgabe als Text
 import { readFileSync } from 'node:fs';
@@ -61,9 +61,9 @@ expect(isIssueDay('1978-12-10') && !isIssueDay('1978-12-11') && !isIssueDay('197
 expect(issueNumber('1978-01-01') === 1, 'Nummer am ersten Sonntag ≠ 1');
 expect(mastheadFor(1975).name !== mastheadFor(2015).name, 'Zeitungskopf ändert sich nicht über die Epochen');
 
-// 2) Vorlage „Test 10 Jahre“ (Mitte 1985/86)
-const g = load('public/saves/test-10-jahre.txt');
-const eds = check(g, 'Vorlage Test 10 Jahre');
+// 2) Vorlage „Test 1990“ (Mitte 1985/86)
+const g = load('public/saves/test-1990.txt');
+const eds = check(g, 'Vorlage Test 1990');
 const allKinds = new Set(eds.flatMap(storiesOf).map((s) => s.kind));
 for (const k of ['spiel', 'spieltag', 'tabelle', 'kommentar']) expect(allKinds.has(k as never), `Vorlage: keine Artikel der Art „${k}“ im Archiv`);
 // „trainer“ hängt davon ab, ob in der Vorlage bisher ein Trainer entlassen wurde (Zufall) – nicht Pflicht.

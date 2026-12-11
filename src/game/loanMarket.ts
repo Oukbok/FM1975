@@ -29,6 +29,7 @@ import { loanLimitBlocker, loanRulesNow, makeLoan, seasonEndOf } from './loanLif
 import { repairSquadLists } from './squads';
 import type { Game } from './state';
 import { clubSquadSize } from './squadSizeGame';
+import { simAiOnly } from './simHuman';
 
 export const LOAN_ASK_TYPE = 'ai_loan_request';
 const ASK_DAYS = new Set(['07-25', '01-17']);
@@ -108,7 +109,7 @@ function postOffer(g: Game, p: Player, to: Club, t: LoanTerms, today: string, li
 
 /** Täglich: Angebote für deine Leihliste und Anfragen nach jungen Ergänzungsspielern. */
 export function loanMarketDaily(g: Game, today: string, rng: () => number = Math.random): void {
-  if (sim(g)) return;
+  if (simAiOnly(g)) return;
   const own = g.clubs[g.managedClubId];
   if (!own) return;
   const md = today.slice(5);

@@ -1,6 +1,6 @@
 // Karte „Anreise“ der Vorschau bei einem Europapokalspiel: Bilder kurz nach dem Öffnen und später (4K + 1920), erstes Öffnen mit künstlich verzögerten Kacheln (cold_*).
 //   npm run build && node tests/prematch-map-shots.mjs [ordner]
-//   Standard: Vorlage „Test 10 Jahre“ (Liga heim/auswärts, Pokal, Europapokal 1978/79); SAVE=… für spätere Epochen.
+//   Standard: Vorlage „Test 1990“ (Liga heim/auswärts, Pokal, Europapokal 1978/79); SAVE=… für spätere Epochen.
 //   MAX=… = höchstens so viele eigene Spiele durchlaufen (Standard 14).
 // Prüft: kein Überlauf/Scrollen im Fenster, Knöpfe sichtbar, Simulieren startet den Spielbericht, JS-Fehler.
 import { createServer } from 'node:http';
@@ -27,7 +27,7 @@ page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 await page.route(/world-map\/tile-/, async (r) => { await new Promise((res) => setTimeout(res, 1500)); await r.continue(); });
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
-const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-1990.txt', 'utf8');
 await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
 await page.reload();
 await page.click('text=Spiel laden');

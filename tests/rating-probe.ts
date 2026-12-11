@@ -9,7 +9,7 @@ import type { Game } from '../src/game/state';
 
 let seed = 4242;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-const file = process.env.SAVE ?? 'public/saves/test-10-jahre.txt';
+const file = process.env.SAVE ?? 'public/saves/test-1990.txt';
 const txt = readFileSync(file, 'utf8');
 const raw = JSON.parse(txt.startsWith('LZ1:') ? decompressFromUTF16(txt.slice(4)) : txt);
 const g: Game = raw.game ?? raw;

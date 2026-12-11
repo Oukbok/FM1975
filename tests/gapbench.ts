@@ -9,7 +9,7 @@ import { MatchSim, START_GAP } from '../src/engine/match/sim';
 import { onPitch } from '../src/engine/match/state';
 import { rating } from '../src/engine/match/team';
 
-const raw = readFileSync(process.env.SAVE ?? 'public/saves/test-50-jahre.txt', 'utf8');
+const raw = readFileSync(process.env.SAVE ?? 'public/saves/test-2020.txt', 'utf8');
 const d = JSON.parse(raw.startsWith('LZ1:') ? decompressFromUTF16(raw.slice(4))! : raw);
 const g: any = d.game ?? d.state ?? d;
 const year = Number(g.calendar.currentDate.slice(0, 4));

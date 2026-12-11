@@ -33,6 +33,7 @@ import type { Game } from './state';
 import { windowKeyOf } from './transferLog';
 import { refusesClub } from './transferRefusal';
 import { startTalk, talkBlocker, talkFor } from './transferTalks';
+import { simAiOnly } from './simHuman';
 
 export const AGENT_OFFER = 'agent_offer';
 const FROM_YEAR = 1988;
@@ -100,7 +101,7 @@ export function offerChance(g: Game, year: number, n: number): number {
 
 /** Täglich aus game/day.ts. */
 export function agentOffersDaily(g: Game, today: string): void {
-  if (!g.clubs[g.managedClubId] || (g as { simAutoManage?: boolean }).simAutoManage) return;
+  if (!g.clubs[g.managedClubId] || simAiOnly(g)) return;
   const year = yearOf(today);
   if (year < FROM_YEAR) return;
   if (today.slice(8, 10) === '01') healRelations(g, today);
