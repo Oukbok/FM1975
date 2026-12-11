@@ -26,9 +26,12 @@ import './styles/origins.css';
 import './styles/press.css';
 import './styles/start.css';
 import EditorApp from './EditorApp';
+import { initI18n } from '../i18n';
+import { loadSettings } from '../engine/save';
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+// Sprache wie im Spiel (src/i18n).
+void initI18n(loadSettings().language).finally(() => ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <EditorApp />
   </React.StrictMode>,
-);
+));
