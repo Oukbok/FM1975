@@ -39,6 +39,11 @@ export interface HumanBundle {
    * Gilt nur, solange der Spieler bei diesem Verein ist. Fehlt = noch nicht nachgetragen (alte Stände).
    */
   known?: Record<string, string>;
+  /**
+   * Gegnerbericht vor dem nächsten Spiel (game/oppReport.ts): zuletzt gezeigter Bericht (Spiel-ID) und ob er
+   * gelesen wurde (nur dann Bonus im Spiel). Fehlt = noch keiner gezeigt.
+   */
+  oppReport?: { matchId: string; read: boolean };
 }
 
 /** Grundidee der Taktik eines Menschen (nur für den Verein `clubId`). */

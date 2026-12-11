@@ -2353,6 +2353,8 @@
 [data-fs] .pmr-chip { font-size: 17.6px; }
 [data-fs] .pmr-xi-l { font-size: 17.6px; }
 [data-fs] .pmr-xi-line li { font-size: 17.6px; }
+[data-fs] .pmr-prep { font-size: 17.6px; }
+[data-fs] .opr-hint { font-size: 17.6px; }
 
 /* 28-pressconf.css */
 [data-fs] .pcf-chip { font-size: 17.6px; }

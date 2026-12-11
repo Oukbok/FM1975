@@ -1247,7 +1247,7 @@ export const INFO_TEXTS = {
   },
   gegnerbericht: {
     title: 'Gegnerbericht',
-    text: 'Was dein Stab über den Gegner weiß. 1975 schreibt ein Beobachter von der Tribüne ein paar Zeilen, um 2000 schneidet der Videoanalyst Szenen zusammen, heute liefern Datenanalysten Zahlen zu Pressing, Ballbesitz und Torgefahr. Mehr Fachwissen Analyse heißt genauere Berichte.',
+    text: 'Was dein Stab über den Gegner weiß. 1975 schreibt ein Beobachter von der Tribüne ein paar Zeilen, um 2000 schneidet der Videoanalyst Szenen zusammen, heute liefern Datenanalysten Zahlen zu Pressing, Ballbesitz und Torgefahr. Mehr Fachwissen Analyse heißt genauere Berichte. Wer die Empfehlungen in der Taktik umsetzt, bekommt einen kleinen Vorteil im Spiel; ein Haken zeigt, was schon passt.',
     wiki: 'opponent-report',
   },
   verkaeuferposition: {

@@ -397,6 +397,8 @@ export interface AppSettings {
   transferWindowShow?: boolean;
   /** Vorschau „Nächstes Spiel“ vor jedem eigenen Spiel (screens/prematch/; Standard an). */
   prematchScreen?: boolean;
+  /** Gegnerbericht vor jedem eigenen Pflichtspiel, danach zur Aufstellung (screens/prematch/OppReportWindow.tsx; Standard an). */
+  oppReportFirst?: boolean;
   /**
    * Häufigkeit der Pressekonferenzen/Interviews – nur die Vorgabe für neue Spiele (Startbildschirm).
    * Im Spiel gilt der Wert je Manager (`game.humans[id].pressFreq`, game/pressConf/freq.ts).

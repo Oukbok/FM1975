@@ -8,7 +8,7 @@
 import Icon from '../../components/Icon';
 import PosBadge from '../../components/PosBadge';
 import { PlayerLink } from '../../components/playerMenu/PlayerLink';
-import type { OppReport } from '../../game/oppReport';
+import type { OppReport, PrepFit } from '../../game/oppReport';
 import { InfoTip } from '../../ui/InfoTip';
 
 /** Was ein besserer Bericht zeigen würde (ehrlicher Hinweis je Stufe). */
@@ -21,9 +21,16 @@ const MORE: Record<OppReport['tier'], string | null> = {
 const XI_LABEL = ['Tor', 'Abwehr', 'Mittelfeld', 'Angriff'];
 const FORM_DE = { W: 'S', D: 'U', L: 'N' } as const;
 
-export function OppReportSheet({ r, oppName, form, onClose }: { r: OppReport; oppName: string; form: ('W' | 'D' | 'L')[]; onClose: () => void }) {
+/** Bonus in Prozent (eine Nachkommastelle, deutsch). */
+export const fmtPrep = (x: number) => `${(x * 100).toFixed(1).replace('.', ',')} %`;
+
+export function OppReportSheet({ r, oppName, form, fit, onClose, standalone }: {
+  r: OppReport; oppName: string; form: ('W' | 'D' | 'L')[]; fit?: PrepFit; onClose?: () => void;
+  /** Eigenes Fenster vor dem Spiel (OppReportWindow): Blatt im Fluss statt über der Vorschau. */
+  standalone?: boolean;
+}) {
   return (
-    <div className={`pmr pmr-t${r.tier}`} role="region" aria-label="Gegnerbericht">
+    <div className={`pmr pmr-t${r.tier}${standalone ? ' pmr-solo' : ''}`} role="region" aria-label="Gegnerbericht">
       <header className="pmr-head">
         <div className="pmr-head-l">
           <span className="pmr-kind">{r.title} <InfoTip k="gegnerbericht" /></span>
@@ -33,7 +40,7 @@ export function OppReportSheet({ r, oppName, form, onClose }: { r: OppReport; op
           <span><b>{r.by}</b></span>
           <span>{r.basis}</span>
         </div>
-        <button type="button" className="b3 b3-l pmr-back" onClick={onClose}><Icon name="navPrev" size={18} /><span>Zurück zur Vorschau</span></button>
+        {onClose && <button type="button" className="b3 b3-l pmr-back" onClick={onClose}><Icon name="navPrev" size={18} /><span>Zurück zur Vorschau</span></button>}
       </header>
       <div className="pmr-body">
         <section className="pmr-col">
@@ -89,7 +96,20 @@ export function OppReportSheet({ r, oppName, form, onClose }: { r: OppReport; op
             {r.advice && (
               <>
                 {r.numbers && <h4 className="pmr-sub">Empfehlung</h4>}
-                <ul className="pmr-advice">{r.advice.map((a, i) => <li key={i}>{a}</li>)}</ul>
+                {fit ? (
+                  <ul className="pmr-advice pmr-fit">
+                    {fit.tips.map((a, i) => (
+                      <li key={i} className={a.ok ? 'ok' : ''} title={a.ok ? 'Deine Taktik passt schon dazu' : 'Noch nicht umgesetzt (Taktik)'}>
+                        <Icon name={a.ok ? 'check' : 'close'} size={16} /><span>{a.text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : <ul className="pmr-advice">{r.advice.map((a, i) => <li key={i}>{a}</li>)}</ul>}
+                {fit && (
+                  <p className="pmr-prep">
+                    Umgesetzt <b>{fit.done} von {fit.total}</b> · Vorteil im Spiel <b>{fmtPrep(fit.bonus)}</b> von höchstens {fmtPrep(fit.max)}
+                  </p>
+                )}
               </>
             )}
             {!r.advice && !r.numbers && <p className="pmr-none">Für eine Empfehlung hat der Beobachter zu wenig gesehen.</p>}
