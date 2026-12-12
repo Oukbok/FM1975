@@ -25,16 +25,16 @@ export function setHonourTable(t: Record<string, HonourEffects>): void { table =
 /** Summe einer Wirkung für einen Verein (0 ohne aktive Auszeichnung). */
 export function honourFx(clubId: string | undefined, key: HonourEffectKey): number {
   if (!clubId) return 0;
-  return (table[clubId]?.[key] ?? 0) + (clubId === mktClub ? mkt[key] ?? 0 : 0);
+  return (table[clubId]?.[key] ?? 0) + (mkt[clubId]?.[key] ?? 0);
 }
 
 // -----------------------------------------------------------------------------
 // Werbung des eigenen Vereins (game/marketingGame.ts `bindMarketing`): Zuschauernachfrage,
 // Mitgliedsbeiträge, Fanartikel – läuft über dieselben Stellen der Engine wie die Auszeichnungen.
 // -----------------------------------------------------------------------------
-let mktClub = '';
-let mkt: HonourEffects = {};
-export function setMarketingFx(clubId: string, fx: HonourEffects): void { mktClub = clubId; mkt = fx; }
+/** Werbewirkung je menschlich geführtem Verein (Mehrspieler: einer je Mensch). */
+let mkt: Record<string, HonourEffects> = {};
+export function setMarketingFx(byClub: Record<string, HonourEffects>): void { mkt = byClub; }
 
 // -----------------------------------------------------------------------------
 // Stab des eigenen Vereins (Wunsch Pascal): unbesetzte Stellen kosten etwas Spielstärke.
@@ -43,7 +43,7 @@ export function setMarketingFx(clubId: string, fx: HonourEffects): void { mktClu
 let staffFactor: Record<string, number> = {};
 export function setStaffFactor(t: Record<string, number>): void { staffFactor = t; }
 /** Ausgangszustand (game/resetModuleState.ts): keine Auszeichnungen, keine Werbung, kein Stab-Abzug. */
-export function resetHonourEffects(): void { table = {}; mktClub = ''; mkt = {}; staffFactor = {}; }
+export function resetHonourEffects(): void { table = {}; mkt = {}; staffFactor = {}; }
 /** Faktor auf die Teamstärke (1 = neutral, < 1 = Stab fehlt). */
 export function staffStrength(clubId: string | undefined): number {
   return clubId ? staffFactor[clubId] ?? 1 : 1;

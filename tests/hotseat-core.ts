@@ -79,6 +79,10 @@ try {
 } catch (e) { err = String((e as Error)?.stack ?? e); }
 ok(!err, `Tagesablauf ${DAYS} Tage mit zwei Menschen (${g.calendar.currentDate})${err ? ': ' + err.slice(0, 300) : ''}`);
 ok(isHumanClub(g, c1) && isHumanClub(g, c2) && activeHumanId(g) === 'h1', 'danach: beide Menschen, erster am Zug');
+{
+  const nums = g.clubs[c2].playerIds.map((id) => g.players[id]?.shirtNumber ?? 0);
+  ok(nums.every((n) => n > 0) && new Set(nums).size === nums.length, `zweiter Verein: Rückennummern vergeben (${nums.length} Spieler)`);
+}
 
 console.log(fails ? `\n${fails} Prüfung(en) fehlgeschlagen` : '\nAlle Prüfungen bestanden');
 if (fails) process.exit(1);
