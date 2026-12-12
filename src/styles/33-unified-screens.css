@@ -109,3 +109,14 @@
 .dg-cell.me .dg-cell-name, .dg-side.me .dg-side-name { color: inherit; }
 .dg-prow.mine.fresh, .dg-lrow.mine.fresh { animation: none; } /* Aufblitzen würde die Navy-Fläche überdecken */
 .ng-clubband::before { display: none; } /* kein farbiger Rand oben (Regel Pascal) */
+
+/* Spielstart › Epoche: Land der Regel-Box im Navy-Kopf wählbar (Wunsch Pascal 12.12.2026), Flagge vor dem Namen */
+.ng-panel > .ng-h-row:first-child .sel3.ng-rules-cc {
+  min-width: 220px; max-width: 300px; background: transparent; color: var(--navy-ink); border-color: var(--pick-on-ink-3);
+  font-size: 15px; text-transform: none; letter-spacing: 0;
+}
+.ng-panel > .ng-h-row:first-child .sel3.ng-rules-cc:hover, .ng-panel > .ng-h-row:first-child .sel3.ng-rules-cc.open { border-color: var(--navy-ink-2); }
+.ng-panel > .ng-h-row:first-child .sel3.ng-rules-cc .sel3-chev { color: var(--navy-ink-2); }
+.ng-cc-opt { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.ng-cc-opt > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ng-cc-opt .cflag { flex: none; border-radius: 2px; box-shadow: 0 0 0 1px var(--border-soft); }
