@@ -276,7 +276,23 @@ function worldLoanStat(game: Game): string {
   return `${n} (Ausland ${Math.round(cross / Math.max(1, n) * 100)} %)`;
 }
 
+/** Leihstand am 1.2. (Mitte der Saison): Leihspieler in den Kadern der Spielerliga (rein) und von dort verliehene Spieler (raus). */
+let loanMid = '';
+function loanSnapshot(game: Game) {
+  const lc = leagueClubs(game);
+  const ids = new Set(lc.map((c) => c.id));
+  const inC = lc.map((c) => c.playerIds.filter((id) => game.players[id]?.loan).length);
+  const ins = lc.flatMap((c) => c.playerIds.map((id) => game.players[id]).filter((p) => p?.loan));
+  const outs = Object.values(game.players).filter((p) => p.loan && ids.has(p.loan.fromClubId));
+  const outC = lc.map((c) => outs.filter((p) => p.loan!.fromClubId === c.id).length).sort((a, b) => a - b);
+  const fromAbroad = ins.filter((p) => !ids.has(p.loan!.fromClubId)).length;
+  const n = Math.max(1, lc.length);
+  const age = (xs: { age: number }[]) => (xs.reduce((a, p) => a + p.age, 0) / Math.max(1, xs.length)).toFixed(1);
+  loanMid = `LEIHSTAND 1.2. rein ${ins.length} (Ø ${(ins.length / n).toFixed(1)}/Verein, max ${Math.max(0, ...inC)}, von außerhalb der Liga ${fromAbroad}, Alter Ø ${age(ins)}) | raus ${outs.length} (Ø ${(outs.length / n).toFixed(1)}/Verein, ${outC[0] ?? 0}–${outC[outC.length - 1] ?? 0}, Alter Ø ${age(outs)}, mit Kaufpflicht ${outs.filter((p) => p.loan!.deal?.obligation).length})`;
+}
+
 function aiReport(game: Game) {
+  if (loanMid) { console.log(`   ${loanMid}`); loanMid = ''; }
   const now = aiSnap(game);
   if (aiPrev) {
     const prev = aiPrev;
@@ -478,6 +494,7 @@ for (let s = 0; s < seasons; s++) {
     if (process.env.SPEED) { const t0 = performance.now(); processDay(g, HEADLESS_UI); speedNote(performance.now() - t0); }
     else processDay(g, HEADLESS_UI);
     campAfter(g);
+    if (process.env.AI && g.calendar.currentDate.endsWith('-02-01')) loanSnapshot(g);
     if (process.env.KABINE) kabineTrack(g);
     if (process.env.BAL && /-(11|03)-15$/.test(g.calendar.currentDate)) bal.injSnap.push(leaguePlayers(g).filter((p) => p.injury).length);
     if (++guard > 1000) throw new Error('Saison endet nicht');

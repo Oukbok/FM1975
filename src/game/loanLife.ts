@@ -18,6 +18,7 @@ import { CalendarEngine } from '../engine/calendar';
 import { economyScale, yearOf } from '../engine/economy';
 import { book, bookTransfer } from '../engine/finances';
 import { recordTransfer } from '../engine/history';
+import { isLeagueClub } from '../engine/clubEconomy';
 import { type LoanDeal, type LoanTerms, loanStats } from '../engine/loanDeal';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { loanRulesFor } from '../data/loanRules';
@@ -60,6 +61,7 @@ export function loanCount(g: Game, clubId: string): { out: number; in: number } 
 /** Darf `p` von `from` an `to` verliehen werden? Grund, falls nicht. */
 export function loanLimitBlocker(g: Game, p: Player, from: Club, to: Club): string | null {
   const r = loanRulesNow(g);
+  if (!r.sameLeague && isLeagueClub(from) && isLeagueClub(to)) return 'Leihen innerhalb derselben Liga sind hier noch nicht erlaubt (in England erst ab 2003).';
   if (p.loan) return r.sublet === 'banned' || p.loan.deal?.noSublet ? 'Er ist selbst nur ausgeliehen – weiterverleihen ist ausgeschlossen.' : 'Er ist selbst nur ausgeliehen.';
   if (r.samePair != null) {
     const pair = Object.values(g.players).filter((x) => x.loan && ((x.loan.fromClubId === from.id && x.clubId === to.id) || (x.loan.fromClubId === to.id && x.clubId === from.id))).length;

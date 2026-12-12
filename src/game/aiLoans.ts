@@ -29,9 +29,11 @@ import { repairSquadLists } from './squads';
 import { loanCount, loanLimitBlocker, loanRulesNow, makeLoan } from './loanLife';
 import { lendToWorld, pickDest, worldLoanCtx, worldLoanMatchday, worldLoanName, worldLoansSeasonEnd, worldLoanTaker, type LoanDest } from './aiLoansWorld';
 import { sellAbroad } from './aiOffers';
+import { borrowFromWorld, maxLoanedIn, worldParentSeasonEnd } from './aiLoansIn';
 import { loanFrequency } from '../data/loanRules';
+import type { LoanTerms, ObligationCond } from '../engine/loanDeal';
 import { Game } from './state';
-import { aiForeignRoom } from './aiForeign';
+import { aiCanLose, aiForeignRoom } from './aiForeign';
 import { clubSquadSize } from './squadSizeGame';
 
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
@@ -39,8 +41,16 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 const LOAN_DAYS = new Set(['07-27', '08-17', '01-19']);
 /** Höchstens so viele Leihspieler je KI-Verein (zusätzlich die Grenzen aus data/loanRules.ts). */
 export const MAX_BORROWED = 2;
-/** Ab 2005 nehmen Vereine bis zu drei Leihspieler auf und verleihen bis zu drei je Markttag (Leihen werden üblich). */
-export const maxBorrowed = (year: number) => (year >= 2005 ? 3 : MAX_BORROWED);
+/** Leihspieler je KI-Verein: bis 2004 zwei, ab 2005 drei, ab 2015 vier (game/aiLoansIn.ts `maxLoanedIn`). */
+export const maxBorrowed = (year: number) => maxLoanedIn(year);
+
+/** Höchstens so viele Spieler verleiht ein KI-Verein je Markttag (Spitzenvereine heute mehr, CIES MR83). */
+export const maxLent = (year: number) => (year >= 2015 ? 4 : year >= 2005 ? 3 : MAX_BORROWED);
+/** Grundchance je Kandidat und Markttag, dass er verliehen wird (× `loanEra`). */
+export const lendChance = (year: number) => (year >= 2015 ? 0.75 : year >= 2005 ? 0.6 : 0.45);
+
+/** So viele Spieler darf ein KI-Verein unter seine Mindestgröße verleihen. */
+export const lendBelowMin = (year: number) => (year >= 2015 ? 3 : year >= 2005 ? 2 : 0);
 
 /** Wie häufig Leihen in der Epoche sind (0–1). */
 export function loanEra(year: number): number {
@@ -82,10 +92,10 @@ export function loanTaker(g: Game, p: Player, lender: Club): Club | null {
 }
 
 /** Leihe vollziehen (Vertrag und Gehalt bleiben; der Leihverein zahlt das Gehalt) – game/loanLife.ts `makeLoan`. */
-export function lendPlayer(g: Game, p: Player, from: Club, to: Club, today: string, opts: { fee?: number; optionFee?: number } = {}): void {
+export function lendPlayer(g: Game, p: Player, from: Club, to: Club, today: string, opts: { fee?: number; optionFee?: number; until?: string; obligation?: LoanTerms['obligation'] } = {}): void {
   const r = loanRulesNow(g);
   makeLoan(g, p, from, to, today, {
-    until: `${seasonEndYear(today)}-06-30`, fee: opts.fee ?? 0, share: 1, optionFee: opts.optionFee || undefined,
+    until: opts.until ?? `${seasonEndYear(today)}-06-30`, fee: opts.fee ?? 0, share: 1, optionFee: opts.optionFee || undefined, obligation: opts.obligation,
     noParent: r.parentPlay === 'banned' || undefined, noSublet: r.sublet === 'banned' || undefined,
   });
 }
@@ -100,11 +110,14 @@ export function aiLoanRound(g: Game, today: string, rng: () => number = Math.ran
   const wctx = worldLoanCtx(g, today);
   const rules = loanRulesNow(g);
   for (const lender of lenders) {
-    const lenderMin = clubSquadSize(g, lender, today).min;
+    // Ab 2005 verleihen Vereine auch unter ihre Mindestgröße (verliehene Spieler zählen nicht zum Kader;
+    // die Lücke füllen Zugänge und eigene Leihspieler) – sonst bleibt es bei gut zwei Leihen je Verein.
+    const lenderMin = clubSquadSize(g, lender, today).min - lendBelowMin(year);
     if (lender.playerIds.length <= lenderMin) continue;
     let k = 0;
     for (const p of loanCandidates(g, lender, today, true)) {
-      if (k >= maxBorrowed(year) || lender.playerIds.length <= lenderMin || rng() > (year >= 2005 ? 0.6 : 0.45) * era) continue;
+      if (k >= maxLent(year) || lender.playerIds.length <= lenderMin || rng() > lendChance(year) * era) continue;
+      if (!aiCanLose(g, lender, p)) continue; // nicht unter die Pflichtzahl Einheimischer (ab 2006)
       // Ziel nach Epoche (game/aiLoansWorld.ts): Spielerliga, eine/zwei Klassen tiefer oder Ausland.
       const dest = pickDest(year, rng);
       const to = dest === 'liga' ? loanTaker(g, p, lender) : null;
@@ -116,8 +129,11 @@ export function aiLoanRound(g: Game, today: string, rng: () => number = Math.ran
         const w = worldLoanTaker(g, wctx, p, lender, dest === 'liga' ? pickDest(year, rng, true) as Exclude<LoanDest, 'liga'> : dest, rng);
         if (!w) continue;
         const wFee = year >= 1990 && rng() < 0.3 ? r5k(p.contract.transferValue * 0.05) : 0;
-        const wOpt = year >= CLAUSE_FROM.loanOption && rng() < 0.25 ? r5k(p.contract.transferValue * 1.1) : 0;
-        lendToWorld(g, p, lender, w, today, `${seasonEndYear(today)}-06-30`, { fee: wFee, optionFee: wOpt });
+        const wObl = rules.clauses.obligation && rng() < 0.12
+          ? { fee: r5k(p.contract.transferValue * (0.9 + rng() * 0.3)), cond: (rng() < 0.6 ? 'apps' : 'always') as ObligationCond, apps: 20 } : undefined;
+        const wOpt = !wObl && year >= CLAUSE_FROM.loanOption && rng() < 0.25 ? r5k(p.contract.transferValue * 1.1) : 0;
+        lendToWorld(g, p, lender, w, today, `${seasonEndYear(today)}-06-30`, { fee: wFee, optionFee: wOpt, obligation: wObl });
+        if (wObl) noteSquad(g, 'loanObligations');
         wctx.taken.set(w.id, (wctx.taken.get(w.id) ?? 0) + 1);
         g.aiMarket?.news.push(`${lender.name} verleiht ${p.fullName} (${p.age}) an ${worldLoanName(g, w)}`);
         noteSquad(g, 'loans');
@@ -127,9 +143,15 @@ export function aiLoanRound(g: Game, today: string, rng: () => number = Math.ran
         continue;
       }
       const fee = year >= 1990 && rng() < 0.4 ? r5k(p.contract.transferValue * 0.08) : 0;
-      const optionFee = year >= CLAUSE_FROM.loanOption && rng() < 0.35 ? r5k(p.contract.transferValue * 1.2) : 0;
+      // Kaufpflicht ab 2010 (meist an Einsätze oder den Klassenerhalt gebunden), sonst ggf. Kaufoption.
+      const obligation = rules.clauses.obligation && rng() < 0.14
+        ? { fee: r5k(p.contract.transferValue * (1 + rng() * 0.3)), cond: (rng() < 0.6 ? 'apps' : 'stay') as ObligationCond, apps: 20 } : undefined;
+      const optionFee = !obligation && year >= CLAUSE_FROM.loanOption && rng() < 0.35 ? r5k(p.contract.transferValue * 1.2) : 0;
+      // Ab 1990 auch über zwei Spielzeiten (junge Spieler, Sommer), ab 2022 höchstens ein Jahr (loanRules `maxSeasons`).
+      const until = rules.maxSeasons >= 2 && today.slice(5, 7) !== '01' && p.age <= 21 && rng() < 0.15 ? `${seasonEndYear(today) + 1}-06-30` : undefined;
       if (fee > Math.max(0, to.finances.transferBudget)) continue;
-      lendPlayer(g, p, lender, to, today, { fee, optionFee });
+      lendPlayer(g, p, lender, to, today, { fee, optionFee, until, obligation });
+      if (obligation) noteSquad(g, 'loanObligations');
       g.aiMarket?.news.push(`${lender.name} verleiht ${p.fullName} (${p.age}) an ${to.name}${optionFee ? ` – Kaufoption ${fmtPrice(optionFee)}` : ''}`);
       noteSquad(g, 'loans');
       if (optionFee) noteSquad(g, 'loanOptions');
@@ -137,7 +159,8 @@ export function aiLoanRound(g: Game, today: string, rng: () => number = Math.ran
     }
   }
   if (n) repairSquadLists(g);
-  return n;
+  // Ausleihen aus der Welt (Ausland bzw. höherklassig): game/aiLoansIn.ts.
+  return n + borrowFromWorld(g, today, rng);
 }
 
 // -----------------------------------------------------------------------------
@@ -171,8 +194,11 @@ export function optionWanted(g: Game, p: Player, holder: Club, today: string, rn
 export function aiLoansSeasonEnd(g: Game, today: string, rng: () => number = Math.random): number {
   // Leihspieler bei Weltvereinen (2. Liga abwärts, Ausland): game/aiLoansWorld.ts.
   const [wBack, wBought] = worldLoansSeasonEnd(g, today, sellAbroad, rng);
+  // Leihspieler von Weltvereinen: Kaufoption oder zurück in die Welt (game/aiLoansIn.ts).
+  const [iBack, iBought] = worldParentSeasonEnd(g, today, (p, holder) => isAiClub(g, holder) && optionWanted(g, p, holder, today, rng));
+  if (iBought) noteSquad(g, 'loanBuys', iBought);
   if (wBought) noteSquad(g, 'loanBuys', wBought);
-  let n = wBack + wBought;
+  let n = wBack + wBought + iBack + iBought;
   for (const p of Object.values(g.players)) {
     const loan = p.loan;
     if (!loan || loan.until > today) continue;

@@ -50,7 +50,7 @@ export function incomingOffers(g: Game): IncomingOffer[] {
         deadline: r.deadline, wish: Number(r.data?.wish ?? 0) === 1 };
     }
     const to = String(r.data?.to ?? '');
-    return { msg, kind: 'loan', player, clubId: to, clubName: g.clubs[to]?.name ?? 'Interessent',
+    return { msg, kind: 'loan', player, clubId: to, clubName: g.clubs[to]?.name ?? String(r.data?.toName ?? 'Interessent'),
       fee: Number(r.data?.option ?? 0), deadline: r.deadline, wish: false, terms: offerTerms(g, r.data, msg.date) };
   }).sort((a, b) => a.deadline.localeCompare(b.deadline));
 }

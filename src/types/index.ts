@@ -719,6 +719,7 @@ export interface Player {
   loan?: {
     fromClubId: string; until: string; optionFee: number; wage: number;
     /** Leihe ohne Kaufoption (KI-Leihen, game/aiLoans.ts). */ noOption?: boolean;
+    /** Stammverein ist ein Weltverein (Leihe aus dem Ausland bzw. höherklassig, game/aiLoansIn.ts). */ world?: boolean;
     /** Bedingungen und Bilanz der Leihe (engine/loanDeal.ts); fehlt = alte Leihe ohne Zusatzbedingungen. */
     deal?: import('../engine/loanDeal').LoanDeal;
   };

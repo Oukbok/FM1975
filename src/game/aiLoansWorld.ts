@@ -29,6 +29,10 @@ import { countryName, worldClubs, type WorldClubInfo } from './worldPool';
 import { isDdrClub } from './ddrHome';
 import { noteLoan } from './transferLog';
 import { logWorldLoan } from './worldTransfers';
+import type { LoanDeal } from '../engine/loanDeal';
+import { makeMessage, pushMessage } from '../engine/messages';
+import { nOf } from '../engine/textNum';
+import { fmtPrice } from '../ui/format';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -61,7 +65,7 @@ const AFFINITY: Record<string, Record<string, number>> = {
 };
 const EUROPE = new Set(Object.values(COUNTRY_BY_KEY).map((c) => c.key));
 
-function affinity(home: string, land: string): number {
+export function affinity(home: string, land: string): number {
   return AFFINITY[home]?.[land] ?? (EUROPE.has(land) ? 0.4 : 0.03);
 }
 
@@ -128,7 +132,7 @@ export function worldLoanName(g: Game, c: WorldClubInfo): string {
 }
 
 /** Leihe an einen Weltverein vollziehen (Vertrag bleibt beim Stammverein, der Leihverein zahlt das Gehalt). */
-export function lendToWorld(g: Game, p: Player, from: Club, to: WorldClubInfo, today: string, until: string, o: { fee?: number; optionFee?: number } = {}): void {
+export function lendToWorld(g: Game, p: Player, from: Club, to: WorldClubInfo, today: string, until: string, o: { fee?: number; optionFee?: number; obligation?: LoanDeal['obligation'] } = {}): void {
   const s = p.seasonStats;
   const fee = o.fee ?? 0;
   from.playerIds = from.playerIds.filter((id) => id !== p.id);
@@ -138,7 +142,7 @@ export function lendToWorld(g: Game, p: Player, from: Club, to: WorldClubInfo, t
   p.loanListed = undefined;
   p.loan = {
     fromClubId: from.id, until, optionFee: o.optionFee ?? 0, wage: p.contract.weeklyWage, noOption: !o.optionFee || undefined,
-    deal: { since: today, fee, share: 1, ov0: Math.round(p.overall), base: [s?.appearances ?? 0, s?.starts ?? 0, s?.minutesPlayed ?? 0, s?.goals ?? 0], acc: [0, 0, 0, 0] },
+    deal: { since: today, fee, share: 1, obligation: o.obligation, ov0: Math.round(p.overall), base: [s?.appearances ?? 0, s?.starts ?? 0, s?.minutesPlayed ?? 0, s?.goals ?? 0], acc: [0, 0, 0, 0] },
   };
   if (p.contract.expiryDate < until) p.contract.expiryDate = until;
   if (fee > 0) {
@@ -230,12 +234,22 @@ export function worldLoansSeasonEnd(g: Game, today: string, sell: (g: Game, p: P
     const st = p.seasonStats, b = loan.deal?.base ?? [0, 0, 0, 0];
     const starts = (st?.starts ?? 0) - b[1], apps = (st?.appearances ?? 0) - b[0];
     const share = starts / 30;
-    const wants = !!holder && !!parent && !loan.noOption && loan.optionFee > 0
-      && r() < (share >= 0.55 ? 0.42 : apps >= 15 ? 0.12 : 0.02); // Soll 20–35 % gezogen (docs/research/free-transfers.md)
+    // Kaufpflicht (ab 2010): greift bei erfüllter Bedingung (Einsätze; Klassenerhalt beim Weltverein unbekannt → erfüllt).
+    const ob = loan.deal?.obligation;
+    const must = !!holder && !!parent && !!ob && (ob.cond !== 'apps' || apps >= (ob.apps ?? 20));
+    const wants = must || (!!holder && !!parent && !loan.noOption && loan.optionFee > 0
+      && r() < (share >= 0.55 ? 0.42 : apps >= 15 ? 0.12 : 0.02)); // Soll 20–35 % gezogen (docs/research/free-transfers.md)
     closeLoanStation(g, p, holder);
     if (wants && holder && parent) {
       p.loan = undefined;
-      sell(g, p, parent, worldLoanName(g, holder), loan.optionFee, today, holder.id);
+      const fee = must ? ob!.fee : loan.optionFee;
+      if (parent.id === g.managedClubId) pushMessage(g.messages, makeMessage({
+        date: today, category: 'transfer', from: 'Sportdirektor', relatedId: p.id,
+        subject: `${p.fullName} bleibt bei ${worldLoanName(g, holder)}`,
+        shortText: `${must ? 'Die Kaufpflicht greift' : 'Die Kaufoption wird gezogen'}: ${fmtPrice(fee)} Ablöse.`,
+        bodyText: `${worldLoanName(g, holder)} übernimmt ${p.fullName} nach der Leihe fest (${must ? 'Kaufpflicht' : 'Kaufoption'}, ${fmtPrice(fee)}). ${nOf(apps, 'Einsatz', 'Einsätze')} hat er dort gemacht.`,
+      }));
+      sell(g, p, parent, worldLoanName(g, holder), fee, today, holder.id);
       bought++;
       continue;
     }
@@ -246,6 +260,12 @@ export function worldLoansSeasonEnd(g: Game, today: string, sell: (g: Game, p: P
     const fromName = holder ? worldLoanName(g, holder) : '';
     p.clubId = parent.id;
     recordTransfer(p, fromName, parent.name, 0, today, 'back');
+    if (parent.id === g.managedClubId) pushMessage(g.messages, makeMessage({
+      date: today, category: 'transfer', from: 'Sportdirektor', relatedId: p.id,
+      subject: `${p.fullName} kehrt von der Leihe zurück`,
+      shortText: `${nOf(apps, 'Einsatz', 'Einsätze')} für ${fromName || 'den Leihverein'}, Stärke jetzt ${Math.round(p.overall)}.`,
+      bodyText: `Die Leihe an ${fromName || 'den Leihverein'} ist beendet. ${p.fullName} kam dort auf ${nOf(apps, 'Einsatz', 'Einsätze')} und steht wieder in unserem Kader.`,
+    }));
     if (holder && !g.simClubs?.[holder.id]) logWorldLoan(g, today, p, parent.name, holder.id, 0, 'b');
     back++;
   }

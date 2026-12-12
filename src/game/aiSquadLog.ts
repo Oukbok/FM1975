@@ -30,6 +30,10 @@ export interface AiSquadLogEntry {
   loansDeep?: number;
   /** Davon ins Ausland. */
   loansAbroad?: number;
+  /** Leihspieler von Weltvereinen (Ausland, game/aiLoansIn.ts) – nicht in `loans` enthalten. */
+  loansIn?: number;
+  /** Davon mit Kaufpflicht (ab 2010). */
+  loanObligations?: number;
   /** Davon mit Kaufoption. */
   loanOptions: number;
   /** Kaufoption gezogen. */
@@ -44,7 +48,7 @@ export type AiSquadKey = Exclude<keyof AiSquadLogEntry, 'season'>;
 const MAX = 80;
 
 function blank(season: string): AiSquadLogEntry {
-  return { season, early: 0, refused: 0, letGo: 0, bosmanSales: 0, pre: 0, freeLeaves: 0, paidLeaves: 0, loans: 0, loansDown: 0, loansDeep: 0, loansAbroad: 0, loanOptions: 0, loanBuys: 0, loansFromYou: 0, jobOffers: 0 };
+  return { season, early: 0, refused: 0, letGo: 0, bosmanSales: 0, pre: 0, freeLeaves: 0, paidLeaves: 0, loans: 0, loansDown: 0, loansDeep: 0, loansAbroad: 0, loansIn: 0, loanObligations: 0, loanOptions: 0, loanBuys: 0, loansFromYou: 0, jobOffers: 0 };
 }
 
 /** Zähler der laufenden Saison (legt sie bei Bedarf an). */
