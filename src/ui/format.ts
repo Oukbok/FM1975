@@ -1,4 +1,5 @@
 import { currencyAt, economyScale, formatMoney, formatMoneyShort } from '../engine/economy';
+import { isGerman, tr } from '../i18n';
 
 // -----------------------------------------------------------------------------
 // Währung ära-gerecht: bis 2001 DM, ab 2002 EUR (1 EUR = 1,95583 DM). Damit die
@@ -111,6 +112,7 @@ export const WD_SHORT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 
 export function fmtDateFull(iso: string): string {
   const d = new Date(iso + 'T00:00:00Z');
+  if (!isGerman()) return `${tr(WD_FULL[d.getUTCDay()])} ${d.getUTCDate()} ${tr(MON_FULL[d.getUTCMonth()])} ${d.getUTCFullYear()}`;
   return `${WD_FULL[d.getUTCDay()]}, ${d.getUTCDate()}. ${MON_FULL[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
