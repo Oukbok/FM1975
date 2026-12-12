@@ -59,6 +59,7 @@ export function StepOptions({ d, set }: { d: NewGameDraft; set: (p: Partial<NewG
         {d.nationalOnly ? <p className="ng-note">Das Saison-Briefing und die Auftakt-Animation erzählen vom eigenen Verein – ohne Verein entfallen sie.</p> : <div className="ng-toggles">
           <Toggle on={d.briefingAuto} onChange={(v) => set({ briefingAuto: v, ...(v ? {} : { briefingIntro: false }) })} label="Saison-Briefing & Tipps" text="Zu jedem Saisonstart: was neu ist, deine Aufgaben und Tipps zur Epoche." />
           <Toggle on={d.briefingIntro && d.briefingAuto} onChange={(v) => set({ briefingIntro: v && d.briefingAuto })} label="Auftakt-Animation" text="Kurze Einstimmung vor dem Briefing." />
+          <Toggle id="coachGuide" on={d.coachGuide} onChange={(v) => set({ coachGuide: v })} label="Begleitete erste Saison" text="Dein Co-Trainer sagt dir in der ersten Saison kurz, was gerade wichtig ist. Jederzeit abschaltbar." />
         </div>}
         <p className="ng-note ng-push">Spieltempo, Anzeigen und Shows stellst du jederzeit im Spiel unter Einstellungen ein.</p>
       </section>

@@ -49,6 +49,8 @@ export interface HumanBundle {
    * gelesen wurde (nur dann Bonus im Spiel). Fehlt = noch keiner gezeigt.
    */
   oppReport?: { matchId: string; read: boolean };
+  /** Begleitete erste Saison: Co-Trainer-Hinweise (game/coachGuide.ts). Fehlt = keine Hinweise (alte Stände). */
+  guide?: import('./coachGuide').CoachGuideState;
 }
 
 /** Grundidee der Taktik eines Menschen (nur für den Verein `clubId`). */

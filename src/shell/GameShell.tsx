@@ -42,6 +42,7 @@ import { ScreenRouter } from './ScreenRouter';
 import { chainFlags, usePopupQueue } from './usePopupQueue';
 import { usePressConf } from './usePressConf';
 import { useScreenHistory } from './useScreenHistory';
+import { CoachGuideCard } from './CoachGuideCard';
 import { CONTRACT_SCREEN_EVENT, ContractOpenReq } from '../screens/contract/contractOpen';
 import { setCompetitionDate } from '../data/competitions/overrides';
 import { AchievementToast } from './AchievementToast';
@@ -318,6 +319,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
         }} />
       {/* Spielergespräch von überall (Spielerprofil, Rechtsklick-Menü): views/squad/talk/talkOpen.ts */}
       <PlayerTalkHost g={g} onChange={rerender} />
+      {/* Begleitete erste Saison: Hinweise des Co-Trainers unten rechts (game/coachGuide.ts). */}
+      <CoachGuideCard g={g} screen={screen} running={running || view !== 'club'} setScreen={(s) => setScreen(s as Screen)} />
       {/* Erfolge: Prüfung nach jedem Tag + Hinweis beim Freischalten, Liste über Menü › Erfolge. */}
       <AchievementToast g={g} slot={currentSlot} onOpen={() => setAchOpen(true)} />
       {achOpen && <div className="modal-overlay stw-overlay" onClick={() => setAchOpen(false)}><AchievementsScreen g={g} onBack={() => setAchOpen(false)} /></div>}
