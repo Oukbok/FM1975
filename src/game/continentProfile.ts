@@ -9,7 +9,7 @@ import { CONTINENTS, CT_BY_KEY, SECOND_CUPS, ctClubActive, ctConfOf, cupEraOf, s
 import { continentalWinners, ctStrengthAt, nationalRanking, nationalYears, secondCupWinners } from './continents';
 import { icStateOf } from './intercontinental';
 
-export interface CtProfileClub { id: string; strength: number; titles: number; cups: number; world: number; /** Titel in weiteren Kontinentalpokalen. */ cups2: number }
+export interface CtProfileClub { id: string; /** Spielt in dieser Saison (sonst aufgelöst, nur wegen Titeln gelistet). */ active: boolean; strength: number; titles: number; cups: number; world: number; /** Titel in weiteren Kontinentalpokalen. */ cups2: number }
 export interface CtProfile {
   conf: ContinentKey; confName: string; cupName: string | null;
   /** Jahr → Platzierung (bis zu vier IDs), neueste zuerst. */
@@ -42,15 +42,16 @@ export function continentProfile(g: Game, key: string): CtProfile | null {
   const cup2Names = SECOND_CUPS.filter((sc) => sc.k === conf).map((sc) => secondCupEraOf(sc.id, y)?.name).filter((x): x is string => !!x);
   const worldTitles = new Map<string, number>();
   for (const a of icStateOf(g)?.archive ?? []) if (a.winner) worldTitles.set(a.winner, (worldTitles.get(a.winner) ?? 0) + 1);
-  const clubs = c.clubs.map((cl) => `w_ct_${c.cc}_${cl.key}`)
-    .filter((id, i) => ctClubActive(c.clubs[i], y))
-    .map((id) => ({
-      id, strength: ctStrengthAt(id, y),
+  // Aktive Vereine und aufgelöste mit Titeln (z. B. USA nach dem Ende der Profiliga 1984).
+  const clubs = c.clubs.map((cl) => ({ id: `w_ct_${c.cc}_${cl.key}`, active: ctClubActive(cl, y) }))
+    .map(({ id, active }) => ({
+      id, active, strength: ctStrengthAt(id, y),
       titles: seasons.filter((s) => s.ids[0] === id).length,
       cups: cupWins.filter((w) => w.id === id).length,
       world: worldTitles.get(id) ?? 0,
       cups2: cup2Wins.filter((w) => w.id === id).length,
     }))
-    .sort((a, b) => b.strength - a.strength);
+    .filter((x) => x.active || x.titles || x.cups || x.world || x.cups2)
+    .sort((a, b) => Number(b.active) - Number(a.active) || b.strength - a.strength || b.titles - a.titles);
   return { conf, confName: CONTINENTS[conf].name, cupName: cupEraOf(conf, y)?.name ?? null, seasons, clubs, cupWins, cup2Wins, cup2Names };
 }
