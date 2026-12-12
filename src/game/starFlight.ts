@@ -31,6 +31,7 @@ import { legendById } from '../data/legends';
 import { ORIGINS } from '../data/origins';
 import { nameAndFace } from '../data/ethnicity';
 import { ageOn, legendStrengthAt } from './legendFactory';
+import { isHumanClub } from './humanData';
 
 const MONTHS = ['10', '11', '03', '04', '09'];
 
@@ -82,7 +83,7 @@ function ddrCands(g: Game, year: number): Cand[] {
   const out: Cand[] = [];
   if (g.ddrHome) {
     for (const c of Object.values(g.clubs)) {
-      if (c.id === g.managedClubId || c.guest || !isDdrClub(g, c.id)) continue;
+      if (isHumanClub(g, c.id) || c.guest || !isDdrClub(g, c.id)) continue;
       for (const id of c.playerIds) { const p = g.players[id]; if (p && p.overall >= 72 && p.age >= 19 && p.age <= 30 && !p.loan) out.push({ id, ov: p.overall, name: p.fullName, land: 'DDR', club: c.name, kind: 'full', w: 1 }); }
     }
     return out;
@@ -125,7 +126,7 @@ function destsFor(g: Game, year: number, from: string): Dest[] {
     .map((c) => ({ id: c.id, name: c.name, land: c.country, s: c.strength, full: false }));
   if (EAST_OPEN[home] == null && (!ddr || home === 'Deutschland')) {
     for (const c of Object.values(g.clubs)) {
-      if (!isLeagueClub(c) || c.guest || c.id === g.managedClubId || c.playerIds.length < 11) continue;
+      if (!isLeagueClub(c) || c.guest || isHumanClub(g, c.id) || c.playerIds.length < 11) continue;
       const ovs = c.playerIds.map((id) => g.players[id]?.overall ?? 0).sort((a, b) => b - a).slice(0, 14);
       dests.push({ id: c.id, name: c.name, land: home, s: ovs.reduce((a, b) => a + b, 0) / ovs.length + 2, full: true });
     }

@@ -24,6 +24,7 @@ import { brandFromReputation, ensureBrand, isLeagueClub, lastRevenue } from '../
 import { foreignFactor, germanFactor, historicFade } from '../data/historicStrength';
 import type { EuroClub } from '../data/europe';
 import type { WorldState } from '../engine/world';
+import { isHumanClub } from './humanData';
 
 export type HistoryMode = 'off' | 'medium' | 'strong';
 
@@ -83,7 +84,7 @@ export function historicSeasonClose(g: Game, year: number): void {
   const w = weightsOf(g, year);
   if (!w) return;
   for (const c of Object.values(g.clubs)) {
-    if (!isLeagueClub(c) || c.id === g.managedClubId) continue;
+    if (!isLeagueClub(c) || isHumanClub(g, c.id)) continue;
     const f = germanFactor(c.id, year);
     if (f == null) continue;
     const repT = targetReputation(f);
@@ -111,7 +112,7 @@ export function historicMoney(g: Game, year: number, date: string): void {
   const revs = league.map((c) => lastRevenue(c, year, tier)).sort((a, b) => a - b);
   const medRev = revs[revs.length >> 1] ?? 0;
   for (const c of league) {
-    if (c.id === g.managedClubId) continue;
+    if (isHumanClub(g, c.id)) continue;
     const f = germanFactor(c.id, year);
     if (f == null || Math.abs(f - 1) < 0.02) continue;
     // Unter 1 halb so stark (Altlasten); ganz oben (ab 1,3) überproportional: Die Weltspitze
@@ -148,7 +149,7 @@ export function historicSimClubs(g: Game, year: number): void {
   const topWest = topSim(false).length ? median(topSim(false)) : fullTop.length ? median(fullTop) : null;
   const topDdr = topSim(true).length ? median(topSim(true)) : null;
   for (const s of Object.values(g.simClubs)) {
-    if (s.id === g.managedClubId || s.tier >= 200) continue; // Länder Spiel für Spiel (game/fullCountries.ts)
+    if (isHumanClub(g, s.id) || s.tier >= 200) continue; // Länder Spiel für Spiel (game/fullCountries.ts)
     const f = germanFactor(s.canonicalId ?? s.id, year);
     if (f == null) continue;
     const top = s.tier > 100 ? topDdr : topWest;
@@ -164,7 +165,7 @@ export function historicWorld(g: Game, world: WorldState, euroClubs: Record<stri
   if (!w) return;
   for (const [id, m] of Object.entries(world.meta)) {
     const ec = euroClubs[id];
-    if (!ec || id === g.managedClubId) continue;
+    if (!ec || isHumanClub(g, id)) continue;
     const f = foreignFactor(ec.country, ec.name, year);
     if (f == null) continue;
     // Größe 0,5 ≈ Mittelfeld der 1. Liga, 0,95 ≈ Spitzenklub (engine/world.ts).
@@ -194,7 +195,7 @@ export function historicWorldAfter(g: Game, world: WorldState, euroClubs: Record
 /** Schub je Saison aus historicWorldAfter für einen Auslandsverein (0 = keiner); auch für den späten Start (game/worldStartSettle.ts). */
 export function historicWorldPush(g: Game, id: string, ec: EuroClub, year: number): number {
   const w = weightsOf(g, year);
-  if (!w || id === g.managedClubId) return 0;
+  if (!w || isHumanClub(g, id)) return 0;
   const f = foreignFactor(ec.country, ec.name, year);
   if (f == null || Math.abs(f - 1) < 0.05) return 0;
   return (f - 1) * 8 * w.world;

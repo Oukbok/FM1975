@@ -14,6 +14,7 @@ import {
 } from '../engine/positionSkill';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { POSITION_NAMES_DE } from '../engine/positions';
+import { isHumanClub } from './humanData';
 
 const allPlayers = (g: Game): Player[] => [...Object.values(g.players), ...Object.values(g.youthPlayers ?? {})];
 
@@ -49,7 +50,7 @@ export function monthlyPositions(g: Game, today: string): void {
 export function aiPositionPlans(g: Game, today: string): number {
   let n = 0;
   for (const club of Object.values(g.clubs)) {
-    if (club.id === g.managedClubId) continue;
+    if (isHumanClub(g, club.id)) continue;
     const squad = club.playerIds.map((id) => g.players[id]).filter((p): p is Player => !!p);
     if (squad.some((p) => p.positionSkill?.train)) continue;
     const need = new Map<Position, number>();

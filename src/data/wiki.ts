@@ -1165,7 +1165,7 @@ Die Behandlung hängt vom Jahr ab:
     id: 'medical-check',
     category: 'condition',
     title: 'Medizincheck vor dem Transfer',
-    keywords: ['medizincheck', 'medizinischer test', 'transfer', 'arzt', 'mrt', 'kernspin', 'röntgen', 'rückfall', 'verletzungsanfällig', 'ablöse nachverhandeln'],
+    keywords: ['medizincheck', 'medizinischer test', 'transfer', 'arzt', 'mrt', 'kernspin', 'röntgen', 'rückfall', 'verletzungsanfällig', 'ablöse nachverhandeln', 'fehlkauf', 'ki-vereine'],
     body: `## Wann
 Hast du dich mit dem abgebenden Verein auf die Ablöse geeinigt, untersucht dein medizinischer Stab den Spieler, bevor du mit ihm über den Vertrag sprichst (bei ablösefreien Wechseln gleich zu Beginn). Am Verhandlungstisch ist das der Schritt **Medizincheck** zwischen „Verein“ und „Spieler“.
 
@@ -1184,7 +1184,14 @@ Eine aktuelle Verletzung sieht jeder Arzt. Was nicht ausgeheilt ist (ein drohend
 ## Deine Entscheidung
 - **Weiter zum Spielergespräch:** Der Transfer läuft normal weiter.
 - **Ablöse nachverhandeln:** Nur bei bedenklichem Befund, ein Versuch. Je nach Schwere senkt der Verein die Ablöse um 12 oder 25 % – harte Verhandler lehnen eher ab.
-- **Transfer abbrechen:** Das Gespräch endet.`,
+- **Transfer abbrechen:** Das Gespräch endet.
+
+## Die anderen Vereine
+Auch die KI-Vereine lassen jeden Neuzugang und jeden Leihspieler untersuchen – mit derselben Technik ihrer Zeit und ihrem eigenen Mannschaftsarzt. Große Vereine mit gutem Arzt finden mehr, kleine Vereine in den 70ern fast nichts.
+- Droht ein Karriereende, platzt der Wechsel.
+- Bei bedenklichem Befund (nicht ausgeheilt, lange Krankenakte, anfälliger Körper) drückt der Käufer die Ablöse um 12 % oder lässt den Wechsel meist platzen. Eine Leihe sagt er ab.
+- Das gilt auch, wenn ein KI-Verein **deinen** Spieler kauft: Nimmst du ein Angebot an, kann der Käufer nach dem Medizincheck weniger zahlen oder abspringen.
+- Übersieht der Arzt etwas, wird es ein **Fehlkauf**: Bricht die alte Verletzung beim neuen Verein innerhalb eines Jahres wieder auf oder fällt der Neuzugang lange aus, berichtet die Sportpresse darüber.`,
   },
   {
     id: 'opponent-report',

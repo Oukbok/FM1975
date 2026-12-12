@@ -30,6 +30,7 @@ import { eraRules } from '../engine/match/era';
 import { moraleJolt } from './moraleJolt';
 import type { Game } from './state';
 import type { SPStatus } from './seasonPromisesGame';
+import { isHumanClub } from './humanData';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const pct = (x: number) => `${Math.round(x * 100)} %`;
@@ -112,7 +113,7 @@ export function squadPlanOf(g: Game, club: Club): SquadPlan {
   const year = roleYear(g);
   const fit: Record<string, Player> = {};
   for (const p of squad) fit[p.id] = { ...p, injury: null as unknown as Player['injury'], suspensionMatches: 0, availability: 'available', frische: 100 } as Player;
-  const human = club.id === g.managedClubId && !(g as Game & { simAutoManage?: boolean }).simAutoManage && (club.tactics?.startingXI?.length ?? 0) >= 11;
+  const human = isHumanClub(g, club.id) && !(g as Game & { simAutoManage?: boolean }).simAutoManage && (club.tactics?.startingXI?.length ?? 0) >= 11;
   const lu = resolveLineup(club, fit, human, eraRules(year).benchSize, { year, league: true, plan: true });
   const plan: SquadPlan = { xi: new Set(lu.xi.map((x) => x.p.id)), bench: lu.bench.map((p) => p.id), key };
   PLAN.set(club, plan);
@@ -172,7 +173,7 @@ export function migrateRoles(g: Game): void {
 
 /** Rollen gibt es nur im eigenen Profikader: Abgänge (Verkauf, Leihe, Jugend) verlieren sie. */
 function dropForeignRoles(g: Game): void {
-  for (const p of Object.values(g.players)) if (p.role && (p.clubId !== g.managedClubId || p.isYouth)) delete p.role;
+  for (const p of Object.values(g.players)) if (p.role && (!isHumanClub(g, p.clubId) || p.isYouth)) delete p.role;
 }
 
 // -----------------------------------------------------------------------------

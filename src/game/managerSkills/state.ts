@@ -23,6 +23,15 @@ export interface MgrPoint {
   date: string;
 }
 
+/** Ein Grund für neue Punkte (Fenster beim Punktgewinn). */
+export interface MgrPointNews {
+  /** Meilenstein-ID oder „xp“. */
+  src: string;
+  /** Anzahl Punkte (Erfahrung kann mehrere bringen). */
+  n: number;
+  date: string;
+}
+
 export interface MgrSkillState {
   v: 1;
   lv: Record<MgrSkill, number>;
@@ -43,6 +52,10 @@ export interface MgrSkillState {
   wasNeg?: boolean;
   /** Stadionkapazität beim Amtsantritt im aktuellen Verein. */
   cap0?: { club: string; cap: number };
+  /** Spielzeiten mit Europapokal bzw. Transferplus (Meilensteine über mehrere Jahre). */
+  track?: { euro?: string[]; tplus?: string[] };
+  /** Neue Punkte, die noch im Fenster „Neuer Fähigkeitspunkt“ gezeigt werden (shell/usePopupQueue.ts). */
+  news?: MgrPointNews[];
   /** Protokoll (neueste zuerst, höchstens 40). */
   log: { d: string; t: string }[];
 }
@@ -148,4 +161,16 @@ export function mgrLevel(g: Game, k: MgrSkill): number {
 /** Punkt gutschreiben. */
 export function grantPoint(st: MgrSkillState, p: MgrPoint): void {
   st.bank.push(p);
+}
+
+/** Neue Punkte für das Fenster „Neuer Fähigkeitspunkt“ (leer = nichts zu zeigen). */
+export function pendingSkillNews(g: Game, id = HUMAN_ID): MgrPointNews[] | undefined {
+  const n = mgrSkillsPeek(g, id)?.news;
+  return n?.length ? n : undefined;
+}
+
+/** Fenster geschlossen: Vormerkung löschen (die Punkte bleiben auf dem Konto). */
+export function clearSkillNews(g: Game, id = HUMAN_ID): void {
+  const st = mgrSkillsPeek(g, id);
+  if (st) delete st.news;
 }
