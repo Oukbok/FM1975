@@ -29,6 +29,7 @@ import { countryName, worldClubs, type WorldClubInfo } from './worldPool';
 import { isDdrClub } from './ddrHome';
 import { noteLoan } from './transferLog';
 import { logWorldLoan } from './worldTransfers';
+import { isHumanClub } from './humanData';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -143,7 +144,7 @@ export function lendToWorld(g: Game, p: Player, from: Club, to: WorldClubInfo, t
   if (p.contract.expiryDate < until) p.contract.expiryDate = until;
   if (fee > 0) {
     from.finances.transferBudget += fee;
-    bookTransfer(from, fee, false, `${p.fullName} (Leihgebühr)`, today, from.id === g.managedClubId);
+    bookTransfer(from, fee, false, `${p.fullName} (Leihgebühr)`, today, isHumanClub(g, from.id));
   }
   recordTransfer(p, from.name, worldLoanName(g, to), 0, today, 'loan');
   noteLoan(g, p.id);

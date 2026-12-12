@@ -24,6 +24,7 @@ import { staffedClubs, staffIndex } from './staffAi';
 import { coachAsStaff } from '../engine/staffGen';
 import { setLineupJudge } from '../engine/aiJudgeFx';
 import { yearOf } from '../engine/economy';
+import { isHumanClub } from './humanData';
 
 export interface AiJudge { t: number; c: number; m: number }
 
@@ -59,7 +60,7 @@ export function bindAiJudgement(g: Game): void {
   tableDate = date;
   const year = yearOf(date);
   const idx = staffIndex(g);
-  const clubs = staffedClubs(g).filter((c) => c.id !== g.managedClubId);
+  const clubs = staffedClubs(g).filter((c) => !isHumanClub(g, c.id));
   const raw = clubs.map((c) => [c.id, rawOf(g, c, year, idx)] as const);
   const mean = (k: keyof AiJudge) => raw.reduce((a, [, r]) => a + r[k], 0) / Math.max(1, raw.length);
   const mt = mean('t'), mc = mean('c'), mm = mean('m');
@@ -72,7 +73,7 @@ export function bindAiJudgement(g: Game): void {
 
 /** Urteilsvermögen eines KI-Vereins (unbekannt/eigener Verein = Schnitt). */
 export function aiJudgeOf(g: Game, clubId: string): AiJudge {
-  if (clubId === g.managedClubId) return { t: 1, c: 1, m: 1 };
+  if (isHumanClub(g, clubId)) return { t: 1, c: 1, m: 1 };
   if (tableDate !== g.calendar.currentDate) bindAiJudgement(g);
   return table.get(clubId) ?? NEUTRAL;
 }

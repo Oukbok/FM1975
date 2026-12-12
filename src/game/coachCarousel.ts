@@ -22,6 +22,7 @@ import { pushWire } from './newsWire';
 import { Game, bumpMorale } from './state';
 import { recordNow } from './coachRecord';
 import { afterCoachChange, internalSuccessor } from './staffAi';
+import { isHumanClub } from './humanData';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const POOL_MAX = 40;
@@ -34,7 +35,7 @@ const days = (a: string, b: string) => Math.round((Date.parse(b + 'T00:00:00Z') 
 
 /** KI-Vereine, die einen Trainer haben (Spielerliga, nicht der eigene Verein). */
 export function coachClubs(g: Game): Club[] {
-  return Object.values(g.clubs).filter((c) => isLeagueClub(c) && c.id !== g.managedClubId);
+  return Object.values(g.clubs).filter((c) => isLeagueClub(c) && !isHumanClub(g, c.id));
 }
 
 function coachLabel(c: ClubCoach): string {
@@ -126,7 +127,7 @@ export function weeklyCoachPressure(g: Game, today: string, sackedThisSeason: ()
   for (const row of rows) {
     const club = g.clubs[row.clubId];
     const c = club?.coach;
-    if (!club || !c || club.id === g.managedClubId || row.played < 4) continue;
+    if (!club || !c || isHumanClub(g, club.id) || row.played < 4) continue;
     const target = pressureTarget(row, rows.length, exp[club.id] ?? rows.length / 2, c.reputation);
     c.pressure = Math.round(clamp(c.pressure + (target - c.pressure) * 0.35 + (rng() - 0.5) * 4, 0, 100));
     if (!inSeason || c.pressure < 72 || days(c.since, today) < 70) continue;
@@ -167,7 +168,7 @@ export function coachSeasonReview(g: Game, date: string, rng: () => number = Mat
   for (const row of rows) {
     const club = g.clubs[row.clubId];
     const c = club?.coach;
-    if (!club || !c || club.id === g.managedClubId) continue;
+    if (!club || !c || isHumanClub(g, club.id)) continue;
     const e = exp[club.id] ?? rows.length / 2;
     const gain = e - row.position; // positiv = besser als erwartet
     c.reputation = Math.round(clamp(c.reputation + clamp(gain * 1.2, -8, 8) + (row.position === 1 ? 6 : 0), 10, 99));

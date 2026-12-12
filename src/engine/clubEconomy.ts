@@ -221,6 +221,8 @@ export interface AiEconomyContext {
   clubs: Record<string, Club>;
   players: Record<string, Player>;
   managedClubId: string;
+  /** Alle Vereine, die ein Mensch führt (Mehrspieler, game/humanData.ts `humanClubIds`). Fehlt = nur `managedClubId`. */
+  humanClubIds?: string[];
   season: string;
   date: string;
   year: number;
@@ -278,11 +280,11 @@ const FOREIGN_PROBE = { id: '_quota_probe', nationality: 'BRA', history: { stati
 function movePlayer(p: Player, from: Club | null, to: Club | null, feeNominal: number, ctx: AiEconomyContext, abroad: string): void {
   if (from) {
     from.playerIds = from.playerIds.filter((x) => x !== p.id);
-    if (feeNominal > 0) book(from.finances, ctx.date, feeNominal, 'transfer_income', `Transfer: Abgang ${p.fullName}`, from.id === ctx.managedClubId);
+    if (feeNominal > 0) book(from.finances, ctx.date, feeNominal, 'transfer_income', `Transfer: Abgang ${p.fullName}`, humanIn(ctx, from.id));
   }
   if (to) {
     to.playerIds.push(p.id);
-    if (feeNominal > 0) book(to.finances, ctx.date, -feeNominal, 'transfer_expense', `Transfer: Verpflichtung ${p.fullName}`, to.id === ctx.managedClubId);
+    if (feeNominal > 0) book(to.finances, ctx.date, -feeNominal, 'transfer_expense', `Transfer: Verpflichtung ${p.fullName}`, humanIn(ctx, to.id));
     p.clubId = to.id;
     // Gehalt im Gefüge des neuen Vereins: am Mittel des Kaders ausgerichtet.
     const mates = to.playerIds.map((id) => ctx.players[id]).filter((m) => m && m.id !== p.id);
@@ -320,7 +322,7 @@ function secureKeepers(c: Club, league: Club[], ctx: AiEconomyContext, scale: nu
     const strength = have === 0 ? starter : Math.max(50, starter - 6);
     const affordable = (fee: number) => fee <= Math.max(0, c.finances.balance) * 0.5;
     const spare = league
-      .filter((s) => s.id !== c.id && s.id !== ctx.managedClubId && keeperCount(s, ctx.players) > MIN_KEEPERS)
+      .filter((s) => s.id !== c.id && !humanIn(ctx, s.id) && keeperCount(s, ctx.players) > MIN_KEEPERS)
       .flatMap((s) => s.playerIds.map((id) => ctx.players[id]).filter((p) => p?.naturalPosition === 'TW'))
       .filter((p) => p.overall >= strength - 4 && p.age <= 33 && affordable(p.contract.transferValue * scale) && (ctx.room?.(c, p) ?? true))
       .sort((a, b) => b.overall - a.overall)[0];
@@ -368,11 +370,14 @@ function trimSquad(c: Club, ctx: AiEconomyContext): void {
  * Haushaltsführung der KI-Vereine zum Saisonstart. Gibt Schlagzeilen zurück
  * (große Transfers), damit die Liga lebendig wirkt.
  */
+/** Führt ein Mensch diesen Verein? (wie `isHumanClub` in game/humanData.ts, nur aus dem Kontext). */
+const humanIn = (ctx: AiEconomyContext, id: string) => id === ctx.managedClubId || !!ctx.humanClubIds?.includes(id);
+
 export function runAiEconomy(ctx: AiEconomyContext): string[] {
   const news: string[] = [];
   const scale = economyScale(ctx.year);
   const league = Object.values(ctx.clubs).filter(isLeagueClub);
-  const isAi = (c: Club) => c.id !== ctx.managedClubId || !!ctx.autoManageMine;
+  const isAi = (c: Club) => !humanIn(ctx, c.id) || !!ctx.autoManageMine;
 
   // Gehälter der KI-Vereine: Vertragsverlängerungen. Die Verteilung folgt der Leistung
   // (marketWage), die Summe dem Umsatz des Vereins (Gehaltsquote ~58 %, reiche Vereine
@@ -527,7 +532,7 @@ export function runAiEconomy(ctx: AiEconomyContext): string[] {
       // a) Inland: besserer Spieler eines schwächeren KI-Vereins, der ihn abgeben kann.
       if (ctx.rng() < 0.55) {
         const cands = league
-          .filter((s) => s.id !== c.id && s.id !== ctx.managedClubId && s.playerIds.length > MIN_KEEP)
+          .filter((s) => s.id !== c.id && !humanIn(ctx, s.id) && s.playerIds.length > MIN_KEEP)
           .flatMap((s) => s.playerIds.map((id) => ctx.players[id]).filter((p) => p && !(p.naturalPosition === 'TW' && keeperCount(s, ctx.players) <= MIN_KEEPERS)))
           .filter((p) => p.overall >= aim && p.age <= 30 && p.contract.transferValue * scale * 1.25 <= budget)
           .sort((a, b) => b.overall - a.overall || a.contract.transferValue - b.contract.transferValue);
@@ -592,7 +597,7 @@ export function runAiEconomy(ctx: AiEconomyContext): string[] {
     // Ränge nur erweitern, wenn das Stadion (fast) voll ist – sonst wüchsen Zuschauerzahl
     // und Stadionumsatz allein durch den Ausbau.
     const util = (c.stadium.averageAttendanceRate ?? 0.5) * attendanceDemand(ctx.year);
-    const ranks = c.stadium.capacity < 75000 && util >= 0.85 && !(ctx.manualStadiumMine && c.id === ctx.managedClubId);
+    const ranks = c.stadium.capacity < 75000 && util >= 0.85 && !(ctx.manualStadiumMine && humanIn(ctx, c.id));
     if (ranks) c.stadium.capacity = Math.round(c.stadium.capacity * 1.06 / 100) * 100;
     // Kein Bau möglich (Unterhalt zu hoch): Geld bleibt für Kader und Rücklagen.
     if (!blocked || ranks) book(c.finances, ctx.date, -spend, 'facilities', 'Ausbau Vereinsgelände und Stadion', false);

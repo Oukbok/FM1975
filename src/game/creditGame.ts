@@ -18,6 +18,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { honourFx } from '../engine/honourEffects';
 import { planFor } from './budgetPlan';
 import { externalShare, maxExternalFor, ownershipOf } from './corporateGame';
+import { isHumanClub } from './humanData';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const mine = (g: Game) => g.clubs[g.managedClubId];
@@ -255,7 +256,7 @@ export function aiCreditMonthly(g: Game, today: string): number {
   if (g.ddrHome && y < 1991) return 0;
   let n = 0;
   for (const c of Object.values(g.clubs)) {
-    if (c.id === g.managedClubId && !(g as { simAutoManage?: boolean }).simAutoManage) continue;
+    if (isHumanClub(g, c.id) && !(g as { simAutoManage?: boolean }).simAutoManage) continue;
     if (!isLeagueClub(c) || c.finances.balance >= 0) continue;
     const rev = Math.max(1, lastRevenue(c, y));
     if (c.finances.balance > -0.05 * rev) continue;
@@ -282,7 +283,7 @@ export function aiCreditSeason(g: Game, date: string, season: string): number {
   if (g.ddrHome && y < 1991) return 0;
   let n = 0;
   for (const c of Object.values(g.clubs)) {
-    if (c.id === g.managedClubId || !isLeagueClub(c) || !c.coach) continue;
+    if (isHumanClub(g, c.id) || !isLeagueClub(c) || !c.coach) continue;
     if (c.finances.balance <= 0 || unsecuredDebt(c) > 0) continue;
     const r = creditRating(c, y);
     if (r.grade !== 'A' && r.grade !== 'B') continue;

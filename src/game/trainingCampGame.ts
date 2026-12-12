@@ -33,6 +33,7 @@ import { Game, bumpMorale } from './state';
 import {
   CampBooking, CampSeason, campState, competitiveDays, daysBetween, indoorState, ownIndoorDays, summerWindow, winterWindow,
 } from './winterShared';
+import { isHumanClub } from './humanData';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -256,7 +257,7 @@ function planAiCamps(g: Game, s: CampSeason, w: { from: string; to: string }, to
     }
   }
   for (const c of leagueClubs(g)) {
-    if (c.id === g.managedClubId) continue;
+    if (isHumanClub(g, c.id)) continue;
     const pick = aiCampChoice(s, year, c.reputation, c.finances.balance, scale, rng, {
       style: c.coach?.style, philosophy: c.coach?.philosophy, obligation: campObligation(g, c, s),
     });

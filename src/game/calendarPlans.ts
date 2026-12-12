@@ -25,6 +25,7 @@ import { yearsAtClub } from './playerWishesGame';
 import { type Game, homeCountryOf } from './state';
 import { SPONSOR_SLOTS } from '../data/sponsorCatalog';
 import { clubTierNow, freeSlots } from './sponsorGame';
+import { isHumanClub } from './humanData';
 
 // -----------------------------------------------------------------------------
 // Typen
@@ -255,7 +256,7 @@ export interface NeedyClub { club: Club; league: string; debt: number; note: str
 /** Vereine in finanzieller Not (eigenes Land, Konto im Minus), schlimmste zuerst. */
 export function needyClubs(g: Game): NeedyClub[] {
   const cc = homeCountryOf(g);
-  return Object.values(g.clubs).filter((c) => c.id !== g.managedClubId && c.finances.balance < 0 && clubTier(c) <= 4)
+  return Object.values(g.clubs).filter((c) => !isHumanClub(g, c.id) && c.finances.balance < 0 && clubTier(c) <= 4)
     .sort((a, b) => a.finances.balance - b.finances.balance).slice(0, 3)
     .map((c) => ({ club: c, league: leagueName(cc, clubTier(c)), debt: -c.finances.balance, note: c.pointDeduction?.season === g.season ? 'Punktabzug, Lizenz in Gefahr' : 'Kasse leer, Lizenz in Gefahr' }));
 }

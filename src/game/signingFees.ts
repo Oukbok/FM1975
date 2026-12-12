@@ -16,6 +16,7 @@ import { book } from '../engine/finances';
 import { personaOf } from '../engine/persona';
 import { agentShare, hasAgent, signingWeeks, type WageDemand } from '../engine/playerWishes';
 import type { Game } from './state';
+import { isHumanClub } from './humanData';
 
 /** Einmalzahlungen (1975-Basis) eines KI-Zugangs: Handgeld + Beraterprovision. */
 export function aiSigningCost(p: Player, wage: number, year: number, free: boolean, demand?: Pick<WageDemand, 'signingFee' | 'agentFee'>): { signing: number; agent: number } {
@@ -31,7 +32,7 @@ export function aiSigningCost(p: Player, wage: number, year: number, free: boole
  * selbst; im Sim-Autopiloten zählt er als KI). Gibt den nominalen Betrag zurück.
  */
 export function bookAiSigning(g: Game, buyer: Club, p: Player, today: string, free: boolean, demand?: Pick<WageDemand, 'signingFee' | 'agentFee'>): number {
-  const mine = buyer.id === g.managedClubId && !(g as { simAutoManage?: boolean }).simAutoManage;
+  const mine = isHumanClub(g, buyer.id) && !(g as { simAutoManage?: boolean }).simAutoManage;
   if (mine) return 0;
   const year = Number(today.slice(0, 4));
   const { signing, agent } = aiSigningCost(p, p.contract.weeklyWage, year, free, demand);
