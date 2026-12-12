@@ -49,8 +49,8 @@
 .twz-legend { display: flex; gap: 18px; justify-content: center; font-size: 12.5px; color: var(--text-3); }
 .twz-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .twz-legend i { width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; }
-.twz-legend i.w { background: var(--navy-ink); border: 2.5px solid var(--accent); }
-.twz-legend i.a { border: 1.5px dashed var(--text-2); }
+.twz-legend i.w { background: var(--pos-mid); }
+.twz-legend i.a { background: color-mix(in srgb, var(--pos-mid) 45%, transparent); border: 1.5px dashed var(--text-2); }
 
 /* Linke Spalte: Schritte + Kader */
 .twz-side { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: hidden; border: 1px solid var(--border-soft); border-radius: 6px; padding: 10px 12px; background: rgba(var(--ink-rgb), .02); }
@@ -123,15 +123,28 @@
 .shp .shp-grass-a { fill: var(--pitch-grass-a); }
 .shp .shp-line { stroke: var(--pitch-line); stroke-width: .35; }
 .shp .shp-move { stroke: rgba(var(--navy-ink-rgb), .3); stroke-width: .35; }
-.shp-dot.with circle { fill: var(--navy-ink); stroke: var(--accent); stroke-width: .7; }
-.shp-dot.against circle { fill: var(--pitch-grass-b); stroke: var(--navy-ink); stroke-width: .45; stroke-dasharray: .9 .7; }
-.shp.mini .shp-dot.with circle { stroke-width: .9; }
-.shp.mini .shp-dot.against circle { stroke-width: .6; stroke-dasharray: 1.1 .8; }
+/* Spielermarker (Wahl Pascal 12.12.2026, Mockup player-marker-mockups/08): Scheibe in der Farbe der
+   Positionsgruppe wie PosBadge (Torwart lila, Abwehr grün, Mittelfeld blau, Angriff rot), weißes Kürzel,
+   feiner heller Rand; gegen den Ball blasser und gestrichelt; gewählt = Ring außen. */
+.shp-dot .shp-disc { stroke: var(--navy-ink); stroke-width: .3; filter: drop-shadow(0 .25px .35px rgba(var(--shade-rgb), .45)); }
+.shp-dot.g-gk .shp-disc { fill: var(--pos-gk); }
+.shp-dot.g-def .shp-disc { fill: var(--pos-def); }
+.shp-dot.g-mid .shp-disc { fill: var(--pos-mid); }
+.shp-dot.g-att .shp-disc { fill: var(--pos-att); }
+.shp-dot.against .shp-disc { fill-opacity: .55; stroke-dasharray: .8 .55; filter: none; }
+.shp.mini .shp-dot .shp-disc { stroke-width: .45; }
+.shp.mini .shp-dot.against .shp-disc { stroke-dasharray: 1.1 .8; }
 .shp-dot.pick { cursor: pointer; }
-.shp-dot.sel circle { stroke: var(--accent); stroke-width: 1; }
-.shp-pos { font-family: var(--font-ui); font-weight: 800; font-size: 1.55px; text-anchor: middle; dominant-baseline: middle; fill: var(--navy); }
-.shp-dot.against .shp-pos { fill: var(--navy-ink); }
-.shp-name { font-family: var(--font-ui); font-weight: 700; font-size: 2.1px; text-anchor: middle; dominant-baseline: hanging; fill: var(--navy-ink); }
+.shp-dot.pick:hover .shp-disc { stroke-width: .5; }
+.shp-dot.sel .shp-disc { stroke-width: .55; }
+.shp-dot .shp-halo { fill: none; stroke: var(--navy-ink); stroke-width: .3; }
+.shp-dot text { text-anchor: middle; dominant-baseline: middle; font-family: var(--font-ui); pointer-events: none; }
+.shp-pos { font-weight: 800; font-size: 1.75px; letter-spacing: .02em; fill: var(--navy-ink); }
+.shp-dot .shp-name { font-weight: 700; font-size: 2.05px; dominant-baseline: hanging; fill: var(--navy-ink); paint-order: stroke; stroke: var(--pitch-grass-b); stroke-width: .55px; stroke-linejoin: round; }
+.shp-cap circle { fill: var(--navy-ink); stroke: var(--navy); stroke-width: .25; }
+.shp-cap text { font-weight: 800; font-size: 1.25px; fill: var(--navy); }
+.shp-inj circle { fill: var(--neg); stroke: var(--navy-ink); stroke-width: .25; }
+.shp-inj path { stroke: var(--navy-ink); stroke-width: .35; stroke-linecap: round; }
 
 /* Grundidee rechts: feste Plätze (Wunsch Pascal 7.12.2026) – nichts verrutscht beim Wechsel */
 .twz-txt-fix { height: calc(2 * 1.45em); overflow: hidden; flex: 0 0 auto; }
@@ -142,3 +155,4 @@
 /* Spielzug-Skizze je Grundidee (Wahl Pascal 7.12.2026): Skizze links, Stichpunkte rechts */
 .ips { color: var(--navy-fg); flex: 0 0 auto; display: block; }
 .twz-idea .bd.twz-idea-sk { padding-left: 0; gap: 14px; }
+
