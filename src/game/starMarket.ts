@@ -40,7 +40,7 @@ const r5k = (v: number) => Math.round(v / 5000) * 5000;
 
 /** Weltspieler je Markttag einmal vorsortiert (Positionsgruppe → Einträge), damit nicht jeder Kauf den ganzen Pool durchläuft. */
 let idxCache: { pool: unknown; day: string; n: number; by: Map<PosGroup, WP[]> } | null = null;
-function poolByGroup(g: Game, today: string): Map<PosGroup, WP[]> {
+export function poolByGroup(g: Game, today: string): Map<PosGroup, WP[]> {
   const pool = g.worldPool!;
   if (idxCache && idxCache.pool === pool && idxCache.day === today && idxCache.n === pool.p.length) return idxCache.by;
   const year = Number(today.slice(0, 4));

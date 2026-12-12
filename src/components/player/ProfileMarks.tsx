@@ -15,6 +15,7 @@ import { useFloatTip } from '../status/StatusTip';
 import SuspensionCard from '../status/SuspensionCard';
 import { LeaderMark } from './LeaderMark';
 import { fmtDay } from '../../ui/format';
+import { worldClubInfo } from '../../game/worldPool';
 
 type Tone = 'neutral' | 'neg' | 'warn';
 interface MarkSpec { key: string; icon: IconName; tone: Tone; title: string; text: string }
@@ -71,7 +72,7 @@ export function profileMarks(p: Player, club: Club | undefined, g: Game | undefi
   if (p.transferListed) out.push({ key: 'tl', icon: 'transfers', tone: 'neutral', title: 'Auf der Transferliste', text: 'Der Verein ist bereit, ihn abzugeben.' });
   if (p.loan) {
     const lent = !!g && p.loan.fromClubId === g.managedClubId;
-    const from = g?.clubs[p.loan.fromClubId]?.name;
+    const from = g?.clubs[p.loan.fromClubId]?.name ?? (g ? worldClubInfo(g, p.loan.fromClubId)?.name : undefined);
     out.push({ key: 'loan', icon: 'transit', tone: 'neutral', title: lent ? 'Verliehen' : 'Leihspieler',
       text: lent ? 'Von deinem Verein ausgeliehen.' : `Ausgeliehen${from ? ` von ${from}` : ''}.` });
   }

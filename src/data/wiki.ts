@@ -3464,9 +3464,9 @@ Unter **Transfermarkt › Leihen** mit drei Reitern: **Ausgeliehen** (deine Leih
 **Abschluss:** im Transferfenster (Juli/August, Januar) sofort, sonst mit dem nächsten Fenster. Sein Vertrag beim Stammverein läuft weiter (mindestens bis zum Leihende).
 
 ## Verleihen
-Setze Spieler mit „Zur Leihe anbieten“ auf die **Leihliste**. Im Transferfenster melden sich montags und donnerstags Vereine mit Bedarf auf seiner Position, **bei denen er spielen würde** – mit Laufzeit, Gehaltsanteil, eventuell Leihgebühr, und je nach Epoche Kaufoption, Kaufpflicht (nach Einsätzen), Einsatzgarantie oder Rückrufklausel. Auch ohne Leihliste fragen Vereine am 25.7. und 17.1. nach jungen Ergänzungsspielern. Antworten: **Annehmen**, **Bessere Bedingungen fordern** (volles Gehalt und eine Leihgebühr – wer den Spieler dringend braucht, geht mit, sonst ist das Angebot vom Tisch) oder **Ablehnen**; Frist fünf Tage.
+Setze Spieler mit „Zur Leihe anbieten“ auf die **Leihliste**. Im Transferfenster melden sich montags und donnerstags Vereine mit Bedarf auf seiner Position, **bei denen er spielen würde** – Vereine deiner Liga, aber (wie bei der KI) meist eine oder zwei Klassen tiefer und je nach Epoche auch aus dem Ausland, bevorzugt aus den Nachbarländern – mit Laufzeit, Gehaltsanteil, eventuell Leihgebühr, und je nach Epoche Kaufoption, Kaufpflicht (nach Einsätzen), Einsatzgarantie oder Rückrufklausel. Auch ohne Leihliste fragen Vereine am 25.7. und 17.1. nach jungen Ergänzungsspielern. Antworten: **Annehmen**, **Bessere Bedingungen fordern** (volles Gehalt und eine Leihgebühr – wer den Spieler dringend braucht, geht mit, sonst ist das Angebot vom Tisch) oder **Ablehnen**; Frist fünf Tage.
 
-Beim Leihverein sammelt er **Spielpraxis**: Einsatzminuten treiben seine Entwicklung wie bei dir. Unter Verliehen siehst du Einsätze, Minuten, Tore und die Stärke seit Leihbeginn; mit Rückrufklausel holst du ihn im Januar per Knopf zurück. Zieht der Leihverein am Saisonende die Kaufoption oder greift die Kaufpflicht, ist er weg – die Ablöse geht an dich.
+Beim Leihverein sammelt er **Spielpraxis**: Einsatzminuten treiben seine Entwicklung wie bei dir. Unter Verliehen siehst du Einsätze, Minuten, Tore und die Stärke seit Leihbeginn; mit Rückrufklausel holst du ihn im Januar per Knopf zurück. Zieht der Leihverein am Saisonende die Kaufoption oder greift die Kaufpflicht, ist er weg – die Ablöse geht an dich. Bei Vereinen ohne vollen Kader (2. Liga abwärts, Ausland) spielt er sonntags simulierte Ligaspiele; Angebote von dort gelten bis Saisonende, mit vollem Gehalt.
 
 ## Ende der Leihe
 - **31.12.** (halbe Saison): Rückkehr zum Winterfenster, Strafzahlung/Kaufpflicht werden vorher abgerechnet.
@@ -3474,13 +3474,15 @@ Beim Leihverein sammelt er **Spielpraxis**: Einsatzminuten treiben seine Entwick
 - Rückkehrer stehen wieder in deinem Kader; eine Nachricht nennt Einsätze und Stärke.
 
 ## Grenzen je Epoche
-- **Bis 2021/22** keine Höchstzahl (KI-Vereine nehmen höchstens zwei Leihspieler).
+- **Bis 2021/22** keine Höchstzahl (KI-Vereine nehmen bis 2004 höchstens zwei Leihspieler, bis 2014 drei, danach vier).
 - **Weltverband ab 2022/23:** höchstens 8 ver- bzw. ausgeliehene Profis je Verein, 2023/24 7, ab 2024/25 6; höchstens drei zwischen denselben zwei Vereinen; Spieler bis 21 und Eigengewächse zählen nicht. Laufzeit höchstens ein Jahr, keine Weiterverleihung.
 - **National (Ligaverband)** im Spiel ab 2025/26 ebenfalls sechs; U21 ausgenommen.
-- Leihen innerhalb derselben Liga sind erlaubt. Die Ausländer- und Melderegeln (Kader › Spielermeldung) gelten auch für Leihspieler.
+- **England:** Leihen zwischen Vereinen derselben Liga sind erst ab 2003 erlaubt (die Football League ließ sie seit 1966 nur zwischen verschiedenen Ligen zu). Sonst sind Leihen innerhalb derselben Liga erlaubt. Die Ausländer- und Melderegeln (Kader › Spielermeldung) gelten auch für Leihspieler.
 
 ## Häufigkeit
 Leihen sind in den 70ern selten, in den 80ern und frühen 90ern gelegentlich, ab Mitte der 90er üblich und ab den 2000ern Alltag (1. Liga 2003/04 rund 75 Leihen, 2023/24 rund 228).
+
+**So verhalten sich die KI-Vereine:** Sie verleihen junge Ergänzungsspieler (18–22, ab 1995 bis 23) ohne Stammplatz mit Luft nach oben, ab 2005 auch geparkte Ergänzungsspieler bis 26 – an kleinere Vereine der Liga, meist aber eine oder zwei Klassen tiefer und ins Ausland. Umgekehrt **leihen sie selbst aus**: junge Ersatzspieler stärkerer Auslandsvereine für eine Position, auf der sie Bedarf haben (kleinere Vereine öfter als die Spitze; in Italien, Portugal und Spanien mehr als in Deutschland). Ab 2000 gibt es gelegentlich eine Kaufoption, ab 2010 auch eine Kaufpflicht (nach 20 Einsätzen oder bei Klassenerhalt), ab 1990 vereinzelt Leihen über zwei Spielzeiten. Am Saisonende kehren die Spieler zurück, sofern der Leihverein nicht kauft – Stammspieler beim Leihverein werden eher übernommen.
 
 ## Quellen
 ${LOAN_SOURCES.map((x) => `- ${x}`).join('\n')}`,
